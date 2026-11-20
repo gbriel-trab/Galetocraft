@@ -1,0 +1,111 @@
+// Esporocó #003 v6 — CAUDA: o leque de penas claras e a assinatura dela, a FLOR em sino na ponta do cipó espinhoso.
+//   - leque: UMA placa sálvia 16 × 11 × 4 inclinada para trás, com 2 marcas de olho nas costas e a borda de folhas
+//     recortada (são as penas claras que aparecem por baixo e por trás das asas escuras);
+//   - cipó: 2 segmentos retos 2 × 2 (sobe inclinado para trás, depois vira quase na horizontal), virado para a
+//     direita dela; espinhos cor de vinho recortados em planos, 2 folhas;
+//   - flor pendurada na ponta, sempre a prumo: haste, cálice, sino 6 × 5 × 6, boca aberta 8 × 2 × 8 rosa por dentro,
+//     estames amarelos e os esporos caindo (os dois brilham no escuro).
+// Curva sem corrente de gomos: 2 blocos com ângulo claro, como manda a skill.
+window.PARTE_cauda = () => {
+  const { G, C, tom, sv, frente } = PC;
+  const E = window.EST;
+  const col = (f, i, w) => Math.floor((1 - frente(f, i, w)) * w);
+  const mapa = (M, cores, lado) => (f, i, j, w, h) => {
+    const ch = M[j] && M[j][lado ? col(f, i, w) : i];
+    return (!ch || ch === "." || !cores[ch]) ? null : tom(...cores[ch]);
+  };
+
+  // ---------- leque ----------
+  const leque = (f, i, j, w, h) => {
+    if (f === "up") return tom("salvia", 2);
+    if (f === "down") return tom("salvia", 4);
+    if (f === "north") return tom("salvia", 4);
+    if (f === "south") {
+      const o = E.olho(i - 2, j - 2) || E.olho(i - 9, j - 2);
+      if (o) return o;
+      if (i % 4 === 0 && j > 0) return tom("salvia", 3);              // 4 penas largas
+      return sv("salvia", 1.4 + 1.2 * (j + 0.5) / h, i, j);
+    }
+    return sv("salvia", 1.8 + 1.2 * (j + 0.5) / h, i, j);
+  };
+  const lequePontas = (f, i, j, w, h) => {
+    const a = E.folha(i, j, 4, 4);
+    return a ? tom("salvia", a === 1 ? 3 : 2) : null;
+  };
+
+  // ---------- cipó ----------
+  const cipo = (f, i, j, w, h) => {
+    if (f === "up" || f === "down") return tom("cipo", 2);
+    return tom("cipo", (j % 5 === 4) ? 3 : (f === "south" || f === "west") ? 3 : (i === 0 ? 1 : 2));
+  };
+  const VINHO = { t: ["vinho", 3], T: ["vinho", 1] };
+  // espinhos do 1º segmento: 6 × 13 (o cipó ocupa as colunas 2 e 3)
+  const ESP_A = [
+    "......", "......", "....tT", "....t.", "......", "......", "Tt....", ".t....", "......", "......", "....tT", "....t.", "......",
+  ];
+  const ESP_B = ["......", "Tt....", ".t....", "......", "......", "Tt....", ".t...."];
+  const FOLHA = { l: ["vmed", 2], L: ["vmed", 0], d: ["vmed", 3] };
+  const FOLHA_M = [".ll.", "lLLd", ".dd.", "...."];
+
+  // ---------- flor ----------
+  const haste = () => tom("cipo", 2);
+  const calice = (f, i, j, w, h) => {
+    if (f === "up") return tom("vinho", 3);
+    if (f === "down") return tom("vinho", 4);
+    return tom("vinho", j === 0 ? 3 : (i % 2 === 0 ? 4 : 3));          // sépalas: dentes na base
+  };
+  // sino: escuro em cima (junto do cálice) descendo em bicos sobre o vermelho da barra, como na ficha
+  const sino = (f, i, j, w, h) => {
+    if (f === "up") return tom("vinho", 3);
+    if (f === "down") return tom("vinho", 4);
+    const m = Math.abs(i + 0.5 - w / 2);                              // 0,5 no meio … 2,5 na quina
+    const borda = 1 + (m < 1 ? 2 : m < 2 ? 1 : 0);                     // o bico escuro desce mais no meio da face
+    if (j < borda) return tom("vinho", 3);
+    if (j === borda) return tom("vinho", 2);
+    return tom("vinho", i === 0 || i === w - 1 ? 2 : 1);
+  };
+  const boca = (f, i, j, w, h) => {
+    if (f === "up") return tom("vinho", 1);
+    if (f === "down") {
+      const aro = Math.min(i, j, w - 1 - i, h - 1 - j);
+      return aro === 0 ? tom("vinho", 1) : aro === 1 ? tom("rosa", 3) : tom("vinho", 4);
+    }
+    if (j === 0) return tom("vinho", 0);                               // luz na dobra da boca
+    return (i % 3 === 1) ? tom("vinho", 2) : tom("vinho", 1);          // gomos da barra
+  };
+  const AM = { a: ["amar", 3], A: ["amar", 1], o: ["amar", 1] };
+  const ESTAME_1 = [".a.a", ".a.a", ".a.A", ".A.."];
+  const ESTAME_2 = ["a.a.", "a.a.", "A.a.", "..A."];
+  const ESPORO_1 = ["..o.", "....", "o...", "....", "..o."];
+  const ESPORO_2 = [".o..", "....", "...o", "....", "...."];
+
+  G("esporoco", null, [0, 0, 0]);
+  G("corpo", "esporoco", [0, 12, 0]);
+  G("cauda", "corpo", [0, 14, 4], [32, 0, 0]);
+  C("cauda", [-8, 3, 4], [16, 11, 4], leque, { nome: "cauda_leque" });
+  C("cauda", [-8, -1, 8], [16, 4, 0], lequePontas, { nome: "cauda_pontas" });
+
+  G("cipo", "corpo", [0, 17, 7], [0, -20, 0]);
+  G("cipo1", "cipo", [0, 17, 7], [-25, 0, 0]);
+  C("cipo1", [-1, 17, 6], [2, 15, 2], cipo, { nome: "cipo_a" });
+  C("cipo1", [0, 18, 4], [0, 13, 6], mapa(ESP_A, VINHO, true), { nome: "cipo_espinhos_a" });
+  C("cipo1", [-5, 24, 7], [4, 4, 0], mapa(FOLHA_M, FOLHA), { nome: "cipo_folha_a" });
+  G("cipo2", "cipo1", [0, 32, 7], [-58, 0, 0]);
+  C("cipo2", [-1, 32, 6], [2, 9, 2], cipo, { nome: "cipo_b" });
+  C("cipo2", [0, 33, 4], [0, 7, 6], mapa(ESP_B, VINHO, true), { nome: "cipo_espinhos_b" });
+  C("cipo2", [0, 33, 8], [0, 4, 4], mapa(FOLHA_M, FOLHA, true), { nome: "cipo_folha_b" });
+
+  G("flor", "cipo2", [0, 41, 7], [83, 0, 0]);                          // desfaz −25 − 58: a flor pende a prumo
+  C("flor", [-0.5, 39, 6.5], [1, 2, 1], haste, { nome: "flor_haste" });
+  C("flor", [-2, 37, 5], [4, 2, 4], calice, { nome: "flor_calice" });
+  C("flor", [-3, 32, 4], [6, 5, 6], sino, { nome: "flor_sino" });
+  C("flor", [-4, 30, 3], [8, 2, 8], boca, { nome: "flor_boca" });
+  G("estames_brilho", "flor", [0, 30, 7]);
+  C("estames_brilho", [-2, 26, 7], [4, 4, 0], mapa(ESTAME_1, AM), { nome: "flor_estames_1" });
+  C("estames_brilho", [0, 26, 5], [0, 4, 4], mapa(ESTAME_2, AM, true), { nome: "flor_estames_2" });
+  G("esporos_brilho", "flor", [0, 26, 7]);
+  C("esporos_brilho", [-2, 20, 7], [4, 5, 0], mapa(ESPORO_1, AM), { nome: "flor_esporos_1" });
+  C("esporos_brilho", [0, 20, 5], [0, 5, 4], mapa(ESPORO_2, AM, true), { nome: "flor_esporos_2" });
+  return Cube.all.length;
+};
+"ok";

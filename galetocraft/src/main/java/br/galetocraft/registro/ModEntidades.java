@@ -32,6 +32,11 @@ public final class ModEntidades {
 
 	// Espécies com modelo próprio e comportamento de galo genérico (GaloEntity).
 	// galo(id, largura e altura da caixa de colisão (altura = tabela oficial em ferramentas/dimensoes.py; largura = 0,6 × o menor lado), imune a fogo, vida, velocidade, dano)
+	/**
+	 * #002 Cocórrego, o Galo do Mar (ficha Galetário: 2,6–2,9 blocos; 2,75 no jogo, mais alto e mais largo que o
+	 * Pirococó). Atributos PROVISÓRIOS: pesado e resistente.
+	 */
+	public static final EntityType<GaloEntity> COCORREGO = galo("cocorrego", 1.2f, 2.75f, false, 52, 0.22, 7);
 	/** #003 Esporocó, a galoa das plantas tóxicas. */
 	public static final EntityType<GaloEntity> ESPOROCO = galo("esporoco", 0.93f, 1.75f, false, 36, 0.26, 4);
 	/** #004 Cocórak, o galo colossal das areias (~3 blocos). */

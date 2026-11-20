@@ -1,0 +1,209 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"animation.cocorrego.idle": {
+			"loop": true,
+			"animation_length": 4.0,
+			"bones": {
+				"corpo": {
+					"position": [
+						0,
+						"math.sin(query.anim_time*90+0)*0.25",
+						0
+					],
+					"rotation": [
+						"math.sin(query.anim_time*90+40)*0.6",
+						0,
+						0
+					]
+				},
+				"cabeca": {
+					"rotation": [
+						"math.sin(query.anim_time*90+70)*2.0",
+						"math.sin(query.anim_time*45+0)*3.0",
+						0
+					]
+				},
+				"crista": {
+					"rotation": [
+						"math.sin(query.anim_time*90+110)*3.0",
+						0,
+						0
+					]
+				},
+				"manga_d": {
+					"rotation": [
+						"math.sin(query.anim_time*90+30)*2.0",
+						0,
+						"math.sin(query.anim_time*90+30)*2.0"
+					]
+				},
+				"manga_e": {
+					"rotation": [
+						"math.sin(query.anim_time*90+30)*2.0",
+						0,
+						"math.sin(query.anim_time*90+30)*-2.0"
+					]
+				},
+				"borla_d": {
+					"rotation": [
+						"math.sin(query.anim_time*90+60)*3.0",
+						0,
+						0
+					]
+				},
+				"borla_e": {
+					"rotation": [
+						"math.sin(query.anim_time*90+90)*3.0",
+						0,
+						0
+					]
+				},
+				"barbela": {
+					"rotation": [
+						"math.sin(query.anim_time*90+120)*4.0",
+						0,
+						0
+					]
+				},
+				"capuz": {
+					"rotation": [
+						"math.sin(query.anim_time*90+140)*1.5",
+						0,
+						0
+					]
+				},
+				"mao_d": {
+					"rotation": [
+						"math.sin(query.anim_time*90+80)*2.5",
+						0,
+						0
+					]
+				},
+				"mao_e": {
+					"rotation": [
+						"math.sin(query.anim_time*90+100)*2.5",
+						0,
+						0
+					]
+				}
+			}
+		},
+		"animation.cocorrego.walk": {
+			"loop": true,
+			"animation_length": 1.0,
+			"bones": {
+				"perna_d": {
+					"rotation": [
+						"math.sin(query.anim_time*360+0)*18",
+						0,
+						0
+					]
+				},
+				"perna_e": {
+					"rotation": [
+						"math.sin(query.anim_time*360+180)*18",
+						0,
+						0
+					]
+				},
+				"pe_d": {
+					"rotation": [
+						"math.sin(query.anim_time*360+0)*-18",
+						0,
+						0
+					]
+				},
+				"pe_e": {
+					"rotation": [
+						"math.sin(query.anim_time*360+180)*-18",
+						0,
+						0
+					]
+				},
+				"corpo": {
+					"position": [
+						0,
+						"math.abs(math.sin(query.anim_time*360))*-0.4",
+						0
+					],
+					"rotation": [
+						2,
+						0,
+						"math.sin(query.anim_time*360+0)*2.5"
+					]
+				},
+				"cabeca": {
+					"rotation": [
+						"math.sin(query.anim_time*720+40)*2.0",
+						0,
+						"math.sin(query.anim_time*360+0)*-2.5"
+					]
+				},
+				"crista": {
+					"rotation": [
+						"math.sin(query.anim_time*720+90)*5.0",
+						0,
+						0
+					]
+				},
+				"manga_d": {
+					"rotation": [
+						"math.sin(query.anim_time*360+0)*-10",
+						0,
+						0
+					]
+				},
+				"manga_e": {
+					"rotation": [
+						"math.sin(query.anim_time*360+180)*-10",
+						0,
+						0
+					]
+				},
+				"borla_d": {
+					"rotation": [
+						"math.sin(query.anim_time*720+60)*8",
+						0,
+						0
+					]
+				},
+				"borla_e": {
+					"rotation": [
+						"math.sin(query.anim_time*720+100)*8",
+						0,
+						0
+					]
+				},
+				"barbela": {
+					"rotation": [
+						"math.sin(query.anim_time*720+120)*8",
+						0,
+						0
+					]
+				},
+				"capuz": {
+					"rotation": [
+						"math.sin(query.anim_time*720+150)*4.0",
+						0,
+						0
+					]
+				},
+				"mao_d": {
+					"rotation": [
+						"math.sin(query.anim_time*360+50)*-8",
+						0,
+						0
+					]
+				},
+				"mao_e": {
+					"rotation": [
+						"math.sin(query.anim_time*360+230)*-8",
+						0,
+						0
+					]
+				}
+			}
+		}
+	}
+}

@@ -19,10 +19,27 @@ public class GaletocraftClient implements ClientModInitializer {
 			final double folga = switch (id) {
 				case "salambrasa" -> 1.4;
 				case "cocorak" -> 1.0;
+				case "cocorrego" -> 0.9;   // mangas abertas: o modelo tem ~2,5 blocos de largura
+				case "esporoco" -> 1.0;    // a flor da cauda pende a quase 1 bloco do centro
 				default -> 0.7;
 			};
+			// escala só do desenho, para os modelos feitos no padrão novo (mais unidades que 16 por bloco):
+			// o Cocórrego oficial (v25, aprovado em 20/11/2026) tem 64 unidades de altura e fica com 2,75 blocos (44 px)
+			final float escala = switch (id) {
+				case "cocorrego" -> 44f / 64f;
+				// a Esporocó oficial (v12, oficializada em 20/11/2026) tem 46 unidades e fica com 1,75 bloco (28 px)
+				case "esporoco" -> 28f / 46f;
+				default -> 1f;
+			};
 
-			EntityRenderers.register(tipo, contexto -> new GaloRenderer<>(contexto, id, sombra, folga));
+			EntityRenderers.register(tipo, contexto -> {
+				final GaloRenderer<GaloEntity> desenho = new GaloRenderer<>(contexto, id, sombra, folga);
+
+				if (escala != 1f)
+					desenho.withScale(escala);
+
+				return desenho;
+			});
 		}
 	}
 }

@@ -22,5 +22,7 @@
   "entity.galetocraft.salambrasa": "Salambrasa",
   "item.galetocraft.salambrasa_spawn_egg": "Ovo Gerador de Salambrasa",
   "entity.galetocraft.renacoco": "Renacocó",
-  "item.galetocraft.renacoco_spawn_egg": "Ovo Gerador de Renacocó"
+  "item.galetocraft.renacoco_spawn_egg": "Ovo Gerador de Renacocó",
+  "entity.galetocraft.cocorrego": "Cocórrego",
+  "item.galetocraft.cocorrego_spawn_egg": "Ovo Gerador de Cocórrego"
 }

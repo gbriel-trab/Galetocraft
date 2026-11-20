@@ -21,6 +21,8 @@ ESPECIES = [
     ("espinhoco", "Espinhocó", (132, 92, 60), (132, 192, 62)),
     ("salambrasa", "Salambrasa", (70, 56, 66), (255, 150, 40)),
     ("renacoco", "Renacocó", (124, 40, 170), (90, 200, 245)),
+    # novas espécies entram SEMPRE no fim: a semente das pintas vem da posição na lista
+    ("cocorrego", "Cocórrego", (249, 98, 29), (25, 42, 80)),
 ]
 SEM_ACENTO = str.maketrans("áéíóúâêôãõç", "aeiouaeoaoc")
 

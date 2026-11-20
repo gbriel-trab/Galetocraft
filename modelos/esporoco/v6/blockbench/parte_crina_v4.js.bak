@@ -1,0 +1,145 @@
+// Esporocó #003 v6 — CRINA DE PÉTALAS (a maior identidade dela: 1/4 da altura fica acima da testa e, de frente,
+// a crina é mais larga que o rosto dos dois lados).
+// Receita da régua (crista do Cocórrego): MASSA + planos recortados cruzados.
+//   - massa: capa 14 × 3 × 11 no alto da cabeça, nuca 14 × 9 × 4, 2 cortinas 3 × 10 × 5 ao lado do rosto;
+//   - franja recortada na frente da testa: bico de viúva no meio e a mecha que cai sobre o olho DIREITO dela;
+//   - 2 mechas recortadas que abrem para fora sobre os ombros (a esquerda dela mais comprida, como na ficha);
+//   - topete: miolo em cunha + 1 plano de perfil (pétalas subindo para trás e a mecha que vira para a frente),
+//     2 planos de lado mais baixos e 1 leque de frente 24 × 13 (pétala do meio alta, a GRANDE virando para a
+//     direita dela, uma menor para a esquerda);
+//   - juba das costas em 2 degraus (18 → 10 de largura) com as pontas recortadas.
+// v2: sem riscos ondulados (viravam chuvisco): vermelho em faixas lisas e 1 risco reto de mecha a cada 4 px.
+window.PARTE_crina = () => {
+  const { G, C, X, tom, sv, frente } = PC;
+  const col = (f, i, w) => Math.floor((1 - frente(f, i, w)) * w);
+  const T = k => tom("crina", Math.max(0, Math.min(4, k)));
+  const cor = ch => ch === "c" ? T(1) : ch === "d" ? T(3) : ch === "m" ? T(3) : T(2);
+  const mapa = (M, lado) => (f, i, j, w, h) => {
+    const c = lado ? col(f, i, w) : i;
+    const ch = M[j] && M[j][c];
+    return (!ch || ch === ".") ? null : cor(ch);
+  };
+  const confere = (M, n, nome) => M.forEach((l, k) => { if (l.length !== n) throw new Error(nome + " linha " + k + " tem " + l.length); });
+  const tomY = y => 1.4 + 1.4 * (37 - y) / 24;                        // 1,4 no alto da cabeça … 2,8 na ponta da juba
+
+  // ---------- massas: faixas lisas por altura + 1 risco de mecha a cada 4 px ----------
+  const massa = (y1, fase = 0) => (f, i, j, w, h) => {
+    const y = y1 - j - 0.5;
+    if (f === "up") return ((i + fase) % 4 === 3) ? T(3) : T(2);
+    if (f === "down") return T(4);
+    const v = tomY(y) + (f === "south" ? 0.3 : 0);
+    if (f === "south") {
+      // de costas: mechas largas em S (a separação anda 1 px a cada 3 linhas) e 1 faixa de brilho no alto da peça
+      const u = i + (Math.floor(j / 3) % 2);
+      const k = (((u + fase) % 5) + 5) % 5;
+      if (k === 4) return T(Math.min(4, Math.round(v) + 1));
+      if (j === 1 && k !== 3) return T(Math.max(0, Math.round(v) - 1));
+      return T(Math.round(v));
+    }
+    const k = (((i + fase) % 4) + 4) % 4;
+    if (k === 3 && j > 0) return T(Math.min(4, Math.round(v) + 1));
+    return T(Math.round(v));                                           // faixas LISAS (sem pontilhado)
+  };
+
+  // ---------- franja: 14 × 6 (coluna 0 = lado direito dela) ----------
+  const FRANJA = [
+    "bbbbbbbbbbbbbb",
+    "bbbbbbbbbbbbbb",
+    "bbbbd.bb...dbb",
+    "bbbd..d.....db",
+    "bbd..........d",
+    "bd............",
+  ];
+  confere(FRANJA, 14, "FRANJA");
+
+  // ---------- topete ----------
+  // perfil 22 × 14 (coluna 0 = frente, linha 0 = topo): 3 pétalas subindo para trás (m = vão entre pétalas) e a
+  // mecha da frente descendo diante da testa
+  const PERFIL = [
+    "..........bb..........",
+    ".........cbb..........",
+    ".........bbbb....bb...",
+    "........cbbbb...cbb...",
+    ".......cbbbbbb..bbb...",
+    "......cbbbbbbb.dbbbb..",
+    ".....cbbbbbbbbbdbbbb.b",
+    "....cbbbbbbbbbdbbbbdbb",
+    "...cbbbbbbbbbbdbbbbdbb",
+    "..bbbbbbbbbbbbbbbbbbb.",
+    ".cbbbdbbbbbbbbbbbbbb..",
+    "cbbbd.dddddddddddd....",
+    "bbbd..................",
+    ".bb...................",
+  ];
+  confere(PERFIL, 22, "PERFIL");
+  // leque de frente 24 × 13 (coluna 0 = x −13, o lado direito dela)
+  const LEQUE = [
+    ".............bb.........",
+    "............cbb.........",
+    "...........cbbb.........",
+    "....bbb....cbbbb....b...",
+    "..cbbbbb..cbbbbb...bb...",
+    ".cbbbbbbb.cbbbbbb.cbb...",
+    "cbbbbbbbbdbbbbbbbdbbbb..",
+    "bbb.bbbbbdbbbbbbbdbbbbb.",
+    "bb..bbbbbbdbbbbbdbbbbbb.",
+    "b....bbbbbdbbbbbdbbbbb..",
+    "......bbbbbbbbbbbbbbb...",
+    ".......bbbbbbbbbbbbb....",
+    "........dddddddddddd....",
+  ];
+  confere(LEQUE, 24, "LEQUE");
+
+  // ---------- mechas dos ombros (5 de largura; a ponta vira para FORA) ----------
+  const MECHA_CURTA = ["bbbb.", "bbbbb", ".bbbb", "..bbc", "...dc"];
+  const MECHA_LONGA = ["bbbb.", "bbbbb", "bbbbb", ".bbbb", ".bbbb", "..bbc", "...bc", "....d"];
+  const mecha = (M, s) => (f, i, j, w, h) => {
+    const c = s > 0 ? i : w - 1 - i;                                  // coluna 0 = junto do pescoço
+    const ch = M[j] && M[j][c];
+    return (!ch || ch === ".") ? null : cor(ch);
+  };
+
+  // ---------- juba: pontas ----------
+  const PONTA = [
+    "bbbbbbbbbb",
+    ".bbbbbbbb.",
+    ".bbmbbbb..",
+    "..d..bbb..",
+    "......d...",
+  ];
+  confere(PONTA, 10, "PONTA");
+  const CANTO = ["bbbb", "bbbb", ".bbb", "..bb", "...d"];                // ponta de mecha: a ponta fica do lado de FORA
+  const canto = s => (f, i, j, w, h) => {
+    const c = s > 0 ? i : w - 1 - i;
+    const ch = CANTO[j] && CANTO[j][c];
+    return (!ch || ch === ".") ? null : cor(ch);
+  };
+
+  G("esporoco", null, [0, 0, 0]);
+  G("corpo", "esporoco", [0, 12, 0]);
+  G("cabeca", "corpo", [0, 26, -2]);
+  G("crina", "cabeca", [0, 35, -1]);
+  C("crina", [-7, 34, -6], [14, 3, 11], massa(37, 1), { nome: "crina_capa" });
+  C("crina", [-7, 25, 1], [14, 9, 4], massa(34, 1), { nome: "crina_nuca" });
+  for (const [s, l] of [[-1, "d"], [1, "e"]])
+    C("crina", [X(s, 5, 8)[0], 24, -1], [3, 10, 3], massa(34, 2), { nome: `crina_lado_${l}` });   // v4: mais atrás
+  C("crina", [-7, 30, -7.3], [14, 6, 0], mapa(FRANJA), { nome: "crina_franja" });
+
+  G("topete", "crina", [0, 37, -2]);
+  // v3: miolo maior (8 × 5 × 9) e SEM os 2 planos de lado (em 3/4 viravam um monte de espinhos)
+  C("topete", [-4, 36, -5], [8, 5, 9], massa(41, 0), { nome: "topete_massa", rot: [12, 0, 0], pivo: [0, 37, -5] });
+  C("topete", [0, 33, -12], [0, 14, 22], mapa(PERFIL, true), { nome: "topete_perfil" });
+  // v4: o leque fica NA FRENTE do miolo (o miolo tapava o meio do desenho)
+  C("topete", [-13, 34, -5.6], [24, 13, 0], mapa(LEQUE), { nome: "topete_leque", rot: [-10, 0, 0], pivo: [0, 36, -5.6] });
+
+  // juba das costas: presa ao corpo (não entra nas asas quando a cabeça mexe)
+  // v4: a juba cai 8° para trás (deita sobre as costas em vez de descer a prumo)
+  G("juba", "corpo", [0, 26, 4], [8, 0, 0]);
+  C("juba", [-8, 17, 3], [16, 9, 4], massa(26, 3), { nome: "juba_meio" });
+  C("juba", [-5, 12, 5], [10, 6, 3], massa(18, 1), { nome: "juba_baixo" });
+  C("juba", [-5, 7, 8], [10, 5, 0], mapa(PONTA), { nome: "juba_ponta" });
+  for (const [s, l] of [[-1, "d"], [1, "e"]])
+    C("juba", [X(s, 5, 9)[0], 12, 7], [4, 5, 0], canto(s), { nome: `juba_canto_${l}` });
+  return Cube.all.length;
+};
+"ok";
