@@ -93,12 +93,12 @@ public final class GerenciadorRinhas {
 			return;
 		final EquipeTreinador equipe = EquipeTreinador.de(jogador);
 		if (equipe.equipe().isEmpty()) {
-			aviso(jogador, "Sua equipe está vazia. Capture um galeto com a Pena de Captura.");
+			aviso(jogador, "Seu bando está vazio. Capture um galeto com a Pena de Captura.");
 			return;
 		}
 		final GaloEntity alvo = CapturaPena.alvoNaMira(jogador, ALCANCE_ARREMESSO);
 		if (alvo == null) {
-			aviso(jogador, "Mire num galeto selvagem para arremessar o seu.");
+			aviso(jogador, "Mire num galeto indomado para arremessar o seu.");
 			return;
 		}
 		final Especie espAlvo = alvo.dadosEspecie();

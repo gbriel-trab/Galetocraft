@@ -2,14 +2,32 @@
 
 Fonte das regras: o banco vigente `Galetocraft.sqlite`. Ele é lido por `ferramentas/exportar_dados_jogo.py`, que gera os arquivos em `galetocraft/src/main/resources/galetocraft_dados/`. Rode o exportador de novo sempre que o banco mudar.
 
+## Nomenclatura do jogo (21/11)
+
+O banco de design continua com os nomes técnicos. No jogo, o jogador vê estes (`dados/Nomes.java` faz a troca, inclusive nas descrições dos golpes):
+
+| Banco / antes | No jogo |
+|---|---|
+| Treinador | **Galista** |
+| Equipe (os 5 que carrega) | **Bando** |
+| Reservas (guardados) | **Plantel** |
+| Selvagem | **Indomado** |
+| HP | **Vigor** (sigla Vig) |
+| Velocidade | **Agilidade** (sigla Agi) |
+| Energia | **Fôlego** (custo "25 Fôl") |
+| Queimadura | **Chamusca** |
+| Paralisia | **Choque** |
+| Comum / Raro / Épico / Mítico / Lendário | **Caipira / Raçudo / Campeão / Encantado / Lenda** |
+| IV / EV | **Sangue (SG) / Têmpera (TP)** |
+
 | Fase | O que entra | Situação |
 |---|---|---|
-| 1. Base de dados | 23 espécies, matriz elemental com tipagem dupla e Nexo, curva de nível 1–100, XP T(N), 690 golpes e fórmulas de dano e captura. Cada galo nasce com nível, sexo e IVs, que ficam salvos no mundo. | **Feita (21/11).** 8 testes passando (`gradlew test`). Falta testar no jogo. |
+| 1. Base de dados | 23 espécies, matriz elemental com tipagem dupla e Nexo, curva de nível 1–100, XP T(N), 690 golpes e fórmulas de dano e captura. Cada galo nasce com nível, sexo e Sangue, que ficam salvos no mundo. | **Feita (21/11).** 8 testes passando (`gradlew test`). Falta testar no jogo. |
 | 2. Surgimento natural | Cada espécie aparece no habitat que combina com o que ela é, sem tabela de elemento por bioma (pedido do dono em 21/11). O habitat leva em conta horário, céu aberto, água por perto, raridade e distância de outro igual. Os dados estão em `galetocraft_dados/habitats.json` (proposta, ajustável). | **Feita (21/11).** Falta testar no jogo. |
-| 3. Pena de Captura | Clique direito com a pena, de perto ou mirando de até 12 blocos, sem arremesso e com linha de visão livre. Chance P = 100·força/(força + D). Na falha, o galeto não reage e pode receber nova tentativa na hora (sem espera, decisão do dono em 21/11). A pena sobe do nível 1 ao 5 com XP, e o Lendário exige a pena 5. No sucesso aparece o Feixe do Rubi, e o galeto vai para a equipe (5 vagas) ou para as reservas (sem limite). `/galetos` mostra a equipe. Visual oficial (21/11): uma textura por nível (branca, amarela, verde, azul e roxa com laço), da ficha `modelos/referencias_jogo/pena_captura_niveis.png`, geradas por `ferramentas/gerar_pena_captura.py`; a troca é automática pela propriedade `galetocraft:nivel_pena`. | **Feita (21/11).** Falta testar no jogo. |
-| 4a. Tela da Equipe | Tecla **G** abre a equipe que o jogador carrega (5 cartões com o modelo 3D). Clicar num galeto abre a ficha completa: modelo, sexo, nível e XP, elementos, raridade, os 6 atributos com IVs, passiva, golpes originais (poder e energia), peso e alas. Status e dados só aparecem **depois de capturar** (pedido do dono em 21/11): o selvagem não mostra nada. | **Feita e testada no jogo (21/11).** |
-| 4b. Galetário | Tela com as 23 espécies (vistas e capturadas), reservas, Galeria e Linhagem. | **Primeira versão (21/11):** tecla **H** ou botão na Equipe. Aba **Começo** (introdução, abre sozinha depois do inicial): os 6 elementos com ▲ vence / ▼ teme, tirados da matriz do banco, e a lição "×2 super eficaz · ÷2 pouco eficaz · em desvantagem, troque!" (decisão do dono: a vantagem de elemento pode decidir num golpe, a resposta é trocar). Aba **Espécies**: 23 vagas, só as capturadas mostram modelo e nome; clique abre a ficha. Faltam vistas, reservas, Galeria e Linhagem. |
-| 5. Rinha 3v3 | Combate por turnos com 1 galo ativo por lado e 2 na reserva. Energia 100, +20 por rodada, 5 golpes equipados (Concentração fixa), esquiva, Golpe Duplo, trocas e estados negativos. Interface de 4 botões, captura na Rinha e XP ao vencer. | **Primeira versão feita e testada no jogo (21/11):** tecla R, interface do dono, turnos, captura e XP. Ver abaixo. |
+| 3. Pena de Captura | Clique direito com a pena, de perto ou mirando de até 12 blocos, sem arremesso e com linha de visão livre. Chance P = 100·força/(força + D). Na falha, o galeto não reage e pode receber nova tentativa na hora (sem espera, decisão do dono em 21/11). A pena sobe do nível 1 ao 5 com XP, e o Lenda exige a pena 5. No sucesso aparece o Feixe do Rubi, e o galeto vai para o bando (5 vagas) ou para as plantel (sem limite). `/galetos` mostra o bando. Visual oficial (21/11): uma textura por nível (branca, amarela, verde, azul e roxa com laço), da ficha `modelos/referencias_jogo/pena_captura_niveis.png`, geradas por `ferramentas/gerar_pena_captura.py`; a troca é automática pela propriedade `galetocraft:nivel_pena`. | **Feita (21/11).** Falta testar no jogo. |
+| 4a. Tela do Bando | Tecla **G** abre o bando que o jogador carrega (5 cartões com o modelo 3D). Clicar num galeto abre a ficha completa: modelo, sexo, nível e XP, elementos, raridade, os 6 atributos com SG e TP (explicação ao passar o mouse), passiva, golpes originais (poder e fôlego), peso e alas. Status e dados só aparecem **depois de capturar** (pedido do dono em 21/11): o indomado não mostra nada. | **Feita e testada no jogo (21/11).** |
+| 4b. Galetário | Tela com as 23 espécies (vistas e capturadas), plantel, Galeria e Linhagem. | **Primeira versão (21/11):** tecla **H** ou botão no Bando. Aba **Começo** (introdução, abre sozinha depois do inicial): os 6 elementos com ▲ vence / ▼ teme, tirados da matriz do banco, e a lição "×2 super eficaz · ÷2 pouco eficaz · em desvantagem, troque!" (decisão do dono: a vantagem de elemento pode decidir num golpe, a resposta é trocar). Aba **Espécies**: 23 vagas, só as capturadas mostram modelo e nome; clique abre a ficha. Faltam vistas, plantel, Galeria e Linhagem. |
+| 5. Rinha 3v3 | Combate por turnos com 1 galo ativo por lado e 2 na reserva. Fôlego 100, +20 por rodada, 5 golpes equipados (Concentração fixa), esquiva, Golpe Duplo, trocas e estados negativos. Interface de 4 botões, captura na Rinha e XP ao vencer. | **Primeira versão feita e testada no jogo (21/11):** tecla R, interface do dono, turnos, captura e XP. Ver abaixo. |
 | 6. Depois | Reprodução e ninhos, Herança de Bico, Mestres Elementais, itens segurados, climas e santuários. | Várias partes ainda pendentes no banco. |
 
 ## Só galetos aprovados no jogo
@@ -19,10 +37,11 @@ Por pedido do dono (21/11), só entram no jogo as espécies com modelo oficial a
 ## Escolhas provisórias da Fase 1 (o banco não fecha estes pontos)
 
 - **Arredondamento dos atributos:** piso, com mínimo 1. A regra "progressao" ainda diz "PENDENTE_DE_HOMOLOGACAO".
-- **IVs:** sorteados de 1 a 40 (regra `galeria_ivs`). Desde 21/11 somam 0,5 por ponto ao valor da ficha.
-- **HP:** substituído pelo equilíbrio de 21/11 (ver abaixo).
-- **Nível dos selvagens:** desde 21/11 seguem o nível do jogador mais próximo (ver abaixo).
-- **Vida no mundo** (corações do Minecraft): continua com os valores provisórios de antes. O HP da ficha é o da Rinha.
+- **Sangue — SG** (genética; nome nosso para o que o Pokémon chama de IV): o que o galeto herda da linhagem, "galo de sangue bom". Sorteado de 1 a 40 por atributo (regra `galeria_ivs` do banco), passado aos filhotes na reprodução. Soma 0,5 por ponto ao valor da ficha.
+- **Têmpera — TP** (treino; nome nosso para o EV): o que o galeto ganha treinando e lutando; como o aço, ganha têmpera na lida e na Rinha. Soma 0,5 × √Têmpera. Ainda não é ganha em jogo (fica 0).
+- **Vigor:** substituído pelo equilíbrio de 21/11 (ver abaixo).
+- **Nível dos indomados:** desde 21/11 seguem o nível do jogador mais próximo (ver abaixo).
+- **Vida no mundo** (corações do Minecraft): continua com os valores provisórios de antes. O Vigor da ficha é o da Rinha.
 - **Aprendizado por nível:** o banco só traz o do #012 Salambrasa. As outras espécies têm os 30 golpes, mas não o nível em que cada um é aprendido.
 
 ## Escolhas provisórias das Fases 2 e 3
@@ -32,9 +51,9 @@ Por pedido do dono (21/11), só entram no jogo as espécies com modelo oficial a
   - Pirococó: savana e badlands, só de dia e com céu aberto.
   - Cocórrego: praia e costa de pedra, com água a até 6 blocos.
   - Esporocó: floresta escura e pântano.
-  - Todos são Míticos: aparecem sozinhos, passam por um filtro de 35% e não surgem a menos de 128 blocos de outro da mesma espécie.
+  - Todos são Encantados: aparecem sozinhos, passam por um filtro de 35% e não surgem a menos de 128 blocos de outro da mesma espécie.
 - **Como o jogador ganha a Pena:** o banco não diz. Por enquanto ela é entregue uma vez, na primeira entrada no mundo. Também está na aba de ferramentas do criativo.
-- **Avisos na tela:** a falha mostra uma mensagem para o jogador (o galeto em si não reage, como manda a regra). Também há avisos para alcance e Lendário.
+- **Avisos na tela:** a falha mostra uma mensagem para o jogador (o galeto em si não reage, como manda a regra). Também há avisos para alcance e Lenda.
 - **Sem espera após falha:** o dono retirou a espera da v1259 em 21/11. Vale a v1241: dá para tentar de novo na hora.
 - **Galeto capturado:** ele sai do mundo e fica guardado no jogador. Ainda não dá para soltá-lo nem chamá-lo de volta; isso entra com o Galetário e a Rinha.
 
@@ -42,7 +61,7 @@ Por pedido do dono (21/11), só entram no jogo as espécies com modelo oficial a
 
 A imagem oficial está em `modelos/referencias_jogo/interface_rinha_dono.png`. O dono descreveu assim: *"ao entrar em combate é só jogar o seu galeto em outro, e aí abrirá essa interface interativa. O player ficará completamente parado até o fim do combate"*.
 
-**Como começa:** o jogador arremessa o seu galeto da equipe num galeto selvagem. A partir daí:
+**Como começa:** o jogador arremessa o seu galeto do bando num galeto indomado. A partir daí:
 - a Rinha começa ali mesmo, no mundo, sem arena separada;
 - o jogador fica totalmente parado (sem andar, girar, atacar ou usar itens) até o combate acabar;
 - a interface abre por cima da visão normal do jogo.
@@ -51,10 +70,10 @@ A imagem oficial está em `modelos/referencias_jogo/interface_rinha_dono.png`. O
 - retrato hexagonal do galeto;
 - nome, Nv. e ícone com o nome do elemento;
 - linha da passiva (ex.: "Sonar Predatório") e do efeito ativo com a duração (ex.: "Presa Localizada · 3 ações");
-- barras de HP (%), EN (100/100) e EXP;
-- 3 ícones dos galetos da equipe da Rinha (3v3).
+- barras de Vigor (%), EN (100/100) e EXP;
+- 3 ícones dos galetos do bando da Rinha (3v3).
 
-**Painel do canto superior direito ("ADVERSÁRIO"):** igual ao do jogador, espelhado, mas só com a barra de HP (%) e os 3 ícones da equipe dele.
+**Painel do canto superior direito ("ADVERSÁRIO"):** igual ao do jogador, espelhado, mas só com a barra de Vigor (%) e os 3 ícones do bando dele.
 
 **Painel de baixo**, com moldura azul neon:
 - **4 botões:**
@@ -65,41 +84,41 @@ A imagem oficial está em `modelos/referencias_jogo/interface_rinha_dono.png`. O
 - **Caixa "Mira anatômica"**, com a Guarda (ex.: "Guarda neutra") e a "Pena de Ritmo 0/1" (Concentração V2.3).
 - **Caixa de mensagens** à direita, com o turno ("Turno 1") e o narrador ("Vai, Morcegalo!").
 
-**Regras:** já estão no banco (`combat_rules`, `team_formats`, `concentracao`, `golpe_duplo`, `mira` e as regras de captura na Rinha). Energia começa em 100 e ganha +20 por rodada. São 5 golpes equipados, com Concentração fixa. Dano = max(1, ceil(1,2·poder·atk/(atk+1,5·def))) × elemento. Há esquiva e Golpe Duplo por velocidade. A XP vem só de Rinha vencida (v1260).
+**Regras:** já estão no banco (`combat_rules`, `team_formats`, `concentracao`, `golpe_duplo`, `mira` e as regras de captura na Rinha). Fôlego começa em 100 e ganha +20 por rodada. São 5 golpes equipados, com Concentração fixa. Dano = max(1, ceil(1,2·poder·atk/(atk+1,5·def))) × elemento. Há esquiva e Golpe Duplo por agilidade. A XP vem só de Rinha vencida (v1260).
 
 ### Estado da Rinha (21/11)
 
 **Pronto e testado no jogo:**
-- **Início:** a tecla **R** arremessa o 1º galeto da equipe (até 20 blocos) no selvagem da mira, com um arco de partículas. O seu galeto surge diante do outro e os dois se encaram.
+- **Início:** a tecla **R** arremessa o 1º galeto do bando (até 20 blocos) no indomado da mira, com um arco de partículas. O seu galeto surge diante do outro e os dois se encaram.
 - **Jogador travado:** fica parado, sem levar dano e com a câmera virada para o combate até o fim. A interface aparece por cima do mundo.
-- **Painéis do topo:** "SEU GALETO" tem retrato, nome, Nv., elemento, passiva, barras de HP, EN e EXP e os 3 ícones da equipe. "ADVERSÁRIO" tem HP e equipe.
-- **Botões:** RINHA (5 golpes com energia), GALETOS (troca), ITENS (Pena de Captura) e FUGIR, com ícones em pixel art. Também estão a caixa da Mira anatômica (Guarda e Pena de Ritmo, com [usar]) e as mensagens do turno.
+- **Painéis do topo:** "SEU GALETO" tem retrato, nome, Nv., elemento, passiva, barras de Vigor, EN e EXP e os 3 ícones do bando. "ADVERSÁRIO" tem Vigor e bando.
+- **Botões:** RINHA (5 golpes com fôlego), GALETOS (troca), ITENS (Pena de Captura) e FUGIR, com ícones em pixel art. Também estão a caixa da Mira anatômica (Guarda e Pena de Ritmo, com [usar]) e as mensagens do turno.
 - **Regras aplicadas:**
-  - energia 100, +20 por rodada, teto 100;
-  - trocas e captura agem antes dos golpes, e os golpes seguem a ordem de velocidade;
-  - dano oficial × elemento, esquiva de 5–10% e golpe duplo por velocidade;
-  - Concentração (+35 de energia e cria a Pena de Ritmo, +12%);
+  - fôlego 100, +20 por rodada, teto 100;
+  - trocas e captura agem antes dos golpes, e os golpes seguem a ordem de agilidade;
+  - dano oficial × elemento, esquiva de 5–10% e golpe duplo por agilidade;
+  - Concentração (+35 de fôlego e cria a Pena de Ritmo, +12%);
   - troca obrigatória quando o galeto é derrotado, e derrota quando todos caem;
-  - captura na Rinha (R·F·H, com bônus quando o HP do selvagem está baixo);
+  - captura na Rinha (R·F·H, com bônus quando o Vigor do indomado está baixo);
   - XP da vitória pela v1260 para quem entrou em campo, com subida de nível.
 
 **Provisório (o banco não define):**
 - **Golpes equipados:** os 5 originais da espécie.
-- **Suportes:** os golpes de suporte (fora a Concentração) gastam energia, mas o efeito ainda não existe.
-- **Depois da Rinha:** o HP volta cheio, e fugir de selvagem sempre funciona.
-- **IA do selvagem:** escolhe ao acaso um golpe de dano que possa pagar.
-- **Ícones da equipe:** usam os ovos geradores.
+- **Suportes:** os golpes de suporte (fora a Concentração) gastam fôlego, mas o efeito ainda não existe.
+- **Depois da Rinha:** o Vigor volta cheio, e fugir de indomado sempre funciona.
+- **IA do indomado:** escolhe ao acaso um golpe de dano que possa pagar.
+- **Ícones do bando:** usam os ovos geradores.
 
-**Problema de balanceamento (decisão do dono):** o dano oficial depende só da razão ataque/defesa, então não muda com o nível. Já o HP segue a curva (25% do valor-base no nível 1). Resultado: abaixo do nível ~30 quase todo golpe forte derruba o alvo de uma vez. A regra de HP entre níveis está pendente no banco (R13).
+**Problema de balanceamento (decisão do dono):** o dano oficial depende só da razão ataque/defesa, então não muda com o nível. Já o Vigor segue a curva (25% do valor-base no nível 1). Resultado: abaixo do nível ~30 quase todo golpe forte derruba o alvo de uma vez. A regra de Vigor entre níveis está pendente no banco (R13).
 
 ### Rinha modernizada (21/11, pedido do dono: "mais simples e receptivo")
 
 **Interface:**
 - **Cartões:** são arredondados. Os títulos SEU GALETO e ADVERSÁRIO têm cor própria, e o retrato ganha um anel na cor do elemento.
 - **Etiquetas:** de elemento, passiva, estado e efeitos ativos. Passar o mouse mostra o que cada uma faz.
-- **Barras:** HP e energia descem suavemente, com um rastro claro mostrando quanto caiu. O número de dano ou cura flutua na tela e o cartão treme.
+- **Barras:** Vigor e fôlego descem suavemente, com um rastro claro mostrando quanto caiu. O número de dano ou cura flutua na tela e o cartão treme.
 - **Botões grandes:** RINHA, GALETOS, ITENS e FUGIR, cada um com uma explicação curta e atalhos 1–4.
-- **Golpes:** cartões com a cor do elemento e o custo de energia. Passar o mouse mostra a descrição completa, o poder e a categoria. A prévia de efetividade não foi feita, porque o dono recusou (GC-BAT-038).
+- **Golpes:** cartões com a cor do elemento e o custo de fôlego. Passar o mouse mostra a descrição completa, o poder e a categoria. A prévia de efetividade não foi feita, porque o dono recusou (GC-BAT-038).
 - **Mensagens:** aparecem letra por letra, com dicas para quem está começando.
 - **Detalhes (tecla D):**
   - aba "Seu galeto": atributos, passiva, estado e os 5 golpes com descrição;
@@ -109,10 +128,10 @@ A imagem oficial está em `modelos/referencias_jogo/interface_rinha_dono.png`. O
 **Combate:**
 - **Linha do tempo:** cada mensagem e cada efeito acontecem em sequência, cerca de 1 s por passo.
 - **No mundo:** o atacante avança e volta, o alvo pisca vermelho e solta partículas do elemento. Os dois galetos ficam lado a lado, de frente para a câmera.
-- **Estados:** Queimadura (5% do HP por rodada e −20% nos ataques), Envenenamento (10% → 20% → 30%) e Afogamento (−20 de energia em vez de +20). A Concentração tem 40% de chance de curar.
-- **Passivas:** Chama Reencarnada (renasce com 15% e ganha +20% de AtM), Maré de Refluxo (−10% de dano e +20 de energia) e Simbiose Venenosa (cura 10% quando o inimigo sofre veneno).
+- **Estados:** Chamusca (5% do Vigor por rodada e −20% nos ataques), Envenenamento (10% → 20% → 30%) e Afogamento (−20 de fôlego em vez de +20). A Concentração tem 40% de chance de curar.
+- **Passivas:** Chama Reencarnada (renasce com 15% e ganha +20% de AtM), Maré de Refluxo (−10% de dano e +20 de fôlego) e Simbiose Venenosa (cura 10% quando o inimigo sofre veneno).
 - **Golpes especiais:** Pólen Revigorante (cura 25%), Punho da Fortaleza (usa a DfF) e Jardim da Discórdia (−20% nos ataques, acumula até 3, e 30% de chance de veneno).
-- **IA do selvagem:** cura quando está mal e usa Concentração quando falta energia.
+- **IA do indomado:** cura quando está mal e usa Concentração quando falta fôlego.
 - **Ainda em desenvolvimento:** Revide das Marés, Chuva e Santuário.
 
 **Textos:** os golpes e passivas dos 3 galetos têm textos para iniciantes em `ferramentas/textos_rinha.json`, escritos a partir dos dados do banco. As outras espécies ganham uma descrição automática (categoria, elemento e chance de estado).
@@ -122,13 +141,13 @@ A imagem oficial está em `modelos/referencias_jogo/interface_rinha_dono.png`. O
 **Como se joga:**
 - **Mirar:** ao escolher um golpe de ataque, abre a tela "Onde mirar?". Ela mostra 4 regiões (Cabeça 78%, Asas 86%, Tronco 100% "nunca erra" e Pernas 90%), com a precisão, a barra de pressão do adversário e a silhueta do galo, que acende ao passar o mouse e diz o que acontece se aquela parte romper. O Tronco vem escolhido e as teclas 1–4 também funcionam.
 - **Guarda:** no rodapé, "Guarda: neutra" abre a escolha (Neutra, Cabeça, Asas, Tronco ou Pernas). A tela mostra a sua silhueta com o escudo e explica o risco.
-- **Pena de Ritmo:** tem 3 modos. "Não usar"; "no ataque", com +12% de dano e +6 de pressão; e "na guarda", com +15 de energia se a Guarda acertar.
+- **Pena de Ritmo:** tem 3 modos. "Não usar"; "no ataque", com +12% de dano e +6 de pressão; e "na guarda", com +15 de fôlego se a Guarda acertar.
 - **Cartões:** ganham etiquetas como "Asas expostas" e "Cabeça rompida", com explicação ao passar o mouse.
 - **Detalhes:** a janela mostra a pressão no corpo de cada lado.
-- **Selvagem:** mira de preferência em regiões expostas ou rompidas e protege a região mais pressionada.
+- **Indomado:** mira de preferência em regiões expostas ou rompidas e protege a região mais pressionada.
 
 **Regra aplicada:**
-- **Pressão:** 18 + 200 × dano/HP máx., multiplicada pelo fator da região, com no máximo 65 por ação. Com 50 a região fica **exposta** (+15% de dano ali); com 100 ela **rompe** (Cabeça −45% AtM, Asas −40% Vel, Tronco −30% DfF e DfM, Pernas −45% AtF) por 2 oportunidades.
+- **Pressão:** 18 + 200 × dano/Vigor máx., multiplicada pelo fator da região, com no máximo 65 por ação. Com 50 a região fica **exposta** (+15% de dano ali); com 100 ela **rompe** (Cabeça −45% AtM, Asas −40% Vel, Tronco −30% DfF e DfM, Pernas −45% AtF) por 2 oportunidades.
 - **Golpe final:** na região rompida e desprotegida, +25%. Os bônus anatômicos não se acumulam e têm teto de 1,4.
 - **Ruptura única:** só uma por vez; as outras regiões ficam limitadas a 99.
 - **Decaimento:** sem acerto, a pressão cai 10.
@@ -140,14 +159,14 @@ A imagem oficial está em `modelos/referencias_jogo/interface_rinha_dono.png`. O
 
 ### Identidade visual "Terreiro" (21/11, pedido do dono: "mais colorido, com a identidade do mod", sem o azul)
 
-**Paleta:** a mesma nas três telas (Rinha, Equipe e Ficha).
+**Paleta:** a mesma nas três telas (Rinha, Bando e Ficha).
 - **Fundos:** madeira de galinheiro, marrom quente.
 - **Textos:** creme de casca de ovo.
 - **Destaques e seleções:** dourado do bico.
-- **Ataque, HP baixo e adversário:** vermelho da crista.
+- **Ataque, Vigor baixo e adversário:** vermelho da crista.
 - **ITENS e XP:** rubi da Pena de Captura.
-- **HP:** verde do capim.
-- **Energia:** laranja de milho.
+- **Vigor:** verde do capim.
+- **Fôlego:** laranja de milho.
 - **Silhueta da mira:** tons de pena.
 
 **Toques de identidade:**
@@ -155,23 +174,23 @@ A imagem oficial está em `modelos/referencias_jogo/interface_rinha_dono.png`. O
 - o galo ao lado do turno;
 - títulos SEU GALETO (dourado) e ADVERSÁRIO (crista).
 
-**Para quem está começando:** a primeira Rinha abre o cartão "Bem-vindo à Rinha!", com 3 passos ilustrados (golpe, mira e energia), o lembrete da tecla D e o botão "Vamos lá!". Ele aparece uma vez só e fica lembrado em `config/galetocraft_boas_vindas.txt`.
+**Para quem está começando:** a primeira Rinha abre o cartão "Bem-vindo à Rinha!", com 3 passos ilustrados (golpe, mira e fôlego), o lembrete da tecla D e o botão "Vamos lá!". Ele aparece uma vez só e fica lembrado em `config/galetocraft_boas_vindas.txt`.
 
 ### Golpes vistos do adversário (21/11)
 
-Na janela Detalhes, a aba "Adversário" lista os golpes que o selvagem já usou nesta Rinha, com a descrição, a categoria, o poder e a energia. Os outros aparecem como "??? · ainda não usado", com a contagem ("2 de 5"). Atributos e IVs continuam escondidos até a captura.
+Na janela Detalhes, a aba "Adversário" lista os golpes que o indomado já usou nesta Rinha, com a descrição, a categoria, o poder e o fôlego. Os outros aparecem como "??? · ainda não usado", com a contagem ("2 de 5"). Atributos e Sangue continuam escondidos até a captura.
 
 ### Menos texto, mais imagem (21/11, pedido do dono: "muito texto empilhado distancia o jogador")
 
 **Regra para todas as telas:** ícones e quadros, no máximo uma frase curta visível. O texto completo aparece só ao passar o mouse.
 
-- **Como jogar:** 10 quadros ilustrados (Atacar, Mirar, Proteger, Energia, Concentrar, Elementos, Estados, Trocar, Capturar, Fugir), cada um com ícone, título e 2 ou 3 palavras.
-- **Detalhes, aba Seu galeto:** atributos em barras coloridas, golpes em quadros com a cor do elemento e a energia, e a passiva numa etiqueta. As descrições aparecem ao passar o mouse.
+- **Como jogar:** 10 quadros ilustrados (Atacar, Mirar, Proteger, Fôlego, Concentrar, Elementos, Estados, Trocar, Capturar, Fugir), cada um com ícone, título e 2 ou 3 palavras.
+- **Detalhes, aba Seu galeto:** atributos em barras coloridas, golpes em quadros com a cor do elemento e o fôlego, e a passiva numa etiqueta. As descrições aparecem ao passar o mouse.
 - **Detalhes, aba Adversário:** golpes vistos em quadros e os desconhecidos como "???", mais a etiqueta "Atributos: só depois da captura".
 - **Boas-vindas:** 3 quadros ("1 · Golpe", "2 · Mira", "3 · Vença!") e o botão "Vamos lá!".
 - **Mirar:** a silhueta e etiquetas ("Acerta 78%", "Rompe: −45% AtM").
 - **Guarda:** etiquetas verde e vermelha ("Ele mira aqui: 65% do dano", "Mira em outra: 110%").
-- **Itens:** etiquetas ("Nv 1", "melhor com HP baixo", "gasta o turno").
+- **Itens:** etiquetas ("Nv 1", "melhor com Vigor baixo", "gasta o turno").
 - **Golpe sob o mouse:** etiquetas e no máximo 2 linhas.
 - **Ficha (tecla G):** golpes em quadros, com a descrição e a passiva ao passar o mouse.
 
@@ -184,32 +203,32 @@ O dono reclamou que a tela de combate tampava quase tudo.
   - cartão SEU GALETO;
   - painel com mensagens ou detalhes, os botões e o rodapé (Guarda, Pena, ⓘ Ajuda).
 
-  As bolinhas da equipe ficam na borda esquerda de cada cartão.
-- **Câmera:** no início o treinador gira 28° para a direita (`GIRO_CAMERA_GRAUS`), e a luta aparece na parte livre, à esquerda e no centro.
-- **HUD escondido:** a barra de itens, a vida, a fome e a XP somem durante a Rinha (o treinador fica invencível) e voltam ao fechar, como na tecla F1.
+  As bolinhas do bando ficam na borda esquerda de cada cartão.
+- **Câmera:** no início o galista gira 28° para a direita (`GIRO_CAMERA_GRAUS`), e a luta aparece na parte livre, à esquerda e no centro.
+- **HUD escondido:** a barra de itens, a vida, a fome e a XP somem durante a Rinha (o galista fica invencível) e voltam ao fechar, como na tecla F1.
 - **Mirar e Guarda:** o painel cresce para caber a silhueta. Em telas pequenas ele cobre um pouco do cartão SEU GALETO.
 
 ## Equilíbrio de combate (21/11, pedido do dono: "equilibrado, progressivo e competitivo")
 
-**O problema:** o dano oficial depende só da razão ataque/defesa e o HP seguia a curva (25% no nível 1). Com isso quase todo golpe forte derrubava de uma vez, e a Mira não tinha tempo de agir.
+**O problema:** o dano oficial depende só da razão ataque/defesa e o Vigor seguia a curva (25% no nível 1). Com isso quase todo golpe forte derrubava de uma vez, e a Mira não tinha tempo de agir.
 
 **Fórmulas novas** (em `Regras`, testadas em `RegrasTest.equilibrioPorNivel`):
 
 | O quê | Fórmula |
 |---|---|
-| Atributos | (ficha + 0,5·IV + 0,5·√EV) × fator(L), com piso. IV 40 = +20 na ficha. |
-| HP | (1,4 × (ficha + 0,5·IV) + 30) × fator(L) + 10. Pirococó: 49 no nível 1, 166 no 50, 244 no 100. |
+| Atributos | (ficha + 0,5·SG + 0,5·√TP) × fator(L), com piso. SG 40 = +20 na ficha. |
+| Vigor | (1,4 × (ficha + 0,5·SG) + 30) × fator(L) + 10. Pirococó: 49 no nível 1, 166 no 50, 244 no 100. |
 | Dano | fórmula oficial × fator(L do atacante). **No nível 50 o fator é 1: a fórmula do banco fica idêntica.** |
-| Amortecimento | a parte de um único golpe acima de 35% do HP do alvo vale 40%. Nenhum golpe final derruba de uma vez com HP cheio, nem com vantagem de elemento (simulação: mínimo de 3 rodadas). |
+| Amortecimento | a parte de um único golpe acima de 35% do Vigor do alvo vale 40%. Nenhum golpe final derruba de uma vez com Vigor cheio, nem com vantagem de elemento (simulação: mínimo de 3 rodadas). |
 
 **Resultado:**
-- **Espelho:** Penas de Brasa tira cerca de 37% do HP, e isso vale em **qualquer nível**. O golpe grátis tira cerca de 16%, e a Ave Fênix (100 EN) é amortecida.
+- **Espelho:** Penas de Brasa tira cerca de 37% do Vigor, e isso vale em **qualquer nível**. O golpe grátis tira cerca de 16%, e a Ave Fênix (100 EN) é amortecida.
 - **Duração:** cerca de 4 rodadas no espelho.
-- **Progressão:** 5 níveis acima dá bem mais dano e mais HP.
+- **Progressão:** 5 níveis acima dá bem mais dano e mais Vigor.
 - **Mira:** um golpe forte leva cerca de 60 de pressão, então a região fica exposta no 1º acerto e rompe no 2º. A Mira decide lutas.
 - **Tanques:** o Cocórrego é muito resistente (espelho longo). A Mira, rompendo o Tronco (−30% nas duas Defesas), é a ferramenta contra tanques. O Revide das Marés, ainda não implementado, é o que falta ao kit ofensivo dele.
 
-**Selvagens:** nascem de 3 níveis abaixo a 1 acima do galeto mais forte do jogador mais próximo (até 96 blocos). Sem ninguém por perto, nível 1 a 5.
+**Indomados:** nascem de 3 níveis abaixo a 1 acima do galeto mais forte do jogador mais próximo (até 96 blocos). Sem ninguém por perto, nível 1 a 5.
 
 ## Escolha do inicial (21/11)
 
@@ -219,9 +238,9 @@ O dono reclamou que a tela de combate tampava quase tudo.
 
 ### Sem "esponjas de dano" (21/11, receio do dono)
 
-A primeira versão do HP (2,2·ficha + 80) foi medida simulando os 36 confrontos entre os iniciais. Cada lado usa o melhor golpe que pode pagar, com a energia real. A regra foi trocada:
+A primeira versão do Vigor (2,2·ficha + 80) foi medida simulando os 36 confrontos entre os iniciais. Cada lado usa o melhor golpe que pode pagar, com o fôlego real. A regra foi trocada:
 
-| Regra de HP | Mediana de rodadas | Pior | Lutas > 10 rodadas | Nocaute no 1º turno |
+| Regra de Vigor | Mediana de rodadas | Pior | Lutas > 10 rodadas | Nocaute no 1º turno |
 |---|---|---|---|---|
 | 2,2·ficha + 80 | 8 | 21 | 12 de 36 | 0 |
 | **1,4·ficha + 30 (adotada)** | **5** | 12 | **2 de 36** | **0** |
@@ -234,14 +253,14 @@ A primeira versão do HP (2,2·ficha + 80) foi medida simulando os 36 confrontos
 
 ### Ajuste fino: tudo se encaixando (21/11, pedido do dono)
 
-O pedido foi: selvagens sem lutas chatas, duelos ofensivos rápidos, Mira funcionando e estados com efeito de verdade. A medição agora é feita com **duelos completos simulados** (`ferramentas/simular_duelos.py`): os dois lados agem, com energia real, Mira, estados e passivas, e cada duelo roda 300 vezes.
+O pedido foi: indomados sem lutas chatas, duelos ofensivos rápidos, Mira funcionando e estados com efeito de verdade. A medição agora é feita com **duelos completos simulados** (`ferramentas/simular_duelos.py`): os dois lados agem, com fôlego real, Mira, estados e passivas, e cada duelo roda 300 vezes.
 
 **Regras finais:**
-- **HP** = (1,1 × ficha + 20) × fator(L) + 10. Pirococó: 42 no nível 1 e 129 no 50.
-- **Sem amortecimento e sem "Firmeza":** os golpes valem por inteiro. A Firmeza (aguentar com 1 de HP) foi testada e **retirada a pedido do dono** em 21/11.
-- **Queimadura:** cerca de 8% (1/12) do HP por rodada, mais −20% nos ataques.
+- **Vigor** = (1,1 × ficha + 20) × fator(L) + 10. Pirococó: 42 no nível 1 e 129 no 50.
+- **Sem amortecimento e sem "Firmeza":** os golpes valem por inteiro. A Firmeza (aguentar com 1 de Vigor) foi testada e **retirada a pedido do dono** em 21/11.
+- **Chamusca:** cerca de 8% (1/12) do Vigor por rodada, mais −20% nos ataques.
 - **Tontura:** 30% de chance de se atrapalhar. O golpe falha e, se for ofensivo, o usuário leva 50% do dano.
-- **Paralisia:** 20% de chance de perder a vez, sem gastar energia. Na captura vale S = 1,25.
+- **Choque** (Paralisia no banco): 20% de chance de perder a vez, sem gastar fôlego. Na captura vale S = 1,25.
 - **Ritmo:** 14 ticks por mensagem, e **clicar acelera** o turno ("▶▶ clique para acelerar").
 
 **Resultado dos duelos simulados:**
@@ -251,10 +270,10 @@ O pedido foi: selvagens sem lutas chatas, duelos ofensivos rápidos, Mira funcio
 | Pirococó × Cocórion | 1,2 (vantagem de elemento: 91% acaba no 1º golpe) |
 | Cocórion × Cocórvolt | 1,2 (idem) |
 | Espelho Pirococó | 3,2 (53% × 47%) |
-| Selvagens (2 níveis abaixo) | 1,3 com vantagem de elemento; cerca de 2,5 sem |
+| Indomados (2 níveis abaixo) | 1,3 com vantagem de elemento; cerca de 2,5 sem |
 | Tanque × ofensivo | 2,3 |
 | Tanque × tanque | 8,3 |
 
-**Golpe forte no espelho:** cerca de 53% do HP (2 acertos). Com vantagem de elemento (×2) o golpe forte passa de 100%: quem tem a vantagem e age primeiro vence num golpe, como no Pokémon. A resposta a isso é a troca de galeto. Com isso a Mira expõe a região no 1º acerto, e a Guarda (65% ou 110%) pesa em cada golpe.
+**Golpe forte no espelho:** cerca de 53% do Vigor (2 acertos). Com vantagem de elemento (×2) o golpe forte passa de 100%: quem tem a vantagem e age primeiro vence num golpe, como no Pokémon. A resposta a isso é a troca de galeto. Com isso a Mira expõe a região no 1º acerto, e a Guarda (65% ou 110%) pesa em cada golpe.
 
 **Observação para o dono:** o Cocórrego vence o Cocórion em 99% dos duelos. O Punho da Fortaleza usa a Defesa Física dele (135) como ataque, e o Cocórion é atacante físico. É o kit oficial; fica registrado como ponto de balanceamento de espécie.

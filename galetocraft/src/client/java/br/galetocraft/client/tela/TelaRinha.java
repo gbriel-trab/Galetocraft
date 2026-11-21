@@ -9,6 +9,7 @@ import com.google.gson.JsonObject;
 
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.dados.Elemento;
+import br.galetocraft.dados.Nomes;
 import br.galetocraft.rinha.RedeRinha;
 import br.galetocraft.rinha.Regiao;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -383,7 +384,7 @@ public class TelaRinha extends TelaBase {
 			dica(g, mx, my, ex, cy, pw, 8, "◆ " + passiva, lado.get("passivaDescricao").getAsString());
 			ex += pw + 2;
 		}
-		final String est = lado.get("estado").getAsString();
+		final String est = Nomes.estado(lado.get("estado").getAsString());
 		if (!est.isEmpty()) {
 			final int sw = etiqueta(g, est, ex, cy, 0xFFFFB089, 0x45E8413A);
 			dica(g, mx, my, ex, cy, sw, 8, est, lado.get("estadoDescricao").getAsString());
@@ -417,10 +418,10 @@ public class TelaRinha extends TelaBase {
 		}
 		cy += 11;
 
-		// HP
+		// Vigor (HP do banco)
 		final int hpMax = Math.max(1, lado.get("hpMax").getAsInt()), hp = lado.get("hp").getAsInt();
 		final double visto = adversario ? hpAdvVisto : hpMeuVisto, rastro = adversario ? rastroAdv : rastroMeu;
-		texto(g, "HP", tx, cy, SUAVE, 0.7f);
+		texto(g, Nomes.VIGOR, tx, cy, SUAVE, 0.7f);
 		final String hpTxt = adversario ? Math.round(100.0 * hp / hpMax) + "%" : hp + " / " + hpMax;
 		texto(g, hpTxt, tx + tw - larguraTexto(hpTxt, 0.7f), cy, TEXTO, 0.7f);
 		cy += 7;
@@ -432,15 +433,16 @@ public class TelaRinha extends TelaBase {
 		cy += 7;
 
 		if (!adversario) {
-			// energia
+			// fôlego (energia do banco)
 			final int en = lado.get("energia").getAsInt();
-			texto(g, "EN", tx, cy, SUAVE, 0.7f);
+			texto(g, Nomes.SIGLA_FOLEGO, tx, cy, SUAVE, 0.7f);
 			final String enTxt = en + " / 100";
 			texto(g, enTxt, tx + tw - larguraTexto(enTxt, 0.7f), cy, TEXTO, 0.7f);
-			final int bx = tx + 12, bw = tw - 12 - larguraTexto(enTxt, 0.7f) - 4;
+			final int rotulo = Math.max(12, larguraTexto(Nomes.SIGLA_FOLEGO, 0.7f) + 3);
+			final int bx = tx + rotulo, bw = tw - rotulo - larguraTexto(enTxt, 0.7f) - 4;
 			caixa(g, bx, cy + 1, bw, 4, 0xFF1A100A);
 			g.fill(bx + 1, cy + 2, bx + 1 + (int) ((bw - 2) * enVisto / 100.0), cy + 4, ENERGIA);
-			dica(g, mx, my, tx, cy - 1, tw, 7, "Energia", "Cada golpe gasta energia. Ela volta +20 a cada rodada; a Concentração dá +35.");
+			dica(g, mx, my, tx, cy - 1, tw, 7, Nomes.FOLEGO, "Cada golpe gasta fôlego. Ele volta +20 a cada rodada; a Concentração dá +35.");
 			cy += 8;
 			// XP
 			final double xp = lado.get("xpFracao").getAsDouble();
@@ -548,7 +550,7 @@ public class TelaRinha extends TelaBase {
 		}
 		texto(g, txtPena, fx + 9, fy + 1.5f, penaModo > 0 ? DESTAQUE : pena > 0 ? 0xFFFFE08A : SUAVE, 0.7f);
 		dica(g, mx, my, fx - 2, fy - 3, pw + 3, 12, "Pena de Ritmo",
-				"Vem da Concentração e vale 2 turnos. Clique para usar: no ataque, +12% de dano; na guarda, +15 de energia se acertar.");
+				"Vem da Concentração e vale 2 turnos. Clique para usar: no ataque, +12% de dano; na guarda, +15 de fôlego se acertar.");
 
 		// Detalhes
 		final String det = "ⓘ Ajuda";
@@ -623,9 +625,9 @@ public class TelaRinha extends TelaBase {
 		ex += etiqueta(g, categoria(gp.get("categoria").getAsString()), ex, cy, TEXTO, 0x28FFEBCC) + 2;
 		if (gp.get("poder").getAsInt() > 0)
 			ex += etiqueta(g, "Poder " + gp.get("poder").getAsInt(), ex, cy, 0xFFFFC9A0, 0x30E8413A) + 2;
-		ex += etiqueta(g, gp.get("energia").getAsInt() + " EN", ex, cy, gp.get("pode").getAsBoolean() ? ENERGIA : VERMELHO, 0x30FF9F2E) + 2;
+		ex += etiqueta(g, gp.get("energia").getAsInt() + " " + Nomes.SIGLA_FOLEGO, ex, cy, gp.get("pode").getAsBoolean() ? ENERGIA : VERMELHO, 0x30FF9F2E) + 2;
 		if (gp.get("chanceEstado").getAsDouble() > 0)
-			etiqueta(g, Math.round(gp.get("chanceEstado").getAsDouble() * 100) + "% " + gp.get("estado").getAsString(), ex, cy,
+			etiqueta(g, Math.round(gp.get("chanceEstado").getAsDouble() * 100) + "% " + Nomes.estado(gp.get("estado").getAsString()), ex, cy,
 					0xFFFFB089, 0x40E8413A);
 		// descrição curta: no máximo 2 linhas
 		int yl = cy + 12;
@@ -710,7 +712,7 @@ public class TelaRinha extends TelaBase {
 			contorno(g, bx, by, bw, bh, clicavel ? cor : 0x30FFEBCC);
 			g.fill(bx + 1, by + 2, bx + 3, by + bh - 2, pode ? cor : APAGADO);
 			String nome = gp.get("nome").getAsString();
-			final String en = gp.get("energia").getAsInt() + " EN";
+			final String en = gp.get("energia").getAsInt() + " " + Nomes.SIGLA_FOLEGO;
 			final int enL = larguraTexto(en, 0.65f) + 4;
 			final float escNome = 0.8f;
 			while (larguraTexto(nome, escNome) > bw - 10 - enL && nome.length() > 4)
@@ -778,7 +780,7 @@ public class TelaRinha extends TelaBase {
 		if (tem) {
 			int ex = x + 24;
 			ex += etiqueta(g, "Nv " + estado.get("nivelPenaCaptura").getAsInt(), ex, y + bh - 11, 0xFFFFB8D0, 0x40E0115F) + 2;
-			ex += etiqueta(g, "melhor com HP baixo", ex, y + bh - 11, 0xFFB8F0A0, 0x307BCB45) + 2;
+			ex += etiqueta(g, "melhor com Vigor baixo", ex, y + bh - 11, 0xFFB8F0A0, 0x307BCB45) + 2;
 			etiqueta(g, "gasta o turno", ex, y + bh - 11, SUAVE, 0x20FFEBCC);
 			areas.add(new Area(x, y, w, bh, () -> enviar("captura", 0)));
 		}
@@ -1147,8 +1149,9 @@ public class TelaRinha extends TelaBase {
 		final String sexo = lado.has("sexo") ? lado.get("sexo").getAsString() : "";
 		g.drawString(font, sexo, tx + font.width(lado.get("nome").getAsString()) + 3, cy, "♂".equals(sexo) ? 0xFF6EC8FF : 0xFFFF8AD8, false);
 		final String rar = lado.get("raridade").getAsString();
-		final int rw = larguraTexto(rar, 0.7f) + 6;
-		etiqueta(g, rar, tx + tw - rw, cy, corRaridade(rar), comAlfa(corRaridade(rar), 0x38));
+		final String rarNome = Nomes.raridade(rar);
+		final int rw = larguraTexto(rarNome, 0.7f) + 6;
+		etiqueta(g, rarNome, tx + tw - rw, cy, corRaridade(rar), comAlfa(corRaridade(rar), 0x38));
 		final String nv = "Nv " + lado.get("nivel").getAsInt();
 		etiqueta(g, nv, tx + tw - rw - larguraTexto(nv, 0.7f) - 8, cy, TEXTO, 0x30FFEBCC);
 		cy += 12;
@@ -1164,7 +1167,7 @@ public class TelaRinha extends TelaBase {
 		final int pw = etiqueta(g, passiva, ex, cy, 0xFFFFE08A, 0x30FFD54A);
 		dica(g, mx, my, ex, cy, pw, 8, passiva, lado.get("passivaDescricao").getAsString());
 		ex += pw + 2;
-		final String est = lado.get("estado").getAsString();
+		final String est = Nomes.estado(lado.get("estado").getAsString());
 		if (!est.isEmpty()) {
 			final int sw = etiqueta(g, est, ex, cy, 0xFFFFB089, 0x45E8413A);
 			dica(g, mx, my, ex, cy, sw, 8, est, lado.get("estadoDescricao").getAsString());
@@ -1237,7 +1240,7 @@ public class TelaRinha extends TelaBase {
 			contorno(g, qx, qy, qw, qh, s ? cor : 0x28FFEBCC);
 			g.fill(qx + 1, qy + 2, qx + 3, qy + qh - 2, cor);
 			String nome = gp.get("nome").getAsString();
-			final String en = gp.get("energia").getAsInt() + " EN";
+			final String en = gp.get("energia").getAsInt() + " " + Nomes.SIGLA_FOLEGO;
 			final int enL = larguraTexto(en, 0.6f) + 4;
 			while (larguraTexto(nome, 0.75f) > qw - 12 - enL && nome.length() > 4)
 				nome = nome.substring(0, nome.length() - 2) + "…";
@@ -1273,24 +1276,24 @@ public class TelaRinha extends TelaBase {
 	private void comoJogar(GuiGraphics g, int x, int y, int w, int h, int mx, int my) {
 		final Object[][] quadros = {
 				{ "rinha/garras", "Atacar", "Escolha um golpe", VERMELHO,
-						"Toque em RINHA (tecla 1). Passe o mouse num golpe para ler o que ele faz. Golpes fortes gastam mais energia." },
+						"Toque em RINHA (tecla 1). Passe o mouse num golpe para ler o que ele faz. Golpes fortes gastam mais fôlego." },
 				{ "corpo", "Mirar", "Tronco nunca erra", DESTAQUE,
 						"Depois do golpe, escolha Cabeça, Asas, Tronco ou Pernas. Golpes na mesma parte enchem a pressão: com 50 ela fica exposta (+15% de dano), com 100 rompe e o rival perde força." },
 				{ new ItemStack(Items.SHIELD), "Proteger", "Adivinhe a mira", AMARELO,
 						"Escolha em segredo uma parte para proteger. Se ele mirar nela, você leva só 65% do dano. Se mirar em outra, 110%. Na dúvida, deixe neutra." },
-				{ new ItemStack(Items.WHEAT), "Energia", "+20 por rodada", ENERGIA,
-						"Todo galeto começa com 100 de energia. Ela volta +20 a cada rodada, até 100." },
-				{ new ItemStack(Items.FEATHER), "Concentrar", "+35 de energia", 0xFFFFE08A,
-						"Concentração não gasta nada, dá +35 de energia e cria a Pena de Ritmo: +12% de dano no próximo ataque (ou +15 de energia na guarda)." },
+				{ new ItemStack(Items.WHEAT), Nomes.FOLEGO, "+20 por rodada", ENERGIA,
+						"Todo galeto começa com 100 de fôlego. Ele volta +20 a cada rodada, até 100." },
+				{ new ItemStack(Items.FEATHER), "Concentrar", "+35 de fôlego", 0xFFFFE08A,
+						"Concentração não gasta nada, dá +35 de fôlego e cria a Pena de Ritmo: +12% de dano no próximo ataque (ou +15 de fôlego na guarda)." },
 				{ new ItemStack(Items.BLAZE_POWDER), "Elementos", "Forte e fraco", 0xFFFF6A2A,
 						"Cada elemento é forte contra alguns e fraco contra outros. As mensagens avisam quando é super eficaz." },
 				{ new ItemStack(Items.SPIDER_EYE), "Estados", "Queima, veneno...", 0xFF9D6BF0,
-						"Queimadura, Envenenamento e Afogamento atrapalham por várias rodadas. A Concentração pode curar." },
+						"Chamusca, Envenenamento e Afogamento atrapalham por várias rodadas. A Concentração pode curar." },
 				{ "rinha/galo", "Trocar", "Até 3 por Rinha", AMARELO,
-						"Toque em GALETOS (tecla 2). Trocar gasta o turno; quem entra começa com 100 de energia." },
-				{ new ItemStack(br.galetocraft.registro.ModItens.PENA_CAPTURA), "Capturar", "Melhor com HP baixo", ROXO,
-						"Toque em ITENS (tecla 3) e use a Pena de Captura. A chance aumenta quando o HP do selvagem está baixo." },
-				{ "rinha/fugir", "Fugir", "Sempre funciona", VERDE, "Toque em FUGIR (tecla 4). Contra galetos selvagens, a fuga sempre funciona." } };
+						"Toque em GALETOS (tecla 2). Trocar gasta o turno; quem entra começa com 100 de fôlego." },
+				{ new ItemStack(br.galetocraft.registro.ModItens.PENA_CAPTURA), "Capturar", "Melhor com Vigor baixo", ROXO,
+						"Toque em ITENS (tecla 3) e use a Pena de Captura. A chance aumenta quando o Vigor do indomado está baixo." },
+				{ "rinha/fugir", "Fugir", "Sempre funciona", VERDE, "Toque em FUGIR (tecla 4). Contra galetos indomados, a fuga sempre funciona." } };
 		final int col = 5, lin = 2, esp = 5;
 		final int qw = (w - (col - 1) * esp) / col, qh = (h - 14 - (lin - 1) * esp) / lin;
 		for (int i = 0; i < quadros.length; i++) {

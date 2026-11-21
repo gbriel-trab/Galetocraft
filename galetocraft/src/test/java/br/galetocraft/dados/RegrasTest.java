@@ -150,9 +150,9 @@ class RegrasTest {
 		assertTrue(acima > espelho * 1.25, espelho + " -> " + acima);
 	}
 
-	/** IVs: cada ponto soma 0,5 ao valor da ficha (IV 40 = +20 no nível 50). */
+	/** Sangue: cada ponto soma 0,5 ao valor da ficha (Sangue 40 = +20 no nível 50). */
 	@Test
-	void ivsContam() {
+	void sangueConta() {
 		final Especie p = esp("pirococo");
 		assertEquals(185 + 20, Regras.atributo(d, p, Atributo.ATAQUE_MAGICO, 50, 40, 0));
 		assertEquals(185, Regras.atributo(d, p, Atributo.ATAQUE_MAGICO, 50, 0, 0));

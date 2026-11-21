@@ -52,8 +52,8 @@ public enum Regiao {
 			case ATAQUE_MAGICO -> "Ataque Mágico";
 			case DEFESA_FISICA -> "Defesa Física";
 			case DEFESA_MAGICA -> "Defesa Mágica";
-			case VELOCIDADE -> "Velocidade";
-			case HP -> "HP";
+			case VELOCIDADE -> "Agilidade";
+			case HP -> "Vigor";
 		};
 	}
 

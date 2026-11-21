@@ -16,6 +16,7 @@ import br.galetocraft.dados.Atributo;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Elemento;
 import br.galetocraft.dados.Golpe;
+import br.galetocraft.dados.Nomes;
 import br.galetocraft.dados.Regras;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.registro.ModItens;
@@ -97,7 +98,7 @@ final class Rinha {
 		this.rnd = jogador.getRandom();
 		meus.get(0).entrouEmCampo = true;
 		adv.entrouEmCampo = true;
-		passo("Um " + adv.nome() + " selvagem apareceu!", null);
+		passo("Um " + adv.nome() + " indomado apareceu!", null);
 		passo("Vai, " + meus.get(0).nome() + "!", null);
 		passoFinal();
 	}
@@ -267,7 +268,7 @@ final class Rinha {
 			passoFinal();
 		} else {
 			passo("Todos os seus galetos foram derrotados...", null);
-			finalizar("Seus galetos foram derrotados. O " + adv.nome() + " selvagem venceu.", false);
+			finalizar("Seus galetos foram derrotados. O " + adv.nome() + " indomado venceu.", false);
 		}
 		return false;
 	}
@@ -280,7 +281,7 @@ final class Rinha {
 				final int dano = Math.min(c.hp, (int) Math.ceil(c.hpMax * Regras.QUEIMADURA_POR_RODADA));
 				c.hp -= dano;
 				evento(meuLado, dano, "dano");
-				passo(nomeLado(c, meuLado) + " sofre com a Queimadura.", () -> {
+				passo(nomeLado(c, meuLado) + " sofre com a Chamusca.", () -> {
 					particulas(ent(meuLado), ParticleTypes.FLAME, 14);
 					piscar(ent(meuLado));
 				});
@@ -301,7 +302,7 @@ final class Rinha {
 					final int cura = outro.curar((int) Math.ceil(outro.hpMax * 0.1));
 					if (cura > 0) {
 						evento(!meuLado, cura, "cura");
-						passo("Simbiose Venenosa: " + outro.nome() + " recupera HP!",
+						passo("Simbiose Venenosa: " + outro.nome() + " recupera Vigor!",
 								() -> particulas(ent(!meuLado), ParticleTypes.HAPPY_VILLAGER, 12));
 					}
 				}
@@ -367,18 +368,18 @@ final class Rinha {
 	}
 
 	private String nomeLado(Combatente c, boolean meuLado) {
-		return meuLado ? c.nome() : c.nome() + " selvagem";
+		return meuLado ? c.nome() : c.nome() + " indomado";
 	}
 
 	private void executar(Combatente atk, Combatente def, Golpe g, boolean usarPena, boolean atkMeu, int mira) {
 		if (!atk.vivo() || !def.vivo())
 			return;
 		if (!atk.podeUsar(g)) {
-			passo(nomeLado(atk, atkMeu) + " não tem energia para " + g.nome() + ".", null);
+			passo(nomeLado(atk, atkMeu) + " não tem fôlego para " + g.nome() + ".", null);
 			return;
 		}
 		if ("Paralisia".equals(atk.estado) && rnd.nextDouble() < Regras.PARALISIA_CHANCE) {
-			passo(nomeLado(atk, atkMeu) + " está paralisado e não conseguiu agir!",
+			passo(nomeLado(atk, atkMeu) + " está em choque e não conseguiu agir!",
 					() -> particulas(ent(atkMeu), ParticleTypes.ELECTRIC_SPARK, 16));
 			return;
 		}
@@ -391,7 +392,7 @@ final class Rinha {
 				atk.hp -= autodano;
 				evento(atkMeu, autodano, "dano");
 			}
-			passo(nomeLado(atk, atkMeu) + " está tonto e se atrapalhou" + (autodano > 0 ? ": perdeu " + autodano + " de HP!" : "!"),
+			passo(nomeLado(atk, atkMeu) + " está tonto e se atrapalhou" + (autodano > 0 ? ": perdeu " + autodano + " de Vigor!" : "!"),
 					() -> {
 						particulas(ent(atkMeu), ParticleTypes.NOTE, 10);
 						piscar(ent(atkMeu));
@@ -416,7 +417,7 @@ final class Rinha {
 					extra = " e se livrou da " + atk.estado;
 					atk.estado = null;
 				}
-				passo(nomeLado(atk, atkMeu) + " recuperou energia" + extra + "!",
+				passo(nomeLado(atk, atkMeu) + " recuperou fôlego" + extra + "!",
 						() -> particulas(ent(atkMeu), ParticleTypes.ENCHANT, 30));
 				if (atkMeu && !penaRitmo) {
 					penaRitmo = true;
@@ -429,7 +430,7 @@ final class Rinha {
 			if ("cura".equals(g.categoria())) {
 				final int cura = atk.curar((int) Math.ceil(atk.hpMax * g.numero("cura_hp_maximo", 0.25)));
 				evento(atkMeu, cura, "cura");
-				passo(nomeLado(atk, atkMeu) + " recuperou " + cura + " de HP!", () -> particulas(ent(atkMeu), ParticleTypes.HAPPY_VILLAGER, 20));
+				passo(nomeLado(atk, atkMeu) + " recuperou " + cura + " de Vigor!", () -> particulas(ent(atkMeu), ParticleTypes.HAPPY_VILLAGER, 20));
 				return;
 			}
 			if ("jardim_da_discordia".equals(g.id())) {
@@ -555,7 +556,7 @@ final class Rinha {
 				passo("Guarda errada! " + alvo + " protegia " + Regiao.values()[guardaDef].curto + ".", null);
 			final String eficacia = h > 0 ? "Golpe duplo!" : mult >= 2 ? "É super eficaz!" : mult <= 0.5 ? "Não é muito eficaz..." : null;
 			final Elemento el = g.elemento();
-			passo((eficacia != null ? eficacia + " " : "") + alvo + " perdeu " + final_ + " de HP"
+			passo((eficacia != null ? eficacia + " " : "") + alvo + " perdeu " + final_ + " de Vigor"
 					+ (notas.isEmpty() ? "" : " (" + String.join(", ", notas) + ")") + ".", () -> impacto(ent(!atkMeu), el));
 		}
 		if (!acertou)
@@ -583,7 +584,7 @@ final class Rinha {
 				penaRitmo = false;
 				if (guardaCerta) {
 					def.ganharEnergia(Regiao.PENA_GUARDA_ENERGIA);
-					passo("Canto da Guarda: " + def.nome() + " recuperou 15 de energia!", null);
+					passo("Canto da Guarda: " + def.nome() + " recuperou 15 de fôlego!", null);
 				} else {
 					passo("A Pena de Ritmo foi gasta na guarda errada.", null);
 				}
@@ -592,7 +593,7 @@ final class Rinha {
 			// Maré de Refluxo: ao sobreviver a um ataque com dano, recupera 20 de energia
 			if ("cocorrego".equals(def.id())) {
 				def.ganharEnergia(20);
-				passo("Maré de Refluxo: " + def.nome() + " recuperou 20 de energia.", null);
+				passo("Maré de Refluxo: " + def.nome() + " recuperou 20 de fôlego.", null);
 			}
 		} else {
 			chamaReencarnada(def, !atkMeu);
@@ -639,7 +640,7 @@ final class Rinha {
 			case "Paralisia" -> ParticleTypes.ELECTRIC_SPARK;
 			default -> new DustParticleOptions(0x8A3FD1, 1.3f);
 		};
-		passo(nomeLado(alvo, alvoMeu) + " recebeu " + g.estado() + "!", () -> particulas(ent(alvoMeu), p, 20));
+		passo(nomeLado(alvo, alvoMeu) + " recebeu " + Nomes.estado(g.estado()) + "!", () -> particulas(ent(alvoMeu), p, 20));
 	}
 
 	/** Chama Reencarnada (Pirococó): uma vez por Rinha, renasce com 15% do HP e +20% de AtM por 3 ações. */
@@ -668,7 +669,7 @@ final class Rinha {
 		final DadosGaletocraft d = DadosGaletocraft.get();
 		final int nivelPena = PenaCapturaItem.nivel(pena);
 		if (Regras.lendario(adv.especie.raridade()) && nivelPena < 5) {
-			passo("Só a Pena de nível 5 captura Lendários.", null);
+			passo("Só a Pena de nível 5 captura Lendas.", null);
 			return false;
 		}
 		final double chance = Regras.chanceCaptura(d, adv.especie.raridade(), adv.individuo.nivel(), nivelPena,
@@ -686,7 +687,7 @@ final class Rinha {
 			CapturaPena.ganharXpPena(jogador, pena, adv.especie, adv.individuo.nivel());
 			entAdv.discard();
 		});
-		finalizar(adv.nome() + " capturado! Veja sua equipe com a tecla G.", true);
+		finalizar(adv.nome() + " capturado! Veja seu bando com a tecla G.", true);
 		return true;
 	}
 
@@ -700,7 +701,7 @@ final class Rinha {
 	}
 
 	private void vitoria() {
-		passo("O " + adv.nome() + " selvagem foi derrotado!", () -> {
+		passo("O " + adv.nome() + " indomado foi derrotado!", () -> {
 			particulas(entAdv, ParticleTypes.POOF, 24);
 			entAdv.discard();
 		});

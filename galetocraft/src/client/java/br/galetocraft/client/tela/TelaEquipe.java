@@ -5,6 +5,7 @@ import java.util.List;
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
+import br.galetocraft.dados.Nomes;
 import br.galetocraft.galo.Individuo;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -22,7 +23,7 @@ public class TelaEquipe extends TelaBase {
 	private int x0, y0;
 
 	public TelaEquipe() {
-		super(Component.literal("Equipe"));
+		super(Component.literal(Nomes.BANDO));
 	}
 
 	private EquipeTreinador equipe() {
@@ -55,12 +56,12 @@ public class TelaEquipe extends TelaBase {
 	public void render(GuiGraphics g, int mx, int my, float tick) {
 		super.render(g, mx, my, tick);
 		painel(g, x0, y0, LARGURA, ALTURA);
-		g.drawString(font, "Equipe", x0 + MARGEM, y0 + 10, OURO, false);
+		g.drawString(font, Nomes.BANDO, x0 + MARGEM, y0 + 10, OURO, false);
 
 		final EquipeTreinador eq = equipe();
 		final List<EquipeTreinador.Guardado> lista = eq.equipe();
 		final String contagem = lista.size() + "/" + EquipeTreinador.VAGAS_EQUIPE;
-		g.drawString(font, contagem, x0 + MARGEM + font.width("Equipe") + 6, y0 + 10, CINZA, false);
+		g.drawString(font, contagem, x0 + MARGEM + font.width(Nomes.BANDO) + 6, y0 + 10, CINZA, false);
 		// botão do Galetário (tecla H)
 		final String gal = "Galetário";
 		final int gw = font.width(gal) + 14, gx = x0 + LARGURA - MARGEM - gw, gy = y0 + 6;
@@ -102,7 +103,7 @@ public class TelaEquipe extends TelaBase {
 				: "Clique num galeto para ver tudo sobre ele";
 		g.drawString(font, rodape, x0 + MARGEM, y0 + ALTURA - 16, CINZA, false);
 		if (!eq.reservas().isEmpty()) {
-			final String r = "Reservas: " + eq.reservas().size();
+			final String r = Nomes.PLANTEL + ": " + eq.reservas().size();
 			g.drawString(font, r, x0 + LARGURA - MARGEM - font.width(r), y0 + ALTURA - 16, CINZA, false);
 		}
 	}

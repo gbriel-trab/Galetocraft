@@ -26,25 +26,25 @@ public final class Regras {
 	 * selvagens ~2–3; golpe forte no espelho ≈ 53% do HP (2 acertos). Sem "esponjas de dano".
 	 */
 	public static final double HP_MULTIPLICADOR = 1.1, HP_CONSTANTE = 20, HP_FIXO = 10;
-	/** Cada ponto de IV (1..40) soma 0,5 ao valor da ficha (até +20); EVs somam 0,5 × √EV (combat_rules). */
-	public static final double PESO_IV = 0.5, PESO_EV = 0.5;
+	/** Cada ponto de Sangue (1..40) soma 0,5 ao valor da ficha (até +20); a Têmpera soma 0,5 × √Têmpera (combat_rules). */
+	public static final double PESO_SANGUE = 0.5, PESO_TEMPERA = 0.5;
 
 	/** Fator da curva de nível R5.4: 1/4 no nível 1, 1 no 50, 3/2 no 100. */
 	public static double fatorNivel(DadosGaletocraft dados, int nivel) {
 		return dados.fatorNumerador(nivel) / (double) dados.fatorDenominador(nivel);
 	}
 
-	/** Atributo sem IV/EV (referência da ficha). */
+	/** Atributo sem Sangue nem Têmpera (referência da ficha). */
 	public static int atributo(DadosGaletocraft dados, Especie especie, Atributo atributo, int nivel) {
 		return atributo(dados, especie, atributo, nivel, 0, 0);
 	}
 
 	/**
-	 * Atributo no nível L: (ficha + 0,5·IV + 0,5·√EV) × fator(L), com piso e mínimo 1 (curva R5.4).
+	 * Atributo no nível L: (ficha + 0,5·Sangue + 0,5·√Têmpera) × fator(L), com piso e mínimo 1 (curva R5.4).
 	 * O HP usa a fórmula de equilíbrio: (1,1 × valor + 20) × fator(L) + 10, arredondado.
 	 */
-	public static int atributo(DadosGaletocraft dados, Especie especie, Atributo atributo, int nivel, int iv, int ev) {
-		final double base = especie.base(atributo) + PESO_IV * Math.max(0, iv) + PESO_EV * Math.sqrt(Math.max(0, ev));
+	public static int atributo(DadosGaletocraft dados, Especie especie, Atributo atributo, int nivel, int sangue, int tempera) {
+		final double base = especie.base(atributo) + PESO_SANGUE * Math.max(0, sangue) + PESO_TEMPERA * Math.sqrt(Math.max(0, tempera));
 		final double f = fatorNivel(dados, nivel);
 		if (atributo == Atributo.HP)
 			return (int) Math.max(1, Math.round((HP_MULTIPLICADOR * base + HP_CONSTANTE) * f + HP_FIXO));

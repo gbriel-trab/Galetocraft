@@ -82,7 +82,7 @@ public final class CapturaPena {
 		}
 		final int nivelPena = PenaCapturaItem.nivel(pena);
 		if (Regras.lendario(esp.raridade()) && nivelPena < 5) {
-			aviso(jogador, "Só a Pena de nível 5 captura Lendários", ChatFormatting.LIGHT_PURPLE);
+			aviso(jogador, "Só a Pena de nível 5 captura Lendas", ChatFormatting.LIGHT_PURPLE);
 			return;
 		}
 		final Individuo ind = alvo.individuo();
@@ -103,8 +103,8 @@ public final class CapturaPena {
 		alvo.discard();
 
 		final String onde = depois.foiParaEquipe(guardado)
-				? "equipe " + depois.equipe().size() + "/" + EquipeTreinador.VAGAS_EQUIPE
-				: "reservas";
+				? "bando " + depois.equipe().size() + "/" + EquipeTreinador.VAGAS_EQUIPE
+				: "plantel";
 		jogador.displayClientMessage(Component.literal(esp.nome() + " " + ind.sexo().simbolo + " Nv. " + ind.nivel()
 				+ " capturado! (" + onde + ")").withStyle(ChatFormatting.GOLD), true);
 

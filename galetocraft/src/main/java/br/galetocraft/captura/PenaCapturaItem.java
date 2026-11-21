@@ -71,8 +71,8 @@ public class PenaCapturaItem extends Item {
 		if (nivel < 5)
 			linhas.accept(Component.literal(xp(pena) + " / " + d.xpTotalPena(nivel + 1) + " XP").withStyle(ChatFormatting.GRAY));
 		else
-			linhas.accept(Component.literal("Captura Lendários").withStyle(ChatFormatting.LIGHT_PURPLE));
-		linhas.accept(Component.literal("Mire num galeto selvagem e clique com o botão direito")
+			linhas.accept(Component.literal("Captura Lendas").withStyle(ChatFormatting.LIGHT_PURPLE));
+		linhas.accept(Component.literal("Mire num galeto indomado e clique com o botão direito")
 				.withStyle(ChatFormatting.DARK_GRAY));
 	}
 }

@@ -40,8 +40,8 @@ import software.bernie.geckolib.util.GeckoLibUtil;
  * <p>
  * Comportamento: neutro, passeia e olha os jogadores, revida quando é atacado.
  * <p>
- * Cada galo é um {@link Individuo} (nível, sexo, IVs) da espécie do banco vigente ({@link DadosGaletocraft}).
- * Os dados dele (status, IVs, golpes) só aparecem para o treinador depois de capturado, na tela da Equipe.
+ * Cada galo é um {@link Individuo} (nível, sexo, Sangue) da espécie do banco vigente ({@link DadosGaletocraft}).
+ * Os dados dele (status, Sangue, golpes) só aparecem para o treinador depois de capturado, na tela da Equipe.
  */
 public class GaloEntity extends PathfinderMob implements GeoEntity {
 	private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
@@ -73,7 +73,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		return DadosGaletocraft.get().especie(especie());
 	}
 
-	/** Nível, sexo e IVs deste galo (sorteados na primeira vez, depois lidos do mundo salvo). */
+	/** Nível, sexo e Sangue deste galo (sorteados na primeira vez, depois lidos do mundo salvo). */
 	public Individuo individuo() {
 		if (individuo == null)
 			individuo = level() instanceof ServerLevelAccessor servidor && dadosEspecie() != null

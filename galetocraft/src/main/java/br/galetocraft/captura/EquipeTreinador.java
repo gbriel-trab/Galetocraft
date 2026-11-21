@@ -24,7 +24,7 @@ import net.minecraft.world.entity.player.Player;
 public record EquipeTreinador(List<Guardado> equipe, List<Guardado> reservas, boolean recebeuPena, boolean escolheuInicial) {
 	public static final int VAGAS_EQUIPE = 5;
 
-	/** Um Cocorídeo guardado: espécie + indivíduo (nível, sexo, IVs) + identidade permanente. */
+	/** Um Cocorídeo guardado: espécie + indivíduo (nível, sexo, Sangue) + identidade permanente. */
 	public record Guardado(UUID id, String especie, Individuo individuo) {
 		public static final Codec<Guardado> CODEC = RecordCodecBuilder.create(i -> i.group(
 				UUIDUtil.CODEC.fieldOf("id").forGetter(Guardado::id),

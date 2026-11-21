@@ -15,8 +15,14 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 /**
- * O que torna cada Cocorídeo único: nível, XP, sexo, IVs e EVs. Fica salvo no mundo com a entidade
- * e, mais tarde, vai junto quando ele for capturado para a equipe do treinador.
+ * O que torna cada Cocorídeo único: nível, XP, sexo, Sangue e Têmpera. Fica salvo no mundo com a entidade
+ * e vai junto quando ele é capturado para a equipe do treinador.
+ * <ul>
+ * <li><b>Sangue</b> (genética): o que o galeto herda da linhagem, sorteado ao nascer (1..40 por atributo) e passado
+ * aos filhotes na reprodução. "Galo de sangue bom", como diz o criador.</li>
+ * <li><b>Têmpera</b> (treino): o que ele ganha treinando e lutando. Como o aço, o galo ganha têmpera na lida e na Rinha.</li>
+ * </ul>
+ * Mundos salvos antes de 21/11 usavam as chaves "ivs"/"evs"; elas ainda são lidas.
  */
 public final class Individuo {
 	public enum Sexo {
@@ -29,8 +35,10 @@ public final class Individuo {
 		}
 	}
 
-	/** IVs sorteados por indivíduo: inteiro uniforme 1..40 (regra galeria_ivs). */
-	public static final int IV_MIN = 1, IV_MAX = 40;
+	/** Sangue sorteado por indivíduo: inteiro uniforme 1..40 (regra galeria_ivs do banco). */
+	public static final int SANGUE_MIN = 1, SANGUE_MAX = 40;
+	/** Siglas oficiais nas telas e nos textos: SG = Sangue (genética), TP = Têmpera (treino). */
+	public static final String SIGLA_SANGUE = "SG", SIGLA_TEMPERA = "TP";
 	/** PROVISÓRIO: o banco não define o nível dos selvagens. Faixa inicial até existir regra de spawn. */
 	public static final int NIVEL_SELVAGEM_MIN = 3, NIVEL_SELVAGEM_MAX = 12;
 
@@ -39,11 +47,15 @@ public final class Individuo {
 			Codec.INT.fieldOf("nivel").forGetter(Individuo::nivel),
 			Codec.LONG.fieldOf("xp").forGetter(Individuo::xp),
 			Codec.STRING.optionalFieldOf("sexo", "MACHO").forGetter(ind -> ind.sexo.name()),
-			Codec.INT.listOf().optionalFieldOf("ivs", List.of()).forGetter(ind -> Arrays.stream(ind.ivs).boxed().toList()),
-			Codec.INT.listOf().optionalFieldOf("evs", List.of()).forGetter(ind -> Arrays.stream(ind.evs).boxed().toList()))
+			Codec.INT.listOf().optionalFieldOf("sangue", List.of()).forGetter(ind -> Arrays.stream(ind.sangue).boxed().toList()),
+			Codec.INT.listOf().optionalFieldOf("tempera", List.of()).forGetter(ind -> Arrays.stream(ind.tempera).boxed().toList()),
+			// chaves antigas (antes de 21/11): só leitura, nunca gravadas de novo
+			Codec.INT.listOf().optionalFieldOf("ivs", List.of()).forGetter(ind -> List.of()),
+			Codec.INT.listOf().optionalFieldOf("evs", List.of()).forGetter(ind -> List.of()))
 			.apply(i, Individuo::deCodec));
 
-	private static Individuo deCodec(int nivel, long xp, String sexo, List<Integer> ivs, List<Integer> evs) {
+	private static Individuo deCodec(int nivel, long xp, String sexo, List<Integer> sangue, List<Integer> tempera,
+			List<Integer> ivsAntigos, List<Integer> evsAntigos) {
 		final Individuo ind = new Individuo();
 		ind.nivel = Regras.limitarNivel(nivel);
 		ind.xp = xp;
@@ -52,22 +64,25 @@ public final class Individuo {
 		} catch (IllegalArgumentException e) {
 			ind.sexo = Sexo.MACHO;
 		}
-		for (int k = 0; k < Math.min(ind.ivs.length, ivs.size()); k++)
-			ind.ivs[k] = ivs.get(k);
-		for (int k = 0; k < Math.min(ind.evs.length, evs.size()); k++)
-			ind.evs[k] = evs.get(k);
+		copiar(sangue.isEmpty() ? ivsAntigos : sangue, ind.sangue);
+		copiar(tempera.isEmpty() ? evsAntigos : tempera, ind.tempera);
 		return ind;
+	}
+
+	private static void copiar(List<Integer> origem, int[] destino) {
+		for (int k = 0; k < Math.min(destino.length, origem.size()); k++)
+			destino[k] = origem.get(k);
 	}
 
 	private int nivel;
 	private long xp;
 	private Sexo sexo;
-	private final int[] ivs = new int[Atributo.values().length];
-	private final int[] evs = new int[Atributo.values().length];
+	private final int[] sangue = new int[Atributo.values().length];
+	private final int[] tempera = new int[Atributo.values().length];
 
 	private Individuo() {}
 
-	/** Um Cocorídeo novo da espécie no nível dado (sexo pela espécie, IVs sorteados 1..40). */
+	/** Um Cocorídeo novo da espécie no nível dado (sexo pela espécie, Sangue sorteado 1..40). */
 	public static Individuo novo(Especie especie, RandomSource rnd, int nivel) {
 		final Individuo ind = selvagem(especie, rnd);
 		ind.definirNivel(nivel);
@@ -79,8 +94,8 @@ public final class Individuo {
 		final Individuo ind = new Individuo();
 		ind.definirNivel(NIVEL_SELVAGEM_MIN + rnd.nextInt(NIVEL_SELVAGEM_MAX - NIVEL_SELVAGEM_MIN + 1));
 		ind.sexo = sortearSexo(especie, rnd);
-		for (int i = 0; i < ind.ivs.length; i++)
-			ind.ivs[i] = IV_MIN + rnd.nextInt(IV_MAX - IV_MIN + 1);
+		for (int i = 0; i < ind.sangue.length; i++)
+			ind.sangue[i] = SANGUE_MIN + rnd.nextInt(SANGUE_MAX - SANGUE_MIN + 1);
 		return ind;
 	}
 
@@ -106,12 +121,14 @@ public final class Individuo {
 		return sexo;
 	}
 
-	public int iv(Atributo a) {
-		return ivs[a.ordinal()];
+	/** Sangue do atributo: a genética que veio dos pais (1..40). */
+	public int sangue(Atributo a) {
+		return sangue[a.ordinal()];
 	}
 
-	public int ev(Atributo a) {
-		return evs[a.ordinal()];
+	/** Têmpera do atributo: o que foi ganho treinando e lutando. */
+	public int tempera(Atributo a) {
+		return tempera[a.ordinal()];
 	}
 
 	/** Coloca no nível com a XP mínima dele (T(N)). */
@@ -132,7 +149,7 @@ public final class Individuo {
 
 	/** Atributo atual pela curva de nível (ver {@link Regras#atributo}). */
 	public int atributo(Especie especie, Atributo a) {
-		return Regras.atributo(DadosGaletocraft.get(), especie, a, nivel, iv(a), ev(a));
+		return Regras.atributo(DadosGaletocraft.get(), especie, a, nivel, sangue(a), tempera(a));
 	}
 
 	// ---- salvar no mundo ----
@@ -141,8 +158,8 @@ public final class Individuo {
 		saida.putInt("nivel", nivel);
 		saida.putLong("xp", xp);
 		saida.putString("sexo", sexo.name());
-		saida.putIntArray("ivs", ivs.clone());
-		saida.putIntArray("evs", evs.clone());
+		saida.putIntArray("sangue", sangue.clone());
+		saida.putIntArray("tempera", tempera.clone());
 	}
 
 	/** Lê o indivíduo; devolve null se não houver dados salvos (galo de antes deste sistema). */
@@ -158,8 +175,10 @@ public final class Individuo {
 		} catch (IllegalArgumentException e) {
 			ind.sexo = Sexo.MACHO;
 		}
-		entrada.getIntArray("ivs").ifPresent(v -> System.arraycopy(v, 0, ind.ivs, 0, Math.min(v.length, ind.ivs.length)));
-		entrada.getIntArray("evs").ifPresent(v -> System.arraycopy(v, 0, ind.evs, 0, Math.min(v.length, ind.evs.length)));
+		entrada.getIntArray("sangue").or(() -> entrada.getIntArray("ivs"))
+				.ifPresent(v -> System.arraycopy(v, 0, ind.sangue, 0, Math.min(v.length, ind.sangue.length)));
+		entrada.getIntArray("tempera").or(() -> entrada.getIntArray("evs"))
+				.ifPresent(v -> System.arraycopy(v, 0, ind.tempera, 0, Math.min(v.length, ind.tempera.length)));
 		return ind;
 	}
 }

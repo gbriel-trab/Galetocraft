@@ -185,7 +185,7 @@ public final class DadosGaletocraft {
 					texto(o, "raridade"), List.copyOf(elementos), atributos,
 					peso == null || peso.isJsonNull() ? 0 : peso.getAsDouble(), texto(o, "passiva"),
 					texto(o, "ala_principal"), texto(o, "ala_secundaria"), o.get("probabilidade_macho").getAsDouble(),
-					texto(o, "passiva_descricao"));
+					Nomes.texto(texto(o, "passiva_descricao")));
 			porId.put(esp.id(), esp);
 			porNumero.put(esp.numero(), esp);
 		}
@@ -232,12 +232,12 @@ public final class DadosGaletocraft {
 	private void lerGolpes(JsonObject raiz) {
 		if (raiz.has("estados"))
 			for (Map.Entry<String, JsonElement> e : raiz.getAsJsonObject("estados").entrySet())
-				descricaoEstados.put(e.getKey(), e.getValue().getAsString());
+				descricaoEstados.put(e.getKey(), Nomes.texto(e.getValue().getAsString()));
 		for (JsonElement el : raiz.getAsJsonArray("golpes")) {
 			final JsonObject o = el.getAsJsonObject();
 			final Golpe g = new Golpe(o.get("especie").getAsInt(), texto(o, "grupo"), o.get("posicao").getAsInt(),
 					texto(o, "id"), texto(o, "nome"), Elemento.deNome(texto(o, "elemento")), texto(o, "categoria"),
-					inteiro(o, "poder"), inteiro(o, "energia"), texto(o, "efeito"), texto(o, "descricao"), texto(o, "estado"),
+					inteiro(o, "poder"), inteiro(o, "energia"), texto(o, "efeito"), Nomes.texto(texto(o, "descricao")), texto(o, "estado"),
 					o.has("chance_estado") && !o.get("chance_estado").isJsonNull() ? o.get("chance_estado").getAsDouble() : null,
 					o.has("efeito_nucleo") && o.get("efeito_nucleo").isJsonObject() ? o.getAsJsonObject("efeito_nucleo") : new JsonObject());
 			golpes.computeIfAbsent(g.especie(), k -> new ArrayList<>()).add(g);

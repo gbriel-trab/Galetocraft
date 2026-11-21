@@ -35,7 +35,7 @@ public final class EventosTreinador {
 			if (!jogador.getInventory().add(pena))
 				jogador.drop(pena, false);
 			jogador.setAttached(EquipeTreinador.TIPO, equipe.comPenaRecebida());
-			jogador.displayClientMessage(Component.literal("Você recebeu a Pena de Captura! Mire num galeto selvagem e clique com o botão direito.")
+			jogador.displayClientMessage(Component.literal("Você recebeu a Pena de Captura! Mire num galeto indomado e clique com o botão direito.")
 					.withStyle(ChatFormatting.GOLD), false);
 		});
 
@@ -55,11 +55,11 @@ public final class EventosTreinador {
 	private static int listar(CommandSourceStack fonte) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
 		final ServerPlayer jogador = fonte.getPlayerOrException();
 		final EquipeTreinador equipe = EquipeTreinador.de(jogador);
-		fonte.sendSuccess(() -> Component.literal("Equipe (" + equipe.equipe().size() + "/" + EquipeTreinador.VAGAS_EQUIPE + ")")
+		fonte.sendSuccess(() -> Component.literal("Bando (" + equipe.equipe().size() + "/" + EquipeTreinador.VAGAS_EQUIPE + ")")
 				.withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD), false);
 		linhas(fonte, equipe.equipe());
 		if (!equipe.reservas().isEmpty()) {
-			fonte.sendSuccess(() -> Component.literal("Reservas (" + equipe.reservas().size() + ")")
+			fonte.sendSuccess(() -> Component.literal("Plantel (" + equipe.reservas().size() + ")")
 					.withStyle(ChatFormatting.GOLD, ChatFormatting.BOLD), false);
 			linhas(fonte, equipe.reservas());
 		}

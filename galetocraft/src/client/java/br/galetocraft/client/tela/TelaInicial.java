@@ -8,6 +8,7 @@ import br.galetocraft.captura.EscolhaInicial;
 import br.galetocraft.dados.Atributo;
 import br.galetocraft.dados.Elemento;
 import br.galetocraft.dados.Especie;
+import br.galetocraft.dados.Nomes;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -143,7 +144,7 @@ public class TelaInicial extends TelaBase {
 		// dica ao passar o mouse: passiva e se ainda não está no jogo
 		if (sob != null) {
 			final List<FormattedCharSequence> l = new ArrayList<>();
-			l.addAll(font.split(Component.literal(sob.codigo() + " " + sob.nome() + " · " + sob.raridade()), 200));
+			l.addAll(font.split(Component.literal(sob.codigo() + " " + sob.nome() + " · " + Nomes.raridade(sob.raridade())), 200));
 			if (!EscolhaInicial.disponivel(sob))
 				l.addAll(font.split(Component.literal("Em breve: o modelo dele ainda está sendo feito."), 200));
 			else if (sob.passiva() != null) {

@@ -10,6 +10,7 @@ import br.galetocraft.dados.Elemento;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.dados.Golpe;
 import br.galetocraft.dados.Regras;
+import br.galetocraft.dados.Nomes;
 import br.galetocraft.galo.Individuo;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
@@ -18,10 +19,12 @@ import net.minecraft.util.FormattedCharSequence;
 
 /**
  * Ficha completa de um galeto capturado: modelo 3D, sexo, nível e XP, elementos, raridade, os 6 atributos
- * (com IVs), passiva, golpes originais, peso e alas da Galeria. Esc volta para a Equipe.
+ * (com SG = Sangue e TP = Têmpera), passiva, golpes originais, peso e alas da Galeria. Esc volta para a Equipe.
  */
 public class TelaGaleto extends TelaBase {
 	private static final int LARGURA = 372, ALTURA = 222, ESQ = 118;
+	/** Sangue no vermelho da crista; Têmpera no bronze do aço temperado. */
+	private static final int COR_SANGUE = 0xFFE5534B, COR_TEMPERA = 0xFFD9A05B;
 	/** Referência das barras de atributo (o maior atributo-base de Mítico/Lendário ×1,5 fica perto disto). */
 	private static final double ATRIBUTO_REF = 300.0;
 
@@ -93,7 +96,8 @@ public class TelaGaleto extends TelaBase {
 		final int dx = x0 + ESQ + 8, dl = LARGURA - ESQ - 18;
 		int y = y0 + 10;
 		g.drawString(font, esp.codigo() + " " + esp.nome(), dx, y, OURO, false);
-		g.drawString(font, esp.raridade(), dx + dl - font.width(esp.raridade()), y, CINZA, false);
+		final String raridade = Nomes.raridade(esp.raridade());
+		g.drawString(font, raridade, dx + dl - font.width(raridade), y, CINZA, false);
 		y += 13;
 		int tx = dx;
 		for (int i = 0; i < esp.elementos().size(); i++) {
@@ -125,17 +129,31 @@ public class TelaGaleto extends TelaBase {
 		// atributos
 		y += 22;
 		g.drawString(font, "Atributos", dx, y, CINZA, false);
-		g.drawString(font, "IV", dx + dl - font.width("IV"), y, CINZA_ESCURO, false);
+		// colunas SG (Sangue) e TP (Têmpera), alinhadas à direita
+		final int colSg = dx + dl - 24, colTp = dx + dl;
+		g.drawString(font, Individuo.SIGLA_SANGUE, colSg - font.width(Individuo.SIGLA_SANGUE), y, COR_SANGUE, false);
+		g.drawString(font, Individuo.SIGLA_TEMPERA, colTp - font.width(Individuo.SIGLA_TEMPERA), y, COR_TEMPERA, false);
+		final int topoAtributos = y;
 		y += 12;
 		for (Atributo a : Atributo.values()) {
 			final int valor = ind.atributo(esp, a);
 			g.drawString(font, a.sigla, dx, y, BRANCO, false);
 			final String v = String.valueOf(valor);
 			g.drawString(font, v, dx + 46 - font.width(v), y, BRANCO, false);
-			barra(g, dx + 52, y + 2, dl - 52 - 24, 4, valor / ATRIBUTO_REF, a == Atributo.HP ? 0xFF7BCB45 : 0xFFE0A030);
-			final String iv = String.valueOf(ind.iv(a));
-			g.drawString(font, iv, dx + dl - font.width(iv), y, CINZA_ESCURO, false);
+			barra(g, dx + 52, y + 2, dl - 52 - 50, 4, valor / ATRIBUTO_REF, a == Atributo.HP ? 0xFF7BCB45 : 0xFFE0A030);
+			final String sg = String.valueOf(ind.sangue(a)), tp = String.valueOf(ind.tempera(a));
+			g.drawString(font, sg, colSg - font.width(sg), y, CINZA_ESCURO, false);
+			g.drawString(font, tp, colTp - font.width(tp), y, CINZA_ESCURO, false);
 			y += 11;
+		}
+		// explicação ao passar o mouse sobre as colunas
+		if (my >= topoAtributos && my < y) {
+			if (mx >= colSg - 20 && mx < colSg + 2)
+				dicaSigla(g, mx, my, "Sangue (" + Individuo.SIGLA_SANGUE + ")", COR_SANGUE,
+						"Genética da linhagem. Vem dos pais, vai de 1 a 40 e passa para os filhotes.");
+			else if (mx >= colTp - 20 && mx < colTp + 2)
+				dicaSigla(g, mx, my, "Têmpera (" + Individuo.SIGLA_TEMPERA + ")", COR_TEMPERA,
+						"Ganha com treino e Rinhas, como aço temperado no fogo.");
 		}
 
 		// golpes originais da espécie
@@ -155,7 +173,7 @@ public class TelaGaleto extends TelaBase {
 			g.fill(qx + 1, qy + 1, qx + 3, qy + qh - 1, c);
 			g.drawString(font, gp.nome(), qx + 6, qy + 2, c == 0xFFD8C4A8 ? BRANCO : c, false);
 			final String sub = (gp.causaDano() ? categoria(gp.categoria()) + " · " + gp.poder() : categoria(gp.categoria()))
-					+ (gp.energia() == null ? "" : " · " + gp.energia() + " EN");
+					+ (gp.energia() == null ? "" : " · " + gp.energia() + " " + Nomes.SIGLA_FOLEGO);
 			g.pose().pushMatrix();
 			g.pose().translate(qx + 6, qy + 11);
 			g.pose().scale(0.6f, 0.6f);
@@ -168,6 +186,13 @@ public class TelaGaleto extends TelaBase {
 				g.setTooltipForNextFrame(font, dica, mx, my);
 			}
 		}
+	}
+
+	/** Dica curta de uma sigla: nome colorido + uma frase. */
+	private void dicaSigla(GuiGraphics g, int mx, int my, String titulo, int cor, String texto) {
+		final List<FormattedCharSequence> dica = new java.util.ArrayList<>(font.split(Component.literal(titulo).withColor(cor & 0xFFFFFF), 200));
+		dica.addAll(font.split(Component.literal(texto), 200));
+		g.setTooltipForNextFrame(font, dica, mx, my);
 	}
 
 	private static String categoria(String c) {

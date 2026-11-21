@@ -94,7 +94,7 @@ public final class EscolhaInicial {
 		final Individuo ind = Individuo.novo(esp, jogador.getRandom(), NIVEL_INICIAL);
 		jogador.setAttached(EquipeTreinador.TIPO, eq.comInicial(new EquipeTreinador.Guardado(UUID.randomUUID(), esp.id(), ind)));
 		jogador.level().playSound(null, jogador.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.8f, 1.3f);
-		jogador.displayClientMessage(Component.literal(esp.nome() + " " + ind.sexo().simbolo + " entrou na sua equipe! ")
+		jogador.displayClientMessage(Component.literal(esp.nome() + " " + ind.sexo().simbolo + " entrou no seu bando! ")
 				.withStyle(ChatFormatting.GOLD)
 				.append(Component.literal("Aperte G para vê-lo e R para lançá-lo numa Rinha.").withStyle(ChatFormatting.YELLOW)), false);
 	}
