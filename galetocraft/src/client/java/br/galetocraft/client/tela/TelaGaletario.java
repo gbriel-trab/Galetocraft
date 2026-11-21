@@ -39,7 +39,7 @@ public class TelaGaletario extends TelaBase {
 	private static final Elemento[] ELEMENTOS = { Elemento.FOGO, Elemento.AGUA, Elemento.PLANTA, Elemento.TERRA, Elemento.AR,
 			Elemento.ELETRICO };
 
-	/** Aba lembrada enquanto o jogo está aberto: 0 = Começo, 1 = Espécies. */
+	/** Aba lembrada enquanto o jogo está aberto: 0 = Começo, 1 = Espécies, 2 = Galolpeteca. */
 	private static int abaLembrada = 0;
 	private int aba;
 
@@ -51,7 +51,7 @@ public class TelaGaletario extends TelaBase {
 		this(abaLembrada);
 	}
 
-	/** Abre numa aba específica (0 = Começo, 1 = Espécies). */
+	/** Abre numa aba específica (0 = Começo, 1 = Espécies, 2 = Galolpeteca). */
 	public TelaGaletario(int aba) {
 		super(Component.literal("Galetário"));
 		this.aba = aba;
@@ -105,15 +105,17 @@ public class TelaGaletario extends TelaBase {
 		if (aba == 0) {
 			comecoEsquerda(g, pe + 6, py + 4, meio - pe - 14, ph - 22, mx, my);
 			comecoDireita(g, meio + 8, py + 8, pd - meio - 16, ph - 22, mx, my);
-		} else
+		} else if (aba == 1)
 			especies(g, pe, meio, pd, py, ph, mx, my);
-		final int pag = aba == 0 ? 1 : 3;
+		else
+			galolpeteca().desenhar(g, descobertas(), pe, meio, pd, py, ph, mx, my);
+		final int pag = aba == 0 ? 1 : aba == 1 ? 3 : 5;
 		LivroAntigo.numeroPagina(g, font, (pe + meio) / 2, py + ph - 11, String.valueOf(pag));
 		LivroAntigo.numeroPagina(g, font, (meio + pd) / 2, py + ph - 11, String.valueOf(pag + 1));
 
 		// fitas marcadoras (abas) penduradas na faixa de couro do topo
-		final String[] nomes = { "Começo", "Espécies " + descobertas().encontradas() + "/" + total };
-		final int[] cores = { LivroAntigo.FITA_VERMELHA, LivroAntigo.FITA_VERDE };
+		final String[] nomes = { "Começo", "Espécies " + descobertas().encontradas() + "/" + total, "Galolpeteca" };
+		final int[] cores = { LivroAntigo.FITA_VERMELHA, LivroAntigo.FITA_VERDE, 0xFF2A4E8A };
 		int fx = pd - 6;
 		for (int i = nomes.length - 1; i >= 0; i--) {
 			final int fw = font.width(nomes[i]) + 12;
@@ -450,8 +452,38 @@ public class TelaGaletario extends TelaBase {
 		g.drawString(font, s, x, y, cor, false);
 	}
 
+	private Galolpeteca galolpeteca;
+
+	private Galolpeteca galolpeteca() {
+		if (galolpeteca == null)
+			galolpeteca = new Galolpeteca(font);
+		return galolpeteca;
+	}
+
+	/** Para o teste automático: abre a Galolpeteca na página do golpe. */
+	public void selecionarGolpe(String id) {
+		aba = 2;
+		abaLembrada = 2;
+		Galolpeteca.selecionar(id);
+	}
+
+	@Override
+	public boolean mouseScrolled(double mx, double my, double sx, double sy) {
+		if (aba == 2) {
+			galolpeteca().rolar(sy);
+			return true;
+		}
+		return super.mouseScrolled(mx, my, sx, sy);
+	}
+
 	@Override
 	public boolean mouseClicked(MouseButtonEvent evento, boolean duplo) {
+		if (aba == 2 && galolpeteca != null)
+			for (Galolpeteca.Area a : galolpeteca.areas)
+				if (evento.x() >= a.x() && evento.x() < a.x() + a.w() && evento.y() >= a.y() && evento.y() < a.y() + a.h()) {
+					a.acao().run();
+					return true;
+				}
 		for (int i = areas.size() - 1; i >= 0; i--) {
 			final Area a = areas.get(i);
 			if (evento.x() >= a.x() && evento.x() < a.x() + a.w() && evento.y() >= a.y() && evento.y() < a.y() + a.h()) {

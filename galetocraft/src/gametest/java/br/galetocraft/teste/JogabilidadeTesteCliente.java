@@ -257,6 +257,18 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 			});
 			contexto.waitTicks(3);
 			contexto.takeScreenshot("jogabilidade_6d_galetario_especie_mestre");
+			// Galolpeteca: a lista, um golpe já visto e um ainda desconhecido
+			contexto.setScreen(() -> new br.galetocraft.client.tela.TelaGaletario(2));
+			contexto.waitTicks(3);
+			contexto.takeScreenshot("jogabilidade_6g_galolpeteca");
+			for (String gid : new String[] { "crina_poderosa", "penas_de_brasa" }) {
+				contexto.runOnClient(mc -> {
+					if (mc.screen instanceof br.galetocraft.client.tela.TelaGaletario t)
+						t.selecionarGolpe(gid);
+				});
+				contexto.waitTicks(3);
+				contexto.takeScreenshot("jogabilidade_6g_galolpeteca_" + gid);
+			}
 			contexto.runOnClient(mc -> {
 				if (mc.screen instanceof br.galetocraft.client.tela.TelaEspecie t)
 					t.abrirLista(0);

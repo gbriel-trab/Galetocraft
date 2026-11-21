@@ -138,6 +138,44 @@ public final class Aprendizado {
 				i.poder(), i.energia(), i.efeito(), Nomes.texto(i.descricao()), i.estado(), i.chanceEstado(), i.efeitoNucleo());
 	}
 
+	/** Quem aprende um golpe: a espécie (número) e como (nível ou Mestre). */
+	public record Ensino(int especie, Item item) {}
+
+	/** Ordem dos elementos na Galolpeteca (sem elemento vai junto com o Neutro, no fim). */
+	private static final List<Elemento> ORDEM = List.of(Elemento.FOGO, Elemento.AGUA, Elemento.PLANTA, Elemento.TERRA, Elemento.AR,
+			Elemento.ELETRICO, Elemento.NEUTRO);
+
+	private static int ordem(Elemento e) {
+		final int i = e == null ? -1 : ORDEM.indexOf(e);
+		return i < 0 ? ORDEM.size() : i;
+	}
+
+	private List<Item> todos;
+
+	/** Todos os golpes do jogo, um por id, por elemento e nome (a ordem da Galolpeteca). */
+	public synchronized List<Item> todos() {
+		if (todos == null) {
+			final Map<String, Item> unicos = new java.util.LinkedHashMap<>();
+			porEspecie.keySet().stream().sorted().forEach(n -> porEspecie.get(n).forEach(i -> unicos.putIfAbsent(i.id(), i)));
+			todos = unicos.values().stream()
+					.sorted(Comparator.comparingInt((Item i) -> ordem(i.elemento())).thenComparing(Item::nome)).toList();
+		}
+		return todos;
+	}
+
+	/** As espécies que aprendem o golpe, em ordem de número. */
+	public List<Ensino> quemAprende(String id) {
+		final List<Ensino> l = new ArrayList<>();
+		porEspecie.keySet().stream().sorted().forEach(n -> {
+			for (Item i : porEspecie.get(n))
+				if (i.id().equals(id)) {
+					l.add(new Ensino(n, i));
+					break;
+				}
+		});
+		return l;
+	}
+
 	public List<Mestre> mestres() {
 		return mestres;
 	}
