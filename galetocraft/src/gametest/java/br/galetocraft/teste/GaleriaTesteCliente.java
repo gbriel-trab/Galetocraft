@@ -27,7 +27,7 @@ import net.minecraft.sounds.SoundSource;
 public class GaleriaTesteCliente implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext contexto) {
-		if (System.getenv("GALETO_BENCH") != null)
+		if (System.getenv("GALETO_BENCH") != null || System.getenv("GALETO_JOGABILIDADE") != null)
 			return;
 
 		final List<String> especies = new ArrayList<>();

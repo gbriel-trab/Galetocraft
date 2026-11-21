@@ -116,7 +116,7 @@ public final class HabitatGaletos {
 		return false;
 	}
 
-	/** "#minecraft:is_beach" vira grupo de biomas; "minecraft:desert", bioma; só no mundo normal. */
+	/** "#minecraft:is_beach" vira grupo de biomas; "minecraft:desert", bioma (vale em qualquer tipo de mundo que tenha esse bioma). */
 	private static Predicate<BiomeSelectionContext> seletor(List<String> biomas) {
 		Predicate<BiomeSelectionContext> todos = c -> false;
 		for (String b : biomas) {
@@ -129,7 +129,7 @@ public final class HabitatGaletos {
 			}
 			todos = todos.or(um);
 		}
-		return BiomeSelectors.foundInOverworld().and(todos);
+		return todos;
 	}
 
 	private static Habitat habitat(String id, JsonObject o) {
