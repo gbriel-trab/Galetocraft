@@ -174,6 +174,11 @@ public class TelaRinha extends TelaBase {
 		this.menu = "mira";
 	}
 
+	/** Para o teste automático: quantos golpes o galeto em campo tem equipados. */
+	public int quantosGolpes() {
+		return estado.getAsJsonArray("golpes").size();
+	}
+
 	@Override
 	protected void init() {
 		super.init();
@@ -508,7 +513,7 @@ public class TelaRinha extends TelaBase {
 			infoMira(g, ix, y + 6, iw, infoH, mx, my);
 		else if ("guarda".equals(menu))
 			infoGuarda(g, ix, y + 6, iw, infoH, mx, my);
-		else if (golpeSobMouse >= 0)
+		else if (golpeSobMouse >= 0 && golpeSobMouse < estado.getAsJsonArray("golpes").size())
 			infoGolpe(g, ix, y + 6, iw, infoH, estado.getAsJsonArray("golpes").get(golpeSobMouse).getAsJsonObject());
 		else
 			mensagens(g, ix, y + 6, iw, infoH);

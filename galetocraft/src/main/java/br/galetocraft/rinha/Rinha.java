@@ -98,6 +98,8 @@ final class Rinha {
 		this.rnd = jogador.getRandom();
 		meus.get(0).entrouEmCampo = true;
 		adv.entrouEmCampo = true;
+		// Galetário: encontrar a espécie revela aparência, nome e elementos
+		br.galetocraft.captura.Descobertas.encontrar(jogador, adv.especie);
 		passo("Um " + adv.nome() + " indomado apareceu!", null);
 		passo("Vai, " + meus.get(0).nome() + "!", null);
 		passoFinal();
@@ -400,8 +402,10 @@ final class Rinha {
 			atk.contarAcao();
 			return;
 		}
-		if (!atkMeu)
+		if (!atkMeu) {
 			golpesVistosAdv.add(g);
+			br.galetocraft.captura.Descobertas.verGolpe(jogador, adv.especie, g.id());
+		}
 		final boolean ofensivo = g.causaDano() && ("fisico".equals(g.categoria()) || "magico".equals(g.categoria()));
 		passo(nomeLado(atk, atkMeu) + " usou " + g.nome() + (ofensivo ? " " + Regiao.values()[mira].comPreposicao() : "") + "!", () -> {
 			if (ofensivo)
@@ -684,6 +688,7 @@ final class Rinha {
 			CapturaPena.feixeDoRubi(mundo, jogador, entAdv);
 			final EquipeTreinador depois = EquipeTreinador.de(jogador).comCapturado(novo);
 			jogador.setAttached(EquipeTreinador.TIPO, depois);
+			br.galetocraft.captura.Descobertas.capturar(jogador, adv.especie, adv.individuo);
 			CapturaPena.ganharXpPena(jogador, pena, adv.especie, adv.individuo.nivel());
 			entAdv.discard();
 		});
@@ -722,6 +727,8 @@ final class Rinha {
 		// grava a XP na equipe (e manda para o cliente)
 		final EquipeTreinador eq = EquipeTreinador.de(jogador);
 		jogador.setAttached(EquipeTreinador.TIPO, eq.copia());
+		// subir de nível revela no Galetário os golpes que a espécie aprende até lá
+		br.galetocraft.captura.Descobertas.sincronizarBando(jogador);
 		finalizar(resumo.toString(), true);
 	}
 

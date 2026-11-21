@@ -71,6 +71,21 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 			contexto.waitTicks(3);
 			contexto.takeScreenshot("jogabilidade_0d_galetario_fogo");
 			contexto.getInput().setCursorPos(0, 0);
+			// Descoberta: encontro simulado com uma Esporocó que usou Esporos Venenosos (sem capturar)
+			servidor.runOnServer(sv -> {
+				final ServerPlayer p = sv.getPlayerList().getPlayers().get(0);
+				final var esp = br.galetocraft.dados.DadosGaletocraft.get().especie("esporoco");
+				br.galetocraft.captura.Descobertas.encontrar(p, esp);
+				br.galetocraft.captura.Descobertas.verGolpe(p, esp, "esporos_venenosos");
+			});
+			contexto.waitTicks(5);
+			contexto.setScreen(() -> new br.galetocraft.client.tela.TelaEspecie(new br.galetocraft.client.tela.TelaGaletario(1),
+					br.galetocraft.dados.DadosGaletocraft.get().especie("esporoco")));
+			contexto.waitTicks(5);
+			contexto.takeScreenshot("jogabilidade_0e_especie_encontrada");
+			contexto.setScreen(() -> new br.galetocraft.client.tela.TelaGaletario(1));
+			contexto.waitTicks(5);
+			contexto.takeScreenshot("jogabilidade_0f_galetario_inicio");
 			contexto.setScreen(() -> null);
 			contexto.waitTicks(5);
 			final int base = servidor.computeOnServer(s -> EquipeTreinador.de(s.getPlayerList().getPlayers().get(0)).total());
@@ -190,7 +205,17 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 			log("tela depois do clique na prancha: " + contexto.computeOnClient(mc -> mc.screen == null ? "nenhuma" : mc.screen.getClass().getSimpleName()));
 			contexto.getInput().setCursorPos(0, 0);
 			contexto.waitTicks(2);
-			contexto.takeScreenshot("jogabilidade_6c_galetario_ficha");
+			contexto.takeScreenshot("jogabilidade_6c_galetario_especie_nivel");
+			contexto.runOnClient(mc -> {
+				if (mc.screen instanceof br.galetocraft.client.tela.TelaEspecie t)
+					t.abrirLista(1);
+			});
+			contexto.waitTicks(3);
+			contexto.takeScreenshot("jogabilidade_6d_galetario_especie_mestre");
+			contexto.runOnClient(mc -> {
+				if (mc.screen instanceof br.galetocraft.client.tela.TelaEspecie t)
+					t.abrirLista(0);
+			});
 			contexto.setScreen(() -> null);
 			contexto.waitTicks(5);
 
@@ -243,13 +268,13 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 		if (!capturar) {
 			contexto.runOnClient(mc -> {
 				((TelaRinha) mc.screen).abrirMenu("golpes");
-				((TelaRinha) mc.screen).destacarGolpe(2);
+				((TelaRinha) mc.screen).destacarGolpe(((TelaRinha) mc.screen).quantosGolpes() - 1);
 			});
 			contexto.waitTicks(3);
 			contexto.takeScreenshot(rotulo + "_3_golpes_e_descricao");
 			contexto.runOnClient(mc -> {
 				((TelaRinha) mc.screen).destacarGolpe(-1);
-				((TelaRinha) mc.screen).escolherGolpe(2);
+				((TelaRinha) mc.screen).escolherGolpe(((TelaRinha) mc.screen).quantosGolpes() - 1);
 			});
 			contexto.waitTicks(3);
 			contexto.takeScreenshot(rotulo + "_3b_mira");

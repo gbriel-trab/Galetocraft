@@ -22,11 +22,14 @@ public final class EventosTreinador {
 
 	public static void registrar() {
 		EquipeTreinador.registrar();
+		Descobertas.registrar();
 
 		// PROVISÓRIO: o banco diz que a Pena é o instrumento único do treinador, mas não diz como ele a obtém.
 		// Por enquanto ela é entregue uma vez, na primeira entrada no mundo.
 		ServerPlayConnectionEvents.JOIN.register((conexao, envio, servidor) -> {
 			final ServerPlayer jogador = conexao.getPlayer();
+			// Galetário: tudo o que o jogador já tem conta como descoberto (mundos de antes do sistema também)
+			Descobertas.sincronizarBando(jogador);
 			EscolhaInicial.oferecer(jogador);
 			final EquipeTreinador equipe = EquipeTreinador.de(jogador);
 			if (equipe.recebeuPena())

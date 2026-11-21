@@ -1,0 +1,158 @@
+package br.galetocraft.captura;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+
+import br.galetocraft.GaletocraftMod;
+import br.galetocraft.dados.Aprendizado;
+import br.galetocraft.dados.DadosGaletocraft;
+import br.galetocraft.dados.Especie;
+import br.galetocraft.galo.Individuo;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
+
+/**
+ * O que o jogador já descobriu no Galetário (pedido do dono, 21/11): só se sabe o que foi visto.
+ * <ul>
+ * <li><b>Encontro</b> (Rinha com um indomado): aparência, nome e elementos, e cada golpe que ele usou.</li>
+ * <li><b>Captura</b>: tudo da espécie (ficha, passiva, peso, ala) e os golpes que aquele galeto já sabe (os de
+ * nível até o nível dele, com o nível).</li>
+ * <li><b>Subir de nível</b> um galeto do bando revela os golpes de nível que ele aprende.</li>
+ * <li><b>Mestres Elementais</b> revelam o que a espécie aprende em treino ({@link #aprenderComMestre}; os Mestres
+ * ainda não estão no jogo, então esses golpes seguem como "????").</li>
+ * </ul>
+ * Fica salvo no jogador (continua ao morrer) e é enviado só para ele.
+ */
+public record Descobertas(Map<String, Registro> especies) {
+
+	/**
+	 * O que se sabe de uma espécie. Estar no mapa = já foi encontrada.
+	 *
+	 * @param golpes golpes da espécie cujo nome o jogador conhece
+	 * @param niveis golpes de nível cujo nível de aprendizado o jogador conhece
+	 */
+	public record Registro(boolean capturada, List<String> golpes, List<String> niveis) {
+		public static final Codec<Registro> CODEC = RecordCodecBuilder.create(i -> i.group(
+				Codec.BOOL.optionalFieldOf("capturada", false).forGetter(Registro::capturada),
+				Codec.STRING.listOf().optionalFieldOf("golpes", List.of()).forGetter(Registro::golpes),
+				Codec.STRING.listOf().optionalFieldOf("niveis", List.of()).forGetter(Registro::niveis))
+				.apply(i, Registro::new));
+
+		static final Registro NOVO = new Registro(false, List.of(), List.of());
+	}
+
+	public enum Conhecimento { DESCONHECIDA, ENCONTRADA, CAPTURADA }
+
+	public static final Codec<Descobertas> CODEC = RecordCodecBuilder.create(i -> i.group(
+			Codec.unboundedMap(Codec.STRING, Registro.CODEC).optionalFieldOf("especies", Map.of()).forGetter(Descobertas::especies))
+			.apply(i, Descobertas::new));
+
+	public static final Descobertas VAZIA = new Descobertas(Map.of());
+
+	public static final AttachmentType<Descobertas> TIPO = AttachmentRegistry.create(
+			GaletocraftMod.id("descobertas"),
+			b -> b.persistent(CODEC).initializer(() -> VAZIA).copyOnDeath()
+					.syncWith(ByteBufCodecs.fromCodec(CODEC), AttachmentSyncPredicate.targetOnly()));
+
+	/** Chamado na inicialização do mod para registrar o tipo antes de o mundo carregar. */
+	public static void registrar() {
+		GaletocraftMod.LOGGER.debug("Descobertas do Galetário: {}", TIPO);
+	}
+
+	public static Descobertas de(Player jogador) {
+		return jogador.getAttachedOrElse(TIPO, VAZIA);
+	}
+
+	// ---------------------------------------------------------------- consultas (cliente e servidor)
+
+	public Conhecimento conhecimento(String especie) {
+		final Registro r = especies.get(especie);
+		return r == null ? Conhecimento.DESCONHECIDA : r.capturada() ? Conhecimento.CAPTURADA : Conhecimento.ENCONTRADA;
+	}
+
+	public boolean conheceGolpe(String especie, String golpe) {
+		final Registro r = especies.get(especie);
+		return r != null && r.golpes().contains(golpe);
+	}
+
+	public boolean conheceNivel(String especie, String golpe) {
+		final Registro r = especies.get(especie);
+		return r != null && r.niveis().contains(golpe);
+	}
+
+	public int encontradas() {
+		return especies.size();
+	}
+
+	public int capturadas() {
+		return (int) especies.values().stream().filter(Registro::capturada).count();
+	}
+
+	// ---------------------------------------------------------------- descobertas (servidor)
+
+	/** Aplica uma mudança no registro da espécie e grava (só se mudou, para não reenviar à toa). */
+	private static void mudar(ServerPlayer jogador, String especie, boolean capturada, List<String> golpes, List<String> niveis) {
+		final Descobertas d = de(jogador);
+		final Registro antes = d.especies.getOrDefault(especie, null);
+		final Registro base = antes == null ? Registro.NOVO : antes;
+		final Set<String> g = new LinkedHashSet<>(base.golpes()), n = new LinkedHashSet<>(base.niveis());
+		g.addAll(golpes);
+		n.addAll(niveis);
+		final Registro depois = new Registro(base.capturada() || capturada, List.copyOf(g), List.copyOf(n));
+		if (depois.equals(antes))
+			return;
+		final Map<String, Registro> m = new HashMap<>(d.especies);
+		m.put(especie, depois);
+		jogador.setAttached(TIPO, new Descobertas(Map.copyOf(m)));
+	}
+
+	/** Encontrou a espécie numa Rinha: aparência, nome e elementos. */
+	public static void encontrar(ServerPlayer jogador, Especie especie) {
+		mudar(jogador, especie.id(), false, List.of(), List.of());
+	}
+
+	/** Viu um indomado da espécie usar um golpe. */
+	public static void verGolpe(ServerPlayer jogador, Especie especie, String golpe) {
+		mudar(jogador, especie.id(), false, List.of(golpe), List.of());
+	}
+
+	/** Capturou (ou recebeu) um galeto: tudo da espécie e os golpes que ele já sabe, com o nível. */
+	public static void capturar(ServerPlayer jogador, Especie especie, Individuo individuo) {
+		final List<String> ids = new ArrayList<>();
+		for (Aprendizado.Item i : Aprendizado.get().aprendidosAte(especie.numero(), individuo.nivel()))
+			ids.add(i.id());
+		mudar(jogador, especie.id(), true, ids, ids);
+	}
+
+	/** Um Mestre Elemental mostrou que a espécie aprende este golpe em treino (para quando os Mestres existirem). */
+	public static void aprenderComMestre(ServerPlayer jogador, Especie especie, String golpe) {
+		mudar(jogador, especie.id(), false, List.of(golpe), List.of());
+	}
+
+	/**
+	 * Revê o bando e o plantel: cada galeto que o jogador tem conta como capturado e revela os golpes de nível até
+	 * o nível dele. Chamado depois de ganhar XP (subir de nível revela golpes) e ao entrar no mundo.
+	 */
+	public static void sincronizarBando(ServerPlayer jogador) {
+		final EquipeTreinador eq = EquipeTreinador.de(jogador);
+		final DadosGaletocraft d = DadosGaletocraft.get();
+		final List<EquipeTreinador.Guardado> todos = new ArrayList<>(eq.equipe());
+		todos.addAll(eq.reservas());
+		for (EquipeTreinador.Guardado g : todos) {
+			final Especie e = d.especie(g.especie());
+			if (e != null)
+				capturar(jogador, e, g.individuo());
+		}
+	}
+}

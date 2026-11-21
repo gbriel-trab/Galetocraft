@@ -62,6 +62,12 @@ public class TelaGaletario extends TelaBase {
 				: minecraft.player.getAttachedOrElse(EquipeTreinador.TIPO, EquipeTreinador.VAZIA);
 	}
 
+	/** O que o jogador já descobriu (encontros, capturas, níveis). */
+	private br.galetocraft.captura.Descobertas descobertas() {
+		return minecraft == null || minecraft.player == null ? br.galetocraft.captura.Descobertas.VAZIA
+				: br.galetocraft.captura.Descobertas.de(minecraft.player);
+	}
+
 	/** Espécies que o jogador tem (equipe + reservas), na ordem em que aparecem. */
 	private Set<String> capturadas() {
 		final Set<String> s = new LinkedHashSet<>();
@@ -106,7 +112,7 @@ public class TelaGaletario extends TelaBase {
 		LivroAntigo.numeroPagina(g, font, (meio + pd) / 2, py + ph - 11, String.valueOf(pag + 1));
 
 		// fitas marcadoras (abas) penduradas na faixa de couro do topo
-		final String[] nomes = { "Começo", "Espécies " + capturadas().size() + "/" + total };
+		final String[] nomes = { "Começo", "Espécies " + descobertas().encontradas() + "/" + total };
 		final int[] cores = { LivroAntigo.FITA_VERMELHA, LivroAntigo.FITA_VERDE };
 		int fx = pd - 6;
 		for (int i = nomes.length - 1; i >= 0; i--) {
@@ -168,7 +174,7 @@ public class TelaGaletario extends TelaBase {
 
 	/** Cor do elemento escurecida como tinta, para ler bem no pergaminho. */
 	private static int tintaDe(Elemento e) {
-		return misturar(0xFF000000 | e.cor, TINTA, 0.35);
+		return LivroAntigo.tinta(e);
 	}
 
 	private static int misturar(int a, int b, double t) {
@@ -364,7 +370,7 @@ public class TelaGaletario extends TelaBase {
 	private void especies(GuiGraphics g, int pe, int meio, int pd, int py, int ph, int mx, int my) {
 		final DadosGaletocraft d = DadosGaletocraft.get();
 		final int total = d.totalEspecies();
-		final Set<String> tem = capturadas();
+		final br.galetocraft.captura.Descobertas desc = descobertas();
 		final int colunas = 3, linhas = 4, porPagina = colunas * linhas, esp = 3;
 		List<FormattedCharSequence> dica = null;
 		for (int n = 1; n <= total; n++) {
@@ -377,42 +383,52 @@ public class TelaGaletario extends TelaBase {
 			final int y0 = py + 5, y1 = py + ph - 14;
 			final int cw = (x1 - x0 - (colunas - 1) * esp) / colunas, ch = (y1 - y0 - (linhas - 1) * esp) / linhas;
 			final int cx = x0 + (i % colunas) * (cw + esp), cy = y0 + (i / colunas) * (ch + esp);
-			final boolean capturada = tem.contains(e.id()), noJogo = EscolhaInicial.disponivel(e);
+			final br.galetocraft.captura.Descobertas.Conhecimento con = desc.conhecimento(e.id());
+			final boolean capturada = con == br.galetocraft.captura.Descobertas.Conhecimento.CAPTURADA;
+			final boolean conhecida = con != br.galetocraft.captura.Descobertas.Conhecimento.DESCONHECIDA, noJogo = EscolhaInicial.disponivel(e);
 			final boolean s = mx >= cx && mx < cx + cw && my >= cy && my < cy + ch;
 
 			// prancha: moldura fina a tinta com fundo levemente mais escuro
-			g.fill(cx, cy, cx + cw, cy + ch, capturada && s ? 0x30A0783C : 0x18A0783C);
-			g.renderOutline(cx, cy, cw, ch, capturada ? (s ? TINTA : TINTA_SUAVE) : SEPIA_CLARA);
-			if (capturada) {
+			g.fill(cx, cy, cx + cw, cy + ch, conhecida && s ? 0x30A0783C : 0x18A0783C);
+			g.renderOutline(cx, cy, cw, ch, conhecida ? (s ? TINTA : capturada ? TINTA_SUAVE : SEPIA) : SEPIA_CLARA);
+			if (conhecida) {
 				final int lado = Math.min(cw - 22, ch - 13);
 				if (!icone(g, e.id(), cx + (cw - lado) / 2 + 3, cy + 2, lado))
 					modelo(g, e.id(), cx + 2, cy + 2, cx + cw - 2, cy + ch - 11, mx, my);
-				pequeno(g, e.nome(), cx + cw / 2f, cy + ch - 10, TINTA, true);
+				pequeno(g, e.nome(), cx + cw / 2f, cy + ch - 10, capturada ? TINTA : TINTA_SUAVE, true);
+				// capturado: a Pena de Captura no canto da prancha
+				if (capturada) {
+					g.pose().pushMatrix();
+					g.pose().translate(cx + cw - 11, cy + 2);
+					g.pose().scale(0.5625f, 0.5625f);
+					g.renderItem(new net.minecraft.world.item.ItemStack(br.galetocraft.registro.ModItens.PENA_CAPTURA), 0, 0);
+					g.pose().popMatrix();
+				}
 			} else {
 				final int lado = Math.min(cw - 22, ch - 13);
 				g.blitSprite(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(GaletocraftMod.MOD_ID, "rinha/corpo_contorno"),
 						cx + (cw - lado) / 2 + 3, cy + 2, lado, lado, noJogo ? SEPIA_CLARA : 0xFFD2BC92);
 				pequeno(g, "???", cx + cw / 2f, cy + ch - 10, noJogo ? SEPIA : SEPIA_CLARA, true);
 			}
-			pequeno(g, String.format("%03d", n), cx + 2, cy + 2, capturada ? TINTA_VERMELHA : SEPIA, false);
+			pequeno(g, String.format("%03d", n), cx + 2, cy + 2, capturada ? TINTA_VERMELHA : conhecida ? TINTA_SUAVE : SEPIA, false);
 			if (s) {
 				dica = new ArrayList<>();
-				if (capturada) {
+				if (conhecida) {
 					final Elemento el = e.elementos().isEmpty() ? null : e.elementos().get(0);
 					dica.addAll(font.split(Component.literal(e.codigo() + " " + e.nome()), 200));
 					final StringBuilder els = new StringBuilder();
 					for (Elemento x2 : e.elementos())
 						els.append(els.length() == 0 ? "" : " · ").append(x2.nome);
 					dica.addAll(font.split(Component.literal(els.toString()).withColor(el == null ? 0xFFC23D : el.cor), 200));
-					dica.addAll(font.split(Component.literal("Clique para ver a ficha").withColor(0xDCC3A0), 200));
-					final String id = e.id();
+					dica.addAll(font.split(Component.literal(capturada ? "Capturado" : "Encontrado · ainda não capturado")
+							.withColor(capturada ? 0xFFC23D : 0xDCC3A0), 200));
+					dica.addAll(font.split(Component.literal("Clique para ver a espécie").withColor(0xDCC3A0), 200));
 					areas.add(new Area(cx, cy, cw, ch, () -> {
-						final EquipeTreinador.Guardado gd = primeiroDa(id);
-						if (gd != null && minecraft != null)
-							minecraft.setScreen(new TelaGaleto(this, gd));
+						if (minecraft != null)
+							minecraft.setScreen(new TelaEspecie(this, e));
 					}));
 				} else
-					dica.addAll(font.split(Component.literal(noJogo ? "Ainda não capturado" : "Em breve no jogo"), 200));
+					dica.addAll(font.split(Component.literal(noJogo ? "Ainda não encontrado" : "Em breve no jogo"), 200));
 			}
 		}
 		if (dica != null)

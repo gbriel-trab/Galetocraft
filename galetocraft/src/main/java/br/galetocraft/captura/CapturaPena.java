@@ -100,6 +100,7 @@ public final class CapturaPena {
 		final EquipeTreinador.Guardado guardado = new EquipeTreinador.Guardado(UUID.randomUUID(), esp.id(), ind);
 		final EquipeTreinador depois = antes.comCapturado(guardado);
 		jogador.setAttached(EquipeTreinador.TIPO, depois);
+		Descobertas.capturar(jogador, esp, ind);
 		alvo.discard();
 
 		final String onde = depois.foiParaEquipe(guardado)

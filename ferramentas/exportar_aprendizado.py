@@ -30,19 +30,23 @@ def dados_golpe(gid):
     if gid in por_id:
         gp = por_id[gid]
         return {"elemento": gp["elemento"], "categoria": gp["categoria"], "poder": gp["poder"], "energia": gp["energia"],
-                "descricao": gp.get("descricao") or gp.get("efeito"),
+                "descricao": gp.get("descricao") or gp.get("efeito"), "efeito": gp.get("efeito"),
+                "estado": gp.get("estado"), "chance_estado": gp.get("chance_estado"), "efeito_nucleo": gp.get("efeito_nucleo") or {},
                 "exclusivo": gp["grupo"] == "original" and gp["posicao"] == 5 and not gid.startswith("G")}
-    row = con.execute("select category, element, power, energy_cost, effect_json from moves where id = ?", (gid,)).fetchone()
+    row = con.execute("select category, element, power, energy_cost, effect_json, status_application, status_chance "
+                      "from moves where id = ?", (gid,)).fetchone()
     if row is None:
         return {}
-    cat, el, poder, energia, efeito = row
-    desc = None
+    cat, el, poder, energia, efeito, estado, chance = row
+    nucleo = {}
     try:
-        desc = json.loads(efeito or "{}").get("descricao_aprovada")
+        nucleo = json.loads(efeito or "{}")
     except ValueError:
         pass
+    desc = nucleo.get("descricao_aprovada")
     return {"elemento": el or "Neutro", "categoria": CATEGORIA.get((cat or "").lower(), "suporte"), "poder": poder,
-            "energia": energia, "descricao": desc, "exclusivo": False}
+            "energia": energia, "descricao": desc, "efeito": desc, "estado": {"Tonto": "Tontura"}.get(estado, estado),
+            "chance_estado": chance, "efeito_nucleo": nucleo, "exclusivo": False}
 
 especies = {}
 for num, nivel, gid, nome, metodo, status in con.execute(

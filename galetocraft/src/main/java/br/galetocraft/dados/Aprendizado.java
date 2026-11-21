@@ -22,7 +22,8 @@ import com.google.gson.JsonParser;
 public final class Aprendizado {
 	/** Um golpe da grade de uma espécie. {@code nivel} = 0 nos golpes de Mestre. */
 	public record Item(String id, String nome, boolean porMestre, int nivel, Elemento elemento, String categoria, Integer poder,
-			Integer energia, String descricao, boolean exclusivo) {}
+			Integer energia, String descricao, boolean exclusivo, String efeito, String estado, Double chanceEstado,
+			JsonObject efeitoNucleo) {}
 
 	public record Mestre(String nome, String titulo, String elemento) {}
 
@@ -54,7 +55,9 @@ public final class Aprendizado {
 					lista.add(new Item(o.get("id").getAsString(), o.get("nome").getAsString(), mestre,
 							mestre || !o.has("nivel") ? 0 : o.get("nivel").getAsInt(), Elemento.deNome(texto(o, "elemento")),
 							texto(o, "categoria"), inteiro(o, "poder"), inteiro(o, "energia"), texto(o, "descricao"),
-							o.has("exclusivo") && o.get("exclusivo").getAsBoolean()));
+							o.has("exclusivo") && o.get("exclusivo").getAsBoolean(), texto(o, "efeito"), texto(o, "estado"),
+							o.has("chance_estado") && !o.get("chance_estado").isJsonNull() ? o.get("chance_estado").getAsDouble() : null,
+							o.has("efeito_nucleo") && o.get("efeito_nucleo").isJsonObject() ? o.getAsJsonObject("efeito_nucleo") : new JsonObject()));
 				}
 				porEspecie.put(Integer.parseInt(esp.getKey()), lista);
 			}
@@ -85,6 +88,35 @@ public final class Aprendizado {
 	/** Golpes ensinados em treino com Mestre Elemental, em ordem alfabética. */
 	public List<Item> porMestre(int especie) {
 		return porEspecie.getOrDefault(especie, List.of()).stream().filter(Item::porMestre).sorted(Comparator.comparing(Item::nome)).toList();
+	}
+
+	/** Golpes por nível já aprendidos por um galeto da espécie no nível dado (retrodesbloqueio: todos até o nível). */
+	public List<Item> aprendidosAte(int especie, int nivel) {
+		return porNivel(especie).stream().filter(i -> i.nivel() <= nivel).toList();
+	}
+
+	/**
+	 * Os golpes equipados de um galeto (PROVISÓRIO até existir a tela de equipar): Concentração fixa + os 4 golpes
+	 * de nível mais alto que ele já aprendeu. Sem grade no banco, devolve lista vazia (quem chama usa os originais).
+	 */
+	public List<Golpe> equipados(int especie, int nivel) {
+		if (!temGrade(especie))
+			return List.of();
+		final List<Item> ate = aprendidosAte(especie, nivel);
+		final List<Golpe> l = new ArrayList<>();
+		for (Item i : ate)
+			if ("concentracao".equals(i.id()))
+				l.add(golpe(especie, i));
+		final List<Item> outros = ate.stream().filter(i -> !"concentracao".equals(i.id())).toList();
+		for (int k = Math.max(0, outros.size() - 4); k < outros.size(); k++)
+			l.add(golpe(especie, outros.get(k)));
+		return l;
+	}
+
+	/** O item da grade como {@link Golpe} para a Rinha. */
+	public static Golpe golpe(int especie, Item i) {
+		return new Golpe(especie, i.porMestre() ? "mestre" : "nivel", i.nivel(), i.id(), i.nome(), i.elemento(), i.categoria(),
+				i.poder(), i.energia(), i.efeito(), Nomes.texto(i.descricao()), i.estado(), i.chanceEstado(), i.efeitoNucleo());
 	}
 
 	public List<Mestre> mestres() {
