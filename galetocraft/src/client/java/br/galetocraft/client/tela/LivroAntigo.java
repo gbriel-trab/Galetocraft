@@ -94,6 +94,40 @@ final class LivroAntigo {
 		g.renderOutline(x + 2, y + 2, w - 4, h - 4, misturar(PERGAMINHO, cor, 0.45));
 	}
 
+	/** Sprite em pixel art do elemento (null para Neutro e Nexo, que não têm ícone). */
+	static String spriteElemento(br.galetocraft.dados.Elemento e) {
+		if (e == null)
+			return null;
+		return switch (e) {
+			case FOGO -> "fogo";
+			case AGUA -> "agua";
+			case PLANTA -> "planta";
+			case TERRA -> "terra";
+			case AR -> "ar";
+			case ELETRICO -> "eletrico";
+			default -> null;
+		};
+	}
+
+	/** Cor do elemento escurecida como tinta, para ler bem no pergaminho (Neutro = tinta suave). */
+	static int tinta(br.galetocraft.dados.Elemento e) {
+		if (e == null || e == br.galetocraft.dados.Elemento.NEUTRO)
+			return TINTA_SUAVE;
+		// cores claras (Ar, Elétrico) escurecem mais, para manter o contraste com o papel
+		final int c = e.cor;
+		final double lum = (0.299 * ((c >> 16) & 255) + 0.587 * ((c >> 8) & 255) + 0.114 * (c & 255)) / 255.0;
+		return misturar(0xFF000000 | c, TINTA, Math.min(0.7, 0.3 + Math.max(0, lum - 0.5) * 1.1));
+	}
+
+	/** Corta o texto com "…" para caber em {@code largura}. */
+	static String caber(Font font, String s, int largura) {
+		if (font.width(s) <= largura)
+			return s;
+		while (s.length() > 1 && font.width(s + "…") > largura)
+			s = s.substring(0, s.length() - 1);
+		return s.trim() + "…";
+	}
+
 	/** Mistura duas cores opacas (t = 0 → a, 1 → b). */
 	static int misturar(int a, int b, double t) {
 		final int r = (int) (((a >> 16) & 255) * (1 - t) + ((b >> 16) & 255) * t);
