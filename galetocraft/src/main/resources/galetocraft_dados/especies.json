@@ -23,6 +23,7 @@
    },
    "peso_kg": 5.8,
    "passiva": "Chama Reencarnada",
+   "passiva_descricao": "Uma vez por Rinha, ao ser derrotado, o Pirococó renasce com 15% do HP, sem estados negativos, e ganha +20% de Ataque Mágico por 3 ações.",
    "ala_principal": "Arcanos",
    "ala_secundaria": null,
    "probabilidade_macho": 0.5
@@ -45,6 +46,7 @@
    },
    "peso_kg": 8.0,
    "passiva": "Maré de Refluxo",
+   "passiva_descricao": "Reduz em 10% todo dano direto recebido (15% na Chuva). Ao sobreviver a um ataque, recupera 20 de energia (30 na Chuva).",
    "ala_principal": "Hidromorfos",
    "ala_secundaria": "Colossais",
    "probabilidade_macho": 0.5
@@ -67,6 +69,7 @@
    },
    "peso_kg": 5.0,
    "passiva": "Simbiose Venenosa",
+   "passiva_descricao": "Sempre que um inimigo sofre dano de veneno, a Esporocó recupera 10% do HP máximo.",
    "ala_principal": "Fitomorfos",
    "ala_secundaria": null,
    "probabilidade_macho": 0.0
@@ -89,6 +92,7 @@
    },
    "peso_kg": 10.0,
    "passiva": "Fúria do Deserto",
+   "passiva_descricao": "",
    "ala_principal": "Colossais",
    "ala_secundaria": null,
    "probabilidade_macho": 0.5
@@ -111,6 +115,7 @@
    },
    "peso_kg": 3.8,
    "passiva": "Dançarino dos Ventos",
+   "passiva_descricao": "",
    "ala_principal": "Galiformes",
    "ala_secundaria": null,
    "probabilidade_macho": 1.0
@@ -133,6 +138,7 @@
    },
    "peso_kg": 5.2,
    "passiva": "Senhor da Tempestade",
+   "passiva_descricao": "",
    "ala_principal": "Galiformes",
    "ala_secundaria": null,
    "probabilidade_macho": 1.0
@@ -155,6 +161,7 @@
    },
    "peso_kg": 7.5,
    "passiva": "Carapaça Reativa",
+   "passiva_descricao": "",
    "ala_principal": "Couraçados",
    "ala_secundaria": "Zoomorfos",
    "probabilidade_macho": 0.5
@@ -177,6 +184,7 @@
    },
    "peso_kg": 5.8,
    "passiva": "Memória das Brânquias",
+   "passiva_descricao": "",
    "ala_principal": "Hidromorfos",
    "ala_secundaria": "Zoomorfos",
    "probabilidade_macho": 0.5
@@ -199,6 +207,7 @@
    },
    "peso_kg": 3.1,
    "passiva": "Código Luminescente",
+   "passiva_descricao": "",
    "ala_principal": "Alígeros",
    "ala_secundaria": "Zoomorfos",
    "probabilidade_macho": 0.5
@@ -221,6 +230,7 @@
    },
    "peso_kg": 5.2,
    "passiva": "Sonar Predatório",
+   "passiva_descricao": "",
    "ala_principal": "Zoomorfos",
    "ala_secundaria": "Alígeros",
    "probabilidade_macho": 0.5
@@ -243,6 +253,7 @@
    },
    "peso_kg": 6.2,
    "passiva": "Espinheiro Territorial",
+   "passiva_descricao": "",
    "ala_principal": "Couraçados",
    "ala_secundaria": "Fitomorfos",
    "probabilidade_macho": 0.5
@@ -265,6 +276,7 @@
    },
    "peso_kg": 6.4,
    "passiva": "Pele de Brasa",
+   "passiva_descricao": "",
    "ala_principal": "Zoomorfos",
    "ala_secundaria": "Couraçados",
    "probabilidade_macho": 0.5
@@ -288,6 +300,7 @@
    },
    "peso_kg": 8.5,
    "passiva": "Quartzo Energizado",
+   "passiva_descricao": "",
    "ala_principal": "Couraçados",
    "ala_secundaria": "Arcanos",
    "probabilidade_macho": 0.5
@@ -311,6 +324,7 @@
    },
    "peso_kg": 10.5,
    "passiva": "Pinças de Sedimento",
+   "passiva_descricao": "",
    "ala_principal": "Zoomorfos",
    "ala_secundaria": "Couraçados",
    "probabilidade_macho": 0.5
@@ -334,6 +348,7 @@
    },
    "peso_kg": 5.8,
    "passiva": "Indução Incandescente v2",
+   "passiva_descricao": "INDUÇÃO INCANDESCENTE v2 — Faíscocó começa sua PRIMEIRA entrada em uma Rinha com 1 Carga Termoelétrica. Enquanto possuir carga, seu primeiro acerto VÁLIDO de um golpe MÁGICO OFENSIVO de Fogo ou Elétrico que cause dano consome a carga, aumenta APENAS ESSE ACERTO em 30% de dano e recupera 10 pontos de energia, limitados ao máximo universal de 100. Não afeta acertos adicionais da mesma ação. A recarga ofensiva ocorre ao FINAL de uma ação com golpe mágico ofensivo de Fogo/Elétrico (mesmo se errar), mas SOMENTE se Faíscocó INICIOU aquela ação sem Carga Termoelétrica; consumir uma carga durante a ação NÃO permite recarregar pelo mesmo ataque. Receber dano DIRETO de golpe inimigo também produz 1 carga se ainda não houver carga, excluídos danos indiretos de estados negativos, clima e armadilhas. Máximo 1 carga, sem acumular ou gerar ataques extras. Trocar para a reserva elimina a carga, e entradas posteriores não fornecem uma nova carga inicial.",
    "ala_principal": "Galiformes",
    "ala_secundaria": null,
    "probabilidade_macho": 0.5
@@ -357,6 +372,7 @@
    },
    "peso_kg": 4.9,
    "passiva": "Voo de Remanso",
+   "passiva_descricao": "",
    "ala_principal": "Alígeros",
    "ala_secundaria": "Zoomorfos",
    "probabilidade_macho": 0.5
@@ -380,6 +396,7 @@
    },
    "peso_kg": 11.2,
    "passiva": "Barragem Reforçada",
+   "passiva_descricao": "",
    "ala_principal": "Zoomorfos",
    "ala_secundaria": "Fitomorfos",
    "probabilidade_macho": 0.5
@@ -403,6 +420,7 @@
    },
    "peso_kg": 5.6,
    "passiva": "Escamas de Brasa",
+   "passiva_descricao": "",
    "ala_principal": "Alígeros",
    "ala_secundaria": "Zoomorfos",
    "probabilidade_macho": 0.5
@@ -425,6 +443,7 @@
    },
    "peso_kg": 6.8,
    "passiva": "Três Chamas da Vida",
+   "passiva_descricao": "",
    "ala_principal": "Arcanos",
    "ala_secundaria": null,
    "probabilidade_macho": 0.5
@@ -448,6 +467,7 @@
    },
    "peso_kg": 28.0,
    "passiva": "Instinto de Reconstrução",
+   "passiva_descricao": "",
    "ala_principal": "Colossais",
    "ala_secundaria": null,
    "probabilidade_macho": 0.5
@@ -471,6 +491,7 @@
    },
    "peso_kg": 18.0,
    "passiva": "Maldição do Lar Faminto",
+   "passiva_descricao": "",
    "ala_principal": "Arcanos",
    "ala_secundaria": "Fitomorfos",
    "probabilidade_macho": 0.5
@@ -494,6 +515,7 @@
    },
    "peso_kg": 7.2,
    "passiva": "Partitura das Marés",
+   "passiva_descricao": "",
    "ala_principal": "Hidromorfos",
    "ala_secundaria": "Alígeros",
    "probabilidade_macho": 0.0
@@ -518,6 +540,7 @@
    },
    "peso_kg": 180.0,
    "passiva": "Soberania dos Ventos Eternos",
+   "passiva_descricao": "",
    "ala_principal": null,
    "ala_secundaria": null,
    "probabilidade_macho": 0.5

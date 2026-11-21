@@ -92,3 +92,28 @@ A imagem oficial está em `modelos/referencias_jogo/interface_rinha_dono.png`. O
 - **Ícones da equipe:** usam os ovos geradores.
 
 **Problema de balanceamento (decisão do dono):** o dano oficial depende só da razão ataque/defesa, então não muda com o nível. Já o HP segue a curva (25% do valor-base no nível 1). Resultado: abaixo do nível ~30 quase todo golpe forte derruba o alvo de uma vez. A regra de HP entre níveis está pendente no banco (R13).
+
+### Rinha modernizada (21/11, pedido do dono: "mais simples e receptivo")
+
+**Interface:**
+- **Cartões:** são arredondados. Os títulos SEU GALETO e ADVERSÁRIO têm cor própria, e o retrato ganha um anel na cor do elemento.
+- **Etiquetas:** de elemento, passiva, estado e efeitos ativos. Passar o mouse mostra o que cada uma faz.
+- **Barras:** HP e energia descem suavemente, com um rastro claro mostrando quanto caiu. O número de dano ou cura flutua na tela e o cartão treme.
+- **Botões grandes:** RINHA, GALETOS, ITENS e FUGIR, cada um com uma explicação curta e atalhos 1–4.
+- **Golpes:** cartões com a cor do elemento e o custo de energia. Passar o mouse mostra a descrição completa, o poder e a categoria. A prévia de efetividade não foi feita, porque o dono recusou (GC-BAT-038).
+- **Mensagens:** aparecem letra por letra, com dicas para quem está começando.
+- **Detalhes (tecla D):**
+  - aba "Seu galeto": atributos, passiva, estado e os 5 golpes com descrição;
+  - aba "Adversário": só o que se vê; atributos e golpes aparecem depois da captura;
+  - aba "Como jogar".
+
+**Combate:**
+- **Linha do tempo:** cada mensagem e cada efeito acontecem em sequência, cerca de 1 s por passo.
+- **No mundo:** o atacante avança e volta, o alvo pisca vermelho e solta partículas do elemento. Os dois galetos ficam lado a lado, de frente para a câmera.
+- **Estados:** Queimadura (5% do HP por rodada e −20% nos ataques), Envenenamento (10% → 20% → 30%) e Afogamento (−20 de energia em vez de +20). A Concentração tem 40% de chance de curar.
+- **Passivas:** Chama Reencarnada (renasce com 15% e ganha +20% de AtM), Maré de Refluxo (−10% de dano e +20 de energia) e Simbiose Venenosa (cura 10% quando o inimigo sofre veneno).
+- **Golpes especiais:** Pólen Revigorante (cura 25%), Punho da Fortaleza (usa a DfF) e Jardim da Discórdia (−20% nos ataques, acumula até 3, e 30% de chance de veneno).
+- **IA do selvagem:** cura quando está mal e usa Concentração quando falta energia.
+- **Ainda em desenvolvimento:** Revide das Marés, Chuva e Santuário.
+
+**Textos:** os golpes e passivas dos 3 galetos têm textos para iniciantes em `ferramentas/textos_rinha.json`, escritos a partir dos dados do banco. As outras espécies ganham uma descrição automática (categoria, elemento e chance de estado).

@@ -22,10 +22,13 @@ import br.galetocraft.registro.ModItens;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundHurtAnimationPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -34,20 +37,15 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Uma Rinha contra um galeto selvagem, no próprio mundo (formato 3v3: até 3 galetos do treinador, 1 ativo).
- * Regras do banco vigente (combat_rules, Concentração V2.3, captura v1215–v1256, XP v1260):
- * <ul>
- * <li>energia 100 ao entrar em campo, +20 no início de cada rodada (também na reserva), teto 100;</li>
- * <li>trocas voluntárias e a Pena de Captura agem antes dos golpes; golpes pela velocidade (empate 50/50);</li>
- * <li>dano = max(1, ceil(1,2·poder·atk/(atk+1,5·def))) × elemento; esquiva 5–10%; golpe duplo por velocidade
- * (2º acerto com metade do poder; o 1º esquivado encerra a ação);</li>
- * <li>Concentração: 0 de energia, +35 de energia e cria a Pena de Ritmo (+12% no primeiro acerto, válida nas
- * duas próximas oportunidades da equipe);</li>
- * <li>derrota do ativo: troca obrigatória e gratuita; sem galetos aptos, derrota;</li>
- * <li>XP só em Rinha vencida, para quem entrou em campo.</li>
- * </ul>
+ * <p>
+ * Cada turno é resolvido de uma vez com as regras do banco vigente (combat_rules, Concentração V2.3, estados,
+ * passivas, captura v1215–v1256, XP v1260) e vira uma <b>linha do tempo</b>: cada mensagem, investida, dano e
+ * barra de HP chega à tela em sequência, ~1 segundo de cada vez, para o combate ser fácil de acompanhar.
  */
 final class Rinha {
-	private static final int MAX_LOG = 5;
+	private static final int MAX_LOG = 6;
+	/** Ticks entre um passo e outro da linha do tempo. */
+	private static final int RITMO = 20;
 
 	final ServerPlayer jogador;
 	final ServerLevel mundo;
@@ -63,8 +61,22 @@ final class Rinha {
 	private boolean penaCriadaAgora;
 	private boolean trocaObrigatoria;
 	private boolean encerrada;
+	private boolean finalizando;
 	private final Deque<String> log = new ArrayDeque<>();
 	private final RandomSource rnd;
+
+	/** Linha do tempo: estado da tela + efeito no mundo, em ordem. */
+	private record Passo(JsonObject estado, Runnable efeito, int espera) {}
+
+	private final Deque<Passo> fila = new ArrayDeque<>();
+	private int esperaAtual;
+	/** Contador de eventos de dano/cura (a tela usa para mostrar o número flutuante só uma vez). */
+	private int eventoId;
+	private JsonObject ultimoEvento;
+	/** Investida em andamento (o galeto avança e volta). */
+	private GaloEntity investindo;
+	private Vec3 origemInvestida, direcaoInvestida;
+	private int tickInvestida = -1;
 
 	Rinha(ServerPlayer jogador, List<Combatente> meus, Combatente adv, GaloEntity entMeu, GaloEntity entAdv) {
 		this.jogador = jogador;
@@ -77,8 +89,9 @@ final class Rinha {
 		this.rnd = jogador.getRandom();
 		meus.get(0).entrouEmCampo = true;
 		adv.entrouEmCampo = true;
-		msg("Um " + adv.nome() + " selvagem!");
-		msg("Vai, " + meus.get(0).nome() + "!");
+		passo("Um " + adv.nome() + " selvagem apareceu!", null);
+		passo("Vai, " + meus.get(0).nome() + "!", null);
+		passoFinal();
 	}
 
 	Combatente meu() {
@@ -89,59 +102,91 @@ final class Rinha {
 		return encerrada;
 	}
 
-	private void msg(String s) {
-		log.addLast(s);
-		while (log.size() > MAX_LOG)
-			log.removeFirst();
+	// ------------------------------------------------------------------ linha do tempo
+
+	private void passo(String mensagem, Runnable efeito) {
+		if (mensagem != null) {
+			log.addLast(mensagem);
+			while (log.size() > MAX_LOG)
+				log.removeFirst();
+		}
+		fila.addLast(new Passo(estado(true), efeito, RITMO));
+	}
+
+	/** Último passo do turno: a tela volta a aceitar escolhas. */
+	private void passoFinal() {
+		fila.addLast(new Passo(estado(false), null, 0));
+	}
+
+	/** Chamado a cada tick do servidor. */
+	void tick() {
+		animarInvestida();
+		if (esperaAtual > 0) {
+			esperaAtual--;
+			return;
+		}
+		final Passo p = fila.pollFirst();
+		if (p == null)
+			return;
+		if (p.efeito() != null)
+			p.efeito().run();
+		if (!encerrada && p.estado() != null && jogador.connection != null)
+			ServerPlayNetworking.send(jogador, new RedeRinha.Estado(p.estado().toString()));
+		esperaAtual = p.espera();
+	}
+
+	private boolean reproduzindo() {
+		return !fila.isEmpty();
 	}
 
 	// ------------------------------------------------------------------ ações
 
 	void acao(RedeRinha.Acao a) {
-		if (encerrada)
+		if (encerrada || finalizando || reproduzindo())
 			return;
 		if (trocaObrigatoria) {
 			if ("troca".equals(a.tipo()) && trocaValida(a.indice())) {
-				trocar(a.indice(), true);
 				trocaObrigatoria = false;
-				enviarEstado();
+				trocar(a.indice(), true);
+				passoFinal();
 			}
 			return;
 		}
 
+		ultimoEvento = null;
 		final Golpe golpeAdv = escolherGolpeIA();
 		switch (a.tipo()) {
 			case "fugir" -> {
-				msg("Você fugiu da Rinha.");
-				encerrar("Você fugiu da Rinha.", false);
+				passo("Você fugiu em segurança.", null);
+				finalizar("Você fugiu da Rinha.", false);
 				return;
 			}
 			case "captura" -> {
 				if (tentarCaptura())
 					return;
-				executarGolpe(adv, meu(), golpeAdv, false, false);
+				executar(adv, meu(), golpeAdv, false, false);
 			}
 			case "troca" -> {
 				if (!trocaValida(a.indice()))
 					return;
 				trocar(a.indice(), false);
-				executarGolpe(adv, meu(), golpeAdv, false, false);
+				executar(adv, meu(), golpeAdv, false, false);
 			}
 			case "golpe" -> {
 				final Combatente m = meu();
 				if (a.indice() < 0 || a.indice() >= m.golpes.size() || !m.podeUsar(m.golpes.get(a.indice())))
 					return;
 				final Golpe meuGolpe = m.golpes.get(a.indice());
-				final int vm = m.atr(Atributo.VELOCIDADE), va = adv.atr(Atributo.VELOCIDADE);
+				final int vm = m.atrEfetivo(Atributo.VELOCIDADE), va = adv.atrEfetivo(Atributo.VELOCIDADE);
 				final boolean euPrimeiro = vm > va || (vm == va && rnd.nextBoolean());
 				if (euPrimeiro) {
-					executarGolpe(m, adv, meuGolpe, a.usarPena(), true);
-					if (adv.vivo())
-						executarGolpe(adv, m, golpeAdv, false, false);
+					executar(m, adv, meuGolpe, a.usarPena(), true);
+					if (adv.vivo() && meu() == m && m.vivo())
+						executar(adv, m, golpeAdv, false, false);
 				} else {
-					executarGolpe(adv, m, golpeAdv, false, false);
-					if (m.vivo())
-						executarGolpe(m, adv, meuGolpe, a.usarPena(), true);
+					executar(adv, m, golpeAdv, false, false);
+					if (m.vivo() && meu() == m)
+						executar(m, adv, meuGolpe, a.usarPena(), true);
 				}
 			}
 			default -> {
@@ -156,30 +201,91 @@ final class Rinha {
 			vitoria();
 			return;
 		}
-		if (!meu().vivo()) {
-			msg(meu().nome() + " foi derrotado!");
-			if (meus.stream().anyMatch(Combatente::vivo)) {
-				trocaObrigatoria = true;
-				msg("Escolha o próximo galeto.");
-			} else {
-				msg("Todos os seus galetos foram derrotados.");
-				encerrar("Seus galetos foram derrotados. O " + adv.nome() + " selvagem venceu.", false);
-				return;
-			}
+		if (!verificarDerrotaMinha())
+			return;
+
+		// estados no fim da rodada (só de quem está em campo)
+		estadoFimDeRodada(meu(), true);
+		estadoFimDeRodada(adv, false);
+		if (!adv.vivo()) {
+			vitoria();
+			return;
 		}
+		if (!verificarDerrotaMinha())
+			return;
+
 		// Pena de Ritmo: vale nas duas próximas oportunidades da equipe
 		if (penaRitmo && !penaCriadaAgora && --penaValidade <= 0) {
 			penaRitmo = false;
-			msg("A Pena de Ritmo expirou.");
+			passo("A Pena de Ritmo expirou.", null);
 		}
 		penaCriadaAgora = false;
-		// +20 de energia no início da rodada seguinte (ativos e reserva)
+		// energia da próxima rodada: +20 (Afogamento: −20); a reserva também recupera
 		for (Combatente c : meus)
 			if (c.vivo())
-				c.ganharEnergia(Regras.ENERGIA_REGEN);
-		adv.ganharEnergia(Regras.ENERGIA_REGEN);
+				c.ganharEnergia(c == meu() && "Afogamento".equals(c.estado) ? -Regras.ENERGIA_REGEN : Regras.ENERGIA_REGEN);
+		adv.ganharEnergia("Afogamento".equals(adv.estado) ? -Regras.ENERGIA_REGEN : Regras.ENERGIA_REGEN);
 		turno++;
-		enviarEstado();
+		passoFinal();
+	}
+
+	/** Se o meu ativo caiu: troca obrigatória (se houver outro) ou derrota. Devolve false se a Rinha parou aqui. */
+	private boolean verificarDerrotaMinha() {
+		if (meu().vivo())
+			return true;
+		final Combatente caido = meu();
+		final GaloEntity e = entMeu;
+		passo(caido.nome() + " não pode mais lutar!", () -> particulas(e, ParticleTypes.POOF, 16));
+		if (meus.stream().anyMatch(Combatente::vivo)) {
+			trocaObrigatoria = true;
+			passo("Escolha o próximo galeto.", null);
+			passoFinal();
+		} else {
+			passo("Todos os seus galetos foram derrotados...", null);
+			finalizar("Seus galetos foram derrotados. O " + adv.nome() + " selvagem venceu.", false);
+		}
+		return false;
+	}
+
+	private void estadoFimDeRodada(Combatente c, boolean meuLado) {
+		if (!c.vivo() || c.estado == null)
+			return;
+		switch (c.estado) {
+			case "Queimadura" -> {
+				final int dano = Math.min(c.hp, (int) Math.ceil(c.hpMax * 0.05));
+				c.hp -= dano;
+				evento(meuLado, dano, "dano");
+				passo(nomeLado(c, meuLado) + " sofre com a Queimadura.", () -> {
+					particulas(ent(meuLado), ParticleTypes.FLAME, 14);
+					piscar(ent(meuLado));
+				});
+			}
+			case "Envenenamento" -> {
+				c.ocorrenciasVeneno++;
+				final double fracao = 0.1 * Math.min(3, 1 + (c.ocorrenciasVeneno - 1) / 2);
+				final int dano = Math.min(c.hp, (int) Math.ceil(c.hpMax * fracao));
+				c.hp -= dano;
+				evento(meuLado, dano, "dano");
+				passo(nomeLado(c, meuLado) + " sofre com o veneno.", () -> {
+					particulas(ent(meuLado), new DustParticleOptions(0x8A3FD1, 1.2f), 18);
+					piscar(ent(meuLado));
+				});
+				// Simbiose Venenosa (Esporocó): cura 10% quando um inimigo sofre dano de veneno
+				final Combatente outro = meuLado ? adv : meu();
+				if (outro.vivo() && "esporoco".equals(outro.id())) {
+					final int cura = outro.curar((int) Math.ceil(outro.hpMax * 0.1));
+					if (cura > 0) {
+						evento(!meuLado, cura, "cura");
+						passo("Simbiose Venenosa: " + outro.nome() + " recupera HP!",
+								() -> particulas(ent(!meuLado), ParticleTypes.HAPPY_VILLAGER, 12));
+					}
+				}
+			}
+			default -> {
+			}
+		}
+		if (!c.vivo())
+			chamaReencarnada(c, meuLado);
 	}
 
 	private boolean trocaValida(int i) {
@@ -188,123 +294,219 @@ final class Rinha {
 
 	private void trocar(int i, boolean obrigatoria) {
 		final Combatente sai = meu();
+		sai.sairDeCampo();
 		ativo = i;
 		final Combatente entra = meu();
 		entra.entrouEmCampo = true;
 		entra.energia = Regras.ENERGIA_MAX; // todo galeto entra em campo com 100/100
 		if (!obrigatoria)
-			msg("Volte, " + sai.nome() + "!");
-		msg("Vai, " + entra.nome() + "!");
-		entMeu = GerenciadorRinhas.trocarEntidade(this, entMeu, entra);
+			passo("Volte, " + sai.nome() + "!", null);
+		passo("Vai, " + entra.nome() + "!", () -> entMeu = GerenciadorRinhas.trocarEntidade(this, entMeu, entra));
 	}
 
-	/** IA do selvagem: um golpe de dano que ele possa pagar, ao acaso; senão Concentração. */
+	/** IA do selvagem: cura se estiver mal, Concentração se faltar energia, senão um golpe de dano ao acaso. */
 	private Golpe escolherGolpeIA() {
-		final List<Golpe> possiveis = new ArrayList<>();
-		Golpe concentracao = null;
+		final List<Golpe> dano = new ArrayList<>();
+		Golpe concentracao = null, cura = null;
 		for (Golpe g : adv.golpes) {
 			if (Combatente.concentracao(g))
 				concentracao = g;
+			else if ("cura".equals(g.categoria()) && adv.podeUsar(g))
+				cura = g;
 			else if (g.causaDano() && adv.podeUsar(g) && ("fisico".equals(g.categoria()) || "magico".equals(g.categoria())))
-				possiveis.add(g);
+				dano.add(g);
 		}
-		if (possiveis.isEmpty())
+		if (cura != null && adv.hp < adv.hpMax * 0.4 && rnd.nextBoolean())
+			return cura;
+		if (dano.isEmpty() || (concentracao != null && adv.energia < 30 && rnd.nextInt(3) == 0))
 			return concentracao != null ? concentracao : adv.golpes.get(0);
-		return possiveis.get(rnd.nextInt(possiveis.size()));
+		return dano.get(rnd.nextInt(dano.size()));
 	}
 
-	private void executarGolpe(Combatente atk, Combatente def, Golpe g, boolean usarPena, boolean atkMeu) {
+	private String nomeLado(Combatente c, boolean meuLado) {
+		return meuLado ? c.nome() : c.nome() + " selvagem";
+	}
+
+	private void executar(Combatente atk, Combatente def, Golpe g, boolean usarPena, boolean atkMeu) {
 		if (!atk.vivo() || !def.vivo())
 			return;
 		if (!atk.podeUsar(g)) {
-			msg(atk.nome() + " não tem energia para " + g.nome() + ".");
+			passo(nomeLado(atk, atkMeu) + " não tem energia para " + g.nome() + ".", null);
 			return;
 		}
 		if (g.energia() != null)
 			atk.energia -= g.energia();
-		final String quem = atkMeu ? atk.nome() : atk.nome() + " selvagem";
-		msg(quem + " usou " + g.nome() + "!");
-		final GaloEntity eAtk = atkMeu ? entMeu : entAdv, eDef = atkMeu ? entAdv : entMeu;
+		final boolean ofensivo = g.causaDano() && ("fisico".equals(g.categoria()) || "magico".equals(g.categoria()));
+		passo(nomeLado(atk, atkMeu) + " usou " + g.nome() + "!", () -> {
+			if (ofensivo)
+				investir(atkMeu ? entMeu : entAdv, atkMeu ? entAdv : entMeu);
+			som(ent(atkMeu), SoundEvents.CHICKEN_AMBIENT, 1.2f);
+		});
 
-		if (Combatente.concentracao(g)) {
-			atk.ganharEnergia(Regras.ENERGIA_CONCENTRACAO);
-			particulas(eAtk, ParticleTypes.ENCHANT, 20);
-			if (atkMeu && !penaRitmo) {
-				penaRitmo = true;
-				penaValidade = 2;
-				penaCriadaAgora = true;
-				msg("Ganhou uma Pena de Ritmo!");
+		try {
+			if (Combatente.concentracao(g)) {
+				atk.ganharEnergia(Regras.ENERGIA_CONCENTRACAO);
+				String extra = "";
+				if (atk.estado != null && rnd.nextDouble() < 0.4) {
+					extra = " e se livrou da " + atk.estado;
+					atk.estado = null;
+				}
+				passo(nomeLado(atk, atkMeu) + " recuperou energia" + extra + "!",
+						() -> particulas(ent(atkMeu), ParticleTypes.ENCHANT, 30));
+				if (atkMeu && !penaRitmo) {
+					penaRitmo = true;
+					penaValidade = 2;
+					penaCriadaAgora = true;
+					passo("Você ganhou uma Pena de Ritmo!", null);
+				}
+				return;
 			}
-			return;
+			if ("cura".equals(g.categoria())) {
+				final int cura = atk.curar((int) Math.ceil(atk.hpMax * g.numero("cura_hp_maximo", 0.25)));
+				evento(atkMeu, cura, "cura");
+				passo(nomeLado(atk, atkMeu) + " recuperou " + cura + " de HP!", () -> particulas(ent(atkMeu), ParticleTypes.HAPPY_VILLAGER, 20));
+				return;
+			}
+			if ("jardim_da_discordia".equals(g.id())) {
+				if (esquivou(atk, def)) {
+					passo(nomeLado(def, !atkMeu) + " se esquivou!", () -> particulas(ent(!atkMeu), ParticleTypes.CLOUD, 8));
+					return;
+				}
+				if (def.discordia.size() < 3)
+					def.discordia.add(3);
+				passo("Os ataques de " + nomeLado(def, !atkMeu) + " ficaram mais fracos!",
+						() -> particulas(ent(!atkMeu), new DustParticleOptions(0x6BBF3A, 1.2f), 20));
+				tentarEstado(g, def, !atkMeu);
+				return;
+			}
+			if (!ofensivo) {
+				passo("(o efeito deste golpe ainda está em desenvolvimento)", () -> particulas(ent(atkMeu), ParticleTypes.HAPPY_VILLAGER, 8));
+				return;
+			}
+			atacar(atk, def, g, usarPena, atkMeu);
+		} finally {
+			atk.contarAcao();
 		}
-		final boolean fisico = "fisico".equals(g.categoria());
-		if (!g.causaDano() || !(fisico || "magico".equals(g.categoria()))) {
-			msg("(o efeito deste golpe ainda está em desenvolvimento)");
-			particulas(eAtk, ParticleTypes.HAPPY_VILLAGER, 8);
-			return;
-		}
+	}
 
+	private boolean esquivou(Combatente atk, Combatente def) {
+		return rnd.nextDouble() * 100 < Regras.chanceEsquiva(atk.atrEfetivo(Atributo.VELOCIDADE), def.atrEfetivo(Atributo.VELOCIDADE));
+	}
+
+	private void atacar(Combatente atk, Combatente def, Golpe g, boolean usarPena, boolean atkMeu) {
 		final DadosGaletocraft d = DadosGaletocraft.get();
-		final int ataque = atk.atr(fisico ? Atributo.ATAQUE_FISICO : Atributo.ATAQUE_MAGICO);
-		final int defesa = def.atr(fisico ? Atributo.DEFESA_FISICA : Atributo.DEFESA_MAGICA);
-		final int va = atk.atr(Atributo.VELOCIDADE), vd = def.atr(Atributo.VELOCIDADE);
+		final boolean fisico = "fisico".equals(g.categoria());
+		final Atributo atrAtaque = g.marca("usa_defesa_fisica_em_vez_de_ataque_fisico") ? Atributo.DEFESA_FISICA
+				: fisico ? Atributo.ATAQUE_FISICO : Atributo.ATAQUE_MAGICO;
+		final int ataque = atk.atrEfetivo(atrAtaque);
+		final int defesa = def.atrEfetivo(fisico ? Atributo.DEFESA_FISICA : Atributo.DEFESA_MAGICA);
+		final int va = atk.atrEfetivo(Atributo.VELOCIDADE), vd = def.atrEfetivo(Atributo.VELOCIDADE);
 		final double mult = Regras.multiplicadorElemental(d, g.elemento(), def.especie);
 		final int acertos = rnd.nextDouble() * 100 < Regras.chanceGolpeAdicional(va, vd) ? 2 : 1;
+		boolean acertou = false;
 
 		for (int h = 0; h < acertos && def.vivo(); h++) {
 			if (rnd.nextDouble() * 100 < Regras.chanceEsquiva(va, vd)) {
-				msg(def.nome() + " esquivou!");
-				break;
+				passo(nomeLado(def, !atkMeu) + " se esquivou!", () -> particulas(ent(!atkMeu), ParticleTypes.CLOUD, 8));
+				break; // o primeiro golpe esquivado encerra a ação
 			}
 			final int poder = h == 0 ? g.poder() : (int) Math.floor(g.poder() * Regras.FRACAO_SEGUNDO_GOLPE);
-			int dano = Regras.danoElemental(Regras.danoBasico(poder, ataque, defesa), mult);
+			double dano = Regras.danoElemental(Regras.danoBasico(poder, ataque, defesa), mult);
+			String extra = "";
 			if (h == 0 && atkMeu && usarPena && penaRitmo && !penaCriadaAgora) {
-				dano = (int) Math.ceil(dano * (1 + Regras.BONUS_PENA_RITMO));
+				dano = Math.ceil(dano * (1 + Regras.BONUS_PENA_RITMO));
 				penaRitmo = false;
-				msg("Canto Ofensivo: +12% com a Pena de Ritmo!");
+				extra = " (Pena de Ritmo +12%)";
 			}
-			dano = Math.min(dano, def.hp);
-			def.hp -= dano;
-			if (h == 0) {
-				if (mult >= 2)
-					msg("É super eficaz!");
-				else if (mult <= 0.5)
-					msg("Não é muito eficaz...");
-			} else {
-				msg("Golpe duplo!");
-			}
-			impacto(eDef, g.elemento());
+			// Maré de Refluxo (Cocórrego): −10% em todo dano direto recebido
+			if ("cocorrego".equals(def.id()))
+				dano = Math.ceil(dano * 0.9);
+			final int final_ = (int) Math.min(def.hp, Math.max(1, dano));
+			def.hp -= final_;
+			acertou = true;
+			evento(!atkMeu, final_, "dano");
+			final String eficacia = h > 0 ? "Golpe duplo!" : mult >= 2 ? "É super eficaz!" : mult <= 0.5 ? "Não é muito eficaz..." : null;
+			final Elemento el = g.elemento();
+			passo((eficacia != null ? eficacia + " " : "") + nomeLado(def, !atkMeu) + " perdeu " + final_ + " de HP" + extra + ".",
+					() -> impacto(ent(!atkMeu), el));
 		}
+		if (!acertou)
+			return;
+		if (def.vivo()) {
+			tentarEstado(g, def, !atkMeu);
+			// Maré de Refluxo: ao sobreviver a um ataque com dano, recupera 20 de energia
+			if ("cocorrego".equals(def.id())) {
+				def.ganharEnergia(20);
+				passo("Maré de Refluxo: " + def.nome() + " recuperou 20 de energia.", null);
+			}
+		} else {
+			chamaReencarnada(def, !atkMeu);
+		}
+	}
+
+	/** Aplica o estado do golpe pela chance (máximo 1 estado por galeto; reaplicar é ignorado). */
+	private void tentarEstado(Golpe g, Combatente alvo, boolean alvoMeu) {
+		if (g.estado() == null || g.chanceEstado() == null || alvo.estado != null || !alvo.vivo())
+			return;
+		if (!List.of("Queimadura", "Envenenamento", "Afogamento").contains(g.estado()))
+			return;
+		if (rnd.nextDouble() >= g.chanceEstado())
+			return;
+		alvo.estado = g.estado();
+		alvo.ocorrenciasVeneno = 0;
+		final ParticleOptions p = switch (g.estado()) {
+			case "Queimadura" -> ParticleTypes.FLAME;
+			case "Afogamento" -> ParticleTypes.BUBBLE_POP;
+			default -> new DustParticleOptions(0x8A3FD1, 1.3f);
+		};
+		passo(nomeLado(alvo, alvoMeu) + " recebeu " + g.estado() + "!", () -> particulas(ent(alvoMeu), p, 20));
+	}
+
+	/** Chama Reencarnada (Pirococó): uma vez por Rinha, renasce com 15% do HP e +20% de AtM por 3 ações. */
+	private void chamaReencarnada(Combatente c, boolean meuLado) {
+		if (c.vivo() || c.renasceu || !"pirococo".equals(c.id()))
+			return;
+		c.renasceu = true;
+		c.hp = Math.max(1, (int) Math.ceil(c.hpMax * 0.15));
+		c.estado = null;
+		c.bonusAtmAcoes = 3;
+		evento(meuLado, c.hp, "cura");
+		passo("Chama Reencarnada! " + nomeLado(c, meuLado) + " renasceu das cinzas!", () -> {
+			particulas(ent(meuLado), ParticleTypes.FLAME, 40);
+			particulas(ent(meuLado), ParticleTypes.LAVA, 8);
+			som(ent(meuLado), SoundEvents.BLAZE_SHOOT, 1.0f);
+		});
 	}
 
 	/** Pena de Captura pelo botão ITENS: força = R·F·H·S; gasta a ação do treinador. */
 	private boolean tentarCaptura() {
 		final ItemStack pena = acharPena();
 		if (pena.isEmpty()) {
-			msg("Você não tem a Pena de Captura.");
+			passo("Você não tem a Pena de Captura.", null);
 			return false;
 		}
 		final DadosGaletocraft d = DadosGaletocraft.get();
 		final int nivelPena = PenaCapturaItem.nivel(pena);
 		if (Regras.lendario(adv.especie.raridade()) && nivelPena < 5) {
-			msg("Só a Pena de nível 5 captura Lendários.");
+			passo("Só a Pena de nível 5 captura Lendários.", null);
 			return false;
 		}
 		final double chance = Regras.chanceCaptura(d, adv.especie.raridade(), adv.individuo.nivel(), nivelPena,
 				Regras.fatorHpCaptura(adv.hp, adv.hpMax), 1.0);
-		msg("Você usou a Pena de Captura!");
+		passo("Você usou a Pena de Captura!", () -> particulas(entAdv, new DustParticleOptions(0xE0115F, 1.2f), 20));
 		if (rnd.nextDouble() * 100 >= chance) {
-			msg("A captura falhou!");
+			passo("Ah, não! O " + adv.nome() + " escapou da Pena!", null);
 			return false;
 		}
-		CapturaPena.feixeDoRubi(mundo, jogador, entAdv);
 		final EquipeTreinador.Guardado novo = new EquipeTreinador.Guardado(UUID.randomUUID(), adv.especie.id(), adv.individuo);
-		final EquipeTreinador depois = EquipeTreinador.de(jogador).comCapturado(novo);
-		jogador.setAttached(EquipeTreinador.TIPO, depois);
-		CapturaPena.ganharXpPena(jogador, pena, adv.especie, adv.individuo.nivel());
-		entAdv.discard();
-		final String onde = depois.foiParaEquipe(novo) ? "equipe" : "reservas";
-		encerrar(adv.nome() + " capturado! (" + onde + ")", true);
+		passo("Pegou! " + adv.nome() + " foi capturado!", () -> {
+			CapturaPena.feixeDoRubi(mundo, jogador, entAdv);
+			final EquipeTreinador depois = EquipeTreinador.de(jogador).comCapturado(novo);
+			jogador.setAttached(EquipeTreinador.TIPO, depois);
+			CapturaPena.ganharXpPena(jogador, pena, adv.especie, adv.individuo.nivel());
+			entAdv.discard();
+		});
+		finalizar(adv.nome() + " capturado! Veja sua equipe com a tecla G.", true);
 		return true;
 	}
 
@@ -318,32 +520,43 @@ final class Rinha {
 	}
 
 	private void vitoria() {
-		msg("O " + adv.nome() + " selvagem foi derrotado!");
-		particulas(entAdv, ParticleTypes.POOF, 20);
-		entAdv.discard();
-
+		passo("O " + adv.nome() + " selvagem foi derrotado!", () -> {
+			particulas(entAdv, ParticleTypes.POOF, 24);
+			entAdv.discard();
+		});
 		final DadosGaletocraft d = DadosGaletocraft.get();
 		final int maior = meus.stream().filter(c -> c.entrouEmCampo).mapToInt(c -> c.individuo.nivel()).max().orElse(1);
 		final long xp = Regras.xpRinha(d, adv.especie.raridade(), adv.individuo.nivel(), maior, "PvE_selvagem");
+		passo("Seus galetos ganharam " + xp + " de XP!", null);
 		final StringBuilder resumo = new StringBuilder("Vitória! +" + xp + " XP");
 		for (Combatente c : meus) {
 			if (!c.entrouEmCampo)
 				continue;
 			final int subiu = c.individuo.ganharXp(xp);
-			if (subiu > 0)
-				resumo.append(" · ").append(c.nome()).append(" subiu para o Nv. ").append(c.individuo.nivel());
+			if (subiu > 0) {
+				resumo.append(" · ").append(c.nome()).append(" Nv. ").append(c.individuo.nivel());
+				passo(c.nome() + " subiu para o nível " + c.individuo.nivel() + "!", () -> som(entMeu, SoundEvents.PLAYER_LEVELUP, 1.0f));
+			}
 		}
 		// grava a XP na equipe (e manda para o cliente)
 		final EquipeTreinador eq = EquipeTreinador.de(jogador);
 		jogador.setAttached(EquipeTreinador.TIPO, new EquipeTreinador(List.copyOf(eq.equipe()), List.copyOf(eq.reservas()),
 				eq.recebeuPena()));
-		encerrar(resumo.toString(), true);
+		finalizar(resumo.toString(), true);
 	}
 
+	/** Agenda o fim depois das mensagens que ainda estão na fila. */
+	private void finalizar(String mensagem, boolean vitoria) {
+		finalizando = true;
+		fila.addLast(new Passo(null, () -> encerrar(mensagem, vitoria), 0));
+	}
+
+	/** Fecha a Rinha agora (também usado quando o jogador sai ou algo some do mundo). */
 	void encerrar(String mensagem, boolean vitoria) {
 		if (encerrada)
 			return;
 		encerrada = true;
+		fila.clear();
 		final JsonObject fim = new JsonObject();
 		fim.addProperty("aberta", false);
 		if (jogador.connection != null)
@@ -354,14 +567,83 @@ final class Rinha {
 			particulas(entMeu, ParticleTypes.POOF, 12);
 			entMeu.discard();
 		}
-		if (entAdv.isAlive())
+		if (entAdv.isAlive()) {
+			restaurarPosicao(entAdv);
 			entAdv.definirEmRinha(false);
+		}
 		GerenciadorRinhas.remover(jogador);
 	}
 
-	// ------------------------------------------------------------------ visual
+	// ------------------------------------------------------------------ visual no mundo
 
-	private void particulas(GaloEntity e, net.minecraft.core.particles.ParticleOptions p, int n) {
+	/** O galeto em campo de um lado, no momento em que o efeito acontece (pode ter havido troca). */
+	private GaloEntity ent(boolean meuLado) {
+		return meuLado ? entMeu : entAdv;
+	}
+
+	boolean finalizando() {
+		return finalizando;
+	}
+
+	private void evento(boolean meuLado, int valor, String tipo) {
+		ultimoEvento = new JsonObject();
+		ultimoEvento.addProperty("id", ++eventoId);
+		ultimoEvento.addProperty("lado", meuLado ? "meu" : "adv");
+		ultimoEvento.addProperty("valor", valor);
+		ultimoEvento.addProperty("tipo", tipo);
+	}
+
+	/** O atacante avança na direção do alvo e volta (8 ticks). */
+	private void investir(GaloEntity atk, GaloEntity alvo) {
+		if (atk == null || alvo == null)
+			return;
+		restaurarPosicao(investindo);
+		investindo = atk;
+		origemInvestida = atk.position();
+		final Vec3 d = alvo.position().subtract(atk.position());
+		direcaoInvestida = new Vec3(d.x, 0, d.z).normalize();
+		tickInvestida = 0;
+	}
+
+	private void animarInvestida() {
+		if (investindo == null || tickInvestida < 0)
+			return;
+		final int duracao = 8;
+		if (tickInvestida > duracao || !investindo.isAlive()) {
+			restaurarPosicao(investindo);
+			investindo = null;
+			tickInvestida = -1;
+			return;
+		}
+		final double avanço = 0.9 * Math.sin(Math.PI * tickInvestida / duracao);
+		final Vec3 p = origemInvestida.add(direcaoInvestida.scale(avanço));
+		investindo.setPos(p.x, p.y, p.z);
+		tickInvestida++;
+	}
+
+	private void restaurarPosicao(GaloEntity e) {
+		if (e != null && e == investindo && origemInvestida != null) {
+			e.setPos(origemInvestida.x, origemInvestida.y, origemInvestida.z);
+			investindo = null;
+			tickInvestida = -1;
+		}
+	}
+
+	private void piscar(GaloEntity e) {
+		if (e == null)
+			return;
+		final ClientboundHurtAnimationPacket pacote = new ClientboundHurtAnimationPacket(e);
+		for (ServerPlayer p : mundo.players())
+			if (p.distanceToSqr(e) < 96 * 96)
+				p.connection.send(pacote);
+	}
+
+	private void som(GaloEntity e, SoundEvent som, float tom) {
+		if (e != null)
+			mundo.playSound(null, e.blockPosition(), som, SoundSource.NEUTRAL, 0.9f, tom);
+	}
+
+	private void particulas(GaloEntity e, ParticleOptions p, int n) {
 		if (e == null)
 			return;
 		final Vec3 c = e.getBoundingBox().getCenter();
@@ -371,11 +653,12 @@ final class Rinha {
 	private void impacto(GaloEntity alvo, Elemento elemento) {
 		if (alvo == null)
 			return;
+		piscar(alvo);
 		final Vec3 c = alvo.getBoundingBox().getCenter();
-		mundo.sendParticles(ParticleTypes.CRIT, c.x, c.y, c.z, 14, alvo.getBbWidth() / 3, alvo.getBbHeight() / 4,
-				alvo.getBbWidth() / 3, 0.3);
-		if (elemento != null)
-			mundo.sendParticles(new DustParticleOptions(elemento.cor, 1.3f), c.x, c.y, c.z, 16, alvo.getBbWidth() / 2,
+		mundo.sendParticles(ParticleTypes.CRIT, c.x, c.y, c.z, 16, alvo.getBbWidth() / 3, alvo.getBbHeight() / 4,
+				alvo.getBbWidth() / 3, 0.35);
+		if (elemento != null && elemento != Elemento.NEUTRO)
+			mundo.sendParticles(new DustParticleOptions(elemento.cor, 1.4f), c.x, c.y, c.z, 22, alvo.getBbWidth() / 2,
 					alvo.getBbHeight() / 3, alvo.getBbWidth() / 2, 0);
 		mundo.playSound(null, alvo.blockPosition(), SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.NEUTRAL, 0.8f, 1.1f);
 		mundo.playSound(null, alvo.blockPosition(), SoundEvents.CHICKEN_HURT, SoundSource.NEUTRAL, 1.0f, 0.8f);
@@ -383,24 +666,32 @@ final class Rinha {
 
 	// ------------------------------------------------------------------ estado para a tela
 
-	void enviarEstado() {
-		if (encerrada || jogador.connection == null)
-			return;
+	private JsonObject estado(boolean reproduzindo) {
 		final DadosGaletocraft d = DadosGaletocraft.get();
 		final JsonObject o = new JsonObject();
 		o.addProperty("aberta", true);
+		o.addProperty("reproduzindo", reproduzindo);
 		o.addProperty("turno", turno);
 		o.addProperty("selvagem", true);
-		o.addProperty("trocaObrigatoria", trocaObrigatoria);
+		o.addProperty("trocaObrigatoria", trocaObrigatoria && !reproduzindo);
 		o.addProperty("penaRitmo", penaRitmo && !penaCriadaAgora ? 1 : 0);
 		o.addProperty("penaRitmoNova", penaRitmo && penaCriadaAgora);
+		if (ultimoEvento != null)
+			o.add("evento", ultimoEvento.deepCopy());
 
 		final Combatente m = meu();
 		final JsonObject jm = lado(m);
-		jm.addProperty("energia", m.energia);
 		final long ini = d.xpTotal(m.individuo.nivel()), fim = d.xpTotal(m.individuo.nivel() + 1);
 		jm.addProperty("xpFracao", m.individuo.nivel() >= Regras.NIVEL_MAXIMO ? 1.0
 				: (m.individuo.xp() - ini) / (double) Math.max(1, fim - ini));
+		final JsonArray atrs = new JsonArray();
+		for (Atributo a : Atributo.values()) {
+			final JsonObject at = new JsonObject();
+			at.addProperty("sigla", a.sigla);
+			at.addProperty("valor", m.atrEfetivo(a));
+			atrs.add(at);
+		}
+		jm.add("atributos", atrs);
 		o.add("meu", jm);
 		o.add("adv", lado(adv));
 
@@ -408,20 +699,22 @@ final class Rinha {
 		for (int i = 0; i < meus.size(); i++) {
 			final Combatente c = meus.get(i);
 			final JsonObject e = new JsonObject();
-			e.addProperty("especie", c.especie.id());
+			e.addProperty("especie", c.id());
 			e.addProperty("nome", c.nome());
 			e.addProperty("nivel", c.individuo.nivel());
 			e.addProperty("hp", c.hp);
 			e.addProperty("hpMax", c.hpMax);
 			e.addProperty("ativo", i == ativo);
+			e.addProperty("estado", c.estado == null ? "" : c.estado);
 			equipe.add(e);
 		}
 		o.add("equipe", equipe);
 		final JsonArray eqAdv = new JsonArray();
 		final JsonObject ea = new JsonObject();
-		ea.addProperty("especie", adv.especie.id());
+		ea.addProperty("especie", adv.id());
 		ea.addProperty("hp", adv.hp);
 		ea.addProperty("hpMax", adv.hpMax);
+		ea.addProperty("ativo", true);
 		eqAdv.add(ea);
 		o.add("equipeAdv", eqAdv);
 
@@ -433,6 +726,9 @@ final class Rinha {
 			j.addProperty("poder", g.poder() == null ? 0 : g.poder());
 			j.addProperty("energia", g.energia() == null ? 0 : g.energia());
 			j.addProperty("categoria", g.categoria() == null ? "suporte" : g.categoria());
+			j.addProperty("descricao", g.descricao() == null ? "" : g.descricao());
+			j.addProperty("estado", g.estado() == null ? "" : g.estado());
+			j.addProperty("chanceEstado", g.chanceEstado() == null ? 0 : g.chanceEstado());
 			j.addProperty("pode", m.podeUsar(g));
 			golpes.add(j);
 		}
@@ -446,21 +742,30 @@ final class Rinha {
 		final JsonArray jl = new JsonArray();
 		log.forEach(jl::add);
 		o.add("log", jl);
-		ServerPlayNetworking.send(jogador, new RedeRinha.Estado(o.toString()));
+		return o;
 	}
 
 	private static JsonObject lado(Combatente c) {
+		final DadosGaletocraft d = DadosGaletocraft.get();
 		final JsonObject j = new JsonObject();
-		j.addProperty("especie", c.especie.id());
+		j.addProperty("especie", c.id());
 		j.addProperty("nome", c.nome());
 		j.addProperty("nivel", c.individuo.nivel());
 		j.addProperty("sexo", c.individuo.sexo().simbolo);
+		j.addProperty("raridade", c.especie.raridade());
 		final JsonArray el = new JsonArray();
 		c.especie.elementos().forEach(e -> el.add(e.name()));
 		j.add("elementos", el);
 		j.addProperty("passiva", c.especie.passiva() == null ? "" : c.especie.passiva());
+		j.addProperty("passivaDescricao", c.especie.passivaDescricao() == null ? "" : c.especie.passivaDescricao());
 		j.addProperty("hp", c.hp);
 		j.addProperty("hpMax", c.hpMax);
+		j.addProperty("energia", c.energia);
+		j.addProperty("estado", c.estado == null ? "" : c.estado);
+		j.addProperty("estadoDescricao", c.estado == null ? "" : d.descricaoEstado(c.estado));
+		final JsonArray ef = new JsonArray();
+		c.efeitosAtivos().forEach(ef::add);
+		j.add("efeitos", ef);
 		return j;
 	}
 }

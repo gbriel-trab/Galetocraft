@@ -12,7 +12,7 @@ import java.util.List;
  */
 public record Especie(int numero, String id, String nome, String raridade, List<Elemento> elementos,
 		EnumMap<Atributo, Integer> atributosNivel50, double pesoKg, String passiva,
-		String alaPrincipal, String alaSecundaria, double probabilidadeMacho) {
+		String alaPrincipal, String alaSecundaria, double probabilidadeMacho, String passivaDescricao) {
 
 	public int base(Atributo atributo) {
 		return atributosNivel50.getOrDefault(atributo, 1);

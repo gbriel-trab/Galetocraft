@@ -169,6 +169,16 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 		return c.computeOnClient(mc -> mc.screen instanceof TelaRinha t ? t : null);
 	}
 
+	/** Espera a linha do tempo da Rinha terminar (ou a tela fechar). */
+	private static void esperarVez(ClientGameTestContext c) {
+		for (int i = 0; i < 400; i++) {
+			final Boolean pronto = c.computeOnClient(mc -> !(mc.screen instanceof TelaRinha t) || !t.aguardando());
+			if (pronto)
+				return;
+			c.waitTick();
+		}
+	}
+
 	/** Uma Rinha no mundo de teste: o galeto selvagem aparece na frente do jogador (só no teste). */
 	private void rinha(ClientGameTestContext contexto, net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext servidor,
 			String especie, boolean capturar, String rotulo) {
@@ -176,21 +186,41 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 		servidor.runCommand("tp @p 0 -60 -4 0 10");
 		servidor.runCommand("summon galetocraft:" + especie + " 0 -60 4 {Rotation:[180f,0f]}");
 		contexto.waitTicks(20);
-		log(rotulo + ": tela antes do R = " + contexto.computeOnClient(mc -> mc.screen == null ? "nenhuma" : mc.screen.getClass().getSimpleName()));
 		contexto.getInput().pressKey(br.galetocraft.client.GaletocraftClient.TECLA_LANCAR);
-		contexto.waitTicks(15);
+		contexto.waitTicks(25);
 		if (tela(contexto) == null) {
 			log(rotulo + ": a tela da Rinha NÃO abriu");
 			return;
 		}
 		log(rotulo + ": tela da Rinha aberta pela tecla R");
-		contexto.takeScreenshot(rotulo + "_1_inicio");
-		contexto.runOnClient(mc -> ((TelaRinha) mc.screen).abrirMenu("golpes"));
-		contexto.waitTicks(3);
-		contexto.takeScreenshot(rotulo + "_2_golpes");
-		contexto.runOnClient(mc -> ((TelaRinha) mc.screen).abrirMenu("principal"));
+		contexto.takeScreenshot(rotulo + "_1_apresentacao");
+		esperarVez(contexto);
+		contexto.takeScreenshot(rotulo + "_2_sua_vez");
+		if (!capturar) {
+			contexto.runOnClient(mc -> {
+				((TelaRinha) mc.screen).abrirMenu("golpes");
+				((TelaRinha) mc.screen).destacarGolpe(2);
+			});
+			contexto.waitTicks(3);
+			contexto.takeScreenshot(rotulo + "_3_golpes_e_descricao");
+			contexto.runOnClient(mc -> {
+				((TelaRinha) mc.screen).destacarGolpe(-1);
+				((TelaRinha) mc.screen).abrirMenu("principal");
+				((TelaRinha) mc.screen).abrirDetalhes("meu");
+			});
+			contexto.waitTicks(3);
+			contexto.takeScreenshot(rotulo + "_4_detalhes_meu");
+			contexto.runOnClient(mc -> ((TelaRinha) mc.screen).abrirDetalhes("adv"));
+			contexto.waitTicks(3);
+			contexto.takeScreenshot(rotulo + "_5_detalhes_adv");
+			contexto.runOnClient(mc -> ((TelaRinha) mc.screen).abrirDetalhes("ajuda"));
+			contexto.waitTicks(3);
+			contexto.takeScreenshot(rotulo + "_6_como_jogar");
+			contexto.runOnClient(mc -> ((TelaRinha) mc.screen).abrirDetalhes(null));
+		}
 
 		for (int turno = 1; turno <= 40; turno++) {
+			esperarVez(contexto);
 			if (tela(contexto) == null)
 				break;
 			contexto.runOnClient(mc -> {
@@ -199,7 +229,7 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 				if (e.get("trocaObrigatoria").getAsBoolean()) {
 					final JsonArray eq = e.getAsJsonArray("equipe");
 					for (int i = 0; i < eq.size(); i++)
-						if (eq.get(i).getAsJsonObject().get("hp").getAsInt() > 0) {
+						if (eq.get(i).getAsJsonObject().get("hp").getAsInt() > 0 && !eq.get(i).getAsJsonObject().get("ativo").getAsBoolean()) {
 							tr.enviar("troca", i);
 							return;
 						}
@@ -219,15 +249,19 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 				}
 				tr.enviar("golpe", Math.max(0, melhor));
 			});
-			contexto.waitTicks(6);
+			contexto.waitTicks(30);
 			if (turno == 1)
-				contexto.takeScreenshot(rotulo + "_3_turno1");
+				contexto.takeScreenshot(rotulo + "_7_turno1_em_andamento");
+			esperarVez(contexto);
 			final TelaRinha depois = tela(contexto);
-			if (depois != null)
+			if (depois != null) {
 				log(rotulo + " turno " + turno + ": " + depois.estado().getAsJsonArray("log"));
+				if (turno == 1)
+					contexto.takeScreenshot(rotulo + "_8_turno1_fim");
+			}
 		}
 		contexto.waitTicks(10);
 		log(rotulo + ": fim; tela aberta=" + (tela(contexto) != null));
-		contexto.takeScreenshot(rotulo + "_4_fim");
+		contexto.takeScreenshot(rotulo + "_9_fim");
 	}
 }

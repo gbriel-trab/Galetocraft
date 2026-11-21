@@ -1,5 +1,6 @@
 package br.galetocraft.rinha;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import br.galetocraft.captura.EquipeTreinador;
@@ -10,7 +11,7 @@ import br.galetocraft.dados.Golpe;
 import br.galetocraft.dados.Regras;
 import br.galetocraft.galo.Individuo;
 
-/** Um galeto dentro da Rinha: HP, energia e os golpes equipados. */
+/** Um galeto dentro da Rinha: HP, energia, estado negativo, bônus e redutores temporários. */
 final class Combatente {
 	final Especie especie;
 	final Individuo individuo;
@@ -26,6 +27,17 @@ final class Combatente {
 	int energia = Regras.ENERGIA_MAX;
 	boolean entrouEmCampo;
 
+	/** Estado negativo persistente (no máximo 1): "Queimadura", "Envenenamento", "Afogamento"; null = nenhum. */
+	String estado;
+	/** Quantas vezes o veneno já causou dano (10% → 20% → 30% a cada duas ocorrências). */
+	int ocorrenciasVeneno;
+	/** Chama Reencarnada (Pirococó): renasce uma vez por Rinha. */
+	boolean renasceu;
+	/** Bônus de Ataque Mágico da Chama Reencarnada: ações restantes. */
+	int bonusAtmAcoes;
+	/** Jardim da Discórdia: ações restantes de cada acúmulo (−20% AtF e AtM cada, até 3). */
+	final List<Integer> discordia = new ArrayList<>();
+
 	Combatente(Especie especie, Individuo individuo, EquipeTreinador.Guardado guardado) {
 		this.especie = especie;
 		this.individuo = individuo;
@@ -35,8 +47,36 @@ final class Combatente {
 		this.hp = hpMax;
 	}
 
+	/** Atributo base pelo nível, sem modificadores. */
 	int atr(Atributo a) {
 		return individuo.atributo(especie, a);
+	}
+
+	/** Atributo com Queimadura (−20% ataques), Chama Reencarnada (+20% AtM) e Jardim da Discórdia (−20% por acúmulo). */
+	int atrEfetivo(Atributo a) {
+		double v = atr(a);
+		final boolean ataque = a == Atributo.ATAQUE_FISICO || a == Atributo.ATAQUE_MAGICO;
+		if (ataque && "Queimadura".equals(estado))
+			v *= 0.8;
+		if (a == Atributo.ATAQUE_MAGICO && bonusAtmAcoes > 0)
+			v *= 1.2;
+		if (ataque && !discordia.isEmpty())
+			v *= Math.max(0.4, 1 - 0.2 * discordia.size());
+		return (int) Math.max(1, Math.round(v));
+	}
+
+	/** Fim de uma ação própria: consome as durações contadas em ações. */
+	void contarAcao() {
+		if (bonusAtmAcoes > 0)
+			bonusAtmAcoes--;
+		discordia.replaceAll(n -> n - 1);
+		discordia.removeIf(n -> n <= 0);
+	}
+
+	/** Ao sair de campo, bônus e redutores temporários somem (modificadores_temporarios). */
+	void sairDeCampo() {
+		bonusAtmAcoes = 0;
+		discordia.clear();
 	}
 
 	boolean vivo() {
@@ -48,11 +88,31 @@ final class Combatente {
 	}
 
 	void ganharEnergia(int quanto) {
-		energia = Math.min(Regras.ENERGIA_MAX, energia + quanto);
+		energia = Math.max(0, Math.min(Regras.ENERGIA_MAX, energia + quanto));
+	}
+
+	int curar(int quanto) {
+		final int antes = hp;
+		hp = Math.min(hpMax, hp + Math.max(0, quanto));
+		return hp - antes;
 	}
 
 	String nome() {
 		return especie.nome();
+	}
+
+	String id() {
+		return especie.id();
+	}
+
+	/** Efeitos ativos para mostrar na tela ("Ataque Mágico +20% · 2 ações"...). */
+	List<String> efeitosAtivos() {
+		final List<String> l = new ArrayList<>();
+		if (bonusAtmAcoes > 0)
+			l.add("AtM +20% · " + bonusAtmAcoes + (bonusAtmAcoes == 1 ? " ação" : " ações"));
+		if (!discordia.isEmpty())
+			l.add("Discórdia ×" + discordia.size());
+		return l;
 	}
 
 	static boolean concentracao(Golpe g) {

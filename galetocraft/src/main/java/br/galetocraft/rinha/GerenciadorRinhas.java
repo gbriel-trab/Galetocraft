@@ -74,7 +74,10 @@ public final class GerenciadorRinhas {
 	private static void vigiar(Rinha r) {
 		if (r.encerrada())
 			return;
-		if (!r.jogador.isAlive() || !r.entAdv.isAlive() || r.entMeu == null || !r.entMeu.isAlive()) {
+		r.tick();
+		if (r.encerrada())
+			return;
+		if (!r.finalizando() && (!r.jogador.isAlive() || !r.entAdv.isAlive() || r.entMeu == null || !r.entMeu.isAlive())) {
 			r.encerrar("A Rinha foi interrompida.", false);
 			return;
 		}
@@ -115,7 +118,10 @@ public final class GerenciadorRinhas {
 		final Vec3 mao = jogador.getEyePosition().add(jogador.getViewVector(1f).scale(0.5)).subtract(0, 0.3, 0);
 		final Vec3 destino = alvo.position();
 		final Vec3 dir = new Vec3(mao.x - destino.x, 0, mao.z - destino.z).normalize();
-		final Vec3 pouso = destino.add(dir.scale(alvo.getBbWidth() / 2 + 1.8));
+		// o seu galeto fica ao lado do selvagem (um pouco mais perto do treinador), para a câmera ver os dois
+		final Vec3 lado = new Vec3(-dir.z, 0, dir.x);
+		final double afastamento = alvo.getBbWidth() / 2 + 1.6;
+		final Vec3 pouso = destino.add(dir.scale(1.4)).add(lado.scale(-(afastamento + 0.8)));
 		for (int i = 0; i <= 16; i++) {
 			final double t = i / 16.0;
 			final Vec3 p = mao.lerp(pouso.add(0, 0.6, 0), t).add(0, Math.sin(Math.PI * t) * 1.6, 0);
@@ -129,11 +135,10 @@ public final class GerenciadorRinhas {
 		alvo.definirEmRinha(true);
 		olharUmParaOOutro(meu, alvo);
 		jogador.stopUsingItem();
-		jogador.lookAt(EntityAnchorArgument.Anchor.EYES, meu.position().lerp(alvo.position(), 0.5).add(0, 1.0, 0));
+		jogador.lookAt(EntityAnchorArgument.Anchor.EYES, meu.position().lerp(alvo.position(), 0.5).add(0, 0.9, 0));
 
 		final Rinha r = new Rinha(jogador, meus, adv, meu, alvo);
 		RINHAS.put(jogador.getUUID(), r);
-		r.enviarEstado();
 		GaletocraftMod.LOGGER.debug("Rinha: {} x {}", meus.get(0).nome(), adv.nome());
 	}
 

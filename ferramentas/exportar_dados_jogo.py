@@ -20,6 +20,9 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 BANCO_PADRAO = Path.home() / "Desktop/Galetocraft_Acervo/base/Galetocraft/Base_Atual/Galetocraft.sqlite"
 SAIDA = RAIZ / "galetocraft/src/main/resources/galetocraft_dados"
+TEXTOS = RAIZ / "ferramentas/textos_rinha.json"
+SEM_TEXTO = "Sem descrição textual"
+STATUS_NOMES = {"Tonto": "Tontura"}
 
 ATRIBUTOS = {  # nome no banco -> chave no mod
     "HP": "hp",
@@ -62,6 +65,10 @@ def exportar(banco: Path):
     revisao = json.loads(c.execute("select value_json from current_meta where key='revision'").fetchone()[0])
     origem = {"banco": banco.name, "revisao": revisao, "aviso": "Gerado por ferramentas/exportar_dados_jogo.py. Não editar à mão."}
 
+    textos = json.loads(TEXTOS.read_text(encoding="utf-8")) if TEXTOS.exists() else {"golpes": {}, "passivas": {}, "estados": {}}
+    nucleo = {r[0]: r for r in c.execute(
+        "select id, status_application, status_chance, effect_json, category, element from moves")}
+
     # ---- espécies ----
     galeria = {r[0]: r for r in c.execute(
         "select numero, ala_principal, ala_secundaria, probabilidade_macho, probabilidade_femea from v_current_galeria")}
@@ -81,6 +88,7 @@ def exportar(banco: Path):
             "atributos_nivel_50": {ATRIBUTOS[k]: v for k, v in attrs.items()},
             "peso_kg": peso,
             "passiva": pas.get("nome") or pas.get("name") or pas.get("nome_de_catalogo"),
+            "passiva_descricao": textos["passivas"].get(str(numero)) or pas.get("efeito") or pas.get("full_rules") or "",
             "ala_principal": g[1] if g else None,
             "ala_secundaria": g[2] if g else None,
             # #023 não tem linha na Galeria (não reproduz): sexo padrão 50/50 da regra galeria_sexo
@@ -133,6 +141,21 @@ def exportar(banco: Path):
             "select especie, grupo, posicao, id_documental, nome, payload_json from current_moves "
             "order by especie, grupo desc, posicao"):
         p = json.loads(payload)
+        gid = p.get("id_canonico") or id_doc
+        n = nucleo.get(gid) or nucleo.get(id_doc)
+        estado = STATUS_NOMES.get(n[1], n[1]) if n and n[1] else None
+        chance = n[2] if n and n[2] else (p.get("chance_status_nucleo") if estado else None)
+        efeito_txt = p.get("efeito_canonico_para_integracao") or ""
+        if gid in textos["golpes"]:
+            descricao = textos["golpes"][gid]
+        elif efeito_txt and SEM_TEXTO not in efeito_txt:
+            descricao = efeito_txt
+        else:
+            cat = (p.get("categoria_normalizada") or "").replace("fisico", "físico").replace("magico", "mágico")
+            el = p.get("elemento") if p.get("elemento") in ELEMENTOS_VALIDOS - {"Neutro"} else None
+            descricao = f"Golpe {cat}" + (f" de {el}" if el else "") + "."
+            if estado and chance:
+                descricao += f" {round(chance * 100)}% de chance de causar {estado}."
         golpes.append({
             "especie": especie,
             "grupo": grupo,
@@ -144,7 +167,11 @@ def exportar(banco: Path):
             "categoria": (p.get("categoria_normalizada") or p.get("categoria_complementada") or "").replace("í", "i") or None,
             "poder": numero_ou_nulo(p.get("poder_json")),
             "energia": numero_ou_nulo(p.get("energia_efetiva_json")),
-            "efeito": p.get("efeito_canonico_para_integracao"),
+            "efeito": efeito_txt,
+            "descricao": descricao,
+            "estado": estado,
+            "chance_estado": chance,
+            "efeito_nucleo": json.loads(n[3]) if n and n[3] else {},
             "status": p.get("status_consolidacao"),
         })
 
@@ -174,7 +201,7 @@ def exportar(banco: Path):
         "especies.json": {"_origem": origem, "especies": especies},
         "elementos.json": elementos,
         "progressao.json": progressao,
-        "golpes.json": {"_origem": origem, "golpes": golpes},
+        "golpes.json": {"_origem": origem, "estados": textos.get("estados", {}), "golpes": golpes},
         "captura.json": captura,
     }
     for nome, dados in arquivos.items():

@@ -9,7 +9,20 @@ package br.galetocraft.dados;
  * @param poder     null para golpes sem dano
  */
 public record Golpe(int especie, String grupo, int posicao, String id, String nome, Elemento elemento,
-		String categoria, Integer poder, Integer energia, String efeito) {
+		String categoria, Integer poder, Integer energia, String efeito, String descricao, String estado,
+		Double chanceEstado, com.google.gson.JsonObject efeitoNucleo) {
+
+	/** Número do efeito estruturado do núcleo (ex.: "cura_hp_maximo"), ou o padrão. */
+	public double numero(String chave, double padrao) {
+		return efeitoNucleo != null && efeitoNucleo.has(chave) && efeitoNucleo.get(chave).isJsonPrimitive()
+				&& efeitoNucleo.get(chave).getAsJsonPrimitive().isNumber() ? efeitoNucleo.get(chave).getAsDouble() : padrao;
+	}
+
+	public boolean marca(String chave) {
+		return efeitoNucleo != null && efeitoNucleo.has(chave) && efeitoNucleo.get(chave).isJsonPrimitive()
+				&& efeitoNucleo.get(chave).getAsJsonPrimitive().isBoolean() && efeitoNucleo.get(chave).getAsBoolean();
+	}
+
 
 	public boolean original() {
 		return "original".equals(grupo);

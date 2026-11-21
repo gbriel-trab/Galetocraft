@@ -27,6 +27,7 @@ public final class DadosGaletocraft {
 	private final Map<String, Especie> porId = new LinkedHashMap<>();
 	private final Map<Integer, Especie> porNumero = new HashMap<>();
 	private final Map<Integer, List<Golpe>> golpes = new HashMap<>();
+	private final Map<String, String> descricaoEstados = new HashMap<>();
 	private final Map<Elemento, EnumMap<Elemento, Double>> matriz = new EnumMap<>(Elemento.class);
 	private final EnumMap<Elemento, Double> eficaciaQuetzacoco = new EnumMap<>(Elemento.class);
 	/** índice = nível (1..100) */
@@ -183,7 +184,8 @@ public final class DadosGaletocraft {
 			final Especie esp = new Especie(o.get("numero").getAsInt(), texto(o, "id"), texto(o, "nome"),
 					texto(o, "raridade"), List.copyOf(elementos), atributos,
 					peso == null || peso.isJsonNull() ? 0 : peso.getAsDouble(), texto(o, "passiva"),
-					texto(o, "ala_principal"), texto(o, "ala_secundaria"), o.get("probabilidade_macho").getAsDouble());
+					texto(o, "ala_principal"), texto(o, "ala_secundaria"), o.get("probabilidade_macho").getAsDouble(),
+					texto(o, "passiva_descricao"));
 			porId.put(esp.id(), esp);
 			porNumero.put(esp.numero(), esp);
 		}
@@ -222,12 +224,22 @@ public final class DadosGaletocraft {
 		}
 	}
 
+	/** Descrição curta de um estado negativo ("Queimadura" -> o que ele faz). */
+	public String descricaoEstado(String estado) {
+		return descricaoEstados.getOrDefault(estado, "");
+	}
+
 	private void lerGolpes(JsonObject raiz) {
+		if (raiz.has("estados"))
+			for (Map.Entry<String, JsonElement> e : raiz.getAsJsonObject("estados").entrySet())
+				descricaoEstados.put(e.getKey(), e.getValue().getAsString());
 		for (JsonElement el : raiz.getAsJsonArray("golpes")) {
 			final JsonObject o = el.getAsJsonObject();
 			final Golpe g = new Golpe(o.get("especie").getAsInt(), texto(o, "grupo"), o.get("posicao").getAsInt(),
 					texto(o, "id"), texto(o, "nome"), Elemento.deNome(texto(o, "elemento")), texto(o, "categoria"),
-					inteiro(o, "poder"), inteiro(o, "energia"), texto(o, "efeito"));
+					inteiro(o, "poder"), inteiro(o, "energia"), texto(o, "efeito"), texto(o, "descricao"), texto(o, "estado"),
+					o.has("chance_estado") && !o.get("chance_estado").isJsonNull() ? o.get("chance_estado").getAsDouble() : null,
+					o.has("efeito_nucleo") && o.get("efeito_nucleo").isJsonObject() ? o.getAsJsonObject("efeito_nucleo") : new JsonObject());
 			golpes.computeIfAbsent(g.especie(), k -> new ArrayList<>()).add(g);
 		}
 	}
