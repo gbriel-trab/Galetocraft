@@ -83,17 +83,6 @@ public final class Regras {
 		return (int) Math.max(1, Math.ceil(1.2 * poder * ataque / (ataque + 1.5 * defesa) * fatorNivelAtacante - 1e-9));
 	}
 
-	/**
-	 * Firmeza (equilíbrio 21/11): com o HP cheio, nenhum golpe derruba de uma vez; o galeto aguenta com 1 de HP.
-	 * Substituiu o amortecimento (que deixava as lutas lentas): golpes fortes valem por inteiro, mas não existe
-	 * nocaute no primeiro golpe. Devolve o dano que de fato entra.
-	 */
-	public static int firmeza(int hpAtual, int hpMax, int dano) {
-		if (hpAtual >= hpMax && hpMax > 1 && dano >= hpAtual)
-			return hpAtual - 1;
-		return Math.min(dano, hpAtual);
-	}
-
 	/** Queimadura: ~8% (1/12) do HP máximo por rodada e −20% nos ataques (o dano por rodada subiu de 5% em 21/11). */
 	public static final double QUEIMADURA_POR_RODADA = 1.0 / 12, QUEIMADURA_ATAQUES = 0.2;
 	/** Tontura: 30% de chance de se atrapalhar (golpe falha; ofensivo machuca o usuário com 50% do dano). */

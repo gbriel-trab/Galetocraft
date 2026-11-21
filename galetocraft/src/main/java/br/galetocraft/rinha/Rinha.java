@@ -524,9 +524,7 @@ final class Rinha {
 			// Maré de Refluxo (Cocórrego): −10% em todo dano direto recebido
 			if ("cocorrego".equals(def.id()))
 				dano *= 0.9;
-			final int bruto = (int) Math.max(1, Math.ceil(dano - 1e-9));
-			final int final_ = Regras.firmeza(def.hp, def.hpMax, bruto);
-			final boolean firme = final_ < bruto && final_ == def.hp - 1 && def.hp == def.hpMax;
+			final int final_ = Math.min(def.hp, (int) Math.max(1, Math.ceil(dano - 1e-9)));
 			def.hp -= final_;
 			def.acertadoNaRodada = true;
 			acertou = true;
@@ -557,8 +555,6 @@ final class Rinha {
 				passo("Guarda errada! " + alvo + " protegia " + Regiao.values()[guardaDef].curto + ".", null);
 			final String eficacia = h > 0 ? "Golpe duplo!" : mult >= 2 ? "É super eficaz!" : mult <= 0.5 ? "Não é muito eficaz..." : null;
 			final Elemento el = g.elemento();
-			if (firme)
-				notas.add("aguentou firme!");
 			passo((eficacia != null ? eficacia + " " : "") + alvo + " perdeu " + final_ + " de HP"
 					+ (notas.isEmpty() ? "" : " (" + String.join(", ", notas) + ")") + ".", () -> impacto(ent(!atkMeu), el));
 		}

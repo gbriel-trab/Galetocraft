@@ -1,5 +1,5 @@
 """Simula duelos completos entre os iniciais (os dois lados agem, energia real, Mira no Tronco, estados,
-Firmeza, Chama Reencarnada) para medir o equilíbrio. Uso: python -I -X utf8 ferramentas/simular_duelos.py
+Chama Reencarnada) para medir o equilíbrio. Uso: python -I -X utf8 ferramentas/simular_duelos.py
 Mude HP_MULTIPLICADOR/HP_CONSTANTE em CONFIG para comparar regras (as do jogo estão em Regras.java)."""
 import json, math, random, statistics, sys
 from pathlib import Path
@@ -49,9 +49,7 @@ def golpe(at,df,g,cfg):
         lim=0.35*df.hpmax
         if d>lim: d=lim+0.4*(d-lim)
     d=max(1,math.ceil(d))
-    cheio=df.hp==df.hpmax
     df.hp-=d
-    if cfg['FIRMEZA'] and cheio and df.hp<=0: df.hp=1
     # pressão no Tronco (fator 0,55)
     if df.romp==0:
         df.press=min(100,df.press+min(65,round((18+200*d/df.hpmax)*0.55)))
@@ -88,7 +86,7 @@ def media(a,b,La,Lb,cfg,n=300):
         r,w=duelo(a,b,La,Lb,cfg); rs.append(r); ws+=w
     return statistics.mean(rs), ws/n
 
-CONFIG=dict(HPM=1.1,HPC=20,AMORT=False,FIRMEZA=True,QUEIMA_DOT=1/12,QUEIMA_ATQ=0.2)
+CONFIG=dict(HPM=1.1,HPC=20,AMORT=False,QUEIMA_DOT=1/12,QUEIMA_ATQ=0.2)
 if __name__=="__main__":
     random.seed(7)
     casos=[("pirococo","cocorion",20,20,"ofensivo: Pirococó x Cocórion"),("cocorion","cocorvolt",20,20,"ofensivo: Cocórion x Cocórvolt"),

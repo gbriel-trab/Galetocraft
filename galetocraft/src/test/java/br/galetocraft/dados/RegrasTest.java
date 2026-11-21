@@ -159,14 +159,6 @@ class RegrasTest {
 		assertTrue(Regras.atributo(d, p, Atributo.HP, 50, 40, 0) > Regras.atributo(d, p, Atributo.HP, 50, 1, 0));
 	}
 
-	/** Firmeza: com HP cheio ninguém cai de uma vez; com HP já ferido o golpe vale por inteiro. */
-	@Test
-	void firmeza() {
-		assertEquals(99, Regras.firmeza(100, 100, 500));
-		assertEquals(40, Regras.firmeza(100, 100, 40));
-		assertEquals(60, Regras.firmeza(60, 100, 500));
-	}
-
 	@Test
 	void dano() {
 		assertEquals(48, Regras.danoBasico(100, 100, 100));
