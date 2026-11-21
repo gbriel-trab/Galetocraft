@@ -68,7 +68,7 @@ class RegrasTest {
 		assertEquals(277, Regras.atributo(d, p, Atributo.ATAQUE_MAGICO, 100));
 		assertEquals(46, Regras.atributo(d, p, Atributo.ATAQUE_MAGICO, 1));
 		assertEquals(Regras.atributo(d, p, Atributo.HP, 100), Regras.atributo(d, p, Atributo.HP, 150));
-		assertEquals(Math.round((1.4 * 90 + 30) * 1.0 + 10), Regras.atributo(d, p, Atributo.HP, 50)); // 166
+		assertEquals(Math.round((1.1 * 90 + 20) * 1.0 + 10), Regras.atributo(d, p, Atributo.HP, 50)); // 129
 		assertTrue(Regras.atributo(d, p, Atributo.VELOCIDADE, 30) < Regras.atributo(d, p, Atributo.VELOCIDADE, 31));
 	}
 
@@ -123,8 +123,8 @@ class RegrasTest {
 	}
 
 	/**
-	 * Equilíbrio (21/11): no espelho, um golpe forte (Penas de Brasa, 100) tira ~35–42% do HP em QUALQUER nível
-	 * (2–3 acertos, sem esponja); o golpe básico grátis (40) fica perto de 15%; e 5 níveis acima bate bem mais forte.
+	 * Equilíbrio (21/11): no espelho, um golpe forte (Penas de Brasa, 100) tira ~45–55% do HP em QUALQUER nível
+	 * (2 acertos, sem esponja); o golpe básico grátis (40) fica perto de 20%; e 5 níveis acima bate bem mais forte.
 	 */
 	@Test
 	void equilibrioPorNivel() {
@@ -136,8 +136,8 @@ class RegrasTest {
 			final double f = Regras.fatorNivel(d, nivel);
 			final double forte = Regras.danoBasico(100, atm, dfm, f) / (double) hp;
 			final double basico = Regras.danoBasico(40, atm, dfm, f) / (double) hp;
-			assertTrue(forte >= 0.30 && forte <= 0.45, "nível " + nivel + ": forte = " + forte);
-			assertTrue(basico >= 0.10 && basico <= 0.20, "nível " + nivel + ": básico = " + basico);
+			assertTrue(forte >= 0.40 && forte <= 0.60, "nível " + nivel + ": forte = " + forte);
+			assertTrue(basico >= 0.15 && basico <= 0.25, "nível " + nivel + ": básico = " + basico);
 		}
 		// nível 50 = fórmula oficial do banco (fator 1)
 		assertEquals(Regras.danoBasico(100, 185, 95), Regras.danoBasico(100, 185, 95, Regras.fatorNivel(d, 50)));
@@ -159,12 +159,12 @@ class RegrasTest {
 		assertTrue(Regras.atributo(d, p, Atributo.HP, 50, 40, 0) > Regras.atributo(d, p, Atributo.HP, 50, 1, 0));
 	}
 
-	/** Amortecimento: golpe normal não muda; golpe enorme não derruba de uma vez com HP cheio. */
+	/** Firmeza: com HP cheio ninguém cai de uma vez; com HP já ferido o golpe vale por inteiro. */
 	@Test
-	void amortecimento() {
-		assertEquals(60.0, Regras.amortecer(60, 300), 1e-9);
-		assertEquals(105 + 0.4 * 195, Regras.amortecer(300, 300), 1e-9);
-		assertTrue(Regras.amortecer(1.9 * 300, 300) < 300);
+	void firmeza() {
+		assertEquals(99, Regras.firmeza(100, 100, 500));
+		assertEquals(40, Regras.firmeza(100, 100, 40));
+		assertEquals(60, Regras.firmeza(60, 100, 500));
 	}
 
 	@Test

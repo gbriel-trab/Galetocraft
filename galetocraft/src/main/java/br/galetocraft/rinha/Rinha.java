@@ -45,7 +45,9 @@ import net.minecraft.world.phys.Vec3;
 final class Rinha {
 	private static final int MAX_LOG = 6;
 	/** Ticks entre um passo e outro da linha do tempo. */
-	private static final int RITMO = 20;
+	private static final int RITMO = 14, RITMO_ACELERADO = 4;
+	/** O jogador clicou para acelerar as mensagens deste turno. */
+	private boolean acelerado;
 
 	final ServerPlayer jogador;
 	final ServerLevel mundo;
@@ -138,7 +140,9 @@ final class Rinha {
 			p.efeito().run();
 		if (!encerrada && p.estado() != null && jogador.connection != null)
 			ServerPlayNetworking.send(jogador, new RedeRinha.Estado(p.estado().toString()));
-		esperaAtual = p.espera();
+		esperaAtual = acelerado ? Math.min(p.espera(), RITMO_ACELERADO) : p.espera();
+		if (p.espera() == 0)
+			acelerado = false;
 	}
 
 	private boolean reproduzindo() {
@@ -148,6 +152,10 @@ final class Rinha {
 	// ------------------------------------------------------------------ ações
 
 	void acao(RedeRinha.Acao a) {
+		if ("acelerar".equals(a.tipo())) {
+			acelerado = !fila.isEmpty();
+			return;
+		}
 		if (encerrada || finalizando || reproduzindo())
 			return;
 		if (trocaObrigatoria) {
@@ -269,7 +277,7 @@ final class Rinha {
 			return;
 		switch (c.estado) {
 			case "Queimadura" -> {
-				final int dano = Math.min(c.hp, (int) Math.ceil(c.hpMax * 0.05));
+				final int dano = Math.min(c.hp, (int) Math.ceil(c.hpMax * Regras.QUEIMADURA_POR_RODADA));
 				c.hp -= dano;
 				evento(meuLado, dano, "dano");
 				passo(nomeLado(c, meuLado) + " sofre com a Queimadura.", () -> {
@@ -369,8 +377,28 @@ final class Rinha {
 			passo(nomeLado(atk, atkMeu) + " não tem energia para " + g.nome() + ".", null);
 			return;
 		}
+		if ("Paralisia".equals(atk.estado) && rnd.nextDouble() < Regras.PARALISIA_CHANCE) {
+			passo(nomeLado(atk, atkMeu) + " está paralisado e não conseguiu agir!",
+					() -> particulas(ent(atkMeu), ParticleTypes.ELECTRIC_SPARK, 16));
+			return;
+		}
 		if (g.energia() != null)
 			atk.energia -= g.energia();
+		if ("Tontura".equals(atk.estado) && !Combatente.concentracao(g) && rnd.nextDouble() < Regras.TONTURA_CHANCE) {
+			int autodano = 0;
+			if (g.causaDano() && ("fisico".equals(g.categoria()) || "magico".equals(g.categoria()))) {
+				autodano = Math.min(atk.hp, (int) Math.ceil(danoBruto(atk, def, g) * Regras.TONTURA_AUTODANO));
+				atk.hp -= autodano;
+				evento(atkMeu, autodano, "dano");
+			}
+			passo(nomeLado(atk, atkMeu) + " está tonto e se atrapalhou" + (autodano > 0 ? ": perdeu " + autodano + " de HP!" : "!"),
+					() -> {
+						particulas(ent(atkMeu), ParticleTypes.NOTE, 10);
+						piscar(ent(atkMeu));
+					});
+			atk.contarAcao();
+			return;
+		}
 		if (!atkMeu)
 			golpesVistosAdv.add(g);
 		final boolean ofensivo = g.causaDano() && ("fisico".equals(g.categoria()) || "magico".equals(g.categoria()));
@@ -430,6 +458,16 @@ final class Rinha {
 		return rnd.nextDouble() * 100 < Regras.chanceEsquiva(atk.atrEfetivo(Atributo.VELOCIDADE), def.atrEfetivo(Atributo.VELOCIDADE));
 	}
 
+	/** Dano do golpe sem Mira, Guarda nem passivas (usado pela Tontura). */
+	private int danoBruto(Combatente atk, Combatente def, Golpe g) {
+		final DadosGaletocraft d = DadosGaletocraft.get();
+		final boolean fisico = "fisico".equals(g.categoria());
+		final int ataque = atk.atrEfetivo(fisico ? Atributo.ATAQUE_FISICO : Atributo.ATAQUE_MAGICO);
+		final int defesa = def.atrEfetivo(fisico ? Atributo.DEFESA_FISICA : Atributo.DEFESA_MAGICA);
+		return Regras.danoElemental(Regras.danoBasico(g.poder(), ataque, defesa, Regras.fatorNivel(d, atk.individuo.nivel())),
+				Regras.multiplicadorElemental(d, g.elemento(), def.especie));
+	}
+
 	private void atacar(Combatente atk, Combatente def, Golpe g, boolean usarPena, boolean atkMeu, int mira) {
 		final DadosGaletocraft d = DadosGaletocraft.get();
 		final Regiao reg = Regiao.values()[mira];
@@ -486,8 +524,9 @@ final class Rinha {
 			// Maré de Refluxo (Cocórrego): −10% em todo dano direto recebido
 			if ("cocorrego".equals(def.id()))
 				dano *= 0.9;
-			dano = Regras.amortecer(dano, def.hpMax);
-			final int final_ = (int) Math.min(def.hp, Math.max(1, Math.ceil(dano - 1e-9)));
+			final int bruto = (int) Math.max(1, Math.ceil(dano - 1e-9));
+			final int final_ = Regras.firmeza(def.hp, def.hpMax, bruto);
+			final boolean firme = final_ < bruto && final_ == def.hp - 1 && def.hp == def.hpMax;
 			def.hp -= final_;
 			def.acertadoNaRodada = true;
 			acertou = true;
@@ -518,6 +557,8 @@ final class Rinha {
 				passo("Guarda errada! " + alvo + " protegia " + Regiao.values()[guardaDef].curto + ".", null);
 			final String eficacia = h > 0 ? "Golpe duplo!" : mult >= 2 ? "É super eficaz!" : mult <= 0.5 ? "Não é muito eficaz..." : null;
 			final Elemento el = g.elemento();
+			if (firme)
+				notas.add("aguentou firme!");
 			passo((eficacia != null ? eficacia + " " : "") + alvo + " perdeu " + final_ + " de HP"
 					+ (notas.isEmpty() ? "" : " (" + String.join(", ", notas) + ")") + ".", () -> impacto(ent(!atkMeu), el));
 		}
@@ -589,7 +630,7 @@ final class Rinha {
 	private void tentarEstado(Golpe g, Combatente alvo, boolean alvoMeu) {
 		if (g.estado() == null || g.chanceEstado() == null || alvo.estado != null || !alvo.vivo())
 			return;
-		if (!List.of("Queimadura", "Envenenamento", "Afogamento").contains(g.estado()))
+		if (!List.of("Queimadura", "Envenenamento", "Afogamento", "Tontura", "Paralisia").contains(g.estado()))
 			return;
 		if (rnd.nextDouble() >= g.chanceEstado())
 			return;
@@ -598,6 +639,8 @@ final class Rinha {
 		final ParticleOptions p = switch (g.estado()) {
 			case "Queimadura" -> ParticleTypes.FLAME;
 			case "Afogamento" -> ParticleTypes.BUBBLE_POP;
+			case "Tontura" -> ParticleTypes.NOTE;
+			case "Paralisia" -> ParticleTypes.ELECTRIC_SPARK;
 			default -> new DustParticleOptions(0x8A3FD1, 1.3f);
 		};
 		passo(nomeLado(alvo, alvoMeu) + " recebeu " + g.estado() + "!", () -> particulas(ent(alvoMeu), p, 20));
@@ -633,7 +676,7 @@ final class Rinha {
 			return false;
 		}
 		final double chance = Regras.chanceCaptura(d, adv.especie.raridade(), adv.individuo.nivel(), nivelPena,
-				Regras.fatorHpCaptura(adv.hp, adv.hpMax), 1.0);
+				Regras.fatorHpCaptura(adv.hp, adv.hpMax), "Paralisia".equals(adv.estado) ? Regras.PARALISIA_CAPTURA : 1.0);
 		passo("Você usou a Pena de Captura!", () -> particulas(entAdv, new DustParticleOptions(0xE0115F, 1.2f), 20));
 		if (rnd.nextDouble() * 100 >= chance) {
 			passo("Ah, não! O " + adv.nome() + " escapou da Pena!", null);

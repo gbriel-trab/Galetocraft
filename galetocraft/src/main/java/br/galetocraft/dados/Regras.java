@@ -18,14 +18,14 @@ public final class Regras {
 	// O dano oficial depende só da razão ataque/defesa; com o HP seguindo a curva (25% no nível 1) quase todo golpe
 	// derrubava de uma vez. Ajuste: HP com mais corpo e dano que cresce com o nível do atacante (fator 1 no nível 50,
 	// então a fórmula oficial fica idêntica na referência). Mesmo nível dos dois lados = a luta dura o mesmo em
-	// qualquer nível (~4 rodadas no espelho), e a Mira anatômica tem tempo de expor e romper regiões.
+	// qualquer nível (~3 rodadas no espelho), e a Mira anatômica expõe no 1º acerto e rompe no 2º.
 
 	/**
-	 * HP = (1,4 × (HP da ficha + bônus) + 30) × fator(L) + 10. Escolhido por simulação dos 36 confrontos entre os
-	 * iniciais (21/11, receio do dono de "esponjas de dano"): mediana de 5 rodadas para derrubar, espelho ~4,
-	 * vantagem forte de elemento ~2, sem nocaute no 1º turno; só o tanque (Cocórrego) passa de 10.
+	 * HP = (1,1 × (HP da ficha + bônus) + 20) × fator(L) + 10. Escolhido por duelos simulados entre os iniciais
+	 * (ferramentas/simular_duelos.py, 21/11): duelo ofensivo ~2,5 rodadas, espelho ~3, tanque × ofensivo ~2,4,
+	 * selvagens ~2–3; golpe forte no espelho ≈ 53% do HP (2 acertos). Sem "esponjas de dano".
 	 */
-	public static final double HP_MULTIPLICADOR = 1.4, HP_CONSTANTE = 30, HP_FIXO = 10;
+	public static final double HP_MULTIPLICADOR = 1.1, HP_CONSTANTE = 20, HP_FIXO = 10;
 	/** Cada ponto de IV (1..40) soma 0,5 ao valor da ficha (até +20); EVs somam 0,5 × √EV (combat_rules). */
 	public static final double PESO_IV = 0.5, PESO_EV = 0.5;
 
@@ -41,7 +41,7 @@ public final class Regras {
 
 	/**
 	 * Atributo no nível L: (ficha + 0,5·IV + 0,5·√EV) × fator(L), com piso e mínimo 1 (curva R5.4).
-	 * O HP usa a fórmula de equilíbrio: (1,4 × valor + 30) × fator(L) + 10, arredondado.
+	 * O HP usa a fórmula de equilíbrio: (1,1 × valor + 20) × fator(L) + 10, arredondado.
 	 */
 	public static int atributo(DadosGaletocraft dados, Especie especie, Atributo atributo, int nivel, int iv, int ev) {
 		final double base = especie.base(atributo) + PESO_IV * Math.max(0, iv) + PESO_EV * Math.sqrt(Math.max(0, ev));
@@ -84,16 +84,22 @@ public final class Regras {
 	}
 
 	/**
-	 * Amortecimento (equilíbrio 21/11): a parte de UM golpe que passa de 35% do HP máximo do alvo vale só 40%.
-	 * Golpes normais (~20%) não mudam; golpes finais com vantagem de elemento continuam enormes, mas nenhum
-	 * golpe de até ~1,9× o HP do alvo o derruba de uma vez (1,5× o HP vira 81%).
+	 * Firmeza (equilíbrio 21/11): com o HP cheio, nenhum golpe derruba de uma vez; o galeto aguenta com 1 de HP.
+	 * Substituiu o amortecimento (que deixava as lutas lentas): golpes fortes valem por inteiro, mas não existe
+	 * nocaute no primeiro golpe. Devolve o dano que de fato entra.
 	 */
-	public static final double LIMITE_GOLPE = 0.35, AMORTECIMENTO = 0.4;
-
-	public static double amortecer(double dano, int hpMax) {
-		final double limite = LIMITE_GOLPE * hpMax;
-		return dano <= limite ? dano : limite + AMORTECIMENTO * (dano - limite);
+	public static int firmeza(int hpAtual, int hpMax, int dano) {
+		if (hpAtual >= hpMax && hpMax > 1 && dano >= hpAtual)
+			return hpAtual - 1;
+		return Math.min(dano, hpAtual);
 	}
+
+	/** Queimadura: ~8% (1/12) do HP máximo por rodada e −20% nos ataques (o dano por rodada subiu de 5% em 21/11). */
+	public static final double QUEIMADURA_POR_RODADA = 1.0 / 12, QUEIMADURA_ATAQUES = 0.2;
+	/** Tontura: 30% de chance de se atrapalhar (golpe falha; ofensivo machuca o usuário com 50% do dano). */
+	public static final double TONTURA_CHANCE = 0.3, TONTURA_AUTODANO = 0.5;
+	/** Paralisia: 20% de chance de perder a ação (sem gastar energia); facilita a captura (S = 1,25). */
+	public static final double PARALISIA_CHANCE = 0.2, PARALISIA_CAPTURA = 1.25;
 
 	/** dano_elemental = max(1, ceil(dano_basico × multiplicador)) (combat_rules). */
 	public static int danoElemental(int danoBasico, double multiplicador) {

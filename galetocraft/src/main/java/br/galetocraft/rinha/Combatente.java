@@ -70,7 +70,7 @@ final class Combatente {
 		double v = atr(a);
 		final boolean ataque = a == Atributo.ATAQUE_FISICO || a == Atributo.ATAQUE_MAGICO;
 		if (ataque && "Queimadura".equals(estado))
-			v *= 0.8;
+			v *= 1 - br.galetocraft.dados.Regras.QUEIMADURA_ATAQUES;
 		if (a == Atributo.ATAQUE_MAGICO && bonusAtmAcoes > 0)
 			v *= 1.2;
 		if (ataque && !discordia.isEmpty())

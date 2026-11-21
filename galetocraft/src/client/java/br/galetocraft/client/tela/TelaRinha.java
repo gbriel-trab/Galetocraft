@@ -595,7 +595,7 @@ public class TelaRinha extends TelaBase {
 			return;
 		if (reproduzindo) {
 			if ((System.currentTimeMillis() / 300) % 2 == 0)
-				texto(g, "▼", x + w - 6, yDica, SUAVE, 0.7f);
+				texto(g, "▶▶ clique para acelerar", x + w - larguraTexto("▶▶ clique para acelerar", 0.6f), yDica, SUAVE, 0.6f);
 		} else if (estado.get("trocaObrigatoria").getAsBoolean()) {
 			texto(g, "Escolha quem entra na Rinha.", x, yDica, AMARELO, 0.7f);
 		} else if ("principal".equals(menu)) {
@@ -1395,6 +1395,12 @@ public class TelaRinha extends TelaBase {
 			for (int i = areas.size() - 1; i >= inicioAreasBoasVindas; i--)
 				if (areas.get(i).contem(evento.x(), evento.y()))
 					areas.get(i).acao().run();
+			return true;
+		}
+		if (aba == null && estado.get("reproduzindo").getAsBoolean()) {
+			// clicar durante as mensagens acelera o turno
+			ClientPlayNetworking.send(new RedeRinha.Acao("acelerar", 0, 0, 0, -1));
+			inicioMensagem = 0;
 			return true;
 		}
 		final int minimo = aba != null ? inicioAreasJanela : 0;

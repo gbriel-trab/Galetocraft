@@ -231,3 +231,30 @@ A primeira versão do HP (2,2·ficha + 80) foi medida simulando os 36 confrontos
 - **Vantagem forte de elemento:** 2 rodadas.
 - **Lutas longas:** só as contra o Cocórrego, que é o tanque. Ainda falta implementar o Revide das Marés.
 - **Simulação:** `ferramentas/simular_rinha.py`.
+
+### Ajuste fino: tudo se encaixando (21/11, pedido do dono)
+
+O pedido foi: selvagens sem lutas chatas, duelos ofensivos rápidos, Mira funcionando e estados com efeito de verdade. A medição agora é feita com **duelos completos simulados** (`ferramentas/simular_duelos.py`): os dois lados agem, com energia real, Mira, estados, Firmeza e passivas, e cada duelo roda 300 vezes.
+
+**Regras finais:**
+- **HP** = (1,1 × ficha + 20) × fator(L) + 10. Pirococó: 42 no nível 1 e 129 no 50.
+- **Firmeza** no lugar do amortecimento: com HP cheio, nenhum golpe derruba de uma vez (o galeto fica com 1 de HP e aparece "aguentou firme!"). Os golpes fortes valem por inteiro.
+- **Queimadura:** cerca de 8% (1/12) do HP por rodada, mais −20% nos ataques.
+- **Tontura:** 30% de chance de se atrapalhar. O golpe falha e, se for ofensivo, o usuário leva 50% do dano.
+- **Paralisia:** 20% de chance de perder a vez, sem gastar energia. Na captura vale S = 1,25.
+- **Ritmo:** 14 ticks por mensagem, e **clicar acelera** o turno ("▶▶ clique para acelerar").
+
+**Resultado dos duelos simulados:**
+
+| Duelo | Rodadas |
+|---|---|
+| Pirococó × Cocórion | 2,4 |
+| Cocórion × Cocórvolt | 2,2 |
+| Espelho Pirococó | 3,2 (53% × 47%) |
+| Selvagens (2 níveis abaixo) | cerca de 2,5 |
+| Tanque × ofensivo | 2,3 |
+| Tanque × tanque | 8,3 |
+
+**Golpe forte no espelho:** cerca de 53% do HP (2 acertos). Com isso a Mira expõe a região no 1º acerto, e a Guarda (65% ou 110%) pesa em cada golpe.
+
+**Observação para o dono:** o Cocórrego vence o Cocórion em 99% dos duelos. O Punho da Fortaleza usa a Defesa Física dele (135) como ataque, e o Cocórion é atacante físico. É o kit oficial; fica registrado como ponto de balanceamento de espécie.

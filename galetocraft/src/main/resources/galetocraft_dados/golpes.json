@@ -5,9 +5,11 @@
   "aviso": "Gerado por ferramentas/exportar_dados_jogo.py. Não editar à mão."
  },
  "estados": {
-  "Queimadura": "Perde 5% do HP máximo no fim de cada rodada e fica com Ataque Físico e Mágico 20% menores.",
+  "Queimadura": "Perde cerca de 8% do HP a cada rodada e seus ataques ficam 20% mais fracos.",
   "Envenenamento": "Perde HP todo turno: 10% do máximo, subindo para 20% e 30% com o tempo.",
-  "Afogamento": "Em vez de recuperar 20 de energia por rodada, perde 20."
+  "Afogamento": "Em vez de recuperar 20 de energia por rodada, perde 20.",
+  "Tontura": "30% de chance de se atrapalhar: o golpe falha e machuca quem usou.",
+  "Paralisia": "20% de chance de perder a vez. Facilita a captura."
  },
  "golpes": [
   {
