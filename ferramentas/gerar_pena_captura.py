@@ -50,7 +50,7 @@ def recortar(ficha, x0, x1):
             # vão interno (laço dos níveis 4 e 5): grande e com a cor média igual à do fundo;
             # as listras creme da pena 1 são parecidas, mas a média delas fica mais longe
             media = [sum(sub.getpixel(c)[i] for c in comp) / len(comp) for i in range(3)]
-            vao = len(comp) > 60 and sum((m - f) ** 2 for m, f in zip(media, FUNDO)) < 8 * 8
+            vao = len(comp) > 600 and sum((m - f) ** 2 for m, f in zip(media, FUNDO)) < 8 * 8
             if borda or vao:
                 for cx, cy in comp:
                     alfa[cy][cx] = 0
@@ -146,26 +146,127 @@ def reduzir(spr, tam):
     return out, classes, centro, haste
 
 
-def desenhar_haste(img, classes, haste):
-    """Cálamo de 1 pixel claro, com a ponta de metal escura na extremidade de baixo."""
-    if not haste:
-        return
-    (x0, y0), (x1, y1) = haste
-    if y0 > y1:
-        (x0, y0), (x1, y1) = (x1, y1), (x0, y0)
-    n = int(max(abs(x1 - x0), abs(y1 - y0))) + 1
+VIZ4 = ((1, 0), (-1, 0), (0, 1), (0, -1))
+VIZ8 = VIZ4 + ((1, 1), (1, -1), (-1, 1), (-1, -1))
+
+
+def opaco(p, w, h, x, y):
+    return 0 <= x < w and 0 <= y < h and p[x, y][3] > 0
+
+
+def cor_vizinha(p, w, h, x, y, classes):
+    """Cor de pena mais comum em volta (para tapar restos de haste, anel e contorno de dentro)."""
+    cont = Counter(p[x + dx, y + dy] for dx, dy in VIZ8
+                   if opaco(p, w, h, x + dx, y + dy) and classes.get((x + dx, y + dy)) == "pena"
+                   and max(p[x + dx, y + dy][:3]) > 48)
+    return cont.most_common(1)[0][0] if cont else None
+
+
+def limpar(img, classes):
+    """Tira os detalhes que a redução deixou tortos, para redesenhar limpos depois:
+    restos de haste e de anel, traços pretos soltos por dentro da pena, pixels soltos e furinhos."""
+    w, h = img.size
     p = img.load()
+    for _ in range(2):
+        for y in range(h):
+            for x in range(w):
+                if not p[x, y][3]:
+                    continue
+                k = classes.get((x, y), "pena")
+                preto_dentro = max(p[x, y][:3]) <= 48 and all(opaco(p, w, h, x + dx, y + dy) for dx, dy in VIZ4)
+                if k in ("haste", "rubi") or preto_dentro:
+                    c = cor_vizinha(p, w, h, x, y, classes)
+                    if c:
+                        p[x, y] = c
+                        classes[(x, y)] = "pena"
+                    elif k != "pena":
+                        p[x, y] = (0, 0, 0, 0)
+                        classes.pop((x, y), None)
+    # pixel solto (no máximo 1 vizinho) sai; furinho (3+ vizinhos) é tapado
+    for y in range(h):
+        for x in range(w):
+            viz = sum(opaco(p, w, h, x + dx, y + dy) for dx, dy in VIZ4)
+            if p[x, y][3] and viz <= 1:
+                p[x, y] = (0, 0, 0, 0)
+                classes.pop((x, y), None)
+            elif not p[x, y][3] and viz >= 3:
+                c = cor_vizinha(p, w, h, x, y, classes)
+                if c:
+                    p[x, y] = c
+                    classes[(x, y)] = "pena"
+
+
+def tem_vao(img):
+    """True se a pena tem o laço (vão transparente fechado por dentro), como nos níveis 4 e 5."""
+    w, h = img.size
+    p = img.load()
+    fora, fila = set(), deque([(0, 0)])
+    while fila:
+        x, y = fila.popleft()
+        if (x, y) in fora or not (0 <= x < w and 0 <= y < h) or p[x, y][3]:
+            continue
+        fora.add((x, y))
+        fila.extend((x + dx, y + dy) for dx, dy in VIZ4)
+    return any(not p[x, y][3] and (x, y) not in fora for y in range(h) for x in range(w))
+
+
+def reta(a, b):
+    (x0, y0), (x1, y1) = a, b
+    n = max(abs(x1 - x0), abs(y1 - y0), 1)
     pts = []
     for i in range(n + 1):
-        x = int(x0 + (x1 - x0) * i / n)
-        y = int(y0 + (y1 - y0) * i / n)
-        if (x, y) not in pts:
-            pts.append((x, y))
+        xy = (round(x0 + (x1 - x0) * i / n), round(y0 + (y1 - y0) * i / n))
+        if xy not in pts:
+            pts.append(xy)
+    return pts
+
+
+def desenhar_haste(img, classes, centro, haste, laco):
+    """Haste contínua de 1 pixel: da base até o rubi (níveis 1–3) ou até a borda do laço (4–5).
+    Na base, como na ficha: anel vermelho de 2 pixels e ponta de metal cinza."""
+    w, h = img.size
+    p = img.load()
+    # base = pixel opaco mais baixo da pena (o canto de baixo, onde a ficha põe o anel)
+    base = max(((x, y) for y in range(h) for x in range(w) if p[x, y][3]), key=lambda c: (c[1], -c[0]))
+    if laco and haste:
+        (x0, y0), (x1, y1) = haste
+        topo = (round(x0), round(y0)) if y0 < y1 else (round(x1), round(y1))
+    else:
+        topo = centro
+    pts = reta(base, topo)
     for k, xy in enumerate(pts):
-        if classes.get(xy) in ("gema", "rubi"):
-            continue
-        p[xy] = HASTE[0] if k == len(pts) - 1 else HASTE[2] if k % 3 else HASTE[3]
+        if classes.get(xy) == "gema":
+            break
+        if k > 2 and not p[xy][3]:
+            break  # chegou no vão do laço
+        # sobre pena clara (creme, amarela) a haste vai num cinza mais escuro para aparecer
+        claro = sum(p[xy][:3]) / 3 > 130 if p[xy][3] else False
         classes[xy] = "haste"
+        p[xy] = RUBI[1] if k < 2 else HASTE[1] if claro else HASTE[2]
+    # ponta de metal: um passo além da base, na mesma direção da haste
+    dx = pts[0][0] - pts[min(3, len(pts) - 1)][0]
+    dy = pts[0][1] - pts[min(3, len(pts) - 1)][1]
+    passo = (pts[0][0] + (dx > 0) - (dx < 0), pts[0][1] + (dy > 0) - (dy < 0))
+    if 0 <= passo[0] < w and 0 <= passo[1] < h:
+        p[passo] = HASTE[1]
+        classes[passo] = "haste"
+
+
+def desenhar_cordao(img, classes, centro):
+    """Fio vermelho do rubi atravessando o vão do laço, de borda a borda (níveis 4 e 5)."""
+    w, h = img.size
+    p = img.load()
+    cx, cy = centro
+    for lado in (-1, 1):
+        x = cx + 3 * lado
+        trecho = []
+        while 0 <= x < w and not p[x, cy][3]:
+            trecho.append((x, cy))
+            x += lado
+        if 0 <= x < w:  # só desenha se o fio encontra a pena do outro lado do vão
+            for xy in trecho:
+                p[xy] = RUBI[1]
+                classes[xy] = "rubi"
 
 
 # gema lapidada 5x5 (1 escuro, 2 vermelho, 3 claro, 4 brilho), como o rubi da ficha
@@ -270,10 +371,14 @@ def main():
     for n, (x0, x1) in enumerate(FAIXAS, start=1):
         spr = recortar(ficha, x0, x1)
         img, classes, centro, haste = reduzir(spr, tam)
-        img = paleta_final(img, classes, 6)
+        img = descascar(paleta_final(img, classes, 6))
+        laco = tem_vao(img)
+        limpar(img, classes)
         carimbar_rubi(img, classes, centro)
-        desenhar_haste(img, classes, haste)
-        img = contornar(descascar(img))
+        desenhar_haste(img, classes, centro, haste, laco)
+        if laco:
+            desenhar_cordao(img, classes, centro)
+        img = contornar(img)
         destino = SAIDA / f"pena_captura_{n}.png"
         img.save(destino)
         print(destino.relative_to(RAIZ), spr.size, "->", img.size)
