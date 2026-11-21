@@ -236,7 +236,9 @@ public class TelaGaletario extends TelaBase {
 			g.fill(cx, cy, cx + cw, cy + ch, capturada && s ? CARTAO_SOBRE : CARTAO);
 			g.renderOutline(cx, cy, cw, ch, capturada ? (s ? DOURADO : corEl) : 0x30FFEBCC);
 			if (capturada) {
-				modelo(g, e.id(), cx + 2, cy + 2, cx + cw - 2, cy + ch - 11, mx, my);
+				final int lado = Math.min(cw - 8, ch - 14);
+				if (!icone(g, e.id(), cx + (cw - lado) / 2, cy + 2, lado))
+					modelo(g, e.id(), cx + 2, cy + 2, cx + cw - 2, cy + ch - 11, mx, my);
 				final String nome = font.width(e.nome()) * 0.75f > cw - 4 ? e.nome().substring(0, Math.min(6, e.nome().length())) + "." : e.nome();
 				pequeno(g, nome, cx + cw / 2f, cy + ch - 9, CREME, true);
 			} else {

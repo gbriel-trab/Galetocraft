@@ -245,6 +245,9 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 			});
 			contexto.waitTicks(3);
 			contexto.takeScreenshot(rotulo + "_3c_guarda");
+			contexto.runOnClient(mc -> ((TelaRinha) mc.screen).abrirMenu("galetos"));
+			contexto.waitTicks(3);
+			contexto.takeScreenshot(rotulo + "_3d_galetos");
 			contexto.runOnClient(mc -> {
 				((TelaRinha) mc.screen).destacarGolpe(-1);
 				((TelaRinha) mc.screen).abrirMenu("principal");

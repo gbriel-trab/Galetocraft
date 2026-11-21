@@ -9,7 +9,9 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
@@ -87,5 +89,32 @@ public abstract class TelaBase extends Screen {
 	/** Esquece os modelos quando o mundo muda. */
 	public static void limparModelos() {
 		MODELOS.clear();
+	}
+
+	/** Lado da textura dos ícones (ferramentas/gerar_icones.py). */
+	private static final int ICONE_TEXTURA = 128;
+	/** Se a espécie tem ícone oficial (textures/gui/icone/&lt;id&gt;.png), guardado por espécie. */
+	private static final Map<String, Boolean> TEM_ICONE = new HashMap<>();
+
+	static Identifier iconeId(String especie) {
+		return GaletocraftMod.id("textures/gui/icone/" + especie + ".png");
+	}
+
+	/** A espécie tem ícone oficial? (as artes 2D do dono que representam cada galeto, como os ícones do Pokémon). */
+	static boolean temIcone(String especie) {
+		return TEM_ICONE.computeIfAbsent(especie,
+				e -> Minecraft.getInstance().getResourceManager().getResource(iconeId(e)).isPresent());
+	}
+
+	/**
+	 * Desenha o ícone oficial do galeto num quadrado de {@code lado}. Devolve false (sem desenhar nada) se a
+	 * espécie ainda não tem ícone, para a tela usar o modelo 3D no lugar.
+	 */
+	static boolean icone(GuiGraphics g, String especie, int x, int y, int lado) {
+		if (!temIcone(especie))
+			return false;
+		g.blit(RenderPipelines.GUI_TEXTURED, iconeId(especie), x, y, 0, 0, lado, lado, ICONE_TEXTURA, ICONE_TEXTURA,
+				ICONE_TEXTURA, ICONE_TEXTURA);
+		return true;
 	}
 }

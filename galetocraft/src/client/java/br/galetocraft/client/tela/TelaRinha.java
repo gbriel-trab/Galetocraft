@@ -352,8 +352,9 @@ public class TelaRinha extends TelaBase {
 		final int rx = adversario ? x + w - ret - 4 : x + 4, ry = y + (h - ret) / 2;
 		caixa(g, rx, ry, ret, ret, 0xFF1E130C);
 		contorno(g, rx, ry, ret, ret, corEl);
-		retrato(g, lado.get("especie").getAsString(), rx + 2, ry + 2, rx + ret - 2, ry + ret - 2,
-				adversario ? -400 : width + 400, ry + 10);
+		final String espRet = lado.get("especie").getAsString();
+		if (!icone(g, espRet, rx + 2, ry + 2, ret - 4))
+			retrato(g, espRet, rx + 2, ry + 2, rx + ret - 2, ry + ret - 2, adversario ? -400 : width + 400, ry + 10);
 
 		final int tx = adversario ? x + 6 : x + ret + 9;
 		final int tw = w - ret - 15;
@@ -751,8 +752,12 @@ public class TelaRinha extends TelaBase {
 			final boolean s = pode && sobre(mx, my, bx, by, bw, bh);
 			caixa(g, bx, by, bw, bh, s ? PAINEL_SOBRE : PAINEL_2);
 			contorno(g, bx, by, bw, bh, s ? AMARELO : ativo ? 0x60FFC23D : 0x30FFEBCC);
-			final var item = BuiltInRegistries.ITEM.getValue(GaletocraftMod.id(m.get("especie").getAsString() + "_spawn_egg"));
-			g.renderItem(new ItemStack(item), bx + 3, by + (bh - 16) / 2);
+			final String espM = m.get("especie").getAsString();
+			final int li = Math.min(18, bh - 4);
+			if (!icone(g, espM, bx + 2, by + (bh - li) / 2, li)) {
+				final var item = BuiltInRegistries.ITEM.getValue(GaletocraftMod.id(espM + "_spawn_egg"));
+				g.renderItem(new ItemStack(item), bx + 3, by + (bh - 16) / 2);
+			}
 			texto(g, m.get("nome").getAsString(), bx + 22, by + 3, vivo ? TEXTO : APAGADO, 0.8f);
 			texto(g, ativo ? "em campo" : !vivo ? "derrotado" : "Nv " + m.get("nivel").getAsInt(), bx + bw - 4
 					- larguraTexto(ativo ? "em campo" : !vivo ? "derrotado" : "Nv " + m.get("nivel").getAsInt(), 0.6f), by + 4, SUAVE, 0.6f);
