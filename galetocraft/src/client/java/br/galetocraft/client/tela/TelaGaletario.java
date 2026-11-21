@@ -21,7 +21,7 @@ import net.minecraft.util.FormattedCharSequence;
 /**
  * Galetário (tecla H): o "livro" dos galetos. Primeira versão (21/11) com duas abas:
  * <ul>
- * <li><b>Começo</b> (introdução): o guia de vantagens elementais (arte do dono, setas = ×2), a legenda e a lição
+ * <li><b>Começo</b> (introdução): a roda dos elementos desenhada na paleta Terreiro (setas = ×2, modelo do dono), a legenda e a lição
  * principal da Rinha: com vantagem de elemento um golpe forte decide a luta, então em desvantagem se troca de
  * galeto (decisão do dono, 21/11). Abre sozinha depois da escolha do inicial.</li>
  * <li><b>Espécies</b>: as 23 vagas numeradas. Só o que já foi capturado mostra modelo e nome (status só depois
@@ -140,29 +140,157 @@ public class TelaGaletario extends TelaBase {
 		return sb.toString();
 	}
 
-	/** Guia de vantagens elementais (arte do dono, ferramentas/gerar_guia_elementos.py): textura e tamanho. */
-	private static final Identifier GUIA = GaletocraftMod.id("textures/gui/guia_elementos.png");
-	private static final int GUIA_L = 1024, GUIA_A = 946;
-	/** Centro de cada círculo de elemento no guia (pixels da textura), na ordem de ELEMENTOS, e o raio. */
-	private static final int[][] CENTRO_GUIA = { { 512, 152 }, { 230, 640 }, { 793, 640 }, { 230, 314 }, { 793, 314 }, { 512, 802 } };
-	private static final int RAIO_GUIA = 70;
+	/** Ordem dos elementos ao redor do círculo, começando no topo e seguindo no sentido horário. */
+	private static final Elemento[] RODA = { Elemento.FOGO, Elemento.AR, Elemento.PLANTA, Elemento.ELETRICO, Elemento.AGUA,
+			Elemento.TERRA };
+	/** Raio dos círculos de elemento (sprites de 36 px). */
+	private static final int R_ELEM = 18;
+
+	private static Identifier sprite(String nome) {
+		return Identifier.fromNamespaceAndPath(GaletocraftMod.MOD_ID, "galetario/" + nome);
+	}
+
+	private static String spriteElemento(Elemento e) {
+		return switch (e) {
+			case FOGO -> "fogo";
+			case AGUA -> "agua";
+			case PLANTA -> "planta";
+			case TERRA -> "terra";
+			case AR -> "ar";
+			default -> "eletrico";
+		};
+	}
+
+	/** Mistura duas cores opacas (t = 0 → a, 1 → b). */
+	private static int misturar(int a, int b, double t) {
+		final int r = (int) (((a >> 16) & 255) * (1 - t) + ((b >> 16) & 255) * t);
+		final int gg = (int) (((a >> 8) & 255) * (1 - t) + ((b >> 8) & 255) * t);
+		final int bb = (int) ((a & 255) * (1 - t) + (b & 255) * t);
+		return 0xFF000000 | r << 16 | gg << 8 | bb;
+	}
+
+	/** Um traço reto (rotacionado) de espessura {@code esp}. */
+	private static void traco(GuiGraphics g, float x1, float y1, float x2, float y2, int cor, int esp) {
+		final float dx = x2 - x1, dy = y2 - y1;
+		final int len = (int) Math.ceil(Math.sqrt(dx * dx + dy * dy)) + 1;
+		g.pose().pushMatrix();
+		g.pose().translate(x1, y1);
+		g.pose().rotate((float) Math.atan2(dy, dx));
+		g.pose().translate(0, -esp / 2f);
+		g.fill(0, 0, len, esp, cor);
+		g.pose().popMatrix();
+	}
+
+	/**
+	 * Seta de {@code de} para {@code para}: reta entre vizinhos e no triângulo interno; curva por fora (passando
+	 * pelo lado do elemento pulado) no outro triângulo, como no esquema do dono.
+	 */
+	private void seta(GuiGraphics g, float[][] pos, int de, int para, float cx, float cy, float bojo, int cor, int esp) {
+		final float x0 = pos[de][0], y0 = pos[de][1], x2 = pos[para][0], y2 = pos[para][1];
+		float qx = (x0 + x2) / 2, qy = (y0 + y2) / 2;
+		final int dif = (para - de + 6) % 6;
+		if ((dif == 2 || dif == 4) && de % 2 == 1) {
+			// curva: o controle fica além do elemento do meio, para a curva contornar o círculo dele
+			final int meio = dif == 2 ? (de + 1) % 6 : (de + 5) % 6;
+			final float ux = pos[meio][0] - cx, uy = pos[meio][1] - cy, n = (float) Math.sqrt(ux * ux + uy * uy);
+			final float px = cx + ux / n * bojo, py = cy + uy / n * bojo;
+			qx = 2 * px - (x0 + x2) / 2;
+			qy = 2 * py - (y0 + y2) / 2;
+		}
+		final int passos = 28;
+		float ax = Float.NaN, ay = 0, ux = 0, uy = 0, ultX = 0, ultY = 0, penX = 0, penY = 0;
+		for (int i = 0; i <= passos; i++) {
+			final float t = i / (float) passos, a = (1 - t) * (1 - t), b = 2 * (1 - t) * t, c = t * t;
+			final float x = a * x0 + b * qx + c * x2, y = a * y0 + b * qy + c * y2;
+			final boolean fora = dist(x, y, x0, y0) > R_ELEM + 2 && dist(x, y, x2, y2) > R_ELEM + 3;
+			if (!fora)
+				continue;
+			if (!Float.isNaN(ax))
+				traco(g, ax, ay, x, y, cor, esp);
+			penX = ultX;
+			penY = ultY;
+			ultX = x;
+			ultY = y;
+			ax = x;
+			ay = y;
+		}
+		if (Float.isNaN(ax))
+			return;
+		// ponta da seta encostada no círculo de destino
+		ux = ultX - penX;
+		uy = ultY - penY;
+		g.pose().pushMatrix();
+		g.pose().translate(ultX, ultY);
+		g.pose().rotate((float) Math.atan2(uy, ux));
+		g.pose().translate(-4.5f, -3.5f);
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite("seta"), 0, 0, 7, 7, cor);
+		g.pose().popMatrix();
+	}
+
+	private static float dist(float x1, float y1, float x2, float y2) {
+		return (float) Math.sqrt((x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y2));
+	}
 
 	private void comeco(GuiGraphics g, int x, int y, int w, int h, int mx, int my) {
 		List<FormattedCharSequence> dica = null;
 
-		// o círculo dos elementos: siga a seta, quem ela aponta leva o dobro
-		final int ga = h - 37, gl = Math.round(ga * (float) GUIA_L / GUIA_A), gx = x + 8, gy = y + 29;
-		g.blit(RenderPipelines.GUI_TEXTURED, GUIA, gx, gy, 0, 0, gl, ga, GUIA_L, GUIA_A, GUIA_L, GUIA_A);
-		final float esc = ga / (float) GUIA_A;
-		for (int i = 0; i < ELEMENTOS.length; i++) {
-			final float cx = gx + CENTRO_GUIA[i][0] * esc, cy = gy + CENTRO_GUIA[i][1] * esc, r = RAIO_GUIA * esc;
-			if ((mx - cx) * (mx - cx) + (my - cy) * (my - cy) <= r * r) {
-				final Elemento e = ELEMENTOS[i];
-				dica = new ArrayList<>();
-				dica.addAll(font.split(Component.literal(e.nome).withColor(e.cor), 210));
-				dica.addAll(font.split(Component.literal("▲ Golpes de " + e.nome + " tiram o dobro de " + lista(vence(e)) + ".").withColor(VERDE & 0xFFFFFF), 210));
-				dica.addAll(font.split(Component.literal("▼ Galetos de " + e.nome + " levam o dobro de " + lista(teme(e)) + ".").withColor(0xFF8A80), 210));
+		// área do esquema: cartão de madeira à esquerda
+		final int ga = h - 37, gl = Math.min(ga, w - 16 - 112), gx = x + 8, gy = y + 29;
+		g.fill(gx, gy, gx + gl, gy + ga, CARTAO);
+		g.renderOutline(gx, gy, gl, ga, 0x40FFEBCC);
+
+		// geometria: R = raio da roda; as curvas de fora vão até "bojo"
+		final float R = Math.max(40, Math.min((ga - 10) / 2.5f, (gl - 12) / 2.2f));
+		final float bojo = R + R_ELEM + 5;
+		final float altura = bojo + R + R_ELEM;
+		final float cx = gx + gl / 2f, cy = gy + (ga - altura) / 2f + bojo;
+		final float[][] pos = new float[6][2];
+		for (int i = 0; i < 6; i++) {
+			final double ang = Math.toRadians(-90 + 60 * i);
+			pos[i][0] = cx + (float) (R * Math.cos(ang));
+			pos[i][1] = cy + (float) (R * Math.sin(ang));
+		}
+		int sob = -1;
+		for (int i = 0; i < 6; i++)
+			if (dist(mx, my, pos[i][0], pos[i][1]) <= R_ELEM)
+				sob = i;
+
+		// setas: todas visíveis; com o mouse num elemento, só as dele acendem
+		final int fundo = CARTAO & 0xFFFFFF | 0xFF000000;
+		for (int i = 0; i < 6; i++)
+			for (Elemento alvo : vence(RODA[i])) {
+				int j = 0;
+				while (RODA[j] != alvo)
+					j++;
+				final boolean dele = sob == i || sob == j;
+				final int base = 0xFF000000 | RODA[i].cor;
+				final int cor = sob < 0 ? misturar(fundo, base, 0.8) : dele ? base : misturar(fundo, base, 0.22);
+				seta(g, pos, i, j, cx, cy, bojo, cor, dele && sob >= 0 ? 2 : 1);
 			}
+
+		// centro: o galo do Galetocraft num disco creme
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite("disco"), Math.round(cx) - 18, Math.round(cy) - 18, 36, 36, 0xFFFFF0D8);
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite("anel"), Math.round(cx) - 18, Math.round(cy) - 18, 36, 36, DOURADO);
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(GaletocraftMod.MOD_ID, "rinha/galo"),
+				Math.round(cx) - 10, Math.round(cy) - 10, 20, 20);
+
+		// círculos dos elementos: disco escuro na cor do elemento, anel claro, ícone e nome
+		for (int i = 0; i < 6; i++) {
+			final Elemento e = RODA[i];
+			final int px = Math.round(pos[i][0]) - 18, py = Math.round(pos[i][1]) - 18;
+			final int cor = 0xFF000000 | e.cor;
+			final boolean apagado = sob >= 0 && sob != i && !vence(RODA[sob]).contains(e) && !teme(RODA[sob]).contains(e);
+			g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite("disco"), px, py, 36, 36, misturar(0xFF2B1B13, cor, apagado ? 0.18 : 0.38));
+			g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite("anel"), px, py, 36, 36, sob == i ? DOURADO : apagado ? misturar(fundo, cor, 0.4) : cor);
+			g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite(spriteElemento(e)), px + 12, py + 6, 12, 12, apagado ? 0xFF8A7A6A : 0xFFFFFFFF);
+			pequeno(g, e.nome, px + 18, py + 21, apagado ? APAGADO : CREME, true);
+		}
+		if (sob >= 0) {
+			final Elemento e = RODA[sob];
+			dica = new ArrayList<>();
+			dica.addAll(font.split(Component.literal(e.nome).withColor(e.cor), 210));
+			dica.addAll(font.split(Component.literal("▲ Golpes de " + e.nome + " tiram o dobro de " + lista(vence(e)) + ".").withColor(VERDE & 0xFFFFFF), 210));
+			dica.addAll(font.split(Component.literal("▼ Galetos de " + e.nome + " levam o dobro de " + lista(teme(e)) + ".").withColor(0xFF8A80), 210));
 		}
 
 		// legenda à direita

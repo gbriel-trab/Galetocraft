@@ -66,6 +66,11 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 			// introdução do Galetário abre sozinha depois do inicial
 			log("tela depois do inicial: " + contexto.computeOnClient(mc -> mc.screen == null ? "nenhuma" : mc.screen.getClass().getSimpleName()));
 			contexto.takeScreenshot("jogabilidade_0c_galetario_comeco");
+			// mouse sobre o Fogo: só as setas dele acendem
+			contexto.getInput().setCursorPos(270, 135);
+			contexto.waitTicks(3);
+			contexto.takeScreenshot("jogabilidade_0d_galetario_fogo");
+			contexto.getInput().setCursorPos(0, 0);
 			contexto.setScreen(() -> null);
 			contexto.waitTicks(5);
 			final int base = servidor.computeOnServer(s -> EquipeTreinador.de(s.getPlayerList().getPlayers().get(0)).total());
