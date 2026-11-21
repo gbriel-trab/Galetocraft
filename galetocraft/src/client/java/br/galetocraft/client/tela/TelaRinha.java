@@ -1143,9 +1143,38 @@ public class TelaRinha extends TelaBase {
 					break;
 			}
 		} else {
-			cy += 4;
-			paragrafo(g, "Os atributos e golpes de um galeto só aparecem depois que ele é seu. Capture-o com a Pena para conhecê-lo melhor!",
-					tx, cy, tw, SUAVE, 0.7f);
+			// golpes que o jogador já viu o selvagem usar nesta Rinha; os outros continuam um mistério
+			final JsonArray vistos = lado.has("golpesVistos") ? lado.getAsJsonArray("golpesVistos") : new JsonArray();
+			final int total = lado.has("totalGolpes") ? lado.get("totalGolpes").getAsInt() : 5;
+			g.fill(tx, cy, tx + tw, cy + 1, BORDA);
+			cy += 3;
+			final String titulo = "Golpes que você já viu";
+			texto(g, titulo, tx, cy, DESTAQUE, 0.8f);
+			final String cont = vistos.size() + " de " + total;
+			texto(g, cont, tx + tw - larguraTexto(cont, 0.65f), cy + 0.5f, SUAVE, 0.65f);
+			cy += 9;
+			for (JsonElement el : vistos) {
+				final JsonObject gp = el.getAsJsonObject();
+				final Elemento e = elemento(gp.get("elemento").getAsString());
+				texto(g, gp.get("nome").getAsString(), tx, cy, e == null ? TEXTO : 0xFF000000 | e.cor, 0.8f);
+				final String info = categoria(gp.get("categoria").getAsString())
+						+ (gp.get("poder").getAsInt() > 0 ? " · Poder " + gp.get("poder").getAsInt() : "") + " · "
+						+ gp.get("energia").getAsInt() + " EN";
+				texto(g, info, tx + tw - larguraTexto(info, 0.65f), cy + 0.5f, SUAVE, 0.65f);
+				cy += 8;
+				cy = paragrafo(g, gp.get("descricao").getAsString(), tx + 4, cy, tw - 4, 0xFFE0CCAE, 0.65f) + 2;
+				if (cy > y + h - 20)
+					break;
+			}
+			for (int i = vistos.size(); i < total && cy <= y + h - 20; i++) {
+				caixa(g, tx, cy, tw, 9, 0x18FFEBCC);
+				texto(g, "???", tx + 4, cy + 1.5f, APAGADO, 0.7f);
+				texto(g, "ainda não usado", tx + tw - larguraTexto("ainda não usado", 0.6f) - 4, cy + 2, APAGADO, 0.6f);
+				cy += 11;
+			}
+			cy += 2;
+			paragrafo(g, vistos.size() < total ? "Ele vai revelando os golpes conforme luta. Atributos e IVs só aparecem depois da captura."
+					: "Você já viu todos os golpes dele! Atributos e IVs só aparecem depois da captura.", tx, cy, tw, SUAVE, 0.65f);
 		}
 	}
 

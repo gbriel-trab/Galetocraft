@@ -156,3 +156,7 @@ A imagem oficial está em `modelos/referencias_jogo/interface_rinha_dono.png`. O
 - títulos SEU GALETO (dourado) e ADVERSÁRIO (crista).
 
 **Para quem está começando:** a primeira Rinha abre o cartão "Bem-vindo à Rinha!", com 3 passos ilustrados (golpe, mira e energia), o lembrete da tecla D e o botão "Vamos lá!". Ele aparece uma vez só e fica lembrado em `config/galetocraft_boas_vindas.txt`.
+
+### Golpes vistos do adversário (21/11)
+
+Na janela Detalhes, a aba "Adversário" lista os golpes que o selvagem já usou nesta Rinha, com a descrição, a categoria, o poder e a energia. Os outros aparecem como "??? · ainda não usado", com a contagem ("2 de 5"). Atributos e IVs continuam escondidos até a captura.

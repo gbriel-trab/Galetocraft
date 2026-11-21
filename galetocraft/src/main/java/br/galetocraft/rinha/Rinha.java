@@ -67,6 +67,8 @@ final class Rinha {
 	private boolean encerrada;
 	private boolean finalizando;
 	private final Deque<String> log = new ArrayDeque<>();
+	/** Golpes do selvagem que o jogador já viu nesta Rinha (na ordem em que apareceram). */
+	private final java.util.LinkedHashSet<Golpe> golpesVistosAdv = new java.util.LinkedHashSet<>();
 	private final RandomSource rnd;
 
 	/** Linha do tempo: estado da tela + efeito no mundo, em ordem. */
@@ -369,6 +371,8 @@ final class Rinha {
 		}
 		if (g.energia() != null)
 			atk.energia -= g.energia();
+		if (!atkMeu)
+			golpesVistosAdv.add(g);
 		final boolean ofensivo = g.causaDano() && ("fisico".equals(g.categoria()) || "magico".equals(g.categoria()));
 		passo(nomeLado(atk, atkMeu) + " usou " + g.nome() + (ofensivo ? " " + Regiao.values()[mira].comPreposicao() : "") + "!", () -> {
 			if (ofensivo)
@@ -828,7 +832,13 @@ final class Rinha {
 		}
 		jm.add("atributos", atrs);
 		o.add("meu", jm);
-		o.add("adv", lado(adv));
+		final JsonObject ja = lado(adv);
+		final JsonArray vistos = new JsonArray();
+		for (Golpe g : golpesVistosAdv)
+			vistos.add(golpeJson(g, adv));
+		ja.add("golpesVistos", vistos);
+		ja.addProperty("totalGolpes", adv.golpes.size());
+		o.add("adv", ja);
 
 		final JsonArray equipe = new JsonArray();
 		for (int i = 0; i < meus.size(); i++) {
@@ -878,6 +888,20 @@ final class Rinha {
 		log.forEach(jl::add);
 		o.add("log", jl);
 		return o;
+	}
+
+	private static JsonObject golpeJson(Golpe g, Combatente dono) {
+		final JsonObject j = new JsonObject();
+		j.addProperty("nome", g.nome());
+		j.addProperty("elemento", g.elemento() == null ? "" : g.elemento().name());
+		j.addProperty("poder", g.poder() == null ? 0 : g.poder());
+		j.addProperty("energia", g.energia() == null ? 0 : g.energia());
+		j.addProperty("categoria", g.categoria() == null ? "suporte" : g.categoria());
+		j.addProperty("descricao", g.descricao() == null ? "" : g.descricao());
+		j.addProperty("estado", g.estado() == null ? "" : g.estado());
+		j.addProperty("chanceEstado", g.chanceEstado() == null ? 0 : g.chanceEstado());
+		j.addProperty("pode", dono.podeUsar(g));
+		return j;
 	}
 
 	private static JsonObject lado(Combatente c) {

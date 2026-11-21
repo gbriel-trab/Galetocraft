@@ -275,6 +275,12 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 					contexto.takeScreenshot(rotulo + "_8_turno1_fim");
 				if (turno == 2 || turno == 3 || turno == 4)
 					contexto.takeScreenshot(rotulo + "_8b_turno" + turno + "_fim");
+				if (turno == 3) {
+					contexto.runOnClient(mc -> ((TelaRinha) mc.screen).abrirDetalhes("adv"));
+					contexto.waitTicks(3);
+					contexto.takeScreenshot(rotulo + "_8c_adversario_golpes_vistos");
+					contexto.runOnClient(mc -> ((TelaRinha) mc.screen).abrirDetalhes(null));
+				}
 			}
 		}
 		contexto.waitTicks(10);
