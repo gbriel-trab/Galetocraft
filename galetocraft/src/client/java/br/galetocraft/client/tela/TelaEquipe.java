@@ -1,0 +1,104 @@
+package br.galetocraft.client.tela;
+
+import java.util.List;
+
+import br.galetocraft.captura.EquipeTreinador;
+import br.galetocraft.dados.DadosGaletocraft;
+import br.galetocraft.dados.Especie;
+import br.galetocraft.galo.Individuo;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.network.chat.Component;
+
+/**
+ * Tela da Equipe (tecla G): os galetos que o treinador carrega (até 5), cada um com o modelo 3D.
+ * Clicar num galeto abre a ficha completa dele ({@link TelaGaleto}). Só mostra galetos já capturados.
+ */
+public class TelaEquipe extends TelaBase {
+	private static final int CARTAO_L = 58, CARTAO_A = 100, ESPACO = 6, MARGEM = 12;
+	private static final int LARGURA = MARGEM * 2 + CARTAO_L * EquipeTreinador.VAGAS_EQUIPE + ESPACO * (EquipeTreinador.VAGAS_EQUIPE - 1);
+	private static final int ALTURA = 156;
+
+	private int x0, y0;
+
+	public TelaEquipe() {
+		super(Component.literal("Equipe"));
+	}
+
+	private EquipeTreinador equipe() {
+		return minecraft == null || minecraft.player == null ? EquipeTreinador.VAZIA
+				: minecraft.player.getAttachedOrElse(EquipeTreinador.TIPO, EquipeTreinador.VAZIA);
+	}
+
+	@Override
+	protected void init() {
+		x0 = (width - LARGURA) / 2;
+		y0 = (height - ALTURA) / 2;
+	}
+
+	private int cartaoX(int i) {
+		return x0 + MARGEM + i * (CARTAO_L + ESPACO);
+	}
+
+	private int cartaoY() {
+		return y0 + 26;
+	}
+
+	private int cartaoSobMouse(double mx, double my) {
+		for (int i = 0; i < EquipeTreinador.VAGAS_EQUIPE; i++)
+			if (mx >= cartaoX(i) && mx < cartaoX(i) + CARTAO_L && my >= cartaoY() && my < cartaoY() + CARTAO_A)
+				return i;
+		return -1;
+	}
+
+	@Override
+	public void render(GuiGraphics g, int mx, int my, float tick) {
+		super.render(g, mx, my, tick);
+		painel(g, x0, y0, LARGURA, ALTURA);
+		g.drawString(font, "Equipe", x0 + MARGEM, y0 + 10, OURO, false);
+
+		final EquipeTreinador eq = equipe();
+		final List<EquipeTreinador.Guardado> lista = eq.equipe();
+		final String contagem = lista.size() + "/" + EquipeTreinador.VAGAS_EQUIPE;
+		g.drawString(font, contagem, x0 + LARGURA - MARGEM - font.width(contagem), y0 + 10, CINZA, false);
+
+		final int sob = cartaoSobMouse(mx, my);
+		for (int i = 0; i < EquipeTreinador.VAGAS_EQUIPE; i++) {
+			final int x = cartaoX(i), y = cartaoY();
+			final boolean ocupado = i < lista.size();
+			g.fill(x, y, x + CARTAO_L, y + CARTAO_A, ocupado && i == sob ? COR_CARTAO_SOBRE : COR_CARTAO);
+			g.renderOutline(x, y, CARTAO_L, CARTAO_A, ocupado && i == sob ? COR_BORDA : COR_BORDA_FRACA);
+			if (!ocupado) {
+				g.drawCenteredString(font, "vazio", x + CARTAO_L / 2, y + CARTAO_A / 2 - 4, CINZA_ESCURO);
+				continue;
+			}
+			final EquipeTreinador.Guardado gd = lista.get(i);
+			final Especie esp = DadosGaletocraft.get().especie(gd.especie());
+			final Individuo ind = gd.individuo();
+			modelo(g, gd.especie(), x + 2, y + 2, x + CARTAO_L - 2, y + CARTAO_A - 26, mx, my);
+			final String nome = esp == null ? gd.especie() : esp.nome();
+			g.drawCenteredString(font, nome, x + CARTAO_L / 2, y + CARTAO_A - 22, BRANCO);
+			g.drawCenteredString(font, ind.sexo().simbolo + " Nv. " + ind.nivel(), x + CARTAO_L / 2, y + CARTAO_A - 11,
+					ind.sexo() == Individuo.Sexo.MACHO ? 0xFF6EC8FF : 0xFFFF8AD8);
+		}
+
+		final String rodape = lista.isEmpty() ? "Capture galetos com a Pena de Captura"
+				: "Clique num galeto para ver tudo sobre ele";
+		g.drawString(font, rodape, x0 + MARGEM, y0 + ALTURA - 16, CINZA, false);
+		if (!eq.reservas().isEmpty()) {
+			final String r = "Reservas: " + eq.reservas().size();
+			g.drawString(font, r, x0 + LARGURA - MARGEM - font.width(r), y0 + ALTURA - 16, CINZA, false);
+		}
+	}
+
+	@Override
+	public boolean mouseClicked(MouseButtonEvent evento, boolean duplo) {
+		final int i = cartaoSobMouse(evento.x(), evento.y());
+		final List<EquipeTreinador.Guardado> lista = equipe().equipe();
+		if (i >= 0 && i < lista.size() && minecraft != null) {
+			minecraft.setScreen(new TelaGaleto(this, lista.get(i)));
+			return true;
+		}
+		return super.mouseClicked(evento, duplo);
+	}
+}

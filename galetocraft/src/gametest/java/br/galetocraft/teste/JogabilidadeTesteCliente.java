@@ -5,14 +5,14 @@ import java.util.List;
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.captura.PenaCapturaItem;
 import br.galetocraft.entidade.GaloEntity;
-import br.galetocraft.galo.Ficha;
+import br.galetocraft.client.tela.TelaEquipe;
+import br.galetocraft.client.tela.TelaGaleto;
 import br.galetocraft.registro.ModEntidades;
 import br.galetocraft.registro.ModItens;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
@@ -75,18 +75,10 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 			servidor.runCommand("tp @p 0 -60 -4 0 10");
 			servidor.runCommand("summon galetocraft:pirococo 0 -60 3 {Rotation:[180f,0f],NoAI:1b}");
 			contexto.waitTicks(10);
-			servidor.runOnServer(s -> {
-				final ServerPlayer p = s.getPlayerList().getPlayers().get(0);
-				final GaloEntity g = p.level().getEntitiesOfClass(GaloEntity.class, p.getBoundingBox().inflate(20)).get(0);
-				for (Component c : Ficha.linhas(g.dadosEspecie(), g.individuo()))
-					log("ficha: " + c.getString());
-				for (Component c : Ficha.linhas(g.dadosEspecie(), g.individuo()))
-					p.displayClientMessage(c, false);
-			});
 			servidor.runCommand("item replace entity @p weapon.mainhand with galetocraft:pena_captura");
 			contexto.waitTicks(20);
 			mundo.getClientWorld().waitForChunksRender();
-			contexto.takeScreenshot("jogabilidade_1_ficha_e_pena");
+			contexto.takeScreenshot("jogabilidade_1_pena");
 
 			// 4) Captura de verdade: botão direito mirando no Pirococó (a 7 blocos) até dar certo
 			int tentativas = 0;
@@ -128,6 +120,31 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 			log("Cocórrego: " + t2 + " tentativa(s); total=" + servidor.computeOnServer(
 					s -> EquipeTreinador.de(s.getPlayerList().getPlayers().get(0)).total()));
 			log("tipos registrados: pirococo + " + ModEntidades.GALOS.size() + " galos");
+
+			// 7) Esporocó e a tela da Equipe (tecla G) com a ficha de cada galeto
+			servidor.runCommand("summon galetocraft:esporoco 0 -60 3 {Rotation:[180f,0f],NoAI:1b}");
+			contexto.waitTicks(10);
+			int t3 = 0;
+			while (t3 < 60 && servidor.computeOnServer(s -> EquipeTreinador.de(s.getPlayerList().getPlayers().get(0)).total()) < 3) {
+				contexto.getInput().pressKey(o -> o.keyUse);
+				t3++;
+				contexto.waitTicks(3);
+			}
+			log("Esporocó: " + t3 + " tentativa(s)");
+			contexto.waitTicks(10);
+			contexto.getInput().pressKey(br.galetocraft.client.GaletocraftClient.TECLA_EQUIPE);
+			contexto.waitTicks(10);
+			log("tela aberta pela tecla G: " + contexto.computeOnClient(mc -> mc.screen == null ? "nenhuma" : mc.screen.getClass().getSimpleName()));
+			contexto.takeScreenshot("jogabilidade_5_tela_equipe");
+			final int n = contexto.computeOnClient(mc -> mc.player.getAttachedOrElse(EquipeTreinador.TIPO, EquipeTreinador.VAZIA).equipe().size());
+			log("equipe no cliente: " + n);
+			for (int i = 0; i < n; i++) {
+				final int k = i;
+				contexto.setScreen(() -> new TelaGaleto(new TelaEquipe(), net.minecraft.client.Minecraft.getInstance().player
+						.getAttachedOrElse(EquipeTreinador.TIPO, EquipeTreinador.VAZIA).equipe().get(k)));
+				contexto.waitTicks(5);
+				contexto.takeScreenshot("jogabilidade_6_ficha_" + i);
+			}
 		}
 	}
 }

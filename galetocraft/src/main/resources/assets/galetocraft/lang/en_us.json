@@ -25,5 +25,7 @@
   "item.galetocraft.renacoco_spawn_egg": "Renacoco Spawn Egg",
   "entity.galetocraft.cocorrego": "Cocorrego",
   "item.galetocraft.cocorrego_spawn_egg": "Cocorrego Spawn Egg",
-  "item.galetocraft.pena_captura": "Capture Feather"
+  "item.galetocraft.pena_captura": "Capture Feather",
+  "key.galetocraft.equipe": "Galeto Team",
+  "key.category.galetocraft.galetocraft": "Galetocraft"
 }

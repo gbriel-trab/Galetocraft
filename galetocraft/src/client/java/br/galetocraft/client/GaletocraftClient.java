@@ -1,6 +1,14 @@
 package br.galetocraft.client;
 
+import br.galetocraft.GaletocraftMod;
+import br.galetocraft.client.tela.TelaBase;
+import br.galetocraft.client.tela.TelaEquipe;
 import br.galetocraft.entidade.GaloEntity;
+import com.mojang.blaze3d.platform.InputConstants;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.minecraft.client.KeyMapping;
 import br.galetocraft.registro.ModEntidades;
 import net.fabricmc.api.ClientModInitializer;
 import net.minecraft.client.renderer.entity.EntityRenderers;
@@ -8,8 +16,20 @@ import net.minecraft.world.entity.EntityType;
 
 /** Ponto de entrada do lado do cliente: registra como as criaturas são desenhadas. */
 public class GaletocraftClient implements ClientModInitializer {
+	/** Tecla G: abre a tela da Equipe (os galetos capturados que o jogador carrega). */
+	public static final KeyMapping TECLA_EQUIPE = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+			"key.galetocraft.equipe", InputConstants.Type.KEYSYM, InputConstants.KEY_G,
+			KeyMapping.Category.register(GaletocraftMod.id("galetocraft"))));
+
 	@Override
 	public void onInitializeClient() {
+		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+			while (TECLA_EQUIPE.consumeClick())
+				if (mc.player != null && mc.screen == null)
+					mc.setScreen(new TelaEquipe());
+		});
+		ClientPlayConnectionEvents.DISCONNECT.register((conexao, mc) -> TelaBase.limparModelos());
+
 		EntityRenderers.register(ModEntidades.PIROCOCO, PirococoRenderer::new);
 
 		for (EntityType<GaloEntity> tipo : ModEntidades.GALOS) {

@@ -2,15 +2,11 @@ package br.galetocraft.entidade;
 
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
-import br.galetocraft.galo.Ficha;
 import br.galetocraft.galo.Individuo;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.DifficultyInstance;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.SpawnGroupData;
@@ -45,7 +41,7 @@ import software.bernie.geckolib.util.GeckoLibUtil;
  * Comportamento: neutro, passeia e olha os jogadores, revida quando é atacado.
  * <p>
  * Cada galo é um {@link Individuo} (nível, sexo, IVs) da espécie do banco vigente ({@link DadosGaletocraft}).
- * Shift + clique direito com a mão vazia mostra a ficha dele no chat.
+ * Os dados dele (status, IVs, golpes) só aparecem para o treinador depois de capturado, na tela da Equipe.
  */
 public class GaloEntity extends PathfinderMob implements GeoEntity {
 	private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
@@ -97,20 +93,6 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	protected void readAdditionalSaveData(ValueInput entrada) {
 		super.readAdditionalSaveData(entrada);
 		entrada.child("galeto").map(Individuo::ler).ifPresent(ind -> this.individuo = ind);
-	}
-
-	@Override
-	protected InteractionResult mobInteract(Player jogador, InteractionHand mao) {
-		if (mao == InteractionHand.MAIN_HAND && jogador.isSecondaryUseActive() && jogador.getItemInHand(mao).isEmpty()) {
-			final Especie esp = dadosEspecie();
-			if (esp == null)
-				return InteractionResult.PASS;
-			if (!level().isClientSide())
-				for (Component linha : Ficha.linhas(esp, individuo()))
-					jogador.displayClientMessage(linha, false);
-			return InteractionResult.SUCCESS;
-		}
-		return super.mobInteract(jogador, mao);
 	}
 
 	@Override

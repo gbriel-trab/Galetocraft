@@ -10,6 +10,8 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.galo.Individuo;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.world.entity.player.Player;
@@ -17,7 +19,7 @@ import net.minecraft.world.entity.player.Player;
 /**
  * Os Cocorídeos de um treinador (regras v1254/v1255): equipe principal de até 5 e reservas sem limite.
  * Toda captura entra na equipe se houver vaga; senão vai para as reservas. Nenhum é perdido.
- * Fica salva no jogador (e continua com ele ao morrer).
+ * Fica salva no jogador (e continua com ele ao morrer) e é enviada só para ele, para a tela da Equipe.
  */
 public record EquipeTreinador(List<Guardado> equipe, List<Guardado> reservas, boolean recebeuPena) {
 	public static final int VAGAS_EQUIPE = 5;
@@ -41,7 +43,9 @@ public record EquipeTreinador(List<Guardado> equipe, List<Guardado> reservas, bo
 
 	public static final AttachmentType<EquipeTreinador> TIPO = AttachmentRegistry.create(
 			GaletocraftMod.id("equipe_treinador"),
-			b -> b.persistent(CODEC).initializer(() -> VAZIA).copyOnDeath());
+			b -> b.persistent(CODEC).initializer(() -> VAZIA).copyOnDeath()
+					// só o próprio jogador recebe a equipe dele (para a tela da Equipe)
+					.syncWith(ByteBufCodecs.fromCodec(CODEC), AttachmentSyncPredicate.targetOnly()));
 
 	public static EquipeTreinador de(Player jogador) {
 		return jogador.getAttachedOrCreate(TIPO);
