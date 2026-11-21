@@ -16,7 +16,6 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
@@ -450,7 +449,7 @@ public class TelaRinha extends TelaBase {
 			dica(g, mx, my, tx, cy - 1, tw, 4, "Experiência", "Vencer Rinhas dá XP para os galetos que entraram em campo.");
 		}
 
-		// equipe (bolinhas)
+		// equipe: ícone oficial de cada galeto (sem ícone, bolinha na cor do elemento)
 		final int n = Math.max(3, equipe.size());
 		for (int i = 0; i < n; i++) {
 			final int ix = x - 15, iy = y + 2 + i * 14;
@@ -458,12 +457,11 @@ public class TelaRinha extends TelaBase {
 			if (i >= equipe.size())
 				continue;
 			final JsonObject m = equipe.get(i).getAsJsonObject();
-			final var item = BuiltInRegistries.ITEM.getValue(GaletocraftMod.id(m.get("especie").getAsString() + "_spawn_egg"));
-			g.pose().pushMatrix();
-			g.pose().translate(ix + 1, iy + 1);
-			g.pose().scale(0.625f, 0.625f);
-			g.renderItem(new ItemStack(item), 0, 0);
-			g.pose().popMatrix();
+			if (!icone(g, m.get("especie").getAsString(), ix, iy, 12)) {
+				final JsonArray elsM = m.has("elementos") ? m.getAsJsonArray("elementos") : null;
+				final Elemento eM = elsM == null || elsM.isEmpty() ? null : elemento(elsM.get(0).getAsString());
+				caixa(g, ix + 3, iy + 3, 6, 6, eM == null ? DESTAQUE : 0xFF000000 | eM.cor);
+			}
 			if (m.get("hp").getAsInt() <= 0) {
 				caixa(g, ix, iy, 12, 12, 0xB0000000);
 				texto(g, "✕", ix + 3, iy + 2, VERMELHO, 1f);
@@ -754,10 +752,8 @@ public class TelaRinha extends TelaBase {
 			contorno(g, bx, by, bw, bh, s ? AMARELO : ativo ? 0x60FFC23D : 0x30FFEBCC);
 			final String espM = m.get("especie").getAsString();
 			final int li = Math.min(18, bh - 4);
-			if (!icone(g, espM, bx + 2, by + (bh - li) / 2, li)) {
-				final var item = BuiltInRegistries.ITEM.getValue(GaletocraftMod.id(espM + "_spawn_egg"));
-				g.renderItem(new ItemStack(item), bx + 3, by + (bh - 16) / 2);
-			}
+			if (!icone(g, espM, bx + 2, by + (bh - li) / 2, li))
+				texto(g, "?", bx + 8, by + (bh - 7) / 2f, SUAVE, 1f);
 			texto(g, m.get("nome").getAsString(), bx + 22, by + 3, vivo ? TEXTO : APAGADO, 0.8f);
 			texto(g, ativo ? "em campo" : !vivo ? "derrotado" : "Nv " + m.get("nivel").getAsInt(), bx + bw - 4
 					- larguraTexto(ativo ? "em campo" : !vivo ? "derrotado" : "Nv " + m.get("nivel").getAsInt(), 0.6f), by + 4, SUAVE, 0.6f);
