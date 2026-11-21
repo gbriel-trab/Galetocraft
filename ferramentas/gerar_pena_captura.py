@@ -47,7 +47,11 @@ def recortar(ficha, x0, x1):
                         visto[ny][nx] = True
                         fila.append((nx, ny))
             borda = any(cx in (0, w - 1) or cy in (0, h - 1) for cx, cy in comp)
-            if borda or len(comp) > 60:
+            # vão interno (laço dos níveis 4 e 5): grande e com a cor média igual à do fundo;
+            # as listras creme da pena 1 são parecidas, mas a média delas fica mais longe
+            media = [sum(sub.getpixel(c)[i] for c in comp) / len(comp) for i in range(3)]
+            vao = len(comp) > 60 and sum((m - f) ** 2 for m, f in zip(media, FUNDO)) < 8 * 8
+            if borda or vao:
                 for cx, cy in comp:
                     alfa[cy][cx] = 0
     rgba = sub.convert("RGBA")
@@ -209,6 +213,26 @@ def paleta_final(img, classes, n_pena):
     return img
 
 
+def descascar(img, camadas=1):
+    """Tira o contorno preto que veio da ficha (fica grosso depois da redução), camada por camada,
+    para o contorno final ter só 1 pixel."""
+    w, h = img.size
+    p = img.load()
+    for _ in range(camadas):
+        tirar = []
+        for y in range(h):
+            for x in range(w):
+                r, g, b, a = p[x, y]
+                if not a or max(r, g, b) > 48:  # só o preto do contorno; tons escuros da pena ficam
+                    continue
+                if any(not (0 <= x + dx < w and 0 <= y + dy < h) or not p[x + dx, y + dy][3]
+                       for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+                    tirar.append((x, y))
+        for xy in tirar:
+            p[xy] = (0, 0, 0, 0)
+    return img
+
+
 def contornar(img):
     """Contorno escuro de 1 pixel só por FORA da silhueta (o vão do laço fica aberto)."""
     w, h = img.size
@@ -249,7 +273,7 @@ def main():
         img = paleta_final(img, classes, 6)
         carimbar_rubi(img, classes, centro)
         desenhar_haste(img, classes, haste)
-        img = contornar(img)
+        img = contornar(descascar(img))
         destino = SAIDA / f"pena_captura_{n}.png"
         img.save(destino)
         print(destino.relative_to(RAIZ), spr.size, "->", img.size)
