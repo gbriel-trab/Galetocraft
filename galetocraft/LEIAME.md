@@ -45,12 +45,12 @@ Para abrir o jogo de teste já com o mod: `gradlew runClient`.
 | Nome no jogo | `src/main/resources/assets/galetocraft/lang/pt_br.json` |
 
 ## Atualizar o modelo
-O modelo é gerado pelo script `../ferramentas/pirococo6.py` e convertido para o GeckoLib por
-`../ferramentas/exportar_geckolib.py`. Depois de mudar o `pirococo6.py`, rode (na pasta `galopiru`):
-
-```
-python ferramentas/exportar_geckolib.py galetocraft/src/main/resources/assets/galetocraft
-```
+O Pirococó oficial é a r22 (aprovada em 20/11/2026), gerada no Blockbench pelos scripts de
+`../modelos/pirococo/oficial/blockbench/` — o passo a passo está em `../modelos/pirococo/oficial/LEIA-ME.md`.
+Os 4 arquivos de `../modelos/pirococo/oficial/` (`.geo.json`, `.png`, `_glowmask.png`, `.animation.json`)
+são copiados para as pastas da tabela acima; a altura do desenho (52,2 unidades) dá a escala 32/52,2 em
+`PirococoRenderer.java`. Os geradores antigos (`pirococo6.py`, `exportar_geckolib.py`) foram apagados com as
+versões anteriores, a pedido do dono.
 
 Também dá para editar direto no **Blockbench** (com o plugin *GeckoLib Animation Utils*): abra o
 `pirococo.geo.json`, ajuste e exporte por cima do mesmo arquivo. As animações também podem ser

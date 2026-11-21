@@ -24,10 +24,10 @@ public final class ModEntidades {
 	private static final Map<EntityType<GaloEntity>, AttributeSupplier.Builder> ATRIBUTOS = new LinkedHashMap<>();
 	private static final List<EntityType<GaloEntity>> LISTA = new ArrayList<>();
 
-	/** #001 Pirococó: o galo-fênix das chamas (~2,45 blocos de altura, bem mais alto que um jogador; imune a fogo). */
+	/** #001 Pirococó: o galo-fênix das chamas (2 blocos de altura, um pouco mais alto que um jogador; imune a fogo). */
 	public static final EntityType<PirococoEntity> PIROCOCO = registrar("pirococo",
 			EntityType.Builder.of(PirococoEntity::new, MobCategory.CREATURE)
-					.sized(1.2f, 2.8f)
+					.sized(0.85f, 2.0f)
 					.fireImmune());
 
 	// Espécies com modelo próprio e comportamento de galo genérico (GaloEntity).
