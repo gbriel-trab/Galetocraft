@@ -21,7 +21,7 @@ import net.minecraft.util.FormattedCharSequence;
 /**
  * Galetário (tecla H): o "livro" dos galetos. Primeira versão (21/11) com duas abas:
  * <ul>
- * <li><b>Começo</b> (introdução): os 6 elementos, contra quem cada um vence e de quem ele tem medo, e a lição
+ * <li><b>Começo</b> (introdução): o guia de vantagens elementais (arte do dono, setas = ×2), a legenda e a lição
  * principal da Rinha: com vantagem de elemento um golpe forte decide a luta, então em desvantagem se troca de
  * galeto (decisão do dono, 21/11). Abre sozinha depois da escolha do inicial.</li>
  * <li><b>Espécies</b>: as 23 vagas numeradas. Só o que já foi capturado mostra modelo e nome (status só depois
@@ -31,7 +31,7 @@ import net.minecraft.util.FormattedCharSequence;
  */
 public class TelaGaletario extends TelaBase {
 	private static final int DOURADO = 0xFFFFC23D, CREME = 0xFFFFF4E0, TAN = 0xFFDCC3A0, APAGADO = 0xFF85705C,
-			CARTAO = 0xF03A2518, CARTAO_SOBRE = 0xF0563721, VERDE = 0xFF7BCB45, RUBI = 0xFFE8413A, MADEIRA = 0xFF2B1B13;
+			CARTAO = 0xF03A2518, CARTAO_SOBRE = 0xF0563721, VERDE = 0xFF7BCB45, MADEIRA = 0xFF2B1B13;
 	/** Os 6 elementos da matriz (o Nexo é exclusivo do #023 e não entra na introdução). */
 	private static final Elemento[] ELEMENTOS = { Elemento.FOGO, Elemento.AGUA, Elemento.PLANTA, Elemento.TERRA, Elemento.AR,
 			Elemento.ELETRICO };
@@ -83,7 +83,7 @@ public class TelaGaletario extends TelaBase {
 	public void render(GuiGraphics g, int mx, int my, float tick) {
 		super.render(g, mx, my, tick);
 		areas.clear();
-		final int w = Math.min(width - 20, 340), h = Math.min(height - 16, 236);
+		final int w = Math.min(width - 20, 360), h = Math.min(height - 16, 236);
 		final int x = (width - w) / 2, y = (height - h) / 2;
 		painel(g, x, y, w, h);
 
@@ -140,25 +140,24 @@ public class TelaGaletario extends TelaBase {
 		return sb.toString();
 	}
 
-	private void comeco(GuiGraphics g, int x, int y, int w, int h, int mx, int my) {
-		final String chamada = "Cada elemento vence dois e teme dois";
-		g.drawString(font, chamada, x + (w - font.width(chamada)) / 2, y + 30, CREME, true);
+	/** Guia de vantagens elementais (arte do dono, ferramentas/gerar_guia_elementos.py): textura e tamanho. */
+	private static final Identifier GUIA = GaletocraftMod.id("textures/gui/guia_elementos.png");
+	private static final int GUIA_L = 1024, GUIA_A = 946;
+	/** Centro de cada círculo de elemento no guia (pixels da textura), na ordem de ELEMENTOS, e o raio. */
+	private static final int[][] CENTRO_GUIA = { { 512, 152 }, { 230, 640 }, { 793, 640 }, { 230, 314 }, { 793, 314 }, { 512, 802 } };
+	private static final int RAIO_GUIA = 70;
 
-		// 6 cartões de elemento (3 × 2)
-		final int esp = 5, topo = y + 43, cw = (w - 16 - 2 * esp) / 3, ch = 46;
+	private void comeco(GuiGraphics g, int x, int y, int w, int h, int mx, int my) {
 		List<FormattedCharSequence> dica = null;
+
+		// o círculo dos elementos: siga a seta, quem ela aponta leva o dobro
+		final int ga = h - 37, gl = Math.round(ga * (float) GUIA_L / GUIA_A), gx = x + 8, gy = y + 29;
+		g.blit(RenderPipelines.GUI_TEXTURED, GUIA, gx, gy, 0, 0, gl, ga, GUIA_L, GUIA_A, GUIA_L, GUIA_A);
+		final float esc = ga / (float) GUIA_A;
 		for (int i = 0; i < ELEMENTOS.length; i++) {
-			final Elemento e = ELEMENTOS[i];
-			final int cor = 0xFF000000 | e.cor;
-			final int cx = x + 8 + (i % 3) * (cw + esp), cy = topo + (i / 3) * (ch + esp);
-			final boolean s = mx >= cx && mx < cx + cw && my >= cy && my < cy + ch;
-			g.fill(cx, cy, cx + cw, cy + ch, s ? CARTAO_SOBRE : CARTAO);
-			g.renderOutline(cx, cy, cw, ch, s ? cor : 0x40FFEBCC);
-			g.fill(cx + 1, cy + 1, cx + 4, cy + ch - 1, cor);
-			g.drawString(font, e.nome, cx + 9, cy + 5, cor, true);
-			linhaChips(g, "▲", VERDE, vence(e), cx + 9, cy + 19);
-			linhaChips(g, "▼", RUBI, teme(e), cx + 9, cy + 32);
-			if (s) {
+			final float cx = gx + CENTRO_GUIA[i][0] * esc, cy = gy + CENTRO_GUIA[i][1] * esc, r = RAIO_GUIA * esc;
+			if ((mx - cx) * (mx - cx) + (my - cy) * (my - cy) <= r * r) {
+				final Elemento e = ELEMENTOS[i];
 				dica = new ArrayList<>();
 				dica.addAll(font.split(Component.literal(e.nome).withColor(e.cor), 210));
 				dica.addAll(font.split(Component.literal("▲ Golpes de " + e.nome + " tiram o dobro de " + lista(vence(e)) + ".").withColor(VERDE & 0xFFFFFF), 210));
@@ -166,53 +165,66 @@ public class TelaGaletario extends TelaBase {
 			}
 		}
 
-		// 3 quadros da lição: ×2, ×½ e a troca
-		final int qy = topo + 2 * ch + esp + 8, qh = y + h - 10 - qy, qw = (w - 16 - 2 * esp) / 3;
-		final String[][] quadros = {
-				{ "×2", "Super eficaz", "Golpe do elemento que vence: o dano dobra. Um golpe forte assim pode decidir a Rinha de uma vez." },
-				{ "÷2", "Pouco eficaz", "Golpe contra quem resiste: o dano cai pela metade. Melhor usar outro golpe ou outro galeto." },
-				{ "⇄", "Em desvantagem? Troque!", "Se o rival vence o seu elemento, abra GALETOS na Rinha e chame um companheiro que resista a ele." } };
-		final int[] cores = { VERDE, TAN, DOURADO };
-		for (int i = 0; i < 3; i++) {
-			final int qx = x + 8 + i * (qw + esp);
-			final boolean s = mx >= qx && mx < qx + qw && my >= qy && my < qy + qh;
-			final boolean licao = i == 2;
-			g.fill(qx, qy, qx + qw, qy + qh, licao ? (s ? 0xF07A5A1E : 0xF06A4A1A) : s ? CARTAO_SOBRE : CARTAO);
-			g.renderOutline(qx, qy, qw, qh, licao ? DOURADO : s ? cores[i] : 0x40FFEBCC);
-			g.pose().pushMatrix();
-			g.pose().translate(qx + 8, qy + (qh - 16) / 2f);
-			g.pose().scale(2f, 2f);
-			g.drawString(font, quadros[i][0], 0, 0, cores[i], true);
-			g.pose().popMatrix();
-			final int tx = qx + 8 + font.width(quadros[i][0]) * 2 + 6, tw = qx + qw - 4 - tx;
-			final List<FormattedCharSequence> linhas = font.split(Component.literal(quadros[i][1]), Math.max(20, tw));
-			int ty = qy + (qh - linhas.size() * 10) / 2 + 1;
-			for (FormattedCharSequence l : linhas) {
-				g.drawString(font, l, tx, ty, licao ? 0xFFFFF0C0 : CREME, false);
-				ty += 10;
-			}
-			if (s)
-				dica = font.split(Component.literal(quadros[i][2]), 210);
+		// legenda à direita
+		final int lx = gx + gl + 8, lw = x + w - 8 - lx;
+		int ly = y + 31;
+		for (FormattedCharSequence l : font.split(Component.literal("Vantagens elementais"), lw)) {
+			g.drawString(font, l, lx, ly, DOURADO, true);
+			ly += 10;
 		}
+		pequeno(g, "Siga as setas", lx, ly + 1, TAN, false);
+		ly += 14;
+		final String[][] legenda = { { "2×", "na direção da seta" }, { "0,5×", "no sentido inverso" }, { "1×", "iguais ou sem ligação" } };
+		final int[] cores = { VERDE, 0xFFE8735A, TAN };
+		final String[] dicas = { "A seta aponta para quem leva o dobro: um golpe forte assim pode decidir a Rinha de uma vez.",
+				"Atacar contra a seta tira só metade. Melhor usar outro golpe ou outro galeto.",
+				"Mesmo elemento ou sem seta entre eles: dano normal." };
+		for (int i = 0; i < legenda.length; i++) {
+			final int top = ly;
+			g.pose().pushMatrix();
+			g.pose().translate(lx, ly);
+			g.pose().scale(1.5f, 1.5f);
+			g.drawString(font, legenda[i][0], 0, 0, cores[i], true);
+			g.pose().popMatrix();
+			ly += 14;
+			for (FormattedCharSequence l : font.split(Component.literal(legenda[i][1]), Math.max(20, (int) (lw / 0.75f)))) {
+				pequenoSeq(g, l, lx, ly, CREME);
+				ly += 8;
+			}
+			ly += 5;
+			if (mx >= lx && mx < lx + lw && my >= top && my < ly)
+				dica = font.split(Component.literal(dicas[i]), 210);
+		}
+
+		// a lição: em desvantagem, troque
+		final int qy = Math.max(ly + 2, y + h - 8 - 40), qh = y + h - 8 - qy;
+		final boolean s = mx >= lx && mx < lx + lw && my >= qy && my < qy + qh;
+		g.fill(lx, qy, lx + lw, qy + qh, s ? 0xF07A5A1E : 0xF06A4A1A);
+		g.renderOutline(lx, qy, lw, qh, DOURADO);
+		g.pose().pushMatrix();
+		g.pose().translate(lx + 5, qy + (qh - 16) / 2f);
+		g.pose().scale(2f, 2f);
+		g.drawString(font, "⇄", 0, 0, DOURADO, true);
+		g.pose().popMatrix();
+		final List<FormattedCharSequence> linhas = font.split(Component.literal("Em desvantagem? Troque!"), Math.max(20, lw - 26));
+		int ty = qy + (qh - linhas.size() * 10) / 2 + 1;
+		for (FormattedCharSequence l : linhas) {
+			g.drawString(font, l, lx + 23, ty, 0xFFFFF0C0, false);
+			ty += 10;
+		}
+		if (s)
+			dica = font.split(Component.literal("Se o rival vence o seu elemento, abra GALETOS na Rinha e chame um companheiro que resista a ele."), 210);
 		if (dica != null)
 			g.setTooltipForNextFrame(font, dica, mx, my);
 	}
 
-	/** Um ícone (▲/▼) seguido das etiquetas coloridas dos elementos. */
-	private void linhaChips(GuiGraphics g, String icone, int corIcone, List<Elemento> els, int x, int y) {
-		g.drawString(font, icone, x, y, corIcone, false);
-		int cx = x + font.width(icone) + 3;
-		final float esc = 0.75f;
-		for (Elemento e : els) {
-			final int cw = (int) Math.ceil(font.width(e.nome) * esc) + 6;
-			g.fill(cx, y - 1, cx + cw, y + 9, 0x50000000 | e.cor);
-			g.pose().pushMatrix();
-			g.pose().translate(cx + 3, y + 1.5f);
-			g.pose().scale(esc, esc);
-			g.drawString(font, e.nome, 0, 0, 0xFF000000 | e.cor, false);
-			g.pose().popMatrix();
-			cx += cw + 3;
-		}
+	/** Uma linha já quebrada em 75%. */
+	private void pequenoSeq(GuiGraphics g, FormattedCharSequence s, int x, int y, int cor) {
+		g.pose().pushMatrix();
+		g.pose().translate(x, y);
+		g.pose().scale(0.75f, 0.75f);
+		g.drawString(font, s, 0, 0, cor, false);
+		g.pose().popMatrix();
 	}
 
 	// ---------------------------------------------------------------- aba Espécies
