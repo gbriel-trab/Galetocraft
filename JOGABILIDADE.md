@@ -137,3 +137,22 @@ A imagem oficial está em `modelos/referencias_jogo/interface_rinha_dono.png`. O
 - **Troca:** o galeto mantém metade da pressão e perde a ruptura.
 
 **Interpretação:** o banco chama a precisão de cada região de `hit_multiplier`. Tratei como chance de acertar a região mirada; se errar, a mensagem é "Errou a mira".
+
+### Identidade visual "Terreiro" (21/11, pedido do dono: "mais colorido, com a identidade do mod", sem o azul)
+
+**Paleta:** a mesma nas três telas (Rinha, Equipe e Ficha).
+- **Fundos:** madeira de galinheiro, marrom quente.
+- **Textos:** creme de casca de ovo.
+- **Destaques e seleções:** dourado do bico.
+- **Ataque, HP baixo e adversário:** vermelho da crista.
+- **ITENS e XP:** rubi da Pena de Captura.
+- **HP:** verde do capim.
+- **Energia:** laranja de milho.
+- **Silhueta da mira:** tons de pena.
+
+**Toques de identidade:**
+- um brilho quente no alto dos cartões;
+- o galo ao lado do turno;
+- títulos SEU GALETO (dourado) e ADVERSÁRIO (crista).
+
+**Para quem está começando:** a primeira Rinha abre o cartão "Bem-vindo à Rinha!", com 3 passos ilustrados (golpe, mira e energia), o lembrete da tecla D e o botão "Vamos lá!". Ele aparece uma vez só e fica lembrado em `config/galetocraft_boas_vindas.txt`.

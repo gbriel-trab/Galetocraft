@@ -114,7 +114,7 @@ public class TelaGaleto extends TelaBase {
 			xpTxt = "XP " + (ind.xp() - ini) + " / " + (fim - ini);
 		}
 		g.drawString(font, xpTxt, dx + dl - font.width(xpTxt), y, CINZA, false);
-		barra(g, dx, y + 11, dl, 3, fracao, 0xFF6EE06E);
+		barra(g, dx, y + 11, dl, 3, fracao, 0xFF7BCB45);
 
 		// atributos
 		y += 22;
@@ -126,7 +126,7 @@ public class TelaGaleto extends TelaBase {
 			g.drawString(font, a.sigla, dx, y, BRANCO, false);
 			final String v = String.valueOf(valor);
 			g.drawString(font, v, dx + 46 - font.width(v), y, BRANCO, false);
-			barra(g, dx + 52, y + 2, dl - 52 - 24, 4, valor / ATRIBUTO_REF, a == Atributo.HP ? 0xFF6EE06E : 0xFFE0A030);
+			barra(g, dx + 52, y + 2, dl - 52 - 24, 4, valor / ATRIBUTO_REF, a == Atributo.HP ? 0xFF7BCB45 : 0xFFE0A030);
 			final String iv = String.valueOf(ind.iv(a));
 			g.drawString(font, iv, dx + dl - font.width(iv), y, CINZA_ESCURO, false);
 			y += 11;

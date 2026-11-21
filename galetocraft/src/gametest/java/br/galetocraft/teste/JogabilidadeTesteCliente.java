@@ -194,6 +194,7 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 		}
 		log(rotulo + ": tela da Rinha aberta pela tecla R");
 		contexto.takeScreenshot(rotulo + "_1_apresentacao");
+		contexto.runOnClient(mc -> ((TelaRinha) mc.screen).fecharBoasVindas());
 		esperarVez(contexto);
 		contexto.takeScreenshot(rotulo + "_2_sua_vez");
 		if (!capturar) {
