@@ -66,7 +66,7 @@ public class TelaRinha extends TelaBase {
 	private final List<Area> areas = new ArrayList<>();
 
 	// layout em coluna à direita (calculado a cada quadro)
-	private int colX, colW, yAdv, hAdv = 44, yMeu, hMeu = 58, cartaoW, xMeu, xAdv;
+	private int colX, colW, yAdv, hAdv = 58, yMeu, hMeu = 58, cartaoW, xMeu, xAdv;
 	/** HUD do Minecraft (itens, vida, fome) escondido durante a Rinha: o treinador fica invencível. */
 	private boolean hudGuardado, hudAntes;
 
