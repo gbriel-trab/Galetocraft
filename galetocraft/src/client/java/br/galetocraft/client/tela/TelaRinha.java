@@ -66,7 +66,7 @@ public class TelaRinha extends TelaBase {
 	private final List<Area> areas = new ArrayList<>();
 
 	// layout em coluna à direita (calculado a cada quadro)
-	private int colX, colW, yAdv, hAdv = 44, yMeu, hMeu = 58;
+	private int colX, colW, yAdv, hAdv = 44, yMeu, hMeu = 58, cartaoW, xMeu, xAdv;
 	/** HUD do Minecraft (itens, vida, fome) escondido durante a Rinha: o treinador fica invencível. */
 	private boolean hudGuardado, hudAntes;
 
@@ -299,8 +299,11 @@ public class TelaRinha extends TelaBase {
 		areas.clear();
 		colW = Math.min(200, (int) (width * 0.47));
 		colX = width - colW - 6;
-		yAdv = 9;
-		yMeu = yAdv + hAdv + 10;
+		// cartões nos cantos de cima: o seu à esquerda, o adversário à direita (bando no lado de dentro)
+		cartaoW = Math.min(190, (width - 52) / 2);
+		xMeu = 6;
+		xAdv = width - cartaoW - 6;
+		yAdv = yMeu = 13;
 		golpeSobMouse = -1;
 		regiaoSobMouse = -1;
 		final JsonObject meu = estado.getAsJsonObject("meu"), adv = estado.getAsJsonObject("adv");
@@ -337,8 +340,8 @@ public class TelaRinha extends TelaBase {
 	// ------------------------------------------------------------------ cartões do topo
 
 	private void cartaoGaleto(GuiGraphics g, JsonObject lado, JsonArray equipe, boolean adversario, int mx, int my) {
-		final int w = colW, h = adversario ? hAdv : hMeu, ret = h - 8;
-		int x = colX;
+		final int w = cartaoW, h = adversario ? hAdv : hMeu, ret = h - 8;
+		int x = adversario ? xAdv : xMeu;
 		final int y = adversario ? yAdv : yMeu;
 		final long agora = System.currentTimeMillis();
 		if (agora < (adversario ? tremerAdvAte : tremerMeuAte))
@@ -457,7 +460,7 @@ public class TelaRinha extends TelaBase {
 		// bando: ícone oficial de cada galeto pendurado ao lado do cartão
 		final int n = Math.max(3, equipe.size());
 		for (int i = 0; i < n; i++) {
-			final int ix = x - 16, iy = y + 1 + i * 15;
+			final int ix = adversario ? x - 16 : x + w + 3, iy = y + 1 + i * 15;
 			g.blitSprite(RenderPipelines.GUI_TEXTURED, PLACA, ix - 1, iy - 1, 15, 15);
 			if (i >= equipe.size())
 				continue;
@@ -512,7 +515,8 @@ public class TelaRinha extends TelaBase {
 	private void painelInferior(GuiGraphics g, int mx, int my) {
 		final boolean anatomia = "mira".equals(menu) || "guarda".equals(menu);
 		final int x = colX, w = colW;
-		final int livre = height - (yMeu + hMeu) - 8;
+		// o meio da tela fica livre para ver a briga; o painel ocupa só o pé
+		final int livre = Math.min(150, height - (yMeu + hMeu) - 14);
 		final int h = anatomia ? Math.max(livre, 128) : Math.max(livre, 96);
 		final int y = height - 6 - h;
 		tabua(g, x, y, w, h, false);
@@ -1113,8 +1117,9 @@ public class TelaRinha extends TelaBase {
 			final int alfa = (int) (255 * Math.min(1, 2 * (1 - t)));
 			if (alfa < 8)
 				continue;
-			final float fx = colX - 44;
-			final float fy = (f.meu() ? yMeu + 26 : yAdv + 24) - t * 14;
+			// o número sobe logo abaixo do cartão de quem levou o golpe
+			final float fx = (f.meu() ? xMeu : xAdv) + cartaoW / 2f - font.width(f.texto()) * 0.75f;
+			final float fy = (f.meu() ? yMeu + hMeu : yAdv + hAdv) + 16 - t * 12;
 			g.pose().pushMatrix();
 			g.pose().translate(fx, fy);
 			g.pose().scale(1.5f, 1.5f);
