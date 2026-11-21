@@ -54,11 +54,16 @@ public abstract class TelaBase extends Screen {
 
 	/** Modelo do galeto da espécie, centrado na caixa e olhando para o mouse. */
 	static void modelo(GuiGraphics g, String especie, int x1, int y1, int x2, int y2, int mouseX, int mouseY) {
+		modelo(g, especie, x1, y1, x2, y2, mouseX, mouseY, 0.82f);
+	}
+
+	/** Igual, escolhendo quanto da altura da caixa o galeto ocupa. */
+	static void modelo(GuiGraphics g, String especie, int x1, int y1, int x2, int y2, int mouseX, int mouseY, float ocupacao) {
 		final LivingEntity e = MODELOS.computeIfAbsent(especie, TelaBase::criarModelo);
 		if (e == null)
 			return;
 		final float altura = Math.max(1.0f, e.getBbHeight());
-		final int escala = (int) Math.max(8, (y2 - y1) * 0.82f / altura);
+		final int escala = (int) Math.max(8, (y2 - y1) * ocupacao / altura);
 		InventoryScreen.renderEntityInInventoryFollowsMouse(g, x1, y1, x2, y2, escala, 0.0625f, mouseX, mouseY, e);
 	}
 

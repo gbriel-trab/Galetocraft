@@ -32,10 +32,9 @@ import net.minecraft.util.FormattedCharSequence;
  * Pouco texto: o detalhe aparece ao passar o mouse.
  */
 public class TelaGaletario extends TelaBase {
-	// tinta e papel
-	private static final int PERGAMINHO = 0xFFF0DFB6, TINTA = 0xFF24140A, TINTA_SUAVE = 0xFF4E321C, TINTA_VERMELHA = 0xFF8A1414,
-			TINTA_VERDE = 0xFF22601A, SEPIA = 0xFF8A6A44, SEPIA_CLARA = 0xFFB89C70, CREME = 0xFFFFF4E0, DOURADO = 0xFFFFC23D,
-			VERDE = 0xFF7BCB45;
+	private static final int PERGAMINHO = LivroAntigo.PERGAMINHO, TINTA = LivroAntigo.TINTA, TINTA_SUAVE = LivroAntigo.TINTA_SUAVE,
+			TINTA_VERMELHA = LivroAntigo.TINTA_VERMELHA, TINTA_VERDE = LivroAntigo.TINTA_VERDE, SEPIA = LivroAntigo.SEPIA,
+			SEPIA_CLARA = LivroAntigo.SEPIA_CLARA, CREME = 0xFFFFF4E0, DOURADO = 0xFFFFC23D, VERDE = 0xFF7BCB45;
 	/** Os 6 elementos da matriz (o Nexo é exclusivo do #023 e não entra na introdução). */
 	private static final Elemento[] ELEMENTOS = { Elemento.FOGO, Elemento.AGUA, Elemento.PLANTA, Elemento.TERRA, Elemento.AR,
 			Elemento.ELETRICO };
@@ -84,7 +83,7 @@ public class TelaGaletario extends TelaBase {
 	}
 
 	private static Identifier sprite(String nome) {
-		return Identifier.fromNamespaceAndPath(GaletocraftMod.MOD_ID, "galetario/" + nome);
+		return LivroAntigo.sprite(nome);
 	}
 
 	// ---------------------------------------------------------------- o livro
@@ -93,24 +92,8 @@ public class TelaGaletario extends TelaBase {
 	public void render(GuiGraphics g, int mx, int my, float tick) {
 		super.render(g, mx, my, tick);
 		areas.clear();
-		final int w = Math.min(width - 16, 380), h = Math.min(height - 12, 240);
-		final int x = (width - w) / 2, y = (height - h) / 2;
-
-		// sombra e capa de couro
-		g.fill(x + 3, y + 4, x + w + 3, y + h + 4, 0x80000000);
-		g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite("livro_capa"), x, y, w, h);
-
-		// título gravado na capa (relevo: sombra escura em cima e ouro)
-		g.blitSprite(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(GaletocraftMod.MOD_ID, "rinha/galo"), x + 10, y + 5, 14, 14);
-		g.drawString(font, "Galetário", x + 28, y + 10, 0xFF2A140A, false);
-		g.drawString(font, "Galetário", x + 28, y + 9, 0xFFE8B850, false);
-
-		// páginas de pergaminho e lombada
-		final int py = y + 24, ph = h - 31, meio = x + w / 2;
-		final int pe = x + 7, pd = x + w - 7;
-		g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite("livro_pagina"), pe, py, meio - pe, ph);
-		g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite("livro_pagina"), meio, py, pd - meio, ph);
-		lombada(g, meio, py, ph);
+		final LivroAntigo.Paginas lv = LivroAntigo.desenhar(g, font, width, height, "Galetário");
+		final int y = lv.y(), py = lv.py(), ph = lv.ph(), meio = lv.meio(), pe = lv.pe(), pd = lv.pd();
 
 		final int total = DadosGaletocraft.get().totalEspecies();
 		if (aba == 0) {
@@ -119,18 +102,18 @@ public class TelaGaletario extends TelaBase {
 		} else
 			especies(g, pe, meio, pd, py, ph, mx, my);
 		final int pag = aba == 0 ? 1 : 3;
-		numeroPagina(g, (pe + meio) / 2, py + ph - 11, pag);
-		numeroPagina(g, (meio + pd) / 2, py + ph - 11, pag + 1);
+		LivroAntigo.numeroPagina(g, font, (pe + meio) / 2, py + ph - 11, String.valueOf(pag));
+		LivroAntigo.numeroPagina(g, font, (meio + pd) / 2, py + ph - 11, String.valueOf(pag + 1));
 
 		// fitas marcadoras (abas) penduradas na faixa de couro do topo
 		final String[] nomes = { "Começo", "Espécies " + capturadas().size() + "/" + total };
-		final int[] cores = { 0xFF9E2A22, 0xFF2F6B3A };
+		final int[] cores = { LivroAntigo.FITA_VERMELHA, LivroAntigo.FITA_VERDE };
 		int fx = pd - 6;
 		for (int i = nomes.length - 1; i >= 0; i--) {
 			final int fw = font.width(nomes[i]) + 12;
 			fx -= fw;
 			final boolean ativa = i == aba, s = mx >= fx && mx < fx + fw && my >= y + 2 && my < y + 22;
-			fita(g, fx, y + 2, fw, ativa ? 17 : s ? 15 : 13, cores[i], nomes[i], ativa);
+			LivroAntigo.fita(g, font, fx, y + 2, fw, ativa ? 17 : s ? 15 : 13, cores[i], nomes[i], ativa);
 			final int k = i;
 			areas.add(new Area(fx, y + 2, fw, 20, () -> {
 				aba = k;
@@ -138,35 +121,6 @@ public class TelaGaletario extends TelaBase {
 			}));
 			fx -= 4;
 		}
-	}
-
-	/** Sombra da dobra no meio do livro, mais escura no centro. */
-	private static void lombada(GuiGraphics g, int meio, int y, int h) {
-		final int[] sombra = { 0x10000000, 0x1C000000, 0x2A000000, 0x3C000000, 0x55000000 };
-		for (int i = 0; i < sombra.length; i++) {
-			g.fill(meio - sombra.length + i, y + 2, meio - sombra.length + i + 1, y + h - 2, sombra[i]);
-			g.fill(meio + sombra.length - 1 - i, y + 2, meio + sombra.length - i, y + h - 2, sombra[i]);
-		}
-		g.fill(meio, y, meio + 1, y + h, 0xFF8A6A40);
-	}
-
-	/** Fita marcadora: tecido colorido com a ponta em "V". */
-	private void fita(GuiGraphics g, int x, int y, int w, int comp, int cor, String txt, boolean ativa) {
-		final int escura = misturar(cor, 0xFF000000, 0.35);
-		g.fill(x, y, x + w, y + comp, cor);
-		g.fill(x, y, x + 1, y + comp, escura);
-		g.fill(x + w - 1, y, x + w, y + comp, escura);
-		// ponta em V
-		for (int k = 0; k < 4; k++) {
-			g.fill(x, y + comp + k, x + w / 2 - k - 1, y + comp + k + 1, cor);
-			g.fill(x + w / 2 + k + 1, y + comp + k, x + w, y + comp + k + 1, cor);
-		}
-		g.drawString(font, txt, x + 6, y + comp - 10, ativa ? 0xFFFFF0C8 : 0xFFE6CFA8, false);
-	}
-
-	private void numeroPagina(GuiGraphics g, int cx, int y, int n) {
-		final String s = "— " + n + " —";
-		pequeno(g, s, cx, y, SEPIA, true);
 	}
 
 	// ---------------------------------------------------------------- Começo (páginas 1 e 2)
@@ -217,12 +171,8 @@ public class TelaGaletario extends TelaBase {
 		return misturar(0xFF000000 | e.cor, TINTA, 0.35);
 	}
 
-	/** Mistura duas cores opacas (t = 0 → a, 1 → b). */
 	private static int misturar(int a, int b, double t) {
-		final int r = (int) (((a >> 16) & 255) * (1 - t) + ((b >> 16) & 255) * t);
-		final int gg = (int) (((a >> 8) & 255) * (1 - t) + ((b >> 8) & 255) * t);
-		final int bb = (int) ((a & 255) * (1 - t) + (b & 255) * t);
-		return 0xFF000000 | r << 16 | gg << 8 | bb;
+		return LivroAntigo.misturar(a, b, t);
 	}
 
 	/** Um traço reto (rotacionado) de espessura {@code esp}. */
@@ -404,13 +354,8 @@ public class TelaGaletario extends TelaBase {
 			g.setTooltipForNextFrame(font, dica, mx, my);
 	}
 
-	/** Linha ornamental de tinta: ─── ◆ ─── */
 	private static void ornamento(GuiGraphics g, int x, int y, int w) {
-		final int c = x + w / 2;
-		g.fill(x + 4, y, c - 4, y + 1, SEPIA);
-		g.fill(c + 4, y, x + w - 4, y + 1, SEPIA);
-		g.fill(c - 1, y - 2, c + 1, y + 3, SEPIA);
-		g.fill(c - 2, y - 1, c + 2, y + 2, SEPIA);
+		LivroAntigo.ornamento(g, x, y, w);
 	}
 
 	// ---------------------------------------------------------------- Espécies (páginas 3 e 4)
