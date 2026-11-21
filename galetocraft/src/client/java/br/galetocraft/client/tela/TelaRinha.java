@@ -445,6 +445,24 @@ public class TelaRinha extends TelaBase {
 		dica(g, mx, my, tx, cy - 1, tw, 10, Nomes.VIGOR, adversario ? "Quanto de vigor o adversário ainda tem." : "Vigor " + hp + " de " + hpMax + ".");
 		cy += 10;
 
+		if (adversario) {
+			// último golpe que ele usou: ícone do elemento e o nome, descrição ao passar o mouse
+			if (lado.has("ultimoGolpe")) {
+				final JsonObject ug = lado.getAsJsonObject("ultimoGolpe");
+				final Elemento eg = elemento(ug.get("elemento").getAsString());
+				final String spg = LivroAntigo.spriteElemento(eg);
+				int gx = tx;
+				if (spg != null) {
+					g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite(spg), gx, cy - 1, 10, 10);
+					gx += 12;
+				}
+				final String nomeG = ug.get("nome").getAsString();
+				g.drawString(font, LivroAntigo.caber(font, nomeG, tx + tw - gx), gx, cy, 0xFFFFE2C0, true);
+				dica(g, mx, my, tx, cy - 1, tw, 10, "Último golpe: " + nomeG, ug.get("descricao").getAsString());
+			} else
+				g.drawString(font, "Ainda não atacou", tx, cy, 0xFFC08878, true);
+		}
+
 		if (!adversario) {
 			final int en = lado.get("energia").getAsInt();
 			trilho(g, tx, cy, tw, Nomes.SIGLA_FOLEGO, String.valueOf(en), enVisto / 100.0, -1, ENERGIA);
@@ -458,7 +476,7 @@ public class TelaRinha extends TelaBase {
 		}
 
 		// bando: ícone oficial de cada galeto pendurado ao lado do cartão
-		final int n = Math.max(3, equipe.size());
+		final int n = equipe.size();
 		for (int i = 0; i < n; i++) {
 			final int ix = adversario ? x - 16 : x + w + 3, iy = y + 1 + i * 15;
 			g.blitSprite(RenderPipelines.GUI_TEXTURED, PLACA, ix - 1, iy - 1, 15, 15);
@@ -514,53 +532,45 @@ public class TelaRinha extends TelaBase {
 
 	private void painelInferior(GuiGraphics g, int mx, int my) {
 		final boolean anatomia = "mira".equals(menu) || "guarda".equals(menu);
-		final int x = colX, w = colW;
-		// o meio da tela fica livre para ver a briga; o painel ocupa só o pé
-		final int livre = Math.min(150, height - (yMeu + hMeu) - 14);
-		final int h = anatomia ? Math.max(livre, 128) : Math.max(livre, 96);
-		final int y = height - 6 - h;
+		// faixa baixa e centralizada no pé da tela: pergaminho à esquerda, ações à direita
+		final int w = Math.min(420, width - 12), h = 84;
+		final int x = (width - w) / 2, y = height - 6 - h;
 		tabua(g, x, y, w, h, false);
-		final int menuH = 48, rodape = anatomia ? 0 : 15;
-		final int ix = x + 7, iw = w - 14;
-		final int infoH = h - menuH - rodape - 16;
-		final int my0 = y + 7 + infoH + 4;
+		final int ix = x + 7, iw = (int) ((w - 14) * 0.47), infoH = h - 14;
+		final int cx0 = ix + iw + 7, cw = x + w - 6 - cx0;
+		final int rodape = anatomia ? 0 : 15;
+		final int menuH = h - 12 - rodape;
+		final int my0 = y + 6;
 
-		// área de informação: detalhes do golpe sob o mouse, mira, guarda ou a narração no pergaminho
 		if (golpeSobMouse < 0 && golpeForcado >= 0 && "golpes".equals(menu))
 			golpeSobMouse = golpeForcado;
 		switch (menu) {
-			case "golpes" -> menuGolpes(g, x + 6, my0, w - 12, menuH, mx, my);
-			case "galetos" -> menuGaletos(g, x + 6, my0, w - 12, menuH, mx, my);
-			case "itens" -> menuItens(g, x + 6, my0, w - 12, menuH, mx, my);
-			case "mira" -> menuMira(g, x + 6, my0, w - 12, menuH, mx, my);
-			case "guarda" -> menuGuarda(g, x + 6, my0, w - 12, menuH, mx, my);
-			default -> menuPrincipal(g, x + 6, my0, w - 12, menuH, mx, my);
+			case "golpes" -> menuGolpes(g, cx0, my0, cw, menuH, mx, my);
+			case "galetos" -> menuGaletos(g, cx0, my0, cw, menuH, mx, my);
+			case "itens" -> menuItens(g, cx0, my0, cw, menuH, mx, my);
+			case "mira" -> menuMira(g, cx0, my0, cw, menuH, mx, my);
+			case "guarda" -> menuGuarda(g, cx0, my0, cw, menuH, mx, my);
+			default -> menuPrincipal(g, cx0, my0, cw, menuH, mx, my);
 		}
 		if (aguardando() && aba == null)
-			g.fill(x + 5, my0 - 1, x + w - 5, my0 + menuH + 1, 0x80140A04);
-		final boolean narracao = !"mira".equals(menu) && !"guarda".equals(menu)
-				&& !(golpeSobMouse >= 0 && golpeSobMouse < estado.getAsJsonArray("golpes").size());
+			g.fill(cx0 - 1, my0 - 1, cx0 + cw + 1, my0 + menuH + 1, 0x80140A04);
+		final boolean narracao = !anatomia && !(golpeSobMouse >= 0 && golpeSobMouse < estado.getAsJsonArray("golpes").size());
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite("livro_pagina"), ix - 2, y + 5, iw + 4, infoH + 4);
 		if (narracao) {
-			g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite("livro_pagina"), ix - 2, y + 5, iw + 4, infoH + 4);
 			mensagens(g, ix + 3, y + 9, iw - 24, infoH - 4);
 			seloTurno(g, ix + iw - 20, y + 3, mx, my);
-		} else if ("mira".equals(menu)) {
-			g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite("livro_pagina"), ix - 2, y + 5, iw + 4, infoH + 4);
-			infoMira(g, ix + 3, y + 10, iw - 6, infoH - 5, mx, my);
-		} else if ("guarda".equals(menu)) {
-			g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite("livro_pagina"), ix - 2, y + 5, iw + 4, infoH + 4);
-			infoGuarda(g, ix + 3, y + 10, iw - 6, infoH - 5, mx, my);
-		}
-		else {
-			g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite("livro_pagina"), ix - 2, y + 5, iw + 4, infoH + 4);
+		} else if ("mira".equals(menu))
+			infoMira(g, ix + 3, y + 9, iw - 6, infoH - 4, mx, my);
+		else if ("guarda".equals(menu))
+			infoGuarda(g, ix + 3, y + 9, iw - 6, infoH - 4, mx, my);
+		else
 			infoGolpe(g, ix + 3, y + 9, iw - 6, infoH - 4, estado.getAsJsonArray("golpes").get(golpeSobMouse).getAsJsonObject());
-		}
 		if (anatomia)
 			return;
 
 		// rodapé: Guarda, Pena de Ritmo e Ajuda, em letra inteira
 		final int fy = y + h - 15, fh = 12;
-		int fx = ix;
+		int fx = cx0;
 		final boolean livreParaClicar = !aguardando() && aba == null;
 		final String txtGuarda = guarda < 0 ? "Neutra" : Regiao.values()[guarda].curto;
 		final int gw = font.width(txtGuarda) + 18;
@@ -595,7 +605,7 @@ public class TelaRinha extends TelaBase {
 				"Vem da Concentração e vale 2 turnos. Clique para usar: no ataque, +12% de dano; na guarda, +15 de fôlego se acertar.");
 
 		final String det = "ⓘ Ajuda";
-		final int dw = font.width(det) + 8, dx = ix + iw - dw;
+		final int dw = font.width(det) + 8, dx = cx0 + cw - dw;
 		final boolean sobreDet = mx >= dx && mx < dx + dw && my >= fy && my < fy + fh;
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, sobreDet ? PLACA_SOBRE : PLACA, dx, fy, dw, fh);
 		g.drawString(font, det, dx + 4, fy + 2, DESTAQUE, true);
@@ -796,11 +806,16 @@ public class TelaRinha extends TelaBase {
 			final int li = Math.min(18, bh - 4);
 			if (!icone(g, espM, bx + 3, by + (bh - li) / 2, li))
 				g.drawString(font, "?", bx + 8, by + (bh - 8) / 2, SUAVE, true);
-			final String status = ativo ? "✔" : !vivo ? "✕" : "Nv " + m.get("nivel").getAsInt();
-			final int sw = font.width(status);
-			g.drawString(font, status, bx + bw - sw - 4, by + 3, ativo ? DESTAQUE : !vivo ? VERMELHO : SUAVE, true);
-			g.drawString(font, LivroAntigo.caber(font, m.get("nome").getAsString(), bw - 24 - sw - 6), bx + 23, by + 3, vivo ? TEXTO : APAGADO, true);
-			final int hb = bw - 28;
+			// nome com a largura toda; ✔/✕ no canto e o nível ao lado da barra
+			final String status = ativo ? "✔" : !vivo ? "✕" : "";
+			final int sw = status.isEmpty() ? 0 : font.width(status) + 4;
+			if (!status.isEmpty())
+				g.drawString(font, status, bx + bw - sw, by + 3, ativo ? DESTAQUE : VERMELHO, true);
+			g.drawString(font, LivroAntigo.caber(font, m.get("nome").getAsString(), bw - 26 - sw), bx + 23, by + 3, vivo ? TEXTO : APAGADO, true);
+			final String nvM = "Nv " + m.get("nivel").getAsInt();
+			final int nvW = font.width(nvM);
+			g.drawString(font, nvM, bx + bw - nvW - 4, by + bh - 10, SUAVE, true);
+			final int hb = bw - 28 - nvW - 4;
 			final double fr = m.get("hp").getAsInt() / (double) Math.max(1, m.get("hpMax").getAsInt());
 			g.fill(bx + 23, by + bh - 7, bx + 23 + hb, by + bh - 3, 0xFF1A0E07);
 			g.fill(bx + 24, by + bh - 6, bx + 24 + (int) ((hb - 2) * fr), by + bh - 4, corHp(fr));
@@ -1103,7 +1118,7 @@ public class TelaRinha extends TelaBase {
 		g.drawString(font, LivroAntigo.caber(font, "Mirou em outra: 110%", tw), tx, cy, LivroAntigo.TINTA_VERMELHA, false);
 		cy += 10;
 		if (cy + 8 <= y + h + 2)
-			g.drawString(font, LivroAntigo.caber(font, "Segredo: vale nesta rodada.", tw), tx, cy, LivroAntigo.SEPIA, false);
+			g.drawString(font, LivroAntigo.caber(font, "Só nesta rodada.", tw), tx, cy, LivroAntigo.SEPIA, false);
 		dica(g, mx, my, tx, y + 12, tw, cy - y, "Guarda", "Se ele mirar na parte protegida, você leva só 65% do dano. Se mirar em outra, leva 110%.");
 	}
 

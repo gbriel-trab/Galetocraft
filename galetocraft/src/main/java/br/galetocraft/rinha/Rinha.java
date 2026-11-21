@@ -72,6 +72,9 @@ final class Rinha {
 	private final Deque<String> log = new ArrayDeque<>();
 	/** Golpes do selvagem que o jogador já viu nesta Rinha (na ordem em que apareceram). */
 	private final java.util.LinkedHashSet<Golpe> golpesVistosAdv = new java.util.LinkedHashSet<>();
+	/** O último golpe que o adversário em campo usou (mostrado no cartão dele). */
+	private Combatente ultimoGolpeDe;
+	private Golpe ultimoGolpeAdv;
 	private final RandomSource rnd;
 
 	/** Linha do tempo: estado da tela + efeito no mundo, em ordem. */
@@ -404,6 +407,8 @@ final class Rinha {
 		}
 		if (!atkMeu) {
 			golpesVistosAdv.add(g);
+			ultimoGolpeDe = atk;
+			ultimoGolpeAdv = g;
 			br.galetocraft.captura.Descobertas.verGolpe(jogador, adv.especie, g.id());
 		}
 		final boolean ofensivo = g.causaDano() && ("fisico".equals(g.categoria()) || "magico".equals(g.categoria()));
@@ -886,6 +891,8 @@ final class Rinha {
 			vistos.add(golpeJson(g, adv));
 		ja.add("golpesVistos", vistos);
 		ja.addProperty("totalGolpes", adv.golpes.size());
+		if (ultimoGolpeAdv != null && ultimoGolpeDe == adv)
+			ja.add("ultimoGolpe", golpeJson(ultimoGolpeAdv, adv));
 		o.add("adv", ja);
 
 		final JsonArray equipe = new JsonArray();
