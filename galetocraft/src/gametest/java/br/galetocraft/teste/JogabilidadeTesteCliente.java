@@ -182,6 +182,15 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 			contexto.setScreen(() -> new br.galetocraft.client.tela.TelaGaletario(1));
 			contexto.waitTicks(5);
 			contexto.takeScreenshot("jogabilidade_6b_galetario_especies");
+			// clique na prancha do Pirococó (Nº 001): abre a ficha dele
+			contexto.getInput().setCursorPos(125, 110);
+			contexto.waitTicks(2);
+			contexto.getInput().pressMouse(0);
+			contexto.waitTicks(5);
+			log("tela depois do clique na prancha: " + contexto.computeOnClient(mc -> mc.screen == null ? "nenhuma" : mc.screen.getClass().getSimpleName()));
+			contexto.getInput().setCursorPos(0, 0);
+			contexto.waitTicks(2);
+			contexto.takeScreenshot("jogabilidade_6c_galetario_ficha");
 			contexto.setScreen(() -> null);
 			contexto.waitTicks(5);
 
