@@ -105,6 +105,22 @@ class RegrasTest {
 		assertEquals(135 + 2 * 50, Regras.xpCaptura(d, "Lendário Original", 50));
 	}
 
+	/** Esquiva 5–10%, golpe adicional 15–50% (só se mais rápido), H da captura e XP de Rinha (v1260). */
+	@Test
+	void formulasDaRinha() {
+		assertEquals(7.5, Regras.chanceEsquiva(50, 50), 1e-9);
+		assertEquals(5.0, Regras.chanceEsquiva(1000, 1), 1e-9);
+		assertEquals(10.0, Regras.chanceEsquiva(1, 1000), 1e-9);
+		assertEquals(0.0, Regras.chanceGolpeAdicional(50, 50), 1e-9);
+		assertEquals(15.0, Regras.chanceGolpeAdicional(55, 50), 1e-9);
+		assertEquals(50.0, Regras.chanceGolpeAdicional(300, 50), 1e-9);
+		assertEquals(1.0, Regras.fatorHpCaptura(40, 40), 1e-9);
+		assertEquals(2.5, Regras.fatorHpCaptura(0, 40), 1e-9);
+		assertEquals(175, Regras.xpRinha(d, "Comum", 10, 10, "PvE_selvagem"));
+		assertEquals((long) Math.floor(175 * 2.3), Regras.xpRinha(d, "Mítico", 10, 10, "PvE_selvagem"));
+		assertEquals((long) Math.floor(175 * 0.25), Regras.xpRinha(d, "Comum", 10, 100, "PvE_selvagem"));
+	}
+
 	@Test
 	void dano() {
 		assertEquals(48, Regras.danoBasico(100, 100, 100));

@@ -46,12 +46,16 @@ public final class CapturaPena {
 
 	/** O galeto na mira do jogador até o alcance da Pena, se não houver bloco sólido no caminho. */
 	public static GaloEntity alvoNaMira(Player jogador) {
-		final double alcance = DadosGaletocraft.get().alcanceCaptura();
+		return alvoNaMira(jogador, DadosGaletocraft.get().alcanceCaptura());
+	}
+
+	/** O galeto selvagem na mira até o alcance dado, com linha de visão livre. */
+	public static GaloEntity alvoNaMira(Player jogador, double alcance) {
 		final Vec3 olho = jogador.getEyePosition();
 		final Vec3 fim = olho.add(jogador.getViewVector(1f).scale(alcance));
 		final AABB caixa = jogador.getBoundingBox().expandTowards(fim.subtract(olho)).inflate(1.0);
 		final EntityHitResult acerto = ProjectileUtil.getEntityHitResult(jogador, olho, fim, caixa,
-				e -> e instanceof GaloEntity && e.isAlive() && !e.isSpectator(), alcance * alcance);
+				e -> e instanceof GaloEntity g && g.isAlive() && g.selvagem() && !g.emRinha(), alcance * alcance);
 		if (acerto == null || !(acerto.getEntity() instanceof GaloEntity galo))
 			return null;
 		return visivel(jogador, acerto.getLocation()) ? galo : null;
@@ -67,7 +71,7 @@ public final class CapturaPena {
 	public static void tentar(ServerPlayer jogador, ItemStack pena, GaloEntity alvo) {
 		final DadosGaletocraft d = DadosGaletocraft.get();
 		final Especie esp = alvo.dadosEspecie();
-		if (esp == null || !alvo.isAlive())
+		if (esp == null || !alvo.isAlive() || !alvo.selvagem() || alvo.emRinha())
 			return;
 
 		// tentativa válida: alcance e linha de visão
@@ -107,7 +111,7 @@ public final class CapturaPena {
 		ganharXpPena(jogador, pena, esp, ind.nivel());
 	}
 
-	private static void ganharXpPena(ServerPlayer jogador, ItemStack pena, Especie esp, int nivelAlvo) {
+	public static void ganharXpPena(ServerPlayer jogador, ItemStack pena, Especie esp, int nivelAlvo) {
 		final DadosGaletocraft d = DadosGaletocraft.get();
 		final int antes = PenaCapturaItem.nivel(pena);
 		if (antes >= 5)
@@ -123,7 +127,7 @@ public final class CapturaPena {
 	}
 
 	/** Feixe do Rubi simplificado: uma linha breve de pó vermelho até o galeto e um brilho no lugar dele. */
-	private static void feixeDoRubi(ServerLevel mundo, Player jogador, Entity alvo) {
+	public static void feixeDoRubi(ServerLevel mundo, Player jogador, Entity alvo) {
 		final Vec3 inicio = jogador.getEyePosition().add(jogador.getViewVector(1f).scale(0.6)).subtract(0, 0.35, 0);
 		final Vec3 fim = alvo.getBoundingBox().getCenter();
 		final int passos = Math.max(6, (int) (inicio.distanceTo(fim) * 4));

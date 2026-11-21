@@ -7,6 +7,9 @@ import br.galetocraft.captura.PenaCapturaItem;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.client.tela.TelaEquipe;
 import br.galetocraft.client.tela.TelaGaleto;
+import br.galetocraft.client.tela.TelaRinha;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
 import br.galetocraft.registro.ModEntidades;
 import br.galetocraft.registro.ModItens;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -145,6 +148,86 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 				contexto.waitTicks(5);
 				contexto.takeScreenshot("jogabilidade_6_ficha_" + i);
 			}
+			contexto.setScreen(() -> null);
+			contexto.waitTicks(5);
+
+			// 8) Rinha: arremessar (R) o primeiro galeto num Pirococó selvagem e lutar até o fim
+			rinha(contexto, servidor, "pirococo", false, "rinha_a");
+			// 9) Rinha com captura pela Pena (ITENS)
+			rinha(contexto, servidor, "esporoco", true, "rinha_b");
+			log("equipe final: " + servidor.computeOnServer(s -> {
+				final EquipeTreinador eq = EquipeTreinador.de(s.getPlayerList().getPlayers().get(0));
+				final StringBuilder sb = new StringBuilder();
+				eq.equipe().forEach(g -> sb.append(g.especie()).append(" Nv").append(g.individuo().nivel())
+						.append(" xp").append(g.individuo().xp()).append("; "));
+				return sb + " reservas=" + eq.reservas().size();
+			}));
 		}
+	}
+
+	private static TelaRinha tela(ClientGameTestContext c) {
+		return c.computeOnClient(mc -> mc.screen instanceof TelaRinha t ? t : null);
+	}
+
+	/** Uma Rinha no mundo de teste: o galeto selvagem aparece na frente do jogador (só no teste). */
+	private void rinha(ClientGameTestContext contexto, net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext servidor,
+			String especie, boolean capturar, String rotulo) {
+		contexto.waitTicks(20);
+		servidor.runCommand("tp @p 0 -60 -4 0 10");
+		servidor.runCommand("summon galetocraft:" + especie + " 0 -60 4 {Rotation:[180f,0f]}");
+		contexto.waitTicks(20);
+		log(rotulo + ": tela antes do R = " + contexto.computeOnClient(mc -> mc.screen == null ? "nenhuma" : mc.screen.getClass().getSimpleName()));
+		contexto.getInput().pressKey(br.galetocraft.client.GaletocraftClient.TECLA_LANCAR);
+		contexto.waitTicks(15);
+		if (tela(contexto) == null) {
+			log(rotulo + ": a tela da Rinha NÃO abriu");
+			return;
+		}
+		log(rotulo + ": tela da Rinha aberta pela tecla R");
+		contexto.takeScreenshot(rotulo + "_1_inicio");
+		contexto.runOnClient(mc -> ((TelaRinha) mc.screen).abrirMenu("golpes"));
+		contexto.waitTicks(3);
+		contexto.takeScreenshot(rotulo + "_2_golpes");
+		contexto.runOnClient(mc -> ((TelaRinha) mc.screen).abrirMenu("principal"));
+
+		for (int turno = 1; turno <= 40; turno++) {
+			if (tela(contexto) == null)
+				break;
+			contexto.runOnClient(mc -> {
+				final TelaRinha tr = (TelaRinha) mc.screen;
+				final JsonObject e = tr.estado();
+				if (e.get("trocaObrigatoria").getAsBoolean()) {
+					final JsonArray eq = e.getAsJsonArray("equipe");
+					for (int i = 0; i < eq.size(); i++)
+						if (eq.get(i).getAsJsonObject().get("hp").getAsInt() > 0) {
+							tr.enviar("troca", i);
+							return;
+						}
+				}
+				if (capturar) {
+					tr.enviar("captura", 0);
+					return;
+				}
+				final JsonArray gs = e.getAsJsonArray("golpes");
+				int melhor = -1, poder = -1;
+				for (int i = 0; i < gs.size(); i++) {
+					final JsonObject g = gs.get(i).getAsJsonObject();
+					if (g.get("pode").getAsBoolean() && g.get("poder").getAsInt() > poder) {
+						poder = g.get("poder").getAsInt();
+						melhor = i;
+					}
+				}
+				tr.enviar("golpe", Math.max(0, melhor));
+			});
+			contexto.waitTicks(6);
+			if (turno == 1)
+				contexto.takeScreenshot(rotulo + "_3_turno1");
+			final TelaRinha depois = tela(contexto);
+			if (depois != null)
+				log(rotulo + " turno " + turno + ": " + depois.estado().getAsJsonArray("log"));
+		}
+		contexto.waitTicks(10);
+		log(rotulo + ": fim; tela aberta=" + (tela(contexto) != null));
+		contexto.takeScreenshot(rotulo + "_4_fim");
 	}
 }

@@ -103,4 +103,42 @@ public final class Regras {
 			nivel++;
 		return nivel;
 	}
+
+	// ------------------------------------------------------------------ Rinha (combat_rules)
+
+	/** Energia: começa e entra em campo com 100; teto 100; +20 no início de cada rodada; Concentração +35. */
+	public static final int ENERGIA_MAX = 100, ENERGIA_REGEN = 20, ENERGIA_CONCENTRACAO = 35;
+	/** Pena de Ritmo, Canto Ofensivo: +12% de dano no primeiro acerto direto válido (Concentração V2.3). */
+	public static final double BONUS_PENA_RITMO = 0.12;
+	/** Segundo golpe da mesma ação: metade do poder (golpes_multiplos). */
+	public static final double FRACAO_SEGUNDO_GOLPE = 0.5;
+
+	/** Esquiva universal em %: clamp(7,5 + 5·(vD − vA)/(vD + vA), 5, 10). */
+	public static double chanceEsquiva(int velAtacante, int velDefensor) {
+		final double soma = Math.max(1, velAtacante + velDefensor);
+		return Math.max(5, Math.min(10, 7.5 + 5.0 * (velDefensor - velAtacante) / soma));
+	}
+
+	/** Golpe adicional por velocidade em %: 0 se vA ≤ vD; senão min(50, max(15, 100·(vA − vD)/(vA + vD))). */
+	public static double chanceGolpeAdicional(int velAtacante, int velDefensor) {
+		if (velAtacante <= velDefensor)
+			return 0;
+		return Math.min(50, Math.max(15, 100.0 * (velAtacante - velDefensor) / (velAtacante + velDefensor)));
+	}
+
+	/** Fator de HP da captura na Rinha: H = 1 + 1,5 × (1 − hp/hpMax). */
+	public static double fatorHpCaptura(int hp, int hpMax) {
+		return 1.0 + 1.5 * (1.0 - hp / (double) Math.max(1, hpMax));
+	}
+
+	/**
+	 * XP de Rinha vencida por oponente derrotado (v1260): floor((25 + 15·L) · M_raridade · C · M_modo),
+	 * C = max(0,25, min(1,5, 1 + 0,03·(L − P))), P = maior nível dos participantes que entraram em campo.
+	 */
+	public static long xpRinha(DadosGaletocraft dados, String raridadeOponente, int nivelOponente, int maiorNivelParticipante,
+			String modalidade) {
+		final double c = Math.max(0.25, Math.min(1.5, 1 + 0.03 * (nivelOponente - maiorNivelParticipante)));
+		return (long) Math.floor((25 + 15 * nivelOponente) * dados.xpRinhaRaridade(raridadeCaptura(raridadeOponente)) * c
+				* dados.xpRinhaModalidade(modalidade));
+	}
 }

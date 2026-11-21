@@ -3,6 +3,11 @@ package br.galetocraft.client;
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.client.tela.TelaBase;
 import br.galetocraft.client.tela.TelaEquipe;
+import br.galetocraft.client.tela.TelaRinha;
+import br.galetocraft.rinha.RedeRinha;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import br.galetocraft.entidade.GaloEntity;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -21,12 +26,33 @@ public class GaletocraftClient implements ClientModInitializer {
 			"key.galetocraft.equipe", InputConstants.Type.KEYSYM, InputConstants.KEY_G,
 			KeyMapping.Category.register(GaletocraftMod.id("galetocraft"))));
 
+	/** Tecla R: arremessa o primeiro galeto da equipe no galeto selvagem da mira e abre a Rinha. */
+	public static final KeyMapping TECLA_LANCAR = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+			"key.galetocraft.lancar", InputConstants.Type.KEYSYM, InputConstants.KEY_R,
+			KeyMapping.Category.register(GaletocraftMod.id("rinha"))));
+
 	@Override
 	public void onInitializeClient() {
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			while (TECLA_EQUIPE.consumeClick())
 				if (mc.player != null && mc.screen == null)
 					mc.setScreen(new TelaEquipe());
+			while (TECLA_LANCAR.consumeClick())
+				if (mc.player != null && mc.screen == null)
+					ClientPlayNetworking.send(new RedeRinha.Lancar());
+		});
+		// estado da Rinha vindo do servidor: abre, atualiza ou fecha a tela
+		ClientPlayNetworking.registerGlobalReceiver(RedeRinha.Estado.TIPO, (pacote, ctx) -> {
+			final JsonObject estado = JsonParser.parseString(pacote.json()).getAsJsonObject();
+			final var mc = ctx.client();
+			if (!estado.get("aberta").getAsBoolean()) {
+				if (mc.screen instanceof TelaRinha)
+					mc.setScreen(null);
+			} else if (mc.screen instanceof TelaRinha tela) {
+				tela.atualizar(estado);
+			} else {
+				mc.setScreen(new TelaRinha(estado));
+			}
 		});
 		ClientPlayConnectionEvents.DISCONNECT.register((conexao, mc) -> TelaBase.limparModelos());
 

@@ -46,6 +46,10 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 public class GaloEntity extends PathfinderMob implements GeoEntity {
 	private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 	private Individuo individuo;
+	/** Está numa Rinha agora (parado, invulnerável, não pode ser capturado no mundo). */
+	private boolean emRinha;
+	/** Galeto de um treinador posto em campo na Rinha: só existe durante o combate e nunca é salvo no mundo. */
+	private boolean doTreinador;
 
 	public GaloEntity(EntityType<? extends GaloEntity> tipo, Level mundo) {
 		super(tipo, mundo);
@@ -74,6 +78,38 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		if (individuo == null)
 			individuo = Individuo.selvagem(dadosEspecie(), getRandom());
 		return individuo;
+	}
+
+	public boolean emRinha() {
+		return emRinha;
+	}
+
+	public boolean doTreinador() {
+		return doTreinador;
+	}
+
+	/** Entra ou sai da Rinha: fica parado e invulnerável enquanto durar. */
+	public void definirEmRinha(boolean valor) {
+		this.emRinha = valor;
+		setNoAi(valor);
+		setInvulnerable(valor);
+		getNavigation().stop();
+	}
+
+	/** Usa o indivíduo de um galeto da equipe (é uma cópia temporária para a Rinha). */
+	public void tornarDoTreinador(Individuo ind) {
+		this.individuo = ind;
+		this.doTreinador = true;
+	}
+
+	/** Selvagem = não pertence a treinador nenhum. */
+	public boolean selvagem() {
+		return !doTreinador;
+	}
+
+	@Override
+	public boolean shouldBeSaved() {
+		return !doTreinador && super.shouldBeSaved();
 	}
 
 	@Override

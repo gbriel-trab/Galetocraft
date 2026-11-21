@@ -9,7 +9,7 @@ Fonte das regras: o banco vigente `Galetocraft.sqlite`. Ele é lido por `ferrame
 | 3. Pena de Captura | Clique direito com a pena, de perto ou mirando de até 12 blocos, sem arremesso e com linha de visão livre. Chance P = 100·força/(força + D). Na falha, o galeto não reage e pode receber nova tentativa na hora (sem espera, decisão do dono em 21/11). A pena sobe do nível 1 ao 5 com XP, e o Lendário exige a pena 5. No sucesso aparece o Feixe do Rubi, e o galeto vai para a equipe (5 vagas) ou para as reservas (sem limite). `/galetos` mostra a equipe. | **Feita (21/11).** Falta testar no jogo. |
 | 4a. Tela da Equipe | Tecla **G** abre a equipe que o jogador carrega (5 cartões com o modelo 3D). Clicar num galeto abre a ficha completa: modelo, sexo, nível e XP, elementos, raridade, os 6 atributos com IVs, passiva, golpes originais (poder e energia), peso e alas. Status e dados só aparecem **depois de capturar** (pedido do dono em 21/11): o selvagem não mostra nada. | **Feita e testada no jogo (21/11).** |
 | 4b. Galetário | Tela com as 23 espécies (vistas e capturadas), reservas, Galeria e Linhagem. | Design no banco. |
-| 5. Rinha 3v3 | Combate por turnos com 1 galo ativo por lado e 2 na reserva. Energia 100, +20 por rodada, 5 golpes equipados (Concentração fixa), esquiva, Golpe Duplo, trocas e estados negativos. Interface de 4 botões, captura na Rinha e XP ao vencer. | Fórmulas oficiais no banco (`combat_rules`). |
+| 5. Rinha 3v3 | Combate por turnos com 1 galo ativo por lado e 2 na reserva. Energia 100, +20 por rodada, 5 golpes equipados (Concentração fixa), esquiva, Golpe Duplo, trocas e estados negativos. Interface de 4 botões, captura na Rinha e XP ao vencer. | **Primeira versão feita e testada no jogo (21/11):** tecla R, interface do dono, turnos, captura e XP. Ver abaixo. |
 | 6. Depois | Reprodução e ninhos, Herança de Bico, Mestres Elementais, itens segurados, climas e santuários. | Várias partes ainda pendentes no banco. |
 
 ## Só galetos aprovados no jogo
@@ -66,3 +66,29 @@ A imagem oficial está em `modelos/referencias_jogo/interface_rinha_dono.png`. O
 - **Caixa de mensagens** à direita, com o turno ("Turno 1") e o narrador ("Vai, Morcegalo!").
 
 **Regras:** já estão no banco (`combat_rules`, `team_formats`, `concentracao`, `golpe_duplo`, `mira` e as regras de captura na Rinha). Energia começa em 100 e ganha +20 por rodada. São 5 golpes equipados, com Concentração fixa. Dano = max(1, ceil(1,2·poder·atk/(atk+1,5·def))) × elemento. Há esquiva e Golpe Duplo por velocidade. A XP vem só de Rinha vencida (v1260).
+
+### Estado da Rinha (21/11)
+
+**Pronto e testado no jogo:**
+- **Início:** a tecla **R** arremessa o 1º galeto da equipe (até 20 blocos) no selvagem da mira, com um arco de partículas. O seu galeto surge diante do outro e os dois se encaram.
+- **Jogador travado:** fica parado, sem levar dano e com a câmera virada para o combate até o fim. A interface aparece por cima do mundo.
+- **Painéis do topo:** "SEU GALETO" tem retrato, nome, Nv., elemento, passiva, barras de HP, EN e EXP e os 3 ícones da equipe. "ADVERSÁRIO" tem HP e equipe.
+- **Botões:** RINHA (5 golpes com energia), GALETOS (troca), ITENS (Pena de Captura) e FUGIR, com ícones em pixel art. Também estão a caixa da Mira anatômica (Guarda e Pena de Ritmo, com [usar]) e as mensagens do turno.
+- **Regras aplicadas:**
+  - energia 100, +20 por rodada, teto 100;
+  - trocas e captura agem antes dos golpes, e os golpes seguem a ordem de velocidade;
+  - dano oficial × elemento, esquiva de 5–10% e golpe duplo por velocidade;
+  - Concentração (+35 de energia e cria a Pena de Ritmo, +12%);
+  - troca obrigatória quando o galeto é derrotado, e derrota quando todos caem;
+  - captura na Rinha (R·F·H, com bônus quando o HP do selvagem está baixo);
+  - XP da vitória pela v1260 para quem entrou em campo, com subida de nível.
+
+**Provisório (o banco não define):**
+- **Golpes equipados:** os 5 originais da espécie.
+- **Suportes:** os golpes de suporte (fora a Concentração) gastam energia, mas o efeito ainda não existe.
+- **Depois da Rinha:** o HP volta cheio, e fugir de selvagem sempre funciona.
+- **Mira anatômica, Guarda e efeitos ativos:** só aparecem na tela.
+- **IA do selvagem:** escolhe ao acaso um golpe de dano que possa pagar.
+- **Ícones da equipe:** usam os ovos geradores.
+
+**Problema de balanceamento (decisão do dono):** o dano oficial depende só da razão ataque/defesa, então não muda com o nível. Já o HP segue a curva (25% do valor-base no nível 1). Resultado: abaixo do nível ~30 quase todo golpe forte derruba o alvo de uma vez. A regra de HP entre níveis está pendente no banco (R13).

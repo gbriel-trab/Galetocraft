@@ -37,6 +37,8 @@ public final class DadosGaletocraft {
 	private final long[] xpTotalPena = new long[6];
 	private final Map<String, Integer> xpBaseRaridade = new HashMap<>();
 	private int xpPorNivelAlvo = 2;
+	private final Map<String, Double> xpRinhaRaridade = new HashMap<>();
+	private final Map<String, Double> xpRinhaModalidade = new HashMap<>();
 	private final Map<String, Double> fatorRaridadeCaptura = new HashMap<>();
 	private double divisorNivelCaptura = 60.0;
 	private double alcanceCaptura = 12.0;
@@ -122,6 +124,16 @@ public final class DadosGaletocraft {
 		return xpPorNivelAlvo;
 	}
 
+	/** M_raridade da XP de Rinha (v1260). */
+	public double xpRinhaRaridade(String raridade) {
+		return xpRinhaRaridade.getOrDefault(raridade, 1.0);
+	}
+
+	/** M_modo da XP de Rinha ("PvE_selvagem" = 1, "PvP_valido" = 0,75). */
+	public double xpRinhaModalidade(String modalidade) {
+		return xpRinhaModalidade.getOrDefault(modalidade, 1.0);
+	}
+
 	public double fatorRaridadeCaptura(String raridade) {
 		return fatorRaridadeCaptura.getOrDefault(raridade, 1.0);
 	}
@@ -200,6 +212,13 @@ public final class DadosGaletocraft {
 			fatorNumerador[n] = o.get("numerador").getAsInt();
 			fatorDenominador[n] = o.get("denominador").getAsInt();
 			xpTotal[n] = o.get("xp_total").getAsLong();
+		}
+		final JsonObject xr = raiz.getAsJsonObject("xp_rinha");
+		if (xr != null) {
+			for (Map.Entry<String, JsonElement> e : xr.getAsJsonObject("fator_raridade").entrySet())
+				xpRinhaRaridade.put(e.getKey(), e.getValue().getAsDouble());
+			for (Map.Entry<String, JsonElement> e : xr.getAsJsonObject("fator_modalidade").entrySet())
+				xpRinhaModalidade.put(e.getKey(), e.getValue().getAsDouble());
 		}
 	}
 

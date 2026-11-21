@@ -4,6 +4,7 @@ import br.galetocraft.registro.ModEntidades;
 import br.galetocraft.registro.ModItens;
 import br.galetocraft.spawn.HabitatGaletos;
 import br.galetocraft.captura.EventosTreinador;
+import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.entidade.GaloEntity;
 import net.minecraft.world.entity.EntityType;
@@ -39,6 +40,9 @@ public class GaletocraftMod implements ModInitializer {
 
 		// Pena de Captura, equipe do treinador e /galetos
 		EventosTreinador.registrar();
+
+		// Rinha: arremessar o galeto (tecla R) num selvagem abre o combate por turnos
+		GerenciadorRinhas.registrar();
 		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS_AND_UTILITIES)
 				.register(entradas -> entradas.accept(ModItens.PENA_CAPTURA));
 

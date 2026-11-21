@@ -110,8 +110,18 @@ def exportar(banco: Path):
         n = nivel - 1
         niveis.append({"nivel": nivel, "numerador": num, "denominador": den,
                        "hp_referencia": hp_ref, "xp_total": n ** 3 + 10 * n ** 2})
+    fat_rar, fat_mod = {}, {}
+    for rar, fr, mod, fm in c.execute("select raridade, fator_raridade, modalidade, fator_modalidade "
+                                      "from v_cocorideo_xp_recompensa_parametros_v1260"):
+        fat_rar[rar] = fr
+        fat_mod[mod] = fm
     progressao = {
         "_origem": origem,
+        "xp_rinha": {
+            "formula": "floor((25 + 15*L) * M_raridade * C_desafio * M_modo); C = max(0.25, min(1.50, 1 + 0.03*(L - P))) (v1260)",
+            "fator_raridade": fat_rar,
+            "fator_modalidade": fat_mod,
+        },
         "formula_atributo": "A(L) = A50 * numerador/denominador (curva R5.4; nível 50 = 1, nível 100 = 3/2)",
         "formula_xp_total": "T(N) = (N-1)^3 + 10*(N-1)^2 (v1260)",
         "niveis": niveis,

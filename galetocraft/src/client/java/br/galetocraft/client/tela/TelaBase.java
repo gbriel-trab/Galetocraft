@@ -57,6 +57,19 @@ public abstract class TelaBase extends Screen {
 		InventoryScreen.renderEntityInInventoryFollowsMouse(g, x1, y1, x2, y2, escala, 0.0625f, mouseX, mouseY, e);
 	}
 
+	/** Ajuste do retrato: ampliação (alturas de caixa por altura do galeto) e deslocamento vertical (fração da altura). */
+	public static float RETRATO_ESCALA = 2.6f, RETRATO_Y = 0.24f;
+
+	/** Retrato (busto) do galeto: o modelo ampliado e cortado pela caixa, mostrando cabeça e peito. */
+	static void retrato(GuiGraphics g, String especie, int x1, int y1, int x2, int y2, int mouseX, int mouseY) {
+		final LivingEntity e = MODELOS.computeIfAbsent(especie, TelaBase::criarModelo);
+		if (e == null)
+			return;
+		final float altura = Math.max(1.0f, e.getBbHeight());
+		final int escala = (int) Math.max(8, (y2 - y1) * RETRATO_ESCALA / altura);
+		InventoryScreen.renderEntityInInventoryFollowsMouse(g, x1, y1, x2, y2, escala, altura * RETRATO_Y, mouseX, mouseY, e);
+	}
+
 	private static LivingEntity criarModelo(String especie) {
 		final Minecraft mc = Minecraft.getInstance();
 		if (mc.level == null)
