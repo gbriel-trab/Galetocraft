@@ -286,6 +286,10 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 			rinha(contexto, servidor, "pirococo", false, "rinha_a");
 			// 9) Rinha com captura pela Pena (ITENS)
 			rinha(contexto, servidor, "esporoco", true, "rinha_b");
+			// 10) Plantel: um galeto guardado, troca com o bando e volta
+			plantel(contexto, servidor);
+			// 11) Mestre Elemental: conversa e treino
+			treinoMestre(contexto, servidor);
 			log("equipe final: " + servidor.computeOnServer(s -> {
 				final EquipeTreinador eq = EquipeTreinador.de(s.getPlayerList().getPlayers().get(0));
 				final StringBuilder sb = new StringBuilder();
@@ -294,6 +298,141 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 				return sb + " reservas=" + eq.reservas().size();
 			}));
 		}
+	}
+
+	private void plantel(ClientGameTestContext contexto, net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext servidor) {
+		// garante alguém no plantel (com o bando cheio, a captura vai para lá)
+		servidor.runOnServer(s -> {
+			final var p = s.getPlayerList().getPlayers().get(0);
+			EquipeTreinador eq = EquipeTreinador.de(p);
+			while (eq.equipe().size() < EquipeTreinador.VAGAS_EQUIPE || eq.reservas().isEmpty()) {
+				final var esp = br.galetocraft.dados.DadosGaletocraft.get().especie("cocorrego");
+				eq = eq.comCapturado(new EquipeTreinador.Guardado(java.util.UUID.randomUUID(), "cocorrego",
+						br.galetocraft.galo.Individuo.novo(esp, p.getRandom(), 2)));
+			}
+			p.setAttached(EquipeTreinador.TIPO, eq);
+		});
+		contexto.waitTicks(5);
+		contexto.setScreen(() -> new br.galetocraft.client.tela.TelaPlantel(new TelaEquipe()));
+		contexto.waitTicks(5);
+		contexto.takeScreenshot("plantel_1");
+		final String antes = resumoBando(servidor);
+		contexto.runOnClient(mc -> {
+			final EquipeTreinador eq = mc.player.getAttachedOrElse(EquipeTreinador.TIPO, EquipeTreinador.VAZIA);
+			((br.galetocraft.client.tela.TelaPlantel) mc.screen).pedir("trocar", eq.equipe().get(1).id(), eq.reservas().get(0).id());
+		});
+		contexto.waitTicks(10);
+		contexto.takeScreenshot("plantel_2_trocado");
+		log("plantel: antes " + antes + " | depois da troca " + resumoBando(servidor));
+		contexto.runOnClient(mc -> {
+			final EquipeTreinador eq = mc.player.getAttachedOrElse(EquipeTreinador.TIPO, EquipeTreinador.VAZIA);
+			((br.galetocraft.client.tela.TelaPlantel) mc.screen).pedir("frente", eq.equipe().get(1).id(), null);
+		});
+		contexto.waitTicks(10);
+		log("plantel: depois de pôr na frente " + resumoBando(servidor));
+		// desfaz a ordem para o treino usar o Pirococó como aprendiz
+		contexto.runOnClient(mc -> {
+			final EquipeTreinador eq = mc.player.getAttachedOrElse(EquipeTreinador.TIPO, EquipeTreinador.VAZIA);
+			for (int i = 0; i < eq.equipe().size(); i++)
+				if (eq.equipe().get(i).especie().equals("pirococo")) {
+					((br.galetocraft.client.tela.TelaPlantel) mc.screen).pedir("frente", eq.equipe().get(i).id(), null);
+					break;
+				}
+		});
+		contexto.waitTicks(10);
+		contexto.setScreen(() -> null);
+	}
+
+	private static String resumoBando(net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext servidor) {
+		return servidor.computeOnServer(s -> {
+			final EquipeTreinador eq = EquipeTreinador.de(s.getPlayerList().getPlayers().get(0));
+			final StringBuilder sb = new StringBuilder("[");
+			eq.equipe().forEach(g -> sb.append(g.especie()).append(' '));
+			sb.append("| plantel ");
+			eq.reservas().forEach(g -> sb.append(g.especie()).append(' '));
+			return sb.append(']').toString();
+		});
+	}
+
+	private void treinoMestre(ClientGameTestContext contexto, net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext servidor) {
+		contexto.waitTicks(10);
+		servidor.runCommand("tp @p 0 -60 -4 0 10");
+		contexto.waitTicks(5);
+		servidor.runCommand("execute as @p at @p run galetos mestre braseiro");
+		contexto.waitTicks(20);
+		contexto.takeScreenshot("mestre_0_no_mundo");
+		// chega perto (o alcance para interagir é de 3 blocos) e clica com o botão direito no Mestre
+		servidor.runCommand("tp @p 0 -60 0 0 10");
+		contexto.waitTicks(10);
+		contexto.getInput().pressMouse(1);
+		contexto.waitTicks(15);
+		final boolean abriu = contexto.computeOnClient(mc -> mc.screen instanceof br.galetocraft.client.tela.TelaMestre);
+		log("mestre: tela aberta pelo clique = " + abriu);
+		if (!abriu)
+			return;
+		contexto.takeScreenshot("mestre_1_conversa");
+		final String golpe = contexto.computeOnClient(mc -> {
+			final EquipeTreinador eq = mc.player.getAttachedOrElse(EquipeTreinador.TIPO, EquipeTreinador.VAZIA);
+			return ((br.galetocraft.client.tela.TelaMestre) mc.screen).primeiroGolpe(eq.equipe().get(0).id());
+		});
+		log("mestre: golpe escolhido = " + golpe);
+		if (golpe == null)
+			return;
+		contexto.runOnClient(mc -> {
+			final EquipeTreinador eq = mc.player.getAttachedOrElse(EquipeTreinador.TIPO, EquipeTreinador.VAZIA);
+			((br.galetocraft.client.tela.TelaMestre) mc.screen).treinar(eq.equipe().get(0).id(), golpe);
+		});
+		contexto.waitTicks(25);
+		if (tela(contexto) == null) {
+			log("mestre: a Rinha de treino NÃO abriu");
+			return;
+		}
+		contexto.runOnClient(mc -> ((TelaRinha) mc.screen).fecharBoasVindas());
+		esperarVez(contexto);
+		contexto.takeScreenshot("mestre_2_treino");
+		for (int turno = 1; turno <= 60; turno++) {
+			esperarVez(contexto);
+			if (tela(contexto) == null)
+				break;
+			contexto.runOnClient(mc -> {
+				final TelaRinha tr = (TelaRinha) mc.screen;
+				final JsonObject e = tr.estado();
+				if (e.get("trocaObrigatoria").getAsBoolean()) {
+					final JsonArray eq = e.getAsJsonArray("equipe");
+					for (int i = 0; i < eq.size(); i++)
+						if (eq.get(i).getAsJsonObject().get("hp").getAsInt() > 0 && !eq.get(i).getAsJsonObject().get("ativo").getAsBoolean()) {
+							tr.enviar("troca", i);
+							return;
+						}
+				}
+				// golpe mais forte que pode usar
+				final JsonArray gs = e.getAsJsonArray("golpes");
+				int melhor = 0, poder = -1;
+				for (int i = 0; i < gs.size(); i++) {
+					final JsonObject g = gs.get(i).getAsJsonObject();
+					if (g.get("pode").getAsBoolean() && g.get("poder").getAsInt() > poder) {
+						poder = g.get("poder").getAsInt();
+						melhor = i;
+					}
+				}
+				tr.enviar("golpe", melhor);
+			});
+			contexto.waitTicks(30);
+			esperarVez(contexto);
+			final TelaRinha depois = tela(contexto);
+			if (depois != null) {
+				log("mestre turno " + turno + ": " + depois.estado().getAsJsonArray("log"));
+				if (turno == 1 || turno == 3)
+					contexto.takeScreenshot("mestre_3_turno" + turno);
+				// a demonstração já valeu: enfraquece o Mestre para conferir a vitória e o aprendizado
+				if (depois.estado().has("treino") && depois.estado().getAsJsonObject("treino").get("demonstrado").getAsBoolean())
+					servidor.runOnServer(s -> br.galetocraft.rinha.GerenciadorRinhas.testeEnfraquecerAdversario(s.getPlayerList().getPlayers().get(0)));
+			}
+		}
+		contexto.waitTicks(20);
+		contexto.takeScreenshot("mestre_4_fim");
+		log("mestre: golpes de Mestre do aprendiz = " + servidor.computeOnServer(s -> EquipeTreinador.de(s.getPlayerList().getPlayers().get(0))
+				.equipe().get(0).individuo().golpesDeMestre()));
 	}
 
 	private static TelaRinha tela(ClientGameTestContext c) {

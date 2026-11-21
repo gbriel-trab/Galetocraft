@@ -78,7 +78,7 @@ public class TelaGolpes extends TelaBase {
 	/** Os ids que o galeto leva hoje (escolhidos ou, sem escolha, os automáticos), sem a Concentração. */
 	private static List<String> levandoHoje(Especie esp, Individuo ind) {
 		final List<String> l = new ArrayList<>();
-		for (Golpe g : Aprendizado.get().equipados(esp.numero(), ind.nivel(), ind.golpesEscolhidos()))
+		for (Golpe g : Aprendizado.get().equipados(esp.numero(), ind.nivel(), ind.golpesEscolhidos(), ind.golpesDeMestre()))
 			if (!"concentracao".equals(g.id()))
 				l.add(g.id());
 		return l;
@@ -149,7 +149,7 @@ public class TelaGolpes extends TelaBase {
 		if (pode)
 			areas.add(new Area(fxG, lv.y() + 2, fwG, 20, this::guardar));
 
-		final List<Aprendizado.Item> sabe = Aprendizado.get().aprendidosAte(esp.numero(), ind.nivel());
+		final List<Aprendizado.Item> sabe = Aprendizado.get().sabe(esp.numero(), ind.nivel(), ind.golpesDeMestre());
 		paginaDireita(g, esp, ind, sabe, lv.meio() + 8, lv.py() + 7, lv.pd() - lv.meio() - 16, lv.ph() - 22, mx, my);
 		paginaEsquerda(g, esp, ind, sabe, lv.pe() + 8, lv.py() + 7, lv.meio() - lv.pe() - 16, lv.ph() - 22, mx, my);
 		LivroAntigo.numeroPagina(g, font, (lv.pe() + lv.meio()) / 2, lv.py() + lv.ph() - 11, esp.nome() + " · Nv " + ind.nivel());
@@ -267,7 +267,7 @@ public class TelaGolpes extends TelaBase {
 					g.fill(x - 2, ly - 1, x + w + 2, ly + LINHA - 1, 0x30A0783C);
 				}
 				final int c = LivroAntigo.tinta(i.elemento());
-				g.drawString(font, "Nv " + i.nivel(), x, ly + 1, SEPIA, false);
+				g.drawString(font, i.porMestre() ? "Mest" : "Nv " + i.nivel(), x, ly + 1, i.porMestre() ? LivroAntigo.TINTA_AZUL : SEPIA, false);
 				int nx = x + 32;
 				final String sp = LivroAntigo.spriteElemento(i.elemento());
 				if (sp != null)

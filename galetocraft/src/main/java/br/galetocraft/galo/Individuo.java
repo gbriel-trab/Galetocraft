@@ -52,13 +52,15 @@ public final class Individuo {
 			// chaves antigas (antes de 21/11): só leitura, nunca gravadas de novo
 			Codec.INT.listOf().optionalFieldOf("ivs", List.of()).forGetter(ind -> List.of()),
 			Codec.INT.listOf().optionalFieldOf("evs", List.of()).forGetter(ind -> List.of()),
-			Codec.STRING.listOf().optionalFieldOf("golpes", List.of()).forGetter(Individuo::golpesEscolhidos))
+			Codec.STRING.listOf().optionalFieldOf("golpes", List.of()).forGetter(Individuo::golpesEscolhidos),
+			Codec.STRING.listOf().optionalFieldOf("mestre", List.of()).forGetter(Individuo::golpesDeMestre))
 			.apply(i, Individuo::deCodec));
 
 	private static Individuo deCodec(int nivel, long xp, String sexo, List<Integer> sangue, List<Integer> tempera,
-			List<Integer> ivsAntigos, List<Integer> evsAntigos, List<String> golpes) {
+			List<Integer> ivsAntigos, List<Integer> evsAntigos, List<String> golpes, List<String> mestre) {
 		final Individuo ind = new Individuo();
 		ind.escolherGolpes(golpes);
+		mestre.forEach(ind::aprenderComMestre);
 		ind.nivel = Regras.limitarNivel(nivel);
 		ind.xp = xp;
 		try {
@@ -83,6 +85,8 @@ public final class Individuo {
 	private final int[] tempera = new int[Atributo.values().length];
 	/** Golpes que o jogador escolheu levar para a Rinha (ids, sem a Concentração, que é fixa). Vazio = automático. */
 	private final java.util.ArrayList<String> golpes = new java.util.ArrayList<>();
+	/** Golpes aprendidos em treino com um Mestre Elemental (ficam para sempre com este indivíduo). */
+	private final java.util.ArrayList<String> mestre = new java.util.ArrayList<>();
 
 	private Individuo() {}
 
@@ -148,6 +152,17 @@ public final class Individuo {
 				golpes.add(id);
 	}
 
+	/** Golpes que este galeto aprendeu com Mestres Elementais. */
+	public List<String> golpesDeMestre() {
+		return List.copyOf(mestre);
+	}
+
+	/** Registra um golpe aprendido em treino com Mestre (sem repetir). */
+	public void aprenderComMestre(String id) {
+		if (id != null && !id.isBlank() && !mestre.contains(id))
+			mestre.add(id);
+	}
+
 	/** Quantos golpes o galeto leva para a Rinha, além da Concentração (fixa). */
 	public static final int VAGAS_GOLPES = 4;
 
@@ -182,6 +197,8 @@ public final class Individuo {
 		saida.putIntArray("tempera", tempera.clone());
 		if (!golpes.isEmpty())
 			saida.putString("golpes", String.join(",", golpes));
+		if (!mestre.isEmpty())
+			saida.putString("mestre", String.join(",", mestre));
 	}
 
 	/** Lê o indivíduo; devolve null se não houver dados salvos (galo de antes deste sistema). */
@@ -204,6 +221,9 @@ public final class Individuo {
 		final String golpes = entrada.getStringOr("golpes", "");
 		if (!golpes.isEmpty())
 			ind.escolherGolpes(List.of(golpes.split(",")));
+		final String mestre = entrada.getStringOr("mestre", "");
+		if (!mestre.isEmpty())
+			List.of(mestre.split(",")).forEach(ind::aprenderComMestre);
 		return ind;
 	}
 }

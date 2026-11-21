@@ -54,6 +54,7 @@ public final class EventosTreinador {
 						}))));
 		EscolhaInicial.registrar();
 		EquiparGolpes.registrar();
+		OrganizarBando.registrar();
 	}
 
 	private static int listar(CommandSourceStack fonte) throws com.mojang.brigadier.exceptions.CommandSyntaxException {

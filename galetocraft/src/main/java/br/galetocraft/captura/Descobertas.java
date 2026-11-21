@@ -130,7 +130,7 @@ public record Descobertas(Map<String, Registro> especies) {
 	/** Capturou (ou recebeu) um galeto: tudo da espécie e os golpes que ele já sabe, com o nível. */
 	public static void capturar(ServerPlayer jogador, Especie especie, Individuo individuo) {
 		final List<String> ids = new ArrayList<>();
-		for (Aprendizado.Item i : Aprendizado.get().aprendidosAte(especie.numero(), individuo.nivel()))
+		for (Aprendizado.Item i : Aprendizado.get().sabe(especie.numero(), individuo.nivel(), individuo.golpesDeMestre()))
 			ids.add(i.id());
 		mudar(jogador, especie.id(), true, ids, ids);
 	}

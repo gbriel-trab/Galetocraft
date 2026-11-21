@@ -25,7 +25,34 @@ public final class Aprendizado {
 			Integer energia, String descricao, boolean exclusivo, String efeito, String estado, Double chanceEstado,
 			JsonObject efeitoNucleo) {}
 
-	public record Mestre(String nome, String titulo, String elemento) {}
+	/**
+	 * Um Mestre Elemental (acervo oficial v1.1 + elenco provisório): {@code slug} é o id curto ("braseiro"),
+	 * {@code parceiros} os números das espécies do elenco e {@code biomas} onde ele surge (provisório).
+	 */
+	public record Mestre(String id, String slug, String nome, String titulo, String elemento, String fala, String visual,
+			String estrutura, List<String> biomas, List<Integer> parceiros) {
+		/** "Braseiro", "Maré"... (o nome sem "Mestre"/"Mestra"). */
+		public String curto() {
+			final int i = nome.indexOf(' ');
+			return i < 0 ? nome : nome.substring(i + 1);
+		}
+
+		/** Elemento do Mestre (null para o Terreiro, de golpes neutros). */
+		public Elemento elementoBase() {
+			for (Elemento e : Elemento.values())
+				if (elemento.startsWith(e.nome) && e != Elemento.NEUTRO)
+					return e;
+			return null;
+		}
+	}
+
+	/** O Mestre pelo id curto ("braseiro"), ou null. */
+	public Mestre mestre(String slug) {
+		for (Mestre m : mestres)
+			if (m.slug().equals(slug))
+				return m;
+		return null;
+	}
 
 	private static Aprendizado instancia;
 
@@ -45,7 +72,13 @@ public final class Aprendizado {
 			final JsonObject raiz = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
 			for (JsonElement e : raiz.getAsJsonArray("mestres")) {
 				final JsonObject m = e.getAsJsonObject();
-				mestres.add(new Mestre(m.get("nome").getAsString(), m.get("titulo").getAsString(), m.get("elemento").getAsString()));
+				final List<String> biomas = new ArrayList<>();
+				m.getAsJsonArray("biomas").forEach(b -> biomas.add(b.getAsString()));
+				final List<Integer> parceiros = new ArrayList<>();
+				m.getAsJsonArray("parceiros").forEach(b -> parceiros.add(b.getAsInt()));
+				mestres.add(new Mestre(m.get("id").getAsString(), m.get("slug").getAsString(), m.get("nome").getAsString(),
+						m.get("titulo").getAsString(), m.get("elemento").getAsString(), m.get("fala").getAsString(),
+						m.get("visual").getAsString(), m.get("estrutura").getAsString(), List.copyOf(biomas), List.copyOf(parceiros)));
 			}
 			for (Map.Entry<String, JsonElement> esp : raiz.getAsJsonObject("especies").entrySet()) {
 				final List<Item> lista = new ArrayList<>();
@@ -97,7 +130,23 @@ public final class Aprendizado {
 
 	/** Os golpes equipados automaticamente (sem escolha do jogador). */
 	public List<Golpe> equipados(int especie, int nivel) {
-		return equipados(especie, nivel, List.of());
+		return equipados(especie, nivel, List.of(), List.of());
+	}
+
+	/**
+	 * Tudo o que um galeto sabe: os golpes de nível até o nível dele e os que aprendeu com Mestres (só os que a
+	 * espécie pode aprender em treino).
+	 */
+	public List<Item> sabe(int especie, int nivel, List<String> deMestre) {
+		final List<Item> l = new ArrayList<>(aprendidosAte(especie, nivel));
+		for (Item i : porMestre(especie))
+			if (deMestre.contains(i.id()))
+				l.add(i);
+		return l;
+	}
+
+	public List<Golpe> equipados(int especie, int nivel, List<String> escolhidos) {
+		return equipados(especie, nivel, escolhidos, List.of());
 	}
 
 	/**
@@ -105,10 +154,10 @@ public final class Aprendizado {
 	 * aprendeu, na ordem escolhida). Sem escolha válida, o jogo leva os 4 de nível mais alto. Sem grade no banco,
 	 * devolve lista vazia (quem chama usa os originais).
 	 */
-	public List<Golpe> equipados(int especie, int nivel, List<String> escolhidos) {
+	public List<Golpe> equipados(int especie, int nivel, List<String> escolhidos, List<String> deMestre) {
 		if (!temGrade(especie))
 			return List.of();
-		final List<Item> ate = aprendidosAte(especie, nivel);
+		final List<Item> ate = sabe(especie, nivel, deMestre);
 		final List<Golpe> escolha = new ArrayList<>();
 		for (String id : escolhidos)
 			for (Item i : ate)

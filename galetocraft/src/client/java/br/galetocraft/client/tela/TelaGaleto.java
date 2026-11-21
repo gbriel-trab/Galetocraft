@@ -245,7 +245,8 @@ public class TelaGaleto extends TelaBase {
 		g.drawString(font, trocar, tx, ly, sobreTrocar ? VERMELHA : LivroAntigo.TINTA_VERDE, false);
 		fitaTrocar = new int[] { tx - 2, ly - 1, tw + 2, 10 };
 		ly += 10;
-		final List<Golpe> daGrade = br.galetocraft.dados.Aprendizado.get().equipados(esp.numero(), ind.nivel(), ind.golpesEscolhidos());
+		final List<Golpe> daGrade = br.galetocraft.dados.Aprendizado.get().equipados(esp.numero(), ind.nivel(), ind.golpesEscolhidos(),
+				ind.golpesDeMestre());
 		final List<Golpe> golpes = !daGrade.isEmpty() ? daGrade : d.golpes(esp.numero()).stream().filter(Golpe::original).toList();
 		final int qw = w, qh = 12;
 		for (int i = 0; i < golpes.size(); i++) {

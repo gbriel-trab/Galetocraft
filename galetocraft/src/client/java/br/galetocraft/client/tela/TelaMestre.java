@@ -1,0 +1,293 @@
+package br.galetocraft.client.tela;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+import br.galetocraft.captura.EquipeTreinador;
+import br.galetocraft.dados.Aprendizado;
+import br.galetocraft.dados.DadosGaletocraft;
+import br.galetocraft.dados.Elemento;
+import br.galetocraft.dados.Especie;
+import br.galetocraft.dados.Nomes;
+import br.galetocraft.mestre.MestreEntity;
+import br.galetocraft.mestre.Mestres;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+
+/**
+ * Conversa com um Mestre Elemental, no livro antigo (o "Diário dos Mestres"). À esquerda, o Mestre: retrato,
+ * título, classe, especialidade, a fala dele e os galetos que ele leva. À direita, o treino: escolha o aprendiz no
+ * bando e o golpe que a espécie dele aprende com Mestre; a fita "Treinar!" começa a Rinha de treino. Regras
+ * oficiais (v1.1): o Mestre demonstra o golpe; golpe de dano precisa acertar o aprendiz, golpe de suporte basta ele
+ * ver; e é preciso vencer na mesma batalha. Grátis e sem limite.
+ */
+public class TelaMestre extends TelaBase {
+	private static final int TINTA = LivroAntigo.TINTA, TINTA_SUAVE = LivroAntigo.TINTA_SUAVE, VERMELHA = LivroAntigo.TINTA_VERMELHA,
+			SEPIA = LivroAntigo.SEPIA, PERGAMINHO = LivroAntigo.PERGAMINHO;
+	private static final int LINHA = 11;
+
+	private final int entidade;
+	private final String slug;
+	private final int classe;
+	private UUID aprendiz;
+	private String golpe;
+	private int rolagem;
+	private Aprendizado.Item sobMouse;
+
+	private record Area(int x, int y, int w, int h, Runnable acao) {}
+
+	private final List<Area> areas = new ArrayList<>();
+
+	public TelaMestre(int entidade, String slug, int classe) {
+		super(Component.literal("Mestre"));
+		this.entidade = entidade;
+		this.slug = slug;
+		this.classe = classe;
+	}
+
+	private EquipeTreinador equipe() {
+		return minecraft == null || minecraft.player == null ? EquipeTreinador.VAZIA
+				: minecraft.player.getAttachedOrElse(EquipeTreinador.TIPO, EquipeTreinador.VAZIA);
+	}
+
+	/** Para o teste automático: escolhe o aprendiz e o golpe e pede o treino. */
+	public void treinar(UUID galeto, String id) {
+		aprendiz = galeto;
+		golpe = id;
+		comecar();
+	}
+
+	/** Para o teste automático: o primeiro golpe que o aprendiz ainda pode aprender aqui. */
+	public String primeiroGolpe(UUID galeto) {
+		for (EquipeTreinador.Guardado g : equipe().equipe())
+			if (g.id().equals(galeto))
+				for (Aprendizado.Item i : treinaveis(g))
+					if (!g.individuo().golpesDeMestre().contains(i.id()))
+						return i.id();
+		return null;
+	}
+
+	private void comecar() {
+		if (aprendiz == null || golpe == null)
+			return;
+		ClientPlayNetworking.send(new Mestres.Treinar(entidade, aprendiz, golpe));
+		onClose();
+	}
+
+	private static List<Aprendizado.Item> treinaveis(EquipeTreinador.Guardado g) {
+		final Especie e = DadosGaletocraft.get().especie(g.especie());
+		if (e == null)
+			return List.of();
+		return Aprendizado.get().porMestre(e.numero()).stream().filter(i -> !i.exclusivo()).toList();
+	}
+
+	@Override
+	public void render(GuiGraphics g, int mx, int my, float tick) {
+		super.render(g, mx, my, tick);
+		areas.clear();
+		sobMouse = null;
+		final Aprendizado.Mestre m = Aprendizado.get().mestre(slug);
+		final LivroAntigo.Paginas lv = LivroAntigo.desenhar(g, font, width, height, "Diário dos Mestres");
+		// fita Fechar
+		final String fechar = "Fechar ✕";
+		final int fw = font.width(fechar) + 12, fx = lv.pd() - 6 - fw;
+		final boolean sF = mx >= fx && mx < fx + fw && my >= lv.y() + 2 && my < lv.y() + 22;
+		LivroAntigo.fita(g, font, fx, lv.y() + 2, fw, sF ? 17 : 15, 0xFF5A3A22, fechar, sF);
+		areas.add(new Area(fx, lv.y() + 2, fw, 20, this::onClose));
+		if (m == null)
+			return;
+		final List<FormattedCharSequence> dica = new ArrayList<>();
+		paginaMestre(g, m, lv.pe() + 8, lv.py() + 7, lv.meio() - lv.pe() - 16, lv.ph() - 22, mx, my, dica);
+		paginaTreino(g, m, lv.meio() + 8, lv.py() + 7, lv.pd() - lv.meio() - 16, lv.ph() - 22, mx, my, dica);
+		LivroAntigo.numeroPagina(g, font, (lv.pe() + lv.meio()) / 2, lv.py() + lv.ph() - 11, m.estrutura());
+		LivroAntigo.numeroPagina(g, font, (lv.meio() + lv.pd()) / 2, lv.py() + lv.ph() - 11, "Treino");
+		if (!dica.isEmpty())
+			g.setTooltipForNextFrame(font, dica, mx, my);
+	}
+
+	// ---------------------------------------------------------------- página do Mestre
+
+	private void paginaMestre(GuiGraphics g, Aprendizado.Mestre m, int x, int y, int w, int h, int mx, int my,
+			List<FormattedCharSequence> dica) {
+		final String cl = MestreEntity.CLASSES[Math.max(0, Math.min(2, classe))];
+		g.drawString(font, cl, x, y, VERMELHA, false);
+		final Elemento el = m.elementoBase();
+		final String esp = el == null ? "Neutro" : el.nome;
+		int ex = x + w - font.width(esp);
+		g.drawString(font, esp, ex, y, el == null ? TINTA_SUAVE : LivroAntigo.tinta(el), false);
+		final String sp = LivroAntigo.spriteElemento(el);
+		if (sp != null)
+			g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite(sp), ex - 13, y - 2, 12, 12);
+		// nome grande e título
+		final int esc = font.width(m.nome()) * 2 <= w ? 2 : 1;
+		g.pose().pushMatrix();
+		g.pose().translate(x, y + 12);
+		g.pose().scale(esc, esc);
+		g.drawString(font, m.nome(), 0, 0, TINTA, false);
+		g.pose().popMatrix();
+		int ly = y + 12 + 9 * esc + 3;
+		g.drawString(font, LivroAntigo.caber(font, m.titulo(), w), x, ly, SEPIA, false);
+		ly += 12;
+
+		// retrato: o próprio Mestre do mundo, numa prancha
+		final int ph = Math.min(78, h - (ly - y) - 52);
+		LivroAntigo.prancha(g, x, ly, w, ph, TINTA_SUAVE);
+		final Entity ent = minecraft == null || minecraft.level == null ? null : minecraft.level.getEntity(entidade);
+		if (ent instanceof LivingEntity vivo) {
+			final int escala = (int) Math.max(10, (ph - 8) * 0.42);
+			InventoryScreen.renderEntityInInventoryFollowsMouse(g, x + 3, ly + 3, x + w - 3, ly + ph - 3, escala, 0.0625f, mx, my, vivo);
+		}
+		// galetos que ele leva, no canto da prancha
+		int ix = x + 5;
+		for (Especie e : Mestres.especiesDoTime(m)) {
+			if (ix + 18 > x + w - 4)
+				break;
+			if (icone(g, e.id(), ix, ly + ph - 21, 16)) {
+				if (mx >= ix && mx < ix + 16 && my >= ly + ph - 21 && my < ly + ph - 5)
+					dica.addAll(font.split(Component.literal(e.nome() + ": parceiro deste Mestre"), 200));
+				ix += 18;
+			}
+		}
+		ly += ph + 5;
+		// a fala dele, a tinta
+		for (FormattedCharSequence l : font.split(Component.literal("“" + m.fala() + "”"), w)) {
+			if (ly + 8 > y + h)
+				break;
+			g.drawString(font, l, x, ly, TINTA_SUAVE, false);
+			ly += 10;
+		}
+	}
+
+	// ---------------------------------------------------------------- página do treino
+
+	private void paginaTreino(GuiGraphics g, Aprendizado.Mestre m, int x, int y, int w, int h, int mx, int my,
+			List<FormattedCharSequence> dica) {
+		final EquipeTreinador eq = equipe();
+		g.drawString(font, "Quem treina?", x, y, VERMELHA, false);
+		// aprendiz: os galetos do bando
+		int ax = x, ay = y + 11;
+		EquipeTreinador.Guardado sel = null;
+		if (aprendiz == null && !eq.equipe().isEmpty())
+			aprendiz = eq.equipe().get(0).id();
+		for (EquipeTreinador.Guardado gd : eq.equipe()) {
+			final boolean s = mx >= ax && mx < ax + 22 && my >= ay && my < ay + 22, e = gd.id().equals(aprendiz);
+			if (e)
+				sel = gd;
+			g.fill(ax, ay, ax + 22, ay + 22, e ? 0x40A0783C : s ? 0x28A0783C : 0x10A0783C);
+			g.renderOutline(ax, ay, 22, 22, e ? TINTA : LivroAntigo.misturar(PERGAMINHO, SEPIA, 0.5));
+			if (!icone(g, gd.especie(), ax + 2, ay + 2, 18))
+				modelo(g, gd.especie(), ax + 1, ay + 1, ax + 21, ay + 21, mx, my);
+			final Especie esp = DadosGaletocraft.get().especie(gd.especie());
+			if (s && esp != null)
+				dica.addAll(font.split(Component.literal(esp.nome() + " " + gd.individuo().sexo().simbolo + " · Nv " + gd.individuo().nivel()), 200));
+			areas.add(new Area(ax, ay, 22, 22, () -> {
+				aprendiz = gd.id();
+				golpe = null;
+				rolagem = 0;
+			}));
+			ax += 25;
+		}
+		int ly = ay + 28;
+		if (sel == null) {
+			g.drawString(font, "Seu bando está vazio.", x, ly, SEPIA, false);
+			return;
+		}
+		final Especie esp = DadosGaletocraft.get().especie(sel.especie());
+		g.drawString(font, "Golpes de treino", x, ly, VERMELHA, false);
+		final List<Aprendizado.Item> lista = treinaveis(sel);
+		final String n = sel.individuo().golpesDeMestre().size() + "/" + lista.size();
+		g.drawString(font, n, x + w - font.width(n), ly, TINTA_SUAVE, false);
+		ly += 11;
+		if (lista.isEmpty()) {
+			g.drawString(font, "Ainda sem treino no banco.", x, ly, SEPIA, false);
+			return;
+		}
+		// lista com rolagem; o pé guarda a descrição e a fita de treinar
+		final int fimLista = y + h - 46;
+		final int cabe = Math.max(1, (fimLista - ly) / LINHA);
+		rolagem = Math.max(0, Math.min(rolagem, lista.size() - cabe));
+		if (rolagem > 0)
+			g.drawString(font, "▲", x + w - font.width(n) - 10, ly - 11, SEPIA, false);
+		if (rolagem + cabe < lista.size())
+			g.drawString(font, "▼", x + w - 6, fimLista - 8, SEPIA, false);
+		for (int k = rolagem; k < Math.min(lista.size(), rolagem + cabe); k++) {
+			final Aprendizado.Item i = lista.get(k);
+			final boolean sabe = sel.individuo().golpesDeMestre().contains(i.id());
+			final boolean s = mx >= x - 2 && mx < x + w + 2 && my >= ly - 1 && my < ly + LINHA - 1, e = i.id().equals(golpe);
+			if (s)
+				sobMouse = i;
+			if (e || (s && !sabe))
+				g.fill(x - 2, ly - 1, x + w + 2, ly + LINHA - 1, e ? 0x40A0783C : 0x24A0783C);
+			if (e)
+				g.fill(x - 2, ly - 1, x - 1, ly + LINHA - 1, VERMELHA);
+			final String spr = LivroAntigo.spriteElemento(i.elemento());
+			if (spr != null)
+				g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite(spr), x, ly, 9, 9);
+			final int c = sabe ? LivroAntigo.SEPIA_CLARA : LivroAntigo.tinta(i.elemento());
+			g.drawString(font, LivroAntigo.caber(font, i.nome(), w - 26), x + 12, ly + 1, c, false);
+			if (sabe)
+				g.drawString(font, "✔", x + w - 8, ly + 1, LivroAntigo.TINTA_VERDE, false);
+			else
+				areas.add(new Area(x - 2, ly - 1, w + 4, LINHA, () -> golpe = i.id()));
+			ly += LINHA;
+		}
+
+		// pé: o golpe escolhido (ou sob o mouse) e a fita de treinar
+		final Aprendizado.Item mostrar = sobMouse != null ? sobMouse : lista.stream().filter(i -> i.id().equals(golpe)).findFirst().orElse(null);
+		final int py = y + h - 42;
+		LivroAntigo.ornamento(g, x, py, w);
+		if (mostrar != null) {
+			final boolean dano = mostrar.poder() != null && mostrar.poder() > 0
+					&& ("fisico".equals(mostrar.categoria()) || "magico".equals(mostrar.categoria()));
+			final String sub = (dano ? "poder " + mostrar.poder() + " · " : "suporte · ")
+					+ (mostrar.energia() == null || mostrar.energia() == 0 ? "sem custo" : mostrar.energia() + " " + Nomes.SIGLA_FOLEGO);
+			g.drawString(font, LivroAntigo.caber(font, sub, w), x, py + 5, TINTA_SUAVE, false);
+			final String req = dano ? "Precisa levar o golpe e vencer." : "Precisa ver o golpe e vencer.";
+			g.drawString(font, LivroAntigo.caber(font, req, w), x, py + 15, SEPIA, false);
+			if (mostrar.descricao() != null && sobMouse != null)
+				dica.addAll(font.split(Component.literal(Nomes.texto(mostrar.descricao())), 200));
+		} else
+			g.drawString(font, LivroAntigo.caber(font, "Escolha um golpe para treinar.", w), x, py + 5, SEPIA, false);
+		final String tr = "Treinar!";
+		final int tw = font.width(tr) + 16, tx = x + w - tw, ty = y + h - 16;
+		final boolean pode = golpe != null && !jaSabe(sel, golpe);
+		final boolean sT = pode && mx >= tx && mx < tx + tw && my >= ty && my < ty + 14;
+		g.fill(tx, ty, tx + tw, ty + 14, pode ? (sT ? 0xFFB8342A : LivroAntigo.FITA_VERMELHA) : 0x40A0783C);
+		g.renderOutline(tx, ty, tw, 14, pode ? 0xFF5A1410 : LivroAntigo.misturar(PERGAMINHO, SEPIA, 0.5));
+		g.drawString(font, tr, tx + 8, ty + 3, pode ? 0xFFFFF0D8 : LivroAntigo.SEPIA_CLARA, false);
+		if (pode)
+			areas.add(new Area(tx, ty, tw, 14, this::comecar));
+		if (esp != null && mx >= x && mx < x + w && my >= y - 1 && my < y + 9)
+			dica.addAll(font.split(Component.literal("O aprendiz entra primeiro, com mais até 2 do bando. O Mestre leva 3 galetos no seu maior nível."), 200));
+	}
+
+	private static boolean jaSabe(EquipeTreinador.Guardado g, String id) {
+		return g.individuo().golpesDeMestre().contains(id);
+	}
+
+	@Override
+	public boolean mouseClicked(MouseButtonEvent evento, boolean duplo) {
+		for (int i = areas.size() - 1; i >= 0; i--) {
+			final Area a = areas.get(i);
+			if (evento.x() >= a.x() && evento.x() < a.x() + a.w() && evento.y() >= a.y() && evento.y() < a.y() + a.h()) {
+				a.acao().run();
+				return true;
+			}
+		}
+		return super.mouseClicked(evento, duplo);
+	}
+
+	@Override
+	public boolean mouseScrolled(double mx, double my, double sx, double sy) {
+		rolagem = Math.max(0, rolagem - (int) Math.signum(sy) * 2);
+		return true;
+	}
+}

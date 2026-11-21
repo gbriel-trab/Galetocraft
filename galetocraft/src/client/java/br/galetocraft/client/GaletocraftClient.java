@@ -75,6 +75,12 @@ public class GaletocraftClient implements ClientModInitializer {
 				.put(GaletocraftMod.id("nivel_pena"), NivelPenaProperty.MAP_CODEC);
 
 		EntityRenderers.register(ModEntidades.PIROCOCO, PirococoRenderer::new);
+		EntityRenderers.register(ModEntidades.MESTRE, br.galetocraft.client.mestre.MestreRenderer::new);
+		// conversa com um Mestre Elemental: abre a tela de treino
+		ClientPlayNetworking.registerGlobalReceiver(br.galetocraft.mestre.Mestres.Abrir.TIPO, (pacote, ctx) -> {
+			if (!(ctx.client().screen instanceof TelaRinha))
+				ctx.client().setScreen(new br.galetocraft.client.tela.TelaMestre(pacote.entidade(), pacote.slug(), pacote.classe()));
+		});
 
 		for (EntityType<GaloEntity> tipo : ModEntidades.GALOS) {
 			final String id = ModEntidades.id(tipo);

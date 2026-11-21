@@ -2,39 +2,169 @@
  "_origem": "Banco vigente rev. 3 (v_gc54_aprendizado_completo_v1261, grade v1261; assinatura por raridade em current_moves) + Mestres Elementais OFICIAL v1.1. Qualquer Mestre ensina qualquer golpe compartilhado; golpes que deixaram de ser assinatura entram no treino de quem tem o elemento deles.",
  "mestres": [
   {
+   "id": "ME-01",
+   "slug": "braseiro",
    "nome": "Mestre Braseiro",
    "titulo": "Instrutor das Cinzas Vivas",
-   "elemento": "Fogo"
+   "elemento": "Fogo",
+   "fala": "Uma chama indomável nasce de uma vontade inabalável.",
+   "visual": "Túnica vermelho-escura, armaduras de cobre envelhecido, detalhes dourados, faixa com desenho de chamas e capa curta.",
+   "estrutura": "Altar de Cinzas",
+   "habitats": [
+    "Desertos",
+    "Badlands"
+   ],
+   "biomas": [
+    "minecraft:desert",
+    "#minecraft:is_badlands"
+   ],
+   "parceiros": [
+    1,
+    12
+   ]
   },
   {
+   "id": "ME-02",
+   "slug": "mare",
    "nome": "Mestra Maré",
    "titulo": "Guardiã das Correntes Serenas",
-   "elemento": "Água"
+   "elemento": "Água",
+   "fala": "Até a maior correnteza conhece o momento de recuar.",
+   "visual": "Quimono azul com motivos de ondas, ornamentos de conchas, faixa prateada e sandálias tradicionais.",
+   "estrutura": "Pavilhão das Marés",
+   "habitats": [
+    "Margens de rios",
+    "Praias",
+    "Pântanos"
+   ],
+   "biomas": [
+    "#minecraft:is_river",
+    "#minecraft:is_beach",
+    "minecraft:swamp",
+    "minecraft:mangrove_swamp"
+   ],
+   "parceiros": [
+    2,
+    8
+   ]
   },
   {
+   "id": "ME-03",
+   "slug": "verdejar",
    "nome": "Mestra Verdejar",
    "titulo": "Guia das Raízes Antigas",
-   "elemento": "Planta"
+   "elemento": "Planta",
+   "fala": "Uma raiz pode levar anos para crescer, mas um instante para mudar uma batalha.",
+   "visual": "Manto verde-musgo, acessórios de madeira, bolsos com sementes e cajado de raízes ornamentais.",
+   "estrutura": "Jardim das Raízes",
+   "habitats": [
+    "Florestas",
+    "Selvas"
+   ],
+   "biomas": [
+    "#minecraft:is_forest",
+    "#minecraft:is_jungle"
+   ],
+   "parceiros": [
+    3,
+    11
+   ]
   },
   {
+   "id": "ME-04",
+   "slug": "cascalho",
    "nome": "Mestre Cascalho",
    "titulo": "Forjador do Solo Inquebrável",
-   "elemento": "Terra"
+   "elemento": "Terra",
+   "fala": "A verdadeira força não está em resistir a um golpe, mas em permanecer firme depois dele.",
+   "visual": "Roupas de couro marrom, braçadeiras reforçadas, ombreiras rochosas e botas pesadas.",
+   "estrutura": "Pátio de Pedregulho",
+   "habitats": [
+    "Montanhas",
+    "Cavernas",
+    "Encostas"
+   ],
+   "biomas": [
+    "#minecraft:is_mountain",
+    "minecraft:stony_shore",
+    "minecraft:windswept_gravelly_hills"
+   ],
+   "parceiros": [
+    4,
+    7
+   ]
   },
   {
+   "id": "ME-05",
+   "slug": "ventania",
    "nome": "Mestra Ventania",
    "titulo": "Dançarina dos Altos Céus",
-   "elemento": "Ar"
+   "elemento": "Ar",
+   "fala": "A velocidade não pertence a quem corre, mas a quem sabe quando se mover.",
+   "visual": "Roupas claras de tecidos leves, lenço comprido, braceletes prateados e ornamentos inspirados em penas.",
+   "estrutura": "Terreiro dos Ventos",
+   "habitats": [
+    "Planícies",
+    "Colinas",
+    "Terrenos elevados"
+   ],
+   "biomas": [
+    "minecraft:plains",
+    "minecraft:sunflower_plains",
+    "minecraft:meadow",
+    "#minecraft:is_hill"
+   ],
+   "parceiros": [
+    5,
+    10
+   ]
   },
   {
+   "id": "ME-06",
+   "slug": "faisca",
    "nome": "Mestre Faísca",
    "titulo": "Condutor da Tempestade Viva",
-   "elemento": "Elétrico"
+   "elemento": "Elétrico",
+   "fala": "O segredo do relâmpago não é sua força. É saber exatamente onde atingir.",
+   "visual": "Casaco azul-escuro com padrões amarelos, luvas ornamentadas com cobre e óculos de proteção.",
+   "estrutura": "Posto de Condutância",
+   "habitats": [
+    "Montanhas expostas",
+    "Planaltos",
+    "Áreas abertas"
+   ],
+   "biomas": [
+    "minecraft:windswept_hills",
+    "minecraft:savanna_plateau",
+    "minecraft:windswept_savanna",
+    "minecraft:stony_peaks"
+   ],
+   "parceiros": [
+    6,
+    9
+   ]
   },
   {
+   "id": "ME-07",
+   "slug": "terreiro",
    "nome": "Mestre Terreiro",
    "titulo": "Instrutor do Combate Essencial",
-   "elemento": "Neutro/sem elemento"
+   "elemento": "Neutro/sem elemento",
+   "fala": "Um grande guerreiro não depende do seu elemento. Ele domina suas próprias escolhas.",
+   "visual": "Traje simples de treinamento, faixa preta, braceletes e detalhes em branco e marrom.",
+   "estrutura": "Dojo de Campo",
+   "habitats": [
+    "Proximidades de vilas",
+    "Estradas",
+    "Campos abertos"
+   ],
+   "biomas": [
+    "minecraft:plains",
+    "minecraft:sunflower_plains",
+    "minecraft:savanna",
+    "minecraft:meadow"
+   ],
+   "parceiros": []
   }
  ],
  "especies": {

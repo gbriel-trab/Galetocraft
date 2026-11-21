@@ -52,13 +52,30 @@ final class Combatente {
 	int guarda = -1;
 
 	Combatente(Especie especie, Individuo individuo, EquipeTreinador.Guardado guardado) {
+		this(especie, individuo, guardado, null);
+	}
+
+	/**
+	 * Com {@code demonstracao}: galeto de um Mestre num treino (Competência Didática oficial): ele demonstra o golpe
+	 * escolhido pelo jogador só nesta batalha, no lugar do último dos 5 espaços (a Concentração fica).
+	 */
+	Combatente(Especie especie, Individuo individuo, EquipeTreinador.Guardado guardado, Golpe demonstracao) {
 		this.especie = especie;
 		this.individuo = individuo;
 		this.guardado = guardado;
 		final List<Golpe> daGrade = br.galetocraft.dados.Aprendizado.get().equipados(especie.numero(), individuo.nivel(),
-				individuo.golpesEscolhidos());
-		this.golpes = !daGrade.isEmpty() ? daGrade
+				individuo.golpesEscolhidos(), individuo.golpesDeMestre());
+		final List<Golpe> base = !daGrade.isEmpty() ? daGrade
 				: DadosGaletocraft.get().golpes(especie.numero()).stream().filter(Golpe::original).limit(5).toList();
+		if (demonstracao == null || base.stream().anyMatch(g -> g.id().equals(demonstracao.id())))
+			this.golpes = base;
+		else {
+			final List<Golpe> l = new ArrayList<>(base);
+			if (l.size() >= 5)
+				l.remove(l.size() - 1);
+			l.add(demonstracao);
+			this.golpes = List.copyOf(l);
+		}
 		this.hpMax = individuo.atributo(especie, Atributo.HP);
 		this.hp = hpMax;
 	}

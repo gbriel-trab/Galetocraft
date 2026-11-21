@@ -65,6 +65,11 @@ public final class ModEntidades {
 	/** Todas as espécies que usam {@link GaloEntity}, na ordem da RoosterTeca. */
 	public static final List<EntityType<GaloEntity>> GALOS = Collections.unmodifiableList(LISTA);
 
+	/** Mestre Elemental (NPC de treino; o mesmo tipo para os 7, que mudam pelo id salvo). */
+	public static final EntityType<br.galetocraft.mestre.MestreEntity> MESTRE = registrar("mestre",
+			EntityType.Builder.<br.galetocraft.mestre.MestreEntity>of(br.galetocraft.mestre.MestreEntity::new, MobCategory.MISC)
+					.sized(0.6f, 1.95f).clientTrackingRange(10));
+
 	private static EntityType<GaloEntity> galo(String nome, float largura, float altura, boolean imuneAFogo,
 			double vida, double velocidade, double dano) {
 		EntityType.Builder<GaloEntity> builder = EntityType.Builder.of(GaloEntity::new, MobCategory.CREATURE)
@@ -92,6 +97,7 @@ public final class ModEntidades {
 	public static void registrar() {
 		FabricDefaultAttributeRegistry.register(PIROCOCO, PirococoEntity.criarAtributos());
 		ATRIBUTOS.forEach(FabricDefaultAttributeRegistry::register);
+		FabricDefaultAttributeRegistry.register(MESTRE, br.galetocraft.mestre.MestreEntity.criarAtributos());
 	}
 
 	private ModEntidades() {}

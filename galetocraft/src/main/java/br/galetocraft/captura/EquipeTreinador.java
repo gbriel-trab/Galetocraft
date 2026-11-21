@@ -85,6 +85,57 @@ public record EquipeTreinador(List<Guardado> equipe, List<Guardado> reservas, bo
 		return new EquipeTreinador(e.equipe(), e.reservas(), recebeuPena, true);
 	}
 
+	// ---- organizar bando e plantel (tela do Plantel) ----
+
+	private static int indice(List<Guardado> l, UUID id) {
+		for (int i = 0; i < l.size(); i++)
+			if (l.get(i).id().equals(id))
+				return i;
+		return -1;
+	}
+
+	/** Troca um galeto do bando com um do plantel (cada um fica na vaga do outro). Null se não der. */
+	public EquipeTreinador trocar(UUID doBando, UUID doPlantel) {
+		final int b = indice(equipe, doBando), p = indice(reservas, doPlantel);
+		if (b < 0 || p < 0)
+			return null;
+		final List<Guardado> e = new ArrayList<>(equipe), r = new ArrayList<>(reservas);
+		final Guardado sai = e.get(b);
+		e.set(b, r.get(p));
+		r.set(p, sai);
+		return new EquipeTreinador(List.copyOf(e), List.copyOf(r), recebeuPena, escolheuInicial);
+	}
+
+	/** Leva um galeto do plantel para o bando (se houver vaga). Null se não der. */
+	public EquipeTreinador levarAoBando(UUID doPlantel) {
+		final int p = indice(reservas, doPlantel);
+		if (p < 0 || equipe.size() >= VAGAS_EQUIPE)
+			return null;
+		final List<Guardado> e = new ArrayList<>(equipe), r = new ArrayList<>(reservas);
+		e.add(r.remove(p));
+		return new EquipeTreinador(List.copyOf(e), List.copyOf(r), recebeuPena, escolheuInicial);
+	}
+
+	/** Guarda um galeto do bando no plantel (o bando nunca fica vazio). Null se não der. */
+	public EquipeTreinador guardarNoPlantel(UUID doBando) {
+		final int b = indice(equipe, doBando);
+		if (b < 0 || equipe.size() <= 1)
+			return null;
+		final List<Guardado> e = new ArrayList<>(equipe), r = new ArrayList<>(reservas);
+		r.add(e.remove(b));
+		return new EquipeTreinador(List.copyOf(e), List.copyOf(r), recebeuPena, escolheuInicial);
+	}
+
+	/** Põe um galeto do bando na frente (é ele que entra primeiro na Rinha). Null se não der. */
+	public EquipeTreinador porNaFrente(UUID doBando) {
+		final int b = indice(equipe, doBando);
+		if (b <= 0)
+			return null;
+		final List<Guardado> e = new ArrayList<>(equipe);
+		e.add(0, e.remove(b));
+		return new EquipeTreinador(List.copyOf(e), reservas, recebeuPena, escolheuInicial);
+	}
+
 	/** Mesma equipe, com os indivíduos atualizados (XP e níveis), para salvar e mandar ao cliente. */
 	public EquipeTreinador copia() {
 		return new EquipeTreinador(List.copyOf(equipe), List.copyOf(reservas), recebeuPena, escolheuInicial);

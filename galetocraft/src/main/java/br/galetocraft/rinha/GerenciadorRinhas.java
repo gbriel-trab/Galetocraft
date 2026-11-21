@@ -138,16 +138,113 @@ public final class GerenciadorRinhas {
 		alvo.definirEmRinha(true);
 		olharUmParaOOutro(meu, alvo);
 		jogador.stopUsingItem();
-		// a interface fica numa coluna à direita: o treinador gira ~28° para a direita e a luta aparece na parte livre
-		final Vec3 meio = meu.position().lerp(alvo.position(), 0.5).add(0, 0.9, 0);
-		final Vec3 olho = jogador.getEyePosition();
-		final double dx = meio.x - olho.x, dz = meio.z - olho.z, dist = Math.sqrt(dx * dx + dz * dz);
-		final double yaw = Math.atan2(-dx, dz) + Math.toRadians(GIRO_CAMERA_GRAUS);
-		jogador.lookAt(EntityAnchorArgument.Anchor.EYES, new Vec3(olho.x - Math.sin(yaw) * dist, meio.y, olho.z + Math.cos(yaw) * dist));
+		virarCamera(jogador, meu, alvo, GIRO_CAMERA_GRAUS);
 
 		final Rinha r = new Rinha(jogador, meus, adv, meu, alvo);
 		RINHAS.put(jogador.getUUID(), r);
 		GaletocraftMod.LOGGER.debug("Rinha: {} x {}", meus.get(0).nome(), adv.nome());
+	}
+
+	/** O treinador olha para o meio da luta, girado {@code giro} graus para a direita (a interface fica embaixo). */
+	private static void virarCamera(ServerPlayer jogador, GaloEntity meu, GaloEntity alvo, double giro) {
+		final Vec3 meio = meu.position().lerp(alvo.position(), 0.5).add(0, 0.9, 0);
+		final Vec3 olho = jogador.getEyePosition();
+		final double dx = meio.x - olho.x, dz = meio.z - olho.z, dist = Math.sqrt(dx * dx + dz * dz);
+		final double yaw = Math.atan2(-dx, dz) + Math.toRadians(giro);
+		jogador.lookAt(EntityAnchorArgument.Anchor.EYES, new Vec3(olho.x - Math.sin(yaw) * dist, meio.y, olho.z + Math.cos(yaw) * dist));
+	}
+
+	/**
+	 * Treino com Mestre Elemental (formato oficial 3 × 3, um de cada lado em campo): o aprendiz entra primeiro, com
+	 * mais até 2 do bando; o Mestre leva 3 galetos das espécies parceiras, todos no maior nível que o jogador tem
+	 * (bando e plantel), e cada um pode demonstrar o golpe escolhido. Os galetos surgem entre o jogador e o Mestre.
+	 */
+	public static boolean iniciarTreino(ServerPlayer jogador, br.galetocraft.dados.Aprendizado.Mestre mestre, Entity npc,
+			UUID aprendizId, br.galetocraft.dados.Golpe golpe, List<Especie> especiesMestre) {
+		final Vec3 posMestre = npc.position();
+		if (emRinha(jogador) || especiesMestre.isEmpty())
+			return false;
+		final EquipeTreinador equipe = EquipeTreinador.de(jogador);
+		final List<Combatente> meus = new ArrayList<>();
+		for (EquipeTreinador.Guardado g : equipe.equipe())
+			if (g.id().equals(aprendizId)) {
+				final Especie e = DadosGaletocraft.get().especie(g.especie());
+				if (e != null)
+					meus.add(new Combatente(e, g.individuo(), g));
+			}
+		if (meus.isEmpty())
+			return false;
+		for (EquipeTreinador.Guardado g : equipe.equipe()) {
+			final Especie e = DadosGaletocraft.get().especie(g.especie());
+			if (e != null && !g.id().equals(aprendizId) && meus.size() < TAMANHO_EQUIPE_RINHA)
+				meus.add(new Combatente(e, g.individuo(), g));
+		}
+		int nivel = 1;
+		for (EquipeTreinador.Guardado g : equipe.equipe())
+			nivel = Math.max(nivel, g.individuo().nivel());
+		for (EquipeTreinador.Guardado g : equipe.reservas())
+			nivel = Math.max(nivel, g.individuo().nivel());
+		final net.minecraft.util.RandomSource rnd = jogador.getRandom();
+		final List<Combatente> advs = new ArrayList<>();
+		for (int i = 0; i < TAMANHO_EQUIPE_RINHA; i++) {
+			final Especie e = especiesMestre.get(rnd.nextInt(especiesMestre.size()));
+			advs.add(new Combatente(e, br.galetocraft.galo.Individuo.novo(e, rnd, nivel), null, golpe));
+		}
+
+		// arena: os dois galetos entre o jogador e o Mestre, um pouco de lado para a câmera ver os dois
+		final ServerLevel mundo = (ServerLevel) jogador.level();
+		final Vec3 pj = jogador.position();
+		Vec3 dir = new Vec3(posMestre.x - pj.x, 0, posMestre.z - pj.z);
+		dir = dir.lengthSqr() < 0.01 ? jogador.getViewVector(1f).multiply(1, 0, 1).normalize() : dir.normalize();
+		final Vec3 lado = new Vec3(-dir.z, 0, dir.x);
+		// a arena fica à esquerda da linha até o Mestre, para ele assistir de lado sem tapar a briga
+		final Vec3 pMeu = chao(mundo, pj.add(dir.scale(2.4)).add(lado.scale(-3.2)));
+		final Vec3 pAdv = chao(mundo, pj.add(dir.scale(5.4)).add(lado.scale(-3.6)));
+		final GaloEntity meu = criarEntidade(mundo, meus.get(0), pMeu, pAdv);
+		final GaloEntity adv = criarEntidade(mundo, advs.get(0), pAdv, pMeu);
+		if (meu == null || adv == null) {
+			if (meu != null)
+				meu.discard();
+			if (adv != null)
+				adv.discard();
+			return false;
+		}
+		olharUmParaOOutro(meu, adv);
+		// o Mestre vai para trás do galeto dele, de frente para a luta (como o treinador comandando)
+		final Vec3 atras = chao(mundo, pAdv.add(dir.scale(2.4)).add(lado.scale(-0.4)));
+		npc.teleportTo(atras.x, atras.y, atras.z);
+		npc.lookAt(EntityAnchorArgument.Anchor.EYES, meu.getEyePosition());
+		mundo.playSound(null, jogador.blockPosition(), SoundEvents.EGG_THROW, SoundSource.PLAYERS, 1.0f, 0.8f);
+		jogador.stopUsingItem();
+		virarCamera(jogador, meu, adv, 0);
+		final Rinha r = new Rinha(jogador, meus, advs, meu, adv, new Rinha.Treino(mestre, golpe, meus.get(0)));
+		RINHAS.put(jogador.getUUID(), r);
+		return true;
+	}
+
+	/** Só para o teste automático: deixa a equipe adversária com 1 de Vigor (para conferir a vitória do treino). */
+	public static void testeEnfraquecerAdversario(ServerPlayer p) {
+		final Rinha r = RINHAS.get(p.getUUID());
+		if (r != null)
+			r.advs.forEach(c -> c.hp = Math.min(c.hp, 1));
+	}
+
+	/** O ponto no chão (topo do terreno) na coluna da posição. */
+	private static Vec3 chao(ServerLevel mundo, Vec3 p) {
+		final int y = mundo.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+				net.minecraft.util.Mth.floor(p.x), net.minecraft.util.Mth.floor(p.z));
+		return new Vec3(p.x, y, p.z);
+	}
+
+	/** Troca o galeto do Mestre em campo (o anterior caiu). */
+	static GaloEntity trocarEntidadeAdv(Rinha r, GaloEntity antigo, Combatente entra) {
+		final Vec3 pos = antigo.position();
+		r.mundo.sendParticles(ParticleTypes.POOF, pos.x, pos.y + 0.8, pos.z, 12, 0.3, 0.5, 0.3, 0.02);
+		antigo.discard();
+		final GaloEntity novo = criarEntidade(r.mundo, entra, pos, r.entMeu.position());
+		if (novo != null)
+			olharUmParaOOutro(novo, r.entMeu);
+		return novo;
 	}
 
 	/** Troca o modelo do galeto do treinador em campo (troca voluntária ou obrigatória). */

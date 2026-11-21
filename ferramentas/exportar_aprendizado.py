@@ -22,6 +22,19 @@ BANCO = Path(r"C:/Users/rafae/Desktop/Galetocraft_Acervo/base/Galetocraft/Base_A
 MESTRES = Path(r"C:/Users/rafae/Desktop/Galetocraft_Acervo/acervo/Galetocraft/Mestres_Elementais/Galetocraft_Mestres_Elementais_OFICIAL_v1_1.json")
 SAIDA = RAIZ / "galetocraft/src/main/resources/galetocraft_dados/aprendizado.json"
 
+ELENCO = MESTRES.parent / "Galetocraft_Elenco_Provisorio_Mestres_OFICIAL_v1_0.json"
+SLUG = {"ME-01": "braseiro", "ME-02": "mare", "ME-03": "verdejar", "ME-04": "cascalho", "ME-05": "ventania",
+        "ME-06": "faisca", "ME-07": "terreiro"}
+# habitats oficiais traduzidos em biomas do Minecraft (PROVISÓRIO: o banco descreve os lugares, não os biomas)
+BIOMAS = {
+    "ME-01": ["minecraft:desert", "#minecraft:is_badlands"],
+    "ME-02": ["#minecraft:is_river", "#minecraft:is_beach", "minecraft:swamp", "minecraft:mangrove_swamp"],
+    "ME-03": ["#minecraft:is_forest", "#minecraft:is_jungle"],
+    "ME-04": ["#minecraft:is_mountain", "minecraft:stony_shore", "minecraft:windswept_gravelly_hills"],
+    "ME-05": ["minecraft:plains", "minecraft:sunflower_plains", "minecraft:meadow", "#minecraft:is_hill"],
+    "ME-06": ["minecraft:windswept_hills", "minecraft:savanna_plateau", "minecraft:windswept_savanna", "minecraft:stony_peaks"],
+    "ME-07": ["minecraft:plains", "minecraft:sunflower_plains", "minecraft:savanna", "minecraft:meadow"],
+}
 GOLPES = RAIZ / "galetocraft/src/main/resources/galetocraft_dados/golpes.json"
 
 con = sqlite3.connect(f"file:{BANCO.as_posix()}?mode=ro", uri=True)
@@ -96,7 +109,11 @@ for num_txt, lista in especies.items():
 print(novos, "vínculos de Mestre novos (golpes que deixaram de ser assinatura)")
 
 m = json.loads(MESTRES.read_text(encoding="utf-8"))
-mestres = [{"nome": x["name"], "titulo": x["title"], "elemento": x["specialty"]} for x in m["masters"]]
+elenco = json.loads(ELENCO.read_text(encoding="utf-8"))
+parceiros = {x["master"]: [int(s["number"]) for s in x["species"]] for x in elenco["elemental_masters"]}
+mestres = [{"id": x["id"], "slug": SLUG[x["id"]], "nome": x["name"], "titulo": x["title"], "elemento": x["specialty"],
+            "fala": x["dialogue"], "visual": x["visual"], "estrutura": x["structure"], "habitats": x["habitats"],
+            "biomas": BIOMAS[x["id"]], "parceiros": parceiros.get(x["name"], [])} for x in m["masters"]]
 
 dados = {
     "_origem": "Banco vigente rev. 3 (v_gc54_aprendizado_completo_v1261, grade v1261; assinatura por raridade em "

@@ -43,6 +43,8 @@ public class GaletocraftMod implements ModInitializer {
 
 		// Rinha: arremessar o galeto (tecla R) num selvagem abre o combate por turnos
 		GerenciadorRinhas.registrar();
+		// Mestres Elementais: surgem pelo habitat e ensinam golpes em treino
+		br.galetocraft.mestre.Mestres.registrar();
 		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS_AND_UTILITIES)
 				.register(entradas -> entradas.accept(ModItens.PENA_CAPTURA));
 

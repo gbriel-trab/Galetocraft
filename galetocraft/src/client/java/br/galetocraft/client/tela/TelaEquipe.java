@@ -108,14 +108,18 @@ public class TelaEquipe extends TelaBase {
 		}));
 		if (sGal)
 			dica.addAll(font.split(Component.literal("Galetário (tecla H): as espécies que você já encontrou."), 200));
-		if (!eq.reservas().isEmpty()) {
-			final String r = Nomes.PLANTEL + ": " + eq.reservas().size();
-			final int rw = font.width(r) + 12, rx = x0 + LARGURA - MARGEM - rw;
-			Terreiro.placa(g, rx, fy, rw, fh, false, true);
-			g.drawString(font, r, rx + 6, fy + 4, Terreiro.SUAVE, true);
-			if (sobre(mx, my, rx, fy, rw, fh))
-				dica.addAll(font.split(Component.literal("Galetos guardados fora do bando."), 200));
-		}
+		// placa do Plantel (sempre): organizar quem anda no bando e quem fica guardado
+		final String r = Nomes.PLANTEL + " " + eq.reservas().size();
+		final int rw = font.width(r) + 14, rx = x0 + LARGURA - MARGEM - rw;
+		final boolean sPl = sobre(mx, my, rx, fy, rw, fh);
+		Terreiro.placa(g, rx, fy, rw, fh, sPl, true);
+		g.drawString(font, r, rx + 7, fy + 4, sPl ? Terreiro.TEXTO_SOBRE : Terreiro.TEXTO, true);
+		areas.add(new Area(rx, fy, rw, fh, () -> {
+			if (minecraft != null)
+				minecraft.setScreen(new TelaPlantel(this));
+		}));
+		if (sPl)
+			dica.addAll(font.split(Component.literal("Trocar quem anda no bando e quem fica guardado."), 200));
 		if (lista.isEmpty() && eq.escolheuInicial()) {
 			final String t = "Capture galetos com a Pena de Captura";
 			g.drawString(font, t, x0 + (LARGURA - font.width(t)) / 2, cartaoY() + CARTAO_A / 2 - 4, Terreiro.SUAVE, true);
