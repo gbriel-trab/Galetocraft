@@ -723,10 +723,22 @@ final class Rinha {
 		for (Combatente c : meus) {
 			if (!c.entrouEmCampo)
 				continue;
+			final int antes = c.individuo.nivel();
 			final int subiu = c.individuo.ganharXp(xp);
 			if (subiu > 0) {
 				resumo.append(" · ").append(c.nome()).append(" Nv. ").append(c.individuo.nivel());
 				passo(c.nome() + " subiu para o nível " + c.individuo.nivel() + "!", () -> som(entMeu, SoundEvents.PLAYER_LEVELUP, 1.0f));
+				// golpes novos: avisa e, se o jogador escolheu menos de 4, o novo entra na vaga livre
+				for (br.galetocraft.dados.Aprendizado.Item novo : br.galetocraft.dados.Aprendizado.get().porNivel(c.especie.numero())) {
+					if (novo.nivel() <= antes || novo.nivel() > c.individuo.nivel())
+						continue;
+					final List<String> escolhidos = new java.util.ArrayList<>(c.individuo.golpesEscolhidos());
+					if (!escolhidos.isEmpty() && escolhidos.size() < br.galetocraft.galo.Individuo.VAGAS_GOLPES && !escolhidos.contains(novo.id())) {
+						escolhidos.add(novo.id());
+						c.individuo.escolherGolpes(escolhidos);
+					}
+					passo(c.nome() + " aprendeu " + novo.nome() + "!", null);
+				}
 			}
 		}
 		// grava a XP na equipe (e manda para o cliente)

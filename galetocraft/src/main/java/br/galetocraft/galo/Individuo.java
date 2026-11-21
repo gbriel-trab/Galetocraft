@@ -51,12 +51,14 @@ public final class Individuo {
 			Codec.INT.listOf().optionalFieldOf("tempera", List.of()).forGetter(ind -> Arrays.stream(ind.tempera).boxed().toList()),
 			// chaves antigas (antes de 21/11): só leitura, nunca gravadas de novo
 			Codec.INT.listOf().optionalFieldOf("ivs", List.of()).forGetter(ind -> List.of()),
-			Codec.INT.listOf().optionalFieldOf("evs", List.of()).forGetter(ind -> List.of()))
+			Codec.INT.listOf().optionalFieldOf("evs", List.of()).forGetter(ind -> List.of()),
+			Codec.STRING.listOf().optionalFieldOf("golpes", List.of()).forGetter(Individuo::golpesEscolhidos))
 			.apply(i, Individuo::deCodec));
 
 	private static Individuo deCodec(int nivel, long xp, String sexo, List<Integer> sangue, List<Integer> tempera,
-			List<Integer> ivsAntigos, List<Integer> evsAntigos) {
+			List<Integer> ivsAntigos, List<Integer> evsAntigos, List<String> golpes) {
 		final Individuo ind = new Individuo();
+		ind.escolherGolpes(golpes);
 		ind.nivel = Regras.limitarNivel(nivel);
 		ind.xp = xp;
 		try {
@@ -79,6 +81,8 @@ public final class Individuo {
 	private Sexo sexo;
 	private final int[] sangue = new int[Atributo.values().length];
 	private final int[] tempera = new int[Atributo.values().length];
+	/** Golpes que o jogador escolheu levar para a Rinha (ids, sem a Concentração, que é fixa). Vazio = automático. */
+	private final java.util.ArrayList<String> golpes = new java.util.ArrayList<>();
 
 	private Individuo() {}
 
@@ -131,6 +135,22 @@ public final class Individuo {
 		return tempera[a.ordinal()];
 	}
 
+	/** Golpes escolhidos para a Rinha (vazio = o jogo escolhe os de nível mais alto). */
+	public List<String> golpesEscolhidos() {
+		return List.copyOf(golpes);
+	}
+
+	/** Troca os golpes escolhidos (até {@link #VAGAS_GOLPES}, sem repetir). */
+	public void escolherGolpes(List<String> ids) {
+		golpes.clear();
+		for (String id : ids)
+			if (id != null && !id.isBlank() && !golpes.contains(id) && golpes.size() < VAGAS_GOLPES)
+				golpes.add(id);
+	}
+
+	/** Quantos golpes o galeto leva para a Rinha, além da Concentração (fixa). */
+	public static final int VAGAS_GOLPES = 4;
+
 	/** Coloca no nível com a XP mínima dele (T(N)). */
 	public void definirNivel(int novoNivel) {
 		this.nivel = Regras.limitarNivel(novoNivel);
@@ -160,6 +180,8 @@ public final class Individuo {
 		saida.putString("sexo", sexo.name());
 		saida.putIntArray("sangue", sangue.clone());
 		saida.putIntArray("tempera", tempera.clone());
+		if (!golpes.isEmpty())
+			saida.putString("golpes", String.join(",", golpes));
 	}
 
 	/** Lê o indivíduo; devolve null se não houver dados salvos (galo de antes deste sistema). */
@@ -179,6 +201,9 @@ public final class Individuo {
 				.ifPresent(v -> System.arraycopy(v, 0, ind.sangue, 0, Math.min(v.length, ind.sangue.length)));
 		entrada.getIntArray("tempera").or(() -> entrada.getIntArray("evs"))
 				.ifPresent(v -> System.arraycopy(v, 0, ind.tempera, 0, Math.min(v.length, ind.tempera.length)));
+		final String golpes = entrada.getStringOr("golpes", "");
+		if (!golpes.isEmpty())
+			ind.escolherGolpes(List.of(golpes.split(",")));
 		return ind;
 	}
 }

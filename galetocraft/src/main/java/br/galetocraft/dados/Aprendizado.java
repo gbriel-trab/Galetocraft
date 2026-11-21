@@ -95,14 +95,33 @@ public final class Aprendizado {
 		return porNivel(especie).stream().filter(i -> i.nivel() <= nivel).toList();
 	}
 
-	/**
-	 * Os golpes equipados de um galeto (PROVISÓRIO até existir a tela de equipar): Concentração fixa + os 4 golpes
-	 * de nível mais alto que ele já aprendeu. Sem grade no banco, devolve lista vazia (quem chama usa os originais).
-	 */
+	/** Os golpes equipados automaticamente (sem escolha do jogador). */
 	public List<Golpe> equipados(int especie, int nivel) {
+		return equipados(especie, nivel, List.of());
+	}
+
+	/**
+	 * Os golpes que o galeto leva para a Rinha: Concentração fixa + os escolhidos na tela de golpes (só os que ele já
+	 * aprendeu, na ordem escolhida). Sem escolha válida, o jogo leva os 4 de nível mais alto. Sem grade no banco,
+	 * devolve lista vazia (quem chama usa os originais).
+	 */
+	public List<Golpe> equipados(int especie, int nivel, List<String> escolhidos) {
 		if (!temGrade(especie))
 			return List.of();
 		final List<Item> ate = aprendidosAte(especie, nivel);
+		final List<Golpe> escolha = new ArrayList<>();
+		for (String id : escolhidos)
+			for (Item i : ate)
+				if (i.id().equals(id) && !"concentracao".equals(id))
+					escolha.add(golpe(especie, i));
+		if (!escolha.isEmpty()) {
+			final List<Golpe> l = new ArrayList<>();
+			for (Item i : ate)
+				if ("concentracao".equals(i.id()))
+					l.add(golpe(especie, i));
+			l.addAll(escolha.subList(0, Math.min(4, escolha.size())));
+			return l;
+		}
 		final List<Golpe> l = new ArrayList<>();
 		for (Item i : ate)
 			if ("concentracao".equals(i.id()))

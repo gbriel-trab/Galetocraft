@@ -194,6 +194,32 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 				contexto.waitTicks(5);
 				contexto.takeScreenshot("jogabilidade_6_ficha_" + i);
 			}
+			// tela de golpes do primeiro galeto: tirar um golpe, ver a vaga livre, devolver e guardar
+			contexto.setScreen(() -> new br.galetocraft.client.tela.TelaGolpes(new TelaEquipe(), net.minecraft.client.Minecraft.getInstance()
+					.player.getAttachedOrElse(EquipeTreinador.TIPO, EquipeTreinador.VAZIA).equipe().get(0)));
+			contexto.waitTicks(5);
+			contexto.takeScreenshot("jogabilidade_6e_golpes");
+			final String tirado = contexto.computeOnClient(mc -> mc.screen instanceof br.galetocraft.client.tela.TelaGolpes t
+					&& !t.escolha().isEmpty() ? t.escolha().get(0) : "");
+			contexto.runOnClient(mc -> {
+				if (mc.screen instanceof br.galetocraft.client.tela.TelaGolpes t && !tirado.isEmpty())
+					t.alternar(tirado);
+			});
+			contexto.waitTicks(3);
+			contexto.takeScreenshot("jogabilidade_6e_golpes_vaga_livre");
+			contexto.runOnClient(mc -> {
+				if (mc.screen instanceof br.galetocraft.client.tela.TelaGolpes t) {
+					if (!tirado.isEmpty())
+						t.alternar(tirado);
+					t.guardar();
+				}
+			});
+			contexto.waitTicks(10);
+			log("golpes guardados no servidor: " + contexto.computeOnClient(mc -> mc.getSingleplayerServer().getPlayerList().getPlayers().get(0)
+					.getAttachedOrElse(EquipeTreinador.TIPO, EquipeTreinador.VAZIA).equipe().get(0).individuo().golpesEscolhidos()));
+			contexto.setScreen(TelaEquipe::new);
+			contexto.waitTicks(5);
+			contexto.takeScreenshot("jogabilidade_6f_bando");
 			contexto.setScreen(() -> new br.galetocraft.client.tela.TelaGaletario(1));
 			contexto.waitTicks(5);
 			contexto.takeScreenshot("jogabilidade_6b_galetario_especies");

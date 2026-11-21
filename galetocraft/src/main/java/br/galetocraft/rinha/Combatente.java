@@ -18,8 +18,8 @@ final class Combatente {
 	/** null para o selvagem. */
 	final EquipeTreinador.Guardado guardado;
 	/**
-	 * Golpes equipados: os que ele aprendeu até o nível dele pela grade oficial v1261 (Concentração fixa + os 4 de
-	 * nível mais alto; PROVISÓRIO até existir a tela de equipar). Espécie sem grade no banco usa os 5 originais.
+	 * Golpes equipados: Concentração fixa + os 4 escolhidos na tela de golpes (ou, sem escolha, os 4 de nível mais
+	 * alto que ele já aprendeu pela grade oficial v1261). Espécie sem grade no banco usa os 5 originais.
 	 */
 	final List<Golpe> golpes;
 	final int hpMax;
@@ -55,7 +55,8 @@ final class Combatente {
 		this.especie = especie;
 		this.individuo = individuo;
 		this.guardado = guardado;
-		final List<Golpe> daGrade = br.galetocraft.dados.Aprendizado.get().equipados(especie.numero(), individuo.nivel());
+		final List<Golpe> daGrade = br.galetocraft.dados.Aprendizado.get().equipados(especie.numero(), individuo.nivel(),
+				individuo.golpesEscolhidos());
 		this.golpes = !daGrade.isEmpty() ? daGrade
 				: DadosGaletocraft.get().golpes(especie.numero()).stream().filter(Golpe::original).limit(5).toList();
 		this.hpMax = individuo.atributo(especie, Atributo.HP);

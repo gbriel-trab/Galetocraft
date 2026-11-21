@@ -20,11 +20,11 @@ import net.minecraft.util.FormattedCharSequence;
 /**
  * Escolha do galeto inicial: os 6 iniciais em cartões com o modelo 3D, elemento e o papel na Rinha. Os que ainda
  * não estão no jogo (modelo em aprovação) aparecem como silhueta "Em breve". Clique para escolher, confirme
- * em "Este é o meu!". Paleta Terreiro, pouco texto (detalhe ao passar o mouse).
+ * em "Este é o meu!". No terreiro: tábua, faixa de pano e cartões de pergaminho; letra inteira e
+ * pouco texto (detalhe ao passar o mouse).
  */
 public class TelaInicial extends TelaBase {
-	private static final int FUNDO = 0xF52B1B13, CARTAO = 0xF03A2518, CARTAO_SOBRE = 0xF0563721, DOURADO = 0xFFFFC23D,
-			CREME = 0xFFFFF4E0, TAN = 0xFFDCC3A0, APAGADO = 0xFF85705C;
+	private static final int DOURADO = 0xFFFFC23D, CREME = 0xFFFFF4E0, TAN = 0xFFDCC3A0, APAGADO = 0xFF9A8068;
 
 	private final List<Especie> iniciais = EscolhaInicial.iniciais();
 	private int escolhido = -1;
@@ -74,96 +74,92 @@ public class TelaInicial extends TelaBase {
 	public void render(GuiGraphics g, int mx, int my, float tick) {
 		super.render(g, mx, my, tick);
 		areas.clear();
-		final int w = Math.min(width - 20, 330), h = Math.min(height - 16, 232);
-		final int x = (width - w) / 2, y = (height - h) / 2;
-		painel(g, x, y, w, h);
+		final int w = Math.min(width - 20, 340), h = Math.min(height - 20, 236);
+		final int x = (width - w) / 2, y = (height - h) / 2 + 4;
+		Terreiro.tabua(g, x, y, w, h, false);
+		Terreiro.faixaTitulo(g, font, x + w / 2, y - 7, "Escolha seu primeiro galeto!", Terreiro.PANO_VERMELHO);
 
-		// título
-		g.fill(x + 6, y + 6, x + w - 6, y + 24, 0xE07A5410);
-		g.blitSprite(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(GaletocraftMod.MOD_ID, "rinha/galo"), x + 10, y + 7, 16, 16);
-		g.drawString(font, "Escolha seu primeiro galeto!", x + 30, y + 11, 0xFFFFF0C0, true);
-
-		// 6 cartões (3 × 2)
-		final int esp = 5, cw = (w - 16 - 2 * esp) / 3, ch = (h - 24 - 6 - 30 - esp) / 2;
+		// 6 cartões de pergaminho (3 × 2)
+		final int esp = 6, cw = (w - 24 - 2 * esp) / 3, ch = (h - 14 - 30 - esp) / 2;
 		Especie sob = null;
 		for (int i = 0; i < iniciais.size(); i++) {
 			final Especie e = iniciais.get(i);
 			final boolean pronto = EscolhaInicial.disponivel(e);
-			final int cx = x + 8 + (i % 3) * (cw + esp), cy = y + 30 + (i / 3) * (ch + esp);
-			final boolean s = mx >= cx && mx < cx + cw && my >= cy && my < cy + ch;
+			final int cx = x + 12 + (i % 3) * (cw + esp), cy0 = y + 14 + (i / 3) * (ch + esp);
+			final boolean s = mx >= cx && mx < cx + cw && my >= cy0 && my < cy0 + ch;
 			final boolean sel = i == escolhido;
-			final Elemento el = e.elementos().isEmpty() ? null : e.elementos().get(0);
-			final int corEl = el == null ? DOURADO : 0xFF000000 | el.cor;
-			g.fill(cx, cy, cx + cw, cy + ch, sel ? 0xF06A4A1A : s && pronto ? CARTAO_SOBRE : CARTAO);
-			g.renderOutline(cx, cy, cw, ch, sel ? DOURADO : s && pronto ? corEl : 0x40FFEBCC);
-			g.fill(cx + 1, cy + 1, cx + cw - 1, cy + 3, pronto ? corEl : APAGADO);
-			if (pronto) {
-				modelo(g, e.id(), cx + 4, cy + 5, cx + cw - 4, cy + ch - 26, mx, my);
-			} else {
-				final int lado = Math.min(cw - 20, ch - 34);
-				g.blitSprite(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(GaletocraftMod.MOD_ID, "rinha/corpo_contorno"),
-						cx + (cw - lado) / 2, cy + 6, lado, lado, 0xFF5A3A22);
-				final String breve = "Em breve";
-				g.fill(cx + (cw - font.width(breve)) / 2 - 3, cy + ch / 2 - 12, cx + (cw + font.width(breve)) / 2 + 3, cy + ch / 2 - 2, 0xC0140A05);
-				g.drawString(font, breve, cx + (cw - font.width(breve)) / 2, cy + ch / 2 - 11, TAN, false);
-			}
-			// nome e etiquetas
-			final String nome = e.nome();
-			g.drawString(font, nome, cx + (cw - font.width(nome)) / 2, cy + ch - 23, pronto ? CREME : APAGADO, true);
-			final String elTxt = el == null ? "" : el.nome;
-			final String pap = papel(e);
-			final float esc = 0.65f;
-			final int wEl = (int) (font.width(elTxt) * esc) + 6, wPap = (int) (font.width(pap) * esc) + 6;
-			int ex = cx + (cw - wEl - wPap - 3) / 2;
-			etiquetaPequena(g, elTxt, ex, cy + ch - 11, pronto ? corEl : APAGADO, pronto ? (0x40000000 | (corEl & 0xFFFFFF)) : 0x20FFEBCC, esc);
-			etiquetaPequena(g, pap, ex + wEl + 3, cy + ch - 11, pronto ? TAN : APAGADO, 0x20FFEBCC, esc);
-			if (sel)
-				g.drawString(font, "✔", cx + cw - 10, cy + 5, DOURADO, true);
 			if (s)
 				sob = e;
+			if (!pronto) {
+				// ainda não está no jogo: madeira rebaixada com a silhueta
+				g.fill(cx, cy0, cx + cw, cy0 + ch, 0x60140A04);
+				g.renderOutline(cx, cy0, cw, ch, 0x60000000);
+				final int lado = Math.min(cw - 30, ch - 36);
+				g.blitSprite(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(GaletocraftMod.MOD_ID, "rinha/corpo_contorno"),
+						cx + (cw - lado) / 2, cy0 + 6, lado, lado, 0x50FFE8C8);
+				final String nome = e.nome();
+				g.drawString(font, nome, cx + (cw - font.width(nome)) / 2, cy0 + ch - 25, APAGADO, false);
+				final String breve = "Em breve";
+				g.drawString(font, breve, cx + (cw - font.width(breve)) / 2, cy0 + ch - 13, 0x80E0C8A0, false);
+				continue;
+			}
+			final int cy = (s || sel) ? cy0 - 2 : cy0;
+			g.fill(cx + 2, cy + 3, cx + cw + 2, cy + ch + 3, 0x60000000);
+			g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite("livro_pagina"), cx, cy, cw, ch);
+			if (sel) {
+				g.renderOutline(cx - 1, cy - 1, cw + 2, ch + 2, DOURADO);
+				g.renderOutline(cx - 2, cy - 2, cw + 4, ch + 4, 0x80FFC23D);
+			} else if (s)
+				g.renderOutline(cx - 1, cy - 1, cw + 2, ch + 2, 0xC0FFE8C8);
+			modelo(g, e.id(), cx + 4, cy + 5, cx + cw - 4, cy + ch - 27, mx, my);
+			// elemento no canto
+			final Elemento el = e.elementos().isEmpty() ? null : e.elementos().get(0);
+			final String spr = LivroAntigo.spriteElemento(el);
+			if (spr != null)
+				g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite(spr), cx + 4, cy + 4, 12, 12);
+			// selo de cera quando escolhido
+			if (sel)
+				g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite("selo"), cx + cw - 20, cy + 3, 16, 16);
+			// nome e papel a tinta, em letra inteira
+			final String nome = LivroAntigo.caber(font, e.nome(), cw - 6);
+			g.drawString(font, nome, cx + (cw - font.width(nome)) / 2, cy + ch - 24, el == null ? LivroAntigo.TINTA : LivroAntigo.tinta(el), false);
+			final String pap = LivroAntigo.caber(font, papel(e), cw - 6);
+			g.drawString(font, pap, cx + (cw - font.width(pap)) / 2, cy + ch - 13, LivroAntigo.TINTA_SUAVE, false);
 			final int k = i;
-			if (pronto)
-				areas.add(new Area(cx, cy, cw, ch, () -> escolhido = k));
+			areas.add(new Area(cx, cy0 - 2, cw, ch + 2, () -> escolhido = k));
 		}
 
-		// rodapé: botão de confirmar
+		// rodapé: o escolhido e a placa de confirmar
 		final int by = y + h - 26;
 		if (escolhido >= 0) {
 			final Especie e = iniciais.get(escolhido);
 			final String ok = "Este é o meu!";
-			final int bw = font.width(ok) + 24, bx = x + w - bw - 10;
+			final int bw = font.width(ok) + 28, bx = x + w - bw - 12;
 			final boolean s = mx >= bx && mx < bx + bw && my >= by && my < by + 18;
-			g.fill(bx, by, bx + bw, by + 18, s ? 0xFFFFD36B : DOURADO);
-			g.drawString(font, ok, bx + (bw - font.width(ok)) / 2, by + 5, 0xFF2B1B13, false);
+			Terreiro.placa(g, bx, by, bw, 18, s, true);
+			g.renderOutline(bx, by, bw, 18, s ? 0xFFFFE08A : DOURADO);
+			g.drawString(font, ok, bx + (bw - font.width(ok)) / 2, by + 5, s ? 0xFFFFF4C0 : DOURADO, true);
 			areas.add(new Area(bx, by, bw, 18, this::confirmar));
-			g.drawString(font, e.nome() + " · Nível " + EscolhaInicial.NIVEL_INICIAL, x + 10, by + 5, CREME, false);
+			g.drawString(font, e.nome() + " · Nível " + EscolhaInicial.NIVEL_INICIAL, x + 14, by + 5, CREME, true);
 		} else {
-			g.drawString(font, "Clique num galeto para escolher", x + 10, by + 5, TAN, false);
+			g.drawString(font, "Clique num galeto para escolher", x + 14, by + 5, TAN, true);
 		}
 
-		// dica ao passar o mouse: passiva e se ainda não está no jogo
+		// dica ao passar o mouse: elemento, raridade e passiva
 		if (sob != null) {
 			final List<FormattedCharSequence> l = new ArrayList<>();
-			l.addAll(font.split(Component.literal(sob.codigo() + " " + sob.nome() + " · " + Nomes.raridade(sob.raridade())), 200));
+			final Elemento el = sob.elementos().isEmpty() ? null : sob.elementos().get(0);
+			l.addAll(font.split(Component.literal(sob.codigo() + " " + sob.nome()).withColor(el == null ? 0xFFF4E0 : el.cor), 200));
+			l.addAll(font.split(Component.literal((el == null ? "" : el.nome + " · ") + Nomes.raridade(sob.raridade())).withColor(0xDCC3A0), 200));
 			if (!EscolhaInicial.disponivel(sob))
 				l.addAll(font.split(Component.literal("Em breve: o modelo dele ainda está sendo feito."), 200));
 			else if (sob.passiva() != null) {
-				l.addAll(font.split(Component.literal("◆ " + sob.passiva()), 200));
+				l.addAll(font.split(Component.literal("◆ " + sob.passiva()).withColor(0xFFD54A), 200));
 				if (sob.passivaDescricao() != null)
-					l.addAll(font.split(Component.literal(sob.passivaDescricao()), 200));
+					l.addAll(font.split(Component.literal(Nomes.texto(sob.passivaDescricao())), 200));
 			}
 			g.setTooltipForNextFrame(font, l, mx, my);
 		}
-	}
-
-	private void etiquetaPequena(GuiGraphics g, String s, int x, int y, int cor, int fundo, float esc) {
-		final int w = (int) (font.width(s) * esc) + 6;
-		g.fill(x, y, x + w, y + 8, fundo);
-		g.pose().pushMatrix();
-		g.pose().translate(x + 3, y + 1.5f);
-		g.pose().scale(esc, esc);
-		g.drawString(font, s, 0, 0, cor, false);
-		g.pose().popMatrix();
 	}
 
 	@Override

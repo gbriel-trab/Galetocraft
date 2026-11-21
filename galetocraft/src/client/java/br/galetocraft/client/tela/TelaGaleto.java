@@ -23,7 +23,8 @@ import net.minecraft.util.FormattedCharSequence;
 /**
  * Ficha completa de um galeto capturado, como uma página dupla do livro antigo do Galetário (pedido do dono,
  * 21/11): à esquerda a prancha com o modelo 3D de frente, nome, elementos, sexo, passiva, peso e ala; à direita,
- * escritos a tinta, nível e XP, os 6 atributos (com SG = Sangue e TP = Têmpera) e os golpes originais.
+ * escritos a tinta, nível e XP, os 6 atributos (com SG = Sangue e TP = Têmpera) e os golpes que ele leva para a Rinha
+ * (fita "Golpes" abre a escolha).
  * Esc ou a fita "Voltar" voltam para a tela de onde veio (Galetário ou Bando).
  */
 public class TelaGaleto extends TelaBase {
@@ -36,7 +37,7 @@ public class TelaGaleto extends TelaBase {
 
 	private final Screen pai;
 	private final EquipeTreinador.Guardado galeto;
-	private int[] fitaVoltar;
+	private int[] fitaVoltar, fitaGolpes;
 	/** Arrastar o modelo 3D gira o galeto. */
 	private final GiroModelo giro = new GiroModelo();
 
@@ -90,6 +91,7 @@ public class TelaGaleto extends TelaBase {
 	public void render(GuiGraphics g, int mx, int my, float tick) {
 		super.render(g, mx, my, tick);
 		final DadosGaletocraft d = DadosGaletocraft.get();
+		final EquipeTreinador.Guardado galeto = atual();
 		final Especie esp = d.especie(galeto.especie());
 		final Individuo ind = galeto.individuo();
 		final LivroAntigo.Paginas lv = LivroAntigo.desenhar(g, font, width, height, "Galetário");
@@ -100,6 +102,12 @@ public class TelaGaleto extends TelaBase {
 		final boolean sobreVoltar = mx >= fx && mx < fx + fw && my >= lv.y() + 2 && my < lv.y() + 22;
 		LivroAntigo.fita(g, font, fx, lv.y() + 2, fw, sobreVoltar ? 17 : 15, LivroAntigo.FITA_VERMELHA, voltar, sobreVoltar);
 		fitaVoltar = new int[] { fx, lv.y() + 2, fw, 20 };
+		// fita "Golpes": escolher o que ele leva para a Rinha
+		final String txtGolpes = "Golpes";
+		final int gw = font.width(txtGolpes) + 12, gx = fx - 4 - gw;
+		final boolean sobreGolpes = mx >= gx && mx < gx + gw && my >= lv.y() + 2 && my < lv.y() + 22;
+		LivroAntigo.fita(g, font, gx, lv.y() + 2, gw, sobreGolpes ? 17 : 15, LivroAntigo.FITA_VERDE, txtGolpes, sobreGolpes);
+		fitaGolpes = new int[] { gx, lv.y() + 2, gw, 20 };
 
 		if (esp == null) {
 			g.drawString(font, "Espécie desconhecida: " + galeto.especie(), lv.pe() + 8, lv.py() + 8, TINTA, false);
@@ -229,10 +237,16 @@ public class TelaGaleto extends TelaBase {
 		}
 		ly += 3;
 
-		// golpes originais, um por linha: filete na cor do elemento, nome a tinta e o custo de fôlego à direita
-		g.drawString(font, "Golpes", x, ly, VERMELHA, false);
+		// golpes que ele leva para a Rinha, um por linha: filete na cor do elemento, nome a tinta e o custo à direita
+		g.drawString(font, "Leva para a Rinha", x, ly, VERMELHA, false);
+		final String trocar = "trocar ›";
+		final int tw = font.width(trocar), tx = x + w - tw;
+		final boolean sobreTrocar = mx >= tx - 2 && mx < x + w && my >= ly - 1 && my < ly + 9;
+		g.drawString(font, trocar, tx, ly, sobreTrocar ? VERMELHA : LivroAntigo.TINTA_VERDE, false);
+		fitaTrocar = new int[] { tx - 2, ly - 1, tw + 2, 10 };
 		ly += 10;
-		final List<Golpe> golpes = d.golpes(esp.numero()).stream().filter(Golpe::original).toList();
+		final List<Golpe> daGrade = br.galetocraft.dados.Aprendizado.get().equipados(esp.numero(), ind.nivel(), ind.golpesEscolhidos());
+		final List<Golpe> golpes = !daGrade.isEmpty() ? daGrade : d.golpes(esp.numero()).stream().filter(Golpe::original).toList();
 		final int qw = w, qh = 12;
 		for (int i = 0; i < golpes.size(); i++) {
 			final Golpe gp = golpes.get(i);
@@ -272,6 +286,11 @@ public class TelaGaleto extends TelaBase {
 	public boolean mouseClicked(MouseButtonEvent evento, boolean duplo) {
 		if (giro.clicar(evento.x(), evento.y()))
 			return true;
+		if (dentro(fitaGolpes, evento) || dentro(fitaTrocar, evento)) {
+			if (minecraft != null)
+				minecraft.setScreen(new TelaGolpes(this, atual()));
+			return true;
+		}
 		if (fitaVoltar != null && evento.x() >= fitaVoltar[0] && evento.x() < fitaVoltar[0] + fitaVoltar[2]
 				&& evento.y() >= fitaVoltar[1] && evento.y() < fitaVoltar[1] + fitaVoltar[3]) {
 			onClose();
@@ -288,6 +307,34 @@ public class TelaGaleto extends TelaBase {
 	@Override
 	public boolean mouseReleased(MouseButtonEvent evento) {
 		return giro.soltar() || super.mouseReleased(evento);
+	}
+
+	private int[] fitaTrocar;
+
+	private static boolean dentro(int[] r, MouseButtonEvent e) {
+		return r != null && e.x() >= r[0] && e.x() < r[0] + r[2] && e.y() >= r[1] && e.y() < r[1] + r[3];
+	}
+
+	/** O galeto como está agora na equipe sincronizada (depois de trocar golpes ou subir de nível). */
+	private EquipeTreinador.Guardado atual() {
+		if (minecraft != null && minecraft.player != null) {
+			final EquipeTreinador eq = minecraft.player.getAttachedOrElse(EquipeTreinador.TIPO, EquipeTreinador.VAZIA);
+			for (EquipeTreinador.Guardado g : eq.equipe())
+				if (g.id().equals(galeto.id()))
+					return g;
+			for (EquipeTreinador.Guardado g : eq.reservas())
+				if (g.id().equals(galeto.id()))
+					return g;
+		}
+		return galeto;
+	}
+
+	/** Para o teste automático: abre a tela de golpes deste galeto. */
+	public TelaGolpes abrirGolpes() {
+		final TelaGolpes t = new TelaGolpes(this, atual());
+		if (minecraft != null)
+			minecraft.setScreen(t);
+		return t;
 	}
 
 	/** Para o teste automático: gira o modelo (graus). */
