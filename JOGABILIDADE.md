@@ -1,0 +1,38 @@
+# Galetocraft — roteiro da jogabilidade
+
+Fonte das regras: o banco vigente `Galetocraft.sqlite`. Ele é lido por `ferramentas/exportar_dados_jogo.py`, que gera os arquivos em `galetocraft/src/main/resources/galetocraft_dados/`. Rode o exportador de novo sempre que o banco mudar.
+
+| Fase | O que entra | Situação |
+|---|---|---|
+| 1. Base de dados | 23 espécies, matriz elemental com tipagem dupla e Nexo, curva de nível 1–100, XP T(N), 690 golpes e fórmulas de dano e captura. Cada galo nasce com nível, sexo e IVs, que ficam salvos no mundo. Shift + clique direito com a mão vazia mostra a ficha. | **Feita (21/11).** 8 testes passando (`gradlew test`). Falta testar no jogo. |
+| 2. Surgimento natural | Cada espécie aparece no habitat que combina com o que ela é, sem tabela de elemento por bioma (pedido do dono em 21/11). O habitat leva em conta horário, céu aberto, água por perto, raridade e distância de outro igual. Os dados estão em `galetocraft_dados/habitats.json` (proposta, ajustável). | **Feita (21/11).** Falta testar no jogo. |
+| 3. Pena de Captura | Clique direito com a pena, de perto ou mirando de até 12 blocos, sem arremesso e com linha de visão livre. Chance P = 100·força/(força + D). Na falha, o galeto não reage e pode receber nova tentativa na hora (sem espera, decisão do dono em 21/11). A pena sobe do nível 1 ao 5 com XP, e o Lendário exige a pena 5. No sucesso aparece o Feixe do Rubi, e o galeto vai para a equipe (5 vagas) ou para as reservas (sem limite). `/galetos` mostra a equipe. | **Feita (21/11).** Falta testar no jogo. |
+| 4. Galetário | Tela com as 23 espécies (vistas e capturadas), a ficha e a equipe. | Design no banco (Galetário, Galeria, Linhagem). |
+| 5. Rinha 3v3 | Combate por turnos com 1 galo ativo por lado e 2 na reserva. Energia 100, +20 por rodada, 5 golpes equipados (Concentração fixa), esquiva, Golpe Duplo, trocas e estados negativos. Interface de 4 botões, captura na Rinha e XP ao vencer. | Fórmulas oficiais no banco (`combat_rules`). |
+| 6. Depois | Reprodução e ninhos, Herança de Bico, Mestres Elementais, itens segurados, climas e santuários. | Várias partes ainda pendentes no banco. |
+
+## Só galetos aprovados no jogo
+
+Por pedido do dono (21/11), só entram no jogo as espécies com modelo oficial aprovado e commitado: **Pirococó, Cocórrego e Esporocó**. As outras estão comentadas em `ModEntidades.java`. Para liberar uma, basta descomentar a linha dela e dar um habitat a ela em `habitats.json`.
+
+## Escolhas provisórias da Fase 1 (o banco não fecha estes pontos)
+
+- **Arredondamento dos atributos:** piso, com mínimo 1. A regra "progressao" ainda diz "PENDENTE_DE_HOMOLOGACAO".
+- **IVs:** são sorteados de 1 a 40 (regra `galeria_ivs`), mas ainda não mudam os atributos. As duas fontes divergem: `combat_rules` diz IVs de 1 a 20 e traz outra fórmula.
+- **HP:** usa a mesma curva dos outros atributos. A regra própria de HP está pendente (pendência R13).
+- **Nível dos selvagens:** sorteado de 3 a 12 até existir a regra de spawn.
+- **Vida no mundo** (corações do Minecraft): continua com os valores provisórios de antes. O HP da ficha é o da Rinha.
+- **Aprendizado por nível:** o banco só traz o do #012 Salambrasa. As outras espécies têm os 30 golpes, mas não o nível em que cada um é aprendido.
+
+## Escolhas provisórias das Fases 2 e 3
+
+- **Habitats:** o banco não define onde cada espécie vive, então os habitats são proposta minha.
+  - Cada galeto aparece em só 1 ou 2 biomas (pedido do dono em 21/11).
+  - Pirococó: savana e badlands, só de dia e com céu aberto.
+  - Cocórrego: praia e costa de pedra, com água a até 6 blocos.
+  - Esporocó: floresta escura e pântano.
+  - Todos são Míticos: aparecem sozinhos, passam por um filtro de 35% e não surgem a menos de 128 blocos de outro da mesma espécie.
+- **Como o jogador ganha a Pena:** o banco não diz. Por enquanto ela é entregue uma vez, na primeira entrada no mundo. Também está na aba de ferramentas do criativo.
+- **Avisos na tela:** a falha mostra uma mensagem para o jogador (o galeto em si não reage, como manda a regra). Também há avisos para alcance e Lendário.
+- **Sem espera após falha:** o dono retirou a espera da v1259 em 21/11. Vale a v1241: dá para tentar de novo na hora.
+- **Galeto capturado:** ele sai do mundo e fica guardado no jogador. Ainda não dá para soltá-lo nem chamá-lo de volta; isso entra com o Galetário e a Rinha.

@@ -1,9 +1,19 @@
 package br.galetocraft.entidade;
 
+import br.galetocraft.dados.DadosGaletocraft;
+import br.galetocraft.dados.Especie;
+import br.galetocraft.galo.Ficha;
+import br.galetocraft.galo.Individuo;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -16,6 +26,9 @@ import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animatable.manager.AnimatableManager;
@@ -29,10 +42,14 @@ import software.bernie.geckolib.util.GeckoLibUtil;
  * "animation.&lt;id&gt;.idle" e "animation.&lt;id&gt;.walk" em geckolib/animations/entity/&lt;id&gt;.animation.json
  * (geradas por ferramentas/exportar_especie.py).
  * <p>
- * Comportamento igual ao do Pirococó: neutro, passeia e olha os jogadores, revida quando é atacado.
+ * Comportamento: neutro, passeia e olha os jogadores, revida quando é atacado.
+ * <p>
+ * Cada galo é um {@link Individuo} (nível, sexo, IVs) da espécie do banco vigente ({@link DadosGaletocraft}).
+ * Shift + clique direito com a mão vazia mostra a ficha dele no chat.
  */
 public class GaloEntity extends PathfinderMob implements GeoEntity {
 	private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
+	private Individuo individuo;
 
 	public GaloEntity(EntityType<? extends GaloEntity> tipo, Level mundo) {
 		super(tipo, mundo);
@@ -49,6 +66,51 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	/** Id da espécie (o caminho do id do tipo: "esporoco", "cocorak"...). */
 	public String especie() {
 		return BuiltInRegistries.ENTITY_TYPE.getKey(getType()).getPath();
+	}
+
+	/** Ficha da espécie no banco vigente (null só se faltar a espécie nos dados exportados). */
+	public Especie dadosEspecie() {
+		return DadosGaletocraft.get().especie(especie());
+	}
+
+	/** Nível, sexo e IVs deste galo (sorteados na primeira vez, depois lidos do mundo salvo). */
+	public Individuo individuo() {
+		if (individuo == null)
+			individuo = Individuo.selvagem(dadosEspecie(), getRandom());
+		return individuo;
+	}
+
+	@Override
+	public SpawnGroupData finalizeSpawn(ServerLevelAccessor mundo, DifficultyInstance dificuldade,
+			EntitySpawnReason motivo, SpawnGroupData dados) {
+		individuo();
+		return super.finalizeSpawn(mundo, dificuldade, motivo, dados);
+	}
+
+	@Override
+	protected void addAdditionalSaveData(ValueOutput saida) {
+		super.addAdditionalSaveData(saida);
+		individuo().salvar(saida.child("galeto"));
+	}
+
+	@Override
+	protected void readAdditionalSaveData(ValueInput entrada) {
+		super.readAdditionalSaveData(entrada);
+		entrada.child("galeto").map(Individuo::ler).ifPresent(ind -> this.individuo = ind);
+	}
+
+	@Override
+	protected InteractionResult mobInteract(Player jogador, InteractionHand mao) {
+		if (mao == InteractionHand.MAIN_HAND && jogador.isSecondaryUseActive() && jogador.getItemInHand(mao).isEmpty()) {
+			final Especie esp = dadosEspecie();
+			if (esp == null)
+				return InteractionResult.PASS;
+			if (!level().isClientSide())
+				for (Component linha : Ficha.linhas(esp, individuo()))
+					jogador.displayClientMessage(linha, false);
+			return InteractionResult.SUCCESS;
+		}
+		return super.mobInteract(jogador, mao);
 	}
 
 	@Override

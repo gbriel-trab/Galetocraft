@@ -1,0 +1,66 @@
+{
+ "_aviso": "PROPOSTA DE HABITAT (21/11/2026). Não vem do banco vigente: o banco não define onde cada espécie vive. Escrito à mão a partir do que cada criatura é, sem tabela de elemento por bioma. Ajustável pelo dono. 21/11: o dono pediu 1 ou 2 biomas por galeto.",
+ "_campos": {
+  "biomas": "onde pode aparecer: '#minecraft:is_beach' (grupo de biomas) ou 'minecraft:stony_shore' (bioma)",
+  "peso": "frequência entre os animais do bioma (galinha = 10; Mítico bem raro)",
+  "grupo": "quantos aparecem juntos [mín, máx]",
+  "chance": "filtro extra de raridade (0–1) aplicado a cada tentativa",
+  "horario": "dia, noite ou qualquer (só no surgimento durante o jogo; na criação do mundo vale qualquer)",
+  "ceu_aberto": "precisa ver o céu",
+  "perto_de_agua": "precisa de água a até N blocos (0 = não exige)",
+  "distancia_minima_mesma_especie": "não aparece se já houver outro da mesma espécie a até N blocos"
+ },
+ "especies": {
+  "pirococo": {
+   "descricao": "Galo-fênix: savana e badlands, com o sol alto.",
+   "biomas": [
+    "minecraft:savanna",
+    "minecraft:badlands"
+   ],
+   "peso": 1,
+   "grupo": [
+    1,
+    1
+   ],
+   "chance": 0.35,
+   "horario": "dia",
+   "ceu_aberto": true,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 128
+  },
+  "cocorrego": {
+   "descricao": "Galo do Mar: praia e costa de pedra, sempre perto da água.",
+   "biomas": [
+    "minecraft:beach",
+    "minecraft:stony_shore"
+   ],
+   "peso": 1,
+   "grupo": [
+    1,
+    1
+   ],
+   "chance": 0.35,
+   "horario": "qualquer",
+   "ceu_aberto": false,
+   "perto_de_agua": 6,
+   "distancia_minima_mesma_especie": 128
+  },
+  "esporoco": {
+   "descricao": "Galoa das plantas tóxicas: floresta escura e pântano.",
+   "biomas": [
+    "minecraft:dark_forest",
+    "minecraft:swamp"
+   ],
+   "peso": 1,
+   "grupo": [
+    1,
+    1
+   ],
+   "chance": 0.35,
+   "horario": "qualquer",
+   "ceu_aberto": false,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 128
+  }
+ }
+}

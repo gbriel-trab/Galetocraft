@@ -1,0 +1,526 @@
+{
+ "_origem": {
+  "banco": "Galetocraft.sqlite",
+  "revisao": 2,
+  "aviso": "Gerado por ferramentas/exportar_dados_jogo.py. Não editar à mão."
+ },
+ "especies": [
+  {
+   "numero": 1,
+   "id": "pirococo",
+   "nome": "Pirococó",
+   "raridade": "Mítico",
+   "elementos": [
+    "Fogo"
+   ],
+   "atributos_nivel_50": {
+    "ataque_fisico": 35,
+    "ataque_magico": 185,
+    "defesa_fisica": 60,
+    "defesa_magica": 95,
+    "hp": 90,
+    "velocidade": 85
+   },
+   "peso_kg": 5.8,
+   "passiva": "Chama Reencarnada",
+   "ala_principal": "Arcanos",
+   "ala_secundaria": null,
+   "probabilidade_macho": 0.5
+  },
+  {
+   "numero": 2,
+   "id": "cocorrego",
+   "nome": "Cocórrego",
+   "raridade": "Mítico",
+   "elementos": [
+    "Água"
+   ],
+   "atributos_nivel_50": {
+    "ataque_fisico": 45,
+    "ataque_magico": 45,
+    "defesa_fisica": 135,
+    "defesa_magica": 105,
+    "hp": 155,
+    "velocidade": 65
+   },
+   "peso_kg": 8.0,
+   "passiva": "Maré de Refluxo",
+   "ala_principal": "Hidromorfos",
+   "ala_secundaria": "Colossais",
+   "probabilidade_macho": 0.5
+  },
+  {
+   "numero": 3,
+   "id": "esporoco",
+   "nome": "Esporocó",
+   "raridade": "Mítico",
+   "elementos": [
+    "Planta"
+   ],
+   "atributos_nivel_50": {
+    "ataque_fisico": 25,
+    "ataque_magico": 115,
+    "defesa_fisica": 65,
+    "defesa_magica": 145,
+    "hp": 120,
+    "velocidade": 80
+   },
+   "peso_kg": 5.0,
+   "passiva": "Simbiose Venenosa",
+   "ala_principal": "Fitomorfos",
+   "ala_secundaria": null,
+   "probabilidade_macho": 0.0
+  },
+  {
+   "numero": 4,
+   "id": "cocorak",
+   "nome": "Cocórak",
+   "raridade": "Mítico",
+   "elementos": [
+    "Terra"
+   ],
+   "atributos_nivel_50": {
+    "ataque_fisico": 180,
+    "ataque_magico": 25,
+    "defesa_fisica": 80,
+    "defesa_magica": 70,
+    "hp": 140,
+    "velocidade": 55
+   },
+   "peso_kg": 10.0,
+   "passiva": "Fúria do Deserto",
+   "ala_principal": "Colossais",
+   "ala_secundaria": null,
+   "probabilidade_macho": 0.5
+  },
+  {
+   "numero": 5,
+   "id": "cocorion",
+   "nome": "Cocórion",
+   "raridade": "Mítico",
+   "elementos": [
+    "Ar"
+   ],
+   "atributos_nivel_50": {
+    "ataque_fisico": 155,
+    "ataque_magico": 30,
+    "defesa_fisica": 65,
+    "defesa_magica": 55,
+    "hp": 80,
+    "velocidade": 165
+   },
+   "peso_kg": 3.8,
+   "passiva": "Dançarino dos Ventos",
+   "ala_principal": "Galiformes",
+   "ala_secundaria": null,
+   "probabilidade_macho": 1.0
+  },
+  {
+   "numero": 6,
+   "id": "cocorvolt",
+   "nome": "Cocórvolt",
+   "raridade": "Mítico",
+   "elementos": [
+    "Elétrico"
+   ],
+   "atributos_nivel_50": {
+    "ataque_fisico": 25,
+    "ataque_magico": 155,
+    "defesa_fisica": 55,
+    "defesa_magica": 65,
+    "hp": 90,
+    "velocidade": 160
+   },
+   "peso_kg": 5.2,
+   "passiva": "Senhor da Tempestade",
+   "ala_principal": "Galiformes",
+   "ala_secundaria": null,
+   "probabilidade_macho": 1.0
+  },
+  {
+   "numero": 7,
+   "id": "taturico",
+   "nome": "Taturico",
+   "raridade": "Comum",
+   "elementos": [
+    "Terra"
+   ],
+   "atributos_nivel_50": {
+    "ataque_fisico": 55,
+    "ataque_magico": 25,
+    "defesa_fisica": 105,
+    "defesa_magica": 60,
+    "hp": 85,
+    "velocidade": 40
+   },
+   "peso_kg": 7.5,
+   "passiva": "Carapaça Reativa",
+   "ala_principal": "Couraçados",
+   "ala_secundaria": "Zoomorfos",
+   "probabilidade_macho": 0.5
+  },
+  {
+   "numero": 8,
+   "id": "axococo",
+   "nome": "Axococó",
+   "raridade": "Comum",
+   "elementos": [
+    "Água"
+   ],
+   "atributos_nivel_50": {
+    "ataque_fisico": 35,
+    "ataque_magico": 90,
+    "defesa_fisica": 50,
+    "defesa_magica": 60,
+    "hp": 95,
+    "velocidade": 40
+   },
+   "peso_kg": 5.8,
+   "passiva": "Memória das Brânquias",
+   "ala_principal": "Hidromorfos",
+   "ala_secundaria": "Zoomorfos",
+   "probabilidade_macho": 0.5
+  },
+  {
+   "numero": 9,
+   "id": "vagalo",
+   "nome": "Vagaló",
+   "raridade": "Comum",
+   "elementos": [
+    "Elétrico"
+   ],
+   "atributos_nivel_50": {
+    "ataque_fisico": 25,
+    "ataque_magico": 15,
+    "defesa_fisica": 40,
+    "defesa_magica": 50,
+    "hp": 60,
+    "velocidade": 180
+   },
+   "peso_kg": 3.1,
+   "passiva": "Código Luminescente",
+   "ala_principal": "Alígeros",
+   "ala_secundaria": "Zoomorfos",
+   "probabilidade_macho": 0.5
+  },
+  {
+   "numero": 10,
+   "id": "morcegalo",
+   "nome": "Morcegalo",
+   "raridade": "Comum",
+   "elementos": [
+    "Ar"
+   ],
+   "atributos_nivel_50": {
+    "ataque_fisico": 50,
+    "ataque_magico": 40,
+    "defesa_fisica": 45,
+    "defesa_magica": 90,
+    "hp": 80,
+    "velocidade": 65
+   },
+   "peso_kg": 5.2,
+   "passiva": "Sonar Predatório",
+   "ala_principal": "Zoomorfos",
+   "ala_secundaria": "Alígeros",
+   "probabilidade_macho": 0.5
+  },
+  {
+   "numero": 11,
+   "id": "espinhoco",
+   "nome": "Espinhocó",
+   "raridade": "Comum",
+   "elementos": [
+    "Planta"
+   ],
+   "atributos_nivel_50": {
+    "ataque_fisico": 95,
+    "ataque_magico": 20,
+    "defesa_fisica": 85,
+    "defesa_magica": 55,
+    "hp": 75,
+    "velocidade": 40
+   },
+   "peso_kg": 6.2,
+   "passiva": "Espinheiro Territorial",
+   "ala_principal": "Couraçados",
+   "ala_secundaria": "Fitomorfos",
+   "probabilidade_macho": 0.5
+  },
+  {
+   "numero": 12,
+   "id": "salambrasa",
+   "nome": "Salambrasa",
+   "raridade": "Comum",
+   "elementos": [
+    "Fogo"
+   ],
+   "atributos_nivel_50": {
+    "ataque_fisico": 90,
+    "ataque_magico": 25,
+    "defesa_fisica": 80,
+    "defesa_magica": 50,
+    "hp": 95,
+    "velocidade": 30
+   },
+   "peso_kg": 6.4,
+   "passiva": "Pele de Brasa",
+   "ala_principal": "Zoomorfos",
+   "ala_secundaria": "Couraçados",
+   "probabilidade_macho": 0.5
+  },
+  {
+   "numero": 13,
+   "id": "quartzalo",
+   "nome": "Quartzaló",
+   "raridade": "Comum",
+   "elementos": [
+    "Terra",
+    "Elétrico"
+   ],
+   "atributos_nivel_50": {
+    "ataque_fisico": 45,
+    "ataque_magico": 80,
+    "defesa_fisica": 65,
+    "defesa_magica": 65,
+    "hp": 70,
+    "velocidade": 45
+   },
+   "peso_kg": 8.5,
+   "passiva": "Quartzo Energizado",
+   "ala_principal": "Couraçados",
+   "ala_secundaria": "Arcanos",
+   "probabilidade_macho": 0.5
+  },
+  {
+   "numero": 14,
+   "id": "carangoco",
+   "nome": "Carangocó",
+   "raridade": "Comum",
+   "elementos": [
+    "Água",
+    "Terra"
+   ],
+   "atributos_nivel_50": {
+    "ataque_fisico": 80,
+    "ataque_magico": 40,
+    "defesa_fisica": 75,
+    "defesa_magica": 55,
+    "hp": 75,
+    "velocidade": 45
+   },
+   "peso_kg": 10.5,
+   "passiva": "Pinças de Sedimento",
+   "ala_principal": "Zoomorfos",
+   "ala_secundaria": "Couraçados",
+   "probabilidade_macho": 0.5
+  },
+  {
+   "numero": 15,
+   "id": "faiscoco",
+   "nome": "Faíscocó",
+   "raridade": "Raro",
+   "elementos": [
+    "Fogo",
+    "Elétrico"
+   ],
+   "atributos_nivel_50": {
+    "ataque_fisico": 60,
+    "ataque_magico": 95,
+    "defesa_fisica": 50,
+    "defesa_magica": 55,
+    "hp": 70,
+    "velocidade": 100
+   },
+   "peso_kg": 5.8,
+   "passiva": "Indução Incandescente v2",
+   "ala_principal": "Galiformes",
+   "ala_secundaria": null,
+   "probabilidade_macho": 0.5
+  },
+  {
+   "numero": 16,
+   "id": "libeloco",
+   "nome": "Libelocó",
+   "raridade": "Comum",
+   "elementos": [
+    "Água",
+    "Ar"
+   ],
+   "atributos_nivel_50": {
+    "ataque_fisico": 40,
+    "ataque_magico": 74,
+    "defesa_fisica": 48,
+    "defesa_magica": 70,
+    "hp": 60,
+    "velocidade": 62
+   },
+   "peso_kg": 4.9,
+   "passiva": "Voo de Remanso",
+   "ala_principal": "Alígeros",
+   "ala_secundaria": "Zoomorfos",
+   "probabilidade_macho": 0.5
+  },
+  {
+   "numero": 17,
+   "id": "castoroco",
+   "nome": "Castorocó",
+   "raridade": "Comum",
+   "elementos": [
+    "Planta",
+    "Terra"
+   ],
+   "atributos_nivel_50": {
+    "ataque_fisico": 70,
+    "ataque_magico": 39,
+    "defesa_fisica": 90,
+    "defesa_magica": 58,
+    "hp": 90,
+    "velocidade": 27
+   },
+   "peso_kg": 11.2,
+   "passiva": "Barragem Reforçada",
+   "ala_principal": "Zoomorfos",
+   "ala_secundaria": "Fitomorfos",
+   "probabilidade_macho": 0.5
+  },
+  {
+   "numero": 18,
+   "id": "mariposoco",
+   "nome": "Mariposocó",
+   "raridade": "Comum",
+   "elementos": [
+    "Fogo",
+    "Planta"
+   ],
+   "atributos_nivel_50": {
+    "ataque_fisico": 44,
+    "ataque_magico": 97,
+    "defesa_fisica": 49,
+    "defesa_magica": 62,
+    "hp": 68,
+    "velocidade": 68
+   },
+   "peso_kg": 5.6,
+   "passiva": "Escamas de Brasa",
+   "ala_principal": "Alígeros",
+   "ala_secundaria": "Zoomorfos",
+   "probabilidade_macho": 0.5
+  },
+  {
+   "numero": 19,
+   "id": "renacoco",
+   "nome": "Renacocó",
+   "raridade": "Mítico",
+   "elementos": [
+    "Fogo"
+   ],
+   "atributos_nivel_50": {
+    "ataque_fisico": 80,
+    "ataque_magico": 40,
+    "defesa_fisica": 100,
+    "defesa_magica": 100,
+    "hp": 180,
+    "velocidade": 70
+   },
+   "peso_kg": 6.8,
+   "passiva": "Três Chamas da Vida",
+   "ala_principal": "Arcanos",
+   "ala_secundaria": null,
+   "probabilidade_macho": 0.5
+  },
+  {
+   "numero": 20,
+   "id": "frankoco",
+   "nome": "Frankocó",
+   "raridade": "Épico",
+   "elementos": [
+    "Terra",
+    "Elétrico"
+   ],
+   "atributos_nivel_50": {
+    "ataque_fisico": 110,
+    "ataque_magico": 30,
+    "defesa_fisica": 115,
+    "defesa_magica": 85,
+    "hp": 135,
+    "velocidade": 35
+   },
+   "peso_kg": 28.0,
+   "passiva": "Instinto de Reconstrução",
+   "ala_principal": "Colossais",
+   "ala_secundaria": null,
+   "probabilidade_macho": 0.5
+  },
+  {
+   "numero": 21,
+   "id": "cabacoco",
+   "nome": "Cabacocó",
+   "raridade": "Épico",
+   "elementos": [
+    "Planta",
+    "Terra"
+   ],
+   "atributos_nivel_50": {
+    "ataque_fisico": 25,
+    "ataque_magico": 130,
+    "defesa_fisica": 75,
+    "defesa_magica": 115,
+    "hp": 110,
+    "velocidade": 45
+   },
+   "peso_kg": 18.0,
+   "passiva": "Maldição do Lar Faminto",
+   "ala_principal": "Arcanos",
+   "ala_secundaria": "Fitomorfos",
+   "probabilidade_macho": 0.5
+  },
+  {
+   "numero": 22,
+   "id": "sirenoco",
+   "nome": "Sirenocó",
+   "raridade": "Mítico",
+   "elementos": [
+    "Água",
+    "Ar"
+   ],
+   "atributos_nivel_50": {
+    "ataque_fisico": 25,
+    "ataque_magico": 160,
+    "defesa_fisica": 70,
+    "defesa_magica": 100,
+    "hp": 100,
+    "velocidade": 95
+   },
+   "peso_kg": 7.2,
+   "passiva": "Partitura das Marés",
+   "ala_principal": "Hidromorfos",
+   "ala_secundaria": "Alígeros",
+   "probabilidade_macho": 0.0
+  },
+  {
+   "numero": 23,
+   "id": "quetzacoco",
+   "nome": "Quetzacocó",
+   "raridade": "Lendário Original",
+   "elementos": [
+    "Ar",
+    "Planta",
+    "Nexo"
+   ],
+   "atributos_nivel_50": {
+    "ataque_fisico": 60,
+    "ataque_magico": 170,
+    "defesa_fisica": 110,
+    "defesa_magica": 120,
+    "hp": 130,
+    "velocidade": 110
+   },
+   "peso_kg": 180.0,
+   "passiva": "Soberania dos Ventos Eternos",
+   "ala_principal": null,
+   "ala_secundaria": null,
+   "probabilidade_macho": 0.5
+  }
+ ]
+}

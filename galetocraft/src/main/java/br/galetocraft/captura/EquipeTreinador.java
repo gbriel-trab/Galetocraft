@@ -1,0 +1,76 @@
+package br.galetocraft.captura;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
+
+import br.galetocraft.GaletocraftMod;
+import br.galetocraft.galo.Individuo;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.world.entity.player.Player;
+
+/**
+ * Os Cocorídeos de um treinador (regras v1254/v1255): equipe principal de até 5 e reservas sem limite.
+ * Toda captura entra na equipe se houver vaga; senão vai para as reservas. Nenhum é perdido.
+ * Fica salva no jogador (e continua com ele ao morrer).
+ */
+public record EquipeTreinador(List<Guardado> equipe, List<Guardado> reservas, boolean recebeuPena) {
+	public static final int VAGAS_EQUIPE = 5;
+
+	/** Um Cocorídeo guardado: espécie + indivíduo (nível, sexo, IVs) + identidade permanente. */
+	public record Guardado(UUID id, String especie, Individuo individuo) {
+		public static final Codec<Guardado> CODEC = RecordCodecBuilder.create(i -> i.group(
+				UUIDUtil.CODEC.fieldOf("id").forGetter(Guardado::id),
+				Codec.STRING.fieldOf("especie").forGetter(Guardado::especie),
+				Individuo.CODEC.fieldOf("individuo").forGetter(Guardado::individuo))
+				.apply(i, Guardado::new));
+	}
+
+	public static final Codec<EquipeTreinador> CODEC = RecordCodecBuilder.create(i -> i.group(
+			Guardado.CODEC.listOf().optionalFieldOf("equipe", List.of()).forGetter(EquipeTreinador::equipe),
+			Guardado.CODEC.listOf().optionalFieldOf("reservas", List.of()).forGetter(EquipeTreinador::reservas),
+			Codec.BOOL.optionalFieldOf("recebeu_pena", false).forGetter(EquipeTreinador::recebeuPena))
+			.apply(i, EquipeTreinador::new));
+
+	public static final EquipeTreinador VAZIA = new EquipeTreinador(List.of(), List.of(), false);
+
+	public static final AttachmentType<EquipeTreinador> TIPO = AttachmentRegistry.create(
+			GaletocraftMod.id("equipe_treinador"),
+			b -> b.persistent(CODEC).initializer(() -> VAZIA).copyOnDeath());
+
+	public static EquipeTreinador de(Player jogador) {
+		return jogador.getAttachedOrCreate(TIPO);
+	}
+
+	/** Chamado na inicialização do mod para registrar o tipo antes de o mundo carregar. */
+	public static void registrar() {
+		GaletocraftMod.LOGGER.debug("Equipe do treinador: {}", TIPO);
+	}
+
+	public int total() {
+		return equipe.size() + reservas.size();
+	}
+
+	/** Nova equipe com o capturado (na equipe se houver vaga, senão nas reservas). */
+	public EquipeTreinador comCapturado(Guardado novo) {
+		final List<Guardado> e = new ArrayList<>(equipe), r = new ArrayList<>(reservas);
+		if (e.size() < VAGAS_EQUIPE)
+			e.add(novo);
+		else
+			r.add(novo);
+		return new EquipeTreinador(List.copyOf(e), List.copyOf(r), recebeuPena);
+	}
+
+	public boolean foiParaEquipe(Guardado g) {
+		return equipe.contains(g);
+	}
+
+	public EquipeTreinador comPenaRecebida() {
+		return new EquipeTreinador(equipe, reservas, true);
+	}
+}

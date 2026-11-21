@@ -2,6 +2,13 @@ package br.galetocraft;
 
 import br.galetocraft.registro.ModEntidades;
 import br.galetocraft.registro.ModItens;
+import br.galetocraft.spawn.HabitatGaletos;
+import br.galetocraft.captura.EventosTreinador;
+import br.galetocraft.dados.DadosGaletocraft;
+import br.galetocraft.entidade.GaloEntity;
+import net.minecraft.world.entity.EntityType;
+import java.util.ArrayList;
+import java.util.List;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.minecraft.resources.Identifier;
@@ -22,6 +29,18 @@ public class GaletocraftMod implements ModInitializer {
 	public void onInitialize() {
 		ModEntidades.registrar();
 		ModItens.registrar();
+
+		// dados do banco vigente (espécies, golpes, regras) e surgimento natural pelo habitat
+		DadosGaletocraft.get();
+		final List<EntityType<? extends GaloEntity>> tipos = new ArrayList<>();
+		tipos.add(ModEntidades.PIROCOCO);
+		tipos.addAll(ModEntidades.GALOS);
+		HabitatGaletos.registrar(tipos);
+
+		// Pena de Captura, equipe do treinador e /galetos
+		EventosTreinador.registrar();
+		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS_AND_UTILITIES)
+				.register(entradas -> entradas.accept(ModItens.PENA_CAPTURA));
 
 		// os ovos dos galos aparecem na aba de ovos geradores do modo criativo
 		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.SPAWN_EGGS)

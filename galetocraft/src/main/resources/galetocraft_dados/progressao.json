@@ -1,0 +1,711 @@
+{
+ "_origem": {
+  "banco": "Galetocraft.sqlite",
+  "revisao": 2,
+  "aviso": "Gerado por ferramentas/exportar_dados_jogo.py. Não editar à mão."
+ },
+ "formula_atributo": "A(L) = A50 * numerador/denominador (curva R5.4; nível 50 = 1, nível 100 = 3/2)",
+ "formula_xp_total": "T(N) = (N-1)^3 + 10*(N-1)^2 (v1260)",
+ "niveis": [
+  {
+   "nivel": 1,
+   "numerador": 1,
+   "denominador": 4,
+   "hp_referencia": 10,
+   "xp_total": 0
+  },
+  {
+   "nivel": 2,
+   "numerador": 13,
+   "denominador": 49,
+   "hp_referencia": 12,
+   "xp_total": 11
+  },
+  {
+   "nivel": 3,
+   "numerador": 55,
+   "denominador": 196,
+   "hp_referencia": 14,
+   "xp_total": 48
+  },
+  {
+   "nivel": 4,
+   "numerador": 29,
+   "denominador": 98,
+   "hp_referencia": 17,
+   "xp_total": 117
+  },
+  {
+   "nivel": 5,
+   "numerador": 61,
+   "denominador": 196,
+   "hp_referencia": 19,
+   "xp_total": 224
+  },
+  {
+   "nivel": 6,
+   "numerador": 16,
+   "denominador": 49,
+   "hp_referencia": 22,
+   "xp_total": 375
+  },
+  {
+   "nivel": 7,
+   "numerador": 67,
+   "denominador": 196,
+   "hp_referencia": 24,
+   "xp_total": 576
+  },
+  {
+   "nivel": 8,
+   "numerador": 5,
+   "denominador": 14,
+   "hp_referencia": 27,
+   "xp_total": 833
+  },
+  {
+   "nivel": 9,
+   "numerador": 73,
+   "denominador": 196,
+   "hp_referencia": 29,
+   "xp_total": 1152
+  },
+  {
+   "nivel": 10,
+   "numerador": 19,
+   "denominador": 49,
+   "hp_referencia": 31,
+   "xp_total": 1539
+  },
+  {
+   "nivel": 11,
+   "numerador": 79,
+   "denominador": 196,
+   "hp_referencia": 33,
+   "xp_total": 2000
+  },
+  {
+   "nivel": 12,
+   "numerador": 41,
+   "denominador": 98,
+   "hp_referencia": 36,
+   "xp_total": 2541
+  },
+  {
+   "nivel": 13,
+   "numerador": 85,
+   "denominador": 196,
+   "hp_referencia": 38,
+   "xp_total": 3168
+  },
+  {
+   "nivel": 14,
+   "numerador": 22,
+   "denominador": 49,
+   "hp_referencia": 40,
+   "xp_total": 3887
+  },
+  {
+   "nivel": 15,
+   "numerador": 13,
+   "denominador": 28,
+   "hp_referencia": 43,
+   "xp_total": 4704
+  },
+  {
+   "nivel": 16,
+   "numerador": 47,
+   "denominador": 98,
+   "hp_referencia": 46,
+   "xp_total": 5625
+  },
+  {
+   "nivel": 17,
+   "numerador": 97,
+   "denominador": 196,
+   "hp_referencia": 48,
+   "xp_total": 6656
+  },
+  {
+   "nivel": 18,
+   "numerador": 25,
+   "denominador": 49,
+   "hp_referencia": 50,
+   "xp_total": 7803
+  },
+  {
+   "nivel": 19,
+   "numerador": 103,
+   "denominador": 196,
+   "hp_referencia": 52,
+   "xp_total": 9072
+  },
+  {
+   "nivel": 20,
+   "numerador": 53,
+   "denominador": 98,
+   "hp_referencia": 55,
+   "xp_total": 10469
+  },
+  {
+   "nivel": 21,
+   "numerador": 109,
+   "denominador": 196,
+   "hp_referencia": 57,
+   "xp_total": 12000
+  },
+  {
+   "nivel": 22,
+   "numerador": 4,
+   "denominador": 7,
+   "hp_referencia": 59,
+   "xp_total": 13671
+  },
+  {
+   "nivel": 23,
+   "numerador": 115,
+   "denominador": 196,
+   "hp_referencia": 61,
+   "xp_total": 15488
+  },
+  {
+   "nivel": 24,
+   "numerador": 59,
+   "denominador": 98,
+   "hp_referencia": 65,
+   "xp_total": 17457
+  },
+  {
+   "nivel": 25,
+   "numerador": 121,
+   "denominador": 196,
+   "hp_referencia": 67,
+   "xp_total": 19584
+  },
+  {
+   "nivel": 26,
+   "numerador": 31,
+   "denominador": 49,
+   "hp_referencia": 69,
+   "xp_total": 21875
+  },
+  {
+   "nivel": 27,
+   "numerador": 127,
+   "denominador": 196,
+   "hp_referencia": 71,
+   "xp_total": 24336
+  },
+  {
+   "nivel": 28,
+   "numerador": 65,
+   "denominador": 98,
+   "hp_referencia": 74,
+   "xp_total": 26973
+  },
+  {
+   "nivel": 29,
+   "numerador": 19,
+   "denominador": 28,
+   "hp_referencia": 76,
+   "xp_total": 29792
+  },
+  {
+   "nivel": 30,
+   "numerador": 34,
+   "denominador": 49,
+   "hp_referencia": 78,
+   "xp_total": 32799
+  },
+  {
+   "nivel": 31,
+   "numerador": 139,
+   "denominador": 196,
+   "hp_referencia": 80,
+   "xp_total": 36000
+  },
+  {
+   "nivel": 32,
+   "numerador": 71,
+   "denominador": 98,
+   "hp_referencia": 84,
+   "xp_total": 39401
+  },
+  {
+   "nivel": 33,
+   "numerador": 145,
+   "denominador": 196,
+   "hp_referencia": 86,
+   "xp_total": 43008
+  },
+  {
+   "nivel": 34,
+   "numerador": 37,
+   "denominador": 49,
+   "hp_referencia": 88,
+   "xp_total": 46827
+  },
+  {
+   "nivel": 35,
+   "numerador": 151,
+   "denominador": 196,
+   "hp_referencia": 90,
+   "xp_total": 50864
+  },
+  {
+   "nivel": 36,
+   "numerador": 11,
+   "denominador": 14,
+   "hp_referencia": 93,
+   "xp_total": 55125
+  },
+  {
+   "nivel": 37,
+   "numerador": 157,
+   "denominador": 196,
+   "hp_referencia": 95,
+   "xp_total": 59616
+  },
+  {
+   "nivel": 38,
+   "numerador": 40,
+   "denominador": 49,
+   "hp_referencia": 97,
+   "xp_total": 64343
+  },
+  {
+   "nivel": 39,
+   "numerador": 163,
+   "denominador": 196,
+   "hp_referencia": 99,
+   "xp_total": 69312
+  },
+  {
+   "nivel": 40,
+   "numerador": 83,
+   "denominador": 98,
+   "hp_referencia": 102,
+   "xp_total": 74529
+  },
+  {
+   "nivel": 41,
+   "numerador": 169,
+   "denominador": 196,
+   "hp_referencia": 105,
+   "xp_total": 80000
+  },
+  {
+   "nivel": 42,
+   "numerador": 43,
+   "denominador": 49,
+   "hp_referencia": 107,
+   "xp_total": 85731
+  },
+  {
+   "nivel": 43,
+   "numerador": 25,
+   "denominador": 28,
+   "hp_referencia": 109,
+   "xp_total": 91728
+  },
+  {
+   "nivel": 44,
+   "numerador": 89,
+   "denominador": 98,
+   "hp_referencia": 112,
+   "xp_total": 97997
+  },
+  {
+   "nivel": 45,
+   "numerador": 181,
+   "denominador": 196,
+   "hp_referencia": 114,
+   "xp_total": 104544
+  },
+  {
+   "nivel": 46,
+   "numerador": 46,
+   "denominador": 49,
+   "hp_referencia": 116,
+   "xp_total": 111375
+  },
+  {
+   "nivel": 47,
+   "numerador": 187,
+   "denominador": 196,
+   "hp_referencia": 118,
+   "xp_total": 118496
+  },
+  {
+   "nivel": 48,
+   "numerador": 95,
+   "denominador": 98,
+   "hp_referencia": 121,
+   "xp_total": 125913
+  },
+  {
+   "nivel": 49,
+   "numerador": 193,
+   "denominador": 196,
+   "hp_referencia": 123,
+   "xp_total": 133632
+  },
+  {
+   "nivel": 50,
+   "numerador": 1,
+   "denominador": 1,
+   "hp_referencia": 126,
+   "xp_total": 141659
+  },
+  {
+   "nivel": 51,
+   "numerador": 101,
+   "denominador": 100,
+   "hp_referencia": 128,
+   "xp_total": 150000
+  },
+  {
+   "nivel": 52,
+   "numerador": 51,
+   "denominador": 50,
+   "hp_referencia": 129,
+   "xp_total": 158661
+  },
+  {
+   "nivel": 53,
+   "numerador": 103,
+   "denominador": 100,
+   "hp_referencia": 130,
+   "xp_total": 167648
+  },
+  {
+   "nivel": 54,
+   "numerador": 26,
+   "denominador": 25,
+   "hp_referencia": 131,
+   "xp_total": 176967
+  },
+  {
+   "nivel": 55,
+   "numerador": 21,
+   "denominador": 20,
+   "hp_referencia": 132,
+   "xp_total": 186624
+  },
+  {
+   "nivel": 56,
+   "numerador": 53,
+   "denominador": 50,
+   "hp_referencia": 134,
+   "xp_total": 196625
+  },
+  {
+   "nivel": 57,
+   "numerador": 107,
+   "denominador": 100,
+   "hp_referencia": 135,
+   "xp_total": 206976
+  },
+  {
+   "nivel": 58,
+   "numerador": 27,
+   "denominador": 25,
+   "hp_referencia": 136,
+   "xp_total": 217683
+  },
+  {
+   "nivel": 59,
+   "numerador": 109,
+   "denominador": 100,
+   "hp_referencia": 137,
+   "xp_total": 228752
+  },
+  {
+   "nivel": 60,
+   "numerador": 11,
+   "denominador": 10,
+   "hp_referencia": 138,
+   "xp_total": 240189
+  },
+  {
+   "nivel": 61,
+   "numerador": 111,
+   "denominador": 100,
+   "hp_referencia": 140,
+   "xp_total": 252000
+  },
+  {
+   "nivel": 62,
+   "numerador": 28,
+   "denominador": 25,
+   "hp_referencia": 141,
+   "xp_total": 264191
+  },
+  {
+   "nivel": 63,
+   "numerador": 113,
+   "denominador": 100,
+   "hp_referencia": 142,
+   "xp_total": 276768
+  },
+  {
+   "nivel": 64,
+   "numerador": 57,
+   "denominador": 50,
+   "hp_referencia": 143,
+   "xp_total": 289737
+  },
+  {
+   "nivel": 65,
+   "numerador": 23,
+   "denominador": 20,
+   "hp_referencia": 144,
+   "xp_total": 303104
+  },
+  {
+   "nivel": 66,
+   "numerador": 29,
+   "denominador": 25,
+   "hp_referencia": 147,
+   "xp_total": 316875
+  },
+  {
+   "nivel": 67,
+   "numerador": 117,
+   "denominador": 100,
+   "hp_referencia": 148,
+   "xp_total": 331056
+  },
+  {
+   "nivel": 68,
+   "numerador": 59,
+   "denominador": 50,
+   "hp_referencia": 149,
+   "xp_total": 345653
+  },
+  {
+   "nivel": 69,
+   "numerador": 119,
+   "denominador": 100,
+   "hp_referencia": 150,
+   "xp_total": 360672
+  },
+  {
+   "nivel": 70,
+   "numerador": 6,
+   "denominador": 5,
+   "hp_referencia": 151,
+   "xp_total": 376119
+  },
+  {
+   "nivel": 71,
+   "numerador": 121,
+   "denominador": 100,
+   "hp_referencia": 153,
+   "xp_total": 392000
+  },
+  {
+   "nivel": 72,
+   "numerador": 61,
+   "denominador": 50,
+   "hp_referencia": 154,
+   "xp_total": 408321
+  },
+  {
+   "nivel": 73,
+   "numerador": 123,
+   "denominador": 100,
+   "hp_referencia": 155,
+   "xp_total": 425088
+  },
+  {
+   "nivel": 74,
+   "numerador": 31,
+   "denominador": 25,
+   "hp_referencia": 156,
+   "xp_total": 442307
+  },
+  {
+   "nivel": 75,
+   "numerador": 5,
+   "denominador": 4,
+   "hp_referencia": 157,
+   "xp_total": 459984
+  },
+  {
+   "nivel": 76,
+   "numerador": 63,
+   "denominador": 50,
+   "hp_referencia": 159,
+   "xp_total": 478125
+  },
+  {
+   "nivel": 77,
+   "numerador": 127,
+   "denominador": 100,
+   "hp_referencia": 160,
+   "xp_total": 496736
+  },
+  {
+   "nivel": 78,
+   "numerador": 32,
+   "denominador": 25,
+   "hp_referencia": 161,
+   "xp_total": 515823
+  },
+  {
+   "nivel": 79,
+   "numerador": 129,
+   "denominador": 100,
+   "hp_referencia": 162,
+   "xp_total": 535392
+  },
+  {
+   "nivel": 80,
+   "numerador": 13,
+   "denominador": 10,
+   "hp_referencia": 163,
+   "xp_total": 555449
+  },
+  {
+   "nivel": 81,
+   "numerador": 131,
+   "denominador": 100,
+   "hp_referencia": 165,
+   "xp_total": 576000
+  },
+  {
+   "nivel": 82,
+   "numerador": 33,
+   "denominador": 25,
+   "hp_referencia": 166,
+   "xp_total": 597051
+  },
+  {
+   "nivel": 83,
+   "numerador": 133,
+   "denominador": 100,
+   "hp_referencia": 168,
+   "xp_total": 618608
+  },
+  {
+   "nivel": 84,
+   "numerador": 67,
+   "denominador": 50,
+   "hp_referencia": 169,
+   "xp_total": 640677
+  },
+  {
+   "nivel": 85,
+   "numerador": 27,
+   "denominador": 20,
+   "hp_referencia": 170,
+   "xp_total": 663264
+  },
+  {
+   "nivel": 86,
+   "numerador": 34,
+   "denominador": 25,
+   "hp_referencia": 172,
+   "xp_total": 686375
+  },
+  {
+   "nivel": 87,
+   "numerador": 137,
+   "denominador": 100,
+   "hp_referencia": 173,
+   "xp_total": 710016
+  },
+  {
+   "nivel": 88,
+   "numerador": 69,
+   "denominador": 50,
+   "hp_referencia": 174,
+   "xp_total": 734193
+  },
+  {
+   "nivel": 89,
+   "numerador": 139,
+   "denominador": 100,
+   "hp_referencia": 175,
+   "xp_total": 758912
+  },
+  {
+   "nivel": 90,
+   "numerador": 7,
+   "denominador": 5,
+   "hp_referencia": 176,
+   "xp_total": 784179
+  },
+  {
+   "nivel": 91,
+   "numerador": 141,
+   "denominador": 100,
+   "hp_referencia": 178,
+   "xp_total": 810000
+  },
+  {
+   "nivel": 92,
+   "numerador": 71,
+   "denominador": 50,
+   "hp_referencia": 179,
+   "xp_total": 836381
+  },
+  {
+   "nivel": 93,
+   "numerador": 143,
+   "denominador": 100,
+   "hp_referencia": 180,
+   "xp_total": 863328
+  },
+  {
+   "nivel": 94,
+   "numerador": 36,
+   "denominador": 25,
+   "hp_referencia": 181,
+   "xp_total": 890847
+  },
+  {
+   "nivel": 95,
+   "numerador": 29,
+   "denominador": 20,
+   "hp_referencia": 182,
+   "xp_total": 918944
+  },
+  {
+   "nivel": 96,
+   "numerador": 73,
+   "denominador": 50,
+   "hp_referencia": 184,
+   "xp_total": 947625
+  },
+  {
+   "nivel": 97,
+   "numerador": 147,
+   "denominador": 100,
+   "hp_referencia": 185,
+   "xp_total": 976896
+  },
+  {
+   "nivel": 98,
+   "numerador": 37,
+   "denominador": 25,
+   "hp_referencia": 186,
+   "xp_total": 1006763
+  },
+  {
+   "nivel": 99,
+   "numerador": 149,
+   "denominador": 100,
+   "hp_referencia": 187,
+   "xp_total": 1037232
+  },
+  {
+   "nivel": 100,
+   "numerador": 3,
+   "denominador": 2,
+   "hp_referencia": 189,
+   "xp_total": 1068309
+  }
+ ]
+}
