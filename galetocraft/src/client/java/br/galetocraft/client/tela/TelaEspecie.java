@@ -35,6 +35,14 @@ public class TelaEspecie extends TelaBase {
 	/** Fita aberta na página da direita: 0 = Por nível, 1 = Com Mestre (lembrada enquanto o jogo está aberto). */
 	private static int listaLembrada = 0;
 	private int lista = listaLembrada;
+	/** Primeira linha visível da lista de golpes (a lista de Mestre pode passar de uma página). */
+	private int rolagem;
+
+	@Override
+	public boolean mouseScrolled(double mx, double my, double sx, double sy) {
+		rolagem = Math.max(0, rolagem - (int) Math.signum(sy) * 3);
+		return true;
+	}
 
 	private record Area(int x, int y, int w, int h, Runnable acao) {}
 
@@ -56,6 +64,7 @@ public class TelaEspecie extends TelaBase {
 	public void abrirLista(int i) {
 		lista = i;
 		listaLembrada = i;
+		rolagem = 0;
 	}
 
 	@Override
@@ -211,7 +220,14 @@ public class TelaEspecie extends TelaBase {
 		}
 		final int linha = Math.max(10, Math.min(11, (h - 12) / Math.max(1, itens.size())));
 		final int colNivel = mestre ? 0 : font.width("50") + 6;
-		for (Aprendizado.Item it : itens) {
+		// rolagem quando a lista não cabe na página (a roda do mouse desce e sobe)
+		final int cabe = Math.max(1, (y + h - ly - 9) / linha + 1); // linhas cujo texto cabe inteiro
+		rolagem = Math.max(0, Math.min(rolagem, itens.size() - cabe));
+		if (rolagem > 0)
+			g.drawString(font, "▲", x + w - font.width(n) - 12, y, LivroAntigo.SEPIA, false);
+		if (rolagem + cabe < itens.size())
+			g.drawString(font, "▼", x + w - 6, y + h - 8, LivroAntigo.SEPIA, false);
+		for (Aprendizado.Item it : itens.subList(rolagem, itens.size())) {
 			if (ly + 9 > y + h)
 				break;
 			final boolean sobre = mx >= x && mx < x + w && my >= ly - 1 && my < ly + linha - 1;
@@ -253,7 +269,7 @@ public class TelaEspecie extends TelaBase {
 				if (it.descricao() != null)
 					dica.addAll(font.split(Component.literal(Nomes.texto(it.descricao())), 200));
 				if (it.exclusivo())
-					dica.addAll(font.split(Component.literal("★ Exclusivo da espécie: passa de pai para filhote e não é ensinado por Mestres.")
+					dica.addAll(font.split(Component.literal("★ Golpe assinatura: só esta espécie aprende. Mestres não ensinam.")
 							.withColor(0xFFC23D), 200));
 				else if (mestre) {
 					final Aprendizado.Mestre esp2 = ap.especialista(it.elemento());

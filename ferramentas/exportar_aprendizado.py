@@ -5,6 +5,11 @@ Fontes (só leitura):
     'por_nivel' com o nível de cada golpe e 'treinamento_mestre', nível 0 = sentinela);
   - acervo oficial Mestres_Elementais/Galetocraft_Mestres_Elementais_OFICIAL_v1_1.json (os 7 Mestres; qualquer
     Mestre ensina qualquer golpe compartilhado, a especialidade é identidade).
+  - golpes assinatura por raridade (banco rev. 3, decisão do criador 21/11): o campo "assinatura" dos originais 3–5
+    em current_moves diz se o golpe é exclusivo da espécie (Mítico e acima: os 3; Épico: só o 5º; Comum e Raro:
+    nenhum). Os que deixaram de ser exclusivos ("compartilhado_por_elemento") entram no treino com Mestre de toda
+    espécie com grade que tenha o elemento do golpe (sem elemento: qualquer espécie, respeitando
+    "not_assigned_to_six_initial_species").
 Saída: galetocraft/src/main/resources/galetocraft_dados/aprendizado.json
 Uso: python -I -X utf8 ferramentas/exportar_aprendizado.py
 """
@@ -24,6 +29,15 @@ con = sqlite3.connect(f"file:{BANCO.as_posix()}?mode=ro", uri=True)
 por_id = {}
 for gp in json.loads(GOLPES.read_text(encoding="utf-8"))["golpes"]:
     por_id.setdefault(gp["id"], gp)
+# assinatura e compartilhamento de cada golpe original (posições 3–5), pelo banco
+assinatura, liberados = {}, []
+for esp, gid, pl in con.execute("select especie, id_documental, payload_json from current_moves "
+                                "where grupo = 'original' and posicao >= 3 order by especie, posicao"):
+    d = json.loads(pl)
+    assinatura[gid] = bool(d.get("assinatura"))
+    if d.get("compartilhado_por_elemento"):
+        liberados.append((esp, gid, d))
+elementos = {n: json.loads(e) for n, e in con.execute("select numero, elementos_json from current_species")}
 CATEGORIA = {"mágico": "magico", "magico": "magico", "físico": "fisico", "fisico": "fisico", "suporte": "suporte"}
 
 def dados_golpe(gid):
@@ -32,7 +46,7 @@ def dados_golpe(gid):
         return {"elemento": gp["elemento"], "categoria": gp["categoria"], "poder": gp["poder"], "energia": gp["energia"],
                 "descricao": gp.get("descricao") or gp.get("efeito"), "efeito": gp.get("efeito"),
                 "estado": gp.get("estado"), "chance_estado": gp.get("chance_estado"), "efeito_nucleo": gp.get("efeito_nucleo") or {},
-                "exclusivo": gp["grupo"] == "original" and gp["posicao"] == 5 and not gid.startswith("G")}
+                "exclusivo": assinatura.get(gid, False)}
     row = con.execute("select category, element, power, energy_cost, effect_json, status_application, status_chance "
                       "from moves where id = ?", (gid,)).fetchone()
     if row is None:
@@ -60,12 +74,34 @@ for num, nivel, gid, nome, metodo, status in con.execute(
         item["metodo"] = "mestre"
     especies.setdefault(str(num), []).append(item)
 
+# golpes que deixaram de ser assinatura: o Mestre ensina a quem tem o elemento do golpe
+novos = 0
+for num_txt, lista in especies.items():
+    num = int(num_txt)
+    ja = {i["id"] for i in lista}
+    for dono, gid, payload in liberados:
+        if dono == num or gid in ja:
+            continue
+        dg = dados_golpe(gid)
+        el = dg.get("elemento")
+        nucleo = str(payload.get("efeito_json_nucleo") or "")
+        if el in (None, "Neutro"):
+            if "not_assigned_to_six_initial_species" in nucleo and num <= 6:
+                continue
+        elif el not in elementos.get(num, []):
+            continue
+        lista.append({"id": gid, "nome": por_id[gid]["nome"], **dg, "metodo": "mestre"})
+        ja.add(gid)
+        novos += 1
+print(novos, "vínculos de Mestre novos (golpes que deixaram de ser assinatura)")
+
 m = json.loads(MESTRES.read_text(encoding="utf-8"))
 mestres = [{"nome": x["name"], "titulo": x["title"], "elemento": x["specialty"]} for x in m["masters"]]
 
 dados = {
-    "_origem": "Banco vigente (v_gc54_aprendizado_completo_v1261, grade v1261) + Mestres Elementais OFICIAL v1.1. "
-               "Qualquer Mestre ensina qualquer golpe compartilhado; hereditários não entram no treino.",
+    "_origem": "Banco vigente rev. 3 (v_gc54_aprendizado_completo_v1261, grade v1261; assinatura por raridade em "
+               "current_moves) + Mestres Elementais OFICIAL v1.1. Qualquer Mestre ensina qualquer golpe compartilhado; "
+               "golpes que deixaram de ser assinatura entram no treino de quem tem o elemento deles.",
     "mestres": mestres,
     "especies": especies,
 }
