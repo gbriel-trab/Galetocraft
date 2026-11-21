@@ -73,9 +73,15 @@ public class TelaGaleto extends TelaBase {
 
 		g.drawString(font, "Passiva", ex, ey + 146, CINZA, false);
 		int py = ey + 158;
-		for (FormattedCharSequence linha : font.split(Component.literal(esp.passiva() == null ? "-" : esp.passiva()), ESQ - 10)) {
+		for (FormattedCharSequence linha : font.split(Component.literal("◆ " + (esp.passiva() == null ? "-" : esp.passiva())), ESQ - 10)) {
 			g.drawString(font, linha, ex, py, 0xFFFFE26A, false);
 			py += 10;
+		}
+		// descrição da passiva ao passar o mouse
+		if (mx >= ex && mx < ex + ESQ - 10 && my >= ey + 144 && my < py && esp.passivaDescricao() != null) {
+			final List<FormattedCharSequence> dica = new java.util.ArrayList<>(font.split(Component.literal("◆ " + esp.passiva()), 200));
+			dica.addAll(font.split(Component.literal(esp.passivaDescricao()), 200));
+			g.setTooltipForNextFrame(font, dica, mx, my);
 		}
 		final String peso = String.format(Locale.ROOT, "%.1f kg", esp.pesoKg()).replace('.', ',');
 		g.drawString(font, "Peso " + peso, ex, y0 + ALTURA - 30, CINZA, false);
@@ -137,12 +143,30 @@ public class TelaGaleto extends TelaBase {
 		g.drawString(font, "Golpes", dx, y, CINZA, false);
 		y += 12;
 		final List<Golpe> golpes = d.golpes(esp.numero()).stream().filter(Golpe::original).toList();
-		for (Golpe gp : golpes) {
-			g.drawString(font, gp.nome(), dx, y, cor(gp.elemento()), false);
-			final String info = (gp.causaDano() ? "Poder " + gp.poder() : categoria(gp.categoria()))
-					+ (gp.energia() == null ? "" : "  ·  " + gp.energia() + " En");
-			g.drawString(font, info, dx + dl - font.width(info), y, CINZA, false);
-			y += 10;
+		// golpes em quadros: faixa na cor do elemento, nome e energia; a descrição aparece ao passar o mouse
+		final int qw = (dl - 4) / 2, qh = 18;
+		for (int i = 0; i < golpes.size(); i++) {
+			final Golpe gp = golpes.get(i);
+			final int qx = dx + (i % 2) * (qw + 4), qy = y + (i / 2) * (qh + 3);
+			final boolean sobre = mx >= qx && mx < qx + qw && my >= qy && my < qy + qh;
+			final int c = gp.elemento() == null || gp.elemento() == Elemento.NEUTRO ? 0xFFD8C4A8 : cor(gp.elemento());
+			g.fill(qx, qy, qx + qw, qy + qh, sobre ? COR_CARTAO_SOBRE : COR_CARTAO);
+			g.renderOutline(qx, qy, qw, qh, sobre ? c : COR_BORDA_FRACA);
+			g.fill(qx + 1, qy + 1, qx + 3, qy + qh - 1, c);
+			g.drawString(font, gp.nome(), qx + 6, qy + 2, c == 0xFFD8C4A8 ? BRANCO : c, false);
+			final String sub = (gp.causaDano() ? categoria(gp.categoria()) + " · " + gp.poder() : categoria(gp.categoria()))
+					+ (gp.energia() == null ? "" : " · " + gp.energia() + " EN");
+			g.pose().pushMatrix();
+			g.pose().translate(qx + 6, qy + 11);
+			g.pose().scale(0.6f, 0.6f);
+			g.drawString(font, sub, 0, 0, CINZA, false);
+			g.pose().popMatrix();
+			if (sobre) {
+				final List<FormattedCharSequence> dica = new java.util.ArrayList<>(font.split(Component.literal(gp.nome()), 200));
+				if (gp.descricao() != null)
+					dica.addAll(font.split(Component.literal(gp.descricao()), 200));
+				g.setTooltipForNextFrame(font, dica, mx, my);
+			}
 		}
 	}
 

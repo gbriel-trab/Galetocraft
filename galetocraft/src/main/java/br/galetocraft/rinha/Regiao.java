@@ -38,6 +38,14 @@ public enum Regiao {
 		return s.toString().replace("-", "−");
 	}
 
+	/** "−45% AtM", "−30% DfF/DfM"... */
+	public String textoRupturaCurto() {
+		final StringBuilder s = new StringBuilder("−" + Math.round(Math.abs(deltaRuptura) * 100) + "% ");
+		for (int i = 0; i < afetados.length; i++)
+			s.append(i > 0 ? "/" : "").append(afetados[i].sigla);
+		return s.toString();
+	}
+
 	private static String nomeAtributo(Atributo a) {
 		return switch (a) {
 			case ATAQUE_FISICO -> "Ataque Físico";

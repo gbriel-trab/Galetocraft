@@ -160,3 +160,17 @@ A imagem oficial está em `modelos/referencias_jogo/interface_rinha_dono.png`. O
 ### Golpes vistos do adversário (21/11)
 
 Na janela Detalhes, a aba "Adversário" lista os golpes que o selvagem já usou nesta Rinha, com a descrição, a categoria, o poder e a energia. Os outros aparecem como "??? · ainda não usado", com a contagem ("2 de 5"). Atributos e IVs continuam escondidos até a captura.
+
+### Menos texto, mais imagem (21/11, pedido do dono: "muito texto empilhado distancia o jogador")
+
+**Regra para todas as telas:** ícones e quadros, no máximo uma frase curta visível. O texto completo aparece só ao passar o mouse.
+
+- **Como jogar:** 10 quadros ilustrados (Atacar, Mirar, Proteger, Energia, Concentrar, Elementos, Estados, Trocar, Capturar, Fugir), cada um com ícone, título e 2 ou 3 palavras.
+- **Detalhes, aba Seu galeto:** atributos em barras coloridas, golpes em quadros com a cor do elemento e a energia, e a passiva numa etiqueta. As descrições aparecem ao passar o mouse.
+- **Detalhes, aba Adversário:** golpes vistos em quadros e os desconhecidos como "???", mais a etiqueta "Atributos: só depois da captura".
+- **Boas-vindas:** 3 quadros ("1 · Golpe", "2 · Mira", "3 · Vença!") e o botão "Vamos lá!".
+- **Mirar:** a silhueta e etiquetas ("Acerta 78%", "Rompe: −45% AtM").
+- **Guarda:** etiquetas verde e vermelha ("Ele mira aqui: 65% do dano", "Mira em outra: 110%").
+- **Itens:** etiquetas ("Nv 1", "melhor com HP baixo", "gasta o turno").
+- **Golpe sob o mouse:** etiquetas e no máximo 2 linhas.
+- **Ficha (tecla G):** golpes em quadros, com a descrição e a passiva ao passar o mouse.
