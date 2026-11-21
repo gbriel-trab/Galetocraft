@@ -76,7 +76,9 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	/** Nível, sexo e IVs deste galo (sorteados na primeira vez, depois lidos do mundo salvo). */
 	public Individuo individuo() {
 		if (individuo == null)
-			individuo = Individuo.selvagem(dadosEspecie(), getRandom());
+			individuo = level() instanceof ServerLevelAccessor servidor && dadosEspecie() != null
+					? Individuo.novo(dadosEspecie(), getRandom(), nivelPeloTreinadorProximo(servidor))
+					: Individuo.selvagem(dadosEspecie(), getRandom());
 		return individuo;
 	}
 
@@ -115,8 +117,24 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	@Override
 	public SpawnGroupData finalizeSpawn(ServerLevelAccessor mundo, DifficultyInstance dificuldade,
 			EntitySpawnReason motivo, SpawnGroupData dados) {
-		individuo();
+		if (individuo == null && dadosEspecie() != null)
+			individuo = Individuo.novo(dadosEspecie(), getRandom(), nivelPeloTreinadorProximo(mundo));
 		return super.finalizeSpawn(mundo, dificuldade, motivo, dados);
+	}
+
+	/**
+	 * Selvagens nascem perto do nível de quem está por perto (equilíbrio 21/11): de 3 abaixo a 1 acima do galeto mais
+	 * forte da equipe do jogador mais próximo (até 96 blocos). Sem ninguém por perto: nível 1 a 5.
+	 */
+	private int nivelPeloTreinadorProximo(ServerLevelAccessor mundo) {
+		final Player p = mundo.getNearestPlayer(this, 96);
+		int maior = 0;
+		if (p != null)
+			for (br.galetocraft.captura.EquipeTreinador.Guardado g : br.galetocraft.captura.EquipeTreinador.de(p).equipe())
+				maior = Math.max(maior, g.individuo().nivel());
+		if (maior <= 0)
+			return 1 + getRandom().nextInt(5);
+		return Math.max(1, Math.min(100, maior - 3 + getRandom().nextInt(5)));
 	}
 
 	@Override

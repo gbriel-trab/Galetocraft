@@ -41,6 +41,11 @@ public class GaletocraftClient implements ClientModInitializer {
 				if (mc.player != null && mc.screen == null)
 					ClientPlayNetworking.send(new RedeRinha.Lancar());
 		});
+		// escolha do galeto inicial (primeira entrada ou /galetos inicial)
+		ClientPlayNetworking.registerGlobalReceiver(br.galetocraft.captura.EscolhaInicial.Abrir.TIPO, (pacote, ctx) -> {
+			if (!(ctx.client().screen instanceof TelaRinha))
+				ctx.client().setScreen(new br.galetocraft.client.tela.TelaInicial());
+		});
 		// estado da Rinha vindo do servidor: abre, atualiza ou fecha a tela
 		ClientPlayNetworking.registerGlobalReceiver(RedeRinha.Estado.TIPO, (pacote, ctx) -> {
 			final JsonObject estado = JsonParser.parseString(pacote.json()).getAsJsonObject();

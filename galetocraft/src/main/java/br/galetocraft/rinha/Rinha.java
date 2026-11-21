@@ -458,7 +458,8 @@ final class Rinha {
 				break;
 			}
 			final int poder = h == 0 ? g.poder() : (int) Math.floor(g.poder() * Regras.FRACAO_SEGUNDO_GOLPE);
-			double dano = Regras.danoElemental(Regras.danoBasico(poder, ataque, defesa), mult);
+			double dano = Regras.danoElemental(Regras.danoBasico(poder, ataque, defesa,
+					Regras.fatorNivel(d, atk.individuo.nivel())), mult);
 			final List<String> notas = new ArrayList<>();
 			// anatomia: região exposta +15% ou golpe final na região rompida +25% (não acumulam; teto 1,4)
 			double anatomia = 1.0;
@@ -485,6 +486,7 @@ final class Rinha {
 			// Maré de Refluxo (Cocórrego): −10% em todo dano direto recebido
 			if ("cocorrego".equals(def.id()))
 				dano *= 0.9;
+			dano = Regras.amortecer(dano, def.hpMax);
 			final int final_ = (int) Math.min(def.hp, Math.max(1, Math.ceil(dano - 1e-9)));
 			def.hp -= final_;
 			def.acertadoNaRodada = true;
@@ -679,8 +681,7 @@ final class Rinha {
 		}
 		// grava a XP na equipe (e manda para o cliente)
 		final EquipeTreinador eq = EquipeTreinador.de(jogador);
-		jogador.setAttached(EquipeTreinador.TIPO, new EquipeTreinador(List.copyOf(eq.equipe()), List.copyOf(eq.reservas()),
-				eq.recebeuPena()));
+		jogador.setAttached(EquipeTreinador.TIPO, eq.copia());
 		finalizar(resumo.toString(), true);
 	}
 

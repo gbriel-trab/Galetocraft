@@ -14,15 +14,37 @@ public final class Regras {
 		return Math.max(NIVEL_MINIMO, Math.min(NIVEL_MAXIMO, nivel));
 	}
 
-	/**
-	 * Atributo no nível L: A(L) = A50 × fator(L) (curva R5.4: 1/4 no nível 1, 1 no 50, 3/2 no 100).
-	 * PROVISÓRIO: o arredondamento oficial está pendente; usamos piso (convenção experimental citada na regra
-	 * "progressao") com mínimo 1. IVs/EVs ainda não entram (as duas fontes divergem; ver pendências).
-	 */
+	// ------------------------------------------------------------------ equilíbrio (21/11/2026, pedido do dono)
+	// O dano oficial depende só da razão ataque/defesa; com o HP seguindo a curva (25% no nível 1) quase todo golpe
+	// derrubava de uma vez. Ajuste: HP com mais corpo e dano que cresce com o nível do atacante (fator 1 no nível 50,
+	// então a fórmula oficial fica idêntica na referência). Mesmo nível dos dois lados = a luta dura o mesmo em
+	// qualquer nível (~6 rodadas no espelho), e a Mira anatômica tem tempo de expor e romper regiões.
+
+	/** HP = (2,2 × (HP da ficha + bônus) + 80) × fator(L) + 10. */
+	public static final double HP_MULTIPLICADOR = 2.2, HP_CONSTANTE = 80, HP_FIXO = 10;
+	/** Cada ponto de IV (1..40) soma 0,5 ao valor da ficha (até +20); EVs somam 0,5 × √EV (combat_rules). */
+	public static final double PESO_IV = 0.5, PESO_EV = 0.5;
+
+	/** Fator da curva de nível R5.4: 1/4 no nível 1, 1 no 50, 3/2 no 100. */
+	public static double fatorNivel(DadosGaletocraft dados, int nivel) {
+		return dados.fatorNumerador(nivel) / (double) dados.fatorDenominador(nivel);
+	}
+
+	/** Atributo sem IV/EV (referência da ficha). */
 	public static int atributo(DadosGaletocraft dados, Especie especie, Atributo atributo, int nivel) {
-		final long base = especie.base(atributo);
-		final long valor = base * dados.fatorNumerador(nivel) / dados.fatorDenominador(nivel);
-		return (int) Math.max(1, valor);
+		return atributo(dados, especie, atributo, nivel, 0, 0);
+	}
+
+	/**
+	 * Atributo no nível L: (ficha + 0,5·IV + 0,5·√EV) × fator(L), com piso e mínimo 1 (curva R5.4).
+	 * O HP usa a fórmula de equilíbrio: (2,2 × valor + 80) × fator(L) + 10, arredondado.
+	 */
+	public static int atributo(DadosGaletocraft dados, Especie especie, Atributo atributo, int nivel, int iv, int ev) {
+		final double base = especie.base(atributo) + PESO_IV * Math.max(0, iv) + PESO_EV * Math.sqrt(Math.max(0, ev));
+		final double f = fatorNivel(dados, nivel);
+		if (atributo == Atributo.HP)
+			return (int) Math.max(1, Math.round((HP_MULTIPLICADOR * base + HP_CONSTANTE) * f + HP_FIXO));
+		return (int) Math.max(1, Math.floor(base * f + 1e-9));
 	}
 
 	/**
@@ -44,9 +66,29 @@ public final class Regras {
 		return m;
 	}
 
-	/** dano_basico = max(1, ceil(1.2 × poder × ataque / (ataque + 1.5 × defesa))) (combat_rules). */
+	/** dano_basico = max(1, ceil(1.2 × poder × ataque / (ataque + 1.5 × defesa))) (combat_rules, referência nível 50). */
 	public static int danoBasico(int poder, int ataque, int defesa) {
-		return (int) Math.max(1, Math.ceil(1.2 * poder * ataque / (ataque + 1.5 * defesa)));
+		return danoBasico(poder, ataque, defesa, 1.0);
+	}
+
+	/**
+	 * Dano com o fator de nível do atacante (fator(L) da curva: 1 no nível 50). O HP também cresce com fator(L),
+	 * então a duração da luta entre galetos do mesmo nível não muda; subir de nível aumenta o dano e o HP.
+	 */
+	public static int danoBasico(int poder, int ataque, int defesa, double fatorNivelAtacante) {
+		return (int) Math.max(1, Math.ceil(1.2 * poder * ataque / (ataque + 1.5 * defesa) * fatorNivelAtacante - 1e-9));
+	}
+
+	/**
+	 * Amortecimento (equilíbrio 21/11): a parte de UM golpe que passa de 35% do HP máximo do alvo vale só 40%.
+	 * Golpes normais (~20%) não mudam; golpes finais com vantagem de elemento continuam enormes, mas nenhum
+	 * golpe de até ~1,9× o HP do alvo o derruba de uma vez (1,5× o HP vira 81%).
+	 */
+	public static final double LIMITE_GOLPE = 0.35, AMORTECIMENTO = 0.4;
+
+	public static double amortecer(double dano, int hpMax) {
+		final double limite = LIMITE_GOLPE * hpMax;
+		return dano <= limite ? dano : limite + AMORTECIMENTO * (dano - limite);
 	}
 
 	/** dano_elemental = max(1, ceil(dano_basico × multiplicador)) (combat_rules). */

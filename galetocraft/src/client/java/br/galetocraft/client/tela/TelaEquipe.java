@@ -82,6 +82,15 @@ public class TelaEquipe extends TelaBase {
 					ind.sexo() == Individuo.Sexo.MACHO ? 0xFF6EC8FF : 0xFFFF8AD8);
 		}
 
+		botaoInicial = null;
+		if (lista.isEmpty() && !eq.escolheuInicial()) {
+			final String txt = "Escolher meu inicial";
+			final int bw = font.width(txt) + 20, bx = x0 + (LARGURA - bw) / 2, by = cartaoY() + CARTAO_A / 2 - 9;
+			final boolean s = mx >= bx && mx < bx + bw && my >= by && my < by + 18;
+			g.fill(bx, by, bx + bw, by + 18, s ? 0xFFFFD36B : 0xFFFFC23D);
+			g.drawString(font, txt, bx + 10, by + 5, 0xFF2B1B13, false);
+			botaoInicial = new int[] { bx, by, bw, 18 };
+		}
 		final String rodape = lista.isEmpty() ? "Capture galetos com a Pena de Captura"
 				: "Clique num galeto para ver tudo sobre ele";
 		g.drawString(font, rodape, x0 + MARGEM, y0 + ALTURA - 16, CINZA, false);
@@ -91,8 +100,15 @@ public class TelaEquipe extends TelaBase {
 		}
 	}
 
+	private int[] botaoInicial;
+
 	@Override
 	public boolean mouseClicked(MouseButtonEvent evento, boolean duplo) {
+		if (botaoInicial != null && evento.x() >= botaoInicial[0] && evento.x() < botaoInicial[0] + botaoInicial[2]
+				&& evento.y() >= botaoInicial[1] && evento.y() < botaoInicial[1] + botaoInicial[3] && minecraft != null) {
+			minecraft.setScreen(new TelaInicial());
+			return true;
+		}
 		final int i = cartaoSobMouse(evento.x(), evento.y());
 		final List<EquipeTreinador.Guardado> lista = equipe().equipe();
 		if (i >= 0 && i < lista.size() && minecraft != null) {

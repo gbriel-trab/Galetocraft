@@ -49,6 +49,27 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 			servidor.runCommand("gamerule doMobSpawning false");
 			contexto.waitTicks(20);
 
+			// 0) Escolha do inicial: a tela abre sozinha na primeira entrada
+			log("tela na entrada: " + contexto.computeOnClient(mc -> mc.screen == null ? "nenhuma" : mc.screen.getClass().getSimpleName()));
+			contexto.takeScreenshot("jogabilidade_0_escolha_inicial");
+			contexto.runOnClient(mc -> {
+				if (mc.screen instanceof br.galetocraft.client.tela.TelaInicial t)
+					t.escolher("pirococo");
+			});
+			contexto.waitTicks(3);
+			contexto.takeScreenshot("jogabilidade_0b_inicial_escolhido");
+			contexto.runOnClient(mc -> {
+				if (mc.screen instanceof br.galetocraft.client.tela.TelaInicial t)
+					t.confirmar();
+			});
+			contexto.waitTicks(10);
+			final int base = servidor.computeOnServer(s -> EquipeTreinador.de(s.getPlayerList().getPlayers().get(0)).total());
+			log("inicial: " + servidor.computeOnServer(s -> {
+				final EquipeTreinador eq = EquipeTreinador.de(s.getPlayerList().getPlayers().get(0));
+				return eq.escolheuInicial() + " " + (eq.equipe().isEmpty() ? "-" : eq.equipe().get(0).especie() + " Nv" + eq.equipe().get(0).individuo().nivel()
+						+ " HP " + eq.equipe().get(0).individuo().atributo(br.galetocraft.dados.DadosGaletocraft.get().especie(eq.equipe().get(0).especie()), br.galetocraft.dados.Atributo.HP));
+			}));
+
 			// 1) Pena entregue na primeira entrada
 			final String pena = servidor.computeOnServer(s -> {
 				final ServerPlayer p = s.getPlayerList().getPlayers().get(0);
@@ -90,7 +111,7 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 				contexto.getInput().pressKey(o -> o.keyUse);
 				tentativas++;
 				contexto.waitTicks(3);
-				capturou = servidor.computeOnServer(s -> EquipeTreinador.de(s.getPlayerList().getPlayers().get(0)).total() > 0);
+				capturou = servidor.computeOnServer(s -> EquipeTreinador.de(s.getPlayerList().getPlayers().get(0)).total() > base);
 				if (tentativas == 1)
 					contexto.takeScreenshot("jogabilidade_2_primeira_tentativa");
 			}
@@ -115,7 +136,7 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 			servidor.runCommand("summon galetocraft:cocorrego 0 -60 4 {Rotation:[180f,0f],NoAI:1b}");
 			contexto.waitTicks(10);
 			int t2 = 0;
-			while (t2 < 60 && servidor.computeOnServer(s -> EquipeTreinador.de(s.getPlayerList().getPlayers().get(0)).total()) < 2) {
+			while (t2 < 60 && servidor.computeOnServer(s -> EquipeTreinador.de(s.getPlayerList().getPlayers().get(0)).total()) < base + 2) {
 				contexto.getInput().pressKey(o -> o.keyUse);
 				t2++;
 				contexto.waitTicks(3);
@@ -128,7 +149,7 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 			servidor.runCommand("summon galetocraft:esporoco 0 -60 3 {Rotation:[180f,0f],NoAI:1b}");
 			contexto.waitTicks(10);
 			int t3 = 0;
-			while (t3 < 60 && servidor.computeOnServer(s -> EquipeTreinador.de(s.getPlayerList().getPlayers().get(0)).total()) < 3) {
+			while (t3 < 60 && servidor.computeOnServer(s -> EquipeTreinador.de(s.getPlayerList().getPlayers().get(0)).total()) < base + 3) {
 				contexto.getInput().pressKey(o -> o.keyUse);
 				t3++;
 				contexto.waitTicks(3);

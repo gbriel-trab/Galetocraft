@@ -27,6 +27,7 @@ public final class EventosTreinador {
 		// Por enquanto ela é entregue uma vez, na primeira entrada no mundo.
 		ServerPlayConnectionEvents.JOIN.register((conexao, envio, servidor) -> {
 			final ServerPlayer jogador = conexao.getPlayer();
+			EscolhaInicial.oferecer(jogador);
 			final EquipeTreinador equipe = EquipeTreinador.de(jogador);
 			if (equipe.recebeuPena())
 				return;
@@ -39,7 +40,16 @@ public final class EventosTreinador {
 		});
 
 		CommandRegistrationCallback.EVENT.register((comandos, registros, ambiente) -> comandos.register(
-				Commands.literal("galetos").executes(ctx -> listar(ctx.getSource()))));
+				Commands.literal("galetos").executes(ctx -> listar(ctx.getSource()))
+						.then(Commands.literal("inicial").executes(ctx -> {
+							final ServerPlayer p = ctx.getSource().getPlayerOrException();
+							if (EquipeTreinador.de(p).escolheuInicial())
+								ctx.getSource().sendFailure(Component.literal("Você já escolheu o seu inicial."));
+							else
+								EscolhaInicial.oferecer(p);
+							return 1;
+						}))));
+		EscolhaInicial.registrar();
 	}
 
 	private static int listar(CommandSourceStack fonte) throws com.mojang.brigadier.exceptions.CommandSyntaxException {

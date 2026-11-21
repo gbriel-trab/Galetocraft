@@ -67,6 +67,13 @@ public final class Individuo {
 
 	private Individuo() {}
 
+	/** Um Cocorídeo novo da espécie no nível dado (sexo pela espécie, IVs sorteados 1..40). */
+	public static Individuo novo(Especie especie, RandomSource rnd, int nivel) {
+		final Individuo ind = selvagem(especie, rnd);
+		ind.definirNivel(nivel);
+		return ind;
+	}
+
 	/** Sorteia um Cocorídeo selvagem da espécie. */
 	public static Individuo selvagem(Especie especie, RandomSource rnd) {
 		final Individuo ind = new Individuo();
@@ -125,7 +132,7 @@ public final class Individuo {
 
 	/** Atributo atual pela curva de nível (ver {@link Regras#atributo}). */
 	public int atributo(Especie especie, Atributo a) {
-		return Regras.atributo(DadosGaletocraft.get(), especie, a, nivel);
+		return Regras.atributo(DadosGaletocraft.get(), especie, a, nivel, iv(a), ev(a));
 	}
 
 	// ---- salvar no mundo ----

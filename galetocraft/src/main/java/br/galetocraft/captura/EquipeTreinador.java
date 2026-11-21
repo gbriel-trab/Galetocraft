@@ -21,7 +21,7 @@ import net.minecraft.world.entity.player.Player;
  * Toda captura entra na equipe se houver vaga; senão vai para as reservas. Nenhum é perdido.
  * Fica salva no jogador (e continua com ele ao morrer) e é enviada só para ele, para a tela da Equipe.
  */
-public record EquipeTreinador(List<Guardado> equipe, List<Guardado> reservas, boolean recebeuPena) {
+public record EquipeTreinador(List<Guardado> equipe, List<Guardado> reservas, boolean recebeuPena, boolean escolheuInicial) {
 	public static final int VAGAS_EQUIPE = 5;
 
 	/** Um Cocorídeo guardado: espécie + indivíduo (nível, sexo, IVs) + identidade permanente. */
@@ -36,10 +36,11 @@ public record EquipeTreinador(List<Guardado> equipe, List<Guardado> reservas, bo
 	public static final Codec<EquipeTreinador> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Guardado.CODEC.listOf().optionalFieldOf("equipe", List.of()).forGetter(EquipeTreinador::equipe),
 			Guardado.CODEC.listOf().optionalFieldOf("reservas", List.of()).forGetter(EquipeTreinador::reservas),
-			Codec.BOOL.optionalFieldOf("recebeu_pena", false).forGetter(EquipeTreinador::recebeuPena))
+			Codec.BOOL.optionalFieldOf("recebeu_pena", false).forGetter(EquipeTreinador::recebeuPena),
+			Codec.BOOL.optionalFieldOf("escolheu_inicial", false).forGetter(EquipeTreinador::escolheuInicial))
 			.apply(i, EquipeTreinador::new));
 
-	public static final EquipeTreinador VAZIA = new EquipeTreinador(List.of(), List.of(), false);
+	public static final EquipeTreinador VAZIA = new EquipeTreinador(List.of(), List.of(), false, false);
 
 	public static final AttachmentType<EquipeTreinador> TIPO = AttachmentRegistry.create(
 			GaletocraftMod.id("equipe_treinador"),
@@ -67,7 +68,7 @@ public record EquipeTreinador(List<Guardado> equipe, List<Guardado> reservas, bo
 			e.add(novo);
 		else
 			r.add(novo);
-		return new EquipeTreinador(List.copyOf(e), List.copyOf(r), recebeuPena);
+		return new EquipeTreinador(List.copyOf(e), List.copyOf(r), recebeuPena, escolheuInicial);
 	}
 
 	public boolean foiParaEquipe(Guardado g) {
@@ -75,6 +76,17 @@ public record EquipeTreinador(List<Guardado> equipe, List<Guardado> reservas, bo
 	}
 
 	public EquipeTreinador comPenaRecebida() {
-		return new EquipeTreinador(equipe, reservas, true);
+		return new EquipeTreinador(equipe, reservas, true, escolheuInicial);
+	}
+
+	/** Nova equipe com o galeto inicial escolhido (só uma vez por jogador). */
+	public EquipeTreinador comInicial(Guardado inicial) {
+		final EquipeTreinador e = comCapturado(inicial);
+		return new EquipeTreinador(e.equipe(), e.reservas(), recebeuPena, true);
+	}
+
+	/** Mesma equipe, com os indivíduos atualizados (XP e níveis), para salvar e mandar ao cliente. */
+	public EquipeTreinador copia() {
+		return new EquipeTreinador(List.copyOf(equipe), List.copyOf(reservas), recebeuPena, escolheuInicial);
 	}
 }

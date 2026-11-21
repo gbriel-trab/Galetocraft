@@ -19,9 +19,9 @@ Por pedido do dono (21/11), só entram no jogo as espécies com modelo oficial a
 ## Escolhas provisórias da Fase 1 (o banco não fecha estes pontos)
 
 - **Arredondamento dos atributos:** piso, com mínimo 1. A regra "progressao" ainda diz "PENDENTE_DE_HOMOLOGACAO".
-- **IVs:** são sorteados de 1 a 40 (regra `galeria_ivs`), mas ainda não mudam os atributos. As duas fontes divergem: `combat_rules` diz IVs de 1 a 20 e traz outra fórmula.
-- **HP:** usa a mesma curva dos outros atributos. A regra própria de HP está pendente (pendência R13).
-- **Nível dos selvagens:** sorteado de 3 a 12 até existir a regra de spawn.
+- **IVs:** sorteados de 1 a 40 (regra `galeria_ivs`). Desde 21/11 somam 0,5 por ponto ao valor da ficha.
+- **HP:** substituído pelo equilíbrio de 21/11 (ver abaixo).
+- **Nível dos selvagens:** desde 21/11 seguem o nível do jogador mais próximo (ver abaixo).
 - **Vida no mundo** (corações do Minecraft): continua com os valores provisórios de antes. O HP da ficha é o da Rinha.
 - **Aprendizado por nível:** o banco só traz o do #012 Salambrasa. As outras espécies têm os 30 golpes, mas não o nível em que cada um é aprendido.
 
@@ -188,3 +188,31 @@ O dono reclamou que a tela de combate tampava quase tudo.
 - **Câmera:** no início o treinador gira 28° para a direita (`GIRO_CAMERA_GRAUS`), e a luta aparece na parte livre, à esquerda e no centro.
 - **HUD escondido:** a barra de itens, a vida, a fome e a XP somem durante a Rinha (o treinador fica invencível) e voltam ao fechar, como na tecla F1.
 - **Mirar e Guarda:** o painel cresce para caber a silhueta. Em telas pequenas ele cobre um pouco do cartão SEU GALETO.
+
+## Equilíbrio de combate (21/11, pedido do dono: "equilibrado, progressivo e competitivo")
+
+**O problema:** o dano oficial depende só da razão ataque/defesa e o HP seguia a curva (25% no nível 1). Com isso quase todo golpe forte derrubava de uma vez, e a Mira não tinha tempo de agir.
+
+**Fórmulas novas** (em `Regras`, testadas em `RegrasTest.equilibrioPorNivel`):
+
+| O quê | Fórmula |
+|---|---|
+| Atributos | (ficha + 0,5·IV + 0,5·√EV) × fator(L), com piso. IV 40 = +20 na ficha. |
+| HP | (2,2 × (ficha + 0,5·IV) + 80) × fator(L) + 10. Pirococó: 82 no nível 1, 288 no 50, 427 no 100. |
+| Dano | fórmula oficial × fator(L do atacante). **No nível 50 o fator é 1: a fórmula do banco fica idêntica.** |
+| Amortecimento | a parte de um único golpe acima de 35% do HP do alvo vale 40%. Nenhum golpe final derruba de uma vez com HP cheio, nem com vantagem de elemento (simulação: mínimo de 3 rodadas). |
+
+**Resultado:**
+- **Espelho:** Penas de Brasa tira cerca de 22% do HP, e isso vale em **qualquer nível**. O golpe grátis tira cerca de 9%, e a Ave Fênix (100 EN) cerca de 42%.
+- **Duração:** a luta dura umas 6 rodadas.
+- **Progressão:** 5 níveis acima dá bem mais dano e mais HP.
+- **Mira:** um golpe forte leva cerca de 60 de pressão, então a região fica exposta no 1º acerto e rompe no 2º. A Mira decide lutas.
+- **Tanques:** o Cocórrego é muito resistente (espelho longo). A Mira, rompendo o Tronco (−30% nas duas Defesas), é a ferramenta contra tanques. O Revide das Marés, ainda não implementado, é o que falta ao kit ofensivo dele.
+
+**Selvagens:** nascem de 3 níveis abaixo a 1 acima do galeto mais forte do jogador mais próximo (até 96 blocos). Sem ninguém por perto, nível 1 a 5.
+
+## Escolha do inicial (21/11)
+
+- **Na primeira entrada:** abre a tela "Escolha seu primeiro galeto!" com os 6 iniciais (#001–#006), cada um com modelo, elemento e papel ("Ataque mágico", "Muita vida", "Resistente", "Veloz"…). O escolhido entra no **nível 1**.
+- **Ainda não aprovados:** os iniciais sem modelo aprovado aparecem como silhueta "Em breve" e ficam disponíveis sozinhos quando entrarem no jogo.
+- **Escolher depois:** dá para fechar e escolher mais tarde, com a tecla G ("Escolher meu inicial") ou `/galetos inicial`. Cada jogador escolhe uma vez.

@@ -68,6 +68,7 @@ class RegrasTest {
 		assertEquals(277, Regras.atributo(d, p, Atributo.ATAQUE_MAGICO, 100));
 		assertEquals(46, Regras.atributo(d, p, Atributo.ATAQUE_MAGICO, 1));
 		assertEquals(Regras.atributo(d, p, Atributo.HP, 100), Regras.atributo(d, p, Atributo.HP, 150));
+		assertEquals(Math.round((2.2 * 90 + 80) * 1.0 + 10), Regras.atributo(d, p, Atributo.HP, 50)); // 288
 		assertTrue(Regras.atributo(d, p, Atributo.VELOCIDADE, 30) < Regras.atributo(d, p, Atributo.VELOCIDADE, 31));
 	}
 
@@ -119,6 +120,51 @@ class RegrasTest {
 		assertEquals(175, Regras.xpRinha(d, "Comum", 10, 10, "PvE_selvagem"));
 		assertEquals((long) Math.floor(175 * 2.3), Regras.xpRinha(d, "Mítico", 10, 10, "PvE_selvagem"));
 		assertEquals((long) Math.floor(175 * 0.25), Regras.xpRinha(d, "Comum", 10, 100, "PvE_selvagem"));
+	}
+
+	/**
+	 * Equilíbrio (21/11): no espelho, um golpe forte (Penas de Brasa, 100) tira ~20–25% do HP em QUALQUER nível;
+	 * o golpe básico grátis (40) fica perto de 10%; e quem está 5 níveis acima bate bem mais forte.
+	 */
+	@Test
+	void equilibrioPorNivel() {
+		final Especie p = esp("pirococo");
+		for (int nivel : new int[] { 1, 5, 10, 25, 50, 75, 100 }) {
+			final int hp = Regras.atributo(d, p, Atributo.HP, nivel);
+			final int atm = Regras.atributo(d, p, Atributo.ATAQUE_MAGICO, nivel);
+			final int dfm = Regras.atributo(d, p, Atributo.DEFESA_MAGICA, nivel);
+			final double f = Regras.fatorNivel(d, nivel);
+			final double forte = Regras.danoBasico(100, atm, dfm, f) / (double) hp;
+			final double basico = Regras.danoBasico(40, atm, dfm, f) / (double) hp;
+			assertTrue(forte >= 0.17 && forte <= 0.27, "nível " + nivel + ": forte = " + forte);
+			assertTrue(basico >= 0.06 && basico <= 0.12, "nível " + nivel + ": básico = " + basico);
+		}
+		// nível 50 = fórmula oficial do banco (fator 1)
+		assertEquals(Regras.danoBasico(100, 185, 95), Regras.danoBasico(100, 185, 95, Regras.fatorNivel(d, 50)));
+		// 5 níveis acima: dano bem maior que no espelho
+		final int hp10 = Regras.atributo(d, p, Atributo.HP, 10);
+		final double espelho = Regras.danoBasico(100, Regras.atributo(d, p, Atributo.ATAQUE_MAGICO, 10),
+				Regras.atributo(d, p, Atributo.DEFESA_MAGICA, 10), Regras.fatorNivel(d, 10)) / (double) hp10;
+		final double acima = Regras.danoBasico(100, Regras.atributo(d, p, Atributo.ATAQUE_MAGICO, 15),
+				Regras.atributo(d, p, Atributo.DEFESA_MAGICA, 10), Regras.fatorNivel(d, 15)) / (double) hp10;
+		assertTrue(acima > espelho * 1.25, espelho + " -> " + acima);
+	}
+
+	/** IVs: cada ponto soma 0,5 ao valor da ficha (IV 40 = +20 no nível 50). */
+	@Test
+	void ivsContam() {
+		final Especie p = esp("pirococo");
+		assertEquals(185 + 20, Regras.atributo(d, p, Atributo.ATAQUE_MAGICO, 50, 40, 0));
+		assertEquals(185, Regras.atributo(d, p, Atributo.ATAQUE_MAGICO, 50, 0, 0));
+		assertTrue(Regras.atributo(d, p, Atributo.HP, 50, 40, 0) > Regras.atributo(d, p, Atributo.HP, 50, 1, 0));
+	}
+
+	/** Amortecimento: golpe normal não muda; golpe enorme não derruba de uma vez com HP cheio. */
+	@Test
+	void amortecimento() {
+		assertEquals(60.0, Regras.amortecer(60, 300), 1e-9);
+		assertEquals(105 + 0.4 * 195, Regras.amortecer(300, 300), 1e-9);
+		assertTrue(Regras.amortecer(1.9 * 300, 300) < 300);
 	}
 
 	@Test
