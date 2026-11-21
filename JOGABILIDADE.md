@@ -37,3 +37,32 @@ Por pedido do dono (21/11), só entram no jogo as espécies com modelo oficial a
 - **Avisos na tela:** a falha mostra uma mensagem para o jogador (o galeto em si não reage, como manda a regra). Também há avisos para alcance e Lendário.
 - **Sem espera após falha:** o dono retirou a espera da v1259 em 21/11. Vale a v1241: dá para tentar de novo na hora.
 - **Galeto capturado:** ele sai do mundo e fica guardado no jogador. Ainda não dá para soltá-lo nem chamá-lo de volta; isso entra com o Galetário e a Rinha.
+
+## Fase 5: interface da Rinha (referência do dono, 21/11)
+
+A imagem oficial está em `modelos/referencias_jogo/interface_rinha_dono.png`. O dono descreveu assim: *"ao entrar em combate é só jogar o seu galeto em outro, e aí abrirá essa interface interativa. O player ficará completamente parado até o fim do combate"*.
+
+**Como começa:** o jogador arremessa o seu galeto da equipe num galeto selvagem. A partir daí:
+- a Rinha começa ali mesmo, no mundo, sem arena separada;
+- o jogador fica totalmente parado (sem andar, girar, atacar ou usar itens) até o combate acabar;
+- a interface abre por cima da visão normal do jogo.
+
+**Painel do canto superior esquerdo ("SEU GALETO"):**
+- retrato hexagonal do galeto;
+- nome, Nv. e ícone com o nome do elemento;
+- linha da passiva (ex.: "Sonar Predatório") e do efeito ativo com a duração (ex.: "Presa Localizada · 3 ações");
+- barras de HP (%), EN (100/100) e EXP;
+- 3 ícones dos galetos da equipe da Rinha (3v3).
+
+**Painel do canto superior direito ("ADVERSÁRIO"):** igual ao do jogador, espelhado, mas só com a barra de HP (%) e os 3 ícones da equipe dele.
+
+**Painel de baixo**, com moldura azul neon:
+- **4 botões:**
+  - RINHA, com as garras vermelhas: os golpes;
+  - GALETOS, com o galo amarelo: trocar de galeto;
+  - ITENS, com a bolsa roxa: inclui a Pena de Captura, que gasta a ação do turno;
+  - FUGIR, com o galo verde.
+- **Caixa "Mira anatômica"**, com a Guarda (ex.: "Guarda neutra") e a "Pena de Ritmo 0/1" (Concentração V2.3).
+- **Caixa de mensagens** à direita, com o turno ("Turno 1") e o narrador ("Vai, Morcegalo!").
+
+**Regras:** já estão no banco (`combat_rules`, `team_formats`, `concentracao`, `golpe_duplo`, `mira` e as regras de captura na Rinha). Energia começa em 100 e ganha +20 por rodada. São 5 golpes equipados, com Concentração fixa. Dano = max(1, ceil(1,2·poder·atk/(atk+1,5·def))) × elemento. Há esquiva e Golpe Duplo por velocidade. A XP vem só de Rinha vencida (v1260).
