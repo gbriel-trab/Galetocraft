@@ -174,3 +174,17 @@ Na janela Detalhes, a aba "Adversário" lista os golpes que o selvagem já usou 
 - **Itens:** etiquetas ("Nv 1", "melhor com HP baixo", "gasta o turno").
 - **Golpe sob o mouse:** etiquetas e no máximo 2 linhas.
 - **Ficha (tecla G):** golpes em quadros, com a descrição e a passiva ao passar o mouse.
+
+### Interface em coluna à direita e HUD escondido (21/11, pedido do dono)
+
+O dono reclamou que a tela de combate tampava quase tudo.
+
+- **Coluna à direita:** a interface da Rinha fica numa coluna do lado direito, com cerca de 46% da largura e no máximo 196 unidades. De cima para baixo:
+  - cartão ADVERSÁRIO;
+  - cartão SEU GALETO;
+  - painel com mensagens ou detalhes, os botões e o rodapé (Guarda, Pena, ⓘ Ajuda).
+
+  As bolinhas da equipe ficam na borda esquerda de cada cartão.
+- **Câmera:** no início o treinador gira 28° para a direita (`GIRO_CAMERA_GRAUS`), e a luta aparece na parte livre, à esquerda e no centro.
+- **HUD escondido:** a barra de itens, a vida, a fome e a XP somem durante a Rinha (o treinador fica invencível) e voltam ao fechar, como na tecla F1.
+- **Mirar e Guarda:** o painel cresce para caber a silhueta. Em telas pequenas ele cobre um pouco do cartão SEU GALETO.

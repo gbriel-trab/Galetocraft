@@ -40,6 +40,9 @@ public final class GerenciadorRinhas {
 	/** Galetos do treinador que entram na Rinha (formato oficial 3v3). */
 	public static final int TAMANHO_EQUIPE_RINHA = 3;
 
+	/** Quanto o treinador gira para a direita no início, para a luta ficar fora da coluna da interface. */
+	public static final double GIRO_CAMERA_GRAUS = 28.0;
+
 	private static final Map<UUID, Rinha> RINHAS = new HashMap<>();
 
 	private GerenciadorRinhas() {}
@@ -135,7 +138,12 @@ public final class GerenciadorRinhas {
 		alvo.definirEmRinha(true);
 		olharUmParaOOutro(meu, alvo);
 		jogador.stopUsingItem();
-		jogador.lookAt(EntityAnchorArgument.Anchor.EYES, meu.position().lerp(alvo.position(), 0.5).add(0, 0.9, 0));
+		// a interface fica numa coluna à direita: o treinador gira ~28° para a direita e a luta aparece na parte livre
+		final Vec3 meio = meu.position().lerp(alvo.position(), 0.5).add(0, 0.9, 0);
+		final Vec3 olho = jogador.getEyePosition();
+		final double dx = meio.x - olho.x, dz = meio.z - olho.z, dist = Math.sqrt(dx * dx + dz * dz);
+		final double yaw = Math.atan2(-dx, dz) + Math.toRadians(GIRO_CAMERA_GRAUS);
+		jogador.lookAt(EntityAnchorArgument.Anchor.EYES, new Vec3(olho.x - Math.sin(yaw) * dist, meio.y, olho.z + Math.cos(yaw) * dist));
 
 		final Rinha r = new Rinha(jogador, meus, adv, meu, alvo);
 		RINHAS.put(jogador.getUUID(), r);
