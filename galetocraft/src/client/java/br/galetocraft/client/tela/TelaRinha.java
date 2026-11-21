@@ -352,9 +352,9 @@ public class TelaRinha extends TelaBase {
 		final int rx = adversario ? x + w - ret - 4 : x + 4, ry = y + (h - ret) / 2;
 		caixa(g, rx, ry, ret, ret, 0xFF1E130C);
 		contorno(g, rx, ry, ret, ret, corEl);
-		final String espRet = lado.get("especie").getAsString();
-		if (!icone(g, espRet, rx + 2, ry + 2, ret - 4))
-			retrato(g, espRet, rx + 2, ry + 2, rx + ret - 2, ry + ret - 2, adversario ? -400 : width + 400, ry + 10);
+		// retrato 3D (o dono preferiu o modelo ao ícone 2D nos cartões da Rinha, 21/11)
+		retrato(g, lado.get("especie").getAsString(), rx + 2, ry + 2, rx + ret - 2, ry + ret - 2,
+				adversario ? -400 : width + 400, ry + 10);
 
 		final int tx = adversario ? x + 6 : x + ret + 9;
 		final int tw = w - ret - 15;
