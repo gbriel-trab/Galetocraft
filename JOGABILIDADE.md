@@ -87,7 +87,6 @@ A imagem oficial está em `modelos/referencias_jogo/interface_rinha_dono.png`. O
 - **Golpes equipados:** os 5 originais da espécie.
 - **Suportes:** os golpes de suporte (fora a Concentração) gastam energia, mas o efeito ainda não existe.
 - **Depois da Rinha:** o HP volta cheio, e fugir de selvagem sempre funciona.
-- **Mira anatômica, Guarda e efeitos ativos:** só aparecem na tela.
 - **IA do selvagem:** escolhe ao acaso um golpe de dano que possa pagar.
 - **Ícones da equipe:** usam os ovos geradores.
 
@@ -117,3 +116,24 @@ A imagem oficial está em `modelos/referencias_jogo/interface_rinha_dono.png`. O
 - **Ainda em desenvolvimento:** Revide das Marés, Chuva e Santuário.
 
 **Textos:** os golpes e passivas dos 3 galetos têm textos para iniciantes em `ferramentas/textos_rinha.json`, escritos a partir dos dados do banco. As outras espécies ganham uma descrição automática (categoria, elemento e chance de estado).
+
+### Mira anatômica e Guarda (21/11, regra "mira" V1.5 do banco)
+
+**Como se joga:**
+- **Mirar:** ao escolher um golpe de ataque, abre a tela "Onde mirar?". Ela mostra 4 regiões (Cabeça 78%, Asas 86%, Tronco 100% "nunca erra" e Pernas 90%), com a precisão, a barra de pressão do adversário e a silhueta do galo, que acende ao passar o mouse e diz o que acontece se aquela parte romper. O Tronco vem escolhido e as teclas 1–4 também funcionam.
+- **Guarda:** no rodapé, "Guarda: neutra" abre a escolha (Neutra, Cabeça, Asas, Tronco ou Pernas). A tela mostra a sua silhueta com o escudo e explica o risco.
+- **Pena de Ritmo:** tem 3 modos. "Não usar"; "no ataque", com +12% de dano e +6 de pressão; e "na guarda", com +15 de energia se a Guarda acertar.
+- **Cartões:** ganham etiquetas como "Asas expostas" e "Cabeça rompida", com explicação ao passar o mouse.
+- **Detalhes:** a janela mostra a pressão no corpo de cada lado.
+- **Selvagem:** mira de preferência em regiões expostas ou rompidas e protege a região mais pressionada.
+
+**Regra aplicada:**
+- **Pressão:** 18 + 200 × dano/HP máx., multiplicada pelo fator da região, com no máximo 65 por ação. Com 50 a região fica **exposta** (+15% de dano ali); com 100 ela **rompe** (Cabeça −45% AtM, Asas −40% Vel, Tronco −30% DfF e DfM, Pernas −45% AtF) por 2 oportunidades.
+- **Golpe final:** na região rompida e desprotegida, +25%. Os bônus anatômicos não se acumulam e têm teto de 1,4.
+- **Ruptura única:** só uma por vez; as outras regiões ficam limitadas a 99.
+- **Decaimento:** sem acerto, a pressão cai 10.
+- **Guarda certa:** 65% do dano e 20% da pressão. **Guarda errada:** 110% do dano e +10 de pressão.
+- **Leitura Perfeita:** dá +8 de pressão no próximo ataque.
+- **Troca:** o galeto mantém metade da pressão e perde a ruptura.
+
+**Interpretação:** o banco chama a precisão de cada região de `hit_multiplier`. Tratei como chance de acertar a região mirada; se errar, a mensagem é "Errou a mira".

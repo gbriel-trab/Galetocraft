@@ -59,6 +59,10 @@ final class Rinha {
 	private boolean penaRitmo;
 	private int penaValidade;
 	private boolean penaCriadaAgora;
+	/** Pena de Ritmo declarada nesta rodada: 0 = não usar, 1 = no ataque, 2 = na Guarda. */
+	private int penaModo;
+	/** Guarda de cada lado nesta rodada (−1 = neutra), escolhida em segredo. */
+	private int guardaJogador = -1, guardaAdv = -1;
 	private boolean trocaObrigatoria;
 	private boolean encerrada;
 	private boolean finalizando;
@@ -155,6 +159,14 @@ final class Rinha {
 
 		ultimoEvento = null;
 		final Golpe golpeAdv = escolherGolpeIA();
+		// Mira anatômica: guarda e mira de cada lado (as do selvagem são escolhidas aqui, em segredo)
+		guardaJogador = Regiao.de(a.guarda()) == null ? -1 : a.guarda();
+		guardaAdv = guardaIA();
+		final int miraMinha = Regiao.de(a.regiao()) == null ? Regiao.TRONCO.ordinal() : a.regiao();
+		final int miraAdv = miraIA();
+		penaModo = penaRitmo && !penaCriadaAgora ? Math.max(0, Math.min(2, a.pena())) : 0;
+		meu().acertadoNaRodada = false;
+		adv.acertadoNaRodada = false;
 		switch (a.tipo()) {
 			case "fugir" -> {
 				passo("Você fugiu em segurança.", null);
@@ -164,13 +176,13 @@ final class Rinha {
 			case "captura" -> {
 				if (tentarCaptura())
 					return;
-				executar(adv, meu(), golpeAdv, false, false);
+				executar(adv, meu(), golpeAdv, false, false, miraAdv);
 			}
 			case "troca" -> {
 				if (!trocaValida(a.indice()))
 					return;
 				trocar(a.indice(), false);
-				executar(adv, meu(), golpeAdv, false, false);
+				executar(adv, meu(), golpeAdv, false, false, miraAdv);
 			}
 			case "golpe" -> {
 				final Combatente m = meu();
@@ -180,13 +192,13 @@ final class Rinha {
 				final int vm = m.atrEfetivo(Atributo.VELOCIDADE), va = adv.atrEfetivo(Atributo.VELOCIDADE);
 				final boolean euPrimeiro = vm > va || (vm == va && rnd.nextBoolean());
 				if (euPrimeiro) {
-					executar(m, adv, meuGolpe, a.usarPena(), true);
+					executar(m, adv, meuGolpe, penaModo == 1, true, miraMinha);
 					if (adv.vivo() && meu() == m && m.vivo())
-						executar(adv, m, golpeAdv, false, false);
+						executar(adv, m, golpeAdv, false, false, miraAdv);
 				} else {
-					executar(adv, m, golpeAdv, false, false);
+					executar(adv, m, golpeAdv, false, false, miraAdv);
 					if (m.vivo() && meu() == m)
-						executar(m, adv, meuGolpe, a.usarPena(), true);
+						executar(m, adv, meuGolpe, penaModo == 1, true, miraMinha);
 				}
 			}
 			default -> {
@@ -213,6 +225,9 @@ final class Rinha {
 		}
 		if (!verificarDerrotaMinha())
 			return;
+
+		anatomiaFimDeRodada(meu(), true);
+		anatomiaFimDeRodada(adv, false);
 
 		// Pena de Ritmo: vale nas duas próximas oportunidades da equipe
 		if (penaRitmo && !penaCriadaAgora && --penaValidade <= 0) {
@@ -288,6 +303,24 @@ final class Rinha {
 			chamaReencarnada(c, meuLado);
 	}
 
+	/** Sem acerto na rodada a pressão cai 10; a ruptura dura 2 oportunidades do alvo. */
+	private void anatomiaFimDeRodada(Combatente c, boolean meuLado) {
+		if (!c.vivo())
+			return;
+		if (!c.acertadoNaRodada)
+			for (int i = 0; i < c.pressao.length; i++)
+				if (i != c.rompida)
+					c.pressao[i] = Math.max(0, c.pressao[i] - Regiao.DECAIMENTO);
+		c.acertadoNaRodada = false;
+		if (c.rompida >= 0 && --c.rupturaRestante <= 0) {
+			final Regiao r = Regiao.values()[c.rompida];
+			c.pressao[c.rompida] = 0;
+			c.rompida = -1;
+			c.finalizador = false;
+			passo(r.curto + " de " + nomeLado(c, meuLado) + " " + r.verbo("se recuperou", "se recuperaram") + ".", null);
+		}
+	}
+
 	private boolean trocaValida(int i) {
 		return i >= 0 && i < meus.size() && i != ativo && meus.get(i).vivo();
 	}
@@ -327,7 +360,7 @@ final class Rinha {
 		return meuLado ? c.nome() : c.nome() + " selvagem";
 	}
 
-	private void executar(Combatente atk, Combatente def, Golpe g, boolean usarPena, boolean atkMeu) {
+	private void executar(Combatente atk, Combatente def, Golpe g, boolean usarPena, boolean atkMeu, int mira) {
 		if (!atk.vivo() || !def.vivo())
 			return;
 		if (!atk.podeUsar(g)) {
@@ -337,7 +370,7 @@ final class Rinha {
 		if (g.energia() != null)
 			atk.energia -= g.energia();
 		final boolean ofensivo = g.causaDano() && ("fisico".equals(g.categoria()) || "magico".equals(g.categoria()));
-		passo(nomeLado(atk, atkMeu) + " usou " + g.nome() + "!", () -> {
+		passo(nomeLado(atk, atkMeu) + " usou " + g.nome() + (ofensivo ? " " + Regiao.values()[mira].comPreposicao() : "") + "!", () -> {
 			if (ofensivo)
 				investir(atkMeu ? entMeu : entAdv, atkMeu ? entAdv : entMeu);
 			som(ent(atkMeu), SoundEvents.CHICKEN_AMBIENT, 1.2f);
@@ -383,7 +416,7 @@ final class Rinha {
 				passo("(o efeito deste golpe ainda está em desenvolvimento)", () -> particulas(ent(atkMeu), ParticleTypes.HAPPY_VILLAGER, 8));
 				return;
 			}
-			atacar(atk, def, g, usarPena, atkMeu);
+			atacar(atk, def, g, usarPena, atkMeu, mira);
 		} finally {
 			atk.contarAcao();
 		}
@@ -393,8 +426,9 @@ final class Rinha {
 		return rnd.nextDouble() * 100 < Regras.chanceEsquiva(atk.atrEfetivo(Atributo.VELOCIDADE), def.atrEfetivo(Atributo.VELOCIDADE));
 	}
 
-	private void atacar(Combatente atk, Combatente def, Golpe g, boolean usarPena, boolean atkMeu) {
+	private void atacar(Combatente atk, Combatente def, Golpe g, boolean usarPena, boolean atkMeu, int mira) {
 		final DadosGaletocraft d = DadosGaletocraft.get();
+		final Regiao reg = Regiao.values()[mira];
 		final boolean fisico = "fisico".equals(g.categoria());
 		final Atributo atrAtaque = g.marca("usa_defesa_fisica_em_vez_de_ataque_fisico") ? Atributo.DEFESA_FISICA
 				: fisico ? Atributo.ATAQUE_FISICO : Atributo.ATAQUE_MAGICO;
@@ -403,36 +437,114 @@ final class Rinha {
 		final int va = atk.atrEfetivo(Atributo.VELOCIDADE), vd = def.atrEfetivo(Atributo.VELOCIDADE);
 		final double mult = Regras.multiplicadorElemental(d, g.elemento(), def.especie);
 		final int acertos = rnd.nextDouble() * 100 < Regras.chanceGolpeAdicional(va, vd) ? 2 : 1;
+		final int guardaDef = atkMeu ? guardaAdv : guardaJogador;
+		final boolean guardaCerta = guardaDef == mira, guardaErrada = guardaDef >= 0 && guardaDef != mira;
+		final boolean expostaAntes = def.pressao[mira] >= Regiao.EXPOSTA;
+		final String alvo = nomeLado(def, !atkMeu);
 		boolean acertou = false;
+		int ganhoNaAcao = 0;
 
 		for (int h = 0; h < acertos && def.vivo(); h++) {
 			if (rnd.nextDouble() * 100 < Regras.chanceEsquiva(va, vd)) {
-				passo(nomeLado(def, !atkMeu) + " se esquivou!", () -> particulas(ent(!atkMeu), ParticleTypes.CLOUD, 8));
+				passo(alvo + " se esquivou!", () -> particulas(ent(!atkMeu), ParticleTypes.CLOUD, 8));
 				break; // o primeiro golpe esquivado encerra a ação
+			}
+			if (rnd.nextDouble() >= reg.precisao) {
+				passo("Errou a mira " + reg.comPreposicao() + "!", () -> particulas(ent(!atkMeu), ParticleTypes.SMOKE, 8));
+				break;
 			}
 			final int poder = h == 0 ? g.poder() : (int) Math.floor(g.poder() * Regras.FRACAO_SEGUNDO_GOLPE);
 			double dano = Regras.danoElemental(Regras.danoBasico(poder, ataque, defesa), mult);
-			String extra = "";
-			if (h == 0 && atkMeu && usarPena && penaRitmo && !penaCriadaAgora) {
-				dano = Math.ceil(dano * (1 + Regras.BONUS_PENA_RITMO));
-				penaRitmo = false;
-				extra = " (Pena de Ritmo +12%)";
+			final List<String> notas = new ArrayList<>();
+			// anatomia: região exposta +15% ou golpe final na região rompida +25% (não acumulam; teto 1,4)
+			double anatomia = 1.0;
+			if (def.rompida == mira && def.finalizador && guardaDef != mira) {
+				anatomia = 1 + Regiao.BONUS_FINALIZADOR;
+				def.finalizador = false;
+				notas.add("golpe final +25%");
+			} else if (def.pressao[mira] >= Regiao.EXPOSTA) {
+				anatomia = 1 + Regiao.BONUS_EXPOSTA;
+				notas.add("região exposta +15%");
 			}
+			dano *= Math.min(Regiao.TETO_ANATOMIA, anatomia);
+			boolean penaNoAtaque = false;
+			if (h == 0 && atkMeu && usarPena && penaRitmo && !penaCriadaAgora) {
+				dano *= 1 + Regras.BONUS_PENA_RITMO;
+				penaRitmo = false;
+				penaNoAtaque = true;
+				notas.add("Pena de Ritmo +12%");
+			}
+			if (guardaCerta)
+				dano *= Regiao.GUARDA_CERTA_DANO;
+			else if (guardaErrada)
+				dano *= Regiao.GUARDA_ERRADA_DANO;
 			// Maré de Refluxo (Cocórrego): −10% em todo dano direto recebido
 			if ("cocorrego".equals(def.id()))
-				dano = Math.ceil(dano * 0.9);
-			final int final_ = (int) Math.min(def.hp, Math.max(1, dano));
+				dano *= 0.9;
+			final int final_ = (int) Math.min(def.hp, Math.max(1, Math.ceil(dano - 1e-9)));
 			def.hp -= final_;
+			def.acertadoNaRodada = true;
 			acertou = true;
 			evento(!atkMeu, final_, "dano");
+
+			// pressão na região (não sobe numa região já rompida; no máximo 65 por ação)
+			if (def.rompida != mira) {
+				double ganho = (Regiao.PRESSAO_FIXA + Regiao.FATOR_PROPORCIONAL * final_ / (double) def.hpMax) * reg.fatorPressao;
+				if (guardaCerta)
+					ganho *= Regiao.GUARDA_CERTA_PRESSAO;
+				else if (guardaErrada)
+					ganho += Regiao.GUARDA_ERRADA_PRESSAO;
+				if (penaNoAtaque)
+					ganho += Regiao.PENA_PRESSAO;
+				if (atk.bonusLeitura) {
+					ganho += Regiao.LEITURA_PERFEITA;
+					atk.bonusLeitura = false;
+				}
+				final int add = Math.max(0, Math.min((int) Math.round(ganho), Regiao.MAX_POR_ACAO - ganhoNaAcao));
+				ganhoNaAcao += add;
+				final int teto = def.rompida >= 0 ? Regiao.TETO_OUTRAS_DURANTE_RUPTURA : Regiao.RUPTURA;
+				def.pressao[mira] = Math.min(teto, def.pressao[mira] + add);
+			}
+
+			if (h == 0 && guardaCerta)
+				passo("Guarda certa! " + alvo + " protegeu " + reg.comPreposicao().substring(reg.comPreposicao().indexOf(' ') + 1) + ".", null);
+			else if (h == 0 && guardaErrada)
+				passo("Guarda errada! " + alvo + " protegia " + Regiao.values()[guardaDef].curto + ".", null);
 			final String eficacia = h > 0 ? "Golpe duplo!" : mult >= 2 ? "É super eficaz!" : mult <= 0.5 ? "Não é muito eficaz..." : null;
 			final Elemento el = g.elemento();
-			passo((eficacia != null ? eficacia + " " : "") + nomeLado(def, !atkMeu) + " perdeu " + final_ + " de HP" + extra + ".",
-					() -> impacto(ent(!atkMeu), el));
+			passo((eficacia != null ? eficacia + " " : "") + alvo + " perdeu " + final_ + " de HP"
+					+ (notas.isEmpty() ? "" : " (" + String.join(", ", notas) + ")") + ".", () -> impacto(ent(!atkMeu), el));
 		}
 		if (!acertou)
 			return;
 		if (def.vivo()) {
+			// ruptura só depois da ação inteira; exposta ao passar de 50
+			if (def.pressao[mira] >= Regiao.RUPTURA && def.rompida < 0) {
+				def.rompida = mira;
+				def.rupturaRestante = Regiao.DURACAO_RUPTURA;
+				def.finalizador = true;
+				passo("RUPTURA! " + reg.curto + " de " + alvo + " " + reg.verbo("rompeu", "romperam") + ": " + reg.textoRuptura() + "!", () -> {
+					particulas(ent(!atkMeu), ParticleTypes.EXPLOSION, 1);
+					som(ent(!atkMeu), SoundEvents.SHIELD_BREAK.value(), 1.0f);
+				});
+			} else if (!expostaAntes && def.pressao[mira] >= Regiao.EXPOSTA) {
+				passo(reg.curto + " de " + alvo + " " + reg.verbo("ficou", "ficaram") + " " + reg.exposta() + "! (+15% de dano ali)", null);
+			}
+			// Leitura Perfeita: guarda certa numa região que já estava exposta, com dano, sem romper agora
+			if (guardaCerta && expostaAntes && def.rompida != mira && !def.bonusLeitura) {
+				def.bonusLeitura = true;
+				passo("Leitura Perfeita! " + def.nome() + " ganha +8 de pressão no próximo ataque.", null);
+			}
+			// Canto da Guarda (Pena de Ritmo na Guarda): guarda certa devolve +15 de energia
+			if (!atkMeu && penaModo == 2 && penaRitmo && !penaCriadaAgora && guardaDef >= 0) {
+				penaRitmo = false;
+				if (guardaCerta) {
+					def.ganharEnergia(Regiao.PENA_GUARDA_ENERGIA);
+					passo("Canto da Guarda: " + def.nome() + " recuperou 15 de energia!", null);
+				} else {
+					passo("A Pena de Ritmo foi gasta na guarda errada.", null);
+				}
+			}
 			tentarEstado(g, def, !atkMeu);
 			// Maré de Refluxo: ao sobreviver a um ataque com dano, recupera 20 de energia
 			if ("cocorrego".equals(def.id())) {
@@ -442,6 +554,29 @@ final class Rinha {
 		} else {
 			chamaReencarnada(def, !atkMeu);
 		}
+	}
+
+	/** Mira do selvagem: prefere uma região exposta ou rompida (golpe final); senão, o Tronco é o mais comum. */
+	private int miraIA() {
+		final Combatente alvo = meu();
+		if (alvo.rompida >= 0 && alvo.finalizador && rnd.nextBoolean())
+			return alvo.rompida;
+		for (int i = 0; i < alvo.pressao.length; i++)
+			if (alvo.pressao[i] >= Regiao.EXPOSTA && i != alvo.rompida && rnd.nextDouble() < 0.6)
+				return i;
+		final double r = rnd.nextDouble();
+		return r < 0.4 ? Regiao.TRONCO.ordinal() : r < 0.6 ? Regiao.CABECA.ordinal() : r < 0.8 ? Regiao.ASAS.ordinal() : Regiao.PERNAS.ordinal();
+	}
+
+	/** Guarda do selvagem: metade das vezes neutra; senão protege a região mais pressionada (ou uma ao acaso). */
+	private int guardaIA() {
+		if (rnd.nextBoolean())
+			return -1;
+		int melhor = -1;
+		for (int i = 0; i < adv.pressao.length; i++)
+			if (adv.pressao[i] >= 25 && (melhor < 0 || adv.pressao[i] > adv.pressao[melhor]))
+				melhor = i;
+		return melhor >= 0 ? melhor : rnd.nextInt(Regiao.values().length);
 	}
 
 	/** Aplica o estado do golpe pela chance (máximo 1 estado por galeto; reaplicar é ignorado). */
@@ -766,6 +901,13 @@ final class Rinha {
 		final JsonArray ef = new JsonArray();
 		c.efeitosAtivos().forEach(ef::add);
 		j.add("efeitos", ef);
+		final JsonArray pr = new JsonArray();
+		for (int v : c.pressao)
+			pr.add(v);
+		j.add("pressao", pr);
+		j.addProperty("rompida", c.rompida);
+		j.addProperty("rupturaRestante", c.rupturaRestante);
+		j.addProperty("finalizador", c.finalizador);
 		return j;
 	}
 }

@@ -38,6 +38,19 @@ final class Combatente {
 	/** Jardim da Discórdia: ações restantes de cada acúmulo (−20% AtF e AtM cada, até 3). */
 	final List<Integer> discordia = new ArrayList<>();
 
+	// ---- Mira Anatômica V1.5 ----
+	/** Pressão de cada região (0..100), na ordem de {@link Regiao}. */
+	final int[] pressao = new int[Regiao.values().length];
+	/** Região rompida (−1 = nenhuma), oportunidades restantes e se o golpe final (+25%) ainda está disponível. */
+	int rompida = -1, rupturaRestante;
+	boolean finalizador;
+	/** Leitura Perfeita: +8 de pressão no próximo ataque com dano. */
+	boolean bonusLeitura;
+	/** Levou acerto nesta rodada (sem acerto, a pressão decai 10). */
+	boolean acertadoNaRodada;
+	/** Guarda escolhida para a rodada (−1 = neutra). */
+	int guarda = -1;
+
 	Combatente(Especie especie, Individuo individuo, EquipeTreinador.Guardado guardado) {
 		this.especie = especie;
 		this.individuo = individuo;
@@ -62,6 +75,11 @@ final class Combatente {
 			v *= 1.2;
 		if (ataque && !discordia.isEmpty())
 			v *= Math.max(0.4, 1 - 0.2 * discordia.size());
+		final Regiao r = Regiao.de(rompida);
+		if (r != null)
+			for (Atributo af : r.afetados)
+				if (af == a)
+					v *= 1 + r.deltaRuptura;
 		return (int) Math.max(1, Math.round(v));
 	}
 
@@ -77,6 +95,16 @@ final class Combatente {
 	void sairDeCampo() {
 		bonusAtmAcoes = 0;
 		discordia.clear();
+		// troca: mantém metade da pressão e perde a ruptura e o golpe final
+		for (int i = 0; i < pressao.length; i++)
+			pressao[i] = (int) Math.floor(pressao[i] * Regiao.PRESSAO_MANTIDA_NA_TROCA);
+		if (rompida >= 0)
+			pressao[rompida] = 0;
+		rompida = -1;
+		rupturaRestante = 0;
+		finalizador = false;
+		bonusLeitura = false;
+		guarda = -1;
 	}
 
 	boolean vivo() {
@@ -112,6 +140,8 @@ final class Combatente {
 			l.add("AtM +20% · " + bonusAtmAcoes + (bonusAtmAcoes == 1 ? " ação" : " ações"));
 		if (!discordia.isEmpty())
 			l.add("Discórdia ×" + discordia.size());
+		if (bonusLeitura)
+			l.add("Leitura Perfeita");
 		return l;
 	}
 

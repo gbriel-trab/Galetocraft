@@ -10,6 +10,7 @@ import com.google.gson.JsonObject;
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.dados.Elemento;
 import br.galetocraft.rinha.RedeRinha;
+import br.galetocraft.rinha.Regiao;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.input.KeyEvent;
@@ -43,7 +44,13 @@ public class TelaRinha extends TelaBase {
 	private JsonObject estado;
 	private String menu = "principal";
 	private String aba; // null = sem a janela de Detalhes; "meu", "adv" ou "ajuda"
-	private boolean usarPena;
+	/** Pena de Ritmo nesta rodada: 0 = não usar, 1 = no ataque (+12%), 2 = na Guarda (+15 EN se acertar). */
+	private int penaModo;
+	/** Guarda escolhida (−1 = neutra) e região mirada; ficam escolhidas de um turno para o outro. */
+	private int guarda = -1, mira = Regiao.TRONCO.ordinal();
+	/** Golpe escolhido esperando a mira. */
+	private int golpeEscolhido = -1;
+	private int regiaoSobMouse = -1;
 	private boolean aguardando;
 	private int golpeSobMouse = -1;
 	/** Para o teste automático: mostra os detalhes deste golpe como se o mouse estivesse em cima. */
@@ -84,7 +91,7 @@ public class TelaRinha extends TelaBase {
 		else if (eraReproduzindo && !reproduzindo)
 			menu = "principal";
 		if (!reproduzindo)
-			usarPena = false;
+			penaModo = Math.min(penaModo, novo.get("penaRitmo").getAsInt() > 0 ? 2 : 0);
 		// número flutuante de dano/cura
 		if (novo.has("evento")) {
 			final JsonObject ev = novo.getAsJsonObject("evento");
@@ -124,8 +131,10 @@ public class TelaRinha extends TelaBase {
 		if (aguardando())
 			return;
 		aguardando = true;
-		ClientPlayNetworking.send(new RedeRinha.Acao(tipo, indice, usarPena));
+		ClientPlayNetworking.send(new RedeRinha.Acao(tipo, indice, penaModo, mira, guarda));
 		menu = "principal";
+		golpeEscolhido = -1;
+		penaModo = 0;
 	}
 
 	/** Para o teste automático: abrir um submenu ou a janela de Detalhes ("meu", "adv", "ajuda" ou null). */
@@ -139,6 +148,18 @@ public class TelaRinha extends TelaBase {
 
 	public void destacarGolpe(int i) {
 		this.golpeForcado = i;
+	}
+
+	/** Para o teste automático: escolher a guarda e a mira. */
+	public void definirGuardaEMira(int guarda, int mira) {
+		this.guarda = guarda;
+		this.mira = mira;
+	}
+
+	/** Para o teste automático: abrir a tela de mira para um golpe. */
+	public void escolherGolpe(int i) {
+		this.golpeEscolhido = i;
+		this.menu = "mira";
 	}
 
 	@Override
@@ -239,6 +260,7 @@ public class TelaRinha extends TelaBase {
 		super.render(g, mx, my, tick);
 		areas.clear();
 		golpeSobMouse = -1;
+		regiaoSobMouse = -1;
 		final JsonObject meu = estado.getAsJsonObject("meu"), adv = estado.getAsJsonObject("adv");
 		animarBarras(meu, adv);
 
@@ -329,6 +351,23 @@ public class TelaRinha extends TelaBase {
 			dica(g, mx, my, ex, cy, sw, 8, est, lado.get("estadoDescricao").getAsString());
 			ex += sw + 2;
 		}
+		final JsonArray pr = lado.getAsJsonArray("pressao");
+		final int rompida = lado.get("rompida").getAsInt();
+		for (int i = 0; i < pr.size(); i++) {
+			final Regiao r = Regiao.values()[i];
+			final boolean rompeu = i == rompida, exposta = pr.get(i).getAsInt() >= Regiao.EXPOSTA;
+			if (!rompeu && !exposta)
+				continue;
+			final String t = r.curto + " " + (rompeu ? r.rompida() : r.exposta());
+			if (ex + larguraTexto(t, 0.7f) + 6 > tx + tw)
+				break;
+			final int aw = etiqueta(g, t, ex, cy, rompeu ? 0xFFFFC2C2 : 0xFFFFD2A8, rompeu ? 0x60E5484D : 0x45F28C38);
+			dica(g, mx, my, ex, cy, aw, 8, r.nome + " " + (rompeu ? r.rompida() : r.exposta()),
+					rompeu ? r.textoRuptura() + " por " + lado.get("rupturaRestante").getAsInt() + " oportunidade(s)."
+							+ (lado.get("finalizador").getAsBoolean() ? " O próximo golpe aqui dá +25% (golpe final)." : "")
+							: "Pressão " + pr.get(i).getAsInt() + "/100. Golpes aqui causam +15% de dano. Com 100, rompe: " + r.textoRuptura() + ".");
+			ex += aw + 2;
+		}
 		for (JsonElement ef : lado.getAsJsonArray("efeitos")) {
 			final String t = ef.getAsString();
 			if (ex + larguraTexto(t, 0.7f) + 6 > tx + tw) {
@@ -402,7 +441,8 @@ public class TelaRinha extends TelaBase {
 	// ------------------------------------------------------------------ painel de baixo
 
 	private void painelInferior(GuiGraphics g, int mx, int my) {
-		final int x = 8, w = width - 16, h = 66, y = height - 40 - h;
+		final boolean anatomia = "mira".equals(menu) || "guarda".equals(menu);
+		final int x = 8, w = width - 16, h = anatomia ? 82 : 66, y = height - 40 - h;
 		cartao(g, x, y, w, h, PAINEL, BORDA);
 		final int esqL = Math.min(206, (int) (w * 0.48));
 		final int ix = x + esqL + 6, iw = w - esqL - 12;
@@ -412,6 +452,8 @@ public class TelaRinha extends TelaBase {
 			case "golpes" -> menuGolpes(g, x + 5, y + 5, esqL - 6, h - 10, mx, my);
 			case "galetos" -> menuGaletos(g, x + 5, y + 5, esqL - 6, h - 10, mx, my);
 			case "itens" -> menuItens(g, x + 5, y + 5, esqL - 6, h - 10, mx, my);
+			case "mira" -> menuMira(g, x + 5, y + 5, esqL - 6, h - 10, mx, my);
+			case "guarda" -> menuGuarda(g, x + 5, y + 5, esqL - 6, h - 10, mx, my);
 			default -> menuPrincipal(g, x + 5, y + 5, esqL - 6, h - 10, mx, my);
 		}
 		if (aguardando() && aba == null)
@@ -420,7 +462,11 @@ public class TelaRinha extends TelaBase {
 		// área de informação: detalhes do golpe sob o mouse ou as mensagens
 		if (golpeSobMouse < 0 && golpeForcado >= 0 && "golpes".equals(menu))
 			golpeSobMouse = golpeForcado;
-		if (golpeSobMouse >= 0)
+		if ("mira".equals(menu))
+			infoMira(g, ix, y + 6, iw, h - 22, mx, my);
+		else if ("guarda".equals(menu))
+			infoGuarda(g, ix, y + 6, iw, h - 22, mx, my);
+		else if (golpeSobMouse >= 0)
 			infoGolpe(g, ix, y + 6, iw, h - 22, estado.getAsJsonArray("golpes").get(golpeSobMouse).getAsJsonObject());
 		else
 			mensagens(g, ix, y + 6, iw, h - 22);
@@ -429,15 +475,22 @@ public class TelaRinha extends TelaBase {
 		final int fy = y + h - 14;
 		g.fill(ix, fy - 3, ix + iw, fy - 2, BORDA);
 		int fx = ix;
+		final String txtGuarda = "Guarda: " + (guarda < 0 ? "neutra" : Regiao.values()[guarda].curto);
+		final int gw = larguraTexto(txtGuarda, 0.7f) + 16;
+		final boolean podeGuarda = !aguardando() && aba == null;
+		final boolean sobreG = podeGuarda && mx >= fx - 2 && mx < fx + gw && my >= fy - 3 && my < fy + 9;
+		caixa(g, fx - 2, fy - 3, gw + 2, 12, "guarda".equals(menu) ? 0x604FD8F0 : sobreG ? 0x35FFFFFF : guarda >= 0 ? 0x304FD8F0 : 0x18FFFFFF);
 		g.pose().pushMatrix();
 		g.pose().translate(fx, fy - 1);
 		g.pose().scale(0.6f, 0.6f);
 		g.renderItem(new ItemStack(Items.SHIELD), 0, 0);
 		g.pose().popMatrix();
-		texto(g, "Guarda neutra", fx + 11, fy + 1.5f, SUAVE, 0.7f);
-		dica(g, mx, my, fx, fy - 1, 60, 10, "Mira anatômica · Guarda",
-				"Em breve: escolher a região do corpo que o seu galeto protege. Por enquanto a Guarda fica neutra.");
-		fx += 64;
+		texto(g, txtGuarda, fx + 11, fy + 1.5f, guarda >= 0 ? DESTAQUE : TEXTO, 0.7f);
+		if (podeGuarda)
+			areas.add(new Area(fx - 2, fy - 3, gw + 2, 12, () -> menu = "guarda".equals(menu) ? "principal" : "guarda"));
+		dica(g, mx, my, fx - 2, fy - 3, gw + 2, 12, "Guarda (Mira anatômica)",
+				"Clique para escolher, em segredo, a região que o seu galeto protege nesta rodada.");
+		fx += gw + 4;
 
 		final int pena = estado.get("penaRitmo").getAsInt();
 		g.pose().pushMatrix();
@@ -445,17 +498,19 @@ public class TelaRinha extends TelaBase {
 		g.pose().scale(0.6f, 0.6f);
 		g.renderItem(new ItemStack(Items.FEATHER), 0, 0);
 		g.pose().popMatrix();
-		final boolean podeUsar = pena > 0 && "golpes".equals(menu) && !aguardando();
-		final String txtPena = "Pena de Ritmo " + pena + "/1" + (podeUsar ? (usarPena ? " · usando!" : " · usar?") : "");
+		final boolean podeUsar = pena > 0 && !aguardando() && aba == null;
+		final String modo = penaModo == 1 ? " · ataque" : penaModo == 2 ? " · guarda" : podeUsar ? " · usar?" : "";
+		final String txtPena = "Pena " + pena + "/1" + modo;
 		final int pw = larguraTexto(txtPena, 0.7f) + 12;
 		if (podeUsar) {
-			final boolean sobre = mx >= fx && mx < fx + pw && my >= fy - 2 && my < fy + 9;
-			caixa(g, fx - 2, fy - 2, pw + 3, 11, usarPena ? 0x604FD8F0 : sobre ? 0x30FFFFFF : 0x18FFFFFF);
-			areas.add(new Area(fx - 2, fy - 2, pw + 3, 11, () -> usarPena = !usarPena));
+			final boolean sobreP = mx >= fx - 2 && mx < fx + pw && my >= fy - 3 && my < fy + 9;
+			caixa(g, fx - 2, fy - 3, pw + 3, 12, penaModo > 0 ? 0x604FD8F0 : sobreP ? 0x30FFFFFF : 0x18FFFFFF);
+			areas.add(new Area(fx - 2, fy - 3, pw + 3, 12, () -> penaModo = (penaModo + 1) % 3));
 		}
-		texto(g, txtPena, fx + 11, fy + 1.5f, usarPena ? DESTAQUE : pena > 0 ? 0xFFFFE08A : SUAVE, 0.7f);
-		dica(g, mx, my, fx - 2, fy - 2, pw + 3, 11, "Pena de Ritmo",
-				"Ganhe uma usando Concentração. No menu de golpes, clique aqui para usá-la: +12% de dano no próximo acerto. Vale por 2 turnos.");
+		texto(g, txtPena, fx + 11, fy + 1.5f, penaModo > 0 ? DESTAQUE : pena > 0 ? 0xFFFFE08A : SUAVE, 0.7f);
+		dica(g, mx, my, fx - 2, fy - 3, pw + 3, 12, "Pena de Ritmo",
+				"Ganhe uma usando Concentração (vale 2 turnos). Clique para escolher: no ataque, +12% de dano e +6 de pressão; "
+						+ "na guarda, +15 de energia se a Guarda acertar.");
 
 		// Detalhes
 		final String det = "ⓘ Detalhes (D)";
@@ -622,8 +677,17 @@ public class TelaRinha extends TelaBase {
 			caixa(g, bx + bw - enL - 2, by + (bh - 8) / 2, enL, 8, pode ? 0x284FD8F0 : 0x30E5484D);
 			texto(g, en, bx + bw - enL, by + (bh - 8) / 2f + 1.5f, pode ? DESTAQUE : VERMELHO, 0.65f);
 			final int k = i;
+			final boolean ofensivo = gp.get("poder").getAsInt() > 0
+					&& ("fisico".equals(gp.get("categoria").getAsString()) || "magico".equals(gp.get("categoria").getAsString()));
 			if (pode)
-				areas.add(new Area(bx, by, bw, bh, () -> enviar("golpe", k)));
+				areas.add(new Area(bx, by, bw, bh, () -> {
+					if (ofensivo) {
+						golpeEscolhido = k;
+						menu = "mira";
+					} else {
+						enviar("golpe", k);
+					}
+				}));
 		}
 	}
 
@@ -673,6 +737,272 @@ public class TelaRinha extends TelaBase {
 			areas.add(new Area(x, y, w, bh, () -> enviar("captura", 0)));
 		botaoSimples(g, x, y + bh + 3, w, bh, "← Voltar", true, mx, my, () -> menu = "principal");
 	}
+
+	// ------------------------------------------------------------------ Mira anatômica: silhueta
+
+	/** Mapa da silhueta (26×26): c = cabeça, a = asas, t = tronco, p = pernas. Igual aos sprites corpo_*.png. */
+	private static final String[] MAPA_CORPO = {
+			"..........................",
+			"..........................",
+			"................c.c.......",
+			"...............ccccc......",
+			"..............ccccccc.....",
+			"..............cccccccc....",
+			".............cccccccccc...",
+			".............ccccccccc....",
+			".............ccccccc......",
+			"..tt.........tttcccc......",
+			".ttt........ttttt.cc......",
+			".tttt.....tttttttt........",
+			"..tttt..ttttttttttt.......",
+			"..ttttttaaaaaaatttt.......",
+			"...tttttaaaaaaaattt.......",
+			"...ttttaaaaaaaaaatt.......",
+			"....tttaaaaaaaaaatt.......",
+			"....ttttaaaaaaaatt........",
+			".....tttttaaaaattt........",
+			"......ttttttttttt.........",
+			"........ttttttt...........",
+			".........p...p............",
+			".........p...p............",
+			"........pp..pp............",
+			".......ppp.ppp............",
+			".........................." };
+	/** Centro de cada região na silhueta (para o escudo da Guarda). */
+	private static final int[][] CENTRO_REGIAO = { { 17, 5 }, { 12, 15 }, { 5, 12 }, { 11, 22 } };
+
+	private static String cap(String s) {
+		return s.isEmpty() ? s : Character.toUpperCase(s.charAt(0)) + s.substring(1);
+	}
+
+	private static int regiaoNoPixel(int px, int py) {
+		if (py < 0 || py >= MAPA_CORPO.length || px < 0 || px >= MAPA_CORPO[py].length())
+			return -1;
+		return switch (MAPA_CORPO[py].charAt(px)) {
+			case 'c' -> 0;
+			case 'a' -> 1;
+			case 't' -> 2;
+			case 'p' -> 3;
+			default -> -1;
+		};
+	}
+
+	/** Cinza (0) → amarelo (49) → laranja (exposta, 50+) → vermelho (rompida). */
+	private static int corPressao(int p, boolean rompida) {
+		return corPressao(p, rompida, -1);
+	}
+
+	/** Tons de base levemente diferentes por região, para as partes do corpo se distinguirem mesmo sem pressão. */
+	private static final int[] BASE_REGIAO = { 0xFF8FA0B4, 0xFF7088A0, 0xFF5D6E82, 0xFF8494A6 };
+
+	private static int corPressao(int p, boolean rompida, int regiao) {
+		if (rompida)
+			return VERMELHO;
+		if (p >= Regiao.EXPOSTA)
+			return misturar(0xFFF28C38, 0xFFEA4F2A, (p - 50) / 50.0);
+		return misturar(regiao >= 0 ? BASE_REGIAO[regiao] : 0xFF5E6E80, 0xFFF2C14E, p / 50.0);
+	}
+
+	private static int misturar(int a, int b, double t) {
+		t = Math.max(0, Math.min(1, t));
+		final int r = (int) (((a >> 16) & 255) * (1 - t) + ((b >> 16) & 255) * t);
+		final int gg = (int) (((a >> 8) & 255) * (1 - t) + ((b >> 8) & 255) * t);
+		final int bb = (int) ((a & 255) * (1 - t) + (b & 255) * t);
+		return 0xFF000000 | (r << 16) | (gg << 8) | bb;
+	}
+
+	private static int clarear(int cor, double t) {
+		return misturar(cor, 0xFFFFFFFF, t);
+	}
+
+	private static int[] pressoes(JsonObject lado) {
+		final JsonArray a = lado.getAsJsonArray("pressao");
+		final int[] v = new int[a.size()];
+		for (int i = 0; i < v.length; i++)
+			v[i] = a.get(i).getAsInt();
+		return v;
+	}
+
+	/**
+	 * Desenha a silhueta do galo com as 4 regiões coloridas pela pressão. {@code destaque} acende uma região;
+	 * {@code protegida} pinta a região da Guarda de ciano com um escudo. Devolve a região sob o mouse (ou −1).
+	 */
+	private int corpo(GuiGraphics g, int x, int y, int esc, int[] pres, int rompida, int destaque, int protegida, int mx, int my,
+			boolean interativo) {
+		final int lado = 26 * esc;
+		int sob = -1;
+		if (interativo && mx >= x && mx < x + lado && my >= y && my < y + lado)
+			sob = regiaoNoPixel((mx - x) / esc, (my - y) / esc);
+		final long agora = System.currentTimeMillis();
+		for (Regiao r : Regiao.values()) {
+			final int i = r.ordinal();
+			int cor = corPressao(pres[i], i == rompida, i);
+			if (i == protegida)
+				cor = DESTAQUE;
+			if (i == destaque || i == sob)
+				cor = clarear(cor, 0.35 + 0.15 * Math.sin(agora / 160.0));
+			g.blitSprite(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(GaletocraftMod.MOD_ID, "rinha/" + r.sprite),
+					x, y, lado, lado, cor);
+		}
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(GaletocraftMod.MOD_ID, "rinha/corpo_contorno"),
+				x, y, lado, lado, 0xFF0A0E14);
+		if (protegida >= 0) {
+			final int[] c = CENTRO_REGIAO[protegida];
+			g.pose().pushMatrix();
+			g.pose().translate(x + c[0] * esc - 4, y + c[1] * esc - 4);
+			g.pose().scale(0.5f, 0.5f);
+			g.renderItem(new ItemStack(Items.SHIELD), 0, 0);
+			g.pose().popMatrix();
+		}
+		return sob;
+	}
+
+	// ------------------------------------------------------------------ Mira anatômica: menus
+
+	private void menuMira(GuiGraphics g, int x, int y, int w, int h, int mx, int my) {
+		final JsonObject adv = estado.getAsJsonObject("adv");
+		final int[] pres = pressoes(adv);
+		final int rompida = adv.get("rompida").getAsInt();
+		final int bw = (w - 3) / 2, bh = (h - 3) / 2;
+		for (Regiao r : Regiao.values()) {
+			final int i = r.ordinal();
+			final int bx = x + (i % 2) * (bw + 3), by = y + (i / 2) * (bh + 3);
+			final boolean s = sobre(mx, my, bx, by, bw, bh);
+			if (s)
+				regiaoSobMouse = i;
+			final boolean sel = i == mira;
+			final int cor = corPressao(pres[i], i == rompida);
+			final int corMini = pres[i] == 0 && i != rompida ? (s || sel ? 0xFFFFFFFF : 0xFFC8D4E0) : clarear(cor, s ? 0.3 : 0);
+			caixa(g, bx, by, bw, bh, s ? PAINEL_SOBRE : PAINEL_2);
+			contorno(g, bx, by, bw, bh, s ? cor : sel ? 0x904FD8F0 : 0x30FFFFFF);
+			// miniatura da região
+			g.blitSprite(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(GaletocraftMod.MOD_ID, "rinha/" + r.sprite),
+					bx + 3, by + (bh - 26) / 2, 26, 26, corMini);
+			g.blitSprite(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(GaletocraftMod.MOD_ID, "rinha/corpo_contorno"),
+					bx + 3, by + (bh - 26) / 2, 26, 26, 0xFF3A4654);
+			final int tx = bx + 32, tw = bw - 36;
+			g.drawString(font, r.curto, tx, by + 4, TEXTO, true);
+			final String prec = Math.round(r.precisao * 100) + "%";
+			texto(g, prec, bx + bw - 4 - larguraTexto(prec, 0.65f), by + 5, r.precisao >= 1 ? VERDE : r.precisao >= 0.88 ? AMARELO : 0xFFFFA070, 0.65f);
+			final String estadoR = i == rompida ? r.rompida().toUpperCase() : pres[i] >= Regiao.EXPOSTA ? r.exposta().toUpperCase() + " +15%" : i == Regiao.TRONCO.ordinal() ? "nunca erra" : "precisão";
+			texto(g, estadoR, tx, by + 15, i == rompida ? VERMELHO : pres[i] >= Regiao.EXPOSTA ? 0xFFF28C38 : SUAVE, 0.6f);
+			caixa(g, tx, by + bh - 8, tw, 4, 0xFF0B0F14);
+			g.fill(tx + 1, by + bh - 7, tx + 1 + (int) ((tw - 2) * pres[i] / 100.0), by + bh - 5, cor);
+			g.fill(tx + tw / 2, by + bh - 8, tx + tw / 2 + 1, by + bh - 4, 0x80FFFFFF); // marca dos 50
+			final int k = i;
+			areas.add(new Area(bx, by, bw, bh, () -> {
+				mira = k;
+				enviar("golpe", golpeEscolhido);
+			}));
+		}
+	}
+
+	private void infoMira(GuiGraphics g, int x, int y, int w, int h, int mx, int my) {
+		final JsonArray golpes = estado.getAsJsonArray("golpes");
+		final String nomeGolpe = golpeEscolhido >= 0 && golpeEscolhido < golpes.size()
+				? golpes.get(golpeEscolhido).getAsJsonObject().get("nome").getAsString() : "";
+		texto(g, "ONDE MIRAR?", x, y, DESTAQUE, 0.7f);
+		texto(g, nomeGolpe, x + larguraTexto("ONDE MIRAR?", 0.7f) + 5, y, 0xFFFFE08A, 0.7f);
+		final String volta = "← golpes";
+		final int vw = larguraTexto(volta, 0.7f) + 6, vx = x + w - vw;
+		final boolean sv = mx >= vx && mx < vx + vw && my >= y - 2 && my < y + 8;
+		caixa(g, vx, y - 2, vw, 10, sv ? 0x35FFFFFF : 0x18FFFFFF);
+		texto(g, volta, vx + 3, y, SUAVE, 0.7f);
+		areas.add(new Area(vx, y - 2, vw, 10, () -> menu = "golpes"));
+
+		final JsonObject adv = estado.getAsJsonObject("adv");
+		final int[] pres = pressoes(adv);
+		final int rompida = adv.get("rompida").getAsInt();
+		final int sy = y + 9;
+		final int sob = corpo(g, x, sy, 2, pres, rompida, regiaoSobMouse >= 0 ? regiaoSobMouse : mira, -1, mx, my,
+				!aguardando() && aba == null);
+		if (sob >= 0) {
+			regiaoSobMouse = sob;
+			final int k = sob;
+			areas.add(new Area(x, sy, 52, 52, () -> {
+				mira = k;
+				enviar("golpe", golpeEscolhido);
+			}));
+		}
+		final Regiao r = Regiao.values()[regiaoSobMouse >= 0 ? regiaoSobMouse : mira];
+		final int i = r.ordinal();
+		final int tx = x + 58, tw = w - 58;
+		int cy = sy + 1;
+		g.drawString(font, r.nome, tx, cy, corPressao(pres[i], i == rompida) == 0xFF5E6E80 ? TEXTO : clarear(corPressao(pres[i], i == rompida), 0.2), true);
+		cy += 11;
+		texto(g, "Precisão " + Math.round(r.precisao * 100) + "%  ·  Pressão ×" + String.valueOf(r.fatorPressao).replace('.', ','), tx, cy, SUAVE, 0.65f);
+		cy += 8;
+		caixa(g, tx, cy, tw, 5, 0xFF0B0F14);
+		g.fill(tx + 1, cy + 1, tx + 1 + (int) ((tw - 2) * pres[i] / 100.0), cy + 4, corPressao(pres[i], i == rompida));
+		g.fill(tx + tw / 2, cy, tx + tw / 2 + 1, cy + 5, 0x90FFFFFF);
+		cy += 7;
+		final String situacao = i == rompida ? (adv.get("finalizador").getAsBoolean() ? cap(r.rompida()) + "! Golpe final aqui: +25% de dano." : cap(r.rompida()) + ".")
+				: pres[i] >= Regiao.EXPOSTA ? cap(r.exposta()) + ": golpes aqui causam +15% de dano." : "Pressão " + pres[i] + "/100 (50 expõe, 100 rompe).";
+		cy = paragrafo(g, situacao, tx, cy, tw, i == rompida ? 0xFFFFB0B0 : pres[i] >= 50 ? 0xFFFFD2A8 : 0xFFD5DEE6, 0.65f);
+		paragrafo(g, "Se romper: " + r.textoRuptura() + " por 2 turnos.", tx, cy + 1, tw, SUAVE, 0.65f);
+	}
+
+	private void menuGuarda(GuiGraphics g, int x, int y, int w, int h, int mx, int my) {
+		final int bw = (w - 3) / 2, bh = (h - 6) / 3;
+		for (int i = -1; i <= Regiao.values().length; i++) {
+			final int c = i + 1;
+			final int bx = x + (c % 2) * (bw + 3), by = y + (c / 2) * (bh + 3);
+			if (i == Regiao.values().length) {
+				botaoSimples(g, bx, by, bw, bh, "← Voltar", true, mx, my, () -> menu = "principal");
+				break;
+			}
+			final boolean s = sobre(mx, my, bx, by, bw, bh);
+			if (s)
+				regiaoSobMouse = i;
+			final boolean sel = i == guarda;
+			caixa(g, bx, by, bw, bh, sel ? 0x50184050 : s ? PAINEL_SOBRE : PAINEL_2);
+			contorno(g, bx, by, bw, bh, sel ? DESTAQUE : s ? 0x80FFFFFF : 0x30FFFFFF);
+			if (i < 0) {
+				g.pose().pushMatrix();
+				g.pose().translate(bx + 4, by + (bh - 10) / 2f);
+				g.pose().scale(0.65f, 0.65f);
+				g.renderItem(new ItemStack(Items.SHIELD), 0, 0);
+				g.pose().popMatrix();
+			} else {
+				final int lado = Math.min(20, bh - 2);
+				g.blitSprite(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(GaletocraftMod.MOD_ID,
+						"rinha/" + Regiao.values()[i].sprite), bx + 1, by + (bh - lado) / 2, lado, lado, sel ? DESTAQUE : s ? 0xFFFFFFFF : 0xFFC8D4E0);
+				g.blitSprite(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(GaletocraftMod.MOD_ID, "rinha/corpo_contorno"),
+						bx + 1, by + (bh - lado) / 2, lado, lado, 0xFF3A4654);
+			}
+			g.drawString(font, i < 0 ? "Neutra" : Regiao.values()[i].curto, bx + 23, by + (bh - 8) / 2, sel ? TEXTO : 0xFFD5DEE6, false);
+			if (sel)
+				texto(g, "✔", bx + bw - 9, by + (bh - 6) / 2f, DESTAQUE, 0.8f);
+			final int k = i;
+			areas.add(new Area(bx, by, bw, bh, () -> {
+				guarda = k;
+				menu = "principal";
+			}));
+		}
+	}
+
+	private void infoGuarda(GuiGraphics g, int x, int y, int w, int h, int mx, int my) {
+		texto(g, "PROTEGER QUAL REGIÃO?", x, y, DESTAQUE, 0.7f);
+		final JsonObject meu = estado.getAsJsonObject("meu");
+		final int[] pres = pressoes(meu);
+		final int mostrar = regiaoSobMouse != -1 ? regiaoSobMouse : guarda;
+		corpo(g, x, y + 9, 2, pres, meu.get("rompida").getAsInt(), -1, mostrar, mx, my, false);
+		final int tx = x + 58, tw = w - 58;
+		int cy = y + 10;
+		if (mostrar < 0) {
+			g.drawString(font, "Guarda neutra", tx, cy, TEXTO, true);
+			cy += 11;
+			paragrafo(g, "Nada muda: sem risco e sem bônus. A escolha mais segura para quem está começando.", tx, cy, tw, 0xFFD5DEE6, 0.65f);
+			return;
+		}
+		final Regiao r = Regiao.values()[mostrar];
+		g.drawString(font, "Proteger " + r.curto, tx, cy, DESTAQUE, true);
+		cy += 11;
+		cy = paragrafo(g, "Se o adversário mirar aqui: você leva só 65% do dano e quase nenhuma pressão.", tx, cy, tw, 0xFFB8F0C8, 0.65f) + 1;
+		cy = paragrafo(g, "Se ele mirar em outra região: 110% do dano e +10 de pressão.", tx, cy, tw, 0xFFFFC2C2, 0.65f) + 1;
+		paragrafo(g, "A escolha é secreta e vale só para esta rodada.", tx, cy, tw, SUAVE, 0.65f);
+	}
+
 
 	// ------------------------------------------------------------------ números flutuantes
 
@@ -735,7 +1065,17 @@ public class TelaRinha extends TelaBase {
 	private void detalhesGaleto(GuiGraphics g, JsonObject lado, boolean meu, int x, int y, int w, int h, int mx, int my) {
 		final int mw = 84;
 		caixa(g, x, y, mw, h, 0xFF0D131B);
-		modelo(g, lado.get("especie").getAsString(), x + 4, y + 6, x + mw - 4, y + h - 14, mx, my);
+		modelo(g, lado.get("especie").getAsString(), x + 4, y + 6, x + mw - 4, y + h - 64, mx, my);
+		// anatomia: silhueta com a pressão de cada região
+		texto(g, "Pressão no corpo", x + 4, y + h - 58, SUAVE, 0.6f);
+		final int[] pres = pressoes(lado);
+		corpo(g, x + 4, y + h - 52, 2, pres, lado.get("rompida").getAsInt(), -1, -1, mx, my, false);
+		for (int i = 0; i < pres.length; i++) {
+			final Regiao r = Regiao.values()[i];
+			final int by = y + h - 50 + i * 12;
+			texto(g, r.curto, x + 58, by, TEXTO, 0.55f);
+			barra(g, x + 58, by + 5, 22, 3, pres[i] / 100.0, i == lado.get("rompida").getAsInt() ? VERMELHO : corPressao(pres[i], false));
+		}
 		final int tx = x + mw + 8, tw = w - mw - 8;
 		int cy = y;
 		g.drawString(font, lado.get("nome").getAsString() + "  " + (lado.has("sexo") ? lado.get("sexo").getAsString() : ""), tx, cy,
@@ -816,7 +1156,9 @@ public class TelaRinha extends TelaBase {
 				{ "Turnos", "Você escolhe uma ação e o adversário também. O galeto mais rápido age primeiro." },
 				{ "RINHA (1)", "Escolha um golpe. Passe o mouse para ler o que ele faz. Golpes fortes gastam mais energia." },
 				{ "Energia", "Todo galeto começa com 100. Volta +20 por rodada. Concentração não gasta nada e dá +35." },
-				{ "Pena de Ritmo", "Usar Concentração dá uma Pena de Ritmo: +12% de dano no próximo acerto, por 2 turnos." },
+				{ "Pena de Ritmo", "Usar Concentração dá uma Pena de Ritmo (vale 2 turnos): no ataque, +12% de dano; na guarda, +15 de energia se acertar." },
+				{ "Mira", "Depois de escolher o golpe, escolha onde acertar: Cabeça, Asas, Tronco ou Pernas. Cada golpe ali enche a pressão: com 50 a região fica exposta (+15% de dano), com 100 ela rompe e o alvo perde força. O Tronco nunca erra." },
+				{ "Guarda", "Em segredo, proteja uma região. Se o inimigo mirar nela, você leva só 65% do dano; se mirar em outra, 110%. Na dúvida, deixe neutra." },
 				{ "Elementos", "Cada elemento é forte contra alguns e fraco contra outros. Aprenda jogando: as mensagens avisam quando é super eficaz." },
 				{ "Estados", "Queimadura, Envenenamento e Afogamento ficam até a Concentração curar ou o galeto sair da Rinha." },
 				{ "GALETOS (2)", "Trocar gasta o turno; quem entra começa com 100 de energia. Até 3 galetos lutam por Rinha." },
@@ -854,6 +1196,8 @@ public class TelaRinha extends TelaBase {
 		if (k == 256 || k == 259) { // Esc / Backspace
 			if (aba != null)
 				aba = null;
+			else if ("mira".equals(menu))
+				menu = "golpes";
 			else if (!"principal".equals(menu) && !estado.get("trocaObrigatoria").getAsBoolean())
 				menu = "principal";
 			return true;
@@ -879,8 +1223,28 @@ public class TelaRinha extends TelaBase {
 				}
 				case "golpes" -> {
 					final JsonArray gs = estado.getAsJsonArray("golpes");
-					if (n < gs.size() && gs.get(n).getAsJsonObject().get("pode").getAsBoolean())
-						enviar("golpe", n);
+					if (n < gs.size() && gs.get(n).getAsJsonObject().get("pode").getAsBoolean()) {
+						final JsonObject gp = gs.get(n).getAsJsonObject();
+						if (gp.get("poder").getAsInt() > 0 && !"suporte".equals(gp.get("categoria").getAsString())
+								&& !"cura".equals(gp.get("categoria").getAsString())) {
+							golpeEscolhido = n;
+							menu = "mira";
+						} else {
+							enviar("golpe", n);
+						}
+					}
+				}
+				case "mira" -> {
+					if (n < Regiao.values().length) {
+						mira = n;
+						enviar("golpe", golpeEscolhido);
+					}
+				}
+				case "guarda" -> {
+					if (n <= Regiao.values().length) {
+						guarda = n - 1;
+						menu = "principal";
+					}
 				}
 				case "galetos" -> enviar("troca", n);
 				default -> {

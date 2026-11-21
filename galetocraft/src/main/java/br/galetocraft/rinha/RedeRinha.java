@@ -25,15 +25,17 @@ public final class RedeRinha {
 	/**
 	 * Cliente → servidor: a escolha do turno.
 	 *
-	 * @param tipo     "golpe", "troca", "captura" ou "fugir"
-	 * @param indice   golpe (0..4) ou galeto da troca (0..2)
-	 * @param usarPena declarar o uso da Pena de Ritmo neste golpe
+	 * @param tipo   "golpe", "troca", "captura" ou "fugir"
+	 * @param indice golpe (0..4) ou galeto da troca (0..2)
+	 * @param pena   Pena de Ritmo: 0 = não usar, 1 = Canto Ofensivo (ataque), 2 = Canto da Guarda
+	 * @param regiao região mirada (0..3, ver {@link Regiao})
+	 * @param guarda região protegida nesta rodada (−1 = Guarda neutra)
 	 */
-	public record Acao(String tipo, int indice, boolean usarPena) implements CustomPacketPayload {
+	public record Acao(String tipo, int indice, int pena, int regiao, int guarda) implements CustomPacketPayload {
 		public static final Type<Acao> TIPO = new Type<>(GaletocraftMod.id("rinha_acao"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Acao> CODEC = StreamCodec.composite(
-				ByteBufCodecs.STRING_UTF8, Acao::tipo, ByteBufCodecs.VAR_INT, Acao::indice, ByteBufCodecs.BOOL, Acao::usarPena,
-				Acao::new);
+				ByteBufCodecs.STRING_UTF8, Acao::tipo, ByteBufCodecs.VAR_INT, Acao::indice, ByteBufCodecs.VAR_INT, Acao::pena,
+				ByteBufCodecs.VAR_INT, Acao::regiao, ByteBufCodecs.VAR_INT, Acao::guarda, Acao::new);
 
 		@Override
 		public Type<Acao> type() {

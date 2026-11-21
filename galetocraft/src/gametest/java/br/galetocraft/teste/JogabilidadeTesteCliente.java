@@ -184,7 +184,7 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 			String especie, boolean capturar, String rotulo) {
 		contexto.waitTicks(20);
 		servidor.runCommand("tp @p 0 -60 -4 0 10");
-		servidor.runCommand("summon galetocraft:" + especie + " 0 -60 4 {Rotation:[180f,0f]}");
+		servidor.runCommand("summon galetocraft:" + especie + " 0 -60 4 {Rotation:[180f,0f],NoAI:1b}");
 		contexto.waitTicks(20);
 		contexto.getInput().pressKey(br.galetocraft.client.GaletocraftClient.TECLA_LANCAR);
 		contexto.waitTicks(25);
@@ -203,6 +203,18 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 			});
 			contexto.waitTicks(3);
 			contexto.takeScreenshot(rotulo + "_3_golpes_e_descricao");
+			contexto.runOnClient(mc -> {
+				((TelaRinha) mc.screen).destacarGolpe(-1);
+				((TelaRinha) mc.screen).escolherGolpe(2);
+			});
+			contexto.waitTicks(3);
+			contexto.takeScreenshot(rotulo + "_3b_mira");
+			contexto.runOnClient(mc -> {
+				((TelaRinha) mc.screen).definirGuardaEMira(1, 1);
+				((TelaRinha) mc.screen).abrirMenu("guarda");
+			});
+			contexto.waitTicks(3);
+			contexto.takeScreenshot(rotulo + "_3c_guarda");
 			contexto.runOnClient(mc -> {
 				((TelaRinha) mc.screen).destacarGolpe(-1);
 				((TelaRinha) mc.screen).abrirMenu("principal");
@@ -239,14 +251,16 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 					return;
 				}
 				final JsonArray gs = e.getAsJsonArray("golpes");
-				int melhor = -1, poder = -1;
+				// golpe mais fraco que causa dano: a luta dura mais e a pressão nas Asas aparece
+				int melhor = -1, poder = Integer.MAX_VALUE;
 				for (int i = 0; i < gs.size(); i++) {
 					final JsonObject g = gs.get(i).getAsJsonObject();
-					if (g.get("pode").getAsBoolean() && g.get("poder").getAsInt() > poder) {
+					if (g.get("pode").getAsBoolean() && g.get("poder").getAsInt() > 0 && g.get("poder").getAsInt() < poder) {
 						poder = g.get("poder").getAsInt();
 						melhor = i;
 					}
 				}
+				tr.definirGuardaEMira(br.galetocraft.rinha.Regiao.TRONCO.ordinal(), br.galetocraft.rinha.Regiao.ASAS.ordinal());
 				tr.enviar("golpe", Math.max(0, melhor));
 			});
 			contexto.waitTicks(30);
@@ -258,6 +272,8 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 				log(rotulo + " turno " + turno + ": " + depois.estado().getAsJsonArray("log"));
 				if (turno == 1)
 					contexto.takeScreenshot(rotulo + "_8_turno1_fim");
+				if (turno == 2 || turno == 3 || turno == 4)
+					contexto.takeScreenshot(rotulo + "_8b_turno" + turno + "_fim");
 			}
 		}
 		contexto.waitTicks(10);
