@@ -39,6 +39,8 @@ public class TelaEspecie extends TelaBase {
 	private record Area(int x, int y, int w, int h, Runnable acao) {}
 
 	private final List<Area> areas = new ArrayList<>();
+	/** Arrastar o modelo 3D gira o galeto. */
+	private final GiroModelo giro = new GiroModelo();
 	/** O que o jogador sabe da espécie (lido a cada quadro: muda ao vivo se descobrir algo). */
 	private Descobertas desc = Descobertas.VAZIA;
 	private boolean capturada;
@@ -169,7 +171,7 @@ public class TelaEspecie extends TelaBase {
 		final int topo = ey + 13, base = yTitAtr - 5;
 		LivroAntigo.prancha(g, x, topo, w, base - topo, TINTA_SUAVE);
 		final int x1 = x + 3, y1 = topo + 3, x2 = x + w - 3, y2 = base - 3;
-		modelo(g, esp.id(), x1, y1, x2, y2, (x1 + x2) / 2, (y1 + y2) / 2, 0.94f);
+		giro.desenhar(g, font, esp.id(), x1, y1, x2, y2, 0.94f, mx, my, dica, TINTA_SUAVE);
 		final double pm = esp.probabilidadeMacho();
 		if (!capturada)
 			g.drawString(font, "♂ ? ♀ ?", x + 6, topo + 5, LivroAntigo.SEPIA, false);
@@ -268,6 +270,8 @@ public class TelaEspecie extends TelaBase {
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent evento, boolean duplo) {
+		if (giro.clicar(evento.x(), evento.y()))
+			return true;
 		for (int i = areas.size() - 1; i >= 0; i--) {
 			final Area a = areas.get(i);
 			if (evento.x() >= a.x() && evento.x() < a.x() + a.w() && evento.y() >= a.y() && evento.y() < a.y() + a.h()) {
@@ -276,5 +280,20 @@ public class TelaEspecie extends TelaBase {
 			}
 		}
 		return super.mouseClicked(evento, duplo);
+	}
+
+	@Override
+	public boolean mouseDragged(MouseButtonEvent evento, double dx, double dy) {
+		return giro.arrastar(dx, dy) || super.mouseDragged(evento, dx, dy);
+	}
+
+	@Override
+	public boolean mouseReleased(MouseButtonEvent evento) {
+		return giro.soltar() || super.mouseReleased(evento);
+	}
+
+	/** Para o teste automático: gira o modelo (graus). */
+	public void girar(float graus, float inclinacao) {
+		giro.definir(graus, inclinacao);
 	}
 }

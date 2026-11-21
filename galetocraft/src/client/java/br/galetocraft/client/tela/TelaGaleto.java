@@ -37,6 +37,8 @@ public class TelaGaleto extends TelaBase {
 	private final Screen pai;
 	private final EquipeTreinador.Guardado galeto;
 	private int[] fitaVoltar;
+	/** Arrastar o modelo 3D gira o galeto. */
+	private final GiroModelo giro = new GiroModelo();
 
 	public TelaGaleto(Screen pai, EquipeTreinador.Guardado galeto) {
 		super(Component.literal("Galeto"));
@@ -167,15 +169,11 @@ public class TelaGaleto extends TelaBase {
 		final int topo = ey + 13, base = yPassiva - 5;
 		LivroAntigo.prancha(g, x, topo, w, base - topo, TINTA_SUAVE);
 		final int x1 = x + 3, y1 = topo + 3, x2 = x + w - 3, y2 = base - 3;
-		modeloDeFrente(g, esp.id(), x1, y1, x2, y2);
+		giro.desenhar(g, font, esp.id(), x1, y1, x2, y2, 0.94f, mx, my, dica, TINTA_SUAVE);
 		final boolean macho = ind.sexo() == Individuo.Sexo.MACHO;
 		g.drawString(font, macho ? "♂ Macho" : "♀ Fêmea", x + 6, topo + 5, macho ? LivroAntigo.TINTA_AZUL : LivroAntigo.TINTA_ROSA, false);
 	}
 
-	/** O modelo 3D parado e virado de frente (o "mouse" fica no centro da caixa), ocupando quase toda a prancha. */
-	private void modeloDeFrente(GuiGraphics g, String especie, int x1, int y1, int x2, int y2) {
-		modelo(g, especie, x1, y1, x2, y2, (x1 + x2) / 2, (y1 + y2) / 2, 0.94f);
-	}
 
 	// ---------------------------------------------------------------- página da direita: a tinta
 
@@ -272,11 +270,28 @@ public class TelaGaleto extends TelaBase {
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent evento, boolean duplo) {
+		if (giro.clicar(evento.x(), evento.y()))
+			return true;
 		if (fitaVoltar != null && evento.x() >= fitaVoltar[0] && evento.x() < fitaVoltar[0] + fitaVoltar[2]
 				&& evento.y() >= fitaVoltar[1] && evento.y() < fitaVoltar[1] + fitaVoltar[3]) {
 			onClose();
 			return true;
 		}
 		return super.mouseClicked(evento, duplo);
+	}
+
+	@Override
+	public boolean mouseDragged(MouseButtonEvent evento, double dx, double dy) {
+		return giro.arrastar(dx, dy) || super.mouseDragged(evento, dx, dy);
+	}
+
+	@Override
+	public boolean mouseReleased(MouseButtonEvent evento) {
+		return giro.soltar() || super.mouseReleased(evento);
+	}
+
+	/** Para o teste automático: gira o modelo (graus). */
+	public void girar(float graus, float inclinacao) {
+		giro.definir(graus, inclinacao);
 	}
 }

@@ -206,6 +206,25 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 			contexto.getInput().setCursorPos(0, 0);
 			contexto.waitTicks(2);
 			contexto.takeScreenshot("jogabilidade_6c_galetario_especie_nivel");
+			// girar o modelo: de lado e de costas
+			for (int graus : new int[] { 90, 180 }) {
+				contexto.runOnClient(mc -> {
+					if (mc.screen instanceof br.galetocraft.client.tela.TelaEspecie t)
+						t.girar(graus, graus == 180 ? 15 : 0);
+				});
+				contexto.waitTicks(3);
+				contexto.takeScreenshot("jogabilidade_6c_giro_" + graus);
+			}
+			// arrastar de verdade com o mouse sobre o modelo (de volta a ~0°)
+			contexto.getInput().setCursorPos(240, 230);
+			contexto.getInput().holdMouse(0);
+			contexto.waitTicks(2);
+			contexto.getInput().moveCursor(-90, 0);
+			contexto.waitTicks(2);
+			contexto.getInput().releaseMouse(0);
+			contexto.getInput().setCursorPos(0, 0);
+			contexto.waitTicks(3);
+			contexto.takeScreenshot("jogabilidade_6c_giro_arrastado");
 			contexto.runOnClient(mc -> {
 				if (mc.screen instanceof br.galetocraft.client.tela.TelaEspecie t)
 					t.abrirLista(1);

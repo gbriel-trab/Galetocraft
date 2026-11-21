@@ -67,6 +67,35 @@ public abstract class TelaBase extends Screen {
 		InventoryScreen.renderEntityInInventoryFollowsMouse(g, x1, y1, x2, y2, escala, 0.0625f, mouseX, mouseY, e);
 	}
 
+	/**
+	 * Modelo do galeto com giro livre (arrastar no Galetário): {@code giro} gira em torno do eixo vertical (0 = de
+	 * frente) e {@code inclinacao} inclina para cima/baixo, em graus. Mesmo desenho do inventário, sem seguir o mouse.
+	 */
+	static void modeloGirado(GuiGraphics g, String especie, int x1, int y1, int x2, int y2, float giro, float inclinacao, float ocupacao) {
+		final LivingEntity e = MODELOS.computeIfAbsent(especie, TelaBase::criarModelo);
+		if (e == null)
+			return;
+		final float altura = Math.max(1.0f, e.getBbHeight());
+		final int escala = (int) Math.max(8, (y2 - y1) * ocupacao / altura);
+		final org.joml.Quaternionf camera = new org.joml.Quaternionf().rotateX(inclinacao * net.minecraft.util.Mth.DEG_TO_RAD);
+		final org.joml.Quaternionf pose = new org.joml.Quaternionf().rotateZ((float) Math.PI).mul(camera);
+		final net.minecraft.client.renderer.entity.state.EntityRenderState estado =
+				Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(e).createRenderState(e, 1.0f);
+		estado.lightCoords = 15728880;
+		estado.shadowPieces.clear();
+		estado.outlineColor = 0;
+		if (estado instanceof net.minecraft.client.renderer.entity.state.LivingEntityRenderState vivo) {
+			vivo.bodyRot = 180.0f + giro;
+			vivo.yRot = 0;
+			vivo.xRot = 0;
+			vivo.boundingBoxWidth /= vivo.scale;
+			vivo.boundingBoxHeight /= vivo.scale;
+			vivo.scale = 1.0f;
+		}
+		final org.joml.Vector3f deslocamento = new org.joml.Vector3f(0, estado.boundingBoxHeight / 2.0f + 0.0625f, 0);
+		g.submitEntityRenderState(estado, escala, deslocamento, pose, camera, x1, y1, x2, y2);
+	}
+
 	/** Ajuste do retrato: ampliação (alturas de caixa por altura do galeto) e deslocamento vertical (fração da altura). */
 	public static float RETRATO_ESCALA = 2.6f, RETRATO_Y = 0.24f;
 
