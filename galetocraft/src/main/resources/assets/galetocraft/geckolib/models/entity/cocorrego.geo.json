@@ -325,6 +325,27 @@
 					]
 				},
 				{
+					"name": "palpebras",
+					"parent": "cabeca",
+					"pivot": [0, 47.5, -11],
+					"cubes": [
+						{
+							"origin": [-6, 46, -10.6],
+							"size": [3, 3, 0],
+							"uv": {
+								"north": {"uv": [252, 252], "uv_size": [3, 3]}
+							}
+						},
+						{
+							"origin": [3, 46, -10.6],
+							"size": [3, 3, 0],
+							"uv": {
+								"north": {"uv": [248, 252], "uv_size": [3, 3]}
+							}
+						}
+					]
+				},
+				{
 					"name": "bico",
 					"parent": "cabeca",
 					"pivot": [0, 47, -11],

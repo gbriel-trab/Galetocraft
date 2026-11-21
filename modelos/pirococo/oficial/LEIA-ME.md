@@ -59,3 +59,16 @@ v10) foram apagadas a pedido do dono. **Não mudar forma nem pintura sem pedido 
 6. Apagar o `pirococo.geo.json` antigo e `project_file export bedrock_geo` para esta pasta (o export mescla com o
    arquivo existente).
 7. Animações: `python -X utf8 blockbench/animacoes.py` grava `pirococo.animation.json` aqui.
+
+## Animação v2 e pálpebras (21/11/2026)
+
+Depois do estudo 2 do Cobblemon (`estudos/cobblemon/estudo_2_pintura_ossos_animacao.md`), pedido do dono:
+
+- **Animação v2** (`blockbench/animacoes.py`): respira em 2 s dentro do laço de 4 s; as partes que pendem vêm
+  DEPOIS do corpo (até 21/11 a fase estava com o sinal trocado e a ponta vinha antes); no andar o pé sobe enquanto a
+  perna volta para a frente e o pé de apoio fica plantado pela conta exata (`planta()`).
+- **Pálpebras:** osso `palpebras` (filho de `cabeca`) com 2 placas do tamanho do olho, 0,4 u atrás da cara. A
+  piscada do `idle` (3,5–3,7 s) traz as placas 0,6 u para a frente. O olho aprovado e a cara não mudaram; as placas
+  foram pintadas numa área livre da textura.
+- **Atenção:** o `.bbmodel` e os scripts `parte_*.js` são de antes das pálpebras. Se o modelo for gerado de novo pelo
+  Blockbench, rodar depois `python ferramentas/adicionar_palpebras.py <id> --salvar` (na raiz do projeto).

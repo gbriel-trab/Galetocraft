@@ -41,66 +41,89 @@ def olhar(amp):
     return f"math.pow(math.max(0, math.sin({T}*90-100)), 2)*{amp}"
 
 
+def onda(f, amp, atraso=0, base=0):
+    """seno com ATRASO de fase em graus (positivo = chega depois). Atenção: em sin(t*f + fase), fase positiva
+    ADIANTA o movimento; as versões até 21/11 usavam +fase achando que era atraso, e a ponta das penas se mexia
+    antes do corpo. Regra do Cobblemon (estudo 2, §3.4): cada elo de uma cadeia vem ~30° depois do anterior."""
+    return sin(f, amp, -atraso, base)
+
+
+def planta(quadril, perna):
+    """a raiz desce exatamente o que o pé de apoio subiria ao girar a perna (quadril*(1-cos)), e o pé fica no chão
+    em todo o passo (a versão com abs(sin) afundava ou deixava o pé no ar 0,13–0,24)."""
+    return f"(math.cos(math.sin({T}*360)*{perna})-1)*{quadril}"
+
+
+def levanta(lado, altura):
+    """o pé sobe na fase em que a perna volta para a frente (o ângulo da perna diminui) e fica no chão no apoio.
+    perna_d: sin(t*360)*PERNA vai de +PERNA (atrás) a -PERNA (frente) entre 0,25 e 0,75 s -> sobe com -cos."""
+    s = "-" if lado == "d" else ""
+    return f"math.max(0, {s}math.cos({T}*360))*{altura}"
+
+
 def gerar():
+    # v2 (21/11, estudo 2 do Cobblemon): respira em 2 s dentro do laço de 4 s; mecha, topete, juba, cipó e flor
+    # vêm DEPOIS do corpo (atraso de 30° por elo); no andar o pé sobe enquanto a perna volta para a frente.
+    # A pose (contraposto, queixo, inclinação, asa fechada), o olhar por cima do ombro e a piscada ficam iguais.
     idle = {
-        "corpo": {"position": [0, sin(90, 0.2), 0], "rotation": [sin(90, 0.5, 40), 0, sin(90, 1.0, 90, 2)]},
+        "corpo": {"position": [0, onda(180, 0.2), 0], "rotation": [onda(180, 0.5, 30), 0, sin(90, 1.0, 90, 2)]},
         "perna_e": {"rotation": [PASSO, 0, 0]},
         "pe_e": {"rotation": [-PASSO, 0, 0]},
-        "cabeca": {"rotation": [sin(90, 1.5, 70, QUEIXO), olhar(16), sin(90, 1.5, 20, INCLINA)]},
+        "cabeca": {"rotation": [onda(180, 1.5, 60, QUEIXO), olhar(16), onda(90, 1.5, 30, INCLINA)]},
         "palpebras": {"position": [0, 0, pisca(3.45, 3.75)]},
-        "mecha_olho": {"rotation": [0, 0, sin(90, 1.5, 60)]},
-        "mecha_olho2": {"rotation": [0, 0, sin(90, 2.5, 110)]},
-        "cortina_d": {"rotation": [0, 0, sin(90, 1.5, 80)]},
-        "cortina_e": {"rotation": [0, 0, sin(90, -1.5, 100)]},
-        "topete": {"rotation": [sin(90, 2.0, 110), 0, sin(90, 1.5, 150)]},
-        "topete_m": {"rotation": [sin(90, 2.0, 150), 0, 0]},
-        "topete2": {"rotation": [0, 0, sin(90, 2.0, 190)]},
-        "topete3": {"rotation": [0, 0, sin(90, 3.0, 230)]},
-        "topete_e": {"rotation": [0, 0, sin(90, 2.5, 170)]},
-        "juba": {"rotation": [sin(90, 1.2, 140), 0, sin(90, -1.0, 110)]},
-        "juba2": {"rotation": [sin(90, 2.0, 190), 0, 0]},
-        "mecha_e": {"rotation": [sin(90, 1.5, 160), 0, sin(90, 1.0, 130)]},
-        "asa_d": {"rotation": [0, 0, sin(90, 1.0, 30, -5)]},
-        "asa_e": {"rotation": [0, 0, sin(90, -1.0, 30)]},
-        "cauda": {"rotation": [sin(90, 1.5, 60), sin(90, -4.0, 120), 0]},
-        "barbela": {"rotation": [sin(90, 4.0, 120), 0, 0]},
-        "cipo1": {"rotation": [sin(90, 1.5, 50), 0, sin(90, 1.5, 120)]},
-        "cipo2": {"rotation": [sin(90, 2.0, 100), 0, 0]},
-        "cipo3": {"rotation": [sin(90, 2.0, 150), 0, 0]},
-        "flor": {"rotation": [sin(90, 5.0, 200), 0, sin(180, 2.5, 20)]},
+        "mecha_olho": {"rotation": [0, 0, onda(180, 1.5, 90)]},
+        "mecha_olho2": {"rotation": [0, 0, onda(180, 2.5, 120)]},
+        "cortina_d": {"rotation": [0, 0, onda(180, 1.5, 90)]},
+        "cortina_e": {"rotation": [0, 0, onda(180, -1.5, 90)]},
+        "topete": {"rotation": [onda(180, 2.0, 90), 0, onda(180, 1.5, 90)]},
+        "topete_m": {"rotation": [onda(180, 2.0, 120), 0, 0]},
+        "topete2": {"rotation": [0, 0, onda(180, 2.0, 120)]},
+        "topete3": {"rotation": [0, 0, onda(180, 3.0, 150)]},
+        "topete_e": {"rotation": [0, 0, onda(180, 2.5, 120)]},
+        "juba": {"rotation": [onda(90, 1.2, 30), 0, onda(90, -1.0, 30)]},
+        "juba2": {"rotation": [onda(90, 2.0, 60), 0, 0]},
+        "mecha_e": {"rotation": [onda(180, 1.5, 90), 0, onda(90, 1.0, 45)]},
+        "asa_d": {"rotation": [0, 0, onda(180, 1.0, 45, -5)]},
+        "asa_e": {"rotation": [0, 0, onda(180, -1.0, 45)]},
+        "cauda": {"rotation": [onda(90, 1.5, 30), onda(90, -4.0, 45), 0]},
+        "barbela": {"rotation": [onda(180, 4.0, 120), 0, 0]},
+        "cipo1": {"rotation": [onda(90, 1.5, 30), 0, onda(90, 1.5, 30)]},
+        "cipo2": {"rotation": [onda(90, 2.0, 60), 0, 0]},
+        "cipo3": {"rotation": [onda(90, 2.0, 90), 0, 0]},
+        "flor": {"rotation": [onda(90, 5.0, 120), 0, onda(180, 2.5, 60)]},
         "esporos_brilho": {"position": [0, f"-math.mod({T}*3, 6)", 0]},
     }
     walk = {
         # a perna gira 22° em torno do quadril (9 px acima do tornozelo): o pé subiria 0,66 no extremo da passada;
-        # a raiz desce o mesmo tanto e o pé fica plantado
-        "esporoco": {"position": [0, f"math.abs(math.sin({T}*360))*-0.66", 0]},
-        "perna_d": {"rotation": [sin(360, 22), 0, 0]},
-        "perna_e": {"rotation": [sin(360, 22, 180), 0, 0]},
+        # a raiz desce o mesmo tanto e o pé de apoio fica plantado; o outro pé sobe enquanto volta para a frente
+        "esporoco": {"position": [0, planta(9, 22), 0]},
+        "perna_d": {"rotation": [sin(360, 22), 0, 0], "position": [0, levanta("d", 1.0), 0]},
+        "perna_e": {"rotation": [sin(360, 22, 180), 0, 0], "position": [0, levanta("e", 1.0), 0]},
         "pe_d": {"rotation": [sin(360, -22), 0, 0]},
         "pe_e": {"rotation": [sin(360, -22, 180), 0, 0]},
         "corpo": {"position": [0, f"math.abs(math.sin({T}*360))*-0.3", 0],
                   "rotation": [1.5, sin(360, 3.0, 90), sin(360, 3.5)]},
-        "cabeca": {"rotation": [sin(720, 2.0, 40, QUEIXO), sin(360, -3.0, 90), sin(360, -3.0, 0, INCLINA)]},
+        "cabeca": {"rotation": [onda(720, 2.0, 60, QUEIXO), sin(360, -3.0, 90), sin(360, -3.0, 0, INCLINA)]},
         "palpebras": {"position": [0, 0, 0]},
-        "mecha_olho": {"rotation": [0, 0, sin(360, 2.0, 60)]},
-        "mecha_olho2": {"rotation": [0, 0, sin(360, 3.5, 110)]},
-        "cortina_d": {"rotation": [0, 0, sin(360, 2.5, 80)]},
-        "cortina_e": {"rotation": [0, 0, sin(360, 2.5, 100)]},
-        "topete": {"rotation": [sin(720, 3.0, 90), 0, 0]},
-        "topete2": {"rotation": [0, 0, sin(360, 3.0, 150)]},
-        "topete3": {"rotation": [0, 0, sin(360, 4.0, 200)]},
-        "topete_e": {"rotation": [0, 0, sin(360, 4.0, 170)]},
-        "juba": {"rotation": [sin(720, 2.5, 120), 0, sin(360, -2.0, 40)]},
-        "juba2": {"rotation": [sin(720, 3.0, 170), 0, 0]},
-        "mecha_e": {"rotation": [sin(720, 3.0, 150), 0, sin(360, -1.5, 60)]},
-        "asa_d": {"rotation": [0, 0, sin(720, 2.0, 30)]},
-        "asa_e": {"rotation": [0, 0, sin(720, -2.0, 30)]},
-        "cauda": {"rotation": [sin(720, 2.0, 60), sin(360, -10.0, 60), 0]},
-        "barbela": {"rotation": [sin(720, 8.0, 120), 0, 0]},
-        "cipo1": {"rotation": [sin(720, 2.0, 80), 0, sin(360, 3.0, 40)]},
-        "cipo2": {"rotation": [sin(720, 2.5, 130), 0, 0]},
-        "cipo3": {"rotation": [sin(720, 2.5, 170), 0, 0]},
-        "flor": {"rotation": [sin(720, 8.0, 220), 0, sin(360, 6.0, 60)]},
+        "mecha_olho": {"rotation": [0, 0, onda(360, 2.0, 60)]},
+        "mecha_olho2": {"rotation": [0, 0, onda(360, 3.5, 90)]},
+        "cortina_d": {"rotation": [0, 0, onda(360, 2.5, 60)]},
+        "cortina_e": {"rotation": [0, 0, onda(360, 2.5, 60)]},
+        "topete": {"rotation": [onda(720, 3.0, 90), 0, 0]},
+        "topete2": {"rotation": [0, 0, onda(360, 3.0, 90)]},
+        "topete3": {"rotation": [0, 0, onda(360, 4.0, 120)]},
+        "topete_e": {"rotation": [0, 0, onda(360, 4.0, 90)]},
+        "juba": {"rotation": [onda(720, 2.5, 60), 0, onda(360, -2.0, 30)]},
+        "juba2": {"rotation": [onda(720, 3.0, 90), 0, 0]},
+        "mecha_e": {"rotation": [onda(720, 3.0, 90), 0, onda(360, -1.5, 60)]},
+        "asa_d": {"rotation": [0, 0, onda(720, 2.0, 45)]},
+        "asa_e": {"rotation": [0, 0, onda(720, -2.0, 45)]},
+        "cauda": {"rotation": [onda(720, 2.0, 60), onda(360, -10.0, 60), 0]},
+        "barbela": {"rotation": [onda(720, 8.0, 120), 0, 0]},
+        "cipo1": {"rotation": [onda(720, 2.0, 60), 0, onda(360, 3.0, 30)]},
+        "cipo2": {"rotation": [onda(720, 2.5, 90), 0, 0]},
+        "cipo3": {"rotation": [onda(720, 2.5, 120), 0, 0]},
+        "flor": {"rotation": [onda(720, 8.0, 150), 0, onda(360, 6.0, 90)]},
         "esporos_brilho": {"position": [0, f"-math.mod({T}*6, 6)", 0]},
     }
     return {
