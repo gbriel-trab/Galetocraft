@@ -1,6 +1,13 @@
 {
   "model": {
-    "type": "minecraft:model",
-    "model": "galetocraft:item/pena_captura"
+    "type": "minecraft:range_dispatch",
+    "property": "galetocraft:nivel_pena",
+    "entries": [
+      { "threshold": 2, "model": { "type": "minecraft:model", "model": "galetocraft:item/pena_captura_2" } },
+      { "threshold": 3, "model": { "type": "minecraft:model", "model": "galetocraft:item/pena_captura_3" } },
+      { "threshold": 4, "model": { "type": "minecraft:model", "model": "galetocraft:item/pena_captura_4" } },
+      { "threshold": 5, "model": { "type": "minecraft:model", "model": "galetocraft:item/pena_captura_5" } }
+    ],
+    "fallback": { "type": "minecraft:model", "model": "galetocraft:item/pena_captura_1" }
   }
 }

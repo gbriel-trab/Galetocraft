@@ -56,6 +56,10 @@ public class GaletocraftClient implements ClientModInitializer {
 		});
 		ClientPlayConnectionEvents.DISCONNECT.register((conexao, mc) -> TelaBase.limparModelos());
 
+		// textura da Pena de Captura muda com o nível (items/pena_captura.json)
+		net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperties.ID_MAPPER
+				.put(GaletocraftMod.id("nivel_pena"), NivelPenaProperty.MAP_CODEC);
+
 		EntityRenderers.register(ModEntidades.PIROCOCO, PirococoRenderer::new);
 
 		for (EntityType<GaloEntity> tipo : ModEntidades.GALOS) {

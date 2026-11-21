@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/handheld",
   "textures": {
-    "layer0": "galetocraft:item/pena_captura"
+    "layer0": "galetocraft:item/pena_captura_5"
   }
 }
