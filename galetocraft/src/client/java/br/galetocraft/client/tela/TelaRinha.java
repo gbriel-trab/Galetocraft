@@ -66,7 +66,7 @@ public class TelaRinha extends TelaBase {
 	private final List<Area> areas = new ArrayList<>();
 
 	// layout em coluna à direita (calculado a cada quadro)
-	private int colX, colW, yAdv, hAdv = 58, yMeu, hMeu = 58, cartaoW, xMeu, xAdv;
+	private int colX, colW, yAdv, hAdv = 50, yMeu, hMeu = 50, cartaoW, xMeu, xAdv;
 	/** HUD do Minecraft (itens, vida, fome) escondido durante a Rinha: o treinador fica invencível. */
 	private boolean hudGuardado, hudAntes;
 
@@ -300,7 +300,7 @@ public class TelaRinha extends TelaBase {
 		colW = Math.min(200, (int) (width * 0.47));
 		colX = width - colW - 6;
 		// cartões nos cantos de cima: o seu à esquerda, o adversário à direita (bando no lado de dentro)
-		cartaoW = Math.min(190, (width - 52) / 2);
+		cartaoW = Math.min(158, (width - 52) / 2);
 		xMeu = 6;
 		xAdv = width - cartaoW - 6;
 		yAdv = yMeu = 13;
@@ -367,7 +367,7 @@ public class TelaRinha extends TelaBase {
 
 		final int tx = adversario ? x + 7 : x + ret + 9;
 		final int tw = w - ret - 16;
-		int cy = y + 6;
+		int cy = y + 5;
 
 		// nome, sexo e nível
 		final String nome = lado.get("nome").getAsString();
@@ -378,7 +378,7 @@ public class TelaRinha extends TelaBase {
 		final int nvL = font.width(nv) + 6;
 		g.fill(tx + tw - nvL, cy - 2, tx + tw, cy + 9, 0x70000000);
 		g.drawString(font, nv, tx + tw - nvL + 3, cy, DESTAQUE, false);
-		cy += 12;
+		cy += 11;
 
 		// ícones: elementos, passiva, estado, regiões expostas/rompidas e efeitos (detalhe ao passar o mouse)
 		int ex = tx;
@@ -435,7 +435,7 @@ public class TelaRinha extends TelaBase {
 				ls.add("· " + ef.getAsString());
 			dica(g, mx, my, ex, cy, 12, 12, ls.toArray(String[]::new));
 		}
-		cy += 15;
+		cy += 13;
 
 		// Vigor: sigla, trilho e valor na mesma linha
 		final int hpMax = Math.max(1, lado.get("hpMax").getAsInt()), hp = lado.get("hp").getAsInt();
@@ -443,13 +443,13 @@ public class TelaRinha extends TelaBase {
 		final String hpTxt = adversario ? Math.round(100.0 * hp / hpMax) + "%" : hp + "/" + hpMax;
 		trilho(g, tx, cy, tw, br.galetocraft.dados.Atributo.HP.sigla, hpTxt, visto / hpMax, Math.max(0, rastro) / hpMax, corHp(visto / hpMax));
 		dica(g, mx, my, tx, cy - 1, tw, 10, Nomes.VIGOR, adversario ? "Quanto de vigor o adversário ainda tem." : "Vigor " + hp + " de " + hpMax + ".");
-		cy += 11;
+		cy += 10;
 
 		if (!adversario) {
 			final int en = lado.get("energia").getAsInt();
-			trilho(g, tx, cy, tw, Nomes.SIGLA_FOLEGO, en + "/100", enVisto / 100.0, -1, ENERGIA);
+			trilho(g, tx, cy, tw, Nomes.SIGLA_FOLEGO, String.valueOf(en), enVisto / 100.0, -1, ENERGIA);
 			dica(g, mx, my, tx, cy - 1, tw, 10, Nomes.FOLEGO, "Cada golpe gasta fôlego. Ele volta +20 a cada rodada; a Concentração dá +35.");
-			cy += 11;
+			cy += 9;
 			// XP: um filete roxo no pé do cartão
 			final double xp = lado.get("xpFracao").getAsDouble();
 			g.fill(tx, cy, tx + tw, cy + 2, 0xFF1A100A);
