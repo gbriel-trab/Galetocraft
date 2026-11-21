@@ -33,8 +33,8 @@ import net.minecraft.util.FormattedCharSequence;
  */
 public class TelaGaletario extends TelaBase {
 	// tinta e papel
-	private static final int PERGAMINHO = 0xFFF0DFB6, TINTA = 0xFF3B2414, TINTA_SUAVE = 0xFF6B4A2C, TINTA_VERMELHA = 0xFF8B1E1E,
-			TINTA_VERDE = 0xFF2E6B1E, SEPIA = 0xFFB0946A, SEPIA_CLARA = 0xFFCDB68A, CREME = 0xFFFFF4E0, DOURADO = 0xFFFFC23D,
+	private static final int PERGAMINHO = 0xFFF0DFB6, TINTA = 0xFF24140A, TINTA_SUAVE = 0xFF4E321C, TINTA_VERMELHA = 0xFF8A1414,
+			TINTA_VERDE = 0xFF22601A, SEPIA = 0xFF8A6A44, SEPIA_CLARA = 0xFFB89C70, CREME = 0xFFFFF4E0, DOURADO = 0xFFFFC23D,
 			VERDE = 0xFF7BCB45;
 	/** Os 6 elementos da matriz (o Nexo é exclusivo do #023 e não entra na introdução). */
 	private static final Elemento[] ELEMENTOS = { Elemento.FOGO, Elemento.AGUA, Elemento.PLANTA, Elemento.TERRA, Elemento.AR,
@@ -114,7 +114,7 @@ public class TelaGaletario extends TelaBase {
 
 		final int total = DadosGaletocraft.get().totalEspecies();
 		if (aba == 0) {
-			comecoEsquerda(g, pe + 6, py + 6, meio - pe - 14, ph - 18, mx, my);
+			comecoEsquerda(g, pe + 6, py + 4, meio - pe - 14, ph - 22, mx, my);
 			comecoDireita(g, meio + 8, py + 8, pd - meio - 16, ph - 22, mx, my);
 		} else
 			especies(g, pe, meio, pd, py, ph, mx, my);
@@ -327,8 +327,11 @@ public class TelaGaletario extends TelaBase {
 			g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite("disco"), px, py, 36, 36, apagado ? misturar(PERGAMINHO, disco, 0.35) : disco);
 			g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite("anel"), px, py, 36, 36,
 					sob == i ? 0xFFD49A1E : apagado ? misturar(PERGAMINHO, tintaDe(e), 0.35) : tintaDe(e));
-			g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite(spriteElemento(e)), px + 12, py + 6, 12, 12, apagado ? 0x80FFFFFF : 0xFFFFFFFF);
-			pequeno(g, e.nome, px + 18, py + 21, apagado ? 0xFFE8D8B8 : CREME, true);
+			g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite(spriteElemento(e)), px + 6, py + 3, 24, 24, apagado ? 0x80FFFFFF : 0xFFFFFFFF);
+			// nome em faixa escura logo abaixo do ícone, em letra inteira
+			final int nw = font.width(e.nome) + 6, nx = px + 18 - nw / 2;
+			g.fill(nx, py + 26, nx + nw, py + 37, apagado ? 0xC0806040 : 0xF0241408);
+			g.drawString(font, e.nome, nx + 3, py + 28, apagado ? 0xFFE8D8B8 : CREME, false);
 		}
 		if (sob >= 0) {
 			final Elemento e = RODA[sob];
@@ -346,16 +349,15 @@ public class TelaGaletario extends TelaBase {
 		int ly = y;
 		g.drawString(font, "Vantagens elementais", x, ly, TINTA_VERMELHA, false);
 		ly += 11;
-		for (FormattedCharSequence l : font.split(Component.literal("Siga as setas de cada elemento.").withStyle(ChatFormatting.ITALIC),
-				(int) (w / 0.75f))) {
+		for (FormattedCharSequence l : font.split(Component.literal("Siga as setas de cada elemento."), w)) {
 			pequenoSeq(g, l, x, ly, TINTA_SUAVE);
-			ly += 8;
+			ly += 10;
 		}
 		ly += 3;
 		ornamento(g, x, ly, w);
 		ly += 8;
 
-		final String[][] legenda = { { "2×", "na direção da seta: o dano dobra" }, { "0,5×", "no sentido inverso: metade" },
+		final String[][] legenda = { { "2×", "na direção da seta" }, { "0,5×", "no sentido inverso" },
 				{ "1×", "iguais ou sem ligação" } };
 		final int[] cores = { TINTA_VERDE, TINTA_VERMELHA, TINTA_SUAVE };
 		final String[] dicas = { "A seta aponta para quem leva o dobro: um golpe forte assim pode decidir a Rinha de uma vez.",
@@ -370,25 +372,27 @@ public class TelaGaletario extends TelaBase {
 			g.pose().popMatrix();
 			final int tx = x + 40;
 			int ty = ly + 2;
-			for (FormattedCharSequence l : font.split(Component.literal(legenda[i][1]), (int) ((w - 40) / 0.75f))) {
+			for (FormattedCharSequence l : font.split(Component.literal(legenda[i][1]), w - 40)) {
 				pequenoSeq(g, l, tx, ty, TINTA);
-				ty += 8;
+				ty += 10;
 			}
-			ly = Math.max(ly + 22, ty + 8);
+			ly = Math.max(ly + 18, ty + 5);
 			if (mx >= x && mx < x + w && my >= top && my < ly)
 				dica = font.split(Component.literal(dicas[i]), 210);
 		}
 
 		// a lição, com selo de cera
 		ornamento(g, x, ly + 1, w);
-		int ny = ly + 10;
-		for (FormattedCharSequence l : font.split(Component.literal("Passe o mouse num elemento da roda para ver contra quem ele vence.")
-				.withStyle(ChatFormatting.ITALIC), (int) (w / 0.75f))) {
-			pequenoSeq(g, l, x, ny, TINTA_SUAVE);
-			ny += 8;
+		final int sy = Math.max(ly + 8, y + h - 26);
+		// nota: só se couber entre a legenda e o selo
+		final List<FormattedCharSequence> nota = font.split(Component.literal("Passe o mouse num elemento para ver os detalhes."), w);
+		if (ly + 8 + nota.size() * 10 <= sy - 3) {
+			int ny = ly + 8;
+			for (FormattedCharSequence l : nota) {
+				pequenoSeq(g, l, x, ny, TINTA_SUAVE);
+				ny += 10;
+			}
 		}
-		ly = ny;
-		final int sy = Math.max(ly + 8, y + h - 30);
 		final boolean s = mx >= x && mx < x + w && my >= sy - 2 && my < sy + 26;
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite("selo"), x, sy, 22, 22);
 		g.drawString(font, "⇄", x + 7, sy + 7, s ? 0xFFFFE08A : DOURADO, false);
@@ -416,7 +420,7 @@ public class TelaGaletario extends TelaBase {
 		final DadosGaletocraft d = DadosGaletocraft.get();
 		final int total = d.totalEspecies();
 		final Set<String> tem = capturadas();
-		final int colunas = 3, linhas = 4, porPagina = colunas * linhas, esp = 4;
+		final int colunas = 3, linhas = 4, porPagina = colunas * linhas, esp = 3;
 		List<FormattedCharSequence> dica = null;
 		for (int n = 1; n <= total; n++) {
 			final Especie e = d.especie(n);
@@ -424,8 +428,8 @@ public class TelaGaletario extends TelaBase {
 				continue;
 			final int i = (n - 1) % porPagina;
 			final boolean direita = n > porPagina;
-			final int x0 = direita ? meio + 8 : pe + 7, x1 = direita ? pd - 7 : meio - 8;
-			final int y0 = py + 7, y1 = py + ph - 14;
+			final int x0 = direita ? meio + 5 : pe + 4, x1 = direita ? pd - 4 : meio - 5;
+			final int y0 = py + 5, y1 = py + ph - 14;
 			final int cw = (x1 - x0 - (colunas - 1) * esp) / colunas, ch = (y1 - y0 - (linhas - 1) * esp) / linhas;
 			final int cx = x0 + (i % colunas) * (cw + esp), cy = y0 + (i / colunas) * (ch + esp);
 			final boolean capturada = tem.contains(e.id()), noJogo = EscolhaInicial.disponivel(e);
@@ -435,18 +439,17 @@ public class TelaGaletario extends TelaBase {
 			g.fill(cx, cy, cx + cw, cy + ch, capturada && s ? 0x30A0783C : 0x18A0783C);
 			g.renderOutline(cx, cy, cw, ch, capturada ? (s ? TINTA : TINTA_SUAVE) : SEPIA_CLARA);
 			if (capturada) {
-				final int lado = Math.min(cw - 10, ch - 20);
-				if (!icone(g, e.id(), cx + (cw - lado) / 2, cy + 9, lado))
+				final int lado = Math.min(cw - 22, ch - 13);
+				if (!icone(g, e.id(), cx + (cw - lado) / 2 + 3, cy + 2, lado))
 					modelo(g, e.id(), cx + 2, cy + 2, cx + cw - 2, cy + ch - 11, mx, my);
-				final String nome = font.width(e.nome()) * 0.75f > cw - 4 ? e.nome().substring(0, Math.min(6, e.nome().length())) + "." : e.nome();
-				pequeno(g, nome, cx + cw / 2f, cy + ch - 9, TINTA, true);
+				pequeno(g, e.nome(), cx + cw / 2f, cy + ch - 10, TINTA, true);
 			} else {
-				final int lado = Math.min(cw - 16, ch - 20);
+				final int lado = Math.min(cw - 22, ch - 13);
 				g.blitSprite(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(GaletocraftMod.MOD_ID, "rinha/corpo_contorno"),
-						cx + (cw - lado) / 2, cy + 9, lado, lado, noJogo ? SEPIA : SEPIA_CLARA);
-				pequeno(g, "???", cx + cw / 2f, cy + ch - 9, noJogo ? SEPIA : SEPIA_CLARA, true);
+						cx + (cw - lado) / 2 + 3, cy + 2, lado, lado, noJogo ? SEPIA_CLARA : 0xFFD2BC92);
+				pequeno(g, "???", cx + cw / 2f, cy + ch - 10, noJogo ? SEPIA : SEPIA_CLARA, true);
 			}
-			pequeno(g, "Nº " + String.format("%03d", n), cx + 2, cy + 2, capturada ? TINTA_VERMELHA : SEPIA, false);
+			pequeno(g, String.format("%03d", n), cx + 2, cy + 2, capturada ? TINTA_VERMELHA : SEPIA, false);
 			if (s) {
 				dica = new ArrayList<>();
 				if (capturada) {
@@ -473,23 +476,17 @@ public class TelaGaletario extends TelaBase {
 
 	// ---------------------------------------------------------------- texto
 
-	/** Texto em 75%: centrado em cx quando {@code centro}, senão a partir de cx. */
+	/**
+	 * Texto em tamanho inteiro (escala fracionada borra a fonte em pixel; pedido do dono: letras bem visíveis),
+	 * centrado em cx quando {@code centro}, senão a partir de cx.
+	 */
 	private void pequeno(GuiGraphics g, String s, float cx, float y, int cor, boolean centro) {
-		final float esc = 0.75f;
-		g.pose().pushMatrix();
-		g.pose().translate(centro ? cx - font.width(s) * esc / 2f : cx, y);
-		g.pose().scale(esc, esc);
-		g.drawString(font, s, 0, 0, cor, false);
-		g.pose().popMatrix();
+		g.drawString(font, s, Math.round(centro ? cx - font.width(s) / 2f : cx), Math.round(y), cor, false);
 	}
 
-	/** Uma linha já quebrada em 75%. */
+	/** Uma linha já quebrada, em tamanho inteiro. */
 	private void pequenoSeq(GuiGraphics g, FormattedCharSequence s, int x, int y, int cor) {
-		g.pose().pushMatrix();
-		g.pose().translate(x, y);
-		g.pose().scale(0.75f, 0.75f);
-		g.drawString(font, s, 0, 0, cor, false);
-		g.pose().popMatrix();
+		g.drawString(font, s, x, y, cor, false);
 	}
 
 	@Override
