@@ -198,13 +198,13 @@ O dono reclamou que a tela de combate tampava quase tudo.
 | O quê | Fórmula |
 |---|---|
 | Atributos | (ficha + 0,5·IV + 0,5·√EV) × fator(L), com piso. IV 40 = +20 na ficha. |
-| HP | (2,2 × (ficha + 0,5·IV) + 80) × fator(L) + 10. Pirococó: 82 no nível 1, 288 no 50, 427 no 100. |
+| HP | (1,4 × (ficha + 0,5·IV) + 30) × fator(L) + 10. Pirococó: 49 no nível 1, 166 no 50, 244 no 100. |
 | Dano | fórmula oficial × fator(L do atacante). **No nível 50 o fator é 1: a fórmula do banco fica idêntica.** |
 | Amortecimento | a parte de um único golpe acima de 35% do HP do alvo vale 40%. Nenhum golpe final derruba de uma vez com HP cheio, nem com vantagem de elemento (simulação: mínimo de 3 rodadas). |
 
 **Resultado:**
-- **Espelho:** Penas de Brasa tira cerca de 22% do HP, e isso vale em **qualquer nível**. O golpe grátis tira cerca de 9%, e a Ave Fênix (100 EN) cerca de 42%.
-- **Duração:** a luta dura umas 6 rodadas.
+- **Espelho:** Penas de Brasa tira cerca de 37% do HP, e isso vale em **qualquer nível**. O golpe grátis tira cerca de 16%, e a Ave Fênix (100 EN) é amortecida.
+- **Duração:** cerca de 4 rodadas no espelho.
 - **Progressão:** 5 níveis acima dá bem mais dano e mais HP.
 - **Mira:** um golpe forte leva cerca de 60 de pressão, então a região fica exposta no 1º acerto e rompe no 2º. A Mira decide lutas.
 - **Tanques:** o Cocórrego é muito resistente (espelho longo). A Mira, rompendo o Tronco (−30% nas duas Defesas), é a ferramenta contra tanques. O Revide das Marés, ainda não implementado, é o que falta ao kit ofensivo dele.
@@ -216,3 +216,18 @@ O dono reclamou que a tela de combate tampava quase tudo.
 - **Na primeira entrada:** abre a tela "Escolha seu primeiro galeto!" com os 6 iniciais (#001–#006), cada um com modelo, elemento e papel ("Ataque mágico", "Muita vida", "Resistente", "Veloz"…). O escolhido entra no **nível 1**.
 - **Ainda não aprovados:** os iniciais sem modelo aprovado aparecem como silhueta "Em breve" e ficam disponíveis sozinhos quando entrarem no jogo.
 - **Escolher depois:** dá para fechar e escolher mais tarde, com a tecla G ("Escolher meu inicial") ou `/galetos inicial`. Cada jogador escolhe uma vez.
+
+### Sem "esponjas de dano" (21/11, receio do dono)
+
+A primeira versão do HP (2,2·ficha + 80) foi medida simulando os 36 confrontos entre os iniciais. Cada lado usa o melhor golpe que pode pagar, com a energia real. A regra foi trocada:
+
+| Regra de HP | Mediana de rodadas | Pior | Lutas > 10 rodadas | Nocaute no 1º turno |
+|---|---|---|---|---|
+| 2,2·ficha + 80 | 8 | 21 | 12 de 36 | 0 |
+| **1,4·ficha + 30 (adotada)** | **5** | 12 | **2 de 36** | **0** |
+| 1,2·ficha + 20 | 4 | 11 | 1 | 3 |
+
+- **Espelho:** cerca de 4 rodadas.
+- **Vantagem forte de elemento:** 2 rodadas.
+- **Lutas longas:** só as contra o Cocórrego, que é o tanque. Ainda falta implementar o Revide das Marés.
+- **Simulação:** `ferramentas/simular_rinha.py`.

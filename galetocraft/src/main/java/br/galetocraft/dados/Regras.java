@@ -18,10 +18,14 @@ public final class Regras {
 	// O dano oficial depende só da razão ataque/defesa; com o HP seguindo a curva (25% no nível 1) quase todo golpe
 	// derrubava de uma vez. Ajuste: HP com mais corpo e dano que cresce com o nível do atacante (fator 1 no nível 50,
 	// então a fórmula oficial fica idêntica na referência). Mesmo nível dos dois lados = a luta dura o mesmo em
-	// qualquer nível (~6 rodadas no espelho), e a Mira anatômica tem tempo de expor e romper regiões.
+	// qualquer nível (~4 rodadas no espelho), e a Mira anatômica tem tempo de expor e romper regiões.
 
-	/** HP = (2,2 × (HP da ficha + bônus) + 80) × fator(L) + 10. */
-	public static final double HP_MULTIPLICADOR = 2.2, HP_CONSTANTE = 80, HP_FIXO = 10;
+	/**
+	 * HP = (1,4 × (HP da ficha + bônus) + 30) × fator(L) + 10. Escolhido por simulação dos 36 confrontos entre os
+	 * iniciais (21/11, receio do dono de "esponjas de dano"): mediana de 5 rodadas para derrubar, espelho ~4,
+	 * vantagem forte de elemento ~2, sem nocaute no 1º turno; só o tanque (Cocórrego) passa de 10.
+	 */
+	public static final double HP_MULTIPLICADOR = 1.4, HP_CONSTANTE = 30, HP_FIXO = 10;
 	/** Cada ponto de IV (1..40) soma 0,5 ao valor da ficha (até +20); EVs somam 0,5 × √EV (combat_rules). */
 	public static final double PESO_IV = 0.5, PESO_EV = 0.5;
 
@@ -37,7 +41,7 @@ public final class Regras {
 
 	/**
 	 * Atributo no nível L: (ficha + 0,5·IV + 0,5·√EV) × fator(L), com piso e mínimo 1 (curva R5.4).
-	 * O HP usa a fórmula de equilíbrio: (2,2 × valor + 80) × fator(L) + 10, arredondado.
+	 * O HP usa a fórmula de equilíbrio: (1,4 × valor + 30) × fator(L) + 10, arredondado.
 	 */
 	public static int atributo(DadosGaletocraft dados, Especie especie, Atributo atributo, int nivel, int iv, int ev) {
 		final double base = especie.base(atributo) + PESO_IV * Math.max(0, iv) + PESO_EV * Math.sqrt(Math.max(0, ev));
