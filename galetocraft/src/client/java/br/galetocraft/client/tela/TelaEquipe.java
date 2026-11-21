@@ -60,7 +60,14 @@ public class TelaEquipe extends TelaBase {
 		final EquipeTreinador eq = equipe();
 		final List<EquipeTreinador.Guardado> lista = eq.equipe();
 		final String contagem = lista.size() + "/" + EquipeTreinador.VAGAS_EQUIPE;
-		g.drawString(font, contagem, x0 + LARGURA - MARGEM - font.width(contagem), y0 + 10, CINZA, false);
+		g.drawString(font, contagem, x0 + MARGEM + font.width("Equipe") + 6, y0 + 10, CINZA, false);
+		// botão do Galetário (tecla H)
+		final String gal = "Galetário";
+		final int gw = font.width(gal) + 14, gx = x0 + LARGURA - MARGEM - gw, gy = y0 + 6;
+		final boolean sobreGal = mx >= gx && mx < gx + gw && my >= gy && my < gy + 15;
+		g.fill(gx, gy, gx + gw, gy + 15, sobreGal ? 0xFFFFD36B : 0xFFFFC23D);
+		g.drawString(font, gal, gx + 7, gy + 4, 0xFF2B1B13, false);
+		botaoGaletario = new int[] { gx, gy, gw, 15 };
 
 		final int sob = cartaoSobMouse(mx, my);
 		for (int i = 0; i < EquipeTreinador.VAGAS_EQUIPE; i++) {
@@ -100,10 +107,15 @@ public class TelaEquipe extends TelaBase {
 		}
 	}
 
-	private int[] botaoInicial;
+	private int[] botaoInicial, botaoGaletario;
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent evento, boolean duplo) {
+		if (botaoGaletario != null && evento.x() >= botaoGaletario[0] && evento.x() < botaoGaletario[0] + botaoGaletario[2]
+				&& evento.y() >= botaoGaletario[1] && evento.y() < botaoGaletario[1] + botaoGaletario[3] && minecraft != null) {
+			minecraft.setScreen(new TelaGaletario());
+			return true;
+		}
 		if (botaoInicial != null && evento.x() >= botaoInicial[0] && evento.x() < botaoInicial[0] + botaoInicial[2]
 				&& evento.y() >= botaoInicial[1] && evento.y() < botaoInicial[1] + botaoInicial[3] && minecraft != null) {
 			minecraft.setScreen(new TelaInicial());

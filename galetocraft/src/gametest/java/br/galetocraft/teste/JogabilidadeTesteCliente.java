@@ -63,6 +63,11 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 					t.confirmar();
 			});
 			contexto.waitTicks(10);
+			// introdução do Galetário abre sozinha depois do inicial
+			log("tela depois do inicial: " + contexto.computeOnClient(mc -> mc.screen == null ? "nenhuma" : mc.screen.getClass().getSimpleName()));
+			contexto.takeScreenshot("jogabilidade_0c_galetario_comeco");
+			contexto.setScreen(() -> null);
+			contexto.waitTicks(5);
 			final int base = servidor.computeOnServer(s -> EquipeTreinador.de(s.getPlayerList().getPlayers().get(0)).total());
 			log("inicial: " + servidor.computeOnServer(s -> {
 				final EquipeTreinador eq = EquipeTreinador.de(s.getPlayerList().getPlayers().get(0));
@@ -169,6 +174,9 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 				contexto.waitTicks(5);
 				contexto.takeScreenshot("jogabilidade_6_ficha_" + i);
 			}
+			contexto.setScreen(() -> new br.galetocraft.client.tela.TelaGaletario(1));
+			contexto.waitTicks(5);
+			contexto.takeScreenshot("jogabilidade_6b_galetario_especies");
 			contexto.setScreen(() -> null);
 			contexto.waitTicks(5);
 

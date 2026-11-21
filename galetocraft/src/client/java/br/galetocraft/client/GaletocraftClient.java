@@ -21,10 +21,16 @@ import net.minecraft.world.entity.EntityType;
 
 /** Ponto de entrada do lado do cliente: registra como as criaturas são desenhadas. */
 public class GaletocraftClient implements ClientModInitializer {
+	/** Categoria "Galetocraft" das teclas (só pode ser registrada uma vez). */
+	private static final KeyMapping.Category CATEGORIA = KeyMapping.Category.register(GaletocraftMod.id("galetocraft"));
+
 	/** Tecla G: abre a tela da Equipe (os galetos capturados que o jogador carrega). */
 	public static final KeyMapping TECLA_EQUIPE = KeyBindingHelper.registerKeyBinding(new KeyMapping(
-			"key.galetocraft.equipe", InputConstants.Type.KEYSYM, InputConstants.KEY_G,
-			KeyMapping.Category.register(GaletocraftMod.id("galetocraft"))));
+			"key.galetocraft.equipe", InputConstants.Type.KEYSYM, InputConstants.KEY_G, CATEGORIA));
+
+	/** Tecla H: abre o Galetário (introdução aos elementos e as espécies capturadas). */
+	public static final KeyMapping TECLA_GALETARIO = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+			"key.galetocraft.galetario", InputConstants.Type.KEYSYM, InputConstants.KEY_H, CATEGORIA));
 
 	/** Tecla R: arremessa o primeiro galeto da equipe no galeto selvagem da mira e abre a Rinha. */
 	public static final KeyMapping TECLA_LANCAR = KeyBindingHelper.registerKeyBinding(new KeyMapping(
@@ -37,6 +43,9 @@ public class GaletocraftClient implements ClientModInitializer {
 			while (TECLA_EQUIPE.consumeClick())
 				if (mc.player != null && mc.screen == null)
 					mc.setScreen(new TelaEquipe());
+			while (TECLA_GALETARIO.consumeClick())
+				if (mc.player != null && mc.screen == null)
+					mc.setScreen(new br.galetocraft.client.tela.TelaGaletario());
 			while (TECLA_LANCAR.consumeClick())
 				if (mc.player != null && mc.screen == null)
 					ClientPlayNetworking.send(new RedeRinha.Lancar());
