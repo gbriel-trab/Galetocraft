@@ -70,7 +70,7 @@ public class TelaMestre extends TelaBase {
 		for (EquipeTreinador.Guardado g : equipe().equipe())
 			if (g.id().equals(galeto))
 				for (Aprendizado.Item i : treinaveis(g))
-					if (!g.individuo().golpesDeMestre().contains(i.id()))
+					if (!g.individuo().golpesDeMestre().contains(i.id()) && ensina(i))
 						return i.id();
 		return null;
 	}
@@ -82,11 +82,20 @@ public class TelaMestre extends TelaBase {
 		onClose();
 	}
 
-	private static List<Aprendizado.Item> treinaveis(EquipeTreinador.Guardado g) {
+	/** Este Mestre ensina a técnica? A classe dele decide a força (Instrutor < Veterano < Mestre). */
+	private boolean ensina(Aprendizado.Item i) {
+		return Aprendizado.complexidade(i) <= classe;
+	}
+
+	/** O que a espécie aprende em treino: primeiro o que este Mestre ensina, depois o que pede um Mestre mais forte. */
+	private List<Aprendizado.Item> treinaveis(EquipeTreinador.Guardado g) {
 		final Especie e = DadosGaletocraft.get().especie(g.especie());
 		if (e == null)
 			return List.of();
-		return Aprendizado.get().porMestre(e.numero()).stream().filter(i -> !i.exclusivo()).toList();
+		return Aprendizado.get().porMestre(e.numero()).stream().filter(i -> !i.exclusivo())
+				.sorted(java.util.Comparator.comparingInt((Aprendizado.Item i) -> ensina(i) ? 0 : 1)
+						.thenComparingInt(Aprendizado::complexidade))
+				.toList();
 	}
 
 	@Override
@@ -203,7 +212,7 @@ public class TelaMestre extends TelaBase {
 		final Especie esp = DadosGaletocraft.get().especie(sel.especie());
 		g.drawString(font, "Golpes de treino", x, ly, VERMELHA, false);
 		final List<Aprendizado.Item> lista = treinaveis(sel);
-		final String n = sel.individuo().golpesDeMestre().size() + "/" + lista.size();
+		final String n = lista.stream().filter(this::ensina).count() + " de " + lista.size();
 		g.drawString(font, n, x + w - font.width(n), ly, TINTA_SUAVE, false);
 		ly += 11;
 		if (lista.isEmpty()) {
@@ -220,22 +229,28 @@ public class TelaMestre extends TelaBase {
 			g.drawString(font, "▼", x + w - 6, fimLista - 8, SEPIA, false);
 		for (int k = rolagem; k < Math.min(lista.size(), rolagem + cabe); k++) {
 			final Aprendizado.Item i = lista.get(k);
-			final boolean sabe = sel.individuo().golpesDeMestre().contains(i.id());
+			final boolean sabe = sel.individuo().golpesDeMestre().contains(i.id()), ensina = ensina(i);
 			final boolean s = mx >= x - 2 && mx < x + w + 2 && my >= ly - 1 && my < ly + LINHA - 1, e = i.id().equals(golpe);
 			if (s)
 				sobMouse = i;
-			if (e || (s && !sabe))
+			if (e || (s && !sabe && ensina))
 				g.fill(x - 2, ly - 1, x + w + 2, ly + LINHA - 1, e ? 0x40A0783C : 0x24A0783C);
 			if (e)
 				g.fill(x - 2, ly - 1, x - 1, ly + LINHA - 1, VERMELHA);
 			final String spr = LivroAntigo.spriteElemento(i.elemento());
 			if (spr != null)
 				g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite(spr), x, ly, 9, 9);
-			final int c = sabe ? LivroAntigo.SEPIA_CLARA : LivroAntigo.tinta(i.elemento());
-			g.drawString(font, LivroAntigo.caber(font, i.nome(), w - 26), x + 12, ly + 1, c, false);
+			final int c = sabe || !ensina ? LivroAntigo.SEPIA_CLARA : LivroAntigo.tinta(i.elemento());
+			final String exige = ensina ? "" : Aprendizado.CLASSES_MESTRE[Aprendizado.complexidade(i)];
+			g.drawString(font, LivroAntigo.caber(font, i.nome(), w - 26 - (exige.isEmpty() ? 0 : font.width(exige) + 4)), x + 12, ly + 1, c, false);
 			if (sabe)
 				g.drawString(font, "✔", x + w - 8, ly + 1, LivroAntigo.TINTA_VERDE, false);
-			else
+			else if (!ensina) {
+				g.drawString(font, exige, x + w - font.width(exige), ly + 1, LivroAntigo.SEPIA, false);
+				if (s)
+					dica.addAll(font.split(Component.literal("Técnica forte demais para um " + MestreEntity.CLASSES[classe].toLowerCase()
+							+ ". Procure um " + exige.toLowerCase() + (Aprendizado.complexidade(i) < 2 ? " ou um mestre" : "") + "."), 200));
+			} else
 				areas.add(new Area(x - 2, ly - 1, w + 4, LINHA, () -> golpe = i.id()));
 			ly += LINHA;
 		}

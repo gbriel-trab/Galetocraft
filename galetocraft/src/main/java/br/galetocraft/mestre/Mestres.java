@@ -46,7 +46,8 @@ import net.minecraft.world.phys.Vec3;
  * Mestres Elementais no mundo (acervo oficial v1.1, elenco provisório e Competência Didática, 10/11/2026):
  * <ul>
  * <li>surgem de vez em quando perto do jogador, no bioma do habitat de cada um (frequência PROVISÓRIA: o banco não a
- * define), com classe Instrutor 65% / Veterano 25% / Mestre 10%;</li>
+ * define), com classe Instrutor 65% / Veterano 25% / Mestre 10%; a classe decide a força dos golpes que ele ensina
+ * ({@link Aprendizado#complexidade});</li>
  * <li>conversar com um Mestre revela, no Galetário, o que as espécies do seu bando aprendem em treino;</li>
  * <li>o treino é gratuito e repetível: escolhe-se o aprendiz e o golpe; a Rinha de treino faz o resto.</li>
  * </ul>
@@ -193,6 +194,12 @@ public final class Mestres {
 				item = i;
 		if (item == null || aprendiz.individuo().golpesDeMestre().contains(item.id()))
 			return;
+		// a classe do Mestre decide a força das técnicas que ele ensina
+		if (Aprendizado.complexidade(item) > mestre.classe()) {
+			jogador.displayClientMessage(Component.literal("Este " + Aprendizado.CLASSES_MESTRE[mestre.classe()].toLowerCase()
+					+ " não ensina uma técnica tão forte.").withStyle(ChatFormatting.GRAY), true);
+			return;
+		}
 		final boolean ok = GerenciadorRinhas.iniciarTreino(jogador, m, mestre, aprendiz.id(),
 				Aprendizado.golpe(esp.numero(), item), especiesDoTime(m));
 		if (!ok)

@@ -46,6 +46,24 @@ public final class Aprendizado {
 		}
 	}
 
+	/** Nome de cada classe de Mestre, na ordem da força dos golpes que ensina. */
+	public static final String[] CLASSES_MESTRE = { "Instrutor", "Veterano", "Mestre" };
+
+	/**
+	 * Complexidade da técnica, que decide qual classe de Mestre a ensina (acervo v1.1: Instrutor = baixa, Veterano =
+	 * intermediária, Mestre = avançada; decisão do dono 22/11: "muda o poder geral dos golpes que o mestre ensina").
+	 * Golpe de dano pelo poder (até 60 / até 90 / acima); golpe sem dano direto pelo custo de fôlego (até 35 / até
+	 * 50 / acima). Cada classe ensina a sua faixa e as de baixo. Faixas PROVISÓRIAS, ajustáveis.
+	 */
+	public static int complexidade(Item i) {
+		final boolean dano = i.poder() != null && i.poder() > 0
+				&& ("fisico".equals(i.categoria()) || "magico".equals(i.categoria()));
+		if (dano)
+			return i.poder() <= 60 ? 0 : i.poder() <= 90 ? 1 : 2;
+		final int custo = i.energia() == null ? 0 : i.energia();
+		return custo <= 35 ? 0 : custo <= 50 ? 1 : 2;
+	}
+
 	/** O Mestre pelo id curto ("braseiro"), ou null. */
 	public Mestre mestre(String slug) {
 		for (Mestre m : mestres)

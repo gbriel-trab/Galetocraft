@@ -30,7 +30,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 public class MestreEntity extends PathfinderMob {
 	private static final EntityDataAccessor<String> SLUG = SynchedEntityData.defineId(MestreEntity.class, EntityDataSerializers.STRING);
 	private static final EntityDataAccessor<Integer> CLASSE = SynchedEntityData.defineId(MestreEntity.class, EntityDataSerializers.INT);
-	public static final String[] CLASSES = { "Instrutor", "Veterano", "Mestre" };
+	public static final String[] CLASSES = br.galetocraft.dados.Aprendizado.CLASSES_MESTRE;
 
 	public MestreEntity(EntityType<? extends MestreEntity> tipo, Level mundo) {
 		super(tipo, mundo);
