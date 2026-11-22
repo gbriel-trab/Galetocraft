@@ -47,10 +47,20 @@ public class GaleriaTesteCliente implements FabricClientGameTest {
 		contexto.runOnClient(mc -> mc.options.getSoundSourceOptionInstance(SoundSource.MASTER).set(0.0));   // sem som
 		contexto.runOnClient(mc -> mc.options.hideGui = true);   // prints sem a interface
 
+		if (System.getenv("GALETO_PISCADA") != null) {
+			piscada(contexto, especies);
+			return;
+		}
+
 		try (TestSingleplayerContext mundo = contexto.worldBuilder().create()) {
 			mundo.getClientWorld().waitForChunksRender();
 			final TestServerContext servidor = mundo.getServer();
 			servidor.runCommand("weather clear");
+
+			// a tela "Escolha seu primeiro galeto" abre ao entrar: um print dela confere a pose dos galetos nas telas
+			// (o modelo é aberto, em T; quem fecha as asas é o idle, que agora anda com o relógio do mundo)
+			contexto.waitTicks(40);
+			contexto.takeScreenshot("tela_inicial");
 
 			for (String id : especies) {
 				final double h = altura.getOrDefault(id, 2.0);
@@ -76,10 +86,14 @@ public class GaleriaTesteCliente implements FabricClientGameTest {
 
 				contexto.waitTicks(30);
 				mundo.getClientWorld().waitForChunksRender();
+				contexto.runOnClient(mc -> mc.setScreen(null));   // a tela "Escolha seu primeiro galeto" abre ao entrar e cobria o print
+				contexto.waitTicks(2);
 				contexto.takeScreenshot("galeria_" + id + "_dia");
 
 				servidor.runCommand("time set midnight");
 				contexto.waitTicks(10);
+				contexto.runOnClient(mc -> mc.setScreen(null));
+				contexto.waitTicks(2);
 				contexto.takeScreenshot("galeria_" + id + "_noite");
 			}
 
@@ -102,7 +116,49 @@ public class GaleriaTesteCliente implements FabricClientGameTest {
 			servidor.runCommand("tp @p 0 -58.5 -5 0 6");
 			contexto.waitTicks(30);
 			mundo.getClientWorld().waitForChunksRender();
+			contexto.runOnClient(mc -> mc.setScreen(null));
+			contexto.waitTicks(2);
 			contexto.takeScreenshot("galeria_todos");
+		}
+	}
+
+	/**
+	 * GALETO_PISCADA=1: close do rosto de cada espécie, de frente e com a câmera na altura dos olhos, com um print a
+	 * cada 2 ticks durante um ciclo inteiro do idle (4 s = 80 ticks). A piscada dura 0,2 s (4 ticks), então pelo
+	 * menos um print pega o olho fechado. Fecha qualquer tela aberta (ex.: a escolha do primeiro galeto) antes.
+	 * Altura dos olhos e distância vêm do .geo.json de cada uma (olho em y ≈ 47 u no Cocórrego, 38 no Pirococó,
+	 * 32 na Esporocó; a frente da cabeça 0,7 / 0,35 / 0,45 bloco à frente do centro).
+	 */
+	private static void piscada(ClientGameTestContext contexto, List<String> especies) {
+		// id -> {degrau sob a câmera (blocos), z da câmera, inclinação (graus, negativo = olha para cima)}
+		final Map<String, double[]> cena = Map.of(
+				"cocorrego", new double[] {1, 1.0, -9},
+				"pirococo", new double[] {1, 1.35, 7},
+				"esporoco", new double[] {0, 1.25, -11});
+		try (TestSingleplayerContext mundo = contexto.worldBuilder().create()) {
+			mundo.getClientWorld().waitForChunksRender();
+			final TestServerContext servidor = mundo.getServer();
+			servidor.runCommand("weather clear");
+			servidor.runCommand("time set noon");
+			for (String id : especies) {
+				final double[] c = cena.get(id);
+				if (c == null)
+					continue;
+				servidor.runCommand("tp @e[type=!player] 0 -400 0");
+				servidor.runCommand("fill -2 -60 -1 2 -59 2 air");
+				if (c[0] > 0)
+					servidor.runCommand("fill -1 -60 0 1 -60 1 stone");
+				servidor.runCommand(String.format(Locale.ROOT, "tp @p 0 %.1f %.2f 0 %.0f", -60 + c[0], c[1], c[2]));
+				servidor.runCommand(String.format(Locale.ROOT, "summon galetocraft:%s 0 -60 3.5 {Rotation:[180f,0f],NoAI:1b}", id));
+				contexto.runOnClient(mc -> mc.setScreen(null));
+				contexto.waitTicks(20);
+				mundo.getClientWorld().waitForChunksRender();
+				for (int k = 0; k < 42; k++) {
+					contexto.runOnClient(mc -> mc.setScreen(null));
+					contexto.takeScreenshot(String.format(Locale.ROOT, "piscada_%s_%02d", id, k));
+					contexto.waitTicks(2);
+				}
+			}
 		}
 	}
 }

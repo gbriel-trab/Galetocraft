@@ -1,0 +1,58 @@
+{
+ "Esporocó (10)": {
+  "simetria_silhueta": 0.7,
+  "fragmentacao": 0.78,
+  "area_maior_cor": 0.25,
+  "cores_80": 5,
+  "preenche_retangulo": 0.71
+ },
+ "Cocórrego": {
+  "simetria_silhueta": 0.98,
+  "fragmentacao": 0.83,
+  "area_maior_cor": 0.25,
+  "cores_80": 4,
+  "preenche_retangulo": 0.56
+ },
+ "Pirococó": {
+  "simetria_silhueta": 0.97,
+  "fragmentacao": 1.07,
+  "area_maior_cor": 0.19,
+  "cores_80": 6,
+  "preenche_retangulo": 0.85
+ },
+ "Blaziken": {
+  "simetria_silhueta": 0.97,
+  "fragmentacao": 1.02,
+  "area_maior_cor": 0.24,
+  "cores_80": 5,
+  "preenche_retangulo": 0.69
+ },
+ "Quaquaval": {
+  "simetria_silhueta": 0.61,
+  "fragmentacao": 1.04,
+  "area_maior_cor": 0.26,
+  "cores_80": 4,
+  "preenche_retangulo": 0.52
+ },
+ "Sirfetch'd": {
+  "simetria_silhueta": 0.41,
+  "fragmentacao": 0.75,
+  "area_maior_cor": 0.26,
+  "cores_80": 4,
+  "preenche_retangulo": 0.42
+ },
+ "Decidueye": {
+  "simetria_silhueta": 1.0,
+  "fragmentacao": 0.93,
+  "area_maior_cor": 0.25,
+  "cores_80": 4,
+  "preenche_retangulo": 0.5
+ },
+ "Delibird": {
+  "simetria_silhueta": 0.8,
+  "fragmentacao": 0.8,
+  "area_maior_cor": 0.25,
+  "cores_80": 4,
+  "preenche_retangulo": 0.61
+ }
+}

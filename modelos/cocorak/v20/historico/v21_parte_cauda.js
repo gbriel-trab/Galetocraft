@@ -1,0 +1,47 @@
+// Cocórak v20 — CAUDA (parte 5/6). Ficha: penacho ENORME que nasce baixo nas costas, sobe até a altura da crista e
+// dobra para a frente no alto; dourado com 3 faixas roxas (de trás, o "ovo listrado" da vista de costas é a cauda).
+// Corrente de 3 ossos (cauda ▸ cauda2 ▸ cauda3), pivô na base de cada elo, para o balanço do idle:
+//   base 16 × 16 × 14 (y 15–31) ▸ meio 20 × 22 × 20 (y 26–48, o bojo) ▸ alto 16 × 12 × 18 (y 46–58) + ponta 12 × 6 × 12
+//   (y 56–62) dobrando para a frente. As pontas das penas entram na pintura (esboço: só as massas e as faixas).
+window.PARTE_cauda = () => {
+  const { G, C, tom } = PC, K = window.K;
+  G("cocorak", null, [0, 0, 0]);
+  G("corpo", "cocorak", K.PIV.corpo);
+  // faixas roxas em y do mundo (antes dos giros) — 3 faixas de 4 u, como na ficha
+  const FAIXAS = [[24, 28], [38, 42], [52, 56]];
+  // v21 — revisor (cauda 4/10) e dono ("a cauda está sem forma"): as 4 caixas retas liam BOLO/torre. Agora uma
+  // CORRENTE de 3 elos girados (como os ossos de cauda do Cobblemon): a base inclina para trás, o meio sobe e o alto
+  // DOBRA PARA A FRENTE — o leque em foice da ficha de perfil. Cada elo tem 1 faixa roxa na altura do meio dele
+  // (y local): com os giros, as faixas ficam curvas.
+  const FX = { cauda_base: [27, 30.5], cauda_meio: [43, 46.5], cauda_alto: [57, 59.5] };
+  const massa = (nome, de, tam, base = 2) => K.penas("kouro", de, tam, { y0: de[1], y1: de[1] + tam[1], base: base - 0.3, amp: 1.0, passo: 7, largura: 7,
+    extra: (f, x, y) => {
+      if (f === "up" || f === "down" || !FX[nome]) return null;
+      const [a, b] = FX[nome];
+      if (y < a || y >= b) return null;
+      return tom("kroxo", (y < a + 1 || y >= b - 1) ? 3 : 2);
+    } });
+  const M = (osso, nome, de, tam, base) => C(osso, de, tam, massa(nome, de, tam, base), { nome });
+  G("cauda", "corpo", [0, 22, 14], [-15, 0, 0]);   // v21 b: −30° deixava a cauda baixa (topo 59; ficha 64)
+  M("cauda", "cauda_base", [-10, 20, 10], [20, 16, 16], 2);
+  G("cauda2", "cauda", [0, 36, 18], [-5, 0, 0]);
+  M("cauda2", "cauda_meio", [-10, 34, 10], [20, 20, 20], 2);
+  G("cauda3", "cauda2", [0, 54, 19], [35, 0, 0]);
+  M("cauda3", "cauda_alto", [-8, 52, 9], [16, 12, 17], 1.6);
+  M("cauda3", "cauda_ponta", [-6, 62, 7], [12, 5, 12], 1.4);
+  // franja de penas de LADO (plano x = 0) em cada bloco: o contorno do penacho em pontas, 3 u além da caixa atrás e
+  // em cima (de trás e de frente fica de quina: não aparece)
+  const franja = (de, tam) => (f, i, j, w, h) => {
+    const z = de[2] + (w - 1 - i) + 0.5, y = de[1] + h - j - 0.5;     // z de trás, y do mundo
+    const dz = z - (de[2] + tam[2]), dy = y - (de[1] + tam[1]);       // >0 = além da caixa (atrás / em cima)
+    const fora = Math.max(dz, dy);
+    if (fora <= 0) return tom("kouro", 2);
+    const dente = Math.abs((((dz > dy ? y : z) % 5) + 5) % 5 - 2.5) / 2.5;   // 0 no bico da pena
+    if (fora > 3 * (1 - dente)) return null;
+    return tom("kouro", dente < 0.4 ? 1 : 3);
+  };
+  for (const [osso, de, tam] of [["cauda", [0, 20, 10], [0, 16, 16]], ["cauda2", [0, 34, 10], [0, 20, 20]], ["cauda3", [0, 52, 9], [0, 12, 17]]])
+    C(osso, [0, de[1], de[2]], [0, tam[1] + 3, tam[2] + 3], franja(de, tam), { nome: `${osso}_franja` });
+  return Cube.all.length;
+};
+"ok";

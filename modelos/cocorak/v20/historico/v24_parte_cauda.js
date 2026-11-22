@@ -1,0 +1,52 @@
+// Cocórak v20 — CAUDA (parte 5/6). Ficha: penacho ENORME que nasce baixo nas costas, sobe até a altura da crista e
+// dobra para a frente no alto; dourado com 3 faixas roxas (de trás, o "ovo listrado" da vista de costas é a cauda).
+// Corrente de 3 ossos (cauda ▸ cauda2 ▸ cauda3), pivô na base de cada elo, para o balanço do idle:
+//   base 16 × 16 × 14 (y 15–31) ▸ meio 20 × 22 × 20 (y 26–48, o bojo) ▸ alto 16 × 12 × 18 (y 46–58) + ponta 12 × 6 × 12
+//   (y 56–62) dobrando para a frente. As pontas das penas entram na pintura (esboço: só as massas e as faixas).
+window.PARTE_cauda = () => {
+  const { G, C, tom } = PC, K = window.K;
+  G("cocorak", null, [0, 0, 0]);
+  G("corpo", "cocorak", K.PIV.corpo);
+  // faixas roxas em y do mundo (antes dos giros) — 3 faixas de 4 u, como na ficha
+  const FAIXAS = [[24, 28], [38, 42], [52, 56]];
+  // v21 — revisor (cauda 4/10) e dono ("a cauda está sem forma"): as 4 caixas retas liam BOLO/torre. Agora uma
+  // CORRENTE de 3 elos girados (como os ossos de cauda do Cobblemon): a base inclina para trás, o meio sobe e o alto
+  // DOBRA PARA A FRENTE — o leque em foice da ficha de perfil. Cada elo tem 1 faixa roxa na altura do meio dele
+  // (y local): com os giros, as faixas ficam curvas.
+  const FX = { cauda_base: [27, 30.5], cauda_meio: [42, 46], cauda_alto: [57, 60] };
+  // v23 — revisor: "cortes visíveis entre os elos": um degradê só para a cauda inteira (y 15–66) e as mesmas penas
+  const massa = (nome, de, tam, base = 2) => K.penas("kouro", de, tam, { y0: 15, y1: 68, topo: 68, base: 1.7, amp: 1.6, passo: 7, largura: 7,
+    extra: (f, x, y) => {
+      if (f === "up" || f === "down" || !FX[nome]) return null;
+      const [a, b] = FX[nome];
+      if (y < a || y >= b) return null;
+      return tom("kroxo", (y < a + 1 || y >= b - 1) ? 3 : 2);
+    } });
+  const M = (osso, nome, de, tam, base) => C(osso, de, tam, massa(nome, de, tam, base), { nome });
+  G("cauda", "corpo", [0, 22, 14], [-15, 0, 0]);   // v21 b: −30° deixava a cauda baixa (topo 59; ficha 64)
+  M("cauda", "cauda_base", [-9, 20, 10], [18, 16, 16], 2);   // v22: 24 → 18 → 10 (revisor) lia PIRÂMIDE de costas; a ficha de costas é um OVAL: 18 → 22 → 14 → 6
+  G("cauda2", "cauda", [0, 36, 18], [-5, 0, 0]);
+  M("cauda2", "cauda_meio", [-11, 32, 7], [22, 22, 26], 2);   // v23: sobrepõe 4 u na base; 26 de fundo. v24: subir +4 (revisor) fazia a cauda aparecer POR CIMA da cabeça de frente — a ficha de frente não mostra; mantida a altura
+  G("cauda3", "cauda2", [0, 54, 19], [55, 0, 0]);   // v24 — revisor: o leque sobe acima da cabeça e DOBRA sobre as costas (+55°)
+  M("cauda3", "cauda_alto", [-7, 50, 6], [14, 14, 22], 1.6);   // v24: 22 de fundo (a curva cheia), mesma altura
+  M("cauda3", "cauda_ponta", [-4, 63, 7], [8, 4, 13], 1.4);
+  // franja de penas de LADO (plano x = 0) em cada bloco: o contorno do penacho em pontas, 3 u além da caixa atrás e
+  // em cima (de trás e de frente fica de quina: não aparece)
+  const franja = (de, tam) => (f, i, j, w, h) => {
+    const z = de[2] + (w - 1 - i) + 0.5, y = de[1] + h - j - 0.5;     // z de trás, y do mundo
+    const dz = z - (de[2] + tam[2]), dy = y - (de[1] + tam[1]);       // >0 = além da caixa (atrás / em cima)
+    const fora = Math.max(dz, dy);
+    if (fora <= 0) return tom("kouro", 2);
+    const dente = Math.abs((((dz > dy ? y : z) % 5) + 5) % 5 - 2.5) / 2.5;   // 0 no bico da pena
+    if (fora > 5 * (1 - dente)) return null;   // v24: 6 u espetava acima da crista; 5 u
+    return tom("kouro", dente < 0.4 ? 1 : 3);
+  };
+  for (const [osso, de, tam] of [["cauda", [0, 20, 10], [0, 16, 16]], ["cauda2", [0, 32, 7], [0, 22, 26]], ["cauda3", [0, 50, 6], [0, 14, 22]]])
+    C(osso, [0, de[1], de[2]], [0, tam[1] + 5, tam[2] + 5], franja(de, tam), { nome: `${osso}_franja` });
+  // v22: PONTA EM FOICE (plano de lado no alto do último elo): lâmina curva e afiada subindo e virando para a frente
+  const foice = new PC.Des(14, 12);
+  foice.lingua([11, 11.5], [1, 0.6], 6, { rampa: "kouro", tons: [3, 2, 1, 1], sombra: 1, perfil: "ponta", ctrl: [10, 3] });
+  C("cauda3", [0, 60, 4], [0, 12, 14], foice.pintor(), { nome: "cauda_foice" });
+  return Cube.all.length;
+};
+"ok";

@@ -41,8 +41,12 @@ public final class ModEntidades {
 	public static final EntityType<GaloEntity> ESPOROCO = galo("esporoco", 0.93f, 1.75f, false, 36, 0.26, 4);
 	// ---- Fora do jogo até o modelo ser aprovado pela régua e commitado como oficial (pedido do dono, 21/11/2026).
 	// Para liberar uma espécie, descomente a linha dela (os modelos e texturas antigos continuam nos assets):
-	// #004 Cocórak, o galo colossal das areias (~3 blocos).
-	// public static final EntityType<GaloEntity> COCORAK = galo("cocorak", 1.65f, 3.0f, false, 60, 0.22, 9);
+	/**
+	 * #004 Cocórak, o colosso das dunas (ficha nova de 22/11/2026, modelo v24 feito no Blockbench). Liberado para o TESTE no
+	 * jogo pedido pelo dono em 22/11; 3,5 blocos de altura. Modelo v50 APROVADO pelo dono em 22/11
+	 * (modelos/cocorak/oficial). Atributos ainda PROVISÓRIOS.
+	 */
+	public static final EntityType<GaloEntity> COCORAK = galo("cocorak", 1.65f, 3.5f, false, 60, 0.22, 9);
 	// #005 Cocórion, o galo dos ventos.
 	// public static final EntityType<GaloEntity> COCORION = galo("cocorion", 0.9f, 2.4f, false, 36, 0.30, 8);
 	// #006 Cocórvolt, o senhor da tempestade.

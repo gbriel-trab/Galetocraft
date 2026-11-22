@@ -17,7 +17,7 @@ DIMENSOES = {
     "pirococo":   (2.00, 1.45, 2.10),   # #001 mítico (2 blocos a pedido do dono em 19/11; era 2,80)
     "cocorrego":  (2.75, 2.55, 1.30),   # #002 mítico (PROVISÓRIO, ficha Galetário de 19/11: 2,6–2,9 blocos, sem cauda; a tabela antiga dizia 2,10 × 2,45 × 2,60)
     "esporoco":   (1.75, 1.55, 2.15),   # #003 mítico
-    "cocorak":    (3.00, 2.75, 3.00),   # #004 mítico
+    "cocorak":    (3.50, 2.55, 4.00),   # #004 mítico (3,5 blocos decididos pelo dono em 22/11; largura e comprimento medidos no modelo v15: 56 e 87 u de 77)
     "cocorion":   (2.40, 1.50, 2.70),   # #005 mítico
     "cocorvolt":  (2.60, 2.35, 2.55),   # #006 mítico
     "taturico":   (1.20, 1.25, 1.50),   # #007 comum

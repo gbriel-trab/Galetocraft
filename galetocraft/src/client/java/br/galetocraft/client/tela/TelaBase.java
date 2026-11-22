@@ -62,6 +62,7 @@ public abstract class TelaBase extends Screen {
 		final LivingEntity e = MODELOS.computeIfAbsent(especie, TelaBase::criarModelo);
 		if (e == null)
 			return;
+		andarRelogio(e);
 		final float altura = Math.max(1.0f, e.getBbHeight());
 		final int escala = (int) Math.max(8, (y2 - y1) * ocupacao / altura);
 		InventoryScreen.renderEntityInInventoryFollowsMouse(g, x1, y1, x2, y2, escala, 0.0625f, mouseX, mouseY, e);
@@ -75,6 +76,7 @@ public abstract class TelaBase extends Screen {
 		final LivingEntity e = MODELOS.computeIfAbsent(especie, TelaBase::criarModelo);
 		if (e == null)
 			return;
+		andarRelogio(e);
 		final float altura = Math.max(1.0f, e.getBbHeight());
 		final int escala = (int) Math.max(8, (y2 - y1) * ocupacao / altura);
 		final org.joml.Quaternionf camera = new org.joml.Quaternionf().rotateX(inclinacao * net.minecraft.util.Mth.DEG_TO_RAD);
@@ -104,9 +106,22 @@ public abstract class TelaBase extends Screen {
 		final LivingEntity e = MODELOS.computeIfAbsent(especie, TelaBase::criarModelo);
 		if (e == null)
 			return;
+		andarRelogio(e);
 		final float altura = Math.max(1.0f, e.getBbHeight());
 		final int escala = (int) Math.max(8, (y2 - y1) * RETRATO_ESCALA / altura);
 		InventoryScreen.renderEntityInInventoryFollowsMouse(g, x1, y1, x2, y2, escala, altura * RETRATO_Y, mouseX, mouseY, e);
+	}
+
+	/**
+	 * O galeto das telas não vive no mundo: o relógio dele (tickCount) ficava parado e a animação nunca saía da
+	 * transição de 5 ticks para o idle. Os modelos novos são feitos ABERTOS (asas e braços em T, Estudo 6) e quem fecha
+	 * é o idle; com o relógio parado, as telas mostravam o Cocórak de asas abertas. Agora ele anda com o relógio do
+	 * mundo e as telas mostram a pose do jogo (respirando).
+	 */
+	private static void andarRelogio(LivingEntity e) {
+		final Minecraft mc = Minecraft.getInstance();
+		if (mc.level != null)
+			e.tickCount = (int) (mc.level.getGameTime() & 0x3FFFFFFF);
 	}
 
 	private static LivingEntity criarModelo(String especie) {

@@ -1,0 +1,141 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"animation.cocorak.idle": {
+			"loop": true,
+			"animation_length": 4,
+			"bones": {
+				"corpo": {
+					"position": [
+						0,
+						"math.sin(q.anim_time * 180) * 0.3",
+						0
+					]
+				},
+				"cabeca": {
+					"rotation": [
+						"-math.sin(q.anim_time * 180 - 30) * 1.5",
+						0,
+						0
+					]
+				},
+				"crista": {
+					"rotation": [
+						"-math.sin(q.anim_time * 180 - 60) * 2",
+						0,
+						0
+					]
+				},
+				"asa_d": {
+					"rotation": [
+						0,
+						12,
+						"-84 + math.sin(q.anim_time * 180) * 1.5"
+					]
+				},
+				"asa_e": {
+					"rotation": [
+						0,
+						-12,
+						"84 - math.sin(q.anim_time * 180) * 1.5"
+					]
+				},
+				"cauda": {
+					"rotation": [
+						0,
+						"-math.sin(q.anim_time * 90) * 3",
+						0
+					]
+				},
+				"cauda2": {
+					"rotation": [
+						0,
+						"-math.sin(q.anim_time * 90 - 30) * 3",
+						0
+					]
+				},
+				"cauda3": {
+					"rotation": [
+						"-math.sin(q.anim_time * 90 - 60) * 2",
+						"-math.sin(q.anim_time * 90 - 60) * 3",
+						0
+					]
+				}
+			}
+		},
+		"animation.cocorak.walk": {
+			"loop": true,
+			"animation_length": 1.5,
+			"bones": {
+				"corpo": {
+					"rotation": [
+						0,
+						0,
+						"math.sin(q.anim_time * 240) * 2.5"
+					],
+					"position": [
+						0,
+						"math.abs(math.sin(q.anim_time * 240)) * 0.8",
+						0
+					]
+				},
+				"cabeca": {
+					"rotation": [
+						"-math.sin(q.anim_time * 480 - 40) * 3",
+						0,
+						0
+					]
+				},
+				"asa_d": {
+					"rotation": [
+						0,
+						12,
+						"-82 + math.sin(q.anim_time * 480) * 2"
+					]
+				},
+				"asa_e": {
+					"rotation": [
+						0,
+						-12,
+						"82 - math.sin(q.anim_time * 480) * 2"
+					]
+				},
+				"cauda": {
+					"rotation": [
+						0,
+						"-math.sin(q.anim_time * 240 - 30) * 5",
+						0
+					]
+				},
+				"cauda2": {
+					"rotation": [
+						0,
+						"-math.sin(q.anim_time * 240 - 60) * 5",
+						0
+					]
+				},
+				"cauda3": {
+					"rotation": [
+						0,
+						"-math.sin(q.anim_time * 240 - 90) * 5",
+						0
+					]
+				},
+				"coxa_d": {
+					"rotation": [
+						"-math.sin(q.anim_time * 240) * 22",
+						0,
+						0
+					]
+				},
+				"coxa_e": {
+					"rotation": [
+						"math.sin(q.anim_time * 240) * 22",
+						0,
+						0
+					]
+				}
+			}
+		}
+	}
+}

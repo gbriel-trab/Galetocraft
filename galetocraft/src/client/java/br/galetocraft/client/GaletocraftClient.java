@@ -99,6 +99,8 @@ public class GaletocraftClient implements ClientModInitializer {
 				case "cocorrego" -> 44f / 64f;
 				// a Esporocó oficial (v12, oficializada em 20/11/2026) tem 46 unidades e fica com 1,75 bloco (28 px)
 				case "esporoco" -> 28f / 46f;
+				// o Cocórak v24 (ficha nova, 22/11/2026) tem 64 unidades até o alto da crista e fica com 3,5 blocos (56 px)
+				case "cocorak" -> 56f / 64f;
 				default -> 1f;
 			};
 
