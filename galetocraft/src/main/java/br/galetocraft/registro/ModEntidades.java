@@ -47,8 +47,11 @@ public final class ModEntidades {
 	 * (modelos/cocorak/oficial). Atributos ainda PROVISÓRIOS.
 	 */
 	public static final EntityType<GaloEntity> COCORAK = galo("cocorak", 1.65f, 3.5f, false, 60, 0.22, 9);
-	// #005 Cocórion, o galo dos ventos.
-	// public static final EntityType<GaloEntity> COCORION = galo("cocorion", 0.9f, 2.4f, false, 36, 0.30, 8);
+	/**
+	 * #005 Cocórion, o Espadachim dos Vendavais (ficha 005_cocorion_ficha_galetario_v2). Modelo v42 APROVADO pelo dono em
+	 * 23/11/2026 e commitado (modelos/cocorion/oficial); 2,4 blocos de altura. Atributos ainda PROVISÓRIOS.
+	 */
+	public static final EntityType<GaloEntity> COCORION = galo("cocorion", 0.9f, 2.4f, false, 36, 0.30, 8);
 	// #006 Cocórvolt, o senhor da tempestade.
 	// public static final EntityType<GaloEntity> COCORVOLT = galo("cocorvolt", 1.41f, 2.6f, false, 34, 0.30, 5);
 	// #007 Taturico, o galo-tatu das rochas.

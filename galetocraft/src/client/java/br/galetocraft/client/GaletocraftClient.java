@@ -91,6 +91,7 @@ public class GaletocraftClient implements ClientModInitializer {
 				case "cocorak" -> 1.0;
 				case "cocorrego" -> 0.9;   // mangas abertas: o modelo tem ~2,5 blocos de largura
 				case "esporoco" -> 1.0;    // a flor da cauda pende a quase 1 bloco do centro
+				case "cocorion" -> 1.0;    // as penas-lâmina abrem a ~2 blocos de largura
 				default -> 0.7;
 			};
 			// escala só do desenho, para os modelos feitos no padrão novo (mais unidades que 16 por bloco):
@@ -101,6 +102,8 @@ public class GaletocraftClient implements ClientModInitializer {
 				case "esporoco" -> 28f / 46f;
 				// o Cocórak v24 (ficha nova, 22/11/2026) tem 64 unidades até o alto da crista e fica com 3,5 blocos (56 px)
 				case "cocorak" -> 56f / 64f;
+				// o Cocórion v42 (aprovado em 23/11/2026) tem 53,5 unidades na pose parada e fica com 2,4 blocos (38,4 px)
+				case "cocorion" -> 38.4f / 53.5f;
 				default -> 1f;
 			};
 

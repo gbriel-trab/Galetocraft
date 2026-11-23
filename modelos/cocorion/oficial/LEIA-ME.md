@@ -54,10 +54,15 @@ RECARREGAR(['tinta','corpo','cabeca_d','gola_b','bracos','pernas','cauda_b','pen
 - `palpebras` piscam no idle e na briga e fecham na dor; `mandibula` abre na dor;
 - walk e briga são os da v37.
 
-## Pendente
+## No jogo
 
-- `ModEntidades.COCORION` continua comentado. A regra é registrar a espécie e escrever o habitat depois do commit.
-  Os atributos e a hitbox (0,9 × 2,4) são provisórios.
-- Não foi testado no Minecraft, por ordem do dono de não abrir o jogo.
+- **Registro:** `ModEntidades.COCORION` registrado em 23/11, depois do commit. A caixa de colisão é 0,9 × 2,4, e a
+  vida, a velocidade e o dano (36 / 0,30 / 8) são provisórios.
+- **Escala:** o desenho usa 38,4/53,5 (`GaletocraftClient`), então o modelo fica com 2,4 blocos de altura.
+- **Habitat** (`galetocraft_dados/habitats.json`): colinas varridas pelo vento e picos de pedra, a céu aberto.
+  Peso 1, chance 0,35, a qualquer hora, sem outro Cocórion a menos de 128 blocos.
+- **Sem ícone do Galetário:** falta a arte do dono em `modelos/referencias_jogo/icones/cocorion.png`.
+- **Não testado no Minecraft**, por ordem do dono de não abrir o jogo. Testado: o mod compila e os 12 testes de
+  unidade passam.
 
 **Parte aprovada fica travada:** não mexer sem pedido do dono.
