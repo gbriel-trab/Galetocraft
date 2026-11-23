@@ -41,3 +41,46 @@ Pasta de trabalho `<P>` com `M/models`, `A/animations` e `T/` (mesmas árvores a
 - `python -I medir_2d_3d.py <P> <arte> <ferramentas> <saída>`: paleta da arte 2D oficial × textura, caixas de
   cabeça e tronco, planos por categoria, e pranchas arte | 3/4 | lado. A arte vem de
   `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/<nº>.png`.
+
+## Estudo 7 (22/11/2026): penas
+
+Pasta de trabalho `<P>` com `M/<id>/`, `T/<id>/` e `A/<id>/` (um modelo por pasta; ex.: `M/0018_pidgeot/pidgeot.geo.json`).
+Os assets saíram do jar do Cobblemon 1.6.1 instalado no computador (`.minecraft/versions/.../mods/Cobblemon-fabric-*.jar`),
+26 aves; a arte 2D oficial (PokeAPI) fica em `<arte>/<nº>.png`. Resultados em `../dados_estudo7/`.
+
+- `python -I medir_penas.py <P> <saida.json>`: cada peça (plano / fino / volume) por região do corpo, leques (planos
+  irmãos girados), correntes (planos em ossos encadeados) e a pintura de cada plano (cobertura, pontas, contorno,
+  degradê, cores). Lê nomes de osso em inglês e em português (roda nos nossos modelos também).
+- `python -I medir_penas_extra.py <P> <penas.json> <ferramentas/> <saida.json>`: parte da silhueta que vem dos planos
+  (render com e sem planos) e amplitude das penas no `ground_idle`.
+- `python -I prancha_penas.py <P> <penas.json> <ferramentas/> <saida/> <arte/>`: pranchas por espécie (texturas dos
+  planos ampliadas; arte | 3/4 | lado | 3/4 sem planos). As que têm arte oficial NÃO vão para o repositório.
+
+## Estudo 8 (22/11/2026): pintura pixel a pixel
+
+Mesma pasta de trabalho dos estudos anteriores (`M/models`, `T`) e a arte oficial de 18 espécies. Resultados em
+`../dados_estudo8/`. `prancha_pintura_util.py` guarda as funções comuns (UV em caixa, materiais e tons).
+
+- `python -I medir_pintura_fina.py <M> <T> <saida.json> <n_sorteados> [ids fixos]`: por face sólida ≥ 6×6 — cores,
+  tons por material, saltos entre vizinhos, manchas (tamanho e direção), xadrez, posição do tom claro/escuro,
+  serrilhado da fronteira, brilho pontual. Roda nos nossos também (pasta `M/<id>`, `T/<id>`).
+- `python -I medir_posicao_tom.py <M> <T> <n_sorteados> [ids fixos]`: tom médio por faixa de altura e do meio para a
+  beira, quina × beira × miolo e o degradê frente → trás das faces de lado.
+- `python -I medir_2d_3d_cor.py <M> <T> <arte/> <saida.json> <paletas.png>`: materiais da arte × rampa da textura
+  (tons, faixa de luz, giro de matiz, saturação, base). A prancha de paletas NÃO vai para o repositório.
+- `python -I prancha_pintura.py <M> <T> <saida/> <ids> [M_nossos T_nossos ids_nossos]`: faces ampliadas (pixels |
+  mapa de tons | pixels isolados) e olhos.
+- `python -I prancha_receita_pintura.py <M_cob> <T_cob> <M_nossos> <T_nossos> <saida.png>`: demonstração da receita
+  nas faces do peito do Cocórion.
+
+## Estudo 9 (23/11/2026): cabeças, olhos e bicos
+
+Mesma pasta de trabalho (`M/models`, `T`, `A/animations`) e arte oficial. Resultados em `../dados_estudo9/`.
+
+- `python -I medir_cabecas.py <M> <T> <saida.json>`: por modelo com osso `head` (ou `cabeca`): caixa da massa da
+  cabeça, nº de cubos, peças por categoria (olho, pálpebra, boca, bico, orelha, topo), olho (tamanho, direção,
+  posição, separação, pintura) e bico (peças, comprimento, largura, gancho, mandíbula, luz por face, linha da boca).
+- `python -I resumo_cabecas.py <cabecas.json>`: as medianas (todos e só aves).
+- `python -I prancha_cabecas.py <M> <T> <A> <ferramentas/> <cabecas.json> <saida/> <arte/> <rascunho/> [ids_nossos]`:
+  só o osso da cabeça (sem os cubos dos ossos acima dela), frente | 3/4 | lado; olhos; bicos; arte × cabeça (a prancha
+  com arte oficial vai para o rascunho). Com `ids_nossos`, só a prancha das nossas cabeças.

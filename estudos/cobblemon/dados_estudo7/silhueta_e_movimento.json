@@ -1,0 +1,340 @@
+[
+ {
+  "id": "0016_pidgey",
+  "silhueta_dos_planos": {
+   "3/4": 0.079,
+   "lado": 0.133,
+   "frente": 0.056
+  },
+  "amp_pena_med": 1.0,
+  "n_pena_anim": 16,
+  "amp_corpo_med": 2.0,
+  "amp_pena_max": 6.0,
+  "frac_pena_mexe": 0.5
+ },
+ {
+  "id": "0017_pidgeotto",
+  "silhueta_dos_planos": {
+   "3/4": 0.075,
+   "lado": 0.082,
+   "frente": 0.0
+  },
+  "amp_pena_med": 0.0,
+  "n_pena_anim": 25,
+  "amp_corpo_med": 2.0,
+  "amp_pena_max": 8.0,
+  "frac_pena_mexe": 0.4
+ },
+ {
+  "id": "0018_pidgeot",
+  "silhueta_dos_planos": {
+   "3/4": 0.122,
+   "lado": 0.026,
+   "frente": 0.02
+  },
+  "amp_pena_med": 2.0,
+  "n_pena_anim": 34,
+  "amp_corpo_med": 2.0,
+  "amp_pena_max": 24.0,
+  "frac_pena_mexe": 0.53
+ },
+ {
+  "id": "0083_farfetchd",
+  "silhueta_dos_planos": {
+   "3/4": 0.257,
+   "lado": 0.176,
+   "frente": 0.323
+  },
+  "amp_pena_med": 0.0,
+  "n_pena_anim": 16,
+  "amp_corpo_med": 2.0,
+  "amp_pena_max": 20.0,
+  "frac_pena_mexe": 0.31
+ },
+ {
+  "id": "0144_articuno",
+  "silhueta_dos_planos": {
+   "3/4": 0.496,
+   "lado": 0.062,
+   "frente": 0.156
+  },
+  "amp_pena_med": 0.0,
+  "n_pena_anim": 32,
+  "amp_corpo_med": 0.0,
+  "amp_pena_max": 0.0,
+  "frac_pena_mexe": 0.0
+ },
+ {
+  "id": "0145_zapdos",
+  "silhueta_dos_planos": {
+   "3/4": 0.5,
+   "lado": 0.541,
+   "frente": 0.461
+  },
+  "amp_pena_med": 0.0,
+  "n_pena_anim": 6,
+  "amp_corpo_med": 0.0,
+  "amp_pena_max": 0.0,
+  "frac_pena_mexe": 0.0
+ },
+ {
+  "id": "0146_moltres",
+  "silhueta_dos_planos": {
+   "3/4": 0.148,
+   "lado": 0.339,
+   "frente": 0.057
+  },
+  "amp_pena_med": 0.0,
+  "n_pena_anim": 14,
+  "amp_corpo_med": null,
+  "amp_pena_max": 0.0,
+  "frac_pena_mexe": 0.0
+ },
+ {
+  "id": "0250_hooh",
+  "silhueta_dos_planos": {
+   "3/4": 0.477,
+   "lado": 0.503,
+   "frente": 0.303
+  },
+  "amp_pena_med": 0.0,
+  "n_pena_anim": 33,
+  "amp_corpo_med": 0.0,
+  "amp_pena_max": 0.0,
+  "frac_pena_mexe": 0.0
+ },
+ {
+  "id": "0255_torchic",
+  "silhueta_dos_planos": {
+   "3/4": 0.113,
+   "lado": 0.021,
+   "frente": 0.215
+  },
+  "amp_pena_med": 4.0,
+  "n_pena_anim": 16,
+  "amp_corpo_med": 4.0,
+  "amp_pena_max": 5.0,
+  "frac_pena_mexe": 1.0
+ },
+ {
+  "id": "0256_combusken",
+  "silhueta_dos_planos": {
+   "3/4": 0.147,
+   "lado": 0.061,
+   "frente": 0.198
+  },
+  "amp_pena_med": null,
+  "n_pena_anim": 0,
+  "amp_corpo_med": null,
+  "amp_pena_max": null,
+  "frac_pena_mexe": null
+ },
+ {
+  "id": "0257_blaziken",
+  "silhueta_dos_planos": {
+   "3/4": 0.053,
+   "lado": 0.05,
+   "frente": 0.038
+  },
+  "amp_pena_med": 0.0,
+  "n_pena_anim": 11,
+  "amp_corpo_med": 3.0,
+  "amp_pena_max": 7.0,
+  "frac_pena_mexe": 0.45
+ },
+ {
+  "id": "0334_altaria",
+  "silhueta_dos_planos": {
+   "3/4": 0.078,
+   "lado": 0.032,
+   "frente": 0.044
+  },
+  "amp_pena_med": 12.2,
+  "n_pena_anim": 25,
+  "amp_corpo_med": 3.0,
+  "amp_pena_max": 80.0,
+  "frac_pena_mexe": 0.96
+ },
+ {
+  "id": "0398_staraptor",
+  "silhueta_dos_planos": {
+   "3/4": 0.289,
+   "lado": 0.093,
+   "frente": 0.048
+  },
+  "amp_pena_med": 2.0,
+  "n_pena_anim": 21,
+  "amp_corpo_med": 1.0,
+  "amp_pena_max": 10.0,
+  "frac_pena_mexe": 1.0
+ },
+ {
+  "id": "0430_honchkrow",
+  "silhueta_dos_planos": {
+   "3/4": 0.151,
+   "lado": 0.232,
+   "frente": 0.036
+  },
+  "amp_pena_med": 0.0,
+  "n_pena_anim": 14,
+  "amp_corpo_med": 4.0,
+  "amp_pena_max": 12.0,
+  "frac_pena_mexe": 0.29
+ },
+ {
+  "id": "0521_unfezant",
+  "silhueta_dos_planos": {
+   "3/4": 0.214,
+   "lado": 0.042,
+   "frente": 0.007
+  },
+  "amp_pena_med": 0.0,
+  "n_pena_anim": 14,
+  "amp_corpo_med": 3.2,
+  "amp_pena_max": 8.0,
+  "frac_pena_mexe": 0.29
+ },
+ {
+  "id": "0627_rufflet",
+  "silhueta_dos_planos": {
+   "3/4": 0.117,
+   "lado": 0.109,
+   "frente": 0.182
+  },
+  "amp_pena_med": 2.0,
+  "n_pena_anim": 14,
+  "amp_corpo_med": 1.0,
+  "amp_pena_max": 16.0,
+  "frac_pena_mexe": 0.57
+ },
+ {
+  "id": "0628_braviary",
+  "silhueta_dos_planos": {
+   "3/4": 0.076,
+   "lado": 0.109,
+   "frente": 0.086
+  },
+  "amp_pena_med": 6.0,
+  "n_pena_anim": 50,
+  "amp_corpo_med": 3.0,
+  "amp_pena_max": 16.0,
+  "frac_pena_mexe": 0.82
+ },
+ {
+  "id": "0662_fletchinder",
+  "silhueta_dos_planos": {
+   "3/4": 0.339,
+   "lado": 0.197,
+   "frente": 0.075
+  },
+  "amp_pena_med": 0.0,
+  "n_pena_anim": 30,
+  "amp_corpo_med": 2.0,
+  "amp_pena_max": 4.0,
+  "frac_pena_mexe": 0.27
+ },
+ {
+  "id": "0663_talonflame",
+  "silhueta_dos_planos": {
+   "3/4": 0.21,
+   "lado": 0.342,
+   "frente": 0.081
+  },
+  "amp_pena_med": 0.0,
+  "n_pena_anim": 40,
+  "amp_corpo_med": 2.0,
+  "amp_pena_max": 4.0,
+  "frac_pena_mexe": 0.45
+ },
+ {
+  "id": "0701_hawlucha",
+  "silhueta_dos_planos": {
+   "3/4": 0.242,
+   "lado": 0.265,
+   "frente": 0.281
+  },
+  "amp_pena_med": 0.0,
+  "n_pena_anim": 32,
+  "amp_corpo_med": 0.0,
+  "amp_pena_max": 0.0,
+  "frac_pena_mexe": 0.0
+ },
+ {
+  "id": "0722_rowlet",
+  "silhueta_dos_planos": {
+   "3/4": 0.182,
+   "lado": 0.01,
+   "frente": 0.437
+  },
+  "amp_pena_med": 0.0,
+  "n_pena_anim": 2,
+  "amp_corpo_med": 0.0,
+  "amp_pena_max": 0.0,
+  "frac_pena_mexe": 0.0
+ },
+ {
+  "id": "0723_dartrix",
+  "silhueta_dos_planos": {
+   "3/4": 0.161,
+   "lado": 0.113,
+   "frente": 0.061
+  },
+  "amp_pena_med": 0.0,
+  "n_pena_anim": 9,
+  "amp_corpo_med": null,
+  "amp_pena_max": 0.0,
+  "frac_pena_mexe": 0.0
+ },
+ {
+  "id": "0724_decidueye",
+  "silhueta_dos_planos": {
+   "3/4": 0.594,
+   "lado": 0.34,
+   "frente": 0.726
+  },
+  "amp_pena_med": 0.0,
+  "n_pena_anim": 43,
+  "amp_corpo_med": null,
+  "amp_pena_max": 0.0,
+  "frac_pena_mexe": 0.0
+ },
+ {
+  "id": "0823_corviknight",
+  "silhueta_dos_planos": {
+   "3/4": 0.301,
+   "lado": 0.074,
+   "frente": 0.451
+  },
+  "amp_pena_med": 1.6,
+  "n_pena_anim": 35,
+  "amp_corpo_med": 0.9,
+  "amp_pena_max": 8.0,
+  "frac_pena_mexe": 0.77
+ },
+ {
+  "id": "0865_sirfetchd",
+  "silhueta_dos_planos": {
+   "3/4": 0.321,
+   "lado": 0.308,
+   "frente": 0.287
+  },
+  "amp_pena_med": 0.0,
+  "n_pena_anim": 33,
+  "amp_corpo_med": 2.0,
+  "amp_pena_max": 6.0,
+  "frac_pena_mexe": 0.09
+ },
+ {
+  "id": "0914_quaquaval",
+  "silhueta_dos_planos": {
+   "3/4": 0.271,
+   "lado": 0.131,
+   "frente": 0.273
+  },
+  "amp_pena_med": 2.0,
+  "n_pena_anim": 27,
+  "amp_corpo_med": 1.0,
+  "amp_pena_max": 6.0,
+  "frac_pena_mexe": 0.96
+ }
+]

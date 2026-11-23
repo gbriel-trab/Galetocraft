@@ -1,0 +1,245 @@
+[
+{
+"id": "cocorak",
+"altura": 71.32088588016558,
+"cabeca": [
+16.0,
+13.0,
+18.0
+],
+"cabeca_y": 0.5888878058885728,
+"cab_alt_rel": 0.18227479706074873,
+"cab_larg_rel": 0.22433821176707536,
+"massa_cubos": 2,
+"massa_girados": 0,
+"massa_inflate": 0,
+"cab_pecas": 17,
+"cab_planos": 7,
+"cats": {
+"massa": 4,
+"palpebra": 2,
+"bico": 2,
+"boca": 2,
+"topo": 7
+},
+"palpebras": [
+"palpebras"
+],
+"boca": 2,
+"bico": {
+"pecas": 2,
+"cubos": 2,
+"planos": 0,
+"girados": 1,
+"comp": 2.683012701892224,
+"comp_rel": 0.14905626121623466,
+"larg_rel": 0.3125,
+"alt_rel": 0.4268490850520506,
+"y_rel": 0.32503699593551316,
+"larg_base": 5.0,
+"larg_ponta": 3.0,
+"mandibula": true
+}
+},
+{
+"id": "cocorion_v30",
+"altura": 51.25661203418404,
+"cabeca": [
+9.450778628921277,
+7.0,
+7.95
+],
+"cabeca_y": 0.702348410698524,
+"cab_alt_rel": 0.136567746524713,
+"cab_larg_rel": 0.18438164860795653,
+"massa_cubos": 3,
+"massa_girados": 2,
+"massa_inflate": 0,
+"cab_pecas": 17,
+"cab_planos": 4,
+"cats": {
+"massa": 7,
+"bico": 2,
+"topo": 8
+},
+"palpebras": [],
+"boca": 0,
+"bico": {
+"pecas": 2,
+"cubos": 2,
+"planos": 0,
+"girados": 1,
+"comp": 2.9916817634659223,
+"comp_rel": 0.37631217150514745,
+"larg_rel": 0.31743416260110024,
+"alt_rel": 0.5995655630727563,
+"y_rel": 0.2716457898921933,
+"larg_base": 3.0,
+"larg_ponta": 2.0,
+"mandibula": false
+}
+},
+{
+"id": "cocorion_v32",
+"altura": 54.24300586659045,
+"cabeca": [
+9.450778628921277,
+7.0,
+7.95
+],
+"cabeca_y": 0.6636800344092518,
+"cab_alt_rel": 0.12904889557957674,
+"cab_larg_rel": 0.1742303634899082,
+"massa_cubos": 3,
+"massa_girados": 2,
+"massa_inflate": 0,
+"cab_pecas": 24,
+"cab_planos": 18,
+"cats": {
+"massa": 7,
+"bico": 2,
+"topo": 15
+},
+"palpebras": [],
+"boca": 0,
+"bico": {
+"pecas": 2,
+"cubos": 2,
+"planos": 0,
+"girados": 1,
+"comp": 2.9916817634659223,
+"comp_rel": 0.37631217150514745,
+"larg_rel": 0.31743416260110024,
+"alt_rel": 0.5995655630727563,
+"y_rel": 0.2716457898921933,
+"larg_base": 3.0,
+"larg_ponta": 2.0,
+"mandibula": false
+}
+},
+{
+"id": "cocorrego",
+"altura": 64.0,
+"cabeca": [
+20.0,
+14.240407774480566,
+14.8
+],
+"cabeca_y": 0.609375,
+"cab_alt_rel": 0.22250637147625885,
+"cab_larg_rel": 0.3125,
+"massa_cubos": 6,
+"massa_girados": 2,
+"massa_inflate": 0,
+"cab_pecas": 19,
+"cab_planos": 7,
+"cats": {
+"massa": 6,
+"palpebra": 2,
+"bico": 2,
+"boca": 3,
+"topo": 6
+},
+"palpebras": [
+"palpebras"
+],
+"boca": 3,
+"bico": {
+"pecas": 2,
+"cubos": 2,
+"planos": 0,
+"girados": 1,
+"comp": 4.670295726275999,
+"comp_rel": 0.3155605220456756,
+"larg_rel": 0.2,
+"alt_rel": 0.35975829357109274,
+"y_rel": 0.4521252271431546,
+"larg_base": 4.0,
+"larg_ponta": 2.0,
+"mandibula": true
+}
+},
+{
+"id": "esporoco",
+"altura": 46.23283185178481,
+"cabeca": [
+16.96802818036003,
+12.841727054214545,
+12.0
+],
+"cabeca_y": 0.5225350033334121,
+"cab_alt_rel": 0.27776206950469967,
+"cab_larg_rel": 0.3670125212047763,
+"massa_cubos": 5,
+"massa_girados": 0,
+"massa_inflate": 0,
+"cab_pecas": 26,
+"cab_planos": 14,
+"cats": {
+"massa": 10,
+"palpebra": 2,
+"bico": 2,
+"boca": 2,
+"olho": 3,
+"topo": 7
+},
+"palpebras": [
+"palpebras"
+],
+"olho": {
+"n_cubos": 3,
+"tam": [
+4,
+5,
+2
+],
+"direcao": "frente",
+"alt_rel": 0.38935572909245436,
+"larg_rel": 0.23573746798876,
+"y_rel": 0.7391915014370604,
+"salta": 1.5,
+"separacao": null
+},
+"boca": 2,
+"bico": {
+"pecas": 2,
+"cubos": 2,
+"planos": 0,
+"girados": 1,
+"comp": 2.4781476007338075,
+"comp_rel": 0.20651230006115062,
+"larg_rel": 0.11786873399438,
+"alt_rel": 0.24640041630902795,
+"y_rel": 0.48744406275303165,
+"larg_base": 2.0,
+"larg_ponta": 2.0,
+"mandibula": true
+}
+},
+{
+"id": "pirococo",
+"altura": 52.22490198529603,
+"cabeca": [
+12.0,
+13.866579519248141,
+17.098076211353316
+],
+"cabeca_y": 0.5935865616124676,
+"cab_alt_rel": 0.26551662123085057,
+"cab_larg_rel": 0.22977544320482615,
+"massa_cubos": 10,
+"massa_girados": 4,
+"massa_inflate": 0,
+"cab_pecas": 26,
+"cab_planos": 12,
+"cats": {
+"massa": 20,
+"palpebra": 2,
+"topo": 4
+},
+"palpebras": [
+"palpebras"
+],
+"boca": 0
+}
+]

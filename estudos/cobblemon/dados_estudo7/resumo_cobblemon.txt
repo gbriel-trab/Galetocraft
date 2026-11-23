@@ -1,0 +1,85 @@
+espécie                alt  planos finos volume | por região (planos/finos)            leques correntes anim
+0016_pidgey              15    35     8     25 | asa:8/8 cauda:3/0 crista:3/0 gola_peito:4/0 perna:6/0 rosto:11/0   3     3   27
+0017_pidgeotto           25    35    12     27 | asa:10/8 cauda:5/0 crista:7/1 perna:6/2 rosto:7/1   3     3   47
+0018_pidgeot             20    56     3     53 | asa:14/2 cauda:5/0 crista:14/0 perna:8/0 rosto:15/1   2     5   64
+0083_farfetchd           20    24     9     11 | asa:20/0 cauda:1/0 crista:3/0 gola_peito:0/4 perna:0/4 rosto:0/1   1    10   24
+0144_articuno            49    62     3     59 | asa:14/0 cauda:23/0 gola_peito:8/2 perna:16/0 rosto:1/1   2     5   64
+0145_zapdos              44    56    14     44 | asa:18/0 cauda:16/0 crista:14/0 perna:8/0 rosto:0/14   3     0   16
+0146_moltres             64    40     4     71 | asa:14/0 cauda:11/0 gola_peito:6/0 perna:8/0 rosto:1/4   4    11   14
+0250_hooh                48    68     0     67 | asa:32/0 cauda:24/0 perna:8/0 rosto:4/0   3    13   49
+0255_torchic             24    20     6     30 | gola_peito:16/1 perna:0/2 rosto:4/3      2     5   22
+0256_combusken           34    41    15     16 | gola_peito:17/1 perna:14/10 rosto:10/4   4     5    6
+0257_blaziken            57    73     3     51 | braco:12/0 crista:5/2 gola_peito:16/0 perna:22/0 rosto:18/1  14    16   42
+0334_altaria             50    50     3     29 | cauda:15/0 crista:12/0 perna:12/2 rosto:11/1   1    17   38
+0398_staraptor           29    57    11     38 | asa:22/2 cauda:2/0 crista:3/0 gola_peito:4/0 perna:16/6 rosto:10/3   3     9   47
+0430_honchkrow           29    44     9     52 | asa:18/4 cauda:6/0 gola_peito:6/3 perna:8/0 rosto:6/2   0     9   24
+0521_unfezant            30    26    15     36 | asa:11/2 cauda:2/0 crista:1/0 gola_peito:1/0 perna:10/2 rosto:1/11   1     3   27
+0627_rufflet             25    76    12     15 | asa:10/4 cauda:2/0 crista:27/0 gola_peito:5/0 perna:8/8 rosto:24/0   6    18   26
+0628_braviary            40    85     5     62 | asa:16/2 cauda:5/0 crista:36/0 perna:16/0 rosto:12/3  12    27   61
+0662_fletchinder         32    53    14     32 | asa:24/8 cauda:14/0 crista:1/0 perna:14/4 rosto:0/2   7    14   43
+0663_talonflame          40    51     8     56 | asa:16/4 cauda:12/0 crista:6/0 perna:16/2 rosto:1/2   3     7   76
+0701_hawlucha            30    67     6     34 | asa:26/0 braco:6/0 crista:6/0 gola_peito:13/0 perna:6/0 rosto:10/6   5    17   49
+0722_rowlet              17    28     2     14 | asa:16/0 cauda:2/0 gola_peito:5/0 rosto:5/2   4    13    6
+0723_dartrix             44    81    10     19 | asa:38/6 cauda:4/0 crista:7/0 gola_peito:23/0 perna:6/4 rosto:3/0   7    27   13
+0724_decidueye           46   203     6     37 | asa:96/0 cauda:11/0 crista:4/1 gola_peito:64/0 perna:16/0 rosto:12/5  12    60   65
+0823_corviknight         55    57     7     73 | asa:16/2 braco:4/0 cauda:6/0 crista:6/0 gola_peito:13/1 perna:8/0 rosto:4/4   2     8   62
+0865_sirfetchd           23    70     9     14 | asa:60/2 cauda:1/0 crista:6/0 gola_peito:1/2 perna:0/4 rosto:2/1   6    25   36
+0914_quaquaval           69    54    27     45 | braco:6/10 cauda:23/0 crista:9/0 gola_peito:5/0 perna:0/14 rosto:11/3   5     9   80
+
+PLANOS de pena: 1329 | com pintura medida: 1165
+  crista     n=170 longo med  6.0 (2–10) curto med  2.0 | pontas med 1 (1–1) contorno 0.02 degradê(ponta−raiz) +0.016 cobertura 0.76 cores 3 animados 85
+  asa        n=499 longo med  8.0 (3–22) curto med  4.0 | pontas med 1 (1–2) contorno 0.11 degradê(ponta−raiz) +0.011 cobertura 0.83 cores 4 animados 185
+  cauda      n=193 longo med 11.0 (5–25) curto med  5.0 | pontas med 1 (1–1) contorno 0.20 degradê(ponta−raiz) -0.037 cobertura 0.76 cores 5 animados 122
+  gola_peito n=207 longo med  4.0 (3–11) curto med  2.0 | pontas med 1 (1–1) contorno 0.09 degradê(ponta−raiz) -0.009 cobertura 0.75 cores 3 animados 90
+  braco      n= 28 longo med  5.5 (2–27) curto med  2.5 | pontas med 1 (1–3) contorno 0.25 degradê(ponta−raiz) +0.080 cobertura 0.75 cores 4 animados 12
+  perna      n=232 longo med  2.0 (1–5) curto med  2.0 | pontas med 1 (1–1) contorno 0.15 degradê(ponta−raiz) +0.013 cobertura 0.75 cores 3 animados 72
+
+LEQUES: 115 | nº de planos med 3.0 | abertura med 50.0 ( 10.4 – 105.0 )
+  crista      20 leques, planos med 3, abertura med 55°
+  asa         18 leques, planos med 2, abertura med 32°
+  cauda       20 leques, planos med 4, abertura med 49°
+  gola_peito  24 leques, planos med 3, abertura med 67°
+  braco        6 leques, planos med 3, abertura med 100°
+  perna       15 leques, planos med 4, abertura med 50°
+
+CORRENTES: 339 | elos med 2.0 máx 19 | animadas 182
+   {'reg': 'crista', 'elos': 2, 'larguras': [1, 3], 'animada': True}
+   {'reg': 'asa', 'elos': 3, 'larguras': [3, 3, 5], 'animada': True}
+   {'reg': 'asa', 'elos': 3, 'larguras': [3, 3, 5], 'animada': True}
+   {'reg': 'crista', 'elos': 3, 'larguras': [1, 1, 1], 'animada': True}
+   {'reg': 'asa', 'elos': 4, 'larguras': [4, 5, 6, 5], 'animada': True}
+   {'reg': 'asa', 'elos': 4, 'larguras': [4, 5, 6, 5], 'animada': True}
+   {'reg': 'crista', 'elos': 4, 'larguras': [2, 2, 2, 1], 'animada': True}
+   {'reg': 'crista', 'elos': 4, 'larguras': [2, 4, 4, 3], 'animada': True}
+   {'reg': 'asa', 'elos': 4, 'larguras': [7, 1, 11, 9], 'animada': True}
+   {'reg': 'crista', 'elos': 4, 'larguras': [2, 2, 2, 1], 'animada': True}
+   {'reg': 'asa', 'elos': 4, 'larguras': [7, 1, 11, 9], 'animada': True}
+   {'reg': 'asa', 'elos': 2, 'larguras': [2, 2], 'animada': False}
+   {'reg': 'asa', 'elos': 2, 'larguras': [2, 1], 'animada': False}
+   {'reg': 'asa', 'elos': 2, 'larguras': [2, 2], 'animada': True}
+   {'reg': 'asa', 'elos': 2, 'larguras': [2, 2], 'animada': False}
+   {'reg': 'asa', 'elos': 2, 'larguras': [2, 1], 'animada': True}
+   {'reg': 'asa', 'elos': 2, 'larguras': [2, 2], 'animada': False}
+   {'reg': 'asa', 'elos': 2, 'larguras': [4, 4], 'animada': True}
+   {'reg': 'asa', 'elos': 2, 'larguras': [2, 2], 'animada': True}
+   {'reg': 'asa', 'elos': 2, 'larguras': [2, 2], 'animada': True}
+   {'reg': 'asa', 'elos': 2, 'larguras': [4, 4], 'animada': True}
+   {'reg': 'asa', 'elos': 2, 'larguras': [20, 17], 'animada': False}
+   {'reg': 'asa', 'elos': 2, 'larguras': [13, 4], 'animada': True}
+   {'reg': 'asa', 'elos': 2, 'larguras': [13, 4], 'animada': True}
+   {'reg': 'asa', 'elos': 2, 'larguras': [20, 17], 'animada': False}
+   {'reg': 'cauda', 'elos': 19, 'larguras': [5, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9], 'animada': True}
+   {'reg': 'gola_peito', 'elos': 3, 'larguras': [17, 13, 9], 'animada': True}
+   {'reg': 'cauda', 'elos': 3, 'larguras': [12, 19, 11], 'animada': True}
+   {'reg': 'cauda', 'elos': 2, 'larguras': [18, 18], 'animada': True}
+   {'reg': 'asa', 'elos': 3, 'larguras': [21, 19, 29], 'animada': False}
+   {'reg': 'cauda', 'elos': 3, 'larguras': [12, 19, 11], 'animada': True}
+   {'reg': 'cauda', 'elos': 2, 'larguras': [12, 6], 'animada': True}
+   {'reg': 'gola_peito', 'elos': 3, 'larguras': [17, 13, 12], 'animada': True}
+   {'reg': 'cauda', 'elos': 4, 'larguras': [12, 19, 9, 9], 'animada': True}
+   {'reg': 'gola_peito', 'elos': 3, 'larguras': [17, 13, 9], 'animada': True}
+   {'reg': 'cauda', 'elos': 3, 'larguras': [12, 19, 7], 'animada': True}
+   {'reg': 'asa', 'elos': 3, 'larguras': [21, 19, 29], 'animada': False}
+   {'reg': 'rosto', 'elos': 2, 'larguras': [3, 2], 'animada': False}
+   {'reg': 'cauda', 'elos': 2, 'larguras': [15, 20], 'animada': True}
+   {'reg': 'cauda', 'elos': 2, 'larguras': [23, 23], 'animada': True}
