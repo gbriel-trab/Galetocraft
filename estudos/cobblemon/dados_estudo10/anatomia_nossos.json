@@ -1,0 +1,1756 @@
+{
+ "cocorak": {
+  "H": 71.1,
+  "H_repouso": 71.3,
+  "tem_idle": true,
+  "ossos": 28,
+  "pernas_d": 1,
+  "quadrupede": false,
+  "tem_asa": true,
+  "tem_bico": true,
+  "tem_braco": false,
+  "tronco": {
+   "base_jogo": 0.169,
+   "topo_jogo": 0.562,
+   "n_solidos": 8,
+   "larg": 0.562,
+   "alt": 0.394,
+   "fundo": 0.52,
+   "fundo_larg": 0.93,
+   "base": 0.169,
+   "topo": 0.562,
+   "pilha": [
+    [
+     0.19,
+     0.309,
+     0.042,
+     0.309
+    ],
+    [
+     0.274,
+     0.365,
+     0.127,
+     0.07
+    ],
+    [
+     0.288,
+     0.562,
+     0.155,
+     0.309
+    ],
+    [
+     0.33,
+     0.394,
+     0.211,
+     0.506
+    ],
+    [
+     0.365,
+     0.45,
+     0.309,
+     0.351
+    ],
+    [
+     0.436,
+     0.506,
+     0.141,
+     0.281
+    ],
+    [
+     0.478,
+     0.337,
+     0.084,
+     0.394
+    ],
+    [
+     0.541,
+     0.337,
+     0.042,
+     0.253
+    ]
+   ],
+   "maior": [
+    0.45,
+    0.309,
+    0.351
+   ],
+   "faixas_larg": [
+    0.562,
+    0.562,
+    0.506,
+    0.506
+   ],
+   "faixas_recuo": [
+    0.0,
+    0.0,
+    0.014,
+    0.042
+   ],
+   "incl_jogo": -0.0,
+   "incl_jogo_peito": -0.0,
+   "formas": {
+    "solidos": 8,
+    "planos": 0,
+    "girados": 0,
+    "inflate": 0,
+    "espelho": 0,
+    "lados_solidos": [
+     [
+      22,
+      25,
+      32
+     ],
+     [
+      11,
+      22,
+      40
+     ],
+     [
+      10,
+      20,
+      36
+     ],
+     [
+      15,
+      28,
+      36
+     ],
+     [
+      6,
+      24,
+      28
+     ],
+     [
+      5,
+      9,
+      26
+     ],
+     [
+      3,
+      18,
+      24
+     ],
+     [
+      3,
+      22,
+      22
+     ]
+    ]
+   },
+   "planos_franja": 0
+  },
+  "barriga": {
+   "luz_frente_lado": 0.87,
+   "mancha_clara": 0.094,
+   "mancha_larg": 0.56,
+   "mancha_alt": 0.36,
+   "mancha_topo": 0.0,
+   "mancha_base": 0.36,
+   "mancha_larg_tercos": [
+    0.56,
+    0.03,
+    0
+   ],
+   "mancha_borda_degraus": 0.57
+  },
+  "barriga_cubo": false,
+  "cabeca": {
+   "larg": 0.225,
+   "alt": 0.183,
+   "fundo": 0.197,
+   "larg_tronco": 0.4,
+   "folga_tronco": 0.028,
+   "afunda_frac_cab": 0.0,
+   "a_frente": 0.28,
+   "frente_vs_peito": -0.014,
+   "incl_jogo": 0.7,
+   "pivo_alt": 0.08,
+   "pivo_fundo": 0.57,
+   "a_frente_jogo": 0.29,
+   "formas": {
+    "solidos": 1,
+    "planos": 2,
+    "girados": 0,
+    "inflate": 0,
+    "espelho": 0,
+    "lados_solidos": [
+     [
+      13,
+      14,
+      16
+     ]
+    ]
+   }
+  },
+  "pescoco": {
+   "ossos": 1,
+   "n_solidos": 2,
+   "larg": 0.309,
+   "alt": 0.155,
+   "fundo": 0.337,
+   "larg_tronco": 0.55,
+   "larg_cabeca": 1.37,
+   "a_mostra": 0.028,
+   "incl_jogo": -0.0,
+   "pivo_no_tronco_alt": 0.89,
+   "formas": {
+    "solidos": 2,
+    "planos": 16,
+    "girados": 16,
+    "inflate": 0,
+    "espelho": 0,
+    "lados_solidos": [
+     [
+      9,
+      12,
+      14
+     ],
+     [
+      11,
+      22,
+      23
+     ]
+    ]
+   },
+   "planos_gola": 0
+  },
+  "asa": {
+   "raiz": "asa_d",
+   "fechada_separada": false,
+   "solidos": 4,
+   "planos": 5,
+   "segs": 1,
+   "raiz_y": 1.11,
+   "raiz_z": 0.51,
+   "raiz_x": 0.85,
+   "comp_r": 0.545,
+   "ponta_baixo_r": 0.534,
+   "atras_r": 0.062,
+   "abertura_r": 101.0,
+   "comp_j": 0.545,
+   "ponta_baixo_j": 0.111,
+   "atras_j": 0.062,
+   "abertura_j": 13.0,
+   "solido_fino": 0.105
+  },
+  "perna": {
+   "segs": 3,
+   "pe_peca": true,
+   "quadril_x": 0.7,
+   "quadril_y": 0.14,
+   "quadril_z": 0.54,
+   "pai": "cocorak",
+   "filha_do_tronco": false,
+   "coxa": {
+    "larg": 0.238,
+    "alt": 0.141,
+    "fundo": 0.334,
+    "larg_tronco": 0.42,
+    "fora_tronco": 0.15,
+    "sobe_no_tronco": 0.112,
+    "topo": 0.281,
+    "n_solidos": 1
+   },
+   "canela": {
+    "comp": 0.155,
+    "gross": 0.159,
+    "fina": 0.145,
+    "sobre_coxa": 0.48
+   },
+   "ang_coxa_jogo": -0.0,
+   "ang_canela_jogo": -0.0,
+   "vao_entre": 0.16,
+   "perna_a_mostra": 0.169,
+   "pe": {
+    "comp": 0.326,
+    "larg": 0.26,
+    "alt": 0.035,
+    "comp_sem_dedos": 0.183,
+    "n_solidos": 2,
+    "a_frente": -0.028,
+    "atras": 0.073,
+    "dedos": 3,
+    "dedo_tras": false,
+    "dedos_solidos": 6,
+    "dedos_planos": 0,
+    "dedos_girados": 0,
+    "abertura_dedos": 42,
+    "ang_pe_jogo": 8.0
+   },
+   "formas": {
+    "solidos": 10,
+    "planos": 2,
+    "girados": 0,
+    "inflate": 0,
+    "espelho": 0,
+    "lados_solidos": [
+     [
+      10,
+      14,
+      22
+     ],
+     [
+      9,
+      9,
+      10
+     ],
+     [
+      2.5,
+      10,
+      14
+     ],
+     [
+      2,
+      2.5,
+      3
+     ],
+     [
+      2,
+      3,
+      7
+     ],
+     [
+      3,
+      3.5,
+      5
+     ],
+     [
+      2,
+      3,
+      7
+     ],
+     [
+      3,
+      3.5,
+      5
+     ],
+     [
+      2,
+      3,
+      7
+     ],
+     [
+      3,
+      3.5,
+      5
+     ]
+    ]
+   }
+  },
+  "cauda": {
+   "ossos": 4,
+   "elos": 4,
+   "solidos": 16,
+   "planos": 6,
+   "comp": 0.818,
+   "elevacao": 41.0,
+   "raiz_y": 0.43,
+   "afina": 0.68,
+   "base_larg_tronco": 0.6
+  }
+ },
+ "cocorion": {
+  "H": 53.5,
+  "H_repouso": 53.8,
+  "tem_idle": true,
+  "ossos": 49,
+  "pernas_d": 1,
+  "quadrupede": false,
+  "tem_asa": false,
+  "tem_bico": true,
+  "tem_braco": true,
+  "tronco": {
+   "base_jogo": 0.357,
+   "topo_jogo": 0.625,
+   "n_solidos": 3,
+   "larg": 0.224,
+   "alt": 0.262,
+   "fundo": 0.179,
+   "fundo_larg": 0.8,
+   "base": 0.374,
+   "topo": 0.635,
+   "pilha": [
+    [
+     0.406,
+     0.194,
+     0.065,
+     0.153
+    ],
+    [
+     0.478,
+     0.187,
+     0.078,
+     0.155
+    ],
+    [
+     0.575,
+     0.224,
+     0.121,
+     0.178
+    ]
+   ],
+   "maior": [
+    0.224,
+    0.121,
+    0.178
+   ],
+   "faixas_larg": [
+    0.194,
+    0.187,
+    0.224,
+    0.224
+   ],
+   "faixas_recuo": [
+    0.026,
+    0.017,
+    0.0,
+    0.0
+   ],
+   "incl_jogo": -0.0,
+   "incl_jogo_peito": -0.0,
+   "formas": {
+    "solidos": 3,
+    "planos": 3,
+    "girados": 3,
+    "inflate": 0,
+    "espelho": 0,
+    "lados_solidos": [
+     [
+      6.5,
+      9.5,
+      12
+     ],
+     [
+      4.2,
+      8.3,
+      10
+     ],
+     [
+      3.5,
+      8.2,
+      10.4
+     ]
+    ]
+   },
+   "planos_franja": 0
+  },
+  "barriga": {
+   "luz_frente_lado": 1.9,
+   "mancha_clara": 0.595,
+   "mancha_larg": 0.83,
+   "mancha_alt": 1.0,
+   "mancha_topo": 0.0,
+   "mancha_base": 1.0,
+   "mancha_larg_tercos": [
+    0.83,
+    0.67,
+    0.5
+   ],
+   "mancha_borda_degraus": 0.33
+  },
+  "barriga_cubo": false,
+  "cabeca": {
+   "larg": 0.143,
+   "alt": 0.122,
+   "fundo": 0.153,
+   "larg_tronco": 0.64,
+   "folga_tronco": 0.095,
+   "afunda_frac_cab": 0.0,
+   "a_frente": 0.18,
+   "frente_vs_peito": 0.019,
+   "incl_jogo": 8.5,
+   "pivo_alt": 0.12,
+   "pivo_fundo": 0.72,
+   "a_frente_jogo": 0.2,
+   "formas": {
+    "solidos": 3,
+    "planos": 14,
+    "girados": 14,
+    "inflate": 0,
+    "espelho": 0,
+    "lados_solidos": [
+     [
+      6,
+      7,
+      7.5
+     ],
+     [
+      0.4,
+      0.6,
+      2.7
+     ],
+     [
+      0.4,
+      0.6,
+      2.7
+     ]
+    ]
+   }
+  },
+  "pescoco": {
+   "ossos": 2,
+   "n_solidos": 4,
+   "larg": 0.187,
+   "alt": 0.152,
+   "fundo": 0.157,
+   "larg_tronco": 0.83,
+   "larg_cabeca": 1.31,
+   "a_mostra": 0.095,
+   "incl_jogo": -0.0,
+   "pivo_no_tronco_alt": 1.0,
+   "formas": {
+    "solidos": 4,
+    "planos": 20,
+    "girados": 20,
+    "inflate": 0,
+    "espelho": 0,
+    "lados_solidos": [
+     [
+      5.4,
+      5.5,
+      5.6
+     ],
+     [
+      3,
+      5,
+      5
+     ],
+     [
+      2.5,
+      8.4,
+      10
+     ],
+     [
+      2.6,
+      4.6,
+      4.6
+     ]
+    ]
+   },
+   "planos_gola": 5
+  },
+  "braco": {
+   "segs": 3,
+   "ombreira": false,
+   "mao_peca": true,
+   "ombro_x": 1.17,
+   "ombro_y": 0.93,
+   "ombro_z": 0.57,
+   "entra_tronco": 0.0,
+   "entra_frac": 0.0,
+   "braco": {
+    "comp": 0.15,
+    "gross": 0.112,
+    "fina": 0.105
+   },
+   "antebraco": {
+    "comp": 0.131,
+    "gross": 0.086,
+    "fina": 0.078
+   },
+   "mao": {
+    "comp": 0.164,
+    "gross": 0.11,
+    "fina": 0.092
+   },
+   "dedos": 0,
+   "dedos_planos": 0,
+   "dedos_solidos": 0,
+   "comp_total": 0.412,
+   "abertura_r": 86.0,
+   "ponta_y_r": 0.591,
+   "abertura_j": 16.0,
+   "ponta_y_j": 0.262,
+   "formas": {
+    "solidos": 7,
+    "planos": 4,
+    "girados": 3,
+    "inflate": 0,
+    "espelho": 0,
+    "lados_solidos": [
+     [
+      5.2,
+      5.6,
+      6
+     ],
+     [
+      2.8,
+      4.8,
+      5.2
+     ],
+     [
+      4.2,
+      4.6,
+      7
+     ],
+     [
+      3.4,
+      4.4,
+      5.2
+     ],
+     [
+      1.6,
+      1.6,
+      4.2
+     ],
+     [
+      1.6,
+      1.6,
+      4.6
+     ],
+     [
+      1.6,
+      1.6,
+      4.2
+     ]
+    ]
+   }
+  },
+  "perna": {
+   "segs": 3,
+   "pe_peca": true,
+   "quadril_x": 0.75,
+   "quadril_y": 0.0,
+   "quadril_z": 0.57,
+   "pai": "cocorion",
+   "filha_do_tronco": false,
+   "coxa": {
+    "larg": 0.142,
+    "alt": 0.168,
+    "fundo": 0.15,
+    "larg_tronco": 0.63,
+    "fora_tronco": 0.29,
+    "sobe_no_tronco": 0.022,
+    "topo": 0.396,
+    "n_solidos": 2
+   },
+   "canela": {
+    "comp": 0.22,
+    "gross": 0.048,
+    "fina": 0.048,
+    "sobre_coxa": 0.32
+   },
+   "ang_coxa_jogo": -12.0,
+   "ang_canela_jogo": 18.0,
+   "vao_entre": 0.022,
+   "perna_a_mostra": 0.357,
+   "pe": {
+    "comp": 0.213,
+    "larg": 0.163,
+    "alt": 0.026,
+    "comp_sem_dedos": 0.213,
+    "n_solidos": 4,
+    "a_frente": 0.047,
+    "atras": 0.064,
+    "dedos": 0,
+    "dedo_tras": false,
+    "dedos_solidos": 0,
+    "dedos_planos": 0,
+    "dedos_girados": 0,
+    "abertura_dedos": null,
+    "ang_pe_jogo": -0.6
+   },
+   "formas": {
+    "solidos": 7,
+    "planos": 4,
+    "girados": 6,
+    "inflate": 0,
+    "espelho": 0,
+    "lados_solidos": [
+     [
+      6.2,
+      7.6,
+      8
+     ],
+     [
+      3,
+      6,
+      6.4
+     ],
+     [
+      2,
+      2,
+      11.6
+     ],
+     [
+      1.4,
+      2,
+      7
+     ],
+     [
+      1.4,
+      2,
+      7
+     ],
+     [
+      1.4,
+      2,
+      7
+     ],
+     [
+      1.1,
+      1.2,
+      4
+     ]
+    ]
+   }
+  },
+  "cauda": {
+   "ossos": 7,
+   "elos": 3,
+   "solidos": 1,
+   "planos": 6,
+   "comp": 0.304,
+   "elevacao": -47.0,
+   "raiz_y": 0.07
+  }
+ },
+ "cocorrego": {
+  "H": 64.6,
+  "H_repouso": 64.0,
+  "tem_idle": true,
+  "ossos": 28,
+  "pernas_d": 1,
+  "quadrupede": false,
+  "tem_asa": false,
+  "tem_bico": true,
+  "tem_braco": true,
+  "tronco": {
+   "base_jogo": 0.138,
+   "topo_jogo": 0.667,
+   "n_solidos": 9,
+   "larg": 0.496,
+   "alt": 0.527,
+   "fundo": 0.449,
+   "fundo_larg": 0.91,
+   "base": 0.139,
+   "topo": 0.666,
+   "pilha": [
+    [
+     0.248,
+     0.465,
+     0.217,
+     0.372
+    ],
+    [
+     0.364,
+     0.062,
+     0.062,
+     0.046
+    ],
+    [
+     0.364,
+     0.496,
+     0.077,
+     0.403
+    ],
+    [
+     0.472,
+     0.403,
+     0.232,
+     0.325
+    ],
+    [
+     0.488,
+     0.403,
+     0.17,
+     0.015
+    ],
+    [
+     0.506,
+     0.199,
+     0.25,
+     0.015
+    ],
+    [
+     0.506,
+     0.199,
+     0.25,
+     0.015
+    ],
+    [
+     0.596,
+     0.372,
+     0.046,
+     0.279
+    ],
+    [
+     0.627,
+     0.387,
+     0.077,
+     0.31
+    ]
+   ],
+   "maior": [
+    0.465,
+    0.217,
+    0.372
+   ],
+   "faixas_larg": [
+    0.465,
+    0.496,
+    0.403,
+    0.403
+   ],
+   "faixas_recuo": [
+    0.062,
+    0.0,
+    0.04,
+    0.04
+   ],
+   "incl_jogo": -0.4,
+   "incl_jogo_peito": -0.4,
+   "formas": {
+    "solidos": 9,
+    "planos": 0,
+    "girados": 2,
+    "inflate": 0,
+    "espelho": 0,
+    "lados_solidos": [
+     [
+      14,
+      24,
+      30
+     ],
+     [
+      15,
+      21,
+      26
+     ],
+     [
+      3,
+      18,
+      24
+     ],
+     [
+      1,
+      11,
+      26
+     ],
+     [
+      5,
+      26,
+      32
+     ],
+     [
+      5,
+      20,
+      25
+     ],
+     [
+      1,
+      5,
+      16
+     ],
+     [
+      1,
+      5,
+      16
+     ],
+     [
+      3,
+      4,
+      4
+     ]
+    ]
+   },
+   "planos_franja": 0
+  },
+  "barriga": {
+   "luz_frente_lado": 1.124,
+   "mancha_clara": 0.59,
+   "mancha_larg": 1.0,
+   "mancha_alt": 0.79,
+   "mancha_topo": 0.07,
+   "mancha_base": 0.86,
+   "mancha_larg_tercos": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "mancha_borda_degraus": 0.2
+  },
+  "barriga_cubo": false,
+  "cabeca": {
+   "larg": 0.31,
+   "alt": 0.221,
+   "fundo": 0.229,
+   "larg_tronco": 0.62,
+   "folga_tronco": -0.062,
+   "afunda_frac_cab": 0.28,
+   "a_frente": 0.1,
+   "frente_vs_peito": -0.065,
+   "incl_jogo": -1.7,
+   "pivo_alt": 0.07,
+   "pivo_fundo": 0.66,
+   "a_frente_jogo": 0.09,
+   "formas": {
+    "solidos": 6,
+    "planos": 0,
+    "girados": 2,
+    "inflate": 0,
+    "espelho": 0,
+    "lados_solidos": [
+     [
+      13,
+      14,
+      18
+     ],
+     [
+      1,
+      11,
+      14
+     ],
+     [
+      1,
+      9,
+      10
+     ],
+     [
+      1,
+      3,
+      8
+     ],
+     [
+      1,
+      9,
+      10
+     ],
+     [
+      1,
+      3,
+      8
+     ]
+    ]
+   }
+  },
+  "pescoco": {
+   "ossos": 0,
+   "n_solidos": 0,
+   "planos_gola": 0
+  },
+  "braco": {
+   "segs": 2,
+   "ombreira": false,
+   "mao_peca": true,
+   "ombro_x": 0.56,
+   "ombro_y": 0.85,
+   "ombro_z": 0.55,
+   "entra_tronco": 11.2,
+   "entra_frac": 0.52,
+   "braco": {
+    "comp": 0.3,
+    "gross": 0.248,
+    "fina": 0.235
+   },
+   "mao": {
+    "comp": 0.289,
+    "gross": 0.287,
+    "fina": 0.205
+   },
+   "dedos": 0,
+   "dedos_planos": 0,
+   "dedos_solidos": 0,
+   "comp_total": 0.429,
+   "abertura_r": 45.0,
+   "ponta_y_r": 0.294,
+   "abertura_j": 43.0,
+   "ponta_y_j": 0.281,
+   "formas": {
+    "solidos": 3,
+    "planos": 3,
+    "girados": 0,
+    "inflate": 0,
+    "espelho": 0,
+    "lados_solidos": [
+     [
+      12,
+      13,
+      14
+     ],
+     [
+      7,
+      15,
+      16
+     ],
+     [
+      6,
+      13,
+      13
+     ]
+    ]
+   }
+  },
+  "perna": {
+   "segs": 2,
+   "pe_peca": true,
+   "quadril_x": 0.44,
+   "quadril_y": 0.03,
+   "quadril_z": 0.55,
+   "pai": "cocorrego",
+   "filha_do_tronco": false,
+   "coxa": {
+    "larg": 0.139,
+    "alt": 0.101,
+    "fundo": 0.139,
+    "larg_tronco": 0.28,
+    "fora_tronco": 0.0,
+    "sobe_no_tronco": 0.031,
+    "topo": 0.17,
+    "n_solidos": 2
+   },
+   "ang_coxa_jogo": -0.0,
+   "vao_entre": 0.062,
+   "perna_a_mostra": 0.138,
+   "pe": {
+    "comp": 0.294,
+    "larg": 0.155,
+    "alt": 0.077,
+    "comp_sem_dedos": 0.186,
+    "n_solidos": 2,
+    "a_frente": -0.062,
+    "atras": 0.108,
+    "dedos": 3,
+    "dedo_tras": false,
+    "dedos_solidos": 6,
+    "dedos_planos": 0,
+    "dedos_girados": 0,
+    "abertura_dedos": 28,
+    "ang_pe_jogo": 0.0
+   },
+   "formas": {
+    "solidos": 10,
+    "planos": 0,
+    "girados": 0,
+    "inflate": 0,
+    "espelho": 0,
+    "lados_solidos": [
+     [
+      6,
+      8,
+      8
+     ],
+     [
+      2,
+      9,
+      9
+     ],
+     [
+      5,
+      9,
+      10
+     ],
+     [
+      2,
+      3,
+      3
+     ],
+     [
+      3,
+      3,
+      6
+     ],
+     [
+      2,
+      2,
+      2
+     ],
+     [
+      3,
+      3,
+      6
+     ],
+     [
+      2,
+      2,
+      2
+     ],
+     [
+      3,
+      3,
+      6
+     ],
+     [
+      2,
+      2,
+      2
+     ]
+    ]
+   }
+  }
+ },
+ "esporoco": {
+  "H": 46.0,
+  "H_repouso": 46.2,
+  "tem_idle": true,
+  "ossos": 44,
+  "pernas_d": 1,
+  "quadrupede": false,
+  "tem_asa": true,
+  "tem_bico": true,
+  "tem_braco": false,
+  "tronco": {
+   "base_jogo": 0.212,
+   "topo_jogo": 0.639,
+   "n_solidos": 5,
+   "larg": 0.217,
+   "alt": 0.419,
+   "fundo": 0.304,
+   "fundo_larg": 1.4,
+   "base": 0.217,
+   "topo": 0.636,
+   "pilha": [
+    [
+     0.272,
+     0.174,
+     0.109,
+     0.174
+    ],
+    [
+     0.361,
+     0.109,
+     0.073,
+     0.056
+    ],
+    [
+     0.402,
+     0.217,
+     0.196,
+     0.217
+    ],
+    [
+     0.436,
+     0.152,
+     0.099,
+     0.082
+    ],
+    [
+     0.55,
+     0.109,
+     0.172,
+     0.13
+    ]
+   ],
+   "maior": [
+    0.217,
+    0.196,
+    0.217
+   ],
+   "faixas_larg": [
+    0.217,
+    0.217,
+    0.217,
+    0.109
+   ],
+   "faixas_recuo": [
+    0.064,
+    0.0,
+    0.0,
+    0.023
+   ],
+   "incl_jogo": -0.3,
+   "incl_jogo_peito": -0.3,
+   "formas": {
+    "solidos": 5,
+    "planos": 1,
+    "girados": 3,
+    "inflate": 0,
+    "espelho": 0,
+    "lados_solidos": [
+     [
+      5,
+      8,
+      8
+     ],
+     [
+      9,
+      10,
+      10
+     ],
+     [
+      3,
+      4,
+      7
+     ],
+     [
+      2,
+      3,
+      5
+     ],
+     [
+      4,
+      5,
+      7
+     ]
+    ]
+   },
+   "planos_franja": 1
+  },
+  "barriga": {
+   "luz_frente_lado": 1.902,
+   "mancha_clara": 0.6,
+   "mancha_larg": 0.6,
+   "mancha_alt": 1.0,
+   "mancha_topo": 0.0,
+   "mancha_base": 1.0,
+   "mancha_larg_tercos": [
+    0.6,
+    0.6,
+    0.6
+   ],
+   "mancha_borda_degraus": 0.0
+  },
+  "barriga_cubo": false,
+  "cabeca": {
+   "larg": 0.217,
+   "alt": 0.174,
+   "fundo": 0.174,
+   "larg_tronco": 1.0,
+   "folga_tronco": -0.028,
+   "afunda_frac_cab": 0.16,
+   "a_frente": 0.07,
+   "frente_vs_peito": -0.043,
+   "incl_jogo": 1.5,
+   "pivo_alt": 0.0,
+   "pivo_fundo": 0.5,
+   "a_frente_jogo": 0.08,
+   "formas": {
+    "solidos": 1,
+    "planos": 0,
+    "girados": 0,
+    "inflate": 0,
+    "espelho": 0,
+    "lados_solidos": [
+     [
+      8,
+      8,
+      10
+     ]
+    ]
+   }
+  },
+  "pescoco": {
+   "ossos": 0,
+   "n_solidos": 0,
+   "planos_gola": 0
+  },
+  "asa": {
+   "raiz": "asa_d",
+   "fechada_separada": false,
+   "solidos": 2,
+   "planos": 4,
+   "segs": 2,
+   "raiz_y": 0.67,
+   "raiz_z": 0.57,
+   "raiz_x": 1.0,
+   "comp_r": 0.496,
+   "ponta_baixo_r": 0.036,
+   "atras_r": 0.189,
+   "abertura_r": 24.0,
+   "comp_j": 0.496,
+   "ponta_baixo_j": 0.039,
+   "atras_j": 0.189,
+   "abertura_j": 21.0,
+   "solido_fino": 0.109
+  },
+  "perna": {
+   "segs": 2,
+   "pe_peca": true,
+   "quadril_x": 0.5,
+   "quadril_y": 0.0,
+   "quadril_z": 0.64,
+   "pai": "esporoco",
+   "filha_do_tronco": false,
+   "coxa": {
+    "larg": 0.087,
+    "alt": 0.217,
+    "fundo": 0.109,
+    "larg_tronco": 0.4,
+    "fora_tronco": 0.0,
+    "sobe_no_tronco": 0.022,
+    "topo": 0.239,
+    "n_solidos": 2
+   },
+   "ang_coxa_jogo": -0.0,
+   "vao_entre": 0.019,
+   "perna_a_mostra": 0.212,
+   "pe": {
+    "comp": 0.196,
+    "larg": 0.127,
+    "alt": 0.022,
+    "comp_sem_dedos": 0.109,
+    "n_solidos": 2,
+    "a_frente": -0.064,
+    "atras": 0.065,
+    "dedos": 3,
+    "dedo_tras": false,
+    "dedos_solidos": 3,
+    "dedos_planos": 0,
+    "dedos_girados": 0,
+    "abertura_dedos": 30,
+    "ang_pe_jogo": 0.0
+   },
+   "formas": {
+    "solidos": 7,
+    "planos": 0,
+    "girados": 0,
+    "inflate": 0,
+    "espelho": 0,
+    "lados_solidos": [
+     [
+      4,
+      4,
+      5
+     ],
+     [
+      2,
+      2,
+      7
+     ],
+     [
+      1,
+      3,
+      3
+     ],
+     [
+      1,
+      1,
+      2
+     ],
+     [
+      1,
+      1,
+      4
+     ],
+     [
+      1,
+      1,
+      4
+     ],
+     [
+      1,
+      1,
+      4
+     ]
+    ]
+   }
+  },
+  "cauda": {
+   "ossos": 3,
+   "elos": 2,
+   "solidos": 0,
+   "planos": 3,
+   "comp": 0.359,
+   "elevacao": -41.0,
+   "raiz_y": 0.21
+  }
+ },
+ "pirococo": {
+  "H": 52.0,
+  "H_repouso": 52.2,
+  "tem_idle": true,
+  "ossos": 30,
+  "pernas_d": 1,
+  "quadrupede": false,
+  "tem_asa": true,
+  "tem_bico": false,
+  "tem_braco": false,
+  "tronco": {
+   "base_jogo": 0.115,
+   "topo_jogo": 0.65,
+   "n_solidos": 12,
+   "larg": 0.429,
+   "alt": 0.534,
+   "fundo": 0.254,
+   "fundo_larg": 0.59,
+   "base": 0.115,
+   "topo": 0.65,
+   "pilha": [
+    [
+     0.269,
+     0.154,
+     0.115,
+     0.135
+    ],
+    [
+     0.317,
+     0.231,
+     0.404,
+     0.038
+    ],
+    [
+     0.413,
+     0.192,
+     0.211,
+     0.173
+    ],
+    [
+     0.424,
+     0.115,
+     0.158,
+     0.059
+    ],
+    [
+     0.523,
+     0.169,
+     0.181,
+     0.038
+    ],
+    [
+     0.523,
+     0.169,
+     0.181,
+     0.038
+    ],
+    [
+     0.548,
+     0.25,
+     0.096,
+     0.038
+    ],
+    [
+     0.576,
+     0.077,
+     0.142,
+     0.091
+    ],
+    [
+     0.586,
+     0.146,
+     0.096,
+     0.192
+    ],
+    [
+     0.586,
+     0.146,
+     0.096,
+     0.192
+    ],
+    [
+     0.626,
+     0.097,
+     0.048,
+     0.154
+    ],
+    [
+     0.626,
+     0.097,
+     0.048,
+     0.154
+    ]
+   ],
+   "maior": [
+    0.192,
+    0.211,
+    0.173
+   ],
+   "faixas_larg": [
+    0.231,
+    0.231,
+    0.262,
+    0.429
+   ],
+   "faixas_recuo": [
+    0.052,
+    0.004,
+    0.0,
+    0.0
+   ],
+   "incl_jogo": -0.3,
+   "incl_jogo_peito": -0.3,
+   "formas": {
+    "solidos": 12,
+    "planos": 0,
+    "girados": 8,
+    "inflate": 0,
+    "espelho": 0,
+    "lados_solidos": [
+     [
+      6,
+      7,
+      8
+     ],
+     [
+      9,
+      10,
+      11
+     ],
+     [
+      2,
+      6,
+      8
+     ],
+     [
+      4,
+      4,
+      7
+     ],
+     [
+      2,
+      5,
+      8
+     ],
+     [
+      3,
+      7,
+      10
+     ],
+     [
+      1,
+      5,
+      8
+     ],
+     [
+      2,
+      5,
+      8
+     ],
+     [
+      3,
+      7,
+      10
+     ],
+     [
+      1,
+      5,
+      8
+     ],
+     [
+      2,
+      5,
+      13
+     ],
+     [
+      2,
+      12,
+      21
+     ]
+    ]
+   },
+   "planos_franja": 0
+  },
+  "barriga": {
+   "luz_frente_lado": 3.745,
+   "mancha_clara": 0.636,
+   "mancha_larg": 0.8,
+   "mancha_alt": 1.0,
+   "mancha_topo": 0.0,
+   "mancha_base": 1.0,
+   "mancha_larg_tercos": [
+    0.8,
+    0.6,
+    0.6
+   ],
+   "mancha_borda_degraus": 0.2
+  },
+  "barriga_cubo": false,
+  "cabeca": {
+   "larg": 0.192,
+   "alt": 0.37,
+   "fundo": 0.285,
+   "larg_tronco": 0.45,
+   "folga_tronco": -0.015,
+   "afunda_frac_cab": 0.04,
+   "a_frente": 0.27,
+   "frente_vs_peito": 0.085,
+   "incl_jogo": -1.6,
+   "pivo_alt": 0.0,
+   "pivo_fundo": 0.61,
+   "a_frente_jogo": 0.23,
+   "formas": {
+    "solidos": 9,
+    "planos": 2,
+    "girados": 3,
+    "inflate": 0,
+    "espelho": 0,
+    "lados_solidos": [
+     [
+      7,
+      9,
+      10
+     ],
+     [
+      2,
+      6,
+      7
+     ],
+     [
+      3,
+      3,
+      3
+     ],
+     [
+      2,
+      2,
+      3
+     ],
+     [
+      1,
+      2,
+      4
+     ],
+     [
+      1,
+      2,
+      4
+     ],
+     [
+      2,
+      3,
+      8
+     ],
+     [
+      2,
+      3,
+      6
+     ],
+     [
+      2,
+      3,
+      6
+     ]
+    ]
+   }
+  },
+  "pescoco": {
+   "ossos": 0,
+   "n_solidos": 0,
+   "planos_gola": 0
+  },
+  "asa": {
+   "raiz": "asa_d",
+   "fechada_separada": false,
+   "solidos": 3,
+   "planos": 1,
+   "segs": 2,
+   "raiz_y": 0.85,
+   "raiz_z": 0.47,
+   "raiz_x": 0.58,
+   "comp_r": 0.514,
+   "ponta_baixo_r": 0.058,
+   "atras_r": 0.105,
+   "abertura_r": 7.0,
+   "comp_j": 0.513,
+   "ponta_baixo_j": 0.058,
+   "atras_j": 0.097,
+   "abertura_j": 7.0,
+   "solido_fino": 0.115
+  },
+  "perna": {
+   "segs": 2,
+   "pe_peca": true,
+   "quadril_x": 0.27,
+   "quadril_y": 0.22,
+   "quadril_z": 0.51,
+   "pai": "pirococo",
+   "filha_do_tronco": false,
+   "coxa": {
+    "larg": 0.096,
+    "alt": 0.231,
+    "fundo": 0.096,
+    "larg_tronco": 0.22,
+    "fora_tronco": 0.0,
+    "sobe_no_tronco": 0.135,
+    "topo": 0.25,
+    "n_solidos": 3
+   },
+   "ang_coxa_jogo": -0.0,
+   "vao_entre": 0.033,
+   "perna_a_mostra": 0.115,
+   "pe": {
+    "comp": 0.221,
+    "larg": 0.148,
+    "alt": 0.019,
+    "comp_sem_dedos": 0.115,
+    "n_solidos": 3,
+    "a_frente": 0.015,
+    "atras": 0.077,
+    "dedos": 3,
+    "dedo_tras": false,
+    "dedos_solidos": 6,
+    "dedos_planos": 0,
+    "dedos_girados": 0,
+    "abertura_dedos": 35,
+    "ang_pe_jogo": 0.0
+   },
+   "formas": {
+    "solidos": 12,
+    "planos": 0,
+    "girados": 0,
+    "inflate": 0,
+    "espelho": 0,
+    "lados_solidos": [
+     [
+      4,
+      4,
+      4
+     ],
+     [
+      3,
+      3,
+      8
+     ],
+     [
+      4,
+      5,
+      5
+     ],
+     [
+      1,
+      3,
+      3
+     ],
+     [
+      1,
+      1,
+      2
+     ],
+     [
+      1,
+      1,
+      1
+     ],
+     [
+      1,
+      2,
+      4
+     ],
+     [
+      1,
+      1,
+      2
+     ],
+     [
+      1,
+      2,
+      4
+     ],
+     [
+      1,
+      1,
+      2
+     ],
+     [
+      1,
+      2,
+      4
+     ],
+     [
+      1,
+      1,
+      2
+     ]
+    ]
+   }
+  },
+  "cauda": {
+   "ossos": 1,
+   "elos": 1,
+   "solidos": 1,
+   "planos": 2,
+   "comp": 0.428,
+   "elevacao": -66.0,
+   "raiz_y": 0.72
+  }
+ }
+}

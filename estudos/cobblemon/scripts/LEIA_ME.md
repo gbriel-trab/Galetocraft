@@ -42,6 +42,18 @@ Pasta de trabalho `<P>` com `M/models`, `A/animations` e `T/` (mesmas árvores a
   cabeça e tronco, planos por categoria, e pranchas arte | 3/4 | lado. A arte vem de
   `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/<nº>.png`.
 
+## Estudo 3 (21/11/2026): animação de combate
+
+Na pasta de trabalho `<P>`, além de `A/` e `P/`, a pasta `AE/action_effects` (copiada de
+`common/src/main/resources/data/cobblemon/action_effects`; o caminho longo do arquivo baixado passa do limite do
+Windows, por isso fica num caminho curto).
+
+- `python -I medir_combate.py <P>`: linhas do tempo dos golpes (tempos de impacto e da barra de vida, cadeias de
+  reserva, partículas), fases das animações de batalha (pico, preparação, volta, avanço) e posers (curvas, poses de
+  batalha, quirks). Grava `<P>/combate.json`.
+- `molang_amostra.py`: funções compartilhadas (categoria do osso pelo nome e amostragem de canais com Molang ou
+  quadros-chave), as mesmas do `medir_ossos_anim.py`.
+
 ## Estudo 7 (22/11/2026): penas
 
 Pasta de trabalho `<P>` com `M/<id>/`, `T/<id>/` e `A/<id>/` (um modelo por pasta; ex.: `M/0018_pidgeot/pidgeot.geo.json`).
@@ -84,3 +96,22 @@ Mesma pasta de trabalho (`M/models`, `T`, `A/animations`) e arte oficial. Result
 - `python -I prancha_cabecas.py <M> <T> <A> <ferramentas/> <cabecas.json> <saida/> <arte/> <rascunho/> [ids_nossos]`:
   só o osso da cabeça (sem os cubos dos ossos acima dela), frente | 3/4 | lado; olhos; bicos; arte × cabeça (a prancha
   com arte oficial vai para o rascunho). Com `ids_nossos`, só a prancha das nossas cabeças.
+
+## Estudo 10 (23/11/2026): anatomia parte por parte
+
+Assets tirados do jar instalado (`Cobblemon-fabric-1.6.1+1.21.1.jar`): `M` (modelos), `T` (texturas), `A` (animações) e
+`S` (`data/cobblemon/species`, para separar adulto × filhote). Uma pasta por espécie (`M/0257_blaziken/...`).
+Resultados em `../dados_estudo10/`.
+
+- `python -I medir_anatomia.py <M> <T> <A> <saida.json> [--nossos]`: por modelo, cada parte do corpo — cabeça
+  (encaixe), pescoço, tronco (caixas, perfil, fundo, inclinação), barriga pintada (mancha clara na frente), ombro,
+  braço/antebraço/mão/dedos, asa fechada, coxa, canela, pé e dedos, cauda — e as formas de cada parte (sólidos,
+  planos, girados, inflate). Repouso = geometria; jogo = 1º quadro do idle. `--nossos` lê os nomes em português e o
+  `.idle` dos galetos.
+- `python -I resumo_anatomia.py <anatomia.json> <anatomia_nossos.json> <saida.txt> <saida.json> [<S>]`: medianas por
+  grupo (bípedes, humanoides, aves, aves com asa, aves com braço; com `<S>`, também adultos e filhotes) com os nossos ao
+  lado.
+- `python -I prancha_anatomia.py <M> <T> <A> <ferramentas/> <saida/> <ids> [--nossos]`: uma prancha por parte, só os
+  ossos daquela parte (pescoço, tronco, braço, asa, pernas, pés, cauda).
+- `python -I prancha_molde.py <ferramentas/> <saida.png>`: o molde de proporção montado em caixas com as medianas dos
+  adultos.
