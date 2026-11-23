@@ -5,8 +5,8 @@
 // Fluxo por rodada: create_project → RECARREGAR([...partes]) → generate_texture_template → MOSTRAR() ou EXPORTAR()
 // → renders → project_file save. Modelo unido: ['tronco','cabeca','crista','asas','costas','pernas'], textura 128×128.
 window.PC_ID = 'cocorak';
-window.PC_BASE = 'C:\\Users\\rafae\\Desktop\\GALETOCRAFT\\modelos\\cocorak\\v20\\blockbench\\';
-window.PC_SAIDA = 'C:\\Users\\rafae\\Desktop\\GALETOCRAFT\\modelos\\cocorak\\v20\\saida\\';
+window.PC_BASE = 'C:\\Users\\rafae\\Desktop\\GALETOCRAFT\\modelos\\cocorak\\v60\\blockbench\\';
+window.PC_SAIDA = 'C:\\Users\\rafae\\Desktop\\GALETOCRAFT\\modelos\\cocorak\\v60\\saida\\';
 window.LER = (caminho) => new Promise(res => Blockbench.read([caminho], { readtype: 'text', errorbox: false }, f => res(f[0].content)));
 
 // apaga tudo do projeto aberto e reconstrói as partes pedidas a partir dos scripts

@@ -1,110 +1,126 @@
-// Cocórak — ASAS (parte 4/6). v47: refeitas pelo estudo da ficha DE FRENTE (dono: "ainda é possível melhorar muito
-// essas asas, veja o modelo original de frente e estude ele a fundo").
-//
-// O que a ficha de frente mostra: a asa NÃO é uma placa colada no lado. É uma MASSA grossa de penas que envolve a
-// lateral do corpo redondo e faz o contorno de fora (como um parêntese "( )"): começa no ombro, sob a gola creme,
-// desce até a altura da coxa, ocupa ~1/4 da largura de cada lado, com penas verticais, 1 marca roxa curva perto do
-// ombro e pontas de pena caindo embaixo. De frente: o meio dourado com o redemoinho grande + as 2 asas nas laterais.
-// (Até a v46 a asa era uma placa de 5 de grossura, vista DE QUINA de frente — lia "tira" e o corpo lia bloco maciço.)
-//
-// Regra do Estudo 6: geometria ABERTA (asa em T) e o idle fecha (z ∓88°). Coordenadas da asa aberta:
-// d = distância ao ombro (|x| − ax; fechada vira ALTURA: d 0 = y 38), y = grossura (fechada vira x: y−ay = −4 → x 13,
-// +6 → x 23), z = fundo (frente −z).
-//   ▸ topo  d 0–5   grossura 8 (x 14–22)  z −16 → 4
-//   ▸ meio  d 5–13  grossura 10 (x 13–23) z −19,6 → 6   (a frente meio u à frente da barriga: sem plano coincidente)
-//   ▸ baixo d 13–17 grossura 8 (x 14–22)  z −18 → 4     (termina em y 21, acima da coxa)
-//   ▸ 2 franjas em plano (frente e fora) com pontas de 4 u caindo sobre a coxa.
+// Cocórak v80 — ASAS (23/11, refeitas). Dono: "está difícil de ver elas de frente; na imagem original elas fazem um
+// formato de C, vêm um pouco da parte da frente do ombro descendo em C pelo torso". Depois: "ainda parece uma extensão
+// do tronco dele, pode fazer ela começar mais alto e terminar mais baixo".
+// Medido na ficha (grade em unidades, as 4 vistas — revisao/asas_analise.png):
+// - FRENTE: crescente "(" colado no corpo — beira de dentro |x| 14 → 17 → 15, beira de fora 20 → 27 → 20; até 10 u para
+//   fora da barriga (±17): é por isso que se vê de frente.
+// - PERFIL: folha grande no lado do corpo; a beira da frente é um C e as pontas varrem para trás e para baixo.
+// - COSTAS: o mesmo crescente; 3/4 da arte: abraça a barriga redonda, pontas para baixo e para trás.
+// Construção (Estudo 12b: massa fofa = corrente de caixas que gira): 3 elos por asa, cada um no seu osso, em T na
+// geometria; o idle fecha a corrente em C — o ombro em pé e fino colado no corpo, o meio abre 4° para fora (a barriga
+// da asa, até ±26) e a ponta volta 25° para dentro, junto da coxa, varrendo 22° para trás.
+// Para não ler "extensão do tronco" (Snorlax: os MEMBROS fazem a silhueta): a asa passa do tronco em cima e embaixo —
+// nasce em y 41 (junto da juba, acima do peito) e as primárias descem até y ~8 (abaixo da barriga, y 13) —, tem beira
+// escura onde encosta no corpo e na beira da frente (separa da barriga sem contorno preto) e as pontas das penas são
+// creme claro como na ficha. Pintura = ficha projetada.
 window.PARTE_asas = () => {
-  const { G, C, tom, X } = PC, K = window.K;
-  G("cocorak", null, [0, 0, 0]);
-  G("corpo", "cocorak", K.PIV.corpo);
-  const [ax, ay, az] = K.PIV.asa;
-  // traço por pontos com raio variável (a, b, r) → dentro?
-  const traco = (P) => (a, b) => {
-    for (let k = 0; k + 1 < P.length; k++) {
-      const [pa, pb, pr] = P[k], [qa, qb, qr] = P[k + 1], da = qa - pa, db = qb - pb;
-      const t = Math.max(0, Math.min(1, ((a - pa) * da + (b - pb) * db) / (da * da + db * db)));
-      if (Math.hypot(a - pa - t * da, b - pb - t * db) <= pr + t * (qr - pr)) return true;
-    }
-    return false;
+  const { G, C, tom } = PC, K = window.K;
+  // [osso, comprimento (vira altura), espessura (vira largura para fora), z0, fundo, sobreposição na junta]
+  // o ombro nasce na FRENTE do ombro (z −10, junto da juba); o meio recua para −6 e a ponta para −2 e varre para trás
+  // bate de frente com a ficha (23/11): o ombro estava largo e quadrado (±25 já em y 42, "ombreira"); na ficha a asa é
+  // ESTREITA no ombro (±20), alarga até ±27 no meio e volta — o ombro agora é fino (6) e desce 20° para fora
+  // 2º bate de frente: inclinado 20° para fora o ombro abria um VÃO contra o corpo (de frente lia braço dobrado de
+  // "fortão"); agora o ombro fica em pé e fino (5,5, colado no corpo), e o meio sobe 4 u por trás dele (sobreposição)
+  // e abre a barriga da asa até ±26 — o degrau em y ~38 é o mesmo alargamento rápido que a ficha tem debaixo da juba
+  // dono (23/11): "as asas estão flutuando um pouco; deixe levemente à frente do peitoral; estão muito largas" — a face
+  // de dentro ficava AO LADO do peito (|x| 15,5 contra ±15) e a frente 3–7 u atrás dele. Agora a asa nasce DENTRO do
+  // corpo (|x| 13, encaixada no peito), a frente vem 1 u à frente do peitoral (ombro z −14, meio −13,5: cobre a quina
+  // do peito, como na ficha de frente) e a barriga da asa vai só até ±22 (era ±26)
+  // (antes: a ponta voltava para dentro em |x| 9–15 e atravessava a perna; foi para trás da coxa, z 5–19)
+  // dono (23/11): "na imagem 2d a asa é mais GROSSA EMBAIXO e afina em cima junto aos ombros, já na 3d é o contrário".
+  // Medido: o ombro tinha 21 de fundo e o meio 30 (topo largo) e a ponta só 14, voltando para dentro (fundo fino). Na
+  // ficha a asa é uma GOTA pendurada: estreita no ombro (debaixo da juba) e cheia embaixo, onde estão as primárias.
+  // Agora cresce de cima para baixo nas duas vistas: espessura 5 → 8 → 9,5 (de frente) e fundo 12 → 26 → 28 (de
+  // perfil). O meio abre 18° para fora e a ponta fica quase em pé POR FORA da coxa (face de dentro em |x| ~17,
+  // encostada nela): a parte mais cheia da asa embaixo, sem atravessar a perna. O ombro segue na frente do ombro (z −14).
+  // dono (23/11): "ficou parecendo BRAÇOS, asas têm que ser mais finas". Espessura de 5–9,5 para fora + corrente dobrada
+  // (cotovelo) = braço. Agora a asa é FINA e DEITADA no lado do corpo (Cobblemon: asa dobrada = caixa fina rente ao
+  // corpo): 2,5 → 3,5 → 4,5 para fora (cresce para baixo), os 3 elos em pé, cada um com a face de dentro rente à
+  // superfície do corpo naquela altura (dy: o peito é ±15, a barriga e a coxa ±17). A gota fica de PERFIL: fundo
+  // 12 → 24 → 24 (estreita no ombro, cheia embaixo).
+  // [osso, comprimento, espessura, z0, fundo, sobreposição, dy (desvio para fora da face de dentro)]
+  // (dono: "sim, faça isso" — a barriga da asa (meio) 1,5 u mais larga, 3,5 → 5, para ter presença de frente)
+  // dono (23/11): "essa PÁ no final da ponta das asas está feia, e pode engrossar elas bem levemente". O elo de baixo
+  // era um bloco retangular de 24 de fundo saindo embaixo (lia pá). Agora: ombro 3 e meio 5,5 de espessura (mais
+  // grossos de leve), o meio desce até y 18, e a ponta da asa são as PRIMÁRIAS — um leque de 5 penas compridas e
+  // pontudas que varrem para baixo e para trás (ficha de perfil), em plano no osso da ponta (balança no idle); o idle abre
+  // o leque 10° para fora atrás (rx 10): de quina sumia de frente; com 15° lia vassoura.
+  // asas ABERTAS (dono, 23/11: "me mostre com as asas abertas como no Cobblemon" → "faça"): o desvio dy do meio (+2, para
+  // encostar no corpo fechada) virava um degrau de 2 u com a asa aberta. Agora os elos são alinhados na peça (dy 0) e a
+  // asa encosta no corpo pela POSE (idle/walk: o meio abre 10° para fora); aberta (briga) é uma asa contínua.
+  const SEG = [["", 9, 3, -14, 19, 0, 0], ["meio", 14, 5.5, -12, 24, 3, 0]];   // ombro até z 5 (era −2): de perfil o dente atrás do ombro caiu de 14 para 7
+  const Y = 41, X0 = 14.5, ZP = 0;   // ombro (pivô) rente ao peito (±15)
+  // beira da asa (na coordenada da face, geometria em T: espessura em y, de dentro para fora): face de dentro (contra o
+  // corpo) em sombra; de frente e de costas a linha de dentro 1,5 tom mais escura
+  const borda = (f, i, j, w, h) => {
+    if (f === "down") return 1.5;
+    if ((f === "north" || f === "south") && j === h - 1) return 1.5;
+    return 0;
   };
-  // FACE DA FRENTE (d, t: t = 0 na beira de FORA → 10 na de dentro): marca roxa curva perto do ombro, como na ficha
-  // de frente — sai de fora-alto, desce para dentro e termina em gancho
-  // v48: na escala da asa grande (d 0–31, t 0–13)
-  const MARCA_F = [[3, 1.5, 1.3], [6, 3, 1.8], [9.5, 5, 2.0], [13, 7, 1.9], [15.5, 8.2, 1.5], [17, 6.8, 1.2], [16.3, 5.2, 0.9]];
-  const roxoF = K.marca(traco(MARCA_F));
-  // FACE DE FORA (d, z): o redemoinho grande da asa (gancho no alto perto do ombro-frente, traço descendo para trás)
-  const SW = [[24, 6, 1.4], [21, 3, 2.0], [18, 0, 2.5], [15, -3, 2.8], [12, -6, 2.8]];   // v48: escala da asa grande
-  for (let k = 0; k <= 9; k++) { const a = (-30 - k * 30) * Math.PI / 180, r = 5.5 - k * 0.38; SW.push([8.5 + r * Math.cos(a), -10 - r * Math.sin(a), 2.7 - k * 0.14]); }
-  const roxoL = K.marca(traco(SW));
-  const luz = (d) => 0.8 + Math.max(0, Math.min(31, d)) / 31 * 1.4;
-  // v49 — dono: "deixe mais parecido com asas, está parecendo braços". Listras verticais liam MANGA; asa = FILEIRAS de
-  // penas pontudas que se sobrepõem para baixo (ficha). Fileira de 6 u, penas de 5 u desencontradas; a ponta da pena
-  // de cima (V para baixo) 1 tom mais clara e logo abaixo 1 tom de sombra — tons inteiros, sem pontilhado nem contorno.
-  const penaV = (v, d, u) => {
-    const L = 6, W = 5, k = Math.floor(d / L), dd = d - k * L;
-    if (k < 1) return v;
-    const c = ((u + (k % 2) * W / 2) % W + W) % W, fundo = 2.4 * (1 - Math.abs(c + 0.5 - W / 2) / (W / 2));
-    if (dd < fundo) return v - 0.9;
-    if (dd < fundo + 1) return v + 0.9;
-    return v;
-  };   // claro no ombro → mais escuro embaixo (estudo 2: ~10 %)
+  // pontas das penas da beira de trás (Estudo 7/12b: plano só no contorno): dente de serra; raiz dourada, ponta creme
+  const serra = (u, alt, P, H) => { const k = (((u - 0.3) % P) + P) % P / P; return alt <= H * Math.pow(k, 0.8) + 0.3; };
+  const cor = (alt, H) => alt > H - 1.5 ? tom("kcreme", 1) : alt > H - 3 ? tom("kouro", 1) : tom("kouro", 2);
+  // primárias: [centro em z na raiz, comprimento]
+  // (1ª versão: raiz em z −6..24, atrás do meio (−12..12), e penas finas com vão = leque descolado e ancinho) — agora a
+  // raiz cobre o fundo do meio, as penas são largas e se sobrepõem na raiz, separando só nas pontas; a do meio é a maior
+  const PRIM = [[-9, 10], [-4.5, 12.5], [0, 14], [4.5, 13.5], [9, 11]], ZP0 = -12, ZPD = 32, DESCE = 14, CORRE = 0.5, LARG = 3.2;
+  // primárias: [centro em z na raiz, comprimento]; cada pena afina até a ponta e corre 0,75 para trás a cada 1 que desce
   for (const [s, l] of [[-1, "d"], [1, "e"]]) {
-    const osso = `asa_${l}`;
-    G(osso, "corpo", [s * ax, ay, az]);
-    const massa = (de, tam) => (f, i, j, w, h) => {
-      if (f === "north") {                           // FRENTE (fechada): i = comprimento, j = grossura (0 = fora)
-        const d = Math.abs(de[0] + i + 0.5) - ax, t = j + (ay + 8 - (de[1] + tam[1]));
-        const r = roxoF(d, t); if (r) return r;
-        return tom("kouro", Math.max(0, Math.min(4, Math.round(penaV(luz(d) - 0.8 + (t < 1.5 ? 0.5 : 0), d, t)))));
+    let x = X0, pai = "corpo", dyM = 0, TM = 0;
+    for (const [nome, L, T, z0, D, sob, dy] of SEG) {
+      const osso = nome ? `asa_${l}_${nome}` : `asa_${l}`;
+      G(osso, pai, [s * x, Y, ZP]);
+      const x0 = x - sob, comp = L + sob, ax = s > 0 ? x0 : -(x0 + comp);
+      // penas em camadas pintadas (K.penasTom): cobertas 8 × 10, só a linha de sombra em V debaixo de cada ponta
+      K.CP(osso, [ax, Y + dy, z0], [comp, T, D], { borda, tom: K.penasTom({ y0: 42, fl: 10, fw: 8 }), volume: K.OVO_CORPO }, { nome: osso });
+      // PLUMAGEM DA BEIRA DE FORA (dono, 23/11: "faça a plumagem, bem feita"): na ficha de frente a beira de fora da asa
+      // termina em pontas de pena apontando para baixo. Plano RENTE à face da frente do elo do meio (nunca no meio da
+      // espessura: lá ele aparecia de quina, de perfil, como risco claro), passando 3 u da face de fora; dente de serra
+      // que sobe para o fim do elo e cai seco; raiz dourada, ponta creme, no volume do corpo
+      if (nome === "meio") {
+        const pfora = K.proj({ so: ["kouro", "kcreme"], rampa: "kouro", base: 1.5, volume: K.OVO_CORPO });
+        const deP = [ax, Y + dy + T - 0.5, z0 - 0.05], tamP = [comp, 5, 0];
+        const cp = C(osso, deP, tamP, (f, i, j, w, h) => {
+          const u = s > 0 ? i + 0.5 : w - i - 0.5, alt = h - j - 0.5;
+          // poucas penas grandes (ficha: ~4 por lado): passo 6,5, 4,3 de altura (passo 4,6 lia franja desgrenhada)
+          if (u < 2 || !serra(u - 2, alt, 6.5, 4.3)) return null;
+          return alt > 3.2 ? tom("kouro", 0) : pfora(f, i, j, w, h);   // ponta no dourado mais claro (creme lia fio claro de quina, de perfil)
+        }, { nome: `${osso}_penas_fora` });
+        pfora.cubo = cp; pfora.de = deP; pfora.tam = tamP;
       }
-      if (f === "up") {                              // FORA (fechada): i = comprimento (espelhado), j = fundo
-        const d = Math.abs(de[0] + (w - 1 - i) + 0.5) - ax, z = de[2] + j + 0.5;
-        const r = roxoL(d, z); if (r) return r;
-        return tom("kouro", Math.max(0, Math.min(4, Math.round(penaV(luz(d) - 0.2, d, z + 40)))));
+      // beira de TRÁS (lê de perfil e no 3/4): plano deitado no T (em pé na pose, paralelo ao lado do corpo), no meio
+      // da espessura, 4 u atrás da face de trás
+      C(osso, [ax, Y + dy + T / 2, z0 + D - 0.5], [comp, 0, 4.5], (f, i, j, w, h) => {
+        const u = s > 0 ? i + 0.5 : w - i - 0.5, alt = j + 0.5;
+        return serra(u + alt * 0.5, alt, 4, 4) ? cor(alt, 4) : null;
+      }, { nome: `${osso}_tras` });
+      x += L; pai = osso; dyM = dy; TM = T;
+    }
+    // PRIMÁRIAS (leque no osso da ponta, na ponta do meio). Fechada a asa, o leque fica RECOLHIDO (escala 0 no idle e no
+    // walk — o dono mandou tirar as "penas sobrando embaixo"); na briga a asa abre e o leque se espalha na ponta, como as
+    // primárias das aves do Cobblemon: envergadura ~1,6 × a largura do corpo. Plano deitado no T, no meio da espessura do
+    // meio, 1,5 u por dentro dele e 14 além; 5 penas largas que afinam e correm 0,5 para trás a cada 1 que avançam
+    const osso = `asa_${l}_ponta`;
+    G(osso, pai, [s * x, Y, ZP]);
+    // dono: "as plumas estão flutuando" — o leque ficava no MEIO da espessura do meio (5,5): visto de cima, de lado ou
+    // por baixo era uma folha solta, 2,75 u abaixo da face da asa, e na briga ainda batia defasado e descia mais que a asa.
+    // Agora o leque fica RENTE à face de cima da asa aberta (a face de fora quando fechada), com a raiz 4 u para dentro
+    // do meio, e não bate sozinho: segue a asa (a face de cima da asa continua no leque sem degrau)
+    C(osso, [s > 0 ? x - 4 : -(x + DESCE), Y + dyM + TM - 0.05, ZP0], [DESCE + 4, 0, ZPD], (f, i, j, w, h) => {
+      // (dono: "inverta o leque literalmente, a parte reta nas asas e a parte afiada para fora": na face de cima deste
+      // plano o i corre ao contrário do x da peça — a raiz reta saía na PONTA e as pontas afiadas encostavam na asa, por
+      // isso o leque parecia solto. Agora a raiz reta fica presa na asa e as pontas apontam para fora)
+      const desce = (s > 0 ? w - i - 0.5 : i + 0.5) - 4, z = ZP0 + j + 0.5;
+      if (desce < 0.6) return z <= 12 ? tom("kouro", 2) : null;      // raiz presa no fim do meio (fundo do meio: z −12..12)
+      for (const [zc, Lk] of PRIM) {
+        if (desce > Lk) continue;
+        const c = zc + CORRE * desce, hw = LARG * Math.pow(Math.max(0, 1 - desce / Lk), 0.6);
+        if (Math.abs(z - c) > hw) continue;
+        if (desce > Lk - 2.5) return tom("kcreme", 1);                          // ponta clara
+        return tom("kouro", z < c ? 1 : 2);                                     // metade da frente pega luz
       }
-      if (f === "south") return PC.sv("kouro", luz(Math.abs(de[0] + (w - 1 - i) + 0.5) - ax) + 0.8, i, j);
-      if (f === "down") return tom("kouro", 3);
-      return tom("kouro", 2);
-    };
-    const M = (nome, d0, d1, y0, y1, z0, z1) => {
-      const de = [X(s, ax + d0, ax + d1)[0], ay + y0, z0], tam = [d1 - d0, y1 - y0, z1 - z0];
-      C(osso, de, tam, massa(de, tam), { nome: `asa_${l}_${nome}` });
-    };
-    // v48 — dono: "as asas começam no topo dos ombros e descem até o final das coxas [...] essas asas minúsculas
-    // ridículas". Asa GRANDE, do topo do ombro (y 43) ao fim da coxa (y 12), em crescente (estreita no ombro, larga no
-    // meio), cobrindo a lateral do corpo inteira, da frente da barriga até as costas:
-    M("topo", 0, 6, -3, 6, -14, 4);          // y 43–37, x 14–23 (v49: sem o degrau de ombreira)
-    M("alto", 6, 14, -4, 7, -19, 8);         // y 37–29, x 13–24
-    M("meio", 14, 24, -5, 8, -20.6, 10);     // y 29–19, x 12–25 (frente meio u à frente da barriga caída, z −20)
-    M("baixo", 24, 31, -4, 7, -16, 11);      // y 19–12, x 13–24; v49: puxa 2–3 u para TRÁS (asa dobrada aponta para a cauda)
-    // franjas: pontas em V de 4 u caindo da beira de baixo (raiz 1 tom mais escura, ponta clara; sem contorno)
-    const ponta = (n, largura, comp) => (u, d) => {
-      const p = ((u / (largura / n)) % 1 + 1) % 1, dente = 1 - Math.abs(2 * p - 1);
-      return d < 0.6 + comp * dente;
-    };
-    const pf = ponta(4, 11, 4);
-    const frente = [X(s, ax + 30, ax + 35)[0], ay - 4, -16.1];
-    C(osso, frente, [5, 11, 0], (f, i, j, w, h) => {
-      const d = Math.abs(frente[0] + i + 0.5) - ax - 30;
-      if (!pf(j, d)) return null;
-      return tom("kouro", d > 2.5 ? 1 : d > 1 ? 2 : 3);
-    }, { nome: `asa_${l}_franja_frente` });
-    const pfo = ponta(6, 26, 4);
-    const fora = [X(s, ax + 30, ax + 35)[0], ay + 7.1, -16];
-    C(osso, fora, [5, 0, 27], (f, i, j, w, h) => {
-      const d = Math.abs(fora[0] + (w - 1 - i) + 0.5) - ax - 30;
-      if (!pfo(j, d)) return null;
-      return tom("kouro", d > 2.5 ? 1 : d > 1 ? 2 : 3);
-    }, { nome: `asa_${l}_franja_fora` });
-    // v49 — as RÊMIGES: 3 penas longas saindo por baixo da asa na parte de trás e apontando para a cauda (o que mais
-    // diz "asa" de lado e de 3/4). Plano por fora da asa; raiz 1 tom mais escura, ponta clara, sem contorno.
-    [[1, 12, -35], [5, 14, -48], [9, 13, -62]].forEach(([zc, comp, giro], k) => {   // v49 b: 0–24° desciam até a canela; −35…−62° apontam para a CAUDA (positivo ia para a frente — medido)
-      const w = comp, h = 4, P = new PC.Des(w, h);
-      P.lingua([s > 0 ? w - 0.3 : 0.3, h / 2], [s > 0 ? 0.4 : w - 0.4, h / 2], h * 0.95, { rampa: "kouro", tons: [3, 2, 1, 1], sombra: 1, perfil: "folha" });
-      C(osso, [X(s, ax + 22, ax + 22 + comp)[0], ay + 7.2 + k * 0.1, zc - 2], [comp, 0, 4], P.pintor(),
-        { nome: `asa_${l}_remige_${k}`, rot: [0, giro * s, 0], pivo: [s * (ax + 22), ay + 7.2, zc] });
-    });
+      return null;
+    }, { nome: `${osso}_primarias` });
   }
   return Cube.all.length;
 };

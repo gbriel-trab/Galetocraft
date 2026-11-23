@@ -1,62 +1,31 @@
-// Cocórak v20 — CORPO (parte 1/6). Ficha de frente, em faixas de 4 u: ombros 39–40, barriga 45–48 (a mais larga,
-// y 16–28, contando as asas fechadas), coxas 43. Ovo em 3 caixas com 1 degrau de cada lado (régua: arredondar = 1
-// degrau por caixa, nunca escada de fatias):
-//   corpo_baixo 32 × 10 × 30 (y 10–20) ▸ corpo 38 × 14 × 34 (y 18–32, o mais largo) ▸ corpo_alto 30 × 7 × 27 (y 32–39).
-// PEITILHO: lâmina creme em V na frente do peito (as mechas pontudas da ficha), ponta em y ≈ 24.
-// Roxo do esboço: o redemoinho da barriga (frente) — as listras das costas são da cauda.
+// Cocórak v80 — TRONCO (23/11, refeito com calma, só ele). Dono: "o tronco parece muito curto ainda, está curto e largo".
+// Medido: a largura de frente já batia com a ficha (±24 no meio, ±21 em cima e embaixo); o que lia curto é que na
+// ficha o tronco SOBE SEM QUEBRA até a cabeça (bola dourada + juba creme até y ≈ 45) e no modelo ele parava em y 38,
+// com peças soltas em cima (gola girada, papo, babado, contornos) = remendo.
+// Agora o empilhamento do Snorlax, cada bloco no seu osso, mais estreito e recuado que o de baixo:
+//   base 28 (y 10–15) ▸ barriga 34 (y 13–32) ▸ peito 30 (y 31–40) ▸ gola 24 (y 39–47, parte_juba) ▸ cabeça 16.
+// A pintura é a ficha projetada (o V creme da juba fica PINTADO no peito e na gola, atravessando os blocos).
 window.PARTE_corpo = () => {
-  const { G, C, tom } = PC, K = window.K;
+  const { G } = PC, K = window.K;
   G("cocorak", null, [0, 0, 0]);
-  G("corpo", "cocorak", K.PIV.corpo);
-  // v22 — revisor: o redemoinho lia "rabisco" de traço fino; agora o traço é engrossado 1 px (dilatação)
-  const redemoinho = (x, y) => redemoinhoFino(x, y) || redemoinhoFino(x + 1, y) || redemoinhoFino(x - 1, y) || redemoinhoFino(x, y - 1);   // v37: traço ~4 px
-  // redemoinho tribal da barriga em coordenadas do mundo (x −10..10, y 11..25), 20 × 14
-  const RED = [
-    "......######........",
-    "....##########......",
-    "...###......###.....",
-    "..###........###....",
-    "..##....#####.##....",
-    "..##...##...####....",
-    "..###...............",
-    "...####........###..",
-    ".....###########....",
-    "..........####......",
-    ".........###........",
-    "........###.........",
-    ".......##...........",
-    "....................",
-  ];
-  const redemoinhoFino = (x, y) => {
-    const c = Math.floor((x + 10) * 20 / 20), r = Math.floor((29 - y) * 14 / 15);   // v37 — revisor: 20 × 15 (y 29–14), alto e grosso como na ficha; o gancho fica fora das mechas   // v36: 20 × 16 com o alto por baixo da juba (revisor) escondia o gancho e lia pedaço; inteiro e à mostra, mais largo: 24 × 13 (y 28,5–15,5)
-    return RED[r] && RED[r][c] === "#";
-  };
-  // pintura: penas em fileiras + volume do ovo inteiro (y 8 a 40) + o redemoinho roxo com borda dura na frente
-  const roxo = K.marca(redemoinho);
-  // v23 — revisor: mais contraste de luz: topo claro, barriga em dourado quente (amplitude 1,5 → 2,4 tons)
-  const comRoxo = (de, tam, base) => K.penas("kouro", de, tam, { y0: 6, y1: 40, base: base - 0.1, amp: 2.4, redondo: 18,
-    extra: (f, x, y) => {
-      if (f !== "north") return null;
-      const r = roxo(x, y); if (r) return r;
-      // v46 — dono ("de frente ele tá estranho"): a sombra entre as coxas e as sombras sob a juba liam BARRAS laranja retas — tiradas
-      return null;
-    } });
-  const P = (nome, de, tam, base) => C("corpo", de, tam, comRoxo(de, tam, base), { nome });
-  // v21 — revisor (corpo 3/10) e dono ("muitos blocos empilhados"): as 3 caixas empilhadas (28 → 38 → 32) liam
-  // prateleiras. Agora um OVO como no Cobblemon: uma caixa-núcleo + abaulamentos de 1 degrau NAS FACES (lados,
-  // frente/trás, em cima, embaixo), todos cobrindo a mesma altura — sem degrau de pilha. A parte mais larga fica
-  // embaixo (lados y 12–28), como na ficha.
-  // v22 — revisor (corpo 5): "cantos retos, de lado quase um retângulo". Arredondado em degraus de 2 u (chanfro) nas
-  // arestas verticais E horizontais; barriga mais larga EMBAIXO (40) que em cima (36); costas em curva.
-  P("corpo_nucleo", [-16, 15, -15], [32, 22, 25], 2);   // v33 — dono liberou geometria: o corpo SENTA nas coxas (ficha: barriga termina acima das coxas grandes) y 9 → 15           // y 9–37; v31 — revisor (costas em caixote): as quinas de trás recuam 3 (o meio das costas segue no corpo_frente)
-  P("corpo_lados", [-20, 15, -12], [40, 11, 22], 2);           // barriga: o mais largo (y 15–26); v28 — revisor + medida (de frente 10% largo demais embaixo): a barriga arredonda embaixo, y 12 → 15
-  P("corpo_lados_alto", [-18, 26, -11], [36, 10, 20], 2);      // flanco de cima: 2 u mais estreito
-  P("corpo_frente", [-14, 16, -19], [28, 15, 36], 2);          // v27 — revisor + medida (perfil 28% largo demais em y 8–16): a quina de baixo da frente e de trás sobe 2 (chanfro)          // frente/trás da barriga (y 11–31)
-  P("corpo_frente_alto", [-12, 31, -17], [24, 6, 28], 2);      // peito em cima; v23: as COSTAS recuam 4 u (o dorso desce em rampa para a cauda)
-  P("barriga_caida", [-13, 15, -20], [26, 9, 5], 2);   /* v35: a frente em z −19 ficava no MESMO plano do peito (piscava no jogo): −20 */   // v34 — revisor + perfil (vermelho no peito): o peito recua 2           // v23: a barriga cai para a frente embaixo (2 u, alta: não lê "gaveta")
-  P("corpo_alto", [-12, 37, -12], [24, 3, 18], 1);             // tampa (recuada atrás)
-  P("corpo_baixo", [-11, 12, -12], [22, 3, 22], 2);   // v33: o fundo da barriga entre as coxas             // fundo
-  // v21: o peitilho virou mechas em plano na parte da gola (juba caindo no peito)
+  G("corpo", "cocorak", [0, 16, 0]);
+  const tronco = { so: ["kouro", "kcreme", "kroxo"], volume: K.OVO_CORPO };   // volume pintado: o tronco é UM ovo   // o vermelho da barbela da ficha não vaza para o topo do peito
+  K.CP("corpo", [-14, 10, -11], [28, 5, 24], tronco, { nome: "corpo_base" });       // y 10–15: o fundo da bola afina
+  // (23/11, melhorias por conta própria) a barriga era UM bloco de ±17 de y 13 a 32: o fundo lia caixote no 3/4. Na
+  // ficha a barriga é um ovo que fecha embaixo: 2 degraus — a barriga (y 18–32) e o fundo 1,5 u mais estreito e recuado
+  // em volta (y 12,5–18,5), como o Snorlax (degraus pequenos + pintura atravessando)
+  // (23/11, liberdade do dono) no 3/4 a barriga ainda lia caixa pelas 4 quinas em pé. Seção em CRUZ, como a cauda: o
+  // bloco largo (±17) fica 2 u mais raso na frente e atrás, e um bloco mais estreito (±14,5) dá o fundo todo — cada
+  // quina vira 2 degraus (com o bojo, 3 na frente): de cima a barriga é um octógono, não um retângulo
+  K.CP("corpo", [-17, 18, -13], [34, 14, 26], tronco, { nome: "corpo_barriga" });   // y 18–32, z −13..13
+  K.CP("corpo", [-14.5, 18, -15], [29, 14, 30], tronco, { nome: "corpo_barriga_cruz" });   // z −15..15
+  K.CP("corpo", [-15.5, 12.5, -13.5], [31, 6, 27], tronco, { nome: "corpo_barriga_baixo" });   // y 12,5–18,5
+  // BOJO (23/11): no 3/4 o que lia caixa era a quina vertical da frente da barriga (±17, z −15, y 18–32). A ficha tem a
+  // barriga redonda, mais para a frente no meio: um bloco mais estreito (±13) 1,5 u à frente, na altura do meio (y 19–31)
+  // — a frente vira 2 degraus também vista de cima e de perfil o meio da barriga estufa
+  K.CP("corpo", [-13, 19, -16.5], [26, 12, 10], tronco, { nome: "corpo_bojo" });
+  G("peito", "corpo", [0, 31, 0]);
+  K.CP("peito", [-15, 31, -13], [30, 9, 26], tronco, { nome: "corpo_peito" });      // y 31–40, 2 u para dentro em volta
   return Cube.all.length;
 };
 "ok";

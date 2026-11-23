@@ -1,137 +1,164 @@
-// Cocórak v20 — CABEÇA (parte 2/6): crânio, rosto, bico, barbela, olhos, sobrancelhas e CRISTA.
-// Ficha: cabeça pequena para o corpo (crânio ~0,2 da altura), rosto creme com MÁSCARA ROXA (2 faixas que saem dos olhos
-// para baixo e para fora, como pintura de guerra), olho amarelo bravo, bico amarelo curto em gancho, barbela vermelha
-// em 2 lóbulos, crista vermelha ENORME de 3 lóbulos (o do meio alto e curvando para trás, 2 laterais abertos).
-// Receita de rostos (estudo 4): máscara escura + creme encostado + moldura (crista vermelha em cima, gola creme
-// em volta); olho de 3 × 2 com a pupila do lado de FORA; sobrancelha baixa no canto de dentro (bravo); barbela dos
-// lados, nada solto no meio embaixo do bico.
-// Medidas: crânio 16 × 13 × 14 (y 42–55; era 13 × 11 — "a cabeça me parece pequena"); bico 5 × 4 × 6; crista a partir
-// de y 55 (lóbulos mais baixos para o topo não passar de ~70).
+// Cocórak v80 — CABEÇA (23/11, refeita). Dono: "ele é um galo primeiramente, essa cabeça quadrada não combina muito bem
+// com ele, a cabeça dele sobe afinando, ele tem uma leve bochecha também, e as marcações azuis estão formando um
+// sorriso estranho nele". Depois, sobre o capuz de placas em triângulo (2 placas a 45° da gola até a crista): "esquece
+// esse formato de triângulo, está assombroso" — saiu inteiro (placas, pontas, nuca).
+// Agora: cabeça COMPACTA de galo em 3 blocos que afinam de leve para cima (Snorlax: degrau = linha de luz):
+//   BOCHECHA 19 (y 42–48, a mais larga: a "leve bochecha") ▸ ROSTO 15 (y 47–53) ▸ TOPO 11 (y 53–55, raiz da crista).
+// Medido na ficha (grade em unidades): olho colado no bico (|x| 1,5–3,5, y 48–49,5); sobrancelha brava em V que se
+// encontra em cima do bico e sobe para fora; raiz vermelha da crista entre elas; a marca roxa CONTORNA o canto de fora
+// do olho e DESCE pela beira da bochecha, levemente para fora — nunca vira para o bico (era isso o "sorriso"); de
+// perfil o olho fica logo atrás da base do bico e a marca corre para trás e para baixo, com a cunha de cima subindo
+// para a nuca. Pintura em coordenadas do mundo (atravessa os blocos sem emenda): rosto à mão, o resto creme da ficha.
 window.PARTE_cabeca = () => {
   const { G, C, tom } = PC, K = window.K;
-  const q = v => Math.max(0, Math.min(4, Math.round(v)));
-  G("cocorak", null, [0, 0, 0]);
-  G("corpo", "cocorak", K.PIV.corpo);
-  G("pescoco", "corpo", K.PIV.pescoco);
-  G("cabeca", "pescoco", K.PIV.cabeca);
-  // pescoço escondido dentro da gola (liga a cabeça ao corpo)
-  C("pescoco", [-7, 35, -15], [14, 9, 12], K.liso("kcreme", 2), { nome: "pescoco" });
-  // CRÂNIO: frente creme com a máscara roxa; lados creme na frente e dourado atrás; topo dourado
-  // pintura (fase 2): mapa da frente no tamanho do crânio novo (16 × 13). Máscara roxa em faixa diagonal saindo do olho
-  // para baixo e para fora (P = borda escura, p = roxo), creme encostado (c), sombra do queixo (d), topo dourado (o)
-  // v21 — pelo detalhe "OLHAR" da ficha: máscara roxa contornando o olho por FORA e descendo pela bochecha de trás
-  // (P = roxo escuro junto do olho, p = roxo), SOBRANCELHA creme clara pintada (b), descendo para o lado do bico
-  // (cara brava), creme na bochecha de dentro (c), queixo em sombra (d), topo dourado (o). Simétrico.
-  // v28 — revisor ("máscara fina e plana") conferido com a ficha de FRENTE e 3/4: a faixa roxa sai do canto de fora do
-  // olho e DESCE pela bochecha em cunha (não sobe para a testa, como ele sugeriu: a ficha não mostra); a cabeça inteira
-  // é CREME na ficha (topo e lados; o dourado é do corpo)
-  const MASC = [
-    "bbbbbbbbbbbbbbbb",
-    "cccccccccccccccc",
-    "pbbbccccccccbbbp",
-    "ppPbbbccccbbbPpp",
-    "pPPPPPbccbPPPPPp",
-    "pPPPPPPccPPPPPPp",
-    "ppccccccccccccpp",
-    "pPPPPPccccPPPPPp",
-    "ppPPPPccccPPPPpp",
-    "pppPPccccccPPppp",
-    "ppPccccccccccPpp",
-    "ppccccccccccccpp",
-    "dddddddddddddddd"
-  ];   // v29 — revisor + recorte "OLHAR": MANCHA roxa larga logo abaixo do olho (1 px de creme entre os dois), ligada à faixa que desce
-  const LADO = [                      // lado 14 (frente → trás) × 13: cunha roxa descendo do olho para trás (ficha 3/4)
-    "bbbbbbbbbbbbbb",
-    "bbcccccccccccc",
-    "bbbccccccccccc",
-    "PPPpcccccccccc",
-    "PPPPpccccccccc",
-    "pPPPPpcccccccc",
-    "cpPPPPpccccccc",
-    "ccpPPPPpbbbbuc",
-    "cccpPPPPcbbbbu",
-    "ccccpPPPpcbbbu",
-    "cccccpPPpcbbuc",
-    "ccccccpPpccbuc",
-    "ddddddddpddddd"
-  ];   // v32 — revisor + "OLHAR": tufos creme claros (b) com contorno (u) na bochecha, atrás da faixa roxa
-  const cores = { u: ["kcreme", 3], c: ["kcreme", 1], b: ["kcreme", 0], d: ["kcreme", 3], o: ["kouro", 2], p: ["kroxo", 2], P: ["kroxo", 3] };
-  const cranio = (f, i, j, w, h) => {
-    if (f === "north") return K.mapa(MASC, cores)(f, i, j, w, h);
-    if (f === "east" || f === "west") {
-      const c = f === "east" ? w - 1 - i : i;          // c = 0 na frente (conferido na vista de lado)
-      const L = LADO[Math.floor(j * LADO.length / h)] || "";
-      const ch = L[Math.min(L.length - 1, Math.floor(c * L.length / w))];
-      if (ch === "c" && c > w * 0.55) return PC.sv("kcreme", 1.2 + j / h * 1.4, i, j, 2);   // nuca creme com volume
-      return tom(...(cores[ch] || cores.o));
+  G("cabeca", "pescoco", [0, 46, -4]);
+  const COR = {
+    V: ["kverm", 1], v: ["kverm", 2], B: ["kcreme", 0], b: ["kcreme", 1], c: ["kcreme", 2], s: ["kcreme", 3],
+    L: ["kescuro", 2], P: ["kescuro", 4], Y: ["kamarelo", 0], y: ["kamarelo", 1], o: ["kamarelo", 3],
+    R: ["kroxo", 2], r: ["kroxo", 3],
+  };
+  // DE FRENTE: linha = y (de 54 a 43), coluna = |x| arredondado (0 = meio). "." = creme da ficha.
+  // marca: cunha de 2 px colada no canto de fora do olho (y 48–50), afina para 1 px e desce pela beira da bochecha
+  // (|x| 6 → 7) até y 43 — "lágrima de guerra", não colchete nem sorriso
+  const FRENTE = {
+    54: "VVbbbb",
+    53: "VVVbbb",
+    52: "VVVbBBbb",
+    51: "VVBBBBbb",
+    50: "VbbLLRRR",
+    49: "..LPYRRR",
+    48: "..coyrRR",
+    47: "..cbcbRRR",
+    46: "..cbbccRRb",
+    45: "..cbbccRRb",
+    44: "..ccccccRR",
+    43: "..ccccccRr",
+    42: "..sssssssr",
+  };
+  // DE LADO: linha = y, coluna = t (unidades atrás da frente do rosto, z = −10,5). Olho na quina da frente, sobrancelha
+  // por cima; a marca sai de trás do olho: a cunha de cima sobe para a nuca e a faixa desce para trás pela bochecha
+  const LADO = {
+    52: "bbbbRRR",
+    51: "BBbRRR",
+    50: "LLRRR",
+    49: "PYRR",
+    48: "yyrRR",
+    47: "cccRR",
+    46: "cbbRRR",
+    45: "cbbbRR",
+    44: "cbbbRRR",
+    43: "cccccRR",
+    42: "ssssssr",
+  };
+  const pinta = (vista, X, Y, Z, f) => {
+    const row = Math.floor(Y);
+    let k;
+    if (vista === "frente" && f === "north") { const l = FRENTE[row]; k = l && l[Math.round(Math.abs(X) - 0.01)]; }
+    else if (vista === "perfil" && (f === "east" || f === "west")) { const l = LADO[row]; k = l && l[Math.floor(Z + 10.5)]; }
+    return k && k !== "." ? COR[k] : undefined;
+  };
+  // o resto é o creme da ficha (rosto centrado em x 1,5: espelho do lado esquerdo; de perfil 7,5 atrás e 1,5 acima)
+  const base = { pinta, espelho: 1.5, desloca: { frente: [0, 0, 0], perfil: [0, 1.5, 7.5], costas: [0, 0, 0] }, rampa: "kcreme", volume: K.OVO_CABECA };
+  // BOCHECHA 19 × 6 × 10 (y 42–48), 0,5 atrás da frente do rosto: a massa de penas creme em volta da cara (na ficha o
+  // creme das bochechas vai a ±9,5) — a mais larga; a marca desce pela beira
+  K.CP("cabeca", [-9.5, 42, -10], [19, 6, 10], { ...base, so: ["kcreme"], luzExtra: { down: 0.6 } }, { nome: "bochecha" });
+  // ROSTO 15 × 6 × 9,5 (y 47–53): olhos, sobrancelha, raiz da crista; nuca dourada atrás
+  K.CP("cabeca", [-7.5, 47, -10.5], [15, 6, 9.5], { ...base, so: ["kcreme", "kverm", "kouro"] }, { nome: "rosto" });
+  // TOPO 11 × 2 × 7,5 (y 53–55), 1 u atrás da frente: a cabeça afina para a crista
+  K.CP("cabeca", [-5.5, 53, -9.5], [11, 2, 7.5], { ...base, so: ["kcreme", "kverm"] }, { nome: "topo" });
+  // PENAS DA BOCHECHA (dono, 23/11: "essas penas soltas ao lado do rosto não deveriam estar coladas nele? e apontadas
+  // levemente para trás"). Antes: plano solto 4 u atrás da cara, no pescoço, apontando reto para o lado. Agora cada lado
+  // é um plano PRESO na lateral da bochecha (a raiz entra 1,5 u na cabeça), no osso da cabeça (vira com ela), e girado
+  // para TRÁS: de frente os tufos saem ao lado do rosto, de perfil varrem para trás por cima da juba (ficha de perfil).
+  // 3 tufos grandes que nascem de uma base cheia; raiz no creme da cara, ponta mais clara, beira de baixo mais escura.
+  const triP = (P, A, B, Cc) => {
+    const d = (p, q, r) => (p[0] - r[0]) * (q[1] - r[1]) - (q[0] - r[0]) * (p[1] - r[1]);
+    const d1 = d(P, A, B), d2 = d(P, B, Cc), d3 = d(P, Cc, A);
+    return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0));
+  };
+  // (u = para fora a partir da raiz, v = y)
+  // (2ª, dono: "deixe mais apontado para trás, ficou parecendo brânquias de axolote": 3 tufos em leque — para cima, para
+  // fora e para baixo — liam brânquia) agora os 3 tufos apontam JUNTOS para trás e levemente para baixo, penteados
+  const TUF = [
+    [[0, 55.5], [0, 51.5], [11, 52.5]],       // de cima, atrás do olho
+    [[0, 52.5], [0, 48], [13, 48.5]],         // do meio, o mais comprido
+    [[0, 49], [0, 44.5], [11.5, 44]],         // de baixo
+    [[0, 55.5], [0, 44.5], [4.5, 45]],        // base cheia (metade de baixo)
+    [[0, 55.5], [4.5, 54], [4.5, 45]],        // base cheia (metade de cima)
+  ];
+  const penaBoch = (u, v) => {
+    for (const [A, B, T] of TUF) {
+      if (!triP([u, v], A, B, T)) continue;
+      const bx = (A[0] + B[0]) / 2, by = (A[1] + B[1]) / 2, L2 = (T[0] - bx) ** 2 + (T[1] - by) ** 2;
+      const along = ((u - bx) * (T[0] - bx) + (v - by) * (T[1] - by)) / L2;
+      const lo = A[1] < B[1] ? A : B, ex = T[0] - lo[0], ey = T[1] - lo[1];
+      const dist = Math.abs((u - lo[0]) * ey - (v - lo[1]) * ex) / Math.hypot(ex, ey);
+      return dist < 0.9 && A[0] === B[0] && T[0] > 4.5 ? 2.3 : along > 0.6 ? 0.3 : 1;
     }
-    if (f === "up") return tom("kcreme", 0);   // v38 — revisor: topo 1 tom mais claro que a juba
-    if (f === "down") return tom("kcreme", 3);
-    return tom("kcreme", 2);
+    return null;
   };
-  C("cabeca", [-8, 42, -19], [16, 13, 14], cranio, { nome: "cabeca" });   // v20 i — dono: "a cabeça me parece pequena"; ficha: rosto ~16 × 13
-  // OLHOS: 3 × 2 amarelos com a pupila do lado de fora; pálpebra (osso próprio, para piscar) atrás
-  G("palpebras", "cabeca", [0, 50, -19]);
-  for (const s of [-1, 1]) {
-    const olho = (f, i, j, w, h) => {
-      const c = s > 0 ? i : w - 1 - i;                      // c = 0 do lado do bico, 3 = de fora
-      const M = ["YYDW", "yyDy"];   // v40 — revisor: 1 px de brilho (W) junto da pupila                           // v21: pupila em FENDA vertical (ficha "OLHAR"); Y claro, y âmbar
-      const ch = (M[j] || "")[c];
-      return ch === "W" ? tom("kcreme", 0) : ch === "Y" ? tom("kamarelo", 1) : ch === "y" ? tom("kamarelo", 3) : ch === "D" ? tom("kescuro", 2) : tom("kescuro", 4);
-    };
-    C("cabeca", [s > 0 ? 2 : -6, 49, -19.05], [4, 2, 0], olho, { nome: `olho_${s > 0 ? "e" : "d"}` });   // v20 i: 4 × 2 no rosto maior
-    C("palpebras", [s > 0 ? 2 : -6, 49, -18.9], [4, 2, 0], () => tom("kroxo", 3), { nome: `palpebra_${s > 0 ? "e" : "d"}` });
-    // v21: a sobrancelha em cubo lia "barra cinza solta" (revisor); agora é pintada no rosto (b no mapa)
+  // 1ª: raiz em z −6 e 32° para trás → o tufo entrava na gola (|x| 12, z −6 a 3) e sumia quase inteiro. Agora a raiz
+  // fica 2,5 u mais à frente na bochecha (z −8,5) e abre só 22°: o tufo passa À FRENTE da gola e só a ponta vai por cima
+  // deitadas 62° para trás, quase rentes à lateral da cabeça; raiz em |x| 7 (dentro do rosto, 7,5, e da bochecha, 9,5)
+  const RAIZ = 7, ABRE = 62, ZR = -7.5;
+  for (const s of [1, -1]) {
+    const L = 14, de = [s > 0 ? RAIZ : -RAIZ - L, 43, ZR], tam = [L, 14, 0];
+    C("cabeca", de, tam, (f, i, j, w, h) => {
+      const x = de[0] + i + 0.5, y = de[1] + tam[1] - j - 0.5, u = s > 0 ? x - RAIZ : -RAIZ - x;
+      const t = penaBoch(u, y);
+      return t === null ? null : tom("kcreme", t);
+    }, { nome: `penas_bochecha_${s > 0 ? "e" : "d"}`, rot: [0, -s * ABRE, 0], pivo: [s * RAIZ, 46, ZR] });
   }
-  // v29 — revisor + "OLHAR": penas creme em ponta sobre a sobrancelha, saindo para trás dos lados da cabeça (plano de
-  // lado, raiz na frente, ponta para trás e um pouco para fora/cima)
-  if (false) for (const s of [-1, 1]) {   // v44: sem as penas da sobrancelha (a sobrancelha é pintada)
-    const P = new PC.Des(7, 3);
-    P.lingua([6.7, 1.6], [0.4, 0.8], 2.8, { rampa: "kcreme", tons: [2, 1, 0, 0], sombra: 1, perfil: "folha" });
-    C("cabeca", [s * 8.1, 51.5, -18], [0, 3, 7], P.pintor(), { nome: `pena_sobrancelha_${s > 0 ? "e" : "d"}`, rot: [-15, 20 * s, 0], pivo: [s * 8.1, 53, -18] });
+  // SOBRANCELHAS (dono: "acima dos olhos tem uma leve sobrancelha e já sobe para a crista"): peça creme clara em ângulo
+  // BRAVO (ponta de dentro baixa, encontra a outra em cima do bico; sobe 17° para fora), 0,7 à frente do rosto — lê de
+  // frente, de perfil (aba sobre o olho) e no 3/4; osso próprio para a expressão na Rinha
+  G("sobrancelhas", "cabeca", [0, 50.5, -10.5]);
+  for (const s of [1, -1]) {
+    C("sobrancelhas", [s > 0 ? 0.5 : -7, 50, -11.2], [6.5, 1.5, 1.7], (f, i, j, w, h) =>
+      f === "down" ? tom("kcreme", 3) : f === "up" ? tom("kcreme", 0) : tom("kcreme", j === 0 ? 0 : 1),
+      { nome: `sobrancelha_${s > 0 ? "e" : "d"}`, rot: [0, 0, -s * 17], pivo: [s * 0.5, 50.2, -10.5] });
   }
-  // BICO amarelo curto + gancho; maxila embaixo
-  G("bico", "cabeca", [0, 47, -19]);
-  // v40 — revisor: bico em 2 tons (topo claro, base escura) e 1 px escuro na linha da boca (embaixo, nos lados e na frente)
-  C("bico", [-2.5, 45, -25], [5, 4, 6], (f, i, j, w, h) => f === "up" ? tom("kamarelo", 0) : f === "down" ? tom("kamarelo", 3) : j >= h - 1 ? tom("kmarrom", 4) : tom("kamarelo", j < h / 2 ? 1 : 2), { nome: "bico" });
-  C("bico", [-1.5, 43.5, -25.5], [3, 2, 2], K.liso("kamarelo", 3), { nome: "bico_gancho", rot: [30, 0, 0], pivo: [0, 45, -25] });
-  G("maxila", "cabeca", [0, 45, -19]);
-  C("maxila", [-2, 44, -23], [4, 1, 4], K.liso("kamarelo", 3), { nome: "maxila" });
-  // BARBELA: 2 lóbulos vermelhos DOS LADOS, embaixo do bico
-  G("barbela", "cabeca", [0, 44, -20]);
-  for (const s of [-1, 1])
-    C("barbela", [s > 0 ? 0.6 : -3.6, 39.5, -21.5], [3, 5, 2], K.liso("kverm", 2), { nome: `barbela_${s > 0 ? "e" : "d"}`, rot: [0, 0, 10 * s], pivo: [s * 2, 44, -20.5] });   // vão de 1,2 entre os lóbulos
-  // CRISTA: massa central (de frente aparece como coluna vermelha) + lóbulo do meio alto curvando para trás + 2 lóbulos
-  // laterais abertos (planos girados: de frente abrem a crista para os lados, como na ficha)
-  G("crista", "cabeca", K.PIV.crista);
-  C("crista", [-2.5, 55, -16], [5, 3, 11], K.liso("kverm", 3), { nome: "crista_base" });
-  // v22 — revisor (crista 5): "um retângulo vermelho"; a ficha é uma foice de 3 LÂMINAS varrendo para trás
-  // v27 — revisor (crista 5,5: "tufo curto"; ficha 3/4 e perfil: a foice VARRE sobre a nuca): lâminas mais longas
-  // (13/17/14) e mais deitadas (−32/−50/−66°), afinando: base 5 de largura (60% do comprimento) + ponta 3 × 4
-  [[-19, 13, -38], [-12, 17, -56], [-8, 12, -72]].forEach(([z0, h, rx], k) => {   // v41 — revisor: +6° para trás (varre sobre a nuca)   // v34: alongar frente/meio (revisor) deixou o modelo mais alto e as 2 comparações caíram (frente 0,795 → 0,782) — desfeito   // v30 — revisor (perfil: falta crista sobre a testa): a da frente 3 u para a frente, a de trás 14 → 12   // v24: +3 para cima
-    // v42 — revisor: luz POR FACE (topo claro, frente média, lado escuro, base mais escura) + contorno escuro
-    const lam = (f, i, j, w, hh) => f === "up" ? tom("kverm", 1) : f === "down" ? tom("kverm", 4) : j < 1 ? tom("kverm", 0) /* v45 — estudo 2: sem beiras escuras; a luz por face separa as lâminas */ : (f === "east" || f === "west") ? PC.sv("kverm", 2.4 + j / hh * 1.2, i, j, 4 + k) : f === "south" ? PC.sv("kverm", 2.8 + j / hh, i, j, 4 + k) : PC.sv("kverm", 0.3 + j / hh * 3.4 + (f === "south" ? 0.4 : 0), i, j, 4 + k);   // v25 — revisor: de longe a crista sumia; vermelho escuro na raiz → vivo na ponta + 1 px claro em cima
-    // v23: em LEQUE de frente (a da frente abre para um lado, a de trás para o outro)
-    const hb = h;   // v44 — dono (limpa): lâmina inteira, sem a ponta solta
-    const lw = [6, 7, 6][k];   // v38: frente e trás 5 → 6   // v36 — revisor + ficha de frente: a lâmina do MEIO é a mais larga (7, afinando para 3 na ponta)
-    C("crista", [-lw / 2, 56, z0], [lw, hb, 6], lam,   /* v24: 6 de fundo (+ para trás) */ { nome: `crista_lamina_${k}`, rot: [rx, 0, [8, 0, -8][k]], pivo: [0, 56, z0 + 2] });
-    if (h > hb) C("crista", [-1.5, 56 + hb, z0 + 1], [3, h - hb, 4], (f, i, j, w, hh) => f === "up" || j < 1 ? tom("kverm", 0) : f === "down" ? tom("kverm", 3) : (i === 0 || i === w - 1) ? tom("kverm", 4) : PC.sv("kverm", 0.2 + j / hh * 1.2, i, j, 7 + k),
-      { nome: `crista_lamina_${k}_ponta`, rot: [rx, 0, [8, 0, -8][k]], pivo: [0, 56, z0 + 2] });
-  });
-  // v23: 2 pontas vermelhas escuras saindo para os lados do topo (ficha de frente)
-  if (false) for (const s of [-1, 1])   // v44: sem as 2 pontas soltas dos lados
-    C("crista", [s > 0 ? 2 : -7, 61, -13], [5, 3, 4], (f) => tom("kverm", f === "up" ? 2 : 3), { nome: `crista_ponta_${s > 0 ? "e" : "d"}`, rot: [0, 0, -45 * s], pivo: [s * 2, 61, -11] });   // v24: pontas maiores e mais abertas
-  const lobulo = (w, h, base) => {
-    const d = new PC.Des(w, h);
-    d.lingua([w * 0.25, h - 0.5], [w - 0.5, 0.6], Math.min(w, h) * 0.75, { rampa: "kverm", tons: [q(base + 2), q(base + 1), q(base - 1), q(base - 2)], sombra: -1   /* v25: raiz escura → ponta viva */, perfil: "folha", ctrl: [w * 0.25, h * 0.25] });
-    return d.pintor();
+  // BICO grande e curvo (ficha de perfil: base 3,5 de altura, 6 de comprido, ponta caída): mandíbula de cima + gancho
+  const bico = (f, i, j, w, h) => f === "up" ? tom("kamarelo", 0) : f === "down" ? tom("kamarelo", 3)
+    : (f === "east" || f === "west") && j === h - 1 ? tom("kamarelo", 4) : tom("kamarelo", f === "north" ? 1 : 2);
+  // (23/11, liberdade do dono) a ponta era uma caixinha reta na frente da base (pilha de caixas amarelas). Agora o
+  // GANCHO da ficha: a base presa no rosto (5 × 3, y 47–50) e o gancho girado 30° no topo da base, a ponta caindo por
+  // cima da mandíbula de baixo; topo claro, ponta e barriga do gancho mais escuras
+  C("cabeca", [-2.5, 47, -14], [5, 3, 3.5], bico, { nome: "bico" });
+  C("cabeca", [-1.75, 45.5, -17], [3.5, 3.5, 3.5], (f, i, j, w, h) => {
+    if (f === "up") return tom("kamarelo", 0);
+    if (f === "down" || f === "north") return tom("kamarelo", f === "north" && j < h - 1 ? 2 : 3);
+    return tom("kamarelo", j >= h - 1 ? 3.6 : j === 0 ? 1 : 2);
+  }, { nome: "bico_ponta", rot: [30, 0, 0], pivo: [0, 49.5, -14] });
+  G("maxila", "cabeca", [0, 47, -10.5]);
+  C("maxila", [-1.5, 45.5, -14], [3, 1, 3.5], (f) => tom("kamarelo", f === "up" ? 2 : 3), { nome: "maxila" });
+  // BARBELA: 2 lóbulos grandes pendurados debaixo da base do bico, livres na frente da gola
+  // (23/11) lia 2 dados vermelhos: pintada como GOTA — brilho no alto do meio, beiras e cantos de baixo mais escuros
+  const barb = (f, i, j, w, h) => {
+    if (f === "up") return tom("kverm", 1);
+    if (f === "down") return tom("kverm", 3);
+    const u = (i + 0.5) / w, v = (j + 0.5) / h, b = Math.min(u, 1 - u);
+    let t = 1.2 + v * 1.4;
+    if (b > 0.28 && v > 0.15 && v < 0.5) t -= 1;          // brilho
+    if (b < 0.2) t += 0.6;                                // beira
+    if (v > 0.75 && b < 0.3) t += 0.9;                    // canto de baixo arredondado
+    return tom("kverm", t);
   };
-  // lóbulo do meio: plano de lado (YZ), sobe e cai para trás
-  C("crista", [0, 56, -16], [0, 11, 18], lobulo(18, 11, 2), { nome: "crista_meio" });   // v21: o lóbulo do meio é o maior
-  // lóbulos laterais: de frente a ficha mostra a crista ABERTA (~28 de largura). 1ª tentativa (planos de lado girados
-  // 35°) lia coluna fina; agora são planos de FRENTE (XY) abertos 30° para fora e girados 25° para trás, maiores
-  for (const s of [-1, 1])
-    C("crista", [s > 0 ? 1 : -11, 54, -12], [10, 8, 0], lobulo(10, 8, 2), { nome: `crista_${s > 0 ? "e" : "d"}`, rot: [0, -15 * s, 30 * s]   /* v29 — revisor: de frente a crista ABRE em 2 lâminas para os lados (ficha de frente); 12° → 30° */   /* v20 j: 25° abria como chifre na horizontal (topo +121%); mais curto e mais em pé. v20 i: com −58° os 2 lóbulos CRUZAVAM o centro (cada um tombava para o lado oposto); agora abrem para fora */, pivo: [s * 1, 55.5, -12] });   // v20 e: crista 24% estreita na comparação
+  // (23/11, "subir a nota") cada lóbulo era um cubo: agora GOTA de 2 blocos — o de cima mais estreito e raso (preso
+  // debaixo do bico), o de baixo cheio (ficha: os lóbulos pendem mais gordos embaixo)
+  for (const [x0, l] of [[-4, "d"], [0.25, "e"]]) {
+    C("cabeca", [x0 + 0.5, 43.6, -14], [2.75, 2.2, 3.5], barb, { nome: `barbela_${l}_alto` });
+    C("cabeca", [x0, 40.6, -14.5], [3.75, 3.4, 4.5], barb, { nome: `barbela_${l}` });
+  }
+  // PÁLPEBRAS (piscar): placas creme sobre o olho (|x| 2,5–4,5, y 48–50), escondidas 0,4 atrás da face; o idle traz 0,5
+  G("palpebras", "cabeca", [0, 49, -10.5]);
+  for (const s of [-1, 1]) C("palpebras", [s > 0 ? 2.5 : -4.5, 48, -10.1], [2, 2, 1], (f, i, j) => tom("kcreme", j === 0 ? 0 : 1), { nome: `palpebra_${s > 0 ? "e" : "d"}` });
+  // CRISTA: as 3 penas de chama da ficha em 2 planos cruzados, cada um recortado pela silhueta da própria ficha.
+  G("crista", "cabeca", [0, 56, -4]);
+  const cristaProj = (vista) => K.proj({ vista, so: ["kverm"], transparente: true, semLuz: true, desloca: [0, 0, 6] });
+  const pf = cristaProj("frente"), pp = cristaProj("perfil");
+  const cf = C("crista", [-16, 52, -5], [32, 16, 0], pf, { nome: "crista_frente" }); pf.cubo = cf; pf.de = [-16, 52, -5]; pf.tam = [32, 16, 0];
+  const cp = C("crista", [0, 52, -19], [0, 16, 30], pp, { nome: "crista_perfil" }); pp.cubo = cp; pp.de = [0, 52, -19]; pp.tam = [0, 16, 30];
   return Cube.all.length;
 };
 "ok";

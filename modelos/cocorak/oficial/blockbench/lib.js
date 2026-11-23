@@ -9,7 +9,7 @@ window.PC = (() => {
     // saturada, passo de luz 5,8 %, giro de matiz 4° por passo (luz → amarelo, sombra → vermelho/roxo). Antes (v20–v44): rampas de 5 tons com o tom 2 = a cor AMOSTRADA na paleta da ficha
     // (estudo 2: passo de luz ~6 %, luz puxa para o amarelo, sombra para o vermelho/roxo). Prefixo "k" para não
     // colidir com as rampas antigas do mesmo nome mais abaixo (em objeto JS a última chave vence).
-    kcreme: ["#fcf7e8", "#faebcd", "#f9ddb0", "#efca9c", "#e3b58b"],      // peitilho, gola, rosto (ficha #fee4ba)
+    kcreme: ["#fff3d6", "#fce3b2", "#f3cf91", "#e2b574", "#c99556"],      // v80: creme QUENTE (ficha #fae0b1); sombra alaranjada, nunca cinza (Estudo 12)
     kouro: ["#f5d98b", "#f6c96c", "#f8b54d", "#e99a3d", "#d88031"],       // corpo, asas, cauda: claro → ocre (ficha #f6c16f / #eda347 / #c67831)
     kverm: ["#c93626", "#b5221d", "#9f161a", "#7c1b25", "#5c1d28"],       // crista e barbela (ficha #b42126)
     kmarrom: ["#a85e3d", "#974a31", "#843727", "#652f28", "#492826"],     // pernas (ficha #964635)
@@ -209,6 +209,7 @@ window.PC = (() => {
     if (s >= 100 - p / 2 && k < 4) return MEIO[r][k];               // meio tom mais escuro
     return cor;
   }
+  const NF = { north: [0, 0, -1], south: [0, 0, 1], east: [1, 0, 0], west: [-1, 0, 0], up: [0, 1, 0], down: [0, -1, 0] };
   function pintar(tex) {
     tex = tex || Texture.all[0];
     const W = tex.width, H = tex.height;
@@ -221,7 +222,19 @@ window.PC = (() => {
         if (!p) return;
         SEM = idx * 7 + 3;
         const comGrao = noGrao(c);
+        // 23/11 (dono: "divisórias entre blocos muito evidentes"): o motor clareia o topo (1,0 contra 0,8 da frente), e
+        // cada degrau virava faixa clara. A face que olha para CIMA na pose sai PC.TOPO_F mais escura, mesmo matiz
+        // (os tons mais escuros da rampa puxam para o laranja e viravam faixa laranja)
+        const m3 = c.mesh ? new THREE.Matrix3().setFromMatrix4(c.mesh.matrixWorld) : null;
         for (const f in c.faces) {
+          let fator = 1;
+          if (PC.TOPO_F && m3) {
+            const nv = new THREE.Vector3(...NF[f]).applyMatrix3(m3).normalize();
+            if (nv.y > 0.7) fator = PC.TOPO_F;
+            // faces que olham para a frente em peças que ficam ATRÁS do corpo (cauda): o motor as ilumina mais (0,8 contra
+            // 0,6 do lado) e liam tira clara entre a asa e o leque — escurecem no mesmo matiz (c.fatorFrente)
+            else if (nv.z < -0.7 && c.fatorFrente) fator = c.fatorFrente;
+          }
           const fc = c.faces[f];
           if (unica.has(c.uuid) && unica.get(c.uuid) !== f) continue;
           if (fc.texture === null) continue;                       // face removida de um cubo (ex.: fundo da mão): não pinta
@@ -232,6 +245,7 @@ window.PC = (() => {
           for (let i = 0; i < fw; i++) for (let j = 0; j < fh; j++) {
             let cor = p(f, i, j, fw, fh);
             if (cor && comGrao && fw * fh >= GRAO.min) cor = grao(cor, idx, f, i, j, comGrao);
+            if (cor && fator !== 1) cor = cor.map(v => Math.round(v * fator));
             const px = Math.floor(Math.min(u1, u2) + (su > 0 ? i : fw - 1 - i));
             const py = Math.floor(Math.min(v1, v2) + (sv > 0 ? j : fh - 1 - j));
             if (px < 0 || py < 0 || px >= W || py >= H) continue;
