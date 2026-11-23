@@ -75,11 +75,17 @@ def dados_golpe(gid):
             "energia": energia, "descricao": desc, "efeito": desc, "estado": {"Tonto": "Tontura"}.get(estado, estado),
             "chance_estado": chance, "efeito_nucleo": nucleo, "exclusivo": False}
 
+def limpar_nome(nome):
+    """Tira a marca de revisão do banco no fim do nome ("Manto de Cinza Viva v2" -> "Manto de Cinza Viva")."""
+    import re
+    return re.sub(r"\s+v\d+$", "", nome or "")
+
+
 especies = {}
 for num, nivel, gid, nome, metodo, status in con.execute(
         "select especie_num, nivel, move_id, nome, metodo, status from v_gc54_aprendizado_completo_v1261 "
         "where status = 'oficial' order by especie_num, metodo, nivel, nome"):
-    item = {"id": gid, "nome": nome, **dados_golpe(gid)}
+    item = {"id": gid, "nome": limpar_nome(nome), **dados_golpe(gid)}
     if metodo == "por_nivel":
         item["metodo"] = "nivel"
         item["nivel"] = nivel
@@ -103,7 +109,7 @@ for num_txt, lista in especies.items():
                 continue
         elif el not in elementos.get(num, []):
             continue
-        lista.append({"id": gid, "nome": por_id[gid]["nome"], **dg, "metodo": "mestre"})
+        lista.append({"id": gid, "nome": limpar_nome(por_id[gid]["nome"]), **dg, "metodo": "mestre"})
         ja.add(gid)
         novos += 1
 print(novos, "vínculos de Mestre novos (golpes que deixaram de ser assinatura)")

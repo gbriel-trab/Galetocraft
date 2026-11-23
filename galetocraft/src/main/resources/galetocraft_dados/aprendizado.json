@@ -1048,7 +1048,7 @@
    },
    {
     "id": "gc015o004",
-    "nome": "Manto de Cinza Viva v2",
+    "nome": "Manto de Cinza Viva",
     "elemento": "Fogo",
     "categoria": "magico",
     "poder": 55,
@@ -5819,7 +5819,7 @@
    },
    {
     "id": "gc015o003",
-    "nome": "Fio de Ionização v2",
+    "nome": "Fio de Ionização",
     "elemento": "Elétrico",
     "categoria": "magico",
     "poder": 65,
@@ -8067,7 +8067,7 @@
    },
    {
     "id": "gc015o003",
-    "nome": "Fio de Ionização v2",
+    "nome": "Fio de Ionização",
     "elemento": "Elétrico",
     "categoria": "magico",
     "poder": 65,
@@ -10490,7 +10490,7 @@
    },
    {
     "id": "gc015o004",
-    "nome": "Manto de Cinza Viva v2",
+    "nome": "Manto de Cinza Viva",
     "elemento": "Fogo",
     "categoria": "magico",
     "poder": 55,
