@@ -991,6 +991,10 @@ final class Rinha {
 		}
 		final Vec3 p = origemInvestida.add(direcaoInvestida.scale(deslocamento));
 		investindo.setPos(p.x, p.y, p.z);
+		// o golpe da espécie (se tiver): disparado para o CORTE (0,55 s = 11 ticks depois) cair na chegada ao alvo, no fim
+		// do bote (tick INV_PREPARA + INV_BOTE)
+		if (tickVolta < 0 && tickInvestida == INV_PREPARA + INV_BOTE - 11)
+			investindo.golpear();
 		tickInvestida++;
 	}
 

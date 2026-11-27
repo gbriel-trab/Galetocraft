@@ -90,6 +90,18 @@ public class GaleriaTesteCliente implements FabricClientGameTest {
 				contexto.waitTicks(2);
 				contexto.takeScreenshot("galeria_" + id + "_dia");
 
+				// espécies com golpe (Cocórion: corte em X): dispara o golpe nos 3 exemplares e fotografa o preparo (braços
+				// cruzados) e o corte (rastro em X), ~0,4 s e ~0,6 s depois
+				if (br.galetocraft.entidade.GaloEntity.ESPECIES_COM_ATAQUE.contains(id)) {
+					servidor.runOnServer(sv -> sv.overworld().getEntitiesOfClass(br.galetocraft.entidade.GaloEntity.class,
+							new net.minecraft.world.phys.AABB(-20, -70, -5, 20, -50, 20)).forEach(br.galetocraft.entidade.GaloEntity::golpear));
+					for (int k = 0; k < 8; k++) {
+						contexto.waitTicks(k == 0 ? 6 : 1);
+						contexto.takeScreenshot(String.format(Locale.ROOT, "galeria_%s_ataque_%d", id, k));
+					}
+					contexto.waitTicks(20);
+				}
+
 				servidor.runCommand("time set midnight");
 				contexto.waitTicks(10);
 				contexto.runOnClient(mc -> mc.setScreen(null));

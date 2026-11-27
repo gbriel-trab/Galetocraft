@@ -1,5 +1,6 @@
-// Cocórion #005 v20 (ficha 005_cocorion_ficha_galetario_v2, 22/11) — TINTA (pintores comuns da lib do Cocórak
-// oficial) e os PIVÔS compartilhados. Altura 48 u = 2,4 blocos (densidade 1,25). Frente = −z; x negativo = lado
+// Cocórak #004 v20 (ficha nova, 22/11) — TINTA do esboço (cores lisas por material, modo econômico) e os PIVÔS
+// compartilhados por todas as partes. Carregar antes das partes: RECARREGAR(['tinta', ...]).
+// Altura 64 u = 3,5 blocos (densidade 1,14, faixa dos corpulentos do Cobblemon). Frente = −z; x negativo = lado
 // direito ("_d"), na convenção Bedrock de PC.C/PC.G.
 window.PARTE_tinta = () => {
   const { tom } = PC;
@@ -7,12 +8,10 @@ window.PARTE_tinta = () => {
   const K = window.K = {};
   // pivôs (juntas)
   K.PIV = {
-    corpo: [0, 21, 0], pescoco: [0, 34, -0.5], cabeca: [0, 37, -1], penacho: [0, 43, 0],
-    braco: [7, 33, 0], antebraco: [14, 33, 0], mao: [21, 33, 0],
-    coxa: [4.5, 20, 0], canela: [5, 12, 0], pe: [5.5, 2, -0.5],
-    cauda: [0, 21, 4.5],
+    corpo: [0, 14, 0], pescoco: [0, 37, -6], cabeca: [0, 43, -11], crista: [0, 55, -11],
+    asa: [17, 43, -1],   /* v48 — dono: a asa começa no TOPO do ombro (era y 38) */   // v21: pivô NA lateral do corpo (antes x 19 por fora: a asa ficava solta) cauda: [0, 20, 13], cauda2: [0, 30, 22], cauda3: [0, 45, 27],
+    coxa: [14, 16, 0],   /* v33: coxa grande e à mostra */ canela: [12, 8, 0], pe: [12, 3, -1],
   };
-
   // volume liso: cima 1 tom mais claro, baixo 1 mais escuro, costas 1 mais escuras; última linha das laterais escurece
   K.liso = (r, base = 2) => (f, i, j, w, h) => {
     if (f === "up") return tom(r, q(base - 1));
@@ -20,53 +19,6 @@ window.PARTE_tinta = () => {
     if (j >= h - 1 && h > 3) return tom(r, q(base + 1));
     return tom(r, q(base + (f === "south" ? 1 : 0)));
   };
-  // ---------------- ESTUDO 8 — RECEITA DE PINTURA do Cobblemon (pixel a pixel), ligada por window.COCORION_RECEITA ----
-  // Rampas de 5 tons com passo de ~5 % de luz, matiz girando 3–4° por passo e SATURAÇÃO CONSTANTE (sombra colorida):
-  // branco → lilás, verde → ciano, vermelho → magenta, dourado → vermelho.
-  const hexA = hx => [parseInt(hx.slice(1, 3), 16), parseInt(hx.slice(3, 5), 16), parseInt(hx.slice(5, 7), 16)];
-  Object.assign(PC.RAMPA, {
-    rbranco: ["#fdf8fc", "#f1e8f2", "#e5d8e9", "#d9c7e0", "#cdb7d6"].map(hexA),
-    rverde: ["#328840", "#2b753c", "#246237", "#1d5030", "#163d27"].map(hexA),
-    rverm: ["#e93a26", "#df2116", "#c81514", "#b11219", "#9a0f1c"].map(hexA),
-    rdour: ["#f7d14c", "#f6c133", "#f5af1b", "#ec980a", "#d47e09"].map(hexA),
-  });
-  K.RECEITA = window.COCORION_RECEITA === true;
-  K.MAPA_R = { cbranco: "rbranco", cverde: "rverde", cverm: "rverm", cdour: "rdour" };
-  // pintor da receita. o.de/o.tam: caixa (posição de mundo); o.y0/o.y1: faixa de altura do material (degradê contínuo
-  // entre peças empilhadas); sem eles o degradê é o da própria face. o.base: tom do topo; o.amp: tons até a base.
-  //  - degradê VERTICAL em degraus iguais por toda a face (topo claro → base escura);
-  //  - face de LADO: frente clara, fundo escuro (~1 tom); frente e costas simétricas; topo −0,7; baixo moderado;
-  //  - transição DESENCONTRADA (manchas horizontais de 2–3 px) e grão só onde a luz muda; sem contorno.
-  K.receita = (rampa, o = {}) => (f, i, j, w, h) => {
-    const de = o.de, tam = o.tam;
-    let x = 0, y = 0, z = 0;
-    if (de) {
-      x = de[0] + tam[0] / 2; y = de[1] + tam[1] - j - 0.5; z = de[2] + tam[2] / 2;
-      if (f === "north" || f === "south") x = de[0] + i + 0.5;
-      if (f === "east" || f === "west") z = de[2] + (f === "east" ? w - 1 - i : i) + 0.5;
-      if (f === "up" || f === "down") { x = de[0] + i + 0.5; z = de[2] + j + 0.5; y = f === "up" ? de[1] + tam[1] : de[1]; }
-    }
-    if (o.extra) { const c = o.extra(f, x, y, z, i, j, w, h); if (c) return c; }
-    const base = o.base ?? 0.3, amp = o.amp ?? 2.2;
-    const t = de && o.y0 !== undefined ? Math.max(0, Math.min(1, (o.y1 - y) / (o.y1 - o.y0))) : (h > 1 ? j / (h - 1) : 0.5);
-    let v;
-    if (f === "up") v = base - 0.7;
-    else if (f === "down") v = base + amp * 0.6 + 0.5;
-    else v = base + amp * t + (f === "north" ? -0.3 : f === "south" ? 0.6 : 0);
-    if (f === "east" || f === "west") {
-      const tras = de ? (z - de[2]) / Math.max(1, tam[2]) : (f === "east" ? w - 1 - i : i) / Math.max(1, w - 1);
-      v += 0.9 * tras - 0.35;
-    }
-    const lim = ((i + (j % 3)) % 3) / 3 - 0.33;
-    let k = Math.floor(v + 0.5 + 0.55 * lim);
-    const hs = Math.sin(i * 12.9898 + j * 78.233 + (o.sem || 0)) * 43758.5453, g = hs - Math.floor(hs);
-    if (g < 0.06 && Math.abs(v - Math.round(v)) > 0.25) k += v > k ? 1 : -1;
-    return tom(rampa, q(k));
-  };
-  if (K.RECEITA) {   // volume liso → receita (tom de cima = base antiga − 0,7)
-    const lisoAntigo = K.liso;
-    K.liso = (r, b = 2) => K.MAPA_R[r] ? K.receita(K.MAPA_R[r], { base: Math.max(0.3, b - 0.7), amp: 2 }) : lisoAntigo(r, b);
-  }
   // desenho por linhas de caracteres em qualquer face (cada char → [rampa, tom]); "." = transparente
   K.mapa = (linhas, cores, fundo) => (f, i, j, w, h) => {
     const L = linhas[Math.floor(j * linhas.length / h)] || "";
@@ -149,31 +101,242 @@ window.PARTE_tinta = () => {
     const vazio = (a, b) => a < 0 || b < 0 || a >= w || b >= h || !pintor(f, a, b, w, h);
     return vazio(i - 1, j) || vazio(i + 1, j) || vazio(i, j + 1) ? tom(rampa, t) : c;
   };
-  // ESTUDO 7 (penas do Cobblemon): PENA ESTREITA em plano — 1 plano = 1 pena, CHEIA, a forma vem de recortar 1–2 px
-  // (cantos da ponta; dentes alternados numa beira para franja), SEM contorno, 3–5 tons com grão leve, volume por
-  // FAIXAS ao longo da pena (miolo claro, beiras 1 tom mais escuras) e a raiz 1 tom mais escura (contato).
-  // o.eixo "j" (comprimento nas linhas) ou "i"; o.raiz "fim" (raiz no fim do eixo) ou "ini"; o.ponta 1|2; o.dentes.
-  K.penaEstreita = (rampa, base = 0, o = {}) => (f, i, j, w, h) => {
-    const porJ = (o.eixo ?? "j") === "j";
-    const ao = porJ ? j : i, at = porJ ? i : j, L = porJ ? h : w, Wd = porJ ? w : h;
-    const dPonta = (o.raiz ?? "fim") === "fim" ? ao : L - 1 - ao;
-    const ponta = o.ponta ?? (Wd >= 4 ? 2 : 1);
-    if (ponta > 0 && Wd >= 3 && dPonta === 0 && (at === 0 || at === Wd - 1)) return null;
-    if (ponta >= 2 && Wd >= 4 && ((dPonta === 0 && (at <= 1 || at >= Wd - 2)) || (dPonta === 1 && (at === 0 || at === Wd - 1)))) return null;
-    if (o.dentes && at === (o.dentes === "ini" ? 0 : Wd - 1) && ao % 2 === 0 && dPonta > 0) return null;
-    let t = base + ((Wd >= 3 && (at === 0 || at === Wd - 1)) || (Wd === 2 && at === 1) ? 1 : 0);
-    if (dPonta === L - 1 && !o.semRaiz) t += 1;                                     // raiz (entra na outra peça)
-    if (o.ponteira !== undefined && dPonta <= 1) t = o.ponteira;                    // ponta de outra cor (faixa na ponta)
-    const hs = Math.sin(at * 12.9898 + ao * 78.233) * 43758.5453, g = hs - Math.floor(hs);
-    if (g < (o.grao ?? 0.18)) t += (at + ao) % 2 ? 1 : -1;                          // grão de xadrez
-    return tom(rampa, q(t));
-  };
   // borda dura de uma marca: dentro(x, y) → o texel na borda (vizinho de fora) fica 1 tom mais escuro
   K.marca = (dentro, rampa = "kroxo") => (x, y) => {
     if (!dentro(x, y)) return null;
     const borda = !dentro(x + 1, y) || !dentro(x - 1, y) || !dentro(x, y + 1) || !dentro(x, y - 1);
-    return tom(rampa, borda ? 3 : 2);   // v45: borda do roxo só 1 passo (o passo novo é pequeno)
+    return tom(rampa, borda ? 2 : 1);   // revisor (23/11): roxo da ficha #4d2a66 = kroxo 1   // v45: borda do roxo só 1 passo (o passo novo é pequeno)
   };
+  // PLUMAGEM (23/11, dono: "coloque a plumagem nele, principalmente na região superior"). Estudo 7: pena que faz
+  // silhueta = plano, pintura cheia, sem contorno, volume em faixas ao longo da pena. K.babado desenha N penas pontudas
+  // num plano: penas = [[centro de lado, meia-largura, comprimento], ...] em unidades do plano; "lado" = índice i,
+  // "ao longo" = índice j (0 na raiz). Penas vizinhas alternam meio tom (lê uma por uma), raiz 1 tom na sombra da
+  // camada de cima, ponta 1 tom mais clara, beira entre penas meio tom mais escura.
+  K.babado = (rampa, penas, o = {}) => (f, i, j, w, h) => {
+    const x = i + 0.5, d = j + 0.5; let melhor = -1, bd = 1e9;
+    penas.forEach(([cx, hw, len], k) => {
+      if (d > len) return;
+      const fino = hw * (o.fino ?? 1.8), lim = d > len - fino ? hw * (len - d) / fino : hw, dx = Math.abs(x - cx);
+      if (dx <= lim + 0.05 && dx < bd) { bd = dx; melhor = k; }
+    });
+    if (melhor < 0) return null;
+    const [, hw, len] = penas[melhor], base = (o.base ?? 1) + (melhor % 2 ? 0.45 : 0);
+    if (d < 1 && o.raiz !== false) return tom(rampa, q(base + 0.9));
+    if (d > len - 2) return tom(rampa, q(base - 0.8));
+    if (o.beira !== false && bd > hw - 0.9) return tom(rampa, q(base + 0.6));
+    return tom(rampa, q(base));
+  };
+  // troca de eixos para planos deitados/de perfil: lado = j, ao longo = i (ou w − 1 − i)
+  K.eixoJ = (pintor, inverte) => (f, i, j, w, h) => pintor(f, j, inverte ? w - 1 - i : i, h, w);
+  // v80 — PINTURA POR PROJEÇÃO DA FICHA (23/11). Cada texel vira um ponto do mundo NA POSE ATUAL (idle t = 0, pela
+  // matrixWorld do Blockbench); a face olha para a frente → mapa da frente; para trás → costas; para o lado, cima ou
+  // baixo → perfil. O mapa (mapas_ficha.js) é a ficha reduzida a 1 px por unidade, nos tons das rampas. Assim o desenho
+  // atravessa os blocos sem emenda (Estudo 12: a forma dominante é UMA pintura) e cada vista bate com a ficha.
+  const CHP = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJ";
+  K.amostra = (vista, u, y) => {
+    const m = window.MAPA && window.MAPA[vista]; if (!m) return null;
+    const lin = m.ytop - Math.floor(y), r = m.cel[lin], i = Math.floor(u) - m.u0;
+    if (!r || i < 0 || i >= r.length || r[i] === ".") return null;
+    const pal = window.MAPA.paleta, ent = pal[CHP.indexOf(r[i])];
+    // (23/11) BEIRA DAS MARCAS ROXAS LIMPA: a ficha reduzida a 1 px/u deixava pontinhos roxos soltos e furinhos na beira
+    // (serrilhado irregular). Só para o roxo: pontinho solto (≤ 1 vizinho roxo) vira a cor mais comum em volta; furinho
+    // cercado (≥ 7 vizinhos roxos) vira roxo. Traço fino (2 vizinhos) fica (Estudo 8: marca de borda dura e limpa)
+    let nr = 0; const outras = {};
+    for (let dl = -1; dl <= 1; dl++) for (let di = -1; di <= 1; di++) {
+      if (!dl && !di) continue;
+      const rr = m.cel[lin + dl], ch = rr && rr[i + di];
+      if (!ch || ch === ".") continue;
+      const e = pal[CHP.indexOf(ch)];
+      if (e[0] === K.MARCA) nr++; else outras[ch] = (outras[ch] || 0) + 1;
+    }
+    if (ent[0] === K.MARCA && nr <= 1) {   // (≤ 2 apagava traços finos de 1 px — o "2" da barriga perdeu um pedaço)
+      const ch = Object.keys(outras).sort((a, b) => outras[b] - outras[a])[0];
+      if (ch) return pal[CHP.indexOf(ch)];
+    }
+    if (ent[0] !== K.MARCA && nr >= 7) return [K.MARCA, 2];
+    return ent;
+  };
+  const LUZ = { up: -0.5, down: 1, north: 0, south: 0.4, east: 0.2, west: 0.2 };   // (antigo, por face local)
+  // CONFIGURAÇÃO DE COR DO GALETO (generalizado do Cocórak no Cocórion, 27/11): o que antes estava escrito para o
+  // dourado/creme/roxo do Cocórak agora vem daqui
+  K.MARCA = "cverm";                                  // a marca de identidade (limpeza de pontinhos e furinhos na beira)
+  K.MARCA_CIMA = null;                                // a marca some das faces de cima? (Cocórak: ["kouro", 1])
+  K.DOIS_TONS = ["cbranco", "cverde"];                // reduzidos a 2 tons de base (a sombra vem do volume)
+  K.MEIO_VOLUME = ["cverm", "cescuro", "camarelo", "colho", "ccicatriz"];   // levam metade do volume (marcas e detalhes legíveis)
+  K.FUNDO = "cbranco";                                // cor de fundo padrão quando a ficha não serve
+  K.TROCA = {};                                       // cor da ficha → cor da peça (Cocórak: marrom/amarelo do corpo → dourado)
+  // cor nas faces de LADO (o motor as escurece a 0,6): [rampa alvo, tom relativo, mistura] — o branco puxa para o tom
+  // de cima (lilás claro, nunca cinza), o verde fica mais vivo
+  K.QUENTE = { cbranco: ["cbranco", -1, 0.4], cverde: ["cverde", -1, 0.3], camarelo: ["camarelo", -1, 0.4] };   // (27/11: amarelo das pernas de lado lia barrento)
+  K.TOPO = 0;          // (tons a mais no topo: virava faixa laranja; o topo agora escurece no PC.pintar, mesmo matiz)
+  PC.TOPO_F = 0.84;    // face de cima na pose: × 0,84 (o motor clareia o topo 1,0 contra 0,8 da frente)
+  // PASSAGEM EM TRAÇOS (Estudo 8 §3 e §6.4, Cocórion 27/11 "faça a pintura no estilo que estudamos"): entre dois tons a
+  // textura do Cobblemon não é linha de régua nem pontilhado — são TRAÇOS HORIZONTAIS de 2–3 px e pixels soltos, só na
+  // faixa de passagem (35–65 % entre os tons); os campos ficam lisos. (O pontilhado por pixel do Cocórak virou granulado.)
+  K.TRACOS = K.TRACOS ?? true;
+  const hT = (a, b, c) => { const x = Math.sin(a * 12.9898 + b * 78.233 + c * 37.719) * 43758.5453; return x - Math.floor(x); };
+  const qT = (v, i, j, f) => {
+    if (!K.TRACOS) return q(v);
+    const t = Math.floor(v), fr = v - t;
+    if (fr <= 0.35) return q(t);
+    if (fr >= 0.65) return q(t + 1);
+    const L = 2 + ((j * 5 + 1) % 2), seg = Math.floor((i + (j * 7) % L) / L);   // traço de 2 ou 3 px, desencontrado por linha
+    return q(hT(seg, j, f.charCodeAt(0)) < (fr - 0.35) / 0.3 ? t + 1 : t);
+  };
+  K.qT = qT;
+  K.proj = (o = {}) => {
+    const p = (f, i, j, w, h) => {
+      const c = p.cubo, de = p.de, tam = p.tam; if (!c) return null;
+      let x = de[0] + tam[0] / 2, y = de[1] + tam[1] - j - 0.5, z = de[2] + tam[2] / 2, n = [0, 0, 0];
+      if (f === "north") { x = de[0] + i + 0.5; z = de[2]; n = [0, 0, -1]; }
+      else if (f === "south") { x = de[0] + (w - 1 - i) + 0.5; z = de[2] + tam[2]; n = [0, 0, 1]; }
+      else if (f === "east") { x = de[0]; z = de[2] + (w - 1 - i) + 0.5; n = [-1, 0, 0]; }
+      else if (f === "west") { x = de[0] + tam[0]; z = de[2] + i + 0.5; n = [1, 0, 0]; }
+      else if (f === "up") { x = de[0] + i + 0.5; z = de[2] + j + 0.5; y = de[1] + tam[1]; n = [0, 1, 0]; }
+      else { x = de[0] + i + 0.5; z = de[2] + (h - 1 - j) + 0.5; y = de[1]; n = [0, -1, 0]; }
+      const P = new THREE.Vector3(-x, y, z).sub(new THREE.Vector3(c.origin[0], c.origin[1], c.origin[2])).applyMatrix4(c.mesh.matrixWorld);
+      const N = new THREE.Vector3(-n[0], n[1], n[2]).applyMatrix3(new THREE.Matrix3().setFromMatrix4(c.mesh.matrixWorld)).normalize();
+      const X = -P.x, Y = P.y, Z = P.z, ax = Math.abs(N.x), ay = Math.abs(N.y), az = Math.abs(N.z);
+      // face de cima ou de baixo: não existe vista de cima na ficha → mapa da frente na beira (o.cima troca por parte)
+      // o.frente: a vista que pinta as faces viradas para a frente (a cauda fica escondida na frente da ficha → perfil)
+      let vista = o.vista || (ay > ax && ay > az ? (o.cima || "frente") : az >= ax ? (N.z < 0 ? (o.frente || "frente") : "costas") : "perfil");
+      // DIVISÓRIAS SUTIS (dono, 23/11: "as divisórias entre blocos estão muito evidentes de todos os ângulos", como no
+      // Braviary/Snorlax/Ursaluna): a face de cima/baixo de um degrau continua a cor da face VERTICAL mais próxima do
+      // mesmo bloco (frente, lado ou costas, 0,5 abaixo da beira) — antes copiava a faixa da frente da ficha esticada
+      // para trás e virava listra clara em cada degrau
+      let Ya = Y;
+      if (!o.vista && !o.cima && ay > ax && ay > az) {
+        if (!p.bb) {
+          const g = c.mesh.geometry; g.computeBoundingBox(); const b = g.boundingBox; const bb = { x0: 1e9, x1: -1e9, z0: 1e9, z1: -1e9 };
+          for (const a of [b.min.x, b.max.x]) for (const e of [b.min.y, b.max.y]) for (const d of [b.min.z, b.max.z]) {
+            const v = new THREE.Vector3(a, e, d).applyMatrix4(c.mesh.matrixWorld);
+            bb.x0 = Math.min(bb.x0, -v.x); bb.x1 = Math.max(bb.x1, -v.x); bb.z0 = Math.min(bb.z0, v.z); bb.z1 = Math.max(bb.z1, v.z);
+          }
+          p.bb = bb;
+        }
+        const dF = Z - p.bb.z0, dB = p.bb.z1 - Z, dS = Math.min(X - p.bb.x0, p.bb.x1 - X);
+        vista = dS < dF && dS < dB ? "perfil" : dF <= dB ? (o.frente || "frente") : "costas";
+        Ya = Y - 0.5 * Math.sign(N.y);
+      }
+      // o.desloca: a peça está noutro lugar que na ficha (ex.: a crista anda com a cabeça) → amostra no lugar da ficha
+      // (cabeça, 23/11) o.desloca pode ser por vista ({ frente: [...], perfil: [...] }); o.espelho amostra só um lado da
+      // ficha (u = c − |x|: rosto simétrico); o.pinta(vista, X, Y, Z, f) desenha à mão em coordenadas do MUNDO (olho,
+      // sobrancelha, marca) e atravessa os blocos sem emenda — devolve [rampa, tom] (com luz), [rampa, tom, true] (fixo)
+      // ou undefined (cai na ficha)
+      const dsl = (o.desloca && !Array.isArray(o.desloca) ? o.desloca[vista] : o.desloca) || [0, 0, 0];
+      const sombra = o.semLuz ? 0 : (N.y > 0.7 ? K.TOPO : N.y < -0.7 ? 1 : N.z > 0.7 ? 0.6 : 0);
+      // creme nas faces de LADO: o motor as escurece (0,6) e o creme virava bege-cinza; Estudo 12: a sombra do creme é
+      // alaranjada, nunca cinza → no lado, 35 % puxado para o dourado do mesmo tom (mais quente, mesma luz)
+      const lado = ax > ay && ax > az;
+      const quente = (r, tt) => {
+        const c1 = tom(r, tt);
+        if (!lado || o.semLuz) return c1;
+        // dourado de lado lia BARRENTO (o motor escurece a 0,6): 40 % puxado para o tom de cima, mais claro e limpo
+        const qq = K.QUENTE[r]; if (!qq) return c1;
+        const c2 = tom(qq[0], tt + qq[1]); return c1.map((v, k) => Math.round(v * (1 - qq[2]) + c2[k] * qq[2]));
+      };
+      // VOLUME PINTADO (23/11, "melhorar o máximo"; Snorlax/Estudo 12 princípio 4): a peça é pintada como se fosse um OVO
+      // (o.volume = { c: centro, r: raios }) iluminado de cima e da frente — cada texel pega a normal do ovo no ponto
+      // (não a da face), então a luz corre contínua pelos blocos empilhados: o meio da frente e o alto claros, os lados
+      // meio tom, as costas e a barriga de baixo mais escuras. Substitui a sombra por face e o degradê de baixo.
+      let vo = null;
+      // o.volume "auto" (braços, pernas): o ovo da PRÓPRIA peça na pose (centro e meio-tamanho da caixa no mundo × o.ovoEsc)
+      if (o.volume === "auto" && !p.ovo) {
+        const g = c.mesh.geometry; g.computeBoundingBox(); const b = g.boundingBox, mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
+        for (const a of [b.min.x, b.max.x]) for (const e of [b.min.y, b.max.y]) for (const d of [b.min.z, b.max.z]) {
+          const v = new THREE.Vector3(a, e, d).applyMatrix4(c.mesh.matrixWorld), w3 = [-v.x, v.y, v.z];
+          for (let k = 0; k < 3; k++) { mn[k] = Math.min(mn[k], w3[k]); mx[k] = Math.max(mx[k], w3[k]); }
+        }
+        const es = o.ovoEsc || 1.5;
+        p.ovo = { c: mn.map((a, k) => (a + mx[k]) / 2), r: mn.map((a, k) => Math.max(1, (mx[k] - a) / 2 * es)), k0: o.k0 ?? 0.45, k1: o.k1 ?? 1.0 };
+      }
+      if (o.volume && !o.semLuz) {
+        const E = o.volume === "auto" ? p.ovo : o.volume, dx = (X - E.c[0]) / E.r[0], dy = (Y - E.c[1]) / E.r[1], dz = (Z - E.c[2]) / E.r[2];
+        const len = Math.hypot(dx, dy, dz) || 1;
+        const lam = (dy / len) * K.LUZ_OVO[1] + (dz / len) * K.LUZ_OVO[2] + (dx / len) * K.LUZ_OVO[0];
+        vo = (E.k0 ?? 0.35) - (E.k1 ?? 1.0) * lam;
+        // DEGRADÊ VERTICAL EM DEGRAUS (Estudo 8 §2 e §6.2): do alto claro à base escura por TODA a altura da massa, contínuo
+        // pelos blocos empilhados (gy = [y do alto, y da base, tons a somar embaixo]); o ovo sozinho deixava a frente chapada
+        const gy = E.gy || o.gy;
+        if (gy && K.DEGRADE !== false) vo += Math.max(0, Math.min(1, (gy[0] - Y) / (gy[0] - gy[1]))) * gy[2];
+      }
+      if (o.localPinta) {   // desenho na coordenada da face (emblema, nós dos dedos) que também segue o volume
+        const r = o.localPinta(f, i, j, w, h);
+        if (r) return quente(r[0], qT(r[1] + (r[2] ? 0 : (vo ?? sombra) * (vo !== null && K.MEIO_VOLUME.includes(r[0]) ? 0.5 : 1)), i, j, f));
+      }
+      if (o.pinta) {
+        const r = o.pinta(vista, X, Y, Z, f);
+        // o desenho à mão (olho, sobrancelha, marca) também segue o volume, mas o escuro e o roxo só pela metade
+        if (r) return quente(r[0], (r[2] || K.MEIO_VOLUME.includes(r[0]) ? q : (v) => qT(v, i, j, f))(r[1] + (r[2] ? 0 : (vo ?? sombra) * (vo !== null && K.MEIO_VOLUME.includes(r[0]) ? 0.5 : 1))));
+      }
+      if (o.local) { const r = o.local(f, i, j, w, h, X, Y, Z); if (r) return r; }   // pintura na coordenada da face
+      const uX = o.espelho !== undefined ? o.espelho - Math.abs(X) : X;
+      let t = K.amostra(vista, vista === "perfil" ? Z + dsl[2] : uX + dsl[0], Ya + dsl[1]);
+      // volume (23/11, divisórias sutis): SEM moldura por bloco (antes: quina 1 tom mais escura + linha de cima clara em
+      // cada face = cada caixa contornada, a divisória aparecia de todo ângulo). A sombra é UMA regra para o corpo todo,
+      // pela direção da face no mundo (sombra, acima): cima 1 tom mais escura (o motor já clareia o topo: assim o
+      // degrau some), baixo 1, costas meio. Nos planos de contorno nada (semLuz).
+      let vol = vo ?? sombra;
+      if (o.borda) vol += o.borda(f, i, j, w, h) || 0;   // ajuste na coordenada da face (ex.: beira da asa contra o corpo)
+      if (o.luzExtra && o.luzExtra[f]) vol += o.luzExtra[f];
+      // limpeza (comparado ao Snorlax o v80 estava "manchado"): dourado e creme com 3 tons só (0/1 → 1, 2/3 → 2, 4 → 3);
+      // faces de cima e de baixo sem marca roxa (a ficha não tem vista de cima: marca no topo era ruído no 3/4)
+      // dourado e creme em 2 tons de base (0/1 → 1, 2–4 → 2): a sombra vem do VOLUME (quina, baixo), não de mancha
+      // copiada da luz da ficha (lia sujeira); embaixo do corpo (y < 18) +0,6 tom, como a sombra do Snorlax
+      // a sombra laranja-escura da ficha cai no marrom das pernas ou no amarelo do bico ao reduzir as cores: no corpo, na
+      // asa, na juba e na cauda isso é dourado (o marrom lia como mancha de sujeira)
+      if (t && K.TROCA[t[0]] && !(o.so && o.so.includes(t[0]))) t = K.TROCA[t[0]](t);   // cor da ficha que não pertence à peça
+      // sombra de baixo (Snorlax): antes +0,6 de uma vez abaixo de y 18 = faixa dura na barriga e na asa (lia divisória);
+      // agora sobe aos poucos de y 20 a y 12, com pontilhado só na passagem
+      const baixo = o.semLuz || vo !== null ? 0 : Math.max(0, Math.min(1, (20 - Y) / 8));
+      if (t && K.DOIS_TONS.includes(t[0])) t = [t[0], (t[1] <= 1 ? 1 : 2) + baixo];
+      if (t && t[0] === K.MARCA && ay > ax && ay > az && K.MARCA_CIMA) t = K.MARCA_CIMA;
+      if (t && o.tom) t = o.tom(t, X, Y, Z, N) || t;   // ajuste por parte (ex.: divisas das penas da asa)   // pela direção da face NA POSE (a asa em T chama a face de fora de "up")
+      if (t && (!o.so || o.so.includes(t[0]))) {
+        const vt = vo !== null && K.MEIO_VOLUME.includes(t[0]) ? vol * 0.5 : vol;   // a marca roxa escurece pela metade (fica legível)
+        // (o pontilhado na passagem virava granulado no peito inteiro: degraus limpos, a divisa sai em escada de pixel)
+        return quente(t[0], baixo > 0 ? PC.dth(t[1] + vt, i, j, 3) : qT(t[1] + vt, i, j, f));
+      }
+      if (o.transparente) return null;
+      // cor de fundo (a ficha ali não tem a cor da peça: ex. a crista vermelha atrás da cabeça na vista de costas) —
+      // também recebe o ajuste da peça (penas), senão a face fica lisa
+      let tf = [o.rampa || K.FUNDO, o.base ?? 1.5];
+      if (o.tom) tf = o.tom(tf, X, Y, Z, N) || tf;
+      return quente(tf[0], q(tf[1] + vol));
+    };
+    return p;
+  };
+  // luz do volume pintado: de cima e da frente, simétrica (x 0)
+  K.LUZ_OVO = (() => { const v = [0, 0.75, -0.66], l = Math.hypot(...v); return v.map(a => a / l); })();
+  // os ovos do Cocórak (coordenadas do mundo, pose parada): o TRONCO inteiro (barriga, peito, gola, nuca e as asas
+  // fechadas, que ficam na superfície dele) e a CAUDA (a pluma)
+  K.OVO_CORPO = { c: [0, 28, -1], r: [21, 22, 19] };
+  K.OVO_CAUDA = { c: [0, 40, 32], r: [15, 26, 18] };
+  K.OVO_CABECA = { c: [0, 49, -4], r: [11, 8, 10] };   // rosto, bochecha e topo
+  // PENAS EM CAMADAS (23/11, Estudo 7/8: no corpo a pena é PINTURA): fileiras desencontradas de penas cuja ponta é um V
+  // para baixo; logo abaixo da ponta de cada pena, a de baixo fica 1 tom mais escura (sombra curta) e a ponta da pena,
+  // no meio, meio tom mais clara. Coordenadas do MUNDO (atravessa os blocos): a = ao longo da superfície (z no lado,
+  // |x| na frente/costas), b = distância para baixo a partir de o.y0. Linhas corridas a cada 4 u liam TÁBUA; aqui só
+  // há o V curto da ponta. O roxo da ficha passa por cima. Uso: K.CP(..., { tom: K.penasTom({ y0, fl, fw }) }).
+  K.penasTom = (o) => (t, X, Y, Z, N) => {
+    if (t[0] === K.MARCA) return t;
+    const ax = Math.abs(N.x), ay = Math.abs(N.y), az = Math.abs(N.z);
+    if (ay > ax && ay > az) return t;
+    if (o.soCostas && !(N.z > 0.5)) return t;   // só nas faces viradas para trás (ex.: o verso do leque da cauda)
+    const a = (ax > az ? Z : Math.abs(X)) + (o.da || 0), b = o.y0 - Y;
+    if (b < 0.5) return t;
+    const fl = o.fl || 6, fw = o.fw || 5, rb = Math.floor(b / fl);
+    for (const r of [rb, rb - 1]) {
+      if (r < 0) continue;
+      const u = (((a + r * fw * 0.5) % fw) + fw) % fw, m = Math.abs(2 * u / fw - 1);   // m: 0 no meio da pena, 1 na beira
+      const d = b - (r * fl + fl * (0.5 + 0.5 * (1 - m)));                             // d: abaixo da ponta da pena (V)
+      if (d >= 0 && d < 1.1) return [t[0], t[1] + 1];
+      if (o.brilho && r === rb && d >= -1 && d < 0 && m < 0.45) return [t[0], Math.max(0, t[1] - 1)];   // (pontinhos claros liam granulado: só com o.brilho)
+    }
+    return t;
+  };
+  // cubo pintado por projeção
+  K.CP = (osso, de, tam, o = {}, opts = {}) => { const p = K.proj(o); const c = PC.C(osso, de, tam, p, opts); p.cubo = c; p.de = de; p.tam = tam; return c; };
   return 0;
 };
 "ok";

@@ -102,8 +102,9 @@ public class GaletocraftClient implements ClientModInitializer {
 				case "esporoco" -> 28f / 46f;
 				// o Cocórak v80 (aprovado em 23/11/2026) tem 68 unidades até o alto da crista e fica com ~3,7 blocos (escala 56/64)
 				case "cocorak" -> 56f / 64f;
-				// o Cocórion v42 (aprovado em 23/11/2026) tem 53,5 unidades na pose parada e fica com 2,4 blocos (38,4 px)
-				case "cocorion" -> 38.4f / 53.5f;
+				// o Cocórion v80 (aprovado em 27/11/2026): o dono quer NO MÁXIMO 2 blocos de altura no jogo; o ponto mais alto
+				// dele em todas as animações chega a 66,5 unidades (parado ~65) → 66,5 u = 2 blocos (32 px)
+				case "cocorion" -> 32f / 66.5f;
 				default -> 1f;
 			};
 

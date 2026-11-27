@@ -1,0 +1,1464 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.cocorion.idle": {
+      "loop": true,
+      "animation_length": 4,
+      "bones": {
+        "corpo": {
+          "rotation": [
+            "math.sin(q.anim_time * 180) * 0.8",
+            0,
+            "math.sin(q.anim_time * 90) * 1.2"
+          ],
+          "position": [
+            0,
+            "math.sin(q.anim_time * 180 - 30) * 0.2",
+            0
+          ]
+        },
+        "peito": {
+          "rotation": [
+            "math.sin(q.anim_time * 180 - 20) * 0.6",
+            0,
+            0
+          ]
+        },
+        "cabeca": {
+          "rotation": [
+            "math.sin(q.anim_time * 180 - 60) * 1.5",
+            "math.sin(q.anim_time * 90) * 8",
+            "-math.sin(q.anim_time * 90 - 30) * 1.2"
+          ]
+        },
+        "crista": {
+          "rotation": [
+            "math.sin(q.anim_time * 180 - 90) * 2",
+            0,
+            "math.sin(q.anim_time * 90 - 40) * 1.5"
+          ]
+        },
+        "palpebras": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.75": [
+              0,
+              0,
+              0
+            ],
+            "1.8333": [
+              0,
+              0,
+              -0.5
+            ],
+            "1.9167": [
+              0,
+              0,
+              -0.5
+            ],
+            "2.0": [
+              0,
+              0,
+              0
+            ],
+            "4.0": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "barbelas": {
+          "rotation": [
+            "math.sin(q.anim_time * 180 - 120) * 4",
+            0,
+            "math.sin(q.anim_time * 90 - 80) * 3"
+          ]
+        },
+        "cauda": {
+          "rotation": [
+            "math.sin(q.anim_time * 90) * 2",
+            "math.sin(q.anim_time * 90) * 3",
+            0
+          ]
+        },
+        "cauda2": {
+          "rotation": [
+            "math.sin(q.anim_time * 90 - 30) * 3",
+            "math.sin(q.anim_time * 90 - 30) * 4",
+            0
+          ]
+        },
+        "faixa_ponta_d": {
+          "rotation": [
+            "math.sin(q.anim_time * 90 - 20) * 3",
+            0,
+            0
+          ]
+        },
+        "faixa_ponta_e": {
+          "rotation": [
+            "math.sin(q.anim_time * 90 - 50) * 3",
+            0,
+            0
+          ]
+        },
+        "ombro_d": {
+          "rotation": [
+            0,
+            "-10 + -1 * math.sin(q.anim_time * 90 - 20) * 3",
+            "-(48 + math.sin(q.anim_time * 180 - 45) * 2.5 - math.pow(math.max(0, math.sin(q.anim_time * 90 - 200)), 6) * 7)"
+          ]
+        },
+        "cotovelo_d": {
+          "rotation": [
+            0,
+            "-14 + -1 * math.sin(q.anim_time * 90 - 60) * 4",
+            "-(34 + math.sin(q.anim_time * 180 - 80) * 3)"
+          ]
+        },
+        "mao_d": {
+          "rotation": [
+            0,
+            0,
+            "-(8 + math.sin(q.anim_time * 180 - 110) * 3 + math.pow(math.max(0, math.sin(q.anim_time * 90 - 200)), 6) * 6)"
+          ]
+        },
+        "laminas_d": {
+          "rotation": [
+            "math.sin(q.anim_time * 180 - 130) * 4",
+            "math.sin(q.anim_time * 90 - 90) * 3",
+            0
+          ]
+        },
+        "ombro_e": {
+          "rotation": [
+            0,
+            "10 + 1 * math.sin(q.anim_time * 90 - 20) * 3",
+            "48 + math.sin(q.anim_time * 180 - 45) * 2.5 - math.pow(math.max(0, math.sin(q.anim_time * 90 - 150)), 6) * 7"
+          ]
+        },
+        "cotovelo_e": {
+          "rotation": [
+            0,
+            "14 + 1 * math.sin(q.anim_time * 90 - 60) * 4",
+            "34 + math.sin(q.anim_time * 180 - 80) * 3"
+          ]
+        },
+        "mao_e": {
+          "rotation": [
+            0,
+            0,
+            "8 + math.sin(q.anim_time * 180 - 110) * 3 + math.pow(math.max(0, math.sin(q.anim_time * 90 - 150)), 6) * 6"
+          ]
+        },
+        "laminas_e": {
+          "rotation": [
+            "math.sin(q.anim_time * 180 - 130) * 4",
+            "math.sin(q.anim_time * 90 - 90) * 3",
+            0
+          ]
+        },
+        "canela_d": {
+          "rotation": [
+            0,
+            0,
+            10
+          ]
+        },
+        "pe_d": {
+          "rotation": [
+            0,
+            -12,
+            -10
+          ]
+        },
+        "canela_e": {
+          "rotation": [
+            0,
+            0,
+            -10
+          ]
+        },
+        "pe_e": {
+          "rotation": [
+            0,
+            12,
+            10
+          ]
+        },
+        "rastro": {
+          "scale": [
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.cocorion.walk": {
+      "loop": true,
+      "animation_length": 1,
+      "bones": {
+        "cocorion": {
+          "position": [
+            0,
+            "-0.412 + 0.455 * math.cos(q.anim_time * 720) + 0.141 * math.sin(q.anim_time * 720) + -0.073 * math.cos(q.anim_time * 1440) + -0.13 * math.sin(q.anim_time * 1440) + 0.064 * math.cos(q.anim_time * 2160) + 0.011 * math.sin(q.anim_time * 2160)",
+            0
+          ]
+        },
+        "corpo": {
+          "rotation": [
+            2,
+            "math.sin(q.anim_time * 360) * 3",
+            0
+          ]
+        },
+        "cabeca": {
+          "rotation": [
+            "-2 + math.sin(q.anim_time * 720 - 40) * 2",
+            "-math.sin(q.anim_time * 360) * 2",
+            0
+          ]
+        },
+        "crista": {
+          "rotation": [
+            "math.sin(q.anim_time * 720 - 90) * 3",
+            0,
+            0
+          ]
+        },
+        "barbelas": {
+          "rotation": [
+            "math.sin(q.anim_time * 720 - 100) * 9",
+            0,
+            "math.sin(q.anim_time * 360 - 60) * 5"
+          ]
+        },
+        "cauda": {
+          "rotation": [
+            "math.sin(q.anim_time * 720) * 2",
+            "math.sin(q.anim_time * 360) * 4",
+            0
+          ]
+        },
+        "cauda2": {
+          "rotation": [
+            "math.sin(q.anim_time * 720 - 40) * 3",
+            "math.sin(q.anim_time * 360 - 40) * 5",
+            0
+          ]
+        },
+        "faixa_ponta_d": {
+          "rotation": [
+            "math.sin(q.anim_time * 720 - 30) * 8",
+            0,
+            0
+          ]
+        },
+        "faixa_ponta_e": {
+          "rotation": [
+            "math.sin(q.anim_time * 720 - 60) * 8",
+            0,
+            0
+          ]
+        },
+        "ombro_d": {
+          "rotation": [
+            0,
+            "-4 + -math.sin(q.anim_time * 360) * 9",
+            "-(48 + math.sin(q.anim_time * 720 - 40) * 2)"
+          ]
+        },
+        "cotovelo_d": {
+          "rotation": [
+            0,
+            "-14 + -1 * math.max(0, 1 * math.sin(q.anim_time * 360 - 30)) * 14",
+            -34
+          ]
+        },
+        "mao_d": {
+          "rotation": [
+            0,
+            0,
+            "-(8 + math.sin(q.anim_time * 360 - 80) * 4)"
+          ]
+        },
+        "laminas_d": {
+          "rotation": [
+            "math.sin(q.anim_time * 720 - 90) * 4",
+            "-math.sin(q.anim_time * 360 - 70) * 6",
+            0
+          ]
+        },
+        "ombro_e": {
+          "rotation": [
+            0,
+            "4 + -math.sin(q.anim_time * 360) * 9",
+            "48 + math.sin(q.anim_time * 720 - 40) * 2"
+          ]
+        },
+        "cotovelo_e": {
+          "rotation": [
+            0,
+            "14 + 1 * math.max(0, -1 * math.sin(q.anim_time * 360 - 30)) * 14",
+            34
+          ]
+        },
+        "mao_e": {
+          "rotation": [
+            0,
+            0,
+            "8 + math.sin(q.anim_time * 360 - 80) * 4"
+          ]
+        },
+        "laminas_e": {
+          "rotation": [
+            "math.sin(q.anim_time * 720 - 90) * 4",
+            "-math.sin(q.anim_time * 360 - 70) * 6",
+            0
+          ]
+        },
+        "canela_d": {
+          "rotation": [
+            "math.max(0, -math.cos(q.anim_time * 360)) * 26",
+            0,
+            10
+          ]
+        },
+        "pe_d": {
+          "rotation": [
+            "-(math.sin(q.anim_time * 360) * 22 + math.max(0, -math.cos(q.anim_time * 360)) * 26)",
+            -12,
+            -10
+          ]
+        },
+        "canela_e": {
+          "rotation": [
+            "math.max(0, math.cos(q.anim_time * 360)) * 26",
+            0,
+            -10
+          ]
+        },
+        "pe_e": {
+          "rotation": [
+            "math.sin(q.anim_time * 360) * 22 - math.max(0, math.cos(q.anim_time * 360)) * 26",
+            12,
+            10
+          ]
+        },
+        "coxa_d": {
+          "rotation": [
+            "math.sin(q.anim_time * 360) * 22",
+            0,
+            0
+          ]
+        },
+        "coxa_e": {
+          "rotation": [
+            "-math.sin(q.anim_time * 360) * 22",
+            0,
+            0
+          ]
+        },
+        "rastro": {
+          "scale": [
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.cocorion.briga": {
+      "loop": true,
+      "animation_length": 2,
+      "bones": {
+        "corpo": {
+          "rotation": [
+            "10 + math.sin(q.anim_time * 180) * 1.5",
+            0,
+            0
+          ],
+          "position": [
+            0,
+            "math.sin(q.anim_time * 180 - 30) * 0.4",
+            0
+          ]
+        },
+        "peito": {
+          "rotation": [
+            "3 + math.sin(q.anim_time * 180 - 20) * 1",
+            0,
+            0
+          ]
+        },
+        "cabeca": {
+          "rotation": [
+            "-10 + math.sin(q.anim_time * 180 - 60) * 2",
+            "math.sin(q.anim_time * 90) * 6",
+            0
+          ]
+        },
+        "maxila": {
+          "rotation": [
+            "math.max(0, math.sin(q.anim_time * 180)) * 10",
+            0,
+            0
+          ]
+        },
+        "crista": {
+          "rotation": [
+            "-4 + math.sin(q.anim_time * 180 - 90) * 3",
+            0,
+            0
+          ]
+        },
+        "barbelas": {
+          "rotation": [
+            "8 + math.sin(q.anim_time * 180 - 110) * 6",
+            0,
+            "math.sin(q.anim_time * 90 - 70) * 4"
+          ]
+        },
+        "cauda": {
+          "rotation": [
+            "10 + math.sin(q.anim_time * 180) * 3",
+            "math.sin(q.anim_time * 90) * 4",
+            0
+          ]
+        },
+        "cauda2": {
+          "rotation": [
+            "6 + math.sin(q.anim_time * 180 - 30) * 4",
+            "math.sin(q.anim_time * 90 - 30) * 5",
+            0
+          ]
+        },
+        "faixa_ponta_d": {
+          "rotation": [
+            "math.sin(q.anim_time * 180 - 20) * 6",
+            0,
+            0
+          ]
+        },
+        "faixa_ponta_e": {
+          "rotation": [
+            "math.sin(q.anim_time * 180 - 50) * 6",
+            0,
+            0
+          ]
+        },
+        "ombro_d": {
+          "rotation": [
+            0,
+            -22,
+            "-(40 + math.sin(q.anim_time * 180 - 45) * 2)"
+          ]
+        },
+        "cotovelo_d": {
+          "rotation": [
+            0,
+            -50,
+            "-(20 + math.sin(q.anim_time * 180 - 75) * 3)"
+          ]
+        },
+        "mao_d": {
+          "rotation": [
+            0,
+            0,
+            -28
+          ]
+        },
+        "laminas_d": {
+          "rotation": [
+            "math.sin(q.anim_time * 180 - 100) * 3",
+            0,
+            0
+          ]
+        },
+        "ombro_e": {
+          "rotation": [
+            0,
+            22,
+            "40 + math.sin(q.anim_time * 180 - 45) * 2"
+          ]
+        },
+        "cotovelo_e": {
+          "rotation": [
+            0,
+            50,
+            "20 + math.sin(q.anim_time * 180 - 75) * 3"
+          ]
+        },
+        "mao_e": {
+          "rotation": [
+            0,
+            0,
+            28
+          ]
+        },
+        "laminas_e": {
+          "rotation": [
+            "math.sin(q.anim_time * 180 - 100) * 3",
+            0,
+            0
+          ]
+        },
+        "canela_d": {
+          "rotation": [
+            0,
+            0,
+            10
+          ]
+        },
+        "pe_d": {
+          "rotation": [
+            0,
+            -12,
+            -16
+          ]
+        },
+        "coxa_d": {
+          "rotation": [
+            0,
+            0,
+            6
+          ]
+        },
+        "canela_e": {
+          "rotation": [
+            0,
+            0,
+            -10
+          ]
+        },
+        "pe_e": {
+          "rotation": [
+            0,
+            12,
+            16
+          ]
+        },
+        "coxa_e": {
+          "rotation": [
+            0,
+            0,
+            -6
+          ]
+        },
+        "cocorion": {
+          "position": [
+            0,
+            -0.3,
+            0
+          ]
+        },
+        "rastro": {
+          "scale": [
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.cocorion.dor": {
+      "animation_length": 1.25,
+      "bones": {
+        "corpo": {
+          "rotation": {
+            "0": [
+              0,
+              0,
+              0
+            ],
+            "0.1": [
+              -8,
+              0,
+              0
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ],
+            "1.25": [
+              0,
+              0,
+              0
+            ]
+          },
+          "position": {
+            "0": [
+              0,
+              0,
+              0
+            ],
+            "0.1": [
+              0,
+              0,
+              1.0
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ],
+            "1.25": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "cabeca": {
+          "rotation": {
+            "0": [
+              0,
+              0,
+              0
+            ],
+            "0.12": [
+              -12,
+              0,
+              0
+            ],
+            "0.55": [
+              0,
+              0,
+              0
+            ],
+            "1.25": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "palpebras": {
+          "position": {
+            "0": [
+              0,
+              0,
+              0
+            ],
+            "0.05": [
+              0,
+              0,
+              -0.5
+            ],
+            "0.45": [
+              0,
+              0,
+              -0.5
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ],
+            "1.25": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "crista": {
+          "rotation": {
+            "0": [
+              0,
+              0,
+              0
+            ],
+            "0.2": [
+              8,
+              0,
+              0
+            ],
+            "0.6": [
+              0,
+              0,
+              0
+            ],
+            "1.25": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "maxila": {
+          "rotation": {
+            "0": [
+              0,
+              0,
+              0
+            ],
+            "0.08": [
+              10,
+              0,
+              0
+            ],
+            "0.4": [
+              0,
+              0,
+              0
+            ],
+            "1.25": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "barbelas": {
+          "rotation": {
+            "0": [
+              0,
+              0,
+              0
+            ],
+            "0.15": [
+              -14,
+              0,
+              0
+            ],
+            "0.35": [
+              10,
+              0,
+              0
+            ],
+            "0.6": [
+              -4,
+              0,
+              0
+            ],
+            "0.85": [
+              0,
+              0,
+              0
+            ],
+            "1.25": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "cauda": {
+          "rotation": {
+            "0": [
+              0,
+              0,
+              0
+            ],
+            "0.15": [
+              12,
+              0,
+              0
+            ],
+            "0.6": [
+              0,
+              0,
+              0
+            ],
+            "1.25": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "ombro_d": {
+          "rotation": {
+            "0": [
+              0,
+              -10,
+              -48
+            ],
+            "0.15": [
+              0,
+              -10,
+              -36
+            ],
+            "0.6": [
+              0,
+              -10,
+              -48
+            ],
+            "1.25": [
+              0,
+              -10,
+              -48
+            ]
+          }
+        },
+        "cotovelo_d": {
+          "rotation": {
+            "0": [
+              0,
+              -14,
+              -34
+            ],
+            "0.15": [
+              0,
+              -14,
+              -20
+            ],
+            "0.6": [
+              0,
+              -14,
+              -34
+            ],
+            "1.25": [
+              0,
+              -14,
+              -34
+            ]
+          }
+        },
+        "mao_d": {
+          "rotation": [
+            0,
+            0,
+            -8
+          ]
+        },
+        "ombro_e": {
+          "rotation": {
+            "0": [
+              0,
+              10,
+              48
+            ],
+            "0.15": [
+              0,
+              10,
+              36
+            ],
+            "0.6": [
+              0,
+              10,
+              48
+            ],
+            "1.25": [
+              0,
+              10,
+              48
+            ]
+          }
+        },
+        "cotovelo_e": {
+          "rotation": {
+            "0": [
+              0,
+              14,
+              34
+            ],
+            "0.15": [
+              0,
+              14,
+              20
+            ],
+            "0.6": [
+              0,
+              14,
+              34
+            ],
+            "1.25": [
+              0,
+              14,
+              34
+            ]
+          }
+        },
+        "mao_e": {
+          "rotation": [
+            0,
+            0,
+            8
+          ]
+        },
+        "canela_d": {
+          "rotation": [
+            0,
+            0,
+            10
+          ]
+        },
+        "pe_d": {
+          "rotation": [
+            0,
+            -12,
+            -10
+          ]
+        },
+        "canela_e": {
+          "rotation": [
+            0,
+            0,
+            -10
+          ]
+        },
+        "pe_e": {
+          "rotation": [
+            0,
+            12,
+            10
+          ]
+        },
+        "rastro": {
+          "scale": [
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.cocorion.ataque": {
+      "animation_length": 1.25,
+      "bones": {
+        "ombro_d": {
+          "rotation": {
+            "0.0": [
+              0,
+              -10,
+              -48
+            ],
+            "0.35": [
+              0,
+              -55,
+              -38
+            ],
+            "0.45": [
+              0,
+              -58,
+              -34
+            ],
+            "0.6": [
+              0,
+              12,
+              -72
+            ],
+            "0.8": [
+              0,
+              26,
+              -80
+            ],
+            "1.25": [
+              0,
+              -10,
+              -48
+            ]
+          }
+        },
+        "cotovelo_d": {
+          "rotation": {
+            "0.0": [
+              0,
+              -14,
+              -34
+            ],
+            "0.35": [
+              0,
+              -110,
+              0
+            ],
+            "0.45": [
+              0,
+              -114,
+              0
+            ],
+            "0.6": [
+              0,
+              8,
+              -12
+            ],
+            "0.8": [
+              0,
+              14,
+              -6
+            ],
+            "1.25": [
+              0,
+              -14,
+              -34
+            ]
+          }
+        },
+        "mao_d": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              -8
+            ],
+            "0.35": [
+              0,
+              0,
+              0
+            ],
+            "0.45": [
+              0,
+              0,
+              0
+            ],
+            "0.6": [
+              0,
+              0,
+              -6
+            ],
+            "0.8": [
+              0,
+              0,
+              -8
+            ],
+            "1.25": [
+              0,
+              0,
+              -8
+            ]
+          }
+        },
+        "laminas_d": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.35": [
+              20,
+              0,
+              0
+            ],
+            "0.45": [
+              22,
+              0,
+              0
+            ],
+            "0.6": [
+              -22,
+              0,
+              0
+            ],
+            "0.8": [
+              -30,
+              0,
+              0
+            ],
+            "1.25": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "ombro_e": {
+          "rotation": {
+            "0.0": [
+              0,
+              10,
+              48
+            ],
+            "0.35": [
+              0,
+              55,
+              38
+            ],
+            "0.45": [
+              0,
+              58,
+              34
+            ],
+            "0.6": [
+              0,
+              -12,
+              72
+            ],
+            "0.8": [
+              0,
+              -26,
+              80
+            ],
+            "1.25": [
+              0,
+              10,
+              48
+            ]
+          }
+        },
+        "cotovelo_e": {
+          "rotation": {
+            "0.0": [
+              0,
+              14,
+              34
+            ],
+            "0.35": [
+              0,
+              110,
+              0
+            ],
+            "0.45": [
+              0,
+              114,
+              0
+            ],
+            "0.6": [
+              0,
+              -8,
+              12
+            ],
+            "0.8": [
+              0,
+              -14,
+              6
+            ],
+            "1.25": [
+              0,
+              14,
+              34
+            ]
+          }
+        },
+        "mao_e": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              8
+            ],
+            "0.35": [
+              0,
+              0,
+              0
+            ],
+            "0.45": [
+              0,
+              0,
+              0
+            ],
+            "0.6": [
+              0,
+              0,
+              6
+            ],
+            "0.8": [
+              0,
+              0,
+              8
+            ],
+            "1.25": [
+              0,
+              0,
+              8
+            ]
+          }
+        },
+        "laminas_e": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.35": [
+              20,
+              0,
+              0
+            ],
+            "0.45": [
+              22,
+              0,
+              0
+            ],
+            "0.6": [
+              -22,
+              0,
+              0
+            ],
+            "0.8": [
+              -30,
+              0,
+              0
+            ],
+            "1.25": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "corpo": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.35": [
+              -6,
+              0,
+              0
+            ],
+            "0.45": [
+              -8,
+              0,
+              0
+            ],
+            "0.6": [
+              18,
+              0,
+              0
+            ],
+            "0.8": [
+              20,
+              0,
+              0
+            ],
+            "1.25": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "peito": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.35": [
+              -3,
+              0,
+              0
+            ],
+            "0.45": [
+              -3,
+              0,
+              0
+            ],
+            "0.6": [
+              6,
+              0,
+              0
+            ],
+            "0.8": [
+              6,
+              0,
+              0
+            ],
+            "1.25": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "cabeca": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.35": [
+              4,
+              0,
+              0
+            ],
+            "0.45": [
+              5,
+              0,
+              0
+            ],
+            "0.6": [
+              -16,
+              0,
+              0
+            ],
+            "0.8": [
+              -18,
+              0,
+              0
+            ],
+            "1.25": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "cauda": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.35": [
+              -6,
+              0,
+              0
+            ],
+            "0.45": [
+              -6,
+              0,
+              0
+            ],
+            "0.6": [
+              14,
+              0,
+              0
+            ],
+            "0.8": [
+              16,
+              0,
+              0
+            ],
+            "1.25": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "maxila": {
+          "rotation": {
+            "0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ],
+            "0.6": [
+              12,
+              0,
+              0
+            ],
+            "0.9": [
+              0,
+              0,
+              0
+            ],
+            "1.25": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "barbelas": {
+          "rotation": {
+            "0": [
+              0,
+              0,
+              0
+            ],
+            "0.4": [
+              -10,
+              0,
+              0
+            ],
+            "0.62": [
+              16,
+              0,
+              0
+            ],
+            "0.85": [
+              -6,
+              0,
+              0
+            ],
+            "1.1": [
+              0,
+              0,
+              0
+            ],
+            "1.25": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "rastro": {
+          "scale": {
+            "0": [
+              0,
+              0,
+              0
+            ],
+            "0.52": [
+              0,
+              0,
+              0
+            ],
+            "0.56": [
+              1,
+              1,
+              1
+            ],
+            "0.68": [
+              1,
+              1,
+              1
+            ],
+            "0.74": [
+              0,
+              0,
+              0
+            ],
+            "1.25": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "canela_d": {
+          "rotation": [
+            0,
+            0,
+            10
+          ]
+        },
+        "pe_d": {
+          "rotation": [
+            0,
+            -12,
+            -10
+          ]
+        },
+        "canela_e": {
+          "rotation": [
+            0,
+            0,
+            -10
+          ]
+        },
+        "pe_e": {
+          "rotation": [
+            0,
+            12,
+            10
+          ]
+        }
+      }
+    }
+  }
+}

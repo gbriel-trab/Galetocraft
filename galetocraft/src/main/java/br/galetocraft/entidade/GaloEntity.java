@@ -194,6 +194,26 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	public static final String CONTROLADOR_ACAO = "acao";
 	/** Tranco de dor ao apanhar (1,25 s; estudo 3 do Cobblemon, recoil). */
 	public static final String ACAO_DOR = "dor";
+	/**
+	 * Golpe da espécie (1,25 s; o corte cai em ~0,55 s). Só as espécies que já têm a animação "ataque" no arquivo de
+	 * animações a tocam (as outras seguem só com a investida): {@link #ESPECIES_COM_ATAQUE}.
+	 */
+	public static final String ACAO_ATAQUE = "ataque";
+	/** Cocórion (27/11/2026): avança com um corte em X das duas penas-lâmina. */
+	public static final java.util.Set<String> ESPECIES_COM_ATAQUE = java.util.Set.of("cocorion");
+
+	/** Toca o golpe da espécie, se ela tiver um (servidor → todos os clientes). */
+	public void golpear() {
+		if (ESPECIES_COM_ATAQUE.contains(especie()))
+			triggerAnim(CONTROLADOR_ACAO, ACAO_ATAQUE);
+	}
+
+	@Override
+	public boolean doHurtTarget(net.minecraft.server.level.ServerLevel mundo, net.minecraft.world.entity.Entity alvo) {
+		golpear();
+		return super.doHurtTarget(mundo, alvo);
+	}
+
 	@Override
 	public void registerControllers(AnimatableManager.ControllerRegistrar controladores) {
 		final String id = especie();
@@ -207,7 +227,8 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 				teste -> teste.setAndContinue(teste.isMoving() ? andando : emRinha() ? briga : parado)));
 		// ações por cima do movimento: só tocam quando o servidor manda (triggerAnim)
 		controladores.add(new AnimationController<GaloEntity>(CONTROLADOR_ACAO, 2, teste -> PlayState.STOP)
-				.triggerableAnim(ACAO_DOR, RawAnimation.begin().thenPlay("animation." + id + ".dor")));
+				.triggerableAnim(ACAO_DOR, RawAnimation.begin().thenPlay("animation." + id + ".dor"))
+				.triggerableAnim(ACAO_ATAQUE, RawAnimation.begin().thenPlay("animation." + id + ".ataque")));
 	}
 
 	@Override

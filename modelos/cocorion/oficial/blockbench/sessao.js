@@ -1,12 +1,12 @@
-// Cocórion #005 v20 (22/11, ficha 005_cocorion_ficha_galetario_v2). Molde: Cocórak oficial. Ajudantes da sessão do Blockbench (molde do Pirococó r57, adaptado para o Cocórrego #002 em 2026-11-19). Vivem só na memória do Blockbench: depois de reabrir o programa,
+// Cocórak #004 v20 (22/11, ficha nova). Ajudantes da sessão do Blockbench (molde do Pirococó r57, adaptado para o Cocórrego #002 em 2026-11-19). Vivem só na memória do Blockbench: depois de reabrir o programa,
 // criar um projeto e carregar este arquivo com
 //   const ler = n => new Promise(res => Blockbench.read([BASE + n], {readtype: 'text', errorbox: false}, f => res(f[0].content)));
 //   (0, eval)(await ler('sessao.js'));
 // Fluxo por rodada: create_project → RECARREGAR([...partes]) → generate_texture_template → MOSTRAR() ou EXPORTAR()
 // → renders → project_file save. Modelo unido: ['tronco','cabeca','crista','asas','costas','pernas'], textura 128×128.
-window.PC_ID = 'cocorion';
-window.PC_BASE = 'C:\\Users\\rafae\\Desktop\\GALETOCRAFT\\modelos\\cocorion\\v20\\blockbench\\';
-window.PC_SAIDA = 'C:\\Users\\rafae\\Desktop\\GALETOCRAFT\\modelos\\cocorion\\v20\\saida\\';
+window.PC_ID = 'cocorak';
+window.PC_BASE = 'C:\\Users\\rafae\\Desktop\\GALETOCRAFT\\modelos\\cocorak\\v60\\blockbench\\';
+window.PC_SAIDA = 'C:\\Users\\rafae\\Desktop\\GALETOCRAFT\\modelos\\cocorak\\v60\\saida\\';
 window.LER = (caminho) => new Promise(res => Blockbench.read([caminho], { readtype: 'text', errorbox: false }, f => res(f[0].content)));
 
 // apaga tudo do projeto aberto e reconstrói as partes pedidas a partir dos scripts
@@ -87,7 +87,7 @@ window.CRUZAM = (reA, reB) => {
   return Object.keys(res).length ? Object.entries(res).map(([k, v]) => k + ':' + v).join('; ') : 'nenhuma';
 };
 // cauda contra asas/capa/crista/ombreira/gola
-window.CRUZA = () => CRUZAM(/^(braco_|coxa_|canela_)/, /^(corpo_|peito|abdomen|cabeca)/);   // Cocórion: braços e pernas contra o corpo
+window.CRUZA = () => CRUZAM(/^(asa_|coxa_|canela_)/, /^(corpo_|peito|barriga|cabeca)/);   // Cocórak v20: asas e pernas contra o corpo
 
 // pinta, recarrega as animações de saida/pirococo.animation.json e grava textura + glowmask em saida/
 window.EXPORTAR = async () => {

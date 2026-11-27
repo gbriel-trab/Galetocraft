@@ -5,25 +5,22 @@
 window.PC = (() => {
   const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
   const R0 = {
-    // COCÓRION #005 v20 (ficha 005_cocorion_ficha_galetario_v2, 22/11): rampas pela receita do Estudo 2 (base 6 %
-    // mais escura e 7 % mais saturada, passo ~6 %, giro 4°); branco → sombra LILÁS como na ficha. Prefixo "c".
-    cbranco: ["#fdf8fc", "#f5e9f3", "#e6d4e8", "#cdb7d6", "#b29cc2"],
-    cverde: ["#37864e", "#2b753c", "#21622b", "#1e4722", "#192e1a"],
-    cverm: ["#e14e35", "#de2a1b", "#c81514", "#a31a22", "#821e2b"],
-    cdour: ["#f1d55b", "#f3c43b", "#f5af1b", "#dd9016", "#b7721e"],
-    cbico: ["#f1d95f", "#f3ca40", "#f6b620", "#e29716", "#bc781f"],
-    cgarra: ["#5d4b6a", "#463754", "#30253b", "#21182a", "#140e1a"],
-    cunha: ["#fff4f0", "#f8e6e2", "#efd3cf", "#dbb8b4", "#c09a98"],
-    clam: ["#fffaf0", "#fbf0dc", "#f1e2c4", "#dccaa6", "#c2ad88"],
-    colho: ["#e9ffe0", "#8fe07a", "#3fae46", "#2a7a33", "#174a22"],
-    cesc: ["#4a4560", "#36324a", "#262338", "#1a1828", "#100e1a"],
-    // v23: CICATRIZ (vermelho rosado, menos contraste que o V cverm 2): o risco de 1 px lê FINO ao lado do V forte
-    ccic: ["#ef8a86", "#e05d5f", "#c8414b", "#a8303e", "#862638"],
     // COCÓRAK #004 v45 — RECEITA DO ESTUDO 2 (pintura do Cobblemon): base = cor da ficha 6 % mais escura e 7 % mais
     // saturada, passo de luz 5,8 %, giro de matiz 4° por passo (luz → amarelo, sombra → vermelho/roxo). Antes (v20–v44): rampas de 5 tons com o tom 2 = a cor AMOSTRADA na paleta da ficha
     // (estudo 2: passo de luz ~6 %, luz puxa para o amarelo, sombra para o vermelho/roxo). Prefixo "k" para não
     // colidir com as rampas antigas do mesmo nome mais abaixo (em objeto JS a última chave vence).
-    kcreme: ["#fcf7e8", "#faebcd", "#f9ddb0", "#efca9c", "#e3b58b"],      // peitilho, gola, rosto (ficha #fee4ba)
+    // COCÓRION #005 v80 (27/11): rampas medidas na ficha 005_cocorion_ficha_galetario_v2 (k-means por material),
+    // base ~6 % mais escura e ~7 % mais saturada; sombra do branco puxa para o lilás da ficha (#b397b5), nunca cinza
+    cbranco: ["#fdf6fa", "#f2e5ef", "#ddcbdc", "#bfa6c0", "#9a7f9e"],     // penas brancas (ficha #f4e4f0 / sombra #b397b5)
+    cverde: ["#5e9a5c", "#3c7d42", "#2c6a35", "#1d5227", "#123a1c"],      // braços, ombros, laterais, penas de trás (ficha #317139 / #1d4f26)
+    camarelo: ["#ffd84e", "#fcc21c", "#f2a905", "#cc8104", "#9e5d06"],    // pernas e bico (ficha #fab703 / #c67b02)
+    cverm: ["#ff5a4c", "#ef2f2a", "#cf1f1e", "#a01617", "#6c1013"],       // faixa e cicatrizes (ficha #f92f2c / #8f1211)
+    ccreme: ["#fffaea", "#f8ecd2", "#ead6b4", "#cdb08e", "#a88a6e"],      // penas-lâmina e garras das mãos (ficha #f9efdb)
+    cescuro: ["#6a5a6c", "#4d4250", "#383040", "#25202b", "#16121a"],     // garras dos pés, pupila, contorno do olho
+    colho: ["#9be86a", "#5fcb3c", "#3db12c", "#2a8420", "#1a5a16"],       // olho verde (ficha #3db12c)
+    // cicatriz da treliça do peito: o traço fino vermelho da ficha, visto a 1 px/u, pesa como um vermelho-rosado
+    ccicatriz: ["#ffb4ac", "#f88a84", "#e8625e", "#c04440", "#8e2e2c"],
+    kcreme: ["#fff3d6", "#fce3b2", "#f3cf91", "#e2b574", "#c99556"],      // v80: creme QUENTE (ficha #fae0b1); sombra alaranjada, nunca cinza (Estudo 12)
     kouro: ["#f5d98b", "#f6c96c", "#f8b54d", "#e99a3d", "#d88031"],       // corpo, asas, cauda: claro → ocre (ficha #f6c16f / #eda347 / #c67831)
     kverm: ["#c93626", "#b5221d", "#9f161a", "#7c1b25", "#5c1d28"],       // crista e barbela (ficha #b42126)
     kmarrom: ["#a85e3d", "#974a31", "#843727", "#652f28", "#492826"],     // pernas (ficha #964635)
@@ -223,6 +220,7 @@ window.PC = (() => {
     if (s >= 100 - p / 2 && k < 4) return MEIO[r][k];               // meio tom mais escuro
     return cor;
   }
+  const NF = { north: [0, 0, -1], south: [0, 0, 1], east: [1, 0, 0], west: [-1, 0, 0], up: [0, 1, 0], down: [0, -1, 0] };
   function pintar(tex) {
     tex = tex || Texture.all[0];
     const W = tex.width, H = tex.height;
@@ -235,7 +233,19 @@ window.PC = (() => {
         if (!p) return;
         SEM = idx * 7 + 3;
         const comGrao = noGrao(c);
+        // 23/11 (dono: "divisórias entre blocos muito evidentes"): o motor clareia o topo (1,0 contra 0,8 da frente), e
+        // cada degrau virava faixa clara. A face que olha para CIMA na pose sai PC.TOPO_F mais escura, mesmo matiz
+        // (os tons mais escuros da rampa puxam para o laranja e viravam faixa laranja)
+        const m3 = c.mesh ? new THREE.Matrix3().setFromMatrix4(c.mesh.matrixWorld) : null;
         for (const f in c.faces) {
+          let fator = 1;
+          if (PC.TOPO_F && m3) {
+            const nv = new THREE.Vector3(...NF[f]).applyMatrix3(m3).normalize();
+            if (nv.y > 0.7) fator = PC.TOPO_F;
+            // faces que olham para a frente em peças que ficam ATRÁS do corpo (cauda): o motor as ilumina mais (0,8 contra
+            // 0,6 do lado) e liam tira clara entre a asa e o leque — escurecem no mesmo matiz (c.fatorFrente)
+            else if (nv.z < -0.7 && c.fatorFrente) fator = c.fatorFrente;
+          }
           const fc = c.faces[f];
           if (unica.has(c.uuid) && unica.get(c.uuid) !== f) continue;
           if (fc.texture === null) continue;                       // face removida de um cubo (ex.: fundo da mão): não pinta
@@ -246,6 +256,7 @@ window.PC = (() => {
           for (let i = 0; i < fw; i++) for (let j = 0; j < fh; j++) {
             let cor = p(f, i, j, fw, fh);
             if (cor && comGrao && fw * fh >= GRAO.min) cor = grao(cor, idx, f, i, j, comGrao);
+            if (cor && fator !== 1) cor = cor.map(v => Math.round(v * fator));
             const px = Math.floor(Math.min(u1, u2) + (su > 0 ? i : fw - 1 - i));
             const py = Math.floor(Math.min(v1, v2) + (sv > 0 ? j : fh - 1 - j));
             if (px < 0 || py < 0 || px >= W || py >= H) continue;

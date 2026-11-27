@@ -1,68 +1,50 @@
-# Cocórion #005 — OFICIAL (v42), aprovado pelo dono em 23/11
+# Cocórion #005 — OFICIAL (v80), aprovado pelo dono em 27/11/2026
 
-"Está bom aprovado, faça o commit".
+"Aprovado e faça o commit."
 
-A v42 é a v37 aprovada antes, mais 4 rodadas guiadas pelo **revisor especialista em adaptar a ficha 2D para o
-Cobblemon** (`.claude/skills/modelar-galo/REVISOR.md` §10, auditoria traço a traço com prancha de proporção em 12
-faixas):
+Feito do zero no estilo Cobblemon, pelo método do Cocórak v80 (skill `galeto-perfeito`), a pedido do dono: "Faça o
+cocorion no modelo cobblemon. Quero um modelo novo feito do zero, faça de forma perfeita como foi cocorak!!". A v42
+(oficial anterior) está guardada em `modelos/cocorion/v20/salvos/oficial_v42/`.
 
-| versão | o que mudou |
-|---|---|
-| v38/v38b | bico dourado, mais estreito, com gancho escuro; traço escuro do olho; juba serrilhada; lâminas com beira verde |
-| v39 | tronco verde com faixa branca estreita e rede vermelha; V vermelho na cara; gola de frente; 3 lâminas em foice; saia verde; idle com braços dobrados |
-| v40 | gola alta até o queixo; capa das costas em triângulo; lâminas até o joelho; cauda alta; 4 pontas na saia; dedos mais longos |
-| v41 | peito estufado; perna dobrada (digitígrada) no idle; pé maior; fita vermelha longa; coxas fofas |
-| v42 | rosto e crista: V vermelho rente à cara por cima do olho; crista larga e espetada; topete alto; mechas finas; cicatrizes |
+## Arquivos
 
-**Erro médio da silhueta contra a ficha** (12 faixas):
-- frente: 0,159 na v38b → 0,080 na v41/v42;
-- perfil: 0,147.
+- `cocorion_oficial_v80.bbmodel` — projeto do Blockbench (modelo, textura 128 × 128, 5 animações).
+- `saida/` — o que está no mod: `cocorion.geo.json`, `cocorion.animation.json`, `cocorion.png` e
+  `cocorion_glowmask.png` (vazio: nada brilha).
+- `blockbench/` — os scripts que geram exatamente esta versão. O passo a passo está no começo de `sessao_v80.js`
+  (RECARREGAR → generate_texture_template 16 → PINTAR_V80).
+  - `parte_tinta.js`: volume em ovo (também automático por peça), degradê vertical, passagem em traços (Estudo 8).
+  - `parte_*.js`: uma parte por arquivo — corpo, cabeça (rosto, bico, barbelas, crista), gola, braços (penas-lâmina,
+    mãos, rastro do golpe), cauda, pernas e plumagem.
+- `ferramentas/animacoes.py` — gera as animações (`python -I -X utf8 animacoes.py` → `saida/`).
+- `vistas/` — no jogo: dia, noite, ao lado do Pirococó, o golpe em X; e pranchas da pintura e das barbelas.
+- Ficha: `modelos/referencias/005_cocorion_ficha_galetario_v2.png`. As barbelas não estão na ficha: o dono pediu
+  ("foi erro meu não ter nela").
+- Trabalho e pranchas de cada rodada em `modelos/cocorion/v80/` (`revisao/r1…r18`); versões com nota guardadas em
+  `v80/salvo_2711_montado_nota65/` e `v80/salvo_2711_jogo_nota75/`.
 
-As 8 regras de leitura do Estudo 5 dão todas dentro.
+## Resumo
 
-## O que tem aqui
+- **Tamanho:** 115 peças. No jogo, no máximo 2 blocos de altura (pedido do dono): escala de desenho 32/66,5 no
+  `GaletocraftClient` (66,5 u = ponto mais alto em todas as animações) e caixa 0,75 × 2,0 em `ModEntidades`.
+- **Animações:**
+  - `idle` (4 s): respira, passa o peso de um pé para o outro, olha em volta; o braço vivo (ombro, cotovelo e garras
+    em corrente, um aperto de punho por ciclo) e as lâminas e barbelas com atraso;
+  - `walk` (1 s): braço contra a perna, cotovelo dobrando, lâminas chicoteando;
+  - `briga` (2 s, laço na Rinha): guarda baixa de espadachim;
+  - `dor` (1,25 s): o servidor dispara quando ele apanha;
+  - `ataque` (1,25 s): cruza os braços no alto com as lâminas em X e corta descruzando (0,55 s), com o rastro verde em
+    X (osso `rastro`, escondido nas outras animações). O mod dispara no mundo ao atacar e na investida da Rinha, com o
+    corte caindo na chegada ao alvo (`GaloEntity.golpear`, `ESPECIES_COM_ATAQUE`).
+- **Corpo:** pilha que afina para cima (quadril, faixa, cintura, peito de pombo); painel branco com a treliça vermelha
+  em V, colete verde, faixa vermelha com nó e pontas, franja verde em 3 pontas.
+- **Cabeça:** fina embaixo e alargando para cima em escudo (bochecha ±3,5, rosto ±4,5, testa ±5,5); V vermelho bravo,
+  olho verde, bico com gancho girado, barbelas em 2 gotas, crista de pontas e mecha solta, cicatrizes do lado esquerdo.
+- **Gola:** alta em leque atrás do pescoço; de costas, uma flecha em V com o V de dentro pintado.
+- **Braços:** ombreira com o emblema, tufo branco no cotovelo, mão em punho com garras de raiz rosada e 2 penas-lâmina
+  desenhadas pixel a pixel (linha verde na beira de dentro).
+- **Pernas:** coxas de penas com pontas, junta grossa na canela, dedos grossos e garras escuras descendo ao chão.
+- **Cauda:** massa em oval com as penas em V e pontas embaixo, e as foices de perfil.
+- **Pintura:** volume em ovo em todas as peças, degradê vertical em degraus e passagem de tom em traços (Estudo 8).
 
-| arquivo ou pasta | o que é |
-|---|---|
-| `cocorion_oficial_v42.bbmodel` | projeto do Blockbench: 132 peças, 49 ossos, textura 128 × 128 |
-| `saida/` | o que está no mod: `cocorion.geo.json`, `cocorion.png`, `cocorion_glowmask.png`, `cocorion.animation.json` |
-| `blockbench/` | os scripts que geram esta versão (o `sessao.js` aponta as pastas para `../v20/`) |
-| `prints/` | pranchas da cabeça (ficha \| v41 \| v42), do olho corrigido, da proporção e da evolução v38b → v41 |
-| `anterior_v37/` | a v37, aprovada antes; `anterior_v32/` guarda a v32 |
-| ficha | `modelos/referencias/005_cocorion_ficha_galetario_v2.png` |
-| histórico e auditorias | `modelos/cocorion/v20/NOTAS.md` e `modelos/cocorion/v20/revisao/` |
-
-Para gerar a v42 com os scripts de `blockbench/`, rode no Blockbench:
-
-```js
-window.COCORION_RECEITA = true;
-window.COCORION_PESCOCO_CURTO = true;
-window.COCORION_GARGANTA = true;
-window.COCORION_PENAS_CABECA = true;
-window.COCORION_V38 = true;
-RECARREGAR(['tinta','corpo','cabeca_d','gola_b','bracos','pernas','cauda_b','penas','v39','v40','v41','v42','nomes']);
-// depois: template 16 → EXPORTAR()  (o EXPORTAR recarrega a animação de saida/cocorion.animation.json)
-```
-
-**Animação:**
-- o idle é a pose do turnaround da ficha:
-  - braços abertos ~30°, cotovelo dobrado 40°, mão a 42°;
-  - osso das lâminas a ±32°;
-  - perna dobrada: coxa +16°, canela −30°, pé compensando;
-  - raiz −0,75;
-- pés no chão em todo o laço;
-- `palpebras` piscam no idle e na briga e fecham na dor; `mandibula` abre na dor;
-- walk e briga são os da v37.
-
-## No jogo
-
-- **Registro:** `ModEntidades.COCORION` registrado em 23/11, depois do commit. A caixa de colisão é 0,9 × 2,4, e a
-  vida, a velocidade e o dano (36 / 0,30 / 8) são provisórios.
-- **Escala:** o desenho usa 38,4/53,5 (`GaletocraftClient`), então o modelo fica com 2,4 blocos de altura.
-- **Habitat** (`galetocraft_dados/habitats.json`): colinas varridas pelo vento e picos de pedra, a céu aberto.
-  Peso 1, chance 0,35, a qualquer hora, sem outro Cocórion a menos de 128 blocos.
-- **Sem ícone do Galetário:** falta a arte do dono em `modelos/referencias_jogo/icones/cocorion.png`.
-- **Não testado no Minecraft**, por ordem do dono de não abrir o jogo. Testado: o mod compila e os 12 testes de
-  unidade passam.
-
-**Parte aprovada fica travada:** não mexer sem pedido do dono.
+Parte aprovada fica travada: não mexer sem pedido do dono.
