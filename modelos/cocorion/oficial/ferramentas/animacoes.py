@@ -279,6 +279,96 @@ def ataque():
     return {'animation_length': 1.25, 'bones': b}
 
 
+# CORRIDA NINJA (dono, 27/11: "animação de correr com os braços para trás como um ninja, o avanço dele será assim"):
+# o passo do walk acelerado (laço de 0,6 s, mesma curva de pé no chão), o tronco deitado 26° à frente, a cabeça
+# compensando para olhar à frente, os DOIS braços esticados para trás e para cima (ombro 75° para trás, cotovelo reto),
+# as lâminas e as pontas da faixa ao vento, a cauda alta. O mod toca quando ele corre atrás de um alvo.
+CORRIDA_T = 0.6
+# (4 variantes testadas, revisao/_ninja.png: com o braço 66°/−78° ele atravessava mais a capa; 50°/−70° lê igual e a
+# ombreira só encosta por dentro da gola, escondida, como na briga)
+NINJA = {'ombro': 50, 'frente': -70, 'cotovelo': 4, 'cot_frente': 0, 'mao': 0}
+if _os.environ.get('NINJA_TESTE'):
+    NINJA.update(_json.loads(_os.environ['NINJA_TESTE']))
+
+
+def corrida():
+    w = walk()
+    tt = f'(q.anim_time / {CORRIDA_T})'
+    txt = json.dumps(w['bones']).replace('q.anim_time', tt)
+    b = json.loads(txt)
+    t = tt
+    b['corpo'] = {'rotation': [f'26 + math.sin({t} * 720 - 30) * 2', f'math.sin({t} * 360) * 3', 0]}
+    b['peito'] = {'rotation': [4, 0, 0]}
+    b['cabeca'] = {'rotation': [f'-28 + math.sin({t} * 720 - 60) * 2', 0, 0]}
+    b['crista'] = {'rotation': [f'-6 + math.sin({t} * 720 - 90) * 4', 0, 0]}
+    b['cauda'] = {'rotation': [f'14 + math.sin({t} * 720) * 3', f'math.sin({t} * 360) * 5', 0]}
+    b['faixa_ponta_d'] = {'rotation': [f'-30 + math.sin({t} * 1440 - 30) * 8', 0, 0]}
+    b['faixa_ponta_e'] = {'rotation': [f'-30 + math.sin({t} * 1440 - 70) * 8', 0, 0]}
+    b['barbelas'] = {'rotation': [f'-14 + math.sin({t} * 720 - 100) * 6', 0, 0]}
+    for s_, l in LADOS:
+        b.update(braco(s_, NINJA['ombro'], ombro_frente=NINJA['frente'], cotovelo=NINJA['cotovelo'],
+                       cot_frente=NINJA['cot_frente'], mao=NINJA['mao'],
+                       onda_ombro=f'math.sin({t} * 720 - 40) * 3', onda_frente=f'{s_} * math.sin({t} * 360) * 4'))
+        b[f'laminas_{l}'] = {'rotation': [f'-28 + math.sin({t} * 1440 - 90) * 6', 0, 0]}
+    return {'loop': True, 'animation_length': CORRIDA_T, 'bones': b}
+
+
+# INVESTIDA DA RINHA (o avanço "como um ninja"): toca do começo da investida (o mod dispara no tick 0): agacha (0,15 s),
+# corrida ninja durante o recuo e o bote (pernas em passada larga, braços para trás), cruza as lâminas no alto (0,85 s)
+# e o CORTE em X cai em 1,0 s = tick 20, a chegada ao alvo; acompanha e volta à pose
+def ataque_investida():
+    def k(*pares):
+        return {str(t): v for t, v in pares}
+    P = POSE
+    # t, ombro_baixa, ombro_frente, cotovelo, cot_frente, mao, laminas, corpo, peito, cabeca, cauda
+    F = [
+        (0.0, P['ombro'], P['frente'], P['cotovelo'], P['cot_frente'], P['mao'], 0, 0, 0, 0, 0),
+        (0.15, 56, -30, 20, 0, 4, -10, 12, 2, -10, 6),
+        (0.35, NINJA['ombro'], NINJA['frente'], 4, 0, 0, -28, 26, 4, -26, 14),
+        (0.7, NINJA['ombro'] + 4, NINJA['frente'] - 4, 4, 0, 0, -32, 28, 4, -28, 16),
+        (0.85, 36, 58, 0, 114, 0, 22, 4, -2, -4, 0),
+        (1.0, 72, -12, 12, -8, 6, -22, 18, 6, -16, 14),
+        (1.2, 80, -26, 6, -14, 8, -30, 20, 6, -18, 16),
+        (1.7, P['ombro'], P['frente'], P['cotovelo'], P['cot_frente'], P['mao'], 0, 0, 0, 0, 0),
+    ]
+    b = {}
+    for s_, l in LADOS:
+        b[f'ombro_{l}'] = {'rotation': k(*[(f[0], [0, s_ * f[2], s_ * f[1]]) for f in F])}
+        b[f'cotovelo_{l}'] = {'rotation': k(*[(f[0], [0, s_ * f[4], s_ * f[3]]) for f in F])}
+        b[f'mao_{l}'] = {'rotation': k(*[(f[0], [0, 0, s_ * f[5]]) for f in F])}
+        b[f'laminas_{l}'] = {'rotation': k(*[(f[0], [f[6], 0, 0]) for f in F])}
+    b['corpo'] = {'rotation': k(*[(f[0], [f[7], 0, 0]) for f in F])}
+    b['peito'] = {'rotation': k(*[(f[0], [f[8], 0, 0]) for f in F])}
+    b['cabeca'] = {'rotation': k(*[(f[0], [f[9], 0, 0]) for f in F])}
+    b['cauda'] = {'rotation': k(*[(f[0], [f[10], 0, 0]) for f in F])}
+    b['maxila'] = {'rotation': k((0, [0, 0, 0]), (0.95, [0, 0, 0]), (1.02, [12, 0, 0]), (1.3, [0, 0, 0]), (1.7, [0, 0, 0]))}
+    b['barbelas'] = {'rotation': k((0, [0, 0, 0]), (0.35, [-14, 0, 0]), (0.8, [-12, 0, 0]), (1.02, [16, 0, 0]), (1.25, [-6, 0, 0]), (1.5, [0, 0, 0]), (1.7, [0, 0, 0]))}
+    b['faixa_ponta_d'] = {'rotation': k((0, [0, 0, 0]), (0.35, [-30, 0, 0]), (0.8, [-34, 0, 0]), (1.1, [-6, 0, 0]), (1.7, [0, 0, 0]))}
+    b['faixa_ponta_e'] = {'rotation': k((0, [0, 0, 0]), (0.35, [-34, 0, 0]), (0.8, [-30, 0, 0]), (1.1, [-6, 0, 0]), (1.7, [0, 0, 0]))}
+    b['rastro'] = {'scale': k((0, [0, 0, 0]), (0.97, [0, 0, 0]), (1.01, [1, 1, 1]), (1.13, [1, 1, 1]), (1.19, [0, 0, 0]), (1.7, [0, 0, 0]))}
+    # pernas: passada larga durante a corrida (direita atrás, esquerda à frente), o pé desfaz o giro (sola no chão) e a raiz
+    # desce o que a passada levanta; volta à base no corte
+    L = ((0, 0), (0.15, 0.4), (0.35, 1), (0.7, 1), (0.85, 0.58), (0.95, 0.3), (1.2, 0), (1.7, 0))
+    A = INVESTIDA_PASSO
+    pe = pernas()
+    for s_, l in LADOS:
+        sg = 1 if s_ < 0 else -1          # direita (s −1) para trás (x +), esquerda para a frente (x −)
+        pe[f'coxa_{l}'] = {'rotation': k(*[(t, [sg * A * f, 0, 0]) for t, f in L])}
+        base = pe[f'pe_{l}']['rotation']
+        pe[f'pe_{l}'] = {'rotation': k(*[(t, [-sg * A * f, base[1], base[2]]) for t, f in L])}
+    b.update(pe)
+    # a raiz desce EXATAMENTE o que o pé de apoio sobe em cada quadro-chave (medido no Blockbench com a raiz parada)
+    b['cocorion'] = {'position': k(*[(t, [0, -INVESTIDA_QUEDA.get(t, INVESTIDA_DESCE * f), 0]) for t, f in L])}
+    return {'animation_length': 1.7, 'bones': b}
+
+
+INVESTIDA_PASSO, INVESTIDA_DESCE = 20, 0.55   # (0,9: as garras afundavam 0,3 no chão)
+# medido no Blockbench (27/11) com a raiz parada: quanto o pé de apoio sobe em cada quadro-chave
+INVESTIDA_QUEDA = {0: 0, 0.15: 0.06, 0.35: 0.82, 0.7: 0.82, 0.85: 0.2, 0.95: 0.01, 1.2: 0, 1.7: 0}
+if _os.environ.get('QUEDA_TESTE') is not None:
+    INVESTIDA_QUEDA = {float(a): float(b) for a, b in _json.loads(_os.environ['QUEDA_TESTE']).items()}
+
+
 # o RASTRO do corte (plano na frente do peito) só aparece no golpe: escondido em todas as outras animações
 ESCONDE = {'rastro': {'scale': [0, 0, 0]}}
 
@@ -294,6 +384,8 @@ dados = {'format_version': '1.8.0', 'animations': {
     'animation.cocorion.briga': esconde(briga()),
     'animation.cocorion.dor': esconde(dor()),
     'animation.cocorion.ataque': ataque(),
+    'animation.cocorion.corrida': esconde(corrida()),
+    'animation.cocorion.ataque_investida': ataque_investida(),
 }}
 SAIDA.write_text(json.dumps(dados, indent=2, ensure_ascii=False), encoding='utf-8')
 print('ok', SAIDA)

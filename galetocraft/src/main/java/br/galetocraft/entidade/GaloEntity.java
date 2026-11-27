@@ -202,10 +202,24 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	/** Cocórion (27/11/2026): avança com um corte em X das duas penas-lâmina. */
 	public static final java.util.Set<String> ESPECIES_COM_ATAQUE = java.util.Set.of("cocorion");
 
+	/** Investida da Rinha com o golpe (1,7 s; o corte cai em 1,0 s, a chegada ao alvo): "ataque_investida". */
+	public static final String ACAO_INVESTIDA = "ataque_investida";
+	/**
+	 * Espécies que correm com a animação própria "corrida" quando perseguem um alvo (Cocórion, 27/11/2026: corrida ninja,
+	 * braços esticados para trás). As outras correm com o "walk".
+	 */
+	public static final java.util.Set<String> ESPECIES_COM_CORRIDA = java.util.Set.of("cocorion");
+
 	/** Toca o golpe da espécie, se ela tiver um (servidor → todos os clientes). */
 	public void golpear() {
 		if (ESPECIES_COM_ATAQUE.contains(especie()))
 			triggerAnim(CONTROLADOR_ACAO, ACAO_ATAQUE);
+	}
+
+	/** Toca a investida com golpe da espécie (Rinha), se ela tiver uma. */
+	public void investirComGolpe() {
+		if (ESPECIES_COM_ATAQUE.contains(especie()))
+			triggerAnim(CONTROLADOR_ACAO, ACAO_INVESTIDA);
 	}
 
 	@Override
@@ -222,13 +236,17 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		// na Rinha, a parada de briga (laço de 2 s, mais intensa, corpo para a frente)
 		final RawAnimation briga = RawAnimation.begin().thenLoop("animation." + id + ".briga");
 
+		// correndo atrás de um alvo (agressivo, sincronizado pelo Minecraft): a corrida própria da espécie, se tiver
+		final RawAnimation correndo = ESPECIES_COM_CORRIDA.contains(id) ? RawAnimation.begin().thenLoop("animation." + id + ".corrida") : andando;
+
 		// 5 ticks de transição entre parado, andando e briga (o Cobblemon usa 5 a 10)
 		controladores.add(new AnimationController<GaloEntity>("movimento", 5,
-				teste -> teste.setAndContinue(teste.isMoving() ? andando : emRinha() ? briga : parado)));
+				teste -> teste.setAndContinue(teste.isMoving() ? (isAggressive() ? correndo : andando) : emRinha() ? briga : parado)));
 		// ações por cima do movimento: só tocam quando o servidor manda (triggerAnim)
 		controladores.add(new AnimationController<GaloEntity>(CONTROLADOR_ACAO, 2, teste -> PlayState.STOP)
 				.triggerableAnim(ACAO_DOR, RawAnimation.begin().thenPlay("animation." + id + ".dor"))
-				.triggerableAnim(ACAO_ATAQUE, RawAnimation.begin().thenPlay("animation." + id + ".ataque")));
+				.triggerableAnim(ACAO_ATAQUE, RawAnimation.begin().thenPlay("animation." + id + ".ataque"))
+				.triggerableAnim(ACAO_INVESTIDA, RawAnimation.begin().thenPlay("animation." + id + ".ataque_investida")));
 	}
 
 	@Override

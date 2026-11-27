@@ -955,6 +955,9 @@ final class Rinha {
 		tickInvestida = 0;
 		tickVolta = -1;
 		deslocamento = 0;
+		// a investida com golpe da espécie (se tiver; Cocórion: corrida ninja e corte em X): começa junto com a investida e
+		// o corte cai em 1,0 s = tick 20, o fim do bote (INV_PREPARA + INV_BOTE), a chegada ao alvo
+		atk.investirComGolpe();
 	}
 
 	/** O impacto (ou a esquiva, ou o erro) chegou: o atacante volta ao lugar. */
@@ -991,10 +994,6 @@ final class Rinha {
 		}
 		final Vec3 p = origemInvestida.add(direcaoInvestida.scale(deslocamento));
 		investindo.setPos(p.x, p.y, p.z);
-		// o golpe da espécie (se tiver): disparado para o CORTE (0,55 s = 11 ticks depois) cair na chegada ao alvo, no fim
-		// do bote (tick INV_PREPARA + INV_BOTE)
-		if (tickVolta < 0 && tickInvestida == INV_PREPARA + INV_BOTE - 11)
-			investindo.golpear();
 		tickInvestida++;
 	}
 

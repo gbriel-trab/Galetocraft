@@ -8,7 +8,7 @@ cocorion no modelo cobblemon. Quero um modelo novo feito do zero, faça de forma
 
 ## Arquivos
 
-- `cocorion_oficial_v80.bbmodel` — projeto do Blockbench (modelo, textura 128 × 128, 5 animações).
+- `cocorion_oficial_v80.bbmodel` — projeto do Blockbench (modelo, textura 128 × 128, 7 animações).
 - `saida/` — o que está no mod: `cocorion.geo.json`, `cocorion.animation.json`, `cocorion.png` e
   `cocorion_glowmask.png` (vazio: nada brilha).
 - `blockbench/` — os scripts que geram exatamente esta versão. O passo a passo está no começo de `sessao_v80.js`
@@ -17,7 +17,8 @@ cocorion no modelo cobblemon. Quero um modelo novo feito do zero, faça de forma
   - `parte_*.js`: uma parte por arquivo — corpo, cabeça (rosto, bico, barbelas, crista), gola, braços (penas-lâmina,
     mãos, rastro do golpe), cauda, pernas e plumagem.
 - `ferramentas/animacoes.py` — gera as animações (`python -I -X utf8 animacoes.py` → `saida/`).
-- `vistas/` — no jogo: dia, noite, ao lado do Pirococó, o golpe em X; e pranchas da pintura e das barbelas.
+- `vistas/` — no jogo: dia, noite, ao lado do Pirococó, o golpe em X; pranchas da pintura e das barbelas; GIFs do
+  golpe, da corrida ninja e da investida (do Blockbench).
 - Ficha: `modelos/referencias/005_cocorion_ficha_galetario_v2.png`. As barbelas não estão na ficha: o dono pediu
   ("foi erro meu não ter nela").
 - Trabalho e pranchas de cada rodada em `modelos/cocorion/v80/` (`revisao/r1…r18`); versões com nota guardadas em
@@ -34,8 +35,12 @@ cocorion no modelo cobblemon. Quero um modelo novo feito do zero, faça de forma
   - `briga` (2 s, laço na Rinha): guarda baixa de espadachim;
   - `dor` (1,25 s): o servidor dispara quando ele apanha;
   - `ataque` (1,25 s): cruza os braços no alto com as lâminas em X e corta descruzando (0,55 s), com o rastro verde em
-    X (osso `rastro`, escondido nas outras animações). O mod dispara no mundo ao atacar e na investida da Rinha, com o
-    corte caindo na chegada ao alvo (`GaloEntity.golpear`, `ESPECIES_COM_ATAQUE`).
+    X (osso `rastro`, escondido nas outras animações). O mod dispara no mundo ao atacar (`GaloEntity.golpear`,
+    `ESPECIES_COM_ATAQUE`);
+  - `corrida` (0,6 s): corrida ninja, tronco deitado à frente e os 2 braços esticados para trás. Toca quando ele corre
+    atrás de um alvo (`ESPECIES_COM_CORRIDA`; pedido do dono em 27/11, depois da aprovação);
+  - `ataque_investida` (1,7 s): a investida da Rinha — agacha, corre como ninja até o alvo, cruza as lâminas e corta em
+    X em 1,0 s, a chegada ao alvo (tick 20 da investida; `Rinha.investir` → `GaloEntity.investirComGolpe`).
 - **Corpo:** pilha que afina para cima (quadril, faixa, cintura, peito de pombo); painel branco com a treliça vermelha
   em V, colete verde, faixa vermelha com nó e pontas, franja verde em 3 pontas.
 - **Cabeça:** fina embaixo e alargando para cima em escudo (bochecha ±3,5, rosto ±4,5, testa ±5,5); V vermelho bravo,
