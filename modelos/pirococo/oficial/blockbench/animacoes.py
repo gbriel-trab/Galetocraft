@@ -56,6 +56,31 @@ def levanta(lado, altura):
     return f"math.max(0, {s}math.cos({T}*360))*{altura}"
 
 
+def quadros(pares):
+    """quadros-chave {tempo: [x, y, z]} para as animações de evento (dor); interpolação linear."""
+    return {f"{t:g}": v for t, v in pares}
+
+
+def dor_basica(cabeca_base=(0, 0, 0), corpo_base=(0, 0, 0), pendentes=()):
+    """Tranco de dor ao apanhar (1,25 s), medido no Cobblemon (estudo 3, §4: recoil): o corpo vai para trás 1 u e
+    inclina 8° para trás em 0,1 s, a cabeça vai 12° para trás, os olhos fecham (pálpebras à frente) e tudo volta até
+    0,5 s. As partes que pendem chegam depois (0,2 s). As bases repetem a pose fixa da espécie, para a cabeça não
+    "pular" se o GeckoLib trocar (e não somar) o que o controlador de movimento faz no mesmo osso."""
+    cx, cy, cz = cabeca_base
+    bx, by, bz = corpo_base
+    d = {
+        "corpo": {"rotation": quadros([(0, [bx, by, bz]), (0.1, [bx - 8, by, bz]), (0.5, [bx, by, bz]), (1.25, [bx, by, bz])]),
+                  "position": quadros([(0, [0, 0, 0]), (0.1, [0, 0, 1.0]), (0.5, [0, 0, 0]), (1.25, [0, 0, 0])])},
+        "cabeca": {"rotation": quadros([(0, [cx, cy, cz]), (0.12, [cx - 12, cy, cz]), (0.55, [cx, cy, cz]), (1.25, [cx, cy, cz])])},
+        "palpebras": {"position": quadros([(0, [0, 0, 0]), (0.05, [0, 0, -0.6]), (0.45, [0, 0, -0.6]), (0.5, [0, 0, 0]), (1.25, [0, 0, 0])])},
+    }
+    for osso, eixo, graus in pendentes:
+        v = [0, 0, 0]
+        v[eixo] = graus
+        d[osso] = {"rotation": quadros([(0, [0, 0, 0]), (0.2, v), (0.6, [0, 0, 0]), (1.25, [0, 0, 0])])}
+    return d
+
+
 def gerar():
     # v2 (21/11, estudo 2 do Cobblemon): respira em 2 s dentro do laço de 4 s; crista, juba, penas das asas e os 3
     # cordões da cauda vêm DEPOIS do corpo (atraso de 30° entre um e outro); no andar o pé sobe enquanto a perna
@@ -96,11 +121,30 @@ def gerar():
         "cauda_1": {"rotation": [onda(720, 3.0, 90), 0, onda(360, 4.0, 90)]},
         "cauda_2": {"rotation": [onda(720, 3.0, 120), 0, onda(360, 4.0, 120)]},
     }
+    # BRIGA (laço de 2 s, só na Rinha; estudo 3): ciclo de 2 s, mais amplitude, corpo +5° para o adversário, crista
+    # tremulando mais forte, asas um pouco abertas e as 3 caudas em onda.
+    briga = {
+        "corpo": {"position": [0, onda(180, 0.3), 0], "rotation": [onda(180, 1.2, 30, 5), 0, 0]},
+        "cabeca": {"rotation": [onda(180, 2.0, 60, -4), onda(180, 2.5, 90), onda(180, 1.2, 30)]},
+        "crista": {"rotation": [onda(180, 4.0, 90), 0, onda(540, 3.0, 60)]},
+        "juba": {"rotation": [onda(180, 2.0, 30), 0, onda(180, 1.5, 60)]},
+        "asa_d": {"rotation": [0, 0, onda(180, 2.0, 45, 4)]},
+        "asa_e": {"rotation": [0, 0, onda(180, -2.0, 45, -4)]},
+        "asa_d_penas": {"rotation": [onda(180, 2.5, 75), 0, 0]},
+        "asa_e_penas": {"rotation": [onda(180, 2.5, 75), 0, 0]},
+        "cauda_0": {"rotation": [onda(180, 3.0, 30), 0, onda(180, 4.0, 60)]},
+        "cauda_1": {"rotation": [onda(180, 3.0, 60), 0, onda(180, 4.0, 90)]},
+        "cauda_2": {"rotation": [onda(180, 3.0, 90), 0, onda(180, 4.0, 120)]},
+        "palpebras": {"position": [0, 0, pisca(1.6, 1.8)]},
+    }
+    dor = dor_basica(pendentes=(("crista", 0, 10), ("juba", 0, 6), ("cauda_0", 0, 6), ("cauda_1", 0, 6), ("cauda_2", 0, 6)))
     return {
         "format_version": "1.8.0",
         "animations": {
             f"animation.{ID}.idle": {"loop": True, "animation_length": 4.0, "bones": idle},
             f"animation.{ID}.walk": {"loop": True, "animation_length": 1.0, "bones": walk},
+            f"animation.{ID}.briga": {"loop": True, "animation_length": 2.0, "bones": briga},
+            f"animation.{ID}.dor": {"animation_length": 1.25, "bones": dor},
         },
     }
 

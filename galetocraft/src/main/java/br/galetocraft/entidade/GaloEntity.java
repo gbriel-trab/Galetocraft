@@ -4,6 +4,9 @@ import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.galo.Individuo;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.DifficultyInstance;
@@ -30,6 +33,7 @@ import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animatable.manager.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 /**
@@ -51,8 +55,17 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	/** Galeto de um treinador posto em campo na Rinha: só existe durante o combate e nunca é salvo no mundo. */
 	private boolean doTreinador;
 
+	/** O cliente também precisa saber que o galeto está numa Rinha, para trocar a parada pela "briga". */
+	private static final EntityDataAccessor<Boolean> EM_RINHA = SynchedEntityData.defineId(GaloEntity.class, EntityDataSerializers.BOOLEAN);
+
 	public GaloEntity(EntityType<? extends GaloEntity> tipo, Level mundo) {
 		super(tipo, mundo);
+	}
+
+	@Override
+	protected void defineSynchedData(SynchedEntityData.Builder dados) {
+		super.defineSynchedData(dados);
+		dados.define(EM_RINHA, false);
 	}
 
 	public static AttributeSupplier.Builder criarAtributos(double vida, double velocidade, double dano) {
@@ -83,7 +96,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	}
 
 	public boolean emRinha() {
-		return emRinha;
+		return emRinha || entityData.get(EM_RINHA);
 	}
 
 	public boolean doTreinador() {
@@ -93,6 +106,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	/** Entra ou sai da Rinha: fica parado e invulnerável enquanto durar. */
 	public void definirEmRinha(boolean valor) {
 		this.emRinha = valor;
+		entityData.set(EM_RINHA, valor);
 		setNoAi(valor);
 		setInvulnerable(valor);
 		getNavigation().stop();
@@ -175,15 +189,25 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		return SoundEvents.CHICKEN_DEATH;
 	}
 
-	// ---- GeckoLib: animação parado/andando da espécie ----
+	// ---- GeckoLib: animações da espécie ----
+	/** Controlador das animações disparadas pelo servidor (Rinha): {@link #ACAO_DOR}. */
+	public static final String CONTROLADOR_ACAO = "acao";
+	/** Tranco de dor ao apanhar (1,25 s; estudo 3 do Cobblemon, recoil). */
+	public static final String ACAO_DOR = "dor";
 	@Override
 	public void registerControllers(AnimatableManager.ControllerRegistrar controladores) {
 		final String id = especie();
 		final RawAnimation parado = RawAnimation.begin().thenLoop("animation." + id + ".idle");
 		final RawAnimation andando = RawAnimation.begin().thenLoop("animation." + id + ".walk");
+		// na Rinha, a parada de briga (laço de 2 s, mais intensa, corpo para a frente)
+		final RawAnimation briga = RawAnimation.begin().thenLoop("animation." + id + ".briga");
 
+		// 5 ticks de transição entre parado, andando e briga (o Cobblemon usa 5 a 10)
 		controladores.add(new AnimationController<GaloEntity>("movimento", 5,
-				teste -> teste.setAndContinue(teste.isMoving() ? andando : parado)));
+				teste -> teste.setAndContinue(teste.isMoving() ? andando : emRinha() ? briga : parado)));
+		// ações por cima do movimento: só tocam quando o servidor manda (triggerAnim)
+		controladores.add(new AnimationController<GaloEntity>(CONTROLADOR_ACAO, 2, teste -> PlayState.STOP)
+				.triggerableAnim(ACAO_DOR, RawAnimation.begin().thenPlay("animation." + id + ".dor")));
 	}
 
 	@Override

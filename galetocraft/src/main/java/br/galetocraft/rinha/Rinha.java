@@ -26,7 +26,6 @@ import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ClientboundHurtAnimationPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -47,6 +46,13 @@ final class Rinha {
 	private static final int MAX_LOG = 6;
 	/** Ticks entre um passo e outro da linha do tempo. */
 	private static final int RITMO = 14, RITMO_ACELERADO = 4;
+	/**
+	 * Ritmo do golpe (estudo 3 do Cobblemon, §2 e §9.4): o anúncio "X usou Y!" segura a cena enquanto o galeto se
+	 * prepara e dá o bote, e o impacto (partículas, som, piscar e a barra de vida descendo) vem no pico do bote,
+	 * ~1,1 s depois. Depois do impacto, uma pausa para o jogador ler o resultado. No Cobblemon: impacto em ~1,25–1,5 s,
+	 * a barra desce no impacto e há ~1,8 s antes do próximo golpe. O desmaio fica 2 s na tela (lá, 2,5 s).
+	 */
+	private static final int ANUNCIO_ATAQUE = 22, ANUNCIO_EFEITO = 16, PASSO_GUARDA = 10, POS_IMPACTO = 24, DESMAIO = 40;
 	/** O jogador clicou para acelerar as mensagens deste turno. */
 	private boolean acelerado;
 
@@ -159,12 +165,17 @@ final class Rinha {
 	// ------------------------------------------------------------------ linha do tempo
 
 	private void passo(String mensagem, Runnable efeito) {
+		passo(mensagem, efeito, RITMO);
+	}
+
+	/** Passo com espera própria (ticks até o próximo passo). */
+	private void passo(String mensagem, Runnable efeito, int espera) {
 		if (mensagem != null) {
 			log.addLast(mensagem);
 			while (log.size() > MAX_LOG)
 				log.removeFirst();
 		}
-		fila.addLast(new Passo(estado(true), efeito, RITMO));
+		fila.addLast(new Passo(estado(true), efeito, espera));
 	}
 
 	/** Último passo do turno: a tela volta a aceitar escolhas. */
@@ -314,7 +325,7 @@ final class Rinha {
 			return false;
 		final Combatente caido = adv;
 		final GaloEntity e = entAdv;
-		passo(nomeLado(caido, false) + " não pode mais lutar!", () -> particulas(e, ParticleTypes.POOF, 16));
+		passo(nomeLado(caido, false) + " não pode mais lutar!", () -> particulas(e, ParticleTypes.POOF, 16), DESMAIO);
 		caido.sairDeCampo();
 		ativoAdv = prox;
 		adv = advs.get(prox);
@@ -333,7 +344,7 @@ final class Rinha {
 			return true;
 		final Combatente caido = meu();
 		final GaloEntity e = entMeu;
-		passo(caido.nome() + " não pode mais lutar!", () -> particulas(e, ParticleTypes.POOF, 16));
+		passo(caido.nome() + " não pode mais lutar!", () -> particulas(e, ParticleTypes.POOF, 16), DESMAIO);
 		if (meus.stream().anyMatch(Combatente::vivo)) {
 			trocaObrigatoria = true;
 			passo("Escolha o próximo galeto.", null);
@@ -356,7 +367,7 @@ final class Rinha {
 				evento(meuLado, dano, "dano");
 				passo(nomeLado(c, meuLado) + " sofre com a Chamusca.", () -> {
 					particulas(ent(meuLado), ParticleTypes.FLAME, 14);
-					piscar(ent(meuLado));
+					sentirDor(ent(meuLado));
 				});
 			}
 			case "Envenenamento" -> {
@@ -367,7 +378,7 @@ final class Rinha {
 				evento(meuLado, dano, "dano");
 				passo(nomeLado(c, meuLado) + " sofre com o veneno.", () -> {
 					particulas(ent(meuLado), new DustParticleOptions(0x8A3FD1, 1.2f), 18);
-					piscar(ent(meuLado));
+					sentirDor(ent(meuLado));
 				});
 				// Simbiose Venenosa (Esporocó): cura 10% quando um inimigo sofre dano de veneno
 				final Combatente outro = meuLado ? adv : meu();
@@ -477,7 +488,7 @@ final class Rinha {
 			passo(nomeLado(atk, atkMeu) + " está tonto e se atrapalhou" + (autodano > 0 ? ": perdeu " + autodano + " de Vigor!" : "!"),
 					() -> {
 						particulas(ent(atkMeu), ParticleTypes.NOTE, 10);
-						piscar(ent(atkMeu));
+						sentirDor(ent(atkMeu));
 					});
 			atk.contarAcao();
 			return;
@@ -495,7 +506,7 @@ final class Rinha {
 			if (ofensivo)
 				investir(atkMeu ? entMeu : entAdv, atkMeu ? entAdv : entMeu);
 			som(ent(atkMeu), SoundEvents.CHICKEN_AMBIENT, 1.2f);
-		});
+		}, ofensivo ? ANUNCIO_ATAQUE : ANUNCIO_EFEITO);
 		// treino, golpe sem dano direto: basta o aprendiz em campo ver a execução
 		if (demonstracao(g, atkMeu) && !ofensivo && def == treino.aprendiz) {
 			treino.demonstrado = true;
@@ -583,11 +594,17 @@ final class Rinha {
 
 		for (int h = 0; h < acertos && def.vivo(); h++) {
 			if (rnd.nextDouble() * 100 < Regras.chanceEsquiva(va, vd)) {
-				passo(alvo + " se esquivou!", () -> particulas(ent(!atkMeu), ParticleTypes.CLOUD, 8));
+				passo(alvo + " se esquivou!", () -> {
+					voltarInvestida();
+					particulas(ent(!atkMeu), ParticleTypes.CLOUD, 8);
+				});
 				break; // o primeiro golpe esquivado encerra a ação
 			}
 			if (rnd.nextDouble() >= reg.precisao) {
-				passo("Errou a mira " + reg.comPreposicao() + "!", () -> particulas(ent(!atkMeu), ParticleTypes.SMOKE, 8));
+				passo("Errou a mira " + reg.comPreposicao() + "!", () -> {
+					voltarInvestida();
+					particulas(ent(!atkMeu), ParticleTypes.SMOKE, 8);
+				});
 				break;
 			}
 			final int poder = h == 0 ? g.poder() : (int) Math.floor(g.poder() * Regras.FRACAO_SEGUNDO_GOLPE);
@@ -620,6 +637,11 @@ final class Rinha {
 			if ("cocorrego".equals(def.id()))
 				dano *= 0.9;
 			final int final_ = Math.min(def.hp, (int) Math.max(1, Math.ceil(dano - 1e-9)));
+			// a guarda aparece ANTES do impacto (com a vida ainda cheia): a barra só desce no passo do impacto
+			if (h == 0 && guardaCerta)
+				passo("Guarda certa! " + alvo + " protegeu " + reg.comPreposicao().substring(reg.comPreposicao().indexOf(' ') + 1) + ".", null, PASSO_GUARDA);
+			else if (h == 0 && guardaErrada)
+				passo("Guarda errada! " + alvo + " protegia " + Regiao.values()[guardaDef].curto + ".", null, PASSO_GUARDA);
 			def.hp -= final_;
 			def.acertadoNaRodada = true;
 			acertou = true;
@@ -644,14 +666,14 @@ final class Rinha {
 				def.pressao[mira] = Math.min(teto, def.pressao[mira] + add);
 			}
 
-			if (h == 0 && guardaCerta)
-				passo("Guarda certa! " + alvo + " protegeu " + reg.comPreposicao().substring(reg.comPreposicao().indexOf(' ') + 1) + ".", null);
-			else if (h == 0 && guardaErrada)
-				passo("Guarda errada! " + alvo + " protegia " + Regiao.values()[guardaDef].curto + ".", null);
 			final String eficacia = h > 0 ? "Golpe duplo!" : mult >= 2 ? "É super eficaz!" : mult <= 0.5 ? "Não é muito eficaz..." : null;
 			final Elemento el = g.elemento();
+			// o impacto: barra de vida, número de dano, piscar, partículas e som juntos, no pico do bote
 			passo((eficacia != null ? eficacia + " " : "") + alvo + " perdeu " + final_ + " de Vigor"
-					+ (notas.isEmpty() ? "" : " (" + String.join(", ", notas) + ")") + ".", () -> impacto(ent(!atkMeu), el));
+					+ (notas.isEmpty() ? "" : " (" + String.join(", ", notas) + ")") + ".", () -> {
+						voltarInvestida();
+						impacto(ent(!atkMeu), el);
+					}, POS_IMPACTO);
 		}
 		if (!acertou)
 			return;
@@ -910,7 +932,18 @@ final class Rinha {
 		ultimoEvento.addProperty("tipo", tipo);
 	}
 
-	/** O atacante avança na direção do alvo e volta (8 ticks). */
+	/**
+	 * Investida em 3 atos (estudo 3 do Cobblemon, §4: preparação, bote, volta). O galeto recua um pouco
+	 * ({@link #INV_PREPARA} ticks), avança acelerando até o alvo ({@link #INV_BOTE} ticks, o pico cai no fim do anúncio
+	 * do golpe) e SEGURA lá até o impacto, a esquiva ou o erro pedirem a volta ({@link #voltarInvestida()}), que leva
+	 * {@link #INV_VOLTA} ticks. Se ninguém pedir, volta sozinho depois de {@link #INV_MAXIMO} ticks.
+	 */
+	private static final int INV_PREPARA = 12, INV_BOTE = 8, INV_VOLTA = 10, INV_MAXIMO = 40;
+	private static final double INV_RECUO = 0.15, INV_AVANCO = 0.9;
+	/** A volta da investida começou (tick da volta, deslocamento de onde voltou). */
+	private int tickVolta = -1;
+	private double deslocamento, deslocamentoNaVolta;
+
 	private void investir(GaloEntity atk, GaloEntity alvo) {
 		if (atk == null || alvo == null)
 			return;
@@ -920,20 +953,43 @@ final class Rinha {
 		final Vec3 d = alvo.position().subtract(atk.position());
 		direcaoInvestida = new Vec3(d.x, 0, d.z).normalize();
 		tickInvestida = 0;
+		tickVolta = -1;
+		deslocamento = 0;
+	}
+
+	/** O impacto (ou a esquiva, ou o erro) chegou: o atacante volta ao lugar. */
+	private void voltarInvestida() {
+		if (investindo != null && tickInvestida >= 0 && tickVolta < 0) {
+			tickVolta = 0;
+			deslocamentoNaVolta = deslocamento;
+		}
 	}
 
 	private void animarInvestida() {
 		if (investindo == null || tickInvestida < 0)
 			return;
-		final int duracao = 8;
-		if (tickInvestida > duracao || !investindo.isAlive()) {
+		if (!investindo.isAlive()) {
 			restaurarPosicao(investindo);
-			investindo = null;
-			tickInvestida = -1;
 			return;
 		}
-		final double avanço = 0.9 * Math.sin(Math.PI * tickInvestida / duracao);
-		final Vec3 p = origemInvestida.add(direcaoInvestida.scale(avanço));
+		if (tickVolta < 0 && tickInvestida >= INV_MAXIMO)
+			voltarInvestida();
+		if (tickVolta >= 0) {
+			if (tickVolta >= INV_VOLTA) {
+				restaurarPosicao(investindo);
+				return;
+			}
+			final double f = (double) ++tickVolta / INV_VOLTA;
+			deslocamento = deslocamentoNaVolta * (1 - Math.sin(f * Math.PI / 2));   // sai rápido e assenta devagar
+		} else if (tickInvestida < INV_PREPARA) {
+			deslocamento = -INV_RECUO * Math.sin((double) tickInvestida / INV_PREPARA * Math.PI / 2);
+		} else if (tickInvestida < INV_PREPARA + INV_BOTE) {
+			final double f = (double) (tickInvestida - INV_PREPARA + 1) / INV_BOTE;
+			deslocamento = -INV_RECUO + (INV_AVANCO + INV_RECUO) * f * f;               // acelera até o alvo
+		} else {
+			deslocamento = INV_AVANCO;                                                  // segura no alvo
+		}
+		final Vec3 p = origemInvestida.add(direcaoInvestida.scale(deslocamento));
 		investindo.setPos(p.x, p.y, p.z);
 		tickInvestida++;
 	}
@@ -943,16 +999,19 @@ final class Rinha {
 			e.setPos(origemInvestida.x, origemInvestida.y, origemInvestida.z);
 			investindo = null;
 			tickInvestida = -1;
+			tickVolta = -1;
+			deslocamento = 0;
 		}
 	}
 
-	private void piscar(GaloEntity e) {
-		if (e == null)
-			return;
-		final ClientboundHurtAnimationPacket pacote = new ClientboundHurtAnimationPacket(e);
-		for (ServerPlayer p : mundo.players())
-			if (p.distanceToSqr(e) < 96 * 96)
-				p.connection.send(pacote);
+	/**
+	 * Quem apanha reage com o tranco de dor da espécie (animação "dor", 1,25 s: tranco para trás em 0,1 s, olhos
+	 * fechados, volta em 0,5 s), como o "recoil" do Cobblemon em todo dano (estudo 3, §4). Substitui o piscar vermelho
+	 * do Minecraft.
+	 */
+	private void sentirDor(GaloEntity e) {
+		if (e != null && e.isAlive())
+			e.triggerAnim(GaloEntity.CONTROLADOR_ACAO, GaloEntity.ACAO_DOR);
 	}
 
 	private void som(GaloEntity e, SoundEvent som, float tom) {
@@ -970,7 +1029,7 @@ final class Rinha {
 	private void impacto(GaloEntity alvo, Elemento elemento) {
 		if (alvo == null)
 			return;
-		piscar(alvo);
+		sentirDor(alvo);
 		final Vec3 c = alvo.getBoundingBox().getCenter();
 		mundo.sendParticles(ParticleTypes.CRIT, c.x, c.y, c.z, 16, alvo.getBbWidth() / 3, alvo.getBbHeight() / 4,
 				alvo.getBbWidth() / 3, 0.35);

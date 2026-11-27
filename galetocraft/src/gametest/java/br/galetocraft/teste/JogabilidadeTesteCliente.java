@@ -537,9 +537,17 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 				tr.definirGuardaEMira(br.galetocraft.rinha.Regiao.TRONCO.ordinal(), br.galetocraft.rinha.Regiao.ASAS.ordinal());
 				tr.enviar("golpe", Math.max(0, melhor));
 			});
-			contexto.waitTicks(30);
-			if (turno == 1)
-				contexto.takeScreenshot(rotulo + "_7_turno1_em_andamento");
+			if (turno == 1 && !capturar) {
+				// ritmo do golpe (estudo 3): rajada de prints a cada 4 ticks mostra preparação, bote, impacto e a barra
+				for (int k = 0; k < 16; k++) {
+					contexto.waitTicks(4);
+					contexto.takeScreenshot(String.format(java.util.Locale.ROOT, "%s_7_ritmo_%02d_t%03d", rotulo, k, 4 * (k + 1)));
+				}
+			} else {
+				contexto.waitTicks(30);
+				if (turno == 1)
+					contexto.takeScreenshot(rotulo + "_7_turno1_em_andamento");
+			}
 			esperarVez(contexto);
 			final TelaRinha depois = tela(contexto);
 			if (depois != null) {

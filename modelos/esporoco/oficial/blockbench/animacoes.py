@@ -61,6 +61,31 @@ def levanta(lado, altura):
     return f"math.max(0, {s}math.cos({T}*360))*{altura}"
 
 
+def quadros(pares):
+    """quadros-chave {tempo: [x, y, z]} para as animações de evento (dor); interpolação linear."""
+    return {f"{t:g}": v for t, v in pares}
+
+
+def dor_basica(cabeca_base=(0, 0, 0), corpo_base=(0, 0, 0), pendentes=()):
+    """Tranco de dor ao apanhar (1,25 s), medido no Cobblemon (estudo 3, §4: recoil): o corpo vai para trás 1 u e
+    inclina 8° para trás em 0,1 s, a cabeça vai 12° para trás, os olhos fecham (pálpebras à frente) e tudo volta até
+    0,5 s. As partes que pendem chegam depois (0,2 s). As bases repetem a pose fixa da espécie, para a cabeça não
+    "pular" se o GeckoLib trocar (e não somar) o que o controlador de movimento faz no mesmo osso."""
+    cx, cy, cz = cabeca_base
+    bx, by, bz = corpo_base
+    d = {
+        "corpo": {"rotation": quadros([(0, [bx, by, bz]), (0.1, [bx - 8, by, bz]), (0.5, [bx, by, bz]), (1.25, [bx, by, bz])]),
+                  "position": quadros([(0, [0, 0, 0]), (0.1, [0, 0, 1.0]), (0.5, [0, 0, 0]), (1.25, [0, 0, 0])])},
+        "cabeca": {"rotation": quadros([(0, [cx, cy, cz]), (0.12, [cx - 12, cy, cz]), (0.55, [cx, cy, cz]), (1.25, [cx, cy, cz])])},
+        "palpebras": {"position": quadros([(0, [0, 0, 0]), (0.05, [0, 0, -0.6]), (0.45, [0, 0, -0.6]), (0.5, [0, 0, 0]), (1.25, [0, 0, 0])])},
+    }
+    for osso, eixo, graus in pendentes:
+        v = [0, 0, 0]
+        v[eixo] = graus
+        d[osso] = {"rotation": quadros([(0, [0, 0, 0]), (0.2, v), (0.6, [0, 0, 0]), (1.25, [0, 0, 0])])}
+    return d
+
+
 def gerar():
     # v2 (21/11, estudo 2 do Cobblemon): respira em 2 s dentro do laço de 4 s; mecha, topete, juba, cipó e flor
     # vêm DEPOIS do corpo (atraso de 30° por elo); no andar o pé sobe enquanto a perna volta para a frente.
@@ -126,11 +151,40 @@ def gerar():
         "flor": {"rotation": [onda(720, 8.0, 150), 0, onda(360, 6.0, 90)]},
         "esporos_brilho": {"position": [0, f"-math.mod({T}*6, 6)", 0]},
     }
+    # BRIGA (laço de 2 s, só na Rinha; estudo 3): ciclo de 2 s, mais amplitude, corpo +5° para o adversário; a pose
+    # dela (contraposto, queixo, inclinação, asa fechada) continua.
+    briga = {
+        "corpo": {"position": [0, onda(180, 0.25), 0], "rotation": [onda(180, 1.0, 30, 5), 0, onda(180, 1.0, 60, 2)]},
+        "perna_e": {"rotation": [PASSO, 0, 0]},
+        "pe_e": {"rotation": [-PASSO, 0, 0]},
+        "cabeca": {"rotation": [onda(180, 2.0, 60, QUEIXO - 4), 0, onda(180, 1.5, 30, INCLINA)]},
+        "palpebras": {"position": [0, 0, pisca(1.6, 1.8)]},
+        "mecha_olho": {"rotation": [0, 0, onda(180, 2.5, 90)]},
+        "mecha_olho2": {"rotation": [0, 0, onda(180, 3.5, 120)]},
+        "topete": {"rotation": [onda(180, 3.0, 90), 0, onda(180, 2.0, 90)]},
+        "topete2": {"rotation": [0, 0, onda(180, 3.0, 120)]},
+        "topete3": {"rotation": [0, 0, onda(180, 4.0, 150)]},
+        "juba": {"rotation": [onda(180, 2.0, 30), 0, onda(180, -1.5, 30)]},
+        "juba2": {"rotation": [onda(180, 3.0, 60), 0, 0]},
+        "asa_d": {"rotation": [0, 0, onda(180, 1.5, 45, -5)]},
+        "asa_e": {"rotation": [0, 0, onda(180, -1.5, 45)]},
+        "cauda": {"rotation": [onda(180, 2.0, 30), onda(180, -6.0, 45), 0]},
+        "barbela": {"rotation": [onda(180, 5.0, 120), 0, 0]},
+        "cipo1": {"rotation": [onda(180, 2.0, 30), 0, onda(180, 2.0, 30)]},
+        "cipo2": {"rotation": [onda(180, 3.0, 60), 0, 0]},
+        "cipo3": {"rotation": [onda(180, 3.0, 90), 0, 0]},
+        "flor": {"rotation": [onda(180, 6.0, 120), 0, onda(180, 3.0, 60)]},
+        "esporos_brilho": {"position": [0, f"-math.mod({T}*3, 6)", 0]},
+    }
+    dor = dor_basica(cabeca_base=(QUEIXO, 0, INCLINA), corpo_base=(0, 0, 2),
+                     pendentes=(("topete", 0, 8), ("juba", 0, 6), ("flor", 0, 12), ("barbela", 0, 10)))
     return {
         "format_version": "1.8.0",
         "animations": {
             f"animation.{ID}.idle": {"loop": True, "animation_length": 4.0, "bones": idle},
             f"animation.{ID}.walk": {"loop": True, "animation_length": 1.0, "bones": walk},
+            f"animation.{ID}.briga": {"loop": True, "animation_length": 2.0, "bones": briga},
+            f"animation.{ID}.dor": {"animation_length": 1.25, "bones": dor},
         },
     }
 

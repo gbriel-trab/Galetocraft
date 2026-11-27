@@ -45,6 +45,31 @@ def levanta(lado, altura):
     return f"math.max(0, {s}math.cos({T}*360))*{altura}"
 
 
+def quadros(pares):
+    """quadros-chave {tempo: [x, y, z]} para as animações de evento (dor); interpolação linear."""
+    return {f"{t:g}": v for t, v in pares}
+
+
+def dor_basica(cabeca_base=(0, 0, 0), corpo_base=(0, 0, 0), pendentes=()):
+    """Tranco de dor ao apanhar (1,25 s), medido no Cobblemon (estudo 3, §4: recoil): o corpo vai para trás 1 u e
+    inclina 8° para trás em 0,1 s, a cabeça vai 12° para trás, os olhos fecham (pálpebras à frente) e tudo volta até
+    0,5 s. As partes que pendem chegam depois (0,2 s). As bases repetem a pose fixa da espécie, para a cabeça não
+    "pular" se o GeckoLib trocar (e não somar) o que o controlador de movimento faz no mesmo osso."""
+    cx, cy, cz = cabeca_base
+    bx, by, bz = corpo_base
+    d = {
+        "corpo": {"rotation": quadros([(0, [bx, by, bz]), (0.1, [bx - 8, by, bz]), (0.5, [bx, by, bz]), (1.25, [bx, by, bz])]),
+                  "position": quadros([(0, [0, 0, 0]), (0.1, [0, 0, 1.0]), (0.5, [0, 0, 0]), (1.25, [0, 0, 0])])},
+        "cabeca": {"rotation": quadros([(0, [cx, cy, cz]), (0.12, [cx - 12, cy, cz]), (0.55, [cx, cy, cz]), (1.25, [cx, cy, cz])])},
+        "palpebras": {"position": quadros([(0, [0, 0, 0]), (0.05, [0, 0, -0.6]), (0.45, [0, 0, -0.6]), (0.5, [0, 0, 0]), (1.25, [0, 0, 0])])},
+    }
+    for osso, eixo, graus in pendentes:
+        v = [0, 0, 0]
+        v[eixo] = graus
+        d[osso] = {"rotation": quadros([(0, [0, 0, 0]), (0.2, v), (0.6, [0, 0, 0]), (1.25, [0, 0, 0])])}
+    return d
+
+
 def gerar():
     # v2 (21/11, estudo 2 do Cobblemon): respira em 2 s dentro do laço de 4 s, tudo que pende vem DEPOIS do corpo
     # (atraso de 30° por elo), e no andar o pé sobe enquanto a perna volta para a frente.
@@ -83,11 +108,30 @@ def gerar():
         "borla_e": {"rotation": [onda(720, 8, 120), 0, 0]},
         "capuz": {"rotation": [onda(720, 4.0, 150), 0, 0]},
     }
+    # BRIGA (laço de 2 s, só na Rinha; estudo 3): a parada de briga do Cobblemon tem ciclo de 2 s, mais amplitude e o
+    # corpo inclinado para o adversário (+5° = para a frente); a cabeça compensa (−4°) para continuar olhando o alvo.
+    briga = {
+        "corpo": {"position": [0, onda(180, 0.3), 0], "rotation": [onda(180, 1.2, 30, 5), 0, 0]},
+        "cabeca": {"rotation": [onda(180, 2.0, 60, -4), onda(180, 2.5, 90), 0]},
+        "crista": {"rotation": [onda(180, 4.0, 90), 0, 0]},
+        "barbela": {"rotation": [onda(180, 5.0, 120), 0, 0]},
+        "manga_d": {"rotation": [onda(180, 3.0, 45), 0, onda(180, 3.0, 45)]},
+        "manga_e": {"rotation": [onda(180, 3.0, 45), 0, onda(180, -3.0, 45)]},
+        "mao_d": {"rotation": [onda(180, 3.5, 75), 0, 0]},
+        "mao_e": {"rotation": [onda(180, 3.5, 90), 0, 0]},
+        "borla_d": {"rotation": [onda(180, 4.0, 75), 0, 0]},
+        "borla_e": {"rotation": [onda(180, 4.0, 105), 0, 0]},
+        "capuz": {"rotation": [onda(180, 2.0, 60), 0, 0]},
+        "palpebras": {"position": [0, 0, pisca(1.6, 1.8)]},
+    }
+    dor = dor_basica(pendentes=(("crista", 0, 8), ("barbela", 0, 10), ("capuz", 0, 6)))
     return {
         "format_version": "1.8.0",
         "animations": {
             f"animation.{ID}.idle": {"loop": True, "animation_length": 4.0, "bones": idle},
             f"animation.{ID}.walk": {"loop": True, "animation_length": 1.0, "bones": walk},
+            f"animation.{ID}.briga": {"loop": True, "animation_length": 2.0, "bones": briga},
+            f"animation.{ID}.dor": {"animation_length": 1.25, "bones": dor},
         },
     }
 

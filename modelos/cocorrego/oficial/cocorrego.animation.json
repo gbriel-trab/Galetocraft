@@ -228,6 +228,277 @@
 					]
 				}
 			}
+		},
+		"animation.cocorrego.briga": {
+			"loop": true,
+			"animation_length": 2.0,
+			"bones": {
+				"corpo": {
+					"position": [
+						0,
+						"math.sin(query.anim_time*180+0)*0.3",
+						0
+					],
+					"rotation": [
+						"5+math.sin(query.anim_time*180-30)*1.2",
+						0,
+						0
+					]
+				},
+				"cabeca": {
+					"rotation": [
+						"-4+math.sin(query.anim_time*180-60)*2.0",
+						"math.sin(query.anim_time*180-90)*2.5",
+						0
+					]
+				},
+				"crista": {
+					"rotation": [
+						"math.sin(query.anim_time*180-90)*4.0",
+						0,
+						0
+					]
+				},
+				"barbela": {
+					"rotation": [
+						"math.sin(query.anim_time*180-120)*5.0",
+						0,
+						0
+					]
+				},
+				"manga_d": {
+					"rotation": [
+						"math.sin(query.anim_time*180-45)*3.0",
+						0,
+						"math.sin(query.anim_time*180-45)*3.0"
+					]
+				},
+				"manga_e": {
+					"rotation": [
+						"math.sin(query.anim_time*180-45)*3.0",
+						0,
+						"math.sin(query.anim_time*180-45)*-3.0"
+					]
+				},
+				"mao_d": {
+					"rotation": [
+						"math.sin(query.anim_time*180-75)*3.5",
+						0,
+						0
+					]
+				},
+				"mao_e": {
+					"rotation": [
+						"math.sin(query.anim_time*180-90)*3.5",
+						0,
+						0
+					]
+				},
+				"borla_d": {
+					"rotation": [
+						"math.sin(query.anim_time*180-75)*4.0",
+						0,
+						0
+					]
+				},
+				"borla_e": {
+					"rotation": [
+						"math.sin(query.anim_time*180-105)*4.0",
+						0,
+						0
+					]
+				},
+				"capuz": {
+					"rotation": [
+						"math.sin(query.anim_time*180-60)*2.0",
+						0,
+						0
+					]
+				},
+				"palpebras": {
+					"position": [
+						0,
+						0,
+						"math.clamp((0.1 - math.abs(query.anim_time - 1.7)) * 100, 0, 1) * -0.6"
+					]
+				}
+			}
+		},
+		"animation.cocorrego.dor": {
+			"animation_length": 1.25,
+			"bones": {
+				"corpo": {
+					"rotation": {
+						"0": [
+							0,
+							0,
+							0
+						],
+						"0.1": [
+							-8,
+							0,
+							0
+						],
+						"0.5": [
+							0,
+							0,
+							0
+						],
+						"1.25": [
+							0,
+							0,
+							0
+						]
+					},
+					"position": {
+						"0": [
+							0,
+							0,
+							0
+						],
+						"0.1": [
+							0,
+							0,
+							1.0
+						],
+						"0.5": [
+							0,
+							0,
+							0
+						],
+						"1.25": [
+							0,
+							0,
+							0
+						]
+					}
+				},
+				"cabeca": {
+					"rotation": {
+						"0": [
+							0,
+							0,
+							0
+						],
+						"0.12": [
+							-12,
+							0,
+							0
+						],
+						"0.55": [
+							0,
+							0,
+							0
+						],
+						"1.25": [
+							0,
+							0,
+							0
+						]
+					}
+				},
+				"palpebras": {
+					"position": {
+						"0": [
+							0,
+							0,
+							0
+						],
+						"0.05": [
+							0,
+							0,
+							-0.6
+						],
+						"0.45": [
+							0,
+							0,
+							-0.6
+						],
+						"0.5": [
+							0,
+							0,
+							0
+						],
+						"1.25": [
+							0,
+							0,
+							0
+						]
+					}
+				},
+				"crista": {
+					"rotation": {
+						"0": [
+							0,
+							0,
+							0
+						],
+						"0.2": [
+							8,
+							0,
+							0
+						],
+						"0.6": [
+							0,
+							0,
+							0
+						],
+						"1.25": [
+							0,
+							0,
+							0
+						]
+					}
+				},
+				"barbela": {
+					"rotation": {
+						"0": [
+							0,
+							0,
+							0
+						],
+						"0.2": [
+							10,
+							0,
+							0
+						],
+						"0.6": [
+							0,
+							0,
+							0
+						],
+						"1.25": [
+							0,
+							0,
+							0
+						]
+					}
+				},
+				"capuz": {
+					"rotation": {
+						"0": [
+							0,
+							0,
+							0
+						],
+						"0.2": [
+							6,
+							0,
+							0
+						],
+						"0.6": [
+							0,
+							0,
+							0
+						],
+						"1.25": [
+							0,
+							0,
+							0
+						]
+					}
+				}
+			}
 		}
 	}
 }
