@@ -7,12 +7,13 @@
   "cococombustao": "Rajada mágica de fogo. 20% de chance de causar Queimadura.",
   "penas_de_brasa": "Chuva de penas em brasa: golpe mágico de Fogo, forte e sem efeitos extras.",
   "ave_fenix": "Golpe exclusivo do Pirococó: ele se lança como uma fênix de fogo. É o golpe mais forte dele, mas gasta 100 de energia.",
-  "revide_das_mares": "Postura de contra-ataque: reduz em 45% o próximo dano físico recebido e devolve esse dano ao atacante. (Efeito ainda em desenvolvimento no jogo.)",
-  "prisao_abissal": "Golpe mágico de Água. 70% de chance de causar Afogamento. Também invoca Chuva por 4 rodadas (Chuva ainda em desenvolvimento).",
+  "revide_das_mares": "Postura de contra-ataque até a próxima ação: o próximo golpe físico recebido causa 45% menos dano, não pode ser esquivado nem derrubar o Cocórrego, e o dano sofrido volta inteiro para o atacante.",
+  "prisao_abissal": "Golpe mágico de Água. 70% de chance de causar Afogamento. Também invoca Chuva por 4 rodadas (golpes de Água +25%, de Fogo −25%).",
   "punho_da_fortaleza": "Golpe físico de Água que usa a Defesa Física do atacante no lugar do Ataque Físico.",
   "esporos_venenosos": "Nuvem de esporos: golpe mágico de Planta. 70% de chance de causar Envenenamento.",
   "polen_revigorante": "Cura 25% do HP máximo de quem usa.",
-  "jardim_da_discordia": "Espalha um jardim tóxico: 30% de chance de Envenenar o alvo e reduz os ataques dele em 20% por 3 ações (acumula até 3 vezes). O Santuário das Raízes ainda está em desenvolvimento."
+  "jardim_da_discordia": "Espalha um jardim tóxico: 30% de chance de Envenenar o alvo e reduz os ataques dele em 20% por 3 ações (acumula até 3 vezes). Também invoca o Santuário das Raízes por 4 rodadas.",
+  "sepultamento_do_deserto": "Golpe físico de Terra. Também invoca Tempestade de Areia por 4 rodadas (golpes de Terra +25%, de Ar −25%)."
  },
  "passivas": {
   "1": "Uma vez por Rinha, ao ser derrotado, o Pirococó renasce com 15% do HP, sem estados negativos, e ganha +20% de Ataque Mágico por 3 ações.",

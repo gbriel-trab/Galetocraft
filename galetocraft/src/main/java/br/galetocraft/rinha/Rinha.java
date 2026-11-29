@@ -123,6 +123,20 @@ final class Rinha {
 	private Vec3 origemInvestida, direcaoInvestida;
 	private int tickInvestida = -1;
 
+	// ---- golpes de suporte (suportes.json) e campo (campos.json) ----
+	/** Clima e santuário da Rinha: valem para os dois lados e continuam depois das trocas. */
+	final Campo campo = new Campo();
+	/** Armadilha armada num lado do campo: pega quem entra nele por troca voluntária. */
+	private record Armadilha(String fonte, String nome, JsonObject efeito, int[] cargas) {}
+
+	/** Armadilhas no MEU lado (armadas pelo adversário) e no lado do adversário (armadas por mim). */
+	private final List<Armadilha> armadilhasMeuLado = new ArrayList<>(), armadilhasLadoAdv = new ArrayList<>();
+	/** Pátio Sem Saída: rodadas em que cada lado não pode trocar por vontade própria. */
+	private int confinadoMeu, confinadoAdv;
+	/** Golpe de troca do jogador: o aliado da reserva escolhido na tela. */
+	private int reservaEscolhida = -1;
+	private final MotorSuporte.Contexto ctx = new Ctx();
+
 	Rinha(ServerPlayer jogador, List<Combatente> meus, Combatente adv, GaloEntity entMeu, GaloEntity entAdv) {
 		this(jogador, meus, List.of(adv), entMeu, entAdv, null);
 	}
@@ -138,6 +152,10 @@ final class Rinha {
 		this.treino = treino;
 		this.posJogador = jogador.position();
 		this.rnd = jogador.getRandom();
+		for (Combatente c : meus)
+			c.campo = campo;
+		for (Combatente c : advs)
+			c.campo = campo;
 		meus.get(0).entrouEmCampo = true;
 		adv.entrouEmCampo = true;
 		// Galetário: encontrar a espécie revela aparência, nome e elementos
@@ -250,6 +268,11 @@ final class Rinha {
 			case "troca" -> {
 				if (!trocaValida(a.indice()))
 					return;
+				if (confinadoMeu > 0) {
+					passo(meu().nome() + " está cercado e não pode trocar agora (Pátio Sem Saída)!", null);
+					passoFinal();
+					return;
+				}
 				trocar(a.indice(), false);
 				executar(adv, meu(), golpeAdv, false, false, miraAdv);
 			}
@@ -258,12 +281,19 @@ final class Rinha {
 				if (a.indice() < 0 || a.indice() >= m.golpes.size() || !m.podeUsar(m.golpes.get(a.indice())))
 					return;
 				final Golpe meuGolpe = m.golpes.get(a.indice());
+				if (motivo(meuGolpe, m) != null)
+					return;
+				// golpe de troca (Maré de Retirada...): a tela manda o aliado da reserva no campo da região
+				reservaEscolhida = a.regiao();
+				if (temTroca(meuGolpe) && !trocaValida(reservaEscolhida))
+					return;
 				final int vm = m.atrEfetivo(Atributo.VELOCIDADE), va = adv.atrEfetivo(Atributo.VELOCIDADE);
 				final boolean euPrimeiro = vm > va || (vm == va && rnd.nextBoolean());
 				if (euPrimeiro) {
 					executar(m, adv, meuGolpe, penaModo == 1, true, miraMinha);
-					if (adv.vivo() && meu() == m && m.vivo())
-						executar(adv, m, golpeAdv, false, false, miraAdv);
+					// depois de um golpe de troca, o adversário ataca quem entrou
+					if (adv.vivo() && meu().vivo())
+						executar(adv, meu(), golpeAdv, false, false, miraAdv);
 				} else {
 					executar(adv, m, golpeAdv, false, false, miraAdv);
 					if (m.vivo() && meu() == m)
@@ -298,6 +328,22 @@ final class Rinha {
 		anatomiaFimDeRodada(meu(), true);
 		anatomiaFimDeRodada(adv, false);
 
+		// campo: o Santuário das Raízes cura no fim da rodada; depois contam as rodadas do clima e do santuário
+		curaDoCampo(meu(), true);
+		curaDoCampo(adv, false);
+		for (String fim : campo.contarRodada())
+			passo(Campo.fim(fim), null);
+		if (!campo.ativos().isEmpty())
+			passo(null, this::ambienteDoCampo, 0);
+		// Pátio Sem Saída e Ruído Branco contam rodadas
+		if (confinadoMeu > 0 && --confinadoMeu == 0)
+			passo(meu().nome() + " pode trocar de novo.", null);
+		if (confinadoAdv > 0)
+			confinadoAdv--;
+		for (Combatente c : List.of(meu(), adv))
+			if (c.enfraquecidoRodadas > 0 && --c.enfraquecidoRodadas == 0)
+				c.enfraquecido = 0;
+
 		// Pena de Ritmo: vale nas duas próximas oportunidades da equipe
 		if (penaRitmo && !penaCriadaAgora && --penaValidade <= 0) {
 			penaRitmo = false;
@@ -307,8 +353,11 @@ final class Rinha {
 		// energia da próxima rodada: +20 (Afogamento: −20); a reserva também recupera
 		for (Combatente c : meus)
 			if (c.vivo())
-				c.ganharEnergia(c == meu() && "Afogamento".equals(c.estado) ? -Regras.ENERGIA_REGEN : Regras.ENERGIA_REGEN);
-		adv.ganharEnergia("Afogamento".equals(adv.estado) ? -Regras.ENERGIA_REGEN : Regras.ENERGIA_REGEN);
+				c.ganharEnergia(c == meu() && "Afogamento".equals(c.estado) ? -perdaAfogamento(c, true) : Regras.ENERGIA_REGEN);
+		adv.ganharEnergia("Afogamento".equals(adv.estado) ? -perdaAfogamento(adv, false) : Regras.ENERGIA_REGEN);
+		// Santuário dos Raios: fôlego extra no começo da rodada para o galeto Elétrico em campo
+		energiaDoCampo(meu(), true);
+		energiaDoCampo(adv, false);
 		turno++;
 		passoFinal();
 	}
@@ -327,6 +376,7 @@ final class Rinha {
 		final GaloEntity e = entAdv;
 		passo(nomeLado(caido, false) + " não pode mais lutar!", () -> particulas(e, ParticleTypes.POOF, 16), DESMAIO);
 		caido.sairDeCampo();
+		confinadoAdv = 0; // a troca obrigatória encerra o Pátio Sem Saída
 		ativoAdv = prox;
 		adv = advs.get(prox);
 		adv.entrouEmCampo = true;
@@ -347,6 +397,7 @@ final class Rinha {
 		passo(caido.nome() + " não pode mais lutar!", () -> particulas(e, ParticleTypes.POOF, 16), DESMAIO);
 		if (meus.stream().anyMatch(Combatente::vivo)) {
 			trocaObrigatoria = true;
+			confinadoMeu = 0; // a troca obrigatória encerra o Pátio Sem Saída
 			passo("Escolha o próximo galeto.", null);
 			passoFinal();
 		} else {
@@ -430,6 +481,263 @@ final class Rinha {
 		if (!obrigatoria)
 			passo("Volte, " + sai.nome() + "!", null);
 		passo("Vai, " + entra.nome() + "!", () -> entMeu = GerenciadorRinhas.trocarEntidade(this, entMeu, entra));
+		if (!obrigatoria)
+			dispararArmadilhas(armadilhasMeuLado, entra);
+	}
+
+	/** O adversário (Mestre) troca por vontade própria (golpe de troca). */
+	private void trocarAdv(int i) {
+		final Combatente sai = adv;
+		sai.sairDeCampo();
+		ativoAdv = i;
+		adv = advs.get(i);
+		adv.entrouEmCampo = true;
+		adv.energia = Regras.ENERGIA_MAX;
+		final Combatente entra = adv;
+		br.galetocraft.captura.Descobertas.encontrar(jogador, entra.especie);
+		final String quem = treino != null ? treino.mestre.curto() : "O adversário";
+		passo(quem + " chama " + sai.nome() + " de volta!", null);
+		passo(quem + " manda " + entra.nome() + "!", () -> entAdv = GerenciadorRinhas.trocarEntidadeAdv(this, entAdv, entra));
+		dispararArmadilhas(armadilhasLadoAdv, entra);
+	}
+
+	private void dispararArmadilhas(List<Armadilha> lado, Combatente entra) {
+		for (Armadilha a : new ArrayList<>(lado)) {
+			MotorSuporte.dispararArmadilha(a.efeito(), a.nome(), a.fonte(), entra, ctx);
+			if (a.cargas()[0] > 0 && --a.cargas()[0] == 0)
+				lado.remove(a);
+		}
+	}
+
+	// ------------------------------------------------------------------ golpes de suporte e campo
+
+	private List<Combatente> time(Combatente c) {
+		return meus.contains(c) ? meus : advs;
+	}
+
+	private static boolean temTroca(Golpe g) {
+		return temTroca(br.galetocraft.dados.Suportes.get().efeito(g.id()));
+	}
+
+	private static boolean temTroca(JsonObject sup) {
+		if (sup == null)
+			return false;
+		for (com.google.gson.JsonElement e : sup.getAsJsonArray("efeitos"))
+			if ("troca".equals(e.getAsJsonObject().get("tipo").getAsString()))
+				return true;
+		return false;
+	}
+
+	/** Por que o galeto não pode usar este golpe agora ("precisa de Ensolarado"), ou null. */
+	private String motivo(Golpe g, Combatente usuario) {
+		final JsonObject sup = br.galetocraft.dados.Suportes.get().efeito(g.id());
+		if (sup == null || sup.getAsJsonArray("efeitos").isEmpty())
+			return semEfeito(g) ? "o efeito deste golpe ainda não foi definido no banco" : null;
+		final boolean meuLado = meus.contains(usuario);
+		final String b = MotorSuporte.bloqueio(sup, usuario, meuLado ? adv : meu(), campo, time(usuario));
+		if (b == null && temTroca(sup) && (meuLado ? confinadoMeu : confinadoAdv) > 0)
+			return "cercado pelo Pátio Sem Saída";
+		return b;
+	}
+
+	/** Golpe sem dano e sem efeito no motor (o banco não tem a descrição vigente ou o poder dele). */
+	private static boolean semEfeito(Golpe g) {
+		final boolean ofensivo = g.causaDano() && ("fisico".equals(g.categoria()) || "magico".equals(g.categoria()));
+		return !ofensivo && !Combatente.concentracao(g) && !"cura".equals(g.categoria()) && !"jardim_da_discordia".equals(g.id());
+	}
+
+	/** Golpe sem dano direto: aplica o efeito estruturado do suportes.json. */
+	private void suporte(Combatente atk, Combatente def, Golpe g, boolean atkMeu) {
+		final JsonObject sup = br.galetocraft.dados.Suportes.get().efeito(g.id());
+		if (sup == null || sup.getAsJsonArray("efeitos").isEmpty()) {
+			passo("O efeito de " + g.nome() + " ainda não foi definido no banco do jogo.",
+					() -> particulas(ent(atkMeu), ParticleTypes.SMOKE, 8));
+			return;
+		}
+		final String b = motivo(g, atk);
+		if (b != null) {
+			passo("Não funcionou: " + b + ".", () -> particulas(ent(atkMeu), ParticleTypes.SMOKE, 10));
+			return;
+		}
+		MotorSuporte.aplicar(sup, g.id(), g.nome(), atk, def, ctx);
+	}
+
+	/** Golpe que invoca clima ou santuário junto do efeito (Prisão Abissal, Jardim da Discórdia, Sepultamento). */
+	private void invocacaoDoGolpe(Golpe g, Combatente atk) {
+		final JsonObject n = g.efeitoNucleo();
+		if (n == null || !n.has("environment_invocation"))
+			return;
+		final String id = n.getAsJsonObject("environment_invocation").get("field_id").getAsString();
+		if (br.galetocraft.dados.Campos.get().def(id) != null)
+			MotorSuporte.invocar(id, atk, ctx);
+	}
+
+	/** Uma linha da narração dos suportes, com o efeito visual no galeto certo. */
+	private void mostrar(MotorSuporte.Nota n) {
+		final boolean lado = meus.contains(n.quem());
+		final Runnable efeito = switch (n.visual()) {
+			case BUFF -> () -> particulas(ent(lado), new DustParticleOptions(0xFFD54A, 1.2f), 18);
+			case DEBUFF -> () -> particulas(ent(lado), new DustParticleOptions(0x6A4AA0, 1.2f), 18);
+			case CURA -> () -> particulas(ent(lado), ParticleTypes.HAPPY_VILLAGER, 16);
+			case PROTECAO -> () -> particulas(ent(lado), ParticleTypes.END_ROD, 10);
+			case ENERGIA -> () -> particulas(ent(lado), ParticleTypes.ENCHANT, 24);
+			case ARMADILHA -> () -> {
+				particulas(ent(lado), ParticleTypes.CRIT, 14);
+				sentirDor(ent(lado));
+			};
+			case CAMPO -> () -> {
+				particulas(entMeu, particulaDoCampo(n.campo()), 24);
+				particulas(entAdv, particulaDoCampo(n.campo()), 24);
+				som(ent(lado), SoundEvents.AMETHYST_BLOCK_CHIME, 0.8f);
+			};
+			case FALHA -> () -> particulas(ent(lado), ParticleTypes.SMOKE, 8);
+		};
+		passo(n.texto(), efeito, n.visual() == MotorSuporte.Visual.CAMPO ? ANUNCIO_ATAQUE : RITMO);
+	}
+
+	private static ParticleOptions particulaDoCampo(String id) {
+		return switch (id == null ? "" : id) {
+			case "ensolarado" -> ParticleTypes.WAX_ON;
+			case "chuva" -> ParticleTypes.FALLING_WATER;
+			case "ventania" -> ParticleTypes.WHITE_ASH;
+			case "tempestade_areia" -> new DustParticleOptions(0xD8B26A, 1.3f);
+			case "santuario_raizes" -> ParticleTypes.SPORE_BLOSSOM_AIR;
+			case "santuario_raios" -> ParticleTypes.ELECTRIC_SPARK;
+			default -> ParticleTypes.CLOUD;
+		};
+	}
+
+	/** Poucas partículas do clima e do santuário em cada rodada (estilo "A discreto" do banco). */
+	private void ambienteDoCampo() {
+		for (String id : campo.ativos()) {
+			particulas(entMeu, particulaDoCampo(id), 6);
+			particulas(entAdv, particulaDoCampo(id), 6);
+		}
+	}
+
+	private void curaDoCampo(Combatente c, boolean meuLado) {
+		final double f = campo.curaFimDaRodada(c.especie);
+		if (f <= 0 || !c.vivo() || c.hp >= c.hpMax)
+			return;
+		final int cura = c.curar((int) Math.ceil(c.hpMax * f));
+		evento(meuLado, cura, "cura");
+		passo(Campo.nome(campo.santuario) + ": " + nomeLado(c, meuLado) + " recupera " + cura + " de " + Nomes.VIGOR + ".",
+				() -> particulas(ent(meuLado), ParticleTypes.HAPPY_VILLAGER, 12));
+	}
+
+	private void energiaDoCampo(Combatente c, boolean meuLado) {
+		final int en = campo.energiaInicioDaRodada(c.especie);
+		if (en > 0 && c.vivo())
+			c.ganharEnergia(en);
+	}
+
+	/** Fôlego perdido pelo Afogamento nesta rodada (Véu de Maré protege uma parte, uma vez). */
+	private int perdaAfogamento(Combatente c, boolean meuLado) {
+		int perda = Regras.ENERGIA_REGEN;
+		for (Modificador m : c.mods)
+			if (m.protegeAfogamento > 0 && perda > 0) {
+				final int p = Math.min(perda, m.protegeAfogamento);
+				perda -= p;
+				m.protegeAfogamento = 0;
+				passo(m.nome + " protegeu " + p + " de fôlego de " + nomeLado(c, meuLado) + ".", null);
+			}
+		return perda;
+	}
+
+	/** A ponte entre o motor dos suportes e esta Rinha. */
+	private final class Ctx implements MotorSuporte.Contexto {
+		@Override
+		public Campo campo() {
+			return campo;
+		}
+
+		@Override
+		public List<Combatente> time(Combatente c) {
+			return Rinha.this.time(c);
+		}
+
+		@Override
+		public boolean emCampo(Combatente c) {
+			return c == meu() || c == adv;
+		}
+
+		@Override
+		public String nome(Combatente c) {
+			return nomeLado(c, meus.contains(c));
+		}
+
+		@Override
+		public boolean esquivou(Combatente atk, Combatente def) {
+			return Rinha.this.esquivou(atk, def);
+		}
+
+		@Override
+		public void nota(MotorSuporte.Nota n) {
+			mostrar(n);
+		}
+
+		@Override
+		public boolean armadilhaContra(Combatente c) {
+			return !(meus.contains(c) ? armadilhasMeuLado : armadilhasLadoAdv).isEmpty();
+		}
+
+		@Override
+		public Combatente trocarPorGolpe(Combatente usuario) {
+			if (meus.contains(usuario)) {
+				if (!trocaValida(reservaEscolhida) || confinadoMeu > 0)
+					return null;
+				trocar(reservaEscolhida, false);
+				return meu();
+			}
+			// o Mestre manda o da reserva com mais Vigor
+			int melhor = -1;
+			for (int i = 0; i < advs.size(); i++) {
+				final Combatente c = advs.get(i);
+				if (c != adv && c.vivo() && (melhor < 0 || c.hp / (double) c.hpMax > advs.get(melhor).hp / (double) advs.get(melhor).hpMax))
+					melhor = i;
+			}
+			if (melhor < 0 || confinadoAdv > 0)
+				return null;
+			trocarAdv(melhor);
+			return adv;
+		}
+
+		@Override
+		public void armar(Combatente usuario, String fonte, String nome, JsonObject efeito) {
+			final boolean meuLado = meus.contains(usuario);
+			final List<Armadilha> lado = meuLado ? armadilhasLadoAdv : armadilhasMeuLado;
+			lado.removeIf(a -> a.fonte().equals(fonte)); // não acumula: renova
+			lado.add(new Armadilha(fonte, nome, efeito, new int[] { efeito.has("cargas") ? efeito.get("cargas").getAsInt() : 0 }));
+			mostrar(new MotorSuporte.Nota(nome + " ficou armado no lado " + (meuLado ? "do adversário" : "do " + Nomes.BANDO.toLowerCase())
+					+ ": pega quem entrar por troca.", meuLado ? adv : meu(), MotorSuporte.Visual.ARMADILHA));
+		}
+
+		@Override
+		public void limparArmadilhas(Combatente usuario, JsonObject efeito) {
+			final List<Armadilha> lado = meus.contains(usuario) ? armadilhasMeuLado : armadilhasLadoAdv;
+			final boolean havia = !lado.isEmpty();
+			lado.clear();
+			mostrar(new MotorSuporte.Nota(havia ? "As armadilhas do lado de " + nome(usuario) + " foram removidas!"
+					: "Não havia armadilhas para remover.", usuario, havia ? MotorSuporte.Visual.CURA : MotorSuporte.Visual.FALHA));
+			if (havia && efeito.has("energia")) {
+				final int en = efeito.get("energia").getAsInt();
+				usuario.ganharEnergia(en);
+				mostrar(new MotorSuporte.Nota(nome(usuario) + " recuperou " + en + " de fôlego!", usuario, MotorSuporte.Visual.ENERGIA));
+			}
+		}
+
+		@Override
+		public void confinar(Combatente usuario, JsonObject efeito) {
+			final int t = efeito.get("turnos").getAsInt();
+			final boolean meuLado = meus.contains(usuario);
+			if (meuLado)
+				confinadoAdv = t;
+			else
+				confinadoMeu = t;
+			final Combatente vitima = meuLado ? adv : meu();
+			mostrar(new MotorSuporte.Nota(nome(vitima) + " está cercado: não pode trocar por " + t + " rodadas!", vitima,
+					MotorSuporte.Visual.DEBUFF));
+		}
 	}
 
 	/** IA do selvagem: cura se estiver mal, Concentração se faltar energia, senão um golpe de dano ao acaso. */
@@ -467,6 +775,7 @@ final class Rinha {
 	private void executar(Combatente atk, Combatente def, Golpe g, boolean usarPena, boolean atkMeu, int mira) {
 		if (!atk.vivo() || !def.vivo())
 			return;
+		atk.ultimaCategoria = null; // só conta o golpe que foi executado de verdade
 		if (!atk.podeUsar(g)) {
 			passo(nomeLado(atk, atkMeu) + " não tem fôlego para " + g.nome() + ".", null);
 			return;
@@ -514,6 +823,7 @@ final class Rinha {
 					() -> particulas(ent(true), ParticleTypes.ENCHANT, 24));
 		}
 
+		atk.ultimaCategoria = g.categoria();
 		try {
 			if (Combatente.concentracao(g)) {
 				atk.ganharEnergia(Regras.ENERGIA_CONCENTRACAO);
@@ -551,17 +861,20 @@ final class Rinha {
 				return;
 			}
 			if (!ofensivo) {
-				passo("(o efeito deste golpe ainda está em desenvolvimento)", () -> particulas(ent(atkMeu), ParticleTypes.HAPPY_VILLAGER, 8));
+				suporte(atk, def, g, atkMeu);
 				return;
 			}
 			atacar(atk, def, g, usarPena, atkMeu, mira);
 		} finally {
+			// clima ou santuário integrado ao golpe: vale na execução, mesmo se errar ou o alvo cair
+			invocacaoDoGolpe(g, atk);
 			atk.contarAcao();
 		}
 	}
 
 	private boolean esquivou(Combatente atk, Combatente def) {
-		return rnd.nextDouble() * 100 < Regras.chanceEsquiva(atk.atrEfetivo(Atributo.VELOCIDADE), def.atrEfetivo(Atributo.VELOCIDADE));
+		return rnd.nextDouble() * 100 < Regras.chanceEsquiva(atk.atrEfetivo(Atributo.VELOCIDADE), def.atrEfetivo(Atributo.VELOCIDADE))
+				+ def.esquivaExtra();
 	}
 
 	/** Dano do golpe sem Mira, Guarda nem passivas (usado pela Tontura). */
@@ -591,13 +904,19 @@ final class Rinha {
 		final String alvo = nomeLado(def, !atkMeu);
 		boolean acertou = false;
 		int ganhoNaAcao = 0;
+		// proteção do alvo contra este golpe (Névoa Protetora, Revide das Marés...) e o dano sofrido sob ela
+		final Protecao protecao = def.protecaoPara(fisico);
+		boolean protecaoValeu = false, cobreAinda = protecao != null;
+		int sofrido = 0, sofridoSegundo = 0;
 
 		for (int h = 0; h < acertos && def.vivo(); h++) {
-			if (rnd.nextDouble() * 100 < Regras.chanceEsquiva(va, vd)) {
+			final boolean semEsquiva = cobreAinda && protecao.semEsquiva;
+			if (!semEsquiva && rnd.nextDouble() * 100 < Regras.chanceEsquiva(va, vd) + def.esquivaExtra()) {
 				passo(alvo + " se esquivou!", () -> {
 					voltarInvestida();
 					particulas(ent(!atkMeu), ParticleTypes.CLOUD, 8);
 				});
+				MotorSuporte.aoEsquivar(def, ctx);
 				break; // o primeiro golpe esquivado encerra a ação
 			}
 			if (rnd.nextDouble() >= reg.precisao) {
@@ -611,6 +930,26 @@ final class Rinha {
 			double dano = Regras.danoElemental(Regras.danoBasico(poder, ataque, defesa,
 					Regras.fatorNivel(d, atk.individuo.nivel())), mult);
 			final List<String> notas = new ArrayList<>();
+			// clima e santuário: bônus pelo elemento do golpe, depois do multiplicador elemental
+			for (String id : campo.ativos()) {
+				final double b = br.galetocraft.dados.Campos.get().def(id).dano().getOrDefault(g.elemento(), 0.0);
+				if (b != 0) {
+					dano *= 1 + b;
+					notas.add(Campo.nome(id) + " " + (b > 0 ? "+" : "−") + Math.round(Math.abs(b) * 100) + "%");
+				}
+			}
+			// Ruído Branco: a próxima ação ofensiva causa menos dano
+			if (atk.enfraquecido > 0) {
+				dano *= 1 - atk.enfraquecido / 100.0;
+				notas.add("ruído −" + atk.enfraquecido + "%");
+			}
+			if (cobreAinda) {
+				final int red = protecao.reducao(fisico, h);
+				if (red > 0) {
+					dano *= 1 - red / 100.0;
+					notas.add(protecao.nome + " −" + red + "%");
+				}
+			}
 			// anatomia: região exposta +15% ou golpe final na região rompida +25% (não acumulam; teto 1,4)
 			double anatomia = 1.0;
 			if (def.rompida == mira && def.finalizador && guardaDef != mira) {
@@ -636,7 +975,19 @@ final class Rinha {
 			// Maré de Refluxo (Cocórrego): −10% em todo dano direto recebido
 			if ("cocorrego".equals(def.id()))
 				dano *= 0.9;
-			final int final_ = Math.min(def.hp, (int) Math.max(1, Math.ceil(dano - 1e-9)));
+			int calculado = Math.min(def.hp, (int) Math.max(1, Math.ceil(dano - 1e-9)));
+			// Revide das Marés: o golpe coberto não derruba (fica com o Vigor mínimo)
+			if (cobreAinda && protecao.hpMinimo > 0)
+				calculado = Math.max(0, Math.min(calculado, def.hp - protecao.hpMinimo));
+			final int final_ = calculado;
+			if (cobreAinda) {
+				protecaoValeu = true;
+				sofrido += final_;
+				if (h > 0)
+					sofridoSegundo = final_;
+				if (!protecao.cobreAcao)
+					cobreAinda = false; // "próximo acerto": só o primeiro
+			}
 			// a guarda aparece ANTES do impacto (com a vida ainda cheia): a barra só desce no passo do impacto
 			if (h == 0 && guardaCerta)
 				passo("Guarda certa! " + alvo + " protegeu " + reg.comPreposicao().substring(reg.comPreposicao().indexOf(' ') + 1) + ".", null, PASSO_GUARDA);
@@ -675,8 +1026,40 @@ final class Rinha {
 						impacto(ent(!atkMeu), el);
 					}, POS_IMPACTO);
 		}
+		// a proteção usada some; a que devolve dano devolve agora
+		if (protecaoValeu) {
+			def.protecoes.remove(protecao);
+			final int dev = (int) Math.round(sofrido * protecao.devolve + sofridoSegundo * protecao.devolveSegundo);
+			if (dev > 0 && atk.vivo() && def.vivo()) {
+				final int volta = Math.min(atk.hp, dev);
+				atk.hp -= volta;
+				evento(atkMeu, volta, "dano");
+				passo(protecao.nome + ": " + alvo + " devolveu " + volta + " de dano!", () -> {
+					particulas(ent(atkMeu), ParticleTypes.CRIT, 14);
+					sentirDor(ent(atkMeu));
+				});
+				if (!atk.vivo())
+					chamaReencarnada(atk, atkMeu);
+			}
+		}
+		// o Ruído Branco vale só para esta ação ofensiva
+		atk.enfraquecido = 0;
+		atk.enfraquecidoRodadas = 0;
 		if (!acertou)
 			return;
+		// Coração de Duas Chamas: depois de um golpe com dano, perde parte do Vigor (sem cair abaixo de 1)
+		double recuo = 0;
+		for (Modificador m : atk.mods)
+			recuo = Math.max(recuo, m.recuoHp);
+		if (recuo > 0 && atk.vivo()) {
+			final int perda = Math.min(atk.hp - 1, (int) Math.ceil(atk.hpMax * recuo));
+			if (perda > 0) {
+				atk.hp -= perda;
+				evento(atkMeu, perda, "dano");
+				passo(nomeLado(atk, atkMeu) + " sente o calor das duas chamas: perdeu " + perda + " de " + Nomes.VIGOR + ".",
+						() -> particulas(ent(atkMeu), ParticleTypes.FLAME, 10));
+			}
+		}
 		// treino, golpe de dano: o aprendiz precisa receber um acerto válido
 		if (demonstracao(g, atkMeu) && def == treino.aprendiz) {
 			treino.demonstrado = true;
@@ -753,6 +1136,14 @@ final class Rinha {
 			return;
 		if (rnd.nextDouble() >= g.chanceEstado())
 			return;
+		// Manto da Fornalha: a primeira Queimadura não pega e gasta só essa proteção
+		for (Modificador m : alvo.mods)
+			if (g.estado().equals(m.bloqueiaEstado)) {
+				m.bloqueiaEstado = null;
+				passo(m.nome + " protegeu " + nomeLado(alvo, alvoMeu) + " da " + Nomes.estado(g.estado()) + "!",
+						() -> particulas(ent(alvoMeu), ParticleTypes.END_ROD, 10));
+				return;
+			}
 		alvo.estado = g.estado();
 		alvo.ocorrenciasVeneno = 0;
 		final ParticleOptions p = switch (g.estado()) {
@@ -1127,10 +1518,28 @@ final class Rinha {
 			j.addProperty("descricao", g.descricao() == null ? "" : g.descricao());
 			j.addProperty("estado", g.estado() == null ? "" : g.estado());
 			j.addProperty("chanceEstado", g.chanceEstado() == null ? 0 : g.chanceEstado());
-			j.addProperty("pode", m.podeUsar(g));
+			final String motivo = motivo(g, m);
+			j.addProperty("pode", m.podeUsar(g) && motivo == null);
+			if (motivo != null)
+				j.addProperty("motivo", "Não dá agora: " + motivo + ".");
+			j.addProperty("troca", temTroca(g));
 			golpes.add(j);
 		}
 		o.add("golpes", golpes);
+
+		// clima e santuário ativos (ícone do elemento + rodadas na tela)
+		final JsonArray cp = new JsonArray();
+		for (String id : campo.ativos()) {
+			final JsonObject c = new JsonObject();
+			c.addProperty("id", id);
+			c.addProperty("nome", Campo.nome(id));
+			c.addProperty("rodadas", campo.rodadas(id));
+			c.addProperty("elemento", Campo.elemento(id).name());
+			c.addProperty("descricao", Campo.descricao(id));
+			cp.add(c);
+		}
+		o.add("campo", cp);
+		o.addProperty("confinado", confinadoMeu);
 
 		final ItemStack pena = acharPena();
 		o.addProperty("temPenaCaptura", !pena.isEmpty());

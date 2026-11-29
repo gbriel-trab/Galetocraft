@@ -1,0 +1,320 @@
+"""Efeitos dos golpes de suporte e dos campos (climas e santuários) para a Rinha.
+
+Gera, em galetocraft/src/main/resources/galetocraft_dados/:
+  campos.json    climas e santuários, lidos do banco vigente (environmental_fields + regras universais)
+  suportes.json  efeito estruturado de cada golpe de suporte (e do Revide das Marés)
+
+O banco descreve os efeitos dos suportes só em texto (efeito_canonico_para_integracao). A tradução para efeitos
+estruturados está na tabela EFEITOS abaixo, golpe a golpe, com os números do texto. Cada entrada guarda um trecho do
+texto ("confere"): se o banco mudar a descrição, o exportador avisa "REVER" e a entrada precisa ser conferida de novo.
+
+Uso: python ferramentas/exportar_suportes.py
+"""
+import json
+import sqlite3
+import sys
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parent.parent
+BANCO = Path(r"C:/Users/rafae/Desktop/Galetocraft_Acervo/base/Galetocraft/Base_Atual/Galetocraft.sqlite")
+DADOS = RAIZ / "galetocraft/src/main/resources/galetocraft_dados"
+ESPECIES_NO_JOGO = [1, 2, 3, 4, 5]
+
+ATR = {"ATF": "ATAQUE_FISICO", "ATM": "ATAQUE_MAGICO", "DFF": "DEFESA_FISICA", "DFM": "DEFESA_MAGICA", "VEL": "VELOCIDADE"}
+
+
+def atrs(**kw):
+    return {ATR[k]: v for k, v in kw.items()}
+
+
+def mod(alvo, acoes, **kw):
+    """Bônus (+) ou redutor (−) de atributo em %, por N ações do afetado (0 = até sair de campo)."""
+    return {"tipo": "mod", "alvo": alvo, "acoes": acoes, "atributos": atrs(**kw)}
+
+
+def campo(cid, se_substituir=None, entao=None):
+    e = {"tipo": "campo", "campo": cid}
+    if se_substituir:
+        e["se_substituir"] = se_substituir
+        e["entao"] = entao
+    return e
+
+
+# Tradução de cada texto do banco. "falta" lista a parte do texto que ainda não tem como existir no jogo.
+EFEITOS = {
+    # ---------------------------------------------------------------- invocam clima ou santuário
+    "G011": {"confere": "Invoca Ensolarado por 4 rodadas",
+             "efeitos": [campo("ensolarado", "chuva", [mod("proprio", 1, DFM=10)])]},
+    "G067": {"confere": "Invoca Ventania por 4 rodadas",
+             "efeitos": [campo("ventania", "tempestade_areia", [mod("proprio", 1, VEL=10)])]},
+    "G025": {"confere": "Invoca Chuva por 4 rodadas",
+             "efeitos": [campo("chuva", "ensolarado", [{"tipo": "cura", "alvo": "proprio", "fracao": 0.08}])]},
+    "G053": {"confere": "Invoca Tempestade de Areia por 4 rodadas",
+             "efeitos": [campo("tempestade_areia", "ventania", [mod("proprio", 1, DFF=10)])]},
+    "G039": {"confere": "Invoca Santuário das Raízes por 4 rodadas",
+             "efeitos": [campo("santuario_raizes")],
+             "falta": "a redução de 10% na entrada por troca com armadilha inimiga"},
+
+    # ---------------------------------------------------------------- bônus no próprio galeto
+    "G104": {"confere": "Eleva Defesa Mágica própria em 20% por 2 ações",
+             "efeitos": [dict(mod("proprio", 2, DFM=20), protege_afogamento=10)]},
+    "G102": {"confere": "Eleva Defesa Física do usuário em 22% por 2 ações",
+             "efeitos": [mod("proprio", 2, DFF=22)],
+             "falta": "a parte do peso acima de 120% (o jogo ainda não tem peso na Rinha)"},
+    "G109": {"confere": "Eleva as duas Defesas próprias em 18% por 2 ações",
+             "efeitos": [dict(mod("proprio", 2, DFF=18, DFM=18), ignora_reducao_sob="santuario_raizes")]},
+    "O01404": {"confere": "Eleva Defesa Física em 25% e Defesa Mágica em 10%",
+               "efeitos": [dict(mod("proprio", 2, DFF=25, DFM=10), conta_ativacao=True)]},
+    "G116": {"confere": "Eleva Ataque Físico próprio em 35% por 1 ação",
+             "efeitos": [mod("proprio", 1, ATF=35, DFM=-12)]},
+    "G103": {"confere": "Concede +25% Ataque Mágico por 1 ação",
+             "efeitos": [mod("proprio", 1, ATM=25)],
+             "falta": "a energia extra sob o Santuário dos Raios"},
+    "G143": {"confere": "+50% de Defesa Física e +50% de Defesa Mágica do usuário até sair de campo",
+             "efeitos": [mod("proprio", 0, DFF=50, DFM=50)]},
+    "G105": {"confere": "Concede +22% Velocidade por 2 ações",
+             "efeitos": [dict(mod("proprio", 2, VEL=22),
+                              ao_esquivar={"remove": True, "mod": mod("proprio", 1, DFF=12)})]},
+    "G108": {"confere": "Eleva Ataque Físico em 18% e Velocidade em 15% por 2 ações",
+             "efeitos": [dict(mod("proprio", 2, ATF=18, VEL=15),
+                              ao_esquivar={"remove_atributos": [ATR["VEL"]], "cura": 0.06})]},
+    "G099": {"confere": "Eleva Velocidade do usuário em 15% por 2 ações",
+             "efeitos": [dict(mod("proprio", 2, VEL=15), se_estado_proprio="Paralisia",
+                              entao=mod("proprio", 1, DFF=10))]},
+    "G068": {"confere": "+8 pontos percentuais de esquiva",
+             "efeitos": [dict(mod("proprio", 2), esquiva=8, ao_esquivar={"energia": 12})]},
+
+    # bônus que exigem clima ou santuário
+    "G119": {"confere": "Exige Ensolarado ativo; eleva Ataque Físico e Ataque Mágico em 28% por 1 ação",
+             "exige": {"clima": "ensolarado"},
+             "efeitos": [dict(mod("proprio", 1, ATF=28, ATM=28), recuo_hp=0.08)]},
+    "G117": {"confere": "Exige Ensolarado ativo; concede +30% às duas Defesas por 2 ações",
+             "exige": {"clima": "ensolarado"},
+             "efeitos": [dict(mod("proprio", 2, DFF=30, DFM=30), bloqueia_estado="Queimadura")]},
+    "G114": {"confere": "Exige Ventania ativa; concede +25% Velocidade e +15% Ataque Físico por 2 ações",
+             "exige": {"clima": "ventania"},
+             "efeitos": [mod("proprio", 2, VEL=25, ATF=15)],
+             "falta": "ignorar 10% dos bônus de Defesa Física adversária no segundo acerto"},
+    "G118": {"confere": "Exige Ventania ativa; eleva Velocidade em 35% e Defesa Mágica em 15% por 2 ações",
+             "exige": {"clima": "ventania"},
+             "efeitos": [dict(mod("proprio", 2, VEL=35, DFM=15),
+                              ao_esquivar={"remove_atributos": [ATR["VEL"]], "energia": 15})]},
+    "G113": {"confere": "Exige Santuário das Raízes ativo; concede +22% Ataque Mágico e +15% Defesa Física",
+             "exige": {"santuario": "santuario_raizes"},
+             "efeitos": [mod("proprio", 2, ATM=22, DFF=15)],
+             "falta": "o teto da próxima cura própria"},
+    "G111": {"confere": "Exige Tempestade de Areia ativa; concede +25% Defesa Física e +15% Defesa Mágica",
+             "exige": {"clima": "tempestade_areia"},
+             "efeitos": [mod("proprio", 2, DFF=25, DFM=15)],
+             "falta": "a proteção da energia contra armadilhas"},
+
+    # ---------------------------------------------------------------- redutores no adversário
+    "G013": {"confere": "Reduz Ataque Físico do alvo em 12% por suas 2 próximas ações",
+             "efeitos": [dict(mod("alvo", 2, ATF=-12), se_estado_alvo="Queimadura", entao=mod("alvo", 2, ATF=-18))]},
+    "G133": {"confere": "Reduz Defesa Mágica do alvo em 18% por 2 ações",
+             "efeitos": [mod("alvo", 2, DFM=-18),
+                         {"tipo": "cura", "alvo": "proprio", "fracao": 0.05, "so_sob": "santuario_raizes"}]},
+    "G121": {"confere": "Reduz Ataque Físico do alvo em 18% por 2 ações",
+             "efeitos": [mod("alvo", 2, ATF=-18)],
+             "falta": "a penalidade de 25% só no segundo acerto"},
+    "G129": {"confere": "Reduz Ataque Mágico do alvo em 18% por 2 ações",
+             "efeitos": [mod("alvo", 2, ATM=-18)],
+             "falta": "a redução da recuperação de energia sob Ventania"},
+    "G131": {"confere": "Exige Ensolarado ativo; reduz Ataque Mágico do alvo em 25% por 1 ação",
+             "exige": {"clima": "ensolarado"},
+             "efeitos": [dict(mod("alvo", 1, ATM=-25), se_estado_alvo="Queimadura", entao=mod("alvo", 2, ATM=-12))]},
+    "G138": {"confere": "Exige Santuário das Raízes ativo; reduz Velocidade do alvo em 22% por 1 ação",
+             "exige": {"santuario": "santuario_raizes"},
+             "efeitos": [dict(mod("alvo", 1, VEL=-22), acoes_com_armadilha=2)]},
+    "G126": {"confere": "Exige Tempestade de Areia ativa; reduz Defesa Física do alvo em 22% por 1 ação",
+             "exige": {"clima": "tempestade_areia"},
+             "efeitos": [mod("alvo", 1, DFF=-22)],
+             "falta": "a duração maior contra alvo acima de 120% do peso"},
+    "G128": {"confere": "Exige alvo com estado negativo persistente; reduz Defesa Física em 25% por 1 ação",
+             "exige": {"estado_alvo": True},
+             "efeitos": [mod("alvo", 1, DFF=-25)],
+             "falta": "bloquear a energia recuperada por golpes nessa ação"},
+    "G124": {"confere": "Exige alvo com estado negativo persistente; reduz seu Ataque Físico em 25% e Velocidade em 8%",
+             "exige": {"estado_alvo": True},
+             "efeitos": [mod("alvo", 1, ATF=-25, VEL=-8)]},
+    "G123": {"confere": "Exige que alvo tenha executado golpe físico em sua última ação",
+             "exige": {"ultimo_golpe_alvo": "fisico"},
+             "efeitos": [mod("alvo", 1, ATF=-28)]},
+    "ruido_branco": {"confere": "",
+                     "efeitos": [{"tipo": "enfraquece", "pct": 15, "rodadas": 2}],
+                     "falta": "os −20% contra alvo marcado"},
+
+    # ---------------------------------------------------------------- curas
+    "G014": {"confere": "Cura 18% do HP máximo próprio",
+             "efeitos": [{"tipo": "cura", "alvo": "proprio", "fracao": 0.18,
+                          "remove_estado": "Queimadura", "remove_estado_sob": "ensolarado"}]},
+    "G097": {"confere": "Cura 18% do HP máximo de um aliado vivo",
+             "efeitos": [{"tipo": "cura", "alvo": "aliado", "fracao": 0.18, "se_envenenado": 0.22}]},
+    "G028": {"confere": "Cura 20% do HP máximo de um aliado vivo",
+             "efeitos": [{"tipo": "cura", "alvo": "aliado", "fracao": 0.20, "abaixo_de": 0.30, "bonus_abaixo": 0.05}]},
+    "G041": {"confere": "Cura 20% do HP máximo de um aliado vivo",
+             "efeitos": [{"tipo": "cura", "alvo": "aliado", "fracao": 0.20,
+                          "cura_usuario_se_outro": 0.05, "cura_usuario_sob": "santuario_raizes"}]},
+    "elo_regenerativo": {"confere": "",
+                         "efeitos": [{"tipo": "cura", "alvo": "proprio_ou_reserva", "fracao": 0.25,
+                                      "fracao_reserva": 0.20, "cura_usuario_se_outro": 0.05}]},
+
+    # ---------------------------------------------------------------- proteções
+    "G012": {"confere": "Até o próximo ataque físico direto recebido, reduz seu dano em 20%",
+             "efeitos": [{"tipo": "protecao", "gatilho": "fisico", "fisico": 20, "consumo": "acao",
+                          "devolve_segundo_acerto": 0.25}]},
+    "G095": {"confere": "Um aliado recebe 20% menos dano físico e mágico",
+             "efeitos": [{"tipo": "protecao", "gatilho": "qualquer", "fisico": 20, "magico": 20, "consumo": "acao"}]},
+    "G026": {"confere": "recebe −25% de dano mágico na próxima ação ofensiva recebida",
+             "efeitos": [{"tipo": "protecao", "gatilho": "qualquer", "magico": 25, "consumo": "acao",
+                          "energia_se_afogado": 12}]},
+    "G042": {"confere": "Concede ao aliado selecionado −20% dano mágico na próxima ação ofensiva recebida",
+             "efeitos": [{"tipo": "protecao", "gatilho": "qualquer", "magico": 20, "segundo_acerto": 35,
+                          "consumo": "acao"}]},
+    "G054": {"confere": "Concede a um aliado redução de 30% no próximo dano físico direto recebido",
+             "efeitos": [{"tipo": "protecao", "gatilho": "fisico", "fisico": 30, "consumo": "acerto"}],
+             "falta": "os 8 de energia preservados sob Tempestade de Areia"},
+    "gc016o004": {"confere": "reduz em 25% o dano do próximo acerto mágico direto recebido",
+                  "efeitos": [{"tipo": "protecao", "gatilho": "magico", "magico": 25, "consumo": "acerto",
+                               "expira_acoes": 2}]},
+    "guarda_do_tatu": {"confere": "",
+                       "efeitos": [{"tipo": "protecao", "gatilho": "qualquer", "fisico": 35, "magico": 20,
+                                    "consumo": "acao", "expira_acoes": 1, "devolve": 0.40}]},
+    # contra-ataque original do Cocórrego (núcleo estruturado no banco)
+    "revide_das_mares": {"confere": "45% menos dano",
+                         "efeitos": [{"tipo": "protecao", "gatilho": "fisico", "fisico": 45, "consumo": "acao",
+                                      "expira_acoes": 1, "devolve": 1.0, "sem_esquiva": True, "hp_minimo": 1}]},
+
+    # ---------------------------------------------------------------- trocas com efeito
+    "G027": {"confere": "Troca voluntariamente por aliado da reserva; o entrante recupera 8%",
+             "efeitos": [{"tipo": "troca", "cura_entrante": 0.08}],
+             "falta": "escapar da redução de Agilidade de armadilha nessa entrada"},
+    "G056": {"confere": "Troca usuário por aliado da reserva; o entrante recebe +15% de Defesa Física",
+             "efeitos": [{"tipo": "troca", "mod_entrante": mod("proprio", 2, DFF=15)}],
+             "falta": "ignorar o dano de armadilha sob Tempestade de Areia"},
+    "G069": {"confere": "Troca por aliado da reserva, concedendo-lhe +15% de Velocidade",
+             "efeitos": [{"tipo": "troca", "mod_entrante": mod("proprio", 2, VEL=15),
+                          "se_paralisado": mod("proprio", 2, VEL=10)}]},
+
+    # ---------------------------------------------------------------- armadilhas (pegam quem entra por troca voluntária)
+    "G040": {"confere": "Instala armadilha persistente que reduz o Ataque Mágico do entrante voluntário em 12%",
+             "efeitos": [{"tipo": "armadilha", "mod": mod("alvo", 2, ATM=-12),
+                          "se_estado": "Envenenamento", "entao": mod("alvo", 2, ATM=-18)}]},
+    "G055": {"confere": "causa 8% do HP máximo do entrante voluntário",
+             "efeitos": [{"tipo": "armadilha", "dano": 0.08}],
+             "falta": "os 11% contra entrante acima de 120% do peso"},
+    "G070": {"confere": "reduz o Ataque Físico do entrante voluntário em 12% por 2 ações",
+             "efeitos": [{"tipo": "armadilha", "mod": mod("alvo", 2, ATF=-12),
+                          "sob_clima": "ventania", "entao": mod("alvo", 1, ATF=-15)}]},
+    "armadilha_de_cipos": {"confere": "-20% velocidade",
+                           "efeitos": [{"tipo": "armadilha", "mod": mod("alvo", 2, VEL=-20)}]},
+    "gc017o004": {"confere": "reduz a Velocidade do entrante em 15%",
+                  "efeitos": [{"tipo": "armadilha", "mod": mod("alvo", 2, VEL=-15), "cargas": 1}]},
+    "G100": {"confere": "Remove integralmente todas as armadilhas",
+             "efeitos": [{"tipo": "limpar_armadilhas", "energia": 10}]},
+    "gc021o004": {"confere": "impedindo trocas voluntárias",
+                  "efeitos": [{"tipo": "confinamento", "turnos": 2}]},
+}
+
+# Suportes sem descrição vigente no banco (só o registro antigo da GalolpeTeca v3, em outra escala): ficam sem efeito.
+SEM_DESCRICAO = {"G101", "G112", "G122", "G130", "G137"}
+# Já têm efeito próprio no motor da Rinha.
+NO_MOTOR = {"concentracao", "jardim_da_discordia", "polen_revigorante"}
+
+
+def exportar_campos(con):
+    universal = json.loads(con.execute(
+        "select value_json from combat_rules where id='santuarios_mecanica_universal'").fetchone()[0])
+    politica = json.loads(con.execute("select specification_json from environment_invocation_policy").fetchone()[0])
+    campos = {}
+    for eid, tipo, nome, efeito in con.execute(
+            "select effect_id, field_type, official_name, effect_json from environmental_fields order by effect_id"):
+        e = json.loads(efeito)
+        defesa = {}
+        for el, d in e.get("defense_by_species_element", {}).items():
+            defesa[el] = {("DEFESA_MAGICA" if k == "magical_defense" else "DEFESA_FISICA"): v for k, v in d.items()}
+        campos[eid] = {
+            "nome": nome,
+            "tipo": tipo,
+            "rodadas": e.get("duration") or e.get("duration_rounds") or universal["duration_rounds"],
+            "dano_por_elemento_do_golpe": e.get("damage_by_move_element", {}),
+            "defesa_por_elemento_da_especie": defesa,
+            "energia_inicio_rodada_por_elemento": e.get("extra_energy_by_active_species_element", {}),
+            "cura_fim_rodada_por_elemento": e.get("heal_fraction_max_hp_by_active_species_element", {}),
+        }
+    return {
+        "_origem": "Banco vigente: environmental_fields, combat_rules.santuarios_mecanica_universal e "
+                   "environment_invocation_policy. Gerado por ferramentas/exportar_suportes.py. Não editar à mão.",
+        "regras": {"climas_ao_mesmo_tempo": politica["field_rules"]["climates_max"],
+                   "santuarios_ao_mesmo_tempo": politica["field_rules"]["sanctuaries_max"],
+                   "novo_substitui": politica["field_rules"]["replacement"],
+                   "fica_apos_troca": politica["field_rules"]["remains_after_user_switches"]},
+        "campos": campos,
+    }
+
+
+def main():
+    con = sqlite3.connect(f"file:{BANCO.as_posix()}?mode=ro", uri=True)
+    campos = exportar_campos(con)
+    (DADOS / "campos.json").write_text(json.dumps(campos, ensure_ascii=False, indent=1), encoding="utf-8")
+
+    # os golpes das espécies (golpes.json) e os ensinados pelos Mestres (só em aprendizado.json)
+    golpes = {}
+    for g in json.loads((DADOS / "golpes.json").read_text(encoding="utf-8"))["golpes"]:
+        golpes.setdefault(g["id"], g)
+    aprendizado = json.loads((DADOS / "aprendizado.json").read_text(encoding="utf-8"))
+    for lista in aprendizado["especies"].values():
+        for g in lista:
+            golpes.setdefault(g["id"], g)
+
+    rever, saida = [], {}
+    for gid, ent in EFEITOS.items():
+        g = golpes.get(gid)
+        if g is None:
+            print(f"AVISO: {gid} não existe em golpes.json")
+            continue
+        texto = g.get("descricao") or ""
+        if ent["confere"] and ent["confere"] not in texto:
+            rever.append(gid)
+        for e in ent["efeitos"]:
+            if e["tipo"] == "campo":
+                assert e["campo"] in campos["campos"], e
+        saida[gid] = {"nome": g["nome"], "texto": texto, "exige": ent.get("exige", {}), "efeitos": ent["efeitos"]}
+        if ent.get("falta"):
+            saida[gid]["falta"] = ent["falta"]
+    for gid in sorted(SEM_DESCRICAO):
+        g = golpes[gid]
+        saida[gid] = {"nome": g["nome"], "texto": g.get("descricao") or "", "exige": {}, "efeitos": [],
+                      "falta": "o banco não tem a descrição vigente deste golpe"}
+
+    # cobertura: todo golpe sem dano que um galeto do jogo pode aprender precisa de efeito
+    sem_efeito = {}
+    for esp, lista in aprendizado["especies"].items():
+        for g in lista:
+            # golpe de ataque (mesmo sem poder no banco, como o Cerco das Pinças) não é suporte
+            ataque = g.get("categoria") in ("fisico", "magico")
+            if ataque or g["id"] in saida or g["id"] in NO_MOTOR:
+                continue
+            sem_efeito.setdefault(g["id"], set()).add(int(esp))
+    no_jogo = {k: v for k, v in sem_efeito.items() if v & set(ESPECIES_NO_JOGO)}
+
+    (DADOS / "suportes.json").write_text(json.dumps({
+        "_origem": "Tradução dos textos do banco vigente (efeito_canonico_para_integracao) em efeitos estruturados. "
+                   "Gerado por ferramentas/exportar_suportes.py. Não editar à mão.",
+        "golpes": saida}, ensure_ascii=False, indent=1), encoding="utf-8")
+
+    print(f"campos.json: {len(campos['campos'])} campos; suportes.json: {len(saida)} golpes "
+          f"({len(SEM_DESCRICAO)} sem descrição no banco)")
+    if rever:
+        print("REVER (o texto do banco mudou):", ", ".join(rever))
+    if no_jogo:
+        print("SEM EFEITO, aprendíveis por galetos do jogo:",
+              ", ".join(f"{k} ({golpes[k]['nome']})" for k in sorted(no_jogo)))
+    outros = len(sem_efeito) - len(no_jogo)
+    if outros:
+        print(f"{outros} suportes de espécies que ainda não estão no jogo continuam sem efeito.")
+    return 1 if rever or no_jogo else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

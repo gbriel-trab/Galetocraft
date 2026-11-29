@@ -1,7 +1,7 @@
 {
  "_origem": {
   "banco": "Galetocraft.sqlite",
-  "revisao": 2,
+  "revisao": 3,
   "aviso": "Gerado por ferramentas/exportar_dados_jogo.py. Não editar à mão."
  },
  "formula": "forca = R*F (mundo) ou R*F*H*S (rinha); D = 1 + (nivel_alvo-1)/60; P(%) = 100*forca/(forca+D); Lendário exige Pena 5",

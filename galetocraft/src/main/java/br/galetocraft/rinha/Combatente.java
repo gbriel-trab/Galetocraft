@@ -38,6 +38,20 @@ final class Combatente {
 	/** Jardim da Discórdia: ações restantes de cada acúmulo (−20% AtF e AtM cada, até 3). */
 	final List<Integer> discordia = new ArrayList<>();
 
+	// ---- golpes de suporte e campo ----
+	/** O clima e o santuário da Rinha (o mesmo objeto para todos os combatentes; null fora de uma Rinha). */
+	Campo campo;
+	/** Bônus e redutores de atributo dos golpes de suporte. */
+	final List<Modificador> mods = new ArrayList<>();
+	/** Proteções contra o próximo golpe recebido. */
+	final List<Protecao> protecoes = new ArrayList<>();
+	/** Ruído Branco: a próxima ação ofensiva causa menos dano (%), por até N rodadas. */
+	int enfraquecido, enfraquecidoRodadas;
+	/** Categoria do último golpe executado ("fisico", "magico", "suporte"...), para Rugido de Sufoco. */
+	String ultimaCategoria;
+	/** Soma máxima dos bônus e redutores de suporte num mesmo atributo (provisório: o banco não define o teto). */
+	static final int TETO_BONUS = 100, PISO_REDUCAO = -60;
+
 	// ---- Mira Anatômica V1.5 ----
 	/** Pressão de cada região (0..100), na ordem de {@link Regiao}. */
 	final int[] pressao = new int[Regiao.values().length];
@@ -85,7 +99,10 @@ final class Combatente {
 		return individuo.atributo(especie, a);
 	}
 
-	/** Atributo com Queimadura (−20% ataques), Chama Reencarnada (+20% AtM) e Jardim da Discórdia (−20% por acúmulo). */
+	/**
+	 * Atributo com Queimadura (−20% ataques), Chama Reencarnada (+20% AtM), Jardim da Discórdia (−20% por acúmulo),
+	 * bônus e redutores dos golpes de suporte e o bônus de defesa do clima.
+	 */
 	int atrEfetivo(Atributo a) {
 		double v = atr(a);
 		final boolean ataque = a == Atributo.ATAQUE_FISICO || a == Atributo.ATAQUE_MAGICO;
@@ -95,6 +112,15 @@ final class Combatente {
 			v *= 1.2;
 		if (ataque && !discordia.isEmpty())
 			v *= Math.max(0.4, 1 - 0.2 * discordia.size());
+		// golpes de suporte: os de fontes diferentes somam (o mesmo golpe renova, não acumula)
+		int soma = 0;
+		for (Modificador m : mods)
+			soma += m.pct.getOrDefault(a, 0);
+		if (soma != 0)
+			v *= 1 + Math.max(PISO_REDUCAO, Math.min(TETO_BONUS, soma)) / 100.0;
+		// campo: Ventania dá +10% DfM aos galetos de Ar; Tempestade de Areia, +10% DfF aos de Terra
+		if (campo != null)
+			v *= 1 + campo.bonusAtributo(especie, a);
 		final Regiao r = Regiao.de(rompida);
 		if (r != null)
 			for (Atributo af : r.afetados)
@@ -109,12 +135,64 @@ final class Combatente {
 			bonusAtmAcoes--;
 		discordia.replaceAll(n -> n - 1);
 		discordia.removeIf(n -> n <= 0);
+		mods.removeIf(m -> {
+			if (m.recemCriado) {
+				m.recemCriado = false;
+				return false;
+			}
+			return !m.permanente && --m.acoes <= 0;
+		});
+		protecoes.removeIf(p -> {
+			if (p.expiraAcoes <= 0)
+				return false;
+			if (p.recemCriado) {
+				p.recemCriado = false;
+				return false;
+			}
+			return --p.expiraAcoes <= 0;
+		});
+	}
+
+	/**
+	 * Aplica um bônus ou redutor; o do mesmo golpe é renovado. Devolve false se a redução foi ignorada (Seiva de
+	 * Ferro no Santuário das Raízes ignora a primeira).
+	 */
+	boolean aplicarMod(Modificador novo) {
+		if (novo.reducao())
+			for (Modificador m : mods)
+				if (m.ignoraReducao) {
+					m.ignoraReducao = false;
+					return false;
+				}
+		mods.removeIf(m -> m.fonte.equals(novo.fonte));
+		mods.add(novo);
+		return true;
+	}
+
+	/** A proteção que vale contra um golpe físico ou mágico (a mais antiga primeiro), ou null. */
+	Protecao protecaoPara(boolean golpeFisico) {
+		for (Protecao p : protecoes)
+			if (p.cobre(golpeFisico))
+				return p;
+		return null;
+	}
+
+	/** Pontos percentuais de esquiva somados pelos golpes de suporte. */
+	int esquivaExtra() {
+		int s = 0;
+		for (Modificador m : mods)
+			s += m.esquiva;
+		return s;
 	}
 
 	/** Ao sair de campo, bônus e redutores temporários somem (modificadores_temporarios). */
 	void sairDeCampo() {
 		bonusAtmAcoes = 0;
 		discordia.clear();
+		mods.clear();
+		protecoes.clear();
+		enfraquecido = 0;
+		enfraquecidoRodadas = 0;
 		// troca: mantém metade da pressão e perde a ruptura e o golpe final
 		for (int i = 0; i < pressao.length; i++)
 			pressao[i] = (int) Math.floor(pressao[i] * Regiao.PRESSAO_MANTIDA_NA_TROCA);
@@ -160,6 +238,12 @@ final class Combatente {
 			l.add("AtM +20% · " + bonusAtmAcoes + (bonusAtmAcoes == 1 ? " ação" : " ações"));
 		if (!discordia.isEmpty())
 			l.add("Discórdia ×" + discordia.size());
+		for (Modificador m : mods)
+			l.add(m.texto());
+		for (Protecao p : protecoes)
+			l.add(p.texto());
+		if (enfraquecido > 0)
+			l.add("Próximo ataque −" + enfraquecido + "% de dano");
 		if (bonusLeitura)
 			l.add("Leitura Perfeita");
 		return l;

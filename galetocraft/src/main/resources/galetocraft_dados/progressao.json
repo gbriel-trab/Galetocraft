@@ -1,7 +1,7 @@
 {
  "_origem": {
   "banco": "Galetocraft.sqlite",
-  "revisao": 2,
+  "revisao": 3,
   "aviso": "Gerado por ferramentas/exportar_dados_jogo.py. Não editar à mão."
  },
  "xp_rinha": {

@@ -1,0 +1,1032 @@
+{
+ "_origem": "Tradução dos textos do banco vigente (efeito_canonico_para_integracao) em efeitos estruturados. Gerado por ferramentas/exportar_suportes.py. Não editar à mão.",
+ "golpes": {
+  "G011": {
+   "nome": "Chamado do Meio-Dia",
+   "texto": "Invoca Ensolarado por 4 rodadas; se substituir Chuva, concede +10% de Defesa Mágica ao usuário até sua próxima ação.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "campo",
+     "campo": "ensolarado",
+     "se_substituir": "chuva",
+     "entao": [
+      {
+       "tipo": "mod",
+       "alvo": "proprio",
+       "acoes": 1,
+       "atributos": {
+        "DEFESA_MAGICA": 10
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "G067": {
+   "nome": "Assobio dos Quatro Ventos",
+   "texto": "Invoca Ventania por 4 rodadas; se substituir Tempestade de Areia, o usuário recebe +10% de Velocidade até sua próxima ação.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "campo",
+     "campo": "ventania",
+     "se_substituir": "tempestade_areia",
+     "entao": [
+      {
+       "tipo": "mod",
+       "alvo": "proprio",
+       "acoes": 1,
+       "atributos": {
+        "VELOCIDADE": 10
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "G025": {
+   "nome": "Canto das Nuvens",
+   "texto": "Invoca Chuva por 4 rodadas; caso substitua Ensolarado, cura 8% do HP máximo próprio sem afetar a reserva.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "campo",
+     "campo": "chuva",
+     "se_substituir": "ensolarado",
+     "entao": [
+      {
+       "tipo": "cura",
+       "alvo": "proprio",
+       "fracao": 0.08
+      }
+     ]
+    }
+   ]
+  },
+  "G053": {
+   "nome": "Tambor da Areia",
+   "texto": "Invoca Tempestade de Areia por 4 rodadas; se substituir Ventania, o usuário ganha 10% de Defesa Física até sua próxima ação.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "campo",
+     "campo": "tempestade_areia",
+     "se_substituir": "ventania",
+     "entao": [
+      {
+       "tipo": "mod",
+       "alvo": "proprio",
+       "acoes": 1,
+       "atributos": {
+        "DEFESA_FISICA": 10
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "G039": {
+   "nome": "Hino das Raízes",
+   "texto": "Invoca Santuário das Raízes por 4 rodadas; se uma armadilha inimiga estiver ativa, reduz em 10% o dano da próxima entrada de um aliado por troca voluntária, sem remover a armadilha.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "campo",
+     "campo": "santuario_raizes"
+    }
+   ],
+   "falta": "a redução de 10% na entrada por troca com armadilha inimiga"
+  },
+  "G104": {
+   "nome": "Véu de Maré",
+   "texto": "Eleva Defesa Mágica própria em 20% por 2 ações; caso esteja Afogado, protege 10 pontos de energia da próxima perda por Afogamento, sem remover o estado.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "proprio",
+     "acoes": 2,
+     "atributos": {
+      "DEFESA_MAGICA": 20
+     },
+     "protege_afogamento": 10
+    }
+   ]
+  },
+  "G102": {
+   "nome": "Couraça do Subsolo",
+   "texto": "Eleva Defesa Física do usuário em 22% por 2 ações próprias; se estiver acima de 120% do peso natural, reduz também em 10% o dano do primeiro acerto físico recebido.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "proprio",
+     "acoes": 2,
+     "atributos": {
+      "DEFESA_FISICA": 22
+     }
+    }
+   ],
+   "falta": "a parte do peso acima de 120% (o jogo ainda não tem peso na Rinha)"
+  },
+  "G109": {
+   "nome": "Seiva de Ferro",
+   "texto": "Eleva as duas Defesas próprias em 18% por 2 ações; no Santuário das Raízes, a primeira redução de atributo recebida é ignorada, sem impedir estados negativos.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "proprio",
+     "acoes": 2,
+     "atributos": {
+      "DEFESA_FISICA": 18,
+      "DEFESA_MAGICA": 18
+     },
+     "ignora_reducao_sob": "santuario_raizes"
+    }
+   ]
+  },
+  "O01404": {
+   "nome": "Couraça de Lodo",
+   "texto": "Eleva Defesa Física em 25% e Defesa Mágica em 10% do próprio usuário durante 2 turnos próprios, contando o da ativação; não acumula.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "proprio",
+     "acoes": 2,
+     "atributos": {
+      "DEFESA_FISICA": 25,
+      "DEFESA_MAGICA": 10
+     },
+     "conta_ativacao": true
+    }
+   ]
+  },
+  "G116": {
+   "nome": "Fúria da Bigorna",
+   "texto": "Eleva Ataque Físico próprio em 35% por 1 ação; enquanto o bônus durar, reduz a própria Defesa Mágica em 12%, ambos os efeitos terminando juntos e sem acumular.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "proprio",
+     "acoes": 1,
+     "atributos": {
+      "ATAQUE_FISICO": 35,
+      "DEFESA_MAGICA": -12
+     }
+    }
+   ]
+  },
+  "G103": {
+   "nome": "Foco Centelhante",
+   "texto": "Concede +25% Ataque Mágico por 1 ação própria; sob Santuário dos Raios, o primeiro golpe mágico que causar dano ainda recupera 10 de energia, sem repetir por segundo acerto.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "proprio",
+     "acoes": 1,
+     "atributos": {
+      "ATAQUE_MAGICO": 25
+     }
+    }
+   ],
+   "falta": "a energia extra sob o Santuário dos Raios"
+  },
+  "G143": {
+   "nome": "Armadura de Brasa",
+   "texto": "Suporte de Fogo: +50% de Defesa Física e +50% de Defesa Mágica do usuário até sair de campo ou ser derrotado. Não acumula bônus do mesmo atributo (permanece o maior). Removível por G141 Dissipação Absoluta. Consome uma ação.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "proprio",
+     "acoes": 0,
+     "atributos": {
+      "DEFESA_FISICA": 50,
+      "DEFESA_MAGICA": 50
+     }
+    }
+   ]
+  },
+  "G105": {
+   "nome": "Passo de Vendaval",
+   "texto": "Concede +22% Velocidade por 2 ações próprias; se o usuário se esquivar completamente de golpe durante esse período, o bônus expira e ele ganha +12% Defesa Física até sua próxima ação.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "proprio",
+     "acoes": 2,
+     "atributos": {
+      "VELOCIDADE": 22
+     },
+     "ao_esquivar": {
+      "remove": true,
+      "mod": {
+       "tipo": "mod",
+       "alvo": "proprio",
+       "acoes": 1,
+       "atributos": {
+        "DEFESA_FISICA": 12
+       }
+      }
+     }
+    }
+   ]
+  },
+  "G108": {
+   "nome": "Caçada Cortavento",
+   "texto": "Eleva Ataque Físico em 18% e Velocidade em 15% por 2 ações próprias; se uma esquiva ocorrer, consome o bônus de Velocidade e cura 6% do HP máximo próprio uma vez.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "proprio",
+     "acoes": 2,
+     "atributos": {
+      "ATAQUE_FISICO": 18,
+      "VELOCIDADE": 15
+     },
+     "ao_esquivar": {
+      "remove_atributos": [
+       "VELOCIDADE"
+      ],
+      "cura": 0.06
+     }
+    }
+   ]
+  },
+  "G099": {
+   "nome": "Passo Firme",
+   "texto": "Eleva Velocidade do usuário em 15% por 2 ações; se estava Paralisado, em vez disso recebe +10% Defesa Física por 1 ação, sem remover Paralisia.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "proprio",
+     "acoes": 2,
+     "atributos": {
+      "VELOCIDADE": 15
+     },
+     "se_estado_proprio": "Paralisia",
+     "entao": {
+      "tipo": "mod",
+      "alvo": "proprio",
+      "acoes": 1,
+      "atributos": {
+       "DEFESA_FISICA": 10
+      }
+     }
+    }
+   ]
+  },
+  "G068": {
+   "nome": "Corrente de Evasão",
+   "texto": "Concede +8 pontos percentuais de esquiva ao usuário por suas próximas 2 ações; se esquivar efetivamente de um golpe, recupera 12 de energia após a ação ofensiva adversária, uma vez.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "proprio",
+     "acoes": 2,
+     "atributos": {},
+     "esquiva": 8,
+     "ao_esquivar": {
+      "energia": 12
+     }
+    }
+   ]
+  },
+  "G119": {
+   "nome": "Coração de Duas Chamas",
+   "texto": "Exige Ensolarado ativo; eleva Ataque Físico e Ataque Mágico em 28% por 1 ação; após qualquer golpe ofensivo que cause dano, perde 8% do HP máximo próprio, sem reduzir abaixo de 1 HP.",
+   "exige": {
+    "clima": "ensolarado"
+   },
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "proprio",
+     "acoes": 1,
+     "atributos": {
+      "ATAQUE_FISICO": 28,
+      "ATAQUE_MAGICO": 28
+     },
+     "recuo_hp": 0.08
+    }
+   ]
+  },
+  "G117": {
+   "nome": "Manto da Fornalha",
+   "texto": "Exige Ensolarado ativo; concede +30% às duas Defesas por 2 ações próprias; a primeira tentativa de causar Queimadura no usuário durante esse tempo não altera seu estado, e consome só a proteção contra Queimadura.",
+   "exige": {
+    "clima": "ensolarado"
+   },
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "proprio",
+     "acoes": 2,
+     "atributos": {
+      "DEFESA_FISICA": 30,
+      "DEFESA_MAGICA": 30
+     },
+     "bloqueia_estado": "Queimadura"
+    }
+   ]
+  },
+  "G114": {
+   "nome": "Tempestade Interior",
+   "texto": "Exige Ventania ativa; concede +25% Velocidade e +15% Ataque Físico por 2 ações; o primeiro segundo acerto executado durante o efeito ignora somente 10% de bônus temporários de Defesa Física adversária.",
+   "exige": {
+    "clima": "ventania"
+   },
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "proprio",
+     "acoes": 2,
+     "atributos": {
+      "VELOCIDADE": 25,
+      "ATAQUE_FISICO": 15
+     }
+    }
+   ],
+   "falta": "ignorar 10% dos bônus de Defesa Física adversária no segundo acerto"
+  },
+  "G118": {
+   "nome": "Dança do Zênite",
+   "texto": "Exige Ventania ativa; eleva Velocidade em 35% e Defesa Mágica em 15% por 2 ações; após esquiva completa, o bônus de Velocidade é removido e o usuário recupera 15 de energia, uma vez.",
+   "exige": {
+    "clima": "ventania"
+   },
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "proprio",
+     "acoes": 2,
+     "atributos": {
+      "VELOCIDADE": 35,
+      "DEFESA_MAGICA": 15
+     },
+     "ao_esquivar": {
+      "remove_atributos": [
+       "VELOCIDADE"
+      ],
+      "energia": 15
+     }
+    }
+   ]
+  },
+  "G113": {
+   "nome": "Pétalas de Conquista",
+   "texto": "Exige Santuário das Raízes ativo; concede +22% Ataque Mágico e +15% Defesa Física por 2 ações próprias; a próxima cura própria não pode ultrapassar 15% do HP máximo proveniente deste bônus.",
+   "exige": {
+    "santuario": "santuario_raizes"
+   },
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "proprio",
+     "acoes": 2,
+     "atributos": {
+      "ATAQUE_MAGICO": 22,
+      "DEFESA_FISICA": 15
+     }
+    }
+   ],
+   "falta": "o teto da próxima cura própria"
+  },
+  "G111": {
+   "nome": "Trono de Cascalho",
+   "texto": "Exige Tempestade de Areia ativa; concede +25% Defesa Física e +15% Defesa Mágica por 2 ações próprias e impede que uma armadilha retire energia do usuário nesse período, sem remover armadilhas.",
+   "exige": {
+    "clima": "tempestade_areia"
+   },
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "proprio",
+     "acoes": 2,
+     "atributos": {
+      "DEFESA_FISICA": 25,
+      "DEFESA_MAGICA": 15
+     }
+    }
+   ],
+   "falta": "a proteção da energia contra armadilhas"
+  },
+  "G013": {
+   "nome": "Cinzas da Discórdia",
+   "texto": "Reduz Ataque Físico do alvo em 12% por suas 2 próximas ações; se ele estiver Queimado, em vez disso reduz 18%, sem acumular.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "acoes": 2,
+     "atributos": {
+      "ATAQUE_FISICO": -12
+     },
+     "se_estado_alvo": "Queimadura",
+     "entao": {
+      "tipo": "mod",
+      "alvo": "alvo",
+      "acoes": 2,
+      "atributos": {
+       "ATAQUE_FISICO": -18
+      }
+     }
+    }
+   ]
+  },
+  "G133": {
+   "nome": "Pólen Desarmônico",
+   "texto": "Reduz Defesa Mágica do alvo em 18% por 2 ações; se Santuário das Raízes estiver ativo, cura 5% do HP máximo do usuário ao aplicar a redução, uma vez.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "acoes": 2,
+     "atributos": {
+      "DEFESA_MAGICA": -18
+     }
+    },
+    {
+     "tipo": "cura",
+     "alvo": "proprio",
+     "fracao": 0.05,
+     "so_sob": "santuario_raizes"
+    }
+   ]
+  },
+  "G121": {
+   "nome": "Resina nas Articulações",
+   "texto": "Reduz Ataque Físico do alvo em 18% por 2 ações dele; se o alvo tentar um segundo acerto por Velocidade durante a redução, a penalidade é 25% apenas naquele segundo acerto.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "acoes": 2,
+     "atributos": {
+      "ATAQUE_FISICO": -18
+     }
+    }
+   ],
+   "falta": "a penalidade de 25% só no segundo acerto"
+  },
+  "G129": {
+   "nome": "Ruído de Barragem",
+   "texto": "Reduz Ataque Mágico do alvo em 18% por 2 ações; se Ventania estiver ativa, a primeira tentativa de recuperar energia por golpe do alvo é reduzida em 8 pontos.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "acoes": 2,
+     "atributos": {
+      "ATAQUE_MAGICO": -18
+     }
+    }
+   ],
+   "falta": "a redução da recuperação de energia sob Ventania"
+  },
+  "G131": {
+   "nome": "Cinza nos Olhos",
+   "texto": "Exige Ensolarado ativo; reduz Ataque Mágico do alvo em 25% por 1 ação; contra alvo Queimado, redução cai para 12% e dura 2 ações, sem novo estado.",
+   "exige": {
+    "clima": "ensolarado"
+   },
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "acoes": 1,
+     "atributos": {
+      "ATAQUE_MAGICO": -25
+     },
+     "se_estado_alvo": "Queimadura",
+     "entao": {
+      "tipo": "mod",
+      "alvo": "alvo",
+      "acoes": 2,
+      "atributos": {
+       "ATAQUE_MAGICO": -12
+      }
+     }
+    }
+   ]
+  },
+  "G138": {
+   "nome": "Raízes na Espora",
+   "texto": "Exige Santuário das Raízes ativo; reduz Velocidade do alvo em 22% por 1 ação; se houver armadilha no lado dele, duração sobe para 2 ações, sem adicionar cargas de armadilha.",
+   "exige": {
+    "santuario": "santuario_raizes"
+   },
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "acoes": 1,
+     "atributos": {
+      "VELOCIDADE": -22
+     },
+     "acoes_com_armadilha": 2
+    }
+   ]
+  },
+  "G126": {
+   "nome": "Areia nos Encaixes",
+   "texto": "Exige Tempestade de Areia ativa; reduz Defesa Física do alvo em 22% por 1 ação; se o alvo pesar mais de 120% do natural, duração sobe para 2 ações.",
+   "exige": {
+    "clima": "tempestade_areia"
+   },
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "acoes": 1,
+     "atributos": {
+      "DEFESA_FISICA": -22
+     }
+    }
+   ],
+   "falta": "a duração maior contra alvo acima de 120% do peso"
+  },
+  "G128": {
+   "nome": "Fissura Absoluta",
+   "texto": "Exige alvo com estado negativo persistente; reduz Defesa Física em 25% por 1 ação e impede apenas a recuperação de energia proveniente de golpes nessa ação, sem impedir regeneração universal.",
+   "exige": {
+    "estado_alvo": true
+   },
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "acoes": 1,
+     "atributos": {
+      "DEFESA_FISICA": -25
+     }
+    }
+   ],
+   "falta": "bloquear a energia recuperada por golpes nessa ação"
+  },
+  "G124": {
+   "nome": "Quebra-Ímpeto",
+   "texto": "Exige alvo com estado negativo persistente; reduz seu Ataque Físico em 25% e Velocidade em 8% por 1 ação, sem reaplicar nem remover o estado.",
+   "exige": {
+    "estado_alvo": true
+   },
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "acoes": 1,
+     "atributos": {
+      "ATAQUE_FISICO": -25,
+      "VELOCIDADE": -8
+     }
+    }
+   ]
+  },
+  "G123": {
+   "nome": "Rugido de Sufoco",
+   "texto": "Exige que alvo tenha executado golpe físico em sua última ação; reduz Ataque Físico dele em 28% por 1 ação, sem impedir novos ataques.",
+   "exige": {
+    "ultimo_golpe_alvo": "fisico"
+   },
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "acoes": 1,
+     "atributos": {
+      "ATAQUE_FISICO": -28
+     }
+    }
+   ]
+  },
+  "ruido_branco": {
+   "nome": "Ruído Branco",
+   "texto": "Golpe suporte de Ar.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "enfraquece",
+     "pct": 15,
+     "rodadas": 2
+    }
+   ],
+   "falta": "os −20% contra alvo marcado"
+  },
+  "G014": {
+   "nome": "Reacender",
+   "texto": "Cura 18% do HP máximo próprio; sob Ensolarado remove também Queimadura do próprio usuário, se existir.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "cura",
+     "alvo": "proprio",
+     "fracao": 0.18,
+     "remove_estado": "Queimadura",
+     "remove_estado_sob": "ensolarado"
+    }
+   ]
+  },
+  "G097": {
+   "nome": "Cuidado de Plumagem",
+   "texto": "Cura 18% do HP máximo de um aliado vivo, inclusive reserva; se o aliado estiver Envenenado, a cura sobe para 22%, mas não remove o estado.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "cura",
+     "alvo": "aliado",
+     "fracao": 0.18,
+     "se_envenenado": 0.22
+    }
+   ]
+  },
+  "G028": {
+   "nome": "Banho Reparador",
+   "texto": "Cura 20% do HP máximo de um aliado vivo, inclusive reserva; se o alvo estiver com menos de 30% do HP, acrescenta mais 5%, uma única vez.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "cura",
+     "alvo": "aliado",
+     "fracao": 0.2,
+     "abaixo_de": 0.3,
+     "bonus_abaixo": 0.05
+    }
+   ]
+  },
+  "G041": {
+   "nome": "Fotossíntese de Poleiro",
+   "texto": "Cura 20% do HP máximo de um aliado vivo; no Santuário das Raízes, cura também 5% do HP máximo do usuário ativo quando o alvo for outro aliado.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "cura",
+     "alvo": "aliado",
+     "fracao": 0.2,
+     "cura_usuario_se_outro": 0.05,
+     "cura_usuario_sob": "santuario_raizes"
+    }
+   ]
+  },
+  "elo_regenerativo": {
+   "nome": "Elo Regenerativo",
+   "texto": "Golpe suporte/cura.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "cura",
+     "alvo": "proprio_ou_reserva",
+     "fracao": 0.25,
+     "fracao_reserva": 0.2,
+     "cura_usuario_se_outro": 0.05
+    }
+   ]
+  },
+  "G012": {
+   "nome": "Retorno de Cinzas",
+   "texto": "Até o próximo ataque físico direto recebido, reduz seu dano em 20%; se o acerto for o segundo da mesma ação, devolve 25% do dano efetivamente sofrido nesse segundo acerto.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "protecao",
+     "gatilho": "fisico",
+     "fisico": 20,
+     "consumo": "acao",
+     "devolve_segundo_acerto": 0.25
+    }
+   ]
+  },
+  "G095": {
+   "nome": "Pouso Estratégico",
+   "texto": "Um aliado recebe 20% menos dano físico e mágico na próxima ação ofensiva recebida.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "protecao",
+     "gatilho": "qualquer",
+     "fisico": 20,
+     "magico": 20,
+     "consumo": "acao"
+    }
+   ]
+  },
+  "G026": {
+   "nome": "Névoa Protetora",
+   "texto": "O aliado escolhido recebe −25% de dano mágico na próxima ação ofensiva recebida; se já estiver Afogado, recupera 12 de energia ao ativar a barreira.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "protecao",
+     "gatilho": "qualquer",
+     "magico": 25,
+     "consumo": "acao",
+     "energia_se_afogado": 12
+    }
+   ]
+  },
+  "G042": {
+   "nome": "Casca Compartilhada",
+   "texto": "Concede ao aliado selecionado −20% dano mágico na próxima ação ofensiva recebida; se a ação tiver segundo acerto, nele a proteção sobe para 35%.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "protecao",
+     "gatilho": "qualquer",
+     "magico": 20,
+     "segundo_acerto": 35,
+     "consumo": "acao"
+    }
+   ]
+  },
+  "G054": {
+   "nome": "Muralha Escavada",
+   "texto": "Concede a um aliado redução de 30% no próximo dano físico direto recebido; se o ataque ocorrer durante Tempestade de Areia, também preserva 8 de energia do aliado, descontados ao final da ação inimiga.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "protecao",
+     "gatilho": "fisico",
+     "fisico": 30,
+     "consumo": "acerto"
+    }
+   ],
+   "falta": "os 8 de energia preservados sob Tempestade de Areia"
+  },
+  "gc016o004": {
+   "nome": "Redoma de Orvalho",
+   "texto": "Concede ao próprio usuário uma proteção que reduz em 25% o dano do próximo acerto mágico direto recebido. Desaparece após esse acerto ou ao final do segundo turno próprio posterior à ativação, o que acontecer primeiro. Uma proteção, sem acumular consigo mesma; não impede estados.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "protecao",
+     "gatilho": "magico",
+     "magico": 25,
+     "consumo": "acerto",
+     "expira_acoes": 2
+    }
+   ]
+  },
+  "guarda_do_tatu": {
+   "nome": "Guarda do Tatu",
+   "texto": "Golpe suporte/contra-ataque.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "protecao",
+     "gatilho": "qualquer",
+     "fisico": 35,
+     "magico": 20,
+     "consumo": "acao",
+     "expira_acoes": 1,
+     "devolve": 0.4
+    }
+   ]
+  },
+  "revide_das_mares": {
+   "nome": "Revide das Marés",
+   "texto": "Postura de contra-ataque até a próxima ação: o próximo golpe físico recebido causa 45% menos dano, não pode ser esquivado nem derrubar o Cocórrego, e o dano sofrido volta inteiro para o atacante.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "protecao",
+     "gatilho": "fisico",
+     "fisico": 45,
+     "consumo": "acao",
+     "expira_acoes": 1,
+     "devolve": 1.0,
+     "sem_esquiva": true,
+     "hp_minimo": 1
+    }
+   ]
+  },
+  "G027": {
+   "nome": "Maré de Retirada",
+   "texto": "Troca voluntariamente por aliado da reserva; o entrante recupera 8% de HP máximo e não sofre redução de Velocidade de armadilha somente nessa entrada; outros efeitos de armadilha permanecem.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "troca",
+     "cura_entrante": 0.08
+    }
+   ],
+   "falta": "escapar da redução de Agilidade de armadilha nessa entrada"
+  },
+  "G056": {
+   "nome": "Pedra de Revezamento",
+   "texto": "Troca usuário por aliado da reserva; o entrante recebe +15% de Defesa Física pelas próximas 2 ações e, sob Tempestade de Areia, ignora o dano de uma armadilha apenas na entrada da troca.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "troca",
+     "mod_entrante": {
+      "tipo": "mod",
+      "alvo": "proprio",
+      "acoes": 2,
+      "atributos": {
+       "DEFESA_FISICA": 15
+      }
+     }
+    }
+   ],
+   "falta": "ignorar o dano de armadilha sob Tempestade de Areia"
+  },
+  "G069": {
+   "nome": "Túnel de Retorno",
+   "texto": "Troca por aliado da reserva, concedendo-lhe +15% de Velocidade por suas próximas 2 ações; se ele estiver Paralisado, concede somente +10% e não remove a Paralisia.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "troca",
+     "mod_entrante": {
+      "tipo": "mod",
+      "alvo": "proprio",
+      "acoes": 2,
+      "atributos": {
+       "VELOCIDADE": 15
+      }
+     },
+     "se_paralisado": {
+      "tipo": "mod",
+      "alvo": "proprio",
+      "acoes": 2,
+      "atributos": {
+       "VELOCIDADE": 10
+      }
+     }
+    }
+   ]
+  },
+  "G040": {
+   "nome": "Armadilha de Pólen",
+   "texto": "Instala armadilha persistente que reduz o Ataque Mágico do entrante voluntário em 12% por suas 2 próximas ações; se já estiver Envenenado, reduz 18% em vez disso, sem acumular.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "armadilha",
+     "mod": {
+      "tipo": "mod",
+      "alvo": "alvo",
+      "acoes": 2,
+      "atributos": {
+       "ATAQUE_MAGICO": -12
+      }
+     },
+     "se_estado": "Envenenamento",
+     "entao": {
+      "tipo": "mod",
+      "alvo": "alvo",
+      "acoes": 2,
+      "atributos": {
+       "ATAQUE_MAGICO": -18
+      }
+     }
+    }
+   ]
+  },
+  "G055": {
+   "nome": "Ninho de Pedregulhos",
+   "texto": "Instala armadilha persistente que causa 8% do HP máximo do entrante voluntário; se ele estiver acima de 120% do peso natural, causa 11%, sem afetar entradas obrigatórias.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "armadilha",
+     "dano": 0.08
+    }
+   ],
+   "falta": "os 11% contra entrante acima de 120% do peso"
+  },
+  "G070": {
+   "nome": "Redemoinho de Penas",
+   "texto": "Instala armadilha persistente que reduz o Ataque Físico do entrante voluntário em 12% por 2 ações; sob Ventania reduz em 15% por 1 ação, sem acumular.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "armadilha",
+     "mod": {
+      "tipo": "mod",
+      "alvo": "alvo",
+      "acoes": 2,
+      "atributos": {
+       "ATAQUE_FISICO": -12
+      }
+     },
+     "sob_clima": "ventania",
+     "entao": {
+      "tipo": "mod",
+      "alvo": "alvo",
+      "acoes": 1,
+      "atributos": {
+       "ATAQUE_FISICO": -15
+      }
+     }
+    }
+   ]
+  },
+  "armadilha_de_cipos": {
+   "nome": "Armadilha de Cipós",
+   "texto": "instala armadilha persistente no campo adversario; troca voluntaria aplica -20% velocidade durante proximas duas acoes do entrante; nao acumula no mesmo alvo",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "armadilha",
+     "mod": {
+      "tipo": "mod",
+      "alvo": "alvo",
+      "acoes": 2,
+      "atributos": {
+       "VELOCIDADE": -20
+      }
+     }
+    }
+   ]
+  },
+  "gc017o004": {
+   "nome": "Círculo de Rebentos",
+   "texto": "Instala no lado adversário uma armadilha persistente com uma carga. Na próxima entrada por troca voluntária, consome sua única carga e reduz a Velocidade do entrante em 15% por seus próximos dois turnos. Não causa dano, não atua em entrada inicial, não acumula outra carga do mesmo golpe; removível pela limpeza universal de armadilhas.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "armadilha",
+     "mod": {
+      "tipo": "mod",
+      "alvo": "alvo",
+      "acoes": 2,
+      "atributos": {
+       "VELOCIDADE": -15
+      }
+     },
+     "cargas": 1
+    }
+   ]
+  },
+  "G100": {
+   "nome": "Terreiro Purificado",
+   "texto": "Remove integralmente todas as armadilhas e cargas do lado do usuário; se pelo menos uma armadilha foi removida, recupera 10 de energia após a execução.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "limpar_armadilhas",
+     "energia": 10
+    }
+   ]
+  },
+  "gc021o004": {
+   "nome": "Pátio Sem Saída",
+   "texto": "Confinamento Territorial do adversário por 2 turnos próprios dele, impedindo trocas voluntárias; pode ser removido por limpeza universal de armadilhas. Golpes, itens e Concentração continuam permitidos. Troca obrigatória após derrota sempre permitida e encerra confinamento. Após encerramento/remoção, a vítima tem oportunidade de agir com troca livre antes de nova prisão.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "confinamento",
+     "turnos": 2
+    }
+   ]
+  },
+  "G101": {
+   "nome": "Instinto de Briga",
+   "texto": "",
+   "exige": {},
+   "efeitos": [],
+   "falta": "o banco não tem a descrição vigente deste golpe"
+  },
+  "G112": {
+   "nome": "Coroa de Aguaceiro",
+   "texto": "",
+   "exige": {},
+   "efeitos": [],
+   "falta": "o banco não tem a descrição vigente deste golpe"
+  },
+  "G122": {
+   "nome": "Maré Entorpecente",
+   "texto": "",
+   "exige": {},
+   "efeitos": [],
+   "falta": "o banco não tem a descrição vigente deste golpe"
+  },
+  "G130": {
+   "nome": "Neblina de Contrafoco",
+   "texto": "",
+   "exige": {},
+   "efeitos": [],
+   "falta": "o banco não tem a descrição vigente deste golpe"
+  },
+  "G137": {
+   "nome": "Lama de Passagem",
+   "texto": "",
+   "exige": {},
+   "efeitos": [],
+   "falta": "o banco não tem a descrição vigente deste golpe"
+  }
+ }
+}

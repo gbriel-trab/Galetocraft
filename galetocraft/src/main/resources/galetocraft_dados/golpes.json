@@ -1,7 +1,7 @@
 {
  "_origem": {
   "banco": "Galetocraft.sqlite",
-  "revisao": 2,
+  "revisao": 3,
   "aviso": "Gerado por ferramentas/exportar_dados_jogo.py. Não editar à mão."
  },
  "estados": {
@@ -804,7 +804,7 @@
    "poder": null,
    "energia": 45,
    "efeito": "Sem descrição textual adicional na ficha oficial; consultar o JSON original protegido.",
-   "descricao": "Postura de contra-ataque: reduz em 45% o próximo dano físico recebido e devolve esse dano ao atacante. (Efeito ainda em desenvolvimento no jogo.)",
+   "descricao": "Postura de contra-ataque até a próxima ação: o próximo golpe físico recebido causa 45% menos dano, não pode ser esquivado nem derrubar o Cocórrego, e o dano sofrido volta inteiro para o atacante.",
    "estado": null,
    "chance_estado": null,
    "efeito_nucleo": {
@@ -829,7 +829,7 @@
    "poder": 65,
    "energia": 75,
    "efeito": "Sem descrição textual adicional na ficha oficial; consultar o JSON original protegido.",
-   "descricao": "Golpe mágico de Água. 70% de chance de causar Afogamento. Também invoca Chuva por 4 rodadas (Chuva ainda em desenvolvimento).",
+   "descricao": "Golpe mágico de Água. 70% de chance de causar Afogamento. Também invoca Chuva por 4 rodadas (golpes de Água +25%, de Fogo −25%).",
    "estado": "Afogamento",
    "chance_estado": 0.7,
    "efeito_nucleo": {
@@ -1560,7 +1560,7 @@
    "poder": null,
    "energia": 80,
    "efeito": "Sem descrição textual adicional na ficha oficial; consultar o JSON original protegido.",
-   "descricao": "Espalha um jardim tóxico: 30% de chance de Envenenar o alvo e reduz os ataques dele em 20% por 3 ações (acumula até 3 vezes). O Santuário das Raízes ainda está em desenvolvimento.",
+   "descricao": "Espalha um jardim tóxico: 30% de chance de Envenenar o alvo e reduz os ataques dele em 20% por 3 ações (acumula até 3 vezes). Também invoca o Santuário das Raízes por 4 rodadas.",
    "estado": "Envenenamento",
    "chance_estado": 0.3,
    "efeito_nucleo": {
@@ -2327,7 +2327,7 @@
    "poder": 200,
    "energia": 100,
    "efeito": "Sem descrição textual adicional na ficha oficial; consultar o JSON original protegido.",
-   "descricao": "Golpe físico de Terra.",
+   "descricao": "Golpe físico de Terra. Também invoca Tempestade de Areia por 4 rodadas (golpes de Terra +25%, de Ar −25%).",
    "estado": null,
    "chance_estado": null,
    "efeito_nucleo": {

@@ -38,7 +38,7 @@ Por pedido do dono (21/11), só entram no jogo as espécies com modelo oficial a
 
 ## O que falta (29/11)
 
-- **Rinha:** os golpes de suporte (fora a Concentração e os especiais já feitos) gastam fôlego, mas não têm efeito. Faltam o Revide das Marés do Cocórrego, a Chuva e o Santuário.
+- **Rinha:** os golpes de ataque especiais do Cocórak e do Cocórion ainda são golpes comuns (Prisão das Areias prende, Sepultamento tem mais poder contra preso, Lâminas de Vento e Julgamento dos Céus têm regras próprias). Partes pequenas de alguns suportes também faltam (lista em "Golpes de suporte" abaixo).
 - **Têmpera (TP):** o galeto ainda não ganha Têmpera jogando (fica 0).
 - **Galetário:** faltam as abas Galeria e Linhagem.
 - **Pena de Captura:** só é entregue uma vez, na primeira entrada no mundo; não há receita nem outro jeito de conseguir.
@@ -148,7 +148,7 @@ A imagem oficial está em `modelos/referencias_jogo/interface_rinha_dono.png`. O
 - **Passivas:** Chama Reencarnada (renasce com 15% e ganha +20% de AtM), Maré de Refluxo (−10% de dano e +20 de fôlego) e Simbiose Venenosa (cura 10% quando o inimigo sofre veneno).
 - **Golpes especiais:** Pólen Revigorante (cura 25%), Punho da Fortaleza (usa a DfF) e Jardim da Discórdia (−20% nos ataques, acumula até 3, e 30% de chance de veneno).
 - **IA do indomado:** cura quando está mal e usa Concentração quando falta fôlego.
-- **Ainda em desenvolvimento:** Revide das Marés, Chuva e Santuário.
+- ~~Ainda em desenvolvimento: Revide das Marés, Chuva e Santuário.~~ Feitos em 29/11 (ver "Golpes de suporte, climas e santuários").
 
 **Textos:** os golpes e passivas dos 3 galetos têm textos para iniciantes em `ferramentas/textos_rinha.json`, escritos a partir dos dados do banco. As outras espécies ganham uma descrição automática (categoria, elemento e chance de estado).
 
@@ -223,6 +223,65 @@ O dono reclamou que a tela de combate tampava quase tudo.
 - **Câmera:** no início o galista gira 28° para a direita (`GIRO_CAMERA_GRAUS`), e a luta aparece na parte livre, à esquerda e no centro.
 - **HUD escondido:** a barra de itens, a vida, a fome e a XP somem durante a Rinha (o galista fica invencível) e voltam ao fechar, como na tecla F1.
 - **Mirar e Guarda:** o painel cresce para caber a silhueta. Em telas pequenas ele cobre um pouco do cartão SEU GALETO.
+
+## Golpes de suporte, climas e santuários (29/11)
+
+Antes, todo golpe sem dano gastava fôlego e não fazia nada. Agora os 61 suportes que os 5 galetos do jogo aprendem (por nível ou com Mestre) funcionam, e também o Revide das Marés.
+
+**De onde vêm os números:**
+- **Climas e santuários:** tabela `environmental_fields` do banco (oficial em 09/11), exportada para `galetocraft_dados/campos.json`.
+- **Suportes:** o banco descreve o efeito só em texto. A tradução para efeitos estruturados está em `ferramentas/exportar_suportes.py`, golpe a golpe, e gera `galetocraft_dados/suportes.json`. Cada golpe guarda um trecho do texto do banco: se a descrição mudar, o exportador avisa "REVER". Ele também avisa se algum suporte que um galeto do jogo aprende ficar sem efeito.
+
+**Climas e santuários:**
+
+| Campo | O que faz |
+|---|---|
+| Ensolarado | golpes de Fogo +25%, Planta +10%, Água −25% |
+| Chuva | golpes de Água +25%, Elétrico +10%, Fogo −25% |
+| Ventania | golpes de Ar +25%, Planta −25%; galetos de Ar com DfM +10% |
+| Tempestade de Areia | golpes de Terra +25%, Ar −25%; galetos de Terra com DfF +10% |
+| Santuário das Raízes | golpes de Planta +15%; galeto de Planta em campo recupera 4% por rodada |
+| Santuário dos Raios | golpes Elétricos +15%; galeto Elétrico em campo ganha +10 de fôlego por rodada |
+
+- Duram 4 rodadas, contando a da invocação. Um clima e um santuário podem estar ativos juntos, e valem para os dois lados. O novo substitui o anterior do mesmo tipo, e continuam depois das trocas.
+- São invocados pelos suportes do nível 9 (Chamado do Meio-Dia, Canto das Nuvens, Assobio dos Quatro Ventos, Tambor da Areia e Hino das Raízes). Também pelos golpes de assinatura com invocação integrada: Prisão Abissal (Chuva), Jardim da Discórdia (Santuário das Raízes) e Sepultamento do Deserto (Tempestade de Areia). Nestes, vale mesmo se o golpe errar.
+- **Na tela:** ícone do elemento e as rodadas que faltam, embaixo do selo do turno; o detalhe aparece ao passar o mouse. Partículas discretas na entrada e a cada rodada (estilo "A discreto" do banco).
+
+**Tipos de efeito:**
+- **Bônus e redutores de atributo** por N ações do afetado. "Por 2 ações próprias" conta as 2 ações depois da ativação. Reaplicar o mesmo golpe renova o efeito; golpes diferentes somam.
+- **Curas**, próprias ou num aliado (inclusive na reserva).
+- **Proteções** contra o próximo golpe (Névoa Protetora, Muralha Escavada, Guarda do Tatu...). Algumas devolvem dano.
+- **Esquiva extra** e efeitos que disparam ao esquivar (Corrente de Evasão, Passo de Vendaval, Caçada Cortavento).
+- **Condições:** clima ou santuário ativo, alvo com estado negativo, alvo que usou golpe físico. Sem a condição, o golpe aparece apagado e a tela diz o motivo ("precisa de Ensolarado").
+- **Golpes de troca** (Maré de Retirada, Pedra de Revezamento, Túnel de Retorno): o jogador escolhe quem entra.
+- **Armadilhas e Pátio Sem Saída:** pegam ou prendem quem troca por vontade própria. O indomado nunca troca, então só vão fazer diferença na Rinha entre jogadores.
+
+**Revide das Marés** (Cocórrego), pelo núcleo do banco:
+- Postura até a próxima ação: o próximo golpe físico recebido causa 45% menos dano.
+- Esse golpe não tem esquiva, e o dano sofrido volta inteiro para o atacante.
+- O golpe coberto não derruba o Cocórrego ("hp_minimo_golpe_coberto": 1). Isso lembra a Firmeza que o dono recusou em 21/11, mas aqui é o efeito oficial de um golpe específico. **O dono decide se fica.**
+
+**Escolhas provisórias (o banco não define):**
+- Redutores no adversário podem ser esquivados, como o Jardim da Discórdia.
+- "Um aliado" na cura é o mais ferido do time, em % de Vigor.
+- Proteções "num aliado" vão no galeto em campo.
+- A soma dos bônus de suporte num atributo fica entre −60% e +100%.
+- Bônus de clima e santuário multiplicam o dano depois do elemento, como as outras notas.
+- Golpe que perde a condição no meio da Rinha (só o Mestre, ao demonstrar) gasta o fôlego e não faz nada.
+- O indomado continua sem usar suportes, fora a cura e a Concentração: lutas rápidas.
+
+**Partes pequenas que ainda faltam** (a lista completa está no campo "falta" de cada golpe no `suportes.json`):
+- regras de peso acima de 120% (o jogo ainda não tem peso na Rinha);
+- interações de armadilha com troca;
+- detalhes de fôlego (Santuário dos Raios no Foco Centelhante, Ventania no Ruído de Barragem, Tempestade na Muralha Escavada);
+- regras só do 2º acerto (Tempestade Interior, Resina nas Articulações);
+- o teto de cura das Pétalas de Conquista.
+
+**Sem efeito, porque o banco não tem descrição vigente:** Instinto de Briga, Coroa de Aguaceiro, Maré Entorpecente, Neblina de Contrafoco e Lama de Passagem. Só há o registro antigo da GalolpeTeca v3, em outra escala.
+
+**Pontos do banco para o dono conferir:**
+- **Custo de fôlego:** a regra de invocação de 09/11 diz Prisão Abissal 50, Jardim da Discórdia 65 e Sepultamento do Deserto 80. As tabelas de golpes (`moves` e `current_moves`) dizem 75, 80 e 100, e o jogo usa estas.
+- **Cerco das Pinças:** golpe de Terra que o Cocórak aprende com Mestre; é físico, mas está sem poder no banco.
 
 ## Equilíbrio de combate (21/11, pedido do dono: "equilibrado, progressivo e competitivo")
 

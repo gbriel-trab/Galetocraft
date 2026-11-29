@@ -66,6 +66,8 @@ public class TelaRinha extends TelaBase {
 	private int guarda = -1, mira = Regiao.TRONCO.ordinal();
 	/** Golpe escolhido esperando a mira. */
 	private int golpeEscolhido = -1;
+	/** Golpe de troca (Maré de Retirada...) esperando a escolha de quem entra. */
+	private int golpeTroca = -1;
 	private int regiaoSobMouse = -1;
 	private boolean aguardando;
 	private int golpeSobMouse = -1;
@@ -155,6 +157,19 @@ public class TelaRinha extends TelaBase {
 		ClientPlayNetworking.send(new RedeRinha.Acao(tipo, indice, penaModo, mira, guarda));
 		menu = "principal";
 		golpeEscolhido = -1;
+		golpeTroca = -1;
+		penaModo = 0;
+	}
+
+	/** Golpe de troca: manda o golpe e, no campo da região, o aliado da reserva que entra. */
+	private void enviarGolpeTroca(int golpe, int reserva) {
+		if (aguardando())
+			return;
+		aguardando = true;
+		ClientPlayNetworking.send(new RedeRinha.Acao("golpe", golpe, penaModo, reserva, guarda));
+		menu = "principal";
+		golpeEscolhido = -1;
+		golpeTroca = -1;
 		penaModo = 0;
 	}
 
@@ -578,6 +593,7 @@ public class TelaRinha extends TelaBase {
 		if (narracao) {
 			mensagens(g, ix + 3, y + 9, iw - 24, infoH - 4);
 			seloTurno(g, ix + iw - 20, y + 3, mx, my);
+			campoAtivo(g, ix + iw - 21, y + 27, mx, my);
 		} else if ("mira".equals(menu))
 			infoMira(g, ix + 3, y + 9, iw - 6, infoH - 4, mx, my);
 		else if ("guarda".equals(menu))
@@ -678,6 +694,26 @@ public class TelaRinha extends TelaBase {
 		dica(g, mx, my, x, y, 22, 22, "Turno " + t);
 	}
 
+	/** Clima e santuário ativos embaixo do selo: ícone do elemento e as rodadas que faltam (detalhe na dica). */
+	private void campoAtivo(GuiGraphics g, int x, int y, int mx, int my) {
+		if (!estado.has("campo"))
+			return;
+		for (JsonElement el : estado.getAsJsonArray("campo")) {
+			final JsonObject c = el.getAsJsonObject();
+			final String sp = LivroAntigo.spriteElemento(elemento(c.get("elemento").getAsString()));
+			g.fill(x, y, x + 22, y + 13, 0xC0F0DFB6);
+			g.renderOutline(x, y, 22, 13, 0x8024140A);
+			if (sp != null)
+				g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite(sp), x + 1, y + 1, 11, 11);
+			final int r = c.get("rodadas").getAsInt();
+			final String rt = String.valueOf(r);
+			g.drawString(font, rt, x + 21 - font.width(rt), y + 3, LivroAntigo.TINTA, false);
+			dica(g, mx, my, x, y, 22, 13, c.get("nome").getAsString() + " · " + r + (r == 1 ? " rodada" : " rodadas"),
+					c.get("descricao").getAsString());
+			y += 15;
+		}
+	}
+
 	void linha(GuiGraphics g, FormattedCharSequence l, int x, int y, int cor, float esc) {
 		g.pose().pushMatrix();
 		g.pose().translate(x, y);
@@ -707,6 +743,13 @@ public class TelaRinha extends TelaBase {
 					.append(Nomes.estado(gp.get("estado").getAsString()));
 		g.drawString(font, LivroAntigo.caber(font, sb.toString(), w), x, y + 10, LivroAntigo.TINTA_SUAVE, false);
 		int yl = y + 21;
+		// golpe que não dá para usar agora: o motivo em vermelho ("precisa de Ensolarado")
+		if (gp.has("motivo")) {
+			for (FormattedCharSequence l : font.split(Component.literal(gp.get("motivo").getAsString()), w)) {
+				g.drawString(font, l, x, yl, LivroAntigo.TINTA_VERMELHA, false);
+				yl += 10;
+			}
+		}
 		for (FormattedCharSequence l : font.split(Component.literal(gp.get("descricao").getAsString()), w)) {
 			if (yl + 8 > y + h + 2)
 				break;
@@ -758,7 +801,10 @@ public class TelaRinha extends TelaBase {
 	private void menuPrincipal(GuiGraphics g, int x, int y, int w, int h, int mx, int my) {
 		final int bw = (w - 4) / 2, bh = (h - 4) / 2;
 		botaoAcao(g, x, y, bw, bh, "RINHA", "Escolher um golpe", "garras", VERMELHO, 1, mx, my, () -> menu = "golpes");
-		botaoAcao(g, x + bw + 4, y, bw, bh, "GALETOS", "Trocar de galeto", "galo", AMARELO, 2, mx, my, () -> menu = "galetos");
+		botaoAcao(g, x + bw + 4, y, bw, bh, "GALETOS", "Trocar de galeto", "galo", AMARELO, 2, mx, my, () -> {
+			golpeTroca = -1;
+			menu = "galetos";
+		});
 		botaoAcao(g, x, y + bh + 4, bw, bh, "ITENS", "Pena de Captura", "bolsa", ROXO, 3, mx, my, () -> menu = "itens");
 		botaoAcao(g, x + bw + 4, y + bh + 4, bw, bh, "FUGIR", "Sair da Rinha", "fugir", VERDE, 4, mx, my, () -> enviar("fugir", 0));
 	}
@@ -791,11 +837,15 @@ public class TelaRinha extends TelaBase {
 			final int k = i;
 			final boolean ofensivo = gp.get("poder").getAsInt() > 0
 					&& ("fisico".equals(gp.get("categoria").getAsString()) || "magico".equals(gp.get("categoria").getAsString()));
+			final boolean troca = gp.has("troca") && gp.get("troca").getAsBoolean();
 			if (pode)
 				areas.add(new Area(bx, by, bw, bh, () -> {
 					if (ofensivo) {
 						golpeEscolhido = k;
 						menu = "mira";
+					} else if (troca) {
+						golpeTroca = k;
+						menu = "galetos";
 					} else {
 						enviar("golpe", k);
 					}
@@ -806,17 +856,23 @@ public class TelaRinha extends TelaBase {
 	private void menuGaletos(GuiGraphics g, int x, int y, int w, int h, int mx, int my) {
 		final JsonArray equipe = estado.getAsJsonArray("equipe");
 		final boolean obrigatoria = estado.get("trocaObrigatoria").getAsBoolean();
+		// golpe de troca: aqui se escolhe quem entra; Pátio Sem Saída: troca voluntária bloqueada
+		final boolean viaGolpe = golpeTroca >= 0 && !obrigatoria;
+		final boolean cercado = !obrigatoria && estado.has("confinado") && estado.get("confinado").getAsInt() > 0;
 		final int bw = (w - 3) / 2, bh = (h - 3) / 2;
 		for (int i = 0; i < 4; i++) {
 			final int bx = x + (i % 2) * (bw + 3), by = y + (i / 2) * (bh + 3);
 			if (i >= equipe.size()) {
 				if (!obrigatoria)
-					botaoSimples(g, bx, by, bw, bh, "← Voltar", true, mx, my, () -> menu = "principal");
+					botaoSimples(g, bx, by, bw, bh, "← Voltar", true, mx, my, () -> {
+						menu = golpeTroca >= 0 ? "golpes" : "principal";
+						golpeTroca = -1;
+					});
 				break;
 			}
 			final JsonObject m = equipe.get(i).getAsJsonObject();
 			final boolean vivo = m.get("hp").getAsInt() > 0, ativo = m.get("ativo").getAsBoolean();
-			final boolean pode = vivo && !ativo;
+			final boolean pode = vivo && !ativo && !cercado;
 			final boolean s = pode && sobre(mx, my, bx, by, bw, bh);
 			g.blitSprite(RenderPipelines.GUI_TEXTURED, !vivo ? PLACA_OFF : s ? PLACA_SOBRE : PLACA, bx, by, bw, bh);
 			if (ativo)
@@ -838,11 +894,21 @@ public class TelaRinha extends TelaBase {
 			final double fr = m.get("hp").getAsInt() / (double) Math.max(1, m.get("hpMax").getAsInt());
 			g.fill(bx + 23, by + bh - 7, bx + 23 + hb, by + bh - 3, 0xFF1A0E07);
 			g.fill(bx + 24, by + bh - 6, bx + 24 + (int) ((hb - 2) * fr), by + bh - 4, corHp(fr));
+			final String nomeGolpe = viaGolpe && golpeTroca < estado.getAsJsonArray("golpes").size()
+					? estado.getAsJsonArray("golpes").get(golpeTroca).getAsJsonObject().get("nome").getAsString() : "";
 			dica(g, mx, my, bx, by, bw, bh, m.get("nome").getAsString() + " · Nv " + m.get("nivel").getAsInt(),
-					ativo ? "Já está em campo." : !vivo ? "Derrotado." : Nomes.VIGOR + " " + m.get("hp").getAsInt() + " / " + m.get("hpMax").getAsInt() + ". Trocar gasta o turno.");
+					ativo ? "Já está em campo." : !vivo ? "Derrotado."
+							: cercado ? "Cercado pelo Pátio Sem Saída: não dá para trocar agora."
+							: Nomes.VIGOR + " " + m.get("hp").getAsInt() + " / " + m.get("hpMax").getAsInt()
+									+ (viaGolpe ? ". Entra com " + nomeGolpe + "." : ". Trocar gasta o turno."));
 			final int k = i;
 			if (pode)
-				areas.add(new Area(bx, by, bw, bh, () -> enviar("troca", k)));
+				areas.add(new Area(bx, by, bw, bh, () -> {
+					if (viaGolpe)
+						enviarGolpeTroca(golpeTroca, k);
+					else
+						enviar("troca", k);
+				}));
 		}
 	}
 
@@ -1186,7 +1252,10 @@ public class TelaRinha extends TelaBase {
 				case "principal" -> {
 					switch (n) {
 						case 0 -> menu = "golpes";
-						case 1 -> menu = "galetos";
+						case 1 -> {
+							golpeTroca = -1;
+							menu = "galetos";
+						}
 						case 2 -> menu = "itens";
 						case 3 -> enviar("fugir", 0);
 						default -> {
@@ -1201,6 +1270,9 @@ public class TelaRinha extends TelaBase {
 								&& !"cura".equals(gp.get("categoria").getAsString())) {
 							golpeEscolhido = n;
 							menu = "mira";
+						} else if (gp.has("troca") && gp.get("troca").getAsBoolean()) {
+							golpeTroca = n;
+							menu = "galetos";
 						} else {
 							enviar("golpe", n);
 						}
@@ -1218,7 +1290,12 @@ public class TelaRinha extends TelaBase {
 						menu = "principal";
 					}
 				}
-				case "galetos" -> enviar("troca", n);
+				case "galetos" -> {
+					if (golpeTroca >= 0)
+						enviarGolpeTroca(golpeTroca, n);
+					else
+						enviar("troca", n);
+				}
 				default -> {
 				}
 			}
