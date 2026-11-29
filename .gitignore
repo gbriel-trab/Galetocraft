@@ -18,3 +18,26 @@ __pycache__/
 Thumbs.db
 desktop.ini
 *.DS_Store
+
+# Logs dos builds e testes rodados na pasta do mod (refeitos a cada execução)
+galetocraft/*.log
+
+# Renders de Pokémon do Cobblemon (licença não comercial; o repositório é público): ficam só nesta máquina
+estudos/cobblemon/estudo_11_fofos/*.png
+
+# Rodadas de trabalho dos modelos já aprovados: ficam só nesta máquina (29/11).
+# O que vale está em modelos/<espécie>/oficial e no que foi commitado na aprovação.
+modelos/cocorak/v20/
+modelos/cocorak/v60/
+modelos/cocorak/v70/
+modelos/cocorak/v80/revisao/
+modelos/cocorion/revisao/
+modelos/cocorion/v20/
+modelos/cocorion/v80/
+modelos/cocorrego/revisao/
+modelos/cocorrego/v5/
+
+# Prints do jogo ficam só nesta máquina
+modelos/referencias_jogo/galolpeteca.png
+modelos/referencias_jogo/mestres_plantel.png
+modelos/referencias_jogo/telas_bando_inicial_golpes.png
