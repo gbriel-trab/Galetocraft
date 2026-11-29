@@ -89,6 +89,17 @@ public final class Regras {
 	public static final double TONTURA_CHANCE = 0.3, TONTURA_AUTODANO = 0.5;
 	/** Paralisia: 20% de chance de perder a ação (sem gastar energia); facilita a captura (S = 1,25). */
 	public static final double PARALISIA_CHANCE = 0.2, PARALISIA_CAPTURA = 1.25;
+	/** Paralisia: Agilidade × 0,75 enquanto durar (combat_rules.paralisia.velocidade_reducao_fracao). */
+	public static final double PARALISIA_VELOCIDADE = 0.25;
+
+	// ------------------------------------------------------------------ passivas do Cocórak e do Cocórion
+	// Oficiais no banco (passives / gc161_galetario, 11–12/11) e só aplicadas no jogo no balanceamento de 29/11.
+	/** Fúria do Deserto (Cocórak): a cada golpe físico ofensivo, sacrifica 10% do Vigor máx. (mínimo 1) e causa +30%
+	 * de dano (+40% com Tempestade de Areia ativa). */
+	public static final double FURIA_SACRIFICIO = 0.10, FURIA_BONUS = 0.30, FURIA_BONUS_AREIA = 0.40;
+	/** Dançarino dos Ventos (Cocórion): 25% de esquiva extra depois do teste universal; depois de esquivar, o próximo
+	 * golpe físico que acertar causa +20%; o 2º golpe da mesma ação tem 75% do poder (em vez de 50%). */
+	public static final double DANCARINO_ESQUIVA = 0.25, DANCARINO_BONUS = 0.20, DANCARINO_SEGUNDO_GOLPE = 0.75;
 
 	/** dano_elemental = max(1, ceil(dano_basico × multiplicador)) (combat_rules). */
 	public static int danoElemental(int danoBasico, double multiplicador) {

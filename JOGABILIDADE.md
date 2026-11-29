@@ -38,7 +38,7 @@ Por pedido do dono (21/11), só entram no jogo as espécies com modelo oficial a
 
 ## O que falta (29/11)
 
-- **Rinha:** os golpes de ataque especiais do Cocórak e do Cocórion ainda são golpes comuns (Prisão das Areias prende, Sepultamento tem mais poder contra preso, Lâminas de Vento e Julgamento dos Céus têm regras próprias). Partes pequenas de alguns suportes também faltam (lista em "Golpes de suporte" abaixo).
+- **Rinha:** desde o grande balanceamento (29/11, seção própria abaixo) todo golpe dos 5 galetos do jogo funciona por inteiro. Faltam a Rinha entre jogadores e o peso na Rinha (nenhum golpe do jogo depende mais dele).
 - **Têmpera (TP):** o galeto ainda não ganha Têmpera jogando (fica 0).
 - **Galetário:** faltam as abas Galeria e Linhagem.
 - **Pena de Captura:** só é entregue uma vez, na primeira entrada no mundo; não há receita nem outro jeito de conseguir.
@@ -268,16 +268,9 @@ Antes, todo golpe sem dano gastava fôlego e não fazia nada. Agora os 61 suport
 - A soma dos bônus de suporte num atributo fica entre −60% e +100%.
 - Bônus de clima e santuário multiplicam o dano depois do elemento, como as outras notas.
 - Golpe que perde a condição no meio da Rinha (só o Mestre, ao demonstrar) gasta o fôlego e não faz nada.
-- O indomado continua sem usar suportes, fora a cura e a Concentração: lutas rápidas.
+- O indomado continua sem usar suportes, fora a cura e a Concentração: lutas rápidas. Desde 29/11, os Mestres usam suportes de vez em quando.
 
-**Partes pequenas que ainda faltam** (a lista completa está no campo "falta" de cada golpe no `suportes.json`):
-- regras de peso acima de 120% (o jogo ainda não tem peso na Rinha);
-- interações de armadilha com troca;
-- detalhes de fôlego (Santuário dos Raios no Foco Centelhante, Ventania no Ruído de Barragem, Tempestade na Muralha Escavada);
-- regras só do 2º acerto (Tempestade Interior, Resina nas Articulações);
-- o teto de cura das Pétalas de Conquista.
-
-**Sem efeito, porque o banco não tem descrição vigente:** Instinto de Briga, Coroa de Aguaceiro, Maré Entorpecente, Neblina de Contrafoco e Lama de Passagem. Só há o registro antigo da GalolpeTeca v3, em outra escala.
+**Partes que faltavam e golpes sem descrição no banco:** todos resolvidos no grande balanceamento de 29/11 (seção abaixo). Os 5 suportes sem descrição vigente (Instinto de Briga, Coroa de Aguaceiro, Maré Entorpecente, Neblina de Contrafoco e Lama de Passagem) ganharam efeito. O campo "falta" só aparece em golpes de espécies que ainda não estão no jogo.
 
 **Golpes de ataque com regra própria** (29/11, Cocórak e Cocórion):
 - **Do núcleo estruturado do banco:**
@@ -303,29 +296,67 @@ Antes, todo golpe sem dano gastava fôlego e não fazia nada. Agora os 61 suport
   - Chuva de Folhas-Lança passa o redutor do usuário para o alvo;
   - golpes de Mestre ganham a chance de estado que o texto dá e a tabela não tem.
 - O exportador confere a cobertura: avisa se algum golpe de ataque dos 5 galetos tiver texto de regra própria fora da tabela.
-- **Faltam:**
-  - peso (Chute de Cascalho);
-  - marcas de alvo (Rasante Ressonante, Colapso Sonoro);
-  - Marca de Sutura (Costura Tectônica);
-  - Selo da Cabana (Sussurro do Assoalho);
-  - bloquear bônus de Agilidade (Quebra-Cais);
-  - Rosácea de Fagulhas: o texto fala do Ataque Mágico do alvo, que não entra no dano que ele recebe. Conferir no banco.
+- **Faltavam** peso, marcas de alvo, Marca de Sutura, Selo da Cabana, Quebra-Cais e Rosácea de Fagulhas: redesenhados no balanceamento de 29/11.
 
-**Pontos do banco para o dono conferir:**
-- **Custo de fôlego:** a regra de invocação de 09/11 diz Prisão Abissal 50, Jardim da Discórdia 65 e Sepultamento do Deserto 80. As tabelas de golpes (`moves` e `current_moves`) dizem 75, 80 e 100, e o jogo usa estas.
-- **Cerco das Pinças:** golpe de Terra que o Cocórak aprende com Mestre; é físico, mas está sem poder no banco.
-- **Chance de estado — texto × tabela:** em 8 golpes o texto vigente dá uma chance e a tabela `moves` dá outra. O jogo usa a tabela; o Estouro de Magma segue o texto, porque a regra dele depende do sol.
+**Pontos do banco que estavam pendentes:** resolvidos no grande balanceamento de 29/11 (seção abaixo).
+- Revide das Marés fica como o banco (decisão do dono).
+- Custos de fôlego: Prisão Abissal 60, Jardim da Discórdia 65 e Sepultamento do Deserto 90.
+- As 8 chances de estado divergentes, a Rosácea de Fagulhas e o Cerco das Pinças foram redesenhados.
 
-  | Golpe | Texto | Tabela |
-  |---|---|---|
-  | Sopro de Cinzas | 20% | 15% |
-  | Espora Incandescente | 20% | 15% |
-  | Coluna de Espuma | 20% | 15% |
-  | Açoite de Corredeira | 18% | 15% |
-  | Chuva de Folhas-Lança | 20% | 15% |
-  | Pisão Sísmico | 20% | 15% |
-  | Espora de Cobre | 18% | 15% |
-  | Garra Vulcânica | 15% | 20% |
+## Grande balanceamento dos golpes (29/11, pedido do dono: "total liberdade")
+
+O dono pediu para rever todos os golpes para o meta do jogo. Golpes repetidos ganham outra função, e as mecânicas sem nenhum golpe passam a ser usadas. As assinaturas mudam pouco e mantêm a ideia.
+
+- **O que mudou:** 148 dos 155 golpes que os 5 galetos aprendem. A lista completa, antes → depois e o porquê, está em [BALANCEAMENTO.md](BALANCEAMENTO.md).
+- **De onde vem:** a tabela `ferramentas/balanceamento.py` é aplicada por cima do banco pelos exportadores. O banco não foi alterado. Cada golpe guarda o valor antigo em `"banco"` nos JSON do jogo.
+
+**Por que mudou (o meta medido):**
+- **Suportes não compensavam.** Uma luta dura cerca de 3 ações de cada lado. Os suportes davam +12% a +28% num atributo por 1 ou 2 ações, e o dano cresce menos que o atributo (fórmula ataque/(ataque + 1,5·defesa)). Na prática, +28% de Ataque ≈ +15% de dano.
+- **Golpes baratos rendiam pouco.** Os de 25–30 de fôlego davam menos poder por fôlego que os médios.
+- **Golpes repetidos.** 9 básicos faziam a mesma coisa (+10 de poder com uma condição). Havia 7 proteções, 11 redutores de 12–25% e 18 bônus em si mesmo.
+
+**Regras novas:**
+- **Curva de poder** (golpe sem efeito): 0 → 40, 25 → 75, 30 → 80, 35 → 90, 45 → 100, 50 → 110, 55 → 115, 70 → 130, 75 → 135, 90 → 155. Efeitos custam poder.
+- **Bônus em % de dano.** Os bônus dos suportes agora são em % de dano ("+40% de dano por 3 ações") e de dano recebido ("−30% de dano recebido"), não em % de atributo: é linear e fácil de ler.
+  - Teto do dano causado: +100%, piso −60%.
+  - Dano recebido: entre −60% e +50%.
+- **Suportes que valem a ação.** Curas de 35–40%, proteções de 50%, estados garantidos e bônus fortes.
+- **Clima e santuário dedicados:** custam 20 de fôlego (valor do banco para invocar) e duram 5 rodadas. Os que vêm junto de um ataque duram as 4 do banco.
+- **Mecânicas que ganharam golpes:**
+  - **Mira anatômica:** pressão extra (Chute de Cascalho, Pancada de Maré, Espinho de Pressão), pressão em todo o corpo (Pisão Sísmico) e numa região fixa (Patada Rasteira).
+    - Mira sem errar: Eco do Cocoricó, Pluma de Corte e Instinto de Briga.
+    - Atravessar a Guarda: Grito Harmônico, Bicada Turbilhão, Lança de Obsidiana e Chicotada de Talos. Tirar a Guarda do adversário: Cinza nos Olhos.
+    - Menos precisão para o adversário: Sopro de Cinzas e Neblina de Contrafoco.
+    - Finalizar região exposta: Cabeçada de Basalto. Expor: Pólen Desarmônico. Romper na hora: Fissura Absoluta. Aliviar a pressão: Pouso Estratégico.
+  - **Choque:** 6 golpes Elétricos aplicam Choque (antes nenhum golpe aplicava). Também entrou a regra do banco: Agilidade × 0,75 em quem está com Choque.
+  - **Prioridade** (age antes, seja qual for a Agilidade): Choque de Ombros, Bicada de Chamada, Gota Disparada, Clarão de Pólen, Guarda do Tatu e Túnel de Retorno.
+  - **Golpes múltiplos:** Asa Riscante, Rosácea de Fagulhas, Giro de Esporas, Lascas de Quartzo e Rajada de Espinhos acertam 2 vezes; o Dilúvio Branquial acerta 2 vezes na Chuva. O Cerco das Pinças é em sequência: até 5 acertos (100/70/50/30/15%).
+  - **Outros:**
+    - Recuo (Investida de Terreiro), dreno (Semente Atirada) e mais dano com o Vigor baixo (Coração de Fornalha, Galope de Carvão).
+    - Revide (Costura Tectônica), golpe de finalizar (Queda do Falcão) e golpe que cresce depois do renascimento (Ave Fênix).
+    - Golpes de corpo que usam a Defesa Física (Cauda de Ressaca, Pancada de Maré, Quebra-Cais) e golpe que quebra defesas (Quebra-Forja).
+    - Estado garantido: Cinzas da Discórdia, Maré Entorpecente e Ruído de Barragem (70%).
+    - Imunidade a estados (Redoma de Orvalho) e a redutores (Seiva de Ferro).
+    - Cura por rodada (Elo Regenerativo, Coroa de Aguaceiro) e semente sugadora (Raízes na Espora).
+    - Cura dos estados do bando (Cuidado de Plumagem), revezamento que passa os bônus (Pedra de Revezamento), carga no próximo golpe (Fúria da Bigorna, Foco Centelhante) e limpeza de clima e santuário (Terreiro Purificado).
+  - **Armadilhas:** pegam também quem entra depois de um nocaute (Ninho, Cipós, Pólen, Redemoinho). O Círculo de Rebentos é uma armadilha a favor, no próprio lado.
+- **Passivas oficiais que faltavam no jogo** (banco, `passives`, 11–12/11):
+  - **Fúria do Deserto (Cocórak):** a cada golpe físico, sacrifica 10% do Vigor (mínimo 1) e causa +30% de dano (+40% na Tempestade de Areia).
+  - **Dançarino dos Ventos (Cocórion):** 25% de esquiva extra depois do teste normal. Depois de esquivar, o próximo golpe físico causa +20%. O 2º golpe da ação tem 75% do poder.
+- **Mestres:** de vez em quando (30%) usam um suporte que ainda não está valendo. O indomado continua só atacando, curando e se concentrando.
+
+**Medição** (`ferramentas/simular_kits.py`: duelos 1×1 com os kits padrão, 400 por par, os 25 pares):
+
+| Kit do nível | Mediana de rodadas (antes → depois) | Luta mais longa (antes → depois) |
+|---|---|---|
+| 20 | 2,6 → 2,2 | 14,4 → 7,3 |
+| 35 | 2,3 → 2,2 | 11,7 → 6,1 |
+| 50 | 2,3 → 2,0 | 5,6 → 5,1 |
+
+- **As lutas arrastadas do Cocórrego acabaram.** Ele ganhou golpes de corpo que usam a Defesa Física; antes só tinha Ataque 45.
+- **Equilíbrio entre as espécies:** parecido com o de antes, com vitória média de 31% a 61% contra os 5 no nível 50.
+- **Esporocó:** é a mais fraca no 1×1 (cerca de 31%). Dos 4 adversários do jogo, 2 têm vantagem de elemento sobre ela (Fogo e Ar) e o Cocórak bate forte no físico. A força dela é o veneno e as curas no bando. Deve melhorar quando entrarem espécies de Água e Elétrico.
+- **Sepultamento:** com a Fúria (+30%), o poder 200 derrubava de um golpe só. Baixou para 180 (220 contra alvo preso).
 
 ## Equilíbrio de combate (21/11, pedido do dono: "equilibrado, progressivo e competitivo")
 

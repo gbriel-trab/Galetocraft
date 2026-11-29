@@ -20,6 +20,8 @@ final class Protecao {
 	final boolean semEsquiva;
 	/** O golpe coberto não deixa o protegido com menos que isto (Revide das Marés: 1). */
 	final int hpMinimo;
+	/** Estado que o atacante recebe ao acertar um golpe coberto (Retorno de Cinzas: Chamusca); null = nenhum. */
+	final String estadoAtacante;
 	/** Ações próprias até a proteção sumir (0 = só quando for usada). */
 	int expiraAcoes;
 	boolean recemCriado;
@@ -36,6 +38,7 @@ final class Protecao {
 		this.devolveSegundo = e.has("devolve_segundo_acerto") ? e.get("devolve_segundo_acerto").getAsDouble() : 0;
 		this.semEsquiva = e.has("sem_esquiva") && e.get("sem_esquiva").getAsBoolean();
 		this.hpMinimo = inteiro(e, "hp_minimo");
+		this.estadoAtacante = e.has("estado_atacante") ? e.get("estado_atacante").getAsString() : null;
 		this.expiraAcoes = inteiro(e, "expira_acoes");
 		this.recemCriado = expiraAcoes > 0;
 	}
@@ -66,6 +69,8 @@ final class Protecao {
 			sb.append("−").append(magico).append("% no próximo golpe mágico");
 		if (devolve > 0)
 			sb.append(", devolve ").append(Math.round(devolve * 100)).append('%');
+		if (estadoAtacante != null)
+			sb.append(", ").append(br.galetocraft.dados.Nomes.estado(estadoAtacante)).append(" em quem acertar");
 		return sb.toString();
 	}
 
@@ -74,7 +79,8 @@ final class Protecao {
 		final String tipo = fisico > 0 && magico > 0 ? "golpe" : fisico > 0 ? "golpe físico" : "golpe mágico";
 		final int pct = Math.max(fisico, magico);
 		return quem + " se protege: −" + pct + "% no próximo " + tipo
-				+ (devolve > 0 ? " e devolve " + Math.round(devolve * 100) + "% do dano" : "") + "!";
+				+ (devolve > 0 ? " e devolve " + Math.round(devolve * 100) + "% do dano" : "")
+				+ (estadoAtacante != null ? " e deixa " + br.galetocraft.dados.Nomes.estado(estadoAtacante) + " em quem acertar" : "") + "!";
 	}
 
 	private static int inteiro(JsonObject e, String k) {

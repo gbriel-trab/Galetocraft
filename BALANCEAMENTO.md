@@ -1,0 +1,192 @@
+# Grande balanceamento dos golpes (29/11/2026)
+
+Pedido do dono: rever todos os golpes para o meta do jogo, com total liberdade. Golpes repetidos ganham outra função; mecânicas sem nenhum golpe (Mira, Guarda, Choque, golpe em sequência, prioridade...) passam a ter golpes. Os golpes de assinatura mudam pouco e mantêm a ideia original.
+
+**Como ler:** poder / fôlego · estado. A coluna "Antes" é o banco vigente e a coluna "Depois" é o jogo. A regra completa de cada golpe aparece na descrição dele no jogo.
+
+**De onde vem:** `ferramentas/balanceamento.py`, aplicado por cima do banco pelos exportadores. O banco não foi alterado. Este arquivo é gerado por `ferramentas/relatorio_balanceamento.py`.
+
+**Mantidos como estavam:** Concentração, Crina Poderosa, Garra Afiada, Penas de Brasa, Esporos Venenosos, Julgamento dos Céus, Revide das Marés.
+
+## Neutro e sem elemento
+
+| Golpe | Quem aprende | Antes | Depois | O que faz agora | Por quê |
+|---|---|---|---|---|---|
+| Eco do Cocoricó | Pirococó (Mestre), Esporocó (Mestre) | 40 / 0 | 40 / 0 | Onda sonora básica, sem gastar fôlego. Nunca erra a mira: acerta qualquer região. | básico repetido (9 básicos davam +10 de poder com condição); agora usa a Mira |
+| Bicada de Chamada | Cocórion (Mestre) | 40 / 0 | 35 / 0 | Bicada rápida: age antes do adversário. Não gasta fôlego. | era uma bicada simples igual à Garra Afiada; ganhou prioridade |
+| Choque de Ombros | Cocórak nv 29 | 70 / 25 | 60 / 25 | Tranco rápido: age antes do adversário, mesmo sendo mais lento. | o bônus só valia ao entrar por troca; o Cocórak, lento, ganha um golpe para finalizar |
+| Patada Rasteira | Cocórion (Mestre) | 50 / 25 | 55 / 25 | Rasteira: além do dano, +25 de pressão nas Pernas do adversário. | −8% de Agilidade quase não mudava nada; agora prepara a ruptura das Pernas |
+| Quebra-Postura | Cocórak (Mestre), Cocórion (Mestre) | 75 / 30 | 70 / 30 | Desmonta a postura: os golpes do adversário causam 20% menos dano nas 2 próximas ações dele. | −15% de Ataque Físico rendia ~−8% de dano |
+| Giro de Esporas | Cocórak (Mestre), Cocórion (Mestre) | 85 / 35 | 45 / 35 | Gira acertando 2 vezes e varre as armadilhas do seu lado do campo. | −10% de Defesa por 1 ação; vira o giro que limpa o campo |
+| Grito Harmônico | Pirococó nv 44 | 90 / 40 | 85 / 40 | Grito que atravessa a defesa: ignora a Guarda do adversário. | redutor de 8–12% repetido; agora fura a Guarda da Mira |
+| Impacto de Peito | Cocórak nv 44 | 100 / 45 | 95 / 45 | Investida de peito aberto: depois do golpe, o próximo golpe recebido causa 25% menos dano. | era só dano; ganhou um escudo para diferenciar da Investida de Terreiro |
+| Investida de Terreiro | Cocórak nv 47 | 115 / 55 | 130 / 55 | Investida com tudo: muito forte, mas o usuário perde 25% do dano que causar. | dano puro abaixo da curva; ganhou poder com recuo |
+| Terreiro Purificado | Cocórrego (Mestre), Esporocó (Mestre) | — / 45 | — / 25 | Limpa o terreiro: remove as armadilhas do seu lado, o clima e o santuário. Se tirou algo, recupera 15 de fôlego. | só limpava armadilhas (o indomado nunca arma); agora também desfaz clima e santuário |
+| Pouso Estratégico | Pirococó (Mestre), Cocórrego (Mestre), Esporocó (Mestre), Cocórak (Mestre) | — / 30 | — / 30 | Respira e se recompõe: tira 40 de pressão de todas as regiões, encerra uma ruptura e cura 10% do Vigor. | era a 7ª proteção de −20%; agora é a defesa contra a Mira |
+| Guarda do Tatu | Pirococó (Mestre), Cocórrego (Mestre), Esporocó (Mestre), Cocórak (Mestre), Cocórion (Mestre) | — / 40 | — / 30 | Age antes do adversário: o próximo golpe recebido causa 50% menos dano e 30% volta para o atacante. | não tinha descrição; vira a defesa rápida (age primeiro) |
+| Passo Firme | Cocórion (Mestre) | — / 35 | — / 30 | Sacode o corpo: remove todos os redutores do usuário e ganha +20% de Agilidade por 2 ações. | +15% de Agilidade repetido; agora limpa redutores |
+| Cuidado de Plumagem | Pirococó (Mestre), Cocórrego (Mestre), Esporocó (Mestre) | — / 40 | — / 35 | Cuida do bando: tira o estado negativo de todos os aliados e cura 10% do Vigor de cada um. | 3ª cura de ~18%; agora cura os estados do bando todo |
+| Elo Regenerativo | Pirococó (Mestre), Cocórrego (Mestre), Esporocó (Mestre), Cocórak (Mestre), Cocórion (Mestre) | — / 45 | — / 35 | Elo de cura: recupera 8% do Vigor no fim de cada rodada, por 5 rodadas. | cura de 25% repetida; agora cura aos poucos |
+| Instinto de Briga | Cocórak (Mestre) | — / 50 | — / 40 | Instinto de briga: nas 3 próximas ações, os golpes acertam a região mirada sem errar e geram +15 de pressão. | o banco não tinha descrição vigente (golpe sem efeito) |
+| Pólen Revigorante | Esporocó nv 37 | — / 45 | — / 45 | Pólen que revigora o bando: cura 30% do Vigor da Esporocó e 15% de cada aliado da reserva. | assinatura: cura de 25% virou cura do bando |
+| Jardim da Discórdia | Esporocó nv 50 | — / 80 · Envenenamento 30% | — / 65 · Envenenamento 30% | Espalha um jardim tóxico: 30% de chance de Envenenar o alvo e reduz os ataques dele em 20% por 3 ações (acumula até 3 vezes). Também invoca o Santuário das Raízes por 4 rodadas. | custo: 80 nas tabelas, 65 na regra de invocação |
+
+## Fogo
+
+| Golpe | Quem aprende | Antes | Depois | O que faz agora | Por quê |
+|---|---|---|---|---|---|
+| Faísca de Terreiro | Pirococó nv 5 | 40 / 0 | 40 / 0 · Chamusca 10% | Faísca básica, sem gastar fôlego: 10% de chance de Chamusca (25% no Ensolarado). | básico repetido (9 básicos davam +10 de poder com condição) |
+| Sopro de Cinzas | Pirococó nv 13 | 65 / 30 · Chamusca 15% | 60 / 25 | Cinzas nos olhos: na próxima ação, a mira do adversário erra mais (−25% de precisão). | 3º golpe de fogo ~70 com chance de Chamusca |
+| Cocócombustão | Pirococó nv 17 | 70 / 30 · Chamusca 20% | 70 / 30 · Chamusca 30% | Rajada mágica de fogo: 30% de chance de Chamusca. | assinatura: vira o golpe de Chamusca do Pirococó |
+| Espora Incandescente | Pirococó (Mestre), Cocórak (Mestre), Cocórion (Mestre) | 65 / 30 · Chamusca 15% | 70 / 30 · Chamusca 25% | Esporada em brasa: 25% de chance de Chamusca. | números na curva |
+| Dentada de Carvão | Pirococó (Mestre) | 65 / 35 · Chamusca 20% | 75 / 35 | Mordida que segura: o adversário não pode trocar por 2 ações. | igual à Espora Incandescente |
+| Clarão de Pólen | Pirococó (Mestre) | 70 / 35 | 65 / 35 | Clarão: age antes do adversário. | 3º fogo ~70 com Chamusca |
+| Galope de Carvão | Cocórak (Mestre) | 85 / 35 | 80 / 35 | Galope desesperado: até +60% de dano com o Vigor baixo. | dependia de armadilha (rara); combina com a Fúria do Deserto, que gasta Vigor |
+| Rosácea de Fagulhas | Pirococó nv 21 | 85 / 40 | 50 / 40 | Roda de fagulhas: acerta 2 vezes, e cada acerto pressiona a região. | o texto do banco falava de um atributo que não entra no dano; vira golpe duplo |
+| Manto de Cinza Viva | Pirococó (Mestre) | 55 / 40 | 75 / 40 | Ataca e se cobre de cinza viva: o próximo golpe recebido causa 35% menos dano (vale mesmo se errar). | mesma ideia, mais poder |
+| Arrasto Magmático | Pirococó (Mestre) | 90 / 45 | 90 / 45 | Arrasta pelo magma: +35% de dano contra quem está com Chamusca. | bônus maior |
+| Coração de Fornalha | Pirococó nv 41 | 110 / 55 | 95 / 50 | Queima mais quanto mais ferido: até +60% de dano com o Vigor baixo. | o bônus (+10% DfM com pouco fôlego) quase nunca valia; combina com a Chama Reencarnada |
+| Floração da Fornalha | Pirococó (Mestre) | 90 / 50 | 100 / 50 | Fogo que floresce no veneno: +30% de dano contra adversário Envenenado. | +12% não se notava |
+| Garra Vulcânica | Cocórak (Mestre) | 95 / 50 · Chamusca 20% | 95 / 50 · Chamusca 15% | Garra que racha a armadura: −25% de Defesa Física do adversário por 2 ações; 15% de Chamusca. | 3º golpe que desfazia bônus de defesa |
+| Tormenta do Anel Rubro | Pirococó (Mestre) | 95 / 55 | 85 / 55 | Anel de fogo no céu: também invoca o Ensolarado por 4 rodadas (vale mesmo se errar). | fogo médio com Chamusca repetido |
+| Quebra-Forja | Cocórak (Mestre) | 115 / 65 | 110 / 60 | Martelada que quebra defesas: antes do dano, desfaz os bônus de defesa e as proteções do adversário. | ignorar 30% dos bônus quase nunca mudava nada |
+| Estouro de Magma | Pirococó nv 47 | 130 / 75 · Chamusca 20% | 135 / 75 · Chamusca 30% | Erupção: no Ensolarado, 30% de Chamusca; sem sol, tira 15 de fôlego do adversário. | mesma ideia, números maiores |
+| Ave Fênix | Pirococó nv 50 | 180 / 100 | 180 / 90 | O Pirococó se lança como uma fênix de fogo. Depois de renascer pela Chama Reencarnada, poder 240. | assinatura mais fraca das três; agora conversa com a passiva |
+| Chamado do Meio-Dia | Pirococó nv 9 | — / 30 | — / 20 | Invoca o Ensolarado por 5 rodadas: Fogo +25%, Água −25%. | clima custava 30 e durava o mesmo que o integrado; o banco manda 20 para invocar |
+| Cinza nos Olhos | Pirococó (Mestre) | — / 65 | — / 30 | Cinza nos olhos: o adversário não consegue usar a Guarda por 3 ações. | redutor de AtM com sol obrigatório; agora tira a Guarda da Mira |
+| Retorno de Cinzas | Pirococó nv 25 | — / 35 | — / 35 | Brasa no corpo: o próximo golpe físico recebido causa 30% menos dano e deixa o atacante com Chamusca. | proteção de −20% repetida; agora queima quem encosta |
+| Cinzas da Discórdia | Pirococó (Mestre) | — / 35 | — / 35 | Cobre o adversário de cinzas: Chamusca garantida (se ele não tiver outro estado). | redutor de 12% repetido; vira o golpe de estado garantido do Fogo |
+| Reacender | Pirococó nv 33 | — / 40 | — / 40 | Reacende a chama: cura 35% do Vigor (50% no Ensolarado) e tira a Chamusca do usuário. | 18% não pagava a ação |
+| Coração de Duas Chamas | Pirococó (Mestre) | — / 85 | — / 45 | Duas chamas: +50% de dano nas 2 próximas ações; cada golpe com dano custa 8% do Vigor. | +28% por 1 ação custando 85 e exigindo sol |
+| Manto da Fornalha | Pirococó (Mestre) | — / 75 | — / 45 | Exige Ensolarado: −30% de dano recebido por 4 ações e imunidade à Chamusca. | +30% de Defesa por 2 ações custando 75 |
+| Armadura de Brasa | Pirococó (Mestre) | — / 65 | — / 60 | Armadura de brasa: +50% de Defesa Física e Mágica até sair de campo. | já era forte; só o custo baixou |
+
+## Água
+
+| Golpe | Quem aprende | Antes | Depois | O que faz agora | Por quê |
+|---|---|---|---|---|---|
+| Gota Disparada | Cocórrego nv 5, Esporocó (Mestre) | 40 / 0 | 35 / 0 | Gota rápida: age antes do adversário. Não gasta fôlego. | básico repetido (9 básicos davam +10 de poder com condição) |
+| Orvalho Cortante | Cocórrego (Mestre), Esporocó (Mestre) | 60 / 20 | 70 / 20 | Corte de orvalho barato; na Chuva, devolve 10 de fôlego. | golpe barato rendia menos que os médios |
+| Cauda de Ressaca | Cocórrego nv 13 | 60 / 25 | 60 / 25 | Rabada pesada que usa a Defesa Física no lugar do Ataque; −15% de Agilidade do adversário por 2 ações. | o Cocórrego (Ataque 45) não tinha golpe barato que machucasse |
+| Pinçada da Ressaca | Cocórrego (Mestre) | 70 / 30 | 70 / 30 | Pinça e enfraquece: o próximo golpe do adversário causa 30% menos dano. | 30% de chance de −10% não se notava |
+| Pancada de Maré | Cocórrego nv 21 | 80 / 35 | 75 / 35 | Pancada de corpo (usa a Defesa Física): +15 de pressão na região. | bônus só ao entrar por troca; Ataque 45 do Cocórrego |
+| Coluna de Espuma | Cocórrego nv 29 | 80 / 40 · Afogamento 15% | 55 / 35 · Afogamento 50% | Coluna de espuma que afoga: 50% de chance de Afogamento. | golpe mágico do Cocórrego (Ataque Mágico 45): vale pelo estado |
+| Estalo das Brânquias | Cocórrego (Mestre) | 75 / 35 | 80 / 35 | Estalo d'água: poder 110 se o usuário recuperou Vigor desde a última ação. | mesma ideia, mais clara |
+| Açoite de Corredeira | Cocórrego nv 41 | 95 / 50 · Afogamento 15% | 75 / 45 | Correnteza que cansa: o adversário perde 20 de fôlego (35 se estiver Afogado). | dano com Ataque 45 não serve; vale pelo fôlego |
+| Punho da Fortaleza | Cocórrego nv 50 | 90 / 50 | 110 / 50 | Golpe físico de Água que usa a Defesa Física do Cocórrego no lugar do Ataque Físico. | assinatura: continua o golpe mais forte do tanque |
+| Vórtice Azul | Cocórrego (Mestre) | 100 / 50 | 100 / 50 | Redemoinho que prende: o adversário não pode trocar por 3 ações. | 4 golpes de água ~90/50 quase iguais |
+| Dilúvio Branquial | Cocórrego (Mestre) | 85 / 50 | 90 / 50 | Dilúvio: na Chuva, acerta 2 vezes (o 2º com metade do poder). | não tinha efeito; agora conversa com a Chuva |
+| Espiral de Monção | Cocórrego (Mestre) | 95 / 50 | 90 / 50 · Afogamento 30% | Espiral de monção: 30% de chance de Afogamento (40% na Ventania). | chance maior |
+| Quebra-Cais | Cocórrego nv 47 | 120 / 55 | 100 / 55 | Golpe de corpo (usa a Defesa Física): poder 130 contra adversário com mais fôlego que o usuário. | usava o Ataque Físico 45 do Cocórrego |
+| Prisão Abissal | Cocórrego nv 37 | 65 / 75 · Afogamento 70% | 65 / 60 · Afogamento 70% | Golpe mágico de Água. 70% de chance de causar Afogamento. Também invoca Chuva por 4 rodadas (golpes de Água +25%, de Fogo −25%). | custo: 75 nas tabelas, 50 na regra de invocação; ficou 60 |
+| Tsunami de Bolhas | Cocórrego (Mestre) | 130 / 70 | 135 / 70 | Onda gigante de bolhas: poder 155 na Chuva. | números na curva |
+| Canto das Nuvens | Cocórrego (Mestre), Esporocó (Mestre) | — / 30 | — / 20 | Invoca a Chuva por 5 rodadas: Água +25%, Fogo −25%. | clima: custo 20 do banco |
+| Névoa Protetora | Cocórrego nv 9, Esporocó (Mestre) | — / 30 | — / 25 | Névoa densa: o próximo golpe mágico recebido causa 50% menos dano. | −25% não pagava a ação |
+| Redoma de Orvalho | Cocórrego (Mestre) | — / 35 | — / 30 | Redoma de orvalho: o usuário fica imune a estados negativos por 4 ações. | repetia a Névoa Protetora |
+| Lama de Passagem | Cocórrego (Mestre) | — / 50 | — / 35 | Lamaçal: o adversário não pode trocar e perde 30% de Agilidade por 3 ações. | o banco não tinha descrição vigente (golpe sem efeito) |
+| Maré de Retirada | Cocórrego (Mestre) | — / 40 | — / 35 | Troca por um aliado da reserva, que entra curando 25% do Vigor. | 8% de cura não se notava |
+| Neblina de Contrafoco | Cocórrego (Mestre) | — / 65 | — / 35 | Neblina: a mira do adversário erra mais (−30% de precisão) por 3 ações. | o banco não tinha descrição vigente (golpe sem efeito) |
+| Banho Reparador | Cocórrego nv 25, Esporocó (Mestre) | — / 40 | — / 40 | Banho que cura 40% do Vigor do aliado mais ferido (até na reserva). | 20% não pagava a ação |
+| Véu de Maré | Cocórrego nv 44, Esporocó (Mestre) | — / 45 | — / 40 | Véu d'água: −35% de dano mágico recebido até sair de campo. | +20% de DfM por 2 ações |
+| Maré Entorpecente | Cocórrego (Mestre) | — / 65 | — / 40 | Maré que entorpece: Afogamento garantido (se o adversário não tiver outro estado). | o banco não tinha descrição vigente (golpe sem efeito) |
+| Coroa de Aguaceiro | Cocórrego (Mestre) | — / 90 | — / 60 | Coroa de aguaceiro: invoca a Chuva por 5 rodadas e cura 10% do Vigor do usuário em cada rodada de chuva. | o banco não tinha descrição vigente (golpe sem efeito) |
+
+## Planta
+
+| Golpe | Quem aprende | Antes | Depois | O que faz agora | Por quê |
+|---|---|---|---|---|---|
+| Semente Atirada | Esporocó nv 5 | 40 / 0 | 40 / 0 | Semente que suga: recupera 50% do dano causado. Não gasta fôlego. | básico repetido (9 básicos davam +10 de poder com condição) |
+| Chicotada de Talos | Esporocó (Mestre) | 40 / 0 | 40 / 0 | Chicote que contorna a defesa: ignora a Guarda. Não gasta fôlego. | básico repetido (9 básicos davam +10 de poder com condição) |
+| Perfume Ácido | Esporocó nv 13 | 60 / 25 · Envenenamento 20% | 55 / 25 · Envenenamento 30% | Perfume tóxico barato: 30% de chance de Envenenamento. | chance maior |
+| Espinho Venenoso | Esporocó (Mestre) | 20 / 40 · Envenenamento 80% | 20 / 25 · Envenenamento 85% | Espinho envenenado: 85% de chance de Envenenamento. | custava o mesmo que os Esporos Venenosos e fazia menos |
+| Pólen de Cinzas | Esporocó (Mestre) | 60 / 30 | 60 / 30 · Chamusca 30% | Pólen em brasa: 30% de chance de Chamusca. | era igual ao Perfume Ácido; vira o Planta que chamusca |
+| Sussurro do Assoalho | Esporocó (Mestre) | 65 / 35 | 60 / 35 · Envenenamento 30% | Sussurro tóxico: se o adversário já estiver Envenenado, o veneno avança 2 estágios; senão, 30% de Envenenamento. | o Selo da Cabana não existe no jogo; vira o golpe que acelera o veneno |
+| Néctar Corrosivo | Esporocó nv 25 | 80 / 40 | 80 / 40 | Néctar que corrói: depois do dano, desfaz todos os bônus do adversário. | −12% de DfM repetido |
+| Espiral de Clorofila | Esporocó nv 41 | 100 / 45 | 100 / 45 | Poder 125 se o usuário curou um aliado da reserva na última ação; no Santuário das Raízes, devolve 10 de fôlego. | mesma ideia, números maiores |
+| Rajada de Espinhos | Esporocó (Mestre) | 95 / 45 | 50 / 45 | Rajada de espinhos: acerta 2 vezes. | golpe físico para a Esporocó (Ataque Físico 25): vira mágico duplo |
+| Arrebento de Raiz-Pedra | Esporocó (Mestre) | 95 / 50 | 95 / 50 | Raiz que arrebenta: poder 125 contra adversário com Agilidade reduzida. | golpe físico para a Esporocó: vira mágico |
+| Chuva de Folhas-Lança | Esporocó nv 47 | 125 / 75 · Envenenamento 15% | 135 / 75 · Envenenamento 20% | Chuva de folhas afiadas: 20% de chance de Envenenamento. | números na curva |
+| Hino das Raízes | Esporocó nv 21 | — / 35 | — / 20 | Invoca o Santuário das Raízes por 5 rodadas: Planta +15% e galeto de Planta cura 4% por rodada. | santuário: custo 20 do banco |
+| Casca Compartilhada | Esporocó nv 9 | — / 30 | — / 30 | Casca grossa: −30% de dano recebido (físico e mágico) por 3 ações. | proteção de um golpe só, repetida |
+| Pólen Desarmônico | Esporocó (Mestre) | — / 45 | — / 35 | Pólen pesado: +40 de pressão na região mais pressionada do adversário. | −18% de DfM repetido; agora usa a Mira |
+| Resina nas Articulações | Esporocó (Mestre) | — / 45 | — / 35 | Resina grudenta: −35% de Agilidade do adversário por 3 ações. | 4º redutor de Ataque Físico |
+| Armadilha de Cipós | Esporocó (Mestre) | — / 45 | — / 35 | Cipós no chão: quem entrar no lado do adversário perde 30% de Agilidade por 3 ações. | pega também quem entra depois de nocaute |
+| Círculo de Rebentos | Esporocó (Mestre) | — / 40 | — / 35 | Planta brotos no seu lado: os 2 próximos aliados que entrarem em campo curam 20% do Vigor. | 5ª armadilha de Agilidade/ataque |
+| Armadilha de Pólen | Esporocó nv 29 | — / 45 | — / 40 | Armadilha tóxica: quem entrar no lado do adversário fica Envenenado. | armadilha de −12% repetida |
+| Fotossíntese de Poleiro | Esporocó nv 33 | — / 45 | — / 40 | Fotossíntese: cura 35% do Vigor (50% no Ensolarado ou no Santuário das Raízes). | 20% não pagava a ação |
+| Pétalas de Conquista | Esporocó (Mestre) | — / 70 | — / 40 | Exige Santuário das Raízes: +40% de dano por 3 ações. | +22% de AtM por 2 ações custando 70 |
+| Raízes na Espora | Esporocó (Mestre) | — / 55 | — / 40 | Raízes sugadoras: o adversário perde 8% do Vigor por rodada e o usuário recupera o mesmo, por 4 rodadas. | −22% de Agilidade com santuário obrigatório |
+| Seiva de Ferro | Esporocó nv 44 | — / 60 | — / 50 | Seiva endurecida: +30% de Defesa Física e Mágica e imunidade a redutores até sair de campo. | +18% por 2 ações |
+
+## Terra
+
+| Golpe | Quem aprende | Antes | Depois | O que faz agora | Por quê |
+|---|---|---|---|---|---|
+| Chute de Cascalho | Cocórak nv 5 | 40 / 0 | 40 / 0 | Chute pesado: +15 de pressão na região. Não gasta fôlego. | dependia de peso (não existe na Rinha) |
+| Lascas de Quartzo | Cocórak (Mestre) | 65 / 25 | 35 / 25 | Lascas de quartzo: acerta 2 vezes. | golpe mágico para o Cocórak (Ataque Mágico 25): vira físico duplo |
+| Marreta de Barro | Cocórrego (Mestre), Cocórak nv 13 | 65 / 30 | 70 / 30 | Marreta que atola: −25% de Agilidade do adversário por 2 ações. | mesma ideia, mais forte: o Cocórak lento passa a agir antes |
+| Pedrada de Seiva | Cocórak (Mestre) | 70 / 30 | 70 / 30 · Tontura 30% | Pedrada na cabeça: 30% de chance de Tontura. | redutor de Agilidade repetia a Marreta de Barro |
+| Cabeçada de Basalto | Cocórak nv 21 | 85 / 35 | 85 / 35 | Cabeçada de finalização: +30% de dano numa região exposta ou rompida. | dependia de bônus de defesa do alvo (raro) |
+| Impacto Blindado | Cocórak (Mestre) | 70 / 35 | 85 / 35 | Golpe físico de Terra que usa 80% da Defesa Física no lugar do Ataque Físico. | poder abaixo da curva |
+| Prisão das Areias | Cocórak nv 37 | 75 / 45 | 80 / 40 | Golpe físico de Terra que prende o alvo nas areias: ele não pode trocar por vontade própria nas 2 próximas ações. Contra alvo preso, o Sepultamento do Deserto fica mais forte. | assinatura: mais barata para abrir o Sepultamento |
+| Costura Tectônica | Cocórak (Mestre) | 85 / 40 | 70 / 40 | Revide de pedra: poder 105 se o usuário levou um golpe desde a última ação. | a Marca de Sutura não existe no jogo; vira o golpe de revide |
+| Pisão Sísmico | Cocórak nv 33 | 100 / 50 · Tontura 15% | 95 / 50 | Tremor no corpo todo: além do dano, +12 de pressão em todas as regiões. | 2º golpe de Tontura do kit |
+| Cerco das Pinças | Cocórak (Mestre) | — / 55 | 40 / 50 | Pinçadas em sequência: até 5 acertos (100%, 70%, 50%, 30%, 15% de chance); para na primeira falha. | não tinha poder no banco; o golpe em sequência agora existe |
+| Punho das Dunas | Cocórak nv 17 | 110 / 60 · Tontura 20% | 110 / 55 · Tontura 30% | Golpe físico de Terra: 30% de chance de Tontura. | assinatura: o golpe de Tontura do Cocórak |
+| Lança de Obsidiana | Cocórak nv 41 | 120 / 55 | 115 / 55 | Lança perfurante: ignora a Guarda e metade dos bônus de defesa do adversário. | ignorar 20% dos bônus quase nunca mudava nada |
+| Tempestade Cristalina | Cocórak (Mestre) | 115 / 55 | 90 / 55 | Chuva de cristais: também invoca a Tempestade de Areia por 4 rodadas (vale mesmo se errar). | golpe mágico para o Cocórak: vale pela tempestade |
+| Sepultamento do Deserto | Cocórak nv 50 | 200 / 100 | 180 / 90 | Golpe físico de Terra, o mais forte do Cocórak: poder 220 contra alvo preso pela Prisão das Areias. Também invoca Tempestade de Areia por 4 rodadas (golpes de Terra +25%, de Ar −25%). | custo: 100 nas tabelas, 80 na regra de invocação; ficou 90. Com a Fúria do Deserto (+30%) o poder 200 derrubava de um golpe só |
+| Tambor da Areia | Cocórak nv 9 | — / 30 | — / 20 | Invoca a Tempestade de Areia por 5 rodadas: Terra +25%, Ar −25%; galetos de Terra com +10% de Defesa Física. | clima: custo 20 do banco |
+| Muralha Escavada | Cocórrego nv 33, Cocórak nv 25 | — / 35 | — / 30 | Muralha: o próximo golpe físico recebido causa 50% menos dano (65% na Tempestade de Areia). | −30% não pagava a ação |
+| Pedra de Revezamento | Cocórrego (Mestre), Cocórak (Mestre) | — / 35 | — / 35 | Troca por um aliado da reserva e passa para ele os bônus do usuário. | 3ª troca com bônus pequeno; vira o revezamento de bônus |
+| Areia nos Encaixes | Cocórak (Mestre) | — / 55 | — / 35 | Areia nas juntas: −25% de Agilidade e −20% de Defesa Física do adversário por 3 ações (−35% e −30% na Tempestade de Areia). | −22% por 1 ação com tempestade obrigatória |
+| Quebra-Ímpeto | Cocórak (Mestre) | — / 70 | — / 35 | Quebra o ímpeto: o adversário perde 35 de fôlego (50 se estiver com estado negativo). | 5º redutor de Ataque Físico |
+| Couraça de Lodo | Cocórak (Mestre) | — / 35 | — / 35 | Couraça de lodo: +40% de Defesa Física e +20% de Defesa Mágica por 4 ações. | números baixos |
+| Couraça do Subsolo | Cocórrego (Mestre) | — / 45 | — / 40 | Couraça do subsolo: +40% de Defesa Física até sair de campo (e mais força nos golpes que usam a Defesa). | +22% por 2 ações; agora monta o Cocórrego |
+| Fúria da Bigorna | Cocórak (Mestre) | — / 65 | — / 40 | Carrega a bigorna: o próximo golpe físico causa +70% de dano; até lá, −20% nas Defesas. | +35% de Ataque ≈ +15% de dano |
+| Ninho de Pedregulhos | Cocórak (Mestre) | — / 45 | — / 40 | Pedregulhos no lado do adversário: quem entrar perde 12% do Vigor. | pega também quem entra depois de nocaute |
+| Pátio Sem Saída | Cocórak (Mestre) | — / 50 | — / 40 | Cerca o adversário: ele não pode trocar por 3 rodadas. | custo e duração |
+| Fissura Absoluta | Cocórak (Mestre) | — / 70 | — / 45 | Abre uma fissura: a região mais pressionada do adversário rompe na hora (precisa ter 40 de pressão). | 4º redutor de 25%; agora usa a ruptura da Mira |
+| Trono de Cascalho | Cocórak (Mestre) | — / 70 | — / 45 | Exige Tempestade de Areia: +30% de dano e +30% de Defesa Física e Mágica por 3 ações. | números baixos |
+
+## Ar
+
+| Golpe | Quem aprende | Antes | Depois | O que faz agora | Por quê |
+|---|---|---|---|---|---|
+| Sopro Circular | Pirococó (Mestre) | 40 / 0 | 40 / 0 | Projétil de vento básico: poder 55 na Ventania. Não gasta fôlego. | mantido (o básico do clima) |
+| Asa Riscante | Cocórion nv 5 | 40 / 0 | 20 / 0 | Duas asadas rápidas: acerta sempre 2 vezes. Não gasta fôlego. | básico repetido (9 básicos davam +10 de poder com condição) |
+| Assobio Rasante | Pirococó nv 29 | 65 / 25 | 70 / 25 | Assobio que atrapalha: o adversário perde 10 de fôlego. | redutor de 8% repetido |
+| Pluma de Corte | Cocórion nv 13 | 60 / 25 | 65 / 25 | Pena certeira: nunca erra a mira. | redutor de 10% por 1 ação |
+| Rasante Ressonante | Cocórion (Mestre) | 60 / 30 | 60 / 30 | O som marca o alvo: o próximo golpe do usuário causa +30% de dano. | a marca de alvo vira bônus no próximo golpe |
+| Corte de Corrente | Cocórion (Mestre) | 65 / 30 | 75 / 30 | Corte de vento: poder 95 na Ventania. | golpe mágico para o Cocórion (Ataque Mágico 30): vira físico |
+| Espinho de Pressão | Pirococó (Mestre) | 85 / 35 | 75 / 35 | Espinho que pressiona: +20 de pressão na região. | dependia de ter esquivado no turno anterior |
+| Bicada Turbilhão | Cocórion nv 21 | 80 / 35 | 80 / 35 | Bicada em turbilhão: ignora a Guarda do adversário. | dependia do adversário ter usado suporte (o indomado quase nunca usa) |
+| Colapso Sonoro | Cocórion (Mestre) | 85 / 45 · Tontura 20% | 65 / 35 · Tontura 40% | Estrondo: 40% de chance de Tontura. | golpe mágico para o Cocórion: vale pelo estado |
+| Lâminas de Vento | Cocórion nv 17 | 85 / 50 | 80 / 45 | Golpe físico de Ar com 50% de chance própria de acertar duas vezes, além da chance normal pela Agilidade. | assinatura abaixo da curva |
+| Rasgo de Altitude | Cocórion nv 33 | 100 / 50 · Tontura 15% | 100 / 50 | Ataca do alto e sobe de novo: +25 de esquiva até a próxima ação. | 2º golpe de Tontura do kit |
+| Dança dos Vendavais | Cocórion nv 37 | 120 / 70 | 110 / 60 | Dança de ataque: depois do golpe, +25% de Agilidade e +15% de dano por 2 ações. | assinatura sem efeito nenhum |
+| Queda do Falcão | Cocórion nv 44 | 125 / 70 | 120 / 65 | Mergulho de caça: poder 160 contra adversário com menos da metade do Vigor. | mesma condição do Julgamento dos Céus; vira o golpe de finalizar |
+| Assobio dos Quatro Ventos | Pirococó (Mestre), Cocórion nv 9 | — / 30 | — / 20 | Invoca a Ventania por 5 rodadas: Ar +25%, Planta −25%; galetos de Ar com +10% de Defesa Mágica. | clima: custo 20 do banco |
+| Corrente de Evasão | Cocórion nv 25 | — / 35 | — / 30 | +20 de esquiva por 2 ações; ao se esquivar, recupera 15 de fôlego. | +8 de esquiva quase não se notava |
+| Túnel de Retorno | Cocórion (Mestre) | — / 35 | — / 30 | Age antes do adversário: troca por um aliado da reserva, que entra com +25% de Agilidade por 2 ações. | troca lenta e com bônus pequeno |
+| Ruído Branco | Cocórion (Mestre) | — / 40 | — / 30 | Chiado: o próximo ataque do adversário causa 50% menos dano. | −15% não pagava a ação |
+| Passo de Vendaval | Cocórion nv 41 | — / 45 | — / 35 | +40% de Agilidade até sair de campo. | +22% por 2 ações |
+| Rugido de Sufoco | Cocórion (Mestre) | — / 65 | — / 35 | Rugido que intimida: os golpes do adversário causam 30% menos dano por 3 ações. | só funcionava se o alvo tivesse usado golpe físico |
+| Tempestade Interior | Pirococó (Mestre) | — / 70 | — / 40 | Exige Ventania: +30% de dano e +30% de Agilidade por 3 ações. | números baixos |
+| Redemoinho de Penas | Cocórion (Mestre) | — / 45 | — / 40 | Redemoinho no lado do adversário: quem entrar perde 30 de fôlego. | armadilha de −12% repetida |
+| Ruído de Barragem | Cocórion (Mestre) | — / 45 | — / 40 | Barulho ensurdecedor: 70% de chance de Tontura. | redutor de 18% repetido |
+| Caçada Cortavento | Cocórion nv 47 | — / 60 | — / 45 | Postura de caça: +40% de dano e +20% de Agilidade por 3 ações. | +18% de Ataque por 2 ações |
+| Dança do Zênite | Cocórion (Mestre) | — / 75 | — / 45 | Exige Ventania: +40% de Agilidade, +20 de esquiva e +20% de dano por 3 ações. | números baixos |
+
+## Elétrico
+
+| Golpe | Quem aprende | Antes | Depois | O que faz agora | Por quê |
+|---|---|---|---|---|---|
+| Arco de Faísca | Pirococó (Mestre) | 40 / 0 | 40 / 0 · Choque 10% | Faísca básica: 10% de chance de Choque. Não gasta fôlego. | básico repetido (9 básicos davam +10 de poder com condição); nenhum golpe aplicava Choque |
+| Bicada Elétrica | Cocórion (Mestre) | 40 / 0 | 40 / 0 · Choque 10% | Bicada elétrica básica: 10% de chance de Choque. Não gasta fôlego. | básico repetido (9 básicos davam +10 de poder com condição) |
+| Pulso Condutor | Pirococó (Mestre) | 65 / 30 · Tontura 15% | 70 / 30 · Choque 25% | Pulso elétrico: 25% de chance de Choque. | Elétrico dava Tontura; agora dá Choque |
+| Espora de Cobre | Cocórion nv 29 | 65 / 30 · Tontura 15% | 70 / 30 · Choque 25% | Espora de cobre: 25% de chance de Choque. | Elétrico dava Tontura; agora dá Choque |
+| Investida do Dínamo | Cocórion (Mestre) | 85 / 35 | 85 / 35 | Investida que gera energia: o usuário recupera 15 de fôlego ao acertar. | dependia do alvo estar sem fôlego |
+| Cascata de Centelhas | Cocórion (Mestre) | 100 / 50 | 95 / 50 · Choque 30% | Cascata elétrica: 30% de chance de Choque. | redutor de Defesa repetido |
+| Martelo do Trovão | Cocórion (Mestre) | 125 / 70 | 125 / 70 · Choque 20% | Martelo do trovão: 20% de chance de Choque. | dano puro sem nada |
+| Foco Centelhante | Pirococó (Mestre) | — / 45 | — / 35 | Carrega energia: o próximo golpe mágico causa +60% de dano. | +25% de AtM ≈ +12% de dano |

@@ -55,9 +55,16 @@ final class MotorSuporte {
 
 		void armar(Combatente usuario, String fonte, String nome, JsonObject efeito);
 
-		void limparArmadilhas(Combatente usuario, JsonObject efeito);
+		/** Limpa as armadilhas do lado do usuário. Devolve true se havia alguma. */
+		boolean limparArmadilhas(Combatente usuario, JsonObject efeito);
 
 		void confinar(Combatente usuario, JsonObject efeito);
+
+		/**
+		 * Tenta deixar o alvo com o estado negativo (máximo 1 por galeto; imunidades valem) e narra. Devolve true se
+		 * pegou.
+		 */
+		boolean darEstado(Combatente alvo, String estado);
 	}
 
 	private MotorSuporte() {}
@@ -126,6 +133,94 @@ final class MotorSuporte {
 			case "armadilha" -> ctx.armar(usuario, fonte, nome, e);
 			case "limpar_armadilhas" -> ctx.limparArmadilhas(usuario, e);
 			case "confinamento" -> ctx.confinar(usuario, e);
+			case "estado" -> {
+				if (alvo == null || alvoEsquivou(usuario, alvo, ctx, esq))
+					return;
+				if (e.has("chance") && ctx.sorteio() >= e.get("chance").getAsDouble()) {
+					ctx.nota(new Nota("Não pegou em " + ctx.nome(alvo) + ".", alvo, Visual.FALHA));
+					return;
+				}
+				ctx.darEstado(alvo, e.get("estado").getAsString());
+			}
+			case "cura_estado_bando" -> {
+				for (Combatente c : ctx.time(usuario))
+					if (c.vivo()) {
+						if (c.estado != null) {
+							final String est = c.estado;
+							c.estado = null;
+							ctx.nota(new Nota(ctx.nome(c) + " se livrou da " + Nomes.estado(est) + "!", c, Visual.CURA));
+						}
+						if (e.has("fracao"))
+							curar(c, e.get("fracao").getAsDouble(), ctx);
+					}
+			}
+			case "alivio" -> alivio(e, usuario, ctx);
+			case "expor" -> {
+				if (alvo == null || alvoEsquivou(usuario, alvo, ctx, esq))
+					return;
+				pressionar(alvo, regiaoDe(e.get("regiao").getAsString(), alvo, -1), e.get("pressao").getAsInt(), ctx);
+			}
+			case "romper" -> {
+				if (alvo == null || alvoEsquivou(usuario, alvo, ctx, esq))
+					return;
+				romper(alvo, e.get("minimo").getAsInt(), ctx);
+			}
+			case "dissipa_campo" -> {
+				boolean tirou = false;
+				for (String id : ctx.campo().dissipar()) {
+					tirou = true;
+					ctx.nota(new Nota(Campo.fim(id), usuario, Visual.CAMPO, id));
+				}
+				if (e.has("limpa_armadilhas") && e.get("limpa_armadilhas").getAsBoolean()) {
+					final JsonObject quieto = new JsonObject();
+					quieto.addProperty("silencioso", true);
+					tirou |= ctx.limparArmadilhas(usuario, quieto);
+				}
+				if (!tirou)
+					ctx.nota(new Nota("Não havia clima, santuário nem armadilha para limpar.", usuario, Visual.FALHA));
+				else if (e.has("energia"))
+					ganhar(usuario, e.get("energia").getAsInt(), ctx);
+			}
+			case "energia" -> {
+				final boolean noAlvo = "alvo".equals(e.get("alvo").getAsString());
+				final Combatente quem = noAlvo ? alvo : usuario;
+				if (quem == null || noAlvo && alvoEsquivou(usuario, alvo, ctx, esq))
+					return;
+				int q = e.get("quanto").getAsInt();
+				if (e.has("com_estado") && quem.estado != null)
+					q = e.get("com_estado").getAsInt();
+				ganhar(quem, q, ctx);
+			}
+			case "limpa_redutores" -> {
+				final int antes = usuario.mods.size() + usuario.discordia.size() + (usuario.enfraquecido > 0 ? 1 : 0);
+				usuario.mods.removeIf(m -> m.reducao() && !m.bonus());
+				usuario.discordia.clear();
+				usuario.enfraquecido = 0;
+				usuario.enfraquecidoRodadas = 0;
+				final boolean tirou = antes > usuario.mods.size();
+				ctx.nota(new Nota(tirou ? ctx.nome(usuario) + " se livrou dos redutores!" : ctx.nome(usuario) + " não tinha redutores.",
+						usuario, tirou ? Visual.CURA : Visual.FALHA));
+			}
+			case "prender" -> {
+				if (alvo == null || !alvo.vivo() || alvoEsquivou(usuario, alvo, ctx, esq))
+					return;
+				prender(alvo, e.get("acoes").getAsInt(), ctx);
+			}
+			case "veneno_avanca" -> {
+				if (alvo == null || !alvo.vivo() || !"Envenenamento".equals(alvo.estado))
+					return;
+				alvo.ocorrenciasVeneno += 2 * e.get("estagios").getAsInt();
+				ctx.nota(new Nota("O veneno de " + ctx.nome(alvo) + " ficou mais forte!", alvo, Visual.DEBUFF));
+			}
+			case "remove_bonus_todos" -> {
+				if (alvo == null)
+					return;
+				final int antes = alvo.mods.size();
+				alvo.mods.removeIf(m -> m.bonus() && !m.reducao());
+				if (alvo.mods.size() < antes)
+					ctx.nota(new Nota("Os bônus de " + ctx.nome(alvo) + " se desfizeram!", alvo, Visual.DEBUFF));
+			}
+
 			default -> ctx.nota(new Nota("(efeito \"" + e.get("tipo").getAsString() + "\" ainda não existe no jogo)", usuario, Visual.FALHA));
 		}
 	}
@@ -133,7 +228,7 @@ final class MotorSuporte {
 	private static void campo(JsonObject e, String fonte, String nome, Combatente usuario, Combatente alvo, Contexto ctx,
 			Esquiva esq) {
 		final String id = e.get("campo").getAsString();
-		final String antes = invocar(id, usuario, ctx);
+		final String antes = invocar(id, e.has("rodadas") ? e.get("rodadas").getAsInt() : 0, usuario, ctx);
 		if (e.has("se_substituir") && antes != null && !antes.equals(id) && antes.equals(e.get("se_substituir").getAsString()))
 			for (JsonElement el : e.getAsJsonArray("entao"))
 				efeito(el.getAsJsonObject(), fonte, nome, usuario, alvo, ctx, esq);
@@ -141,7 +236,12 @@ final class MotorSuporte {
 
 	/** Invoca o clima ou santuário e narra. Devolve o campo do mesmo tipo que estava ativo antes. */
 	static String invocar(String id, Combatente usuario, Contexto ctx) {
-		final String antes = ctx.campo().invocar(id);
+		return invocar(id, 0, usuario, ctx);
+	}
+
+	/** Invoca por estas rodadas (0 = as do banco). */
+	static String invocar(String id, int rodadas, Combatente usuario, Contexto ctx) {
+		final String antes = ctx.campo().invocar(id, rodadas);
 		final int r = ctx.campo().rodadas(id);
 		ctx.nota(new Nota((id.equals(antes) ? Campo.nome(id) + " renovado" : Campo.anuncio(id)) + " (" + r + " rodadas)",
 				usuario, Visual.CAMPO, id));
@@ -155,6 +255,8 @@ final class MotorSuporte {
 			spec = e.getAsJsonObject("entao");
 		if (e.has("se_estado_proprio") && e.get("se_estado_proprio").getAsString().equals(usuario.estado))
 			spec = e.getAsJsonObject("entao");
+		if (e.has("se_campo") && ctx.campo().ativo(e.get("se_campo").getAsString()))
+			spec = e.getAsJsonObject("entao");
 		final boolean noAlvo = "alvo".equals(spec.get("alvo").getAsString());
 		final Combatente quem = noAlvo ? alvo : usuario;
 		if (quem == null || noAlvo && alvoEsquivou(usuario, alvo, ctx, esq))
@@ -163,6 +265,8 @@ final class MotorSuporte {
 		if (e.has("acoes_com_armadilha") && ctx.armadilhaContra(quem))
 			acoes = e.get("acoes_com_armadilha").getAsInt();
 		final Modificador m = criarMod(spec, fonte, nome, acoes);
+		if (m.drenoRodada > 0)
+			m.drenoPara = usuario;
 		// extras ficam na entrada de fora
 		if (e.has("esquiva"))
 			m.esquiva = e.get("esquiva").getAsInt();
@@ -180,13 +284,13 @@ final class MotorSuporte {
 			m.ignoraReducao = true;
 			m.ignoraAtr = Atributo.valueOf(e.get("ignora_reducao_de").getAsString());
 		}
-		m.recemCriado = quem == usuario && !(e.has("conta_ativacao") && e.get("conta_ativacao").getAsBoolean());
+		m.recemCriado = quem == usuario && m.rodadas <= 0 && !(e.has("conta_ativacao") && e.get("conta_ativacao").getAsBoolean());
 		if (m.vazio() && m.ignoraReducao) {
 			quem.aplicarMod(m);
 			ctx.nota(new Nota(ctx.nome(quem) + " fica firme: ignora a próxima redução"
 					+ (m.ignoraAtr == null ? "" : " de " + nomeAtributo(m.ignoraAtr)) + ".", quem, Visual.PROTECAO));
 		} else if (quem.aplicarMod(m))
-			ctx.nota(new Nota(descrever(ctx.nome(quem), m), quem, m.reducao() && !temBonus(m) ? Visual.DEBUFF : Visual.BUFF));
+			ctx.nota(new Nota(descrever(ctx.nome(quem), m), quem, m.reducao() && !m.bonus() ? Visual.DEBUFF : Visual.BUFF));
 		else
 			ctx.nota(new Nota(ctx.nome(quem) + " ignorou a redução!", quem, Visual.PROTECAO));
 	}
@@ -196,7 +300,45 @@ final class MotorSuporte {
 		if (spec.has("atributos"))
 			for (Map.Entry<String, JsonElement> a : spec.getAsJsonObject("atributos").entrySet())
 				m.pct.put(Atributo.valueOf(a.getKey()), a.getValue().getAsInt());
+		extras(spec, m);
 		return m;
+	}
+
+	/** Os campos do balanceamento de 29/11 (dano, recebido, precisão, imunidades, efeitos por rodada, carga, foco). */
+	private static void extras(JsonObject e, Modificador m) {
+		if (e.has("dano"))
+			m.dano = e.get("dano").getAsInt();
+		if (e.has("recebido"))
+			m.recebido = e.get("recebido").getAsInt();
+		if (e.has("recebido_categoria"))
+			m.recebidoCategoria = e.get("recebido_categoria").getAsString();
+		if (e.has("precisao"))
+			m.precisao = e.get("precisao").getAsInt();
+		if (e.has("sem_guarda"))
+			m.semGuarda = e.get("sem_guarda").getAsBoolean();
+		if (e.has("imune_estado"))
+			m.imuneEstado = e.get("imune_estado").getAsJsonPrimitive().isBoolean() ? (e.get("imune_estado").getAsBoolean() ? "*" : null)
+					: e.get("imune_estado").getAsString();
+		if (e.has("imune_reducao"))
+			m.imuneReducao = e.get("imune_reducao").getAsBoolean();
+		if (e.has("cura_rodada"))
+			m.curaRodada = e.get("cura_rodada").getAsDouble();
+		if (e.has("so_sob"))
+			m.soSob = e.get("so_sob").getAsString();
+		if (e.has("dreno_rodada"))
+			m.drenoRodada = e.get("dreno_rodada").getAsDouble();
+		if (e.has("rodadas"))
+			m.rodadas = e.get("rodadas").getAsInt();
+		if (e.has("carga"))
+			m.carga = e.get("carga").getAsInt();
+		if (e.has("carga_categoria"))
+			m.cargaCategoria = e.get("carga_categoria").getAsString();
+		if (e.has("foco_precisao"))
+			m.focoPrecisao = e.get("foco_precisao").getAsBoolean();
+		if (e.has("foco_pressao"))
+			m.focoPressao = e.get("foco_pressao").getAsInt();
+		if (e.has("esquiva"))
+			m.esquiva = e.get("esquiva").getAsInt();
 	}
 
 	private static boolean temBonus(Modificador m) {
@@ -208,9 +350,34 @@ final class MotorSuporte {
 		final List<String> partes = new ArrayList<>();
 		for (Map.Entry<Atributo, Integer> a : m.pct.entrySet())
 			partes.add(nomeAtributo(a.getKey()) + " " + (a.getValue() > 0 ? "+" : "−") + Math.abs(a.getValue()) + "%");
+		if (m.dano != 0)
+			partes.add("dano " + (m.dano > 0 ? "+" : "−") + Math.abs(m.dano) + "%");
+		if (m.recebido != 0)
+			partes.add("dano " + ("magico".equals(m.recebidoCategoria) ? "mágico " : "fisico".equals(m.recebidoCategoria) ? "físico " : "")
+					+ "recebido " + (m.recebido > 0 ? "+" : "−") + Math.abs(m.recebido) + "%");
+		if (m.carga > 0)
+			partes.add("próximo golpe" + ("fisico".equals(m.cargaCategoria) ? " físico" : "magico".equals(m.cargaCategoria) ? " mágico" : "")
+					+ " +" + m.carga + "%");
+		if (m.precisao != 0)
+			partes.add("mira " + (m.precisao > 0 ? "+" : "−") + Math.abs(m.precisao) + "%");
+		if (m.semGuarda)
+			partes.add("sem Guarda");
+		if (m.imuneEstado != null)
+			partes.add("*".equals(m.imuneEstado) ? "imune a estados negativos" : "imune a " + Nomes.estado(m.imuneEstado));
+		if (m.imuneReducao)
+			partes.add("imune a redutores");
+		if (m.curaRodada > 0)
+			partes.add("cura " + Math.round(m.curaRodada * 100) + "% do Vigor por rodada" + (m.soSob != null ? " (" + Campo.nome(m.soSob) + ")" : ""));
+		if (m.drenoRodada > 0)
+			partes.add("perde " + Math.round(m.drenoRodada * 100) + "% do Vigor por rodada");
+		if (m.focoPrecisao)
+			partes.add("mira sem errar");
+		if (m.focoPressao > 0)
+			partes.add("+" + m.focoPressao + " de pressão por golpe");
 		if (m.esquiva > 0)
 			partes.add("esquiva +" + m.esquiva);
-		final String duracao = m.permanente ? "até sair de campo" : m.acoes + (m.acoes == 1 ? " ação" : " ações");
+		final String duracao = m.rodadas > 0 ? m.rodadas + (m.rodadas == 1 ? " rodada" : " rodadas")
+				: m.permanente ? "até sair de campo" : m.acoes + (m.acoes == 1 ? " ação" : " ações");
 		return quem + ": " + String.join(", ", partes) + " (" + duracao + ").";
 	}
 
@@ -234,7 +401,25 @@ final class MotorSuporte {
 			return;
 		Combatente quem = usuario;
 		double f = e.get("fracao").getAsDouble();
+		// Reacender, Fotossíntese: cura maior sob um destes campos
+		if (e.has("sob") && e.has("fracao_sob"))
+			for (JsonElement c : e.getAsJsonArray("sob"))
+				if (ctx.campo().ativo(c.getAsString()))
+					f = e.get("fracao_sob").getAsDouble();
 		switch (e.get("alvo").getAsString()) {
+			// Pólen Revigorante: cada aliado vivo fora de campo
+			case "reserva" -> {
+				boolean alguem = false;
+				for (Combatente c : ctx.time(usuario))
+					if (c != usuario && c.vivo() && !ctx.emCampo(c) && c.hp < c.hpMax) {
+						curar(c, f, ctx);
+						usuario.curouReservaPendente = true;
+						alguem = true;
+					}
+				if (!alguem && ctx.time(usuario).size() > 1)
+					ctx.nota(new Nota("Ninguém na reserva precisava de cura.", usuario, Visual.FALHA));
+				return;
+			}
 			case "aliado" -> {
 				for (Combatente c : ctx.time(usuario))
 					if (c.vivo() && fracaoVigor(c) < fracaoVigor(quem))
@@ -260,7 +445,9 @@ final class MotorSuporte {
 		if (e.has("cura_usuario_se_outro") && quem != usuario
 				&& (!e.has("cura_usuario_sob") || ctx.campo().ativo(e.get("cura_usuario_sob").getAsString())))
 			curar(usuario, e.get("cura_usuario_se_outro").getAsDouble(), ctx);
-		if (e.has("remove_estado") && e.get("remove_estado").getAsString().equals(quem.estado)
+		if (e.has("remove_estado") && quem.estado != null
+				&& (e.get("remove_estado").getAsJsonPrimitive().isBoolean() ? e.get("remove_estado").getAsBoolean()
+						: e.get("remove_estado").getAsString().equals(quem.estado))
 				&& (!e.has("remove_estado_sob") || ctx.campo().ativo(e.get("remove_estado_sob").getAsString()))) {
 			final String est = quem.estado;
 			quem.estado = null;
@@ -276,6 +463,16 @@ final class MotorSuporte {
 	}
 
 	private static void protecao(JsonObject e, String fonte, String nome, Combatente usuario, Contexto ctx) {
+		// Muralha Escavada: redução maior se o campo estiver ativo na hora de armar
+		if (e.has("sob_campo")) {
+			final JsonObject sc = e.getAsJsonObject("sob_campo");
+			if (ctx.campo().ativo(sc.get("campo").getAsString())) {
+				e = e.deepCopy();
+				for (String k : List.of("fisico", "magico"))
+					if (sc.has(k))
+						e.add(k, sc.get(k));
+			}
+		}
 		final Protecao p = new Protecao(fonte, nome, e);
 		usuario.protecoes.removeIf(x -> x.fonte.equals(fonte));
 		usuario.protecoes.add(p);
@@ -288,11 +485,25 @@ final class MotorSuporte {
 	}
 
 	private static void troca(JsonObject e, String fonte, String nome, Combatente usuario, Contexto ctx) {
+		// Pedra de Revezamento: os bônus de quem sai passam para quem entra (sair de campo apaga os de quem sai)
+		final List<Modificador> bonus = new ArrayList<>();
+		if (e.has("passa_bonus") && e.get("passa_bonus").getAsBoolean())
+			for (Modificador m : usuario.mods)
+				if (m.bonus() && !m.reducao())
+					bonus.add(m);
 		final Combatente entra = ctx.trocarPorGolpe(usuario);
 		if (entra == null) {
 			ctx.nota(new Nota("Não havia ninguém na reserva para trocar.", usuario, Visual.FALHA));
 			return;
 		}
+		if (!bonus.isEmpty()) {
+			for (Modificador m : bonus) {
+				m.recemCriado = false;
+				entra.aplicarMod(m);
+			}
+			ctx.nota(new Nota(ctx.nome(entra) + " recebeu " + (bonus.size() == 1 ? "o bônus" : "os bônus") + " do revezamento!", entra, Visual.BUFF));
+		} else if (e.has("passa_bonus"))
+			ctx.nota(new Nota("Não havia bônus para passar.", entra, Visual.FALHA));
 		if (e.has("cura_entrante"))
 			curar(entra, e.get("cura_entrante").getAsDouble(), ctx);
 		if (e.has("mod_entrante")) {
@@ -340,6 +551,10 @@ final class MotorSuporte {
 				case "usuario_sofreu_dano_armadilha" -> usuario.sofreuDanoArmadilha;
 				case "usuario_esquivou" -> usuario.esquivouDesdeAcao;
 				case "usuario_entrou_por_troca" -> usuario.entrouPorTroca;
+				case "usuario_renasceu" -> usuario.renasceu;
+				case "usuario_atingido" -> usuario.atingidoDesdeAcao;
+				case "alvo_vigor_menor" -> alvo.hp < alvo.hpMax * v.getAsDouble();
+				case "alvo_mais_folego" -> alvo.energia > usuario.energia;
 				case "nao" -> !condicao(v.getAsJsonObject(), usuario, alvo, campo);
 				default -> false;
 			};
@@ -421,11 +636,10 @@ final class MotorSuporte {
 		final JsonObject atq = br.galetocraft.dados.Suportes.get().ataque(g.id());
 		if (atq == null || !atq.has("apos_acao") || !usuario.vivo())
 			return;
-		for (JsonElement el : atq.getAsJsonArray("apos_acao")) {
-			final JsonObject e = el.getAsJsonObject();
-			if ("protecao".equals(e.get("tipo").getAsString()))
-				protecao(e, g.id(), g.nome(), usuario, ctx);
-		}
+		final Esquiva semEsquiva = new Esquiva();
+		semEsquiva.esquivou = false;
+		for (JsonElement el : atq.getAsJsonArray("apos_acao"))
+			efeito(el.getAsJsonObject(), g.id(), g.nome(), usuario, alvo, ctx, semEsquiva);
 	}
 
 	/**
@@ -470,6 +684,11 @@ final class MotorSuporte {
 	 * alvo já estiver Tonto" veja o estado de antes.
 	 */
 	static void aposDano(br.galetocraft.dados.Golpe g, Combatente usuario, Combatente alvo, Contexto ctx) {
+		aposDano(g, usuario, alvo, ctx, Regiao.TRONCO.ordinal());
+	}
+
+	/** Com a região mirada (para "pressao" na região "mira"). */
+	static void aposDano(br.galetocraft.dados.Golpe g, Combatente usuario, Combatente alvo, Contexto ctx, int mira) {
 		final JsonObject atq = br.galetocraft.dados.Suportes.get().ataque(g.id());
 		if (atq == null || !atq.has("apos_dano"))
 			return;
@@ -492,15 +711,12 @@ final class MotorSuporte {
 				}
 				case "energia" -> {
 					final Combatente quem = "alvo".equals(e.get("alvo").getAsString()) ? alvo : usuario;
-					final int q = e.get("quanto").getAsInt();
-					if (!quem.vivo())
-						continue;
-					final int antes = quem.energia;
-					quem.ganharEnergia(q);
-					final int mudou = Math.abs(quem.energia - antes);
-					if (mudou > 0)
-						ctx.nota(new Nota(ctx.nome(quem) + (q > 0 ? " recuperou " : " perdeu ") + mudou + " de fôlego!", quem,
-								q > 0 ? Visual.ENERGIA : Visual.DEBUFF));
+					if (quem.vivo())
+						ganhar(quem, e.get("quanto").getAsInt(), ctx);
+				}
+				case "pressao" -> {
+					if (alvo.vivo())
+						pressionar(alvo, regiaoDe(e.get("regiao").getAsString(), alvo, mira), e.get("quanto").getAsInt(), ctx);
 				}
 				case "remove_bonus" -> {
 					final Atributo a = Atributo.valueOf(e.get("atributo").getAsString());
@@ -525,10 +741,129 @@ final class MotorSuporte {
 							break;
 						}
 				}
-				default -> {
-				}
+				// os outros (enfraquece, prender, veneno_avanca, remove_bonus_todos, limpar_armadilhas...) são os
+				// mesmos dos suportes, sem nova esquiva
+				default -> efeito(e, g.id(), g.nome(), usuario, alvo, ctx, semEsquiva);
 			}
 		}
+	}
+
+	// ------------------------------------------------------------------ Mira, fôlego e prisão (balanceamento de 29/11)
+
+	/** Muda o fôlego e narra ("recuperou 15 de fôlego" / "perdeu 30 de fôlego"). */
+	static void ganhar(Combatente quem, int q, Contexto ctx) {
+		final int antes = quem.energia;
+		quem.ganharEnergia(q);
+		final int mudou = Math.abs(quem.energia - antes);
+		if (mudou > 0)
+			ctx.nota(new Nota(ctx.nome(quem) + (q > 0 ? " recuperou " : " perdeu ") + mudou + " de fôlego!", quem,
+					q > 0 ? Visual.ENERGIA : Visual.DEBUFF));
+	}
+
+	/** O alvo não pode trocar por vontade própria por N ações (não encurta uma prisão maior). */
+	static void prender(Combatente alvo, int acoes, Contexto ctx) {
+		if (alvo.presoAcoes >= acoes)
+			return;
+		alvo.presoAcoes = acoes;
+		ctx.nota(new Nota(ctx.nome(alvo) + " ficou preso: não pode trocar por " + acoes + (acoes == 1 ? " ação!" : " ações!"), alvo,
+				Visual.DEBUFF));
+	}
+
+	/**
+	 * A região de um efeito: "mira" (a mirada no golpe), "mais_pressionada" (a de maior pressão, sem contar a
+	 * rompida; empate ou nenhuma = Tronco), "todas" (−1) ou o nome de uma região (CABECA, ASAS, TRONCO, PERNAS).
+	 */
+	static int regiaoDe(String nome, Combatente alvo, int mira) {
+		return switch (nome) {
+			case "mira" -> mira;
+			case "todas" -> -1;
+			case "mais_pressionada" -> {
+				int melhor = Regiao.TRONCO.ordinal();
+				for (int i = 0; i < alvo.pressao.length; i++)
+					if (i != alvo.rompida && alvo.pressao[i] > alvo.pressao[melhor])
+						melhor = i;
+				yield melhor;
+			}
+			default -> Regiao.valueOf(nome).ordinal();
+		};
+	}
+
+	/**
+	 * Soma pressão numa região (−1 = em todas). Não passa de 99 enquanto houver uma ruptura (ruptura única); ao chegar
+	 * a 100, a região rompe (como num golpe). Narra exposição e ruptura.
+	 */
+	static void pressionar(Combatente alvo, int regiao, int quanto, Contexto ctx) {
+		if (quanto <= 0 || !alvo.vivo())
+			return;
+		final List<Integer> regioes = new ArrayList<>();
+		if (regiao < 0)
+			for (int i = 0; i < alvo.pressao.length; i++)
+				regioes.add(i);
+		else
+			regioes.add(regiao);
+		boolean subiu = false;
+		for (int i : regioes) {
+			if (i == alvo.rompida)
+				continue;
+			final boolean expostaAntes = alvo.pressao[i] >= Regiao.EXPOSTA;
+			final int teto = alvo.rompida >= 0 ? Regiao.TETO_OUTRAS_DURANTE_RUPTURA : Regiao.RUPTURA;
+			final int antes = alvo.pressao[i];
+			alvo.pressao[i] = Math.min(teto, alvo.pressao[i] + quanto);
+			subiu |= alvo.pressao[i] > antes;
+			final Regiao r = Regiao.values()[i];
+			if (alvo.pressao[i] >= Regiao.RUPTURA && alvo.rompida < 0)
+				romperAgora(alvo, i, ctx);
+			else if (!expostaAntes && alvo.pressao[i] >= Regiao.EXPOSTA)
+				ctx.nota(new Nota(r.curto + " de " + ctx.nome(alvo) + " " + r.verbo("ficou", "ficaram") + " " + r.exposta()
+						+ "! (+15% de dano ali)", alvo, Visual.DEBUFF));
+		}
+		if (subiu && regiao < 0)
+			ctx.nota(new Nota("O corpo todo de " + ctx.nome(alvo) + " sentiu o golpe: +" + quanto + " de pressão em cada região.", alvo,
+					Visual.DEBUFF));
+		else if (subiu)
+			ctx.nota(new Nota("+" + quanto + " de pressão " + Regiao.values()[regiao].comPreposicao() + " de " + ctx.nome(alvo) + ".",
+					alvo, Visual.DEBUFF));
+	}
+
+	/** Fissura Absoluta: a região mais pressionada rompe na hora, se tiver ao menos o mínimo de pressão. */
+	static void romper(Combatente alvo, int minimo, Contexto ctx) {
+		if (alvo.rompida >= 0) {
+			ctx.nota(new Nota(ctx.nome(alvo) + " já tem uma região rompida.", alvo, Visual.FALHA));
+			return;
+		}
+		final int i = regiaoDe("mais_pressionada", alvo, -1);
+		if (alvo.pressao[i] < minimo) {
+			ctx.nota(new Nota("Não abriu: nenhuma região de " + ctx.nome(alvo) + " tinha " + minimo + " de pressão.", alvo, Visual.FALHA));
+			return;
+		}
+		romperAgora(alvo, i, ctx);
+	}
+
+	private static void romperAgora(Combatente alvo, int i, Contexto ctx) {
+		final Regiao r = Regiao.values()[i];
+		alvo.pressao[i] = Regiao.RUPTURA;
+		alvo.rompida = i;
+		alvo.rupturaRestante = Regiao.DURACAO_RUPTURA;
+		alvo.finalizador = true;
+		ctx.nota(new Nota("RUPTURA! " + r.curto + " de " + ctx.nome(alvo) + " " + r.verbo("rompeu", "romperam") + ": " + r.textoRuptura() + "!",
+				alvo, Visual.DEBUFF));
+	}
+
+	/** Pouso Estratégico: tira pressão de todas as regiões e encerra a ruptura. */
+	private static void alivio(JsonObject e, Combatente usuario, Contexto ctx) {
+		final int q = e.get("pressao").getAsInt();
+		for (int i = 0; i < usuario.pressao.length; i++)
+			usuario.pressao[i] = Math.max(0, usuario.pressao[i] - q);
+		String extra = "";
+		if (e.has("encerra_ruptura") && e.get("encerra_ruptura").getAsBoolean() && usuario.rompida >= 0) {
+			final Regiao r = Regiao.values()[usuario.rompida];
+			usuario.pressao[usuario.rompida] = 0;
+			usuario.rompida = -1;
+			usuario.rupturaRestante = 0;
+			usuario.finalizador = false;
+			extra = " " + r.curto + " " + r.verbo("se recuperou", "se recuperaram") + ".";
+		}
+		ctx.nota(new Nota(ctx.nome(usuario) + " se recompôs: −" + q + " de pressão no corpo." + extra, usuario, Visual.CURA));
 	}
 
 	// ------------------------------------------------------------------ gatilhos
@@ -566,6 +901,19 @@ final class MotorSuporte {
 
 	/** Um galeto entrou por troca voluntária no lado de uma armadilha. Devolve true se a carga foi gasta. */
 	static void dispararArmadilha(JsonObject e, String nome, String fonte, Combatente entrante, Contexto ctx) {
+		// Círculo de Rebentos: armadilha a favor, no próprio lado
+		if (e.has("cura")) {
+			ctx.nota(new Nota(nome + " acolhe " + ctx.nome(entrante) + "!", entrante, Visual.CURA));
+			curar(entrante, e.get("cura").getAsDouble(), ctx);
+		}
+		if (e.has("estado")) {
+			ctx.nota(new Nota(nome + " pegou " + ctx.nome(entrante) + " na entrada!", entrante, Visual.ARMADILHA));
+			ctx.darEstado(entrante, e.get("estado").getAsString());
+		}
+		if (e.has("energia")) {
+			ctx.nota(new Nota(nome + " pegou " + ctx.nome(entrante) + " na entrada!", entrante, Visual.ARMADILHA));
+			ganhar(entrante, e.get("energia").getAsInt(), ctx);
+		}
 		if (e.has("dano")) {
 			final int dano = Math.min(entrante.hp, (int) Math.ceil(entrante.hpMax * e.get("dano").getAsDouble()));
 			entrante.hp -= dano;

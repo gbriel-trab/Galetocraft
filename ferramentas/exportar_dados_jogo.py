@@ -21,6 +21,8 @@ RAIZ = Path(__file__).resolve().parent.parent
 BANCO_PADRAO = Path.home() / "Desktop/Galetocraft_Acervo/base/Galetocraft/Base_Atual/Galetocraft.sqlite"
 SAIDA = RAIZ / "galetocraft/src/main/resources/galetocraft_dados"
 TEXTOS = RAIZ / "ferramentas/textos_rinha.json"
+sys.path.insert(0, str(RAIZ / "ferramentas"))
+import balanceamento  # noqa: E402  (grande balanceamento de 29/11: aplicado por cima do banco)
 SEM_TEXTO = "Sem descrição textual"
 STATUS_NOMES = {"Tonto": "Tontura"}
 
@@ -174,6 +176,7 @@ def exportar(banco: Path):
             "efeito_nucleo": json.loads(n[3]) if n and n[3] else {},
             "status": p.get("status_consolidacao"),
         })
+        balanceamento.aplicar(golpes[-1])
 
     # ---- captura ----
     pena = [{"nivel": n, "fator_forca": f, "xp_evolucao": xe, "xp_total": xt, "captura_lendarios": bool(l)}

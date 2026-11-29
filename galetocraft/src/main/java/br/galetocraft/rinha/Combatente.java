@@ -59,8 +59,14 @@ final class Combatente {
 	boolean curadoDesdeAcao;
 	/** Curou um aliado da reserva na última ação (Espiral de Clorofila); "pendente" vale a partir da ação seguinte. */
 	boolean curouReserva, curouReservaPendente;
+	/** Levou dano direto de um golpe desde a última ação própria (Costura Tectônica). */
+	boolean atingidoDesdeAcao;
+	/** Dançarino dos Ventos (Cocórion): depois de se esquivar, o próximo golpe físico que acertar causa +20%. */
+	boolean bonusDanca;
 	/** Soma máxima dos bônus e redutores de suporte num mesmo atributo (provisório: o banco não define o teto). */
 	static final int TETO_BONUS = 100, PISO_REDUCAO = -60;
+	/** Teto e piso do "% de dano" dos golpes (balanceamento de 29/11): causado −60..+100; recebido −60..+50. */
+	static final int TETO_DANO = 100, PISO_DANO = -60, TETO_RECEBIDO = 50, PISO_RECEBIDO = -60, PISO_PRECISAO = -60;
 
 	// ---- Mira Anatômica V1.5 ----
 	/** Pressão de cada região (0..100), na ordem de {@link Regiao}. */
@@ -146,6 +152,9 @@ final class Combatente {
 			for (Atributo af : r.afetados)
 				if (af == a)
 					v *= 1 + r.deltaRuptura;
+		// Choque (Paralisia): Agilidade × 0,75 (combat_rules.paralisia.velocidade_reducao_fracao)
+		if (a == Atributo.VELOCIDADE && "Paralisia".equals(estado))
+			v *= 1 - Regras.PARALISIA_VELOCIDADE;
 		return (int) Math.max(1, Math.round(v));
 	}
 
@@ -159,6 +168,7 @@ final class Combatente {
 		sofreuDanoArmadilha = false;
 		esquivouDesdeAcao = false;
 		curadoDesdeAcao = false;
+		atingidoDesdeAcao = false;
 		curouReserva = curouReservaPendente;
 		curouReservaPendente = false;
 		discordia.replaceAll(n -> n - 1);
@@ -168,7 +178,7 @@ final class Combatente {
 				m.recemCriado = false;
 				return false;
 			}
-			return !m.permanente && --m.acoes <= 0;
+			return !m.permanente && m.rodadas <= 0 && --m.acoes <= 0;
 		});
 		protecoes.removeIf(p -> {
 			if (p.expiraAcoes <= 0)
@@ -186,6 +196,9 @@ final class Combatente {
 	 * Ferro no Santuário das Raízes ignora a primeira).
 	 */
 	boolean aplicarMod(Modificador novo) {
+		// Seiva de Ferro: imune a redutores (só os que são só redução; o próprio custo de um bônus passa)
+		if (novo.reducao() && !novo.bonus() && mods.stream().anyMatch(m -> m.imuneReducao))
+			return false;
 		if (novo.reducao())
 			for (Modificador m : mods)
 				if (m.ignoraReducao && (m.ignoraAtr == null || novo.pct.getOrDefault(m.ignoraAtr, 0) < 0)) {
@@ -213,6 +226,64 @@ final class Combatente {
 		return s;
 	}
 
+	/** % no dano dos golpes deste galeto (bônus e redutores de dano dos golpes), com teto e piso. */
+	int danoCausado() {
+		int s = 0;
+		for (Modificador m : mods)
+			s += m.dano;
+		return Math.max(PISO_DANO, Math.min(TETO_DANO, s));
+	}
+
+	/** % no dano que este galeto recebe de um golpe físico ou mágico. */
+	int danoRecebido(boolean fisico) {
+		int s = 0;
+		for (Modificador m : mods)
+			if (m.recebidoCategoria == null || m.recebidoCategoria.equals(fisico ? "fisico" : "magico"))
+				s += m.recebido;
+		return Math.max(PISO_RECEBIDO, Math.min(TETO_RECEBIDO, s));
+	}
+
+	/** Pontos percentuais na precisão da Mira (Neblina de Contrafoco, Sopro de Cinzas). */
+	int precisaoExtra() {
+		int s = 0;
+		for (Modificador m : mods)
+			s += m.precisao;
+		return Math.max(PISO_PRECISAO, s);
+	}
+
+	boolean semGuarda() {
+		return mods.stream().anyMatch(m -> m.semGuarda);
+	}
+
+	boolean focoPrecisao() {
+		return mods.stream().anyMatch(m -> m.focoPrecisao);
+	}
+
+	int focoPressao() {
+		int s = 0;
+		for (Modificador m : mods)
+			s += m.focoPressao;
+		return s;
+	}
+
+	/** Imune a este estado agora (Redoma de Orvalho: todos; Manto da Fornalha: Chamusca)? Devolve o efeito, ou null. */
+	Modificador imuneA(String estado) {
+		for (Modificador m : mods)
+			if (m.imuneEstado != null && ("*".equals(m.imuneEstado) || m.imuneEstado.equals(estado)))
+				return m;
+		return null;
+	}
+
+	/** Gasta a carga do próximo golpe desta categoria (Fúria da Bigorna, Foco Centelhante): devolve o % e tira o efeito. */
+	int gastarCarga(boolean fisico) {
+		for (Modificador m : mods)
+			if (m.carga > 0 && (m.cargaCategoria == null || m.cargaCategoria.equals(fisico ? "fisico" : "magico"))) {
+				mods.remove(m);
+				return m.carga;
+			}
+		return 0;
+	}
+
 	/** Ao sair de campo, bônus e redutores temporários somem (modificadores_temporarios). */
 	void sairDeCampo() {
 		bonusAtmAcoes = 0;
@@ -222,6 +293,7 @@ final class Combatente {
 		enfraquecido = 0;
 		enfraquecidoRodadas = 0;
 		presoAcoes = 0;
+		bonusDanca = false;
 		// troca: mantém metade da pressão e perde a ruptura e o golpe final
 		for (int i = 0; i < pressao.length; i++)
 			pressao[i] = (int) Math.floor(pressao[i] * Regiao.PRESSAO_MANTIDA_NA_TROCA);
@@ -279,6 +351,8 @@ final class Combatente {
 			l.add("Preso nas areias: não troca · " + presoAcoes + (presoAcoes == 1 ? " ação" : " ações"));
 		if (bonusLeitura)
 			l.add("Leitura Perfeita");
+		if (bonusDanca)
+			l.add("Dançarino dos Ventos: próximo golpe físico +20%");
 		return l;
 	}
 

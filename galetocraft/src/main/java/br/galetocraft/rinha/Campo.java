@@ -20,20 +20,39 @@ final class Campo {
 
 	/** Invoca o campo. Devolve o id do campo do mesmo tipo que estava ativo antes (ou null). */
 	String invocar(String id) {
+		return invocar(id, 0);
+	}
+
+	/**
+	 * Invoca o campo por estas rodadas (0 = as do banco). Balanceamento de 29/11: o suporte dedicado ao clima dura 5
+	 * rodadas; o clima que vem junto de um ataque dura as 4 do banco.
+	 */
+	String invocar(String id, int rodadas) {
 		final Campos.Def d = Campos.get().def(id);
 		if (d == null)
 			throw new IllegalArgumentException("campo desconhecido: " + id);
+		final int r = rodadas > 0 ? rodadas : d.rodadas();
 		final String antes;
 		if (d.clima()) {
 			antes = clima;
 			clima = id;
-			climaRodadas = d.rodadas();
+			climaRodadas = r;
 		} else {
 			antes = santuario;
 			santuario = id;
-			santuarioRodadas = d.rodadas();
+			santuarioRodadas = r;
 		}
 		return antes;
+	}
+
+	/** Desfaz o clima e o santuário (Terreiro Purificado). Devolve os que estavam ativos. */
+	List<String> dissipar() {
+		final List<String> l = ativos();
+		clima = null;
+		santuario = null;
+		climaRodadas = 0;
+		santuarioRodadas = 0;
+		return l;
 	}
 
 	boolean ativo(String id) {

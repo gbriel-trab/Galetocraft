@@ -18,6 +18,9 @@ import sqlite3
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
+import sys  # noqa: E402
+sys.path.insert(0, str(RAIZ / "ferramentas"))
+import balanceamento  # noqa: E402  (grande balanceamento de 29/11: aplicado por cima do banco)
 BANCO = Path(r"C:/Users/rafae/Desktop/Galetocraft_Acervo/base/Galetocraft/Base_Atual/Galetocraft.sqlite")
 MESTRES = Path(r"C:/Users/rafae/Desktop/Galetocraft_Acervo/acervo/Galetocraft/Mestres_Elementais/Galetocraft_Mestres_Elementais_OFICIAL_v1_1.json")
 SAIDA = RAIZ / "galetocraft/src/main/resources/galetocraft_dados/aprendizado.json"
@@ -59,7 +62,7 @@ def dados_golpe(gid):
         return {"elemento": gp["elemento"], "categoria": gp["categoria"], "poder": gp["poder"], "energia": gp["energia"],
                 "descricao": gp.get("descricao") or gp.get("efeito"), "efeito": gp.get("efeito"),
                 "estado": gp.get("estado"), "chance_estado": gp.get("chance_estado"), "efeito_nucleo": gp.get("efeito_nucleo") or {},
-                "exclusivo": assinatura.get(gid, False)}
+                "exclusivo": assinatura.get(gid, False), **({"banco": gp["banco"]} if gp.get("banco") else {})}
     row = con.execute("select category, element, power, energy_cost, effect_json, status_application, status_chance "
                       "from moves where id = ?", (gid,)).fetchone()
     if row is None:
@@ -85,7 +88,7 @@ especies = {}
 for num, nivel, gid, nome, metodo, status in con.execute(
         "select especie_num, nivel, move_id, nome, metodo, status from v_gc54_aprendizado_completo_v1261 "
         "where status = 'oficial' order by especie_num, metodo, nivel, nome"):
-    item = {"id": gid, "nome": limpar_nome(nome), **dados_golpe(gid)}
+    item = balanceamento.aplicar({"id": gid, "nome": limpar_nome(nome), **dados_golpe(gid)})
     if metodo == "por_nivel":
         item["metodo"] = "nivel"
         item["nivel"] = nivel
@@ -109,7 +112,7 @@ for num_txt, lista in especies.items():
                 continue
         elif el not in elementos.get(num, []):
             continue
-        lista.append({"id": gid, "nome": limpar_nome(por_id[gid]["nome"]), **dg, "metodo": "mestre"})
+        lista.append(balanceamento.aplicar({"id": gid, "nome": limpar_nome(por_id[gid]["nome"]), **dg, "metodo": "mestre"}))
         ja.add(gid)
         novos += 1
 print(novos, "vínculos de Mestre novos (golpes que deixaram de ser assinatura)")

@@ -20,14 +20,29 @@ import br.galetocraft.dados.Campos;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Elemento;
 import br.galetocraft.dados.Golpe;
+import br.galetocraft.dados.Regras;
 import br.galetocraft.dados.Suportes;
 import br.galetocraft.galo.Individuo;
 import net.minecraft.util.RandomSource;
 
-/** Golpes de suporte, climas e santuários da Rinha, sem abrir o jogo. */
+/** Golpes de suporte, climas, santuários e regras dos ataques (grande balanceamento de 29/11), sem abrir o jogo. */
 class SuportesTest {
+	/** Tipos de efeito que o motor conhece (um tipo novo nos dados sem código quebraria em silêncio). */
 	private static final Set<String> TIPOS = Set.of("campo", "mod", "cura", "protecao", "enfraquece", "troca", "armadilha",
-			"limpar_armadilhas", "confinamento");
+			"limpar_armadilhas", "confinamento", "estado", "cura_estado_bando", "alivio", "expor", "romper", "dissipa_campo",
+			"energia", "limpa_redutores", "prender", "veneno_avanca", "remove_bonus_todos", "pressao", "remove_bonus",
+			"transfere_reducao");
+	/** Chaves de regra dos ataques (ataques.json) que o motor lê. */
+	private static final Set<String> REGRAS = Set.of("nome", "texto", "falta", "poder_se", "apos_dano", "apos_acao",
+			"estado_regras", "dano_extra", "ignora_bonus_defesa", "prioridade", "acertos", "acertos_se", "sequencia",
+			"pressao_extra", "precisao_total", "ignora_guarda", "recuo", "dreno", "bonus_regiao", "vigor_perdido", "invoca",
+			"usa_defesa", "quebra");
+	private static final Set<String> CONDICOES = Set.of("clima", "sem_clima", "santuario", "alvo_estado", "usuario_estado",
+			"alvo_bonus", "alvo_sem_bonus", "velocidade", "velocidade_razao", "alvo_energia_menor", "alvo_energia_maior",
+			"usuario_energia_menor", "alvo_protegido", "usuario_bonus", "alvo_reducao", "usuario_curado",
+			"usuario_curou_reserva", "alvo_entrou_por_troca", "alvo_preso", "alvo_usou_suporte", "usuario_sofreu_dano_estado",
+			"usuario_sofreu_dano_armadilha", "usuario_esquivou", "usuario_entrou_por_troca", "usuario_renasceu",
+			"usuario_atingido", "alvo_vigor_menor", "alvo_mais_folego", "nao");
 
 	/** Contexto de teste: dois times, sem esquiva (a não ser que o teste peça), notas guardadas. */
 	private static final class Teste implements MotorSuporte.Contexto {
@@ -35,6 +50,7 @@ class SuportesTest {
 		final List<Combatente> meus = new ArrayList<>(), deles = new ArrayList<>();
 		final List<String> notas = new ArrayList<>();
 		boolean esquiva;
+		int armadilhas;
 
 		@Override
 		public Campo campo() {
@@ -79,9 +95,16 @@ class SuportesTest {
 			return false;
 		}
 
+		/** Troca pelo segundo do time (como a Rinha: quem sai perde os bônus). */
 		@Override
 		public Combatente trocarPorGolpe(Combatente usuario) {
-			return null;
+			final List<Combatente> time = time(usuario);
+			if (time.size() < 2)
+				return null;
+			usuario.sairDeCampo();
+			time.remove(usuario);
+			time.add(usuario);
+			return time.get(0);
 		}
 
 		@Override
@@ -90,10 +113,22 @@ class SuportesTest {
 		}
 
 		@Override
-		public void limparArmadilhas(Combatente usuario, JsonObject efeito) {}
+		public boolean limparArmadilhas(Combatente usuario, JsonObject efeito) {
+			final boolean havia = armadilhas > 0;
+			armadilhas = 0;
+			return havia;
+		}
 
 		@Override
 		public void confinar(Combatente usuario, JsonObject efeito) {}
+
+		@Override
+		public boolean darEstado(Combatente alvo, String estado) {
+			if (alvo.estado != null || alvo.imuneA(estado) != null)
+				return false;
+			alvo.estado = estado;
+			return true;
+		}
 	}
 
 	private static Combatente galeto(Teste t, boolean meu, String especie) {
@@ -115,27 +150,92 @@ class SuportesTest {
 		return (int) Math.max(1, Math.round(c.atr(a) * fator));
 	}
 
-	@Test
-	void todoSuporteDosGaletosDoJogoTemEfeito() {
-		final Set<String> noMotor = Set.of("concentracao", "jardim_da_discordia", "polen_revigorante");
+	private static Golpe golpe(int especie, String id) {
+		for (Golpe g : DadosGaletocraft.get().golpes(especie))
+			if (g.id().equals(id))
+				return g;
+		// golpe da grade (nível ou Mestre): o motor só precisa do id, do nome, do poder, do fôlego, do estado e do núcleo
+		final List<br.galetocraft.dados.Aprendizado.Item> grade = new ArrayList<>(br.galetocraft.dados.Aprendizado.get().porNivel(especie));
+		grade.addAll(br.galetocraft.dados.Aprendizado.get().porMestre(especie));
+		final br.galetocraft.dados.Aprendizado.Item it = grade.stream().filter(i -> i.id().equals(id)).findFirst()
+				.orElseThrow(() -> new AssertionError("golpe ausente: " + id));
+		return new Golpe(especie, "mestre", 0, it.id(), it.nome(), it.elemento(), it.categoria(), it.poder(), it.energia(), null, null,
+				it.estado(), it.chanceEstado(), it.efeitoNucleo() == null ? new JsonObject() : it.efeitoNucleo());
+	}
+
+	private static List<br.galetocraft.dados.Aprendizado.Item> todosDosGaletosDoJogo() {
 		final br.galetocraft.dados.Aprendizado ap = br.galetocraft.dados.Aprendizado.get();
-		int conferidos = 0;
+		final List<br.galetocraft.dados.Aprendizado.Item> todos = new ArrayList<>();
 		for (int esp = 1; esp <= 5; esp++) {
-			final List<br.galetocraft.dados.Aprendizado.Item> todos = new ArrayList<>(ap.porNivel(esp));
+			todos.addAll(ap.porNivel(esp));
 			todos.addAll(ap.porMestre(esp));
-			for (br.galetocraft.dados.Aprendizado.Item g : todos) {
-				final boolean ataque = "fisico".equals(g.categoria()) || "magico".equals(g.categoria());
-				if (ataque || noMotor.contains(g.id()))
-					continue;
-				final JsonObject sup = Suportes.get().efeito(g.id());
-				assertNotNull(sup, "suporte sem efeito: " + g.id() + " " + g.nome() + " (espécie " + esp + ")");
-				for (JsonElement e : sup.getAsJsonArray("efeitos"))
-					assertTrue(TIPOS.contains(e.getAsJsonObject().get("tipo").getAsString()), g.id());
-				conferidos++;
-			}
+		}
+		return todos;
+	}
+
+	// ------------------------------------------------------------------ cobertura dos dados
+
+	@Test
+	void todoSuporteDosGaletosDoJogoTemEfeitoConhecido() {
+		final Set<String> noMotor = Set.of("concentracao", "jardim_da_discordia");
+		int conferidos = 0;
+		for (br.galetocraft.dados.Aprendizado.Item g : todosDosGaletosDoJogo()) {
+			final boolean ataque = "fisico".equals(g.categoria()) || "magico".equals(g.categoria());
+			if (ataque || noMotor.contains(g.id()))
+				continue;
+			final JsonObject sup = Suportes.get().efeito(g.id());
+			assertNotNull(sup, "suporte sem efeito: " + g.id() + " " + g.nome());
+			assertFalse(sup.getAsJsonArray("efeitos").isEmpty(), g.id());
+			for (JsonElement e : sup.getAsJsonArray("efeitos"))
+				assertTrue(TIPOS.contains(e.getAsJsonObject().get("tipo").getAsString()), g.id());
+			conferidos++;
 		}
 		assertTrue(conferidos > 50, "conferidos: " + conferidos);
 	}
+
+	private static void conferirCondicoes(JsonObject se, String id) {
+		for (var c : se.entrySet()) {
+			assertTrue(CONDICOES.contains(c.getKey()), id + ": condição desconhecida " + c.getKey());
+			if (c.getKey().equals("nao"))
+				conferirCondicoes(c.getValue().getAsJsonObject(), id);
+		}
+	}
+
+	@Test
+	void ataquesSoUsamRegrasECondicoesConhecidas() {
+		int conferidos = 0;
+		for (br.galetocraft.dados.Aprendizado.Item g : todosDosGaletosDoJogo()) {
+			final JsonObject atq = Suportes.get().ataque(g.id());
+			if (atq == null)
+				continue;
+			conferidos++;
+			for (var k : atq.entrySet())
+				assertTrue(REGRAS.contains(k.getKey()), g.id() + ": regra desconhecida " + k.getKey());
+			for (String k : List.of("poder_se", "apos_dano", "apos_acao", "estado_regras", "dano_extra"))
+				if (atq.has(k))
+					for (JsonElement r : atq.getAsJsonArray(k)) {
+						final JsonObject o = r.getAsJsonObject();
+						if (o.has("se"))
+							conferirCondicoes(o.getAsJsonObject("se"), g.id());
+						if (o.has("tipo"))
+							assertTrue(TIPOS.contains(o.get("tipo").getAsString()), g.id() + ": " + o.get("tipo"));
+					}
+			if (atq.has("acertos_se"))
+				conferirCondicoes(atq.getAsJsonObject("acertos_se").getAsJsonObject("se"), g.id());
+		}
+		assertTrue(conferidos > 60, "conferidos: " + conferidos);
+	}
+
+	@Test
+	void choqueEnfimTemGolpes() {
+		int comChoque = 0;
+		for (br.galetocraft.dados.Aprendizado.Item g : todosDosGaletosDoJogo())
+			if ("Paralisia".equals(g.estado()))
+				comChoque++;
+		assertTrue(comChoque >= 6, "golpes com Choque: " + comChoque);
+	}
+
+	// ------------------------------------------------------------------ campos
 
 	@Test
 	void camposDoBanco() {
@@ -163,7 +263,6 @@ class SuportesTest {
 		assertEquals("ventania", c.invocar("tempestade_areia"));
 		assertEquals("tempestade_areia", c.clima);
 		assertNull(c.invocar("santuario_raizes"));
-		// clima e santuário juntos: os bônus somam
 		c.invocar("ensolarado");
 		assertEquals(0.10 + 0.15, c.bonusDano(Elemento.PLANTA), 1e-9);
 		assertEquals(0.04, c.curaFimDaRodada(DadosGaletocraft.get().especie("esporoco")), 1e-9);
@@ -176,6 +275,25 @@ class SuportesTest {
 	}
 
 	@Test
+	void suporteDeClimaDuraCincoRodadasECustaVinte() {
+		final Teste t = new Teste();
+		final Combatente pirococo = galeto(t, true, "pirococo");
+		final Combatente alvo = galeto(t, false, "cocorak");
+		usar("G011", pirococo, alvo, t); // Chamado do Meio-Dia
+		assertEquals(5, t.campo.rodadas("ensolarado"));
+		assertEquals(20, golpe(1, "G011").energia());
+		// o clima que vem junto de um ataque dura as 4 do banco
+		MotorSuporte.invocar("chuva", pirococo, t);
+		assertEquals(4, t.campo.rodadas("chuva"));
+		// Terreiro Purificado desfaz clima e santuário e devolve fôlego
+		final Combatente cocorrego = galeto(t, true, "cocorrego");
+		cocorrego.energia = 40;
+		usar("G100", cocorrego, alvo, t);
+		assertTrue(t.campo.ativos().isEmpty());
+		assertEquals(55, cocorrego.energia);
+	}
+
+	@Test
 	void ventaniaDaDefesaAoGaletoDeAr() {
 		final Teste t = new Teste();
 		final Combatente cocorion = galeto(t, true, "cocorion");
@@ -185,361 +303,370 @@ class SuportesTest {
 		assertTrue(cocorion.atrEfetivo(Atributo.DEFESA_MAGICA) > antes);
 	}
 
+	// ------------------------------------------------------------------ bônus e redutores
+
 	@Test
-	void bonusProprioDuraAsDuasAcoesSeguintes() {
+	void bonusDeDanoDuraAsAcoesSeguintes() {
 		final Teste t = new Teste();
-		final Combatente cocorrego = galeto(t, true, "cocorrego");
+		final Combatente cocorion = galeto(t, true, "cocorion");
 		final Combatente outro = galeto(t, false, "cocorak");
-		usar("G104", cocorrego, outro, t); // Véu de Maré: DfM +20% por 2 ações
-		assertEquals(esperado(cocorrego, Atributo.DEFESA_MAGICA, 1.20), cocorrego.atrEfetivo(Atributo.DEFESA_MAGICA));
-		cocorrego.contarAcao(); // a própria ação da ativação não conta
-		cocorrego.contarAcao(); // 1ª ação seguinte
-		assertEquals(1, cocorrego.mods.size());
-		cocorrego.contarAcao(); // 2ª ação seguinte: acaba
-		assertTrue(cocorrego.mods.isEmpty());
-		// reaplicar o mesmo golpe renova, não acumula
-		usar("G104", cocorrego, outro, t);
-		usar("G104", cocorrego, outro, t);
-		assertEquals(1, cocorrego.mods.size());
+		usar("G108", cocorion, outro, t); // Caçada Cortavento: +40% de dano e +20% de Agilidade por 3 ações
+		assertEquals(40, cocorion.danoCausado());
+		assertEquals(esperado(cocorion, Atributo.VELOCIDADE, 1.20), cocorion.atrEfetivo(Atributo.VELOCIDADE));
+		cocorion.contarAcao(); // a própria ação da ativação não conta
+		for (int i = 0; i < 2; i++)
+			cocorion.contarAcao();
+		assertEquals(40, cocorion.danoCausado());
+		cocorion.contarAcao(); // 3ª ação seguinte: acaba
+		assertEquals(0, cocorion.danoCausado());
+		// reaplicar o mesmo golpe renova, não acumula; golpes diferentes somam (com teto de +100%)
+		usar("G108", cocorion, outro, t);
+		usar("G108", cocorion, outro, t);
+		assertEquals(1, cocorion.mods.size());
+		t.campo.invocar("ventania");
+		usar("G118", cocorion, outro, t); // Dança do Zênite: +20% de dano
+		assertEquals(60, cocorion.danoCausado());
+		// Rugido de Sufoco no adversário: os golpes dele causam 30% menos
+		usar("G123", cocorion, outro, t);
+		assertEquals(-30, outro.danoCausado());
 	}
 
 	@Test
-	void redutorMaisForteContraAlvoQueimado() {
+	void danoRecebidoPorCategoria() {
+		final Teste t = new Teste();
+		final Combatente cocorrego = galeto(t, true, "cocorrego");
+		final Combatente outro = galeto(t, false, "pirococo");
+		usar("G104", cocorrego, outro, t); // Véu de Maré: −35% de dano mágico recebido, até sair de campo
+		assertEquals(-35, cocorrego.danoRecebido(false));
+		assertEquals(0, cocorrego.danoRecebido(true));
+		usar("G042", cocorrego, outro, t); // Casca Compartilhada: −30% em tudo (soma, com piso de −60%)
+		assertEquals(-60, cocorrego.danoRecebido(false));
+		assertEquals(-30, cocorrego.danoRecebido(true));
+	}
+
+	@Test
+	void cargaValeNoProximoGolpeDaCategoriaESome() {
+		final Teste t = new Teste();
+		final Combatente cocorak = galeto(t, true, "cocorak");
+		galeto(t, false, "pirococo");
+		usar("G116", cocorak, t.deles.get(0), t); // Fúria da Bigorna: próximo físico +70%, Defesas −20% até lá
+		assertEquals(esperado(cocorak, Atributo.DEFESA_FISICA, 0.80), cocorak.atrEfetivo(Atributo.DEFESA_FISICA));
+		assertEquals(0, cocorak.gastarCarga(false)); // golpe mágico não gasta
+		assertEquals(70, cocorak.gastarCarga(true));
+		assertEquals(0, cocorak.gastarCarga(true));
+		assertEquals(cocorak.atr(Atributo.DEFESA_FISICA), cocorak.atrEfetivo(Atributo.DEFESA_FISICA)); // o custo some junto
+	}
+
+	@Test
+	void seivaDeFerroIgnoraRedutores() {
+		final Teste t = new Teste();
+		final Combatente esporoco = galeto(t, true, "esporoco");
+		final Combatente cocorion = galeto(t, false, "cocorion");
+		usar("G109", esporoco, cocorion, t); // +30% nas Defesas e imune a redutores
+		usar("G121", cocorion, esporoco, t); // Resina nas Articulações: −35% de Agilidade
+		assertEquals(1, esporoco.mods.size());
+		assertEquals(esperado(esporoco, Atributo.VELOCIDADE, 1.0), esporoco.atrEfetivo(Atributo.VELOCIDADE));
+	}
+
+	@Test
+	void passoFirmeLimpaRedutores() {
+		final Teste t = new Teste();
+		final Combatente cocorion = galeto(t, true, "cocorion");
+		final Combatente cocorak = galeto(t, false, "cocorak");
+		usar("G126", cocorak, cocorion, t); // Areia nos Encaixes: −25% Agi e −20% DfF
+		assertEquals(1, cocorion.mods.size());
+		usar("G099", cocorion, cocorak, t); // Passo Firme
+		assertEquals(1, cocorion.mods.size());
+		assertEquals(20, cocorion.mods.get(0).pct.get(Atributo.VELOCIDADE));
+		// na Tempestade de Areia a Areia nos Encaixes pesa mais
+		t.campo.invocar("tempestade_areia");
+		usar("G126", cocorak, cocorion, t);
+		assertTrue(cocorion.mods.stream().anyMatch(m -> m.pct.getOrDefault(Atributo.VELOCIDADE, 0) == -35));
+	}
+
+	// ------------------------------------------------------------------ estados
+
+	@Test
+	void estadoGarantidoEImunidade() {
 		final Teste t = new Teste();
 		final Combatente pirococo = galeto(t, true, "pirococo");
 		final Combatente alvo = galeto(t, false, "cocorak");
-		alvo.estado = "Queimadura";
-		usar("G013", pirococo, alvo, t); // Cinzas da Discórdia: −18% AtF contra queimado
-		assertEquals(-18, alvo.mods.get(0).pct.get(Atributo.ATAQUE_FISICO));
-		// a esquiva do alvo cancela o redutor
+		usar("G013", pirococo, alvo, t); // Cinzas da Discórdia: Chamusca garantida
+		assertEquals("Queimadura", alvo.estado);
+		// a esquiva do alvo cancela
 		final Combatente outro = galeto(t, false, "esporoco");
 		t.esquiva = true;
 		usar("G013", pirococo, outro, t);
-		assertTrue(outro.mods.isEmpty());
+		assertNull(outro.estado);
+		t.esquiva = false;
+		// Redoma de Orvalho: imune a estados por 4 ações
+		final Combatente cocorrego = galeto(t, true, "cocorrego");
+		usar("gc016o004", cocorrego, alvo, t);
+		usar("G013", pirococo, cocorrego, t);
+		assertNull(cocorrego.estado);
+		// Cuidado de Plumagem tira o estado do bando
+		pirococo.estado = "Paralisia";
+		usar("G097", cocorrego, alvo, t);
+		assertNull(pirococo.estado);
 	}
 
 	@Test
-	void golpeQueExigeClima() {
+	void choqueTiraUmQuartoDaAgilidade() {
 		final Teste t = new Teste();
-		final Combatente pirococo = galeto(t, true, "pirococo");
-		final Combatente alvo = galeto(t, false, "cocorak");
-		final JsonObject coracao = Suportes.get().efeito("G119");
-		assertEquals("precisa de Ensolarado", MotorSuporte.bloqueio(coracao, pirococo, alvo, t.campo, t.meus));
-		usar("G011", pirococo, alvo, t); // Chamado do Meio-Dia invoca Ensolarado
-		assertTrue(t.campo.ativo("ensolarado"));
-		assertNull(MotorSuporte.bloqueio(coracao, pirococo, alvo, t.campo, t.meus));
-		// estado negativo do alvo e último golpe físico também são condições
-		assertNotNull(MotorSuporte.bloqueio(Suportes.get().efeito("G124"), pirococo, alvo, t.campo, t.meus));
-		alvo.ultimaCategoria = "fisico";
-		assertNull(MotorSuporte.bloqueio(Suportes.get().efeito("G123"), pirococo, alvo, t.campo, t.meus));
+		final Combatente cocorion = galeto(t, true, "cocorion");
+		final int antes = cocorion.atrEfetivo(Atributo.VELOCIDADE);
+		cocorion.estado = "Paralisia";
+		assertEquals(Math.round(antes * (1 - Regras.PARALISIA_VELOCIDADE)), cocorion.atrEfetivo(Atributo.VELOCIDADE), 1);
 	}
 
-	@Test
-	void climaQueSubstituiOutroDaOBonus() {
-		final Teste t = new Teste();
-		final Combatente pirococo = galeto(t, true, "pirococo");
-		final Combatente alvo = galeto(t, false, "cocorrego");
-		t.campo.invocar("chuva");
-		usar("G011", pirococo, alvo, t); // substituiu a Chuva: +10% DfM até a próxima ação
-		assertEquals("ensolarado", t.campo.clima);
-		assertEquals(10, pirococo.mods.get(0).pct.get(Atributo.DEFESA_MAGICA));
-	}
+	// ------------------------------------------------------------------ curas e efeitos por rodada
 
 	@Test
-	void curaVaiNoAliadoMaisFerido() {
+	void curas() {
 		final Teste t = new Teste();
 		final Combatente ativo = galeto(t, true, "cocorrego");
 		final Combatente reserva = galeto(t, true, "esporoco");
 		galeto(t, false, "cocorak");
 		reserva.hp = (int) (reserva.hpMax * 0.2);
 		final int antes = reserva.hp;
-		usar("G028", ativo, t.deles.get(0), t); // Banho Reparador: 20% + 5% abaixo de 30%
-		assertEquals(Math.min(reserva.hpMax, antes + (int) Math.ceil(reserva.hpMax * 0.25)), reserva.hp);
+		usar("G028", ativo, t.deles.get(0), t); // Banho Reparador: 40% no mais ferido, até na reserva
+		assertEquals(Math.min(reserva.hpMax, antes + (int) Math.ceil(reserva.hpMax * 0.40)), reserva.hp);
 		assertEquals(ativo.hpMax, ativo.hp);
+		// Reacender: 35%, ou 50% no Ensolarado
+		final Teste t2 = new Teste();
+		final Combatente pirococo = galeto(t2, true, "pirococo");
+		galeto(t2, false, "cocorak");
+		pirococo.hp = 1;
+		t2.campo.invocar("ensolarado");
+		usar("G014", pirococo, t2.deles.get(0), t2);
+		assertEquals(1 + (int) Math.ceil(pirococo.hpMax * 0.5), pirococo.hp);
 	}
 
 	@Test
-	void esquivaDisparaEfeitoUmaVez() {
-		final Teste t = new Teste();
-		final Combatente cocorion = galeto(t, true, "cocorion");
-		galeto(t, false, "cocorak");
-		usar("G105", cocorion, t.deles.get(0), t); // Passo de Vendaval: Agi +22%; ao esquivar vira DfF +12%
-		assertEquals(22, cocorion.mods.get(0).pct.get(Atributo.VELOCIDADE));
-		MotorSuporte.aoEsquivar(cocorion, t);
-		assertEquals(1, cocorion.mods.size());
-		assertEquals(12, cocorion.mods.get(0).pct.get(Atributo.DEFESA_FISICA));
-		assertNull(cocorion.mods.get(0).pct.get(Atributo.VELOCIDADE));
-		// Corrente de Evasão: esquiva +8 pontos
-		usar("G068", cocorion, t.deles.get(0), t);
-		assertEquals(8, cocorion.esquivaExtra());
-	}
-
-	@Test
-	void seivaDeFerroIgnoraReducaoNoSantuario() {
+	void efeitosDeRodadaContamRodadas() {
 		final Teste t = new Teste();
 		final Combatente esporoco = galeto(t, true, "esporoco");
-		final Combatente pirococo = galeto(t, false, "pirococo");
-		t.campo.invocar("santuario_raizes");
-		usar("G109", esporoco, pirococo, t);
-		usar("G013", pirococo, esporoco, t); // a primeira redução é ignorada
+		final Combatente alvo = galeto(t, false, "cocorak");
+		usar("elo_regenerativo", esporoco, alvo, t);
+		usar("G138", esporoco, alvo, t); // Raízes na Espora: no alvo, drena para a Esporocó
+		final Modificador elo = esporoco.mods.get(0), raizes = alvo.mods.get(0);
+		assertEquals(0.08, elo.curaRodada, 1e-9);
+		assertEquals(5, elo.rodadas);
+		assertEquals(0.08, raizes.drenoRodada, 1e-9);
+		assertEquals(esporoco, raizes.drenoPara);
+		// contar ações não acaba efeitos de rodada
+		for (int i = 0; i < 6; i++)
+			esporoco.contarAcao();
 		assertEquals(1, esporoco.mods.size());
-		usar("G013", pirococo, esporoco, t); // a segunda pega
-		assertEquals(2, esporoco.mods.size());
+	}
+
+	// ------------------------------------------------------------------ Mira
+
+	@Test
+	void miraAlivioExposicaoERuptura() {
+		final Teste t = new Teste();
+		final Combatente esporoco = galeto(t, true, "esporoco");
+		final Combatente alvo = galeto(t, false, "cocorak");
+		alvo.pressao[Regiao.ASAS.ordinal()] = 30;
+		usar("G133", esporoco, alvo, t); // Pólen Desarmônico: +40 na mais pressionada (Asas)
+		assertEquals(70, alvo.pressao[Regiao.ASAS.ordinal()]);
+		usar("G128", esporoco, alvo, t); // Fissura Absoluta: rompe a mais pressionada (≥ 40)
+		assertEquals(Regiao.ASAS.ordinal(), alvo.rompida);
+		assertTrue(alvo.finalizador);
+		// Pouso Estratégico: −40 em todas e encerra a ruptura
+		alvo.pressao[Regiao.CABECA.ordinal()] = 50;
+		MotorSuporte.aplicar(Suportes.get().efeito("G095"), "G095", "Pouso Estratégico", alvo, esporoco, t);
+		assertEquals(-1, alvo.rompida);
+		assertEquals(10, alvo.pressao[Regiao.CABECA.ordinal()]);
+		// Fissura sem pressão suficiente não abre
+		usar("G128", esporoco, alvo, t);
+		assertEquals(-1, alvo.rompida);
 	}
 
 	@Test
-	void protecoes() {
+	void pressaoDepoisDoDano() {
+		final Teste t = new Teste();
+		final Combatente cocorion = galeto(t, true, "cocorion");
+		final Combatente alvo = galeto(t, false, "cocorak");
+		// Patada Rasteira: +25 nas Pernas, qualquer que seja a mira
+		MotorSuporte.aposDano(golpe(5, "G086"), cocorion, alvo, t, Regiao.CABECA.ordinal());
+		assertEquals(25, alvo.pressao[Regiao.PERNAS.ordinal()]);
+		assertEquals(0, alvo.pressao[Regiao.CABECA.ordinal()]);
+		// Pisão Sísmico: +12 em todas
+		final Combatente cocorak = galeto(t, true, "cocorak");
+		MotorSuporte.aposDano(golpe(4, "G046"), cocorak, alvo, t, Regiao.TRONCO.ordinal());
+		assertEquals(37, alvo.pressao[Regiao.PERNAS.ordinal()]);
+		assertEquals(12, alvo.pressao[Regiao.ASAS.ordinal()]);
+		// as regras de Mira dos ataques
+		assertTrue(Suportes.get().ataque("G058").get("precisao_total").getAsBoolean()); // Pluma de Corte
+		assertTrue(Suportes.get().ataque("G047").get("ignora_guarda").getAsBoolean()); // Lança de Obsidiana
+		assertEquals(15, Suportes.get().ataque("G043").get("pressao_extra").getAsInt()); // Chute de Cascalho
+	}
+
+	// ------------------------------------------------------------------ trocas e prisão
+
+	@Test
+	void pedraDeRevezamentoPassaOsBonus() {
+		final Teste t = new Teste();
+		final Combatente cocorak = galeto(t, true, "cocorak");
+		final Combatente reserva = galeto(t, true, "cocorrego");
+		final Combatente alvo = galeto(t, false, "pirococo");
+		usar("O01404", cocorak, alvo, t); // Couraça de Lodo: +40% DfF e +20% DfM
+		usar("G056", cocorak, alvo, t);
+		assertTrue(cocorak.mods.isEmpty());
+		assertEquals(40, reserva.mods.get(0).pct.get(Atributo.DEFESA_FISICA));
+	}
+
+	@Test
+	void prenderNaoEncurta() {
 		final Teste t = new Teste();
 		final Combatente cocorrego = galeto(t, true, "cocorrego");
-		galeto(t, false, "cocorak");
-		usar("revide_das_mares", cocorrego, t.deles.get(0), t);
-		final Protecao p = cocorrego.protecaoPara(true);
-		assertNotNull(p);
-		assertNull(cocorrego.protecaoPara(false)); // só golpe físico
-		assertEquals(45, p.reducao(true, 0));
-		assertEquals(1.0, p.devolve, 1e-9);
-		assertTrue(p.semEsquiva);
-		assertEquals(1, p.hpMinimo);
-		// dura até a próxima ação do Cocórrego
-		cocorrego.contarAcao();
-		assertNotNull(cocorrego.protecaoPara(true));
-		cocorrego.contarAcao();
-		assertNull(cocorrego.protecaoPara(true));
-		// Casca Compartilhada: 20% no primeiro acerto mágico, 35% no segundo
-		usar("G042", cocorrego, t.deles.get(0), t);
-		assertEquals(20, cocorrego.protecaoPara(false).reducao(false, 0));
-		assertEquals(35, cocorrego.protecaoPara(false).reducao(false, 1));
+		final Combatente alvo = galeto(t, false, "cocorak");
+		MotorSuporte.aposDano(golpe(2, "G023"), cocorrego, alvo, t); // Vórtice Azul: preso por 3 ações
+		assertEquals(3, alvo.presoAcoes);
+		MotorSuporte.aposDano(golpe(1, "G142"), cocorrego, alvo, t); // Dentada de Carvão: 2 não encurta
+		assertEquals(3, alvo.presoAcoes);
 	}
 
-	// ------------------------------------------------------------------ golpes de ataque do Cocórak e do Cocórion
-
-	private static Golpe golpe(int especie, String id) {
-		for (Golpe g : DadosGaletocraft.get().golpes(especie))
-			if (g.id().equals(id))
-				return g;
-		// golpe de Mestre: o motor só precisa do id, do nome, do poder e do núcleo
-		final br.galetocraft.dados.Aprendizado.Item it = br.galetocraft.dados.Aprendizado.get().porMestre(especie).stream()
-				.filter(i -> i.id().equals(id)).findFirst().orElseThrow(() -> new AssertionError("golpe ausente: " + id));
-		return new Golpe(especie, "mestre", 0, it.id(), it.nome(), it.elemento(), it.categoria(), it.poder(), 0, null, null,
-				null, null, it.efeitoNucleo() == null ? new JsonObject() : it.efeitoNucleo());
-	}
-
-	private static final Set<String> CONDICOES = Set.of("clima", "sem_clima", "santuario", "alvo_estado", "usuario_estado",
-			"alvo_bonus", "alvo_sem_bonus", "velocidade", "velocidade_razao", "alvo_energia_menor", "alvo_preso",
-			"alvo_usou_suporte", "usuario_sofreu_dano_estado", "usuario_sofreu_dano_armadilha", "usuario_esquivou",
-			"usuario_entrou_por_troca", "nao");
-
-	private static void conferirCondicoes(JsonObject se, String id) {
-		for (var c : se.entrySet()) {
-			assertTrue(CONDICOES.contains(c.getKey()), id + ": condição desconhecida " + c.getKey());
-			if (c.getKey().equals("nao"))
-				conferirCondicoes(c.getValue().getAsJsonObject(), id);
-		}
-	}
+	// ------------------------------------------------------------------ fôlego, veneno e bônus
 
 	@Test
-	void ataquesSoUsamCondicoesConhecidas() {
-		final java.util.Map<String, JsonObject> todos = new java.util.LinkedHashMap<>();
-		for (String id : List.of("G044", "G045", "G087", "G046", "G047", "G003", "G004", "G005", "gc017o003", "G002", "G088",
-				"G091", "G057", "G058", "G059", "G072", "G060", "G061", "G071", "G074", "G073", "G086", "gc016o003"))
-			todos.put(id, Suportes.get().ataque(id));
-		for (var e : todos.entrySet()) {
-			assertNotNull(e.getValue(), e.getKey());
-			for (String k : List.of("poder_se", "apos_dano"))
-				if (e.getValue().has(k))
-					for (JsonElement r : e.getValue().getAsJsonArray(k))
-						if (r.getAsJsonObject().has("se"))
-							conferirCondicoes(r.getAsJsonObject().getAsJsonObject("se"), e.getKey());
-		}
+	void foleogoVenenoEBonus() {
+		final Teste t = new Teste();
+		final Combatente cocorak = galeto(t, true, "cocorak");
+		final Combatente alvo = galeto(t, false, "esporoco");
+		usar("G124", cocorak, alvo, t); // Quebra-Ímpeto: −35 de fôlego
+		assertEquals(65, alvo.energia);
+		alvo.estado = "Envenenamento";
+		usar("G124", cocorak, alvo, t); // com estado negativo: −50
+		assertEquals(15, alvo.energia);
+		// Sussurro do Assoalho: o veneno avança 2 estágios (4 ocorrências)
+		final Combatente esporoco = galeto(t, true, "esporoco");
+		alvo.ocorrenciasVeneno = 1;
+		MotorSuporte.aposDano(golpe(3, "gc021o003"), esporoco, alvo, t);
+		assertEquals(5, alvo.ocorrenciasVeneno);
+		// Néctar Corrosivo: desfaz todos os bônus do alvo (os redutores ficam)
+		usar("G109", alvo, cocorak, t);
+		final Modificador redutor = new Modificador("teste", "teste", 2);
+		redutor.pct.put(Atributo.VELOCIDADE, -10);
+		alvo.mods.add(redutor);
+		MotorSuporte.aposDano(golpe(3, "G036"), esporoco, alvo, t);
+		assertEquals(List.of(redutor), alvo.mods);
 	}
+
+	// ------------------------------------------------------------------ poder condicional e prioridade
 
 	@Test
 	void poderCondicional() {
 		final Teste t = new Teste();
 		final Combatente cocorak = galeto(t, true, "cocorak");
 		final Combatente alvo = galeto(t, false, "cocorion");
-		// Cabeçada de Basalto: 105 contra alvo com bônus de Defesa Física
-		final Golpe cabecada = golpe(4, "G045");
-		assertEquals(85, MotorSuporte.poder(cabecada, cocorak, alvo, t.campo));
-		usar("G102", alvo, cocorak, t); // Couraça do Subsolo no alvo: DfF +22%
-		assertEquals(105, MotorSuporte.poder(cabecada, cocorak, alvo, t.campo));
-		// Sepultamento do Deserto (núcleo do banco): 240 contra alvo preso pela Prisão das Areias
+		// Sepultamento do Deserto (núcleo do banco, números do balanceamento): 220 contra alvo preso pela Prisão das Areias
 		final Golpe sepultamento = golpe(4, "sepultamento_do_deserto");
-		assertEquals(200, MotorSuporte.poder(sepultamento, cocorak, alvo, t.campo));
-		assertTrue(golpe(4, "prisao_das_areias").marca("bloqueia_troca_voluntaria"));
+		assertEquals(180, MotorSuporte.poder(sepultamento, cocorak, alvo, t.campo));
+		assertEquals(90, sepultamento.energia());
 		alvo.presoAcoes = 2;
-		assertEquals(240, MotorSuporte.poder(sepultamento, cocorak, alvo, t.campo));
-		alvo.contarAcao();
-		alvo.contarAcao();
-		assertEquals(200, MotorSuporte.poder(sepultamento, cocorak, alvo, t.campo));
-		// Lança de Obsidiana: ignora 20% dos bônus de defesa; 135 depois de sofrer dano de estado
-		final Golpe lanca = golpe(4, "G047");
-		assertEquals(0.20, MotorSuporte.ignoraBonusDefesa(lanca), 1e-9);
-		cocorak.sofreuDanoEstado = true;
-		assertEquals(135, MotorSuporte.poder(lanca, cocorak, alvo, t.campo));
-		// Impacto Blindado usa 80% da Defesa Física como ataque
-		assertEquals(0.8, golpe(4, "impacto_blindado").numero("fracao_defesa_fisica_para_calculo_ataque", 1.0), 1e-9);
-	}
-
-	@Test
-	void julgamentoDosCeusPelaAgilidade() {
-		final Teste t = new Teste();
+		assertEquals(220, MotorSuporte.poder(sepultamento, cocorak, alvo, t.campo));
+		// Costura Tectônica: 105 se levou golpe desde a última ação
+		final Golpe costura = golpe(4, "gc020o003");
+		assertEquals(70, MotorSuporte.poder(costura, cocorak, alvo, t.campo));
+		cocorak.atingidoDesdeAcao = true;
+		assertEquals(105, MotorSuporte.poder(costura, cocorak, alvo, t.campo));
+		cocorak.contarAcao();
+		assertEquals(70, MotorSuporte.poder(costura, cocorak, alvo, t.campo));
+		// Queda do Falcão: 160 contra alvo com menos da metade do Vigor
 		final Combatente cocorion = galeto(t, true, "cocorion");
-		final Combatente alvo = galeto(t, false, "cocorak");
-		final Golpe julgamento = golpe(5, "julgamento_dos_ceus");
-		final boolean rapido = cocorion.atrEfetivo(Atributo.VELOCIDADE) >= 1.5 * alvo.atrEfetivo(Atributo.VELOCIDADE);
-		assertEquals(rapido ? 200 : 160, MotorSuporte.poder(julgamento, cocorion, alvo, t.campo));
-		// alvo bem mais lento: 200
-		final Modificador lento = new Modificador("teste", "teste", 0);
-		lento.pct.put(Atributo.VELOCIDADE, -60);
-		alvo.aplicarMod(lento);
-		assertEquals(200, MotorSuporte.poder(julgamento, cocorion, alvo, t.campo));
-		// Lâminas de Vento: chance própria de segundo golpe no núcleo
-		final Golpe laminas = golpe(5, "laminas_de_vento");
-		assertTrue(laminas.marca("possui_chance_intrinseca_segundo_golpe"));
-		assertEquals(0.25, laminas.numero("chance_intrinseca", 0), 1e-9);
+		final Golpe queda = golpe(5, "G061");
+		assertEquals(120, MotorSuporte.poder(queda, cocorion, cocorak, t.campo));
+		cocorak.hp = cocorak.hpMax / 3;
+		assertEquals(160, MotorSuporte.poder(queda, cocorion, cocorak, t.campo));
+		// Ave Fênix: 240 depois da Chama Reencarnada
+		final Combatente pirococo = galeto(t, true, "pirococo");
+		final Golpe fenix = golpe(1, "ave_fenix");
+		assertEquals(180, MotorSuporte.poder(fenix, pirococo, cocorak, t.campo));
+		pirococo.renasceu = true;
+		assertEquals(240, MotorSuporte.poder(fenix, pirococo, cocorak, t.campo));
+		// Quebra-Cais: 130 contra alvo com mais fôlego
+		final Combatente cocorrego = galeto(t, true, "cocorrego");
+		cocorrego.energia = 20;
+		assertEquals(130, MotorSuporte.poder(golpe(2, "G019"), cocorrego, cocorak, t.campo));
+		// Lâminas de Vento: 50% de chance própria de golpe duplo
+		assertEquals(0.5, golpe(5, "laminas_de_vento").numero("chance_intrinseca", 0), 1e-9);
 	}
 
 	@Test
-	void efeitosDepoisDoDano() {
+	void prioridadeEDadosDoBalanceamento() {
+		assertTrue(Rinha.prioridade(golpe(4, "G087"))); // Choque de Ombros
+		assertTrue(Rinha.prioridade(golpe(2, "G020"))); // Gota Disparada
+		assertTrue(Rinha.prioridade(golpe(4, "guarda_do_tatu"))); // suporte com prioridade
+		assertFalse(Rinha.prioridade(golpe(4, "garra_afiada")));
+		// o Cerco das Pinças enfim tem poder e é um golpe em sequência
+		final Golpe cerco = golpe(4, "O01405");
+		assertTrue(cerco.causaDano());
+		assertEquals(5, Suportes.get().ataque("O01405").getAsJsonArray("sequencia").size());
+		// Revide das Marés fica como o banco (decisão do dono em 29/11)
 		final Teste t = new Teste();
-		final Combatente cocorak = galeto(t, true, "cocorak");
-		final Combatente alvo = galeto(t, false, "cocorion");
-		// Marreta de Barro: Agi −15% por 2 ações; na Tempestade de Areia, por 1 ação e DfF −8%
-		MotorSuporte.aposDano(golpe(4, "G044"), cocorak, alvo, t);
-		assertEquals(-15, alvo.mods.get(0).pct.get(Atributo.VELOCIDADE));
-		assertEquals(2, alvo.mods.get(0).acoes);
-		t.campo.invocar("tempestade_areia");
-		MotorSuporte.aposDano(golpe(4, "G044"), cocorak, alvo, t);
-		assertEquals(1, alvo.mods.get(0).acoes);
-		assertEquals(-8, alvo.mods.get(0).pct.get(Atributo.DEFESA_FISICA));
-		// Pisão Sísmico: alvo já Tonto perde 12 de fôlego
-		alvo.estado = "Tontura";
-		alvo.energia = 50;
-		MotorSuporte.aposDano(golpe(4, "G046"), cocorak, alvo, t);
-		assertEquals(38, alvo.energia);
-		// Garra Vulcânica: desfaz o bônus de Defesa Física mais recente
-		usar("G102", alvo, cocorak, t);
-		final int antes = alvo.mods.size();
-		MotorSuporte.aposDano(golpe(4, "G004"), cocorak, alvo, t);
-		assertEquals(antes - 1, alvo.mods.size());
-		// Pedrada de Seiva: 25% de chance (sorteio 0,99 = não acontece)
-		final Combatente outro = galeto(t, false, "esporoco");
-		t.sorteio = 0.99;
-		MotorSuporte.aposDano(golpe(4, "gc017o003"), cocorak, outro, t);
-		assertTrue(outro.mods.isEmpty());
-		t.sorteio = 0;
-		MotorSuporte.aposDano(golpe(4, "gc017o003"), cocorak, outro, t);
-		assertEquals(-10, outro.mods.get(0).pct.get(Atributo.VELOCIDADE));
+		final Combatente cocorrego = galeto(t, true, "cocorrego");
+		galeto(t, false, "cocorak");
+		usar("revide_das_mares", cocorrego, t.deles.get(0), t);
+		final Protecao p = cocorrego.protecaoPara(true);
+		assertEquals(45, p.reducao(true, 0));
+		assertEquals(1.0, p.devolve, 1e-9);
+		assertEquals(1, p.hpMinimo);
 	}
-
-	// ------------------------------------------------------------------ ataques do Pirococó, Cocórrego e Esporocó
 
 	@Test
 	void estadoPelasRegrasDoGolpe() {
 		final Teste t = new Teste();
 		final Combatente pirococo = galeto(t, true, "pirococo");
 		final Combatente alvo = galeto(t, false, "esporoco");
-		// Sopro de Cinzas: Queimadura sem Chuva; sob Chuva, não queima e o poder vai a 80
-		final Golpe sopro = golpe(1, "G007");
-		assertEquals("Queimadura", MotorSuporte.estadoDoGolpe(sopro, pirococo, alvo, t.campo).estado());
-		t.campo.invocar("chuva");
-		assertNull(MotorSuporte.estadoDoGolpe(sopro, pirococo, alvo, t.campo));
-		assertEquals(80, MotorSuporte.poder(sopro, pirococo, alvo, t.campo));
-		// Estouro de Magma: só queima com Ensolarado (25%)
+		// Estouro de Magma: só queima com Ensolarado (30%)
 		final Golpe estouro = golpe(1, "G010");
 		assertNull(MotorSuporte.estadoDoGolpe(estouro, pirococo, alvo, t.campo));
 		t.campo.invocar("ensolarado");
-		assertEquals(0.25, MotorSuporte.estadoDoGolpe(estouro, pirococo, alvo, t.campo).chance(), 1e-9);
-		// Espiral de Monção: o banco não tem o estado no núcleo; 20%, ou 30% na Ventania
+		assertEquals(0.30, MotorSuporte.estadoDoGolpe(estouro, pirococo, alvo, t.campo).chance(), 1e-9);
+		// Faísca de Terreiro: 10%, 25% no Ensolarado
+		assertEquals(0.25, MotorSuporte.estadoDoGolpe(golpe(1, "G006"), pirococo, alvo, t.campo).chance(), 1e-9);
+		// Espiral de Monção: 30%, ou 40% na Ventania
 		final Combatente cocorrego = galeto(t, true, "cocorrego");
 		final Golpe moncao = golpe(2, "gc016o005");
-		assertEquals("Afogamento", MotorSuporte.estadoDoGolpe(moncao, cocorrego, alvo, t.campo).estado());
-		assertEquals(0.20, MotorSuporte.estadoDoGolpe(moncao, cocorrego, alvo, t.campo).chance(), 1e-9);
-		t.campo.invocar("ventania");
 		assertEquals(0.30, MotorSuporte.estadoDoGolpe(moncao, cocorrego, alvo, t.campo).chance(), 1e-9);
+		t.campo.invocar("ventania");
+		assertEquals(0.40, MotorSuporte.estadoDoGolpe(moncao, cocorrego, alvo, t.campo).chance(), 1e-9);
 	}
 
 	@Test
-	void danoExtraEPoderSoNoPrimeiroAcerto() {
+	void danoExtra() {
 		final Teste t = new Teste();
 		final Combatente pirococo = galeto(t, true, "pirococo");
 		final Combatente alvo = galeto(t, false, "cocorak");
-		// Arrasto Magmático (núcleo do banco): +20% contra alvo queimado, nos dois acertos
+		// Arrasto Magmático: +35% contra alvo com Chamusca (o +20% do núcleo saiu, para não somar)
 		alvo.estado = "Queimadura";
-		assertEquals(20, MotorSuporte.danoExtra(golpe(1, "G144"), pirococo, alvo, t.campo)[0], 1e-9);
-		// Floração da Fornalha: +12% só no primeiro acerto contra alvo envenenado
+		assertEquals(35, MotorSuporte.danoExtra(golpe(1, "G144"), pirococo, alvo, t.campo)[0], 1e-9);
+		// Floração da Fornalha: +30% contra alvo envenenado
 		alvo.estado = "Envenenamento";
-		final double[] floracao = MotorSuporte.danoExtra(golpe(1, "gc018o005"), pirococo, alvo, t.campo);
-		assertEquals(0, floracao[0], 1e-9);
-		assertEquals(12, floracao[1], 1e-9);
-		// Arrebento de Raiz-Pedra: 110 no primeiro acerto contra alvo com Agilidade reduzida; o segundo segue 95
-		final Combatente esporoco = galeto(t, true, "esporoco");
-		final Golpe arrebento = golpe(3, "gc017o005");
-		assertEquals(95, MotorSuporte.poder(arrebento, esporoco, alvo, t.campo));
-		final Modificador lento = new Modificador("G138", "Raízes na Espora", 1);
-		lento.pct.put(Atributo.VELOCIDADE, -22);
-		alvo.aplicarMod(lento);
-		assertEquals(110, MotorSuporte.poder(arrebento, esporoco, alvo, t.campo));
-		assertEquals(95, MotorSuporte.poderSegundoAcerto(arrebento, esporoco, alvo, t.campo));
-	}
-
-	@Test
-	void regrasDeCuraEReducao() {
-		final Teste t = new Teste();
-		final Combatente cocorrego = galeto(t, true, "cocorrego");
-		final Combatente alvo = galeto(t, false, "cocorak");
-		// Gota Disparada e Estalo das Brânquias: poder maior depois de receber cura
-		assertEquals(40, MotorSuporte.poder(golpe(2, "G020"), cocorrego, alvo, t.campo));
-		assertEquals(75, MotorSuporte.poder(golpe(2, "estalo_das_branquias"), cocorrego, alvo, t.campo));
-		cocorrego.hp -= 30;
-		cocorrego.curar(10);
-		assertEquals(55, MotorSuporte.poder(golpe(2, "G020"), cocorrego, alvo, t.campo));
-		assertEquals(95, MotorSuporte.poder(golpe(2, "estalo_das_branquias"), cocorrego, alvo, t.campo));
-		cocorrego.contarAcao();
-		assertEquals(40, MotorSuporte.poder(golpe(2, "G020"), cocorrego, alvo, t.campo));
-		// Pancada de Maré: ignora a próxima redução de Agilidade, não as outras
-		MotorSuporte.aposDano(golpe(2, "G017"), cocorrego, alvo, t);
-		usar("G013", alvo, cocorrego, t); // AtF −12%: pega
-		final Modificador lento = new Modificador("teste", "teste", 2);
-		lento.pct.put(Atributo.VELOCIDADE, -20);
-		assertFalse(cocorrego.aplicarMod(lento)); // Agilidade: ignorada
-		// Néctar Corrosivo: com bônus de DfM no alvo, desfaz o bônus e não reduz
-		final Combatente esporoco = galeto(t, true, "esporoco");
-		usar("G104", alvo, esporoco, t); // Véu de Maré no alvo: DfM +20%
-		final int antes = alvo.mods.size();
-		MotorSuporte.aposDano(golpe(3, "G036"), esporoco, alvo, t);
-		assertEquals(antes - 1, alvo.mods.size());
-		assertTrue(alvo.mods.stream().noneMatch(m -> m.pct.getOrDefault(Atributo.DEFESA_MAGICA, 0) < 0));
-		MotorSuporte.aposDano(golpe(3, "G036"), esporoco, alvo, t); // sem bônus: reduz 12%
-		assertTrue(alvo.mods.stream().anyMatch(m -> m.pct.getOrDefault(Atributo.DEFESA_MAGICA, 0) == -12));
-		// Chuva de Folhas-Lança: passa a redução de AtM do usuário para o alvo envenenado
-		final Modificador fraco = new Modificador("G129", "Ruído de Barragem", 2);
-		fraco.pct.put(Atributo.ATAQUE_MAGICO, -18);
-		esporoco.aplicarMod(fraco);
-		alvo.estado = "Envenenamento";
-		MotorSuporte.aposDano(golpe(3, "G038"), esporoco, alvo, t);
-		assertTrue(esporoco.mods.stream().noneMatch(m -> m.pct.getOrDefault(Atributo.ATAQUE_MAGICO, 0) < 0));
-		assertTrue(alvo.mods.stream().anyMatch(m -> m.pct.getOrDefault(Atributo.ATAQUE_MAGICO, 0) == -18));
-	}
-
-	@Test
-	void espiralDeClorofilaDepoisDeCurarAReserva() {
-		final Teste t = new Teste();
-		final Combatente esporoco = galeto(t, true, "esporoco");
-		final Combatente reserva = galeto(t, true, "cocorrego");
-		final Combatente alvo = galeto(t, false, "pirococo");
-		reserva.hp = reserva.hpMax / 3;
-		usar("G041", esporoco, alvo, t); // Fotossíntese de Poleiro cura o aliado da reserva
-		esporoco.contarAcao(); // fim da ação da cura
-		assertEquals(120, MotorSuporte.poder(golpe(3, "G037"), esporoco, alvo, t.campo));
-		esporoco.contarAcao();
-		assertEquals(100, MotorSuporte.poder(golpe(3, "G037"), esporoco, alvo, t.campo));
+		assertEquals(30, MotorSuporte.danoExtra(golpe(1, "gc018o005"), pirococo, alvo, t.campo)[0], 1e-9);
 		// Manto de Cinza Viva: proteção de 35% no próximo acerto, mesmo se o golpe errar
-		final Combatente pirococo = alvo;
-		MotorSuporte.aposAcao(golpe(1, "gc015o004"), pirococo, esporoco, t);
+		MotorSuporte.aposAcao(golpe(1, "gc015o004"), pirococo, alvo, t);
 		assertEquals(35, pirococo.protecaoPara(true).reducao(true, 0));
-		assertEquals(35, pirococo.protecaoPara(false).reducao(false, 0));
+	}
+
+	@Test
+	void protecoesEContraAtaques() {
+		final Teste t = new Teste();
+		final Combatente cocorak = galeto(t, true, "cocorak");
+		galeto(t, false, "pirococo");
+		usar("G054", cocorak, t.deles.get(0), t); // Muralha Escavada: −50% no próximo físico
+		assertEquals(50, cocorak.protecaoPara(true).reducao(true, 0));
+		assertNull(cocorak.protecaoPara(false));
+		cocorak.protecoes.clear();
+		t.campo.invocar("tempestade_areia");
+		usar("G054", cocorak, t.deles.get(0), t); // na Tempestade de Areia: −65%
+		assertEquals(65, cocorak.protecaoPara(true).reducao(true, 0));
+		// Retorno de Cinzas: quem acerta sai com Chamusca
+		final Combatente pirococo = t.deles.get(0);
+		usar("G012", pirococo, cocorak, t);
+		assertEquals("Queimadura", pirococo.protecaoPara(true).estadoAtacante);
 	}
 
 	@Test
@@ -552,8 +679,10 @@ class SuportesTest {
 		for (int i = 0; i < 10; i++)
 			c.contarAcao();
 		assertEquals(1, c.mods.size());
+		c.bonusDanca = true;
 		c.sairDeCampo();
 		assertTrue(c.mods.isEmpty());
 		assertTrue(c.protecoes.isEmpty());
+		assertFalse(c.bonusDanca);
 	}
 }

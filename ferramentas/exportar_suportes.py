@@ -8,6 +8,10 @@ O banco descreve os efeitos dos suportes só em texto (efeito_canonico_para_inte
 estruturados está na tabela EFEITOS abaixo, golpe a golpe, com os números do texto. Cada entrada guarda um trecho do
 texto ("confere"): se o banco mudar a descrição, o exportador avisa "REVER" e a entrada precisa ser conferida de novo.
 
+Desde o grande balanceamento (29/11) os golpes dos galetos do jogo vêm de ferramentas/balanceamento.py (efeitos e
+regras novos); as tabelas EFEITOS e ATAQUES abaixo ficam para os golpes que o balanceamento não cobre (espécies que
+ainda não estão no jogo).
+
 Uso: python ferramentas/exportar_suportes.py
 """
 import json
@@ -18,6 +22,8 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parent.parent
 BANCO = Path(r"C:/Users/rafae/Desktop/Galetocraft_Acervo/base/Galetocraft/Base_Atual/Galetocraft.sqlite")
 DADOS = RAIZ / "galetocraft/src/main/resources/galetocraft_dados"
+sys.path.insert(0, str(RAIZ / "ferramentas"))
+import balanceamento  # noqa: E402  grande balanceamento (29/11): os golpes dele vêm de lá, não das tabelas abaixo
 ESPECIES_NO_JOGO = [1, 2, 3, 4, 5]
 
 ATR = {"ATF": "ATAQUE_FISICO", "ATM": "ATAQUE_MAGICO", "DFF": "DEFESA_FISICA", "DFM": "DEFESA_MAGICA", "VEL": "VELOCIDADE"}
@@ -452,7 +458,20 @@ def main():
             golpes.setdefault(g["id"], g)
 
     rever, saida = [], {}
+    novos = balanceamento.GOLPES
+    for gid, b in novos.items():
+        if b["tipo"] != "suporte" or not b["efeitos"]:
+            continue
+        for e in b["efeitos"]:
+            if e["tipo"] == "campo":
+                assert e["campo"] in campos["campos"], e
+        g = golpes[gid]
+        saida[gid] = {"nome": g["nome"], "texto": g.get("descricao") or "", "exige": b["exige"], "efeitos": b["efeitos"]}
+        if b["prioridade"]:
+            saida[gid]["prioridade"] = True
     for gid, ent in EFEITOS.items():
+        if gid in novos:
+            continue
         g = golpes.get(gid)
         if g is None:
             print(f"AVISO: {gid} não existe em golpes.json")
@@ -466,7 +485,7 @@ def main():
         saida[gid] = {"nome": g["nome"], "texto": texto, "exige": ent.get("exige", {}), "efeitos": ent["efeitos"]}
         if ent.get("falta"):
             saida[gid]["falta"] = ent["falta"]
-    for gid in sorted(SEM_DESCRICAO):
+    for gid in sorted(SEM_DESCRICAO - set(novos)):
         g = golpes[gid]
         saida[gid] = {"nome": g["nome"], "texto": g.get("descricao") or "", "exige": {}, "efeitos": [],
                       "falta": "o banco não tem a descrição vigente deste golpe"}
@@ -489,7 +508,16 @@ def main():
 
     # ataques com regra além de dano e estado
     ataques = {}
+    for gid, b in novos.items():
+        if b["tipo"] != "ataque" or not b["regras"]:
+            continue
+        g = golpes[gid]
+        ataques[gid] = {"nome": g["nome"], "texto": g.get("descricao") or "", **b["regras"]}
+        inv = b["regras"].get("invoca")
+        assert inv is None or inv["campo"] in campos["campos"], inv
     for gid, ent in ATAQUES.items():
+        if gid in novos:
+            continue
         g = golpes.get(gid)
         if g is None:
             print(f"AVISO: {gid} não existe")
@@ -516,7 +544,8 @@ def main():
     sem_regra = []
     for esp in ESPECIES_ATAQUES:
         for g in aprendizado["especies"][str(esp)]:
-            if g.get("categoria") not in ("fisico", "magico") or g["id"] in ataques or g["id"] in ATAQUES_NO_NUCLEO:
+            if (g.get("categoria") not in ("fisico", "magico") or g["id"] in ataques or g["id"] in ATAQUES_NO_NUCLEO
+                    or g["id"] in novos or g["id"] in balanceamento.MANTIDOS):
                 continue
             if g["id"] in ("O01405", "G142", "O01305"):  # sem poder no banco; só a chance de estado; só dano
                 continue
@@ -524,7 +553,8 @@ def main():
                 sem_regra.append((g["id"], g["nome"]))
 
     print(f"campos.json: {len(campos['campos'])} campos; suportes.json: {len(saida)} golpes "
-          f"({len(SEM_DESCRICAO)} sem descrição no banco); ataques.json: {len(ataques)} golpes")
+          f"({len(SEM_DESCRICAO - set(novos))} sem descrição no banco); ataques.json: {len(ataques)} golpes "
+          f"({sum(1 for g in novos if g in saida or g in ataques)} do balanceamento)")
     if sem_regra:
         print("ATAQUES com texto especial fora da tabela:", ", ".join(f"{i} ({n})" for i, n in sem_regra))
     if rever:
