@@ -109,9 +109,11 @@ public class SuportesTesteCliente implements FabricClientGameTest {
 			contexto.waitTicks(20);
 			contexto.takeScreenshot("suportes_9_fim");
 
-			// Rinha 2: ataques do Cocórak contra um Pirococó indomado
-			if (System.getenv("GALETO_ATAQUES") != null)
+			// Rinha 2: ataques do Cocórak contra um Pirococó indomado; Rinha 3: Pirococó e Cocórrego contra um Cocórak
+			if (System.getenv("GALETO_ATAQUES") != null) {
 				ataques(contexto, servidor);
+				ataquesClima(contexto, servidor);
+			}
 		}
 	}
 
@@ -152,6 +154,52 @@ public class SuportesTesteCliente implements FabricClientGameTest {
 			usar(contexto, "Cabeçada de Basalto", "ataques_3_fim_" + t);
 		contexto.waitTicks(20);
 		contexto.takeScreenshot("ataques_9_fim");
+	}
+
+	/** Golpes que dependem do clima: sol no Estouro de Magma, Manto de Cinza Viva, Chuva na Cauda de Ressaca. */
+	private void ataquesClima(ClientGameTestContext contexto, TestServerContext servidor) {
+		contexto.waitTicks(40);
+		servidor.runOnServer(s -> {
+			final ServerPlayer p = s.getPlayerList().getPlayers().get(0);
+			p.setAttached(EquipeTreinador.TIPO, new EquipeTreinador(List.of(
+					galeto(p, "pirococo", List.of("G011", "G010", "gc015o004", "G007"), List.of("gc015o004")),
+					galeto(p, "cocorrego", List.of("prisao_abissal", "G016", "G020", "G017"), List.of())),
+					List.of(), true, true));
+		});
+		servidor.runCommand("kill @e[type=!player]");
+		servidor.runCommand("tp @p 0 -60 -4 0 10");
+		servidor.runCommand("summon galetocraft:cocorak 0 -60 4 {Rotation:[180f,0f],NoAI:1b}");
+		contexto.waitTicks(20);
+		contexto.getInput().pressKey(br.galetocraft.client.GaletocraftClient.TECLA_LANCAR);
+		contexto.waitTicks(25);
+		if (tela(contexto) == null) {
+			log("clima: a tela da Rinha NÃO abriu");
+			return;
+		}
+		contexto.runOnClient(mc -> ((TelaRinha) mc.screen).fecharBoasVindas());
+		esperarVez(contexto);
+		usar(contexto, "Chamado do Meio-Dia", "clima_1_sol");
+		usar(contexto, "Estouro de Magma", "clima_2_estouro_com_sol");
+		usar(contexto, "Manto de Cinza Viva", "clima_3_manto");
+		// troca para o Cocórrego (GALETOS)
+		esperarVez(contexto);
+		if (tela(contexto) != null) {
+			contexto.runOnClient(mc -> {
+				final TelaRinha tr = (TelaRinha) mc.screen;
+				final JsonArray eq = tr.estado().getAsJsonArray("equipe");
+				for (int k = 0; k < eq.size(); k++)
+					if (eq.get(k).getAsJsonObject().get("hp").getAsInt() > 0 && !eq.get(k).getAsJsonObject().get("ativo").getAsBoolean()) {
+						tr.enviar("troca", k);
+						return;
+					}
+			});
+			depoisDoTurno(contexto, "clima_4_troca");
+		}
+		usar(contexto, "Prisão Abissal", "clima_5_chuva");
+		usar(contexto, "Cauda de Ressaca", "clima_6_cauda_na_chuva");
+		usar(contexto, "Gota Disparada", "clima_7_gota");
+		contexto.waitTicks(20);
+		contexto.takeScreenshot("clima_9_fim");
 	}
 
 	private static EquipeTreinador.Guardado galeto(ServerPlayer p, String especie, List<String> golpes, List<String> mestre) {
