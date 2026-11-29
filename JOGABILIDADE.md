@@ -22,19 +22,31 @@ O banco de design continua com os nomes técnicos. No jogo, o jogador vê estes 
 
 | Fase | O que entra | Situação |
 |---|---|---|
-| 1. Base de dados | 23 espécies, matriz elemental com tipagem dupla e Nexo, curva de nível 1–100, XP T(N), 690 golpes e fórmulas de dano e captura. Cada galo nasce com nível, sexo e Sangue, que ficam salvos no mundo. | **Feita (21/11).** 8 testes passando (`gradlew test`). Falta testar no jogo. |
-| 2. Surgimento natural | Cada espécie aparece no habitat que combina com o que ela é, sem tabela de elemento por bioma (pedido do dono em 21/11). O habitat leva em conta horário, céu aberto, água por perto, raridade e distância de outro igual. Os dados estão em `galetocraft_dados/habitats.json` (proposta, ajustável). | **Feita (21/11).** Falta testar no jogo. |
-| 3. Pena de Captura | Clique direito com a pena, de perto ou mirando de até 12 blocos, sem arremesso e com linha de visão livre. Chance P = 100·força/(força + D). Na falha, o galeto não reage e pode receber nova tentativa na hora (sem espera, decisão do dono em 21/11). A pena sobe do nível 1 ao 5 com XP, e o Lenda exige a pena 5. No sucesso aparece o Feixe do Rubi, e o galeto vai para o bando (5 vagas) ou para as plantel (sem limite). `/galetos` mostra o bando. Visual oficial (21/11): uma textura por nível (branca, amarela, verde, azul e roxa com laço), da ficha `modelos/referencias_jogo/pena_captura_niveis.png`, geradas por `ferramentas/gerar_pena_captura.py`; a troca é automática pela propriedade `galetocraft:nivel_pena`. | **Feita (21/11).** Falta testar no jogo. |
+| 1. Base de dados | 23 espécies, matriz elemental com tipagem dupla e Nexo, curva de nível 1–100, XP T(N), 690 golpes e fórmulas de dano e captura. Cada galo nasce com nível, sexo e Sangue, que ficam salvos no mundo. | **Feita e testada no jogo (21/11).** Testes de unidade com `gradlew test`. |
+| 2. Surgimento natural | Cada espécie aparece no habitat que combina com o que ela é, sem tabela de elemento por bioma (pedido do dono em 21/11). O habitat leva em conta horário, céu aberto, água por perto, raridade e distância de outro igual. Os dados estão em `galetocraft_dados/habitats.json` (proposta, ajustável). | **Feita e testada no jogo (21/11).** Teste automático: `GALETO_JOGABILIDADE=1 gradlew runClientGameTest`. |
+| 3. Pena de Captura | Clique direito com a pena, de perto ou mirando de até 12 blocos, sem arremesso e com linha de visão livre. Chance P = 100·força/(força + D). Na falha, o galeto não reage e pode receber nova tentativa na hora (sem espera, decisão do dono em 21/11). A pena sobe do nível 1 ao 5 com XP, e o Lenda exige a pena 5. No sucesso aparece o Feixe do Rubi, e o galeto vai para o bando (5 vagas) ou para as plantel (sem limite). `/galetos` mostra o bando. Visual oficial (21/11): uma textura por nível (branca, amarela, verde, azul e roxa com laço), da ficha `modelos/referencias_jogo/pena_captura_niveis.png`, geradas por `ferramentas/gerar_pena_captura.py`; a troca é automática pela propriedade `galetocraft:nivel_pena`. | **Feita e testada no jogo (21/11).** |
 | 4a. Bando e Plantel | Tecla **G** abre o Bando no terreiro: tábua, faixa de pano e um cartão de pergaminho por galeto (modelo 3D, elementos, nível, XP e a placa **Golpes**). Clicar abre a ficha do galeto (livro antigo). A placa **Plantel** organiza quem anda no bando e quem fica guardado: trocar, levar, guardar e pôr na frente (quem entra primeiro na Rinha), conferido no servidor. | **Feita e testada no jogo (21/11).** |
 | 4b. Galetário | Livro antigo (tecla **H**). **Começo**: roda dos elementos e a lição "em desvantagem, troque!". **Espécies**: por descoberta (desconhecida, encontrada, capturada); a página da espécie mostra ficha, modelo que gira e golpes por nível e com Mestre ("????" até descobrir). **Galolpeteca**: os 169 golpes, filtro por elemento e quem aprende. | **Feita e testada no jogo (21/11).** Faltam Galeria e Linhagem. |
 | 4c. Golpes da Rinha | Tela de golpes (livro): Concentração fixa + 4 escolhidos entre os aprendidos (nível e Mestre). Golpe assinatura só de Mítico para cima; Épico só 1; Comum e Raro compartilham por elemento (banco rev. 3). | **Feita e testada no jogo (21/11).** |
 | 5. Rinha 3v3 | Combate por turnos, 1 ativo por lado e 2 na reserva: Fôlego, Mira anatômica, Guarda, Pena de Ritmo, estados, trocas, captura e XP. Interface no terreiro: vida e status nos cantos de cima, faixa de ações no pé, livro de Detalhes (tecla D). | **Feita e testada no jogo (21/11).** |
-| 5b. Mestres Elementais | Os 7 Mestres (acervo oficial v1.1) surgem perto do jogador no bioma do habitat de cada um (classe Instrutor 65% / Veterano 25% / Mestre 10%). Conversar revela o treino das espécies do bando. Treino 3 × 3: o Mestre demonstra o golpe escolhido; golpe de dano precisa acertar o aprendiz, de suporte basta ver; vencendo na mesma batalha, o galeto aprende. Grátis e repetível. `/galetos mestre <id>` traz um Mestre (operador). | **Primeira versão feita e testada no jogo (21/11).** Só surgem os que têm parceiros no jogo (Braseiro, Maré, Verdejar e Terreiro). Provisório: frequência de surgimento, biomas de cada habitat e aparência dos Mestres (sem arte aprovada). Faltam as estruturas (Altar de Cinzas etc.). |
+| 5b. Mestres Elementais | Os 7 Mestres (acervo oficial v1.1) surgem perto do jogador no bioma do habitat de cada um (classe Instrutor 65% / Veterano 25% / Mestre 10%). Conversar revela o treino das espécies do bando. Treino 3 × 3: o Mestre demonstra o golpe escolhido; golpe de dano precisa acertar o aprendiz, de suporte basta ver; vencendo na mesma batalha, o galeto aprende. Grátis e repetível. `/galetos mestre <id>` traz um Mestre (operador). | **Primeira versão feita e testada no jogo (21/11).** Só surgem os que têm parceiros no jogo: desde 29/11 são 6 dos 7 (Braseiro, Maré, Verdejar, Cascalho, Ventania e Terreiro); falta o Faísca, que espera o Cocórvolt ou o Vagalô. Provisório: frequência de surgimento, biomas de cada habitat e aparência dos Mestres (sem arte aprovada). Faltam as estruturas (Altar de Cinzas etc.). |
 | 6. Depois | Reprodução e ninhos, Herança de Bico, itens segurados, climas e santuários, Rinha entre jogadores. | Várias partes ainda pendentes no banco. |
 
 ## Só galetos aprovados no jogo
 
-Por pedido do dono (21/11), só entram no jogo as espécies com modelo oficial aprovado e commitado: **Pirococó, Cocórrego e Esporocó**. As outras estão comentadas em `ModEntidades.java`. Para liberar uma, basta descomentar a linha dela e dar um habitat a ela em `habitats.json`.
+Por pedido do dono (21/11), só entram no jogo as espécies com modelo oficial aprovado e commitado. Hoje (29/11) são 5: **Pirococó (r22), Cocórrego, Esporocó, Cocórak e Cocórion**. As outras estão comentadas em `ModEntidades.java`. Para liberar uma, descomente a linha dela e dê um habitat a ela em `habitats.json`. Sem habitat ela fica no jogo, mas não surge sozinha no mundo; desde 29/11 o log avisa ("está no jogo sem habitat").
+
+## O que falta (29/11)
+
+- **Rinha:** os golpes de suporte (fora a Concentração e os especiais já feitos) gastam fôlego, mas não têm efeito. Faltam o Revide das Marés do Cocórrego, a Chuva e o Santuário.
+- **Têmpera (TP):** o galeto ainda não ganha Têmpera jogando (fica 0).
+- **Galetário:** faltam as abas Galeria e Linhagem.
+- **Pena de Captura:** só é entregue uma vez, na primeira entrada no mundo; não há receita nem outro jeito de conseguir.
+- **Galeto capturado:** não dá para soltá-lo no mundo para andar junto do jogador.
+- **Servidores:** modo Simples/Completo e configuração de servidor.
+- **Mestres:** estruturas (Altar de Cinzas etc.), aparência própria e frequência de surgimento.
+- **Fase 6:** reprodução e ninhos, Herança de Bico, itens segurados, climas e santuários, Rinha entre jogadores.
+- **Espécies:** o Cocórvolt (#006) é o último inicial sem modelo; ele e as outras 17 esperam a ficha nova do dono no estilo galetário.
 
 ## Escolhas provisórias da Fase 1 (o banco não fecha estes pontos)
 
@@ -53,6 +65,8 @@ Por pedido do dono (21/11), só entram no jogo as espécies com modelo oficial a
   - Pirococó: savana e badlands, só de dia e com céu aberto.
   - Cocórrego: praia e costa de pedra, com água a até 6 blocos.
   - Esporocó: floresta escura e pântano.
+  - Cocórion (23/11): colinas varridas pelo vento e picos de pedra, a céu aberto.
+  - Cocórak (29/11): deserto, a céu aberto ("o Colosso das Dunas" da ficha). Ficou sem habitat de 22/11 a 29/11 e por isso não surgia sozinho.
   - Todos são Encantados: aparecem sozinhos, passam por um filtro de 35% e não surgem a menos de 128 blocos de outro da mesma espécie.
 - **Como o jogador ganha a Pena:** o banco não diz. Por enquanto ela é entregue uma vez, na primeira entrada no mundo. Também está na aba de ferramentas do criativo.
 - **Avisos na tela:** a falha mostra uma mensagem para o jogador (o galeto em si não reage, como manda a regra). Também há avisos para alcance e Lenda.
@@ -105,7 +119,7 @@ A imagem oficial está em `modelos/referencias_jogo/interface_rinha_dono.png`. O
   - XP da vitória pela v1260 para quem entrou em campo, com subida de nível.
 
 **Provisório (o banco não define):**
-- **Golpes equipados:** os 5 originais da espécie.
+- **Golpes equipados:** ~~os 5 originais da espécie~~ — superado em 21/11 pela tela de golpes (fase 4c): Concentração + os 4 escolhidos pelo jogador.
 - **Suportes:** os golpes de suporte (fora a Concentração) gastam fôlego, mas o efeito ainda não existe.
 - **Depois da Rinha:** o Vigor volta cheio, e fugir de indomado sempre funciona.
 - **IA do indomado:** escolhe ao acaso um golpe de dano que possa pagar.

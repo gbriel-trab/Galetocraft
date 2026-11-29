@@ -57,8 +57,10 @@ public final class HabitatGaletos {
 		for (EntityType<? extends GaloEntity> tipo : tipos) {
 			final String id = BuiltInRegistries.ENTITY_TYPE.getKey(tipo).getPath();
 			final JsonElement el = especies.get(id);
-			if (el == null)
+			if (el == null) {
+				GaletocraftMod.LOGGER.warn("Galetocraft: {} está no jogo sem habitat em habitats.json; não surge sozinho", id);
 				continue;
+			}
 			final Habitat h = habitat(id, el.getAsJsonObject());
 			BiomeModifications.addSpawn(seletor(h.biomas()), MobCategory.CREATURE, tipo, h.peso(), h.grupoMin(), h.grupoMax());
 			registrarCondicoes(tipo, h);

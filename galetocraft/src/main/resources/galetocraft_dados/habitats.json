@@ -62,6 +62,22 @@
    "perto_de_agua": 0,
    "distancia_minima_mesma_especie": 128
   },
+  "cocorak": {
+   "descricao": "Colosso das Dunas: deserto aberto, entre as dunas de areia.",
+   "biomas": [
+    "minecraft:desert"
+   ],
+   "peso": 1,
+   "grupo": [
+    1,
+    1
+   ],
+   "chance": 0.35,
+   "horario": "qualquer",
+   "ceu_aberto": true,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 128
+  },
   "cocorion": {
    "descricao": "Espadachim dos Vendavais: colinas varridas pelo vento e picos de pedra, a céu aberto.",
    "biomas": [
