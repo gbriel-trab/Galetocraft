@@ -1,0 +1,422 @@
+{
+ "_origem": "Regras dos golpes de ataque que o banco descreve só em texto (efeito_canonico_para_integracao), traduzidas golpe a golpe. Gerado por ferramentas/exportar_suportes.py. Não editar à mão.",
+ "golpes": {
+  "G044": {
+   "nome": "Marreta de Barro",
+   "texto": "Após dano reduz Velocidade em 15% por 2 ações; se uma Tempestade de Areia estiver ativa, duração cai para 1 ação e reduz também Defesa Física em 8%.",
+   "apos_dano": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "acoes": 2,
+     "atributos": {
+      "VELOCIDADE": -15
+     },
+     "se": {
+      "sem_clima": "tempestade_areia"
+     }
+    },
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "acoes": 1,
+     "atributos": {
+      "VELOCIDADE": -15,
+      "DEFESA_FISICA": -8
+     },
+     "se": {
+      "clima": "tempestade_areia"
+     }
+    }
+   ]
+  },
+  "G045": {
+   "nome": "Cabeçada de Basalto",
+   "texto": "Poder 105 em vez de 85 contra alvo com bônus positivo de Defesa Física; não remove bônus nem ignora defesa-base.",
+   "poder_se": [
+    {
+     "se": {
+      "alvo_bonus": "DEFESA_FISICA"
+     },
+     "poder": 105
+    }
+   ]
+  },
+  "G087": {
+   "nome": "Choque de Ombros",
+   "texto": "Se o usuário entrou por troca voluntária neste turno, poder 90 em vez de 70; não cancela armadilhas da entrada.",
+   "poder_se": [
+    {
+     "se": {
+      "usuario_entrou_por_troca": true
+     },
+     "poder": 90
+    }
+   ]
+  },
+  "G046": {
+   "nome": "Pisão Sísmico",
+   "texto": "Após causar dano, 20% de chance de Tonto; se o alvo já estiver Tonto, em vez de tentar novo estado reduz sua energia em 12.",
+   "apos_dano": [
+    {
+     "tipo": "energia",
+     "alvo": "alvo",
+     "quanto": -12,
+     "se": {
+      "alvo_estado": "Tontura"
+     }
+    }
+   ]
+  },
+  "G047": {
+   "nome": "Lança de Obsidiana",
+   "texto": "Ignora 20% de bônus temporários de Defesa Física; se o usuário sofreu dano de estado desde sua última ação, poder 135 em vez de 120.",
+   "poder_se": [
+    {
+     "se": {
+      "usuario_sofreu_dano_estado": true
+     },
+     "poder": 135
+    }
+   ],
+   "ignora_bonus_defesa": 0.2
+  },
+  "G003": {
+   "nome": "Galope de Carvão",
+   "texto": "Se o usuário sofreu dano de armadilha desde sua última ação, poder 105 em vez de 85; acerto bem-sucedido não remove a armadilha.",
+   "poder_se": [
+    {
+     "se": {
+      "usuario_sofreu_dano_armadilha": true
+     },
+     "poder": 105
+    }
+   ]
+  },
+  "G004": {
+   "nome": "Garra Vulcânica",
+   "texto": "Ao causar dano contra alvo com bônus positivo de Defesa Física, remove apenas o bônus mais recente e tem 15% de causar Queimadura.",
+   "apos_dano": [
+    {
+     "tipo": "remove_bonus",
+     "atributo": "DEFESA_FISICA"
+    }
+   ]
+  },
+  "G005": {
+   "nome": "Quebra-Forja",
+   "texto": "Atinge com poder normal e ignora 30% da parcela positiva de bônus temporários de Defesa Física do alvo; se não houver bônus, recupera 10 de energia após a ação.",
+   "apos_dano": [
+    {
+     "tipo": "energia",
+     "alvo": "proprio",
+     "quanto": 10,
+     "se": {
+      "alvo_sem_bonus": "DEFESA_FISICA"
+     }
+    }
+   ],
+   "ignora_bonus_defesa": 0.3
+  },
+  "gc017o003": {
+   "nome": "Pedrada de Seiva",
+   "texto": "Após pelo menos um acerto com dano, 25% de chance de reduzir a Velocidade do alvo em 10% por seus próximos dois turnos; uma verificação ao final da ação, não acumula consigo mesma.",
+   "apos_dano": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "acoes": 2,
+     "atributos": {
+      "VELOCIDADE": -10
+     },
+     "chance": 0.25
+    }
+   ]
+  },
+  "G043": {
+   "nome": "Chute de Cascalho",
+   "texto": "Se o alvo tiver peso atual superior a 120% do natural, poder 55 em vez de 40; não altera peso.",
+   "falta": "a regra de peso (o jogo ainda não tem peso na Rinha)"
+  },
+  "gc020o003": {
+   "nome": "Costura Tectônica",
+   "texto": "Ao acertar, aplica Marca de Sutura ao alvo por até 2 turnos próprios de Frankocó. Se o alvo marcado causar dano direto a Frankocó, consome-se a marca e prepara-se +20% de dano no próximo golpe físico ofensivo de Frankocó usado nos 2 turnos próprios seguintes; o bônus consome-se no primeiro acerto físico válido. Uma marca por Frankocó, sem acúmulo; desaparece se alvo sair de campo; não cura nem adiciona acertos.",
+   "falta": "a Marca de Sutura"
+  },
+  "G002": {
+   "nome": "Espora Incandescente",
+   "texto": "Após causar dano, 20% de chance de Queimadura; se o alvo já estiver Queimado, reduz sua Defesa Física em 8% pelas próximas 2 ações dele, sem acumular.",
+   "apos_dano": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "acoes": 2,
+     "atributos": {
+      "DEFESA_FISICA": -8
+     },
+     "se": {
+      "alvo_estado": "Queimadura"
+     }
+    }
+   ]
+  },
+  "G088": {
+   "nome": "Giro de Esporas",
+   "texto": "Após dano, reduz Defesa Física do alvo em 10% por 1 ação; se houver segundo acerto, a redução só vale depois de encerrada a ação, sem somar ativações.",
+   "apos_dano": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "acoes": 1,
+     "atributos": {
+      "DEFESA_FISICA": -10
+     }
+    }
+   ]
+  },
+  "G091": {
+   "nome": "Quebra-Postura",
+   "texto": "Reduz Ataque Físico inimigo em 15% por 2 ações.",
+   "apos_dano": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "acoes": 2,
+     "atributos": {
+      "ATAQUE_FISICO": -15
+     }
+    }
+   ]
+  },
+  "G057": {
+   "nome": "Asa Riscante",
+   "texto": "Se a Velocidade do usuário superar a do alvo, poder 50 em vez de 40; sem alterar a chance universal de segundo golpe.",
+   "poder_se": [
+    {
+     "se": {
+      "velocidade": "maior"
+     },
+     "poder": 50
+    }
+   ]
+  },
+  "G058": {
+   "nome": "Pluma de Corte",
+   "texto": "Após dano reduz Defesa Física do alvo em 10% por 1 ação; se a esquiva do usuário foi ativada desde sua última ação, aumenta a redução para 15%.",
+   "apos_dano": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "acoes": 1,
+     "atributos": {
+      "DEFESA_FISICA": -10
+     },
+     "se": {
+      "nao": {
+       "usuario_esquivou": true
+      }
+     }
+    },
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "acoes": 1,
+     "atributos": {
+      "DEFESA_FISICA": -15
+     },
+     "se": {
+      "usuario_esquivou": true
+     }
+    }
+   ]
+  },
+  "G059": {
+   "nome": "Bicada Turbilhão",
+   "texto": "Se o alvo usou Suporte na última ação dele, poder 100 em vez de 80; caso contrário recupera 5 de energia após causar dano em Ventania.",
+   "poder_se": [
+    {
+     "se": {
+      "alvo_usou_suporte": true
+     },
+     "poder": 100
+    }
+   ],
+   "apos_dano": [
+    {
+     "tipo": "energia",
+     "alvo": "proprio",
+     "quanto": 5,
+     "se": {
+      "clima": "ventania",
+      "nao": {
+       "alvo_usou_suporte": true
+      }
+     }
+    }
+   ]
+  },
+  "G072": {
+   "nome": "Espora de Cobre",
+   "texto": "Após dano, 18% de chance de Tonto; se o alvo já estiver Tonto, concede +8 de energia ao usuário em vez de tentar reaplicação.",
+   "apos_dano": [
+    {
+     "tipo": "energia",
+     "alvo": "proprio",
+     "quanto": 8,
+     "se": {
+      "alvo_estado": "Tontura"
+     }
+    }
+   ]
+  },
+  "G060": {
+   "nome": "Rasgo de Altitude",
+   "texto": "Após causar dano, 15% de Tonto; se a Velocidade do usuário for menor que a do alvo, poder 115 em vez de 100.",
+   "poder_se": [
+    {
+     "se": {
+      "velocidade": "menor"
+     },
+     "poder": 115
+    }
+   ]
+  },
+  "G061": {
+   "nome": "Queda do Falcão",
+   "texto": "Se o usuário for pelo menos 50% mais veloz que o alvo, poder 140 em vez de 125; o ataque adicional universal continua sujeito ao bloqueio e ao limite geral.",
+   "poder_se": [
+    {
+     "se": {
+      "velocidade_razao": 1.5
+     },
+     "poder": 140
+    }
+   ]
+  },
+  "G071": {
+   "nome": "Bicada Elétrica",
+   "texto": "Se o alvo estiver Paralisado, poder 50 em vez de 40; não aplica Paralisia adicional.",
+   "poder_se": [
+    {
+     "se": {
+      "alvo_estado": "Paralisia"
+     },
+     "poder": 50
+    }
+   ]
+  },
+  "G074": {
+   "nome": "Cascata de Centelhas",
+   "texto": "Após dano reduz Defesa Física em 12% por 2 ações; sob Santuário dos Raios, reduz em 16% por 1 ação e recupera 5 de energia.",
+   "apos_dano": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "acoes": 2,
+     "atributos": {
+      "DEFESA_FISICA": -12
+     },
+     "se": {
+      "nao": {
+       "santuario": "santuario_raios"
+      }
+     }
+    },
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "acoes": 1,
+     "atributos": {
+      "DEFESA_FISICA": -16
+     },
+     "se": {
+      "santuario": "santuario_raios"
+     }
+    },
+    {
+     "tipo": "energia",
+     "alvo": "proprio",
+     "quanto": 5,
+     "se": {
+      "santuario": "santuario_raios"
+     }
+    }
+   ]
+  },
+  "G073": {
+   "nome": "Investida do Dínamo",
+   "texto": "Contra alvo com menos de 30 de energia, poder 100 em vez de 85; não modifica energia do alvo.",
+   "poder_se": [
+    {
+     "se": {
+      "alvo_energia_menor": 30
+     },
+     "poder": 100
+    }
+   ]
+  },
+  "G086": {
+   "nome": "Patada Rasteira",
+   "texto": "Após causar dano reduz Velocidade do alvo em 8% por 2 ações; se o usuário estiver Paralisado, efeito dura só 1 ação mas poder aumenta para 65.",
+   "poder_se": [
+    {
+     "se": {
+      "usuario_estado": "Paralisia"
+     },
+     "poder": 65
+    }
+   ],
+   "apos_dano": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "acoes": 2,
+     "atributos": {
+      "VELOCIDADE": -8
+     },
+     "se": {
+      "nao": {
+       "usuario_estado": "Paralisia"
+      }
+     }
+    },
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "acoes": 1,
+     "atributos": {
+      "VELOCIDADE": -8
+     },
+     "se": {
+      "usuario_estado": "Paralisia"
+     }
+    }
+   ]
+  },
+  "gc016o003": {
+   "nome": "Corte de Corrente",
+   "texto": "Após pelo menos um acerto com dano, 25% de chance de reduzir Ataque Mágico do alvo em 10% por seus próximos dois turnos. Verificação uma vez ao fim da ação; não acumula consigo mesmo.",
+   "apos_dano": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "acoes": 2,
+     "atributos": {
+      "ATAQUE_MAGICO": -10
+     },
+     "chance": 0.25
+    }
+   ]
+  },
+  "rasante_ressonante": {
+   "nome": "Rasante Ressonante",
+   "texto": "Golpe físico de Ar.",
+   "falta": "a marca de alvo (defesa a 90% contra alvo marcado)"
+  },
+  "colapso_sonoro": {
+   "nome": "Colapso Sonoro",
+   "texto": "Golpe mágico de Ar. 20% de chance de causar Tontura.",
+   "falta": "a marca de alvo (poder 95 contra alvo marcado)"
+  }
+ }
+}

@@ -216,6 +216,91 @@ EFEITOS = {
                   "efeitos": [{"tipo": "confinamento", "turnos": 2}]},
 }
 
+# Golpes de ATAQUE com regra além de dano e estado (texto do banco). "poder_se": poder no lugar do nominal quando a
+# condição vale (a primeira que valer); "apos_dano": efeitos depois de pelo menos um acerto com dano, uma vez por ação,
+# com condição ("se") e chance; "ignora_bonus_defesa": fração dos bônus temporários de defesa do alvo ignorada.
+# Condições: clima, sem_clima, santuario, alvo_estado, usuario_estado, alvo_bonus, alvo_sem_bonus, velocidade
+# (maior/menor), velocidade_razao, alvo_energia_menor, alvo_usou_suporte, usuario_sofreu_dano_estado,
+# usuario_sofreu_dano_armadilha, usuario_esquivou, usuario_entrou_por_troca, nao (negação de outra condição).
+# Os que têm núcleo estruturado no banco (Prisão das Areias, Sepultamento, Lâminas de Vento, Julgamento dos Céus,
+# Impacto Blindado) são lidos direto do golpes.json pelo motor e não entram aqui.
+def energia(alvo, quanto, **se):
+    e = {"tipo": "energia", "alvo": alvo, "quanto": quanto}
+    if se:
+        e["se"] = se
+    return e
+
+
+def se(efeito, **cond):
+    return dict(efeito, se=cond)
+
+
+ATAQUES = {
+    # ---------------------------------------------------------------- Cocórak (#004)
+    "G044": {"confere": "Após dano reduz Velocidade em 15% por 2 ações",
+             "apos_dano": [se(mod("alvo", 2, VEL=-15), sem_clima="tempestade_areia"),
+                           se(mod("alvo", 1, VEL=-15, DFF=-8), clima="tempestade_areia")]},
+    "G045": {"confere": "Poder 105 em vez de 85 contra alvo com bônus positivo de Defesa Física",
+             "poder_se": [{"se": {"alvo_bonus": ATR["DFF"]}, "poder": 105}]},
+    "G087": {"confere": "Se o usuário entrou por troca voluntária neste turno, poder 90",
+             "poder_se": [{"se": {"usuario_entrou_por_troca": True}, "poder": 90}]},
+    "G046": {"confere": "se o alvo já estiver Tonto, em vez de tentar novo estado reduz sua energia em 12",
+             "apos_dano": [energia("alvo", -12, alvo_estado="Tontura")]},
+    "G047": {"confere": "Ignora 20% de bônus temporários de Defesa Física",
+             "ignora_bonus_defesa": 0.20,
+             "poder_se": [{"se": {"usuario_sofreu_dano_estado": True}, "poder": 135}]},
+    "G003": {"confere": "Se o usuário sofreu dano de armadilha desde sua última ação, poder 105",
+             "poder_se": [{"se": {"usuario_sofreu_dano_armadilha": True}, "poder": 105}]},
+    "G004": {"confere": "remove apenas o bônus mais recente",
+             "apos_dano": [{"tipo": "remove_bonus", "atributo": ATR["DFF"]}]},
+    "G005": {"confere": "ignora 30% da parcela positiva de bônus temporários de Defesa Física",
+             "ignora_bonus_defesa": 0.30,
+             "apos_dano": [energia("proprio", 10, alvo_sem_bonus=ATR["DFF"])]},
+    "gc017o003": {"confere": "25% de chance de reduzir a Velocidade do alvo em 10%",
+                  "apos_dano": [dict(mod("alvo", 2, VEL=-10), chance=0.25)]},
+    "G043": {"confere": "peso atual superior a 120%", "falta": "a regra de peso (o jogo ainda não tem peso na Rinha)"},
+    "gc020o003": {"confere": "Marca de Sutura", "falta": "a Marca de Sutura"},
+    # ---------------------------------------------------------------- dos dois (Mestre)
+    "G002": {"confere": "se o alvo já estiver Queimado, reduz sua Defesa Física em 8%",
+             "apos_dano": [se(mod("alvo", 2, DFF=-8), alvo_estado="Queimadura")]},
+    "G088": {"confere": "Após dano, reduz Defesa Física do alvo em 10% por 1 ação",
+             "apos_dano": [mod("alvo", 1, DFF=-10)]},
+    "G091": {"confere": "Reduz Ataque Físico inimigo em 15% por 2 ações",
+             "apos_dano": [mod("alvo", 2, ATF=-15)]},
+    # ---------------------------------------------------------------- Cocórion (#005)
+    "G057": {"confere": "Se a Velocidade do usuário superar a do alvo, poder 50",
+             "poder_se": [{"se": {"velocidade": "maior"}, "poder": 50}]},
+    "G058": {"confere": "Após dano reduz Defesa Física do alvo em 10% por 1 ação",
+             "apos_dano": [se(mod("alvo", 1, DFF=-10), nao={"usuario_esquivou": True}),
+                           se(mod("alvo", 1, DFF=-15), usuario_esquivou=True)]},
+    "G059": {"confere": "Se o alvo usou Suporte na última ação dele, poder 100",
+             "poder_se": [{"se": {"alvo_usou_suporte": True}, "poder": 100}],
+             "apos_dano": [energia("proprio", 5, clima="ventania", nao={"alvo_usou_suporte": True})]},
+    "G072": {"confere": "se o alvo já estiver Tonto, concede +8 de energia ao usuário",
+             "apos_dano": [energia("proprio", 8, alvo_estado="Tontura")]},
+    "G060": {"confere": "se a Velocidade do usuário for menor que a do alvo, poder 115",
+             "poder_se": [{"se": {"velocidade": "menor"}, "poder": 115}]},
+    "G061": {"confere": "pelo menos 50% mais veloz que o alvo, poder 140",
+             "poder_se": [{"se": {"velocidade_razao": 1.5}, "poder": 140}]},
+    "G071": {"confere": "Se o alvo estiver Paralisado, poder 50",
+             "poder_se": [{"se": {"alvo_estado": "Paralisia"}, "poder": 50}]},
+    "G074": {"confere": "Após dano reduz Defesa Física em 12% por 2 ações",
+             "apos_dano": [se(mod("alvo", 2, DFF=-12), nao={"santuario": "santuario_raios"}),
+                           se(mod("alvo", 1, DFF=-16), santuario="santuario_raios"),
+                           energia("proprio", 5, santuario="santuario_raios")]},
+    "G073": {"confere": "Contra alvo com menos de 30 de energia, poder 100",
+             "poder_se": [{"se": {"alvo_energia_menor": 30}, "poder": 100}]},
+    "G086": {"confere": "Após causar dano reduz Velocidade do alvo em 8% por 2 ações",
+             "poder_se": [{"se": {"usuario_estado": "Paralisia"}, "poder": 65}],
+             "apos_dano": [se(mod("alvo", 2, VEL=-8), nao={"usuario_estado": "Paralisia"}),
+                           se(mod("alvo", 1, VEL=-8), usuario_estado="Paralisia")]},
+    "gc016o003": {"confere": "25% de chance de reduzir Ataque Mágico do alvo em 10%",
+                  "apos_dano": [dict(mod("alvo", 2, ATM=-10), chance=0.25)]},
+    "rasante_ressonante": {"confere": "", "falta": "a marca de alvo (defesa a 90% contra alvo marcado)"},
+    "colapso_sonoro": {"confere": "", "falta": "a marca de alvo (poder 95 contra alvo marcado)"},
+}
+ESPECIES_ATAQUES = [4, 5]
+
 # Suportes sem descrição vigente no banco (só o registro antigo da GalolpeTeca v3, em outra escala): ficam sem efeito.
 SEM_DESCRICAO = {"G101", "G112", "G122", "G130", "G137"}
 # Já têm efeito próprio no motor da Rinha.
@@ -303,8 +388,28 @@ def main():
                    "Gerado por ferramentas/exportar_suportes.py. Não editar à mão.",
         "golpes": saida}, ensure_ascii=False, indent=1), encoding="utf-8")
 
+    # ataques com regra além de dano e estado
+    ataques = {}
+    for gid, ent in ATAQUES.items():
+        g = golpes.get(gid)
+        if g is None:
+            print(f"AVISO: {gid} não existe")
+            continue
+        texto = g.get("descricao") or ""
+        if ent["confere"] and ent["confere"] not in texto:
+            rever.append(gid)
+        a = {"nome": g["nome"], "texto": texto}
+        for k in ("poder_se", "apos_dano", "ignora_bonus_defesa", "falta"):
+            if k in ent:
+                a[k] = ent[k]
+        ataques[gid] = a
+    (DADOS / "ataques.json").write_text(json.dumps({
+        "_origem": "Regras dos golpes de ataque que o banco descreve só em texto (efeito_canonico_para_integracao), "
+                   "traduzidas golpe a golpe. Gerado por ferramentas/exportar_suportes.py. Não editar à mão.",
+        "golpes": ataques}, ensure_ascii=False, indent=1), encoding="utf-8")
+
     print(f"campos.json: {len(campos['campos'])} campos; suportes.json: {len(saida)} golpes "
-          f"({len(SEM_DESCRICAO)} sem descrição no banco)")
+          f"({len(SEM_DESCRICAO)} sem descrição no banco); ataques.json: {len(ataques)} golpes")
     if rever:
         print("REVER (o texto do banco mudou):", ", ".join(rever))
     if no_jogo:

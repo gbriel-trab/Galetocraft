@@ -42,6 +42,9 @@ final class MotorSuporte {
 
 		boolean esquivou(Combatente atk, Combatente def);
 
+		/** Número de 0 a 1 para as chances ("25% de chance de reduzir..."). */
+		double sorteio();
+
 		void nota(Nota n);
 
 		/** Há armadilha armada no lado deste combatente? */
@@ -291,6 +294,132 @@ final class MotorSuporte {
 		}
 	}
 
+	// ------------------------------------------------------------------ golpes de ataque (ataques.json + núcleo do banco)
+
+	/** A condição do golpe vale agora? Todas as chaves precisam valer (E); "nao" nega outra condição. */
+	static boolean condicao(JsonObject se, Combatente usuario, Combatente alvo, Campo campo) {
+		if (se == null)
+			return true;
+		for (Map.Entry<String, JsonElement> c : se.entrySet()) {
+			final JsonElement v = c.getValue();
+			final boolean ok = switch (c.getKey()) {
+				case "clima", "santuario" -> campo.ativo(v.getAsString());
+				case "sem_clima" -> !campo.ativo(v.getAsString());
+				case "alvo_estado" -> v.getAsString().equals(alvo.estado);
+				case "usuario_estado" -> v.getAsString().equals(usuario.estado);
+				case "alvo_bonus" -> temBonus(alvo, Atributo.valueOf(v.getAsString()));
+				case "alvo_sem_bonus" -> !temBonus(alvo, Atributo.valueOf(v.getAsString()));
+				case "velocidade" -> {
+					final int vu = usuario.atrEfetivo(Atributo.VELOCIDADE), va = alvo.atrEfetivo(Atributo.VELOCIDADE);
+					yield "maior".equals(v.getAsString()) ? vu > va : vu < va;
+				}
+				case "velocidade_razao" -> usuario.atrEfetivo(Atributo.VELOCIDADE) >= v.getAsDouble() * alvo.atrEfetivo(Atributo.VELOCIDADE);
+				case "alvo_energia_menor" -> alvo.energia < v.getAsInt();
+				case "alvo_preso" -> alvo.presoAcoes > 0;
+				case "alvo_usou_suporte" -> alvo.ultimaCategoria != null
+						&& (alvo.ultimaCategoria.startsWith("suporte") || "cura".equals(alvo.ultimaCategoria));
+				case "usuario_sofreu_dano_estado" -> usuario.sofreuDanoEstado;
+				case "usuario_sofreu_dano_armadilha" -> usuario.sofreuDanoArmadilha;
+				case "usuario_esquivou" -> usuario.esquivouDesdeAcao;
+				case "usuario_entrou_por_troca" -> usuario.entrouPorTroca;
+				case "nao" -> !condicao(v.getAsJsonObject(), usuario, alvo, campo);
+				default -> false;
+			};
+			if (!ok)
+				return false;
+		}
+		return true;
+	}
+
+	private static boolean temBonus(Combatente c, Atributo a) {
+		for (Modificador m : c.mods)
+			if (m.pct.getOrDefault(a, 0) > 0)
+				return true;
+		return false;
+	}
+
+	/**
+	 * Poder do golpe nesta execução: a regra do ataques.json que valer, ou as do núcleo do banco (Sepultamento contra
+	 * alvo preso, Julgamento dos Céus com Agilidade 1,5× a do alvo).
+	 */
+	static int poder(br.galetocraft.dados.Golpe g, Combatente usuario, Combatente alvo, Campo campo) {
+		final JsonObject atq = br.galetocraft.dados.Suportes.get().ataque(g.id());
+		if (atq != null && atq.has("poder_se"))
+			for (JsonElement el : atq.getAsJsonArray("poder_se")) {
+				final JsonObject p = el.getAsJsonObject();
+				if (condicao(p.getAsJsonObject("se"), usuario, alvo, campo))
+					return p.get("poder").getAsInt();
+			}
+		final JsonObject n = g.efeitoNucleo();
+		if (n != null) {
+			if (n.has("poder_contra_alvo_preso") && alvo.presoAcoes > 0)
+				return n.get("poder_contra_alvo_preso").getAsInt();
+			if (n.has("condicao_para_poder_maximo")) {
+				final JsonObject c = n.getAsJsonObject("condicao_para_poder_maximo");
+				if ("comparacao_velocidade_efetiva".equals(c.get("tipo").getAsString()))
+					return usuario.atrEfetivo(Atributo.VELOCIDADE) >= c.get("multiplicador_velocidade_adversario").getAsDouble()
+							* alvo.atrEfetivo(Atributo.VELOCIDADE) ? c.get("poder_quando_atendida").getAsInt()
+									: c.get("poder_quando_nao_atendida").getAsInt();
+			}
+		}
+		return g.poder();
+	}
+
+	/** Fração dos bônus temporários positivos de defesa do alvo que o golpe ignora. */
+	static double ignoraBonusDefesa(br.galetocraft.dados.Golpe g) {
+		final JsonObject atq = br.galetocraft.dados.Suportes.get().ataque(g.id());
+		return atq != null && atq.has("ignora_bonus_defesa") ? atq.get("ignora_bonus_defesa").getAsDouble() : 0;
+	}
+
+	/**
+	 * Depois de pelo menos um acerto com dano (uma vez por ação): redutores no alvo (sem nova esquiva), fôlego e
+	 * remoção de bônus, cada um com a sua condição e chance. Roda antes da tentativa de estado do golpe, para que "se o
+	 * alvo já estiver Tonto" veja o estado de antes.
+	 */
+	static void aposDano(br.galetocraft.dados.Golpe g, Combatente usuario, Combatente alvo, Contexto ctx) {
+		final JsonObject atq = br.galetocraft.dados.Suportes.get().ataque(g.id());
+		if (atq == null || !atq.has("apos_dano"))
+			return;
+		final Esquiva semEsquiva = new Esquiva();
+		semEsquiva.esquivou = false;
+		for (JsonElement el : atq.getAsJsonArray("apos_dano")) {
+			final JsonObject e = el.getAsJsonObject();
+			if (!condicao(e.has("se") ? e.getAsJsonObject("se") : null, usuario, alvo, ctx.campo()))
+				continue;
+			if (e.has("chance") && ctx.sorteio() >= e.get("chance").getAsDouble())
+				continue;
+			switch (e.get("tipo").getAsString()) {
+				case "mod" -> {
+					if (alvo.vivo() || !"alvo".equals(e.get("alvo").getAsString()))
+						mod(e, g.id(), g.nome(), usuario, alvo, ctx, semEsquiva);
+				}
+				case "energia" -> {
+					final Combatente quem = "alvo".equals(e.get("alvo").getAsString()) ? alvo : usuario;
+					final int q = e.get("quanto").getAsInt();
+					if (!quem.vivo())
+						continue;
+					final int antes = quem.energia;
+					quem.ganharEnergia(q);
+					final int mudou = Math.abs(quem.energia - antes);
+					if (mudou > 0)
+						ctx.nota(new Nota(ctx.nome(quem) + (q > 0 ? " recuperou " : " perdeu ") + mudou + " de fôlego!", quem,
+								q > 0 ? Visual.ENERGIA : Visual.DEBUFF));
+				}
+				case "remove_bonus" -> {
+					final Atributo a = Atributo.valueOf(e.get("atributo").getAsString());
+					for (int i = alvo.mods.size() - 1; i >= 0; i--)
+						if (alvo.mods.get(i).pct.getOrDefault(a, 0) > 0) {
+							final Modificador m = alvo.mods.remove(i);
+							ctx.nota(new Nota(g.nome() + " desfez o " + m.nome + " de " + ctx.nome(alvo) + "!", alvo, Visual.DEBUFF));
+							break;
+						}
+				}
+				default -> {
+				}
+			}
+		}
+	}
+
 	// ------------------------------------------------------------------ gatilhos
 
 	/** O combatente se esquivou de um golpe: dispara os efeitos "ao esquivar" (cada um uma vez). */
@@ -329,6 +458,7 @@ final class MotorSuporte {
 		if (e.has("dano")) {
 			final int dano = Math.min(entrante.hp, (int) Math.ceil(entrante.hpMax * e.get("dano").getAsDouble()));
 			entrante.hp -= dano;
+			entrante.sofreuDanoArmadilha = true;
 			ctx.nota(new Nota(nome + ": " + ctx.nome(entrante) + " perdeu " + dano + " de " + Nomes.VIGOR + " ao entrar!",
 					entrante, Visual.ARMADILHA));
 		}

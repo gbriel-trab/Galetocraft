@@ -266,10 +266,12 @@ final class Rinha {
 				executar(adv, meu(), golpeAdv, false, false, miraAdv);
 			}
 			case "troca" -> {
-				if (!trocaValida(a.indice()))
+				if (!trocaValida(a.indice())) {
+					passoFinal(); // recusa sem gastar o turno: a tela volta a aceitar escolhas
 					return;
-				if (confinadoMeu > 0) {
-					passo(meu().nome() + " está cercado e não pode trocar agora (Pátio Sem Saída)!", null);
+				}
+				if (trocaBloqueada(true) != null) {
+					passo(meu().nome() + " não pode trocar agora: " + trocaBloqueada(true) + ".", null);
 					passoFinal();
 					return;
 				}
@@ -278,15 +280,16 @@ final class Rinha {
 			}
 			case "golpe" -> {
 				final Combatente m = meu();
-				if (a.indice() < 0 || a.indice() >= m.golpes.size() || !m.podeUsar(m.golpes.get(a.indice())))
-					return;
-				final Golpe meuGolpe = m.golpes.get(a.indice());
-				if (motivo(meuGolpe, m) != null)
-					return;
 				// golpe de troca (Maré de Retirada...): a tela manda o aliado da reserva no campo da região
 				reservaEscolhida = a.regiao();
-				if (temTroca(meuGolpe) && !trocaValida(reservaEscolhida))
+				final boolean valido = a.indice() >= 0 && a.indice() < m.golpes.size() && m.podeUsar(m.golpes.get(a.indice()))
+						&& motivo(m.golpes.get(a.indice()), m) == null
+						&& (!temTroca(m.golpes.get(a.indice())) || trocaValida(reservaEscolhida));
+				if (!valido) {
+					passoFinal(); // recusa sem gastar o turno: a tela volta a aceitar escolhas
 					return;
+				}
+				final Golpe meuGolpe = m.golpes.get(a.indice());
 				final int vm = m.atrEfetivo(Atributo.VELOCIDADE), va = adv.atrEfetivo(Atributo.VELOCIDADE);
 				final boolean euPrimeiro = vm > va || (vm == va && rnd.nextBoolean());
 				if (euPrimeiro) {
@@ -343,6 +346,8 @@ final class Rinha {
 		for (Combatente c : List.of(meu(), adv))
 			if (c.enfraquecidoRodadas > 0 && --c.enfraquecidoRodadas == 0)
 				c.enfraquecido = 0;
+		meus.forEach(c -> c.entrouPorTroca = false);
+		advs.forEach(c -> c.entrouPorTroca = false);
 
 		// Pena de Ritmo: vale nas duas próximas oportunidades da equipe
 		if (penaRitmo && !penaCriadaAgora && --penaValidade <= 0) {
@@ -415,6 +420,7 @@ final class Rinha {
 			case "Queimadura" -> {
 				final int dano = Math.min(c.hp, (int) Math.ceil(c.hpMax * Regras.QUEIMADURA_POR_RODADA));
 				c.hp -= dano;
+				c.sofreuDanoEstado = dano > 0;
 				evento(meuLado, dano, "dano");
 				passo(nomeLado(c, meuLado) + " sofre com a Chamusca.", () -> {
 					particulas(ent(meuLado), ParticleTypes.FLAME, 14);
@@ -426,6 +432,7 @@ final class Rinha {
 				final double fracao = 0.1 * Math.min(3, 1 + (c.ocorrenciasVeneno - 1) / 2);
 				final int dano = Math.min(c.hp, (int) Math.ceil(c.hpMax * fracao));
 				c.hp -= dano;
+				c.sofreuDanoEstado = dano > 0;
 				evento(meuLado, dano, "dano");
 				passo(nomeLado(c, meuLado) + " sofre com o veneno.", () -> {
 					particulas(ent(meuLado), new DustParticleOptions(0x8A3FD1, 1.2f), 18);
@@ -481,8 +488,10 @@ final class Rinha {
 		if (!obrigatoria)
 			passo("Volte, " + sai.nome() + "!", null);
 		passo("Vai, " + entra.nome() + "!", () -> entMeu = GerenciadorRinhas.trocarEntidade(this, entMeu, entra));
-		if (!obrigatoria)
+		if (!obrigatoria) {
+			entra.entrouPorTroca = true;
 			dispararArmadilhas(armadilhasMeuLado, entra);
+		}
 	}
 
 	/** O adversário (Mestre) troca por vontade própria (golpe de troca). */
@@ -498,6 +507,7 @@ final class Rinha {
 		final String quem = treino != null ? treino.mestre.curto() : "O adversário";
 		passo(quem + " chama " + sai.nome() + " de volta!", null);
 		passo(quem + " manda " + entra.nome() + "!", () -> entAdv = GerenciadorRinhas.trocarEntidadeAdv(this, entAdv, entra));
+		entra.entrouPorTroca = true;
 		dispararArmadilhas(armadilhasLadoAdv, entra);
 	}
 
@@ -535,9 +545,18 @@ final class Rinha {
 			return semEfeito(g) ? "o efeito deste golpe ainda não foi definido no banco" : null;
 		final boolean meuLado = meus.contains(usuario);
 		final String b = MotorSuporte.bloqueio(sup, usuario, meuLado ? adv : meu(), campo, time(usuario));
-		if (b == null && temTroca(sup) && (meuLado ? confinadoMeu : confinadoAdv) > 0)
-			return "cercado pelo Pátio Sem Saída";
+		if (b == null && temTroca(sup))
+			return trocaBloqueada(meuLado);
 		return b;
+	}
+
+	/** Por que este lado não pode trocar por vontade própria agora (Pátio Sem Saída, Prisão das Areias), ou null. */
+	private String trocaBloqueada(boolean meuLado) {
+		if ((meuLado ? confinadoMeu : confinadoAdv) > 0)
+			return "cercado pelo Pátio Sem Saída";
+		if ((meuLado ? meu() : adv).presoAcoes > 0)
+			return "preso pela Prisão das Areias";
+		return null;
 	}
 
 	/** Golpe sem dano e sem efeito no motor (o banco não tem a descrição vigente ou o poder dele). */
@@ -672,6 +691,11 @@ final class Rinha {
 		}
 
 		@Override
+		public double sorteio() {
+			return rnd.nextDouble();
+		}
+
+		@Override
 		public void nota(MotorSuporte.Nota n) {
 			mostrar(n);
 		}
@@ -684,7 +708,7 @@ final class Rinha {
 		@Override
 		public Combatente trocarPorGolpe(Combatente usuario) {
 			if (meus.contains(usuario)) {
-				if (!trocaValida(reservaEscolhida) || confinadoMeu > 0)
+				if (!trocaValida(reservaEscolhida) || trocaBloqueada(true) != null)
 					return null;
 				trocar(reservaEscolhida, false);
 				return meu();
@@ -696,7 +720,7 @@ final class Rinha {
 				if (c != adv && c.vivo() && (melhor < 0 || c.hp / (double) c.hpMax > advs.get(melhor).hp / (double) advs.get(melhor).hpMax))
 					melhor = i;
 			}
-			if (melhor < 0 || confinadoAdv > 0)
+			if (melhor < 0 || trocaBloqueada(false) != null)
 				return null;
 			trocarAdv(melhor);
 			return adv;
@@ -873,8 +897,11 @@ final class Rinha {
 	}
 
 	private boolean esquivou(Combatente atk, Combatente def) {
-		return rnd.nextDouble() * 100 < Regras.chanceEsquiva(atk.atrEfetivo(Atributo.VELOCIDADE), def.atrEfetivo(Atributo.VELOCIDADE))
-				+ def.esquivaExtra();
+		final boolean e = rnd.nextDouble() * 100 < Regras.chanceEsquiva(atk.atrEfetivo(Atributo.VELOCIDADE),
+				def.atrEfetivo(Atributo.VELOCIDADE)) + def.esquivaExtra();
+		if (e)
+			def.esquivouDesdeAcao = true;
+		return e;
 	}
 
 	/** Dano do golpe sem Mira, Guarda nem passivas (usado pela Tontura). */
@@ -893,11 +920,20 @@ final class Rinha {
 		final boolean fisico = "fisico".equals(g.categoria());
 		final Atributo atrAtaque = g.marca("usa_defesa_fisica_em_vez_de_ataque_fisico") ? Atributo.DEFESA_FISICA
 				: fisico ? Atributo.ATAQUE_FISICO : Atributo.ATAQUE_MAGICO;
-		final int ataque = atk.atrEfetivo(atrAtaque);
-		final int defesa = def.atrEfetivo(fisico ? Atributo.DEFESA_FISICA : Atributo.DEFESA_MAGICA);
+		// Impacto Blindado usa 80% da Defesa Física como ataque (Punho da Fortaleza, 100%)
+		final double fracaoDefesa = atrAtaque == Atributo.DEFESA_FISICA ? g.numero("fracao_defesa_fisica_para_calculo_ataque", 1.0) : 1.0;
+		final int ataque = (int) Math.max(1, Math.round(atk.atrEfetivo(atrAtaque) * fracaoDefesa));
+		// Lança de Obsidiana e Quebra-Forja ignoram parte dos bônus temporários de defesa do alvo
+		final int defesa = def.atrEfetivo(fisico ? Atributo.DEFESA_FISICA : Atributo.DEFESA_MAGICA, MotorSuporte.ignoraBonusDefesa(g));
 		final int va = atk.atrEfetivo(Atributo.VELOCIDADE), vd = def.atrEfetivo(Atributo.VELOCIDADE);
 		final double mult = Regras.multiplicadorElemental(d, g.elemento(), def.especie);
-		final int acertos = rnd.nextDouble() * 100 < Regras.chanceGolpeAdicional(va, vd) ? 2 : 1;
+		boolean segundo = rnd.nextDouble() * 100 < Regras.chanceGolpeAdicional(va, vd);
+		// Lâminas de Vento: chance própria de segundo golpe, verificada à parte da Agilidade (máximo 2)
+		if (!segundo && g.marca("possui_chance_intrinseca_segundo_golpe"))
+			segundo = rnd.nextDouble() < g.numero("chance_intrinseca", 0);
+		final int acertos = segundo ? 2 : 1;
+		// poder desta execução: regra condicional do golpe (ataques.json) ou do núcleo do banco
+		final int poderBase = MotorSuporte.poder(g, atk, def, campo);
 		final int guardaDef = atkMeu ? guardaAdv : guardaJogador;
 		final boolean guardaCerta = guardaDef == mira, guardaErrada = guardaDef >= 0 && guardaDef != mira;
 		final boolean expostaAntes = def.pressao[mira] >= Regiao.EXPOSTA;
@@ -916,6 +952,7 @@ final class Rinha {
 					voltarInvestida();
 					particulas(ent(!atkMeu), ParticleTypes.CLOUD, 8);
 				});
+				def.esquivouDesdeAcao = true;
 				MotorSuporte.aoEsquivar(def, ctx);
 				break; // o primeiro golpe esquivado encerra a ação
 			}
@@ -926,7 +963,7 @@ final class Rinha {
 				});
 				break;
 			}
-			final int poder = h == 0 ? g.poder() : (int) Math.floor(g.poder() * Regras.FRACAO_SEGUNDO_GOLPE);
+			final int poder = h == 0 ? poderBase : (int) Math.floor(poderBase * Regras.FRACAO_SEGUNDO_GOLPE);
 			double dano = Regras.danoElemental(Regras.danoBasico(poder, ataque, defesa,
 					Regras.fatorNivel(d, atk.individuo.nivel())), mult);
 			final List<String> notas = new ArrayList<>();
@@ -1060,6 +1097,14 @@ final class Rinha {
 						() -> particulas(ent(atkMeu), ParticleTypes.FLAME, 10));
 			}
 		}
+		// Prisão das Areias: o alvo não troca por vontade própria nas próximas ações dele (não renova nem empilha)
+		if (g.marca("bloqueia_troca_voluntaria") && def.vivo() && def.presoAcoes == 0) {
+			def.presoAcoes = (int) g.numero("duracao_oportunidades_acao_alvo", 2);
+			passo(alvo + " ficou preso nas areias: não pode trocar por " + def.presoAcoes + " ações!",
+					() -> particulas(ent(!atkMeu), new DustParticleOptions(0xD8B26A, 1.3f), 24));
+		}
+		// regras do golpe depois do dano (redutores, fôlego...), antes da tentativa de estado
+		MotorSuporte.aposDano(g, atk, def, ctx);
 		// treino, golpe de dano: o aprendiz precisa receber um acerto válido
 		if (demonstracao(g, atkMeu) && def == treino.aprendiz) {
 			treino.demonstrado = true;
@@ -1539,7 +1584,9 @@ final class Rinha {
 			cp.add(c);
 		}
 		o.add("campo", cp);
-		o.addProperty("confinado", confinadoMeu);
+		final String bloqueio = trocaBloqueada(true);
+		if (bloqueio != null)
+			o.addProperty("trocaBloqueada", bloqueio);
 
 		final ItemStack pena = acharPena();
 		o.addProperty("temPenaCaptura", !pena.isEmpty());

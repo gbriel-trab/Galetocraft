@@ -1,0 +1,239 @@
+package br.galetocraft.teste;
+
+import java.util.List;
+import java.util.UUID;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+
+import br.galetocraft.captura.EquipeTreinador;
+import br.galetocraft.client.tela.TelaRinha;
+import br.galetocraft.dados.DadosGaletocraft;
+import br.galetocraft.galo.Individuo;
+import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
+
+/**
+ * Golpes de suporte, climas e santuários numa Rinha de verdade (só roda com GALETO_SUPORTES=1). Bando no nível 50:
+ * Cocórrego (Véu de Maré, Revide das Marés, Maré de Retirada), Pirococó (Chamado do Meio-Dia, Coração de Duas Chamas)
+ * e Esporocó, contra um Cocórak indomado. Relatório no log ("[SUPORTES]") e prints.
+ */
+@SuppressWarnings("UnstableApiUsage")
+public class SuportesTesteCliente implements FabricClientGameTest {
+	private static void log(String s) {
+		System.out.println("[SUPORTES] " + s);
+	}
+
+	@Override
+	public void runTest(ClientGameTestContext contexto) {
+		if (System.getenv("GALETO_SUPORTES") == null)
+			return;
+		contexto.runOnClient(mc -> mc.options.getSoundSourceOptionInstance(SoundSource.MASTER).set(0.0));
+		try (TestSingleplayerContext mundo = contexto.worldBuilder().create()) {
+			mundo.getClientWorld().waitForChunksRender();
+			final TestServerContext servidor = mundo.getServer();
+			servidor.runCommand("time set noon");
+			servidor.runCommand("weather clear");
+			servidor.runCommand("gamerule doMobSpawning false");
+			contexto.waitTicks(20);
+			servidor.runOnServer(s -> {
+				final ServerPlayer p = s.getPlayerList().getPlayers().get(0);
+				p.setAttached(EquipeTreinador.TIPO, new EquipeTreinador(List.of(
+						galeto(p, "cocorrego", List.of("G104", "revide_das_mares", "G027", "prisao_abissal"), List.of("G027")),
+						galeto(p, "pirococo", List.of("G011", "G119", "penas_de_brasa", "G014"), List.of("G119")),
+						galeto(p, "esporoco", List.of("G039", "G109", "G041", "jardim_da_discordia"), List.of())),
+						List.of(), true, true));
+			});
+			contexto.setScreen(() -> null);
+			contexto.waitTicks(10);
+
+			servidor.runCommand("tp @p 0 -60 -4 0 10");
+			servidor.runCommand("summon galetocraft:cocorak 0 -60 4 {Rotation:[180f,0f],NoAI:1b}");
+			contexto.waitTicks(20);
+			contexto.getInput().pressKey(br.galetocraft.client.GaletocraftClient.TECLA_LANCAR);
+			contexto.waitTicks(25);
+			if (tela(contexto) == null) {
+				log("a tela da Rinha NÃO abriu");
+				return;
+			}
+			contexto.runOnClient(mc -> ((TelaRinha) mc.screen).fecharBoasVindas());
+			esperarVez(contexto);
+			contexto.takeScreenshot("suportes_0_inicio");
+
+			// 1) Véu de Maré: bônus de DfM (efeitos ativos na janela Detalhes)
+			usar(contexto, "Véu de Maré", "suportes_1_veu");
+			contexto.runOnClient(mc -> ((TelaRinha) mc.screen).abrirDetalhes("meu"));
+			contexto.waitTicks(3);
+			contexto.takeScreenshot("suportes_1b_detalhes_efeitos");
+			contexto.runOnClient(mc -> ((TelaRinha) mc.screen).abrirDetalhes(null));
+
+			// 2) Revide das Marés: o Cocórak indomado bate e leva o dano de volta
+			usar(contexto, "Revide das Marés", "suportes_2_revide");
+
+			// 3) Maré de Retirada: escolher quem entra (Pirococó)
+			final int mare = indice(contexto, "Maré de Retirada");
+			contexto.runOnClient(mc -> ((TelaRinha) mc.screen).prepararGolpeTroca(mare));
+			contexto.waitTicks(3);
+			contexto.takeScreenshot("suportes_3a_escolher_quem_entra");
+			contexto.runOnClient(mc -> ((TelaRinha) mc.screen).enviarGolpeTroca(mare, 1));
+			depoisDoTurno(contexto, "suportes_3b_mare_de_retirada");
+
+			// 4) Coração de Duas Chamas sem Ensolarado: apagado, com o motivo
+			final int coracao = indice(contexto, "Coração de Duas Chamas");
+			contexto.runOnClient(mc -> {
+				((TelaRinha) mc.screen).abrirMenu("golpes");
+				((TelaRinha) mc.screen).destacarGolpe(coracao);
+			});
+			contexto.waitTicks(3);
+			contexto.takeScreenshot("suportes_4_golpe_exige_ensolarado");
+			log("Coração sem sol: " + golpe(contexto, "Coração de Duas Chamas"));
+			contexto.runOnClient(mc -> {
+				((TelaRinha) mc.screen).destacarGolpe(-1);
+				((TelaRinha) mc.screen).abrirMenu("principal");
+			});
+
+			// 5) Chamado do Meio-Dia: Ensolarado com o ícone e as rodadas embaixo do selo
+			usar(contexto, "Chamado do Meio-Dia", "suportes_5_ensolarado");
+			log("campo: " + estado(contexto).get("campo"));
+
+			// 6) agora o Coração pode; depois Penas de Brasa com o sol (+25%) e o recuo do Coração
+			log("Coração com sol: " + golpe(contexto, "Coração de Duas Chamas"));
+			usar(contexto, "Coração de Duas Chamas", "suportes_6_coracao");
+			usar(contexto, "Penas de Brasa", "suportes_7_penas_com_sol");
+			for (int t = 0; t < 6 && tela(contexto) != null; t++)
+				usar(contexto, "Penas de Brasa", "suportes_8_fim_" + t);
+			contexto.waitTicks(20);
+			contexto.takeScreenshot("suportes_9_fim");
+
+			// Rinha 2: ataques do Cocórak contra um Pirococó indomado
+			if (System.getenv("GALETO_ATAQUES") != null)
+				ataques(contexto, servidor);
+		}
+	}
+
+	private void ataques(ClientGameTestContext contexto, TestServerContext servidor) {
+		contexto.waitTicks(40);
+		servidor.runOnServer(s -> {
+			final ServerPlayer p = s.getPlayerList().getPlayers().get(0);
+			p.setAttached(EquipeTreinador.TIPO, new EquipeTreinador(List.of(
+					galeto(p, "cocorak", List.of("prisao_das_areias", "sepultamento_do_deserto", "G045", "G044"), List.of()),
+					galeto(p, "cocorion", List.of("julgamento_dos_ceus", "laminas_de_vento", "G061", "G057"), List.of())),
+					List.of(), true, true));
+		});
+		servidor.runCommand("kill @e[type=!player]");
+		servidor.runCommand("tp @p 0 -60 -4 0 10");
+		servidor.runCommand("summon galetocraft:pirococo 0 -60 4 {Rotation:[180f,0f],NoAI:1b}");
+		contexto.waitTicks(20);
+		contexto.getInput().pressKey(br.galetocraft.client.GaletocraftClient.TECLA_LANCAR);
+		contexto.waitTicks(25);
+		if (tela(contexto) == null) {
+			log("ataques: a tela da Rinha NÃO abriu");
+			return;
+		}
+		contexto.runOnClient(mc -> ((TelaRinha) mc.screen).fecharBoasVindas());
+		esperarVez(contexto);
+		usar(contexto, "Prisão das Areias", "ataques_1_prisao");
+		contexto.runOnClient(mc -> {
+			if (mc.screen instanceof TelaRinha t)
+				t.abrirDetalhes("adv");
+		});
+		contexto.waitTicks(3);
+		contexto.takeScreenshot("ataques_1b_adversario_preso");
+		contexto.runOnClient(mc -> {
+			if (mc.screen instanceof TelaRinha t)
+				t.abrirDetalhes(null);
+		});
+		usar(contexto, "Sepultamento do Deserto", "ataques_2_sepultamento");
+		for (int t = 0; t < 6 && tela(contexto) != null; t++)
+			usar(contexto, "Cabeçada de Basalto", "ataques_3_fim_" + t);
+		contexto.waitTicks(20);
+		contexto.takeScreenshot("ataques_9_fim");
+	}
+
+	private static EquipeTreinador.Guardado galeto(ServerPlayer p, String especie, List<String> golpes, List<String> mestre) {
+		final Individuo ind = Individuo.novo(DadosGaletocraft.get().especie(especie), p.getRandom(), 50);
+		mestre.forEach(ind::aprenderComMestre);
+		ind.escolherGolpes(golpes);
+		return new EquipeTreinador.Guardado(UUID.randomUUID(), especie, ind);
+	}
+
+	private static TelaRinha tela(ClientGameTestContext c) {
+		return c.computeOnClient(mc -> mc.screen instanceof TelaRinha t ? t : null);
+	}
+
+	private static JsonObject estado(ClientGameTestContext c) {
+		return c.computeOnClient(mc -> mc.screen instanceof TelaRinha t ? t.estado().deepCopy() : new JsonObject());
+	}
+
+	private static int indice(ClientGameTestContext c, String nome) {
+		final JsonArray gs = estado(c).getAsJsonArray("golpes");
+		for (int i = 0; gs != null && i < gs.size(); i++)
+			if (gs.get(i).getAsJsonObject().get("nome").getAsString().equals(nome))
+				return i;
+		log("golpe não equipado: " + nome);
+		return -1;
+	}
+
+	private static String golpe(ClientGameTestContext c, String nome) {
+		final int i = indice(c, nome);
+		return i < 0 ? "-" : estado(c).getAsJsonArray("golpes").get(i).toString();
+	}
+
+	private static void esperarVez(ClientGameTestContext c) {
+		for (int i = 0; i < 600; i++) {
+			final Boolean pronto = c.computeOnClient(mc -> !(mc.screen instanceof TelaRinha t) || !t.aguardando());
+			if (pronto)
+				return;
+			c.waitTick();
+		}
+	}
+
+	/** Usa o golpe pelo nome (mirando o Tronco), espera o turno e tira print. */
+	private static void usar(ClientGameTestContext c, String nome, String print) {
+		esperarVez(c);
+		if (tela(c) == null)
+			return;
+		int i = indice(c, nome);
+		if (i < 0)
+			return;
+		// sem fôlego (ou sem a condição): usa a Concentração neste turno
+		if (!estado(c).getAsJsonArray("golpes").get(i).getAsJsonObject().get("pode").getAsBoolean()) {
+			log(nome + " indisponível agora; usa Concentração");
+			i = indice(c, "Concentração");
+		}
+		final int escolhido = i;
+		c.runOnClient(mc -> {
+			final TelaRinha tr = (TelaRinha) mc.screen;
+			final JsonObject e = tr.estado();
+			if (e.get("trocaObrigatoria").getAsBoolean()) {
+				final JsonArray eq = e.getAsJsonArray("equipe");
+				for (int k = 0; k < eq.size(); k++)
+					if (eq.get(k).getAsJsonObject().get("hp").getAsInt() > 0 && !eq.get(k).getAsJsonObject().get("ativo").getAsBoolean()) {
+						tr.enviar("troca", k);
+						return;
+					}
+			}
+			tr.definirGuardaEMira(-1, br.galetocraft.rinha.Regiao.TRONCO.ordinal());
+			tr.enviar("golpe", escolhido);
+		});
+		depoisDoTurno(c, print);
+	}
+
+	private static void depoisDoTurno(ClientGameTestContext c, String print) {
+		c.waitTicks(30);
+		esperarVez(c);
+		if (tela(c) == null) {
+			log(print + ": a Rinha acabou");
+			return;
+		}
+		final JsonObject e = estado(c);
+		log(print + ": " + e.getAsJsonArray("log") + " | campo " + e.get("campo") + " | meus efeitos "
+				+ e.getAsJsonObject("meu").get("efeitos") + " | Vigor " + e.getAsJsonObject("meu").get("hp") + " x adv "
+				+ e.getAsJsonObject("adv").get("hp"));
+		c.takeScreenshot(print);
+	}
+}

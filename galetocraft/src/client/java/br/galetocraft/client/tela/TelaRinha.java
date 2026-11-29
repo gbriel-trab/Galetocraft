@@ -161,8 +161,14 @@ public class TelaRinha extends TelaBase {
 		penaModo = 0;
 	}
 
-	/** Golpe de troca: manda o golpe e, no campo da região, o aliado da reserva que entra. */
-	private void enviarGolpeTroca(int golpe, int reserva) {
+	/** Para o teste automático: abre a escolha de quem entra com um golpe de troca. */
+	public void prepararGolpeTroca(int golpe) {
+		golpeTroca = golpe;
+		menu = "galetos";
+	}
+
+	/** Golpe de troca: manda o golpe e, no campo da região, o aliado da reserva que entra (também usado pelo teste). */
+	public void enviarGolpeTroca(int golpe, int reserva) {
 		if (aguardando())
 			return;
 		aguardando = true;
@@ -858,7 +864,8 @@ public class TelaRinha extends TelaBase {
 		final boolean obrigatoria = estado.get("trocaObrigatoria").getAsBoolean();
 		// golpe de troca: aqui se escolhe quem entra; Pátio Sem Saída: troca voluntária bloqueada
 		final boolean viaGolpe = golpeTroca >= 0 && !obrigatoria;
-		final boolean cercado = !obrigatoria && estado.has("confinado") && estado.get("confinado").getAsInt() > 0;
+		final boolean cercado = !obrigatoria && estado.has("trocaBloqueada");
+		final String motivoBloqueio = cercado ? estado.get("trocaBloqueada").getAsString() : "";
 		final int bw = (w - 3) / 2, bh = (h - 3) / 2;
 		for (int i = 0; i < 4; i++) {
 			final int bx = x + (i % 2) * (bw + 3), by = y + (i / 2) * (bh + 3);
@@ -898,7 +905,7 @@ public class TelaRinha extends TelaBase {
 					? estado.getAsJsonArray("golpes").get(golpeTroca).getAsJsonObject().get("nome").getAsString() : "";
 			dica(g, mx, my, bx, by, bw, bh, m.get("nome").getAsString() + " · Nv " + m.get("nivel").getAsInt(),
 					ativo ? "Já está em campo." : !vivo ? "Derrotado."
-							: cercado ? "Cercado pelo Pátio Sem Saída: não dá para trocar agora."
+							: cercado ? "Não dá para trocar agora: " + motivoBloqueio + "."
 							: Nomes.VIGOR + " " + m.get("hp").getAsInt() + " / " + m.get("hpMax").getAsInt()
 									+ (viaGolpe ? ". Entra com " + nomeGolpe + "." : ". Trocar gasta o turno."));
 			final int k = i;

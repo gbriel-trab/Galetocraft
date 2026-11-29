@@ -20,6 +20,8 @@ import com.google.gson.JsonParser;
 public final class Suportes {
 	private static Suportes instancia;
 	private final Map<String, JsonObject> golpes = new LinkedHashMap<>();
+	/** Regras extras dos golpes de ataque ({@code ataques.json}): poder condicional, efeitos depois do dano. */
+	private final Map<String, JsonObject> ataques = new LinkedHashMap<>();
 
 	public static synchronized Suportes get() {
 		if (instancia == null)
@@ -28,20 +30,30 @@ public final class Suportes {
 	}
 
 	private Suportes() {
-		try (InputStream in = Suportes.class.getResourceAsStream("/galetocraft_dados/suportes.json")) {
+		ler("suportes.json", golpes);
+		ler("ataques.json", ataques);
+	}
+
+	private static void ler(String arquivo, Map<String, JsonObject> destino) {
+		try (InputStream in = Suportes.class.getResourceAsStream("/galetocraft_dados/" + arquivo)) {
 			if (in == null)
-				throw new IllegalStateException("galetocraft_dados/suportes.json não encontrado");
+				throw new IllegalStateException("galetocraft_dados/" + arquivo + " não encontrado");
 			final JsonObject raiz = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
 			for (Map.Entry<String, JsonElement> e : raiz.getAsJsonObject("golpes").entrySet())
-				golpes.put(e.getKey(), e.getValue().getAsJsonObject());
+				destino.put(e.getKey(), e.getValue().getAsJsonObject());
 		} catch (java.io.IOException ex) {
-			throw new IllegalStateException("erro lendo suportes.json", ex);
+			throw new IllegalStateException("erro lendo " + arquivo, ex);
 		}
 	}
 
 	/** O efeito do golpe, ou null se ele não tiver efeito de suporte estruturado. */
 	public JsonObject efeito(String golpeId) {
 		return golpes.get(golpeId);
+	}
+
+	/** As regras extras do golpe de ataque, ou null. */
+	public JsonObject ataque(String golpeId) {
+		return ataques.get(golpeId);
 	}
 
 	public Map<String, JsonObject> todos() {

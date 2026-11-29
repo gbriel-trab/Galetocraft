@@ -13,7 +13,11 @@
   "esporos_venenosos": "Nuvem de esporos: golpe mágico de Planta. 70% de chance de causar Envenenamento.",
   "polen_revigorante": "Cura 25% do HP máximo de quem usa.",
   "jardim_da_discordia": "Espalha um jardim tóxico: 30% de chance de Envenenar o alvo e reduz os ataques dele em 20% por 3 ações (acumula até 3 vezes). Também invoca o Santuário das Raízes por 4 rodadas.",
-  "sepultamento_do_deserto": "Golpe físico de Terra. Também invoca Tempestade de Areia por 4 rodadas (golpes de Terra +25%, de Ar −25%)."
+  "sepultamento_do_deserto": "Golpe físico de Terra, o mais forte do Cocórak: poder 240 contra alvo preso pela Prisão das Areias. Também invoca Tempestade de Areia por 4 rodadas (golpes de Terra +25%, de Ar −25%).",
+  "prisao_das_areias": "Golpe físico de Terra que prende o alvo nas areias: ele não pode trocar por vontade própria nas 2 próximas ações. Contra alvo preso, o Sepultamento do Deserto fica mais forte.",
+  "laminas_de_vento": "Golpe físico de Ar com 25% de chance própria de acertar duas vezes, além da chance normal pela Agilidade.",
+  "julgamento_dos_ceus": "Golpe físico de Ar, o mais forte do Cocórion: poder 200 se ele tiver pelo menos 1,5× a Agilidade do alvo; senão, 160.",
+  "impacto_blindado": "Golpe físico de Terra que usa 80% da Defesa Física no lugar do Ataque Físico."
  },
  "passivas": {
   "1": "Uma vez por Rinha, ao ser derrotado, o Pirococó renasce com 15% do HP, sem estados negativos, e ganha +20% de Ataque Mágico por 3 ações.",

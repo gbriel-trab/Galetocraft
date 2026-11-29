@@ -279,6 +279,22 @@ Antes, todo golpe sem dano gastava fôlego e não fazia nada. Agora os 61 suport
 
 **Sem efeito, porque o banco não tem descrição vigente:** Instinto de Briga, Coroa de Aguaceiro, Maré Entorpecente, Neblina de Contrafoco e Lama de Passagem. Só há o registro antigo da GalolpeTeca v3, em outra escala.
 
+**Golpes de ataque com regra própria** (29/11, Cocórak e Cocórion):
+- **Do núcleo estruturado do banco:**
+  - Prisão das Areias prende o alvo: ele não troca por vontade própria nas 2 ações seguintes, sem renovar nem empilhar.
+  - Sepultamento do Deserto tem poder 240 contra alvo preso.
+  - Lâminas de Vento têm 25% de chance própria de segundo golpe.
+  - Julgamento dos Céus tem poder 200 com 1,5× a Agilidade do alvo.
+  - Impacto Blindado usa 80% da Defesa Física como ataque.
+- **Dos textos do banco** (tabela `ATAQUES` em `ferramentas/exportar_suportes.py` → `galetocraft_dados/ataques.json`, conferida como os suportes):
+  - poder condicional: Cabeçada de Basalto, Asa Riscante, Rasgo de Altitude, Queda do Falcão, Bicada Elétrica, Investida do Dínamo, Patada Rasteira, Lança de Obsidiana, Galope de Carvão e Choque de Ombros;
+  - redutores no alvo depois do dano: Marreta de Barro, Giro de Esporas, Quebra-Postura, Pluma de Corte, Cascata de Centelhas, Espora Incandescente e os de 25% de chance;
+  - fôlego: Pisão Sísmico, Espora de Cobre, Bicada Turbilhão e Quebra-Forja;
+  - Garra Vulcânica desfaz o bônus de Defesa Física mais recente;
+  - Lança de Obsidiana e Quebra-Forja ignoram parte dos bônus de defesa.
+- **Faltam:** peso (Chute de Cascalho), marcas de alvo (Rasante Ressonante, Colapso Sonoro) e a Marca de Sutura (Costura Tectônica).
+- **Os outros 3 galetos** também têm golpes de ataque com regra própria (Sopro de Cinzas sob Chuva, Néctar Corrosivo, Cauda de Ressaca...), que ainda funcionam como golpes comuns. Entram na mesma tabela.
+
 **Pontos do banco para o dono conferir:**
 - **Custo de fôlego:** a regra de invocação de 09/11 diz Prisão Abissal 50, Jardim da Discórdia 65 e Sepultamento do Deserto 80. As tabelas de golpes (`moves` e `current_moves`) dizem 75, 80 e 100, e o jogo usa estas.
 - **Cerco das Pinças:** golpe de Terra que o Cocórak aprende com Mestre; é físico, mas está sem poder no banco.

@@ -49,6 +49,12 @@ final class Combatente {
 	int enfraquecido, enfraquecidoRodadas;
 	/** Categoria do último golpe executado ("fisico", "magico", "suporte"...), para Rugido de Sufoco. */
 	String ultimaCategoria;
+	/** Prisão das Areias: oportunidades de ação em que não pode trocar por vontade própria. */
+	int presoAcoes;
+	/** "Desde a última ação": sofreu dano de estado, de armadilha, esquivou de um golpe. */
+	boolean sofreuDanoEstado, sofreuDanoArmadilha, esquivouDesdeAcao;
+	/** Entrou em campo por troca voluntária nesta rodada. */
+	boolean entrouPorTroca;
 	/** Soma máxima dos bônus e redutores de suporte num mesmo atributo (provisório: o banco não define o teto). */
 	static final int TETO_BONUS = 100, PISO_REDUCAO = -60;
 
@@ -104,6 +110,14 @@ final class Combatente {
 	 * bônus e redutores dos golpes de suporte e o bônus de defesa do clima.
 	 */
 	int atrEfetivo(Atributo a) {
+		return atrEfetivo(a, 0);
+	}
+
+	/**
+	 * Atributo efetivo ignorando esta fração dos bônus temporários positivos (Lança de Obsidiana ignora 20% dos bônus
+	 * de Defesa Física do alvo).
+	 */
+	int atrEfetivo(Atributo a, double ignoraBonus) {
 		double v = atr(a);
 		final boolean ataque = a == Atributo.ATAQUE_FISICO || a == Atributo.ATAQUE_MAGICO;
 		if (ataque && "Queimadura".equals(estado))
@@ -113,9 +127,11 @@ final class Combatente {
 		if (ataque && !discordia.isEmpty())
 			v *= Math.max(0.4, 1 - 0.2 * discordia.size());
 		// golpes de suporte: os de fontes diferentes somam (o mesmo golpe renova, não acumula)
-		int soma = 0;
-		for (Modificador m : mods)
-			soma += m.pct.getOrDefault(a, 0);
+		double soma = 0;
+		for (Modificador m : mods) {
+			final int p = m.pct.getOrDefault(a, 0);
+			soma += p > 0 ? p * (1 - ignoraBonus) : p;
+		}
 		if (soma != 0)
 			v *= 1 + Math.max(PISO_REDUCAO, Math.min(TETO_BONUS, soma)) / 100.0;
 		// campo: Ventania dá +10% DfM aos galetos de Ar; Tempestade de Areia, +10% DfF aos de Terra
@@ -133,6 +149,11 @@ final class Combatente {
 	void contarAcao() {
 		if (bonusAtmAcoes > 0)
 			bonusAtmAcoes--;
+		if (presoAcoes > 0)
+			presoAcoes--;
+		sofreuDanoEstado = false;
+		sofreuDanoArmadilha = false;
+		esquivouDesdeAcao = false;
 		discordia.replaceAll(n -> n - 1);
 		discordia.removeIf(n -> n <= 0);
 		mods.removeIf(m -> {
@@ -193,6 +214,7 @@ final class Combatente {
 		protecoes.clear();
 		enfraquecido = 0;
 		enfraquecidoRodadas = 0;
+		presoAcoes = 0;
 		// troca: mantém metade da pressão e perde a ruptura e o golpe final
 		for (int i = 0; i < pressao.length; i++)
 			pressao[i] = (int) Math.floor(pressao[i] * Regiao.PRESSAO_MANTIDA_NA_TROCA);
@@ -244,6 +266,8 @@ final class Combatente {
 			l.add(p.texto());
 		if (enfraquecido > 0)
 			l.add("Próximo ataque −" + enfraquecido + "% de dano");
+		if (presoAcoes > 0)
+			l.add("Preso nas areias: não troca · " + presoAcoes + (presoAcoes == 1 ? " ação" : " ações"));
 		if (bonusLeitura)
 			l.add("Leitura Perfeita");
 		return l;
