@@ -176,8 +176,16 @@ final class MotorSuporte {
 			m.protegeAfogamento = e.get("protege_afogamento").getAsInt();
 		if (e.has("ignora_reducao_sob") && ctx.campo().ativo(e.get("ignora_reducao_sob").getAsString()))
 			m.ignoraReducao = true;
+		if (e.has("ignora_reducao_de")) {
+			m.ignoraReducao = true;
+			m.ignoraAtr = Atributo.valueOf(e.get("ignora_reducao_de").getAsString());
+		}
 		m.recemCriado = quem == usuario && !(e.has("conta_ativacao") && e.get("conta_ativacao").getAsBoolean());
-		if (quem.aplicarMod(m))
+		if (m.vazio() && m.ignoraReducao) {
+			quem.aplicarMod(m);
+			ctx.nota(new Nota(ctx.nome(quem) + " fica firme: ignora a próxima redução"
+					+ (m.ignoraAtr == null ? "" : " de " + nomeAtributo(m.ignoraAtr)) + ".", quem, Visual.PROTECAO));
+		} else if (quem.aplicarMod(m))
 			ctx.nota(new Nota(descrever(ctx.nome(quem), m), quem, m.reducao() && !temBonus(m) ? Visual.DEBUFF : Visual.BUFF));
 		else
 			ctx.nota(new Nota(ctx.nome(quem) + " ignorou a redução!", quem, Visual.PROTECAO));
@@ -247,6 +255,8 @@ final class MotorSuporte {
 		if (e.has("abaixo_de") && quem.hp < quem.hpMax * e.get("abaixo_de").getAsDouble())
 			f += e.get("bonus_abaixo").getAsDouble();
 		curar(quem, f, ctx);
+		if (quem != usuario && !ctx.emCampo(quem))
+			usuario.curouReservaPendente = true; // Espiral de Clorofila fica mais forte na próxima ação
 		if (e.has("cura_usuario_se_outro") && quem != usuario
 				&& (!e.has("cura_usuario_sob") || ctx.campo().ativo(e.get("cura_usuario_sob").getAsString())))
 			curar(usuario, e.get("cura_usuario_se_outro").getAsDouble(), ctx);
@@ -315,6 +325,14 @@ final class MotorSuporte {
 				}
 				case "velocidade_razao" -> usuario.atrEfetivo(Atributo.VELOCIDADE) >= v.getAsDouble() * alvo.atrEfetivo(Atributo.VELOCIDADE);
 				case "alvo_energia_menor" -> alvo.energia < v.getAsInt();
+				case "alvo_energia_maior" -> alvo.energia > v.getAsInt();
+				case "usuario_energia_menor" -> usuario.energia < v.getAsInt();
+				case "alvo_protegido" -> !alvo.protecoes.isEmpty();
+				case "usuario_bonus" -> temBonus(usuario, Atributo.valueOf(v.getAsString()));
+				case "alvo_reducao" -> temReducao(alvo, Atributo.valueOf(v.getAsString()));
+				case "usuario_curado" -> usuario.curadoDesdeAcao;
+				case "usuario_curou_reserva" -> usuario.curouReserva;
+				case "alvo_entrou_por_troca" -> alvo.entrouPorTroca;
 				case "alvo_preso" -> alvo.presoAcoes > 0;
 				case "alvo_usou_suporte" -> alvo.ultimaCategoria != null
 						&& (alvo.ultimaCategoria.startsWith("suporte") || "cura".equals(alvo.ultimaCategoria));
@@ -338,6 +356,78 @@ final class MotorSuporte {
 		return false;
 	}
 
+	/** O atributo está reduzido por um redutor temporário (de suporte ou do Jardim da Discórdia)? */
+	private static boolean temReducao(Combatente c, Atributo a) {
+		for (Modificador m : c.mods)
+			if (m.pct.getOrDefault(a, 0) < 0)
+				return true;
+		return !c.discordia.isEmpty() && (a == Atributo.ATAQUE_FISICO || a == Atributo.ATAQUE_MAGICO);
+	}
+
+	/** Base do segundo acerto: o poder nominal quando a regra vale só no primeiro (Arrebento de Raiz-Pedra). */
+	static int poderSegundoAcerto(br.galetocraft.dados.Golpe g, Combatente usuario, Combatente alvo, Campo campo) {
+		final JsonObject atq = br.galetocraft.dados.Suportes.get().ataque(g.id());
+		if (atq != null && atq.has("poder_se"))
+			for (JsonElement el : atq.getAsJsonArray("poder_se")) {
+				final JsonObject p = el.getAsJsonObject();
+				if (condicao(p.getAsJsonObject("se"), usuario, alvo, campo))
+					return p.has("so_primeiro") && p.get("so_primeiro").getAsBoolean() ? g.poder() : p.get("poder").getAsInt();
+			}
+		return poder(g, usuario, alvo, campo);
+	}
+
+	/**
+	 * Dano extra em % decidido no começo da ação: [0] em todos os acertos, [1] só no primeiro (Floração da Fornalha:
+	 * +12% contra alvo envenenado; Arrasto Magmático, pelo núcleo do banco: +20% contra alvo queimado).
+	 */
+	static double[] danoExtra(br.galetocraft.dados.Golpe g, Combatente usuario, Combatente alvo, Campo campo) {
+		final double[] extra = new double[2];
+		final JsonObject atq = br.galetocraft.dados.Suportes.get().ataque(g.id());
+		if (atq != null && atq.has("dano_extra"))
+			for (JsonElement el : atq.getAsJsonArray("dano_extra")) {
+				final JsonObject d = el.getAsJsonObject();
+				if (condicao(d.has("se") ? d.getAsJsonObject("se") : null, usuario, alvo, campo))
+					extra[d.has("so_primeiro") && d.get("so_primeiro").getAsBoolean() ? 1 : 0] += d.get("pct").getAsDouble();
+			}
+		final JsonObject n = g.efeitoNucleo();
+		if (n != null && n.has("bonus_dano_se_queimado") && n.get("bonus_dano_se_queimado").isJsonPrimitive()
+				&& "Queimadura".equals(alvo.estado))
+			extra[0] += n.get("bonus_dano_se_queimado").getAsDouble() * 100;
+		return extra;
+	}
+
+	/** O estado que o golpe tenta aplicar e a chance, com as regras do golpe (Sopro de Cinzas não queima sob Chuva). */
+	record EstadoGolpe(String estado, double chance) {}
+
+	static EstadoGolpe estadoDoGolpe(br.galetocraft.dados.Golpe g, Combatente usuario, Combatente alvo, Campo campo) {
+		String estado = g.estado();
+		double chance = g.chanceEstado() == null ? 0 : g.chanceEstado();
+		final JsonObject atq = br.galetocraft.dados.Suportes.get().ataque(g.id());
+		if (atq != null && atq.has("estado_regras"))
+			for (JsonElement el : atq.getAsJsonArray("estado_regras")) {
+				final JsonObject r = el.getAsJsonObject();
+				if (condicao(r.has("se") ? r.getAsJsonObject("se") : null, usuario, alvo, campo)) {
+					if (r.has("estado"))
+						estado = r.get("estado").getAsString();
+					chance = r.get("chance").getAsDouble();
+					break;
+				}
+			}
+		return estado == null || chance <= 0 ? null : new EstadoGolpe(estado, chance);
+	}
+
+	/** Efeitos que valem ao fim da ação, mesmo se o golpe errar (Manto de Cinza Viva cria uma proteção). */
+	static void aposAcao(br.galetocraft.dados.Golpe g, Combatente usuario, Combatente alvo, Contexto ctx) {
+		final JsonObject atq = br.galetocraft.dados.Suportes.get().ataque(g.id());
+		if (atq == null || !atq.has("apos_acao") || !usuario.vivo())
+			return;
+		for (JsonElement el : atq.getAsJsonArray("apos_acao")) {
+			final JsonObject e = el.getAsJsonObject();
+			if ("protecao".equals(e.get("tipo").getAsString()))
+				protecao(e, g.id(), g.nome(), usuario, ctx);
+		}
+	}
+
 	/**
 	 * Poder do golpe nesta execução: a regra do ataques.json que valer, ou as do núcleo do banco (Sepultamento contra
 	 * alvo preso, Julgamento dos Céus com Agilidade 1,5× a do alvo).
@@ -354,6 +444,9 @@ final class MotorSuporte {
 		if (n != null) {
 			if (n.has("poder_contra_alvo_preso") && alvo.presoAcoes > 0)
 				return n.get("poder_contra_alvo_preso").getAsInt();
+			// Estalo das Brânquias: poder maior se recebeu cura desde a última ação
+			if (n.has("bonus_poder_se_recuperou_hp_desde_ultima_acao") && usuario.curadoDesdeAcao)
+				return n.get("bonus_poder_se_recuperou_hp_desde_ultima_acao").getAsInt();
 			if (n.has("condicao_para_poder_maximo")) {
 				final JsonObject c = n.getAsJsonObject("condicao_para_poder_maximo");
 				if ("comparacao_velocidade_efetiva".equals(c.get("tipo").getAsString()))
@@ -382,10 +475,14 @@ final class MotorSuporte {
 			return;
 		final Esquiva semEsquiva = new Esquiva();
 		semEsquiva.esquivou = false;
+		// as condições são todas vistas antes de aplicar qualquer efeito (Néctar Corrosivo: remove o bônus OU reduz)
+		final List<JsonObject> valem = new ArrayList<>();
 		for (JsonElement el : atq.getAsJsonArray("apos_dano")) {
 			final JsonObject e = el.getAsJsonObject();
-			if (!condicao(e.has("se") ? e.getAsJsonObject("se") : null, usuario, alvo, ctx.campo()))
-				continue;
+			if (condicao(e.has("se") ? e.getAsJsonObject("se") : null, usuario, alvo, ctx.campo()))
+				valem.add(e);
+		}
+		for (JsonObject e : valem) {
 			if (e.has("chance") && ctx.sorteio() >= e.get("chance").getAsDouble())
 				continue;
 			switch (e.get("tipo").getAsString()) {
@@ -411,6 +508,20 @@ final class MotorSuporte {
 						if (alvo.mods.get(i).pct.getOrDefault(a, 0) > 0) {
 							final Modificador m = alvo.mods.remove(i);
 							ctx.nota(new Nota(g.nome() + " desfez o " + m.nome + " de " + ctx.nome(alvo) + "!", alvo, Visual.DEBUFF));
+							break;
+						}
+				}
+				// Chuva de Folhas-Lança: passa um redutor que estava no usuário para o alvo, sem duplicar
+				case "transfere_reducao" -> {
+					final Atributo a = Atributo.valueOf(e.get("atributo").getAsString());
+					for (Modificador m : new ArrayList<>(usuario.mods))
+						if (m.pct.getOrDefault(a, 0) < 0 && alvo.vivo()) {
+							usuario.mods.remove(m);
+							final Modificador passa = new Modificador(m.fonte, m.nome, m.permanente ? 0 : m.acoes);
+							passa.pct.put(a, m.pct.get(a));
+							if (alvo.aplicarMod(passa))
+								ctx.nota(new Nota(g.nome() + " passou a redução de " + nomeAtributo(a) + " de " + ctx.nome(usuario)
+										+ " para " + ctx.nome(alvo) + "!", alvo, Visual.DEBUFF));
 							break;
 						}
 				}

@@ -417,6 +417,629 @@
    "nome": "Colapso Sonoro",
    "texto": "Golpe mágico de Ar. 20% de chance de causar Tontura.",
    "falta": "a marca de alvo (poder 95 contra alvo marcado)"
+  },
+  "G006": {
+   "nome": "Faísca de Terreiro",
+   "texto": "Se Ensolarado estiver ativo, o projétil básico tem 15% de chance de reduzir Ataque Mágico do alvo em 8% por 1 ação; caso contrário, dano normal.",
+   "apos_dano": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "acoes": 1,
+     "atributos": {
+      "ATAQUE_MAGICO": -8
+     },
+     "se": {
+      "clima": "ensolarado"
+     },
+     "chance": 0.15
+    }
+   ]
+  },
+  "G007": {
+   "nome": "Sopro de Cinzas",
+   "texto": "Acertar inimigo sob Chuva causa poder 80 em vez de 65; se não chover, 20% de chance de Queimadura após dano.",
+   "poder_se": [
+    {
+     "se": {
+      "clima": "chuva"
+     },
+     "poder": 80
+    }
+   ],
+   "estado_regras": [
+    {
+     "se": {
+      "clima": "chuva"
+     },
+     "chance": 0
+    }
+   ]
+  },
+  "G063": {
+   "nome": "Assobio Rasante",
+   "texto": "Após causar dano reduz Ataque Mágico em 8% por 2 ações; se o alvo estiver sob uma proteção de Suporte, a redução é de 12% por apenas 1 ação.",
+   "apos_dano": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "acoes": 2,
+     "atributos": {
+      "ATAQUE_MAGICO": -8
+     },
+     "se": {
+      "nao": {
+       "alvo_protegido": true
+      }
+     }
+    },
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "acoes": 1,
+     "atributos": {
+      "ATAQUE_MAGICO": -12
+     },
+     "se": {
+      "alvo_protegido": true
+     }
+    }
+   ]
+  },
+  "G009": {
+   "nome": "Coração de Fornalha",
+   "texto": "Após causar dano, se o usuário tiver menos de 50 de energia, recebe +10% de Defesa Mágica até sua próxima ação; não acumula.",
+   "apos_dano": [
+    {
+     "tipo": "mod",
+     "alvo": "proprio",
+     "acoes": 1,
+     "atributos": {
+      "DEFESA_MAGICA": 10
+     },
+     "se": {
+      "usuario_energia_menor": 50
+     }
+    }
+   ]
+  },
+  "G093": {
+   "nome": "Grito Harmônico",
+   "texto": "Após causar dano reduz Ataque Mágico em 12% por 1 ação; se Ventania estiver ativa, a redução passa para 8% por 2 ações.",
+   "apos_dano": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "acoes": 1,
+     "atributos": {
+      "ATAQUE_MAGICO": -12
+     },
+     "se": {
+      "sem_clima": "ventania"
+     }
+    },
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "acoes": 2,
+     "atributos": {
+      "ATAQUE_MAGICO": -8
+     },
+     "se": {
+      "clima": "ventania"
+     }
+    }
+   ]
+  },
+  "G010": {
+   "nome": "Estouro de Magma",
+   "texto": "Se Ensolarado estiver ativo, tem 25% de chance de Queimadura; sem Ensolarado, caso cause dano, reduz a energia do alvo em 10, uma vez por ação.",
+   "apos_dano": [
+    {
+     "tipo": "energia",
+     "alvo": "alvo",
+     "quanto": -10,
+     "se": {
+      "sem_clima": "ensolarado"
+     }
+    }
+   ],
+   "estado_regras": [
+    {
+     "se": {
+      "clima": "ensolarado"
+     },
+     "chance": 0.25
+    },
+    {
+     "chance": 0
+    }
+   ]
+  },
+  "G008": {
+   "nome": "Rosácea de Fagulhas",
+   "texto": "Se o alvo tiver bônus positivo de Ataque Mágico, reduz esse bônus pela metade durante o cálculo do dano deste golpe; não remove o bônus depois.",
+   "falta": "o texto fala do Ataque Mágico do alvo, que não entra no dano que ele recebe (conferir no banco)"
+  },
+  "G076": {
+   "nome": "Arco de Faísca",
+   "texto": "Sob Santuário dos Raios, ataque básico tem poder 50 em vez de 40; não cria segundo golpe.",
+   "poder_se": [
+    {
+     "se": {
+      "santuario": "santuario_raios"
+     },
+     "poder": 50
+    }
+   ]
+  },
+  "G092": {
+   "nome": "Eco do Cocoricó",
+   "texto": "Se o alvo estiver Tonto, poder 50 em vez de 40; caso contrário é onda mágica básica sem status.",
+   "poder_se": [
+    {
+     "se": {
+      "alvo_estado": "Tontura"
+     },
+     "poder": 50
+    }
+   ]
+  },
+  "G064": {
+   "nome": "Espinho de Pressão",
+   "texto": "Se uma esquiva completa do usuário ocorreu no turno anterior, poder 105 em vez de 85; não concede esquiva nova.",
+   "poder_se": [
+    {
+     "se": {
+      "usuario_esquivou": true
+     },
+     "poder": 105
+    }
+   ]
+  },
+  "G077": {
+   "nome": "Pulso Condutor",
+   "texto": "Após dano, 15% de Tonto; se o alvo já estiver Paralisado, não tenta Tonto e drena 10 de energia adversária.",
+   "apos_dano": [
+    {
+     "tipo": "energia",
+     "alvo": "alvo",
+     "quanto": -10,
+     "se": {
+      "alvo_estado": "Paralisia"
+     }
+    }
+   ]
+  },
+  "G062": {
+   "nome": "Sopro Circular",
+   "texto": "Quando Ventania estiver ativa, projétil básico tem poder 55 em vez de 40; caso contrário permanece básico sem efeito.",
+   "poder_se": [
+    {
+     "se": {
+      "clima": "ventania"
+     },
+     "poder": 55
+    }
+   ]
+  },
+  "gc015o004": {
+   "nome": "Manto de Cinza Viva v2",
+   "texto": "Golpe mágico ofensivo; ao final da ação cria proteção que reduz em 35% o dano do próximo acerto direto recebido, mesmo que o golpe ofensivo erre. Expira após proteger 1 acerto ou ao final do segundo turno próprio posterior à utilização, o que ocorrer primeiro. Não acumula, não bloqueia estados negativos; máximo 1 manto por ação.",
+   "apos_acao": [
+    {
+     "tipo": "protecao",
+     "gatilho": "qualquer",
+     "fisico": 35,
+     "magico": 35,
+     "consumo": "acerto",
+     "expira_acoes": 2
+    }
+   ]
+  },
+  "gc015o005": {
+   "nome": "Tormenta do Anel Rubro",
+   "texto": "Depois de pelo menos 1 acerto que cause dano, 15% de chance de Queimadura, com apenas 1 verificação ao final da ação e regras universais de estados negativos.",
+   "estado_regras": [
+    {
+     "estado": "Queimadura",
+     "chance": 0.15
+    }
+   ]
+  },
+  "gc018o004": {
+   "nome": "Clarão de Pólen",
+   "texto": "Após pelo menos um acerto com dano, 25% de chance de aplicar Queimadura. Apenas uma verificação por ação. Não substitui nem acumula estados negativos persistentes já ativos.",
+   "estado_regras": [
+    {
+     "estado": "Queimadura",
+     "chance": 0.25
+    }
+   ]
+  },
+  "gc018o005": {
+   "nome": "Floração da Fornalha",
+   "texto": "Se o alvo estava Envenenado no início da ação, o primeiro acerto válido que cause dano recebe +12% de dano, sem alterar o poder nominal 90. O eventual segundo acerto não recebe o bônus. Não aplica estados nem cria ataques adicionais.",
+   "dano_extra": [
+    {
+     "se": {
+      "alvo_estado": "Envenenamento"
+     },
+     "pct": 12,
+     "so_primeiro": true
+    }
+   ]
+  },
+  "G020": {
+   "nome": "Gota Disparada",
+   "texto": "Se o usuário recebeu cura desde sua ação anterior, poder 55 em vez de 40; não ativa curas adicionais.",
+   "poder_se": [
+    {
+     "se": {
+      "usuario_curado": true
+     },
+     "poder": 55
+    }
+   ]
+  },
+  "G016": {
+   "nome": "Cauda de Ressaca",
+   "texto": "Após causar dano, reduz Velocidade do alvo em 12% por 2 ações; sob Chuva, reduz apenas 8%, mas recupera 10 de energia ao final da ação.",
+   "apos_dano": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "acoes": 2,
+     "atributos": {
+      "VELOCIDADE": -12
+     },
+     "se": {
+      "sem_clima": "chuva"
+     }
+    },
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "acoes": 2,
+     "atributos": {
+      "VELOCIDADE": -8
+     },
+     "se": {
+      "clima": "chuva"
+     }
+    },
+    {
+     "tipo": "energia",
+     "alvo": "proprio",
+     "quanto": 10,
+     "se": {
+      "clima": "chuva"
+     }
+    }
+   ]
+  },
+  "G017": {
+   "nome": "Pancada de Maré",
+   "texto": "Se o alvo entrou voluntariamente neste turno, poder sobe de 80 para 100; caso contrário, após causar dano ignora o próximo efeito de redução de Velocidade do usuário até sua próxima ação.",
+   "poder_se": [
+    {
+     "se": {
+      "alvo_entrou_por_troca": true
+     },
+     "poder": 100
+    }
+   ],
+   "apos_dano": [
+    {
+     "tipo": "mod",
+     "alvo": "proprio",
+     "acoes": 1,
+     "atributos": {},
+     "ignora_reducao_de": "VELOCIDADE",
+     "se": {
+      "nao": {
+       "alvo_entrou_por_troca": true
+      }
+     }
+    }
+   ]
+  },
+  "G022": {
+   "nome": "Coluna de Espuma",
+   "texto": "Após causar dano tem 20% de chance de Afogamento; se o usuário possuir bônus temporário de Defesa Mágica, a chance cai para 10%, mas poder sobe para 95.",
+   "poder_se": [
+    {
+     "se": {
+      "usuario_bonus": "DEFESA_MAGICA"
+     },
+     "poder": 95
+    }
+   ],
+   "estado_regras": [
+    {
+     "se": {
+      "usuario_bonus": "DEFESA_MAGICA"
+     },
+     "chance": 0.1
+    }
+   ]
+  },
+  "G018": {
+   "nome": "Açoite de Corredeira",
+   "texto": "Após causar dano, 18% de chance de Afogamento; se o alvo já estava Afogado, em vez de tentar aplicar o estado drena 12 de energia.",
+   "apos_dano": [
+    {
+     "tipo": "energia",
+     "alvo": "alvo",
+     "quanto": -12,
+     "se": {
+      "alvo_estado": "Afogamento"
+     }
+    }
+   ]
+  },
+  "G019": {
+   "nome": "Quebra-Cais",
+   "texto": "Contra alvo com mais de 70 de energia, poder 135 em vez de 120; após causar dano nessa condição, o usuário não pode receber bônus temporário de Velocidade até sua próxima ação.",
+   "poder_se": [
+    {
+     "se": {
+      "alvo_energia_maior": 70
+     },
+     "poder": 135
+    }
+   ],
+   "falta": "bloquear bônus de Velocidade do usuário depois do golpe"
+  },
+  "G021": {
+   "nome": "Orvalho Cortante",
+   "texto": "Após causar dano, se Chuva estiver ativa recupera 8 de energia; se não estiver, reduz Defesa Mágica inimiga em 6% até a próxima ação do alvo.",
+   "apos_dano": [
+    {
+     "tipo": "energia",
+     "alvo": "proprio",
+     "quanto": 8,
+     "se": {
+      "clima": "chuva"
+     }
+    },
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "acoes": 1,
+     "atributos": {
+      "DEFESA_MAGICA": -6
+     },
+     "se": {
+      "sem_clima": "chuva"
+     }
+    }
+   ]
+  },
+  "G024": {
+   "nome": "Tsunami de Bolhas",
+   "texto": "Sob Chuva, poder 145 em vez de 130; sem Chuva, após causar dano, 15% de chance de reduzir Velocidade do alvo em 15% por 1 ação.",
+   "poder_se": [
+    {
+     "se": {
+      "clima": "chuva"
+     },
+     "poder": 145
+    }
+   ],
+   "apos_dano": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "acoes": 1,
+     "atributos": {
+      "VELOCIDADE": -15
+     },
+     "se": {
+      "sem_clima": "chuva"
+     },
+     "chance": 0.15
+    }
+   ]
+  },
+  "G023": {
+   "nome": "Vórtice Azul",
+   "texto": "Se o inimigo já tiver Ataque Físico reduzido, poder 115 em vez de 100; caso contrário aplica −12% de Ataque Físico por 2 ações após dano.",
+   "poder_se": [
+    {
+     "se": {
+      "alvo_reducao": "ATAQUE_FISICO"
+     },
+     "poder": 115
+    }
+   ],
+   "apos_dano": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "acoes": 2,
+     "atributos": {
+      "ATAQUE_FISICO": -12
+     },
+     "se": {
+      "nao": {
+       "alvo_reducao": "ATAQUE_FISICO"
+      }
+     }
+    }
+   ]
+  },
+  "O01403": {
+   "nome": "Pinçada da Ressaca",
+   "texto": "Ao acertar e causar dano, 30% de chance de reduzir Ataque Físico do alvo em 10% durante os próximos 2 turnos do alvo; uma verificação ao fim da ação; não acumula.",
+   "apos_dano": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "acoes": 2,
+     "atributos": {
+      "ATAQUE_FISICO": -10
+     },
+     "chance": 0.3
+    }
+   ]
+  },
+  "gc016o005": {
+   "nome": "Espiral de Monção",
+   "texto": "Após pelo menos um acerto com dano, 20% de chance de Afogamento. Se Ventania já estiver ativa na resolução, a chance será 30% em vez de 20%. Uma verificação de estado por ação; não acumula estado; não cria ataques adicionais.",
+   "estado_regras": [
+    {
+     "se": {
+      "clima": "ventania"
+     },
+     "estado": "Afogamento",
+     "chance": 0.3
+    },
+    {
+     "estado": "Afogamento",
+     "chance": 0.2
+    }
+   ]
+  },
+  "G034": {
+   "nome": "Semente Atirada",
+   "texto": "Se Santuário das Raízes estiver ativo, concede 5 de energia ao usuário após causar dano; caso contrário, ataque mágico básico normal.",
+   "apos_dano": [
+    {
+     "tipo": "energia",
+     "alvo": "proprio",
+     "quanto": 5,
+     "se": {
+      "santuario": "santuario_raizes"
+     }
+    }
+   ]
+  },
+  "G035": {
+   "nome": "Perfume Ácido",
+   "texto": "Após dano tem 20% de Envenenamento; se o alvo estiver sob Santuário das Raízes e já Envenenado, em vez disso reduz Ataque Mágico em 8% por 1 ação.",
+   "apos_dano": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "acoes": 1,
+     "atributos": {
+      "ATAQUE_MAGICO": -8
+     },
+     "se": {
+      "santuario": "santuario_raizes",
+      "alvo_estado": "Envenenamento"
+     }
+    }
+   ]
+  },
+  "G036": {
+   "nome": "Néctar Corrosivo",
+   "texto": "Após causar dano reduz Defesa Mágica em 12% por 2 ações; se atingir alvo com bônus positivo de Defesa Mágica, remove primeiro o bônus mais recente, sem aplicar a redução.",
+   "apos_dano": [
+    {
+     "tipo": "remove_bonus",
+     "atributo": "DEFESA_MAGICA",
+     "se": {
+      "alvo_bonus": "DEFESA_MAGICA"
+     }
+    },
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "acoes": 2,
+     "atributos": {
+      "DEFESA_MAGICA": -12
+     },
+     "se": {
+      "alvo_sem_bonus": "DEFESA_MAGICA"
+     }
+    }
+   ]
+  },
+  "G037": {
+   "nome": "Espiral de Clorofila",
+   "texto": "Se o usuário curou um aliado da reserva desde sua última ação, poder 120 em vez de 100; de outro modo, concede 8 de energia ao usuário após dano sob Santuário das Raízes.",
+   "poder_se": [
+    {
+     "se": {
+      "usuario_curou_reserva": true
+     },
+     "poder": 120
+    }
+   ],
+   "apos_dano": [
+    {
+     "tipo": "energia",
+     "alvo": "proprio",
+     "quanto": 8,
+     "se": {
+      "santuario": "santuario_raizes",
+      "nao": {
+       "usuario_curou_reserva": true
+      }
+     }
+    }
+   ]
+  },
+  "G038": {
+   "nome": "Chuva de Folhas-Lança",
+   "texto": "Após causar dano, 20% de Envenenamento; se já estiver Envenenado, transfere uma redução temporária de Ataque Mágico do usuário para o alvo, caso exista, sem duplicá-la.",
+   "apos_dano": [
+    {
+     "tipo": "transfere_reducao",
+     "atributo": "ATAQUE_MAGICO",
+     "se": {
+      "alvo_estado": "Envenenamento"
+     }
+    }
+   ]
+  },
+  "G029": {
+   "nome": "Chicotada de Talos",
+   "texto": "Se o alvo estiver Envenenado, poder 50 em vez de 40; não causa Envenenamento novo.",
+   "poder_se": [
+    {
+     "se": {
+      "alvo_estado": "Envenenamento"
+     },
+     "poder": 50
+    }
+   ]
+  },
+  "gc017o005": {
+   "nome": "Arrebento de Raiz-Pedra",
+   "texto": "Se o alvo já começou a ação com Velocidade efetiva reduzida por um modificador negativo, o primeiro acerto válido tem poder 110 em vez de 95. Qualquer segundo acerto segue o poder nominal 95 e as regras universais, sem bônus da condição. Não aplica estados nem gera ataques extras.",
+   "poder_se": [
+    {
+     "se": {
+      "alvo_reducao": "VELOCIDADE"
+     },
+     "poder": 110,
+     "so_primeiro": true
+    }
+   ]
+  },
+  "gc018o003": {
+   "nome": "Pólen de Cinzas",
+   "texto": "Após pelo menos um acerto com dano, 30% de chance de aplicar Envenenamento. Apenas uma verificação por ação. Respeita a proibição de acumular estados negativos.",
+   "estado_regras": [
+    {
+     "estado": "Envenenamento",
+     "chance": 0.3
+    }
+   ]
+  },
+  "gc021o003": {
+   "nome": "Sussurro do Assoalho",
+   "texto": "Após acerto aplica maldição ativadora do Selo da Cabana da passiva (duração até 2 turnos do alvo); 20% de chance de Envenenamento, testada somente uma vez por ação.",
+   "estado_regras": [
+    {
+     "estado": "Envenenamento",
+     "chance": 0.2
+    }
+   ],
+   "falta": "a maldição do Selo da Cabana"
   }
  }
 }

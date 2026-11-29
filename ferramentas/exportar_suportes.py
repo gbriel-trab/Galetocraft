@@ -298,8 +298,107 @@ ATAQUES = {
                   "apos_dano": [dict(mod("alvo", 2, ATM=-10), chance=0.25)]},
     "rasante_ressonante": {"confere": "", "falta": "a marca de alvo (defesa a 90% contra alvo marcado)"},
     "colapso_sonoro": {"confere": "", "falta": "a marca de alvo (poder 95 contra alvo marcado)"},
+
+    # ---------------------------------------------------------------- Pirococó (#001)
+    "G006": {"confere": "Se Ensolarado estiver ativo, o projétil básico tem 15% de chance de reduzir Ataque Mágico",
+             "apos_dano": [dict(se(mod("alvo", 1, ATM=-8), clima="ensolarado"), chance=0.15)]},
+    "G007": {"confere": "Acertar inimigo sob Chuva causa poder 80 em vez de 65",
+             "poder_se": [{"se": {"clima": "chuva"}, "poder": 80}],
+             "estado_regras": [{"se": {"clima": "chuva"}, "chance": 0}]},
+    "G063": {"confere": "Após causar dano reduz Ataque Mágico em 8% por 2 ações",
+             "apos_dano": [se(mod("alvo", 2, ATM=-8), nao={"alvo_protegido": True}),
+                           se(mod("alvo", 1, ATM=-12), alvo_protegido=True)]},
+    "G009": {"confere": "se o usuário tiver menos de 50 de energia, recebe +10% de Defesa Mágica",
+             "apos_dano": [se(mod("proprio", 1, DFM=10), usuario_energia_menor=50)]},
+    "G093": {"confere": "Após causar dano reduz Ataque Mágico em 12% por 1 ação",
+             "apos_dano": [se(mod("alvo", 1, ATM=-12), sem_clima="ventania"),
+                           se(mod("alvo", 2, ATM=-8), clima="ventania")]},
+    "G010": {"confere": "Se Ensolarado estiver ativo, tem 25% de chance de Queimadura",
+             "estado_regras": [{"se": {"clima": "ensolarado"}, "chance": 0.25}, {"chance": 0}],
+             "apos_dano": [energia("alvo", -10, sem_clima="ensolarado")]},
+    "G008": {"confere": "Se o alvo tiver bônus positivo de Ataque Mágico",
+             "falta": "o texto fala do Ataque Mágico do alvo, que não entra no dano que ele recebe (conferir no banco)"},
+    "G076": {"confere": "Sob Santuário dos Raios, ataque básico tem poder 50",
+             "poder_se": [{"se": {"santuario": "santuario_raios"}, "poder": 50}]},
+    "G092": {"confere": "Se o alvo estiver Tonto, poder 50",
+             "poder_se": [{"se": {"alvo_estado": "Tontura"}, "poder": 50}]},
+    "G064": {"confere": "Se uma esquiva completa do usuário ocorreu no turno anterior, poder 105",
+             "poder_se": [{"se": {"usuario_esquivou": True}, "poder": 105}]},
+    "G077": {"confere": "se o alvo já estiver Paralisado, não tenta Tonto e drena 10 de energia",
+             "apos_dano": [energia("alvo", -10, alvo_estado="Paralisia")]},
+    "G062": {"confere": "Quando Ventania estiver ativa, projétil básico tem poder 55",
+             "poder_se": [{"se": {"clima": "ventania"}, "poder": 55}]},
+    "gc015o004": {"confere": "ao final da ação cria proteção que reduz em 35% o dano do próximo acerto direto recebido",
+                  "apos_acao": [{"tipo": "protecao", "gatilho": "qualquer", "fisico": 35, "magico": 35, "consumo": "acerto",
+                                 "expira_acoes": 2}]},
+    "gc015o005": {"confere": "15% de chance de Queimadura",
+                  "estado_regras": [{"estado": "Queimadura", "chance": 0.15}]},
+    "gc018o004": {"confere": "25% de chance de aplicar Queimadura",
+                  "estado_regras": [{"estado": "Queimadura", "chance": 0.25}]},
+    "gc018o005": {"confere": "o primeiro acerto válido que cause dano recebe +12% de dano",
+                  "dano_extra": [{"se": {"alvo_estado": "Envenenamento"}, "pct": 12, "so_primeiro": True}]},
+
+    # ---------------------------------------------------------------- Cocórrego (#002)
+    "G020": {"confere": "Se o usuário recebeu cura desde sua ação anterior, poder 55",
+             "poder_se": [{"se": {"usuario_curado": True}, "poder": 55}]},
+    "G016": {"confere": "Após causar dano, reduz Velocidade do alvo em 12% por 2 ações",
+             "apos_dano": [se(mod("alvo", 2, VEL=-12), sem_clima="chuva"),
+                           se(mod("alvo", 2, VEL=-8), clima="chuva"),
+                           energia("proprio", 10, clima="chuva")]},
+    "G017": {"confere": "Se o alvo entrou voluntariamente neste turno, poder sobe de 80 para 100",
+             "poder_se": [{"se": {"alvo_entrou_por_troca": True}, "poder": 100}],
+             "apos_dano": [se(dict(mod("proprio", 1), ignora_reducao_de=ATR["VEL"]),
+                              nao={"alvo_entrou_por_troca": True})]},
+    "G022": {"confere": "se o usuário possuir bônus temporário de Defesa Mágica, a chance cai para 10%, mas poder sobe para 95",
+             "poder_se": [{"se": {"usuario_bonus": ATR["DFM"]}, "poder": 95}],
+             "estado_regras": [{"se": {"usuario_bonus": ATR["DFM"]}, "chance": 0.10}]},
+    "G018": {"confere": "se o alvo já estava Afogado, em vez de tentar aplicar o estado drena 12 de energia",
+             "apos_dano": [energia("alvo", -12, alvo_estado="Afogamento")]},
+    "G019": {"confere": "Contra alvo com mais de 70 de energia, poder 135",
+             "poder_se": [{"se": {"alvo_energia_maior": 70}, "poder": 135}],
+             "falta": "bloquear bônus de Velocidade do usuário depois do golpe"},
+    "G021": {"confere": "Após causar dano, se Chuva estiver ativa recupera 8 de energia",
+             "apos_dano": [energia("proprio", 8, clima="chuva"), se(mod("alvo", 1, DFM=-6), sem_clima="chuva")]},
+    "G024": {"confere": "Sob Chuva, poder 145 em vez de 130",
+             "poder_se": [{"se": {"clima": "chuva"}, "poder": 145}],
+             "apos_dano": [dict(se(mod("alvo", 1, VEL=-15), sem_clima="chuva"), chance=0.15)]},
+    "G023": {"confere": "Se o inimigo já tiver Ataque Físico reduzido, poder 115",
+             "poder_se": [{"se": {"alvo_reducao": ATR["ATF"]}, "poder": 115}],
+             "apos_dano": [se(mod("alvo", 2, ATF=-12), nao={"alvo_reducao": ATR["ATF"]})]},
+    "O01403": {"confere": "30% de chance de reduzir Ataque Físico do alvo em 10%",
+               "apos_dano": [dict(mod("alvo", 2, ATF=-10), chance=0.30)]},
+    "gc016o005": {"confere": "20% de chance de Afogamento. Se Ventania já estiver ativa na resolução, a chance será 30%",
+                  "estado_regras": [{"se": {"clima": "ventania"}, "estado": "Afogamento", "chance": 0.30},
+                                    {"estado": "Afogamento", "chance": 0.20}]},
+
+    # ---------------------------------------------------------------- Esporocó (#003)
+    "G034": {"confere": "Se Santuário das Raízes estiver ativo, concede 5 de energia",
+             "apos_dano": [energia("proprio", 5, santuario="santuario_raizes")]},
+    "G035": {"confere": "se o alvo estiver sob Santuário das Raízes e já Envenenado",
+             "apos_dano": [se(mod("alvo", 1, ATM=-8), santuario="santuario_raizes", alvo_estado="Envenenamento")]},
+    "G036": {"confere": "Após causar dano reduz Defesa Mágica em 12% por 2 ações",
+             "apos_dano": [dict({"tipo": "remove_bonus", "atributo": ATR["DFM"]}, se={"alvo_bonus": ATR["DFM"]}),
+                           se(mod("alvo", 2, DFM=-12), alvo_sem_bonus=ATR["DFM"])]},
+    "G037": {"confere": "Se o usuário curou um aliado da reserva desde sua última ação, poder 120",
+             "poder_se": [{"se": {"usuario_curou_reserva": True}, "poder": 120}],
+             "apos_dano": [energia("proprio", 8, santuario="santuario_raizes", nao={"usuario_curou_reserva": True})]},
+    "G038": {"confere": "se já estiver Envenenado, transfere uma redução temporária de Ataque Mágico do usuário",
+             "apos_dano": [{"tipo": "transfere_reducao", "atributo": ATR["ATM"], "se": {"alvo_estado": "Envenenamento"}}]},
+    "G029": {"confere": "Se o alvo estiver Envenenado, poder 50",
+             "poder_se": [{"se": {"alvo_estado": "Envenenamento"}, "poder": 50}]},
+    "gc017o005": {"confere": "o primeiro acerto válido tem poder 110 em vez de 95",
+                  "poder_se": [{"se": {"alvo_reducao": ATR["VEL"]}, "poder": 110, "so_primeiro": True}]},
+    "gc018o003": {"confere": "30% de chance de aplicar Envenenamento",
+                  "estado_regras": [{"estado": "Envenenamento", "chance": 0.30}]},
+    "gc021o003": {"confere": "20% de chance de Envenenamento",
+                  "estado_regras": [{"estado": "Envenenamento", "chance": 0.20}],
+                  "falta": "a maldição do Selo da Cabana"},
 }
-ESPECIES_ATAQUES = [4, 5]
+ESPECIES_ATAQUES = [1, 2, 3, 4, 5]
+# Núcleo estruturado no banco, lido direto pelo motor (não precisa de tradução).
+ATAQUES_NO_NUCLEO = {"prisao_das_areias", "sepultamento_do_deserto", "laminas_de_vento", "julgamento_dos_ceus",
+                     "impacto_blindado", "punho_da_fortaleza", "estalo_das_branquias", "G144", "prisao_abissal",
+                     "diluvio_branquial", "espinho_venenoso"}
 
 # Suportes sem descrição vigente no banco (só o registro antigo da GalolpeTeca v3, em outra escala): ficam sem efeito.
 SEM_DESCRICAO = {"G101", "G112", "G122", "G130", "G137"}
@@ -399,7 +498,7 @@ def main():
         if ent["confere"] and ent["confere"] not in texto:
             rever.append(gid)
         a = {"nome": g["nome"], "texto": texto}
-        for k in ("poder_se", "apos_dano", "ignora_bonus_defesa", "falta"):
+        for k in ("poder_se", "apos_dano", "apos_acao", "estado_regras", "dano_extra", "ignora_bonus_defesa", "falta"):
             if k in ent:
                 a[k] = ent[k]
         ataques[gid] = a
@@ -408,8 +507,26 @@ def main():
                    "traduzidas golpe a golpe. Gerado por ferramentas/exportar_suportes.py. Não editar à mão.",
         "golpes": ataques}, ensure_ascii=False, indent=1), encoding="utf-8")
 
+    # cobertura: golpe de ataque com texto além de "Golpe físico de X. N% de chance de Y." precisa estar na tabela
+    import re
+    simples = re.compile(r"^(Golpe (físico|mágico)( básico)?,?( sem elemento)?( de \w+)?\.( \d+% de chance de causar \w+\.)?"
+                         r"( Não gasta energia.*)?|.*sem efeito(s)? (adicional|secundário).*|.*dano direto.*|"
+                         r"Bicada neutra simples\.|Avanço físico poderoso, dano direto\.|.*sem efeitos extras.*|"
+                         r"Golpe exclusivo do Pirococó.*|Rajada mágica de fogo\..*|Nuvem de esporos.*)$")
+    sem_regra = []
+    for esp in ESPECIES_ATAQUES:
+        for g in aprendizado["especies"][str(esp)]:
+            if g.get("categoria") not in ("fisico", "magico") or g["id"] in ataques or g["id"] in ATAQUES_NO_NUCLEO:
+                continue
+            if g["id"] in ("O01405", "G142", "O01305"):  # sem poder no banco; só a chance de estado; só dano
+                continue
+            if not simples.match((g.get("descricao") or "").strip()) and g["id"] not in [s[0] for s in sem_regra]:
+                sem_regra.append((g["id"], g["nome"]))
+
     print(f"campos.json: {len(campos['campos'])} campos; suportes.json: {len(saida)} golpes "
           f"({len(SEM_DESCRICAO)} sem descrição no banco); ataques.json: {len(ataques)} golpes")
+    if sem_regra:
+        print("ATAQUES com texto especial fora da tabela:", ", ".join(f"{i} ({n})" for i, n in sem_regra))
     if rever:
         print("REVER (o texto do banco mudou):", ", ".join(rever))
     if no_jogo:

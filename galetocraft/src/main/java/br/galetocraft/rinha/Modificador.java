@@ -36,6 +36,8 @@ final class Modificador {
 	int protegeAfogamento;
 	/** Ignora a primeira redução de atributo recebida (Seiva de Ferro no Santuário das Raízes). */
 	boolean ignoraReducao;
+	/** Só a redução deste atributo (Pancada de Maré: Velocidade); null = qualquer. */
+	Atributo ignoraAtr;
 
 	Modificador(String fonte, String nome, int acoes) {
 		this.fonte = fonte;
@@ -59,6 +61,8 @@ final class Modificador {
 			sb.append(' ').append(e.getKey().sigla).append(' ').append(e.getValue() > 0 ? "+" : "").append(e.getValue()).append('%');
 		if (esquiva != 0)
 			sb.append(" esquiva +").append(esquiva);
+		if (vazio() && ignoraReducao)
+			sb.append(" ignora a próxima redução").append(ignoraAtr == null ? "" : " de " + ignoraAtr.sigla);
 		sb.append(" · ").append(permanente ? "até sair de campo" : acoes + (acoes == 1 ? " ação" : " ações"));
 		return sb.toString();
 	}

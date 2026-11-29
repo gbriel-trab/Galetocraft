@@ -55,6 +55,10 @@ final class Combatente {
 	boolean sofreuDanoEstado, sofreuDanoArmadilha, esquivouDesdeAcao;
 	/** Entrou em campo por troca voluntária nesta rodada. */
 	boolean entrouPorTroca;
+	/** Recebeu cura desde a última ação (Gota Disparada, Estalo das Brânquias). */
+	boolean curadoDesdeAcao;
+	/** Curou um aliado da reserva na última ação (Espiral de Clorofila); "pendente" vale a partir da ação seguinte. */
+	boolean curouReserva, curouReservaPendente;
 	/** Soma máxima dos bônus e redutores de suporte num mesmo atributo (provisório: o banco não define o teto). */
 	static final int TETO_BONUS = 100, PISO_REDUCAO = -60;
 
@@ -154,6 +158,9 @@ final class Combatente {
 		sofreuDanoEstado = false;
 		sofreuDanoArmadilha = false;
 		esquivouDesdeAcao = false;
+		curadoDesdeAcao = false;
+		curouReserva = curouReservaPendente;
+		curouReservaPendente = false;
 		discordia.replaceAll(n -> n - 1);
 		discordia.removeIf(n -> n <= 0);
 		mods.removeIf(m -> {
@@ -181,7 +188,7 @@ final class Combatente {
 	boolean aplicarMod(Modificador novo) {
 		if (novo.reducao())
 			for (Modificador m : mods)
-				if (m.ignoraReducao) {
+				if (m.ignoraReducao && (m.ignoraAtr == null || novo.pct.getOrDefault(m.ignoraAtr, 0) < 0)) {
 					m.ignoraReducao = false;
 					return false;
 				}
@@ -242,6 +249,8 @@ final class Combatente {
 	int curar(int quanto) {
 		final int antes = hp;
 		hp = Math.min(hpMax, hp + Math.max(0, quanto));
+		if (hp > antes)
+			curadoDesdeAcao = true;
 		return hp - antes;
 	}
 

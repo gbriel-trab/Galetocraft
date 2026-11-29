@@ -433,6 +433,115 @@ class SuportesTest {
 		assertEquals(-10, outro.mods.get(0).pct.get(Atributo.VELOCIDADE));
 	}
 
+	// ------------------------------------------------------------------ ataques do Pirococó, Cocórrego e Esporocó
+
+	@Test
+	void estadoPelasRegrasDoGolpe() {
+		final Teste t = new Teste();
+		final Combatente pirococo = galeto(t, true, "pirococo");
+		final Combatente alvo = galeto(t, false, "esporoco");
+		// Sopro de Cinzas: Queimadura sem Chuva; sob Chuva, não queima e o poder vai a 80
+		final Golpe sopro = golpe(1, "G007");
+		assertEquals("Queimadura", MotorSuporte.estadoDoGolpe(sopro, pirococo, alvo, t.campo).estado());
+		t.campo.invocar("chuva");
+		assertNull(MotorSuporte.estadoDoGolpe(sopro, pirococo, alvo, t.campo));
+		assertEquals(80, MotorSuporte.poder(sopro, pirococo, alvo, t.campo));
+		// Estouro de Magma: só queima com Ensolarado (25%)
+		final Golpe estouro = golpe(1, "G010");
+		assertNull(MotorSuporte.estadoDoGolpe(estouro, pirococo, alvo, t.campo));
+		t.campo.invocar("ensolarado");
+		assertEquals(0.25, MotorSuporte.estadoDoGolpe(estouro, pirococo, alvo, t.campo).chance(), 1e-9);
+		// Espiral de Monção: o banco não tem o estado no núcleo; 20%, ou 30% na Ventania
+		final Combatente cocorrego = galeto(t, true, "cocorrego");
+		final Golpe moncao = golpe(2, "gc016o005");
+		assertEquals("Afogamento", MotorSuporte.estadoDoGolpe(moncao, cocorrego, alvo, t.campo).estado());
+		assertEquals(0.20, MotorSuporte.estadoDoGolpe(moncao, cocorrego, alvo, t.campo).chance(), 1e-9);
+		t.campo.invocar("ventania");
+		assertEquals(0.30, MotorSuporte.estadoDoGolpe(moncao, cocorrego, alvo, t.campo).chance(), 1e-9);
+	}
+
+	@Test
+	void danoExtraEPoderSoNoPrimeiroAcerto() {
+		final Teste t = new Teste();
+		final Combatente pirococo = galeto(t, true, "pirococo");
+		final Combatente alvo = galeto(t, false, "cocorak");
+		// Arrasto Magmático (núcleo do banco): +20% contra alvo queimado, nos dois acertos
+		alvo.estado = "Queimadura";
+		assertEquals(20, MotorSuporte.danoExtra(golpe(1, "G144"), pirococo, alvo, t.campo)[0], 1e-9);
+		// Floração da Fornalha: +12% só no primeiro acerto contra alvo envenenado
+		alvo.estado = "Envenenamento";
+		final double[] floracao = MotorSuporte.danoExtra(golpe(1, "gc018o005"), pirococo, alvo, t.campo);
+		assertEquals(0, floracao[0], 1e-9);
+		assertEquals(12, floracao[1], 1e-9);
+		// Arrebento de Raiz-Pedra: 110 no primeiro acerto contra alvo com Agilidade reduzida; o segundo segue 95
+		final Combatente esporoco = galeto(t, true, "esporoco");
+		final Golpe arrebento = golpe(3, "gc017o005");
+		assertEquals(95, MotorSuporte.poder(arrebento, esporoco, alvo, t.campo));
+		final Modificador lento = new Modificador("G138", "Raízes na Espora", 1);
+		lento.pct.put(Atributo.VELOCIDADE, -22);
+		alvo.aplicarMod(lento);
+		assertEquals(110, MotorSuporte.poder(arrebento, esporoco, alvo, t.campo));
+		assertEquals(95, MotorSuporte.poderSegundoAcerto(arrebento, esporoco, alvo, t.campo));
+	}
+
+	@Test
+	void regrasDeCuraEReducao() {
+		final Teste t = new Teste();
+		final Combatente cocorrego = galeto(t, true, "cocorrego");
+		final Combatente alvo = galeto(t, false, "cocorak");
+		// Gota Disparada e Estalo das Brânquias: poder maior depois de receber cura
+		assertEquals(40, MotorSuporte.poder(golpe(2, "G020"), cocorrego, alvo, t.campo));
+		assertEquals(75, MotorSuporte.poder(golpe(2, "estalo_das_branquias"), cocorrego, alvo, t.campo));
+		cocorrego.hp -= 30;
+		cocorrego.curar(10);
+		assertEquals(55, MotorSuporte.poder(golpe(2, "G020"), cocorrego, alvo, t.campo));
+		assertEquals(95, MotorSuporte.poder(golpe(2, "estalo_das_branquias"), cocorrego, alvo, t.campo));
+		cocorrego.contarAcao();
+		assertEquals(40, MotorSuporte.poder(golpe(2, "G020"), cocorrego, alvo, t.campo));
+		// Pancada de Maré: ignora a próxima redução de Agilidade, não as outras
+		MotorSuporte.aposDano(golpe(2, "G017"), cocorrego, alvo, t);
+		usar("G013", alvo, cocorrego, t); // AtF −12%: pega
+		final Modificador lento = new Modificador("teste", "teste", 2);
+		lento.pct.put(Atributo.VELOCIDADE, -20);
+		assertFalse(cocorrego.aplicarMod(lento)); // Agilidade: ignorada
+		// Néctar Corrosivo: com bônus de DfM no alvo, desfaz o bônus e não reduz
+		final Combatente esporoco = galeto(t, true, "esporoco");
+		usar("G104", alvo, esporoco, t); // Véu de Maré no alvo: DfM +20%
+		final int antes = alvo.mods.size();
+		MotorSuporte.aposDano(golpe(3, "G036"), esporoco, alvo, t);
+		assertEquals(antes - 1, alvo.mods.size());
+		assertTrue(alvo.mods.stream().noneMatch(m -> m.pct.getOrDefault(Atributo.DEFESA_MAGICA, 0) < 0));
+		MotorSuporte.aposDano(golpe(3, "G036"), esporoco, alvo, t); // sem bônus: reduz 12%
+		assertTrue(alvo.mods.stream().anyMatch(m -> m.pct.getOrDefault(Atributo.DEFESA_MAGICA, 0) == -12));
+		// Chuva de Folhas-Lança: passa a redução de AtM do usuário para o alvo envenenado
+		final Modificador fraco = new Modificador("G129", "Ruído de Barragem", 2);
+		fraco.pct.put(Atributo.ATAQUE_MAGICO, -18);
+		esporoco.aplicarMod(fraco);
+		alvo.estado = "Envenenamento";
+		MotorSuporte.aposDano(golpe(3, "G038"), esporoco, alvo, t);
+		assertTrue(esporoco.mods.stream().noneMatch(m -> m.pct.getOrDefault(Atributo.ATAQUE_MAGICO, 0) < 0));
+		assertTrue(alvo.mods.stream().anyMatch(m -> m.pct.getOrDefault(Atributo.ATAQUE_MAGICO, 0) == -18));
+	}
+
+	@Test
+	void espiralDeClorofilaDepoisDeCurarAReserva() {
+		final Teste t = new Teste();
+		final Combatente esporoco = galeto(t, true, "esporoco");
+		final Combatente reserva = galeto(t, true, "cocorrego");
+		final Combatente alvo = galeto(t, false, "pirococo");
+		reserva.hp = reserva.hpMax / 3;
+		usar("G041", esporoco, alvo, t); // Fotossíntese de Poleiro cura o aliado da reserva
+		esporoco.contarAcao(); // fim da ação da cura
+		assertEquals(120, MotorSuporte.poder(golpe(3, "G037"), esporoco, alvo, t.campo));
+		esporoco.contarAcao();
+		assertEquals(100, MotorSuporte.poder(golpe(3, "G037"), esporoco, alvo, t.campo));
+		// Manto de Cinza Viva: proteção de 35% no próximo acerto, mesmo se o golpe errar
+		final Combatente pirococo = alvo;
+		MotorSuporte.aposAcao(golpe(1, "gc015o004"), pirococo, esporoco, t);
+		assertEquals(35, pirococo.protecaoPara(true).reducao(true, 0));
+		assertEquals(35, pirococo.protecaoPara(false).reducao(false, 0));
+	}
+
 	@Test
 	void sairDeCampoLimpaTudo() {
 		final Teste t = new Teste();

@@ -881,7 +881,7 @@ final class Rinha {
 					def.discordia.add(3);
 				passo("Os ataques de " + nomeLado(def, !atkMeu) + " ficaram mais fracos!",
 						() -> particulas(ent(!atkMeu), new DustParticleOptions(0x6BBF3A, 1.2f), 20));
-				tentarEstado(g, def, !atkMeu);
+				tentarEstado(g, atk, def, !atkMeu);
 				return;
 			}
 			if (!ofensivo) {
@@ -934,6 +934,9 @@ final class Rinha {
 		final int acertos = segundo ? 2 : 1;
 		// poder desta execução: regra condicional do golpe (ataques.json) ou do núcleo do banco
 		final int poderBase = MotorSuporte.poder(g, atk, def, campo);
+		final int poderSegundo = MotorSuporte.poderSegundoAcerto(g, atk, def, campo);
+		// dano extra decidido no começo da ação ([0] todos os acertos, [1] só o primeiro)
+		final double[] extra = MotorSuporte.danoExtra(g, atk, def, campo);
 		final int guardaDef = atkMeu ? guardaAdv : guardaJogador;
 		final boolean guardaCerta = guardaDef == mira, guardaErrada = guardaDef >= 0 && guardaDef != mira;
 		final boolean expostaAntes = def.pressao[mira] >= Regiao.EXPOSTA;
@@ -963,7 +966,7 @@ final class Rinha {
 				});
 				break;
 			}
-			final int poder = h == 0 ? poderBase : (int) Math.floor(poderBase * Regras.FRACAO_SEGUNDO_GOLPE);
+			final int poder = h == 0 ? poderBase : (int) Math.floor(poderSegundo * Regras.FRACAO_SEGUNDO_GOLPE);
 			double dano = Regras.danoElemental(Regras.danoBasico(poder, ataque, defesa,
 					Regras.fatorNivel(d, atk.individuo.nivel())), mult);
 			final List<String> notas = new ArrayList<>();
@@ -974,6 +977,11 @@ final class Rinha {
 					dano *= 1 + b;
 					notas.add(Campo.nome(id) + " " + (b > 0 ? "+" : "−") + Math.round(Math.abs(b) * 100) + "%");
 				}
+			}
+			final double pctExtra = extra[0] + (h == 0 ? extra[1] : 0);
+			if (pctExtra > 0) {
+				dano *= 1 + pctExtra / 100.0;
+				notas.add(g.nome() + " +" + Math.round(pctExtra) + "%");
 			}
 			// Ruído Branco: a próxima ação ofensiva causa menos dano
 			if (atk.enfraquecido > 0) {
@@ -1082,6 +1090,8 @@ final class Rinha {
 		// o Ruído Branco vale só para esta ação ofensiva
 		atk.enfraquecido = 0;
 		atk.enfraquecidoRodadas = 0;
+		// efeitos do fim da ação que valem mesmo se errar (Manto de Cinza Viva)
+		MotorSuporte.aposAcao(g, atk, def, ctx);
 		if (!acertou)
 			return;
 		// Coração de Duas Chamas: depois de um golpe com dano, perde parte do Vigor (sem cair abaixo de 1)
@@ -1139,7 +1149,7 @@ final class Rinha {
 					passo("A Pena de Ritmo foi gasta na guarda errada.", null);
 				}
 			}
-			tentarEstado(g, def, !atkMeu);
+			tentarEstado(g, atk, def, !atkMeu);
 			// Maré de Refluxo: ao sobreviver a um ataque com dano, recupera 20 de energia
 			if ("cocorrego".equals(def.id())) {
 				def.ganharEnergia(20);
@@ -1173,32 +1183,38 @@ final class Rinha {
 		return melhor >= 0 ? melhor : rnd.nextInt(Regiao.values().length);
 	}
 
-	/** Aplica o estado do golpe pela chance (máximo 1 estado por galeto; reaplicar é ignorado). */
-	private void tentarEstado(Golpe g, Combatente alvo, boolean alvoMeu) {
-		if (g.estado() == null || g.chanceEstado() == null || alvo.estado != null || !alvo.vivo())
+	/**
+	 * Aplica o estado do golpe pela chance (máximo 1 estado por galeto; reaplicar é ignorado). As regras do golpe
+	 * (ataques.json) podem trocar a chance ou o estado: Sopro de Cinzas não queima sob Chuva, Espiral de Monção afoga
+	 * mais na Ventania.
+	 */
+	private void tentarEstado(Golpe g, Combatente usuario, Combatente alvo, boolean alvoMeu) {
+		final MotorSuporte.EstadoGolpe eg = MotorSuporte.estadoDoGolpe(g, usuario, alvo, campo);
+		if (eg == null || alvo.estado != null || !alvo.vivo())
 			return;
-		if (!List.of("Queimadura", "Envenenamento", "Afogamento", "Tontura", "Paralisia").contains(g.estado()))
+		final String estado = eg.estado();
+		if (!List.of("Queimadura", "Envenenamento", "Afogamento", "Tontura", "Paralisia").contains(estado))
 			return;
-		if (rnd.nextDouble() >= g.chanceEstado())
+		if (rnd.nextDouble() >= eg.chance())
 			return;
 		// Manto da Fornalha: a primeira Queimadura não pega e gasta só essa proteção
 		for (Modificador m : alvo.mods)
-			if (g.estado().equals(m.bloqueiaEstado)) {
+			if (estado.equals(m.bloqueiaEstado)) {
 				m.bloqueiaEstado = null;
-				passo(m.nome + " protegeu " + nomeLado(alvo, alvoMeu) + " da " + Nomes.estado(g.estado()) + "!",
+				passo(m.nome + " protegeu " + nomeLado(alvo, alvoMeu) + " da " + Nomes.estado(estado) + "!",
 						() -> particulas(ent(alvoMeu), ParticleTypes.END_ROD, 10));
 				return;
 			}
-		alvo.estado = g.estado();
+		alvo.estado = estado;
 		alvo.ocorrenciasVeneno = 0;
-		final ParticleOptions p = switch (g.estado()) {
+		final ParticleOptions p = switch (estado) {
 			case "Queimadura" -> ParticleTypes.FLAME;
 			case "Afogamento" -> ParticleTypes.BUBBLE_POP;
 			case "Tontura" -> ParticleTypes.NOTE;
 			case "Paralisia" -> ParticleTypes.ELECTRIC_SPARK;
 			default -> new DustParticleOptions(0x8A3FD1, 1.3f);
 		};
-		passo(nomeLado(alvo, alvoMeu) + " recebeu " + Nomes.estado(g.estado()) + "!", () -> particulas(ent(alvoMeu), p, 20));
+		passo(nomeLado(alvo, alvoMeu) + " recebeu " + Nomes.estado(estado) + "!", () -> particulas(ent(alvoMeu), p, 20));
 	}
 
 	/** Chama Reencarnada (Pirococó): uma vez por Rinha, renasce com 15% do HP e +20% de AtM por 3 ações. */

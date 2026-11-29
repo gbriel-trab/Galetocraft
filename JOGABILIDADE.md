@@ -292,12 +292,40 @@ Antes, todo golpe sem dano gastava fôlego e não fazia nada. Agora os 61 suport
   - fôlego: Pisão Sísmico, Espora de Cobre, Bicada Turbilhão e Quebra-Forja;
   - Garra Vulcânica desfaz o bônus de Defesa Física mais recente;
   - Lança de Obsidiana e Quebra-Forja ignoram parte dos bônus de defesa.
-- **Faltam:** peso (Chute de Cascalho), marcas de alvo (Rasante Ressonante, Colapso Sonoro) e a Marca de Sutura (Costura Tectônica).
-- **Os outros 3 galetos** também têm golpes de ataque com regra própria (Sopro de Cinzas sob Chuva, Néctar Corrosivo, Cauda de Ressaca...), que ainda funcionam como golpes comuns. Entram na mesma tabela.
+- **Pirococó, Cocórrego e Esporocó** (29/11), na mesma tabela, 36 golpes. Exemplos:
+  - Sopro de Cinzas tem poder 80 sob Chuva e, com chuva, não queima;
+  - Estouro de Magma só queima no Ensolarado e, sem sol, tira fôlego;
+  - Cauda de Ressaca, Néctar Corrosivo e Vórtice Azul têm redutor depois do dano;
+  - Gota Disparada e Estalo das Brânquias ficam mais fortes depois de receber cura;
+  - Espiral de Clorofila fica mais forte depois de curar a reserva;
+  - Arrasto Magmático e Floração da Fornalha dão dano extra contra estado;
+  - Manto de Cinza Viva cria uma proteção mesmo se errar;
+  - Chuva de Folhas-Lança passa o redutor do usuário para o alvo;
+  - golpes de Mestre ganham a chance de estado que o texto dá e a tabela não tem.
+- O exportador confere a cobertura: avisa se algum golpe de ataque dos 5 galetos tiver texto de regra própria fora da tabela.
+- **Faltam:**
+  - peso (Chute de Cascalho);
+  - marcas de alvo (Rasante Ressonante, Colapso Sonoro);
+  - Marca de Sutura (Costura Tectônica);
+  - Selo da Cabana (Sussurro do Assoalho);
+  - bloquear bônus de Agilidade (Quebra-Cais);
+  - Rosácea de Fagulhas: o texto fala do Ataque Mágico do alvo, que não entra no dano que ele recebe. Conferir no banco.
 
 **Pontos do banco para o dono conferir:**
 - **Custo de fôlego:** a regra de invocação de 09/11 diz Prisão Abissal 50, Jardim da Discórdia 65 e Sepultamento do Deserto 80. As tabelas de golpes (`moves` e `current_moves`) dizem 75, 80 e 100, e o jogo usa estas.
 - **Cerco das Pinças:** golpe de Terra que o Cocórak aprende com Mestre; é físico, mas está sem poder no banco.
+- **Chance de estado — texto × tabela:** em 8 golpes o texto vigente dá uma chance e a tabela `moves` dá outra. O jogo usa a tabela; o Estouro de Magma segue o texto, porque a regra dele depende do sol.
+
+  | Golpe | Texto | Tabela |
+  |---|---|---|
+  | Sopro de Cinzas | 20% | 15% |
+  | Espora Incandescente | 20% | 15% |
+  | Coluna de Espuma | 20% | 15% |
+  | Açoite de Corredeira | 18% | 15% |
+  | Chuva de Folhas-Lança | 20% | 15% |
+  | Pisão Sísmico | 20% | 15% |
+  | Espora de Cobre | 18% | 15% |
+  | Garra Vulcânica | 15% | 20% |
 
 ## Equilíbrio de combate (21/11, pedido do dono: "equilibrado, progressivo e competitivo")
 
