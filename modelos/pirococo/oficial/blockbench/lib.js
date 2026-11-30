@@ -1,28 +1,100 @@
-// Pirococó #001 v10 (molde do Cocórrego v25 e da Esporocó v12) — biblioteca de construção e pintura que roda DENTRO do Blockbench (eval_code).
+// Cocórrego #002 (molde do Pirococó r57) — biblioteca de construção e pintura que roda DENTRO do Blockbench (eval_code).
 // Coordenadas escritas na convenção do arquivo Bedrock (x negativo = lado direito "_d" da criatura, +rx joga a
 // parte de baixo para trás); C()/G() convertem para o espaço do Blockbench (x invertido, rx e ry com sinal trocado).
 // Cada cubo guarda o seu "pintor" (face, i, j, w, h) -> [r,g,b] | null; PC.pintar() pinta a textura do template.
 window.PC = (() => {
   const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
   const R0 = {
-    // PIROCOCÓ #001 (v10, 20/11/2026) — rampas de 5 tons sobre os quadrados da paleta da ficha Galetário v3
-    // (medidos): creme #fde3be, ouro #fdb23e, vermelho #c12631, vinho #912d37, ameixa #522040, roxo #834bae,
-    // prata #cdcbde, cobre #dd834c; medidos no desenho: pernas #462023, olho #f9bf51. A luz anda para o
-    // amarelo/creme e a sombra para o vinho/roxo.
-    cre: ["#fff8ea", "#fde3be", "#f2caa0", "#d9a885", "#b5836a"],      // rosto, pescoço, peito (tom 1 = ficha)
-    ouro: ["#ffe68c", "#ffcd60", "#fdb23e", "#e08c28", "#b2641c"],     // chifres, bico, garras, gotas da cauda
-    verm: ["#ec5050", "#d73a40", "#c12631", "#9c1f31", "#701729"],     // asas, crista, barbela, tufos
-    vinho: ["#b8454f", "#a43841", "#912d37", "#72222e", "#521824"],    // penas de baixo, sombra das asas
-    ameixa: ["#87406d", "#6d2f58", "#522040", "#3d1731", "#281021"],   // juba, ventre, coxas
-    roxo: ["#b98ae0", "#a06cc9", "#834bae", "#663890", "#4b276c"],     // elmo, gola, ombreiras, contas
-    prata: ["#f5f4fa", "#e3e2ee", "#cdcbde", "#a8a5c1", "#7f7b9d"],    // aros da armadura
-    cobre: ["#f7b07a", "#eb9862", "#dd834c", "#ba6436", "#8c4626"],    // penas de dentro, miolo das gotas
-    marrom: ["#7a3e3a", "#5e2c2e", "#462023", "#33171b", "#221013"],   // canelas e pés
-    olho: ["#fff6d8", "#f9bf51", "#d98a24", "#392822", "#1c1210"],     // 1 = íris amarela, 3 = pupila
-    rubi: ["#f08af0", "#e440ea", "#dc26e4", "#8a069e", "#5a0478"],     // (usado pelo pintor de gema da lib)
-    chama: ["#fff3b0", "#ffd25a", "#ff9a2e", "#f0542a", "#c42a1e"],
-    alvo: ["#ffffff", "#f4f1ea", "#dcd6cc", "#b9b0a6", "#8f867e"],     // branco do olho (r16): tem de saltar do creme
-    iris: ["#fff6b8", "#ffe14d", "#f2a41e", "#b8650f", "#1c1210"],     // olho (r17): amarelo-limão vivo, diferente do ouro do bico    // miolo das gotas da cauda: o ÚNICO brilho (glowmask)
+    // COCÓRAK #004 v45 — RECEITA DO ESTUDO 2 (pintura do Cobblemon): base = cor da ficha 6 % mais escura e 7 % mais
+    // saturada, passo de luz 5,8 %, giro de matiz 4° por passo (luz → amarelo, sombra → vermelho/roxo). Antes (v20–v44): rampas de 5 tons com o tom 2 = a cor AMOSTRADA na paleta da ficha
+    // (estudo 2: passo de luz ~6 %, luz puxa para o amarelo, sombra para o vermelho/roxo). Prefixo "k" para não
+    // colidir com as rampas antigas do mesmo nome mais abaixo (em objeto JS a última chave vence).
+    // COCÓRION #005 v80 (27/11): rampas medidas na ficha 005_cocorion_ficha_galetario_v2 (k-means por material),
+    // base ~6 % mais escura e ~7 % mais saturada; sombra do branco puxa para o lilás da ficha (#b397b5), nunca cinza
+    // PIROCOCÓ #001 v120 (28/11 noite, DO ZERO pela ficha galetário v3 "O galo-fênix"): rampas p* medidas na ficha pela v80–v91
+    // PIROCOCÓ #001 v80 (27/11, do zero pelo método do Cocórak v80): rampas pela paleta da ficha
+    // 001_pirococo_ficha_galetario_v3 (quadrados medidos), base 6 % mais escura e 7 % mais saturada, a luz girando 4° por
+    // passo para o amarelo e a sombra para o vermelho/roxo (Estudo 2)
+    // v90 (27/11): o creme #ffe9c0 saía bege-cinza na frente (o motor multiplica a frente por 0,8: 204,186,154) → creme
+    // mais saturado, como o kcreme aprovado do Cocórak (#fce3b2), puxado para o pêssego da ficha (#fde5c2)
+    pcreme: ["#fff2d8", "#fee2b8", "#f8cf9a", "#ebb47c", "#d6965f"],      // peito e rosto; sombra quente, nunca cinza
+    pouro: ["#ffcf55", "#fdb23e", "#f59526", "#e57712", "#c95c08"],       // chifres, gotas da cauda, garras, bico (ficha #fdb23e) (r12: mais laranja — na luz da frente o amarelo virava MOSTARDA e casava com o olho)
+    pverm: ["#df4339", "#d62324", "#bb1f2a", "#9e1a2c", "#80152b"],       // asas (ficha #c22631)
+    // v90 (27/11): o corpo por baixo das asas na ficha é AMEIXA escuro (barriga #3c1728, coxa #602136–#74263a, asa por
+    // dentro #86253e–#a02845); a rampa antiga (#a42e30) era vermelho-tijolo e lia outra cor
+    pvinho: ["#a8324c", "#8a2a44", "#6c2239", "#521a2e", "#381222"],      // corpo, coxas e asa por dentro (ficha, medido 27/11)
+    proxo: ["#7c2d55", "#65254a", "#4f1c3d", "#35132b", "#1c0a18"],       // cabelo (ficha #522040)
+    // cabelo (27/11): a "proxo" com o volume e o lado escurecido pelo motor lia quase PRETO; a ficha tem o cabelo ameixa
+    // com luz magenta (#8a3672) e sombra #3a1630 → rampa mais clara e mais magenta
+    pcabelo: ["#a8457f", "#8a3670", "#6e2a5c", "#531f48", "#3a1532"],
+    plilas: ["#a766c1", "#9350b9", "#7d43a7", "#65398e", "#4f2f76"],      // armadura roxa e contas (ficha #844bae)
+    // v90: a prata #d1cde1 × 0,8 do motor lia CINZA de chumbo; a ficha é prata lilás clara (#dcd6ef, sombra #a9a3cf)
+    pprata: ["#f0ecfa", "#dcd6ef", "#c3bde0", "#a9a3cf", "#8f89bb"],      // elmo e bordas da armadura
+    pbronze: ["#e5a96a", "#e19050", "#dc7436", "#cd5823", "#af411e"],     // penas laranja de baixo da asa (ficha #da804a)
+    pmarrom: ["#835440", "#6e4336", "#5a342c", "#432420", "#2c1615"],     // canelas e pés
+    pescuro: ["#52303b", "#3f252f", "#2c1a22", "#160d12", "#0e0709"],     // unhas, pupila, contorno do olho
+    polho: ["#fff02a", "#fedb24", "#fdc506", "#e09e01", "#bd7a01"],       // olho amarelo (r12: mais puro, separado do ouro)
+    pcrista: ["#ec6556", "#e9403a", "#e61f26", "#cc1629", "#ad132d"],     // crista e barbela
+    // PIROCOCÓ #001 v110 (28/11, ficha nova 001_pirococo_ficha_v4_mago "mago da chama tríplice"): rampas medidas na ficha
+    // (peito #cf2e38 / #e72d31, asa #792a57, ombreira #ac85d5, pernas #e08c1c, bico #f8b230, rosto #fdd8b3, chama
+    // #f68324 → #fcd741); base ~6 % mais escura e ~7 % mais saturada, sombra puxando para o vinho/roxo
+    fverm: ["#ff6a42", "#ff4040", "#d42c32", "#a0202c", "#6c1626"],      // corpo, pescoço, coxas, cabeça, raiz das chamas
+    froxo: ["#a2427a", "#843166", "#682552", "#4d1b40", "#33122d"],      // asas (ameixa)
+    flilas: ["#ede0f6", "#cdb0ea", "#ab8bd6", "#8a68b8", "#644a8e"],     // ombreiras (lilás metálico)
+    fouro: ["#ffd24a", "#fbae2c", "#e3881c", "#b45f14", "#7a3e0c"],      // pernas, mãos, garras das mãos
+    fbico: ["#ffd060", "#ffb83a", "#f09a20", "#c87010", "#8c4a08"],      // (crítico r2: H37 da ficha #f8b038; o tom 0 antigo H48 lia mostarda)
+    fbicoOld: ["#ffd848", "#ffb424", "#f39414", "#c96a0e", "#8c4608"],      // bico, gema (28/11 reestudo: amarelo-limão de lado lia OLIVA; a ficha é dourado-laranja #f8b137)
+    fcreme: ["#ffe6c6", "#ffd8b0", "#f0b88c", "#d89c70", "#b07850"],   // (crítico r6: a ponta "tom 0" não aparecia — 3º tom claro de verdade)     // rosto (28/11 noite, crítico: o creme lia cáqui → pêssego da ficha #fddbbc, sombra alaranjada)
+    fmasc: ["#7a2038", "#5e1a30", "#4a1428", "#36101e", "#220a14"],      // máscara bordô do olho (ficha: sobrancelha + pálpebra + faixa)
+    fcarm: ["#f87080", "#e8404f", "#d82a3c", "#a81c30", "#5a1020"],      // barbelas carmim (ficha #df2e42)
+    fameixa: ["#c0648f", "#a04a78", "#843c64", "#683050", "#4a2238"],    // faixa roxa da cara (crítico r2: ficha #553549, ameixa, não preto)
+    fchama: ["#fff04a", "#ffd338", "#ff9a24", "#f86a24", "#e04a22"],     // ponta das chamas: 0 = amarelo da ponta → 4 = laranja-vermelho
+    fescuro: ["#6e4a62", "#4c2a44", "#371a32", "#250f22", "#170914"],    // garras dos pés, pupila, máscara do olho
+    folho: ["#fff04a", "#ffd61a", "#f6b412", "#d48a0a", "#9c5c06"],      // olho amarelo
+    cbranco: ["#fdf6fa", "#f2e5ef", "#ddcbdc", "#bfa6c0", "#9a7f9e"],     // penas brancas (ficha #f4e4f0 / sombra #b397b5)
+    cverde: ["#5e9a5c", "#3c7d42", "#2c6a35", "#1d5227", "#123a1c"],      // braços, ombros, laterais, penas de trás (ficha #317139 / #1d4f26)
+    camarelo: ["#ffd84e", "#fcc21c", "#f2a905", "#cc8104", "#9e5d06"],    // pernas e bico (ficha #fab703 / #c67b02)
+    cverm: ["#ff5a4c", "#ef2f2a", "#cf1f1e", "#a01617", "#6c1013"],       // faixa e cicatrizes (ficha #f92f2c / #8f1211)
+    ccreme: ["#fffaea", "#f8ecd2", "#ead6b4", "#cdb08e", "#a88a6e"],      // penas-lâmina e garras das mãos (ficha #f9efdb)
+    cescuro: ["#6a5a6c", "#4d4250", "#383040", "#25202b", "#16121a"],     // garras dos pés, pupila, contorno do olho
+    colho: ["#9be86a", "#5fcb3c", "#3db12c", "#2a8420", "#1a5a16"],       // olho verde (ficha #3db12c)
+    // cicatriz da treliça do peito: o traço fino vermelho da ficha, visto a 1 px/u, pesa como um vermelho-rosado
+    ccicatriz: ["#ffb4ac", "#f88a84", "#e8625e", "#c04440", "#8e2e2c"],
+    kcreme: ["#fff3d6", "#fce3b2", "#f3cf91", "#e2b574", "#c99556"],      // v80: creme QUENTE (ficha #fae0b1); sombra alaranjada, nunca cinza (Estudo 12)
+    kouro: ["#f5d98b", "#f6c96c", "#f8b54d", "#e99a3d", "#d88031"],       // corpo, asas, cauda: claro → ocre (ficha #f6c16f / #eda347 / #c67831)
+    kverm: ["#c93626", "#b5221d", "#9f161a", "#7c1b25", "#5c1d28"],       // crista e barbela (ficha #b42126)
+    kmarrom: ["#a85e3d", "#974a31", "#843727", "#652f28", "#492826"],     // pernas (ficha #964635)
+    kamarelo: ["#efd042", "#f1be22", "#eca50a", "#c28116", "#9c641e"],    // bico, olho, garras (ficha #fdb619)
+    kroxo: ["#643378", "#502766", "#3c1d53", "#291a38", "#191421"],       // marcas tribais e máscara (ficha #4d2a66)
+    kescuro: ["#4a3048", "#3a2438", "#2a1a2a", "#1e121e", "#140c14"],     // pupila e contorno do olho
+
+    // COCÓRREGO: rampas de 5 tons montadas sobre a PALETA OFICIAL da ficha (quadrados medidos): marinho #192a50,
+    // azul #1e52b1, azul claro #82b3ea, branco #f1eeec, ouro #fdae17, laranja #f9621d — o tom 2 é o da ficha; a
+    // luz anda para o amarelo/claro e a sombra para o vermelho/roxo (mudança de matiz).
+    laranja: ["#ffa04a", "#ff7c2c", "#f9621d", "#d24711", "#9c300d"],
+    marinho: ["#3d5590", "#2a3f6e", "#192a50", "#111d3b", "#0b1328"],
+    azul: ["#5288e2", "#356ccd", "#1e52b1", "#173f8c", "#102c66"],
+    azulclaro: ["#d2e6fb", "#aacdf4", "#82b3ea", "#6194d4", "#4772b2"],
+    branco: ["#fbf9f6", "#f1eeec", "#d8dbe6", "#b1b9cc", "#8892aa"],
+    ouroc: ["#ffe27c", "#ffc63c", "#fdae17", "#d98611", "#a6600c"],
+    pretoc: ["#55556a", "#3a3a4c", "#272734", "#191923", "#0f0f16"],
+    // (rampas do Pirococó mantidas: os pintores prontos da lib usam "prata"/"ouro"/"verm")
+    verm: ["#f24a3a", "#de2026", "#b5131f", "#870b1c", "#5c0718"],
+    chama: ["#f6553f", "#e42a2a", "#bd1622", "#8f0d1f", "#63081a"],
+    creme: ["#fff0d2", "#ffdfb4", "#f4c597", "#d9a07a", "#b2785e"],
+    roxo: ["#cf7fd4", "#b254b8", "#93399b", "#6c2674", "#481749"],
+    // r50 (veredito Cobblemon): prata FOSCA — o topo #ffffff era o ponto mais claro do modelo e puxava o olho mais
+    // que o rosto; rampa 1 passo mais fechada, o tom 2 continua na prata medida da ficha (#D6C4D5)
+    prata: ["#ece5ee", "#ddd0de", "#cdbccf", "#a991aa", "#7d6680"],
+    ouro: ["#ffe66b", "#ffc93a", "#f5a51c", "#cf760e", "#9c4c0a"],
+    rubi: ["#f08af0", "#e440ea", "#dc26e4", "#8a069e", "#5a0478"],      // gema da testa: cristal violeta-magenta da ficha
+    violeta: ["#f08af0", "#e440ea", "#dc26e4", "#8a069e", "#5a0478"],   // gema do peito e losangos da cauda (mesmo cristal)
+    peito: ["#fff2dc", "#fee2bf", "#e6b991", "#c9966e", "#a8765a"],     // creme do peito (pêssego da ficha, medido)
+    cauda: ["#ffd84a", "#ffc21e", "#f08a12", "#d9640c", "#a8440a"],     // ouro da cauda (ficha: R≈250, B≤45)
+    // faces de baixo da cauda: âmbar (o amarelo claro, escurecido pela luz, virava OLIVA; a sombra do ouro na ficha
+    // é laranja, #E69412)
+    ambar: ["#ffb62c", "#ffa01a", "#ee7f10", "#cf5c0a", "#9c3f08"],
+    olho: ["#fffaf0", "#ff4f3a", "#c0182a", "#3a0a1c", "#1c0410"],
   };
   const RAMPA = {};
   for (const k in R0) RAMPA[k] = R0[k].map(hex);
@@ -158,7 +230,7 @@ window.PC = (() => {
   // Fora: cabeça e crista (rosto aprovado; crista em 2 tons lisos), cauda (aprovada), planos recortados, gemas e olho.
   // Cocórrego: granulado em todas as massas grandes (quimono, mangas, gola, calça, cabeça, patas); fora só os
   // detalhes do rosto (olho, bico, barbela, sobrancelha) e os planos recortados
-  const GRAO = { p: 18, rampas: ["verm"], min: 12,
+  const GRAO = { p: 18, rampas: ["laranja", "marinho", "azul", "azulclaro", "branco", "ouroc", "verm"], min: 12,
                  fora: /^(olho|bico|barbela|sobrancelha)/ };
   const MEIO = {}, INV = new Map();
   for (const r of GRAO.rampas) {
@@ -188,6 +260,7 @@ window.PC = (() => {
     if (s >= 100 - p / 2 && k < 4) return MEIO[r][k];               // meio tom mais escuro
     return cor;
   }
+  const NF = { north: [0, 0, -1], south: [0, 0, 1], east: [1, 0, 0], west: [-1, 0, 0], up: [0, 1, 0], down: [0, -1, 0] };
   function pintar(tex) {
     tex = tex || Texture.all[0];
     const W = tex.width, H = tex.height;
@@ -200,7 +273,19 @@ window.PC = (() => {
         if (!p) return;
         SEM = idx * 7 + 3;
         const comGrao = noGrao(c);
+        // 23/11 (dono: "divisórias entre blocos muito evidentes"): o motor clareia o topo (1,0 contra 0,8 da frente), e
+        // cada degrau virava faixa clara. A face que olha para CIMA na pose sai PC.TOPO_F mais escura, mesmo matiz
+        // (os tons mais escuros da rampa puxam para o laranja e viravam faixa laranja)
+        const m3 = c.mesh ? new THREE.Matrix3().setFromMatrix4(c.mesh.matrixWorld) : null;
         for (const f in c.faces) {
+          let fator = 1;
+          if (PC.TOPO_F && m3) {
+            const nv = new THREE.Vector3(...NF[f]).applyMatrix3(m3).normalize();
+            if (nv.y > 0.7) fator = PC.TOPO_F;
+            // faces que olham para a frente em peças que ficam ATRÁS do corpo (cauda): o motor as ilumina mais (0,8 contra
+            // 0,6 do lado) e liam tira clara entre a asa e o leque — escurecem no mesmo matiz (c.fatorFrente)
+            else if (nv.z < -0.7 && c.fatorFrente) fator = c.fatorFrente;
+          }
           const fc = c.faces[f];
           if (unica.has(c.uuid) && unica.get(c.uuid) !== f) continue;
           if (fc.texture === null) continue;                       // face removida de um cubo (ex.: fundo da mão): não pinta
@@ -211,6 +296,7 @@ window.PC = (() => {
           for (let i = 0; i < fw; i++) for (let j = 0; j < fh; j++) {
             let cor = p(f, i, j, fw, fh);
             if (cor && comGrao && fw * fh >= GRAO.min) cor = grao(cor, idx, f, i, j, comGrao);
+            if (cor && fator !== 1) cor = cor.map(v => Math.round(v * fator));
             const px = Math.floor(Math.min(u1, u2) + (su > 0 ? i : fw - 1 - i));
             const py = Math.floor(Math.min(v1, v2) + (sv > 0 ? j : fh - 1 - j));
             if (px < 0 || py < 0 || px >= W || py >= H) continue;
@@ -314,36 +400,7 @@ window.PC = (() => {
     return d;
   }
 
-  // ---------------- Pirococó v10: penas ----------------
-  // tom da pena pela ALTURA DO MUNDO (contínuo entre peças): vermelho claro no ombro → carmim nas pontas
-  // r8: faixa 0,7 → 2,5 (era 1,1 → 3,0: o conjunto lia "vermelho barrento" perto do carmim vivo da ficha)
-  const tPena = (y, yA = 29, yB = 4) => 0.7 + Math.max(0, Math.min(1, (yA - y) / (yA - yB))) * 1.8;
-  // pena longa de 3 colunas numa face recortada: borda iluminada (c 0), miolo, sombra entre penas (c 2) e ponta clara
-  // de 1 px. u = coluna na face, comp = comprimento de cada pena (em linhas), y = altura do mundo da linha.
-  // Devolve null fora da pena (transparente). o.cobre: a última pena da lista é a pena cobre de dentro (a partir da
-  // linha o.cobre).
-  function penaLonga(u, comp, i, j, y, o = {}) {
-    const k = Math.floor(u / 3), c = u - 3 * k, L = comp[Math.min(k, comp.length - 1)];
-    if (j >= L || (j === L - 1 && c !== 1)) return null;
-    let r = "verm", t = tPena(y, o.yA, o.yB) + (o.esc || 0);
-    if (o.cobre !== undefined && k === comp.length - 1 && j >= o.cobre) { r = "cobre"; t = 1 + (j - o.cobre) / Math.max(1, L - o.cobre) * 1.6; }
-    if (j === L - 1) t -= 0.9;                                        // ponta clara
-    else if (c === 2 && j > 2 && j < L - 2) t += 1;                    // sombra entre as penas
-    else if (c === 0 && j > 1) t -= 0.5;                              // borda iluminada
-    return sv(r, t, i, j, k);
-  }
-  // penas de cobertura (r4): face LISA (luz na linha de cima) e UMA fileira de pontas redondas de 3 px na borda de
-  // baixo, caindo sobre as penas longas (como o ombro da Esporocó). As escamas em grade (r2/r3) liam "tijolo".
-  // o.h = altura da faixa de cobertura (em linhas), o.desl = desencontro das pontas
-  function coberta(u, j, y, o = {}) {
-    const H = o.h || 9, t = Math.round(tPena(y, o.yA, o.yB) + (o.esc || 0));
-    if (j < H - 2) return tom("verm", t);
-    const c = (((u + (o.desl || 0)) % 3) + 3) % 3, q = j - (H - 2);
-    const escuro = q === 0 ? c === 2 : c !== 1;
-    return tom("verm", escuro ? t + 1 : t);
-  }
-
-  return { RAMPA, tom, mosq, tPena, penaLonga, coberta, hsh, frente, deTras, Des, G, C, X, pintar, pintores, faces, liso, vol, prata, ouro, dth, sv, volume,
+  return { RAMPA, tom, mosq, hsh, frente, deTras, Des, G, C, X, pintar, pintores, faces, liso, vol, prata, ouro, dth, sv, volume,
            penasLongas, franja, coluna, LARGS, achar };
 })();
 "ok";

@@ -1,13 +1,12 @@
-// Ajudantes da sessão do Blockbench (molde do Cocórrego v25, adaptado para o Pirococó #001 v10 em 2026-11-20). Vivem só na memória do Blockbench: depois de reabrir o programa,
+// Cocórak #004 v20 (22/11, ficha nova). Ajudantes da sessão do Blockbench (molde do Pirococó r57, adaptado para o Cocórrego #002 em 2026-11-19). Vivem só na memória do Blockbench: depois de reabrir o programa,
 // criar um projeto e carregar este arquivo com
 //   const ler = n => new Promise(res => Blockbench.read([BASE + n], {readtype: 'text', errorbox: false}, f => res(f[0].content)));
 //   (0, eval)(await ler('sessao.js'));
 // Fluxo por rodada: create_project → RECARREGAR([...partes]) → generate_texture_template → MOSTRAR() ou EXPORTAR()
 // → renders → project_file save. Modelo unido: ['tronco','cabeca','crista','asas','costas','pernas'], textura 128×128.
-window.PC_ID = 'pirococo';
-// OFICIAL (r22, aprovada em 20/11): os scripts e os 4 arquivos do modelo moram em modelos/pirococo/oficial
-window.PC_BASE = 'C:\\Users\\rafae\\Desktop\\GALETOCRAFT\\modelos\\pirococo\\oficial\\blockbench\\';
-window.PC_SAIDA = 'C:\\Users\\rafae\\Desktop\\GALETOCRAFT\\modelos\\pirococo\\oficial\\';
+window.PC_ID = 'cocorak';
+window.PC_BASE = 'C:\\Users\\rafae\\Desktop\\GALETOCRAFT\\modelos\\cocorak\\v60\\blockbench\\';
+window.PC_SAIDA = 'C:\\Users\\rafae\\Desktop\\GALETOCRAFT\\modelos\\cocorak\\v60\\saida\\';
 window.LER = (caminho) => new Promise(res => Blockbench.read([caminho], { readtype: 'text', errorbox: false }, f => res(f[0].content)));
 
 // apaga tudo do projeto aberto e reconstrói as partes pedidas a partir dos scripts
@@ -88,7 +87,7 @@ window.CRUZAM = (reA, reB) => {
   return Object.keys(res).length ? Object.entries(res).map(([k, v]) => k + ':' + v).join('; ') : 'nenhuma';
 };
 // cauda contra asas/capa/crista/ombreira/gola
-window.CRUZA = () => CRUZAM(/^(perna_|dedo_|cauda_)/, /^(asa_|costas|ventre)/);   // Pirococó: pernas e cauda contra asas, costas e ventre
+window.CRUZA = () => CRUZAM(/^(asa_|coxa_|canela_)/, /^(corpo_|peito|barriga|cabeca)/);   // Cocórak v20: asas e pernas contra o corpo
 
 // pinta, recarrega as animações de saida/pirococo.animation.json e grava textura + glowmask em saida/
 window.EXPORTAR = async () => {
@@ -100,14 +99,6 @@ window.EXPORTAR = async () => {
   const tex = Texture.all[0], W = tex.width, H = tex.height;
   Blockbench.writeFile(PC_SAIDA + PC_ID + '.png', { content: tex.canvas.toDataURL('image/png'), savetype: 'image' });
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const ctx = cv.getContext('2d'); let g = 0;
-  // Pirococó v10: brilha só o texel pintado com a rampa "chama" (miolo das gotas da cauda), em qualquer peça
-  const chamas = new Set(PC.RAMPA.chama.map(c => c.join(',')));
-  const src = tex.canvas.getContext('2d').getImageData(0, 0, W, H), out = ctx.createImageData(W, H);
-  for (let q = 0; q < src.data.length; q += 4) {
-    if (!src.data[q + 3] || !chamas.has(src.data[q] + ',' + src.data[q + 1] + ',' + src.data[q + 2])) continue;
-    for (let k = 0; k < 4; k++) out.data[q + k] = src.data[q + k]; g++;
-  }
-  ctx.putImageData(out, 0, 0);
   Cube.all.forEach(c => {
     const p = c.parent; if (!p || !p.name.endsWith('_brilho')) return;
     for (const f in c.faces) {
