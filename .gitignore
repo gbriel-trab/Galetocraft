@@ -41,3 +41,14 @@ modelos/cocorrego/v5/
 modelos/referencias_jogo/galolpeteca.png
 modelos/referencias_jogo/mestres_plantel.png
 modelos/referencias_jogo/telas_bando_inicial_golpes.png
+
+# Pirococó v120: rodadas de trabalho ficam só nesta máquina (30/11); vale o que está commitado em modelos/pirococo/v120
+modelos/pirococo/v120/revisao/
+modelos/pirococo/v120/blockbench/salvo_*
+modelos/pirococo/v120/ferramentas/salvo_*
+modelos/pirococo/v120/salvo_*
+modelos/pirococo/v120/*.bbmodel
+!modelos/pirococo/v120/pirococo_v120_APROVADO_modelo.bbmodel
+!modelos/pirococo/v120/pirococo_v120_animado_a13_leque_ficha.bbmodel
+modelos/pirococo/v120/saida/pirococo_pose*.json
+modelos/pirococo/v120/saida/pirococo_v110_COPIA.animation.json

@@ -1,0 +1,434 @@
+# Pirococó v120 — plano do modelo completo (crítico, 29/11, nota geral 4,5)
+
+O dono disse: "Não, lógico que não serve, siga o crítico. A animação só será feita quando o modelo por completo estiver
+aprovado… pode ir trabalhando com calma." A rodada completa do crítico está em `revisao/critico/v120full_*`.
+
+Escolhas travadas pelo dono (melhorar dentro delas, sem trocar): olho A com brilho, cabelo v4, armadura A, garra B, bota D.
+
+Notas por parte: asa 4 · cauda 4 · armadura 4 · pintura 4,5 · tronco 4 · cabeça 5 (rosto de frente 6) · garra 4 · coxa 4 · pé 5 · bota 6 · jogo 4,5.
+Meta de peças: ≤ 150 peças e ≤ 24 finas. Hoje são 160 e 42.
+
+Ordem: (pose da asa) → cauda → asa → armadura → tronco e coxas → cabeça → garra → pé → coxa (pontas) → bota → passada de pintura e jogo.
+
+## 1. CAUDA
+- **Gota = 3 sólidos coaxiais num osso**, com a geometria reta para baixo dentro do osso:
+  - espinha (W−2) × 0,75H;
+  - bojo W × 0,42H, com a base 1 u acima da base da espinha;
+  - ponta 2 × ≤ 2,4 × 2, metida 0,3 u.
+- **Tamanhos das gotas:** G1 4,2 × 6,5 · G2 5 × 8 · G3 5,8 × 9,5. Na G1 a espinha já é a ponta.
+- **Contas:** 2 × 2 × 2, metidas 0,5 u. Debaixo do medalhão, uma conta dupla 2 × 3,5 × 2. Nenhum fio.
+- **Corrente de OSSOS:** 3 elos por cordão, cada elo = conta + gota, com o pivô no alto da conta.
+  - De fora: 32/27/22°, abrindo z ±7° (|x| 7–8 embaixo).
+  - Do meio: 46/41/36°, com o fundo em y ≥ 13,5 e z 26–28.
+  - Alvo de fora: y ~9, z 21–23.
+- **Pintura:**
+  - sem canto preto;
+  - bojo em ouro: frente tom 0,2, lados 0,3, topo 1,2;
+  - chama em U vermelho de 1 px (colunas 1 e W−2, nos 2/3 de baixo, mais a linha de baixo), miolo laranja e 1 px amarelo no meio;
+  - espinha fora do bojo em ouro 1,4–1,8;
+  - glowmask só na chama e no ouro claro.
+- **Medalhões:** sem a luz diagonal listrada (lia pinha). Disco com cantos escuros + 1 px de brilho; espinho liso.
+- **Prancha:** costas, perfil, 3/4 de costas, ortográficas COM contorno, close da gota × ficha, jogo, e a frente sem nada entre as pernas.
+
+## 2. ASA
+- Pose: varrer ~18° para trás, com o sinal medido no mundo. A frente em y 15 fica em z ≥ 0 e a coxa aparece de perfil.
+- Antebraço ±11°: de frente, a beira de baixo em |x| 16–17 e o ombro em 12–13.
+- Fundos 10/14/15 (hoje 15/17/18).
+- Pontas: girar ~35° no plano, para a quina virar a ponta; a de trás de 9 para 11; sem rosa.
+- Pintura:
+  - 2 fileiras de cobertas 7 × 9 com V escuro;
+  - rêmiges de 4–5 px alternando tom;
+  - luz ~V78 / base ~65 / sombra ~50;
+  - face de fora 1 tom mais clara;
+  - faixa laranja-bronze de 3 px em pontas na beira de dentro, de y 30 a 12.
+
+## 3. ARMADURA (A)
+- Ombreira:
+  - a traseira cai até (z ~5,8; y ~36);
+  - inclinação em z de ~15° e aba +15° para fora; ponta em (±14; 37);
+  - amêndoa roxa pontuda com aro de prata.
+- Gola: ponta de cima de cada folha DEBAIXO da ombreira, em (±6,8; ≤ 40,8); afundar 1 u.
+
+## 4. TRONCO + COXAS
+- Creme em gota:
+  - y 33 encostado no V;
+  - ±4 de y 32 a 28, beira em dentes de 1 px;
+  - ±1,5 em y 24, ponta em y 21;
+  - sem braço horizontal e sem fio.
+- Vão das coxas: a caixa de baixo do corpo desce até y 15.
+
+## 5. CABEÇA
+- Lados claros (tom 0,3–0,4): bico, chifre (com 1 px claro na beira de dentro), prata do elmo, pescoço.
+- Gancho todo dourado de frente.
+- Barbela: 3,5 de altura, cantos escuros, 1 px de brilho.
+- Losango: em OPÇÕES.
+- Cabelo de costas: sem o Λ. Degradê, luz na quina e 3 pontas em V.
+
+## 6. GARRA (B)
+- Elos 2 × 3 → 1,7 × 2,6 → 1,5 × 2,4.
+- Base ~V30 com 1 px de brilho ~V60.
+- Punho girado ~15°.
+
+## 7. PÉ
+- Unha +25° para o chão, comprimento 3.
+- Topo claro e ponta escura (2 px).
+
+## 8. COXA
+- 2 pontas de pena em V de 3 px por coxa, sem pixels pretos.
+
+## 9. BOTA (D)
+- Pontas da frente 3,2, de lado 2.
+- Descer 2 u (base em y ~5).
+- Vermelho vivo.
+
+## 10. Passada de pintura e jogo
+- Medir na foto: lado do ouro ≥ V80, prata ≥ V75, creme ≥ V75.
+- Asa com ΔV ~12.
+
+## Andamento
+- **29/11, cauda t7:** crítico nota 4 (2 chamas por gota = "lanterninha", vara reta, caixa dourada entre as coxas).
+- **29/11, cauda t8:**
+  - 1 chama só de costas; de lado só o miolo.
+  - Curva 48/32/16 e 64/48/34.
+  - Corpo de baixo até y 14,5.
+  - Em revisão.
+- **29/11, asa w14b (adiantada):** medida contra o mapa de perfil da ficha altura por altura.
+  - Varrida 18° → 6°. Com 18°, a beira de baixo subia para trás, o contrário da ficha.
+  - Sem o elo de baixo.
+  - 3 pontas 2,5 / 10 / 17, giro 14°, abrindo +6° para dentro.
+  - Pintura nas coordenadas da própria peça.
+  - 146 peças.
+- **29/11, crítico t8 / w14b:** cauda 4, asa 4.
+  - Cauda: gota = caixa clara num cabo (lanterninha); medalhão lê cruz/cálice.
+  - Asa: de frente um trapézio abrindo (capa armada); de perfil uma pá.
+- **29/11, cauda t9 e asa w15:**
+  - Cauda: gota numa forma só (espinha no mesmo ouro e na glowmask), chama subindo de costas, medalhão com presa.
+  - Asa:
+    - "C" de frente (ombro 85°, antebraço 10° para dentro, torção 28);
+    - pontas em losango, faixa laranja de y 22 a 11;
+    - coxa estreitada para |x| 4,9 pela ficha;
+    - colisão 0, 150 peças.
+  - Em revisão. Salvo em `pirococo_v120_completo_t9w15.bbmodel`.
+- **29/11, crítico t9 / w15:** cauda 4 (ouro manteiga chapado, curta), asa de frente 5 (o "C" certo), pontas 4 (tábua). A coxa estreita está certa.
+- **29/11, cauda t10 e asa w16:**
+  - Cauda: ouro em tons inteiros (3 cores por gota), chama ligada, contas de fora 3,5 (fundo y 7,9).
+  - Asa: pena em degraus que afina, pena 1 losango laranja (`pfogo`).
+  - 153 peças (`corpo_alto_cruz` saiu).
+  - Em revisão. Salvo em `pirococo_v120_completo_t10w16.bbmodel`.
+- **29/11, crítico t10 / w16:** cauda 4, asa 4.
+  - Cauda: o ouro e o comprimento ficaram resolvidos. O que faltou: z-fighting nas juntas, frasquinho de perfil e as gotas vizinhas encostando.
+  - Asa: a pena 1 lia "joelheira" e a pena 3 lia bengala de costas.
+- **29/11, cauda t11 e asa w17:**
+  - Cauda:
+    - junta conta+ponta numa peça só;
+    - cordões e medalhões em ±5,5 abrindo 8° (medido no mapa de costas da ficha), gotas na largura da ficha 4 / 4,6 / 5,2;
+    - chama dobrando a quina em "L".
+  - Asa: pluma laranja comprida no corpo; torção +28° na pena 3.
+  - 149 peças, colisão 0.
+  - Em revisão. Salvo em `pirococo_v120_completo_t11w17.bbmodel`.
+- **29/11, crítico t11 / w17:** cauda 5, asa 5; a forma da asa está quase fechada.
+  - Cauda: z-fighting voltou na G1 (espinha com o mesmo corte da conta); a chama de lado saía marrom; o fundo lia gaveta.
+  - Pluma: lia uma cunha mostarda.
+- **29/11, cauda t12 e asa w18:**
+  - Cauda: espinha da G1 2,4; vermelho da chama na glowmask (G ≥ 40); fundo liso; 1 conta por junta.
+  - Pluma na glowmask, na frente da pena 2, barra 3,5 e ponta para fora. Visível de frente 3,25–3,5 u de y 13 a 17.
+  - 149 peças.
+  - Em revisão. Salvo em `pirococo_v120_completo_t12w18.bbmodel`.
+- **29/11, crítico t12 / w18:**
+  - **CAUDA FECHADA em 6 (travada).** Sobras para a rodada final: o L × U na quina, o toco do meio e os medalhões redondos.
+  - Pluma em peça 4: palito de perfil, lâmina de frente.
+- **29/11, asa w19:**
+  - A pluma virou PINTURA na beira da frente do elo do meio e da pena 2 (`pfaixa`, na glowmask). Saíram 4 peças: 145.
+  - Quadril ±7 e barriga ±5,5 fecham o furo do vão coxa–asa.
+  - Faces da frente das gotas de fora em vinho escuro.
+  - Em revisão. Salvo em `pirococo_v120_completo_w19.bbmodel`.
+- **29/11, crítico w19:**
+  - **Vão e FORMA DA ASA FECHADOS (6, travada).**
+  - Pluma 4: saiu em escada e sumiu no 3/4.
+  - O vinho que pus nas gotas da cauda aparecia no 3/4 (remendo numa parte travada).
+- **29/11, w20:**
+  - Cauda devolvida à t12.
+  - Pluma = UMA lança contínua pintada pelo |x| e pelo y do mundo (`K.PLUMA_XY`) na frente do elo do meio, do quadril e da pena 2.
+  - 145 peças.
+  - Em revisão. Salvo em `pirococo_v120_completo_w20.bbmodel`.
+- **29/11, crítico w20:** lança 5 (2 pedaços no 3/4, beira picada, 2 palitos de tom); cauda de volta a 6.
+- **29/11, w21:**
+  - A lança numa superfície só (elo do meio desde y 19 + frente do quadril), de y 23 a 15.
+  - Cor cheia por altura: #c85c10 → #e87818 → #f89830.
+  - 1 região ligada por lado no 3/4.
+  - Em revisão. Salvo em `pirococo_v120_completo_w21.bbmodel`.
+- **29/11 noite, DONO:** "O corpo dele está ótimo por enquanto, dê um foco maior ao rosto e pescoço por favor".
+  - Corpo travado na w21.
+  - Foco: ROSTO e PESCOÇO (item 5), com o crítico. Olho A com brilho e cabelo v4 continuam escolhas do dono.
+- **29/11 noite, rosto r1 (crítico):** rosto+pescoço 4/10.
+  - Lia óculos, língua de fora, bico-charuto e pescoço-poste.
+  - Plano: r2 expressão → r3 bico/barbela → r4 cara/pescoço → r5 moldura (crista, cabelo, chifre).
+- **r2:** viseira em V em PEÇA (2 lâminas 30°, a pálpebra brava) + gema saltada. Expressão 5, de frente 7.
+- **r2b + r3:**
+  - Ponta de dentro das lâminas roxa e gema 2,6.
+  - Bico com rampa própria, base curta e gancho a 52°; barbela sem a fileira escura.
+  - 148 peças.
+  - Em revisão. Salvo em `pirococo_v120_rosto_r3.bbmodel`.
+- **Rosto r3 (crítico):** **r2 FECHADA, 7** (olho, viseira, gema travados).
+  - Bico 4: a 52° era seta de perfil e a ponta escura de frente lia língua.
+  - Barbela 4: lia língua e tinha vão até o pescoço.
+- **Rosto r4, A × B1 × B2:**
+  - B2 = gancho a 30° com a ponta escura só de lado, frente toda laranja, lado em degradê; barbela 2,2 × 4 × 2,2 girada 45° (±1,56, encostada no pescoço).
+  - Em revisão. Salvo em `pirococo_v120_rosto_r4B2.bbmodel`.
+- **Rosto r4 (crítico):** B2 escolhida, bico 6 e barbela 6,5. **Forma do bico TRAVADA.**
+  - Pendente: de perfil tudo da mesma cor caqui; coleira vinho; furo branco no pescoço no 3/4.
+- **r4a + r4b:**
+  - Barbela 2,2 × 5 × 2,2.
+  - Cara com rampa própria `pcara` / `pcaraL`: pêssego apagado de lado, sem mudar o creme do corpo.
+  - Bico de lado laranja saturado; J na rampa do chifre; bochecha clara de frente.
+  - Colo do pescoço (+1 peça, 149): furo do 3/4 de 776 px → 0, sem a coleira.
+  - Em revisão. Salvo em `pirococo_v120_rosto_r4b.bbmodel`.
+- **Rosto r5 (crítico):** **rosto 7 nos 3 ângulos.** r3 (barbela) e r4a (cor) FECHADAS.
+  - Colo 4: lia caixa/bandeja, flange e costura, e cobria o roxo da gola.
+- **r5:**
+  - Colo ±3,2 (o peito tem ±3,1), frente z −6,1, topo na sombra (#c59768), lados escuros.
+  - Furo 0/0; o roxo da gola voltou; sem faixa clara nem costura.
+  - Em revisão. Salvo em `pirococo_v120_rosto_r5.bbmodel`.
+- **Rosto r6 (crítico):** rosto 7 pronto, pescoço 7, colo 6,5. O topo saía caramelo (tampa), com um fio escuro no 3/4 e um risco visto de baixo.
+- **r6:**
+  - Topo do colo no mesmo creme um degrau abaixo: a face de cima sai × 0,84, então a textura é #e3c8a0 e a foto dá #bfa886.
+  - Frente rente ao corpo_alto (z −6), começando em y 40.
+  - Lados em pêssego à frente do pescoço.
+  - Risco de baixo sumiu; furo 0/0.
+  - Em revisão. Salvo em `pirococo_v120_rosto_r6.bbmodel`.
+- **Rosto r7 (crítico): PODE MOSTRAR, rosto + pescoço 7** (rosto 7, pescoço 7, colo 7).
+  - Mostrado ao dono: `revisao/pirococo_v120_rosto_antes_depois.png` (r1 × r6).
+  - Falta:
+    - barbela em gota (só pintura: 3 tons, brilho no meio, quinas de baixo escuras);
+    - risco de 1 px visto de baixo no colo (40 px, era 93; testar frente z −5,99 com y0 39,8);
+    - bico de frente "caixa" só se o dono apontar.
+  - Animação: o colo está no osso do pescoço rente ao corpo; respiração com translação no pescoço abre vão.
+- **29/11 noite, DONO:** "siga até o 8". O rosto + pescoço continua com o crítico até a nota 8.
+- **Rosto r8:** colo A (y0 39,8, frente −5,99) × B (y0 40, frente −6,0): fora do creme nos px que mudam A 135 × B 81 → fica B. Barbela em gota (3 tons, quinas de baixo escuras). **DONO:** "melhore o cabelo também, principalmente atrás".
+- **Rosto/cabelo r8 (crítico):** cabeça 6.
+  - Rosto + pescoço 7: a barbela ainda era uma fita, e a coluna tomate vinha do K.QUENTE só numa face.
+  - Cabelo 4: de costas um "pote com tampa e alças", de frente uma luva.
+- **c2:**
+  - Barbela em pétala (`pcristaL` nas 2 faces).
+  - Nuca de cima ±3,5 (o elmo vira coroa); saia ±9 com 3 lobos e luz na quina, sem o Λ.
+  - Meias-luas mais finas e longas até ±11,5, sem o sulco.
+  - Em revisão. Salvo em `pirococo_v120_cabelo_c2.bbmodel`.
+- **Cabelo r9 (crítico):** barbela FECHADA (rosto + pescoço 7,5).
+  - Cabelo 4: "candelabro".
+  - A nuca ±3,5 ficou no plano do rosto, com z-fighting; a saia tampava o arco.
+- **c3:**
+  - Nuca ±4,5 em 2 tons.
+  - Saia ±7,8, y 42,3–48, giro −6, com V no meio, sem lobos e com o topo na sombra. O arco aparece.
+  - Raiz da meia-lua 7,4; ponta em `K.lamina` até (±11,5; 49,8).
+  - Em revisão. Salvo em `pirococo_v120_cabelo_c3.bbmodel`.
+- **Cabelo r10 (crítico):** cabelo 4.
+  - Costas lendo cartola: a fileira de luz da saia era aba e o topo claro.
+  - As pontas eram tocos e o perfil lia punho.
+  - z-fighting resolvido.
+- **c4:**
+  - Saia ±7, y 43,3–49, o topo na sombra e a base escura; o aro aparece.
+  - Ponta mais em pé (63° de costas, 50° de perfil), com a face do fim clara.
+  - CRUZA 0 com a armadura.
+  - Em revisão. Salvo em `pirococo_v120_cabelo_c4.bbmodel`.
+  - Se ainda ler chapéu: A × B ao dono (A = v4 de 2 degraus, B = saia em 2 metades).
+- **29/11 noite, DONO: "Está bom dessa forma, pode animar".**
+  - MODELO APROVADO (cabelo c4), salvo em `pirococo_v120_APROVADO_modelo.bbmodel` e TRAVADO.
+  - Próximo: animações (parte 7).
+
+## 7. ANIMAÇÕES (29/11 noite)
+- Gerador `ferramentas/animacoes.py` → `saida/pirococo.animation.json`: idle 4 s, walk 1 s, briga 2 s, dor 1,25 s.
+  - A pose aprovada entra em todas; as ondas valem zero em t = 0.
+  - A pintura usa `saida/pirococo_pose_aprovada.animation.json`, então a textura fica igual à aprovada.
+- `pescoco_colo` passou para o osso do peito.
+- CHECAR_P (25 instantes): nenhum atravessamento novo; o pé fica no chão (walk −0,34 a −0,37).
+  - Ajustes: as ondas da asa só abrem; walk com a asa um pouco aberta; descida 14,7; garra da briga sem −10°.
+- GIFs em `revisao/pirococo_<anim>.gif`. Em revisão pelo crítico.
+- **DONO: "Quero bico abrindo e ele piscando, faça o necessário".**
+  - Maxila (+1) com a barbela pendurada e descontando o giro.
+  - Pálpebras escondidas (+2): 152 peças.
+  - idle com 2 piscadas e o bico abrindo de leve; briga com o grito (14°); dor com olhos fechados e bico 16°.
+  - CHECAR_P limpo; barbela × pescoço só por dentro.
+  - Salvo em `pirococo_v120_animado_a1.bbmodel`. Em revisão.
+- **Crítico an1: 4,5 (REPROVADO).** Piscada lia óculos escuros, dor lia língua de fora, briga com a asa furando as 2 ombreiras.
+- **Rodada an2:**
+  - Pálpebra creme na cor da cara (|x| ≥ 0,5, anda 0,15); piscada só no idle e na dor.
+  - Boca por dentro em vinho escuro.
+  - Barbela desconta a cadeia inteira.
+  - idle: 1 estalo de 8° em t 2,3. briga: 1 grito de 24° por laço.
+  - Briga nova: asa esquerda aberta de lado (ombro 82°, antebraço −62 → −50, garra na dobra), a direita fechada com a garra no peito, cauda 5°.
+  - Checagens: CHECAR_P limpo e FURA_OMB 0 em todas; barbela × pescoço 6/3/6/3, por dentro.
+  - Salvo em `pirococo_v120_animado_a2.bbmodel`. GIFs em `revisao/pirococo_*.gif` (+ rostodor e brigafrente).
+- **Crítico an2: 5,5.** A briga continua reprovada (asa aberta = remo/faca, some no d34). O resto pode ir ao dono depois de 2 consertos:
+  - pálpebra com margem (fio amarelo);
+  - dor com maxila 10° (2 pontos pretos).
+- **Rodada an3:**
+  - Pálpebra x 0,3–3,45 / y 49,8–51,1: 0 px amarelo nos 4 ângulos, na piscada e na dor.
+  - Maxila da dor 10°; barbela da dor com 6° à frente.
+  - Céu da boca escuro só na largura do gancho (|x| < 1), as beiras em `pbico 0`: 0 px preto ao lado do bico.
+  - Parado igual ao aprovado (f 18 px no corpo, e34 3, d34 1, p 0).
+  - Salvo em `pirococo_v120_animado_a3.bbmodel`.
+  - Mostrado ao dono: `revisao/pirococo_v120_bico_piscada.png` + GIFs idle, walk, dor, rosto, rostofrente e rostodor.
+  - Próximo: a asa aberta da briga (conserto 1 do crítico).
+- **Rodada an3, briga (conserto 1 do crítico):**
+  - A OMBREIRA gira JUNTO com o ombro (placa presa no braço, em volta do pivô do ombro, +15° a mais).
+  - O ombro ergue a 45°. O antebraço fica 30° acima da horizontal, torcido 70° (o leque vira de frente) e 15° para a frente. Pena 2 abre 12°, pena 3 24°. Garra na dobra.
+  - Grades: `revisao/an2/pose_teste8..12`, `g13`.
+  - Checagens: FURA_OMB 0, pés no chão.
+  - Sobras por dentro:
+    - ombro × gola 39;
+    - garra × base do antebraço 12;
+    - ombreira erguida × cabelo (fica debaixo do cabelo).
+  - Pelo 3/4 do lado da asa, ela cobre parte da cara.
+  - Medidas (quadro 0,5):
+    - a ponta chega à altura da crista;
+    - alcance além do corpo parado: 16 % da altura de frente e 27 % no ângulo da ficha;
+    - alcance a partir do centro: 39 % e 55 %.
+  - Salvo em `pirococo_v120_animado_a4.bbmodel`.
+  - GIFs: `pirococo_briga.gif`, `pirococo_brigaficha.gif`, `pirococo_brigafrente.gif`, `pirococo_rostobriga.gif`. Prancha: `revisao/an2/briga_an3_x_ficha.png`.
+- **Crítico an3, briga 4,5:** placa erguida, penas em linha (= dedos), garra pendurada embaixo, cara tapada no e34.
+- **Rodada an4:**
+  - Penas giram no PLANO (y) em volta da própria RAIZ (compensação medida: COMPENSA, raiz parada a 0,03 u no laço). Pena 2 a 20° (ponta −10°), pena 3 a 50° (−40°).
+  - A torção do antebraço deixa o bordo do braço EMBAIXO da placa (medido no mundo), então a garra vai para o canto de cima-fora da placa (o alto do Λ, y 48) e acompanha a batida (posição medida, 1,27 u constante).
+  - Antebraço só 10° acima da horizontal (a 30° a placa ia para a frente do pescoço), ante_y 0.
+  - Ombreira segue sem os 15° a mais. FURA 0; ombreira × cabelo 141 → 102 + 39 (por dentro).
+  - Medidas:
+    - d34: 0,053 H², alcance 24 % (metas do crítico 0,09 / 35 %);
+    - frente: 0,064 H², 33 %;
+    - rosto e34: olho 99 %, creme 93 % do idle.
+  - Salvo em `pirococo_v120_animado_a5.bbmodel`. Prancha `revisao/an2/briga_an4_x_ficha.png`, grades `pose_teste14..20`.
+- **Crítico an4, briga 5:** a asa lia luva apontando ou bota. O crítico notou meu erro: com a torção +70 o braço fica embaixo e a face de fora fica para a frente; a ficha é o contrário.
+- **Rodada an5:**
+  - Torção −90 no antebraço: a beira de trás desce e a face de dentro vai para a frente = Λ.
+  - Leque −40/−80 no plano. Garra no pulso, em cima.
+  - Antebraço para a FRENTE 25–40°, para aparecer no d34.
+  - O pulso não passa de y 38 sem atravessar (ficha: bico, y 48).
+  - Dourado da face de dentro = parte travada: aparece de costas no parado (magenta 975 + 2038 px).
+  - Prancha de decisão `revisao/pirococo_v120_briga_A_x_B.png`:
+    - A = tamanho aprovado;
+    - B = antebraço 1,5× só na briga;
+    - ideia C = primárias extras com escala 0 fora da briga (skill, Etapa 8).
+  - Em consulta ao crítico antes de levar a pergunta ao dono. A animação no arquivo ainda é a an4.
+- **Crítico an5:** A e B reprovadas como pergunta (as duas leem pano ou remo). Recomendou a **C**: o leque do Cocórak, com escala 0 fora da briga.
+- **Rodada an6 (C):**
+  - Osso `leque_e` no pulso esquerdo, com 1 plano 0,1 u fora da face de dentro do elo do meio (`parte_asas.js`).
+  - No plano: 3 primárias (30/24/18 u a 17/38/60°, uma massa até 60 %) e 2 fileiras de cobertas douradas no forro.
+  - 153 peças.
+  - Briga: torção −90, antebraço +25° e 30° para a frente, garra no pulso, pontas aprovadas a −50/−65 (diagonal), leque ±2,5°.
+  - Checagens:
+    - fora da briga o leque mede 0 × 0 × 0 no mundo (idle, walk, dor); a diferença com × sem o leque é igual ao ruído de duas renderizações iguais;
+    - FURA 0, pés −0,35;
+    - rosto e34 99/97 %.
+  - Medidas:
+    - d34: 0,063 H², alcance 39 % além do parado (66 % do centro), ponta mais baixa a 34 % da altura;
+    - frente: 0,113 H², alcance 59 %.
+  - Salvo em `pirococo_v120_animado_a6_leque.bbmodel`. Prancha `revisao/an2/briga_an6_x_ficha.png`.
+- **Crítico an6, briga 4,5:** pincel ou bandeira rasgada; o leque virado para trás; as pontas penduradas como taco.
+- **Rodada an7:**
+  - Antebraço com torção −130: leque e placa juntos; a beira de trás desce 69° e a face de dentro olha para a frente, 19° para o d34.
+  - Antebraço só 20° para a frente.
+  - Pontas aprovadas com escala 0 SÓ na briga; 2 secundárias pintadas no leque.
+  - Cobertas douradas: dentes 5 × 8 em 2 fileiras, ponta para baixo.
+  - Leque virou placa de 0,1 u: face de dentro com o ouro, face de fora toda vermelha, beiras transparentes.
+  - Primárias 38/30/22 u. Plano 49 × 34.
+  - Checagens: FURA 0, pés −0,35, leque 0 × 0 × 0 fora da briga, garra a 1,5 u do pulso o laço todo.
+  - Medidas:
+    - d34: 0,132 H², 46 %, ponta a 24 % (joelho);
+    - frente: 0,221 H², 59 %;
+    - costas: 0,147 H², 49 % (menor que a frente);
+    - rosto e34: 99/97 %.
+  - Salvo em `pirococo_v120_animado_a7_leque.bbmodel`. Prancha `revisao/an2/briga_an7_x_ficha.png`.
+- **Crítico an7, briga 5:** linha de cima reta na altura do ombro (bandeira), forro dourado quadrado, garra em pé solta.
+- **Rodada an8:**
+  - Ombro da asa SOBE 7 u e sai 2 u por posição, a ombreira junto; nada atravessa e some até o ombro × gola.
+  - Antebraço 45° acima da horizontal (pulso em y 44,4).
+  - Torção −150, sem avanço (face de dentro: frente 0,95 / d34 0,87 / e34 0,44).
+  - Leque redesenhado: primárias a 12/35/60° (de cima clara, de baixo vinho), 4 secundárias em leque a 100–135°, cada pena afinando até 1 px. Forro dourado em faixa de dentes 4 × 7 pontudos, os de fora tombando 35°, ouro `pcoberta` mais saturado.
+  - Garra deitada 75° sobre o bordo no pulso.
+  - Checagens: FURA 0, CHECAR_P "nada", leque 0 fora da briga, garra 1,5 u do pulso.
+  - Medidas no d34:
+    - 0,173 H², alcance 45 %;
+    - beira de cima ombro → ponta 0,85 / 0,77 / 0,90 / 0,97 / 0,76 (ficha 0,74 / 0,84–0,89 / 0,92–0,95 / 0,82);
+    - ponta mais baixa 0,32 H.
+  - Frente 0,296 H², 59 %. Rosto e34: creme 95 %.
+  - Salvo em `pirococo_v120_animado_a8_leque.bbmodel`. Prancha `revisao/an2/briga_an8_x_ficha.png`.
+- **Crítico an8, briga 4,5:** espanador num cabo, metade do tamanho, ombro +7 tapando o rosto de perfil, ouro mostarda.
+- **Rodada an9 — mudança de estratégia, a FICHA MANDA:**
+  - A asa aberta INTEIRA é o plano do leque (95 × 70 u), pintado pela PROJEÇÃO do quadro EM RINHA (`blockbench/leque_ficha.js`). Cada texel vai ao mundo na briga, à câmera d34 e ao recorte da ficha alinhado por crista, chão e pescoço.
+  - Dentro do polígono da asa erguida, a cor é quantizada em `pasa`/`pvinho`/`pcoberta`; o fogo vira vermelho de pena. Depois, filtro de moda 3 × 3 (2 passadas) contra o pontilhado.
+  - Face de fora com o mesmo recorte, só em vermelho. Ouro na glowmask (`[/^leque_/, 150]`).
+  - Ombro sobe só 2 u. Antebraço +25°, torção −150.
+  - Garra no ALTO do recorte acima do pulso, 1,2 u na frente do plano, acompanhando a batida.
+  - Checagens: FURA 0, CHECAR_P "nada", leque 0 fora da briga.
+  - Medidas no d34 com a câmera aberta:
+    - área 0,310 H², alcance 64 % além do parado (92 % do centro);
+    - beira de cima 0,79 / 0,86 / 0,92 / 0,96 / 0,80 (ficha 0,74 / 0,84–0,89 / 0,92–0,95 / 0,82);
+    - ponta mais baixa 0,25 H.
+  - Rosto e34: creme 95 %.
+  - Salvo em `pirococo_v120_animado_a9_leque_ficha.bbmodel`. Prancha `revisao/an2/briga_an9_x_ficha.png`.
+  - Ciclo: RECARREGAR → template → PINTAR_V80 → ANIM_CARREGAR → `LEQUE_FICHA_PINTAR()` → BRILHO.
+- **Crítico an9, briga 5** (d34 de jogo 6,5, a melhor leitura): ponta cortada reta, costas = lona, garra = rolha, triângulo rosa, ouro em 2 materiais, rosto tapado de perfil.
+- **Rodada an10:**
+  - As 4 primárias de cima são desenhadas como lâminas até as pontas da ficha, com V vazio entre elas.
+  - Face de fora com as mesmas cunhas, em vermelho.
+  - Paleta sem o rosa e com o vermelho 1 degrau mais claro.
+  - Ouro em 3 tons, todos na glowmask (limiar 140).
+  - Plano 110 × 70.
+  - Ombro da asa a 65° (a peça do ombro quase some debaixo da ombreira) e antebraço −90.
+  - Garra girada 60° em y: a curva escura de perfil para o d34.
+  - Checagens: FURA 0, CHECAR_P "nada".
+  - Medidas no d34:
+    - linha de cima 0,77 / 0,85 / 0,92 / 0,97 / 0,96 / 0,92 / 0,77 (sobe e desce como a ficha);
+    - alcance 1,03 H do centro (ficha 1,05);
+    - área 0,326 H², ponta mais baixa 0,25 H.
+  - Rosto e34: creme 95 %.
+  - Salvo em `pirococo_v120_animado_a10_leque_ficha.bbmodel`. Prancha `revisao/an2/briga_an10_x_ficha.png`.
+- **Crítico an10, briga 5,5** (d34 de jogo ~7): furos e fiapos onde estavam as brasas, triângulo rosa (3825 px), garra a 0,05 H do bico.
+- **Rodada an11:**
+  - Leque: à direita de fu 520 só fica opaco o que está dentro de lâmina. Limpeza do alfa: furo cercado ≤ 12 texels vira pena, ilha ≤ 12 sai. No d34 fica 1 componente só, e os furos marcados são os vãos naturais (cauda × corpo, pernas, bico).
+  - Peça do ombro num osso filho próprio, `asa_X_ombro_b`, mesmo pivô e sem giro. No parado, a diferença fica no nível do ruído (≤ 12 px espalhados por vista). Escala 0 só na briga.
+  - Rosa (177,76,92) no close e34: de 3189 para 29 px.
+  - Garra no pulso da FICHA (texel mais perto do recorte (362, 98)): bico → garra 0,31 H no d34 (ficha 0,26).
+  - Medidas no d34: linha 0,77 / 0,85 / 0,92 / 0,97 / 0,93 / 0,92 / 0,77; 1,03 H do centro; 0,32 H².
+  - Checagens: FURA 0, CHECAR_P "nada".
+  - Salvo em `pirococo_v120_animado_a11_leque_ficha.bbmodel`. Prancha `revisao/an2/briga_an11_x_ficha.png`.
+- **Crítico an11, briga 6** (d34 de jogo ~7): a ombreira encostava no bico ("mordendo uma caixa"), a garra lia plugue acima do olho, a asa ficava 0,11 H alta demais em relação à cara (o alinhamento pela crista engana: a crista do modelo é mais alta que a da ficha) e as pontas eram rombudas, com dentes de 1 px.
+- **Rodada an12:**
+  - Ombreira: volta ao parado na briga (não segue mais o ombro), 1,5 u mais baixa. Queixo erguido: pescoço −6 e cabeça −8.
+    - Folga entre a ponta do bico e o topo da ombreira no d34: 0,065 H no pior instante (alvo 0,06 H; ficha 0,06 H).
+    - A ombreira descida não cruza nada.
+  - Projeção da ficha:
+    - alinhada pelo OLHO e pelo CHÃO (olho da ficha no recorte em (209, 87));
+    - feita com a câmera ABERTA das medidas (com a câmera do GIF a perspectiva deslocava a beira).
+  - Garra:
+    - o ouro no CENTRO da mão dourada da ficha (recorte (355, 120)), 1,2 u na frente do plano;
+    - giro (−90, −45, 60), com a curva da unha grande a 16° da câmera d34;
+    - posição recalculada depois do queixo (o olho mudou).
+  - Pontas e beira:
+    - beira limpa (texel com ≤ 2 vizinhos sai, vazio com ≥ 6 enche, 2 passadas);
+    - as 4 primárias desenhadas no espaço do texel além de fu 470: 6 → 4, depois 4 4 3 3 2 2 1 1, ponta num texel, vinho embaixo, arco leve.
+  - Placa do antebraço (`asa_X_meio`) num osso filho próprio (`asa_X_meio_b`), escala 0 só na briga: some a "tábua" clara da raiz no perfil e nas costas 3/4.
+  - O parado não mudou:
+    - idle, walk e dor idênticos no arquivo;
+    - textura igual fora do leque (0 texels diferentes);
+    - os 2 ossos novos sem peça e sem giro.
+  - Medidas no d34 de 500 px (H = 193 px, da crista aos pés):
+    - asa e olho:
+      - olho 0,80 H;
+      - pico da asa 0,86 H (0,06 H acima do olho, abaixo dos chifres em 0,95);
+      - linha de cima 0,70 / 0,80 / 0,84 / 0,86 / 0,86 / 0,83 / 0,81;
+      - ponta mais baixa 0,236 H;
+      - alcance 0,94 H a partir do olho;
+    - garra:
+      - topo da unha 0,803 H (= olho);
+      - centro do ouro 0,058 H abaixo da ponta do bico (o bico do modelo fica só 0,02 H abaixo do olho, contra 0,06 H na ficha);
+      - bico → garra 0,286 H.
+  - Perfil do lado da asa: o rosto aparece (creme 114 % e olho 94 % do parado). A pergunta do perfil deixou de existir.
+  - Checagens: FURA 0, CHECAR_P "nada" nas 4 animações, leque × aba da ombreira 14 texels (a raiz entra debaixo da placa), garra parada no ponto nos 2 instantes.
+  - Salvo em `pirococo_v120_animado_a12_leque_ficha.bbmodel`. Prancha `revisao/an2/briga_an12_x_ficha.png`; sobreposição `revisao/an2/a12_sobreposto.png`.
+- **Crítico an12, briga 5,5:** asa caída no 3/4 do lado da asa (a projeção olhava 13° de cima), vão entre o flanco e a asa no d34, garra pequena (tomada no e34).
+- **Rodada an13 (final, a pedido do dono: "termine essa animação rápido"):**
+  - Projeção na elevação da ficha: câmera [150, 47, −140] → [−15, 34, 4], ~3,4°. A asa sobe no mundo: frente 0,70 → 0,92 → 0,80; nada abaixo dos pés no e34.
+  - Raiz: a beira de dentro entra 10–40 px no corpo, pintada de vinho (fecha o vão no d34).
+  - Garra 1,6× só na briga, giro (−75, 0, 30): curva a ≤ 50° do d34 e do e34.
+  - Checagens: FURA 0, CHECAR_P "nada" nas 4, garra parada no ponto. O parado não mudou.
+  - Sem nova rodada do crítico (pedido do dono). Salvo em `pirococo_v120_animado_a13_leque_ficha.bbmodel`.
