@@ -67,7 +67,7 @@ final class MotorSuporte {
 		boolean darEstado(Combatente alvo, String estado);
 
 		/** Mexe na torcida do lado deste galeto (+ enche, − esfria). Lado sem torcida (indomado): nada. */
-		void torcida(Combatente quem, int quanto);
+		void torcida(Combatente quem, int quanto, String golpe);
 	}
 
 	private MotorSuporte() {}
@@ -208,7 +208,7 @@ final class MotorSuporte {
 				final boolean noAlvo = e.has("de") && "alvo".equals(e.get("de").getAsString());
 				if (noAlvo && (alvo == null || alvoEsquivou(usuario, alvo, ctx, esq)))
 					return;
-				ctx.torcida(noAlvo ? alvo : usuario, e.get("quanto").getAsInt());
+				ctx.torcida(noAlvo ? alvo : usuario, e.get("quanto").getAsInt(), nome);
 			}
 			case "prender" -> {
 				if (alvo == null || !alvo.vivo() || alvoEsquivou(usuario, alvo, ctx, esq))

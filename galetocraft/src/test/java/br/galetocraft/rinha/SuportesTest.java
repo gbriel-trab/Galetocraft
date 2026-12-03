@@ -126,7 +126,7 @@ class SuportesTest {
 		final List<String> torcidas = new ArrayList<>();
 
 		@Override
-		public void torcida(Combatente quem, int quanto) {
+		public void torcida(Combatente quem, int quanto, String golpe) {
 			torcidas.add(quem.nome() + " " + (quanto > 0 ? "+" : "") + quanto);
 		}
 

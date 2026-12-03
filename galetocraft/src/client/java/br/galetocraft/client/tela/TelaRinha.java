@@ -98,6 +98,17 @@ public class TelaRinha extends TelaBase {
 
 	private record Flutuante(String texto, int cor, boolean meu, long inicio) {}
 
+	/** Ganho da Torcida subindo da barra ("+15 golpe inédito"). */
+	private record FlutTorcida(String texto, int cor, long inicio) {}
+
+	private final List<FlutTorcida> flutTorcida = new ArrayList<>();
+	private int ultimoTorcida;
+	/** A torcida acabou de encher: a barra pisca forte por um instante. */
+	private long festaTorcida;
+	private boolean torcidaAcesaAntes;
+	/** A barra grande da Torcida cabe entre os dois cartões (senão fica no rodapé). */
+	private boolean torcidaNoTopo;
+
 	public TelaRinha(JsonObject estado) {
 		super(Component.literal("Rinha"));
 		atualizar(estado);
@@ -133,6 +144,28 @@ public class TelaRinha extends TelaBase {
 						tremerAdvAte = System.currentTimeMillis() + 280;
 				}
 			}
+		}
+		// Torcida: cada ganho sobe flutuando da barra ("+15 golpe inédito"); ao encher, a barra faz festa
+		if (novo.has("torcidaEventos")) {
+			long quando = System.currentTimeMillis();
+			for (JsonElement el : novo.getAsJsonArray("torcidaEventos")) {
+				final JsonObject ev = el.getAsJsonObject();
+				final int id = ev.get("id").getAsInt();
+				if (id <= ultimoTorcida)
+					continue;
+				ultimoTorcida = id;
+				final int pts = ev.get("pontos").getAsInt();
+				final boolean meu = ev.get("meu").getAsBoolean();
+				final String txt = (pts > 0 ? "+" : "−") + Math.abs(pts) + " " + ev.get("motivo").getAsString();
+				flutTorcida.add(new FlutTorcida(meu ? txt : "Mestre " + txt, pts < 0 ? APAGADO : meu ? 0xFFFFE07A : 0xFFFF8A7A, quando));
+				quando += 260;
+			}
+		}
+		if (novo.has("torcida")) {
+			final boolean acesa = novo.getAsJsonObject("torcida").get("acesa").getAsBoolean();
+			if (acesa && !torcidaAcesaAntes)
+				festaTorcida = System.currentTimeMillis();
+			torcidaAcesaAntes = acesa;
 		}
 		final JsonArray log = novo.getAsJsonArray("log");
 		final String ultima = log.isEmpty() ? "" : log.get(log.size() - 1).getAsString();
@@ -347,6 +380,11 @@ public class TelaRinha extends TelaBase {
 
 		cartaoGaleto(g, meu, estado.getAsJsonArray("equipe"), false, mx, my);
 		cartaoGaleto(g, adv, estado.getAsJsonArray("equipeAdv"), true, mx, my);
+		// a Torcida no alto, entre os dois cartões, quando couber
+		final int vaoX = xMeu + cartaoW + 5, vaoW = xAdv - 5 - vaoX;
+		torcidaNoTopo = !comMira() && vaoW >= 84;
+		if (torcidaNoTopo)
+			painelTorcida(g, vaoX + Math.max(0, (vaoW - 128) / 2), yMeu, Math.min(128, vaoW), mx, my);
 		painelInferior(g, mx, my);
 		desenharFlutuantes(g);
 		if (aba != null)
@@ -619,9 +657,10 @@ public class TelaRinha extends TelaBase {
 		final int fy = y + h - 15, fh = 12;
 		int fx = cx0;
 		final boolean livreParaClicar = !aguardando() && aba == null;
-		if (!comMira())
-			rodapeTorcida(g, fx, fy, fh, mx, my, livreParaClicar);
-		else
+		if (!comMira()) {
+			if (!torcidaNoTopo)
+				rodapeTorcida(g, fx, fy, fh, mx, my, livreParaClicar);
+		} else
 			rodapeMira(g, fx, fy, fh, mx, my, livreParaClicar);
 
 		final String det = "ⓘ Ajuda";
@@ -678,6 +717,82 @@ public class TelaRinha extends TelaBase {
 		dica(g, mx, my, fx, fy, ew, fh, "Embalo",
 				acesa ? "Sua torcida encheu! Ligue e escolha um golpe de ataque: ele age primeiro, causa +50% de dano e não pode ser esquivado."
 						: "Acende quando a torcida enche.");
+	}
+
+	/**
+	 * A Torcida do Terreiro em destaque, no alto entre os dois cartões: tábua com a flâmula TORCIDA, a corneta, a barra
+	 * dourada com o valor e, quando cheia, o botão EMBALO! piscando (ligado, o próximo golpe de ataque sai embalado). No
+	 * treino, a barra do Mestre embaixo, em vermelho. Os ganhos sobem flutuando logo abaixo ("+15 golpe inédito").
+	 */
+	private void painelTorcida(GuiGraphics g, int x, int y, int w, int mx, int my) {
+		final JsonObject t = estado.has("torcida") ? estado.getAsJsonObject("torcida") : null;
+		final int valor = t == null ? 0 : t.get("valor").getAsInt(), ponta = t == null ? 100 : t.get("ponta").getAsInt();
+		final boolean acesa = t != null && t.get("acesa").getAsBoolean();
+		final JsonObject ta = estado.has("torcidaAdv") ? estado.getAsJsonObject("torcidaAdv") : null;
+		final int h = ta != null ? 50 : 40;
+		final long agora = System.currentTimeMillis();
+		tabua(g, x, y, w, h, false);
+		final String titulo = "TORCIDA";
+		final int tl = font.width(titulo) + 10;
+		flamula(g, x + (w - tl) / 2, y - 7, tl, 12, 0xFF8A6A10, titulo);
+		// a festa: quando enche, a tábua brilha por um instante
+		if (agora - festaTorcida < 700)
+			g.fill(x + 2, y + 2, x + w - 2, y + h - 2, comAlfa(0xFFFFF0A0, (int) (150 * (1 - (agora - festaTorcida) / 700.0))));
+		g.pose().pushMatrix();
+		g.pose().translate(x + 5, y + 6);
+		g.renderItem(new ItemStack(Items.GOAT_HORN), 0, 0);
+		g.pose().popMatrix();
+		final int bx = x + 24, bw = w - 30, by = y + 8;
+		g.fill(bx - 1, by - 1, bx + bw + 1, by + 9, 0xFF1A0E07);
+		final int f = (int) (bw * Math.max(0, Math.min(1, valor / (double) ponta)));
+		final boolean pisca = acesa && (agora / 250) % 2 == 0;
+		g.fill(bx, by, bx + f, by + 8, pisca ? 0xFFFFF0A0 : DESTAQUE);
+		g.fill(bx, by, bx + f, by + 2, 0x60FFFFFF);
+		dica(g, mx, my, x, y, w, 22, "Torcida " + valor + "/" + ponta,
+				"Enche com espetáculo: golpe que o bando ainda não usou nesta Rinha, super eficaz, golpe forte, esquiva, estado e nocaute. Perder um galeto também anima. Ela acompanha você de uma Rinha para outra.");
+		// embaixo da barra: quanto falta, ou o botão EMBALO! quando cheia
+		final int ly = y + 21;
+		if (!acesa) {
+			final String falta = "faltam " + (ponta - valor);
+			g.drawString(font, falta, bx + (bw - font.width(falta)) / 2, ly + 2, SUAVE, true);
+		} else {
+			final boolean livre = !aguardando() && aba == null;
+			final String txt = penaModo == 1 ? "EMBALO ✔" : "EMBALO!";
+			final int ew = w - 10, ex = x + 5, eh = 13;
+			final boolean sobre = livre && mx >= ex && mx < ex + ew && my >= ly && my < ly + eh;
+			g.blitSprite(RenderPipelines.GUI_TEXTURED, sobre || penaModo == 1 || pisca ? PLACA_SOBRE : PLACA, ex, ly, ew, eh);
+			g.drawString(font, txt, ex + (ew - font.width(txt)) / 2, ly + 3, penaModo == 1 ? 0xFFFFF0A0 : DESTAQUE, true);
+			if (livre)
+				areas.add(new Area(ex, ly, ew, eh, () -> penaModo = penaModo == 1 ? 0 : 1));
+			dica(g, mx, my, ex, ly, ew, eh, "Embalo",
+					"Sua torcida encheu! Ligue e escolha um golpe de ataque: ele age primeiro, causa +50% de dano e não pode ser esquivado.");
+		}
+		// a torcida do Mestre (treino)
+		if (ta != null) {
+			final int va = ta.get("valor").getAsInt();
+			final int ay = y + h - 11;
+			g.fill(bx - 1, ay - 1, bx + bw + 1, ay + 5, 0xFF1A0E07);
+			g.fill(bx, ay, bx + (int) (bw * Math.min(1, va / (double) ponta)), ay + 4,
+					ta.get("acesa").getAsBoolean() && (agora / 250) % 2 == 0 ? 0xFFFFB0A0 : 0xFFC0392B);
+			final JsonObject treino = estado.has("treino") ? estado.getAsJsonObject("treino") : null;
+			dica(g, mx, my, x, ay - 2, w, 8, "Torcida " + (treino != null ? "de " + treino.get("mestre").getAsString() : "do adversário")
+					+ " " + va + "/" + ponta, "Quando enche, o Mestre usa o Embalo no golpe seguinte.");
+		}
+		// os ganhos sobem flutuando logo abaixo da tábua
+		flutTorcida.removeIf(fl -> agora - fl.inicio() > 1600);
+		int linha = 0;
+		for (FlutTorcida fl : flutTorcida) {
+			final long d = agora - fl.inicio();
+			if (d < 0)
+				continue;
+			final float k = d / 1600f;
+			final int alfa = (int) (255 * Math.min(1, 2.5 * (1 - k)));
+			if (alfa < 8)
+				continue;
+			final int fy = y + h + 6 + linha * 10 - (int) (k * 10);
+			g.drawString(font, fl.texto(), x + (w - font.width(fl.texto())) / 2, fy, comAlfa(fl.cor(), alfa), true);
+			linha++;
+		}
 	}
 
 	/** Rodapé antigo, com a Mira ligada: Guarda e Pena de Ritmo. */

@@ -144,6 +144,11 @@ final class Rinha {
 	private final java.util.Set<String> usadosMeu = new java.util.HashSet<>(), usadosAdv = new java.util.HashSet<>();
 	/** O jogador pediu para embalar o golpe desta rodada (só vale com a torcida cheia). */
 	private boolean embaloPedido;
+	/** A torcida no mundo: galinhas em volta da rinha (a do Mestre só no treino). */
+	private final Plateia plateiaMinha, plateiaAdv;
+	/** Os últimos ganhos de torcida, para a tela mostrar flutuando ("+15 golpe inédito"). */
+	private final com.google.gson.JsonArray eventosTorcida = new com.google.gson.JsonArray();
+	private int idTorcida;
 
 	Rinha(ServerPlayer jogador, List<Combatente> meus, Combatente adv, GaloEntity entMeu, GaloEntity entAdv) {
 		this(jogador, meus, List.of(adv), entMeu, entAdv, null);
@@ -162,6 +167,14 @@ final class Rinha {
 		this.rnd = jogador.getRandom();
 		this.torcidaMinha = Torcida.de(jogador);
 		this.torcidaAdv = treino != null ? new Torcida(0) : null;
+		// a plateia chega junto: contra indomado a sua ocupa o arco todo; no treino, cada uma do lado do seu galeto
+		this.plateiaMinha = new Plateia(mundo, posJogador, entMeu.position(), entAdv.position(), treino == null);
+		this.plateiaAdv = treino != null ? new Plateia(mundo, posJogador, entAdv.position(), entMeu.position(), false) : null;
+		plateiaMinha.ajustar(torcidaMinha.valor());
+		if (torcidaMinha.acesa())
+			plateiaMinha.festa(true);
+		if (plateiaAdv != null)
+			plateiaAdv.ajustar(0);
 		for (Combatente c : meus)
 			c.campo = campo;
 		for (Combatente c : advs)
@@ -214,6 +227,9 @@ final class Rinha {
 	/** Chamado a cada tick do servidor. */
 	void tick() {
 		animarInvestida();
+		plateiaMinha.tick();
+		if (plateiaAdv != null)
+			plateiaAdv.tick();
 		if (esperaAtual > 0) {
 			esperaAtual--;
 			return;
@@ -408,7 +424,7 @@ final class Rinha {
 		passo(nomeLado(caido, false) + " não pode mais lutar!", () -> particulas(e, ParticleTypes.POOF, 16), DESMAIO);
 		caido.sairDeCampo();
 		confinadoAdv = 0; // a troca obrigatória encerra o Pátio Sem Saída
-		animar(false, Torcida.AZARAO); // a torcida abraça o azarão (só o Mestre tem torcida)
+		animar(false, Torcida.AZARAO, "azarão"); // a torcida abraça o azarão (só o Mestre tem torcida)
 		ativoAdv = prox;
 		adv = advs.get(prox);
 		adv.entrouEmCampo = true;
@@ -431,7 +447,7 @@ final class Rinha {
 		if (meus.stream().anyMatch(Combatente::vivo)) {
 			trocaObrigatoria = true;
 			confinadoMeu = 0; // a troca obrigatória encerra o Pátio Sem Saída
-			animar(true, Torcida.AZARAO); // a torcida abraça o azarão
+			animar(true, Torcida.AZARAO, "azarão"); // a torcida abraça o azarão
 			passo("Escolha o próximo galeto.", null);
 			passoFinal();
 		} else {
@@ -843,9 +859,9 @@ final class Rinha {
 		}
 
 		@Override
-		public void torcida(Combatente quem, int quanto) {
+		public void torcida(Combatente quem, int quanto, String golpe) {
 			if (quanto > 0)
-				animar(meus.contains(quem), quanto);
+				animar(meus.contains(quem), quanto, golpe);
 			else
 				esfriar(meus.contains(quem), -quanto);
 		}
@@ -977,10 +993,12 @@ final class Rinha {
 				salvarTorcida();
 			}
 			atk.embalado = true;
+			final Plateia pl = plateia(atkMeu);
 			passo("EMBALO! A torcida empurra " + nomeLado(atk, atkMeu) + "!", () -> {
 				particulas(ent(atkMeu), ParticleTypes.FIREWORK, 30);
 				som(ent(atkMeu), SoundEvents.FIREWORK_ROCKET_BLAST, 1.0f);
-			});
+				pl.fogos();
+			}, ANUNCIO_ATAQUE);
 		}
 		passo(nomeLado(atk, atkMeu) + " usou " + g.nome() + (ofensivo && Regras.MIRA_ATIVA ? " " + Regiao.values()[mira].comPreposicao() : "") + "!", () -> {
 			if (ofensivo)
@@ -997,7 +1015,7 @@ final class Rinha {
 		atk.ultimaCategoria = g.categoria();
 		// golpe que o bando ainda não usou nesta Rinha anima a torcida (variar o kit compensa)
 		if (!Combatente.concentracao(g) && (atkMeu ? usadosMeu : usadosAdv).add(g.id()))
-			animar(atkMeu, Torcida.INEDITO);
+			animar(atkMeu, Torcida.INEDITO, "golpe inédito");
 		try {
 			if (Combatente.concentracao(g)) {
 				atk.ganharEnergia(Regras.ENERGIA_CONCENTRACAO);
@@ -1066,18 +1084,36 @@ final class Rinha {
 		torcidaMinha.salvar(jogador);
 	}
 
-	/** O espetáculo de um lado anima a torcida dele; ao encher, acende o Embalo (sem narrar cada ponto: a barra mostra). */
-	private void animar(boolean meuLado, int pontos) {
+	private Plateia plateia(boolean meuLado) {
+		return meuLado ? plateiaMinha : plateiaAdv;
+	}
+
+	/**
+	 * O espetáculo de um lado anima a torcida dele. Cada ganho vira um ponto flutuando na tela ("+15 golpe inédito")
+	 * e a plateia de galinhas comemora no mundo, no mesmo passo; ao encher, acende o Embalo e a plateia faz festa.
+	 */
+	private void animar(boolean meuLado, int pontos, String motivo) {
 		final Torcida t = torcida(meuLado);
 		if (t == null)
 			return;
+		final int antes = t.valor();
 		final boolean encheu = t.empurrar(pontos);
+		final int ganho = t.valor() - antes;
+		if (ganho <= 0)
+			return; // cheia: espera o Embalo
 		if (meuLado)
 			salvarTorcida();
+		eventoTorcida(meuLado, ganho, motivo);
+		final Plateia pl = plateia(meuLado);
+		final int valor = t.valor();
+		passo(null, () -> {
+			pl.ajustar(valor);
+			pl.comemorar(ganho);
+		}, 0);
 		if (encheu)
 			passo(meuLado ? "Sua torcida está em festa: EMBALO pronto!"
 					: "A torcida de " + (treino != null ? treino.mestre.curto() : "adversário") + " está em festa!", () -> {
-						particulas(ent(meuLado), ParticleTypes.NOTE, 16);
+						pl.festa(true);
 						som(ent(meuLado), SoundEvents.PLAYER_LEVELUP, 1.4f);
 					});
 	}
@@ -1087,10 +1123,25 @@ final class Rinha {
 		final Torcida t = torcida(meuLado);
 		if (t == null || t.valor() == 0)
 			return;
+		final int antes = t.valor();
 		t.empurrar(-pontos);
 		if (meuLado)
 			salvarTorcida();
-		passo((meuLado ? "Sua torcida" : "A torcida adversária") + " esfriou.", null);
+		eventoTorcida(meuLado, t.valor() - antes, "esfriou");
+		final Plateia pl = plateia(meuLado);
+		passo((meuLado ? "Sua torcida" : "A torcida adversária") + " esfriou.", () -> pl.festa(false));
+	}
+
+	/** Guarda o ganho (ou a perda) para a tela mostrar flutuando ao lado da barra da torcida. */
+	private void eventoTorcida(boolean meuLado, int pontos, String motivo) {
+		final JsonObject e = new JsonObject();
+		e.addProperty("id", ++idTorcida);
+		e.addProperty("meu", meuLado);
+		e.addProperty("pontos", pontos);
+		e.addProperty("motivo", motivo);
+		eventosTorcida.add(e);
+		while (eventosTorcida.size() > 8)
+			eventosTorcida.remove(0);
 	}
 
 	private static JsonObject torcidaJson(Torcida t) {
@@ -1111,7 +1162,7 @@ final class Rinha {
 			def.esquivouDesdeAcao = true;
 			if ("cocorion".equals(def.id()))
 				def.bonusDanca = true;
-			animar(meus.contains(def), Torcida.ESQUIVA);
+			animar(meus.contains(def), Torcida.ESQUIVA, "esquiva");
 		}
 		return e;
 	}
@@ -1278,7 +1329,7 @@ final class Rinha {
 				if ("cocorion".equals(def.id()))
 					def.bonusDanca = true;
 				MotorSuporte.aoEsquivar(def, ctx);
-				animar(!atkMeu, Torcida.ESQUIVA);
+				animar(!atkMeu, Torcida.ESQUIVA, "esquiva");
 				break; // o primeiro golpe esquivado encerra a ação
 			}
 			if (rnd.nextDouble() >= precisao) {
@@ -1464,11 +1515,11 @@ final class Rinha {
 			return;
 		// espetáculo que anima a torcida: super eficaz, golpe forte, bravura (acertar com pouco Vigor)
 		if (mult >= 2)
-			animar(atkMeu, Torcida.SUPER_EFICAZ);
+			animar(atkMeu, Torcida.SUPER_EFICAZ, "super eficaz");
 		if (total >= def.hpMax * Torcida.FRACAO_FORTE)
-			animar(atkMeu, Torcida.GOLPE_FORTE);
+			animar(atkMeu, Torcida.GOLPE_FORTE, "golpe forte");
 		if (atk.vivo() && atk.hp <= atk.hpMax * Torcida.FRACAO_BRAVURA)
-			animar(atkMeu, Torcida.BRAVURA);
+			animar(atkMeu, Torcida.BRAVURA, "bravura");
 		// recuo do golpe (Investida de Terreiro) e do Coração de Duas Chamas: sem cair abaixo de 1
 		double recuo = 0;
 		for (Modificador m : atk.mods)
@@ -1547,7 +1598,7 @@ final class Rinha {
 		} else {
 			chamaReencarnada(def, !atkMeu);
 			if (!def.vivo())
-				animar(atkMeu, Torcida.NOCAUTE);
+				animar(atkMeu, Torcida.NOCAUTE, "nocaute");
 		}
 	}
 
@@ -1624,7 +1675,7 @@ final class Rinha {
 			default -> new DustParticleOptions(0x8A3FD1, 1.3f);
 		};
 		passo(nomeLado(alvo, alvoMeu) + " recebeu " + Nomes.estado(estado) + "!", () -> particulas(ent(alvoMeu), p, 20));
-		animar(!alvoMeu, Torcida.ESTADO);
+		animar(!alvoMeu, Torcida.ESTADO, "estado");
 		return true;
 	}
 
@@ -1773,6 +1824,9 @@ final class Rinha {
 			else
 				entAdv.definirEmRinha(false);
 		}
+		plateiaMinha.remover();
+		if (plateiaAdv != null)
+			plateiaAdv.remover();
 		GerenciadorRinhas.remover(jogador);
 	}
 
@@ -1932,6 +1986,7 @@ final class Rinha {
 		o.add("torcida", torcidaJson(torcidaMinha));
 		if (torcidaAdv != null)
 			o.add("torcidaAdv", torcidaJson(torcidaAdv));
+		o.add("torcidaEventos", eventosTorcida.deepCopy());
 		if (ultimoEvento != null)
 			o.add("evento", ultimoEvento.deepCopy());
 

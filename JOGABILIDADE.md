@@ -174,10 +174,19 @@ A imagem oficial está em `modelos/referencias_jogo/interface_rinha_dono.png`. O
   | Perder um galeto (a torcida abraça o azarão) | +50 |
 
 - **Embalo:** com a torcida cheia, acende o botão EMBALO no rodapé. O jogador liga o botão e escolhe um golpe de ataque: ele age primeiro, causa +50% e não pode ser esquivado. Depois a torcida volta a zero. O Mestre usa o Embalo assim que a torcida dele enche.
-- **Na tela:**
-  - no rodapé, a corneta, a barra dourada (pisca quando cheia) e o botão EMBALO no lugar da Guarda e da Pena;
+- **Na tela (pedido do dono em 03/12: "explícito e visual"):**
+  - **painel TORCIDA no alto,** entre os dois cartões, com uma flâmula, a corneta e uma barra dourada grande; embaixo dela aparece "faltam N";
+  - **cheia:** a tábua brilha, a barra pisca e o botão vira **EMBALO!**;
+  - **ganhos:** cada ponto sobe flutuando da barra ("+15 golpe inédito", "+10 super eficaz");
+  - **no treino,** a barra do Mestre fica embaixo, em vermelho;
+  - **tela estreita:** se o painel não couber entre os cartões, a barra vai para o rodapé;
   - o golpe sai direto, sem "Onde mirar?";
   - a ajuda e a tela de boas-vindas falam da Torcida.
+- **No mundo (`rinha/Plateia`):** galinhas da torcida em arco atrás da rinha.
+  - **Quantas:** de 2 a 8, conforme a torcida enche. Quem chegou fica até o fim da Rinha.
+  - **Reações:** pulam, batem asa e soltam notas musicais a cada ganho; com a torcida cheia, fazem festa com corações; no Embalo, saem faíscas e o estouro de fogos de artifício.
+  - **Onde ficam:** contra indomado, a sua torcida ocupa o arco todo; no treino, cada torcida fica do lado do seu galeto.
+  - **Segurança:** são galinhas sem IA, invulneráveis e marcadas, e somem no fim da Rinha. Se o servidor fechar no meio, as que sobrarem somem quando o mundo carregar de novo.
 - **Golpes que conversam com ela:**
   - animam a torcida: Eco do Cocoricó, Grito Harmônico, Bicada Turbilhão, Pouso Estratégico e Instinto de Briga;
   - esfria a torcida do adversário: Cinza nos Olhos;

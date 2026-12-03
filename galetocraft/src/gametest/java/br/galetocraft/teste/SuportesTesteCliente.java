@@ -235,8 +235,9 @@ public class SuportesTesteCliente implements FabricClientGameTest {
 		esperarVez(contexto);
 		log("torcida no início: " + estado(contexto).get("torcida") + " | mira " + estado(contexto).get("mira"));
 		contexto.takeScreenshot("torcida_1_inicio_85");
-		// golpe inédito: +15, a torcida enche
-		usar(contexto, "Chute de Cascalho", "torcida_2_cheia");
+		// golpe inédito: +15, a torcida enche (prints no meio do turno: pontos subindo e a plateia comemorando)
+		usarComFotos(contexto, "Chute de Cascalho", "torcida_2_chute", 14, 24, 40);
+		depoisDoTurno(contexto, "torcida_2_cheia");
 		log("torcida depois do inédito: " + estado(contexto).get("torcida"));
 		// liga o EMBALO e usa a Cabeçada de Basalto
 		esperarVez(contexto);
@@ -245,7 +246,8 @@ public class SuportesTesteCliente implements FabricClientGameTest {
 		contexto.runOnClient(mc -> ((TelaRinha) mc.screen).ligarEmbalo());
 		contexto.waitTicks(3);
 		contexto.takeScreenshot("torcida_3_embalo_ligado");
-		usar(contexto, "Cabeçada de Basalto", "torcida_4_cabecada_embalada");
+		usarComFotos(contexto, "Cabeçada de Basalto", "torcida_4_embalo", 10, 22, 34);
+		depoisDoTurno(contexto, "torcida_4_cabecada_embalada");
 		log("torcida depois do Embalo: " + estado(contexto).get("torcida"));
 		contexto.runOnClient(mc -> {
 			if (mc.screen instanceof TelaRinha t)
@@ -261,6 +263,21 @@ public class SuportesTesteCliente implements FabricClientGameTest {
 			usar(contexto, t % 2 == 0 ? "Punho das Dunas" : "Choque de Ombros", "torcida_6_fim_" + t);
 		contexto.waitTicks(20);
 		contexto.takeScreenshot("torcida_9_fim");
+	}
+
+	/** Manda o golpe e tira prints nestes ticks do turno (sem esperar o turno acabar). */
+	private static void usarComFotos(ClientGameTestContext c, String nome, String prefixo, int... ticks) {
+		esperarVez(c);
+		final int i = indice(c, nome);
+		if (i < 0 || tela(c) == null)
+			return;
+		c.runOnClient(mc -> ((TelaRinha) mc.screen).enviar("golpe", i));
+		int feito = 0;
+		for (int t : ticks) {
+			c.waitTicks(t - feito);
+			feito = t;
+			c.takeScreenshot(prefixo + "_t" + t);
+		}
 	}
 
 	private static EquipeTreinador.Guardado galeto(ServerPlayer p, String especie, List<String> golpes, List<String> mestre) {

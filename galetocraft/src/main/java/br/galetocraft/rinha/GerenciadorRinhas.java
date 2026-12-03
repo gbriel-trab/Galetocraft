@@ -61,6 +61,14 @@ public final class GerenciadorRinhas {
 			if (r != null)
 				r.encerrar(null, false);
 		});
+		// galinhas da Torcida que sobraram de uma Rinha interrompida (servidor fechado no meio) vão embora
+		net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD.register((e, mundo) -> {
+			if (e.getTags().contains(Plateia.MARCA) && !Plateia.ativa(e.getUUID()))
+				mundo.getServer().execute(() -> {
+					if (e.isAlive() && !Plateia.ativa(e.getUUID()))
+						e.discard();
+				});
+		});
 		// o treinador não leva dano durante a Rinha
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((e, fonte, qtd) -> !(e instanceof ServerPlayer p && emRinha(p)));
 	}
