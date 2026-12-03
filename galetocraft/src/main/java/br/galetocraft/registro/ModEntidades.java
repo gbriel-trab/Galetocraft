@@ -24,7 +24,7 @@ public final class ModEntidades {
 	private static final Map<EntityType<GaloEntity>, AttributeSupplier.Builder> ATRIBUTOS = new LinkedHashMap<>();
 	private static final List<EntityType<GaloEntity>> LISTA = new ArrayList<>();
 
-	/** #001 Pirococó: o galo-fênix das chamas (~2,45 blocos de altura, bem mais alto que um jogador; imune a fogo). */
+	/** #001 Pirococó: o galo-fênix das chamas (2,8 blocos de altura pela tabela oficial, bem mais alto que um jogador; imune a fogo). */
 	public static final EntityType<PirococoEntity> PIROCOCO = registrar("pirococo",
 			EntityType.Builder.of(PirococoEntity::new, MobCategory.CREATURE)
 					.sized(1.2f, 2.8f)
@@ -46,7 +46,7 @@ public final class ModEntidades {
 	public static final EntityType<GaloEntity> AXOCOCO = galo("axococo", 0.72f, 1.15f, false, 38, 0.26, 4);
 	/** #009 Vagaló, o galo-vaga-lume veloz. */
 	public static final EntityType<GaloEntity> VAGALO = galo("vagalo", 0.66f, 1.0f, false, 30, 0.33, 4);
-	/** #010 Morcegalo, o galo-morcego das sombras. */
+	/** #010 Morcegalo, o galo-morcego do sonar (elemento Ar). */
 	public static final EntityType<GaloEntity> MORCEGALO = galo("morcegalo", 0.78f, 1.2f, false, 34, 0.29, 6);
 	/** #011 Espinhocó, o galo-espinho da floresta. */
 	public static final EntityType<GaloEntity> ESPINHOCO = galo("espinhoco", 0.78f, 1.25f, false, 44, 0.24, 5);
@@ -55,7 +55,7 @@ public final class ModEntidades {
 	/** #019 Renacocó, o curandeiro da ressurreição (mítico, suporte; altura provisória 2,5; imune a fogo). */
 	public static final EntityType<GaloEntity> RENACOCO = galo("renacoco", 0.96f, 2.5f, true, 40, 0.28, 4);
 
-	/** Todas as espécies que usam {@link GaloEntity}, na ordem da RoosterTeca. */
+	/** Todas as espécies que usam {@link GaloEntity}, na ordem do Galetário. */
 	public static final List<EntityType<GaloEntity>> GALOS = Collections.unmodifiableList(LISTA);
 
 	private static EntityType<GaloEntity> galo(String nome, float largura, float altura, boolean imuneAFogo,
@@ -75,6 +75,15 @@ public final class ModEntidades {
 	private static <T extends Entity> EntityType<T> registrar(String nome, EntityType.Builder<T> builder) {
 		ResourceKey<EntityType<?>> chave = ResourceKey.create(Registries.ENTITY_TYPE, GaletocraftMod.id(nome));
 		return Registry.register(BuiltInRegistries.ENTITY_TYPE, chave, builder.build(chave));
+	}
+
+	/** Tipo de entidade da espécie do Galetário (pelo nome sem acento), se ela já tiver modelo no mod. */
+	public static java.util.Optional<EntityType<? extends GaloEntity>> porEspecie(int numero) {
+		String nome = java.text.Normalizer.normalize(br.galetocraft.nucleo.dados.Galetario.padrao().especie(numero).nome(),
+				java.text.Normalizer.Form.NFD).replaceAll("\\p{M}", "").toLowerCase(java.util.Locale.ROOT);
+		if (nome.equals(id(PIROCOCO)))
+			return java.util.Optional.of(PIROCOCO);
+		return LISTA.stream().filter(t -> id(t).equals(nome)).<EntityType<? extends GaloEntity>>map(t -> t).findFirst();
 	}
 
 	/** Id da espécie ("esporoco", "cocorak"...). */
