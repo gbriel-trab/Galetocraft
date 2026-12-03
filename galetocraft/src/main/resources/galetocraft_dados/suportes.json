@@ -3,13 +3,13 @@
  "golpes": {
   "G095": {
    "nome": "Pouso Estratégico",
-   "texto": "Respira e se recompõe: tira 40 de pressão de todas as regiões, encerra uma ruptura e cura 10% do Vigor.",
+   "texto": "Pose de vitória: +30 na sua Torcida e cura 10% do Vigor.",
    "exige": {},
    "efeitos": [
     {
-     "tipo": "alivio",
-     "pressao": 40,
-     "encerra_ruptura": true
+     "tipo": "torcida",
+     "quanto": 30,
+     "de": "proprio"
     },
     {
      "tipo": "cura",
@@ -20,15 +20,19 @@
   },
   "G101": {
    "nome": "Instinto de Briga",
-   "texto": "Instinto de briga: nas 3 próximas ações, os golpes acertam a região mirada sem errar e geram +15 de pressão.",
+   "texto": "Instinto de briga: +25% de dano por 3 ações e +20 na sua Torcida.",
    "exige": {},
    "efeitos": [
     {
      "tipo": "mod",
      "alvo": "proprio",
      "acoes": 3,
-     "foco_precisao": true,
-     "foco_pressao": 15
+     "dano": 25
+    },
+    {
+     "tipo": "torcida",
+     "quanto": 20,
+     "de": "proprio"
     }
    ]
   },
@@ -163,14 +167,19 @@
   },
   "G131": {
    "nome": "Cinza nos Olhos",
-   "texto": "Cinza nos olhos: o adversário não consegue usar a Guarda por 3 ações.",
+   "texto": "Cinza nos olhos: −25% de precisão do adversário por 2 ações, e a torcida dele esfria (−25).",
    "exige": {},
    "efeitos": [
     {
      "tipo": "mod",
      "alvo": "alvo",
-     "acoes": 3,
-     "sem_guarda": true
+     "acoes": 2,
+     "precisao": -25
+    },
+    {
+     "tipo": "torcida",
+     "quanto": -25,
+     "de": "alvo"
     }
    ]
   },
@@ -448,13 +457,16 @@
   },
   "G133": {
    "nome": "Pólen Desarmônico",
-   "texto": "Pólen pesado: +40 de pressão na região mais pressionada do adversário.",
+   "texto": "Pólen que desafina: −30% de Defesa Mágica do adversário por 3 ações.",
    "exige": {},
    "efeitos": [
     {
-     "tipo": "expor",
-     "regiao": "mais_pressionada",
-     "pressao": 40
+     "tipo": "mod",
+     "alvo": "alvo",
+     "acoes": 3,
+     "atributos": {
+      "DEFESA_MAGICA": -30
+     }
     }
    ]
   },
@@ -680,12 +692,19 @@
   },
   "G128": {
    "nome": "Fissura Absoluta",
-   "texto": "Abre uma fissura: a região mais pressionada do adversário rompe na hora (precisa ter 40 de pressão).",
-   "exige": {},
+   "texto": "Exige adversário com estado negativo: −35% de Defesa Física e Mágica dele por 2 ações.",
+   "exige": {
+    "estado_alvo": true
+   },
    "efeitos": [
     {
-     "tipo": "romper",
-     "minimo": 40
+     "tipo": "mod",
+     "alvo": "alvo",
+     "acoes": 2,
+     "atributos": {
+      "DEFESA_FISICA": -35,
+      "DEFESA_MAGICA": -35
+     }
     }
    ]
   },

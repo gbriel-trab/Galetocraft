@@ -224,9 +224,21 @@ class Rinha:
                 self.invocar(n["environment_invocation"]["field_id"])
             u.contar()
 
+    def evento(self, tipo, quem, valor=0):
+        """Gancho para o simulador da Torcida (simular_torcida.py): esquiva, estado, acerto, inédito."""
+
+    def extra_dano(self, u, g):
+        """Gancho: multiplicador extra de dano do golpe (Embalo da Torcida)."""
+        return 1.0
+
+    def pode_esquivar(self, u):
+        """Gancho: o golpe de u pode ser esquivado? (o golpe embalado não pode)"""
+        return True
+
     def estado(self, a, est, chance):
         if a.hp > 0 and a.est is None and random.random() < chance:
             a.est, a.venenos = est, 0
+            self.evento("estado", a)
 
     def suporte(self, u, a, g):
         s = self.d.sup.get(g["id"])
@@ -298,16 +310,17 @@ class Rinha:
         for h, ch in enumerate(chances):
             if a.hp <= 0 or (h > 0 and random.random() >= ch):
                 break
-            esq = random.random() * 100 < min(10, max(5, 7.5 + 5 * (vd - va) / (vd + va)))
-            if not esq and a.id == "cocorion" and d.passivas_novas and random.random() < 0.25:
+            esq = self.pode_esquivar(u) and random.random() * 100 < min(10, max(5, 7.5 + 5 * (vd - va) / (vd + va)))
+            if not esq and self.pode_esquivar(u) and a.id == "cocorion" and d.passivas_novas and random.random() < 0.25:
                 esq = True
             if esq:
                 if a.id == "cocorion" and d.passivas_novas:
                     a.danca = True
+                self.evento("esquiva", a)
                 break
             dano = math.ceil(1.2 * math.floor(poder * frac[h]) * A / (A + 1.5 * D))
             dano = math.ceil(dano * mult) * (1 + self.bonus(g["elemento"])) * (1 + extra / 100) * (1 + furia) * (1 + vperd / 100)
-            dano *= (1 + carga / 100) * (1 + u.dano_mod() / 100) * (1 + a.recebido(fis) / 100)
+            dano *= (1 + carga / 100) * (1 + u.dano_mod() / 100) * (1 + a.recebido(fis) / 100) * self.extra_dano(u, g)
             if fis and u.danca:
                 u.danca = False
                 dano *= 1.2
@@ -330,6 +343,7 @@ class Rinha:
         u.enfraq = 0
         if not acertou:
             return
+        self.evento("acerto", u, (total, mult, a))
         if r.get("recuo"):
             u.hp -= max(0, min(u.hp - 1, math.ceil(total * r["recuo"])))
         if r.get("dreno"):

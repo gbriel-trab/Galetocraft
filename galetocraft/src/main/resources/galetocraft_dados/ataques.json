@@ -3,8 +3,14 @@
  "golpes": {
   "G092": {
    "nome": "Eco do Cocoricó",
-   "texto": "Onda sonora básica, sem gastar fôlego. Nunca erra a mira: acerta qualquer região.",
-   "precisao_total": true
+   "texto": "Cocoricó que anima a torcida: +15 na sua Torcida ao acertar. Não gasta fôlego.",
+   "apos_dano": [
+    {
+     "tipo": "torcida",
+     "quanto": 15,
+     "de": "proprio"
+    }
+   ]
   },
   "G085": {
    "nome": "Bicada de Chamada",
@@ -18,12 +24,15 @@
   },
   "G086": {
    "nome": "Patada Rasteira",
-   "texto": "Rasteira: além do dano, +25 de pressão nas Pernas do adversário.",
+   "texto": "Rasteira: −20% de Agilidade do adversário por 2 ações.",
    "apos_dano": [
     {
-     "tipo": "pressao",
-     "regiao": "PERNAS",
-     "quanto": 25
+     "tipo": "mod",
+     "alvo": "alvo",
+     "acoes": 2,
+     "atributos": {
+      "VELOCIDADE": -20
+     }
     }
    ]
   },
@@ -52,8 +61,14 @@
   },
   "G093": {
    "nome": "Grito Harmônico",
-   "texto": "Grito que atravessa a defesa: ignora a Guarda do adversário.",
-   "ignora_guarda": true
+   "texto": "Grito que levanta a torcida: +20 na sua Torcida ao acertar.",
+   "apos_dano": [
+    {
+     "tipo": "torcida",
+     "quanto": 20,
+     "de": "proprio"
+    }
+   ]
   },
   "G089": {
    "nome": "Impacto de Peito",
@@ -100,7 +115,7 @@
   },
   "G008": {
    "nome": "Rosácea de Fagulhas",
-   "texto": "Roda de fagulhas: acerta 2 vezes, e cada acerto pressiona a região.",
+   "texto": "Roda de fagulhas: acerta 2 vezes.",
    "acertos": 2
   },
   "G009": {
@@ -274,9 +289,8 @@
   },
   "G017": {
    "nome": "Pancada de Maré",
-   "texto": "Pancada de corpo (usa a Defesa Física): +15 de pressão na região.",
-   "usa_defesa": 1.0,
-   "pressao_extra": 15
+   "texto": "Pancada de corpo: usa a Defesa Física no lugar do Ataque.",
+   "usa_defesa": 1.0
   },
   "estalo_das_branquias": {
    "nome": "Estalo das Brânquias",
@@ -379,8 +393,8 @@
   },
   "G029": {
    "nome": "Chicotada de Talos",
-   "texto": "Chicote que contorna a defesa: ignora a Guarda. Não gasta fôlego.",
-   "ignora_guarda": true
+   "texto": "Chicote rápido: não pode ser esquivado. Não gasta fôlego.",
+   "sem_esquiva": true
   },
   "gc021o003": {
    "nome": "Sussurro do Assoalho",
@@ -445,8 +459,17 @@
   },
   "G043": {
    "nome": "Chute de Cascalho",
-   "texto": "Chute pesado: +15 de pressão na região. Não gasta fôlego.",
-   "pressao_extra": 15
+   "texto": "Chute que joga cascalho: −15% de Agilidade do adversário por 1 ação. Não gasta fôlego.",
+   "apos_dano": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "acoes": 1,
+     "atributos": {
+      "VELOCIDADE": -15
+     }
+    }
+   ]
   },
   "O01303": {
    "nome": "Lascas de Quartzo",
@@ -469,8 +492,15 @@
   },
   "G045": {
    "nome": "Cabeçada de Basalto",
-   "texto": "Cabeçada de finalização: +30% de dano numa região exposta ou rompida.",
-   "bonus_regiao": 30
+   "texto": "Cabeçada com a torcida: +30% de dano se a sua Torcida estiver em 50 ou mais.",
+   "dano_extra": [
+    {
+     "se": {
+      "torcida_minima": 50
+     },
+     "pct": 30
+    }
+   ]
   },
   "gc020o003": {
    "nome": "Costura Tectônica",
@@ -484,21 +514,10 @@
     }
    ]
   },
-  "G046": {
-   "nome": "Pisão Sísmico",
-   "texto": "Tremor no corpo todo: além do dano, +12 de pressão em todas as regiões.",
-   "apos_dano": [
-    {
-     "tipo": "pressao",
-     "regiao": "todas",
-     "quanto": 12
-    }
-   ]
-  },
   "G047": {
    "nome": "Lança de Obsidiana",
-   "texto": "Lança perfurante: ignora a Guarda e metade dos bônus de defesa do adversário.",
-   "ignora_guarda": true,
+   "texto": "Lança perfurante: atravessa as proteções e ignora metade dos bônus de defesa do adversário.",
+   "ignora_protecao": true,
    "ignora_bonus_defesa": 0.5
   },
   "O01305": {
@@ -550,8 +569,8 @@
   },
   "G058": {
    "nome": "Pluma de Corte",
-   "texto": "Pena certeira: nunca erra a mira.",
-   "precisao_total": true
+   "texto": "Corte certeiro: não pode ser esquivado.",
+   "sem_esquiva": true
   },
   "rasante_ressonante": {
    "nome": "Rasante Ressonante",
@@ -579,13 +598,26 @@
   },
   "G064": {
    "nome": "Espinho de Pressão",
-   "texto": "Espinho que pressiona: +20 de pressão na região.",
-   "pressao_extra": 20
+   "texto": "Pressão no fôlego: poder 105 se o adversário tiver menos fôlego que o usuário.",
+   "poder_se": [
+    {
+     "se": {
+      "alvo_menos_folego": true
+     },
+     "poder": 105
+    }
+   ]
   },
   "G059": {
    "nome": "Bicada Turbilhão",
-   "texto": "Bicada em turbilhão: ignora a Guarda do adversário.",
-   "ignora_guarda": true
+   "texto": "Bicada em turbilhão que empolga: +15 na sua Torcida ao acertar.",
+   "apos_dano": [
+    {
+     "tipo": "torcida",
+     "quanto": 15,
+     "de": "proprio"
+    }
+   ]
   },
   "G060": {
    "nome": "Rasgo de Altitude",

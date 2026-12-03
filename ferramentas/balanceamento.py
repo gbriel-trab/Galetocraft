@@ -16,6 +16,9 @@ Por que mudar (o "meta" medido em 29/11):
   - mecânicas que existiam sem nenhum golpe: Mira anatômica (pressão, ruptura, precisão, Guarda), Choque (o banco
     diz "a definir quando existir golpe que aplique paralisia"), golpe em sequência, ordem de ação, troca com bônus.
 
+03/12: a Mira anatômica saiu do jogo (medida: não decidia lutas curtas) e entrou a Torcida do Terreiro; os golpes
+que usavam pressão, precisão de região ou Guarda foram redesenhados (motivo "a Mira saiu do jogo").
+
 Curva de poder (golpe sem efeito): 0→40, 25→75, 30→80, 35→90, 40→95, 45→100, 50→110, 55→115, 60→120, 70→130,
 75→135, 90→155, 100→170. Efeitos custam poder (Chamusca 30% ≈ 18; prioridade ≈ 20; dreno 50% ≈ 25%...).
 Suportes de bônus usam "% de dano" (linear e fácil de ler) no lugar de "% de Ataque".
@@ -76,6 +79,11 @@ def pressao(regiao, quanto):
     return {"tipo": "pressao", "regiao": regiao, "quanto": quanto}
 
 
+def torcida(quanto, de="proprio"):
+    """Mexe na Torcida (03/12): + enche a do usuário; com de="alvo", − esvazia a do adversário."""
+    return {"tipo": "torcida", "quanto": quanto, "de": de}
+
+
 def prender(acoes):
     return {"tipo": "prender", "acoes": acoes}
 
@@ -89,8 +97,9 @@ def armadilha(**kw):
 # ---------------------------------------------------------------------------------------------- golpes
 def A(poder, en, desc, estado=None, chance=None, cat=None, nome=None, motivo="", nucleo=None, **regras):
     """Golpe de ataque. regras vão para ataques.json (poder_se, apos_dano, apos_acao, estado_regras, dano_extra,
-    prioridade, acertos, acertos_se, sequencia, pressao_extra, precisao_total, ignora_guarda, recuo, dreno,
-    bonus_regiao, vigor_perdido, invoca, usa_defesa, quebra, ignora_bonus_defesa)."""
+    prioridade, acertos, acertos_se, sequencia, sem_esquiva, ignora_protecao, recuo, dreno, vigor_perdido, invoca,
+    usa_defesa, quebra, ignora_bonus_defesa). As regras de Mira (pressao_extra, precisao_total, ignora_guarda,
+    bonus_regiao) saíram em 03/12 com a Mira."""
     return {"tipo": "ataque", "poder": poder, "energia": en, "descricao": desc, "estado": estado,
             "chance_estado": chance, "categoria": cat, "nome": nome, "motivo": motivo, "nucleo": nucleo or {},
             "regras": regras}
@@ -109,31 +118,29 @@ DUP = "repetia outro golpe do mesmo kit"
 
 GOLPES = {
     # ======================================================================================== sem elemento / Neutro
-    "G092": A(40, 0, "Onda sonora básica, sem gastar fôlego. Nunca erra a mira: acerta qualquer região.",
-              precisao_total=True, motivo=B + "; agora usa a Mira"),
+    "G092": A(40, 0, "Cocoricó que anima a torcida: +15 na sua Torcida ao acertar. Não gasta fôlego.",
+              apos_dano=[torcida(15)], motivo=B + "; " + "a Mira saiu do jogo (03/12): golpe redesenhado para a Torcida"),
     "G085": A(35, 0, "Bicada rápida: age antes do adversário. Não gasta fôlego.", prioridade=True,
               motivo="era uma bicada simples igual à Garra Afiada; ganhou prioridade"),
     "G087": A(60, 25, "Tranco rápido: age antes do adversário, mesmo sendo mais lento.", prioridade=True,
               motivo="o bônus só valia ao entrar por troca; o Cocórak, lento, ganha um golpe para finalizar"),
-    "G086": A(55, 25, "Rasteira: além do dano, +25 de pressão nas Pernas do adversário.",
-              apos_dano=[pressao("PERNAS", 25)], motivo="−8% de Agilidade quase não mudava nada; agora prepara a ruptura das Pernas"),
+    "G086": A(55, 25, "Rasteira: −20% de Agilidade do adversário por 2 ações.", apos_dano=[mod("alvo", 2, VEL=-20)],
+              motivo="a Mira saiu do jogo (03/12): golpe redesenhado para a Torcida"),
     "G091": A(70, 30, "Desmonta a postura: os golpes do adversário causam 20% menos dano nas 2 próximas ações dele.",
               apos_dano=[mod("alvo", 2, dano=-20)], motivo="−15% de Ataque Físico rendia ~−8% de dano"),
     "G088": A(45, 35, "Gira acertando 2 vezes e varre as armadilhas do seu lado do campo.", acertos=2,
               apos_dano=[{"tipo": "limpar_armadilhas", "silencioso": True}], motivo="−10% de Defesa por 1 ação; vira o giro que limpa o campo"),
-    "G093": A(85, 40, "Grito que atravessa a defesa: ignora a Guarda do adversário.", ignora_guarda=True,
-              motivo="redutor de 8–12% repetido; agora fura a Guarda da Mira"),
+    "G093": A(85, 40, "Grito que levanta a torcida: +20 na sua Torcida ao acertar.", apos_dano=[torcida(20)],
+              motivo="redutor de 8–12% repetido; a Mira saiu do jogo (03/12): golpe redesenhado para a Torcida"),
     "G089": A(95, 45, "Investida de peito aberto: depois do golpe, o próximo golpe recebido causa 25% menos dano.",
               apos_acao=[protecao("qualquer", 25, 25, consumo="acerto", expira_acoes=2)],
               motivo="era só dano; ganhou um escudo para diferenciar da Investida de Terreiro"),
     "G090": A(130, 55, "Investida com tudo: muito forte, mas o usuário perde 25% do dano que causar.", recuo=0.25,
               motivo="dano puro abaixo da curva; ganhou poder com recuo"),
-    "G095": S(30, "Respira e se recompõe: tira 40 de pressão de todas as regiões, encerra uma ruptura e cura 10% do Vigor.",
-              [{"tipo": "alivio", "pressao": 40, "encerra_ruptura": True}, cura("proprio", 0.10)],
-              motivo="era a 7ª proteção de −20%; agora é a defesa contra a Mira"),
-    "G101": S(40, "Instinto de briga: nas 3 próximas ações, os golpes acertam a região mirada sem errar e geram +15 de pressão.",
-              [mod("proprio", 3, foco_precisao=True, foco_pressao=15)],
-              motivo="o banco não tinha descrição vigente (golpe sem efeito)"),
+    "G095": S(30, "Pose de vitória: +30 na sua Torcida e cura 10% do Vigor.", [torcida(30), cura("proprio", 0.10)],
+              motivo="era a 7ª proteção de −20%; a Mira saiu do jogo (03/12): golpe redesenhado para a Torcida"),
+    "G101": S(40, "Instinto de briga: +25% de dano por 3 ações e +20 na sua Torcida.",
+              [mod("proprio", 3, dano=25), torcida(20)], motivo="o banco não tinha descrição vigente; a Mira saiu do jogo (03/12): golpe redesenhado para a Torcida"),
     "G099": S(30, "Sacode o corpo: remove todos os redutores do usuário e ganha +20% de Agilidade por 2 ações.",
               [{"tipo": "limpa_redutores"}, mod("proprio", 2, VEL=20)], motivo="+15% de Agilidade repetido; agora limpa redutores"),
     "G097": S(35, "Cuida do bando: tira o estado negativo de todos os aliados e cura 10% do Vigor de cada um.",
@@ -154,7 +161,7 @@ GOLPES = {
               apos_dano=[mod("alvo", 1, precisao=-25)], motivo="3º golpe de fogo ~70 com chance de Chamusca"),
     "cococombustao": A(70, 30, "Rajada mágica de fogo: 30% de chance de Chamusca.", "Queimadura", 0.30,
                        motivo="assinatura: vira o golpe de Chamusca do Pirococó"),
-    "G008": A(50, 40, "Roda de fagulhas: acerta 2 vezes, e cada acerto pressiona a região.", acertos=2,
+    "G008": A(50, 40, "Roda de fagulhas: acerta 2 vezes.", acertos=2,
               motivo="o texto do banco falava de um atributo que não entra no dano; vira golpe duplo"),
     "G009": A(95, 50, "Queima mais quanto mais ferido: até +60% de dano com o Vigor baixo.", vigor_perdido=60,
               motivo="o bônus (+10% DfM com pouco fôlego) quase nunca valia; combina com a Chama Reencarnada"),
@@ -174,8 +181,8 @@ GOLPES = {
     "G014": S(40, "Reacende a chama: cura 35% do Vigor (50% no Ensolarado) e tira a Chamusca do usuário.",
               [cura("proprio", 0.35, sob=["ensolarado"], fracao_sob=0.50, remove_estado=True)],
               motivo="18% não pagava a ação"),
-    "G131": S(30, "Cinza nos olhos: o adversário não consegue usar a Guarda por 3 ações.", [mod("alvo", 3, sem_guarda=True)],
-              motivo="redutor de AtM com sol obrigatório; agora tira a Guarda da Mira"),
+    "G131": S(30, "Cinza nos olhos: −25% de precisão do adversário por 2 ações, e a torcida dele esfria (−25).",
+              [mod("alvo", 2, precisao=-25), torcida(-25, "alvo")], motivo="redutor de AtM com sol obrigatório; a Mira saiu do jogo (03/12): golpe redesenhado para a Torcida"),
     "G143": S(60, "Armadura de brasa: +50% de Defesa Física e Mágica até sair de campo.",
               [mod("proprio", 0, DFF=50, DFM=50)], motivo="já era forte; só o custo baixou"),
     "G117": S(45, "Exige Ensolarado: −30% de dano recebido por 4 ações e imunidade à Chamusca.",
@@ -212,8 +219,8 @@ GOLPES = {
               motivo="o Cocórrego (Ataque 45) não tinha golpe barato que machucasse"),
     "O01403": A(70, 30, "Pinça e enfraquece: o próximo golpe do adversário causa 30% menos dano.",
                 apos_dano=[{"tipo": "enfraquece", "pct": 30, "rodadas": 2}], motivo="30% de chance de −10% não se notava"),
-    "G017": A(75, 35, "Pancada de corpo (usa a Defesa Física): +15 de pressão na região.", usa_defesa=1.0, pressao_extra=15,
-              motivo="bônus só ao entrar por troca; Ataque 45 do Cocórrego"),
+    "G017": A(80, 35, "Pancada de corpo: usa a Defesa Física no lugar do Ataque.", usa_defesa=1.0,
+              motivo="bônus só ao entrar por troca; Ataque 45 do Cocórrego; a Mira saiu do jogo (03/12): golpe redesenhado para a Torcida"),
     "estalo_das_branquias": A(80, 35, "Estalo d'água: poder 110 se o usuário recuperou Vigor desde a última ação.",
                               poder_se=[{"se": {"usuario_curado": True}, "poder": 110}], motivo="mesma ideia, mais clara"),
     "G022": A(55, 35, "Coluna de espuma que afoga: 50% de chance de Afogamento.", "Afogamento", 0.50,
@@ -260,7 +267,7 @@ GOLPES = {
 
     # ======================================================================================== Planta
     "G034": A(40, 0, "Semente que suga: recupera 50% do dano causado. Não gasta fôlego.", dreno=0.5, motivo=B),
-    "G029": A(40, 0, "Chicote que contorna a defesa: ignora a Guarda. Não gasta fôlego.", ignora_guarda=True, motivo=B),
+    "G029": A(40, 0, "Chicote rápido: não pode ser esquivado. Não gasta fôlego.", sem_esquiva=True, motivo=B + "; " + "a Mira saiu do jogo (03/12): golpe redesenhado para a Torcida"),
     "G035": A(55, 25, "Perfume tóxico barato: 30% de chance de Envenenamento.", "Envenenamento", 0.30, motivo="chance maior"),
     "gc018o003": A(60, 30, "Pólen em brasa: 30% de chance de Chamusca.", "Queimadura", 0.30,
                    motivo="era igual ao Perfume Ácido; vira o Planta que chamusca"),
@@ -295,8 +302,8 @@ GOLPES = {
               [armadilha(estado="Envenenamento")], motivo="armadilha de −12% repetida"),
     "G041": S(40, "Fotossíntese: cura 35% do Vigor (50% no Ensolarado ou no Santuário das Raízes).",
               [cura("proprio", 0.35, sob=["ensolarado", "santuario_raizes"], fracao_sob=0.50)], motivo="20% não pagava a ação"),
-    "G133": S(35, "Pólen pesado: +40 de pressão na região mais pressionada do adversário.",
-              [{"tipo": "expor", "regiao": "mais_pressionada", "pressao": 40}], motivo="−18% de DfM repetido; agora usa a Mira"),
+    "G133": S(35, "Pólen que desafina: −30% de Defesa Mágica do adversário por 3 ações.", [mod("alvo", 3, DFM=-30)],
+              motivo="−18% de DfM por 2 ações; a Mira saiu do jogo (03/12): golpe redesenhado para a Torcida"),
     "G121": S(35, "Resina grudenta: −35% de Agilidade do adversário por 3 ações.", [mod("alvo", 3, VEL=-35)],
               motivo="4º redutor de Ataque Físico"),
     "armadilha_de_cipos": S(35, "Cipós no chão: quem entrar no lado do adversário perde 30% de Agilidade por 3 ações.",
@@ -309,16 +316,16 @@ GOLPES = {
               exige={"santuario": "santuario_raizes"}, motivo="+22% de AtM por 2 ações custando 70"),
 
     # ======================================================================================== Terra
-    "G043": A(40, 0, "Chute pesado: +15 de pressão na região. Não gasta fôlego.", pressao_extra=15,
-              motivo="dependia de peso (não existe na Rinha)"),
+    "G043": A(40, 0, "Chute que joga cascalho: −15% de Agilidade do adversário por 1 ação. Não gasta fôlego.",
+              apos_dano=[mod("alvo", 1, VEL=-15)], motivo="dependia de peso (não existe na Rinha); a Mira saiu do jogo (03/12): golpe redesenhado para a Torcida"),
     "O01303": A(35, 25, "Lascas de quartzo: acerta 2 vezes.", cat="fisico", acertos=2,
                 motivo="golpe mágico para o Cocórak (Ataque Mágico 25): vira físico duplo"),
     "G044": A(70, 30, "Marreta que atola: −25% de Agilidade do adversário por 2 ações.", apos_dano=[mod("alvo", 2, VEL=-25)],
               motivo="mesma ideia, mais forte: o Cocórak lento passa a agir antes"),
     "gc017o003": A(70, 30, "Pedrada na cabeça: 30% de chance de Tontura.", "Tontura", 0.30,
                    motivo="redutor de Agilidade repetia a Marreta de Barro"),
-    "G045": A(85, 35, "Cabeçada de finalização: +30% de dano numa região exposta ou rompida.", bonus_regiao=30,
-              motivo="dependia de bônus de defesa do alvo (raro)"),
+    "G045": A(85, 35, "Cabeçada com a torcida: +30% de dano se a sua Torcida estiver em 50 ou mais.",
+              dano_extra=[{"se": {"torcida_minima": 50}, "pct": 30}], motivo="dependia de bônus de defesa do alvo (raro); a Mira saiu do jogo (03/12): golpe redesenhado para a Torcida"),
     "impacto_blindado": A(85, 35, "Golpe físico de Terra que usa 80% da Defesa Física no lugar do Ataque Físico.",
                           motivo="poder abaixo da curva"),
     "gc020o003": A(70, 40, "Revide de pedra: poder 105 se o usuário levou um golpe desde a última ação.",
@@ -326,10 +333,9 @@ GOLPES = {
                    motivo="a Marca de Sutura não existe no jogo; vira o golpe de revide"),
     "prisao_das_areias": A(80, 40, "Golpe físico de Terra que prende o alvo nas areias: ele não pode trocar por vontade própria nas 2 próximas ações. Contra alvo preso, o Sepultamento do Deserto fica mais forte.",
                            motivo="assinatura: mais barata para abrir o Sepultamento"),
-    "G046": A(95, 50, "Tremor no corpo todo: além do dano, +12 de pressão em todas as regiões.", apos_dano=[pressao("todas", 12)],
-              motivo="2º golpe de Tontura do kit"),
-    "G047": A(115, 55, "Lança perfurante: ignora a Guarda e metade dos bônus de defesa do adversário.", ignora_guarda=True,
-              ignora_bonus_defesa=0.5, motivo="ignorar 20% dos bônus quase nunca mudava nada"),
+    "G046": A(95, 50, "Tremor no chão: 25% de chance de Tontura.", "Tontura", 0.25, motivo="a Mira saiu do jogo (03/12): golpe redesenhado para a Torcida"),
+    "G047": A(115, 55, "Lança perfurante: atravessa as proteções e ignora metade dos bônus de defesa do adversário.",
+              ignora_protecao=True, ignora_bonus_defesa=0.5, motivo="ignorar 20% dos bônus quase nunca mudava nada; a Mira saiu do jogo (03/12): golpe redesenhado para a Torcida"),
     "O01305": A(90, 55, "Chuva de cristais: também invoca a Tempestade de Areia por 4 rodadas (vale mesmo se errar).",
                 invoca={"campo": "tempestade_areia", "rodadas": 4},
                 motivo="golpe mágico para o Cocórak: vale pela tempestade"),
@@ -360,8 +366,8 @@ GOLPES = {
               motivo="−22% por 1 ação com tempestade obrigatória"),
     "G116": S(40, "Carrega a bigorna: o próximo golpe físico causa +70% de dano; até lá, −20% nas Defesas.",
               [mod("proprio", 2, DFF=-20, DFM=-20, carga=70, carga_categoria="fisico")], motivo="+35% de Ataque ≈ +15% de dano"),
-    "G128": S(45, "Abre uma fissura: a região mais pressionada do adversário rompe na hora (precisa ter 40 de pressão).",
-              [{"tipo": "romper", "minimo": 40}], motivo="4º redutor de 25%; agora usa a ruptura da Mira"),
+    "G128": S(45, "Exige adversário com estado negativo: −35% de Defesa Física e Mágica dele por 2 ações.",
+              [mod("alvo", 2, DFF=-35, DFM=-35)], exige={"estado_alvo": True}, motivo="4º redutor de 25%; a Mira saiu do jogo (03/12): golpe redesenhado para a Torcida"),
     "G124": S(35, "Quebra o ímpeto: o adversário perde 35 de fôlego (50 se estiver com estado negativo).",
               [{"tipo": "energia", "alvo": "alvo", "quanto": -35, "com_estado": -50}],
               motivo="5º redutor de Ataque Físico"),
@@ -374,15 +380,15 @@ GOLPES = {
     "G057": A(20, 0, "Duas asadas rápidas: acerta sempre 2 vezes. Não gasta fôlego.", acertos=2, motivo=B),
     "G063": A(70, 25, "Assobio que atrapalha: o adversário perde 10 de fôlego.", apos_dano=[energia("alvo", -10)],
               motivo="redutor de 8% repetido"),
-    "G058": A(65, 25, "Pena certeira: nunca erra a mira.", precisao_total=True, motivo="redutor de 10% por 1 ação"),
+    "G058": A(65, 25, "Corte certeiro: não pode ser esquivado.", sem_esquiva=True, motivo="redutor de 10% por 1 ação; a Mira saiu do jogo (03/12): golpe redesenhado para a Torcida"),
     "rasante_ressonante": A(60, 30, "O som marca o alvo: o próximo golpe do usuário causa +30% de dano.",
                             apos_dano=[mod("proprio", 1, dano=30)], motivo="a marca de alvo vira bônus no próximo golpe"),
     "gc016o003": A(75, 30, "Corte de vento: poder 95 na Ventania.", cat="fisico", poder_se=[{"se": {"clima": "ventania"}, "poder": 95}],
                    motivo="golpe mágico para o Cocórion (Ataque Mágico 30): vira físico"),
-    "G064": A(75, 35, "Espinho que pressiona: +20 de pressão na região.", pressao_extra=20,
-              motivo="dependia de ter esquivado no turno anterior"),
-    "G059": A(80, 35, "Bicada em turbilhão: ignora a Guarda do adversário.", ignora_guarda=True,
-              motivo="dependia do adversário ter usado suporte (o indomado quase nunca usa)"),
+    "G064": A(75, 35, "Pressão no fôlego: poder 105 se o adversário tiver menos fôlego que o usuário.",
+              poder_se=[{"se": {"alvo_menos_folego": True}, "poder": 105}], motivo="dependia de ter esquivado no turno anterior; a Mira saiu do jogo (03/12): golpe redesenhado para a Torcida"),
+    "G059": A(80, 35, "Bicada em turbilhão que empolga: +15 na sua Torcida ao acertar.", apos_dano=[torcida(15)],
+              motivo="dependia do adversário ter usado suporte (o indomado quase nunca usa); a Mira saiu do jogo (03/12): golpe redesenhado para a Torcida"),
     "colapso_sonoro": A(65, 35, "Estrondo: 40% de chance de Tontura.", "Tontura", 0.40,
                         motivo="golpe mágico para o Cocórion: vale pelo estado"),
     "laminas_de_vento": A(80, 45, "Golpe físico de Ar com 50% de chance própria de acertar duas vezes, além da chance normal pela Agilidade.",

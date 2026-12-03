@@ -31,18 +31,18 @@ class SuportesTest {
 	private static final Set<String> TIPOS = Set.of("campo", "mod", "cura", "protecao", "enfraquece", "troca", "armadilha",
 			"limpar_armadilhas", "confinamento", "estado", "cura_estado_bando", "alivio", "expor", "romper", "dissipa_campo",
 			"energia", "limpa_redutores", "prender", "veneno_avanca", "remove_bonus_todos", "pressao", "remove_bonus",
-			"transfere_reducao");
+			"transfere_reducao", "torcida");
 	/** Chaves de regra dos ataques (ataques.json) que o motor lê. */
 	private static final Set<String> REGRAS = Set.of("nome", "texto", "falta", "poder_se", "apos_dano", "apos_acao",
 			"estado_regras", "dano_extra", "ignora_bonus_defesa", "prioridade", "acertos", "acertos_se", "sequencia",
 			"pressao_extra", "precisao_total", "ignora_guarda", "recuo", "dreno", "bonus_regiao", "vigor_perdido", "invoca",
-			"usa_defesa", "quebra");
+			"usa_defesa", "quebra", "sem_esquiva", "ignora_protecao");
 	private static final Set<String> CONDICOES = Set.of("clima", "sem_clima", "santuario", "alvo_estado", "usuario_estado",
 			"alvo_bonus", "alvo_sem_bonus", "velocidade", "velocidade_razao", "alvo_energia_menor", "alvo_energia_maior",
 			"usuario_energia_menor", "alvo_protegido", "usuario_bonus", "alvo_reducao", "usuario_curado",
 			"usuario_curou_reserva", "alvo_entrou_por_troca", "alvo_preso", "alvo_usou_suporte", "usuario_sofreu_dano_estado",
 			"usuario_sofreu_dano_armadilha", "usuario_esquivou", "usuario_entrou_por_troca", "usuario_renasceu",
-			"usuario_atingido", "alvo_vigor_menor", "alvo_mais_folego", "nao");
+			"usuario_atingido", "alvo_vigor_menor", "alvo_mais_folego", "alvo_menos_folego", "torcida_minima", "nao");
 
 	/** Contexto de teste: dois times, sem esquiva (a não ser que o teste peça), notas guardadas. */
 	private static final class Teste implements MotorSuporte.Contexto {
@@ -121,6 +121,14 @@ class SuportesTest {
 
 		@Override
 		public void confinar(Combatente usuario, JsonObject efeito) {}
+
+		/** Torcida mexida pelos golpes: "nome +15". */
+		final List<String> torcidas = new ArrayList<>();
+
+		@Override
+		public void torcida(Combatente quem, int quanto) {
+			torcidas.add(quem.nome() + " " + (quanto > 0 ? "+" : "") + quanto);
+		}
 
 		@Override
 		public boolean darEstado(Combatente alvo, String estado) {
@@ -463,44 +471,56 @@ class SuportesTest {
 	// ------------------------------------------------------------------ Mira
 
 	@Test
-	void miraAlivioExposicaoERuptura() {
+	void golpesDaTorcida() {
 		final Teste t = new Teste();
-		final Combatente esporoco = galeto(t, true, "esporoco");
+		final Combatente pirococo = galeto(t, true, "pirococo");
 		final Combatente alvo = galeto(t, false, "cocorak");
-		alvo.pressao[Regiao.ASAS.ordinal()] = 30;
-		usar("G133", esporoco, alvo, t); // Pólen Desarmônico: +40 na mais pressionada (Asas)
-		assertEquals(70, alvo.pressao[Regiao.ASAS.ordinal()]);
-		usar("G128", esporoco, alvo, t); // Fissura Absoluta: rompe a mais pressionada (≥ 40)
-		assertEquals(Regiao.ASAS.ordinal(), alvo.rompida);
-		assertTrue(alvo.finalizador);
-		// Pouso Estratégico: −40 em todas e encerra a ruptura
-		alvo.pressao[Regiao.CABECA.ordinal()] = 50;
-		MotorSuporte.aplicar(Suportes.get().efeito("G095"), "G095", "Pouso Estratégico", alvo, esporoco, t);
-		assertEquals(-1, alvo.rompida);
-		assertEquals(10, alvo.pressao[Regiao.CABECA.ordinal()]);
-		// Fissura sem pressão suficiente não abre
-		usar("G128", esporoco, alvo, t);
-		assertEquals(-1, alvo.rompida);
+		// Pouso Estratégico: +30 na torcida de quem usa e cura 10%
+		usar("G095", pirococo, alvo, t);
+		assertEquals(List.of("Pirococó +30"), t.torcidas);
+		// Cinza nos Olhos: −25% de precisão no adversário e esfria a torcida dele
+		usar("G131", pirococo, alvo, t);
+		assertEquals("Cocórak -25", t.torcidas.get(1));
+		assertEquals(-25, alvo.precisaoExtra());
+		// Eco do Cocoricó e Grito Harmônico animam a torcida depois do dano
+		MotorSuporte.aposDano(golpe(1, "G093"), pirococo, alvo, t);
+		assertEquals("Pirococó +20", t.torcidas.get(2));
+		// Cabeçada de Basalto: +30% de dano com a torcida em 50 ou mais
+		final Combatente cocorak = galeto(t, true, "cocorak");
+		cocorak.torcida = 40;
+		assertEquals(0, MotorSuporte.danoExtra(golpe(4, "G045"), cocorak, alvo, t.campo)[0], 1e-9);
+		cocorak.torcida = 50;
+		assertEquals(30, MotorSuporte.danoExtra(golpe(4, "G045"), cocorak, alvo, t.campo)[0], 1e-9);
 	}
 
 	@Test
-	void pressaoDepoisDoDano() {
+	void golpesQueSaiamDaMira() {
 		final Teste t = new Teste();
-		final Combatente cocorion = galeto(t, true, "cocorion");
-		final Combatente alvo = galeto(t, false, "cocorak");
-		// Patada Rasteira: +25 nas Pernas, qualquer que seja a mira
-		MotorSuporte.aposDano(golpe(5, "G086"), cocorion, alvo, t, Regiao.CABECA.ordinal());
-		assertEquals(25, alvo.pressao[Regiao.PERNAS.ordinal()]);
-		assertEquals(0, alvo.pressao[Regiao.CABECA.ordinal()]);
-		// Pisão Sísmico: +12 em todas
 		final Combatente cocorak = galeto(t, true, "cocorak");
-		MotorSuporte.aposDano(golpe(4, "G046"), cocorak, alvo, t, Regiao.TRONCO.ordinal());
-		assertEquals(37, alvo.pressao[Regiao.PERNAS.ordinal()]);
-		assertEquals(12, alvo.pressao[Regiao.ASAS.ordinal()]);
-		// as regras de Mira dos ataques
-		assertTrue(Suportes.get().ataque("G058").get("precisao_total").getAsBoolean()); // Pluma de Corte
-		assertTrue(Suportes.get().ataque("G047").get("ignora_guarda").getAsBoolean()); // Lança de Obsidiana
-		assertEquals(15, Suportes.get().ataque("G043").get("pressao_extra").getAsInt()); // Chute de Cascalho
+		final Combatente alvo = galeto(t, false, "cocorion");
+		// nenhum golpe do jogo usa mais pressão, precisão de região nem Guarda
+		for (br.galetocraft.dados.Aprendizado.Item g : todosDosGaletosDoJogo()) {
+			final JsonObject atq = Suportes.get().ataque(g.id());
+			if (atq != null)
+				for (String k : List.of("pressao_extra", "precisao_total", "ignora_guarda", "bonus_regiao"))
+					assertFalse(atq.has(k), g.id() + " ainda usa " + k);
+		}
+		// Chute de Cascalho e Patada Rasteira: Agilidade
+		MotorSuporte.aposDano(golpe(4, "G043"), cocorak, alvo, t);
+		assertEquals(-15, alvo.mods.get(0).pct.get(Atributo.VELOCIDADE));
+		// Pluma de Corte não pode ser esquivada; Lança de Obsidiana atravessa proteções
+		assertTrue(Suportes.get().ataque("G058").get("sem_esquiva").getAsBoolean());
+		assertTrue(Suportes.get().ataque("G047").get("ignora_protecao").getAsBoolean());
+		// Fissura Absoluta exige estado negativo no alvo
+		final JsonObject fissura = Suportes.get().efeito("G128");
+		assertNotNull(MotorSuporte.bloqueio(fissura, cocorak, alvo, t.campo, t.meus));
+		alvo.estado = "Queimadura";
+		usar("G128", cocorak, alvo, t);
+		assertEquals(esperado(alvo, Atributo.DEFESA_FISICA, 0.65), alvo.atrEfetivo(Atributo.DEFESA_FISICA));
+		// Espinho de Pressão: 105 contra adversário com menos fôlego
+		final Combatente pirococo = galeto(t, true, "pirococo");
+		alvo.energia = 30;
+		assertEquals(105, MotorSuporte.poder(golpe(1, "G064"), pirococo, alvo, t.campo));
 	}
 
 	// ------------------------------------------------------------------ trocas e prisão

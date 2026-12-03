@@ -118,9 +118,12 @@ final class RinhaDetalhes {
 		LivroAntigo.prancha(g, x, cy, pw, baseQuadro - cy, suave);
 		TelaBase.modelo(g, lado.get("especie").getAsString(), x + 3, cy + 3, x + pw - 3, baseQuadro - 3, x + pw / 2, (cy + baseQuadro) / 2, 0.92f);
 		final int cx0 = x + pw + 4;
-		g.drawString(t.fonte(), "Corpo", cx0, cy, vermelha, false);
+		// o corpo com a pressão só existe com a Mira ligada (desligada desde 03/12)
 		final int[] pres = RinhaSilhueta.pressoes(lado);
-		final int sob = RinhaSilhueta.corpo(g, cx0, cy + 11, 2, pres, lado.get("rompida").getAsInt(), -1, -1, mx, my, true);
+		if (t.comMira())
+			g.drawString(t.fonte(), "Corpo", cx0, cy, vermelha, false);
+		final int sob = !t.comMira() ? -1
+				: RinhaSilhueta.corpo(g, cx0, cy + 11, 2, pres, lado.get("rompida").getAsInt(), -1, -1, mx, my, true);
 		if (sob >= 0) {
 			final Regiao r = Regiao.values()[sob];
 			t.dica(g, mx, my, cx0, cy + 11, 52, 52, r.nome + " · pressão " + pres[sob] + "/100",
@@ -197,10 +200,10 @@ final class RinhaDetalhes {
 
 	private static final Object[][] DICAS_RINHA = {
 			{ "rinha/garras", "Atacar", "Escolha um golpe", "Toque em RINHA (tecla 1). Passe o mouse num golpe para ler o que ele faz. Golpes fortes gastam mais fôlego." },
-			{ "corpo", "Mirar", "Tronco nunca erra", "Depois do golpe, escolha Cabeça, Asas, Tronco ou Pernas. Golpes na mesma parte enchem a pressão: com 50 ela fica exposta (+15% de dano), com 100 rompe e o rival perde força." },
-			{ new ItemStack(Items.SHIELD), "Proteger", "Adivinhe a mira", "Escolha em segredo uma parte para proteger. Se ele mirar nela, você leva só 65% do dano. Se mirar em outra, 110%. Na dúvida, deixe neutra." },
+			{ new ItemStack(Items.GOAT_HORN), "Torcida", "Encha com espetáculo", "Golpe que o bando ainda não usou nesta Rinha, super eficaz, golpe forte, esquiva, estado e nocaute enchem a sua torcida. Perder um galeto também anima. Ela passa de uma Rinha para outra." },
+			{ new ItemStack(Items.FIREWORK_ROCKET), "Embalo", "Torcida cheia", "Com a torcida cheia, ligue EMBALO no rodapé e escolha um golpe de ataque: ele age primeiro, causa +50% de dano e não pode ser esquivado." },
 			{ new ItemStack(Items.WHEAT), Nomes.FOLEGO, "+20 por rodada", "Todo galeto começa com 100 de fôlego. Ele volta +20 a cada rodada, até 100." },
-			{ new ItemStack(Items.FEATHER), "Concentrar", "+35 de fôlego", "Concentração não gasta nada, dá +35 de fôlego e cria a Pena de Ritmo: +12% de dano no próximo ataque (ou +15 de fôlego na guarda)." },
+			{ new ItemStack(Items.FEATHER), "Concentrar", "+35 de fôlego", "Concentração não gasta nada, dá +35 de fôlego e tem 40% de chance de curar um estado negativo." },
 			{ new ItemStack(Items.BLAZE_POWDER), "Elementos", "Veja a roda no Galetário", "Cada elemento vence dois e teme dois (tecla H, t.aba Começo). Com vantagem, um golpe forte decide a Rinha; em desvantagem, troque." },
 			{ new ItemStack(Items.SPIDER_EYE), "Estados", "Chamusca, veneno...", "Chamusca, Envenenamento e Afogamento atrapalham por várias rodadas. A Concentração pode curar." },
 			{ "rinha/galo", "Trocar", "Gasta o turno", "Toque em GALETOS (tecla 2). Trocar gasta o turno; quem entra começa com 100 de fôlego." },

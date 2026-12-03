@@ -137,6 +137,14 @@ final class Rinha {
 	private int reservaEscolhida = -1;
 	private final MotorSuporte.Contexto ctx = new Ctx();
 
+	// ---- Torcida do Terreiro (03/12, no lugar da Mira) ----
+	/** A torcida do jogador (guardada com ele) e a do Mestre; contra indomado é null (bicho do mato não tem torcida). */
+	private final Torcida torcidaMinha, torcidaAdv;
+	/** Golpes que cada bando já usou nesta Rinha: golpe inédito anima a torcida. */
+	private final java.util.Set<String> usadosMeu = new java.util.HashSet<>(), usadosAdv = new java.util.HashSet<>();
+	/** O jogador pediu para embalar o golpe desta rodada (só vale com a torcida cheia). */
+	private boolean embaloPedido;
+
 	Rinha(ServerPlayer jogador, List<Combatente> meus, Combatente adv, GaloEntity entMeu, GaloEntity entAdv) {
 		this(jogador, meus, List.of(adv), entMeu, entAdv, null);
 	}
@@ -152,6 +160,8 @@ final class Rinha {
 		this.treino = treino;
 		this.posJogador = jogador.position();
 		this.rnd = jogador.getRandom();
+		this.torcidaMinha = Torcida.de(jogador);
+		this.torcidaAdv = treino != null ? new Torcida(0) : null;
 		for (Combatente c : meus)
 			c.campo = campo;
 		for (Combatente c : advs)
@@ -245,11 +255,15 @@ final class Rinha {
 		ultimoEvento = null;
 		final Golpe golpeAdv = escolherGolpeIA();
 		// Mira anatômica: guarda e mira de cada lado (as do selvagem são escolhidas aqui, em segredo)
-		guardaJogador = Regiao.de(a.guarda()) == null ? -1 : a.guarda();
-		guardaAdv = guardaIA();
-		final int miraMinha = Regiao.de(a.regiao()) == null ? Regiao.TRONCO.ordinal() : a.regiao();
-		final int miraAdv = miraIA();
+		guardaJogador = Regiao.de(a.guarda()) == null || !Regras.MIRA_ATIVA ? -1 : a.guarda();
+		guardaAdv = Regras.MIRA_ATIVA ? guardaIA() : -1;
+		final int miraMinha = Regiao.de(a.regiao()) == null || !Regras.MIRA_ATIVA ? Regiao.TRONCO.ordinal() : a.regiao();
+		final int miraAdv = Regras.MIRA_ATIVA ? miraIA() : Regiao.TRONCO.ordinal();
 		penaModo = penaRitmo && !penaCriadaAgora ? Math.max(0, Math.min(2, a.pena())) : 0;
+		// sem a Mira, o campo "pena" da ação passa a ser o pedido de Embalo (1 = embalar o golpe desta rodada)
+		embaloPedido = !Regras.MIRA_ATIVA && a.pena() == 1 && torcidaMinha.acesa();
+		if (!Regras.MIRA_ATIVA)
+			penaModo = 0;
 		meu().acertadoNaRodada = false;
 		adv.acertadoNaRodada = false;
 		switch (a.tipo()) {
@@ -292,7 +306,9 @@ final class Rinha {
 				final Golpe meuGolpe = m.golpes.get(a.indice());
 				final int vm = m.atrEfetivo(Atributo.VELOCIDADE), va = adv.atrEfetivo(Atributo.VELOCIDADE);
 				// prioridade (Choque de Ombros, Gota Disparada, Guarda do Tatu...) vem antes da Agilidade
-				final boolean pm = prioridade(meuGolpe), pa = prioridade(golpeAdv);
+				// o golpe embalado também age primeiro (o Mestre usa o Embalo assim que a torcida dele enche)
+				final boolean pm = prioridade(meuGolpe) || embaloPedido && ofensivo(meuGolpe);
+				final boolean pa = prioridade(golpeAdv) || torcidaAdv != null && torcidaAdv.acesa() && ofensivo(golpeAdv);
 				final boolean euPrimeiro = pm != pa ? pm : vm > va || (vm == va && rnd.nextBoolean());
 				if (euPrimeiro) {
 					executar(m, adv, meuGolpe, penaModo == 1, true, miraMinha);
@@ -392,6 +408,7 @@ final class Rinha {
 		passo(nomeLado(caido, false) + " não pode mais lutar!", () -> particulas(e, ParticleTypes.POOF, 16), DESMAIO);
 		caido.sairDeCampo();
 		confinadoAdv = 0; // a troca obrigatória encerra o Pátio Sem Saída
+		animar(false, Torcida.AZARAO); // a torcida abraça o azarão (só o Mestre tem torcida)
 		ativoAdv = prox;
 		adv = advs.get(prox);
 		adv.entrouEmCampo = true;
@@ -414,6 +431,7 @@ final class Rinha {
 		if (meus.stream().anyMatch(Combatente::vivo)) {
 			trocaObrigatoria = true;
 			confinadoMeu = 0; // a troca obrigatória encerra o Pátio Sem Saída
+			animar(true, Torcida.AZARAO); // a torcida abraça o azarão
 			passo("Escolha o próximo galeto.", null);
 			passoFinal();
 		} else {
@@ -825,6 +843,14 @@ final class Rinha {
 		}
 
 		@Override
+		public void torcida(Combatente quem, int quanto) {
+			if (quanto > 0)
+				animar(meus.contains(quem), quanto);
+			else
+				esfriar(meus.contains(quem), -quanto);
+		}
+
+		@Override
 		public void confinar(Combatente usuario, JsonObject efeito) {
 			final int t = efeito.get("turnos").getAsInt();
 			final boolean meuLado = meus.contains(usuario);
@@ -940,8 +966,23 @@ final class Rinha {
 			if (treino == null || !g.id().equals(treino.golpe.id()))
 				br.galetocraft.captura.Descobertas.verGolpe(jogador, adv.especie, g.id());
 		}
-		final boolean ofensivo = g.causaDano() && ("fisico".equals(g.categoria()) || "magico".equals(g.categoria()));
-		passo(nomeLado(atk, atkMeu) + " usou " + g.nome() + (ofensivo ? " " + Regiao.values()[mira].comPreposicao() : "") + "!", () -> {
+		final boolean ofensivo = ofensivo(g);
+		// Torcida: o valor vale nesta ação (Cabeçada de Basalto); o Embalo sai se o jogador pediu (o Mestre usa já)
+		final Torcida tor = torcida(atkMeu);
+		atk.torcida = tor == null ? -1 : tor.valor();
+		if (ofensivo && tor != null && tor.acesa() && (!atkMeu || embaloPedido)) {
+			tor.usar();
+			if (atkMeu) {
+				embaloPedido = false;
+				salvarTorcida();
+			}
+			atk.embalado = true;
+			passo("EMBALO! A torcida empurra " + nomeLado(atk, atkMeu) + "!", () -> {
+				particulas(ent(atkMeu), ParticleTypes.FIREWORK, 30);
+				som(ent(atkMeu), SoundEvents.FIREWORK_ROCKET_BLAST, 1.0f);
+			});
+		}
+		passo(nomeLado(atk, atkMeu) + " usou " + g.nome() + (ofensivo && Regras.MIRA_ATIVA ? " " + Regiao.values()[mira].comPreposicao() : "") + "!", () -> {
 			if (ofensivo)
 				investir(atkMeu ? entMeu : entAdv, atkMeu ? entAdv : entMeu);
 			som(ent(atkMeu), SoundEvents.CHICKEN_AMBIENT, 1.2f);
@@ -954,6 +995,9 @@ final class Rinha {
 		}
 
 		atk.ultimaCategoria = g.categoria();
+		// golpe que o bando ainda não usou nesta Rinha anima a torcida (variar o kit compensa)
+		if (!Combatente.concentracao(g) && (atkMeu ? usadosMeu : usadosAdv).add(g.id()))
+			animar(atkMeu, Torcida.INEDITO);
 		try {
 			if (Combatente.concentracao(g)) {
 				atk.ganharEnergia(Regras.ENERGIA_CONCENTRACAO);
@@ -964,7 +1008,7 @@ final class Rinha {
 				}
 				passo(nomeLado(atk, atkMeu) + " recuperou fôlego" + extra + "!",
 						() -> particulas(ent(atkMeu), ParticleTypes.ENCHANT, 30));
-				if (atkMeu && !penaRitmo) {
+				if (atkMeu && !penaRitmo && Regras.MIRA_ATIVA) {
 					penaRitmo = true;
 					penaValidade = 2;
 					penaCriadaAgora = true;
@@ -1003,7 +1047,58 @@ final class Rinha {
 			// clima ou santuário integrado ao golpe: vale na execução, mesmo se errar ou o alvo cair
 			invocacaoDoGolpe(g, atk);
 			atk.contarAcao();
+			atk.embalado = false;
 		}
+	}
+
+	static boolean ofensivo(Golpe g) {
+		return g.causaDano() && ("fisico".equals(g.categoria()) || "magico".equals(g.categoria()));
+	}
+
+	// ------------------------------------------------------------------ Torcida do Terreiro
+
+	/** A torcida de um lado: a do jogador, ou a do Mestre (null contra indomado). */
+	private Torcida torcida(boolean meuLado) {
+		return meuLado ? torcidaMinha : torcidaAdv;
+	}
+
+	private void salvarTorcida() {
+		torcidaMinha.salvar(jogador);
+	}
+
+	/** O espetáculo de um lado anima a torcida dele; ao encher, acende o Embalo (sem narrar cada ponto: a barra mostra). */
+	private void animar(boolean meuLado, int pontos) {
+		final Torcida t = torcida(meuLado);
+		if (t == null)
+			return;
+		final boolean encheu = t.empurrar(pontos);
+		if (meuLado)
+			salvarTorcida();
+		if (encheu)
+			passo(meuLado ? "Sua torcida está em festa: EMBALO pronto!"
+					: "A torcida de " + (treino != null ? treino.mestre.curto() : "adversário") + " está em festa!", () -> {
+						particulas(ent(meuLado), ParticleTypes.NOTE, 16);
+						som(ent(meuLado), SoundEvents.PLAYER_LEVELUP, 1.4f);
+					});
+	}
+
+	/** Esfria a torcida de um lado (Cinza nos Olhos). */
+	private void esfriar(boolean meuLado, int pontos) {
+		final Torcida t = torcida(meuLado);
+		if (t == null || t.valor() == 0)
+			return;
+		t.empurrar(-pontos);
+		if (meuLado)
+			salvarTorcida();
+		passo((meuLado ? "Sua torcida" : "A torcida adversária") + " esfriou.", null);
+	}
+
+	private static JsonObject torcidaJson(Torcida t) {
+		final JsonObject j = new JsonObject();
+		j.addProperty("valor", t.valor());
+		j.addProperty("ponta", Torcida.PONTA);
+		j.addProperty("acesa", t.acesa());
+		return j;
 	}
 
 	private boolean esquivou(Combatente atk, Combatente def) {
@@ -1016,6 +1111,7 @@ final class Rinha {
 			def.esquivouDesdeAcao = true;
 			if ("cocorion".equals(def.id()))
 				def.bonusDanca = true;
+			animar(meus.contains(def), Torcida.ESQUIVA);
 		}
 		return e;
 	}
@@ -1129,7 +1225,8 @@ final class Rinha {
 		final boolean expostaAntes = def.pressao[mira] >= Regiao.EXPOSTA;
 		// Mira: Pena certeira e Instinto de Briga não erram a região; Neblina e Sopro de Cinzas tiram precisão
 		final boolean miraCerta = marca(regras, "precisao_total") || atk.focoPrecisao();
-		final double precisao = miraCerta ? 1.0 : reg.precisao * (1 + atk.precisaoExtra() / 100.0);
+		// sem a Mira, todo golpe acerta, menos quando a precisão foi reduzida (Neblina de Contrafoco, Sopro de Cinzas)
+		final double precisao = miraCerta ? 1.0 : (Regras.MIRA_ATIVA ? reg.precisao : 1.0) * (1 + atk.precisaoExtra() / 100.0);
 		final int pressaoExtra = (int) numero(regras, "pressao_extra", 0) + atk.focoPressao();
 
 		// Fúria do Deserto (Cocórak): sacrifica 10% do Vigor antes do golpe físico; +30% de dano (+40% na areia)
@@ -1154,7 +1251,10 @@ final class Rinha {
 		boolean acertou = false;
 		int ganhoNaAcao = 0, total = 0;
 		// proteção do alvo contra este golpe (Névoa Protetora, Revide das Marés...) e o dano sofrido sob ela
-		final Protecao protecao = def.protecaoPara(fisico);
+		// Lança de Obsidiana atravessa as proteções
+		final Protecao protecao = marca(regras, "ignora_protecao") ? null : def.protecaoPara(fisico);
+		// golpe embalado (Torcida) e golpes certeiros (Pluma de Corte, Chicotada de Talos) não podem ser esquivados
+		final boolean inesquivavel = atk.embalado || marca(regras, "sem_esquiva");
 		boolean protecaoValeu = false, cobreAinda = protecao != null;
 		int sofrido = 0, sofridoSegundo = 0;
 
@@ -1164,7 +1264,7 @@ final class Rinha {
 				passo(g.nome() + " parou no " + h + "º acerto.", null);
 				break;
 			}
-			final boolean semEsquiva = cobreAinda && protecao.semEsquiva;
+			final boolean semEsquiva = inesquivavel || cobreAinda && protecao.semEsquiva;
 			boolean esquivou = !semEsquiva && rnd.nextDouble() * 100 < Regras.chanceEsquiva(va, vd) + def.esquivaExtra();
 			// Dançarino dos Ventos (Cocórion): 25% de esquiva extra depois do teste universal
 			if (!semEsquiva && !esquivou && "cocorion".equals(def.id()) && rnd.nextDouble() < Regras.DANCARINO_ESQUIVA)
@@ -1178,10 +1278,11 @@ final class Rinha {
 				if ("cocorion".equals(def.id()))
 					def.bonusDanca = true;
 				MotorSuporte.aoEsquivar(def, ctx);
+				animar(!atkMeu, Torcida.ESQUIVA);
 				break; // o primeiro golpe esquivado encerra a ação
 			}
 			if (rnd.nextDouble() >= precisao) {
-				passo("Errou a mira " + reg.comPreposicao() + "!", () -> {
+				passo(Regras.MIRA_ATIVA ? "Errou a mira " + reg.comPreposicao() + "!" : nomeLado(atk, atkMeu) + " errou o golpe!", () -> {
 					voltarInvestida();
 					particulas(ent(!atkMeu), ParticleTypes.SMOKE, 8);
 				});
@@ -1216,6 +1317,10 @@ final class Rinha {
 				dano *= 1 + carga / 100.0;
 				notas.add("carga +" + carga + "%");
 			}
+			if (atk.embalado) {
+				dano *= 1 + Torcida.EMBALO_DANO;
+				notas.add("Embalo +" + Math.round(Torcida.EMBALO_DANO * 100) + "%");
+			}
 			if (danoCausado != 0) {
 				dano *= 1 + danoCausado / 100.0;
 				notas.add((danoCausado > 0 ? "bônus +" : "redutor −") + Math.abs(danoCausado) + "%");
@@ -1244,7 +1349,9 @@ final class Rinha {
 			}
 			// anatomia: região exposta +15% ou golpe final na região rompida +25% (não acumulam; teto 1,4)
 			double anatomia = 1.0;
-			if (def.rompida == mira && def.finalizador && guardaDef != mira) {
+			if (!Regras.MIRA_ATIVA) {
+				// sem a Mira: sem região exposta nem golpe final
+			} else if (def.rompida == mira && def.finalizador && guardaDef != mira) {
 				anatomia = 1 + Regiao.BONUS_FINALIZADOR;
 				def.finalizador = false;
 				notas.add("golpe final +25%");
@@ -1299,7 +1406,7 @@ final class Rinha {
 			evento(!atkMeu, final_, "dano");
 
 			// pressão na região (não sobe numa região já rompida; no máximo 65 por ação, mais a pressão extra do golpe)
-			if (def.rompida != mira) {
+			if (Regras.MIRA_ATIVA && def.rompida != mira) {
 				double ganho = (Regiao.PRESSAO_FIXA + Regiao.FATOR_PROPORCIONAL * final_ / (double) def.hpMax) * reg.fatorPressao;
 				if (guardaCerta)
 					ganho *= Regiao.GUARDA_CERTA_PRESSAO;
@@ -1355,6 +1462,13 @@ final class Rinha {
 		MotorSuporte.aposAcao(g, atk, def, ctx);
 		if (!acertou)
 			return;
+		// espetáculo que anima a torcida: super eficaz, golpe forte, bravura (acertar com pouco Vigor)
+		if (mult >= 2)
+			animar(atkMeu, Torcida.SUPER_EFICAZ);
+		if (total >= def.hpMax * Torcida.FRACAO_FORTE)
+			animar(atkMeu, Torcida.GOLPE_FORTE);
+		if (atk.vivo() && atk.hp <= atk.hpMax * Torcida.FRACAO_BRAVURA)
+			animar(atkMeu, Torcida.BRAVURA);
 		// recuo do golpe (Investida de Terreiro) e do Coração de Duas Chamas: sem cair abaixo de 1
 		double recuo = 0;
 		for (Modificador m : atk.mods)
@@ -1395,8 +1509,10 @@ final class Rinha {
 					() -> particulas(ent(true), ParticleTypes.ENCHANT, 24));
 		}
 		if (def.vivo()) {
-			// ruptura só depois da ação inteira; exposta ao passar de 50
-			if (def.pressao[mira] >= Regiao.RUPTURA && def.rompida < 0) {
+			// ruptura só depois da ação inteira; exposta ao passar de 50 (só com a Mira ligada)
+			if (!Regras.MIRA_ATIVA) {
+				// sem Mira: nada de ruptura, Leitura Perfeita nem Canto da Guarda
+			} else if (def.pressao[mira] >= Regiao.RUPTURA && def.rompida < 0) {
 				def.rompida = mira;
 				def.rupturaRestante = Regiao.DURACAO_RUPTURA;
 				def.finalizador = true;
@@ -1430,6 +1546,8 @@ final class Rinha {
 			}
 		} else {
 			chamaReencarnada(def, !atkMeu);
+			if (!def.vivo())
+				animar(atkMeu, Torcida.NOCAUTE);
 		}
 	}
 
@@ -1506,6 +1624,7 @@ final class Rinha {
 			default -> new DustParticleOptions(0x8A3FD1, 1.3f);
 		};
 		passo(nomeLado(alvo, alvoMeu) + " recebeu " + Nomes.estado(estado) + "!", () -> particulas(ent(alvoMeu), p, 20));
+		animar(!alvoMeu, Torcida.ESTADO);
 		return true;
 	}
 
@@ -1808,6 +1927,11 @@ final class Rinha {
 		o.addProperty("trocaObrigatoria", trocaObrigatoria && !reproduzindo);
 		o.addProperty("penaRitmo", penaRitmo && !penaCriadaAgora ? 1 : 0);
 		o.addProperty("penaRitmoNova", penaRitmo && penaCriadaAgora);
+		// Mira desligada (03/12): a tela pula "Onde mirar?" e troca Guarda/Pena pela Torcida e pelo Embalo
+		o.addProperty("mira", Regras.MIRA_ATIVA);
+		o.add("torcida", torcidaJson(torcidaMinha));
+		if (torcidaAdv != null)
+			o.add("torcidaAdv", torcidaJson(torcidaAdv));
 		if (ultimoEvento != null)
 			o.add("evento", ultimoEvento.deepCopy());
 

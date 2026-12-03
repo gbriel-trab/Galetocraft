@@ -114,7 +114,8 @@ public class TelaRinha extends TelaBase {
 		else if (eraReproduzindo && !reproduzindo)
 			menu = "principal";
 		if (!reproduzindo)
-			penaModo = Math.min(penaModo, novo.get("penaRitmo").getAsInt() > 0 ? 2 : 0);
+			penaModo = comMira() ? Math.min(penaModo, novo.get("penaRitmo").getAsInt() > 0 ? 2 : 0)
+					: torcidaAcesa() ? Math.min(penaModo, 1) : 0;
 		// número flutuante de dano/cura
 		if (novo.has("evento")) {
 			final JsonObject ev = novo.getAsJsonObject("evento");
@@ -613,6 +614,69 @@ public class TelaRinha extends TelaBase {
 		final int fy = y + h - 15, fh = 12;
 		int fx = cx0;
 		final boolean livreParaClicar = !aguardando() && aba == null;
+		if (!comMira())
+			rodapeTorcida(g, fx, fy, fh, mx, my, livreParaClicar);
+		else
+			rodapeMira(g, fx, fy, fh, mx, my, livreParaClicar);
+
+		final String det = "ⓘ Ajuda";
+		final int dw = font.width(det) + 8, dx = cx0 + cw - dw;
+		final boolean sobreDet = mx >= dx && mx < dx + dw && my >= fy && my < fy + fh;
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, sobreDet ? PLACA_SOBRE : PLACA, dx, fy, dw, fh);
+		g.drawString(font, det, dx + 4, fy + 2, DESTAQUE, true);
+		areas.add(new Area(dx, fy, dw, fh, () -> aba = "meu"));
+		dica(g, mx, my, dx, fy, dw, fh, "Detalhes (tecla D)", "Seu galeto, o adversário e como jogar.");
+	}
+
+	/** A Mira está ligada no servidor? (Desligada desde 03/12: a Torcida entrou no lugar.) */
+	boolean comMira() {
+		return estado == null || !estado.has("mira") || estado.get("mira").getAsBoolean();
+	}
+
+	private boolean torcidaAcesa() {
+		return estado != null && estado.has("torcida") && estado.getAsJsonObject("torcida").get("acesa").getAsBoolean();
+	}
+
+	/**
+	 * Rodapé da Torcida do Terreiro: a barra da torcida (corneta e barra dourada, que pisca quando cheia) e o botão
+	 * EMBALO, que só acende com a torcida cheia; ligado, o próximo golpe de ataque escolhido sai embalado.
+	 */
+	private void rodapeTorcida(GuiGraphics g, int fx, int fy, int fh, int mx, int my, boolean livreParaClicar) {
+		final JsonObject t = estado.has("torcida") ? estado.getAsJsonObject("torcida") : null;
+		final int valor = t == null ? 0 : t.get("valor").getAsInt(), ponta = t == null ? 100 : t.get("ponta").getAsInt();
+		final boolean acesa = t != null && t.get("acesa").getAsBoolean();
+		final int bw = 74;
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, PLACA, fx, fy, bw, fh);
+		g.pose().pushMatrix();
+		g.pose().translate(fx + 2, fy + 1);
+		g.pose().scale(0.625f, 0.625f);
+		g.renderItem(new ItemStack(Items.GOAT_HORN), 0, 0);
+		g.pose().popMatrix();
+		final int tx = fx + 14, tw = bw - 18, ty = fy + 3;
+		g.fill(tx, ty, tx + tw, ty + 6, 0xFF1A0E07);
+		final int f = (int) (tw * Math.max(0, Math.min(1, valor / (double) ponta)));
+		final boolean pisca = acesa && (System.currentTimeMillis() / 250) % 2 == 0;
+		g.fill(tx, ty, tx + f, ty + 6, pisca ? 0xFFFFF0A0 : DESTAQUE);
+		g.fill(tx, ty, tx + f, ty + 2, 0x50FFFFFF);
+		dica(g, mx, my, fx, fy, bw, fh, "Torcida " + valor + "/" + ponta,
+				"Enche com espetáculo: golpe que o bando ainda não usou nesta Rinha, super eficaz, golpe forte, esquiva, estado e nocaute. Perder um galeto também anima a torcida. Ela acompanha você de uma Rinha para outra.");
+		fx += bw + 3;
+
+		final String txt = penaModo == 1 ? "EMBALO ✔" : "EMBALO";
+		final int ew = font.width(txt) + 8;
+		final boolean podeLigar = acesa && livreParaClicar;
+		final boolean sobre = podeLigar && mx >= fx && mx < fx + ew && my >= fy && my < fy + fh;
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, !acesa ? PLACA_OFF : sobre || penaModo == 1 ? PLACA_SOBRE : PLACA, fx, fy, ew, fh);
+		g.drawString(font, txt, fx + 4, fy + 2, !acesa ? APAGADO : penaModo == 1 ? 0xFFFFF0A0 : DESTAQUE, true);
+		if (podeLigar)
+			areas.add(new Area(fx, fy, ew, fh, () -> penaModo = penaModo == 1 ? 0 : 1));
+		dica(g, mx, my, fx, fy, ew, fh, "Embalo",
+				acesa ? "Sua torcida encheu! Ligue e escolha um golpe de ataque: ele age primeiro, causa +50% de dano e não pode ser esquivado."
+						: "Acende quando a torcida enche.");
+	}
+
+	/** Rodapé antigo, com a Mira ligada: Guarda e Pena de Ritmo. */
+	private void rodapeMira(GuiGraphics g, int fx, int fy, int fh, int mx, int my, boolean livreParaClicar) {
 		final String txtGuarda = guarda < 0 ? "Neutra" : Regiao.values()[guarda].curto;
 		final int gw = font.width(txtGuarda) + 18;
 		final boolean sobreG = livreParaClicar && mx >= fx && mx < fx + gw && my >= fy && my < fy + fh;
@@ -644,14 +708,6 @@ public class TelaRinha extends TelaBase {
 			areas.add(new Area(fx, fy, pw, fh, () -> penaModo = (penaModo + 1) % 3));
 		dica(g, mx, my, fx, fy, pw, fh, "Pena de Ritmo",
 				"Vem da Concentração e vale 2 turnos. Clique para usar: no ataque, +12% de dano; na guarda, +15 de fôlego se acertar.");
-
-		final String det = "ⓘ Ajuda";
-		final int dw = font.width(det) + 8, dx = cx0 + cw - dw;
-		final boolean sobreDet = mx >= dx && mx < dx + dw && my >= fy && my < fy + fh;
-		g.blitSprite(RenderPipelines.GUI_TEXTURED, sobreDet ? PLACA_SOBRE : PLACA, dx, fy, dw, fh);
-		g.drawString(font, det, dx + 4, fy + 2, DESTAQUE, true);
-		areas.add(new Area(dx, fy, dw, fh, () -> aba = "meu"));
-		dica(g, mx, my, dx, fy, dw, fh, "Detalhes (tecla D)", "Seu galeto, o adversário e como jogar.");
 	}
 
 	/** A narração da Rinha escrita a tinta no pergaminho: turno, mensagem anterior apagada e a atual aparecendo. */
@@ -846,7 +902,7 @@ public class TelaRinha extends TelaBase {
 			final boolean troca = gp.has("troca") && gp.get("troca").getAsBoolean();
 			if (pode)
 				areas.add(new Area(bx, by, bw, bh, () -> {
-					if (ofensivo) {
+					if (ofensivo && comMira()) {
 						golpeEscolhido = k;
 						menu = "mira";
 					} else if (troca) {
@@ -1188,7 +1244,9 @@ public class TelaRinha extends TelaBase {
 		g.drawString(font, "Bem-vindo à Rinha!", x + 32, y + 12, 0xFFFFF0D8, true);
 		// três passos em quadros
 		final Object[][] passos = { { "rinha/garras", "1 · Golpe", "Toque RINHA", VERMELHO },
-				{ "corpo", "2 · Mira", "Tronco não erra", DESTAQUE }, { "rinha/galo", "3 · Vença!", "Derrube o rival", VERDE } };
+				comMira() ? new Object[] { "corpo", "2 · Mira", "Tronco não erra", DESTAQUE }
+						: new Object[] { new ItemStack(Items.GOAT_HORN), "2 · Torcida", "Encha e embale", DESTAQUE },
+				{ "rinha/galo", "3 · Vença!", "Derrube o rival", VERDE } };
 		final int esp = 6, qw = (w - 20 - 2 * esp) / 3, qh = 62;
 		for (int i = 0; i < passos.length; i++) {
 			final Object[] p = passos[i];
@@ -1273,7 +1331,7 @@ public class TelaRinha extends TelaBase {
 					final JsonArray gs = estado.getAsJsonArray("golpes");
 					if (n < gs.size() && gs.get(n).getAsJsonObject().get("pode").getAsBoolean()) {
 						final JsonObject gp = gs.get(n).getAsJsonObject();
-						if (gp.get("poder").getAsInt() > 0 && !"suporte".equals(gp.get("categoria").getAsString())
+						if (comMira() && gp.get("poder").getAsInt() > 0 && !"suporte".equals(gp.get("categoria").getAsString())
 								&& !"cura".equals(gp.get("categoria").getAsString())) {
 							golpeEscolhido = n;
 							menu = "mira";

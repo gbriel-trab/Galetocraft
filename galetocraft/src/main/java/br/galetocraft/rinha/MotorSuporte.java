@@ -65,6 +65,9 @@ final class MotorSuporte {
 		 * pegou.
 		 */
 		boolean darEstado(Combatente alvo, String estado);
+
+		/** Mexe na torcida do lado deste galeto (+ enche, − esfria). Lado sem torcida (indomado): nada. */
+		void torcida(Combatente quem, int quanto);
 	}
 
 	private MotorSuporte() {}
@@ -200,6 +203,12 @@ final class MotorSuporte {
 				final boolean tirou = antes > usuario.mods.size();
 				ctx.nota(new Nota(tirou ? ctx.nome(usuario) + " se livrou dos redutores!" : ctx.nome(usuario) + " não tinha redutores.",
 						usuario, tirou ? Visual.CURA : Visual.FALHA));
+			}
+			case "torcida" -> {
+				final boolean noAlvo = e.has("de") && "alvo".equals(e.get("de").getAsString());
+				if (noAlvo && (alvo == null || alvoEsquivou(usuario, alvo, ctx, esq)))
+					return;
+				ctx.torcida(noAlvo ? alvo : usuario, e.get("quanto").getAsInt());
 			}
 			case "prender" -> {
 				if (alvo == null || !alvo.vivo() || alvoEsquivou(usuario, alvo, ctx, esq))
@@ -555,6 +564,8 @@ final class MotorSuporte {
 				case "usuario_atingido" -> usuario.atingidoDesdeAcao;
 				case "alvo_vigor_menor" -> alvo.hp < alvo.hpMax * v.getAsDouble();
 				case "alvo_mais_folego" -> alvo.energia > usuario.energia;
+				case "alvo_menos_folego" -> alvo.energia < usuario.energia;
+				case "torcida_minima" -> usuario.torcida >= v.getAsInt();
 				case "nao" -> !condicao(v.getAsJsonObject(), usuario, alvo, campo);
 				default -> false;
 			};

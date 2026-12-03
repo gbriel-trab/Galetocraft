@@ -89,6 +89,14 @@ public final class Regras {
 	public static final double TONTURA_CHANCE = 0.3, TONTURA_AUTODANO = 0.5;
 	/** Paralisia: 20% de chance de perder a ação (sem gastar energia); facilita a captura (S = 1,25). */
 	public static final double PARALISIA_CHANCE = 0.2, PARALISIA_CAPTURA = 1.25;
+	/**
+	 * Mira anatômica (regra "mira" V1.5): DESLIGADA em 03/12/2026. Medida em ferramentas/medir_mira.py, ela não decidia
+	 * lutas curtas (a melhor estratégia era sempre o Tronco) e virou um clique a mais por ataque; no lugar entrou a
+	 * Torcida do Terreiro (rinha/Torcida). O código continua (regiões, pressão, ruptura, Guarda, Pena de Ritmo): ligar
+	 * de novo é trocar para true.
+	 */
+	public static final boolean MIRA_ATIVA = false;
+
 	/** Paralisia: Agilidade × 0,75 enquanto durar (combat_rules.paralisia.velocidade_reducao_fracao). */
 	public static final double PARALISIA_VELOCIDADE = 0.25;
 

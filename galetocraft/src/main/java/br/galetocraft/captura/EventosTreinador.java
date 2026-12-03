@@ -23,6 +23,7 @@ public final class EventosTreinador {
 	public static void registrar() {
 		EquipeTreinador.registrar();
 		Descobertas.registrar();
+		br.galetocraft.rinha.Torcida.registrar();
 
 		// PROVISÓRIO: o banco diz que a Pena é o instrumento único do treinador, mas não diz como ele a obtém.
 		// Por enquanto ela é entregue uma vez, na primeira entrada no mundo.

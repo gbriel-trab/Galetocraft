@@ -189,7 +189,7 @@
    "poder": 50,
    "energia": 40,
    "efeito": "Se o alvo tiver bônus positivo de Ataque Mágico, reduz esse bônus pela metade durante o cálculo do dano deste golpe; não remove o bônus depois.",
-   "descricao": "Roda de fagulhas: acerta 2 vezes, e cada acerto pressiona a região.",
+   "descricao": "Roda de fagulhas: acerta 2 vezes.",
    "estado": null,
    "chance_estado": null,
    "efeito_nucleo": {
@@ -487,7 +487,7 @@
    "poder": null,
    "energia": 30,
    "efeito": "Exige Ensolarado ativo; reduz Ataque Mágico do alvo em 25% por 1 ação; contra alvo Queimado, redução cai para 12% e dura 2 ações, sem novo estado.",
-   "descricao": "Cinza nos olhos: o adversário não consegue usar a Guarda por 3 ações.",
+   "descricao": "Cinza nos olhos: −25% de precisão do adversário por 2 ações, e a torcida dele esfria (−25).",
    "estado": null,
    "chance_estado": null,
    "efeito_nucleo": {
@@ -786,7 +786,7 @@
    "poder": 85,
    "energia": 40,
    "efeito": "Após causar dano reduz Ataque Mágico em 12% por 1 ação; se Ventania estiver ativa, a redução passa para 8% por 2 ações.",
-   "descricao": "Grito que atravessa a defesa: ignora a Guarda do adversário.",
+   "descricao": "Grito que levanta a torcida: +20 na sua Torcida ao acertar.",
    "estado": null,
    "chance_estado": null,
    "efeito_nucleo": {
@@ -1057,10 +1057,10 @@
    "nome": "Pancada de Maré",
    "elemento": "Água",
    "categoria": "fisico",
-   "poder": 75,
+   "poder": 80,
    "energia": 35,
    "efeito": "Se o alvo entrou voluntariamente neste turno, poder sobe de 80 para 100; caso contrário, após causar dano ignora o próximo efeito de redução de Velocidade do usuário até sua próxima ação.",
-   "descricao": "Pancada de corpo (usa a Defesa Física): +15 de pressão na região.",
+   "descricao": "Pancada de corpo: usa a Defesa Física no lugar do Ataque.",
    "estado": null,
    "chance_estado": null,
    "efeito_nucleo": {
@@ -1075,7 +1075,6 @@
    },
    "status": "CANDIDATA_TECNICA_NAO_RUNTIME",
    "banco": {
-    "poder": 80,
     "descricao": "Se o alvo entrou voluntariamente neste turno, poder sobe de 80 para 100; caso contrário, após causar dano ignora o próximo efeito de redução de Velocidade do usuário até sua próxima ação."
    },
    "balanceado": true
@@ -2219,7 +2218,7 @@
    "poder": null,
    "energia": 35,
    "efeito": "Reduz Defesa Mágica do alvo em 18% por 2 ações; se Santuário das Raízes estiver ativo, cura 5% do HP máximo do usuário ao aplicar a redução, uma vez.",
-   "descricao": "Pólen pesado: +40 de pressão na região mais pressionada do adversário.",
+   "descricao": "Pólen que desafina: −30% de Defesa Mágica do adversário por 3 ações.",
    "estado": null,
    "chance_estado": null,
    "efeito_nucleo": {
@@ -2696,7 +2695,7 @@
    "poder": 40,
    "energia": 0,
    "efeito": "Se o alvo tiver peso atual superior a 120% do natural, poder 55 em vez de 40; não altera peso.",
-   "descricao": "Chute pesado: +15 de pressão na região. Não gasta fôlego.",
+   "descricao": "Chute que joga cascalho: −15% de Agilidade do adversário por 1 ação. Não gasta fôlego.",
    "estado": null,
    "chance_estado": null,
    "efeito_nucleo": {
@@ -2757,7 +2756,7 @@
    "poder": 85,
    "energia": 35,
    "efeito": "Poder 105 em vez de 85 contra alvo com bônus positivo de Defesa Física; não remove bônus nem ignora defesa-base.",
-   "descricao": "Cabeçada de finalização: +30% de dano numa região exposta ou rompida.",
+   "descricao": "Cabeçada com a torcida: +30% de dano se a sua Torcida estiver em 50 ou mais.",
    "estado": null,
    "chance_estado": null,
    "efeito_nucleo": {
@@ -2787,9 +2786,9 @@
    "poder": 95,
    "energia": 50,
    "efeito": "Após causar dano, 20% de chance de Tonto; se o alvo já estiver Tonto, em vez de tentar novo estado reduz sua energia em 12.",
-   "descricao": "Tremor no corpo todo: além do dano, +12 de pressão em todas as regiões.",
-   "estado": null,
-   "chance_estado": null,
+   "descricao": "Tremor no chão: 25% de chance de Tontura.",
+   "estado": "Tontura",
+   "chance_estado": 0.25,
    "efeito_nucleo": {
     "descricao_aprovada": "15% de chance de causar Tontura.",
     "escopo": "geral",
@@ -2804,7 +2803,6 @@
    "banco": {
     "poder": 100,
     "descricao": "Após causar dano, 20% de chance de Tonto; se o alvo já estiver Tonto, em vez de tentar novo estado reduz sua energia em 12.",
-    "estado": "Tontura",
     "chance_estado": 0.15
    },
    "balanceado": true
@@ -2820,7 +2818,7 @@
    "poder": 115,
    "energia": 55,
    "efeito": "Ignora 20% de bônus temporários de Defesa Física; se o usuário sofreu dano de estado desde sua última ação, poder 135 em vez de 120.",
-   "descricao": "Lança perfurante: ignora a Guarda e metade dos bônus de defesa do adversário.",
+   "descricao": "Lança perfurante: atravessa as proteções e ignora metade dos bônus de defesa do adversário.",
    "estado": null,
    "chance_estado": null,
    "efeito_nucleo": {
@@ -3136,7 +3134,7 @@
    "poder": null,
    "energia": 45,
    "efeito": "Exige alvo com estado negativo persistente; reduz Defesa Física em 25% por 1 ação e impede apenas a recuperação de energia proveniente de golpes nessa ação, sem impedir regeneração universal.",
-   "descricao": "Abre uma fissura: a região mais pressionada do adversário rompe na hora (precisa ter 40 de pressão).",
+   "descricao": "Exige adversário com estado negativo: −35% de Defesa Física e Mágica dele por 2 ações.",
    "estado": null,
    "chance_estado": null,
    "efeito_nucleo": {
@@ -3610,7 +3608,7 @@
    "poder": 65,
    "energia": 25,
    "efeito": "Após dano reduz Defesa Física do alvo em 10% por 1 ação; se a esquiva do usuário foi ativada desde sua última ação, aumenta a redução para 15%.",
-   "descricao": "Pena certeira: nunca erra a mira.",
+   "descricao": "Corte certeiro: não pode ser esquivado.",
    "estado": null,
    "chance_estado": null,
    "efeito_nucleo": {
@@ -3641,7 +3639,7 @@
    "poder": 80,
    "energia": 35,
    "efeito": "Se o alvo usou Suporte na última ação dele, poder 100 em vez de 80; caso contrário recupera 5 de energia após causar dano em Ventania.",
-   "descricao": "Bicada em turbilhão: ignora a Guarda do adversário.",
+   "descricao": "Bicada em turbilhão que empolga: +15 na sua Torcida ao acertar.",
    "estado": null,
    "chance_estado": null,
    "efeito_nucleo": {
@@ -4249,7 +4247,7 @@
    "poder": 55,
    "energia": 25,
    "efeito": "Após causar dano reduz Velocidade do alvo em 8% por 2 ações; se o usuário estiver Paralisado, efeito dura só 1 ação mas poder aumenta para 65.",
-   "descricao": "Rasteira: além do dano, +25 de pressão nas Pernas do adversário.",
+   "descricao": "Rasteira: −20% de Agilidade do adversário por 2 ações.",
    "estado": null,
    "chance_estado": null,
    "efeito_nucleo": {
@@ -5336,7 +5334,7 @@
    "poder": 40,
    "energia": 0,
    "efeito": "Se o alvo tiver peso atual superior a 120% do natural, poder 55 em vez de 40; não altera peso.",
-   "descricao": "Chute pesado: +15 de pressão na região. Não gasta fôlego.",
+   "descricao": "Chute que joga cascalho: −15% de Agilidade do adversário por 1 ação. Não gasta fôlego.",
    "estado": null,
    "chance_estado": null,
    "efeito_nucleo": {
@@ -5397,7 +5395,7 @@
    "poder": 85,
    "energia": 35,
    "efeito": "Poder 105 em vez de 85 contra alvo com bônus positivo de Defesa Física; não remove bônus nem ignora defesa-base.",
-   "descricao": "Cabeçada de finalização: +30% de dano numa região exposta ou rompida.",
+   "descricao": "Cabeçada com a torcida: +30% de dano se a sua Torcida estiver em 50 ou mais.",
    "estado": null,
    "chance_estado": null,
    "efeito_nucleo": {
@@ -5427,9 +5425,9 @@
    "poder": 95,
    "energia": 50,
    "efeito": "Após causar dano, 20% de chance de Tonto; se o alvo já estiver Tonto, em vez de tentar novo estado reduz sua energia em 12.",
-   "descricao": "Tremor no corpo todo: além do dano, +12 de pressão em todas as regiões.",
-   "estado": null,
-   "chance_estado": null,
+   "descricao": "Tremor no chão: 25% de chance de Tontura.",
+   "estado": "Tontura",
+   "chance_estado": 0.25,
    "efeito_nucleo": {
     "descricao_aprovada": "15% de chance de causar Tontura.",
     "escopo": "geral",
@@ -5444,7 +5442,6 @@
    "banco": {
     "poder": 100,
     "descricao": "Após causar dano, 20% de chance de Tonto; se o alvo já estiver Tonto, em vez de tentar novo estado reduz sua energia em 12.",
-    "estado": "Tontura",
     "chance_estado": 0.15
    },
    "balanceado": true
@@ -5460,7 +5457,7 @@
    "poder": 115,
    "energia": 55,
    "efeito": "Ignora 20% de bônus temporários de Defesa Física; se o usuário sofreu dano de estado desde sua última ação, poder 135 em vez de 120.",
-   "descricao": "Lança perfurante: ignora a Guarda e metade dos bônus de defesa do adversário.",
+   "descricao": "Lança perfurante: atravessa as proteções e ignora metade dos bônus de defesa do adversário.",
    "estado": null,
    "chance_estado": null,
    "efeito_nucleo": {
@@ -5839,7 +5836,7 @@
    "poder": 40,
    "energia": 0,
    "efeito": "Se o alvo estiver Envenenado, poder 50 em vez de 40; não causa Envenenamento novo.",
-   "descricao": "Chicote que contorna a defesa: ignora a Guarda. Não gasta fôlego.",
+   "descricao": "Chicote rápido: não pode ser esquivado. Não gasta fôlego.",
    "estado": null,
    "chance_estado": null,
    "efeito_nucleo": {
@@ -6243,10 +6240,10 @@
    "nome": "Pancada de Maré",
    "elemento": "Água",
    "categoria": "fisico",
-   "poder": 75,
+   "poder": 80,
    "energia": 35,
    "efeito": "Se o alvo entrou voluntariamente neste turno, poder sobe de 80 para 100; caso contrário, após causar dano ignora o próximo efeito de redução de Velocidade do usuário até sua próxima ação.",
-   "descricao": "Pancada de corpo (usa a Defesa Física): +15 de pressão na região.",
+   "descricao": "Pancada de corpo: usa a Defesa Física no lugar do Ataque.",
    "estado": null,
    "chance_estado": null,
    "efeito_nucleo": {
@@ -6261,7 +6258,6 @@
    },
    "status": "CANDIDATA_TECNICA_NAO_RUNTIME",
    "banco": {
-    "poder": 80,
     "descricao": "Se o alvo entrou voluntariamente neste turno, poder sobe de 80 para 100; caso contrário, após causar dano ignora o próximo efeito de redução de Velocidade do usuário até sua próxima ação."
    },
    "balanceado": true
@@ -7925,7 +7921,7 @@
    "poder": 65,
    "energia": 25,
    "efeito": "Após dano reduz Defesa Física do alvo em 10% por 1 ação; se a esquiva do usuário foi ativada desde sua última ação, aumenta a redução para 15%.",
-   "descricao": "Pena certeira: nunca erra a mira.",
+   "descricao": "Corte certeiro: não pode ser esquivado.",
    "estado": null,
    "chance_estado": null,
    "efeito_nucleo": {
@@ -7956,7 +7952,7 @@
    "poder": 80,
    "energia": 35,
    "efeito": "Se o alvo usou Suporte na última ação dele, poder 100 em vez de 80; caso contrário recupera 5 de energia após causar dano em Ventania.",
-   "descricao": "Bicada em turbilhão: ignora a Guarda do adversário.",
+   "descricao": "Bicada em turbilhão que empolga: +15 na sua Torcida ao acertar.",
    "estado": null,
    "chance_estado": null,
    "efeito_nucleo": {
@@ -8079,7 +8075,7 @@
    "poder": 75,
    "energia": 35,
    "efeito": "Se uma esquiva completa do usuário ocorreu no turno anterior, poder 105 em vez de 85; não concede esquiva nova.",
-   "descricao": "Espinho que pressiona: +20 de pressão na região.",
+   "descricao": "Pressão no fôlego: poder 105 se o adversário tiver menos fôlego que o usuário.",
    "estado": null,
    "chance_estado": null,
    "efeito_nucleo": {
@@ -8443,7 +8439,7 @@
    "poder": 40,
    "energia": 0,
    "efeito": "Se o alvo estiver Tonto, poder 50 em vez de 40; caso contrário é onda mágica básica sem status.",
-   "descricao": "Onda sonora básica, sem gastar fôlego. Nunca erra a mira: acerta qualquer região.",
+   "descricao": "Cocoricó que anima a torcida: +15 na sua Torcida ao acertar. Não gasta fôlego.",
    "estado": null,
    "chance_estado": null,
    "efeito_nucleo": {
@@ -8473,7 +8469,7 @@
    "poder": 85,
    "energia": 40,
    "efeito": "Após causar dano reduz Ataque Mágico em 12% por 1 ação; se Ventania estiver ativa, a redução passa para 8% por 2 ações.",
-   "descricao": "Grito que atravessa a defesa: ignora a Guarda do adversário.",
+   "descricao": "Grito que levanta a torcida: +20 na sua Torcida ao acertar.",
    "estado": null,
    "chance_estado": null,
    "efeito_nucleo": {
@@ -8767,7 +8763,7 @@
    "poder": 40,
    "energia": 0,
    "efeito": "Se o alvo estiver Envenenado, poder 50 em vez de 40; não causa Envenenamento novo.",
-   "descricao": "Chicote que contorna a defesa: ignora a Guarda. Não gasta fôlego.",
+   "descricao": "Chicote rápido: não pode ser esquivado. Não gasta fôlego.",
    "estado": null,
    "chance_estado": null,
    "efeito_nucleo": {
@@ -9159,7 +9155,7 @@
    "poder": 40,
    "energia": 0,
    "efeito": "Se o alvo tiver peso atual superior a 120% do natural, poder 55 em vez de 40; não altera peso.",
-   "descricao": "Chute pesado: +15 de pressão na região. Não gasta fôlego.",
+   "descricao": "Chute que joga cascalho: −15% de Agilidade do adversário por 1 ação. Não gasta fôlego.",
    "estado": null,
    "chance_estado": null,
    "efeito_nucleo": {
@@ -9220,7 +9216,7 @@
    "poder": 85,
    "energia": 35,
    "efeito": "Poder 105 em vez de 85 contra alvo com bônus positivo de Defesa Física; não remove bônus nem ignora defesa-base.",
-   "descricao": "Cabeçada de finalização: +30% de dano numa região exposta ou rompida.",
+   "descricao": "Cabeçada com a torcida: +30% de dano se a sua Torcida estiver em 50 ou mais.",
    "estado": null,
    "chance_estado": null,
    "efeito_nucleo": {
@@ -9250,9 +9246,9 @@
    "poder": 95,
    "energia": 50,
    "efeito": "Após causar dano, 20% de chance de Tonto; se o alvo já estiver Tonto, em vez de tentar novo estado reduz sua energia em 12.",
-   "descricao": "Tremor no corpo todo: além do dano, +12 de pressão em todas as regiões.",
-   "estado": null,
-   "chance_estado": null,
+   "descricao": "Tremor no chão: 25% de chance de Tontura.",
+   "estado": "Tontura",
+   "chance_estado": 0.25,
    "efeito_nucleo": {
     "descricao_aprovada": "15% de chance de causar Tontura.",
     "escopo": "geral",
@@ -9267,7 +9263,6 @@
    "banco": {
     "poder": 100,
     "descricao": "Após causar dano, 20% de chance de Tonto; se o alvo já estiver Tonto, em vez de tentar novo estado reduz sua energia em 12.",
-    "estado": "Tontura",
     "chance_estado": 0.15
    },
    "balanceado": true
@@ -9906,7 +9901,7 @@
    "poder": null,
    "energia": 30,
    "efeito": "Exige Ensolarado ativo; reduz Ataque Mágico do alvo em 25% por 1 ação; contra alvo Queimado, redução cai para 12% e dura 2 ações, sem novo estado.",
-   "descricao": "Cinza nos olhos: o adversário não consegue usar a Guarda por 3 ações.",
+   "descricao": "Cinza nos olhos: −25% de precisão do adversário por 2 ações, e a torcida dele esfria (−25).",
    "estado": null,
    "chance_estado": null,
    "efeito_nucleo": {
@@ -9980,7 +9975,7 @@
    "poder": 40,
    "energia": 0,
    "efeito": "Se o alvo tiver peso atual superior a 120% do natural, poder 55 em vez de 40; não altera peso.",
-   "descricao": "Chute pesado: +15 de pressão na região. Não gasta fôlego.",
+   "descricao": "Chute que joga cascalho: −15% de Agilidade do adversário por 1 ação. Não gasta fôlego.",
    "estado": null,
    "chance_estado": null,
    "efeito_nucleo": {
@@ -10041,7 +10036,7 @@
    "poder": 85,
    "energia": 35,
    "efeito": "Poder 105 em vez de 85 contra alvo com bônus positivo de Defesa Física; não remove bônus nem ignora defesa-base.",
-   "descricao": "Cabeçada de finalização: +30% de dano numa região exposta ou rompida.",
+   "descricao": "Cabeçada com a torcida: +30% de dano se a sua Torcida estiver em 50 ou mais.",
    "estado": null,
    "chance_estado": null,
    "efeito_nucleo": {
@@ -10071,9 +10066,9 @@
    "poder": 95,
    "energia": 50,
    "efeito": "Após causar dano, 20% de chance de Tonto; se o alvo já estiver Tonto, em vez de tentar novo estado reduz sua energia em 12.",
-   "descricao": "Tremor no corpo todo: além do dano, +12 de pressão em todas as regiões.",
-   "estado": null,
-   "chance_estado": null,
+   "descricao": "Tremor no chão: 25% de chance de Tontura.",
+   "estado": "Tontura",
+   "chance_estado": 0.25,
    "efeito_nucleo": {
     "descricao_aprovada": "15% de chance de causar Tontura.",
     "escopo": "geral",
@@ -10088,7 +10083,6 @@
    "banco": {
     "poder": 100,
     "descricao": "Após causar dano, 20% de chance de Tonto; se o alvo já estiver Tonto, em vez de tentar novo estado reduz sua energia em 12.",
-    "estado": "Tontura",
     "chance_estado": 0.15
    },
    "balanceado": true
@@ -10104,7 +10098,7 @@
    "poder": 115,
    "energia": 55,
    "efeito": "Ignora 20% de bônus temporários de Defesa Física; se o usuário sofreu dano de estado desde sua última ação, poder 135 em vez de 120.",
-   "descricao": "Lança perfurante: ignora a Guarda e metade dos bônus de defesa do adversário.",
+   "descricao": "Lança perfurante: atravessa as proteções e ignora metade dos bônus de defesa do adversário.",
    "estado": null,
    "chance_estado": null,
    "efeito_nucleo": {
@@ -11279,10 +11273,10 @@
    "nome": "Pancada de Maré",
    "elemento": "Água",
    "categoria": "fisico",
-   "poder": 75,
+   "poder": 80,
    "energia": 35,
    "efeito": "Se o alvo entrou voluntariamente neste turno, poder sobe de 80 para 100; caso contrário, após causar dano ignora o próximo efeito de redução de Velocidade do usuário até sua próxima ação.",
-   "descricao": "Pancada de corpo (usa a Defesa Física): +15 de pressão na região.",
+   "descricao": "Pancada de corpo: usa a Defesa Física no lugar do Ataque.",
    "estado": null,
    "chance_estado": null,
    "efeito_nucleo": {
@@ -11297,7 +11291,6 @@
    },
    "status": "CANDIDATA_TECNICA_NAO_RUNTIME",
    "banco": {
-    "poder": 80,
     "descricao": "Se o alvo entrou voluntariamente neste turno, poder sobe de 80 para 100; caso contrário, após causar dano ignora o próximo efeito de redução de Velocidade do usuário até sua próxima ação."
    },
    "balanceado": true
@@ -11617,7 +11610,7 @@
    "poder": 40,
    "energia": 0,
    "efeito": "Se o alvo tiver peso atual superior a 120% do natural, poder 55 em vez de 40; não altera peso.",
-   "descricao": "Chute pesado: +15 de pressão na região. Não gasta fôlego.",
+   "descricao": "Chute que joga cascalho: −15% de Agilidade do adversário por 1 ação. Não gasta fôlego.",
    "estado": null,
    "chance_estado": null,
    "efeito_nucleo": {
@@ -11678,7 +11671,7 @@
    "poder": 85,
    "energia": 35,
    "efeito": "Poder 105 em vez de 85 contra alvo com bônus positivo de Defesa Física; não remove bônus nem ignora defesa-base.",
-   "descricao": "Cabeçada de finalização: +30% de dano numa região exposta ou rompida.",
+   "descricao": "Cabeçada com a torcida: +30% de dano se a sua Torcida estiver em 50 ou mais.",
    "estado": null,
    "chance_estado": null,
    "efeito_nucleo": {
@@ -11708,9 +11701,9 @@
    "poder": 95,
    "energia": 50,
    "efeito": "Após causar dano, 20% de chance de Tonto; se o alvo já estiver Tonto, em vez de tentar novo estado reduz sua energia em 12.",
-   "descricao": "Tremor no corpo todo: além do dano, +12 de pressão em todas as regiões.",
-   "estado": null,
-   "chance_estado": null,
+   "descricao": "Tremor no chão: 25% de chance de Tontura.",
+   "estado": "Tontura",
+   "chance_estado": 0.25,
    "efeito_nucleo": {
     "descricao_aprovada": "15% de chance de causar Tontura.",
     "escopo": "geral",
@@ -11725,7 +11718,6 @@
    "banco": {
     "poder": 100,
     "descricao": "Após causar dano, 20% de chance de Tonto; se o alvo já estiver Tonto, em vez de tentar novo estado reduz sua energia em 12.",
-    "estado": "Tontura",
     "chance_estado": 0.15
    },
    "balanceado": true
@@ -12164,7 +12156,7 @@
    "poder": 50,
    "energia": 40,
    "efeito": "Se o alvo tiver bônus positivo de Ataque Mágico, reduz esse bônus pela metade durante o cálculo do dano deste golpe; não remove o bônus depois.",
-   "descricao": "Roda de fagulhas: acerta 2 vezes, e cada acerto pressiona a região.",
+   "descricao": "Roda de fagulhas: acerta 2 vezes.",
    "estado": null,
    "chance_estado": null,
    "efeito_nucleo": {
@@ -13150,7 +13142,7 @@
    "poder": 65,
    "energia": 25,
    "efeito": "Após dano reduz Defesa Física do alvo em 10% por 1 ação; se a esquiva do usuário foi ativada desde sua última ação, aumenta a redução para 15%.",
-   "descricao": "Pena certeira: nunca erra a mira.",
+   "descricao": "Corte certeiro: não pode ser esquivado.",
    "estado": null,
    "chance_estado": null,
    "efeito_nucleo": {
@@ -13181,7 +13173,7 @@
    "poder": 80,
    "energia": 35,
    "efeito": "Se o alvo usou Suporte na última ação dele, poder 100 em vez de 80; caso contrário recupera 5 de energia após causar dano em Ventania.",
-   "descricao": "Bicada em turbilhão: ignora a Guarda do adversário.",
+   "descricao": "Bicada em turbilhão que empolga: +15 na sua Torcida ao acertar.",
    "estado": null,
    "chance_estado": null,
    "efeito_nucleo": {
@@ -13272,7 +13264,7 @@
    "poder": 75,
    "energia": 35,
    "efeito": "Se uma esquiva completa do usuário ocorreu no turno anterior, poder 105 em vez de 85; não concede esquiva nova.",
-   "descricao": "Espinho que pressiona: +20 de pressão na região.",
+   "descricao": "Pressão no fôlego: poder 105 se o adversário tiver menos fôlego que o usuário.",
    "estado": null,
    "chance_estado": null,
    "efeito_nucleo": {
@@ -13444,7 +13436,7 @@
    "poder": 40,
    "energia": 0,
    "efeito": "Se o alvo estiver Tonto, poder 50 em vez de 40; caso contrário é onda mágica básica sem status.",
-   "descricao": "Onda sonora básica, sem gastar fôlego. Nunca erra a mira: acerta qualquer região.",
+   "descricao": "Cocoricó que anima a torcida: +15 na sua Torcida ao acertar. Não gasta fôlego.",
    "estado": null,
    "chance_estado": null,
    "efeito_nucleo": {
@@ -13640,7 +13632,7 @@
    "poder": 40,
    "energia": 0,
    "efeito": "Se o alvo estiver Envenenado, poder 50 em vez de 40; não causa Envenenamento novo.",
-   "descricao": "Chicote que contorna a defesa: ignora a Guarda. Não gasta fôlego.",
+   "descricao": "Chicote rápido: não pode ser esquivado. Não gasta fôlego.",
    "estado": null,
    "chance_estado": null,
    "efeito_nucleo": {
@@ -13991,7 +13983,7 @@
    "poder": 40,
    "energia": 0,
    "efeito": "Se o alvo tiver peso atual superior a 120% do natural, poder 55 em vez de 40; não altera peso.",
-   "descricao": "Chute pesado: +15 de pressão na região. Não gasta fôlego.",
+   "descricao": "Chute que joga cascalho: −15% de Agilidade do adversário por 1 ação. Não gasta fôlego.",
    "estado": null,
    "chance_estado": null,
    "efeito_nucleo": {
@@ -14052,7 +14044,7 @@
    "poder": 85,
    "energia": 35,
    "efeito": "Poder 105 em vez de 85 contra alvo com bônus positivo de Defesa Física; não remove bônus nem ignora defesa-base.",
-   "descricao": "Cabeçada de finalização: +30% de dano numa região exposta ou rompida.",
+   "descricao": "Cabeçada com a torcida: +30% de dano se a sua Torcida estiver em 50 ou mais.",
    "estado": null,
    "chance_estado": null,
    "efeito_nucleo": {
@@ -14082,9 +14074,9 @@
    "poder": 95,
    "energia": 50,
    "efeito": "Após causar dano, 20% de chance de Tonto; se o alvo já estiver Tonto, em vez de tentar novo estado reduz sua energia em 12.",
-   "descricao": "Tremor no corpo todo: além do dano, +12 de pressão em todas as regiões.",
-   "estado": null,
-   "chance_estado": null,
+   "descricao": "Tremor no chão: 25% de chance de Tontura.",
+   "estado": "Tontura",
+   "chance_estado": 0.25,
    "efeito_nucleo": {
     "descricao_aprovada": "15% de chance de causar Tontura.",
     "escopo": "geral",
@@ -14099,7 +14091,6 @@
    "banco": {
     "poder": 100,
     "descricao": "Após causar dano, 20% de chance de Tonto; se o alvo já estiver Tonto, em vez de tentar novo estado reduz sua energia em 12.",
-    "estado": "Tontura",
     "chance_estado": 0.15
    },
    "balanceado": true
@@ -14316,7 +14307,7 @@
    "poder": 55,
    "energia": 25,
    "efeito": "Após causar dano reduz Velocidade do alvo em 8% por 2 ações; se o usuário estiver Paralisado, efeito dura só 1 ação mas poder aumenta para 65.",
-   "descricao": "Rasteira: além do dano, +25 de pressão nas Pernas do adversário.",
+   "descricao": "Rasteira: −20% de Agilidade do adversário por 2 ações.",
    "estado": null,
    "chance_estado": null,
    "efeito_nucleo": {
@@ -14668,7 +14659,7 @@
    "poder": 50,
    "energia": 40,
    "efeito": "Se o alvo tiver bônus positivo de Ataque Mágico, reduz esse bônus pela metade durante o cálculo do dano deste golpe; não remove o bônus depois.",
-   "descricao": "Roda de fagulhas: acerta 2 vezes, e cada acerto pressiona a região.",
+   "descricao": "Roda de fagulhas: acerta 2 vezes.",
    "estado": null,
    "chance_estado": null,
    "efeito_nucleo": {
@@ -14837,7 +14828,7 @@
    "poder": 40,
    "energia": 0,
    "efeito": "Se o alvo estiver Envenenado, poder 50 em vez de 40; não causa Envenenamento novo.",
-   "descricao": "Chicote que contorna a defesa: ignora a Guarda. Não gasta fôlego.",
+   "descricao": "Chicote rápido: não pode ser esquivado. Não gasta fôlego.",
    "estado": null,
    "chance_estado": null,
    "efeito_nucleo": {
@@ -16702,7 +16693,7 @@
    "poder": 85,
    "energia": 40,
    "efeito": "Após causar dano reduz Ataque Mágico em 12% por 1 ação; se Ventania estiver ativa, a redução passa para 8% por 2 ações.",
-   "descricao": "Grito que atravessa a defesa: ignora a Guarda do adversário.",
+   "descricao": "Grito que levanta a torcida: +20 na sua Torcida ao acertar.",
    "estado": null,
    "chance_estado": null,
    "efeito_nucleo": {
@@ -17021,7 +17012,7 @@
    "poder": null,
    "energia": 35,
    "efeito": "Reduz Defesa Mágica do alvo em 18% por 2 ações; se Santuário das Raízes estiver ativo, cura 5% do HP máximo do usuário ao aplicar a redução, uma vez.",
-   "descricao": "Pólen pesado: +40 de pressão na região mais pressionada do adversário.",
+   "descricao": "Pólen que desafina: −30% de Defesa Mágica do adversário por 3 ações.",
    "estado": null,
    "chance_estado": null,
    "efeito_nucleo": {
@@ -17447,7 +17438,7 @@
    "poder": 75,
    "energia": 35,
    "efeito": "Se uma esquiva completa do usuário ocorreu no turno anterior, poder 105 em vez de 85; não concede esquiva nova.",
-   "descricao": "Espinho que pressiona: +20 de pressão na região.",
+   "descricao": "Pressão no fôlego: poder 105 se o adversário tiver menos fôlego que o usuário.",
    "estado": null,
    "chance_estado": null,
    "efeito_nucleo": {
@@ -17547,7 +17538,7 @@
    "poder": 85,
    "energia": 40,
    "efeito": "Após causar dano reduz Ataque Mágico em 12% por 1 ação; se Ventania estiver ativa, a redução passa para 8% por 2 ações.",
-   "descricao": "Grito que atravessa a defesa: ignora a Guarda do adversário.",
+   "descricao": "Grito que levanta a torcida: +20 na sua Torcida ao acertar.",
    "estado": null,
    "chance_estado": null,
    "efeito_nucleo": {
@@ -18111,7 +18102,7 @@
    "poder": 75,
    "energia": 35,
    "efeito": "",
-   "descricao": "Espinho que pressiona: +20 de pressão na região.",
+   "descricao": "Pressão no fôlego: poder 105 se o adversário tiver menos fôlego que o usuário.",
    "estado": null,
    "chance_estado": null,
    "efeito_nucleo": {
@@ -18578,7 +18569,7 @@
    "poder": null,
    "energia": 35,
    "efeito": "",
-   "descricao": "Pólen pesado: +40 de pressão na região mais pressionada do adversário.",
+   "descricao": "Pólen que desafina: −30% de Defesa Mágica do adversário por 3 ações.",
    "estado": null,
    "chance_estado": null,
    "efeito_nucleo": {
@@ -18773,7 +18764,7 @@
    "poder": 85,
    "energia": 40,
    "efeito": "",
-   "descricao": "Grito que atravessa a defesa: ignora a Guarda do adversário.",
+   "descricao": "Grito que levanta a torcida: +20 na sua Torcida ao acertar.",
    "estado": null,
    "chance_estado": null,
    "efeito_nucleo": {

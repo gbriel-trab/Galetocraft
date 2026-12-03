@@ -152,7 +152,48 @@ A imagem oficial está em `modelos/referencias_jogo/interface_rinha_dono.png`. O
 
 **Textos:** os golpes e passivas dos 3 galetos têm textos para iniciantes em `ferramentas/textos_rinha.json`, escritos a partir dos dados do banco. As outras espécies ganham uma descrição automática (categoria, elemento e chance de estado).
 
-### Mira anatômica e Guarda (21/11, regra "mira" V1.5 do banco)
+### Torcida do Terreiro (03/12, no lugar da Mira)
+
+**Por que a Mira saiu:** medida em `ferramentas/medir_mira.py`, ela não decidia lutas. Tirar a Mira mudava a vitória em poucos pontos, e a melhor estratégia era sempre o Tronco. Mirar para romper perdia 5 a 8 pontos, porque 14% dos ataques erravam e perdiam a ação. O dono concordou: a Mira serve para combates longos, e as nossas lutas têm a duração das de Pokémon.
+
+**Como ficou:** a Mira, a Guarda e a Pena de Ritmo estão desligadas (`Regras.MIRA_ATIVA = false`). O código continua lá; para voltar, basta trocar para `true`.
+
+**Como funciona a Torcida:**
+- **Quem tem torcida:** cada galista tem a sua, de 0 a 100. O indomado não tem, porque é bicho do mato. A do jogador acompanha o galista de uma Rinha para outra (anexo persistente); a do Mestre começa vazia em cada treino.
+- **O que enche a torcida:**
+
+  | Lance | Pontos |
+  |---|---|
+  | Golpe que o bando ainda não usou nesta Rinha | +15 |
+  | Super eficaz | +10 |
+  | Golpe forte (35% ou mais do Vigor do alvo) | +10 |
+  | Bravura (acertar com 30% ou menos de Vigor) | +10 |
+  | Nocaute | +10 |
+  | Esquiva | +8 |
+  | Estado aplicado | +8 |
+  | Perder um galeto (a torcida abraça o azarão) | +50 |
+
+- **Embalo:** com a torcida cheia, acende o botão EMBALO no rodapé. O jogador liga o botão e escolhe um golpe de ataque: ele age primeiro, causa +50% e não pode ser esquivado. Depois a torcida volta a zero. O Mestre usa o Embalo assim que a torcida dele enche.
+- **Na tela:**
+  - no rodapé, a corneta, a barra dourada (pisca quando cheia) e o botão EMBALO no lugar da Guarda e da Pena;
+  - o golpe sai direto, sem "Onde mirar?";
+  - a ajuda e a tela de boas-vindas falam da Torcida.
+- **Golpes que conversam com ela:**
+  - animam a torcida: Eco do Cocoricó, Grito Harmônico, Bicada Turbilhão, Pouso Estratégico e Instinto de Briga;
+  - esfria a torcida do adversário: Cinza nos Olhos;
+  - fica mais forte com a torcida em 50 ou mais: Cabeçada de Basalto.
+
+  Os outros golpes que usavam pressão, precisão de região ou Guarda foram redesenhados. A lista está no [BALANCEAMENTO.md](BALANCEAMENTO.md), com o motivo "a Mira saiu do jogo".
+
+**Medição** (`ferramentas/simular_torcida.py`, kits do nível 35):
+- **Contra indomado:** um Embalo a cada 2 ou 3 Rinhas e uns 5 pontos a mais de vitória (59% → 63–65%).
+- **Treino 3×3:** cerca de 1,3 Embalo por lado.
+- **Testado e descartado:**
+  - a corda única, de cabo de guerra, ficava sempre no meio e nunca enchia;
+  - os três gritos (Pra cima!, Vaia!, Respira!) não renderam mais que o Embalo sozinho.
+- **O que a Torcida não é:** um pilar estratégico. É um momento que volta de tempos em tempos e premia variar o kit e ter coragem, sem um clique a mais por ataque.
+
+### Mira anatômica e Guarda (21/11, regra "mira" V1.5 do banco; DESLIGADA em 03/12)
 
 **Como se joga:**
 - **Mirar:** ao escolher um golpe de ataque, abre a tela "Onde mirar?". Ela mostra 4 regiões (Cabeça 78%, Asas 86%, Tronco 100% "nunca erra" e Pernas 90%), com a precisão, a barra de pressão do adversário e a silhueta do galo, que acende ao passar o mouse e diz o que acontece se aquela parte romper. O Tronco vem escolhido e as teclas 1–4 também funcionam.

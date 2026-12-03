@@ -63,6 +63,10 @@ final class Combatente {
 	boolean atingidoDesdeAcao;
 	/** Dançarino dos Ventos (Cocórion): depois de se esquivar, o próximo golpe físico que acertar causa +20%. */
 	boolean bonusDanca;
+	/** Torcida: este golpe está embalado (+50%, age primeiro, sem esquiva). */
+	boolean embalado;
+	/** Valor da torcida do lado deste galeto na ação atual (−1 = o lado não tem torcida, como o indomado). */
+	int torcida = -1;
 	/** Soma máxima dos bônus e redutores de suporte num mesmo atributo (provisório: o banco não define o teto). */
 	static final int TETO_BONUS = 100, PISO_REDUCAO = -60;
 	/** Teto e piso do "% de dano" dos golpes (balanceamento de 29/11): causado −60..+100; recebido −60..+50. */
@@ -294,6 +298,7 @@ final class Combatente {
 		enfraquecidoRodadas = 0;
 		presoAcoes = 0;
 		bonusDanca = false;
+		embalado = false;
 		// troca: mantém metade da pressão e perde a ruptura e o golpe final
 		for (int i = 0; i < pressao.length; i++)
 			pressao[i] = (int) Math.floor(pressao[i] * Regiao.PRESSAO_MANTIDA_NA_TROCA);
