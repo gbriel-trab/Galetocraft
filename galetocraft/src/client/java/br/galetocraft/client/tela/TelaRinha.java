@@ -193,6 +193,11 @@ public class TelaRinha extends TelaBase {
 		this.golpeForcado = i;
 	}
 
+	/** Para o teste automático: liga o botão EMBALO (como clicar nele com a torcida cheia). */
+	public void ligarEmbalo() {
+		penaModo = 1;
+	}
+
 	/** Para o teste automático: escolher a guarda e a mira. */
 	public void definirGuardaEMira(int guarda, int mira) {
 		this.guarda = guarda;

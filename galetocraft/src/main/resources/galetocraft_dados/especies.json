@@ -92,7 +92,7 @@
    },
    "peso_kg": 10.0,
    "passiva": "Fúria do Deserto",
-   "passiva_descricao": "",
+   "passiva_descricao": "A cada golpe físico, o Cocórak gasta 10% do Vigor (nunca abaixo de 1) e bate 30% mais forte; na Tempestade de Areia, 40%.",
    "ala_principal": "Colossais",
    "ala_secundaria": null,
    "probabilidade_macho": 0.5
@@ -115,7 +115,7 @@
    },
    "peso_kg": 3.8,
    "passiva": "Dançarino dos Ventos",
-   "passiva_descricao": "",
+   "passiva_descricao": "25% de chance extra de se esquivar. Depois de esquivar, o próximo golpe físico causa +20%. O 2º golpe da mesma ação tem 75% do poder, em vez de 50%.",
    "ala_principal": "Galiformes",
    "ala_secundaria": null,
    "probabilidade_macho": 1.0

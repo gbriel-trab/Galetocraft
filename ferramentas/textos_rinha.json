@@ -22,7 +22,9 @@
  "passivas": {
   "1": "Uma vez por Rinha, ao ser derrotado, o Pirococó renasce com 15% do HP, sem estados negativos, e ganha +20% de Ataque Mágico por 3 ações.",
   "2": "Reduz em 10% todo dano direto recebido (15% na Chuva). Ao sobreviver a um ataque, recupera 20 de energia (30 na Chuva).",
-  "3": "Sempre que um inimigo sofre dano de veneno, a Esporocó recupera 10% do HP máximo."
+  "3": "Sempre que um inimigo sofre dano de veneno, a Esporocó recupera 10% do HP máximo.",
+  "4": "A cada golpe físico, o Cocórak gasta 10% do Vigor (nunca abaixo de 1) e bate 30% mais forte; na Tempestade de Areia, 40%.",
+  "5": "25% de chance extra de se esquivar. Depois de esquivar, o próximo golpe físico causa +20%. O 2º golpe da mesma ação tem 75% do poder, em vez de 50%."
  },
  "estados": {
   "Queimadura": "Perde cerca de 8% do HP a cada rodada e seus ataques ficam 20% mais fracos.",

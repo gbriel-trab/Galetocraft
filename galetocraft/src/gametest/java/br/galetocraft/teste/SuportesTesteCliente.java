@@ -51,6 +51,12 @@ public class SuportesTesteCliente implements FabricClientGameTest {
 			contexto.setScreen(() -> null);
 			contexto.waitTicks(10);
 
+			// só a Torcida do Terreiro (GALETO_TORCIDA=1)
+			if (System.getenv("GALETO_TORCIDA") != null) {
+				torcida(contexto, servidor);
+				return;
+			}
+
 			servidor.runCommand("tp @p 0 -60 -4 0 10");
 			servidor.runCommand("summon galetocraft:cocorak 0 -60 4 {Rotation:[180f,0f],NoAI:1b}");
 			contexto.waitTicks(20);
@@ -200,6 +206,61 @@ public class SuportesTesteCliente implements FabricClientGameTest {
 		usar(contexto, "Gota Disparada", "clima_7_gota");
 		contexto.waitTicks(20);
 		contexto.takeScreenshot("clima_9_fim");
+	}
+
+	/**
+	 * Torcida do Terreiro (03/12): o jogador entra com a torcida em 85; o 1º golpe inédito (+15) enche e acende o
+	 * EMBALO; liga o botão e usa a Cabeçada de Basalto (com a torcida cheia: +30%, e embalada: +50%, age primeiro).
+	 */
+	private void torcida(ClientGameTestContext contexto, TestServerContext servidor) {
+		servidor.runOnServer(s -> {
+			final ServerPlayer p = s.getPlayerList().getPlayers().get(0);
+			p.setAttached(EquipeTreinador.TIPO, new EquipeTreinador(List.of(
+					galeto(p, "cocorak", List.of("G043", "G045", "punho_das_dunas", "G087"), List.of()),
+					galeto(p, "cocorion", List.of("G059", "G057", "laminas_de_vento", "G058"), List.of())),
+					List.of(), true, true));
+			p.setAttached(br.galetocraft.rinha.Torcida.TIPO, 85);
+		});
+		servidor.runCommand("tp @p 0 -60 -4 0 10");
+		servidor.runCommand("summon galetocraft:pirococo 0 -60 4 {Rotation:[180f,0f],NoAI:1b}");
+		contexto.waitTicks(20);
+		contexto.getInput().pressKey(br.galetocraft.client.GaletocraftClient.TECLA_LANCAR);
+		contexto.waitTicks(25);
+		if (tela(contexto) == null) {
+			log("torcida: a tela da Rinha NÃO abriu");
+			return;
+		}
+		contexto.takeScreenshot("torcida_0_boas_vindas");
+		contexto.runOnClient(mc -> ((TelaRinha) mc.screen).fecharBoasVindas());
+		esperarVez(contexto);
+		log("torcida no início: " + estado(contexto).get("torcida") + " | mira " + estado(contexto).get("mira"));
+		contexto.takeScreenshot("torcida_1_inicio_85");
+		// golpe inédito: +15, a torcida enche
+		usar(contexto, "Chute de Cascalho", "torcida_2_cheia");
+		log("torcida depois do inédito: " + estado(contexto).get("torcida"));
+		// liga o EMBALO e usa a Cabeçada de Basalto
+		esperarVez(contexto);
+		if (tela(contexto) == null)
+			return;
+		contexto.runOnClient(mc -> ((TelaRinha) mc.screen).ligarEmbalo());
+		contexto.waitTicks(3);
+		contexto.takeScreenshot("torcida_3_embalo_ligado");
+		usar(contexto, "Cabeçada de Basalto", "torcida_4_cabecada_embalada");
+		log("torcida depois do Embalo: " + estado(contexto).get("torcida"));
+		contexto.runOnClient(mc -> {
+			if (mc.screen instanceof TelaRinha t)
+				t.abrirDetalhes("meu");
+		});
+		contexto.waitTicks(3);
+		contexto.takeScreenshot("torcida_5_detalhes");
+		contexto.runOnClient(mc -> {
+			if (mc.screen instanceof TelaRinha t)
+				t.abrirDetalhes(null);
+		});
+		for (int t = 0; t < 5 && tela(contexto) != null; t++)
+			usar(contexto, t % 2 == 0 ? "Punho das Dunas" : "Choque de Ombros", "torcida_6_fim_" + t);
+		contexto.waitTicks(20);
+		contexto.takeScreenshot("torcida_9_fim");
 	}
 
 	private static EquipeTreinador.Guardado galeto(ServerPlayer p, String especie, List<String> golpes, List<String> mestre) {
