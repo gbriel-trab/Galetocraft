@@ -236,7 +236,7 @@ public class SuportesTesteCliente implements FabricClientGameTest {
 		log("torcida no início: " + estado(contexto).get("torcida") + " | mira " + estado(contexto).get("mira"));
 		contexto.takeScreenshot("torcida_1_inicio_85");
 		// golpe inédito: +15, a torcida enche (prints no meio do turno: pontos subindo e a plateia comemorando)
-		usarComFotos(contexto, "Chute de Cascalho", "torcida_2_chute", 14, 24, 40);
+		usarComFotos(contexto, "Chute de Cascalho", "torcida_2_chute", 20, 66, 78, 90, 104);
 		depoisDoTurno(contexto, "torcida_2_cheia");
 		log("torcida depois do inédito: " + estado(contexto).get("torcida"));
 		// liga o EMBALO e usa a Cabeçada de Basalto
@@ -246,7 +246,7 @@ public class SuportesTesteCliente implements FabricClientGameTest {
 		contexto.runOnClient(mc -> ((TelaRinha) mc.screen).ligarEmbalo());
 		contexto.waitTicks(3);
 		contexto.takeScreenshot("torcida_3_embalo_ligado");
-		usarComFotos(contexto, "Cabeçada de Basalto", "torcida_4_embalo", 10, 22, 34);
+		usarComFotos(contexto, "Cabeçada de Basalto", "torcida_4_embalo", 12, 30, 48, 62);
 		depoisDoTurno(contexto, "torcida_4_cabecada_embalada");
 		log("torcida depois do Embalo: " + estado(contexto).get("torcida"));
 		contexto.runOnClient(mc -> {

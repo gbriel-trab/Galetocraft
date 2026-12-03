@@ -167,8 +167,8 @@ final class Rinha {
 		this.rnd = jogador.getRandom();
 		this.torcidaMinha = Torcida.de(jogador);
 		this.torcidaAdv = treino != null ? new Torcida(0) : null;
-		// a plateia chega junto: contra indomado a sua ocupa o arco todo; no treino, cada uma do lado do seu galeto
-		this.plateiaMinha = new Plateia(mundo, posJogador, entMeu.position(), entAdv.position(), treino == null);
+		// a plateia chega junto: a sua no flanco direito da rinha (à vista da câmera), a do Mestre atrás da luta
+		this.plateiaMinha = new Plateia(mundo, posJogador, entMeu.position(), entAdv.position(), true);
 		this.plateiaAdv = treino != null ? new Plateia(mundo, posJogador, entAdv.position(), entMeu.position(), false) : null;
 		plateiaMinha.ajustar(torcidaMinha.valor());
 		if (torcidaMinha.acesa())

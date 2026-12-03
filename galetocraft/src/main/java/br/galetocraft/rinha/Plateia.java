@@ -41,23 +41,24 @@ final class Plateia {
 	private boolean emFesta;
 
 	/**
-	 * @param jogador onde o galista está (a câmera)
-	 * @param meu     o galeto do lado desta torcida
-	 * @param outro   o galeto do outro lado
-	 * @param arcoTodo contra indomado a torcida do jogador ocupa o arco inteiro; no treino, cada uma fica do lado do seu galeto
+	 * @param jogador do galista é a câmera; a torcida dele fica no flanco direito da rinha (a câmera vira 28° para a
+	 *                direita, então ali é o gramado livre no meio da tela, atrás do galeto do jogador); a do Mestre, atrás
+	 *                da rinha. Primeira medição no jogo (03/12): atrás da luta, as galinhas sumiam atrás dos galetos.
+	 * @param doJogador true para a torcida do jogador, false para a do Mestre
 	 */
-	Plateia(ServerLevel mundo, Vec3 jogador, Vec3 meu, Vec3 outro, boolean arcoTodo) {
+	Plateia(ServerLevel mundo, Vec3 jogador, Vec3 meu, Vec3 outro, boolean doJogador) {
 		this.mundo = mundo;
 		this.centro = meu.lerp(outro, 0.5);
 		Vec3 f = new Vec3(centro.x - jogador.x, 0, centro.z - jogador.z);
 		f = f.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : f.normalize();
-		final Vec3 p = new Vec3(-f.z, 0, f.x);
-		final double ladoMeu = Math.signum(p.dot(meu.subtract(centro))) == 0 ? 1 : Math.signum(p.dot(meu.subtract(centro)));
+		// direita de quem olha para a rinha (olhando para o norte, a direita é o leste)
+		final Vec3 direita = new Vec3(-f.z, 0, f.x);
 		for (int k = 0; k < MAXIMO; k++) {
-			// duas fileiras atrás da luta; no arco todo, alternando os lados a partir do meio
-			final double lateral = arcoTodo ? (k % 2 == 0 ? 1 : -1) * (0.5 + 0.9 * (k / 2)) : ladoMeu * (0.8 + 0.85 * k);
-			final double fundo = 3.6 + (k % 2) * 0.9 + Math.abs(lateral) * 0.15;
-			final Vec3 v = centro.add(f.scale(fundo)).add(p.scale(lateral));
+			// 2 fileiras de 4: a da frente enche primeiro
+			final int col = k % 4, fila = k / 4;
+			final Vec3 v = doJogador
+					? centro.add(direita.scale(4.0 + 0.8 * col + 0.3 * fila)).add(f.scale(0.3 + 1.0 * fila))
+					: centro.add(f.scale(3.2 + 0.9 * fila)).add(direita.scale(-1.2 - 0.8 * col));
 			final int y = mundo.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(v.x), (int) Math.floor(v.z));
 			if (Math.abs(y - centro.y) <= 3)
 				lugares.add(new Vec3(v.x, y, v.z));
