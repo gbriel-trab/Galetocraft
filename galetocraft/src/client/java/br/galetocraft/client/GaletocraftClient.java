@@ -93,6 +93,8 @@ public class GaletocraftClient implements ClientModInitializer {
 				case "esporoco" -> 1.0;    // a flor da cauda pende a quase 1 bloco do centro
 				case "cocorion" -> 1.0;    // as penas-lâmina abrem a ~2 blocos de largura
 				case "cocorvolt" -> 1.4;   // a asa esticada da briga e o raio do golpe vão a ~2 blocos do centro
+				case "axococo" -> 1;
+				case "vagalo" -> 1;
 				default -> 0.7;
 			};
 			// escala só do desenho, para os modelos feitos no padrão novo (mais unidades que 16 por bloco):
@@ -109,6 +111,10 @@ public class GaletocraftClient implements ClientModInitializer {
 				// o Cocórvolt v20 (aprovado em 05/12/2026) tem 52,9 u até o alto do chapéu e foi desenhado para 2,6 blocos
 				// (densidade 1,25: 20 u por bloco) → 16 px a cada 20 u
 				case "cocorvolt" -> 41.6f / 52f;
+				// axococo: 30.3 u no modelo = 1.15 blocos (18.4 px)
+				case "axococo" -> 18.4f / 30.3f;
+				// vagalo: 29.2 u no modelo = 1.2 blocos (19.2 px)
+				case "vagalo" -> 19.2f / 29.2f;
 				default -> 1f;
 			};
 

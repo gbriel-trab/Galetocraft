@@ -111,6 +111,42 @@
    "ceu_aberto": true,
    "perto_de_agua": 0,
    "distancia_minima_mesma_especie": 128
+  },
+  "axococo": {
+   "descricao": "Brejos, manguezais e margens de rio: vive na água rasa, entre os nenúfares.",
+   "biomas": [
+    "minecraft:swamp",
+    "minecraft:mangrove_swamp",
+    "minecraft:river"
+   ],
+   "peso": 10,
+   "grupo": [
+    1,
+    1
+   ],
+   "chance": 1.0,
+   "horario": "qualquer",
+   "ceu_aberto": false,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 48
+  },
+  "vagalo": {
+   "descricao": "Matas e florestas floridas, à noite: o abdômen acende no escuro.",
+   "biomas": [
+    "minecraft:forest",
+    "minecraft:flower_forest",
+    "minecraft:birch_forest"
+   ],
+   "peso": 10,
+   "grupo": [
+    1,
+    1
+   ],
+   "chance": 1.0,
+   "horario": "noite",
+   "ceu_aberto": false,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 48
   }
  }
 }

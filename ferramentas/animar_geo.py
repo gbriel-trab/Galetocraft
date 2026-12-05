@@ -7,8 +7,9 @@ O enquadramento é fixo em todos os quadros (o modelo não "pula" quando uma pe�
 
 Uso:
   python ferramentas/animar_geo.py modelo.geo.json textura.png anim.json NOME saida.gif [--vista 3/4|frente|lado]
-         [--escala 5] [--fps 15] [--voltas 1] [--antes anim_antiga.json]
+         [--escala 5] [--fps 15] [--voltas 1] [--antes anim_antiga.json] [--chao R]
   --antes: põe a animação antiga à esquerda e a nova à direita, no mesmo quadro ("antes | depois").
+  --chao R: desenha o chão (y 0, quadrado de meio lado R u) com a sombra redonda no meio; prova o vão de quem voa.
 """
 import json
 import math
@@ -84,12 +85,29 @@ def desenhar_fixo(lista_faces, tex, vista, escala):
     return [rg.desenhar(f + guia, tex2, yaw, pitch, escala) for f in lista_faces]
 
 
-def gif(geo_path, png_path, anim_path, nome, saida, vista="3/4", escala=5, fps=15, voltas=1, antes=None, rotulos=("antes", "depois")):
+def chao(tex, R):
+    """Textura + um ladrilho 16 × 16 de grama com a sombra redonda no meio; devolve a textura nova e a face do chão."""
+    th, tw = tex.shape[:2]
+    T = np.zeros((max(th, 16), 16, 4), np.float32)
+    for j in range(16):
+        for i in range(16):
+            d = math.hypot((i - 7.5) / 5, (j - 7.5) / 5)
+            T[j, i] = (98, 132, 76, 255) if d < 1 else (141, 179, 106, 255)
+    if th < 16:
+        tex = np.concatenate([tex, np.zeros((16 - th, tw, 4), np.float32)], 0)
+    face = ([np.array(c, float) for c in ((-R, 0, -R), (R, 0, -R), (-R, 0, R))], [tw, 0, tw + 16, 16], np.array([0, 1.0, 0]))
+    return np.concatenate([tex, T[:tex.shape[0]]], 1), face
+
+
+def gif(geo_path, png_path, anim_path, nome, saida, vista="3/4", escala=5, fps=15, voltas=1, antes=None, rotulos=("antes", "depois"), chao_r=None):
     geo = json.load(open(geo_path, encoding="utf-8-sig"))
     tex = np.asarray(Image.open(png_path).convert("RGBA")).astype(np.float32)
     colunas = []
     for ap in ([antes] if antes else []) + [anim_path]:
         colunas.append(quadros(geo, tex, ap, nome, vista, escala, fps, voltas))
+    if chao_r:
+        tex, f_chao = chao(tex, chao_r)
+        colunas = [[fs + [f_chao] for fs in c] for c in colunas]
     n = min(len(c) for c in colunas)
     todas = desenhar_fixo([f for c in colunas for f in c[:n]], tex, vista, escala)
     blocos = [todas[i * n:(i + 1) * n] for i in range(len(colunas))]
@@ -114,4 +132,4 @@ if __name__ == "__main__":
     def opt(k, d):
         return a[a.index(k) + 1] if k in a else d
     print(gif(a[0], a[1], a[2], a[3], a[4], opt("--vista", "3/4"), float(opt("--escala", 5)), int(opt("--fps", 15)),
-              int(opt("--voltas", 1)), opt("--antes", None)))
+              int(opt("--voltas", 1)), opt("--antes", None), chao_r=float(opt("--chao", 0)) or None))

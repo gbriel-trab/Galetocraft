@@ -1,0 +1,120 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.axococo.idle": {
+      "loop": true,
+      "animation_length": 2.0,
+      "bones": {
+        "asa_e": {
+          "rotation": [
+            90,
+            -85,
+            -90
+          ]
+        },
+        "asa_d": {
+          "rotation": [
+            90,
+            85,
+            90
+          ]
+        },
+        "maxila": {
+          "rotation": [
+            15,
+            0.0,
+            -0.0
+          ]
+        },
+        "cabeca": {
+          "rotation": [
+            2.5,
+            0.0,
+            -0.0
+          ]
+        },
+        "cauda_ponta": {
+          "rotation": [
+            5,
+            0.0,
+            -0.0
+          ]
+        }
+      }
+    },
+    "animation.axococo.briga": {
+      "loop": true,
+      "animation_length": 2.0,
+      "bones": {
+        "axococo": {
+          "rotation": [
+            -70,
+            0.0,
+            -0.0
+          ],
+          "position": [
+            0,
+            4,
+            6
+          ]
+        },
+        "cabeca": {
+          "rotation": [
+            40,
+            0.0,
+            -0.0
+          ]
+        },
+        "asa_e": {
+          "rotation": [
+            0,
+            0,
+            20
+          ]
+        },
+        "asa_d": {
+          "rotation": [
+            0,
+            0,
+            -20
+          ]
+        },
+        "coxa_e": {
+          "rotation": [
+            -40,
+            0.0,
+            -0.0
+          ]
+        },
+        "coxa_d": {
+          "rotation": [
+            -55,
+            0.0,
+            -0.0
+          ]
+        },
+        "cauda": {
+          "rotation": [
+            30,
+            0.0,
+            -0.0
+          ]
+        },
+        "cauda_ponta": {
+          "rotation": [
+            20,
+            0.0,
+            -0.0
+          ]
+        },
+        "maxila": {
+          "rotation": [
+            20,
+            0.0,
+            -0.0
+          ]
+        }
+      }
+    }
+  }
+}
