@@ -61,7 +61,7 @@ public final class ModEntidades {
 	 */
 	public static final EntityType<GaloEntity> COCORVOLT = galo("cocorvolt", 1.41f, 2.6f, false, 34, 0.30, 5);
 	// #007 Taturico, o galo-tatu das rochas.
-	// public static final EntityType<GaloEntity> TATURICO = galo("taturico", 0.75f, 1.2f, false, 50, 0.23, 5);
+	public static final EntityType<GaloEntity> TATURICO = galo("taturico", 0.75f, 1.2f, false, 50, 0.23, 5);
 	// #008 Axococó, o galo-axolote das águas.
 	public static final EntityType<GaloEntity> AXOCOCO = galo("axococo", 0.72f, 1.15f, false, 38, 0.26, 4);
 	// #009 Vagaló, o galo-vaga-lume veloz.

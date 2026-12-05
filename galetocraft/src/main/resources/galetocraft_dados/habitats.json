@@ -147,6 +147,23 @@
    "ceu_aberto": false,
    "perto_de_agua": 0,
    "distancia_minima_mesma_especie": 48
+  },
+  "taturico": {
+   "descricao": "galo-tatu das rochas: badlands e savana",
+   "biomas": [
+    "minecraft:badlands",
+    "minecraft:savanna"
+   ],
+   "peso": 10,
+   "grupo": [
+    1,
+    1
+   ],
+   "chance": 1.0,
+   "horario": "qualquer",
+   "ceu_aberto": false,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 48
   }
  }
 }

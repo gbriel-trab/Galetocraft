@@ -95,6 +95,7 @@ public class GaletocraftClient implements ClientModInitializer {
 				case "cocorvolt" -> 1.4;   // a asa esticada da briga e o raio do golpe vão a ~2 blocos do centro
 				case "axococo" -> 1;
 				case "vagalo" -> 1;
+				case "taturico" -> 0.7;
 				default -> 0.7;
 			};
 			// escala só do desenho, para os modelos feitos no padrão novo (mais unidades que 16 por bloco):
@@ -115,6 +116,8 @@ public class GaletocraftClient implements ClientModInitializer {
 				case "axococo" -> 18.4f / 30.3f;
 				// vagalo: 29.2 u no modelo = 1.2 blocos (19.2 px)
 				case "vagalo" -> 19.2f / 29.2f;
+				// taturico: 26.1 u no modelo = 1.2 blocos (19.2 px)
+				case "taturico" -> 19.2f / 26.1f;
 				default -> 1f;
 			};
 
