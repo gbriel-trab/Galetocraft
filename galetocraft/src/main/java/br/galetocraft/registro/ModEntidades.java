@@ -54,8 +54,12 @@ public final class ModEntidades {
 	 */
 	// (27/11/2026: o dono quer no máximo 2 blocos de altura → caixa 0,75 × 2,0, a mesma proporção da v42)
 	public static final EntityType<GaloEntity> COCORION = galo("cocorion", 0.75f, 2.0f, false, 36, 0.30, 8);
-	// #006 Cocórvolt, o senhor da tempestade.
-	// public static final EntityType<GaloEntity> COCORVOLT = galo("cocorvolt", 1.41f, 2.6f, false, 34, 0.30, 5);
+	/**
+	 * #006 Cocórvolt, o Senhor da Tempestade (ficha 006_cocorvolt_ficha_galetario). Modelo v20 APROVADO pelo dono em
+	 * 05/12/2026 (modelos/cocorvolt/oficial), feito do zero pela skill galeto-3d; 2,6 blocos de altura, com o golpe
+	 * elétrico (raio de asa a asa e descarga no adversário). Atributos ainda PROVISÓRIOS.
+	 */
+	public static final EntityType<GaloEntity> COCORVOLT = galo("cocorvolt", 1.41f, 2.6f, false, 34, 0.30, 5);
 	// #007 Taturico, o galo-tatu das rochas.
 	// public static final EntityType<GaloEntity> TATURICO = galo("taturico", 0.75f, 1.2f, false, 50, 0.23, 5);
 	// #008 Axococó, o galo-axolote das águas.

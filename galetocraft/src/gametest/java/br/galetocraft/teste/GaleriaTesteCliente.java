@@ -95,7 +95,8 @@ public class GaleriaTesteCliente implements FabricClientGameTest {
 				if (br.galetocraft.entidade.GaloEntity.ESPECIES_COM_ATAQUE.contains(id)) {
 					servidor.runOnServer(sv -> sv.overworld().getEntitiesOfClass(br.galetocraft.entidade.GaloEntity.class,
 							new net.minecraft.world.phys.AABB(-20, -70, -5, 20, -50, 20)).forEach(br.galetocraft.entidade.GaloEntity::golpear));
-					for (int k = 0; k < 8; k++) {
+					// 16 quadros, de ~0,3 a ~1,05 s (o Cocórvolt descarrega o raio de 0,55 a 0,85 s e volta à pose)
+					for (int k = 0; k < 16; k++) {
 						contexto.waitTicks(k == 0 ? 6 : 1);
 						contexto.takeScreenshot(String.format(Locale.ROOT, "galeria_%s_ataque_%d", id, k));
 					}

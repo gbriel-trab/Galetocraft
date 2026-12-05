@@ -199,8 +199,12 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	 * animações a tocam (as outras seguem só com a investida): {@link #ESPECIES_COM_ATAQUE}.
 	 */
 	public static final String ACAO_ATAQUE = "ataque";
-	/** Cocórion (27/11/2026): avança com um corte em X das duas penas-lâmina. */
-	public static final java.util.Set<String> ESPECIES_COM_ATAQUE = java.util.Set.of("cocorion");
+	/**
+	 * Cocórion (27/11/2026): avança com um corte em X das duas penas-lâmina. Cocórvolt (05/12/2026): o raio da ficha
+	 * em arco de asa a asa por cima do chapéu, e a descarga da ponta da asa esticada no adversário (só toca quando a
+	 * espécie for registrada em ModEntidades).
+	 */
+	public static final java.util.Set<String> ESPECIES_COM_ATAQUE = java.util.Set.of("cocorion", "cocorvolt");
 
 	/** Investida da Rinha com o golpe (1,7 s; o corte cai em 1,0 s, a chegada ao alvo): "ataque_investida". */
 	public static final String ACAO_INVESTIDA = "ataque_investida";
@@ -243,7 +247,10 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		controladores.add(new AnimationController<GaloEntity>("movimento", 5,
 				teste -> teste.setAndContinue(teste.isMoving() ? (isAggressive() ? correndo : andando) : emRinha() ? briga : parado)));
 		// ações por cima do movimento: só tocam quando o servidor manda (triggerAnim)
-		controladores.add(new AnimationController<GaloEntity>(CONTROLADOR_ACAO, 2, teste -> PlayState.STOP)
+		// transição 0 (05/12/2026): com transição > 0 o GeckoLib 5 põe, DEPOIS da ação, um trecho que leva os ossos dela
+		// de volta à pose de modelagem (asas abertas em T), por cima do movimento — no fim do golpe do Cocórvolt a asa
+		// fazia um V por cima do chapéu e o raio reaparecia apagado. O golpe e a dor já começam na pose da briga.
+		controladores.add(new AnimationController<GaloEntity>(CONTROLADOR_ACAO, 0, teste -> PlayState.STOP)
 				.triggerableAnim(ACAO_DOR, RawAnimation.begin().thenPlay("animation." + id + ".dor"))
 				.triggerableAnim(ACAO_ATAQUE, RawAnimation.begin().thenPlay("animation." + id + ".ataque"))
 				.triggerableAnim(ACAO_INVESTIDA, RawAnimation.begin().thenPlay("animation." + id + ".ataque_investida")));

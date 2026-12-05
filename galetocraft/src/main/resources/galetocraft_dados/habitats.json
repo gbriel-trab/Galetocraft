@@ -94,6 +94,23 @@
    "ceu_aberto": true,
    "perto_de_agua": 0,
    "distancia_minima_mesma_especie": 128
+  },
+  "cocorvolt": {
+   "descricao": "Senhor da Tempestade: picos recortados, onde caem os raios, e o prado alto aos pés deles, a céu aberto.",
+   "biomas": [
+    "minecraft:jagged_peaks",
+    "minecraft:meadow"
+   ],
+   "peso": 1,
+   "grupo": [
+    1,
+    1
+   ],
+   "chance": 0.35,
+   "horario": "qualquer",
+   "ceu_aberto": true,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 128
   }
  }
 }

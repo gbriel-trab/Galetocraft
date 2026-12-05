@@ -92,6 +92,7 @@ public class GaletocraftClient implements ClientModInitializer {
 				case "cocorrego" -> 0.9;   // mangas abertas: o modelo tem ~2,5 blocos de largura
 				case "esporoco" -> 1.0;    // a flor da cauda pende a quase 1 bloco do centro
 				case "cocorion" -> 1.0;    // as penas-lâmina abrem a ~2 blocos de largura
+				case "cocorvolt" -> 1.4;   // a asa esticada da briga e o raio do golpe vão a ~2 blocos do centro
 				default -> 0.7;
 			};
 			// escala só do desenho, para os modelos feitos no padrão novo (mais unidades que 16 por bloco):
@@ -105,6 +106,9 @@ public class GaletocraftClient implements ClientModInitializer {
 				// o Cocórion v80 (aprovado em 27/11/2026): o dono quer NO MÁXIMO 2 blocos de altura no jogo; o ponto mais alto
 				// dele em todas as animações chega a 66,5 unidades (parado ~65) → 66,5 u = 2 blocos (32 px)
 				case "cocorion" -> 32f / 66.5f;
+				// o Cocórvolt v20 (aprovado em 05/12/2026) tem 52,9 u até o alto do chapéu e foi desenhado para 2,6 blocos
+				// (densidade 1,25: 20 u por bloco) → 16 px a cada 20 u
+				case "cocorvolt" -> 41.6f / 52f;
 				default -> 1f;
 			};
 
