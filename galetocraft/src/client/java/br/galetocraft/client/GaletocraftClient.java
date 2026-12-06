@@ -98,6 +98,8 @@ public class GaletocraftClient implements ClientModInitializer {
 				case "taturico" -> 0.7;
 				case "espinhoco" -> 1;
 				case "morcegalo" -> 1.3;
+				case "carangoco" -> 1.1;
+				case "libeloco" -> 1.3;
 				default -> 0.7;
 			};
 			// escala só do desenho, para os modelos feitos no padrão novo (mais unidades que 16 por bloco):
@@ -126,6 +128,10 @@ public class GaletocraftClient implements ClientModInitializer {
 				case "salambrasa" -> 17.6f / 25.5f;
 				// morcegalo: 28 u no modelo = 1.25 blocos (20 px)
 				case "morcegalo" -> 20f / 28f;
+				// carangoco: 33.6 u no modelo = 1.5 blocos (24 px)
+				case "carangoco" -> 24f / 33.6f;
+				// libeloco: 33.8 u no modelo = 1.5 blocos (24 px)
+				case "libeloco" -> 24f / 33.8f;
 				default -> 1f;
 			};
 

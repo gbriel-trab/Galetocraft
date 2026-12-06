@@ -216,6 +216,42 @@
    "ceu_aberto": false,
    "perto_de_agua": 0,
    "distancia_minima_mesma_especie": 48
+  },
+  "carangoco": {
+   "descricao": "galo-caranguejo das praias, costões e mangues",
+   "biomas": [
+    "minecraft:beach",
+    "minecraft:stony_shore",
+    "minecraft:mangrove_swamp"
+   ],
+   "peso": 10,
+   "grupo": [
+    1,
+    1
+   ],
+   "chance": 1.0,
+   "horario": "qualquer",
+   "ceu_aberto": false,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 48
+  },
+  "libeloco": {
+   "descricao": "galo-libélula dos rios, brejos e campos de flores",
+   "biomas": [
+    "minecraft:river",
+    "minecraft:swamp",
+    "minecraft:flower_forest"
+   ],
+   "peso": 10,
+   "grupo": [
+    1,
+    1
+   ],
+   "chance": 1.0,
+   "horario": "qualquer",
+   "ceu_aberto": false,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 48
   }
  }
 }

@@ -30,5 +30,9 @@
   "key.category.galetocraft.galetocraft": "Galetocraft",
   "key.galetocraft.lancar": "Throw galeto (Rinha)",
   "key.category.galetocraft.rinha": "Galetocraft: Rinha",
-  "key.galetocraft.galetario": "Galetário"
+  "key.galetocraft.galetario": "Galetário",
+  "entity.galetocraft.carangoco": "Carangoco",
+  "item.galetocraft.carangoco_spawn_egg": "Carangoco Spawn Egg",
+  "entity.galetocraft.libeloco": "Libeloco",
+  "item.galetocraft.libeloco_spawn_egg": "Libeloco Spawn Egg"
 }
