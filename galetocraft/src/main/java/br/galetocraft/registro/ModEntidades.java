@@ -69,9 +69,9 @@ public final class ModEntidades {
 	// #010 Morcegalo, o galo-morcego das sombras.
 	// public static final EntityType<GaloEntity> MORCEGALO = galo("morcegalo", 0.78f, 1.2f, false, 34, 0.29, 6);
 	// #011 Espinhocó, o galo-espinho da floresta.
-	// public static final EntityType<GaloEntity> ESPINHOCO = galo("espinhoco", 0.78f, 1.25f, false, 44, 0.24, 5);
+	public static final EntityType<GaloEntity> ESPINHOCO = galo("espinhoco", 0.78f, 1.25f, false, 44, 0.24, 5);
 	// #012 Salambrasa, o galo-salamandra das brasas (anda em 4 patas; imune a fogo).
-	// public static final EntityType<GaloEntity> SALAMBRASA = galo("salambrasa", 0.6f, 1.1f, true, 42, 0.26, 7);
+	public static final EntityType<GaloEntity> SALAMBRASA = galo("salambrasa", 0.9f, 1.1f, true, 42, 0.26, 7);
 	// #019 Renacocó, o curandeiro da ressurreição (mítico, suporte; altura provisória 2,5; imune a fogo).
 	// public static final EntityType<GaloEntity> RENACOCO = galo("renacoco", 0.96f, 2.5f, true, 40, 0.28, 4);
 

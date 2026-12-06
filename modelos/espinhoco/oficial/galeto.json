@@ -1,0 +1,36 @@
+{
+ "id": "espinhoco",
+ "molde": "cocorvolt",
+ "raridade": "comum",
+ "blocos": 1.25,
+ "altura_u": 27.4,
+ "ficha": "C:/Users/rafae/Desktop/GALETOCRAFT/modelos/referencias/011_espinhoco_ficha_galetario.png",
+ "recortes": {
+  "frente": [
+   560,
+   160,
+   770,
+   395
+  ],
+  "perfil": [
+   775,
+   160,
+   995,
+   395
+  ],
+  "costas": [
+   1010,
+   160,
+   1230,
+   395
+  ],
+  "34": [
+   10,
+   160,
+   565,
+   930
+  ]
+ },
+ "nota": "recortes da ficha em px: frente, perfil, costas, 34 (x0,y0,x1,y1)",
+ "densidade": "25 u / 20 px do jogo = 1,25"
+}

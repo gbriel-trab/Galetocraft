@@ -164,6 +164,40 @@
    "ceu_aberto": false,
    "perto_de_agua": 0,
    "distancia_minima_mesma_especie": 48
+  },
+  "espinhoco": {
+   "descricao": "Galo-planta de espinhos em leque: florestas fechadas.",
+   "biomas": [
+    "minecraft:forest",
+    "minecraft:dark_forest"
+   ],
+   "peso": 10,
+   "grupo": [
+    1,
+    1
+   ],
+   "chance": 1.0,
+   "horario": "qualquer",
+   "ceu_aberto": false,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 48
+  },
+  "salambrasa": {
+   "descricao": "Galo-salamandra de brasa: badlands de terra quente.",
+   "biomas": [
+    "minecraft:wooded_badlands",
+    "minecraft:eroded_badlands"
+   ],
+   "peso": 10,
+   "grupo": [
+    1,
+    1
+   ],
+   "chance": 1.0,
+   "horario": "qualquer",
+   "ceu_aberto": false,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 48
   }
  }
 }
