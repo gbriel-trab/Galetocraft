@@ -198,6 +198,24 @@
    "ceu_aberto": false,
    "perto_de_agua": 0,
    "distancia_minima_mesma_especie": 48
+  },
+  "morcegalo": {
+   "descricao": "galo-morcego das cavernas, penhascos e ventos fortes",
+   "biomas": [
+    "minecraft:dripstone_caves",
+    "minecraft:windswept_hills",
+    "minecraft:stony_shore"
+   ],
+   "peso": 10,
+   "grupo": [
+    1,
+    1
+   ],
+   "chance": 1.0,
+   "horario": "qualquer",
+   "ceu_aberto": false,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 48
   }
  }
 }

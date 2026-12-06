@@ -67,7 +67,7 @@ public final class ModEntidades {
 	// #009 Vagaló, o galo-vaga-lume veloz.
 	public static final EntityType<GaloEntity> VAGALO = galo("vagalo", 0.66f, 1.2f, false, 30, 0.33, 4);
 	// #010 Morcegalo, o galo-morcego das sombras.
-	// public static final EntityType<GaloEntity> MORCEGALO = galo("morcegalo", 0.78f, 1.2f, false, 34, 0.29, 6);
+	public static final EntityType<GaloEntity> MORCEGALO = galo("morcegalo", 0.9f, 1.25f, false, 34, 0.29, 6);
 	// #011 Espinhocó, o galo-espinho da floresta.
 	public static final EntityType<GaloEntity> ESPINHOCO = galo("espinhoco", 0.78f, 1.25f, false, 44, 0.24, 5);
 	// #012 Salambrasa, o galo-salamandra das brasas (anda em 4 patas; imune a fogo).
