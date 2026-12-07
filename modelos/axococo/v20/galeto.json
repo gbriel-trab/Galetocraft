@@ -1,0 +1,35 @@
+{
+ "id": "axococo",
+ "molde": "cocorvolt",
+ "raridade": "comum",
+ "blocos": 1.15,
+ "altura_u": 23.0,
+ "ficha": "C:/Users/rafae/Desktop/GALETOCRAFT/modelos/referencias/008_axococo_ficha_galetario.png",
+ "recortes": {
+  "frente": [
+   569,
+   150,
+   772,
+   400
+  ],
+  "perfil": [
+   770,
+   135,
+   1000,
+   400
+  ],
+  "costas": [
+   1030,
+   150,
+   1225,
+   400
+  ],
+  "34": [
+   11,
+   250,
+   560,
+   900
+  ]
+ },
+ "nota": "recortes da ficha em px: frente, perfil, costas, 34 (x0,y0,x1,y1)"
+}

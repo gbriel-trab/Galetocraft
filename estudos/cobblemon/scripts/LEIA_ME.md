@@ -115,3 +115,41 @@ Resultados em `../dados_estudo10/`.
   ossos daquela parte (pescoço, tronco, braço, asa, pernas, pés, cauda).
 - `python -I prancha_molde.py <ferramentas/> <saida.png>`: o molde de proporção montado em caixas com as medianas dos
   adultos.
+
+## Estudo 14 (03/12/2026): a divergência dos nossos oficiais × Cobblemon
+
+Pasta `estudo14/`. Resultados em `../estudo_14_divergencia/` (`ESTUDO_DIVERGENCIA.md`, `dados/`, `fidelidade/`).
+
+Antes de rodar:
+1. extrair o Cobblemon instalado para FORA do repositório: `python -I extrair_cobblemon.py <Cobblemon-fabric-*.jar> <pasta>`
+   (cria `M`, `T`, `A`, `S`);
+2. apontar as pastas: `$env:COBBLEMON_EXTRAIDO = "<pasta>"` e `$env:E14_SAIDA = "<pasta de saída, fora do repositório>"`;
+3. rodar de dentro de `estudo14/`, sem `-I` (os scripts importam uns aos outros e o `ferramentas/render_geo.py`).
+
+Renders e texturas do Cobblemon têm licença não comercial: as pranchas ficam em `E14_SAIDA`, nunca no repositório.
+No repositório só entram números (`dados/*.json`) e as pranchas ficha × modelo dos NOSSOS galetos.
+
+- `python medir_divergencia.py <saida.json> nome1,nome2,…`: escala (unidades, blocos, texel por pixel do jogo),
+  geometria (peças, planos, finas, tamanho quebrado, giradas, sobreposição), silhueta e pintura (cores, faces chapadas,
+  vizinhos que mudam de cor, salto de luz). Nomes dos nossos 5 ou de modelos do Cobblemon. → `dados/nossos.json`,
+  `dados/cobblemon.json`.
+- `python medir2.py <saida.json> nomes`: natureza da pintura (degradê × ruído × chapado), borda das faces, pixel
+  esticado, `inflate`, passo dos giros, tons por material. → `dados/pintura_uv.json`.
+- `python resumo.py`: mínimo, quartis, mediana e máximo do Cobblemon ao lado dos nossos 5 (lê `dados/`).
+- `python partes.py nosso:cobblemon,nosso:cobblemon,… [zoom]`: o DESMONTE. Cada parte (cabeça, tronco, asa ou braço,
+  perna, cauda) sozinha, nossos × Cobblemon, na escala do jogo, e a tabela de proporções por parte. → `dados/partes.json`.
+- `python escala_jogo.py <lista> <saida.png> [zoom] [giro inclinação] [--rascunho RÓTULO GEO PNG BLOCOS] [--anim RÓTULO ARQ NOME]`:
+  **a prancha de escala do jogo** (todos com o mesmo número de pixels de tela por pixel do Minecraft, com régua de
+  blocos). Com `--rascunho` entra um modelo que ainda não está no mod. É o portão nº 1 da skill `galeto-3d`.
+- `python lado_a_lado.py <lista> <saida.png> [zoom]`: frente, 3/4, perfil e costas com o mesmo renderizador e o mesmo
+  tamanho de texel.
+- `python texturas.py <lista> <saida.png> [zoom] [colunas]`: os atlas de textura ampliados, todos com a mesma ampliação.
+- `python ficha_x_modelo.py <nome> <ficha.png> <saida.png> [escala] [altura] [x0,y0,x1,y1]`: prancha ficha 2D × modelo
+  em 4 vistas, para a auditoria de fidelidade. → `fidelidade/f_<id>.jpg` (só dos nossos).
+- `python ossos.py <lista> [profundidade]`: a árvore de ossos com o número de peças de cada um.
+- `python validar_regua.py [saida.json]`: roda a régua da skill (`.claude/skills/galeto-3d/scripts/medir_estilo.py`)
+  nos 24 modelos da amostra e nos nossos 5 e mostra o placar. **Rodar de novo sempre que um portão mudar**: se um
+  modelo do Cobblemon reprovar, o portão está errado. → `dados/regua.json`.
+- `python asas_abertas.py [nomes]`: o adendo "modelo aberto". Envergadura das asas ou dos braços na geometria e em cada
+  pose ÷ largura do corpo, peças e planos, ossos em corrente, se há dois conjuntos (`wing_open` + `wing_closed`) e, nos
+  nossos, o que cada animação esconde. Sem nomes, roda 12 modelos do Cobblemon e os nossos 5.

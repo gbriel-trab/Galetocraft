@@ -52,3 +52,12 @@ modelos/pirococo/v120/*.bbmodel
 !modelos/pirococo/v120/pirococo_v120_animado_a13_leque_ficha.bbmodel
 modelos/pirococo/v120/saida/pirococo_pose*.json
 modelos/pirococo/v120/saida/pirococo_v110_COPIA.animation.json
+
+# Pirococó v80–v110 e as fichas da cauda tripla e "mago": ficam só nesta máquina (dono 07/12: "Menos o Pirococó")
+modelos/pirococo/v80/
+modelos/pirococo/v90/
+modelos/pirococo/v91/
+modelos/pirococo/v100/
+modelos/pirococo/v110/
+modelos/referencias/001_pirococo_cauda_tripla_ficha.png
+modelos/referencias/001_pirococo_ficha_v4_mago.png

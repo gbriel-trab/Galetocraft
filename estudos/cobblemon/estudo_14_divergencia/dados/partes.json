@@ -1,0 +1,1227 @@
+[
+ {
+  "id": "cocorak",
+  "nosso": true,
+  "parte": "cabeca",
+  "pecas": 18,
+  "solidos": 14,
+  "planos": 4,
+  "larg": 32.5,
+  "alt": 27.8,
+  "fundo": 30.7,
+  "alt_rel": 0.4,
+  "larg_rel": 0.47,
+  "fundo_rel": 0.45,
+  "px_jogo": [
+   28.5,
+   24.3,
+   26.8
+  ],
+  "maior": [
+   19,
+   6,
+   10
+  ],
+  "maior_pct_vol": 46
+ },
+ {
+  "id": "braviary",
+  "nosso": false,
+  "parte": "cabeca",
+  "pecas": 76,
+  "solidos": 28,
+  "planos": 48,
+  "larg": 15.3,
+  "alt": 13.4,
+  "fundo": 19.9,
+  "alt_rel": 0.31,
+  "larg_rel": 0.36,
+  "fundo_rel": 0.46,
+  "px_jogo": [
+   12.2,
+   10.8,
+   15.9
+  ],
+  "maior": [
+   11,
+   6,
+   6
+  ],
+  "maior_pct_vol": 40
+ },
+ {
+  "id": "cocorion",
+  "nosso": true,
+  "parte": "cabeca",
+  "pecas": 22,
+  "solidos": 13,
+  "planos": 9,
+  "larg": 21.1,
+  "alt": 22.1,
+  "fundo": 33.3,
+  "alt_rel": 0.34,
+  "larg_rel": 0.32,
+  "fundo_rel": 0.51,
+  "px_jogo": [
+   10.1,
+   10.6,
+   16.0
+  ],
+  "maior": [
+   11,
+   3,
+   10
+  ],
+  "maior_pct_vol": 32
+ },
+ {
+  "id": "blaziken",
+  "nosso": false,
+  "parte": "cabeca",
+  "pecas": 19,
+  "solidos": 9,
+  "planos": 10,
+  "larg": 18.0,
+  "alt": 15.7,
+  "fundo": 21.1,
+  "alt_rel": 0.35,
+  "larg_rel": 0.4,
+  "fundo_rel": 0.46,
+  "px_jogo": [
+   18.0,
+   15.7,
+   21.1
+  ],
+  "maior": [
+   6,
+   5,
+   5
+  ],
+  "maior_pct_vol": 21
+ },
+ {
+  "id": "pirococo",
+  "nosso": true,
+  "parte": "cabeca",
+  "pecas": 30,
+  "solidos": 30,
+  "planos": 0,
+  "larg": 24.4,
+  "alt": 20.8,
+  "fundo": 21.0,
+  "alt_rel": 0.33,
+  "larg_rel": 0.38,
+  "fundo_rel": 0.33,
+  "px_jogo": [
+   12.2,
+   10.4,
+   10.5
+  ],
+  "maior": [
+   14,
+   5,
+   7
+  ],
+  "maior_pct_vol": 22
+ },
+ {
+  "id": "talonflame",
+  "nosso": false,
+  "parte": "cabeca",
+  "pecas": 13,
+  "solidos": 11,
+  "planos": 2,
+  "larg": 7.0,
+  "alt": 9.0,
+  "fundo": 15.6,
+  "alt_rel": 0.32,
+  "larg_rel": 0.25,
+  "fundo_rel": 0.56,
+  "px_jogo": [
+   5.6,
+   7.2,
+   12.5
+  ],
+  "maior": [
+   7,
+   6,
+   7
+  ],
+  "maior_pct_vol": 82
+ },
+ {
+  "id": "cocorrego",
+  "nosso": true,
+  "parte": "cabeca",
+  "pecas": 19,
+  "solidos": 12,
+  "planos": 7,
+  "larg": 20.0,
+  "alt": 27.1,
+  "fundo": 27.6,
+  "alt_rel": 0.42,
+  "larg_rel": 0.31,
+  "fundo_rel": 0.43,
+  "px_jogo": [
+   13.8,
+   18.6,
+   18.9
+  ],
+  "maior": [
+   18,
+   13,
+   14
+  ],
+  "maior_pct_vol": 79
+ },
+ {
+  "id": "combusken",
+  "nosso": false,
+  "parte": "cabeca",
+  "pecas": 15,
+  "solidos": 9,
+  "planos": 6,
+  "larg": 15.3,
+  "alt": 16.5,
+  "fundo": 8.8,
+  "alt_rel": 0.46,
+  "larg_rel": 0.42,
+  "fundo_rel": 0.24,
+  "px_jogo": [
+   10.7,
+   11.6,
+   6.1
+  ],
+  "maior": [
+   7,
+   7,
+   7
+  ],
+  "maior_pct_vol": 90
+ },
+ {
+  "id": "esporoco",
+  "nosso": true,
+  "parte": "cabeca",
+  "pecas": 26,
+  "solidos": 12,
+  "planos": 14,
+  "larg": 23.7,
+  "alt": 26.2,
+  "fundo": 20.9,
+  "alt_rel": 0.57,
+  "larg_rel": 0.51,
+  "fundo_rel": 0.45,
+  "px_jogo": [
+   14.4,
+   15.9,
+   12.7
+  ],
+  "maior": [
+   10,
+   8,
+   8
+  ],
+  "maior_pct_vol": 40
+ },
+ {
+  "id": "staraptor",
+  "nosso": false,
+  "parte": "cabeca",
+  "pecas": 16,
+  "solidos": 12,
+  "planos": 4,
+  "larg": 15.1,
+  "alt": 14.6,
+  "fundo": 15.7,
+  "alt_rel": 0.46,
+  "larg_rel": 0.48,
+  "fundo_rel": 0.5,
+  "px_jogo": [
+   15.1,
+   14.6,
+   15.7
+  ],
+  "maior": [
+   7,
+   7,
+   7
+  ],
+  "maior_pct_vol": 62
+ },
+ {
+  "id": "cocorak",
+  "nosso": true,
+  "parte": "tronco",
+  "pecas": 11,
+  "solidos": 10,
+  "planos": 1,
+  "larg": 34.0,
+  "alt": 42.0,
+  "fundo": 31.5,
+  "alt_rel": 0.61,
+  "larg_rel": 0.5,
+  "fundo_rel": 0.46,
+  "px_jogo": [
+   29.8,
+   36.8,
+   27.6
+  ],
+  "maior": [
+   34,
+   14,
+   26
+  ],
+  "maior_pct_vol": 25
+ },
+ {
+  "id": "braviary",
+  "nosso": false,
+  "parte": "tronco",
+  "pecas": 4,
+  "solidos": 4,
+  "planos": 0,
+  "larg": 14.0,
+  "alt": 27.5,
+  "fundo": 24.7,
+  "alt_rel": 0.64,
+  "larg_rel": 0.33,
+  "fundo_rel": 0.58,
+  "px_jogo": [
+   11.2,
+   22.0,
+   19.8
+  ],
+  "maior": [
+   14,
+   14,
+   12
+  ],
+  "maior_pct_vol": 62
+ },
+ {
+  "id": "cocorion",
+  "nosso": true,
+  "parte": "tronco",
+  "pecas": 31,
+  "solidos": 23,
+  "planos": 8,
+  "larg": 28.2,
+  "alt": 30.5,
+  "fundo": 17.3,
+  "alt_rel": 0.47,
+  "larg_rel": 0.43,
+  "fundo_rel": 0.26,
+  "px_jogo": [
+   13.6,
+   14.7,
+   8.3
+  ],
+  "maior": [
+   13,
+   4,
+   12
+  ],
+  "maior_pct_vol": 14
+ },
+ {
+  "id": "blaziken",
+  "nosso": false,
+  "parte": "tronco",
+  "pecas": 13,
+  "solidos": 5,
+  "planos": 8,
+  "larg": 13.8,
+  "alt": 21.1,
+  "fundo": 9.1,
+  "alt_rel": 0.47,
+  "larg_rel": 0.3,
+  "fundo_rel": 0.2,
+  "px_jogo": [
+   13.8,
+   21.1,
+   9.1
+  ],
+  "maior": [
+   8,
+   5,
+   7
+  ],
+  "maior_pct_vol": 29
+ },
+ {
+  "id": "pirococo",
+  "nosso": true,
+  "parte": "tronco",
+  "pecas": 35,
+  "solidos": 35,
+  "planos": 0,
+  "larg": 29.3,
+  "alt": 31.0,
+  "fundo": 21.0,
+  "alt_rel": 0.49,
+  "larg_rel": 0.46,
+  "fundo_rel": 0.33,
+  "px_jogo": [
+   14.7,
+   15.5,
+   10.5
+  ],
+  "maior": [
+   14,
+   9.5,
+   12
+  ],
+  "maior_pct_vol": 23
+ },
+ {
+  "id": "talonflame",
+  "nosso": false,
+  "parte": "tronco",
+  "pecas": 3,
+  "solidos": 3,
+  "planos": 0,
+  "larg": 10.0,
+  "alt": 17.0,
+  "fundo": 18.1,
+  "alt_rel": 0.61,
+  "larg_rel": 0.36,
+  "fundo_rel": 0.65,
+  "px_jogo": [
+   8.0,
+   13.6,
+   14.5
+  ],
+  "maior": [
+   10,
+   10,
+   10
+  ],
+  "maior_pct_vol": 60
+ },
+ {
+  "id": "cocorrego",
+  "nosso": true,
+  "parte": "tronco",
+  "pecas": 15,
+  "solidos": 14,
+  "planos": 1,
+  "larg": 32.0,
+  "alt": 34.1,
+  "fundo": 29.1,
+  "alt_rel": 0.53,
+  "larg_rel": 0.5,
+  "fundo_rel": 0.45,
+  "px_jogo": [
+   22.0,
+   23.5,
+   20.0
+  ],
+  "maior": [
+   30,
+   14,
+   24
+  ],
+  "maior_pct_vol": 37
+ },
+ {
+  "id": "combusken",
+  "nosso": false,
+  "parte": "tronco",
+  "pecas": 7,
+  "solidos": 1,
+  "planos": 6,
+  "larg": 8.8,
+  "alt": 14.0,
+  "fundo": 8.7,
+  "alt_rel": 0.39,
+  "larg_rel": 0.24,
+  "fundo_rel": 0.24,
+  "px_jogo": [
+   6.2,
+   9.8,
+   6.1
+  ],
+  "maior": [
+   6,
+   14,
+   6
+  ],
+  "maior_pct_vol": 100
+ },
+ {
+  "id": "esporoco",
+  "nosso": true,
+  "parte": "tronco",
+  "pecas": 10,
+  "solidos": 7,
+  "planos": 3,
+  "larg": 14.6,
+  "alt": 20.8,
+  "fundo": 18.0,
+  "alt_rel": 0.45,
+  "larg_rel": 0.32,
+  "fundo_rel": 0.39,
+  "px_jogo": [
+   8.9,
+   12.7,
+   10.9
+  ],
+  "maior": [
+   10,
+   9,
+   10
+  ],
+  "maior_pct_vol": 49
+ },
+ {
+  "id": "staraptor",
+  "nosso": false,
+  "parte": "tronco",
+  "pecas": 4,
+  "solidos": 4,
+  "planos": 0,
+  "larg": 10.0,
+  "alt": 15.8,
+  "fundo": 18.2,
+  "alt_rel": 0.5,
+  "larg_rel": 0.32,
+  "fundo_rel": 0.58,
+  "px_jogo": [
+   10.0,
+   15.8,
+   18.2
+  ],
+  "maior": [
+   10,
+   10,
+   8
+  ],
+  "maior_pct_vol": 42
+ },
+ {
+  "id": "cocorak",
+  "nosso": true,
+  "parte": "asa",
+  "pecas": 5,
+  "solidos": 2,
+  "planos": 3,
+  "larg": 12.4,
+  "alt": 22.9,
+  "fundo": 30.0,
+  "alt_rel": 0.33,
+  "larg_rel": 0.18,
+  "fundo_rel": 0.44,
+  "px_jogo": [
+   10.8,
+   20.0,
+   26.2
+  ],
+  "maior": [
+   17,
+   5.5,
+   24
+  ],
+  "maior_pct_vol": 81
+ },
+ {
+  "id": "braviary",
+  "nosso": false,
+  "parte": "asa",
+  "pecas": 30,
+  "solidos": 14,
+  "planos": 16,
+  "larg": 20.3,
+  "alt": 25.3,
+  "fundo": 52.5,
+  "alt_rel": 0.59,
+  "larg_rel": 0.47,
+  "fundo_rel": 1.22,
+  "px_jogo": [
+   16.3,
+   20.3,
+   42.0
+  ],
+  "maior": [
+   3,
+   13,
+   10
+  ],
+  "maior_pct_vol": 14
+ },
+ {
+  "id": "cocorion",
+  "nosso": true,
+  "parte": "asa",
+  "pecas": 13,
+  "solidos": 9,
+  "planos": 4,
+  "larg": 24.5,
+  "alt": 34.8,
+  "fundo": 16.5,
+  "alt_rel": 0.53,
+  "larg_rel": 0.38,
+  "fundo_rel": 0.25,
+  "px_jogo": [
+   11.8,
+   16.8,
+   7.9
+  ],
+  "maior": [
+   6,
+   6,
+   6.5
+  ],
+  "maior_pct_vol": 38
+ },
+ {
+  "id": "blaziken",
+  "nosso": false,
+  "parte": "asa",
+  "pecas": 16,
+  "solidos": 10,
+  "planos": 6,
+  "larg": 15.6,
+  "alt": 19.2,
+  "fundo": 15.8,
+  "alt_rel": 0.42,
+  "larg_rel": 0.34,
+  "fundo_rel": 0.35,
+  "px_jogo": [
+   15.6,
+   19.2,
+   15.8
+  ],
+  "maior": [
+   8,
+   2,
+   3
+  ],
+  "maior_pct_vol": 25
+ },
+ {
+  "id": "pirococo",
+  "nosso": true,
+  "parte": "asa",
+  "pecas": 8,
+  "solidos": 8,
+  "planos": 0,
+  "larg": 10.8,
+  "alt": 38.5,
+  "fundo": 20.4,
+  "alt_rel": 0.6,
+  "larg_rel": 0.17,
+  "fundo_rel": 0.32,
+  "px_jogo": [
+   5.4,
+   19.3,
+   10.2
+  ],
+  "maior": [
+   10,
+   2.8,
+   16
+  ],
+  "maior_pct_vol": 40
+ },
+ {
+  "id": "talonflame",
+  "nosso": false,
+  "parte": "asa",
+  "pecas": 3,
+  "solidos": 0,
+  "planos": 3,
+  "larg": 1.1,
+  "alt": 18.6,
+  "fundo": 23.6,
+  "alt_rel": 0.66,
+  "larg_rel": 0.04,
+  "fundo_rel": 0.84,
+  "px_jogo": [
+   0.9,
+   14.9,
+   18.9
+  ],
+  "maior": [
+   0,
+   0,
+   0
+  ],
+  "maior_pct_vol": 0
+ },
+ {
+  "id": "cocorrego",
+  "nosso": true,
+  "parte": "asa",
+  "pecas": 6,
+  "solidos": 3,
+  "planos": 3,
+  "larg": 24.6,
+  "alt": 30.5,
+  "fundo": 16.3,
+  "alt_rel": 0.47,
+  "larg_rel": 0.38,
+  "fundo_rel": 0.25,
+  "px_jogo": [
+   16.9,
+   21.0,
+   11.2
+  ],
+  "maior": [
+   13,
+   12,
+   14
+  ],
+  "maior_pct_vol": 45
+ },
+ {
+  "id": "combusken",
+  "nosso": false,
+  "parte": "asa",
+  "pecas": 9,
+  "solidos": 2,
+  "planos": 7,
+  "larg": 13.5,
+  "alt": 11.8,
+  "fundo": 8.3,
+  "alt_rel": 0.33,
+  "larg_rel": 0.38,
+  "fundo_rel": 0.23,
+  "px_jogo": [
+   9.5,
+   8.3,
+   5.8
+  ],
+  "maior": [
+   6,
+   2,
+   4
+  ],
+  "maior_pct_vol": 57
+ },
+ {
+  "id": "esporoco",
+  "nosso": true,
+  "parte": "asa",
+  "pecas": 6,
+  "solidos": 2,
+  "planos": 4,
+  "larg": 9.8,
+  "alt": 23.5,
+  "fundo": 20.3,
+  "alt_rel": 0.51,
+  "larg_rel": 0.21,
+  "fundo_rel": 0.44,
+  "px_jogo": [
+   6.0,
+   14.3,
+   12.4
+  ],
+  "maior": [
+   6,
+   7,
+   13
+  ],
+  "maior_pct_vol": 64
+ },
+ {
+  "id": "staraptor",
+  "nosso": false,
+  "parte": "asa",
+  "pecas": 3,
+  "solidos": 0,
+  "planos": 3,
+  "larg": 1.0,
+  "alt": 18.6,
+  "fundo": 22.7,
+  "alt_rel": 0.59,
+  "larg_rel": 0.03,
+  "fundo_rel": 0.72,
+  "px_jogo": [
+   1.0,
+   18.6,
+   22.7
+  ],
+  "maior": [
+   0,
+   0,
+   0
+  ],
+  "maior_pct_vol": 0
+ },
+ {
+  "id": "cocorak",
+  "nosso": true,
+  "parte": "perna",
+  "pecas": 11,
+  "solidos": 11,
+  "planos": 0,
+  "larg": 13.4,
+  "alt": 17.0,
+  "fundo": 20.6,
+  "alt_rel": 0.25,
+  "larg_rel": 0.2,
+  "fundo_rel": 0.3,
+  "px_jogo": [
+   11.7,
+   14.9,
+   18.0
+  ],
+  "maior": [
+   10,
+   8,
+   12
+  ],
+  "maior_pct_vol": 53
+ },
+ {
+  "id": "braviary",
+  "nosso": false,
+  "parte": "perna",
+  "pecas": 18,
+  "solidos": 10,
+  "planos": 8,
+  "larg": 9.7,
+  "alt": 19.6,
+  "fundo": 13.2,
+  "alt_rel": 0.46,
+  "larg_rel": 0.23,
+  "fundo_rel": 0.31,
+  "px_jogo": [
+   7.8,
+   15.7,
+   10.5
+  ],
+  "maior": [
+   5,
+   9,
+   7
+  ],
+  "maior_pct_vol": 54
+ },
+ {
+  "id": "cocorion",
+  "nosso": true,
+  "parte": "perna",
+  "pecas": 15,
+  "solidos": 13,
+  "planos": 2,
+  "larg": 10.0,
+  "alt": 24.0,
+  "fundo": 16.7,
+  "alt_rel": 0.37,
+  "larg_rel": 0.15,
+  "fundo_rel": 0.26,
+  "px_jogo": [
+   4.8,
+   11.5,
+   8.0
+  ],
+  "maior": [
+   7,
+   7,
+   8
+  ],
+  "maior_pct_vol": 39
+ },
+ {
+  "id": "blaziken",
+  "nosso": false,
+  "parte": "perna",
+  "pecas": 10,
+  "solidos": 2,
+  "planos": 8,
+  "larg": 11.3,
+  "alt": 24.1,
+  "fundo": 12.5,
+  "alt_rel": 0.53,
+  "larg_rel": 0.25,
+  "fundo_rel": 0.28,
+  "px_jogo": [
+   11.3,
+   24.1,
+   12.5
+  ],
+  "maior": [
+   6,
+   12,
+   6
+  ],
+  "maior_pct_vol": 59
+ },
+ {
+  "id": "pirococo",
+  "nosso": true,
+  "parte": "perna",
+  "pecas": 22,
+  "solidos": 22,
+  "planos": 0,
+  "larg": 10.3,
+  "alt": 23.4,
+  "fundo": 17.0,
+  "alt_rel": 0.37,
+  "larg_rel": 0.16,
+  "fundo_rel": 0.27,
+  "px_jogo": [
+   5.1,
+   11.7,
+   8.5
+  ],
+  "maior": [
+   2.9,
+   9.5,
+   10
+  ],
+  "maior_pct_vol": 32
+ },
+ {
+  "id": "talonflame",
+  "nosso": false,
+  "parte": "perna",
+  "pecas": 11,
+  "solidos": 7,
+  "planos": 4,
+  "larg": 4.0,
+  "alt": 10.5,
+  "fundo": 8.8,
+  "alt_rel": 0.37,
+  "larg_rel": 0.14,
+  "fundo_rel": 0.31,
+  "px_jogo": [
+   3.2,
+   8.4,
+   7.0
+  ],
+  "maior": [
+   4,
+   7,
+   4
+  ],
+  "maior_pct_vol": 87
+ },
+ {
+  "id": "cocorrego",
+  "nosso": true,
+  "parte": "perna",
+  "pecas": 10,
+  "solidos": 10,
+  "planos": 0,
+  "larg": 10.0,
+  "alt": 11.0,
+  "fundo": 19.0,
+  "alt_rel": 0.17,
+  "larg_rel": 0.15,
+  "fundo_rel": 0.29,
+  "px_jogo": [
+   6.9,
+   7.6,
+   13.1
+  ],
+  "maior": [
+   10,
+   5,
+   9
+  ],
+  "maior_pct_vol": 38
+ },
+ {
+  "id": "combusken",
+  "nosso": false,
+  "parte": "perna",
+  "pecas": 11,
+  "solidos": 7,
+  "planos": 4,
+  "larg": 7.8,
+  "alt": 11.0,
+  "fundo": 11.6,
+  "alt_rel": 0.31,
+  "larg_rel": 0.22,
+  "fundo_rel": 0.32,
+  "px_jogo": [
+   5.4,
+   7.7,
+   8.1
+  ],
+  "maior": [
+   6,
+   6,
+   6
+  ],
+  "maior_pct_vol": 83
+ },
+ {
+  "id": "esporoco",
+  "nosso": true,
+  "parte": "perna",
+  "pecas": 7,
+  "solidos": 7,
+  "planos": 0,
+  "larg": 5.9,
+  "alt": 11.2,
+  "fundo": 10.5,
+  "alt_rel": 0.24,
+  "larg_rel": 0.13,
+  "fundo_rel": 0.23,
+  "px_jogo": [
+   3.6,
+   6.8,
+   6.4
+  ],
+  "maior": [
+   4,
+   4,
+   5
+  ],
+  "maior_pct_vol": 61
+ },
+ {
+  "id": "staraptor",
+  "nosso": false,
+  "parte": "perna",
+  "pecas": 12,
+  "solidos": 8,
+  "planos": 4,
+  "larg": 3.8,
+  "alt": 6.9,
+  "fundo": 8.8,
+  "alt_rel": 0.22,
+  "larg_rel": 0.12,
+  "fundo_rel": 0.28,
+  "px_jogo": [
+   3.8,
+   6.9,
+   8.8
+  ],
+  "maior": [
+   2,
+   3,
+   3
+  ],
+  "maior_pct_vol": 50
+ },
+ {
+  "id": "cocorak",
+  "nosso": true,
+  "parte": "cauda",
+  "pecas": 8,
+  "solidos": 5,
+  "planos": 3,
+  "larg": 28.9,
+  "alt": 52.7,
+  "fundo": 47.1,
+  "alt_rel": 0.77,
+  "larg_rel": 0.42,
+  "fundo_rel": 0.69,
+  "px_jogo": [
+   25.3,
+   46.1,
+   41.2
+  ],
+  "maior": [
+   28,
+   16,
+   24
+  ],
+  "maior_pct_vol": 37
+ },
+ {
+  "id": "braviary",
+  "nosso": false,
+  "parte": "cauda",
+  "pecas": 6,
+  "solidos": 1,
+  "planos": 5,
+  "larg": 27.7,
+  "alt": 17.8,
+  "fundo": 24.7,
+  "alt_rel": 0.41,
+  "larg_rel": 0.64,
+  "fundo_rel": 0.57,
+  "px_jogo": [
+   22.2,
+   14.2,
+   19.8
+  ],
+  "maior": [
+   10,
+   8,
+   8
+  ],
+  "maior_pct_vol": 100
+ },
+ {
+  "id": "cocorion",
+  "nosso": true,
+  "parte": "cauda",
+  "pecas": 5,
+  "solidos": 3,
+  "planos": 2,
+  "larg": 12.0,
+  "alt": 20.5,
+  "fundo": 19.5,
+  "alt_rel": 0.31,
+  "larg_rel": 0.18,
+  "fundo_rel": 0.3,
+  "px_jogo": [
+   5.8,
+   9.8,
+   9.4
+  ],
+  "maior": [
+   11,
+   7,
+   5
+  ],
+  "maior_pct_vol": 58
+ },
+ {
+  "id": "blaziken",
+  "nosso": false,
+  "parte": "cauda",
+  "pecas": 3,
+  "solidos": 3,
+  "planos": 0,
+  "larg": 5.3,
+  "alt": 5.8,
+  "fundo": 11.3,
+  "alt_rel": 0.13,
+  "larg_rel": 0.12,
+  "fundo_rel": 0.25,
+  "px_jogo": [
+   5.3,
+   5.8,
+   11.3
+  ],
+  "maior": [
+   4,
+   5,
+   5
+  ],
+  "maior_pct_vol": 65
+ },
+ {
+  "id": "pirococo",
+  "nosso": true,
+  "parte": "cauda",
+  "pecas": 27,
+  "solidos": 27,
+  "planos": 0,
+  "larg": 23.3,
+  "alt": 27.3,
+  "fundo": 23.2,
+  "alt_rel": 0.43,
+  "larg_rel": 0.37,
+  "fundo_rel": 0.36,
+  "px_jogo": [
+   11.7,
+   13.7,
+   11.6
+  ],
+  "maior": [
+   5.2,
+   3.99,
+   5.2
+  ],
+  "maior_pct_vol": 8
+ },
+ {
+  "id": "talonflame",
+  "nosso": false,
+  "parte": "cauda",
+  "pecas": 4,
+  "solidos": 0,
+  "planos": 4,
+  "larg": 16.4,
+  "alt": 2.1,
+  "fundo": 16.0,
+  "alt_rel": 0.08,
+  "larg_rel": 0.59,
+  "fundo_rel": 0.57,
+  "px_jogo": [
+   13.1,
+   1.7,
+   12.8
+  ],
+  "maior": [
+   0,
+   0,
+   0
+  ],
+  "maior_pct_vol": 0
+ },
+ {
+  "id": "combusken",
+  "nosso": false,
+  "parte": "cauda",
+  "pecas": 2,
+  "solidos": 2,
+  "planos": 0,
+  "larg": 3.0,
+  "alt": 4.0,
+  "fundo": 9.0,
+  "alt_rel": 0.11,
+  "larg_rel": 0.08,
+  "fundo_rel": 0.25,
+  "px_jogo": [
+   2.1,
+   2.8,
+   6.3
+  ],
+  "maior": [
+   3,
+   4,
+   6
+  ],
+  "maior_pct_vol": 80
+ },
+ {
+  "id": "esporoco",
+  "nosso": true,
+  "parte": "cauda",
+  "pecas": 26,
+  "solidos": 8,
+  "planos": 18,
+  "larg": 25.3,
+  "alt": 36.5,
+  "fundo": 23.1,
+  "alt_rel": 0.79,
+  "larg_rel": 0.55,
+  "fundo_rel": 0.5,
+  "px_jogo": [
+   15.4,
+   22.2,
+   14.1
+  ],
+  "maior": [
+   5,
+   4,
+   5
+  ],
+  "maior_pct_vol": 29
+ },
+ {
+  "id": "staraptor",
+  "nosso": false,
+  "parte": "cauda",
+  "pecas": 5,
+  "solidos": 0,
+  "planos": 5,
+  "larg": 12.7,
+  "alt": 3.7,
+  "fundo": 13.3,
+  "alt_rel": 0.12,
+  "larg_rel": 0.4,
+  "fundo_rel": 0.42,
+  "px_jogo": [
+   12.7,
+   3.7,
+   13.3
+  ],
+  "maior": [
+   0,
+   0,
+   0
+  ],
+  "maior_pct_vol": 0
+ }
+]

@@ -1,0 +1,35 @@
+{
+ "id": "carangoco",
+ "molde": "taturico",
+ "raridade": "comum",
+ "blocos": 1.2,
+ "altura_u": 24.0,
+ "ficha": "C:/Users/rafae/Desktop/GALETOCRAFT/modelos/referencias/014_carangoco_ficha_galetario.png",
+ "recortes": {
+  "frente": [
+   525,
+   150,
+   745,
+   395
+  ],
+  "perfil": [
+   750,
+   150,
+   1005,
+   395
+  ],
+  "costas": [
+   1015,
+   150,
+   1235,
+   395
+  ],
+  "34": [
+   5,
+   155,
+   600,
+   905
+  ]
+ },
+ "nota": "recortes da ficha em px: frente, perfil, costas, 34 (x0,y0,x1,y1)"
+}

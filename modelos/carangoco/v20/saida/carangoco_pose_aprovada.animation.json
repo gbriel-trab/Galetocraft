@@ -1,0 +1,125 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.carangoco.idle": {
+      "loop": true,
+      "animation_length": 2.0,
+      "bones": {
+        "cabeca": {
+          "rotation": [
+            -2.5,
+            0.0,
+            -0.0
+          ]
+        },
+        "coxa_e": {
+          "rotation": [
+            0,
+            0,
+            7.5
+          ]
+        },
+        "coxa_d": {
+          "rotation": [
+            0,
+            0,
+            -7.5
+          ]
+        },
+        "pe_e": {
+          "rotation": [
+            0,
+            0,
+            -7.5
+          ]
+        },
+        "pe_d": {
+          "rotation": [
+            0,
+            0,
+            7.5
+          ]
+        }
+      }
+    },
+    "animation.carangoco.briga": {
+      "loop": true,
+      "animation_length": 2.0,
+      "bones": {
+        "cabeca": {
+          "rotation": [
+            -25,
+            0.0,
+            -0.0
+          ],
+          "position": [
+            0,
+            -2,
+            3
+          ]
+        },
+        "coxa_e": {
+          "rotation": [
+            60,
+            0.0,
+            -0.0
+          ]
+        },
+        "coxa_d": {
+          "rotation": [
+            60,
+            0.0,
+            -0.0
+          ]
+        },
+        "canela_e": {
+          "rotation": [
+            -80,
+            0.0,
+            -0.0
+          ]
+        },
+        "canela_d": {
+          "rotation": [
+            -80,
+            0.0,
+            -0.0
+          ]
+        },
+        "cauda": {
+          "rotation": [
+            70,
+            0.0,
+            -0.0
+          ]
+        },
+        "cauda_2": {
+          "rotation": [
+            -40,
+            0.0,
+            -0.0
+          ]
+        },
+        "cauda_3": {
+          "rotation": [
+            -40,
+            0.0,
+            -0.0
+          ]
+        },
+        "carangoco": {
+          "rotation": [
+            30,
+            0.0,
+            -0.0
+          ],
+          "position": [
+            0,
+            -2,
+            0
+          ]
+        }
+      }
+    }
+  }
+}

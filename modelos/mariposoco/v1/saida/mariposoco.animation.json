@@ -1,0 +1,374 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.mariposoco.idle": {
+      "loop": true,
+      "animation_length": 4.0,
+      "bones": {
+        "asa_aberta_e": {
+          "scale": [
+            0,
+            0,
+            0
+          ]
+        },
+        "asa_aberta_d": {
+          "scale": [
+            0,
+            0,
+            0
+          ]
+        },
+        "asa_fechada_e": {
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "asa_fechada_d": {
+          "scale": [
+            1,
+            1,
+            1
+          ]
+        },
+        "cabeca": {
+          "rotation": [
+            "-1.5 * math.sin(q.anim_time * 180)",
+            "4 * math.sin(q.anim_time * 90)",
+            0
+          ]
+        },
+        "peito": {
+          "rotation": [
+            "1 * math.sin(q.anim_time * 180)",
+            0,
+            0
+          ]
+        },
+        "antena_e": {
+          "rotation": [
+            "3 * math.sin(q.anim_time * 180-40)",
+            0,
+            "2 * math.sin(q.anim_time * 90-30)"
+          ]
+        },
+        "antena_d": {
+          "rotation": [
+            "3 * math.sin(q.anim_time * 180-40)",
+            0,
+            "-2 * math.sin(q.anim_time * 90-30)"
+          ]
+        }
+      }
+    },
+    "animation.mariposoco.walk": {
+      "loop": true,
+      "animation_length": 1.0,
+      "bones": {
+        "asa_aberta_e": {
+          "scale": [
+            0,
+            0,
+            0
+          ]
+        },
+        "asa_aberta_d": {
+          "scale": [
+            0,
+            0,
+            0
+          ]
+        },
+        "asa_fechada_e": {
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "rotation": [
+            0,
+            0,
+            "-1.5 * math.sin(q.anim_time * 720-40)"
+          ]
+        },
+        "asa_fechada_d": {
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "rotation": [
+            0,
+            0,
+            "1.5 * math.sin(q.anim_time * 720-40)"
+          ]
+        },
+        "mariposoco": {
+          "position": [
+            0,
+            "-9 + 9 * math.cos(18 * math.sin(q.anim_time * 360))",
+            0
+          ]
+        },
+        "coxa_e": {
+          "rotation": [
+            "-18 * math.sin(q.anim_time * 360)",
+            0,
+            0
+          ],
+          "position": [
+            0,
+            "0.5 * math.max(0, math.cos(q.anim_time * 360))",
+            0
+          ]
+        },
+        "coxa_d": {
+          "rotation": [
+            "18 * math.sin(q.anim_time * 360)",
+            0,
+            0
+          ],
+          "position": [
+            0,
+            "0.5 * math.max(0, -math.cos(q.anim_time * 360))",
+            0
+          ]
+        },
+        "canela_e": {
+          "rotation": [
+            "20 * math.max(0, math.cos(q.anim_time * 360))",
+            0,
+            0
+          ]
+        },
+        "canela_d": {
+          "rotation": [
+            "20 * math.max(0, -math.cos(q.anim_time * 360))",
+            0,
+            0
+          ]
+        },
+        "pe_e": {
+          "rotation": [
+            "18 * math.sin(q.anim_time * 360) - 20 * math.max(0, math.cos(q.anim_time * 360))",
+            0,
+            0
+          ]
+        },
+        "pe_d": {
+          "rotation": [
+            "-18 * math.sin(q.anim_time * 360) - 20 * math.max(0, -math.cos(q.anim_time * 360))",
+            0,
+            0
+          ]
+        },
+        "peito": {
+          "rotation": [
+            "1.5 * math.sin(q.anim_time * 720)",
+            "5 * math.sin(q.anim_time * 360)",
+            "-3 * math.sin(q.anim_time * 360)"
+          ]
+        },
+        "cabeca": {
+          "rotation": [
+            "3 * math.sin(q.anim_time * 720)",
+            "-4 * math.sin(q.anim_time * 360)",
+            0
+          ]
+        },
+        "antena_e": {
+          "rotation": [
+            "5 * math.sin(q.anim_time * 720-60)",
+            0,
+            "3 * math.sin(q.anim_time * 360-30)"
+          ]
+        },
+        "antena_d": {
+          "rotation": [
+            "5 * math.sin(q.anim_time * 720-60)",
+            0,
+            "-3 * math.sin(q.anim_time * 360-30)"
+          ]
+        },
+        "cauda": {
+          "rotation": [
+            "-3 * math.sin(q.anim_time * 720-60)",
+            "-4 * math.sin(q.anim_time * 360-30)",
+            0
+          ]
+        }
+      }
+    },
+    "animation.mariposoco.briga": {
+      "loop": true,
+      "animation_length": 2.0,
+      "bones": {
+        "asa_fechada_e": {
+          "scale": [
+            0,
+            0,
+            0
+          ]
+        },
+        "asa_fechada_d": {
+          "scale": [
+            0,
+            0,
+            0
+          ]
+        },
+        "asa_aberta_e": {
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "rotation": [
+            0,
+            "-10 + 6 * math.sin(q.anim_time * 360)",
+            "4 * math.sin(q.anim_time * 360)"
+          ]
+        },
+        "asa_aberta_d": {
+          "scale": [
+            1,
+            1,
+            1
+          ],
+          "rotation": [
+            0,
+            "10 - 6 * math.sin(q.anim_time * 360)",
+            "-4 * math.sin(q.anim_time * 360)"
+          ]
+        },
+        "corpo": {
+          "rotation": [
+            -6,
+            0,
+            0
+          ]
+        },
+        "cabeca": {
+          "rotation": [
+            6,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.mariposoco.dor": {
+      "animation_length": 1.25,
+      "bones": {
+        "peito": {
+          "rotation": {
+            "0": [
+              0,
+              0,
+              0
+            ],
+            "0.1": [
+              -8,
+              0,
+              0
+            ],
+            "0.45": [
+              0,
+              0,
+              0
+            ],
+            "1.25": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "cabeca": {
+          "rotation": {
+            "0": [
+              6,
+              0,
+              0
+            ],
+            "0.12": [
+              -5,
+              0,
+              0
+            ],
+            "0.55": [
+              6,
+              0,
+              0
+            ],
+            "1.25": [
+              6,
+              0,
+              0
+            ]
+          }
+        },
+        "antena_e": {
+          "rotation": {
+            "0": [
+              0,
+              0,
+              0
+            ],
+            "0.15": [
+              -15,
+              0,
+              0
+            ],
+            "0.5": [
+              6,
+              0,
+              0
+            ],
+            "0.8": [
+              0,
+              0,
+              0
+            ],
+            "1.25": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "antena_d": {
+          "rotation": {
+            "0": [
+              0,
+              0,
+              0
+            ],
+            "0.15": [
+              -15,
+              0,
+              0
+            ],
+            "0.5": [
+              6,
+              0,
+              0
+            ],
+            "0.8": [
+              0,
+              0,
+              0
+            ],
+            "1.25": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    }
+  }
+}

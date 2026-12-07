@@ -1,0 +1,490 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.taturico.idle": {
+      "loop": true,
+      "animation_length": 4.0,
+      "bones": {
+        "coxa_e": {
+          "rotation": [
+            0,
+            0,
+            7.5
+          ]
+        },
+        "coxa_d": {
+          "rotation": [
+            0,
+            0,
+            -7.5
+          ]
+        },
+        "pe_e": {
+          "rotation": [
+            0,
+            0,
+            -7.5
+          ]
+        },
+        "pe_d": {
+          "rotation": [
+            0,
+            0,
+            7.5
+          ]
+        },
+        "corpo": {
+          "rotation": [
+            "-0.8 * math.sin(q.anim_time * 180)",
+            0.0,
+            -0.0
+          ],
+          "position": [
+            0.0,
+            "0.3 * math.sin(q.anim_time * 180)",
+            0.0
+          ]
+        },
+        "cabeca": {
+          "rotation": [
+            "-2.5 + 0.8 * math.sin(q.anim_time * 180)",
+            "7.5 * math.sin(q.anim_time * 90)",
+            -0.0
+          ]
+        },
+        "maxila": {
+          "rotation": [
+            "12 * math.clamp((0.12 - math.abs(q.anim_time - 2.6)) * 100, 0, 1)",
+            0.0,
+            -0.0
+          ]
+        },
+        "cauda": {
+          "rotation": [
+            "-2 * math.sin(q.anim_time * 180)",
+            "4 * math.sin(q.anim_time * 90)",
+            -0.0
+          ]
+        },
+        "cauda_2": {
+          "rotation": [
+            -0.0,
+            "5 * math.sin(q.anim_time * 90-40)",
+            -0.0
+          ]
+        },
+        "cauda_3": {
+          "rotation": [
+            "-3 * math.sin(q.anim_time * 180-60)",
+            "6 * math.sin(q.anim_time * 90-80)",
+            -0.0
+          ]
+        },
+        "palpebra_e": {
+          "position": [
+            0,
+            0,
+            "-1.2 * (math.clamp((0.085 - math.abs(q.anim_time - 1)) * 100, 0, 1) + math.clamp((0.085 - math.abs(q.anim_time - 3.3)) * 100, 0, 1))"
+          ]
+        },
+        "palpebra_d": {
+          "position": [
+            0,
+            0,
+            "-1.2 * (math.clamp((0.085 - math.abs(q.anim_time - 1)) * 100, 0, 1) + math.clamp((0.085 - math.abs(q.anim_time - 3.3)) * 100, 0, 1))"
+          ]
+        }
+      }
+    },
+    "animation.taturico.walk": {
+      "loop": true,
+      "animation_length": 1.0,
+      "bones": {
+        "taturico": {
+          "position": [
+            0.0,
+            "-7 * 1 + 7 * math.cos(16 * math.sin(q.anim_time * 360))",
+            0.0
+          ]
+        },
+        "coxa_e": {
+          "rotation": [
+            "-16 * math.sin(q.anim_time * 360)",
+            0,
+            5
+          ],
+          "position": [
+            0.0,
+            "0.5 * math.max(0, math.cos(q.anim_time * 360))",
+            0.0
+          ]
+        },
+        "coxa_d": {
+          "rotation": [
+            "16 * math.sin(q.anim_time * 360)",
+            0,
+            -5
+          ],
+          "position": [
+            0.0,
+            "0.5 * math.max(0, -math.cos(q.anim_time * 360))",
+            0.0
+          ]
+        },
+        "canela_e": {
+          "rotation": [
+            "18 * math.max(0, math.cos(q.anim_time * 360))",
+            0.0,
+            -0.0
+          ]
+        },
+        "canela_d": {
+          "rotation": [
+            "18 * math.max(0, -math.cos(q.anim_time * 360))",
+            0.0,
+            -0.0
+          ]
+        },
+        "pe_e": {
+          "rotation": [
+            "16 * math.sin(q.anim_time * 360) - 18 * math.max(0, math.cos(q.anim_time * 360))",
+            0,
+            -5
+          ]
+        },
+        "pe_d": {
+          "rotation": [
+            "-16 * math.sin(q.anim_time * 360) - 18 * math.max(0, -math.cos(q.anim_time * 360))",
+            0,
+            5
+          ]
+        },
+        "corpo": {
+          "rotation": [
+            "1.5 * math.sin(q.anim_time * 720)",
+            "4 * math.sin(q.anim_time * 360)",
+            "-3.5 * math.sin(q.anim_time * 360)"
+          ]
+        },
+        "cabeca": {
+          "rotation": [
+            "-2.5 + 3 * math.sin(q.anim_time * 720)",
+            "-3 * math.sin(q.anim_time * 360)",
+            -0.0
+          ]
+        },
+        "cauda": {
+          "rotation": [
+            "-3 * math.sin(q.anim_time * 720-60)",
+            "-5 * math.sin(q.anim_time * 360-40)",
+            -0.0
+          ]
+        },
+        "cauda_2": {
+          "rotation": [
+            -0.0,
+            "-5 * math.sin(q.anim_time * 360-80)",
+            -0.0
+          ]
+        },
+        "cauda_3": {
+          "rotation": [
+            -0.0,
+            "-6 * math.sin(q.anim_time * 360-120)",
+            -0.0
+          ]
+        }
+      }
+    },
+    "animation.taturico.briga": {
+      "loop": true,
+      "animation_length": 2.0,
+      "bones": {
+        "taturico": {
+          "position": [
+            0,
+            -2.5,
+            0
+          ]
+        },
+        "corpo": {
+          "rotation": [
+            "-15 - 9 * math.sin(q.anim_time * 180)",
+            0.0,
+            -0.0
+          ],
+          "position": [
+            0.0,
+            "0.4 * math.cos(q.anim_time * 360)",
+            0.0
+          ]
+        },
+        "cabeca": {
+          "rotation": [
+            "-22.5 + 2 * math.sin(q.anim_time * 180)",
+            0.0,
+            -0.0
+          ],
+          "position": [
+            0,
+            -1.5,
+            4
+          ]
+        },
+        "maxila": {
+          "rotation": [
+            "12 * math.clamp((0.15 - math.abs(q.anim_time - 1)) * 100, 0, 1)",
+            0.0,
+            -0.0
+          ]
+        },
+        "cauda": {
+          "rotation": [
+            "5 + 3 * math.sin(q.anim_time * 180-40)",
+            0.0,
+            -0.0
+          ]
+        },
+        "cauda_2": {
+          "rotation": [
+            "10 + 3 * math.sin(q.anim_time * 180-80)",
+            0.0,
+            -0.0
+          ]
+        },
+        "cauda_3": {
+          "rotation": [
+            "15 + 4 * math.sin(q.anim_time * 180-120)",
+            0.0,
+            -0.0
+          ]
+        },
+        "coxa_e": {
+          "rotation": [
+            "35 + 9 * math.sin(q.anim_time * 180)",
+            0,
+            10
+          ]
+        },
+        "coxa_d": {
+          "rotation": [
+            "35 + 9 * math.sin(q.anim_time * 180)",
+            0,
+            -10
+          ]
+        },
+        "canela_e": {
+          "rotation": [
+            -55,
+            0.0,
+            -0.0
+          ]
+        },
+        "canela_d": {
+          "rotation": [
+            -55,
+            0.0,
+            -0.0
+          ]
+        },
+        "pe_e": {
+          "rotation": [
+            35,
+            0,
+            -10
+          ]
+        },
+        "pe_d": {
+          "rotation": [
+            35,
+            0,
+            10
+          ]
+        },
+        "palpebra_e": {
+          "position": [
+            0,
+            0,
+            "-1.2 * (0)"
+          ]
+        },
+        "palpebra_d": {
+          "position": [
+            0,
+            0,
+            "-1.2 * (0)"
+          ]
+        }
+      }
+    },
+    "animation.taturico.dor": {
+      "animation_length": 1.25,
+      "bones": {
+        "corpo": {
+          "rotation": {
+            "0": [
+              -15,
+              0.0,
+              -0.0
+            ],
+            "0.1": [
+              -1,
+              0.0,
+              -0.0
+            ],
+            "0.5": [
+              -19,
+              0.0,
+              -0.0
+            ],
+            "0.85": [
+              -15,
+              0.0,
+              -0.0
+            ],
+            "1.25": [
+              -15,
+              0.0,
+              -0.0
+            ]
+          }
+        },
+        "cabeca": {
+          "rotation": {
+            "0": [
+              -22.5,
+              0.0,
+              -0.0
+            ],
+            "0.12": [
+              -10,
+              0.0,
+              -0.0
+            ],
+            "0.55": [
+              -22.5,
+              0.0,
+              -0.0
+            ],
+            "1.25": [
+              -22.5,
+              0.0,
+              -0.0
+            ]
+          }
+        },
+        "maxila": {
+          "rotation": {
+            "0": [
+              -0.0,
+              0.0,
+              -0.0
+            ],
+            "0.08": [
+              14,
+              0.0,
+              -0.0
+            ],
+            "0.4": [
+              -0.0,
+              0.0,
+              -0.0
+            ],
+            "1.25": [
+              -0.0,
+              0.0,
+              -0.0
+            ]
+          }
+        },
+        "palpebra_e": {
+          "position": {
+            "0": [
+              0,
+              0,
+              0
+            ],
+            "0.05": [
+              0,
+              0,
+              -1.2
+            ],
+            "0.45": [
+              0,
+              0,
+              -1.2
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ],
+            "1.25": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "palpebra_d": {
+          "position": {
+            "0": [
+              0,
+              0,
+              0
+            ],
+            "0.05": [
+              0,
+              0,
+              -1.2
+            ],
+            "0.45": [
+              0,
+              0,
+              -1.2
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ],
+            "1.25": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "cauda_3": {
+          "rotation": {
+            "0": [
+              15,
+              0.0,
+              -0.0
+            ],
+            "0.15": [
+              -5,
+              0.0,
+              -0.0
+            ],
+            "0.5": [
+              25,
+              0.0,
+              -0.0
+            ],
+            "0.85": [
+              15,
+              0.0,
+              -0.0
+            ],
+            "1.25": [
+              15,
+              0.0,
+              -0.0
+            ]
+          }
+        }
+      }
+    }
+  }
+}
