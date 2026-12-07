@@ -252,6 +252,75 @@
    "ceu_aberto": false,
    "perto_de_agua": 0,
    "distancia_minima_mesma_especie": 48
+  },
+  "quartzalo": {
+   "descricao": "Galo de quartzo: cristais na crista e um geodo em cada asa.",
+   "biomas": [
+    "minecraft:stony_peaks",
+    "minecraft:windswept_gravelly_hills"
+   ],
+   "peso": 10,
+   "grupo": [
+    1,
+    1
+   ],
+   "chance": 1.0,
+   "horario": "qualquer",
+   "ceu_aberto": false,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 48
+  },
+  "faiscoco": {
+   "descricao": "Galo de faísca: capa de brasa e uma lanterna elétrica no peito.",
+   "biomas": [
+    "minecraft:windswept_savanna",
+    "minecraft:savanna_plateau"
+   ],
+   "peso": 5,
+   "grupo": [
+    1,
+    1
+   ],
+   "chance": 0.8,
+   "horario": "qualquer",
+   "ceu_aberto": false,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 48
+  },
+  "mariposoco": {
+   "descricao": "Galo-mariposa: asas de chama que só se abrem na briga.",
+   "biomas": [
+    "minecraft:old_growth_birch_forest",
+    "minecraft:cherry_grove"
+   ],
+   "peso": 5,
+   "grupo": [
+    1,
+    1
+   ],
+   "chance": 0.8,
+   "horario": "qualquer",
+   "ceu_aberto": false,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 48
+  },
+  "castoroco": {
+   "descricao": "Galo-castor de bigode: dentões, folhas nos ombros e uma cauda em pá.",
+   "biomas": [
+    "minecraft:river",
+    "minecraft:taiga",
+    "minecraft:forest"
+   ],
+   "peso": 10,
+   "grupo": [
+    1,
+    1
+   ],
+   "chance": 1.0,
+   "horario": "qualquer",
+   "ceu_aberto": false,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 48
   }
  }
 }

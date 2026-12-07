@@ -25,6 +25,10 @@ ESPECIES = [
     ("cocorrego", "Cocórrego", (249, 98, 29), (25, 42, 80)),
     ("carangoco", "Carangocó", (217, 87, 74), (44, 62, 120)),
     ("libeloco", "Libelocó", (47, 92, 189), (112, 230, 212)),
+    ("quartzalo", "Quartzaló", (150, 68, 40), (232, 214, 240)),
+    ("faiscoco", "Faíscocó", (196, 44, 48), (255, 191, 46)),
+    ("mariposoco", "Mariposocó", (126, 48, 80), (238, 126, 34)),
+    ("castoroco", "Castorocó", (142, 68, 48), (244, 214, 168)),
 ]
 SEM_ACENTO = str.maketrans("áéíóúâêôãõç", "aeiouaeoaoc")
 

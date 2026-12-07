@@ -34,5 +34,13 @@
   "entity.galetocraft.carangoco": "Carangoco",
   "item.galetocraft.carangoco_spawn_egg": "Carangoco Spawn Egg",
   "entity.galetocraft.libeloco": "Libeloco",
-  "item.galetocraft.libeloco_spawn_egg": "Libeloco Spawn Egg"
+  "item.galetocraft.libeloco_spawn_egg": "Libeloco Spawn Egg",
+  "entity.galetocraft.quartzalo": "Quartzalo",
+  "item.galetocraft.quartzalo_spawn_egg": "Quartzalo Spawn Egg",
+  "entity.galetocraft.faiscoco": "Faiscoco",
+  "item.galetocraft.faiscoco_spawn_egg": "Faiscoco Spawn Egg",
+  "entity.galetocraft.mariposoco": "Mariposoco",
+  "item.galetocraft.mariposoco_spawn_egg": "Mariposoco Spawn Egg",
+  "entity.galetocraft.castoroco": "Castoroco",
+  "item.galetocraft.castoroco_spawn_egg": "Castoroco Spawn Egg"
 }

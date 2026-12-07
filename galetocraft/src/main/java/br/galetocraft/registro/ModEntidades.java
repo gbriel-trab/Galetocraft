@@ -74,6 +74,10 @@ public final class ModEntidades {
 	public static final EntityType<GaloEntity> SALAMBRASA = galo("salambrasa", 0.9f, 1.1f, true, 42, 0.26, 7);
 	public static final EntityType<GaloEntity> CARANGOCO = galo("carangoco", 0.95f, 1.5f, false, 46, 0.24, 6);
 	public static final EntityType<GaloEntity> LIBELOCO = galo("libeloco", 0.7f, 1.5f, false, 32, 0.32, 4);
+	public static final EntityType<GaloEntity> QUARTZALO = galo("quartzalo", 0.8f, 1.5f, false, 43, 0.24, 5);
+	public static final EntityType<GaloEntity> FAISCOCO = galo("faiscoco", 0.8f, 1.55f, true, 36, 0.29, 6);
+	public static final EntityType<GaloEntity> MARIPOSOCO = galo("mariposoco", 0.85f, 1.65f, true, 34, 0.28, 5);
+	public static final EntityType<GaloEntity> CASTOROCO = galo("castoroco", 0.95f, 1.34f, false, 46, 0.22, 6);
 	// #019 Renacocó, o curandeiro da ressurreição (mítico, suporte; altura provisória 2,5; imune a fogo).
 	// public static final EntityType<GaloEntity> RENACOCO = galo("renacoco", 0.96f, 2.5f, true, 40, 0.28, 4);
 

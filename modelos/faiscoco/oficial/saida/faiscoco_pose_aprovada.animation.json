@@ -1,0 +1,178 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.faiscoco.idle": {
+      "loop": true,
+      "animation_length": 2.0,
+      "bones": {
+        "cabeca": {
+          "rotation": [
+            2.5,
+            0.0,
+            -0.0
+          ]
+        },
+        "coxa_e": {
+          "rotation": [
+            0,
+            0,
+            -2.5
+          ]
+        },
+        "coxa_d": {
+          "rotation": [
+            0,
+            0,
+            2.5
+          ]
+        },
+        "pe_e": {
+          "rotation": [
+            0,
+            0,
+            2.5
+          ]
+        },
+        "pe_d": {
+          "rotation": [
+            0,
+            0,
+            -2.5
+          ]
+        },
+        "cauda": {
+          "rotation": [
+            2.5,
+            0.0,
+            -0.0
+          ]
+        }
+      }
+    },
+    "animation.faiscoco.briga": {
+      "loop": true,
+      "animation_length": 2.0,
+      "bones": {
+        "faiscoco": {
+          "position": [
+            0,
+            -2.0,
+            0
+          ]
+        },
+        "corpo": {
+          "rotation": [
+            25.0,
+            0.0,
+            -0.0
+          ]
+        },
+        "cabeca": {
+          "rotation": [
+            -20.0,
+            0.0,
+            -0.0
+          ]
+        },
+        "maxila": {
+          "rotation": [
+            20,
+            0.0,
+            -0.0
+          ]
+        },
+        "capa_costas": {
+          "rotation": [
+            30,
+            0.0,
+            -0.0
+          ]
+        },
+        "capa_e": {
+          "rotation": [
+            10,
+            0,
+            -10
+          ]
+        },
+        "capa_d": {
+          "rotation": [
+            10,
+            0,
+            10
+          ]
+        },
+        "lanterna": {
+          "rotation": [
+            -40.0,
+            0.0,
+            -0.0
+          ]
+        },
+        "asa_e": {
+          "rotation": [
+            0,
+            0,
+            -25
+          ]
+        },
+        "asa_d": {
+          "rotation": [
+            0,
+            0,
+            25
+          ]
+        },
+        "cauda": {
+          "rotation": [
+            -15.0,
+            0.0,
+            -0.0
+          ]
+        },
+        "coxa_e": {
+          "rotation": [
+            -55.0,
+            0.0,
+            -0.0
+          ]
+        },
+        "coxa_d": {
+          "rotation": [
+            5.0,
+            0.0,
+            -0.0
+          ]
+        },
+        "canela_e": {
+          "rotation": [
+            20,
+            0.0,
+            -0.0
+          ]
+        },
+        "canela_d": {
+          "rotation": [
+            -10,
+            0.0,
+            -0.0
+          ]
+        },
+        "pe_e": {
+          "rotation": [
+            10,
+            0.0,
+            -0.0
+          ]
+        },
+        "pe_d": {
+          "rotation": [
+            -20,
+            0.0,
+            -0.0
+          ]
+        }
+      }
+    }
+  }
+}

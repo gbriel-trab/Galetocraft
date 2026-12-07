@@ -34,5 +34,13 @@
   "entity.galetocraft.carangoco": "Carangocó",
   "item.galetocraft.carangoco_spawn_egg": "Ovo Gerador de Carangocó",
   "entity.galetocraft.libeloco": "Libelocó",
-  "item.galetocraft.libeloco_spawn_egg": "Ovo Gerador de Libelocó"
+  "item.galetocraft.libeloco_spawn_egg": "Ovo Gerador de Libelocó",
+  "entity.galetocraft.quartzalo": "Quartzaló",
+  "item.galetocraft.quartzalo_spawn_egg": "Ovo Gerador de Quartzaló",
+  "entity.galetocraft.faiscoco": "Faíscocó",
+  "item.galetocraft.faiscoco_spawn_egg": "Ovo Gerador de Faíscocó",
+  "entity.galetocraft.mariposoco": "Mariposocó",
+  "item.galetocraft.mariposoco_spawn_egg": "Ovo Gerador de Mariposocó",
+  "entity.galetocraft.castoroco": "Castorocó",
+  "item.galetocraft.castoroco_spawn_egg": "Ovo Gerador de Castorocó"
 }
