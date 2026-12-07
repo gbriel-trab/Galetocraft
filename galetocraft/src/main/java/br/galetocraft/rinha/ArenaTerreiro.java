@@ -39,7 +39,7 @@ final class ArenaTerreiro {
 	private final ServerLevel mundo;
 	private final String tag;
 	/** Centro da roda, frente (da câmera para a roda) e direita de quem olha. */
-	private final Vec3 centro, frente, direita;
+	private final Vec3 centro, frente, direita, camera;
 	private final double raioChao, raioCerca;
 	private final List<Vec3> assentosJogador = new ArrayList<>(), assentosMestre = new ArrayList<>();
 	private int numero;
@@ -51,6 +51,7 @@ final class ArenaTerreiro {
 		this.tag = "ga_" + (++contador) + "_" + Integer.toHexString((int) (System.nanoTime() & 0xFFFFF));
 		ATIVAS.add(tag);
 		this.centro = meu.lerp(adv, 0.5);
+		this.camera = camera;
 		Vec3 f = new Vec3(centro.x - camera.x, 0, centro.z - camera.z);
 		this.frente = f.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : f.normalize();
 		this.direita = new Vec3(-frente.z, 0, frente.x);
@@ -163,33 +164,60 @@ final class ArenaTerreiro {
 	}
 
 	/**
-	 * Arquibancada de fardos de feno em volta da rinha, atrás da cerca, de −114° a +114° (aberta só do lado da câmera):
-	 * 20 colunas, 2 fileiras (a de trás com 2 fardos). Pedido do dono em 07/12: "Cadê a torcida em volta?" (antes eram
-	 * 8 lugares só do lado direito).
+	 * A torcida em círculo em volta do combate (pedido do dono em 07/12): atrás e dos lados, de −114° a +114°, sentada
+	 * na arquibancada de fardos de feno atrás da cerca (2 fileiras, a de trás com 2 fardos); na frente, onde não há
+	 * cerca, no chão, menos perto da câmera. A ordem espalha a torcida pela volta toda (a fila de dentro primeiro), para
+	 * que ela vá chegando por todos os lados conforme a barra sobe. No treino, a metade direita é do jogador.
 	 */
 	private void montarArquibancada(boolean comMestre) {
-		final int colunas = 20;
-		final List<Vec3> frenteJ = new ArrayList<>(), trasJ = new ArrayList<>(), frenteM = new ArrayList<>(), trasM = new ArrayList<>();
-		for (int fila = 0; fila < 2; fila++)
-			for (int k = 0; k < colunas; k++) {
-				// ordem espalhada pela volta (passo 7 em 20 colunas visita todas, longe uma da outra)
-				final int col = (k * 7) % colunas;
-				final double graus = -114 + 228.0 * col / (colunas - 1);
+		final List<double[]> dentro = new ArrayList<>(), fora = new ArrayList<>(); // {x, y, z, ângulo}
+		for (int fila = 0; fila < 2; fila++) {
+			final List<double[]> anelFila = fila == 0 ? dentro : fora;
+			// atrás e dos lados: arquibancada
+			for (double graus = -114; graus <= 114.1; graus += 12) {
 				final Vec3 p = anel(raioCerca + 1.0 + 0.95 * fila, graus);
 				final double y = chao(p.x, p.z);
 				if (Double.isNaN(y))
 					continue;
-				final int fardos = fila + 1;
-				for (int f = 0; f < fardos; f++)
+				for (int f = 0; f <= fila; f++)
 					bloco("hay_block", "", p.x, y + f, p.z, 0.92, 1, 0.92, 0, 0, true);
-				final Vec3 assento = new Vec3(p.x, y + fardos, p.z);
-				final boolean doJogador = !comMestre || graus >= 0;
-				(doJogador ? (fila == 0 ? frenteJ : trasJ) : (fila == 0 ? frenteM : trasM)).add(assento);
+				anelFila.add(new double[] { p.x, y + fila + 1, p.z, graus });
 			}
-		assentosJogador.addAll(frenteJ);
-		assentosJogador.addAll(trasJ);
-		assentosMestre.addAll(frenteM);
-		assentosMestre.addAll(trasM);
+			// na frente: no chão, fechando o círculo (sem passar perto da câmera)
+			for (double graus = 126; graus <= 234.1; graus += 12) {
+				final Vec3 p = anel(raioCerca + 0.3 + 0.8 * fila, graus);
+				if (Math.hypot(p.x - camera.x, p.z - camera.z) < 2.6)
+					continue;
+				final double y = chao(p.x, p.z);
+				if (!Double.isNaN(y))
+					anelFila.add(new double[] { p.x, y, p.z, graus });
+			}
+		}
+		for (List<double[]> anelFila : List.of(dentro, fora)) {
+			anelFila.sort((a, b) -> Double.compare(norm(a[3]), norm(b[3])));
+			final int n = anelFila.size();
+			if (n == 0)
+				continue;
+			// passo perto de 0,38·n e sem divisor comum com n: visita todos, sempre longe do anterior
+			int passo = Math.max(1, (int) Math.round(n * 0.38));
+			while (mdc(passo, n) != 1)
+				passo++;
+			for (int k = 0; k < n; k++) {
+				final double[] a = anelFila.get((k * passo) % n);
+				final Vec3 v = new Vec3(a[0], a[1], a[2]);
+				final boolean doJogador = !comMestre || norm(a[3]) <= 180;
+				(doJogador ? assentosJogador : assentosMestre).add(v);
+			}
+		}
+	}
+
+	/** Ângulo em 0..360 (0 = atrás da luta, 90 = direita, 180 = câmera). */
+	private static double norm(double graus) {
+		return ((graus % 360) + 360) % 360;
+	}
+
+	private static int mdc(int a, int b) {
+		return b == 0 ? a : mdc(b, a % b);
 	}
 
 	// ------------------------------------------------------------------ números flutuantes

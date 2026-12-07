@@ -89,6 +89,11 @@ public final class ModEntidades {
 			EntityType.Builder.<br.galetocraft.mestre.MestreEntity>of(br.galetocraft.mestre.MestreEntity::new, MobCategory.MISC)
 					.sized(0.6f, 1.95f).clientTrackingRange(10));
 
+	/** Galinha da Torcida do Terreiro: colorida e de tamanho sorteado, só existe durante a Rinha (não é salva). */
+	public static final EntityType<br.galetocraft.rinha.GalinhaTorcida> GALINHA_TORCIDA = registrar("galinha_torcida",
+			EntityType.Builder.<br.galetocraft.rinha.GalinhaTorcida>of(br.galetocraft.rinha.GalinhaTorcida::new, MobCategory.MISC)
+					.sized(0.4f, 0.7f).noSave().clientTrackingRange(10));
+
 	private static EntityType<GaloEntity> galo(String nome, float largura, float altura, boolean imuneAFogo,
 			double vida, double velocidade, double dano) {
 		EntityType.Builder<GaloEntity> builder = EntityType.Builder.of(GaloEntity::new, MobCategory.CREATURE)
@@ -117,6 +122,7 @@ public final class ModEntidades {
 		FabricDefaultAttributeRegistry.register(PIROCOCO, PirococoEntity.criarAtributos());
 		ATRIBUTOS.forEach(FabricDefaultAttributeRegistry::register);
 		FabricDefaultAttributeRegistry.register(MESTRE, br.galetocraft.mestre.MestreEntity.criarAtributos());
+		FabricDefaultAttributeRegistry.register(GALINHA_TORCIDA, net.minecraft.world.entity.animal.chicken.Chicken.createAttributes());
 	}
 
 	private ModEntidades() {}

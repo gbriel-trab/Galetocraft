@@ -8,7 +8,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.Vec3;
 
@@ -20,8 +19,14 @@ import net.minecraft.world.phys.Vec3;
  */
 final class Plateia {
 	static final String MARCA = "galetocraft_torcida";
-	/** Com a torcida vazia, metade da arquibancada já está cheia; cheia, todos os lugares. */
-	static final double FRACAO_MINIMA = 0.5;
+	/**
+	 * Com a torcida vazia, só 15% dos lugares estão ocupados; ela vai chegando conforme a torcida sobe e, cheia, ocupa
+	 * todos (pedido do dono em 07/12: "faça a quantidade ir aumentando conforme a torcida for subindo").
+	 */
+	static final double FRACAO_MINIMA = 0.15;
+	/** Cores de tinta da torcida (ARGB): festivas, e a branca natural; sem azul (paleta Terreiro). */
+	private static final int[] CORES = { 0xFFFFFFFF, 0xFFFFFFFF, 0xFFE0402A, 0xFFF08A24, 0xFFF2D03A, 0xFF8BD14A, 0xFF3FA34A,
+			0xFFE87AB4, 0xFFB05AD0, 0xFF8A5A34, 0xFF5A4A42, 0xFFF5E6C0 };
 
 	/** Galinhas de torcida em uso agora; as marcadas que não estão aqui (servidor fechou no meio da Rinha) somem. */
 	private static final java.util.Set<java.util.UUID> ATIVAS = java.util.concurrent.ConcurrentHashMap.newKeySet();
@@ -61,14 +66,21 @@ final class Plateia {
 		final int alvo = Math.min(quantas(valor, lugares.size()), lugares.size());
 		while (galinhas.size() < alvo) {
 			final Vec3 v = lugares.get(galinhas.size());
-			final Mob g = (Mob) EntityType.CHICKEN.create(mundo, EntitySpawnReason.MOB_SUMMONED);
+			final GalinhaTorcida g = br.galetocraft.registro.ModEntidades.GALINHA_TORCIDA.create(mundo, EntitySpawnReason.MOB_SUMMONED);
 			if (g == null)
 				return;
+			// cor e tamanho sorteados: de pintinho a galinhona
+			final var rnd = mundo.getRandom();
+			g.definirCor(CORES[rnd.nextInt(CORES.length)]);
+			if (rnd.nextFloat() < 0.2f)
+				g.setAge(-24000);
+			final var escala = g.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.SCALE);
+			if (escala != null)
+				escala.setBaseValue(0.65 + rnd.nextDouble() * 0.75);
 			g.setNoAi(true);
 			g.setNoGravity(true);
 			g.setInvulnerable(true);
 			g.setSilent(true);
-			g.setPersistenceRequired();
 			g.addTag(MARCA);
 			ATIVAS.add(g.getUUID());
 			final float yaw = (float) (Math.toDegrees(Math.atan2(centro.z - v.z, centro.x - v.x)) - 90.0);

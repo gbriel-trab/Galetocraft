@@ -76,6 +76,7 @@ public class GaletocraftClient implements ClientModInitializer {
 
 		EntityRenderers.register(ModEntidades.PIROCOCO, PirococoRenderer::new);
 		EntityRenderers.register(ModEntidades.MESTRE, br.galetocraft.client.mestre.MestreRenderer::new);
+		EntityRenderers.register(ModEntidades.GALINHA_TORCIDA, GalinhaTorcidaRenderer::new);
 		// conversa com um Mestre Elemental: abre a tela de treino
 		ClientPlayNetworking.registerGlobalReceiver(br.galetocraft.mestre.Mestres.Abrir.TIPO, (pacote, ctx) -> {
 			if (!(ctx.client().screen instanceof TelaRinha))
