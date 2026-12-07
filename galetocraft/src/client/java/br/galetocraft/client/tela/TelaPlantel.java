@@ -83,6 +83,7 @@ public class TelaPlantel extends TelaBase {
 		final int w = POR_LINHA * CL + (POR_LINHA - 1) * ESP + 24, h = Math.min(height - 16, 236);
 		final int x = (width - w) / 2, y = (height - h) / 2 + 4;
 		Terreiro.tabua(g, x, y, w, h, false);
+		Terreiro.varal(g, x + 6, x + w - 6, y + 2, 3);
 		Terreiro.faixaTitulo(g, font, x + w / 2, y - 7, Nomes.PLANTEL, Terreiro.PANO_DOURADO);
 		final List<FormattedCharSequence> dica = new ArrayList<>();
 
@@ -152,7 +153,7 @@ public class TelaPlantel extends TelaBase {
 		final String hint = sel == null ? "Escolha um galeto." : "Agora clique onde ele vai.";
 		g.drawString(font, hint, ix, fy + 4, Terreiro.SUAVE, true);
 		if (!dica.isEmpty())
-			g.setTooltipForNextFrame(font, dica, mx, my);
+			g.setTooltipForNextFrame(font, dica, mx, my, Terreiro.DICA);
 	}
 
 	private EquipeTreinador.Guardado acharEscolhido(EquipeTreinador eq) {

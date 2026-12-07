@@ -77,6 +77,7 @@ public class TelaInicial extends TelaBase {
 		final int w = Math.min(width - 20, 340), h = Math.min(height - 20, 236);
 		final int x = (width - w) / 2, y = (height - h) / 2 + 4;
 		Terreiro.tabua(g, x, y, w, h, false);
+		Terreiro.varal(g, x + 6, x + w - 6, y + 2, 3);
 		Terreiro.faixaTitulo(g, font, x + w / 2, y - 7, "Escolha seu primeiro galeto!", Terreiro.PANO_VERMELHO);
 
 		// 6 cartões de pergaminho (3 × 2)
@@ -158,7 +159,7 @@ public class TelaInicial extends TelaBase {
 				if (sob.passivaDescricao() != null)
 					l.addAll(font.split(Component.literal(Nomes.texto(sob.passivaDescricao())), 200));
 			}
-			g.setTooltipForNextFrame(font, l, mx, my);
+			g.setTooltipForNextFrame(font, l, mx, my, Terreiro.DICA);
 		}
 	}
 

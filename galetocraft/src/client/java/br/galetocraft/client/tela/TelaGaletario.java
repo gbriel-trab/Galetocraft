@@ -115,7 +115,7 @@ public class TelaGaletario extends TelaBase {
 
 		// fitas marcadoras (abas) penduradas na faixa de couro do topo
 		final String[] nomes = { "Começo", "Espécies " + descobertas().encontradas() + "/" + total, "Galolpeteca" };
-		final int[] cores = { LivroAntigo.FITA_VERMELHA, LivroAntigo.FITA_VERDE, 0xFF2A4E8A };
+		final int[] cores = { LivroAntigo.FITA_VERMELHA, LivroAntigo.FITA_VERDE, LivroAntigo.FITA_DOURADA };
 		int fx = pd - 6;
 		for (int i = nomes.length - 1; i >= 0; i--) {
 			final int fw = font.width(nomes[i]) + 12;
@@ -297,7 +297,7 @@ public class TelaGaletario extends TelaBase {
 			dica.addAll(font.split(Component.literal(e.nome).withColor(e.cor), 210));
 			dica.addAll(font.split(Component.literal("▲ Golpes de " + e.nome + " tiram o dobro de " + lista(vence(e)) + ".").withColor(VERDE & 0xFFFFFF), 210));
 			dica.addAll(font.split(Component.literal("▼ Galetos de " + e.nome + " levam o dobro de " + lista(teme(e)) + ".").withColor(0xFF8A80), 210));
-			g.setTooltipForNextFrame(font, dica, mx, my);
+			g.setTooltipForNextFrame(font, dica, mx, my, Terreiro.DICA);
 		}
 	}
 
@@ -359,7 +359,7 @@ public class TelaGaletario extends TelaBase {
 		if (s)
 			dica = font.split(Component.literal("Se o rival vence o seu elemento, abra GALETOS na Rinha e chame um companheiro que resista a ele."), 210);
 		if (dica != null)
-			g.setTooltipForNextFrame(font, dica, mx, my);
+			g.setTooltipForNextFrame(font, dica, mx, my, Terreiro.DICA);
 	}
 
 	private static void ornamento(GuiGraphics g, int x, int y, int w) {
@@ -434,7 +434,7 @@ public class TelaGaletario extends TelaBase {
 			}
 		}
 		if (dica != null)
-			g.setTooltipForNextFrame(font, dica, mx, my);
+			g.setTooltipForNextFrame(font, dica, mx, my, Terreiro.DICA);
 	}
 
 	// ---------------------------------------------------------------- texto

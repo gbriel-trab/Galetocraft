@@ -374,7 +374,7 @@ public class TelaRinha extends TelaBase {
 		final List<FormattedCharSequence> l = new ArrayList<>();
 		for (String s : linhas)
 			l.addAll(quebrar(s, 180));
-		g.setTooltipForNextFrame(font, l, mx, my);
+		g.setTooltipForNextFrame(font, l, mx, my, Terreiro.DICA);
 	}
 
 	// ================================================================== quadro
@@ -694,7 +694,7 @@ public class TelaRinha extends TelaBase {
 	/** Flâmula de pano com o texto em letra inteira. */
 	private void flamula(GuiGraphics g, int x, int y, int w, int h, int cor, String txt) {
 		final int escura = misturar(cor, 0xFF000000, 0.4);
-		g.fill(x, y, x + w, y + h, cor);
+		Terreiro.chita(g, x, y, w, h, cor);
 		g.fill(x, y, x + w, y + 1, misturar(cor, 0xFFFFFFFF, 0.25));
 		g.fill(x, y + h - 1, x + w, y + h, escura);
 		g.fill(x, y, x + 1, y + h, escura);
@@ -1116,13 +1116,37 @@ public class TelaRinha extends TelaBase {
 				golpeSobMouse = i;
 			final boolean clicavel = pode && sobre(mx, my, bx, by, bw, bh);
 			g.blitSprite(RenderPipelines.GUI_TEXTURED, !pode ? PLACA_OFF : clicavel ? PLACA_SOBRE : PLACA, bx, by, bw, bh);
-			g.fill(bx + 2, by + 2, bx + 4, by + bh - 2, pode ? cor : APAGADO);
-			// custo de fôlego à direita (só o número; "Fôl" aparece no detalhe)
+			// fita do elemento à esquerda (07/12), com o ícone dentro e a ponta em seta entrando na placa
+			final int fx = bx + 2, fy = by + 1, fh = bh - 2, fl = Math.min(14, fh + 2);
+			final int corFita = !pode ? 0xFF4A3A2E : e == null ? Terreiro.PANO_DOURADO : misturar(cor, 0xFF000000, 0.2);
+			g.fill(fx, fy, fx + fl, fy + fh, corFita);
+			g.fill(fx, fy, fx + fl, fy + 1, misturar(corFita, 0xFFFFFFFF, 0.3));
+			for (int p = 0; p < 3 && fh - 2 * p > 0; p++)
+				g.fill(fx + fl + p, fy + p, fx + fl + p + 1, fy + fh - p, corFita);
+			final String sp = LivroAntigo.spriteElemento(e);
+			final int lado = Math.max(6, Math.min(12, fh - 2));
+			if (sp != null)
+				g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite(sp), fx + (fl - lado) / 2 + 1, fy + (fh - lado) / 2, lado,
+						lado, pode ? 0xFFFFFFFF : 0x90FFFFFF);
+			else {
+				// sem elemento: losango creme
+				final int cx = fx + fl / 2 + 1, cy = fy + fh / 2;
+				g.fill(cx - 1, cy - 3, cx + 1, cy + 3, 0xFFF0DFB6);
+				g.fill(cx - 3, cy - 1, cx + 3, cy + 1, 0xFFF0DFB6);
+				g.fill(cx - 2, cy - 2, cx + 2, cy + 2, 0xFFF0DFB6);
+			}
+			// custo de fôlego num selinho escuro à direita (só o número; "Fôl" aparece no detalhe)
 			final String en = gp.get("energia").getAsInt() > 0 ? String.valueOf(gp.get("energia").getAsInt()) : "";
-			final int enL = font.width(en);
-			g.drawString(font, en, bx + bw - enL - 4, by + (bh - 8) / 2, pode ? ENERGIA : VERMELHO, true);
-			final String nome = LivroAntigo.caber(font, gp.get("nome").getAsString(), bw - 13 - enL - 4);
-			g.drawString(font, nome, bx + 7, by + (bh - 8) / 2, pode ? (clicavel ? 0xFFFFF4C0 : TEXTO) : APAGADO, true);
+			final int enL = en.isEmpty() ? 0 : font.width(en) + 6;
+			if (!en.isEmpty()) {
+				final int sx = bx + bw - enL - 3, sy = by + (bh - 10) / 2;
+				g.fill(sx, sy, sx + enL, sy + 10, 0xC0180C06);
+				g.fill(sx, sy + 9, sx + enL, sy + 10, pode ? misturar(ENERGIA, 0xFF000000, 0.3) : VERMELHO);
+				g.drawString(font, en, sx + 3, sy + 1, pode ? ENERGIA : VERMELHO, true);
+			}
+			final int nx = fx + fl + 5;
+			final String nome = LivroAntigo.caber(font, gp.get("nome").getAsString(), bx + bw - nx - enL - 6);
+			g.drawString(font, nome, nx, by + (bh - 8) / 2, pode ? (clicavel ? 0xFFFFF4C0 : TEXTO) : APAGADO, true);
 			final int k = i;
 			final boolean ofensivo = gp.get("poder").getAsInt() > 0
 					&& ("fisico".equals(gp.get("categoria").getAsString()) || "magico".equals(gp.get("categoria").getAsString()));

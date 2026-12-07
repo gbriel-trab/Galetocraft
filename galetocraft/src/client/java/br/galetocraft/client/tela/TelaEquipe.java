@@ -65,6 +65,7 @@ public class TelaEquipe extends TelaBase {
 		final EquipeTreinador eq = equipe();
 		final List<EquipeTreinador.Guardado> lista = eq.equipe();
 		Terreiro.tabua(g, x0, y0, LARGURA, ALTURA, false);
+		Terreiro.varal(g, x0 + 6, x0 + LARGURA - 6, y0 + 2, 3);
 		Terreiro.faixaTitulo(g, font, x0 + LARGURA / 2, y0 - 7,
 				Nomes.BANDO + "  " + lista.size() + "/" + EquipeTreinador.VAGAS_EQUIPE, Terreiro.PANO_VERDE);
 
@@ -125,7 +126,7 @@ public class TelaEquipe extends TelaBase {
 			g.drawString(font, t, x0 + (LARGURA - font.width(t)) / 2, cartaoY() + CARTAO_A / 2 - 4, Terreiro.SUAVE, true);
 		}
 		if (!dica.isEmpty())
-			g.setTooltipForNextFrame(font, dica, mx, my);
+			g.setTooltipForNextFrame(font, dica, mx, my, Terreiro.DICA);
 	}
 
 	/** Vaga vazia: madeira rebaixada com a silhueta apagada de um galo. */

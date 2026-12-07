@@ -28,7 +28,7 @@ import net.minecraft.util.FormattedCharSequence;
  */
 public class TelaEspecie extends TelaBase {
 	private static final int TINTA = LivroAntigo.TINTA, TINTA_SUAVE = LivroAntigo.TINTA_SUAVE, VERMELHA = LivroAntigo.TINTA_VERMELHA,
-			PERGAMINHO = LivroAntigo.PERGAMINHO, FITA_AZUL = 0xFF2A4E8A;
+			PERGAMINHO = LivroAntigo.PERGAMINHO, FITA_MESTRE = LivroAntigo.FITA_DOURADA; // sem azul (paleta Terreiro)
 
 	private final Screen pai;
 	private final Especie esp;
@@ -89,7 +89,7 @@ public class TelaEspecie extends TelaBase {
 
 		// fitas no topo: voltar e as duas listas de golpes
 		final String[] nomes = { "‹ Voltar", "Por nível", "Com Mestre" };
-		final int[] cores = { LivroAntigo.FITA_VERMELHA, LivroAntigo.FITA_VERDE, FITA_AZUL };
+		final int[] cores = { LivroAntigo.FITA_VERMELHA, LivroAntigo.FITA_VERDE, FITA_MESTRE };
 		int fx = lv.pd() - 6;
 		for (int i = nomes.length - 1; i >= 0; i--) {
 			final int fw = font.width(nomes[i]) + 12;
@@ -107,7 +107,7 @@ public class TelaEspecie extends TelaBase {
 			fx -= 4;
 		}
 		if (!dica.isEmpty())
-			g.setTooltipForNextFrame(font, dica, mx, my);
+			g.setTooltipForNextFrame(font, dica, mx, my, Terreiro.DICA);
 	}
 
 	// ---------------------------------------------------------------- esquerda: a espécie

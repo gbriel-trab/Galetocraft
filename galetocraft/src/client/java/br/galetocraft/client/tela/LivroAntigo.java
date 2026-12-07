@@ -15,7 +15,7 @@ final class LivroAntigo {
 	// tinta e papel
 	static final int PERGAMINHO = 0xFFF0DFB6, TINTA = 0xFF24140A, TINTA_SUAVE = 0xFF4E321C, TINTA_VERMELHA = 0xFF8A1414,
 			TINTA_VERDE = 0xFF22601A, TINTA_AZUL = 0xFF1E4A8A, TINTA_ROSA = 0xFF9A2A6A, SEPIA = 0xFF8A6A44, SEPIA_CLARA = 0xFFB89C70;
-	static final int FITA_VERMELHA = 0xFF9E2A22, FITA_VERDE = 0xFF2F6B3A;
+	static final int FITA_VERMELHA = 0xFF9E2A22, FITA_VERDE = 0xFF2F6B3A, FITA_DOURADA = 0xFFA8741A;
 
 	/** Geometria do livro aberto: caixa toda, páginas esquerda (pe..meio) e direita (meio..pd), topo e altura das páginas. */
 	record Paginas(int x, int y, int w, int h, int pe, int meio, int pd, int py, int ph) {}
@@ -62,23 +62,38 @@ final class LivroAntigo {
 	/** Fita marcadora: tecido colorido com a ponta em "V". */
 	static void fita(GuiGraphics g, Font font, int x, int y, int w, int comp, int cor, String txt, boolean ativa) {
 		final int escura = misturar(cor, 0xFF000000, 0.35);
-		g.fill(x, y, x + w, y + comp, cor);
+		// fita de chita (07/12): o tecido florido da festa junina
+		Terreiro.chita(g, x, y, w, comp, cor);
 		g.fill(x, y, x + 1, y + comp, escura);
 		g.fill(x + w - 1, y, x + w, y + comp, escura);
 		for (int k = 0; k < 4; k++) {
 			g.fill(x, y + comp + k, x + w / 2 - k - 1, y + comp + k + 1, cor);
 			g.fill(x + w / 2 + k + 1, y + comp + k, x + w, y + comp + k + 1, cor);
 		}
-		g.drawString(font, txt, x + 6, y + comp - 10, ativa ? 0xFFFFF0C8 : 0xFFE6CFA8, false);
+		g.drawString(font, txt, x + 6, y + comp - 10, ativa ? 0xFFFFF0C8 : 0xFFE6CFA8, true);
 	}
 
-	/** Linha ornamental de tinta: ─── ◆ ─── */
+	/**
+	 * Filete de enfeite da página: um varalzinho de bandeirinhas impresso a tinta (07/12, no lugar do ─── ◆ ───), a
+	 * marca da festa de terreiro em todos os livros.
+	 */
 	static void ornamento(GuiGraphics g, int x, int y, int w) {
-		final int c = x + w / 2;
-		g.fill(x + 4, y, c - 4, y + 1, SEPIA);
-		g.fill(c + 4, y, x + w - 4, y + 1, SEPIA);
-		g.fill(c - 1, y - 2, c + 1, y + 3, SEPIA);
-		g.fill(c - 2, y - 1, c + 2, y + 2, SEPIA);
+		final int[] cores = { TINTA_VERMELHA, TINTA_VERDE, 0xFFA8741A, SEPIA };
+		final int x1 = x + 4, x2 = x + w - 4, larg = x2 - x1;
+		if (larg < 10)
+			return;
+		int k = 0;
+		for (int px = x1; px < x2; px++) {
+			final double t = (px - x1) / (double) larg;
+			final int cy = y - 2 + (int) Math.round(2 * 4 * t * (1 - t));
+			g.fill(px, cy, px + 1, cy + 1, SEPIA);
+			if ((px - x1) % 9 == 4 && px + 4 < x2) {
+				final int cor = cores[k++ % cores.length];
+				g.fill(px - 2, cy + 1, px + 3, cy + 2, cor);
+				g.fill(px - 1, cy + 2, px + 2, cy + 3, cor);
+				g.fill(px, cy + 3, px + 1, cy + 4, cor);
+			}
+		}
 	}
 
 	/** "— n —" no pé da página. */

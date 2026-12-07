@@ -120,7 +120,7 @@ public class TelaGaleto extends TelaBase {
 		LivroAntigo.numeroPagina(g, font, (lv.pe() + lv.meio()) / 2, lv.py() + lv.ph() - 11, "Nº " + pag);
 		LivroAntigo.numeroPagina(g, font, (lv.meio() + lv.pd()) / 2, lv.py() + lv.ph() - 11, esp.nome());
 		if (!dica.isEmpty())
-			g.setTooltipForNextFrame(font, dica, mx, my);
+			g.setTooltipForNextFrame(font, dica, mx, my, Terreiro.DICA);
 	}
 
 	// ---------------------------------------------------------------- página da esquerda: a prancha

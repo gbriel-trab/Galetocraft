@@ -40,7 +40,7 @@ final class RinhaDetalhes {
 
 		// fitas marcadoras: as três abas e fechar
 		final String[][] abas = { { "meu", "Seu galeto" }, { "adv", "Adversário" }, { "ajuda", "Como jogar" }, { null, "Fechar ✕" } };
-		final int[] cores = { LivroAntigo.FITA_VERDE, LivroAntigo.FITA_VERMELHA, 0xFF2A4E8A, 0xFF5A3A22 };
+		final int[] cores = { LivroAntigo.FITA_VERDE, LivroAntigo.FITA_VERMELHA, LivroAntigo.FITA_DOURADA, Terreiro.PANO_MARROM };
 		int fx = lv.pd() - 6;
 		for (int i = abas.length - 1; i >= 0; i--) {
 			final int fw = t.fonte().width(abas[i][1]) + 12;
