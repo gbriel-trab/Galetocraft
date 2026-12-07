@@ -13,15 +13,15 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * A Torcida do Terreiro no mundo (03/12): galinhas em arco atrás da rinha. Ela cresce conforme a torcida enche
+ * A Torcida do Terreiro no mundo (03/12; em volta da rinha desde 07/12): galinhas na arquibancada de feno. Ela cresce conforme a torcida enche
  * (quem chegou fica até o fim da Rinha), pula e bate asa com notas musicais quando ganha pontos, faz festa quando
  * enche e solta faíscas de fogos no Embalo. São galinhas comuns sem IA, invulneráveis e silenciosas (os sons vêm
  * daqui), marcadas com {@link #MARCA} e removidas quando a Rinha acaba.
  */
 final class Plateia {
 	static final String MARCA = "galetocraft_torcida";
-	/** Galinhas com a torcida vazia e cheia. */
-	static final int MINIMO = 2, MAXIMO = 8;
+	/** Com a torcida vazia, metade da arquibancada já está cheia; cheia, todos os lugares. */
+	static final double FRACAO_MINIMA = 0.5;
 
 	/** Galinhas de torcida em uso agora; as marcadas que não estão aqui (servidor fechou no meio da Rinha) somem. */
 	private static final java.util.Set<java.util.UUID> ATIVAS = java.util.concurrent.ConcurrentHashMap.newKeySet();
@@ -50,14 +50,15 @@ final class Plateia {
 		lugares.addAll(assentos);
 	}
 
-	/** Quantas galinhas para este valor da torcida (2 vazia, 8 cheia). */
-	static int quantas(int valor) {
-		return MINIMO + (int) Math.round((MAXIMO - MINIMO) * Math.max(0, Math.min(Torcida.PONTA, valor)) / (double) Torcida.PONTA);
+	/** Quantas galinhas para este valor da torcida, nestes lugares (metade com ela vazia, todos com ela cheia). */
+	static int quantas(int valor, int lugares) {
+		final double f = Math.max(0, Math.min(Torcida.PONTA, valor)) / (double) Torcida.PONTA;
+		return (int) Math.round(lugares * (FRACAO_MINIMA + (1 - FRACAO_MINIMA) * f));
 	}
 
 	/** Chegam galinhas até ter as deste valor (nunca vão embora no meio da Rinha). */
 	void ajustar(int valor) {
-		final int alvo = Math.min(quantas(valor), lugares.size());
+		final int alvo = Math.min(quantas(valor, lugares.size()), lugares.size());
 		while (galinhas.size() < alvo) {
 			final Vec3 v = lugares.get(galinhas.size());
 			final Mob g = (Mob) EntityType.CHICKEN.create(mundo, EntitySpawnReason.MOB_SUMMONED);

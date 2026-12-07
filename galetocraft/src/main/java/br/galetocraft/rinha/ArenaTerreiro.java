@@ -59,9 +59,7 @@ final class ArenaTerreiro {
 		montarChao();
 		montarCerca();
 		montarBandeirinhas();
-		assentosJogador.addAll(montarArquibancada(1));
-		if (comMestre)
-			assentosMestre.addAll(montarArquibancada(-1));
+		montarArquibancada(comMestre);
 	}
 
 	static boolean ativa(Entity e) {
@@ -71,7 +69,11 @@ final class ArenaTerreiro {
 		return false;
 	}
 
-	/** Lugares da torcida em cima dos fardos (a do jogador, do lado direito; a do Mestre, do esquerdo). */
+	/**
+	 * Lugares da torcida em cima dos fardos. Contra indomado a do jogador ocupa a volta toda; no treino, a do jogador
+	 * fica na metade direita e a do Mestre na esquerda. A ordem espalha a torcida pela volta toda (a fila da frente
+	 * primeiro), para que mesmo meia torcida já cerque a rinha.
+	 */
 	List<Vec3> assentos(boolean doJogador) {
 		return doJogador ? assentosJogador : assentosMestre;
 	}
@@ -161,24 +163,33 @@ final class ArenaTerreiro {
 	}
 
 	/**
-	 * Arquibancada de fardos de feno fora da cerca: 4 colunas, 2 fileiras (a de trás com 2 fardos). Lado 1 = direita
-	 * (torcida do jogador, à vista da câmera girada 28°); −1 = esquerda (torcida do Mestre). Devolve os assentos.
+	 * Arquibancada de fardos de feno em volta da rinha, atrás da cerca, de −114° a +114° (aberta só do lado da câmera):
+	 * 20 colunas, 2 fileiras (a de trás com 2 fardos). Pedido do dono em 07/12: "Cadê a torcida em volta?" (antes eram
+	 * 8 lugares só do lado direito).
 	 */
-	private List<Vec3> montarArquibancada(int lado) {
-		final List<Vec3> assentos = new ArrayList<>();
+	private void montarArquibancada(boolean comMestre) {
+		final int colunas = 20;
+		final List<Vec3> frenteJ = new ArrayList<>(), trasJ = new ArrayList<>(), frenteM = new ArrayList<>(), trasM = new ArrayList<>();
 		for (int fila = 0; fila < 2; fila++)
-			for (int col = 0; col < 4; col++) {
-				final Vec3 p = anel(raioCerca + 1.0 + 0.95 * fila, lado * (48 + 12.5 * col));
+			for (int k = 0; k < colunas; k++) {
+				// ordem espalhada pela volta (passo 7 em 20 colunas visita todas, longe uma da outra)
+				final int col = (k * 7) % colunas;
+				final double graus = -114 + 228.0 * col / (colunas - 1);
+				final Vec3 p = anel(raioCerca + 1.0 + 0.95 * fila, graus);
 				final double y = chao(p.x, p.z);
 				if (Double.isNaN(y))
 					continue;
 				final int fardos = fila + 1;
-				for (int k = 0; k < fardos; k++)
-					bloco("hay_block", "", p.x, y + k, p.z, 0.92, 1, 0.92, 0, 0, true);
-				assentos.add(new Vec3(p.x, y + fardos, p.z));
+				for (int f = 0; f < fardos; f++)
+					bloco("hay_block", "", p.x, y + f, p.z, 0.92, 1, 0.92, 0, 0, true);
+				final Vec3 assento = new Vec3(p.x, y + fardos, p.z);
+				final boolean doJogador = !comMestre || graus >= 0;
+				(doJogador ? (fila == 0 ? frenteJ : trasJ) : (fila == 0 ? frenteM : trasM)).add(assento);
 			}
-		// a fileira da frente enche primeiro (ordem: frente 0..3, trás 0..3)
-		return assentos;
+		assentosJogador.addAll(frenteJ);
+		assentosJogador.addAll(trasJ);
+		assentosMestre.addAll(frenteM);
+		assentosMestre.addAll(trasM);
 	}
 
 	// ------------------------------------------------------------------ números flutuantes
