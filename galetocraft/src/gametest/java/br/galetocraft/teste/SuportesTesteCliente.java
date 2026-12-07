@@ -219,7 +219,9 @@ public class SuportesTesteCliente implements FabricClientGameTest {
 					galeto(p, "cocorak", List.of("G043", "G045", "punho_das_dunas", "G087"), List.of()),
 					galeto(p, "cocorion", List.of("G059", "G057", "laminas_de_vento", "G058"), List.of())),
 					List.of(), true, true));
-			p.setAttached(br.galetocraft.rinha.Torcida.TIPO, 85);
+			// GALETO_TORCIDA_INICIO: torcida de entrada (padrão 85, para o Embalo; 0 mostra as galinhas chegando)
+			final String ini = System.getenv("GALETO_TORCIDA_INICIO");
+			p.setAttached(br.galetocraft.rinha.Torcida.TIPO, ini == null ? 85 : Integer.parseInt(ini.trim()));
 		});
 		servidor.runCommand("tp @p 0 -60 -4 0 10");
 		servidor.runCommand("summon galetocraft:pirococo 0 -60 4 {Rotation:[180f,0f],NoAI:1b}");
@@ -236,7 +238,7 @@ public class SuportesTesteCliente implements FabricClientGameTest {
 		contexto.runOnClient(mc -> ((TelaRinha) mc.screen).fecharBoasVindas());
 		esperarVez(contexto);
 		log("torcida no início: " + estado(contexto).get("torcida") + " | mira " + estado(contexto).get("mira"));
-		contexto.takeScreenshot("torcida_1_inicio_85");
+		contexto.takeScreenshot("torcida_1_inicio");
 		// golpe inédito: +15, a torcida enche (prints no meio do turno: pontos subindo e a plateia comemorando)
 		usarComFotos(contexto, "Chute de Cascalho", "torcida_2_chute", 20, 66, 78, 90, 104);
 		depoisDoTurno(contexto, "torcida_2_cheia");

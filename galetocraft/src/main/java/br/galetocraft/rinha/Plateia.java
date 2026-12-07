@@ -43,6 +43,8 @@ final class Plateia {
 	/** Ticks que faltam do pulo (as galinhas sobem e voltam ao chão, batendo asa). */
 	private int pulo, festaTick;
 	private boolean emFesta;
+	/** A Rinha acabou: nenhuma galinha nova chega (senão ficaria órfã no mundo). */
+	private boolean fechada;
 
 	/**
 	 * @param centro   o meio da roda (para onde a torcida olha)
@@ -63,6 +65,8 @@ final class Plateia {
 
 	/** Chegam galinhas até ter as deste valor (nunca vão embora no meio da Rinha). */
 	void ajustar(int valor) {
+		if (fechada)
+			return;
 		final int alvo = Math.min(quantas(valor, lugares.size()), lugares.size());
 		while (galinhas.size() < alvo) {
 			final Vec3 v = lugares.get(galinhas.size());
@@ -144,6 +148,8 @@ final class Plateia {
 
 	/** Fim da Rinha: a torcida vai embora. */
 	void remover() {
+		fechada = true;
+		emFesta = false;
 		for (Mob g : galinhas) {
 			ATIVAS.remove(g.getUUID());
 			if (g.isAlive()) {

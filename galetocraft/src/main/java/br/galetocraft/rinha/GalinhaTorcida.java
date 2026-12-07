@@ -27,6 +27,21 @@ public class GalinhaTorcida extends Chicken {
 		b.define(COR, 0xFFFFFFFF);
 	}
 
+	// torcida fica no lugar: não empurra nem é empurrada (40 galinhas coladas empurrando umas às outras derrubavam o
+	// servidor ao fechar o mundo no meio da Rinha, 07/12)
+	@Override
+	protected void pushEntities() {
+	}
+
+	@Override
+	public boolean isPushable() {
+		return false;
+	}
+
+	@Override
+	protected void doPush(net.minecraft.world.entity.Entity outro) {
+	}
+
 	/** Cor de tinta da galinha (ARGB; branco = sem tinta). */
 	public int cor() {
 		return entityData.get(COR);

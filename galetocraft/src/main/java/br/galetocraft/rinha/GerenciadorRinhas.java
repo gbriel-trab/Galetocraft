@@ -56,26 +56,36 @@ public final class GerenciadorRinhas {
 				r.acao(p);
 		});
 		ServerTickEvents.END_SERVER_TICK.register(s -> new ArrayList<>(RINHAS.values()).forEach(GerenciadorRinhas::vigiar));
+		ServerTickEvents.END_SERVER_TICK.register(s -> limparSobras());
 		ServerPlayConnectionEvents.DISCONNECT.register((h, s) -> {
 			final Rinha r = RINHAS.get(h.getPlayer().getUUID());
 			if (r != null)
 				r.encerrar(null, false);
 		});
-		// galinhas da Torcida que sobraram de uma Rinha interrompida (servidor fechado no meio) vão embora
+		// peças da arena e galinhas da Torcida que sobraram de uma Rinha interrompida (servidor fechado no meio) vão
+		// embora. Nunca na hora do carregamento: no servidor, execute() roda na mesma hora e apagar uma entidade no meio
+		// do carregamento mexe na lista que o mundo está percorrendo (derrubou o servidor em 07/12). Vão para uma fila
+		// esvaziada no fim do tick.
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD.register((e, mundo) -> {
-			if (e.getTags().contains(ArenaTerreiro.MARCA) && !ArenaTerreiro.ativa(e))
-				mundo.getServer().execute(() -> {
-					if (e.isAlive() && !ArenaTerreiro.ativa(e))
-						e.discard();
-				});
-			else if (e.getTags().contains(Plateia.MARCA) && !Plateia.ativa(e.getUUID()))
-				mundo.getServer().execute(() -> {
-					if (e.isAlive() && !Plateia.ativa(e.getUUID()))
-						e.discard();
-				});
+			if (e.getTags().contains(ArenaTerreiro.MARCA) && !ArenaTerreiro.ativa(e)
+					|| e.getTags().contains(Plateia.MARCA) && !Plateia.ativa(e.getUUID()))
+				SOBRAS.add(e);
 		});
 		// o treinador não leva dano durante a Rinha
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register((e, fonte, qtd) -> !(e instanceof ServerPlayer p && emRinha(p)));
+	}
+
+	/** Sobras de Rinhas interrompidas, apagadas no fim do tick (fora de qualquer percurso das entidades). */
+	private static final java.util.List<net.minecraft.world.entity.Entity> SOBRAS = new ArrayList<>();
+
+	private static void limparSobras() {
+		if (SOBRAS.isEmpty())
+			return;
+		final var lista = new ArrayList<>(SOBRAS);
+		SOBRAS.clear();
+		for (var e : lista)
+			if (e.isAlive() && !(e.getTags().contains(ArenaTerreiro.MARCA) ? ArenaTerreiro.ativa(e) : Plateia.ativa(e.getUUID())))
+				e.discard();
 	}
 
 	public static boolean emRinha(ServerPlayer p) {

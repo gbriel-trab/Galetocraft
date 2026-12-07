@@ -183,10 +183,11 @@ final class ArenaTerreiro {
 					bloco("hay_block", "", p.x, y + f, p.z, 0.92, 1, 0.92, 0, 0, true);
 				anelFila.add(new double[] { p.x, y + fila + 1, p.z, graus });
 			}
-			// na frente: no chão, fechando o círculo (sem passar perto da câmera)
+			// na frente: no chão, fechando o círculo, mas longe da câmera (perto dela a galinha vira um bloco enorme
+			// tapando a luta; conferido no jogo em 07/12)
 			for (double graus = 126; graus <= 234.1; graus += 12) {
 				final Vec3 p = anel(raioCerca + 0.3 + 0.8 * fila, graus);
-				if (Math.hypot(p.x - camera.x, p.z - camera.z) < 2.6)
+				if (Math.hypot(p.x - camera.x, p.z - camera.z) < 5.4)
 					continue;
 				final double y = chao(p.x, p.z);
 				if (!Double.isNaN(y))
@@ -224,7 +225,7 @@ final class ArenaTerreiro {
 
 	/** Número de dano (vermelho) ou de cura (verde) que sobe de cima do galeto e some. */
 	void numero(Entity alvo, String texto, int cor) {
-		if (alvo == null || !alvo.isAlive())
+		if (removida || alvo == null || !alvo.isAlive())
 			return;
 		final String t = tag + "_n" + (++numero);
 		final double y = alvo.getY() + alvo.getBbHeight() + 0.25;
@@ -238,6 +239,9 @@ final class ArenaTerreiro {
 				+ "scale:[1.3f,1.3f,1.3f]}}"));
 		agendar(28, () -> cmd("kill @e[tag=" + t + "]"));
 	}
+
+	/** A Rinha acabou: nada mais é montado (as peças novas ficariam órfãs no mundo). */
+	private boolean removida;
 
 	private void agendar(int ticks, Runnable r) {
 		agenda.add(new Object[] { ticks, r });
@@ -257,6 +261,7 @@ final class ArenaTerreiro {
 
 	/** Fim da Rinha: desmonta tudo desta arena. */
 	void remover() {
+		removida = true;
 		agenda.clear();
 		cmd("kill @e[tag=" + tag + "]");
 		ATIVAS.remove(tag);
