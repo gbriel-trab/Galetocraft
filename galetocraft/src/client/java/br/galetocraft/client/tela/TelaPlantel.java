@@ -83,7 +83,6 @@ public class TelaPlantel extends TelaBase {
 		final int w = POR_LINHA * CL + (POR_LINHA - 1) * ESP + 24, h = Math.min(height - 16, 236);
 		final int x = (width - w) / 2, y = (height - h) / 2 + 4;
 		Terreiro.tabua(g, x, y, w, h, false);
-		Terreiro.varal(g, x + 6, x + w - 6, y + 2, 3);
 		Terreiro.faixaTitulo(g, font, x + w / 2, y - 7, Nomes.PLANTEL, Terreiro.PANO_DOURADO);
 		final List<FormattedCharSequence> dica = new ArrayList<>();
 

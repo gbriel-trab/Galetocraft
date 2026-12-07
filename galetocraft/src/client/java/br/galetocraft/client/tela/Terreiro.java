@@ -18,64 +18,48 @@ final class Terreiro {
 	static final int PANO_VERDE = 0xFF2F6B3A, PANO_VERMELHO = 0xFF9E2A22, PANO_DOURADO = 0xFF9A6A14, PANO_MARROM = 0xFF5A3A22;
 	/** Dica do mouse de madeira escura com filete dourado (no lugar da roxa do jogo): sprites tooltip/terreiro_*. */
 	static final Identifier DICA = Identifier.fromNamespaceAndPath(GaletocraftMod.MOD_ID, "terreiro");
-	/** Bandeirinhas do varal: as cores da festa, sem azul (paleta Terreiro). */
-	private static final int[] BANDEIRINHAS = { 0xFFD8402C, 0xFFF2C230, 0xFF3F9A48, 0xFFF08A24, 0xFFE070A8, 0xFF9A5AC8 };
-
 	private Terreiro() {}
 
 	/**
-	 * Pano de chita, o tecido florido da festa junina (07/12, visual mais original): a cor do pano com florzinhas de
-	 * miolo amarelo e folhinhas. O desenho fica preso à tela, como um tecido de verdade cortado em pedaços, e é
-	 * discreto para as letras por cima continuarem nítidas.
+	 * Pano de plumagem (07/12, a marca visual do mod: o próprio galo): a cor do pano coberta de penas sobrepostas, como
+	 * escamas, cada uma com a borda de baixo mais clara. O desenho fica preso à tela e é discreto para as letras por
+	 * cima continuarem nítidas.
 	 */
-	static void chita(GuiGraphics g, int x, int y, int w, int h, int base) {
+	static void plumagem(GuiGraphics g, int x, int y, int w, int h, int base) {
 		g.fill(x, y, x + w, y + h, base);
-		if (w < 6 || h < 6)
+		if (w < 6 || h < 5)
 			return;
-		final int vermelhoBase = (base >> 16) & 255, verdeBase = (base >> 8) & 255;
-		// a flor contrasta com o pano: creme no vermelho e no marrom, rosa no verde, vermelha no dourado
-		final int petala = verdeBase > vermelhoBase ? 0xFFF0A0B0 : vermelhoBase > 150 && verdeBase > 90 ? 0xFFD8402C : 0xFFF5E2B8;
-		final int flor = LivroAntigo.misturar(base, petala, 0.5), miolo = LivroAntigo.misturar(base, 0xFFF2C230, 0.7);
-		final int folha = LivroAntigo.misturar(base, 0xFF4FA048, 0.45);
+		final int borda = LivroAntigo.misturar(base, 0xFFFFF0D0, 0.22), sombra = LivroAntigo.misturar(base, 0xFF000000, 0.14);
+		// fundo da pena em "U": 8 de largura, 5 de altura, fileiras desencontradas
+		final int[] fundo = { 2, 3, 4, 4, 4, 4, 3, 2 };
 		g.enableScissor(x, y, x + w, y + h);
-		// florzinha redonda 3 × 3 (pétalas em cruz, cantos mais suaves, miolo amarelo) e duas folhinhas
-		final int canto = LivroAntigo.misturar(base, petala, 0.28);
-		final int passo = 11;
-		for (int gy = Math.floorDiv(y, passo) * passo - passo; gy < y + h; gy += passo) {
-			final int desloca = (Math.floorDiv(gy, passo) & 1) * 5;
-			for (int gx = Math.floorDiv(x, passo) * passo - passo + desloca; gx < x + w; gx += passo) {
-				g.fill(gx, gy, gx + 3, gy + 3, canto);
-				g.fill(gx + 1, gy - 1, gx + 2, gy + 4, flor);
-				g.fill(gx - 1, gy + 1, gx + 4, gy + 2, flor);
-				g.fill(gx + 1, gy + 1, gx + 2, gy + 2, miolo);
-				g.fill(gx + 5, gy + 5, gx + 6, gy + 6, folha);
-				g.fill(gx + 6, gy + 6, gx + 8, gy + 7, folha);
-			}
+		for (int gy = Math.floorDiv(y, 5) * 5 - 5; gy < y + h; gy += 5) {
+			final int desloca = (Math.floorDiv(gy, 5) & 1) * 4;
+			for (int gx = Math.floorDiv(x, 8) * 8 - 8 + desloca; gx < x + w; gx += 8)
+				for (int k = 0; k < fundo.length; k++) {
+					g.fill(gx + k, gy + fundo[k], gx + k + 1, gy + fundo[k] + 1, borda);
+					g.fill(gx + k, gy + fundo[k] - 1, gx + k + 1, gy + fundo[k], sombra);
+				}
 		}
 		g.disableScissor();
 	}
 
 	/**
-	 * Varal de bandeirinhas de festa junina entre {@code x1} e {@code x2}: o cordão cai um pouco no meio e as
-	 * bandeirinhas (triângulos de 7 × 6 px) penduram nele, uma de cada cor.
+	 * Uma pena em pixel art deitada: cálamo fino, vexilo cheio no meio e afinando na ponta, com a haste mais escura e um
+	 * entalhe nas barbas. Começa em (x, y) e cresce para a direita ({@code dir} = 1) ou para a esquerda (−1), caindo
+	 * {@code queda} px até a ponta.
 	 */
-	static void varal(GuiGraphics g, int x1, int x2, int y, int queda) {
-		final int w = x2 - x1;
-		if (w < 12)
-			return;
-		int k = 0;
-		for (int x = x1; x < x2; x++) {
-			final double t = (x - x1) / (double) w;
-			final int cy = y + (int) Math.round(queda * 4 * t * (1 - t));
-			g.fill(x, cy, x + 1, cy + 1, 0xFF3A2416);
-			if ((x - x1) % 10 == 3 && x + 7 < x2) {
-				final int cor = BANDEIRINHAS[k++ % BANDEIRINHAS.length];
-				final int escura = LivroAntigo.misturar(cor, 0xFF000000, 0.3), clara = LivroAntigo.misturar(cor, 0xFFFFFFFF, 0.3);
-				// triângulo de 7 × 6 com a ponta para baixo
-				final int[] meia = { 3, 3, 2, 2, 1, 0 };
-				for (int r = 0; r < meia.length; r++)
-					g.fill(x + 3 - meia[r], cy + 1 + r, x + 4 + meia[r], cy + 2 + r, r == 0 ? clara : r == meia.length - 1 ? escura : cor);
-			}
+	static void pena(GuiGraphics g, int x, int y, int comp, int queda, int dir, int cor, int haste) {
+		for (int i = 0; i < comp; i++) {
+			final double t = comp == 1 ? 1 : i / (double) (comp - 1);
+			final int px = x + dir * i, cy = y + (int) Math.round(queda * t * t);
+			int cima = t < 0.18 ? 0 : t > 0.9 ? 0 : t > 0.72 ? 1 : 2;
+			final int baixo = t < 0.18 || t > 0.84 ? 0 : 1;
+			if (i % 6 == 4 && cima == 2)
+				cima = 1; // entalhe: as barbas se separam
+			g.fill(px, cy - cima, px + 1, cy + baixo + 1, cor);
+			if (t < 0.86)
+				g.fill(px, cy, px + 1, cy + 1, haste);
 		}
 	}
 
@@ -107,7 +91,7 @@ final class Terreiro {
 	/** Flâmula de pano com o texto em letra inteira. */
 	static void flamula(GuiGraphics g, Font font, int x, int y, int w, int h, int cor, String txt) {
 		final int escura = LivroAntigo.misturar(cor, 0xFF000000, 0.4);
-		chita(g, x, y, w, h, cor);
+		plumagem(g, x, y, w, h, cor);
 		g.fill(x, y, x + w, y + 1, LivroAntigo.misturar(cor, 0xFFFFFFFF, 0.25));
 		g.fill(x, y + h - 1, x + w, y + h, escura);
 		g.fill(x, y, x + 1, y + h, escura);
@@ -115,17 +99,18 @@ final class Terreiro {
 		g.drawString(font, txt, x + 5, y + (h - 8) / 2, 0xFFFFF0D8, true);
 	}
 
-	/** Faixa de pano larga para o título de uma tela, com as pontas recortadas em "V". */
+	/** Faixa de pano larga para o título de uma tela, com asas de penas douradas dos dois lados. */
 	static void faixaTitulo(GuiGraphics g, Font font, int cx, int y, String txt, int cor) {
 		final int w = font.width(txt) + 24, h = 16, x = cx - w / 2;
 		final int escura = LivroAntigo.misturar(cor, 0xFF000000, 0.4);
-		// pontas atrás, um pouco abaixo, com o recorte em "V" na ponta de fora
-		for (int k = 0; k < h; k++) {
-			final int v = (h / 2 - Math.abs(k - h / 2)) / 2;
-			g.fill(x - 12 + v, y + 3 + k, x + 4, y + 4 + k, escura);
-			g.fill(x + w - 4, y + 3 + k, x + w + 12 - v, y + 4 + k, escura);
+		// asas de penas douradas nos dois lados (07/12): três penas em leque, a de cima mais longa
+		final int[][] asa = { { 22, 3, 2 }, { 18, 5, 7 }, { 13, 6, 12 } }; // comprimento, queda, altura
+		final int[] cores = { 0xFFFFC23D, 0xFFE8A630, LivroAntigo.misturar(cor, 0xFFFFC23D, 0.35) };
+		for (int k = asa.length - 1; k >= 0; k--) {
+			pena(g, x + 3, y + asa[k][2], asa[k][0], asa[k][1], -1, cores[k], 0xFF7A4E10);
+			pena(g, x + w - 4, y + asa[k][2], asa[k][0], asa[k][1], 1, cores[k], 0xFF7A4E10);
 		}
-		chita(g, x, y, w, h, cor);
+		plumagem(g, x, y, w, h, cor);
 		g.fill(x, y, x + w, y + 1, LivroAntigo.misturar(cor, 0xFFFFFFFF, 0.25));
 		g.fill(x, y + h - 1, x + w, y + h, escura);
 		g.drawString(font, txt, cx - font.width(txt) / 2, y + 4, 0xFFFFF0D8, true);

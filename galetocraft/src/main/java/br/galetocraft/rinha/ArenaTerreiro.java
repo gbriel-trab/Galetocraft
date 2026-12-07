@@ -14,12 +14,12 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * A arena da Rinha, "Terreiro em Festa" (07/12): o combate vira um palco de quintal em festa, montado só com peças de
+ * A arena da Rinha (07/12): o combate vira uma rinha de quintal montada no mundo, só com peças de
  * exibição do Minecraft (block_display / text_display), sem mexer em nenhum bloco do mundo, e desmontado no fim.
  * <ul>
  * <li>chão de terra batida em roda, embaixo dos dois galetos (o "palco" de cada um, como nas lutas de turno);</li>
  * <li>cerca de madeira em meia-lua no fundo, aberta para a câmera;</li>
- * <li>dois mastros com lanterna e um varal de bandeirinhas de festa junina por cima da luta;</li>
+ * <li>dois mastros com lanterna e estandartes dos cantos (verde do jogador, vermelho do adversário) atrás da luta;</li>
  * <li>arquibancada de fardos de feno, do lado do galeto do jogador, onde a torcida (galinhas) senta;</li>
  * <li>números de dano e de cura saindo de cima do galeto que apanhou ou se curou.</li>
  * </ul>
@@ -32,9 +32,6 @@ final class ArenaTerreiro {
 	/** Arenas montadas agora; peça marcada de arena que não está aqui (servidor fechou no meio) é desmontada ao carregar. */
 	private static final Set<String> ATIVAS = ConcurrentHashMap.newKeySet();
 	private static int contador;
-
-	private static final String[] BANDEIRAS = { "red_wool", "yellow_wool", "orange_wool", "lime_wool", "pink_wool",
-			"green_wool", "magenta_wool" };
 
 	private final ServerLevel mundo;
 	private final String tag;
@@ -59,7 +56,7 @@ final class ArenaTerreiro {
 		this.raioCerca = raioChao + 1.1;
 		montarChao();
 		montarCerca();
-		montarBandeirinhas();
+		montarEstandartes(meu);
 		montarArquibancada(comMestre);
 	}
 
@@ -135,31 +132,34 @@ final class ArenaTerreiro {
 		}
 	}
 
-	/** Dois mastros com lanterna no fundo e um varal de bandeirinhas atrás da luta. */
-	private void montarBandeirinhas() {
+	/**
+	 * Os dois cantos da rinha (07/12): um mastro com lanterna de cada
+	 * lado, atrás da luta, com um estandarte de pano pendurado numa travessa: verde no canto do jogador, vermelho no do
+	 * adversário (as mesmas cores dos cartões da tela), ponta em losango e um emblema dourado.
+	 */
+	private void montarEstandartes(Vec3 meu) {
 		final Vec3 a = anel(raioCerca + 0.3, 52), b = anel(raioCerca + 0.3, -52);
 		final double ya = chao(a.x, a.z), yb = chao(b.x, b.z);
 		if (Double.isNaN(ya) || Double.isNaN(yb))
 			return;
-		final double alto = 3.8;
-		for (Vec3 m : new Vec3[] { new Vec3(a.x, ya, a.z), new Vec3(b.x, yb, b.z) }) {
+		final double alto = 3.8, larg = 0.8, comp = 1.45, lado = larg / Math.sqrt(2), emblema = 0.22;
+		final boolean meuNaDireita = meu.subtract(centro).dot(direita) >= 0;
+		final double yaw = Math.atan2(-direita.z, direita.x);
+		final Vec3[] mastros = { new Vec3(a.x, ya, a.z), new Vec3(b.x, yb, b.z) };
+		for (int i = 0; i < 2; i++) {
+			final Vec3 m = mastros[i];
+			final boolean naDireita = i == 0; // +52° fica à direita de quem olha
+			final String pano = naDireita == meuNaDireita ? "green_wool" : "red_wool";
 			bloco("oak_log", "", m.x, m.y, m.z, 0.24, alto, 0.24, 0, 0, true);
 			bloco("lantern", "", m.x, m.y + alto, m.z, 0.7, 0.7, 0.7, 0, 0, true);
-		}
-		// varal atrás dos galetos (1ª rodada no jogo: por cima da luta, as bandeirinhas tapavam os galetos), caindo 0,7
-		final Vec3 p0 = new Vec3(a.x, ya + alto - 0.15, a.z), p1 = new Vec3(b.x, yb + alto - 0.15, b.z);
-		final int n = 18;
-		Vec3 ant = p0;
-		for (int i = 1; i <= n; i++) {
-			final double t = i / (double) n;
-			final Vec3 p = p0.lerp(p1, t).add(0, -0.7 * 4 * t * (1 - t), 0);
-			final Vec3 meio = ant.lerp(p, 0.5);
-			final double dx = p.x - ant.x, dy = p.y - ant.y, dz = p.z - ant.z, hz = Math.hypot(dx, dz);
-			final double yaw = Math.atan2(-dz, dx), pitch = Math.atan2(dy, hz);
-			bloco("white_wool", "", meio.x, meio.y, meio.z, Math.hypot(hz, dy), 0.025, 0.025, yaw, pitch, true);
-			// bandeirinha em losango pendurada embaixo do varal
-			bloco(BANDEIRAS[i % BANDEIRAS.length], "", meio.x, meio.y - 0.36, meio.z, 0.3, 0.3, 0.02, yaw, Math.PI / 4, true);
-			ant = p;
+			// o pano fica na frente do mastro, virado para a câmera
+			final Vec3 f = m.subtract(frente.scale(0.17)), e = m.subtract(frente.scale(0.2));
+			final double topo = m.y + alto - 0.3;
+			bloco("dark_oak_planks", "", f.x, topo, f.z, larg + 0.2, 0.08, 0.08, yaw, 0, true);
+			bloco(pano, "", f.x, topo - comp, f.z, larg, comp, 0.04, yaw, 0, true);
+			bloco(pano, "", f.x, topo - comp - lado / 2, f.z, lado, lado, 0.04, yaw, Math.PI / 4, true);
+			bloco("gold_block", "", e.x, topo - 0.16, e.z, larg, 0.06, 0.02, yaw, 0, true);
+			bloco("gold_block", "", e.x, topo - comp * 0.5 - emblema / 2, e.z, emblema, emblema, 0.02, yaw, Math.PI / 4, true);
 		}
 	}
 

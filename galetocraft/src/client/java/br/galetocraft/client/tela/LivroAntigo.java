@@ -62,8 +62,8 @@ final class LivroAntigo {
 	/** Fita marcadora: tecido colorido com a ponta em "V". */
 	static void fita(GuiGraphics g, Font font, int x, int y, int w, int comp, int cor, String txt, boolean ativa) {
 		final int escura = misturar(cor, 0xFF000000, 0.35);
-		// fita de chita (07/12): o tecido florido da festa junina
-		Terreiro.chita(g, x, y, w, comp, cor);
+		// fita de plumagem (07/12): penas sobrepostas, a marca visual do mod
+		Terreiro.plumagem(g, x, y, w, comp, cor);
 		g.fill(x, y, x + 1, y + comp, escura);
 		g.fill(x + w - 1, y, x + w, y + comp, escura);
 		for (int k = 0; k < 4; k++) {
@@ -73,27 +73,12 @@ final class LivroAntigo {
 		g.drawString(font, txt, x + 6, y + comp - 10, ativa ? 0xFFFFF0C8 : 0xFFE6CFA8, true);
 	}
 
-	/**
-	 * Filete de enfeite da página: um varalzinho de bandeirinhas impresso a tinta (07/12, no lugar do ─── ◆ ───), a
-	 * marca da festa de terreiro em todos os livros.
-	 */
+	/** Filete de enfeite da página: dois traços de tinta e uma pena de escrever deitada no meio (07/12). */
 	static void ornamento(GuiGraphics g, int x, int y, int w) {
-		final int[] cores = { TINTA_VERMELHA, TINTA_VERDE, 0xFFA8741A, SEPIA };
-		final int x1 = x + 4, x2 = x + w - 4, larg = x2 - x1;
-		if (larg < 10)
-			return;
-		int k = 0;
-		for (int px = x1; px < x2; px++) {
-			final double t = (px - x1) / (double) larg;
-			final int cy = y - 2 + (int) Math.round(2 * 4 * t * (1 - t));
-			g.fill(px, cy, px + 1, cy + 1, SEPIA);
-			if ((px - x1) % 9 == 4 && px + 4 < x2) {
-				final int cor = cores[k++ % cores.length];
-				g.fill(px - 2, cy + 1, px + 3, cy + 2, cor);
-				g.fill(px - 1, cy + 2, px + 2, cy + 3, cor);
-				g.fill(px, cy + 3, px + 1, cy + 4, cor);
-			}
-		}
+		final int c = x + w / 2;
+		g.fill(x + 4, y, c - 10, y + 1, SEPIA);
+		g.fill(c + 10, y, x + w - 4, y + 1, SEPIA);
+		Terreiro.pena(g, c - 8, y, 16, 1, 1, SEPIA_CLARA, SEPIA);
 	}
 
 	/** "— n —" no pé da página. */

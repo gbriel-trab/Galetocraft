@@ -694,7 +694,7 @@ public class TelaRinha extends TelaBase {
 	/** Flâmula de pano com o texto em letra inteira. */
 	private void flamula(GuiGraphics g, int x, int y, int w, int h, int cor, String txt) {
 		final int escura = misturar(cor, 0xFF000000, 0.4);
-		Terreiro.chita(g, x, y, w, h, cor);
+		Terreiro.plumagem(g, x, y, w, h, cor);
 		g.fill(x, y, x + w, y + 1, misturar(cor, 0xFFFFFFFF, 0.25));
 		g.fill(x, y + h - 1, x + w, y + h, escura);
 		g.fill(x, y, x + 1, y + h, escura);

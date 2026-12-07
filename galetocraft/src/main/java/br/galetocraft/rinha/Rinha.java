@@ -173,7 +173,7 @@ final class Rinha {
 		this.torcidaMinha = Torcida.de(jogador);
 		this.torcidaAdv = treino != null ? new Torcida(0) : null;
 		// a plateia chega junto: a sua no flanco direito da rinha (à vista da câmera), a do Mestre atrás da luta
-		// a arena "Terreiro em Festa" (chão de terra, cerca, bandeirinhas, arquibancada de feno) e a torcida sentada nela
+		// a arena do terreiro (chão de terra, cerca, estandartes dos cantos, arquibancada de feno) e a torcida sentada nela
 		this.arena = new ArenaTerreiro(mundo, posJogador, entMeu.position(), entAdv.position(), treino != null);
 		final Vec3 meioDaRoda = entMeu.position().lerp(entAdv.position(), 0.5);
 		this.plateiaMinha = new Plateia(mundo, meioDaRoda, arena.assentos(true));
