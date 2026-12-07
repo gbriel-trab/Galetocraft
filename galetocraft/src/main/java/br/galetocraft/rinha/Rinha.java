@@ -144,6 +144,11 @@ final class Rinha {
 	private final java.util.Set<String> usadosMeu = new java.util.HashSet<>(), usadosAdv = new java.util.HashSet<>();
 	/** O jogador pediu para embalar o golpe desta rodada (só vale com a torcida cheia). */
 	private boolean embaloPedido;
+	/** A arena da Rinha (peças de exibição, desmontada no fim). */
+	private final ArenaTerreiro arena;
+	/** Carimbo de impacto para a tela ("SUPER EFICAZ!", "NOCAUTE!"...), com id para aparecer uma vez. */
+	private JsonObject impacto;
+	private int impactoId, ultimoNumero;
 	/** A torcida no mundo: galinhas em volta da rinha (a do Mestre só no treino). */
 	private final Plateia plateiaMinha, plateiaAdv;
 	/** Os últimos ganhos de torcida, para a tela mostrar flutuando ("+15 golpe inédito"). */
@@ -168,8 +173,11 @@ final class Rinha {
 		this.torcidaMinha = Torcida.de(jogador);
 		this.torcidaAdv = treino != null ? new Torcida(0) : null;
 		// a plateia chega junto: a sua no flanco direito da rinha (à vista da câmera), a do Mestre atrás da luta
-		this.plateiaMinha = new Plateia(mundo, posJogador, entMeu.position(), entAdv.position(), true);
-		this.plateiaAdv = treino != null ? new Plateia(mundo, posJogador, entAdv.position(), entMeu.position(), false) : null;
+		// a arena "Terreiro em Festa" (chão de terra, cerca, bandeirinhas, arquibancada de feno) e a torcida sentada nela
+		this.arena = new ArenaTerreiro(mundo, posJogador, entMeu.position(), entAdv.position(), treino != null);
+		final Vec3 meioDaRoda = entMeu.position().lerp(entAdv.position(), 0.5);
+		this.plateiaMinha = new Plateia(mundo, meioDaRoda, arena.assentos(true));
+		this.plateiaAdv = treino != null ? new Plateia(mundo, meioDaRoda, arena.assentos(false)) : null;
 		plateiaMinha.ajustar(torcidaMinha.valor());
 		if (torcidaMinha.acesa())
 			plateiaMinha.festa(true);
@@ -227,6 +235,7 @@ final class Rinha {
 	/** Chamado a cada tick do servidor. */
 	void tick() {
 		animarInvestida();
+		arena.tick();
 		plateiaMinha.tick();
 		if (plateiaAdv != null)
 			plateiaAdv.tick();
@@ -239,6 +248,7 @@ final class Rinha {
 			return;
 		if (p.efeito() != null)
 			p.efeito().run();
+		numeroNoMundo(p.estado());
 		if (!encerrada && p.estado() != null && jogador.connection != null)
 			ServerPlayNetworking.send(jogador, new RedeRinha.Estado(p.estado().toString()));
 		esperaAtual = acelerado ? Math.min(p.espera(), RITMO_ACELERADO) : p.espera();
@@ -421,6 +431,7 @@ final class Rinha {
 			return false;
 		final Combatente caido = adv;
 		final GaloEntity e = entAdv;
+		carimbo("NOCAUTE!", 0xFF4A3A);
 		passo(nomeLado(caido, false) + " não pode mais lutar!", () -> particulas(e, ParticleTypes.POOF, 16), DESMAIO);
 		caido.sairDeCampo();
 		confinadoAdv = 0; // a troca obrigatória encerra o Pátio Sem Saída
@@ -443,6 +454,7 @@ final class Rinha {
 			return true;
 		final Combatente caido = meu();
 		final GaloEntity e = entMeu;
+		carimbo("NOCAUTE!", 0xFF4A3A);
 		passo(caido.nome() + " não pode mais lutar!", () -> particulas(e, ParticleTypes.POOF, 16), DESMAIO);
 		if (meus.stream().anyMatch(Combatente::vivo)) {
 			trocaObrigatoria = true;
@@ -994,6 +1006,7 @@ final class Rinha {
 			}
 			atk.embalado = true;
 			final Plateia pl = plateia(atkMeu);
+			carimbo("EMBALO!", 0xFFD54A);
 			passo("EMBALO! A torcida empurra " + nomeLado(atk, atkMeu) + "!", () -> {
 				particulas(ent(atkMeu), ParticleTypes.FIREWORK, 30);
 				som(ent(atkMeu), SoundEvents.FIREWORK_ROCKET_BLAST, 1.0f);
@@ -1321,6 +1334,7 @@ final class Rinha {
 			if (!semEsquiva && !esquivou && "cocorion".equals(def.id()) && rnd.nextDouble() < Regras.DANCARINO_ESQUIVA)
 				esquivou = true;
 			if (esquivou) {
+				carimbo("ESQUIVOU!", 0xF0E6CC);
 				passo(alvo + " se esquivou!", () -> {
 					voltarInvestida();
 					particulas(ent(!atkMeu), ParticleTypes.CLOUD, 8);
@@ -1479,6 +1493,10 @@ final class Rinha {
 
 			final String eficacia = h > 0 ? (multiplo ? (h + 1) + "º acerto!" : "Golpe duplo!")
 					: mult >= 2 ? "É super eficaz!" : mult <= 0.5 ? "Não é muito eficaz..." : null;
+			if (h == 0 && mult >= 2)
+				carimbo("SUPER EFICAZ!", 0xFFC83A);
+			else if (h > 0)
+				carimbo(multiplo ? (h + 1) + "º ACERTO!" : "GOLPE DUPLO!", 0xFFE07A);
 			final Elemento el = g.elemento();
 			// o impacto: barra de vida, número de dano, piscar, partículas e som juntos, no pico do bote
 			passo((eficacia != null ? eficacia + " " : "") + alvo + " perdeu " + final_ + " de Vigor"
@@ -1739,6 +1757,7 @@ final class Rinha {
 
 	private void vitoria() {
 		final GaloEntity caiu = entAdv;
+		carimbo("VITÓRIA!", 0xFFD54A);
 		passo(treino == null ? "O " + adv.nome() + " indomado foi derrotado!" : "Você venceu o treino de " + treino.mestre.nome() + "!", () -> {
 			particulas(caiu, ParticleTypes.POOF, 24);
 			caiu.discard();
@@ -1824,6 +1843,7 @@ final class Rinha {
 			else
 				entAdv.definirEmRinha(false);
 		}
+		arena.remover();
 		plateiaMinha.remover();
 		if (plateiaAdv != null)
 			plateiaAdv.remover();
@@ -1839,6 +1859,29 @@ final class Rinha {
 
 	boolean finalizando() {
 		return finalizando;
+	}
+
+	/** Carimbo de impacto na tela, no próximo passo da linha do tempo ("SUPER EFICAZ!", "NOCAUTE!", "EMBALO!"). */
+	private void carimbo(String texto, int cor) {
+		impacto = new JsonObject();
+		impacto.addProperty("id", ++impactoId);
+		impacto.addProperty("texto", texto);
+		impacto.addProperty("cor", cor);
+	}
+
+	/** Quando o passo com um dano ou cura novo toca, o número sai de cima do galeto, no mundo. */
+	private void numeroNoMundo(JsonObject estado) {
+		if (estado == null || !estado.has("evento"))
+			return;
+		final JsonObject ev = estado.getAsJsonObject("evento");
+		final int id = ev.get("id").getAsInt();
+		if (id <= ultimoNumero)
+			return;
+		ultimoNumero = id;
+		final boolean cura = "cura".equals(ev.get("tipo").getAsString());
+		final int valor = ev.get("valor").getAsInt();
+		if (valor > 0)
+			arena.numero(ent("meu".equals(ev.get("lado").getAsString())), (cura ? "+" : "-") + valor, cura ? 0x5DDC5A : 0xFF4A3A);
 	}
 
 	private void evento(boolean meuLado, int valor, String tipo) {
@@ -1987,6 +2030,8 @@ final class Rinha {
 		if (torcidaAdv != null)
 			o.add("torcidaAdv", torcidaJson(torcidaAdv));
 		o.add("torcidaEventos", eventosTorcida.deepCopy());
+		if (impacto != null)
+			o.add("impacto", impacto.deepCopy());
 		if (ultimoEvento != null)
 			o.add("evento", ultimoEvento.deepCopy());
 

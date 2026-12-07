@@ -63,7 +63,12 @@ public final class GerenciadorRinhas {
 		});
 		// galinhas da Torcida que sobraram de uma Rinha interrompida (servidor fechado no meio) vão embora
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents.ENTITY_LOAD.register((e, mundo) -> {
-			if (e.getTags().contains(Plateia.MARCA) && !Plateia.ativa(e.getUUID()))
+			if (e.getTags().contains(ArenaTerreiro.MARCA) && !ArenaTerreiro.ativa(e))
+				mundo.getServer().execute(() -> {
+					if (e.isAlive() && !ArenaTerreiro.ativa(e))
+						e.discard();
+				});
+			else if (e.getTags().contains(Plateia.MARCA) && !Plateia.ativa(e.getUUID()))
 				mundo.getServer().execute(() -> {
 					if (e.isAlive() && !Plateia.ativa(e.getUUID()))
 						e.discard();

@@ -98,6 +98,13 @@ public class TelaRinha extends TelaBase {
 
 	private record Flutuante(String texto, int cor, boolean meu, long inicio) {}
 
+	/** A Rinha abriu agora: faixa "VS" de apresentação (07/12). */
+	private final long abertura = System.currentTimeMillis();
+	/** Carimbo de impacto na tela, em estilo de cordel (xilogravura em duas cores). */
+	private String carimboTexto;
+	private int carimboCor, ultimoCarimbo;
+	private long carimboInicio;
+
 	/** Ganho da Torcida subindo da barra ("+15 golpe inédito"). */
 	private record FlutTorcida(String texto, int cor, long inicio) {}
 
@@ -135,14 +142,24 @@ public class TelaRinha extends TelaBase {
 				ultimoEvento = id;
 				final boolean meu = "meu".equals(ev.get("lado").getAsString());
 				final boolean cura = "cura".equals(ev.get("tipo").getAsString());
-				flutuantes.add(new Flutuante((cura ? "+" : "−") + ev.get("valor").getAsInt(), cura ? VERDE : VERMELHO, meu,
-						System.currentTimeMillis()));
+				// desde 07/12 o número sai de cima do galeto, no mundo (ArenaTerreiro); aqui fica o tremor do cartão
 				if (!cura) {
 					if (meu)
 						tremerMeuAte = System.currentTimeMillis() + 280;
 					else
 						tremerAdvAte = System.currentTimeMillis() + 280;
 				}
+			}
+		}
+		// carimbo de impacto ("SUPER EFICAZ!", "NOCAUTE!", "EMBALO!", "VITÓRIA!")
+		if (novo.has("impacto")) {
+			final JsonObject im = novo.getAsJsonObject("impacto");
+			final int id = im.get("id").getAsInt();
+			if (id > ultimoCarimbo) {
+				ultimoCarimbo = id;
+				carimboTexto = im.get("texto").getAsString();
+				carimboCor = im.get("cor").getAsInt();
+				carimboInicio = System.currentTimeMillis();
 			}
 		}
 		// Torcida: cada ganho sobe flutuando da barra ("+15 golpe inédito"); ao encher, a barra faz festa
@@ -387,10 +404,100 @@ public class TelaRinha extends TelaBase {
 			painelTorcida(g, vaoX + Math.max(0, (vaoW - 128) / 2), yMeu, Math.min(128, vaoW), mx, my);
 		painelInferior(g, mx, my);
 		desenharFlutuantes(g);
+		carimboImpacto(g);
 		if (aba != null)
 			detalhes.janelaDetalhes(g, mx, my);
-		if (boasVindas)
+		if (boasVindas && System.currentTimeMillis() - abertura > 1900)
 			cartaoBoasVindas(g, mx, my);
+		faixaVS(g);
+	}
+
+	/** Texto em letra inteira com contorno escuro (cordel): escala inteira para continuar nítido. */
+	private void textoImpresso(GuiGraphics g, String s, int x, int y, int cor, int sombra, int contorno, int escala) {
+		g.pose().pushMatrix();
+		g.pose().translate(x, y);
+		g.pose().scale(escala, escala);
+		for (int[] d : new int[][] { { -1, 0 }, { 1, 0 }, { 0, -1 }, { 0, 1 } })
+			g.drawString(font, s, d[0], d[1], contorno, false);
+		if (sombra != 0)
+			g.drawString(font, s, 1, 1, sombra, false);
+		g.drawString(font, s, 0, 0, cor, false);
+		g.pose().popMatrix();
+	}
+
+	/**
+	 * Faixa de apresentação "VS" na abertura da Rinha (como nos jogos de luta): uma faixa de cordel atravessa a tela, o
+	 * seu galeto entra pela esquerda e o adversário pela direita, com os retratos e os nomes; some em ~2 s.
+	 */
+	private void faixaVS(GuiGraphics g) {
+		final long t = System.currentTimeMillis() - abertura;
+		if (t > 1900 || estado == null || !estado.has("meu") || !estado.has("adv"))
+			return;
+		final float entra = Math.min(1f, t / 280f);
+		final float sai = t > 1550 ? Math.max(0f, 1 - (t - 1550) / 350f) : 1f;
+		final int alfa = (int) (240 * sai);
+		g.fill(0, 0, width, height, comAlfa(0xFF140A05, (int) (120 * sai)));
+		final int h = 80, y = height / 2 - h / 2 - 16, meio = width / 2;
+		final int desl = (int) ((1 - entra) * (meio + 20));
+		// a faixa: tinta escura do seu lado, vermelho-crista do lado do adversário, filetes creme duplos (capa de cordel)
+		g.fill(-desl, y, meio - desl, y + h, comAlfa(0xFF2B1B13, alfa));
+		g.fill(meio + desl, y, width + desl, y + h, comAlfa(0xFF6E1A14, alfa));
+		for (int k : new int[] { 2, 5, h - 6, h - 3 })
+			g.fill(0, y + k, width, y + k + 1, comAlfa(0xFFF0DFB6, alfa));
+		if (sai < 0.6f)
+			return;
+		final JsonObject meu = estado.getAsJsonObject("meu"), adv = estado.getAsJsonObject("adv");
+		final int r = h - 18, ry = y + 9;
+		final int xm = meio - 34 - r - desl, xa = meio + 34 + desl;
+		for (int[] q : new int[][] { { xm, 0 }, { xa, 1 } }) {
+			g.fill(q[0] - 2, ry - 2, q[0] + r + 2, ry + r + 2, 0xFFF0DFB6);
+			g.fill(q[0], ry, q[0] + r, ry + r, 0xFF1A0E07);
+		}
+		retrato(g, meu.get("especie").getAsString(), xm + 2, ry + 2, xm + r - 2, ry + r - 2, width + 400, ry + 10);
+		retrato(g, adv.get("especie").getAsString(), xa + 2, ry + 2, xa + r - 2, ry + r - 2, -400, ry + 10);
+		final String nm = meu.get("nome").getAsString(), na = adv.get("nome").getAsString();
+		textoImpresso(g, nm, xm - 8 - font.width(nm) * 2, y + h / 2 - 8, 0xFFF0DFB6, 0, 0xFF1A0E07, 2);
+		textoImpresso(g, na, xa + r + 8, y + h / 2 - 8, 0xFFF0DFB6, 0, 0xFF1A0E07, 2);
+		// "VS" no meio, em dourado com sombra vermelha deslocada (impressão em duas cores)
+		final int esc = t < 380 ? 5 : 4;
+		textoImpresso(g, "VS", meio - font.width("VS") * esc / 2, y + h / 2 - 4 * esc, 0xFFFFD54A, 0xFFB0281E, 0xFF1A0E07, esc);
+	}
+
+	/**
+	 * Carimbo de impacto ("SUPER EFICAZ!", "NOCAUTE!", "EMBALO!", "VITÓRIA!"): um papel creme carimbado torto sobre a
+	 * luta, com a palavra em tinta escura e a cor do momento deslocada por baixo (xilogravura de cordel em duas cores),
+	 * que entra grande, assenta e some em ~1 s.
+	 */
+	private void carimboImpacto(GuiGraphics g) {
+		if (carimboTexto == null)
+			return;
+		final long t = System.currentTimeMillis() - carimboInicio;
+		if (t > 1100) {
+			carimboTexto = null;
+			return;
+		}
+		final int alfa = t > 850 ? (int) (255 * Math.max(0, 1 - (t - 850) / 250f)) : 255;
+		if (alfa < 10)
+			return;
+		final int esc = t < 120 ? 4 : 3;
+		final int tw = font.width(carimboTexto) * esc, th = 8 * esc;
+		final int pw = tw + 20, ph = th + 14;
+		g.pose().pushMatrix();
+		g.pose().translate(width / 2f, height * 0.37f);
+		g.pose().rotate((float) Math.toRadians(-5));
+		g.fill(-pw / 2 + 3, -ph / 2 + 3, pw / 2 + 3, ph / 2 + 3, comAlfa(0xFF1A0E07, alfa / 2));
+		g.fill(-pw / 2, -ph / 2, pw / 2, ph / 2, comAlfa(0xFFF0DFB6, alfa));
+		g.renderOutline(-pw / 2, -ph / 2, pw, ph, comAlfa(0xFF1A0E07, alfa));
+		g.renderOutline(-pw / 2 + 3, -ph / 2 + 3, pw - 6, ph - 6, comAlfa(0xFF1A0E07, alfa));
+		g.pose().popMatrix();
+		g.pose().pushMatrix();
+		g.pose().translate(width / 2f, height * 0.37f);
+		g.pose().rotate((float) Math.toRadians(-5));
+		g.pose().translate(-tw / 2f, -th / 2f);
+		g.pose().scale(esc, esc);
+		g.drawString(font, carimboTexto, 1, 1, comAlfa(0xFF000000 | carimboCor, alfa), false);
+		g.drawString(font, carimboTexto, 0, 0, comAlfa(0xFF1A0E07, alfa), false);
+		g.pose().popMatrix();
 	}
 
 	private void animarBarras(JsonObject meu, JsonObject adv) {

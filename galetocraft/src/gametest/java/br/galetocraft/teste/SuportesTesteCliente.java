@@ -225,11 +225,13 @@ public class SuportesTesteCliente implements FabricClientGameTest {
 		servidor.runCommand("summon galetocraft:pirococo 0 -60 4 {Rotation:[180f,0f],NoAI:1b}");
 		contexto.waitTicks(20);
 		contexto.getInput().pressKey(br.galetocraft.client.GaletocraftClient.TECLA_LANCAR);
-		contexto.waitTicks(25);
+		contexto.waitTicks(14);
 		if (tela(contexto) == null) {
 			log("torcida: a tela da Rinha NÃO abriu");
 			return;
 		}
+		contexto.takeScreenshot("torcida_0a_vs");
+		contexto.waitTicks(36);
 		contexto.takeScreenshot("torcida_0_boas_vindas");
 		contexto.runOnClient(mc -> ((TelaRinha) mc.screen).fecharBoasVindas());
 		esperarVez(contexto);

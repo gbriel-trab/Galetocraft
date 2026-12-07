@@ -10,7 +10,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -41,28 +40,14 @@ final class Plateia {
 	private boolean emFesta;
 
 	/**
-	 * @param jogador do galista é a câmera; a torcida dele fica no flanco direito da rinha (a câmera vira 28° para a
-	 *                direita, então ali é o gramado livre no meio da tela, atrás do galeto do jogador); a do Mestre, atrás
-	 *                da rinha. Primeira medição no jogo (03/12): atrás da luta, as galinhas sumiam atrás dos galetos.
-	 * @param doJogador true para a torcida do jogador, false para a do Mestre
+	 * @param centro   o meio da roda (para onde a torcida olha)
+	 * @param assentos os lugares em cima dos fardos da arquibancada ({@link ArenaTerreiro#assentos}); a fileira da
+	 *                 frente primeiro. As galinhas ficam sem gravidade, sentadas no feno (peças de exibição não seguram).
 	 */
-	Plateia(ServerLevel mundo, Vec3 jogador, Vec3 meu, Vec3 outro, boolean doJogador) {
+	Plateia(ServerLevel mundo, Vec3 centro, List<Vec3> assentos) {
 		this.mundo = mundo;
-		this.centro = meu.lerp(outro, 0.5);
-		Vec3 f = new Vec3(centro.x - jogador.x, 0, centro.z - jogador.z);
-		f = f.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : f.normalize();
-		// direita de quem olha para a rinha (olhando para o norte, a direita é o leste)
-		final Vec3 direita = new Vec3(-f.z, 0, f.x);
-		for (int k = 0; k < MAXIMO; k++) {
-			// 2 fileiras de 4: a da frente enche primeiro
-			final int col = k % 4, fila = k / 4;
-			final Vec3 v = doJogador
-					? centro.add(direita.scale(4.0 + 0.8 * col + 0.3 * fila)).add(f.scale(0.3 + 1.0 * fila))
-					: centro.add(f.scale(3.2 + 0.9 * fila)).add(direita.scale(-1.2 - 0.8 * col));
-			final int y = mundo.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(v.x), (int) Math.floor(v.z));
-			if (Math.abs(y - centro.y) <= 3)
-				lugares.add(new Vec3(v.x, y, v.z));
-		}
+		this.centro = centro;
+		lugares.addAll(assentos);
 	}
 
 	/** Quantas galinhas para este valor da torcida (2 vazia, 8 cheia). */
@@ -79,6 +64,7 @@ final class Plateia {
 			if (g == null)
 				return;
 			g.setNoAi(true);
+			g.setNoGravity(true);
 			g.setInvulnerable(true);
 			g.setSilent(true);
 			g.setPersistenceRequired();
