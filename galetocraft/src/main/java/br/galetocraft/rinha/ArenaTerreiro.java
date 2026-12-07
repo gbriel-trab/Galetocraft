@@ -34,7 +34,7 @@ final class ArenaTerreiro {
 	private static int contador;
 
 	private static final String[] BANDEIRAS = { "red_wool", "yellow_wool", "orange_wool", "lime_wool", "pink_wool",
-			"white_wool", "magenta_wool" };
+			"green_wool", "magenta_wool" };
 
 	private final ServerLevel mundo;
 	private final String tag;
@@ -132,24 +132,24 @@ final class ArenaTerreiro {
 		}
 	}
 
-	/** Dois mastros com lanterna nos cantos de trás e um varal de bandeirinhas por cima da luta. */
+	/** Dois mastros com lanterna no fundo e um varal de bandeirinhas atrás da luta. */
 	private void montarBandeirinhas() {
-		final Vec3 a = anel(raioCerca + 0.3, 72), b = anel(raioCerca + 0.3, -72);
+		final Vec3 a = anel(raioCerca + 0.3, 52), b = anel(raioCerca + 0.3, -52);
 		final double ya = chao(a.x, a.z), yb = chao(b.x, b.z);
 		if (Double.isNaN(ya) || Double.isNaN(yb))
 			return;
-		final double alto = 3.4;
+		final double alto = 3.8;
 		for (Vec3 m : new Vec3[] { new Vec3(a.x, ya, a.z), new Vec3(b.x, yb, b.z) }) {
 			bloco("oak_log", "", m.x, m.y, m.z, 0.24, alto, 0.24, 0, 0, true);
 			bloco("lantern", "", m.x, m.y + alto, m.z, 0.7, 0.7, 0.7, 0, 0, true);
 		}
-		// varal: parábola caindo 0,9 no meio, em 18 trechos; uma bandeirinha a cada trecho
+		// varal atrás dos galetos (1ª rodada no jogo: por cima da luta, as bandeirinhas tapavam os galetos), caindo 0,7
 		final Vec3 p0 = new Vec3(a.x, ya + alto - 0.15, a.z), p1 = new Vec3(b.x, yb + alto - 0.15, b.z);
 		final int n = 18;
 		Vec3 ant = p0;
 		for (int i = 1; i <= n; i++) {
 			final double t = i / (double) n;
-			final Vec3 p = p0.lerp(p1, t).add(0, -0.9 * 4 * t * (1 - t), 0);
+			final Vec3 p = p0.lerp(p1, t).add(0, -0.7 * 4 * t * (1 - t), 0);
 			final Vec3 meio = ant.lerp(p, 0.5);
 			final double dx = p.x - ant.x, dy = p.y - ant.y, dz = p.z - ant.z, hz = Math.hypot(dx, dz);
 			final double yaw = Math.atan2(-dz, dx), pitch = Math.atan2(dy, hz);
