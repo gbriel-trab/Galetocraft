@@ -9,6 +9,9 @@ A divisão de trabalho daqui para a frente: **o GPT Astra faz os modelos 3D** se
 [contrato de rig](CONTRATO_RIG.md), e **as animações são geradas e afinadas** com a ferramenta de
 `ferramentas/animacao/`, no padrão descrito aqui.
 
+Os efeitos elementais (fogo, raio, água, impactos, estados) estão no
+[estudo de efeitos](ESTUDO_EFEITOS_ELEMENTAIS.md).
+
 ---
 
 ## 1. A arquitetura do Cobblemon

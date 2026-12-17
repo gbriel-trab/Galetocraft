@@ -145,6 +145,27 @@ os do contrato.
   Nunca ponha em `_lod` uma peça que precisa animar sozinha.
 - Ossos `_brilho` e `_lod` acompanham o pai e não recebem animação própria.
 
+### 7.1 Pontos de efeito
+
+Os efeitos elementais (fogo saindo do bico, raio, impacto, chama na crista) nascem em **pontos nomeados** que
+acompanham a animação — ver o [estudo de efeitos](ESTUDO_EFEITOS_ELEMENTAIS.md). Cada ponto é um **osso vazio**
+(sem cubos, rotação zero) com o **pivô exatamente no lugar**, filho da peça que o carrega:
+
+| Osso | Filho de | Pivô em | Para quê |
+|---|---|---|---|
+| `ponto_boca` | `cabeca` | dentro do bico, na dobra (entre `bico_sup` e `bico_inf`) | sopro, raio, canto |
+| `ponto_bico` | `bico_sup` | na ponta do bico | impacto da bicada |
+| `ponto_alvo` | `corpo` | à frente do peito, a meia altura do corpo | onde o inimigo acerta |
+| `ponto_centro` | `corpo` | no centro do corpo | queimado, veneno, aura |
+| `ponto_topo` | `cabeca` | no alto da cabeça (acima da crista) | sono, confusão |
+| `ponto_crista` | `crista` | no topo da crista | chama ou brilho da crista |
+| `ponto_asa_e` / `ponto_asa_d` | `asa_e3` / `asa_d3` | na ponta da asa | vento, penas |
+| `ponto_cauda` | último segmento da cauda | na ponta da cauda | rastro, chama da cauda |
+| `ponto_pe_e` / `ponto_pe_d` | `pe_e` / `pe_d` | embaixo da sola, no centro | poeira, esporão, pegada |
+
+Se faltar `ponto_alvo`, `ponto_centro` ou `ponto_topo`, o jogo calcula pela caixa de colisão; os outros não têm
+reserva. Pontos extras para peças especiais (chifres, gemas, tochas) seguem o mesmo padrão: `ponto_<nome>`.
+
 ---
 
 ## 8. Regras de modelagem que afetam a animação
@@ -178,6 +199,9 @@ golpe físico: esporão (bicada | esporão — galo de briga salta e chuta)
 jeito de andar: passo (passo | saltitar — aves pequenas e rápidas)
 penas/cadeias compridas: muito (pouco | normal | muito — quanto ondulam)
 brilha: crista e cauda
+elemento: fogo       (define o conjunto de efeitos: fogo, água, elétrico, gelo, planta, veneno, psíquico,
+                      fantasma, dragão, fada, sombrio, lutador, pedra, terra, voador, aço, inseto, normal)
+efeito de ambiente: crista em chamas o tempo todo; brasas caindo ao correr
 observações: a crista é uma chama, tem de tremular mesmo parado
 ```
 
@@ -196,6 +220,7 @@ observações: a crista é uma chama, tem de tremular mesmo parado
 - [ ] rotação de repouso **zero** nos ossos que animam (inclinação nos cubos)
 - [ ] sufixos `_e` = esquerda da criatura = x > 0 no arquivo
 - [ ] peças que brilham em `_brilho`; detalhes miúdos em `_lod1/2/3`
+- [ ] pontos de efeito `ponto_*` (ossos vazios, pivô no lugar): no mínimo `ponto_boca`, `ponto_bico`, `ponto_alvo`, `ponto_pe_e/d`
 - [ ] pose neutra: em pé, asas e bico fechados, olhos abertos
 - [ ] ficha da espécie
 

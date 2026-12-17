@@ -959,6 +959,69 @@
      ]
     },
     {
+     "name": "ponto_boca",
+     "pivot": [
+      0,
+      22,
+      -8.5
+     ],
+     "parent": "cabeca"
+    },
+    {
+     "name": "ponto_bico",
+     "pivot": [
+      0,
+      22.2,
+      -10.5
+     ],
+     "parent": "bico_sup"
+    },
+    {
+     "name": "ponto_alvo",
+     "pivot": [
+      0,
+      13,
+      -5.5
+     ],
+     "parent": "corpo"
+    },
+    {
+     "name": "ponto_centro",
+     "pivot": [
+      0,
+      13,
+      0.5
+     ],
+     "parent": "corpo"
+    },
+    {
+     "name": "ponto_topo",
+     "pivot": [
+      0,
+      28.5,
+      -5
+     ],
+     "parent": "cabeca"
+    },
+    {
+     "name": "ponto_crista",
+     "pivot": [
+      0,
+      28,
+      -5
+     ],
+     "parent": "crista"
+    },
+    {
+     "name": "ponto_cauda",
+     "pivot": [
+      0,
+      27,
+      14
+     ],
+     "parent": "cauda_3"
+    },
+    {
      "name": "olho_e",
      "pivot": [
       2.5,
@@ -1639,6 +1702,24 @@
      ]
     },
     {
+     "name": "ponto_asa_e",
+     "pivot": [
+      4.5,
+      10.5,
+      9
+     ],
+     "parent": "asa_e3"
+    },
+    {
+     "name": "ponto_pe_e",
+     "pivot": [
+      2,
+      0,
+      -1
+     ],
+     "parent": "pe_e"
+    },
+    {
      "name": "olho_d",
      "pivot": [
       -2.5,
@@ -2317,6 +2398,24 @@
        }
       }
      ]
+    },
+    {
+     "name": "ponto_asa_d",
+     "pivot": [
+      -4.5,
+      10.5,
+      9
+     ],
+     "parent": "asa_d3"
+    },
+    {
+     "name": "ponto_pe_d",
+     "pivot": [
+      -2,
+      0,
+      -1
+     ],
+     "parent": "pe_d"
     }
    ]
   }

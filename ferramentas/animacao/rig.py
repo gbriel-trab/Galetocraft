@@ -23,7 +23,7 @@ SINONIMOS = {
 
 PADROES_ANIMAVEIS = [r"perna_[de]", r"perna_[ft][de]", r"tarso_[de]", r"(pe|pata)_[de]", r"asa_[de][23]?", r"palpebra_[de]",
                      r"olho_[de]", r"orelha_[de]", r"talisma_[de]", r"manto_[de]", r"guelra_[de]_\d+", r"asa_inseto.*",
-                     r"raiz", r"cabeca_ia", r"dedos_[de]"]
+                     r"raiz", r"cabeca_ia", r"dedos_[de]", r"ponto_.+"]
 
 def animavel(nome):
     """O gerador pode animar este osso? (um otimizador de modelo não pode fundi-lo com o pai)."""
@@ -37,7 +37,7 @@ class Rig:
         self.ossos, _ = bedrock.carregar_geo(geo)
         self.filhos = {}
         for n, o in self.ossos.items(): self.filhos.setdefault(o["pai"], []).append(n)
-        nomes = set(self.ossos)
+        nomes = list(self.ossos)          # ordem do arquivo: a saída do gerador fica sempre igual
         self.papel = {}
         for papel, sins in SINONIMOS.items():
             for s in sins:

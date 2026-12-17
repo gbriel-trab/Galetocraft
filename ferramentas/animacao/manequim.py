@@ -55,6 +55,14 @@ def montar():
         osso("cauda_1", "cauda", (0, 21, 8), [cubo((-0.5, 21, 7), (1, 4, 3), "pena")]),
         osso("cauda_2", "cauda_1", (0, 25, 9), [cubo((-0.5, 25, 8.5), (1, 3, 3), "pena")]),
         osso("cauda_3", "cauda_2", (0, 27.5, 10.5), [cubo((-0.5, 26, 11), (1, 2, 3), "pena")]),
+        # pontos de efeito: ossos vazios com o pivô no lugar exato, filhos da peça que os carrega (acompanham a animação)
+        osso("ponto_boca", "cabeca", (0, 22, -8.5)),           # dentro do bico, na dobra: sopro, raio, canto
+        osso("ponto_bico", "bico_sup", (0, 22.2, -10.5)),      # ponta do bico: impacto da bicada
+        osso("ponto_alvo", "corpo", (0, 13, -5.5)),            # à frente do peito, meia altura: onde o inimigo acerta
+        osso("ponto_centro", "corpo", (0, 13, 0.5)),           # centro do corpo: estados, aura
+        osso("ponto_topo", "cabeca", (0, 28.5, -5)),           # acima da crista: sono, confusão
+        osso("ponto_crista", "crista", (0, 28, -5)),           # topo da crista
+        osso("ponto_cauda", "cauda_3", (0, 27, 14)),           # ponta da cauda
     ]
     for lado, s in (("e", 1), ("d", -1)):
         X = lambda x0, w: x0 if s > 0 else espelho(x0, w)     # origem x de um cubo
@@ -72,6 +80,8 @@ def montar():
             osso(f"perna_{lado}", "raiz", (P(2), 10, 0), [cubo((X(1.5, 1), 4, -0.5), (1, 6, 1), "perna")]),
             osso(f"tarso_{lado}", f"perna_{lado}", (P(2), 4, 0), [cubo((X(1.6, 0.8), 1, -0.4), (0.8, 3, 0.8), "tarso")]),
             osso(f"pe_{lado}", f"tarso_{lado}", (P(2), 1, 0), [cubo((X(0.5, 3), 0, -3), (3, 1, 4), "pe")]),
+            osso(f"ponto_asa_{lado}", f"asa_{lado}3", (P(4.5), 10.5, 9)),   # ponta da asa
+            osso(f"ponto_pe_{lado}", f"pe_{lado}", (P(2), 0, -1)),          # embaixo da sola, no centro
         ]
     return {"format_version": "1.12.0", "minecraft:geometry": [{
         "description": {"identifier": "geometry.manequim", "texture_width": 16, "texture_height": 16,

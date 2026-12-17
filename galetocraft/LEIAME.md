@@ -4,7 +4,8 @@ Galos lendários para o Minecraft **1.21.11**.
 
 Os modelos antigos foram retirados (continuam no histórico do git). As espécies novas chegam modeladas pelo
 GPT Astra seguindo o [contrato de rig](../docs/animacao/CONTRATO_RIG.md) e são animadas com a ferramenta de
-`../ferramentas/animacao/` (ver o [estudo de animação](../docs/animacao/ESTUDO_ANIMACAO_COBBLEMON.md)).
+`../ferramentas/animacao/` (ver o [estudo de animação](../docs/animacao/ESTUDO_ANIMACAO_COBBLEMON.md) e o
+[estudo de efeitos elementais](../docs/animacao/ESTUDO_EFEITOS_ELEMENTAIS.md)).
 
 ## Versões
 | Item | Versão |
