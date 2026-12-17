@@ -18,18 +18,15 @@ import net.minecraft.sounds.SoundSource;
  * Galeria de todas as espécies no jogo: para cada uma, três exemplares parados (frente, lado e costas) diante da
  * câmera, um print de dia e um à noite (partes que brilham); no fim, todas juntas lado a lado.
  * <p>
- * O enquadramento segue a altura de cada espécie (tabela oficial em ferramentas/dimensoes.py): os comuns têm ~1 bloco
- * e ficam num degrau, para a câmera não olhar de cima; os míticos vão de 1,75 a 3 blocos.
+ * O enquadramento segue a altura de cada espécie (a da caixa de colisão): as menores que 1,5 bloco ficam num degrau,
+ * para a câmera não olhar de cima.
  * <p>
- * GALETO_GALERIA=esporoco,cocorak limita a algumas espécies (padrão: todas). Não roda no modo benchmark.
+ * GALETO_GALERIA=id1,id2 limita a algumas espécies (padrão: todas).
  */
 @SuppressWarnings("UnstableApiUsage")
 public class GaleriaTesteCliente implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext contexto) {
-		if (System.getenv("GALETO_BENCH") != null)
-			return;
-
 		final List<String> especies = new ArrayList<>();
 		final Map<String, Double> altura = new HashMap<>();
 		final String filtro = System.getenv("GALETO_GALERIA");
@@ -38,10 +35,10 @@ public class GaleriaTesteCliente implements FabricClientGameTest {
 			especies.add(ModEntidades.id(tipo));
 			altura.put(ModEntidades.id(tipo), (double) tipo.getHeight());
 		});
-		altura.put("pirococo", (double) ModEntidades.PIROCOCO.getHeight());
-		especies.add(0, "pirococo");   // o Pirococó tem tipo próprio (fora de GALOS), mas entra na galeria também
 		if (filtro != null && !filtro.isBlank())
 			especies.removeIf(id -> !List.of(filtro.toLowerCase(Locale.ROOT).split(",")).contains(id));
+		if (especies.isEmpty())
+			return;   // nenhuma espécie registrada (os modelos novos ainda não chegaram)
 
 		contexto.getInput().resizeWindow(1920, 1080);
 		contexto.runOnClient(mc -> mc.options.getSoundSourceOptionInstance(SoundSource.MASTER).set(0.0));   // sem som
@@ -54,11 +51,9 @@ public class GaleriaTesteCliente implements FabricClientGameTest {
 
 			for (String id : especies) {
 				final double h = altura.getOrDefault(id, 2.0);
-				// vão entre os exemplares e distância da câmera pelo tamanho; o Cocórak (3 blocos, largo) e a
-				// Salambrasa (comprida) têm valores próprios
-				final double vao = id.equals("cocorak") ? 5.5 : id.equals("salambrasa") ? 2.5
-						: Math.max(1.8, Math.min(5.0, 1.3 * h + 0.6));
-				final double camera = id.equals("cocorak") ? -3.5 : id.equals("salambrasa") ? 0.6 : 4 - (0.45 * (2 * vao + 1.4 * h) + 0.8);
+				// vão entre os exemplares e distância da câmera pelo tamanho
+				final double vao = Math.max(1.8, Math.min(5.0, 1.3 * h + 0.6));
+				final double camera = 4 - (0.45 * (2 * vao + 1.4 * h) + 0.8);
 				final boolean degrau = h < 1.5;
 				final double y = degrau ? -59 : -60;
 
@@ -88,8 +83,7 @@ public class GaleriaTesteCliente implements FabricClientGameTest {
 			servidor.runCommand("fill -12 -60 1 12 -60 12 air");
 			servidor.runCommand("fill -12 -61 1 12 -61 12 grass_block replace dirt");   // a grama coberta pelo degrau vira terra
 			servidor.runCommand("time set noon");
-			final List<String> todas = new ArrayList<>(List.of("pirococo"));
-			especies.stream().filter(id -> !id.equals("pirococo")).forEach(todas::add);
+			final List<String> todas = new ArrayList<>(especies);
 			final double[] larg = todas.stream().mapToDouble(id -> 0.75 * altura.getOrDefault(id, 2.0) + 0.5).toArray();
 			double x = -Arrays.stream(larg).sum() / 2;
 

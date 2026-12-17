@@ -1,0 +1,83 @@
+"""Gera o .animation.json completo (estilo Cobblemon) de uma espécie a partir do .geo.json dela.
+
+Uso:
+  python ferramentas/animacao/gerar.py <id>                 # lê assets/.../models/entity/<id>.geo.json e grava as animações no mod
+  python ferramentas/animacao/gerar.py --todas              # todas as espécies que têm .geo.json no mod
+  python ferramentas/animacao/gerar.py <id> --geo caminho.geo.json --saida pasta   # modelo de fora / gravar em outro lugar
+  python ferramentas/animacao/gerar.py <id> --rig           # só mostra o que o detector achou no modelo
+
+Perfil de cada espécie (peso, energia, voa?, golpe físico, jeito de andar) em PERFIS abaixo. A velocidade vem do
+registro Java (ModEntidades.java, galo("id", ..., velocidade, dano)), para o passo casar com o chão no jogo.
+O que o modelo precisa ter para cada animação está em docs/animacao/CONTRATO_RIG.md; ossos que faltam só deixam a
+animação mais pobre (o gerador avisa), nunca quebram.
+"""
+import re, sys
+from pathlib import Path
+
+AQUI = Path(__file__).resolve().parent
+RAIZ = AQUI.parent.parent
+sys.path.insert(0, str(AQUI))
+ASSETS = RAIZ / "galetocraft/src/main/resources/assets/galetocraft"
+REGISTRO = RAIZ / "galetocraft/src/main/java/br/galetocraft/registro/ModEntidades.java"
+
+from rig import Rig
+from galo import Gerador, Perfil
+import estilo
+
+# Perfil por espécie. Campos (todos opcionais; ver Perfil em galo.py):
+#   peso 0..1 (leve e nervoso .. colossal), energia 0..1 (calmo .. agitado), voador (gera air_idle/air_fly/air_glide),
+#   fisico "bicada" | "esporao", andar "passo" | "pulo", amp_cadeia (ondulação de penas compridas, cipós, rabos).
+# Exemplo: "galo_de_fogo": dict(peso=0.6, energia=0.6, voador=True, fisico="esporao"),
+PERFIS = {
+    "manequim": dict(peso=0.5, energia=0.5, voador=True),
+}
+
+def velocidade(id_, padrao=0.26):
+    """Atributo MOVEMENT_SPEED da espécie, lido do registro Java (o mesmo número que a GaloEntity usa)."""
+    if REGISTRO.exists():
+        m = re.search(rf'galo\("{id_}",\s*[\d.]+f?,\s*[\d.]+f?,\s*\w+,\s*[\d.]+,\s*([\d.]+)', REGISTRO.read_text(encoding="utf-8"))
+        if m: return float(m.group(1))
+    return padrao
+
+def perfil(id_):
+    return Perfil(velocidade=velocidade(id_), **PERFIS.get(id_, {}))
+
+def gerar(id_, geo=None, saida=None, mostrar=True):
+    geo = Path(geo) if geo else ASSETS / f"geckolib/models/entity/{id_}.geo.json"
+    rig = Rig(geo)
+    p = perfil(id_)
+    anims = Gerador(rig, p).todas()
+    destino = Path(saida) if saida else ASSETS / "geckolib/animations/entity"
+    destino.mkdir(parents=True, exist_ok=True)
+    caminho = destino / f"{id_}.animation.json"
+    estilo.salvar(caminho, id_, anims)
+    if mostrar:
+        d = {a.nome: a.duracao for a in anims}
+        print(f"{id_}: {len(anims)} animações -> {caminho}")
+        print(f"  velocidade {p.velocidade}: andar {d['ground_walk']} s, correr {d['ground_run']} s, idle {d['ground_idle']} s"
+              f"{'  (voa)' if p.voador else ''}")
+        faltam = []
+        if not rig.palpebras: faltam.append("palpebra_e/d (sem piscar)")
+        if "bico_inf" not in rig.papel: faltam.append("bico_inf (bico não abre)")
+        if rig.asas and not rig.asas2: faltam.append("asa_e2/d2 (asa sem dobra)")
+        if not rig.tarsos and not rig.quadrupede: faltam.append("tarso_e/d (perna sem joelho)")
+        if not rig.pes and not rig.quadrupede: faltam.append("pe_e/d (pé não fica plano no chão)")
+        if faltam: print("  rig sem: " + ", ".join(faltam) + "  -> ver docs/animacao/CONTRATO_RIG.md")
+    return caminho, anims
+
+def todas_ids():
+    return sorted(p.name.split(".")[0] for p in (ASSETS / "geckolib/models/entity").glob("*.geo.json"))
+
+if __name__ == "__main__":
+    args = sys.argv[1:]
+    opc = {}
+    for chave in ("--saida", "--geo"):
+        if chave in args:
+            i = args.index(chave); opc[chave] = args[i + 1]; del args[i:i + 2]
+    ids = todas_ids() if "--todas" in args else [a for a in args if not a.startswith("--")]
+    if not ids:
+        print(__doc__); sys.exit(1)
+    for id_ in ids:
+        geo = opc.get("--geo") or ASSETS / f"geckolib/models/entity/{id_}.geo.json"
+        if "--rig" in args: print(Rig(geo).resumo())
+        else: gerar(id_, geo=geo, saida=opc.get("--saida"))

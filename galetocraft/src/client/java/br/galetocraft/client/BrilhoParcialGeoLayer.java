@@ -2,8 +2,12 @@ package br.galetocraft.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import java.util.HashMap;
+import java.util.Map;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.resources.Identifier;
 import software.bernie.geckolib.animatable.GeoAnimatable;
 import software.bernie.geckolib.cache.model.BakedGeoModel;
 import software.bernie.geckolib.cache.model.GeoBone;
@@ -19,7 +23,10 @@ import software.bernie.geckolib.util.RenderUtil;
  * A {@link AutoGlowingGeoLayer} padrão do GeckoLib redesenha o modelo INTEIRO uma segunda vez com a textura
  * {@code _glowmask}. Esta versão percorre os mesmos ossos (para pegar as mesmas poses e animações), mas só manda
  * para a placa de vídeo os cubos dos ossos terminados em {@value #SUFIXO}: chamas, gemas e pontas de fogo.
- * O exportador ({@code ferramentas/exportar_v7.py}) separa esses cubos automaticamente pela máscara de brilho.
+ * O modelo põe as peças que brilham nesses ossos (ver docs/animacao/CONTRATO_RIG.md).
+ * <p>
+ * A máscara é opcional: espécie sem {@code <id>_glowmask.png} não desenha esta camada (o GeckoLib desenharia a
+ * textura "faltando" por cima do modelo).
  */
 public class BrilhoParcialGeoLayer<T extends GeoAnimatable, O, R extends GeoRenderState> extends AutoGlowingGeoLayer<T, O, R> {
 	public static final String SUFIXO = "_brilho";
@@ -30,7 +37,7 @@ public class BrilhoParcialGeoLayer<T extends GeoAnimatable, O, R extends GeoRend
 
 	@Override
 	public void submitRenderTask(RenderPassInfo<R> info, SubmitNodeCollector tarefas) {
-		if (!info.willRender())
+		if (!info.willRender() || !temMascara(getTextureResource(info.renderState())))
 			return;
 
 		if (!temOssosDeBrilho(info.model())) {      // modelo exportado sem otimizar: brilho no modelo inteiro (como antes)
@@ -59,6 +66,13 @@ public class BrilhoParcialGeoLayer<T extends GeoAnimatable, O, R extends GeoRend
 			});
 			pilha.popPose();
 		});
+	}
+
+	/** A textura _glowmask existe? (consultado uma vez por textura). */
+	private final Map<Identifier, Boolean> mascaras = new HashMap<>();
+
+	private boolean temMascara(Identifier mascara) {
+		return this.mascaras.computeIfAbsent(mascara, id -> Minecraft.getInstance().getResourceManager().getResource(id).isPresent());
 	}
 
 	private BakedGeoModel ultimoModelo;

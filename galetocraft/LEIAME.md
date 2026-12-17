@@ -1,6 +1,10 @@
 # Galetocraft (mod Fabric + GeckoLib)
 
-Galos lendários para o Minecraft **1.21.11**. Criatura #001: **Pirococó**, o galo-fênix das chamas.
+Galos lendários para o Minecraft **1.21.11**.
+
+Os modelos antigos foram retirados (continuam no histórico do git). As espécies novas chegam modeladas pelo
+GPT Astra seguindo o [contrato de rig](../docs/animacao/CONTRATO_RIG.md) e são animadas com a ferramenta de
+`../ferramentas/animacao/` (ver o [estudo de animação](../docs/animacao/ESTUDO_ANIMACAO_COBBLEMON.md)).
 
 ## Versões
 | Item | Versão |
@@ -30,28 +34,36 @@ Para abrir o jogo de teste já com o mod: `gradlew runClient`.
    - `galetocraft-0.1.0.jar` (deste projeto)
    - **Fabric API** para 1.21.11
    - **GeckoLib** (Fabric) 5.4.5 para 1.21.11
-3. No jogo, o **Ovo Gerador de Pirococó** fica na aba de ovos geradores do modo criativo.
+3. No jogo, os **ovos geradores** das espécies ficam na aba de ovos geradores do modo criativo.
 
 ## Onde fica cada coisa
 | O quê | Arquivo |
 |---|---|
-| Comportamento (vida, ataque, IA, sons) | `src/main/java/br/galetocraft/entidade/PirococoEntity.java` |
-| Registro da criatura e do ovo | `src/main/java/br/galetocraft/registro/` |
-| Desenho / brilho | `src/client/java/br/galetocraft/client/PirococoRenderer.java` |
-| Modelo 3D (formato GeckoLib/Bedrock) | `src/main/resources/assets/galetocraft/geckolib/models/entity/pirococo.geo.json` |
-| Animações (parado, andando) | `src/main/resources/assets/galetocraft/geckolib/animations/entity/pirococo.animation.json` |
-| Textura | `src/main/resources/assets/galetocraft/textures/entity/pirococo.png` |
-| Partes que brilham no escuro | `src/main/resources/assets/galetocraft/textures/entity/pirococo_glowmask.png` |
-| Nome no jogo | `src/main/resources/assets/galetocraft/lang/pt_br.json` |
+| Comportamento de todo galo (IA, sono, golpes, qual animação toca) | `src/main/java/br/galetocraft/entidade/GaloEntity.java` |
+| Lista de espécies (tamanho, vida, velocidade, dano) e ovos | `src/main/java/br/galetocraft/registro/` |
+| Desenho, olhar, nível de detalhe, brilho | `src/client/java/br/galetocraft/client/` (`GaloRenderer`, `BrilhoParcialGeoLayer`) |
+| Modelo 3D de cada espécie | `src/main/resources/assets/galetocraft/geckolib/models/entity/<id>.geo.json` |
+| Animações de cada espécie | `src/main/resources/assets/galetocraft/geckolib/animations/entity/<id>.animation.json` |
+| Textura / partes que brilham | `src/main/resources/assets/galetocraft/textures/entity/<id>.png` / `<id>_glowmask.png` |
+| Nomes no jogo | `src/main/resources/assets/galetocraft/lang/pt_br.json` e `en_us.json` |
 
-## Atualizar o modelo
-O modelo é gerado pelo script `../ferramentas/pirococo6.py` e convertido para o GeckoLib por
-`../ferramentas/exportar_geckolib.py`. Depois de mudar o `pirococo6.py`, rode (na pasta `galopiru`):
+## Adicionar uma espécie
+1. Copie para os lugares acima o `<id>.geo.json`, o `<id>.png` (e o `<id>_glowmask.png`, se houver) entregues pelo
+   GPT Astra.
+2. Registre em `ModEntidades.java` (o modelo da linha está comentado lá):
+   `galo("<id>", largura, altura, imuneAFogo, vida, velocidade, dano)`.
+3. Ponha o perfil de movimento da ficha da espécie em `PERFIS` no `../ferramentas/animacao/gerar.py` e gere as
+   animações (na raiz do repositório):
 
-```
-python ferramentas/exportar_geckolib.py galetocraft/src/main/resources/assets/galetocraft
-```
+   ```
+   python ferramentas/animacao/gerar.py <id> --rig     # confere o rig
+   python ferramentas/animacao/gerar.py <id>           # grava <id>.animation.json no mod
+   ```
+4. Revise com a prévia (`ferramentas/animacao/previa_anim.py`) e no jogo.
+5. Ovo gerador (item `<id>_spawn_egg`): `items/<id>_spawn_egg.json` apontando para
+   `galetocraft:item/<id>_spawn_egg`, `models/item/<id>_spawn_egg.json` (`"parent": "minecraft:item/generated"`,
+   `layer0` = `galetocraft:item/<id>_spawn_egg`) e a textura `textures/item/<id>_spawn_egg.png` (16×16).
+6. Nomes: `entity.galetocraft.<id>` e `item.galetocraft.<id>_spawn_egg` nos dois arquivos de idioma.
 
-Também dá para editar direto no **Blockbench** (com o plugin *GeckoLib Animation Utils*): abra o
-`pirococo.geo.json`, ajuste e exporte por cima do mesmo arquivo. As animações também podem ser
-feitas no Blockbench, na aba **Animar**.
+As animações também podem ser retocadas no **Blockbench** (plugin *GeckoLib Animation Utils*), na aba **Animar**;
+mas, se forem geradas de novo, o retoque é perdido: o ajuste que deve ficar vai no perfil ou no gerador.
