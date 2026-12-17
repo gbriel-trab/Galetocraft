@@ -9,6 +9,8 @@ O GPT entrega clipes com nomes dele (idle, walk, corrida, briga, dor, ataque, at
 INTEIRA, como se houvesse um controlador só. O mod pede os nomes do padrão Cobblemon e toca as ações num controlador
 ADITIVO, por cima do laço de movimento (ver GaloEntity e docs/animacao/ESTUDO_ANIMACAO_COBBLEMON.md). Então:
 
+0. Modelo: planos pintados dos dois lados ganham uma espessura mínima (engrossar_planos), senão a frente e o verso
+   disputam os mesmos pixels no jogo e aparece uma grade de riscos.
 1. Laços (controlador "movimento", pose inteira, usados como vieram):
    ground_idle <- idle, ground_walk <- walk, ground_run <- corrida (ou o walk 1,6x mais rápido), battle_idle <- briga.
 2. sleep: a pose média do idle do GPT + o sono do gerador (senta, recolhe a cabeça, respira devagar) + olhos fechados.
@@ -35,6 +37,7 @@ from galo import Gerador
 from gerar import ASSETS, perfil
 
 FPS = 20                       # amostragem dos golpes convertidos (o GPT anima de 0,05 em 0,05 s)
+ESPESSURA_PLANO = 0.1          # unidades: separa a frente e o verso dos planos pintados dos dois lados (ver engrossar_planos)
 TOL = {"rotation": 0.05, "position": 0.005, "scale": 0.001}   # erro aceito ao tirar keyframes redundantes
 
 # Nome no jogo: (pt_br, en_us). Só as espécies adaptadas; acentos como na RoosterTeca.
@@ -133,6 +136,29 @@ def olhos(anim, olho, pontos, aditiva):
         else: chaves[f"{_n(t)}"] = {"pre": [_n(x) for x in v(ant)], "post": [_n(x) for x in v(f)]}
         ant = f
     anim.ossos.setdefault("palpebras", {})[canal] = chaves
+
+# ---------------------------------------------------------------- modelo
+FACES_DO_EIXO = {0: ("east", "west"), 1: ("up", "down"), 2: ("north", "south")}
+
+def engrossar_planos(geo):
+    """Planos (cubos de espessura 0) pintados dos dois lados viram lâminas de ESPESSURA_PLANO.
+
+    No Blockbench cada lado do plano só aparece de frente. No jogo o GeckoLib desenha sem descartar o verso
+    (entityCutoutNoCull): a face da frente e a de trás ficam EXATAMENTE no mesmo lugar e disputam cada pixel, uma
+    clara e a outra escura (a luz vem de lados opostos). Em planos grandes isso vira uma grade de riscos e manchas
+    (z-fighting). Separando as duas faces por 0,1 unidade (invisível), cada lado volta a aparecer inteiro."""
+    n = 0
+    for osso in geo["minecraft:geometry"][0]["bones"]:
+        for cubo in osso.get("cubes", []):
+            uv = cubo.get("uv")
+            if not isinstance(uv, dict): continue
+            for eixo, tam in enumerate(cubo["size"]):
+                a, b = FACES_DO_EIXO[eixo]
+                if abs(tam) < 1e-6 and a in uv and b in uv:
+                    cubo["origin"][eixo] = round(cubo["origin"][eixo] - ESPESSURA_PLANO / 2, 4)
+                    cubo["size"][eixo] = ESPESSURA_PLANO
+                    n += 1
+    return n
 
 # ---------------------------------------------------------------- conversões
 def laco(nome, anim_json, dados, acelerar=1.0):
@@ -258,10 +284,16 @@ def adaptar(id_, pasta, copiar=True):
     geo, anim_arq, tex = pasta / f"{id_}.geo.json", pasta / f"{id_}.animation.json", pasta / f"{id_}.png"
     brilho = pasta / f"{id_}_glowmask.png"
     if copiar:
-        for origem, destino in ((geo, "geckolib/models/entity"), (tex, "textures/entity"), (brilho, "textures/entity")):
+        for origem, destino in ((tex, "textures/entity"), (brilho, "textures/entity")):
             if origem.exists():
                 (ASSETS / destino).mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(origem, ASSETS / destino / origem.name)
+        modelo = json.loads(geo.read_text(encoding="utf-8"))
+        planos = engrossar_planos(modelo)
+        (ASSETS / "geckolib/models/entity").mkdir(parents=True, exist_ok=True)
+        (ASSETS / f"geckolib/models/entity/{geo.name}").write_text(
+            json.dumps(modelo, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        if planos: print(f"{id_}: {planos} planos de dois lados ganharam {ESPESSURA_PLANO} de espessura (sem z-fighting)")
         item_ovo(id_, tex)
         idiomas(id_)
 

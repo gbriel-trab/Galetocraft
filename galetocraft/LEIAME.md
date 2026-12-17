@@ -62,7 +62,8 @@ Espécies no mod: #001 Pirococó, #002 Cocórrego, #003 Esporocó, #004 Cocórak
    ```
    python ferramentas/animacao/adaptar_entrega.py <id> <pasta da entrega>
    ```
-   Copia modelo, textura e brilho para o mod, monta as 15 animações (laços do GPT; golpes do GPT convertidos para
+   Copia modelo, textura e brilho para o mod (planos de espessura 0 pintados dos dois lados ganham 0,1, senão
+   piscam no jogo com z-fighting), monta as 15 animações (laços do GPT; golpes do GPT convertidos para
    aditivos; sono, canto, desmaio e manias do gerador), cria o ovo gerador e põe os nomes nos dois idiomas.
 3. Revise com a prévia (`ferramentas/animacao/previa_anim.py <id> physical --base battle_idle`) e no jogo.
 

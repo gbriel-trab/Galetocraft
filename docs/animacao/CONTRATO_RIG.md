@@ -184,6 +184,10 @@ reserva. Pontos extras para peças especiais (chifres, gemas, tochas) seguem o m
    formato, mas complica o espelho. Prefira modelar simétrico e espelhar.
 7. **Nomes únicos**, minúsculas, sem acento, `_` como separador.
 8. Ossos que só agrupam (sem cubos) são permitidos.
+9. **Nada de plano com espessura 0 pintado dos dois lados.** O GeckoLib desenha as duas faces sem descartar a de
+   trás; com espessura 0 elas ficam no mesmo lugar e brigam pelo pixel (z-fighting): aparece uma grade de linhas
+   claras e escuras na pena, que muda conforme a câmera anda (foi o defeito do Cocórak). Dê 0,1 de espessura a todo
+   plano. O `adaptar_entrega.py` já corrige isso sozinho nas entregas com clipes, mas o certo é já vir assim.
 
 ---
 
@@ -223,6 +227,7 @@ observações: a crista é uma chama, tem de tremular mesmo parado
 - [ ] rotação de repouso **zero** nos ossos que animam (inclinação nos cubos)
 - [ ] sufixos `_e` = esquerda da criatura = x > 0 no arquivo
 - [ ] peças que brilham em `_brilho`; detalhes miúdos em `_lod1/2/3`
+- [ ] nenhum plano com espessura 0 pintado dos dois lados (mínimo 0,1)
 - [ ] pontos de efeito `ponto_*` (ossos vazios, pivô no lugar): no mínimo `ponto_boca`, `ponto_bico`, `ponto_alvo`, `ponto_pe_e/d`
 - [ ] pose neutra: em pé, asas e bico fechados, olhos abertos
 - [ ] ficha da espécie
