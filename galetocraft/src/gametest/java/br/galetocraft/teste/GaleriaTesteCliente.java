@@ -40,11 +40,14 @@ public class GaleriaTesteCliente implements FabricClientGameTest {
 		if (especies.isEmpty())
 			return;   // nenhuma espécie registrada (os modelos novos ainda não chegaram)
 
-		contexto.getInput().resizeWindow(1920, 1080);
 		contexto.runOnClient(mc -> mc.options.getSoundSourceOptionInstance(SoundSource.MASTER).set(0.0));   // sem som
 		contexto.runOnClient(mc -> mc.options.hideGui = true);   // prints sem a interface
+		contexto.runOnClient(mc -> mc.options.menuBackgroundBlurriness().set(0));   // tela de carregamento leve
 
+		// a janela só cresce depois do mundo carregado: a tela de carregamento (com desfoque) é pesada sem placa de
+		// vídeo (Xvfb), e o servidor do teste anda no mesmo passo que os quadros do cliente
 		try (TestSingleplayerContext mundo = contexto.worldBuilder().create()) {
+			contexto.getInput().resizeWindow(1920, 1080);
 			mundo.getClientWorld().waitForChunksRender();
 			final TestServerContext servidor = mundo.getServer();
 			servidor.runCommand("weather clear");

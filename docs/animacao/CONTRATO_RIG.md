@@ -131,7 +131,10 @@ Opcional, no mesmo esquema (escondidos 0,09 atrás e empurrados 0,1 por animaç�
 | peito separado | `peito` filho do `corpo` (estufa no canto) |
 
 Nomes em inglês do Cobblemon (`body`, `neck`, `head`, `jaw`, `beak`, `tail`) também são reconhecidos, mas prefira
-os do contrato.
+os do contrato. Os nomes das primeiras entregas (#001 a #006) também valem: `coxa_e/d` (= `perna_`),
+`canela_e/d` (= `tarso_`), `maxila` ou `mandibula` (= `bico_inf`), `gola` (= `pescoco`) e um osso único
+`palpebras` para os dois olhos (o piscar copia o jeito que o `idle` da entrega fecha os olhos). Entregas que já
+trazem clipes próprios passam pelo `ferramentas/animacao/adaptar_entrega.py`.
 
 ---
 

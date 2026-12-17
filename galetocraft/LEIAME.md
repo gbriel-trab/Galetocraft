@@ -49,22 +49,36 @@ Para abrir o jogo de teste já com o mod: `gradlew runClient`.
 | Nomes no jogo | `src/main/resources/assets/galetocraft/lang/pt_br.json` e `en_us.json` |
 
 ## Adicionar uma espécie
-1. Copie para os lugares acima o `<id>.geo.json`, o `<id>.png` (e o `<id>_glowmask.png`, se houver) entregues pelo
-   GPT Astra.
-2. Registre em `ModEntidades.java` (o modelo da linha está comentado lá):
-   `galo("<id>", largura, altura, imuneAFogo, vida, velocidade, dano)`.
-3. Ponha o perfil de movimento da ficha da espécie em `PERFIS` no `../ferramentas/animacao/gerar.py` e gere as
-   animações (na raiz do repositório):
+Espécies no mod: #001 Pirococó, #002 Cocórrego, #003 Esporocó, #004 Cocórak, #005 Cocórion e #006 Cocórvolt
+(modelos do GPT Astra, entregas separadas).
+
+**Entrega do GPT Astra com clipes próprios** (`idle`, `walk`, `corrida`, `briga`, `dor`, `ataque`,
+`ataque_investida`...), como as de #001 a #006:
+1. Registre em `ModEntidades.java`: `galo("<id>", largura, altura, imuneAFogo, vida, velocidade, dano)`. O modelo
+   é escalado sozinho para ter a altura da caixa de colisão (o GPT pode entregar em qualquer escala).
+2. Ponha o perfil de movimento da espécie em `PERFIS` no `../ferramentas/animacao/gerar.py` e o nome em `NOMES` no
+   `../ferramentas/animacao/adaptar_entrega.py`; depois, na raiz do repositório:
+
+   ```
+   python ferramentas/animacao/adaptar_entrega.py <id> <pasta da entrega>
+   ```
+   Copia modelo, textura e brilho para o mod, monta as 15 animações (laços do GPT; golpes do GPT convertidos para
+   aditivos; sono, canto, desmaio e manias do gerador), cria o ovo gerador e põe os nomes nos dois idiomas.
+3. Revise com a prévia (`ferramentas/animacao/previa_anim.py <id> physical --base battle_idle`) e no jogo.
+
+**Modelo só com o rig do contrato** (sem clipes):
+1. Copie para os lugares acima o `<id>.geo.json`, o `<id>.png` (e o `<id>_glowmask.png`, se houver).
+2. Registre em `ModEntidades.java` como acima.
+3. Ponha o perfil em `PERFIS` no `gerar.py` e gere as animações:
 
    ```
    python ferramentas/animacao/gerar.py <id> --rig     # confere o rig
    python ferramentas/animacao/gerar.py <id>           # grava <id>.animation.json no mod
    ```
-4. Revise com a prévia (`ferramentas/animacao/previa_anim.py`) e no jogo.
-5. Ovo gerador (item `<id>_spawn_egg`): `items/<id>_spawn_egg.json` apontando para
+4. Ovo gerador (item `<id>_spawn_egg`): `items/<id>_spawn_egg.json` apontando para
    `galetocraft:item/<id>_spawn_egg`, `models/item/<id>_spawn_egg.json` (`"parent": "minecraft:item/generated"`,
    `layer0` = `galetocraft:item/<id>_spawn_egg`) e a textura `textures/item/<id>_spawn_egg.png` (16×16).
-6. Nomes: `entity.galetocraft.<id>` e `item.galetocraft.<id>_spawn_egg` nos dois arquivos de idioma.
+5. Nomes: `entity.galetocraft.<id>` e `item.galetocraft.<id>_spawn_egg` nos dois arquivos de idioma.
 
 As animações também podem ser retocadas no **Blockbench** (plugin *GeckoLib Animation Utils*), na aba **Animar**;
 mas, se forem geradas de novo, o retoque é perdido: o ajuste que deve ficar vai no perfil ou no gerador.

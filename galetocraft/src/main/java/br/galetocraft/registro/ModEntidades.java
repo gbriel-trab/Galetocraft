@@ -25,13 +25,20 @@ public final class ModEntidades {
 
 	// Espécies: cada uma é um GaloEntity com modelo, textura e animações próprios em assets/galetocraft
 	// (geckolib/models/entity/<id>.geo.json, textures/entity/<id>.png, geckolib/animations/entity/<id>.animation.json).
-	// Os modelos antigos foram descartados; as espécies voltam aqui quando chegarem os modelos novos, uma linha cada:
-	// public static final EntityType<GaloEntity> ID = galo("id", largura, altura, imuneAFogo, vida, velocidade, dano);
-	// (largura e altura da caixa de colisão em blocos; velocidade = atributo MOVEMENT_SPEED, que a ferramenta de
-	// animação também lê para casar o passo com o chão)
+	// Uma linha cada: galo("id", largura, altura, imuneAFogo, vida, velocidade, dano)
+	// (largura e altura da caixa de colisão em blocos: o modelo é escalado para ter a altura da caixa; velocidade =
+	// atributo MOVEMENT_SPEED, que a ferramenta de animação também lê para casar o passo com o chão)
 
 	/** Todas as espécies registradas, na ordem da RoosterTeca. */
 	public static final List<EntityType<GaloEntity>> GALOS = Collections.unmodifiableList(LISTA);
+
+	// #001 a #006: modelos do GPT Astra (entregas separadas), adaptados com ferramentas/animacao/adaptar_entrega.py
+	public static final EntityType<GaloEntity> PIROCOCO = galo("pirococo", 0.85f, 2.0f, true, 40, 0.27, 6);
+	public static final EntityType<GaloEntity> COCORREGO = galo("cocorrego", 1.2f, 2.75f, false, 52, 0.22, 7);
+	public static final EntityType<GaloEntity> ESPOROCO = galo("esporoco", 0.93f, 1.75f, false, 36, 0.26, 4);
+	public static final EntityType<GaloEntity> COCORAK = galo("cocorak", 1.65f, 3.5f, false, 60, 0.22, 9);
+	public static final EntityType<GaloEntity> COCORION = galo("cocorion", 0.75f, 2.0f, false, 36, 0.30, 8);
+	public static final EntityType<GaloEntity> COCORVOLT = galo("cocorvolt", 1.41f, 2.6f, false, 34, 0.30, 5);
 
 	private static EntityType<GaloEntity> galo(String nome, float largura, float altura, boolean imuneAFogo,
 			double vida, double velocidade, double dano) {

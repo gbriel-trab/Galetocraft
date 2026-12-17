@@ -13,6 +13,10 @@ import net.minecraft.world.phys.AABB;
 import software.bernie.geckolib.animatable.GeoAnimatable;
 import software.bernie.geckolib.cache.model.BakedGeoModel;
 import software.bernie.geckolib.cache.model.GeoBone;
+import software.bernie.geckolib.cache.model.GeoQuad;
+import software.bernie.geckolib.cache.model.GeoVertex;
+import software.bernie.geckolib.cache.model.cuboid.CuboidGeoBone;
+import software.bernie.geckolib.cache.model.cuboid.GeoCube;
 import software.bernie.geckolib.constant.DataTickets;
 import software.bernie.geckolib.constant.dataticket.DataTicket;
 import software.bernie.geckolib.model.DefaultedEntityGeoModel;
@@ -25,6 +29,10 @@ import software.bernie.geckolib.renderer.base.RenderPassInfo;
  * Desenha um galo do Galetocraft com o modelo do GeckoLib:
  * assets/galetocraft/geckolib/models/entity/&lt;id&gt;.geo.json + textures/entity/&lt;id&gt;.png.
  * O brilho (textures/entity/&lt;id&gt;_glowmask.png) só é redesenhado nos ossos '_brilho'.
+ * <p>
+ * Tamanho: o modelo é escalado para ter a altura da caixa de colisão da espécie (medida na pose de montagem, do
+ * chão ao ponto mais alto), então o modelo pode vir em qualquer escala. A caixa de visibilidade cresce para os lados
+ * o quanto o modelo passa da caixa de colisão (asas, cauda, leques), para não sumir na borda da tela.
  * <p>
  * Olhar: depois das animações, a cabeça e o pescoço giram na direção em que o galo olha (como o {@code q.look} do
  * Cobblemon): 65% na cabeça e 35% no pescoço, até 60° para os lados, 40° para cima e 50° para baixo. Dormindo ou
@@ -43,26 +51,84 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 	private static final float OLHAR_CABECA = 0.65f, OLHAR_PESCOCO = 0.35f;
 	private static final float OLHAR_LADO = 60, OLHAR_CIMA = 40, OLHAR_BAIXO = 50;
 
-	private final double folga;
+	private final float alturaCaixa;
+	private BakedGeoModel modeloMedido;
+	private float escala = 1;
+	private double meiaLargura = 1.5;
 	private BakedGeoModel modeloLod;
 	private List<List<String>> ossosLod = List.of();
 
 	/**
-	 * @param especie id da espécie (nome dos arquivos do modelo, textura e animações)
-	 * @param sombra  raio da sombra no chão
-	 * @param folga   quanto o modelo passa da caixa de colisão para os lados (asas, cauda): sem isto ele some na
-	 *                borda da tela antes de sair dela
+	 * @param especie     id da espécie (nome dos arquivos do modelo, textura e animações)
+	 * @param alturaCaixa altura da caixa de colisão (blocos): a altura que o modelo terá no jogo
+	 * @param sombra      raio da sombra no chão
 	 */
-	public GaloRenderer(EntityRendererProvider.Context contexto, String especie, float sombra, double folga) {
+	public GaloRenderer(EntityRendererProvider.Context contexto, String especie, float alturaCaixa, float sombra) {
 		super(contexto, new DefaultedEntityGeoModel<>(GaletocraftMod.id(especie)));
 		withRenderLayer(BrilhoParcialGeoLayer::new);
+		this.alturaCaixa = alturaCaixa;
 		this.shadowRadius = sombra;
-		this.folga = folga;
 	}
 
 	@Override
 	protected AABB getBoundingBoxForCulling(T entidade) {
-		return super.getBoundingBoxForCulling(entidade).inflate(this.folga, 0.1, this.folga);
+		final double folga = Math.max(0.3, this.meiaLargura - entidade.getBbWidth() / 2 + 0.2);
+		return super.getBoundingBoxForCulling(entidade).inflate(folga, 0.1, folga);
+	}
+
+	@Override
+	public void scaleModelForRender(RenderPassInfo<LivingEntityRenderState> info, float largura, float altura) {
+		medir(info.model());
+		super.scaleModelForRender(info, largura * this.escala, altura * this.escala);
+	}
+
+	/** Mede o modelo (uma vez por modelo carregado): escala para a altura da caixa e quanto ele se abre para os lados. */
+	private void medir(BakedGeoModel modelo) {
+		if (modelo == this.modeloMedido)
+			return;
+
+		// x mínimo, x máximo, y mínimo, y máximo, z mínimo, z máximo (blocos, pose de montagem)
+		final float[] caixa = {Float.MAX_VALUE, -Float.MAX_VALUE, Float.MAX_VALUE, -Float.MAX_VALUE, Float.MAX_VALUE, -Float.MAX_VALUE};
+
+		for (GeoBone osso : modelo.topLevelBones()) {
+			medir(osso, caixa);
+		}
+
+		final float alturaModelo = caixa[3] - Math.min(0, caixa[2]);
+
+		if (alturaModelo > 0.01f) {
+			this.escala = this.alturaCaixa / alturaModelo;
+			this.meiaLargura = Math.max(Math.max(-caixa[0], caixa[1]), Math.max(-caixa[4], caixa[5])) * this.escala;
+		}
+
+		this.modeloMedido = modelo;
+	}
+
+	private static void medir(GeoBone osso, float[] caixa) {
+		if (osso instanceof CuboidGeoBone cubos) {
+			for (GeoCube cubo : cubos.cubes) {
+				if (cubo.quads() == null)
+					continue;
+
+				for (GeoQuad face : cubo.quads()) {
+					if (face == null)
+						continue;
+
+					for (GeoVertex v : face.vertices()) {
+						caixa[0] = Math.min(caixa[0], v.posX());
+						caixa[1] = Math.max(caixa[1], v.posX());
+						caixa[2] = Math.min(caixa[2], v.posY());
+						caixa[3] = Math.max(caixa[3], v.posY());
+						caixa[4] = Math.min(caixa[4], v.posZ());
+						caixa[5] = Math.max(caixa[5], v.posZ());
+					}
+				}
+			}
+		}
+
+		for (GeoBone filho : osso.children()) {
+			medir(filho, caixa);
+		}
 	}
 
 	@Override

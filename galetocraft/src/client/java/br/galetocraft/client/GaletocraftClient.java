@@ -13,10 +13,8 @@ public class GaletocraftClient implements ClientModInitializer {
 		for (EntityType<GaloEntity> tipo : ModEntidades.GALOS) {
 			final String id = ModEntidades.id(tipo);
 			final float sombra = Math.max(0.4f, tipo.getWidth() * 0.8f);
-			// quanto o modelo passa da caixa de colisão (asas, cauda), para não sumir na borda da tela
-			final double folga = 0.7;
 
-			EntityRenderers.register(tipo, contexto -> new GaloRenderer<>(contexto, id, sombra, folga));
+			EntityRenderers.register(tipo, contexto -> new GaloRenderer<>(contexto, id, tipo.getHeight(), sombra));
 		}
 	}
 }

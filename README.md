@@ -20,7 +20,7 @@ O banco exportado passou em `PRAGMA integrity_check` e contém 23 espécies, 690
 
 ## Implementação e atualização
 
-A pasta `galetocraft` tem o mod; `ferramentas/animacao` gera e revisa as animações; `docs/animacao` tem os estudos de animação e de efeitos elementais (padrão Cobblemon) e o contrato de rig que os modelos 3D seguem. Os modelos antigos e o `benchmark` foram retirados em dezembro de 2026 e continuam no histórico do git. A publicação documental não comprova que todas as regras já estejam implementadas ou testadas no Minecraft.
+A pasta `galetocraft` tem o mod; `ferramentas/animacao` gera e revisa as animações; `docs/animacao` tem os estudos de animação e de efeitos elementais (padrão Cobblemon) e o contrato de rig que os modelos 3D seguem. Os modelos antigos e o `benchmark` foram retirados em dezembro de 2026 e continuam no histórico do git. No mod estão as espécies #001 a #006 (Pirococó, Cocórrego, Esporocó, Cocórak, Cocórion e Cocórvolt), modelos do GPT Astra adaptados com `ferramentas/animacao/adaptar_entrega.py`. A publicação documental não comprova que todas as regras já estejam implementadas ou testadas no Minecraft.
 
 Este envio é uma fotografia dos arquivos identificados e acessíveis em 17/11/2026. Não configura sincronização automática. Não inclui conversas não exportadas nem anexos cuja relação com o projeto não pôde ser identificada. Para atualizar dados, siga `LEIA_ME_Base_Unica.md`, preserve a identidade da base e registre fonte, revisão e validações.
 

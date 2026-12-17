@@ -11,19 +11,19 @@ import bedrock
 SINONIMOS = {
     "corpo": ["corpo", "body", "torso"],
     "peito": ["peito", "torso2", "chest"],
-    "pescoco": ["pescoco", "neck"],
+    "pescoco": ["pescoco", "neck", "gola"],
     "cabeca": ["cabeca", "head"],
     "cabeca_anim": ["cabeca_anim", "head_angle"],
     "crista": ["crista", "comb", "crest"],
     "barbela": ["barbela", "wattle"],
-    "bico_inf": ["bico_inf", "bico_inferior", "mandibula", "jaw"],
+    "bico_inf": ["bico_inf", "bico_inferior", "mandibula", "maxila", "jaw"],
     "bico_sup": ["bico_sup", "bico_superior", "beak"],
     "cauda": ["cauda", "tail"],
 }
 
-PADROES_ANIMAVEIS = [r"perna_[de]", r"perna_[ft][de]", r"tarso_[de]", r"(pe|pata)_[de]", r"asa_[de][23]?", r"palpebra_[de]",
+PADROES_ANIMAVEIS = [r"(perna|coxa)_[de]", r"perna_[ft][de]", r"(tarso|canela)_[de]", r"(pe|pata)_[de]", r"asa_[de][23]?", r"palpebra_[de]",
                      r"olho_[de]", r"orelha_[de]", r"talisma_[de]", r"manto_[de]", r"guelra_[de]_\d+", r"asa_inseto.*",
-                     r"raiz", r"cabeca_ia", r"dedos_[de]", r"ponto_.+"]
+                     r"raiz", r"cabeca_ia", r"dedos_[de]", r"ponto_.+", r"palpebras"]
 
 def animavel(nome):
     """O gerador pode animar este osso? (um otimizador de modelo não pode fundi-lo com o pai)."""
@@ -46,15 +46,16 @@ class Rig:
         def pares(padrao):
             achados = [n for n in nomes if re.fullmatch(padrao, n)]
             return {self.lado(n): n for n in achados if self.lado(n) != 0}
-        self.pernas = pares(r"perna_[de]")
+        self.pernas = pares(r"(perna|coxa)_[de]")       # coxa/canela: nomes das entregas do GPT (coxa = perna, canela = tarso)
         self.pernas_q = {k: pares(rf"perna_{k}[de]") for k in ("f", "t")}  # quadrúpede: f = frente, t = trás
         self.quadrupede = bool(self.pernas_q["f"]) and bool(self.pernas_q["t"])
-        self.tarsos = pares(r"tarso_[de]")
+        self.tarsos = pares(r"(tarso|canela)_[de]")
         self.pes = pares(r"(pe|pata)_[de]")
         self.asas = pares(r"asa_[de]")
         self.asas2 = pares(r"asa_[de]2")
         self.asas3 = pares(r"asa_[de]3")
         self.palpebras = pares(r"palpebra_[de]")
+        self.palpebra_unica = "palpebras" if "palpebras" in self.ossos else None   # um osso só para as duas (entregas do GPT)
         self.olhos = pares(r"olho_[de]")
         self.orelhas = pares(r"orelha_[de]")
         self.talismas = pares(r"talisma_[de]")
@@ -105,7 +106,7 @@ class Rig:
                   "  papéis: " + ", ".join(f"{k}={v}" for k, v in self.papel.items()),
                   f"  pernas {self.pernas or self.pernas_q}  tarsos {self.tarsos}  pés {self.pes}",
                   f"  asas {self.asas} seg2 {self.asas2} seg3 {self.asas3}",
-                  f"  pálpebras {self.palpebras or 'NÃO (sem piscar)'}  bico_inf {self.papel.get('bico_inf', 'NÃO (bico não abre)')}",
+                  f"  pálpebras {self.palpebras or (self.palpebra_unica and 'palpebras (osso único)') or 'NÃO (sem piscar)'}  bico_inf {self.papel.get('bico_inf', 'NÃO (bico não abre)')}",
                   "  cadeias: " + ", ".join(f"{p}[{len(c['ossos'])}{'' if c['encadeado'] else ' soltas'}]" for p, c in self.cadeias.items())]
         extras = {"orelhas": self.orelhas, "guelras": self.guelras, "talismãs": self.talismas, "manto": self.mantos,
                   "asas de inseto": self.asas_inseto}

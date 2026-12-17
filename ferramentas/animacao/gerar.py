@@ -30,6 +30,13 @@ import estilo
 # Exemplo: "galo_de_fogo": dict(peso=0.6, energia=0.6, voador=True, fisico="esporao"),
 PERFIS = {
     "manequim": dict(peso=0.5, energia=0.5, voador=True),
+    # entregas do GPT Astra (adaptar_entrega.py usa o gerador para o sono, o canto, o desmaio e as manias)
+    "pirococo": dict(peso=0.45, energia=0.7, fisico="esporao"),      # fênix de fogo, ágil e briguenta
+    "cocorrego": dict(peso=0.7, energia=0.35, amp_cadeia=0.8),        # monge da maré, grande e calmo
+    "esporoco": dict(peso=0.35, energia=0.45, amp_cadeia=1.2),        # cogumelo-flor, pequeno, cipó comprido
+    "cocorak": dict(peso=0.9, energia=0.3, fisico="esporao"),         # rocha, colossal e pesado
+    "cocorion": dict(peso=0.45, energia=0.8, fisico="esporao"),       # lutador de lâminas, rápido
+    "cocorvolt": dict(peso=0.4, energia=0.85),                        # elétrico, nervoso
 }
 
 def velocidade(id_, padrao=0.26):
