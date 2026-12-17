@@ -1,0 +1,75 @@
+{
+  "especie": "Cocórrego",
+  "numero": "002",
+  "versao": "Maré",
+  "entidade": "galetocraft:cocorrego",
+  "repositorio": "gbriel-trab/Galetocraft",
+  "ramo_base": "claude/ecstatic-hypatia-2gscnk",
+  "revisao_base": "07c865844a2f8e364feb3389315bf5387e7b1d2e",
+  "minecraft": "1.21.11",
+  "fabric_loader": "0.20.1",
+  "geckolib": "5.4.5",
+  "geometria": {
+    "identifier": "geometry.cocorrego",
+    "texture_width": 256,
+    "texture_height": 256,
+    "visible_bounds_width": 6.5,
+    "visible_bounds_height": 5.5,
+    "visible_bounds_offset": [
+      0,
+      2.25,
+      0
+    ]
+  },
+  "ossos": 22,
+  "elementos": 120,
+  "planos": 20,
+  "animacoes": {
+    "animation.cocorrego.idle": {
+      "duracao_segundos": 4,
+      "repetir": true
+    },
+    "animation.cocorrego.walk": {
+      "duracao_segundos": 1,
+      "repetir": true
+    },
+    "animation.cocorrego.briga": {
+      "duracao_segundos": 2,
+      "repetir": true
+    },
+    "animation.cocorrego.dor": {
+      "duracao_segundos": 0.5,
+      "repetir": false
+    }
+  },
+  "mapeamento_recursos": {
+    "saida/cocorrego.geo.json": "galetocraft/src/main/resources/assets/galetocraft/geckolib/models/entity/cocorrego.geo.json",
+    "saida/cocorrego.animation.json": "galetocraft/src/main/resources/assets/galetocraft/geckolib/animations/entity/cocorrego.animation.json",
+    "saida/cocorrego.png": "galetocraft/src/main/resources/assets/galetocraft/textures/entity/cocorrego.png",
+    "saida/cocorrego_glowmask.png": "galetocraft/src/main/resources/assets/galetocraft/textures/entity/cocorrego_glowmask.png"
+  },
+  "arquivos_do_patch": [
+    "galetocraft/src/client/java/br/galetocraft/client/GaletocraftClient.java",
+    "galetocraft/src/client/java/br/galetocraft/client/GaloRenderer.java",
+    "galetocraft/src/gametest/java/br/galetocraft/teste/CocorregoMareTeste.java",
+    "galetocraft/src/gametest/java/br/galetocraft/teste/GaleriaTesteCliente.java",
+    "galetocraft/src/gametest/java/br/galetocraft/teste/PirococoTesteCliente.java",
+    "galetocraft/src/main/resources/assets/galetocraft/geckolib/animations/entity/cocorrego.animation.json",
+    "galetocraft/src/main/resources/assets/galetocraft/geckolib/models/entity/cocorrego.geo.json",
+    "galetocraft/src/main/resources/assets/galetocraft/textures/entity/cocorrego.png",
+    "galetocraft/src/main/resources/assets/galetocraft/textures/entity/cocorrego_glowmask.png"
+  ],
+  "teste_no_minecraft": "pendente",
+  "sha256": {
+    ".gitattributes": "d5e6aa52aea7078863dfaed48deb587f981cbb50caf66fb343dff6c63c79bf9a",
+    "Cocorrego_Mare.bbmodel": "15b4013c5d5f76fe108dfa81033df3b50ac3ef764290e1b22b3fb439424beb24",
+    "Cocorrego_Mare.glb": "b2cd8732367981e1cad06db12d0a90e4c0bd77bf8f57754f1452eb064039a9eb",
+    "Cocorrego_Vistas.png": "5c21fc334df40b283f667a93565e4837b0cb3d30cc882bc067d8cfca76be42e8",
+    "README.md": "08ebaaca7acda0f0b530228dc30e292f94aa90e00234f7283a56cfc511559789",
+    "integrar.patch": "9f5c7b97b38c5517e2fffb5800966c366b520d0245c9a7e34594f71f19be4ee1",
+    "saida/cocorrego.animation.json": "db38d55ff7da16908023932112f028aba2199837f7408a120eed2d61f3e35673",
+    "saida/cocorrego.geo.json": "85564bd77fd6039813d7ee667d2a300861e7bc9d4369c4f63eca61a7d96d385f",
+    "saida/cocorrego.png": "395434e85600b44a2c81fb9f9a86258c8cedd9c5f315f5e4013d56d2ef5d8131",
+    "saida/cocorrego_glowmask.png": "3c6c50f94ab35e9f96c772731fe6b7950048179bc81b8ab0396cc1edbde89163"
+  }
+}
