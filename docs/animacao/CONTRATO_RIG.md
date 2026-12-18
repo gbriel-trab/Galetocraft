@@ -188,6 +188,11 @@ reserva. Pontos extras para peças especiais (chifres, gemas, tochas) seguem o m
    trás; com espessura 0 elas ficam no mesmo lugar e brigam pelo pixel (z-fighting): aparece uma grade de linhas
    claras e escuras na pena, que muda conforme a câmera anda (foi o defeito do Cocórak). Dê 0,1 de espessura a todo
    plano. O `adaptar_entrega.py` já corrige isso sozinho nas entregas com clipes, mas o certo é já vir assim.
+10. **Rosto livre: nada a menos de 1 unidade dos olhos.** A vista de frente do Blockbench é reta, mas no jogo o
+    jogador vê a criatura de baixo (um galo de 3,5 blocos fica bem acima dos olhos dele) e a cabeça gira no idle.
+    Uma peça que passa rente ao rosto (gola, peitilho, penas do pescoço, máscara) acaba na frente dos olhos: no
+    Cocórak, o peitilho subia até a altura dos olhos só 0,1-0,3 atrás do rosto e tapava metade deles. Na altura dos
+    olhos, deixe pelo menos 1 unidade entre o rosto e qualquer peça que não seja da cabeça.
 
 ---
 
@@ -228,6 +233,7 @@ observações: a crista é uma chama, tem de tremular mesmo parado
 - [ ] sufixos `_e` = esquerda da criatura = x > 0 no arquivo
 - [ ] peças que brilham em `_brilho`; detalhes miúdos em `_lod1/2/3`
 - [ ] nenhum plano com espessura 0 pintado dos dois lados (mínimo 0,1)
+- [ ] na altura dos olhos, nenhuma peça de fora da cabeça a menos de 1 unidade do rosto
 - [ ] pontos de efeito `ponto_*` (ossos vazios, pivô no lugar): no mínimo `ponto_boca`, `ponto_bico`, `ponto_alvo`, `ponto_pe_e/d`
 - [ ] pose neutra: em pé, asas e bico fechados, olhos abertos
 - [ ] ficha da espécie

@@ -11,6 +11,7 @@ ADITIVO, por cima do laço de movimento (ver GaloEntity e docs/animacao/ESTUDO_A
 
 0. Modelo: planos pintados dos dois lados ganham uma espessura mínima (engrossar_planos), senão a frente e o verso
    disputam os mesmos pixels no jogo e aparece uma grade de riscos.
+   Peças que atrapalham no jogo (ex.: pena na frente dos olhos do Cocórak) são acertadas em AJUSTES_PECAS.
 1. Laços (controlador "movimento", pose inteira, usados como vieram):
    ground_idle <- idle, ground_walk <- walk, ground_run <- corrida (ou o walk 1,6x mais rápido), battle_idle <- briga.
 2. sleep: a pose média do idle do GPT + o sono do gerador (senta, recolhe a cabeça, respira devagar) + olhos fechados.
@@ -160,6 +161,30 @@ def engrossar_planos(geo):
                     n += 1
     return n
 
+# Ajustes de peças de uma entrega: (osso, índice do cubo, rotação que veio do GPT) -> (recuo em z, rotação nova).
+# Cocórak: o "peitilho" (plano creme da gola, na frente do peito) sobe até a altura dos olhos passando só 0,1-0,3
+# atrás do rosto. Na vista de frente do Blockbench isso não aparece, mas no jogo o galo tem 3,5 blocos e o jogador o
+# vê de baixo, e a cabeça gira no idle: a pena passava na frente e tapava metade dos olhos. Recuado 0,5 e inclinado
+# 12° (em vez de 8°), o peitilho fica atrás do rosto na altura dos olhos; embaixo continua na frente do peito.
+AJUSTES_PECAS = {
+    "cocorak": [("gola", 1, [-8, 0, 0], 0.5, [-12, 0, 0])],
+}
+
+def ajustar_pecas(id_, geo):
+    feitos = 0
+    ossos = {b["name"]: b for b in geo["minecraft:geometry"][0]["bones"]}
+    for osso, i, rot_gpt, recuo, rot_nova in AJUSTES_PECAS.get(id_, []):
+        cubos = ossos.get(osso, {}).get("cubes", [])
+        if i >= len(cubos) or cubos[i].get("rotation") != rot_gpt:
+            print(f"{id_}: AVISO: {osso}[{i}] não é a peça esperada (o modelo mudou?): ajuste não aplicado")
+            continue
+        cubo = cubos[i]
+        cubo["origin"][2] = round(cubo["origin"][2] + recuo, 4)
+        if "pivot" in cubo: cubo["pivot"][2] = round(cubo["pivot"][2] + recuo, 4)
+        cubo["rotation"] = list(rot_nova)
+        feitos += 1
+    return feitos
+
 # ---------------------------------------------------------------- conversões
 def laco(nome, anim_json, dados, acelerar=1.0):
     """Clipe do GPT usado como veio (pose inteira); 'acelerar' encurta o tempo (walk -> run)."""
@@ -290,10 +315,12 @@ def adaptar(id_, pasta, copiar=True):
                 shutil.copyfile(origem, ASSETS / destino / origem.name)
         modelo = json.loads(geo.read_text(encoding="utf-8"))
         planos = engrossar_planos(modelo)
+        pecas = ajustar_pecas(id_, modelo)
         (ASSETS / "geckolib/models/entity").mkdir(parents=True, exist_ok=True)
         (ASSETS / f"geckolib/models/entity/{geo.name}").write_text(
             json.dumps(modelo, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
         if planos: print(f"{id_}: {planos} planos de dois lados ganharam {ESPESSURA_PLANO} de espessura (sem z-fighting)")
+        if pecas: print(f"{id_}: {pecas} peça(s) ajustada(s) (AJUSTES_PECAS)")
         item_ovo(id_, tex)
         idiomas(id_)
 
