@@ -45,7 +45,10 @@ class TorcidaTest {
 	void numerosDaMedicao() {
 		// os números medidos em ferramentas/simular_torcida.py
 		assertEquals(100, Torcida.PONTA);
-		assertEquals(15, Torcida.INEDITO);
+		assertEquals(20, Torcida.INEDITO);
+		// tudo o que não é golpe inédito nem azarão vale 10
+		assertEquals(10, Torcida.SUPER_EFICAZ);
+		assertEquals(10, Torcida.NOCAUTE);
 		assertEquals(50, Torcida.AZARAO);
 		assertEquals(0.5, Torcida.EMBALO_DANO, 1e-9);
 	}

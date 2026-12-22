@@ -22,10 +22,11 @@ import net.minecraft.world.entity.player.Player;
  */
 public final class Torcida {
 	public static final int PONTA = 100;
-	public static final int INEDITO = 15, SUPER_EFICAZ = 10, GOLPE_FORTE = 10, ESQUIVA = 8, ESTADO = 8, BRAVURA = 10,
+	/** Golpe inédito +20, perder um galeto +50, todo o resto +10. */
+	public static final int INEDITO = 20, SUPER_EFICAZ = 10, GOLPE_FORTE = 10, ESQUIVA = 10, ESTADO = 10, BRAVURA = 10,
 			NOCAUTE = 10, AZARAO = 50;
 	/** Golpe forte: dano de uma ação de pelo menos esta fração do Vigor máximo do alvo. Bravura: Vigor até esta fração. */
-	public static final double FRACAO_FORTE = 0.35, FRACAO_BRAVURA = 0.30;
+	public static final double FRACAO_FORTE = 0.50, FRACAO_BRAVURA = 0.25;
 	/** Golpe embalado: +50% de dano, age primeiro e não pode ser esquivado. */
 	public static final double EMBALO_DANO = 0.5;
 

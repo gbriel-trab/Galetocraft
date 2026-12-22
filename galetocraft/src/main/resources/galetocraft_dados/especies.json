@@ -23,7 +23,7 @@
    },
    "peso_kg": 5.8,
    "passiva": "Chama Reencarnada",
-   "passiva_descricao": "Uma vez por Rinha, ao ser derrotado, o Pirococó renasce com 15% do HP, sem estados negativos, e ganha +20% de Ataque Mágico por 3 ações.",
+   "passiva_descricao": "Uma vez por Rinha, ao cair, o Pirococó renasce com 10% do Vigor e causa +25% de dano nos 3 próximos ataques.",
    "ala_principal": "Arcanos",
    "ala_secundaria": null,
    "probabilidade_macho": 0.5
@@ -46,7 +46,7 @@
    },
    "peso_kg": 8.0,
    "passiva": "Maré de Refluxo",
-   "passiva_descricao": "Reduz em 10% todo dano direto recebido (15% na Chuva). Ao sobreviver a um ataque, recupera 20 de fôlego (30 na Chuva). Na Chuva, recupera 5% do Vigor no fim de cada rodada em campo.",
+   "passiva_descricao": "Recebe 10% menos dano. A cada golpe que aguenta, recupera 10 de fôlego. Na Chuva, recupera 5% do Vigor por rodada.",
    "ala_principal": "Hidromorfos",
    "ala_secundaria": "Colossais",
    "probabilidade_macho": 0.5
@@ -69,7 +69,7 @@
    },
    "peso_kg": 5.0,
    "passiva": "Simbiose Venenosa",
-   "passiva_descricao": "Sempre que um inimigo sofre dano de veneno, a Esporocó recupera 10% do HP máximo.",
+   "passiva_descricao": "Sempre que um inimigo sofre dano de veneno, a Esporocó recupera 10% do Vigor.",
    "ala_principal": "Fitomorfos",
    "ala_secundaria": null,
    "probabilidade_macho": 0.0
@@ -92,7 +92,7 @@
    },
    "peso_kg": 10.0,
    "passiva": "Fúria do Deserto",
-   "passiva_descricao": "A cada golpe físico, o Cocórak gasta 10% do Vigor (nunca abaixo de 1) e bate 30% mais forte; na Tempestade de Areia, 40%.",
+   "passiva_descricao": "Cada ataque físico gasta 10% do Vigor do Cocórak e causa +25% de dano. Na Tempestade de Areia, não gasta Vigor.",
    "ala_principal": "Colossais",
    "ala_secundaria": null,
    "probabilidade_macho": 0.5
@@ -115,7 +115,7 @@
    },
    "peso_kg": 3.8,
    "passiva": "Dançarino dos Ventos",
-   "passiva_descricao": "25% de chance extra de se esquivar. Depois de esquivar, o próximo golpe físico causa +20%. O 2º golpe da mesma ação tem 75% do poder, em vez de 50%.",
+   "passiva_descricao": "+25% de esquiva. Depois de se esquivar, o próximo ataque causa +50% de dano.",
    "ala_principal": "Galiformes",
    "ala_secundaria": null,
    "probabilidade_macho": 1.0
@@ -138,7 +138,7 @@
    },
    "peso_kg": 5.2,
    "passiva": "Senhor da Tempestade",
-   "passiva_descricao": "Quando os dois golpes elétricos de uma ação acertam, o adversário fica em Choque. Causa +30% de dano a quem está em Choque.",
+   "passiva_descricao": "Quando um ataque Elétrico acerta 2 vezes, o adversário fica em Choque. Causa +25% de dano em quem está em Choque.",
    "ala_principal": "Galiformes",
    "ala_secundaria": null,
    "probabilidade_macho": 1.0
@@ -161,7 +161,7 @@
    },
    "peso_kg": 7.5,
    "passiva": "Carapaça Reativa",
-   "passiva_descricao": "+10% de Defesa Física. Uma vez por rodada, tem 20% de chance de bloquear 30% do dano de um ataque físico (não soma com a Guarda do Tatu).",
+   "passiva_descricao": "A carapaça segura 25% do dano de todo golpe físico.",
    "ala_principal": "Couraçados",
    "ala_secundaria": "Zoomorfos",
    "probabilidade_macho": 0.5
@@ -184,7 +184,7 @@
    },
    "peso_kg": 5.8,
    "passiva": "Memória das Brânquias",
-   "passiva_descricao": "Guarda 25% do dano que recebe (35% na Chuva) e se cura com ele no começo da próxima ação: até 8% do Vigor (10% na Chuva).",
+   "passiva_descricao": "No começo da próxima ação, recupera 25% do dano que levou (50% na Chuva).",
    "ala_principal": "Hidromorfos",
    "ala_secundaria": "Zoomorfos",
    "probabilidade_macho": 0.5
@@ -207,7 +207,7 @@
    },
    "peso_kg": 3.1,
    "passiva": "Código Luminescente",
-   "passiva_descricao": "Cada golpe usado guarda 1 pulso (até 2). Na troca voluntária, quem entra ganha +10% de Agilidade por pulso, por 2 ações. Com 2 pulsos, o primeiro golpe que ele receber causa 20% menos dano.",
+   "passiva_descricao": "Entra em campo com 1 luz e acende mais 1 a cada golpe (até 3). Cada luz dá +25% de dano. Na troca, quem entra leva as luzes por 2 ataques.",
    "ala_principal": "Alígeros",
    "ala_secundaria": "Zoomorfos",
    "probabilidade_macho": 0.5
@@ -230,7 +230,7 @@
    },
    "peso_kg": 5.2,
    "passiva": "Sonar Predatório",
-   "passiva_descricao": "Ao entrar em campo, marca o adversário como Presa Localizada por 3 rodadas: ele não esquiva e recebe +19% de dano, até dos estados. Vale para o bando inteiro.",
+   "passiva_descricao": "Ao entrar em campo, marca o adversário como Presa Localizada por 3 rodadas: ele não esquiva e recebe +25% de dano do bando inteiro.",
    "ala_principal": "Zoomorfos",
    "ala_secundaria": "Alígeros",
    "probabilidade_macho": 0.5
@@ -253,7 +253,7 @@
    },
    "peso_kg": 6.2,
    "passiva": "Espinheiro Territorial",
-   "passiva_descricao": "Cada golpe físico recebido fere quem bateu (5% do Vigor dele) e deixa espinhos no lado do adversário: quem entrar por troca perde 6% do Vigor por espinho. Os espinhos somam e ficam até serem limpos.",
+   "passiva_descricao": "Cada golpe físico recebido tira 10% do Vigor de quem bateu e deixa espinhos: quem entrar por troca perde 5% por espinho (até 25%).",
    "ala_principal": "Couraçados",
    "ala_secundaria": "Fitomorfos",
    "probabilidade_macho": 0.5
@@ -276,7 +276,7 @@
    },
    "peso_kg": 6.4,
    "passiva": "Pele de Brasa",
-   "passiva_descricao": "Cada golpe recebido tem 20% de chance de deixar Chamusca em quem bateu.",
+   "passiva_descricao": "Cada golpe recebido tem 25% de chance de deixar Chamusca em quem bateu.",
    "ala_principal": "Zoomorfos",
    "ala_secundaria": "Couraçados",
    "probabilidade_macho": 0.5
@@ -300,7 +300,7 @@
    },
    "peso_kg": 8.5,
    "passiva": "Quartzo Energizado",
-   "passiva_descricao": "Golpes mágicos de Terra e de Elétrico causam +8% de dano.",
+   "passiva_descricao": "Golpes mágicos de Terra e de Elétrico causam +25% de dano.",
    "ala_principal": "Couraçados",
    "ala_secundaria": "Arcanos",
    "probabilidade_macho": 0.5
@@ -324,7 +324,7 @@
    },
    "peso_kg": 10.5,
    "passiva": "Pinças de Sedimento",
-   "passiva_descricao": "Depois de um golpe físico com dano, 40% de chance de reduzir a Defesa Física do adversário em 10% até ele sair de campo. No Cerco das Pinças, testa a cada acerto.",
+   "passiva_descricao": "Cada golpe físico que acerta abre a armadura do adversário: ele recebe +10% de dano físico (até +50%), até sair de campo.",
    "ala_principal": "Zoomorfos",
    "ala_secundaria": "Couraçados",
    "probabilidade_macho": 0.5
@@ -347,8 +347,8 @@
     "velocidade": 100
    },
    "peso_kg": 5.8,
-   "passiva": "Indução Incandescente v2",
-   "passiva_descricao": "Entra na Rinha com 1 Carga Termoelétrica: o próximo golpe mágico de Fogo ou Elétrico causa +30% e devolve 10 de fôlego. Recarrega ao levar um golpe, ou ao atacar com esses elementos sem carga.",
+   "passiva": "Indução Incandescente",
+   "passiva_descricao": "Entra na Rinha com 1 carga: o próximo golpe mágico de Fogo ou Elétrico causa +50% de dano e devolve 10 de fôlego. Recarrega ao levar um golpe ou ao atacar sem carga com esses elementos.",
    "ala_principal": "Galiformes",
    "ala_secundaria": null,
    "probabilidade_macho": 0.5
@@ -372,7 +372,7 @@
    },
    "peso_kg": 4.9,
    "passiva": "Voo de Remanso",
-   "passiva_descricao": "Depois de um golpe de suporte que custe 25 de fôlego ou mais, recupera 8.",
+   "passiva_descricao": "Golpes de suporte gastam metade do fôlego.",
    "ala_principal": "Alígeros",
    "ala_secundaria": "Zoomorfos",
    "probabilidade_macho": 0.5
@@ -396,7 +396,7 @@
    },
    "peso_kg": 11.2,
    "passiva": "Barragem Reforçada",
-   "passiva_descricao": "Ao sobreviver a um golpe mágico, ganha +17% de Defesa Mágica por 2 ações.",
+   "passiva_descricao": "Aprende com a pancada: golpes do mesmo tipo (físico ou mágico) do último que levou causam 25% menos dano.",
    "ala_principal": "Zoomorfos",
    "ala_secundaria": "Fitomorfos",
    "probabilidade_macho": 0.5
@@ -420,7 +420,7 @@
    },
    "peso_kg": 5.6,
    "passiva": "Escamas de Brasa",
-   "passiva_descricao": "Recupera 12 de fôlego ao causar dano com Fogo mágico em quem está Envenenado, ou com Planta mágica em quem está com Chamusca.",
+   "passiva_descricao": "Golpes mágicos causam +50% de dano em quem está com Chamusca ou Envenenado.",
    "ala_principal": "Alígeros",
    "ala_secundaria": "Zoomorfos",
    "probabilidade_macho": 0.5
@@ -443,7 +443,7 @@
    },
    "peso_kg": 6.8,
    "passiva": "Três Chamas da Vida",
-   "passiva_descricao": "Cura 20% mais em si e 30% mais nos aliados. No fim de cada rodada em campo, recupera 9% do Vigor.",
+   "passiva_descricao": "No fim de cada rodada em campo, recupera 5% do Vigor. As curas dele rendem +25%.",
    "ala_principal": "Arcanos",
    "ala_secundaria": null,
    "probabilidade_macho": 0.5
@@ -467,7 +467,7 @@
    },
    "peso_kg": 28.0,
    "passiva": "Instinto de Reconstrução",
-   "passiva_descricao": "Quanto mais remendado, mais forte: +15% de Defesa Física até 75% do Vigor, +15% de Ataque Físico até 50% e +15% de Defesa Mágica até 25%. Uma vez por Rinha, ao cair para 25% ou menos, ganha um escudo de 14% do Vigor.",
+   "passiva_descricao": "Abaixo da metade do Vigor, causa +25% de dano. Uma vez por Rinha, ao chegar a 25% do Vigor, ganha um escudo de 10%.",
    "ala_principal": "Colossais",
    "ala_secundaria": null,
    "probabilidade_macho": 0.5
@@ -491,7 +491,7 @@
    },
    "peso_kg": 18.0,
    "passiva": "Maldição do Lar Faminto",
-   "passiva_descricao": "O Sussurro do Assoalho deixa o Selo da Cabana por 2 rodadas: o adversário se cura 45% menos e perde 3,5% do Vigor por rodada.",
+   "passiva_descricao": "O Sussurro do Assoalho deixa o Selo da Cabana por 2 rodadas: o adversário recupera metade do Vigor nas curas e perde 5% por rodada.",
    "ala_principal": "Arcanos",
    "ala_secundaria": "Fitomorfos",
    "probabilidade_macho": 0.5
@@ -515,7 +515,7 @@
    },
    "peso_kg": 7.2,
    "passiva": "Partitura das Marés",
-   "passiva_descricao": "Cada golpe é uma nota (+5 de fôlego): Água mágica é Dó, Ar mágico é Ré, suporte é Mi. Três notas formam uma melodia: Dó-Ré-Mi (próximo golpe mágico +30%), Ré-Dó-Mi (tira 25 de fôlego do adversário) ou Mi-Dó-Ré (−30% de dano recebido por 2 ações). Duas melodias diferentes preparam o Grande Finale (+40%).",
+   "passiva_descricao": "Cada golpe é uma nota (+5 de fôlego): Água mágica é Dó, Ar mágico é Ré, suporte é Mi. Dó-Ré-Mi: próximo golpe mágico +25%. Ré-Dó-Mi: o adversário perde 20 de fôlego. Mi-Dó-Ré: os 2 próximos golpes recebidos causam 25% menos dano. Duas melodias diferentes preparam o Grande Finale (+50%).",
    "ala_principal": "Hidromorfos",
    "ala_secundaria": "Alígeros",
    "probabilidade_macho": 0.0
@@ -540,7 +540,7 @@
    },
    "peso_kg": 180.0,
    "passiva": "Soberania dos Ventos Eternos",
-   "passiva_descricao": "Ao entrar em campo pela primeira vez, chama uma Ventania sem fim. Na Ventania, +50% de Ataque Mágico, e os golpes de Planta dele não enfraquecem.",
+   "passiva_descricao": "Ao entrar em campo pela primeira vez, chama uma Ventania sem fim. Na Ventania, golpes mágicos causam +10% de dano e os de Planta não enfraquecem.",
    "ala_principal": null,
    "ala_secundaria": null,
    "probabilidade_macho": 0.5
@@ -564,7 +564,7 @@
    },
    "peso_kg": 24.0,
    "passiva": "Bastão que Cresce",
-   "passiva_descricao": "Cada golpe físico que acerta faz o bastão crescer: +5% de dano físico (até +20%). Volta ao tamanho normal ao sair de campo.",
+   "passiva_descricao": "Cada golpe físico que acerta faz o bastão crescer: +10% de dano físico (até +50%), até sair de campo.",
    "ala_principal": null,
    "ala_secundaria": null,
    "probabilidade_macho": 0.5

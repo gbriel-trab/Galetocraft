@@ -10,7 +10,7 @@
   "chuva": {
    "nome": "Chuva",
    "tipo": "clima",
-   "rodadas": 4,
+   "rodadas": 5,
    "dano_por_elemento_do_golpe": {
     "Água": 0.25,
     "Elétrico": 0.1,
@@ -23,7 +23,7 @@
   "ensolarado": {
    "nome": "Ensolarado",
    "tipo": "clima",
-   "rodadas": 4,
+   "rodadas": 5,
    "dano_por_elemento_do_golpe": {
     "Fogo": 0.25,
     "Planta": 0.1,
@@ -36,9 +36,9 @@
   "santuario_raios": {
    "nome": "Santuário dos Raios",
    "tipo": "santuario",
-   "rodadas": 4,
+   "rodadas": 5,
    "dano_por_elemento_do_golpe": {
-    "Elétrico": 0.15
+    "Elétrico": 0.25
    },
    "defesa_por_elemento_da_especie": {},
    "energia_inicio_rodada_por_elemento": {
@@ -49,20 +49,20 @@
   "santuario_raizes": {
    "nome": "Santuário das Raízes",
    "tipo": "santuario",
-   "rodadas": 4,
+   "rodadas": 5,
    "dano_por_elemento_do_golpe": {
-    "Planta": 0.15
+    "Planta": 0.25
    },
    "defesa_por_elemento_da_especie": {},
    "energia_inicio_rodada_por_elemento": {},
    "cura_fim_rodada_por_elemento": {
-    "Planta": 0.04
+    "Planta": 0.05
    }
   },
   "tempestade_areia": {
    "nome": "Tempestade de Areia",
    "tipo": "clima",
-   "rodadas": 4,
+   "rodadas": 5,
    "dano_por_elemento_do_golpe": {
     "Terra": 0.25,
     "Ar": -0.25
@@ -78,7 +78,7 @@
   "ventania": {
    "nome": "Ventania",
    "tipo": "clima",
-   "rodadas": 4,
+   "rodadas": 5,
    "dano_por_elemento_do_golpe": {
     "Ar": 0.25,
     "Planta": -0.25

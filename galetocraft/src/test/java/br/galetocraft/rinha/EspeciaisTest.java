@@ -23,26 +23,6 @@ import net.minecraft.util.RandomSource;
 
 /** Passivas e golpes originais de #019 a #024 e as animações próprias na Rinha, sem abrir o jogo. */
 class EspeciaisTest {
-	private static Combatente galo(String especie) {
-		final Especie e = DadosGaletocraft.get().especie(especie);
-		return new Combatente(e, Individuo.novo(e, RandomSource.create(7), 50), null);
-	}
-
-	/** Um contra um (mais os reservas do primeiro), com o campo ligado aos dois. */
-	private static SuportesTest.Teste cena(Combatente eu, Combatente ele, Combatente... reservas) {
-		final SuportesTest.Teste t = new SuportesTest.Teste();
-		t.meus.add(eu);
-		t.meus.addAll(List.of(reservas));
-		t.deles.add(ele);
-		for (List<Combatente> l : List.of(t.meus, t.deles))
-			l.forEach(c -> c.campo = t.campo);
-		return t;
-	}
-
-	private static Golpe golpe(Combatente c, String id) {
-		return DadosGaletocraft.get().golpes(c.especie.numero()).stream().filter(g -> g.id().equals(id)).findFirst().orElseThrow();
-	}
-
 	@Test
 	void todaEspecieTemOsClipesQueOJogoToca() {
 		for (int n = 1; n <= 24; n++) {
@@ -85,7 +65,7 @@ class EspeciaisTest {
 			for (Golpe g : originais) {
 				assertNotNull(g.id(), e.nome() + ": " + g.nome());
 				assertNotNull(g.categoria(), e.nome() + ": " + g.nome());
-				assertTrue(Rinha.ofensivo(g) || Combatente.concentracao(g) || "cura".equals(g.categoria()) || "jardim_da_discordia".equals(g.id())
+				assertTrue(Rinha.ofensivo(g) || Combatente.concentracao(g) || "cura".equals(g.categoria())
 						|| Suportes.get().efeito(g.id()) != null, e.nome() + ": " + g.nome() + " não faz nada na Rinha");
 			}
 		}
@@ -93,129 +73,159 @@ class EspeciaisTest {
 
 	@Test
 	void renacocoCuraMaisERessuscitaUmaVez() {
-		final Combatente r = galo("renacoco"), aliado = galo("taturico"), ele = galo("cocorak");
-		final SuportesTest.Teste t = cena(r, ele, aliado);
+		final Cena c = new Cena("renacoco+taturico", "cocorak");
+		final Combatente r = c.eu(), aliado = c.meus.get(1);
 		aliado.hp = aliado.hpMax / 2;
 		aliado.estado = "Queimadura";
-		final Golpe alvorada = golpe(r, "gc019o003");
-		MotorSuporte.aplicar(Suportes.get().efeito(alvorada.id()), alvorada.id(), alvorada.nome(), r, ele, t);
+		c.uso("gc019o003"); // Alvorada Purificadora: 25% no mais ferido, +25% da passiva
 		assertNull(aliado.estado);
-		assertEquals(aliado.hpMax / 2 + (int) Math.ceil(aliado.hpMax * 0.2 * 1.3), aliado.hp); // 30% a mais nos aliados
+		assertEquals(aliado.hpMax / 2 + (int) Math.ceil(aliado.hpMax * 0.25 * 1.25), aliado.hp);
 
-		final Golpe juramento = golpe(r, "gc019o005");
-		final var sup = Suportes.get().efeito(juramento.id());
-		assertNotNull(MotorSuporte.bloqueio(sup, r, ele, t.campo, t.meus), "ninguém caiu");
+		c.descansar();
+		final Golpe juramento = Cena.golpe("gc019o005");
+		assertNotNull(c.rinha.motivo(juramento, r), "ninguém caiu");
 		aliado.hp = 0;
-		assertNull(MotorSuporte.bloqueio(sup, r, ele, t.campo, t.meus));
-		MotorSuporte.aplicar(sup, juramento.id(), juramento.nome(), r, ele, t);
-		assertEquals((int) Math.ceil(aliado.hpMax * 0.25), aliado.hp);
-		assertEquals(r.hpMax - (int) Math.ceil(r.hpMax * 0.5), r.hp);
+		r.hp = r.hpMax / 2;
+		assertNotNull(c.rinha.motivo(juramento, r), "não sobra Vigor para dar");
+		r.hp = r.hpMax;
+		c.uso("gc019o005");
+		assertEquals(Cena.pct(aliado, 50), aliado.hp);
+		assertEquals(r.hpMax - Cena.pct(r, 50), r.hp);
 		aliado.hp = 0;
 		r.hp = r.hpMax;
-		assertNotNull(MotorSuporte.bloqueio(sup, r, ele, t.campo, t.meus), "só uma vez por Rinha");
+		assertNotNull(c.rinha.motivo(juramento, r), "só uma vez por Rinha");
 
 		r.hp = r.hpMax / 2;
-		assertEquals((int) Math.ceil(r.hpMax * 0.09), Especiais.regeneracao(r));
+		c.fimDaRodada();
+		assertEquals(r.hpMax / 2 + Cena.pct(r, 5), r.hp);
 	}
 
 	@Test
 	void brasaRegeneradoraCuraNoGolpeDiferente() {
-		final Combatente r = galo("renacoco"), ele = galo("cocorak");
-		final SuportesTest.Teste t = cena(r, ele);
-		r.hp = r.hpMax / 2;
-		final Golpe caudas = golpe(r, "gc019o004"), garra = golpe(r, "garra_afiada");
-		Especiais.aposAcertar(caudas, r, ele, false, t);
-		assertTrue(ele.marcas.containsKey(Especiais.BRASA));
-		Especiais.aposAcertar(caudas, r, ele, false, t); // o mesmo golpe só renova
-		assertEquals(r.hpMax / 2, r.hp);
-		Especiais.aposAcertar(garra, r, ele, false, t);
-		assertFalse(ele.marcas.containsKey(Especiais.BRASA));
-		assertEquals(r.hpMax / 2 + (int) Math.ceil(r.hpMax * 0.1 * 1.2), r.hp);
+		final Cena c = new Cena("renacoco", "taturico");
+		c.eu().hp = c.eu().hpMax / 2;
+		c.uso("gc019o004");
+		assertTrue(c.ele().marcas.containsKey(Especiais.BRASA));
+		c.eu().energia = 100;
+		c.uso("gc019o004"); // o mesmo golpe só renova
+		assertEquals(c.eu().hpMax / 2, c.eu().hp);
+		c.uso("G048"); // mágico não conta
+		assertEquals(c.eu().hpMax / 2, c.eu().hp);
+		c.uso("garra_afiada");
+		assertFalse(c.ele().marcas.containsKey(Especiais.BRASA));
+		assertEquals(c.eu().hpMax / 2 + (int) Math.ceil(c.eu().hpMax * 0.1 * 1.25), c.eu().hp);
 	}
 
 	@Test
 	void frankocoFicaMaisForteFeridoETravaOAdversario() {
-		final Combatente f = galo("frankoco"), ele = galo("cocorak");
-		final SuportesTest.Teste t = cena(f, ele);
-		final int dff = f.atrEfetivo(Atributo.DEFESA_FISICA), atf = f.atrEfetivo(Atributo.ATAQUE_FISICO);
-		f.hp = f.hpMax / 2;
-		assertEquals(dff * 1.15, f.atrEfetivo(Atributo.DEFESA_FISICA), 1);
-		assertEquals(atf * 1.15, f.atrEfetivo(Atributo.ATAQUE_FISICO), 1);
+		final Cena c = new Cena("frankoco", "cocorrego");
+		final Combatente f = c.eu(), ele = c.ele();
+		c.uso("garra_afiada");
+		assertFalse(c.narrou("Instinto de Reconstrução"));
+		f.hp = f.hpMax / 2 - 1;
+		c.uso("garra_afiada");
+		assertTrue(c.narrou("Instinto de Reconstrução +25%"));
 
-		final Golpe curto = golpe(f, "gc020o004"), garra = golpe(ele, "garra_afiada");
-		Especiais.aposAcertar(curto, f, ele, false, t);
-		assertEquals(20, ele.custo(garra)); // 50% do Vigor: +20
-		assertEquals(0, ele.custo(golpe(ele, "concentracao")));
+		c.descansar();
+		final Golpe garra = Cena.golpe("garra_afiada");
+		c.uso("gc020o004"); // Curto Galvânico: +10, ou +20 com ele ferido
+		assertEquals(10, ele.custo(garra));
+		f.hp = f.hpMax / 3;
+		c.uso("gc020o004");
+		assertEquals(20, ele.custo(garra));
+		assertEquals(0, ele.custo(Cena.golpe("concentracao")));
+		c.usa("garra_afiada");
+		assertEquals(0, ele.custo(garra)); // só no próximo ataque
 
-		f.hp = f.hpMax / 5;
-		Especiais.aoSobreviver(f, t);
-		final int escudo = (int) Math.ceil(f.hpMax * 0.14);
-		assertEquals(escudo, f.escudo);
-		f.atingidoDesdeAcao = true;
-		Especiais.aposAcertar(golpe(f, "gc020o005"), f, ele, false, t);
-		assertEquals(escudo, f.escudo, "o escudo menor não substitui nem soma");
+		// Último Remendo: uma vez, ao chegar a 25%
 		f.escudo = 0;
-		Especiais.aoSobreviver(f, t);
+		f.remendoUsado = false;
+		f.hp = f.hpMax / 4 + 2;
+		c.usa("garra_afiada");
+		final int escudo = Cena.pct(f, 10);
+		assertEquals(escudo, f.escudo);
+		// Coração da Última Tempestade: mais forte e com escudo se apanhou (o escudo não soma)
+		c.ele().hp = c.ele().hpMax;
+		f.energia = 100;
+		c.narracao.clear();
+		c.uso("gc020o005");
+		assertTrue(c.narrou("Coração da Última Tempestade +25%"));
+		assertEquals(escudo, f.escudo);
+		f.escudo = 0;
+		Especiais.aoSobreviver(f, new SuportesTest.Teste());
 		assertEquals(0, f.escudo, "Último Remendo só uma vez");
 	}
 
 	@Test
 	void seloDaCabanaEVeredito() {
-		final Combatente c = galo("cabacoco"), ele = galo("cocorak");
-		final SuportesTest.Teste t = cena(c, ele);
-		Especiais.aposAcertar(golpe(c, "gc021o003"), c, ele, false, t);
-		ele.hp = ele.hpMax / 2;
+		final Cena c = new Cena("cabacoco", "cocorrego");
+		final Combatente ele = c.ele();
+		final int semSelo = c.uso("gc021o005");
+		c.descansar();
+		c.uso("gc021o003");
+		c.descansar();
+		ele.estado = null;
+		ele.hp /= 2;
 		final int antes = ele.hp;
-		assertEquals((int) Math.ceil(100 * 0.55), ele.curar(100)); // −45% de cura
+		assertEquals(5, ele.curar(10)); // metade da cura
 		ele.hp = antes;
-		assertEquals((int) Math.ceil(ele.hpMax * 0.035), Especiais.perdaDoSelo(ele));
+		c.fimDaRodada();
+		assertEquals(antes - Cena.pct(ele, 5), ele.hp);
 
-		final Golpe veredito = golpe(c, "gc021o005");
-		assertEquals(0, Especiais.bonusPrimeiroAcerto(veredito, c, ele, false, new ArrayList<>()), "precisa estar cercado");
-		assertEquals(20, Especiais.bonusPrimeiroAcerto(veredito, c, ele, true, new ArrayList<>()));
-		Especiais.aposAcertar(veredito, c, ele, true, t);
+		c.descansar();
+		assertEquals(Math.min(ele.hpMax, semSelo * 1.5), c.uso("gc021o005"), 1.01);
 		assertFalse(ele.marcas.containsKey(Especiais.SELO));
-		assertEquals("Tontura", ele.estado); // sorteio 0 = acontece
 
-		Especiais.aposAcertar(golpe(c, "gc021o003"), c, ele, false, t);
-		Especiais.contarRodada(ele);
-		Especiais.contarRodada(ele);
-		assertEquals(0, Especiais.perdaDoSelo(ele), "dura 2 rodadas");
+		c.descansar();
+		c.uso("gc021o003");
+		ele.estado = null;
+		for (int i = 0; i < 3; i++) // a rodada em que nasceu e mais 2
+			c.fimDaRodada();
+		assertEquals(0, Especiais.perdaDoSelo(ele));
 	}
 
 	@Test
 	void sirenocoFazMelodiasEOGrandeFinale() {
-		final Combatente s = galo("sirenoco"), ele = galo("cocorak");
-		final SuportesTest.Teste t = cena(s, ele);
-		final Golpe agua = golpe(s, "ORIG_ARPEJO"), ar = golpe(s, "ORIG_CONTRAPONTO"), aria = golpe(s, "ORIG_ARIA");
-		final int atm = s.atrEfetivo(Atributo.ATAQUE_MAGICO);
-		// Dó-Ré-Mi: Crescendo; a Ária que fecha a melodia dá o escudo maior
-		s.energia = 50;
-		Especiais.nota(agua, s, ele, t);
-		assertEquals(55, s.energia);
-		Especiais.nota(ar, s, ele, t);
-		assertEquals(atm * 1.1, s.atrEfetivo(Atributo.ATAQUE_MAGICO), 1);
-		MotorSuporte.aplicar(Suportes.get().efeito(aria.id()), aria.id(), aria.nome(), s, ele, t);
-		assertEquals((int) Math.ceil(s.hpMax * 0.2), s.escudo);
-		Especiais.nota(aria, s, ele, t);
-		assertEquals((int) Math.ceil(s.hpMax * 0.25), s.escudo);
-		assertEquals(75, s.energia);
-		assertEquals(0.2, Especiais.ignoraDefesa(agua, s, ele, t.campo));
-		assertEquals(30, Especiais.bonusPrimeiroAcerto(agua, s, ele, false, new ArrayList<>()));
-		assertEquals(0, Especiais.bonusPrimeiroAcerto(agua, s, ele, false, new ArrayList<>()));
-		// Ré-Dó-Mi: Contracanto; duas melodias diferentes preparam o Grande Finale
-		ele.energia = 100;
-		Especiais.nota(ar, s, ele, t);
-		Especiais.nota(agua, s, ele, t);
-		Especiais.nota(aria, s, ele, t);
-		assertEquals(75, ele.energia);
-		assertEquals(10, ele.custoExtra);
-		assertEquals(40, Especiais.bonusPrimeiroAcerto(agua, s, ele, false, new ArrayList<>()));
-		// Eco Submerso: o próximo Ar mágico +12% e a redução do Contraponto sobe para 15%
-		Especiais.aposAcertar(agua, s, ele, false, t);
-		assertEquals(12, Especiais.bonusPrimeiroAcerto(ar, s, ele, false, new ArrayList<>()));
-		Especiais.aposAcertar(ar, s, ele, false, t);
-		assertEquals(-15, ele.mods.getLast().pct.get(Atributo.ATAQUE_MAGICO));
+		final Cena c = new Cena("sirenoco", "esporoco");
+		final Combatente s = c.eu(), ele = c.ele();
+		// Dó-Ré-Mi: a Ária que fecha a melodia dá o escudo dobrado, e o próximo mágico ganha +25%
+		c.uso("ORIG_ARPEJO");
+		assertTrue(ele.marcas.containsKey(Especiais.ECO));
+		assertEquals(75, s.energia); // 100 − 30 + 5
+		c.uso("ORIG_CONTRAPONTO"); // com o Eco Submerso, +25% e a redução sobe para 50%
+		assertTrue(c.narrou("Eco Submerso +25%"));
+		assertEquals(-50, ele.danoCausado(true));
+		assertFalse(ele.marcas.containsKey(Especiais.ECO));
+		c.descansar();
+		c.uso("ORIG_ARIA");
+		assertEquals(Cena.pct(s, 50), s.escudo);
+		c.narracao.clear();
+		c.uso("ORIG_ARPEJO"); // D
+		assertTrue(c.narrou("Crescendo Oceânico +25%"));
+		assertFalse(s.crescendo);
+		// Ré-Dó-Mi: o adversário perde 20; duas melodias diferentes preparam o Grande Finale
+		s.partitura = "";
+		ele.marcas.clear();
+		c.descansar();
+		c.uso("ORIG_CONTRAPONTO");
+		assertEquals(-25, ele.danoCausado(true)); // sem o Eco
+		c.uso("ORIG_ARPEJO");
+		c.descansar();
+		c.uso("ORIG_ARIA");
+		assertEquals(80, ele.energia);
+		assertEquals(1, s.grandeFinale);
+		c.narracao.clear();
+		c.uso("G020");
+		assertTrue(c.narrou("Grande Finale +50%"));
+		// Mi-Dó-Ré: os 2 próximos golpes recebidos causam 25% menos
+		s.partitura = "";
+		c.descansar();
+		c.uso("ORIG_ARIA");
+		c.uso("ORIG_ARPEJO");
+		c.descansar();
+		c.uso("ORIG_CONTRAPONTO");
+		assertEquals(-25, s.danoRecebido(true, false));
+		assertEquals(-25, s.danoRecebido(false, false));
 		s.sairDeCampo();
 		assertEquals(0, s.escudo);
 		assertTrue(s.melodias.isEmpty());
@@ -223,47 +233,56 @@ class EspeciaisTest {
 
 	@Test
 	void quetzalcocoMandaNosVentos() {
-		final Combatente q = galo("quetzalcoco"), ele = galo("cocorak");
-		final SuportesTest.Teste t = cena(q, ele);
-		final int atm = q.atrEfetivo(Atributo.ATAQUE_MAGICO), vel = q.atrEfetivo(Atributo.VELOCIDADE);
-		Especiais.aoEntrar(q, t);
-		assertTrue(t.campo.ativo("ventania"));
+		final Cena c = new Cena("quetzalcoco+taturico", "cocorak");
+		final Combatente q = c.eu();
+		final var campo = c.rinha.campo;
+		assertTrue(campo.ativo("ventania"));
 		for (int i = 0; i < 30; i++)
-			t.campo.contarRodada();
-		assertTrue(t.campo.ativo("ventania"), "a Ventania dele não acaba sozinha");
-		MotorSuporte.invocar("ventania", 4, ele, t);
-		for (int i = 0; i < 5; i++)
-			t.campo.contarRodada();
-		assertTrue(t.campo.ativo("ventania"), "chamar de novo não encurta");
-		assertEquals(atm * 1.5, q.atrEfetivo(Atributo.ATAQUE_MAGICO), 1);
-		final Golpe eclosao = golpe(q, "gc023o004"), cataclismo = golpe(q, "gc023o003"), ascensao = golpe(q, "gc023o005");
+			campo.contarRodada();
+		assertTrue(campo.ativo("ventania"), "a Ventania dele não acaba sozinha");
+		c.usa("G067");
+		for (int i = 0; i < 6; i++)
+			campo.contarRodada();
+		assertTrue(campo.ativo("ventania"), "chamar de novo não encurta");
+		c.descansar();
+		c.uso("crina_poderosa");
+		assertTrue(c.narrou("Soberania dos Ventos +10%"));
+		final Golpe eclosao = Cena.golpe("gc023o004");
 		assertEquals(0, Especiais.bonusCampo(q, eclosao, "ventania", -0.25));
-		assertEquals(-0.25, Especiais.bonusCampo(ele, eclosao, "ventania", -0.25));
-		assertEquals(0.1, Especiais.ignoraDefesa(cataclismo, q, ele, t.campo));
-		MotorSuporte.aposAcao(ascensao, q, ele, t);
-		MotorSuporte.aposAcao(ascensao, q, ele, t);
+		assertEquals(-0.25, Especiais.bonusCampo(c.ele(), eclosao, "ventania", -0.25));
+		// Ascensão do Nexo: +50% por uso, até 2
+		final int atm = q.atrEfetivo(Atributo.ATAQUE_MAGICO), vel = q.atrEfetivo(Atributo.VELOCIDADE);
+		for (int i = 0; i < 3; i++) {
+			c.descansar();
+			c.uso("gc023o005");
+		}
 		assertEquals(vel * 2, q.atrEfetivo(Atributo.VELOCIDADE), 1);
-		assertEquals(atm * 2.5, q.atrEfetivo(Atributo.ATAQUE_MAGICO), 1);
-		MotorSuporte.aposDano(eclosao, q, ele, t);
-		assertTrue(t.campo.ativo("santuario_raizes"));
-		q.sairDeCampo();
-		t.campo.invocar("chuva");
-		Especiais.aoEntrar(q, t);
-		assertFalse(t.campo.ativo("ventania"), "só na primeira entrada");
+		assertEquals(atm * 2, q.atrEfetivo(Atributo.ATAQUE_MAGICO), 1);
+		c.descansar();
+		c.uso("gc023o004");
+		assertTrue(campo.ativo("santuario_raizes"));
+		c.descansar();
+		campo.invocar("chuva");
+		c.uso("G094");
+		c.uso("G094");
+		assertEquals("quetzalcoco", c.eu().id());
+		assertFalse(campo.ativo("ventania"), "só na primeira entrada");
 		assertEquals(vel, q.atrEfetivo(Atributo.VELOCIDADE), 1);
 	}
 
 	@Test
-	void bastaoDoWukocoCresceAteQuatroVezes() {
-		final Combatente w = galo("wukoco"), ele = galo("cocorrego");
-		final SuportesTest.Teste t = cena(w, ele);
-		final Golpe giro = golpe(w, "gc024o003");
-		assertEquals(0, Especiais.bonusDeDano(giro, w, new ArrayList<>()));
-		for (int i = 0; i < 6; i++)
-			Especiais.aposAcertar(giro, w, ele, false, t);
-		assertEquals(20, Especiais.bonusDeDano(giro, w, new ArrayList<>()));
-		w.sairDeCampo();
-		assertEquals(0, Especiais.bonusDeDano(giro, w, new ArrayList<>()));
+	void bastaoDoWukocoCresceAteCinquentaPorCento() {
+		final Cena c = new Cena("wukoco", "taturico");
+		c.uso("crina_poderosa");
+		assertEquals(0, c.eu().bastao); // só golpe físico
+		for (int i = 1; i <= 7; i++) {
+			c.descansar();
+			c.uso("garra_afiada");
+			assertEquals(Math.min(5, i), c.eu().bastao);
+		}
+		assertTrue(c.narrou("Bastão +50%"));
+		c.eu().sairDeCampo();
+		assertEquals(0, c.eu().bastao);
 	}
 
 	@Test
@@ -274,7 +293,7 @@ class EspeciaisTest {
 			if (ap.temGrade(n))
 				for (var i : java.util.stream.Stream.concat(ap.porNivel(n).stream(), ap.porMestre(n).stream()).toList()) {
 					final Golpe g = br.galetocraft.dados.Aprendizado.golpe(n, i);
-					if (!Rinha.ofensivo(g) && !Combatente.concentracao(g) && !"cura".equals(g.categoria()) && !"jardim_da_discordia".equals(g.id())
+					if (!Rinha.ofensivo(g) && !Combatente.concentracao(g) && !"cura".equals(g.categoria())
 							&& (Suportes.get().efeito(g.id()) == null || Suportes.get().efeito(g.id()).getAsJsonArray("efeitos").isEmpty()))
 						quebrados.add("#" + n + " " + g.nome());
 				}
@@ -284,12 +303,6 @@ class EspeciaisTest {
 	}
 
 	// ------------------------------------------------------------------ suportes próprios de #019 e #020
-
-	private static void usar(String id, Combatente quem, Combatente alvo, SuportesTest.Teste t) {
-		final Golpe g = golpe(quem, id);
-		assertNull(MotorSuporte.bloqueio(Suportes.get().efeito(id), quem, alvo, t.campo, t.meus), g.nome());
-		MotorSuporte.aplicar(Suportes.get().efeito(id), id, g.nome(), quem, alvo, t);
-	}
 
 	@Test
 	void todasAs24EspeciesTemGradeDeAprendizado() {
@@ -306,123 +319,135 @@ class EspeciaisTest {
 
 	@Test
 	void ajudaDaReservaVaiParaQuemPrecisa() {
-		final Combatente r = galo("renacoco"), a = galo("taturico"), b = galo("pirococo"), ele = galo("cocorak");
-		final SuportesTest.Teste t = cena(r, ele, a, b);
+		final Cena c = new Cena("renacoco+taturico+pirococo", "cocorak");
+		final Combatente r = c.eu(), a = c.meus.get(1), b = c.meus.get(2);
 		a.hp = a.hpMax / 2;
-		b.estado = "Queimadura";
-		usar("gc019a018", r, ele, t); // Chama Reparadora: quem está chamuscado vem antes do mais ferido
-		assertNull(b.estado);
-		assertEquals(a.hpMax / 2, a.hp);
-		usar("gc019a018", r, ele, t); // sem ninguém chamuscado: o mais ferido
-		assertEquals(a.hpMax / 2 + (int) Math.ceil(a.hpMax * 0.12 * 1.3), a.hp);
-
-		usar("gc019a016", r, ele, t); // Ninho de Passagem: escudo que espera na reserva
-		assertEquals((int) Math.ceil(a.hpMax * 0.2), a.escudo);
+		c.uso("gc019a016"); // Ninho de Passagem: escudo que espera na reserva, no mais ferido
+		assertEquals(Cena.pct(a, 25), a.escudo);
 		assertEquals(0, a.escudoRodadas);
 		assertEquals(0, r.escudo);
+		c.fimDaRodada();
+		assertEquals(Cena.pct(a, 25), a.escudo);
 
-		usar("gc019a017", r, ele, t); // Brisa Despertadora: sem ninguém em Choque, fica no próprio
+		c.descansar();
+		c.uso("gc019a017"); // Brisa Despertadora: sem ninguém com estado, fica no próprio
 		assertEquals(1, r.mods.size());
-		a.estado = "Paralisia";
-		usar("gc019a017", r, ele, t);
-		assertNull(a.estado);
-		assertEquals(1, a.mods.size());
-		a.contarAcao();
-		assertEquals(1, a.mods.size());
-		a.contarAcao();
-		assertEquals(0, a.mods.size()); // 2 ações dele, contadas só depois de entrar
+		b.estado = "Paralisia";
+		c.uso("gc019a017");
+		assertNull(b.estado);
+		assertEquals(25, b.mods.get(0).pct.get(Atributo.VELOCIDADE));
+	}
+
+	@Test
+	void chamaReparadoraPassaOEstado() {
+		final Cena c = new Cena("renacoco", "cocorak");
+		c.eu().estado = "Tontura";
+		c.uso("gc019a018");
+		assertNull(c.eu().estado);
+		assertEquals("Tontura", c.ele().estado);
+		c.eu().hp = 1; // sem estado: cura 25% (+25% da passiva)
+		c.uso("gc019a018");
+		assertEquals(1 + (int) Math.ceil(c.eu().hpMax * 0.25 * 1.25), c.eu().hp);
+		// Guarda da Primeira Luz: o estado não pega e volta
+		final Cena g = new Cena("renacoco", "cocorak");
+		g.uso("gc019a024");
+		g.usa("G013");
+		assertNull(g.eu().estado);
+		assertEquals("Queimadura", g.ele().estado);
 	}
 
 	@Test
 	void brasaCompartilhadaCustaVigorEPrecisaDeFerido() {
-		final Combatente r = galo("renacoco"), a = galo("taturico"), ele = galo("cocorak");
-		final SuportesTest.Teste t = cena(r, ele, a);
-		final var sup = Suportes.get().efeito("gc019a019");
-		assertNotNull(MotorSuporte.bloqueio(sup, r, ele, t.campo, t.meus), "ninguém ferido");
+		final Cena c = new Cena("renacoco+taturico", "cocorak");
+		final Combatente r = c.eu(), a = c.meus.get(1);
+		final Golpe brasa = Cena.golpe("gc019a019");
+		assertNotNull(c.rinha.motivo(brasa, r), "ninguém ferido");
 		a.hp = 1;
-		usar("gc019a019", r, ele, t);
-		assertEquals(r.hpMax - (int) Math.ceil(r.hpMax * 0.15), r.hp);
-		assertEquals(1 + (int) Math.ceil(a.hpMax * 0.25 * 1.3), a.hp);
-		r.hp = (int) Math.ceil(r.hpMax * 0.15);
-		assertNotNull(MotorSuporte.bloqueio(sup, r, ele, t.campo, t.meus), "sem Vigor para dividir");
+		c.uso("gc019a019");
+		assertEquals(r.hpMax - Cena.pct(r, 25), r.hp);
+		assertEquals(1 + (int) Math.ceil(a.hpMax * 0.5 * 1.25), a.hp);
+		r.hp = Cena.pct(r, 25);
+		assertNotNull(c.rinha.motivo(brasa, r), "sem Vigor para dividir");
 	}
 
+	/** O que espera o próximo aliado a entrar fica no terreiro e vale para quem vier. */
 	@Test
-	void descontosValemParaUmAtaque() {
-		final Combatente r = galo("renacoco"), a = galo("frankoco"), ele = galo("cocorak");
-		final SuportesTest.Teste t = cena(r, ele, a);
-		usar("gc019a023", r, ele, t); // Oração do Retorno: −15 no primeiro ataque, +15% de Defesa Mágica
-		final Golpe curto = golpe(a, "gc020o004"), chassi = golpe(a, "gc020a011");
-		assertEquals(curto.energia() - 15, a.custo(curto));
-		assertEquals(chassi.energia(), a.custo(chassi)); // suporte não tem desconto
-		a.gastarCusto(chassi);
-		assertEquals(curto.energia() - 15, a.custo(curto));
-		a.gastarCusto(curto);
-		assertEquals(curto.energia(), a.custo(curto));
-		assertEquals(1, a.mods.size()); // a defesa continua
-		a.custoExtra = 10;
-		assertEquals(curto.energia() + 10, a.custo(curto));
+	void presentesParaQuemEntra() {
+		final Cena c = new Cena("renacoco+frankoco", "cocorak");
+		c.uso("gc019a023"); // Oração do Retorno: 50% menos nos 2 próximos golpes
+		c.uso("gc019a021"); // Pacto da Retomada: cura 25% no primeiro acerto
+		final Combatente f = c.meus.get(1);
+		f.hp /= 2;
+		c.eu().energia = 100;
+		c.uso("G094");
+		assertEquals(f, c.eu());
+		assertEquals(-50, f.danoRecebido(true, false));
+		final int antes = f.hp;
+		c.uso("garra_afiada");
+		assertEquals(antes + Cena.pct(f, 25), f.hp);
+		f.energia = 100;
+		c.uso("G094");
+		assertEquals(0, c.eu().danoRecebido(true, false)); // só um aliado
+		// Circuito Auxiliar: 2 ataques com −30 de fôlego
+		final Cena d = new Cena("frankoco+taturico", "cocorak");
+		d.uso("gc020a015");
+		d.uso("G094");
+		final Golpe quebra = Cena.golpe("G005");
+		assertEquals(30, d.eu().custo(quebra));
+		d.uso("G005");
+		d.uso("garra_afiada");
+		assertEquals(60, d.eu().custo(quebra));
 	}
 
 	@Test
 	void reacoesDoFrankocoNaoTomamOLugarDasProtecoes() {
-		final Combatente f = galo("frankoco"), ele = galo("cocorak");
-		final SuportesTest.Teste t = cena(f, ele);
-		usar("gc020a017", f, ele, t); // Ímã de Retenção
-		usar("gc020a013", f, ele, t); // Ombreira de Cascalho
-		assertEquals("gc020a013", f.protecaoPara(true, "Terra").fonte);
-		assertNull(f.protecaoPara(false, "Terra"));
-		assertTrue(f.gastarReacoes(false, null).isEmpty());
-		final var reacoes = f.gastarReacoes(true, null);
-		assertEquals(1, reacoes.size());
-		MotorSuporte.reagir(reacoes.get(0), f, ele, t);
-		assertEquals(-20, ele.mods.get(0).pct.get(Atributo.VELOCIDADE));
-		assertTrue(f.gastarReacoes(true, null).isEmpty());
+		final Cena c = new Cena("frankoco", "taturico");
+		c.uso("gc020a017"); // Ímã de Retenção
+		c.uso("gc020a013"); // Ombreira de Cascalho
+		assertEquals("gc020a013", c.eu().protecaoPara(true).fonte);
+		assertNull(c.eu().protecaoPara(false));
+		c.usa("G048"); // golpe mágico não dispara
+		assertEquals(2, c.eu().protecoes.size());
+		c.usa("garra_afiada");
+		assertTrue(c.eu().protecoes.isEmpty());
+		assertEquals(-50, c.ele().mods.get(0).pct.get(Atributo.VELOCIDADE));
+		assertEquals(50, c.eu().danoCausado(true));
 
-		usar("gc020a014", f, ele, t); // Captador de Faíscas: só golpe Elétrico
-		assertEquals("gc020a014", f.protecaoPara(false, "Elétrico").fonte);
-		assertNull(f.protecaoPara(false, "Fogo"));
-		f.energia = 10;
-		MotorSuporte.reagir(f.protecaoPara(false, "Elétrico"), f, ele, t);
-		assertEquals(30, f.energia);
+		c.descansar();
+		c.uso("gc020a014"); // Captador de Faíscas: 25% menos e +20 de fôlego
+		c.eu().energia = 10;
+		c.usa("garra_afiada");
+		assertEquals(30, c.eu().energia);
 
-		usar("gc020a025", f, ele, t); // Polaridade de Retorno: levar golpe mágico barateia o próximo físico
-		MotorSuporte.reagir(f.gastarReacoes(false, null).get(0), f, ele, t);
-		final Golpe costura = golpe(f, "gc020o003");
-		assertEquals(Math.max(0, costura.energia() - 20), f.custo(costura));
+		c.descansar();
+		c.uso("gc020a025"); // Polaridade de Retorno: metade do dano mágico volta
+		final int dano = c.usa("G048");
+		assertEquals(c.ele().hpMax - Math.round(dano * 0.5), c.ele().hp, 1);
 	}
 
 	@Test
-	void mareDaConscienciaSoDevolveFolegoNaChuva() {
-		final Combatente s = galo("sirenoco"), ele = galo("cocorak");
-		final SuportesTest.Teste t = cena(s, ele);
-		usar("G107", s, ele, t);
-		assertTrue(s.gastarReacoes(false, null).isEmpty());
-		t.campo.invocar("chuva", 0);
-		assertEquals(1, s.gastarReacoes(false, null).size());
-	}
-
-	@Test
-	void marcasEGuardasDoFrankocoEDoRenacoco() {
-		final Combatente f = galo("frankoco"), ele = galo("cocorak");
-		final SuportesTest.Teste t = cena(f, ele);
-		usar("gc020a024", f, ele, t); // Selo Antissutura: só a próxima cura rende menos
-		ele.hp = 1;
-		assertEquals(60, ele.curar(100));
-		ele.hp = 1;
-		assertEquals(100, ele.curar(100));
-
-		usar("gc020a018", f, ele, t); // Bobina de Reserva
-		assertEquals(45, f.gastarFolegoRodada());
-		assertEquals(0, f.gastarFolegoRodada());
-
-		usar("gc020a023", f, ele, t); // Arco de Interferência
-		assertEquals(15, ele.mods.get(0).interferencia);
-		assertTrue(ele.mods.get(0).reducao());
-
-		final Combatente r = galo("renacoco");
-		usar("gc019a024", r, ele, cena(r, ele)); // Guarda da Primeira Luz
-		assertEquals("*", r.mods.get(0).bloqueiaEstado);
-		assertFalse(r.mods.get(0).vazio());
+	void bobinaArcoEDescarga() {
+		final Cena c = new Cena("frankoco", "taturico");
+		c.eu().energia = 20;
+		c.uso("gc020a018"); // Bobina de Reserva: +20 por 3 rodadas
+		for (int e : new int[] { 40, 80, 100 }) {
+			c.fimDaRodada();
+			assertEquals(e, c.eu().energia);
+		}
+		assertTrue(c.eu().mods.isEmpty());
+		c.uso("gc020a023"); // Arco de Interferência: 3 rodadas sem recuperar
+		c.ele().energia = 50;
+		for (int i = 0; i < 3; i++) {
+			c.fimDaRodada();
+			assertEquals(50, c.ele().energia);
+		}
+		c.fimDaRodada();
+		assertEquals(70, c.ele().energia);
+		// Descarga Depuradora: o estado vira 40 de fôlego
+		c.eu().energia = 20;
+		c.eu().estado = "Afogamento";
+		c.uso("gc020a020");
+		assertNull(c.eu().estado);
+		assertEquals(40, c.eu().energia);
 	}
 }

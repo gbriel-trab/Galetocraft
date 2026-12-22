@@ -49,6 +49,11 @@ public final class Nomes {
 		};
 	}
 
+	/** "da Chamusca", "do Choque"... */
+	public static String doEstado(String e) {
+		return ("Queimadura".equals(e) || "Tontura".equals(e) ? "da " : "do ") + estado(e);
+	}
+
 	private record Troca(Pattern padrao, String novo) {}
 
 	private static Troca t(String regex, String novo) {

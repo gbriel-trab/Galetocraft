@@ -11,7 +11,7 @@ import br.galetocraft.dados.Especie;
 
 /**
  * O clima e o santuário ativos numa Rinha (no máximo um de cada, dos dois lados, e continuam depois das trocas).
- * Duram 4 rodadas contando a da invocação; uma nova invocação do mesmo tipo substitui a anterior, e a do mesmo campo
+ * Duram 5 rodadas contando a da invocação; uma nova invocação do mesmo tipo substitui a anterior, e a do mesmo campo
  * reinicia as rodadas.
  */
 final class Campo {
@@ -26,10 +26,7 @@ final class Campo {
 		return invocar(id, 0);
 	}
 
-	/**
-	 * Invoca o campo por estas rodadas (0 = as do banco). Balanceamento de 29/11: o suporte dedicado ao clima dura 5
-	 * rodadas; o clima que vem junto de um ataque dura as 4 do banco.
-	 */
+	/** Invoca o campo por estas rodadas (0 = as do banco, iguais para todo golpe). */
 	String invocar(String id, int rodadas) {
 		final Campos.Def d = Campos.get().def(id);
 		if (d == null)
@@ -57,6 +54,12 @@ final class Campo {
 		climaRodadas = 0;
 		santuarioRodadas = 0;
 		return l;
+	}
+
+	/** O clima acaba agora (Cone de Vácuo). */
+	void acabarClima() {
+		clima = null;
+		climaRodadas = 0;
 	}
 
 	boolean ativo(String id) {
@@ -133,6 +136,11 @@ final class Campo {
 	static String nome(String id) {
 		final Campos.Def d = Campos.get().def(id);
 		return d == null ? id : d.nome();
+	}
+
+	/** "do Ensolarado", "da Chuva"... */
+	static String comDe(String id) {
+		return ("ensolarado".equals(id) || id.startsWith("santuario") ? "do " : "da ") + nome(id);
 	}
 
 	/** A frase de quando o campo começa. */

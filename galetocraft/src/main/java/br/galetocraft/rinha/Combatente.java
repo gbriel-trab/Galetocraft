@@ -27,71 +27,66 @@ final class Combatente {
 	int energia = Regras.ENERGIA_MAX;
 	boolean entrouEmCampo;
 
-	/** Estado negativo persistente (no máximo 1): "Queimadura", "Envenenamento", "Afogamento"; null = nenhum. */
+	/** Estado negativo (no máximo 1; continua depois das trocas): "Queimadura", "Envenenamento"...; null = nenhum. */
 	String estado;
-	/** Quantas vezes o veneno já causou dano (10% → 20% → 30% a cada duas ocorrências). */
+	/** Quantas vezes o veneno já causou dano (10% → 20% → 30%, um degrau a cada duas). */
 	int ocorrenciasVeneno;
 	/** Chama Reencarnada (Pirococó): renasce uma vez por Rinha. */
 	boolean renasceu;
-	/** Bônus de Ataque Mágico da Chama Reencarnada: ações restantes. */
-	int bonusAtmAcoes;
-	/** Jardim da Discórdia: ações restantes de cada acúmulo (−20% AtF e AtM cada, até 3). */
-	final List<Integer> discordia = new ArrayList<>();
 
 	// ---- golpes de suporte e campo ----
 	/** O clima e o santuário da Rinha (o mesmo objeto para todos os combatentes; null fora de uma Rinha). */
 	Campo campo;
-	/** Bônus e redutores de atributo dos golpes de suporte. */
+	/** Bônus e redutores deixados pelos golpes. */
 	final List<Modificador> mods = new ArrayList<>();
 	/** Proteções contra o próximo golpe recebido. */
 	final List<Protecao> protecoes = new ArrayList<>();
-	/** Ruído Branco: a próxima ação ofensiva causa menos dano (%), por até N rodadas. */
-	int enfraquecido, enfraquecidoRodadas;
-	/** Categoria do último golpe executado ("fisico", "magico", "suporte"...), para Rugido de Sufoco. */
-	String ultimaCategoria;
-	/** Prisão das Areias: oportunidades de ação em que não pode trocar por vontade própria. */
-	int presoAcoes;
-	/** "Desde a última ação": sofreu dano de estado, de armadilha, esquivou de um golpe. */
-	boolean sofreuDanoEstado, sofreuDanoArmadilha, esquivouDesdeAcao;
-	/** Entrou em campo por troca voluntária nesta rodada. */
-	boolean entrouPorTroca;
-	/** Recebeu cura desde a última ação (Gota Disparada, Estalo das Brânquias). */
-	boolean curadoDesdeAcao;
-	/** Curou um aliado da reserva na última ação (Espiral de Clorofila); "pendente" vale a partir da ação seguinte. */
-	boolean curouReserva, curouReservaPendente;
-	/** Levou dano direto de um golpe desde a última ação própria (Costura Tectônica). */
-	boolean atingidoDesdeAcao;
-	/** Dançarino dos Ventos (Cocórion): depois de se esquivar, o próximo golpe físico que acertar causa +20%. */
-	boolean bonusDanca;
-	// ---- passivas e golpes de #019 a #024 (Especiais) ----
+	/** Preso: rodadas em que não troca por vontade própria nem esquiva (a rodada em que foi preso não conta). */
+	int preso;
+	boolean presoNovo;
 	/** Escudo que absorve dano direto e as rodadas que ele dura (0 rodadas = até quebrar). */
 	int escudo, escudoRodadas;
-	/** Fôlego a mais no próximo golpe ofensivo (Circuito Travado, Contracanto Abissal). */
-	int custoExtra, custoExtraRodadas;
 	/** Marcas deixadas pelo adversário → rodadas que faltam. */
 	final java.util.Map<String, Integer> marcas = new java.util.LinkedHashMap<>();
-	/** Sirenocó: notas da melodia aberta (D, R, M), melodias já feitas, Crescendo (rodadas) e Grande Finale (1 = pronto, 2 = usado). */
+
+	// ---- memória da luta ----
+	/** Último golpe usado (id), o elemento dele, a categoria ("fisico", "magico", "suporte") e os usos seguidos antes deste. */
+	String ultimoGolpe, ultimoElemento, ultimaCategoria;
+	int seguidos;
+	/** Fôlego gasto no golpe desta ação (0 fora dela) e ações desde que entrou em campo (Choque de Ombros). */
+	int folegoGasto, acoesEmCampo;
+	/** Desde a última ação própria: levou um golpe; recuperou Vigor (a cura da última ação de suporte também conta). */
+	boolean atingidoDesdeAcao, curadoDesdeAcao;
+	private boolean curadoNestaAcao;
+	/** Entrou no lugar de um caído nesta rodada: o fim da rodada ainda não mexe com ele. */
+	boolean chegouAgora;
+
+	// ---- passivas (Rinha, Passivas e Especiais) ----
+	/** Dançarino dos Ventos (Cocórion): esquivou, o próximo ataque causa +50%. */
+	boolean bonusDanca;
+	/** Sirenocó: notas da melodia aberta (D, R, M), melodias já feitas, Crescendo e Grande Finale prontos (1 = pronto, 2 = usado). */
 	String partitura = "";
 	final java.util.Set<String> melodias = new java.util.HashSet<>();
-	int crescendo, grandeFinale;
-	boolean usouEco, finaleNaAcao;
-	/** Quetzalcocó: usos da Ascensão do Nexo. Wukocó: quantas vezes o bastão cresceu (0 a 4). */
+	boolean crescendo, usouEco;
+	int grandeFinale;
+	/** Quetzalcocó: usos da Ascensão do Nexo. Wukocó: quantas vezes o bastão cresceu. */
 	int ascensao, bastao;
 	/** Uma vez por Rinha: Juramento da Fênix, Último Remendo e a Ventania do Quetzalcocó. */
 	boolean juramentoUsado, remendoUsado, ventaniaInvocada;
-	// ---- passivas de #006 a #018 (Passivas) ----
-	/** Já entrou em campo nesta Rinha; Carga Termoelétrica do Faíscocó; já tentou bloquear nesta rodada (Taturico). */
-	boolean jaEntrou, cargaTermo, tentouBloqueio;
-	/** Axococó: Vigor guardado para a próxima ação. Vagaló: pulsos (0 a 2). */
-	int reservaCura, pulsos;
+	/** Já entrou em campo nesta Rinha; Carga Termoelétrica do Faíscocó. */
+	boolean jaEntrou, cargaTermo;
+	/** Axococó: Vigor guardado para a próxima ação. Vagaló: luzes acesas (1 a 3). */
+	int reservaCura, luzes;
+	/** Castorocó: categoria do último golpe que levou. */
+	String ultimoTipoRecebido;
 	/** Torcida: este golpe está embalado (+50%, age primeiro, sem esquiva). */
 	boolean embalado;
 	/** Valor da torcida do lado deste galeto na ação atual (−1 = o lado não tem torcida, como o indomado). */
 	int torcida = -1;
-	/** Soma máxima dos bônus e redutores de suporte num mesmo atributo (provisório: o banco não define o teto). */
-	static final int TETO_BONUS = 100, PISO_REDUCAO = -60;
-	/** Teto e piso do "% de dano" dos golpes (balanceamento de 29/11): causado −60..+100; recebido −60..+50. */
-	static final int TETO_DANO = 100, PISO_DANO = -60, TETO_RECEBIDO = 50, PISO_RECEBIDO = -60, PISO_PRECISAO = -60;
+
+	/** Tetos da soma dos golpes: dano causado de −50% a +100%; recebido de −50% a +50%; Agilidade de −50% a +100%; esquiva 75%. */
+	static final int TETO_BONUS = 100, PISO_REDUCAO = -50, TETO_DANO = 100, PISO_DANO = -50, TETO_RECEBIDO = 50, PISO_RECEBIDO = -50,
+			TETO_ESQUIVA = 75, PISO_PRECISAO = -60;
 
 	// ---- Mira Anatômica V1.5 ----
 	/** Pressão de cada região (0..100), na ordem de {@link Regiao}. */
@@ -140,35 +135,20 @@ final class Combatente {
 		return individuo.atributo(especie, a);
 	}
 
-	/**
-	 * Atributo com Queimadura (−20% ataques), Chama Reencarnada (+20% AtM), Jardim da Discórdia (−20% por acúmulo),
-	 * bônus e redutores dos golpes de suporte e o bônus de defesa do clima.
-	 */
+	/** Atributo com os bônus e redutores dos golpes, a defesa do clima, a passiva e o Choque. */
 	int atrEfetivo(Atributo a) {
-		return atrEfetivo(a, 0);
+		return atrEfetivo(a, false);
 	}
 
-	/**
-	 * Atributo efetivo ignorando esta fração dos bônus temporários positivos (Lança de Obsidiana ignora 20% dos bônus
-	 * de Defesa Física do alvo).
-	 */
-	int atrEfetivo(Atributo a, double ignoraBonus) {
+	/** Com {@code semBonus}, os bônus dos golpes não contam (a Lança de Obsidiana atravessa os de defesa). */
+	int atrEfetivo(Atributo a, boolean semBonus) {
 		double v = atr(a);
-		final boolean ataque = a == Atributo.ATAQUE_FISICO || a == Atributo.ATAQUE_MAGICO;
-		if (ataque && "Queimadura".equals(estado))
-			v *= 1 - br.galetocraft.dados.Regras.QUEIMADURA_ATAQUES;
-		if (a == Atributo.ATAQUE_MAGICO && bonusAtmAcoes > 0)
-			v *= 1.2;
-		if (ataque && !discordia.isEmpty())
-			v *= Math.max(0.4, 1 - 0.2 * discordia.size());
-		// golpes de suporte: os de fontes diferentes somam (o mesmo golpe renova, não acumula)
 		double soma = 0;
 		for (Modificador m : mods) {
 			final int p = m.pct.getOrDefault(a, 0);
-			soma += p > 0 ? p * (1 - ignoraBonus) : p;
+			soma += semBonus ? Math.min(0, p) : p;
 		}
-		if (soma != 0)
-			v *= 1 + Math.max(PISO_REDUCAO, Math.min(TETO_BONUS, soma)) / 100.0;
+		v *= 1 + Math.max(PISO_REDUCAO, Math.min(TETO_BONUS, soma)) / 100.0;
 		// campo: Ventania dá +10% DfM aos galetos de Ar; Tempestade de Areia, +10% DfF aos de Terra
 		if (campo != null)
 			v *= 1 + campo.bonusAtributo(especie, a);
@@ -178,110 +158,133 @@ final class Combatente {
 			for (Atributo af : r.afetados)
 				if (af == a)
 					v *= 1 + r.deltaRuptura;
-		// Choque (Paralisia): Agilidade × 0,75 (combat_rules.paralisia.velocidade_reducao_fracao)
 		if (a == Atributo.VELOCIDADE && "Paralisia".equals(estado))
 			v *= 1 - Regras.PARALISIA_VELOCIDADE;
 		return (int) Math.max(1, Math.round(v));
 	}
 
-	/** Fim de uma ação própria: consome as durações contadas em ações. */
-	void contarAcao() {
-		if (bonusAtmAcoes > 0)
-			bonusAtmAcoes--;
-		if (presoAcoes > 0)
-			presoAcoes--;
-		sofreuDanoEstado = false;
-		sofreuDanoArmadilha = false;
-		esquivouDesdeAcao = false;
-		curadoDesdeAcao = false;
-		atingidoDesdeAcao = false;
-		curouReserva = curouReservaPendente;
-		curouReservaPendente = false;
-		discordia.replaceAll(n -> n - 1);
-		discordia.removeIf(n -> n <= 0);
-		mods.removeIf(m -> {
-			if (m.recemCriado) {
-				m.recemCriado = false;
-				return false;
-			}
-			return !m.permanente && m.rodadas <= 0 && --m.acoes <= 0;
-		});
-		protecoes.removeIf(p -> {
-			if (p.expiraAcoes <= 0)
-				return false;
-			if (p.recemCriado) {
-				p.recemCriado = false;
-				return false;
-			}
-			return --p.expiraAcoes <= 0;
-		});
+	/** Entrou em campo: 100 de fôlego e memória limpa. */
+	void entrar() {
+		entrouEmCampo = true;
+		energia = Regras.ENERGIA_MAX;
+		ultimoGolpe = ultimoElemento = ultimaCategoria = ultimoTipoRecebido = null;
+		seguidos = acoesEmCampo = 0;
+		atingidoDesdeAcao = curadoDesdeAcao = curadoNestaAcao = false;
 	}
 
-	/**
-	 * Aplica um bônus ou redutor; o do mesmo golpe é renovado. Devolve false se a redução foi ignorada (Seiva de
-	 * Ferro no Santuário das Raízes ignora a primeira).
-	 */
+	/** Começo de uma ação própria. */
+	void comecarAcao() {
+		curadoNestaAcao = false;
+	}
+
+	/** O golpe saiu: guarda para "uso seguido", "não repete", combos de elemento e Silêncio do Selo. */
+	void lembrarGolpe(Golpe g) {
+		seguidos = g.id().equals(ultimoGolpe) ? seguidos + 1 : 0;
+		ultimoGolpe = g.id();
+		ultimaCategoria = g.categoria();
+	}
+
+	/** Fim de uma ação própria. A cura feita por um suporte ainda vale para o próximo golpe (Estalo das Brânquias). */
+	void contarAcao(boolean foiAtaque) {
+		curadoDesdeAcao = curadoNestaAcao && !foiAtaque;
+		atingidoDesdeAcao = false;
+		acoesEmCampo++;
+	}
+
+	/** Aplica um bônus ou redutor; o do mesmo golpe é renovado. Devolve false se o galeto ignora redutores (Seiva de Ferro). */
 	boolean aplicarMod(Modificador novo) {
-		// Seiva de Ferro: imune a redutores (só os que são só redução; o próprio custo de um bônus passa)
 		if (novo.reducao() && !novo.bonus() && mods.stream().anyMatch(m -> m.imuneReducao))
 			return false;
-		if (novo.reducao())
-			for (Modificador m : mods)
-				if (m.ignoraReducao && (m.ignoraAtr == null || novo.pct.getOrDefault(m.ignoraAtr, 0) < 0)) {
-					m.ignoraReducao = false;
-					return false;
-				}
 		mods.removeIf(m -> m.fonte.equals(novo.fonte));
 		mods.add(novo);
 		return true;
 	}
 
-	/** A proteção que vale contra um golpe físico ou mágico (a mais antiga primeiro), ou null. */
-	Protecao protecaoPara(boolean golpeFisico) {
-		return protecaoPara(golpeFisico, null);
+	private static boolean vale(String categoria, boolean fisico) {
+		return categoria == null || categoria.equals(fisico ? "fisico" : "magico");
 	}
 
-	/** Idem, contando as que só valem para um elemento (Captador de Faíscas). */
-	Protecao protecaoPara(boolean golpeFisico, String elemento) {
-		for (Protecao p : protecoes)
-			if (!p.soReacao() && p.cobre(golpeFisico, elemento))
-				return p;
-		return null;
+	/** Os efeitos que contam "próximos ataques" e valem neste. */
+	List<Modificador> contamAtaque(boolean fisico) {
+		return mods.stream().filter(m -> m.ataques > 0 && vale(m.danoCategoria, fisico)).toList();
 	}
 
-	/** As reações armadas que este golpe dispara, já gastas (Ímã de Retenção, Polaridade de Retorno, Maré da Consciência). */
-	List<Protecao> gastarReacoes(boolean golpeFisico, String elemento) {
-		final List<Protecao> l = new ArrayList<>();
+	/** Os efeitos que contam "próximos golpes recebidos" e valem neste. */
+	List<Modificador> contamRecebido(boolean fisico) {
+		return mods.stream().filter(m -> m.recebidos > 0 && vale(m.recebidoCategoria, fisico)).toList();
+	}
+
+	/** Gasta uma contagem destes efeitos; os que chegam a zero somem. */
+	void gastar(List<Modificador> usados) {
+		for (Modificador m : usados) {
+			if (m.ataques > 0)
+				m.ataques--;
+			else if (m.recebidos > 0)
+				m.recebidos--;
+			else if (m.suportes > 0)
+				m.suportes--;
+			if (m.permanente())
+				mods.remove(m);
+		}
+	}
+
+	/** A melhor proteção contra um golpe físico ou mágico, ou null (as que só seguram nocaute ficam em {@link #salvaVidas}). */
+	Protecao protecaoPara(boolean fisico) {
+		Protecao melhor = null;
 		for (Protecao p : protecoes)
-			if (p.soReacao() && p.cobre(golpeFisico, elemento) && (p.energiaSob == null || campo != null && campo.ativo(p.energiaSob)))
-				l.add(p);
+			if (!p.soReacao() && !p.soSeDerrubar && p.cobre(fisico)
+					&& (melhor == null || p.reducao(fisico) > melhor.reducao(fisico)
+							|| p.reducao(fisico) == melhor.reducao(fisico) && p.devolve > melhor.devolve))
+				melhor = p;
+		return melhor;
+	}
+
+	/** Asas da Vigília: a proteção que segura um golpe que derrubaria. */
+	Protecao salvaVidas(boolean fisico) {
+		return protecoes.stream().filter(p -> p.soSeDerrubar && p.cobre(fisico)).findFirst().orElse(null);
+	}
+
+	/** As reações armadas que este golpe dispara, já gastas (Ímã de Retenção). */
+	List<Protecao> gastarReacoes(boolean fisico) {
+		final List<Protecao> l = protecoes.stream().filter(p -> p.soReacao() && p.cobre(fisico)).toList();
 		protecoes.removeAll(l);
 		return l;
 	}
 
-	/** Pontos percentuais de esquiva somados pelos golpes de suporte. */
+	/** Preso ou marcado pelo Sonar Predatório: não esquiva. */
+	boolean semEsquiva() {
+		return preso > 0 || Passivas.marcado(this);
+	}
+
+	/** Pontos percentuais de esquiva somados aos 5–10% de todo galeto. */
 	int esquivaExtra() {
-		int s = 0;
+		int s = Passivas.esquiva(this);
 		for (Modificador m : mods)
 			s += m.esquiva;
 		return s;
 	}
 
-	/** % no dano dos golpes deste galeto (bônus e redutores de dano dos golpes), com teto e piso. */
-	int danoCausado() {
+	/** % no dano dos ataques físicos ou mágicos deste galeto, com teto e piso. */
+	int danoCausado(boolean fisico) {
 		int s = 0;
 		for (Modificador m : mods)
-			s += m.dano;
+			if (vale(m.danoCategoria, fisico))
+				s += m.dano;
 		return Math.max(PISO_DANO, Math.min(TETO_DANO, s));
 	}
 
-	/** % no dano que este galeto recebe de um golpe físico ou mágico. */
-	int danoRecebido(boolean fisico) {
+	/** % no dano que este galeto recebe de um golpe físico ou mágico; {@code semDefesa} ignora as reduções. */
+	int danoRecebido(boolean fisico, boolean semDefesa) {
 		int s = 0;
 		for (Modificador m : mods)
-			if (m.recebidoCategoria == null || m.recebidoCategoria.equals(fisico ? "fisico" : "magico"))
-				s += m.recebido;
+			if (vale(m.recebidoCategoria, fisico))
+				s += semDefesa ? Math.max(0, m.recebido) : m.recebido;
 		return Math.max(PISO_RECEBIDO, Math.min(TETO_RECEBIDO, s));
+	}
+
+	/** Fivelas de Reserva: a maior fração do Vigor que um golpe pode tirar (0 = sem limite). */
+	double tetoDano() {
+		return mods.stream().filter(m -> m.tetoDano > 0).mapToDouble(m -> m.tetoDano).min().orElse(0);
 	}
 
 	/** Pontos percentuais na precisão da Mira (Neblina de Contrafoco, Sopro de Cinzas). */
@@ -315,29 +318,18 @@ final class Combatente {
 		return null;
 	}
 
-	/** Gasta a carga do próximo golpe desta categoria (Fúria da Bigorna, Foco Centelhante): devolve o % e tira o efeito. */
-	int gastarCarga(boolean fisico) {
-		for (Modificador m : mods)
-			if (m.carga > 0 && (m.cargaCategoria == null || m.cargaCategoria.equals(fisico ? "fisico" : "magico"))) {
-				mods.remove(m);
-				return m.carga;
-			}
-		return 0;
-	}
-
-	/** Ao sair de campo, bônus e redutores temporários somem (modificadores_temporarios). */
+	/** Ao sair de campo, tudo o que é da luta some; ficam o Vigor, o estado negativo e o que vale uma vez por Rinha. */
 	void sairDeCampo() {
-		bonusAtmAcoes = 0;
-		discordia.clear();
 		mods.clear();
 		protecoes.clear();
+		marcas.clear();
+		escudo = escudoRodadas = preso = 0;
+		presoNovo = false;
 		Especiais.sairDeCampo(this);
 		Passivas.sairDeCampo(this);
-		enfraquecido = 0;
-		enfraquecidoRodadas = 0;
-		presoAcoes = 0;
 		bonusDanca = false;
 		embalado = false;
+		atingidoDesdeAcao = curadoDesdeAcao = curadoNestaAcao = false;
 		// troca: mantém metade da pressão e perde a ruptura e o golpe final
 		for (int i = 0; i < pressao.length; i++)
 			pressao[i] = (int) Math.floor(pressao[i] * Regiao.PRESSAO_MANTIDA_NA_TROCA);
@@ -358,57 +350,33 @@ final class Combatente {
 		return custo(g) <= energia;
 	}
 
-	/** Fôlego que o golpe gasta agora (Circuito Travado e Contracanto Abissal encarecem o próximo ataque). */
+	/** Fôlego que o golpe gasta agora. */
 	int custo(Golpe g) {
-		final int base = g.energia() == null ? 0 : g.energia();
-		if (!Rinha.ofensivo(g))
-			return base;
-		int menos = 0;
+		int c = g.energia() == null ? 0 : g.energia();
+		if (!Rinha.ofensivo(g)) {
+			c = Passivas.custoSuporte(this, c);
+			for (Modificador m : mods)
+				c += m.custoSuporte;
+			return Math.max(0, c);
+		}
+		final var regras = br.galetocraft.dados.Suportes.get().ataque(g.id());
+		// Colisão de Pedreira: mais barata abaixo da metade do Vigor
+		if (regras != null && regras.has("barato_ferido") && hp < hpMax * 0.5)
+			c = Math.min(c, regras.get("barato_ferido").getAsInt());
+		final boolean fisico = "fisico".equals(g.categoria());
 		for (Modificador m : mods)
-			if (desconta(m, g))
-				menos += m.desconto;
-		return Math.max(0, base + custoExtra - menos);
-	}
-
-	private static boolean desconta(Modificador m, Golpe g) {
-		return m.desconto > 0 && (m.descontoCategoria == null || m.descontoCategoria.equals(g.categoria()));
-	}
-
-	/** O ataque saiu: o fôlego a mais e os descontos valiam só para ele. */
-	void gastarCusto(Golpe g) {
-		if (!Rinha.ofensivo(g))
-			return;
-		custoExtra = custoExtraRodadas = 0;
-		for (Modificador m : new ArrayList<>(mods))
-			if (desconta(m, g)) {
-				m.desconto = 0;
-				if (m.vazio())
-					mods.remove(m);
-			}
+			if (vale(m.danoCategoria, fisico))
+				c += m.custo;
+		c = Math.max(0, c);
+		// Estouro de Magma: gasta tudo o que tiver
+		return regras != null && regras.has("gasta_tudo") ? Math.max(c, energia) : c;
 	}
 
 	/** Cura do próximo ataque que acertar (Pacto da Retomada): devolve a fração e gasta o efeito. */
 	double gastarCuraAoAcertar() {
-		double f = 0;
-		for (Modificador m : new ArrayList<>(mods))
-			if (m.curaAoAcertar > 0) {
-				f = Math.max(f, m.curaAoAcertar);
-				m.curaAoAcertar = 0;
-				if (m.vazio())
-					mods.remove(m);
-			}
+		final double f = mods.stream().mapToDouble(m -> m.curaAoAcertar).max().orElse(0);
+		mods.removeIf(m -> m.curaAoAcertar > 0);
 		return f;
-	}
-
-	/** Bobina de Reserva: o fôlego guardado para o começo desta rodada. */
-	int gastarFolegoRodada() {
-		int q = 0;
-		for (Modificador m : new ArrayList<>(mods))
-			if (m.folegoRodada > 0) {
-				q += m.folegoRodada;
-				mods.remove(m);
-			}
-		return q;
 	}
 
 	void ganharEnergia(int quanto) {
@@ -416,12 +384,12 @@ final class Combatente {
 	}
 
 	int curar(int quanto) {
+		if (mods.stream().anyMatch(m -> m.semCura))
+			return 0;
 		final int antes = hp;
 		hp = Math.min(hpMax, hp + Math.max(0, Especiais.curaRecebida(this, quanto)));
-		if (quanto > 0)
-			marcas.remove(Especiais.ANTISSUTURA); // vale para uma cura só
 		if (hp > antes)
-			curadoDesdeAcao = true;
+			curadoDesdeAcao = curadoNestaAcao = true;
 		return hp - antes;
 	}
 
@@ -433,27 +401,19 @@ final class Combatente {
 		return especie.id();
 	}
 
-	/** Efeitos ativos para mostrar na tela ("Ataque Mágico +20% · 2 ações"...). */
+	/** Efeitos ativos para mostrar na tela ("Véu de Maré: recebe −25% de dano mágico · até sair de campo"...). */
 	List<String> efeitosAtivos() {
 		final List<String> l = new ArrayList<>();
-		if (bonusAtmAcoes > 0)
-			l.add("AtM +20% · " + bonusAtmAcoes + (bonusAtmAcoes == 1 ? " ação" : " ações"));
-		if (!discordia.isEmpty())
-			l.add("Discórdia ×" + discordia.size());
+		if (preso > 0)
+			l.add("Preso: não troca nem esquiva · " + preso + (preso == 1 ? " rodada" : " rodadas"));
 		for (Modificador m : mods)
 			l.add(m.texto());
 		for (Protecao p : protecoes)
 			l.add(p.texto());
 		Especiais.efeitosAtivos(this, l);
 		Passivas.efeitosAtivos(this, l);
-		if (enfraquecido > 0)
-			l.add("Próximo ataque −" + enfraquecido + "% de dano");
-		if (presoAcoes > 0)
-			l.add("Preso nas areias: não troca · " + presoAcoes + (presoAcoes == 1 ? " ação" : " ações"));
 		if (bonusLeitura)
 			l.add("Leitura Perfeita");
-		if (bonusDanca)
-			l.add("Dançarino dos Ventos: próximo golpe físico +20%");
 		return l;
 	}
 
