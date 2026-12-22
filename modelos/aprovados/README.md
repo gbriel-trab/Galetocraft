@@ -1,0 +1,52 @@
+# Galetocraft · Galetário 3D
+
+24 Cocorídeos de #001 a #024 · Seleção de 21 de dezembro de 2026
+
+[Manifesto com versões e hashes](manifesto.json) · [Verificador local](validar.py) · [Instruções para o Claude](PROMPT_CLAUDE.txt)
+
+A seleção contém uma versão por espécie para uso no Claude. As referências de modelagem e pintura são Renacocó e Sirenocó V7.1. A aprovação visual é independente do teste no Minecraft.
+
+## Conferência
+
+Na raiz da entrega, com Python 3.9 ou posterior, execute
+
+```sh
+python3 modelos/aprovados/validar.py
+```
+
+No Windows também é possível usar `py -3 modelos/aprovados/validar.py`. O verificador lê os arquivos locais e confere os 144 hashes, os números de catálogo, os nomes de clipes, os ossos e as dimensões das texturas. A contagem esperada é de 24 projetos Blockbench, 24 prévias GLB, 96 recursos e 182 clipes.
+
+## Escolha das versões
+
+O Pirococó usa as pernas originais da V7.4. A Esporocó usa a V5 aprovada. A revisão de olhos V5.1 aparece no estudo de estilo, com aprovação específica ainda sem confirmação. O Cocórak usa a V5.2 de barriga quadrada. O Cocórion usa a crista Vendaval. O Faíscocó Raro substitui a versão do lote V6. O Quetzalcocó e o Wukocó foram confirmados na V7.3.
+
+## Modelos e arquivos de jogo
+
+As origens no manifesto são relativas à pasta deste documento. A pasta [recursos](recursos/) agrupa os 96 arquivos do jogo. Use o campo `destino_sugerido` do manifesto para localizar o caminho de cada arquivo no módulo. O [ZIP completo](Galetocraft_Aprovados_001-024.zip) inclui os mesmos arquivos e um manifesto interno que usa a estrutura de pastas do pacote. Cada espécie possui uma geometria, um arquivo de animações, uma textura e uma máscara de brilho. Confira o módulo, a versão do GeckoLib e os identificadores antes da integração. O mod precisa registrar as entidades e os renderizadores para exibir os modelos.
+
+| Nº | Cocorídeo | Versão | Clipes | Edição e prévia | GeckoLib |
+|---|---|---|---:|---|---|
+| 001 | Pirococó | V7.4 | 6 | [BBMODEL](Pirococo_V7_4.bbmodel) · [GLB](Pirococo_V7_4.glb) | [Geometria](recursos/pirococo.geo.json) · [Animações](recursos/pirococo.animation.json) |
+| 002 | Cocórrego | V6.1 | 6 | [BBMODEL](Cocorrego_V6_1.bbmodel) · [GLB](Cocorrego_V6_1.glb) | [Geometria](recursos/cocorrego.geo.json) · [Animações](recursos/cocorrego.animation.json) |
+| 003 | Esporocó | V5 | 8 | [BBMODEL](Esporoco_V5.bbmodel) · [GLB](Esporoco_V5.glb) | [Geometria](recursos/esporoco.geo.json) · [Animações](recursos/esporoco.animation.json) |
+| 004 | Cocórak | V5.2 Barriga Quadrada | 7 | [BBMODEL](Cocorak_V5_2_Barriga_Quadrada.bbmodel) · [GLB](Cocorak_V5_2_Barriga_Quadrada.glb) | [Geometria](recursos/cocorak.geo.json) · [Animações](recursos/cocorak.animation.json) |
+| 005 | Cocórion | V5.5 Vendaval | 7 | [BBMODEL](Cocorion_V5_5_Vendaval.bbmodel) · [GLB](Cocorion_V5_5_Vendaval.glb) | [Geometria](recursos/cocorion.geo.json) · [Animações](recursos/cocorion.animation.json) |
+| 006 | Cocórvolt | V5.3 | 6 | [BBMODEL](Cocorvolt_V5_3.bbmodel) · [GLB](Cocorvolt_V5_3.glb) | [Geometria](recursos/cocorvolt.geo.json) · [Animações](recursos/cocorvolt.animation.json) |
+| 007 | Taturico | V6 | 7 | [BBMODEL](Taturico_V6.bbmodel) · [GLB](Taturico_V6.glb) | [Geometria](recursos/taturico.geo.json) · [Animações](recursos/taturico.animation.json) |
+| 008 | Axococó | V6 | 7 | [BBMODEL](Axococo_V6.bbmodel) · [GLB](Axococo_V6.glb) | [Geometria](recursos/axococo.geo.json) · [Animações](recursos/axococo.animation.json) |
+| 009 | Vagaló | V6 | 7 | [BBMODEL](Vagalo_V6.bbmodel) · [GLB](Vagalo_V6.glb) | [Geometria](recursos/vagalo.geo.json) · [Animações](recursos/vagalo.animation.json) |
+| 010 | Morcegalo | V6 | 7 | [BBMODEL](Morcegalo_V6.bbmodel) · [GLB](Morcegalo_V6.glb) | [Geometria](recursos/morcegalo.geo.json) · [Animações](recursos/morcegalo.animation.json) |
+| 011 | Espinhocó | V6 | 7 | [BBMODEL](Espinhoco_V6.bbmodel) · [GLB](Espinhoco_V6.glb) | [Geometria](recursos/espinhoco.geo.json) · [Animações](recursos/espinhoco.animation.json) |
+| 012 | Salambrasa | V6 | 7 | [BBMODEL](Salambrasa_V6.bbmodel) · [GLB](Salambrasa_V6.glb) | [Geometria](recursos/salambrasa.geo.json) · [Animações](recursos/salambrasa.animation.json) |
+| 013 | Quartzaló | V6 | 7 | [BBMODEL](Quartzalo_V6.bbmodel) · [GLB](Quartzalo_V6.glb) | [Geometria](recursos/quartzalo.geo.json) · [Animações](recursos/quartzalo.animation.json) |
+| 014 | Carangocó | V6 | 7 | [BBMODEL](Carangoco_V6.bbmodel) · [GLB](Carangoco_V6.glb) | [Geometria](recursos/carangoco.geo.json) · [Animações](recursos/carangoco.animation.json) |
+| 015 | Faíscocó | V6.1 Raro | 7 | [BBMODEL](Faiscoco_V6_1_Raro.bbmodel) · [GLB](Faiscoco_V6_1_Raro.glb) | [Geometria](recursos/faiscoco.geo.json) · [Animações](recursos/faiscoco.animation.json) |
+| 016 | Libelocó | V6 | 7 | [BBMODEL](Libeloco_V6.bbmodel) · [GLB](Libeloco_V6.glb) | [Geometria](recursos/libeloco.geo.json) · [Animações](recursos/libeloco.animation.json) |
+| 017 | Castorocó | V6 | 7 | [BBMODEL](Castoroco_V6.bbmodel) · [GLB](Castoroco_V6.glb) | [Geometria](recursos/castoroco.geo.json) · [Animações](recursos/castoroco.animation.json) |
+| 018 | Mariposocó | V6 | 7 | [BBMODEL](Mariposoco_V6.bbmodel) · [GLB](Mariposoco_V6.glb) | [Geometria](recursos/mariposoco.geo.json) · [Animações](recursos/mariposoco.animation.json) |
+| 019 | Renacocó | V7.1 | 9 | [BBMODEL](Renacoco_V7_1.bbmodel) · [GLB](Renacoco_V7_1.glb) | [Geometria](recursos/renacoco.geo.json) · [Animações](recursos/renacoco.animation.json) |
+| 020 | Frankocó | V6.2 | 8 | [BBMODEL](Frankoco_V6_2.bbmodel) · [GLB](Frankoco_V6_2.glb) | [Geometria](recursos/frankoco.geo.json) · [Animações](recursos/frankoco.animation.json) |
+| 021 | Cabacocó | V6.2 | 9 | [BBMODEL](Cabacoco_V6_2.bbmodel) · [GLB](Cabacoco_V6_2.glb) | [Geometria](recursos/cabacoco.geo.json) · [Animações](recursos/cabacoco.animation.json) |
+| 022 | Sirenocó | V7.1 | 10 | [BBMODEL](Sirenoco_V7_1.bbmodel) · [GLB](Sirenoco_V7_1.glb) | [Geometria](recursos/sirenoco.geo.json) · [Animações](recursos/sirenoco.animation.json) |
+| 023 | Quetzalcocó | V7.3 | 10 | [BBMODEL](Quetzalcoco_V7_3.bbmodel) · [GLB](Quetzalcoco_V7_3.glb) | [Geometria](recursos/quetzalcoco.geo.json) · [Animações](recursos/quetzalcoco.animation.json) |
+| 024 | Wukocó | V7.3 | 12 | [BBMODEL](Wukoco_V7_3.bbmodel) · [GLB](Wukoco_V7_3.glb) | [Geometria](recursos/wukoco.geo.json) · [Animações](recursos/wukoco.animation.json) |

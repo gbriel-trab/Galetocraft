@@ -1,0 +1,19 @@
+Claude, localize e valide os 24 modelos 3D do Galetocraft para uso no mod. Trabalhe com o repositório https://github.com/gbriel-trab/Galetocraft e a branch de entrega entrega/galetario-aprovados-001-024. A entrada é modelos/aprovados/manifesto.json. Use esse catálogo como fonte de versões. Há revisões antigas em outras pastas do projeto.
+
+1. Confira git status e git remote -v sem expor credenciais. Identifique o remoto de gbriel-trab/Galetocraft. Se ele se chamar origin, use os comandos abaixo. Se tiver outro nome, substitua origin. Preserve minha branch ativa e todos os arquivos locais.
+
+git ls-remote --heads origin refs/heads/entrega/galetario-aprovados-001-024
+git fetch origin refs/heads/entrega/galetario-aprovados-001-024
+git rev-parse FETCH_HEAD
+git show FETCH_HEAD:modelos/aprovados/manifesto.json
+git ls-tree -r --name-only FETCH_HEAD -- modelos/aprovados
+
+2. Se o fetch funcionar, fixe o SHA retornado. Use git worktree add --detach em uma pasta temporária nova com esse SHA. Se só houver acesso de leitura pela interface do GitHub, selecione explicitamente a branch de entrega para abrir o manifesto e o README. Diferencie falta de acesso de branch inexistente.
+
+3. Se a branch ainda não estiver publicada e eu tiver anexado Galetocraft_Aprovados_001-024.zip, extraia o ZIP em uma pasta nova e valide a cópia local pelo passo 4. Se tiver acesso Git de escrita e a branch realmente não existir, crie uma worktree separada a partir de origin/entrega/pirococo-fenix ou, se essa referência não existir, da branch padrão do repositório. Crie nela a branch de entrega e copie apenas modelos/aprovados/ para o mesmo caminho, preservando a estrutura e o arquivo .gitattributes. Se o destino já contiver arquivos diferentes, pare e explique o conflito. Verifique o diff, faça um commit só dessa pasta e publique apenas essa branch, sem force, sem merge e sem modificar a branch de desenvolvimento. Confirme o SHA remoto e repita os passos 1 e 2. Se não houver permissão, valide o ZIP e informe o que faltou para publicar. Não invente um commit ou use versões antigas como substitutas.
+
+4. Na raiz da cópia de entrega, leia modelos/aprovados/README.md e inspecione modelos/aprovados/validar.py. Execute python3 modelos/aprovados/validar.py ou py -3 modelos/aprovados/validar.py no Windows. Espere 24 espécies, 24 BBMODEL, 24 GLB, 96 recursos, 182 clipes e 144 hashes SHA-256. Confira, em especial, #001 Pirococó V7.4, #003 Esporocó V5, #004 Cocórak V5.2 Barriga Quadrada, #005 Cocórion V5.5 Vendaval, #015 Faíscocó V6.1 Raro, #019 Renacocó V7.1, #022 Sirenocó V7.1, #023 Quetzalcocó V7.3 e #024 Wukocó V7.3. O #024 tem 12 clipes. Se estiver limitado ao conector de leitura, informe o que conseguiu ler e quais validações ficaram pendentes.
+
+5. Compare os identificadores, os caminhos e os clipes com o registro real de entidades, os renderizadores e os controladores GeckoLib da versão em desenvolvimento. Verifique a grafia quetzalcoco no #023. Os caminhos de origem são relativos ao manifesto. Os campos destino_sugerido são relativos ao módulo do mod e precisam ser confrontados com o código. Os BBMODEL servem para edição, os GLB para prévia e os quatro arquivos de recursos por espécie para o jogo. Preserve proporções, texturas, pivôs, poses e animações. Não altere o código do mod, os mundos, os atributos ou a progressão nesta etapa.
+
+6. Devolva o repositório, a branch, o SHA consultado ou a identificação da cópia local, a contagem verificada e uma tabela de #001 a #024 com nome, versão, caminho, clipes e situação no projeto. Diferencie arquivo localizado, arquivo validado, integração existente e teste efetivo no Minecraft. Aponte as divergências de caminho e identificador antes de qualquer integração.
