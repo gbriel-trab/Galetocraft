@@ -15,8 +15,8 @@ Origem de cada parte:
 - grade de #013 a #018 e #023: proposta de aprendizado aprovada (ferramentas/grade_013_018_023.json).
 - grade de #019 a #022 e #024: PROPOSTA PROVISÓRIA, no mesmo molde (GRADE_PROVISORIA).
 - habitats de #019 a #023: tabela B2 e item H das decisões de 18/11/2026.
-- #024 Wukocó: PROPOSTA PROVISÓRIA (não existe ficha dele). Elementos, atributos, passiva, golpes, peso e habitat
-  esperam a aprovação do dono; tudo está na seção WUKOCÓ, no fim deste arquivo.
+- #024 Wukocó: RASCUNHO. O dono vai escrever a ficha à mão em FICHA_WUKOCO.md (elementos, atributos, passiva, golpes, peso e
+  habitat); quando ele devolver, os valores entram na seção WUKOCÓ, no fim deste arquivo. Até lá, não mudar os números.
 
 Uso: python3 ferramentas/completar_dados.py
 """
@@ -293,9 +293,11 @@ SUPORTES |= {
 NIVEIS_APRENDIVEIS = [5, 9, 13, 21, 25, 29, 33, 41, 44, 47]
 NIVEIS_ORIGINAIS = [1, 1, 17, 37, 50]
 GRADE_PROVISORIA = {
-    19: ["Bico Luminar", "Corte do Manto", "Ninho das Cinzas", "Toque da Brasa", "Guarda da Primeira Luz", "Garra do Recomeço",
+    # 22/12: até o nível 12 as outras espécies só têm golpes grátis e um suporte; #019 e #020 saíam com dois golpes pagos (o
+    # Renacocó ganhava 93% dos duelos no nível 12). Agora o segundo golpe pago só vem no 13 e o Bico Luminar, que suga, no 21.
+    19: ["Corte do Manto", "Guarda da Primeira Luz", "Toque da Brasa", "Bico Luminar", "Ninho das Cinzas", "Garra do Recomeço",
          "Asas da Vigília", "Asa da Aurora", "Chama Reparadora", "Rasante Pacificador"],
-    20: ["Bico de Bobina", "Punho dos Rebites", "Captador de Faíscas", "Asa Desparafusadora", "Chassi de Argila", "Trava de Indução",
+    20: ["Bico de Bobina", "Captador de Faíscas", "Punho dos Rebites", "Asa Desparafusadora", "Chassi de Argila", "Trava de Indução",
          "Rebitagem de Emergência", "Pisada de Ancoragem", "Bobina de Reserva", "Ombro de Cascalho"],
     21: ["Perfume Ácido", "Lodo Pressurizado", "Tambor da Areia", "Pedra da Impaciência", "Hino das Raízes", "Armadilha de Pólen",
          "Néctar Corrosivo", "Resina nas Articulações", "Ondulação Rochosa", "Ninho de Pedregulhos"],
@@ -407,7 +409,7 @@ HABITATS = {
         "encontro": {"chance_por_minuto": 0.002, "clima": "tempestade", "unico": True, "nivel": 70, "exige_elementos": 6}},
 }
 
-# ================================================================ WUKOCÓ (#024): PROPOSTA PROVISÓRIA, sem ficha oficial
+# ================================================================ WUKOCÓ (#024): RASCUNHO, à espera da ficha do dono (FICHA_WUKOCO.md)
 WUKOCO = {
     "numero": 24, "id": "wukoco", "nome": "Wukocó", "raridade": "Mítico", "elementos": ["Ar", "Terra"],
     # 550 pontos no nível 50, o total dos Míticos
@@ -517,16 +519,21 @@ def main():
     grades = json.loads((Path(__file__).parent / "grade_013_018_023.json").read_text(encoding="utf-8"))
     grades |= {str(n): grade_provisoria(n, [g for g in novos if g["especie"] == n]) for n in GRADE_PROVISORIA}
     for numero, itens in grades.items():
-        ficha = {g["nome"]: g for g in novos if g["especie"] == int(numero)}
+        # sem o " v2" do banco: a revisão do combate tirou essa marca do nome que aparece no jogo
+        ficha = {g["nome"].removesuffix(" v2"): g for g in novos if g["especie"] == int(numero)}
+        # rodando de novo depois da revisão do combate: os números de origem ("banco") continuam os mesmos
+        origem = {i["id"]: i["banco"] for i in aprendizado["especies"].get(numero, []) if "banco" in i}
         lista = []
         for i in itens:
-            g = ficha[i["nome"]]
+            g = ficha[i["nome"].removesuffix(" v2")]
             item = {k: g.get(k) for k in ("id", "nome", "elemento", "categoria", "poder", "energia", "descricao", "efeito", "estado",
                                           "chance_estado", "efeito_nucleo")}
             item["exclusivo"] = g["grupo"] == "original" and sum(x["id"] == g["id"] for x in novos) == 1
             item["metodo"] = "nivel" if i["metodo"] == "nivel" else "mestre"
             if i["metodo"] == "nivel":
                 item["nivel"] = i["nivel"]
+            if g["id"] in origem:
+                item["banco"] = origem[g["id"]]
             lista.append(item)
         assert len(lista) == 30, numero
         aprendizado["especies"][numero] = lista

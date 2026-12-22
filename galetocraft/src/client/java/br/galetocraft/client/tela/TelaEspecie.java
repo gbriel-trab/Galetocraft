@@ -158,8 +158,20 @@ public class TelaEspecie extends TelaBase {
 			dica.addAll(font.split(Component.literal(Nomes.texto(esp.passivaDescricao())), 200));
 		}
 
+		// jeito de brigar (hábito do indomado): quem já viu a espécie pode ler, para se preparar antes de capturar
+		int yHabito = yPassiva;
+		if (esp.habito() != null) {
+			yHabito -= 11;
+			final boolean sabe = desc.conhecimento(esp.id()) != Descobertas.Conhecimento.DESCONHECIDA;
+			g.drawString(font, LivroAntigo.caber(font, "Briga: " + (sabe ? esp.habito().texto() : "???"), w), x, yHabito, TINTA, false);
+			if (mx >= x && mx < x + w && my >= yHabito - 1 && my < yHabito + 9) {
+				dica.addAll(font.split(Component.literal("Jeito de brigar (indomado)"), 200));
+				dica.addAll(font.split(Component.literal(sabe ? esp.habito().texto() : "Encontre um para descobrir."), 200));
+			}
+		}
+
 		// ficha da espécie: atributos-base no nível 50, em 3 colunas × 2 linhas
-		final int yAtr = yPassiva - 27;
+		final int yAtr = yHabito - 27;
 		final Atributo[] ordem = Atributo.values();
 		final int cw = w / 3;
 		for (int i = 0; i < ordem.length; i++) {

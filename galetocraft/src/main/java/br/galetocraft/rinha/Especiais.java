@@ -227,9 +227,15 @@ final class Especiais {
 				"ventania"));
 	}
 
-	/** Vigor que a passiva do Renacocó devolve no fim da rodada em campo. */
+	/**
+	 * Vigor que a passiva do Renacocó devolve no fim da rodada em campo: uma chama por rodada, 3 por Rinha. Sem o limite, a
+	 * luta longa dos níveis baixos (só golpes grátis) virava 95 a 99% de vitórias.
+	 */
 	static int regeneracao(Combatente c) {
-		return e(c, "renacoco") && c.vivo() && c.hp < c.hpMax ? c.curar((int) Math.ceil(c.hpMax * REGENERACAO - 1e-9)) : 0;
+		if (!e(c, "renacoco") || !c.vivo() || c.hp >= c.hpMax || c.chamas == 0)
+			return 0;
+		c.chamas--;
+		return c.curar((int) Math.ceil(c.hpMax * REGENERACAO - 1e-9));
 	}
 
 	/** Vigor que o Selo da Cabana tira no fim da rodada. */
@@ -259,6 +265,9 @@ final class Especiais {
 
 	/** Linhas para a lista de efeitos ativos da tela. */
 	static void efeitosAtivos(Combatente c, List<String> l) {
+		if (e(c, "renacoco"))
+			l.add("Três Chamas da Vida: " + (c.chamas == 0 ? "todas apagadas"
+					: c.chamas + (c.chamas == 1 ? " chama acesa" : " chamas acesas") + " (ferido, recupera 5% do " + Nomes.VIGOR + " por rodada)"));
 		if (c.escudo > 0)
 			l.add("Escudo: " + c.escudo);
 		c.marcas.forEach((nome, n) -> l.add(nome + " · " + n + (n == 1 ? " rodada" : " rodadas")));

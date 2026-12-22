@@ -59,9 +59,10 @@ As duas versões do mod foram juntadas: a que tinha telas, Rinha, Mestres e capt
 
 **Encontros raros** (campo `encontro` do `habitats.json`): Renacocó no Nether, Frankocó na tempestade das montanhas, Sirenocó no mar à noite com chuva, Wukocó nos picos com céu limpo, e o Quetzalcocó, único no mundo, que só desce na tempestade para quem já tem galetos dos 6 elementos.
 
+**Aprovado pelo dono em 22/12:** o tamanho de #019 a #024.
+
 **Provisório, à espera do dono:**
-- **Wukocó inteiro:** o banco não traz nada dele. Ficha (Encantado, Ar + Terra, 24 kg, soma de atributos 550), passiva "Bastão que Cresce", os 5 originais, os 25 aprendíveis e o habitat são proposta.
-- **Tamanho** de #019 a #024.
+- **Wukocó inteiro:** o dono vai escrever a ficha à mão, em [FICHA_WUKOCO.md](FICHA_WUKOCO.md). Até lá, o jogo usa o rascunho (Encantado, Ar + Terra, 24 kg, soma de atributos 550) e ninguém mexe nos números.
 - **Chance dos encontros raros** e biomas deles.
 - **Golpes de suporte adaptados** (dependiam de regras que o jogo não tem):
   - G082 e N014 ganharam um efeito parecido.
@@ -87,10 +88,19 @@ O guia completo, com regras, passivas e os 278 golpes, está em [COMBATE.md](COM
 - **Fonte:** `ferramentas/revisao_golpes.py`, aplicada por `ferramentas/revisao_combate.py` depois dos exportadores.
 - **Medição:** `ferramentas/simular_rinha.sh` luta milhares de Rinhas com o motor do jogo.
 
+**Segunda parte (22/12, "de resto aplique e faça o ajuste necessário"):**
+
+- **Ritmo:** a fórmula do dano perdeu o ×1,2. As lutas duram cerca de meia rodada a mais.
+- **Hábitos:** 23 espécies têm um jeito de brigar, escrito na tela. O do Wukocó vem com a ficha do dono.
+- **Kit automático:** quem não escolheu golpes leva pelo menos 2 ataques de verdade e o golpe do hábito.
+- **Mestres:** o trio não repete galeto, tem um coringa, e o Mestre troca quando está em desvantagem.
+- **Têmpera** por vitória e botão de **Rinha acelerada**.
+- **Renacocó:** o Bico Luminar passou do nível 5 para o 21 e a passiva virou 3 chamas por Rinha.
+- **Ficou para depois, porque depende de escolha do dono:** Rinha entre jogadores e itens segurados.
+
 ## O que falta (29/11)
 
 - **Rinha:** desde o grande balanceamento (29/11, seção própria abaixo) todo golpe dos 5 galetos do jogo funciona por inteiro. Faltam a Rinha entre jogadores e o peso na Rinha (nenhum golpe do jogo depende mais dele).
-- **Têmpera (TP):** o galeto ainda não ganha Têmpera jogando (fica 0).
 - **Galetário:** faltam as abas Galeria e Linhagem.
 - **Pena de Captura:** só é entregue uma vez, na primeira entrada no mundo; não há receita nem outro jeito de conseguir.
 - **Galeto capturado:** não dá para soltá-lo no mundo para andar junto do jogador.
@@ -103,7 +113,7 @@ O guia completo, com regras, passivas e os 278 golpes, está em [COMBATE.md](COM
 
 - **Arredondamento dos atributos:** piso, com mínimo 1. A regra "progressao" ainda diz "PENDENTE_DE_HOMOLOGACAO".
 - **Sangue — SG** (genética; nome nosso para o que o Pokémon chama de IV): o que o galeto herda da linhagem, "galo de sangue bom". Sorteado de 1 a 40 por atributo (regra `galeria_ivs` do banco), passado aos filhotes na reprodução. Soma 0,5 por ponto ao valor da ficha.
-- **Têmpera — TP** (treino; nome nosso para o EV): o que o galeto ganha treinando e lutando; como o aço, ganha têmpera na lida e na Rinha. Soma 0,5 × √Têmpera. Ainda não é ganha em jogo (fica 0).
+- **Têmpera — TP** (treino; nome nosso para o EV): o que o galeto ganha treinando e lutando; como o aço, ganha têmpera na lida e na Rinha. Soma 0,5 × √Têmpera. Desde 22/12, cada galeto derrotado dá +10 no atributo mais alto dele a quem lutou (máximo 100).
 - **Vigor:** substituído pelo equilíbrio de 21/11 (ver abaixo).
 - **Nível dos indomados:** desde 21/11 seguem o nível do jogador mais próximo (ver abaixo).
 - **Vida no mundo** (corações do Minecraft): continua com os valores provisórios de antes. O Vigor da ficha é o da Rinha.

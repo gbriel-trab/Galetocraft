@@ -2,7 +2,7 @@
 
 Este é o documento em vigor sobre a Rinha: regras, números, golpes e passivas. O `BALANCEAMENTO.md` (29/11) fica só como histórico.
 
-**Onde se mexe:** os 278 golpes, as 24 passivas, os estados e os climas ficam em `ferramentas/revisao_golpes.py`. Depois de mudar, rode `python3 ferramentas/revisao_combate.py` (gera os dados do jogo) e `python3 ferramentas/revisao_combate.py --guia` (atualiza as listas deste arquivo). O texto do cartão nasce da mesma regra que o motor executa, então o cartão não tem como prometer o que o jogo não faz.
+**Onde se mexe:** os 278 golpes, as 24 passivas, os hábitos, os estados e os climas ficam em `ferramentas/revisao_golpes.py`. Depois de mudar, rode `python3 ferramentas/revisao_combate.py` (gera os dados do jogo) e `python3 ferramentas/revisao_combate.py --guia` (atualiza as listas deste arquivo). O texto do cartão nasce da mesma regra que o motor executa, então o cartão não tem como prometer o que o jogo não faz.
 
 ## Os números para guardar
 
@@ -23,7 +23,7 @@ Este é o documento em vigor sobre a Rinha: regras, números, golpes e passivas.
 1. Trocas e captura acontecem antes dos golpes.
 2. Quem tem mais Agilidade age antes. "Age primeiro" passa na frente; "age por último" fica para trás.
 3. Golpe gasta fôlego. Todo galeto entra com 100 e recupera 20 por rodada. A Concentração não gasta nada, dá +40 e tem 50% de chance de tirar o estado negativo.
-4. Dano = poder × ataque contra defesa, com vantagem de elemento (×2), desvantagem (metade), clima, bônus e estados.
+4. Dano = poder × ataque ÷ (ataque + 1,5 × defesa), com vantagem de elemento (×2), desvantagem (metade), clima, bônus e estados.
 5. No fim da rodada: estados, curas por rodada, climas e durações, nesta ordem. Quem acabou de entrar não sofre dano de estado nesse fim de rodada.
 
 **Durações:**
@@ -32,6 +32,8 @@ Este é o documento em vigor sobre a Rinha: regras, números, golpes e passivas.
 - "2 rodadas" conta no fim de cada rodada, a partir da próxima.
 
 **Bônus somam entre si.** Dano causado vai de −50% a +100%; dano recebido, de −50% a +50%.
+
+**Nocaute duplo:** se os dois últimos galetos caem juntos, a vitória é do jogador.
 
 **Preso:** não troca nem se esquiva; usa os golpes normalmente.
 
@@ -101,7 +103,7 @@ Com 100, o Embalo: o próximo golpe de ataque age primeiro, causa +50% e não po
 | #016 Libelocó | Voo de Remanso | Golpes de suporte gastam metade do fôlego. |
 | #017 Castorocó | Barragem Reforçada | Aprende com a pancada: golpes do mesmo tipo (físico ou mágico) do último que levou causam 25% menos dano. |
 | #018 Mariposocó | Escamas de Brasa | Golpes mágicos causam +50% de dano em quem está com Chamusca ou Envenenado. |
-| #019 Renacocó | Três Chamas da Vida | No fim de cada rodada em campo, recupera 5% do Vigor. As curas dele rendem +25%. |
+| #019 Renacocó | Três Chamas da Vida | Tem 3 chamas por Rinha: ferido, queima uma no fim da rodada e recupera 5% do Vigor. As curas dele rendem +25%. |
 | #020 Frankocó | Instinto de Reconstrução | Abaixo da metade do Vigor, causa +25% de dano. Uma vez por Rinha, ao chegar a 25% do Vigor, ganha um escudo de 10%. |
 | #021 Cabacocó | Maldição do Lar Faminto | O Sussurro do Assoalho deixa o Selo da Cabana por 2 rodadas: o adversário recupera metade do Vigor nas curas e perde 5% por rodada. |
 | #022 Sirenocó | Partitura das Marés | Cada golpe é uma nota (+5 de fôlego): Água mágica é Dó, Ar mágico é Ré, suporte é Mi. Dó-Ré-Mi: próximo golpe mágico +25%. Ré-Dó-Mi: o adversário perde 20 de fôlego. Mi-Dó-Ré: os 2 próximos golpes recebidos causam 25% menos dano. Duas melodias diferentes preparam o Grande Finale (+50%). |
@@ -109,68 +111,114 @@ Com 100, o Embalo: o próximo golpe de ataque age primeiro, causa +50% e não po
 | #024 Wukocó | Bastão que Cresce | Cada golpe físico que acerta faz o bastão crescer: +10% de dano físico (até +50%), até sair de campo. |
 <!-- fim PASSIVAS -->
 
+## Como o adversário joga
+
+**Hábitos.** Cada espécie tem um jeito de brigar, escrito na aba Adversário da Rinha e no Galetário (para quem já encontrou a espécie). Vale para o indomado e para os galetos dos Mestres. Fora do hábito, ele se cura quando está mal, se concentra quando falta fôlego ou ataca ao acaso. Indomado muito novo, que ainda não aprendeu os golpes do hábito, ataca ao acaso.
+
+<!-- HABITOS: gerado -->
+| Espécie | Jeito de brigar |
+|---|---|
+| #001 Pirococó | Abre chamando o Ensolarado. No sol, usa sempre o golpe mais forte. |
+| #002 Cocórrego | Se protege do tipo de golpe que acabou de levar. Alterne físico e mágico. |
+| #003 Esporocó | Se você está sem estado negativo, tenta te envenenar. |
+| #004 Cocórak | Só quer o golpe mais caro: junta fôlego parado até poder usar. |
+| #005 Cocórion | Quando você cai abaixo da metade do Vigor, mergulha com o golpe mais forte. |
+| #006 Cocórvolt | Se você está em Choque, solta o golpe mais forte. |
+| #007 Taturico | Abaixo da metade do Vigor, se enrola na casca entre um ataque e outro. |
+| #008 Axococó | Sem Chuva, chama a Chuva antes de qualquer coisa. |
+| #009 Vagaló | Se você está sem estado negativo, tenta te deixar em Choque. |
+| #010 Morcegalo | Enquanto você é a Presa Localizada, usa o golpe mais forte. Aguente ou troque. |
+| #011 Espinhocó | Abre com uma armadilha e só depois ataca. |
+| #012 Salambrasa | Se você está com Chamusca, morde e te prende em campo. |
+| #013 Quartzaló | Alterna os elementos: depois de Terra vem Elétrico, depois de Elétrico vem Terra. |
+| #014 Carangocó | Teimoso: repete o mesmo golpe até você trocar de galeto. |
+| #015 Faíscocó | Com a Carga Termoelétrica, usa o golpe mais forte. Sem ela, recarrega com um golpe grátis. |
+| #016 Libelocó | Depois de apanhar, tenta sair do alcance antes de atacar de novo. |
+| #017 Castorocó | Construtor: refaz a proteção sempre que ela acaba. Quebre com vários golpes seguidos. |
+| #018 Mariposocó | Primeiro te deixa com um estado negativo, depois usa o golpe mais forte. |
+| #019 Renacocó | Abaixo da metade do Vigor, para de atacar e se cura. |
+| #020 Frankocó | Abaixo da metade do Vigor, fica furioso: só usa o golpe mais forte. |
+| #021 Cabacocó | Põe o Selo da Cabana em você e depois solta o golpe mais forte. Troque para se livrar do Selo. |
+| #022 Sirenocó | Canta sempre Dó-Ré-Mi: um golpe de Água, um de Ar e um suporte. |
+| #023 Quetzalcocó | Na Ventania, prepara o Cataclismo Celeste. Troque o clima para enfraquecê-lo. |
+| #024 Wukocó | à espera da ficha do dono ([FICHA_WUKOCO.md](FICHA_WUKOCO.md)) |
+<!-- fim HABITOS -->
+
+**Kit automático.** Quem não escolheu os golpes leva a Concentração, os golpes que o hábito pede, os ataques mais novos até somar 3 e o suporte mais novo. Antes eram só os 4 últimos aprendidos, e um Vagaló de nível 50 saía com um ataque fraco e três suportes que o indomado nem usa.
+
+**Mestres.** O trio tem dois parceiros do elemento dele, sem repetir, e um coringa comum na reserva, que vence um elemento que vence o do Mestre. Em desvantagem de elemento, o Mestre chama o galeto de volta e manda outro melhor: até 2 vezes por treino, só depois que o galeto agiu uma vez, nunca antes de demonstrar o golpe e nunca se ele estiver Preso. A troca acontece antes dos golpes, então o seu golpe acerta quem entrou.
+
+## Têmpera
+
+- Cada galeto derrotado dá **+10 de Têmpera** no atributo mais alto da espécie dele, para cada galeto seu que entrou em campo.
+- Cada atributo guarda até **100**, que valem +5 na ficha (0,5 × √Têmpera). É um tempero: ajuda, mas não decide luta sozinho.
+- Quer treinar Agilidade? Procure espécies ágeis. A ficha do galeto mostra a Têmpera de cada atributo.
+
+## Rinha acelerada
+
+O botão ▶▶, ao lado da Ajuda, passa as mensagens mais rápido em todas as Rinhas (cerca de 2 segundos por rodada em vez de 6). A escolha fica guardada no computador do jogador (`config/galetocraft_rinha_acelerada.txt`).
+
 ## Medição
 
-Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 entre as 24 espécies no mesmo nível, 30 a 40 lutas por par. Quem luta escolhe sempre o golpe de maior efeito imediato, então suportes de plano longo valem mais na mão de uma pessoa do que aqui.
+Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 entre as 24 espécies no mesmo nível, 40 lutas por par. Quem luta escolhe sempre o golpe de maior efeito imediato, então suportes de plano longo valem mais na mão de uma pessoa do que aqui.
 
-**Ritmo**
+**Ritmo** ("antes" é o combate de antes de 22/12)
 
-| Nível | Rodadas antes | Rodadas agora | Com 1,0 na fórmula | Acabam em 1 rodada: antes → agora → com 1,0 |
-|---|---|---|---|---|
-| 12 | 4,2 | 3,9 | 4,5 | 3% → 3% → 2% |
-| 25 | 2,6 | 2,6 | 3,0 | 18% → 16% → 11% |
-| 50 | 2,4 | 2,6 | 3,1 | 35% → 30% → 21% |
+| Nível | Rodadas: antes → agora | Lutas que acabam em 1 rodada: antes → agora |
+|---|---|---|
+| 12 | 4,2 → 4,4 | 3% → 2% |
+| 25 | 2,6 → 2,9 | 18% → 11% |
+| 50 | 2,4 → 2,6 | 35% → 24% |
 
-**Suportes no 3 contra 3 (nível 50):** abrir a luta com um suporte aumenta a chance de vencer em 33% dos casos; antes, 18%. Na média, atacar logo ainda é melhor.
+**Suportes no 3 contra 3 (nível 50, medido na primeira parte da revisão):** abrir a luta com um suporte aumenta a chance de vencer em 33% dos casos; antes, 18%. Na média, atacar logo ainda é melhor.
 
 **Vitórias por espécie (média contra as outras 23)**
 
 | Espécie | Nv 12 antes → agora | Nv 25 antes → agora | Nv 50 antes → agora |
 |---|---|---|---|
-| Pirococó | 63% → 74% | 61% → 56% | 84% → 79% |
-| Cocórrego | 49% → 50% | 74% → 71% | 82% → 73% |
-| Esporocó | 56% → 57% | 55% → 59% | 56% → 53% |
-| Cocórak | 57% → 60% | 64% → 60% | 77% → 69% |
-| Cocórion | 70% → 76% | 72% → 68% | 72% → 72% |
-| Cocórvolt | 47% → 55% | 52% → 66% | 50% → 50% |
-| Taturico | 26% → 23% | 42% → 43% | 31% → 27% |
-| Axococó | 31% → 25% | 44% → 42% | 44% → 36% |
-| Vagaló | 15% → 20% | 20% → 27% | 4% → 19% |
-| Morcegalo | 36% → 35% | 38% → 39% | 50% → 50% |
-| Espinhocó | 34% → 33% | 32% → 36% | 36% → 41% |
-| Salambrasa | 41% → 39% | 27% → 29% | 43% → 37% |
-| Quartzaló | 35% → 33% | 39% → 44% | 23% → 24% |
-| Carangocó | 24% → 24% | 27% → 23% | 35% → 34% |
-| Faíscocó | 41% → 40% | 50% → 51% | 41% → 36% |
-| Libelocó | 29% → 25% | 32% → 28% | 33% → 29% |
-| Castorocó | 36% → 34% | 32% → 39% | 24% → 29% |
-| Mariposocó | 41% → 39% | 29% → 27% | 25% → 26% |
-| Renacocó | 94% → 93% | 58% → 51% | 77% → 75% |
-| Frankocó | 77% → 78% | 64% → 61% | 65% → 67% |
-| Cabacocó | 71% → 68% | 53% → 59% | 48% → 52% |
-| Sirenocó | 65% → 66% | 70% → 66% | 62% → 64% |
-| Quetzalcocó | 87% → 87% | 84% → 81% | 80% → 85% |
-| Wukocó | 76% → 78% | 76% → 76% | 59% → 64% |
+| Pirococó | 63% → 73% | 61% → 54% | 84% → 78% |
+| Cocórrego | 49% → 47% | 74% → 72% | 82% → 73% |
+| Esporocó | 56% → 58% | 55% → 58% | 56% → 50% |
+| Cocórak | 57% → 54% | 64% → 60% | 77% → 65% |
+| Cocórion | 70% → 76% | 72% → 68% | 72% → 68% |
+| Cocórvolt | 47% → 57% | 52% → 67% | 50% → 62% |
+| Taturico | 26% → 25% | 42% → 42% | 31% → 27% |
+| Axococó | 31% → 28% | 44% → 40% | 44% → 25% |
+| Vagaló | 15% → 20% | 20% → 26% | 4% → 24% |
+| Morcegalo | 36% → 36% | 38% → 39% | 50% → 45% |
+| Espinhocó | 34% → 36% | 32% → 36% | 36% → 34% |
+| Salambrasa | 41% → 41% | 27% → 31% | 43% → 34% |
+| Quartzaló | 35% → 35% | 39% → 41% | 23% → 37% |
+| Carangocó | 24% → 24% | 27% → 25% | 35% → 26% |
+| Faíscocó | 41% → 37% | 50% → 46% | 41% → 37% |
+| Libelocó | 29% → 24% | 32% → 28% | 33% → 28% |
+| Castorocó | 36% → 33% | 32% → 45% | 24% → 36% |
+| Mariposocó | 41% → 42% | 29% → 27% | 25% → 34% |
+| Renacocó | 94% → 89% | 58% → 60% | 77% → 75% |
+| Frankocó | 77% → 69% | 64% → 60% | 65% → 67% |
+| Cabacocó | 71% → 68% | 53% → 56% | 48% → 58% |
+| Sirenocó | 65% → 66% | 70% → 66% | 62% → 67% |
+| Quetzalcocó | 87% → 88% | 84% → 83% | 80% → 82% |
+| Wukocó | 76% → 79% | 76% → 76% | 59% → 77% |
 
-**O que isso mostra:** a revisão deixou os golpes mais claros e variados, mas a força de cada espécie continua vindo dos atributos dela. O Vagaló foi quem mais ganhou (4% → 19% no nível 50). O **Renacocó ganha 93% dos duelos no nível 12** e já era assim antes: ele junta cura por rodada, golpe que suga e golpe que protege quando os outros ainda têm poucos golpes.
+**Jogador contra o indomado do mesmo nível** (com os hábitos): o jogador vence 62% no nível 12, 55% no 25 e 58% no 50. Antes dos hábitos e do kit novo era 59%, 54% e 53%: eles dão personalidade, não dificuldade.
+
+**Treino com os Mestres (nível 25, bando sorteado):** a troca em desvantagem baixa a vitória do jogador de 67% para 61%, com 0,7 troca por treino.
+
+**O que isso mostra:** a força de cada espécie continua vindo dos atributos dela. O **Renacocó** caiu de 94% para 89% no nível 12 (a passiva virou 3 chamas por Rinha, e o segundo golpe pago só vem no nível 13). O que sobra é a ficha: 180 de Vigor e soma 570, contra 550 dos outros Encantados.
 
 ## O que ainda falta ou pede decisão
 
-**Decisões do dono:**
+**Decidido pelo dono em 22/12:** ritmo mais longo (fórmula sem o ×1,2), Renacocó com o Bico Luminar mais tarde, tamanhos de #019 a #024 e nocaute duplo com vitória do jogador.
 
-1. **Ritmo.** No nível 50, 30% das lutas 1 contra 1 ainda acabam em 1 rodada, e isso tira espaço dos suportes. Trocar 1,2 por 1,0 na fórmula de dano dá cerca de meia rodada a mais em todos os níveis e quase não muda quem ganha de quem (tabela acima). Não foi aplicado porque o teste `equilibrioPorNivel` guarda o balanço aprovado em 21/11.
-2. **Nocaute duplo.** Se os dois últimos galetos caem juntos, a vitória é do jogador. Pode continuar assim ou virar empate.
-3. **Raridade.** No nível 50, um Caipira ganha de 19% a 50% dos duelos; a Lenda, 85%. É o esperado pela soma dos atributos. Se os Caipiras devem ter vida longa no bando, o caminho é dar a eles um papel (Vagaló passa luzes, Axococó cura), e não mais atributos.
-4. **Renacocó no começo do jogo.** Para baixar os 93% do nível 12, a ideia mais simples é ele aprender o Bico Luminar (que suga) mais tarde.
+**Espera o dono:**
 
-**O que mais faz falta, em ordem:**
+1. **Ficha do Wukocó**, à mão, em [FICHA_WUKOCO.md](FICHA_WUKOCO.md).
+2. **Vigor do Renacocó.** Com 160 em vez de 180 (soma 550, igual aos outros Encantados), ele venceria 82% no nível 12, 54% no 25 e 71% no 50.
+3. **Rinha entre jogadores.** Falta escolher as regras: 3 contra 3, níveis iguais ou como estão, e se vale XP, Têmpera ou aposta.
+4. **Itens segurados.** Falta escolher quantos e quais. Sugestão: 6 itens, um por elemento, com +10% de dano daquele elemento.
 
-1. **Um hábito para cada indomado.** Hoje ele escolhe ao acaso. Com um hábito por espécie ("abre sempre com Chamusca", "guarda fôlego e solta o golpe caro"), o jogador aprende a ler o adversário.
-2. **Mestre que troca de galeto** quando está em desvantagem de elemento. Hoje ele só usa suportes (30% das vezes).
-3. **Rinha sempre acelerada**, como opção. Hoje é preciso clicar em "acelerar" a cada rodada.
-4. **Rinha entre jogadores.** É onde prender, armadilhas, limpar bônus e revezar valem mais.
-5. **Itens segurados**, com a mesma régua de números.
-6. **Têmpera** (treino), que ainda fica em 0.
+**Raridade.** No nível 50, um Caipira ganha de 24% a 45% dos duelos; a Lenda, 82%. É o esperado pela soma dos atributos.
 
 ## Os 278 golpes
 

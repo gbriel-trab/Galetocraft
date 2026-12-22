@@ -71,6 +71,8 @@ final class Combatente {
 	int grandeFinale;
 	/** Quetzalcocó: usos da Ascensão do Nexo. Wukocó: quantas vezes o bastão cresceu. */
 	int ascensao, bastao;
+	/** Renacocó: chamas que ainda não queimou nesta Rinha (cada uma recupera 5% do Vigor no fim de uma rodada). */
+	int chamas = 3;
 	/** Uma vez por Rinha: Juramento da Fênix, Último Remendo e a Ventania do Quetzalcocó. */
 	boolean juramentoUsado, remendoUsado, ventaniaInvocada;
 	/** Já entrou em campo nesta Rinha; Carga Termoelétrica do Faíscocó. */

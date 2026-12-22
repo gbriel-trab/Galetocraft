@@ -190,7 +190,7 @@ public final class GerenciadorRinhas {
 
 	/**
 	 * Treino com Mestre Elemental (formato oficial 3 × 3, um de cada lado em campo): o aprendiz entra primeiro, com
-	 * mais até 2 do bando; o Mestre leva 3 galetos das espécies parceiras, todos no maior nível que o jogador tem
+	 * mais até 2 do bando; o Mestre leva o trio dele ({@code Mestres.trio}), todos no maior nível que o jogador tem
 	 * (bando e plantel), e cada um pode demonstrar o golpe escolhido. Os galetos surgem entre o jogador e o Mestre.
 	 */
 	public static boolean iniciarTreino(ServerPlayer jogador, br.galetocraft.dados.Aprendizado.Mestre mestre, Entity npc,
@@ -220,10 +220,8 @@ public final class GerenciadorRinhas {
 			nivel = Math.max(nivel, g.individuo().nivel());
 		final net.minecraft.util.RandomSource rnd = jogador.getRandom();
 		final List<Combatente> advs = new ArrayList<>();
-		for (int i = 0; i < TAMANHO_EQUIPE_RINHA; i++) {
-			final Especie e = especiesMestre.get(rnd.nextInt(especiesMestre.size()));
+		for (Especie e : especiesMestre)
 			advs.add(new Combatente(e, br.galetocraft.galo.Individuo.novo(e, rnd, nivel), null, golpe));
-		}
 
 		// arena: os dois galetos entre o jogador e o Mestre, um pouco de lado para a câmera ver os dois
 		final ServerLevel mundo = (ServerLevel) jogador.level();

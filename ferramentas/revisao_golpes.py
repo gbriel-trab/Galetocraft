@@ -368,7 +368,7 @@ PASSIVAS = {
     16: (None, "Golpes de suporte gastam metade do fôlego."),
     17: (None, "Aprende com a pancada: golpes do mesmo tipo (físico ou mágico) do último que levou causam 25% menos dano."),
     18: (None, "Golpes mágicos causam +50% de dano em quem está com Chamusca ou Envenenado."),
-    19: (None, "No fim de cada rodada em campo, recupera 5% do Vigor. As curas dele rendem +25%."),
+    19: (None, "Tem 3 chamas por Rinha: ferido, queima uma no fim da rodada e recupera 5% do Vigor. As curas dele rendem +25%."),
     20: (None, "Abaixo da metade do Vigor, causa +25% de dano. Uma vez por Rinha, ao chegar a 25% do Vigor, ganha um escudo de 10%."),
     21: (None, "O Sussurro do Assoalho deixa o Selo da Cabana por 2 rodadas: o adversário recupera metade do Vigor nas curas e perde 5% por "
                "rodada."),
@@ -378,6 +378,60 @@ PASSIVAS = {
     23: (None, "Ao entrar em campo pela primeira vez, chama uma Ventania sem fim. Na Ventania, golpes mágicos causam +10% de dano e os de "
                "Planta não enfraquecem."),
     24: (None, "Cada golpe físico que acerta faz o bastão crescer: +10% de dano físico (até +50%), até sair de campo."),
+}
+
+# ================================================================ HÁBITOS: como cada espécie briga quando é indomada (ou de um Mestre)
+# (texto que o jogador lê, regras em ordem). Vale a primeira regra cuja condição acontece e que dá para cumprir; sem nenhuma,
+# o galeto ataca ao acaso. Condições: as mesmas dos golpes (MotorSuporte.condicao). "golpes": ids em ordem de preferência.
+# "usa": mais_forte, mais_caro (junta fôlego até poder), mais_barato, outro_elemento ou repete.
+# O #024 Wukocó não tem hábito de propósito: a ficha dele é do dono (FICHA_WUKOCO.md).
+FERIDO = {"usuario_vigor_menor": 0.5}
+HABITOS = {
+    1: ("Abre chamando o Ensolarado. No sol, usa sempre o golpe mais forte.",
+        [{"golpes": ["G011"]}, {"se": {"clima": "ensolarado"}, "usa": "mais_forte"}]),
+    2: ("Se protege do tipo de golpe que acabou de levar. Alterne físico e mágico.",
+        [{"se": {"usuario_tipo_recebido": "fisico"}, "golpes": ["revide_das_mares", "G054"]},
+         {"se": {"usuario_tipo_recebido": "magico"}, "golpes": ["G026"]}]),
+    3: ("Se você está sem estado negativo, tenta te envenenar.",
+        [{"se": {"alvo_com_estado": False}, "golpes": ["esporos_venenosos", "jardim_da_discordia", "G035"]}]),
+    4: ("Só quer o golpe mais caro: junta fôlego parado até poder usar.", [{"usa": "mais_caro"}]),
+    5: ("Quando você cai abaixo da metade do Vigor, mergulha com o golpe mais forte.",
+        [{"se": {"alvo_vigor_menor": 0.5}, "usa": "mais_forte"}]),
+    6: ("Se você está em Choque, solta o golpe mais forte.", [{"se": {"alvo_estado": "Paralisia"}, "usa": "mais_forte"}]),
+    7: ("Abaixo da metade do Vigor, se enrola na casca entre um ataque e outro.",
+        [{"se": FERIDO, "golpes": ["guarda_do_tatu", "G054", "G042"]}]),
+    8: ("Sem Chuva, chama a Chuva antes de qualquer coisa.", [{"golpes": ["G025"]}]),
+    9: ("Se você está sem estado negativo, tenta te deixar em Choque.",
+        [{"se": {"alvo_com_estado": False}, "golpes": ["choque_estatico", "G072"]}]),
+    10: ("Enquanto você é a Presa Localizada, usa o golpe mais forte. Aguente ou troque.",
+         [{"se": {"alvo_presa": True}, "usa": "mais_forte"}]),
+    11: ("Abre com uma armadilha e só depois ataca.",
+         [{"se": {"usuario_estreia": True}, "golpes": ["armadilha_de_cipos", "G055", "G040"]}]),
+    12: ("Se você está com Chamusca, morde e te prende em campo.",
+         [{"se": {"alvo_estado": "Queimadura", "nao": {"alvo_preso": True}}, "golpes": ["G142"]}]),
+    13: ("Alterna os elementos: depois de Terra vem Elétrico, depois de Elétrico vem Terra.", [{"usa": "outro_elemento"}]),
+    14: ("Teimoso: repete o mesmo golpe até você trocar de galeto.", [{"usa": "repete"}]),
+    15: ("Com a Carga Termoelétrica, usa o golpe mais forte. Sem ela, recarrega com um golpe grátis.",
+         [{"se": {"usuario_carga": True}, "usa": "mais_forte"}, {"se": {"usuario_carga": False}, "golpes": ["G076", "G006"]}]),
+    16: ("Depois de apanhar, tenta sair do alcance antes de atacar de novo.",
+         [{"se": {"usuario_atingido": True}, "golpes": ["G068", "G026"]}]),
+    17: ("Construtor: refaz a proteção sempre que ela acaba. Quebre com vários golpes seguidos.",
+         [{"golpes": ["G042", "G054"]}]),
+    18: ("Primeiro te deixa com um estado negativo, depois usa o golpe mais forte.",
+         [{"se": {"alvo_com_estado": False}, "golpes": ["gc018o003", "G013", "G035"]},
+          {"se": {"alvo_com_estado": True}, "usa": "mais_forte"}]),
+    19: ("Abaixo da metade do Vigor, para de atacar e se cura.", [{"se": FERIDO, "golpes": ["gc019a018", "gc019o003"]}]),
+    20: ("Abaixo da metade do Vigor, fica furioso: só usa o golpe mais forte.", [{"se": FERIDO, "usa": "mais_forte"}]),
+    21: ("Põe o Selo da Cabana em você e depois solta o golpe mais forte. Troque para se livrar do Selo.",
+         [{"se": {"alvo_marca": "Selo da Cabana"}, "golpes": ["gc021o005"]},
+          {"se": {"alvo_marca": "Selo da Cabana"}, "usa": "mais_forte"},
+          {"se": {"nao": {"alvo_marca": "Selo da Cabana"}}, "golpes": ["gc021o003"]}]),
+    22: ("Canta sempre Dó-Ré-Mi: um golpe de Água, um de Ar e um suporte.",
+         [{"se": {"usuario_partitura": ""}, "golpes": ["ORIG_ARPEJO", "G022", "G021", "G020"]},
+          {"se": {"usuario_partitura": "D"}, "golpes": ["ORIG_CONTRAPONTO", "G064", "G063", "G062"]},
+          {"se": {"usuario_partitura": "DR"}, "golpes": ["G067", "G025", "concentracao"]}]),
+    23: ("Na Ventania, prepara o Cataclismo Celeste. Troque o clima para enfraquecê-lo.",
+         [{"se": {"clima": "ventania"}, "golpes": ["gc023o003"]}]),
 }
 
 # ================================================================ ESTADOS E CAMPOS

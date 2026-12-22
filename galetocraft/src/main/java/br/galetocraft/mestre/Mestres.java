@@ -9,6 +9,7 @@ import br.galetocraft.captura.Descobertas;
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.dados.Aprendizado;
 import br.galetocraft.dados.DadosGaletocraft;
+import br.galetocraft.dados.Elemento;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.registro.ModEntidades;
 import br.galetocraft.rinha.GerenciadorRinhas;
@@ -128,25 +129,54 @@ public final class Mestres {
 
 	/** As espécies que o Mestre leva ao treino: parceiros do elenco que já estão no jogo (Terreiro: qualquer uma). */
 	public static List<Especie> especiesDoTime(Aprendizado.Mestre m) {
+		if ("terreiro".equals(m.slug()))
+			return especiesNoJogo();
 		final List<Especie> l = new ArrayList<>();
 		final DadosGaletocraft d = DadosGaletocraft.get();
-		if ("terreiro".equals(m.slug())) {
-			for (int n = 1; n <= d.totalEspecies(); n++) {
-				final Especie e = d.especie(n);
-				if (e != null && noJogo(e))
-					l.add(e);
-			}
-		} else
-			for (int n : m.parceiros()) {
-				final Especie e = d.especie(n);
-				if (e != null && noJogo(e))
-					l.add(e);
-			}
+		for (int n : m.parceiros()) {
+			final Especie e = d.especie(n);
+			if (e != null && noJogo(e))
+				l.add(e);
+		}
 		return l;
+	}
+
+	/**
+	 * O trio do treino: os parceiros do Mestre, sem repetir, e um coringa comum na reserva, que vence um elemento que vence
+	 * o do Mestre. É o coringa que dá sentido à troca do Mestre em desvantagem (antes podia vir o mesmo galeto três vezes).
+	 */
+	public static List<Especie> trio(Aprendizado.Mestre m, List<Especie> doTime, List<Especie> todas, RandomSource rnd) {
+		final List<Especie> trio = new ArrayList<>(), resto = new ArrayList<>(doTime);
+		while (trio.size() < 2 && !resto.isEmpty())
+			trio.add(resto.remove(rnd.nextInt(resto.size())));
+		final DadosGaletocraft d = DadosGaletocraft.get();
+		if (!m.parceiros().isEmpty() && !trio.isEmpty()) {
+			final Elemento meu = Elemento.deNome(m.elemento());
+			final List<Especie> coringas = new ArrayList<>();
+			for (Especie e : todas) {
+				if (!List.of("Comum", "Raro").contains(e.raridade()) || e.elementos().contains(meu))
+					continue;
+				for (Elemento ameaca : Elemento.values())
+					if (d.multiplicador(ameaca, meu) > 1 && e.elementos().stream().anyMatch(x -> d.multiplicador(x, ameaca) > 1)) {
+						coringas.add(e);
+						break;
+					}
+			}
+			if (!coringas.isEmpty())
+				trio.add(coringas.get(rnd.nextInt(coringas.size())));
+		}
+		while (trio.size() < 3 && !doTime.isEmpty())
+			trio.add(resto.isEmpty() ? doTime.get(rnd.nextInt(doTime.size())) : resto.remove(rnd.nextInt(resto.size())));
+		return trio;
 	}
 
 	public static boolean disponivel(Aprendizado.Mestre m) {
 		return !especiesDoTime(m).isEmpty();
+	}
+
+	private static List<Especie> especiesNoJogo() {
+		final DadosGaletocraft d = DadosGaletocraft.get();
+		return java.util.stream.IntStream.rangeClosed(1, d.totalEspecies()).mapToObj(d::especie).filter(e -> e != null && noJogo(e)).toList();
 	}
 
 	private static boolean noJogo(Especie e) {
@@ -201,7 +231,7 @@ public final class Mestres {
 			return;
 		}
 		final boolean ok = GerenciadorRinhas.iniciarTreino(jogador, m, mestre, aprendiz.id(),
-				Aprendizado.golpe(esp.numero(), item), especiesDoTime(m));
+				Aprendizado.golpe(esp.numero(), item), trio(m, especiesDoTime(m), especiesNoJogo(), jogador.getRandom()));
 		if (!ok)
 			jogador.displayClientMessage(Component.literal("Não deu para começar o treino aqui.").withStyle(ChatFormatting.GRAY), true);
 	}

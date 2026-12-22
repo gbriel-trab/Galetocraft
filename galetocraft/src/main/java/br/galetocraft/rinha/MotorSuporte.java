@@ -554,6 +554,8 @@ final class MotorSuporte {
 				case "clima", "santuario" -> campo.ativo(v.getAsString());
 				case "algum_clima" -> campo.clima != null;
 				case "alvo_estado" -> v.getAsString().equals(alvo.estado);
+				case "alvo_com_estado" -> alvo.estado != null == v.getAsBoolean();
+				case "alvo_presa" -> Passivas.marcado(alvo) == v.getAsBoolean();
 				case "alvo_preso" -> alvo.preso > 0;
 				case "alvo_marca" -> alvo.marcas.containsKey(v.getAsString());
 				case "alvo_encarecido" -> alvo.mods.stream().anyMatch(m -> m.custo > 0);
@@ -575,6 +577,9 @@ final class MotorSuporte {
 				case "usuario_menos_vigor" -> fracaoVigor(usuario) < fracaoVigor(alvo);
 				case "usuario_curado" -> usuario.curadoDesdeAcao;
 				case "usuario_atingido" -> usuario.atingidoDesdeAcao;
+				case "usuario_tipo_recebido" -> usuario.atingidoDesdeAcao && v.getAsString().equals(usuario.ultimoTipoRecebido);
+				case "usuario_carga" -> usuario.cargaTermo == v.getAsBoolean();
+				case "usuario_partitura" -> usuario.partitura.equals(v.getAsString());
 				case "usuario_renasceu" -> usuario.renasceu;
 				case "usuario_estreia" -> usuario.acoesEmCampo == 0;
 				case "usuario_ultimo_elemento" -> v.getAsString().equals(usuario.ultimoElemento);

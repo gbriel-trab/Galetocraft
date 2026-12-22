@@ -169,8 +169,8 @@ public final class Aprendizado {
 
 	/**
 	 * Os golpes que o galeto leva para a Rinha: Concentração fixa + os escolhidos na tela de golpes (só os que ele já
-	 * aprendeu, na ordem escolhida). Sem escolha válida, o jogo leva os 4 de nível mais alto. Sem grade no banco,
-	 * devolve lista vazia (quem chama usa os originais).
+	 * aprendeu, na ordem escolhida). Sem escolha válida, o jogo monta um kit que funciona ({@link #automaticos}). Sem
+	 * grade no banco, devolve lista vazia (quem chama usa os originais).
 	 */
 	public List<Golpe> equipados(int especie, int nivel, List<String> escolhidos, List<String> deMestre) {
 		if (!temGrade(especie))
@@ -193,10 +193,34 @@ public final class Aprendizado {
 		for (Item i : ate)
 			if ("concentracao".equals(i.id()))
 				l.add(golpe(especie, i));
-		final List<Item> outros = ate.stream().filter(i -> !"concentracao".equals(i.id())).toList();
-		for (int k = Math.max(0, outros.size() - 4); k < outros.size(); k++)
-			l.add(golpe(especie, outros.get(k)));
+		for (Item i : automaticos(especie, ate.stream().filter(i -> !"concentracao".equals(i.id())).toList()))
+			l.add(golpe(especie, i));
 		return l;
+	}
+
+	/** Quantos dos 4 golpes do kit automático são de ataque (o resto é suporte). */
+	private static final int ATAQUES_NO_KIT = 3;
+
+	/**
+	 * O kit de quem não escolheu golpes: os que o hábito da espécie pede, os ataques mais novos até ter 3 e o suporte mais
+	 * novo. Antes eram só os 4 últimos aprendidos, e um Vagaló de nível 50 saía com 3 suportes e um ataque fraco.
+	 */
+	private static List<Item> automaticos(int especie, List<Item> sabe) {
+		final List<Item> kit = new ArrayList<>();
+		final Especie e = DadosGaletocraft.get().especie(especie);
+		if (e != null && e.habito() != null)
+			for (Habito.Regra r : e.habito().regras())
+				r.golpes().stream().flatMap(id -> sabe.stream().filter(i -> i.id().equals(id))).findFirst()
+						.filter(i -> !kit.contains(i) && kit.size() < 4).ifPresent(kit::add);
+		for (int volta = 0; volta < 3; volta++) // ataques até 3, depois suportes, depois o que houver
+			for (int k = sabe.size() - 1; k >= 0 && kit.size() < 4; k--) {
+				final Item i = sabe.get(k);
+				final boolean ataque = i.poder() != null && i.poder() > 0;
+				final long ataques = kit.stream().filter(x -> x.poder() != null && x.poder() > 0).count();
+				if (!kit.contains(i) && (volta == 2 || (volta == 0 ? ataque && ataques < ATAQUES_NO_KIT : !ataque)))
+					kit.add(i);
+			}
+		return sabe.stream().filter(kit::contains).toList(); // na ordem em que aprendeu
 	}
 
 	/** O item da grade como {@link Golpe} para a Rinha. */

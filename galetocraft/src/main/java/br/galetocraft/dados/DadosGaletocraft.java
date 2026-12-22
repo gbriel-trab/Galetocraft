@@ -170,6 +170,20 @@ public final class DadosGaletocraft {
 		return e == null || e.isJsonNull() ? null : (int) Math.round(e.getAsDouble());
 	}
 
+	private static Habito habito(JsonElement el) {
+		if (el == null || el.isJsonNull())
+			return null;
+		final List<Habito.Regra> regras = new ArrayList<>();
+		for (JsonElement r : el.getAsJsonObject().getAsJsonArray("regras")) {
+			final JsonObject o = r.getAsJsonObject();
+			final List<String> golpes = new ArrayList<>();
+			if (o.has("golpes"))
+				o.getAsJsonArray("golpes").forEach(g -> golpes.add(g.getAsString()));
+			regras.add(new Habito.Regra(o.has("se") ? o.getAsJsonObject("se") : null, List.copyOf(golpes), texto(o, "usa")));
+		}
+		return new Habito(texto(el.getAsJsonObject(), "texto"), List.copyOf(regras));
+	}
+
 	private void lerEspecies(JsonObject raiz) {
 		for (JsonElement el : raiz.getAsJsonArray("especies")) {
 			final JsonObject o = el.getAsJsonObject();
@@ -185,7 +199,7 @@ public final class DadosGaletocraft {
 					texto(o, "raridade"), List.copyOf(elementos), atributos,
 					peso == null || peso.isJsonNull() ? 0 : peso.getAsDouble(), texto(o, "passiva"),
 					texto(o, "ala_principal"), texto(o, "ala_secundaria"), o.get("probabilidade_macho").getAsDouble(),
-					Nomes.texto(texto(o, "passiva_descricao")));
+					Nomes.texto(texto(o, "passiva_descricao")), habito(o.get("habito")));
 			porId.put(esp.id(), esp);
 			porNumero.put(esp.numero(), esp);
 		}

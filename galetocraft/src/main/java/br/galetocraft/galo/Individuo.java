@@ -139,7 +139,17 @@ public final class Individuo {
 		return tempera[a.ordinal()];
 	}
 
-	/** Golpes escolhidos para a Rinha (vazio = o jogo escolhe os de nível mais alto). */
+	/** Cada galeto derrotado dá 10 de Têmpera; cada atributo guarda até 100 (soma 5 ao valor da ficha). */
+	public static final int TEMPERA_POR_VITORIA = 10, TEMPERA_MAXIMA = 100;
+
+	/** Soma Têmpera num atributo, até o máximo. Devolve quanto entrou. */
+	public int ganharTempera(Atributo a, int quanto) {
+		final int antes = tempera[a.ordinal()];
+		tempera[a.ordinal()] = Math.max(antes, Math.min(TEMPERA_MAXIMA, antes + Math.max(0, quanto)));
+		return tempera[a.ordinal()] - antes;
+	}
+
+	/** Golpes escolhidos para a Rinha (vazio = o jogo monta o kit). */
 	public List<String> golpesEscolhidos() {
 		return List.copyOf(golpes);
 	}

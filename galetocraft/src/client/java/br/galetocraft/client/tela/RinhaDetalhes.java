@@ -160,11 +160,25 @@ final class RinhaDetalhes {
 			g.drawString(t.fonte(), cont, dx + dw - t.fonte().width(cont), ry, suave, false);
 			ry += 11;
 			ry = listaGolpes(g, vistos, total, dx, ry, dw, y + h, mx, my) + 6;
-			for (FormattedCharSequence l : t.fonte().split(Component.literal("Os atributos só aparecem depois da captura."), dw)) {
-				g.drawString(t.fonte(), l, dx, ry, LivroAntigo.SEPIA, false);
-				ry += 10;
+			if (lado.has("habito")) {
+				g.drawString(t.fonte(), "Jeito de brigar", dx, ry, vermelha, false);
+				ry += 11;
+				ry = paragrafo(g, lado.get("habito").getAsString(), dx, ry, dw, y + h, tinta) + 6;
 			}
+			paragrafo(g, "Os atributos só aparecem depois da captura.", dx, ry, dw, y + h, LivroAntigo.SEPIA);
 		}
+	}
+
+	/** Texto corrido até {@code limite}; o que não couber inteiro não aparece. Devolve o y logo abaixo. */
+	private int paragrafo(GuiGraphics g, String texto, int x, int y, int w, int limite, int cor) {
+		final var linhas = t.fonte().split(Component.literal(texto), w);
+		if (y + 10 * linhas.size() - 1 > limite)
+			return y;
+		for (FormattedCharSequence l : linhas) {
+			g.drawString(t.fonte(), l, x, y, cor, false);
+			y += 10;
+		}
+		return y;
 	}
 
 	/**
@@ -206,8 +220,8 @@ final class RinhaDetalhes {
 			{ new ItemStack(Items.BLAZE_POWDER), "Elementos", "Vantagem dobra o dano", "Cada elemento vence dois e teme dois (roda no Galetário, tecla H). Vantagem: dano ×2. Desvantagem: metade. Em desvantagem, troque." },
 			{ new ItemStack(Items.SPIDER_EYE), "Estados", "Um de cada vez", "Chamusca: −10% do Vigor por rodada e −25% de dano. Veneno: 10%, 20%, 30%. Afogamento: perde fôlego. Tontura: 25% de errar. Choque: 25% de perder a vez." },
 			{ new ItemStack(Items.TRIPWIRE_HOOK), "Armadilha e Preso", "Cuidado com o terreiro", "Armadilha pega quem atacar ou entrar naquele lado e gasta 1 carga. Galeto Preso não troca nem esquiva até soltar, mas usa os golpes normalmente." },
-			{ new ItemStack(Items.GOAT_HORN), "Torcida", "Encha com espetáculo", "Golpe que o bando ainda não usou nesta Rinha: +20. Perder um galeto: +50. Super eficaz, golpe forte, esquiva, estado e nocaute: +10. Ela passa de uma Rinha para outra." },
-			{ new ItemStack(Items.FIREWORK_ROCKET), "Embalo", "Torcida cheia", "Com a torcida cheia, ligue EMBALO no rodapé e escolha um golpe de ataque: ele age primeiro, causa +50% de dano e não pode ser esquivado." },
+			{ new ItemStack(Items.GOAT_HORN), "Torcida e Embalo", "Encha e solte", "Golpe que o bando ainda não usou nesta Rinha: +20. Perder um galeto: +50. Super eficaz, golpe forte, esquiva, estado e nocaute: +10. Cheia, ligue EMBALO e ataque: age primeiro, +50% de dano e sem esquiva. Ela passa de uma Rinha para outra." },
+			{ new ItemStack(Items.SPYGLASS), "Ler o adversário", "Cada um tem um jeito", "A aba Adversário conta como a espécie briga: descubra o ponto fraco e aproveite. Mestre em desvantagem de elemento troca de galeto. Cada vitória dá Têmpera a quem lutou." },
 			{ "rinha/galo", "Trocar", "Gasta a rodada", "Toque em GALETOS (tecla 2). Trocar gasta a rodada; quem entra começa com 100 de fôlego." },
 			{ new ItemStack(br.galetocraft.registro.ModItens.PENA_CAPTURA), "Capturar e fugir", "Só contra indomados", "ITENS (tecla 3): use a Pena de Captura; a chance aumenta com o Vigor do indomado baixo ou se ele estiver em Choque. FUGIR (tecla 4) sempre funciona." } };
 

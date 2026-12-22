@@ -59,6 +59,9 @@ public class TelaRinha extends TelaBase {
 	private String menu = "principal";
 	/** Cartão de boas-vindas da primeira Rinha (aparece uma vez; lembrado em config/galetocraft_boas_vindas.txt). */
 	private boolean boasVindas = !jaViuBoasVindas();
+	/** Opção do jogador: toda Rinha acelerada (fica no computador dele; o servidor é avisado ao abrir a tela). */
+	private boolean sempreAcelerado = java.nio.file.Files.exists(arquivoAcelerado());
+	private boolean ritmoEnviado;
 	String aba; // null = sem a janela de Detalhes; "meu", "adv" ou "ajuda"
 	/** Pena de Ritmo nesta rodada: 0 = não usar, 1 = no ataque (+12%), 2 = na Guarda (+15 EN se acertar). */
 	private int penaModo;
@@ -268,6 +271,9 @@ public class TelaRinha extends TelaBase {
 	@Override
 	protected void init() {
 		super.init();
+		if (sempreAcelerado && !ritmoEnviado)
+			ClientPlayNetworking.send(new RedeRinha.Acao("ritmo", 1, 0, 0, -1));
+		ritmoEnviado = true;
 		if (!hudGuardado && minecraft != null) {
 			hudAntes = minecraft.options.hideGui;
 			minecraft.options.hideGui = true;
@@ -785,6 +791,16 @@ public class TelaRinha extends TelaBase {
 		g.drawString(font, det, dx + 4, fy + 2, DESTAQUE, true);
 		areas.add(new Area(dx, fy, dw, fh, () -> aba = "meu"));
 		dica(g, mx, my, dx, fy, dw, fh, "Detalhes (tecla D)", "Seu galeto, o adversário e como jogar.");
+
+		// Rinha sempre acelerada: liga e desliga aqui, e o jogo lembra
+		final String vel = "▶▶";
+		final int vw = font.width(vel) + 8, vx = dx - vw - 3;
+		final boolean sobreVel = mx >= vx && mx < vx + vw && my >= fy && my < fy + fh;
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, sobreVel ? PLACA_SOBRE : PLACA, vx, fy, vw, fh);
+		g.drawString(font, vel, vx + 4, fy + 2, sempreAcelerado ? DESTAQUE : SUAVE, true);
+		areas.add(new Area(vx, fy, vw, fh, () -> acelerarSempre(!sempreAcelerado)));
+		dica(g, mx, my, vx, fy, vw, fh, "Rinha acelerada: " + (sempreAcelerado ? "ligada" : "desligada"),
+				"Clique para " + (sempreAcelerado ? "voltar ao ritmo normal." : "passar as mensagens mais rápido em todas as Rinhas."));
 	}
 
 	/** A Mira está ligada no servidor? (Desligada desde 03/12: a Torcida entrou no lugar.) */
@@ -958,7 +974,7 @@ public class TelaRinha extends TelaBase {
 		String dicaTopo = null;
 		if (reproduzindo) {
 			if ((System.currentTimeMillis() / 300) % 2 == 0)
-				dicaTopo = "▶▶ acelerar";
+				dicaTopo = sempreAcelerado ? null : "▶▶ acelerar";
 		} else if (estado.get("trocaObrigatoria").getAsBoolean())
 			dicaTopo = "Quem entra?";
 		final int maxLinhas = Math.max(1, h / linhaA);
@@ -1488,6 +1504,24 @@ public class TelaRinha extends TelaBase {
 			java.nio.file.Files.writeString(arquivoBoasVindas(), "visto");
 		} catch (java.io.IOException | RuntimeException e) {
 			// sem problema: só mostraria de novo na próxima Rinha
+		}
+	}
+
+	private static java.nio.file.Path arquivoAcelerado() {
+		return net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("galetocraft_rinha_acelerada.txt");
+	}
+
+	/** Liga ou desliga a Rinha sempre acelerada, avisa o servidor e guarda a escolha (também usado pelo teste automático). */
+	public void acelerarSempre(boolean liga) {
+		sempreAcelerado = liga;
+		ClientPlayNetworking.send(new RedeRinha.Acao("ritmo", liga ? 1 : 0, 0, 0, -1));
+		try {
+			if (liga)
+				java.nio.file.Files.writeString(arquivoAcelerado(), "ligada");
+			else
+				java.nio.file.Files.deleteIfExists(arquivoAcelerado());
+		} catch (java.io.IOException | RuntimeException e) {
+			// sem problema: a escolha vale só até fechar a Rinha
 		}
 	}
 

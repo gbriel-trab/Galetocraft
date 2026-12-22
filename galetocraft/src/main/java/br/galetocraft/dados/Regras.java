@@ -23,7 +23,7 @@ public final class Regras {
 	/**
 	 * HP = (1,1 × (HP da ficha + bônus) + 20) × fator(L) + 10. Escolhido por duelos simulados entre os iniciais
 	 * (ferramentas/simular_duelos.py, 21/11): duelo ofensivo ~2,5 rodadas, espelho ~3, tanque × ofensivo ~2,4,
-	 * selvagens ~2–3; golpe forte no espelho ≈ 53% do HP (2 acertos). Sem "esponjas de dano".
+	 * selvagens ~2–3; golpe forte no espelho ≈ 45% do HP (2 a 3 acertos, no ritmo de 22/12). Sem "esponjas de dano".
 	 */
 	public static final double HP_MULTIPLICADOR = 1.1, HP_CONSTANTE = 20, HP_FIXO = 10;
 	/** Cada ponto de Sangue (1..40) soma 0,5 ao valor da ficha (até +20); a Têmpera soma 0,5 × √Têmpera (combat_rules). */
@@ -70,7 +70,10 @@ public final class Regras {
 		return m;
 	}
 
-	/** dano_basico = max(1, ceil(1.2 × poder × ataque / (ataque + 1.5 × defesa))) (combat_rules, referência nível 50). */
+	/**
+	 * dano_basico = max(1, ceil(poder × ataque / (ataque + 1.5 × defesa))) (referência nível 50). O banco multiplicava por
+	 * 1,2; o dono aprovou em 22/12/2026 o ritmo mais longo (cerca de meia rodada a mais, sem mudar quem ganha de quem).
+	 */
 	public static int danoBasico(int poder, int ataque, int defesa) {
 		return danoBasico(poder, ataque, defesa, 1.0);
 	}
@@ -80,7 +83,7 @@ public final class Regras {
 	 * então a duração da luta entre galetos do mesmo nível não muda; subir de nível aumenta o dano e o HP.
 	 */
 	public static int danoBasico(int poder, int ataque, int defesa, double fatorNivelAtacante) {
-		return (int) Math.max(1, Math.ceil(1.2 * poder * ataque / (ataque + 1.5 * defesa) * fatorNivelAtacante - 1e-9));
+		return (int) Math.max(1, Math.ceil(poder * (double) ataque / (ataque + 1.5 * defesa) * fatorNivelAtacante - 1e-9));
 	}
 
 	// números redondos da revisão de 22/12/2026 (10, 25 e 50): ferramentas/revisao_golpes.py

@@ -232,7 +232,7 @@ public class TelaGaleto extends TelaBase {
 				dica.addAll(font.split(Component.literal("Genética da linhagem. Vem dos pais, vai de 1 a 40 e passa para os filhotes."), 200));
 			} else if (mx >= colTp - 20 && mx < colTp + 2) {
 				dica.addAll(font.split(Component.literal("Têmpera (" + Individuo.SIGLA_TEMPERA + ")").withColor(0xD9A05B), 200));
-				dica.addAll(font.split(Component.literal("Ganha com treino e Rinhas, como aço temperado no fogo."), 200));
+				dica.addAll(font.split(Component.literal("Cada galeto derrotado dá +" + Individuo.TEMPERA_POR_VITORIA + " no atributo mais alto dele a quem lutou. Vai até " + Individuo.TEMPERA_MAXIMA + "."), 200));
 			}
 		}
 		ly += 3;

@@ -27,6 +27,8 @@ import net.minecraft.util.RandomSource;
  * espécies e quanto cada golpe vale. Não é teste: roda pelo terminal com ferramentas/simular_rinha.sh.
  * <ul>
  * <li>{@code especies [n]}: 1 contra 1 entre todas, com o kit automático; vitórias, rodadas e lutas de um golpe só;</li>
+ * <li>{@code indomado [n]}: o jogador contra cada indomado com a IA do jogo (hábitos): vitórias do jogador e rodadas;</li>
+ * <li>{@code mestre [n]}: um bando sorteado contra o trio de cada Mestre, com e sem a troca por desvantagem;</li>
  * <li>{@code golpes [n]}: quanto muda a chance de vitória se a primeira ação for o golpe (1 contra 1);</li>
  * <li>{@code bando [n]}: o mesmo em 3 contra 3 (trocas, armadilhas e curas da reserva).</li>
  * </ul>
@@ -111,8 +113,13 @@ final class SimuladorRinha {
 
 	/** Joga até o fim. {@code primeiro}: o golpe da primeira ação do galeto da frente (null = o melhor). */
 	static boolean lutar(Rinha r, Golpe primeiro, int[] medida) {
-		final RandomSource rnd = RandomSource.create(r.hashCode());
-		r.escolhaAdv = x -> melhor(x, x.adv, x.meu());
+		return lutar(r, primeiro, medida, false);
+	}
+
+	/** Com {@code ia}, o adversário escolhe com a IA do jogo. */
+	static boolean lutar(Rinha r, Golpe primeiro, int[] medida, boolean ia) {
+		if (!ia)
+			r.escolhaAdv = x -> melhor(x, x.adv, x.meu());
 		Golpe abre = primeiro;
 		int espera = 0;
 		while (r.venceu == null && r.turno() < 60) {
@@ -156,7 +163,8 @@ final class SimuladorRinha {
 		final List<Especie> es = especies();
 		final double[][] v = new double[es.size()][es.size()];
 		final double[] rodadas = new double[es.size()], relampago = new double[es.size()];
-		IntStream.range(0, es.size()).parallel().forEach(i -> {
+		final int so = Integer.getInteger("especie", 0); // mede uma espécie só contra todas
+		IntStream.range(0, es.size()).filter(i -> so == 0 || i == so - 1).parallel().forEach(i -> {
 			for (int j = 0; j < es.size(); j++) {
 				int ganhou = 0;
 				final RandomSource rnd = RandomSource.create(1000L * i + j);
@@ -175,6 +183,8 @@ final class SimuladorRinha {
 		System.out.println("espécie        | vitórias | rodadas | 1 rodada só | piores | melhores");
 		for (int i = 0; i < es.size(); i++) {
 			final int ii = i;
+			if (so != 0 && i != so - 1)
+				continue;
 			double soma = 0;
 			for (int j = 0; j < es.size(); j++)
 				if (j != i)
@@ -185,6 +195,54 @@ final class SimuladorRinha {
 					ord.subList(0, 3).stream().map(j -> es.get(j).nome() + " " + Math.round(v[ii][j])).toList(),
 					ord.subList(ord.size() - 3, ord.size()).stream().map(j -> es.get(j).nome() + " " + Math.round(v[ii][j])).toList());
 		}
+	}
+
+	/** O jogador (a política de sempre) contra o indomado com a IA do jogo: quantas vezes o jogador vence cada espécie. */
+	static void medirIndomado(int n) {
+		final List<Especie> es = especies();
+		final double[] v = new double[es.size()], rodadas = new double[es.size()];
+		IntStream.range(0, es.size()).parallel().forEach(j -> {
+			final RandomSource rnd = RandomSource.create(500L + j);
+			for (Especie minha : es)
+				for (int k = 0; k < n; k++) {
+					final int[] med = new int[1];
+					final Rinha r = new Rinha(List.of(galeto(minha, NIVEL, rnd, null)), List.of(galeto(es.get(j), NIVEL, rnd, null)), rnd, 0, false);
+					v[j] += lutar(r, null, med, true) ? 1 : 0;
+					rodadas[j] += med[0];
+				}
+		});
+		System.out.println("indomado       | jogador vence | rodadas");
+		final double t = n * es.size();
+		for (int j = 0; j < es.size(); j++)
+			System.out.printf(Locale.ROOT, "%-14s | %5.1f | %4.2f%n", es.get(j).nome(), 100 * v[j] / t, rodadas[j] / t);
+		System.out.printf(Locale.ROOT, "%-14s | %5.1f | %4.2f%n", "média", 100 * java.util.Arrays.stream(v).sum() / t / es.size(),
+				java.util.Arrays.stream(rodadas).sum() / t / es.size());
+	}
+
+	/** Treino 3 × 3: um bando sorteado contra o trio de cada Mestre, com e sem a troca por desvantagem. */
+	static void medirMestres(int n) {
+		final List<Especie> es = especies();
+		System.out.println("mestre           | jogador vence sem troca | com troca | trocas por treino");
+		Aprendizado.get().mestres().parallelStream().map(m -> {
+			final List<Especie> time = m.parceiros().isEmpty() ? es : m.parceiros().stream().map(DadosGaletocraft.get()::especie).toList();
+			final int[] ganhou = new int[2], trocas = new int[1];
+			for (int modo = 0; modo < 2; modo++) {
+				final RandomSource rnd = RandomSource.create(31);
+				for (int k = 0; k < n; k++) {
+					final List<Combatente> meus = new ArrayList<>(), deles = new ArrayList<>();
+					for (int q = 0; q < 3; q++)
+						meus.add(galeto(es.get(rnd.nextInt(es.size())), NIVEL, rnd, null));
+					for (Especie e : br.galetocraft.mestre.Mestres.trio(m, time, es, rnd))
+						deles.add(galeto(e, NIVEL, rnd, null));
+					final Rinha r = new Rinha(meus, deles, RandomSource.create(k), 0, true);
+					if (modo == 0)
+						r.trocasDoMestre = Rinha.TROCAS_DO_MESTRE;
+					ganhou[modo] += lutar(r, null, new int[1], true) ? 1 : 0;
+					trocas[0] += modo == 0 ? 0 : r.trocasDoMestre;
+				}
+			}
+			return String.format(Locale.ROOT, "%-16s | %5.1f | %5.1f | %4.2f", m.nome(), 100.0 * ganhou[0] / n, 100.0 * ganhou[1] / n, trocas[0] / (double) n);
+		}).forEachOrdered(System.out::println);
 	}
 
 	/** Um golpe da grade: quanto muda a vitória (em pontos) se a primeira ação for ele. */
@@ -247,6 +305,8 @@ final class SimuladorRinha {
 		final int n = a.length > 1 ? Integer.parseInt(a[1]) : 100;
 		switch (a.length > 0 ? a[0] : "especies") {
 			case "especies" -> medirEspecies(n);
+			case "indomado" -> medirIndomado(n);
+			case "mestre" -> medirMestres(n);
 			case "golpes" -> medirGolpes(n, false);
 			case "bando" -> medirGolpes(n, true);
 			default -> throw new IllegalArgumentException(a[0]);

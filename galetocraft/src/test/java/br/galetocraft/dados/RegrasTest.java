@@ -136,10 +136,10 @@ class RegrasTest {
 			final double f = Regras.fatorNivel(d, nivel);
 			final double forte = Regras.danoBasico(100, atm, dfm, f) / (double) hp;
 			final double basico = Regras.danoBasico(40, atm, dfm, f) / (double) hp;
-			assertTrue(forte >= 0.40 && forte <= 0.60, "nível " + nivel + ": forte = " + forte);
-			assertTrue(basico >= 0.15 && basico <= 0.25, "nível " + nivel + ": básico = " + basico);
+			assertTrue(forte >= 0.35 && forte <= 0.50, "nível " + nivel + ": forte = " + forte);
+			assertTrue(basico >= 0.13 && basico <= 0.21, "nível " + nivel + ": básico = " + basico);
 		}
-		// nível 50 = fórmula oficial do banco (fator 1)
+		// no nível 50 o fator é 1
 		assertEquals(Regras.danoBasico(100, 185, 95), Regras.danoBasico(100, 185, 95, Regras.fatorNivel(d, 50)));
 		// 5 níveis acima: dano bem maior que no espelho
 		final int hp10 = Regras.atributo(d, p, Atributo.HP, 10);
@@ -161,7 +161,7 @@ class RegrasTest {
 
 	@Test
 	void dano() {
-		assertEquals(48, Regras.danoBasico(100, 100, 100));
+		assertEquals(40, Regras.danoBasico(100, 100, 100)); // ritmo de 22/12/2026: sem o ×1,2 do banco
 		assertEquals(1, Regras.danoBasico(1, 1, 1000));
 		assertEquals(96, Regras.danoElemental(48, 2.0));
 		assertEquals(12, Regras.danoElemental(48, 0.25));

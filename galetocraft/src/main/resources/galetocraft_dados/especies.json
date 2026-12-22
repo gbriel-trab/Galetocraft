@@ -26,7 +26,23 @@
    "passiva_descricao": "Uma vez por Rinha, ao cair, o Pirococó renasce com 10% do Vigor e causa +25% de dano nos 3 próximos ataques.",
    "ala_principal": "Arcanos",
    "ala_secundaria": null,
-   "probabilidade_macho": 0.5
+   "probabilidade_macho": 0.5,
+   "habito": {
+    "texto": "Abre chamando o Ensolarado. No sol, usa sempre o golpe mais forte.",
+    "regras": [
+     {
+      "golpes": [
+       "G011"
+      ]
+     },
+     {
+      "se": {
+       "clima": "ensolarado"
+      },
+      "usa": "mais_forte"
+     }
+    ]
+   }
   },
   {
    "numero": 2,
@@ -49,7 +65,29 @@
    "passiva_descricao": "Recebe 10% menos dano. A cada golpe que aguenta, recupera 10 de fôlego. Na Chuva, recupera 5% do Vigor por rodada.",
    "ala_principal": "Hidromorfos",
    "ala_secundaria": "Colossais",
-   "probabilidade_macho": 0.5
+   "probabilidade_macho": 0.5,
+   "habito": {
+    "texto": "Se protege do tipo de golpe que acabou de levar. Alterne físico e mágico.",
+    "regras": [
+     {
+      "se": {
+       "usuario_tipo_recebido": "fisico"
+      },
+      "golpes": [
+       "revide_das_mares",
+       "G054"
+      ]
+     },
+     {
+      "se": {
+       "usuario_tipo_recebido": "magico"
+      },
+      "golpes": [
+       "G026"
+      ]
+     }
+    ]
+   }
   },
   {
    "numero": 3,
@@ -72,7 +110,22 @@
    "passiva_descricao": "Sempre que um inimigo sofre dano de veneno, a Esporocó recupera 10% do Vigor.",
    "ala_principal": "Fitomorfos",
    "ala_secundaria": null,
-   "probabilidade_macho": 0.0
+   "probabilidade_macho": 0.0,
+   "habito": {
+    "texto": "Se você está sem estado negativo, tenta te envenenar.",
+    "regras": [
+     {
+      "se": {
+       "alvo_com_estado": false
+      },
+      "golpes": [
+       "esporos_venenosos",
+       "jardim_da_discordia",
+       "G035"
+      ]
+     }
+    ]
+   }
   },
   {
    "numero": 4,
@@ -95,7 +148,15 @@
    "passiva_descricao": "Cada ataque físico gasta 10% do Vigor do Cocórak e causa +25% de dano. Na Tempestade de Areia, não gasta Vigor.",
    "ala_principal": "Colossais",
    "ala_secundaria": null,
-   "probabilidade_macho": 0.5
+   "probabilidade_macho": 0.5,
+   "habito": {
+    "texto": "Só quer o golpe mais caro: junta fôlego parado até poder usar.",
+    "regras": [
+     {
+      "usa": "mais_caro"
+     }
+    ]
+   }
   },
   {
    "numero": 5,
@@ -118,7 +179,18 @@
    "passiva_descricao": "+25% de esquiva. Depois de se esquivar, o próximo ataque causa +50% de dano.",
    "ala_principal": "Galiformes",
    "ala_secundaria": null,
-   "probabilidade_macho": 1.0
+   "probabilidade_macho": 1.0,
+   "habito": {
+    "texto": "Quando você cai abaixo da metade do Vigor, mergulha com o golpe mais forte.",
+    "regras": [
+     {
+      "se": {
+       "alvo_vigor_menor": 0.5
+      },
+      "usa": "mais_forte"
+     }
+    ]
+   }
   },
   {
    "numero": 6,
@@ -141,7 +213,18 @@
    "passiva_descricao": "Quando um ataque Elétrico acerta 2 vezes, o adversário fica em Choque. Causa +25% de dano em quem está em Choque.",
    "ala_principal": "Galiformes",
    "ala_secundaria": null,
-   "probabilidade_macho": 1.0
+   "probabilidade_macho": 1.0,
+   "habito": {
+    "texto": "Se você está em Choque, solta o golpe mais forte.",
+    "regras": [
+     {
+      "se": {
+       "alvo_estado": "Paralisia"
+      },
+      "usa": "mais_forte"
+     }
+    ]
+   }
   },
   {
    "numero": 7,
@@ -164,7 +247,22 @@
    "passiva_descricao": "A carapaça segura 25% do dano de todo golpe físico.",
    "ala_principal": "Couraçados",
    "ala_secundaria": "Zoomorfos",
-   "probabilidade_macho": 0.5
+   "probabilidade_macho": 0.5,
+   "habito": {
+    "texto": "Abaixo da metade do Vigor, se enrola na casca entre um ataque e outro.",
+    "regras": [
+     {
+      "se": {
+       "usuario_vigor_menor": 0.5
+      },
+      "golpes": [
+       "guarda_do_tatu",
+       "G054",
+       "G042"
+      ]
+     }
+    ]
+   }
   },
   {
    "numero": 8,
@@ -187,7 +285,17 @@
    "passiva_descricao": "No começo da próxima ação, recupera 25% do dano que levou (50% na Chuva).",
    "ala_principal": "Hidromorfos",
    "ala_secundaria": "Zoomorfos",
-   "probabilidade_macho": 0.5
+   "probabilidade_macho": 0.5,
+   "habito": {
+    "texto": "Sem Chuva, chama a Chuva antes de qualquer coisa.",
+    "regras": [
+     {
+      "golpes": [
+       "G025"
+      ]
+     }
+    ]
+   }
   },
   {
    "numero": 9,
@@ -210,7 +318,21 @@
    "passiva_descricao": "Entra em campo com 1 luz e acende mais 1 a cada golpe (até 3). Cada luz dá +25% de dano. Na troca, quem entra leva as luzes por 2 ataques.",
    "ala_principal": "Alígeros",
    "ala_secundaria": "Zoomorfos",
-   "probabilidade_macho": 0.5
+   "probabilidade_macho": 0.5,
+   "habito": {
+    "texto": "Se você está sem estado negativo, tenta te deixar em Choque.",
+    "regras": [
+     {
+      "se": {
+       "alvo_com_estado": false
+      },
+      "golpes": [
+       "choque_estatico",
+       "G072"
+      ]
+     }
+    ]
+   }
   },
   {
    "numero": 10,
@@ -233,7 +355,18 @@
    "passiva_descricao": "Ao entrar em campo, marca o adversário como Presa Localizada por 3 rodadas: ele não esquiva e recebe +25% de dano do bando inteiro.",
    "ala_principal": "Zoomorfos",
    "ala_secundaria": "Alígeros",
-   "probabilidade_macho": 0.5
+   "probabilidade_macho": 0.5,
+   "habito": {
+    "texto": "Enquanto você é a Presa Localizada, usa o golpe mais forte. Aguente ou troque.",
+    "regras": [
+     {
+      "se": {
+       "alvo_presa": true
+      },
+      "usa": "mais_forte"
+     }
+    ]
+   }
   },
   {
    "numero": 11,
@@ -256,7 +389,22 @@
    "passiva_descricao": "Cada golpe físico recebido tira 10% do Vigor de quem bateu e deixa espinhos: quem entrar por troca perde 5% por espinho (até 25%).",
    "ala_principal": "Couraçados",
    "ala_secundaria": "Fitomorfos",
-   "probabilidade_macho": 0.5
+   "probabilidade_macho": 0.5,
+   "habito": {
+    "texto": "Abre com uma armadilha e só depois ataca.",
+    "regras": [
+     {
+      "se": {
+       "usuario_estreia": true
+      },
+      "golpes": [
+       "armadilha_de_cipos",
+       "G055",
+       "G040"
+      ]
+     }
+    ]
+   }
   },
   {
    "numero": 12,
@@ -279,7 +427,23 @@
    "passiva_descricao": "Cada golpe recebido tem 25% de chance de deixar Chamusca em quem bateu.",
    "ala_principal": "Zoomorfos",
    "ala_secundaria": "Couraçados",
-   "probabilidade_macho": 0.5
+   "probabilidade_macho": 0.5,
+   "habito": {
+    "texto": "Se você está com Chamusca, morde e te prende em campo.",
+    "regras": [
+     {
+      "se": {
+       "alvo_estado": "Queimadura",
+       "nao": {
+        "alvo_preso": true
+       }
+      },
+      "golpes": [
+       "G142"
+      ]
+     }
+    ]
+   }
   },
   {
    "numero": 13,
@@ -303,7 +467,15 @@
    "passiva_descricao": "Golpes mágicos de Terra e de Elétrico causam +25% de dano.",
    "ala_principal": "Couraçados",
    "ala_secundaria": "Arcanos",
-   "probabilidade_macho": 0.5
+   "probabilidade_macho": 0.5,
+   "habito": {
+    "texto": "Alterna os elementos: depois de Terra vem Elétrico, depois de Elétrico vem Terra.",
+    "regras": [
+     {
+      "usa": "outro_elemento"
+     }
+    ]
+   }
   },
   {
    "numero": 14,
@@ -327,7 +499,15 @@
    "passiva_descricao": "Cada golpe físico que acerta abre a armadura do adversário: ele recebe +10% de dano físico (até +50%), até sair de campo.",
    "ala_principal": "Zoomorfos",
    "ala_secundaria": "Couraçados",
-   "probabilidade_macho": 0.5
+   "probabilidade_macho": 0.5,
+   "habito": {
+    "texto": "Teimoso: repete o mesmo golpe até você trocar de galeto.",
+    "regras": [
+     {
+      "usa": "repete"
+     }
+    ]
+   }
   },
   {
    "numero": 15,
@@ -351,7 +531,27 @@
    "passiva_descricao": "Entra na Rinha com 1 carga: o próximo golpe mágico de Fogo ou Elétrico causa +50% de dano e devolve 10 de fôlego. Recarrega ao levar um golpe ou ao atacar sem carga com esses elementos.",
    "ala_principal": "Galiformes",
    "ala_secundaria": null,
-   "probabilidade_macho": 0.5
+   "probabilidade_macho": 0.5,
+   "habito": {
+    "texto": "Com a Carga Termoelétrica, usa o golpe mais forte. Sem ela, recarrega com um golpe grátis.",
+    "regras": [
+     {
+      "se": {
+       "usuario_carga": true
+      },
+      "usa": "mais_forte"
+     },
+     {
+      "se": {
+       "usuario_carga": false
+      },
+      "golpes": [
+       "G076",
+       "G006"
+      ]
+     }
+    ]
+   }
   },
   {
    "numero": 16,
@@ -375,7 +575,21 @@
    "passiva_descricao": "Golpes de suporte gastam metade do fôlego.",
    "ala_principal": "Alígeros",
    "ala_secundaria": "Zoomorfos",
-   "probabilidade_macho": 0.5
+   "probabilidade_macho": 0.5,
+   "habito": {
+    "texto": "Depois de apanhar, tenta sair do alcance antes de atacar de novo.",
+    "regras": [
+     {
+      "se": {
+       "usuario_atingido": true
+      },
+      "golpes": [
+       "G068",
+       "G026"
+      ]
+     }
+    ]
+   }
   },
   {
    "numero": 17,
@@ -399,7 +613,18 @@
    "passiva_descricao": "Aprende com a pancada: golpes do mesmo tipo (físico ou mágico) do último que levou causam 25% menos dano.",
    "ala_principal": "Zoomorfos",
    "ala_secundaria": "Fitomorfos",
-   "probabilidade_macho": 0.5
+   "probabilidade_macho": 0.5,
+   "habito": {
+    "texto": "Construtor: refaz a proteção sempre que ela acaba. Quebre com vários golpes seguidos.",
+    "regras": [
+     {
+      "golpes": [
+       "G042",
+       "G054"
+      ]
+     }
+    ]
+   }
   },
   {
    "numero": 18,
@@ -423,7 +648,28 @@
    "passiva_descricao": "Golpes mágicos causam +50% de dano em quem está com Chamusca ou Envenenado.",
    "ala_principal": "Alígeros",
    "ala_secundaria": "Zoomorfos",
-   "probabilidade_macho": 0.5
+   "probabilidade_macho": 0.5,
+   "habito": {
+    "texto": "Primeiro te deixa com um estado negativo, depois usa o golpe mais forte.",
+    "regras": [
+     {
+      "se": {
+       "alvo_com_estado": false
+      },
+      "golpes": [
+       "gc018o003",
+       "G013",
+       "G035"
+      ]
+     },
+     {
+      "se": {
+       "alvo_com_estado": true
+      },
+      "usa": "mais_forte"
+     }
+    ]
+   }
   },
   {
    "numero": 19,
@@ -443,10 +689,24 @@
    },
    "peso_kg": 6.8,
    "passiva": "Três Chamas da Vida",
-   "passiva_descricao": "No fim de cada rodada em campo, recupera 5% do Vigor. As curas dele rendem +25%.",
+   "passiva_descricao": "Tem 3 chamas por Rinha: ferido, queima uma no fim da rodada e recupera 5% do Vigor. As curas dele rendem +25%.",
    "ala_principal": "Arcanos",
    "ala_secundaria": null,
-   "probabilidade_macho": 0.5
+   "probabilidade_macho": 0.5,
+   "habito": {
+    "texto": "Abaixo da metade do Vigor, para de atacar e se cura.",
+    "regras": [
+     {
+      "se": {
+       "usuario_vigor_menor": 0.5
+      },
+      "golpes": [
+       "gc019a018",
+       "gc019o003"
+      ]
+     }
+    ]
+   }
   },
   {
    "numero": 20,
@@ -470,7 +730,18 @@
    "passiva_descricao": "Abaixo da metade do Vigor, causa +25% de dano. Uma vez por Rinha, ao chegar a 25% do Vigor, ganha um escudo de 10%.",
    "ala_principal": "Colossais",
    "ala_secundaria": null,
-   "probabilidade_macho": 0.5
+   "probabilidade_macho": 0.5,
+   "habito": {
+    "texto": "Abaixo da metade do Vigor, fica furioso: só usa o golpe mais forte.",
+    "regras": [
+     {
+      "se": {
+       "usuario_vigor_menor": 0.5
+      },
+      "usa": "mais_forte"
+     }
+    ]
+   }
   },
   {
    "numero": 21,
@@ -494,7 +765,36 @@
    "passiva_descricao": "O Sussurro do Assoalho deixa o Selo da Cabana por 2 rodadas: o adversário recupera metade do Vigor nas curas e perde 5% por rodada.",
    "ala_principal": "Arcanos",
    "ala_secundaria": "Fitomorfos",
-   "probabilidade_macho": 0.5
+   "probabilidade_macho": 0.5,
+   "habito": {
+    "texto": "Põe o Selo da Cabana em você e depois solta o golpe mais forte. Troque para se livrar do Selo.",
+    "regras": [
+     {
+      "se": {
+       "alvo_marca": "Selo da Cabana"
+      },
+      "golpes": [
+       "gc021o005"
+      ]
+     },
+     {
+      "se": {
+       "alvo_marca": "Selo da Cabana"
+      },
+      "usa": "mais_forte"
+     },
+     {
+      "se": {
+       "nao": {
+        "alvo_marca": "Selo da Cabana"
+       }
+      },
+      "golpes": [
+       "gc021o003"
+      ]
+     }
+    ]
+   }
   },
   {
    "numero": 22,
@@ -518,7 +818,44 @@
    "passiva_descricao": "Cada golpe é uma nota (+5 de fôlego): Água mágica é Dó, Ar mágico é Ré, suporte é Mi. Dó-Ré-Mi: próximo golpe mágico +25%. Ré-Dó-Mi: o adversário perde 20 de fôlego. Mi-Dó-Ré: os 2 próximos golpes recebidos causam 25% menos dano. Duas melodias diferentes preparam o Grande Finale (+50%).",
    "ala_principal": "Hidromorfos",
    "ala_secundaria": "Alígeros",
-   "probabilidade_macho": 0.0
+   "probabilidade_macho": 0.0,
+   "habito": {
+    "texto": "Canta sempre Dó-Ré-Mi: um golpe de Água, um de Ar e um suporte.",
+    "regras": [
+     {
+      "se": {
+       "usuario_partitura": ""
+      },
+      "golpes": [
+       "ORIG_ARPEJO",
+       "G022",
+       "G021",
+       "G020"
+      ]
+     },
+     {
+      "se": {
+       "usuario_partitura": "D"
+      },
+      "golpes": [
+       "ORIG_CONTRAPONTO",
+       "G064",
+       "G063",
+       "G062"
+      ]
+     },
+     {
+      "se": {
+       "usuario_partitura": "DR"
+      },
+      "golpes": [
+       "G067",
+       "G025",
+       "concentracao"
+      ]
+     }
+    ]
+   }
   },
   {
    "numero": 23,
@@ -543,7 +880,20 @@
    "passiva_descricao": "Ao entrar em campo pela primeira vez, chama uma Ventania sem fim. Na Ventania, golpes mágicos causam +10% de dano e os de Planta não enfraquecem.",
    "ala_principal": null,
    "ala_secundaria": null,
-   "probabilidade_macho": 0.5
+   "probabilidade_macho": 0.5,
+   "habito": {
+    "texto": "Na Ventania, prepara o Cataclismo Celeste. Troque o clima para enfraquecê-lo.",
+    "regras": [
+     {
+      "se": {
+       "clima": "ventania"
+      },
+      "golpes": [
+       "gc023o003"
+      ]
+     }
+    ]
+   }
   },
   {
    "numero": 24,

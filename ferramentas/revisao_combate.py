@@ -19,7 +19,7 @@ não tem como prometer o que o jogo não faz.
 
 Uso: python3 ferramentas/revisao_combate.py            (aplica)
      python3 ferramentas/revisao_combate.py --tabela   (só mostra a tabela dos golpes em Markdown)
-     python3 ferramentas/revisao_combate.py --guia     (atualiza as listas de golpes e passivas do COMBATE.md)
+     python3 ferramentas/revisao_combate.py --guia     (atualiza as listas de golpes, passivas e hábitos do COMBATE.md)
 """
 import json
 import sys
@@ -622,6 +622,14 @@ def aplicar():
     for e in lista:
         nome, texto = PASSIVAS[e["numero"]]
         e["passiva"], e["passiva_descricao"] = nome or e["passiva"], texto
+        e.pop("habito", None)
+        if e["numero"] in HABITOS:
+            habito, passos = HABITOS[e["numero"]]
+            aprende = {i["id"] for i in grade["especies"][str(e["numero"])] if i["metodo"] == "nivel"}
+            fora = {g for p in passos for g in p.get("golpes", [])} - aprende
+            if fora:
+                raise SystemExit(f"hábito do #{e['numero']:03d} cita golpes que ele não aprende por nível: {sorted(fora)}")
+            e["habito"] = {"texto": habito, "regras": passos}
     campos = ler("campos.json")
     for cid, muda in CAMPOS.items():
         campos["campos"][cid].update(muda)
@@ -654,7 +662,7 @@ def tabela():
 
 
 def guia():
-    """Troca no COMBATE.md o que fica entre as marcas: a lista de passivas e a de golpes."""
+    """Troca no COMBATE.md o que fica entre as marcas: as listas de passivas, de hábitos e de golpes."""
     import contextlib
     import io
     arq = Path(__file__).resolve().parents[1] / "COMBATE.md"
@@ -663,10 +671,13 @@ def guia():
     lista = especies if isinstance(especies, list) else list(especies.values())
     passivas = ["| Espécie | Passiva | O que faz |", "|---|---|---|"] + [
         f"| #{e['numero']:03d} {e['nome']} | {e['passiva']} | {e['passiva_descricao']} |" for e in sorted(lista, key=lambda e: e["numero"])]
+    habitos = ["| Espécie | Jeito de brigar |", "|---|---|"] + [
+        f"| #{e['numero']:03d} {e['nome']} | {e['habito']['texto'] if 'habito' in e else 'à espera da ficha do dono ([FICHA_WUKOCO.md](FICHA_WUKOCO.md))'} |"
+        for e in sorted(lista, key=lambda e: e["numero"])]
     saida = io.StringIO()
     with contextlib.redirect_stdout(saida):
         tabela()
-    for marca, novo in (("PASSIVAS", "\n".join(passivas)), ("GOLPES", saida.getvalue().strip())):
+    for marca, novo in (("PASSIVAS", "\n".join(passivas)), ("HABITOS", "\n".join(habitos)), ("GOLPES", saida.getvalue().strip())):
         ini, fim = f"<!-- {marca}: gerado -->", f"<!-- fim {marca} -->"
         texto = texto[:texto.index(ini) + len(ini)] + "\n" + novo + "\n" + texto[texto.index(fim):]
     arq.write_text(texto, encoding="utf-8")

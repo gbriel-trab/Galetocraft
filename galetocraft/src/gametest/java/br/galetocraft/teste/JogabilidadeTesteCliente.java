@@ -388,14 +388,21 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 		}
 		contexto.runOnClient(mc -> ((TelaRinha) mc.screen).fecharBoasVindas());
 		esperarVez(contexto);
+		// opção "Rinha acelerada": ligada na segunda rodada, para comparar o tempo das mensagens
+		contexto.runOnClient(mc -> ((TelaRinha) mc.screen).acelerarSempre(false));
 		contexto.takeScreenshot("mestre_2_treino");
 		for (int turno = 1; turno <= 60; turno++) {
 			esperarVez(contexto);
 			if (tela(contexto) == null)
 				break;
+			final boolean aguaEmCampo = turno == 2; // Água contra o Fogo do Mestre: ele deve trocar pelo coringa
 			contexto.runOnClient(mc -> {
 				final TelaRinha tr = (TelaRinha) mc.screen;
 				final JsonObject e = tr.estado();
+				if (aguaEmCampo) {
+					tr.enviar("troca", 1);
+					return;
+				}
 				if (e.get("trocaObrigatoria").getAsBoolean()) {
 					final JsonArray eq = e.getAsJsonArray("equipe");
 					for (int i = 0; i < eq.size(); i++)
@@ -417,19 +424,24 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 				tr.enviar("golpe", melhor);
 			});
 			contexto.waitTicks(30);
-			esperarVez(contexto);
+			final int ticks = 30 + esperarVez(contexto);
 			final TelaRinha depois = tela(contexto);
 			if (depois != null) {
-				log("mestre turno " + turno + ": " + depois.estado().getAsJsonArray("log"));
-				if (turno == 1 || turno == 3)
+				log("mestre turno " + turno + " (" + ticks + " ticks" + (turno > 1 ? ", acelerada" : "") + "): " + depois.estado().getAsJsonArray("log"));
+				if (turno == 1)
+					contexto.runOnClient(mc -> ((TelaRinha) mc.screen).acelerarSempre(true));
+				if (turno <= 4)
 					contexto.takeScreenshot("mestre_3_turno" + turno);
 				// a demonstração já valeu: enfraquece o Mestre para conferir a vitória e o aprendizado
-				if (depois.estado().has("treino") && depois.estado().getAsJsonObject("treino").get("demonstrado").getAsBoolean())
+				if (turno > 4 && depois.estado().has("treino") && depois.estado().getAsJsonObject("treino").get("demonstrado").getAsBoolean())
 					servidor.runOnServer(s -> br.galetocraft.rinha.GerenciadorRinhas.testeEnfraquecerAdversario(s.getPlayerList().getPlayers().get(0)));
 			}
 		}
 		contexto.waitTicks(20);
 		contexto.takeScreenshot("mestre_4_fim");
+		log("têmpera do bando: " + servidor.computeOnServer(s -> EquipeTreinador.de(s.getPlayerList().getPlayers().get(0)).equipe().stream()
+				.map(g -> g.especie() + " " + java.util.Arrays.stream(br.galetocraft.dados.Atributo.values())
+						.map(a -> a.sigla + " " + g.individuo().tempera(a)).toList()).toList()));
 		log("mestre: golpes de Mestre do aprendiz = " + servidor.computeOnServer(s -> EquipeTreinador.de(s.getPlayerList().getPlayers().get(0))
 				.equipe().get(0).individuo().golpesDeMestre()));
 	}
@@ -439,13 +451,14 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 	}
 
 	/** Espera a linha do tempo da Rinha terminar (ou a tela fechar). */
-	private static void esperarVez(ClientGameTestContext c) {
+	private static int esperarVez(ClientGameTestContext c) {
 		for (int i = 0; i < 400; i++) {
 			final Boolean pronto = c.computeOnClient(mc -> !(mc.screen instanceof TelaRinha t) || !t.aguardando());
 			if (pronto)
-				return;
+				return i;
 			c.waitTick();
 		}
+		return 400;
 	}
 
 	/** Uma Rinha no mundo de teste: o galeto selvagem aparece na frente do jogador (só no teste). */

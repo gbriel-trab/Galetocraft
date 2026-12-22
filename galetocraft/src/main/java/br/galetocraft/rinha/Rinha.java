@@ -55,6 +55,8 @@ final class Rinha {
 	private static final int ANUNCIO_ATAQUE = 22, ANUNCIO_EFEITO = 16, PASSO_GUARDA = 10, POS_IMPACTO = 24, DESMAIO = 40;
 	/** O jogador clicou para acelerar as mensagens deste turno. */
 	private boolean acelerado;
+	/** Opção do jogador: toda Rinha acelerada (guardada no computador dele e enviada ao abrir a tela). */
+	private boolean sempreAcelerado;
 
 	final ServerPlayer jogador;
 	final ServerLevel mundo;
@@ -323,7 +325,7 @@ final class Rinha {
 		numeroNoMundo(p.estado());
 		if (!encerrada && p.estado() != null && jogador.connection != null)
 			ServerPlayNetworking.send(jogador, new RedeRinha.Estado(p.estado().toString()));
-		esperaAtual = acelerado ? Math.min(p.espera(), RITMO_ACELERADO) : p.espera();
+		esperaAtual = acelerado || sempreAcelerado ? Math.min(p.espera(), RITMO_ACELERADO) : p.espera();
 		if (p.espera() == 0)
 			acelerado = false;
 	}
@@ -339,6 +341,10 @@ final class Rinha {
 			acelerado = !fila.isEmpty();
 			return;
 		}
+		if ("ritmo".equals(a.tipo())) { // opção da tela: 1 = Rinha sempre acelerada
+			sempreAcelerado = a.indice() == 1;
+			return;
+		}
 		if (encerrada || finalizando || reproduzindo())
 			return;
 		if (trocaObrigatoria) {
@@ -351,6 +357,7 @@ final class Rinha {
 		}
 
 		ultimoEvento = null;
+		final int trocaAdv = escolhaAdv != null ? -1 : trocaDoMestre();
 		final Golpe golpeAdv = escolhaAdv != null ? escolhaAdv.apply(this) : escolherGolpeIA();
 		// Mira anatômica: guarda e mira de cada lado (as do selvagem são escolhidas aqui, em segredo)
 		guardaJogador = Regiao.de(a.guarda()) == null || !Regras.MIRA_ATIVA ? -1 : a.guarda();
@@ -394,7 +401,10 @@ final class Rinha {
 					return;
 				}
 				trocar(a.indice(), false);
-				executar(adv, meu(), golpeAdv, false, false, miraAdv);
+				if (trocaAdv >= 0)
+					trocarMestre(trocaAdv);
+				else
+					executar(adv, meu(), golpeAdv, false, false, miraAdv);
 			}
 			case "golpe" -> {
 				final Combatente m = meu();
@@ -408,6 +418,12 @@ final class Rinha {
 					return;
 				}
 				final Golpe meuGolpe = m.golpes.get(a.indice());
+				if (trocaAdv >= 0) { // a troca do Mestre acontece antes dos golpes, como a sua
+					trocarMestre(trocaAdv);
+					if (adv.vivo())
+						executar(m, adv, meuGolpe, penaModo == 1, true, miraMinha);
+					break;
+				}
 				final int vm = m.atrEfetivo(Atributo.VELOCIDADE), va = adv.atrEfetivo(Atributo.VELOCIDADE);
 				// quem "age primeiro" ou "por último" vem antes da Agilidade; o golpe embalado também age primeiro (o Mestre
 				// usa o Embalo assim que a torcida dele enche)
@@ -642,7 +658,12 @@ final class Rinha {
 		Passivas.aoEntrar(entra, true, ctx);
 	}
 
-	/** O adversário (Mestre) troca por vontade própria (golpe de troca). */
+	private void trocarMestre(int i) {
+		trocasDoMestre++;
+		trocarAdv(i);
+	}
+
+	/** O adversário (Mestre) troca por vontade própria (golpe de troca ou desvantagem de elemento). */
 	private void trocarAdv(int i) {
 		final Combatente sai = adv;
 		final int luzes = sai.luzes;
@@ -1016,13 +1037,16 @@ final class Rinha {
 		}
 	}
 
-	/** IA do selvagem: cura se estiver mal, Concentração se faltar energia, senão um golpe de dano ao acaso. */
-	private Golpe escolherGolpeIA() {
+	/** O adversário segue o hábito da espécie; fora dele, cura se estiver mal, se concentra sem fôlego ou ataca ao acaso. */
+	Golpe escolherGolpeIA() {
 		// treino: o Mestre demonstra o golpe escolhido na primeira oportunidade válida (aprendiz em campo e fôlego)
 		if (treino != null && !treino.demonstrado && meu() == treino.aprendiz)
 			for (Golpe g : adv.golpes)
 				if (g.id().equals(treino.golpe.id()) && adv.podeUsar(g))
 					return g;
+		final Golpe habitual = habito();
+		if (habitual != null)
+			return habitual;
 		final List<Golpe> dano = new ArrayList<>(), curas = new ArrayList<>();
 		Golpe concentracao = null;
 		for (Golpe g : adv.golpes) {
@@ -1048,6 +1072,54 @@ final class Rinha {
 		return dano.get(rnd.nextInt(dano.size()));
 	}
 
+	/** O golpe que o hábito da espécie pede agora, ou null (nenhuma regra vale, ou falta fôlego). */
+	private Golpe habito() {
+		final br.galetocraft.dados.Habito h = adv.especie.habito();
+		if (h == null)
+			return null;
+		for (br.galetocraft.dados.Habito.Regra r : h.regras()) {
+			if (!MotorSuporte.condicao(r.quando(), adv, meu(), campo))
+				continue;
+			final Golpe g = r.golpes().isEmpty() ? porJeito(r.usa()) : r.golpes().stream()
+					.flatMap(id -> adv.golpes.stream().filter(x -> x.id().equals(id))).filter(this::habitoPode).findFirst().orElse(null);
+			if (g != null)
+				return g;
+		}
+		return null;
+	}
+
+	/** Um suporte do hábito não se repete em duas ações seguidas nem sai enquanto o efeito anterior ainda vale. */
+	private boolean habitoPode(Golpe g) {
+		return adv.podeUsar(g) && motivo(g, adv) == null && (ofensivo(g) || Combatente.concentracao(g) || !g.id().equals(adv.ultimoGolpe) && !jaVale(g));
+	}
+
+	private Golpe porJeito(String jeito) {
+		final List<Golpe> ataques = adv.golpes.stream().filter(g -> ofensivo(g) && motivo(g, adv) == null).toList();
+		final List<Golpe> agora = ataques.stream().filter(adv::podeUsar).toList();
+		final java.util.Comparator<Golpe> forca = java.util.Comparator.comparingInt(Rinha::forca), preco = java.util.Comparator.comparingInt(adv::custo);
+		return switch (jeito) {
+			case "mais_forte" -> agora.stream().max(forca).orElse(null);
+			case "mais_barato" -> agora.stream().min(preco.thenComparing(forca.reversed())).orElse(null);
+			case "mais_caro" -> { // junta fôlego até poder pagar
+				final Golpe g = ataques.stream().max(preco.thenComparing(forca)).orElse(null);
+				yield g == null || adv.podeUsar(g) ? g : adv.golpes.stream().filter(Combatente::concentracao).findFirst().orElse(null);
+			}
+			case "outro_elemento" -> {
+				final List<Golpe> l = agora.stream().filter(g -> g.elemento() != null && g.elemento() != Elemento.NEUTRO
+						&& !g.elemento().name().equals(adv.ultimoElemento)).toList();
+				yield l.isEmpty() ? null : l.get(rnd.nextInt(l.size()));
+			}
+			case "repete" -> meu().acoesEmCampo == 0 ? null : agora.stream().filter(g -> g.id().equals(adv.ultimoGolpe)).findFirst().orElse(null);
+			default -> throw new IllegalStateException("hábito desconhecido: " + jeito);
+		};
+	}
+
+	/** Força para comparar golpes: o poder do cartão, contando os acertos certos. */
+	private static int forca(Golpe g) {
+		final JsonObject r = br.galetocraft.dados.Suportes.get().ataque(g.id());
+		return (g.poder() == null ? 0 : g.poder()) * (r != null && r.has("acertos") ? r.get("acertos").getAsInt() : 1);
+	}
+
 	/** Suporte que recupera o Vigor de quem usa (Reacender, Pólen Revigorante...). */
 	private static boolean curaQuemUsa(Golpe g) {
 		final JsonObject sup = br.galetocraft.dados.Suportes.get().efeito(g.id());
@@ -1065,25 +1137,60 @@ final class Rinha {
 			final JsonObject sup = br.galetocraft.dados.Suportes.get().efeito(g.id());
 			if (sup == null || ofensivo(g) || Combatente.concentracao(g) || !adv.podeUsar(g) || motivo(g, adv) != null || temTroca(sup))
 				continue;
-			boolean jaVale = false, soCura = true;
-			for (com.google.gson.JsonElement el : sup.getAsJsonArray("efeitos")) {
-				final JsonObject e = el.getAsJsonObject();
-				final String tipo = e.get("tipo").getAsString();
-				if (tipo.equals("armadilha") && (e.has("lado") || armadilhasMeuLado.stream().anyMatch(a -> a.fonte().equals(g.id())))
-						|| tipo.equals("campo") && campo.ativo(e.get("campo").getAsString())
-						|| tipo.equals("estado") && !e.has("alvo") && meu().estado != null)
-					jaVale = true;
-				soCura &= tipo.startsWith("cura");
-			}
-			// cura só quando estiver ferido
-			if (soCura && adv.hp > adv.hpMax * 0.7)
-				continue;
-			if (jaVale || adv.mods.stream().anyMatch(m -> m.fonte.startsWith(g.id())) || meu().mods.stream().anyMatch(m -> m.fonte.startsWith(g.id()))
-					|| adv.protecoes.stream().anyMatch(p -> p.fonte.equals(g.id())))
-				continue;
-			l.add(g);
+			if (!jaVale(g))
+				l.add(g);
 		}
 		return l.isEmpty() ? null : l.get(rnd.nextInt(l.size()));
+	}
+
+	/** O suporte seria desperdiçado agora: o efeito dele já está valendo, ou é cura e ele está quase inteiro. */
+	private boolean jaVale(Golpe g) {
+		boolean soCura = true;
+		for (com.google.gson.JsonElement el : br.galetocraft.dados.Suportes.get().efeito(g.id()).getAsJsonArray("efeitos")) {
+			final JsonObject e = el.getAsJsonObject();
+			final String tipo = e.get("tipo").getAsString();
+			if (tipo.equals("armadilha") && (e.has("lado") || armadilhasMeuLado.stream().anyMatch(a -> a.fonte().equals(g.id())))
+					|| tipo.equals("campo") && campo.ativo(e.get("campo").getAsString())
+					|| tipo.equals("estado") && !e.has("alvo") && meu().estado != null)
+				return true;
+			soCura &= tipo.startsWith("cura");
+		}
+		return soCura && adv.hp > adv.hpMax * 0.7
+				|| adv.mods.stream().anyMatch(m -> m.fonte.startsWith(g.id())) || meu().mods.stream().anyMatch(m -> m.fonte.startsWith(g.id()))
+				|| adv.protecoes.stream().anyMatch(p -> p.fonte.equals(g.id()));
+	}
+
+	/** Quantas vezes o Mestre já trocou por vontade própria neste treino. */
+	int trocasDoMestre;
+	static final int TROCAS_DO_MESTRE = 2;
+
+	/**
+	 * O Mestre (3 contra 3) tira do campo um galeto em desvantagem de elemento quando tem outro melhor, até 2 vezes por
+	 * treino. Só depois que o galeto agiu uma vez e nunca antes de demonstrar o golpe do treino. −1 = não troca.
+	 */
+	int trocaDoMestre() {
+		if (advs.size() < 2 || trocasDoMestre >= TROCAS_DO_MESTRE || adv.preso > 0 || adv.acoesEmCampo == 0
+				|| treino != null && !treino.demonstrado && meu() == treino.aprendiz)
+			return -1;
+		int melhor = -1;
+		double nota = vantagem(adv);
+		if (nota >= 0)
+			return -1;
+		for (int i = 0; i < advs.size(); i++)
+			if (advs.get(i) != adv && advs.get(i).vivo() && vantagem(advs.get(i)) > nota) {
+				melhor = i;
+				nota = vantagem(advs.get(i));
+			}
+		return melhor;
+	}
+
+	/** Vantagem de elemento contra o meu galeto em campo: o quanto bate nele menos o quanto apanha dele. */
+	double vantagem(Combatente c) {
+		return bate(c.especie, meu().especie) - bate(meu().especie, c.especie);
+	}
+
+	private static double bate(br.galetocraft.dados.Especie quem, br.galetocraft.dados.Especie alvo) {
+		return quem.elementos().stream().mapToDouble(e -> Regras.multiplicadorElemental(DadosGaletocraft.get(), e, alvo)).max().orElse(1);
 	}
 
 	private String nomeLado(Combatente c, boolean meuLado) {
@@ -2045,12 +2152,34 @@ final class Rinha {
 				passo("Vitória, mas " + ap.nome() + " não " + (treino.ofensivo() ? "levou" : "viu") + " " + treino.golpe.nome()
 						+ ". Tente de novo!", null);
 		}
-		// grava a XP na equipe (e manda para o cliente)
+		final String tempera = darTempera();
+		if (tempera != null)
+			passo(tempera, null);
+		// grava a XP e a Têmpera na equipe (e manda para o cliente)
 		final EquipeTreinador eq = EquipeTreinador.de(jogador);
 		jogador.setAttached(EquipeTreinador.TIPO, eq.copia());
 		// subir de nível revela no Galetário os golpes que a espécie aprende até lá
 		br.galetocraft.captura.Descobertas.sincronizarBando(jogador);
 		finalizar(resumo.toString(), true);
+	}
+
+	/**
+	 * Têmpera da vitória: cada galeto derrotado dá +10 no atributo mais alto da espécie dele a quem entrou em campo (até
+	 * 100 em cada atributo). Devolve o aviso, ou null se ninguém ganhou.
+	 */
+	String darTempera() {
+		final java.util.EnumMap<Atributo, Integer> ganho = new java.util.EnumMap<>(Atributo.class);
+		for (Combatente c : advs)
+			ganho.merge(c.especie.maiorAtributo(), br.galetocraft.galo.Individuo.TEMPERA_POR_VITORIA, Integer::sum);
+		boolean alguem = false;
+		for (Combatente c : meus)
+			if (c.entrouEmCampo)
+				for (var g : ganho.entrySet())
+					alguem |= c.individuo.ganharTempera(g.getKey(), g.getValue()) > 0;
+		if (!alguem)
+			return null;
+		return "Têmpera: " + String.join(", ", ganho.entrySet().stream().map(g -> "+" + g.getValue() + " em " + MotorSuporte.nomeAtributo(g.getKey())).toList())
+				+ " para quem lutou!";
 	}
 
 	/** Agenda o fim depois das mensagens que ainda estão na fila. */
@@ -2437,6 +2566,9 @@ final class Rinha {
 		j.addProperty("rompida", c.rompida);
 		j.addProperty("rupturaRestante", c.rupturaRestante);
 		j.addProperty("finalizador", c.finalizador);
+		if (c.especie.habito() != null)
+			j.addProperty("habito", c.especie.habito().cabeEm(c.golpes) ? c.especie.habito().texto()
+					: "Ainda é novo e ataca ao acaso. O jeito da espécie vem com o nível.");
 		return j;
 	}
 }
