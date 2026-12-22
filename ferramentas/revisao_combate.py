@@ -19,6 +19,7 @@ não tem como prometer o que o jogo não faz.
 
 Uso: python3 ferramentas/revisao_combate.py            (aplica)
      python3 ferramentas/revisao_combate.py --tabela   (só mostra a tabela dos golpes em Markdown)
+     python3 ferramentas/revisao_combate.py --guia     (atualiza as listas de golpes e passivas do COMBATE.md)
 """
 import json
 import sys
@@ -652,5 +653,24 @@ def tabela():
             print(f"| {NOMES.get(gid, it['nome'])} | {g['energia']} |{p} {frase(g)} |")
 
 
+def guia():
+    """Troca no COMBATE.md o que fica entre as marcas: a lista de passivas e a de golpes."""
+    import contextlib
+    import io
+    arq = Path(__file__).resolve().parents[1] / "COMBATE.md"
+    texto = arq.read_text(encoding="utf-8")
+    especies = json.loads((DADOS / "especies.json").read_text(encoding="utf-8"))["especies"]
+    lista = especies if isinstance(especies, list) else list(especies.values())
+    passivas = ["| Espécie | Passiva | O que faz |", "|---|---|---|"] + [
+        f"| #{e['numero']:03d} {e['nome']} | {e['passiva']} | {e['passiva_descricao']} |" for e in sorted(lista, key=lambda e: e["numero"])]
+    saida = io.StringIO()
+    with contextlib.redirect_stdout(saida):
+        tabela()
+    for marca, novo in (("PASSIVAS", "\n".join(passivas)), ("GOLPES", saida.getvalue().strip())):
+        ini, fim = f"<!-- {marca}: gerado -->", f"<!-- fim {marca} -->"
+        texto = texto[:texto.index(ini) + len(ini)] + "\n" + novo + "\n" + texto[texto.index(fim):]
+    arq.write_text(texto, encoding="utf-8")
+
+
 if __name__ == "__main__":
-    tabela() if "--tabela" in sys.argv else aplicar()
+    tabela() if "--tabela" in sys.argv else guia() if "--guia" in sys.argv else aplicar()

@@ -1,0 +1,26 @@
+#!/bin/bash
+# Mede o equilíbrio com o motor de verdade (SimuladorRinha, nos testes do mod), sem abrir o Minecraft.
+#   ferramentas/simular_rinha.sh especies [n]   1 contra 1 entre todas: vitórias, rodadas e lutas de 1 rodada
+#   ferramentas/simular_rinha.sh golpes [n]     quanto a chance de vitória muda se a primeira ação for cada golpe
+#   ferramentas/simular_rinha.sh bando [n]      o mesmo em 3 contra 3
+# NIVEL=12 muda o nível (padrão 50). n = lutas por par (30 a 40 já dá resultado estável em cerca de 1 minuto).
+# Precisa do Java 25 no JAVA_HOME, como o resto do projeto.
+set -e
+cd "$(dirname "$0")/../galetocraft"
+CPF=build/simulador-classpath.txt
+bash gradlew --no-daemon --no-configuration-cache -q testClasses
+if [ ! -s $CPF ] || [ build.gradle -nt $CPF ] || [ gradle.properties -nt $CPF ]; then
+	INI=$(mktemp --suffix=.gradle)
+	cat > "$INI" <<'G'
+allprojects { afterEvaluate {
+	tasks.register('imprimirClasspath') { doLast { new File(buildDir, 'simulador-classpath.txt').text = sourceSets.test.runtimeClasspath.asPath } }
+} }
+G
+	bash gradlew --no-daemon --no-configuration-cache -q -I "$INI" imprimirClasspath
+	rm -f "$INI"
+fi
+TMP=$(mktemp -d); CP=$(cat $CPF)
+cd "$TMP" # o Minecraft cria uma pasta logs/ onde é chamado
+"${JAVA_HOME:+$JAVA_HOME/bin/}java" ${NIVEL:+-Dnivel=$NIVEL} -cp "$CP" br.galetocraft.rinha.SimuladorRinha "$@" 2>&1 \
+	| sed -u "s/^.*\[STDOUT\]: //" | grep -vE "SLF4J|WARN|INFO|^WARNING"
+rm -rf "$TMP"

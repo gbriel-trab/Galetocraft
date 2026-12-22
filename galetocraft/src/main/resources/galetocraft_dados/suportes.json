@@ -1780,7 +1780,7 @@
   },
   "jardim_da_discordia": {
    "nome": "Jardim da Discórdia",
-   "texto": "Envenenamento garantido no adversário. Os 2 próximos ataques do adversário causam 25% menos dano. Invoca o Santuário das Raízes por 5 rodadas.",
+   "texto": "Envenenamento garantido no adversário. O próximo ataque do adversário causa 25% menos dano. Invoca o Santuário das Raízes por 5 rodadas.",
    "exige": {},
    "efeitos": [
     {
@@ -1791,7 +1791,7 @@
      "tipo": "mod",
      "alvo": "alvo",
      "dano": -25,
-     "ataques": 2
+     "ataques": 1
     },
     {
      "tipo": "campo",

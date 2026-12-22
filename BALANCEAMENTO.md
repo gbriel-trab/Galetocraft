@@ -1,5 +1,7 @@
 # Grande balanceamento dos golpes (29/11/2026)
 
+> **Histórico.** Em 22/12/2026 todos os golpes foram revistos de novo. Os valores em vigor estão no [COMBATE.md](COMBATE.md).
+
 Pedido do dono: rever todos os golpes para o meta do jogo, com total liberdade. Golpes repetidos ganham outra função; mecânicas sem nenhum golpe (Mira, Guarda, Choque, golpe em sequência, prioridade...) passam a ter golpes. Os golpes de assinatura mudam pouco e mantêm a ideia original.
 
 **Como ler:** poder / fôlego · estado. A coluna "Antes" é o banco vigente e a coluna "Depois" é o jogo. A regra completa de cada golpe aparece na descrição dele no jogo.

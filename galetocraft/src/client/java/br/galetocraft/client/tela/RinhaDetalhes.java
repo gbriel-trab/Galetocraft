@@ -198,17 +198,18 @@ final class RinhaDetalhes {
 		return y;
 	}
 
+	private static final String CONCENTRA = "+" + br.galetocraft.dados.Regras.ENERGIA_CONCENTRACAO + " de fôlego";
 	private static final Object[][] DICAS_RINHA = {
 			{ "rinha/garras", "Atacar", "Escolha um golpe", "Toque em RINHA (tecla 1). Passe o mouse num golpe para ler o que ele faz. Golpes fortes gastam mais fôlego." },
-			{ new ItemStack(Items.GOAT_HORN), "Torcida", "Encha com espetáculo", "Golpe que o bando ainda não usou nesta Rinha, super eficaz, golpe forte, esquiva, estado e nocaute enchem a sua torcida. Perder um galeto também anima. Ela passa de uma Rinha para outra." },
+			{ new ItemStack(Items.WHEAT), Nomes.FOLEGO, "+20 por rodada", "Todo galeto entra em campo com 100 de fôlego e recupera 20 por rodada. A Concentração não gasta nada, dá " + CONCENTRA + " e tem 50% de chance de tirar um estado negativo." },
+			{ new ItemStack(Items.CLOCK), "Duração", "Ataques, golpes ou rodadas", "\"2 próximos ataques\" conta quando ele ataca. \"2 próximos golpes recebidos\" conta quando ele apanha. \"2 rodadas\" conta no fim de cada rodada, a partir da próxima." },
+			{ new ItemStack(Items.BLAZE_POWDER), "Elementos", "Vantagem dobra o dano", "Cada elemento vence dois e teme dois (roda no Galetário, tecla H). Vantagem: dano ×2. Desvantagem: metade. Em desvantagem, troque." },
+			{ new ItemStack(Items.SPIDER_EYE), "Estados", "Um de cada vez", "Chamusca: −10% do Vigor por rodada e −25% de dano. Veneno: 10%, 20%, 30%. Afogamento: perde fôlego. Tontura: 25% de errar. Choque: 25% de perder a vez." },
+			{ new ItemStack(Items.TRIPWIRE_HOOK), "Armadilha e Preso", "Cuidado com o terreiro", "Armadilha pega quem atacar ou entrar naquele lado e gasta 1 carga. Galeto Preso não troca nem esquiva até soltar, mas usa os golpes normalmente." },
+			{ new ItemStack(Items.GOAT_HORN), "Torcida", "Encha com espetáculo", "Golpe que o bando ainda não usou nesta Rinha: +20. Perder um galeto: +50. Super eficaz, golpe forte, esquiva, estado e nocaute: +10. Ela passa de uma Rinha para outra." },
 			{ new ItemStack(Items.FIREWORK_ROCKET), "Embalo", "Torcida cheia", "Com a torcida cheia, ligue EMBALO no rodapé e escolha um golpe de ataque: ele age primeiro, causa +50% de dano e não pode ser esquivado." },
-			{ new ItemStack(Items.WHEAT), Nomes.FOLEGO, "+20 por rodada", "Todo galeto começa com 100 de fôlego. Ele volta +20 a cada rodada, até 100." },
-			{ new ItemStack(Items.FEATHER), "Concentrar", "+35 de fôlego", "Concentração não gasta nada, dá +35 de fôlego e tem 40% de chance de curar um estado negativo." },
-			{ new ItemStack(Items.BLAZE_POWDER), "Elementos", "Veja a roda no Galetário", "Cada elemento vence dois e teme dois (tecla H, t.aba Começo). Com vantagem, um golpe forte decide a Rinha; em desvantagem, troque." },
-			{ new ItemStack(Items.SPIDER_EYE), "Estados", "Chamusca, veneno...", "Chamusca, Envenenamento e Afogamento atrapalham por várias rodadas. A Concentração pode curar." },
-			{ "rinha/galo", "Trocar", "Gasta o turno", "Toque em GALETOS (tecla 2). Trocar gasta o turno; quem entra começa com 100 de fôlego." },
-			{ new ItemStack(br.galetocraft.registro.ModItens.PENA_CAPTURA), "Capturar", "Melhor com Vigor baixo", "Toque em ITENS (tecla 3) e use a Pena de Captura. A chance aumenta quando o Vigor do indomado está baixo." },
-			{ "rinha/fugir", "Fugir", "Sempre funciona", "Toque em FUGIR (tecla 4). Contra galetos indomados, a fuga sempre funciona." } };
+			{ "rinha/galo", "Trocar", "Gasta a rodada", "Toque em GALETOS (tecla 2). Trocar gasta a rodada; quem entra começa com 100 de fôlego." },
+			{ new ItemStack(br.galetocraft.registro.ModItens.PENA_CAPTURA), "Capturar e fugir", "Só contra indomados", "ITENS (tecla 3): use a Pena de Captura; a chance aumenta com o Vigor do indomado baixo ou se ele estiver em Choque. FUGIR (tecla 4) sempre funciona." } };
 
 	/** Como jogar: 5 dicas por página, cada uma com ícone, título e uma frase; o resto ao passar o mouse. */
 	private void comoJogar(GuiGraphics g, int x, int y, int w, int h, int inicio, int mx, int my) {

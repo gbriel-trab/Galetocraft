@@ -163,7 +163,7 @@ final class Rinha {
 	private int impactoId, ultimoNumero;
 	/** A torcida no mundo: galinhas em volta da rinha (a do Mestre só no treino). */
 	private final Plateia plateiaMinha, plateiaAdv;
-	/** Os últimos ganhos de torcida, para a tela mostrar flutuando ("+15 golpe inédito"). */
+	/** Os últimos ganhos de torcida, para a tela mostrar flutuando ("+20 golpe inédito"). */
 	private final com.google.gson.JsonArray eventosTorcida = new com.google.gson.JsonArray();
 	private int idTorcida;
 
@@ -1267,7 +1267,7 @@ final class Rinha {
 	}
 
 	/**
-	 * O espetáculo de um lado anima a torcida dele. Cada ganho vira um ponto flutuando na tela ("+15 golpe inédito")
+	 * O espetáculo de um lado anima a torcida dele. Cada ganho vira um ponto flutuando na tela ("+20 golpe inédito")
 	 * e a plateia de galinhas comemora no mundo, no mesmo passo; ao encher, acende o Embalo e a plateia faz festa.
 	 */
 	private void animar(boolean meuLado, int pontos, String motivo) {

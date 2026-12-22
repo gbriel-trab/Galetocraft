@@ -105,7 +105,7 @@ public class TelaRinha extends TelaBase {
 	private int carimboCor, ultimoCarimbo;
 	private long carimboInicio;
 
-	/** Ganho da Torcida subindo da barra ("+15 golpe inédito"). */
+	/** Ganho da Torcida subindo da barra ("+20 golpe inédito"). */
 	private record FlutTorcida(String texto, int cor, long inicio) {}
 
 	private final List<FlutTorcida> flutTorcida = new ArrayList<>();
@@ -162,7 +162,7 @@ public class TelaRinha extends TelaBase {
 				carimboInicio = System.currentTimeMillis();
 			}
 		}
-		// Torcida: cada ganho sobe flutuando da barra ("+15 golpe inédito"); ao encher, a barra faz festa
+		// Torcida: cada ganho sobe flutuando da barra ("+20 golpe inédito"); ao encher, a barra faz festa
 		if (novo.has("torcidaEventos")) {
 			long quando = System.currentTimeMillis();
 			for (JsonElement el : novo.getAsJsonArray("torcidaEventos")) {
@@ -665,7 +665,7 @@ public class TelaRinha extends TelaBase {
 		if (!adversario) {
 			final int en = lado.get("energia").getAsInt();
 			trilho(g, tx, cy, tw, Nomes.SIGLA_FOLEGO, String.valueOf(en), enVisto / 100.0, -1, ENERGIA);
-			dica(g, mx, my, tx, cy - 1, tw, 10, Nomes.FOLEGO, "Cada golpe gasta fôlego. Ele volta +20 a cada rodada; a Concentração dá +35.");
+			dica(g, mx, my, tx, cy - 1, tw, 10, Nomes.FOLEGO, "Cada golpe gasta fôlego. Ele volta +20 a cada rodada; a Concentração dá +" + br.galetocraft.dados.Regras.ENERGIA_CONCENTRACAO + ".");
 			cy += 9;
 			// XP: um filete roxo no pé do cartão
 			final double xp = lado.get("xpFracao").getAsDouble();
@@ -837,7 +837,7 @@ public class TelaRinha extends TelaBase {
 	/**
 	 * A Torcida do Terreiro em destaque, no alto entre os dois cartões: tábua com a flâmula TORCIDA, a corneta, a barra
 	 * dourada com o valor e, quando cheia, o botão EMBALO! piscando (ligado, o próximo golpe de ataque sai embalado). No
-	 * treino, a barra do Mestre embaixo, em vermelho. Os ganhos sobem flutuando logo abaixo ("+15 golpe inédito").
+	 * treino, a barra do Mestre embaixo, em vermelho. Os ganhos sobem flutuando logo abaixo ("+20 golpe inédito").
 	 */
 	private void painelTorcida(GuiGraphics g, int x, int y, int w, int mx, int my) {
 		final JsonObject t = estado.has("torcida") ? estado.getAsJsonObject("torcida") : null;
@@ -864,7 +864,7 @@ public class TelaRinha extends TelaBase {
 		g.fill(bx, by, bx + f, by + 8, pisca ? 0xFFFFF0A0 : DESTAQUE);
 		g.fill(bx, by, bx + f, by + 2, 0x60FFFFFF);
 		dica(g, mx, my, x, y, w, 22, "Torcida " + valor + "/" + ponta,
-				"Enche com espetáculo: golpe que o bando ainda não usou nesta Rinha, super eficaz, golpe forte, esquiva, estado e nocaute. Perder um galeto também anima. Ela acompanha você de uma Rinha para outra.");
+				"Golpe que o bando ainda não usou nesta Rinha: +20. Perder um galeto: +50. Super eficaz, golpe forte, esquiva, estado e nocaute: +10. Ela acompanha você de uma Rinha para outra.");
 		// embaixo da barra: quanto falta, ou o botão EMBALO! quando cheia
 		final int ly = y + 21;
 		if (!acesa) {
@@ -942,7 +942,7 @@ public class TelaRinha extends TelaBase {
 		if (podeUsar)
 			areas.add(new Area(fx, fy, pw, fh, () -> penaModo = (penaModo + 1) % 3));
 		dica(g, mx, my, fx, fy, pw, fh, "Pena de Ritmo",
-				"Vem da Concentração e vale 2 turnos. Clique para usar: no ataque, +12% de dano; na guarda, +15 de fôlego se acertar.");
+				"Vem da Concentração e vale 2 rodadas. Clique para usar: no ataque, +12% de dano; na guarda, +15 de fôlego se acertar.");
 	}
 
 	/** A narração da Rinha escrita a tinta no pergaminho: turno, mensagem anterior apagada e a atual aparecendo. */
@@ -1178,7 +1178,7 @@ public class TelaRinha extends TelaBase {
 	private void menuGaletos(GuiGraphics g, int x, int y, int w, int h, int mx, int my) {
 		final JsonArray equipe = estado.getAsJsonArray("equipe");
 		final boolean obrigatoria = estado.get("trocaObrigatoria").getAsBoolean();
-		// golpe de troca: aqui se escolhe quem entra; Pátio Sem Saída: troca voluntária bloqueada
+		// golpe de troca: aqui se escolhe quem entra; Preso: troca voluntária bloqueada
 		final boolean viaGolpe = golpeTroca >= 0 && !obrigatoria;
 		final boolean cercado = !obrigatoria && estado.has("trocaBloqueada");
 		final String motivoBloqueio = cercado ? estado.get("trocaBloqueada").getAsString() : "";
@@ -1223,7 +1223,7 @@ public class TelaRinha extends TelaBase {
 					ativo ? "Já está em campo." : !vivo ? "Derrotado."
 							: cercado ? "Não dá para trocar agora: " + motivoBloqueio + "."
 							: Nomes.VIGOR + " " + m.get("hp").getAsInt() + " / " + m.get("hpMax").getAsInt()
-									+ (viaGolpe ? ". Entra com " + nomeGolpe + "." : ". Trocar gasta o turno."));
+									+ (viaGolpe ? ". Entra com " + nomeGolpe + "." : ". Trocar gasta a rodada."));
 			final int k = i;
 			if (pode)
 				areas.add(new Area(bx, by, bw, bh, () -> {
@@ -1246,7 +1246,7 @@ public class TelaRinha extends TelaBase {
 			final String nv = "Nv " + estado.get("nivelPenaCaptura").getAsInt();
 			g.drawString(font, nv, x + w - font.width(nv) - 5, y + (bh - 8) / 2, 0xFFFFB8D0, true);
 			dica(g, mx, my, x, y, w, bh, "Pena de Captura · " + nv, "Funciona melhor com o " + Nomes.VIGOR.toLowerCase()
-					+ " do indomado baixo. Usar a Pena gasta o turno.");
+					+ " do indomado baixo. Usar a Pena gasta a rodada.");
 			areas.add(new Area(x, y, w, bh, () -> enviar("captura", 0)));
 		}
 		botaoSimples(g, x, y + bh + 3, w, bh, "← Voltar", true, mx, my, () -> menu = "principal");
@@ -1331,7 +1331,7 @@ public class TelaRinha extends TelaBase {
 		g.drawString(font, "Acerta " + Math.round(r.precisao * 100) + "%", tx, cy, corAcerto, false);
 		cy += 10;
 		g.drawString(font, LivroAntigo.caber(font, "Rompe: " + r.textoRupturaCurto(), tw), tx, cy, LivroAntigo.TINTA_VERMELHA, false);
-		dica(g, mx, my, tx, cy - 1, tw, 10, "Se romper", r.textoRuptura() + " por 2 turnos.");
+		dica(g, mx, my, tx, cy - 1, tw, 10, "Se romper", r.textoRuptura() + " por 2 rodadas.");
 		cy += 11;
 		g.fill(tx, cy, tx + tw, cy + 5, 0x30A0783C);
 		g.renderOutline(tx, cy, tw, 5, 0xFFC8AC80);

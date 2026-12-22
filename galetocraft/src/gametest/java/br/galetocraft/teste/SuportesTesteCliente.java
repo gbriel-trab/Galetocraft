@@ -76,6 +76,12 @@ public class SuportesTesteCliente implements FabricClientGameTest {
 			contexto.takeScreenshot("suportes_1b_detalhes_efeitos");
 			contexto.runOnClient(mc -> ((TelaRinha) mc.screen).abrirDetalhes(null));
 
+			// a página "Como jogar" (regras e números da revisão de 22/12)
+			contexto.runOnClient(mc -> ((TelaRinha) mc.screen).abrirDetalhes("ajuda"));
+			contexto.waitTicks(3);
+			contexto.takeScreenshot("suportes_1c_como_jogar");
+			contexto.runOnClient(mc -> ((TelaRinha) mc.screen).abrirDetalhes(null));
+
 			// 2) Revide das Marés: o Cocórak indomado bate e leva o dano de volta
 			usar(contexto, "Revide das Marés", "suportes_2_revide");
 
@@ -87,15 +93,15 @@ public class SuportesTesteCliente implements FabricClientGameTest {
 			contexto.runOnClient(mc -> ((TelaRinha) mc.screen).enviarGolpeTroca(mare, 1));
 			depoisDoTurno(contexto, "suportes_3b_mare_de_retirada");
 
-			// 4) Coração de Duas Chamas sem Ensolarado: apagado, com o motivo
+			// 4) o cartão do Coração de Duas Chamas
 			final int coracao = indice(contexto, "Coração de Duas Chamas");
 			contexto.runOnClient(mc -> {
 				((TelaRinha) mc.screen).abrirMenu("golpes");
 				((TelaRinha) mc.screen).destacarGolpe(coracao);
 			});
 			contexto.waitTicks(3);
-			contexto.takeScreenshot("suportes_4_golpe_exige_ensolarado");
-			log("Coração sem sol: " + golpe(contexto, "Coração de Duas Chamas"));
+			contexto.takeScreenshot("suportes_4_cartao_coracao");
+			log("Coração: " + golpe(contexto, "Coração de Duas Chamas"));
 			contexto.runOnClient(mc -> {
 				((TelaRinha) mc.screen).destacarGolpe(-1);
 				((TelaRinha) mc.screen).abrirMenu("principal");
@@ -105,7 +111,7 @@ public class SuportesTesteCliente implements FabricClientGameTest {
 			usar(contexto, "Chamado do Meio-Dia", "suportes_5_ensolarado");
 			log("campo: " + estado(contexto).get("campo"));
 
-			// 6) agora o Coração pode; depois Penas de Brasa com o sol (+25%) e o recuo do Coração
+			// 6) Coração e depois Penas de Brasa com o sol (+25%) e o preço do Coração
 			log("Coração com sol: " + golpe(contexto, "Coração de Duas Chamas"));
 			usar(contexto, "Coração de Duas Chamas", "suportes_6_coracao");
 			usar(contexto, "Penas de Brasa", "suportes_7_penas_com_sol");
@@ -208,8 +214,8 @@ public class SuportesTesteCliente implements FabricClientGameTest {
 	}
 
 	/**
-	 * Torcida do Terreiro (03/12): o jogador entra com a torcida em 85; o 1º golpe inédito (+15) enche e acende o
-	 * EMBALO; liga o botão e usa a Cabeçada de Basalto (com a torcida cheia: +30%, e embalada: +50%, age primeiro).
+	 * Torcida do Terreiro (03/12): o jogador entra com a torcida em 85; o 1º golpe inédito (+20) enche e acende o
+	 * EMBALO; liga o botão e usa a Cabeçada de Basalto (embalada: +50%, age primeiro).
 	 */
 	private void torcida(ClientGameTestContext contexto, TestServerContext servidor) {
 		servidor.runOnServer(s -> {
@@ -238,7 +244,7 @@ public class SuportesTesteCliente implements FabricClientGameTest {
 		esperarVez(contexto);
 		log("torcida no início: " + estado(contexto).get("torcida") + " | mira " + estado(contexto).get("mira"));
 		contexto.takeScreenshot("torcida_1_inicio");
-		// golpe inédito: +15, a torcida enche (prints no meio do turno: pontos subindo e a plateia comemorando)
+		// golpe inédito: +20, a torcida enche (prints no meio do turno: pontos subindo e a plateia comemorando)
 		usarComFotos(contexto, "Chute de Cascalho", "torcida_2_chute", 20, 66, 78, 90, 104);
 		depoisDoTurno(contexto, "torcida_2_cheia");
 		log("torcida depois do inédito: " + estado(contexto).get("torcida"));
