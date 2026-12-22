@@ -541,8 +541,12 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 			teste.manager().tryTriggerAnimation(CONTROLADOR_ACAO, BASTAO);
 		else if (!noChao && ficha.tem(APRESENTACAO) && getRandom().nextInt(5) == 0)
 			teste.manager().tryTriggerAnimation(CONTROLADOR_ACAO, APRESENTACAO);
-		else
-			teste.manager().tryTriggerAnimation(CONTROLADOR_VIDA, MANIAS[getRandom().nextInt(MANIAS.length)]);
+		else {
+			String mania = MANIAS[getRandom().nextInt(MANIAS.length)];
+			if (!ficha.tem(mania))
+				mania = "olhar"; // quem flutua não cisca
+			teste.manager().tryTriggerAnimation(CONTROLADOR_VIDA, mania);
+		}
 		this.proximaMania = agora + 160 + getRandom().nextInt(440);
 	}
 

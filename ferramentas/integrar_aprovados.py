@@ -10,11 +10,13 @@ Uso (na raiz do repositório):
    Cocórak para tirar os riscos; os riscos agora são resolvidos no desenho: ver GaloRenderer.getRenderType.)
 2. Gera <id>_vida.animation.json: só o que a coleção aprovada não traz, em arquivo SEPARADO. O GaloRenderer procura
    cada animação primeiro no arquivo aprovado e só depois neste (getAnimationResourceFallbacks).
-     dormir            pose média do idle aprovado + o sono do gerador, de olhos fechados (o Wukocó tem o 'repouso' dele)
+     dormir            pose média do idle aprovado + o sono do gerador, de olhos fechados. O Wukocó dorme em pé, no
+                       'repouso' aprovado dele, de olhos fechados e cabeça baixa
      piscar            as pálpebras, do jeito que o idle aprovado pisca
      corrida           Pirococó, Cocórrego e Cocórvolt não têm: feita do walk aprovado, com a receita das outras corridas
      *_somado          'dor' e 'ataque' aprovados virados em diferença ADITIVA, para somar por cima do andar/correr
-     cantar, exibir, desmaio, ciscar, sacudir, olhar   do gerador (ferramentas/animacao/galo.py), também aditivos
+     cantar, exibir, desmaio, ciscar, sacudir, olhar   do gerador (ferramentas/animacao/galo.py), também aditivos;
+                       quem flutua (Libelocó e Wukocó) não cisca
 3. Escreve galetocraft_dados/animacoes.json: a duração de cada clipe e a velocidade de chão natural do andar e do correr
    (o GaloEntity acelera ou freia o passo por ela, para o pé não patinar).
 4. Ovo gerador e nomes das espécies que ainda não tinham.
@@ -41,6 +43,7 @@ PADRAO = {"rotation": (0.0, 0.0, 0.0), "position": (0.0, 0.0, 0.0), "scale": (1.
 # nome do gerador -> nome no jogo
 DO_GERADOR = {"cry": "cantar", "status": "exibir", "faint": "desmaio", "quirk_ciscar": "ciscar",
               "quirk_sacudir": "sacudir", "quirk_olhar": "olhar"}
+FLUTUA = {"libeloco", "wukoco"}   # não alcançam o chão para ciscar
 
 # ---------------------------------------------------------------- leitura
 def valor(anim, osso, canal, t):
@@ -162,6 +165,31 @@ def sono(rig, anims, idle, gerado, olho):
         if canais: a.ossos[osso] = canais
     olhos(a, olho, {0: 1}, aditiva=False)
     return a
+
+def sono_em_pe(repouso, olho):
+    """O 'repouso' aprovado, sem mudar nada nele, de olhos fechados e com a cabeça baixa."""
+    a = Animacao("dormir", _n(repouso.duracao))
+    baixa = {"pescoco": 8, "cabeca": 16}
+    for osso, canais in repouso.ossos.items():
+        if osso == "palpebras": continue
+        a.ossos[osso] = {}
+        for canal in canais:
+            graus = baixa.get(osso, 0) if canal == "rotation" else 0
+            pts = [(t, tuple(v + (graus if k == 0 else 0) for k, v in enumerate(valor(repouso, osso, canal, t))))
+                   for t in instantes(repouso.duracao, 10)]
+            a.ossos[osso][canal] = keyframes(pts, canal)
+    olhos(a, olho, {0: 1}, aditiva=False)
+    return a
+
+def bicada(rig, ciscar):
+    """O gerador soma 118 graus (corpo, pescoço e cabeça) na bicada: em quem é ereto a cabeça entrava no peito. Com o
+    pescoço e a cabeça a 70%, o bico aponta para o chão."""
+    for osso in ("pescoco", "cabeca"):
+        if not rig.tem(osso) or "rotation" not in ciscar.ossos.get(osso, {}): continue
+        rep = rig.repouso(osso)[0]
+        for chave in ciscar.ossos[osso]["rotation"].values():
+            for v in ([chave[k] for k in ("pre", "post") if k in chave] if isinstance(chave, dict) else [chave]):
+                v[0] = _n(rep + (v[0] - rep) * 0.7)
 
 # ---------------------------------------------------------------- ovo gerador e nomes
 def ovo(textura, destino):
@@ -360,14 +388,16 @@ def integrar(m, altura):
     olho = palpebra_fechada(rig, anims, "idle")
     saida = []
     if "corrida" not in anims: saida.append(corrida(rig, anims["walk"]))
-    if "repouso" not in anims: saida.append(sono(rig, anims, "idle", gerador["sleep"], olho))
+    saida.append(sono_em_pe(anims["repouso"], olho) if "repouso" in anims else sono(rig, anims, "idle", gerador["sleep"], olho))
     pisca = Animacao("piscar", 0.1667, laco=False)
     olhos(pisca, olho, {0: 1, 0.125: 1, 0.1667: 0}, aditiva=False)
     saida.append(pisca)
     bases = [anims[n] for n in LACOS if n in anims]
     for n in ("dor", "ataque"): saida.append(aditiva(f"{n}_somado", anims[n], rig, bases))
     for de, para in DO_GERADOR.items():
+        if para == "ciscar" and id_ in FLUTUA: continue
         a = gerador[de]
+        if para == "ciscar": bicada(rig, a)
         if de == "faint": olhos(a, olho, {0: 0, 0.3: 1, 0.42: 0, 0.55: 1, 2.0: 1}, aditiva=True)
         if de == "faint" and "solo" in anims: queda_do_chao(rig, a, anims["solo"])
         if de == "quirk_olhar": olhos(a, olho, {0: 0, 1.32: 1, 1.48: 0, 3.0: 0}, aditiva=True)

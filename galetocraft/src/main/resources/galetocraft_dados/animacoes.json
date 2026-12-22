@@ -363,7 +363,6 @@
     "cantar": 40,
     "exibir": 32,
     "desmaio": 40,
-    "ciscar": 48,
     "sacudir": 26,
     "olhar": 60
    }
@@ -554,13 +553,13 @@
     "apresentacao": 80,
     "bastao": 40,
     "repouso": 80,
+    "dormir": 80,
     "piscar": 3,
     "dor_somado": 20,
     "ataque_somado": 24,
     "cantar": 40,
     "exibir": 32,
     "desmaio": 40,
-    "ciscar": 48,
     "sacudir": 26,
     "olhar": 60
    },

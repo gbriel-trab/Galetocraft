@@ -49,8 +49,10 @@ class EspeciaisTest {
 			final Especie e = DadosGaletocraft.get().especie(n);
 			final Animacoes.Ficha f = Animacoes.de(e.id());
 			for (String c : List.of("idle", "walk", "corrida", "briga", "dor", "ataque", "ataque_investida", "dor_somado", "ataque_somado",
-					"cantar", "exibir", "desmaio", "ciscar", "sacudir", "olhar"))
+					"cantar", "exibir", "desmaio", "dormir", "sacudir", "olhar"))
 				assertTrue(f.tem(c), e.id() + " sem o clipe " + c);
+			// quem flutua não alcança o chão para ciscar (GaloEntity.mania troca por "olhar")
+			assertEquals(!List.of("libeloco", "wukoco").contains(e.id()), f.tem("ciscar"), e.id() + ": ciscar");
 			for (Golpe g : DadosGaletocraft.get().golpes(n)) {
 				final ClipesRinha.Clipe c = ClipesRinha.de(e.id(), g);
 				if (c == null)
