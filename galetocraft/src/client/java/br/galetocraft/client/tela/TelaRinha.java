@@ -555,9 +555,13 @@ public class TelaRinha extends TelaBase {
 		final String nome = lado.get("nome").getAsString();
 		g.drawString(font, nome, tx, cy, TEXTO, true);
 		final String sexo = lado.has("sexo") ? lado.get("sexo").getAsString() : "";
-		g.drawString(font, sexo, tx + font.width(nome) + 3, cy, "♂".equals(sexo) ? 0xFF8FD4FF : 0xFFFFA0E0, true);
+		final int corSexo = "♂".equals(sexo) ? 0xFF8FD4FF : 0xFFFFA0E0;
 		final String nv = "Nv " + lado.get("nivel").getAsInt();
 		final int nvL = font.width(nv) + 6;
+		// nome comprido (Quetzalcocó): o sexo desce para a linha dos ícones, para não ficar debaixo do nível
+		final boolean sexoCabe = font.width(nome) + 3 + font.width(sexo) + 1 <= tw - nvL;
+		if (sexoCabe)
+			g.drawString(font, sexo, tx + font.width(nome) + 3, cy, corSexo, true);
 		g.fill(tx + tw - nvL, cy - 2, tx + tw, cy + 9, 0x70000000);
 		g.drawString(font, nv, tx + tw - nvL + 3, cy, DESTAQUE, false);
 		cy += 11;
@@ -581,6 +585,10 @@ public class TelaRinha extends TelaBase {
 			g.drawString(font, "◆", ex + 2, cy + 2, 0xFFFFD54A, true);
 			dica(g, mx, my, ex, cy, 12, 12, "◆ " + passiva, lado.get("passivaDescricao").getAsString());
 			ex += 13;
+		}
+		if (!sexoCabe) {
+			g.drawString(font, sexo, ex + 1, cy + 2, corSexo, true);
+			ex += font.width(sexo) + 4;
 		}
 		final String est = Nomes.estado(lado.get("estado").getAsString());
 		if (!est.isEmpty()) {
