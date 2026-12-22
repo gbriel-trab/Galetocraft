@@ -108,6 +108,7 @@ O guia completo, com regras, passivas e os 278 golpes, está em [COMBATE.md](COM
 - **Mestres:** estruturas (Altar de Cinzas etc.), aparência própria e frequência de surgimento.
 - **Fase 6:** reprodução e ninhos, Herança de Bico, itens segurados, climas e santuários, Rinha entre jogadores.
 - **Espécies:** as 24 estão no jogo; ver acima o que ainda é provisório nas #019 a #024.
+- **Sugestões em espera (22/12):** 32 ideias, 4 decisões e uma gaveta de 20, tiradas de comentários de jogadores, em `estudos/feedback_jogadores/ESTUDO.md`. Nenhuma entra antes da resposta do dono.
 
 ## Escolhas provisórias da Fase 1 (o banco não fecha estes pontos)
 
