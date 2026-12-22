@@ -22,7 +22,7 @@ loom {
 	}
 }
 
-// Teste automático no cliente: abre o jogo, cria um mundo de teste, invoca o Pirococó e tira prints.
+// Teste automático no cliente: abre o jogo, cria um mundo de teste e fotografa as espécies registradas.
 // Rodar com: gradlew runClientGameTest
 // Só testes de cliente em mundo de um jogador; testes de servidor dedicado ficam desligados.
 fabricApi {
