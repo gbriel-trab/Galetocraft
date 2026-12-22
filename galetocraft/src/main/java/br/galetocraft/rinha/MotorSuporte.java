@@ -60,6 +60,14 @@ final class MotorSuporte {
 
 		void armar(Combatente usuario, String fonte, String nome, JsonObject efeito);
 
+		/** Quem está em campo do outro lado (null se não há). */
+		default Combatente adversario(Combatente c) {
+			return null;
+		}
+
+		/** Soma dano a uma armadilha do outro lado (Espinheiro Territorial): só pega quem troca por vontade própria. */
+		default void acumularArmadilha(Combatente dono, String fonte, String nome, double dano) {}
+
 		/** Limpa as armadilhas do lado do usuário. Devolve true se havia alguma. */
 		boolean limparArmadilhas(Combatente usuario, JsonObject efeito);
 
@@ -103,7 +111,15 @@ final class MotorSuporte {
 					return "nenhum aliado caiu";
 				if (usuario.hp <= Math.ceil(usuario.hpMax * el.getAsJsonObject().get("custo").getAsDouble()))
 					return "precisa de mais da metade do " + Nomes.VIGOR;
-			}
+			} else if ("sacrificio".equals(el.getAsJsonObject().get("tipo").getAsString())) {
+				if (usuario.hp <= Math.ceil(usuario.hpMax * el.getAsJsonObject().get("fracao").getAsDouble()))
+					return "não tem " + Nomes.VIGOR + " para dividir";
+				if (time.stream().noneMatch(c -> c != usuario && c.vivo() && c.hp < c.hpMax))
+					return "ninguém na reserva está ferido";
+			} else if ("em".equals(el.getAsJsonObject().get("tipo").getAsString())
+					&& "reserva".equals(el.getAsJsonObject().get("quem").getAsString())
+					&& time.stream().noneMatch(c -> c != usuario && c.vivo()))
+				return "não há aliado na reserva";
 		return null;
 	}
 
@@ -170,7 +186,22 @@ final class MotorSuporte {
 							curar(c, e.get("fracao").getAsDouble() * Especiais.fatorCura(usuario, c), ctx);
 					}
 			}
-			case "escudo" -> Especiais.blindar(usuario, e.get("fracao").getAsDouble(), e.get("rodadas").getAsInt() + 1, nome, ctx);
+			case "escudo" -> Especiais.blindar(usuario, e.get("fracao").getAsDouble(),
+					e.get("rodadas").getAsInt() > 0 ? e.get("rodadas").getAsInt() + 1 : 0, nome, ctx); // 0 = até quebrar
+			case "em" -> emAliado(e, fonte, nome, usuario, alvo, ctx, esq);
+			// Brasa Compartilhada: paga com o próprio Vigor (o bloqueio garante que não cai)
+			case "sacrificio" -> {
+				final int perda = Math.min(usuario.hp - 1, (int) Math.ceil(usuario.hpMax * e.get("fracao").getAsDouble()));
+				usuario.hp -= perda;
+				ctx.nota(new Nota(ctx.nome(usuario) + " dividiu a própria brasa: −" + perda + " de " + Nomes.VIGOR + ".", usuario, Visual.DEBUFF));
+			}
+			// Selo Antissutura: marca que dura rodadas em quem está em campo
+			case "marca" -> {
+				if (alvo == null || alvoEsquivou(usuario, alvo, ctx, esq))
+					return;
+				alvo.marcas.put(nome, e.get("rodadas").getAsInt() + 1);
+				ctx.nota(new Nota(ctx.nome(alvo) + " ficou com o " + nome + "!", alvo, Visual.DEBUFF));
+			}
 			case "ascensao" -> {
 				usuario.ascensao++;
 				ctx.nota(new Nota(ctx.nome(usuario) + " ascendeu: +" + usuario.ascensao * 50 + "% de Ataque Mágico e de " + Nomes.AGILIDADE + "!",
@@ -265,9 +296,10 @@ final class MotorSuporte {
 					}
 			}
 			case "limpa_estado" -> {
-				if (e.get("estado").getAsString().equals(usuario.estado)) {
+				final String est = usuario.estado;
+				if (est != null && ("*".equals(e.get("estado").getAsString()) || est.equals(e.get("estado").getAsString()))) {
 					usuario.estado = null;
-					ctx.nota(new Nota(ctx.nome(usuario) + " se livrou da " + Nomes.estado(e.get("estado").getAsString()) + "!", usuario, Visual.CURA));
+					ctx.nota(new Nota(ctx.nome(usuario) + " se livrou da " + Nomes.estado(est) + "!", usuario, Visual.CURA));
 				}
 			}
 			case "remove_bonus_todos" -> {
@@ -280,6 +312,41 @@ final class MotorSuporte {
 			}
 
 			default -> ctx.nota(new Nota("(efeito \"" + e.get("tipo").getAsString() + "\" ainda não existe no jogo)", usuario, Visual.FALHA));
+		}
+	}
+
+	/**
+	 * Golpes "no próprio ou num aliado da reserva" (#019 e #020): a tela não pergunta em quem, então vai para quem mais
+	 * precisa. {@code quem}: "reserva" ou "proprio_ou_reserva"; {@code estado}: prefere quem está com ele ("*" = qualquer
+	 * um); sem ninguém assim, vai no mais ferido, ou no próprio usuário com {@code senao: proprio}.
+	 */
+	private static void emAliado(JsonObject e, String fonte, String nome, Combatente usuario, Combatente alvo, Contexto ctx, Esquiva esq) {
+		final List<Combatente> podem = new ArrayList<>();
+		for (Combatente c : ctx.time(usuario))
+			if (c.vivo() && (c != usuario || !"reserva".equals(e.get("quem").getAsString())))
+				podem.add(c);
+		final String estado = e.has("estado") ? e.get("estado").getAsString() : null;
+		final List<Combatente> comEstado = podem.stream()
+				.filter(c -> estado != null && c.estado != null && ("*".equals(estado) || estado.equals(c.estado))).toList();
+		final Combatente quem;
+		if (comEstado.contains(usuario) || comEstado.isEmpty() && e.has("senao"))
+			quem = usuario;
+		else
+			quem = (comEstado.isEmpty() ? podem : comEstado).stream().min(java.util.Comparator.comparingDouble(MotorSuporte::fracaoVigor)).orElse(null);
+		if (quem == null)
+			return;
+		for (JsonElement el : e.getAsJsonArray("efeitos")) {
+			final JsonObject x = el.getAsJsonObject();
+			if ("cura".equals(x.get("tipo").getAsString())) {
+				curar(quem, x.get("fracao").getAsDouble() * Especiais.fatorCura(usuario, quem), ctx);
+				if (!ctx.emCampo(quem))
+					usuario.curouReservaPendente = true;
+			} else if (!("energia".equals(x.get("tipo").getAsString()) && !ctx.emCampo(quem))) // quem entra já entra com o fôlego cheio
+				efeito(x, fonte, nome, quem, alvo, ctx, esq);
+		}
+		if (quem != usuario) { // a reserva só começa a contar quando agir
+			quem.mods.forEach(m -> m.recemCriado = false);
+			quem.protecoes.forEach(p -> p.recemCriado = false);
 		}
 	}
 
@@ -397,6 +464,16 @@ final class MotorSuporte {
 			m.focoPressao = e.get("foco_pressao").getAsInt();
 		if (e.has("esquiva"))
 			m.esquiva = e.get("esquiva").getAsInt();
+		if (e.has("desconto"))
+			m.desconto = e.get("desconto").getAsInt();
+		if (e.has("desconto_categoria"))
+			m.descontoCategoria = e.get("desconto_categoria").getAsString();
+		if (e.has("cura_ao_acertar"))
+			m.curaAoAcertar = e.get("cura_ao_acertar").getAsDouble();
+		if (e.has("folego_rodada"))
+			m.folegoRodada = e.get("folego_rodada").getAsInt();
+		if (e.has("interferencia"))
+			m.interferencia = e.get("interferencia").getAsInt();
 	}
 
 	private static boolean temBonus(Modificador m) {
@@ -434,6 +511,16 @@ final class MotorSuporte {
 			partes.add("+" + m.focoPressao + " de pressão por golpe");
 		if (m.esquiva > 0)
 			partes.add("esquiva +" + m.esquiva);
+		if (m.desconto > 0)
+			partes.add("próximo ataque" + ("fisico".equals(m.descontoCategoria) ? " físico" : "") + " gasta −" + m.desconto + " de fôlego");
+		if (m.curaAoAcertar > 0)
+			partes.add("o próximo ataque que acertar cura " + Math.round(m.curaAoAcertar * 100) + "% do Vigor");
+		if (m.folegoRodada > 0)
+			partes.add("+" + m.folegoRodada + " de fôlego na próxima rodada");
+		if (m.interferencia > 0)
+			partes.add("perde " + m.interferencia + " de fôlego se usar um suporte");
+		if ("*".equals(m.bloqueiaEstado))
+			partes.add("barra o próximo estado negativo");
 		final String duracao = m.rodadas > 0 ? m.rodadas + (m.rodadas == 1 ? " rodada" : " rodadas")
 				: m.permanente ? "até sair de campo" : m.acoes + (m.acoes == 1 ? " ação" : " ações");
 		return quem + ": " + String.join(", ", partes) + " (" + duracao + ").";
@@ -539,6 +626,23 @@ final class MotorSuporte {
 			final int en = e.get("energia_se_afogado").getAsInt();
 			usuario.ganharEnergia(en);
 			ctx.nota(new Nota(ctx.nome(usuario) + " recuperou " + en + " de fôlego!", usuario, Visual.ENERGIA));
+		}
+	}
+
+	/** O golpe coberto acertou: o que a proteção faz além de reduzir o dano (Captador de Faíscas, Ímã de Retenção...). */
+	static void reagir(Protecao p, Combatente protegido, Combatente atacante, Contexto ctx) {
+		if (p.energia > 0 && protegido.vivo() && (p.energiaSob == null || ctx.campo().ativo(p.energiaSob)))
+			ganhar(protegido, p.energia, ctx);
+		if (p.modAtacante != null && atacante.vivo()) {
+			final Modificador m = criarMod(p.modAtacante, p.fonte, p.nome, p.modAtacante.get("acoes").getAsInt());
+			m.recemCriado = true; // o golpe que disparou a reação não conta
+			ctx.nota(atacante.aplicarMod(m) ? new Nota(p.nome + " pegou " + descrever(ctx.nome(atacante), m), atacante, Visual.DEBUFF)
+					: new Nota(ctx.nome(atacante) + " ignorou a redução!", atacante, Visual.PROTECAO));
+		}
+		if (p.modProprio != null && protegido.vivo()) {
+			final Modificador m = criarMod(p.modProprio, p.fonte, p.nome, p.modProprio.get("acoes").getAsInt());
+			protegido.aplicarMod(m);
+			ctx.nota(new Nota(p.nome + ": " + descrever(ctx.nome(protegido), m), protegido, Visual.BUFF));
 		}
 	}
 
@@ -953,7 +1057,8 @@ final class MotorSuporte {
 
 	/** Um galeto entrou por troca voluntária no lado de uma armadilha. Devolve true se a carga foi gasta. */
 	static void dispararArmadilha(JsonObject e, String nome, String fonte, Combatente entrante, Contexto ctx) {
-		// Círculo de Rebentos: armadilha a favor, no próprio lado
+		// a favor, no próprio lado (Círculo de Rebentos, Escolta das Nuvens, Sinal de Revezamento...)
+		final boolean aFavor = e.has("lado") && "proprio".equals(e.get("lado").getAsString());
 		if (e.has("cura")) {
 			ctx.nota(new Nota(nome + " acolhe " + ctx.nome(entrante) + "!", entrante, Visual.CURA));
 			curar(entrante, e.get("cura").getAsDouble(), ctx);
@@ -981,8 +1086,8 @@ final class MotorSuporte {
 				spec = e.getAsJsonObject("entao");
 			final Modificador m = criarMod(spec, fonte, nome, spec.get("acoes").getAsInt());
 			if (entrante.aplicarMod(m))
-				ctx.nota(new Nota(nome + " pegou " + ctx.nome(entrante) + "! " + descrever(ctx.nome(entrante), m), entrante,
-						Visual.ARMADILHA));
+				ctx.nota(new Nota(nome + (aFavor ? " ajuda " : " pegou ") + ctx.nome(entrante) + "! " + descrever(ctx.nome(entrante), m), entrante,
+						aFavor ? Visual.BUFF : Visual.ARMADILHA));
 		}
 	}
 }

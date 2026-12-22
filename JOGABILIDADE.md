@@ -63,10 +63,19 @@ As duas versões do mod foram juntadas: a que tinha telas, Rinha, Mestres e capt
 - **Wukocó inteiro:** o banco não traz nada dele. Ficha (Encantado, Ar + Terra, 24 kg, soma de atributos 550), passiva "Bastão que Cresce", os 5 originais, os 25 aprendíveis e o habitat são proposta.
 - **Tamanho** de #019 a #024.
 - **Chance dos encontros raros** e biomas deles.
-- **Golpes de suporte adaptados:** G082 e N014 dependiam de regras que o jogo não tem e ganharam um efeito parecido.
-- **Aprendizado** de #019 a #022 e #024: sem a grade de níveis, eles usam os 5 golpes originais.
+- **Golpes de suporte adaptados** (dependiam de regras que o jogo não tem):
+  - G082 e N014 ganharam um efeito parecido.
+  - "No próprio ou num aliado da reserva" (Renacocó e Frankocó): vai para quem mais precisa, sem perguntar em quem.
+  - "+N de energia" para a reserva: vira desconto no primeiro ataque, porque todo galeto já entra com o fôlego cheio.
+  - Brisa Despertadora: tira o Choque, porque não existe Sono no jogo.
+  - Silêncio do Selo: só a redução de Defesa Mágica, porque não existe "defesa especial".
+- **Aprendizado** de #019 a #022 e #024: a ordem dos golpes por nível é proposta, no mesmo molde das outras espécies (originais nos níveis 17, 37 e 50). Está em `GRADE_PROVISORIA`, no `ferramentas/completar_dados.py`.
 
-**Ainda sem efeito:** passivas de #006 a #018, golpes que dependem de peso e N019 (depende de esquiva).
+**Passivas de #006 a #018** funcionam com os números da ficha oficial (`rinha/Passivas.java`), com teste automático para cada uma. A Maré de Refluxo do Cocórrego ganhou a parte que faltava na Chuva: 15% de redução, 30 de fôlego e 5% do Vigor por rodada.
+
+**Todo golpe de suporte que um galeto pode aprender** tem efeito na Rinha.
+
+**Ainda pelo valor simples:** os golpes que mudam com o peso (G031, G051, N013 e N017 usam o poder normal, porque o peso não varia no jogo).
 
 ## O que falta (29/11)
 

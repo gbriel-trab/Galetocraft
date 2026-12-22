@@ -46,7 +46,7 @@
    },
    "peso_kg": 8.0,
    "passiva": "Maré de Refluxo",
-   "passiva_descricao": "Reduz em 10% todo dano direto recebido (15% na Chuva). Ao sobreviver a um ataque, recupera 20 de energia (30 na Chuva).",
+   "passiva_descricao": "Reduz em 10% todo dano direto recebido (15% na Chuva). Ao sobreviver a um ataque, recupera 20 de fôlego (30 na Chuva). Na Chuva, recupera 5% do Vigor no fim de cada rodada em campo.",
    "ala_principal": "Hidromorfos",
    "ala_secundaria": "Colossais",
    "probabilidade_macho": 0.5
@@ -138,7 +138,7 @@
    },
    "peso_kg": 5.2,
    "passiva": "Senhor da Tempestade",
-   "passiva_descricao": "",
+   "passiva_descricao": "Quando os dois golpes elétricos de uma ação acertam, o adversário fica em Choque. Causa +30% de dano a quem está em Choque.",
    "ala_principal": "Galiformes",
    "ala_secundaria": null,
    "probabilidade_macho": 1.0
@@ -161,7 +161,7 @@
    },
    "peso_kg": 7.5,
    "passiva": "Carapaça Reativa",
-   "passiva_descricao": "",
+   "passiva_descricao": "+10% de Defesa Física. Uma vez por rodada, tem 20% de chance de bloquear 30% do dano de um ataque físico (não soma com a Guarda do Tatu).",
    "ala_principal": "Couraçados",
    "ala_secundaria": "Zoomorfos",
    "probabilidade_macho": 0.5
@@ -184,7 +184,7 @@
    },
    "peso_kg": 5.8,
    "passiva": "Memória das Brânquias",
-   "passiva_descricao": "",
+   "passiva_descricao": "Guarda 25% do dano que recebe (35% na Chuva) e se cura com ele no começo da próxima ação: até 8% do Vigor (10% na Chuva).",
    "ala_principal": "Hidromorfos",
    "ala_secundaria": "Zoomorfos",
    "probabilidade_macho": 0.5
@@ -207,7 +207,7 @@
    },
    "peso_kg": 3.1,
    "passiva": "Código Luminescente",
-   "passiva_descricao": "",
+   "passiva_descricao": "Cada golpe usado guarda 1 pulso (até 2). Na troca voluntária, quem entra ganha +10% de Agilidade por pulso, por 2 ações. Com 2 pulsos, o primeiro golpe que ele receber causa 20% menos dano.",
    "ala_principal": "Alígeros",
    "ala_secundaria": "Zoomorfos",
    "probabilidade_macho": 0.5
@@ -230,7 +230,7 @@
    },
    "peso_kg": 5.2,
    "passiva": "Sonar Predatório",
-   "passiva_descricao": "",
+   "passiva_descricao": "Ao entrar em campo, marca o adversário como Presa Localizada por 3 rodadas: ele não esquiva e recebe +19% de dano, até dos estados. Vale para o bando inteiro.",
    "ala_principal": "Zoomorfos",
    "ala_secundaria": "Alígeros",
    "probabilidade_macho": 0.5
@@ -253,7 +253,7 @@
    },
    "peso_kg": 6.2,
    "passiva": "Espinheiro Territorial",
-   "passiva_descricao": "",
+   "passiva_descricao": "Cada golpe físico recebido fere quem bateu (5% do Vigor dele) e deixa espinhos no lado do adversário: quem entrar por troca perde 6% do Vigor por espinho. Os espinhos somam e ficam até serem limpos.",
    "ala_principal": "Couraçados",
    "ala_secundaria": "Fitomorfos",
    "probabilidade_macho": 0.5
@@ -276,7 +276,7 @@
    },
    "peso_kg": 6.4,
    "passiva": "Pele de Brasa",
-   "passiva_descricao": "",
+   "passiva_descricao": "Cada golpe recebido tem 20% de chance de deixar Chamusca em quem bateu.",
    "ala_principal": "Zoomorfos",
    "ala_secundaria": "Couraçados",
    "probabilidade_macho": 0.5
@@ -300,7 +300,7 @@
    },
    "peso_kg": 8.5,
    "passiva": "Quartzo Energizado",
-   "passiva_descricao": "",
+   "passiva_descricao": "Golpes mágicos de Terra e de Elétrico causam +8% de dano.",
    "ala_principal": "Couraçados",
    "ala_secundaria": "Arcanos",
    "probabilidade_macho": 0.5
@@ -324,7 +324,7 @@
    },
    "peso_kg": 10.5,
    "passiva": "Pinças de Sedimento",
-   "passiva_descricao": "",
+   "passiva_descricao": "Depois de um golpe físico com dano, 40% de chance de reduzir a Defesa Física do adversário em 10% até ele sair de campo. No Cerco das Pinças, testa a cada acerto.",
    "ala_principal": "Zoomorfos",
    "ala_secundaria": "Couraçados",
    "probabilidade_macho": 0.5
@@ -348,7 +348,7 @@
    },
    "peso_kg": 5.8,
    "passiva": "Indução Incandescente v2",
-   "passiva_descricao": "INDUÇÃO INCANDESCENTE v2 — Faíscocó começa sua PRIMEIRA entrada em uma Rinha com 1 Carga Termoelétrica. Enquanto possuir carga, seu primeiro acerto VÁLIDO de um golpe MÁGICO OFENSIVO de Fogo ou Elétrico que cause dano consome a carga, aumenta APENAS ESSE ACERTO em 30% de dano e recupera 10 pontos de energia, limitados ao máximo universal de 100. Não afeta acertos adicionais da mesma ação. A recarga ofensiva ocorre ao FINAL de uma ação com golpe mágico ofensivo de Fogo/Elétrico (mesmo se errar), mas SOMENTE se Faíscocó INICIOU aquela ação sem Carga Termoelétrica; consumir uma carga durante a ação NÃO permite recarregar pelo mesmo ataque. Receber dano DIRETO de golpe inimigo também produz 1 carga se ainda não houver carga, excluídos danos indiretos de estados negativos, clima e armadilhas. Máximo 1 carga, sem acumular ou gerar ataques extras. Trocar para a reserva elimina a carga, e entradas posteriores não fornecem uma nova carga inicial.",
+   "passiva_descricao": "Entra na Rinha com 1 Carga Termoelétrica: o próximo golpe mágico de Fogo ou Elétrico causa +30% e devolve 10 de fôlego. Recarrega ao levar um golpe, ou ao atacar com esses elementos sem carga.",
    "ala_principal": "Galiformes",
    "ala_secundaria": null,
    "probabilidade_macho": 0.5
@@ -372,7 +372,7 @@
    },
    "peso_kg": 4.9,
    "passiva": "Voo de Remanso",
-   "passiva_descricao": "",
+   "passiva_descricao": "Depois de um golpe de suporte que custe 25 de fôlego ou mais, recupera 8.",
    "ala_principal": "Alígeros",
    "ala_secundaria": "Zoomorfos",
    "probabilidade_macho": 0.5
@@ -396,7 +396,7 @@
    },
    "peso_kg": 11.2,
    "passiva": "Barragem Reforçada",
-   "passiva_descricao": "",
+   "passiva_descricao": "Ao sobreviver a um golpe mágico, ganha +17% de Defesa Mágica por 2 ações.",
    "ala_principal": "Zoomorfos",
    "ala_secundaria": "Fitomorfos",
    "probabilidade_macho": 0.5
@@ -420,7 +420,7 @@
    },
    "peso_kg": 5.6,
    "passiva": "Escamas de Brasa",
-   "passiva_descricao": "",
+   "passiva_descricao": "Recupera 12 de fôlego ao causar dano com Fogo mágico em quem está Envenenado, ou com Planta mágica em quem está com Chamusca.",
    "ala_principal": "Alígeros",
    "ala_secundaria": "Zoomorfos",
    "probabilidade_macho": 0.5

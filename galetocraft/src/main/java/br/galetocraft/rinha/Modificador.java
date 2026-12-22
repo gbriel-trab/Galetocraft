@@ -34,7 +34,7 @@ final class Modificador {
 	JsonObject aoEsquivar;
 	/** Perde esta fração do Vigor depois de cada golpe com dano (Coração de Duas Chamas). */
 	double recuoHp;
-	/** Anula a primeira tentativa deste estado (Manto da Fornalha: Queimadura). */
+	/** Anula a primeira tentativa deste estado (Manto da Fornalha: Queimadura); "*" = qualquer (Guarda da Primeira Luz). */
 	String bloqueiaEstado;
 	/** Protege estes pontos da próxima perda de fôlego pelo Afogamento (Véu de Maré). */
 	int protegeAfogamento;
@@ -72,6 +72,17 @@ final class Modificador {
 	boolean focoPrecisao;
 	int focoPressao;
 
+	// ---- golpes de suporte de #019 e #020 ----
+	/** O próximo ataque desta categoria (null = qualquer) gasta este fôlego a menos; depois some. */
+	int desconto;
+	String descontoCategoria;
+	/** O próximo ataque que acertar cura esta fração do Vigor (Pacto da Retomada); depois some. */
+	double curaAoAcertar;
+	/** Fôlego a mais no começo da próxima rodada (Bobina de Reserva); depois some. */
+	int folegoRodada;
+	/** Perde este fôlego depois do próximo golpe de suporte (Arco de Interferência); depois some. */
+	int interferencia;
+
 	Modificador(String fonte, String nome, int acoes) {
 		this.fonte = fonte;
 		this.nome = nome;
@@ -82,19 +93,21 @@ final class Modificador {
 	/** Tem alguma parte que atrapalha o afetado (redutor de atributo ou de dano, menos precisão, sem Guarda...). */
 	boolean reducao() {
 		return pct.values().stream().anyMatch(v -> v < 0) || dano < 0 || recebido > 0 || precisao < 0 || semGuarda
-				|| drenoRodada > 0;
+				|| drenoRodada > 0 || interferencia > 0;
 	}
 
 	/** Tem alguma parte que ajuda o afetado. */
 	boolean bonus() {
 		return pct.values().stream().anyMatch(v -> v > 0) || esquiva > 0 || dano > 0 || recebido < 0 || imuneEstado != null
-				|| imuneReducao || curaRodada > 0 || carga > 0 || focoPrecisao || focoPressao > 0;
+				|| imuneReducao || curaRodada > 0 || carga > 0 || focoPrecisao || focoPressao > 0 || desconto > 0
+				|| curaAoAcertar > 0 || folegoRodada > 0 || "*".equals(bloqueiaEstado);
 	}
 
 	boolean vazio() {
 		return pct.isEmpty() && esquiva == 0 && dano == 0 && recebido == 0 && precisao == 0 && !semGuarda
 				&& imuneEstado == null && !imuneReducao && curaRodada == 0 && drenoRodada == 0 && carga == 0
-				&& !focoPrecisao && focoPressao == 0;
+				&& !focoPrecisao && focoPressao == 0 && desconto == 0 && curaAoAcertar == 0 && folegoRodada == 0 && interferencia == 0
+				&& !"*".equals(bloqueiaEstado);
 	}
 
 	/** "Véu de Maré: DfM +20% · 2 ações". */
@@ -128,6 +141,16 @@ final class Modificador {
 			sb.append(" +").append(focoPressao).append(" de pressão");
 		if (esquiva != 0)
 			sb.append(" esquiva +").append(esquiva);
+		if (desconto > 0)
+			sb.append(" próximo ataque").append("fisico".equals(descontoCategoria) ? " físico" : "").append(" −").append(desconto).append(" de fôlego");
+		if (curaAoAcertar > 0)
+			sb.append(" próximo acerto cura ").append(Math.round(curaAoAcertar * 100)).append('%');
+		if (folegoRodada > 0)
+			sb.append(" +").append(folegoRodada).append(" de fôlego na próxima rodada");
+		if (interferencia > 0)
+			sb.append(" próximo suporte −").append(interferencia).append(" de fôlego");
+		if ("*".equals(bloqueiaEstado))
+			sb.append(" barra o próximo estado");
 		if (vazio() && ignoraReducao)
 			sb.append(" ignora a próxima redução").append(ignoraAtr == null ? "" : " de " + ignoraAtr.sigla);
 		sb.append(" · ").append(rodadas > 0 ? rodadas + (rodadas == 1 ? " rodada" : " rodadas")

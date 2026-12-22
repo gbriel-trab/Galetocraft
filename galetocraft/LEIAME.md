@@ -39,7 +39,7 @@ Para abrir o jogo de teste já com o mod: `gradlew runClient`.
 |---|---|
 | Comportamento no mundo (passeio, sono, voo, sons, desmaio) | `src/main/java/br/galetocraft/entidade/GaloEntity.java` |
 | Registro das espécies (tamanho, vida, velocidade) e dos ovos | `src/main/java/br/galetocraft/registro/` |
-| Rinha (regras, passivas #019–#024, clipe de cada golpe) | `src/main/java/br/galetocraft/rinha/` |
+| Rinha (regras, passivas, clipe de cada golpe) | `src/main/java/br/galetocraft/rinha/` |
 | Surgimento e encontros raros | `src/main/java/br/galetocraft/spawn/` |
 | Desenho, tamanho, olhar e brilho | `src/client/java/br/galetocraft/client/GaloRenderer.java` |
 | Fichas, golpes, habitats e lista de clipes | `src/main/resources/galetocraft_dados/` |

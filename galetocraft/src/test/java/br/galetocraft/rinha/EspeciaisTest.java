@@ -280,4 +280,147 @@ class EspeciaisTest {
 		for (int n : new int[] { 13, 14, 15, 16, 17, 18, 23 })
 			assertTrue(ap.temGrade(n), "#" + n + " sem grade");
 	}
+
+	// ------------------------------------------------------------------ suportes próprios de #019 e #020
+
+	private static void usar(String id, Combatente quem, Combatente alvo, SuportesTest.Teste t) {
+		final Golpe g = golpe(quem, id);
+		assertNull(MotorSuporte.bloqueio(Suportes.get().efeito(id), quem, alvo, t.campo, t.meus), g.nome());
+		MotorSuporte.aplicar(Suportes.get().efeito(id), id, g.nome(), quem, alvo, t);
+	}
+
+	@Test
+	void todasAs24EspeciesTemGradeDeAprendizado() {
+		for (int n = 1; n <= 24; n++) {
+			final var ap = br.galetocraft.dados.Aprendizado.get();
+			// na grade oficial, #007 tem 14 golpes por nível e #009 tem 13; as outras espécies, 15
+			assertEquals(n == 7 ? 14 : n == 9 ? 13 : 15, ap.porNivel(n).size(), "#" + n);
+			if (n >= 13)
+				assertEquals(15, ap.porMestre(n).size(), "#" + n);
+			assertEquals(5, ap.equipados(n, 50).size(), "#" + n);
+			assertTrue(ap.equipados(n, 1).stream().anyMatch(Rinha::ofensivo), "#" + n + " sem ataque no nível 1");
+		}
+	}
+
+	@Test
+	void ajudaDaReservaVaiParaQuemPrecisa() {
+		final Combatente r = galo("renacoco"), a = galo("taturico"), b = galo("pirococo"), ele = galo("cocorak");
+		final SuportesTest.Teste t = cena(r, ele, a, b);
+		a.hp = a.hpMax / 2;
+		b.estado = "Queimadura";
+		usar("gc019a018", r, ele, t); // Chama Reparadora: quem está chamuscado vem antes do mais ferido
+		assertNull(b.estado);
+		assertEquals(a.hpMax / 2, a.hp);
+		usar("gc019a018", r, ele, t); // sem ninguém chamuscado: o mais ferido
+		assertEquals(a.hpMax / 2 + (int) Math.ceil(a.hpMax * 0.12 * 1.3), a.hp);
+
+		usar("gc019a016", r, ele, t); // Ninho de Passagem: escudo que espera na reserva
+		assertEquals((int) Math.ceil(a.hpMax * 0.2), a.escudo);
+		assertEquals(0, a.escudoRodadas);
+		assertEquals(0, r.escudo);
+
+		usar("gc019a017", r, ele, t); // Brisa Despertadora: sem ninguém em Choque, fica no próprio
+		assertEquals(1, r.mods.size());
+		a.estado = "Paralisia";
+		usar("gc019a017", r, ele, t);
+		assertNull(a.estado);
+		assertEquals(1, a.mods.size());
+		a.contarAcao();
+		assertEquals(1, a.mods.size());
+		a.contarAcao();
+		assertEquals(0, a.mods.size()); // 2 ações dele, contadas só depois de entrar
+	}
+
+	@Test
+	void brasaCompartilhadaCustaVigorEPrecisaDeFerido() {
+		final Combatente r = galo("renacoco"), a = galo("taturico"), ele = galo("cocorak");
+		final SuportesTest.Teste t = cena(r, ele, a);
+		final var sup = Suportes.get().efeito("gc019a019");
+		assertNotNull(MotorSuporte.bloqueio(sup, r, ele, t.campo, t.meus), "ninguém ferido");
+		a.hp = 1;
+		usar("gc019a019", r, ele, t);
+		assertEquals(r.hpMax - (int) Math.ceil(r.hpMax * 0.15), r.hp);
+		assertEquals(1 + (int) Math.ceil(a.hpMax * 0.25 * 1.3), a.hp);
+		r.hp = (int) Math.ceil(r.hpMax * 0.15);
+		assertNotNull(MotorSuporte.bloqueio(sup, r, ele, t.campo, t.meus), "sem Vigor para dividir");
+	}
+
+	@Test
+	void descontosValemParaUmAtaque() {
+		final Combatente r = galo("renacoco"), a = galo("frankoco"), ele = galo("cocorak");
+		final SuportesTest.Teste t = cena(r, ele, a);
+		usar("gc019a023", r, ele, t); // Oração do Retorno: −15 no primeiro ataque, +15% de Defesa Mágica
+		final Golpe curto = golpe(a, "gc020o004"), chassi = golpe(a, "gc020a011");
+		assertEquals(curto.energia() - 15, a.custo(curto));
+		assertEquals(chassi.energia(), a.custo(chassi)); // suporte não tem desconto
+		a.gastarCusto(chassi);
+		assertEquals(curto.energia() - 15, a.custo(curto));
+		a.gastarCusto(curto);
+		assertEquals(curto.energia(), a.custo(curto));
+		assertEquals(1, a.mods.size()); // a defesa continua
+		a.custoExtra = 10;
+		assertEquals(curto.energia() + 10, a.custo(curto));
+	}
+
+	@Test
+	void reacoesDoFrankocoNaoTomamOLugarDasProtecoes() {
+		final Combatente f = galo("frankoco"), ele = galo("cocorak");
+		final SuportesTest.Teste t = cena(f, ele);
+		usar("gc020a017", f, ele, t); // Ímã de Retenção
+		usar("gc020a013", f, ele, t); // Ombreira de Cascalho
+		assertEquals("gc020a013", f.protecaoPara(true, "Terra").fonte);
+		assertNull(f.protecaoPara(false, "Terra"));
+		assertTrue(f.gastarReacoes(false, null).isEmpty());
+		final var reacoes = f.gastarReacoes(true, null);
+		assertEquals(1, reacoes.size());
+		MotorSuporte.reagir(reacoes.get(0), f, ele, t);
+		assertEquals(-20, ele.mods.get(0).pct.get(Atributo.VELOCIDADE));
+		assertTrue(f.gastarReacoes(true, null).isEmpty());
+
+		usar("gc020a014", f, ele, t); // Captador de Faíscas: só golpe Elétrico
+		assertEquals("gc020a014", f.protecaoPara(false, "Elétrico").fonte);
+		assertNull(f.protecaoPara(false, "Fogo"));
+		f.energia = 10;
+		MotorSuporte.reagir(f.protecaoPara(false, "Elétrico"), f, ele, t);
+		assertEquals(30, f.energia);
+
+		usar("gc020a025", f, ele, t); // Polaridade de Retorno: levar golpe mágico barateia o próximo físico
+		MotorSuporte.reagir(f.gastarReacoes(false, null).get(0), f, ele, t);
+		final Golpe costura = golpe(f, "gc020o003");
+		assertEquals(Math.max(0, costura.energia() - 20), f.custo(costura));
+	}
+
+	@Test
+	void mareDaConscienciaSoDevolveFolegoNaChuva() {
+		final Combatente s = galo("sirenoco"), ele = galo("cocorak");
+		final SuportesTest.Teste t = cena(s, ele);
+		usar("G107", s, ele, t);
+		assertTrue(s.gastarReacoes(false, null).isEmpty());
+		t.campo.invocar("chuva", 0);
+		assertEquals(1, s.gastarReacoes(false, null).size());
+	}
+
+	@Test
+	void marcasEGuardasDoFrankocoEDoRenacoco() {
+		final Combatente f = galo("frankoco"), ele = galo("cocorak");
+		final SuportesTest.Teste t = cena(f, ele);
+		usar("gc020a024", f, ele, t); // Selo Antissutura: só a próxima cura rende menos
+		ele.hp = 1;
+		assertEquals(60, ele.curar(100));
+		ele.hp = 1;
+		assertEquals(100, ele.curar(100));
+
+		usar("gc020a018", f, ele, t); // Bobina de Reserva
+		assertEquals(45, f.gastarFolegoRodada());
+		assertEquals(0, f.gastarFolegoRodada());
+
+		usar("gc020a023", f, ele, t); // Arco de Interferência
+		assertEquals(15, ele.mods.get(0).interferencia);
+		assertTrue(ele.mods.get(0).reducao());
+
+		final Combatente r = galo("renacoco");
+		usar("gc019a024", r, ele, cena(r, ele)); // Guarda da Primeira Luz
+		assertEquals("*", r.mods.get(0).bloqueiaEstado);
+		assertFalse(r.mods.get(0).vazio());
+	}
 }

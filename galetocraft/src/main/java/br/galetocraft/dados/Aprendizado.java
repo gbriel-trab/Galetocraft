@@ -125,7 +125,7 @@ public final class Aprendizado {
 		return o.has(chave) && !o.get(chave).isJsonNull() ? o.get(chave).getAsInt() : null;
 	}
 
-	/** A espécie tem grade de aprendizado no banco? (hoje: #001–#012) */
+	/** A espécie tem grade de aprendizado no banco? (hoje: todas as 24; #019–#022 e #024 são provisórias) */
 	public boolean temGrade(int especie) {
 		return porEspecie.containsKey(especie);
 	}

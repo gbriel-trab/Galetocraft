@@ -16,6 +16,9 @@ final class Especiais {
 	/** Marcas que um golpe deixa no adversário (saem com ele de campo). */
 	static final String BRASA = "Brasa Regeneradora", ECO = "Eco Submerso", SELO = "Selo da Cabana";
 	private static final int DUAS_RODADAS = 3;
+	/** Selo Antissutura (Frankocó): a próxima cura de quem está marcado rende 40% menos. */
+	static final String ANTISSUTURA = "Selo Antissutura";
+	private static final double ANTISSUTURA_CURA = 0.6;
 	private static final double SELO_CURA = 0.55, SELO_PERDA = 0.035, REGENERACAO = 0.09;
 
 	private Especiais() {}
@@ -39,6 +42,8 @@ final class Especiais {
 				yield a == Atributo.DEFESA_FISICA && v <= 0.75 || a == Atributo.ATAQUE_FISICO && v <= 0.5
 						|| a == Atributo.DEFESA_MAGICA && v <= 0.25 ? 1.15 : 1;
 			}
+			// Carapaça Reativa (#007): +10% de Defesa Física sempre
+			case "taturico" -> a == Atributo.DEFESA_FISICA ? 1.1 : 1;
 			// Partitura das Marés: duas notas diferentes numa melodia ainda aberta
 			case "sirenoco" -> a == Atributo.ATAQUE_MAGICO && c.partitura.chars().distinct().count() >= 2 ? 1.1 : 1;
 			// Ascensão do Nexo (+50% por uso) e Soberania dos Ventos Eternos (+50% na Ventania) somam entre si
@@ -59,9 +64,10 @@ final class Especiais {
 		return usuario == null || !e(usuario, "renacoco") ? 1 : usuario == quem ? 1.2 : 1.3;
 	}
 
-	/** Selo da Cabana: quem está marcado recebe 45% menos de qualquer cura. */
+	/** Selo da Cabana: quem está marcado recebe 45% menos de qualquer cura; Selo Antissutura: 40% menos na próxima. */
 	static int curaRecebida(Combatente c, int quanto) {
-		return c.marcas.containsKey(SELO) ? (int) Math.ceil(quanto * SELO_CURA) : quanto;
+		final double f = (c.marcas.containsKey(SELO) ? SELO_CURA : 1) * (c.marcas.containsKey(ANTISSUTURA) ? ANTISSUTURA_CURA : 1);
+		return f == 1 ? quanto : (int) Math.ceil(quanto * f);
 	}
 
 	// ------------------------------------------------------------------ no golpe

@@ -31,12 +31,12 @@ class SuportesTest {
 	private static final Set<String> TIPOS = Set.of("campo", "mod", "cura", "protecao", "enfraquece", "troca", "armadilha",
 			"limpar_armadilhas", "confinamento", "estado", "cura_estado_bando", "alivio", "expor", "romper", "dissipa_campo",
 			"energia", "limpa_redutores", "prender", "veneno_avanca", "remove_bonus_todos", "pressao", "remove_bonus",
-			"transfere_reducao", "torcida", "escudo", "ressuscita", "ascensao", "limpa_estado");
+			"transfere_reducao", "torcida", "escudo", "ressuscita", "ascensao", "limpa_estado", "em", "sacrificio", "marca");
 	/** Chaves de regra dos ataques (ataques.json) que o motor lê. */
 	private static final Set<String> REGRAS = Set.of("nome", "texto", "falta", "poder_se", "apos_dano", "apos_acao",
 			"estado_regras", "dano_extra", "ignora_bonus_defesa", "prioridade", "acertos", "acertos_se", "sequencia",
 			"pressao_extra", "precisao_total", "ignora_guarda", "recuo", "dreno", "bonus_regiao", "vigor_perdido", "invoca",
-			"usa_defesa", "quebra", "sem_esquiva", "ignora_protecao", "especial", "ignora_defesa_se");
+			"usa_defesa", "quebra", "sem_esquiva", "ignora_protecao", "especial", "ignora_defesa_se", "folego_esquivado");
 	private static final Set<String> CONDICOES = Set.of("clima", "sem_clima", "santuario", "alvo_estado", "usuario_estado",
 			"alvo_bonus", "alvo_sem_bonus", "velocidade", "velocidade_razao", "alvo_energia_menor", "alvo_energia_maior",
 			"usuario_energia_menor", "alvo_protegido", "usuario_bonus", "alvo_reducao", "usuario_curado",
@@ -94,6 +94,19 @@ class SuportesTest {
 		@Override
 		public boolean armadilhaContra(Combatente c) {
 			return false;
+		}
+
+		@Override
+		public Combatente adversario(Combatente c) {
+			return meus.contains(c) ? deles.get(0) : meus.get(0);
+		}
+
+		/** Dano somado do Espinheiro Territorial. */
+		double espinhos;
+
+		@Override
+		public void acumularArmadilha(Combatente dono, String fonte, String nome, double dano) {
+			espinhos += dano;
 		}
 
 		/** Troca pelo segundo do time (como a Rinha: quem sai perde os bônus). */

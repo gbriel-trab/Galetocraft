@@ -1131,6 +1131,11 @@
      "poder": 100
     }
    ]
+  },
+  "N019": {
+   "nome": "Pena de Eco",
+   "texto": "Se o primeiro ataque deste golpe for totalmente evitado por esquiva do alvo, devolve 15 pontos de energia ao usuário ao terminar a ação (máximo 100).",
+   "folego_esquivado": 15
   }
  }
 }

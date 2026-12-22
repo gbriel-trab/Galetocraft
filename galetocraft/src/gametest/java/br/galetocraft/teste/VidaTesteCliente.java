@@ -37,7 +37,7 @@ public class VidaTesteCliente implements FabricClientGameTest {
 		final String modo = System.getenv("GALETO_VIDA");
 		if (modo == null)
 			return;
-		TesteLeve.preparar(contexto, 1280, 720);
+		TesteLeve.preparar(contexto, 854, 480);
 		try (TestSingleplayerContext mundo = contexto.worldBuilder().create()) {
 			TesteLeve.esperarMundo(contexto, mundo);
 			final TestServerContext servidor = mundo.getServer();
@@ -159,8 +159,8 @@ public class VidaTesteCliente implements FabricClientGameTest {
 	/** Espécie → golpes a usar (nome) e o tick da foto depois do envio (o anúncio e o impacto). */
 	private static final Map<String, List<String>> GOLPES = new java.util.LinkedHashMap<>();
 	static {
-		GOLPES.put("renacoco", List.of("Investida das Três Caudas", "Garra Afiada", "Alvorada Purificadora", "Juramento da Fênix"));
-		GOLPES.put("frankoco", List.of("Costura Tectônica", "Curto Galvânico", "Concentração", "Coração da Última Tempestade"));
+		GOLPES.put("renacoco", List.of("Ninho das Cinzas", "Investida das Três Caudas", "Ninho de Passagem", "Alvorada Purificadora"));
+		GOLPES.put("frankoco", List.of("Ímã de Retenção", "Costura Tectônica", "Bobina de Reserva", "Coração da Última Tempestade"));
 		GOLPES.put("cabacoco", List.of("Sussurro do Assoalho", "Pátio Sem Saída", "Veredito da Porta Fechada"));
 		GOLPES.put("sirenoco", List.of("Arpejo da Ressaca", "Contraponto dos Ventos", "Ária da Maré Eterna", "Arpejo da Ressaca"));
 		GOLPES.put("quetzalcoco", List.of("Cataclismo Celeste", "Eclosão das Mil Coroas", "Concentração", "Ascensão do Nexo"));
@@ -182,7 +182,7 @@ public class VidaTesteCliente implements FabricClientGameTest {
 						galeto("sirenoco", List.of(), 60)), List.of(), true, true));
 			});
 			servidor.runCommand("tp @p 0 -60 -4 0 10");
-			servidor.runCommand("summon galetocraft:cocorak 0 -60 4 {Rotation:[180f,0f],NoAI:1b}");
+			servidor.runCommand("summon galetocraft:cocorrego 0 -60 4 {Rotation:[180f,0f],NoAI:1b}");
 			contexto.setScreen(() -> null);
 			contexto.waitTicks(10);
 			if (id.equals("renacoco")) {   // telas do bando com os novos

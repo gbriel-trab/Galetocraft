@@ -310,6 +310,19 @@ def corrida(rig, walk):
     montar()
     return a
 
+def queda_do_chao(rig, desmaio, solo):
+    """O gerador calcula a queda a partir da pose de montagem (o Wukocó em cima da nuvem), mas ele desmaia no chão, com o
+    'solo' por baixo, que já o baixa: devolve essa descida na mesma medida em que o corpo cai, para ele não afundar."""
+    acima, osso = [], rig.ossos["corpo"]["pai"]
+    while osso: acima.append(osso); osso = rig.ossos[osso]["pai"]
+    desce = {o: media(solo, o, "position")[1] for o in acima if "position" in solo.ossos.get(o, {})}
+    fim = bedrock.Animacao("queda", desmaio.json("x")[1])
+    total = valor(fim, "corpo", "position", desmaio.duracao)[1]
+    for osso, y in desce.items():
+        if abs(y) > 1 and osso not in desmaio.ossos:
+            linha = [(t, (0.0, -y * valor(fim, "corpo", "position", t)[1] / total, 0.0)) for t in instantes(desmaio.duracao)]
+            desmaio.ossos[osso] = {"position": keyframes(linha, "position")}
+
 # ---------------------------------------------------------------- tudo
 def sha(caminho): return hashlib.sha256(Path(caminho).read_bytes()).hexdigest()
 
@@ -356,6 +369,7 @@ def integrar(m, altura):
     for de, para in DO_GERADOR.items():
         a = gerador[de]
         if de == "faint": olhos(a, olho, {0: 0, 0.3: 1, 0.42: 0, 0.55: 1, 2.0: 1}, aditiva=True)
+        if de == "faint" and "solo" in anims: queda_do_chao(rig, a, anims["solo"])
         if de == "quirk_olhar": olhos(a, olho, {0: 0, 1.32: 1, 1.48: 0, 3.0: 0}, aditiva=True)
         a.nome = para
         saida.append(a)

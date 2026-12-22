@@ -5,16 +5,21 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.minecraft.sounds.SoundSource;
 
 /**
- * Opções que deixam os testes no jogo rodarem em máquina sem placa de vídeo: sem som, mundo pequeno e sem o desfoque dos
- * menus (sozinho ele levava mais tempo que carregar o mundo, e a criação dele estourava o limite de espera).
+ * Opções que deixam os testes no jogo rodarem em máquina sem placa de vídeo: sem som, sem nuvens, mundo pequeno e sem o
+ * desfoque dos menus. O mundo carrega com a janela bem pequena: quando cada quadro passa de 50 ms, o servidor se acha
+ * atrasado e deixa de carregar pedaços do mundo, e a espera estourava o limite. Depois a janela vai para o tamanho das fotos.
  */
 final class TesteLeve {
+	private static int largura, altura;
+
 	private TesteLeve() {}
 
 	/** GALETO_TELA=1280x720 troca o tamanho da janela (e das fotos). */
-	static void preparar(ClientGameTestContext contexto, int largura, int altura) {
-		final String[] t = System.getenv().getOrDefault("GALETO_TELA", largura + "x" + altura).split("x");
-		contexto.getInput().resizeWindow(Integer.parseInt(t[0].trim()), Integer.parseInt(t[1].trim()));
+	static void preparar(ClientGameTestContext contexto, int larguraFotos, int alturaFotos) {
+		final String[] t = System.getenv().getOrDefault("GALETO_TELA", larguraFotos + "x" + alturaFotos).split("x");
+		largura = Integer.parseInt(t[0].trim());
+		altura = Integer.parseInt(t[1].trim());
+		contexto.getInput().resizeWindow(320, 240);
 		contexto.runOnClient(mc -> {
 			mc.options.getSoundSourceOptionInstance(SoundSource.MASTER).set(0.0);
 			mc.options.menuBackgroundBlurriness().set(0);
@@ -24,13 +29,15 @@ final class TesteLeve {
 		});
 	}
 
-	/** Espera o mundo aparecer, mas segue depois de 5 segundos de jogo: sem placa de vídeo a fila de desenho pode não zerar. */
+	/** Espera o mundo aparecer e põe a janela no tamanho das fotos. Segue mesmo se a fila de desenho não zerar. */
 	static void esperarMundo(ClientGameTestContext contexto, TestSingleplayerContext mundo) {
 		try {
-			mundo.getClientWorld().waitForChunksRender(100);
+			mundo.getClientWorld().waitForChunksRender(300);
 		} catch (AssertionError e) {
 			System.out.println("[TESTE] mundo ainda desenhando: " + contexto.computeOnClient(mc -> mc.level.getChunkSource().gatherStats() + " | "
 					+ mc.levelRenderer.getSectionStatistics()));
 		}
+		if (contexto.computeOnClient(mc -> mc.getWindow().getScreenWidth()) != largura)
+			contexto.getInput().resizeWindow(largura, altura);
 	}
 }

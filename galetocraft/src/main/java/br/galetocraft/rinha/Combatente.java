@@ -79,6 +79,11 @@ final class Combatente {
 	int ascensao, bastao;
 	/** Uma vez por Rinha: Juramento da Fênix, Último Remendo e a Ventania do Quetzalcocó. */
 	boolean juramentoUsado, remendoUsado, ventaniaInvocada;
+	// ---- passivas de #006 a #018 (Passivas) ----
+	/** Já entrou em campo nesta Rinha; Carga Termoelétrica do Faíscocó; já tentou bloquear nesta rodada (Taturico). */
+	boolean jaEntrou, cargaTermo, tentouBloqueio;
+	/** Axococó: Vigor guardado para a próxima ação. Vagaló: pulsos (0 a 2). */
+	int reservaCura, pulsos;
 	/** Torcida: este golpe está embalado (+50%, age primeiro, sem esquiva). */
 	boolean embalado;
 	/** Valor da torcida do lado deste galeto na ação atual (−1 = o lado não tem torcida, como o indomado). */
@@ -233,10 +238,25 @@ final class Combatente {
 
 	/** A proteção que vale contra um golpe físico ou mágico (a mais antiga primeiro), ou null. */
 	Protecao protecaoPara(boolean golpeFisico) {
+		return protecaoPara(golpeFisico, null);
+	}
+
+	/** Idem, contando as que só valem para um elemento (Captador de Faíscas). */
+	Protecao protecaoPara(boolean golpeFisico, String elemento) {
 		for (Protecao p : protecoes)
-			if (p.cobre(golpeFisico))
+			if (!p.soReacao() && p.cobre(golpeFisico, elemento))
 				return p;
 		return null;
+	}
+
+	/** As reações armadas que este golpe dispara, já gastas (Ímã de Retenção, Polaridade de Retorno, Maré da Consciência). */
+	List<Protecao> gastarReacoes(boolean golpeFisico, String elemento) {
+		final List<Protecao> l = new ArrayList<>();
+		for (Protecao p : protecoes)
+			if (p.soReacao() && p.cobre(golpeFisico, elemento) && (p.energiaSob == null || campo != null && campo.ativo(p.energiaSob)))
+				l.add(p);
+		protecoes.removeAll(l);
+		return l;
 	}
 
 	/** Pontos percentuais de esquiva somados pelos golpes de suporte. */
@@ -312,6 +332,7 @@ final class Combatente {
 		mods.clear();
 		protecoes.clear();
 		Especiais.sairDeCampo(this);
+		Passivas.sairDeCampo(this);
 		enfraquecido = 0;
 		enfraquecidoRodadas = 0;
 		presoAcoes = 0;
@@ -339,7 +360,55 @@ final class Combatente {
 
 	/** Fôlego que o golpe gasta agora (Circuito Travado e Contracanto Abissal encarecem o próximo ataque). */
 	int custo(Golpe g) {
-		return (g.energia() == null ? 0 : g.energia()) + (custoExtra > 0 && Rinha.ofensivo(g) ? custoExtra : 0);
+		final int base = g.energia() == null ? 0 : g.energia();
+		if (!Rinha.ofensivo(g))
+			return base;
+		int menos = 0;
+		for (Modificador m : mods)
+			if (desconta(m, g))
+				menos += m.desconto;
+		return Math.max(0, base + custoExtra - menos);
+	}
+
+	private static boolean desconta(Modificador m, Golpe g) {
+		return m.desconto > 0 && (m.descontoCategoria == null || m.descontoCategoria.equals(g.categoria()));
+	}
+
+	/** O ataque saiu: o fôlego a mais e os descontos valiam só para ele. */
+	void gastarCusto(Golpe g) {
+		if (!Rinha.ofensivo(g))
+			return;
+		custoExtra = custoExtraRodadas = 0;
+		for (Modificador m : new ArrayList<>(mods))
+			if (desconta(m, g)) {
+				m.desconto = 0;
+				if (m.vazio())
+					mods.remove(m);
+			}
+	}
+
+	/** Cura do próximo ataque que acertar (Pacto da Retomada): devolve a fração e gasta o efeito. */
+	double gastarCuraAoAcertar() {
+		double f = 0;
+		for (Modificador m : new ArrayList<>(mods))
+			if (m.curaAoAcertar > 0) {
+				f = Math.max(f, m.curaAoAcertar);
+				m.curaAoAcertar = 0;
+				if (m.vazio())
+					mods.remove(m);
+			}
+		return f;
+	}
+
+	/** Bobina de Reserva: o fôlego guardado para o começo desta rodada. */
+	int gastarFolegoRodada() {
+		int q = 0;
+		for (Modificador m : new ArrayList<>(mods))
+			if (m.folegoRodada > 0) {
+				q += m.folegoRodada;
+				mods.remove(m);
+			}
+		return q;
 	}
 
 	void ganharEnergia(int quanto) {
@@ -349,6 +418,8 @@ final class Combatente {
 	int curar(int quanto) {
 		final int antes = hp;
 		hp = Math.min(hpMax, hp + Math.max(0, Especiais.curaRecebida(this, quanto)));
+		if (quanto > 0)
+			marcas.remove(Especiais.ANTISSUTURA); // vale para uma cura só
 		if (hp > antes)
 			curadoDesdeAcao = true;
 		return hp - antes;
@@ -374,6 +445,7 @@ final class Combatente {
 		for (Protecao p : protecoes)
 			l.add(p.texto());
 		Especiais.efeitosAtivos(this, l);
+		Passivas.efeitosAtivos(this, l);
 		if (enfraquecido > 0)
 			l.add("Próximo ataque −" + enfraquecido + "% de dano");
 		if (presoAcoes > 0)

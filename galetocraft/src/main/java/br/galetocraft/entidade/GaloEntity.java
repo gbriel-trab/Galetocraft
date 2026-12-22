@@ -451,7 +451,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 				acao.triggerableAnim(clipe, umaVez(clipe));
 		controladores.add(acao);
 
-		final AnimationController<GaloEntity> vida = new AnimationController<GaloEntity>(CONTROLADOR_VIDA, 0, teste -> PlayState.STOP)
+		final AnimationController<GaloEntity> vida = new AnimationController<GaloEntity>(CONTROLADOR_VIDA, 0, this::vida)
 				.additiveAnimations();
 		for (String clipe : CLIPES_VIDA)
 			if (ficha.tem(clipe))
@@ -459,6 +459,13 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		if (ficha.tem(DESMAIO))
 			vida.triggerableAnim(DESMAIO, RawAnimation.begin().thenPlayAndHold(nomeClipe(DESMAIO)));
 		controladores.add(vida);
+	}
+
+	/** Levantou-se do desmaio: solta a pose caída (o GeckoLib prende para sempre um clipe que termina parado no fim). */
+	private PlayState vida(AnimationTest<GaloEntity> teste) {
+		if (!isDesmaiado() && !isDeadOrDying() && teste.controller().isTriggeredAnimation(DESMAIO))
+			teste.controller().reset();
+		return PlayState.STOP;
 	}
 
 	private String nomeClipe(String clipe) {

@@ -1342,6 +1342,606 @@
      }
     }
    ]
+  },
+  "gc019a011": {
+   "nome": "Ninho das Cinzas",
+   "texto": "Ninho por 3 rodadas: no fim de cada uma, quem estiver em campo do seu lado recupera 3% do Vigor. Continua depois das trocas.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "armadilha",
+     "lado": "proprio",
+     "todas_entradas": true,
+     "rodadas": 3,
+     "cura_rodada": 0.03
+    }
+   ]
+  },
+  "gc019a012": {
+   "nome": "Refúgio do Manto",
+   "texto": "Envolve-se no manto: o próximo golpe recebido em até 2 ações causa 30% menos dano.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "protecao",
+     "gatilho": "qualquer",
+     "fisico": 30,
+     "magico": 30,
+     "consumo": "acao",
+     "expira_acoes": 2
+    }
+   ]
+  },
+  "gc019a013": {
+   "nome": "Asas da Vigília",
+   "texto": "+20% nas duas Defesas por 2 ações.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "proprio",
+     "acoes": 2,
+     "atributos": {
+      "DEFESA_FISICA": 20,
+      "DEFESA_MAGICA": 20
+     }
+    }
+   ]
+  },
+  "gc019a014": {
+   "nome": "Fogo de Amparo",
+   "texto": "Cura 18% do Vigor do mais ferido do bando e o próximo golpe que ele receber causa 20% menos dano.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "em",
+     "quem": "proprio_ou_reserva",
+     "efeitos": [
+      {
+       "tipo": "cura",
+       "alvo": "proprio",
+       "fracao": 0.18
+      },
+      {
+       "tipo": "protecao",
+       "gatilho": "qualquer",
+       "fisico": 20,
+       "magico": 20,
+       "consumo": "acao",
+       "expira_acoes": 0
+      }
+     ]
+    }
+   ]
+  },
+  "gc019a015": {
+   "nome": "Descanso na Brasa",
+   "texto": "Recupera 16% do Vigor e ganha +15% de Defesa Mágica por 2 ações.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "cura",
+     "alvo": "proprio",
+     "fracao": 0.16
+    },
+    {
+     "tipo": "mod",
+     "alvo": "proprio",
+     "acoes": 2,
+     "atributos": {
+      "DEFESA_MAGICA": 15
+     }
+    }
+   ]
+  },
+  "gc019a016": {
+   "nome": "Ninho de Passagem",
+   "texto": "O aliado mais ferido da reserva ganha um escudo de 20% do Vigor dele, que espera ele entrar.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "em",
+     "quem": "reserva",
+     "efeitos": [
+      {
+       "tipo": "escudo",
+       "fracao": 0.2,
+       "rodadas": 0
+      }
+     ]
+    }
+   ]
+  },
+  "gc019a017": {
+   "nome": "Brisa Despertadora",
+   "texto": "Tira o Choque do Renacocó ou de um aliado da reserva e dá a ele +25% de Agilidade por 2 ações.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "em",
+     "quem": "proprio_ou_reserva",
+     "estado": "Paralisia",
+     "senao": "proprio",
+     "efeitos": [
+      {
+       "tipo": "limpa_estado",
+       "estado": "Paralisia"
+      },
+      {
+       "tipo": "mod",
+       "alvo": "proprio",
+       "acoes": 2,
+       "atributos": {
+        "VELOCIDADE": 25
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "gc019a018": {
+   "nome": "Chama Reparadora",
+   "texto": "Tira a Chamusca de quem estiver com ela no bando e cura 12% do Vigor dele (sem ninguém chamuscado, cura o mais ferido).",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "em",
+     "quem": "proprio_ou_reserva",
+     "estado": "Queimadura",
+     "efeitos": [
+      {
+       "tipo": "limpa_estado",
+       "estado": "Queimadura"
+      },
+      {
+       "tipo": "cura",
+       "alvo": "proprio",
+       "fracao": 0.12
+      }
+     ]
+    }
+   ]
+  },
+  "gc019a019": {
+   "nome": "Brasa Compartilhada",
+   "texto": "Dá 15% do próprio Vigor para curar 25% do Vigor do aliado mais ferido da reserva.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "sacrificio",
+     "fracao": 0.15
+    },
+    {
+     "tipo": "em",
+     "quem": "reserva",
+     "efeitos": [
+      {
+       "tipo": "cura",
+       "alvo": "proprio",
+       "fracao": 0.25
+      }
+     ]
+    }
+   ]
+  },
+  "gc019a020": {
+   "nome": "Coro das Três Chamas",
+   "texto": "As três caudas brilham: cura 8% do Vigor do bando inteiro.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "cura",
+     "alvo": "proprio",
+     "fracao": 0.08
+    },
+    {
+     "tipo": "cura",
+     "alvo": "reserva",
+     "fracao": 0.08
+    }
+   ]
+  },
+  "gc019a021": {
+   "nome": "Pacto da Retomada",
+   "texto": "Se um aliado entrar nas próximas 2 rodadas, o primeiro ataque dele que acertar, em até 2 ações, cura 12% do Vigor dele.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "armadilha",
+     "lado": "proprio",
+     "todas_entradas": true,
+     "cargas": 1,
+     "rodadas": 2,
+     "mod": {
+      "tipo": "mod",
+      "alvo": "proprio",
+      "acoes": 2,
+      "cura_ao_acertar": 0.12
+     }
+    }
+   ]
+  },
+  "gc019a022": {
+   "nome": "Escolta das Nuvens",
+   "texto": "O próximo aliado que entrar em até 2 rodadas recupera 12% do Vigor e ganha +10% de Agilidade por 2 ações.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "armadilha",
+     "lado": "proprio",
+     "todas_entradas": true,
+     "cargas": 1,
+     "rodadas": 2,
+     "cura": 0.12,
+     "mod": {
+      "tipo": "mod",
+      "alvo": "proprio",
+      "acoes": 2,
+      "atributos": {
+       "VELOCIDADE": 10
+      }
+     }
+    }
+   ]
+  },
+  "gc019a023": {
+   "nome": "Oração do Retorno",
+   "texto": "O aliado mais ferido da reserva entra com +15% de Defesa Mágica por 2 ações, e o primeiro ataque dele gasta 15 de fôlego a menos.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "em",
+     "quem": "reserva",
+     "efeitos": [
+      {
+       "tipo": "mod",
+       "alvo": "proprio",
+       "acoes": 2,
+       "atributos": {
+        "DEFESA_MAGICA": 15
+       },
+       "desconto": 15
+      }
+     ]
+    }
+   ]
+  },
+  "gc019a024": {
+   "nome": "Guarda da Primeira Luz",
+   "texto": "Barra o próximo estado negativo, por até 2 ações.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "proprio",
+     "acoes": 2,
+     "bloqueia_estado": "*"
+    }
+   ]
+  },
+  "gc019a025": {
+   "nome": "Cinza da Trégua",
+   "texto": "Acalma o adversário: −20% de Ataque Físico e Mágico por 2 ações.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "acoes": 2,
+     "atributos": {
+      "ATAQUE_FISICO": -20,
+      "ATAQUE_MAGICO": -20
+     }
+    }
+   ]
+  },
+  "gc020a011": {
+   "nome": "Chassi de Argila",
+   "texto": "+20% de Defesa Mágica por 2 ações.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "proprio",
+     "acoes": 2,
+     "atributos": {
+      "DEFESA_MAGICA": 20
+     }
+    }
+   ]
+  },
+  "gc020a012": {
+   "nome": "Rebitagem de Emergência",
+   "texto": "Escudo de 12% do Vigor por 2 rodadas.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "escudo",
+     "fracao": 0.12,
+     "rodadas": 2
+    }
+   ]
+  },
+  "gc020a013": {
+   "nome": "Ombreira de Cascalho",
+   "texto": "O próximo golpe físico recebido em até 2 ações causa 30% menos dano.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "protecao",
+     "gatilho": "fisico",
+     "fisico": 30,
+     "magico": 0,
+     "consumo": "acao",
+     "expira_acoes": 2
+    }
+   ]
+  },
+  "gc020a014": {
+   "nome": "Captador de Faíscas",
+   "texto": "O próximo golpe Elétrico recebido em até 2 ações causa 20% menos dano e devolve 20 de fôlego.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "protecao",
+     "gatilho": "qualquer",
+     "fisico": 20,
+     "magico": 20,
+     "consumo": "acao",
+     "expira_acoes": 2,
+     "elemento": "Elétrico",
+     "energia": 20
+    }
+   ]
+  },
+  "gc020a015": {
+   "nome": "Circuito Auxiliar",
+   "texto": "Passa carga para a reserva: o primeiro ataque do próximo aliado que entrar gasta 20 de fôlego a menos.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "armadilha",
+     "lado": "proprio",
+     "todas_entradas": true,
+     "cargas": 1,
+     "rodadas": 0,
+     "mod": {
+      "tipo": "mod",
+      "alvo": "proprio",
+      "acoes": 2,
+      "desconto": 20
+     }
+    }
+   ]
+  },
+  "gc020a016": {
+   "nome": "Soltura de Engrenagens",
+   "texto": "Tira a Tontura do Frankocó ou de um aliado da reserva e dá a ele +15% de Agilidade por 2 ações.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "em",
+     "quem": "proprio_ou_reserva",
+     "estado": "Tontura",
+     "senao": "proprio",
+     "efeitos": [
+      {
+       "tipo": "limpa_estado",
+       "estado": "Tontura"
+      },
+      {
+       "tipo": "mod",
+       "alvo": "proprio",
+       "acoes": 2,
+       "atributos": {
+        "VELOCIDADE": 15
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "gc020a017": {
+   "nome": "Ímã de Retenção",
+   "texto": "Quem acertar o próximo golpe físico nele, em até 2 ações, perde 20% de Agilidade por 2 ações.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "protecao",
+     "gatilho": "fisico",
+     "fisico": 0,
+     "magico": 0,
+     "consumo": "acao",
+     "expira_acoes": 2,
+     "mod_atacante": {
+      "tipo": "mod",
+      "alvo": "alvo",
+      "acoes": 2,
+      "atributos": {
+       "VELOCIDADE": -20
+      }
+     }
+    }
+   ]
+  },
+  "gc020a018": {
+   "nome": "Bobina de Reserva",
+   "texto": "Guarda carga: no começo da próxima rodada, se ainda estiver em campo, recupera +45 de fôlego.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "proprio",
+     "acoes": 2,
+     "folego_rodada": 45
+    }
+   ]
+  },
+  "gc020a019": {
+   "nome": "Fivelas de Reserva",
+   "texto": "Segura 25% do primeiro golpe forte (que tiraria 15% do Vigor ou mais), em até 2 ações.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "protecao",
+     "gatilho": "qualquer",
+     "fisico": 25,
+     "magico": 25,
+     "consumo": "acao",
+     "expira_acoes": 2,
+     "dano_minimo": 0.15
+    }
+   ]
+  },
+  "gc020a020": {
+   "nome": "Descarga Depuradora",
+   "texto": "Tira o estado negativo do Frankocó, com +10 de fôlego, ou de um aliado da reserva.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "em",
+     "quem": "proprio_ou_reserva",
+     "estado": "*",
+     "senao": "proprio",
+     "efeitos": [
+      {
+       "tipo": "limpa_estado",
+       "estado": "*"
+      },
+      {
+       "tipo": "energia",
+       "alvo": "proprio",
+       "quanto": 10
+      }
+     ]
+    }
+   ]
+  },
+  "gc020a021": {
+   "nome": "Campo de Fendas",
+   "texto": "Fendas no lado do adversário: o próximo que entrar perde 5% do Vigor e 10 de fôlego.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "armadilha",
+     "todas_entradas": true,
+     "cargas": 1,
+     "dano": 0.05,
+     "energia": -10
+    }
+   ]
+  },
+  "gc020a022": {
+   "nome": "Sinal de Revezamento",
+   "texto": "O próximo aliado que entrar em até 2 rodadas ganha +15% de Defesa Física por 2 ações, e o primeiro ataque dele gasta 10 de fôlego a menos.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "armadilha",
+     "lado": "proprio",
+     "todas_entradas": true,
+     "cargas": 1,
+     "rodadas": 2,
+     "mod": {
+      "tipo": "mod",
+      "alvo": "proprio",
+      "acoes": 2,
+      "atributos": {
+       "DEFESA_FISICA": 15
+      },
+      "desconto": 10
+     }
+    }
+   ]
+  },
+  "gc020a023": {
+   "nome": "Arco de Interferência",
+   "texto": "Marca o adversário por 2 ações: se ele usar um suporte, perde mais 15 de fôlego (uma vez).",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "acoes": 2,
+     "interferencia": 15
+    }
+   ]
+  },
+  "gc020a024": {
+   "nome": "Selo Antissutura",
+   "texto": "Marca o adversário por 2 rodadas: a próxima cura que ele receber rende 40% menos.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "marca",
+     "rodadas": 2
+    }
+   ]
+  },
+  "gc020a025": {
+   "nome": "Polaridade de Retorno",
+   "texto": "Se levar um golpe mágico em até 2 ações, o próximo ataque físico gasta 20 de fôlego a menos.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "protecao",
+     "gatilho": "magico",
+     "fisico": 0,
+     "magico": 0,
+     "consumo": "acao",
+     "expira_acoes": 2,
+     "mod_proprio": {
+      "tipo": "mod",
+      "alvo": "proprio",
+      "acoes": 2,
+      "desconto": 20,
+      "desconto_categoria": "fisico"
+     }
+    }
+   ]
+  },
+  "G107": {
+   "nome": "Maré da Consciência",
+   "texto": "+18% de Ataque Mágico e de Defesa Mágica por 2 ações. Na Chuva, o próximo golpe mágico recebido devolve 10 de fôlego.",
+   "exige": {},
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "proprio",
+     "acoes": 2,
+     "atributos": {
+      "ATAQUE_MAGICO": 18,
+      "DEFESA_MAGICA": 18
+     }
+    },
+    {
+     "tipo": "protecao",
+     "gatilho": "magico",
+     "fisico": 0,
+     "magico": 0,
+     "consumo": "acao",
+     "expira_acoes": 2,
+     "energia": 10,
+     "energia_sob": "chuva"
+    }
+   ]
+  },
+  "G136": {
+   "nome": "Silêncio do Selo",
+   "texto": "Exige adversário com estado negativo: −25% de Defesa Mágica dele por 1 ação.",
+   "exige": {
+    "estado_alvo": true
+   },
+   "efeitos": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "acoes": 1,
+     "atributos": {
+      "DEFESA_MAGICA": -25
+     }
+    }
+   ]
   }
  }
 }

@@ -6,12 +6,14 @@ escreve essas partes por cima dos JSON. Pode rodar de novo à vontade (o resulta
 exportar_dados_jogo.py, exportar_aprendizado.py e exportar_suportes.py, que recriam os arquivos.
 
 Origem de cada parte:
+- passivas de #006 a #018: ficha oficial de cada espécie (banco vigente, passiva_json), com os números de lá.
 - #019 a #022: textos oficiais dos golpes e das passivas (banco, gc161); os números que o balanceamento de 29/11/2026
   mudou ficam como estão.
 - #023: ficha V2 de 16/11/2026 (golpes originais homologados e passiva Soberania dos Ventos Eternos).
 - suportes e ataques compartilhados sem efeito no jogo: textos oficiais do banco, com os números de lá (sem balancear). O
   que o combate de 1 contra 1 não comporta foi adaptado e está marcado com "adaptado".
 - grade de #013 a #018 e #023: proposta de aprendizado aprovada (ferramentas/grade_013_018_023.json).
+- grade de #019 a #022 e #024: PROPOSTA PROVISÓRIA, no mesmo molde (GRADE_PROVISORIA).
 - habitats de #019 a #023: tabela B2 e item H das decisões de 18/11/2026.
 - #024 Wukocó: PROPOSTA PROVISÓRIA (não existe ficha dele). Elementos, atributos, passiva, golpes, peso e habitat
   esperam a aprovação do dono; tudo está na seção WUKOCÓ, no fim deste arquivo.
@@ -36,6 +38,30 @@ def gravar(nome, dados):
 
 # ---------------------------------------------------------------- passivas (texto curto, o que o jogo faz)
 PASSIVAS = {
+    2: "Reduz em 10% todo dano direto recebido (15% na Chuva). Ao sobreviver a um ataque, recupera 20 de fôlego (30 na Chuva). "
+       "Na Chuva, recupera 5% do Vigor no fim de cada rodada em campo.",
+    6: "Quando os dois golpes elétricos de uma ação acertam, o adversário fica em Choque. Causa +30% de dano a quem está em "
+       "Choque.",
+    7: "+10% de Defesa Física. Uma vez por rodada, tem 20% de chance de bloquear 30% do dano de um ataque físico (não soma com "
+       "a Guarda do Tatu).",
+    8: "Guarda 25% do dano que recebe (35% na Chuva) e se cura com ele no começo da próxima ação: até 8% do Vigor (10% na "
+       "Chuva).",
+    9: "Cada golpe usado guarda 1 pulso (até 2). Na troca voluntária, quem entra ganha +10% de Agilidade por pulso, por 2 "
+       "ações. Com 2 pulsos, o primeiro golpe que ele receber causa 20% menos dano.",
+    10: "Ao entrar em campo, marca o adversário como Presa Localizada por 3 rodadas: ele não esquiva e recebe +19% de dano, "
+        "até dos estados. Vale para o bando inteiro.",
+    11: "Cada golpe físico recebido fere quem bateu (5% do Vigor dele) e deixa espinhos no lado do adversário: quem entrar por "
+        "troca perde 6% do Vigor por espinho. Os espinhos somam e ficam até serem limpos.",
+    12: "Cada golpe recebido tem 20% de chance de deixar Chamusca em quem bateu.",
+    13: "Golpes mágicos de Terra e de Elétrico causam +8% de dano.",
+    14: "Depois de um golpe físico com dano, 40% de chance de reduzir a Defesa Física do adversário em 10% até ele sair de "
+        "campo. No Cerco das Pinças, testa a cada acerto.",
+    15: "Entra na Rinha com 1 Carga Termoelétrica: o próximo golpe mágico de Fogo ou Elétrico causa +30% e devolve 10 de fôlego. "
+        "Recarrega ao levar um golpe, ou ao atacar com esses elementos sem carga.",
+    16: "Depois de um golpe de suporte que custe 25 de fôlego ou mais, recupera 8.",
+    17: "Ao sobreviver a um golpe mágico, ganha +17% de Defesa Mágica por 2 ações.",
+    18: "Recupera 12 de fôlego ao causar dano com Fogo mágico em quem está Envenenado, ou com Planta mágica em quem está com "
+        "Chamusca.",
     19: "Cura 20% mais em si e 30% mais nos aliados. No fim de cada rodada em campo, recupera 9% do Vigor.",
     20: "Quanto mais remendado, mais forte: +15% de Defesa Física até 75% do Vigor, +15% de Ataque Físico até 50% e "
         "+15% de Defesa Mágica até 25%. Uma vez por Rinha, ao cair para 25% ou menos, ganha um escudo de 14% do Vigor.",
@@ -168,6 +194,127 @@ SUPORTES |= {
                               {"tipo": "troca", "mod_entrante": mod("proprio", 1, recebido=-35)}),
 }
 
+# ---------------------------------------------------------------- suportes próprios de #019 e #020, G107 e G136
+# Textos oficiais do banco, com os números de lá. Adaptações, porque o jogo é diferente do papel:
+# - "Renacocó/Frankocó ou um aliado da reserva": a tela não pergunta em quem; vai para quem mais precisa ("em");
+# - quem entra em campo já entra com o fôlego cheio, então "+N de energia" para a reserva vira "o próximo ataque gasta N a
+#   menos" (gc019a023, gc020a015, gc020a022);
+# - não existe Sono no jogo: a Brisa Despertadora tira o Choque;
+# - não existe "defesa especial" no jogo: o Silêncio do Selo fica só com a redução de Defesa Mágica.
+def em(quem, *efeitos, **kw):
+    return {"tipo": "em", "quem": quem, **kw, "efeitos": list(efeitos)}
+
+
+def na_entrada(rodadas, **kw):
+    # ajuda o próximo aliado que entrar, uma vez
+    return {"tipo": "armadilha", "lado": "proprio", "todas_entradas": True, "cargas": 1, "rodadas": rodadas, **kw}
+
+
+def protecao(gatilho, pct, acoes, **kw):
+    return {"tipo": "protecao", "gatilho": gatilho, "fisico": 0 if gatilho == "magico" else pct, "magico": 0 if gatilho == "fisico" else pct,
+            "consumo": "acao", "expira_acoes": acoes, **kw}
+
+
+def cura(alvo, fracao):
+    return {"tipo": "cura", "alvo": alvo, "fracao": fracao}
+
+
+SUPORTES |= {
+    "gc019a011": sup("Ninho das Cinzas", "Ninho por 3 rodadas: no fim de cada uma, quem estiver em campo do seu lado recupera 3% do Vigor. "
+                     "Continua depois das trocas.",
+                     {"tipo": "armadilha", "lado": "proprio", "todas_entradas": True, "rodadas": 3, "cura_rodada": 0.03}),
+    "gc019a012": sup("Refúgio do Manto", "Envolve-se no manto: o próximo golpe recebido em até 2 ações causa 30% menos dano.",
+                     protecao("qualquer", 30, 2)),
+    "gc019a013": sup("Asas da Vigília", "+20% nas duas Defesas por 2 ações.", mod("proprio", 2, DEFESA_FISICA=20, DEFESA_MAGICA=20)),
+    "gc019a014": sup("Fogo de Amparo", "Cura 18% do Vigor do mais ferido do bando e o próximo golpe que ele receber causa 20% menos dano.",
+                     em("proprio_ou_reserva", cura("proprio", 0.18), protecao("qualquer", 20, 0))),
+    "gc019a015": sup("Descanso na Brasa", "Recupera 16% do Vigor e ganha +15% de Defesa Mágica por 2 ações.",
+                     cura("proprio", 0.16), mod("proprio", 2, DEFESA_MAGICA=15)),
+    "gc019a016": sup("Ninho de Passagem", "O aliado mais ferido da reserva ganha um escudo de 20% do Vigor dele, que espera ele entrar.",
+                     em("reserva", {"tipo": "escudo", "fracao": 0.2, "rodadas": 0})),
+    "gc019a017": sup("Brisa Despertadora", "Tira o Choque do Renacocó ou de um aliado da reserva e dá a ele +25% de Agilidade por 2 ações.",
+                     em("proprio_ou_reserva", {"tipo": "limpa_estado", "estado": "Paralisia"}, mod("proprio", 2, VELOCIDADE=25),
+                        estado="Paralisia", senao="proprio")),
+    "gc019a018": sup("Chama Reparadora", "Tira a Chamusca de quem estiver com ela no bando e cura 12% do Vigor dele (sem ninguém "
+                     "chamuscado, cura o mais ferido).",
+                     em("proprio_ou_reserva", {"tipo": "limpa_estado", "estado": "Queimadura"}, cura("proprio", 0.12), estado="Queimadura")),
+    "gc019a019": sup("Brasa Compartilhada", "Dá 15% do próprio Vigor para curar 25% do Vigor do aliado mais ferido da reserva.",
+                     {"tipo": "sacrificio", "fracao": 0.15}, em("reserva", cura("proprio", 0.25))),
+    "gc019a020": sup("Coro das Três Chamas", "As três caudas brilham: cura 8% do Vigor do bando inteiro.",
+                     cura("proprio", 0.08), cura("reserva", 0.08)),
+    "gc019a021": sup("Pacto da Retomada", "Se um aliado entrar nas próximas 2 rodadas, o primeiro ataque dele que acertar, em até 2 "
+                     "ações, cura 12% do Vigor dele.", na_entrada(2, mod=mod("proprio", 2, cura_ao_acertar=0.12))),
+    "gc019a022": sup("Escolta das Nuvens", "O próximo aliado que entrar em até 2 rodadas recupera 12% do Vigor e ganha +10% de Agilidade "
+                     "por 2 ações.", na_entrada(2, cura=0.12, mod=mod("proprio", 2, VELOCIDADE=10))),
+    "gc019a023": sup("Oração do Retorno", "O aliado mais ferido da reserva entra com +15% de Defesa Mágica por 2 ações, e o primeiro ataque "
+                     "dele gasta 15 de fôlego a menos.", em("reserva", mod("proprio", 2, DEFESA_MAGICA=15, desconto=15))),
+    "gc019a024": sup("Guarda da Primeira Luz", "Barra o próximo estado negativo, por até 2 ações.", mod("proprio", 2, bloqueia_estado="*")),
+    "gc019a025": sup("Cinza da Trégua", "Acalma o adversário: −20% de Ataque Físico e Mágico por 2 ações.",
+                     mod("alvo", 2, ATAQUE_FISICO=-20, ATAQUE_MAGICO=-20)),
+    "gc020a011": sup("Chassi de Argila", "+20% de Defesa Mágica por 2 ações.", mod("proprio", 2, DEFESA_MAGICA=20)),
+    "gc020a012": sup("Rebitagem de Emergência", "Escudo de 12% do Vigor por 2 rodadas.", {"tipo": "escudo", "fracao": 0.12, "rodadas": 2}),
+    "gc020a013": sup("Ombreira de Cascalho", "O próximo golpe físico recebido em até 2 ações causa 30% menos dano.", protecao("fisico", 30, 2)),
+    "gc020a014": sup("Captador de Faíscas", "O próximo golpe Elétrico recebido em até 2 ações causa 20% menos dano e devolve 20 de fôlego.",
+                     protecao("qualquer", 20, 2, elemento="Elétrico", energia=20)),
+    "gc020a015": sup("Circuito Auxiliar", "Passa carga para a reserva: o primeiro ataque do próximo aliado que entrar gasta 20 de fôlego a menos.",
+                     {**na_entrada(2, mod=mod("proprio", 2, desconto=20)), "rodadas": 0}),
+    "gc020a016": sup("Soltura de Engrenagens", "Tira a Tontura do Frankocó ou de um aliado da reserva e dá a ele +15% de Agilidade por 2 ações.",
+                     em("proprio_ou_reserva", {"tipo": "limpa_estado", "estado": "Tontura"}, mod("proprio", 2, VELOCIDADE=15),
+                        estado="Tontura", senao="proprio")),
+    "gc020a017": sup("Ímã de Retenção", "Quem acertar o próximo golpe físico nele, em até 2 ações, perde 20% de Agilidade por 2 ações.",
+                     protecao("fisico", 0, 2, mod_atacante=mod("alvo", 2, VELOCIDADE=-20))),
+    "gc020a018": sup("Bobina de Reserva", "Guarda carga: no começo da próxima rodada, se ainda estiver em campo, recupera +45 de fôlego.",
+                     mod("proprio", 2, folego_rodada=45)),
+    "gc020a019": sup("Fivelas de Reserva", "Segura 25% do primeiro golpe forte (que tiraria 15% do Vigor ou mais), em até 2 ações.",
+                     protecao("qualquer", 25, 2, dano_minimo=0.15)),
+    "gc020a020": sup("Descarga Depuradora", "Tira o estado negativo do Frankocó, com +10 de fôlego, ou de um aliado da reserva.",
+                     em("proprio_ou_reserva", {"tipo": "limpa_estado", "estado": "*"}, {"tipo": "energia", "alvo": "proprio", "quanto": 10},
+                        estado="*", senao="proprio")),
+    "gc020a021": sup("Campo de Fendas", "Fendas no lado do adversário: o próximo que entrar perde 5% do Vigor e 10 de fôlego.",
+                     {"tipo": "armadilha", "todas_entradas": True, "cargas": 1, "dano": 0.05, "energia": -10}),
+    "gc020a022": sup("Sinal de Revezamento", "O próximo aliado que entrar em até 2 rodadas ganha +15% de Defesa Física por 2 ações, e o "
+                     "primeiro ataque dele gasta 10 de fôlego a menos.", na_entrada(2, mod=mod("proprio", 2, DEFESA_FISICA=15, desconto=10))),
+    "gc020a023": sup("Arco de Interferência", "Marca o adversário por 2 ações: se ele usar um suporte, perde mais 15 de fôlego (uma vez).",
+                     mod("alvo", 2, interferencia=15)),
+    "gc020a024": sup("Selo Antissutura", "Marca o adversário por 2 rodadas: a próxima cura que ele receber rende 40% menos.",
+                     {"tipo": "marca", "rodadas": 2}),
+    "gc020a025": sup("Polaridade de Retorno", "Se levar um golpe mágico em até 2 ações, o próximo ataque físico gasta 20 de fôlego a menos.",
+                     protecao("magico", 0, 2, mod_proprio=mod("proprio", 2, desconto=20, desconto_categoria="fisico"))),
+    "G107": sup("Maré da Consciência", "+18% de Ataque Mágico e de Defesa Mágica por 2 ações. Na Chuva, o próximo golpe mágico recebido "
+                "devolve 10 de fôlego.", mod("proprio", 2, ATAQUE_MAGICO=18, DEFESA_MAGICA=18),
+                protecao("magico", 0, 2, energia=10, energia_sob="chuva")),
+    "G136": sup("Silêncio do Selo", "Exige adversário com estado negativo: −25% de Defesa Mágica dele por 1 ação.",
+                mod("alvo", 1, DEFESA_MAGICA=-25), exige={"estado_alvo": True}),
+}
+
+# Grade de aprendizado de #019 a #022 e #024: PROPOSTA PROVISÓRIA. O banco traz os 30 golpes de cada um, mas não diz quando
+# se aprende. Mesmo molde das espécies que têm grade: dois básicos no nível 1, os três originais nos níveis 17, 37 e 50, dez
+# aprendíveis do mais simples ao mais forte nos outros níveis (lista abaixo) e os 15 restantes com os Mestres.
+NIVEIS_APRENDIVEIS = [5, 9, 13, 21, 25, 29, 33, 41, 44, 47]
+NIVEIS_ORIGINAIS = [1, 1, 17, 37, 50]
+GRADE_PROVISORIA = {
+    19: ["Bico Luminar", "Corte do Manto", "Ninho das Cinzas", "Toque da Brasa", "Guarda da Primeira Luz", "Garra do Recomeço",
+         "Asas da Vigília", "Asa da Aurora", "Chama Reparadora", "Rasante Pacificador"],
+    20: ["Bico de Bobina", "Punho dos Rebites", "Captador de Faíscas", "Asa Desparafusadora", "Chassi de Argila", "Trava de Indução",
+         "Rebitagem de Emergência", "Pisada de Ancoragem", "Bobina de Reserva", "Ombro de Cascalho"],
+    21: ["Perfume Ácido", "Lodo Pressurizado", "Tambor da Areia", "Pedra da Impaciência", "Hino das Raízes", "Armadilha de Pólen",
+         "Néctar Corrosivo", "Resina nas Articulações", "Ondulação Rochosa", "Ninho de Pedregulhos"],
+    22: ["Gota Disparada", "Sopro Circular", "Orvalho Cortante", "Canto das Nuvens", "Assobio Rasante", "Assobio dos Quatro Ventos",
+         "Coluna de Espuma", "Névoa Protetora", "Banho Reparador", "Espinho de Pressão"],
+    24: ["Asa Riscante", "Chute de Cascalho", "Pluma de Corte", "Marreta de Barro", "Assobio dos Quatro Ventos", "Tambor da Areia",
+         "Bicada Turbilhão", "Corrente de Evasão", "Cabeçada de Basalto", "Muralha Escavada"],
+}
+
+
+def grade_provisoria(numero, golpes):
+    niveis = dict(zip(GRADE_PROVISORIA[numero], NIVEIS_APRENDIVEIS))
+    itens = []
+    for g in golpes:
+        nivel = NIVEIS_ORIGINAIS[g["posicao"] - 1] if g["grupo"] == "original" else niveis.pop(g["nome"], None)
+        itens.append({"nome": g["nome"], "metodo": "nivel", "nivel": nivel} if nivel else {"nome": g["nome"], "metodo": "mestre"})
+    assert not niveis, (numero, "não achei", niveis)
+    return sorted(itens, key=lambda i: (i["metodo"] != "nivel", i.get("nivel", 0)))
+
 
 def atq(nome, **regras):
     return {"nome": nome, **regras}
@@ -184,6 +331,7 @@ def se(efeito, **cond):
 # os textos destes ataques já estão certos no banco: aqui só entra a regra. Ficam de fora as condições de peso (o jogo não
 # varia o peso dos galetos): G031, G051, N013 e N017 valem o poder nominal.
 ATAQUES_GERAIS = {
+    "N019": atq("Pena de Eco", folego_esquivado=15),
     "G001": atq("Bico de Brasas", dano_extra=[{"se": {"alvo_estado": "Queimadura"}, "pct": 10}]),
     "G015": atq("Bico de Marola", poder_se=[{"se": {"usuario_estado": "Afogamento"}, "poder": 55, "so_primeiro": True}]),
     "G030": atq("Ferrão de Trepadeira", apos_dano=[energia("alvo", -10, alvo_estado="Envenenamento")]),
@@ -365,8 +513,10 @@ def main():
     golpes["golpes"] = novos
     gravar("golpes.json", golpes)
 
-    # grade de aprendizado de #013 a #018 e #023, com a ficha de cada golpe
-    for numero, itens in json.loads((Path(__file__).parent / "grade_013_018_023.json").read_text(encoding="utf-8")).items():
+    # grade de aprendizado de #013 a #024, com a ficha de cada golpe
+    grades = json.loads((Path(__file__).parent / "grade_013_018_023.json").read_text(encoding="utf-8"))
+    grades |= {str(n): grade_provisoria(n, [g for g in novos if g["especie"] == n]) for n in GRADE_PROVISORIA}
+    for numero, itens in grades.items():
         ficha = {g["nome"]: g for g in novos if g["especie"] == int(numero)}
         lista = []
         for i in itens:
