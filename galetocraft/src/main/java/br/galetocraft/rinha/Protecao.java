@@ -121,7 +121,7 @@ final class Protecao {
 	String anuncio(String quem) {
 		final int pct = Math.max(fisico, magico);
 		if (pct == 0)
-			return quem + " espera o próximo " + golpe() + reacao() + "!";
+			return quem + " se prepara para o próximo " + golpe() + ": " + reacao().substring(2) + "!";
 		return quem + " se protege: −" + pct + "% no próximo " + golpe() + (danoMinimo > 0 ? " forte" : "") + reacao()
 				+ (devolve > 0 ? " e devolve " + Math.round(devolve * 100) + "% do dano" : "")
 				+ (estadoAtacante != null ? " e deixa " + br.galetocraft.dados.Nomes.estado(estadoAtacante) + " em quem acertar" : "") + "!";

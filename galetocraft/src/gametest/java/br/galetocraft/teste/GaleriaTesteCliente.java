@@ -48,6 +48,10 @@ public class GaleriaTesteCliente implements FabricClientGameTest {
 			piscada(contexto, especies);
 			return;
 		}
+		if (System.getenv("GALETO_FILME") != null) {
+			filme(contexto, especies, altura);
+			return;
+		}
 
 		try (TestSingleplayerContext mundo = contexto.worldBuilder().create()) {
 			TesteLeve.esperarMundo(contexto, mundo);
@@ -154,6 +158,45 @@ public class GaleriaTesteCliente implements FabricClientGameTest {
 
 	private static void tocar(TestServerContext servidor, String clipe) {
 		paraTodos(servidor, g -> g.tocar(clipe));
+	}
+
+	/**
+	 * GALETO_FILME=1: um galeto de cada espécie, meio de lado, com um print a cada 2 ticks (10 quadros por segundo): respira,
+	 * ataca e toca os clipes próprios. Os prints "filme_id_000" viram vídeo com o ffmpeg.
+	 */
+	private static void filme(ClientGameTestContext contexto, List<String> especies, Map<String, Double> altura) {
+		try (TestSingleplayerContext mundo = contexto.worldBuilder().create()) {
+			TesteLeve.esperarMundo(contexto, mundo);
+			final TestServerContext servidor = mundo.getServer();
+			servidor.runCommand("weather clear");
+			servidor.runCommand("time set noon");
+			for (String id : especies) {
+				final double h = altura.getOrDefault(id, 2.0);
+				servidor.runCommand("tp @e[type=!player] 0 -400 0");
+				servidor.runCommand(String.format(Locale.ROOT, "tp @p 0 -60 %.2f 0 %d", 4 - (1.9 * h + 1.2), h < 1.5 ? 14 : 4));
+				servidor.runCommand(String.format(Locale.ROOT, "summon galetocraft:%s 0 -60 4 {Rotation:[145f,0f],NoAI:1b}", id));
+				contexto.waitTicks(20);
+				TesteLeve.esperarMundo(contexto, mundo);
+				contexto.runOnClient(mc -> mc.setScreen(null));
+				contexto.waitTicks(4);
+				int n = quadros(contexto, id, 0, 8);
+				tocar(servidor, br.galetocraft.entidade.GaloEntity.ACAO_ATAQUE);
+				n = quadros(contexto, id, n, 12);
+				for (String c : ESPECIAIS.keySet())
+					if (!c.equals("apresentacao") && br.galetocraft.dados.Animacoes.de(id).tem(c)) {
+						tocar(servidor, c);
+						n = quadros(contexto, id, n, br.galetocraft.dados.Animacoes.de(id).ticks(c) / 2 + 2);
+					}
+			}
+		}
+	}
+
+	private static int quadros(ClientGameTestContext contexto, String id, int n, int quantos) {
+		for (int k = 0; k < quantos; k++) {
+			contexto.waitTicks(2);
+			contexto.takeScreenshot(String.format(Locale.ROOT, "filme_%s_%03d", id, n + k));
+		}
+		return n + quantos;
 	}
 
 	/**

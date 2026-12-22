@@ -168,8 +168,19 @@ public class VidaTesteCliente implements FabricClientGameTest {
 		GOLPES.put("esporoco", List.of("Névoa Protetora"));
 	}
 
+	/**
+	 * rinha:passivas=id1,id2 → três rodadas com cada um (as passivas de #006 a #018), sem as fotos de cada passo; o
+	 * terceiro turno é a troca, para ver o que passa para quem entra.
+	 */
 	private void rinhas(ClientGameTestContext contexto, TestServerContext servidor, String modo) {
-		final String filtro = modo.contains(":") ? modo.substring(modo.indexOf(':') + 1) : "";
+		String filtro = modo.contains(":") ? modo.substring(modo.indexOf(':') + 1) : "";
+		final boolean passivas = filtro.startsWith("passivas=");
+		if (passivas) {
+			filtro = filtro.substring(filtro.indexOf('=') + 1);
+			GOLPES.clear();
+			for (String id : filtro.split(","))
+				GOLPES.put(id, List.of());
+		}
 		for (Map.Entry<String, List<String>> e : GOLPES.entrySet()) {
 			final String id = e.getKey();
 			if (!filtro.isEmpty() && !List.of(filtro.split(",")).contains(id))
@@ -217,6 +228,24 @@ public class VidaTesteCliente implements FabricClientGameTest {
 			contexto.runOnClient(mc -> ((TelaRinha) mc.screen).fecharBoasVindas());
 			contexto.waitTicks(4);
 			contexto.takeScreenshot("rinha_" + id + "_0_entrada");
+			if (passivas) {
+				usar(contexto, null, "rinha_" + id + "_1", id);
+				usar(contexto, null, "rinha_" + id + "_2", id);
+				if (tela(contexto) != null && contexto.computeOnClient(mc -> !((TelaRinha) mc.screen).estado().get("trocaObrigatoria").getAsBoolean())) {
+					contexto.runOnClient(mc -> ((TelaRinha) mc.screen).enviar("troca", 1));
+					contexto.waitTicks(20);
+					esperarVez(contexto);
+					log("rinha_" + id + "_3 troca: " + FALAS);
+					FALAS.clear();
+					contexto.takeScreenshot("rinha_" + id + "_3_troca");
+				}
+				usar(contexto, null, "rinha_" + id + "_4", id);
+				if (tela(contexto) != null) {
+					contexto.runOnClient(mc -> ((TelaRinha) mc.screen).enviar("fugir", 0));
+					contexto.waitTicks(40);
+				}
+				continue;
+			}
 			int k = 1;
 			for (String golpe : e.getValue())
 				usar(contexto, golpe, "rinha_" + id + "_" + k++, id);
@@ -249,13 +278,23 @@ public class VidaTesteCliente implements FabricClientGameTest {
 		return c.computeOnClient(mc -> mc.screen instanceof TelaRinha t ? t : null);
 	}
 
+	/** Tudo o que a Rinha narrou no turno (a tela só guarda as últimas linhas). */
+	private static final java.util.Set<String> FALAS = new java.util.LinkedHashSet<>();
+
 	private static void esperarVez(ClientGameTestContext c) {
 		for (int i = 0; i < 700; i++) {
-			if (c.computeOnClient(mc -> !(mc.screen instanceof TelaRinha t) || !t.aguardando()))
+			final boolean pronto = c.computeOnClient(mc -> {
+				if (!(mc.screen instanceof TelaRinha t))
+					return true;
+				t.estado().getAsJsonArray("log").forEach(l -> FALAS.add(l.getAsString()));
+				return !t.aguardando();
+			});
+			if (pronto)
 				return;
 			c.waitTick();
 		}
 	}
+
 
 	/** Usa o golpe pelo nome (null = o de dano mais forte que puder), com uma foto a cada 12 ticks do turno. */
 	private static void usar(ClientGameTestContext c, String nome, String print, String especie) {
@@ -303,11 +342,12 @@ public class VidaTesteCliente implements FabricClientGameTest {
 			return;
 		}
 		final JsonObject e = c.computeOnClient(mc -> ((TelaRinha) mc.screen).estado().deepCopy());
-		log(print + " " + escolha + ": " + e.getAsJsonArray("log") + " | campo " + e.get("campo").getAsJsonArray().asList().stream()
+		log(print + " " + escolha + ": " + FALAS + " | campo " + e.get("campo").getAsJsonArray().asList().stream()
 				.map(x -> x.getAsJsonObject().get("nome").getAsString()).toList() + " | meus " + e.getAsJsonObject("meu").get("efeitos") + " EN "
 				+ e.getAsJsonObject("meu").get("energia") + " Vigor " + e.getAsJsonObject("meu").get("hp") + "/" + e.getAsJsonObject("meu").get("hpMax")
 				+ " | adv " + e.getAsJsonObject("adv").get("efeitos") + " EN " + e.getAsJsonObject("adv").get("energia") + " Vigor "
 				+ e.getAsJsonObject("adv").get("hp"));
+		FALAS.clear();
 		c.takeScreenshot(print);
 	}
 }
