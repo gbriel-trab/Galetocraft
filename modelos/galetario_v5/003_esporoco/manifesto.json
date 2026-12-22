@@ -1,0 +1,85 @@
+{
+  "especie": "Esporocó",
+  "numero": "003",
+  "versao_de_trabalho": "V5",
+  "estado": "Em revisão individual",
+  "entidade": "galetocraft:esporoco",
+  "base": "07c865844a2f8e364feb3389315bf5387e7b1d2e",
+  "jogo": "1.21.11",
+  "geckolib": "5.4.5",
+  "geometria": {
+    "identifier": "geometry.esporoco",
+    "texture_width": 128,
+    "texture_height": 128,
+    "visible_bounds_width": 8,
+    "visible_bounds_height": 5.5,
+    "visible_bounds_offset": [
+      0,
+      2.25,
+      0
+    ]
+  },
+  "ossos": 31,
+  "elementos": 70,
+  "planos": 35,
+  "solidos": 35,
+  "cores_visiveis": 45,
+  "altura_estimada_blocos": 1.75,
+  "escala_de_exportacao": 0.8748573602130088,
+  "movimentos": {
+    "animation.esporoco.idle": {
+      "duracao_segundos": 4,
+      "repetir": true
+    },
+    "animation.esporoco.walk": {
+      "duracao_segundos": 1,
+      "repetir": true
+    },
+    "animation.esporoco.corrida": {
+      "duracao_segundos": 0.65,
+      "repetir": true
+    },
+    "animation.esporoco.briga": {
+      "duracao_segundos": 2,
+      "repetir": true
+    },
+    "animation.esporoco.dor": {
+      "duracao_segundos": 1.25,
+      "repetir": false
+    },
+    "animation.esporoco.ataque": {
+      "duracao_segundos": 1.25,
+      "repetir": false
+    },
+    "animation.esporoco.ataque_investida": {
+      "duracao_segundos": 1.7,
+      "repetir": false
+    },
+    "animation.esporoco.protecao": {
+      "duracao_segundos": 4,
+      "repetir": true
+    }
+  },
+  "recursos": {
+    "esporoco.geo.json": "galetocraft/src/main/resources/assets/galetocraft/geckolib/models/entity/esporoco.geo.json",
+    "esporoco.animation.json": "galetocraft/src/main/resources/assets/galetocraft/geckolib/animations/entity/esporoco.animation.json",
+    "esporoco.png": "galetocraft/src/main/resources/assets/galetocraft/textures/entity/esporoco.png",
+    "esporoco_glowmask.png": "galetocraft/src/main/resources/assets/galetocraft/textures/entity/esporoco_glowmask.png"
+  },
+  "patch_opcional": "galetocraft/src/main/java/br/galetocraft/entidade/GaloEntity.java",
+  "teste_no_minecraft": "pendente",
+  "sha256": {
+    "Esporoco_V5.bbmodel": "b33eb39d47d78be4390895fa5d5ce981111a364f648c7f19a41e470267a3f5d1",
+    "Esporoco_V5.glb": "d3eff504fa4901768cecc409ada46ec966639faa62e301c395c6786fb3ad468e",
+    "Esporoco_V5_Detalhes.png": "205e801701ff6c92b032fbaaa5d7b1717f66b3429eafeaf1c838044d4154c9ce",
+    "Esporoco_V5_Vistas.png": "5f0d96372e4fc52dd78a486998ec82d4dfc2eeacb52fee7be9009ab45c3aa50b",
+    "Galetocraft_Esporoco_V5_1.21.11.zip": "23eb327b08505569223d1ae3f7980c7c68c2cdd687621b4efabbf8a7aa5d19a5",
+    "README.md": "4a4bff290a024ad8449318be16582c8e87abe56eb8ca31447674455b788be3f0",
+    "ativar_movimentos.patch": "df67c96dfffa6dc50025b027d3d646e76d2f7f2b553ec34dce6779b6ca78bf71",
+    "esporoco.animation.json": "d93e61eef61465308a3ce3fedc36e0c26e80ddf698931bed55af508feba1336b",
+    "esporoco.geo.json": "b881d569d958052fadb1e1c5f280071dceb6a9735da27e8bc48247968fc792a8",
+    "esporoco.png": "beedef8a45271d25a516422f42dde78743eb4f6913db70db61e68a7f6d37ff65",
+    "esporoco_glowmask.png": "3250f2ff223aedc31765ac09d49faee7a210ef04e65d507bd7549a82ba0ae873",
+    "integrar.patch": "1ba825e99b69db5fa6f656d0abe8e4e3967da80081d0bee61c0c5b4d4000a05b"
+  }
+}

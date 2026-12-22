@@ -1,0 +1,35 @@
+{
+ "id": "quartzalo",
+ "molde": "nenhum (do zero)",
+ "raridade": "comum",
+ "blocos": 1.5,
+ "altura_u": 26.0,
+ "ficha": "C:/Users/rafae/Desktop/GALETOCRAFT/modelos/referencias/013_quartzalo_ficha_galetario.png",
+ "recortes": {
+  "frente": [
+   595,
+   140,
+   750,
+   420
+  ],
+  "perfil": [
+   765,
+   140,
+   1005,
+   420
+  ],
+  "costas": [
+   1035,
+   140,
+   1225,
+   420
+  ],
+  "34": [
+   10,
+   120,
+   565,
+   915
+  ]
+ },
+ "nota": "recortes da ficha em px: frente, perfil, costas, 34 (x0,y0,x1,y1)"
+}

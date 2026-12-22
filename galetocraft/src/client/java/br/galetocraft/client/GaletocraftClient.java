@@ -1,6 +1,19 @@
 package br.galetocraft.client;
 
+import br.galetocraft.GaletocraftMod;
+import br.galetocraft.client.tela.TelaBase;
+import br.galetocraft.client.tela.TelaEquipe;
+import br.galetocraft.client.tela.TelaRinha;
+import br.galetocraft.rinha.RedeRinha;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import br.galetocraft.entidade.GaloEntity;
+import com.mojang.blaze3d.platform.InputConstants;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.minecraft.client.KeyMapping;
 import br.galetocraft.registro.ModEntidades;
 import net.fabricmc.api.ClientModInitializer;
 import net.minecraft.client.renderer.entity.EntityRenderers;
@@ -8,8 +21,68 @@ import net.minecraft.world.entity.EntityType;
 
 /** Ponto de entrada do lado do cliente: registra como as criaturas são desenhadas. */
 public class GaletocraftClient implements ClientModInitializer {
+	/** Categoria "Galetocraft" das teclas (só pode ser registrada uma vez). */
+	private static final KeyMapping.Category CATEGORIA = KeyMapping.Category.register(GaletocraftMod.id("galetocraft"));
+
+	/** Tecla G: abre a tela da Equipe (os galetos capturados que o jogador carrega). */
+	public static final KeyMapping TECLA_EQUIPE = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+			"key.galetocraft.equipe", InputConstants.Type.KEYSYM, InputConstants.KEY_G, CATEGORIA));
+
+	/** Tecla H: abre o Galetário (introdução aos elementos e as espécies capturadas). */
+	public static final KeyMapping TECLA_GALETARIO = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+			"key.galetocraft.galetario", InputConstants.Type.KEYSYM, InputConstants.KEY_H, CATEGORIA));
+
+	/** Tecla R: arremessa o primeiro galeto da equipe no galeto selvagem da mira e abre a Rinha. */
+	public static final KeyMapping TECLA_LANCAR = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+			"key.galetocraft.lancar", InputConstants.Type.KEYSYM, InputConstants.KEY_R,
+			KeyMapping.Category.register(GaletocraftMod.id("rinha"))));
+
 	@Override
 	public void onInitializeClient() {
+		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+			while (TECLA_EQUIPE.consumeClick())
+				if (mc.player != null && mc.screen == null)
+					mc.setScreen(new TelaEquipe());
+			while (TECLA_GALETARIO.consumeClick())
+				if (mc.player != null && mc.screen == null)
+					mc.setScreen(new br.galetocraft.client.tela.TelaGaletario());
+			while (TECLA_LANCAR.consumeClick())
+				if (mc.player != null && mc.screen == null)
+					ClientPlayNetworking.send(new RedeRinha.Lancar());
+		});
+		// escolha do galeto inicial (primeira entrada ou /galetos inicial)
+		ClientPlayNetworking.registerGlobalReceiver(br.galetocraft.captura.EscolhaInicial.Abrir.TIPO, (pacote, ctx) -> {
+			if (!(ctx.client().screen instanceof TelaRinha))
+				ctx.client().setScreen(new br.galetocraft.client.tela.TelaInicial());
+		});
+		// estado da Rinha vindo do servidor: abre, atualiza ou fecha a tela
+		ClientPlayNetworking.registerGlobalReceiver(RedeRinha.Estado.TIPO, (pacote, ctx) -> {
+			final JsonObject estado = JsonParser.parseString(pacote.json()).getAsJsonObject();
+			final var mc = ctx.client();
+			if (!estado.get("aberta").getAsBoolean()) {
+				if (mc.screen instanceof TelaRinha)
+					mc.setScreen(null);
+			} else if (mc.screen instanceof TelaRinha tela) {
+				tela.atualizar(estado);
+			} else {
+				mc.setScreen(new TelaRinha(estado));
+			}
+		});
+		ClientPlayConnectionEvents.DISCONNECT.register((conexao, mc) -> TelaBase.limparModelos());
+
+		// textura da Pena de Captura muda com o nível (items/pena_captura.json)
+		net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperties.ID_MAPPER
+				.put(GaletocraftMod.id("nivel_pena"), NivelPenaProperty.MAP_CODEC);
+
+		EntityRenderers.register(ModEntidades.MESTRE, br.galetocraft.client.mestre.MestreRenderer::new);
+		EntityRenderers.register(ModEntidades.GALINHA_TORCIDA, GalinhaTorcidaRenderer::new);
+		// conversa com um Mestre Elemental: abre a tela de treino
+		ClientPlayNetworking.registerGlobalReceiver(br.galetocraft.mestre.Mestres.Abrir.TIPO, (pacote, ctx) -> {
+			if (!(ctx.client().screen instanceof TelaRinha))
+				ctx.client().setScreen(new br.galetocraft.client.tela.TelaMestre(pacote.entidade(), pacote.slug(), pacote.classe()));
+		});
+
+		// o tamanho no jogo é a altura da caixa da espécie (ModEntidades): o GaloRenderer mede o modelo e escala
 		for (EntityType<GaloEntity> tipo : ModEntidades.GALOS) {
 			final String id = ModEntidades.id(tipo);
 			final float sombra = Math.max(0.4f, tipo.getWidth() * 0.8f);

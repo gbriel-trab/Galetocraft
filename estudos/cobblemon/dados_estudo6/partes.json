@@ -1,0 +1,2067 @@
+{
+ "0016_pidgey": {
+  "altura": 14.2,
+  "ossos": 85,
+  "cabeca": 2,
+  "cabeca_maior": [
+   0.35,
+   0.28,
+   0.35
+  ],
+  "pescoco": 1,
+  "pescoco_maior": [
+   0.35,
+   0.35,
+   0.35
+  ],
+  "tronco": 2,
+  "tronco_maior": [
+   0.42,
+   0.42,
+   0.35
+  ],
+  "braco": 0,
+  "antebraco": 0,
+  "mao": 0,
+  "asa": 4,
+  "asa_maior": [
+   0.07,
+   0.35,
+   0.28
+  ],
+  "coxa": 1,
+  "coxa_maior": [
+   0.07,
+   0.07,
+   0.07
+  ],
+  "canela": 1,
+  "canela_maior": [
+   0.07,
+   0.07,
+   0.07
+  ],
+  "pe": 4,
+  "pe_maior": [
+   0.14,
+   0.07,
+   0.14
+  ],
+  "cauda": 1,
+  "cauda_maior": [
+   0.28,
+   0.28,
+   0.21
+  ],
+  "braco_aberto_geometria": null,
+  "braco_aberto_jogo": null
+ },
+ "0018_pidgeot": {
+  "altura": 23.7,
+  "ossos": 60,
+  "cabeca": 1,
+  "cabeca_maior": [
+   0.3,
+   0.3,
+   0.3
+  ],
+  "pescoco": 1,
+  "pescoco_maior": [
+   0.3,
+   0.42,
+   0.3
+  ],
+  "tronco": 3,
+  "tronco_maior": [
+   0.38,
+   0.42,
+   0.34
+  ],
+  "braco": 0,
+  "antebraco": 0,
+  "mao": 0,
+  "asa": 4,
+  "asa_maior": [
+   0.08,
+   0.42,
+   0.38
+  ],
+  "coxa": 1,
+  "coxa_maior": [
+   0.08,
+   0.17,
+   0.13
+  ],
+  "canela": 1,
+  "canela_maior": [
+   0.04,
+   0.08,
+   0.04
+  ],
+  "pe": 5,
+  "pe_maior": [
+   0.08,
+   0.04,
+   0.13
+  ],
+  "cauda": 0,
+  "braco_aberto_geometria": 10.0,
+  "braco_aberto_jogo": 10.0
+ },
+ "0068_machamp": {
+  "altura": 31.3,
+  "ossos": 75,
+  "cabeca": 4,
+  "cabeca_maior": [
+   0.19,
+   0.13,
+   0.19
+  ],
+  "pescoco": 0,
+  "tronco": 4,
+  "tronco_maior": [
+   0.32,
+   0.26,
+   0.26
+  ],
+  "braco": 4,
+  "braco_maior": [
+   0.16,
+   0.16,
+   0.13
+  ],
+  "antebraco": 2,
+  "antebraco_maior": [
+   0.22,
+   0.1,
+   0.13
+  ],
+  "mao": 22,
+  "mao_maior": [
+   0.1,
+   0.06,
+   0.13
+  ],
+  "asa": 0,
+  "coxa": 1,
+  "coxa_maior": [
+   0.13,
+   0.22,
+   0.13
+  ],
+  "canela": 1,
+  "canela_maior": [
+   0.1,
+   0.22,
+   0.13
+  ],
+  "pe": 3,
+  "pe_maior": [
+   0.13,
+   0.06,
+   0.16
+  ],
+  "cauda": 0,
+  "braco_aberto_geometria": 83.0,
+  "braco_aberto_jogo": 23.0
+ },
+ "0071_victreebel": {
+  "altura": 37.5,
+  "ossos": 40,
+  "cabeca": 13,
+  "cabeca_maior": [
+   0.11,
+   0.11,
+   0.11
+  ],
+  "pescoco": 0,
+  "tronco": 3,
+  "tronco_maior": [
+   0.53,
+   0.43,
+   0.48
+  ],
+  "braco": 0,
+  "antebraco": 0,
+  "mao": 0,
+  "asa": 0,
+  "coxa": 0,
+  "canela": 0,
+  "pe": 0,
+  "cauda": 0,
+  "braco_aberto_geometria": null,
+  "braco_aberto_jogo": null
+ },
+ "0083_farfetchd": {
+  "altura": 19.6,
+  "ossos": 45,
+  "cabeca": 7,
+  "cabeca_maior": [
+   0.31,
+   0.31,
+   0.31
+  ],
+  "pescoco": 1,
+  "pescoco_maior": [
+   0.26,
+   0.31,
+   0.26
+  ],
+  "tronco": 1,
+  "tronco_maior": [
+   0.31,
+   0.31,
+   0.31
+  ],
+  "braco": 0,
+  "antebraco": 0,
+  "mao": 0,
+  "asa": 0,
+  "coxa": 1,
+  "coxa_maior": [
+   0.05,
+   0.2,
+   0.05
+  ],
+  "canela": 0,
+  "pe": 1,
+  "pe_maior": [
+   0.15,
+   0.05,
+   0.2
+  ],
+  "cauda": 0,
+  "braco_aberto_geometria": 85.0,
+  "braco_aberto_jogo": 23.0
+ },
+ "0143_snorlax": {
+  "altura": 58.0,
+  "ossos": 53,
+  "cabeca": 7,
+  "cabeca_maior": [
+   0.36,
+   0.26,
+   0.28
+  ],
+  "pescoco": 1,
+  "pescoco_maior": [
+   0.21,
+   0.09,
+   0.17
+  ],
+  "tronco": 2,
+  "tronco_maior": [
+   0.66,
+   0.45,
+   0.48
+  ],
+  "braco": 1,
+  "braco_maior": [
+   0.26,
+   0.21,
+   0.24
+  ],
+  "antebraco": 1,
+  "antebraco_maior": [
+   0.12,
+   0.17,
+   0.21
+  ],
+  "mao": 0,
+  "asa": 0,
+  "coxa": 2,
+  "coxa_maior": [
+   0.22,
+   0.16,
+   0.28
+  ],
+  "canela": 0,
+  "pe": 4,
+  "pe_maior": [
+   0.26,
+   0.09,
+   0.31
+  ],
+  "cauda": 0,
+  "braco_aberto_geometria": 74.0,
+  "braco_aberto_jogo": 40.0
+ },
+ "0164_noctowl": {
+  "altura": 37.5,
+  "ossos": 38,
+  "cabeca": 3,
+  "cabeca_maior": [
+   0.32,
+   0.27,
+   0.29
+  ],
+  "pescoco": 1,
+  "pescoco_maior": [
+   0.27,
+   0.16,
+   0.24
+  ],
+  "tronco": 2,
+  "tronco_maior": [
+   0.32,
+   0.35,
+   0.32
+  ],
+  "braco": 0,
+  "antebraco": 0,
+  "mao": 0,
+  "asa": 0,
+  "coxa": 1,
+  "coxa_maior": [
+   0.05,
+   0.13,
+   0.05
+  ],
+  "canela": 0,
+  "pe": 5,
+  "pe_maior": [
+   0.08,
+   0.08,
+   0.08
+  ],
+  "cauda": 0,
+  "braco_aberto_geometria": 72.0,
+  "braco_aberto_jogo": 2.0
+ },
+ "0182_bellossom": {
+  "altura": 20.5,
+  "ossos": 36,
+  "cabeca": 1,
+  "cabeca_maior": [
+   0.34,
+   0.29,
+   0.29
+  ],
+  "pescoco": 0,
+  "tronco": 1,
+  "tronco_maior": [
+   0.24,
+   0.24,
+   0.24
+  ],
+  "braco": 1,
+  "braco_maior": [
+   0.19,
+   0.1,
+   0.1
+  ],
+  "antebraco": 1,
+  "antebraco_maior": [
+   0.15,
+   0.1,
+   0.1
+  ],
+  "mao": 0,
+  "asa": 0,
+  "coxa": 0,
+  "canela": 0,
+  "pe": 0,
+  "cauda": 0,
+  "braco_aberto_geometria": 72.0,
+  "braco_aberto_jogo": 62.0
+ },
+ "0225_delibird": {
+  "altura": 32.5,
+  "ossos": 70,
+  "cabeca": 2,
+  "cabeca_maior": [
+   0.28,
+   0.28,
+   0.28
+  ],
+  "pescoco": 1,
+  "pescoco_maior": [
+   0.22,
+   0.06,
+   0.15
+  ],
+  "tronco": 4,
+  "tronco_maior": [
+   0.4,
+   0.31,
+   0.31
+  ],
+  "braco": 2,
+  "braco_maior": [
+   0.18,
+   0.09,
+   0.15
+  ],
+  "antebraco": 1,
+  "antebraco_maior": [
+   0.09,
+   0.09,
+   0.12
+  ],
+  "mao": 0,
+  "asa": 0,
+  "coxa": 1,
+  "coxa_maior": [
+   0.18,
+   0.22,
+   0.25
+  ],
+  "canela": 0,
+  "pe": 1,
+  "pe_maior": [
+   0.09,
+   0.03,
+   0.18
+  ],
+  "cauda": 8,
+  "cauda_maior": [
+   0.28,
+   0.25,
+   0.22
+  ],
+  "braco_aberto_geometria": null,
+  "braco_aberto_jogo": null
+ },
+ "0248_tyranitar": {
+  "altura": 74.9,
+  "ossos": 61,
+  "cabeca": 6,
+  "cabeca_maior": [
+   0.15,
+   0.07,
+   0.05
+  ],
+  "pescoco": 2,
+  "pescoco_maior": [
+   0.2,
+   0.13,
+   0.21
+  ],
+  "tronco": 3,
+  "tronco_maior": [
+   0.33,
+   0.27,
+   0.36
+  ],
+  "braco": 1,
+  "braco_maior": [
+   0.13,
+   0.12,
+   0.12
+  ],
+  "antebraco": 1,
+  "antebraco_maior": [
+   0.11,
+   0.09,
+   0.11
+  ],
+  "mao": 1,
+  "mao_maior": [
+   0.07,
+   0.07,
+   0.08
+  ],
+  "asa": 0,
+  "coxa": 3,
+  "coxa_maior": [
+   0.16,
+   0.21,
+   0.2
+  ],
+  "canela": 0,
+  "pe": 2,
+  "pe_maior": [
+   0.12,
+   0.07,
+   0.15
+  ],
+  "cauda": 5,
+  "cauda_maior": [
+   0.23,
+   0.21,
+   0.28
+  ],
+  "braco_aberto_geometria": null,
+  "braco_aberto_jogo": null
+ },
+ "0255_torchic": {
+  "altura": 24.1,
+  "ossos": 63,
+  "cabeca": 3,
+  "cabeca_maior": [
+   0.41,
+   0.33,
+   0.37
+  ],
+  "pescoco": 0,
+  "tronco": 1,
+  "tronco_maior": [
+   0.29,
+   0.21,
+   0.33
+  ],
+  "braco": 0,
+  "antebraco": 0,
+  "mao": 0,
+  "asa": 0,
+  "coxa": 1,
+  "coxa_maior": [
+   0.04,
+   0.17,
+   0.04
+  ],
+  "canela": 0,
+  "pe": 9,
+  "pe_maior": [
+   0.08,
+   0.04,
+   0.08
+  ],
+  "cauda": 1,
+  "cauda_maior": [
+   0.12,
+   0.12,
+   0.08
+  ],
+  "braco_aberto_geometria": null,
+  "braco_aberto_jogo": null
+ },
+ "0256_combusken": {
+  "altura": 35.0,
+  "ossos": 60,
+  "cabeca": 2,
+  "cabeca_maior": [
+   0.2,
+   0.2,
+   0.2
+  ],
+  "pescoco": 0,
+  "tronco": 2,
+  "tronco_maior": [
+   0.17,
+   0.23,
+   0.17
+  ],
+  "braco": 1,
+  "braco_maior": [
+   0.17,
+   0.06,
+   0.09
+  ],
+  "antebraco": 1,
+  "antebraco_maior": [
+   0.17,
+   0.06,
+   0.11
+  ],
+  "mao": 0,
+  "asa": 0,
+  "coxa": 2,
+  "coxa_maior": [
+   0.17,
+   0.17,
+   0.17
+  ],
+  "canela": 0,
+  "pe": 5,
+  "pe_maior": [
+   0.09,
+   0.03,
+   0.11
+  ],
+  "cauda": 2,
+  "cauda_maior": [
+   0.09,
+   0.11,
+   0.17
+  ],
+  "braco_aberto_geometria": 86.0,
+  "braco_aberto_jogo": 46.0
+ },
+ "0257_blaziken": {
+  "altura": 59.2,
+  "ossos": 102,
+  "cabeca": 13,
+  "cabeca_maior": [
+   0.1,
+   0.19,
+   0.07
+  ],
+  "pescoco": 2,
+  "pescoco_maior": [
+   0.1,
+   0.05,
+   0.1
+  ],
+  "tronco": 5,
+  "tronco_maior": [
+   0.17,
+   0.12,
+   0.1
+  ],
+  "braco": 2,
+  "braco_maior": [
+   0.17,
+   0.03,
+   0.05
+  ],
+  "antebraco": 1,
+  "antebraco_maior": [
+   0.12,
+   0.03,
+   0.05
+  ],
+  "mao": 7,
+  "mao_maior": [
+   0.07,
+   0.03,
+   0.07
+  ],
+  "asa": 0,
+  "coxa": 1,
+  "coxa_maior": [
+   0.12,
+   0.29,
+   0.12
+  ],
+  "canela": 1,
+  "canela_maior": [
+   0.15,
+   0.22,
+   0.15
+  ],
+  "pe": 1,
+  "pe_maior": [
+   0.15,
+   0.05,
+   0.15
+  ],
+  "cauda": 3,
+  "cauda_maior": [
+   0.14,
+   0.14,
+   0.1
+  ],
+  "braco_aberto_geometria": 84.0,
+  "braco_aberto_jogo": 16.0
+ },
+ "0282_gardevoir": {
+  "altura": 35.5,
+  "ossos": 73,
+  "cabeca": 10,
+  "cabeca_maior": [
+   0.17,
+   0.17,
+   0.17
+  ],
+  "pescoco": 1,
+  "pescoco_maior": [
+   0.03,
+   0.08,
+   0.03
+  ],
+  "tronco": 3,
+  "tronco_maior": [
+   0.11,
+   0.14,
+   0.08
+  ],
+  "braco": 1,
+  "braco_maior": [
+   0.2,
+   0.03,
+   0.03
+  ],
+  "antebraco": 1,
+  "antebraco_maior": [
+   0.2,
+   0.06,
+   0.06
+  ],
+  "mao": 0,
+  "asa": 0,
+  "coxa": 1,
+  "coxa_maior": [
+   0.03,
+   0.23,
+   0.06
+  ],
+  "canela": 1,
+  "canela_maior": [
+   0.03,
+   0.25,
+   0.03
+  ],
+  "pe": 0,
+  "cauda": 0,
+  "braco_aberto_geometria": null,
+  "braco_aberto_jogo": null
+ },
+ "0289_slaking": {
+  "altura": 47.2,
+  "ossos": 58,
+  "cabeca": 5,
+  "cabeca_maior": [
+   0.23,
+   0.17,
+   0.21
+  ],
+  "pescoco": 1,
+  "pescoco_maior": [
+   0.3,
+   0.02,
+   0.28
+  ],
+  "tronco": 3,
+  "tronco_maior": [
+   0.38,
+   0.28,
+   0.32
+  ],
+  "braco": 1,
+  "braco_maior": [
+   0.32,
+   0.15,
+   0.17
+  ],
+  "antebraco": 1,
+  "antebraco_maior": [
+   0.3,
+   0.17,
+   0.19
+  ],
+  "mao": 11,
+  "mao_maior": [
+   0.13,
+   0.08,
+   0.19
+  ],
+  "asa": 0,
+  "coxa": 1,
+  "coxa_maior": [
+   0.17,
+   0.21,
+   0.17
+  ],
+  "canela": 1,
+  "canela_maior": [
+   0.15,
+   0.15,
+   0.15
+  ],
+  "pe": 3,
+  "pe_maior": [
+   0.15,
+   0.06,
+   0.15
+  ],
+  "cauda": 0,
+  "braco_aberto_geometria": 85.0,
+  "braco_aberto_jogo": 30.0
+ },
+ "0296_makuhita": {
+  "altura": 21.4,
+  "ossos": 20,
+  "cabeca": 2,
+  "cabeca_maior": [
+   0.51,
+   0.33,
+   0.37
+  ],
+  "pescoco": 0,
+  "tronco": 2,
+  "tronco_maior": [
+   0.56,
+   0.37,
+   0.47
+  ],
+  "braco": 1,
+  "braco_maior": [
+   0.23,
+   0.14,
+   0.14
+  ],
+  "antebraco": 1,
+  "antebraco_maior": [
+   0.14,
+   0.14,
+   0.14
+  ],
+  "mao": 1,
+  "mao_maior": [
+   0.23,
+   0.23,
+   0.23
+  ],
+  "asa": 0,
+  "coxa": 1,
+  "coxa_maior": [
+   0.33,
+   0.33,
+   0.33
+  ],
+  "canela": 0,
+  "pe": 1,
+  "pe_maior": [
+   0.14,
+   0.05,
+   0.19
+  ],
+  "cauda": 0,
+  "braco_aberto_geometria": 75.0,
+  "braco_aberto_jogo": 48.0
+ },
+ "0297_hariyama": {
+  "altura": 34.2,
+  "ossos": 43,
+  "cabeca": 2,
+  "cabeca_maior": [
+   0.38,
+   0.15,
+   0.32
+  ],
+  "pescoco": 1,
+  "pescoco_maior": [
+   0.35,
+   0.09,
+   0.29
+  ],
+  "tronco": 2,
+  "tronco_maior": [
+   0.67,
+   0.44,
+   0.44
+  ],
+  "braco": 1,
+  "braco_maior": [
+   0.23,
+   0.12,
+   0.12
+  ],
+  "antebraco": 1,
+  "antebraco_maior": [
+   0.15,
+   0.12,
+   0.12
+  ],
+  "mao": 4,
+  "mao_maior": [
+   0.26,
+   0.09,
+   0.32
+  ],
+  "asa": 0,
+  "coxa": 1,
+  "coxa_maior": [
+   0.44,
+   0.41,
+   0.47
+  ],
+  "canela": 0,
+  "pe": 1,
+  "pe_maior": [
+   0.18,
+   0.06,
+   0.26
+  ],
+  "cauda": 0,
+  "braco_aberto_geometria": 94.0,
+  "braco_aberto_jogo": 58.0
+ },
+ "0392_infernape": {
+  "altura": 54.4,
+  "ossos": 90,
+  "cabeca": 6,
+  "cabeca_maior": [
+   0.18,
+   0.13,
+   0.15
+  ],
+  "pescoco": 1,
+  "pescoco_maior": [
+   0.07,
+   0.11,
+   0.07
+  ],
+  "tronco": 3,
+  "tronco_maior": [
+   0.15,
+   0.15,
+   0.11
+  ],
+  "braco": 3,
+  "braco_maior": [
+   0.11,
+   0.06,
+   0.07
+  ],
+  "antebraco": 1,
+  "antebraco_maior": [
+   0.15,
+   0.04,
+   0.06
+  ],
+  "mao": 12,
+  "mao_maior": [
+   0.06,
+   0.04,
+   0.07
+  ],
+  "asa": 0,
+  "coxa": 1,
+  "coxa_maior": [
+   0.07,
+   0.22,
+   0.07
+  ],
+  "canela": 2,
+  "canela_maior": [
+   0.07,
+   0.18,
+   0.07
+  ],
+  "pe": 2,
+  "pe_maior": [
+   0.09,
+   0.04,
+   0.09
+  ],
+  "cauda": 5,
+  "cauda_maior": [
+   0.06,
+   0.06,
+   0.15
+  ],
+  "braco_aberto_geometria": 87.0,
+  "braco_aberto_jogo": 19.0
+ },
+ "0394_prinplup": {
+  "altura": 27.8,
+  "ossos": 49,
+  "cabeca": 1,
+  "cabeca_maior": [
+   0.25,
+   0.25,
+   0.25
+  ],
+  "pescoco": 1,
+  "pescoco_maior": [
+   0.29,
+   0.11,
+   0.29
+  ],
+  "tronco": 2,
+  "tronco_maior": [
+   0.43,
+   0.32,
+   0.36
+  ],
+  "braco": 0,
+  "antebraco": 0,
+  "mao": 0,
+  "asa": 0,
+  "coxa": 1,
+  "coxa_maior": [
+   0.14,
+   0.07,
+   0.14
+  ],
+  "canela": 1,
+  "canela_maior": [
+   0.11,
+   0.07,
+   0.11
+  ],
+  "pe": 4,
+  "pe_maior": [
+   0.11,
+   0.04,
+   0.14
+  ],
+  "cauda": 1,
+  "cauda_maior": [
+   0.36,
+   0.07,
+   0.14
+  ],
+  "braco_aberto_geometria": null,
+  "braco_aberto_jogo": null
+ },
+ "0395_empoleon": {
+  "altura": 52.0,
+  "ossos": 70,
+  "cabeca": 3,
+  "cabeca_maior": [
+   0.17,
+   0.19,
+   0.12
+  ],
+  "pescoco": 0,
+  "tronco": 8,
+  "tronco_maior": [
+   0.4,
+   0.21,
+   0.31
+  ],
+  "braco": 2,
+  "braco_maior": [
+   0.1,
+   0.06,
+   0.17
+  ],
+  "antebraco": 4,
+  "antebraco_maior": [
+   0.12,
+   0.06,
+   0.21
+  ],
+  "mao": 4,
+  "mao_maior": [
+   0.12,
+   0.04,
+   0.12
+  ],
+  "asa": 0,
+  "coxa": 1,
+  "coxa_maior": [
+   0.13,
+   0.08,
+   0.13
+  ],
+  "canela": 1,
+  "canela_maior": [
+   0.1,
+   0.06,
+   0.1
+  ],
+  "pe": 5,
+  "pe_maior": [
+   0.08,
+   0.08,
+   0.08
+  ],
+  "cauda": 0,
+  "braco_aberto_geometria": null,
+  "braco_aberto_jogo": null
+ },
+ "0398_staraptor": {
+  "altura": 30.1,
+  "ossos": 47,
+  "cabeca": 7,
+  "cabeca_maior": [
+   0.23,
+   0.27,
+   0.23
+  ],
+  "pescoco": 0,
+  "tronco": 3,
+  "tronco_maior": [
+   0.33,
+   0.33,
+   0.27
+  ],
+  "braco": 0,
+  "antebraco": 0,
+  "mao": 0,
+  "asa": 0,
+  "coxa": 2,
+  "coxa_maior": [
+   0.07,
+   0.1,
+   0.1
+  ],
+  "canela": 1,
+  "canela_maior": [
+   0.03,
+   0.07,
+   0.03
+  ],
+  "pe": 5,
+  "pe_maior": [
+   0.07,
+   0.03,
+   0.1
+  ],
+  "cauda": 0,
+  "braco_aberto_geometria": 85.0,
+  "braco_aberto_jogo": 5.0
+ },
+ "0430_honchkrow": {
+  "altura": 19.7,
+  "ossos": 45,
+  "cabeca": 9,
+  "cabeca_maior": [
+   0.66,
+   0.05,
+   0.36
+  ],
+  "pescoco": 0,
+  "tronco": 4,
+  "tronco_maior": [
+   0.41,
+   0.36,
+   0.46
+  ],
+  "braco": 0,
+  "antebraco": 0,
+  "mao": 0,
+  "asa": 0,
+  "coxa": 1,
+  "coxa_maior": [
+   0.1,
+   0.15,
+   0.15
+  ],
+  "canela": 1,
+  "canela_maior": [
+   0.05,
+   0.1,
+   0.05
+  ],
+  "pe": 1,
+  "pe_maior": [
+   0.1,
+   0.05,
+   0.15
+  ],
+  "cauda": 2,
+  "cauda_maior": [
+   0.15,
+   0.15,
+   0.15
+  ],
+  "braco_aberto_geometria": 85.0,
+  "braco_aberto_jogo": 180.0
+ },
+ "0497_serperior": {
+  "altura": 117.9,
+  "ossos": 103,
+  "cabeca": 6,
+  "cabeca_maior": [
+   0.05,
+   0.05,
+   0.06
+  ],
+  "pescoco": 5,
+  "pescoco_maior": [
+   0.07,
+   0.08,
+   0.07
+  ],
+  "tronco": 9,
+  "tronco_maior": [
+   0.08,
+   0.08,
+   0.08
+  ],
+  "braco": 0,
+  "antebraco": 0,
+  "mao": 0,
+  "asa": 0,
+  "coxa": 0,
+  "canela": 0,
+  "pe": 0,
+  "cauda": 0,
+  "braco_aberto_geometria": null,
+  "braco_aberto_jogo": null
+ },
+ "0500_emboar": {
+  "altura": 42.6,
+  "ossos": 85,
+  "cabeca": 2,
+  "cabeca_maior": [
+   0.23,
+   0.19,
+   0.21
+  ],
+  "pescoco": 0,
+  "tronco": 7,
+  "tronco_maior": [
+   0.52,
+   0.31,
+   0.4
+  ],
+  "braco": 2,
+  "braco_maior": [
+   0.28,
+   0.12,
+   0.12
+  ],
+  "antebraco": 1,
+  "antebraco_maior": [
+   0.21,
+   0.16,
+   0.19
+  ],
+  "mao": 4,
+  "mao_maior": [
+   0.09,
+   0.14,
+   0.16
+  ],
+  "asa": 0,
+  "coxa": 1,
+  "coxa_maior": [
+   0.21,
+   0.14,
+   0.19
+  ],
+  "canela": 1,
+  "canela_maior": [
+   0.16,
+   0.09,
+   0.16
+  ],
+  "pe": 1,
+  "pe_maior": [
+   0.09,
+   0.09,
+   0.12
+  ],
+  "cauda": 3,
+  "cauda_maior": [
+   0.09,
+   0.09,
+   0.09
+  ],
+  "braco_aberto_geometria": 86.0,
+  "braco_aberto_jogo": 33.0
+ },
+ "0503_samurott": {
+  "altura": 54.0,
+  "ossos": 64,
+  "cabeca": 9,
+  "cabeca_maior": [
+   0.2,
+   0.15,
+   0.13
+  ],
+  "pescoco": 2,
+  "pescoco_maior": [
+   0.13,
+   0.17,
+   0.13
+  ],
+  "tronco": 3,
+  "tronco_maior": [
+   0.22,
+   0.2,
+   0.22
+  ],
+  "braco": 5,
+  "braco_maior": [
+   0.02,
+   0.09,
+   0.11
+  ],
+  "antebraco": 0,
+  "mao": 0,
+  "asa": 0,
+  "coxa": 7,
+  "coxa_maior": [
+   0.09,
+   0.19,
+   0.11
+  ],
+  "canela": 0,
+  "pe": 0,
+  "cauda": 0,
+  "braco_aberto_geometria": 179.0,
+  "braco_aberto_jogo": 177.0
+ },
+ "0538_throh": {
+  "altura": 31.5,
+  "ossos": 88,
+  "cabeca": 2,
+  "cabeca_maior": [
+   0.29,
+   0.22,
+   0.25
+  ],
+  "pescoco": 0,
+  "tronco": 8,
+  "tronco_maior": [
+   0.63,
+   0.32,
+   0.48
+  ],
+  "braco": 1,
+  "braco_maior": [
+   0.32,
+   0.22,
+   0.22
+  ],
+  "antebraco": 1,
+  "antebraco_maior": [
+   0.32,
+   0.22,
+   0.22
+  ],
+  "mao": 7,
+  "mao_maior": [
+   0.1,
+   0.19,
+   0.19
+  ],
+  "asa": 0,
+  "coxa": 1,
+  "coxa_maior": [
+   0.22,
+   0.16,
+   0.29
+  ],
+  "canela": 1,
+  "canela_maior": [
+   0.22,
+   0.1,
+   0.29
+  ],
+  "pe": 2,
+  "pe_maior": [
+   0.22,
+   0.06,
+   0.29
+  ],
+  "cauda": 0,
+  "braco_aberto_geometria": null,
+  "braco_aberto_jogo": null
+ },
+ "0549_lilligant": {
+  "altura": 41.5,
+  "ossos": 123,
+  "cabeca": 27,
+  "cabeca_maior": [
+   0.19,
+   0.19,
+   0.19
+  ],
+  "pescoco": 1,
+  "pescoco_maior": [
+   0.07,
+   0.1,
+   0.07
+  ],
+  "tronco": 13,
+  "tronco_maior": [
+   0.29,
+   0.29,
+   0.43
+  ],
+  "braco": 0,
+  "antebraco": 0,
+  "mao": 0,
+  "asa": 0,
+  "coxa": 0,
+  "canela": 0,
+  "pe": 0,
+  "cauda": 0,
+  "braco_aberto_geometria": null,
+  "braco_aberto_jogo": null
+ },
+ "0628_braviary": {
+  "altura": 32.3,
+  "ossos": 133,
+  "cabeca": 5,
+  "cabeca_maior": [
+   0.34,
+   0.19,
+   0.19
+  ],
+  "pescoco": 2,
+  "pescoco_maior": [
+   0.22,
+   0.19,
+   0.19
+  ],
+  "tronco": 2,
+  "tronco_maior": [
+   0.43,
+   0.43,
+   0.37
+  ],
+  "braco": 0,
+  "antebraco": 0,
+  "mao": 0,
+  "asa": 7,
+  "asa_maior": [
+   0.09,
+   0.4,
+   0.31
+  ],
+  "coxa": 2,
+  "coxa_maior": [
+   0.15,
+   0.28,
+   0.22
+  ],
+  "canela": 0,
+  "pe": 8,
+  "pe_maior": [
+   0.12,
+   0.09,
+   0.12
+  ],
+  "cauda": 1,
+  "cauda_maior": [
+   0.31,
+   0.25,
+   0.25
+  ],
+  "braco_aberto_geometria": null,
+  "braco_aberto_jogo": null
+ },
+ "0655_delphox": {
+  "altura": 63.6,
+  "ossos": 147,
+  "cabeca": 26,
+  "cabeca_maior": [
+   0.11,
+   0.11,
+   0.14
+  ],
+  "pescoco": 1,
+  "pescoco_maior": [
+   0.06,
+   0.11,
+   0.06
+  ],
+  "tronco": 3,
+  "tronco_maior": [
+   0.13,
+   0.09,
+   0.14
+  ],
+  "braco": 2,
+  "braco_maior": [
+   0.16,
+   0.05,
+   0.05
+  ],
+  "antebraco": 1,
+  "antebraco_maior": [
+   0.16,
+   0.05,
+   0.06
+  ],
+  "mao": 9,
+  "mao_maior": [
+   0.02,
+   0.16,
+   0.02
+  ],
+  "asa": 0,
+  "coxa": 9,
+  "coxa_maior": [
+   0.2,
+   0.13,
+   0.33
+  ],
+  "canela": 1,
+  "canela_maior": [
+   0.06,
+   0.14,
+   0.08
+  ],
+  "pe": 2,
+  "pe_maior": [
+   0.05,
+   0.03,
+   0.06
+  ],
+  "cauda": 7,
+  "cauda_maior": [
+   0.17,
+   0.17,
+   0.17
+  ],
+  "braco_aberto_geometria": 80.0,
+  "braco_aberto_jogo": 74.0
+ },
+ "0663_talonflame": {
+  "altura": 27.0,
+  "ossos": 45,
+  "cabeca": 1,
+  "cabeca_maior": [
+   0.26,
+   0.22,
+   0.26
+  ],
+  "pescoco": 1,
+  "pescoco_maior": [
+   0.26,
+   0.22,
+   0.26
+  ],
+  "tronco": 2,
+  "tronco_maior": [
+   0.37,
+   0.37,
+   0.37
+  ],
+  "braco": 0,
+  "antebraco": 0,
+  "mao": 0,
+  "asa": 0,
+  "coxa": 1,
+  "coxa_maior": [
+   0.15,
+   0.26,
+   0.15
+  ],
+  "canela": 1,
+  "canela_maior": [
+   0.04,
+   0.11,
+   0.04
+  ],
+  "pe": 5,
+  "pe_maior": [
+   0.07,
+   0.04,
+   0.11
+  ],
+  "cauda": 0,
+  "braco_aberto_geometria": 83.0,
+  "braco_aberto_jogo": 5.0
+ },
+ "0671_florges": {
+  "altura": 85.0,
+  "ossos": 127,
+  "cabeca": 20,
+  "cabeca_maior": [
+   0.25,
+   0.09,
+   0.09
+  ],
+  "pescoco": 1,
+  "pescoco_maior": [
+   0.01,
+   0.06,
+   0.01
+  ],
+  "tronco": 3,
+  "tronco_maior": [
+   0.05,
+   0.05,
+   0.05
+  ],
+  "braco": 2,
+  "braco_maior": [
+   0.05,
+   0.01,
+   0.02
+  ],
+  "antebraco": 1,
+  "antebraco_maior": [
+   0.05,
+   0.01,
+   0.02
+  ],
+  "mao": 1,
+  "mao_maior": [
+   0.02,
+   0.01,
+   0.01
+  ],
+  "asa": 0,
+  "coxa": 0,
+  "canela": 0,
+  "pe": 0,
+  "cauda": 5,
+  "cauda_maior": [
+   0.05,
+   0.05,
+   0.05
+  ],
+  "braco_aberto_geometria": null,
+  "braco_aberto_jogo": null
+ },
+ "0723_dartrix": {
+  "altura": 33.5,
+  "ossos": 111,
+  "cabeca": 1,
+  "cabeca_maior": [
+   0.45,
+   0.36,
+   0.45
+  ],
+  "pescoco": 0,
+  "tronco": 2,
+  "tronco_maior": [
+   0.45,
+   0.27,
+   0.45
+  ],
+  "braco": 0,
+  "antebraco": 0,
+  "mao": 0,
+  "asa": 5,
+  "asa_maior": [
+   0.06,
+   0.3,
+   0.33
+  ],
+  "coxa": 1,
+  "coxa_maior": [
+   0.15,
+   0.15,
+   0.18
+  ],
+  "canela": 1,
+  "canela_maior": [
+   0.12,
+   0.06,
+   0.12
+  ],
+  "pe": 5,
+  "pe_maior": [
+   0.09,
+   0.12,
+   0.09
+  ],
+  "cauda": 0,
+  "braco_aberto_geometria": null,
+  "braco_aberto_jogo": null
+ },
+ "0724_decidueye": {
+  "altura": 54.5,
+  "ossos": 224,
+  "cabeca": 2,
+  "cabeca_maior": [
+   0.2,
+   0.2,
+   0.18
+  ],
+  "pescoco": 0,
+  "tronco": 3,
+  "tronco_maior": [
+   0.2,
+   0.17,
+   0.17
+  ],
+  "braco": 0,
+  "antebraco": 0,
+  "mao": 0,
+  "asa": 3,
+  "asa_maior": [
+   0.24,
+   0.06,
+   0.04
+  ],
+  "coxa": 4,
+  "coxa_maior": [
+   0.09,
+   0.18,
+   0.11
+  ],
+  "canela": 0,
+  "pe": 9,
+  "pe_maior": [
+   0.09,
+   0.04,
+   0.09
+  ],
+  "cauda": 0,
+  "braco_aberto_geometria": 55.0,
+  "braco_aberto_jogo": 43.0
+ },
+ "0727_incineroar": {
+  "altura": 50.4,
+  "ossos": 141,
+  "cabeca": 19,
+  "cabeca_maior": [
+   0.16,
+   0.14,
+   0.16
+  ],
+  "pescoco": 1,
+  "pescoco_maior": [
+   0.12,
+   0.06,
+   0.1
+  ],
+  "tronco": 11,
+  "tronco_maior": [
+   0.3,
+   0.2,
+   0.2
+  ],
+  "braco": 3,
+  "braco_maior": [
+   0.12,
+   0.14,
+   0.14
+  ],
+  "antebraco": 1,
+  "antebraco_maior": [
+   0.08,
+   0.04,
+   0.04
+  ],
+  "mao": 16,
+  "mao_maior": [
+   0.06,
+   0.04,
+   0.08
+  ],
+  "asa": 0,
+  "coxa": 1,
+  "coxa_maior": [
+   0.1,
+   0.18,
+   0.1
+  ],
+  "canela": 2,
+  "canela_maior": [
+   0.08,
+   0.12,
+   0.08
+  ],
+  "pe": 2,
+  "pe_maior": [
+   0.08,
+   0.04,
+   0.08
+  ],
+  "cauda": 5,
+  "cauda_maior": [
+   0.1,
+   0.1,
+   0.14
+  ],
+  "braco_aberto_geometria": 180.0,
+  "braco_aberto_jogo": 180.0
+ },
+ "0730_primarina": {
+  "altura": 76.0,
+  "ossos": 143,
+  "cabeca": 66,
+  "cabeca_maior": [
+   0.12,
+   0.13,
+   0.09
+  ],
+  "pescoco": 1,
+  "pescoco_maior": [
+   0.03,
+   0.07,
+   0.03
+  ],
+  "tronco": 3,
+  "tronco_maior": [
+   0.12,
+   0.11,
+   0.12
+  ],
+  "braco": 2,
+  "braco_maior": [
+   0.05,
+   0.03,
+   0.07
+  ],
+  "antebraco": 1,
+  "antebraco_maior": [
+   0.07,
+   0.03,
+   0.04
+  ],
+  "mao": 2,
+  "mao_maior": [
+   0.08,
+   0.03,
+   0.09
+  ],
+  "asa": 0,
+  "coxa": 0,
+  "canela": 0,
+  "pe": 0,
+  "cauda": 4,
+  "cauda_maior": [
+   0.11,
+   0.08,
+   0.11
+  ],
+  "braco_aberto_geometria": null,
+  "braco_aberto_jogo": null
+ },
+ "0754_lurantis": {
+  "altura": 29.6,
+  "ossos": 66,
+  "cabeca": 1,
+  "cabeca_maior": [
+   0.24,
+   0.17,
+   0.2
+  ],
+  "pescoco": 1,
+  "pescoco_maior": [
+   0.03,
+   0.07,
+   0.03
+  ],
+  "tronco": 4,
+  "tronco_maior": [
+   0.07,
+   0.14,
+   0.07
+  ],
+  "braco": 0,
+  "antebraco": 0,
+  "mao": 4,
+  "mao_maior": [
+   0.14,
+   0.14,
+   0.1
+  ],
+  "asa": 0,
+  "coxa": 2,
+  "coxa_maior": [
+   0.1,
+   0.14,
+   0.1
+  ],
+  "canela": 1,
+  "canela_maior": [
+   0.14,
+   0.24,
+   0.14
+  ],
+  "pe": 0,
+  "cauda": 0,
+  "braco_aberto_geometria": 84.0,
+  "braco_aberto_jogo": 38.0
+ },
+ "0763_tsareena": {
+  "altura": 41.0,
+  "ossos": 44,
+  "cabeca": 25,
+  "cabeca_maior": [
+   0.22,
+   0.17,
+   0.2
+  ],
+  "pescoco": 0,
+  "tronco": 3,
+  "tronco_maior": [
+   0.32,
+   0.17,
+   0.27
+  ],
+  "braco": 1,
+  "braco_maior": [
+   0.07,
+   0.02,
+   0.02
+  ],
+  "antebraco": 1,
+  "antebraco_maior": [
+   0.1,
+   0.02,
+   0.02
+  ],
+  "mao": 1,
+  "mao_maior": [
+   0.07,
+   0.02,
+   0.05
+  ],
+  "asa": 0,
+  "coxa": 2,
+  "coxa_maior": [
+   0.1,
+   0.12,
+   0.1
+  ],
+  "canela": 2,
+  "canela_maior": [
+   0.07,
+   0.12,
+   0.07
+  ],
+  "pe": 0,
+  "cauda": 0,
+  "braco_aberto_geometria": 87.0,
+  "braco_aberto_jogo": 14.0
+ },
+ "0865_sirfetchd": {
+  "altura": 24.1,
+  "ossos": 67,
+  "cabeca": 4,
+  "cabeca_maior": [
+   0.29,
+   0.25,
+   0.29
+  ],
+  "pescoco": 1,
+  "pescoco_maior": [
+   0.25,
+   0.25,
+   0.25
+  ],
+  "tronco": 2,
+  "tronco_maior": [
+   0.33,
+   0.21,
+   0.29
+  ],
+  "braco": 0,
+  "antebraco": 0,
+  "mao": 0,
+  "asa": 5,
+  "asa_maior": [
+   0.12,
+   0.12,
+   1.87
+  ],
+  "coxa": 1,
+  "coxa_maior": [
+   0.04,
+   0.17,
+   0.04
+  ],
+  "canela": 0,
+  "pe": 1,
+  "pe_maior": [
+   0.12,
+   0.04,
+   0.17
+  ],
+  "cauda": 0,
+  "braco_aberto_geometria": 89.0,
+  "braco_aberto_jogo": 172.0
+ },
+ "0908_meowscarada": {
+  "altura": 55.7,
+  "ossos": 121,
+  "cabeca": 11,
+  "cabeca_maior": [
+   0.14,
+   0.14,
+   0.14
+  ],
+  "pescoco": 1,
+  "pescoco_maior": [
+   0.07,
+   0.09,
+   0.07
+  ],
+  "tronco": 3,
+  "tronco_maior": [
+   0.13,
+   0.11,
+   0.11
+  ],
+  "braco": 1,
+  "braco_maior": [
+   0.11,
+   0.04,
+   0.05
+  ],
+  "antebraco": 2,
+  "antebraco_maior": [
+   0.13,
+   0.07,
+   0.07
+  ],
+  "mao": 7,
+  "mao_maior": [
+   0.05,
+   0.04,
+   0.05
+  ],
+  "asa": 0,
+  "coxa": 4,
+  "coxa_maior": [
+   0.09,
+   0.13,
+   0.09
+  ],
+  "canela": 1,
+  "canela_maior": [
+   0.07,
+   0.09,
+   0.05
+  ],
+  "pe": 3,
+  "pe_maior": [
+   0.07,
+   0.05,
+   0.05
+  ],
+  "cauda": 1,
+  "cauda_maior": [
+   0.05,
+   0.07,
+   0.09
+  ],
+  "braco_aberto_geometria": 93.0,
+  "braco_aberto_jogo": 19.0
+ },
+ "0914_quaquaval": {
+  "altura": 70.1,
+  "ossos": 120,
+  "cabeca": 10,
+  "cabeca_maior": [
+   0.13,
+   0.14,
+   0.14
+  ],
+  "pescoco": 1,
+  "pescoco_maior": [
+   0.04,
+   0.1,
+   0.04
+  ],
+  "tronco": 3,
+  "tronco_maior": [
+   0.14,
+   0.13,
+   0.13
+  ],
+  "braco": 1,
+  "braco_maior": [
+   0.13,
+   0.03,
+   0.04
+  ],
+  "antebraco": 1,
+  "antebraco_maior": [
+   0.11,
+   0.03,
+   0.06
+  ],
+  "mao": 7,
+  "mao_maior": [
+   0.03,
+   0.03,
+   0.06
+  ],
+  "asa": 0,
+  "coxa": 3,
+  "coxa_maior": [
+   0.07,
+   0.13,
+   0.09
+  ],
+  "canela": 2,
+  "canela_maior": [
+   0.06,
+   0.07,
+   0.06
+  ],
+  "pe": 10,
+  "pe_maior": [
+   0.07,
+   0.1,
+   0.07
+  ],
+  "cauda": 2,
+  "cauda_maior": [
+   0.11,
+   0.11,
+   0.04
+  ],
+  "braco_aberto_geometria": 88.0,
+  "braco_aberto_jogo": 21.0
+ }
+}

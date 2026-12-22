@@ -1,0 +1,260 @@
+package br.galetocraft.dados;
+
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+
+/**
+ * Como cada espécie aprende os golpes (grade oficial v1261 do banco, exportada por
+ * {@code ferramentas/exportar_aprendizado.py}): por nível (com o nível de cada golpe) ou em treino com um Mestre
+ * Elemental. Pela regra oficial, qualquer um dos 7 Mestres ensina qualquer golpe compartilhado; a especialidade do
+ * Mestre é identidade (usada aqui só para indicar o especialista). Hereditários não entram no treino.
+ */
+public final class Aprendizado {
+	/** Um golpe da grade de uma espécie. {@code nivel} = 0 nos golpes de Mestre. */
+	public record Item(String id, String nome, boolean porMestre, int nivel, Elemento elemento, String categoria, Integer poder,
+			Integer energia, String descricao, boolean exclusivo, String efeito, String estado, Double chanceEstado,
+			JsonObject efeitoNucleo) {}
+
+	/**
+	 * Um Mestre Elemental (acervo oficial v1.1 + elenco provisório): {@code slug} é o id curto ("braseiro"),
+	 * {@code parceiros} os números das espécies do elenco e {@code biomas} onde ele surge (provisório).
+	 */
+	public record Mestre(String id, String slug, String nome, String titulo, String elemento, String fala, String visual,
+			String estrutura, List<String> biomas, List<Integer> parceiros) {
+		/** "Braseiro", "Maré"... (o nome sem "Mestre"/"Mestra"). */
+		public String curto() {
+			final int i = nome.indexOf(' ');
+			return i < 0 ? nome : nome.substring(i + 1);
+		}
+
+		/** Elemento do Mestre (null para o Terreiro, de golpes neutros). */
+		public Elemento elementoBase() {
+			for (Elemento e : Elemento.values())
+				if (elemento.startsWith(e.nome) && e != Elemento.NEUTRO)
+					return e;
+			return null;
+		}
+	}
+
+	/** Nome de cada classe de Mestre, na ordem da força dos golpes que ensina. */
+	public static final String[] CLASSES_MESTRE = { "Instrutor", "Veterano", "Mestre" };
+
+	/**
+	 * Complexidade da técnica, que decide qual classe de Mestre a ensina (acervo v1.1: Instrutor = baixa, Veterano =
+	 * intermediária, Mestre = avançada; decisão do dono 22/11: "muda o poder geral dos golpes que o mestre ensina").
+	 * Golpe de dano pelo poder (até 60 / até 90 / acima); golpe sem dano direto pelo custo de fôlego (até 35 / até
+	 * 50 / acima). Cada classe ensina a sua faixa e as de baixo. Faixas PROVISÓRIAS, ajustáveis.
+	 */
+	public static int complexidade(Item i) {
+		final boolean dano = i.poder() != null && i.poder() > 0
+				&& ("fisico".equals(i.categoria()) || "magico".equals(i.categoria()));
+		if (dano)
+			return i.poder() <= 60 ? 0 : i.poder() <= 90 ? 1 : 2;
+		final int custo = i.energia() == null ? 0 : i.energia();
+		return custo <= 35 ? 0 : custo <= 50 ? 1 : 2;
+	}
+
+	/** O Mestre pelo id curto ("braseiro"), ou null. */
+	public Mestre mestre(String slug) {
+		for (Mestre m : mestres)
+			if (m.slug().equals(slug))
+				return m;
+		return null;
+	}
+
+	private static Aprendizado instancia;
+
+	private final Map<Integer, List<Item>> porEspecie = new HashMap<>();
+	private final List<Mestre> mestres = new ArrayList<>();
+
+	public static synchronized Aprendizado get() {
+		if (instancia == null)
+			instancia = new Aprendizado();
+		return instancia;
+	}
+
+	private Aprendizado() {
+		try (InputStream in = Aprendizado.class.getResourceAsStream("/galetocraft_dados/aprendizado.json")) {
+			if (in == null)
+				return;
+			final JsonObject raiz = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
+			for (JsonElement e : raiz.getAsJsonArray("mestres")) {
+				final JsonObject m = e.getAsJsonObject();
+				final List<String> biomas = new ArrayList<>();
+				m.getAsJsonArray("biomas").forEach(b -> biomas.add(b.getAsString()));
+				final List<Integer> parceiros = new ArrayList<>();
+				m.getAsJsonArray("parceiros").forEach(b -> parceiros.add(b.getAsInt()));
+				mestres.add(new Mestre(m.get("id").getAsString(), m.get("slug").getAsString(), m.get("nome").getAsString(),
+						m.get("titulo").getAsString(), m.get("elemento").getAsString(), m.get("fala").getAsString(),
+						m.get("visual").getAsString(), m.get("estrutura").getAsString(), List.copyOf(biomas), List.copyOf(parceiros)));
+			}
+			for (Map.Entry<String, JsonElement> esp : raiz.getAsJsonObject("especies").entrySet()) {
+				final List<Item> lista = new ArrayList<>();
+				for (JsonElement e : esp.getValue().getAsJsonArray()) {
+					final JsonObject o = e.getAsJsonObject();
+					final boolean mestre = "mestre".equals(o.get("metodo").getAsString());
+					lista.add(new Item(o.get("id").getAsString(), o.get("nome").getAsString(), mestre,
+							mestre || !o.has("nivel") ? 0 : o.get("nivel").getAsInt(), Elemento.deNome(texto(o, "elemento")),
+							texto(o, "categoria"), inteiro(o, "poder"), inteiro(o, "energia"), texto(o, "descricao"),
+							o.has("exclusivo") && o.get("exclusivo").getAsBoolean(), texto(o, "efeito"), texto(o, "estado"),
+							o.has("chance_estado") && !o.get("chance_estado").isJsonNull() ? o.get("chance_estado").getAsDouble() : null,
+							o.has("efeito_nucleo") && o.get("efeito_nucleo").isJsonObject() ? o.getAsJsonObject("efeito_nucleo") : new JsonObject()));
+				}
+				porEspecie.put(Integer.parseInt(esp.getKey()), lista);
+			}
+		} catch (Exception e) {
+			throw new IllegalStateException("Falha ao ler aprendizado.json", e);
+		}
+	}
+
+	private static String texto(JsonObject o, String chave) {
+		return o.has(chave) && !o.get(chave).isJsonNull() ? o.get(chave).getAsString() : null;
+	}
+
+	private static Integer inteiro(JsonObject o, String chave) {
+		return o.has(chave) && !o.get(chave).isJsonNull() ? o.get(chave).getAsInt() : null;
+	}
+
+	/** A espécie tem grade de aprendizado no banco? (hoje: #001–#012) */
+	public boolean temGrade(int especie) {
+		return porEspecie.containsKey(especie);
+	}
+
+	/** Golpes aprendidos subindo de nível, em ordem de nível. */
+	public List<Item> porNivel(int especie) {
+		return porEspecie.getOrDefault(especie, List.of()).stream().filter(i -> !i.porMestre())
+				.sorted(Comparator.comparingInt(Item::nivel).thenComparing(Item::nome)).toList();
+	}
+
+	/** Golpes ensinados em treino com Mestre Elemental, em ordem alfabética. */
+	public List<Item> porMestre(int especie) {
+		return porEspecie.getOrDefault(especie, List.of()).stream().filter(Item::porMestre).sorted(Comparator.comparing(Item::nome)).toList();
+	}
+
+	/** Golpes por nível já aprendidos por um galeto da espécie no nível dado (retrodesbloqueio: todos até o nível). */
+	public List<Item> aprendidosAte(int especie, int nivel) {
+		return porNivel(especie).stream().filter(i -> i.nivel() <= nivel).toList();
+	}
+
+	/** Os golpes equipados automaticamente (sem escolha do jogador). */
+	public List<Golpe> equipados(int especie, int nivel) {
+		return equipados(especie, nivel, List.of(), List.of());
+	}
+
+	/**
+	 * Tudo o que um galeto sabe: os golpes de nível até o nível dele e os que aprendeu com Mestres (só os que a
+	 * espécie pode aprender em treino).
+	 */
+	public List<Item> sabe(int especie, int nivel, List<String> deMestre) {
+		final List<Item> l = new ArrayList<>(aprendidosAte(especie, nivel));
+		for (Item i : porMestre(especie))
+			if (deMestre.contains(i.id()))
+				l.add(i);
+		return l;
+	}
+
+	public List<Golpe> equipados(int especie, int nivel, List<String> escolhidos) {
+		return equipados(especie, nivel, escolhidos, List.of());
+	}
+
+	/**
+	 * Os golpes que o galeto leva para a Rinha: Concentração fixa + os escolhidos na tela de golpes (só os que ele já
+	 * aprendeu, na ordem escolhida). Sem escolha válida, o jogo leva os 4 de nível mais alto. Sem grade no banco,
+	 * devolve lista vazia (quem chama usa os originais).
+	 */
+	public List<Golpe> equipados(int especie, int nivel, List<String> escolhidos, List<String> deMestre) {
+		if (!temGrade(especie))
+			return List.of();
+		final List<Item> ate = sabe(especie, nivel, deMestre);
+		final List<Golpe> escolha = new ArrayList<>();
+		for (String id : escolhidos)
+			for (Item i : ate)
+				if (i.id().equals(id) && !"concentracao".equals(id))
+					escolha.add(golpe(especie, i));
+		if (!escolha.isEmpty()) {
+			final List<Golpe> l = new ArrayList<>();
+			for (Item i : ate)
+				if ("concentracao".equals(i.id()))
+					l.add(golpe(especie, i));
+			l.addAll(escolha.subList(0, Math.min(4, escolha.size())));
+			return l;
+		}
+		final List<Golpe> l = new ArrayList<>();
+		for (Item i : ate)
+			if ("concentracao".equals(i.id()))
+				l.add(golpe(especie, i));
+		final List<Item> outros = ate.stream().filter(i -> !"concentracao".equals(i.id())).toList();
+		for (int k = Math.max(0, outros.size() - 4); k < outros.size(); k++)
+			l.add(golpe(especie, outros.get(k)));
+		return l;
+	}
+
+	/** O item da grade como {@link Golpe} para a Rinha. */
+	public static Golpe golpe(int especie, Item i) {
+		return new Golpe(especie, i.porMestre() ? "mestre" : "nivel", i.nivel(), i.id(), i.nome(), i.elemento(), i.categoria(),
+				i.poder(), i.energia(), i.efeito(), Nomes.texto(i.descricao()), i.estado(), i.chanceEstado(), i.efeitoNucleo());
+	}
+
+	/** Quem aprende um golpe: a espécie (número) e como (nível ou Mestre). */
+	public record Ensino(int especie, Item item) {}
+
+	/** Ordem dos elementos na Galolpeteca (sem elemento vai junto com o Neutro, no fim). */
+	private static final List<Elemento> ORDEM = List.of(Elemento.FOGO, Elemento.AGUA, Elemento.PLANTA, Elemento.TERRA, Elemento.AR,
+			Elemento.ELETRICO, Elemento.NEUTRO);
+
+	private static int ordem(Elemento e) {
+		final int i = e == null ? -1 : ORDEM.indexOf(e);
+		return i < 0 ? ORDEM.size() : i;
+	}
+
+	private List<Item> todos;
+
+	/** Todos os golpes do jogo, um por id, por elemento e nome (a ordem da Galolpeteca). */
+	public synchronized List<Item> todos() {
+		if (todos == null) {
+			final Map<String, Item> unicos = new java.util.LinkedHashMap<>();
+			porEspecie.keySet().stream().sorted().forEach(n -> porEspecie.get(n).forEach(i -> unicos.putIfAbsent(i.id(), i)));
+			todos = unicos.values().stream()
+					.sorted(Comparator.comparingInt((Item i) -> ordem(i.elemento())).thenComparing(Item::nome)).toList();
+		}
+		return todos;
+	}
+
+	/** As espécies que aprendem o golpe, em ordem de número. */
+	public List<Ensino> quemAprende(String id) {
+		final List<Ensino> l = new ArrayList<>();
+		porEspecie.keySet().stream().sorted().forEach(n -> {
+			for (Item i : porEspecie.get(n))
+				if (i.id().equals(id)) {
+					l.add(new Ensino(n, i));
+					break;
+				}
+		});
+		return l;
+	}
+
+	public List<Mestre> mestres() {
+		return mestres;
+	}
+
+	/** O Mestre especialista no elemento do golpe (Neutro/sem elemento → Mestre Terreiro). */
+	public Mestre especialista(Elemento e) {
+		for (Mestre m : mestres)
+			if (e != null && e != Elemento.NEUTRO && m.elemento().startsWith(e.nome))
+				return m;
+		for (Mestre m : mestres)
+			if (m.elemento().startsWith("Neutro"))
+				return m;
+		return null;
+	}
+}

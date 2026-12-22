@@ -1,0 +1,563 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.cocorion.idle": {
+      "loop": true,
+      "animation_length": 4,
+      "bones": {
+        "corpo": {
+          "rotation": [
+            0,
+            0,
+            -2
+          ],
+          "position": [
+            -0.4,
+            "math.sin(q.anim_time * 180) * 0.25",
+            0
+          ]
+        },
+        "cabeca": {
+          "rotation": [
+            "5 + math.sin(q.anim_time * 180 - 30) * 1.2",
+            -9,
+            0
+          ]
+        },
+        "penacho": {
+          "rotation": [
+            "math.sin(q.anim_time * 180 - 70) * 2.5",
+            "math.sin(q.anim_time * 90 - 40) * 3",
+            0
+          ]
+        },
+        "braco_d": {
+          "rotation": [
+            -10,
+            0,
+            "-60 + math.sin(q.anim_time * 180) * 1.5"
+          ]
+        },
+        "braco_e": {
+          "rotation": [
+            4,
+            0,
+            "62 - math.sin(q.anim_time * 180) * 1.5"
+          ]
+        },
+        "antebraco_d": {
+          "rotation": [
+            0,
+            -40,
+            0
+          ]
+        },
+        "antebraco_e": {
+          "rotation": [
+            0,
+            40,
+            0
+          ]
+        },
+        "mao_d": {
+          "rotation": [
+            0,
+            0,
+            -42
+          ]
+        },
+        "mao_e": {
+          "rotation": [
+            0,
+            0,
+            42
+          ]
+        },
+        "coxa_d": {
+          "rotation": [
+            12,
+            0,
+            -3
+          ]
+        },
+        "coxa_e": {
+          "rotation": [
+            22,
+            0,
+            8
+          ]
+        },
+        "canela_d": {
+          "rotation": [
+            -30,
+            0,
+            3
+          ]
+        },
+        "canela_e": {
+          "rotation": [
+            -30,
+            0,
+            -3
+          ]
+        },
+        "cauda": {
+          "rotation": [
+            "math.sin(q.anim_time * 180 - 40) * 2",
+            "math.sin(q.anim_time * 90 - 60) * 4",
+            0
+          ]
+        },
+        "pe_d": {
+          "rotation": [
+            18,
+            0,
+            0
+          ]
+        },
+        "pe_e": {
+          "rotation": [
+            8,
+            0,
+            -5
+          ]
+        },
+        "crista_p1_1": {
+          "rotation": [
+            "math.sin(q.anim_time * 180 - 110) * 6",
+            0,
+            0
+          ]
+        },
+        "crista_p2_0": {
+          "rotation": [
+            "math.sin(q.anim_time * 180 - 140) * 5",
+            0,
+            0
+          ]
+        },
+        "crista_m_1": {
+          "rotation": [
+            "math.sin(q.anim_time * 180 - 90) * 4",
+            0,
+            0
+          ]
+        },
+        "palpebras": {
+          "position": [
+            0,
+            0,
+            "math.clamp((0.1 - math.abs(query.anim_time - 3.6)) * 100, 0, 1) * -0.6"
+          ]
+        },
+        "laminas_d": {
+          "rotation": [
+            0,
+            32,
+            0
+          ]
+        },
+        "laminas_e": {
+          "rotation": [
+            0,
+            -32,
+            0
+          ]
+        },
+        "cocorion": {
+          "position": [
+            0,
+            -0.75,
+            0
+          ]
+        }
+      }
+    },
+    "animation.cocorion.walk": {
+      "loop": true,
+      "animation_length": 1.2,
+      "bones": {
+        "corpo": {
+          "position": [
+            0,
+            "math.abs(math.sin(q.anim_time * 300)) * 0.6",
+            0
+          ]
+        },
+        "cabeca": {
+          "rotation": [
+            "5 + math.sin(q.anim_time * 600) * 2",
+            0,
+            0
+          ]
+        },
+        "braco_d": {
+          "rotation": [
+            "math.sin(q.anim_time * 300) * 18",
+            0,
+            -74
+          ]
+        },
+        "braco_e": {
+          "rotation": [
+            "-math.sin(q.anim_time * 300) * 18",
+            0,
+            74
+          ]
+        },
+        "antebraco_d": {
+          "rotation": [
+            0,
+            -18,
+            0
+          ]
+        },
+        "antebraco_e": {
+          "rotation": [
+            0,
+            18,
+            0
+          ]
+        },
+        "coxa_d": {
+          "rotation": [
+            "-math.sin(q.anim_time * 300) * 24",
+            0,
+            -4
+          ]
+        },
+        "coxa_e": {
+          "rotation": [
+            "math.sin(q.anim_time * 300) * 24",
+            0,
+            4
+          ]
+        },
+        "cauda": {
+          "rotation": [
+            0,
+            "math.sin(q.anim_time * 300 - 40) * 6",
+            0
+          ]
+        },
+        "pe_d": {
+          "rotation": [
+            "math.sin(q.anim_time * 300) * 24",
+            0,
+            4
+          ]
+        },
+        "pe_e": {
+          "rotation": [
+            "-math.sin(q.anim_time * 300) * 24",
+            0,
+            -4
+          ]
+        },
+        "cocorion": {
+          "position": [
+            0,
+            "-math.abs(math.sin(q.anim_time * 300)) * 1.3",
+            0
+          ]
+        },
+        "crista_p1_0": {
+          "rotation": [
+            "math.sin(q.anim_time * 600 - 60) * 3",
+            0,
+            0
+          ]
+        },
+        "crista_p1_1": {
+          "rotation": [
+            "math.sin(q.anim_time * 600 - 110) * 7",
+            0,
+            0
+          ]
+        },
+        "crista_p2_0": {
+          "rotation": [
+            "math.sin(q.anim_time * 600 - 140) * 6",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.cocorion.briga": {
+      "loop": true,
+      "animation_length": 2,
+      "bones": {
+        "corpo": {
+          "rotation": [
+            6,
+            -14,
+            0
+          ],
+          "position": [
+            0,
+            "-2.6 + math.sin(q.anim_time * 180) * 0.3",
+            0
+          ]
+        },
+        "cabeca": {
+          "rotation": [
+            2,
+            26,
+            0
+          ]
+        },
+        "penacho": {
+          "rotation": [
+            "math.sin(q.anim_time * 180 - 60) * 3",
+            0,
+            0
+          ]
+        },
+        "braco_e": {
+          "rotation": [
+            0,
+            98,
+            "6 + math.sin(q.anim_time * 180) * 2"
+          ]
+        },
+        "antebraco_e": {
+          "rotation": [
+            0,
+            -18,
+            0
+          ]
+        },
+        "mao_e": {
+          "rotation": [
+            0,
+            0,
+            -10
+          ]
+        },
+        "braco_d": {
+          "rotation": [
+            0,
+            40,
+            -66
+          ]
+        },
+        "antebraco_d": {
+          "rotation": [
+            0,
+            -10,
+            0
+          ]
+        },
+        "coxa_d": {
+          "rotation": [
+            -22,
+            0,
+            16
+          ]
+        },
+        "canela_d": {
+          "rotation": [
+            22,
+            0,
+            -10
+          ]
+        },
+        "coxa_e": {
+          "rotation": [
+            20,
+            0,
+            -18
+          ]
+        },
+        "canela_e": {
+          "rotation": [
+            -8,
+            0,
+            12
+          ]
+        },
+        "cauda": {
+          "rotation": [
+            0,
+            "math.sin(q.anim_time * 180 - 40) * 6",
+            0
+          ]
+        },
+        "laminas_e": {
+          "rotation": [
+            0,
+            0,
+            38
+          ]
+        },
+        "pe_d": {
+          "rotation": [
+            0,
+            0,
+            -6
+          ]
+        },
+        "pe_e": {
+          "rotation": [
+            -12,
+            0,
+            6
+          ]
+        },
+        "cocorion": {
+          "position": [
+            0,
+            -1,
+            0
+          ]
+        },
+        "crista_p1_1": {
+          "rotation": [
+            "math.sin(q.anim_time * 180 - 100) * 6",
+            0,
+            0
+          ]
+        },
+        "palpebras": {
+          "position": [
+            0,
+            0,
+            "math.clamp((0.1 - math.abs(query.anim_time - 1.7)) * 100, 0, 1) * -0.6"
+          ]
+        },
+        "mandibula": {
+          "rotation": [
+            "math.max(0, math.sin(q.anim_time * 180)) * 8",
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "animation.cocorion.dor": {
+      "animation_length": 0.5,
+      "bones": {
+        "corpo": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.15": [
+              -12,
+              0,
+              0
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "cabeca": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.15": [
+              -18,
+              0,
+              0
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "braco_d": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              -78
+            ],
+            "0.15": [
+              0,
+              0,
+              -60
+            ],
+            "0.5": [
+              0,
+              0,
+              -78
+            ]
+          }
+        },
+        "braco_e": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              78
+            ],
+            "0.15": [
+              0,
+              0,
+              60
+            ],
+            "0.5": [
+              0,
+              0,
+              78
+            ]
+          }
+        },
+        "palpebras": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.05": [
+              0,
+              0,
+              -0.6
+            ],
+            "0.4": [
+              0,
+              0,
+              -0.6
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "mandibula": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.15": [
+              25,
+              0,
+              0
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    }
+  }
+}

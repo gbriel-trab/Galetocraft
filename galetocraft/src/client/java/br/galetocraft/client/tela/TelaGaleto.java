@@ -1,0 +1,345 @@
+package br.galetocraft.client.tela;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+import br.galetocraft.captura.EquipeTreinador;
+import br.galetocraft.dados.Atributo;
+import br.galetocraft.dados.DadosGaletocraft;
+import br.galetocraft.dados.Elemento;
+import br.galetocraft.dados.Especie;
+import br.galetocraft.dados.Golpe;
+import br.galetocraft.dados.Nomes;
+import br.galetocraft.dados.Regras;
+import br.galetocraft.galo.Individuo;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.FormattedCharSequence;
+
+/**
+ * Ficha completa de um galeto capturado, como uma página dupla do livro antigo do Galetário (pedido do dono,
+ * 21/11): à esquerda a prancha com o modelo 3D de frente, nome, elementos, sexo, passiva, peso e ala; à direita,
+ * escritos a tinta, nível e XP, os 6 atributos (com SG = Sangue e TP = Têmpera) e os golpes que ele leva para a Rinha
+ * (fita "Golpes" abre a escolha).
+ * Esc ou a fita "Voltar" voltam para a tela de onde veio (Galetário ou Bando).
+ */
+public class TelaGaleto extends TelaBase {
+	private static final int TINTA = LivroAntigo.TINTA, TINTA_SUAVE = LivroAntigo.TINTA_SUAVE, VERMELHA = LivroAntigo.TINTA_VERMELHA,
+			SEPIA = LivroAntigo.SEPIA, PERGAMINHO = LivroAntigo.PERGAMINHO;
+	/** Sangue em tinta vermelha; Têmpera em tinta bronze. */
+	private static final int COR_SANGUE = 0xFFA82018, COR_TEMPERA = 0xFF8A5A18;
+	/** Referência das barras de atributo (o maior atributo-base de Mítico/Lendário ×1,5 fica perto disto). */
+	private static final double ATRIBUTO_REF = 300.0;
+
+	private final Screen pai;
+	private final EquipeTreinador.Guardado galeto;
+	private int[] fitaVoltar, fitaGolpes;
+	/** Arrastar o modelo 3D gira o galeto. */
+	private final GiroModelo giro = new GiroModelo();
+
+	public TelaGaleto(Screen pai, EquipeTreinador.Guardado galeto) {
+		super(Component.literal("Galeto"));
+		this.pai = pai;
+		this.galeto = galeto;
+	}
+
+	@Override
+	public void onClose() {
+		if (minecraft != null)
+			minecraft.setScreen(pai);
+	}
+
+	/** Cor do elemento escurecida como tinta, para ler bem no pergaminho. */
+	private static int tinta(Elemento e) {
+		return e == null || e == Elemento.NEUTRO ? TINTA_SUAVE : LivroAntigo.misturar(0xFF000000 | e.cor, TINTA, 0.35);
+	}
+
+	private static String spriteElemento(Elemento e) {
+		return switch (e) {
+			case FOGO -> "fogo";
+			case AGUA -> "agua";
+			case PLANTA -> "planta";
+			case TERRA -> "terra";
+			case AR -> "ar";
+			case ELETRICO -> "eletrico";
+			default -> null;
+		};
+	}
+
+	private static String nomeAtributo(Atributo a) {
+		return switch (a) {
+			case HP -> Nomes.VIGOR;
+			case ATAQUE_FISICO -> "Ataque Físico";
+			case ATAQUE_MAGICO -> "Ataque Mágico";
+			case DEFESA_FISICA -> "Defesa Física";
+			case DEFESA_MAGICA -> "Defesa Mágica";
+			case VELOCIDADE -> Nomes.AGILIDADE;
+		};
+	}
+
+	private static String categoria(String c) {
+		if (c == null)
+			return "Suporte";
+		return Character.toUpperCase(c.charAt(0)) + c.substring(1);
+	}
+
+	@Override
+	public void render(GuiGraphics g, int mx, int my, float tick) {
+		super.render(g, mx, my, tick);
+		final DadosGaletocraft d = DadosGaletocraft.get();
+		final EquipeTreinador.Guardado galeto = atual();
+		final Especie esp = d.especie(galeto.especie());
+		final Individuo ind = galeto.individuo();
+		final LivroAntigo.Paginas lv = LivroAntigo.desenhar(g, font, width, height, "Galetário");
+
+		// fita "Voltar" no topo
+		final String voltar = "‹ Voltar";
+		final int fw = font.width(voltar) + 12, fx = lv.pd() - 6 - fw;
+		final boolean sobreVoltar = mx >= fx && mx < fx + fw && my >= lv.y() + 2 && my < lv.y() + 22;
+		LivroAntigo.fita(g, font, fx, lv.y() + 2, fw, sobreVoltar ? 17 : 15, LivroAntigo.FITA_VERMELHA, voltar, sobreVoltar);
+		fitaVoltar = new int[] { fx, lv.y() + 2, fw, 20 };
+		// fita "Golpes": escolher o que ele leva para a Rinha
+		final String txtGolpes = "Golpes";
+		final int gw = font.width(txtGolpes) + 12, gx = fx - 4 - gw;
+		final boolean sobreGolpes = mx >= gx && mx < gx + gw && my >= lv.y() + 2 && my < lv.y() + 22;
+		LivroAntigo.fita(g, font, gx, lv.y() + 2, gw, sobreGolpes ? 17 : 15, LivroAntigo.FITA_VERDE, txtGolpes, sobreGolpes);
+		fitaGolpes = new int[] { gx, lv.y() + 2, gw, 20 };
+
+		if (esp == null) {
+			g.drawString(font, "Espécie desconhecida: " + galeto.especie(), lv.pe() + 8, lv.py() + 8, TINTA, false);
+			return;
+		}
+		final List<FormattedCharSequence> dica = new ArrayList<>();
+		paginaEsquerda(g, esp, ind, lv.pe() + 8, lv.py() + 7, lv.meio() - lv.pe() - 16, lv.ph() - 22, mx, my, dica);
+		paginaDireita(g, d, esp, ind, lv.meio() + 8, lv.py() + 7, lv.pd() - lv.meio() - 16, lv.ph() - 22, mx, my, dica);
+		final String pag = String.format("%03d", esp.numero());
+		LivroAntigo.numeroPagina(g, font, (lv.pe() + lv.meio()) / 2, lv.py() + lv.ph() - 11, "Nº " + pag);
+		LivroAntigo.numeroPagina(g, font, (lv.meio() + lv.pd()) / 2, lv.py() + lv.ph() - 11, esp.nome());
+		if (!dica.isEmpty())
+			g.setTooltipForNextFrame(font, dica, mx, my, Terreiro.DICA);
+	}
+
+	// ---------------------------------------------------------------- página da esquerda: a prancha
+
+	private void paginaEsquerda(GuiGraphics g, Especie esp, Individuo ind, int x, int y, int w, int h, int mx, int my,
+			List<FormattedCharSequence> dica) {
+		// cabeçalho: número e raridade
+		g.drawString(font, "Nº " + String.format("%03d", esp.numero()), x, y, VERMELHA, false);
+		final String raridade = Nomes.raridade(esp.raridade());
+		g.drawString(font, raridade, x + w - font.width(raridade), y, TINTA_SUAVE, false);
+
+		// nome em letra grande (escala inteira, nítida)
+		final int escNome = font.width(esp.nome()) * 2 <= w ? 2 : 1;
+		g.pose().pushMatrix();
+		g.pose().translate(x, y + 12);
+		g.pose().scale(escNome, escNome);
+		g.drawString(font, esp.nome(), 0, 0, TINTA, false);
+		g.pose().popMatrix();
+
+		// elementos com ícone
+		int ex = x, ey = y + 12 + 9 * escNome + 4;
+		for (Elemento e : esp.elementos()) {
+			final String sp = spriteElemento(e);
+			if (sp != null) {
+				g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite(sp), ex, ey - 2, 12, 12);
+				ex += 14;
+			}
+			g.drawString(font, e.nome, ex, ey, tinta(e), false);
+			ex += font.width(e.nome) + 8;
+		}
+
+		// rodapé da página: passiva, peso e ala
+		final String peso = String.format(Locale.ROOT, "%.1f kg", esp.pesoKg()).replace('.', ',');
+		final String alas = esp.alaPrincipal() == null ? "" : esp.alaPrincipal() + (esp.alaSecundaria() == null ? "" : " / " + esp.alaSecundaria());
+		final int yRodape = y + h - 10;
+		g.drawString(font, peso, x, yRodape, TINTA_SUAVE, false);
+		g.drawString(font, alas, x + w - font.width(alas), yRodape, TINTA_SUAVE, false);
+		if (mx >= x && mx < x + w && my >= yRodape - 1 && my < yRodape + 9)
+			dica.addAll(font.split(Component.literal("Peso natural e ala da Galeria (a ala decide com quem ele pode cruzar)."), 200));
+
+		final List<FormattedCharSequence> passiva = font.split(Component.literal("◆ " + (esp.passiva() == null ? "-" : esp.passiva())), w);
+		final int yPassiva = yRodape - 6 - passiva.size() * 10;
+		int ly = yPassiva;
+		for (FormattedCharSequence l : passiva) {
+			g.drawString(font, l, x, ly, VERMELHA, false);
+			ly += 10;
+		}
+		if (mx >= x && mx < x + w && my >= yPassiva - 1 && my < ly && esp.passivaDescricao() != null) {
+			dica.addAll(font.split(Component.literal("◆ " + esp.passiva()), 200));
+			dica.addAll(font.split(Component.literal(Nomes.texto(esp.passivaDescricao())), 200));
+		}
+
+		// prancha com o modelo 3D de frente; o sexo fica no canto de dentro da prancha
+		final int topo = ey + 13, base = yPassiva - 5;
+		LivroAntigo.prancha(g, x, topo, w, base - topo, TINTA_SUAVE);
+		final int x1 = x + 3, y1 = topo + 3, x2 = x + w - 3, y2 = base - 3;
+		giro.desenhar(g, font, esp.id(), x1, y1, x2, y2, 0.94f, mx, my, dica, TINTA_SUAVE);
+		final boolean macho = ind.sexo() == Individuo.Sexo.MACHO;
+		g.drawString(font, macho ? "♂ Macho" : "♀ Fêmea", x + 6, topo + 5, macho ? LivroAntigo.TINTA_AZUL : LivroAntigo.TINTA_ROSA, false);
+	}
+
+
+	// ---------------------------------------------------------------- página da direita: a tinta
+
+	private void paginaDireita(GuiGraphics g, DadosGaletocraft d, Especie esp, Individuo ind, int x, int y, int w, int h, int mx, int my,
+			List<FormattedCharSequence> dica) {
+		// nível e XP
+		final int nivel = ind.nivel();
+		g.drawString(font, "Nível " + nivel, x, y, TINTA, false);
+		final String xpTxt;
+		double fracao = 1.0;
+		if (nivel >= Regras.NIVEL_MAXIMO) {
+			xpTxt = "XP máxima";
+		} else {
+			final long ini = d.xpTotal(nivel), fim = d.xpTotal(nivel + 1);
+			fracao = (ind.xp() - ini) / (double) Math.max(1, fim - ini);
+			xpTxt = "XP " + (ind.xp() - ini) + " / " + (fim - ini);
+		}
+		g.drawString(font, xpTxt, x + w - font.width(xpTxt), y, TINTA_SUAVE, false);
+		barraTinta(g, x, y + 11, w, 4, fracao, LivroAntigo.TINTA_VERDE);
+		int ly = y + 20;
+		LivroAntigo.ornamento(g, x, ly, w);
+		ly += 5;
+
+		// atributos: sigla, valor, barra a tinta, Sangue e Têmpera
+		final int colSg = x + w - 22, colTp = x + w;
+		g.drawString(font, "Atributos", x, ly, VERMELHA, false);
+		g.drawString(font, Individuo.SIGLA_SANGUE, colSg - font.width(Individuo.SIGLA_SANGUE), ly, COR_SANGUE, false);
+		g.drawString(font, Individuo.SIGLA_TEMPERA, colTp - font.width(Individuo.SIGLA_TEMPERA), ly, COR_TEMPERA, false);
+		final int topoAtr = ly;
+		ly += 11;
+		for (Atributo a : Atributo.values()) {
+			final int valor = ind.atributo(esp, a);
+			g.drawString(font, a.sigla, x, ly, TINTA, false);
+			final String v = String.valueOf(valor);
+			g.drawString(font, v, x + 44 - font.width(v), ly, TINTA, false);
+			barraTinta(g, x + 48, ly + 2, colSg - 26 - (x + 48), 4, valor / ATRIBUTO_REF,
+					a == Atributo.HP ? LivroAntigo.TINTA_VERDE : 0xFFA0521A);
+			final String sg = String.valueOf(ind.sangue(a)), tp = String.valueOf(ind.tempera(a));
+			g.drawString(font, sg, colSg - font.width(sg), ly, TINTA_SUAVE, false);
+			g.drawString(font, tp, colTp - font.width(tp), ly, TINTA_SUAVE, false);
+			if (my >= ly - 1 && my < ly + 10 && mx >= x && mx < colSg - 24)
+				dica.addAll(font.split(Component.literal(nomeAtributo(a) + ": " + valor), 200));
+			ly += 10;
+		}
+		if (my >= topoAtr && my < ly) {
+			if (mx >= colSg - 20 && mx < colSg + 2) {
+				dica.addAll(font.split(Component.literal("Sangue (" + Individuo.SIGLA_SANGUE + ")").withColor(0xE5534B), 200));
+				dica.addAll(font.split(Component.literal("Genética da linhagem. Vem dos pais, vai de 1 a 40 e passa para os filhotes."), 200));
+			} else if (mx >= colTp - 20 && mx < colTp + 2) {
+				dica.addAll(font.split(Component.literal("Têmpera (" + Individuo.SIGLA_TEMPERA + ")").withColor(0xD9A05B), 200));
+				dica.addAll(font.split(Component.literal("Ganha com treino e Rinhas, como aço temperado no fogo."), 200));
+			}
+		}
+		ly += 3;
+
+		// golpes que ele leva para a Rinha, um por linha: filete na cor do elemento, nome a tinta e o custo à direita
+		g.drawString(font, "Leva para a Rinha", x, ly, VERMELHA, false);
+		final String trocar = "trocar ›";
+		final int tw = font.width(trocar), tx = x + w - tw;
+		final boolean sobreTrocar = mx >= tx - 2 && mx < x + w && my >= ly - 1 && my < ly + 9;
+		g.drawString(font, trocar, tx, ly, sobreTrocar ? VERMELHA : LivroAntigo.TINTA_VERDE, false);
+		fitaTrocar = new int[] { tx - 2, ly - 1, tw + 2, 10 };
+		ly += 10;
+		final List<Golpe> daGrade = br.galetocraft.dados.Aprendizado.get().equipados(esp.numero(), ind.nivel(), ind.golpesEscolhidos(),
+				ind.golpesDeMestre());
+		final List<Golpe> golpes = !daGrade.isEmpty() ? daGrade : d.golpes(esp.numero()).stream().filter(Golpe::original).toList();
+		final int qw = w, qh = 12;
+		for (int i = 0; i < golpes.size(); i++) {
+			final Golpe gp = golpes.get(i);
+			final int qx = x, qy = ly + i * (qh + 1);
+			if (qy + qh > y + h)
+				break;
+			final boolean sobre = mx >= qx && mx < qx + qw && my >= qy && my < qy + qh;
+			final int c = tinta(gp.elemento());
+			g.fill(qx, qy, qx + qw, qy + qh, sobre ? 0x38A0783C : 0x1CA0783C);
+			g.renderOutline(qx, qy, qw, qh, sobre ? c : LivroAntigo.misturar(PERGAMINHO, c, 0.5));
+			g.fill(qx + 1, qy + 1, qx + 3, qy + qh - 1, c);
+			g.drawString(font, gp.nome(), qx + 6, qy + 2, c, false);
+			final String custo = gp.energia() == null || gp.energia() == 0 ? "—" : gp.energia() + " " + Nomes.SIGLA_FOLEGO;
+			g.drawString(font, custo, qx + qw - 4 - font.width(custo), qy + 2, TINTA_SUAVE, false);
+			if (sobre) {
+				dica.addAll(font.split(Component.literal(gp.nome()).withColor(gp.elemento() == null || gp.elemento() == Elemento.NEUTRO
+						? 0xFFF4E0 : gp.elemento().cor), 200));
+				final String sub = (gp.causaDano() ? categoria(gp.categoria()) + " · poder " + gp.poder() : categoria(gp.categoria()))
+						+ (gp.energia() == null ? "" : " · " + gp.energia() + " " + Nomes.SIGLA_FOLEGO);
+				dica.addAll(font.split(Component.literal(sub).withColor(0xDCC3A0), 200));
+				if (gp.descricao() != null)
+					dica.addAll(font.split(Component.literal(Nomes.texto(gp.descricao())), 200));
+			}
+		}
+	}
+
+	/** Barra fina desenhada a tinta: trilho em sépia e preenchimento na cor da tinta. */
+	private static void barraTinta(GuiGraphics g, int x, int y, int w, int h, double fracao, int cor) {
+		g.fill(x, y, x + w, y + h, 0x30A0783C);
+		g.renderOutline(x, y, w, h, LivroAntigo.misturar(PERGAMINHO, SEPIA, 0.6));
+		final int f = (int) Math.round((w - 2) * Math.max(0, Math.min(1, fracao)));
+		if (f > 0)
+			g.fill(x + 1, y + 1, x + 1 + f, y + h - 1, cor);
+	}
+
+	@Override
+	public boolean mouseClicked(MouseButtonEvent evento, boolean duplo) {
+		if (giro.clicar(evento.x(), evento.y()))
+			return true;
+		if (dentro(fitaGolpes, evento) || dentro(fitaTrocar, evento)) {
+			if (minecraft != null)
+				minecraft.setScreen(new TelaGolpes(this, atual()));
+			return true;
+		}
+		if (fitaVoltar != null && evento.x() >= fitaVoltar[0] && evento.x() < fitaVoltar[0] + fitaVoltar[2]
+				&& evento.y() >= fitaVoltar[1] && evento.y() < fitaVoltar[1] + fitaVoltar[3]) {
+			onClose();
+			return true;
+		}
+		return super.mouseClicked(evento, duplo);
+	}
+
+	@Override
+	public boolean mouseDragged(MouseButtonEvent evento, double dx, double dy) {
+		return giro.arrastar(dx, dy) || super.mouseDragged(evento, dx, dy);
+	}
+
+	@Override
+	public boolean mouseReleased(MouseButtonEvent evento) {
+		return giro.soltar() || super.mouseReleased(evento);
+	}
+
+	private int[] fitaTrocar;
+
+	private static boolean dentro(int[] r, MouseButtonEvent e) {
+		return r != null && e.x() >= r[0] && e.x() < r[0] + r[2] && e.y() >= r[1] && e.y() < r[1] + r[3];
+	}
+
+	/** O galeto como está agora na equipe sincronizada (depois de trocar golpes ou subir de nível). */
+	private EquipeTreinador.Guardado atual() {
+		if (minecraft != null && minecraft.player != null) {
+			final EquipeTreinador eq = minecraft.player.getAttachedOrElse(EquipeTreinador.TIPO, EquipeTreinador.VAZIA);
+			for (EquipeTreinador.Guardado g : eq.equipe())
+				if (g.id().equals(galeto.id()))
+					return g;
+			for (EquipeTreinador.Guardado g : eq.reservas())
+				if (g.id().equals(galeto.id()))
+					return g;
+		}
+		return galeto;
+	}
+
+	/** Para o teste automático: abre a tela de golpes deste galeto. */
+	public TelaGolpes abrirGolpes() {
+		final TelaGolpes t = new TelaGolpes(this, atual());
+		if (minecraft != null)
+			minecraft.setScreen(t);
+		return t;
+	}
+
+	/** Para o teste automático: gira o modelo (graus). */
+	public void girar(float graus, float inclinacao) {
+		giro.definir(graus, inclinacao);
+	}
+}

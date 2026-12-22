@@ -16,11 +16,16 @@ O acervo documental de 17/11/2026 está na seção [Releases](/gbriel-trab/Galet
 
 A única base documental vigente é `Galetocraft/Base_Atual/Galetocraft.sqlite`. Consulte `current_*` e `v_current_*`; a tabela `species` é legada. Betas, ramos R, propostas e ensaios são evidências históricas, mesmo quando o nome original contém 'oficial'. Em conflitos, prevalecem a camada vigente e as decisões posteriores comprovadas.
 
-O banco exportado passou em `PRAGMA integrity_check` e contém 23 espécies, 690 vínculos de golpes e 21 artes. SHA-256: `9dd2253deabb2732cb8815a6cb7a50944bca29a57cb0bf421cf1d48e89e5aa3c`.
+O banco exportado passou em `PRAGMA integrity_check` e contém 23 espécies, 690 vínculos de golpes e 21 artes (o Wukocó, #024, ainda não está nele). SHA-256: `9dd2253deabb2732cb8815a6cb7a50944bca29a57cb0bf421cf1d48e89e5aa3c`.
 
 ## Implementação e atualização
 
-A pasta `galetocraft` tem o mod; `ferramentas/animacao` gera e revisa as animações; `docs/animacao` tem os estudos de animação e de efeitos elementais (padrão Cobblemon) e o contrato de rig que os modelos 3D seguem. Os modelos antigos e o `benchmark` foram retirados em dezembro de 2026 e continuam no histórico do git. No mod estão as espécies #001 a #006 (Pirococó, Cocórrego, Esporocó, Cocórak, Cocórion e Cocórvolt), modelos do GPT Astra adaptados com `ferramentas/animacao/adaptar_entrega.py`. A publicação documental não comprova que todas as regras já estejam implementadas ou testadas no Minecraft.
+No mod (`galetocraft`) estão as **24 espécies**, do Pirococó (#001) ao Wukocó (#024), com os modelos da coleção oficial em [`modelos/aprovados`](modelos/aprovados/README.md). Os arquivos aprovados entram no jogo sem nenhuma mudança:
+
+- `python ferramentas/integrar_aprovados.py` copia modelo, textura, brilho e animações e gera, à parte, os clipes que faltam para a vida no mundo (`<id>_vida.animation.json`). Com `--conferir`, só compara o mod com a coleção.
+- `python ferramentas/completar_dados.py` completa a ficha, os golpes, os habitats e o aprendizado das espécies #019 a #024, que o banco ainda não traz por inteiro. Rode depois de `exportar_dados_jogo.py`.
+
+`JOGABILIDADE.md` conta as regras do jogo e o que ainda é provisório; `docs/animacao` tem os estudos de animação e o contrato de rig dos modelos 3D. As pastas `modelos`, `ferramentas` e `benchmark` foram preservadas. A publicação documental não comprova que todas as regras do banco já estejam implementadas no Minecraft.
 
 Este envio é uma fotografia dos arquivos identificados e acessíveis em 17/11/2026. Não configura sincronização automática. Não inclui conversas não exportadas nem anexos cuja relação com o projeto não pôde ser identificada. Para atualizar dados, siga `LEIA_ME_Base_Unica.md`, preserve a identidade da base e registre fonte, revisão e validações.
 

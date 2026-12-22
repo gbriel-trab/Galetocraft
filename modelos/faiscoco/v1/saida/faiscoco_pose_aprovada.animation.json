@@ -1,0 +1,67 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.faiscoco.idle": {
+      "loop": true,
+      "animation_length": 2.0,
+      "bones": {
+        "corpo": {
+          "rotation": [
+            2,
+            0.0,
+            -0.0
+          ]
+        },
+        "peito": {
+          "rotation": [
+            6.0,
+            0.0,
+            -0.0
+          ]
+        },
+        "cabeca": {
+          "rotation": [
+            -10.0,
+            0.0,
+            -0.0
+          ]
+        },
+        "coxa_e": {
+          "rotation": [
+            -3,
+            0,
+            -2
+          ]
+        },
+        "coxa_d": {
+          "rotation": [
+            -3,
+            0,
+            2
+          ]
+        },
+        "pe_e": {
+          "rotation": [
+            0,
+            0,
+            2
+          ]
+        },
+        "pe_d": {
+          "rotation": [
+            0,
+            0,
+            -2
+          ]
+        },
+        "cauda": {
+          "rotation": [
+            4,
+            0.0,
+            -0.0
+          ]
+        }
+      }
+    }
+  }
+}

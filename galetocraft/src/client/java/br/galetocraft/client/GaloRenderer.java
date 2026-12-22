@@ -8,6 +8,9 @@ import br.galetocraft.entidade.GaloEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
 import software.bernie.geckolib.animatable.GeoAnimatable;
@@ -36,7 +39,7 @@ import software.bernie.geckolib.renderer.base.RenderPassInfo;
  * <p>
  * Olhar: depois das animações, a cabeça e o pescoço giram na direção em que o galo olha (como o {@code q.look} do
  * Cobblemon): 65% na cabeça e 35% no pescoço, até 60° para os lados, 40° para cima e 50° para baixo. Dormindo ou
- * desmaiado, não olha. O corpo não tomba de lado ao morrer: a animação faint faz a queda.
+ * desmaiado, não olha. O corpo não tomba de lado ao morrer: a animação de desmaio faz a queda.
  * <p>
  * LOD (nível de detalhe): o modelo pode separar as peças miúdas em ossos '_lod1', '_lod2' e '_lod3'. De longe elas
  * viram 1 ou 2 pixels, então são escondidas: nível 1 a partir de 16 blocos, 2 a partir de 32, 3 a partir de 48.
@@ -64,10 +67,38 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 	 * @param sombra      raio da sombra no chão
 	 */
 	public GaloRenderer(EntityRendererProvider.Context contexto, String especie, float alturaCaixa, float sombra) {
-		super(contexto, new DefaultedEntityGeoModel<>(GaletocraftMod.id(especie)));
+		super(contexto, new Modelo<>(especie));
 		withRenderLayer(BrilhoParcialGeoLayer::new);
 		this.alturaCaixa = alturaCaixa;
 		this.shadowRadius = sombra;
+	}
+
+	/**
+	 * Modelo da espécie com dois arquivos de animação: os clipes aprovados em &lt;id&gt;.animation.json e os complementos
+	 * (dormir, piscar, desmaio, manias...) em &lt;id&gt;_vida.animation.json, procurados quando o clipe não está no primeiro.
+	 */
+	private static final class Modelo<T extends GeoAnimatable> extends DefaultedEntityGeoModel<T> {
+		private final Identifier[] complementos;
+
+		Modelo(String especie) {
+			super(GaletocraftMod.id(especie));
+			this.complementos = new Identifier[] {buildFormattedAnimationPath(GaletocraftMod.id(especie + "_vida"))};
+		}
+
+		@Override
+		public Identifier[] getAnimationResourceFallbacks(T animavel) {
+			return this.complementos;
+		}
+	}
+
+	/**
+	 * Só a frente de cada face é desenhada. Os modelos aprovados têm penas e placas finas, com a face da frente e a de
+	 * trás quase no mesmo lugar: desenhando as duas (o padrão do GeckoLib), elas disputam a mesma profundidade e aparecem
+	 * riscos piscando. As faces do outro lado existem no modelo, então nada fica furado.
+	 */
+	@Override
+	public RenderType getRenderType(LivingEntityRenderState estado, Identifier textura) {
+		return RenderTypes.entityCutout(textura);
 	}
 
 	@Override
@@ -133,10 +164,10 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 
 	@Override
 	public void addRenderData(T animavel, Void nada, LivingEntityRenderState estado, float partialTick) {
-		estado.addGeckolibData(DORMINDO, animavel instanceof GaloEntity galo && galo.isDormindo());
+		estado.addGeckolibData(DORMINDO, animavel instanceof GaloEntity galo && (galo.isDormindo() || galo.isDesmaiado()));
 	}
 
-	/** O desmaio é animado (faint): sem o giro de 90° da morte vanilla. */
+	/** O desmaio é animado: sem o giro de 90° da morte vanilla. */
 	@Override
 	protected float getDeathMaxRotation(GeoRenderState estado) {
 		return 0;

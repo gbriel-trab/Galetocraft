@@ -1,0 +1,1623 @@
+package br.galetocraft.client.tela;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+
+import br.galetocraft.GaletocraftMod;
+import br.galetocraft.dados.Elemento;
+import br.galetocraft.dados.Nomes;
+import br.galetocraft.rinha.RedeRinha;
+import br.galetocraft.rinha.Regiao;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+
+import static br.galetocraft.client.tela.RinhaSilhueta.*;
+
+/**
+ * Interface da Rinha, versão moderna e amigável (adaptada da referência do dono:
+ * modelos/referencias_jogo/interface_rinha_dono.png). Desenhada por cima do mundo; o treinador fica parado.
+ * <ul>
+ * <li>cartões "SEU GALETO" e "ADVERSÁRIO": retrato, nome, nível, elementos, passiva, estado, HP/EN/EXP animados
+ * e a equipe;</li>
+ * <li>RINHA / GALETOS / ITENS / FUGIR em botões grandes com explicação curta (atalhos 1–4);</li>
+ * <li>caixa de mensagens com texto aparecendo aos poucos; passar o mouse num golpe mostra a descrição;</li>
+ * <li>Mira anatômica (Guarda e Pena de Ritmo) e o botão Detalhes (D), com a ficha completa e "Como jogar".</li>
+ * </ul>
+ */
+public class TelaRinha extends TelaBase {
+	/** O livro de Detalhes (tecla D), em RinhaDetalhes.java. */
+	private final RinhaDetalhes detalhes = new RinhaDetalhes(this);
+
+	net.minecraft.client.gui.Font fonte() {
+		return font;
+	}
+
+	// paleta "Terreiro": madeira do galinheiro, creme de casca de ovo, dourado do bico, vermelho da crista,
+	// rubi da Pena de Captura e verde do capim
+	static final int PAINEL = 0xE82B1B13, PAINEL_2 = 0xF03A2518, PAINEL_SOBRE = 0xF0563721, BORDA = 0x55F3D6A4,
+			DESTAQUE = 0xFFFFC23D, TEXTO = 0xFFFFF4E0, SUAVE = 0xFFDCC3A0, APAGADO = 0xFF85705C, SOMBRA = 0x70000000;
+	static final int VERMELHO = 0xFFE8413A, AMARELO = 0xFFF2C14E, ROXO = 0xFFE0115F, VERDE = 0xFF7BCB45;
+	/** Energia: laranja de milho (o dourado fica para os destaques). */
+	static final int ENERGIA = 0xFFFF9F2E;
+	/** Brilho quente no alto dos cartões. */
+	static final int BRILHO = 0x30FFE8C8;
+	private static final int[] CORES_ACOES = { VERMELHO, AMARELO, ROXO, VERDE };
+
+	JsonObject estado;
+	private String menu = "principal";
+	/** Cartão de boas-vindas da primeira Rinha (aparece uma vez; lembrado em config/galetocraft_boas_vindas.txt). */
+	private boolean boasVindas = !jaViuBoasVindas();
+	String aba; // null = sem a janela de Detalhes; "meu", "adv" ou "ajuda"
+	/** Pena de Ritmo nesta rodada: 0 = não usar, 1 = no ataque (+12%), 2 = na Guarda (+15 EN se acertar). */
+	private int penaModo;
+	/** Guarda escolhida (−1 = neutra) e região mirada; ficam escolhidas de um turno para o outro. */
+	private int guarda = -1, mira = Regiao.TRONCO.ordinal();
+	/** Golpe escolhido esperando a mira. */
+	private int golpeEscolhido = -1;
+	/** Golpe de troca (Maré de Retirada...) esperando a escolha de quem entra. */
+	private int golpeTroca = -1;
+	private int regiaoSobMouse = -1;
+	private boolean aguardando;
+	private int golpeSobMouse = -1;
+	/** Para o teste automático: mostra os detalhes deste golpe como se o mouse estivesse em cima. */
+	private int golpeForcado = -1;
+	int inicioAreasJanela;
+	final List<Area> areas = new ArrayList<>();
+
+	// layout em coluna à direita (calculado a cada quadro)
+	private int colX, colW, yAdv, hAdv = 50, yMeu, hMeu = 50, cartaoW, xMeu, xAdv;
+	/** HUD do Minecraft (itens, vida, fome) escondido durante a Rinha: o treinador fica invencível. */
+	private boolean hudGuardado, hudAntes;
+
+	// animação
+	private double hpMeuVisto = -1, hpAdvVisto = -1, rastroMeu = -1, rastroAdv = -1, enVisto = -1;
+	private String especieMeuVisto = "";
+	private int ultimoEvento;
+	private long inicioMensagem;
+	private String mensagemAtual = "";
+	private final List<Flutuante> flutuantes = new ArrayList<>();
+	private long tremerMeuAte, tremerAdvAte;
+
+	record Area(int x, int y, int w, int h, Runnable acao) {
+		boolean contem(double mx, double my) {
+			return mx >= x && mx < x + w && my >= y && my < y + h;
+		}
+	}
+
+	private record Flutuante(String texto, int cor, boolean meu, long inicio) {}
+
+	/** A Rinha abriu agora: faixa "VS" de apresentação (07/12). */
+	private final long abertura = System.currentTimeMillis();
+	/** Carimbo de impacto na tela, em estilo de cordel (xilogravura em duas cores). */
+	private String carimboTexto;
+	private int carimboCor, ultimoCarimbo;
+	private long carimboInicio;
+
+	/** Ganho da Torcida subindo da barra ("+15 golpe inédito"). */
+	private record FlutTorcida(String texto, int cor, long inicio) {}
+
+	private final List<FlutTorcida> flutTorcida = new ArrayList<>();
+	private int ultimoTorcida;
+	/** A torcida acabou de encher: a barra pisca forte por um instante. */
+	private long festaTorcida;
+	private boolean torcidaAcesaAntes;
+	/** A barra grande da Torcida cabe entre os dois cartões (senão fica no rodapé). */
+	private boolean torcidaNoTopo;
+
+	public TelaRinha(JsonObject estado) {
+		super(Component.literal("Rinha"));
+		atualizar(estado);
+	}
+
+	public void atualizar(JsonObject novo) {
+		final boolean eraReproduzindo = estado != null && estado.get("reproduzindo").getAsBoolean();
+		this.estado = novo;
+		final boolean reproduzindo = novo.get("reproduzindo").getAsBoolean();
+		if (!reproduzindo)
+			aguardando = false;
+		if (novo.get("trocaObrigatoria").getAsBoolean())
+			menu = "galetos";
+		else if (eraReproduzindo && !reproduzindo)
+			menu = "principal";
+		if (!reproduzindo)
+			penaModo = comMira() ? Math.min(penaModo, novo.get("penaRitmo").getAsInt() > 0 ? 2 : 0)
+					: torcidaAcesa() ? Math.min(penaModo, 1) : 0;
+		// número flutuante de dano/cura
+		if (novo.has("evento")) {
+			final JsonObject ev = novo.getAsJsonObject("evento");
+			final int id = ev.get("id").getAsInt();
+			if (id != ultimoEvento) {
+				ultimoEvento = id;
+				final boolean meu = "meu".equals(ev.get("lado").getAsString());
+				final boolean cura = "cura".equals(ev.get("tipo").getAsString());
+				// desde 07/12 o número sai de cima do galeto, no mundo (ArenaTerreiro); aqui fica o tremor do cartão
+				if (!cura) {
+					if (meu)
+						tremerMeuAte = System.currentTimeMillis() + 280;
+					else
+						tremerAdvAte = System.currentTimeMillis() + 280;
+				}
+			}
+		}
+		// carimbo de impacto ("SUPER EFICAZ!", "NOCAUTE!", "EMBALO!", "VITÓRIA!")
+		if (novo.has("impacto")) {
+			final JsonObject im = novo.getAsJsonObject("impacto");
+			final int id = im.get("id").getAsInt();
+			if (id > ultimoCarimbo) {
+				ultimoCarimbo = id;
+				carimboTexto = im.get("texto").getAsString();
+				carimboCor = im.get("cor").getAsInt();
+				carimboInicio = System.currentTimeMillis();
+			}
+		}
+		// Torcida: cada ganho sobe flutuando da barra ("+15 golpe inédito"); ao encher, a barra faz festa
+		if (novo.has("torcidaEventos")) {
+			long quando = System.currentTimeMillis();
+			for (JsonElement el : novo.getAsJsonArray("torcidaEventos")) {
+				final JsonObject ev = el.getAsJsonObject();
+				final int id = ev.get("id").getAsInt();
+				if (id <= ultimoTorcida)
+					continue;
+				ultimoTorcida = id;
+				final int pts = ev.get("pontos").getAsInt();
+				final boolean meu = ev.get("meu").getAsBoolean();
+				final String txt = (pts > 0 ? "+" : "−") + Math.abs(pts) + " " + ev.get("motivo").getAsString();
+				flutTorcida.add(new FlutTorcida(meu ? txt : "Mestre " + txt, pts < 0 ? APAGADO : meu ? 0xFFFFE07A : 0xFFFF8A7A, quando));
+				quando += 260;
+			}
+		}
+		if (novo.has("torcida")) {
+			final boolean acesa = novo.getAsJsonObject("torcida").get("acesa").getAsBoolean();
+			if (acesa && !torcidaAcesaAntes)
+				festaTorcida = System.currentTimeMillis();
+			torcidaAcesaAntes = acesa;
+		}
+		final JsonArray log = novo.getAsJsonArray("log");
+		final String ultima = log.isEmpty() ? "" : log.get(log.size() - 1).getAsString();
+		if (!ultima.equals(mensagemAtual)) {
+			mensagemAtual = ultima;
+			inicioMensagem = System.currentTimeMillis();
+		}
+	}
+
+	public JsonObject estado() {
+		return estado;
+	}
+
+	public boolean aguardando() {
+		return aguardando || estado.get("reproduzindo").getAsBoolean();
+	}
+
+	/** Envia a escolha do turno ao servidor (também usado pelo teste automático). */
+	public void enviar(String tipo, int indice) {
+		if (aguardando())
+			return;
+		aguardando = true;
+		ClientPlayNetworking.send(new RedeRinha.Acao(tipo, indice, penaModo, mira, guarda));
+		menu = "principal";
+		golpeEscolhido = -1;
+		golpeTroca = -1;
+		penaModo = 0;
+	}
+
+	/** Para o teste automático: abre a escolha de quem entra com um golpe de troca. */
+	public void prepararGolpeTroca(int golpe) {
+		golpeTroca = golpe;
+		menu = "galetos";
+	}
+
+	/** Golpe de troca: manda o golpe e, no campo da região, o aliado da reserva que entra (também usado pelo teste). */
+	public void enviarGolpeTroca(int golpe, int reserva) {
+		if (aguardando())
+			return;
+		aguardando = true;
+		ClientPlayNetworking.send(new RedeRinha.Acao("golpe", golpe, penaModo, reserva, guarda));
+		menu = "principal";
+		golpeEscolhido = -1;
+		golpeTroca = -1;
+		penaModo = 0;
+	}
+
+	/** Para o teste automático: abrir um submenu ou a janela de Detalhes ("meu", "adv", "ajuda" ou null). */
+	public void abrirMenu(String nome) {
+		this.menu = nome;
+	}
+
+	public void abrirDetalhes(String aba) {
+		this.aba = aba;
+	}
+
+	public void destacarGolpe(int i) {
+		this.golpeForcado = i;
+	}
+
+	/** Para o teste automático: liga o botão EMBALO (como clicar nele com a torcida cheia). */
+	public void ligarEmbalo() {
+		penaModo = 1;
+	}
+
+	/** Para o teste automático: escolher a guarda e a mira. */
+	public void definirGuardaEMira(int guarda, int mira) {
+		this.guarda = guarda;
+		this.mira = mira;
+	}
+
+	/** Para o teste automático: abrir a tela de mira para um golpe. */
+	public void escolherGolpe(int i) {
+		this.golpeEscolhido = i;
+		this.menu = "mira";
+	}
+
+	/** Para o teste automático: quantos golpes o galeto em campo tem equipados. */
+	public int quantosGolpes() {
+		return estado.getAsJsonArray("golpes").size();
+	}
+
+	@Override
+	protected void init() {
+		super.init();
+		if (!hudGuardado && minecraft != null) {
+			hudAntes = minecraft.options.hideGui;
+			minecraft.options.hideGui = true;
+			hudGuardado = true;
+		}
+	}
+
+	@Override
+	public void removed() {
+		if (hudGuardado && minecraft != null)
+			minecraft.options.hideGui = hudAntes;
+		hudGuardado = false;
+		super.removed();
+	}
+
+	@Override
+	public boolean shouldCloseOnEsc() {
+		return false;
+	}
+
+	@Override
+	public void renderBackground(GuiGraphics g, int mx, int my, float tick) {
+		// sem escurecer nem desfocar: a Rinha acontece no próprio mundo
+	}
+
+	// ================================================================== desenho básico
+
+	/** Retângulo com cantos arredondados (raio 2), sem sobrepor pixels (a transparência fica uniforme). */
+	private static void caixa(GuiGraphics g, int x, int y, int w, int h, int cor) {
+		if (w < 4 || h < 4) {
+			g.fill(x, y, x + w, y + h, cor);
+			return;
+		}
+		g.fill(x + 2, y, x + w - 2, y + 1, cor);
+		g.fill(x + 1, y + 1, x + w - 1, y + 2, cor);
+		g.fill(x, y + 2, x + w, y + h - 2, cor);
+		g.fill(x + 1, y + h - 2, x + w - 1, y + h - 1, cor);
+		g.fill(x + 2, y + h - 1, x + w - 2, y + h, cor);
+	}
+
+	private static void contorno(GuiGraphics g, int x, int y, int w, int h, int cor) {
+		g.fill(x + 2, y, x + w - 2, y + 1, cor);
+		g.fill(x + 2, y + h - 1, x + w - 2, y + h, cor);
+		g.fill(x, y + 2, x + 1, y + h - 2, cor);
+		g.fill(x + w - 1, y + 2, x + w, y + h - 2, cor);
+		g.fill(x + 1, y + 1, x + 2, y + 2, cor);
+		g.fill(x + w - 2, y + 1, x + w - 1, y + 2, cor);
+		g.fill(x + 1, y + h - 2, x + 2, y + h - 1, cor);
+		g.fill(x + w - 2, y + h - 2, x + w - 1, y + h - 1, cor);
+	}
+
+	/** Painéis da Rinha são tábuas de madeira com pregos (terreiro), como no Galetário o papel é pergaminho. */
+	private static void cartao(GuiGraphics g, int x, int y, int w, int h, int fundo, int borda) {
+		tabua(g, x, y, w, h, false);
+	}
+
+	static final Identifier TABUA = Identifier.fromNamespaceAndPath(GaletocraftMod.MOD_ID, "rinha/tabua"),
+			TABUA_VERMELHA = Identifier.fromNamespaceAndPath(GaletocraftMod.MOD_ID, "rinha/tabua_vermelha"),
+			PLACA = Identifier.fromNamespaceAndPath(GaletocraftMod.MOD_ID, "rinha/placa"),
+			PLACA_SOBRE = Identifier.fromNamespaceAndPath(GaletocraftMod.MOD_ID, "rinha/placa_sobre"),
+			PLACA_OFF = Identifier.fromNamespaceAndPath(GaletocraftMod.MOD_ID, "rinha/placa_off");
+
+	/** Tábua com sombra: natural (seu lado, painéis) ou pintada de vermelho (adversário). */
+	private static void tabua(GuiGraphics g, int x, int y, int w, int h, boolean vermelha) {
+		g.fill(x + 2, y + 3, x + w + 2, y + h + 3, 0x60000000);
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, vermelha ? TABUA_VERMELHA : TABUA, x, y, w, h);
+	}
+
+	private void texto(GuiGraphics g, String s, float x, float y, int cor, float escala) {
+		g.pose().pushMatrix();
+		g.pose().translate(x, y);
+		g.pose().scale(escala, escala);
+		g.drawString(font, s, 0, 0, cor, false);
+		g.pose().popMatrix();
+	}
+
+	private int larguraTexto(String s, float escala) {
+		return Math.round(font.width(s) * escala);
+	}
+
+	private static int comAlfa(int cor, int alfa) {
+		return (alfa << 24) | (cor & 0xFFFFFF);
+	}
+
+	static Elemento elemento(String nome) {
+		try {
+			return nome == null || nome.isEmpty() ? null : Elemento.valueOf(nome);
+		} catch (IllegalArgumentException e) {
+			return null;
+		}
+	}
+
+	static int corHp(double fracao) {
+		return fracao > 0.5 ? VERDE : fracao > 0.2 ? AMARELO : VERMELHO;
+	}
+
+	private List<FormattedCharSequence> quebrar(String s, int largura) {
+		return font.split(Component.literal(s), largura);
+	}
+
+	void dica(GuiGraphics g, int mx, int my, int x, int y, int w, int h, String... linhas) {
+		if (mx < x || mx >= x + w || my < y || my >= y + h)
+			return;
+		final List<FormattedCharSequence> l = new ArrayList<>();
+		for (String s : linhas)
+			l.addAll(quebrar(s, 180));
+		g.setTooltipForNextFrame(font, l, mx, my, Terreiro.DICA);
+	}
+
+	// ================================================================== quadro
+
+	@Override
+	public void render(GuiGraphics g, int mx, int my, float tick) {
+		super.render(g, mx, my, tick);
+		areas.clear();
+		colW = Math.min(200, (int) (width * 0.47));
+		colX = width - colW - 6;
+		// cartões nos cantos de cima: o seu à esquerda, o adversário à direita (bando no lado de dentro)
+		cartaoW = Math.min(158, (width - 52) / 2);
+		xMeu = 6;
+		xAdv = width - cartaoW - 6;
+		yAdv = yMeu = 13;
+		golpeSobMouse = -1;
+		regiaoSobMouse = -1;
+		final JsonObject meu = estado.getAsJsonObject("meu"), adv = estado.getAsJsonObject("adv");
+		animarBarras(meu, adv);
+
+		cartaoGaleto(g, meu, estado.getAsJsonArray("equipe"), false, mx, my);
+		cartaoGaleto(g, adv, estado.getAsJsonArray("equipeAdv"), true, mx, my);
+		// a Torcida no alto, entre os dois cartões, quando couber
+		final int vaoX = xMeu + cartaoW + 5, vaoW = xAdv - 5 - vaoX;
+		torcidaNoTopo = !comMira() && vaoW >= 84;
+		if (torcidaNoTopo)
+			painelTorcida(g, vaoX + Math.max(0, (vaoW - 128) / 2), yMeu, Math.min(128, vaoW), mx, my);
+		painelInferior(g, mx, my);
+		desenharFlutuantes(g);
+		carimboImpacto(g);
+		if (aba != null)
+			detalhes.janelaDetalhes(g, mx, my);
+		if (boasVindas && System.currentTimeMillis() - abertura > 1900)
+			cartaoBoasVindas(g, mx, my);
+		faixaVS(g);
+	}
+
+	/** Texto em letra inteira com contorno escuro (cordel): escala inteira para continuar nítido. */
+	private void textoImpresso(GuiGraphics g, String s, int x, int y, int cor, int sombra, int contorno, int escala) {
+		g.pose().pushMatrix();
+		g.pose().translate(x, y);
+		g.pose().scale(escala, escala);
+		for (int[] d : new int[][] { { -1, 0 }, { 1, 0 }, { 0, -1 }, { 0, 1 } })
+			g.drawString(font, s, d[0], d[1], contorno, false);
+		if (sombra != 0)
+			g.drawString(font, s, 1, 1, sombra, false);
+		g.drawString(font, s, 0, 0, cor, false);
+		g.pose().popMatrix();
+	}
+
+	/**
+	 * Faixa de apresentação "VS" na abertura da Rinha (como nos jogos de luta): uma faixa de cordel atravessa a tela, o
+	 * seu galeto entra pela esquerda e o adversário pela direita, com os retratos e os nomes; some em ~2 s.
+	 */
+	private void faixaVS(GuiGraphics g) {
+		final long t = System.currentTimeMillis() - abertura;
+		if (t > 1900 || estado == null || !estado.has("meu") || !estado.has("adv"))
+			return;
+		final float entra = Math.min(1f, t / 280f);
+		final float sai = t > 1550 ? Math.max(0f, 1 - (t - 1550) / 350f) : 1f;
+		final int alfa = (int) (240 * sai);
+		g.fill(0, 0, width, height, comAlfa(0xFF140A05, (int) (120 * sai)));
+		final int h = 80, y = height / 2 - h / 2 - 16, meio = width / 2;
+		final int desl = (int) ((1 - entra) * (meio + 20));
+		// a faixa: tinta escura do seu lado, vermelho-crista do lado do adversário, filetes creme duplos (capa de cordel)
+		g.fill(-desl, y, meio - desl, y + h, comAlfa(0xFF2B1B13, alfa));
+		g.fill(meio + desl, y, width + desl, y + h, comAlfa(0xFF6E1A14, alfa));
+		for (int k : new int[] { 2, 5, h - 6, h - 3 })
+			g.fill(0, y + k, width, y + k + 1, comAlfa(0xFFF0DFB6, alfa));
+		if (sai < 0.6f)
+			return;
+		final JsonObject meu = estado.getAsJsonObject("meu"), adv = estado.getAsJsonObject("adv");
+		final int r = h - 18, ry = y + 9;
+		final int xm = meio - 34 - r - desl, xa = meio + 34 + desl;
+		for (int[] q : new int[][] { { xm, 0 }, { xa, 1 } }) {
+			g.fill(q[0] - 2, ry - 2, q[0] + r + 2, ry + r + 2, 0xFFF0DFB6);
+			g.fill(q[0], ry, q[0] + r, ry + r, 0xFF1A0E07);
+		}
+		retrato(g, meu.get("especie").getAsString(), xm + 2, ry + 2, xm + r - 2, ry + r - 2, width + 400, ry + 10);
+		retrato(g, adv.get("especie").getAsString(), xa + 2, ry + 2, xa + r - 2, ry + r - 2, -400, ry + 10);
+		final String nm = meu.get("nome").getAsString(), na = adv.get("nome").getAsString();
+		textoImpresso(g, nm, xm - 8 - font.width(nm) * 2, y + h / 2 - 8, 0xFFF0DFB6, 0, 0xFF1A0E07, 2);
+		textoImpresso(g, na, xa + r + 8, y + h / 2 - 8, 0xFFF0DFB6, 0, 0xFF1A0E07, 2);
+		// "VS" no meio, em dourado com sombra vermelha deslocada (impressão em duas cores)
+		final int esc = t < 380 ? 5 : 4;
+		textoImpresso(g, "VS", meio - font.width("VS") * esc / 2, y + h / 2 - 4 * esc, 0xFFFFD54A, 0xFFB0281E, 0xFF1A0E07, esc);
+	}
+
+	/**
+	 * Carimbo de impacto ("SUPER EFICAZ!", "NOCAUTE!", "EMBALO!", "VITÓRIA!"): um papel creme carimbado torto sobre a
+	 * luta, com a palavra em tinta escura e a cor do momento deslocada por baixo (xilogravura de cordel em duas cores),
+	 * que entra grande, assenta e some em ~1 s.
+	 */
+	private void carimboImpacto(GuiGraphics g) {
+		if (carimboTexto == null)
+			return;
+		final long t = System.currentTimeMillis() - carimboInicio;
+		if (t > 1100) {
+			carimboTexto = null;
+			return;
+		}
+		final int alfa = t > 850 ? (int) (255 * Math.max(0, 1 - (t - 850) / 250f)) : 255;
+		if (alfa < 10)
+			return;
+		final int esc = t < 120 ? 4 : 3;
+		final int tw = font.width(carimboTexto) * esc, th = 8 * esc;
+		final int pw = tw + 20, ph = th + 14;
+		g.pose().pushMatrix();
+		g.pose().translate(width / 2f, height * 0.37f);
+		g.pose().rotate((float) Math.toRadians(-5));
+		g.fill(-pw / 2 + 3, -ph / 2 + 3, pw / 2 + 3, ph / 2 + 3, comAlfa(0xFF1A0E07, alfa / 2));
+		g.fill(-pw / 2, -ph / 2, pw / 2, ph / 2, comAlfa(0xFFF0DFB6, alfa));
+		g.renderOutline(-pw / 2, -ph / 2, pw, ph, comAlfa(0xFF1A0E07, alfa));
+		g.renderOutline(-pw / 2 + 3, -ph / 2 + 3, pw - 6, ph - 6, comAlfa(0xFF1A0E07, alfa));
+		g.pose().popMatrix();
+		g.pose().pushMatrix();
+		g.pose().translate(width / 2f, height * 0.37f);
+		g.pose().rotate((float) Math.toRadians(-5));
+		g.pose().translate(-tw / 2f, -th / 2f);
+		g.pose().scale(esc, esc);
+		g.drawString(font, carimboTexto, 1, 1, comAlfa(0xFF000000 | carimboCor, alfa), false);
+		g.drawString(font, carimboTexto, 0, 0, comAlfa(0xFF1A0E07, alfa), false);
+		g.pose().popMatrix();
+	}
+
+	private void animarBarras(JsonObject meu, JsonObject adv) {
+		final double hm = meu.get("hp").getAsInt(), ha = adv.get("hp").getAsInt(), en = meu.get("energia").getAsInt();
+		if (!meu.get("especie").getAsString().equals(especieMeuVisto) || hpMeuVisto < 0) {
+			especieMeuVisto = meu.get("especie").getAsString();
+			hpMeuVisto = rastroMeu = hm;
+		}
+		if (hpAdvVisto < 0)
+			hpAdvVisto = rastroAdv = ha;
+		if (enVisto < 0)
+			enVisto = en;
+		hpMeuVisto += (hm - hpMeuVisto) * 0.12;
+		hpAdvVisto += (ha - hpAdvVisto) * 0.12;
+		enVisto += (en - enVisto) * 0.15;
+		// o "rastro" claro desce mais devagar, mostrando quanto foi perdido
+		rastroMeu = hm > rastroMeu ? hm : rastroMeu + (hpMeuVisto - rastroMeu) * 0.04;
+		rastroAdv = ha > rastroAdv ? ha : rastroAdv + (hpAdvVisto - rastroAdv) * 0.04;
+	}
+
+	// ------------------------------------------------------------------ cartões do topo
+
+	private void cartaoGaleto(GuiGraphics g, JsonObject lado, JsonArray equipe, boolean adversario, int mx, int my) {
+		final int w = cartaoW, h = adversario ? hAdv : hMeu, ret = h - 8;
+		int x = adversario ? xAdv : xMeu;
+		final int y = adversario ? yAdv : yMeu;
+		final long agora = System.currentTimeMillis();
+		if (agora < (adversario ? tremerAdvAte : tremerMeuAte))
+			x += (int) (Math.sin(agora / 18.0) * 2);
+
+		// flâmula com o lado: vermelha para o adversário, verde-capim para o seu
+		final JsonObject treino = estado.has("treino") ? estado.getAsJsonObject("treino") : null;
+		final String titulo = adversario ? (treino != null ? treino.get("mestre").getAsString() : "Adversário") : "Seu galeto";
+		final int tl = font.width(titulo) + 10;
+		final int tX = adversario ? x + w - tl - 8 : x + 8;
+		tabua(g, x, y, w, h, adversario);
+		flamula(g, tX, y - 7, tl, 12, adversario ? 0xFF9E2A22 : 0xFF2F6B3A, titulo);
+
+		// retrato 3D numa moldura escura com filete na cor do elemento
+		final JsonArray els = lado.getAsJsonArray("elementos");
+		final Elemento e0 = els.isEmpty() ? null : elemento(els.get(0).getAsString());
+		final int corEl = e0 == null ? DESTAQUE : 0xFF000000 | e0.cor;
+		final int rx = adversario ? x + w - ret - 4 : x + 4, ry = y + 4;
+		g.fill(rx, ry, rx + ret, ry + ret, 0xFF1A0E07);
+		g.renderOutline(rx, ry, ret, ret, corEl);
+		g.renderOutline(rx + 1, ry + 1, ret - 2, ret - 2, 0x60000000);
+		retrato(g, lado.get("especie").getAsString(), rx + 2, ry + 2, rx + ret - 2, ry + ret - 2,
+				adversario ? -400 : width + 400, ry + 10);
+
+		final int tx = adversario ? x + 7 : x + ret + 9;
+		final int tw = w - ret - 16;
+		int cy = y + 5;
+
+		// nome, sexo e nível
+		final String nome = lado.get("nome").getAsString();
+		g.drawString(font, nome, tx, cy, TEXTO, true);
+		final String sexo = lado.has("sexo") ? lado.get("sexo").getAsString() : "";
+		g.drawString(font, sexo, tx + font.width(nome) + 3, cy, "♂".equals(sexo) ? 0xFF8FD4FF : 0xFFFFA0E0, true);
+		final String nv = "Nv " + lado.get("nivel").getAsInt();
+		final int nvL = font.width(nv) + 6;
+		g.fill(tx + tw - nvL, cy - 2, tx + tw, cy + 9, 0x70000000);
+		g.drawString(font, nv, tx + tw - nvL + 3, cy, DESTAQUE, false);
+		cy += 11;
+
+		// ícones: elementos, passiva, estado, regiões expostas/rompidas e efeitos (detalhe ao passar o mouse)
+		int ex = tx;
+		for (JsonElement el : els) {
+			final Elemento e = elemento(el.getAsString());
+			if (e == null)
+				continue;
+			final String sp = LivroAntigo.spriteElemento(e);
+			if (sp != null)
+				g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite(sp), ex, cy, 12, 12);
+			else
+				g.drawString(font, e.nome.substring(0, 1), ex + 3, cy + 2, 0xFF000000 | e.cor, true);
+			dica(g, mx, my, ex, cy, 12, 12, e.nome);
+			ex += 14;
+		}
+		final String passiva = lado.get("passiva").getAsString();
+		if (!passiva.isEmpty()) {
+			g.drawString(font, "◆", ex + 2, cy + 2, 0xFFFFD54A, true);
+			dica(g, mx, my, ex, cy, 12, 12, "◆ " + passiva, lado.get("passivaDescricao").getAsString());
+			ex += 13;
+		}
+		final String est = Nomes.estado(lado.get("estado").getAsString());
+		if (!est.isEmpty()) {
+			final int sw = font.width(est) + 6;
+			g.fill(ex, cy, ex + sw, cy + 12, 0xC08A1A14);
+			g.drawString(font, est, ex + 3, cy + 2, 0xFFFFD8C8, false);
+			dica(g, mx, my, ex, cy, sw, 12, est, lado.get("estadoDescricao").getAsString());
+			ex += sw + 2;
+		}
+		final JsonArray pr = lado.getAsJsonArray("pressao");
+		final int rompida = lado.get("rompida").getAsInt();
+		for (int i = 0; i < pr.size(); i++) {
+			final Regiao r = Regiao.values()[i];
+			final boolean rompeu = i == rompida, exposta = pr.get(i).getAsInt() >= Regiao.EXPOSTA;
+			if (!rompeu && !exposta || ex + 12 > tx + tw)
+				continue;
+			g.fill(ex, cy, ex + 12, cy + 12, 0xC0F0DFB6);
+			g.blitSprite(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(GaletocraftMod.MOD_ID, "rinha/" + r.sprite),
+					ex, cy, 12, 12, rompeu ? 0xFFD0201A : 0xFFF08A20);
+			g.blitSprite(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(GaletocraftMod.MOD_ID, "rinha/corpo_contorno"),
+					ex, cy, 12, 12, 0xFF24140A);
+			dica(g, mx, my, ex, cy, 12, 12, r.nome + " " + (rompeu ? r.rompida() : r.exposta()),
+					rompeu ? r.textoRuptura() + " por " + lado.get("rupturaRestante").getAsInt() + " oportunidade(s)."
+							+ (lado.get("finalizador").getAsBoolean() ? " O próximo golpe aqui dá +25% (golpe final)." : "")
+							: "Pressão " + pr.get(i).getAsInt() + "/100. Golpes aqui causam +15% de dano. Com 100, rompe: " + r.textoRuptura() + ".");
+			ex += 14;
+		}
+		final JsonArray efeitos = lado.getAsJsonArray("efeitos");
+		if (!efeitos.isEmpty() && ex + 12 <= tx + tw) {
+			g.drawString(font, "✦", ex + 2, cy + 2, DESTAQUE, true);
+			final List<String> ls = new ArrayList<>();
+			ls.add("Efeitos ativos");
+			for (JsonElement ef : efeitos)
+				ls.add("· " + ef.getAsString());
+			dica(g, mx, my, ex, cy, 12, 12, ls.toArray(String[]::new));
+		}
+		cy += 13;
+
+		// Vigor: sigla, trilho e valor na mesma linha
+		final int hpMax = Math.max(1, lado.get("hpMax").getAsInt()), hp = lado.get("hp").getAsInt();
+		final double visto = adversario ? hpAdvVisto : hpMeuVisto, rastro = adversario ? rastroAdv : rastroMeu;
+		final String hpTxt = adversario ? Math.round(100.0 * hp / hpMax) + "%" : hp + "/" + hpMax;
+		trilho(g, tx, cy, tw, br.galetocraft.dados.Atributo.HP.sigla, hpTxt, visto / hpMax, Math.max(0, rastro) / hpMax, corHp(visto / hpMax));
+		dica(g, mx, my, tx, cy - 1, tw, 10, Nomes.VIGOR, adversario ? "Quanto de vigor o adversário ainda tem." : "Vigor " + hp + " de " + hpMax + ".");
+		cy += 10;
+
+		if (adversario && treino != null) {
+			// treino com Mestre: o golpe que ele ensina e se a demonstração já valeu
+			final boolean ok = treino.get("demonstrado").getAsBoolean();
+			final String txt = (ok ? "✔ " : "Ensina: ") + treino.get("golpe").getAsString();
+			g.drawString(font, LivroAntigo.caber(font, txt, tw), tx, cy, ok ? 0xFFB8F0A0 : 0xFFFFE2C0, true);
+			dica(g, mx, my, tx, cy - 1, tw, 10, "Treino: " + treino.get("golpe").getAsString(), ok
+					? treino.get("aprendiz").getAsString() + " já " + (treino.get("ofensivo").getAsBoolean() ? "levou" : "viu") + " o golpe. Agora é vencer!"
+					: treino.get("aprendiz").getAsString() + " precisa " + (treino.get("ofensivo").getAsBoolean() ? "levar" : "ver")
+							+ " o golpe em campo e vencer o treino para aprender.");
+		} else if (adversario) {
+			// último golpe que ele usou: ícone do elemento e o nome, descrição ao passar o mouse
+			if (lado.has("ultimoGolpe")) {
+				final JsonObject ug = lado.getAsJsonObject("ultimoGolpe");
+				final Elemento eg = elemento(ug.get("elemento").getAsString());
+				final String spg = LivroAntigo.spriteElemento(eg);
+				int gx = tx;
+				if (spg != null) {
+					g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite(spg), gx, cy - 1, 10, 10);
+					gx += 12;
+				}
+				final String nomeG = ug.get("nome").getAsString();
+				g.drawString(font, LivroAntigo.caber(font, nomeG, tx + tw - gx), gx, cy, 0xFFFFE2C0, true);
+				dica(g, mx, my, tx, cy - 1, tw, 10, "Último golpe: " + nomeG, ug.get("descricao").getAsString());
+			} else
+				g.drawString(font, "Ainda não atacou", tx, cy, 0xFFC08878, true);
+		}
+
+		if (!adversario) {
+			final int en = lado.get("energia").getAsInt();
+			trilho(g, tx, cy, tw, Nomes.SIGLA_FOLEGO, String.valueOf(en), enVisto / 100.0, -1, ENERGIA);
+			dica(g, mx, my, tx, cy - 1, tw, 10, Nomes.FOLEGO, "Cada golpe gasta fôlego. Ele volta +20 a cada rodada; a Concentração dá +35.");
+			cy += 9;
+			// XP: um filete roxo no pé do cartão
+			final double xp = lado.get("xpFracao").getAsDouble();
+			g.fill(tx, cy, tx + tw, cy + 2, 0xFF1A100A);
+			g.fill(tx, cy, tx + (int) (tw * Math.max(0, Math.min(1, xp))), cy + 2, ROXO);
+			dica(g, mx, my, tx, cy - 1, tw, 4, "Experiência", "Vencer Rinhas dá XP para os galetos que entraram em campo.");
+		}
+
+		// bando: ícone oficial de cada galeto pendurado ao lado do cartão
+		final int n = equipe.size();
+		for (int i = 0; i < n; i++) {
+			final int ix = adversario ? x - 16 : x + w + 3, iy = y + 1 + i * 15;
+			g.blitSprite(RenderPipelines.GUI_TEXTURED, PLACA, ix - 1, iy - 1, 15, 15);
+			if (i >= equipe.size())
+				continue;
+			final JsonObject m = equipe.get(i).getAsJsonObject();
+			if (!icone(g, m.get("especie").getAsString(), ix, iy, 13)) {
+				final JsonArray elsM = m.has("elementos") ? m.getAsJsonArray("elementos") : null;
+				final Elemento eM = elsM == null || elsM.isEmpty() ? null : elemento(elsM.get(0).getAsString());
+				g.fill(ix + 4, iy + 4, ix + 9, iy + 9, eM == null ? DESTAQUE : 0xFF000000 | eM.cor);
+			}
+			if (m.get("hp").getAsInt() <= 0) {
+				g.fill(ix - 1, iy - 1, ix + 14, iy + 14, 0xB0000000);
+				g.drawString(font, "✕", ix + 3, iy + 3, VERMELHO, false);
+			}
+			if (m.get("ativo").getAsBoolean())
+				g.renderOutline(ix - 1, iy - 1, 15, 15, DESTAQUE);
+			if (!adversario && m.has("nome"))
+				dica(g, mx, my, ix, iy, 13, 13, m.get("nome").getAsString() + " · Nv " + m.get("nivel").getAsInt(),
+						Nomes.VIGOR + " " + m.get("hp").getAsInt() + " / " + m.get("hpMax").getAsInt());
+		}
+	}
+
+	/** Flâmula de pano com o texto em letra inteira. */
+	private void flamula(GuiGraphics g, int x, int y, int w, int h, int cor, String txt) {
+		final int escura = misturar(cor, 0xFF000000, 0.4);
+		Terreiro.plumagem(g, x, y, w, h, cor);
+		g.fill(x, y, x + w, y + 1, misturar(cor, 0xFFFFFFFF, 0.25));
+		g.fill(x, y + h - 1, x + w, y + h, escura);
+		g.fill(x, y, x + 1, y + h, escura);
+		g.fill(x + w - 1, y, x + w, y + h, escura);
+		g.drawString(font, txt, x + 5, y + 2, 0xFFFFF0D8, true);
+	}
+
+	/** Barra num trilho de madeira com ponteiras de latão: sigla, trilho e valor na mesma linha. */
+	private void trilho(GuiGraphics g, int x, int y, int w, String sigla, String valor, double fracao, double rastro, int cor) {
+		g.drawString(font, sigla, x, y, SUAVE, true);
+		final int vw = font.width(valor);
+		g.drawString(font, valor, x + w - vw, y, TEXTO, true);
+		final int bx = x + font.width(sigla) + 4, bw = w - (bx - x) - vw - 5, by = y + 1;
+		g.fill(bx, by, bx + bw, by + 7, 0xFF1A0E07);
+		g.fill(bx, by, bx + 1, by + 7, 0xFFC9A048);
+		g.fill(bx + bw - 1, by, bx + bw, by + 7, 0xFFC9A048);
+		final int dentro = bw - 4;
+		if (rastro > 0)
+			g.fill(bx + 2, by + 2, bx + 2 + (int) (dentro * Math.min(1, rastro)), by + 5, 0xFFF5E6C8);
+		final int f = (int) (dentro * Math.max(0, Math.min(1, fracao)));
+		g.fill(bx + 2, by + 2, bx + 2 + f, by + 5, cor);
+		g.fill(bx + 2, by + 2, bx + 2 + f, by + 3, 0x50FFFFFF);
+	}
+
+	// ------------------------------------------------------------------ painel de baixo
+
+	private void painelInferior(GuiGraphics g, int mx, int my) {
+		final boolean anatomia = "mira".equals(menu) || "guarda".equals(menu);
+		// faixa baixa e centralizada no pé da tela: pergaminho à esquerda, ações à direita
+		final int w = Math.min(420, width - 12), h = 84;
+		final int x = (width - w) / 2, y = height - 6 - h;
+		tabua(g, x, y, w, h, false);
+		final int ix = x + 7, iw = (int) ((w - 14) * 0.47), infoH = h - 14;
+		final int cx0 = ix + iw + 7, cw = x + w - 6 - cx0;
+		final int rodape = anatomia ? 0 : 15;
+		final int menuH = h - 12 - rodape;
+		final int my0 = y + 6;
+
+		if (golpeSobMouse < 0 && golpeForcado >= 0 && "golpes".equals(menu))
+			golpeSobMouse = golpeForcado;
+		switch (menu) {
+			case "golpes" -> menuGolpes(g, cx0, my0, cw, menuH, mx, my);
+			case "galetos" -> menuGaletos(g, cx0, my0, cw, menuH, mx, my);
+			case "itens" -> menuItens(g, cx0, my0, cw, menuH, mx, my);
+			case "mira" -> menuMira(g, cx0, my0, cw, menuH, mx, my);
+			case "guarda" -> menuGuarda(g, cx0, my0, cw, menuH, mx, my);
+			default -> menuPrincipal(g, cx0, my0, cw, menuH, mx, my);
+		}
+		if (aguardando() && aba == null)
+			g.fill(cx0 - 1, my0 - 1, cx0 + cw + 1, my0 + menuH + 1, 0x80140A04);
+		final boolean narracao = !anatomia && !(golpeSobMouse >= 0 && golpeSobMouse < estado.getAsJsonArray("golpes").size());
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite("livro_pagina"), ix - 2, y + 5, iw + 4, infoH + 4);
+		if (narracao) {
+			mensagens(g, ix + 3, y + 9, iw - 24, infoH - 4);
+			seloTurno(g, ix + iw - 20, y + 3, mx, my);
+			campoAtivo(g, ix + iw - 21, y + 27, mx, my);
+		} else if ("mira".equals(menu))
+			infoMira(g, ix + 3, y + 9, iw - 6, infoH - 4, mx, my);
+		else if ("guarda".equals(menu))
+			infoGuarda(g, ix + 3, y + 9, iw - 6, infoH - 4, mx, my);
+		else
+			infoGolpe(g, ix + 3, y + 9, iw - 6, infoH - 4, estado.getAsJsonArray("golpes").get(golpeSobMouse).getAsJsonObject());
+		if (anatomia)
+			return;
+
+		// rodapé: Guarda, Pena de Ritmo e Ajuda, em letra inteira
+		final int fy = y + h - 15, fh = 12;
+		int fx = cx0;
+		final boolean livreParaClicar = !aguardando() && aba == null;
+		if (!comMira()) {
+			if (!torcidaNoTopo)
+				rodapeTorcida(g, fx, fy, fh, mx, my, livreParaClicar);
+		} else
+			rodapeMira(g, fx, fy, fh, mx, my, livreParaClicar);
+
+		final String det = "ⓘ Ajuda";
+		final int dw = font.width(det) + 8, dx = cx0 + cw - dw;
+		final boolean sobreDet = mx >= dx && mx < dx + dw && my >= fy && my < fy + fh;
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, sobreDet ? PLACA_SOBRE : PLACA, dx, fy, dw, fh);
+		g.drawString(font, det, dx + 4, fy + 2, DESTAQUE, true);
+		areas.add(new Area(dx, fy, dw, fh, () -> aba = "meu"));
+		dica(g, mx, my, dx, fy, dw, fh, "Detalhes (tecla D)", "Seu galeto, o adversário e como jogar.");
+	}
+
+	/** A Mira está ligada no servidor? (Desligada desde 03/12: a Torcida entrou no lugar.) */
+	boolean comMira() {
+		return estado == null || !estado.has("mira") || estado.get("mira").getAsBoolean();
+	}
+
+	private boolean torcidaAcesa() {
+		return estado != null && estado.has("torcida") && estado.getAsJsonObject("torcida").get("acesa").getAsBoolean();
+	}
+
+	/**
+	 * Rodapé da Torcida do Terreiro: a barra da torcida (corneta e barra dourada, que pisca quando cheia) e o botão
+	 * EMBALO, que só acende com a torcida cheia; ligado, o próximo golpe de ataque escolhido sai embalado.
+	 */
+	private void rodapeTorcida(GuiGraphics g, int fx, int fy, int fh, int mx, int my, boolean livreParaClicar) {
+		final JsonObject t = estado.has("torcida") ? estado.getAsJsonObject("torcida") : null;
+		final int valor = t == null ? 0 : t.get("valor").getAsInt(), ponta = t == null ? 100 : t.get("ponta").getAsInt();
+		final boolean acesa = t != null && t.get("acesa").getAsBoolean();
+		final int bw = 74;
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, PLACA, fx, fy, bw, fh);
+		g.pose().pushMatrix();
+		g.pose().translate(fx + 2, fy + 1);
+		g.pose().scale(0.625f, 0.625f);
+		g.renderItem(new ItemStack(Items.GOAT_HORN), 0, 0);
+		g.pose().popMatrix();
+		final int tx = fx + 14, tw = bw - 18, ty = fy + 3;
+		g.fill(tx, ty, tx + tw, ty + 6, 0xFF1A0E07);
+		final int f = (int) (tw * Math.max(0, Math.min(1, valor / (double) ponta)));
+		final boolean pisca = acesa && (System.currentTimeMillis() / 250) % 2 == 0;
+		g.fill(tx, ty, tx + f, ty + 6, pisca ? 0xFFFFF0A0 : DESTAQUE);
+		g.fill(tx, ty, tx + f, ty + 2, 0x50FFFFFF);
+		dica(g, mx, my, fx, fy, bw, fh, "Torcida " + valor + "/" + ponta,
+				"Enche com espetáculo: golpe que o bando ainda não usou nesta Rinha, super eficaz, golpe forte, esquiva, estado e nocaute. Perder um galeto também anima a torcida. Ela acompanha você de uma Rinha para outra.");
+		fx += bw + 3;
+
+		final String txt = penaModo == 1 ? "EMBALO ✔" : "EMBALO";
+		final int ew = font.width(txt) + 8;
+		final boolean podeLigar = acesa && livreParaClicar;
+		final boolean sobre = podeLigar && mx >= fx && mx < fx + ew && my >= fy && my < fy + fh;
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, !acesa ? PLACA_OFF : sobre || penaModo == 1 ? PLACA_SOBRE : PLACA, fx, fy, ew, fh);
+		g.drawString(font, txt, fx + 4, fy + 2, !acesa ? APAGADO : penaModo == 1 ? 0xFFFFF0A0 : DESTAQUE, true);
+		if (podeLigar)
+			areas.add(new Area(fx, fy, ew, fh, () -> penaModo = penaModo == 1 ? 0 : 1));
+		dica(g, mx, my, fx, fy, ew, fh, "Embalo",
+				acesa ? "Sua torcida encheu! Ligue e escolha um golpe de ataque: ele age primeiro, causa +50% de dano e não pode ser esquivado."
+						: "Acende quando a torcida enche.");
+	}
+
+	/**
+	 * A Torcida do Terreiro em destaque, no alto entre os dois cartões: tábua com a flâmula TORCIDA, a corneta, a barra
+	 * dourada com o valor e, quando cheia, o botão EMBALO! piscando (ligado, o próximo golpe de ataque sai embalado). No
+	 * treino, a barra do Mestre embaixo, em vermelho. Os ganhos sobem flutuando logo abaixo ("+15 golpe inédito").
+	 */
+	private void painelTorcida(GuiGraphics g, int x, int y, int w, int mx, int my) {
+		final JsonObject t = estado.has("torcida") ? estado.getAsJsonObject("torcida") : null;
+		final int valor = t == null ? 0 : t.get("valor").getAsInt(), ponta = t == null ? 100 : t.get("ponta").getAsInt();
+		final boolean acesa = t != null && t.get("acesa").getAsBoolean();
+		final JsonObject ta = estado.has("torcidaAdv") ? estado.getAsJsonObject("torcidaAdv") : null;
+		final int h = ta != null ? 50 : 40;
+		final long agora = System.currentTimeMillis();
+		tabua(g, x, y, w, h, false);
+		final String titulo = "TORCIDA";
+		final int tl = font.width(titulo) + 10;
+		flamula(g, x + (w - tl) / 2, y - 7, tl, 12, 0xFF8A6A10, titulo);
+		// a festa: quando enche, a tábua brilha por um instante
+		if (agora - festaTorcida < 700)
+			g.fill(x + 2, y + 2, x + w - 2, y + h - 2, comAlfa(0xFFFFF0A0, (int) (150 * (1 - (agora - festaTorcida) / 700.0))));
+		g.pose().pushMatrix();
+		g.pose().translate(x + 5, y + 6);
+		g.renderItem(new ItemStack(Items.GOAT_HORN), 0, 0);
+		g.pose().popMatrix();
+		final int bx = x + 24, bw = w - 30, by = y + 8;
+		g.fill(bx - 1, by - 1, bx + bw + 1, by + 9, 0xFF1A0E07);
+		final int f = (int) (bw * Math.max(0, Math.min(1, valor / (double) ponta)));
+		final boolean pisca = acesa && (agora / 250) % 2 == 0;
+		g.fill(bx, by, bx + f, by + 8, pisca ? 0xFFFFF0A0 : DESTAQUE);
+		g.fill(bx, by, bx + f, by + 2, 0x60FFFFFF);
+		dica(g, mx, my, x, y, w, 22, "Torcida " + valor + "/" + ponta,
+				"Enche com espetáculo: golpe que o bando ainda não usou nesta Rinha, super eficaz, golpe forte, esquiva, estado e nocaute. Perder um galeto também anima. Ela acompanha você de uma Rinha para outra.");
+		// embaixo da barra: quanto falta, ou o botão EMBALO! quando cheia
+		final int ly = y + 21;
+		if (!acesa) {
+			final String falta = "faltam " + (ponta - valor);
+			g.drawString(font, falta, bx + (bw - font.width(falta)) / 2, ly + 2, SUAVE, true);
+		} else {
+			final boolean livre = !aguardando() && aba == null;
+			final String txt = penaModo == 1 ? "EMBALO ✔" : "EMBALO!";
+			final int ew = w - 10, ex = x + 5, eh = 13;
+			final boolean sobre = livre && mx >= ex && mx < ex + ew && my >= ly && my < ly + eh;
+			g.blitSprite(RenderPipelines.GUI_TEXTURED, sobre || penaModo == 1 || pisca ? PLACA_SOBRE : PLACA, ex, ly, ew, eh);
+			g.drawString(font, txt, ex + (ew - font.width(txt)) / 2, ly + 3, penaModo == 1 ? 0xFFFFF0A0 : DESTAQUE, true);
+			if (livre)
+				areas.add(new Area(ex, ly, ew, eh, () -> penaModo = penaModo == 1 ? 0 : 1));
+			dica(g, mx, my, ex, ly, ew, eh, "Embalo",
+					"Sua torcida encheu! Ligue e escolha um golpe de ataque: ele age primeiro, causa +50% de dano e não pode ser esquivado.");
+		}
+		// a torcida do Mestre (treino)
+		if (ta != null) {
+			final int va = ta.get("valor").getAsInt();
+			final int ay = y + h - 11;
+			g.fill(bx - 1, ay - 1, bx + bw + 1, ay + 5, 0xFF1A0E07);
+			g.fill(bx, ay, bx + (int) (bw * Math.min(1, va / (double) ponta)), ay + 4,
+					ta.get("acesa").getAsBoolean() && (agora / 250) % 2 == 0 ? 0xFFFFB0A0 : 0xFFC0392B);
+			final JsonObject treino = estado.has("treino") ? estado.getAsJsonObject("treino") : null;
+			dica(g, mx, my, x, ay - 2, w, 8, "Torcida " + (treino != null ? "de " + treino.get("mestre").getAsString() : "do adversário")
+					+ " " + va + "/" + ponta, "Quando enche, o Mestre usa o Embalo no golpe seguinte.");
+		}
+		// os ganhos sobem flutuando logo abaixo da tábua
+		flutTorcida.removeIf(fl -> agora - fl.inicio() > 1600);
+		int linha = 0;
+		for (FlutTorcida fl : flutTorcida) {
+			final long d = agora - fl.inicio();
+			if (d < 0)
+				continue;
+			final float k = d / 1600f;
+			final int alfa = (int) (255 * Math.min(1, 2.5 * (1 - k)));
+			if (alfa < 8)
+				continue;
+			final int fy = y + h + 6 + linha * 10 - (int) (k * 10);
+			g.drawString(font, fl.texto(), x + (w - font.width(fl.texto())) / 2, fy, comAlfa(fl.cor(), alfa), true);
+			linha++;
+		}
+	}
+
+	/** Rodapé antigo, com a Mira ligada: Guarda e Pena de Ritmo. */
+	private void rodapeMira(GuiGraphics g, int fx, int fy, int fh, int mx, int my, boolean livreParaClicar) {
+		final String txtGuarda = guarda < 0 ? "Neutra" : Regiao.values()[guarda].curto;
+		final int gw = font.width(txtGuarda) + 18;
+		final boolean sobreG = livreParaClicar && mx >= fx && mx < fx + gw && my >= fy && my < fy + fh;
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, sobreG ? PLACA_SOBRE : PLACA, fx, fy, gw, fh);
+		g.pose().pushMatrix();
+		g.pose().translate(fx + 2, fy + 1);
+		g.pose().scale(0.625f, 0.625f);
+		g.renderItem(new ItemStack(Items.SHIELD), 0, 0);
+		g.pose().popMatrix();
+		g.drawString(font, txtGuarda, fx + 14, fy + 2, guarda >= 0 ? DESTAQUE : TEXTO, true);
+		if (livreParaClicar)
+			areas.add(new Area(fx, fy, gw, fh, () -> menu = "guarda"));
+		dica(g, mx, my, fx, fy, gw, fh, "Guarda", "Clique para proteger, em segredo, uma parte do corpo nesta rodada.");
+		fx += gw + 3;
+
+		final int pena = estado.get("penaRitmo").getAsInt();
+		final boolean podeUsar = pena > 0 && livreParaClicar;
+		final String txtPena = penaModo == 1 ? "Ataque" : penaModo == 2 ? "Guarda" : pena + "/1";
+		final int pw = font.width(txtPena) + 18;
+		final boolean sobreP = podeUsar && mx >= fx && mx < fx + pw && my >= fy && my < fy + fh;
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, !podeUsar ? PLACA_OFF : sobreP || penaModo > 0 ? PLACA_SOBRE : PLACA, fx, fy, pw, fh);
+		g.pose().pushMatrix();
+		g.pose().translate(fx + 2, fy + 1);
+		g.pose().scale(0.625f, 0.625f);
+		g.renderItem(new ItemStack(Items.FEATHER), 0, 0);
+		g.pose().popMatrix();
+		g.drawString(font, txtPena, fx + 14, fy + 2, penaModo > 0 ? DESTAQUE : pena > 0 ? 0xFFFFE08A : APAGADO, true);
+		if (podeUsar)
+			areas.add(new Area(fx, fy, pw, fh, () -> penaModo = (penaModo + 1) % 3));
+		dica(g, mx, my, fx, fy, pw, fh, "Pena de Ritmo",
+				"Vem da Concentração e vale 2 turnos. Clique para usar: no ataque, +12% de dano; na guarda, +15 de fôlego se acertar.");
+	}
+
+	/** A narração da Rinha escrita a tinta no pergaminho: turno, mensagem anterior apagada e a atual aparecendo. */
+	private void mensagens(GuiGraphics g, int x, int y, int w, int h) {
+		final int tinta = LivroAntigo.TINTA, suave = LivroAntigo.SEPIA;
+		final int linhaA = 10;
+		final JsonArray log = estado.getAsJsonArray("log");
+		final List<String> todas = new ArrayList<>();
+		for (JsonElement l : log)
+			todas.add(l.getAsString());
+		final boolean reproduzindo = estado.get("reproduzindo").getAsBoolean();
+		// dica de cima à direita: acelerar ou o que fazer agora
+		String dicaTopo = null;
+		if (reproduzindo) {
+			if ((System.currentTimeMillis() / 300) % 2 == 0)
+				dicaTopo = "▶▶ acelerar";
+		} else if (estado.get("trocaObrigatoria").getAsBoolean())
+			dicaTopo = "Quem entra?";
+		final int maxLinhas = Math.max(1, h / linhaA);
+		final long passou = System.currentTimeMillis() - inicioMensagem;
+		final int letras = (int) Math.min(mensagemAtual.length(), passou / 18);
+		final List<FormattedCharSequence> atual = font.split(Component.literal(mensagemAtual), w);
+		final List<FormattedCharSequence> anterior = todas.size() >= 2 ? font.split(Component.literal(todas.get(todas.size() - 2)), w)
+				: List.of();
+		final List<FormattedCharSequence> visiveis = font.split(Component.literal(mensagemAtual.substring(0, letras)), w);
+		int yl = y;
+		if (atual.size() + anterior.size() <= maxLinhas)
+			for (FormattedCharSequence l : anterior) {
+				g.drawString(font, l, x, yl, suave, false);
+				yl += linhaA;
+			}
+		for (int i = 0; i < Math.min(visiveis.size(), maxLinhas); i++) {
+			g.drawString(font, visiveis.get(i), x, yl, tinta, false);
+			yl += linhaA;
+		}
+		// dica embaixo, se sobrar uma linha
+		if (dicaTopo != null && yl + linhaA <= y + h + 2)
+			g.drawString(font, dicaTopo, x + w - font.width(dicaTopo), y + h - 8, suave, false);
+	}
+
+	/** O número do turno num selo de cera, no canto do pergaminho. */
+	private void seloTurno(GuiGraphics g, int x, int y, int mx, int my) {
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite("selo"), x, y, 22, 22);
+		final String t = String.valueOf(estado.get("turno").getAsInt());
+		g.drawString(font, t, x + 11 - font.width(t) / 2, y + 7, 0xFFFFD86A, false);
+		dica(g, mx, my, x, y, 22, 22, "Turno " + t);
+	}
+
+	/** Clima e santuário ativos embaixo do selo: ícone do elemento e as rodadas que faltam (detalhe na dica). */
+	private void campoAtivo(GuiGraphics g, int x, int y, int mx, int my) {
+		if (!estado.has("campo"))
+			return;
+		for (JsonElement el : estado.getAsJsonArray("campo")) {
+			final JsonObject c = el.getAsJsonObject();
+			final String sp = LivroAntigo.spriteElemento(elemento(c.get("elemento").getAsString()));
+			g.fill(x, y, x + 22, y + 13, 0xC0F0DFB6);
+			g.renderOutline(x, y, 22, 13, 0x8024140A);
+			if (sp != null)
+				g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite(sp), x + 1, y + 1, 11, 11);
+			final int r = c.get("rodadas").getAsInt();
+			final boolean semFim = r >= 900; // Ventania do Quetzalcocó: só sai se outro clima chegar
+			final String rt = semFim ? "∞" : String.valueOf(r);
+			g.drawString(font, rt, x + 21 - font.width(rt), y + 3, LivroAntigo.TINTA, false);
+			dica(g, mx, my, x, y, 22, 13, c.get("nome").getAsString() + " · " + (semFim ? "sem fim" : r + (r == 1 ? " rodada" : " rodadas")),
+					c.get("descricao").getAsString());
+			y += 15;
+		}
+	}
+
+	void linha(GuiGraphics g, FormattedCharSequence l, int x, int y, int cor, float esc) {
+		g.pose().pushMatrix();
+		g.pose().translate(x, y);
+		g.pose().scale(esc, esc);
+		g.drawString(font, l, 0, 0, cor, false);
+		g.pose().popMatrix();
+	}
+
+	private void infoGolpe(GuiGraphics g, int x, int y, int w, int h, JsonObject gp) {
+		final Elemento e = elemento(gp.get("elemento").getAsString());
+		final int corNome = e == null ? LivroAntigo.TINTA : LivroAntigo.tinta(e);
+		final String custo = gp.get("energia").getAsInt() + " " + Nomes.SIGLA_FOLEGO;
+		final int cw = font.width(custo);
+		g.drawString(font, custo, x + w - cw, y, gp.get("pode").getAsBoolean() ? 0xFFA0521A : LivroAntigo.TINTA_VERMELHA, false);
+		int nx = x;
+		final String sp = LivroAntigo.spriteElemento(e);
+		if (sp != null) {
+			g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite(sp), x, y - 2, 12, 12);
+			nx += 14;
+		}
+		g.drawString(font, LivroAntigo.caber(font, gp.get("nome").getAsString(), x + w - cw - 4 - nx), nx, y, corNome, false);
+		final StringBuilder sb = new StringBuilder(categoria(gp.get("categoria").getAsString()));
+		if (gp.get("poder").getAsInt() > 0)
+			sb.append(" · poder ").append(gp.get("poder").getAsInt());
+		if (gp.get("chanceEstado").getAsDouble() > 0)
+			sb.append(" · ").append(Math.round(gp.get("chanceEstado").getAsDouble() * 100)).append("% ")
+					.append(Nomes.estado(gp.get("estado").getAsString()));
+		g.drawString(font, LivroAntigo.caber(font, sb.toString(), w), x, y + 10, LivroAntigo.TINTA_SUAVE, false);
+		int yl = y + 21;
+		// golpe que não dá para usar agora: o motivo em vermelho ("precisa de Ensolarado")
+		if (gp.has("motivo")) {
+			for (FormattedCharSequence l : font.split(Component.literal(gp.get("motivo").getAsString()), w)) {
+				g.drawString(font, l, x, yl, LivroAntigo.TINTA_VERMELHA, false);
+				yl += 10;
+			}
+		}
+		for (FormattedCharSequence l : font.split(Component.literal(gp.get("descricao").getAsString()), w)) {
+			if (yl + 8 > y + h + 2)
+				break;
+			g.drawString(font, l, x, yl, LivroAntigo.TINTA, false);
+			yl += 10;
+		}
+	}
+
+	static String categoria(String c) {
+		return switch (c) {
+			case "fisico" -> "Físico";
+			case "magico" -> "Mágico";
+			case "cura" -> "Cura";
+			case "contra-ataque" -> "Contra-ataque";
+			default -> "Suporte";
+		};
+	}
+
+	// ------------------------------------------------------------------ botões e menus
+
+	private boolean sobre(int mx, int my, int x, int y, int w, int h) {
+		return !aguardando() && aba == null && mx >= x && mx < x + w && my >= y && my < y + h;
+	}
+
+	/** Botão grande do menu principal: placa de madeira, filete colorido, ícone, nome e atalho (explicação na dica). */
+	private void botaoAcao(GuiGraphics g, int x, int y, int w, int h, String rotulo, String sub, String icone, int cor,
+			int atalho, int mx, int my, Runnable acao) {
+		final boolean s = sobre(mx, my, x, y, w, h);
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, s ? PLACA_SOBRE : PLACA, x, y, w, h);
+		g.fill(x + 2, y + 3, x + 4, y + h - 3, cor);
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(GaletocraftMod.MOD_ID, "rinha/" + icone),
+				x + 7, y + (h - 16) / 2, 16, 16);
+		g.drawString(font, rotulo, x + 27, y + (h - 8) / 2, s ? 0xFFFFF4C0 : TEXTO, true);
+		final String k = String.valueOf(atalho);
+		g.drawString(font, k, x + w - font.width(k) - 5, y + (h - 8) / 2, s ? DESTAQUE : 0xFFB89870, false);
+		dica(g, mx, my, x, y, w, h, rotulo, sub + " (tecla " + atalho + ")");
+		areas.add(new Area(x, y, w, h, acao));
+	}
+
+	private void botaoSimples(GuiGraphics g, int x, int y, int w, int h, String rotulo, boolean ativo, int mx, int my,
+			Runnable acao) {
+		final boolean s = ativo && sobre(mx, my, x, y, w, h);
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, !ativo ? PLACA_OFF : s ? PLACA_SOBRE : PLACA, x, y, w, h);
+		g.drawCenteredString(font, rotulo, x + w / 2, y + (h - 8) / 2, ativo ? (s ? 0xFFFFF4C0 : SUAVE) : APAGADO);
+		if (ativo)
+			areas.add(new Area(x, y, w, h, acao));
+	}
+
+	private void menuPrincipal(GuiGraphics g, int x, int y, int w, int h, int mx, int my) {
+		final int bw = (w - 4) / 2, bh = (h - 4) / 2;
+		botaoAcao(g, x, y, bw, bh, "RINHA", "Escolher um golpe", "garras", VERMELHO, 1, mx, my, () -> menu = "golpes");
+		botaoAcao(g, x + bw + 4, y, bw, bh, "GALETOS", "Trocar de galeto", "galo", AMARELO, 2, mx, my, () -> {
+			golpeTroca = -1;
+			menu = "galetos";
+		});
+		botaoAcao(g, x, y + bh + 4, bw, bh, "ITENS", "Pena de Captura", "bolsa", ROXO, 3, mx, my, () -> menu = "itens");
+		botaoAcao(g, x + bw + 4, y + bh + 4, bw, bh, "FUGIR", "Sair da Rinha", "fugir", VERDE, 4, mx, my, () -> enviar("fugir", 0));
+	}
+
+	private void menuGolpes(GuiGraphics g, int x, int y, int w, int h, int mx, int my) {
+		final JsonArray golpes = estado.getAsJsonArray("golpes");
+		final int bw = (w - 3) / 2, bh = (h - 6) / 3;
+		for (int i = 0; i < 6; i++) {
+			final int bx = x + (i % 2) * (bw + 3), by = y + (i / 2) * (bh + 3);
+			if (i == 5 || i >= golpes.size()) {
+				botaoSimples(g, bx, by, bw, bh, "← Voltar", true, mx, my, () -> menu = "principal");
+				break;
+			}
+			final JsonObject gp = golpes.get(i).getAsJsonObject();
+			final boolean pode = gp.get("pode").getAsBoolean();
+			final Elemento e = elemento(gp.get("elemento").getAsString());
+			final int cor = e == null ? 0xFFD8C4A8 : 0xFF000000 | e.cor;
+			final boolean s = mx >= bx && mx < bx + bw && my >= by && my < by + bh && aba == null;
+			if (s)
+				golpeSobMouse = i;
+			final boolean clicavel = pode && sobre(mx, my, bx, by, bw, bh);
+			g.blitSprite(RenderPipelines.GUI_TEXTURED, !pode ? PLACA_OFF : clicavel ? PLACA_SOBRE : PLACA, bx, by, bw, bh);
+			// fita do elemento à esquerda (07/12), com o ícone dentro e a ponta em seta entrando na placa
+			final int fx = bx + 2, fy = by + 1, fh = bh - 2, fl = Math.min(14, fh + 2);
+			final int corFita = !pode ? 0xFF4A3A2E : e == null ? Terreiro.PANO_DOURADO : misturar(cor, 0xFF000000, 0.2);
+			g.fill(fx, fy, fx + fl, fy + fh, corFita);
+			g.fill(fx, fy, fx + fl, fy + 1, misturar(corFita, 0xFFFFFFFF, 0.3));
+			for (int p = 0; p < 3 && fh - 2 * p > 0; p++)
+				g.fill(fx + fl + p, fy + p, fx + fl + p + 1, fy + fh - p, corFita);
+			final String sp = LivroAntigo.spriteElemento(e);
+			final int lado = Math.max(6, Math.min(12, fh - 2));
+			if (sp != null)
+				g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite(sp), fx + (fl - lado) / 2 + 1, fy + (fh - lado) / 2, lado,
+						lado, pode ? 0xFFFFFFFF : 0x90FFFFFF);
+			else {
+				// sem elemento: losango creme
+				final int cx = fx + fl / 2 + 1, cy = fy + fh / 2;
+				g.fill(cx - 1, cy - 3, cx + 1, cy + 3, 0xFFF0DFB6);
+				g.fill(cx - 3, cy - 1, cx + 3, cy + 1, 0xFFF0DFB6);
+				g.fill(cx - 2, cy - 2, cx + 2, cy + 2, 0xFFF0DFB6);
+			}
+			// custo de fôlego num selinho escuro à direita (só o número; "Fôl" aparece no detalhe)
+			final String en = gp.get("energia").getAsInt() > 0 ? String.valueOf(gp.get("energia").getAsInt()) : "";
+			final int enL = en.isEmpty() ? 0 : font.width(en) + 6;
+			if (!en.isEmpty()) {
+				final int sx = bx + bw - enL - 3, sy = by + (bh - 10) / 2;
+				g.fill(sx, sy, sx + enL, sy + 10, 0xC0180C06);
+				g.fill(sx, sy + 9, sx + enL, sy + 10, pode ? misturar(ENERGIA, 0xFF000000, 0.3) : VERMELHO);
+				g.drawString(font, en, sx + 3, sy + 1, pode ? ENERGIA : VERMELHO, true);
+			}
+			final int nx = fx + fl + 5;
+			final String nome = LivroAntigo.caber(font, gp.get("nome").getAsString(), bx + bw - nx - enL - 6);
+			g.drawString(font, nome, nx, by + (bh - 8) / 2, pode ? (clicavel ? 0xFFFFF4C0 : TEXTO) : APAGADO, true);
+			final int k = i;
+			final boolean ofensivo = gp.get("poder").getAsInt() > 0
+					&& ("fisico".equals(gp.get("categoria").getAsString()) || "magico".equals(gp.get("categoria").getAsString()));
+			final boolean troca = gp.has("troca") && gp.get("troca").getAsBoolean();
+			if (pode)
+				areas.add(new Area(bx, by, bw, bh, () -> {
+					if (ofensivo && comMira()) {
+						golpeEscolhido = k;
+						menu = "mira";
+					} else if (troca) {
+						golpeTroca = k;
+						menu = "galetos";
+					} else {
+						enviar("golpe", k);
+					}
+				}));
+		}
+	}
+
+	private void menuGaletos(GuiGraphics g, int x, int y, int w, int h, int mx, int my) {
+		final JsonArray equipe = estado.getAsJsonArray("equipe");
+		final boolean obrigatoria = estado.get("trocaObrigatoria").getAsBoolean();
+		// golpe de troca: aqui se escolhe quem entra; Pátio Sem Saída: troca voluntária bloqueada
+		final boolean viaGolpe = golpeTroca >= 0 && !obrigatoria;
+		final boolean cercado = !obrigatoria && estado.has("trocaBloqueada");
+		final String motivoBloqueio = cercado ? estado.get("trocaBloqueada").getAsString() : "";
+		final int bw = (w - 3) / 2, bh = (h - 3) / 2;
+		for (int i = 0; i < 4; i++) {
+			final int bx = x + (i % 2) * (bw + 3), by = y + (i / 2) * (bh + 3);
+			if (i >= equipe.size()) {
+				if (!obrigatoria)
+					botaoSimples(g, bx, by, bw, bh, "← Voltar", true, mx, my, () -> {
+						menu = golpeTroca >= 0 ? "golpes" : "principal";
+						golpeTroca = -1;
+					});
+				break;
+			}
+			final JsonObject m = equipe.get(i).getAsJsonObject();
+			final boolean vivo = m.get("hp").getAsInt() > 0, ativo = m.get("ativo").getAsBoolean();
+			final boolean pode = vivo && !ativo && !cercado;
+			final boolean s = pode && sobre(mx, my, bx, by, bw, bh);
+			g.blitSprite(RenderPipelines.GUI_TEXTURED, !vivo ? PLACA_OFF : s ? PLACA_SOBRE : PLACA, bx, by, bw, bh);
+			if (ativo)
+				g.renderOutline(bx, by, bw, bh, 0x90FFC23D);
+			final String espM = m.get("especie").getAsString();
+			final int li = Math.min(18, bh - 4);
+			if (!icone(g, espM, bx + 3, by + (bh - li) / 2, li))
+				g.drawString(font, "?", bx + 8, by + (bh - 8) / 2, SUAVE, true);
+			// nome com a largura toda; ✔/✕ no canto e o nível ao lado da barra
+			final String status = ativo ? "✔" : !vivo ? "✕" : "";
+			final int sw = status.isEmpty() ? 0 : font.width(status) + 4;
+			if (!status.isEmpty())
+				g.drawString(font, status, bx + bw - sw, by + 3, ativo ? DESTAQUE : VERMELHO, true);
+			g.drawString(font, LivroAntigo.caber(font, m.get("nome").getAsString(), bw - 26 - sw), bx + 23, by + 3, vivo ? TEXTO : APAGADO, true);
+			final String nvM = "Nv " + m.get("nivel").getAsInt();
+			final int nvW = font.width(nvM);
+			g.drawString(font, nvM, bx + bw - nvW - 4, by + bh - 10, SUAVE, true);
+			final int hb = bw - 28 - nvW - 4;
+			final double fr = m.get("hp").getAsInt() / (double) Math.max(1, m.get("hpMax").getAsInt());
+			g.fill(bx + 23, by + bh - 7, bx + 23 + hb, by + bh - 3, 0xFF1A0E07);
+			g.fill(bx + 24, by + bh - 6, bx + 24 + (int) ((hb - 2) * fr), by + bh - 4, corHp(fr));
+			final String nomeGolpe = viaGolpe && golpeTroca < estado.getAsJsonArray("golpes").size()
+					? estado.getAsJsonArray("golpes").get(golpeTroca).getAsJsonObject().get("nome").getAsString() : "";
+			dica(g, mx, my, bx, by, bw, bh, m.get("nome").getAsString() + " · Nv " + m.get("nivel").getAsInt(),
+					ativo ? "Já está em campo." : !vivo ? "Derrotado."
+							: cercado ? "Não dá para trocar agora: " + motivoBloqueio + "."
+							: Nomes.VIGOR + " " + m.get("hp").getAsInt() + " / " + m.get("hpMax").getAsInt()
+									+ (viaGolpe ? ". Entra com " + nomeGolpe + "." : ". Trocar gasta o turno."));
+			final int k = i;
+			if (pode)
+				areas.add(new Area(bx, by, bw, bh, () -> {
+					if (viaGolpe)
+						enviarGolpeTroca(golpeTroca, k);
+					else
+						enviar("troca", k);
+				}));
+		}
+	}
+
+	private void menuItens(GuiGraphics g, int x, int y, int w, int h, int mx, int my) {
+		final int bh = (h - 3) / 2;
+		final boolean tem = estado.get("temPenaCaptura").getAsBoolean() && estado.get("selvagem").getAsBoolean();
+		final boolean s = tem && sobre(mx, my, x, y, w, bh);
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, !tem ? PLACA_OFF : s ? PLACA_SOBRE : PLACA, x, y, w, bh);
+		g.renderItem(new ItemStack(br.galetocraft.registro.ModItens.PENA_CAPTURA), x + 4, y + (bh - 16) / 2);
+		g.drawString(font, tem ? "Pena de Captura" : "Sem itens", x + 24, y + (bh - 8) / 2, tem ? TEXTO : APAGADO, true);
+		if (tem) {
+			final String nv = "Nv " + estado.get("nivelPenaCaptura").getAsInt();
+			g.drawString(font, nv, x + w - font.width(nv) - 5, y + (bh - 8) / 2, 0xFFFFB8D0, true);
+			dica(g, mx, my, x, y, w, bh, "Pena de Captura · " + nv, "Funciona melhor com o " + Nomes.VIGOR.toLowerCase()
+					+ " do indomado baixo. Usar a Pena gasta o turno.");
+			areas.add(new Area(x, y, w, bh, () -> enviar("captura", 0)));
+		}
+		botaoSimples(g, x, y + bh + 3, w, bh, "← Voltar", true, mx, my, () -> menu = "principal");
+	}
+
+	// ------------------------------------------------------------------ Mira anatômica: menus
+
+	private void menuMira(GuiGraphics g, int x, int y, int w, int h, int mx, int my) {
+		final JsonObject adv = estado.getAsJsonObject("adv");
+		final int[] pres = pressoes(adv);
+		final int rompida = adv.get("rompida").getAsInt();
+		final int bw = (w - 3) / 2, bh = (h - 3) / 2;
+		for (Regiao r : Regiao.values()) {
+			final int i = r.ordinal();
+			final int bx = x + (i % 2) * (bw + 3), by = y + (i / 2) * (bh + 3);
+			final boolean s = sobre(mx, my, bx, by, bw, bh);
+			if (s)
+				regiaoSobMouse = i;
+			final boolean sel = i == mira;
+			final int cor = corPressao(pres[i], i == rompida);
+			final int mini = Math.min(16, bh - 4);
+			final int corMini = pres[i] == 0 && i != rompida ? (s || sel ? 0xFFFFFFFF : 0xFFFFF0D8) : clarear(cor, s ? 0.3 : 0);
+			g.blitSprite(RenderPipelines.GUI_TEXTURED, s || sel ? PLACA_SOBRE : PLACA, bx, by, bw, bh);
+			g.blitSprite(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(GaletocraftMod.MOD_ID, "rinha/" + r.sprite),
+					bx + 3, by + (bh - mini) / 2, mini, mini, corMini);
+			g.blitSprite(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(GaletocraftMod.MOD_ID, "rinha/corpo_contorno"),
+					bx + 3, by + (bh - mini) / 2, mini, mini, 0xFF2A1A10);
+			final int tx = bx + mini + 5, tw = bw - mini - 8;
+			final String prec = Math.round(r.precisao * 100) + "%";
+			final int pw = font.width(prec);
+			g.drawString(font, prec, bx + bw - pw - 4, by + 3, r.precisao >= 1 ? VERDE : r.precisao >= 0.88 ? AMARELO : 0xFFFFA070, true);
+			g.drawString(font, LivroAntigo.caber(font, r.curto, tw - pw - 4), tx, by + 3, s ? 0xFFFFF4C0 : TEXTO, true);
+			// pressão: trilho fino no pé da placa, com a marca dos 50
+			g.fill(tx, by + bh - 6, tx + tw, by + bh - 3, 0xFF1A0E07);
+			g.fill(tx, by + bh - 6, tx + (int) (tw * pres[i] / 100.0), by + bh - 3, cor);
+			g.fill(tx + tw / 2, by + bh - 7, tx + tw / 2 + 1, by + bh - 2, 0xC0FFEBCC);
+			final int k = i;
+			areas.add(new Area(bx, by, bw, bh, () -> {
+				mira = k;
+				enviar("golpe", golpeEscolhido);
+			}));
+		}
+	}
+
+	private void infoMira(GuiGraphics g, int x, int y, int w, int h, int mx, int my) {
+		final JsonArray golpes = estado.getAsJsonArray("golpes");
+		final String nomeGolpe = golpeEscolhido >= 0 && golpeEscolhido < golpes.size()
+				? golpes.get(golpeEscolhido).getAsJsonObject().get("nome").getAsString() : "";
+		// título e voltar
+		final String volta = "← Golpes";
+		final int vw = font.width(volta) + 8, vx = x + w - vw;
+		final boolean sv = !aguardando() && aba == null && mx >= vx && mx < vx + vw && my >= y - 2 && my < y + 10;
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, sv ? PLACA_SOBRE : PLACA, vx, y - 2, vw, 12);
+		g.drawString(font, volta, vx + 4, y, sv ? 0xFFFFF4C0 : SUAVE, true);
+		areas.add(new Area(vx, y - 2, vw, 12, () -> menu = "golpes"));
+		g.drawString(font, "Onde mirar?", x, y, LivroAntigo.TINTA_VERMELHA, false);
+		final int tw0 = font.width("Onde mirar? ");
+		g.drawString(font, LivroAntigo.caber(font, nomeGolpe, vx - x - tw0 - 4), x + tw0, y, LivroAntigo.TINTA_SUAVE, false);
+
+		final JsonObject adv = estado.getAsJsonObject("adv");
+		final int[] pres = pressoes(adv);
+		final int rompida = adv.get("rompida").getAsInt();
+		final int sy = y + 12;
+		final int sob = corpo(g, x, sy, 2, pres, rompida, regiaoSobMouse >= 0 ? regiaoSobMouse : mira, -1, mx, my,
+				!aguardando() && aba == null);
+		if (sob >= 0) {
+			regiaoSobMouse = sob;
+			final int k = sob;
+			areas.add(new Area(x, sy, 52, 52, () -> {
+				mira = k;
+				enviar("golpe", golpeEscolhido);
+			}));
+		}
+		final Regiao r = Regiao.values()[regiaoSobMouse >= 0 ? regiaoSobMouse : mira];
+		final int i = r.ordinal();
+		final int cor = corPressao(pres[i], i == rompida);
+		final int tx = x + 58, tw = w - 58;
+		int cy = sy + 1;
+		g.drawString(font, r.nome, tx, cy, LivroAntigo.TINTA, false);
+		cy += 11;
+		final int corAcerto = r.precisao >= 1 ? LivroAntigo.TINTA_VERDE : r.precisao >= 0.88 ? 0xFF8A6A10 : 0xFF9A3A10;
+		g.drawString(font, "Acerta " + Math.round(r.precisao * 100) + "%", tx, cy, corAcerto, false);
+		cy += 10;
+		g.drawString(font, LivroAntigo.caber(font, "Rompe: " + r.textoRupturaCurto(), tw), tx, cy, LivroAntigo.TINTA_VERMELHA, false);
+		dica(g, mx, my, tx, cy - 1, tw, 10, "Se romper", r.textoRuptura() + " por 2 turnos.");
+		cy += 11;
+		g.fill(tx, cy, tx + tw, cy + 5, 0x30A0783C);
+		g.renderOutline(tx, cy, tw, 5, 0xFFC8AC80);
+		g.fill(tx + 1, cy + 1, tx + 1 + (int) ((tw - 2) * pres[i] / 100.0), cy + 4, cor);
+		g.fill(tx + tw / 2, cy - 1, tx + tw / 2 + 1, cy + 6, LivroAntigo.TINTA_SUAVE);
+		dica(g, mx, my, tx, cy - 1, tw, 7, "Pressão " + pres[i] + "/100", "Com 50 a região fica exposta (+15% de dano). Com 100 ela rompe.");
+		cy += 8;
+		final String situacao = i == rompida ? (adv.get("finalizador").getAsBoolean() ? cap(r.rompida()) + ": golpe final +25%" : cap(r.rompida()))
+				: pres[i] >= Regiao.EXPOSTA ? cap(r.exposta()) + ": +15% de dano" : "Pressão " + pres[i] + "/100";
+		if (cy + 8 <= y + h + 2)
+			g.drawString(font, LivroAntigo.caber(font, situacao, tw), tx, cy, i == rompida ? LivroAntigo.TINTA_VERMELHA : pres[i] >= 50 ? 0xFF9A3A10 : LivroAntigo.SEPIA, false);
+	}
+
+	private void menuGuarda(GuiGraphics g, int x, int y, int w, int h, int mx, int my) {
+		final int bw = (w - 3) / 2, bh = (h - 6) / 3;
+		for (int i = -1; i <= Regiao.values().length; i++) {
+			final int c = i + 1;
+			final int bx = x + (c % 2) * (bw + 3), by = y + (c / 2) * (bh + 3);
+			if (i == Regiao.values().length) {
+				botaoSimples(g, bx, by, bw, bh, "← Voltar", true, mx, my, () -> menu = "principal");
+				break;
+			}
+			final boolean s = sobre(mx, my, bx, by, bw, bh);
+			if (s)
+				regiaoSobMouse = i;
+			final boolean sel = i == guarda;
+			g.blitSprite(RenderPipelines.GUI_TEXTURED, s || sel ? PLACA_SOBRE : PLACA, bx, by, bw, bh);
+			final int lado = Math.min(14, bh - 2);
+			if (i < 0) {
+				g.pose().pushMatrix();
+				g.pose().translate(bx + 3, by + (bh - 10) / 2f);
+				g.pose().scale(0.625f, 0.625f);
+				g.renderItem(new ItemStack(Items.SHIELD), 0, 0);
+				g.pose().popMatrix();
+			} else {
+				g.blitSprite(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(GaletocraftMod.MOD_ID,
+						"rinha/" + Regiao.values()[i].sprite), bx + 3, by + (bh - lado) / 2, lado, lado, sel ? DESTAQUE : 0xFFFFF0D8);
+				g.blitSprite(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(GaletocraftMod.MOD_ID, "rinha/corpo_contorno"),
+						bx + 3, by + (bh - lado) / 2, lado, lado, 0xFF2A1A10);
+			}
+			g.drawString(font, i < 0 ? "Neutra" : Regiao.values()[i].curto, bx + 20, by + (bh - 8) / 2, sel ? 0xFFFFF4C0 : TEXTO, true);
+			if (sel)
+				g.drawString(font, "✔", bx + bw - 10, by + (bh - 8) / 2, DESTAQUE, true);
+			final int k = i;
+			areas.add(new Area(bx, by, bw, bh, () -> {
+				guarda = k;
+				menu = "principal";
+			}));
+		}
+	}
+
+	private void infoGuarda(GuiGraphics g, int x, int y, int w, int h, int mx, int my) {
+		g.drawString(font, "Proteger qual parte?", x, y, LivroAntigo.TINTA_VERMELHA, false);
+		final JsonObject meu = estado.getAsJsonObject("meu");
+		final int[] pres = pressoes(meu);
+		final int mostrar = regiaoSobMouse != -1 ? regiaoSobMouse : guarda;
+		corpo(g, x, y + 12, 2, pres, meu.get("rompida").getAsInt(), -1, mostrar, mx, my, false);
+		final int tx = x + 58, tw = w - 58;
+		int cy = y + 13;
+		if (mostrar < 0) {
+			g.drawString(font, "Guarda neutra", tx, cy, LivroAntigo.TINTA, false);
+			cy += 11;
+			g.drawString(font, "Sem risco.", tx, cy, LivroAntigo.TINTA_VERDE, false);
+			cy += 10;
+			g.drawString(font, LivroAntigo.caber(font, "Boa para começar.", tw), tx, cy, LivroAntigo.SEPIA, false);
+			return;
+		}
+		final Regiao r = Regiao.values()[mostrar];
+		g.drawString(font, "Proteger " + r.curto, tx, cy, LivroAntigo.TINTA, false);
+		cy += 11;
+		g.drawString(font, LivroAntigo.caber(font, "Mirou aqui: 65%", tw), tx, cy, LivroAntigo.TINTA_VERDE, false);
+		cy += 10;
+		g.drawString(font, LivroAntigo.caber(font, "Mirou em outra: 110%", tw), tx, cy, LivroAntigo.TINTA_VERMELHA, false);
+		cy += 10;
+		if (cy + 8 <= y + h + 2)
+			g.drawString(font, LivroAntigo.caber(font, "Só nesta rodada.", tw), tx, cy, LivroAntigo.SEPIA, false);
+		dica(g, mx, my, tx, y + 12, tw, cy - y, "Guarda", "Se ele mirar na parte protegida, você leva só 65% do dano. Se mirar em outra, leva 110%.");
+	}
+
+	// ------------------------------------------------------------------ números flutuantes
+
+	private void desenharFlutuantes(GuiGraphics g) {
+		final long agora = System.currentTimeMillis();
+		flutuantes.removeIf(f -> agora - f.inicio() > 1100);
+		for (Flutuante f : flutuantes) {
+			final float t = (agora - f.inicio()) / 1100f;
+			final int alfa = (int) (255 * Math.min(1, 2 * (1 - t)));
+			if (alfa < 8)
+				continue;
+			// o número sobe logo abaixo do cartão de quem levou o golpe
+			final float fx = (f.meu() ? xMeu : xAdv) + cartaoW / 2f - font.width(f.texto()) * 0.75f;
+			final float fy = (f.meu() ? yMeu + hMeu : yAdv + hAdv) + 16 - t * 12;
+			g.pose().pushMatrix();
+			g.pose().translate(fx, fy);
+			g.pose().scale(1.5f, 1.5f);
+			g.drawString(font, f.texto(), 0, 0, comAlfa(f.cor(), alfa), true);
+			g.pose().popMatrix();
+		}
+	}
+
+	/** Desenha um ícone: nome de sprite ("rinha/garras"), "corpo" (silhueta do galo) ou um item. */
+	void icone(GuiGraphics g, Object ic, int x, int y, int tam) {
+		if (ic instanceof ItemStack st) {
+			g.pose().pushMatrix();
+			g.pose().translate(x, y);
+			g.pose().scale(tam / 16f, tam / 16f);
+			g.renderItem(st, 0, 0);
+			g.pose().popMatrix();
+		} else if ("corpo".equals(ic)) {
+			corpo(g, x + (tam - 26) / 2, y + (tam - 26) / 2, 1, new int[] { 0, 60, 20, 0 }, -1, -1, -1, 0, 0, false);
+		} else {
+			g.blitSprite(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(GaletocraftMod.MOD_ID, (String) ic), x, y, tam, tam);
+		}
+	}
+
+	void textoCentro(GuiGraphics g, String s, float cx, float y, int cor, float esc, boolean sombra) {
+		g.pose().pushMatrix();
+		g.pose().translate(cx - font.width(s) * esc / 2f, y);
+		g.pose().scale(esc, esc);
+		g.drawString(font, s, 0, 0, cor, sombra);
+		g.pose().popMatrix();
+	}
+
+	/** Quadro ilustrado numa placa de madeira: faixa de cor, ícone grande, título e uma frase curta (letra inteira). */
+	private void ladrilho(GuiGraphics g, int x, int y, int w, int h, Object ic, String titulo, String frase, int cor, int mx, int my,
+			String... dicaLinhas) {
+		final boolean s = mx >= x && mx < x + w && my >= y && my < y + h;
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, s ? PLACA_SOBRE : PLACA, x, y, w, h);
+		g.fill(x + 3, y + 2, x + w - 3, y + 4, cor);
+		final int tam = Math.max(16, Math.min(24, h / 3));
+		icone(g, ic, x + (w - tam) / 2, y + 8, tam);
+		g.drawCenteredString(font, titulo, x + w / 2, y + 12 + tam, TEXTO);
+		g.drawCenteredString(font, LivroAntigo.caber(font, frase, w - 6), x + w / 2, y + 24 + tam, SUAVE);
+		if (dicaLinhas.length > 0)
+			dica(g, mx, my, x, y, w, h, dicaLinhas);
+	}
+
+	private static java.nio.file.Path arquivoBoasVindas() {
+		return net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("galetocraft_boas_vindas.txt");
+	}
+
+	private static boolean jaViuBoasVindas() {
+		try {
+			return java.nio.file.Files.exists(arquivoBoasVindas());
+		} catch (RuntimeException e) {
+			return false;
+		}
+	}
+
+	/** Fecha as boas-vindas e lembra que o jogador já viu (também usado pelo teste automático). */
+	public void fecharBoasVindas() {
+		boasVindas = false;
+		try {
+			java.nio.file.Files.writeString(arquivoBoasVindas(), "visto");
+		} catch (java.io.IOException | RuntimeException e) {
+			// sem problema: só mostraria de novo na próxima Rinha
+		}
+	}
+
+	private int inicioAreasBoasVindas;
+
+	private void cartaoBoasVindas(GuiGraphics g, int mx, int my) {
+		inicioAreasBoasVindas = areas.size();
+		g.fill(0, 0, width, height, 0x90140A05);
+		final int w = Math.min(width - 30, 330), h = 132, x = (width - w) / 2, y = (height - h) / 2 - 10;
+		cartao(g, x, y, w, h, 0xF52B1B13, DESTAQUE);
+		// título numa faixa de pano com o galo
+		flamula(g, x + 8, y + 7, w - 16, 18, 0xFF9E2A22, "");
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(GaletocraftMod.MOD_ID, "rinha/galo"), x + 12, y + 8, 16, 16);
+		g.drawString(font, "Bem-vindo à Rinha!", x + 32, y + 12, 0xFFFFF0D8, true);
+		// três passos em quadros
+		final Object[][] passos = { { "rinha/garras", "1 · Golpe", "Toque RINHA", VERMELHO },
+				comMira() ? new Object[] { "corpo", "2 · Mira", "Tronco não erra", DESTAQUE }
+						: new Object[] { new ItemStack(Items.GOAT_HORN), "2 · Torcida", "Encha e embale", DESTAQUE },
+				{ "rinha/galo", "3 · Vença!", "Derrube o rival", VERDE } };
+		final int esp = 6, qw = (w - 20 - 2 * esp) / 3, qh = 62;
+		for (int i = 0; i < passos.length; i++) {
+			final Object[] p = passos[i];
+			ladrilho(g, x + 10 + i * (qw + esp), y + 32, qw, qh, p[0], (String) p[1], (String) p[2], (Integer) p[3], mx, my);
+		}
+		g.drawString(font, "Ajuda: tecla D", x + 10, y + h - 17, SUAVE, true);
+		final String ok = "Vamos lá!";
+		final int bw = font.width(ok) + 20, bx = x + w - bw - 10, by = y + h - 22;
+		final boolean s = mx >= bx && mx < bx + bw && my >= by && my < by + 16;
+		caixa(g, bx, by, bw, 16, s ? 0xFFFFD36B : DESTAQUE);
+		g.drawString(font, ok, bx + (bw - font.width(ok)) / 2, by + 4, 0xFF2B1B13, false);
+		areas.add(new Area(bx, by, bw, 16, this::fecharBoasVindas));
+	}
+
+	@Override
+	public boolean mouseClicked(MouseButtonEvent evento, boolean duplo) {
+		if (boasVindas) {
+			for (int i = areas.size() - 1; i >= inicioAreasBoasVindas; i--)
+				if (areas.get(i).contem(evento.x(), evento.y()))
+					areas.get(i).acao().run();
+			return true;
+		}
+		if (aba == null && estado.get("reproduzindo").getAsBoolean()) {
+			// clicar durante as mensagens acelera o turno
+			ClientPlayNetworking.send(new RedeRinha.Acao("acelerar", 0, 0, 0, -1));
+			inicioMensagem = 0;
+			return true;
+		}
+		final int minimo = aba != null ? inicioAreasJanela : 0;
+		for (int i = areas.size() - 1; i >= minimo; i--) {
+			final Area a = areas.get(i);
+			if (!a.contem(evento.x(), evento.y()))
+				continue;
+			a.acao().run();
+			return true;
+		}
+		// clicar na caixa de mensagens mostra a mensagem inteira
+		inicioMensagem = 0;
+		return true;
+	}
+
+	@Override
+	public boolean keyPressed(KeyEvent evento) {
+		final int k = evento.key();
+		if (boasVindas) {
+			if (k == 257 || k == 335 || k == 256 || k == 32) // Enter, Enter do teclado numérico, Esc, Espaço
+				fecharBoasVindas();
+			return true;
+		}
+		if (k == 256 || k == 259) { // Esc / Backspace
+			if (aba != null)
+				aba = null;
+			else if ("mira".equals(menu))
+				menu = "golpes";
+			else if (!"principal".equals(menu) && !estado.get("trocaObrigatoria").getAsBoolean())
+				menu = "principal";
+			return true;
+		}
+		if (k == 68) { // D
+			aba = aba == null ? "meu" : null;
+			return true;
+		}
+		if (aba != null || aguardando())
+			return true;
+		if (k >= 49 && k <= 54) { // 1..6
+			final int n = k - 49;
+			switch (menu) {
+				case "principal" -> {
+					switch (n) {
+						case 0 -> menu = "golpes";
+						case 1 -> {
+							golpeTroca = -1;
+							menu = "galetos";
+						}
+						case 2 -> menu = "itens";
+						case 3 -> enviar("fugir", 0);
+						default -> {
+						}
+					}
+				}
+				case "golpes" -> {
+					final JsonArray gs = estado.getAsJsonArray("golpes");
+					if (n < gs.size() && gs.get(n).getAsJsonObject().get("pode").getAsBoolean()) {
+						final JsonObject gp = gs.get(n).getAsJsonObject();
+						if (comMira() && gp.get("poder").getAsInt() > 0 && !"suporte".equals(gp.get("categoria").getAsString())
+								&& !"cura".equals(gp.get("categoria").getAsString())) {
+							golpeEscolhido = n;
+							menu = "mira";
+						} else if (gp.has("troca") && gp.get("troca").getAsBoolean()) {
+							golpeTroca = n;
+							menu = "galetos";
+						} else {
+							enviar("golpe", n);
+						}
+					}
+				}
+				case "mira" -> {
+					if (n < Regiao.values().length) {
+						mira = n;
+						enviar("golpe", golpeEscolhido);
+					}
+				}
+				case "guarda" -> {
+					if (n <= Regiao.values().length) {
+						guarda = n - 1;
+						menu = "principal";
+					}
+				}
+				case "galetos" -> {
+					if (golpeTroca >= 0)
+						enviarGolpeTroca(golpeTroca, n);
+					else
+						enviar("troca", n);
+				}
+				default -> {
+				}
+			}
+			return true;
+		}
+		return super.keyPressed(evento);
+	}
+}

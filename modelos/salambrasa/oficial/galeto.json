@@ -1,0 +1,37 @@
+{
+ "id": "salambrasa",
+ "molde": "cocorvolt",
+ "raridade": "comum",
+ "blocos": 1.1,
+ "altura_u": 25.5,
+ "ficha": "C:/Users/rafae/Desktop/GALETOCRAFT/modelos/referencias/012_salambrasa_ficha_galetario.png",
+ "recortes": {
+  "frente": [
+   550,
+   160,
+   765,
+   395
+  ],
+  "perfil": [
+   750,
+   160,
+   1035,
+   395
+  ],
+  "costas": [
+   1035,
+   160,
+   1245,
+   395
+  ],
+  "34": [
+   10,
+   190,
+   610,
+   900
+  ]
+ },
+ "nota": "recortes da ficha em px: frente, perfil, costas, 34 (x0,y0,x1,y1)",
+ "densidade": "22 u / 17,6 px do jogo = 1,25",
+ "sem_pena": true
+}

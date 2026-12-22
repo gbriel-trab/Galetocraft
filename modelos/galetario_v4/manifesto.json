@@ -1,0 +1,1333 @@
+{
+  "versao": "Galetário V4",
+  "base_de_integracao": "07c865844a2f8e364feb3389315bf5387e7b1d2e",
+  "minecraft": "1.21.11",
+  "geckolib": "5.4.5",
+  "pack_sha256": "19b347d0d1d68a80e74078881b8db0cc542f000758cba4db964e23e4a949e892",
+  "patch_sha256": "69585101ae9fe7e94ce18782cb77411ecaa4b10c7a059091905cff74695e4247",
+  "modelos": [
+    {
+      "numero": 3,
+      "nome": "Esporocó",
+      "id": "esporoco",
+      "pastas": "003_Esporoco_V4",
+      "pecas": 75,
+      "volumes": 34,
+      "ossos": 22,
+      "cores": 40,
+      "altura_em_repouso_blocos": 1.75,
+      "fator_editor_geckolib": 0.984422986,
+      "medicoes_editor_ymin_ymax_xmax_abs": {
+        "idle": [
+          0.0,
+          47.23,
+          22.77
+        ],
+        "walk": [
+          0.02,
+          47.3,
+          24.02
+        ],
+        "corrida": [
+          0.01,
+          46.84,
+          23.97
+        ],
+        "briga": [
+          0.0,
+          46.26,
+          24.79
+        ],
+        "dor": [
+          0.0,
+          47.35,
+          20.68
+        ],
+        "ataque": [
+          0.0,
+          46.25,
+          28.6
+        ],
+        "ataque_investida": [
+          0.0,
+          46.25,
+          28.57
+        ]
+      },
+      "ativo_na_base": true,
+      "planos": 41,
+      "arquivo": "003_Esporoco_V4.zip",
+      "sha256_zip": "3acbf9a61bba2ae569b84a484091f79445c957524068045b922a23e0f16db28d",
+      "sha256_conteudo": {
+        "Esporoco_V4.bbmodel": "9621b3facf55af69b2151954107f04f240ccc6af03f9be129f1badf1bdb62187",
+        "Esporoco_V4.glb": "64ad110e0c8e8f65a03ebe3dbf28cf916be3b3b2e274f3fa89f182e239a41a88",
+        "Esporoco_V4_Vistas.png": "72838e8474fe82efc0d5afe9689b4bd9b0da25ab428b07c7736d7cd7c1b08fb6",
+        "medidas.json": "d3982d18d185bcb3da7e70aff29dd1c3adfd33f56b751b50a1f2e70b2f8750a7",
+        "assets/galetocraft/geckolib/models/entity/esporoco.geo.json": "89857ee0e8614e8a6bc3cb61ecd2e55b6266b51486029c91b7d00fb59f1c19a4",
+        "assets/galetocraft/geckolib/animations/entity/esporoco.animation.json": "75a81e40f6d5b6a20e431f14eeb59bf1b2fcae94e0552bedd65e633ca181cd7e",
+        "assets/galetocraft/textures/entity/esporoco.png": "57dde1e3ac9f318783b4fc66efb8d31509ec2eb4deef03962568913c2c79a00a",
+        "assets/galetocraft/textures/entity/esporoco_glowmask.png": "e4fb1eaaa8be01bd67b8b5aea7a58db079ce1c59b1aff0a030ac1da93fb1fd15"
+      }
+    },
+    {
+      "numero": 4,
+      "nome": "Cocórak",
+      "id": "cocorak",
+      "pastas": "004_Cocorak_V4",
+      "pecas": 53,
+      "volumes": 30,
+      "ossos": 17,
+      "cores": 35,
+      "altura_em_repouso_blocos": 3.5,
+      "fator_editor_geckolib": 1.255978966,
+      "medicoes_editor_ymin_ymax_xmax_abs": {
+        "idle": [
+          0.0,
+          51.56,
+          21.54
+        ],
+        "walk": [
+          0.01,
+          51.63,
+          22.99
+        ],
+        "corrida": [
+          0.01,
+          51.16,
+          22.92
+        ],
+        "briga": [
+          0.0,
+          50.54,
+          28.1
+        ],
+        "dor": [
+          0.0,
+          51.8,
+          22.31
+        ],
+        "ataque": [
+          0.0,
+          50.54,
+          30.96
+        ],
+        "ataque_investida": [
+          0.0,
+          50.54,
+          30.94
+        ]
+      },
+      "ativo_na_base": true,
+      "planos": 23,
+      "arquivo": "004_Cocorak_V4.zip",
+      "sha256_zip": "5072ddc32ab78a2fb25440d69a46073bde65bce8c8d616db68260a6de6895eb1",
+      "sha256_conteudo": {
+        "Cocorak_V4.bbmodel": "ebfa1f314e4142e8419e7a2ff065c39da6830221196eda93515fd7046fef0ddc",
+        "Cocorak_V4.glb": "c6d35f1e74aebe1ed5c9b8726a4d3c126a17ddaaedbda3c7b990d2b39990ae96",
+        "Cocorak_V4_Vistas.png": "a8e7e6d433cb9c9f56fe96a9e01167e80945c4f5bec1275bd183a3d29c7b5273",
+        "medidas.json": "9dab848d9b41728081bbf7af6da671adb5cab09bba31dcf57e2c3513aeaa4af8",
+        "assets/galetocraft/geckolib/models/entity/cocorak.geo.json": "8a9ecf22136e299e9d8e3a1745f4f46521158a7f6ff55958ecec053df112cc0c",
+        "assets/galetocraft/geckolib/animations/entity/cocorak.animation.json": "3b0ff4d8e01e50686dd40b8b6a3c59dd9b31f63494203ae1f32a7a09096238fd",
+        "assets/galetocraft/textures/entity/cocorak.png": "282120ce8ce6864f141284715629003be0f6d6df4360884ddaf74ef65a0855d1",
+        "assets/galetocraft/textures/entity/cocorak_glowmask.png": "06ab142c3bad172a564f50931dd667c07af918ed7298107b0c41f79cd761cc8f"
+      }
+    },
+    {
+      "numero": 5,
+      "nome": "Cocórion",
+      "id": "cocorion",
+      "pastas": "005_Cocorion_V4",
+      "pecas": 60,
+      "volumes": 40,
+      "ossos": 19,
+      "cores": 31,
+      "altura_em_repouso_blocos": 1.937,
+      "fator_editor_geckolib": 1.286214543,
+      "medicoes_editor_ymin_ymax_xmax_abs": {
+        "idle": [
+          0.0,
+          50.85,
+          22.62
+        ],
+        "walk": [
+          0.01,
+          50.89,
+          24.05
+        ],
+        "corrida": [
+          0.01,
+          50.92,
+          24.09
+        ],
+        "briga": [
+          0.0,
+          50.09,
+          28.22
+        ],
+        "dor": [
+          0.0,
+          51.26,
+          23.62
+        ],
+        "ataque": [
+          0.0,
+          50.09,
+          29.47
+        ],
+        "ataque_investida": [
+          0.0,
+          50.09,
+          29.43
+        ]
+      },
+      "ativo_na_base": true,
+      "planos": 20,
+      "arquivo": "005_Cocorion_V4.zip",
+      "sha256_zip": "ac6e6668bf037ff19989c084977a7045151fb66f1c41fa805d2da9f60a97b89d",
+      "sha256_conteudo": {
+        "Cocorion_V4.bbmodel": "74bc96142c2895d100c6bec54926c54d3e6396b75d27f12cc73824247084754e",
+        "Cocorion_V4.glb": "ae754862f421b168176b87df8e1dda40f5447021510855f3e28a2377f6b61f7b",
+        "Cocorion_V4_Vistas.png": "4776f9148940353cd466eaff1957a1d9ccd1e8539ac52a1db21cee57c8ac70cd",
+        "medidas.json": "fd0c9b6344360e488d0c0584930b315dab056e6f69954d8e97fb8380567e9d23",
+        "assets/galetocraft/geckolib/models/entity/cocorion.geo.json": "4859352873512e2a817b316cecbf9e803a46f2ecfb24704321b80372991b068c",
+        "assets/galetocraft/geckolib/animations/entity/cocorion.animation.json": "64ac2cbcfd085d566af0be8f80d772b582d132f728bf66e49d4b3eab6ee8569d",
+        "assets/galetocraft/textures/entity/cocorion.png": "ffcb82c690ad4b3183f30df5e35cca6d36200013c7b4f6987dfd029fc9ab4e80",
+        "assets/galetocraft/textures/entity/cocorion_glowmask.png": "06ab142c3bad172a564f50931dd667c07af918ed7298107b0c41f79cd761cc8f"
+      }
+    },
+    {
+      "numero": 6,
+      "nome": "Cocórvolt",
+      "id": "cocorvolt",
+      "pastas": "006_Cocorvolt_V4",
+      "pecas": 57,
+      "volumes": 30,
+      "ossos": 17,
+      "cores": 30,
+      "altura_em_repouso_blocos": 2.6,
+      "fator_editor_geckolib": 1.094353695,
+      "medicoes_editor_ymin_ymax_xmax_abs": {
+        "idle": [
+          0.0,
+          47.71,
+          17.07
+        ],
+        "walk": [
+          0.01,
+          47.85,
+          19.36
+        ],
+        "corrida": [
+          0.01,
+          47.28,
+          19.33
+        ],
+        "briga": [
+          0.0,
+          46.74,
+          28.39
+        ],
+        "dor": [
+          0.0,
+          47.51,
+          17.86
+        ],
+        "ataque": [
+          0.0,
+          46.87,
+          32.87
+        ],
+        "ataque_investida": [
+          0.0,
+          46.56,
+          32.86
+        ]
+      },
+      "ativo_na_base": true,
+      "planos": 27,
+      "arquivo": "006_Cocorvolt_V4.zip",
+      "sha256_zip": "de3313332b16add237ea01256ca44b1c3413fa4028b0bb4d32d19732d96df4c8",
+      "sha256_conteudo": {
+        "Cocorvolt_V4.bbmodel": "e11aafd9684215cafd9a174b4a7ac2e3b7cb63d7a1349ab89d42b48c5f5f00fc",
+        "Cocorvolt_V4.glb": "e3e93cd5ffdbca6c010ede7ecaad757010e93df2be9b3ebb6d8e81607b1f9ee8",
+        "Cocorvolt_V4_Vistas.png": "3ad9e9d5896b5a99278c9deb4d41f5990056014ba1be17a8465d288622eb0085",
+        "medidas.json": "b8f4c7181dd5f2540c8c348869fa30c244a3edea756061c9e0578abde9785024",
+        "assets/galetocraft/geckolib/models/entity/cocorvolt.geo.json": "a2441d015411c781533dabdfe4f5dc9c581c1383933e9af80a69b4efdf4b8c86",
+        "assets/galetocraft/geckolib/animations/entity/cocorvolt.animation.json": "8725e6fccd81ce9299d8935c70a74599677e30899cd615835027cbb07f1bcba5",
+        "assets/galetocraft/textures/entity/cocorvolt.png": "7a6844ffb0a5e04c6fdf895a894f4f0038046c79c4ad87206f4253f771393004",
+        "assets/galetocraft/textures/entity/cocorvolt_glowmask.png": "06ab142c3bad172a564f50931dd667c07af918ed7298107b0c41f79cd761cc8f"
+      }
+    },
+    {
+      "numero": 7,
+      "nome": "Taturico",
+      "id": "taturico",
+      "pastas": "007_Taturico_V4",
+      "pecas": 37,
+      "volumes": 30,
+      "ossos": 17,
+      "cores": 27,
+      "altura_em_repouso_blocos": 1.2,
+      "fator_editor_geckolib": 0.880182341,
+      "medicoes_editor_ymin_ymax_xmax_abs": {
+        "idle": [
+          0.0,
+          29.78,
+          9.17
+        ],
+        "walk": [
+          0.02,
+          29.37,
+          9.88
+        ],
+        "corrida": [
+          0.01,
+          30.17,
+          9.86
+        ],
+        "briga": [
+          0.0,
+          29.72,
+          14.04
+        ],
+        "dor": [
+          0.0,
+          29.94,
+          9.49
+        ],
+        "ataque": [
+          0.0,
+          31.61,
+          15.61
+        ],
+        "ataque_investida": [
+          0.0,
+          31.34,
+          15.6
+        ]
+      },
+      "ativo_na_base": true,
+      "planos": 7,
+      "arquivo": "007_Taturico_V4.zip",
+      "sha256_zip": "02915806ed8d0290bb17aa1a6959c5c96b74b4640649c66caffef83fb21d3b68",
+      "sha256_conteudo": {
+        "Taturico_V4.bbmodel": "6d59c9fecee9c35e8bd867fa5f2abb33649873624cf7fcb05f314a485c22b8d5",
+        "Taturico_V4.glb": "96d523cbfc3fbbe54cd393915d5ad50a308d449d84524c731b27e54a76e20eb6",
+        "Taturico_V4_Vistas.png": "6b34b2e297e10820c6a83ea63437c7f8c5382c9e3e1c26d2ce5e06f99589d531",
+        "medidas.json": "d2fb85ed7356ff44eb1a2e81ebaaf45dad114b9b26c5643277158ee5d497a79c",
+        "assets/galetocraft/geckolib/models/entity/taturico.geo.json": "53caa4f504a601e1dd1a14e2e0546b70c6e65b94b5c52d1917dc5bc36f3e2f04",
+        "assets/galetocraft/geckolib/animations/entity/taturico.animation.json": "3a0c87913e1c8a11a7e103e1c002773bed76ffb0695d2690bf4fc3924ec7241f",
+        "assets/galetocraft/textures/entity/taturico.png": "d4a0f3f02503a93fc0dad2b8886f402ea33598c6733396ea17d25b948bd4963a",
+        "assets/galetocraft/textures/entity/taturico_glowmask.png": "06ab142c3bad172a564f50931dd667c07af918ed7298107b0c41f79cd761cc8f"
+      }
+    },
+    {
+      "numero": 8,
+      "nome": "Axococó",
+      "id": "axococo",
+      "pastas": "008_Axococo_V4",
+      "pecas": 57,
+      "volumes": 43,
+      "ossos": 17,
+      "cores": 38,
+      "altura_em_repouso_blocos": 1.15,
+      "fator_editor_geckolib": 0.893296765,
+      "medicoes_editor_ymin_ymax_xmax_abs": {
+        "idle": [
+          0.0,
+          34.38,
+          11.2
+        ],
+        "walk": [
+          0.02,
+          34.46,
+          12.17
+        ],
+        "corrida": [
+          0.01,
+          33.85,
+          12.14
+        ],
+        "briga": [
+          0.0,
+          33.27,
+          15.05
+        ],
+        "dor": [
+          0.0,
+          34.51,
+          11.56
+        ],
+        "ataque": [
+          0.0,
+          33.46,
+          16.06
+        ],
+        "ataque_investida": [
+          0.0,
+          33.27,
+          16.02
+        ]
+      },
+      "ativo_na_base": true,
+      "planos": 14,
+      "arquivo": "008_Axococo_V4.zip",
+      "sha256_zip": "e1777254e280f3a8143df0869761d1bc8a9de30e79bbed3021e7a7b3d0e2f7d8",
+      "sha256_conteudo": {
+        "Axococo_V4.bbmodel": "fbad04ff5912516007d90de502b3fe3a9a239193f06c7df1fed2842fd3976034",
+        "Axococo_V4.glb": "ae8b4f7ef2befd393a133e1202095fabbe7b4d2864ee66c9622cf3372d899943",
+        "Axococo_V4_Vistas.png": "87ca65b99594f0799118a2402e21f23d622ae71930c69f17bd0f51af50aa4ebe",
+        "medidas.json": "1804f77df3926758949e3a06ca39af3f0ac68ac28faa84415a5ef95ec480d553",
+        "assets/galetocraft/geckolib/models/entity/axococo.geo.json": "93eba6990b0ed63a64d9cdaaf64607fc0d2dcbe0b818f4892bff9333f096d4dc",
+        "assets/galetocraft/geckolib/animations/entity/axococo.animation.json": "ebb789a751e5b9eec185e865d198cd714108da8944f87ac756716e9b1ebe020b",
+        "assets/galetocraft/textures/entity/axococo.png": "9f9e5495906ae802e606860694e8f7b8d0f68ed01ee1537e90345343ad23f227",
+        "assets/galetocraft/textures/entity/axococo_glowmask.png": "06ab142c3bad172a564f50931dd667c07af918ed7298107b0c41f79cd761cc8f"
+      }
+    },
+    {
+      "numero": 9,
+      "nome": "Vagaló",
+      "id": "vagalo",
+      "pastas": "009_Vagalo_V4",
+      "pecas": 45,
+      "volumes": 30,
+      "ossos": 20,
+      "cores": 45,
+      "altura_em_repouso_blocos": 1.2,
+      "fator_editor_geckolib": 0.914623615,
+      "medicoes_editor_ymin_ymax_xmax_abs": {
+        "idle": [
+          0.0,
+          32.12,
+          10.86
+        ],
+        "walk": [
+          0.02,
+          32.26,
+          12.07
+        ],
+        "corrida": [
+          0.01,
+          31.75,
+          12.05
+        ],
+        "briga": [
+          0.0,
+          31.17,
+          15.95
+        ],
+        "dor": [
+          0.0,
+          31.95,
+          11.17
+        ],
+        "ataque": [
+          0.0,
+          31.27,
+          17.75
+        ],
+        "ataque_investida": [
+          0.0,
+          31.02,
+          17.72
+        ]
+      },
+      "ativo_na_base": true,
+      "planos": 15,
+      "arquivo": "009_Vagalo_V4.zip",
+      "sha256_zip": "afb8a2aafbf2f6de41e4612207b35aeba085672ef691af32be892230ad0e11d9",
+      "sha256_conteudo": {
+        "Vagalo_V4.bbmodel": "51534d9358a9ae72d2e75b4e50b81205a1a4b0ff21f6b89ecc7e63630786e992",
+        "Vagalo_V4.glb": "76f4d42a8a10da42f8a75e7e52e39b0a602cdc4266f6328dda72b10cda446148",
+        "Vagalo_V4_Vistas.png": "9f6a3575947ffbc911b3141374541ba91315577f9c3458f36cb4ec1416107448",
+        "medidas.json": "1874c3e83439c5393dabd7924bf50c052890c468300d3ec3229756ed24a8436c",
+        "assets/galetocraft/geckolib/models/entity/vagalo.geo.json": "b65e7ee7488840417a59c5a78a6a2554d8141d6f22634ef67da7c2f2d374db64",
+        "assets/galetocraft/geckolib/animations/entity/vagalo.animation.json": "69b716a2373742e246f1ca277d4520638b973b0df9dfe641791637712aa753e3",
+        "assets/galetocraft/textures/entity/vagalo.png": "6ba3be97d851f6e6144e7fc3061f5bb10d7f754e14c59cdcffa81ed62ed60fff",
+        "assets/galetocraft/textures/entity/vagalo_glowmask.png": "5e97d6a0b34a3092aa7c6e23b7475a47bfd21dc5a75aef1efe187046315e9f3d"
+      }
+    },
+    {
+      "numero": 10,
+      "nome": "Morcegalo",
+      "id": "morcegalo",
+      "pastas": "010_Morcegalo_V4",
+      "pecas": 35,
+      "volumes": 22,
+      "ossos": 16,
+      "cores": 35,
+      "altura_em_repouso_blocos": 1.25,
+      "fator_editor_geckolib": 0.644799192,
+      "medicoes_editor_ymin_ymax_xmax_abs": {
+        "idle": [
+          0.0,
+          43.77,
+          14.4
+        ],
+        "walk": [
+          0.02,
+          43.93,
+          16.19
+        ],
+        "corrida": [
+          0.01,
+          43.44,
+          16.2
+        ],
+        "briga": [
+          0.0,
+          42.99,
+          24.73
+        ],
+        "dor": [
+          0.0,
+          43.41,
+          15.35
+        ],
+        "ataque": [
+          0.0,
+          42.9,
+          25.85
+        ],
+        "ataque_investida": [
+          0.0,
+          42.61,
+          25.81
+        ]
+      },
+      "ativo_na_base": true,
+      "planos": 13,
+      "arquivo": "010_Morcegalo_V4.zip",
+      "sha256_zip": "4ff0ab83e8ff5f7165a24f36aa2ef8061561028543a5e249e46bd5ae45b3ac0d",
+      "sha256_conteudo": {
+        "Morcegalo_V4.bbmodel": "601bd2edc38eed51e099e58ccd1273fe51a19adc82a0fdd95db1e94d08b67f15",
+        "Morcegalo_V4.glb": "5cfb334af6bfbf3caaef4323d3b8e66ec60d20c2c85f35e3d6f1fbed5f83a894",
+        "Morcegalo_V4_Vistas.png": "b4758c01aad328100cc0595176e44f2d1b0a5dd251ba5f5192ba69c44403aae8",
+        "medidas.json": "e0bfbb17bb3778f9cf1e5f6d1d4c3362049e4a8c35625a7af7676a2e9a1d713f",
+        "assets/galetocraft/geckolib/models/entity/morcegalo.geo.json": "e8aa3ccb7fa9c7bd9f3e971413ceaa8d67a5d9a6a0c0631007595aba6f91ff8a",
+        "assets/galetocraft/geckolib/animations/entity/morcegalo.animation.json": "000162bc0965e9b3814e5cbc87a5769bff046f9178b55c1a08af937cda90293d",
+        "assets/galetocraft/textures/entity/morcegalo.png": "7a45740687ba7ea5eb6cedf8cb7e6aa5a047f0454bd333cef37509eaf112f7ea",
+        "assets/galetocraft/textures/entity/morcegalo_glowmask.png": "06ab142c3bad172a564f50931dd667c07af918ed7298107b0c41f79cd761cc8f"
+      }
+    },
+    {
+      "numero": 11,
+      "nome": "Espinhocó",
+      "id": "espinhoco",
+      "pastas": "011_Espinhoco_V4",
+      "pecas": 50,
+      "volumes": 20,
+      "ossos": 17,
+      "cores": 38,
+      "altura_em_repouso_blocos": 1.25,
+      "fator_editor_geckolib": 0.863403263,
+      "medicoes_editor_ymin_ymax_xmax_abs": {
+        "idle": [
+          0.0,
+          31.82,
+          12.98
+        ],
+        "walk": [
+          0.02,
+          31.99,
+          14.11
+        ],
+        "corrida": [
+          0.01,
+          32.48,
+          14.08
+        ],
+        "briga": [
+          0.0,
+          31.6,
+          18.47
+        ],
+        "dor": [
+          0.0,
+          31.88,
+          13.51
+        ],
+        "ataque": [
+          0.0,
+          32.08,
+          20.42
+        ],
+        "ataque_investida": [
+          0.0,
+          31.83,
+          20.37
+        ]
+      },
+      "ativo_na_base": true,
+      "planos": 30,
+      "arquivo": "011_Espinhoco_V4.zip",
+      "sha256_zip": "dfe76d3e60d2bc7d872e9c918897f70555643f026635055f2307c4a93dda5e40",
+      "sha256_conteudo": {
+        "Espinhoco_V4.bbmodel": "13da2312d3239af2e70d98ccd3ca5f1dc28e39cf87318a096e5b67fe4492a68b",
+        "Espinhoco_V4.glb": "e67b8dc2d2455683826bd27bf3971f61791d1638d0540530b1f1d23e01d6c836",
+        "Espinhoco_V4_Vistas.png": "777f737c875baffbd05b53a1d286f1aa1baaa1be19e8dabe5ce1330894389b04",
+        "medidas.json": "30df9e4ddf9407f7756932f32cff87919e66d472e366afd4fcceb7e661660e2b",
+        "assets/galetocraft/geckolib/models/entity/espinhoco.geo.json": "9e7436b1dc2d7074173636f16030e6e0c79acd82ceb96dfc791fcc7b63d6f512",
+        "assets/galetocraft/geckolib/animations/entity/espinhoco.animation.json": "bd268ae14e1ca2e686dc8b5087b0a0d383207b4cdcdf12c64e7afd7d1159eb7d",
+        "assets/galetocraft/textures/entity/espinhoco.png": "78a5e50fa6bf541e96774351f68073d82c783658fae9a752d32534543558ae3a",
+        "assets/galetocraft/textures/entity/espinhoco_glowmask.png": "06ab142c3bad172a564f50931dd667c07af918ed7298107b0c41f79cd761cc8f"
+      }
+    },
+    {
+      "numero": 12,
+      "nome": "Salambrasa",
+      "id": "salambrasa",
+      "pastas": "012_Salambrasa_V4",
+      "pecas": 48,
+      "volumes": 35,
+      "ossos": 18,
+      "cores": 32,
+      "altura_em_repouso_blocos": 1.1,
+      "fator_editor_geckolib": 0.776243846,
+      "medicoes_editor_ymin_ymax_xmax_abs": {
+        "idle": [
+          0.0,
+          33.03,
+          9.88
+        ],
+        "walk": [
+          0.02,
+          32.55,
+          9.88
+        ],
+        "corrida": [
+          0.01,
+          33.47,
+          9.88
+        ],
+        "briga": [
+          0.0,
+          33.03,
+          10.03
+        ],
+        "dor": [
+          0.0,
+          33.16,
+          9.88
+        ],
+        "ataque": [
+          0.0,
+          34.99,
+          10.67
+        ],
+        "ataque_investida": [
+          0.0,
+          34.72,
+          10.66
+        ]
+      },
+      "ativo_na_base": true,
+      "planos": 13,
+      "arquivo": "012_Salambrasa_V4.zip",
+      "sha256_zip": "1bf96753b182d8426c22e5db43804e3cb82fa797c9dced773d83809af9766c54",
+      "sha256_conteudo": {
+        "Salambrasa_V4.bbmodel": "4a2fe12704bc62eef6cf7b69664422660b61edbf5193b62ebd34d43cdcbf238d",
+        "Salambrasa_V4.glb": "4752906d08c302b0f3a3b274559b0aaf5966aa925b32a78d16871a1578c383f1",
+        "Salambrasa_V4_Vistas.png": "3168e6e45b85b255692266c7f27d9875968453f329a730305e0847475a895898",
+        "medidas.json": "7da871edc57efbd361543e49bdf4021ef31ca07c0ab99f2a74ade3be4653c58d",
+        "assets/galetocraft/geckolib/models/entity/salambrasa.geo.json": "156d73a8efea39c693d6f808982664b517f5e0a3abc30bf05e1f50d743e2c3ae",
+        "assets/galetocraft/geckolib/animations/entity/salambrasa.animation.json": "940972aa49897aa62348febcd211fed74b9a970dff5adff75914f115c5d43516",
+        "assets/galetocraft/textures/entity/salambrasa.png": "43cd7d9b349382f0ffac63931710d8fc266e8021fb40265ec6a8f358164c8d63",
+        "assets/galetocraft/textures/entity/salambrasa_glowmask.png": "cc239af7d5ecd061d83cc2f78f4872ff0d2df67104820500c80ed961e4f5fdf3"
+      }
+    },
+    {
+      "numero": 13,
+      "nome": "Quartzaló",
+      "id": "quartzalo",
+      "pastas": "013_Quartzalo_V4",
+      "pecas": 45,
+      "volumes": 23,
+      "ossos": 17,
+      "cores": 35,
+      "altura_em_repouso_blocos": 1.5,
+      "fator_editor_geckolib": 0.826086811,
+      "medicoes_editor_ymin_ymax_xmax_abs": {
+        "idle": [
+          0.0,
+          46.26,
+          11.28
+        ],
+        "walk": [
+          0.01,
+          46.37,
+          12.4
+        ],
+        "corrida": [
+          0.01,
+          45.74,
+          12.34
+        ],
+        "briga": [
+          0.0,
+          45.2,
+          15.84
+        ],
+        "dor": [
+          0.0,
+          46.21,
+          11.16
+        ],
+        "ataque": [
+          0.0,
+          45.33,
+          18.39
+        ],
+        "ataque_investida": [
+          0.0,
+          45.15,
+          18.38
+        ]
+      },
+      "ativo_na_base": true,
+      "planos": 22,
+      "arquivo": "013_Quartzalo_V4.zip",
+      "sha256_zip": "1447a1242ebdfcf7dc761b13c8d3d3bea3188a2f42932ea14f15c3939e04f636",
+      "sha256_conteudo": {
+        "Quartzalo_V4.bbmodel": "8918408f4eb44f2713f4e6d11fbf61234efe8e951ee0e90a91db289ce75560a7",
+        "Quartzalo_V4.glb": "4881ead0c3d758d45e9fabae4586faf5e4f8c332a622eeba5b128a51299f7f6b",
+        "Quartzalo_V4_Vistas.png": "b5ed1d3c5551474de1b57c186a59defdccaf511a2d75fa5118c14479669ab1c4",
+        "medidas.json": "c99802980e5d60c1bacab978f1181c1a4592f25552a860e43e358d2d78a126e7",
+        "assets/galetocraft/geckolib/models/entity/quartzalo.geo.json": "b9783a8e4aaab82fcfcb90f5d1774a84729755d966fe3fdd75f336c693448d52",
+        "assets/galetocraft/geckolib/animations/entity/quartzalo.animation.json": "8ffe8dcb658c973af64460e950d81a1c4dd8600c1cda5f47188e874fc318bed8",
+        "assets/galetocraft/textures/entity/quartzalo.png": "06b410b0ea23e471e6abd44a6a9046beabd811b2e9ef7a7cb4315436f582be18",
+        "assets/galetocraft/textures/entity/quartzalo_glowmask.png": "06ab142c3bad172a564f50931dd667c07af918ed7298107b0c41f79cd761cc8f"
+      }
+    },
+    {
+      "numero": 14,
+      "nome": "Carangocó",
+      "id": "carangoco",
+      "pastas": "014_Carangoco_V4",
+      "pecas": 50,
+      "volumes": 38,
+      "ossos": 19,
+      "cores": 41,
+      "altura_em_repouso_blocos": 1.5,
+      "fator_editor_geckolib": 0.837457239,
+      "medicoes_editor_ymin_ymax_xmax_abs": {
+        "idle": [
+          0.0,
+          40.46,
+          18.84
+        ],
+        "walk": [
+          0.02,
+          40.55,
+          19.24
+        ],
+        "corrida": [
+          0.01,
+          40.22,
+          19.14
+        ],
+        "briga": [
+          0.0,
+          39.58,
+          22.91
+        ],
+        "dor": [
+          0.0,
+          40.52,
+          19.18
+        ],
+        "ataque": [
+          0.0,
+          39.55,
+          25.37
+        ],
+        "ataque_investida": [
+          0.0,
+          39.54,
+          25.34
+        ]
+      },
+      "ativo_na_base": true,
+      "planos": 12,
+      "arquivo": "014_Carangoco_V4.zip",
+      "sha256_zip": "8522c92f9c2cd3eb150da10c8276c2c06ffd65083ff5ab393c0ee5c2393bbe47",
+      "sha256_conteudo": {
+        "Carangoco_V4.bbmodel": "ad46b9264848fdfc7ec50fce8d2b3a3a8d91b473971066a05e85eb5deffe66e1",
+        "Carangoco_V4.glb": "43ebc12f051da3ca73ad3f8131964081243b5d5660f6ef9f712abf035a60e94c",
+        "Carangoco_V4_Vistas.png": "9166bbdb0a0c3d2fed02d2ec163996f061920aea370a8d307ded123f75bdcf0a",
+        "medidas.json": "807327d2e009f86e8a7980a63247f4f290072defb84148294580525074ed5e15",
+        "assets/galetocraft/geckolib/models/entity/carangoco.geo.json": "a3b1b22ef2312dc5f0f7a5fe26de6daed9f6d2754ef2b3cd72e126d356378ca8",
+        "assets/galetocraft/geckolib/animations/entity/carangoco.animation.json": "e879d1095e7a8d473a43b31ea3de76f0de54de4c4060937781cbf555698fcf40",
+        "assets/galetocraft/textures/entity/carangoco.png": "304f176ee5049d49c4f27970e7f535af8008c7253f88ecad1fc4159e61f72040",
+        "assets/galetocraft/textures/entity/carangoco_glowmask.png": "06ab142c3bad172a564f50931dd667c07af918ed7298107b0c41f79cd761cc8f"
+      }
+    },
+    {
+      "numero": 15,
+      "nome": "Faíscocó",
+      "id": "faiscoco",
+      "pastas": "015_Faiscoco_V4",
+      "pecas": 46,
+      "volumes": 29,
+      "ossos": 19,
+      "cores": 33,
+      "altura_em_repouso_blocos": 1.55,
+      "fator_editor_geckolib": 0.886331552,
+      "medicoes_editor_ymin_ymax_xmax_abs": {
+        "idle": [
+          0.0,
+          41.84,
+          11.84
+        ],
+        "walk": [
+          0.02,
+          41.91,
+          13.98
+        ],
+        "corrida": [
+          0.01,
+          41.67,
+          13.92
+        ],
+        "briga": [
+          0.0,
+          40.97,
+          19.35
+        ],
+        "dor": [
+          0.0,
+          42.07,
+          12.16
+        ],
+        "ataque": [
+          0.0,
+          40.97,
+          23.09
+        ],
+        "ataque_investida": [
+          0.0,
+          40.97,
+          23.08
+        ]
+      },
+      "ativo_na_base": true,
+      "planos": 17,
+      "arquivo": "015_Faiscoco_V4.zip",
+      "sha256_zip": "b4f6b4226d8f7cc158cfa169e907e8462d83f8bac74d8463724eea4a41d00ce8",
+      "sha256_conteudo": {
+        "Faiscoco_V4.bbmodel": "018f63a948696da0d593d053fd4071d2a55c70b9709f4c78e00d37dacb5fa227",
+        "Faiscoco_V4.glb": "f9a1a3f44354c7ad814e246c1c101605e719044052a66b1eaad4b9e09b00c799",
+        "Faiscoco_V4_Vistas.png": "29f436eea51946bec600d430c86eedd6878abd2d0f36e34f7d999a994556cb47",
+        "medidas.json": "dfdb0b2991c529b67905c2a1bc79fd545d55d34fe33f2647d5d51e9854031880",
+        "assets/galetocraft/geckolib/models/entity/faiscoco.geo.json": "b7dc008e303b93e4f79f6a2c6ead8f4cb26ae2539a2203d85c05dbd9d3d679ac",
+        "assets/galetocraft/geckolib/animations/entity/faiscoco.animation.json": "0764e27d68f56ba23cd3d5ce6ff5aee20c22c67ef551e5d5b9bdd9a484269013",
+        "assets/galetocraft/textures/entity/faiscoco.png": "f0e2a8e21dea102394d90be72fe90427a6ad42cf7b4799dbe106b6161a620f87",
+        "assets/galetocraft/textures/entity/faiscoco_glowmask.png": "f985fe9436f7262d016dcb708ff22f05d66d68caac9441958b29aeca0d5ea125"
+      }
+    },
+    {
+      "numero": 16,
+      "nome": "Libelocó",
+      "id": "libeloco",
+      "pastas": "016_Libeloco_V4",
+      "pecas": 34,
+      "volumes": 25,
+      "ossos": 11,
+      "cores": 37,
+      "altura_em_repouso_blocos": 1.5,
+      "fator_editor_geckolib": 0.728764569,
+      "medicoes_editor_ymin_ymax_xmax_abs": {
+        "idle": [
+          0.93,
+          49.46,
+          26.21
+        ],
+        "walk": [
+          0.66,
+          50.89,
+          27.17
+        ],
+        "corrida": [
+          1.0,
+          52.05,
+          27.12
+        ],
+        "briga": [
+          0.66,
+          49.77,
+          27.32
+        ],
+        "dor": [
+          1.37,
+          47.32,
+          26.27
+        ],
+        "ataque": [
+          2.17,
+          46.17,
+          27.71
+        ],
+        "ataque_investida": [
+          1.75,
+          46.17,
+          27.7
+        ]
+      },
+      "ativo_na_base": true,
+      "planos": 9,
+      "arquivo": "016_Libeloco_V4.zip",
+      "sha256_zip": "e11114f9306ae4a34980eedb89d355c04ee7bf9c560f44f442ec0f60ea67a5e4",
+      "sha256_conteudo": {
+        "Libeloco_V4.bbmodel": "a6ad1507a0737bca4573d9c30490d3f2cfcca90f0ff7a8f821b4e5f74640062d",
+        "Libeloco_V4.glb": "a1264c045f9f7d66b8f8e572b3c073986029d13571507b0e8512c34f8156b3c8",
+        "Libeloco_V4_Vistas.png": "56fe56a709573e86c668faf695677a3e24e94a570f86c1fce03f15569d4aec90",
+        "medidas.json": "88da35b7ab88789c7492fd9d4d3f75934bd58741e0a129a17ce08d4602ca6b5b",
+        "assets/galetocraft/geckolib/models/entity/libeloco.geo.json": "82166708ce74dcb3ce45bf54dc6cd877fa5ae5c689149f23654b4afff4a63886",
+        "assets/galetocraft/geckolib/animations/entity/libeloco.animation.json": "5022fc27f723db81bb367c7baee622d9b8aa3adae3dec8908b1b02e558209c15",
+        "assets/galetocraft/textures/entity/libeloco.png": "58d899ac59281492442a07ffca9267708df8c1254779ff324979192320e19ba0",
+        "assets/galetocraft/textures/entity/libeloco_glowmask.png": "06ab142c3bad172a564f50931dd667c07af918ed7298107b0c41f79cd761cc8f"
+      }
+    },
+    {
+      "numero": 17,
+      "nome": "Castorocó",
+      "id": "castoroco",
+      "pastas": "017_Castoroco_V4",
+      "pecas": 38,
+      "volumes": 27,
+      "ossos": 17,
+      "cores": 35,
+      "altura_em_repouso_blocos": 1.338,
+      "fator_editor_geckolib": 0.971623469,
+      "medicoes_editor_ymin_ymax_xmax_abs": {
+        "idle": [
+          0.0,
+          33.16,
+          10.45
+        ],
+        "walk": [
+          0.02,
+          33.3,
+          10.46
+        ],
+        "corrida": [
+          0.01,
+          32.8,
+          10.41
+        ],
+        "briga": [
+          0.0,
+          32.21,
+          13.46
+        ],
+        "dor": [
+          0.0,
+          33.09,
+          10.73
+        ],
+        "ataque": [
+          0.0,
+          32.28,
+          14.25
+        ],
+        "ataque_investida": [
+          0.0,
+          32.13,
+          14.25
+        ]
+      },
+      "ativo_na_base": true,
+      "planos": 11,
+      "arquivo": "017_Castoroco_V4.zip",
+      "sha256_zip": "06a3eac25accea719b79ebb4f167a0a401c0e1812509fd78c181efc2c4dca283",
+      "sha256_conteudo": {
+        "Castoroco_V4.bbmodel": "83a639de49801f7abd891fc44c817aa662f8255037aeba174dc435b75a3685a4",
+        "Castoroco_V4.glb": "9d82368ef8a73f72dbe7a7ca68477f48623faa378ad14174a8062cfa9806bdc7",
+        "Castoroco_V4_Vistas.png": "0cdde5bfe3a8ab27d15986b3b4202c0e4a82996fce3848d0119966a47513a902",
+        "medidas.json": "092c173ded4d5402e6729022e5d691178d791539263c5ef9f784865241cf368b",
+        "assets/galetocraft/geckolib/models/entity/castoroco.geo.json": "cb41f6d6fbc59793a1983f3a2710f420ac0ad4cc0b7726bee3081f011cc52e5e",
+        "assets/galetocraft/geckolib/animations/entity/castoroco.animation.json": "b86b54193e5d6c6b30f55bc0872c5c345f1cef3186d52ce4c465d0cd7241cb62",
+        "assets/galetocraft/textures/entity/castoroco.png": "d33f6c3c068f40f94978ee87b1cd204109d23f1309e070b37ce2dc98d6e18ae1",
+        "assets/galetocraft/textures/entity/castoroco_glowmask.png": "06ab142c3bad172a564f50931dd667c07af918ed7298107b0c41f79cd761cc8f"
+      }
+    },
+    {
+      "numero": 18,
+      "nome": "Mariposocó",
+      "id": "mariposoco",
+      "pastas": "018_Mariposoco_V4",
+      "pecas": 45,
+      "volumes": 26,
+      "ossos": 17,
+      "cores": 35,
+      "altura_em_repouso_blocos": 1.65,
+      "fator_editor_geckolib": 0.892834644,
+      "medicoes_editor_ymin_ymax_xmax_abs": {
+        "idle": [
+          0.0,
+          42.91,
+          15.96
+        ],
+        "walk": [
+          0.01,
+          43.07,
+          18.03
+        ],
+        "corrida": [
+          0.01,
+          42.48,
+          18.04
+        ],
+        "briga": [
+          0.0,
+          42.06,
+          25.67
+        ],
+        "dor": [
+          0.0,
+          42.61,
+          16.93
+        ],
+        "ataque": [
+          0.0,
+          42.05,
+          28.14
+        ],
+        "ataque_investida": [
+          0.0,
+          41.75,
+          28.1
+        ]
+      },
+      "ativo_na_base": true,
+      "planos": 19,
+      "arquivo": "018_Mariposoco_V4.zip",
+      "sha256_zip": "240a83735921503bd2434d5c9e541aaeaede884114fcdcbda0f8670963994a24",
+      "sha256_conteudo": {
+        "Mariposoco_V4.bbmodel": "4a8206d0832b51f0bbfbe98742ea624cb7f1eba7b0f12cfeff8393dee67c1a88",
+        "Mariposoco_V4.glb": "1fab9e7d752a6554338eb5ee5111d3fcf58e83b076d602646531b7d4a2061297",
+        "Mariposoco_V4_Vistas.png": "0e52f12fa76efd7b927ca369541073d5030398b48a5b432832308678174a6bb4",
+        "medidas.json": "8896d268f9a87ffbf772c534523927ea8637d7151184010aeab901efede34961",
+        "assets/galetocraft/geckolib/models/entity/mariposoco.geo.json": "17888ed68d25bf7c09100d88cacc8bdb49faa3b625937a091a5bfaa515b76347",
+        "assets/galetocraft/geckolib/animations/entity/mariposoco.animation.json": "41c11de207b3276c628ecb62fab7baa4a7fccea8829f7ea4a18d3ebbea367f1b",
+        "assets/galetocraft/textures/entity/mariposoco.png": "2ca0e4f05f6b573dcfcbbe48320b778179bd9bac8374807f151e2a578712dac5",
+        "assets/galetocraft/textures/entity/mariposoco_glowmask.png": "06ab142c3bad172a564f50931dd667c07af918ed7298107b0c41f79cd761cc8f"
+      }
+    },
+    {
+      "numero": 19,
+      "nome": "Renacocó",
+      "id": "renacoco",
+      "pastas": "019_Renacoco_V4",
+      "pecas": 55,
+      "volumes": 30,
+      "ossos": 20,
+      "cores": 34,
+      "altura_em_repouso_blocos": 2.5,
+      "fator_editor_geckolib": 0.779821306,
+      "medicoes_editor_ymin_ymax_xmax_abs": {
+        "idle": [
+          0.0,
+          51.83,
+          13.91
+        ],
+        "walk": [
+          0.01,
+          51.91,
+          15.32
+        ],
+        "corrida": [
+          0.01,
+          51.5,
+          15.32
+        ],
+        "briga": [
+          0.0,
+          50.87,
+          23.42
+        ],
+        "dor": [
+          0.0,
+          52.04,
+          14.32
+        ],
+        "ataque": [
+          0.0,
+          50.87,
+          25.25
+        ],
+        "ataque_investida": [
+          0.0,
+          50.87,
+          25.3
+        ]
+      },
+      "ativo_na_base": false,
+      "planos": 25,
+      "arquivo": "019_Renacoco_V4.zip",
+      "sha256_zip": "c47772d409731c303904f125122b90eabfe89e04bfe2acc1a6272c63050de854",
+      "sha256_conteudo": {
+        "Renacoco_V4.bbmodel": "6a908e088ce83314649a00021161fbcb26bf79997571295bab445e707cd0a052",
+        "Renacoco_V4.glb": "b6acfd4020d5fb9ad5af8edd53b9930284e137064cf44bac7c7a0df95abb579e",
+        "Renacoco_V4_Vistas.png": "f8ac585bf14cb20fe3bb982055f2f9881ff004eb895acccbb70603bba09642c2",
+        "medidas.json": "8a55633b503d3058cb4b3a0c029d0f23d5d5ac0fb09a810004ab8c40d1973d03",
+        "assets/galetocraft/geckolib/models/entity/renacoco.geo.json": "eac9bc67c464d4b1df4926a925dabbb5fa88fba12ab2617419380473d000f108",
+        "assets/galetocraft/geckolib/animations/entity/renacoco.animation.json": "da63e69065a048252c5fd8cd1aaf48cead9153664f6792fd3e030b016ad2e904",
+        "assets/galetocraft/textures/entity/renacoco.png": "1a8f6496907dd444579d94ebdc917e4262f61fcd351caac797e207ea6d548b3f",
+        "assets/galetocraft/textures/entity/renacoco_glowmask.png": "06ab142c3bad172a564f50931dd667c07af918ed7298107b0c41f79cd761cc8f"
+      }
+    },
+    {
+      "numero": 20,
+      "nome": "Frankocó",
+      "id": "frankoco",
+      "pastas": "020_Frankoco_V4",
+      "pecas": 62,
+      "volumes": 36,
+      "ossos": 17,
+      "cores": 43,
+      "altura_em_repouso_blocos": 2.875,
+      "fator_editor_geckolib": 0.903452818,
+      "medicoes_editor_ymin_ymax_xmax_abs": {
+        "idle": [
+          0.0,
+          51.71,
+          21.23
+        ],
+        "walk": [
+          0.01,
+          51.78,
+          23.47
+        ],
+        "corrida": [
+          0.01,
+          51.32,
+          23.42
+        ],
+        "briga": [
+          0.0,
+          50.74,
+          33.03
+        ],
+        "dor": [
+          0.0,
+          51.99,
+          22.13
+        ],
+        "ataque": [
+          0.0,
+          50.74,
+          37.0
+        ],
+        "ataque_investida": [
+          0.0,
+          50.74,
+          37.01
+        ]
+      },
+      "ativo_na_base": false,
+      "planos": 26,
+      "arquivo": "020_Frankoco_V4.zip",
+      "sha256_zip": "e3c290893a0ba4152ce5f809b27e8f5595897c5f6cd40bbb1a5ad207ea0e3a4c",
+      "sha256_conteudo": {
+        "Frankoco_V4.bbmodel": "51dee8d8fb6b04015455cc4e6738412e831e2f9b260a2626cb86a74d89ce8eb7",
+        "Frankoco_V4.glb": "65be0903e087b25f4fe38cf961135234a3a44f541f1bee16902c1dd5a8307836",
+        "Frankoco_V4_Vistas.png": "a143d8bb77b9d9a9676513fde317d8ad30e9377b2ec6ddce6abfa3f84f12dcdf",
+        "medidas.json": "92158684cbfe9435206e21f80b20dae7f4009b8a766d906e9d6a1da08752dffd",
+        "assets/galetocraft/geckolib/models/entity/frankoco.geo.json": "0aefb5aee5546c9015a44825530b50d9e20a5055839265404c3a1e4aab6d4a74",
+        "assets/galetocraft/geckolib/animations/entity/frankoco.animation.json": "083995293384e7ae4f95bf20860a9f9cb3e5779563114dafdb983613d324157f",
+        "assets/galetocraft/textures/entity/frankoco.png": "3f64ff9f36bd9f00f88e5d0c1a345c44df00e530cc97329fc3a5939858a285e1",
+        "assets/galetocraft/textures/entity/frankoco_glowmask.png": "06ab142c3bad172a564f50931dd667c07af918ed7298107b0c41f79cd761cc8f"
+      }
+    },
+    {
+      "numero": 21,
+      "nome": "Cabacocó",
+      "id": "cabacoco",
+      "pastas": "021_Cabacoco_V4",
+      "pecas": 76,
+      "volumes": 52,
+      "ossos": 21,
+      "cores": 47,
+      "altura_em_repouso_blocos": 2.688,
+      "fator_editor_geckolib": 0.78063458,
+      "medicoes_editor_ymin_ymax_xmax_abs": {
+        "idle": [
+          0.0,
+          55.49,
+          19.12
+        ],
+        "walk": [
+          0.01,
+          55.62,
+          20.75
+        ],
+        "corrida": [
+          0.01,
+          55.98,
+          20.71
+        ],
+        "briga": [
+          0.0,
+          55.24,
+          29.06
+        ],
+        "dor": [
+          0.0,
+          55.69,
+          19.82
+        ],
+        "ataque": [
+          0.0,
+          55.31,
+          30.92
+        ],
+        "ataque_investida": [
+          0.0,
+          55.23,
+          30.96
+        ]
+      },
+      "ativo_na_base": false,
+      "planos": 24,
+      "arquivo": "021_Cabacoco_V4.zip",
+      "sha256_zip": "b2d78384d711998fed1f555aecc5c4e71c4b84cad212cc93c45793c504a72b16",
+      "sha256_conteudo": {
+        "Cabacoco_V4.bbmodel": "ae5ad3eb2f534d193dddfc055376779b58461821aca4dc6bb9b0c4de2daad602",
+        "Cabacoco_V4.glb": "53b2424d51368c66e16a84fc4f89d41e9b4810eabb39f5bbd4ceb15cb0f86c82",
+        "Cabacoco_V4_Vistas.png": "0d1d8c1a793113218d458e1f6289919af9b0af257a01888aa092168c6e013d9b",
+        "medidas.json": "1cc52d512cac8555dd1c7174d913b0bb6d4f5560273687609653ab72bf620748",
+        "assets/galetocraft/geckolib/models/entity/cabacoco.geo.json": "09d1f817557138d1d1fc7f9ba37115f78ddfa63f5d33ac5ccb9d6c335a633ca2",
+        "assets/galetocraft/geckolib/animations/entity/cabacoco.animation.json": "c247114ed18ce051853eb3226482a3c8d931d9835d3adc3b41f3593d125bc86e",
+        "assets/galetocraft/textures/entity/cabacoco.png": "8fa8dd0d84c3c01020b136491122e3ca00a09531fddb538ce48f2da472280161",
+        "assets/galetocraft/textures/entity/cabacoco_glowmask.png": "7ae8519bece8a31ecc35763238f4098f042060472282f7bc54c34f54d2a8e1dd"
+      }
+    },
+    {
+      "numero": 22,
+      "nome": "Sirenocó",
+      "id": "sirenoco",
+      "pastas": "022_Sirenoco_V4",
+      "pecas": 81,
+      "volumes": 39,
+      "ossos": 17,
+      "cores": 39,
+      "altura_em_repouso_blocos": 2.438,
+      "fator_editor_geckolib": 0.78647969,
+      "medicoes_editor_ymin_ymax_xmax_abs": {
+        "idle": [
+          0.0,
+          50.21,
+          32.64
+        ],
+        "walk": [
+          0.01,
+          50.29,
+          32.77
+        ],
+        "corrida": [
+          0.0,
+          50.13,
+          32.69
+        ],
+        "briga": [
+          0.0,
+          49.36,
+          33.42
+        ],
+        "dor": [
+          0.0,
+          50.44,
+          32.53
+        ],
+        "ataque": [
+          0.0,
+          49.36,
+          32.98
+        ],
+        "ataque_investida": [
+          0.0,
+          49.36,
+          32.97
+        ]
+      },
+      "ativo_na_base": false,
+      "planos": 42,
+      "arquivo": "022_Sirenoco_V4.zip",
+      "sha256_zip": "d76ec994aaa200bde359df5e736d977d63f86f0f12732be2ae5fbbc6ba2c6338",
+      "sha256_conteudo": {
+        "Sirenoco_V4.bbmodel": "c6dbc2cabc6dedc1edaa70db107324d33187027b28b412ec50092d5b4fcc2018",
+        "Sirenoco_V4.glb": "1b5236706a610154a5a6848af1782444a4e62edd19a585a63b0162a4579421ad",
+        "Sirenoco_V4_Vistas.png": "5c83f2a27f3c830ab86017312f2ca731c9a41419c285c741ace3265bdb7bba52",
+        "medidas.json": "40ca4f0868ce46a4f5dc1aeeda9afcac04d99ecc7ad179b266f048b805d26641",
+        "assets/galetocraft/geckolib/models/entity/sirenoco.geo.json": "8a251f01cabb44b8111e7dd5ade83cc80e0a66cf99a4030b55c4ca9701918139",
+        "assets/galetocraft/geckolib/animations/entity/sirenoco.animation.json": "59317a6c0f5574ab039704cf99fc3c6da14393dd04e9ed6683f0e84ce42ea3a3",
+        "assets/galetocraft/textures/entity/sirenoco.png": "73163e1471dfe38a0a030f1c98370f5135e94a88a4995ee1815a5b887414ceae",
+        "assets/galetocraft/textures/entity/sirenoco_glowmask.png": "57115a3f12fd97cddddb4fc1eb824867b8ffdd13901d1f0dddb323603cd1c22b"
+      }
+    },
+    {
+      "numero": 23,
+      "nome": "Quetzacocó",
+      "id": "quetzacoco",
+      "pastas": "023_Quetzacoco_V4",
+      "pecas": 80,
+      "volumes": 39,
+      "ossos": 18,
+      "cores": 44,
+      "altura_em_repouso_blocos": 3.25,
+      "fator_editor_geckolib": 0.98390088,
+      "medicoes_editor_ymin_ymax_xmax_abs": {
+        "idle": [
+          0.0,
+          53.72,
+          34.7
+        ],
+        "walk": [
+          0.01,
+          53.73,
+          34.75
+        ],
+        "corrida": [
+          0.01,
+          53.18,
+          34.66
+        ],
+        "briga": [
+          0.0,
+          52.49,
+          35.36
+        ],
+        "dor": [
+          0.0,
+          54.04,
+          34.59
+        ],
+        "ataque": [
+          0.0,
+          52.49,
+          34.72
+        ],
+        "ataque_investida": [
+          0.0,
+          52.49,
+          34.72
+        ]
+      },
+      "ativo_na_base": false,
+      "planos": 41,
+      "arquivo": "023_Quetzacoco_V4.zip",
+      "sha256_zip": "cff9bbede13c42a8c1187da058c44ed7dbd4c44cb5e7c5a8da8126e926b3e1ee",
+      "sha256_conteudo": {
+        "Quetzacoco_V4.bbmodel": "f5ba671c53ce7090b02646ddc83a3e73971d1ec9daca82375a225595db378f16",
+        "Quetzacoco_V4.glb": "0758ed9c7127bafbd269ea93c75a1edb0fb6c530f3161c8095aed596f6315ba0",
+        "Quetzacoco_V4_Vistas.png": "11495af20d45aeb15cce0cc81e1b87ab9a8af030e24af32452d09b964a0da656",
+        "medidas.json": "f95214378677526fa443abdb06c3928a308e438c3f263fe1aa87783803f87e0a",
+        "assets/galetocraft/geckolib/models/entity/quetzacoco.geo.json": "a550ac9b679e59ee4d88bb7636a51b92c001a940c1b2b43feda34f2e7916f6d6",
+        "assets/galetocraft/geckolib/animations/entity/quetzacoco.animation.json": "aa8436a0970362067728f32cd1f76e8ca5d46311b447c7a3d10716179ac9edc8",
+        "assets/galetocraft/textures/entity/quetzacoco.png": "e9a15dc732970f7ae803efced7f72b39dba5edb69556c4845e92cec1fd7fcb46",
+        "assets/galetocraft/textures/entity/quetzacoco_glowmask.png": "216554c7fab3a824e2bc9550f684c231fe09470af301c309daeff34a905857ac"
+      }
+    }
+  ]
+}

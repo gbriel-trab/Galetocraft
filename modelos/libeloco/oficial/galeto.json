@@ -1,0 +1,35 @@
+{
+ "id": "libeloco",
+ "molde": "vagalo",
+ "raridade": "comum",
+ "blocos": 1.5,
+ "altura_u": 33.8,
+ "ficha": "C:/Users/rafae/Desktop/GALETOCRAFT/modelos/referencias/016_libeloco_ficha_galetario.png",
+ "recortes": {
+  "frente": [
+   548,
+   150,
+   768,
+   425
+  ],
+  "perfil": [
+   795,
+   150,
+   1005,
+   425
+  ],
+  "costas": [
+   1008,
+   150,
+   1242,
+   425
+  ],
+  "34": [
+   5,
+   160,
+   545,
+   925
+  ]
+ },
+ "nota": "recortes da ficha em px: frente, perfil, costas, 34 (x0,y0,x1,y1)"
+}

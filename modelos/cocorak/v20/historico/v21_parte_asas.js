@@ -1,0 +1,70 @@
+// Cocórak v20 — ASAS (parte 4/6). Na ficha as asas estão FECHADAS nos lados do corpo (douradas, com o redemoinho roxo,
+// ponta das rêmiges atrás e embaixo). Regra do Estudo 6: a GEOMETRIA é aberta (asa na horizontal, em T, como as aves
+// do Cobblemon: ~85° no arquivo) e quem fecha a asa é a animação idle.
+// Cada asa (osso asa_d / asa_e, pivô no ombro, por fora do corpo): cobertura 14 × 3 × 24 (a face de CIMA é a de fora
+// quando fecha: leva o redemoinho) + rêmiges em plano 10 × 24 com as pontas em V na beira de fora.
+// Fechada (idle), a asa desce do ombro (y 38) até y ≈ 14 e cobre o flanco: a largura de frente vai a ~±23 (ficha ±24).
+window.PARTE_asas = () => {
+  const { G, C, tom, X } = PC, K = window.K;
+  const q = v => Math.max(0, Math.min(4, Math.round(v)));
+  G("cocorak", null, [0, 0, 0]);
+  G("corpo", "cocorak", K.PIV.corpo);
+  const [ax, ay, az] = K.PIV.asa;
+  // redemoinho da asa (12 × 10) na face de cima da cobertura, perto da ponta
+  const RED = [
+    "....#####...",
+    "..###...##..",
+    ".##..###.#..",
+    ".#..#..#.#..",
+    ".#...##..#..",
+    ".##.....##..",
+    "..###.###...",
+    "....###.....",
+    "...##.......",
+    "............",
+  ];
+  for (const [s, l] of [[-1, "d"], [1, "e"]]) {
+    const osso = `asa_${l}`;
+    G(osso, "corpo", [s * ax, ay, az]);
+    // pintura: na face de CIMA (a de fora quando a asa fecha) as fileiras correm ao longo do comprimento (que vira a
+    // vertical): d = distância ao ombro; redemoinho roxo com borda dura; a frente/trás (de quina quando fecha) também
+    // em mechas, 1 tom abaixo
+    const red = (fora, jj) => { const c = Math.floor((fora - 3) / 1.3), r = Math.floor((jj - 4) / 1.5); return !!(RED[r] && RED[r][c] === "#"); };   // v21: redemoinho maior (revisor)
+    const cobertura = (f, i, j, w, h) => {
+      if (f === "up") {
+        const fora = s > 0 ? i : w - 1 - i;                 // 0 = junto do ombro
+        if (red(fora, j)) {
+          const borda = !red(fora + 1, j) || !red(fora - 1, j) || !red(fora, j + 1) || !red(fora, j - 1);
+          return tom("kroxo", borda ? 3 : 2);
+        }
+        return K.mecha("kouro", 1.3 + fora / 17 * 0.9, fora, j, i, j, 6, 6);
+      }
+      if (f === "down") return tom("kouro", 3);
+      if (f === "north" || f === "south") {
+        const fora = s > 0 ? i : w - 1 - i;
+        return K.mecha("kouro", f === "north" ? 2 : 2.6, fora, j * 3, i, j, 6, 6);
+      }
+      return tom("kouro", 3);
+    };
+    // a cobertura fica ACIMA do pivô: fechada pelo idle (giro de 88° em z), a grossura vai para FORA do flanco
+    // v20 b: a asa de 3 de grossura lia TÁBUA solta ao lado do corpo; na ficha a asa fechada É a lateral do ovo.
+    // Agora: cobertura 18 × 4 × 26 + BOJO de fora 14 × 2 × 20 (1 degrau: fechada, a asa fica redonda)
+    // v20 c: fechada, a asa é vista DE QUINA de frente; com 4 de grossura lia tábua. 6 + bojo 2 (o corpo por baixo
+    // estreitou 4 para a largura total ficar a da ficha, ±25)
+    C(osso, [X(s, ax, ax + 18)[0], ay, -17], [18, 5, 27], cobertura, { nome: `asa_${l}_cobertura` });
+    C(osso, [X(s, ax + 2, ax + 16)[0], ay + 5, -14], [14, 2, 21], cobertura, { nome: `asa_${l}_bojo` });
+    // rêmiges: plano horizontal com 4 pontas em V para fora (e um tom mais escuro: ficam por baixo)
+    const remiges = (f, i, j, w, h) => {
+      const fora = s > 0 ? i : w - 1 - i;                   // 0 = junto da cobertura
+      const L = 6, k = (j + 0.5) % L, meio = Math.abs(k - L / 2) / (L / 2);
+      const fim = w - 1 - Math.floor(meio * 5);
+      if (fora > fim) return null;
+      if (fora > fim - 1) return tom("kouro", 4);            // contorno da ponta
+      if (meio > 0.8) return tom("kouro", 4);                // divisa entre rêmiges
+      return tom("kouro", fora > 4 ? 3 : 2);
+    };
+    C(osso, [X(s, ax + 17, ax + 25)[0], ay + 2.5, -17], [8, 0, 27], remiges, { nome: `asa_${l}_remiges` });
+  }
+  return Cube.all.length;
+};
+"ok";

@@ -1,0 +1,1136 @@
+{
+ "_origem": "Regras dos golpes de ataque que o banco descreve só em texto (efeito_canonico_para_integracao), traduzidas golpe a golpe. Gerado por ferramentas/exportar_suportes.py. Não editar à mão.",
+ "golpes": {
+  "G092": {
+   "nome": "Eco do Cocoricó",
+   "texto": "Cocoricó que anima a torcida: +15 na sua Torcida ao acertar. Não gasta fôlego.",
+   "apos_dano": [
+    {
+     "tipo": "torcida",
+     "quanto": 15,
+     "de": "proprio"
+    }
+   ]
+  },
+  "G085": {
+   "nome": "Bicada de Chamada",
+   "texto": "Bicada rápida: age antes do adversário. Não gasta fôlego.",
+   "prioridade": true
+  },
+  "G087": {
+   "nome": "Choque de Ombros",
+   "texto": "Tranco rápido: age antes do adversário, mesmo sendo mais lento.",
+   "prioridade": true
+  },
+  "G086": {
+   "nome": "Patada Rasteira",
+   "texto": "Rasteira: −20% de Agilidade do adversário por 2 ações.",
+   "apos_dano": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "acoes": 2,
+     "atributos": {
+      "VELOCIDADE": -20
+     }
+    }
+   ]
+  },
+  "G091": {
+   "nome": "Quebra-Postura",
+   "texto": "Desmonta a postura: os golpes do adversário causam 20% menos dano nas 2 próximas ações dele.",
+   "apos_dano": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "acoes": 2,
+     "dano": -20
+    }
+   ]
+  },
+  "G088": {
+   "nome": "Giro de Esporas",
+   "texto": "Gira acertando 2 vezes e varre as armadilhas do seu lado do campo.",
+   "acertos": 2,
+   "apos_dano": [
+    {
+     "tipo": "limpar_armadilhas",
+     "silencioso": true
+    }
+   ]
+  },
+  "G093": {
+   "nome": "Grito Harmônico",
+   "texto": "Grito que levanta a torcida: +20 na sua Torcida ao acertar.",
+   "apos_dano": [
+    {
+     "tipo": "torcida",
+     "quanto": 20,
+     "de": "proprio"
+    }
+   ]
+  },
+  "G089": {
+   "nome": "Impacto de Peito",
+   "texto": "Investida de peito aberto: depois do golpe, o próximo golpe recebido causa 25% menos dano.",
+   "apos_acao": [
+    {
+     "tipo": "protecao",
+     "gatilho": "qualquer",
+     "fisico": 25,
+     "magico": 25,
+     "consumo": "acerto",
+     "expira_acoes": 2
+    }
+   ]
+  },
+  "G090": {
+   "nome": "Investida de Terreiro",
+   "texto": "Investida com tudo: muito forte, mas o usuário perde 25% do dano que causar.",
+   "recuo": 0.25
+  },
+  "G006": {
+   "nome": "Faísca de Terreiro",
+   "texto": "Faísca básica, sem gastar fôlego: 10% de chance de Chamusca (25% no Ensolarado).",
+   "estado_regras": [
+    {
+     "se": {
+      "clima": "ensolarado"
+     },
+     "chance": 0.25
+    }
+   ]
+  },
+  "G007": {
+   "nome": "Sopro de Cinzas",
+   "texto": "Cinzas nos olhos: na próxima ação, a mira do adversário erra mais (−25% de precisão).",
+   "apos_dano": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "acoes": 1,
+     "precisao": -25
+    }
+   ]
+  },
+  "G008": {
+   "nome": "Rosácea de Fagulhas",
+   "texto": "Roda de fagulhas: acerta 2 vezes.",
+   "acertos": 2
+  },
+  "G009": {
+   "nome": "Coração de Fornalha",
+   "texto": "Queima mais quanto mais ferido: até +60% de dano com o Vigor baixo.",
+   "vigor_perdido": 60
+  },
+  "G010": {
+   "nome": "Estouro de Magma",
+   "texto": "Erupção: no Ensolarado, 30% de Chamusca; sem sol, tira 15 de fôlego do adversário.",
+   "estado_regras": [
+    {
+     "se": {
+      "sem_clima": "ensolarado"
+     },
+     "chance": 0
+    }
+   ],
+   "apos_dano": [
+    {
+     "tipo": "energia",
+     "alvo": "alvo",
+     "quanto": -15,
+     "se": {
+      "sem_clima": "ensolarado"
+     }
+    }
+   ]
+  },
+  "ave_fenix": {
+   "nome": "Ave Fênix",
+   "texto": "O Pirococó se lança como uma fênix de fogo. Depois de renascer pela Chama Reencarnada, poder 240.",
+   "poder_se": [
+    {
+     "se": {
+      "usuario_renasceu": true
+     },
+     "poder": 240
+    }
+   ]
+  },
+  "G142": {
+   "nome": "Dentada de Carvão",
+   "texto": "Mordida que segura: o adversário não pode trocar por 2 ações.",
+   "apos_dano": [
+    {
+     "tipo": "prender",
+     "acoes": 2
+    }
+   ]
+  },
+  "gc018o004": {
+   "nome": "Clarão de Pólen",
+   "texto": "Clarão: age antes do adversário.",
+   "prioridade": true
+  },
+  "G003": {
+   "nome": "Galope de Carvão",
+   "texto": "Galope desesperado: até +60% de dano com o Vigor baixo.",
+   "vigor_perdido": 60
+  },
+  "gc015o004": {
+   "nome": "Manto de Cinza Viva v2",
+   "texto": "Ataca e se cobre de cinza viva: o próximo golpe recebido causa 35% menos dano (vale mesmo se errar).",
+   "apos_acao": [
+    {
+     "tipo": "protecao",
+     "gatilho": "qualquer",
+     "fisico": 35,
+     "magico": 35,
+     "consumo": "acerto",
+     "expira_acoes": 2
+    }
+   ]
+  },
+  "G144": {
+   "nome": "Arrasto Magmático",
+   "texto": "Arrasta pelo magma: +35% de dano contra quem está com Chamusca.",
+   "dano_extra": [
+    {
+     "se": {
+      "alvo_estado": "Queimadura"
+     },
+     "pct": 35
+    }
+   ]
+  },
+  "gc018o005": {
+   "nome": "Floração da Fornalha",
+   "texto": "Fogo que floresce no veneno: +30% de dano contra adversário Envenenado.",
+   "dano_extra": [
+    {
+     "se": {
+      "alvo_estado": "Envenenamento"
+     },
+     "pct": 30
+    }
+   ]
+  },
+  "G004": {
+   "nome": "Garra Vulcânica",
+   "texto": "Garra que racha a armadura: −25% de Defesa Física do adversário por 2 ações; 15% de Chamusca.",
+   "apos_dano": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "acoes": 2,
+     "atributos": {
+      "DEFESA_FISICA": -25
+     }
+    }
+   ]
+  },
+  "gc015o005": {
+   "nome": "Tormenta do Anel Rubro",
+   "texto": "Anel de fogo no céu: também invoca o Ensolarado por 4 rodadas (vale mesmo se errar).",
+   "invoca": {
+    "campo": "ensolarado",
+    "rodadas": 4
+   }
+  },
+  "G005": {
+   "nome": "Quebra-Forja",
+   "texto": "Martelada que quebra defesas: antes do dano, desfaz os bônus de defesa e as proteções do adversário.",
+   "quebra": true
+  },
+  "G020": {
+   "nome": "Gota Disparada",
+   "texto": "Gota rápida: age antes do adversário. Não gasta fôlego.",
+   "prioridade": true
+  },
+  "G021": {
+   "nome": "Orvalho Cortante",
+   "texto": "Corte de orvalho barato; na Chuva, devolve 10 de fôlego.",
+   "apos_dano": [
+    {
+     "tipo": "energia",
+     "alvo": "proprio",
+     "quanto": 10,
+     "se": {
+      "clima": "chuva"
+     }
+    }
+   ]
+  },
+  "G016": {
+   "nome": "Cauda de Ressaca",
+   "texto": "Rabada pesada que usa a Defesa Física no lugar do Ataque; −15% de Agilidade do adversário por 2 ações.",
+   "usa_defesa": 1.0,
+   "apos_dano": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "acoes": 2,
+     "atributos": {
+      "VELOCIDADE": -15
+     }
+    }
+   ]
+  },
+  "O01403": {
+   "nome": "Pinçada da Ressaca",
+   "texto": "Pinça e enfraquece: o próximo golpe do adversário causa 30% menos dano.",
+   "apos_dano": [
+    {
+     "tipo": "enfraquece",
+     "pct": 30,
+     "rodadas": 2
+    }
+   ]
+  },
+  "G017": {
+   "nome": "Pancada de Maré",
+   "texto": "Pancada de corpo: usa a Defesa Física no lugar do Ataque.",
+   "usa_defesa": 1.0
+  },
+  "estalo_das_branquias": {
+   "nome": "Estalo das Brânquias",
+   "texto": "Estalo d'água: poder 110 se o usuário recuperou Vigor desde a última ação.",
+   "poder_se": [
+    {
+     "se": {
+      "usuario_curado": true
+     },
+     "poder": 110
+    }
+   ]
+  },
+  "G018": {
+   "nome": "Açoite de Corredeira",
+   "texto": "Correnteza que cansa: o adversário perde 20 de fôlego (35 se estiver Afogado).",
+   "apos_dano": [
+    {
+     "tipo": "energia",
+     "alvo": "alvo",
+     "quanto": -35,
+     "se": {
+      "alvo_estado": "Afogamento"
+     }
+    },
+    {
+     "tipo": "energia",
+     "alvo": "alvo",
+     "quanto": -20,
+     "se": {
+      "nao": {
+       "alvo_estado": "Afogamento"
+      }
+     }
+    }
+   ]
+  },
+  "G023": {
+   "nome": "Vórtice Azul",
+   "texto": "Redemoinho que prende: o adversário não pode trocar por 3 ações.",
+   "apos_dano": [
+    {
+     "tipo": "prender",
+     "acoes": 3
+    }
+   ]
+  },
+  "diluvio_branquial": {
+   "nome": "Dilúvio Branquial",
+   "texto": "Dilúvio: na Chuva, acerta 2 vezes (o 2º com metade do poder).",
+   "acertos_se": {
+    "se": {
+     "clima": "chuva"
+    },
+    "acertos": 2,
+    "fracao_segundo": 0.5
+   }
+  },
+  "gc016o005": {
+   "nome": "Espiral de Monção",
+   "texto": "Espiral de monção: 30% de chance de Afogamento (40% na Ventania).",
+   "estado_regras": [
+    {
+     "se": {
+      "clima": "ventania"
+     },
+     "chance": 0.4
+    }
+   ]
+  },
+  "G019": {
+   "nome": "Quebra-Cais",
+   "texto": "Golpe de corpo (usa a Defesa Física): poder 130 contra adversário com mais fôlego que o usuário.",
+   "usa_defesa": 1.0,
+   "poder_se": [
+    {
+     "se": {
+      "alvo_mais_folego": true
+     },
+     "poder": 130
+    }
+   ]
+  },
+  "G024": {
+   "nome": "Tsunami de Bolhas",
+   "texto": "Onda gigante de bolhas: poder 155 na Chuva.",
+   "poder_se": [
+    {
+     "se": {
+      "clima": "chuva"
+     },
+     "poder": 155
+    }
+   ]
+  },
+  "G034": {
+   "nome": "Semente Atirada",
+   "texto": "Semente que suga: recupera 50% do dano causado. Não gasta fôlego.",
+   "dreno": 0.5
+  },
+  "G029": {
+   "nome": "Chicotada de Talos",
+   "texto": "Chicote rápido: não pode ser esquivado. Não gasta fôlego.",
+   "sem_esquiva": true
+  },
+  "gc021o003": {
+   "nome": "Sussurro do Assoalho",
+   "texto": "Maldição: aplica o Selo da Cabana. Se o adversário já estiver Envenenado, o veneno avança 2 estágios; senão, 30% de Envenenamento.",
+   "apos_dano": [
+    {
+     "tipo": "veneno_avanca",
+     "estagios": 2,
+     "se": {
+      "alvo_estado": "Envenenamento"
+     }
+    }
+   ],
+   "especial": true
+  },
+  "G036": {
+   "nome": "Néctar Corrosivo",
+   "texto": "Néctar que corrói: depois do dano, desfaz todos os bônus do adversário.",
+   "apos_dano": [
+    {
+     "tipo": "remove_bonus_todos"
+    }
+   ]
+  },
+  "G037": {
+   "nome": "Espiral de Clorofila",
+   "texto": "Poder 125 se o usuário curou um aliado da reserva na última ação; no Santuário das Raízes, devolve 10 de fôlego.",
+   "poder_se": [
+    {
+     "se": {
+      "usuario_curou_reserva": true
+     },
+     "poder": 125
+    }
+   ],
+   "apos_dano": [
+    {
+     "tipo": "energia",
+     "alvo": "proprio",
+     "quanto": 10,
+     "se": {
+      "santuario": "santuario_raizes"
+     }
+    }
+   ]
+  },
+  "rajada_de_espinhos": {
+   "nome": "Rajada de Espinhos",
+   "texto": "Rajada de espinhos: acerta 2 vezes.",
+   "acertos": 2
+  },
+  "gc017o005": {
+   "nome": "Arrebento de Raiz-Pedra",
+   "texto": "Raiz que arrebenta: poder 125 contra adversário com Agilidade reduzida.",
+   "poder_se": [
+    {
+     "se": {
+      "alvo_reducao": "VELOCIDADE"
+     },
+     "poder": 125
+    }
+   ]
+  },
+  "G043": {
+   "nome": "Chute de Cascalho",
+   "texto": "Chute que joga cascalho: −15% de Agilidade do adversário por 1 ação. Não gasta fôlego.",
+   "apos_dano": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "acoes": 1,
+     "atributos": {
+      "VELOCIDADE": -15
+     }
+    }
+   ]
+  },
+  "O01303": {
+   "nome": "Lascas de Quartzo",
+   "texto": "Lascas de quartzo: acerta 2 vezes.",
+   "acertos": 2
+  },
+  "G044": {
+   "nome": "Marreta de Barro",
+   "texto": "Marreta que atola: −25% de Agilidade do adversário por 2 ações.",
+   "apos_dano": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "acoes": 2,
+     "atributos": {
+      "VELOCIDADE": -25
+     }
+    }
+   ]
+  },
+  "G045": {
+   "nome": "Cabeçada de Basalto",
+   "texto": "Cabeçada com a torcida: +30% de dano se a sua Torcida estiver em 50 ou mais.",
+   "dano_extra": [
+    {
+     "se": {
+      "torcida_minima": 50
+     },
+     "pct": 30
+    }
+   ]
+  },
+  "gc020o003": {
+   "nome": "Costura Tectônica",
+   "texto": "Revide de pedra: poder 105 se o usuário levou um golpe desde a última ação.",
+   "poder_se": [
+    {
+     "se": {
+      "usuario_atingido": true
+     },
+     "poder": 105
+    }
+   ]
+  },
+  "G047": {
+   "nome": "Lança de Obsidiana",
+   "texto": "Lança perfurante: atravessa as proteções e ignora metade dos bônus de defesa do adversário.",
+   "ignora_protecao": true,
+   "ignora_bonus_defesa": 0.5
+  },
+  "O01305": {
+   "nome": "Tempestade Cristalina",
+   "texto": "Chuva de cristais: também invoca a Tempestade de Areia por 4 rodadas (vale mesmo se errar).",
+   "invoca": {
+    "campo": "tempestade_areia",
+    "rodadas": 4
+   }
+  },
+  "O01405": {
+   "nome": "Cerco das Pinças",
+   "texto": "Pinçadas em sequência: até 5 acertos (100%, 70%, 50%, 30%, 15% de chance); para na primeira falha.",
+   "sequencia": [
+    1.0,
+    0.7,
+    0.5,
+    0.3,
+    0.15
+   ]
+  },
+  "G062": {
+   "nome": "Sopro Circular",
+   "texto": "Projétil de vento básico: poder 55 na Ventania. Não gasta fôlego.",
+   "poder_se": [
+    {
+     "se": {
+      "clima": "ventania"
+     },
+     "poder": 55
+    }
+   ]
+  },
+  "G057": {
+   "nome": "Asa Riscante",
+   "texto": "Duas asadas rápidas: acerta sempre 2 vezes. Não gasta fôlego.",
+   "acertos": 2
+  },
+  "G063": {
+   "nome": "Assobio Rasante",
+   "texto": "Assobio que atrapalha: o adversário perde 10 de fôlego.",
+   "apos_dano": [
+    {
+     "tipo": "energia",
+     "alvo": "alvo",
+     "quanto": -10
+    }
+   ]
+  },
+  "G058": {
+   "nome": "Pluma de Corte",
+   "texto": "Corte certeiro: não pode ser esquivado.",
+   "sem_esquiva": true
+  },
+  "rasante_ressonante": {
+   "nome": "Rasante Ressonante",
+   "texto": "O som marca o alvo: o próximo golpe do usuário causa +30% de dano.",
+   "apos_dano": [
+    {
+     "tipo": "mod",
+     "alvo": "proprio",
+     "acoes": 1,
+     "dano": 30
+    }
+   ]
+  },
+  "gc016o003": {
+   "nome": "Corte de Corrente",
+   "texto": "Corte de vento: poder 95 na Ventania.",
+   "poder_se": [
+    {
+     "se": {
+      "clima": "ventania"
+     },
+     "poder": 95
+    }
+   ]
+  },
+  "G064": {
+   "nome": "Espinho de Pressão",
+   "texto": "Pressão no fôlego: poder 105 se o adversário tiver menos fôlego que o usuário.",
+   "poder_se": [
+    {
+     "se": {
+      "alvo_menos_folego": true
+     },
+     "poder": 105
+    }
+   ]
+  },
+  "G059": {
+   "nome": "Bicada Turbilhão",
+   "texto": "Bicada em turbilhão que empolga: +15 na sua Torcida ao acertar.",
+   "apos_dano": [
+    {
+     "tipo": "torcida",
+     "quanto": 15,
+     "de": "proprio"
+    }
+   ]
+  },
+  "G060": {
+   "nome": "Rasgo de Altitude",
+   "texto": "Ataca do alto e sobe de novo: +25 de esquiva até a próxima ação.",
+   "apos_dano": [
+    {
+     "tipo": "mod",
+     "alvo": "proprio",
+     "acoes": 1,
+     "esquiva": 25
+    }
+   ]
+  },
+  "danca_dos_vendavais": {
+   "nome": "Dança dos Vendavais",
+   "texto": "Dança de ataque: depois do golpe, +25% de Agilidade e +15% de dano por 2 ações.",
+   "apos_dano": [
+    {
+     "tipo": "mod",
+     "alvo": "proprio",
+     "acoes": 2,
+     "atributos": {
+      "VELOCIDADE": 25
+     },
+     "dano": 15
+    }
+   ]
+  },
+  "G061": {
+   "nome": "Queda do Falcão",
+   "texto": "Mergulho de caça: poder 160 contra adversário com menos da metade do Vigor.",
+   "poder_se": [
+    {
+     "se": {
+      "alvo_vigor_menor": 0.5
+     },
+     "poder": 160
+    }
+   ]
+  },
+  "G073": {
+   "nome": "Investida do Dínamo",
+   "texto": "Investida que gera energia: o usuário recupera 15 de fôlego ao acertar.",
+   "apos_dano": [
+    {
+     "tipo": "energia",
+     "alvo": "proprio",
+     "quanto": 15
+    }
+   ]
+  },
+  "gc019o004": {
+   "nome": "Investida das Três Caudas",
+   "texto": "Marca o adversário com a Brasa Regeneradora: o próximo golpe físico diferente que acertar cura 10% do Vigor.",
+   "especial": true
+  },
+  "gc020o004": {
+   "nome": "Curto Galvânico",
+   "texto": "Trava os circuitos: o próximo ataque do adversário gasta mais fôlego (+10 a +25, quanto mais ferido o Frankocó).",
+   "especial": true
+  },
+  "gc020o005": {
+   "nome": "Coração da Última Tempestade",
+   "texto": "Se levou um golpe desde a última ação: +20% de dano e um escudo de 10% do Vigor.",
+   "especial": true
+  },
+  "gc021o005": {
+   "nome": "Veredito da Porta Fechada",
+   "texto": "Contra um adversário com o Selo da Cabana e cercado: +20% de dano, 25% de chance de Tontura, e o Selo se desfaz.",
+   "especial": true
+  },
+  "ORIG_ARPEJO": {
+   "nome": "Arpejo da Ressaca",
+   "texto": "Deixa o Eco Submerso no adversário por 2 rodadas: o próximo golpe mágico de Ar causa +12%.",
+   "especial": true
+  },
+  "ORIG_CONTRAPONTO": {
+   "nome": "Contraponto dos Ventos",
+   "texto": "Reduz o Ataque Mágico do adversário em 12% por 2 ações (15% se usar o Eco Submerso).",
+   "especial": true
+  },
+  "gc023o003": {
+   "nome": "Cataclismo Celeste",
+   "texto": "Rompe o céu: na Ventania, o primeiro acerto ignora 10% da Defesa Mágica.",
+   "ignora_defesa_se": {
+    "se": {
+     "clima": "ventania"
+    },
+    "fracao": 0.1
+   }
+  },
+  "gc023o004": {
+   "nome": "Eclosão das Mil Coroas",
+   "texto": "Ao causar dano, invoca o Santuário das Raízes por 4 rodadas.",
+   "apos_dano": [
+    {
+     "tipo": "campo",
+     "campo": "santuario_raizes",
+     "rodadas": 4
+    }
+   ]
+  },
+  "gc023o005": {
+   "nome": "Ascensão do Nexo",
+   "texto": "Sobe de plano: +50% de Ataque Mágico e de Agilidade a cada uso, até sair de campo.",
+   "apos_acao": [
+    {
+     "tipo": "ascensao"
+    }
+   ]
+  },
+  "gc024o003": {
+   "nome": "Giro do Bastão Dourado",
+   "texto": "Gira o bastão: 20% de chance de Tontura."
+  },
+  "gc024o004": {
+   "nome": "Salto da Nuvem Dourada",
+   "texto": "Cai da nuvem: age antes do adversário e ganha +15 de esquiva por 2 ações.",
+   "prioridade": true,
+   "apos_dano": [
+    {
+     "tipo": "mod",
+     "alvo": "proprio",
+     "acoes": 2,
+     "esquiva": 15
+    }
+   ]
+  },
+  "gc024o005": {
+   "nome": "Queda da Montanha",
+   "texto": "O bastão desce como uma montanha: +20% de dano contra alvo Tonto.",
+   "dano_extra": [
+    {
+     "se": {
+      "alvo_estado": "Tontura"
+     },
+     "pct": 20
+    }
+   ]
+  },
+  "G001": {
+   "nome": "Bico de Brasas",
+   "texto": "Se o alvo estiver Queimado antes do primeiro acerto, a bicada causa +10% de dano; não aplica Queimadura.",
+   "dano_extra": [
+    {
+     "se": {
+      "alvo_estado": "Queimadura"
+     },
+     "pct": 10
+    }
+   ]
+  },
+  "G015": {
+   "nome": "Bico de Marola",
+   "texto": "Se o usuário estiver Afogado, poder sobe de 40 para 55 no primeiro acerto; não reduz nem remove Afogamento.",
+   "poder_se": [
+    {
+     "se": {
+      "usuario_estado": "Afogamento"
+     },
+     "poder": 55,
+     "so_primeiro": true
+    }
+   ]
+  },
+  "G030": {
+   "nome": "Ferrão de Trepadeira",
+   "texto": "Após dano, 25% de chance de Envenenamento; caso o alvo já esteja Envenenado, reduz 10 de sua energia em vez de reaplicar estado.",
+   "apos_dano": [
+    {
+     "tipo": "energia",
+     "alvo": "alvo",
+     "quanto": -10,
+     "se": {
+      "alvo_estado": "Envenenamento"
+     }
+    }
+   ]
+  },
+  "G032": {
+   "nome": "Tesoura de Folhas",
+   "texto": "Ao causar dano, 15% de Envenenamento; quando o alvo já estiver Envenenado, reduz apenas sua Defesa Física em 12% por 1 ação, sem acumular.",
+   "apos_dano": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "acoes": 1,
+     "atributos": {
+      "DEFESA_FISICA": -12
+     },
+     "se": {
+      "alvo_estado": "Envenenamento"
+     }
+    }
+   ]
+  },
+  "G033": {
+   "nome": "Broca de Raiz",
+   "texto": "Ignora 25% de bônus temporário positivo de Defesa Física; se o alvo for protegido por barreira de suporte, poder 125 em vez de 115, sem quebrar a barreira automaticamente.",
+   "ignora_bonus_defesa": 0.25,
+   "poder_se": [
+    {
+     "se": {
+      "alvo_protegido": true
+     },
+     "poder": 125
+    }
+   ]
+  },
+  "G048": {
+   "nome": "Grão de Pedra",
+   "texto": "Se o usuário estiver sob Tempestade de Areia, projétil básico causa poder 55 em vez de 40; não invoca clima.",
+   "poder_se": [
+    {
+     "se": {
+      "clima": "tempestade_areia"
+     },
+     "poder": 55
+    }
+   ]
+  },
+  "G049": {
+   "nome": "Lodo Pressurizado",
+   "texto": "Após causar dano reduz Defesa Mágica em 10% por 2 ações; se o alvo estiver sob Chuva, em vez disso reduz Defesa Física em 10% por 1 ação.",
+   "apos_dano": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "acoes": 2,
+     "atributos": {
+      "DEFESA_MAGICA": -10
+     },
+     "se": {
+      "sem_clima": "chuva"
+     }
+    },
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "acoes": 1,
+     "atributos": {
+      "DEFESA_FISICA": -10
+     },
+     "se": {
+      "clima": "chuva"
+     }
+    }
+   ]
+  },
+  "G050": {
+   "nome": "Ondulação Rochosa",
+   "texto": "Quando o alvo possui Velocidade superior à do usuário, poder 100 em vez de 85; após dano, retira 5 pontos de energia do alvo.",
+   "poder_se": [
+    {
+     "se": {
+      "velocidade": "menor"
+     },
+     "poder": 100
+    }
+   ],
+   "apos_dano": [
+    {
+     "tipo": "energia",
+     "alvo": "alvo",
+     "quanto": -5
+    }
+   ]
+  },
+  "G052": {
+   "nome": "Erupção de Geodo",
+   "texto": "Se o alvo possui proteção temporária contra dano mágico, poder 145 em vez de 130; após dano, consome a proteção normalmente, sem apagá-la antes do ataque.",
+   "poder_se": [
+    {
+     "se": {
+      "alvo_protegido": true
+     },
+     "poder": 145
+    }
+   ]
+  },
+  "G065": {
+   "nome": "Cone de Vácuo",
+   "texto": "Após dano reduz Velocidade do alvo em 12% por 2 ações; sob Ventania, em vez disso recupera 10 de energia própria e reduz Velocidade em 8% por 1 ação.",
+   "apos_dano": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "acoes": 2,
+     "atributos": {
+      "VELOCIDADE": -12
+     },
+     "se": {
+      "sem_clima": "ventania"
+     }
+    },
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "acoes": 1,
+     "atributos": {
+      "VELOCIDADE": -8
+     },
+     "se": {
+      "clima": "ventania"
+     }
+    },
+    {
+     "tipo": "energia",
+     "alvo": "proprio",
+     "quanto": 10,
+     "se": {
+      "clima": "ventania"
+     }
+    }
+   ]
+  },
+  "G066": {
+   "nome": "Aurora do Zênite",
+   "texto": "Se o alvo recebeu um segundo golpe desde sua última ação, poder 150 em vez de 130; caso contrário, 10% de chance de Tonto após dano.",
+   "estado_regras": [
+    {
+     "estado": "Tontura",
+     "chance": 0.1
+    }
+   ]
+  },
+  "G078": {
+   "nome": "Círculo Voltaico",
+   "texto": "Após dano reduz Ataque Mágico do alvo em 10% por 2 ações; se o usuário tiver menos de 40 de energia após pagar o custo, devolve 8 de energia ao final da ação.",
+   "apos_dano": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "acoes": 2,
+     "atributos": {
+      "ATAQUE_MAGICO": -10
+     }
+    },
+    {
+     "tipo": "energia",
+     "alvo": "proprio",
+     "quanto": 8,
+     "se": {
+      "usuario_energia_menor": 40
+     }
+    }
+   ]
+  },
+  "G079": {
+   "nome": "Rede de Relâmpagos",
+   "texto": "Se o alvo já sofreu redução de Velocidade, poder 125 em vez de 105; se não, 15% de chance de Paralisia após dano.",
+   "poder_se": [
+    {
+     "se": {
+      "alvo_reducao": "VELOCIDADE"
+     },
+     "poder": 125
+    }
+   ],
+   "estado_regras": [
+    {
+     "se": {
+      "nao": {
+       "alvo_reducao": "VELOCIDADE"
+      }
+     },
+     "estado": "Paralisia",
+     "chance": 0.15
+    }
+   ]
+  },
+  "G080": {
+   "nome": "Ruptura de Alta Tensão",
+   "texto": "Sob Santuário dos Raios, poder 145 em vez de 130; fora dele, 15% de chance de Tonto após dano, sem gerar acerto adicional.",
+   "poder_se": [
+    {
+     "se": {
+      "santuario": "santuario_raios"
+     },
+     "poder": 145
+    }
+   ],
+   "estado_regras": [
+    {
+     "se": {
+      "nao": {
+       "santuario": "santuario_raios"
+      }
+     },
+     "estado": "Tontura",
+     "chance": 0.15
+    },
+    {
+     "chance": 0
+    }
+   ]
+  },
+  "O01304": {
+   "nome": "Faíscas do Geodo",
+   "texto": "Descarga elétrica de cristais; 10% de chance de aplicar Tontura após causar dano. Apenas uma verificação de estado por ação, não substitui nem acumula estados negativos persistentes.",
+   "estado_regras": [
+    {
+     "estado": "Tontura",
+     "chance": 0.1
+    }
+   ]
+  },
+  "gc015o003": {
+   "nome": "Fio de Ionização",
+   "texto": "Após acerto com dano, 40% de reduzir Defesa Mágica do alvo em 10% por 2 turnos do alvo. Apenas 1 verificação ao final da ação, mesmo com ataque adicional por Velocidade. Não acumula.",
+   "apos_dano": [
+    {
+     "tipo": "mod",
+     "alvo": "alvo",
+     "acoes": 2,
+     "atributos": {
+      "DEFESA_MAGICA": -10
+     },
+     "chance": 0.4
+    }
+   ]
+  },
+  "N001": {
+   "nome": "Brasa de Rebate",
+   "texto": "Poder 100, em vez de 75, se o usuário recebeu dano físico direto desde sua última ação própria, estando ativo. Verificação na resolução; não inclui dano de estados, passivas ou armadilhas.",
+   "poder_se": [
+    {
+     "se": {
+      "usuario_atingido": true
+     },
+     "poder": 100
+    }
+   ]
+  },
+  "N002": {
+   "nome": "Cinza Desarmadora",
+   "texto": "Após ao menos um acerto com dano, elimina um bônus temporário positivo de Ataque Mágico do alvo, se houver, escolhendo o mais forte; em empate, o mais antigo. O dano deste golpe é calculado antes da remoção.",
+   "apos_dano": [
+    {
+     "tipo": "remove_bonus",
+     "atributo": "ATAQUE_MAGICO"
+    }
+   ]
+  },
+  "N004": {
+   "nome": "Brilho de Carvão",
+   "texto": "Se o clima Ensolarado estiver ativo no momento do primeiro acerto com dano, o usuário recupera 15 pontos de energia após a ação, respeitando o máximo de 100.",
+   "apos_dano": [
+    {
+     "tipo": "energia",
+     "alvo": "proprio",
+     "quanto": 15,
+     "se": {
+      "clima": "ensolarado"
+     }
+    }
+   ]
+  },
+  "N005": {
+   "nome": "Fôlego de Ressaca",
+   "texto": "Se o alvo já tiver Afogamento no início desta ação e ao menos um acerto causar dano, o usuário recupera 15 pontos de energia ao terminar a ação (máximo 100).",
+   "apos_dano": [
+    {
+     "tipo": "energia",
+     "alvo": "proprio",
+     "quanto": 15,
+     "se": {
+      "alvo_estado": "Afogamento"
+     }
+    }
+   ]
+  },
+  "N008": {
+   "nome": "Pressão do Manancial",
+   "texto": "Poder 95, em vez de 70, se o alvo tiver 40 ou menos pontos de energia atual no momento do cálculo do primeiro acerto.",
+   "poder_se": [
+    {
+     "se": {
+      "alvo_energia_menor": 41
+     },
+     "poder": 95
+    }
+   ]
+  },
+  "N012": {
+   "nome": "Casco de Bromélia",
+   "texto": "Poder 95, em vez de 70, se a Defesa Física efetiva do usuário for ao menos 120% do Ataque Físico efetivo do alvo no momento da resolução.",
+   "poder_se": [
+    {
+     "se": {
+      "defesa_vence_ataque": 1.2
+     },
+     "poder": 95
+    }
+   ]
+  },
+  "N015": {
+   "nome": "Cinzel Quebra-Manto",
+   "texto": "Ao calcular o dano, ignora 50% apenas da parcela positiva dos bônus temporários de Defesa Física do alvo; a Defesa Física básica e demais modificadores continuam aplicados.",
+   "ignora_bonus_defesa": 0.5
+  },
+  "N016": {
+   "nome": "Pedra da Impaciência",
+   "texto": "Poder 100, em vez de 75, se a última ação efetivamente executada pelo alvo, antes desta, foi um golpe de Suporte (incluindo Concentração).",
+   "poder_se": [
+    {
+     "se": {
+      "alvo_usou_suporte": true
+     },
+     "poder": 100
+    }
+   ]
+  }
+ }
+}

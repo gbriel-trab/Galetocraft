@@ -1,0 +1,29 @@
+RÉGUA DO ESTILO — cocorvolt (pose do idle)
+altura 52.9 u · 2.60 blocos no jogo · 1.27 texel por pixel do jogo
+  para esta altura no jogo: alvo 52 u (1,25) · até 62 u (1,5) · teto 69 u (1,67)
+peças 85 (sólidos 37, planos 48) · textura 256x256 · 43 cores no arquivo
+cabeça: 15 sólidos + 23 planos · maior sólido 9x9x11 (79 % do volume) · sólidos ocupam 28.8 x 21.9 u = 23 x 17 px do jogo
+tronco: 8 sólidos + 9 planos
+asas/braços: 24 peças (20 planos) · na geometria: envergadura 98.0 u = 3.1 × a largura do corpo · no idle 1.2 ×
+
+medida                                         valor   passa quando           Cobblemon                  
+texel por pixel do jogo                        1.27    ≤ 1,5 (teto 1,67)      1,21 (0,62–1,67)    PASSA  
+peças com tamanho quebrado                     0 %     0 %                    0 % em todos        PASSA  
+peças com pixel esticado                       0 %     0 %                    0 % em todos        PASSA  
+sólidos com menos de 1 u                       0       0                      0 em todos          PASSA  
+inflate máximo                                 0.050   ≤ 0,05 (teto 0,3)      0,04 (0,01–0,3)     PASSA  
+planos ÷ peças                                 56 %    ≥ 35 % (mín. 24 %)     52 % (24–83)        PASSA  
+sólidos no tronco (com o que está preso nele)  8       ≤ 6 (teto 9)           4 (1–9; um com 16)  ATENÇÃO
+caixas de massa na cabeça                      1       1 a 3                  1 (1–8)             PASSA  
+planos ÷ peças da cabeça                       61 %    ≥ 35 %                 53 % (15–83)        PASSA  
+ângulos em passo de 2,5°                       92 %    ≥ 80 %                 95 % (50–100)       PASSA  
+asa/braço: aberta na geometria ÷ no idle       2.54    ≥ 1,1 (modelo aberto)  1,9 (1,0–6,3)       PASSA  
+vizinhos que mudam de cor                      33.0 %  ≥ 30 % (mín. 22 %)     45 % (22–65)        PASSA  
+salto de luz quando muda                       20.9    ≤ 22 (teto 23)         16 (8–23)           PASSA  
+tons de luz por face                           4.9     ≥ 4 (mín. 3,4)         4,7 (3,4–6,3)       PASSA  
+área em face chapada                           14 %    ≤ 20 %                 8 % (0–18)          PASSA  
+cores de uso real                              35      ≤ 35 (teto 50)         23 (15–50)          PASSA  
+
+pintura (só informa): tira de mesma cor 3.0 px (Cobblemon 2,3; até 5,5) · cores por face 5.0 (5,1) · pixel isolado 4.5 % (8) · quase preto 0.0 % (0,1; aves pretas até 6)
+PORTÕES: 15 PASSA · 1 ATENÇÃO · 0 REPROVA
+ATENÇÃO em: sólidos no tronco (com o que está preso nele)

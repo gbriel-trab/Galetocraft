@@ -1,0 +1,10 @@
+{
+ "id": "faiscoco",
+ "molde": "nenhum (do zero)",
+ "raridade": "raro",
+ "blocos": 1.5,
+ "altura_u": 36.0,
+ "ficha": "C:/Users/rafae/Desktop/GALETOCRAFT/modelos/referencias/015_faiscoco_ficha_galetario.png",
+ "recortes": {"frente": [598, 145, 748, 405], "perfil": [790, 145, 990, 405], "costas": [1040, 145, 1205, 405], "34": [20, 110, 575, 910]},
+ "nota": "recortes da ficha em px: frente, perfil, costas, 34 (x0,y0,x1,y1)"
+}

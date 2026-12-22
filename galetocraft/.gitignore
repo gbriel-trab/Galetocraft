@@ -32,6 +32,10 @@ bin/
 
 run/
 
+# testes de regras (gradlew test)
+
+logs/
+
 # java
 
 hs_err_*.log

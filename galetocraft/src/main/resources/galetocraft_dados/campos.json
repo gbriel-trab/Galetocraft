@@ -1,0 +1,95 @@
+{
+ "_origem": "Banco vigente: environmental_fields, combat_rules.santuarios_mecanica_universal e environment_invocation_policy. Gerado por ferramentas/exportar_suportes.py. Não editar à mão.",
+ "regras": {
+  "climas_ao_mesmo_tempo": 1,
+  "santuarios_ao_mesmo_tempo": 1,
+  "novo_substitui": true,
+  "fica_apos_troca": true
+ },
+ "campos": {
+  "chuva": {
+   "nome": "Chuva",
+   "tipo": "clima",
+   "rodadas": 4,
+   "dano_por_elemento_do_golpe": {
+    "Água": 0.25,
+    "Elétrico": 0.1,
+    "Fogo": -0.25
+   },
+   "defesa_por_elemento_da_especie": {},
+   "energia_inicio_rodada_por_elemento": {},
+   "cura_fim_rodada_por_elemento": {}
+  },
+  "ensolarado": {
+   "nome": "Ensolarado",
+   "tipo": "clima",
+   "rodadas": 4,
+   "dano_por_elemento_do_golpe": {
+    "Fogo": 0.25,
+    "Planta": 0.1,
+    "Água": -0.25
+   },
+   "defesa_por_elemento_da_especie": {},
+   "energia_inicio_rodada_por_elemento": {},
+   "cura_fim_rodada_por_elemento": {}
+  },
+  "santuario_raios": {
+   "nome": "Santuário dos Raios",
+   "tipo": "santuario",
+   "rodadas": 4,
+   "dano_por_elemento_do_golpe": {
+    "Elétrico": 0.15
+   },
+   "defesa_por_elemento_da_especie": {},
+   "energia_inicio_rodada_por_elemento": {
+    "Elétrico": 10
+   },
+   "cura_fim_rodada_por_elemento": {}
+  },
+  "santuario_raizes": {
+   "nome": "Santuário das Raízes",
+   "tipo": "santuario",
+   "rodadas": 4,
+   "dano_por_elemento_do_golpe": {
+    "Planta": 0.15
+   },
+   "defesa_por_elemento_da_especie": {},
+   "energia_inicio_rodada_por_elemento": {},
+   "cura_fim_rodada_por_elemento": {
+    "Planta": 0.04
+   }
+  },
+  "tempestade_areia": {
+   "nome": "Tempestade de Areia",
+   "tipo": "clima",
+   "rodadas": 4,
+   "dano_por_elemento_do_golpe": {
+    "Terra": 0.25,
+    "Ar": -0.25
+   },
+   "defesa_por_elemento_da_especie": {
+    "Terra": {
+     "DEFESA_FISICA": 0.1
+    }
+   },
+   "energia_inicio_rodada_por_elemento": {},
+   "cura_fim_rodada_por_elemento": {}
+  },
+  "ventania": {
+   "nome": "Ventania",
+   "tipo": "clima",
+   "rodadas": 4,
+   "dano_por_elemento_do_golpe": {
+    "Ar": 0.25,
+    "Planta": -0.25
+   },
+   "defesa_por_elemento_da_especie": {
+    "Ar": {
+     "DEFESA_MAGICA": 0.1
+    }
+   },
+   "energia_inicio_rodada_por_elemento": {},
+   "cura_fim_rodada_por_elemento": {}
+  }
+ }
+}

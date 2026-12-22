@@ -1,0 +1,78 @@
+// Esporocó #003 v6 — ASAS fechadas em manto (ficha: "asas largas, com penas em forma de folhas; fechadas, as
+// marcas claras lembram botões de flor").
+// v2: de lado a asa da ficha é um losango DEITADO para trás (ombro na frente, pontas para baixo e para trás), não
+// uma caixa a prumo. Cada asa pende do ombro, abre 6° para fora e deita 14° para trás, em 2 camadas:
+//   - placa de cima 7 × 14 × 13 verde-escura: 2 botões creme na face de fora, 1 na de frente, 3 penas-folha largas;
+//   - placa de baixo 5 × 6 × 11 SÁLVIA, 1 px para dentro (as penas claras que aparecem sob as escuras);
+//   - bordas recortadas em planos: as folhas escuras descem sobre a placa clara, e as folhas claras fecham a asa.
+// As folhas têm a ponta puxada para trás (de lado) e para fora (de frente).
+// A face de dentro da placa de cima é sálvia com a marca de olho: é o desenho que aparece quando ela abre a asa.
+window.PARTE_asas = () => {
+  const { G, C, X, tom, sv, frente } = PC;
+  const E = window.EST;
+  const col = (f, i, w) => Math.floor((1 - frente(f, i, w)) * w);
+  const foraDe = (lado, f) => (lado === "d" && f === "east") || (lado === "e" && f === "west");
+  const dentroDe = (lado, f) => (lado === "d" && f === "west") || (lado === "e" && f === "east");
+  const tomY = j => 1.5 + 1.2 * (j + 0.5) / 14;
+
+  const asa = lado => (f, i, j, w, h) => {
+    if (f === "up") return tom("vesc", 1);
+    if (f === "down") return tom("vesc", 4);
+    if (dentroDe(lado, f)) {                                           // por dentro: penas claras com o olho
+      const k = col(f, i, w);
+      const o = E.olho(k - 4, j - 4);
+      if (o) return o;
+      return sv("salvia", 2 + 1.0 * (j + 0.5) / h, i, j);
+    }
+    if (foraDe(lado, f)) {
+      const k = col(f, i, w);
+      const b = E.botao(k - 2, j - 2) || E.botao(k - 7, j - 4);
+      if (b) return b;
+      if (j >= 7 && (k === 4 || k === 9)) return tom("vesc", 3);       // 3 penas-folha largas
+      if (j >= 7 && (k === 5 || k === 10)) return tom("vesc", 1);      // luz na borda de cada pena
+      return sv("vesc", tomY(j), i, j);
+    }
+    if (f === "north") {
+      const u = lado === "d" ? i : w - 1 - i;                          // 0 = borda de fora
+      const b = E.botao(u - 2, j - 3);
+      if (b) return b;
+      if (j >= 8 && u === 3) return tom("vesc", 3);                    // 1 separação de pena
+      return sv("vesc", tomY(j) - 0.2, i, j);
+    }
+    if (j >= 4 && i % 4 === 1) return tom("vesc", 3);                  // costas
+    return sv("vesc", tomY(j) + 0.4, i, j);
+  };
+  const baixo = lado => (f, i, j, w, h) => {
+    if (f === "up") return tom("salvia", 3);
+    if (f === "down") return tom("salvia", 4);
+    if (dentroDe(lado, f)) return tom("salvia", 4);
+    const u = (f === "north" || f === "south") ? (lado === "d" ? i : w - 1 - i) : col(f, i, w);
+    if (u % 5 === 4) return tom("salvia", 3);                          // separação das penas claras
+    return tom("salvia", j < 2 ? 3 : 2);                               // sombra das folhas escuras em cima
+  };
+  // folha de 5 px com a ponta puxada para o lado (coluna 3): linha 0 = raiz
+  const FOLHA_E = ["eeeee", "eeee.", ".eee.", "..ee."];
+  const FOLHA_S = ["sssss", ".sss.", "..ss."];
+  const borda = (M, rampa, lado2, lado) => (f, i, j, w, h) => {
+    const u = lado2 ? col(f, i, w) : (lado === "d" ? w - 1 - i : i);   // de frente: 0 = junto do corpo, a ponta vai para fora
+    const ch = M[j] && M[j][((u % 5) + 5) % 5];
+    if (!ch || ch === ".") return null;
+    const ponta = !M[j + 1] || M[j + 1][((u % 5) + 5) % 5] === ".";
+    return tom(rampa, rampa === "vesc" ? (ponta ? 3 : 2) : (ponta ? 1 : 2));
+  };
+
+  G("esporoco", null, [0, 0, 0]);
+  G("corpo", "esporoco", [0, 12, 0]);
+  for (const [s, l] of [[-1, "d"], [1, "e"]]) {
+    const a = `asa_${l}`;
+    G(a, "corpo", [6 * s, 23, -1], [14, 0, -6 * s]);
+    C(a, [X(s, 4, 11)[0], 10, -8], [7, 14, 13], asa(l), { nome: a });
+    C(a, [X(s, 5, 10)[0], 5, -7], [5, 6, 11], baixo(l), { nome: `${a}_baixo` });
+    C(a, [11 * s, 6, -8], [0, 4, 13], borda(FOLHA_E, "vesc", true, l), { nome: `${a}_folhas_fora` });
+    C(a, [X(s, 4, 11)[0], 6, -8], [7, 4, 0], borda(FOLHA_E, "vesc", false, l), { nome: `${a}_folhas_frente` });
+    C(a, [10 * s, 2, -7], [0, 3, 11], borda(FOLHA_S, "salvia", true, l), { nome: `${a}_claras_fora` });
+    C(a, [X(s, 5, 10)[0], 2, -7], [5, 3, 0], borda(FOLHA_S, "salvia", false, l), { nome: `${a}_claras_frente` });
+  }
+  return Cube.all.length;
+};
+"ok";

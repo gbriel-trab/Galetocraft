@@ -1,0 +1,7 @@
+*.bbmodel -text -filter -diff -merge
+*.glb binary -filter
+*.json -text -filter
+*.png binary -filter
+*.zip binary -filter
+*.py text eol=lf
+*.md text eol=lf

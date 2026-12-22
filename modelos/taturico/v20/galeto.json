@@ -1,0 +1,35 @@
+{
+ "id": "taturico",
+ "molde": "cocorvolt",
+ "raridade": "comum",
+ "blocos": 1.2,
+ "altura_u": 24.0,
+ "ficha": "C:/Users/rafae/Desktop/GALETOCRAFT/modelos/referencias/007_taturico_ficha_galetario.png",
+ "recortes": {
+  "frente": [
+   585,
+   165,
+   772,
+   412
+  ],
+  "perfil": [
+   775,
+   160,
+   1012,
+   412
+  ],
+  "costas": [
+   1010,
+   160,
+   1240,
+   412
+  ],
+  "34": [
+   10,
+   170,
+   560,
+   900
+  ]
+ },
+ "nota": "recortes da ficha em px: frente, perfil, costas, 34 (x0,y0,x1,y1)"
+}

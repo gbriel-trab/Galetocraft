@@ -1,0 +1,92 @@
+
+================ TODOS: 715 modelos ================
+CABEÇA
+  altura da cabeça ÷ altura do bicho (p25/med/p75): 0.22 / 0.30 / 0.43  (n=715)
+  largura ÷ altura da cabeça: 0.93 / 1.07 / 1.28  (n=715)
+  fundo ÷ largura da cabeça: 0.89 / 1.00 / 1.33  (n=715)
+  tamanho da massa (u) larg/alt/fundo med: [9.0, 8.0, 10.0]
+  cubos da MASSA (1..6+): {1: '20%', 2: '24%', 3: '15%', 4: '10%', 5: '7%', 6: '23%'} | med 3.0
+  massa com cubo girado: 23% · com inflate: 61%
+  peças na cabeça inteira (med): 27.0 | planos (med): 12.0
+  tem olho       :  97.8%  | peças med (quando tem): 6.0
+  tem palpebra   :  82.0%  | peças med (quando tem): 4.0
+  tem sobrancelha:  13.4%  | peças med (quando tem): 2.0
+  tem boca       :  85.0%  | peças med (quando tem): 3.0
+  tem bico       :   8.1%  | peças med (quando tem): 2.0
+  tem orelha     :  34.8%  | peças med (quando tem): 2.0
+  tem topo       :  42.4%  | peças med (quando tem): 6.0
+  pálpebras/expressões mais comuns: [('eyelid', 1129), ('eyelid_happy', 388), ('eyelid_recoil', 258), ('eyelid_hurt', 156), ('eyelid_sad', 116), ('eyelid_angry', 112), ('eyelid_unamused', 88), ('eyelid_emote', 30), ('eyelid_half', 24), ('eyelid__happy', 18)]
+  nº de ossos de pálpebra por modelo (med): 2.0
+OLHOS (699 com olho em peça)
+  direção: Counter({'frente': 341, 'lado': 302, 'cima': 56})
+  tamanhos mais comuns (larg, alt, fundo): [((2, 2, 0), 36), ((2, 3, 0), 34), ((2, 2, 1), 31), ((2, 3, 1), 30), ((1, 2, 2), 23), ((3, 3, 0), 23), ((1, 2, 0), 23), ((1, 2, 1), 22)]
+  altura do olho ÷ altura da cabeça: 0.18 / 0.29 / 0.40  (n=699)
+  largura do olho ÷ largura da cabeça (de frente): 0.17 / 0.23 / 0.30  (n=341)
+  altura do centro do olho na cabeça (0 = base, 1 = topo): 0.41 / 0.50 / 0.60  (n=699)
+  distância entre os olhos ÷ largura da cabeça: 0.50 / 0.63 / 0.80  (n=685)
+  quanto o olho salta da face (u): -1.48 / -0.03 / 0.01  (n=699)
+  PINTURA do olho: px [((2, 2), 122), ((2, 3), 92), ((3, 2), 77), ((3, 3), 67), ((1, 2), 47), ((3, 4), 37)]
+    cores: 2.00 / 3.00 / 4.00  (n=640) | branco: 0.00 / 0.27 / 0.83  (n=640) | escuro: 0.00 / 0.00 / 0.33  (n=640)
+    com pixel de brilho (claro cercado de escuro): 4%
+BICO (58 com bico em peça)
+  peças: 2.00 / 2.00 / 4.00  (n=58) | cubos: Counter({1: 23, 2: 14, 3: 10, 4: 6, 5: 3, 0: 2})
+  com cubo girado (gancho/ângulo): 40% · com plano: 52% · com mandíbula à parte: 86%
+  comprimento ÷ fundo da cabeça: 0.26 / 0.41 / 0.65  (n=58)
+  largura ÷ largura da cabeça: 0.38 / 0.45 / 0.59  (n=58)
+  altura ÷ altura da cabeça: 0.29 / 0.42 / 0.63  (n=58)
+  altura do centro do bico na cabeça (0 = base): 0.24 / 0.32 / 0.41  (n=58)
+  largura na base / na ponta (u): 2.02 / 2.83 / 3.02  (n=56) | 2.00 / 2.02 / 3.02  (n=56)
+  luz da face up    ÷ média do bico: 1.11
+  luz da face north ÷ média do bico: 1.10
+  luz da face east  ÷ média do bico: 1.03
+  luz da face west  ÷ média do bico: 1.03
+  luz da face south ÷ média do bico: 0.98
+  luz da face down  ÷ média do bico: 0.80
+  cores no bico (maior cubo): 4.00 / 5.00 / 6.25  (n=56)
+  linha mais escura da face de lado do bico (0 = topo, 1 = base): 0.50 / 1.00 / 1.00  (n=33)
+
+================ AVES: 63 modelos ================
+CABEÇA
+  altura da cabeça ÷ altura do bicho (p25/med/p75): 0.20 / 0.25 / 0.33  (n=63)
+  largura ÷ altura da cabeça: 0.89 / 1.00 / 1.17  (n=63)
+  fundo ÷ largura da cabeça: 1.00 / 1.16 / 1.37  (n=63)
+  tamanho da massa (u) larg/alt/fundo med: [7.0, 7.0, 8.1]
+  cubos da MASSA (1..6+): {1: '44%', 2: '29%', 3: '13%', 4: '5%', 5: '5%', 6: '5%'} | med 2.0
+  massa com cubo girado: 16% · com inflate: 52%
+  peças na cabeça inteira (med): 28.0 | planos (med): 10.0
+  tem olho       :  96.8%  | peças med (quando tem): 6.0
+  tem palpebra   :  93.7%  | peças med (quando tem): 6.0
+  tem sobrancelha:  12.7%  | peças med (quando tem): 2.0
+  tem boca       :  96.8%  | peças med (quando tem): 1.0
+  tem bico       :  74.6%  | peças med (quando tem): 2.0
+  tem orelha     :   1.6%  | peças med (quando tem): 13.0
+  tem topo       :  65.1%  | peças med (quando tem): 6.0
+  pálpebras/expressões mais comuns: [('eyelid', 118), ('eyelid_happy', 58), ('eyelid_recoil', 44), ('eyelid_sad', 30), ('eyelid_unamused', 28), ('eyelid_angry', 24), ('eyelid_hurt', 24), ('eyelid_emote', 4), ('eyelid_annoyed', 2), ('eye_halflid', 2)]
+  nº de ossos de pálpebra por modelo (med): 4.0
+OLHOS (61 com olho em peça)
+  direção: Counter({'lado': 34, 'frente': 20, 'cima': 7})
+  tamanhos mais comuns (larg, alt, fundo): [((1, 2, 1), 7), ((2, 1, 2), 4), ((2, 3, 3), 4), ((1, 3, 2), 4), ((2, 2, 1), 3), ((2, 3, 1), 3), ((1, 2, 2), 3), ((2, 2, 2), 2)]
+  altura do olho ÷ altura da cabeça: 0.24 / 0.36 / 0.43  (n=61)
+  largura do olho ÷ largura da cabeça (de frente): 0.17 / 0.26 / 0.34  (n=20)
+  altura do centro do olho na cabeça (0 = base, 1 = topo): 0.45 / 0.50 / 0.56  (n=61)
+  distância entre os olhos ÷ largura da cabeça: 0.60 / 0.68 / 0.78  (n=61)
+  quanto o olho salta da face (u): -0.26 / 0.01 / 0.01  (n=61)
+  PINTURA do olho: px [((2, 2), 13), ((2, 3), 11), ((1, 2), 7), ((3, 3), 7), ((3, 2), 4), ((4, 4), 2)]
+    cores: 2.00 / 2.00 / 3.25  (n=56) | branco: 0.00 / 0.50 / 1.00  (n=56) | escuro: 0.00 / 0.00 / 0.38  (n=56)
+    com pixel de brilho (claro cercado de escuro): 5%
+BICO (47 com bico em peça)
+  peças: 2.00 / 2.00 / 4.50  (n=47) | cubos: Counter({1: 18, 2: 13, 3: 8, 4: 4, 5: 3, 0: 1})
+  com cubo girado (gancho/ângulo): 34% · com plano: 55% · com mandíbula à parte: 98%
+  comprimento ÷ fundo da cabeça: 0.27 / 0.39 / 0.60  (n=47)
+  largura ÷ largura da cabeça: 0.38 / 0.43 / 0.56  (n=47)
+  altura ÷ altura da cabeça: 0.30 / 0.42 / 0.57  (n=47)
+  altura do centro do bico na cabeça (0 = base): 0.24 / 0.34 / 0.42  (n=47)
+  largura na base / na ponta (u): 2.02 / 3.00 / 3.02  (n=46) | 2.00 / 2.02 / 3.02  (n=46)
+  luz da face up    ÷ média do bico: 1.12
+  luz da face north ÷ média do bico: 1.09
+  luz da face east  ÷ média do bico: 1.04
+  luz da face west  ÷ média do bico: 1.04
+  luz da face south ÷ média do bico: 1.04
+  luz da face down  ÷ média do bico: 0.70
+  cores no bico (maior cubo): 4.00 / 5.50 / 6.00  (n=46)
+  linha mais escura da face de lado do bico (0 = topo, 1 = base): 0.50 / 1.00 / 1.00  (n=26)

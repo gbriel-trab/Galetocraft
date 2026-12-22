@@ -1,0 +1,35 @@
+{
+ "id": "vagalo",
+ "molde": "cocorvolt",
+ "raridade": "comum",
+ "blocos": 1.0,
+ "altura_u": 29.2,
+ "ficha": "C:/Users/rafae/Desktop/GALETOCRAFT/modelos/referencias/009_vagalo_ficha_galetario.png",
+ "recortes": {
+  "frente": [
+   575,
+   135,
+   722,
+   400
+  ],
+  "perfil": [
+   776,
+   135,
+   995,
+   400
+  ],
+  "costas": [
+   1045,
+   135,
+   1185,
+   400
+  ],
+  "34": [
+   20,
+   210,
+   530,
+   880
+  ]
+ },
+ "nota": "recortes da ficha em px: frente, perfil, costas, 34 (x0,y0,x1,y1)"
+}

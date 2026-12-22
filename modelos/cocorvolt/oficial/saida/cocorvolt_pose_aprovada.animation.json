@@ -1,0 +1,259 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.cocorvolt.idle": {
+      "loop": true,
+      "animation_length": 2.0,
+      "bones": {
+        "asa_aberta_e": {
+          "scale": [
+            0,
+            0,
+            0
+          ]
+        },
+        "asa_aberta_d": {
+          "scale": [
+            0,
+            0,
+            0
+          ]
+        },
+        "cabeca": {
+          "rotation": [
+            2.5,
+            0.0,
+            -0.0
+          ]
+        },
+        "chapeu": {
+          "rotation": [
+            0,
+            0,
+            -2.5
+          ]
+        },
+        "talisma_e": {
+          "rotation": [
+            15,
+            0,
+            2.5
+          ]
+        },
+        "talisma_d": {
+          "rotation": [
+            15,
+            0,
+            2.5
+          ]
+        },
+        "coxa_e": {
+          "rotation": [
+            0,
+            0,
+            -3
+          ]
+        },
+        "coxa_d": {
+          "rotation": [
+            0,
+            0,
+            3
+          ]
+        },
+        "pe_e": {
+          "rotation": [
+            0,
+            0,
+            3
+          ]
+        },
+        "pe_d": {
+          "rotation": [
+            0,
+            0,
+            -3
+          ]
+        },
+        "cauda": {
+          "rotation": [
+            4,
+            0.0,
+            -0.0
+          ]
+        }
+      }
+    },
+    "animation.cocorvolt.briga": {
+      "loop": true,
+      "animation_length": 2.0,
+      "bones": {
+        "asa_fechada_e": {
+          "scale": [
+            0,
+            0,
+            0
+          ]
+        },
+        "asa_fechada_d": {
+          "scale": [
+            0,
+            0,
+            0
+          ]
+        },
+        "cocorvolt": {
+          "position": [
+            0,
+            -3.4,
+            0
+          ]
+        },
+        "corpo": {
+          "rotation": [
+            8,
+            0.0,
+            -0.0
+          ]
+        },
+        "cabeca": {
+          "rotation": [
+            -8,
+            0.0,
+            -0.0
+          ]
+        },
+        "talisma_e": {
+          "rotation": [
+            55,
+            0.0,
+            -0.0
+          ]
+        },
+        "talisma_d": {
+          "rotation": [
+            0,
+            0.0,
+            -0.0
+          ]
+        },
+        "cauda": {
+          "rotation": [
+            -15,
+            -95,
+            0
+          ],
+          "position": [
+            0,
+            1.6,
+            4
+          ]
+        },
+        "asa_aberta_d": {
+          "rotation": [
+            0,
+            35,
+            77.5
+          ]
+        },
+        "asa_aberta_d_meio": {
+          "rotation": [
+            0,
+            0,
+            -60
+          ]
+        },
+        "asa_aberta_d_ponta": {
+          "rotation": [
+            -30,
+            0,
+            135
+          ]
+        },
+        "asa_aberta_e": {
+          "rotation": [
+            0,
+            -15,
+            -10
+          ]
+        },
+        "asa_aberta_e_meio": {
+          "rotation": [
+            0,
+            0,
+            0
+          ]
+        },
+        "asa_aberta_e_ponta": {
+          "rotation": [
+            0,
+            0,
+            10
+          ]
+        },
+        "coxa_e": {
+          "rotation": [
+            -8,
+            0,
+            -60
+          ]
+        },
+        "coxa_d": {
+          "rotation": [
+            -8,
+            0,
+            60
+          ]
+        },
+        "canela_e": {
+          "rotation": [
+            0,
+            0,
+            20
+          ]
+        },
+        "canela_d": {
+          "rotation": [
+            0,
+            0,
+            -20
+          ]
+        },
+        "pe_e": {
+          "rotation": [
+            0,
+            0,
+            40
+          ]
+        },
+        "pe_d": {
+          "rotation": [
+            0,
+            0,
+            -40
+          ]
+        }
+      }
+    },
+    "animation.cocorvolt.aberto": {
+      "loop": true,
+      "animation_length": 2.0,
+      "bones": {
+        "asa_fechada_e": {
+          "scale": [
+            0,
+            0,
+            0
+          ]
+        },
+        "asa_fechada_d": {
+          "scale": [
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,1493 @@
+{
+  "projeto": "Galetocraft",
+  "colecao": "Galetário 3D",
+  "data": "2026-12-21",
+  "repositorio": "gbriel-trab/Galetocraft",
+  "branch": "entrega/galetario-aprovados-001-024",
+  "pasta": "modelos/aprovados",
+  "caminhos": "Origens relativas a este manifesto. Destinos de teste relativos à raiz do módulo do mod.",
+  "status": "Seleção visual para integração. Teste no cliente pendente.",
+  "total": 24,
+  "total_clipes": 182,
+  "total_recursos": 96,
+  "modelos": [
+    {
+      "numero": "001",
+      "nome": "Pirococó",
+      "id": "pirococo",
+      "versao": "V7.4",
+      "origem": "Galetocraft_Pirococo_V7_4_MC1.21.11.zip",
+      "identificador_geometria": "geometry.pirococo",
+      "ossos": 35,
+      "pecas": 142,
+      "textura_px": [
+        128,
+        128
+      ],
+      "clipes": [
+        "animation.pirococo.idle",
+        "animation.pirococo.walk",
+        "animation.pirococo.briga",
+        "animation.pirococo.dor",
+        "animation.pirococo.ataque",
+        "animation.pirococo.ataque_investida"
+      ],
+      "modelos": {
+        "blockbench": {
+          "arquivo": "Pirococo_V7_4.bbmodel",
+          "sha256": "3f8ae54d4d880f32987f82f230c8acfd69098ac75fb34bc431ca473d0a4a9556",
+          "bytes": 1596064
+        },
+        "glb": {
+          "arquivo": "Pirococo_V7_4.glb",
+          "sha256": "8f327d31b1c19a2fabe00879079852a4492334478c19642e21d999060c5d7c1b",
+          "bytes": 371840
+        }
+      },
+      "recursos": {
+        "geometria": {
+          "arquivo": "recursos/pirococo.geo.json",
+          "sha256": "1fd4c326587a50713ea4fc7110f22587075f0fb710722fd830ae1faae4d29aca",
+          "bytes": 49894,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/models/entity/pirococo.geo.json"
+        },
+        "animacoes": {
+          "arquivo": "recursos/pirococo.animation.json",
+          "sha256": "e7e9b31ace657309ab973ec85158e5bd0471554256d8e044c7f2cf51c3959850",
+          "bytes": 278857,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/animations/entity/pirococo.animation.json"
+        },
+        "textura": {
+          "arquivo": "recursos/pirococo.png",
+          "sha256": "a31037be41d08b9428b31b31f458eac22a508eb7d0a0416dccd259e3537f70d4",
+          "bytes": 9635,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/pirococo.png"
+        },
+        "mascara": {
+          "arquivo": "recursos/pirococo_glowmask.png",
+          "sha256": "f419004384296a54c369b4c0704bc6de6e6be2b113426c966a1d6554de7d083f",
+          "bytes": 446,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/pirococo_glowmask.png"
+        }
+      }
+    },
+    {
+      "numero": "002",
+      "nome": "Cocórrego",
+      "id": "cocorrego",
+      "versao": "V6.1",
+      "origem": "Galetocraft_Cocorrego_V6_1_MC1.21.11.zip",
+      "identificador_geometria": "geometry.cocorrego",
+      "ossos": 28,
+      "pecas": 74,
+      "textura_px": [
+        128,
+        128
+      ],
+      "clipes": [
+        "animation.cocorrego.idle",
+        "animation.cocorrego.walk",
+        "animation.cocorrego.briga",
+        "animation.cocorrego.dor",
+        "animation.cocorrego.ataque",
+        "animation.cocorrego.ataque_investida"
+      ],
+      "modelos": {
+        "blockbench": {
+          "arquivo": "Cocorrego_V6_1.bbmodel",
+          "sha256": "e770a8066cce82a3c0aa2831c00cfc9cc6294fd4aa8676979b7d758535583fa1",
+          "bytes": 636688
+        },
+        "glb": {
+          "arquivo": "Cocorrego_V6_1.glb",
+          "sha256": "b7532718798ab5c6a21ceee65e4eeec47a89ee8c995f8a7e8293e99bd96d3eea",
+          "bytes": 275552
+        }
+      },
+      "recursos": {
+        "geometria": {
+          "arquivo": "recursos/cocorrego.geo.json",
+          "sha256": "f261c4a244711844298abf0e1c16707b9c7d00322a90de225e033e60f13b56a6",
+          "bytes": 25386,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/models/entity/cocorrego.geo.json"
+        },
+        "animacoes": {
+          "arquivo": "recursos/cocorrego.animation.json",
+          "sha256": "8f6401053544edda41a621f2c2fcc49fabdb75ff0b3a685d298691a4e89ba818",
+          "bytes": 86577,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/animations/entity/cocorrego.animation.json"
+        },
+        "textura": {
+          "arquivo": "recursos/cocorrego.png",
+          "sha256": "2f82c6d7d38b115bde2012ce4693c3d5521f7b2fd59bba0b8bb8913ee923d3fa",
+          "bytes": 10782,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/cocorrego.png"
+        },
+        "mascara": {
+          "arquivo": "recursos/cocorrego_glowmask.png",
+          "sha256": "dbc32fa3d08160828c8476df4b1f31980d148952e84ce1d5401b30bdf90bf241",
+          "bytes": 442,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/cocorrego_glowmask.png"
+        }
+      }
+    },
+    {
+      "numero": "003",
+      "nome": "Esporocó",
+      "id": "esporoco",
+      "versao": "V5",
+      "origem": "Galetocraft_Esporoco_V5_1.21.11.zip",
+      "identificador_geometria": "geometry.esporoco",
+      "ossos": 31,
+      "pecas": 70,
+      "textura_px": [
+        128,
+        128
+      ],
+      "clipes": [
+        "animation.esporoco.idle",
+        "animation.esporoco.walk",
+        "animation.esporoco.corrida",
+        "animation.esporoco.briga",
+        "animation.esporoco.dor",
+        "animation.esporoco.ataque",
+        "animation.esporoco.ataque_investida",
+        "animation.esporoco.protecao"
+      ],
+      "modelos": {
+        "blockbench": {
+          "arquivo": "Esporoco_V5.bbmodel",
+          "sha256": "b33eb39d47d78be4390895fa5d5ce981111a364f648c7f19a41e470267a3f5d1",
+          "bytes": 887110
+        },
+        "glb": {
+          "arquivo": "Esporoco_V5.glb",
+          "sha256": "d3eff504fa4901768cecc409ada46ec966639faa62e301c395c6786fb3ad468e",
+          "bytes": 292856
+        }
+      },
+      "recursos": {
+        "geometria": {
+          "arquivo": "recursos/esporoco.geo.json",
+          "sha256": "b881d569d958052fadb1e1c5f280071dceb6a9735da27e8bc48247968fc792a8",
+          "bytes": 23994,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/models/entity/esporoco.geo.json"
+        },
+        "animacoes": {
+          "arquivo": "recursos/esporoco.animation.json",
+          "sha256": "d93e61eef61465308a3ce3fedc36e0c26e80ddf698931bed55af508feba1336b",
+          "bytes": 144388,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/animations/entity/esporoco.animation.json"
+        },
+        "textura": {
+          "arquivo": "recursos/esporoco.png",
+          "sha256": "beedef8a45271d25a516422f42dde78743eb4f6913db70db61e68a7f6d37ff65",
+          "bytes": 10809,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/esporoco.png"
+        },
+        "mascara": {
+          "arquivo": "recursos/esporoco_glowmask.png",
+          "sha256": "3250f2ff223aedc31765ac09d49faee7a210ef04e65d507bd7549a82ba0ae873",
+          "bytes": 381,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/esporoco_glowmask.png"
+        }
+      }
+    },
+    {
+      "numero": "004",
+      "nome": "Cocórak",
+      "id": "cocorak",
+      "versao": "V5.2 Barriga Quadrada",
+      "origem": "Galetocraft_Cocorak_V5_2_Barriga_Quadrada_MC1.21.11.zip",
+      "identificador_geometria": "geometry.cocorak",
+      "ossos": 26,
+      "pecas": 94,
+      "textura_px": [
+        256,
+        128
+      ],
+      "clipes": [
+        "animation.cocorak.idle",
+        "animation.cocorak.walk",
+        "animation.cocorak.corrida",
+        "animation.cocorak.briga",
+        "animation.cocorak.dor",
+        "animation.cocorak.ataque",
+        "animation.cocorak.ataque_investida"
+      ],
+      "modelos": {
+        "blockbench": {
+          "arquivo": "Cocorak_V5_2_Barriga_Quadrada.bbmodel",
+          "sha256": "7ff18fbfcabe212eb36cdc97dc63ac2280c6a87c3f65d5ce50e47980ee06756a",
+          "bytes": 714297
+        },
+        "glb": {
+          "arquivo": "Cocorak_V5_2_Barriga_Quadrada.glb",
+          "sha256": "ebcda17c07c6fbafff8d7cfaeb56b7e0dd1cc38792ff52e9fd0b9d57cdc77104",
+          "bytes": 267732
+        }
+      },
+      "recursos": {
+        "geometria": {
+          "arquivo": "recursos/cocorak.geo.json",
+          "sha256": "9a49770f093be87f00a1da1ca39ccb303f5893f38d3d9a593a6802bf7478a551",
+          "bytes": 32448,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/models/entity/cocorak.geo.json"
+        },
+        "animacoes": {
+          "arquivo": "recursos/cocorak.animation.json",
+          "sha256": "9cb38f54ae6f91d99a8b20cece61d964993ad1ad34751567f389d42322bcccd5",
+          "bytes": 111699,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/animations/entity/cocorak.animation.json"
+        },
+        "textura": {
+          "arquivo": "recursos/cocorak.png",
+          "sha256": "e4d4f90a1ae1c6287e35078ca27027cd9614e4bdac7aa7d383b827c368d7002e",
+          "bytes": 15076,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/cocorak.png"
+        },
+        "mascara": {
+          "arquivo": "recursos/cocorak_glowmask.png",
+          "sha256": "cac6220133f7b332dcb7ad7f41dfdbfd65466147f91a314812ab4f18b2a6152c",
+          "bytes": 246,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/cocorak_glowmask.png"
+        }
+      }
+    },
+    {
+      "numero": "005",
+      "nome": "Cocórion",
+      "id": "cocorion",
+      "versao": "V5.5 Vendaval",
+      "origem": "Galetocraft_Cocorion_V5_5_Vendaval_MC1.21.11.zip",
+      "identificador_geometria": "geometry.cocorion",
+      "ossos": 25,
+      "pecas": 83,
+      "textura_px": [
+        128,
+        128
+      ],
+      "clipes": [
+        "animation.cocorion.idle",
+        "animation.cocorion.walk",
+        "animation.cocorion.corrida",
+        "animation.cocorion.briga",
+        "animation.cocorion.dor",
+        "animation.cocorion.ataque",
+        "animation.cocorion.ataque_investida"
+      ],
+      "modelos": {
+        "blockbench": {
+          "arquivo": "Cocorion_V5_5_Vendaval.bbmodel",
+          "sha256": "22f560c5ed41e146266b51e3d9e483d344dff7cef17d32a4b17d6fd714c95bf0",
+          "bytes": 761477
+        },
+        "glb": {
+          "arquivo": "Cocorion_V5_5_Vendaval.glb",
+          "sha256": "1e5755e498dac7bf916706a33078adc79b0f0fbffe5cab744944547ba7500863",
+          "bytes": 269364
+        }
+      },
+      "recursos": {
+        "geometria": {
+          "arquivo": "recursos/cocorion.geo.json",
+          "sha256": "45b6293eb3f63f7fdab1185ad3d0b3e5a92420a7b505b0aa7143e450d1c40fe6",
+          "bytes": 29584,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/models/entity/cocorion.geo.json"
+        },
+        "animacoes": {
+          "arquivo": "recursos/cocorion.animation.json",
+          "sha256": "1520d95598fbaa888b101586b3aff754bdd168382eddd69fe34b46a58d3e51fb",
+          "bytes": 121874,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/animations/entity/cocorion.animation.json"
+        },
+        "textura": {
+          "arquivo": "recursos/cocorion.png",
+          "sha256": "fd8588888a9616d5111b21c5d93861dbafcdff11f12bbca0ce3aeda38e8c8768",
+          "bytes": 10328,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/cocorion.png"
+        },
+        "mascara": {
+          "arquivo": "recursos/cocorion_glowmask.png",
+          "sha256": "00a8772a3e3a0d4bb9b842f2e5bbe5801a627fe45359ac21e3c762973cfcc2d8",
+          "bytes": 164,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/cocorion_glowmask.png"
+        }
+      }
+    },
+    {
+      "numero": "006",
+      "nome": "Cocórvolt",
+      "id": "cocorvolt",
+      "versao": "V5.3",
+      "origem": "Galetocraft_005-006_Bicos_MC1.21.11.zip",
+      "identificador_geometria": "geometry.cocorvolt",
+      "ossos": 30,
+      "pecas": 63,
+      "textura_px": [
+        128,
+        128
+      ],
+      "clipes": [
+        "animation.cocorvolt.idle",
+        "animation.cocorvolt.walk",
+        "animation.cocorvolt.briga",
+        "animation.cocorvolt.dor",
+        "animation.cocorvolt.ataque",
+        "animation.cocorvolt.ataque_investida"
+      ],
+      "modelos": {
+        "blockbench": {
+          "arquivo": "Cocorvolt_V5_3.bbmodel",
+          "sha256": "c6077e3a3446901d8d0341d359fa84e681f8e63493b6d7fad43d474e79f05089",
+          "bytes": 810566
+        },
+        "glb": {
+          "arquivo": "Cocorvolt_V5_3.glb",
+          "sha256": "17ef4ce640cec1324dd18dd21016e814f3a1fb60e6b81a8d087e06cf85a6cc07",
+          "bytes": 261556
+        }
+      },
+      "recursos": {
+        "geometria": {
+          "arquivo": "recursos/cocorvolt.geo.json",
+          "sha256": "dde8e626ae1467a39c008099459d4d371c93a92fb207bbd4cbe4e7e0025b16f1",
+          "bytes": 20751,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/models/entity/cocorvolt.geo.json"
+        },
+        "animacoes": {
+          "arquivo": "recursos/cocorvolt.animation.json",
+          "sha256": "fb8cb4bf924416e9df487e88382352413c1acfa46ee40c9763cf03f810b94e51",
+          "bytes": 127695,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/animations/entity/cocorvolt.animation.json"
+        },
+        "textura": {
+          "arquivo": "recursos/cocorvolt.png",
+          "sha256": "3a9f3d2511117fd922207635b9f9ae8f3f7f86b8e1497e977f10793ea03db015",
+          "bytes": 10861,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/cocorvolt.png"
+        },
+        "mascara": {
+          "arquivo": "recursos/cocorvolt_glowmask.png",
+          "sha256": "926cbcd55aec1398035264fb66f02d7b7ca4065a838caf36a8ee0b1f1c81915a",
+          "bytes": 648,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/cocorvolt_glowmask.png"
+        }
+      }
+    },
+    {
+      "numero": "007",
+      "nome": "Taturico",
+      "id": "taturico",
+      "versao": "V6",
+      "origem": "Galetocraft_007-009_V6_MC1.21.11.zip",
+      "identificador_geometria": "geometry.taturico",
+      "ossos": 17,
+      "pecas": 58,
+      "textura_px": [
+        128,
+        128
+      ],
+      "clipes": [
+        "animation.taturico.idle",
+        "animation.taturico.walk",
+        "animation.taturico.corrida",
+        "animation.taturico.briga",
+        "animation.taturico.dor",
+        "animation.taturico.ataque",
+        "animation.taturico.ataque_investida"
+      ],
+      "modelos": {
+        "blockbench": {
+          "arquivo": "Taturico_V6.bbmodel",
+          "sha256": "c04149a3dd188d4542801a209b51aee6847c5dacf7252aba602f3cab2ae0f0c4",
+          "bytes": 398951
+        },
+        "glb": {
+          "arquivo": "Taturico_V6.glb",
+          "sha256": "014774657ee04f898f79bf1053a63ff28ef4dc785d5f507637ba05e4399de362",
+          "bytes": 157072
+        }
+      },
+      "recursos": {
+        "geometria": {
+          "arquivo": "recursos/taturico.geo.json",
+          "sha256": "15bb7960b993a517d4d402afcb49998f164e208d73932e0cee71c8269fc9a2e2",
+          "bytes": 19434,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/models/entity/taturico.geo.json"
+        },
+        "animacoes": {
+          "arquivo": "recursos/taturico.animation.json",
+          "sha256": "3a0c87913e1c8a11a7e103e1c002773bed76ffb0695d2690bf4fc3924ec7241f",
+          "bytes": 55856,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/animations/entity/taturico.animation.json"
+        },
+        "textura": {
+          "arquivo": "recursos/taturico.png",
+          "sha256": "63d1a14e99e15ae046813078f947fbcc24721ee34a04b82a50edc99327c5890f",
+          "bytes": 5939,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/taturico.png"
+        },
+        "mascara": {
+          "arquivo": "recursos/taturico_glowmask.png",
+          "sha256": "06ab142c3bad172a564f50931dd667c07af918ed7298107b0c41f79cd761cc8f",
+          "bytes": 143,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/taturico_glowmask.png"
+        }
+      }
+    },
+    {
+      "numero": "008",
+      "nome": "Axococó",
+      "id": "axococo",
+      "versao": "V6",
+      "origem": "Galetocraft_007-009_V6_MC1.21.11.zip",
+      "identificador_geometria": "geometry.axococo",
+      "ossos": 17,
+      "pecas": 59,
+      "textura_px": [
+        128,
+        128
+      ],
+      "clipes": [
+        "animation.axococo.idle",
+        "animation.axococo.walk",
+        "animation.axococo.corrida",
+        "animation.axococo.briga",
+        "animation.axococo.dor",
+        "animation.axococo.ataque",
+        "animation.axococo.ataque_investida"
+      ],
+      "modelos": {
+        "blockbench": {
+          "arquivo": "Axococo_V6.bbmodel",
+          "sha256": "91f33b67ee965bc12aefedd971af72eaf100f818eee3d34f290ae8fc01fc1862",
+          "bytes": 398306
+        },
+        "glb": {
+          "arquivo": "Axococo_V6.glb",
+          "sha256": "f3c1b84a936614e3467127427de4755ea7213dc87b3389cf636996c233021f41",
+          "bytes": 152512
+        }
+      },
+      "recursos": {
+        "geometria": {
+          "arquivo": "recursos/axococo.geo.json",
+          "sha256": "a9e54b84e18851fa3a0b6a209c41e1f731c33e80a6d4a13cab9c94534a774449",
+          "bytes": 18888,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/models/entity/axococo.geo.json"
+        },
+        "animacoes": {
+          "arquivo": "recursos/axococo.animation.json",
+          "sha256": "ebb789a751e5b9eec185e865d198cd714108da8944f87ac756716e9b1ebe020b",
+          "bytes": 55837,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/animations/entity/axococo.animation.json"
+        },
+        "textura": {
+          "arquivo": "recursos/axococo.png",
+          "sha256": "bb29ea29320639cce26787ec11a46fcee28c8c646089b8a8043d3e9669216cdf",
+          "bytes": 4657,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/axococo.png"
+        },
+        "mascara": {
+          "arquivo": "recursos/axococo_glowmask.png",
+          "sha256": "06ab142c3bad172a564f50931dd667c07af918ed7298107b0c41f79cd761cc8f",
+          "bytes": 143,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/axococo_glowmask.png"
+        }
+      }
+    },
+    {
+      "numero": "009",
+      "nome": "Vagaló",
+      "id": "vagalo",
+      "versao": "V6",
+      "origem": "Galetocraft_007-009_V6_MC1.21.11.zip",
+      "identificador_geometria": "geometry.vagalo",
+      "ossos": 20,
+      "pecas": 61,
+      "textura_px": [
+        128,
+        128
+      ],
+      "clipes": [
+        "animation.vagalo.idle",
+        "animation.vagalo.walk",
+        "animation.vagalo.corrida",
+        "animation.vagalo.briga",
+        "animation.vagalo.dor",
+        "animation.vagalo.ataque",
+        "animation.vagalo.ataque_investida"
+      ],
+      "modelos": {
+        "blockbench": {
+          "arquivo": "Vagalo_V6.bbmodel",
+          "sha256": "d99c0697db143ce18b9ce15466dd89be4c5bed32a8cbf734c4408c48f6379aad",
+          "bytes": 399137
+        },
+        "glb": {
+          "arquivo": "Vagalo_V6.glb",
+          "sha256": "e1f3584d40db660a2e61de997059a3d453bacf1c05bcd39fee2cc7ef5277fb4b",
+          "bytes": 160460
+        }
+      },
+      "recursos": {
+        "geometria": {
+          "arquivo": "recursos/vagalo.geo.json",
+          "sha256": "e3abfa52007ae723a33c739bad0e2a1dd71fe3edf2111c975ee4db8fc20e824d",
+          "bytes": 20984,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/models/entity/vagalo.geo.json"
+        },
+        "animacoes": {
+          "arquivo": "recursos/vagalo.animation.json",
+          "sha256": "69b716a2373742e246f1ca277d4520638b973b0df9dfe641791637712aa753e3",
+          "bytes": 55833,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/animations/entity/vagalo.animation.json"
+        },
+        "textura": {
+          "arquivo": "recursos/vagalo.png",
+          "sha256": "eeae4945377b17bb58075a7a36372b869397cc485992abcf3cc5f826d566b088",
+          "bytes": 3912,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/vagalo.png"
+        },
+        "mascara": {
+          "arquivo": "recursos/vagalo_glowmask.png",
+          "sha256": "629fad01115e13cdf8d21687cc1529418915d73d2f115a61e4b6630cc79adf62",
+          "bytes": 760,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/vagalo_glowmask.png"
+        }
+      }
+    },
+    {
+      "numero": "010",
+      "nome": "Morcegalo",
+      "id": "morcegalo",
+      "versao": "V6",
+      "origem": "Galetocraft_010-012_V6_MC1.21.11.zip",
+      "identificador_geometria": "geometry.morcegalo",
+      "ossos": 16,
+      "pecas": 63,
+      "textura_px": [
+        128,
+        128
+      ],
+      "clipes": [
+        "animation.morcegalo.idle",
+        "animation.morcegalo.walk",
+        "animation.morcegalo.corrida",
+        "animation.morcegalo.briga",
+        "animation.morcegalo.dor",
+        "animation.morcegalo.ataque",
+        "animation.morcegalo.ataque_investida"
+      ],
+      "modelos": {
+        "blockbench": {
+          "arquivo": "Morcegalo_V6.bbmodel",
+          "sha256": "e551f247db591ebf60e8e6099f5a74e0ab3579a3390801fe4b1ffe51fea753c2",
+          "bytes": 369040
+        },
+        "glb": {
+          "arquivo": "Morcegalo_V6.glb",
+          "sha256": "f370221aa2c56e77b3b1c85d20b077962480dc2419c3970e361355c89b7ef0ef",
+          "bytes": 146932
+        }
+      },
+      "recursos": {
+        "geometria": {
+          "arquivo": "recursos/morcegalo.geo.json",
+          "sha256": "590ec91cb66e431c4cc72d645fb712f97739d62b2552eb6a67ff6b88850758d5",
+          "bytes": 20373,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/models/entity/morcegalo.geo.json"
+        },
+        "animacoes": {
+          "arquivo": "recursos/morcegalo.animation.json",
+          "sha256": "000162bc0965e9b3814e5cbc87a5769bff046f9178b55c1a08af937cda90293d",
+          "bytes": 51400,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/animations/entity/morcegalo.animation.json"
+        },
+        "textura": {
+          "arquivo": "recursos/morcegalo.png",
+          "sha256": "077cba28d495ce2ed18572518ce12696f05ec9a9e94a1ed52864d7904851a39f",
+          "bytes": 3480,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/morcegalo.png"
+        },
+        "mascara": {
+          "arquivo": "recursos/morcegalo_glowmask.png",
+          "sha256": "06ab142c3bad172a564f50931dd667c07af918ed7298107b0c41f79cd761cc8f",
+          "bytes": 143,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/morcegalo_glowmask.png"
+        }
+      }
+    },
+    {
+      "numero": "011",
+      "nome": "Espinhocó",
+      "id": "espinhoco",
+      "versao": "V6",
+      "origem": "Galetocraft_010-012_V6_MC1.21.11.zip",
+      "identificador_geometria": "geometry.espinhoco",
+      "ossos": 17,
+      "pecas": 82,
+      "textura_px": [
+        128,
+        128
+      ],
+      "clipes": [
+        "animation.espinhoco.idle",
+        "animation.espinhoco.walk",
+        "animation.espinhoco.corrida",
+        "animation.espinhoco.briga",
+        "animation.espinhoco.dor",
+        "animation.espinhoco.ataque",
+        "animation.espinhoco.ataque_investida"
+      ],
+      "modelos": {
+        "blockbench": {
+          "arquivo": "Espinhoco_V6.bbmodel",
+          "sha256": "5d3f3760e9e9c8355584879fe764c74584ab94ae117a841f8e63e17be042f2e7",
+          "bytes": 413384
+        },
+        "glb": {
+          "arquivo": "Espinhoco_V6.glb",
+          "sha256": "ffa5d3e64b1a776e692adb4404b34792454af9918ae09d448b830831733845eb",
+          "bytes": 171132
+        }
+      },
+      "recursos": {
+        "geometria": {
+          "arquivo": "recursos/espinhoco.geo.json",
+          "sha256": "a9857c626cb259153f804a6e644b18970c5f2c1657f8c4c552bd1729c8ce5313",
+          "bytes": 26714,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/models/entity/espinhoco.geo.json"
+        },
+        "animacoes": {
+          "arquivo": "recursos/espinhoco.animation.json",
+          "sha256": "bd268ae14e1ca2e686dc8b5087b0a0d383207b4cdcdf12c64e7afd7d1159eb7d",
+          "bytes": 55845,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/animations/entity/espinhoco.animation.json"
+        },
+        "textura": {
+          "arquivo": "recursos/espinhoco.png",
+          "sha256": "57e3c6db1136d772d3a1dd6dc695198c593adeff3d3aab8b99024f0dfbaae7e5",
+          "bytes": 5034,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/espinhoco.png"
+        },
+        "mascara": {
+          "arquivo": "recursos/espinhoco_glowmask.png",
+          "sha256": "06ab142c3bad172a564f50931dd667c07af918ed7298107b0c41f79cd761cc8f",
+          "bytes": 143,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/espinhoco_glowmask.png"
+        }
+      }
+    },
+    {
+      "numero": "012",
+      "nome": "Salambrasa",
+      "id": "salambrasa",
+      "versao": "V6",
+      "origem": "Galetocraft_010-012_V6_MC1.21.11.zip",
+      "identificador_geometria": "geometry.salambrasa",
+      "ossos": 18,
+      "pecas": 80,
+      "textura_px": [
+        128,
+        128
+      ],
+      "clipes": [
+        "animation.salambrasa.idle",
+        "animation.salambrasa.walk",
+        "animation.salambrasa.corrida",
+        "animation.salambrasa.briga",
+        "animation.salambrasa.dor",
+        "animation.salambrasa.ataque",
+        "animation.salambrasa.ataque_investida"
+      ],
+      "modelos": {
+        "blockbench": {
+          "arquivo": "Salambrasa_V6.bbmodel",
+          "sha256": "96ce91e3b75e949ec12fbe789ac49199c91017fcc728df90dd48fde05f524189",
+          "bytes": 411956
+        },
+        "glb": {
+          "arquivo": "Salambrasa_V6.glb",
+          "sha256": "e01270107531d30a0c4f9fa254920c8772808e25845f5e2d996864d5fa545b82",
+          "bytes": 187056
+        }
+      },
+      "recursos": {
+        "geometria": {
+          "arquivo": "recursos/salambrasa.geo.json",
+          "sha256": "63ab93ebf57a23ca1656909a481483fad7f81a83847214e40e490a587e108733",
+          "bytes": 27224,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/models/entity/salambrasa.geo.json"
+        },
+        "animacoes": {
+          "arquivo": "recursos/salambrasa.animation.json",
+          "sha256": "940972aa49897aa62348febcd211fed74b9a970dff5adff75914f115c5d43516",
+          "bytes": 54285,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/animations/entity/salambrasa.animation.json"
+        },
+        "textura": {
+          "arquivo": "recursos/salambrasa.png",
+          "sha256": "e7e3c156f110bc0c706f6eac4131b31732de6c49f0f455e86bfb16303cb2b060",
+          "bytes": 5481,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/salambrasa.png"
+        },
+        "mascara": {
+          "arquivo": "recursos/salambrasa_glowmask.png",
+          "sha256": "25b6e1da0efda4b390cc1663ddccf42a76f9bba80d9e0f6e113923dc4f095ea6",
+          "bytes": 486,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/salambrasa_glowmask.png"
+        }
+      }
+    },
+    {
+      "numero": "013",
+      "nome": "Quartzaló",
+      "id": "quartzalo",
+      "versao": "V6",
+      "origem": "Galetocraft_013-015_V6_MC1.21.11.zip",
+      "identificador_geometria": "geometry.quartzalo",
+      "ossos": 17,
+      "pecas": 112,
+      "textura_px": [
+        128,
+        128
+      ],
+      "clipes": [
+        "animation.quartzalo.idle",
+        "animation.quartzalo.walk",
+        "animation.quartzalo.corrida",
+        "animation.quartzalo.briga",
+        "animation.quartzalo.dor",
+        "animation.quartzalo.ataque",
+        "animation.quartzalo.ataque_investida"
+      ],
+      "modelos": {
+        "blockbench": {
+          "arquivo": "Quartzalo_V6.bbmodel",
+          "sha256": "ca1a43fbea6b1786efa72c14938829aa6f571bc947cdcbafc0be5d907a8a9331",
+          "bytes": 431665
+        },
+        "glb": {
+          "arquivo": "Quartzalo_V6.glb",
+          "sha256": "54d4ca2a0cd000b2f4155011e1d300f8803712e15215fbde5863160c27f8cc6b",
+          "bytes": 213096
+        }
+      },
+      "recursos": {
+        "geometria": {
+          "arquivo": "recursos/quartzalo.geo.json",
+          "sha256": "f8fbffbfa606ed96c66f9bc737aea2e2d52940fd12233004d69e82045eca2543",
+          "bytes": 39216,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/models/entity/quartzalo.geo.json"
+        },
+        "animacoes": {
+          "arquivo": "recursos/quartzalo.animation.json",
+          "sha256": "8ffe8dcb658c973af64460e950d81a1c4dd8600c1cda5f47188e874fc318bed8",
+          "bytes": 55844,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/animations/entity/quartzalo.animation.json"
+        },
+        "textura": {
+          "arquivo": "recursos/quartzalo.png",
+          "sha256": "a63a8eeda6231aabb59f17e44741082b3bce03c8228f152827e84aa912fb97f1",
+          "bytes": 5099,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/quartzalo.png"
+        },
+        "mascara": {
+          "arquivo": "recursos/quartzalo_glowmask.png",
+          "sha256": "06ab142c3bad172a564f50931dd667c07af918ed7298107b0c41f79cd761cc8f",
+          "bytes": 143,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/quartzalo_glowmask.png"
+        }
+      }
+    },
+    {
+      "numero": "014",
+      "nome": "Carangocó",
+      "id": "carangoco",
+      "versao": "V6",
+      "origem": "Galetocraft_013-015_V6_MC1.21.11.zip",
+      "identificador_geometria": "geometry.carangoco",
+      "ossos": 19,
+      "pecas": 87,
+      "textura_px": [
+        128,
+        128
+      ],
+      "clipes": [
+        "animation.carangoco.idle",
+        "animation.carangoco.walk",
+        "animation.carangoco.corrida",
+        "animation.carangoco.briga",
+        "animation.carangoco.dor",
+        "animation.carangoco.ataque",
+        "animation.carangoco.ataque_investida"
+      ],
+      "modelos": {
+        "blockbench": {
+          "arquivo": "Carangoco_V6.bbmodel",
+          "sha256": "5c5bbafb189c8234b4d5ec8af6ef7e5662e5ad6e30bb42949b9498c463524c48",
+          "bytes": 467342
+        },
+        "glb": {
+          "arquivo": "Carangoco_V6.glb",
+          "sha256": "470caf87d88b018304efc4ed4802e465a1f262815d70e2b197947281fef0e669",
+          "bytes": 205120
+        }
+      },
+      "recursos": {
+        "geometria": {
+          "arquivo": "recursos/carangoco.geo.json",
+          "sha256": "700aaf1b105dbb04e67e68b10dab22f9996a83d447dacadf04bc88206eb21b57",
+          "bytes": 28858,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/models/entity/carangoco.geo.json"
+        },
+        "animacoes": {
+          "arquivo": "recursos/carangoco.animation.json",
+          "sha256": "e879d1095e7a8d473a43b31ea3de76f0de54de4c4060937781cbf555698fcf40",
+          "bytes": 63686,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/animations/entity/carangoco.animation.json"
+        },
+        "textura": {
+          "arquivo": "recursos/carangoco.png",
+          "sha256": "ce9f21a1733f6d6a1d03192ac7f12433b41d1c2b7f2ef353cb36caec80cece21",
+          "bytes": 5328,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/carangoco.png"
+        },
+        "mascara": {
+          "arquivo": "recursos/carangoco_glowmask.png",
+          "sha256": "06ab142c3bad172a564f50931dd667c07af918ed7298107b0c41f79cd761cc8f",
+          "bytes": 143,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/carangoco_glowmask.png"
+        }
+      }
+    },
+    {
+      "numero": "015",
+      "nome": "Faíscocó",
+      "id": "faiscoco",
+      "versao": "V6.1 Raro",
+      "origem": "Galetocraft_Faiscoco_V6_1_Raro_MC1.21.11.zip",
+      "identificador_geometria": "geometry.faiscoco",
+      "ossos": 19,
+      "pecas": 155,
+      "textura_px": [
+        128,
+        128
+      ],
+      "clipes": [
+        "animation.faiscoco.idle",
+        "animation.faiscoco.walk",
+        "animation.faiscoco.corrida",
+        "animation.faiscoco.briga",
+        "animation.faiscoco.dor",
+        "animation.faiscoco.ataque",
+        "animation.faiscoco.ataque_investida"
+      ],
+      "modelos": {
+        "blockbench": {
+          "arquivo": "Faiscoco_V6_1_Raro.bbmodel",
+          "sha256": "daf160f5bceab489c93a4310fdf040d73dbb19adfff1151b53fdc93260185917",
+          "bytes": 492383
+        },
+        "glb": {
+          "arquivo": "Faiscoco_V6_1_Raro.glb",
+          "sha256": "cbcfbbd07d2df9223111aad597ea3c81fce6bb98e0e898fd826cd4a456ebfcfd",
+          "bytes": 271880
+        }
+      },
+      "recursos": {
+        "geometria": {
+          "arquivo": "recursos/faiscoco.geo.json",
+          "sha256": "e0ca3f9e453f1bf43c9f39fc0766143d8efc7357097099c4383d4807f8169f3e",
+          "bytes": 56160,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/models/entity/faiscoco.geo.json"
+        },
+        "animacoes": {
+          "arquivo": "recursos/faiscoco.animation.json",
+          "sha256": "0764e27d68f56ba23cd3d5ce6ff5aee20c22c67ef551e5d5b9bdd9a484269013",
+          "bytes": 59497,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/animations/entity/faiscoco.animation.json"
+        },
+        "textura": {
+          "arquivo": "recursos/faiscoco.png",
+          "sha256": "ea913a6164b5c06e45aa0cf8fe78fef6f3d3a90ed5d2ad2a56277b500fee0d18",
+          "bytes": 11058,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/faiscoco.png"
+        },
+        "mascara": {
+          "arquivo": "recursos/faiscoco_glowmask.png",
+          "sha256": "cb9afa5b303b8998c5f95d823f155e00e5a8b2a7d0b114b79788e5eb3d70f2f1",
+          "bytes": 251,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/faiscoco_glowmask.png"
+        }
+      }
+    },
+    {
+      "numero": "016",
+      "nome": "Libelocó",
+      "id": "libeloco",
+      "versao": "V6",
+      "origem": "Galetocraft_016-018_V6_MC1.21.11.zip",
+      "identificador_geometria": "geometry.libeloco",
+      "ossos": 11,
+      "pecas": 77,
+      "textura_px": [
+        128,
+        128
+      ],
+      "clipes": [
+        "animation.libeloco.idle",
+        "animation.libeloco.walk",
+        "animation.libeloco.corrida",
+        "animation.libeloco.briga",
+        "animation.libeloco.dor",
+        "animation.libeloco.ataque",
+        "animation.libeloco.ataque_investida"
+      ],
+      "modelos": {
+        "blockbench": {
+          "arquivo": "Libeloco_V6.bbmodel",
+          "sha256": "3477915d54234cd481a6bb891a90fd64ade6f2a0d560ca933f5c31ada47c1473",
+          "bytes": 353758
+        },
+        "glb": {
+          "arquivo": "Libeloco_V6.glb",
+          "sha256": "c242d37948d9908eaafb151f5ddfdde4710c2164869fa19eee1da4b37c0bc417",
+          "bytes": 151652
+        }
+      },
+      "recursos": {
+        "geometria": {
+          "arquivo": "recursos/libeloco.geo.json",
+          "sha256": "f110309770ef97f94fa8fc8ca4339e89b922af48f20ae3bc0d66d127e34d288f",
+          "bytes": 25835,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/models/entity/libeloco.geo.json"
+        },
+        "animacoes": {
+          "arquivo": "recursos/libeloco.animation.json",
+          "sha256": "5022fc27f723db81bb367c7baee622d9b8aa3adae3dec8908b1b02e558209c15",
+          "bytes": 48725,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/animations/entity/libeloco.animation.json"
+        },
+        "textura": {
+          "arquivo": "recursos/libeloco.png",
+          "sha256": "58f0e2686a154b6f6d7dfe5cd664ca4820d60b5d67e1e15a7de882d86574ba4e",
+          "bytes": 4040,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/libeloco.png"
+        },
+        "mascara": {
+          "arquivo": "recursos/libeloco_glowmask.png",
+          "sha256": "06ab142c3bad172a564f50931dd667c07af918ed7298107b0c41f79cd761cc8f",
+          "bytes": 143,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/libeloco_glowmask.png"
+        }
+      }
+    },
+    {
+      "numero": "017",
+      "nome": "Castorocó",
+      "id": "castoroco",
+      "versao": "V6",
+      "origem": "Galetocraft_016-018_V6_MC1.21.11.zip",
+      "identificador_geometria": "geometry.castoroco",
+      "ossos": 17,
+      "pecas": 83,
+      "textura_px": [
+        128,
+        128
+      ],
+      "clipes": [
+        "animation.castoroco.idle",
+        "animation.castoroco.walk",
+        "animation.castoroco.corrida",
+        "animation.castoroco.briga",
+        "animation.castoroco.dor",
+        "animation.castoroco.ataque",
+        "animation.castoroco.ataque_investida"
+      ],
+      "modelos": {
+        "blockbench": {
+          "arquivo": "Castoroco_V6.bbmodel",
+          "sha256": "7b00938acfc07cf533ec21475f45087895688404eab700cdd56295bfe3a7c719",
+          "bytes": 415791
+        },
+        "glb": {
+          "arquivo": "Castoroco_V6.glb",
+          "sha256": "b1e33ed28567cafcf37e4df60146aaa5419c8d4c0e3152a254fa389f18b53077",
+          "bytes": 184176
+        }
+      },
+      "recursos": {
+        "geometria": {
+          "arquivo": "recursos/castoroco.geo.json",
+          "sha256": "ba9c2fe4048d6c09260ddc62b25a3185000eb17d0306e81ef82cf26957ae1975",
+          "bytes": 29696,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/models/entity/castoroco.geo.json"
+        },
+        "animacoes": {
+          "arquivo": "recursos/castoroco.animation.json",
+          "sha256": "b86b54193e5d6c6b30f55bc0872c5c345f1cef3186d52ce4c465d0cd7241cb62",
+          "bytes": 55859,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/animations/entity/castoroco.animation.json"
+        },
+        "textura": {
+          "arquivo": "recursos/castoroco.png",
+          "sha256": "228a0f3d63aa5e2ab5ad66dbbaa7eaaed291556011bc4617db63de372e9c4bbb",
+          "bytes": 6959,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/castoroco.png"
+        },
+        "mascara": {
+          "arquivo": "recursos/castoroco_glowmask.png",
+          "sha256": "06ab142c3bad172a564f50931dd667c07af918ed7298107b0c41f79cd761cc8f",
+          "bytes": 143,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/castoroco_glowmask.png"
+        }
+      }
+    },
+    {
+      "numero": "018",
+      "nome": "Mariposocó",
+      "id": "mariposoco",
+      "versao": "V6",
+      "origem": "Galetocraft_016-018_V6_MC1.21.11.zip",
+      "identificador_geometria": "geometry.mariposoco",
+      "ossos": 17,
+      "pecas": 127,
+      "textura_px": [
+        128,
+        128
+      ],
+      "clipes": [
+        "animation.mariposoco.idle",
+        "animation.mariposoco.walk",
+        "animation.mariposoco.corrida",
+        "animation.mariposoco.briga",
+        "animation.mariposoco.dor",
+        "animation.mariposoco.ataque",
+        "animation.mariposoco.ataque_investida"
+      ],
+      "modelos": {
+        "blockbench": {
+          "arquivo": "Mariposoco_V6.bbmodel",
+          "sha256": "b2d2a728fd25ce402c1852da86c969881feb37fa73440f49f3db790a0f44ac8a",
+          "bytes": 447274
+        },
+        "glb": {
+          "arquivo": "Mariposoco_V6.glb",
+          "sha256": "f6d279372def6de2bab677eff42242406716b636ed31ef575b563bcca96cb891",
+          "bytes": 241324
+        }
+      },
+      "recursos": {
+        "geometria": {
+          "arquivo": "recursos/mariposoco.geo.json",
+          "sha256": "d07cbe7a63c08f62b2d12db7604239e0c2fd2ef763716766c698aa0d92245130",
+          "bytes": 48266,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/models/entity/mariposoco.geo.json"
+        },
+        "animacoes": {
+          "arquivo": "recursos/mariposoco.animation.json",
+          "sha256": "41c11de207b3276c628ecb62fab7baa4a7fccea8829f7ea4a18d3ebbea367f1b",
+          "bytes": 55826,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/animations/entity/mariposoco.animation.json"
+        },
+        "textura": {
+          "arquivo": "recursos/mariposoco.png",
+          "sha256": "3a0abc87b054a01f5b8789168c9b96df672d6d9180f900fb424060e19e6cb588",
+          "bytes": 9430,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/mariposoco.png"
+        },
+        "mascara": {
+          "arquivo": "recursos/mariposoco_glowmask.png",
+          "sha256": "06ab142c3bad172a564f50931dd667c07af918ed7298107b0c41f79cd761cc8f",
+          "bytes": 143,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/mariposoco_glowmask.png"
+        }
+      }
+    },
+    {
+      "numero": "019",
+      "nome": "Renacocó",
+      "id": "renacoco",
+      "versao": "V7.1",
+      "origem": "Galetocraft_Renacoco_V7_1_MC1.21.11.zip",
+      "identificador_geometria": "geometry.renacoco",
+      "ossos": 27,
+      "pecas": 84,
+      "textura_px": [
+        128,
+        128
+      ],
+      "clipes": [
+        "animation.renacoco.idle",
+        "animation.renacoco.walk",
+        "animation.renacoco.corrida",
+        "animation.renacoco.briga",
+        "animation.renacoco.dor",
+        "animation.renacoco.ataque",
+        "animation.renacoco.ataque_investida",
+        "animation.renacoco.cura",
+        "animation.renacoco.apresentacao"
+      ],
+      "modelos": {
+        "blockbench": {
+          "arquivo": "Renacoco_V7_1.bbmodel",
+          "sha256": "5d8d41354228149f55b281803796a51adcf718e737a516a27205d12fb1081741",
+          "bytes": 1884752
+        },
+        "glb": {
+          "arquivo": "Renacoco_V7_1.glb",
+          "sha256": "e7530dfcada20c7fd8715766148125f65b9d27395317cbd9b35bc41c21bd38d2",
+          "bytes": 334084
+        }
+      },
+      "recursos": {
+        "geometria": {
+          "arquivo": "recursos/renacoco.geo.json",
+          "sha256": "8cccfada04cddbf6536d99cf50a508b2106fa5c004996deb69a6a236d9bdeb08",
+          "bytes": 30712,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/models/entity/renacoco.geo.json"
+        },
+        "animacoes": {
+          "arquivo": "recursos/renacoco.animation.json",
+          "sha256": "6cad1eee789dcd1c06c2dab3504b4c9e5b0202aa7b0e3d17717dfd0ece914dcc",
+          "bytes": 323322,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/animations/entity/renacoco.animation.json"
+        },
+        "textura": {
+          "arquivo": "recursos/renacoco.png",
+          "sha256": "6a4eae1441121bd2af46c034cad229a9c0424788133f9b091d46454b1de5b9e2",
+          "bytes": 8292,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/renacoco.png"
+        },
+        "mascara": {
+          "arquivo": "recursos/renacoco_glowmask.png",
+          "sha256": "e1cabc0d8e1e6da0ae3da0f7505ad25fa945baae636baeb0bd3465bf7c5a60dc",
+          "bytes": 143,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/renacoco_glowmask.png"
+        }
+      }
+    },
+    {
+      "numero": "020",
+      "nome": "Frankocó",
+      "id": "frankoco",
+      "versao": "V6.2",
+      "origem": "Galetocraft_Frankoco_V6_2_MC1.21.11.zip",
+      "identificador_geometria": "geometry.frankoco",
+      "ossos": 18,
+      "pecas": 71,
+      "textura_px": [
+        128,
+        128
+      ],
+      "clipes": [
+        "animation.frankoco.idle",
+        "animation.frankoco.walk",
+        "animation.frankoco.corrida",
+        "animation.frankoco.briga",
+        "animation.frankoco.dor",
+        "animation.frankoco.ataque",
+        "animation.frankoco.ataque_investida",
+        "animation.frankoco.costura_tectonica"
+      ],
+      "modelos": {
+        "blockbench": {
+          "arquivo": "Frankoco_V6_2.bbmodel",
+          "sha256": "71c7dd5e7b248e2ec1b7cefb24fc0731b72df733f3c8cb3662d1495bd139878d",
+          "bytes": 753166
+        },
+        "glb": {
+          "arquivo": "Frankoco_V6_2.glb",
+          "sha256": "3345a03034894051ba897b510a14edc9bb32edfe949f527417dc812f6f94b6a4",
+          "bytes": 202500
+        }
+      },
+      "recursos": {
+        "geometria": {
+          "arquivo": "recursos/frankoco.geo.json",
+          "sha256": "22b72d0657fa795d98901edc43a6e4a3936afa0f98daa6992875bc58f0a00f9a",
+          "bytes": 25370,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/models/entity/frankoco.geo.json"
+        },
+        "animacoes": {
+          "arquivo": "recursos/frankoco.animation.json",
+          "sha256": "1b3f8fc78880995a208e3416d25baa9ca5def0cae855486da7761ff2320d698a",
+          "bytes": 125722,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/animations/entity/frankoco.animation.json"
+        },
+        "textura": {
+          "arquivo": "recursos/frankoco.png",
+          "sha256": "7a6190d6ade6d9e5da641b3b66c5122af18ae4e086176b40937172900295ee44",
+          "bytes": 7290,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/frankoco.png"
+        },
+        "mascara": {
+          "arquivo": "recursos/frankoco_glowmask.png",
+          "sha256": "6b787896c9b4e0250d7839871be032119ef3f0fb52e03d1b713b891670170767",
+          "bytes": 235,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/frankoco_glowmask.png"
+        }
+      }
+    },
+    {
+      "numero": "021",
+      "nome": "Cabacocó",
+      "id": "cabacoco",
+      "versao": "V6.2",
+      "origem": "Galetocraft_Cabacoco_V6_2_MC1.21.11.zip",
+      "identificador_geometria": "geometry.cabacoco",
+      "ossos": 21,
+      "pecas": 112,
+      "textura_px": [
+        128,
+        128
+      ],
+      "clipes": [
+        "animation.cabacoco.idle",
+        "animation.cabacoco.walk",
+        "animation.cabacoco.corrida",
+        "animation.cabacoco.briga",
+        "animation.cabacoco.dor",
+        "animation.cabacoco.ataque",
+        "animation.cabacoco.ataque_investida",
+        "animation.cabacoco.veredito_da_porta_fechada",
+        "animation.cabacoco.apresentacao"
+      ],
+      "modelos": {
+        "blockbench": {
+          "arquivo": "Cabacoco_V6_2.bbmodel",
+          "sha256": "e0ae1a1dbcec563f7be495e4dd4eb7d3de5a045e82ac29e26ee57cb39ff4b0ee",
+          "bytes": 1159997
+        },
+        "glb": {
+          "arquivo": "Cabacoco_V6_2.glb",
+          "sha256": "f6a4bd490d85c969be7763d6089afc43eb504201d16c1e9e56593cc962ff8e14",
+          "bytes": 270912
+        }
+      },
+      "recursos": {
+        "geometria": {
+          "arquivo": "recursos/cabacoco.geo.json",
+          "sha256": "0035150f7d2bd6b0ac692c97da695d0eda39305329fb6ba5972f6833624f90f3",
+          "bytes": 38208,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/models/entity/cabacoco.geo.json"
+        },
+        "animacoes": {
+          "arquivo": "recursos/cabacoco.animation.json",
+          "sha256": "c0516e8603c67d9b78af04af63d1c26a5e7bebdf262c4ecffd2dc29192539e20",
+          "bytes": 197828,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/animations/entity/cabacoco.animation.json"
+        },
+        "textura": {
+          "arquivo": "recursos/cabacoco.png",
+          "sha256": "c796765ce5530c78288e0ae4bff378541911fe02e754a41c6d4c081cbb11c6ef",
+          "bytes": 11266,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/cabacoco.png"
+        },
+        "mascara": {
+          "arquivo": "recursos/cabacoco_glowmask.png",
+          "sha256": "9c1067dea24d9abf2f793ad34c8d75e199885db81800862cd51e52b7bf9ea461",
+          "bytes": 336,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/cabacoco_glowmask.png"
+        }
+      }
+    },
+    {
+      "numero": "022",
+      "nome": "Sirenocó",
+      "id": "sirenoco",
+      "versao": "V7.1",
+      "origem": "Galetocraft_Sirenoco_V7_1_MC1.21.11.zip",
+      "identificador_geometria": "geometry.sirenoco",
+      "ossos": 30,
+      "pecas": 119,
+      "textura_px": [
+        128,
+        128
+      ],
+      "clipes": [
+        "animation.sirenoco.idle",
+        "animation.sirenoco.walk",
+        "animation.sirenoco.corrida",
+        "animation.sirenoco.briga",
+        "animation.sirenoco.dor",
+        "animation.sirenoco.ataque",
+        "animation.sirenoco.ataque_investida",
+        "animation.sirenoco.canto",
+        "animation.sirenoco.apresentacao",
+        "animation.sirenoco.voo"
+      ],
+      "modelos": {
+        "blockbench": {
+          "arquivo": "Sirenoco_V7_1.bbmodel",
+          "sha256": "76d69638750b14f179adb87665ef4950b3bcdae0af15fcca022d089bd7237d16",
+          "bytes": 1998009
+        },
+        "glb": {
+          "arquivo": "Sirenoco_V7_1.glb",
+          "sha256": "529624143c166215b28418ffae53191cb93fe8a8f63cbffac7147e0c83cd601e",
+          "bytes": 387728
+        }
+      },
+      "recursos": {
+        "geometria": {
+          "arquivo": "recursos/sirenoco.geo.json",
+          "sha256": "98250008bc052d9155f14f6c2202800635ffef0e5449dd4d0f2dddf8d4ddb4b1",
+          "bytes": 41964,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/models/entity/sirenoco.geo.json"
+        },
+        "animacoes": {
+          "arquivo": "recursos/sirenoco.animation.json",
+          "sha256": "bda41891fa719b35ba7e94288f168111c6b453e18ac8cd32f21755f8f0a6a61c",
+          "bytes": 343801,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/animations/entity/sirenoco.animation.json"
+        },
+        "textura": {
+          "arquivo": "recursos/sirenoco.png",
+          "sha256": "a603dd819ad1ebbbacb49e776071e4864da65f6a503c3124626d891b75ea3bd9",
+          "bytes": 9800,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/sirenoco.png"
+        },
+        "mascara": {
+          "arquivo": "recursos/sirenoco_glowmask.png",
+          "sha256": "e1cabc0d8e1e6da0ae3da0f7505ad25fa945baae636baeb0bd3465bf7c5a60dc",
+          "bytes": 143,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/sirenoco_glowmask.png"
+        }
+      }
+    },
+    {
+      "numero": "023",
+      "nome": "Quetzalcocó",
+      "id": "quetzalcoco",
+      "versao": "V7.3",
+      "origem": "Galetocraft_Quetzalcoco_V7_3_MC1.21.11.zip",
+      "identificador_geometria": "geometry.quetzalcoco",
+      "ossos": 41,
+      "pecas": 126,
+      "textura_px": [
+        128,
+        128
+      ],
+      "clipes": [
+        "animation.quetzalcoco.idle",
+        "animation.quetzalcoco.walk",
+        "animation.quetzalcoco.corrida",
+        "animation.quetzalcoco.briga",
+        "animation.quetzalcoco.dor",
+        "animation.quetzalcoco.ataque",
+        "animation.quetzalcoco.ataque_investida",
+        "animation.quetzalcoco.voo",
+        "animation.quetzalcoco.apresentacao",
+        "animation.quetzalcoco.tempestade"
+      ],
+      "modelos": {
+        "blockbench": {
+          "arquivo": "Quetzalcoco_V7_3.bbmodel",
+          "sha256": "3fbfcb98c676ccb7188ba67a067bcfd66dadd67ed77571843e882a8e7a722805",
+          "bytes": 2900912
+        },
+        "glb": {
+          "arquivo": "Quetzalcoco_V7_3.glb",
+          "sha256": "6e8bd7cfa39175713bd60c0ad65b0c4867786a0f77c30be83d677706ad755522",
+          "bytes": 537804
+        }
+      },
+      "recursos": {
+        "geometria": {
+          "arquivo": "recursos/quetzalcoco.geo.json",
+          "sha256": "94c27f2d9b6319973da287f1523a063325e2cc0de233d47728484e3547bcbade",
+          "bytes": 44471,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/models/entity/quetzalcoco.geo.json"
+        },
+        "animacoes": {
+          "arquivo": "recursos/quetzalcoco.animation.json",
+          "sha256": "603ed52cd95b8251ae2728920700ea43980303262e2a4bce381ad2e1678c87b6",
+          "bytes": 560163,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/animations/entity/quetzalcoco.animation.json"
+        },
+        "textura": {
+          "arquivo": "recursos/quetzalcoco.png",
+          "sha256": "228f8ac4ccbe033645ed58e89ddd900ff06a3d0fd3d516b6bab81ca39620c510",
+          "bytes": 10178,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/quetzalcoco.png"
+        },
+        "mascara": {
+          "arquivo": "recursos/quetzalcoco_glowmask.png",
+          "sha256": "e1cabc0d8e1e6da0ae3da0f7505ad25fa945baae636baeb0bd3465bf7c5a60dc",
+          "bytes": 143,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/quetzalcoco_glowmask.png"
+        }
+      }
+    },
+    {
+      "numero": "024",
+      "nome": "Wukocó",
+      "id": "wukoco",
+      "versao": "V7.3",
+      "origem": "Galetocraft_Wukoco_V7_3_MC1.21.11.zip",
+      "identificador_geometria": "geometry.wukoco",
+      "ossos": 39,
+      "pecas": 128,
+      "textura_px": [
+        128,
+        128
+      ],
+      "clipes": [
+        "animation.wukoco.idle",
+        "animation.wukoco.solo",
+        "animation.wukoco.walk",
+        "animation.wukoco.corrida",
+        "animation.wukoco.briga",
+        "animation.wukoco.dor",
+        "animation.wukoco.ataque",
+        "animation.wukoco.ataque_investida",
+        "animation.wukoco.voo",
+        "animation.wukoco.apresentacao",
+        "animation.wukoco.bastao",
+        "animation.wukoco.repouso"
+      ],
+      "modelos": {
+        "blockbench": {
+          "arquivo": "Wukoco_V7_3.bbmodel",
+          "sha256": "2ea44f06822b8dba2337c92637106e5183457eb5c39bac1f306a55f6c3c3a474",
+          "bytes": 4565746
+        },
+        "glb": {
+          "arquivo": "Wukoco_V7_3.glb",
+          "sha256": "6ac3ab7c5d6ce9127de12904ec8b4ea2053ff94dda24330f24b5cac9aaaab9d5",
+          "bytes": 711300
+        }
+      },
+      "recursos": {
+        "geometria": {
+          "arquivo": "recursos/wukoco.geo.json",
+          "sha256": "659aa3bbaa64a2c517e6b4ba2b321e02f36a9b9d76cfa3abf2203e2005a45e4e",
+          "bytes": 43000,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/models/entity/wukoco.geo.json"
+        },
+        "animacoes": {
+          "arquivo": "recursos/wukoco.animation.json",
+          "sha256": "975538f8eafaf361d4e311241ac02507f7f75869f4da2622ce9d14d6048a9d9f",
+          "bytes": 873218,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/geckolib/animations/entity/wukoco.animation.json"
+        },
+        "textura": {
+          "arquivo": "recursos/wukoco.png",
+          "sha256": "0708ebc166cd664e16ed442c59912be27cf87710cb61de3cce5eac3abe7d857c",
+          "bytes": 11055,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/wukoco.png"
+        },
+        "mascara": {
+          "arquivo": "recursos/wukoco_glowmask.png",
+          "sha256": "e1cabc0d8e1e6da0ae3da0f7505ad25fa945baae636baeb0bd3465bf7c5a60dc",
+          "bytes": 143,
+          "destino_sugerido": "src/main/resources/assets/galetocraft/textures/entity/wukoco_glowmask.png"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,118 @@
+package br.galetocraft.client.tela;
+
+import br.galetocraft.GaletocraftMod;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.resources.Identifier;
+
+/**
+ * Peças do terreiro (identidade da Rinha, 21/11): tábuas de madeira com pregos, placas de madeira para os botões e
+ * flâmulas de pano. Usadas pela Rinha, pelo Bando e pela escolha do inicial. Texto sempre em tamanho inteiro.
+ */
+final class Terreiro {
+	static final Identifier TABUA = id("tabua"), TABUA_VERMELHA = id("tabua_vermelha"), PLACA = id("placa"),
+			PLACA_SOBRE = id("placa_sobre"), PLACA_OFF = id("placa_off");
+	/** Letra clara sobre madeira, letra ao passar o mouse, letra apagada e o dourado de destaque. */
+	static final int TEXTO = 0xFFFFF0D8, TEXTO_SOBRE = 0xFFFFF4C0, SUAVE = 0xFFE0C8A0, APAGADO = 0xFF8A7058, DOURADO = 0xFFFFC23D;
+	static final int PANO_VERDE = 0xFF2F6B3A, PANO_VERMELHO = 0xFF9E2A22, PANO_DOURADO = 0xFF9A6A14, PANO_MARROM = 0xFF5A3A22;
+	/** Dica do mouse de madeira escura com filete dourado (no lugar da roxa do jogo): sprites tooltip/terreiro_*. */
+	static final Identifier DICA = Identifier.fromNamespaceAndPath(GaletocraftMod.MOD_ID, "terreiro");
+	private Terreiro() {}
+
+	/**
+	 * Pano de plumagem (07/12, a marca visual do mod: o próprio galo): a cor do pano coberta de penas sobrepostas, como
+	 * escamas, cada uma com a borda de baixo mais clara. O desenho fica preso à tela e é discreto para as letras por
+	 * cima continuarem nítidas.
+	 */
+	static void plumagem(GuiGraphics g, int x, int y, int w, int h, int base) {
+		g.fill(x, y, x + w, y + h, base);
+		if (w < 6 || h < 5)
+			return;
+		final int borda = LivroAntigo.misturar(base, 0xFFFFF0D0, 0.22), sombra = LivroAntigo.misturar(base, 0xFF000000, 0.14);
+		// fundo da pena em "U": 8 de largura, 5 de altura, fileiras desencontradas
+		final int[] fundo = { 2, 3, 4, 4, 4, 4, 3, 2 };
+		g.enableScissor(x, y, x + w, y + h);
+		for (int gy = Math.floorDiv(y, 5) * 5 - 5; gy < y + h; gy += 5) {
+			final int desloca = (Math.floorDiv(gy, 5) & 1) * 4;
+			for (int gx = Math.floorDiv(x, 8) * 8 - 8 + desloca; gx < x + w; gx += 8)
+				for (int k = 0; k < fundo.length; k++) {
+					g.fill(gx + k, gy + fundo[k], gx + k + 1, gy + fundo[k] + 1, borda);
+					g.fill(gx + k, gy + fundo[k] - 1, gx + k + 1, gy + fundo[k], sombra);
+				}
+		}
+		g.disableScissor();
+	}
+
+	/**
+	 * Uma pena em pixel art deitada: cálamo fino, vexilo cheio no meio e afinando na ponta, com a haste mais escura e um
+	 * entalhe nas barbas. Começa em (x, y) e cresce para a direita ({@code dir} = 1) ou para a esquerda (−1), caindo
+	 * {@code queda} px até a ponta.
+	 */
+	static void pena(GuiGraphics g, int x, int y, int comp, int queda, int dir, int cor, int haste) {
+		for (int i = 0; i < comp; i++) {
+			final double t = comp == 1 ? 1 : i / (double) (comp - 1);
+			final int px = x + dir * i, cy = y + (int) Math.round(queda * t * t);
+			int cima = t < 0.18 ? 0 : t > 0.9 ? 0 : t > 0.72 ? 1 : 2;
+			final int baixo = t < 0.18 || t > 0.84 ? 0 : 1;
+			if (i % 6 == 4 && cima == 2)
+				cima = 1; // entalhe: as barbas se separam
+			g.fill(px, cy - cima, px + 1, cy + baixo + 1, cor);
+			if (t < 0.86)
+				g.fill(px, cy, px + 1, cy + 1, haste);
+		}
+	}
+
+	private static Identifier id(String nome) {
+		return Identifier.fromNamespaceAndPath(GaletocraftMod.MOD_ID, "rinha/" + nome);
+	}
+
+	static Identifier sprite(String nome) {
+		return id(nome);
+	}
+
+	/** Tábua de madeira com pregos nos cantos (vermelha = pintada, do adversário). */
+	static void tabua(GuiGraphics g, int x, int y, int w, int h, boolean vermelha) {
+		g.fill(x + 2, y + 3, x + w + 2, y + h + 3, 0x70000000);
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, vermelha ? TABUA_VERMELHA : TABUA, x, y, w, h);
+	}
+
+	/** Placa de madeira (botão): normal, acesa (mouse em cima / escolhida) ou apagada. */
+	static void placa(GuiGraphics g, int x, int y, int w, int h, boolean acesa, boolean ativa) {
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, !ativa ? PLACA_OFF : acesa ? PLACA_SOBRE : PLACA, x, y, w, h);
+	}
+
+	/** Botão de placa com o texto centrado. */
+	static void botao(GuiGraphics g, Font font, int x, int y, int w, int h, String txt, boolean sobre, boolean ativo) {
+		placa(g, x, y, w, h, sobre, ativo);
+		g.drawCenteredString(font, txt, x + w / 2, y + (h - 8) / 2, !ativo ? APAGADO : sobre ? TEXTO_SOBRE : TEXTO);
+	}
+
+	/** Flâmula de pano com o texto em letra inteira. */
+	static void flamula(GuiGraphics g, Font font, int x, int y, int w, int h, int cor, String txt) {
+		final int escura = LivroAntigo.misturar(cor, 0xFF000000, 0.4);
+		plumagem(g, x, y, w, h, cor);
+		g.fill(x, y, x + w, y + 1, LivroAntigo.misturar(cor, 0xFFFFFFFF, 0.25));
+		g.fill(x, y + h - 1, x + w, y + h, escura);
+		g.fill(x, y, x + 1, y + h, escura);
+		g.fill(x + w - 1, y, x + w, y + h, escura);
+		g.drawString(font, txt, x + 5, y + (h - 8) / 2, 0xFFFFF0D8, true);
+	}
+
+	/** Faixa de pano larga para o título de uma tela, com asas de penas douradas dos dois lados. */
+	static void faixaTitulo(GuiGraphics g, Font font, int cx, int y, String txt, int cor) {
+		final int w = font.width(txt) + 24, h = 16, x = cx - w / 2;
+		final int escura = LivroAntigo.misturar(cor, 0xFF000000, 0.4);
+		// asas de penas douradas nos dois lados (07/12): três penas em leque, a de cima mais longa
+		final int[][] asa = { { 22, 3, 2 }, { 18, 5, 7 }, { 13, 6, 12 } }; // comprimento, queda, altura
+		final int[] cores = { 0xFFFFC23D, 0xFFE8A630, LivroAntigo.misturar(cor, 0xFFFFC23D, 0.35) };
+		for (int k = asa.length - 1; k >= 0; k--) {
+			pena(g, x + 3, y + asa[k][2], asa[k][0], asa[k][1], -1, cores[k], 0xFF7A4E10);
+			pena(g, x + w - 4, y + asa[k][2], asa[k][0], asa[k][1], 1, cores[k], 0xFF7A4E10);
+		}
+		plumagem(g, x, y, w, h, cor);
+		g.fill(x, y, x + w, y + 1, LivroAntigo.misturar(cor, 0xFFFFFFFF, 0.25));
+		g.fill(x, y + h - 1, x + w, y + h, escura);
+		g.drawString(font, txt, cx - font.width(txt) / 2, y + 4, 0xFFFFF0D8, true);
+	}
+}

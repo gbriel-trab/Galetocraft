@@ -1,0 +1,36 @@
+{
+ "id": "castoroco",
+ "molde": "cocorvolt (só ferramenta; partes do zero)",
+ "raridade": "comum",
+ "blocos": 1.34,
+ "altura_u": 32.0,
+ "ficha": "C:/Users/rafae/Desktop/GALETOCRAFT/modelos/referencias/017_castoroco_ficha_galetario.png",
+ "recortes": {
+  "frente": [
+   560,
+   155,
+   770,
+   400
+  ],
+  "perfil": [
+   760,
+   155,
+   985,
+   400
+  ],
+  "costas": [
+   1020,
+   155,
+   1230,
+   400
+  ],
+  "34": [
+   0,
+   150,
+   575,
+   915
+  ]
+ },
+ "nota": "recortes da ficha em px: frente, perfil, costas, 34 (x0,y0,x1,y1)",
+ "fora": "^(cabeca|head|asa|wing|braco|arm_(left|right)|ombro|manga|coxa|perna|thigh|leg|cauda|tail|cipo|gola)"
+}

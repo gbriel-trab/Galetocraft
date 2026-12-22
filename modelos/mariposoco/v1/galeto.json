@@ -1,0 +1,35 @@
+{
+ "id": "mariposoco",
+ "molde": "cocorvolt",
+ "raridade": "raro",
+ "blocos": 1.65,
+ "altura_u": 38.0,
+ "ficha": "C:/Users/rafae/Desktop/GALETOCRAFT/modelos/referencias/018_mariposoco_ficha_galetario.png",
+ "recortes": {
+  "frente": [
+   555,
+   145,
+   760,
+   415
+  ],
+  "perfil": [
+   775,
+   140,
+   985,
+   415
+  ],
+  "costas": [
+   1022,
+   145,
+   1215,
+   415
+  ],
+  "34": [
+   15,
+   115,
+   565,
+   930
+  ]
+ },
+ "nota_altura": "1,65 bloco provisório (sem entrada em dimensoes.py): ~39 u até a ponta das antenas, texel ≤ 1,5"
+}

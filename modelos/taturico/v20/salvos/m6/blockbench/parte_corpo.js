@@ -1,0 +1,49 @@
+// Taturico #007 v20 — TRONCO: a CARAPAÇA (forma dominante) em blocos que sobem e afinam (Snorlax, estilo §13b), o
+// CAPUZ (a placa da frente, que cobre a nuca e faz a moldura do rosto) e a barriga de penas marrons por baixo.
+// ESCALA (lei 1): 1,2 bloco × 16 × 1,25 = 24 u do chão ao alto da crista. Medidas da ficha (px/u 8,7):
+//   frente: meia largura 5,1 (y 19) · 7,4 (y 17) · 8,8 (y 14,4) · 9,7 (y 12) · 10 (y 9,6); o casco desce a y ~6 nos lados;
+//   perfil: o casco vai de z −8 (capuz, y 18) a z +12 (costas); a cabeça sai 3 u à frente do capuz; topo do domo y ~22.
+// z negativo = frente; x positivo = lado esquerdo do bicho.
+window.PARTE_corpo = function () {
+  const { G } = PC, { C, R } = V;
+  G("taturico", null, [0, 0, 0]);
+  G("corpo", "taturico", [0, 8, 0]);
+  // m3 (dono 05/12: "ainda dá para aprimorar todos, principalmente o taturico"; perfil m2: a cabeça ficava enterrada no
+  // capuz-caixa, o olho sumia, e o casco lia caixote listrado): 5 degraus que fecham em largura E em comprimento como o
+  // oval da ficha (grade do PERFIL em u: costas z 12,5 em y 10, 9,5 em y 16, 7 em y 18, 3 em y 20; frente do alto
+  // z −6,5 em y 18, −1 em y 20; FRENTE: meia largura 10 / 8,8 (y 14,4) / 7,4 (y 17) / 5,1 (y 19)). Sem caixa de capuz:
+  // o degrau 3 avança até z −9 e cobre a nuca (o capuz), e a cabeça sai 7 u à frente do casco. A beira do capuz, as
+  // faixas e a luz são pintadas (V.casco); zf = a frente do degrau, onde a beira do capuz passa de perfil
+  const casco = (degrau, zf) => (f, x, y, z) => V.casco(x, y, z, f, degrau, zf);
+  // m5 (dono 05/12: "O taturico ainda não está legal, pode melhorar bastante"): os 5 andares finos até um pináculo
+  // liam PAGODE. m6 (crítico m5, 5/10: "baú listrado", ombros quadrados; a elipse da ficha passa por ±9 em y 15, ±6,5
+  // em y 18, ±3 em y 20): base ±10 (y 5–15) + miolo ±5 (y 15–18, z −10…9: o capuz da nuca) + 2 ENCOSTAS 6 × 3 × 19
+  // giradas ±35° em z (a face de cima vai de (±10, 15) a (±5, 18,4); a quina de baixo fica dentro da base) + cume ±4
+  // (y 18–20). Encosta girada: o pintor recebe o x, y de antes do giro; gz devolve o do mundo (luz e faixas contínuas)
+  C("corpo", [-10, 5, -6], [20, 10, 17], casco(true, -6), { nome: "casco_base" });
+  C("corpo", [-5, 15, -10], [10, 3, 19], casco(true, -10), { nome: "casco_miolo" });
+  const gz = (phi, px, py) => {
+    const c = Math.cos(phi * Math.PI / 180), s = Math.sin(phi * Math.PI / 180);
+    return (x, y) => [px + (x - px) * c - (y - py) * s, py + (x - px) * s + (y - py) * c];
+  };
+  for (const sx of [-1, 1]) {
+    const phi = -sx * 35, g = gz(phi, sx * 10, 15);
+    C("corpo", [sx < 0 ? -10 : 4, 12, -10], [6, 3, 19], (f, x, y, z) => { const [X, Y] = g(x, y); return V.casco(X, Y, z, f, true, -10); },
+      { nome: `casco_encosta_${sx < 0 ? "d" : "e"}`, rot: R(0, 0, phi), pivo: [sx * 10, 15, -0.5] });
+  }
+  C("corpo", [-4, 18, -4], [8, 2, 10], casco(true, null), { nome: "casco_cume" });
+  // barriga (y 4–7): penas marrons escuras debaixo do casco, entre as pernas (ficha FRENTE e PERFIL); o alto entra no casco
+  C("corpo", [-7, 4, -5], [14, 3, 15], (f, x, y, z) => {
+    if (f === "up") return ["tmarrom", 3];
+    // franja de penas: a fileira de baixo em pontas de 2 tx (1 tom mais clara na ponta)
+    if (y < 5 && Math.floor((f === "north" || f === "south" ? x : z) + 20) % 3 === 0) return ["tmarrom", 3, "liso"];
+    return ["tmarrom", f === "down" ? 3.2 : 2.4];
+  }, { nome: "barriga" });
+  // e4: a franja de penas marrons da barriga, de frente entre as pernas (ficha FRENTE): plano serrilhado em z −5,1
+  C("corpo", [-6, 3, -5.1], [12, 2, 0], (f, x, y) => {
+    const k = Math.floor(x + 6) % 3, j = Math.floor(5 - y);
+    if (j === 0) return ["tmarrom", 2.4];
+    return k === 2 ? null : ["tmarrom", k === 1 ? 2 : 3];   // e6: 2 linhas (com 3 a beira lia dentes)
+  }, { nome: "barriga_franja" });
+  return "corpo ok";
+};

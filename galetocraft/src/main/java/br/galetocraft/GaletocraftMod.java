@@ -2,6 +2,10 @@ package br.galetocraft;
 
 import br.galetocraft.registro.ModEntidades;
 import br.galetocraft.registro.ModItens;
+import br.galetocraft.spawn.HabitatGaletos;
+import br.galetocraft.captura.EventosTreinador;
+import br.galetocraft.rinha.GerenciadorRinhas;
+import br.galetocraft.dados.DadosGaletocraft;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.minecraft.resources.Identifier;
@@ -22,6 +26,20 @@ public class GaletocraftMod implements ModInitializer {
 	public void onInitialize() {
 		ModEntidades.registrar();
 		ModItens.registrar();
+
+		// dados do banco vigente (espécies, golpes, regras) e surgimento natural pelo habitat
+		DadosGaletocraft.get();
+		HabitatGaletos.registrar(ModEntidades.GALOS);
+
+		// Pena de Captura, equipe do treinador e /galetos
+		EventosTreinador.registrar();
+
+		// Rinha: arremessar o galeto (tecla R) num selvagem abre o combate por turnos
+		GerenciadorRinhas.registrar();
+		// Mestres Elementais: surgem pelo habitat e ensinam golpes em treino
+		br.galetocraft.mestre.Mestres.registrar();
+		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS_AND_UTILITIES)
+				.register(entradas -> entradas.accept(ModItens.PENA_CAPTURA));
 
 		// os ovos dos galos aparecem na aba de ovos geradores do modo criativo
 		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.SPAWN_EGGS)

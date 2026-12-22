@@ -1,0 +1,5 @@
+prancha C:\Users\rafae\Desktop\GALETOCRAFT\modelos\taturico\v20\revisao\m11_prancha.png (1100x500)
+altura 23.8 u · 1.20 blocos no jogo · 1.24 texel por pixel do jogo
+pintura (só informa): tira de mesma cor 2.4 px (Cobblemon 2,3; até 5,5) · cores por face 6.4 (5,1) · pixel isolado 6.3 % (8) · quase preto 0.2 % (0,1; aves pretas até 6)
+PORTÕES: 14 PASSA · 1 ATENÇÃO · 0 REPROVA
+ATENÇÃO em: planos ÷ peças da cabeça

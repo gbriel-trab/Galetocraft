@@ -2,6 +2,10 @@ package br.galetocraft.entidade;
 
 import java.util.EnumSet;
 
+import br.galetocraft.dados.Animacoes;
+import br.galetocraft.dados.DadosGaletocraft;
+import br.galetocraft.dados.Especie;
+import br.galetocraft.galo.Individuo;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -9,8 +13,11 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
@@ -25,65 +32,88 @@ import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animatable.manager.AnimatableManager;
 import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.object.PlayState;
 import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.animation.object.LoopType;
+import software.bernie.geckolib.animation.object.PlayState;
 import software.bernie.geckolib.animation.state.AnimationTest;
 import software.bernie.geckolib.constant.DataTickets;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 /**
- * Galo do Galetocraft: serve para todas as espécies. O id da espécie vem do tipo da entidade (galetocraft:&lt;id&gt;) e
- * escolhe o modelo, a textura e as animações "animation.&lt;id&gt;.&lt;nome&gt;" de
- * geckolib/animations/entity/&lt;id&gt;.animation.json (geradas por ferramentas/animacao/gerar.py).
+ * Um galeto: serve para todas as espécies. O id vem do tipo da entidade (galetocraft:&lt;id&gt;) e escolhe o modelo, a
+ * textura e as animações "animation.&lt;id&gt;.&lt;clipe&gt;".
  * <p>
- * Neutro: passeia, olha os jogadores, dorme à noite e revida quando é atacado.
+ * Comportamento: neutro; passeia, olha os jogadores, dorme à noite, revida quando é atacado. As espécies com o clipe
+ * "voo" também dão voos curtos.
+ * <p>
+ * Cada galo é um {@link Individuo} (nível, sexo, Sangue) da espécie do banco vigente ({@link DadosGaletocraft}).
+ * Os dados dele (status, Sangue, golpes) só aparecem para o treinador depois de capturado, na tela da Equipe.
  *
- * <h2>Animação (no estilo do Cobblemon; ver docs/animacao/ESTUDO_ANIMACAO_COBBLEMON.md)</h2>
- * Três controladores, na ordem em que o GeckoLib os aplica:
+ * <h2>Animação</h2>
+ * Os clipes aprovados ficam intactos em geckolib/animations/entity/&lt;id&gt;.animation.json; os complementos (dormir,
+ * piscar, desmaio, manias...) em &lt;id&gt;_vida.animation.json. Quatro controladores, na ordem em que o GeckoLib os aplica:
  * <ol>
- *   <li><b>movimento</b>: a "pose" do momento, em laço: ground_idle, ground_walk, ground_run, battle_idle ou sleep.
- *       O andar e o correr tocam na velocidade certa para o pé não patinar: a animação foi feita para a velocidade
- *       de passeio/perseguição desta espécie, e aqui ela acelera ou desacelera conforme a velocidade de verdade.
- *       Parado, de vez em quando dispara uma mania (quirk) no controlador de ação, como o Cobblemon faz.</li>
- *   <li><b>piscar</b>: blink a cada 2 a 8 s (às vezes piscada dupla), nunca dormindo nem desmaiado.</li>
- *   <li><b>acao</b> (ADITIVO: soma por cima do que o movimento estiver fazendo, então o galo continua respirando ou
- *       andando por baixo do golpe): cry, physical, special, status, recoil, faint e as manias. Disparado pelo
- *       servidor ({@link #triggerAnim}) e sincronizado com quem está vendo.</li>
+ *   <li><b>movimento</b>: a pose do momento, em laço: idle, walk, corrida, briga, dormir (ou repouso) e voo. O andar e o
+ *       correr tocam na velocidade do chão, para o pé não patinar ({@link Animacoes.Ficha#andar}).</li>
+ *   <li><b>piscar</b>: a cada 2 a 8 s, nunca dormindo nem desmaiado.</li>
+ *   <li><b>acao</b>: os clipes aprovados que ocupam o corpo inteiro (dor, ataque, ataque_investida, apresentacao e os
+ *       próprios da espécie: canto, cura, tempestade, bastao...). Substituem o movimento enquanto tocam.</li>
+ *   <li><b>vida</b> (ADITIVO: soma por cima do que estiver tocando): canto curto, exibição, desmaio, manias e as versões
+ *       somadas da dor e do ataque, para o galo continuar andando enquanto apanha ou bate.</li>
  * </ol>
- * O olhar (cabeça e pescoço seguindo o alvo) é somado depois de tudo, no renderer.
+ * O olhar (cabeça e pescoço seguindo o alvo) é somado depois de tudo, no desenho (GaloRenderer).
  */
 public class GaloEntity extends PathfinderMob implements GeoEntity {
-	/** Nome do controlador de ações e das animações que ele dispara. */
-	public static final String ACAO = "acao";
-	public static final String GRITO = "grito", FISICO = "fisico", ESPECIAL = "especial", STATUS = "status",
-			DANO = "dano", DESMAIO = "desmaio", CISCAR = "ciscar", SACUDIR = "sacudir", OLHAR = "olhar";
-	private static final String[] MANIAS = {CISCAR, SACUDIR, OLHAR};
+	private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
+	private Individuo individuo;
+	/** Está numa Rinha agora (parado, invulnerável, não pode ser capturado no mundo). */
+	private boolean emRinha;
+	/** Galeto de um treinador posto em campo na Rinha: só existe durante o combate e nunca é salvo no mundo. */
+	private boolean doTreinador;
 
-	/** Modificadores de velocidade dos objetivos (passear e perseguir): o gerador de animação usa os mesmos. */
+	/** Pose do momento, sincronizada: {@link #NORMAL}, {@link #DORMINDO}, {@link #VOANDO} ou {@link #DESMAIADO}. */
+	private static final EntityDataAccessor<Byte> SITUACAO = SynchedEntityData.defineId(GaloEntity.class, EntityDataSerializers.BYTE);
+	private static final byte NORMAL = 0, DORMINDO = 1, VOANDO = 2, DESMAIADO = 3;
+
+	/** Modificadores de velocidade dos objetivos: o passeio de cada espécie sai de {@link #modPasseio()}. */
 	public static final double MOD_PASSEIO = 0.8, MOD_PERSEGUIR = 1.2;
 	/**
 	 * Velocidade real no chão, em blocos/s, para um mob com velocidade s = atributo × modificador: v = K · s².
 	 * (Mob.setSpeed também põe zza = s; o LivingEntity acelera s·zza·0,98 por tick com atrito 0,6·0,91.)
 	 */
 	public static final double K_VELOCIDADE = 20 * 0.98 / (1 - 0.6 * 0.91);
-	/** A queda do desmaio (faint, 2 s) precisa de tempo na tela: a morte dura 40 ticks em vez de 20. */
+	/** Quanto o andar e o correr podem acelerar além do ritmo do clipe: acima disso as pernas viram um borrão. */
+	private static final double ANDAR_MAX = 1.9, CORRER_MAX = 2.4;
+	/** A queda do desmaio (2 s) precisa de tempo na tela: a morte dura 40 ticks em vez de 20. */
 	private static final int TICKS_DESMAIO = 40;
 
-	private static final EntityDataAccessor<Boolean> DORMINDO = SynchedEntityData.defineId(GaloEntity.class, EntityDataSerializers.BOOLEAN);
+	// servidor: qual ação está tocando, para uma reação menor não cortar uma maior (o canto não corta o golpe)
+	private int acaoAte, prioridadeAcao;
+	/** Servidor: tick em que a cura do Renacocó faz efeito (0 = nenhuma). */
+	private int curaEm;
+	// cliente: relógios do piscar, das manias e da nuvem do Wukocó (em ticks de idade do animável)
+	private double proximoPiscar = -1, proximaMania = -1, paradoDesde = -1;
 
-	private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
-
-	// servidor: qual ação está tocando, para uma reação menor não cortar uma maior (o dano não corta o desmaio etc.)
-	private int acaoAte, prioridadeAcao, ataques;
-	// cliente: relógios do piscar e das manias (em ticks de idade do animável)
-	private double proximoPiscar = -1, proximaMania = -1;
+	/** O cliente também precisa saber que o galeto está numa Rinha, para trocar a parada pela "briga". */
+	private static final EntityDataAccessor<Boolean> EM_RINHA = SynchedEntityData.defineId(GaloEntity.class, EntityDataSerializers.BOOLEAN);
 
 	public GaloEntity(EntityType<? extends GaloEntity> tipo, Level mundo) {
 		super(tipo, mundo);
+	}
+
+	@Override
+	protected void defineSynchedData(SynchedEntityData.Builder dados) {
+		super.defineSynchedData(dados);
+		dados.define(EM_RINHA, false);
+		dados.define(SITUACAO, NORMAL);
 	}
 
 	public static AttributeSupplier.Builder criarAtributos(double vida, double velocidade, double dano) {
@@ -94,23 +124,119 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 				.add(Attributes.FOLLOW_RANGE, 24.0);
 	}
 
-	/** Id da espécie (o caminho do id do tipo). */
+	/** Id da espécie (o caminho do id do tipo: "esporoco", "cocorak"...). */
 	public String especie() {
 		return BuiltInRegistries.ENTITY_TYPE.getKey(getType()).getPath();
 	}
 
-	@Override
-	protected void defineSynchedData(SynchedEntityData.Builder dados) {
-		super.defineSynchedData(dados);
-		dados.define(DORMINDO, false);
+	/** Ficha da espécie no banco vigente (null só se faltar a espécie nos dados exportados). */
+	public Especie dadosEspecie() {
+		return DadosGaletocraft.get().especie(especie());
+	}
+
+	/** Nível, sexo e Sangue deste galo (sorteados na primeira vez, depois lidos do mundo salvo). */
+	public Individuo individuo() {
+		if (individuo == null)
+			individuo = level() instanceof ServerLevelAccessor servidor && dadosEspecie() != null
+					? Individuo.novo(dadosEspecie(), getRandom(), nivelPeloTreinadorProximo(servidor))
+					: Individuo.selvagem(dadosEspecie(), getRandom());
+		return individuo;
+	}
+
+	public boolean emRinha() {
+		return emRinha || entityData.get(EM_RINHA);
+	}
+
+	public boolean doTreinador() {
+		return doTreinador;
+	}
+
+	/** Os clipes de animação da espécie. */
+	public Animacoes.Ficha clipes() {
+		return Animacoes.de(especie());
 	}
 
 	public boolean isDormindo() {
-		return this.entityData.get(DORMINDO);
+		return entityData.get(SITUACAO) == DORMINDO;
 	}
 
+	public boolean isVoando() {
+		return entityData.get(SITUACAO) == VOANDO;
+	}
+
+	public boolean isDesmaiado() {
+		return entityData.get(SITUACAO) == DESMAIADO;
+	}
+
+	private void situacao(byte nova) {
+		entityData.set(SITUACAO, nova);
+	}
+
+	/** Dorme ou acorda agora (o objetivo de dormir faz isso sozinho à noite). */
 	public void setDormindo(boolean dormindo) {
-		this.entityData.set(DORMINDO, dormindo);
+		if (dormindo || isDormindo())
+			situacao(dormindo ? DORMINDO : NORMAL);
+	}
+
+	/** Entra ou sai da Rinha: fica parado e invulnerável enquanto durar. */
+	public void definirEmRinha(boolean valor) {
+		this.emRinha = valor;
+		entityData.set(EM_RINHA, valor);
+		situacao(NORMAL);
+		setNoAi(valor);
+		setInvulnerable(valor);
+		getNavigation().stop();
+	}
+
+	/** Usa o indivíduo de um galeto da equipe (é uma cópia temporária para a Rinha). */
+	public void tornarDoTreinador(Individuo ind) {
+		this.individuo = ind;
+		this.doTreinador = true;
+	}
+
+	/** Selvagem = não pertence a treinador nenhum. */
+	public boolean selvagem() {
+		return !doTreinador;
+	}
+
+	@Override
+	public boolean shouldBeSaved() {
+		return !doTreinador && super.shouldBeSaved();
+	}
+
+	@Override
+	public SpawnGroupData finalizeSpawn(ServerLevelAccessor mundo, DifficultyInstance dificuldade,
+			EntitySpawnReason motivo, SpawnGroupData dados) {
+		if (individuo == null && dadosEspecie() != null)
+			individuo = Individuo.novo(dadosEspecie(), getRandom(), nivelPeloTreinadorProximo(mundo));
+		return super.finalizeSpawn(mundo, dificuldade, motivo, dados);
+	}
+
+	/**
+	 * Selvagens nascem perto do nível de quem está por perto (equilíbrio 21/11): de 3 abaixo a 1 acima do galeto mais
+	 * forte da equipe do jogador mais próximo (até 96 blocos). Sem ninguém por perto: nível 1 a 5.
+	 */
+	private int nivelPeloTreinadorProximo(ServerLevelAccessor mundo) {
+		final Player p = mundo.getNearestPlayer(this, 96);
+		int maior = 0;
+		if (p != null)
+			for (br.galetocraft.captura.EquipeTreinador.Guardado g : br.galetocraft.captura.EquipeTreinador.de(p).equipe())
+				maior = Math.max(maior, g.individuo().nivel());
+		if (maior <= 0)
+			return 1 + getRandom().nextInt(5);
+		return Math.max(1, Math.min(100, maior - 3 + getRandom().nextInt(5)));
+	}
+
+	@Override
+	protected void addAdditionalSaveData(ValueOutput saida) {
+		super.addAdditionalSaveData(saida);
+		individuo().salvar(saida.child("galeto"));
+	}
+
+	@Override
+	protected void readAdditionalSaveData(ValueInput entrada) {
+		super.readAdditionalSaveData(entrada);
+		entrada.child("galeto").map(Individuo::ler).ifPresent(ind -> this.individuo = ind);
 	}
 
 	@Override
@@ -118,10 +244,24 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		this.goalSelector.addGoal(0, new FloatGoal(this));
 		this.goalSelector.addGoal(1, new MeleeAttackGoal(this, MOD_PERSEGUIR, false));
 		this.goalSelector.addGoal(2, new DormirGoal(this));
-		this.goalSelector.addGoal(3, new WaterAvoidingRandomStrollGoal(this, MOD_PASSEIO));
-		this.goalSelector.addGoal(4, new LookAtPlayerGoal(this, Player.class, 8.0f));
-		this.goalSelector.addGoal(5, new RandomLookAroundGoal(this));
+		if (clipes().tem("voo"))
+			this.goalSelector.addGoal(3, new VoarGoal(this));
+		this.goalSelector.addGoal(4, new WaterAvoidingRandomStrollGoal(this, modPasseio()));
+		this.goalSelector.addGoal(5, new LookAtPlayerGoal(this, Player.class, 8.0f));
+		this.goalSelector.addGoal(6, new RandomLookAroundGoal(this));
 		this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
+	}
+
+	/**
+	 * O passeio de cada espécie é calmo o bastante para as pernas acompanharem o chão: a velocidade em que o "walk"
+	 * precisa tocar no máximo a {@link #ANDAR_MAX}× (menos 10% de folga). Nunca passa de {@link #MOD_PASSEIO}.
+	 */
+	private double modPasseio() {
+		final double natural = clipes().andar();
+		final double atributo = getAttributeValue(Attributes.MOVEMENT_SPEED);
+		if (natural <= 0 || atributo <= 0)
+			return MOD_PASSEIO;
+		return Math.clamp(Math.sqrt(natural * ANDAR_MAX * 0.9 / K_VELOCIDADE) / atributo, 0.4, MOD_PASSEIO);
 	}
 
 	// ---- sons (por enquanto, os da galinha) ----
@@ -141,37 +281,70 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	}
 
 	// ---- ações disparadas pelo servidor ----
+	/** Controlador dos clipes de corpo inteiro e controlador dos complementos aditivos. */
+	public static final String CONTROLADOR_ACAO = "acao", CONTROLADOR_VIDA = "vida";
+	/** Tranco de dor ao apanhar (1,25 s), golpe parado (1,25 s; o corte cai em ~0,55 s) e investida da Rinha (corte em 1,0 s). */
+	public static final String ACAO_DOR = "dor", ACAO_ATAQUE = "ataque", ACAO_INVESTIDA = "ataque_investida";
+	/** Entrada em cena e clipes próprios de algumas espécies (ver {@link Animacoes}). */
+	public static final String APRESENTACAO = "apresentacao", CANTO = "canto", CURA = "cura", TEMPESTADE = "tempestade",
+			BASTAO = "bastao", PROTECAO = "protecao";
+	/** Complementos aditivos, que toda espécie tem. */
+	public static final String CANTAR = "cantar", EXIBIR = "exibir", DESMAIO = "desmaio", DOR_SOMADA = "dor_somado",
+			ATAQUE_SOMADO = "ataque_somado";
+	private static final String[] MANIAS = {"ciscar", "sacudir", "olhar"};
+	/** Clipes do controlador de ação (os que a espécie tiver) e do controlador aditivo. */
+	private static final String[] CLIPES_ACAO = {ACAO_DOR, ACAO_ATAQUE, ACAO_INVESTIDA, APRESENTACAO, CANTO, CURA, TEMPESTADE, BASTAO,
+			PROTECAO, "costura_tectonica", "veredito_da_porta_fechada"};
+	private static final String[] CLIPES_VIDA = {CANTAR, EXIBIR, DOR_SOMADA, ATAQUE_SOMADO, "ciscar", "sacudir", "olhar"};
+
+	/** Toca um clipe agora, se a espécie tiver (servidor → quem está vendo). Devolve false se ela não tem. */
+	public boolean tocar(String clipe) {
+		if (level().isClientSide() || !clipes().tem(clipe))
+			return false;
+		triggerAnim(java.util.Arrays.asList(CLIPES_ACAO).contains(clipe) ? CONTROLADOR_ACAO : CONTROLADOR_VIDA, clipe);
+		return true;
+	}
 
 	/**
-	 * Dispara uma ação no controlador aditivo, se nenhuma mais importante estiver tocando.
+	 * Toca um clipe se nenhum mais importante estiver tocando.
 	 *
-	 * @param ticks      quanto a animação dura (para saber quando ela acabou)
-	 * @param prioridade desmaio 4 &gt; dano 3 &gt; golpes 2 &gt; canto e status 1
+	 * @param prioridade desmaio 4 &gt; dor 3 &gt; golpes 2 &gt; canto, exibição e afins 1
 	 */
-	protected void acionar(String acao, int ticks, int prioridade) {
-		if (level().isClientSide())
-			return;
-
-		if (this.tickCount < this.acaoAte && prioridade < this.prioridadeAcao)
-			return;
-
-		this.acaoAte = this.tickCount + ticks;
+	private boolean acionar(String clipe, int prioridade) {
+		if (this.tickCount < this.acaoAte && prioridade < this.prioridadeAcao || !tocar(clipe))
+			return false;
+		this.acaoAte = this.tickCount + clipes().ticks(clipe);
 		this.prioridadeAcao = prioridade;
-		triggerAnim(ACAO, acao);
+		return true;
+	}
+
+	/** Parado de verdade (sem empurrão nem passo): só assim um clipe de corpo inteiro não arrasta os pés. */
+	private boolean paradoNoLugar() {
+		return this.walkAnimation.speed() < 0.12f && !isVoando();
+	}
+
+	/** Investida com golpe da espécie (Rinha). */
+	public void investirComGolpe() {
+		tocar(ACAO_INVESTIDA);
+	}
+
+	/** Rinha: cai desmaiado (fica no chão até sair de cena) ou se levanta. */
+	public void desmaiar(boolean caiu) {
+		if (caiu) {
+			stopTriggeredAnim(CONTROLADOR_ACAO, null);
+			situacao(DESMAIADO);
+			tocar(DESMAIO);
+		} else if (isDesmaiado()) {
+			situacao(NORMAL);
+			stopTriggeredAnim(CONTROLADOR_VIDA, DESMAIO);
+		}
 	}
 
 	@Override
 	public boolean doHurtTarget(ServerLevel mundo, Entity alvo) {
 		final boolean acertou = super.doHurtTarget(mundo, alvo);
-
-		// a cada quatro golpes, um especial: variedade na luta (por enquanto o efeito é o mesmo)
-		if (acertou) {
-			if (++this.ataques % 4 == 0)
-				acionar(ESPECIAL, 36, 2);
-			else
-				acionar(FISICO, 22, 2);
-		}
-
+		if (acertou)
+			acionar(paradoNoLugar() ? ACAO_ATAQUE : ATAQUE_SOMADO, 2);
 		return acertou;
 	}
 
@@ -179,135 +352,191 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	public void setTarget(LivingEntity alvo) {
 		final boolean novo = alvo != null && getTarget() == null;
 		super.setTarget(alvo);
-
-		// entrou em combate: exibe-se (status) antes de partir para cima, se nada mais estiver tocando
-		if (novo)
-			acionar(STATUS, 32, 1);
+		// arrumou briga: exibe-se antes de partir para cima, se nada mais estiver tocando
+		if (novo && !level().isClientSide())
+			acionar(EXIBIR, 1);
 	}
 
 	@Override
 	public void playAmbientSound() {
 		super.playAmbientSound();
+		// metade das vezes o som vem com o canto inteiro (só parado, acordado e fora de briga)
+		if (!level().isClientSide() && aToa() && getRandom().nextBoolean() && !acionar(CANTO, 1))
+			acionar(CANTAR, 1);
+	}
 
-		// metade das vezes o som vem com o canto inteiro (só parado, acordado e fora de combate)
-		if (!level().isClientSide() && !isDormindo() && getTarget() == null && getNavigation().isDone() && getRandom().nextBoolean())
-			acionar(GRITO, 40, 1);
+	/** Acordado, parado no chão, sem alvo e fora da Rinha. */
+	private boolean aToa() {
+		return !emRinha() && !isDormindo() && !isDesmaiado() && getTarget() == null && getNavigation().isDone() && paradoNoLugar();
+	}
+
+	@Override
+	protected void customServerAiStep(ServerLevel mundo) {
+		super.customServerAiStep(mundo);
+		if (this.curaEm > 0 && this.tickCount >= this.curaEm) {
+			this.curaEm = 0;
+			heal(getMaxHealth() * 0.2f);
+			mundo.sendParticles(net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER, getX(), getY(0.6), getZ(), 14, 0.5, 0.6, 0.5, 0);
+		}
+		if (this.tickCount % 40 != 0 || !aToa())
+			return;
+		// Renacocó ferido e sossegado: cura-se com a chama (recupera 20% da vida quando ela sobe, a 1,7 s)
+		if (getHealth() < getMaxHealth() && clipes().tem(CURA) && getRandom().nextInt(4) == 0 && acionar(CURA, 1))
+			this.curaEm = this.tickCount + 34;
+		// Quetzalcocó debaixo de tempestade: chama os ventos
+		else if (mundo.isThundering() && clipes().tem(TEMPESTADE) && getRandom().nextInt(6) == 0)
+			acionar(TEMPESTADE, 1);
 	}
 
 	@Override
 	public boolean hurtServer(ServerLevel mundo, DamageSource fonte, float dano) {
 		final boolean feriu = super.hurtServer(mundo, fonte, dano);
-
 		if (feriu) {
 			setDormindo(false);
-
 			if (isAlive())
-				acionar(DANO, 14, 3);
+				acionar(DOR_SOMADA, 3);
 		}
-
 		return feriu;
 	}
 
 	@Override
 	public void die(DamageSource fonte) {
 		super.die(fonte);
-		setDormindo(false);
-		acionar(DESMAIO, TICKS_DESMAIO, 4);
+		if (!level().isClientSide())
+			desmaiar(true);
 	}
 
-	/** Igual ao do LivingEntity, mas com tempo para a animação de desmaio (o renderer não gira o corpo de lado). */
+	/** Igual ao do LivingEntity, mas com tempo para a animação de desmaio (o desenho não gira o corpo de lado). */
 	@Override
 	protected void tickDeath() {
 		++this.deathTime;
-
 		if (this.deathTime >= TICKS_DESMAIO && !level().isClientSide() && !isRemoved()) {
 			level().broadcastEntityEvent(this, (byte) 60);
 			remove(Entity.RemovalReason.KILLED);
 		}
 	}
 
+	/** Voando, a gravidade não puxa (o {@link VoarGoal} dá o movimento). */
+	@Override
+	protected double getDefaultGravity() {
+		return isVoando() ? 0 : super.getDefaultGravity();
+	}
+
 	// ---- GeckoLib ----
+	/** Os laços da espécie, montados uma vez (o que ela não tem cai no mais parecido). */
+	private record Lacos(RawAnimation parado, RawAnimation solo, RawAnimation andando, RawAnimation correndo, RawAnimation briga,
+			RawAnimation dormindo, RawAnimation voando) {}
+
 	@Override
 	public void registerControllers(AnimatableManager.ControllerRegistrar controladores) {
-		final String p = "animation." + especie() + ".";
-		final RawAnimation parado = RawAnimation.begin().thenLoop(p + "ground_idle");
-		final RawAnimation andando = RawAnimation.begin().thenLoop(p + "ground_walk");
-		final RawAnimation correndo = RawAnimation.begin().thenLoop(p + "ground_run");
-		final RawAnimation emGuarda = RawAnimation.begin().thenLoop(p + "battle_idle");
-		final RawAnimation dormindo = RawAnimation.begin().thenLoop(p + "sleep");
+		final Animacoes.Ficha ficha = clipes();
+		final Lacos lacos = new Lacos(laco("idle"), ficha.tem("solo") ? laco("solo") : null, laco("walk"), laco(ficha.tem("corrida") ? "corrida" : "walk"),
+				laco("briga"), laco(ficha.tem("dormir") ? "dormir" : ficha.tem("repouso") ? "repouso" : "idle"),
+				laco(ficha.tem("voo") ? "voo" : "idle"));
 
-		controladores.add(new AnimationController<GaloEntity>("movimento", 6,
-				teste -> movimento(teste, parado, andando, correndo, emGuarda, dormindo)));
+		// 6 ticks de transição entre as poses (o Cobblemon usa 5 a 10)
+		controladores.add(new AnimationController<GaloEntity>("movimento", 6, teste -> movimento(teste, ficha, lacos)));
 
-		controladores.add(new AnimationController<GaloEntity>("piscar", 0, this::piscar)
-				.receiveTriggeredAnimations()
-				.triggerableAnim("piscar", RawAnimation.begin().thenPlay(p + "blink")));
+		if (ficha.tem("piscar"))
+			controladores.add(new AnimationController<GaloEntity>("piscar", 0, this::piscar)
+					.receiveTriggeredAnimations()
+					.triggerableAnim("piscar", umaVez("piscar")));
 
-		controladores.add(new AnimationController<GaloEntity>(ACAO, 0, teste -> PlayState.STOP)
-				.additiveAnimations()
-				.triggerableAnim(GRITO, RawAnimation.begin().thenPlay(p + "cry"))
-				.triggerableAnim(FISICO, RawAnimation.begin().thenPlay(p + "physical"))
-				.triggerableAnim(ESPECIAL, RawAnimation.begin().thenPlay(p + "special"))
-				.triggerableAnim(STATUS, RawAnimation.begin().thenPlay(p + "status"))
-				.triggerableAnim(DANO, RawAnimation.begin().thenPlay(p + "recoil"))
-				.triggerableAnim(DESMAIO, RawAnimation.begin().thenPlayAndHold(p + "faint"))
-				.triggerableAnim(CISCAR, RawAnimation.begin().thenPlay(p + "quirk_ciscar"))
-				.triggerableAnim(SACUDIR, RawAnimation.begin().thenPlay(p + "quirk_sacudir"))
-				.triggerableAnim(OLHAR, RawAnimation.begin().thenPlay(p + "quirk_olhar")));
+		// transição 0 (05/12/2026): com transição > 0 o GeckoLib 5 põe, DEPOIS da ação, um trecho que leva os ossos dela
+		// de volta à pose de modelagem, por cima do movimento (no fim do golpe do Cocórvolt a asa fazia um V por cima do
+		// chapéu e o raio reaparecia apagado). Os clipes já começam e terminam na pose certa.
+		final AnimationController<GaloEntity> acao = new AnimationController<>(CONTROLADOR_ACAO, 0, teste -> PlayState.STOP);
+		for (String clipe : CLIPES_ACAO)
+			if (ficha.tem(clipe))
+				acao.triggerableAnim(clipe, umaVez(clipe));
+		controladores.add(acao);
+
+		final AnimationController<GaloEntity> vida = new AnimationController<GaloEntity>(CONTROLADOR_VIDA, 0, teste -> PlayState.STOP)
+				.additiveAnimations();
+		for (String clipe : CLIPES_VIDA)
+			if (ficha.tem(clipe))
+				vida.triggerableAnim(clipe, umaVez(clipe));
+		if (ficha.tem(DESMAIO))
+			vida.triggerableAnim(DESMAIO, RawAnimation.begin().thenPlayAndHold(nomeClipe(DESMAIO)));
+		controladores.add(vida);
+	}
+
+	private String nomeClipe(String clipe) {
+		return "animation." + especie() + "." + clipe;
+	}
+
+	private RawAnimation laco(String clipe) {
+		return RawAnimation.begin().thenLoop(nomeClipe(clipe));
+	}
+
+	/** Uma vez só, mesmo que o arquivo marque o clipe como laço (a proteção da Esporocó). */
+	private RawAnimation umaVez(String clipe) {
+		return RawAnimation.begin().then(nomeClipe(clipe), LoopType.PLAY_ONCE);
 	}
 
 	/** Escolhe a pose em laço e acerta a velocidade da passada com a velocidade real. */
-	private PlayState movimento(AnimationTest<GaloEntity> teste, RawAnimation parado, RawAnimation andando,
-			RawAnimation correndo, RawAnimation emGuarda, RawAnimation dormindo) {
-		if (isDeadOrDying()) {
-			teste.setControllerSpeed(1);
-			return teste.setAndContinue(parado);
-		}
-
-		if (isDormindo()) {
-			teste.setControllerSpeed(1);
-			return teste.setAndContinue(dormindo);
-		}
+	private PlayState movimento(AnimationTest<GaloEntity> teste, Animacoes.Ficha ficha, Lacos lacos) {
+		teste.setControllerSpeed(1);
+		if (isDeadOrDying() || isDesmaiado())
+			return teste.setAndContinue(lacos.solo() != null ? lacos.solo() : lacos.parado());
+		if (emRinha())
+			return teste.setAndContinue(lacos.briga());
+		if (isDormindo())
+			return teste.setAndContinue(lacos.dormindo());
+		if (isVoando())
+			return teste.setAndContinue(lacos.voando());
 
 		// walkAnimation.speed() = min(distância por tick × 4, 1), já suavizado pelo jogo: × 5 = blocos por segundo
 		final float passada = this.walkAnimation.speed(teste.getDataOrDefault(DataTickets.PARTIAL_TICK, 0f));
-		final double velocidade = passada * 5.0;
-		final double atributo = getAttributeValue(Attributes.MOVEMENT_SPEED);
-		final double vAndar = K_VELOCIDADE * atributo * atributo * MOD_PASSEIO * MOD_PASSEIO;
-		final double vCorrer = K_VELOCIDADE * atributo * atributo * MOD_PERSEGUIR * MOD_PERSEGUIR;
-
 		if (passada < 0.05f) {
-			teste.setControllerSpeed(1);
-
 			if (isAggressive())
-				return teste.setAndContinue(emGuarda);
-
-			mania(teste);
-			return teste.setAndContinue(parado);
+				return teste.setAndContinue(lacos.briga());
+			return teste.setAndContinue(parado(teste, lacos));
 		}
 
 		this.proximaMania = -1;
-		final boolean corre = isAggressive() || velocidade > 0.5 * (vAndar + vCorrer);
-		final double referencia = corre ? vCorrer : vAndar;
-		teste.setControllerSpeed((float) Math.clamp(velocidade / Math.max(referencia, 1e-3), 0.5, 1.8));
-		return teste.setAndContinue(corre ? correndo : andando);
+		this.paradoDesde = -1;
+		final double velocidade = passada * 5.0;
+		final boolean corre = isAggressive();
+		final double natural = corre ? ficha.correr() : ficha.andar();
+		if (natural > 0)
+			teste.setControllerSpeed((float) Math.clamp(velocidade / natural, 0.5, corre ? CORRER_MAX : ANDAR_MAX));
+		return teste.setAndContinue(corre ? lacos.correndo() : lacos.andando());
 	}
 
-	/** Parado e à toa: de 8 a 30 s, uma mania (ciscar, sacudir as penas, olhar em volta), como os quirks do Cobblemon. */
-	private void mania(AnimationTest<GaloEntity> teste) {
+	/** Parado: as manias de vez em quando; o Wukocó fica 4 a 8 s no chão e depois sobe na nuvem. */
+	private RawAnimation parado(AnimationTest<GaloEntity> teste, Lacos lacos) {
 		final double agora = teste.renderState().getAnimatableAge();
+		if (this.paradoDesde < 0 || this.paradoDesde > agora)
+			this.paradoDesde = agora;
+		final boolean noChao = lacos.solo() != null && agora - this.paradoDesde < 80 + (getId() % 5) * 20;
+		mania(teste, agora, noChao);
+		return noChao ? lacos.solo() : lacos.parado();
+	}
 
-		if (this.proximaMania < 0) {
-			this.proximaMania = agora + 160 + getRandom().nextInt(440);
+	/**
+	 * Parado e à toa: de 8 a 30 s, uma mania (ciscar, sacudir as penas, olhar em volta), como os quirks do Cobblemon.
+	 * Quem tem a apresentação aprovada a mostra uma em cada cinco vezes; o Wukocó, ainda no chão, gira o bastão.
+	 */
+	private void mania(AnimationTest<GaloEntity> teste, double agora, boolean noChao) {
+		if (this.proximaMania < 0 || this.proximaMania > agora + 700) {
+			this.proximaMania = agora + (noChao && getRandom().nextInt(3) == 0 ? 30 : 160 + getRandom().nextInt(440));
 			return;
 		}
-
-		final AnimationController<GaloEntity> acao = teste.manager().getAnimationControllers().get(ACAO);
-
-		if (agora >= this.proximaMania && acao != null && !acao.isPlayingTriggeredAnimation()) {
-			teste.manager().tryTriggerAnimation(ACAO, MANIAS[getRandom().nextInt(MANIAS.length)]);
-			this.proximaMania = agora + 160 + getRandom().nextInt(440);
-		}
+		if (agora < this.proximaMania)
+			return;
+		final var controladores = teste.manager().getAnimationControllers();
+		final AnimationController<GaloEntity> acao = controladores.get(CONTROLADOR_ACAO), vida = controladores.get(CONTROLADOR_VIDA);
+		if (acao == null || vida == null || acao.isPlayingTriggeredAnimation() || vida.isPlayingTriggeredAnimation())
+			return;
+		final Animacoes.Ficha ficha = clipes();
+		if (noChao && ficha.tem(BASTAO))
+			teste.manager().tryTriggerAnimation(CONTROLADOR_ACAO, BASTAO);
+		else if (!noChao && ficha.tem(APRESENTACAO) && getRandom().nextInt(5) == 0)
+			teste.manager().tryTriggerAnimation(CONTROLADOR_ACAO, APRESENTACAO);
+		else
+			teste.manager().tryTriggerAnimation(CONTROLADOR_VIDA, MANIAS[getRandom().nextInt(MANIAS.length)]);
+		this.proximaMania = agora + 160 + getRandom().nextInt(440);
 	}
 
 	/** Pisca a cada 2 a 8 s; uma em cada seis vezes, piscada dupla. */
@@ -317,7 +546,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		if (teste.controller().isPlayingTriggeredAnimation() && !teste.controller().hasAnimationFinished())
 			return PlayState.CONTINUE;
 
-		if (this.proximoPiscar < 0 || isDormindo() || isDeadOrDying()) {
+		if (this.proximoPiscar < 0 || this.proximoPiscar > agora + 200 || isDormindo() || isDeadOrDying() || isDesmaiado()) {
 			this.proximoPiscar = agora + 40 + getRandom().nextInt(120);
 			return PlayState.STOP;
 		}
@@ -336,14 +565,17 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	}
 
 	/**
-	 * À noite, parado e sem alvo, o galo dorme (pose sleep): para de andar e de olhar em volta. Acorda de manhã, ao
-	 * levar dano ou quando arruma briga (a perseguição tem prioridade maior e interrompe o sono).
+	 * À noite, parado e sem alvo, o galo dorme: para de andar e de olhar em volta. Acorda de manhã, ao levar dano ou
+	 * quando arruma briga (a perseguição tem prioridade maior e interrompe o sono). Quem é da noite (habitat noturno)
+	 * dorme de dia.
 	 */
 	static class DormirGoal extends Goal {
 		private final GaloEntity galo;
+		private final boolean noturno;
 
 		DormirGoal(GaloEntity galo) {
 			this.galo = galo;
+			this.noturno = br.galetocraft.spawn.HabitatGaletos.noturno(galo.especie());
 			setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK, Goal.Flag.JUMP));
 		}
 
@@ -358,7 +590,9 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		}
 
 		private boolean podeDormir() {
-			return this.galo.level().isDarkOutside() && this.galo.getTarget() == null && this.galo.getLastHurtByMob() == null
+			final Level mundo = this.galo.level();
+			return mundo.dimensionType().hasSkyLight() && (this.noturno ? mundo.isBrightOutside() : mundo.isDarkOutside())
+					&& this.galo.getTarget() == null && this.galo.getLastHurtByMob() == null
 					&& this.galo.onGround() && !this.galo.isInWater();
 		}
 
@@ -371,6 +605,82 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		@Override
 		public void stop() {
 			this.galo.setDormindo(false);
+		}
+	}
+
+	/**
+	 * Voo curto das espécies com o clipe "voo" (Sirenocó, Quetzalcocó e Wukocó na nuvem): sobe 2 a 4 blocos, atravessa
+	 * 8 a 16 blocos e pousa devagar. Só de vez em quando, sem alvo e acordado; não leva dano de queda.
+	 */
+	static class VoarGoal extends Goal {
+		private static final int DURACAO = 160, POUSO = 120;
+		private final GaloEntity galo;
+		private Vec3 destino = Vec3.ZERO;
+		private int ticks;
+
+		VoarGoal(GaloEntity galo) {
+			this.galo = galo;
+			setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK, Goal.Flag.JUMP));
+		}
+
+		@Override
+		public boolean canUse() {
+			if (!this.galo.aToa() || !(this.galo.onGround() || this.galo.isInWater()) || this.galo.tickCount < this.galo.acaoAte
+					|| this.galo.getRandom().nextInt(reducedTickDelay(700)) != 0)
+				return false;
+			final double angulo = this.galo.getRandom().nextDouble() * Math.PI * 2, longe = 8 + this.galo.getRandom().nextInt(9);
+			this.destino = this.galo.position().add(Math.cos(angulo) * longe, 2 + this.galo.getRandom().nextInt(3), Math.sin(angulo) * longe);
+			// precisa de céu livre em cima: não sai voando debaixo de um teto
+			return this.galo.level().noCollision(this.galo, this.galo.getBoundingBox().expandTowards(0, this.destino.y - this.galo.getY(), 0));
+		}
+
+		@Override
+		public boolean canContinueToUse() {
+			return this.galo.isVoando() && this.galo.isAlive() && this.galo.getTarget() == null && this.ticks < DURACAO + POUSO;
+		}
+
+		@Override
+		public boolean requiresUpdateEveryTick() {
+			return true;
+		}
+
+		@Override
+		public void start() {
+			this.ticks = 0;
+			this.galo.getNavigation().stop();
+			this.galo.situacao(VOANDO);
+		}
+
+		@Override
+		public void tick() {
+			this.ticks++;
+			this.galo.resetFallDistance();
+			final Vec3 falta = this.destino.subtract(this.galo.position());
+			final double noPlano = Math.sqrt(falta.x * falta.x + falta.z * falta.z);
+			final boolean pousando = this.ticks > DURACAO || noPlano < 1.2 || this.ticks > 10 && this.galo.horizontalCollision;
+			if (pousando && this.ticks <= DURACAO)
+				this.ticks = DURACAO + 1;
+			if (pousando && (this.galo.onGround() || this.galo.isInWater())) {
+				this.galo.situacao(NORMAL);
+				return;
+			}
+			final double v = pousando ? 0.05 : Math.min(0.22, 0.02 * this.ticks);
+			final Vec3 rumo = noPlano < 0.01 ? Vec3.ZERO : new Vec3(falta.x / noPlano * v, 0, falta.z / noPlano * v);
+			final double sobe = pousando ? -0.14 : Math.clamp(falta.y * 0.12, -0.12, 0.16);
+			this.galo.setDeltaMovement(this.galo.getDeltaMovement().scale(0.6).add(new Vec3(rumo.x, sobe, rumo.z).scale(0.4)));
+			if (rumo != Vec3.ZERO) {
+				final float yaw = (float) (Math.toDegrees(Math.atan2(rumo.z, rumo.x)) - 90);
+				this.galo.setYRot(net.minecraft.util.Mth.approachDegrees(this.galo.getYRot(), yaw, 8));
+				this.galo.setYBodyRot(this.galo.getYRot());
+				this.galo.setYHeadRot(this.galo.getYRot());
+			}
+		}
+
+		@Override
+		public void stop() {
+			this.galo.resetFallDistance();
+			if (this.galo.isVoando())
+				this.galo.situacao(NORMAL);
 		}
 	}
 }

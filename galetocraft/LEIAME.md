@@ -1,11 +1,7 @@
 # Galetocraft (mod Fabric + GeckoLib)
 
-Galos lendários para o Minecraft **1.21.11**.
-
-Os modelos antigos foram retirados (continuam no histórico do git). As espécies novas chegam modeladas pelo
-GPT Astra seguindo o [contrato de rig](../docs/animacao/CONTRATO_RIG.md) e são animadas com a ferramenta de
-`../ferramentas/animacao/` (ver o [estudo de animação](../docs/animacao/ESTUDO_ANIMACAO_COBBLEMON.md) e o
-[estudo de efeitos elementais](../docs/animacao/ESTUDO_EFEITOS_ELEMENTAIS.md)).
+Galos lendários para o Minecraft **1.21.11**: 24 espécies, do **Pirococó** (#001) ao **Wukocó** (#024), com captura,
+Rinha por turnos, Mestres e Galetário.
 
 ## Versões
 | Item | Versão |
@@ -35,51 +31,39 @@ Para abrir o jogo de teste já com o mod: `gradlew runClient`.
    - `galetocraft-0.1.0.jar` (deste projeto)
    - **Fabric API** para 1.21.11
    - **GeckoLib** (Fabric) 5.4.5 para 1.21.11
-3. No jogo, os **ovos geradores** das espécies ficam na aba de ovos geradores do modo criativo.
+3. No jogo, os ovos geradores das 24 espécies ficam na aba de ovos geradores do modo criativo. Para testar os encontros
+   raros: `/galetos encontro <especie>` (operador).
 
 ## Onde fica cada coisa
 | O quê | Arquivo |
 |---|---|
-| Comportamento de todo galo (IA, sono, golpes, qual animação toca) | `src/main/java/br/galetocraft/entidade/GaloEntity.java` |
-| Lista de espécies (tamanho, vida, velocidade, dano) e ovos | `src/main/java/br/galetocraft/registro/` |
-| Desenho, olhar, nível de detalhe, brilho | `src/client/java/br/galetocraft/client/` (`GaloRenderer`, `BrilhoParcialGeoLayer`) |
-| Modelo 3D de cada espécie | `src/main/resources/assets/galetocraft/geckolib/models/entity/<id>.geo.json` |
-| Animações de cada espécie | `src/main/resources/assets/galetocraft/geckolib/animations/entity/<id>.animation.json` |
-| Textura / partes que brilham | `src/main/resources/assets/galetocraft/textures/entity/<id>.png` / `<id>_glowmask.png` |
-| Nomes no jogo | `src/main/resources/assets/galetocraft/lang/pt_br.json` e `en_us.json` |
+| Comportamento no mundo (passeio, sono, voo, sons, desmaio) | `src/main/java/br/galetocraft/entidade/GaloEntity.java` |
+| Registro das espécies (tamanho, vida, velocidade) e dos ovos | `src/main/java/br/galetocraft/registro/` |
+| Rinha (regras, passivas #019–#024, clipe de cada golpe) | `src/main/java/br/galetocraft/rinha/` |
+| Surgimento e encontros raros | `src/main/java/br/galetocraft/spawn/` |
+| Desenho, tamanho, olhar e brilho | `src/client/java/br/galetocraft/client/GaloRenderer.java` |
+| Fichas, golpes, habitats e lista de clipes | `src/main/resources/galetocraft_dados/` |
+| Modelo 3D aprovado (formato GeckoLib/Bedrock) | `src/main/resources/assets/galetocraft/geckolib/models/entity/<id>.geo.json` |
+| Animações aprovadas | `src/main/resources/assets/galetocraft/geckolib/animations/entity/<id>.animation.json` |
+| Animações de complemento (dormir, piscar, corrida, desmaio…) | `…/animations/entity/<id>_vida.animation.json` |
+| Textura e partes que brilham no escuro | `src/main/resources/assets/galetocraft/textures/entity/<id>.png` e `<id>_glowmask.png` |
+| Nome no jogo | `src/main/resources/assets/galetocraft/lang/pt_br.json` |
 
-## Adicionar uma espécie
-Espécies no mod: #001 Pirococó, #002 Cocórrego, #003 Esporocó, #004 Cocórak, #005 Cocórion e #006 Cocórvolt
-(modelos do GPT Astra, entregas separadas).
+## Atualizar um modelo
+A coleção oficial fica em `../modelos/aprovados/` (manifesto com SHA-256, `.bbmodel`, `.glb` e os 4 arquivos de cada
+espécie em `recursos/`). Não edite os arquivos dentro do mod: troque na coleção e rode, na raiz do repositório:
 
-**Entrega do GPT Astra com clipes próprios** (`idle`, `walk`, `corrida`, `briga`, `dor`, `ataque`,
-`ataque_investida`...), como as de #001 a #006:
-1. Registre em `ModEntidades.java`: `galo("<id>", largura, altura, imuneAFogo, vida, velocidade, dano)`. O modelo
-   é escalado sozinho para ter a altura da caixa de colisão (o GPT pode entregar em qualquer escala).
-2. Ponha o perfil de movimento da espécie em `PERFIS` no `../ferramentas/animacao/gerar.py` e o nome em `NOMES` no
-   `../ferramentas/animacao/adaptar_entrega.py`; depois, na raiz do repositório:
+```
+python modelos/aprovados/validar.py
+python ferramentas/integrar_aprovados.py
+```
 
-   ```
-   python ferramentas/animacao/adaptar_entrega.py <id> <pasta da entrega>
-   ```
-   Copia modelo, textura e brilho para o mod (planos de espessura 0 pintados dos dois lados ganham 0,1, senão
-   piscam no jogo com z-fighting), monta as 15 animações (laços do GPT; golpes do GPT convertidos para
-   aditivos; sono, canto, desmaio e manias do gerador), cria o ovo gerador e põe os nomes nos dois idiomas.
-3. Revise com a prévia (`ferramentas/animacao/previa_anim.py <id> physical --base battle_idle`) e no jogo.
+O segundo comando copia tudo sem mudar nada nos aprovados e refaz só os complementos e a lista de clipes
+(`galetocraft_dados/animacoes.json`). O tamanho no jogo vem da altura registrada em `ModEntidades.java`: o modelo pode vir em
+qualquer escala.
 
-**Modelo só com o rig do contrato** (sem clipes):
-1. Copie para os lugares acima o `<id>.geo.json`, o `<id>.png` (e o `<id>_glowmask.png`, se houver).
-2. Registre em `ModEntidades.java` como acima.
-3. Ponha o perfil em `PERFIS` no `gerar.py` e gere as animações:
-
-   ```
-   python ferramentas/animacao/gerar.py <id> --rig     # confere o rig
-   python ferramentas/animacao/gerar.py <id>           # grava <id>.animation.json no mod
-   ```
-4. Ovo gerador (item `<id>_spawn_egg`): `items/<id>_spawn_egg.json` apontando para
-   `galetocraft:item/<id>_spawn_egg`, `models/item/<id>_spawn_egg.json` (`"parent": "minecraft:item/generated"`,
-   `layer0` = `galetocraft:item/<id>_spawn_egg`) e a textura `textures/item/<id>_spawn_egg.png` (16×16).
-5. Nomes: `entity.galetocraft.<id>` e `item.galetocraft.<id>_spawn_egg` nos dois arquivos de idioma.
-
-As animações também podem ser retocadas no **Blockbench** (plugin *GeckoLib Animation Utils*), na aba **Animar**;
-mas, se forem geradas de novo, o retoque é perdido: o ajuste que deve ficar vai no perfil ou no gerador.
+## Testar
+- `gradlew test`: regras e dados, sem abrir o jogo.
+- `gradlew runClientGameTest`: abre o jogo e tira fotos de cada espécie (`GALETO_GALERIA=wukoco,sirenoco` escolhe quais).
+- `GALETO_VIDA=mundo`: passeio, voo, sono, dor, desmaio e encontros raros. `GALETO_VIDA=rinha`: os golpes com animação própria.
+- `GALETO_JOGABILIDADE=1` e `GALETO_SUPORTES=1`: telas, captura, Mestres e golpes de suporte.

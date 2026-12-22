@@ -1,0 +1,36 @@
+{
+ "_aviso": "Textos de interface para iniciantes, escritos a partir dos dados oficiais do banco (moves, passives, combat_rules, concentracao V2.3). Não mudam regra nenhuma. O exportador junta estes textos ao golpes.json/especies.json.",
+ "golpes": {
+  "crina_poderosa": "Golpe mágico básico, sem elemento. Não gasta energia: bom para atacar enquanto a energia recupera.",
+  "garra_afiada": "Golpe físico básico, sem elemento. Não gasta energia: bom para atacar enquanto a energia recupera.",
+  "concentracao": "Não gasta energia. Recupera +35 de energia, tem 40% de chance de curar um estado negativo e cria a Pena de Ritmo da equipe (se ainda não houver uma).",
+  "cococombustao": "Rajada mágica de fogo. 20% de chance de causar Queimadura.",
+  "penas_de_brasa": "Chuva de penas em brasa: golpe mágico de Fogo, forte e sem efeitos extras.",
+  "ave_fenix": "Golpe exclusivo do Pirococó: ele se lança como uma fênix de fogo. É o golpe mais forte dele, mas gasta 100 de energia.",
+  "revide_das_mares": "Postura de contra-ataque até a próxima ação: o próximo golpe físico recebido causa 45% menos dano, não pode ser esquivado nem derrubar o Cocórrego, e o dano sofrido volta inteiro para o atacante.",
+  "prisao_abissal": "Golpe mágico de Água. 70% de chance de causar Afogamento. Também invoca Chuva por 4 rodadas (golpes de Água +25%, de Fogo −25%).",
+  "punho_da_fortaleza": "Golpe físico de Água que usa a Defesa Física do atacante no lugar do Ataque Físico.",
+  "esporos_venenosos": "Nuvem de esporos: golpe mágico de Planta. 70% de chance de causar Envenenamento.",
+  "polen_revigorante": "Cura 25% do HP máximo de quem usa.",
+  "jardim_da_discordia": "Espalha um jardim tóxico: 30% de chance de Envenenar o alvo e reduz os ataques dele em 20% por 3 ações (acumula até 3 vezes). Também invoca o Santuário das Raízes por 4 rodadas.",
+  "sepultamento_do_deserto": "Golpe físico de Terra, o mais forte do Cocórak: poder 240 contra alvo preso pela Prisão das Areias. Também invoca Tempestade de Areia por 4 rodadas (golpes de Terra +25%, de Ar −25%).",
+  "prisao_das_areias": "Golpe físico de Terra que prende o alvo nas areias: ele não pode trocar por vontade própria nas 2 próximas ações. Contra alvo preso, o Sepultamento do Deserto fica mais forte.",
+  "laminas_de_vento": "Golpe físico de Ar com 25% de chance própria de acertar duas vezes, além da chance normal pela Agilidade.",
+  "julgamento_dos_ceus": "Golpe físico de Ar, o mais forte do Cocórion: poder 200 se ele tiver pelo menos 1,5× a Agilidade do alvo; senão, 160.",
+  "impacto_blindado": "Golpe físico de Terra que usa 80% da Defesa Física no lugar do Ataque Físico."
+ },
+ "passivas": {
+  "1": "Uma vez por Rinha, ao ser derrotado, o Pirococó renasce com 15% do HP, sem estados negativos, e ganha +20% de Ataque Mágico por 3 ações.",
+  "2": "Reduz em 10% todo dano direto recebido (15% na Chuva). Ao sobreviver a um ataque, recupera 20 de energia (30 na Chuva).",
+  "3": "Sempre que um inimigo sofre dano de veneno, a Esporocó recupera 10% do HP máximo.",
+  "4": "A cada golpe físico, o Cocórak gasta 10% do Vigor (nunca abaixo de 1) e bate 30% mais forte; na Tempestade de Areia, 40%.",
+  "5": "25% de chance extra de se esquivar. Depois de esquivar, o próximo golpe físico causa +20%. O 2º golpe da mesma ação tem 75% do poder, em vez de 50%."
+ },
+ "estados": {
+  "Queimadura": "Perde cerca de 8% do HP a cada rodada e seus ataques ficam 20% mais fracos.",
+  "Envenenamento": "Perde HP todo turno: 10% do máximo, subindo para 20% e 30% com o tempo.",
+  "Afogamento": "Em vez de recuperar 20 de energia por rodada, perde 20.",
+  "Tontura": "30% de chance de se atrapalhar: o golpe falha e machuca quem usou.",
+  "Paralisia": "20% de chance de perder a vez. Facilita a captura."
+ }
+}

@@ -1,0 +1,311 @@
+package br.galetocraft.rinha;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+
+import net.minecraft.commands.CommandSourceStack;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * A arena da Rinha (07/12): o combate vira uma rinha de quintal montada no mundo, só com peças de
+ * exibição do Minecraft (block_display / text_display), sem mexer em nenhum bloco do mundo, e desmontado no fim.
+ * <ul>
+ * <li>chão de terra batida em roda, embaixo dos dois galetos (o "palco" de cada um, como nas lutas de turno);</li>
+ * <li>cerca de madeira em meia-lua no fundo, aberta para a câmera;</li>
+ * <li>dois mastros com lanterna e estandartes dos cantos (verde do jogador, vermelho do adversário) atrás da luta;</li>
+ * <li>arquibancada de fardos de feno, do lado do galeto do jogador, onde a torcida (galinhas) senta;</li>
+ * <li>números de dano e de cura saindo de cima do galeto que apanhou ou se curou.</li>
+ * </ul>
+ * Referências estudadas (ESTUDO em estudos/arena_e_interface): o palco sob cada criatura (Pokémon), a plateia que reage
+ * (Paper Mario), carimbos de impacto (Persona 5), apresentação "VS" (jogos de luta), números sobre o alvo (RPGs).
+ */
+final class ArenaTerreiro {
+	/** Marca de todas as peças; cada arena tem ainda a sua (para desmontar só a dela). */
+	static final String MARCA = "galetocraft_arena";
+	/** Arenas montadas agora; peça marcada de arena que não está aqui (servidor fechou no meio) é desmontada ao carregar. */
+	private static final Set<String> ATIVAS = ConcurrentHashMap.newKeySet();
+	private static int contador;
+
+	private final ServerLevel mundo;
+	private final String tag;
+	/** Centro da roda, frente (da câmera para a roda) e direita de quem olha. */
+	private final Vec3 centro, frente, direita, camera;
+	private final double raioChao, raioCerca;
+	private final List<Vec3> assentosJogador = new ArrayList<>(), assentosMestre = new ArrayList<>();
+	private int numero;
+	/** Tarefas para daqui a N ticks (animar e tirar os números de dano). */
+	private final List<Object[]> agenda = new ArrayList<>();
+
+	ArenaTerreiro(ServerLevel mundo, Vec3 camera, Vec3 meu, Vec3 adv, boolean comMestre) {
+		this.mundo = mundo;
+		this.tag = "ga_" + (++contador) + "_" + Integer.toHexString((int) (System.nanoTime() & 0xFFFFF));
+		ATIVAS.add(tag);
+		this.centro = meu.lerp(adv, 0.5);
+		this.camera = camera;
+		Vec3 f = new Vec3(centro.x - camera.x, 0, centro.z - camera.z);
+		this.frente = f.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : f.normalize();
+		this.direita = new Vec3(-frente.z, 0, frente.x);
+		this.raioChao = Math.max(3.0, meu.distanceTo(adv) / 2 + 1.7);
+		this.raioCerca = raioChao + 1.1;
+		montarChao();
+		montarCerca();
+		montarEstandartes(meu);
+		montarArquibancada(comMestre);
+	}
+
+	static boolean ativa(Entity e) {
+		for (String t : e.getTags())
+			if (ATIVAS.contains(t))
+				return true;
+		return false;
+	}
+
+	/**
+	 * Lugares da torcida em cima dos fardos. Contra indomado a do jogador ocupa a volta toda; no treino, a do jogador
+	 * fica na metade direita e a do Mestre na esquerda. A ordem espalha a torcida pela volta toda (a fila da frente
+	 * primeiro), para que mesmo meia torcida já cerque a rinha.
+	 */
+	List<Vec3> assentos(boolean doJogador) {
+		return doJogador ? assentosJogador : assentosMestre;
+	}
+
+	// ------------------------------------------------------------------ montagem
+
+	/** Ponto no anel de raio r, no ângulo (graus) medido da frente para a direita. */
+	private Vec3 anel(double r, double graus) {
+		final double a = Math.toRadians(graus);
+		return centro.add(frente.scale(r * Math.cos(a))).add(direita.scale(r * Math.sin(a)));
+	}
+
+	/** Altura do chão nesta coluna, ou NaN se for muito diferente da roda (barranco, árvore). */
+	private double chao(double x, double z) {
+		final int y = mundo.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(x), (int) Math.floor(z));
+		return Math.abs(y - centro.y) > 2.2 ? Double.NaN : y;
+	}
+
+	private void montarChao() {
+		final int cx = (int) Math.floor(centro.x), cz = (int) Math.floor(centro.z), r = (int) Math.ceil(raioChao);
+		for (int dx = -r; dx <= r; dx++)
+			for (int dz = -r; dz <= r; dz++) {
+				final double x = cx + dx + 0.5, z = cz + dz + 0.5;
+				final double d = Math.hypot(x - centro.x, z - centro.z);
+				if (d > raioChao)
+					continue;
+				final double y = chao(x, z);
+				if (Double.isNaN(y))
+					continue;
+				// terra batida no meio, barro na borda
+				final String bloco = d > raioChao - 0.9 ? "packed_mud" : (dx * 7 + dz * 3) % 5 == 0 ? "rooted_dirt" : "coarse_dirt";
+				bloco(bloco, "", cx + dx, y + 0.002, cz + dz, 1, 0.04, 1, 0, 0, false);
+			}
+	}
+
+	private void montarCerca() {
+		final List<Vec3> postes = new ArrayList<>();
+		for (double g = -110; g <= 110.1; g += 15)
+			postes.add(anel(raioCerca, g));
+		Vec3 antes = null;
+		for (Vec3 p : postes) {
+			final double y = chao(p.x, p.z);
+			if (Double.isNaN(y)) {
+				antes = null;
+				continue;
+			}
+			final Vec3 base = new Vec3(p.x, y, p.z);
+			bloco("oak_log", "", base.x, base.y, base.z, 0.2, 1.15, 0.2, 0, 0, true);
+			if (antes != null) {
+				// duas travessas entre este mourão e o anterior
+				final Vec3 meio = antes.lerp(base, 0.5);
+				final double len = Math.hypot(base.x - antes.x, base.z - antes.z);
+				final double yaw = Math.atan2(-(base.z - antes.z), base.x - antes.x);
+				for (double h : new double[] { 0.45, 0.9 })
+					bloco("stripped_oak_log", "", meio.x, meio.y + h, meio.z, len, 0.1, 0.08, yaw, 0, true);
+			}
+			antes = base;
+		}
+	}
+
+	/**
+	 * Os dois cantos da rinha (07/12): um mastro com lanterna de cada
+	 * lado, atrás da luta, com um estandarte de pano pendurado numa travessa: verde no canto do jogador, vermelho no do
+	 * adversário (as mesmas cores dos cartões da tela), ponta em losango e um emblema dourado.
+	 */
+	private void montarEstandartes(Vec3 meu) {
+		final Vec3 a = anel(raioCerca + 0.3, 52), b = anel(raioCerca + 0.3, -52);
+		final double ya = chao(a.x, a.z), yb = chao(b.x, b.z);
+		if (Double.isNaN(ya) || Double.isNaN(yb))
+			return;
+		final double alto = 3.8, larg = 0.8, comp = 1.45, lado = larg / Math.sqrt(2), emblema = 0.22;
+		final boolean meuNaDireita = meu.subtract(centro).dot(direita) >= 0;
+		final double yaw = Math.atan2(-direita.z, direita.x);
+		final Vec3[] mastros = { new Vec3(a.x, ya, a.z), new Vec3(b.x, yb, b.z) };
+		for (int i = 0; i < 2; i++) {
+			final Vec3 m = mastros[i];
+			final boolean naDireita = i == 0; // +52° fica à direita de quem olha
+			final String pano = naDireita == meuNaDireita ? "green_wool" : "red_wool";
+			bloco("oak_log", "", m.x, m.y, m.z, 0.24, alto, 0.24, 0, 0, true);
+			bloco("lantern", "", m.x, m.y + alto, m.z, 0.7, 0.7, 0.7, 0, 0, true);
+			// o pano fica na frente do mastro, virado para a câmera
+			final Vec3 f = m.subtract(frente.scale(0.17)), e = m.subtract(frente.scale(0.2));
+			final double topo = m.y + alto - 0.3;
+			bloco("dark_oak_planks", "", f.x, topo, f.z, larg + 0.2, 0.08, 0.08, yaw, 0, true);
+			bloco(pano, "", f.x, topo - comp, f.z, larg, comp, 0.04, yaw, 0, true);
+			bloco(pano, "", f.x, topo - comp - lado / 2, f.z, lado, lado, 0.04, yaw, Math.PI / 4, true);
+			bloco("gold_block", "", e.x, topo - 0.16, e.z, larg, 0.06, 0.02, yaw, 0, true);
+			bloco("gold_block", "", e.x, topo - comp * 0.5 - emblema / 2, e.z, emblema, emblema, 0.02, yaw, Math.PI / 4, true);
+		}
+	}
+
+	/**
+	 * A torcida em círculo em volta do combate (pedido do dono em 07/12): atrás e dos lados, de −114° a +114°, sentada
+	 * na arquibancada de fardos de feno atrás da cerca (2 fileiras, a de trás com 2 fardos); na frente, onde não há
+	 * cerca, no chão, menos perto da câmera. A ordem espalha a torcida pela volta toda (a fila de dentro primeiro), para
+	 * que ela vá chegando por todos os lados conforme a barra sobe. No treino, a metade direita é do jogador.
+	 */
+	private void montarArquibancada(boolean comMestre) {
+		final List<double[]> dentro = new ArrayList<>(), fora = new ArrayList<>(); // {x, y, z, ângulo}
+		for (int fila = 0; fila < 2; fila++) {
+			final List<double[]> anelFila = fila == 0 ? dentro : fora;
+			// atrás e dos lados: arquibancada
+			for (double graus = -114; graus <= 114.1; graus += 12) {
+				final Vec3 p = anel(raioCerca + 1.0 + 0.95 * fila, graus);
+				final double y = chao(p.x, p.z);
+				if (Double.isNaN(y))
+					continue;
+				for (int f = 0; f <= fila; f++)
+					bloco("hay_block", "", p.x, y + f, p.z, 0.92, 1, 0.92, 0, 0, true);
+				anelFila.add(new double[] { p.x, y + fila + 1, p.z, graus });
+			}
+			// na frente: no chão, fechando o círculo, mas longe da câmera (perto dela a galinha vira um bloco enorme
+			// tapando a luta; conferido no jogo em 07/12)
+			for (double graus = 126; graus <= 234.1; graus += 12) {
+				final Vec3 p = anel(raioCerca + 0.3 + 0.8 * fila, graus);
+				if (Math.hypot(p.x - camera.x, p.z - camera.z) < 5.4)
+					continue;
+				final double y = chao(p.x, p.z);
+				if (!Double.isNaN(y))
+					anelFila.add(new double[] { p.x, y, p.z, graus });
+			}
+		}
+		for (List<double[]> anelFila : List.of(dentro, fora)) {
+			anelFila.sort((a, b) -> Double.compare(norm(a[3]), norm(b[3])));
+			final int n = anelFila.size();
+			if (n == 0)
+				continue;
+			// passo perto de 0,38·n e sem divisor comum com n: visita todos, sempre longe do anterior
+			int passo = Math.max(1, (int) Math.round(n * 0.38));
+			while (mdc(passo, n) != 1)
+				passo++;
+			for (int k = 0; k < n; k++) {
+				final double[] a = anelFila.get((k * passo) % n);
+				final Vec3 v = new Vec3(a[0], a[1], a[2]);
+				final boolean doJogador = !comMestre || norm(a[3]) <= 180;
+				(doJogador ? assentosJogador : assentosMestre).add(v);
+			}
+		}
+	}
+
+	/** Ângulo em 0..360 (0 = atrás da luta, 90 = direita, 180 = câmera). */
+	private static double norm(double graus) {
+		return ((graus % 360) + 360) % 360;
+	}
+
+	private static int mdc(int a, int b) {
+		return b == 0 ? a : mdc(b, a % b);
+	}
+
+	// ------------------------------------------------------------------ números flutuantes
+
+	/** Número de dano (vermelho) ou de cura (verde) que sobe de cima do galeto e some. */
+	void numero(Entity alvo, String texto, int cor) {
+		if (removida || alvo == null || !alvo.isAlive())
+			return;
+		final String t = tag + "_n" + (++numero);
+		final double y = alvo.getY() + alvo.getBbHeight() + 0.25;
+		cmd(String.format(Locale.ROOT,
+				"summon minecraft:text_display %.3f %.3f %.3f {text:{text:\"%s\",color:\"#%06X\",bold:1b},billboard:\"center\","
+						+ "background:0,shadow:1b,transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],"
+						+ "translation:[0f,0f,0f],scale:[1.8f,1.8f,1.8f]},Tags:[\"%s\",\"%s\",\"%s\"]}",
+				alvo.getX(), y, alvo.getZ(), texto, cor & 0xFFFFFF, MARCA, tag, t));
+		agendar(1, () -> cmd("data merge entity @e[tag=" + t + ",limit=1] {start_interpolation:0,interpolation_duration:22,"
+				+ "transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0.9f,0f],"
+				+ "scale:[1.3f,1.3f,1.3f]}}"));
+		agendar(28, () -> cmd("kill @e[tag=" + t + "]"));
+	}
+
+	/** A Rinha acabou: nada mais é montado (as peças novas ficariam órfãs no mundo). */
+	private boolean removida;
+
+	private void agendar(int ticks, Runnable r) {
+		agenda.add(new Object[] { ticks, r });
+	}
+
+	void tick() {
+		for (int i = agenda.size() - 1; i >= 0; i--) {
+			final Object[] a = agenda.get(i);
+			final int t = (Integer) a[0] - 1;
+			if (t <= 0) {
+				agenda.remove(i);
+				((Runnable) a[1]).run();
+			} else
+				a[0] = t;
+		}
+	}
+
+	/** Fim da Rinha: desmonta tudo desta arena. */
+	void remover() {
+		removida = true;
+		agenda.clear();
+		cmd("kill @e[tag=" + tag + "]");
+		ATIVAS.remove(tag);
+	}
+
+	// ------------------------------------------------------------------ peças
+
+	/**
+	 * Uma peça de bloco. Com {@code centrado}, (x, y, z) é o meio da base da peça e ela gira em torno do próprio centro
+	 * (yaw em volta do eixo vertical, depois "inclinacao" em volta do eixo z local); sem, (x, y, z) é o canto.
+	 */
+	private void bloco(String bloco, String props, double x, double y, double z, double sx, double sy, double sz, double yaw,
+			double inclinacao, boolean centrado) {
+		// rotação: q = Ry(yaw) · Rz(inclinacao)
+		final double cy = Math.cos(yaw / 2), syw = Math.sin(yaw / 2), cz = Math.cos(inclinacao / 2), szw = Math.sin(inclinacao / 2);
+		final double qx = syw * szw, qy = syw * cz, qz = cy * szw, qw = cy * cz;
+		double tx = 0, ty = 0, tz = 0;
+		if (centrado) {
+			// leva o centro da caixa escalada (sx/2, sy/2, sz/2) para a origem, girado; a base fica em y
+			final double[] c = girar(sx / 2, sy / 2, sz / 2, yaw, inclinacao);
+			tx = -c[0];
+			ty = -c[1] + sy / 2;
+			tz = -c[2];
+		}
+		cmd(String.format(Locale.ROOT,
+				"summon minecraft:block_display %.3f %.3f %.3f {block_state:{Name:\"minecraft:%s\"%s},transformation:{"
+						+ "left_rotation:[%.5ff,%.5ff,%.5ff,%.5ff],right_rotation:[0f,0f,0f,1f],translation:[%.4ff,%.4ff,%.4ff],"
+						+ "scale:[%.4ff,%.4ff,%.4ff]},Tags:[\"%s\",\"%s\"]}",
+				x, y, z, bloco, props, qx, qy, qz, qw, tx, ty, tz, sx, sy, sz, MARCA, tag));
+	}
+
+	/** Gira (a, b, c): primeiro em volta de z (inclinação), depois em volta de y (yaw). */
+	private static double[] girar(double a, double b, double c, double yaw, double inclinacao) {
+		final double ci = Math.cos(inclinacao), si = Math.sin(inclinacao);
+		final double x1 = a * ci - b * si, y1 = a * si + b * ci, z1 = c;
+		final double cyw = Math.cos(yaw), syw = Math.sin(yaw);
+		return new double[] { x1 * cyw + z1 * syw, y1, -x1 * syw + z1 * cyw };
+	}
+
+	private void cmd(String c) {
+		final MinecraftServer s = mundo.getServer();
+		if (s == null)
+			return;
+		final CommandSourceStack fonte = s.createCommandSourceStack().withLevel(mundo).withSuppressedOutput();
+		s.getCommands().performPrefixedCommand(fonte, c);
+	}
+}

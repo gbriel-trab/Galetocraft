@@ -134,7 +134,8 @@ Nomes em inglês do Cobblemon (`body`, `neck`, `head`, `jaw`, `beak`, `tail`) ta
 os do contrato. Os nomes das primeiras entregas (#001 a #006) também valem: `coxa_e/d` (= `perna_`),
 `canela_e/d` (= `tarso_`), `maxila` ou `mandibula` (= `bico_inf`), `gola` (= `pescoco`) e um osso único
 `palpebras` para os dois olhos (o piscar copia o jeito que o `idle` da entrega fecha os olhos). Entregas que já
-trazem clipes próprios passam pelo `ferramentas/animacao/adaptar_entrega.py`.
+trazem clipes próprios entram no jogo pelo `ferramentas/integrar_aprovados.py`, que copia os arquivos aprovados sem mudar
+nada neles e escreve só os clipes que faltam em `<id>_vida.animation.json`.
 
 ---
 
@@ -184,10 +185,10 @@ reserva. Pontos extras para peças especiais (chifres, gemas, tochas) seguem o m
    formato, mas complica o espelho. Prefira modelar simétrico e espelhar.
 7. **Nomes únicos**, minúsculas, sem acento, `_` como separador.
 8. Ossos que só agrupam (sem cubos) são permitidos.
-9. **Nada de plano com espessura 0 pintado dos dois lados.** O GeckoLib desenha as duas faces sem descartar a de
-   trás; com espessura 0 elas ficam no mesmo lugar e brigam pelo pixel (z-fighting): aparece uma grade de linhas
-   claras e escuras na pena, que muda conforme a câmera anda (foi o defeito do Cocórak). Dê 0,1 de espessura a todo
-   plano. O `adaptar_entrega.py` já corrige isso sozinho nas entregas com clipes, mas o certo é já vir assim.
+9. **Plano com espessura 0 precisa ter as duas faces.** O jogo desenha só a frente de cada face (`entityCutout` no
+   `GaloRenderer`), então a de trás não briga mais pelo pixel com a da frente: os riscos piscando (o defeito do Cocórak)
+   acabaram sem mexer nos modelos. Em troca, uma pena com um lado só some quando vista por trás: mantenha as duas faces
+   no cubo, ou dê 0,1 de espessura ao plano.
 10. **Rosto livre: nada a menos de 1 unidade dos olhos.** A vista de frente do Blockbench é reta, mas no jogo o
     jogador vê a criatura de baixo (um galo de 3,5 blocos fica bem acima dos olhos dele) e a cabeça gira no idle.
     Uma peça que passa rente ao rosto (gola, peitilho, penas do pescoço, máscara) acaba na frente dos olhos: no

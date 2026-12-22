@@ -1,0 +1,141 @@
+// Esporocó #003 v6 — CRINA DE PÉTALAS (a maior identidade dela: 1/4 da altura fica acima da testa).
+// Receita da régua (crista do Cocórrego): MASSA + planos recortados cruzados.
+//   - massa: capa 12 × 3 × 11 no alto da cabeça, nuca 12 × 9 × 4, 2 cortinas 2 × 9 × 3 ao lado do rosto;
+//   - franja recortada na frente da testa: bico de viúva no meio e a mecha que cai sobre o olho DIREITO dela;
+//   - topete: miolo em cunha + 1 plano de perfil (pétalas subindo para trás e a mecha que vira para a frente),
+//     2 planos de lado mais baixos e 1 leque de frente (pétala do meio alta, a grande virando para a direita dela);
+//   - juba das costas em 2 degraus (16 → 10 de largura) com as pontas recortadas.
+// Vermelho da ficha em 3 tons lisos; as mechas são riscos ondulados 1 tom abaixo.
+window.PARTE_crina = () => {
+  const { G, C, X, tom, sv, frente } = PC;
+  const col = (f, i, w) => Math.floor((1 - frente(f, i, w)) * w);
+  const T = k => tom("crina", Math.max(0, Math.min(4, k)));
+  const cor = ch => ch === "c" ? T(1) : ch === "d" ? T(3) : ch === "m" ? T(3) : T(2);
+  const mapa = (M, lado) => (f, i, j, w, h) => {
+    const c = lado ? col(f, i, w) : i;
+    const ch = M[j] && M[j][c];
+    return (!ch || ch === ".") ? null : cor(ch);
+  };
+  const confere = (M, n, nome) => M.forEach((l, k) => { if (l.length !== n) throw new Error(nome + " linha " + k + " tem " + l.length); });
+  // risco de mecha: linha ondulada que desce (u = coluna, y = altura do mundo)
+  const risco = (u, y, per = 4, fase = 0) => (((Math.floor(u + 1.2 * Math.sin(y * 0.7 + fase)) % per) + per) % per) === 0;
+  const tomY = y => 1.3 + 1.5 * (37 - y) / 24;                        // 1,3 no alto da cabeça … 2,8 na ponta da juba
+
+  // ---------- massas ----------
+  const massa = (y1, per = 4) => (f, i, j, w, h) => {
+    const y = y1 - j - 0.5;
+    if (f === "up") return (i % 3 === 1) ? T(2) : T(1);
+    if (f === "down") return T(4);
+    const v = tomY(y) + (f === "south" ? 0.3 : 0);
+    if (risco(i, y, per, f.length)) return T(PC.dth(v, i, j) + 1);
+    return sv("crina", v, i, j);
+  };
+
+  // ---------- franja: 12 × 6 (coluna 0 = lado direito dela) ----------
+  const FRANJA = [
+    "bbbbbbbbbbbb",
+    "bbbbbbbbbbbb",
+    "bbbbd.bd..db",
+    "bbbd..d....b",
+    "bbd........d",
+    "bd..........",
+  ];
+  confere(FRANJA, 12, "FRANJA");
+
+  // ---------- topete ----------
+  // perfil 20 × 13 (coluna 0 = frente, linha 0 = topo): pétalas subindo para trás; a mecha da frente desce
+  // diante da testa
+  const PERFIL = [
+    "..........cc........",
+    ".........cbbc.......",
+    "........cbbbb.......",
+    ".......cbbbbbc...c..",
+    "......cbbbbbbb..cb..",
+    ".....cbbbbbbbbbcbb..",
+    "....cbbbbbbbbbbbbb.c",
+    "...cbbbbbbbbbbbbbbcb",
+    "..cbbbbbbbbbbbbbbbbb",
+    ".cbbbdbbbbbbbbbbbbb.",
+    "cbbbd.dddddddddddd..",
+    "cbbd................",
+    ".bd.................",
+  ];
+  confere(PERFIL, 20, "PERFIL");
+  const LADO2 = [
+    "....................",
+    "...........cc.......",
+    "..........cbbc......",
+    ".........cbbbb...c..",
+    "........cbbbbbc.cb..",
+    ".......cbbbbbbbbbb.c",
+    "......cbbbbbbbbbbbcb",
+    ".....cbbbbbbbbbbbbbb",
+    "....bbbbbbbbbbbbbbb.",
+    "....bbbbbbbbbbbbbb..",
+    "....dddddddddddddd..",
+    "....................",
+    "....................",
+  ];
+  confere(LADO2, 20, "LADO2");
+  // leque de frente 20 × 11 (coluna 0 = x −11, o lado direito dela): pétala do meio alta, a GRANDE virando
+  // para a direita dela, uma menor para a esquerda
+  const LEQUE = [
+    "..........cc........",
+    ".........cbbc.......",
+    "....c....cbbc.......",
+    "....cbc.cbbbbc......",
+    ".c..cbbccbbbbc..c...",
+    "cbc.cbbbbbbbbbc.cc..",
+    "cbbccbbbbbbbbbbcbc..",
+    ".cbbbbbbbbbbbbbbbbc.",
+    "..cbbbbbbbbbbbbbbbb.",
+    "...bbbbbbbbbbbbbbb..",
+    "....dddddddddddddd..",
+  ];
+  confere(LEQUE, 20, "LEQUE");
+
+  // ---------- juba: pontas ----------
+  const PONTA = [
+    "bbbbbbbbbb",
+    ".bbbbbbbb.",
+    ".bb.bbbb..",
+    "..d..bb...",
+    ".....d....",
+  ];
+  confere(PONTA, 10, "PONTA");
+  const CANTO = ["bbb", "bbb", ".bb", "..d"];                         // ponta de mecha: a ponta fica do lado de FORA
+  const canto = s => (f, i, j, w, h) => {
+    const c = s > 0 ? i : w - 1 - i;                                  // de frente (face norte) o lado e (+x) fica à direita
+    const ch = CANTO[j] && CANTO[j][c];
+    return (!ch || ch === ".") ? null : cor(ch);
+  };
+
+  G("esporoco", null, [0, 0, 0]);
+  G("corpo", "esporoco", [0, 12, 0]);
+  G("cabeca", "corpo", [0, 26, -2]);
+  G("crina", "cabeca", [0, 35, -1]);
+  C("crina", [-6, 34, -6], [12, 3, 11], massa(37, 3), { nome: "crina_capa" });
+  C("crina", [-6, 25, 1], [12, 9, 4], massa(34), { nome: "crina_nuca" });
+  for (const [s, l] of [[-1, "d"], [1, "e"]])
+    C("crina", [X(s, 5, 7)[0], 25, -2], [2, 9, 3], massa(34), { nome: `crina_lado_${l}` });
+  C("crina", [-6, 30, -7.3], [12, 6, 0], mapa(FRANJA), { nome: "crina_franja" });
+
+  G("topete", "crina", [0, 37, -2]);
+  C("topete", [-3, 37, -5], [6, 3, 9], massa(40, 3), { nome: "topete_massa", rot: [12, 0, 0], pivo: [0, 37, -5] });
+  C("topete", [0, 33, -12], [0, 13, 20], mapa(PERFIL, true), { nome: "topete_perfil" });
+  for (const [s, l] of [[-1, "d"], [1, "e"]]) {
+    G(`topete_lado_${l}`, "topete", [3 * s, 37, -6], [0, 14 * s, 0]);
+    C(`topete_lado_${l}`, [3 * s, 31, -8], [0, 13, 20], mapa(LADO2, true), { nome: `topete_lado_${l}` });
+  }
+  C("topete", [-11, 35, -1], [20, 11, 0], mapa(LEQUE), { nome: "topete_leque", rot: [-12, 0, 0], pivo: [0, 36, -1] });
+
+  // juba das costas: presa ao corpo (não entra nas asas quando a cabeça mexe)
+  G("juba", "corpo", [0, 25, 4]);
+  C("juba", [-8, 18, 3], [16, 8, 4], massa(26), { nome: "juba_meio" });
+  C("juba", [-5, 13, 5], [10, 6, 3], massa(19), { nome: "juba_baixo" });
+  C("juba", [-5, 8, 8], [10, 5, 0], mapa(PONTA), { nome: "juba_ponta" });
+  for (const [s, l] of [[-1, "d"], [1, "e"]])
+    C("juba", [X(s, 5, 8)[0], 14, 7], [3, 4, 0], canto(s), { nome: `juba_canto_${l}` });
+  return Cube.all.length;
+};
+"ok";

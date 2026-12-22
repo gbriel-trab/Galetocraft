@@ -1,0 +1,357 @@
+{
+ "modelos": 1165,
+ "face_rel": {
+  "lados": {
+   "n": 44784,
+   "p25": 0.958,
+   "med": 1.0,
+   "p75": 1.038
+  },
+  "up": {
+   "n": 22392,
+   "p25": 1.0,
+   "med": 1.056,
+   "p75": 1.111
+  },
+  "down": {
+   "n": 22392,
+   "p25": 0.881,
+   "med": 0.938,
+   "p75": 0.99
+  },
+  "south": {
+   "n": 22392,
+   "p25": 0.881,
+   "med": 0.937,
+   "p75": 0.989
+  },
+  "north": {
+   "n": 22392,
+   "p25": 1.015,
+   "med": 1.068,
+   "p75": 1.129
+  }
+ },
+ "grad_vert_topo_sobre_base": {
+  "n": 55692,
+  "p25": 1.0,
+  "med": 1.105,
+  "p75": 1.223,
+  "frac_topo_mais_claro": 0.665
+ },
+ "borda_sobre_miolo": {
+  "n": 44362,
+  "p25": 0.959,
+  "med": 0.993,
+  "p75": 1.026,
+  "frac_borda_mais_escura": 0.21
+ },
+ "rampas": {
+  "n": 753692,
+  "dL_med": 0.055,
+  "dL_p25": 0.047,
+  "dL_p75": 0.073,
+  "dHue_abs_med": 3.991,
+  "dSat_med": -0.045,
+  "frac_sombra_mais_saturada": 0.245,
+  "frac_sombra_gira_para_azul": 0.853,
+  "frac_sem_giro": 0.302
+ },
+ "rampas_por_matiz": {
+  "0-30": {
+   "n": 136998,
+   "dHue_med": -3.3,
+   "azul": 0.85,
+   "dSat": -0.014
+  },
+  "30-60": {
+   "n": 177470,
+   "dHue_med": -3.8,
+   "azul": 0.95,
+   "dSat": -0.081
+  },
+  "60-90": {
+   "n": 27362,
+   "dHue_med": 4.3,
+   "azul": 0.89,
+   "dSat": -0.071
+  },
+  "90-120": {
+   "n": 32166,
+   "dHue_med": 4.4,
+   "azul": 0.93,
+   "dSat": -0.018
+  },
+  "120-150": {
+   "n": 20031,
+   "dHue_med": 4.8,
+   "azul": 0.84,
+   "dSat": 0.028
+  },
+  "150-180": {
+   "n": 17130,
+   "dHue_med": 4.5,
+   "azul": 0.86,
+   "dSat": 0.011
+  },
+  "180-210": {
+   "n": 111534,
+   "dHue_med": 4.2,
+   "azul": 0.91,
+   "dSat": -0.054
+  },
+  "210-240": {
+   "n": 83045,
+   "dHue_med": 3.7,
+   "azul": 0.86,
+   "dSat": -0.014
+  },
+  "240-270": {
+   "n": 36580,
+   "dHue_med": -0.7,
+   "azul": 0.48,
+   "dSat": -0.026
+  },
+  "270-300": {
+   "n": 28832,
+   "dHue_med": -3.4,
+   "azul": 0.83,
+   "dSat": -0.016
+  },
+  "300-330": {
+   "n": 15138,
+   "dHue_med": -3.9,
+   "azul": 0.79,
+   "dSat": -0.05
+  },
+  "330-360": {
+   "n": 67406,
+   "dHue_med": -2.6,
+   "azul": 0.69,
+   "dSat": -0.071
+  }
+ },
+ "tons_por_familia": {
+  "p25": 2.0,
+  "med": 3.0,
+  "p75": 5.0,
+  "p90": 8.0
+ },
+ "pixels_isolados": {
+  "p25": 0.086,
+  "med": 0.117,
+  "p75": 0.165
+ },
+ "amplitude_valor_p5_p95": {
+  "p25": 115.987,
+  "med": 147.937,
+  "p75": 175.023
+ },
+ "faces_grandes": {
+  "n": 31176,
+  "area_med": 72.0,
+  "cores_med": 4.0,
+  "cores_p25": 3.0,
+  "cores_p75": 5.0,
+  "grao_med": 0.048,
+  "grao_p25": 0.0,
+  "grao_p75": 0.095
+ },
+ "planos": {
+  "n": 22748,
+  "transp_med": 0.25,
+  "borda_recorte_sobre_miolo_med": 0.977,
+  "frac_borda_recorte_escura": 0.345
+ },
+ "aves_face_rel": {
+  "pidgey": {
+   "lados": 0.98,
+   "up": 0.74,
+   "down": 1.06,
+   "south": 0.74,
+   "north": 1.4
+  },
+  "pidgeotto": {
+   "lados": 0.99,
+   "up": 1.0,
+   "down": 1.0,
+   "south": 0.93,
+   "north": 1.07
+  },
+  "pidgeot": {
+   "lados": 1.0,
+   "up": 1.04,
+   "down": 0.99,
+   "south": 0.96,
+   "north": 1.07
+  },
+  "farfetchd": {
+   "lados": 1.01,
+   "up": 1.05,
+   "down": 0.88,
+   "south": 0.96,
+   "north": 1.08
+  },
+  "farfetchd_galar": {
+   "lados": 0.99,
+   "up": 0.97,
+   "down": 0.95,
+   "south": 0.74,
+   "north": 1.45
+  },
+  "moltres": {
+   "lados": 1.01,
+   "up": 1.03,
+   "down": 0.95,
+   "south": 0.95,
+   "north": 1.04
+  },
+  "noctowl": {
+   "lados": 1.0,
+   "up": 1.03,
+   "down": 0.96,
+   "south": 0.92,
+   "north": 1.08
+  },
+  "delibird": {
+   "lados": 1.0,
+   "up": 1.1,
+   "down": 0.91,
+   "south": 0.86,
+   "north": 1.21
+  },
+  "torchic_female": {
+   "lados": 1.02,
+   "up": 1.07,
+   "down": 0.92,
+   "south": 1.0,
+   "north": 1.07
+  },
+  "torchic_male": {
+   "lados": 1.02,
+   "up": 1.07,
+   "down": 0.92,
+   "south": 1.0,
+   "north": 1.07
+  },
+  "combusken_female": {
+   "lados": 0.97,
+   "up": 1.04,
+   "down": 0.95,
+   "south": 0.92,
+   "north": 1.05
+  },
+  "combusken_male": {
+   "lados": 0.97,
+   "up": 1.04,
+   "down": 0.95,
+   "south": 0.92,
+   "north": 1.05
+  },
+  "blaziken_female": {
+   "lados": 0.99,
+   "up": 1.06,
+   "down": 0.96,
+   "south": 0.94,
+   "north": 1.07
+  },
+  "blaziken_male": {
+   "lados": 0.98,
+   "up": 1.06,
+   "down": 0.96,
+   "south": 0.94,
+   "north": 1.07
+  },
+  "staraptor_female": {
+   "lados": 0.99,
+   "up": 1.09,
+   "down": 0.95,
+   "south": 0.94,
+   "north": 1.05
+  },
+  "staraptor_male": {
+   "lados": 0.99,
+   "up": 1.09,
+   "down": 0.95,
+   "south": 0.94,
+   "north": 1.05
+  },
+  "braviary": {
+   "lados": 1.01,
+   "up": 1.03,
+   "down": 0.95,
+   "south": 0.96,
+   "north": 1.03
+  },
+  "braviary_hisuian": {
+   "lados": 1.0,
+   "up": 1.06,
+   "down": 0.91,
+   "south": 0.94,
+   "north": 1.07
+  },
+  "fletchinder": {
+   "lados": 1.03,
+   "up": 0.97,
+   "down": 1.02,
+   "south": 0.94,
+   "north": 1.03
+  },
+  "talonflame": {
+   "lados": 1.02,
+   "up": 0.95,
+   "down": 1.02,
+   "south": 0.99,
+   "north": 1.01
+  },
+  "hawlucha": {
+   "lados": 0.97,
+   "up": 1.03,
+   "down": 0.95,
+   "south": 0.89,
+   "north": 1.1
+  },
+  "hawlucha_leafmask": {
+   "lados": 0.97,
+   "up": 1.03,
+   "down": 0.95,
+   "south": 0.89,
+   "north": 1.09
+  },
+  "rowlet": {
+   "lados": 1.0,
+   "up": 1.0,
+   "down": 0.95,
+   "south": 0.93,
+   "north": 1.12
+  },
+  "decidueye": {
+   "lados": 1.01,
+   "up": 1.05,
+   "down": 0.95,
+   "south": 0.98,
+   "north": 1.07
+  },
+  "decidueye_hisuian": {
+   "lados": 0.99,
+   "up": 1.15,
+   "down": 0.9,
+   "south": 0.93,
+   "north": 1.09
+  },
+  "corviknight": {
+   "lados": 1.01,
+   "up": 1.12,
+   "down": 0.86,
+   "south": 0.97,
+   "north": 1.02
+  },
+  "sirfetchd": {
+   "lados": 1.0,
+   "up": 1.01,
+   "down": 0.96,
+   "south": 0.98,
+   "north": 1.04
+  }
+ }
+}

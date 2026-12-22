@@ -1,0 +1,452 @@
+{
+ "_aviso": "PROPOSTA DE HABITAT (21/11/2026). Não vem do banco vigente: o banco não define onde cada espécie vive. Escrito à mão a partir do que cada criatura é, sem tabela de elemento por bioma. Ajustável pelo dono. 21/11: o dono pediu 1 ou 2 biomas por galeto.",
+ "_campos": {
+  "biomas": "onde pode aparecer: '#minecraft:is_beach' (grupo de biomas) ou 'minecraft:stony_shore' (bioma)",
+  "peso": "frequência entre os animais do bioma (galinha = 10; Mítico bem raro)",
+  "grupo": "quantos aparecem juntos [mín, máx]",
+  "chance": "filtro extra de raridade (0–1) aplicado a cada tentativa",
+  "horario": "dia, noite ou qualquer (só no surgimento durante o jogo; na criação do mundo vale qualquer)",
+  "ceu_aberto": "precisa ver o céu",
+  "perto_de_agua": "precisa de água a até N blocos (0 = não exige)",
+  "distancia_minima_mesma_especie": "não aparece se já houver outro da mesma espécie a até N blocos",
+  "encontro": "se existir, a espécie não entra na lista de animais do bioma: o jogo sorteia por minuto, perto de cada jogador. chance_por_minuto; clima (tempestade, chuva, limpo); na_agua; unico (um por mundo, vai embora com a tempestade); nivel; exige_elementos (quantos dos 6 no bando)"
+ },
+ "especies": {
+  "pirococo": {
+   "descricao": "Galo-fênix: savana e badlands, com o sol alto.",
+   "biomas": [
+    "minecraft:savanna",
+    "minecraft:badlands"
+   ],
+   "peso": 1,
+   "grupo": [
+    1,
+    1
+   ],
+   "chance": 0.35,
+   "horario": "dia",
+   "ceu_aberto": true,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 128
+  },
+  "cocorrego": {
+   "descricao": "Galo do Mar: praia e costa de pedra, sempre perto da água.",
+   "biomas": [
+    "minecraft:beach",
+    "minecraft:stony_shore"
+   ],
+   "peso": 1,
+   "grupo": [
+    1,
+    1
+   ],
+   "chance": 0.35,
+   "horario": "qualquer",
+   "ceu_aberto": false,
+   "perto_de_agua": 6,
+   "distancia_minima_mesma_especie": 128
+  },
+  "esporoco": {
+   "descricao": "Galoa das plantas tóxicas: floresta escura e pântano.",
+   "biomas": [
+    "minecraft:dark_forest",
+    "minecraft:swamp"
+   ],
+   "peso": 1,
+   "grupo": [
+    1,
+    1
+   ],
+   "chance": 0.35,
+   "horario": "qualquer",
+   "ceu_aberto": false,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 128
+  },
+  "cocorak": {
+   "descricao": "Colosso das Dunas: deserto aberto, entre as dunas de areia.",
+   "biomas": [
+    "minecraft:desert"
+   ],
+   "peso": 1,
+   "grupo": [
+    1,
+    1
+   ],
+   "chance": 0.35,
+   "horario": "qualquer",
+   "ceu_aberto": true,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 128
+  },
+  "cocorion": {
+   "descricao": "Espadachim dos Vendavais: colinas varridas pelo vento e picos de pedra, a céu aberto.",
+   "biomas": [
+    "minecraft:windswept_hills",
+    "minecraft:stony_peaks"
+   ],
+   "peso": 1,
+   "grupo": [
+    1,
+    1
+   ],
+   "chance": 0.35,
+   "horario": "qualquer",
+   "ceu_aberto": true,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 128
+  },
+  "cocorvolt": {
+   "descricao": "Senhor da Tempestade: picos recortados, onde caem os raios, e o prado alto aos pés deles, a céu aberto.",
+   "biomas": [
+    "minecraft:jagged_peaks",
+    "minecraft:meadow"
+   ],
+   "peso": 1,
+   "grupo": [
+    1,
+    1
+   ],
+   "chance": 0.35,
+   "horario": "qualquer",
+   "ceu_aberto": true,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 128
+  },
+  "axococo": {
+   "descricao": "Brejos, manguezais e margens de rio: vive na água rasa, entre os nenúfares.",
+   "biomas": [
+    "minecraft:swamp",
+    "minecraft:mangrove_swamp",
+    "minecraft:river"
+   ],
+   "peso": 10,
+   "grupo": [
+    1,
+    1
+   ],
+   "chance": 1.0,
+   "horario": "qualquer",
+   "ceu_aberto": false,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 48
+  },
+  "vagalo": {
+   "descricao": "Matas e florestas floridas, à noite: o abdômen acende no escuro.",
+   "biomas": [
+    "minecraft:forest",
+    "minecraft:flower_forest",
+    "minecraft:birch_forest"
+   ],
+   "peso": 10,
+   "grupo": [
+    1,
+    1
+   ],
+   "chance": 1.0,
+   "horario": "noite",
+   "ceu_aberto": false,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 48
+  },
+  "taturico": {
+   "descricao": "galo-tatu das rochas: badlands e savana",
+   "biomas": [
+    "minecraft:badlands",
+    "minecraft:savanna"
+   ],
+   "peso": 10,
+   "grupo": [
+    1,
+    1
+   ],
+   "chance": 1.0,
+   "horario": "qualquer",
+   "ceu_aberto": false,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 48
+  },
+  "espinhoco": {
+   "descricao": "Galo-planta de espinhos em leque: florestas fechadas.",
+   "biomas": [
+    "minecraft:forest",
+    "minecraft:dark_forest"
+   ],
+   "peso": 10,
+   "grupo": [
+    1,
+    1
+   ],
+   "chance": 1.0,
+   "horario": "qualquer",
+   "ceu_aberto": false,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 48
+  },
+  "salambrasa": {
+   "descricao": "Galo-salamandra de brasa: badlands de terra quente.",
+   "biomas": [
+    "minecraft:wooded_badlands",
+    "minecraft:eroded_badlands"
+   ],
+   "peso": 10,
+   "grupo": [
+    1,
+    1
+   ],
+   "chance": 1.0,
+   "horario": "qualquer",
+   "ceu_aberto": false,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 48
+  },
+  "morcegalo": {
+   "descricao": "galo-morcego das cavernas, penhascos e ventos fortes",
+   "biomas": [
+    "minecraft:dripstone_caves",
+    "minecraft:windswept_hills",
+    "minecraft:stony_shore"
+   ],
+   "peso": 10,
+   "grupo": [
+    1,
+    1
+   ],
+   "chance": 1.0,
+   "horario": "qualquer",
+   "ceu_aberto": false,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 48
+  },
+  "carangoco": {
+   "descricao": "galo-caranguejo das praias, costões e mangues",
+   "biomas": [
+    "minecraft:beach",
+    "minecraft:stony_shore",
+    "minecraft:mangrove_swamp"
+   ],
+   "peso": 10,
+   "grupo": [
+    1,
+    1
+   ],
+   "chance": 1.0,
+   "horario": "qualquer",
+   "ceu_aberto": false,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 48
+  },
+  "libeloco": {
+   "descricao": "galo-libélula dos rios, brejos e campos de flores",
+   "biomas": [
+    "minecraft:river",
+    "minecraft:swamp",
+    "minecraft:flower_forest"
+   ],
+   "peso": 10,
+   "grupo": [
+    1,
+    1
+   ],
+   "chance": 1.0,
+   "horario": "qualquer",
+   "ceu_aberto": false,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 48
+  },
+  "quartzalo": {
+   "descricao": "Galo de quartzo: cristais na crista e um geodo em cada asa.",
+   "biomas": [
+    "minecraft:stony_peaks",
+    "minecraft:windswept_gravelly_hills"
+   ],
+   "peso": 10,
+   "grupo": [
+    1,
+    1
+   ],
+   "chance": 1.0,
+   "horario": "qualquer",
+   "ceu_aberto": false,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 48
+  },
+  "faiscoco": {
+   "descricao": "Galo de faísca: capa de brasa e uma lanterna elétrica no peito.",
+   "biomas": [
+    "minecraft:windswept_savanna",
+    "minecraft:savanna_plateau"
+   ],
+   "peso": 5,
+   "grupo": [
+    1,
+    1
+   ],
+   "chance": 0.8,
+   "horario": "qualquer",
+   "ceu_aberto": false,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 48
+  },
+  "mariposoco": {
+   "descricao": "Galo-mariposa: asas de chama que só se abrem na briga.",
+   "biomas": [
+    "minecraft:old_growth_birch_forest",
+    "minecraft:cherry_grove"
+   ],
+   "peso": 5,
+   "grupo": [
+    1,
+    1
+   ],
+   "chance": 0.8,
+   "horario": "qualquer",
+   "ceu_aberto": false,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 48
+  },
+  "castoroco": {
+   "descricao": "Galo-castor de bigode: dentões, folhas nos ombros e uma cauda em pá.",
+   "biomas": [
+    "minecraft:river",
+    "minecraft:taiga",
+    "minecraft:forest"
+   ],
+   "peso": 10,
+   "grupo": [
+    1,
+    1
+   ],
+   "chance": 1.0,
+   "horario": "qualquer",
+   "ceu_aberto": false,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 48
+  },
+  "renacoco": {
+   "descricao": "Ave das três chamas: vive no Nether, entre almas e basalto. Encontro raro.",
+   "biomas": [
+    "minecraft:soul_sand_valley",
+    "minecraft:basalt_deltas"
+   ],
+   "peso": 1,
+   "grupo": [
+    1,
+    1
+   ],
+   "chance": 1.0,
+   "horario": "qualquer",
+   "ceu_aberto": false,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 160,
+   "encontro": {
+    "chance_por_minuto": 0.06
+   }
+  },
+  "frankoco": {
+   "descricao": "Remendado por um raio: aparece em montanhas e planaltos, só durante tempestades.",
+   "biomas": [
+    "#minecraft:is_mountain",
+    "minecraft:savanna_plateau"
+   ],
+   "peso": 1,
+   "grupo": [
+    1,
+    1
+   ],
+   "chance": 1.0,
+   "horario": "qualquer",
+   "ceu_aberto": true,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 128,
+   "encontro": {
+    "chance_por_minuto": 0.2,
+    "clima": "tempestade"
+   }
+  },
+  "cabacoco": {
+   "descricao": "A cabana que anda: ronda a floresta escura e o Jardim Pálido à noite.",
+   "biomas": [
+    "minecraft:dark_forest",
+    "minecraft:pale_garden"
+   ],
+   "peso": 4,
+   "grupo": [
+    1,
+    1
+   ],
+   "chance": 0.35,
+   "horario": "noite",
+   "ceu_aberto": false,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 96
+  },
+  "sirenoco": {
+   "descricao": "Cantora das marés: ouvida no oceano, à noite e com chuva. Encontro raro.",
+   "biomas": [
+    "#minecraft:is_ocean",
+    "#minecraft:is_beach"
+   ],
+   "peso": 1,
+   "grupo": [
+    1,
+    1
+   ],
+   "chance": 1.0,
+   "horario": "noite",
+   "ceu_aberto": true,
+   "perto_de_agua": 12,
+   "distancia_minima_mesma_especie": 160,
+   "encontro": {
+    "chance_por_minuto": 0.15,
+    "clima": "chuva",
+    "na_agua": true
+   }
+  },
+  "quetzalcoco": {
+   "descricao": "Lendário único no mundo: desce sobre selvas e montanhas na tempestade, para quem já tem galetos dos 6 elementos.",
+   "biomas": [
+    "#minecraft:is_jungle",
+    "#minecraft:is_mountain"
+   ],
+   "peso": 1,
+   "grupo": [
+    1,
+    1
+   ],
+   "chance": 1.0,
+   "horario": "qualquer",
+   "ceu_aberto": true,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 0,
+   "encontro": {
+    "chance_por_minuto": 0.002,
+    "clima": "tempestade",
+    "unico": true,
+    "nivel": 70,
+    "exige_elementos": 6
+   }
+  },
+  "wukoco": {
+   "descricao": "Rei da nuvem dourada: cruza picos e bambuzais em dias de céu limpo. Encontro raro.",
+   "biomas": [
+    "#minecraft:is_mountain",
+    "minecraft:bamboo_jungle"
+   ],
+   "peso": 1,
+   "grupo": [
+    1,
+    1
+   ],
+   "chance": 1.0,
+   "horario": "dia",
+   "ceu_aberto": true,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 160,
+   "encontro": {
+    "chance_por_minuto": 0.03,
+    "clima": "limpo"
+   }
+  }
+ }
+}
