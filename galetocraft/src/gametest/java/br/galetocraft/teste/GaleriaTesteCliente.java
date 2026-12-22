@@ -170,10 +170,18 @@ public class GaleriaTesteCliente implements FabricClientGameTest {
 			final TestServerContext servidor = mundo.getServer();
 			servidor.runCommand("weather clear");
 			servidor.runCommand("time set noon");
+			servidor.runCommand("gamerule spawn_mobs false");
+			servidor.runCommand("kill @e[type=!player]");
 			for (String id : especies) {
 				final double h = altura.getOrDefault(id, 2.0);
+				// de perto; quem tem cauda ou asas compridas precisa de mais espaço
+				final double dist = 1.15 * h + switch (id) {
+					case "quetzalcoco" -> 2.6;
+					case "cocorak", "libeloco", "wukoco" -> 1.6;
+					default -> 1.0;
+				};
 				servidor.runCommand("tp @e[type=!player] 0 -400 0");
-				servidor.runCommand(String.format(Locale.ROOT, "tp @p 0 -60 %.2f 0 %d", 4 - (1.9 * h + 1.2), h < 1.5 ? 14 : 4));
+				servidor.runCommand(String.format(Locale.ROOT, "tp @p 0 -60 %.2f 0 %.1f", 4 - dist, Math.toDegrees(Math.atan2(1.62 - 0.5 * h, dist))));
 				servidor.runCommand(String.format(Locale.ROOT, "summon galetocraft:%s 0 -60 4 {Rotation:[145f,0f],NoAI:1b}", id));
 				contexto.waitTicks(20);
 				TesteLeve.esperarMundo(contexto, mundo);

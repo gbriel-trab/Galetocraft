@@ -37,7 +37,7 @@ public class SuportesTesteCliente implements FabricClientGameTest {
 			final TestServerContext servidor = mundo.getServer();
 			servidor.runCommand("time set noon");
 			servidor.runCommand("weather clear");
-			servidor.runCommand("gamerule doMobSpawning false");
+			servidor.runCommand("gamerule spawn_mobs false");
 			contexto.waitTicks(20);
 			servidor.runOnServer(s -> {
 				final ServerPlayer p = s.getPlayerList().getPlayers().get(0);

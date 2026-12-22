@@ -45,7 +45,7 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 			final var servidor = mundo.getServer();
 			servidor.runCommand("time set noon");
 			servidor.runCommand("weather clear");
-			servidor.runCommand("gamerule doMobSpawning false");
+			servidor.runCommand("gamerule spawn_mobs false");
 			contexto.waitTicks(20);
 
 			// 0) Escolha do inicial: a tela abre sozinha na primeira entrada
