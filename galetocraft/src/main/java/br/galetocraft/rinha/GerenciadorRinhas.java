@@ -168,12 +168,23 @@ public final class GerenciadorRinhas {
 		GaletocraftMod.LOGGER.debug("Rinha: {} x {}", meus.get(0).nome(), adv.nome());
 	}
 
+	/** Quanto (graus) do centro à borda esquerda da tela ainda mostra um galeto: 16:9 no campo de visão padrão (51°), com folga. */
+	private static final double MEIA_TELA_GRAUS = 47;
+
+	/** Quantos graus a câmera pode girar para a direita sem cortar este galeto (corpo e cauda) na borda esquerda. */
+	private static double folgaEsquerda(Vec3 olho, double dx, double dz, GaloEntity g) {
+		final double gx = g.getX() - olho.x, gz = g.getZ() - olho.z;
+		final double angulo = Math.toDegrees(Math.atan2(-gx, gz) - Math.atan2(-dx, dz)); // negativo = à esquerda do meio
+		final double corpo = Math.toDegrees(Math.atan2(0.65 * g.getBbHeight(), Math.sqrt(gx * gx + gz * gz)));
+		return MEIA_TELA_GRAUS + net.minecraft.util.Mth.wrapDegrees(angulo) - corpo;
+	}
+
 	/** O treinador olha para o meio da luta, girado {@code giro} graus para a direita (a interface fica embaixo). */
 	private static void virarCamera(ServerPlayer jogador, GaloEntity meu, GaloEntity alvo, double giro) {
 		final Vec3 meio = meu.position().lerp(alvo.position(), 0.5).add(0, 0.9, 0);
 		final Vec3 olho = jogador.getEyePosition();
 		final double dx = meio.x - olho.x, dz = meio.z - olho.z, dist = Math.sqrt(dx * dx + dz * dz);
-		final double yaw = Math.atan2(-dx, dz) + Math.toRadians(giro);
+		final double yaw = Math.atan2(-dx, dz) + Math.toRadians(Math.max(0, Math.min(giro, Math.min(folgaEsquerda(olho, dx, dz, meu), folgaEsquerda(olho, dx, dz, alvo)))));
 		jogador.lookAt(EntityAnchorArgument.Anchor.EYES, new Vec3(olho.x - Math.sin(yaw) * dist, meio.y, olho.z + Math.cos(yaw) * dist));
 	}
 

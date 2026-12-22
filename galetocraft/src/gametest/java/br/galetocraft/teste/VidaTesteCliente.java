@@ -171,6 +171,7 @@ public class VidaTesteCliente implements FabricClientGameTest {
 	/**
 	 * rinha:passivas=id1,id2 → três rodadas com cada um (as passivas de #006 a #018), sem as fotos de cada passo; o
 	 * terceiro turno é a troca, para ver o que passa para quem entra.
+	 * GALETO_RIVAL=id troca o galeto indomado (padrão: cocorrego).
 	 */
 	private void rinhas(ClientGameTestContext contexto, TestServerContext servidor, String modo) {
 		String filtro = modo.contains(":") ? modo.substring(modo.indexOf(':') + 1) : "";
@@ -193,7 +194,7 @@ public class VidaTesteCliente implements FabricClientGameTest {
 						galeto("sirenoco", List.of(), 60)), List.of(), true, true));
 			});
 			servidor.runCommand("tp @p 0 -60 -4 0 10");
-			servidor.runCommand("summon galetocraft:cocorrego 0 -60 4 {Rotation:[180f,0f],NoAI:1b}");
+			servidor.runCommand("summon galetocraft:" + System.getenv().getOrDefault("GALETO_RIVAL", "cocorrego") + " 0 -60 4 {Rotation:[180f,0f],NoAI:1b}");
 			contexto.setScreen(() -> null);
 			contexto.waitTicks(10);
 			if (id.equals("renacoco")) {   // telas do bando com os novos
