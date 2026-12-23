@@ -43,7 +43,7 @@ Twenty-four monster roosters to capture, train and take to the Rinha, straight f
 - **Turn-based Rinha**, three on three: breath, elements, weather, well-timed switches, and a Crowd that backs whoever puts on a good show.
 - **Seven Masters** who set up camp near you. Each one teaches moves, and once you beat all seven you can invite them over for one big night.
 - **The yard is yours:** a perch where your galetos live, leave you a gift every day and dance when a record plays; a ladder of challenges; a scarecrow that keeps a friend's battle waiting; an iron rooster that points toward your next Master; and a banner with your own name and design.
-- **The Galetário**, a book that fills up as you discover each species. Complete a group and you get a painting for your wall, and the yard card has quick tasks that give XP.
+- **The Galetário**, a book that fills up as you discover each species. Complete a wing and you get its group portrait for your wall, and the yard card has quick tasks that give XP.
 - **One in a hundred** wild galetos has golden feathers and leaves a trail wherever it walks.
 - Little ones ride under your arm. Big ones you can ride.
 
