@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
 
@@ -29,13 +30,10 @@ import br.galetocraft.texto.Textos.Lingua;
 /** As telas nas duas línguas: nenhuma frase escrita no código, todo nome dos dados com tradução e listas na ordem de quem lê. */
 class TextosDasTelasTest {
 	private static final Path TELAS = Path.of("src/client/java/br/galetocraft/client/tela");
-	/** As telas que já falam as duas línguas. */
-	private static final List<String> CONVERTIDAS = List.of("TelaBase", "LivroAntigo", "GiroModelo", "TelaInicial", "Galolpeteca", "TelaEspecie", "TelaGolpes",
-			"RinhaDetalhes", "RinhaSilhueta");
 	private static final Pattern COMENTARIO = Pattern.compile("/\\*.*?\\*/|//[^\n]*", Pattern.DOTALL);
 	private static final Pattern ENTRE_ASPAS = Pattern.compile("\"((?:[^\"\\\\]|\\\\.)*)\"");
-	/** O que pode ficar no código: chave, nome de arquivo ou de campo, formato de número e símbolo solto. */
-	private static final Pattern SEM_FRASE = Pattern.compile("([a-z0-9.][A-Za-z0-9_./:]*)?|%0?\\d*[ds]|[^\\p{L}]*(kg)?");
+	/** O que pode ficar no código: chave, nome de arquivo ou de campo, formato de número, símbolo solto e palavra igual nas duas línguas. */
+	private static final Pattern SEM_FRASE = Pattern.compile("([a-z0-9.][A-Za-z0-9_./:]*)?|%0?\\d*[ds]|[^\\p{L}]*(kg)?|XP |VS|Rinha|Galeto|contra-ataque|(?i:embalo)[ !✔]*");
 
 	private static String codigo(String tela) throws IOException {
 		return COMENTARIO.matcher(Files.readString(TELAS.resolve(tela + ".java"))).replaceAll("");
@@ -44,10 +42,12 @@ class TextosDasTelasTest {
 	@Test
 	void nenhumaFraseEscritaNoCodigoDasTelas() throws IOException {
 		final List<String> sobraram = new ArrayList<>();
-		for (String tela : CONVERTIDAS)
-			for (Matcher m = ENTRE_ASPAS.matcher(codigo(tela)); m.find();)
-				if (!SEM_FRASE.matcher(m.group(1)).matches())
-					sobraram.add(tela + ": " + m.group(1));
+		try (Stream<Path> telas = Files.list(TELAS)) {
+			for (String tela : telas.map(p -> p.getFileName().toString().replace(".java", "")).sorted().toList())
+				for (Matcher m = ENTRE_ASPAS.matcher(codigo(tela)); m.find();)
+					if (!SEM_FRASE.matcher(m.group(1)).matches())
+						sobraram.add(tela + ": " + m.group(1));
+		}
 		assertTrue(sobraram.isEmpty(), "passe para ferramentas/idiomas: " + sobraram);
 	}
 
@@ -159,13 +159,14 @@ class TextosDasTelasTest {
 			}
 	}
 
-	/** Mestra Maré, Verdejar e Ventania também dão revanche: o aviso da cadeira não pode chamar o Mestre de "ele". */
+	/** Mestra Maré, Verdejar e Ventania também dão treino e revanche: o que o jogo diz ali não pode chamar o Mestre de "ele". */
 	@Test
-	void osAvisosDaCadeiraServemParaMestreEMestra() {
-		for (String chave : List.of("cadeira.sem_pluma", "cadeira.nao_venceu", "cadeira.chegou")) {
-			final String texto = Textos.em(Lingua.PT, chave, "Mestra Maré");
-			assertTrue(!Pattern.compile("\\b(?:d?ele|nele|o Mestre)\\b").matcher(texto).find(), texto);
-		}
+	void aCadeiraEOTreinoServemParaMestreEMestra() {
+		final Pattern ele = Pattern.compile("(?i)\\b(?:d?ele|nele|o Mestre)\\b");
+		final List<String> erradas = Lingua.PT.textos().entrySet().stream()
+				.filter(e -> e.getKey().startsWith("galetocraft.cadeira.") || e.getKey().startsWith("galetocraft.rinha.treino."))
+				.filter(e -> ele.matcher(e.getValue()).find()).map(e -> e.getKey() + ": " + e.getValue()).toList();
+		assertEquals(List.of(), erradas);
 	}
 
 	/** O livro do Minecraft quebra a linha em 114 pixels: verso mais comprido parte no meio e estraga a estrofe do cordel. */
@@ -174,9 +175,11 @@ class TextosDasTelasTest {
 		for (Lingua l : Lingua.values())
 			l.textos().forEach((chave, texto) -> {
 				if (chave.matches(".*noite\\.cordel\\.(?:abertura|meio|luta|fim)\\..*"))
-					for (String verso : texto.split("\n"))
-						if (!verso.contains("%"))
-							assertEquals(1, linhas(verso, 114), l + ", " + chave + ": " + verso);
+					for (String verso : texto.split("\n")) {
+						// no lugar do nome, o mais largo de quem joga (16 letras)
+						final String inteiro = verso.replace("%s", "W".repeat(16));
+						assertEquals(1, linhas(inteiro, 114), l + ", " + chave + ": " + inteiro);
+					}
 			});
 	}
 }

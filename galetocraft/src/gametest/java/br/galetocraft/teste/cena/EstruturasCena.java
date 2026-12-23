@@ -297,7 +297,7 @@ public final class EstruturasCena implements CenaNoJogo {
 			escureceu |= palco.noServidor(p -> p.hasEffect(MobEffects.DARKNESS));
 			Relogio.acelerar(palco, 120);
 		}
-		palco.log("gritador da cidade antiga: a tela " + (escureceu ? "escurece, mas o Guardião não vem" : "não escurece"));
+		palco.conferir(escureceu, "o gritador gritou de verdade: a tela escurece");
 		palco.conferirIgual(List.of(), bichos(palco), "bichos depois de cinco gritos");
 	}
 
@@ -324,7 +324,8 @@ public final class EstruturasCena implements CenaNoJogo {
 		return palco.noServidor(p -> {
 			final List<String> l = new ArrayList<>();
 			p.level().getServer().getAllLevels().forEach(m -> m.getAllEntities().forEach(e -> {
-				if (e instanceof Mob && SemBichos.bicho(e))
+				// de propósito, sem perguntar ao mod quais são os bichos: um esquecido na lista dele apareceria aqui
+				if (e instanceof Mob && net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getNamespace().equals("minecraft"))
 					l.add(e.getType() + " " + e.blockPosition().toShortString());
 			}));
 			return l;

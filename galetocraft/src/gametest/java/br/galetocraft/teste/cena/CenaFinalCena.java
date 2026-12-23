@@ -100,6 +100,9 @@ public final class CenaFinalCena implements CenaNoJogo {
 		final Vec3 antes = palco.noServidor(ServerPlayer::position);
 		palco.contexto.getInput().holdKeyFor(o -> o.keyRight, 8);
 		palco.conferir(palco.noServidor(p -> p.position().distanceTo(antes)) > 0.8, "anda durante a cena");
+		palco.fazerNoServidor(p -> p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, caido(p).getBoundingBox().getCenter()));
+		palco.esperar(4);
+		palco.conferir(palco.noServidor(p -> CapturaPena.alvoNaMira(p, 20, g -> g == caido(p)) != null), "o vencido está bem na mira, ao alcance");
 		palco.contexto.getInput().pressKey(GaletocraftClient.TECLA_LANCAR);
 		palco.esperar(3);
 		palco.conferir(palco.tela().equals("nenhuma") && palco.noServidor(p -> !GerenciadorRinhas.emRinha(p) && GerenciadorRinhas.emCena(p)), "a tecla R não pega quem está de saída");
@@ -110,7 +113,10 @@ public final class CenaFinalCena implements CenaNoJogo {
 		filmar(palco, "3_vitoria", 7, 8);
 		palco.conferir(palco.esperarAte(80, () -> palco.noServidor(p -> !GerenciadorRinhas.emCena(p))), "a cena acaba");
 		nadaSobrou(palco, "vitória no mato");
-		palco.conferir(palco.noServidor(p -> LutaDeTeste.indomados(p).stream().allMatch(g -> g.papel() == Papel.DESPEDIDA && !g.capturavel())), "o vencido corre para o mato");
+		palco.conferir(palco.noServidor(p -> {
+			final var foi = LutaDeTeste.indomados(p);
+			return foi.size() == 1 && foi.getFirst().papel() == Papel.DESPEDIDA && !foi.getFirst().capturavel();
+		}), "o vencido corre para o mato");
 		palco.conferir(palco.esperarAte(260, () -> palco.noServidor(p -> Palco.galetos(p).isEmpty())), "e some");
 	}
 
@@ -218,7 +224,7 @@ public final class CenaFinalCena implements CenaNoJogo {
 		// o lugar descarrega no meio da cena: na volta ninguém está parado nem invulnerável
 		acabarLogo(palco, "carangoco:8", EventosRinha.Fim.VITORIA);
 		palco.comando("tp @p 1500.5 -60 0.5");
-		palco.conferir(palco.esperarAte(300, () -> palco.noServidor(p -> !GerenciadorRinhas.emCena(p))), "ir para muito longe encerra a cena");
+		palco.conferir(palco.esperarAte(100, () -> palco.noServidor(p -> !GerenciadorRinhas.emCena(p))), "ir para muito longe encerra a cena"); // sozinha ela levaria uns 160
 		palco.esperar(60);
 		palco.comando("tp @p 0.5 -60 -4 0 10");
 		palco.esperar(60);

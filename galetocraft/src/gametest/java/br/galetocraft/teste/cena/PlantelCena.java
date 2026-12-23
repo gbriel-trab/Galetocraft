@@ -396,11 +396,7 @@ public final class PlantelCena implements CenaNoJogo {
 
 		// no meio de uma Rinha nada muda
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
-		palco.comando("summon galetocraft:cocorrego 0.5 -60 5.5");
-		palco.esperar(3);
-		palco.contexto.getInput().pressKey(GaletocraftClient.TECLA_LANCAR);
-		palco.esperarAte(100, () -> palco.noServidor(GerenciadorRinhas::emRinha));
-		palco.conferir(palco.noServidor(GerenciadorRinhas::emRinha), "Rinha aberta");
+		palco.conferir(LutaDeTeste.contraIndomado(palco, "cocorrego:12") && palco.noServidor(GerenciadorRinhas::emRinha), "Rinha aberta");
 		for (CustomPacketPayload pedido : new CustomPacketPayload[] { new BandosProntos.Pedido(true, 0), new OrganizarBando.Pedido("trocar", b.get(0), r),
 				new OrganizarBando.Pedido("guardar", b.get(4), r), new OrganizarBando.Pedido("frente", b.get(4), r), new OrganizarBando.Pedido("favorito", r, r) })
 			palco.fazerNoCliente(mc -> ClientPlayNetworking.send(pedido));

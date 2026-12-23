@@ -249,6 +249,7 @@ public final class CantoCena implements CenaNoJogo {
 		palco.conferir(ouviu.get(0).startsWith("0:voz.canto 0.00") && ouviu.get(3).startsWith("3:voz.canto 1.00") && ouviu.get(1).startsWith("1:"), "mexer no volume das vozes toca uma amostra no volume novo");
 		palco.conferir(ouviu.get(3).endsWith("tom " + Vozes.tom("frankoco")), "na voz do primeiro do Bando");
 		palco.fazerNoCliente(mc -> {
+			Opcoes.musica(0); // para o clique ter o que mudar
 			final TelaSons t = (TelaSons) mc.screen;
 			final double[] onde = t.centro(1, 2);
 			t.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(onde[0], onde[1], new net.minecraft.client.input.MouseButtonInfo(0, 0)), false);

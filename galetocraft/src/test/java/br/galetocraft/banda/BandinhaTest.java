@@ -126,6 +126,8 @@ class BandinhaTest {
 				final List<Tocou> l = tocar(r, 17, 200);
 				assertTrue(r.acabou());
 				assertTrue(l.get(l.size() - 1).tique() < 17 + 20 + 90, "o fecho é curto");
+				if (f == Regente.Fecho.SECO) // o fecho seco é uma batida só, a última: tem de cair no tempo
+					assertEquals(0, l.get(l.size() - 1).tique() % (compasso(m.toque(), false) / Toque.TEMPOS), m.toque().nome() + ": o fecho caiu fora do tempo");
 				assertEquals(f != Regente.Fecho.SECO, l.stream().anyMatch(t -> t.batida().instrumento() == Instrumento.PIFANO));
 			}
 		final Regente calado = new Regente(Repertorio.musicas().get(0));

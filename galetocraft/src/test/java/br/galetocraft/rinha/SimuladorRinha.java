@@ -286,6 +286,8 @@ final class SimuladorRinha {
 			} else
 				deles.add(galeto(es.get(rnd.nextInt(es.size())), Math.clamp(nivel - 3 + rnd.nextInt(5), 1, 100), rnd, null));
 			final Rinha r = new Rinha(meus, deles, rnd, rnd.nextInt(10) * 10, lugar == Lugar.MESTRE);
+			if (lugar == Lugar.MESTRE)
+				r.comandante = Comandante.MESTRE;
 			if (!lutar(r, null, new int[1], true))
 				continue;
 			vitorias++;

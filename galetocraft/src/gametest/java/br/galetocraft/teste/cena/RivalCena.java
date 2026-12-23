@@ -76,7 +76,7 @@ public final class RivalCena implements CenaNoJogo {
 		palco.conferir(palco.noServidor(p -> {
 			final GaloEntity g = g(p, id);
 			return Rivais.ehRival(g, p) && g.hasCustomName() && g.isCustomNameVisible() && g.isPersistenceRequired() && g.hasHome()
-					&& g.getCustomName().getString().contains("Topetud") || g.getCustomName().getString().contains("Cocky");
+					&& (g.getCustomName().getString().contains("Topetud") || g.getCustomName().getString().contains("Cocky"));
 		}), "tem nome à vista, não some sozinho e tem um lugar: " + palco.noServidor(p -> g(p, id).getCustomName().getString()));
 		palco.foto("1_nasceu");
 		RinhaNoPalco.mirar(palco, id, 4);
@@ -152,12 +152,14 @@ public final class RivalCena implements CenaNoJogo {
 		palco.conferirIgual(31, nivel(id), "sem subir de novo");
 
 		palco.bando("cocorrego:60");
+		palco.comando("advancement revoke @p everything"); // a cena da caderneta, no mesmo mundo, marca todas
 		palco.conferir(RinhaNoPalco.lancar(palco, id), "segunda revanche");
 		RinhaNoPalco.vez(palco);
 		palco.foto("2_revanche_cartao");
 		palco.fazerNoServidor(br.galetocraft.rinha.GerenciadorRinhas::testeEnfraquecerAdversario);
 		palco.conferir(RinhaNoPalco.ateOFim(palco, 20) >= 0, "a revanche vencida acaba");
 		palco.conferirIgual(Papel.RIVAL_VENCIDO, papel(id), "venceu: o rival baixou a crista e ficou");
+		palco.conferir(Ponteiro.feita(palco, br.galetocraft.meta.Caderneta.Meta.REVANCHE), "a caderneta marca a revanche");
 		palco.foto("3_vencido_na_hora");
 		palco.conferir(palco.noServidor(p -> Rivais.ehRival(g(p, id), p) && Rivais.entregue(g(p, id), p) && !g(p, id).desafiavel()), "entregue à Pena, sem mais luta");
 		palco.fazerNoServidor(p -> {
@@ -188,7 +190,7 @@ public final class RivalCena implements CenaNoJogo {
 		final UUID outro = RinhaNoPalco.indomado(palco, "vagalo:20", 8.5, 8.5);
 		acabou(outro, EventosRinha.Fim.DERROTA);
 		palco.conferirIgual(Papel.RIVAL, papel(outro), "a rixa acabou: outra derrota cria outro rival");
-		palco.conferir(palco.noServidor(p -> !Apelidos.nome(g(p, outro).especie(), g(p, outro).individuo(), Rivais.apelidoDe(g(p, outro))).getString().contains("opetud")),
+		palco.conferir(palco.noServidor(p -> !Rivais.apelidoDe(g(p, outro)).equals(Rivais.apelidoDe(g(p, id)))),
 				"com outro apelido: " + palco.noServidor(p -> g(p, outro).getCustomName().getString()));
 
 		// a Pena pega na primeira (a chance normal é de uns poucos por cento)

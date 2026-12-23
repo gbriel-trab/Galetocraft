@@ -161,12 +161,12 @@ public final class FogueiraCena implements CenaNoJogo {
 			levantou |= dele(palco, m -> !m.sentado());
 			passeou |= dele(palco, m -> m.campo().assento().distanceTo(m.position()) > 1.5);
 			if (i == 5) {
-				palco.conferir(palco.noCliente(mc -> mc.level.getEntitiesOfClass(MestreEntity.class, mc.player.getBoundingBox().inflate(200)).size()) == 1, "a 66 blocos o jogo ainda o mostra");
+				palco.conferirIgual(1L, aVista(palco), "a 66 blocos o jogo ainda o mostra");
 				palco.foto("fumaca_66");
 				palco.comando("tp @p 0.5 -60 -105.5 0 -5");
 			}
 			if (i == 12) {
-				palco.conferir(palco.noCliente(mc -> mc.level.getEntitiesOfClass(MestreEntity.class, mc.player.getBoundingBox().inflate(200)).size()) == 1, "a 111 blocos também");
+				palco.conferirIgual(1L, aVista(palco), "a 111 blocos também");
 				palco.foto("fumaca_111");
 				palco.comando("time set midnight");
 				palco.esperar(10);
@@ -180,6 +180,14 @@ public final class FogueiraCena implements CenaNoJogo {
 		palco.conferir(dele(palco, m -> m.campo().fogo().distanceTo(m.position()) < 9), "sem sair de perto da fogueira");
 	}
 
+	/** Quantos Mestres o jogo desenha daqui (existir no computador de quem joga não basta: de longe ele deixaria de desenhar). */
+	private static long aVista(Palco palco) {
+		return palco.noCliente(mc -> {
+			final Vec3 c = mc.gameRenderer.getMainCamera().position();
+			return mc.level.getEntitiesOfClass(MestreEntity.class, mc.player.getBoundingBox().inflate(200)).stream().filter(m -> m.shouldRender(c.x, c.y, c.z)).count();
+		});
+	}
+
 	private void voltaParaOBanco(Palco palco) {
 		trazer(palco, "cascalho");
 		palco.comando("tp @p 0.5 -60 -12 0 5");
@@ -187,7 +195,14 @@ public final class FogueiraCena implements CenaNoJogo {
 		palco.fazerNoServidor(p -> ele.teleportTo(ele.getX() + 9, ele.getY(), ele.getZ() + 3));
 		palco.esperar(15);
 		palco.conferir(!dele(palco, MestreEntity::sentado), "tirado do lugar, levanta");
-		palco.conferir(ate(palco, 260, m -> m.sentado() && m.campo().assento().distanceTo(m.position()) < 0.3), "volta andando e senta no mesmo banco");
+		boolean noCaminho = false, sentou = false;
+		for (int i = 0; i < 260 && !sentou; i++) {
+			palco.esperar(1);
+			final double falta = dele(palco, m -> m.campo().assento().distanceTo(m.position()));
+			noCaminho |= falta > 2 && falta < 7; // quem reaparece no banco pula este pedaço
+			sentou = falta < 0.3 && dele(palco, MestreEntity::sentado);
+		}
+		palco.conferir(sentou && noCaminho, "volta andando e senta no mesmo banco");
 		// preso numa gaiola não há caminho: reaparece no banco
 		palco.fazerNoServidor(p -> ele.teleportTo(20.5, -60, 20.5));
 		palco.comando("fill 19 -60 19 21 -57 21 minecraft:stone outline");
@@ -289,16 +304,17 @@ public final class FogueiraCena implements CenaNoJogo {
 		palco.conferir(palco.noServidor(Mestres::chegarPerto) != null, "a vaga abre para outro");
 	}
 
-	/** Longe o bastante para o lugar descarregar, por este tempo, e de volta. */
-	private void ausente(Palco palco, int ticks) {
+	/** Longe o bastante para o lugar descarregar; o relógio do mundo pula este tanto, e de volta. */
+	private void ausente(Palco palco, long pula) {
 		palco.comando("tp @p 1200.5 -60 1200.5 0 0");
-		// o Minecraft só descarrega um lugar quando sobra tempo no tique: com o relógio três vezes mais depressa quase nunca sobra
+		// o Minecraft só carrega e descarrega um lugar quando sobra tempo no tique: com o relógio três vezes mais depressa quase nunca sobra
 		palco.comando("tick rate 20");
-		palco.conferir(ate(palco, 6000, MestreEntity::isRemoved), "o lugar descarregou");
-		palco.comando("tick rate 60");
-		palco.esperar(ticks);
+		palco.conferir(ate(palco, 1200, m -> m.getRemovalReason() == Entity.RemovalReason.UNLOADED_TO_CHUNK), "o lugar descarregou");
+		palco.fazerNoServidor(p -> ((net.minecraft.world.level.storage.ServerLevelData) p.level().getLevelData()).setGameTime(p.level().getGameTime() + pula));
+		palco.esperar(5);
 		palco.comando("tp @p 0.5 -60 -6.5 0 5");
 		palco.chegar();
+		palco.comando("tick rate 60");
 		palco.esperar(40);
 	}
 
@@ -308,7 +324,7 @@ public final class FogueiraCena implements CenaNoJogo {
 		final UUID quem = dele(palco, Entity::getUUID);
 		final var campo = dele(palco, MestreEntity::campo);
 		final long parte = palco.noServidor(p -> p.level().getGameTime() + ele.falta());
-		ausente(palco, 5);
+		ausente(palco, 0);
 		palco.conferirIgual(1, sobras(palco).size(), "ao voltar há um Mestre só");
 		ele = palco.noServidor(FogueiraCena::mestre);
 		palco.conferir(ele != null && dele(palco, m -> quem.equals(m.getUUID()) && campo.equals(m.campo()) && "mare".equals(m.slug()) && m.fogoAceso()),
@@ -316,8 +332,8 @@ public final class FogueiraCena implements CenaNoJogo {
 		palco.conferirIgual(parte, palco.noServidor(p -> p.level().getGameTime() + ele.falta()), "e a data da partida é a mesma");
 		palco.conferir(ate(palco, 300, m -> m.sentado() && campo.assento().distanceTo(m.position()) < 0.3), "volta a sentar no banco");
 		// os dias acabam com o lugar descarregado
-		faltam(palco, 260);
-		ausente(palco, 300);
+		faltam(palco, 7000);
+		ausente(palco, 7000);
 		palco.conferirIgual(List.of(), sobras(palco), "os dias passaram com ninguém por perto: ao voltar ele já se foi, sem deixar nada");
 	}
 
@@ -371,7 +387,7 @@ public final class FogueiraCena implements CenaNoJogo {
 		// não é salvo com o mundo
 		ele = palco.noServidor(p -> Mestres.convidar((ServerLevel) p.level(), "faisca", new Vec3(0.5, -60, 5.5), 180));
 		palco.esperar(5);
-		ausente(palco, 5);
-		palco.conferirIgual(List.of(), sobras(palco), "o convidado não é salvo com o mundo");
+		palco.conferir(!dele(palco, MestreEntity::shouldBeSaved), "o convidado não é salvo com o mundo");
+		palco.fazerNoServidor(p -> ele.discard());
 	}
 }

@@ -62,10 +62,10 @@ public final class ConsertosCena implements CenaNoJogo {
 	/** Nome de golpe inteiro e os ícones dos dois bandos à vista, na janela padrão e na grande. */
 	private void golpesInteiros() {
 		palco.limpar();
-		palco.bando("cocorvolt:100", "quetzalcoco:100", "wukoco:60");
+		palco.bando("frankoco:100", "quetzalcoco:100", "wukoco:60");
 		palco.fazerNoServidor(p -> {
 			final EquipeTreinador eq = EquipeTreinador.de(p);
-			eq.equipe().get(0).individuo().escolherGolpes(List.of("gc020o005", "gc020a005", "G079", "G139", "G067"));
+			eq.equipe().get(0).individuo().escolherGolpes(List.of("gc020o005", "gc020a012", "gc020o003", "gc020a005"));
 			EquipeTreinador.gravar(p, eq.copia());
 		});
 		palco.conferir(palco.noServidor(p -> GerenciadorRinhas.iniciar(p, new Desafio(Desafio.Tipo.GALISTA, "Galista Zeca Trovoada", "Zeca",
@@ -74,11 +74,9 @@ public final class ConsertosCena implements CenaNoJogo {
 		palco.esperarAte(60, () -> palco.tela().equals("TelaRinha"));
 		palco.fazerNoCliente(mc -> ((TelaRinha) mc.screen).fecharBoasVindas());
 		LutaDeTeste.suaVez(palco);
-		palco.log("golpes: " + palco.noCliente(mc -> {
-			final List<String> l = new ArrayList<>();
-			((TelaRinha) mc.screen).estado().getAsJsonArray("golpes").forEach(g -> l.add(g.getAsJsonObject().get("nome").getAsString()));
-			return l;
-		}));
+		final List<String> golpes = palco.noCliente(mc -> ((TelaRinha) mc.screen).estado().getAsJsonArray("golpes").asList().stream()
+				.map(g -> g.getAsJsonObject().get("nome").getAsString()).toList());
+		palco.conferirIgual(5, golpes.size(), "a Concentração e os quatro de nome comprido estão no menu: " + golpes);
 		final int[] antes = palco.noCliente(mc -> new int[] { mc.getWindow().getScreenWidth(), mc.getWindow().getScreenHeight() });
 		for (int[] t : new int[][] { { 854, 480 }, { 1920, 1080 } }) {
 			palco.contexto.getInput().resizeWindow(t[0], t[1]);

@@ -145,11 +145,9 @@ public final class EscadaCena implements CenaNoJogo {
 
 		final var antes = forcas();
 		palco.conferir(subir(), "Subir abre a Rinha");
-		palco.conferirIgual(trio, palco.noServidor(p -> p.isAlive() ? trio : null), "o trio é o que a tela mostrou");
-		palco.conferirIgual(List.of("ESCADA", trio.size()), palco.noCliente(mc -> {
-			final var o = ((TelaRinha) mc.screen).estado();
-			return List.of(o.getAsJsonObject("desafio").get("tipo").getAsString(), trio.size());
-		}), "a Rinha é da escada");
+		palco.conferirIgual(trio, palco.noCliente(mc -> ((TelaRinha) mc.screen).estado().getAsJsonArray("equipeAdv").asList().stream()
+				.map(x -> x.getAsJsonObject().get("especie").getAsString()).toList()), "o trio é o que a tela mostrou");
+		palco.conferirIgual("ESCADA", palco.noCliente(mc -> ((TelaRinha) mc.screen).estado().getAsJsonObject("desafio").get("tipo").getAsString()), "a Rinha é da escada");
 		LutaDeTeste.suaVez(palco);
 		palco.foto("arena");
 		LutaDeTeste.ateOFim(palco, true);

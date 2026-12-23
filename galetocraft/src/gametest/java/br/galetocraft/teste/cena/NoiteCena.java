@@ -211,6 +211,12 @@ public final class NoiteCena implements CenaNoJogo {
 		} else
 			palco.fazerNoCliente(mc -> ((TelaNoite) mc.screen).onClose());
 		if (luta == 0) {
+			// no lugar do terceiro, um do Plantel bem mais fraco: na Noite ele também luta no nível 50
+			clicar(palco, palco.noCliente(mc -> ((TelaNoite) mc.screen).testeOnde("vaga", 2)));
+			clicar(palco, palco.noCliente(mc -> ((TelaNoite) mc.screen).testeOnde("galeto", BANDO.length)));
+			final List<UUID> time = palco.noCliente(mc -> ((TelaNoite) mc.screen).testeTime());
+			palco.conferirIgual(List.of(50, 50, 12), palco.noServidor(p -> time.stream().map(id -> EquipeTreinador.de(p).achar(id).individuo().nivel()).toList()),
+					"o time tem um do Plantel no nível 12");
 			clicar(palco, palco.noCliente(mc -> ((TelaNoite) mc.screen).testeOnde("lutar", 0)));
 		} else
 			palco.fazerNoServidor(p -> NoiteDosSete.testeLutar(p, ids.subList(luta - 1, luta + 2)));
@@ -227,7 +233,12 @@ public final class NoiteCena implements CenaNoJogo {
 		palco.foto("luta_" + (luta + 1) + "_a");
 		LutaDeTeste.acelerar(palco, true);
 		if (luta == 0) {
-			palco.conferir(palco.noCliente(mc -> ((TelaRinha) mc.screen).estado().toString().contains("\"nivel\":50")), "todos no nível 50");
+			palco.conferirIgual(List.of(50, 50, 50, 50), palco.noCliente(mc -> {
+				final var e = ((TelaRinha) mc.screen).estado();
+				final List<Integer> n = new java.util.ArrayList<>(List.of(e.getAsJsonObject("adv").get("nivel").getAsInt()));
+				e.getAsJsonArray("equipe").forEach(x -> n.add(x.getAsJsonObject().get("nivel").getAsInt()));
+				return n;
+			}), "todos no nível 50");
 			LutaDeTeste.suaVez(palco);
 			palco.fazerNoServidor(br.galetocraft.rinha.GerenciadorRinhas::testeEnfraquecerAdversario);
 			LutaDeTeste.jogar(palco, true);

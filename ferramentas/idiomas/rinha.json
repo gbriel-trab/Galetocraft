@@ -1,7 +1,7 @@
 {
   "rinha.apareceu": ["Um %s indomado apareceu!", "A wild %s appeared!"],
-  "rinha.treino.abre.ataque": ["Ele vai demonstrar %1$s. %2$s precisa levar o golpe e vencer.", "Today's lesson: %1$s. %2$s has to take the hit and win."],
-  "rinha.treino.abre.efeito": ["Ele vai demonstrar %1$s. %2$s precisa ver o golpe e vencer.", "Today's lesson: %1$s. %2$s has to see it and win."],
+  "rinha.treino.abre.ataque": ["A lição de hoje: %1$s. %2$s precisa levar o golpe e vencer.", "Today's lesson: %1$s. %2$s has to take the hit and win."],
+  "rinha.treino.abre.efeito": ["A lição de hoje: %1$s. %2$s precisa ver o golpe e vencer.", "Today's lesson: %1$s. %2$s has to see it and win."],
   "rinha.manda": ["%1$s manda %2$s!", "%1$s sends out %2$s!"],
   "rinha.vai": ["Vai, %s!", "Go, %s!"],
   "rinha.adversario": ["O adversário", "the foe"],

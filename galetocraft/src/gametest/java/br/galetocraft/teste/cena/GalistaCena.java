@@ -302,8 +302,10 @@ public final class GalistaCena implements CenaNoJogo {
 		palco.esperar(40);
 		palco.foto("rinha_1");
 		final String xp = experiencia();
+		palco.comando("advancement revoke @p everything"); // a cena da caderneta, no mesmo mundo, marca todas
 		lutar(true);
 		palco.conferir(palco.esperarAte(400, () -> fala() != null), "perdeu e comenta: " + fala());
+		palco.conferir(Ponteiro.feita(palco, br.galetocraft.meta.Caderneta.Meta.GALISTA), "a caderneta marca o galista");
 		olhar();
 		palco.esperar(12);
 		palco.foto("perdeu");

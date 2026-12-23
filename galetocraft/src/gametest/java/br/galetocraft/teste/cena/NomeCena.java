@@ -124,10 +124,12 @@ public final class NomeCena implements CenaNoJogo {
 			apontar(i);
 			palco.foto("1_dica_" + i);
 		}
+		palco.comando("advancement revoke @p everything"); // a cena da caderneta, no mesmo mundo, marca todas
 		clicar(0);
 		palco.conferirIgual("nenhuma", palco.tela(), "aceitar fecha a tábua");
 		palco.conferir(palco.noCliente(mc -> !mc.options.hideGui), "a barra e o chat voltam");
 		palco.conferirIgual("#teimoso", memoria(0).apelido(), "o nome ficou com ele");
+		palco.conferir(Ponteiro.feita(palco, br.galetocraft.meta.Caderneta.Meta.APELIDO), "a caderneta marca o nome de guerra");
 		palco.conferirIgual(0, ofertas(), "nada mais a responder");
 		palco.foto("1_pegou");
 		// uma vez por galeto na vida

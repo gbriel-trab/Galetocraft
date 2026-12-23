@@ -260,11 +260,8 @@ public final class EstreiaCena implements CenaNoJogo {
 		clicarNoConvite(0);
 		palco.conferir(palco.esperarAte(40, () -> palco.tela().equals("TelaRinha")), "'Aceitar' abre a Rinha");
 		final List<UUID> ids = tres();
-		// "Já sei jogar" dentro da Rinha: só as dicas somem
 		palco.conferir(esperarLicao("GOLPE"), "lição do golpe");
-		clicar(palco.noCliente(mc -> ((TelaRinha) mc.screen).botaoJaSei()));
-		palco.conferir(palco.noCliente(mc -> ((TelaRinha) mc.screen).botaoJaSei() == null && ((TelaRinha) mc.screen).licao().isEmpty()), "'Já sei jogar' dentro da Rinha apaga as lições");
-		palco.foto("8_sem_licoes");
+		palco.conferir(pendente(), "a estreia ainda vale antes de perder");
 		palco.fazerNoCliente(mc -> ((TelaRinha) mc.screen).acelerarSempre(true));
 		LutaDeTeste.ateOFim(palco, false);
 		palco.esperar(40);
@@ -272,6 +269,19 @@ public final class EstreiaCena implements CenaNoJogo {
 		palco.conferir(palco.noServidor(p -> ids.stream().map(i -> RinhaNoPalco.achar(p, i)).noneMatch(g -> g != null && g.papel() == Papel.RIVAL)), "perdeu: nenhum virou rival");
 		foraTodos(ids, "depois da derrota");
 		palco.conferir(!pendente(), "perder também conta como feita");
+		palco.esperarAte(300, () -> palco.noServidor(p -> !GerenciadorRinhas.emCena(p)));
+
+		// "Já sei jogar" dentro da Rinha: só as dicas somem
+		palco.limpar();
+		escolher("cocorak");
+		palco.conferir(convite(500), "convite de novo, para quem já sabe jogar");
+		clicarNoConvite(0);
+		palco.conferir(palco.esperarAte(40, () -> palco.tela().equals("TelaRinha")) && esperarLicao("GOLPE"), "a Rinha abre com a lição do golpe");
+		clicar(palco.noCliente(mc -> ((TelaRinha) mc.screen).botaoJaSei()));
+		palco.conferir(palco.noCliente(mc -> ((TelaRinha) mc.screen).botaoJaSei() == null && ((TelaRinha) mc.screen).licao().isEmpty()), "'Já sei jogar' dentro da Rinha apaga as lições");
+		palco.conferir(!pendente(), "e a estreia não volta mais");
+		palco.foto("8_sem_licoes");
+		palco.fazerNoServidor(p -> GerenciadorRinhas.testeAcabar(p, br.galetocraft.rinha.EventosRinha.Fim.FUGA));
 		palco.esperarAte(300, () -> palco.noServidor(p -> !GerenciadorRinhas.emCena(p)));
 	}
 
@@ -361,11 +371,14 @@ public final class EstreiaCena implements CenaNoJogo {
 		clicarNoConvite(1);
 		palco.esperar(100);
 
-		// uma ilhota de 7 blocos no meio da água
+		// uma ilhota de 7 blocos no meio da água (de perto, que longe dali o Minecraft não põe a água)
+		palco.comando("tp @p 100.5 -60 20.5 0 5");
+		palco.carregar(85, -15, 115, 15);
 		palco.comando("fill 90 -64 -10 110 -50 12 air");
 		palco.comando("fill 85 -61 -15 115 -61 15 water");
 		palco.comando("fill 85 -62 -15 115 -62 15 stone");
 		palco.comando("fill 98 -61 -3 102 -61 7 grass_block");
+		palco.conferir(palco.noServidor(p -> p.level().getFluidState(new net.minecraft.core.BlockPos(90, -61, 0)).is(net.minecraft.tags.FluidTags.WATER)), "há água em volta da ilhota");
 		palco.comando("tp @p 100.5 -60 -1.5 0 5");
 		palco.esperar(10);
 		escolher("pirococo");

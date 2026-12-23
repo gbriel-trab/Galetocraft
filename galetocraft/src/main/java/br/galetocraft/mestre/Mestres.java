@@ -425,7 +425,7 @@ public final class Mestres {
 	/**
 	 * Põe um Mestre exatamente aqui, virado para {@code giro}, como convidado de outra parte do jogo (a cadeira na calçada, a
 	 * Noite dos sete): não acampa, não toca o berrante, não conta dias e não vai embora sozinho. Não é salvo com o mundo:
-	 * se o lugar descarregar ele some, e quem convidou chama de novo. Para mandá-lo embora, {@link MestreEntity#irEmbora}
+	 * quando o mundo abre de novo, quem convidou chama outra vez. Para mandá-lo embora, {@link MestreEntity#irEmbora}
 	 * (acena, sai andando e some) ou {@code discard()} (some na hora). Vem com a classe Mestre; {@link MestreEntity#definir}
 	 * troca. Nulo se o id não existe.
 	 */

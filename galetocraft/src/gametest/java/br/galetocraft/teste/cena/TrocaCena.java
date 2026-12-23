@@ -118,7 +118,11 @@ public final class TrocaCena implements CenaNoJogo {
 		tecla.pressKey(o -> o.keyHotbarSlots[4]); // a Pena está na primeira vaga; a mão precisa estar vazia
 		tecla.pressKey(o -> o.keyUse);
 		palco.esperar(3);
+		// se o clique de pé tivesse chamado, a resposta do Zeca abriria a troca
+		palco.fazerNoServidor(p -> Troca.clicar(zeca(p), p));
+		palco.esperar(3);
 		palco.conferir(!trocando(), "de pé, clicar não chama para trocar");
+		palco.fazerNoServidor(p -> ServerPlayerEvents.LEAVE.invoker().onLeave(zeca(p))); // e o convite do Zeca não fica no ar
 		tecla.holdKey(o -> o.keyShift);
 		palco.esperar(5);
 		tecla.pressKey(o -> o.keyUse);
@@ -322,11 +326,21 @@ public final class TrocaCena implements CenaNoJogo {
 			EquipeTreinador.gravar(p, eq);
 			Troca.clicar(zeca(p), p);
 			Troca.clicar(p, zeca(p));
-			for (UUID id : List.of(meus.get(0), meus.get(1), dele.get(0)))
-				Troca.oferecer(p, id);
 		});
-		palco.esperar(5);
-		palco.conferir(palco.noCliente(mc -> TrocaNoAr.estado().minha().isEmpty()), "o inicial, o favorito e o galeto dos outros não entram");
+		// um por vez: a recusa do último apagaria a oferta de quem tivesse entrado antes
+		final String[] nomes = { "o inicial não entra", "o favorito não entra", "o galeto dos outros não entra" };
+		final List<UUID> casos = List.of(meus.get(0), meus.get(1), dele.get(0));
+		for (int i = 0; i < casos.size(); i++) {
+			final UUID id = casos.get(i);
+			palco.fazerNoServidor(p -> Troca.oferecer(p, id));
+			palco.esperar(3);
+			palco.conferir(palco.noCliente(mc -> TrocaNoAr.estado() != null && TrocaNoAr.estado().minha().isEmpty()), nomes[i]);
+		}
+		palco.fazerNoServidor(p -> Troca.oferecer(p, meus.get(2)));
+		palco.esperar(3);
+		palco.conferir(palco.noCliente(mc -> !TrocaNoAr.estado().minha().isEmpty()), "e o que pode entrar entra");
+		palco.fazerNoServidor(p -> Troca.oferecer(p, null));
+		palco.esperar(3);
 		palco.fazerNoCliente(mc -> palco.log("tela " + mc.screen));
 		final int[] t = Ponteiro.tela(palco);
 		Ponteiro.mover(palco, (t[0] - 404) / 2.0 + 10 + 13, (t[1] - 226) / 2.0 + 5 + 25 + 13);

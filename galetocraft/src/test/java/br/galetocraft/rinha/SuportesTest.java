@@ -333,6 +333,10 @@ class SuportesTest {
 		c.rinha.campo.invocar("chuva"); // não mexe em golpe de Ar
 		assertEquals(semClima * 1.5, c.uso("G065"), 1);
 		assertNull(c.rinha.campo.clima);
+		final Cena v = new Cena("cocorion", "quetzalcoco"); // ele entra com a Ventania sem fim
+		assertEquals("ventania", v.rinha.campo.clima);
+		v.uso("G065");
+		assertNull(v.rinha.campo.clima);
 	}
 
 	// ------------------------------------------------------------------ duração dos bônus e redutores
@@ -683,9 +687,11 @@ class SuportesTest {
 			assertEquals(c.ele().hpMax - Math.min(i, 3) * Cena.pct(c.ele(), 10), c.ele().hp, "ataque " + i);
 		}
 		assertTrue(c.narrou("se desfez"));
-		// veneno em quem já tem estado não gasta a carga
+		// veneno em quem já tem estado não gasta a carga (são duas: gastas à toa, as duas teriam ido embora)
+		c.descansar();
 		c.uso("G040");
 		c.ele().estado = "Tontura";
+		c.usa("G085");
 		c.usa("G085");
 		c.ele().estado = null;
 		c.usa("G085");
@@ -844,6 +850,43 @@ class SuportesTest {
 		}
 	}
 
+	/** As condições que não se armam mexendo no galeto: quem é mais ágil, a primeira ação, o golpe de antes, o fôlego, o clima e o santuário. */
+	@Test
+	void danoCondicionalDeCampoEDeOrdem() {
+		final Cena c = new Cena("taturico", "cocorion"); // o Cocórion é bem mais ágil
+		final Combatente lento = c.eu(), agil = c.ele();
+		final Campo nada = new Campo();
+		for (String id : List.of("G050", "G086")) {
+			assertEquals(50, extra(id, lento, agil, nada), id);
+			assertEquals(0, extra(id, agil, lento, nada), id);
+		}
+		assertEquals(25, extra("julgamento_dos_ceus", agil, lento, nada));
+		assertEquals(0, extra("julgamento_dos_ceus", lento, agil, nada));
+		assertEquals(50, extra("G087", lento, agil, nada)); // primeira ação em campo
+		assertEquals(0, extra("G078", lento, agil, nada));
+		c.uso("G076"); // golpe Elétrico
+		assertEquals(0, extra("G087", lento, agil, nada));
+		assertEquals(50, extra("G078", lento, agil, nada));
+		assertEquals(0, extra("gc020a004", lento, agil, nada));
+		c.uso("gc020o004"); // encarece o próximo ataque dele
+		assertEquals(50, extra("gc020a004", lento, agil, nada));
+		lento.energia = 50;
+		assertEquals(0, extra("N017", lento, agil, nada));
+		lento.energia = 49;
+		assertEquals(50, extra("N017", lento, agil, nada));
+		for (String[] k : new String[][] { { "G024", "chuva", "25" }, { "G075", "chuva", "50" }, { "G062", "ventania", "50" },
+				{ "G048", "tempestade_areia", "50" }, { "G037", "santuario_raizes", "50" }, { "G080", "santuario_raios", "50" } }) {
+			final Campo campo = new Campo();
+			assertEquals(0, extra(k[0], lento, agil, campo), k[0]);
+			campo.invocar(k[1]);
+			assertEquals(Integer.parseInt(k[2]), extra(k[0], lento, agil, campo), k[0]);
+		}
+	}
+
+	private static int extra(String id, Combatente quem, Combatente alvo, Campo campo) {
+		return MotorSuporte.danoExtra(Cena.golpe(id), quem, alvo, campo);
+	}
+
 	private static int danoSobre(Cena c, String id) {
 		c.uso(id);
 		final int d = c.narracao.stream().filter(n -> n.contains(" perdeu ") && n.contains(" de Vigor") && !n.contains("espetou")
@@ -859,17 +902,20 @@ class SuportesTest {
 		final int casco = t.uso("N012");
 		assertEquals(Regras.danoElemental(Regras.danoBasico(80, t.eu().atrEfetivo(Atributo.DEFESA_FISICA), t.ele().atrEfetivo(Atributo.DEFESA_FISICA)), 2)
 				* 0.9, casco, 1); // Planta em Água; Maré de Refluxo −10%
-		// Palma Celeste acerta a defesa mais fraca
-		final Cena p = new Cena("wukoco", "taturico");
+		// Palma Celeste, que é mágica, acerta a defesa mais fraca: no Esporocó, a Física
+		final Cena p = new Cena("wukoco", "esporoco");
+		assertTrue(p.ele().atrEfetivo(Atributo.DEFESA_FISICA) < p.ele().atrEfetivo(Atributo.DEFESA_MAGICA));
 		final int menor = Math.min(p.ele().atrEfetivo(Atributo.DEFESA_FISICA), p.ele().atrEfetivo(Atributo.DEFESA_MAGICA));
 		assertEquals(Regras.danoBasico(100, p.eu().atrEfetivo(Atributo.ATAQUE_MAGICO), menor), p.uso("palma_celeste"), 1);
 		// Lança de Obsidiana atravessa proteção, escudo e redução
 		final Cena l = new Cena("cocorak", "axococo");
 		final int limpo = l.uso("G047");
+		for (String defesa : List.of("G054", "G042", "guarda_do_tatu", "gc020a012")) {
+			l.descansar(); // juntas passam de 100 de fôlego
+			l.usa(defesa);
+		}
+		assertTrue(l.ele().escudo > 0 && !l.ele().protecoes.isEmpty(), "as defesas estão de pé");
 		l.descansar();
-		l.usa("G054");
-		l.usa("G042");
-		l.usa("gc020a012");
 		assertEquals(limpo, l.uso("G047"));
 		// Quebra-Forja desfaz tudo antes de bater e ainda causa +50%
 		final Cena q = new Cena("taturico", "axococo");
@@ -965,6 +1011,16 @@ class SuportesTest {
 		assertEquals("Queimadura", c.ele().estado);
 		// Penas de Brasa tentam uma vez por acerto; garantido é garantido
 		assertEquals(0.25, Cena.golpe("penas_de_brasa").chanceEstado(), 1e-9);
+		// três acertos a 25% dão Chamusca em cerca de metade das vezes (já contando a esquiva); uma tentativa só, em um quarto
+		final RandomSource sorte = RandomSource.create(5);
+		int queimou = 0;
+		for (int i = 0; i < 400; i++) {
+			final Rinha r = new Rinha(List.of(Cena.galeto("pirococo")), List.of(Cena.galeto("taturico")), sorte, 0, false);
+			r.executar(r.meu(), r.adv, Cena.golpe("penas_de_brasa"), false, true, 0);
+			if ("Queimadura".equals(r.adv.estado))
+				queimou++;
+		}
+		assertTrue(queimou > 160 && queimou < 260, "queimou " + queimou + " de 400");
 		final Cena e = new Cena("esporoco", "taturico");
 		e.uso("esporos_venenosos");
 		assertEquals("Envenenamento", e.ele().estado);
@@ -1003,10 +1059,17 @@ class SuportesTest {
 		c.usa("garra_afiada");
 		assertEquals(1, c.eu().hp);
 		assertTrue(c.eu().protecoes.isEmpty());
-		// Fivelas de Reserva: nenhum golpe tira mais que 25%
-		final Cena f = new Cena("vagalo", "cocorak");
+		// Fivelas de Reserva: os dois próximos golpes não tiram mais que 25%
+		final Cena f = new Cena("taturico", "cocorak");
+		final int solto = f.usa("G090"), teto = Cena.pct(f.eu(), 25);
+		assertTrue(solto > teto, "sem as Fivelas tira mais que 25%: " + solto);
 		f.uso("gc020a019");
-		assertEquals(Cena.pct(f.eu(), 25), f.usa("G047") > Cena.pct(f.eu(), 25) ? Cena.pct(f.eu(), 25) : f.usa("G090"));
+		for (int i = 0; i < 2; i++) {
+			f.descansar();
+			assertEquals(teto, f.usa("G090"));
+		}
+		f.descansar();
+		assertEquals(solto, f.usa("G090"));
 	}
 
 	@Test

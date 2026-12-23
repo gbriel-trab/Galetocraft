@@ -109,10 +109,10 @@ class MestresTest {
 
 	@Test
 	void oBerranteSeOuveDeLonge() {
-		// as vozes do mod saem no nível Baixo (0,35) se o jogador não mexer; o som cai em linha reta até volume x 16 blocos
-		final double alcance = Mestres.VOLUME_BERRANTE * 0.35 * 16;
+		// o som cai em linha reta até volume x 16 blocos; o nível Baixo das vozes (0,35), se o jogador não mexer, só desconta no fim (SoundEngineMixin)
+		final double alcance = Mestres.VOLUME_BERRANTE * 16, forca = 0.35 * (1 - 64 / alcance);
 		assertTrue(alcance >= 100, "alcance " + alcance);
-		assertTrue(1 - 64 / alcance > 0.35, "a 64 blocos ainda chega com mais de um terço da força");
+		assertTrue(forca >= 0.25, "a 64 blocos ainda chega com um quarto da força: " + forca);
 	}
 
 	// ---------------------------------------------------------------- quantos dias até vencer os sete

@@ -49,12 +49,16 @@ public final class ArquibancadaCena implements CenaNoJogo {
 		return p.level().getEntitiesOfClass(Interaction.class, p.getBoundingBox().inflate(40));
 	}
 
-	/** Zé clica no feno mais perto dele. */
+	/** Zé clica num fardo que o jogador vê bem de onde luta. */
 	private boolean zeSenta() {
+		return zeSenta(-5, 6);
+	}
+
+	/** Zé clica no feno mais perto daqui. */
+	private boolean zeSenta(double cx, double cz) {
 		return palco.noServidor(p -> {
 			final ServerPlayer z = Compadre.achar(p, ZE);
-			// um fardo que o jogador vê bem de onde luta
-			for (Interaction f : fenos(p).stream().sorted(java.util.Comparator.comparingDouble(x -> x.distanceToSqr(-5, -60, 6))).toList())
+			for (Interaction f : fenos(p).stream().sorted(java.util.Comparator.comparingDouble(x -> x.distanceToSqr(cx, -60, cz))).toList())
 				if (UseEntityCallback.EVENT.invoker().interact(z, z.level(), InteractionHand.MAIN_HAND, f, null) != InteractionResult.PASS)
 					return true;
 			return false;
@@ -190,8 +194,9 @@ public final class ArquibancadaCena implements CenaNoJogo {
 			palco.esperarAte(60, () -> palco.tela().equals("TelaRinha"));
 			LutaDeTeste.suaVez(palco);
 			palco.esperar(12);
-			palco.conferir(zeSenta(), "Zé senta");
-			palco.conferir(palco.noServidor(p -> Compadre.achar(p, ZE).getX()) < 0.5, "do lado direito, que é o de quem o chamou: x = " + palco.noServidor(p -> Compadre.achar(p, ZE).getX()));
+			palco.conferir(zeSenta(9.5, -3), "Zé clica no feno do lado do adversário e senta");
+			final double longe = palco.noServidor(p -> Compadre.achar(p, ZE).position().distanceTo(new Vec3(9.5, -60, -3)));
+			palco.conferir(longe > 5, "mas vai para o lado de quem o chamou, a " + longe + " blocos do clique");
 			final int antes = torcida();
 			ze(z -> Compadre.teclas(z, true, false));
 			palco.esperar(12);

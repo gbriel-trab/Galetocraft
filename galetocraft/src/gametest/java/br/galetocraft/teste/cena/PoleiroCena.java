@@ -168,10 +168,16 @@ public final class PoleiroCena implements CenaNoJogo {
 	/** Clica no poleiro com o botão de verdade, tirando antes quem estiver na frente. Devolve se a tela dele abriu. */
 	private boolean abrirTela() {
 		olhar(new Vec3(0.5, -58.38, 5.2), new Vec3(0.5, -59.3, 8.5));
-		palco.fazerNoServidor(p -> corpos(p).stream().filter(g -> g.distanceTo(p) < 4).forEach(g -> g.snapTo(5, -60, 3, 0, 0)));
-		palco.esperar(4);
-		palco.contexto.getInput().pressKey(o -> o.keyUse);
-		return palco.esperarAte(20, () -> palco.tela().equals("TelaPoleiro"));
+		// um morador ainda pode passar na frente bem na hora: aí se clica de novo, como faria quem joga
+		for (int vez = 0; vez < 4; vez++) {
+			palco.fazerNoServidor(p -> corpos(p).stream().filter(g -> g.distanceTo(p) < 5).forEach(g -> g.snapTo(6, -60, 1, 0, 0)));
+			palco.esperar(3);
+			palco.contexto.getInput().pressKey(o -> o.keyUse);
+			if (palco.esperarAte(20, () -> palco.tela().equals("TelaPoleiro")))
+				return true;
+			palco.fazerNoCliente(mc -> mc.setScreen(null));
+		}
+		return false;
 	}
 
 	private int moram() {
@@ -396,7 +402,7 @@ public final class PoleiroCena implements CenaNoJogo {
 		palco.conferirIgual("nenhuma", palco.tela(), "visitante clica no morador: só vê de quem é");
 		palco.foto("visita_morador");
 		naFrente.accept(false);
-		abrirTela();
+		palco.conferir(abrirTela(), "visitante abre a tela do poleiro");
 		mouse("vaga", 0, -1);
 		palco.foto("visita_tela");
 		palco.conferir(palco.noServidor(p -> !Moradores.atender(p, new Moradores.Morar(AQUI, EquipeTreinador.de(p).todos().get(11).id(), true))), "visitante não muda quem mora ali");

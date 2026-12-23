@@ -69,9 +69,12 @@ public final class ColoCena implements CenaNoJogo {
 		palco.foto("1_olhos");
 		tecla();
 		palco.conferirIgual("", noBraco(), "a tecla de novo devolve ao Bando");
-		palco.fazerNoCliente(mc -> ClientPlayNetworking.send(new ColoEMontaria.Pedido(Optional.of(ids.get(1)))));
+		palco.fazerNoCliente(mc -> mc.setScreen(new TelaEquipe()));
+		palco.esperar(3);
+		Ponteiro.clicar(palco, palco.noCliente(mc -> ((TelaEquipe) mc.screen).testeLevar(1)));
+		palco.conferirIgual("nenhuma", palco.tela(), "o botão do cartão fecha a tela");
 		palco.esperar(6);
-		palco.conferirIgual("axococo", noBraco(), "o botão pega outro do Bando");
+		palco.conferirIgual("axococo", noBraco(), "e pega aquele galeto do Bando");
 		palco.conferirIgual("axococo", primeiro(), "e ele passa para a frente do Bando");
 		for (UUID mentira : List.of(UUID.randomUUID(), ids.get(5))) {
 			palco.fazerNoCliente(mc -> ClientPlayNetworking.send(new ColoEMontaria.Pedido(Optional.of(mentira))));

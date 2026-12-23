@@ -21,6 +21,16 @@ public final class AcessoRinha {
 			dePe.get(0).hp = dePe.get(0).hpMax;
 	}
 
+	/** Todos de pé com o Vigor e o fôlego cheios, para a cena mostrar um golpe atrás do outro sem ninguém cair. */
+	public static void descansarTodos(ServerPlayer p) {
+		final Rinha r = rinha(p);
+		if (r != null)
+			java.util.stream.Stream.of(r.meus, r.advs).flatMap(List::stream).filter(Combatente::vivo).forEach(c -> {
+				c.hp = c.hpMax;
+				c.energia = 100;
+			});
+	}
+
 	@SuppressWarnings("unchecked")
 	private static Rinha rinha(ServerPlayer p) {
 		try {

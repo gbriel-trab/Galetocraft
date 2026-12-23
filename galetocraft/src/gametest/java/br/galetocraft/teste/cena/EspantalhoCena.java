@@ -113,6 +113,10 @@ public final class EspantalhoCena implements CenaNoJogo {
 				.mapToLong(g -> g.individuo().nivel() * 1_000_000L + g.individuo().xp() + Arrays.stream(Atributo.values()).mapToInt(a -> g.individuo().tempera(a)).sum()).sum());
 	}
 
+	private long tempera() {
+		return palco.noServidor(p -> EquipeTreinador.de(p).todos().stream().mapToLong(g -> Arrays.stream(Atributo.values()).mapToInt(a -> g.individuo().tempera(a)).sum()).sum());
+	}
+
 	private void sairDaCena() {
 		palco.esperarAte(400, () -> palco.noServidor(p -> !GerenciadorRinhas.emCena(p)));
 		EscadaCena.livre(palco);
@@ -206,10 +210,15 @@ public final class EspantalhoCena implements CenaNoJogo {
 		tocar("botao", 1);
 		palco.conferirIgual("nenhuma", palco.tela(), "Agora não fecha a tela");
 
-		final long antes = forca();
+		final long antes = forca(), temperaAntes = tempera();
 		palco.conferir(aceitar(), "aceitar abre a Rinha");
-		acabar(EventosRinha.Fim.DERROTA);
+		palco.fazerNoCliente(mc -> ((TelaRinha) mc.screen).fecharBoasVindas());
+		LutaDeTeste.acelerar(palco, true);
+		LutaDeTeste.ateOFim(palco, false);
+		palco.esperar(3);
+		palco.conferir(!palco.tela().equals("TelaRinha"), "perde de verdade");
 		palco.conferirIgual(antes, forca(), "perder não dá nada");
+		sairDaCena();
 		palco.conferir(papel(), "o papel aparece no chapéu, nas duas metades");
 		palco.conferir(aceitar(), "tenta de novo");
 		acabar(EventosRinha.Fim.FUGA);
@@ -219,7 +228,8 @@ public final class EspantalhoCena implements CenaNoJogo {
 		LutaDeTeste.ateOFim(palco, true);
 		palco.esperar(3);
 		final long depois = forca();
-		palco.conferir(depois > antes, "a primeira vitória do dia dá XP e Têmpera");
+		palco.conferir(tempera() > temperaAntes, "a primeira vitória do dia dá Têmpera: " + (tempera() - temperaAntes));
+		palco.conferir(depois - tempera() > antes - temperaAntes, "e XP");
 		sairDaCena();
 		clicar();
 		palco.esperar(5);
@@ -249,7 +259,7 @@ public final class EspantalhoCena implements CenaNoJogo {
 		// uma Rinha por esporte que termina no dia seguinte não gasta o prêmio dele
 		clicar();
 		tocar("botao", 0);
-		palco.esperarAte(60, () -> palco.tela().equals("TelaRinha"));
+		palco.conferir(palco.esperarAte(60, () -> palco.tela().equals("TelaRinha")), "mais uma, por esporte");
 		palco.comando("time add 24000");
 		palco.esperar(2);
 		acabar(EventosRinha.Fim.VITORIA);
@@ -314,7 +324,14 @@ public final class EspantalhoCena implements CenaNoJogo {
 		palco.fazerNoServidor(p -> EscadaCena.porNaMao(p, EspantalhoBlock.ESPANTALHO, ONDE));
 		palco.esperar(3);
 		escolherTres();
+		palco.fazerNoServidor(p -> Espantalhos.testeVisitas(p, ONDE));
 		final CompoundTag salvo = guardado();
+		palco.conferir(!salvo.getListOrEmpty("bilhetes").isEmpty() && !salvo.getListOrEmpty("fregueses").isEmpty(), "com bilhetes e fregueses para guardar");
+		palco.fazerNoServidor(p -> {
+			p.level().destroyBlock(ONDE, false);
+			EscadaCena.porNaMao(p, EspantalhoBlock.ESPANTALHO, ONDE); // um espantalho novo, vazio
+		});
+		palco.conferir(!salvo.equals(guardado()), "o novo começa vazio");
 		palco.fazerNoServidor(p -> memoria(p).loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, p.level().registryAccess(), salvo.copy())));
 		palco.conferirIgual(salvo, guardado(), "gravar e ler dá na mesma");
 	}

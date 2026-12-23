@@ -112,6 +112,8 @@ public final class MatoCena implements CenaNoJogo {
 		palco.esperar(3);
 		palco.conferir(palco.noServidor(p -> Mato.soltar(p, ids.get(0)) == null), "favorito não sai");
 		palco.conferir(palco.noServidor(p -> Mato.soltar(p, ids.get(2)) == null), "Lenda não sai");
+		palco.conferirIgual(Mato.Trava.LENDA, palco.noServidor(p -> Mato.trava(EquipeTreinador.de(p), EquipeTreinador.de(p).achar(ids.get(2)), p.level().getBiome(p.blockPosition()))),
+				"e é por ser Lenda, não por estar longe de casa");
 		palco.conferir(palco.noServidor(p -> Mato.soltar(p, UUID.randomUUID()) == null), "galeto que não é dele não sai");
 		abrir(ids.get(2));
 		palco.foto("lenda");
@@ -223,10 +225,12 @@ public final class MatoCena implements CenaNoJogo {
 		palco.conferir(palco.noServidor(p -> moradores(p).stream().allMatch(g -> g.getType().toShortString().endsWith("taturico"))), "e é da espécie do reduto");
 		palco.esperar(210);
 		palco.conferirIgual(1, moradores(), "um só no mesmo dia");
+		final UUID ontem = palco.noServidor(p -> moradores(p).getFirst().getUUID());
 		palco.comando("time set 54000");
 		palco.esperar(300);
 		palco.conferirIgual(1, moradores(), "outro dia, outro galeto");
-		palco.conferir(palco.noServidor(p -> Palco.galetos(p).stream().anyMatch(g -> g.papel() == Papel.MATO && g.getTags().contains(Visitas.MARCA))),
+		palco.conferir(palco.noServidor(p -> !moradores(p).getFirst().getUUID().equals(ontem)), "e é outro mesmo");
+		palco.conferir(palco.noServidor(p -> ((ServerLevel) p.level()).getEntity(ontem) instanceof GaloEntity g && g.papel() == Papel.MATO && g.getTags().contains(Visitas.MARCA)),
 				"o de ontem virou uma visita comum");
 		// longe do reduto não vem
 		Relogio.semGaletos(palco);
@@ -312,7 +316,7 @@ public final class MatoCena implements CenaNoJogo {
 	private void donoVaiEmbora() {
 		final UUID id = palco.bando("taturico:12", "axococo:9").get(0);
 		palco.esperar(4);
-		final int quem = palco.noServidor(p -> Mato.soltar(p, id).getId());
+		final UUID quem = palco.noServidor(p -> Mato.soltar(p, id).getUUID()); // o número da entidade muda se o lugar descarrega e volta
 		palco.esperar(20);
 		palco.comando("execute in minecraft:the_nether run tp @p 0.5 100 0.5");
 		palco.esperar(40);

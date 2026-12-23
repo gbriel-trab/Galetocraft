@@ -202,6 +202,7 @@ class MotesTest {
 		for (String quem : List.of("axococo", "salambrasa", "quartzalo", "cabacoco", "sirenoco")) {
 			SimuladorRinha.ligarRegistros();
 			final Rinha r = new Rinha(List.of(Cena.galeto("taturico")), List.of(Cena.galeto(quem)), RandomSource.create(11), 0, true, Lingua.PT, mote);
+			r.comandante = Comandante.MESTRE; // sem ele, o galeto joga como indomado e nunca lembra dos golpes de suporte
 			for (int i = 0; i < 40; i++) {
 				final Golpe g = r.escolherGolpeIA();
 				assertNull(r.motivo(g, r.adv), mote + ": " + g.nome() + " não podia");

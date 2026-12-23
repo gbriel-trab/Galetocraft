@@ -118,6 +118,9 @@ public final class CadeiraCena implements CenaNoJogo {
 
 	/** Clica no Mestre sentado, pelo servidor. */
 	private static boolean conversar(Palco palco) {
+		// logo depois de uma viagem o Mestre demora um pouco a aparecer na tela, e sem ninguém à vista a conversa se fecha
+		final int ele = palco.noServidor(p -> mestre(p, CADEIRA).getId());
+		palco.esperarAte(200, () -> palco.noCliente(mc -> mc.level.getEntity(ele) != null));
 		palco.fazerNoServidor(p -> mestre(p, CADEIRA).interact(p, InteractionHand.MAIN_HAND));
 		return palco.esperarAte(40, () -> "TelaCadeira".equals(palco.tela()));
 	}

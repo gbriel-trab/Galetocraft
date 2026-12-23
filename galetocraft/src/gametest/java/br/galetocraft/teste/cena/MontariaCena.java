@@ -116,12 +116,15 @@ public final class MontariaCena implements CenaNoJogo {
 		palco.conferir(alto > 1.05 && alto < 1.6, "pula um bloco e pouco (" + alto + ")");
 		palco.conferir(noChao >= 3, "segurar o espaço não o faz planar: volta ao chão");
 		palco.comando("effect clear @p");
+		palco.comando("gamerule natural_health_regeneration false"); // sem a cura, a vida mostra quanto a queda doeu
 		for (int queda : new int[] { 5, 14 }) {
 			levar(-60 + queda);
 			palco.esperar(60);
 			final float vida = palco.noServidor(p -> p.getHealth());
-			palco.conferir(queda == 5 ? vida == 20 : vida < 20 && vida > 8, "queda de " + queda + ": vida " + vida);
+			// a montaria tira 3 blocos da queda, e os 3 primeiros não doem: 5 blocos não machucam e 14 tiram 8
+			palco.conferir(queda == 5 ? vida == 20 : vida >= 11 && vida <= 13, "queda de " + queda + ": vida " + vida);
 		}
+		palco.comando("gamerule natural_health_regeneration true");
 		palco.comando("effect give @p instant_health 1 5");
 	}
 
@@ -242,8 +245,9 @@ public final class MontariaCena implements CenaNoJogo {
 		palco.fazerNoServidor(p -> GerenciadorRinhas.testeAcabar(p, EventosRinha.Fim.FUGA));
 		palco.esperar(12);
 		palco.conferir(palco.noServidor(p -> EquipeTreinador.de(p).equipe().size() == 2), "o Bando continua inteiro");
-		Relogio.semGaletos(palco);
-		final List<String> sobrou = palco.noServidor(p -> Palco.galetos(p).stream().map(GaloEntity::especie).toList());
+		// o indomado fica mesmo (o jogador fugiu); do lado dele não pode sobrar nem a cópia da arena nem a montaria
+		final List<String> sobrou = palco.noServidor(p -> Palco.galetos(p).stream().filter(g -> !g.selvagem()).map(g -> g.especie() + " " + g.papel()).toList());
 		palco.conferir(sobrou.isEmpty(), "nada para trás " + sobrou);
+		Relogio.semGaletos(palco);
 	}
 }

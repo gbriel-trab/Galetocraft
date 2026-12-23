@@ -108,6 +108,11 @@ public class TelaEquipe extends TelaBase {
 			Terreiro.dica(g, font, dica, ancora == null ? mx : ancora[0], ancora == null ? my : ancora[1]);
 	}
 
+	/** Para o teste automático: o meio do botão de levar no braço (ou montar) deste cartão. */
+	public double[] testeLevar(int i) {
+		return new double[] { cartaoX(i) + CARTAO_L - 2 - BotaoLevar.LADO / 2.0, cartaoY() + 1 + BotaoLevar.LADO / 2.0 };
+	}
+
 	private void abrir(Screen tela) {
 		if (minecraft != null)
 			minecraft.setScreen(tela);

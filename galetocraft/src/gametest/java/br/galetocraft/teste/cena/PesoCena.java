@@ -29,6 +29,8 @@ public final class PesoCena implements CenaNoJogo {
 	private static final Map<Entity.RemovalReason, Integer> SAIRAM = new HashMap<>();
 	/** Os galetos que entraram no mundo. */
 	private static final java.util.Set<UUID> VIERAM = new java.util.HashSet<>();
+	/** Em que tique cada um deles chegou. */
+	private static final List<Integer> QUANDO = new java.util.ArrayList<>();
 	private static long gasto, pior;
 	private static int olhadas;
 	private static boolean ligado;
@@ -51,8 +53,8 @@ public final class PesoCena implements CenaNoJogo {
 			pior = Math.max(pior, nesteTick);
 		});
 		ServerEntityEvents.ENTITY_LOAD.register((e, mundo) -> {
-			if (e instanceof GaloEntity)
-				VIERAM.add(e.getUUID());
+			if (e instanceof GaloEntity && VIERAM.add(e.getUUID()))
+				QUANDO.add(mundo.getServer().getTickCount());
 		});
 		ServerEntityEvents.ENTITY_UNLOAD.register((e, mundo) -> {
 			if (e instanceof GaloEntity)
@@ -138,10 +140,13 @@ public final class PesoCena implements CenaNoJogo {
 	private static void voando(Palco palco) {
 		Relogio.semGaletos(palco);
 		palco.comando("gamemode creative @p");
+		// o chão do caminho pronto antes de voar: com a máquina cheia ele não carregava a tempo e não havia onde chegar
+		Relogio.comandos(palco, "forceload add 0 -1049 511 -952", "forceload add 512 -1049 1000 -952", "tp @p 0.5 -50 -1000.5 -90 0");
+		palco.carregar(0, -1049, 1000, -952);
+		assentar(palco);
 		SAIRAM.clear();
 		VIERAM.clear();
-		palco.comando("tp @p 0.5 -50 -1000.5 -90 0");
-		assentar(palco);
+		QUANDO.clear();
 		// com a máquina cheia o mundo demora a carregar, e as primeiras chegam antes de ele levantar voo
 		final int antes = VIERAM.size();
 		int maior = 0;
@@ -156,7 +161,9 @@ public final class PesoCena implements CenaNoJogo {
 		palco.comando("tp @p 0.5 -50 1000.5 -90 0");
 		palco.esperar(100);
 		palco.log("voando 900 blocos em 30 s: " + vieram + " chegaram (mais " + antes + " antes de ele sair), no máximo " + maior + " em volta; depois que ele foi embora: " + SAIRAM);
-		palco.conferir(antes + vieram > 0 && vieram <= 4, "voando depressa vem um de cada vez, 10 segundos ou mais entre eles");
+		palco.conferir(vieram >= 1 && vieram <= 4, "voando depressa ainda vem gente, e pouca: " + vieram);
+		palco.conferir(java.util.stream.IntStream.range(1, QUANDO.size()).allMatch(i -> QUANDO.get(i) - QUANDO.get(i - 1) >= 200), "um de cada vez, 10 segundos ou mais entre eles: " + QUANDO);
+		palco.comando("forceload remove all");
 		palco.conferir(maior <= 5, "e não passa da metade do teto");
 		Relogio.comandos(palco, "gamemode survival @p", "tp @p 0.5 -60 0.5 0 0");
 		palco.esperar(20);
@@ -175,11 +182,13 @@ public final class PesoCena implements CenaNoJogo {
 
 	/** Nether, Fim, vazio e o alto do céu: ninguém chega, nada é carregado e a olhada custa quase nada. */
 	private static void ondeNinguemChega(Palco palco) {
+		int numero = 100;
 		for (String[] l : new String[][] { { "the_nether", "80", "Nether" }, { "the_end", "90", "Fim" }, { "overworld", "-300", "vazio" }, { "overworld", "200", "alto do céu" } }) {
+			final int quem = numero++; // um jogador novo em cada lugar: o mesmo, já retirado do mundo, não recebe ninguém em lugar nenhum
 			palco.fazerNoServidor(p -> {
 				for (ServerLevel m : p.level().getServer().getAllLevels())
 					if (m.dimension().identifier().getPath().equals(l[0]))
-						GENTE.add(gente(m, 100 + GENTE.size(), 3000.5, Double.parseDouble(l[1]), 3000.5));
+						GENTE.add(gente(m, quem, 3000.5, Double.parseDouble(l[1]), 3000.5));
 			});
 			palco.esperar(60);
 			palco.fazerNoServidor(p -> {
@@ -187,12 +196,14 @@ public final class PesoCena implements CenaNoJogo {
 				final ServerLevel m = (ServerLevel) f.level();
 				final int pedacos = m.getChunkSource().getLoadedChunksCount();
 				int agora = m.getServer().getTickCount() + 10000;
-				final int voltas = 2000;
+				final int voltas = 2000, antes = VIERAM.size();
+				if (l[0].equals("overworld"))
+					palco.conferir(Visitas.recebe(f), l[2] + ": ele pode receber visita, só falta lugar");
 				final long t = System.nanoTime();
 				for (int i = 0; i < voltas; i++)
 					AcessoVisitas.olhar(f, agora += 1300);
 				final double custo = (System.nanoTime() - t) / 1000.0 / voltas;
-				final int vieram = m.getEntitiesOfClass(GaloEntity.class, f.getBoundingBox().inflate(200)).size();
+				final int vieram = VIERAM.size() - antes; // quem entrou no mundo, a qualquer altura
 				palco.log(String.format(Locale.ROOT, "%s: %.1f µs por olhada (uma por segundo), %d chegaram", l[2], custo, vieram));
 				palco.conferir(vieram == 0 && custo < 1000, l[2] + ": ninguém chega e quase não custa");
 				palco.conferirIgual(pedacos, m.getChunkSource().getLoadedChunksCount(), l[2] + ": nenhum pedaço carregado a mais");

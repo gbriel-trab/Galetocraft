@@ -145,6 +145,7 @@ class EspeciaisTest {
 		// Coração da Última Tempestade: mais forte e com escudo se apanhou (o escudo não soma)
 		c.ele().hp = c.ele().hpMax;
 		f.energia = 100;
+		f.escudo = escudo - 1; // menos que o do golpe: se ele não desse escudo, ou se somasse, o número sairia outro
 		c.narracao.clear();
 		c.uso("gc020o005");
 		assertTrue(c.narrou("Coração da Última Tempestade +25%"));

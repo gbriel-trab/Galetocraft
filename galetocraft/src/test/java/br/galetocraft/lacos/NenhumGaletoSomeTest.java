@@ -19,7 +19,9 @@ import org.junit.jupiter.api.Test;
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.dados.Aprendizado;
+import br.galetocraft.dados.Atributo;
 import br.galetocraft.dados.DadosGaletocraft;
+import br.galetocraft.dados.Especie;
 import br.galetocraft.galo.Individuo;
 import br.galetocraft.lacos.Troca.Feita;
 import net.minecraft.util.RandomSource;
@@ -63,7 +65,12 @@ class NenhumGaletoSomeTest {
 
 	private void capturar(int j, boolean inicial) {
 		final String especie = ESPECIES[rnd.nextInt(ESPECIES.length)];
-		final Guardado g = new Guardado(UUID.randomUUID(), especie, Individuo.novo(DadosGaletocraft.get().especie(especie), rnd, 1 + rnd.nextInt(100)));
+		final Especie esp = DadosGaletocraft.get().especie(especie);
+		final Individuo ind = Individuo.novo(esp, rnd, 1 + rnd.nextInt(100));
+		// um galeto com história: a Têmpera e o golpe de Mestre também têm de atravessar trocas e espigas
+		ind.ganharTempera(Atributo.values()[rnd.nextInt(Atributo.values().length)], 10 * (1 + rnd.nextInt(10)));
+		Aprendizado.get().porMestre(esp.numero()).stream().findFirst().ifPresent(i -> ind.aprenderComMestre(i.id()));
+		final Guardado g = new Guardado(UUID.randomUUID(), especie, ind);
 		times[j] = inicial && !times[j].escolheuInicial() ? times[j].comInicial(g) : times[j].comCapturado(g);
 		deQuem.put(g.id(), "j" + j);
 		comoEra.put(g.id(), retrato(g));

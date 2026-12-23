@@ -3,8 +3,13 @@ package br.galetocraft.teste.cena;
 import java.util.List;
 
 import br.galetocraft.GaletocraftMod;
+import br.galetocraft.client.tela.TelaRinha;
 import br.galetocraft.meta.Caderneta;
 import br.galetocraft.meta.Caderneta.Meta;
+import br.galetocraft.rinha.AcessoRinha;
+import br.galetocraft.rinha.EventosRinha;
+import br.galetocraft.rinha.GerenciadorRinhas;
+import br.galetocraft.rinha.Torcida;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementNode;
 import net.minecraft.advancements.DisplayInfo;
@@ -78,6 +83,44 @@ public final class CadernetaCena implements CenaNoJogo {
 					return false;
 			return true;
 		}), "todas as metas podem ser cumpridas");
+		palco.fazerNoCliente(mc -> mc.setScreen(null));
+		lutando(palco);
+	}
+
+	/** As três metas que só saem lutando: o golpe com a torcida cheia, o golpe em vantagem e quatro golpes diferentes numa Rinha. */
+	private static void lutando(Palco palco) {
+		palco.comando("advancement revoke @p everything");
+		palco.fazerNoServidor(p -> p.setAttached(Torcida.TIPO, Torcida.PONTA));
+		palco.bando("pirococo:60");
+		palco.conferir(LutaDeTeste.contraIndomado(palco, "esporoco:60"), "uma Rinha de Fogo contra Planta");
+		LutaDeTeste.acelerar(palco, true);
+		final java.util.Set<Integer> usados = new java.util.HashSet<>();
+		for (int rodada = 0; rodada < 6 && LutaDeTeste.suaVez(palco); rodada++) {
+			palco.fazerNoServidor(AcessoRinha::descansarTodos);
+			final boolean primeira = rodada == 0;
+			palco.fazerNoCliente(mc -> {
+				final TelaRinha t = (TelaRinha) mc.screen;
+				final var golpes = t.estado().getAsJsonArray("golpes");
+				int qual = 0, maior = -1;
+				for (int i = 0; i < golpes.size(); i++) {
+					final var g = golpes.get(i).getAsJsonObject();
+					if (g.get("energia").getAsInt() > 0 && !usados.contains(i) && g.get("poder").getAsInt() > maior) {
+						qual = i;
+						maior = g.get("poder").getAsInt();
+					}
+				}
+				usados.add(qual);
+				if (primeira)
+					t.ligarEmbalo();
+				t.enviar("golpe", qual);
+			});
+			palco.esperar(3);
+		}
+		LutaDeTeste.suaVez(palco);
+		for (Meta m : List.of(Meta.EMBALO, Meta.VANTAGEM, Meta.INEDITO))
+			palco.conferir(palco.noServidor(p -> feita(p, m.id())), "lutando se cumpre a meta " + m.id());
+		palco.fazerNoServidor(p -> GerenciadorRinhas.testeAcabar(p, EventosRinha.Fim.FUGA));
+		palco.limpar();
 	}
 
 	/** As duas linhas do verso aparecem inteiras, e a caixinha cabe na janela de Progressos. */

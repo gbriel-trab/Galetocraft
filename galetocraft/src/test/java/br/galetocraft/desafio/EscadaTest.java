@@ -96,9 +96,10 @@ class EscadaTest {
 
 	@Test
 	void deCimaParaBaixoTodoTrioSeCobre() {
-		for (int i = 0; i < 200; i++) {
-			final List<Especie> trio = TrioDaEscada.sortear(20, 5, RND).stream().map(EscadaTest::especie).toList();
-			assertTrue(trio.stream().anyMatch(e -> TrioDaEscada.cobre(e, trio.stream().filter(o -> o != e).toList())), trio.toString());
+		for (int i = 0; i < 1000; i++) {
+			final List<Especie> t = TrioDaEscada.sortear(20, 5, RND).stream().map(EscadaTest::especie).toList();
+			// o coringa fica no 2º ou no 3º lugar e cobre os outros dois
+			assertTrue(TrioDaEscada.cobre(t.get(1), List.of(t.get(0), t.get(2))) || TrioDaEscada.cobre(t.get(2), List.of(t.get(0), t.get(1))), t.toString());
 		}
 	}
 

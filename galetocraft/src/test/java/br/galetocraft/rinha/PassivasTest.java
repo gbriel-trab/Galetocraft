@@ -46,12 +46,12 @@ class PassivasTest {
 		v.eu().hp = 1;
 		v.eu().estado = "Envenenamento";
 		v.fimDaRodada();
-		assertTrue(v.eu().vivo());
+		assertTrue(v.eu().vivo() && v.eu().renasceu);
 		final Cena a = new Cena("pirococo", "cocorak");
 		a.usa("G055");
 		a.eu().hp = 1;
 		a.uso("G006");
-		assertTrue(a.eu().vivo());
+		assertTrue(a.eu().vivo() && a.eu().renasceu); // só renasce quem caiu na armadilha
 		// e da armadilha que o espera na entrada
 		final Cena e = new Cena("cocorrego+pirococo", "cocorak");
 		e.usa("G055");
