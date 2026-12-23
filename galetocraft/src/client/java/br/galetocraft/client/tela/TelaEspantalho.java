@@ -153,6 +153,16 @@ public class TelaEspantalho extends TelaBase {
 		escolha = l;
 	}
 
+	/** Tira quem está nesta vaga. Quem já saiu do Plantel continua na cópia guardada, e também pode ser tirado. */
+	private void tirar(int vaga) {
+		final List<UUID> vistos = escolha != null ? escolha : dele.trio().stream().map(Ficha::id).toList();
+		if (vaga >= vistos.size())
+			return;
+		final List<UUID> l = new ArrayList<>(marcados());
+		l.remove(vistos.get(vaga));
+		escolha = l;
+	}
+
 	/** A escolha é a mesma da cópia guardada? Aí o botão só atualiza o retrato. */
 	private boolean mesmos() {
 		return marcados().equals(dele.trio().stream().map(Ficha::id).toList());
@@ -214,9 +224,9 @@ public class TelaEspantalho extends TelaBase {
 		else if (galetoEm(mx, my) != null)
 			marcar(galetoEm(mx, my).id());
 		else {
-			for (int i = 0; i < marcados().size(); i++)
+			for (int i = 0; i < 3; i++)
 				if (sobre(vagaEm(i), mx, my)) {
-					marcar(marcados().get(i));
+					tirar(i);
 					return true;
 				}
 			return super.mouseClicked(evento, duplo);
