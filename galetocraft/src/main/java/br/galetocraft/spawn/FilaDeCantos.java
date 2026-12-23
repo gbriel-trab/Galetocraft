@@ -274,6 +274,7 @@ public final class FilaDeCantos {
 		g.abrirOBico(ouvem.stream().min(Comparator.comparingDouble(g::distanceToSqr)).orElse(null));
 		final long sorte = g.getRandom().nextLong();
 		for (ServerPlayer p : ouvem)
-			Vozes.cantarPara(p, g, altura(g.distanceTo(p)), sorte);
+			if (g.distanceTo(p) <= N.ateOnde() * 1.5) // o amigo da outra ponta da roda não ouve quem está longe demais dele
+				Vozes.cantarPara(p, g, altura(g.distanceTo(p)), sorte);
 	}
 }
