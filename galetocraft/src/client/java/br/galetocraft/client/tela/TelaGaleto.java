@@ -4,7 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
+import br.galetocraft.captura.Apelidos;
 import br.galetocraft.captura.EquipeTreinador;
+import br.galetocraft.captura.Memoria;
 import br.galetocraft.dados.Atributo;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Elemento;
@@ -13,16 +15,19 @@ import br.galetocraft.dados.Golpe;
 import br.galetocraft.dados.Nomes;
 import br.galetocraft.dados.Regras;
 import br.galetocraft.galo.Individuo;
+import br.galetocraft.texto.Textos;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 
 /**
  * Ficha completa de um galeto capturado, como uma página dupla do livro antigo do Galetário (pedido do dono,
- * 21/11): à esquerda a prancha com o modelo 3D de frente, nome, elementos, sexo, passiva, peso e ala; à direita,
+ * 21/11): à esquerda a prancha com o modelo 3D de frente, nome e nome de guerra, elementos, sexo, a história dele (de onde
+ * veio, em que dia, quantas Rinhas), passiva, peso e ala; à direita,
  * escritos a tinta, nível e XP, os 6 atributos (com SG = Sangue e TP = Têmpera) e os golpes que ele leva para a Rinha
  * (fita "Golpes" abre a escolha).
  * Esc ou a fita "Voltar" voltam para a tela de onde veio (Galetário ou Bando).
@@ -114,7 +119,7 @@ public class TelaGaleto extends TelaBase {
 			return;
 		}
 		final List<FormattedCharSequence> dica = new ArrayList<>();
-		paginaEsquerda(g, esp, ind, lv.pe() + 8, lv.py() + 7, lv.meio() - lv.pe() - 16, lv.ph() - 22, mx, my, dica);
+		paginaEsquerda(g, esp, ind, galeto.memoria(), lv.pe() + 8, lv.py() + 7, lv.meio() - lv.pe() - 16, lv.ph() - 22, mx, my, dica);
 		paginaDireita(g, d, esp, ind, lv.meio() + 8, lv.py() + 7, lv.pd() - lv.meio() - 16, lv.ph() - 22, mx, my, dica);
 		final String pag = String.format("%03d", esp.numero());
 		LivroAntigo.numeroPagina(g, font, (lv.pe() + lv.meio()) / 2, lv.py() + lv.ph() - 11, "Nº " + pag);
@@ -125,7 +130,7 @@ public class TelaGaleto extends TelaBase {
 
 	// ---------------------------------------------------------------- página da esquerda: a prancha
 
-	private void paginaEsquerda(GuiGraphics g, Especie esp, Individuo ind, int x, int y, int w, int h, int mx, int my,
+	private void paginaEsquerda(GuiGraphics g, Especie esp, Individuo ind, Memoria memoria, int x, int y, int w, int h, int mx, int my,
 			List<FormattedCharSequence> dica) {
 		// cabeçalho: número e raridade
 		g.drawString(font, "Nº " + String.format("%03d", esp.numero()), x, y, VERMELHA, false);
@@ -140,8 +145,16 @@ public class TelaGaleto extends TelaBase {
 		g.drawString(font, esp.nome(), 0, 0, TINTA, false);
 		g.pose().popMatrix();
 
+		// nome de guerra na linha de baixo: "Taturico" / "o Teimoso"
+		int ey = y + 12 + 9 * escNome;
+		if (!memoria.apelido().isEmpty()) {
+			g.drawString(font, Textos.s("apelido.artigo." + Apelidos.sexo(ind), Apelidos.apelido(ind, memoria.apelido())), x, ey, VERMELHA, false);
+			ey += 10;
+		}
+
 		// elementos com ícone
-		int ex = x, ey = y + 12 + 9 * escNome + 4;
+		int ex = x;
+		ey += 4;
 		for (Elemento e : esp.elementos()) {
 			final String sp = spriteElemento(e);
 			if (sp != null) {
@@ -173,8 +186,19 @@ public class TelaGaleto extends TelaBase {
 			dica.addAll(font.split(Component.literal(Nomes.texto(esp.passivaDescricao())), 200));
 		}
 
+		// a história dele, a lápis, como a legenda da prancha
+		final List<FormattedCharSequence> legenda = new ArrayList<>();
+		for (Component l : historia(memoria))
+			legenda.addAll(font.split(l, w));
+		int yLegenda = yPassiva - 5 - legenda.size() * 10;
+		final int base = legenda.isEmpty() ? yPassiva - 5 : yLegenda - 3;
+		for (FormattedCharSequence l : legenda) {
+			g.drawString(font, l, x + (w - font.width(l)) / 2, yLegenda, TINTA_SUAVE, false);
+			yLegenda += 10;
+		}
+
 		// prancha com o modelo 3D de frente; o sexo fica no canto de dentro da prancha
-		final int topo = ey + 13, base = yPassiva - 5;
+		final int topo = ey + 13;
 		LivroAntigo.prancha(g, x, topo, w, base - topo, TINTA_SUAVE);
 		final int x1 = x + 3, y1 = topo + 3, x2 = x + w - 3, y2 = base - 3;
 		giro.desenhar(g, font, esp.id(), x1, y1, x2, y2, 0.94f, mx, my, dica, TINTA_SUAVE);
@@ -182,6 +206,24 @@ public class TelaGaleto extends TelaBase {
 		g.drawString(font, macho ? "♂ Macho" : "♀ Fêmea", x + 6, topo + 5, macho ? LivroAntigo.TINTA_AZUL : LivroAntigo.TINTA_ROSA, false);
 	}
 
+	/**
+	 * O que se sabe da vida dele: "Savana, dia 3", "12 Rinhas, 9 vitórias", "Primeiro dono: Zeca". O que não foi anotado (galeto
+	 * de antes deste registro, bioma sem nome) não aparece.
+	 */
+	private static List<Component> historia(Memoria m) {
+		final List<Component> l = new ArrayList<>();
+		final String bioma = m.lugar().isEmpty() ? "" : "biome." + m.lugar().replace(':', '.').replace('/', '.');
+		if (m.dia() >= 0)
+			l.add(I18n.exists(bioma) ? Textos.t("historia.veio_de", Component.translatable(bioma), m.dia() + 1) : Textos.t("historia.dia", m.dia() + 1));
+		if (m.rinhas() > 0)
+			l.add(Component.empty().append(m.rinhas() == 1 ? Textos.t("historia.rinhas.1") : Textos.t("historia.rinhas.n", m.rinhas())).append(", ")
+					.append(m.vitorias() < 2 ? Textos.t("historia.vitorias." + m.vitorias()) : Textos.t("historia.vitorias.n", m.vitorias())));
+		else if (m.dia() >= 0) // num galeto antigo, zero quer dizer "ninguém contou"
+			l.add(Textos.t("historia.nao_lutou"));
+		if (!m.primeiroDono().isEmpty())
+			l.add(Textos.t("historia.primeiro_dono", m.primeiroDono()));
+		return l;
+	}
 
 	// ---------------------------------------------------------------- página da direita: a tinta
 

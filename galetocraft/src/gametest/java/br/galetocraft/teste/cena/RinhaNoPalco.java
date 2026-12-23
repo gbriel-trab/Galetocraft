@@ -1,0 +1,110 @@
+package br.galetocraft.teste.cena;
+
+import java.util.UUID;
+
+import br.galetocraft.client.GaletocraftClient;
+import br.galetocraft.client.tela.TelaRinha;
+import br.galetocraft.entidade.GaloEntity;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+
+/** Lutar uma Rinha de verdade numa cena: põe o indomado no mundo, mira, lança o galeto e joga até a tela fechar. */
+final class RinhaNoPalco {
+	private RinhaNoPalco() {}
+
+	/** Um indomado desta espécie e nível ("taturico:12"), solto em x −60 z. Devolve o id dele. */
+	static UUID indomado(Palco palco, String especieENivel, double x, double z) {
+		final String[] e = especieENivel.split(":");
+		final java.util.Set<UUID> antes = palco.noServidor(p -> Palco.galetos(p).stream().map(GaloEntity::getUUID).collect(java.util.stream.Collectors.toSet()));
+		palco.comando("summon galetocraft:" + e[0] + " " + x + " -60 " + z + " {Rotation:[180f,0f]}");
+		palco.esperar(3);
+		return palco.noServidor(p -> {
+			final GaloEntity g = Palco.galetos(p).stream().filter(o -> !antes.contains(o.getUUID())).findFirst().orElseThrow();
+			g.individuo().definirNivel(Integer.parseInt(e[1]));
+			return g.getUUID();
+		});
+	}
+
+	static GaloEntity achar(net.minecraft.server.level.ServerPlayer p, UUID id) {
+		return p.level().getEntity(id) instanceof GaloEntity g ? g : null;
+	}
+
+	/** Olha para o galeto. O jogador fica a esta distância dele, ao norte. */
+	static void mirar(Palco palco, UUID id, double distancia) {
+		palco.fazerNoServidor(p -> {
+			final GaloEntity g = achar(p, id);
+			if (distancia > 0)
+				p.teleportTo(g.getX(), g.getY(), g.getZ() - distancia);
+			p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, g.getBoundingBox().getCenter());
+			p.connection.teleport(p.getX(), p.getY(), p.getZ(), p.getYRot(), p.getXRot());
+		});
+		palco.esperar(2);
+	}
+
+	/** Mira e aperta a tecla de lançar. Devolve se a Rinha abriu. */
+	static boolean lancar(Palco palco, UUID alvo) {
+		mirar(palco, alvo, 5);
+		palco.contexto.getInput().pressKey(GaletocraftClient.TECLA_LANCAR);
+		final boolean abriu = palco.esperarAte(20, () -> palco.tela().equals("TelaRinha"));
+		if (abriu)
+			palco.fazerNoCliente(mc -> {
+				if (mc.screen instanceof TelaRinha t) {
+					t.fecharBoasVindas();
+					t.acelerarSempre(true);
+				}
+			});
+		return abriu;
+	}
+
+	/** Espera a linha do tempo parar numa escolha (ou a tela fechar). Devolve false se a Rinha acabou. */
+	static boolean vez(Palco palco) {
+		palco.esperarAte(900, () -> palco.noCliente(mc -> !(mc.screen instanceof TelaRinha t) || !t.aguardando()));
+		return palco.tela().equals("TelaRinha");
+	}
+
+	/** Manda o golpe mais forte que dá para usar (ou, se o de campo caiu, o próximo galeto de pé). */
+	static void agir(Palco palco) {
+		palco.fazerNoCliente(mc -> {
+			if (!(mc.screen instanceof TelaRinha t))
+				return;
+			final JsonObject e = t.estado();
+			if (e.get("trocaObrigatoria").getAsBoolean()) {
+				final JsonArray eq = e.getAsJsonArray("equipe");
+				for (int i = 0; i < eq.size(); i++)
+					if (eq.get(i).getAsJsonObject().get("hp").getAsInt() > 0) {
+						t.enviar("troca", i);
+						return;
+					}
+			}
+			int melhor = 0, poder = -1;
+			final JsonArray gs = e.getAsJsonArray("golpes");
+			for (int i = 0; i < gs.size(); i++) {
+				final JsonObject g = gs.get(i).getAsJsonObject();
+				if (g.get("pode").getAsBoolean() && g.get("poder").getAsInt() > poder) {
+					poder = g.get("poder").getAsInt();
+					melhor = i;
+				}
+			}
+			t.enviar("golpe", melhor);
+		});
+		palco.esperar(6);
+	}
+
+	/** Joga até a tela fechar. Devolve quantas rodadas levou (−1 = não acabou). */
+	static int ateOFim(Palco palco, int limite) {
+		for (int rodada = 0; rodada < limite; rodada++) {
+			if (!vez(palco))
+				return rodada;
+			agir(palco);
+		}
+		return vez(palco) ? -1 : limite;
+	}
+
+	/** Lança e vence: o outro lado fica com 1 de Vigor. */
+	static boolean vencer(Palco palco, UUID alvo) {
+		if (!lancar(palco, alvo) || !vez(palco))
+			return false;
+		palco.fazerNoServidor(br.galetocraft.rinha.GerenciadorRinhas::testeEnfraquecerAdversario);
+		return ateOFim(palco, 30) >= 0;
+	}
+}

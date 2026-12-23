@@ -30,7 +30,8 @@ import net.minecraft.util.RandomSource;
  * <li>{@code indomado [n]}: o jogador contra cada indomado com a IA do jogo (hábitos): vitórias do jogador e rodadas;</li>
  * <li>{@code mestre [n]}: um bando sorteado contra o trio de cada Mestre, com e sem a troca por desvantagem;</li>
  * <li>{@code golpes [n]}: quanto muda a chance de vitória se a primeira ação for o golpe (1 contra 1);</li>
- * <li>{@code bando [n]}: o mesmo em 3 contra 3 (trocas, armadilhas e curas da reserva).</li>
+ * <li>{@code bando [n]}: o mesmo em 3 contra 3 (trocas, armadilhas e curas da reserva);</li>
+ * <li>{@code facanhas [n]}: de quantas em quantas vitórias sai cada façanha que vale nome de guerra.</li>
  * </ul>
  */
 final class SimuladorRinha {
@@ -116,12 +117,16 @@ final class SimuladorRinha {
 		return lutar(r, primeiro, medida, false);
 	}
 
+	/** O jogador do ensaio também se cura quando está mal (a medida das façanhas; as de equilíbrio só atacam). */
+	private static final ThreadLocal<Boolean> CURA = ThreadLocal.withInitial(() -> false);
+
 	/** Com {@code ia}, o adversário escolhe com a IA do jogo. */
 	static boolean lutar(Rinha r, Golpe primeiro, int[] medida, boolean ia) {
 		if (!ia)
 			r.escolhaAdv = x -> melhor(x, x.adv, x.meu());
 		Golpe abre = primeiro;
 		int espera = 0;
+		final boolean comCura = CURA.get();
 		while (r.venceu == null && r.turno() < 60) {
 			if (r.trocaObrigatoria()) {
 				r.acao(new RedeRinha.Acao("troca", reserva(r), 0, 0, 0));
@@ -129,6 +134,10 @@ final class SimuladorRinha {
 			}
 			final Combatente m = r.meu();
 			Golpe g = melhor(r, m, r.adv);
+			if (comCura && m.hp <= m.hpMax * 0.35)
+				for (Golpe c : m.golpes)
+					if (Rinha.curaQuemUsa(c) && m.podeUsar(c) && r.motivo(c, m) == null && !c.id().equals(m.ultimoGolpe))
+						g = c;
 			if (abre != null && m == r.meus.get(0)) {
 				if (m.podeUsar(abre) && r.motivo(abre, m) == null) {
 					g = abre;
@@ -245,6 +254,74 @@ final class SimuladorRinha {
 		}).forEachOrdered(System.out::println);
 	}
 
+	/** Onde uma façanha é medida: um galeto contra um indomado, o bando contra um indomado e o bando contra um Mestre. */
+	enum Lugar {
+		SOZINHO("um contra o indomado"), BANDO("três contra o indomado"), MESTRE("três contra o Mestre");
+
+		final String nome;
+
+		Lugar(String nome) {
+			this.nome = nome;
+		}
+	}
+
+	/** Vitórias, vitórias com alguma façanha, quantas vezes cada uma aconteceu e quantas vezes ela seria o nome gritado. */
+	record Facanhas(int vitorias, int comNome, int[] vezes, int[] escolhida) {}
+
+	/** Joga n Rinhas neste lugar e conta as façanhas. O indomado nasce de 3 níveis abaixo a 1 acima, como no jogo. */
+	static Facanhas facanhas(Lugar lugar, int nivel, int n, long semente) {
+		CURA.set(true);
+		final List<Especie> es = especies();
+		final RandomSource rnd = RandomSource.create(semente);
+		final int[] vezes = new int[Facanha.values().length], escolhida = new int[vezes.length];
+		int vitorias = 0, comNome = 0;
+		for (int k = 0; k < n; k++) {
+			final List<Combatente> meus = new ArrayList<>(), deles = new ArrayList<>();
+			for (int q = 0; q < (lugar == Lugar.SOZINHO ? 1 : 3); q++)
+				meus.add(galeto(es.get(rnd.nextInt(es.size())), Math.max(1, nivel - (q == 0 ? 0 : rnd.nextInt(6))), rnd, null));
+			if (lugar == Lugar.MESTRE) {
+				final List<Aprendizado.Mestre> mestres = Aprendizado.get().mestres();
+				final Aprendizado.Mestre m = mestres.get(rnd.nextInt(mestres.size()));
+				final List<Especie> time = m.parceiros().isEmpty() ? es : m.parceiros().stream().map(DadosGaletocraft.get()::especie).toList();
+				for (Especie e : br.galetocraft.mestre.Mestres.trio(m, time, es, rnd))
+					deles.add(galeto(e, nivel, rnd, null));
+			} else
+				deles.add(galeto(es.get(rnd.nextInt(es.size())), Math.clamp(nivel - 3 + rnd.nextInt(5), 1, 100), rnd, null));
+			final Rinha r = new Rinha(meus, deles, rnd, rnd.nextInt(10) * 10, lugar == Lugar.MESTRE);
+			if (!lutar(r, null, new int[1], true))
+				continue;
+			vitorias++;
+			final java.util.EnumSet<Facanha> todas = java.util.EnumSet.noneOf(Facanha.class);
+			for (Combatente c : meus)
+				todas.addAll(r.feitos.de(c, meus, c == r.meu(), false));
+			todas.forEach(f -> vezes[f.ordinal()]++);
+			if (!todas.isEmpty()) {
+				comNome++;
+				escolhida[todas.iterator().next().ordinal()]++;
+			}
+		}
+		CURA.set(false);
+		return new Facanhas(vitorias, comNome, vezes, escolhida);
+	}
+
+	static void medirFacanhas(int n) {
+		for (int nivel : new int[] { 12, 25, 50 }) {
+			final Map<Lugar, Facanhas> m = new java.util.EnumMap<>(Lugar.class);
+			java.util.Arrays.stream(Lugar.values()).parallel().map(l -> Map.entry(l, facanhas(l, nivel, n, 91L + nivel)))
+					.toList().forEach(e -> m.put(e.getKey(), e.getValue()));
+			System.out.println("nível " + nivel + ", % das vitórias     | " + String.join(" | ", m.keySet().stream().map(l -> l.nome).toList()));
+			for (Facanha f : Facanha.values()) {
+				final StringBuilder sb = new StringBuilder(String.format(Locale.ROOT, "%-24s", f.id()));
+				m.forEach((l, x) -> sb.append(String.format(Locale.ROOT, " | %5.1f (gritada %5.1f)", 100.0 * x.vezes()[f.ordinal()] / x.vitorias(),
+						100.0 * x.escolhida()[f.ordinal()] / x.vitorias())));
+				System.out.println(sb);
+			}
+			final StringBuilder sb = new StringBuilder(String.format(Locale.ROOT, "%-24s", "alguma"));
+			m.forEach((l, x) -> sb.append(String.format(Locale.ROOT, " | %5.1f (%d vitórias)", 100.0 * x.comNome() / x.vitorias(), x.vitorias())));
+			System.out.println(sb);
+		}
+	}
+
 	/** Um golpe da grade: quanto muda a vitória (em pontos) se a primeira ação for ele. */
 	static void medirGolpes(int n, boolean bando) {
 		final List<Especie> es = especies();
@@ -309,6 +386,7 @@ final class SimuladorRinha {
 			case "mestre" -> medirMestres(n);
 			case "golpes" -> medirGolpes(n, false);
 			case "bando" -> medirGolpes(n, true);
+			case "facanhas" -> medirFacanhas(n);
 			default -> throw new IllegalArgumentException(a[0]);
 		}
 	}

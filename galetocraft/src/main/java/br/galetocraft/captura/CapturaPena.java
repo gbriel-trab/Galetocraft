@@ -9,6 +9,8 @@ import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.galo.Individuo;
 import br.galetocraft.jogador.PenaDoJogador;
 import br.galetocraft.rinha.EventosRinha;
+import br.galetocraft.rival.Rivais;
+import br.galetocraft.texto.Textos;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -36,6 +38,8 @@ import net.minecraft.world.phys.Vec3;
  * Lendário só com a Pena nível 5;</li>
  * <li>sucesso: Feixe do Rubi simplificado (só visual) e o galeto é absorvido pelo rubi, indo para a equipe
  * ou para as reservas; a Pena ganha XP = XP-base da raridade + 2 × nível;</li>
+ * <li>o rival de topete só atende à Pena do dono da rixa; de crista baixa, depois da revanche, ela pega com certeza
+ * (Lenda continua pedindo a Pena 5) e ele leva o apelido com ele ({@link Rivais});</li>
  * <li>falha: o galeto fica no mundo sem reação e pode receber nova tentativa na hora (v1241). A espera da v1259
  * foi retirada por decisão do dono em 21/11/2026.</li>
  * </ul>
@@ -86,6 +90,8 @@ public final class CapturaPena {
 			aviso(jogador, "Fora de alcance ou sem visão livre", ChatFormatting.GRAY);
 			return;
 		}
+		if (Rivais.barrarPena(jogador, alvo))
+			return;
 		PenaDoJogador.recolher(jogador, pena);
 		final int nivelPena = PenaDoJogador.nivel(jogador);
 		if (Regras.lendario(esp.raridade()) && nivelPena < 5) {
@@ -94,7 +100,7 @@ public final class CapturaPena {
 		}
 		final Individuo ind = alvo.individuo();
 		final double chance = Regras.chanceCaptura(d, esp.raridade(), ind.nivel(), nivelPena, 1.0, 1.0);
-		final boolean sucesso = jogador.getRandom().nextDouble() * 100.0 < chance;
+		final boolean sucesso = Rivais.entregue(alvo, jogador) || jogador.getRandom().nextDouble() * 100.0 < chance;
 
 		if (!sucesso) {
 			aviso(jogador, "A captura falhou", ChatFormatting.RED);
@@ -106,6 +112,13 @@ public final class CapturaPena {
 		final EquipeTreinador.Guardado guardado = guardar(jogador, esp, ind, false);
 		alvo.discard();
 		final EquipeTreinador depois = EquipeTreinador.de(jogador);
+		if (!guardado.memoria().apelido().isEmpty()) { // era o rival: chega chamado pelo nome inteiro
+			final String sexo = Apelidos.sexo(ind);
+			jogador.displayClientMessage((depois.foiParaEquipe(guardado)
+					? Textos.t("rival.capturado.bando." + sexo, Apelidos.nome(guardado), depois.equipe().size(), EquipeTreinador.VAGAS_EQUIPE)
+					: Textos.t("rival.capturado.plantel." + sexo, Apelidos.nome(guardado))).withStyle(ChatFormatting.GOLD), true);
+			return;
+		}
 		final String onde = depois.foiParaEquipe(guardado)
 				? "bando " + depois.equipe().size() + "/" + EquipeTreinador.VAGAS_EQUIPE
 				: "plantel";
@@ -115,11 +128,15 @@ public final class CapturaPena {
 
 	/**
 	 * Põe na equipe um galeto que a Pena acabou de pegar (no mundo ou no meio de uma Rinha): anota lugar e dia, revela a
-	 * espécie no Galetário, dá XP à Pena e avisa o resto do jogo ({@link EventosRinha#CAPTUROU}). Devolve como ficou.
+	 * espécie no Galetário, dá XP à Pena, deixa o rival com o apelido que ele já tinha e avisa o resto do jogo
+	 * ({@link EventosRinha#CAPTUROU}). Devolve como ficou.
 	 */
 	public static EquipeTreinador.Guardado guardar(ServerPlayer jogador, Especie esp, Individuo ind, boolean naRinha) {
 		final boolean especieNova = Descobertas.de(jogador).conhecimento(esp.id()) != Descobertas.Conhecimento.CAPTURADA;
-		final EquipeTreinador.Guardado novo = new EquipeTreinador.Guardado(UUID.randomUUID(), esp.id(), ind, Memoria.deHoje(jogador));
+		final String apelido = Rivais.levarApelido(jogador, ind, naRinha);
+		final Memoria memoria = Memoria.deHoje(jogador);
+		final EquipeTreinador.Guardado novo = new EquipeTreinador.Guardado(UUID.randomUUID(), esp.id(), ind,
+				apelido.isEmpty() ? memoria : memoria.comApelido(apelido));
 		EquipeTreinador.gravar(jogador, EquipeTreinador.de(jogador).comCapturado(novo));
 		Descobertas.capturar(jogador, esp, ind);
 		ganharXpPena(jogador, esp, ind.nivel());

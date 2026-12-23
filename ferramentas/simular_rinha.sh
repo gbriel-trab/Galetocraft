@@ -5,6 +5,7 @@
 #   ferramentas/simular_rinha.sh bando [n]      o mesmo em 3 contra 3
 #   ferramentas/simular_rinha.sh indomado [n]   o jogador contra cada indomado com a IA do jogo (hábitos)
 #   ferramentas/simular_rinha.sh mestre [n]     um bando sorteado contra o trio de cada Mestre, com e sem a troca
+#   ferramentas/simular_rinha.sh facanhas [n]   em quantas vitórias cada façanha do nome de guerra acontece
 # NIVEL=12 muda o nível (padrão 50). n = lutas por par (30 a 40 já dá resultado estável em cerca de 1 minuto).
 # Precisa do Java 25 no JAVA_HOME, como o resto do projeto.
 set -e

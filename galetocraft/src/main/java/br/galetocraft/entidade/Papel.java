@@ -45,6 +45,11 @@ public enum Papel {
 		return capturavel;
 	}
 
+	/** Rival de um jogador, à espera da revanche ou já de crista baixa. */
+	public boolean rival() {
+		return this == RIVAL || this == RIVAL_VENCIDO;
+	}
+
 	/** Cópia de um galeto de alguém: nunca é salva no mundo. */
 	public boolean copia() {
 		return this == EM_CAMPO || this == PLATEIA || this == MORADOR || this == MONTARIA || this == COMPANHIA;

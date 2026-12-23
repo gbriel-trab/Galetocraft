@@ -5,12 +5,18 @@ import java.util.List;
 
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.entidade.GaloEntity;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.renderer.LightTexture;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
 import software.bernie.geckolib.animatable.GeoAnimatable;
@@ -41,6 +47,9 @@ import software.bernie.geckolib.renderer.base.RenderPassInfo;
  * Cobblemon): 65% na cabeça e 35% no pescoço, até 60° para os lados, 40° para cima e 50° para baixo. Dormindo,
  * desmaiado ou se levantando, não olha. O corpo não tomba de lado ao morrer: a animação de desmaio faz a queda.
  * <p>
+ * Rival de topete: o nome sobre a cabeça cresce com a distância, para ser lido de longe, e quem perdeu a revanche baixa a
+ * cabeça, deita a crista e solta a cauda e as asas (por cima da animação de ficar parado, que continua respirando).
+ * <p>
  * LOD (nível de detalhe): o modelo pode separar as peças miúdas em ossos '_lod1', '_lod2' e '_lod3'. De longe elas
  * viram 1 ou 2 pixels, então são escondidas: nível 1 a partir de 16 blocos, 2 a partir de 32, 3 a partir de 48.
  * A distância é corrigida pela resolução e pelo campo de visão (em 4K ou com FOV fechado o galo parece maior,
@@ -50,6 +59,8 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 	private static final double[] DISTANCIA_LOD = {16, 32, 48};
 	private static final double TAN_FOV_REFERENCIA = Math.tan(Math.toRadians(70) / 2);
 	private static final DataTicket<Boolean> DORMINDO = DataTicket.create("galetocraft_dormindo", Boolean.class);
+	private static final DataTicket<Boolean> RIVAL = DataTicket.create("galetocraft_rival", Boolean.class);
+	private static final DataTicket<Float> CRISTA_BAIXA = DataTicket.create("galetocraft_crista_baixa", Float.class);
 	private static final float GRAU = (float) (Math.PI / 180);
 	private static final float OLHAR_CABECA = 0.65f, OLHAR_PESCOCO = 0.35f;
 	private static final float OLHAR_LADO = 60, OLHAR_CIMA = 40, OLHAR_BAIXO = 50;
@@ -165,6 +176,33 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 	@Override
 	public void addRenderData(T animavel, Void nada, LivingEntityRenderState estado, float partialTick) {
 		estado.addGeckolibData(DORMINDO, animavel instanceof GaloEntity galo && (galo.isDormindo() || galo.isDesmaiado() || galo.isLevantando()));
+		estado.addGeckolibData(RIVAL, animavel instanceof GaloEntity galo && galo.papel().rival());
+		estado.addGeckolibData(CRISTA_BAIXA, animavel instanceof GaloEntity galo ? galo.cristaBaixa(partialTick) : 0f);
+	}
+
+	/** Distância (blocos) até a qual o nome do rival tem o tamanho de sempre, e o quanto ele cresce daí em diante (1 = nunca encolhe na tela). */
+	private static final double NOME_PERTO = 5, NOME_CRESCE = 0.92;
+
+	/**
+	 * O nome do rival é um letreiro: letra com contorno escuro, acesa também à noite, que cresce com a distância para ser lida
+	 * de longe (atrás de blocos fica apagada, como os nomes do Minecraft). O nome dos outros é o do próprio Minecraft.
+	 */
+	@Override
+	protected void submitNameTag(LivingEntityRenderState estado, PoseStack pose, SubmitNodeCollector fila, CameraRenderState camera) {
+		if (estado.nameTag == null || estado.nameTagAttachment == null || !estado.getOrDefaultGeckolibData(RIVAL, false)) {
+			super.submitNameTag(estado, pose, fila, camera);
+			return;
+		}
+		final float cresce = (float) Math.pow(Math.max(1, Math.sqrt(estado.distanceToCameraSq) / NOME_PERTO), NOME_CRESCE), letra = 0.025f * cresce;
+		final FormattedCharSequence nome = estado.nameTag.getVisualOrderText();
+		final float x = -getFont().width(nome) / 2f;
+		pose.pushPose();
+		pose.translate(estado.nameTagAttachment.x, estado.nameTagAttachment.y + 0.5 * cresce, estado.nameTagAttachment.z);
+		pose.mulPose(camera.orientation);
+		pose.scale(letra, -letra, letra);
+		fila.submitText(pose, x, 0, nome, false, Font.DisplayMode.SEE_THROUGH, LightTexture.FULL_BRIGHT, 0x60FFFFFF, 0, 0);
+		fila.submitText(pose, x, 0, nome, false, Font.DisplayMode.NORMAL, LightTexture.FULL_BRIGHT, 0xFFFFFFFF, 0, 0xFF24140A);
+		pose.popPose();
 	}
 
 	/** O desmaio é animado: sem o giro de 90° da morte vanilla. */
@@ -176,6 +214,7 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 	@Override
 	public void adjustModelBonesForRender(RenderPassInfo<LivingEntityRenderState> info, BoneSnapshots ossos) {
 		olhar(info, ossos);
+		baixarCrista(info.getOrDefaultGeckolibData(CRISTA_BAIXA, 0f), ossos);
 
 		final int nivel = nivelDeDetalhe(info.renderState().distanceToCameraSq);
 
@@ -206,6 +245,27 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 		ossos.ifPresent("cabeca", osso -> {
 			osso.setRotX(osso.getRotX() - cima * OLHAR_CABECA);
 			osso.setRotY(osso.getRotY() - lado * OLHAR_CABECA);
+		});
+	}
+
+	/** Pose de quem perdeu a revanche, com peso de 0 (nada) a 1: cabeça baixa, crista deitada, cauda e asas caídas. */
+	private static void baixarCrista(float peso, BoneSnapshots ossos) {
+		if (peso <= 0)
+			return;
+		girar(ossos, "peito", -10 * peso, 0);
+		girar(ossos, "pescoco", -14 * peso, 0);
+		girar(ossos, "cabeca", -34 * peso, 0);
+		girar(ossos, "crista", 38 * peso, 0);
+		girar(ossos, "cauda", 30 * peso, 0);
+		girar(ossos, "asa_e", 0, 10 * peso);
+		girar(ossos, "asa_d", 0, -10 * peso);
+	}
+
+	/** Soma um giro (graus) ao osso, se o modelo tem esse osso. */
+	private static void girar(BoneSnapshots ossos, String nome, float x, float z) {
+		ossos.ifPresent(nome, osso -> {
+			osso.setRotX(osso.getRotX() + x * GRAU);
+			osso.setRotZ(osso.getRotZ() + z * GRAU);
 		});
 	}
 

@@ -461,12 +461,36 @@ public class TelaRinha extends TelaBase {
 		}
 		retrato(g, meu.get("especie").getAsString(), xm + 2, ry + 2, xm + r - 2, ry + r - 2, width + 400, ry + 10);
 		retrato(g, adv.get("especie").getAsString(), xa + 2, ry + 2, xa + r - 2, ry + r - 2, -400, ry + 10);
-		final String nm = meu.get("nome").getAsString(), na = adv.get("nome").getAsString();
-		textoImpresso(g, nm, xm - 8 - font.width(nm) * 2, y + h / 2 - 8, 0xFFF0DFB6, 0, 0xFF1A0E07, 2);
-		textoImpresso(g, na, xa + r + 8, y + h / 2 - 8, 0xFFF0DFB6, 0, 0xFF1A0E07, 2);
+		// os dois nomes na mesma letra: dupla, se os dois couberem inteiros entre o retrato e a borda da tela
+		final int largura = xm + desl - 8;
+		final int letra = Math.max(font.width(meu.get("nome").getAsString()), font.width(adv.get("nome").getAsString())) * 2 <= largura ? 2 : 1;
+		nomeNaFaixa(g, meu, xm - 6, y + h / 2, largura, letra, true);
+		nomeNaFaixa(g, adv, xa + r + 6, y + h / 2, largura, letra, false);
 		// "VS" no meio, em dourado com sombra vermelha deslocada (impressão em duas cores)
 		final int esc = t < 380 ? 5 : 4;
 		textoImpresso(g, "VS", meio - font.width("VS") * esc / 2, y + h / 2 - 4 * esc, 0xFFFFD54A, 0xFFB0281E, 0xFF1A0E07, esc);
+	}
+
+	/** Um nome da faixa "VS", com o nome de guerra ("o Teimoso") embaixo, na letra comum. */
+	private void nomeNaFaixa(GuiGraphics g, JsonObject lado, int x, int meio, int largura, int esc, boolean aDireita) {
+		final String nome = lado.get("nome").getAsString();
+		final var embaixo = lado.has("apelido") ? font.split(net.minecraft.network.chat.Component.literal(lado.get("apelido").getAsString()), largura)
+				: java.util.List.<net.minecraft.util.FormattedCharSequence>of();
+		int y = meio - (8 * esc + (embaixo.isEmpty() ? 0 : 3 + 10 * embaixo.size())) / 2;
+		textoImpresso(g, nome, aDireita ? x - font.width(nome) * esc : x, y, 0xFFF0DFB6, 0, 0xFF1A0E07, esc);
+		y += 8 * esc + 3;
+		for (var linha : embaixo) {
+			g.drawString(font, linha, aDireita ? x - font.width(linha) : x, y, DESTAQUE, true);
+			y += 10;
+		}
+	}
+
+	/** O nome completo na flâmula do cartão; se não couber inteiro, só o apelido ("o Teimoso"); sem apelido, o texto de sempre. */
+	private String nomeNoCartao(JsonObject lado, String semApelido, int largura) {
+		if (!lado.has("apelido"))
+			return semApelido;
+		final String completo = lado.get("nomeCompleto").getAsString();
+		return LivroAntigo.caber(font, font.width(completo) <= largura ? completo : lado.get("apelido").getAsString(), largura);
 	}
 
 	/**
@@ -536,7 +560,8 @@ public class TelaRinha extends TelaBase {
 
 		// flâmula com o lado: vermelha para o adversário, verde-capim para o seu
 		final JsonObject treino = estado.has("treino") ? estado.getAsJsonObject("treino") : null;
-		final String titulo = !adversario ? "Seu galeto" : estado.has("desafio") ? estado.getAsJsonObject("desafio").get("nome").getAsString() : "Adversário";
+		final String titulo = adversario && estado.has("desafio") ? estado.getAsJsonObject("desafio").get("nome").getAsString()
+				: nomeNoCartao(lado, adversario ? "Adversário" : "Seu galeto", w - 26);
 		final int tl = font.width(titulo) + 10;
 		final int tX = adversario ? x + w - tl - 8 : x + 8;
 		tabua(g, x, y, w, h, adversario);

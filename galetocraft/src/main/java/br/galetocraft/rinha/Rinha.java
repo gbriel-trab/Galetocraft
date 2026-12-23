@@ -12,6 +12,7 @@ import com.google.gson.JsonObject;
 import br.galetocraft.captura.Apelidos;
 import br.galetocraft.captura.CapturaPena;
 import br.galetocraft.captura.EquipeTreinador;
+import br.galetocraft.captura.NomeDeGuerra;
 import br.galetocraft.dados.Atributo;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Elemento;
@@ -24,6 +25,7 @@ import br.galetocraft.entidade.Vozes;
 import br.galetocraft.jogador.PenaDoJogador;
 import br.galetocraft.meta.Caderneta;
 import br.galetocraft.registro.ModSons;
+import br.galetocraft.rival.Rivais;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.registro.ModItens;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -151,6 +153,8 @@ final class Rinha {
 	private int impactoId, ultimoNumero;
 	/** A torcida no mundo: galinhas em volta da rinha (a do adversário só em Rinha marcada). */
 	private final Plateia plateiaMinha, plateiaAdv;
+	/** O que cada galeto meu fez, para a Torcida gritar um nome no fim ({@link Facanha}). */
+	final Feitos feitos = new Feitos();
 	/** Os últimos ganhos de torcida, para a tela mostrar flutuando ("+20 golpe inédito"). */
 	private final com.google.gson.JsonArray eventosTorcida = new com.google.gson.JsonArray();
 	private int idTorcida;
@@ -196,15 +200,16 @@ final class Rinha {
 		// Galetário: encontrar a espécie revela aparência, nome e elementos
 		br.galetocraft.captura.Descobertas.encontrar(jogador, adv.especie);
 		if (desafio == null)
-			passo("Um " + adv.nome() + " indomado apareceu!", () -> seExibir(entAdv));
+			passo(adv.apelido.isEmpty() ? "Um " + adv.nome() + " indomado apareceu!"
+					: t("rival.entrada." + Apelidos.sexo(adv.individuo), adv.nomeCompleto(lingua)), () -> seExibir(entAdv));
 		else {
 			desafio.abertura.forEach(frase -> passo(frase, null));
 			if (desafio.ensina())
 				passo("Ele vai demonstrar " + desafio.golpe.nome() + ". " + desafio.aprendiz.nome()
 						+ (desafio.ofensivo() ? " precisa levar o golpe e vencer." : " precisa ver o golpe e vencer."), null);
-			passo(desafio.curto + " manda " + adv.nome() + "!", () -> seExibir(entAdv));
+			passo(desafio.curto + " manda " + adv.nomeCompleto(lingua) + "!", () -> seExibir(entAdv));
 		}
-		passo("Vai, " + meus.get(0).nome() + "!", () -> seExibir(this.entMeu));
+		passo(chamada(meus.get(0)), () -> seExibir(this.entMeu));
 		Especiais.aoEntrar(adv, ctx);
 		Especiais.aoEntrar(meu(), ctx);
 		Passivas.aoEntrar(adv, false, ctx);
@@ -258,6 +263,11 @@ final class Rinha {
 		return meus.get(ativo);
 	}
 
+	/** O seu galeto entra: na primeira vez, quem tem nome de guerra é anunciado com ele. No resto da luta, o nome curto. */
+	private String chamada(Combatente c) {
+		return c.apelido.isEmpty() || c.jaEntrou ? "Vai, " + c.nome() + "!" : t("apelido.entra", c.nomeCompleto(lingua));
+	}
+
 	int turno() {
 		return turno;
 	}
@@ -283,6 +293,7 @@ final class Rinha {
 
 	/** Passo com espera própria (ticks até o próximo passo). */
 	private void passo(String mensagem, Runnable efeito, int espera) {
+		feitos.olhar(meus);
 		if (ensaio()) {
 			if (mensagem != null && narracao != null)
 				narracao.add(mensagem);
@@ -523,6 +534,7 @@ final class Rinha {
 
 	/** O galeto do Mestre caiu: entra o próximo da equipe dele. Devolve false se não sobrou ninguém. */
 	private boolean proximoAdv() {
+		feitos.caiu(adv, meu(), meus);
 		int prox = -1;
 		for (int i = 0; i < advs.size(); i++)
 			if (advs.get(i).vivo()) {
@@ -646,7 +658,7 @@ final class Rinha {
 		entra.chegouAgora = obrigatoria;
 		if (!obrigatoria)
 			passo("Volte, " + sai.nome() + "!", null);
-		passo("Vai, " + entra.nome() + "!", () -> entMeu = GerenciadorRinhas.trocarEntidade(this, entMeu, entra));
+		passo(chamada(entra), () -> entMeu = GerenciadorRinhas.trocarEntidade(this, entMeu, entra));
 		entrada(true);
 		dispararArmadilhas(armadilhasMeuLado, entra, obrigatoria);
 		Passivas.sinalizar(luzes, entra, ctx);
@@ -1117,7 +1129,7 @@ final class Rinha {
 	}
 
 	/** Suporte que recupera o Vigor de quem usa (Reacender, Pólen Revigorante...). */
-	private static boolean curaQuemUsa(Golpe g) {
+	static boolean curaQuemUsa(Golpe g) {
 		final JsonObject sup = br.galetocraft.dados.Suportes.get().efeito(g.id());
 		if (sup != null)
 			for (com.google.gson.JsonElement el : sup.getAsJsonArray("efeitos"))
@@ -1206,6 +1218,7 @@ final class Rinha {
 	void executar(Combatente atk, Combatente def, Golpe g, boolean usarPena, boolean atkMeu, int mira) {
 		if (!atk.vivo() || !def.vivo())
 			return;
+		feitos.vaiAgir(def);
 		atk.ultimaCategoria = null; // só conta o golpe que foi executado de verdade
 		atk.comecarAcao();
 		Passivas.inicioDaAcao(atk, ctx);
@@ -1341,6 +1354,7 @@ final class Rinha {
 			atk.ultimoElemento = g.elemento() == null ? null : g.elemento().name();
 			atk.contarAcao(ofensivo);
 			atk.folegoGasto = 0;
+			feitos.agiu(atk, def, g, meus);
 			atk.embalado = false;
 		}
 	}
@@ -1457,6 +1471,8 @@ final class Rinha {
 	}
 
 	private void aoEsquivar(Combatente def) {
+		if (meus.contains(def))
+			feitos.esquivou(def);
 		if ("cocorion".equals(def.id()))
 			def.bonusDanca = true;
 		MotorSuporte.aoEsquivar(def, ctx);
@@ -2283,8 +2299,8 @@ final class Rinha {
 				entAdv.discard(); // galeto do desafiante só existe durante a Rinha
 			else {
 				entAdv.definirEmRinha(false);
-				if (comoAcabou == EventosRinha.Fim.VITORIA)
-					entAdv.irEmbora(); // o jogador venceu, mas não está ali para ver a cena
+				if (comoAcabou == EventosRinha.Fim.VITORIA && !entAdv.papel().rival())
+					entAdv.irEmbora(); // o jogador venceu, mas não está ali para ver a cena (o rival fica: Rivais cuida dele)
 			}
 		}
 		arena.remover();
@@ -2304,6 +2320,8 @@ final class Rinha {
 				eq = eq.mudar(id, g -> g.comMemoria(g.memoria().comRinha(comoAcabou != EventosRinha.Fim.DERROTA)));
 			EquipeTreinador.gravar(jogador, eq);
 		}
+		if (comoAcabou == EventosRinha.Fim.VITORIA)
+			NomeDeGuerra.vitoria(jogador, feitos.deQuemLutou(this));
 		final EquipeTreinador eq = EquipeTreinador.de(jogador);
 		final EventosRinha.Resultado r = new EventosRinha.Resultado(jogador, desafio, comoAcabou,
 				lutaram.stream().map(eq::achar).filter(java.util.Objects::nonNull).toList(), advs.stream().map(c -> c.especie).toList(),
@@ -2526,6 +2544,7 @@ final class Rinha {
 
 		final Combatente m = meu();
 		final JsonObject jm = lado(m);
+		nomeDeGuerra(jm, m);
 		final long ini = d.xpTotal(m.individuo.nivel()), fim = d.xpTotal(m.individuo.nivel() + 1);
 		jm.addProperty("xpFracao", m.individuo.nivel() >= Regras.NIVEL_MAXIMO ? 1.0
 				: (m.individuo.xp() - ini) / (double) Math.max(1, fim - ini));
@@ -2539,6 +2558,7 @@ final class Rinha {
 		jm.add("atributos", atrs);
 		o.add("meu", jm);
 		final JsonObject ja = lado(adv);
+		nomeDeGuerra(ja, adv);
 		final JsonArray vistos = new JsonArray();
 		for (Golpe g : golpesVistosAdv)
 			vistos.add(golpeJson(g, adv));
@@ -2619,6 +2639,14 @@ final class Rinha {
 		log.forEach(jl::add);
 		o.add("log", jl);
 		return o;
+	}
+
+	/** O nome completo e a linha do apelido ("o Teimoso"), para o cartão e a abertura; quem não tem fica sem os campos. */
+	private void nomeDeGuerra(JsonObject lado, Combatente c) {
+		if (c.apelido.isEmpty())
+			return;
+		lado.addProperty("nomeCompleto", c.nomeCompleto(lingua));
+		lado.addProperty("apelido", Apelidos.comArtigo(lingua, c.individuo, c.apelido));
 	}
 
 	private static JsonObject golpeJson(Golpe g, Combatente dono) {

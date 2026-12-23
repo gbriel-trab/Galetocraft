@@ -17,6 +17,8 @@ final class Combatente {
 	final Individuo individuo;
 	/** null para o selvagem. */
 	final EquipeTreinador.Guardado guardado;
+	/** Nome de guerra ("#teimoso" ou o que o jogador escreveu); "" sem apelido. O do rival é posto ao começar a Rinha. */
+	String apelido;
 	/**
 	 * Golpes equipados: Concentração fixa + os 4 escolhidos na tela de golpes (ou, sem escolha, os 4 de nível mais
 	 * alto que ele já aprendeu pela grade oficial v1261). Espécie sem grade no banco usa os 5 originais.
@@ -115,6 +117,7 @@ final class Combatente {
 		this.especie = especie;
 		this.individuo = individuo;
 		this.guardado = guardado;
+		this.apelido = guardado == null ? "" : guardado.memoria().apelido();
 		final List<Golpe> daGrade = br.galetocraft.dados.Aprendizado.get().equipados(especie.numero(), individuo.nivel(),
 				individuo.golpesEscolhidos(), individuo.golpesDeMestre());
 		final List<Golpe> base = !daGrade.isEmpty() ? daGrade
@@ -130,6 +133,12 @@ final class Combatente {
 		}
 		this.hpMax = individuo.atributo(especie, Atributo.HP);
 		this.hp = hpMax;
+	}
+
+	/** O galeto de um adversário também pode ter nome de guerra (o do jogador já vem da memória dele). */
+	Combatente comApelido(String nome) {
+		this.apelido = nome;
+		return this;
 	}
 
 	/** Atributo base pelo nível, sem modificadores. */
@@ -401,6 +410,11 @@ final class Combatente {
 
 	String id() {
 		return especie.id();
+	}
+
+	/** Com o nome de guerra ("Taturico, o Teimoso"), se ele tem um. */
+	String nomeCompleto(br.galetocraft.texto.Textos.Lingua lingua) {
+		return br.galetocraft.captura.Apelidos.nome(lingua, id(), individuo, apelido);
 	}
 
 	/** Efeitos ativos para mostrar na tela ("Véu de Maré: recebe −25% de dano mágico · até sair de campo"...). */

@@ -378,11 +378,14 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	protected void registerGoals() {
 		this.goalSelector.addGoal(0, new FloatGoal(this));
 		this.goalSelector.addGoal(0, new IrEmboraGoal(this));
+		this.goalSelector.addGoal(0, new br.galetocraft.rival.CristaBaixaGoal(this));
 		this.goalSelector.addGoal(1, new MeleeAttackGoal(this, MOD_PERSEGUIR, false));
 		this.goalSelector.addGoal(2, new DormirGoal(this));
 		this.goalSelector.addGoal(3, new ChegarGoal(this));
 		if (clipes().tem("voo"))
 			this.goalSelector.addGoal(3, new VoarGoal(this));
+		// quem tem um lugar para guardar (o rival) volta quando sai dele; os outros não têm e este objetivo não faz nada
+		this.goalSelector.addGoal(4, new net.minecraft.world.entity.ai.goal.MoveTowardsRestrictionGoal(this, modPasseio()));
 		this.goalSelector.addGoal(4, new WaterAvoidingRandomStrollGoal(this, modPasseio()));
 		this.goalSelector.addGoal(5, new LookAtPlayerGoal(this, Player.class, 8.0f));
 		this.goalSelector.addGoal(6, new RandomLookAroundGoal(this));
@@ -404,7 +407,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	// ---- sons: os da galinha, no tom da espécie ----
 	@Override
 	protected SoundEvent getAmbientSound() {
-		return isDormindo() ? null : ModSons.VOZ;
+		return isDormindo() || papel() == Papel.RIVAL_VENCIDO ? null : ModSons.VOZ;
 	}
 
 	@Override
@@ -561,6 +564,8 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 
 	@Override
 	public void setTarget(LivingEntity alvo) {
+		if (alvo != null && papel() == Papel.RIVAL_VENCIDO)
+			return; // de crista baixa, não compra mais briga
 		final boolean novo = alvo != null && getTarget() == null;
 		super.setTarget(alvo);
 		// arrumou briga: exibe-se antes de partir para cima, se nada mais estiver tocando
@@ -576,9 +581,9 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 			acionar(CANTAR, 1);
 	}
 
-	/** Acordado, parado no chão, sem alvo e fora da Rinha. */
+	/** Acordado, parado no chão, sem alvo e fora da Rinha (o rival de crista baixa não está à toa: está quieto). */
 	private boolean aToa() {
-		return !emRinha() && !isDormindo() && !isDesmaiado() && !isLevantando() && getTarget() == null && getNavigation().isDone() && paradoNoLugar();
+		return !emRinha() && papel() != Papel.RIVAL_VENCIDO && !isDormindo() && !isDesmaiado() && !isLevantando() && getTarget() == null && getNavigation().isDone() && paradoNoLugar();
 	}
 
 	@Override
@@ -596,6 +601,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 				return;
 			}
 		}
+		br.galetocraft.rival.Rivais.tick(this, mundo);
 		if (this.curaEm > 0 && this.tickCount >= this.curaEm) {
 			this.curaEm = 0;
 			heal(getMaxHealth() * 0.2f);
@@ -643,6 +649,26 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	@Override
 	protected double getDefaultGravity() {
 		return isVoando() ? 0 : super.getDefaultGravity();
+	}
+
+	/** O rival aparece até onde o nome sobre a cabeça dele alcança (64 blocos), por menor que seja o galeto. */
+	@Override
+	public boolean shouldRenderAtSqrDistance(double distancia) {
+		return papel().rival() ? distancia < 64 * 64 : super.shouldRenderAtSqrDistance(distancia);
+	}
+
+	/** Cliente: em que tick de vida a crista começou a baixar (−1 = está em pé). */
+	private int cristaDesde = -1;
+
+	/** Cliente: quanto a crista do rival vencido já baixou, de 0 a 1 (leva 1 segundo, macio no começo e no fim). */
+	public float cristaBaixa(float parcial) {
+		if (papel() != Papel.RIVAL_VENCIDO || emRinha()) {
+			this.cristaDesde = -1;
+			return 0;
+		}
+		if (this.cristaDesde < 0)
+			this.cristaDesde = this.tickCount;
+		return (float) net.minecraft.util.Mth.smoothstep(Math.clamp((this.tickCount - this.cristaDesde + parcial) / 20f, 0f, 1f));
 	}
 
 	// ---- GeckoLib ----
@@ -749,6 +775,8 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	 * Quem tem a apresentação aprovada a mostra uma em cada cinco vezes; o Wukocó, ainda no chão, gira o bastão.
 	 */
 	private void mania(AnimationTest<GaloEntity> teste, double agora, boolean noChao) {
+		if (papel() == Papel.RIVAL_VENCIDO)
+			return;
 		if (this.proximaMania < 0 || this.proximaMania > agora + 700) {
 			this.proximaMania = agora + (noChao && getRandom().nextInt(3) == 0 ? 30 : 160 + getRandom().nextInt(440));
 			return;
@@ -856,7 +884,8 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 
 		private boolean podeDormir() {
 			final Level mundo = this.galo.level();
-			return this.galo.papel() != Papel.DESPEDIDA && this.galo.chegada == null && mundo.dimensionType().hasSkyLight() && (this.noturno ? mundo.isBrightOutside() : mundo.isDarkOutside())
+			// o rival passa a noite acordado, à espera
+			return this.galo.papel() != Papel.DESPEDIDA && !this.galo.papel().rival() && this.galo.chegada == null && mundo.dimensionType().hasSkyLight() && (this.noturno ? mundo.isBrightOutside() : mundo.isDarkOutside())
 					&& this.galo.getTarget() == null && this.galo.getLastHurtByMob() == null
 					&& this.galo.onGround() && !this.galo.isInWater();
 		}
@@ -895,6 +924,8 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 				return false;
 			final double angulo = this.galo.getRandom().nextDouble() * Math.PI * 2, longe = 8 + this.galo.getRandom().nextInt(9);
 			this.destino = this.galo.position().add(Math.cos(angulo) * longe, 2 + this.galo.getRandom().nextInt(3), Math.sin(angulo) * longe);
+			if (!this.galo.isWithinHome(this.destino))
+				return false; // o rival não voa para longe do lugar dele
 			// precisa de céu livre em cima: não sai voando debaixo de um teto
 			return this.galo.level().noCollision(this.galo, this.galo.getBoundingBox().expandTowards(0, this.destino.y - this.galo.getY(), 0));
 		}

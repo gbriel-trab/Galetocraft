@@ -12,6 +12,7 @@ import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.entidade.GaloEntity;
+import br.galetocraft.rival.Rivais;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -145,11 +146,13 @@ public final class GerenciadorRinhas {
 			aviso(jogador, "Seu bando está vazio. Capture um galeto com a Pena de Captura.");
 			return;
 		}
-		final GaloEntity alvo = CapturaPena.alvoNaMira(jogador, ALCANCE_ARREMESSO, GaloEntity::desafiavel);
+		final GaloEntity alvo = CapturaPena.alvoNaMira(jogador, ALCANCE_ARREMESSO, Rivais::naMira);
 		if (alvo == null) {
 			aviso(jogador, "Mire num galeto indomado para arremessar o seu.");
 			return;
 		}
+		if (Rivais.barrarRinha(jogador, alvo))
+			return;
 		final Especie espAlvo = alvo.dadosEspecie();
 		if (espAlvo == null)
 			return;
@@ -158,7 +161,7 @@ public final class GerenciadorRinhas {
 		final List<Combatente> meus = combatentes(equipe.equipe(), 0);
 		if (meus.isEmpty())
 			return;
-		final Combatente adv = new Combatente(espAlvo, alvo.individuo(), null);
+		final Combatente adv = new Combatente(espAlvo, alvo.individuo(), null).comApelido(Rivais.apelidoDe(alvo));
 
 		// arremesso: arco de partículas da mão até o selvagem
 		final ServerLevel mundo = (ServerLevel) jogador.level();
@@ -262,7 +265,7 @@ public final class GerenciadorRinhas {
 		for (EquipeTreinador.Guardado g : desafio.galetos) {
 			final Especie e = DadosGaletocraft.get().especie(g.especie());
 			if (e != null && advs.size() < TAMANHO_EQUIPE_RINHA)
-				advs.add(new Combatente(e, noNivel(g.individuo(), desafio.nivelFixo), null, desafio.golpe));
+				advs.add(new Combatente(e, noNivel(g.individuo(), desafio.nivelFixo), null, desafio.golpe).comApelido(g.memoria().apelido()));
 		}
 		if (advs.isEmpty())
 			return false;
