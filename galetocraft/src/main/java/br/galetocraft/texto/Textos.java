@@ -12,6 +12,7 @@ import java.util.Map;
 import com.google.gson.JsonParser;
 
 import br.galetocraft.GaletocraftMod;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
@@ -49,6 +50,11 @@ public final class Textos {
 		/** A língua do jogador (português se não há jogador, como nos ensaios de Rinha). */
 		public static Lingua de(ServerPlayer p) {
 			return p == null ? PT : de(p.clientInformation().language());
+		}
+
+		/** A língua da tela (só no cliente: no servidor ela seria sempre o inglês). */
+		public static Lingua daTela() {
+			return "pt".equals(Language.getInstance().getOrDefault(PREFIXO + "lingua", "")) ? PT : EN;
 		}
 
 		/** Todos os textos desta língua, com a chave completa. */
@@ -96,6 +102,15 @@ public final class Textos {
 			GaletocraftMod.LOGGER.warn("Texto com lacuna errada em {}: {}", lingua, chave);
 			return texto;
 		}
+	}
+
+	/**
+	 * Nome ou texto que mora nos dados do jogo (golpe, passiva, estado, Mestre...): o desta língua ou, se ele ainda não foi
+	 * traduzido, o dos dados. Prefira os atalhos: golpe.nome(lingua), especie.passiva(lingua), Nomes.estado(lingua, estado)...
+	 */
+	public static String dado(Lingua lingua, String chave, String padrao) {
+		final String texto = lingua.textos().get(PREFIXO + chave);
+		return texto == null ? padrao : texto.replace("%%", "%");
 	}
 
 	/** Texto pronto na língua do jogador (servidor). */

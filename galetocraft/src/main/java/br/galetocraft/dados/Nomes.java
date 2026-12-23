@@ -1,8 +1,12 @@
 package br.galetocraft.dados;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+
+import br.galetocraft.texto.Textos;
+import br.galetocraft.texto.Textos.Lingua;
 
 /**
  * Nomenclatura própria do Galetocraft (decisão do dono em 21/11). O banco de design continua com os nomes
@@ -36,6 +40,30 @@ public final class Nomes {
 			case "Mítico" -> "Encantado";
 			default -> r;
 		};
+	}
+
+	/** Raridade do banco → nome do jogo, na língua de quem lê. */
+	public static String raridade(Lingua l, String r) {
+		if (r == null)
+			return "";
+		final String chave = switch (r) {
+			case "Épico" -> "epico";
+			case "Mítico" -> "mitico";
+			case "Lendário" -> "lendario";
+			case "Lendário Original" -> "lendario_original";
+			default -> r.toLowerCase(Locale.ROOT);
+		};
+		return Textos.dado(l, "raridade." + chave, raridade(r));
+	}
+
+	/** Estado negativo do banco → nome do jogo, na língua de quem lê. */
+	public static String estado(Lingua l, String e) {
+		return e == null ? "" : Textos.dado(l, "estado." + e.toLowerCase(Locale.ROOT), estado(e));
+	}
+
+	/** O que o estado negativo faz, na língua de quem lê. */
+	public static String estadoTexto(Lingua l, String e) {
+		return e == null ? "" : Textos.dado(l, "estado." + e.toLowerCase(Locale.ROOT) + ".texto", DadosGaletocraft.get().descricaoEstado(e));
 	}
 
 	/** Estado negativo do banco → nome do jogo. */

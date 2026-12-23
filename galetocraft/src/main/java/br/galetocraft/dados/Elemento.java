@@ -1,5 +1,10 @@
 package br.galetocraft.dados;
 
+import java.util.Locale;
+
+import br.galetocraft.texto.Textos;
+import br.galetocraft.texto.Textos.Lingua;
+
 /** Elementos do Galetocraft (matriz 6×6 + Nexo, exclusivo do #023) e Neutro (sempre 1×). */
 public enum Elemento {
 	FOGO("Fogo", 0xFF6A2A),
@@ -11,7 +16,7 @@ public enum Elemento {
 	NEXO("Nexo", 0xB46BFF),
 	NEUTRO("Neutro", 0xCFCFCF);
 
-	/** Nome como está no banco vigente e na interface. */
+	/** Nome como está no banco vigente (na tela, use {@link #nome(Lingua)}). */
 	public final String nome;
 	/** Cor usada nos textos da interface. */
 	public final int cor;
@@ -19,6 +24,11 @@ public enum Elemento {
 	Elemento(String nome, int cor) {
 		this.nome = nome;
 		this.cor = cor;
+	}
+
+	/** Nome na língua de quem lê. */
+	public String nome(Lingua l) {
+		return Textos.dado(l, "elemento." + name().toLowerCase(Locale.ROOT), nome);
 	}
 
 	/** "Água" -> AGUA. Devolve null se o texto não for um elemento. */

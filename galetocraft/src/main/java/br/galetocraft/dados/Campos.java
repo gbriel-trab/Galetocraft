@@ -12,6 +12,9 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
+import br.galetocraft.texto.Textos;
+import br.galetocraft.texto.Textos.Lingua;
+
 /**
  * Climas e santuários da Rinha (banco vigente: environmental_fields, aprovados em 09/11/2026), lidos de
  * {@code galetocraft_dados/campos.json} (gerado por ferramentas/exportar_suportes.py).
@@ -27,7 +30,12 @@ public final class Campos {
 	 * @param cura    fração do Vigor máximo curada no fim da rodada para a espécie do elemento em campo
 	 */
 	public record Def(String id, String nome, boolean clima, int rodadas, Map<Elemento, Double> dano,
-			Map<Elemento, Map<Atributo, Double>> defesa, Map<Elemento, Integer> energia, Map<Elemento, Double> cura) {}
+			Map<Elemento, Map<Atributo, Double>> defesa, Map<Elemento, Integer> energia, Map<Elemento, Double> cura) {
+		/** Nome na língua de quem lê. */
+		public String nome(Lingua l) {
+			return Textos.dado(l, "campo." + id, nome);
+		}
+	}
 
 	private static Campos instancia;
 	private final Map<String, Def> defs = new LinkedHashMap<>();

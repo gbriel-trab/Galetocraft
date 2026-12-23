@@ -13,6 +13,9 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
+import br.galetocraft.texto.Textos;
+import br.galetocraft.texto.Textos.Lingua;
+
 /**
  * Como cada espécie aprende os golpes (grade oficial v1261 do banco, exportada por
  * {@code ferramentas/exportar_aprendizado.py}): por nível (com o nível de cada golpe) ou em treino com um Mestre
@@ -23,7 +26,17 @@ public final class Aprendizado {
 	/** Um golpe da grade de uma espécie. {@code nivel} = 0 nos golpes de Mestre. */
 	public record Item(String id, String nome, boolean porMestre, int nivel, Elemento elemento, String categoria, Integer poder,
 			Integer energia, String descricao, boolean exclusivo, String efeito, String estado, Double chanceEstado,
-			JsonObject efeitoNucleo) {}
+			JsonObject efeitoNucleo) {
+		/** Nome na língua de quem lê. */
+		public String nome(Lingua l) {
+			return Textos.dado(l, "golpe." + id, nome);
+		}
+
+		/** O que o golpe faz, na língua de quem lê ("" se ele só causa dano). */
+		public String descricao(Lingua l) {
+			return Textos.dado(l, "golpe." + id + ".efeito", descricao == null ? "" : Nomes.texto(descricao));
+		}
+	}
 
 	/**
 	 * Um Mestre Elemental (acervo oficial v1.1 + elenco provisório): {@code slug} é o id curto ("braseiro"),
@@ -33,6 +46,30 @@ public final class Aprendizado {
 			String estrutura, List<String> biomas, List<Integer> parceiros) {
 		/** "Braseiro", "Maré"... (o nome sem "Mestre"/"Mestra"). */
 		public String curto() {
+			return semTitulo(nome);
+		}
+
+		/** Nome na língua de quem lê ("Mestre Braseiro"). */
+		public String nome(Lingua l) {
+			return Textos.dado(l, "mestre." + slug + ".nome", nome);
+		}
+
+		/** O nome sem "Mestre", na língua de quem lê ("Braseiro"). */
+		public String curto(Lingua l) {
+			return semTitulo(nome(l));
+		}
+
+		/** "Senhor das Brasas"..., na língua de quem lê. */
+		public String titulo(Lingua l) {
+			return Textos.dado(l, "mestre." + slug + ".titulo", titulo);
+		}
+
+		/** O que ele diz, na língua de quem lê. */
+		public String fala(Lingua l) {
+			return Textos.dado(l, "mestre." + slug + ".fala", fala);
+		}
+
+		private static String semTitulo(String nome) {
 			final int i = nome.indexOf(' ');
 			return i < 0 ? nome : nome.substring(i + 1);
 		}
@@ -48,6 +85,11 @@ public final class Aprendizado {
 
 	/** Nome de cada classe de Mestre, na ordem da força dos golpes que ensina. */
 	public static final String[] CLASSES_MESTRE = { "Instrutor", "Veterano", "Mestre" };
+
+	/** O nome da classe ({@link #CLASSES_MESTRE}) na língua de quem lê. */
+	public static String classe(Lingua l, int classe) {
+		return Textos.em(l, "classe_mestre." + classe);
+	}
 
 	/**
 	 * Complexidade da técnica, que decide qual classe de Mestre a ensina (acervo v1.1: Instrutor = baixa, Veterano =
@@ -133,12 +175,12 @@ public final class Aprendizado {
 	/** Golpes aprendidos subindo de nível, em ordem de nível. */
 	public List<Item> porNivel(int especie) {
 		return porEspecie.getOrDefault(especie, List.of()).stream().filter(i -> !i.porMestre())
-				.sorted(Comparator.comparingInt(Item::nivel).thenComparing(Item::nome)).toList();
+				.sorted(Comparator.comparingInt(Item::nivel).thenComparing(i -> i.nome())).toList();
 	}
 
 	/** Golpes ensinados em treino com Mestre Elemental, em ordem alfabética. */
 	public List<Item> porMestre(int especie) {
-		return porEspecie.getOrDefault(especie, List.of()).stream().filter(Item::porMestre).sorted(Comparator.comparing(Item::nome)).toList();
+		return porEspecie.getOrDefault(especie, List.of()).stream().filter(Item::porMestre).sorted(Comparator.comparing(i -> i.nome())).toList();
 	}
 
 	/** Golpes por nível já aprendidos por um galeto da espécie no nível dado (retrodesbloqueio: todos até o nível). */
@@ -249,7 +291,7 @@ public final class Aprendizado {
 			final Map<String, Item> unicos = new java.util.LinkedHashMap<>();
 			porEspecie.keySet().stream().sorted().forEach(n -> porEspecie.get(n).forEach(i -> unicos.putIfAbsent(i.id(), i)));
 			todos = unicos.values().stream()
-					.sorted(Comparator.comparingInt((Item i) -> ordem(i.elemento())).thenComparing(Item::nome)).toList();
+					.sorted(Comparator.comparingInt((Item i) -> ordem(i.elemento())).thenComparing(i -> i.nome())).toList();
 		}
 		return todos;
 	}

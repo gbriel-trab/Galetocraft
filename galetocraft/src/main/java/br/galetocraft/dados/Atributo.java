@@ -1,5 +1,8 @@
 package br.galetocraft.dados;
 
+import br.galetocraft.texto.Textos;
+import br.galetocraft.texto.Textos.Lingua;
+
 /** Os seis atributos das fichas do Galetário (valores-base no nível 50). */
 public enum Atributo {
 	HP("hp", "Vig"),
@@ -17,5 +20,15 @@ public enum Atributo {
 	Atributo(String chave, String sigla) {
 		this.chave = chave;
 		this.sigla = sigla;
+	}
+
+	/** Nome inteiro na língua de quem lê ("Ataque Físico"). */
+	public String nome(Lingua l) {
+		return Textos.em(l, "atributo." + chave);
+	}
+
+	/** Sigla na língua de quem lê ("AtF"). */
+	public String sigla(Lingua l) {
+		return Textos.em(l, "atributo." + chave + ".sigla");
 	}
 }

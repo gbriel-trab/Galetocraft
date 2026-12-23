@@ -3,6 +3,9 @@ package br.galetocraft.dados;
 import java.util.EnumMap;
 import java.util.List;
 
+import br.galetocraft.texto.Textos;
+import br.galetocraft.texto.Textos.Lingua;
+
 /**
  * Ficha de uma espécie, como está no banco vigente (current_species + v_current_galeria).
  *
@@ -17,6 +20,21 @@ public record Especie(int numero, String id, String nome, String raridade, List<
 
 	public int base(Atributo atributo) {
 		return atributosNivel50.getOrDefault(atributo, 1);
+	}
+
+	/** Nome da passiva na língua de quem lê. */
+	public String passiva(Lingua l) {
+		return Textos.dado(l, "passiva." + id, passiva);
+	}
+
+	/** O que a passiva faz, na língua de quem lê. */
+	public String passivaDescricao(Lingua l) {
+		return Textos.dado(l, "passiva." + id + ".texto", passivaDescricao);
+	}
+
+	/** O jeito de brigar da espécie, na língua de quem lê ("" se ela não tem hábito). */
+	public String habito(Lingua l) {
+		return habito == null ? "" : Textos.dado(l, "habito." + id, habito.texto());
 	}
 
 	/** O atributo mais alto da ficha (no empate, o primeiro da lista): é nele que a vitória contra a espécie dá Têmpera. */
