@@ -181,7 +181,7 @@ public final class TrocaCena implements CenaNoJogo {
 				&& EquipeTreinador.de(zeca(p)).achar(meus.get(1)) != null && EquipeTreinador.de(zeca(p)).achar(dele.get(0)) == null), "os dois juntos: trocou");
 		inteiros("trocou");
 		palco.conferir(palco.noServidor(p -> {
-			// o dono do mundo volta do level.dat: se o computador cair agora, ele já tem o galeto novo, e só ele
+			// cada um volta do seu arquivo (o dono do mundo, do level.dat): se o computador cair agora, ele já tem o galeto novo, e só ele
 			final String salvo = doArquivoDoMundo(p);
 			return salvo.contains(gravado(dele.get(0))) && !salvo.contains(gravado(meus.get(1)));
 		}), "a troca já está gravada no arquivo do mundo");
@@ -198,10 +198,14 @@ public final class TrocaCena implements CenaNoJogo {
 	}
 
 	private static String doArquivoDoMundo(ServerPlayer p) {
+		final var s = p.level().getServer();
 		try {
-			return NbtIo.readCompressed(p.level().getServer().getWorldPath(LevelResource.LEVEL_DATA_FILE), NbtAccounter.unlimitedHeap())
-					.getCompoundOrEmpty("Data").getCompoundOrEmpty("Player").getCompoundOrEmpty("fabric:attachments")
-					.getCompoundOrEmpty("galetocraft:equipe_treinador").toString();
+			// num servidor dedicado ninguém é o dono do mundo: cada um volta do seu arquivo de jogador
+			final var dados = s.isDedicatedServer()
+					? NbtIo.readCompressed(s.getWorldPath(LevelResource.PLAYER_DATA_DIR).resolve(p.getStringUUID() + ".dat"), NbtAccounter.unlimitedHeap())
+					: NbtIo.readCompressed(s.getWorldPath(LevelResource.LEVEL_DATA_FILE), NbtAccounter.unlimitedHeap())
+							.getCompoundOrEmpty("Data").getCompoundOrEmpty("Player");
+			return dados.getCompoundOrEmpty("fabric:attachments").getCompoundOrEmpty("galetocraft:equipe_treinador").toString();
 		} catch (IOException e) {
 			throw new UncheckedIOException(e);
 		}

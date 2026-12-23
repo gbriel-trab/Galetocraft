@@ -16,6 +16,7 @@ import br.galetocraft.entidade.Vozes;
 import br.galetocraft.meta.Caderneta;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.texto.Textos;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -127,6 +128,15 @@ public final class ColoEMontaria {
 			final Colo c = Colo.de(h.getPlayer());
 			if (c != null)
 				FORA.put(h.getPlayer().getUUID(), new Fora(c.galeto(), c.especie(), Lugar.BRACO));
+		});
+		// saiu no meio da Rinha, com o do braço escondido: a anotação volta antes de o jogador ser salvo
+		ServerPlayerEvents.LEAVE.register(p -> {
+			final Fora f = FORA.remove(p.getUUID());
+			if (f == null)
+				return;
+			apagar(f);
+			if (f.lugar == Lugar.BRACO && f.esperando && p.isAlive())
+				p.setAttached(Colo.TIPO, new Colo(f.galeto, f.especie));
 		});
 		ServerTickEvents.END_SERVER_TICK.register(s -> {
 			if (!FORA.isEmpty())

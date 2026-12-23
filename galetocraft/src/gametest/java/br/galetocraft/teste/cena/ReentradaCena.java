@@ -50,6 +50,7 @@ public final class ReentradaCena implements CenaNoJogo {
 		final List<UUID> ids = palco.bando("taturico:12", "pirococo:20", "axococo:9", "vagalo:10", "faiscoco:8", "quartzalo:7");
 		palco.fazerNoServidor(p -> {
 			final var esp = DadosGaletocraft.get().especie("cocorak");
+			Descobertas.sincronizarBando(p);
 			Descobertas.capturar(p, esp, br.galetocraft.galo.Individuo.novo(esp, p.getRandom(), 5));
 			PenaDoJogador.ganhar(p, 77);
 			Plumas.vencer(p, "ventania");
@@ -57,13 +58,13 @@ public final class ReentradaCena implements CenaNoJogo {
 			PoleiroCena.por(p, POLEIRO);
 			p.teleportTo(-5.5, -60, 6.5);
 			Moradores.atender(p, new Moradores.Morar(POLEIRO, ids.get(5), true));
-			Compadre.entrar(p, ZE, 4.5, 3.5, "cocorrego:9", "taturico:10");
+			Compadre.entrar(p, ZE, 4.5, 3.5, "cocorrego:9", "vagalo:10");
 		});
 		palco.esperar(30);
 		palco.conferirIgual(1, palco.noServidor(p -> Moradores.de(p).size()), "um morador no poleiro");
 		noBraco(ids);
 		montado(ids);
-		naRinha();
+		naRinha(ids);
 		naCenaDoFim();
 		naArquibancada();
 		palco.fazerNoServidor(p -> Compadre.sair(p, ZE));
@@ -113,7 +114,8 @@ public final class ReentradaCena implements CenaNoJogo {
 		palco.fazerNoServidor(p -> {
 			p.teleportTo(0.5, -60, 0.5);
 			ColoEMontaria.pedir(p, ids.get(0));
-			ColoEMontaria.pedir(Compadre.achar(p, ZE), null);
+			final ServerPlayer z = Compadre.achar(p, ZE);
+			ColoEMontaria.pedir(z, EquipeTreinador.de(z).equipe().get(1).id());
 		});
 		palco.esperar(6);
 		sairEEntrar("com um galeto no braço", m -> {
@@ -121,11 +123,12 @@ public final class ReentradaCena implements CenaNoJogo {
 			palco.conferir(m.players().stream().anyMatch(z -> Colo.de(z) != null), "Zé continua com o dele no braço");
 		});
 		palco.conferirIgual("taturico", palco.noCliente(mc -> Colo.de(mc.player) == null ? "" : Colo.de(mc.player).especie()), "entrei com ele no braço");
-		palco.conferirIgual("cocorrego", palco.noCliente(mc -> mc.level.players().stream().filter(z -> z != mc.player).map(Colo::de)
+		palco.conferirIgual("vagalo", palco.noCliente(mc -> mc.level.players().stream().filter(z -> z != mc.player).map(Colo::de)
 				.filter(java.util.Objects::nonNull).map(Colo::especie).findFirst().orElse("ninguém")), "e vejo o que Zé já tinha no braço antes de eu chegar");
 		palco.comando("tp @p 0.5 -60 0.5 -45 5");
 		palco.esperar(10);
 		palco.foto("1_braco");
+		palco.fazerNoServidor(p -> Compadre.achar(p, ZE).removeAttached(Colo.TIPO));
 	}
 
 	private void montado(List<UUID> ids) {
@@ -136,8 +139,8 @@ public final class ReentradaCena implements CenaNoJogo {
 		palco.conferir(palco.noServidor(p -> !p.isPassenger() && p.position().distanceTo(new Vec3(0.5, -60, 0.5)) < 4), "de pé, onde eu estava");
 	}
 
-	private void naRinha() {
-		palco.fazerNoServidor(ColoEMontaria::recolher);
+	private void naRinha(List<UUID> ids) {
+		palco.fazerNoServidor(p -> ColoEMontaria.pedir(p, ids.get(0)));
 		palco.conferir(LutaDeTeste.contraIndomado(palco, "axococo:12"), "Rinha contra um indomado");
 		LutaDeTeste.suaVez(palco);
 		palco.conferir(palco.noServidor(p -> sobras(p.level())) > 5, "a arena está montada");
@@ -148,6 +151,10 @@ public final class ReentradaCena implements CenaNoJogo {
 		});
 		palco.conferirIgual("nenhuma", palco.tela(), "volto sem a tela da Rinha");
 		palco.conferir(palco.noServidor(p -> !GerenciadorRinhas.emRinha(p)), "e fora dela");
+		palco.conferirIgual("taturico", palco.noCliente(mc -> Colo.de(mc.player) == null ? "ninguém" : Colo.de(mc.player).especie()), "e com quem estava no braço antes dela");
+		// quem sai no meio volta com a câmera da Rinha, girada para o lado: mira nele de novo
+		palco.fazerNoServidor(p -> p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, doPapel(p.level(), Papel.MATO).getFirst().getBoundingBox().getCenter()));
+		palco.esperar(4);
 		palco.conferir(LutaDeTeste.lancar(palco), "dá para lutar de novo com ele");
 	}
 
@@ -164,6 +171,7 @@ public final class ReentradaCena implements CenaNoJogo {
 
 	private void naArquibancada() {
 		palco.semNinguem();
+		palco.fazerNoServidor(ColoEMontaria::recolher);
 		palco.fazerNoServidor(p -> {
 			final ServerPlayer z = Compadre.achar(p, ZE);
 			z.teleportTo(0.5, -60, -4);

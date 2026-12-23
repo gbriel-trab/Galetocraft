@@ -1,6 +1,8 @@
 package br.galetocraft.teste.cena;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 import com.mojang.authlib.GameProfile;
@@ -20,6 +22,13 @@ import net.minecraft.world.entity.player.Input;
 /** Um segundo jogador de verdade no servidor, sem computador do outro lado: anda, monta, senta e aparece para o primeiro. */
 @SuppressWarnings("UnstableApiUsage")
 final class Compadre {
+	/** Quem está no servidor: ele não entra na lista de jogadores do Minecraft, então quem chega precisa ser apresentado a ele. */
+	private static final Map<UUID, ServerPlayer> AQUI = new LinkedHashMap<>();
+	static {
+		ServerPlayConnectionEvents.JOIN.register((conexao, envio, servidor) -> AQUI.values().stream().filter(p -> p.level().getServer() == servidor)
+				.forEach(p -> envio.sendPacket(ClientboundPlayerInfoUpdatePacket.createPlayerInitializing(List.of(p)))));
+	}
+
 	private Compadre() {}
 
 	/** Entra no mundo ali, com este bando. */
@@ -33,6 +42,7 @@ final class Compadre {
 			eq = eq.comCapturado(Palco.galeto(g, visto.getRandom()));
 		EquipeTreinador.gravar(p, eq);
 		visto.connection.send(ClientboundPlayerInfoUpdatePacket.createPlayerInitializing(List.of(p)));
+		AQUI.put(p.getUUID(), p);
 		mundo.addNewPlayer(p);
 		return p;
 	}
@@ -50,6 +60,7 @@ final class Compadre {
 	/** Sai do servidor. */
 	static void sair(ServerPlayer visto, String nome) {
 		final ServerPlayer p = achar(visto, nome);
+		AQUI.remove(p.getUUID());
 		// os dois avisos que o jogo dá quando alguém sai: o da conexão e o do servidor
 		ServerPlayConnectionEvents.DISCONNECT.invoker().onPlayDisconnect(p.connection, visto.level().getServer());
 		ServerPlayerEvents.LEAVE.invoker().onLeave(p);
