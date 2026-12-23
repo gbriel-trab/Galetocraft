@@ -106,6 +106,12 @@ public final class QuadrosCena implements CenaNoJogo {
 		palco.conferirIgual(List.of("hidromorfos"), palco.noCliente(mc -> QuadrosDasAlas.recebidos(mc.player)), "e o cliente sabe que é dele");
 		palco.esperar(12);
 		palco.foto("1_ganhou");
+		palco.fazerNoCliente(mc -> mc.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player)));
+		palco.esperar(3);
+		final double[] meio = palco.noCliente(mc -> new double[] { mc.screen.width / 2.0, mc.screen.height / 2.0 });
+		ponteiro(meio[0] - 88 + 16, meio[1] - 83 + 150);
+		palco.foto("1_na_mochila");
+		palco.fazerNoCliente(mc -> mc.setScreen(null));
 		capturar("sirenoco");
 		palco.conferirIgual(1, quadros().size(), "outra Sirenocó não traz outro quadro");
 
@@ -246,12 +252,12 @@ public final class QuadrosCena implements CenaNoJogo {
 		foto("oito", 0.5, 7.5, 4.4, -2);
 		int i = 0;
 		for (String a : cima)
-			foto("perto_" + a, 8.0 - 5 * i++, 3.6, 3.7, 0);
+			foto("perto_" + a, 9.0 - 5 * i++, 3.4, 6.5, 0);
 		i = 0;
-		final double[] xs = { 7.0, 2.5, -2.0, -6.0 };
+		final double[] xs = { 7.5, 3.0, -1.5, -5.5 };
 		for (String a : baixo)
-			foto("perto_" + a, xs[i++], 2.9, 0.4, 0);
-		foto("a_oito_blocos", 5.5, 8.2, 3.7, 0);
+			foto("perto_" + a, xs[i++], 2.6, 2.1, 0);
+		foto("a_oito_blocos", 5.5, 8.2, 4.4, 0);
 		palco.comando("time set midnight");
 		palco.comando("setblock 0 -60 3 torch");
 		palco.esperar(20);
@@ -281,6 +287,7 @@ public final class QuadrosCena implements CenaNoJogo {
 	}
 
 	private void foto(String nome, double x, double longe, double altura, float olhar) {
+		palco.fazerNoCliente(mc -> mc.setScreen(null)); // o nome de guerra da Rinha de antes pode chegar agora
 		palco.comando("gamemode spectator @p");
 		palco.comando(String.format(java.util.Locale.ROOT, "tp @p %.2f %.2f %.2f 0 %.1f", x, -60 + altura - 1.62, Z - longe, olhar));
 		palco.esperar(12);

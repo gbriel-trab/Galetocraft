@@ -895,7 +895,7 @@ def fazer(nome):
     (SAIDA / f"ala_{nome}.png.mcmeta").write_text(json.dumps({"texture": {"blur": True}}) + "\n", encoding="utf-8")
     bl, ba, _ = ALAS[nome]
     (DADOS / f"ala_{nome}.json").write_text(json.dumps({"asset_id": f"galetocraft:ala_{nome}", "width": bl, "height": ba,
-            "title": {"translate": f"galetocraft.ala.{nome}", "color": "yellow"},
+            "title": {"translate": f"galetocraft.alas.pintura.{nome}", "color": "yellow"},
             "author": {"translate": "galetocraft.alas.autor", "color": "gray"}}, indent=2) + "\n", encoding="utf-8")
     return nome, im
 

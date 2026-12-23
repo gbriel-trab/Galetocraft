@@ -140,6 +140,7 @@ O dono aprovou 28 ideias do estudo de comentários de jogadores, uma delas com m
 | Noite dos sete Mestres | `mestre/NoiteDosSete`, `mestre/Noite*` | `noite_dos_sete.json`, `idiomas/noite.json` | Noite, SeteCasos |
 | Escada do galinheiro | `desafio/Escada*`, `desafio/TrioDaEscada`, `rinha/Comandante` | `escada.json`, `idiomas/desafios.json` | Escada |
 | Espantalho desafiante | `desafio/Espantalho*`, `desafio/Bilhete` | `idiomas/desafios.json` | Espantalho |
+| Quadros das alas | `captura/QuadrosDasAlas`, `mixin/PaintingMixin` (voltar igual da parede); tela `TelaAlas` | `idiomas/alas.json`; as pinturas saem de `ferramentas/gerar_quadros.py`, e o tamanho na parede mora ali também | Quadros; `GALETO_QUADROS=1` (mundo antigo) |
 | Português e inglês | `texto/Textos` | `ferramentas/idiomas/*.json` e `GLOSSARIO.md`; depois de mudar, `ferramentas/idiomas.py` | TelasLingua, Narracao |
 
 **Sem os bichos do Minecraft** (pedido do dono: "deixe só os galetos"), estas coisas do jogo original mudam:

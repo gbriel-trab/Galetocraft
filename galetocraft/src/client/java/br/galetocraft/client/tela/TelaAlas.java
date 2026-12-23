@@ -126,8 +126,8 @@ public class TelaAlas extends TelaDoLivro {
 					dica.addAll(font.split(Textos.t("galetario.ver_especie").withColor(0xDCC3A0), 200));
 				dica.addAll(DicaPista.linhas(font, sabe, e));
 			}
-			figura(g, e.id(), cx + 1, cy, lado, capturado ? GANHO : conhecido ? SOMBRA : SOMBRA_FRACA);
-			g.drawString(font, conhecido ? e.nome() : "???", cx + lado + 4, cy + (lado - 8) / 2,
+			figura(g, e.id(), cx, cy, lado, capturado ? GANHO : conhecido ? SOMBRA : SOMBRA_FRACA);
+			g.drawString(font, conhecido ? e.nome() : "???", cx + lado + 2, cy + (lado - 8) / 2,
 					capturado ? LivroAntigo.TINTA : conhecido ? LivroAntigo.SEPIA : LivroAntigo.SEPIA_CLARA, false);
 		}
 		if (dica != null)

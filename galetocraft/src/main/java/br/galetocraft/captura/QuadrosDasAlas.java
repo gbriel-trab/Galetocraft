@@ -179,7 +179,7 @@ public final class QuadrosDasAlas {
 			jogador.displayClientMessage(Textos.t(ganhos.size() == 1 ? "alas.ganhou" : "alas.ganhou.varios", nomes).withStyle(ChatFormatting.GOLD), false);
 		} else {
 			jogador.level().playSound(null, jogador.blockPosition(), SoundEvents.PAINTING_PLACE, SoundSource.PLAYERS, 1, 1);
-			jogador.displayClientMessage(Textos.t("alas.ja_tinha", nomes).withStyle(ChatFormatting.GOLD), false);
+			jogador.displayClientMessage(Textos.t(ganhos.size() == 1 ? "alas.ja_tinha" : "alas.ja_tinha.varios", nomes).withStyle(ChatFormatting.GOLD), false);
 		}
 		if (noChao)
 			jogador.displayClientMessage(Textos.t("alas.no_chao").withStyle(ChatFormatting.YELLOW), false);
