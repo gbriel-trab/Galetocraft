@@ -14,6 +14,7 @@ import br.galetocraft.captura.CapturaPena;
 import br.galetocraft.captura.Descobertas;
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.captura.QuadrosDasAlas;
+import br.galetocraft.casa.ColoEMontaria;
 import br.galetocraft.client.tela.TelaCartela;
 import br.galetocraft.client.tela.TelaRinha;
 import br.galetocraft.dados.DadosGaletocraft;
@@ -69,6 +70,7 @@ public final class CartelaCena implements CenaNoJogo {
 			palco.limpar();
 			ninguemPodeSubir();
 			colo();
+			jaNoBraco();
 			comOQuadroDaAla();
 			morrer();
 			paginas();
@@ -270,6 +272,23 @@ public final class CartelaCena implements CenaNoJogo {
 		palco.foto("aviso_frase_comprida");
 		palco.fazerNoServidor(p -> Caderneta.marcar(p, Caderneta.Meta.PENA));
 		palco.conferirIgual("100000000", feitas(), "outra meta da Caderneta não");
+	}
+
+	/** Quem já está com um no braço quando a cartela nova chega não precisa guardar e pegar de novo. */
+	private void jaNoBraco() {
+		final UUID id = palco.bando("taturico:14").get(0);
+		for (boolean leva : new boolean[] { false, true }) {
+			if (leva)
+				palco.fazerNoServidor(p -> ColoEMontaria.pedir(p, id));
+			por(METAS, 0b011_000_000, 0);
+			palco.fazerNoServidor(p -> Caderneta.marcar(p, Caderneta.Meta.COLO));
+			palco.conferir(palco.esperarAte(10, () -> cartela().fechadas() == 1), "três em linha: vem outra cartela");
+			por(METAS, 0, 1); // a nova é sorteada; esta tem a casa do braço
+			palco.conferirIgual("0", feitas(), "durante a festa, nada");
+			palco.conferir(palco.esperarAte(80, () -> palco.noServidor(p -> !Cartelas.emFesta(p))), "a festa acaba");
+			palco.conferirIgual(leva ? "100000000" : "0", feitas(), leva ? "quem já está com ele no braço ganha o carimbo" : "sem ninguém no braço, não");
+		}
+		palco.fazerNoServidor(ColoEMontaria::recolher);
 	}
 
 	/** A mesma captura fecha a linha e completa uma ala: um letreiro grande de cada vez. */
