@@ -432,13 +432,13 @@ public final class CadeiraCena implements CenaNoJogo {
 		int i = 0;
 		for (String slug : List.of("mare", "braseiro", "ventania", "terreiro"))
 			por(palco, slug, new BlockPos(-3 + 2 * i++, -60, -6), Direction.SOUTH);
-		// outra cadeira do mesmo Mestre, do lado: ele só vem uma vez por noite
-		por(palco, "mare", new BlockPos(7, -60, -6), Direction.SOUTH);
 		palco.comando("tp @p 0.5 -60 -0.5 180 12");
 		palco.comando("time set 13000");
 		palco.comando("tick rate 60");
 		palco.conferir(palco.esperarAte(900, () -> palco.noServidor(p -> p.level().getEntitiesOfClass(MestreEntity.class, p.getBoundingBox().inflate(60)).stream().filter(MestreEntity::sentado).count() == 4)),
 				"quatro cadeiras, quatro Mestres sentados");
+		// outra cadeira do mesmo Mestre, do lado: ele só vem uma vez por noite
+		por(palco, "mare", new BlockPos(7, -60, -6), Direction.SOUTH);
 		palco.esperar(100);
 		palco.conferirIgual(4, mestres(palco), "a quinta cadeira, repetida, fica vaga");
 		palco.conferir(palco.esperarAte(900, () -> palco.noCliente(mc -> mc.level.getEntitiesOfClass(MestreEntity.class, mc.player.getBoundingBox().inflate(20)).stream()
