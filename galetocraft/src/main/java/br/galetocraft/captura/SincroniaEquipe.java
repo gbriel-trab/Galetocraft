@@ -177,7 +177,7 @@ public final class SincroniaEquipe {
 	public static void registrar() {
 		PayloadTypeRegistry.playS2C().register(Pacote.TIPO, Pacote.CODEC);
 		ServerPlayConnectionEvents.JOIN.register((conexao, envio, servidor) -> tudo(conexao.getPlayer()));
-		ServerPlayConnectionEvents.DISCONNECT.register((conexao, servidor) -> SABIDO.remove(conexao.getPlayer().getUUID()));
+		ServerPlayerEvents.LEAVE.register(p -> SABIDO.remove(p.getUUID()));
 		// no respawn o jogador é outro objeto: só depois de o Fabric passar a equipe para ele
 		final Identifier depoisDaCopia = GaletocraftMod.id("depois_da_copia");
 		ServerPlayerEvents.AFTER_RESPAWN.addPhaseOrdering(Event.DEFAULT_PHASE, depoisDaCopia);

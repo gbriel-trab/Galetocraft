@@ -23,7 +23,7 @@ import br.galetocraft.rinha.EventosRinha;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.entity.FakePlayer;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
@@ -279,7 +279,7 @@ public final class TrocaCena implements CenaNoJogo {
 		acabou("um morreu");
 
 		mesa();
-		palco.fazerNoServidor(p -> ServerPlayConnectionEvents.DISCONNECT.invoker().onPlayDisconnect(zeca(p).connection, p.level().getServer()));
+		palco.fazerNoServidor(p -> ServerPlayerEvents.LEAVE.invoker().onLeave(zeca(p)));
 		acabou("a conexão caiu");
 
 		mesa();

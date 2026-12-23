@@ -19,10 +19,10 @@ import br.galetocraft.texto.Textos;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.GlobalPos;
@@ -136,7 +136,7 @@ public final class NoiteDosSete {
 				n.lutar(ctx.player(), p.time());
 		});
 		ServerTickEvents.END_SERVER_TICK.register(NoiteDosSete::tick);
-		ServerPlayConnectionEvents.DISCONNECT.register((h, s) -> desfazer(h.getPlayer().getUUID()));
+		ServerPlayerEvents.LEAVE.register(p -> desfazer(p.getUUID()));
 		ServerLifecycleEvents.SERVER_STOPPING.register(s -> List.copyOf(NOITES.keySet()).forEach(NoiteDosSete::desfazer));
 		// uma Rinha interrompida (morte, saída) não passa por aqui: a noite se desfaz pelo próprio tick
 		EventosRinha.TERMINOU.register(r -> {

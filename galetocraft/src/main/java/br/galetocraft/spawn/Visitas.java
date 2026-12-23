@@ -13,9 +13,9 @@ import br.galetocraft.entidade.Papel;
 import br.galetocraft.registro.ModRegras;
 import br.galetocraft.spawn.HabitatGaletos.Morador;
 import br.galetocraft.spawn.Lugares.Terreno;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -106,7 +106,7 @@ public final class Visitas {
 
 	public static void registrar() {
 		ServerTickEvents.END_SERVER_TICK.register(Visitas::tick);
-		ServerPlayConnectionEvents.DISCONNECT.register((conexao, servidor) -> ESPERAS.remove(conexao.player.getUUID()));
+		ServerPlayerEvents.LEAVE.register(p -> ESPERAS.remove(p.getUUID()));
 		ServerLifecycleEvents.SERVER_STOPPED.register(servidor -> {
 			ESPERAS.clear();
 			ERA_NOITE.clear();

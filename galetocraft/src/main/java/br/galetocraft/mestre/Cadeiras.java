@@ -27,8 +27,8 @@ import br.galetocraft.rinha.Mote;
 import br.galetocraft.texto.Textos;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -127,10 +127,10 @@ public final class Cadeiras {
 				ganhar(jogador, slug);
 		});
 		// o assento não é salvo: quem sai do mundo sentado volta em pé
-		ServerPlayConnectionEvents.DISCONNECT.register((h, s) -> {
-			if (h.getPlayer().getVehicle() instanceof AssentoEntity)
-				h.getPlayer().stopRiding();
-			CHEGOU.remove(h.getPlayer().getUUID());
+		ServerPlayerEvents.LEAVE.register(p -> {
+			if (p.getVehicle() instanceof AssentoEntity)
+				p.stopRiding();
+			CHEGOU.remove(p.getUUID());
 		});
 	}
 

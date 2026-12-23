@@ -1,10 +1,10 @@
 package br.galetocraft.client.desafio;
 
+import br.galetocraft.client.AoSair;
 import br.galetocraft.client.tela.TelaEscada;
 import br.galetocraft.client.tela.TelaEspantalho;
 import br.galetocraft.desafio.Escada;
 import br.galetocraft.desafio.Espantalhos;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 
@@ -25,6 +25,6 @@ public final class Desafios {
 			else if (ctx.client().screen == null && !pacote.guardou())
 				ctx.client().setScreen(new TelaEspantalho(pacote));
 		});
-		ClientPlayConnectionEvents.DISCONNECT.register((conexao, mc) -> TelaEscada.esquecer());
+		AoSair.registrar(() -> TelaEscada.esquecer());
 	}
 }

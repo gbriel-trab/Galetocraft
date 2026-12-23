@@ -19,11 +19,11 @@ import br.galetocraft.dados.Especie;
 import br.galetocraft.entidade.Vozes;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.texto.Textos;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.UUIDUtil;
@@ -126,7 +126,7 @@ public final class Troca {
 			return InteractionResult.SUCCESS;
 		});
 		ServerTickEvents.END_SERVER_TICK.register(Troca::tick);
-		ServerPlayConnectionEvents.DISCONNECT.register((conexao, servidor) -> saiu(conexao.getPlayer()));
+		ServerPlayerEvents.LEAVE.register(Troca::saiu);
 		ServerLifecycleEvents.SERVER_STOPPED.register(s -> {
 			CONVERSAS.clear();
 			CONVITES.clear();

@@ -18,6 +18,7 @@ import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.texto.Textos;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -99,7 +100,7 @@ public final class NomeDeGuerra {
 		ServerPlayNetworking.registerGlobalReceiver(Resposta.TIPO, (p, ctx) -> responder(ctx.player(), p));
 		EventosRinha.TERMINOU.register(r -> agendar(r.jogador(), DEPOIS_DA_RINHA));
 		ServerPlayConnectionEvents.JOIN.register((h, envio, servidor) -> agendar(h.getPlayer(), DEPOIS_DE_ENTRAR));
-		ServerPlayConnectionEvents.DISCONNECT.register((h, servidor) -> AGENDA.remove(h.getPlayer().getUUID()));
+		ServerPlayerEvents.LEAVE.register(p -> AGENDA.remove(p.getUUID()));
 		ServerTickEvents.END_SERVER_TICK.register(NomeDeGuerra::entregar);
 		ServerLifecycleEvents.SERVER_STOPPED.register(s -> AGENDA.clear());
 	}

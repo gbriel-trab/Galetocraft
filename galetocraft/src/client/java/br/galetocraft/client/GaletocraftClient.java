@@ -17,7 +17,6 @@ import br.galetocraft.entidade.GaloEntity;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockRenderLayerMap;
 import net.minecraft.client.KeyMapping;
 import br.galetocraft.registro.ModEntidades;
@@ -83,7 +82,7 @@ public class GaletocraftClient implements ClientModInitializer {
 				mc.setScreen(new TelaRinha(estado));
 			}
 		});
-		ClientPlayConnectionEvents.DISCONNECT.register((conexao, mc) -> TelaBase.limparModelos());
+		AoSair.registrar(() -> TelaBase.limparModelos());
 
 		// textura da Pena de Captura muda com o nível (items/pena_captura.json)
 		net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperties.ID_MAPPER
@@ -110,7 +109,7 @@ public class GaletocraftClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(br.galetocraft.captura.NomeDeGuerra.Gritou.TIPO,
 				(pacote, ctx) -> br.galetocraft.client.tela.TelaNome.ouvir(pacote));
 		ClientTickEvents.END_CLIENT_TICK.register(br.galetocraft.client.tela.TelaNome::esperar);
-		ClientPlayConnectionEvents.DISCONNECT.register((conexao, mc) -> br.galetocraft.client.tela.TelaNome.ouvir(null));
+		AoSair.registrar(() -> br.galetocraft.client.tela.TelaNome.ouvir(null));
 
 		// ---- Mestres: fogueira e galista de passagem ----
 		br.galetocraft.mestre.MestreEntity.fumaca = br.galetocraft.client.mestre.Fumaca::soltar;

@@ -8,12 +8,12 @@ import br.galetocraft.GaletocraftMod;
 import br.galetocraft.casa.Colo;
 import br.galetocraft.casa.ColoEMontaria;
 import br.galetocraft.casa.ColoFichas;
+import br.galetocraft.client.AoSair;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.entidade.Papel;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
 import net.minecraft.client.Minecraft;
@@ -88,7 +88,7 @@ public final class GaletoNoColo {
 				registro.register(new CamadaDoColo(pessoa));
 		});
 		ClientTickEvents.END_CLIENT_TICK.register(GaletoNoColo::tick);
-		ClientPlayConnectionEvents.DISCONNECT.register((conexao, mc) -> BONECOS.clear());
+		AoSair.registrar(() -> BONECOS.clear());
 		ClientPlayNetworking.registerGlobalReceiver(ColoEMontaria.Cantou.TIPO, (pacote, ctx) -> {
 			final Entity quem = ctx.player().level().getEntity(pacote.jogador());
 			final Boneco b = quem == null ? null : BONECOS.get(quem.getUUID());

@@ -4,9 +4,9 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
+import br.galetocraft.client.AoSair;
 import br.galetocraft.mundo.PenaDourada;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -37,7 +37,7 @@ public final class PenasDouradas {
 	public static void registrar() {
 		ParticleFactoryRegistry.getInstance().register(PenaDourada.TIPO, PenaDouradaParticle.Fabrica::new);
 		ClientTickEvents.END_CLIENT_TICK.register(PenasDouradas::tick);
-		ClientPlayConnectionEvents.DISCONNECT.register((conexao, mc) -> AVISOS.clear());
+		AoSair.registrar(() -> AVISOS.clear());
 	}
 
 	/** Por 5 segundos, penas douradas voam de perto do jogador para este lugar. */

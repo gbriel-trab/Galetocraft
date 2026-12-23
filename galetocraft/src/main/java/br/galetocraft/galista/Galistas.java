@@ -31,10 +31,10 @@ import br.galetocraft.texto.Textos;
 import io.netty.buffer.ByteBuf;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.ChatFormatting;
@@ -151,7 +151,7 @@ public final class Galistas {
 					if (podeReceber(p) && p.getRandom().nextDouble() < DadosGalista.get().chance())
 						trazer(p);
 		});
-		ServerPlayConnectionEvents.DISCONNECT.register((h, s) -> ONDE_ESTAVA.remove(h.getPlayer().getUUID()));
+		ServerPlayerEvents.LEAVE.register(p -> ONDE_ESTAVA.remove(p.getUUID()));
 		ServerLifecycleEvents.SERVER_STOPPED.register(s -> {
 			ATIVOS.clear();
 			ONDE_ESTAVA.clear();
