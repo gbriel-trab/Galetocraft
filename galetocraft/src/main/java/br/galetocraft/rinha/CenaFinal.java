@@ -133,7 +133,7 @@ final class CenaFinal {
 			torcidaDoVencedor().comemorar(Torcida.BRAVURA);
 		else if (tick == cantaAte + 8)
 			vencedor.tocar(GaloEntity.EXIBIR);
-		if (indomado(vencedor) && vencedor.getTarget() != null)
+		if (indomado(vencedor) && vencedor.isAssustado())
 			return;
 		// canta para o jogador ver; o indomado que venceu está solto, mas canta parado (se ninguém mexer com ele)
 		if (tick <= cantaAte) {

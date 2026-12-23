@@ -45,7 +45,7 @@ import net.minecraft.world.entity.EntityType;
  * e longe de Rinha ({@link Visitas#recebe}). Quem é de cantar avisa que chegou ({@link CantoRaro}).
  * <p>
  * O Quetzalcocó (item H, 18/11/2026) é único no mundo: só na tempestade, só para quem tem galetos dos 6 elementos,
- * nível 70, com aviso para todos; vai embora quando a tempestade passa e, capturado, não volta mais.
+ * com aviso para todos; vai embora quando a tempestade passa e, capturado, não volta mais.
  */
 public final class Encontros {
 	private static final int INTERVALO = 1200;
@@ -60,7 +60,7 @@ public final class Encontros {
 
 	/** Regra de um encontro: o habitat da espécie mais o que é só do encontro. */
 	record Regra(EntityType<GaloEntity> tipo, HabitatGaletos.Habitat habitat, double chance, String clima, boolean naAgua, boolean unico,
-			int nivel, int exigeElementos) {}
+			int exigeElementos) {}
 
 	private static final List<Regra> REGRAS = new ArrayList<>();
 	/** Jogador → o encontro que ele tem agora. */
@@ -75,7 +75,7 @@ public final class Encontros {
 	static void adicionar(EntityType<GaloEntity> tipo, HabitatGaletos.Habitat h, JsonObject e) {
 		REGRAS.add(new Regra(tipo, h, e.get("chance_por_minuto").getAsDouble(), e.has("clima") ? e.get("clima").getAsString() : "qualquer",
 				e.has("na_agua") && e.get("na_agua").getAsBoolean(), e.has("unico") && e.get("unico").getAsBoolean(),
-				e.has("nivel") ? e.get("nivel").getAsInt() : 0, e.has("exige_elementos") ? e.get("exige_elementos").getAsInt() : 0));
+				e.has("exige_elementos") ? e.get("exige_elementos").getAsInt() : 0));
 	}
 
 	static List<Regra> regras() {
@@ -224,8 +224,6 @@ public final class Encontros {
 			return null;
 		g.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, p.getRandom().nextFloat() * 360f, 0);
 		g.finalizeSpawn(mundo, mundo.getCurrentDifficultyAt(pos), EntitySpawnReason.EVENT, null);
-		if (r.nivel() > 0)
-			g.individuo().definirNivel(r.nivel());
 		if (r.unico()) {
 			g.addTag(MARCA_UNICO);
 			g.setPersistenceRequired();

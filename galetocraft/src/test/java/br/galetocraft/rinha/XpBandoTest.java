@@ -19,6 +19,7 @@ import br.galetocraft.dados.Especie;
 import br.galetocraft.dados.PartilhaXp;
 import br.galetocraft.dados.Regras;
 import br.galetocraft.galo.Individuo;
+import br.galetocraft.spawn.NiveisDoMato;
 import net.minecraft.util.RandomSource;
 
 /**
@@ -108,18 +109,25 @@ class XpBandoTest {
 
 	// ---------------------------------------------------------------- a conta do BALANCEAMENTO.md
 
-	private static final String REFAZER = "mudou xp_bando.json ou a progressão? rode python3 ferramentas/conta_xp.py --gravar";
+	private static final String REFAZER = "mudou xp_bando.json, niveis_do_mato.json ou a progressão? rode python3 ferramentas/conta_xp.py --gravar";
 
-	/** O que um encontro com um Caipira rende em média: ele vem de 3 níveis abaixo a 1 acima do mais forte do Bando. */
+	/** O que um encontro com um Caipira rende em média, pelo sorteio do mato, para quem só enfrenta até tantos níveis acima do seu. */
+	private static double mediaAte(int acima, int maior, double... partes) {
+		double soma = 0, peso = 0;
+		for (NiveisDoMato.Faixa f : NiveisDoMato.FAIXAS)
+			for (int nivel = f.de(); nivel <= Math.min(f.ate(), maior + acima); nivel++) {
+				final double cada = f.chance() / (f.ate() - f.de() + 1);
+				long xp = XpBando.vitoria(CAIPIRA, nivel, maior);
+				for (double p : partes)
+					xp = PartilhaXp.parte(xp, p);
+				soma += cada * xp;
+				peso += cada;
+			}
+		return soma / peso;
+	}
+
 	private static double media(int maior, double... partes) {
-		double soma = 0;
-		for (int d = -3; d <= 1; d++) {
-			long xp = XpBando.vitoria(CAIPIRA, Regras.limitarNivel(maior + d), maior);
-			for (double p : partes)
-				xp = PartilhaXp.parte(xp, p);
-			soma += xp;
-		}
-		return soma / 5;
+		return mediaAte(Regras.NIVEL_MAXIMO, maior, partes);
 	}
 
 	private static int encontros(int de, int ate, double... partes) {
@@ -127,6 +135,14 @@ class XpBandoTest {
 		int n = 0;
 		for (; xp < D.xpTotal(ate); n++)
 			xp += media(Regras.nivelPorXp(D, (long) xp), partes);
+		return n;
+	}
+
+	private static int vitorias(int de, int ate, java.util.function.IntToDoubleFunction cada) {
+		double xp = D.xpTotal(de);
+		int n = 0;
+		for (; xp < D.xpTotal(ate); n++)
+			xp += cada.applyAsDouble(Regras.nivelPorXp(D, (long) xp));
 		return n;
 	}
 
@@ -150,6 +166,18 @@ class XpBandoTest {
 			assertEquals(encontros(de, ate, p.assistiu()), numero(l.group(5)), l.group() + " " + REFAZER);
 			assertEquals(encontros(de, ate, p.capturaRepetida(), p.lutou()), numero(l.group(6)), l.group() + " " + REFAZER);
 			assertEquals(encontros(de, ate, p.capturaRepetida(), p.assistiu()), numero(l.group(7)), l.group() + " " + REFAZER);
+		}
+	}
+
+	@Test
+	void aTabelaDoMatoQueParaNoTetoSaiDoMotor() throws IOException {
+		final List<MatchResult> linhas = linhas("\\| (\\d+) ao (\\d+) \\| ([\\d.]+) \\| ([\\d.]+) \\| ([\\d.]+) \\|");
+		assertEquals(12, linhas.size(), REFAZER);
+		for (MatchResult l : linhas) {
+			final int de = Integer.parseInt(l.group(1)), ate = Integer.parseInt(l.group(2));
+			assertEquals(vitorias(de, ate, XpBandoTest::media), numero(l.group(3)), l.group() + " " + REFAZER);
+			assertEquals(vitorias(de, ate, n -> mediaAte(5, n)), numero(l.group(4)), l.group() + " " + REFAZER);
+			assertEquals(vitorias(de, ate, n -> XpBando.vitoria(CAIPIRA, n, n)), numero(l.group(5)), l.group() + " " + REFAZER);
 		}
 	}
 

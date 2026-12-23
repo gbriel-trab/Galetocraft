@@ -40,7 +40,7 @@ Por pedido do dono (21/11), só entram no jogo as espécies com modelo oficial a
 
 As duas versões do mod foram juntadas: a que tinha telas, Rinha, Mestres e captura e a que tinha as animações de vida no mundo. Os modelos, texturas e animações aprovados estão no jogo sem nenhuma mudança (`integrar_aprovados.py --conferir` prova); o que faltava foi gerado à parte.
 
-**Animações.** Todo galeto anda, corre (quando assustado ou em briga), pisca, dorme no horário dele, sente dor, desmaia, canta, cisca e se exibe. As animações próprias tocam assim:
+**Animações.** Todo galeto anda, corre (quando leva um susto), pisca, dorme no horário dele, sente dor, desmaia, canta, cisca e se exibe. As animações próprias tocam assim:
 
 | Espécie | Animação | Quando toca |
 |---|---|---|
@@ -122,6 +122,8 @@ O dono aprovou 28 ideias do estudo de comentários de jogadores, uma delas com m
 | Só galetos no mundo | `mundo/SemBichos`, pacote de dados `so_galetos` | — | SemBichos |
 | Sacode a poeira | `rinha/CenaFinal`; clipe de levantar em `<id>_vida.animation.json` | — | CenaFinal, Levantar |
 | XP do Bando e da captura | `rinha/XpBando` | `xp_bando.json` | Xp |
+| Níveis do mato | `spawn/NiveisDoMato`; o nível de quem está na mira em `client/NivelNaMira` e `client/GaloRenderer` | `niveis_do_mato.json`, `idiomas/niveis.json` | Niveis |
+| Bater fora da Rinha: ele só foge | `entidade/FugirGoal`, `GaloEntity.hurtServer` | — | SoFoge |
 | Rival de topete | `rival/Rivais` | `rival.json` | Rival, RivalPoses |
 | Nome de guerra | `captura/NomeDeGuerra`, `rinha/Facanha` | `facanhas.json`, `idiomas/apelidos.json`; regra `galetocraft:so_nomes_prontos` | Nome, NomeRetratos |
 | Plumas dos Mestres | `mestre/Plumas`, `mestre/LequeDePlumas` | `idiomas/plumas.json` | Plumas |
@@ -140,7 +142,7 @@ O dono aprovou 28 ideias do estudo de comentários de jogadores, uma delas com m
 | Amigo na arquibancada | `rinha/Arquibancada` | `xp_bando.json`, `idiomas/festa.json` | Arquibancada |
 | Cadeira na calçada e motes | `mestre/Cadeiras`, `mestre/Motes`, `rinha/Mote` | `cadeira.json`, `idiomas/cadeira.json` | Cadeira |
 | Noite dos sete Mestres | `mestre/NoiteDosSete`, `mestre/Noite*` | `noite_dos_sete.json`, `idiomas/noite.json` | Noite, SeteCasos |
-| Escada do galinheiro | `desafio/Escada*`, `desafio/TrioDaEscada`, `rinha/Comandante` | `escada.json`, `idiomas/desafios.json` | Escada |
+| Escada do galinheiro (o trio vem no meio do caminho entre a média e o mais forte dos três que lutam) | `desafio/Escada*`, `desafio/TrioDaEscada`, `rinha/Comandante` | `escada.json`, `idiomas/desafios.json` | Escada |
 | Espantalho desafiante | `desafio/Espantalho*`, `desafio/Bilhete` | `idiomas/desafios.json` | Espantalho |
 | Português e inglês | `texto/Textos` | `ferramentas/idiomas/*.json` e `GLOSSARIO.md`; depois de mudar, `ferramentas/idiomas.py` | TelasLingua, Narracao |
 
@@ -172,7 +174,7 @@ Em mundos antigos, os bichos somem ao carregar. Os que tinham nome ou dono ficam
 - **Sangue — SG** (genética; nome nosso para o que o Pokémon chama de IV): o que o galeto herda da linhagem, "galo de sangue bom". Sorteado de 1 a 40 por atributo (regra `galeria_ivs` do banco), passado aos filhotes na reprodução. Soma 0,5 por ponto ao valor da ficha.
 - **Têmpera — TP** (treino; nome nosso para o EV): o que o galeto ganha treinando e lutando; como o aço, ganha têmpera na lida e na Rinha. Soma 0,5 × √Têmpera. Desde 22/12, cada galeto derrotado dá +10 no atributo mais alto dele a quem lutou (máximo 100).
 - **Vigor:** substituído pelo equilíbrio de 21/11 (ver abaixo).
-- **Nível dos indomados:** desde 21/11 seguem o nível do jogador mais próximo (ver abaixo).
+- **Nível dos indomados:** sorteado, sem olhar o jogador (ver "Indomados", abaixo).
 - **Vida no mundo** (corações do Minecraft): continua com os valores provisórios de antes. O Vigor da ficha é o da Rinha.
 - **Aprendizado por nível:** as 24 espécies já têm. De #001 a #012 vem do banco; de #013 a #018 e #023, da proposta aprovada; de #019 a #022 e #024 ainda é proposta provisória (ver "As 24 espécies no jogo").
 
@@ -548,7 +550,7 @@ O dono pediu para rever todos os golpes para o meta do jogo. Golpes repetidos ga
 - **Mira:** um golpe forte leva cerca de 60 de pressão, então a região fica exposta no 1º acerto e rompe no 2º. A Mira decide lutas.
 - **Tanques:** o Cocórrego é muito resistente (espelho longo). A Mira, rompendo o Tronco (−30% nas duas Defesas), é a ferramenta contra tanques. O Revide das Marés, que faltava ao kit ofensivo dele, entrou em 29/11.
 
-**Indomados:** nascem de 3 níveis abaixo a 1 acima do galeto mais forte do jogador mais próximo (até 96 blocos). Sem ninguém por perto, nível 1 a 5.
+**Indomados** (pedido do dono, terceira leva): o nível é sorteado e não olha jogador nenhum. Do 1 ao 10, 40%; do 11 ao 20, 30%; do 21 ao 30, 15%; do 31 ao 40, 10%; do 41 ao 50, 5%. O teto é 50, também para o rival que volta mais forte. A Lenda é sempre 80. Os números estão em `niveis_do_mato.json`; o que isso faz com a XP está no `BALANCEAMENTO.md`.
 
 ## Escolha do inicial (21/11)
 

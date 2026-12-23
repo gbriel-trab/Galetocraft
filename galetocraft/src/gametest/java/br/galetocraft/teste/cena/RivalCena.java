@@ -265,14 +265,14 @@ public final class RivalCena implements CenaNoJogo {
 		palco.conferirIgual(Papel.RIVAL, papel(mais), "morto o rival, a rixa acabou");
 	}
 
-	/** Lenda de crista baixa ainda pede a Pena 5; no nível 100 o rival não passa do teto. */
+	/** Lenda de crista baixa ainda pede a Pena 5; ela fica cravada no 80, e no teto do mato o rival não sobe. */
 	private void lenda() {
 		palco.limpar();
 		palco.esperar(30);
 		palco.bando("cocorrego:60");
-		final UUID id = RinhaNoPalco.indomado(palco, "quetzalcoco:100", 0.5, 7.5);
+		final UUID id = RinhaNoPalco.indomado(palco, "quetzalcoco:80", 0.5, 7.5);
 		acabou(id, EventosRinha.Fim.DERROTA);
-		palco.conferirIgual(100, nivel(id), "no nível máximo, o rival não passa dele");
+		palco.conferirIgual(80, nivel(id), "a Lenda que venceu fica cravada no 80");
 		RinhaNoPalco.mirar(palco, id, 7);
 		palco.esperar(20);
 		palco.foto("6_lenda_rival");

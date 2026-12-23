@@ -74,7 +74,8 @@ class EquipeTreinadorTest {
 		final UUID reserva = eq.reservas().get(1).id();
 		assertEquals(reserva, eq.achar(reserva).id());
 		assertNull(eq.achar(UUID.randomUUID()));
-		assertEquals(5 + EquipeTreinador.VAGAS_EQUIPE + 1, eq.maiorNivel());
+		assertEquals(5 + EquipeTreinador.VAGAS_EQUIPE - 1, eq.maiorNivel(), "os dois do plantel são mais fortes, mas o Mestre só olha o bando");
+		assertEquals(1, EquipeTreinador.VAZIA.maiorNivel());
 		final EquipeTreinador menos = eq.sem(reserva);
 		assertNotNull(menos);
 		assertEquals(eq.total() - 1, menos.total());

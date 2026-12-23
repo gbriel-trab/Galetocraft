@@ -45,7 +45,7 @@ public final class Individuo {
 
 	/** Sangue sorteado por indivíduo: inteiro uniforme 1..40 (regra galeria_ivs do banco). */
 	public static final int SANGUE_MIN = 1, SANGUE_MAX = 40;
-	/** PROVISÓRIO: o banco não define o nível dos selvagens. Faixa inicial até existir regra de spawn. */
+	/** Só para quem ainda não tem nível nenhum (o do mato sai de {@code spawn/NiveisDoMato}). */
 	public static final int NIVEL_SELVAGEM_MIN = 3, NIVEL_SELVAGEM_MAX = 12;
 
 	/** Formato salvo (no mundo e na equipe do treinador). */

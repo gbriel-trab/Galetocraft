@@ -283,7 +283,7 @@ public final class Visitas {
 		final List<GaloEntity> podem = perto.stream()
 				.filter(g -> g.getTags().contains(MARCA) && (!soDePassagem || g.getTags().contains(MARCA_DE_PASSAGEM)))
 				.filter(g -> chegouHa == Integer.MAX_VALUE || g.tickCount > chegouHa)
-				.filter(g -> !g.emRinha() && g.getTarget() == null && !g.isPassenger() && !g.isVehicle() && !g.isLeashed())
+				.filter(g -> !g.emRinha() && !g.isAssustado() && !g.isPassenger() && !g.isVehicle() && !g.isLeashed())
 				.sorted(Comparator.comparingInt((GaloEntity g) -> g.tickCount).reversed()).toList();
 		GaloEntity vai = podem.stream().filter(g -> g.level().getNearestPlayer(g, DE_OLHO) == null).findFirst().orElse(null);
 		if (vai == null && valeEscondido)
