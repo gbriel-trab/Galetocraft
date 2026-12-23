@@ -13,6 +13,7 @@ import br.galetocraft.dados.Especie;
 import br.galetocraft.galo.Individuo;
 import br.galetocraft.registro.ModSons;
 import br.galetocraft.rinha.ParticulasRinha;
+import br.galetocraft.spawn.Lugares;
 import br.galetocraft.spawn.NiveisDoMato;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -510,7 +511,14 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 			this.goalSelector.addGoal(3, new VoarGoal(this));
 		// quem tem um lugar para guardar (o rival) volta quando sai dele; os outros não têm e este objetivo não faz nada
 		this.goalSelector.addGoal(4, new net.minecraft.world.entity.ai.goal.MoveTowardsRestrictionGoal(this, modPasseio()));
-		this.goalSelector.addGoal(4, new WaterAvoidingRandomStrollGoal(this, modPasseio()));
+		this.goalSelector.addGoal(4, new WaterAvoidingRandomStrollGoal(this, modPasseio()) {
+			/** Passeando à toa, ninguém escolhe ir para o meio de uma Rinha. */
+			@Override
+			protected @Nullable Vec3 getPosition() {
+				final Vec3 para = super.getPosition();
+				return para != null && level() instanceof ServerLevel mundo && Lugares.pertoDeRinha(mundo, para) ? null : para;
+			}
+		});
 		this.goalSelector.addGoal(5, new LookAtPlayerGoal(this, Player.class, 8.0f));
 		this.goalSelector.addGoal(6, new RandomLookAroundGoal(this));
 	}
