@@ -1,5 +1,7 @@
 package br.galetocraft.teste.cena;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -22,9 +24,14 @@ import br.galetocraft.rinha.GerenciadorRinhas;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.minecraft.core.UUIDUtil;
+import net.minecraft.nbt.NbtAccounter;
+import net.minecraft.nbt.NbtIo;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.storage.LevelResource;
 
 /**
  * Troca no fio do bigode com um segundo jogador de mentira, o Zeca, de corpo presente. Depois de cada tropeço, os dois Bandos
@@ -173,6 +180,11 @@ public final class TrocaCena implements CenaNoJogo {
 		palco.conferir(!trocando() && palco.noServidor(p -> EquipeTreinador.de(p).achar(dele.get(0)) != null && EquipeTreinador.de(p).achar(meus.get(1)) == null
 				&& EquipeTreinador.de(zeca(p)).achar(meus.get(1)) != null && EquipeTreinador.de(zeca(p)).achar(dele.get(0)) == null), "os dois juntos: trocou");
 		inteiros("trocou");
+		palco.conferir(palco.noServidor(p -> {
+			// o dono do mundo volta do level.dat: se o computador cair agora, ele já tem o galeto novo, e só ele
+			final String salvo = doArquivoDoMundo(p);
+			return salvo.contains(gravado(dele.get(0))) && !salvo.contains(gravado(meus.get(1)));
+		}), "a troca já está gravada no arquivo do mundo");
 		palco.foto("cruzando");
 		palco.esperar(26);
 		palco.foto("trocados");
@@ -183,6 +195,21 @@ public final class TrocaCena implements CenaNoJogo {
 		palco.esperar(4);
 		palco.foto("ficha");
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
+	}
+
+	private static String doArquivoDoMundo(ServerPlayer p) {
+		try {
+			return NbtIo.readCompressed(p.level().getServer().getWorldPath(LevelResource.LEVEL_DATA_FILE), NbtAccounter.unlimitedHeap())
+					.getCompoundOrEmpty("Data").getCompoundOrEmpty("Player").getCompoundOrEmpty("fabric:attachments")
+					.getCompoundOrEmpty("galetocraft:equipe_treinador").toString();
+		} catch (IOException e) {
+			throw new UncheckedIOException(e);
+		}
+	}
+
+	/** A identidade de um galeto como ela aparece no arquivo. */
+	private static String gravado(UUID id) {
+		return UUIDUtil.CODEC.encodeStart(NbtOps.INSTANCE, id).getOrThrow().toString();
 	}
 
 	/** Os dois se agacham ao mesmo tempo por uns ticks e se levantam. */

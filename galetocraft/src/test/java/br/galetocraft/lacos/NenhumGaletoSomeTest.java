@@ -11,12 +11,14 @@ import java.util.Map;
 import java.util.UUID;
 
 import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.mojang.serialization.JsonOps;
 
 import org.junit.jupiter.api.Test;
 
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
+import br.galetocraft.dados.Aprendizado;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.galo.Individuo;
 import br.galetocraft.lacos.Troca.Feita;
@@ -24,8 +26,9 @@ import net.minecraft.util.RandomSource;
 
 /**
  * O pior defeito possível deste mod é um galeto sumir ou virar dois. Aqui três jogadores fazem de tudo ao acaso (capturar,
- * guardar, trazer, mudar a ordem, trocar de Bando, favoritar, soltar, trocar entre si, salvar e carregar), com pedidos certos e
- * errados, e a cada passo todos os galetos têm que estar no lugar certo, uma vez só.
+ * guardar, trazer, mudar a ordem, trocar de Bando, favoritar, soltar, trocar entre si, ganhar XP, dividir a espiga, salvar e
+ * carregar), com pedidos certos e errados, e a cada passo todos os galetos têm que estar no lugar certo, uma vez só, e só muda
+ * quem devia mudar.
  */
 class NenhumGaletoSomeTest {
 	private static final int VIDAS = 400, PASSOS = 250, JOGADORES = 3;
@@ -36,7 +39,7 @@ class NenhumGaletoSomeTest {
 	private final List<List<UUID>> prontos = new ArrayList<>();
 	/** O que cada galeto é e com quem ele tem que estar. */
 	private final Map<UUID, String> deQuem = new HashMap<>(), comoEra = new HashMap<>();
-	private int trocas, soltos;
+	private int trocas, soltos, espigas;
 
 	@Test
 	void depoisDeMilharesDePassosTodosEstaoNoLugarUmaVezSo() {
@@ -54,7 +57,8 @@ class NenhumGaletoSomeTest {
 				conferir(vida, passo);
 			}
 		}
-		assertTrue(trocas > 1000 && soltos > 1000, "o sorteio fez de tudo: " + trocas + " trocas e " + soltos + " soltos");
+		assertTrue(trocas > 1000 && soltos > 1000 && espigas > 1000,
+				"o sorteio fez de tudo: " + trocas + " trocas, " + soltos + " soltos e " + espigas + " espigas");
 	}
 
 	private void capturar(int j, boolean inicial) {
@@ -70,7 +74,7 @@ class NenhumGaletoSomeTest {
 		// às vezes o pedido é de um galeto que não é dele, como faria um cliente mentiroso ou atrasado
 		final UUID a = qualquer(rnd.nextInt(8) == 0 ? rnd.nextInt(JOGADORES) : j);
 		UUID b = qualquer(rnd.nextInt(8) == 0 ? rnd.nextInt(JOGADORES) : j);
-		switch (rnd.nextInt(12)) {
+		switch (rnd.nextInt(14)) {
 			case 0, 1 -> capturar(j, rnd.nextInt(4) == 0);
 			case 2 -> ficar(j, eq.trocar(a, b));
 			case 3 -> ficar(j, eq.levarAoBando(a));
@@ -98,11 +102,45 @@ class NenhumGaletoSomeTest {
 					trocas++;
 				}
 			}
+			case 11 -> { // XP da Rinha: muda o indivíduo no lugar, como faz o jogo
+				final Guardado g = eq.achar(a);
+				if (g != null) {
+					g.individuo().ganharXp(rnd.nextInt(5000));
+					comoEra.put(a, retrato(g));
+					ficar(j, eq.copia());
+				}
+			}
+			case 12 -> { // compadres de espiga
+				final Guardado um = eq.achar(a), outro = eq.achar(b);
+				final Compadres.Dividir d = new Compadres.Dividir(a, b, licao(um, outro), licao(outro, um));
+				final EquipeTreinador depois = Compadres.aplicar(eq, d);
+				if (depois != null) {
+					for (UUID id : List.of(a, b)) {
+						assertEquals(semGolpes(eq.achar(id)), semGolpes(depois.achar(id)), "a espiga só mexe nos golpes");
+						assertEquals(id.equals(a) ? d.ensinaOutro() : d.ensinaUm(), depois.achar(id).individuo().golpeDeCompadre());
+						comoEra.put(id, retrato(depois.achar(id)));
+					}
+					espigas++;
+				}
+				ficar(j, depois);
+			}
 			default -> { // fechar e abrir o mundo
 				final JsonElement salvo = EquipeTreinador.CODEC.encodeStart(JsonOps.INSTANCE, eq).getOrThrow();
 				times[j] = EquipeTreinador.CODEC.parse(JsonOps.INSTANCE, salvo).getOrThrow();
 			}
 		}
+	}
+
+	/** Um golpe que ele pode ensinar ao outro (ou um inventado, se não há nenhum). */
+	private String licao(Guardado professor, Guardado aluno) {
+		final List<Aprendizado.Item> l = professor == null || aluno == null ? List.of() : Compadres.ensina(professor, aluno);
+		return l.isEmpty() ? "golpe_inventado" : l.get(rnd.nextInt(l.size())).id();
+	}
+
+	private static String semGolpes(Guardado g) {
+		final JsonObject ind = Individuo.CODEC.encodeStart(JsonOps.INSTANCE, g.individuo()).getOrThrow().getAsJsonObject();
+		List.of("golpes", "compadre", "compadre_de").forEach(ind::remove);
+		return g.id() + " " + g.especie() + " " + ind + " " + g.memoria();
 	}
 
 	private void ficar(int j, EquipeTreinador depois) {

@@ -7,11 +7,15 @@ import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.function.Consumer;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.JsonOps;
 
 import org.junit.jupiter.api.Test;
@@ -178,5 +182,63 @@ class EquipeTreinadorTest {
 		assertNull(eq.trocar(a, a));
 		assertNull(eq.trocar(eq.reservas().get(0).id(), r), "dois do plantel não trocam");
 		assertNull(eq.trocar(a, UUID.randomUUID()));
+	}
+
+	/** Lê a equipe como o jogo lê do arquivo do jogador (Fabric): o que não abre é avisado no registro, e o que abriu fica. */
+	private static EquipeTreinador lerDoArquivo(JsonElement equipe) {
+		final JsonObject dados = new JsonObject();
+		dados.add("equipe", equipe);
+		return Codec.<String, EquipeTreinador>dispatchedMap(Codec.STRING, k -> EquipeTreinador.CODEC).promotePartial(erro -> {})
+				.parse(JsonOps.INSTANCE, dados).getOrThrow().get("equipe");
+	}
+
+	@Test
+	void umGaletoEstragadoNaoLevaOBandoJunto() {
+		final EquipeTreinador antes = equipe(8);
+		final Map<String, Consumer<JsonObject>> estragos = new LinkedHashMap<>();
+		estragos.put("sem identidade", g -> g.remove("id"));
+		estragos.put("sem indivíduo", g -> g.remove("individuo"));
+		estragos.put("sem nível", g -> g.getAsJsonObject("individuo").remove("nivel"));
+		estragos.put("nível que não é número", g -> g.getAsJsonObject("individuo").addProperty("nivel", "doze"));
+		estragos.put("golpes que não são lista", g -> g.getAsJsonObject("individuo").addProperty("golpes", 3));
+		estragos.put("memória trocada", g -> g.addProperty("memoria", "nada"));
+		for (Map.Entry<String, Consumer<JsonObject>> e : estragos.entrySet())
+			for (String fila : List.of("equipe", "reservas")) {
+				final JsonObject salvo = gravar(antes).getAsJsonObject();
+				e.getValue().accept(salvo.getAsJsonArray(fila).get(1).getAsJsonObject());
+				final EquipeTreinador lida = lerDoArquivo(salvo);
+				assertNotNull(lida, e.getKey());
+				assertTrue(lida.escolheuInicial() && lida.recebeuPena(), e.getKey() + ": as marcas do treinador ficam");
+				final UUID ruim = (fila.equals("equipe") ? antes.equipe() : antes.reservas()).get(1).id();
+				for (EquipeTreinador.Guardado g : antes.todos())
+					if (!g.id().equals(ruim))
+						assertNotNull(lida.achar(g.id()), e.getKey() + ", em " + fila + ": os outros continuam");
+			}
+	}
+
+	@Test
+	void galetoDeMundoAntigoOuDeOutraVersaoAbre() {
+		final EquipeTreinador antes = equipe(2);
+		final EquipeTreinador.Guardado velho = antes.equipe().get(0);
+		velho.individuo().ganharTempera(Atributo.HP, 30);
+		final JsonObject salvo = gravar(antes).getAsJsonObject(), g = salvo.getAsJsonArray("equipe").get(0).getAsJsonObject(), ind = g.getAsJsonObject("individuo");
+		// antes de 21/11: chaves "ivs"/"evs", nada de golpes nem de memória; e um campo que esta versão não conhece
+		ind.add("ivs", ind.remove("sangue"));
+		ind.add("evs", ind.remove("tempera"));
+		ind.addProperty("campo_do_futuro", 7);
+		g.remove("memoria");
+		final JsonObject outro = salvo.getAsJsonArray("equipe").get(1).getAsJsonObject();
+		outro.addProperty("especie", "galeto_que_nao_existe");
+		outro.getAsJsonObject("individuo").addProperty("compadre", "golpe_que_nao_existe");
+		final EquipeTreinador lida = lerDoArquivo(salvo);
+		for (Atributo a : Atributo.values()) {
+			assertEquals(velho.individuo().sangue(a), lida.equipe().get(0).individuo().sangue(a));
+			assertEquals(velho.individuo().tempera(a), lida.equipe().get(0).individuo().tempera(a));
+		}
+		// a espécie que saiu do jogo continua guardada (volta a aparecer se voltar), e as contas não caem por causa dela
+		assertEquals("galeto_que_nao_existe", lida.equipe().get(1).especie());
+		assertEquals(List.of(), br.galetocraft.lacos.Compadres.ensina(lida.equipe().get(1), lida.equipe().get(0)));
+		assertEquals(List.of(), br.galetocraft.lacos.Compadres.ensina(lida.equipe().get(0), lida.equipe().get(1)));
+		assertEquals("galeto_que_nao_existe", Apelidos.nome(br.galetocraft.texto.Textos.Lingua.PT, lida.equipe().get(1)));
 	}
 }

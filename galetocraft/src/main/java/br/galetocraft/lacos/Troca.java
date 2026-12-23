@@ -392,8 +392,7 @@ public final class Troca {
 		EquipeTreinador.gravar(b, f.outro());
 		ColoEMontaria.deixou(a, c.um.oferta);
 		ColoEMontaria.deixou(b, c.outro.oferta);
-		// cada jogador mora num arquivo: gravados juntos, uma queda do servidor não deixa o galeto nos dois nem em nenhum
-		a.level().getServer().getPlayerList().saveAll();
+		gravarOsDois(a.level().getServer());
 		recebeu(a, b, f.recebeOutro(), f.recebeUm());
 		recebeu(b, a, f.recebeUm(), f.recebeOutro());
 		a.swing(InteractionHand.MAIN_HAND, true);
@@ -402,6 +401,18 @@ public final class Troca {
 		a.level().playSound(null, meio.x, meio.y + 1, meio.z, SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.5f, 1.3f);
 		GaletocraftMod.LOGGER.info("Troca: {} deu {} a {} por {}", a.getGameProfile().name(), f.recebeOutro().especie(), b.getGameProfile().name(),
 				f.recebeUm().especie());
+	}
+
+	/**
+	 * Cada jogador mora num arquivo: gravados juntos, uma queda do servidor não deixa o galeto nos dois nem em nenhum. No mundo
+	 * aberto para amigos, o dono dele não volta do arquivo de jogador e sim do {@code level.dat}, que só sai com o mundo
+	 * inteiro (é o mesmo salvamento que o jogo faz sozinho de tempos em tempos).
+	 */
+	private static void gravarOsDois(MinecraftServer s) {
+		if (s.isDedicatedServer())
+			s.getPlayerList().saveAll();
+		else
+			s.saveEverything(true, false, false);
 	}
 
 	private static void recebeu(ServerPlayer p, ServerPlayer de, Guardado deu, Guardado novo) {

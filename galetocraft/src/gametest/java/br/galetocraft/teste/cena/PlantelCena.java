@@ -62,6 +62,7 @@ public final class PlantelCena implements CenaNoJogo {
 	// ---------------------------------------------------------------- metas da caderneta
 
 	private void metas() {
+		palco.comando("advancement revoke @p everything"); // as cenas de antes já cumpriram algumas
 		equipe(List.of("taturico:12"), List.of());
 		palco.conferir(feita(Meta.INICIAL), "escolheu o primeiro galeto: meta do inicial");
 		palco.conferir(!feita(Meta.BANDO) && !feita(Meta.PENA) && !feita(Meta.NOTURNO), "as outras ainda não");
