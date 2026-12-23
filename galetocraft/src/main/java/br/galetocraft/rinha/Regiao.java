@@ -80,33 +80,6 @@ public enum Regiao {
 		return t(lingua, "rompida");
 	}
 
-	// ---- em português, para as telas e as frases da Rinha que ainda não passam a língua
-
-	public String textoRuptura() {
-		return textoRuptura(Lingua.PT);
-	}
-
-	public String textoRupturaCurto() {
-		return textoRupturaCurto(Lingua.PT);
-	}
-
-	public String comPreposicao() {
-		return comPreposicao(Lingua.PT);
-	}
-
-	public String exposta() {
-		return exposta(Lingua.PT);
-	}
-
-	public String rompida() {
-		return rompida(Lingua.PT);
-	}
-
-	/** "ficou"/"ficaram", "rompeu"/"romperam", "se recuperou"/"se recuperaram". */
-	public String verbo(String singular, String plural) {
-		return this == ASAS || this == PERNAS ? plural : singular;
-	}
-
 	public static Regiao de(int i) {
 		return i >= 0 && i < values().length ? values()[i] : null;
 	}

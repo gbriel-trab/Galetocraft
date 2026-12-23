@@ -186,9 +186,4 @@ public final class Redutos {
 		guardar(p.level().getServer(), p.getUUID(), novo);
 		mandar(p, false);
 	}
-
-	/** Teste: o tick do reduto, já. */
-	public static void testeVisitar(ServerPlayer p) {
-		visitar(p);
-	}
 }

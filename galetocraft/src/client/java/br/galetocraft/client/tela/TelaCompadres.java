@@ -335,12 +335,6 @@ public class TelaCompadres extends TelaBase {
 		return true;
 	}
 
-	/** Para o teste automático: escolhe um golpe de cada lado. */
-	public void testeEnsinar(String um, String deOutro) {
-		ensina[0] = um;
-		ensina[1] = deOutro;
-	}
-
 	/** Para o teste automático: o meio do botão de segurar. */
 	public double[] testeSegurar() {
 		return new double[] { segurar.meioX(), segurar.meioY() };

@@ -18,7 +18,6 @@ import com.google.gson.JsonParser;
 
 import br.galetocraft.dados.Aprendizado;
 import br.galetocraft.dados.Atributo;
-import br.galetocraft.dados.Campos;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.dados.Golpe;

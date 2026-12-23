@@ -48,7 +48,6 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.phys.Vec3;
 
 /**
  * Quem mora no poleiro (ideia 7). As vagas são do jogador, não do bloco: aqui fica, salvo nele, em que poleiro mora cada

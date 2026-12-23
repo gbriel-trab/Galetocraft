@@ -18,8 +18,6 @@ import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.dados.Golpe;
 import br.galetocraft.dados.Suportes;
-import br.galetocraft.galo.Individuo;
-import net.minecraft.util.RandomSource;
 
 /** Passivas e golpes originais de #019 a #024 e as animações próprias na Rinha, sem abrir o jogo. */
 class EspeciaisTest {

@@ -50,14 +50,10 @@ public class TelaRinha extends TelaBase {
 
 	// paleta "Terreiro": madeira do galinheiro, creme de casca de ovo, dourado do bico, vermelho da crista,
 	// rubi da Pena de Captura e verde do capim
-	static final int PAINEL = 0xE82B1B13, PAINEL_2 = 0xF03A2518, PAINEL_SOBRE = 0xF0563721, BORDA = 0x55F3D6A4,
-			DESTAQUE = 0xFFFFC23D, TEXTO = 0xFFFFF4E0, SUAVE = 0xFFDCC3A0, APAGADO = 0xFF85705C, SOMBRA = 0x70000000;
+	static final int DESTAQUE = 0xFFFFC23D, TEXTO = 0xFFFFF4E0, SUAVE = 0xFFDCC3A0, APAGADO = 0xFF85705C;
 	static final int VERMELHO = 0xFFE8413A, AMARELO = 0xFFF2C14E, ROXO = 0xFFE0115F, VERDE = 0xFF7BCB45;
 	/** Energia: laranja de milho (o dourado fica para os destaques). */
 	static final int ENERGIA = 0xFFFF9F2E;
-	/** Brilho quente no alto dos cartões. */
-	static final int BRILHO = 0x30FFE8C8;
-	private static final int[] CORES_ACOES = { VERMELHO, AMARELO, ROXO, VERDE };
 
 	private final Lingua lingua = Lingua.daTela();
 	JsonObject estado;
@@ -380,10 +376,6 @@ public class TelaRinha extends TelaBase {
 		g.pose().scale(escala, escala);
 		g.drawString(font, s, 0, 0, cor, false);
 		g.pose().popMatrix();
-	}
-
-	private int larguraTexto(String s, float escala) {
-		return Math.round(font.width(s) * escala);
 	}
 
 	private static int comAlfa(int cor, int alfa) {
@@ -1598,14 +1590,6 @@ public class TelaRinha extends TelaBase {
 		} else {
 			g.blitSprite(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(GaletocraftMod.MOD_ID, (String) ic), x, y, tam, tam);
 		}
-	}
-
-	void textoCentro(GuiGraphics g, String s, float cx, float y, int cor, float esc, boolean sombra) {
-		g.pose().pushMatrix();
-		g.pose().translate(cx - font.width(s) * esc / 2f, y);
-		g.pose().scale(esc, esc);
-		g.drawString(font, s, 0, 0, cor, sombra);
-		g.pose().popMatrix();
 	}
 
 	/** Quadro ilustrado numa placa de madeira: faixa de cor, ícone grande, título e uma frase curta (letra inteira). */

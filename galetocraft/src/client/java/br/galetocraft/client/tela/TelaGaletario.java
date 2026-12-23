@@ -83,17 +83,6 @@ public class TelaGaletario extends TelaBase {
 		return s;
 	}
 
-	private EquipeTreinador.Guardado primeiroDa(String especie) {
-		final EquipeTreinador eq = equipe();
-		for (EquipeTreinador.Guardado g : eq.equipe())
-			if (g.especie().equals(especie))
-				return g;
-		for (EquipeTreinador.Guardado g : eq.reservas())
-			if (g.especie().equals(especie))
-				return g;
-		return null;
-	}
-
 	private static Identifier sprite(String nome) {
 		return LivroAntigo.sprite(nome);
 	}

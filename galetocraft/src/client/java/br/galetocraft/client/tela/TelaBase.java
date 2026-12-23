@@ -33,7 +33,6 @@ public abstract class TelaBase extends Screen {
 	static final int COR_FUNDO = 0xEE2B1B13;
 	static final int COR_BORDA = 0xFFFFC23D;      // dourado do bico
 	static final int COR_BORDA_FRACA = 0xFF6A4A2A;
-	static final int COR_CARTAO = 0xFF3A2518;
 	static final int COR_CARTAO_SOBRE = 0xFF563721;
 	static final int BRANCO = 0xFFFFF4E0, CINZA = 0xFFDCC3A0, CINZA_ESCURO = 0xFF85705C, OURO = 0xFFFFC23D;
 

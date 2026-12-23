@@ -3,7 +3,6 @@ package br.galetocraft.teste;
 import java.util.List;
 
 import br.galetocraft.captura.EquipeTreinador;
-import br.galetocraft.captura.PenaCapturaItem;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.client.tela.TelaEquipe;
 import br.galetocraft.client.tela.TelaGaleto;

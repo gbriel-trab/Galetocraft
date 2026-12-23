@@ -2,7 +2,6 @@ package br.galetocraft.client.tela;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 import br.galetocraft.captura.Apelidos;
 import br.galetocraft.captura.EquipeTreinador;

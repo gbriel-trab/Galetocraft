@@ -173,11 +173,6 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		return emRinha || entityData.get(EM_RINHA);
 	}
 
-	/** Cópia de um galeto de alguém (Rinha, poleiro, montaria...): nunca é salva no mundo. */
-	public boolean doTreinador() {
-		return papel().copia();
-	}
-
 	/** Mora num poleiro: manso, não empurra, não entra em nada, não se fere (quem cuida dele é o poleiro). */
 	private boolean morador() {
 		return papel() == Papel.MORADOR;

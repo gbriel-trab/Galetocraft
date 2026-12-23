@@ -8,10 +8,7 @@ import br.galetocraft.jogador.Preferencias;
 import br.galetocraft.registro.ModItens;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.permissions.PermissionSet;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.Blocks;
 
 /** O que as outras partes usam: Pena do jogador, preferências, sons, regras de mundo e a cama de palha. */
 public final class BaseCena implements CenaNoJogo {

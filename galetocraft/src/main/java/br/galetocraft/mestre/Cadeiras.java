@@ -46,7 +46,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -431,18 +430,8 @@ public final class Cadeiras {
 		return new ArrayList<>(motes(p.level(), slug));
 	}
 
-	/** Só para o teste automático: o jogador ganha a cadeira como se tivesse vencido o treino. */
-	public static void testeGanhar(ServerPlayer p, String slug) {
-		ganhar(p, slug);
-	}
-
 	/** Só para o teste automático: já ganhou a XP deste Mestre esta noite? */
 	public static boolean testeJaValeu(ServerPlayer p, String slug) {
 		return jaValeu(p, slug);
-	}
-
-	/** Só para o teste automático: quem está sentado nesta cadeira (jogador). */
-	public static Entity testeSentado(Level mundo, BlockPos onde) {
-		return AssentoEntity.em(mundo, onde);
 	}
 }

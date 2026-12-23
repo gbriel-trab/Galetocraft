@@ -20,11 +20,6 @@ import br.galetocraft.texto.Textos.Lingua;
  * Use só para EXIBIR. Comparações de regra continuam com os valores do banco.
  */
 public final class Nomes {
-	public static final String GALISTA = "Galista", BANDO = "Bando", PLANTEL = "Plantel", INDOMADO = "indomado";
-	public static final String VIGOR = "Vigor", AGILIDADE = "Agilidade", FOLEGO = "Fôlego";
-	/** Sigla do custo de fôlego dos golpes ("25 Fôl"). */
-	public static final String SIGLA_FOLEGO = "Fôl";
-
 	private Nomes() {}
 
 	/** Raridade do banco → nome do jogo. "Lendário Original" vira "Lenda Original". */

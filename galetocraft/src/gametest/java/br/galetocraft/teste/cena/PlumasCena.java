@@ -8,7 +8,6 @@ import br.galetocraft.client.tela.TelaGaletario;
 import br.galetocraft.client.tela.TelaMestre;
 import br.galetocraft.client.tela.TelaRinha;
 import br.galetocraft.mestre.MestreEntity;
-import br.galetocraft.mestre.Mestres;
 import br.galetocraft.mestre.Plumas;
 import br.galetocraft.rinha.EventosRinha;
 import br.galetocraft.rinha.GerenciadorRinhas;

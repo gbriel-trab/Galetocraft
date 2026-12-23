@@ -45,19 +45,6 @@ public final class Individuo {
 
 	/** Sangue sorteado por indivíduo: inteiro uniforme 1..40 (regra galeria_ivs do banco). */
 	public static final int SANGUE_MIN = 1, SANGUE_MAX = 40;
-	/** Siglas oficiais nas telas e nos textos: SG = Sangue (genética), TP = Têmpera (treino). */
-	public static final String SIGLA_SANGUE = "SG", SIGLA_TEMPERA = "TP";
-
-	/** A sigla do Sangue na língua de quem lê. */
-	public static String siglaSangue(Lingua l) {
-		return Textos.em(l, "sangue.sigla");
-	}
-
-	/** A sigla da Têmpera na língua de quem lê. */
-	public static String siglaTempera(Lingua l) {
-		return Textos.em(l, "tempera.sigla");
-	}
-
 	/** PROVISÓRIO: o banco não define o nível dos selvagens. Faixa inicial até existir regra de spawn. */
 	public static final int NIVEL_SELVAGEM_MIN = 3, NIVEL_SELVAGEM_MAX = 12;
 
