@@ -28,8 +28,10 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
 
 /**
  * A saudade do dono: quanto mais tempo ele passou longe do poleiro, maior a festa na volta. Um dia: um morador corre até ele e
@@ -157,7 +159,7 @@ public final class Saudade implements Folia {
 		final UltimaVez vez = dono.getAttached(TIPO);
 		final int querem = vez == null ? 0 : quantos(vez.devidos());
 		if (querem == 0 || dono.tickCount < ABRE_OS_OLHOS || correu > DE_PASSAGEM || dono.isSleeping() || GerenciadorRinhas.emRinha(dono) || GerenciadorRinhas.emCena(dono)
-				|| !mesmoLado(mundo, terreiro.centro().add(0, 0.9, 0), dono.getEyePosition()))
+				|| !doTerreiro(mundo, terreiro, dono))
 			return;
 		final List<GaloEntity> aToa = new ArrayList<>(terreiro.aToa());
 		// alguém está ocupado (uma dança, o do alto ainda na vara): a festa espera por ele
@@ -394,8 +396,17 @@ public final class Saudade implements Folia {
 		return chao != null && mesmoLado(mundo, dono.getEyePosition(), chao.add(0, 0.6, 0)) ? chao : null;
 	}
 
+	/** Do lado de cá de paredes e muros: dos olhos dele se vê o poleiro. */
+	private static boolean doTerreiro(ServerLevel mundo, PoleiroVida terreiro, ServerPlayer dono) {
+		final BlockHitResult visto = olhar(mundo, dono.getEyePosition(), terreiro.centro().add(0, 0.9, 0));
+		return visto.getType() == HitResult.Type.MISS || mundo.getBlockState(visto.getBlockPos()).getBlock() instanceof PoleiroBlock;
+	}
+
 	private static boolean mesmoLado(ServerLevel mundo, Vec3 a, Vec3 b) {
-		return mundo.clip(new ClipContext(a, b, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, net.minecraft.world.phys.shapes.CollisionContext.empty()))
-				.getType() == HitResult.Type.MISS;
+		return olhar(mundo, a, b).getType() == HitResult.Type.MISS;
+	}
+
+	private static BlockHitResult olhar(ServerLevel mundo, Vec3 a, Vec3 b) {
+		return mundo.clip(new ClipContext(a, b, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty()));
 	}
 }
