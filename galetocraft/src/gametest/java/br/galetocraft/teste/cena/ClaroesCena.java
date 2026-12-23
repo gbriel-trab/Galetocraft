@@ -5,15 +5,21 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 import javax.imageio.ImageIO;
 
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.client.tela.TelaRinha;
+import br.galetocraft.dados.Aprendizado;
 import br.galetocraft.dados.DadosGaletocraft;
+import br.galetocraft.dados.Especie;
 import br.galetocraft.galo.Individuo;
 import br.galetocraft.rinha.AcessoRinha;
 import com.google.gson.JsonArray;
@@ -97,12 +103,8 @@ public final class ClaroesCena implements CenaNoJogo {
 		palco.limpar();
 		palco.comando("time set midnight");
 		double pior = 0;
-		for (Object[] g : new Object[][] {
-				{ "cocorvolt", List.of("julgamento_dos_raios", "G079", "G080", "estalo_voltaico") },
-				{ "quartzalo", List.of("O01304", "G066", "G078", "G103") },
-				{ "renacoco", List.of("gc019a002", "gc019a001", "gc019a008", "gc019a024") },
-				{ "vagalo", List.of("rele_luminoso", "cortina_cintilante", "G083", "G077") } })
-			pior = Math.max(pior, lutar(palco, (String) g[0], golpes(g[1])));
+		for (Luta l : lutas())
+			pior = Math.max(pior, lutar(palco, l.especie, l.golpes));
 		palco.comando("time set noon");
 		palco.conferir(pior <= PEQUENA, String.format(Locale.ROOT, "nenhum golpe pisca mais de %d vezes por segundo numa parte grande da tela: %.1f%% (o limite é %.1f%%)", CLAROES, 100 * pior, 100 * PEQUENA));
 	}
@@ -120,9 +122,26 @@ public final class ClaroesCena implements CenaNoJogo {
 		}
 	}
 
-	@SuppressWarnings("unchecked")
-	private static List<String> golpes(Object lista) {
-		return (List<String>) lista;
+	private record Luta(String especie, List<String> golpes) {}
+
+	/** Os golpes que mais brilham. Com GALETO_CLAROES=1/4, a primeira de quatro partes de todos os golpes do mod, cada um uma vez. */
+	private static List<Luta> lutas() {
+		final String parte = System.getenv("GALETO_CLAROES");
+		if (parte == null)
+			return List.of(new Luta("cocorvolt", List.of("julgamento_dos_raios", "G079", "G080", "estalo_voltaico")),
+					new Luta("quartzalo", List.of("O01304", "G066", "G078", "G103")),
+					new Luta("renacoco", List.of("gc019a002", "gc019a001", "gc019a008", "gc019a024")),
+					new Luta("vagalo", List.of("rele_luminoso", "choque_estatico", "G083", "G077")));
+		final Set<String> vistos = new HashSet<>();
+		final List<Luta> todas = new ArrayList<>();
+		for (Especie e : DadosGaletocraft.get().especies()) {
+			final List<String> seus = Stream.concat(Aprendizado.get().porNivel(e.numero()).stream(), Aprendizado.get().porMestre(e.numero()).stream())
+					.map(Aprendizado.Item::id).filter(vistos::add).toList();
+			for (int i = 0; i < seus.size(); i += 4)
+				todas.add(new Luta(e.id(), seus.subList(i, Math.min(i + 4, seus.size()))));
+		}
+		final int qual = Integer.parseInt(parte.split("/")[0]), de = Integer.parseInt(parte.split("/")[1]);
+		return IntStream.range(0, todas.size()).filter(i -> i % de == qual - 1).mapToObj(todas::get).toList();
 	}
 
 	private static double lutar(Palco palco, String especie, List<String> golpes) throws IOException {
