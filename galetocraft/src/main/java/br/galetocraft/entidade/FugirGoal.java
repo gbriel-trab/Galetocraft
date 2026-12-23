@@ -14,7 +14,7 @@ final class FugirGoal extends Goal {
 	private static final double LONGE = 16, CHEGOU = 1;
 	private static final int TENTATIVAS = 8;
 	/** Quanto ele tenta voltar para o lugar dele, no máximo (ticks). */
-	private static final int VOLTANDO_MAX = 600;
+	private static final int VOLTANDO_MAX = 1800;
 
 	private final GaloEntity galo;
 	private int voltando;

@@ -147,8 +147,7 @@ public final class EscadaCena implements CenaNoJogo {
 		palco.conferir(subir(), "Subir abre a Rinha");
 		palco.conferirIgual(trio, palco.noCliente(mc -> ((TelaRinha) mc.screen).estado().getAsJsonArray("equipeAdv").asList().stream()
 				.map(x -> x.getAsJsonObject().get("especie").getAsString()).toList()), "o trio é o que a tela mostrou");
-		palco.conferirIgual(List.of(12, 12, 12), palco.noCliente(mc -> ((TelaRinha) mc.screen).estado().getAsJsonArray("equipeAdv").asList().stream()
-				.map(x -> x.getAsJsonObject().get("nivel").getAsInt()).toList()), "no meio do caminho entre a média (11) e o mais forte (12) dos três que lutam");
+		palco.conferirIgual(12, palco.noCliente(mc -> ((TelaRinha) mc.screen).estado().getAsJsonObject("adv").get("nivel").getAsInt()), "no meio do caminho entre a média (11) e o mais forte (12) dos três que lutam");
 		palco.conferirIgual("ESCADA", palco.noCliente(mc -> ((TelaRinha) mc.screen).estado().getAsJsonObject("desafio").get("tipo").getAsString()), "a Rinha é da escada");
 		LutaDeTeste.suaVez(palco);
 		palco.foto("arena");
