@@ -1,0 +1,21 @@
+{
+	"_leia": "O canto da manhã em fila: o sol nasce, um galeto canta lá longe, outro mais perto responde, até chegar no que dorme no alto do poleiro. Escrito à mão; o dono pode mudar. Tempos em ticks (20 = 1 segundo).",
+	"_campos": {
+		"ate_onde": "quem está até aqui do jogador entra na fila, em blocos",
+		"cantores": "quantos cantam, no máximo; se há mais gente, são escolhidos os mais espalhados",
+		"espera": "do amanhecer ao primeiro canto: é o tempo de as visitas da manhã aparecerem",
+		"dura": "a fila inteira cabe mais ou menos nisto",
+		"intervalo_menor": "nunca cantam mais juntos do que isto",
+		"intervalo_maior": "com pouca gente, o tempo entre um canto e o outro",
+		"volume_perto": "a altura do canto de quem está aos pés do jogador, de 0 a 1 (o volume das vozes que o jogador escolheu vale por cima)",
+		"volume_longe": "e a de quem está em ate_onde"
+	},
+	"ate_onde": 64,
+	"cantores": 8,
+	"espera": 70,
+	"dura": 200,
+	"intervalo_menor": 24,
+	"intervalo_maior": 60,
+	"volume_perto": 0.6,
+	"volume_longe": 0.3
+}

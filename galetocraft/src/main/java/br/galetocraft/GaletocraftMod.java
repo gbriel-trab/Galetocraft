@@ -86,6 +86,7 @@ public class GaletocraftMod implements ModInitializer {
 
 		// ---- casa: poleiro, colo e montaria ----
 		PoleiroBlock.registrar();
+		br.galetocraft.casa.Saudade.registrar();
 		br.galetocraft.casa.ColoEMontaria.registrar();
 
 		// ---- desafios: cadeira, Noite dos sete, escada e espantalho ----

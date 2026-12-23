@@ -57,7 +57,7 @@ As duas versões do mod foram juntadas: a que tinha telas, Rinha, Mestres e capt
 
 **Passivas e golpes originais de #019 a #024** funcionam na Rinha (`rinha/Especiais.java`), com teste automático para cada um. A **Ventania do Quetzalcocó** não acaba sozinha: aparece com "∞" na tela, até outro clima entrar.
 
-**Visitas** (23/12, ideia 2): os galetos são a única vida do mundo e chegam perto de cada jogador, um de cada vez. Explorando, até metade do teto, a 24–48 blocos e fora da vista. A cada amanhecer e anoitecer (dormindo também), até três chegam cantando a 12–24 blocos; se não houver vaga, os mais antigos vão embora. Quem vem é quem mora no bioma, pela raridade (peso × chance num sorteio de 10); o que sobra do sorteio é de Caipiras de passagem, no máximo 3 por vez, e é deles que a planície vive. No fundo da caverna só vem quem é de caverna. O teto é a regra do mundo `galetocraft:visitas_por_jogador` (0 a 10; 0 = ninguém chega, nem os raros).
+**Visitas** (23/12, ideia 2): os galetos são a única vida do mundo e chegam perto de cada jogador, um de cada vez. Explorando, até metade do teto, a 24–48 blocos e fora da vista. A cada amanhecer e anoitecer (dormindo também), até três chegam cantando a 12–24 blocos; se não houver vaga, os mais antigos vão embora. De manhã, um galo puxa o outro (cartão aprovado em 23/12): quem já está por ali, até 64 blocos, canta numa fila com as visitas que chegam, do mais longe ao mais perto, um de cada vez, até 8 em uns 10 segundos, e quem fecha é o que dormiu no alto do poleiro. Uma fila por manhã, a mesma para os amigos que estão juntos; debaixo da terra ou numa Rinha não se ouve. Quem vem é quem mora no bioma, pela raridade (peso × chance num sorteio de 10); o que sobra do sorteio é de Caipiras de passagem, no máximo 3 por vez, e é deles que a planície vive. No fundo da caverna só vem quem é de caverna. O teto é a regra do mundo `galetocraft:visitas_por_jogador` (0 a 10; 0 = ninguém chega, nem os raros).
 
 **Encontros raros** (campo `encontro` do `habitats.json`): Renacocó no Nether, Frankocó na tempestade das montanhas, Sirenocó no mar à noite com chuva, Wukocó nos picos com céu limpo, e o Quetzalcocó, único no mundo, que só desce na tempestade para quem já tem galetos dos 6 elementos. Os quatro primeiros chegam cantando (23/12, ideia 6): cada um tem a sua melodia, ouvida a até 80 blocos, e penas douradas voam por 5 segundos na direção dele, uma vez por encontro. As melodias estão em `mundo/CantoRaro`.
 
@@ -139,6 +139,8 @@ O dono aprovou 28 ideias do estudo de comentários de jogadores, uma delas com m
 | Estreia do inicial | `estreia/`, `rinha/GerenciadorRinhas.estrear`; tela `TelaConvite` | `estreia.json`, `idiomas/festa.json` | Estreia |
 | Poleiro | `casa/Poleiro*`, `casa/Moradores` | `poleiro.json`, `idiomas/poleiro.json` | Poleiro |
 | Balaio da manhã | `casa/Balaio`, `casa/BalaioRegras`; dica em `client/tela/BalaioDica` | `balaio.json`, `idiomas/balaio.json` | Balaio |
+| Canto da manhã em fila | `spawn/FilaDeCantos` (o som em `entidade/Vozes.cantarPara`) | `canto_da_manha.json` | FilaDeCantos |
+| Saudade do dono: 1 dia longe, vem um; 3, três; 7, o poleiro inteiro | `casa/Saudade`, `casa/UltimaVez` | `saudade.json`, `idiomas/saudade.json` | Saudade |
 | Galeto no braço e montaria | `casa/Colo*`, `casa/Montaria` | `colo_e_montaria.json`, `idiomas/colo.json` | Colo, Montaria |
 | Compadres | `lacos/Compadres` | `lacos.json`, `idiomas/lacos.json` | Compadres |
 | De volta ao mato | `lacos/Mato`, `lacos/Redutos` | `lacos.json`, `idiomas/lacos.json` | Mato |

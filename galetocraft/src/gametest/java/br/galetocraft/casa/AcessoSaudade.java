@@ -1,0 +1,37 @@
+package br.galetocraft.casa;
+
+import br.galetocraft.entidade.GaloEntity;
+import com.mojang.serialization.JsonOps;
+import net.minecraft.server.level.ServerPlayer;
+
+/** Abre às cenas de teste a conta de quanto tempo o dono passou longe. */
+public final class AcessoSaudade {
+	private static final long UM_DIA = 86_400_000L;
+
+	private AcessoSaudade() {}
+
+	/** Ele esteve perto do poleiro pela última vez há tantos dias de verdade e tantos do jogo. */
+	public static void longe(ServerPlayer p, int deVerdade, int doJogo) {
+		p.setAttached(Saudade.TIPO, new UltimaVez(p.level().getDayTime() - doJogo * 24000L, p.level().getGameTime() - doJogo * 24000L,
+				System.currentTimeMillis() - deVerdade * UM_DIA, 0));
+	}
+
+	/** Nunca esteve perto (mundo antigo). */
+	public static void nunca(ServerPlayer p) {
+		p.removeAttached(Saudade.TIPO);
+	}
+
+	/** Dias de festa que ainda se deve a ele (−1 = nada anotado). */
+	public static int devidos(ServerPlayer p) {
+		return p.getAttached(Saudade.TIPO) == null ? -1 : p.getAttached(Saudade.TIPO).devidos();
+	}
+
+	public static String texto(ServerPlayer p) {
+		return p.getAttached(Saudade.TIPO) == null ? "nada" : UltimaVez.CODEC.encodeStart(JsonOps.INSTANCE, p.getAttached(Saudade.TIPO)).getOrThrow().toString();
+	}
+
+	/** Está numa festa (ou numa dança) agora? */
+	public static boolean naFesta(PoleiroMemoria poleiro, GaloEntity g) {
+		return poleiro.vida.emprestado(g);
+	}
+}

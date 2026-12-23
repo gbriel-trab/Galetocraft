@@ -630,6 +630,19 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		return clipes().ticks(clipe);
 	}
 
+	/** Para e canta virado para esta pessoa, sem a voz: quem chama cuida do som (o canto da manhã, {@code spawn.FilaDeCantos}). */
+	public void abrirOBico(Player para) {
+		getNavigation().stop();
+		if (para != null)
+			getLookControl().setLookAt(para);
+		acionar(clipes().tem(CANTO) ? CANTO : CANTAR, 1);
+	}
+
+	/** Não canta à toa por pelo menos estes ticks: está esperando a vez. */
+	public void calar(int ticks) {
+		this.ambientSoundTime = Math.min(this.ambientSoundTime, -ticks);
+	}
+
 	@Override
 	public void tick() {
 		super.tick();

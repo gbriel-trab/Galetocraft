@@ -25,6 +25,7 @@ import br.galetocraft.registro.BlocoDoTerreiro;
 import br.galetocraft.registro.ModSons;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.rinha.ParticulasRinha;
+import br.galetocraft.spawn.FilaDeCantos;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -49,7 +50,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
  * <li><b>fim da tarde</b>: os que cabem numa vara vêm para a frente do poleiro, dois ou três se encaram e estufam o peito, um
  * ganha, pula para o topo e canta; os outros se ajeitam embaixo, e quem é grande demais encosta no chão;</li>
  * <li><b>noite</b>: dormem cada um no seu lugar;</li>
- * <li><b>amanhecer</b>: o do topo canta e todos descem.</li>
+ * <li><b>amanhecer</b>: todos descem, e o do topo por último, depois de cantar.</li>
  * </ol>
  * Quando há uma Rinha por perto, quem está no lugar da arena sai dela.
  */
@@ -94,11 +95,13 @@ final class PoleiroVida {
 	/** Quem disputa ou pousa nas varas hoje, do vencedor para baixo, e a vara de cada um. */
 	private List<UUID> naVara = List.of();
 	private List<Integer> varas = List.of();
+	private final Saudade saudade;
 	private final List<Folia> folias;
 
 	PoleiroVida(PoleiroMemoria casa) {
 		this.casa = casa;
-		this.folias = List.of(new Saudade(casa), new Danca(casa));
+		this.saudade = new Saudade(casa);
+		this.folias = List.of(saudade, new Danca(casa));
 	}
 
 	private static final class Morador {
@@ -197,6 +200,7 @@ final class PoleiroVida {
 	void tick(ServerLevel mundo) {
 		final long agora = mundo.getGameTime();
 		if ((agora + casa.getBlockPos().hashCode()) % 10 == 0) {
+			saudade.anotar(mundo);
 			final double longe = comGente ? PoleiroRegras.N.somem() : PoleiroRegras.N.aparecem();
 			final boolean tem = !casa.retratos().isEmpty() || !moradores.isEmpty();
 			if (!tem || mundo.players().stream().noneMatch(p -> p.position().closerThan(centro(), longe))) {
@@ -526,20 +530,18 @@ final class PoleiroVida {
 		cena(Cena.DORMINDO, agora);
 	}
 
-	/** De manhã: abrem os olhos, o do topo canta, e um a um voltam para o chão. */
+	/** De manhã: abrem os olhos e um a um voltam para o chão. O do topo fica: é o último da fila de cantos ({@link FilaDeCantos}). */
 	private void descer(ServerLevel mundo, long t, long agora) {
 		int i = 0;
 		boolean alguem = false;
 		for (Morador m : moradores.values()) {
 			if (m.corpo == null)
 				continue;
-			final boolean noTopo = m.passo == Passo.POUSADO && m.vara == PoleiroRegras.VARAS - 1;
+			final boolean noTopo = m.passo == Passo.POUSADO && !naVara.isEmpty() && m.id.equals(naVara.getFirst());
 			final int vez = noTopo ? 0 : 10 + 9 * i++;
 			if (t >= vez && (m.dorme > 0 || m.corpo.isDormindo()))
 				acordar(m);
-			if (t == 24 && noTopo)
-				m.corpo.cantar();
-			if (m.passo == Passo.POUSADO && t >= (noTopo ? 90 : vez + 40)) {
+			if (m.passo == Passo.POUSADO && (noTopo ? !FilaDeCantos.segura(m.corpo, t) && t >= 90 : t >= vez + 40)) {
 				final Vec3 frente = Vec3.atLowerCornerOf(frente().getUnitVec3i());
 				final Vec3 chao = lugarNoChao(mundo, centro().add(frente.scale(1.2)), 0.8, 5, m.corpo.getBbWidth(), m.corpo.getBbHeight(), (int) giroDaFrente(), m);
 				pular(mundo, m, chao == null ? centro().add(frente.scale(1.2)) : chao, -1, agora);
@@ -549,7 +551,7 @@ final class PoleiroVida {
 			}
 			alguem |= m.passo != Passo.SOLTO;
 		}
-		if (!alguem || t > 400) {
+		if (!alguem || t > 900) {
 			for (Morador m : moradores.values())
 				if (m.corpo != null && m.passo == Passo.POUSADO)
 					sumir(m, true); // sem chão para descer: volta de outro lugar
@@ -724,9 +726,9 @@ final class PoleiroVida {
 		return volta == null || !volta.canReach();
 	}
 
-	/** Eles não se empurram: quem ficou dentro do outro dá um passinho para o lado. */
+	/** Eles não se empurram: quem ficou dentro do outro dá um passinho para o lado (quem está numa {@link Folia} não sai do lugar dela). */
 	private void separar() {
-		final List<Morador> l = moradores.values().stream().filter(m -> m.corpo != null && (m.passo == Passo.SOLTO || m.passo == Passo.ASSISTINDO)).toList();
+		final List<Morador> l = moradores.values().stream().filter(m -> m.corpo != null && (m.passo == Passo.SOLTO || m.passo == Passo.ASSISTINDO || m.passo == Passo.EMPRESTADO)).toList();
 		for (int i = 0; i < l.size(); i++)
 			for (int j = i + 1; j < l.size(); j++) {
 				final GaloEntity a = l.get(i).corpo, b = l.get(j).corpo;
@@ -734,8 +736,10 @@ final class PoleiroVida {
 				if (Math.abs(a.getY() - b.getY()) > 1.5 || d.length() > (a.getBbWidth() + b.getBbWidth()) * 0.6)
 					continue;
 				final Vec3 passo = (d.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : d.normalize()).scale(0.12);
-				a.push(passo.x, 0, passo.z);
-				b.push(-passo.x, 0, -passo.z);
+				if (l.get(i).passo != Passo.EMPRESTADO)
+					a.push(passo.x, 0, passo.z);
+				if (l.get(j).passo != Passo.EMPRESTADO)
+					b.push(-passo.x, 0, -passo.z);
 			}
 	}
 

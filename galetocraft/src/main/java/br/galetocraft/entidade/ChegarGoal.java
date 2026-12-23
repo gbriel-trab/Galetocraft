@@ -3,6 +3,7 @@ package br.galetocraft.entidade;
 import java.util.EnumSet;
 
 import br.galetocraft.mundo.CantoRaro;
+import br.galetocraft.spawn.FilaDeCantos;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
@@ -14,7 +15,7 @@ import net.minecraft.world.phys.Vec3;
 final class ChegarGoal extends Goal {
 	/**
 	 * @param rumo     para onde anda (null = fica por ali)
-	 * @param cantando canta assim que chega
+	 * @param cantando canta assim que chega (de manhã, quando chega a vez dele na {@link FilaDeCantos})
 	 */
 	record Chegada(Vec3 rumo, boolean cantando) {}
 
@@ -64,7 +65,7 @@ final class ChegarGoal extends Goal {
 		if (chegada == null)
 			return; // mandaram sossegar neste mesmo tique
 		this.ticks++;
-		if (this.ticks == RESPIRO && chegada.cantando())
+		if (this.ticks == RESPIRO && chegada.cantando() && !FilaDeCantos.espera(this.galo))
 			cantar();
 		if (this.ticks <= RESPIRO || this.galo.ocupado())
 			return;
