@@ -63,9 +63,13 @@ public final class FilaDeCantos {
 
 	// ---------------------------------------------------------------- as contas
 
-	/** Quantos ticks entre um canto e o outro, para tantos cantores. */
-	static int passo(int cantores) {
-		return Math.clamp(N.dura() / Math.max(1, cantores), N.menor(), N.maior());
+	/**
+	 * Quantos ticks até o canto seguinte, se ainda faltam tantos cantores.
+	 *
+	 * @param correram ticks desde o primeiro canto: quem entra no meio (uma visita que demorou) aperta o passo, não estica a manhã
+	 */
+	static int passo(int correram, int faltam) {
+		return Math.clamp((N.dura() - correram) / Math.max(1, faltam), N.menor(), N.maior());
 	}
 
 	/** A que altura se ouve quem canta a esta distância, de 0 a 1: ao longe é mais baixo, mas ainda se ouve. */
@@ -120,7 +124,7 @@ public final class FilaDeCantos {
 		/** Quem ainda vai cantar. Antes de começar, só as visitas que já chegaram. */
 		final Set<GaloEntity> esperam = new LinkedHashSet<>();
 		boolean comecou;
-		int proximo, passo;
+		int proximo, primeiro;
 
 		Roda(ServerLevel mundo, List<ServerPlayer> amigos, int agora) {
 			this.mundo = mundo;
@@ -141,7 +145,7 @@ public final class FilaDeCantos {
 			if (ouvem.isEmpty())
 				return true;
 			if (!comecou)
-				comecar(ouvem);
+				comecar(ouvem, agora);
 			esperam.removeIf(g -> !serve(g));
 			// quem ainda dorme (o morador que não abriu os olhos) deixa passar a frente
 			final GaloEntity vez = esperam.stream().filter(g -> !g.isDormindo())
@@ -151,12 +155,13 @@ public final class FilaDeCantos {
 			esperam.remove(vez);
 			cantar(vez, ouvem);
 			NO_ALTO.computeIfPresent(vez, (g, antes) -> agora);
-			proximo = agora + passo + mundo.getRandom().nextInt(7) - 3;
+			proximo = agora + passo(agora - primeiro, esperam.size()) + mundo.getRandom().nextInt(7) - 3;
 			return esperam.isEmpty();
 		}
 
-		private void comecar(List<ServerPlayer> ouvem) {
+		private void comecar(List<ServerPlayer> ouvem, int agora) {
 			comecou = true;
+			primeiro = agora;
 			final List<GaloEntity> outros = new ArrayList<>();
 			for (GaloEntity g : porAli(mundo, ouvem))
 				if (roda(g) == this && serve(g) && !esperam.contains(g))
@@ -165,7 +170,6 @@ public final class FilaDeCantos {
 			outros.sort(Comparator.comparingDouble(g -> -longe(g, ouvem)));
 			espalhados(outros.stream().map(GaloEntity::position).toList(), esperam.stream().map(GaloEntity::position).toList(), N.cantores() - esperam.size())
 					.forEach(i -> esperam.add(outros.get(i)));
-			passo = passo(esperam.size());
 		}
 	}
 
@@ -190,7 +194,7 @@ public final class FilaDeCantos {
 	}
 
 	/** Este jogador ainda está ouvindo a fila de hoje (ou esperando por ela)? */
-	static boolean temFila(ServerPlayer p) {
+	public static boolean temFila(ServerPlayer p) {
 		return RODAS.stream().anyMatch(r -> r.mundo == p.level() && r.amigos.contains(p.getUUID()));
 	}
 

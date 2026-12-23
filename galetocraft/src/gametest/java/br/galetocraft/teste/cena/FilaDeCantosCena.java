@@ -14,6 +14,7 @@ import br.galetocraft.mestre.Plumas;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.spawn.AcessoFila;
 import br.galetocraft.spawn.AcessoVisitas;
+import br.galetocraft.spawn.FilaDeCantos;
 import br.galetocraft.spawn.Visitas;
 import br.galetocraft.teste.Ouvido;
 import net.minecraft.core.BlockPos;
@@ -108,9 +109,10 @@ public final class FilaDeCantosCena implements CenaNoJogo {
 		return l;
 	}
 
-	/** Todo canto que o jogador ouviu, também os à toa. */
+	/** Todo canto que o jogador ouviu do primeiro da fila em diante, também os à toa (que saem um pouco fora do tom). */
 	private static long vozes() {
-		return Ouvido.SONS.stream().filter(s -> s.nome().equals("voz.canto")).count();
+		final long comeca = Ouvido.SONS.stream().filter(s -> s.nome().equals("voz.canto") && s.tom() == Vozes.tom("frankoco")).findFirst().map(Ouvido.Som::quando).orElse(0L);
+		return Ouvido.SONS.stream().filter(s -> s.nome().equals("voz.canto") && s.quando() >= comeca - 40).count();
 	}
 
 	private static List<String> quem(List<Canto> l) {
@@ -294,9 +296,11 @@ public final class FilaDeCantosCena implements CenaNoJogo {
 		por("frankoco", -50, 0);
 		por("cocorrego", 0, 40);
 		madrugada();
-		palco.comando("gamerule spawn_mobs true");
 		Ouvido.SONS.clear();
 		palco.comando("gamerule advance_time true");
+		// só depois da virada: antes dela, os cantores da noite que acabou de passar ainda viriam
+		palco.esperarAte(90, () -> palco.noServidor(p -> FilaDeCantos.temFila(p)));
+		palco.comando("gamerule spawn_mobs true");
 		palco.esperarAte(200, () -> cantos().size() >= 3);
 		palco.fazerNoServidor(p -> Palco.galetos(p).stream().filter(g -> g.getTags().contains(Visitas.MARCA)).findFirst()
 				.ifPresent(g -> palco.log("visita: " + g.especie() + " a " + (int) g.distanceTo(p) + " esperando a vez")));
@@ -316,6 +320,7 @@ public final class FilaDeCantosCena implements CenaNoJogo {
 		Relogio.comandos(palco, "time set 14000", "setblock 3 -60 1 red_bed[part=foot,facing=south]", "setblock 3 -60 2 red_bed[part=head,facing=south]");
 		palco.conferir(palco.esperarAte(500, this::osTresDormem), "os três dormem: " + cena());
 		por("frankoco", -40, 0);
+		palco.comando("give @p galetocraft:pena_captura"); // sem Pena, um galeto viria trazê-la, cantando, ao pé da cama
 		palco.comando("tp @p 2.5 -60 0.5 0 0");
 		palco.esperar(5);
 		Ouvido.SONS.clear();
