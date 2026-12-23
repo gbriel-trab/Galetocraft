@@ -14,6 +14,7 @@ import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.mestre.Plumas;
 import br.galetocraft.rinha.EventosRinha;
 import br.galetocraft.rinha.GerenciadorRinhas;
+import br.galetocraft.spawn.FilaDeCantos;
 import br.galetocraft.teste.Ouvido;
 import br.galetocraft.teste.Rede;
 import net.minecraft.client.CameraType;
@@ -41,6 +42,8 @@ public final class SaudadeCena implements CenaNoJogo {
 		palco.comando("time set noon");
 		palco.comando("tp @p 0.5 -60 4.5 0 0");
 		palco.esperar(5);
+		// a cena de antes pode ter acabado ao amanhecer: a festa espera a fila de cantos, e aqui ela já tem de ter passado
+		palco.conferir(palco.esperarAte(800, () -> palco.noServidor(p -> !FilaDeCantos.temFila(p))), "ninguém mais canta em fila");
 		palco.conferir(palco.noServidor(p -> {
 			p.setAttached(Plumas.TIPO, Plumas.MESTRES);
 			AcessoSaudade.nunca(p);
