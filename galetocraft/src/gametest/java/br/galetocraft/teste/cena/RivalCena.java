@@ -75,8 +75,9 @@ public final class RivalCena implements CenaNoJogo {
 		palco.conferirIgual(31, nivel(id), "o rival subiu um nível");
 		palco.conferir(palco.noServidor(p -> {
 			final GaloEntity g = g(p, id);
+			// qual apelido depende de quantos rivais as cenas de antes já criaram neste mundo
 			return Rivais.ehRival(g, p) && g.hasCustomName() && g.isCustomNameVisible() && g.isPersistenceRequired() && g.hasHome()
-					&& (g.getCustomName().getString().contains("Topetud") || g.getCustomName().getString().contains("Cocky"));
+					&& Rivais.apelidoDe(g).startsWith("#") && g.getCustomName().getString().matches("Taturico(, [oa] | the )\\p{Lu}.*");
 		}), "tem nome à vista, não some sozinho e tem um lugar: " + palco.noServidor(p -> g(p, id).getCustomName().getString()));
 		palco.foto("1_nasceu");
 		RinhaNoPalco.mirar(palco, id, 4);
@@ -194,6 +195,7 @@ public final class RivalCena implements CenaNoJogo {
 				"com outro apelido: " + palco.noServidor(p -> g(p, outro).getCustomName().getString()));
 
 		// a Pena pega na primeira (a chance normal é de uns poucos por cento)
+		final String apelido = palco.noServidor(p -> Rivais.apelidoDe(g(p, id)));
 		palco.fazerNoServidor(p -> {
 			g(p, id).individuo().definirNivel(100);
 			p.setAttached(PenaDoJogador.TIPO, 0L);
@@ -206,7 +208,7 @@ public final class RivalCena implements CenaNoJogo {
 		palco.foto("4_capturado");
 		palco.conferir(palco.noServidor(p -> g(p, id) == null), "a Pena pegou na primeira");
 		final EquipeTreinador.Guardado novo = palco.noServidor(p -> EquipeTreinador.de(p).equipe().stream().filter(x -> x.especie().equals("taturico")).findFirst().orElse(null));
-		palco.conferir(novo != null && novo.memoria().apelido().equals("#topetudo") && novo.memoria().nomeOferecido() && novo.memoria().dia() >= 0,
+		palco.conferir(novo != null && apelido.startsWith("#") && novo.memoria().apelido().equals(apelido) && novo.memoria().nomeOferecido() && novo.memoria().dia() >= 0,
 				"veio com o apelido de rival: " + (novo == null ? "ninguém" : novo.memoria()));
 		palco.conferirIgual(Papel.RIVAL, papel(outro), "o outro rival continua à espera");
 		palco.comando("kill @e[type=galetocraft:vagalo]");

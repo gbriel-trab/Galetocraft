@@ -92,7 +92,7 @@ public final class CadernetaCena implements CenaNoJogo {
 		palco.comando("advancement revoke @p everything");
 		palco.fazerNoServidor(p -> p.setAttached(Torcida.TIPO, Torcida.PONTA));
 		palco.bando("pirococo:60");
-		palco.conferir(LutaDeTeste.contraIndomado(palco, "esporoco:60"), "uma Rinha de Fogo contra Planta");
+		palco.conferir(LutaDeTeste.contraIndomado(palco, "esporoco:90"), "uma Rinha de Fogo contra Planta");
 		LutaDeTeste.acelerar(palco, true);
 		final java.util.Set<Integer> usados = new java.util.HashSet<>();
 		for (int rodada = 0; rodada < 6 && LutaDeTeste.suaVez(palco); rodada++) {
@@ -101,12 +101,13 @@ public final class CadernetaCena implements CenaNoJogo {
 			palco.fazerNoCliente(mc -> {
 				final TelaRinha t = (TelaRinha) mc.screen;
 				final var golpes = t.estado().getAsJsonArray("golpes");
-				int qual = 0, maior = -1;
+				int qual = 0, menor = Integer.MAX_VALUE; // do mais fraco ao mais forte: o indomado precisa chegar de pé ao quarto golpe
 				for (int i = 0; i < golpes.size(); i++) {
 					final var g = golpes.get(i).getAsJsonObject();
-					if (g.get("energia").getAsInt() > 0 && !usados.contains(i) && g.get("poder").getAsInt() > maior) {
+					final int poder = g.get("poder").getAsInt();
+					if (g.get("energia").getAsInt() > 0 && !usados.contains(i) && (!primeira || poder > 0) && poder < menor) {
 						qual = i;
-						maior = g.get("poder").getAsInt();
+						menor = poder;
 					}
 				}
 				usados.add(qual);
