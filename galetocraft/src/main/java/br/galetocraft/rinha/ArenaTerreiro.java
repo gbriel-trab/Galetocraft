@@ -237,8 +237,8 @@ final class ArenaTerreiro {
 	private static final double DESENHO = 0.66, DESENHO_CAI = 0.2, PLACA_CAI = DESENHO_CAI + DESENHO + 0.08;
 	/** O desenho se afasta um dedo do pano embaixo: virado um pouco para cima, pega a luz do céu e a cor sai clara, como no leque. */
 	private static final double DEITA = 14;
-	/** A tábua do nome fica à frente do pano, de lado para o meio da roda, como a cerca atrás dela. */
-	private static final double PLACA_FRENTE = 0.5, LETRA = 0.025, MOLDURA = 0.035;
+	/** A tábua do nome fica à frente do pano, acompanhando a cerca atrás dela. */
+	private static final double PLACA_FRENTE = 0.5, FOLGA_DA_CERCA = 0.3, LETRA = 0.025, MOLDURA = 0.035;
 	/** O pano escolhido e a tábua pegam a luz da lanterna: de noite ainda se vê de que cor são. */
 	private static final String LUZ = "brightness:{sky:15,block:9},";
 
@@ -268,7 +268,7 @@ final class ArenaTerreiro {
 			// primeiro as plumas; entre dois lugares bons para elas, o que mostra o pano e o nome; e então o mais perto do canto
 			final double v = Math.round(20 * aparece(olho, jogador.getYRot(), pontosDoLeque(p.add(0, alto, 0), tamanhoDoLeque(olho, p)), naFrente))
 					+ 0.5 * aparece(olho, jogador.getYRot(), pontosDaFaixa(p.add(0, topo - DESENHO_CAI - DESENHO, 0), direita, DESENHO), naFrente)
-					+ (nome.isEmpty() ? 0 : 0.4 * aparece(olho, jogador.getYRot(), pontosDaFaixa(p.add(0, topo - PLACA_CAI - 0.45, 0), aoLongo(p), larguraDaPlaca(nome, letra(olho, p))), naFrente))
+					+ (nome.isEmpty() ? 0 : 0.4 * aparece(olho, jogador.getYRot(), pontosDaFaixa(p.add(0, topo - PLACA_CAI - 0.45, 0), ladoDaPlaca(p, larguraDaPlaca(nome, letra(olho, p))), larguraDaPlaca(nome, letra(olho, p))), naFrente))
 					- Math.abs(g - 40) * 0.002;
 			if (v > melhor) {
 				melhor = v;
@@ -329,9 +329,10 @@ final class ArenaTerreiro {
 
 	/** O nome do terreiro numa tábua pregada à frente do mastro, com o alto nesta altura, acompanhando a cerca. */
 	private void placa(String nome, Vec3 noMastro, double letra) {
-		final Vec3 fora = noMastro.subtract(centro).multiply(1, 0, 1).normalize(), ladoDela = aoLongo(noMastro);
-		final double larg = larguraDaPlaca(nome, letra), alta = 11 * LETRA * letra, yaw = Math.atan2(-ladoDela.z, ladoDela.x), meiaVolta = Math.atan2(-fora.x, -fora.z) / 2;
-		final Vec3 p = noMastro.subtract(fora.scale(PLACA_FRENTE)).add(0, -alta, 0), t = p.subtract(fora.scale(0.045));
+		final double larg = larguraDaPlaca(nome, letra), alta = 11 * LETRA * letra;
+		final Vec3 ladoDela = ladoDaPlaca(noMastro, larg), costas = new Vec3(ladoDela.z, 0, -ladoDela.x);
+		final double yaw = Math.atan2(-ladoDela.z, ladoDela.x), meiaVolta = Math.atan2(-costas.x, -costas.z) / 2;
+		final Vec3 p = noMastro.subtract(paraFora(noMastro).scale(PLACA_FRENTE)).add(0, -alta, 0), t = p.subtract(costas.scale(0.045));
 		luz = LUZ;
 		bloco("gold_block", "", p.x, p.y - MOLDURA, p.z, larg + 2 * MOLDURA, alta + 2 * MOLDURA, 0.03, yaw, 0, true);
 		bloco("dark_oak_planks", "", p.x, p.y, p.z, larg, alta, 0.05, yaw, 0, true);
@@ -347,10 +348,17 @@ final class ArenaTerreiro {
 	/** Marcas do desenho e do nome, para achar a peça (as cenas de teste olham por elas). */
 	static final String MARCA_FIGURA = "galetocraft_estandarte_desenho", MARCA_NOME = "galetocraft_estandarte_nome";
 
-	/** Para a direita de quem está no meio da roda e olha para este ponto da cerca. */
-	private Vec3 aoLongo(Vec3 p) {
-		final Vec3 fora = p.subtract(centro).multiply(1, 0, 1).normalize();
-		return new Vec3(-fora.z, 0, fora.x);
+	private Vec3 paraFora(Vec3 p) {
+		return p.subtract(centro).multiply(1, 0, 1).normalize();
+	}
+
+	/** Para que lado a tábua do nome se estende: acompanha a cerca, virada para a câmera o quanto dá sem a ponta entrar nela. */
+	private Vec3 ladoDaPlaca(Vec3 noMastro, double larg) {
+		final Vec3 fora = paraFora(noMastro), aoLongo = new Vec3(-fora.z, 0, fora.x);
+		final double r = noMastro.subtract(centro).horizontalDistance() - PLACA_FRENTE, meia = larg / 2 + MOLDURA, livre = raioCerca - FOLGA_DA_CERCA;
+		final double cabe = Math.asin(Math.max(0, Math.min(1, (livre * livre - r * r - meia * meia) / (2 * r * meia))));
+		final double falta = Math.atan2(aoLongo.z * direita.x - aoLongo.x * direita.z, aoLongo.dot(direita)); // o giro até ficar de frente para a câmera
+		return aoLongo.yRot((float) Math.max(-cabe, Math.min(cabe, falta)));
 	}
 
 	/** O tamanho da letra do nome: quanto mais longe da câmera, maior, para se ler do mesmo jeito. */
