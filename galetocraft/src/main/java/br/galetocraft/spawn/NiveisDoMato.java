@@ -12,6 +12,7 @@ import com.google.gson.JsonParser;
 
 import br.galetocraft.dados.Especie;
 import br.galetocraft.dados.Regras;
+import br.galetocraft.entidade.Papel;
 import net.minecraft.util.RandomSource;
 
 /**
@@ -59,12 +60,18 @@ public final class NiveisDoMato {
 
 	/** O nível do rival depois de vencer: um a mais, até o teto do mato. Quem já está acima dele (mundo antigo) não desce. */
 	public static int depoisDeVencer(Especie especie, int nivel) {
-		return lenda(especie) ? noMundo(especie, nivel) : Math.max(nivel, Math.min(TETO, nivel + 1));
+		return lenda(especie) ? Math.max(nivel, LENDA) : Math.max(nivel, Math.min(TETO, nivel + 1));
 	}
 
-	/** O nível de um galeto do mato lido do mundo salvo: a Lenda de uma versão antiga sobe para o nível de agora. */
-	public static int noMundo(Especie especie, int nivel) {
-		return lenda(especie) ? Math.max(nivel, LENDA) : nivel;
+	/**
+	 * O nível de um galeto lido do mundo salvo, talvez por uma versão em que o mato acompanhava o Bando: a Lenda sobe para o
+	 * nível de agora, e quem anda solto acima do teto desce até ele. O rival já lutou com alguém, e quem está de partida pode
+	 * ter sido solto pelo dono: esses ficam como estão.
+	 */
+	public static int noMundo(Especie especie, int nivel, Papel papel) {
+		if (lenda(especie))
+			return Math.max(nivel, LENDA);
+		return papel == Papel.MATO || papel == Papel.REDUTO ? Math.min(nivel, TETO) : nivel;
 	}
 
 	private static boolean lenda(Especie especie) {

@@ -92,9 +92,10 @@ public final class NiveisCena implements CenaNoJogo {
 		palco.comando("summon galetocraft:quetzalcoco 0.5 -60 8.5");
 		palco.comando("summon galetocraft:quetzalcoco 6.5 -60 8.5 {galeto:{nivel:70}}");
 		palco.comando("summon galetocraft:taturico 10.5 -60 8.5 {galeto:{nivel:70}}");
+		palco.comando("summon galetocraft:taturico 14.5 -60 8.5 {galeto:{nivel:63},papel:DESPEDIDA}");
 		palco.esperar(3);
-		palco.conferirIgual(List.of(80, 80, 70), palco.noServidor(p -> Palco.galetos(p).stream().sorted(java.util.Comparator.comparingDouble(Entity::getX)).map(g -> g.individuo().nivel()).toList()),
-				"a Lenda nasce no 80, a de um mundo antigo sobe do 70 para o 80 e o resto do mundo antigo fica como estava");
+		palco.conferirIgual(List.of(80, 80, 50, 63), palco.noServidor(p -> Palco.galetos(p).stream().sorted(java.util.Comparator.comparingDouble(Entity::getX)).map(g -> g.individuo().nivel()).toList()),
+				"a Lenda nasce no 80, a de um mundo antigo sobe do 70 para o 80, quem anda solto cabe no teto e quem está de partida fica como estava");
 		palco.semNinguem();
 	}
 
