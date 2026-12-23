@@ -68,6 +68,11 @@ public record NoiteLugar(BlockPos centro, float giro, int chaoDasCadeiras, int c
 		return meio().add(rumo((i - 3) * PASSO_RODA).scale(2.7));
 	}
 
+	/** Um passo à frente da cadeira: onde cada um fica na festa. */
+	public Vec3 emPe(int i) {
+		return meio().add(rumo((i - 3) * PASSO_RODA).scale(3.6));
+	}
+
 	/** Os dois lampiões, nas pontas da meia-lua. */
 	public Vec3 lampiao(boolean direita, boolean noPalanque) {
 		return meio().add(rumo((noPalanque ? 71 : 102) * (direita ? 1 : -1)).scale(noPalanque ? RAIO_PALANQUE : RAIO_RODA));

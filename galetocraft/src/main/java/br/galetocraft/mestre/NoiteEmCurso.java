@@ -310,8 +310,11 @@ final class NoiteEmCurso {
 	}
 
 	private void levantar(MestreEntity m, int i) {
+		levantar(m, lugar.diante(i));
+	}
+
+	private static void levantar(MestreEntity m, Vec3 d) {
 		m.sentar(false);
-		final Vec3 d = lugar.diante(i);
 		m.getNavigation().moveTo(d.x, d.y, d.z, 0.7);
 	}
 
@@ -474,14 +477,16 @@ final class NoiteEmCurso {
 
 	private boolean festejar() {
 		if (t == 1) {
-			for (MestreEntity m : mestres) {
-				m.sentar(false);
-				m.acenar(true);
+			for (int i = 0; i < mestres.size(); i++) {
+				levantar(mestres.get(i), lugar.emPe(i));
+				mestres.get(i).acenar(true);
 			}
 			falar(mestres.get(TERREIRO), FALA, "noite.venceu", jogador.getName());
 			som(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, jogador.position(), 1, 1);
 			Caderneta.marcar(jogador, Caderneta.Meta.NOITE);
 		}
+		if (t % 10 == 0)
+			mestres.forEach(m -> m.getLookControl().setLookAt(jogador));
 		if (t % 8 == 2 && t < FESTA_ACABA - 40)
 			foguete();
 		if (t % 12 == 0 && t < FESTA_ACABA - 60) {
