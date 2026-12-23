@@ -70,8 +70,8 @@ public final class ArrastaPeCena implements CenaNoJogo {
 		if (parte("folha"))
 			folha();
 		if (SO.contains("fita")) { // os quadros da tira para mostrar ao dono: só quando pedem
-			fita("taturico", "axococo", 2.7);
-			fita("cabacoco", "pirococo", 4.2);
+			fita("taturico", "axococo", 1.9);
+			fita("cabacoco", "pirococo", 3.4);
 		}
 		palco.comando("time set noon");
 		palco.fazerNoCliente(mc -> mc.options.hideGui = false);
