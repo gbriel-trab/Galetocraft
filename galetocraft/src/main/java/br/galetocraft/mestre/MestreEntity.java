@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 
 import br.galetocraft.dados.Aprendizado;
@@ -16,6 +17,7 @@ import br.galetocraft.texto.Textos;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -64,10 +66,12 @@ public class MestreEntity extends PathfinderMob {
 	/** Lado do banco (0 a 3) e, daí para cima, as peças que couberam. */
 	private static final EntityDataAccessor<Integer> CAMPO = SynchedEntityData.defineId(MestreEntity.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Byte> ESTADO = SynchedEntityData.defineId(MestreEntity.class, EntityDataSerializers.BYTE);
+	/** O que ele está dizendo na cadeira ({@link Prosa}); vazio = calado. */
+	private static final EntityDataAccessor<String> FALA = SynchedEntityData.defineId(MestreEntity.class, EntityDataSerializers.STRING);
 	private static final int SENTADO = 1, APAGADA = 2, RECOLHIDO = 4, TOCANDO = 8, ACENANDO = 16;
 
 	/** Quanto dura o toque do berrante na chegada, e o adeus antes de pegar a estrada (com e sem acampamento). */
-	private static final int TICKS_BERRANTE = 90, TICKS_ADEUS = 60, TICKS_ADEUS_CONVIDADO = 25;
+	private static final int TICKS_BERRANTE = 90, TICKS_BERRANTE_BAIXINHO = 55, TICKS_FALA = 80, TICKS_ADEUS = 60, TICKS_ADEUS_CONVIDADO = 25;
 	/** Some, no mais tardar, depois de andar este tanto. */
 	private static final int TICKS_ESTRADA = 200;
 	/** Daqui em diante ninguém está mais falando com ele. */
@@ -81,7 +85,9 @@ public class MestreEntity extends PathfinderMob {
 	private long chegada = -1;
 	private boolean convidado;
 	private Consumer<ServerPlayer> aoClicar;
-	private int tocando, indo = -1;
+	private int tocando, falando, responder, indo = -1;
+	/** A cadeira em que ele veio sentar (ideia 22; nulo = não veio por cadeira nenhuma). */
+	private BlockPos cadeira;
 
 	public MestreEntity(EntityType<? extends MestreEntity> tipo, Level mundo) {
 		super(tipo, mundo);
@@ -103,6 +109,7 @@ public class MestreEntity extends PathfinderMob {
 		b.define(FOGUEIRA, Optional.empty());
 		b.define(CAMPO, 0);
 		b.define(ESTADO, (byte) 0);
+		b.define(FALA, "");
 	}
 
 	// ---------------------------------------------------------------- quem é
@@ -202,7 +209,11 @@ public class MestreEntity extends PathfinderMob {
 			noAssento(c);
 			sentar(true);
 		}
-		tocando = TICKS_BERRANTE;
+		tocar(TICKS_BERRANTE);
+	}
+
+	private void tocar(int ticks) {
+		tocando = ticks;
 		estado(TOCANDO, true);
 		setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.GOAT_HORN));
 		setDropChance(EquipmentSlot.MAINHAND, 0);
@@ -252,6 +263,56 @@ public class MestreEntity extends PathfinderMob {
 	/** O que acontece quando alguém clica neste Mestre, no lugar da conversa de sempre (nulo = a conversa). Não é salvo. */
 	public void aoClicar(Consumer<ServerPlayer> acao) {
 		aoClicar = acao;
+	}
+
+	// ---------------------------------------------------------------- na cadeira
+
+	/** Vem sentar nesta cadeira e fica até de manhã; o clique é da cadeira. Só para um convidado. */
+	void visitar(BlockPos onde, BiConsumer<ServerPlayer, MestreEntity> clique) {
+		cadeira = onde.immutable();
+		aoClicar = p -> clique.accept(p, this);
+	}
+
+	/** A cadeira em que ele veio sentar, ou nulo. */
+	public BlockPos cadeira() {
+		return cadeira;
+	}
+
+	/** O berrante da visita: curto, só para quem está em casa. */
+	void tocarBaixinho() {
+		tocar(TICKS_BERRANTE_BAIXINHO);
+	}
+
+	/** O que ele está dizendo agora, para o balão (nulo = calado). */
+	public Component fala() {
+		final String f = entityData.get(FALA);
+		return f.isEmpty() ? null : Prosa.texto(f);
+	}
+
+	void dizer(Prosa o) {
+		entityData.set(FALA, o.sortear(getRandom()));
+		falando = TICKS_FALA;
+	}
+
+	/** Levantar no lugar o deixaria com as pernas dentro do assento: dá um passo à frente, se houver onde pisar. */
+	private void sairDaCadeira() {
+		final Vec3 frente = Vec3.directionFromRotation(0, getYRot());
+		for (double passo : new double[] { 0.95, 0.7 }) {
+			final Vec3 d = frente.scale(passo);
+			if (level().noCollision(this, getBoundingBox().move(d.x, 0.05, d.z))) {
+				snapTo(getX() + d.x, getY(), getZ() + d.z, getYRot(), 0);
+				return;
+			}
+		}
+	}
+
+	/** Tiraram a cadeira, ou amanheceu: despede-se e vai. */
+	private void conferirCadeira(ServerLevel mundo, boolean ocupado) {
+		final boolean temCadeira = mundo.getBlockState(cadeira).getBlock() instanceof CadeiraBlock c && c.mestre.equals(slug());
+		if (ocupado || GerenciadorRinhas.emCenaCom(this) || temCadeira && Cadeiras.noite(mundo))
+			return;
+		dizer(Prosa.ADEUS);
+		irEmbora();
 	}
 
 	@Override
@@ -304,6 +365,8 @@ public class MestreEntity extends PathfinderMob {
 		if (tocando > 0)
 			guardarBerrante();
 		indo = 0;
+		if (cadeira != null && sentado())
+			sairDaCadeira();
 		sentar(false);
 		estado(ACENANDO, true);
 		if (fogoAceso()) {
@@ -331,6 +394,8 @@ public class MestreEntity extends PathfinderMob {
 			estado(RECOLHIDO, !alunos.isEmpty() || arenaEmCima());
 		else if (!anda)
 			discard(); // já se despediu e ficou longe de todo mundo: não há quem o veja partir
+		if (cadeira != null && indo < 0)
+			conferirCadeira(mundo, ocupado);
 		if (convidado || indo >= 0 || ocupado)
 			return;
 		final long agora = mundo.getGameTime();
@@ -355,6 +420,10 @@ public class MestreEntity extends PathfinderMob {
 		super.customServerAiStep(mundo);
 		if (tocando > 0 && --tocando == 0)
 			guardarBerrante();
+		if (falando > 0 && --falando == 0)
+			entityData.set(FALA, "");
+		if (responder > 0 && --responder == 0 && sentado())
+			dizer(Prosa.RESPOSTA);
 		final int adeus = campo() == null ? TICKS_ADEUS_CONVIDADO : TICKS_ADEUS;
 		if (indo >= 0 && indo < adeus && ++indo == adeus) {
 			estado(ACENANDO, false);
@@ -379,6 +448,7 @@ public class MestreEntity extends PathfinderMob {
 		goalSelector.addGoal(1, new SeguirViagemGoal(this, 0.9, TICKS_ESTRADA, this::naEstrada));
 		goalSelector.addGoal(2, new AssistirGoal());
 		goalSelector.addGoal(3, new AcamparGoal());
+		goalSelector.addGoal(3, new CadeiraGoal());
 		goalSelector.addGoal(4, new LookAtPlayerGoal(this, Player.class, 10.0f, 1.0f));
 		goalSelector.addGoal(5, new RandomLookAroundGoal(this));
 	}
@@ -561,6 +631,102 @@ public class MestreEntity extends PathfinderMob {
 				entityData.set(FOGUEIRA, Optional.empty());
 				sentar(false);
 			}
+		}
+	}
+
+	/** A visita: vem andando até a cadeira, senta, olha quem chega e puxa conversa, nem que seja com o ar. */
+	private final class CadeiraGoal extends Goal {
+		private static final int DEMORA = 200;
+		private boolean chegou;
+		private int resta, olhar, conversa;
+		private Entity atencao;
+
+		CadeiraGoal() {
+			setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP));
+		}
+
+		@Override
+		public boolean canUse() {
+			return cadeira != null && tocando == 0 && indo < 0 && alunos.isEmpty() && !GerenciadorRinhas.emCenaCom(MestreEntity.this)
+					&& level().getBlockEntity(cadeira) instanceof CadeiraMemoria;
+		}
+
+		@Override
+		public boolean requiresUpdateEveryTick() {
+			return true;
+		}
+
+		@Override
+		public void start() {
+			resta = DEMORA;
+			conversa = 60;
+		}
+
+		@Override
+		public void stop() {
+			sentar(false);
+			getNavigation().stop();
+		}
+
+		@Override
+		public void tick() {
+			if (!(level().getBlockEntity(cadeira) instanceof CadeiraMemoria c))
+				return;
+			final Vec3 pes = Cadeiras.aosPes(c);
+			if (sentado() && pes.distanceTo(position()) < 0.3) {
+				prosear();
+				return;
+			}
+			estado(SENTADO, false);
+			final boolean ocupada = AssentoEntity.em(level(), cadeira) != null;
+			if (pes.distanceTo(position()) < 1.6 || --resta <= 0) {
+				if (!ocupada)
+					sentarNela(c, pes);
+			} else if (getNavigation().isDone()) {
+				final BlockPos p = cadeira.relative(Cadeiras.frente(c));
+				// sem caminho até ela: não insiste, reaparece lá
+				if (!getNavigation().moveTo(p.getX() + 0.5, p.getY(), p.getZ() + 0.5, 0.8))
+					resta = Math.min(resta, 20);
+			}
+		}
+
+		private void sentarNela(CadeiraMemoria c, Vec3 pes) {
+			if (resta <= 0 && level() instanceof ServerLevel mundo)
+				mundo.sendParticles(ParticleTypes.POOF, getX(), getY() + 1, getZ(), 12, 0.3, 0.6, 0.3, 0.02);
+			resta = DEMORA;
+			getNavigation().stop();
+			snapTo(pes.x, pes.y, pes.z, Mth.wrapDegrees(Cadeiras.frente(c).toYRot()), 0);
+			yHeadRot = yBodyRot = getYRot();
+			sentar(true);
+			playSound(SoundEvents.ARMOR_EQUIP_LEATHER.value(), 0.6f, 0.9f);
+			if (!chegou)
+				dizer(Prosa.CHEGOU);
+			chegou = true;
+		}
+
+		/** De vez em quando solta uma frase; se há outro Mestre sentado por perto, ele responde. */
+		private void prosear() {
+			if (--olhar <= 0) {
+				olhar = 20;
+				final Player perto = level().getNearestPlayer(MestreEntity.this, 9);
+				atencao = perto != null ? perto : vizinho();
+			}
+			if (atencao != null)
+				getLookControl().setLookAt(atencao);
+			if (--conversa > 0 || !MestreEntity.this.conversa.isEmpty())
+				return;
+			conversa = 420 + getRandom().nextInt(500);
+			if (falando > 0 || level().getNearestPlayer(MestreEntity.this, 20) == null)
+				return;
+			dizer(Prosa.CONVERSA);
+			final MestreEntity outro = vizinho();
+			if (outro != null)
+				outro.responder = TICKS_FALA + 10;
+		}
+
+		private MestreEntity vizinho() {
+			final List<MestreEntity> l = level().getEntitiesOfClass(MestreEntity.class, getBoundingBox().inflate(7), m -> m != MestreEntity.this && m.cadeira != null && m.sentado());
+			return l.isEmpty() ? null : l.get(getRandom().nextInt(l.size()));
 		}
 	}
 

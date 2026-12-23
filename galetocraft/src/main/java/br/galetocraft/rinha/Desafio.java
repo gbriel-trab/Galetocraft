@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.function.Consumer;
 
 import br.galetocraft.captura.EquipeTreinador;
+import br.galetocraft.dados.Elemento;
 import br.galetocraft.dados.Golpe;
 import br.galetocraft.texto.Textos;
 import net.minecraft.world.entity.Entity;
@@ -52,6 +53,9 @@ public final class Desafio {
 	int nivelFixo;
 	boolean daXp = true, daTempera = true;
 	Comandante comandante = Comandante.MESTRE;
+	/** A regra da noite, igual para os dois lados (null = a Rinha de sempre), e o elemento dela, se ela pede um. */
+	Mote mote;
+	Elemento elementoDoMote;
 	/** O adversário no mundo (vai para trás do galeto dele) ou o lugar dele, se ele não é uma pessoa. */
 	Entity npc;
 	Vec3 lugar;
@@ -121,6 +125,13 @@ public final class Desafio {
 	/** Quão bem o adversário joga (sem isto, como um Mestre). */
 	public Desafio comandadoPor(Comandante quem) {
 		this.comandante = quem;
+		return this;
+	}
+
+	/** Luta sob este mote (null = nenhum). Quem monta o Desafio já conferiu quem entra e quantos ({@link Mote#barra}). */
+	public Desafio comMote(Mote mote, Elemento elemento) {
+		this.mote = mote;
+		this.elementoDoMote = elemento;
 		return this;
 	}
 

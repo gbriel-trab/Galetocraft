@@ -243,7 +243,7 @@ public final class Mestres {
 		return !especiesDoTime(m).isEmpty();
 	}
 
-	private static List<Especie> especiesNoJogo() {
+	static List<Especie> especiesNoJogo() {
 		final DadosGaletocraft d = DadosGaletocraft.get();
 		return java.util.stream.IntStream.rangeClosed(1, d.totalEspecies()).mapToObj(d::especie).filter(e -> e != null && noJogo(e)).toList();
 	}

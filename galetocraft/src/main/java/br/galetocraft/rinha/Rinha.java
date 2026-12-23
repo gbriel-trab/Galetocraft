@@ -80,6 +80,8 @@ final class Rinha {
 	final Desafio desafio;
 	/** Quem comanda o lado de lá (null = ninguém: indomado). */
 	Comandante comandante;
+	/** A regra da noite, igual para os dois lados (null = nenhuma). */
+	final Mote mote;
 	GaloEntity entMeu;
 	final Vec3 posJogador;
 	private int ativo;
@@ -176,10 +178,11 @@ final class Rinha {
 		this.entAdv = entAdv;
 		this.desafio = desafio;
 		this.comandante = desafio == null ? null : desafio.comandante;
+		this.mote = desafio == null ? null : desafio.mote;
 		this.posJogador = jogador.position();
 		this.rnd = jogador.getRandom();
-		this.torcidaMinha = Torcida.de(jogador);
-		this.torcidaAdv = desafio != null ? new Torcida(0) : null;
+		this.torcidaMinha = new Torcida(Mote.torcida(mote, Torcida.de(jogador).valor()));
+		this.torcidaAdv = desafio != null ? new Torcida(Mote.torcida(mote, 0)) : null;
 		// quem do Bando ficou fora da lista assiste da arquibancada (a XP deles sai na vitória, com ou sem lugar para eles)
 		final List<EquipeTreinador.Guardado> deFora = EquipeTreinador.de(jogador).equipe().stream()
 				.filter(g -> DadosGaletocraft.get().especie(g.especie()) != null && meus.stream().noneMatch(c -> c.guardado != null && c.guardado.id().equals(g.id()))).toList();
@@ -195,11 +198,8 @@ final class Rinha {
 		if (torcidaMinha.acesa())
 			plateiaMinha.festa(true);
 		if (plateiaAdv != null)
-			plateiaAdv.ajustar(0);
-		for (Combatente c : meus)
-			c.campo = campo;
-		for (Combatente c : advs)
-			c.campo = campo;
+			plateiaAdv.ajustar(torcidaAdv.valor());
+		prepararCampo();
 		meus.get(0).entrar();
 		adv.entrar();
 		// Galetário: encontrar a espécie revela aparência, nome e elementos
@@ -231,6 +231,12 @@ final class Rinha {
 
 	/** Rinha de ensaio narrada nesta língua. */
 	Rinha(List<Combatente> meus, List<Combatente> advs, RandomSource rnd, int torcidaDoJogador, boolean comTorcidaAdv, Textos.Lingua lingua) {
+		this(meus, advs, rnd, torcidaDoJogador, comTorcidaAdv, lingua, null);
+	}
+
+	/** Rinha de ensaio sob um mote. */
+	Rinha(List<Combatente> meus, List<Combatente> advs, RandomSource rnd, int torcidaDoJogador, boolean comTorcidaAdv, Textos.Lingua lingua, Mote mote) {
+		this.mote = mote;
 		this.jogador = null;
 		this.lingua = lingua;
 		this.mundo = null;
@@ -240,21 +246,29 @@ final class Rinha {
 		this.desafio = null;
 		this.posJogador = Vec3.ZERO;
 		this.rnd = rnd;
-		this.torcidaMinha = new Torcida(torcidaDoJogador);
-		this.torcidaAdv = comTorcidaAdv ? new Torcida(0) : null;
+		this.torcidaMinha = new Torcida(Mote.torcida(mote, torcidaDoJogador));
+		this.torcidaAdv = comTorcidaAdv ? new Torcida(Mote.torcida(mote, 0)) : null;
 		this.arena = null;
 		this.plateiaMinha = null;
 		this.plateiaAdv = null;
-		for (Combatente c : meus)
-			c.campo = campo;
-		for (Combatente c : advs)
-			c.campo = campo;
+		prepararCampo();
 		meus.get(0).entrar();
 		adv.entrar();
 		Especiais.aoEntrar(adv, ctx);
 		Especiais.aoEntrar(meu(), ctx);
 		Passivas.aoEntrar(adv, false, ctx);
 		Passivas.aoEntrar(meu(), false, ctx);
+	}
+
+	/** Antes de o primeiro entrar: todos conhecem o campo, e o mote que mexe nele já vale. */
+	private void prepararCampo() {
+		if (mote == Mote.CHUVA)
+			campo.fixar("chuva");
+		for (List<Combatente> lado : List.of(meus, advs))
+			for (Combatente c : lado) {
+				c.campo = campo;
+				c.folegoAoEntrar = Mote.folego(mote);
+			}
 	}
 
 	/** Ensaio: quem escolhe o golpe do adversário (null = a IA do jogo). */
@@ -453,7 +467,7 @@ final class Rinha {
 				// usa o Embalo assim que a torcida dele enche)
 				final int pm = prioridade(meuGolpe, m) + (embaloPedido && ofensivo(meuGolpe) ? 1 : 0);
 				final int pa = prioridade(golpeAdv, adv) + (torcidaAdv != null && torcidaAdv.acesa() && ofensivo(golpeAdv) ? 1 : 0);
-				final boolean euPrimeiro = pm != pa ? pm > pa : vm > va || (vm == va && rnd.nextBoolean());
+				final boolean euPrimeiro = pm != pa ? pm > pa : maisRapido(vm, va);
 				if (euPrimeiro) {
 					executar(m, adv, meuGolpe, penaModo == 1, true, miraMinha);
 					// depois de um golpe de troca, o adversário ataca quem entrou
@@ -470,6 +484,11 @@ final class Rinha {
 			}
 		}
 		fimDaRodada();
+	}
+
+	/** Ajo antes dele, quando nenhum golpe fura a fila? No mote Devagar a Agilidade vale ao contrário. */
+	boolean maisRapido(int minha, int dele) {
+		return minha == dele ? rnd.nextBoolean() : minha > dele != (mote == Mote.DEVAGAR);
 	}
 
 	void fimDaRodada() {
@@ -782,18 +801,32 @@ final class Rinha {
 		}
 		if (marca(br.galetocraft.dados.Suportes.get().ataque(g.id()), "nao_repete") && g.id().equals(usuario.ultimoGolpe))
 			return t("rinha.motivo.nao_repete");
+		if (mote == Mote.SEM_REPETIR && g.id().equals(usuario.ultimoGolpe))
+			return t("mote.sem_repetir.nao");
 		if (ofensivo(g))
 			return null;
+		if (mote == Mote.SEM_SUPORTE)
+			return t("mote.sem_suporte.nao");
 		final JsonObject sup = br.galetocraft.dados.Suportes.get().efeito(g.id());
 		if (sup == null || sup.getAsJsonArray("efeitos").isEmpty())
 			return t("rinha.motivo.sem_efeito");
+		if (soMudaOClima(sup) && campo.climaFixo)
+			return t("mote.chuva.nao");
 		final boolean meuLado = meus.contains(usuario);
 		final String b = MotorSuporte.bloqueio(lingua, sup, usuario, meuLado ? adv : meu(), campo, time(usuario));
 		return b == null && temTroca(sup) ? trocaBloqueada(meuLado) : b;
 	}
 
+	/** O golpe não faz mais nada além de chamar um clima? */
+	private static boolean soMudaOClima(JsonObject sup) {
+		return sup.getAsJsonArray("efeitos").asList().stream().map(com.google.gson.JsonElement::getAsJsonObject)
+				.allMatch(e -> "campo".equals(e.get("tipo").getAsString()) && br.galetocraft.dados.Campos.get().def(e.get("campo").getAsString()).clima());
+	}
+
 	/** Por que este lado não pode trocar por vontade própria agora, ou null. */
 	private String trocaBloqueada(boolean meuLado) {
+		if (mote == Mote.SEM_TROCA)
+			return t("mote.sem_troca.nao");
 		final int n = (meuLado ? meu() : adv).preso;
 		return n <= 0 ? null : n == 1 ? t("rinha.motivo.preso.rodada") : t("rinha.motivo.preso.rodadas", n);
 	}
@@ -1197,7 +1230,7 @@ final class Rinha {
 	 * treino. Só depois que o galeto agiu uma vez e nunca antes de demonstrar o golpe do treino. −1 = não troca.
 	 */
 	int trocaDoMestre() {
-		if (advs.size() < 2 || trocasDoMestre >= (comandante == null ? TROCAS_DO_MESTRE : comandante.trocas()) || adv.preso > 0 || adv.acoesEmCampo == 0
+		if (advs.size() < 2 || mote == Mote.SEM_TROCA || trocasDoMestre >= (comandante == null ? TROCAS_DO_MESTRE : comandante.trocas()) || adv.preso > 0 || adv.acoesEmCampo == 0
 				|| faltaDemonstrar())
 			return -1;
 		int melhor = -1;
@@ -1411,7 +1444,7 @@ final class Rinha {
 	}
 
 	private void salvarTorcida() {
-		if (!ensaio())
+		if (!ensaio() && mote != Mote.TORCIDA) // a Torcida do mote é só desta Rinha: a do jogador espera como estava
 			torcidaMinha.salvar(jogador);
 	}
 
@@ -1986,7 +2019,7 @@ final class Rinha {
 			case "estado" -> MotorSuporte.livrar(def, ctx);
 			case "clima" -> {
 				final String id = campo.clima;
-				if (id != null) {
+				if (id != null && !campo.climaFixo) {
 					campo.acabarClima();
 					mostrar(new MotorSuporte.Nota(Campo.fim(lingua, id), atk, MotorSuporte.Visual.CAMPO, id));
 				}
@@ -2540,6 +2573,14 @@ final class Rinha {
 			de.addProperty("tipo", desafio.tipo.name());
 			de.addProperty("nome", desafio.nome);
 			de.addProperty("curto", desafio.curto);
+			if (mote != null) {
+				final JsonObject mo = new JsonObject();
+				mo.addProperty("id", mote.id());
+				mo.addProperty("elemento", desafio.elementoDoMote == null ? "" : desafio.elementoDoMote.name());
+				mo.addProperty("nome", mote.nome(lingua, desafio.elementoDoMote));
+				mo.addProperty("regra", mote.regra(lingua, desafio.elementoDoMote));
+				de.add("mote", mo);
+			}
 			o.add("desafio", de);
 			if (desafio.ensina()) {
 				final JsonObject t = new JsonObject();

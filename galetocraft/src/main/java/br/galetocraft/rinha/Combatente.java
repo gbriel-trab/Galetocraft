@@ -29,6 +29,8 @@ final class Combatente {
 	final int hpMax;
 	int hp;
 	int energia = Regras.ENERGIA_MAX;
+	/** Com quanto fôlego ele entra em campo (o mote Meio fôlego muda). */
+	int folegoAoEntrar = Regras.ENERGIA_MAX;
 	boolean entrouEmCampo;
 
 	/** Estado negativo (no máximo 1; continua depois das trocas): "Queimadura", "Envenenamento"...; null = nenhum. */
@@ -175,10 +177,10 @@ final class Combatente {
 		return (int) Math.max(1, Math.round(v));
 	}
 
-	/** Entrou em campo: 100 de fôlego e memória limpa. */
+	/** Entrou em campo: fôlego cheio e memória limpa. */
 	void entrar() {
 		entrouEmCampo = true;
-		energia = Regras.ENERGIA_MAX;
+		energia = folegoAoEntrar;
 		ultimoGolpe = ultimoElemento = ultimaCategoria = ultimoTipoRecebido = null;
 		seguidos = acoesEmCampo = 0;
 		atingidoDesdeAcao = curadoDesdeAcao = curadoNestaAcao = false;

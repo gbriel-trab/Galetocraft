@@ -23,6 +23,20 @@ final class Campo {
 	/** Rodadas de um clima que não acaba sozinho (Soberania dos Ventos Eternos): só sai se outro entrar no lugar. */
 	static final int SEM_FIM = 999;
 
+	/** O clima não sai mais (mote da chuva): nenhum outro pega, e nada o desfaz. */
+	boolean climaFixo;
+
+	/** Este clima fica até o fim da Rinha. */
+	void fixar(String id) {
+		invocar(id, SEM_FIM);
+		climaFixo = true;
+	}
+
+	/** Este campo é um clima que não tem como entrar agora, porque o de hoje é fixo? */
+	boolean barrado(String id) {
+		return climaFixo && Campos.get().def(id).clima();
+	}
+
 	/** Invoca o campo. Devolve o id do campo do mesmo tipo que estava ativo antes (ou null). */
 	String invocar(String id) {
 		return invocar(id, 0);
@@ -33,6 +47,8 @@ final class Campo {
 		final Campos.Def d = Campos.get().def(id);
 		if (d == null)
 			throw new IllegalArgumentException("campo desconhecido: " + id);
+		if (barrado(id))
+			return clima;
 		// a mesma Ventania sem fim não encurta quando alguém a chama de novo
 		final int r = id.equals(clima) && climaRodadas >= SEM_FIM ? SEM_FIM : rodadas > 0 ? rodadas : d.rodadas();
 		final String antes;
@@ -51,15 +67,19 @@ final class Campo {
 	/** Desfaz o clima e o santuário (Terreiro Purificado). Devolve os que estavam ativos. */
 	List<String> dissipar() {
 		final List<String> l = ativos();
-		clima = null;
+		if (climaFixo)
+			l.remove(clima);
+		else
+			acabarClima();
 		santuario = null;
-		climaRodadas = 0;
 		santuarioRodadas = 0;
 		return l;
 	}
 
 	/** O clima acaba agora (Cone de Vácuo). */
 	void acabarClima() {
+		if (climaFixo)
+			return;
 		clima = null;
 		climaRodadas = 0;
 	}

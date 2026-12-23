@@ -5,7 +5,7 @@ import java.util.List;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 
-import br.galetocraft.client.galista.GalistaRenderer;
+import br.galetocraft.client.Balao;
 import br.galetocraft.client.tela.TelaNoite;
 import br.galetocraft.client.tela.TelaRinha;
 import br.galetocraft.mestre.CadeiraBlock;
@@ -128,7 +128,7 @@ public final class NoiteRodaRenderer extends EntityRenderer<NoiteRoda, NoiteRoda
 		final Vec3 b = e.boca.subtract(e.canto);
 		pose.pushPose();
 		pose.translate(b.x, b.y, b.z);
-		GalistaRenderer.balao(getFont(), e.nome, e.fala, e.tamanho, e.embaixo, e.desvio, pose, fila, camera);
+		Balao.naPonta(getFont(), e.nome, e.fala, e.tamanho, e.embaixo, e.desvio, pose, fila, camera);
 		pose.popPose();
 	}
 

@@ -404,6 +404,11 @@ final class MotorSuporte {
 
 	/** Invoca o clima ou santuário pelas rodadas do banco e narra. */
 	static void invocar(String id, Combatente usuario, Contexto ctx) {
+		if (ctx.campo().barrado(id)) {
+			if (!ctx.campo().ativo(id))
+				ctx.nota(new Nota(ctx.t("mote.chuva.nao_passa"), usuario, Visual.FALHA));
+			return;
+		}
 		final String antes = ctx.campo().invocar(id);
 		final int r = ctx.campo().rodadas(id);
 		final String texto = id.equals(antes) ? Campo.renovacao(ctx.lingua(), id) : Campo.anuncio(ctx.lingua(), id);

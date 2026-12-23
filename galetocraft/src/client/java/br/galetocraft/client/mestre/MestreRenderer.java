@@ -1,10 +1,14 @@
 package br.galetocraft.client.mestre;
 
+import java.util.List;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import br.galetocraft.GaletocraftMod;
+import br.galetocraft.client.Balao;
 import br.galetocraft.mestre.Acampamento;
 import br.galetocraft.mestre.MestreEntity;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
@@ -15,7 +19,9 @@ import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.level.LightLayer;
@@ -41,6 +47,17 @@ public class MestreRenderer extends HumanoidMobRenderer<MestreEntity, MestreRend
 		/** Do Mestre até a fogueira. */
 		Vec3 ateOFogo = Vec3.ZERO;
 		int luz;
+		/** O que ele está dizendo na cadeira (null = calado), o nome e a distância da câmera. */
+		public List<FormattedCharSequence> fala;
+		Component nome;
+		double longe;
+
+		/** De pé e calado, sem o acampamento: o retrato das telas. */
+		public void paraRetrato() {
+			sentado = tocando = acenando = aceso = false;
+			campo = null;
+			fala = null;
+		}
 	}
 
 	/** O corpo humano do jogo, com o jeito de sentar num tronco baixo e de dar adeus. */
@@ -60,6 +77,10 @@ public class MestreRenderer extends HumanoidMobRenderer<MestreEntity, MestreRend
 				if (!e.tocando)
 					rightArm.xRot = -0.62f + Mth.sin(e.ageInTicks * 0.05f) * 0.03f;
 				leftArm.xRot = -0.62f - Mth.sin(e.ageInTicks * 0.05f) * 0.03f;
+				if (e.fala != null && !e.tocando) { // conversa com a mão
+					rightArm.xRot = -1.05f + Mth.sin(e.ageInTicks * 0.32f) * 0.28f;
+					rightArm.yRot = -0.25f + Mth.sin(e.ageInTicks * 0.21f) * 0.2f;
+				}
 			}
 			if (e.acenando) {
 				rightArm.xRot = -2.75f;
@@ -87,6 +108,15 @@ public class MestreRenderer extends HumanoidMobRenderer<MestreEntity, MestreRend
 		estado.tocando = mestre.tocando();
 		estado.acenando = mestre.acenando();
 		estado.comCadeira = CadeiraNasCostas.leva(mestre);
+		// com a tela aberta, o balão ficaria aparecendo por trás dela
+		final Component fala = Minecraft.getInstance().screen == null ? mestre.fala() : null;
+		estado.fala = fala == null ? null : getFont().split(fala, Balao.LARGURA);
+		estado.nome = mestre.getCustomName();
+		estado.longe = Math.sqrt(estado.distanceToCameraSq);
+		if (fala != null)
+			estado.nameTag = null; // o nome já está no balão
+		else if (mestre.sentado() && mestre.campo() == null && Minecraft.getInstance().crosshairPickEntity != mestre)
+			estado.nameTag = null; // cadeiras lado a lado: só aparece o nome de quem se olha
 		estado.campo = mestre.campoAVista();
 		if (estado.campo == null)
 			return;
@@ -100,6 +130,8 @@ public class MestreRenderer extends HumanoidMobRenderer<MestreEntity, MestreRend
 	@Override
 	public void submit(Estado estado, PoseStack pose, SubmitNodeCollector fila, CameraRenderState camera) {
 		super.submit(estado, pose, fila, camera);
+		if (estado.fala != null)
+			Balao.desenhar(getFont(), estado.nome, estado.fala, estado.boundingBoxHeight - (estado.sentado ? DESCE_SENTADO : 0), estado.longe, pose, fila, camera);
 		if (estado.campo == null)
 			return;
 		pose.pushPose();

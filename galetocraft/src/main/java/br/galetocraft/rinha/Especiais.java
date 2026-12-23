@@ -238,6 +238,10 @@ final class Especiais {
 		if (!e(c, "quetzalcoco") || c.ventaniaInvocada)
 			return;
 		c.ventaniaInvocada = true;
+		if (ctx.campo().barrado("ventania")) {
+			ctx.nota(new MotorSuporte.Nota(ctx.t("mote.chuva.nao_passa"), c, MotorSuporte.Visual.FALHA));
+			return;
+		}
 		ctx.campo().invocar("ventania", Campo.SEM_FIM);
 		ctx.nota(new MotorSuporte.Nota(ctx.t("motor.passiva.ventania", c.especie.passiva(ctx.lingua())), c, MotorSuporte.Visual.CAMPO, "ventania"));
 	}

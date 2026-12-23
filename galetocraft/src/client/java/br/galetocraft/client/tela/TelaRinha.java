@@ -789,7 +789,7 @@ public class TelaRinha extends TelaBase {
 		if (narracao) {
 			mensagens(g, ix + 3, y + 9, iw - 24, infoH - 4);
 			seloTurno(g, ix + iw - 20, y + 3, mx, my);
-			campoAtivo(g, ix + iw - 21, y + 27, mx, my);
+			campoAtivo(g, ix + iw - 21, y + 27 + PlaquinhaDoMote.naRinha(this, g, estado, ix + iw - 21, y + 27, mx, my), mx, my);
 		} else if ("mira".equals(menu))
 			infoMira(g, ix + 3, y + 9, iw - 6, infoH - 4, mx, my);
 		else if ("guarda".equals(menu))

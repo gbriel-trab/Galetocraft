@@ -137,6 +137,11 @@ public class GaletocraftClient implements ClientModInitializer {
 		br.galetocraft.client.casa.GaletoNoColo.registrar();
 
 		// ---- desafios: cadeira, Noite dos sete, escada e espantalho ----
+		EntityRenderers.register(br.galetocraft.mestre.AssentoEntity.TIPO, net.minecraft.client.renderer.entity.NoopRenderer::new);
+		ClientPlayNetworking.registerGlobalReceiver(br.galetocraft.mestre.Cadeiras.Abrir.TIPO, (pacote, ctx) -> {
+			if (!(ctx.client().screen instanceof TelaRinha))
+				ctx.client().setScreen(new br.galetocraft.client.tela.TelaCadeira(pacote));
+		});
 		CadeiraBlock.cadeiras().values().forEach(b -> BlockRenderLayerMap.putBlock(b, ChunkSectionLayer.CUTOUT));
 		BlockRenderLayerMap.putBlocks(ChunkSectionLayer.CUTOUT, EscadaBlock.ESCADA, EspantalhoBlock.ESPANTALHO);
 		br.galetocraft.client.mestre.NoiteNoTerreiro.registrar();

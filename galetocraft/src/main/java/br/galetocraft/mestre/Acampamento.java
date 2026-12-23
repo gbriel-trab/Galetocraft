@@ -133,7 +133,7 @@ public final class Acampamento {
 	}
 
 	/** Chão firme e seco com espaço em cima, na mesma altura da fogueira. */
-	private static boolean livre(ServerLevel mundo, BlockPos p) {
+	static boolean livre(ServerLevel mundo, BlockPos p) {
 		return mundo.getBlockState(p.below()).isFaceSturdy(mundo, p.below(), Direction.UP) && vazio(mundo, p) && vazio(mundo, p.above());
 	}
 
