@@ -100,8 +100,8 @@ final class Rinha {
 	private boolean encerrada;
 	private boolean finalizando;
 	private final Deque<String> log = new ArrayDeque<>();
-	/** Golpes do selvagem que o jogador já viu nesta Rinha (na ordem em que apareceram). */
-	private final java.util.LinkedHashSet<Golpe> golpesVistosAdv = new java.util.LinkedHashSet<>();
+	/** Golpes que o jogador já viu nesta Rinha, de cada galeto do outro lado (na ordem em que apareceram). */
+	private final java.util.Map<Combatente, java.util.Set<Golpe>> golpesVistosAdv = new java.util.IdentityHashMap<>();
 	/** O último golpe que o adversário em campo usou (mostrado no cartão dele). */
 	private Combatente ultimoGolpeDe;
 	private Golpe ultimoGolpeAdv;
@@ -1352,7 +1352,7 @@ final class Rinha {
 			return;
 		}
 		if (!atkMeu) {
-			golpesVistosAdv.add(g);
+			golpesVistosAdv.computeIfAbsent(atk, c -> new java.util.LinkedHashSet<>()).add(g);
 			ultimoGolpeDe = atk;
 			ultimoGolpeAdv = g;
 			// o golpe demonstrado no treino não é da espécie do Mestre: não entra no Galetário dela
@@ -2680,7 +2680,7 @@ final class Rinha {
 		final JsonObject ja = lado(adv);
 		nomeDeGuerra(ja, adv);
 		final JsonArray vistos = new JsonArray();
-		for (Golpe g : golpesVistosAdv)
+		for (Golpe g : golpesVistos(adv))
 			vistos.add(golpeJson(g, adv));
 		ja.add("golpesVistos", vistos);
 		ja.addProperty("totalGolpes", adv.golpes.size());
@@ -2768,6 +2768,11 @@ final class Rinha {
 			return;
 		lado.addProperty("nomeCompleto", c.nomeCompleto(lingua));
 		lado.addProperty("apelido", Apelidos.comArtigo(lingua, c.individuo, c.apelido));
+	}
+
+	/** O que este galeto do outro lado já mostrou: nada dos companheiros dele. */
+	java.util.Set<Golpe> golpesVistos(Combatente c) {
+		return golpesVistosAdv.getOrDefault(c, java.util.Set.of());
 	}
 
 	private JsonObject golpeJson(Golpe g, Combatente dono) {

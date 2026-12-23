@@ -44,6 +44,7 @@ public final class EscadaCena implements CenaNoJogo {
 		parte("casa", this::encostadaNaCasa);
 		parte("fita", this::fitaNoMundo);
 		parte("telas", this::telas);
+		palco.comando("fill -20 -60 -20 20 -50 20 minecraft:air"); // a próxima cena precisa da mira livre
 	}
 
 	private void parte(String nome, Runnable acao) {
@@ -215,6 +216,18 @@ public final class EscadaCena implements CenaNoJogo {
 		});
 		palco.esperar(3);
 		palco.conferirIgual(2, altura().degrau(), "ir embora no meio da Rinha desce um");
+		sairDaCena();
+		palco.conferir(palco.noServidor(p -> {
+			final ServerPlayer ze = Compadre.entrar(p, "Zeca", 1.5, 1.5, "taturico:20");
+			Escada.testePor(ze, 6, 8);
+			return Escada.subir(ze, ONDE);
+		}), "outro jogador também sobe");
+		palco.esperar(20);
+		palco.conferirIgual(5, palco.noServidor(p -> {
+			final ServerPlayer ze = Compadre.achar(p, "Zeca");
+			Compadre.sair(p, "Zeca");
+			return Escada.de(ze).degrau();
+		}), "sair do jogo no meio da Rinha desce um");
 	}
 
 	// ---------------------------------------------------------------- o que não pode

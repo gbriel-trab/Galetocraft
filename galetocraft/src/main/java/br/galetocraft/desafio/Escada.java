@@ -202,10 +202,13 @@ public final class Escada {
 		return jogador.isAlive() && !jogador.isSpectator() && jogador.isWithinBlockInteractionRange(onde, FOLGA) && jogador.level().isLoaded(onde);
 	}
 
-	/** Só não conta a Rinha que o próprio mundo atrapalhou: sair do jogo ou fugir para outro lugar é largar no meio. */
+	/**
+	 * Só não conta a Rinha que o próprio mundo atrapalhou: sair do jogo ou fugir para outro lugar é largar no meio. Quando a
+	 * conexão cai, a Rinha acaba antes de o jogador constar como desconectado: quem diz que ele saiu é a conexão fechada.
+	 */
 	private static void acabou(EventosRinha.Resultado r, BlockPos onde) {
 		final ServerPlayer p = r.jogador();
-		if (r.fim() == EventosRinha.Fim.INTERROMPIDA && !p.hasDisconnected() && p.isAlive() && podeUsar(p, onde)) {
+		if (r.fim() == EventosRinha.Fim.INTERROMPIDA && p.connection.isAcceptingMessages() && p.isAlive() && podeUsar(p, onde)) {
 			p.displayClientMessage(Textos.t("escada.nao_valeu").withStyle(ChatFormatting.GRAY), false);
 			return;
 		}

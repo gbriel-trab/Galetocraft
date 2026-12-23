@@ -188,6 +188,7 @@ public final class XpCena implements CenaNoJogo {
 	private void vitoria(Palco palco) {
 		final List<UUID> ids = palco.bando("pirococo:20", "taturico:12", "cocorrego:14", "cocorak:3", "vagalo:2", "espinhoco:10");
 		novaLeitura();
+		palco.fazerNoServidor(p -> new br.galetocraft.rinha.Torcida(0).salvar(p)); // cheia de outra cena, ela não teria o que comemorar
 		final Map<UUID, Long> antes = xps(palco);
 		palco.conferir(LutaDeTeste.contraIndomado(palco, "carangoco:12"), "a Rinha abre");
 		LutaDeTeste.suaVez(palco);

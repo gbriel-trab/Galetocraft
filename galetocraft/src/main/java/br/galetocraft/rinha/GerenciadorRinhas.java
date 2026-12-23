@@ -213,7 +213,7 @@ public final class GerenciadorRinhas {
 	}
 
 	static void lancar(ServerPlayer jogador) {
-		if (emRinha(jogador))
+		if (emRinha(jogador) || jogador.isSpectator() || !jogador.isAlive()) // a tecla também chega de quem só espia
 			return;
 		final EquipeTreinador equipe = EquipeTreinador.de(jogador);
 		if (equipe.equipe().isEmpty()) {

@@ -240,7 +240,7 @@ public final class NomeCena implements CenaNoJogo {
 		palco.esperar(20);
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
 		responder(4, Escolha.ESCREVER.ordinal(), "§l#teimoso\n§r  Zé   Bonito");
-		palco.conferirIgual("lteimosor Zé Bonito", memoria(4).apelido(), "código de cor, cerquilha e quebra de linha saem do nome");
+		palco.conferirIgual("lteimoso r Zé Bonito", memoria(4).apelido(), "código de cor e cerquilha saem do nome, e a quebra de linha vira espaço");
 		// o galeto foi embora antes da resposta
 		palco.fazerNoServidor(p -> {
 			NomeDeGuerra.vitoria(p, Map.of(ids.get(5), Facanha.TEIMOSO));
