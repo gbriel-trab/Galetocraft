@@ -1,0 +1,55 @@
+# Glossário português → inglês
+
+Vale para todos os textos de `ferramentas/idiomas/`. O português manda; o inglês diz a mesma coisa do jeito que um jogador de língua inglesa diria.
+
+**Não traduzir:** Rinha, Galista, Embalo, Galetário, Cocorídeo, galeto (plural *galetos*), compadres, nome de espécie (Taturico, Axolocó...), Galetocraft.
+
+| Português | Inglês |
+|---|---|
+| Bando (os 5 que andam com você) | Flock |
+| Plantel (os guardados) | Coop |
+| Torcida (a barra e o povo) | Crowd (a barra); the crowd (o povo) |
+| Vigor | Vigor |
+| Fôlego; "25 Fôl" | breath; "25 Br" |
+| Agilidade | Agility |
+| Ataque / Defesa Físico, Mágico | Physical / Magic Attack, Physical / Magic Defense |
+| Têmpera (treino por vitória) | Grit |
+| Sangue (o que nasce com ele) | Bloodline |
+| Herança | Heirloom |
+| nível; XP | level (Lv.); XP |
+| Pena de Captura; a Pena | Capture Feather; the Feather |
+| indomado | wild |
+| Mestre, Mestra | Master |
+| Mestre Instrutor, Veterano, Mestre (classe) | Instructor, Veteran, Master |
+| terreiro | yard |
+| golpe; golpe exclusivo | move; signature move |
+| rodada; vez | round; turn |
+| em campo; sair de campo; reserva | on the field; leave the field; bench |
+| esquiva, esquivar | dodge |
+| escudo; proteção; armadilha | shield; guard; trap |
+| Preso | Pinned |
+| Presa Localizada | Marked Prey |
+| estado negativo | bad status |
+| Chamusca / Envenenamento / Afogamento / Tontura / Choque | Scorch / Poison / Drowning / Dizziness / Shock |
+| com Chamusca, Envenenado, em Choque... | Scorched, Poisoned, Drowning, Dizzy, Shocked |
+| clima; santuário | weather; sanctuary |
+| Chuva / Ensolarado / Ventania / Tempestade de Areia | Rain / Sunny / Gale / Sandstorm |
+| Santuário dos Raios / das Raízes | Sanctuary of Lightning / of Roots |
+| Fogo, Água, Planta, Terra, Ar, Elétrico, Nexo, Neutro | Fire, Water, Plant, Earth, Air, Electric, Nexus, Neutral |
+| Caipira / Raçudo / Campeão / Encantado / Lenda | Free-Range / Scrappy / Champion / Enchanted / Legend |
+| super eficaz; não é muito eficaz | super effective; not very effective |
+| nome de guerra; rival | battle name; rival |
+| pluma; estandarte | plume; banner |
+| poleiro / escada do galinheiro / espantalho / cadeira de macarrão | perch / henhouse ladder / scarecrow / string chair |
+| reduto | home ground |
+| soltar (de volta ao mato) | release |
+| arquibancada; feno | stands; hay |
+| cordel; verso; mote | cordel; verse; motto |
+
+**Jeito de escrever**
+
+- Frase curta e direta, como o português. Nada de linguagem de contrato ("the user's active galeto").
+- Números e porcentagens iguais aos do português, na mesma ordem.
+- `%` é escrito `%%` nestes arquivos; `%s` é uma lacuna e precisa existir nas duas línguas.
+- Nome de golpe: até 26 letras, com imagem forte e som bom, cada um diferente dos outros. Não precisa ser ao pé da letra.
+- Galeto é *it*; galista e Mestre são *they*, a não ser que o português diga *Mestra* (*she*) ou *Mestre* com nome (*he*).
