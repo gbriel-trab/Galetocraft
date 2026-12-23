@@ -40,14 +40,19 @@ Para abrir o jogo de teste já com o mod: `gradlew runClient`.
 | Comportamento no mundo (passeio, sono, voo, sons, desmaio) | `src/main/java/br/galetocraft/entidade/GaloEntity.java` |
 | Registro das espécies (tamanho, vida, velocidade) e dos ovos | `src/main/java/br/galetocraft/registro/` |
 | Rinha (regras, passivas, clipe de cada golpe) | `src/main/java/br/galetocraft/rinha/` |
-| Surgimento e encontros raros | `src/main/java/br/galetocraft/spawn/` |
+| Visitas e encontros raros | `src/main/java/br/galetocraft/spawn/` |
+| Mestres, fogueira, cadeira na calçada e Noite dos sete | `src/main/java/br/galetocraft/mestre/` |
+| Poleiro, galeto no braço e montaria | `src/main/java/br/galetocraft/casa/` |
+| Escada do galinheiro e espantalho desafiante | `src/main/java/br/galetocraft/desafio/` |
+| Compadres, de volta ao mato e troca entre amigos | `src/main/java/br/galetocraft/lacos/` |
+| Rival, galista de passagem, bandinha e estreia | `src/main/java/br/galetocraft/{rival,galista,banda,estreia}/` |
 | Desenho, tamanho, olhar e brilho | `src/client/java/br/galetocraft/client/GaloRenderer.java` |
-| Fichas, golpes, habitats e lista de clipes | `src/main/resources/galetocraft_dados/` |
+| Fichas, golpes, habitats, lista de clipes e os números de cada novidade | `src/main/resources/galetocraft_dados/` |
 | Modelo 3D aprovado (formato GeckoLib/Bedrock) | `src/main/resources/assets/galetocraft/geckolib/models/entity/<id>.geo.json` |
 | Animações aprovadas | `src/main/resources/assets/galetocraft/geckolib/animations/entity/<id>.animation.json` |
 | Animações de complemento (dormir, piscar, corrida, desmaio…) | `…/animations/entity/<id>_vida.animation.json` |
 | Textura e partes que brilham no escuro | `src/main/resources/assets/galetocraft/textures/entity/<id>.png` e `<id>_glowmask.png` |
-| Nome no jogo | `src/main/resources/assets/galetocraft/lang/pt_br.json` |
+| Textos do jogo, em português e em inglês | `../ferramentas/idiomas/*.json`; depois rode `python ferramentas/idiomas.py` na raiz do repositório, que refaz `lang/pt_br.json` e `lang/en_us.json` |
 
 ## Atualizar um modelo
 A coleção oficial fica em `../modelos/aprovados/` (manifesto com SHA-256, `.bbmodel`, `.glb` e os 4 arquivos de cada
@@ -67,3 +72,6 @@ qualquer escala.
 - `gradlew runClientGameTest`: abre o jogo e tira fotos de cada espécie (`GALETO_GALERIA=wukoco,sirenoco` escolhe quais).
 - `GALETO_VIDA=mundo`: passeio, voo, sono, dor, desmaio e encontros raros. `GALETO_VIDA=rinha`: os golpes com animação própria.
 - `GALETO_JOGABILIDADE=1` e `GALETO_SUPORTES=1`: telas, captura, Mestres e golpes de suporte.
+- `GALETO_MODULO=Estreia,Poleiro`: só essas cenas (a lista está em `src/gametest/java/br/galetocraft/teste/cena/`); com
+  `GALETO_LINGUA=en_us`, em inglês.
+- `GALETO_ANTIGO=1`: abre um mundo salvo pela versão 0.1.0 e confere que nada do jogador se perde.
