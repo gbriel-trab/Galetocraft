@@ -60,7 +60,7 @@ public final class Escada {
 	private static final double FOLGA = 3;
 	private static final int DEGRAU_DA_META = 5;
 
-	/** O recorde de alguém, com o nome que ele tinha quando o bateu. */
+	/** O recorde de alguém, com o nome que ele tinha da última vez que o bateu ou abriu a escada. */
 	public record Recorde(String nome, int degrau) {
 		static final Codec<Recorde> CODEC = RecordCodecBuilder.create(i -> i.group(Codec.STRING.fieldOf("nome").forGetter(Recorde::nome),
 				Codec.INT.fieldOf("degrau").forGetter(Recorde::degrau)).apply(i, Recorde::new));
@@ -171,6 +171,9 @@ public final class Escada {
 		if (GerenciadorRinhas.emRinha(jogador))
 			return;
 		final Altura a = de(jogador);
+		final Recorde dele = recordes(((ServerLevel) jogador.level()).getServer()).get(jogador.getUUID());
+		if (dele != null && !dele.nome().equals(jogador.getGameProfile().name())) // mudou de nome desde que o bateu
+			anotarRecorde(jogador, dele.degrau());
 		ServerPlayNetworking.send(jogador, new Abrir(onde, a.degrau(), a.recorde(), proximo(jogador).stream().map(Ficha::de).toList(),
 				melhores(recordes(((ServerLevel) jogador.level()).getServer()))));
 	}
@@ -251,8 +254,13 @@ public final class Escada {
 
 	/** Só para o teste automático: um recorde de outro jogador. */
 	public static void testeRecordeDe(MinecraftServer servidor, String nome, int degrau) {
+		testeRecordeDe(servidor, UUID.nameUUIDFromBytes(nome.getBytes(java.nio.charset.StandardCharsets.UTF_8)), nome, degrau);
+	}
+
+	/** Só para o teste automático: o recorde desta pessoa, com este nome. */
+	public static void testeRecordeDe(MinecraftServer servidor, UUID quem, String nome, int degrau) {
 		final Map<UUID, Recorde> novo = new HashMap<>(recordes(servidor));
-		novo.put(UUID.nameUUIDFromBytes(nome.getBytes(java.nio.charset.StandardCharsets.UTF_8)), new Recorde(nome, degrau));
+		novo.put(quem, new Recorde(nome, degrau));
 		servidor.overworld().setAttached(RECORDES, Map.copyOf(novo));
 	}
 }

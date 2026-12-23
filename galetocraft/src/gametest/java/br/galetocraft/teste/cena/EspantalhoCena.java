@@ -248,6 +248,15 @@ public final class EspantalhoCena implements CenaNoJogo {
 		palco.conferir(forca() > depois, "no dia seguinte a vitória vale outra vez");
 		sairDaCena();
 
+		// uma Rinha por esporte que termina no dia seguinte não gasta o prêmio dele
+		clicar();
+		tocar("botao", 0);
+		palco.esperarAte(60, () -> palco.tela().equals("TelaRinha"));
+		palco.comando("time add 24000");
+		palco.esperar(2);
+		acabar(EventosRinha.Fim.VITORIA);
+		palco.conferir(palco.noServidor(p -> memoria(p).vale(p)), "o dia virou no meio da Rinha: a primeira vitória de hoje ainda vale");
+
 		palco.conferirIgual(2, guardado().getListOrEmpty("bilhetes").size(), "dois dias, dois papéis");
 		palco.log("papéis: " + guardado().getListOrEmpty("bilhetes"));
 		palco.comando("tp @p 0.5 -60 0.8 0 -5");

@@ -37,6 +37,7 @@ class EspantalhoTest {
 		assertFalse(f.vale(3), "voltar o relógio do mundo não faz valer outra vez");
 		assertEquals(1, f.dias(), "tudo no mesmo dia conta um dia");
 		assertEquals(2, f.depois(9, false).dias());
+		assertTrue(f.depois(7, true).vale(8), "a Rinha que começou por esporte conta no dia em que começou: a de amanhã vale");
 	}
 
 	/** Todas as frases que este papel pode ter, conforme a pessoa. */

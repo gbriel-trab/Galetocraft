@@ -63,7 +63,7 @@ public final class EscadaCena implements CenaNoJogo {
 	}
 
 	/** O jogador clica no chão com o bloco na mão, de frente para o sul. Devolve se ele entrou. */
-	static boolean porNaMao(ServerPlayer p, Block bloco, BlockPos onde) {
+	public static boolean porNaMao(ServerPlayer p, Block bloco, BlockPos onde) {
 		p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(bloco));
 		p.gameMode.useItemOn(p, p.level(), p.getMainHandItem(), InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atBottomCenterOf(onde), Direction.UP, onde.below(), false));
 		p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
@@ -217,6 +217,18 @@ public final class EscadaCena implements CenaNoJogo {
 		palco.esperar(3);
 		palco.conferirIgual(2, altura().degrau(), "ir embora no meio da Rinha desce um");
 		sairDaCena();
+		// o que o mundo interrompe com o jogador ainda aqui (o servidor fechando, por exemplo) não conta
+		palco.conferir(subir(), "e outra");
+		palco.fazerNoServidor(p -> GerenciadorRinhas.testeAcabar(p, EventosRinha.Fim.INTERROMPIDA));
+		palco.esperar(3);
+		palco.conferirIgual(2, altura().degrau(), "o servidor interrompeu: não desce");
+		palco.conferir(PlumasCena.leu(palco, "escada.nao_valeu") == 1, "e o chat diz que não valeu");
+		sairDaCena();
+		palco.fazerNoServidor(p -> Escada.testeRecordeDe(((net.minecraft.server.level.ServerLevel) p.level()).getServer(), p.getUUID(), "NomeAntigo", 8));
+		palco.conferir(clicar(), "abre depois de mudar de nome");
+		palco.conferir(palco.noServidor(p -> Escada.recordes(((net.minecraft.server.level.ServerLevel) p.level()).getServer()).get(p.getUUID())
+				.equals(new Escada.Recorde(p.getGameProfile().name(), 8))), "quem mudou de nome aparece com o de agora, no mesmo degrau");
+		palco.fazerNoCliente(mc -> mc.setScreen(null));
 		palco.conferir(palco.noServidor(p -> {
 			final ServerPlayer ze = Compadre.entrar(p, "Zeca", 1.5, 1.5, "taturico:20");
 			Escada.testePor(ze, 6, 8);

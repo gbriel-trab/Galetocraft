@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.UUID;
 
 import br.galetocraft.captura.EquipeTreinador.Guardado;
+import br.galetocraft.mundo.Dia;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.UUIDUtil;
@@ -104,6 +105,11 @@ public final class EspantalhoMemoria extends BlockEntity {
 		bilhetes = Bilhete.anotar(bilhetes, quem, comoSeChama, dia, venceu, venceu && !antes.jaVenceu() ? agora.dias() : 0);
 		EspantalhoBlock.bilhete(level, worldPosition, true);
 		mudou();
+	}
+
+	/** Só para o teste automático: a próxima vitória deste jogador dá XP e Têmpera? */
+	public boolean vale(ServerPlayer quem) {
+		return fregues(quem.getUUID()).vale(Dia.hoje(quem.level()));
 	}
 
 	void testeDono(UUID outro, String comoSeChama) {

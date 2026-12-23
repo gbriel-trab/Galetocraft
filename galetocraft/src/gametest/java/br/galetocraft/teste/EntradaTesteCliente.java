@@ -9,8 +9,12 @@ import com.mojang.serialization.JsonOps;
 import br.galetocraft.captura.BandosProntos;
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.dados.DadosGaletocraft;
+import br.galetocraft.desafio.Escada;
+import br.galetocraft.desafio.EscadaBlock;
 import br.galetocraft.jogador.PenaDoJogador;
 import br.galetocraft.registro.ModItens;
+import br.galetocraft.rinha.GerenciadorRinhas;
+import br.galetocraft.teste.cena.EscadaCena;
 import br.galetocraft.teste.cena.Palco;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
@@ -94,6 +98,26 @@ public class EntradaTesteCliente implements FabricClientGameTest {
 			contexto.waitTicks(20);
 			conferir(noServidor(p -> penas(p) == 1 && chao(p) == 0), "saiu do mundo antes de pegar: a Pena está na mochila");
 			conferir(noServidor(p -> Palco.galetos(p).isEmpty()), "e o galeto da visita não ficou no mundo");
+
+			// no degrau 3 da escada, a Rinha começou e o jogador fecha o mundo sem terminar
+			mundo.getServer().runCommand("fill -20 -60 -20 20 -50 20 minecraft:air");
+			mundo.getServer().runCommand("tp @p 0.5 -60 0.5 0 12");
+			contexto.waitTicks(10);
+			conferir(noServidor(p -> {
+				Escada.testePor(p, 3, 8);
+				return EscadaCena.porNaMao(p, EscadaBlock.ESCADA, new BlockPos(0, -60, 3)) && Escada.subir(p, new BlockPos(0, -60, 3));
+			}), "a Rinha da escada começou");
+			contexto.waitTicks(20);
+		} finally {
+			mundo.close();
+		}
+
+		mundo = salvo.open();
+		try {
+			TesteLeve.esperarMundo(contexto, mundo);
+			contexto.waitTicks(20);
+			conferir(noServidor(p -> Escada.de(p).degrau() == 2 && Escada.de(p).recorde() == 8), "fechar o mundo no meio da Rinha da escada desce um degrau, como largar");
+			conferir(noServidor(p -> !GerenciadorRinhas.emRinha(p) && Palco.galetos(p).isEmpty()), "e nada da Rinha ficou no mundo");
 		} finally {
 			mundo.close();
 		}

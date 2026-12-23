@@ -151,7 +151,8 @@ public final class Espantalhos {
 		final Vec3 lugar = Roda.abrir(jogador, onde);
 		if (lugar == null)
 			return false;
-		final boolean meu = e.de(jogador.getUUID()), vale = !meu && e.fregues(jogador.getUUID()).vale(Dia.hoje(jogador.level()));
+		final long hoje = Dia.hoje(jogador.level());
+		final boolean meu = e.de(jogador.getUUID()), vale = !meu && e.fregues(jogador.getUUID()).vale(hoje);
 		final String titulo = Textos.em(jogador, meu ? "espantalho.titulo.meu" : "espantalho.titulo", e.nome());
 		final Desafio d = new Desafio(Desafio.Tipo.ESPANTALHO, titulo, meu ? Textos.em(jogador, "espantalho.curto") : e.nome(), e.trio())
 				.falando(Textos.em(jogador, meu ? "espantalho.abertura.meu" : vale ? "espantalho.abertura.vale" : "espantalho.abertura", e.nome()))
@@ -159,17 +160,21 @@ public final class Espantalhos {
 				.nofim(Textos.em(jogador, meu ? "espantalho.perdeu.meu" : "espantalho.perdeu", e.nome()),
 						Textos.em(jogador, meu ? "espantalho.largou.meu" : "espantalho.largou", e.nome()))
 				.em(lugar)
-				.aoTerminar(r -> acabou(r, onde));
+				.aoTerminar(r -> acabou(r, onde, hoje));
 		if (!vale)
 			d.semXp().semTempera();
 		return GerenciadorRinhas.iniciar(jogador, d, null);
 	}
 
-	/** O papel vai para o chapéu, se o espantalho ainda está lá. Treino do dono e Rinha que o mundo interrompeu não deixam papel. */
-	private static void acabou(Resultado r, BlockPos onde) {
+	/**
+	 * O papel vai para o chapéu, se o espantalho ainda está lá. Treino do dono e Rinha que o mundo interrompeu não deixam papel.
+	 *
+	 * @param dia o dia em que a Rinha começou, que é o que decidiu se ela valia: se o dia vira no meio, o prêmio de amanhã continua lá
+	 */
+	private static void acabou(Resultado r, BlockPos onde, long dia) {
 		final ServerPlayer p = r.jogador();
 		if (r.fim() != Fim.INTERROMPIDA && p.level().isLoaded(onde) && p.level().getBlockEntity(onde) instanceof EspantalhoMemoria e && !e.de(p.getUUID()))
-			e.anotar(p.getUUID(), p.getGameProfile().name(), Dia.hoje(p.level()), r.venceu());
+			e.anotar(p.getUUID(), p.getGameProfile().name(), dia, r.venceu());
 	}
 
 	/** Só para o teste automático: passa o espantalho para outro dono (quem não está no jogo). */
