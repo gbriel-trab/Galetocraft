@@ -47,10 +47,11 @@ public final class Desafio {
 
 	final List<String> abertura = new ArrayList<>();
 	/** Frases do fim (null = a frase padrão da Rinha). */
-	String frasePerdeu, fraseDeixou;
+	String frasePerdeu, fraseDeixou, fraseVenceu;
 	/** Nível dos dois lados (0 = cada um no seu). Com nível fixo lutam cópias: nada muda nos galetos de verdade. */
 	int nivelFixo;
 	boolean daXp = true, daTempera = true;
+	Comandante comandante = Comandante.MESTRE;
 	/** O adversário no mundo (vai para trás do galeto dele) ou o lugar dele, se ele não é uma pessoa. */
 	Entity npc;
 	Vec3 lugar;
@@ -95,6 +96,12 @@ public final class Desafio {
 		return this;
 	}
 
+	/** O que a Rinha diz quando o último galeto do adversário cai. */
+	public Desafio aoVencer(String frase) {
+		this.fraseVenceu = frase;
+		return this;
+	}
+
 	/** Os dois lados lutam neste nível, com cópias (não dá XP nem Têmpera). */
 	public Desafio noNivel(int nivel) {
 		this.nivelFixo = nivel;
@@ -108,6 +115,12 @@ public final class Desafio {
 
 	public Desafio semTempera() {
 		this.daTempera = false;
+		return this;
+	}
+
+	/** Quão bem o adversário joga (sem isto, como um Mestre). */
+	public Desafio comandadoPor(Comandante quem) {
+		this.comandante = quem;
 		return this;
 	}
 

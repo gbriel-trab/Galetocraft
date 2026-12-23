@@ -8,16 +8,10 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.stream.IntStream;
 
-import com.google.gson.JsonElement;
-import com.google.gson.JsonObject;
-
 import br.galetocraft.dados.Aprendizado;
-import br.galetocraft.dados.Atributo;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.dados.Golpe;
-import br.galetocraft.dados.Regras;
-import br.galetocraft.dados.Suportes;
 import br.galetocraft.galo.Individuo;
 
 import net.minecraft.util.RandomSource;
@@ -33,6 +27,7 @@ import net.minecraft.util.RandomSource;
  * <li>{@code bando [n]}: o mesmo em 3 contra 3 (trocas, armadilhas e curas da reserva);</li>
  * <li>{@code compadres [n]}: quanto o golpe que um compadre ensina muda a chance de vitória de cada espécie, ao lado do que
  *     ela já consegue sozinha com um Mestre;</li>
+ * <li>{@code escada [n]}: a chance de um time razoável vencer o trio de cada degrau da escada do galinheiro;</li>
  * <li>{@code facanhas [n]}: de quantas em quantas vitórias sai cada façanha que vale nome de guerra.</li>
  * </ul>
  */
@@ -51,67 +46,9 @@ final class SimuladorRinha {
 		return new Combatente(e, Individuo.novo(e, rnd, nivel), null, extra);
 	}
 
-	/** Dano esperado do golpe agora, com as regras que mais pesam (condições, clima, acertos, bônus). */
-	static double dano(Rinha r, Combatente atk, Combatente def, Golpe g) {
-		if (!Rinha.ofensivo(g))
-			return 0;
-		final JsonObject regras = Suportes.get().ataque(g.id());
-		final boolean fisico = "fisico".equals(g.categoria());
-		final boolean corpo = regras != null && regras.has("usa_defesa"), atravessa = regras != null && regras.has("ignora_protecao");
-		final int a = atk.atrEfetivo(corpo ? Atributo.DEFESA_FISICA : fisico ? Atributo.ATAQUE_FISICO : Atributo.ATAQUE_MAGICO);
-		final int df = def.atrEfetivo(Atributo.DEFESA_FISICA, atravessa), dm = def.atrEfetivo(Atributo.DEFESA_MAGICA, atravessa);
-		double d = regras != null && regras.has("defesa_fraca") ? Math.min(df, dm) : fisico ? df : dm;
-		if (regras != null && regras.has("ignora_defesa_se")) {
-			final JsonObject i = regras.getAsJsonObject("ignora_defesa_se");
-			if (!i.has("se") || MotorSuporte.condicao(i.getAsJsonObject("se"), atk, def, r.campo))
-				d *= 1 - i.get("fracao").getAsDouble();
-		}
-		final DadosGaletocraft dados = DadosGaletocraft.get();
-		atk.folegoGasto = atk.custo(g);
-		double v = Regras.danoElemental(Regras.danoBasico(MotorSuporte.poder(g, atk), a, (int) d,
-				Regras.fatorNivel(dados, atk.individuo.nivel())), Regras.multiplicadorElemental(dados, g.elemento(), def.especie));
-		v *= 1 + r.campo.bonusDano(g.elemento());
-		v *= 1 + MotorSuporte.danoExtra(g, atk, def, r.campo) / 100.0;
-		if (regras != null && regras.has("vigor_perdido"))
-			v *= 1 + regras.get("vigor_perdido").getAsDouble() / 100 * (1 - atk.hp / (double) atk.hpMax);
-		v *= (1 + atk.danoCausado(fisico) / 100.0) * (1 + def.danoRecebido(fisico, atravessa) / 100.0);
-		if ("Queimadura".equals(atk.estado))
-			v *= 1 - Regras.QUEIMADURA_DANO;
-		double acertos = 1;
-		if (regras != null && regras.has("sequencia")) {
-			acertos = 0;
-			double p = 1;
-			for (JsonElement s : regras.getAsJsonArray("sequencia"))
-				acertos += p *= s.getAsDouble();
-		} else if (regras != null && regras.has("acertos"))
-			acertos = 1 + (regras.get("acertos").getAsInt() - 1) * (regras.has("fracao_segundo") ? regras.get("fracao_segundo").getAsDouble() : 1);
-		else if (regras != null && regras.has("acertos_se")
-				&& MotorSuporte.condicao(regras.getAsJsonObject("acertos_se").getAsJsonObject("se"), atk, def, r.campo))
-			acertos = 1 + (regras.getAsJsonObject("acertos_se").has("fracao_segundo") ? regras.getAsJsonObject("acertos_se").get("fracao_segundo").getAsDouble() : 1);
-		return v * acertos;
-	}
-
-	/** O golpe de mais dano que dá para pagar; se algum já derruba, o mais barato deles. Sem fôlego, Concentração. */
+	/** O golpe que um bom jogador daria agora (a mesma conta de quem comanda o lado de lá: {@link Comandante}). */
 	static Golpe melhor(Rinha r, Combatente atk, Combatente def) {
-		Golpe m = null, conc = null;
-		double mv = 0;
-		for (Golpe g : atk.golpes) {
-			if (Combatente.concentracao(g))
-				conc = g;
-			if (!Rinha.ofensivo(g) || !atk.podeUsar(g) || r.motivo(g, atk) != null)
-				continue;
-			final double v = dano(r, atk, def, g);
-			final boolean derruba = v >= def.hp, mDerruba = m != null && mv >= def.hp;
-			if (m == null || derruba && (!mDerruba || custo(g) < custo(m)) || !derruba && !mDerruba && v > mv) {
-				m = g;
-				mv = v;
-			}
-		}
-		return m != null ? m : conc;
-	}
-
-	private static int custo(Golpe g) {
-		return g.energia() == null ? 0 : g.energia();
+		return Comandante.melhor(r, atk, def);
 	}
 
 	/** Joga até o fim. {@code primeiro}: o golpe da primeira ação do galeto da frente (null = o melhor). */
@@ -121,6 +58,10 @@ final class SimuladorRinha {
 
 	/** O jogador do ensaio também se cura quando está mal (a medida das façanhas; as de equilíbrio só atacam). */
 	private static final ThreadLocal<Boolean> CURA = ThreadLocal.withInitial(() -> false);
+
+	/** O jogador do ensaio às vezes dá um golpe qualquer em vez do melhor: a sorte dele (null = nunca, nas medidas de equilíbrio). */
+	private static final ThreadLocal<RandomSource> DESCUIDO = new ThreadLocal<>();
+	private static final double CHANCE_DE_DESCUIDO = 0.3;
 
 	/** Com {@code ia}, o adversário escolhe com a IA do jogo. */
 	static boolean lutar(Rinha r, Golpe primeiro, int[] medida, boolean ia) {
@@ -140,6 +81,11 @@ final class SimuladorRinha {
 				for (Golpe c : m.golpes)
 					if (Rinha.curaQuemUsa(c) && m.podeUsar(c) && r.motivo(c, m) == null && !c.id().equals(m.ultimoGolpe))
 						g = c;
+			if (DESCUIDO.get() != null && DESCUIDO.get().nextDouble() < CHANCE_DE_DESCUIDO) {
+				final List<Golpe> da = m.golpes.stream().filter(x -> Rinha.ofensivo(x) && m.podeUsar(x) && r.motivo(x, m) == null).toList();
+				if (!da.isEmpty())
+					g = da.get(DESCUIDO.get().nextInt(da.size()));
+			}
 			if (abre != null && m == r.meus.get(0)) {
 				if (m.podeUsar(abre) && r.motivo(abre, m) == null) {
 					g = abre;
@@ -355,6 +301,42 @@ final class SimuladorRinha {
 		return new Facanhas(vitorias, comNome, vezes, escolhida);
 	}
 
+	/**
+	 * A chance de vencer o trio deste degrau da escada: um time razoável (um dos seis iniciais e dois do mato, todos no mesmo
+	 * nível) nas mãos de quem acerta o golpe na maioria das vezes, mas não sempre, contra quem comanda ali.
+	 */
+	static double vitoriasNaEscada(int degrau, int nivel, int n) {
+		final List<Especie> es = especies(), doMato = es.stream().filter(e -> List.of("Comum", "Raro", "Épico").contains(e.raridade())).toList();
+		final RandomSource rnd = RandomSource.create(1000L * degrau + nivel);
+		int venceu = 0;
+		for (int k = 0; k < n; k++) {
+			final List<Combatente> meus = new ArrayList<>(), deles = new ArrayList<>();
+			final List<Especie> time = new ArrayList<>(List.of(es.get(rnd.nextInt(6))));
+			while (time.size() < 3) {
+				final Especie e = doMato.get(rnd.nextInt(doMato.size()));
+				if (!time.contains(e))
+					time.add(e);
+			}
+			time.forEach(e -> meus.add(galeto(e, nivel, rnd, null)));
+			br.galetocraft.desafio.TrioDaEscada.sortear(degrau, nivel, rnd)
+					.forEach(g -> deles.add(new Combatente(DadosGaletocraft.get().especie(g.especie()), g.individuo(), null)));
+			final Rinha r = new Rinha(meus, deles, RandomSource.create(k), 0, true);
+			r.comandante = br.galetocraft.desafio.TrioDaEscada.comandante(degrau);
+			DESCUIDO.set(rnd);
+			venceu += lutar(r, null, new int[1], true) ? 1 : 0;
+			DESCUIDO.remove();
+		}
+		return venceu / (double) n;
+	}
+
+	static void medirEscada(int n) {
+		System.out.println("degrau | nível 8 | nível 15 | nível 30 | nível 50");
+		IntStream.of(1, 2, 4, 5, 7, 8, 10, 11, 13, 15, 16, 18, 20, 25, 30, 40).parallel()
+				.mapToObj(d -> String.format(Locale.ROOT, "%6d | %7.1f | %8.1f | %8.1f | %8.1f", d, 100 * vitoriasNaEscada(d, 8, n),
+						100 * vitoriasNaEscada(d, 15, n), 100 * vitoriasNaEscada(d, 30, n), 100 * vitoriasNaEscada(d, 50, n)))
+				.toList().forEach(System.out::println);
+	}
+
 	static void medirFacanhas(int n) {
 		for (int nivel : new int[] { 12, 25, 50 }) {
 			final Map<Lugar, Facanhas> m = new java.util.EnumMap<>(Lugar.class);
@@ -506,6 +488,7 @@ final class SimuladorRinha {
 			case "noite" -> medirNoite(n);
 			case "golpes" -> medirGolpes(n, false);
 			case "bando" -> medirGolpes(n, true);
+			case "escada" -> medirEscada(n);
 			case "facanhas" -> medirFacanhas(n);
 			case "compadres" -> medirCompadres(n);
 			default -> throw new IllegalArgumentException(a[0]);

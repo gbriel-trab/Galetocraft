@@ -12,7 +12,7 @@ import br.galetocraft.mestre.Mestres;
 import net.minecraft.util.RandomSource;
 
 /** Os dois galetos que o galista traz: no nível do jogador, quase sempre Caipiras e Raçudos. */
-final class TimeGalista {
+public final class TimeGalista {
 	static final int QUANTOS = 2;
 	/** Quantos galetos do Bando contam para o nível: os três que entram na Rinha. */
 	private static final int CONTAM = 3;
@@ -20,7 +20,7 @@ final class TimeGalista {
 	private TimeGalista() {}
 
 	/** A média dos três primeiros do Bando, arredondada; nunca acima do maior deles. */
-	static int nivel(List<EquipeTreinador.Guardado> bando) {
+	public static int nivel(List<EquipeTreinador.Guardado> bando) {
 		final int[] n = bando.stream().limit(CONTAM).mapToInt(g -> g.individuo().nivel()).toArray();
 		if (n.length == 0)
 			return 1;

@@ -1,0 +1,16 @@
+{
+  "_leia": "Escada do galinheiro (ideia 25), escrito à mão. Cada trecho vale do degrau dele até o próximo. raridades = peso de cada raridade no sorteio do trio (Comum = Caipira, Raro = Raçudo, Épico = Campeão, Mítico = Encantado); coringa = chance de o trio se cobrir (um deles vence um elemento que vence outro); suporte, trocas e esperteza = quão bem o jogo comanda (suporte e esperteza são chances de 0 a 1; trocas é por Rinha); tempera = pontos de Têmpera no melhor atributo de cada galeto do trio (0 a 100). O nível é sempre o do jogador. Depois de mexer, meça com ferramentas/simular_rinha.sh escada.",
+  "trechos": [
+    { "degrau": 1, "raridades": {"Comum": 1}, "coringa": 0, "suporte": 0, "trocas": 0, "esperteza": 0, "tempera": 0 },
+    { "degrau": 4, "raridades": {"Comum": 4, "Raro": 1}, "coringa": 0.3, "suporte": 0.1, "trocas": 1, "esperteza": 0, "tempera": 0 },
+    { "degrau": 6, "raridades": {"Comum": 6, "Raro": 2, "Épico": 1}, "coringa": 0.4, "suporte": 0.1, "trocas": 1, "esperteza": 0.1, "tempera": 0 },
+    { "degrau": 8, "raridades": {"Comum": 5, "Raro": 2, "Épico": 2}, "coringa": 0.5, "suporte": 0.2, "trocas": 1, "esperteza": 0.15, "tempera": 0 },
+    { "degrau": 10, "raridades": {"Comum": 6, "Raro": 2, "Épico": 2, "Mítico": 1}, "coringa": 0.6, "suporte": 0.2, "trocas": 1, "esperteza": 0.2, "tempera": 0 },
+    { "degrau": 12, "raridades": {"Comum": 5, "Raro": 2, "Épico": 2, "Mítico": 2}, "coringa": 0.8, "suporte": 0.3, "trocas": 2, "esperteza": 0.2, "tempera": 0 },
+    { "degrau": 14, "raridades": {"Comum": 4, "Raro": 1, "Épico": 2, "Mítico": 2}, "coringa": 1, "suporte": 0.3, "trocas": 2, "esperteza": 0.25, "tempera": 0 },
+    { "degrau": 17, "raridades": {"Comum": 4, "Raro": 1, "Épico": 2, "Mítico": 3}, "coringa": 1, "suporte": 0.3, "trocas": 2, "esperteza": 0.3, "tempera": 0 },
+    { "degrau": 20, "raridades": {"Comum": 3, "Raro": 1, "Épico": 2, "Mítico": 4}, "coringa": 1, "suporte": 0.3, "trocas": 2, "esperteza": 0.35, "tempera": 0 },
+    { "degrau": 25, "raridades": {"Comum": 2, "Raro": 1, "Épico": 2, "Mítico": 5}, "coringa": 1, "suporte": 0.3, "trocas": 2, "esperteza": 0.45, "tempera": 0 },
+    { "degrau": 30, "raridades": {"Comum": 1, "Raro": 1, "Épico": 2, "Mítico": 6}, "coringa": 1, "suporte": 0.3, "trocas": 2, "esperteza": 0.55, "tempera": 0 }
+  ]
+}

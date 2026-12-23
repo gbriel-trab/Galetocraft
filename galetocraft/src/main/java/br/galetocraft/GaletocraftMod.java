@@ -3,8 +3,6 @@ package br.galetocraft;
 import br.galetocraft.captura.EventosTreinador;
 import br.galetocraft.casa.PoleiroBlock;
 import br.galetocraft.dados.DadosGaletocraft;
-import br.galetocraft.desafio.EscadaBlock;
-import br.galetocraft.desafio.EspantalhoBlock;
 import br.galetocraft.jogador.PenaDoJogador;
 import br.galetocraft.jogador.Preferencias;
 import br.galetocraft.mestre.CadeiraBlock;
@@ -90,9 +88,9 @@ public class GaletocraftMod implements ModInitializer {
 
 		// ---- desafios: cadeira, Noite dos sete, escada e espantalho ----
 		CadeiraBlock.registrar();
-		EscadaBlock.registrar();
-		EspantalhoBlock.registrar();
 		br.galetocraft.mestre.NoiteDosSete.registrar();
+		br.galetocraft.desafio.Escada.registrar();
+		br.galetocraft.desafio.Espantalhos.registrar();
 
 		// ---- festa: estreia, bandinha e arquibancada ----
 

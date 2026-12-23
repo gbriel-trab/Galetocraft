@@ -145,6 +145,7 @@ public class GaletocraftClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(br.galetocraft.mestre.NoiteDosSete.Escolher.TIPO, (pacote, ctx) -> {
 			br.galetocraft.client.tela.TelaNoite.chamar(pacote);
 		});
+		br.galetocraft.client.desafio.Desafios.registrar();
 
 		// ---- festa: estreia, bandinha e arquibancada ----
 

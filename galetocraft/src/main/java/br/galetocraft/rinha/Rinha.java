@@ -78,6 +78,8 @@ final class Rinha {
 	GaloEntity entAdv;
 	/** Quem é o adversário: Mestre, galista, escada... (null contra um indomado). */
 	final Desafio desafio;
+	/** Quem comanda o lado de lá (null = ninguém: indomado). */
+	Comandante comandante;
 	GaloEntity entMeu;
 	final Vec3 posJogador;
 	private int ativo;
@@ -173,6 +175,7 @@ final class Rinha {
 		this.entMeu = entMeu;
 		this.entAdv = entAdv;
 		this.desafio = desafio;
+		this.comandante = desafio == null ? null : desafio.comandante;
 		this.posJogador = jogador.position();
 		this.rnd = jogador.getRandom();
 		this.torcidaMinha = Torcida.de(jogador);
@@ -1064,6 +1067,11 @@ final class Rinha {
 			for (Golpe g : adv.golpes)
 				if (g.id().equals(desafio.golpe.id()) && adv.podeUsar(g))
 					return g;
+		if (comandante != null && comandante.esperteza() > 0 && rnd.nextDouble() < comandante.esperteza()) {
+			final Golpe certeiro = Comandante.melhor(this, adv, meu());
+			if (certeiro != null)
+				return certeiro;
+		}
 		final Golpe habitual = habito();
 		if (habitual != null)
 			return habitual;
@@ -1082,7 +1090,7 @@ final class Rinha {
 		if (!curas.isEmpty() && adv.hp < adv.hpMax * 0.4 && rnd.nextBoolean())
 			return curas.get(rnd.nextInt(curas.size()));
 		// Mestre (balanceamento de 29/11): de vez em quando usa um suporte que ainda não está valendo; o indomado não
-		if (desafio != null && rnd.nextDouble() < 0.3) {
+		if (comandante != null && rnd.nextDouble() < comandante.suporte()) {
 			final Golpe sup = suporteUtilIA();
 			if (sup != null)
 				return sup;
@@ -1189,7 +1197,7 @@ final class Rinha {
 	 * treino. Só depois que o galeto agiu uma vez e nunca antes de demonstrar o golpe do treino. −1 = não troca.
 	 */
 	int trocaDoMestre() {
-		if (advs.size() < 2 || trocasDoMestre >= TROCAS_DO_MESTRE || adv.preso > 0 || adv.acoesEmCampo == 0
+		if (advs.size() < 2 || trocasDoMestre >= (comandante == null ? TROCAS_DO_MESTRE : comandante.trocas()) || adv.preso > 0 || adv.acoesEmCampo == 0
 				|| faltaDemonstrar())
 			return -1;
 		int melhor = -1;
@@ -2141,8 +2149,8 @@ final class Rinha {
 		}
 		// ele cai e fica: o resto do fim é a CenaFinal, com o jogador já solto
 		carimbo(t("rinha.carimbo.vitoria"), 0xFFD54A);
-		passo(desafio == null ? t("rinha.venceu.no_mato", adv.nome()) : t(desafio.ensina() ? "rinha.venceu.treino" : "rinha.venceu", desafio.nome),
-				() -> cair(ent(false)), DESMAIO);
+		passo(desafio == null ? t("rinha.venceu.no_mato", adv.nome()) : desafio.fraseVenceu != null ? desafio.fraseVenceu
+				: t(desafio.ensina() ? "rinha.venceu.treino" : "rinha.venceu", desafio.nome), () -> cair(ent(false)), DESMAIO);
 		final StringBuilder resumo = new StringBuilder(t("rinha.vitoria"));
 		if (desafio == null || desafio.daXp)
 			repartirXp("xp.lutou", xpDaVitoria(), null, resumo);

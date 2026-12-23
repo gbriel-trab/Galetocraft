@@ -198,6 +198,9 @@ final class ArenaTerreiro {
 		estandarte("red_wool", new Vec3(a.x, ya, a.z), 3.8, false);
 		final double alto = altoDoLeque(jogador, b);
 		estandarte("green_wool", new Vec3(b.x, yb, b.z), alto, true);
+		final int recorde = br.galetocraft.desafio.Escada.de(jogador).recorde();
+		if (recorde > 0)
+			amarrar(br.galetocraft.desafio.Fita.de(recorde).bloco, new Vec3(b.x, yb, b.z), alto);
 		br.galetocraft.mestre.LequeDePlumas.montar(mundo, new Vec3(b.x, yb + alto - 0.02, b.z).subtract(frente.scale(0.2)), frente, tamanhoDoLeque(olho, b),
 				jogador, MARCA, tag);
 	}
@@ -218,6 +221,20 @@ final class ArenaTerreiro {
 		bloco(pano, "", f.x, topo - comp - lado / 2, f.z, lado, lado, 0.04, yaw, Math.PI / 4, true);
 		bloco("gold_block", "", e.x, topo - 0.16, e.z, larg, 0.06, 0.02, yaw, 0, true);
 		bloco("gold_block", "", e.x, topo - comp * 0.5 - emblema / 2, e.z, emblema, emblema, 0.02, yaw, Math.PI / 4, true);
+	}
+
+	/** A fita do recorde na escada do galinheiro (ideia 25), numa tabuinha escura pendurada na ponta da travessa que sobra do outro lado da lanterna. */
+	private void amarrar(String pano, Vec3 m, double alto) {
+		final double yaw = Math.atan2(-direita.z, direita.x), y = m.y + alto - 0.42;
+		final Vec3 meio = m.subtract(direita.scale(0.76)), no = meio.subtract(frente.scale(0.25)), tabua = meio.subtract(frente.scale(0.17));
+		bloco("dark_oak_planks", "", tabua.x, y - 0.5, tabua.z, 0.62, 0.8, 0.05, yaw, 0, true);
+		for (int lado : new int[] { -1, 1 }) {
+			final Vec3 alca = no.add(direita.scale(0.16 * lado)), ponta = no.add(direita.scale(0.1 * lado));
+			bloco(pano, "", alca.x, y, alca.z, 0.25, 0.18, 0.05, yaw, 0.35 * lado, true);
+			bloco(pano, "", ponta.x, y - (lado < 0 ? 0.42 : 0.35), ponta.z, 0.12, lado < 0 ? 0.46 : 0.39, 0.04, yaw, 0.22 * lado, true);
+		}
+		final Vec3 frenteDoNo = no.subtract(frente.scale(0.03));
+		bloco(pano, "", frenteDoNo.x, y + 0.01, frenteDoNo.z, 0.13, 0.15, 0.08, yaw, 0, true);
 	}
 
 	/** Os cartões de cima ocupam a tela até este tanto de graus acima do meio (tela 16:9 no campo de visão padrão). */

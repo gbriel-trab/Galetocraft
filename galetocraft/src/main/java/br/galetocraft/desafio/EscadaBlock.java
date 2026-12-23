@@ -2,11 +2,24 @@ package br.galetocraft.desafio;
 
 import br.galetocraft.registro.BlocoAlto;
 import br.galetocraft.registro.ModBlocos;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Escada do galinheiro: a tábua com dez travessas, encostada num mourão, que leva até a casinha caiada onde brilha o ovo dourado.
@@ -14,7 +27,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * <p>A tábua sobe da frente para trás. Cada travessa vai de x = 0,125 a x = 0,875 (0,75 de largura) e tem 0,0625 de altura; a tábua,
  * atrás dela, só tem 0,5 de largura: nas pontas dá para amarrar uma fita.
  */
-public final class EscadaBlock extends BlocoAlto {
+public final class EscadaBlock extends BlocoAlto implements EntityBlock {
 	public static final int TRAVESSAS = 10;
 	/** De quantos em quantos blocos vem uma travessa, na altura. */
 	public static final double ENTRE_TRAVESSAS = 0.125;
@@ -34,6 +47,25 @@ public final class EscadaBlock extends BlocoAlto {
 
 	public static void registrar() {
 		ESCADA = ModBlocos.registrar("escada_galinheiro", EscadaBlock::new, propriedades().mapColor(MapColor.WOOD).sound(SoundType.WOOD));
+	}
+
+	@Override
+	public @Nullable BlockEntity newBlockEntity(BlockPos onde, BlockState estado) {
+		return estado.getValue(HALF) == DoubleBlockHalf.LOWER ? new EscadaMemoria(onde, estado) : null;
+	}
+
+	@Override
+	public void setPlacedBy(Level mundo, BlockPos onde, BlockState estado, @Nullable LivingEntity quem, ItemStack item) {
+		super.setPlacedBy(mundo, onde, estado, quem, item);
+		if (quem instanceof ServerPlayer jogador && mundo.getBlockEntity(onde) instanceof EscadaMemoria memoria)
+			memoria.doDono(jogador);
+	}
+
+	@Override
+	protected InteractionResult useWithoutItem(BlockState estado, Level mundo, BlockPos onde, Player quem, BlockHitResult mira) {
+		if (quem instanceof ServerPlayer jogador)
+			Escada.abrir(jogador, estado.getValue(HALF) == DoubleBlockHalf.LOWER ? onde : onde.below());
+		return InteractionResult.SUCCESS;
 	}
 
 	/**

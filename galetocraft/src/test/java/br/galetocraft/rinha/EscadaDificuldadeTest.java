@@ -1,0 +1,23 @@
+package br.galetocraft.rinha;
+
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.api.Test;
+
+/** A escada do galinheiro no motor de verdade: um time razoável sobe fácil no começo e briga no degrau 15, sem parede no caminho. */
+class EscadaDificuldadeTest {
+	private static final int LUTAS = 250;
+
+	@Test
+	void aChanceDeVencerCaiAosPoucos() {
+		final int[] degraus = { 1, 5, 8, 11, 15, 20, 30 };
+		final double[] vence = java.util.Arrays.stream(degraus).parallel()
+				.mapToDouble(d -> (SimuladorRinha.vitoriasNaEscada(d, 12, LUTAS) + SimuladorRinha.vitoriasNaEscada(d, 30, LUTAS)) / 2).toArray();
+		final String lido = java.util.Arrays.toString(vence);
+		assertTrue(vence[0] > 0.78 && vence[0] < 0.94, "no primeiro degrau, perto de 85%: " + lido);
+		assertTrue(vence[4] > 0.43 && vence[4] < 0.63, "no degrau 15, perto de 50%: " + lido);
+		assertTrue(vence[6] > 0.15, "nem lá no alto é impossível: " + lido);
+		for (int i = 1; i < vence.length; i++)
+			assertTrue(vence[i] < vence[i - 1] + 0.05 && vence[i] > vence[i - 1] - 0.22, "do " + degraus[i - 1] + " ao " + degraus[i] + ": " + lido);
+	}
+}
