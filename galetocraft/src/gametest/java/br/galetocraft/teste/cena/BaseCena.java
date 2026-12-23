@@ -57,13 +57,21 @@ public final class BaseCena implements CenaNoJogo {
 		palco.conferirIgual("TelaGaletario", palco.tela(), "fechar os sons volta ao Galetário");
 
 		// despedida: corre para longe e some, sem poder ser desafiado nem capturado
+		palco.fazerNoCliente(mc -> mc.setScreen(null));
 		palco.comando("summon galetocraft:taturico 0 -60 5");
 		palco.esperar(5);
-		palco.fazerNoServidor(p -> Palco.galetos(p).get(0).irEmbora());
+		final double[] antes = palco.noServidor(p -> {
+			final var g = Palco.galetos(p).get(0);
+			g.irEmbora();
+			return new double[] { g.getX(), g.getZ(), g.distanceTo(p) };
+		});
 		palco.conferir(palco.noServidor(p -> !Palco.galetos(p).get(0).desafiavel() && !Palco.galetos(p).get(0).capturavel()), "indo embora, ninguém mexe com ele");
 		palco.esperar(30);
-		final double andou = palco.noServidor(p -> Palco.galetos(p).stream().mapToDouble(g -> g.distanceTo(p)).max().orElse(0));
-		palco.conferir(andou > 7, "corre para longe (" + andou + " blocos)");
+		final double[] depois = palco.noServidor(p -> Palco.galetos(p).stream().findFirst()
+				.map(g -> new double[] { Math.hypot(g.getX() - antes[0], g.getZ() - antes[1]), g.distanceTo(p) }).orElse(new double[2]));
+		// ele escolhe o rumo na metade de lá do mapa: pode sair de lado, então conta o quanto correu e se ficou mais longe
+		palco.conferir(depois[0] > 3 && depois[1] > antes[2] + 0.5,
+				"corre para longe (andou " + depois[0] + " blocos; do jogador, de " + antes[2] + " a " + depois[1] + ")");
 		palco.foto("despedida");
 		palco.conferir(palco.esperarAte(220, () -> palco.noServidor(p -> Palco.galetos(p).isEmpty())), "some no mato");
 
