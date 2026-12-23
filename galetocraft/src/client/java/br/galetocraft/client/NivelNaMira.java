@@ -43,7 +43,7 @@ public final class NivelNaMira {
 	}
 
 	/** "Taturico · Nv. 12". A espécie que o jogador ainda não encontrou fica sem nome, como no Galetário. */
-	static Component rotulo(GaloEntity g) {
+	public static Component rotulo(GaloEntity g) {
 		final Minecraft mc = Minecraft.getInstance();
 		final Especie especie = g.dadosEspecie();
 		final boolean conhece = especie == null || mc.player != null && Descobertas.de(mc.player).conhecimento(especie.id()) != Conhecimento.DESCONHECIDA;
