@@ -108,7 +108,7 @@ O dono aprovou 28 ideias do estudo de comentários de jogadores, uma delas com m
 
 - **Números:** os arquivos `.json` da tabela ficam em `galetocraft/src/main/resources/galetocraft_dados/` e podem ser mudados à mão. Os outros dessa pasta (golpes, espécies, captura e mais alguns) são refeitos por programa: o que você mudar neles se perde quando ele rodar de novo.
 - **Textos:** ficam em `ferramentas/idiomas/`, português e inglês na mesma linha.
-- **Uma vez por dia:** galista, prêmio da cadeira, espantalho, reduto e Noite dos sete perguntam o dia a `mundo/Dia`, que conta dias de jogo. Com o relógio do mundo parado, o dia continua virando.
+- **Uma vez por dia:** galista, prêmio da cadeira, espantalho, balaio do poleiro, reduto e Noite dos sete perguntam o dia a `mundo/Dia`, que conta dias de jogo. Com o relógio do mundo parado, o dia continua virando.
 - **Um lugar de cada vez:** cada Mestre está no acampamento, na cadeira ou na roda dos sete, nunca em dois lugares perto um do outro. Enquanto ele está fora, o acampamento fica aceso e vazio. Cada galeto também está em um lugar só: quem sai no braço, de montaria ou para a Rinha some do terreiro enquanto você está por ali (até 64 blocos) e volta depois. Em servidor, com os jogadores longe um do outro, o mesmo Mestre pode sentar na casa dos dois na mesma noite.
 - **Teste no Minecraft:** `GALETO_MODULO=<cena> gradlew runClientGameTest` (várias cenas: separe com vírgula; em inglês, some `GALETO_LINGUA=en_us`). `GALETO_ANTIGO=1` abre um mundo salvo pela versão 0.1.0 e confere que nada do jogador se perde.
 
@@ -130,6 +130,7 @@ O dono aprovou 28 ideias do estudo de comentários de jogadores, uma delas com m
 | Plantel arrumado | `captura/FiltroPlantel`, `captura/BandosProntos` | — | Plantel, Sincronia |
 | Estreia do inicial | `estreia/`, `rinha/GerenciadorRinhas.estrear`; tela `TelaConvite` | `estreia.json`, `idiomas/festa.json` | Estreia |
 | Poleiro | `casa/Poleiro*`, `casa/Moradores` | `poleiro.json`, `idiomas/poleiro.json` | Poleiro |
+| Balaio da manhã | `casa/Balaio`, `casa/BalaioRegras`; dica em `client/tela/BalaioDica` | `balaio.json`, `idiomas/balaio.json` | Balaio |
 | Galeto no braço e montaria | `casa/Colo*`, `casa/Montaria` | `colo_e_montaria.json`, `idiomas/colo.json` | Colo, Montaria |
 | Compadres | `lacos/Compadres` | `lacos.json`, `idiomas/lacos.json` | Compadres |
 | De volta ao mato | `lacos/Mato`, `lacos/Redutos` | `lacos.json`, `idiomas/lacos.json` | Mato |
@@ -144,8 +145,8 @@ O dono aprovou 28 ideias do estudo de comentários de jogadores, uma delas com m
 
 **Sem os bichos do Minecraft** (pedido do dono: "deixe só os galetos"), estas coisas do jogo original mudam:
 
-- lã, couro, carne, ovos, penas, flechas e pérolas de Ender ficam raros: não vêm mais de bicho, só dos baús e das construções do mundo e um pouco da pesca. A cama passa a ser feita com 3 fardos de feno em cima de 3 tábuas;
-- varas de blaze acabaram de vez. Sem elas não dá para fazer poções nem olho de Ender, e num mundo novo não se chega ao End;
+- lã, couro, carne, ovos, penas, flechas e pérolas de Ender ficam raros: não vêm mais de bicho, só dos baús e das construções do mundo e um pouco da pesca (couro, penas e pérolas também do balaio do poleiro). A cama passa a ser feita com 3 fardos de feno em cima de 3 tábuas;
+- varas de blaze só vêm do balaio do poleiro: um Encantado de Fogo com Sangue 150 ou mais traz uma vara ou três pós de blaze por dia (sem esse Sangue, um pó ou creme de magma). É esse o caminho para poções, olho de Ender e o End num mundo novo; pérolas de Ender vêm de um Encantado de Ar com Sangue 150 ou mais, ou do Quetzalcocó;
 - aldeões e trocas: as vilas ficam vazias;
 - o dragão: o portal de volta do End abre sozinho;
 - 82 metas do Minecraft que pediam bichos ficam escondidas na tela Progressos;

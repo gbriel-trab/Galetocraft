@@ -440,14 +440,10 @@ CORES.update({
 })
 BALAIO_X, BALAIO_Z = 12.5, 3.5  # o meio dele: na frente, do lado oposto ao milho, embaixo da vara do meio
 CHITA = """
-rrrrsr
-rcrrrr
-crcrrs
-rcrrrr
-rrrrsr
-srrrrc
-rrrrcr
-rrsrrc
+rrrcrsrc
+rcrrrcrr
+srrcrrrc
+rcrsrcrr
 """
 PENA_DO_BALAIO = """
 ..Yz.
@@ -484,7 +480,7 @@ def trancado(larg, alt, dx=0, soma=0):
 
 
 def chita(larg, alt, dx=0, dy=0, soma=0):
-    """Pano vermelho de florzinha creme (o miolo é o próprio pano)."""
+    """Pano vermelho de florzinha creme."""
     d = CHITA.split()
     letra = {"r": ("chita", 2), "s": ("chita", 1), "c": ("creme", 3)}
     t = Tela(larg, alt)

@@ -7,5 +7,5 @@
   "balaio.traz": ["Traz por dia:", "Daily gift:"],
   "balaio.um_destes": ["Traz por dia um destes:", "Daily gift, one of these:"],
   "balaio.sangue_sobe": ["%1$s + Sangue %2$s", "%1$s + Bloodline %2$s"],
-  "balaio.sangue_falta": ["%1$s (com Sangue %2$s, melhora)", "%1$s (better at Bloodline %2$s)"]
+  "balaio.sangue_falta": ["%1$s (Sangue %2$s: +1)", "%1$s (Bloodline %2$s: +1)"]
 }

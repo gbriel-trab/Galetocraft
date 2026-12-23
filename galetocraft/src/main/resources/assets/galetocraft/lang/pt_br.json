@@ -112,7 +112,7 @@
   "galetocraft.balaio.de_quem": "O balaio é de %s",
   "galetocraft.balaio.mais": "e mais %s",
   "galetocraft.balaio.pegou": "Do balaio: %s",
-  "galetocraft.balaio.sangue_falta": "%1$s (com Sangue %2$s, melhora)",
+  "galetocraft.balaio.sangue_falta": "%1$s (Sangue %2$s: +1)",
   "galetocraft.balaio.sangue_sobe": "%1$s + Sangue %2$s",
   "galetocraft.balaio.traz": "Traz por dia:",
   "galetocraft.balaio.um_destes": "Traz por dia um destes:",

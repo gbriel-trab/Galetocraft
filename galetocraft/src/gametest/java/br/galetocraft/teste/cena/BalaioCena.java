@@ -231,6 +231,8 @@ public final class BalaioCena implements CenaNoJogo {
 		for (boolean cheio : new boolean[] { false, true }) {
 			if (cheio)
 				amanhecer();
+			else
+				palco.esperar(120); // as peninhas de quem acabou de pegar caem
 			final String q = cheio ? "cheio" : "vazio";
 			semGenteNaFrente();
 			olhar(balaio().add(0.55, 0.75, -1.15), balaio().add(-0.05, 0.12, 0.1));
