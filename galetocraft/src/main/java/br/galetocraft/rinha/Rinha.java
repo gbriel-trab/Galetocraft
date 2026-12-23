@@ -2382,7 +2382,7 @@ final class Rinha {
 		if (mensagem != null) {
 			final MutableComponent resumo = Component.literal(mensagem);
 			if (comoAcabou == EventosRinha.Fim.CAPTURA) // só o jogo de quem joga sabe qual é a tecla
-				resumo.append(" ").append(Textos.t("rinha.captura.tecla", Component.keybind("key.galetocraft.equipe")));
+				resumo.append(mensagem.endsWith("!") ? " " : " · ").append(Textos.t("rinha.captura.tecla", Component.keybind("key.galetocraft.equipe")));
 			jogador.displayClientMessage(resumo.withStyle(
 					comoAcabou == EventosRinha.Fim.VITORIA || comoAcabou == EventosRinha.Fim.CAPTURA ? ChatFormatting.GOLD : ChatFormatting.GRAY), false);
 		}
