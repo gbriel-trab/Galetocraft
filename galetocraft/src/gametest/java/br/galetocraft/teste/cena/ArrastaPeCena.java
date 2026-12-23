@@ -53,6 +53,12 @@ public final class ArrastaPeCena implements CenaNoJogo {
 			morar(0, 6);
 			palco.esperarAte(80, () -> palco.noServidor(p -> corpos(p).size()) == 6);
 			pares();
+			if (SO.contains("fita")) { // os quadros da tira: só quando pedem
+				final int[] quadros = new int[30];
+				for (int i = 0; i < 30; i++)
+					quadros[i] = i * 4;
+				dePerto(quadros);
+			}
 			if (parte("chega"))
 				chegaDepois();
 			if (parte("fim"))
@@ -84,10 +90,15 @@ public final class ArrastaPeCena implements CenaNoJogo {
 	}
 
 	private void morar(int de, int ate) {
-		palco.fazerNoServidor(p -> {
+		palco.conferir(palco.noServidor(p -> {
+			final Vec3 era = p.position();
+			p.setPos(0.5, -60, 5.5); // o poleiro só obedece a quem está perto
+			boolean todos = true;
 			for (int i = de; i < ate; i++)
-				Moradores.atender(p, new Moradores.Morar(AQUI, EquipeTreinador.de(p).todos().get(i).id(), true));
-		});
+				todos &= Moradores.atender(p, new Moradores.Morar(AQUI, EquipeTreinador.de(p).todos().get(i).id(), true));
+			p.setPos(era);
+			return todos;
+		}), "moram no poleiro: " + de + " a " + (ate - 1));
 	}
 
 	private int dancam() {
@@ -182,30 +193,46 @@ public final class ArrastaPeCena implements CenaNoJogo {
 		palco.esperar(30);
 		palco.conferirIgual("", foraDoCompasso(), "todos no compasso do relógio, cada um com o clipe dele");
 		final Vec3 meio = palco.noServidor(p -> corpos(p).stream().map(GaloEntity::position).reduce(Vec3.ZERO, Vec3::add).scale(1 / 6.0));
-		olhar(meio.add(-7.5, 4.5, -5.5), meio.add(0, 0.8, 0));
+		olhar(meio.add(-5.5, 3.6, -5), meio.add(0, 0.4, 0));
 		for (int i = 0; i < 8; i++) {
 			esperarFase(i < 5 ? 8 + i * 15 : i == 5 ? 90 : i == 6 ? 107 : 118);
 			palco.foto("pares_lado_" + i);
 		}
-		olhar(meio.add(0, 11, -2.5), meio);
+		olhar(meio.add(0, 9, -2), meio);
 		for (int f : new int[] { 10, 50, 90, 107 }) {
 			esperarFase(f);
 			palco.foto("pares_cima_" + f);
 		}
-		// um par de perto: o de tamanho médio
-		final double[] perto = palco.noServidor(p -> {
-			final List<GaloEntity> l = corpos(p).stream().filter(g -> g.especie().equals("taturico") || g.especie().equals("axococo")).toList();
-			final Vec3 m = l.get(0).position().add(l.get(1).position()).scale(0.5), r = l.get(1).position().subtract(l.get(0).position()).normalize();
-			return new double[] { m.x, m.y, m.z, r.x, r.z };
+		dePerto(8, 22, 36, 50, 64, 78, 90, 100, 107, 118);
+		palco.conferirIgual(6, dancam(), "a dança continua por mais de duas voltas");
+		palco.conferirIgual("", foraDoCompasso(), "e ninguém saiu do compasso");
+	}
+
+	/** O par dos dois de tamanho médio, visto pelo lado mais livre, nestes ticks da volta. */
+	private void dePerto(int... fases) {
+		final double[] v = palco.noServidor(p -> {
+			final List<GaloEntity> l = corpos(p).stream().filter(g -> g.danca() != GaloEntity.SEM_DANCA).toList();
+			final GaloEntity a = l.stream().filter(g -> g.especie().equals("taturico")).findFirst().orElseThrow();
+			final GaloEntity b = l.stream().filter(g -> g.danca() != a.danca() && noRumo(a, g)).min(Comparator.comparingDouble(g -> g.distanceTo(a))).orElseThrow();
+			final Vec3 m = a.position().add(b.position()).scale(0.5), r = b.position().subtract(a.position()).normalize();
+			Vec3 olho = null;
+			double livre = -1;
+			for (int g : new int[] { 55, 125, 235, 305 }) {
+				final double c = Math.cos(Math.toRadians(g)), s = Math.sin(Math.toRadians(g));
+				final Vec3 o = m.add((r.x * c - r.z * s) * 3.2, 1.5, (r.z * c + r.x * s) * 3.2);
+				final double perto = Math.min(o.distanceTo(CAIXA.getBottomCenter()), corpos(p).stream().filter(x -> x != a && x != b).mapToDouble(x -> x.position().distanceTo(o)).min().orElse(9));
+				if (perto > livre) {
+					livre = perto;
+					olho = o;
+				}
+			}
+			return new double[] { olho.x, olho.y, olho.z, m.x, m.y + 0.45, m.z };
 		});
-		final Vec3 m = new Vec3(perto[0], perto[1], perto[2]), lado = new Vec3(-perto[4], 0, perto[3]);
-		olhar(m.add(lado.scale(lado.dot(m.subtract(meio)) < 0 ? -3.4 : 3.4)).add(0, 1.5, 0), m.add(0, 0.5, 0));
-		for (int f : new int[] { 8, 22, 36, 50, 64, 78, 90, 100, 107, 118 }) {
+		olhar(new Vec3(v[0], v[1], v[2]), new Vec3(v[3], v[4], v[5]));
+		for (int f : fases) {
 			esperarFase(f);
 			palco.foto(String.format("par_perto_%03d", f));
 		}
-		palco.conferirIgual(6, dancam(), "a dança continua por mais de duas voltas");
-		palco.conferirIgual("", foraDoCompasso(), "e ninguém saiu do compasso");
 	}
 
 	/** Um sétimo chega e dança sozinho; um oitavo chega e faz par com ele na próxima volta. */
@@ -280,9 +307,9 @@ public final class ArrastaPeCena implements CenaNoJogo {
 			palco.esperarAte(600, () -> dancam() >= 6);
 		}
 		palco.comando("gamemode survival @p");
-		palco.comando("tp @p 0.5 -60 0.5 0 0");
+		palco.comando("tp @p 0.5 -60 -9.5 180 10"); // de costas para o terreiro: a caixa não fica na mira
 		palco.esperar(3);
-		palco.conferir(LutaDeTeste.contraIndomado(palco, "vagalo:3"), "começou uma Rinha ao lado do poleiro");
+		palco.conferir(LutaDeTeste.lancarNoIndomado(palco, "vagalo:3"), "começou uma Rinha ao lado do poleiro");
 		palco.esperar(15);
 		palco.conferirIgual(0, dancam(), "a dança acaba quando começa a Rinha");
 		palco.fazerNoServidor(p -> br.galetocraft.rinha.GerenciadorRinhas.testeAcabar(p, br.galetocraft.rinha.EventosRinha.Fim.VITORIA));
