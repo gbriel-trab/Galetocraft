@@ -20,7 +20,7 @@
  "velocidade": {"agilidade": [35, 165], "blocos": [6.5, 11.5]},
  "montaria": {
   "pirococo": {"alto": 1.03, "atras": 0.43, "pernas": 25, "passo": 3.0},
-  "cocorrego": {"alto": 1.25, "atras": 0.72, "pernas": 40, "passo": 3.0, "some": ["pescoco"]},
+  "cocorrego": {"alto": 1.25, "atras": 0.76, "pernas": 40, "passo": 3.0, "some": ["pescoco"]},
   "esporoco": {"alto": 0.95, "atras": 0.40, "pernas": 30, "passo": 3.0},
   "cocorak": {"alto": 2.20, "atras": 0.62, "pernas": 35, "passo": 2.6, "some": ["gola"]},
   "cocorion": {"alto": 0.92, "atras": 0.50, "pernas": 25, "passo": 3.0, "some": ["gola"]},
