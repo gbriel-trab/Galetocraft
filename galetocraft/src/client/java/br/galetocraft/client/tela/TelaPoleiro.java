@@ -135,7 +135,7 @@ public class TelaPoleiro extends TelaBase {
 		else
 			deOutro(g, mx, my, dica);
 		if (!dica.isEmpty())
-			g.setTooltipForNextFrame(font, dica, mx, my, Terreiro.DICA);
+			Terreiro.dica(g, font, dica, mx, my);
 	}
 
 	private void titulo(GuiGraphics g, String texto) {

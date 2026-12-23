@@ -132,7 +132,7 @@ public class TelaGaletario extends TelaBase {
 		final boolean s = mx >= fx && mx < fx + 16 && my >= y + 2 && my < y + 22;
 		LivroAntigo.fita(g, font, fx, y + 2, 16, s ? 15 : 13, Terreiro.PANO_MARROM, "♪", false);
 		if (s)
-			g.setTooltipForNextFrame(font, font.split(Textos.t("sons.titulo"), 210), mx, my, Terreiro.DICA);
+			Terreiro.dica(g, font, font.split(Textos.t("sons.titulo"), 210), mx, my);
 		areas.add(new Area(fx, y + 2, 16, 20, () -> {
 			if (minecraft != null)
 				minecraft.setScreen(new TelaSons(this));
@@ -305,7 +305,7 @@ public class TelaGaletario extends TelaBase {
 			dica.addAll(font.split(Component.literal(e.nome(lingua)).withColor(e.cor), 210));
 			dica.addAll(font.split(Textos.t("galetario.vence", e.nome(lingua), lista(vence(e))).withColor(VERDE & 0xFFFFFF), 210));
 			dica.addAll(font.split(Textos.t("galetario.teme", e.nome(lingua), lista(teme(e))).withColor(0xFF8A80), 210));
-			g.setTooltipForNextFrame(font, dica, mx, my, Terreiro.DICA);
+			Terreiro.dica(g, font, dica, mx, my);
 		}
 	}
 
@@ -367,7 +367,7 @@ public class TelaGaletario extends TelaBase {
 		if (s)
 			dica = font.split(Textos.t("galetario.troque.dica"), 210);
 		if (dica != null)
-			g.setTooltipForNextFrame(font, dica, mx, my, Terreiro.DICA);
+			Terreiro.dica(g, font, dica, mx, my);
 	}
 
 	private static void ornamento(GuiGraphics g, int x, int y, int w) {
@@ -443,7 +443,7 @@ public class TelaGaletario extends TelaBase {
 			}
 		}
 		if (dica != null)
-			g.setTooltipForNextFrame(font, dica, mx, my, Terreiro.DICA);
+			Terreiro.dica(g, font, dica, mx, my);
 	}
 
 	// ---------------------------------------------------------------- texto

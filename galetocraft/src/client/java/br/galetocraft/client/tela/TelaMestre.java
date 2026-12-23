@@ -133,7 +133,7 @@ public class TelaMestre extends TelaBase {
 		LivroAntigo.numeroPagina(g, font, (lv.pe() + lv.meio()) / 2, lv.py() + lv.ph() - 11, Textos.s("mestres.casa." + slug));
 		LivroAntigo.numeroPagina(g, font, (lv.meio() + lv.pd()) / 2, lv.py() + lv.ph() - 11, Textos.s("mestres.treino"));
 		if (!dica.isEmpty())
-			g.setTooltipForNextFrame(font, dica, mx, my, Terreiro.DICA);
+			Terreiro.dica(g, font, dica, mx, my);
 	}
 
 	// ---------------------------------------------------------------- página do Mestre

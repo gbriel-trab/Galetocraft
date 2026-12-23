@@ -181,7 +181,7 @@ public class TelaCompadres extends TelaBase {
 			segurar.desenhar(g, font, bx, by, bw, 19, Textos.s(pode() || mandou >= 0 ? "compadres.segure" : "compadres.escolha"), mx, my, tick, pode(), 0xFFB87A1C);
 		}
 		if (!dica.isEmpty())
-			g.setTooltipForNextFrame(font, dica, mx, my, Terreiro.DICA);
+			Terreiro.dica(g, font, dica, mx, my);
 	}
 
 	/** Um dos dois, virado para o outro. Comendo, ele abaixa a cabeça em cada bicada. */

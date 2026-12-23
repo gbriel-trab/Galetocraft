@@ -110,7 +110,7 @@ final class Galolpeteca {
 		lista(g, d, pe + 8, py + 7, meio - pe - 16, ph - 22, mx, my, dica);
 		ficha(g, d, meio + 8, py + 7, pd - meio - 16, ph - 22, mx, my, dica);
 		if (!dica.isEmpty())
-			g.setTooltipForNextFrame(font, dica, mx, my, Terreiro.DICA);
+			Terreiro.dica(g, font, dica, mx, my);
 	}
 
 	private void lista(GuiGraphics g, Descobertas d, int x, int y, int w, int h, int mx, int my, List<FormattedCharSequence> dica) {

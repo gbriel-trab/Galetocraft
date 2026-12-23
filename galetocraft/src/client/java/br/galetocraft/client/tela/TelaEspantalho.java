@@ -290,7 +290,7 @@ public class TelaEspantalho extends TelaBase {
 	/** A tela abre com o mouse no meio dela: a dica só aparece depois que ele anda. */
 	private void dica(GuiGraphics g, int mx, int my, List<FormattedCharSequence> linhas) {
 		if (andou)
-			g.setTooltipForNextFrame(font, linhas, mx, my, Terreiro.DICA);
+			Terreiro.dica(g, font, linhas, mx, my);
 	}
 
 	/** Quem chegou: os três galetos com o nível, o que está valendo e a resposta. */

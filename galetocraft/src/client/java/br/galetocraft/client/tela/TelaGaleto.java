@@ -110,7 +110,7 @@ public class TelaGaleto extends TelaBase {
 		LivroAntigo.numeroPagina(g, font, (lv.pe() + lv.meio()) / 2, lv.py() + lv.ph() - 11, Textos.s("tela.numero", pag));
 		LivroAntigo.numeroPagina(g, font, (lv.meio() + lv.pd()) / 2, lv.py() + lv.ph() - 11, esp.nome());
 		if (!dica.isEmpty())
-			g.setTooltipForNextFrame(font, dica, mx, my, Terreiro.DICA);
+			Terreiro.dica(g, font, dica, mx, my);
 	}
 
 	/** As fitas "Compadre" e "Soltar", da direita para a esquerda a partir de {@code fim}. */

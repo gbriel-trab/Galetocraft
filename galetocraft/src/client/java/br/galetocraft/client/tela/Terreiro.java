@@ -1,10 +1,13 @@
 package br.galetocraft.client.tela;
 
+import java.util.List;
+
 import br.galetocraft.GaletocraftMod;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.FormattedCharSequence;
 
 /**
  * Peças do terreiro (identidade da Rinha, 21/11): tábuas de madeira com pregos, placas de madeira para os botões e
@@ -18,6 +21,9 @@ final class Terreiro {
 	static final int PANO_VERDE = 0xFF2F6B3A, PANO_VERMELHO = 0xFF9E2A22, PANO_DOURADO = 0xFF9A6A14, PANO_MARROM = 0xFF5A3A22;
 	/** Dica do mouse de madeira escura com filete dourado (no lugar da roxa do jogo): sprites tooltip/terreiro_*. */
 	static final Identifier DICA = Identifier.fromNamespaceAndPath(GaletocraftMod.MOD_ID, "terreiro");
+	/** Quanto a moldura da dica passa do texto, de cada lado. */
+	private static final int MOLDURA = 4;
+
 	private Terreiro() {}
 
 	/**
@@ -80,6 +86,15 @@ final class Terreiro {
 	/** Placa de madeira (botão): normal, acesa (mouse em cima / escolhida) ou apagada. */
 	static void placa(GuiGraphics g, int x, int y, int w, int h, boolean acesa, boolean ativa) {
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, !ativa ? PLACA_OFF : acesa ? PLACA_SOBRE : PLACA, x, y, w, h);
+	}
+
+	/**
+	 * A dica ao lado do mouse, inteira dentro da janela. O jogo só cuida do texto na borda direita (a moldura passava dela)
+	 * e não cuida do alto: com o mouse perto do topo, a dica saía da janela.
+	 */
+	static void dica(GuiGraphics g, Font font, List<? extends FormattedCharSequence> linhas, int mx, int my) {
+		final int sobra = mx + 12 + linhas.stream().mapToInt(font::width).max().orElse(0) + MOLDURA - g.guiWidth();
+		g.setTooltipForNextFrame(font, linhas, sobra > 0 && sobra <= MOLDURA ? mx - sobra : mx, Math.max(my, 12 + MOLDURA), DICA);
 	}
 
 	/** Botão de placa com o texto centrado. */

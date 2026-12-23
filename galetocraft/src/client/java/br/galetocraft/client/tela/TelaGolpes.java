@@ -232,7 +232,7 @@ public class TelaGolpes extends TelaBase {
 			dica.addAll(font.split(Component.literal(i.descricao(lingua)), 200));
 			if (deCompadre(ind, i))
 				dica.addAll(Galinheiro.frase(font, 0xB8F0A0, Textos.t("compadres.quem_ensinou", Compadres.quemEnsinou(lingua, ind))));
-			g.setTooltipForNextFrame(font, dica, mx, my, Terreiro.DICA);
+			Terreiro.dica(g, font, dica, mx, my);
 		}
 	}
 

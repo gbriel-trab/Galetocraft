@@ -117,7 +117,7 @@ public class TelaEspecie extends TelaBase {
 			fx -= 4;
 		}
 		if (!dica.isEmpty())
-			g.setTooltipForNextFrame(font, dica, mx, my, Terreiro.DICA);
+			Terreiro.dica(g, font, dica, mx, my);
 	}
 
 	/** "Nº 021" */

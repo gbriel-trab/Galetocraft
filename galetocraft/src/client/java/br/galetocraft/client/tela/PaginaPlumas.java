@@ -90,7 +90,7 @@ final class PaginaPlumas {
 		else
 			lugar(g, Plumas.MESTRES.get(tocada), vencidos.contains(Plumas.MESTRES.get(tocada)), x, y, w, mx, my, dica);
 		if (!dica.isEmpty())
-			g.setTooltipForNextFrame(font, dica, mx, my, Terreiro.DICA);
+			Terreiro.dica(g, font, dica, mx, my);
 	}
 
 	/** Página da direita sem pluma tocada: o que elas são e como achar um Mestre. */

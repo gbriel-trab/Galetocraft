@@ -105,7 +105,7 @@ public class TelaEquipe extends TelaBase {
 			g.drawString(font, t, x0 + (LARGURA - font.width(t)) / 2, cartaoY() + CARTAO_A / 2 - 4, Terreiro.SUAVE, true);
 		}
 		if (!dica.isEmpty())
-			g.setTooltipForNextFrame(font, dica, ancora == null ? mx : ancora[0], ancora == null ? my : ancora[1], Terreiro.DICA);
+			Terreiro.dica(g, font, dica, ancora == null ? mx : ancora[0], ancora == null ? my : ancora[1]);
 	}
 
 	private void abrir(Screen tela) {

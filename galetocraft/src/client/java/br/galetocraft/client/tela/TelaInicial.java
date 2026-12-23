@@ -160,7 +160,7 @@ public class TelaInicial extends TelaBase {
 				if (sob.passivaDescricao() != null)
 					l.addAll(font.split(Component.literal(sob.passivaDescricao(lingua)), 200));
 			}
-			g.setTooltipForNextFrame(font, l, mx, my, Terreiro.DICA);
+			Terreiro.dica(g, font, l, mx, my);
 		}
 	}
 

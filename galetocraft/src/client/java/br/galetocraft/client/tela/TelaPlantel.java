@@ -265,7 +265,7 @@ public class TelaPlantel extends TelaBase {
 			g.setTooltipForNextFrame(font, dica, Math.min(prontosX - 8, width - 20 - dica.stream().mapToInt(font::width).max().orElse(0)),
 					prontoY(BandosProntos.QUANTOS) + 13, Terreiro.DICA);
 		else if (!dica.isEmpty() && voos.isEmpty() && solto == null)
-			g.setTooltipForNextFrame(font, dica, mx, my, Terreiro.DICA);
+			Terreiro.dica(g, font, dica, mx, my);
 	}
 
 	/** Põe cada um no seu lugar. Se a equipe mudou, quem trocou de lugar (ou ganhou estrela) voa do antigo para o novo. */

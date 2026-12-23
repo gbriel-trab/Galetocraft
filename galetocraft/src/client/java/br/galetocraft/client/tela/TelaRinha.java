@@ -404,7 +404,7 @@ public class TelaRinha extends TelaBase {
 		final List<FormattedCharSequence> l = new ArrayList<>();
 		for (String s : linhas)
 			l.addAll(quebrar(s, 180));
-		g.setTooltipForNextFrame(font, l, mx, my, Terreiro.DICA);
+		Terreiro.dica(g, font, l, mx, my);
 	}
 
 	// ================================================================== quadro

@@ -226,7 +226,7 @@ public class TelaCadeira extends TelaBase {
 		if (!dica.isEmpty()) {
 			final List<FormattedCharSequence> l = new ArrayList<>();
 			dica.forEach(d -> l.addAll(font.split(net.minecraft.network.chat.Component.literal(d), 190)));
-			g.setTooltipForNextFrame(font, l, mx, my, Terreiro.DICA);
+			Terreiro.dica(g, font, l, mx, my);
 		}
 	}
 

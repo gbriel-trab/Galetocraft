@@ -147,7 +147,7 @@ public class TelaEscada extends TelaBase {
 		final List<FormattedCharSequence> l = new ArrayList<>();
 		for (Component c : linhas)
 			l.addAll(font.split(c, 190));
-		g.setTooltipForNextFrame(font, l, mx, my, Terreiro.DICA);
+		Terreiro.dica(g, font, l, mx, my);
 	}
 
 	/** Um dos três que esperam: a figura, o nível e os elementos, para o jogador se preparar. */

@@ -83,7 +83,7 @@ public class TelaTroca extends TelaBase {
 		botao(g, "fechar", meuX + 106, by, cw - 106, Textos.s(fechado ? "troca.mostrar" : e.minha().isEmpty() ? "troca.escolha" : "troca.espere", e.nome()), fechado,
 				mx, my, this::onClose);
 		if (!dica.isEmpty())
-			g.setTooltipForNextFrame(font, dica, mx, my, Terreiro.DICA);
+			Terreiro.dica(g, font, dica, mx, my);
 	}
 
 	private void botao(GuiGraphics g, String nome, int x, int y, int w, String txt, boolean ativo, int mx, int my, Runnable acao) {

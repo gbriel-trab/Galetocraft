@@ -65,7 +65,7 @@ public class TelaRedutos extends TelaBase {
 					ly + 13, Terreiro.SUAVE, true);
 			segurar.get(i).desenhar(g, font, lx + lw - 80, ly + 2, 78, LINHA - 6, Textos.s("reduto.desfazer"), mx, my, tick, true, 0xFF9E2A22);
 			if (segurar.get(i).dentro(mx, my))
-				g.setTooltipForNextFrame(font, Galinheiro.frase(font, 0xFFF4E0, Textos.t("reduto.desfazer.dica")), mx, my, Terreiro.DICA);
+				Terreiro.dica(g, font, Galinheiro.frase(font, 0xFFF4E0, Textos.t("reduto.desfazer.dica")), mx, my);
 		}
 		final int by = y + altura - 28;
 		depois = new int[] { x + LARGURA / 2 - 60, by, 120, 18 };

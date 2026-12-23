@@ -192,7 +192,7 @@ public final class TelaNoite extends TelaBase {
 		final boolean pode = !time.isEmpty();
 		Terreiro.botao(g, font, vagaX(0), botaoY(), 3 * VAGA + 4, 20, Textos.s("noite.tela.lutar"), pode && noBotao(mx, my), pode);
 		if (olhado != null)
-			g.setTooltipForNextFrame(font, dica(l, olhado), mx, my, Terreiro.DICA);
+			Terreiro.dica(g, font, dica(l, olhado), mx, my);
 	}
 
 	/** O Mestre sorteado, da cintura para cima, olhando para o mouse. */

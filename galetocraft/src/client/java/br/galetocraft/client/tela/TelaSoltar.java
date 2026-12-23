@@ -115,7 +115,7 @@ public class TelaSoltar extends TelaBase {
 						i < ja ? 0xFFFFFFFF : i == ja ? 0xFFD0D0D0 & (0x60FFFFFF | ((int) (127 + 127 * Math.sin(System.currentTimeMillis() / 250.0)) << 24)) : 0x48FFFFFF);
 			g.drawString(font, ja + "/" + Numeros.SOLTOS, tx + Numeros.SOLTOS * 16 + 3, ry + 2, Terreiro.SUAVE, true);
 			if (Galinheiro.sobre(mx, my, tx, ry - 1, tw, 13))
-				g.setTooltipForNextFrame(font, List.copyOf(Galinheiro.frase(font, 0xFFF4E0, Textos.t("mato.conta.dica"))), mx, my, Terreiro.DICA);
+				Terreiro.dica(g, font, List.copyOf(Galinheiro.frase(font, 0xFFF4E0, Textos.t("mato.conta.dica"))), mx, my);
 		}
 		if (trava == Trava.NENHUMA)
 			segurar.desenhar(g, font, tx, botaoY, tw, BOTAO_A, Textos.s("mato.segure", especie().nome()), mx, my, tick, true, 0xFF9E2A22);
