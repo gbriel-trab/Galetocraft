@@ -346,8 +346,8 @@ public final class PoleiroCena implements CenaNoJogo {
 
 		// no dia seguinte, outro
 		palco.comando("time add 12000");
-		palco.esperar(260);
-		palco.conferir(cena().startsWith("SOLTOS"), "de manhã voltam a passear: " + cena());
+		// o do alto só desce depois da fila de cantos, que dura uns dez segundos
+		palco.conferir(esperarCena("SOLTOS", 500), "de manhã voltam a passear: " + cena());
 		palco.comando("time add 12000");
 		palco.esperar(12);
 		esperarCena("DORMINDO", 900);
@@ -372,7 +372,7 @@ public final class PoleiroCena implements CenaNoJogo {
 		palco.comando("effect clear @p");
 		// amanhece de verdade: os de baixo descem, e o do alto espera a vez dele na fila de cantos
 		Relogio.comandos(palco, "time set 23400", "gamerule advance_time true");
-		palco.conferir(palco.esperarAte(300, () -> palco.noServidor(p -> corpos(p).stream().filter(g -> g.getY() > -58.9).count()) == 1), "de manhã os de baixo descem: " + cena());
+		palco.conferir(palco.esperarAte(300, () -> palco.noServidor(p -> corpos(p).stream().filter(g -> g.getY() > -59.7).count()) == 1), "de manhã os de baixo descem: " + cena());
 		palco.foto("manha_canto");
 		palco.conferir(esperarCena("SOLTOS", 500), "e o do alto, depois de cantar: " + cena());
 		palco.comando("gamerule advance_time false");
