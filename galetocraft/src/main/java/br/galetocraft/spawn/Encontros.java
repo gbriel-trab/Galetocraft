@@ -150,14 +150,19 @@ public final class Encontros {
 	private static void sortear(ServerPlayer p) {
 		if (!Visitas.recebe(p) || GerenciadorRinhas.emRinha(p))
 			return;
-		final ServerLevel mundo = (ServerLevel) p.level();
-		final UUID ativo = ATIVO.get(p.getUUID());
-		if (ativo != null && mundo.getEntity(ativo) instanceof GaloEntity g && g.isAlive() && !g.papel().rival())
-			return; // o que virou rival já é outra história: não segura os próximos
+		if (temEncontro(p))
+			return;
 		ATIVO.remove(p.getUUID());
 		for (Regra r : REGRAS)
 			if (vale(r, p) && p.getRandom().nextDouble() < r.chance() && Visitas.abrirVaga(p) && gerar(p, r) != null)
 				return;
+	}
+
+	/** O último encontro ainda está por aí. O que virou rival ou ganhou etiqueta de nome já é outra história: não segura os próximos. */
+	static boolean temEncontro(ServerPlayer p) {
+		final UUID ativo = ATIVO.get(p.getUUID());
+		return ativo != null && ((ServerLevel) p.level()).getEntity(ativo) instanceof GaloEntity g && g.isAlive() && !g.papel().rival()
+				&& (!g.isPersistenceRequired() || g.getTags().contains(MARCA_UNICO));
 	}
 
 	/** O lugar, o clima, o horário e o bando do jogador permitem este encontro agora. */

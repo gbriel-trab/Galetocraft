@@ -35,6 +35,7 @@ import net.minecraft.world.entity.EntityEquipment;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.npc.InventoryCarrier;
 import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
@@ -153,8 +154,15 @@ public final class SemBichos {
 			for (ItemStackWithSlot i : salvo.listOrEmpty("Items", ItemStackWithSlot.CODEC))
 				LARGADOS.add(new Largado(nivel, onde, i.stack()));
 		}
+		if (tudo.contains("leash"))
+			LARGADOS.add(new Largado(nivel, onde, new ItemStack(Items.LEAD)));
+		// o allay só segura o que um jogador lhe deu, e junta mais do mesmo para ele
+		final boolean allay = EntityType.by(salvo).filter(t -> t == EntityType.ALLAY).isPresent();
+		if (allay)
+			for (ItemStack i : salvo.listOrEmpty(InventoryCarrier.TAG_INVENTORY, ItemStack.CODEC))
+				LARGADOS.add(new Largado(nivel, onde, i));
 		// manso ou com nome: tudo o que veste veio de alguém. Os outros só devolvem o que apanharam do chão
-		final boolean deAlguem = deAlguem(tudo) || salvo.getBooleanOr("Tame", false);
+		final boolean deAlguem = allay || deAlguem(tudo) || salvo.getBooleanOr("Tame", false);
 		final DropChances chances = salvo.read(Mob.TAG_DROP_CHANCES, DropChances.CODEC).orElse(DropChances.DEFAULT);
 		final EntityEquipment veste = salvo.read(Mob.TAG_EQUIPMENT, EntityEquipment.CODEC).orElseGet(EntityEquipment::new);
 		for (EquipmentSlot s : EquipmentSlot.VALUES)

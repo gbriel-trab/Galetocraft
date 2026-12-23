@@ -59,10 +59,14 @@ public class TelaRedutos extends TelaBase {
 			figura(g, r.especie(), lx + 2, ly + 1, 21, 0xFFFFFFFF);
 			final String nome = esp == null ? r.especie() : esp.nome();
 			g.drawString(font, nome, lx + 27, ly + 3, Terreiro.TEXTO, true);
-			if (ehNovo)
-				g.drawString(font, Textos.s("reduto.novo"), lx + 31 + font.width(nome), ly + 3, Terreiro.DOURADO, true);
-			g.drawString(font, LivroAntigo.caber(font, fatos(MeusRedutos.bioma(r.bioma()).getString(), MeusRedutos.longe(r).getString()), lw - 27 - 84), lx + 27,
-					ly + 13, Terreiro.SUAVE, true);
+			int depoisDoNome = lx + 31 + font.width(nome);
+			if (ehNovo) {
+				g.drawString(font, Textos.s("reduto.novo"), depoisDoNome, ly + 3, Terreiro.DOURADO, true);
+				depoisDoNome += font.width(Textos.s("reduto.novo")) + 4;
+			}
+			// a distância vai na linha do nome: junto de um bioma comprido ela saía cortada
+			g.drawString(font, "· " + MeusRedutos.longe(r).getString(), depoisDoNome, ly + 3, Terreiro.SUAVE, true);
+			g.drawString(font, LivroAntigo.caber(font, MeusRedutos.bioma(r.bioma()).getString(), lw - 27 - 84), lx + 27, ly + 13, Terreiro.SUAVE, true);
 			segurar.get(i).desenhar(g, font, lx + lw - 80, ly + 2, 78, LINHA - 6, Textos.s("reduto.desfazer"), mx, my, tick, true, 0xFF9E2A22);
 			if (segurar.get(i).dentro(mx, my))
 				Terreiro.dica(g, font, Galinheiro.frase(font, 0xFFF4E0, Textos.t("reduto.desfazer.dica")), mx, my);

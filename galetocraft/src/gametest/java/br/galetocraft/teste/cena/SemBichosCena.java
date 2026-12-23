@@ -53,9 +53,10 @@ public final class SemBichosCena implements CenaNoJogo {
 			antigo(p, "{id:'minecraft:donkey',Pos:[6.5d,-60d,6.5d],Tame:1b,Owner:[I;1,2,3,4],ChestedHorse:1b,Items:[{Slot:0b,id:'minecraft:diamond',count:7}],"
 					+ "equipment:{saddle:{id:'minecraft:saddle',count:1}}}");
 			antigo(p, "{id:'minecraft:zombie',Pos:[6.5d,-60d,6.5d],equipment:{mainhand:{id:'minecraft:iron_sword',count:1},head:{id:'minecraft:iron_helmet',count:1}},drop_chances:{mainhand:2.0f}}");
+			antigo(p, "{id:'minecraft:allay',Pos:[6.5d,-60d,6.5d],leash:[I;1,-60,1],equipment:{mainhand:{id:'minecraft:emerald',count:1}},Inventory:[{id:'minecraft:emerald',count:12}]}");
 		});
 		palco.esperar(5);
-		palco.conferirIgual(List.of("1 chest", "1 iron_sword", "1 saddle", "7 diamond"), palco.noServidor(p -> p.level().getEntitiesOfClass(ItemEntity.class,
+		palco.conferirIgual(List.of("1 chest", "1 emerald", "1 iron_sword", "1 lead", "1 saddle", "12 emerald", "7 diamond"), palco.noServidor(p -> p.level().getEntitiesOfClass(ItemEntity.class,
 				new AABB(5, -61, 5, 8, -57, 8)).stream().map(i -> i.getItem().getCount() + " " + BuiltInRegistries.ITEM.getKey(i.getItem().getItem()).getPath())
 				.sorted().toList()), "o que os bichos de antes carregavam ficou no chão");
 		palco.comando("kill @e[type=item]");

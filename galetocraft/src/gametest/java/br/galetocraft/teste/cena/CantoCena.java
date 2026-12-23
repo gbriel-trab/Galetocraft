@@ -141,7 +141,9 @@ public final class CantoCena implements CenaNoJogo {
 		final GaloEntity g = encontro(palco, "wukoco");
 		final UUID id = g.getUUID();
 		// etiqueta de nome: sem ela ele some com o jogador tão longe
+		palco.conferir(palco.noServidor(AcessoVisitas::temEncontro), "enquanto ele está por ali, não vem outro raro");
 		palco.fazerNoServidor(p -> g.setPersistenceRequired());
+		palco.conferir(!palco.noServidor(AcessoVisitas::temEncontro), "com etiqueta de nome ele já é da casa: não segura os próximos");
 		palco.esperar(3);
 		final List<SoundInstance> primeira = palco.noCliente(mc -> Cantoria.ultima());
 		palco.comando("tp @p 600.5 -60 600.5 0 0");

@@ -34,6 +34,9 @@ public final class Dia {
 
 	private Dia() {}
 
+	/** Só carregar a classe já registra a {@link #CONTA}: sem isto antes de o mundo abrir, o Fabric joga fora a conta salva. */
+	public static void registrar() {}
+
 	/** O número de hoje. Só serve para comparar com outro que ele deu: igual = ainda é o mesmo dia. */
 	public static long hoje(ServerLevel mundo) {
 		final ServerLevel principal = mundo.getServer().overworld();

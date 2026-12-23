@@ -60,6 +60,11 @@ public final class AcessoVisitas {
 		return l;
 	}
 
+	/** O último encontro deste jogador ainda segura os próximos? */
+	public static boolean temEncontro(ServerPlayer p) {
+		return Encontros.temEncontro(p);
+	}
+
 	/** Chama um encontro raro para perto, como o comando /galetos encontro. Null se não achou lugar. */
 	public static GaloEntity encontro(ServerPlayer p, String especie) {
 		for (Encontros.Regra r : Encontros.regras())

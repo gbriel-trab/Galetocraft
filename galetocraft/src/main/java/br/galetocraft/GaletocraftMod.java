@@ -65,6 +65,7 @@ public class GaletocraftMod implements ModInitializer {
 
 		// Cada parte do jogo registra o que é dela (blocos, criaturas, pacotes, avisos). A ordem não importa.
 		// ---- mundo: visitas, cantos e vozes ----
+		br.galetocraft.mundo.Dia.registrar();
 		PenaDourada.registrar();
 		CantoRaro.registrar();
 		Visitas.registrar();

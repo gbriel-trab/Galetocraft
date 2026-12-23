@@ -47,6 +47,7 @@ public final class MatoCena implements CenaNoJogo {
 		donoVaiEmbora();
 		palco.fazerNoServidor(p -> Redutos.testeGuardar(p, LugaresDoMato.NENHUM));
 		Relogio.comandos(palco, "gamerule spawn_mobs false", "gamerule galetocraft:visitas_por_jogador 0", "time set noon");
+		Relogio.bioma(palco, "plains", new BlockPos(-60, -64, -12), new BlockPos(60, 32, 60)); // a cena seguinte conta com a planície
 		palco.limpar();
 	}
 
