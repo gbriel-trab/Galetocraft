@@ -63,6 +63,8 @@ public final class EspantalhoCena implements CenaNoJogo {
 	}
 
 	private boolean clicar() {
+		if (!palco.tela().equals("nenhuma"))
+			EscadaCena.livre(palco);
 		palco.contexto.getInput().pressKey(o -> o.keyUse);
 		return palco.esperarAte(30, () -> palco.tela().equals("TelaEspantalho"));
 	}

@@ -30,7 +30,7 @@ public class TelaEscada extends TelaBase {
 	private static final int CENA_L = 128, CENA_A = ALTURA - 22, COLUNA_L = LARGURA - 3 * MARGEM - CENA_L;
 	/** Medidas dos desenhos (ferramentas/gerar_sprites_desafios.py). */
 	private static final int ESCADA_L = 96, PASSO = 15, CASA_A = 50, CHAO_A = 20;
-	private static final int FICHA_L = (COLUNA_L - 8) / 3, FICHA_A = 62, BOTAO_A = 20;
+	private static final int FICHA_L = (COLUNA_L - 8) / 3, FICHA_A = 58, BOTAO_A = 20;
 	/** Longe disso a conversa com a escada acaba. */
 	private static final double LONGE = 8;
 
@@ -40,6 +40,7 @@ public class TelaEscada extends TelaBase {
 	private final Escada.Abrir escada;
 	private final int de;
 	private final long abriu = Util.getMillis();
+	private int mouseX = -1, mouseY = -1;
 	private boolean andou;
 
 	public TelaEscada(Escada.Abrir escada) {
@@ -101,13 +102,11 @@ public class TelaEscada extends TelaBase {
 	// ---------------------------------------------------------------- desenho
 
 	@Override
-	public void mouseMoved(double mx, double my) {
-		andou = true;
-	}
-
-	@Override
 	public void render(GuiGraphics g, int mx, int my, float tick) {
 		super.render(g, mx, my, tick);
+		andou |= mouseX >= 0 && (mx != mouseX || my != mouseY);
+		mouseX = mx;
+		mouseY = my;
 		final int x = x0(), y = y0();
 		Terreiro.tabua(g, x, y, LARGURA, ALTURA, false);
 		cena(g, x + MARGEM, y + 12, mx, my);
@@ -125,7 +124,7 @@ public class TelaEscada extends TelaBase {
 		if (Galinheiro.sobre(mx, my, cx, cy, COLUNA_L, 17))
 			dica(g, mx, my, Textos.t("escada.tela.dica.cores"));
 
-		cy += 23;
+		cy += 21;
 		g.drawString(font, Textos.s("escada.tela.guarda", escada.degrau() + 1), cx, cy, Terreiro.SUAVE, true);
 		cy += 11;
 		for (int i = 0; i < escada.proximo().size(); i++)
@@ -158,12 +157,12 @@ public class TelaEscada extends TelaBase {
 		figura(g, f.especie(), x + (FICHA_L - 34) / 2, y + 2, 34, 0xFFFFFFFF);
 		final Especie e = DadosGaletocraft.get().especie(f.especie());
 		final String nome = LivroAntigo.caber(font, e == null ? f.especie() : e.nome(), FICHA_L - 4), nivel = Textos.s("espantalho.placa.nivel", f.nivel());
-		g.drawString(font, nome, x + (FICHA_L - font.width(nome)) / 2, y + 38, Terreiro.TEXTO, true);
+		g.drawString(font, nome, x + (FICHA_L - font.width(nome)) / 2, y + 36, Terreiro.TEXTO, true);
 		final int n = e == null ? 0 : e.elementos().size(), l = font.width(nivel) + n * 11;
-		g.drawString(font, nivel, x + (FICHA_L - l) / 2, y + 50, Terreiro.SUAVE, true);
+		g.drawString(font, nivel, x + (FICHA_L - l) / 2, y + 47, Terreiro.SUAVE, true);
 		for (int i = 0; i < n; i++) {
 			final Elemento el = e.elementos().get(i);
-			g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite(LivroAntigo.spriteElemento(el)), x + (FICHA_L - l) / 2 + font.width(nivel) + 2 + i * 11, y + 49, 9, 9);
+			g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite(LivroAntigo.spriteElemento(el)), x + (FICHA_L - l) / 2 + font.width(nivel) + 2 + i * 11, y + 46, 9, 9);
 		}
 	}
 
@@ -175,7 +174,7 @@ public class TelaEscada extends TelaBase {
 		final String eu = minecraft.player == null ? "" : minecraft.player.getGameProfile().name();
 		for (int i = 0; i < escada.amigos().size(); i++) {
 			final Escada.Recorde r = escada.amigos().get(i);
-			final int ly = y + 12 + i * 10, cor = r.nome().equals(eu) ? Terreiro.DOURADO : Terreiro.TEXTO;
+			final int ly = y + 11 + i * 10, cor = r.nome().equals(eu) ? Terreiro.DOURADO : Terreiro.TEXTO;
 			final String degrau = Textos.s("escada.degrau", r.degrau());
 			g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite("fitinha_" + Fita.de(r.degrau()).id()), x, ly - 1, 10, 8);
 			g.drawString(font, r.nome(), x + 14, ly, cor, true);

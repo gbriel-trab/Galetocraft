@@ -53,6 +53,7 @@ public class TelaEspantalho extends TelaBase {
 	private List<UUID> escolha;
 	private int fila, rolagem;
 	private long salvoAte;
+	private int mouseX = -1, mouseY = -1;
 	private boolean andou;
 
 	public TelaEspantalho(Espantalhos.Abrir dele) {
@@ -235,11 +236,6 @@ public class TelaEspantalho extends TelaBase {
 	}
 
 	@Override
-	public void mouseMoved(double mx, double my) {
-		andou = true;
-	}
-
-	@Override
 	public boolean mouseScrolled(double mx, double my, double dx, double dy) {
 		if (lendo)
 			rolagem = Math.max(0, rolagem - (int) (Math.signum(dy) * 16));
@@ -253,6 +249,9 @@ public class TelaEspantalho extends TelaBase {
 	@Override
 	public void render(GuiGraphics g, int mx, int my, float tick) {
 		super.render(g, mx, my, tick);
+		andou |= mouseX >= 0 && (mx != mouseX || my != mouseY);
+		mouseX = mx;
+		mouseY = my;
 		final int x = x0(), y = y0(), rx = x + MARGEM, ry = y + 13, ra = ALTURA - 25;
 		Terreiro.tabua(g, x, y, largura(), ALTURA, false);
 		Terreiro.plumagem(g, rx, ry, RETRATO_L, ra, 0xFF33563B);

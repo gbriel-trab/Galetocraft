@@ -70,6 +70,8 @@ public final class EscadaCena implements CenaNoJogo {
 	}
 
 	private boolean clicar() {
+		if (!palco.tela().equals("nenhuma"))
+			livre(palco);
 		palco.contexto.getInput().pressKey(o -> o.keyUse);
 		return palco.esperarAte(30, () -> palco.tela().equals("TelaEscada"));
 	}
@@ -278,10 +280,13 @@ public final class EscadaCena implements CenaNoJogo {
 		for (int r : new int[] { 8, 22 }) {
 			palco.fazerNoServidor(p -> Escada.testePor(p, r, r));
 			palco.conferir(palco.noServidor(p -> Escada.subir(p, ONDE)), "a Rinha abre com recorde " + r);
-			palco.esperar(30);
+			palco.conferir(palco.esperarAte(60, () -> palco.tela().equals("TelaRinha")), "a tela da Rinha também");
+			palco.fazerNoCliente(mc -> ((TelaRinha) mc.screen).fecharBoasVindas());
+			LutaDeTeste.acelerar(palco, true);
+			LutaDeTeste.suaVez(palco);
 			palco.foto("estandarte_" + r);
 			palco.fazerNoServidor(p -> GerenciadorRinhas.testeAcabar(p, EventosRinha.Fim.FUGA));
-			palco.esperar(5);
+			sairDaCena();
 		}
 	}
 
