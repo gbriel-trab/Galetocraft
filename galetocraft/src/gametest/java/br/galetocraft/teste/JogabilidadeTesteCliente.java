@@ -19,9 +19,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
-import net.minecraft.world.level.biome.Biome;
 
 /**
  * Teste das fases 1–3 da jogabilidade (só roda com GALETO_JOGABILIDADE=1):
@@ -104,18 +102,19 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 			});
 			log("Pena no inventário: " + pena);
 
-			// 2) Galetos nos biomas do habitat
+			// 2) Quem mora em cada bioma. Eles chegam de visita (br.galetocraft.spawn.Visitas): nenhum galeto na lista de animais
 			servidor.runOnServer(s -> {
 				final var biomas = s.registryAccess().lookupOrThrow(Registries.BIOME);
 				for (String b : List.of("savanna", "badlands", "beach", "stony_shore", "dark_forest", "swamp", "plains", "desert")) {
-					final Biome bioma = biomas.getValue(ResourceKey.create(Registries.BIOME, Identifier.withDefaultNamespace(b)));
-					final StringBuilder sb = new StringBuilder();
-					bioma.getMobSettings().getMobs(MobCategory.CREATURE).unwrap().forEach(e -> {
-						final EntityType<?> t = e.value().type();
-						if (t.getDescriptionId().contains("galetocraft"))
-							sb.append(t.getDescriptionId().replace("entity.galetocraft.", "")).append(" ");
+					final var bioma = biomas.getOrThrow(ResourceKey.create(Registries.BIOME, Identifier.withDefaultNamespace(b)));
+					final List<String> moram = br.galetocraft.spawn.HabitatGaletos.quemMora(bioma);
+					log("bioma " + b + ": " + (moram.isEmpty() ? "só quem está de passagem" : String.join(" ", moram)));
+					if (moram.isEmpty() != b.equals("plains"))
+						throw new AssertionError("moradores trocados no bioma " + b + ": " + moram);
+					bioma.value().getMobSettings().getMobs(MobCategory.CREATURE).unwrap().forEach(e -> {
+						if (e.value().type().getDescriptionId().contains("galetocraft"))
+							throw new AssertionError("galeto na lista de animais do bioma " + b);
 					});
-					log("bioma " + b + ": " + (sb.length() == 0 ? "-" : sb.toString().trim()));
 				}
 			});
 

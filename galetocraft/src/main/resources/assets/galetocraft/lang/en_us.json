@@ -118,6 +118,10 @@
   "galetocraft.elemento.nexo": "Nexus",
   "galetocraft.elemento.planta": "Plant",
   "galetocraft.elemento.terra": "Earth",
+  "galetocraft.encontro.desceu": "The winds bow down: %s has come with the storm!",
+  "galetocraft.encontro.nao_aparece": "This species doesn't show up in encounters: %s",
+  "galetocraft.encontro.partiu": "The storm is over, and %s left with the winds.",
+  "galetocraft.encontro.sem_lugar": "There's no room for the encounter around here.",
   "galetocraft.estado.afogamento": "Drowning",
   "galetocraft.estado.afogamento.texto": "Instead of recovering 20 breath per round, it loses 20.",
   "galetocraft.estado.envenenamento": "Poison",
@@ -829,6 +833,7 @@
   "key.galetocraft.galetario": "Galetário",
   "key.galetocraft.lancar": "Throw galeto (Rinha)",
   "subtitles.galetocraft.berrante": "Horn sounds in the distance",
+  "subtitles.galetocraft.canto_raro": "An unusual song in the distance",
   "subtitles.galetocraft.voz.canto": "Galeto crows",
   "subtitles.galetocraft.voz.dor": "Galeto is hurt",
   "subtitles.galetocraft.voz.queda": "Galeto goes down"

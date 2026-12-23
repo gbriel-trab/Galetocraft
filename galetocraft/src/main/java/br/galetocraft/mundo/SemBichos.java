@@ -33,6 +33,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.MobBucketItem;
 import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.storage.ValueInput;
@@ -113,10 +114,24 @@ public final class SemBichos {
 
 	/** Um bicho salvo num mundo antigo vai deixar de existir: se era de alguém (nome, dono, coleira), guarda uma cópia dele. */
 	public static void despedir(ValueInput salvo, Level mundo) {
-		if (!(mundo instanceof ServerLevel nivel))
-			return;
-		final CompoundTag tudo = salvo.read(TUDO).orElse(null);
-		if (tudo == null || !(tudo.contains("CustomName") || tudo.contains("Owner") || tudo.contains("leash")))
+		if (mundo instanceof ServerLevel nivel)
+			salvo.read(TUDO).ifPresent(tudo -> guardar(tudo, nivel));
+	}
+
+	/** O mesmo para quem está guardado dentro de um bloco (a abelha na colmeia). Devolve false se não é um bicho do Minecraft. */
+	public static boolean despedir(TypedEntityData<EntityType<?>> salvo, Level mundo) {
+		if (!bicho(salvo.type()))
+			return false;
+		if (mundo instanceof ServerLevel nivel) {
+			final CompoundTag tudo = salvo.copyTagWithoutId();
+			tudo.putString("id", BuiltInRegistries.ENTITY_TYPE.getKey(salvo.type()).toString());
+			guardar(tudo, nivel);
+		}
+		return true;
+	}
+
+	private static void guardar(CompoundTag tudo, ServerLevel nivel) {
+		if (!(tudo.contains("CustomName") || tudo.contains("Owner") || tudo.contains("leash")))
 			return;
 		final Path arquivo = nivel.getServer().getWorldPath(LevelResource.ROOT).resolve(ARQUIVO);
 		try {

@@ -7,6 +7,8 @@ import br.galetocraft.jogador.Preferencias;
 import br.galetocraft.mestre.Mestres;
 import br.galetocraft.mestre.Plumas;
 import br.galetocraft.meta.Caderneta;
+import br.galetocraft.mundo.CantoRaro;
+import br.galetocraft.mundo.PenaDourada;
 import br.galetocraft.mundo.SemBichos;
 import br.galetocraft.registro.ModBlocos;
 import br.galetocraft.registro.ModEntidades;
@@ -14,7 +16,9 @@ import br.galetocraft.registro.ModItens;
 import br.galetocraft.registro.ModRegras;
 import br.galetocraft.registro.ModSons;
 import br.galetocraft.rinha.GerenciadorRinhas;
+import br.galetocraft.spawn.Encontros;
 import br.galetocraft.spawn.HabitatGaletos;
+import br.galetocraft.spawn.Visitas;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.minecraft.resources.Identifier;
@@ -43,7 +47,7 @@ public class GaletocraftMod implements ModInitializer {
 		Preferencias.registrar();
 		Plumas.registrar();
 
-		// dados do banco vigente (espécies, golpes, regras) e surgimento natural pelo habitat
+		// dados do banco vigente (espécies, golpes, regras) e o habitat de cada espécie
 		DadosGaletocraft.get();
 		HabitatGaletos.registrar(ModEntidades.GALOS);
 
@@ -60,6 +64,10 @@ public class GaletocraftMod implements ModInitializer {
 
 		// Cada parte do jogo registra o que é dela (blocos, criaturas, pacotes, avisos). A ordem não importa.
 		// ---- mundo: visitas, cantos e vozes ----
+		PenaDourada.registrar();
+		CantoRaro.registrar();
+		Visitas.registrar();
+		Encontros.registrar();
 
 		// ---- depois da Rinha: rival, nome de guerra, XP do Bando ----
 

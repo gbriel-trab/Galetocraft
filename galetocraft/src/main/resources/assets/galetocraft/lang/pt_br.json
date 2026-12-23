@@ -118,6 +118,10 @@
   "galetocraft.elemento.nexo": "Nexo",
   "galetocraft.elemento.planta": "Planta",
   "galetocraft.elemento.terra": "Terra",
+  "galetocraft.encontro.desceu": "Os ventos se curvam: um %s desceu com a tempestade!",
+  "galetocraft.encontro.nao_aparece": "Esta espécie não aparece em encontros: %s",
+  "galetocraft.encontro.partiu": "A tempestade passou e o %s partiu com os ventos.",
+  "galetocraft.encontro.sem_lugar": "Não há lugar para o encontro aqui perto.",
   "galetocraft.estado.afogamento": "Afogamento",
   "galetocraft.estado.afogamento.texto": "Em vez de recuperar 20 de fôlego por rodada, perde 20.",
   "galetocraft.estado.envenenamento": "Envenenamento",
@@ -829,6 +833,7 @@
   "key.galetocraft.galetario": "Galetário",
   "key.galetocraft.lancar": "Lançar galeto (Rinha)",
   "subtitles.galetocraft.berrante": "Berrante toca ao longe",
+  "subtitles.galetocraft.canto_raro": "Um canto diferente ao longe",
   "subtitles.galetocraft.voz.canto": "Galeto canta",
   "subtitles.galetocraft.voz.dor": "Galeto se machuca",
   "subtitles.galetocraft.voz.queda": "Galeto cai"

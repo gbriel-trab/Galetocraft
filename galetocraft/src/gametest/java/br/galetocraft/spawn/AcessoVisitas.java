@@ -1,0 +1,70 @@
+package br.galetocraft.spawn;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+
+import br.galetocraft.entidade.GaloEntity;
+import br.galetocraft.spawn.Lugares.Terreno;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+
+/** Abre às cenas de teste (que ficam em outro pacote) o que as visitas guardam para si. */
+public final class AcessoVisitas {
+	private AcessoVisitas() {}
+
+	/** Uma olhada num jogador, como a de cada segundo. */
+	public static void olhar(ServerPlayer p, int agora) {
+		Visitas.olhar(p, agora);
+	}
+
+	public static boolean noSubsolo(ServerPlayer p) {
+		return Lugares.noSubsolo(p);
+	}
+
+	public static boolean visto(ServerLevel mundo, BlockPos pos) {
+		return Lugares.visto(mundo, pos);
+	}
+
+	/** Sorteia muitas vezes quem chegaria neste ponto. "de passagem" junta quem não mora ali; "ninguém" é ninguém. */
+	public static Map<String, Integer> quemViria(ServerLevel mundo, BlockPos pos, boolean subsolo, int vezes) {
+		final Map<String, Integer> m = new TreeMap<>();
+		for (int i = 0; i < vezes; i++) {
+			final Visitas.Escolhido e = Visitas.escolher(mundo, pos, subsolo, true, mundo.getRandom().nextDouble(), mundo.getRandom());
+			m.merge(e == null ? "ninguém" : e.dePassagem() ? "de passagem" : e.quem().habitat().id(), 1, Integer::sum);
+		}
+		return m;
+	}
+
+	/** As espécies que apareceriam de passagem neste ponto agora. */
+	public static Map<String, Integer> quemPassaria(ServerLevel mundo, BlockPos pos, int vezes) {
+		final Map<String, Integer> m = new TreeMap<>();
+		for (int i = 0; i < vezes; i++) {
+			final Visitas.Escolhido e = Visitas.escolher(mundo, pos, false, true, mundo.getRandom().nextDouble(), mundo.getRandom());
+			if (e != null && e.dePassagem())
+				m.merge(e.quem().habitat().id(), 1, Integer::sum);
+		}
+		return m;
+	}
+
+	/** Lugares sorteados em volta do jogador, do jeito que as visitas e os encontros fazem. */
+	public static List<BlockPos> lugares(ServerPlayer p, GaloEntity quem, Terreno terreno, double de, double ate, int vezes) {
+		final List<BlockPos> l = new ArrayList<>();
+		for (int i = 0; i < vezes; i++) {
+			final BlockPos pos = Lugares.achar(p, new Lugares.Pedido(quem.getType(), de, ate, terreno, false, 0));
+			if (pos != null)
+				l.add(pos);
+		}
+		return l;
+	}
+
+	/** Chama um encontro raro para perto, como o comando /galetos encontro. Null se não achou lugar. */
+	public static GaloEntity encontro(ServerPlayer p, String especie) {
+		for (Encontros.Regra r : Encontros.regras())
+			if (r.habitat().id().equals(especie))
+				return Encontros.gerar(p, r);
+		throw new IllegalArgumentException(especie);
+	}
+}

@@ -3,10 +3,12 @@
 	"package": "br.galetocraft.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [
+		"BeehiveBlockEntityMixin",
 		"EndDragonFightMixin",
 		"EntityTypeMixin",
 		"NaturalSpawnerMixin",
-		"PersistentEntitySectionManagerMixin"
+		"PersistentEntitySectionManagerMixin",
+		"TrialSpawnerStateDataMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

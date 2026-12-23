@@ -9,6 +9,7 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonParseException;
 
 import br.galetocraft.GaletocraftMod;
+import br.galetocraft.mundo.CantoRaro;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.resources.Identifier;
 
@@ -17,10 +18,11 @@ import net.minecraft.resources.Identifier;
  * (namespace "galetocraft"), pelo nome dele em sounds.json:
  * <ul>
  * <li>{@code banda.*}: a bandinha da Torcida ({@link #musica});</li>
- * <li>{@code canto_raro.*}: o canto de quem é raro ({@link #cantoRaro}, no volume das vozes);</li>
+ * <li>{@code canto_raro.*}: o canto de quem é raro ({@link #cantoRaro}): segue as vozes, um pouco por cima delas, para não se
+ * perder no meio do terreiro;</li>
  * <li>os outros: as vozes dos galetos ({@link #vozes}).</li>
  * </ul>
- * Quem toca um som do mod não precisa cuidar do volume: AbstractSoundInstanceMixin aplica o daqui.
+ * Quem toca um som do mod não precisa cuidar do volume: SoundEngineMixin aplica o daqui.
  */
 public final class Opcoes {
 	/** 0 mudo, 1 baixo, 2 médio, 3 alto. */
@@ -95,6 +97,9 @@ public final class Opcoes {
 			return 1;
 		if (som.getPath().startsWith("banda."))
 			return VOLUME[musica()];
-		return som.getPath().startsWith("canto_raro.") && !cantoRaro() ? 0 : VOLUME[vozes()];
+		final float voz = VOLUME[vozes()];
+		if (som.getPath().startsWith(CantoRaro.PREFIXO))
+			return cantoRaro() && voz > 0 ? 0.4f + 0.6f * voz : 0;
+		return voz;
 	}
 }

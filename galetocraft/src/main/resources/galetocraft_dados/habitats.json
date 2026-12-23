@@ -2,14 +2,15 @@
  "_aviso": "PROPOSTA DE HABITAT (21/11/2026). Não vem do banco vigente: o banco não define onde cada espécie vive. Escrito à mão a partir do que cada criatura é, sem tabela de elemento por bioma. Ajustável pelo dono. 21/11: o dono pediu 1 ou 2 biomas por galeto.",
  "_campos": {
   "biomas": "onde pode aparecer: '#minecraft:is_beach' (grupo de biomas) ou 'minecraft:stony_shore' (bioma)",
-  "peso": "frequência entre os animais do bioma (galinha = 10; Mítico bem raro)",
-  "grupo": "quantos aparecem juntos [mín, máx]",
-  "chance": "filtro extra de raridade (0–1) aplicado a cada tentativa",
-  "horario": "dia, noite ou qualquer (só no surgimento durante o jogo; na criação do mundo vale qualquer)",
+  "peso": "frequência nas visitas: Caipira = 10, Encantado bem raro. O que faltar para 10 num bioma é de Caipiras de passagem, para o mundo não ficar vazio nem encher de Encantados",
+  "chance": "filtro extra de raridade (0–1): o que vale no sorteio é peso × chance",
+  "horario": "dia, noite ou qualquer",
   "ceu_aberto": "precisa ver o céu",
   "perto_de_agua": "precisa de água a até N blocos (0 = não exige)",
-  "distancia_minima_mesma_especie": "não aparece se já houver outro da mesma espécie a até N blocos",
-  "encontro": "se existir, a espécie não entra na lista de animais do bioma: o jogo sorteia por minuto, perto de cada jogador. chance_por_minuto; clima (tempestade, chuva, limpo); na_agua; unico (um por mundo, vai embora com a tempestade); nivel; exige_elementos (quantos dos 6 no bando)"
+  "distancia_minima_mesma_especie": "não chega se já houver outro da mesma espécie a até N blocos",
+  "caverna": "se existir (true), visita quem está no fundo da caverna, no escuro; não anda de passagem por outros biomas",
+  "agua": "se existir (true), pode chegar com os pés na água rasa; não anda de passagem por outros biomas",
+  "encontro": "se existir, a espécie não chega de visita: é encontro raro, sorteado por minuto perto de cada jogador. chance_por_minuto; clima (tempestade, chuva, limpo); na_agua; unico (um por mundo, vai embora com a tempestade); nivel; exige_elementos (quantos dos 6 no bando)"
  },
  "especies": {
   "pirococo": {
@@ -19,10 +20,6 @@
     "minecraft:badlands"
    ],
    "peso": 1,
-   "grupo": [
-    1,
-    1
-   ],
    "chance": 0.35,
    "horario": "dia",
    "ceu_aberto": true,
@@ -36,10 +33,6 @@
     "minecraft:stony_shore"
    ],
    "peso": 1,
-   "grupo": [
-    1,
-    1
-   ],
    "chance": 0.35,
    "horario": "qualquer",
    "ceu_aberto": false,
@@ -53,10 +46,6 @@
     "minecraft:swamp"
    ],
    "peso": 1,
-   "grupo": [
-    1,
-    1
-   ],
    "chance": 0.35,
    "horario": "qualquer",
    "ceu_aberto": false,
@@ -69,10 +58,6 @@
     "minecraft:desert"
    ],
    "peso": 1,
-   "grupo": [
-    1,
-    1
-   ],
    "chance": 0.35,
    "horario": "qualquer",
    "ceu_aberto": true,
@@ -86,10 +71,6 @@
     "minecraft:stony_peaks"
    ],
    "peso": 1,
-   "grupo": [
-    1,
-    1
-   ],
    "chance": 0.35,
    "horario": "qualquer",
    "ceu_aberto": true,
@@ -103,10 +84,6 @@
     "minecraft:meadow"
    ],
    "peso": 1,
-   "grupo": [
-    1,
-    1
-   ],
    "chance": 0.35,
    "horario": "qualquer",
    "ceu_aberto": true,
@@ -121,15 +98,12 @@
     "minecraft:river"
    ],
    "peso": 10,
-   "grupo": [
-    1,
-    1
-   ],
    "chance": 1.0,
    "horario": "qualquer",
    "ceu_aberto": false,
    "perto_de_agua": 0,
-   "distancia_minima_mesma_especie": 48
+   "distancia_minima_mesma_especie": 48,
+   "agua": true
   },
   "vagalo": {
    "descricao": "Matas e florestas floridas, à noite: o abdômen acende no escuro.",
@@ -139,10 +113,6 @@
     "minecraft:birch_forest"
    ],
    "peso": 10,
-   "grupo": [
-    1,
-    1
-   ],
    "chance": 1.0,
    "horario": "noite",
    "ceu_aberto": false,
@@ -156,10 +126,6 @@
     "minecraft:savanna"
    ],
    "peso": 10,
-   "grupo": [
-    1,
-    1
-   ],
    "chance": 1.0,
    "horario": "qualquer",
    "ceu_aberto": false,
@@ -173,10 +139,6 @@
     "minecraft:dark_forest"
    ],
    "peso": 10,
-   "grupo": [
-    1,
-    1
-   ],
    "chance": 1.0,
    "horario": "qualquer",
    "ceu_aberto": false,
@@ -190,10 +152,6 @@
     "minecraft:eroded_badlands"
    ],
    "peso": 10,
-   "grupo": [
-    1,
-    1
-   ],
    "chance": 1.0,
    "horario": "qualquer",
    "ceu_aberto": false,
@@ -208,15 +166,12 @@
     "minecraft:stony_shore"
    ],
    "peso": 10,
-   "grupo": [
-    1,
-    1
-   ],
    "chance": 1.0,
    "horario": "qualquer",
    "ceu_aberto": false,
    "perto_de_agua": 0,
-   "distancia_minima_mesma_especie": 48
+   "distancia_minima_mesma_especie": 48,
+   "caverna": true
   },
   "carangoco": {
    "descricao": "galo-caranguejo das praias, costões e mangues",
@@ -226,10 +181,6 @@
     "minecraft:mangrove_swamp"
    ],
    "peso": 10,
-   "grupo": [
-    1,
-    1
-   ],
    "chance": 1.0,
    "horario": "qualquer",
    "ceu_aberto": false,
@@ -244,10 +195,6 @@
     "minecraft:flower_forest"
    ],
    "peso": 10,
-   "grupo": [
-    1,
-    1
-   ],
    "chance": 1.0,
    "horario": "qualquer",
    "ceu_aberto": false,
@@ -261,10 +208,6 @@
     "minecraft:windswept_gravelly_hills"
    ],
    "peso": 10,
-   "grupo": [
-    1,
-    1
-   ],
    "chance": 1.0,
    "horario": "qualquer",
    "ceu_aberto": false,
@@ -278,10 +221,6 @@
     "minecraft:savanna_plateau"
    ],
    "peso": 5,
-   "grupo": [
-    1,
-    1
-   ],
    "chance": 0.8,
    "horario": "qualquer",
    "ceu_aberto": false,
@@ -295,10 +234,6 @@
     "minecraft:cherry_grove"
    ],
    "peso": 5,
-   "grupo": [
-    1,
-    1
-   ],
    "chance": 0.8,
    "horario": "qualquer",
    "ceu_aberto": false,
@@ -313,10 +248,6 @@
     "minecraft:forest"
    ],
    "peso": 10,
-   "grupo": [
-    1,
-    1
-   ],
    "chance": 1.0,
    "horario": "qualquer",
    "ceu_aberto": false,
@@ -330,10 +261,6 @@
     "minecraft:basalt_deltas"
    ],
    "peso": 1,
-   "grupo": [
-    1,
-    1
-   ],
    "chance": 1.0,
    "horario": "qualquer",
    "ceu_aberto": false,
@@ -350,10 +277,6 @@
     "minecraft:savanna_plateau"
    ],
    "peso": 1,
-   "grupo": [
-    1,
-    1
-   ],
    "chance": 1.0,
    "horario": "qualquer",
    "ceu_aberto": true,
@@ -371,10 +294,6 @@
     "minecraft:pale_garden"
    ],
    "peso": 4,
-   "grupo": [
-    1,
-    1
-   ],
    "chance": 0.35,
    "horario": "noite",
    "ceu_aberto": false,
@@ -388,10 +307,6 @@
     "#minecraft:is_beach"
    ],
    "peso": 1,
-   "grupo": [
-    1,
-    1
-   ],
    "chance": 1.0,
    "horario": "noite",
    "ceu_aberto": true,
@@ -410,10 +325,6 @@
     "#minecraft:is_mountain"
    ],
    "peso": 1,
-   "grupo": [
-    1,
-    1
-   ],
    "chance": 1.0,
    "horario": "qualquer",
    "ceu_aberto": true,
@@ -434,10 +345,6 @@
     "minecraft:bamboo_jungle"
    ],
    "peso": 1,
-   "grupo": [
-    1,
-    1
-   ],
    "chance": 1.0,
    "horario": "dia",
    "ceu_aberto": true,

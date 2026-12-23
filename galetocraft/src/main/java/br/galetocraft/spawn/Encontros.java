@@ -19,7 +19,10 @@ import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Elemento;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.entidade.GaloEntity;
+import br.galetocraft.mundo.CantoRaro;
 import br.galetocraft.rinha.GerenciadorRinhas;
+import br.galetocraft.spawn.Lugares.Terreno;
+import br.galetocraft.texto.Textos;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -28,22 +31,18 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.FluidTags;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Encontros raros: as espécies que não entram na lista de animais do bioma (campo "encontro" do habitats.json). A cada
- * minuto, para cada jogador que está no bioma certo com o clima e o horário certos, há uma chance pequena de a espécie
- * aparecer por perto; no máximo um encontro ativo por jogador.
+ * Encontros raros: as espécies que não chegam de visita (campo "encontro" do habitats.json). A cada minuto, para cada jogador
+ * que está no bioma certo com o clima e o horário certos, há uma chance pequena de a espécie aparecer por perto; no máximo um
+ * encontro ativo por jogador. Valem as mesmas regras das visitas: teto do mundo (0 = ninguém), surgimento de criaturas ligado
+ * e longe de Rinha ({@link Visitas#recebe}). Quem é de cantar avisa que chegou ({@link CantoRaro}).
  * <p>
  * O Quetzalcocó (item H, 18/11/2026) é único no mundo: só na tempestade, só para quem tem galetos dos 6 elementos,
  * nível 70, com aviso para todos; vai embora quando a tempestade passa e, capturado, não volta mais.
@@ -83,7 +82,7 @@ public final class Encontros {
 		return List.copyOf(REGRAS);
 	}
 
-	static void registrar() {
+	public static void registrar() {
 		GaletocraftMod.LOGGER.debug("Encontros raros: {} espécies ({})", REGRAS.size(), CAPTURADOS.identifier());
 		ServerEntityEvents.ENTITY_LOAD.register((e, mundo) -> {
 			if (e instanceof GaloEntity g && g.getTags().contains(MARCA_UNICO))
@@ -108,10 +107,10 @@ public final class Encontros {
 								if (r.habitat().id().equals(id)) {
 									if (gerar(ctx.getSource().getPlayerOrException(), r) != null)
 										return 1;
-									ctx.getSource().sendFailure(Component.literal("Não há lugar para o encontro aqui perto."));
+									ctx.getSource().sendFailure(Textos.t("encontro.sem_lugar"));
 									return 0;
 								}
-							ctx.getSource().sendFailure(Component.literal("Esta espécie não aparece em encontros: " + id));
+							ctx.getSource().sendFailure(Textos.t("encontro.nao_aparece", id));
 							return 0;
 						})))));
 	}
@@ -135,12 +134,12 @@ public final class Encontros {
 				continue;
 			final Especie esp = g.dadosEspecie();
 			g.discard();
-			avisar(servidor, "A tempestade passou e o " + (esp == null ? "visitante" : esp.nome()) + " partiu com os ventos.", ChatFormatting.GRAY);
+			avisar(servidor, Textos.t("encontro.partiu", esp == null ? g.getName() : esp.nome()), ChatFormatting.GRAY);
 		}
 	}
 
 	private static void sortear(ServerPlayer p) {
-		if (p.isSpectator() || GerenciadorRinhas.emRinha(p))
+		if (!Visitas.recebe(p) || GerenciadorRinhas.emRinha(p))
 			return;
 		final ServerLevel mundo = (ServerLevel) p.level();
 		final UUID ativo = ATIVO.get(p.getUUID());
@@ -148,7 +147,7 @@ public final class Encontros {
 			return;
 		ATIVO.remove(p.getUUID());
 		for (Regra r : REGRAS)
-			if (vale(r, p) && p.getRandom().nextDouble() < r.chance() && gerar(p, r) != null)
+			if (vale(r, p) && p.getRandom().nextDouble() < r.chance() && Visitas.abrirVaga(p) && gerar(p, r) != null)
 				return;
 	}
 
@@ -199,54 +198,36 @@ public final class Encontros {
 			}
 	}
 
-	/** Faz o encontro aparecer a 12–24 blocos do jogador. Devolve null se não achou lugar. */
+	/** Faz o encontro aparecer a 12–24 blocos do jogador, cantando se for de cantar. Devolve null se não achou lugar. */
 	static GaloEntity gerar(ServerPlayer p, Regra r) {
 		final ServerLevel mundo = (ServerLevel) p.level();
-		final RandomSource rnd = p.getRandom();
-		for (int tentativa = 0; tentativa < 24; tentativa++) {
-			final double ang = rnd.nextDouble() * Math.PI * 2, longe = 12 + rnd.nextDouble() * 12;
-			final int x = (int) Math.floor(p.getX() + Math.cos(ang) * longe), z = (int) Math.floor(p.getZ() + Math.sin(ang) * longe);
-			if (!mundo.hasChunkAt(new BlockPos(x, p.getBlockY(), z)))
-				continue;
-			for (int y = p.getBlockY() + 12; y >= p.getBlockY() - 12; y--) {
-				final BlockPos pos = new BlockPos(x, y, z);
-				if (!lugar(mundo, pos, r))
-					continue;
-				final GaloEntity g = r.tipo().create(mundo, EntitySpawnReason.EVENT);
-				if (g == null)
-					return null;
-				g.snapTo(x + 0.5, y, z + 0.5, rnd.nextFloat() * 360f, 0);
-				g.finalizeSpawn(mundo, mundo.getCurrentDifficultyAt(pos), EntitySpawnReason.EVENT, null);
-				if (r.nivel() > 0)
-					g.individuo().definirNivel(r.nivel());
-				if (r.unico()) {
-					g.addTag(MARCA_UNICO);
-					g.setPersistenceRequired();
-					unicoNestaTempestade = true;
-					avisar(mundo.getServer(), "Os ventos se curvam: um " + g.dadosEspecie().nome() + " desceu com a tempestade!",
-							ChatFormatting.LIGHT_PURPLE);
-				}
-				mundo.addFreshEntity(g);
-				ATIVO.put(p.getUUID(), g.getUUID());
-				GaletocraftMod.LOGGER.info("Encontro raro: {} perto de {}", r.habitat().id(), p.getName().getString());
-				return g;
-			}
+		final Terreno terreno = r.naAgua() ? Terreno.AGUA : mundo.dimensionType().hasCeiling() ? Terreno.NIVEL : Terreno.SUPERFICIE;
+		final BlockPos pos = Lugares.achar(p, new Lugares.Pedido(r.tipo(), 12, 24, terreno, r.habitat().ceuAberto(), 0));
+		final GaloEntity g = pos == null ? null : r.tipo().create(mundo, EntitySpawnReason.EVENT);
+		if (g == null)
+			return null;
+		g.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, p.getRandom().nextFloat() * 360f, 0);
+		g.finalizeSpawn(mundo, mundo.getCurrentDifficultyAt(pos), EntitySpawnReason.EVENT, null);
+		if (r.nivel() > 0)
+			g.individuo().definirNivel(r.nivel());
+		if (r.unico()) {
+			g.addTag(MARCA_UNICO);
+			g.setPersistenceRequired();
 		}
-		return null;
+		if (!mundo.addFreshEntity(g))
+			return null;
+		if (r.unico()) {
+			unicoNestaTempestade = true;
+			avisar(mundo.getServer(), Textos.t("encontro.desceu", g.dadosEspecie().nome()), ChatFormatting.LIGHT_PURPLE);
+		}
+		if (CantoRaro.avisar(g))
+			g.chegar(null, true);
+		ATIVO.put(p.getUUID(), g.getUUID());
+		GaletocraftMod.LOGGER.info("Encontro raro: {} perto de {}", r.habitat().id(), p.getName().getString());
+		return g;
 	}
 
-	/** Chão firme (ou a superfície da água) com espaço para o corpo inteiro. */
-	private static boolean lugar(ServerLevel mundo, BlockPos pos, Regra r) {
-		final BlockPos baixo = pos.below();
-		final BlockState chao = mundo.getBlockState(baixo);
-		if (r.naAgua() ? !mundo.getFluidState(baixo).is(FluidTags.WATER)
-				: !chao.isFaceSturdy(mundo, baixo, Direction.UP) || chao.is(BlockTags.LEAVES))
-			return false;
-		return mundo.getFluidState(pos).isEmpty() && (!r.habitat().ceuAberto() || mundo.canSeeSky(pos))
-				&& mundo.noCollision(r.tipo().getSpawnAABB(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5));
-	}
-
-	private static void avisar(MinecraftServer s, String texto, ChatFormatting cor) {
-		s.getPlayerList().broadcastSystemMessage(Component.literal(texto).withStyle(cor), false);
+	private static void avisar(MinecraftServer s, MutableComponent texto, ChatFormatting cor) {
+		s.getPlayerList().broadcastSystemMessage(texto.withStyle(cor), false);
 	}
 }

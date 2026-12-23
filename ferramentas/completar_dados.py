@@ -379,32 +379,32 @@ ORIGINAIS_023 = [
 
 # ---------------------------------------------------------------- habitats (18/11/2026, tabela B2 e item H)
 # (21/11/2026: o dono pediu 1 ou 2 lugares por galeto)
-# "encontro": não entra na lista de animais do bioma. O jogo sorteia por minuto, perto de cada jogador, quando o clima e o
-# horário batem (br.galetocraft.spawn.Encontros).
+# "encontro": não chega de visita (br.galetocraft.spawn.Visitas). O jogo sorteia por minuto, perto de cada jogador, quando o
+# clima e o horário batem (br.galetocraft.spawn.Encontros).
 HABITATS = {
     "renacoco": {
         "descricao": "Ave das três chamas: vive no Nether, entre almas e basalto. Encontro raro.",
-        "biomas": ["minecraft:soul_sand_valley", "minecraft:basalt_deltas"], "peso": 1, "grupo": [1, 1], "chance": 1.0,
+        "biomas": ["minecraft:soul_sand_valley", "minecraft:basalt_deltas"], "peso": 1, "chance": 1.0,
         "horario": "qualquer", "ceu_aberto": False, "perto_de_agua": 0, "distancia_minima_mesma_especie": 160,
         "encontro": {"chance_por_minuto": 0.06}},
     "frankoco": {
         "descricao": "Remendado por um raio: aparece em montanhas e planaltos, só durante tempestades.",
         "biomas": ["#minecraft:is_mountain", "minecraft:savanna_plateau"],
-        "peso": 1, "grupo": [1, 1], "chance": 1.0, "horario": "qualquer", "ceu_aberto": True, "perto_de_agua": 0,
+        "peso": 1, "chance": 1.0, "horario": "qualquer", "ceu_aberto": True, "perto_de_agua": 0,
         "distancia_minima_mesma_especie": 128, "encontro": {"chance_por_minuto": 0.2, "clima": "tempestade"}},
     "cabacoco": {
         "descricao": "A cabana que anda: ronda a floresta escura e o Jardim Pálido à noite.",
-        "biomas": ["minecraft:dark_forest", "minecraft:pale_garden"], "peso": 4, "grupo": [1, 1], "chance": 0.35,
+        "biomas": ["minecraft:dark_forest", "minecraft:pale_garden"], "peso": 4, "chance": 0.35,
         "horario": "noite", "ceu_aberto": False, "perto_de_agua": 0, "distancia_minima_mesma_especie": 96},
     "sirenoco": {
         "descricao": "Cantora das marés: ouvida no oceano, à noite e com chuva. Encontro raro.",
-        "biomas": ["#minecraft:is_ocean", "#minecraft:is_beach"], "peso": 1, "grupo": [1, 1], "chance": 1.0,
+        "biomas": ["#minecraft:is_ocean", "#minecraft:is_beach"], "peso": 1, "chance": 1.0,
         "horario": "noite", "ceu_aberto": True, "perto_de_agua": 12, "distancia_minima_mesma_especie": 160,
         "encontro": {"chance_por_minuto": 0.15, "clima": "chuva", "na_agua": True}},
     "quetzalcoco": {
         "descricao": "Lendário único no mundo: desce sobre selvas e montanhas na tempestade, para quem já tem galetos dos "
                      "6 elementos.",
-        "biomas": ["#minecraft:is_jungle", "#minecraft:is_mountain"], "peso": 1, "grupo": [1, 1], "chance": 1.0,
+        "biomas": ["#minecraft:is_jungle", "#minecraft:is_mountain"], "peso": 1, "chance": 1.0,
         "horario": "qualquer", "ceu_aberto": True, "perto_de_agua": 0, "distancia_minima_mesma_especie": 0,
         "encontro": {"chance_por_minuto": 0.002, "clima": "tempestade", "unico": True, "nivel": 70, "exige_elementos": 6}},
 }
@@ -438,7 +438,7 @@ ATAQUES |= {
 }
 HABITATS["wukoco"] = {
     "descricao": "Rei da nuvem dourada: cruza picos e bambuzais em dias de céu limpo. Encontro raro.",
-    "biomas": ["#minecraft:is_mountain", "minecraft:bamboo_jungle"], "peso": 1, "grupo": [1, 1], "chance": 1.0,
+    "biomas": ["#minecraft:is_mountain", "minecraft:bamboo_jungle"], "peso": 1, "chance": 1.0,
     "horario": "dia", "ceu_aberto": True, "perto_de_agua": 0, "distancia_minima_mesma_especie": 160,
     "encontro": {"chance_por_minuto": 0.03, "clima": "limpo"}}
 # 25 aprendíveis: 10 de Ar, 9 de Terra e 6 de fora, todos do catálogo que já existe (na proporção dos outros de 2 elementos)
@@ -542,9 +542,9 @@ def main():
 
     habitats = ler("habitats.json")
     habitats["especies"].update(HABITATS)
-    habitats["_campos"]["encontro"] = ("se existir, a espécie não entra na lista de animais do bioma: o jogo sorteia por minuto, "
-                                       "perto de cada jogador. chance_por_minuto; clima (tempestade, chuva, limpo); na_agua; unico "
-                                       "(um por mundo, vai embora com a tempestade); nivel; exige_elementos (quantos dos 6 no bando)")
+    habitats["_campos"]["encontro"] = ("se existir, a espécie não chega de visita: é encontro raro, sorteado por minuto perto de "
+                                       "cada jogador. chance_por_minuto; clima (tempestade, chuva, limpo); na_agua; unico (um por "
+                                       "mundo, vai embora com a tempestade); nivel; exige_elementos (quantos dos 6 no bando)")
     gravar("habitats.json", habitats)
     from collections import Counter
     conta = Counter(g["especie"] for g in novos)

@@ -1,15 +1,29 @@
 package br.galetocraft.client.tela;
 
+import java.util.List;
 import java.util.function.IntConsumer;
 import java.util.function.IntSupplier;
 
+import br.galetocraft.GaletocraftMod;
+import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.client.Opcoes;
+import br.galetocraft.entidade.Vozes;
+import br.galetocraft.registro.ModSons;
 import br.galetocraft.texto.Textos;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.client.resources.sounds.SoundInstance;
+import net.minecraft.client.sounds.SoundManager;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundSource;
 
-/** Sons do terreiro (fita "♪" do Galetário): volume das vozes, volume da bandinha e o canto de quem é raro. Só deste jogador. */
+/**
+ * Sons do terreiro (fita "♪" do Galetário): volume das vozes, volume da bandinha e o canto de quem é raro. Só deste jogador.
+ * Ao mexer num volume, toca um pedacinho para ele ouvir como ficou.
+ */
 public class TelaSons extends TelaBase {
 	private static final int LARGURA = 270, ALTURA = 134, BOTAO_L = 58, BOTAO_A = 18, LINHA = 40;
 
@@ -18,13 +32,46 @@ public class TelaSons extends TelaBase {
 
 	private final Screen anterior;
 	private final Linha[] linhas = {
-			new Linha("sons.vozes", new String[] { "sons.mudo", "sons.baixo", "sons.medio", "sons.alto" }, Opcoes::vozes, Opcoes::vozes),
-			new Linha("sons.banda", new String[] { "sons.mudo", "sons.baixo", "sons.medio", "sons.alto" }, Opcoes::musica, Opcoes::musica),
+			new Linha("sons.vozes", new String[] { "sons.mudo", "sons.baixo", "sons.medio", "sons.alto" }, Opcoes::vozes, this::vozes),
+			new Linha("sons.banda", new String[] { "sons.mudo", "sons.baixo", "sons.medio", "sons.alto" }, Opcoes::musica, this::banda),
 			new Linha("sons.canto_raro", new String[] { "sons.desligado", "sons.ligado" }, () -> Opcoes.cantoRaro() ? 1 : 0, i -> Opcoes.cantoRaro(i == 1)) };
+
+	/** O que está tocando de amostra. */
+	private SoundInstance amostra;
 
 	public TelaSons(Screen anterior) {
 		super(Textos.t("sons.titulo"));
 		this.anterior = anterior;
+	}
+
+	/** Muda o volume das vozes e canta na voz do primeiro do Bando (ou de um galeto qualquer, para quem ainda não tem). */
+	private void vozes(int nivel) {
+		Opcoes.vozes(nivel);
+		final List<EquipeTreinador.Guardado> bando = minecraft.player == null ? List.of() : EquipeTreinador.de(minecraft.player).equipe();
+		ouvir(ModSons.VOZ.location(), bando.isEmpty() ? 1 : Vozes.tom(bando.get(0).especie()));
+	}
+
+	/** Muda o volume da bandinha e toca o primeiro som dela, se o jogo já tiver bandinha. */
+	private void banda(int nivel) {
+		Opcoes.musica(nivel);
+		BuiltInRegistries.SOUND_EVENT.keySet().stream().filter(som -> GaletocraftMod.MOD_ID.equals(som.getNamespace()) && som.getPath().startsWith("banda."))
+				.sorted().findFirst().ifPresent(som -> ouvir(som, 1));
+	}
+
+	/** Toca uma amostra ao pé do ouvido (no volume de {@link Opcoes}) e acerta o volume do que já estava tocando. */
+	private void ouvir(Identifier som, float tom) {
+		final SoundManager sons = minecraft.getSoundManager();
+		sons.refreshCategoryVolume(SoundSource.MASTER);
+		if (amostra != null)
+			sons.stop(amostra);
+		amostra = new SimpleSoundInstance(som, SoundSource.NEUTRAL, 1, tom, SoundInstance.createUnseededRandom(), false, 0,
+				SoundInstance.Attenuation.NONE, 0, 0, 0, true);
+		sons.play(amostra);
+	}
+
+	/** A última amostra tocada, ou null (para os testes, que não têm placa de som). */
+	public SoundInstance amostra() {
+		return amostra;
 	}
 
 	private int x0() {
@@ -41,6 +88,11 @@ public class TelaSons extends TelaBase {
 
 	private int botaoY(int linha) {
 		return y0() + 25 + linha * LINHA;
+	}
+
+	/** O meio de um botão, {x, y} (os testes clicam ali). */
+	public double[] centro(int linha, int i) {
+		return new double[] { botaoX(i) + BOTAO_L / 2.0, botaoY(linha) + BOTAO_A / 2.0 };
 	}
 
 	/** O botão {linha, coluna} embaixo do mouse, ou null. */
@@ -82,5 +134,13 @@ public class TelaSons extends TelaBase {
 	public void onClose() {
 		if (minecraft != null)
 			minecraft.setScreen(anterior);
+	}
+
+	/** A amostra não continua tocando depois que a tela fecha. */
+	@Override
+	public void removed() {
+		if (amostra != null)
+			minecraft.getSoundManager().stop(amostra);
+		super.removed();
 	}
 }

@@ -266,6 +266,19 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		this.emboraEm = this.tickCount + TICKS_DESPEDIDA;
 	}
 
+	/** Servidor: acabou de chegar de visita e ainda não sossegou (null = não é o caso). */
+	ChegarGoal.Chegada chegada;
+
+	/**
+	 * Acabou de chegar de visita: canta (se for de manhã, à noitinha ou raro), anda um pouco e para para ciscar.
+	 *
+	 * @param rumo para onde anda (null = fica por ali)
+	 */
+	public void chegar(Vec3 rumo, boolean cantando) {
+		this.chegada = new ChegarGoal.Chegada(rumo, cantando);
+		this.ambientSoundTime = -getAmbientSoundInterval();
+	}
+
 	/** Troca o indivíduo de um galeto do mato (o da estreia, o do reduto, o solto pelo jogador). */
 	public void definirIndividuo(Individuo ind) {
 		this.individuo = ind;
@@ -328,6 +341,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		this.goalSelector.addGoal(0, new IrEmboraGoal(this));
 		this.goalSelector.addGoal(1, new MeleeAttackGoal(this, MOD_PERSEGUIR, false));
 		this.goalSelector.addGoal(2, new DormirGoal(this));
+		this.goalSelector.addGoal(3, new ChegarGoal(this));
 		if (clipes().tem("voo"))
 			this.goalSelector.addGoal(3, new VoarGoal(this));
 		this.goalSelector.addGoal(4, new WaterAvoidingRandomStrollGoal(this, modPasseio()));
@@ -340,7 +354,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	 * O passeio de cada espécie é calmo o bastante para as pernas acompanharem o chão: a velocidade em que o "walk"
 	 * precisa tocar no máximo a {@link #ANDAR_MAX}× (menos 10% de folga). Nunca passa de {@link #MOD_PASSEIO}.
 	 */
-	private double modPasseio() {
+	double modPasseio() {
 		final double natural = clipes().andar();
 		final double atributo = getAttributeValue(Attributes.MOVEMENT_SPEED);
 		if (natural <= 0 || atributo <= 0)
@@ -362,6 +376,12 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	@Override
 	protected SoundEvent getDeathSound() {
 		return ModSons.VOZ_QUEDA;
+	}
+
+	/** Com mais galetos por perto, cada um canta menos: o terreiro cheio não vira barulheira ({@link Vozes#intervalo}). */
+	@Override
+	public int getAmbientSoundInterval() {
+		return Vozes.intervalo(level().getEntitiesOfClass(GaloEntity.class, getBoundingBox().inflate(Vozes.ALCANCE), GaloEntity::isAlive).size());
 	}
 
 	@Override
@@ -399,7 +419,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	 *
 	 * @param prioridade desmaio 4 &gt; dor 3 &gt; golpes 2 &gt; canto, exibição e afins 1
 	 */
-	private boolean acionar(String clipe, int prioridade) {
+	boolean acionar(String clipe, int prioridade) {
 		if (this.tickCount < this.acaoAte && prioridade < this.prioridadeAcao || !tocar(clipe))
 			return false;
 		this.acaoAte = this.tickCount + clipes().ticks(clipe);
@@ -407,8 +427,13 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		return true;
 	}
 
+	/** Está no meio de um clipe disparado pelo servidor. */
+	boolean ocupado() {
+		return this.tickCount < this.acaoAte;
+	}
+
 	/** Parado de verdade (sem empurrão nem passo): só assim um clipe de corpo inteiro não arrasta os pés. */
-	private boolean paradoNoLugar() {
+	boolean paradoNoLugar() {
 		return this.walkAnimation.speed() < 0.12f && !isVoando();
 	}
 
@@ -734,7 +759,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 
 		private boolean podeDormir() {
 			final Level mundo = this.galo.level();
-			return this.galo.papel() != Papel.DESPEDIDA && mundo.dimensionType().hasSkyLight() && (this.noturno ? mundo.isBrightOutside() : mundo.isDarkOutside())
+			return this.galo.papel() != Papel.DESPEDIDA && this.galo.chegada == null && mundo.dimensionType().hasSkyLight() && (this.noturno ? mundo.isBrightOutside() : mundo.isDarkOutside())
 					&& this.galo.getTarget() == null && this.galo.getLastHurtByMob() == null
 					&& this.galo.onGround() && !this.galo.isInWater();
 		}

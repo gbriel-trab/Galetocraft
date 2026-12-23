@@ -40,7 +40,9 @@ ap.add_argument("--dano", type=float); ap.add_argument("--fogo", action="store_t
 ap.add_argument("--folga", type=float, help="folga da câmera nas telas (padrão 0,7; asa ou cauda larga 1,0–1,4)")
 ap.add_argument("--biomas", help="lista separada por vírgula"); ap.add_argument("--descricao", default="")
 ap.add_argument("--raridade", default="comum", choices=list(RARIDADE)); ap.add_argument("--horario", default="qualquer")
-ap.add_argument("--grupo", default="1,1"); ap.add_argument("--ceu-aberto", action="store_true")
+ap.add_argument("--ceu-aberto", action="store_true")
+ap.add_argument("--caverna", action="store_true", help="visita quem está no fundo da caverna")
+ap.add_argument("--agua", action="store_true", help="pode chegar com os pés na água rasa")
 ap.add_argument("--ataque", action="store_true")
 ap.add_argument("--aplicar", action="store_true"); ap.add_argument("--compilar", action="store_true")
 a = ap.parse_args()
@@ -124,9 +126,9 @@ elif not a.biomas:
 else:
     peso, chance = RARIDADE[a.raridade]
     d["especies"][gid] = {"descricao": a.descricao, "biomas": a.biomas.split(","), "peso": peso,
-                          "grupo": [int(x) for x in a.grupo.split(",")], "chance": chance, "horario": a.horario,
-                          "ceu_aberto": a.ceu_aberto, "perto_de_agua": 0,
-                          "distancia_minima_mesma_especie": 128 if a.raridade in ("mitico", "lendario") else 48}
+                          "chance": chance, "horario": a.horario, "ceu_aberto": a.ceu_aberto, "perto_de_agua": 0,
+                          "distancia_minima_mesma_especie": 128 if a.raridade in ("mitico", "lendario") else 48,
+                          **({"caverna": True} if a.caverna else {}), **({"agua": True} if a.agua else {})}
     novo = json.dumps(d, ensure_ascii=False, indent=1) + ("\n" if txt.endswith("\n") else "")
     gravar(HAB, novo, txt, f"habitat: {a.biomas} ({a.raridade}: peso {peso}, chance {chance})")
 
