@@ -1,0 +1,19 @@
+{
+	"variants": {
+		"facing=north": {
+			"model": "galetocraft:block/cadeira_verdejar"
+		},
+		"facing=east": {
+			"model": "galetocraft:block/cadeira_verdejar",
+			"y": 90
+		},
+		"facing=south": {
+			"model": "galetocraft:block/cadeira_verdejar",
+			"y": 180
+		},
+		"facing=west": {
+			"model": "galetocraft:block/cadeira_verdejar",
+			"y": 270
+		}
+	}
+}

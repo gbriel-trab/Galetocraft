@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "#minecraft:planks",
+    "S": "minecraft:stick"
+  },
+  "pattern": [
+    "PPP",
+    "SPS",
+    "SPS"
+  ],
+  "result": {
+    "id": "galetocraft:escada_galinheiro",
+    "count": 1
+  }
+}

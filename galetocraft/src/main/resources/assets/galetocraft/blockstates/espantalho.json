@@ -1,0 +1,64 @@
+{
+	"variants": {
+		"facing=north,bilhete=false,half=lower": {
+			"model": "galetocraft:block/espantalho_lower"
+		},
+		"facing=east,bilhete=false,half=lower": {
+			"model": "galetocraft:block/espantalho_lower",
+			"y": 90
+		},
+		"facing=south,bilhete=false,half=lower": {
+			"model": "galetocraft:block/espantalho_lower",
+			"y": 180
+		},
+		"facing=west,bilhete=false,half=lower": {
+			"model": "galetocraft:block/espantalho_lower",
+			"y": 270
+		},
+		"facing=north,bilhete=true,half=lower": {
+			"model": "galetocraft:block/espantalho_lower"
+		},
+		"facing=east,bilhete=true,half=lower": {
+			"model": "galetocraft:block/espantalho_lower",
+			"y": 90
+		},
+		"facing=south,bilhete=true,half=lower": {
+			"model": "galetocraft:block/espantalho_lower",
+			"y": 180
+		},
+		"facing=west,bilhete=true,half=lower": {
+			"model": "galetocraft:block/espantalho_lower",
+			"y": 270
+		},
+		"facing=north,bilhete=false,half=upper": {
+			"model": "galetocraft:block/espantalho_upper"
+		},
+		"facing=east,bilhete=false,half=upper": {
+			"model": "galetocraft:block/espantalho_upper",
+			"y": 90
+		},
+		"facing=south,bilhete=false,half=upper": {
+			"model": "galetocraft:block/espantalho_upper",
+			"y": 180
+		},
+		"facing=west,bilhete=false,half=upper": {
+			"model": "galetocraft:block/espantalho_upper",
+			"y": 270
+		},
+		"facing=north,bilhete=true,half=upper": {
+			"model": "galetocraft:block/espantalho_upper_bilhete"
+		},
+		"facing=east,bilhete=true,half=upper": {
+			"model": "galetocraft:block/espantalho_upper_bilhete",
+			"y": 90
+		},
+		"facing=south,bilhete=true,half=upper": {
+			"model": "galetocraft:block/espantalho_upper_bilhete",
+			"y": 180
+		},
+		"facing=west,bilhete=true,half=upper": {
+			"model": "galetocraft:block/espantalho_upper_bilhete",
+			"y": 270
+		}
+	}
+}

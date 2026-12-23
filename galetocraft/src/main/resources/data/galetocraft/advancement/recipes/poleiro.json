@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "tem_a_receita": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "galetocraft:poleiro"
+      }
+    },
+    "tem_madeira": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "#minecraft:logs"
+          }
+        ]
+      }
+    },
+    "tem_feno": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:hay_block"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "tem_a_receita",
+      "tem_madeira",
+      "tem_feno"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "galetocraft:poleiro"
+    ]
+  }
+}

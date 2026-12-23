@@ -1,0 +1,21 @@
+{
+	"model": {
+		"type": "minecraft:select",
+		"property": "minecraft:display_context",
+		"cases": [
+			{
+				"when": [
+					"gui"
+				],
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/cadeira_terreiro"
+				}
+			}
+		],
+		"fallback": {
+			"type": "minecraft:model",
+			"model": "galetocraft:block/cadeira_terreiro"
+		}
+	}
+}

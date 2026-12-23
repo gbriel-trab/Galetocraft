@@ -1,0 +1,19 @@
+{
+	"variants": {
+		"facing=north": {
+			"model": "galetocraft:block/cadeira_mare"
+		},
+		"facing=east": {
+			"model": "galetocraft:block/cadeira_mare",
+			"y": 90
+		},
+		"facing=south": {
+			"model": "galetocraft:block/cadeira_mare",
+			"y": 180
+		},
+		"facing=west": {
+			"model": "galetocraft:block/cadeira_mare",
+			"y": 270
+		}
+	}
+}

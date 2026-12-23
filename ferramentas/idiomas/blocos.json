@@ -1,0 +1,12 @@
+{
+  "block.galetocraft.poleiro": ["Poleiro", "Perch"],
+  "block.galetocraft.escada_galinheiro": ["Escada do galinheiro", "Henhouse ladder"],
+  "block.galetocraft.espantalho": ["Espantalho", "Scarecrow"],
+  "block.galetocraft.cadeira_braseiro": ["Cadeira de macarrão do Mestre Braseiro", "Master Ember's string chair"],
+  "block.galetocraft.cadeira_mare": ["Cadeira de macarrão da Mestra Maré", "Master Tide's string chair"],
+  "block.galetocraft.cadeira_verdejar": ["Cadeira de macarrão da Mestra Verdejar", "Master Verdant's string chair"],
+  "block.galetocraft.cadeira_cascalho": ["Cadeira de macarrão do Mestre Cascalho", "Master Gravel's string chair"],
+  "block.galetocraft.cadeira_ventania": ["Cadeira de macarrão da Mestra Ventania", "Master Gale's string chair"],
+  "block.galetocraft.cadeira_faisca": ["Cadeira de macarrão do Mestre Faísca", "Master Spark's string chair"],
+  "block.galetocraft.cadeira_terreiro": ["Cadeira de macarrão do Mestre Terreiro", "Master Yard's string chair"]
+}

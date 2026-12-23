@@ -1,9 +1,13 @@
 package br.galetocraft;
 
 import br.galetocraft.captura.EventosTreinador;
+import br.galetocraft.casa.PoleiroBlock;
 import br.galetocraft.dados.DadosGaletocraft;
+import br.galetocraft.desafio.EscadaBlock;
+import br.galetocraft.desafio.EspantalhoBlock;
 import br.galetocraft.jogador.PenaDoJogador;
 import br.galetocraft.jogador.Preferencias;
+import br.galetocraft.mestre.CadeiraBlock;
 import br.galetocraft.mestre.Mestres;
 import br.galetocraft.mestre.Plumas;
 import br.galetocraft.meta.Caderneta;
@@ -81,8 +85,12 @@ public class GaletocraftMod implements ModInitializer {
 		// ---- Bando: bandos prontos e a Pena que renasce ----
 
 		// ---- casa: poleiro, colo e montaria ----
+		PoleiroBlock.registrar();
 
 		// ---- desafios: cadeira, Noite dos sete, escada e espantalho ----
+		CadeiraBlock.registrar();
+		EscadaBlock.registrar();
+		EspantalhoBlock.registrar();
 
 		// ---- festa: estreia, bandinha e arquibancada ----
 

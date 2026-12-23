@@ -2,9 +2,13 @@ package br.galetocraft.client;
 
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.captura.SincroniaEquipe;
+import br.galetocraft.casa.PoleiroBlock;
 import br.galetocraft.client.tela.TelaBase;
 import br.galetocraft.client.tela.TelaEquipe;
 import br.galetocraft.client.tela.TelaRinha;
+import br.galetocraft.desafio.EscadaBlock;
+import br.galetocraft.desafio.EspantalhoBlock;
+import br.galetocraft.mestre.CadeiraBlock;
 import br.galetocraft.rinha.RedeRinha;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -14,9 +18,11 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.BlockRenderLayerMap;
 import net.minecraft.client.KeyMapping;
 import br.galetocraft.registro.ModEntidades;
 import net.fabricmc.api.ClientModInitializer;
+import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.world.entity.EntityType;
 
@@ -111,8 +117,11 @@ public class GaletocraftClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(SincroniaEquipe.Pacote.TIPO, (pacote, ctx) -> SincroniaEquipe.receber(ctx.player(), pacote));
 
 		// ---- casa: poleiro, colo e montaria ----
+		BlockRenderLayerMap.putBlock(PoleiroBlock.POLEIRO, ChunkSectionLayer.CUTOUT);
 
 		// ---- desafios: cadeira, Noite dos sete, escada e espantalho ----
+		CadeiraBlock.cadeiras().values().forEach(b -> BlockRenderLayerMap.putBlock(b, ChunkSectionLayer.CUTOUT));
+		BlockRenderLayerMap.putBlocks(ChunkSectionLayer.CUTOUT, EscadaBlock.ESCADA, EspantalhoBlock.ESPANTALHO);
 
 		// ---- festa: estreia, bandinha e arquibancada ----
 
