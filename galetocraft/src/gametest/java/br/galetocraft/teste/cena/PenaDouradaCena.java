@@ -119,6 +119,14 @@ public final class PenaDouradaCena implements CenaNoJogo {
 		return l;
 	}
 
+	/** Espera cair a próxima pena e, uns ticks depois, tira a foto dela no ar. */
+	private void fotoComPena(String nome, int depois) {
+		novas();
+		palco.esperarAte(100, () -> !novas().isEmpty());
+		palco.esperar(depois);
+		palco.foto(nome);
+	}
+
 	// ---------------------------------------------------------------- o rastro
 
 	/** Põe um indomado ali, com ou sem a marca, que só anda por ordem da cena. */
@@ -208,6 +216,12 @@ public final class PenaDouradaCena implements CenaNoJogo {
 		andar(80, 9, dourado);
 		olhar(dourado, 1.6, 3.6, 1.1);
 		palco.foto("4_perto");
+		palco.semNinguem();
+		// uma espécie que anda ligeiro deixa mais de uma no chão
+		final UUID ligeiro = indomado("cocorrego", 0.5, -8, true);
+		andar(100, 12, ligeiro);
+		olhar(ligeiro, 4.4, 3.2, 1.9);
+		palco.foto("4_ligeiro");
 		palco.fazerNoCliente(mc -> mc.options.hideGui = false);
 		palco.limpar();
 	}
@@ -343,7 +357,7 @@ public final class PenaDouradaCena implements CenaNoJogo {
 		palco.conferirIgual(0, durante(60).size(), "no braço de quem está parado, nenhuma");
 		palco.contexto.getInput().holdKey((Options o) -> o.keyUp);
 		final List<Vec3> penas = durante(90);
-		palco.foto("8_braco");
+		fotoComPena("8_braco", 5);
 		palco.contexto.getInput().releaseKey((Options o) -> o.keyUp);
 		palco.conferir(penas.size() >= 2 && penas.size() <= 7, "andando com ele no braço, uma de vez em quando: " + penas.size());
 		palco.fazerNoServidor(ColoEMontaria::recolher);
@@ -366,9 +380,9 @@ public final class PenaDouradaCena implements CenaNoJogo {
 		palco.contexto.getInput().holdKey((Options o) -> o.keyUp);
 		final double de = palco.noServidor(p -> p.getZ());
 		final List<Vec3> penas = durante(60);
-		palco.foto("9_montado");
-		palco.contexto.getInput().releaseKey((Options o) -> o.keyUp);
 		final double andou = palco.noServidor(p -> p.getZ()) - de;
+		fotoComPena("9_montado", 3);
+		palco.contexto.getInput().releaseKey((Options o) -> o.keyUp);
 		palco.conferir(penas.size() >= 1 && penas.size() <= andou / 3.5 + 1, "montado e andando, uma de vez em quando: " + penas.size() + " em " + andou + " blocos");
 		palco.fazerNoServidor(ColoEMontaria::recolher);
 		Olhar.deDentro(palco);
