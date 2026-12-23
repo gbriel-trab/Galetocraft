@@ -337,6 +337,12 @@ public final class RivalCena implements CenaNoJogo {
 		palco.conferirIgual(Papel.RIVAL_VENCIDO, papel(d), "quase um dia depois, ainda espera a Pena");
 		palco.comando("time add 1000");
 		palco.conferir(palco.esperarAte(60, () -> papel(d) == Papel.DESPEDIDA), "passado um dia, volta para o mato");
+
+		// o rival que ficou à espera longe dali também sai: quem tem rixa não ganha outra, e a próxima cena conta com isso
+		viajar();
+		palco.esperarAte(400, () -> papel(c) != null);
+		palco.fazerNoServidor(p -> g(p, c).discard());
+		voltar(null);
 		palco.comando("time set noon");
 	}
 
