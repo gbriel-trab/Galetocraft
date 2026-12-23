@@ -470,8 +470,9 @@ public final class CadeiraCena implements CenaNoJogo {
 		por(palco, "mare", new BlockPos(7, -60, -6), Direction.SOUTH);
 		palco.esperar(100);
 		palco.conferirIgual(4, mestres(palco), "a quinta cadeira, repetida, fica vaga");
-		palco.conferir(palco.esperarAte(900, () -> palco.noCliente(mc -> mc.level.getEntitiesOfClass(MestreEntity.class, mc.player.getBoundingBox().inflate(20)).stream()
-				.anyMatch(m -> m.fala() != null))), "conversam entre si");
+		palco.conferir(palco.esperarAte(1800, () -> palco.noCliente(mc -> mc.level.getEntitiesOfClass(MestreEntity.class, mc.player.getBoundingBox().inflate(20)).stream()
+				.anyMatch(m -> m.fala() != null && m.fala().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t && t.getKey().contains("cadeira.fala.resposta")))),
+				"conversam entre si: um fala e o outro responde");
 		palco.comando("tick rate 20");
 		palco.esperar(6);
 		palco.foto("varias");

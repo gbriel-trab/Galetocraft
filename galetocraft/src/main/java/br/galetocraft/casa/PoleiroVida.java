@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 import org.jspecify.annotations.Nullable;
@@ -395,10 +396,14 @@ final class PoleiroVida {
 		cena(Cena.CHAMANDO, agora);
 	}
 
-	/** Quem fica no chão hoje, já de saída de onde está. Do maior para o menor: os pequenos cabem entre os grandes. */
+	/** Quem fica no chão hoje, já de saída de onde está. */
 	private List<Morador> noChao() {
-		final List<Morador> l = moradores.values().stream().filter(m -> m.corpo != null && varaDe(m) < 0)
-				.sorted(Comparator.comparingDouble((Morador m) -> m.corpo.getBbWidth()).reversed()).toList();
+		return deSaida(m -> m.corpo != null && varaDe(m) < 0);
+	}
+
+	/** Estes vão ganhar outro lugar agora, do maior para o menor: os pequenos cabem entre os grandes. */
+	private List<Morador> deSaida(Predicate<Morador> quais) {
+		final List<Morador> l = moradores.values().stream().filter(quais).sorted(Comparator.comparingDouble((Morador m) -> m.corpo.getBbWidth()).reversed()).toList();
 		l.forEach(m -> m.deSaida = true);
 		return l;
 	}
@@ -707,11 +712,15 @@ final class PoleiroVida {
 		final boolean havia = !arenas.isEmpty();
 		arenas.keySet().retainAll(deAgora);
 		if (arenas.isEmpty()) {
+			if (!havia)
+				return;
 			// quem dormia no chão quando a Rinha interrompeu o amanhecer também levanta: ninguém mais o acordaria hoje
-			if (havia)
-				for (Morador m : moradores.values())
-					if (m.corpo != null && (m.passo == Passo.ASSISTINDO || m.passo == Passo.FUGINDO || cena == Cena.SOLTOS && m.passo != Passo.SOLTO))
-						soltar(m);
+			final List<Morador> livres = deSaida(m -> m.corpo != null
+					&& (m.passo == Passo.ASSISTINDO || m.passo == Passo.FUGINDO || cena == Cena.SOLTOS && m.passo != Passo.SOLTO));
+			livres.forEach(PoleiroVida::soltar);
+			// a noite continua: quem levantou para ver a Rinha volta para um canto e dorme
+			if (cena == Cena.DORMINDO)
+				livres.forEach(m -> encostar(mundo, m));
 			return;
 		}
 		// a disputa fica para depois da Rinha

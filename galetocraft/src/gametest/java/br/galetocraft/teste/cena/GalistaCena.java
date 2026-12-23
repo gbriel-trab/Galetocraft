@@ -50,6 +50,7 @@ public final class GalistaCena implements CenaNoJogo {
 		parte("aparencias", this::aparencias);
 		parte("quando", this::quandoNaoVem);
 		parte("chegada", this::chegadaERecusa);
+		parte("longe", this::deLonge);
 		parte("vitoria", this::vitoriaComPista);
 		parte("derrota", this::derrota);
 		parte("fuga", this::fuga);
@@ -155,6 +156,9 @@ public final class GalistaCena implements CenaNoJogo {
 		palco.conferir(ele != null, "vem " + quando);
 		tirarTodos();
 		ele = null;
+		// ele já veio e já foi, e nada mais impede outro: só o dia
+		palco.comando("gamerule spawn_mobs true");
+		palco.conferir(palco.noServidor(p -> java.util.stream.IntStream.range(0, 12).allMatch(i -> Galistas.testeTentar(p) == null)), "um por dia");
 		palco.fazerNoServidor(Galistas::testeOutroDia);
 		palco.comando("gamerule spawn_mobs true");
 	}
@@ -218,7 +222,6 @@ public final class GalistaCena implements CenaNoJogo {
 		palco.conferir(palco.esperarAte(40, () -> fala() != null), "grita o desafio: " + fala());
 		palco.esperar(12);
 		palco.foto("desafio");
-		palco.conferirIgual(null, palco.noServidor(Galistas::testeTentar), "um por dia");
 		palco.fazerNoServidor(Galistas::testeOutroDia);
 		palco.comando("gamerule spawn_mobs true");
 		palco.esperar(2);
@@ -271,10 +274,19 @@ public final class GalistaCena implements CenaNoJogo {
 		olhar();
 		palco.esperar(2);
 		palco.foto("indo_embora");
+		aoLado(3); // com galetos rápidos ele já ia longe demais para o clique chegar
 		clicar();
 		palco.conferirIgual("nenhuma", palco.tela(), "de saída, não conversa mais");
 		sumirNaEstrada();
 		ninguemSobrou("depois da recusa");
+	}
+
+	/** Do mais longe que ele surge e com os galetos mais lentos: o caminho mais demorado que há. */
+	private void deLonge() {
+		ele = palco.noServidor(p -> Galistas.testeChegar(p, new DadosGalista.Pessoa("Seu Zuza", Aparencia.VAQUEIRO), time("salambrasa:11", "espinhoco:11"), new Vec3(0.5, -60, -46.5)));
+		palco.conferir(ele != null && palco.esperarAte(1200, () -> momento() == Momento.ESPERANDO), "de longe e devagar, ele chega");
+		palco.conferir(distancia() < 5.6, "e não para no meio da estrada (parou a " + distancia() + ")");
+		tirarTodos();
 	}
 
 	// ---------------------------------------------------------------- a Rinha
@@ -334,6 +346,7 @@ public final class GalistaCena implements CenaNoJogo {
 
 	private void derrota() {
 		palco.bando("taturico:1", "axococo:1");
+		final Map<String, String> pistas = palco.noServidor(p -> Descobertas.de(p).pistas());
 		chamar("Chico", Aparencia.FEIRANTE, "cocorion:45", "pirococo:45");
 		aceitar();
 		lutar(false);
@@ -341,17 +354,11 @@ public final class GalistaCena implements CenaNoJogo {
 		olhar();
 		palco.esperar(12);
 		palco.foto("ganhou");
-		palco.conferirIgual(Map.of(), palco.noServidor(p -> semOAxococo(Descobertas.de(p).pistas())), "quem perde não ouve segredo");
+		palco.conferirIgual(pistas, palco.noServidor(p -> Descobertas.de(p).pistas()), "quem perde não ouve segredo");
 		palco.conferir(palco.esperarAte(300, () -> momento() == Momento.PARTINDO), "e segue viagem");
 		palco.conferirIgual(2, nele(g -> g.companhia().size()), "com os dois galetos dele");
 		tirarTodos();
 		ninguemSobrou("depois da derrota");
-	}
-
-	private static Map<String, String> semOAxococo(Map<String, String> pistas) {
-		final Map<String, String> m = new HashMap<>(pistas);
-		m.remove("axococo"); // a da parte anterior
-		return m;
 	}
 
 	private void fuga() {
@@ -448,7 +455,8 @@ public final class GalistaCena implements CenaNoJogo {
 		mandar(ele.getId(), true);
 		palco.esperar(6);
 		palco.conferirIgual("nenhuma", palco.tela(), "embaixo de um telhado a Rinha não começa");
-		palco.conferirIgual(Momento.ESPERANDO, momento(), "ele avisa e espera: " + fala());
+		palco.conferirIgual(palco.noCliente(mc -> br.galetocraft.texto.Textos.s("galista.nao_cabe")), fala(), "ele avisa que ali não cabe");
+		palco.conferirIgual(Momento.ESPERANDO, momento(), "e continua esperando");
 		palco.foto("nao_cabe");
 		palco.comando("kill @e[type=galetocraft:galista]");
 		palco.comando("fill -8 -60 -8 16 -56 16 minecraft:air");
@@ -534,7 +542,7 @@ public final class GalistaCena implements CenaNoJogo {
 		olhar();
 		palco.comando("execute as @p at @s run tp @s ~ ~ ~ ~180 0");
 		palco.conferir(palco.esperarAte(1700, () -> ele.isRemoved()), "some na estrada quando ninguém está olhando");
-		palco.log("sumiu a " + distancia() + " blocos");
+		palco.conferir(distancia() < 40, "de costas, bem antes dos 64 blocos: a " + distancia());
 	}
 
 	/** Vira a cabeça do jogador para ele. */

@@ -112,7 +112,15 @@ public class GalistaEntity extends PathfinderMob {
 
 	@Override
 	protected PathNavigation createNavigation(Level mundo) {
-		final GroundPathNavigation n = new GroundPathNavigation(this, mundo);
+		final GroundPathNavigation n = new GroundPathNavigation(this, mundo) {
+			@Override
+			protected void doStuckDetection(Vec3 onde) {
+				// o Minecraft soma o tempo do caminho inteiro contra o limite de um passo só, e largava no meio quem vem de longe e devagar
+				if (!isDone() && !path.getNextNodePos().equals(timeoutCachedNode))
+					timeoutTimer = 0;
+				super.doStuckDetection(onde);
+			}
+		};
 		n.getNodeEvaluator().setCanPassDoors(false); // porta é da casa do jogador: ele espera do lado de fora
 		n.setRequiredPathLength(96);
 		return n;

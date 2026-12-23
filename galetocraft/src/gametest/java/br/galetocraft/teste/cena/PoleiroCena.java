@@ -75,6 +75,8 @@ public final class PoleiroCena implements CenaNoJogo {
 			rinhaPerto();
 		if (parte("amanhecer"))
 			rinhaAoAmanhecer();
+		if (parte("anoitecer"))
+			rinhaAoAnoitecer();
 		if (parte("sair"))
 			sair();
 		if (parte("vila"))
@@ -234,7 +236,14 @@ public final class PoleiroCena implements CenaNoJogo {
 		palco.conferir(palco.noServidor(p -> !Moradores.atender(p, new Moradores.Morar(AQUI, UUID.randomUUID(), true))
 				&& !Moradores.atender(p, new Moradores.Morar(AQUI.above(), EquipeTreinador.de(p).todos().get(5).id(), true))
 				&& !Moradores.atender(p, new Moradores.Morar(AQUI.offset(0, 0, 40), EquipeTreinador.de(p).todos().get(5).id(), true))
-				&& !Moradores.atender(p, new Moradores.Morar(AQUI, EquipeTreinador.de(p).todos().get(5).id(), false))), "galeto dos outros, lugar errado e longe: nada acontece");
+				&& !Moradores.atender(p, new Moradores.Morar(AQUI, EquipeTreinador.de(p).todos().get(5).id(), false))), "galeto dos outros, lugar errado e sem poleiro: nada acontece");
+		palco.conferir(palco.noServidor(p -> {
+			final Vec3 era = p.position();
+			p.setPos(0.5, -60, -4.5);
+			final boolean foi = Moradores.atender(p, new Moradores.Morar(AQUI, EquipeTreinador.de(p).todos().get(5).id(), true));
+			p.setPos(era);
+			return !foi;
+		}), "de longe do poleiro também não");
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
 
 		// outro poleiro divide as mesmas vagas
@@ -367,6 +376,10 @@ public final class PoleiroCena implements CenaNoJogo {
 		palco.conferir(esperarCena("SOLTOS", 500), "de manhã descem: " + cena());
 		palco.conferir(palco.noServidor(p -> corpos(p).stream().allMatch(g -> g.getY() < -58.9 && !g.isNoGravity() && !g.isDormindo())), "todos no chão, acordados: "
 				+ palco.noServidor(p -> corpos(p).stream().map(g -> g.especie() + String.format(Locale.ROOT, " y%.1f", g.getY() + 60) + (g.isNoGravity() ? " no ar" : "") + (g.isDormindo() ? " dormindo" : "")).toList()));
+		final List<Vec3> antes = palco.noServidor(p -> corpos(p).stream().map(GaloEntity::position).toList());
+		Relogio.acelerar(palco, 600);
+		palco.conferir(palco.noServidor(p -> java.util.stream.IntStream.range(0, antes.size()).filter(i -> corpos(p).get(i).position().distanceTo(antes.get(i)) > 1).count()) >= 5,
+				"e saem para passear");
 		palco.comando("time set noon");
 	}
 
@@ -397,9 +410,11 @@ public final class PoleiroCena implements CenaNoJogo {
 		palco.conferirIgual(10, quantos(), "o dono fora do jogo: os moradores continuam");
 		naFrente.accept(true);
 		palco.esperar(4);
+		PlumasCena.ouvir();
 		palco.contexto.getInput().pressKey(o -> o.keyUse);
 		palco.esperar(6);
-		palco.conferirIgual("nenhuma", palco.tela(), "visitante clica no morador: só vê de quem é");
+		palco.conferirIgual("nenhuma", palco.tela(), "visitante clica no morador: nenhuma tela");
+		palco.conferir(PlumasCena.LEU.stream().anyMatch(m -> m.contains("Severina")), "só lê de quem é: " + PlumasCena.LEU);
 		palco.foto("visita_morador");
 		naFrente.accept(false);
 		palco.conferir(abrirTela(), "visitante abre a tela do poleiro");
@@ -463,7 +478,8 @@ public final class PoleiroCena implements CenaNoJogo {
 		palco.comando("tp @p 0.5 -60 -14.5 180 10");
 		palco.conferir(palco.esperarAte(700, () -> quantos() == 10 && palco.noServidor(p -> corpos(p).stream().allMatch(GaloEntity::isDormindo))), "todos dormem: " + cena());
 		palco.conferir(LutaDeTeste.lancarNoIndomado(palco, "vagalo:3"), "Rinha de madrugada, longe o bastante para não os acordar");
-		palco.conferir(cena().startsWith("DORMINDO"), "continuam dormindo: " + cena());
+		palco.esperar(12); // o poleiro olha as Rinhas duas vezes por segundo
+		palco.conferir(palco.noServidor(p -> corpos(p).size() == 10 && corpos(p).stream().allMatch(GaloEntity::isDormindo)), "continuam dormindo: " + cena());
 		palco.comando("time set 23400");
 		palco.esperar(30);
 		palco.fazerNoServidor(p -> br.galetocraft.rinha.GerenciadorRinhas.testeAcabar(p, br.galetocraft.rinha.EventosRinha.Fim.VITORIA));
@@ -471,6 +487,29 @@ public final class PoleiroCena implements CenaNoJogo {
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
 		palco.conferir(palco.esperarAte(120, () -> quantos() == 10 && palco.noServidor(p -> corpos(p).stream().noneMatch(GaloEntity::isDormindo)) && !cena().contains("ESPERANDO")),
 				"amanheceu durante a Rinha: depois dela todos acordam e passeiam: " + cena());
+		palco.comando("time set noon");
+		palco.semNinguem();
+	}
+
+	/** Uma Rinha por perto no fim da tarde, com gente no chão ainda de olho aberto: levantam para ver, e depois dela dormem. */
+	private void rinhaAoAnoitecer() {
+		palco.comando("tp @p 0.5 -60 -14.5 180 10");
+		// se por acaso todos já pegaram no sono, tenta outra tarde
+		for (int i = 0; i < 4 && (i == 0 || palco.noServidor(p -> noChao(p).allMatch(GaloEntity::isDormindo))); i++) {
+			palco.comando("time set noon");
+			esperarCena("SOLTOS", 500);
+			palco.comando("time set 12100");
+			esperarCena("DORMINDO", 900);
+		}
+		palco.conferir(palco.noServidor(p -> noChao(p).anyMatch(g -> !g.isDormindo())), "ao anoitecer ainda há no chão quem esteja de olho aberto: " + cena());
+		palco.conferir(LutaDeTeste.lancarNoIndomado(palco, "vagalo:3"), "Rinha ao anoitecer");
+		palco.conferir(palco.esperarAte(40, () -> cena().contains("ASSISTINDO")), "quem estava acordado levanta para ver: " + cena());
+		palco.fazerNoServidor(p -> br.galetocraft.rinha.GerenciadorRinhas.testeAcabar(p, br.galetocraft.rinha.EventosRinha.Fim.VITORIA));
+		palco.conferir(palco.esperarAte(500, () -> palco.noServidor(p -> !br.galetocraft.rinha.GerenciadorRinhas.emRinha(p) && !br.galetocraft.rinha.GerenciadorRinhas.emCena(p))), "a Rinha acabou");
+		palco.fazerNoCliente(mc -> mc.setScreen(null));
+		palco.comando("time set 14000");
+		palco.conferir(palco.esperarAte(900, () -> quantos() == 10 && palco.noServidor(p -> corpos(p).stream().allMatch(GaloEntity::isDormindo))), "acabada a Rinha, todos vão dormir: " + cena());
+		palco.conferirIgual(List.of(), palco.noServidor(PoleiroCena::apertados), "cada um no seu canto");
 		palco.comando("time set noon");
 		palco.semNinguem();
 	}

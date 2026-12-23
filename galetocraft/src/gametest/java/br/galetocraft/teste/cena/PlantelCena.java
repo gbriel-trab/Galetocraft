@@ -288,7 +288,6 @@ public final class PlantelCena implements CenaNoJogo {
 		palco.conferir(visiveis().isEmpty(), "busca sem ninguém");
 		clicar("limpar", 0);
 
-		int soma = 0;
 		for (int i = 0; i < FILTROS.size(); i++) {
 			clicar("filtro", i + 1);
 			palco.esperar(2);
@@ -296,7 +295,6 @@ public final class PlantelCena implements CenaNoJogo {
 			final long tem = todos.stream().filter(g -> DadosGaletocraft.get().especie(g.especie()).elementos().contains(e)).count();
 			palco.conferir(visiveis().stream().allMatch(g -> DadosGaletocraft.get().especie(g.especie()).elementos().contains(e)) && visiveis().size() == Math.min(tem, 33) && tem > 0,
 					"filtro de " + e + ": " + visiveis().size() + " galetos");
-			soma += tem;
 			if (e == Elemento.TERRA) {
 				clicar("busca", 0);
 				teclado.typeChars("cóc");
@@ -306,7 +304,7 @@ public final class PlantelCena implements CenaNoJogo {
 				clicar("limpar", 0);
 			}
 		}
-		palco.conferir(soma >= todos.size(), "todo galeto aparece em algum filtro");
+		palco.conferir(todos.stream().allMatch(g -> FILTROS.stream().anyMatch(DadosGaletocraft.get().especie(g.especie()).elementos()::contains)), "todo galeto aparece em algum filtro");
 		clicar("filtro", 0);
 		palco.conferirIgual(33, Math.min(33, visiveis().size()), "o ícone de todos tira o filtro");
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
