@@ -8,6 +8,7 @@ Saída: galetocraft/src/main/resources/assets/galetocraft/textures/gui/
   sprites/casa/mora.png         já mora neste poleiro
   sprites/casa/outro.png        mora em outro poleiro
   sprites/casa/bando.png        anda no Bando
+  sprites/casa/balaio_*.png     marquinhas do degrau do presente: raridade (balaio), sangue (balaio com a trouxa vermelha), falta (só a sombra)
 Uso: python3 ferramentas/gerar_sprites_poleiro.py
 """
 import json
@@ -142,3 +143,25 @@ mapa("bando", ["#######",
                "#gG#Gd#",
                "#G#.#d#",
                "##...##"], {"#": (22, 40, 20, 255), "g": (92, 168, 84, 255), "G": (64, 132, 64, 255), "d": (46, 100, 50, 255)})
+
+# ---------------------------------------------------------------- o degrau do presente, em balaios
+VAZIO = ["..........",
+         "..........",
+         ".########.",
+         "#PPPPPPPP#",
+         "#p#pp#pp##",
+         "##pp#pp#p#",
+         ".#p#pp#p#.",
+         "..######.."]
+CHEIO = ["...####...",
+         ".##rrcr##.",
+         "#rcrrrrcr#",
+         "#PPPPPPPP#",
+         "#p#pp#pp##",
+         "##pp#pp#p#",
+         ".#p#pp#p#.",
+         "..######.."]
+VIME = {"#": (62, 34, 12, 255), "P": (255, 226, 140, 255), "p": (226, 164, 60, 255), "r": (214, 58, 40, 255), "c": (255, 240, 214, 255)}
+mapa("balaio_raridade", VAZIO, VIME)
+mapa("balaio_sangue", CHEIO, VIME)
+mapa("balaio_falta", VAZIO, {"#": (74, 50, 32, 255), "P": (96, 68, 46, 255), "p": (62, 40, 26, 255)})

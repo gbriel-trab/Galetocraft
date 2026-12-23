@@ -432,8 +432,121 @@ def palha_no_pe(m, lados, meio=(8, 8), dist=4):
         t = tufo() if k % 2 else tufo().espelho()
         m.palha((x + d[0], 3.7, z + d[2]), 12, 8, t, vezes(r, giro(-24)))
 
+# ------------------------------------------------------------------ balaio ao pé do poleiro (vazio e cheio)
+CORES.update({
+    "vime": ("3E2710", "66431A", "8F6426", "B88736", "DDB155", "F3D588"),
+    "folha": ("1F3A1A", "33602A", "4F8A38", "7DB552"),
+    "chita": ("6E1713", "9C2620", "C73A2C", "E2604A"),
+})
+BALAIO_X, BALAIO_Z = 12.5, 3.5  # o meio dele: na frente, do lado oposto ao milho, embaixo da vara do meio
+CHITA = """
+rrrcrsrc
+rcrrrcrr
+srrcrrrc
+rcrsrcrr
+"""
+PENA_DO_BALAIO = """
+..Yz.
+.YYz.
+.YzX.
+YYzX.
+YYzXX
+YXzX.
+.YzXX
+.XzX.
+..zX.
+..z..
+..z..
+"""
+FOLHAS_DO_BALAIO = """
+.gG...
+gGGg..
+.gGgG.
+..kGGg
+..kgg.
+..k...
+..k...
+"""
+
+
+def trancado(larg, alt, dx=0, soma=0):
+    """Vime trançado: tiras deitadas que passam por cima e por baixo das em pé, e a quina da direita na sombra."""
+    t = Tela(larg, alt)
+    for y in range(alt):
+        for x in range(larg):
+            por_cima = ((x + dx) // 2 + y) % 2
+            t.p(x, y, "vime", (3 + (x + dx) % 2 if por_cima else 2 - (x + dx) % 2) + soma)
+    return t.coluna(larg - 1, -1)
+
+
+def chita(larg, alt, dx=0, dy=0, soma=0):
+    """Pano vermelho de florzinha creme."""
+    d = CHITA.split()
+    letra = {"r": ("chita", 2), "s": ("chita", 1), "c": ("creme", 3)}
+    t = Tela(larg, alt)
+    for y in range(alt):
+        for x in range(larg):
+            t.p(x, y, *letra[d[(y + dy) % len(d)][(x + dx) % len(d[0])]])
+    return t.escuro(-soma) if soma else t
+
+
+def redondo(m, raio, y0, y1, faces, tampa=None):
+    """Peça quase redonda em volta do meio do balaio: duas caixas em cruz, com as quinas cortadas. faces(larg, alt, k) desenha um lado."""
+    for k, (a, b) in enumerate(((raio, raio - 1), (raio - 1, raio))):
+        m.caixa((BALAIO_X - a, y0, BALAIO_Z - b), (BALAIO_X + a, y1, BALAIO_Z + b),
+                {l: faces(int(2 * (a if n < 2 else b)), math.ceil(y1 - y0), 3 * k + n) for n, l in enumerate(("north", "south", "west", "east"))})
+    if tampa:  # uma placa só: duas faces na mesma altura piscariam
+        for x in (0, 2 * raio - 1):
+            for y in (0, 2 * raio - 1):
+                tampa.pontos.pop((x, y))
+        m.placa((BALAIO_X, y1, BALAIO_Z), tampa.larg, tampa.alt, tampa, deitada=True)
+
+
+def balaio(m, cheio):
+    """O balaio onde os moradores deixam os presentes: vazio se vê o fundo; cheio, uma trouxa de chita com pena e folha para fora."""
+    redondo(m, 2.5, 0, 2, lambda l, a, k: trancado(l, a, k, -1))
+    redondo(m, 3.5, 2, 5, trancado)
+    redondo(m, 3.5, 5, 6, lambda l, a, k: corda(l, 1, k))
+    aro = Tela(7, 7)
+    for y in range(7):
+        for x in range(7):
+            if (x in (0, 6)) != (y in (0, 6)) or (x in (1, 5) and y in (1, 5)):
+                aro.p(x, y, "corda", 4 if (x + y) % 3 else 3)
+    m.placa((BALAIO_X, 6, BALAIO_Z), 7, 7, aro, deitada=True)
+    if not cheio:
+        dentro_ = trancado(5, 5, 1, -2)
+        for dx, dz, g in ((0, -2.5, 0), (0, 2.5, 0), (-2.5, 0, 90), (2.5, 0, 90)):
+            m.placa((BALAIO_X + dx, 3.5, BALAIO_Z + dz), 5, 5, dentro_, giro(0, g))
+        fundo = Tela(5, 5).liso("vime", 0).mapa(0, 0, "..q..\n.p..q\n...p.\nq.p..\n..q.p", PALHA)
+        m.placa((BALAIO_X, 1.2, BALAIO_Z), 5, 5, fundo, deitada=True)
+        return
+    redondo(m, 3, 6, 8, lambda l, a, k: chita(l, a, k, 1), chita(6, 6, 2, 1))
+    redondo(m, 2, 8, 9.5, lambda l, a, k: chita(l, a, k + 3, 5), chita(4, 4, 0, 0, 1))
+    pena = Tela(5, 11).mapa(0, 0, PENA_DO_BALAIO, {"Y": ("creme", 3), "X": ("creme", 2), "z": ("creme", 0)})
+    folhas = Tela(6, 7).mapa(0, 0, FOLHAS_DO_BALAIO, {"G": ("folha", 3), "g": ("folha", 2), "k": ("folha", 1)})
+    m.palha((BALAIO_X - 1.6, 11.6, BALAIO_Z - 2.2), 5, 11, pena, giro(-14, 20, 14))
+    m.palha((BALAIO_X + 2.2, 9.8, BALAIO_Z - 2), 6, 7, folhas, giro(-20, -24, -14))
+
 
 # ------------------------------------------------------------------ poleiro
+def gravar_poleiro(m):
+    """Como gravar_alto, mas a metade de baixo tem dois modelos: com o balaio vazio e com ele cheio. O balaio tem texturas só dele."""
+    gravar_alto("poleiro", m)
+    folhas = Folha("balaio", 64, ("vime", 2)), Folha("balaio_recorte", 32)
+    for nome, cheio in (("poleiro_lower", False), ("poleiro_lower_cheio", True)):
+        b = Modelo(*folhas, m.particula)
+        balaio(b, cheio)
+        junto, so_dele = m.json(0), b.json(0)
+        for e in so_dele["elements"]:
+            for face in e["faces"].values():
+                face["texture"] = face["texture"].replace("#", "#balaio_")
+        junto["elements"] += so_dele["elements"]
+        junto["textures"].update({f"balaio_{k}": v for k, v in so_dele["textures"].items() if k != "particle"})
+        gravar_json(junto, ATIVOS / f"models/block/{nome}.json")
+    gravar_folhas(b)
+    variantes("poleiro", {"half=lower,cheio=false": "poleiro_lower", "half=lower,cheio=true": "poleiro_lower_cheio", "half=upper": "poleiro_upper"})
+
+
 def poleiro():
     m = Modelo(Folha("poleiro", 64, ("madeira", 4)), Folha("poleiro_recorte", 32), "galetocraft:block/poleiro_vara")
     # mourão: um pau só, partido na divisa dos dois blocos
@@ -493,7 +606,7 @@ def poleiro():
 .mMn.
 .....""", {"m": ("milho", 2), "n": ("milho", 1), "M": ("milho", 3)})
     m.caixa((.5, .4, 1), (5.5, 2.4, 6), f)
-    gravar_alto("poleiro", m)
+    gravar_poleiro(m)
     gravar_icone("poleiro", ICONE_POLEIRO, LETRAS)
     gravar(Tela(16, 16).material("fibra", "madeira", deitado=True).imagem(), ATIVOS / "textures/block/poleiro_vara.png")
 
