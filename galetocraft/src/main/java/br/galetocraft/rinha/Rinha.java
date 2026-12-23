@@ -794,7 +794,10 @@ final class Rinha {
 	private void disparar(List<Armadilha> lado, Armadilha a, Combatente quem) {
 		if (!quem.vivo() || !MotorSuporte.armadilhaServe(a.efeito(), quem))
 			return;
+		final String antes = quem.estado;
 		MotorSuporte.dispararArmadilha(a.efeito(), a.nome(), a.fonte(), quem, ctx);
+		if (quem.estado != null && !quem.estado.equals(antes) && !meus.contains(quem))
+			feitos.deixouEstado();
 		if (a.cargas()[0] > 0 && --a.cargas()[0] == 0) {
 			lado.remove(a);
 			if (!a.aFavor())
@@ -1922,8 +1925,8 @@ final class Rinha {
 				});
 			}
 			// Retorno de Cinzas: quem acertou sai com Chamusca
-			if (protecao.estadoAtacante != null && atk.vivo())
-				aplicarEstado(atk, atkMeu, protecao.estadoAtacante, true);
+			if (protecao.estadoAtacante != null && atk.vivo() && aplicarEstado(atk, atkMeu, protecao.estadoAtacante, true) && !atkMeu)
+				feitos.deixouEstado();
 			MotorSuporte.reagir(protecao, def, atk, ctx);
 		}
 		if (acertou) {
@@ -2134,8 +2137,8 @@ final class Rinha {
 				passo(t(doEstado("rinha.protegeu.", estado), m.nome, nomeLado(alvo, alvoMeu)),
 						() -> particulas(ent(alvoMeu), ParticleTypes.END_ROD, 10));
 				final Combatente outro = ctx.adversario(alvo);
-				if (m.devolveEstado && outro != null && outro.vivo())
-					aplicarEstado(outro, !alvoMeu, estado, true);
+				if (m.devolveEstado && outro != null && outro.vivo() && aplicarEstado(outro, !alvoMeu, estado, true) && alvoMeu)
+					feitos.deixouEstado();
 				return false;
 			}
 		final Modificador imune = alvo.imuneA(estado);

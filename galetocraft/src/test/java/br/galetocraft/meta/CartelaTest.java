@@ -156,6 +156,21 @@ class CartelaTest {
 		assertEquals(ha, cabem(quem("cocorak:20")).contains(MetaDaCartela.PESADO), "o Bando mais pesado do mato");
 	}
 
+	/** O mato para no 50: para um Bando acima disso, não há a quem vencer. */
+	@Test
+	void vencerUmMaisForteSoEnquantoOMatoTemUm() {
+		assertTrue(cabem(quem("pirococo:49")).contains(MetaDaCartela.MAIS_FORTE));
+		assertTrue(cabem(quem("pirococo:80", "taturico:12")).contains(MetaDaCartela.MAIS_FORTE), "basta pôr o mais novo na luta");
+		assertFalse(cabem(quem("pirococo:50", "taturico:62")).contains(MetaDaCartela.MAIS_FORTE));
+	}
+
+	@Test
+	void temporalAoMeioDiaNaoENoite() {
+		assertFalse(Cartelas.noite(true, 6000), "escureceu porque troveja");
+		assertTrue(Cartelas.noite(true, 24000 * 3 + 18000));
+		assertFalse(Cartelas.noite(false, 1000));
+	}
+
 	private static Set<MetaDaCartela> cabem(Quem q) {
 		final Set<MetaDaCartela> s = EnumSet.noneOf(MetaDaCartela.class);
 		Arrays.stream(MetaDaCartela.values()).filter(m -> m.cabe(q)).forEach(s::add);
