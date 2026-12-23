@@ -66,7 +66,7 @@ class NoiteTest {
 		REGRAS.trios().values().forEach(l -> l.forEach(t -> t.forEach(e -> assertTrue(REGRAS.golpes().containsKey(e), e + " tem golpes escolhidos"))));
 		REGRAS.golpes().forEach((id, golpes) -> {
 			final Guardado g = REGRAS.galeto(id, RND);
-			final List<String> tem = Aprendizado.get().equipados(especie(id).numero(), 50, g.individuo().golpesEscolhidos(), g.individuo().golpesDeMestre()).stream().map(Golpe::id).toList();
+			final List<String> tem = Aprendizado.get().equipados(especie(id).numero(), g.individuo()).stream().map(Golpe::id).toList();
 			assertEquals(4, new HashSet<>(golpes).size(), id + ": quatro golpes diferentes");
 			assertTrue(tem.containsAll(golpes), id + " sabe todos: pediu " + golpes + ", tem " + tem);
 		});

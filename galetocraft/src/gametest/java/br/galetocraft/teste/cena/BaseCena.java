@@ -62,7 +62,7 @@ public final class BaseCena implements CenaNoJogo {
 		palco.fazerNoServidor(p -> Palco.galetos(p).get(0).irEmbora());
 		palco.conferir(palco.noServidor(p -> !Palco.galetos(p).get(0).desafiavel() && !Palco.galetos(p).get(0).capturavel()), "indo embora, ninguém mexe com ele");
 		palco.esperar(30);
-		final double andou = palco.noServidor(p -> Palco.galetos(p).stream().mapToDouble(g -> g.distanceTo(p)).max().orElse(99));
+		final double andou = palco.noServidor(p -> Palco.galetos(p).stream().mapToDouble(g -> g.distanceTo(p)).max().orElse(0));
 		palco.conferir(andou > 7, "corre para longe (" + andou + " blocos)");
 		palco.foto("despedida");
 		palco.conferir(palco.esperarAte(220, () -> palco.noServidor(p -> Palco.galetos(p).isEmpty())), "some no mato");

@@ -28,6 +28,7 @@ public final class LevantarCena implements CenaNoJogo {
 						((fila.size() - 1) / 2.0 - i) * vao));
 			palco.esperar(25);
 			final String nome = "grupo" + (grupo + 1);
+			palco.conferirIgual(fila.size(), palco.noServidor(p -> Palco.galetos(p).size()), nome + ": todos na fila");
 			palco.fazerNoServidor(p -> Palco.galetos(p).forEach(g -> g.desmaiar(true)));
 			palco.esperar(44);
 			palco.foto(nome + "_caido");

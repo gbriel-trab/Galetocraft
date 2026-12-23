@@ -16,6 +16,7 @@ import br.galetocraft.dados.Elemento;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.dados.Golpe;
 import br.galetocraft.dados.Regras;
+import br.galetocraft.galo.Individuo;
 import br.galetocraft.mestre.Mestres;
 import br.galetocraft.mestre.NoiteDosSete;
 import br.galetocraft.mestre.NoiteRegras;
@@ -288,8 +289,9 @@ public final class TelaNoite extends TelaBase {
 	private List<FormattedCharSequence> dica(Lingua l, Guardado q) {
 		final List<FormattedCharSequence> d = new ArrayList<>(Galinheiro.dica(font, q));
 		final Especie e = DadosGaletocraft.get().especie(q.especie());
-		final int nivel = NoiteRegras.get().nivel();
-		final List<Golpe> golpes = Aprendizado.get().equipados(e.numero(), nivel, q.individuo().golpesEscolhidos(), q.individuo().golpesDeMestre());
+		final Individuo la = q.individuo().copia(); // como ele vai lutar: no nível da Noite e com o golpe do compadre
+		la.definirNivel(NoiteRegras.get().nivel());
+		final List<Golpe> golpes = Aprendizado.get().equipados(e.numero(), la);
 		d.addAll(Galinheiro.frase(font, Galinheiro.DICA_SUAVE, Textos.t("noite.tela.golpes",
 				golpes.stream().filter(x -> !"concentracao".equals(x.id())).map(x -> x.nome(l)).collect(Collectors.joining(", ")))));
 		final String vence = trio.stream().filter(o -> forte(e, o)).map(Especie::nome).collect(Collectors.joining(", ")),

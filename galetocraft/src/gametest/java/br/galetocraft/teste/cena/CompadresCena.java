@@ -9,6 +9,7 @@ import br.galetocraft.captura.EquiparGolpes;
 import br.galetocraft.client.tela.TelaCompadres;
 import br.galetocraft.client.tela.TelaGaleto;
 import br.galetocraft.client.tela.TelaGolpes;
+import br.galetocraft.dados.Aprendizado;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.lacos.Compadres;
 import br.galetocraft.meta.Caderneta.Meta;
@@ -117,7 +118,9 @@ public final class CompadresCena implements CenaNoJogo {
 			t.guardar();
 		});
 		palco.esperar(5);
-		palco.conferir(galeto(1).individuo().golpesEscolhidos().contains(novo), "o golpe do compadre vai para a Rinha");
+		final var g = galeto(1);
+		palco.conferir(Aprendizado.get().equipados(DadosGaletocraft.get().especie(g.especie()).numero(), g.individuo()).stream().anyMatch(x -> x.id().equals(novo)),
+				"o golpe do compadre vai para a Rinha");
 		// passa o mouse nas vagas da esquerda até achar a do compadre
 		final int[] t = Ponteiro.tela(palco);
 		final int livroY = (t[1] - Math.min(t[1] - 12, 240)) / 2;

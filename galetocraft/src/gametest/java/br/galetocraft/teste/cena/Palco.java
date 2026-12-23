@@ -90,6 +90,21 @@ public final class Palco {
 			throw new AssertionError("o terreno de " + deX + " " + deZ + " a " + ateX + " " + ateZ + " não carregou");
 	}
 
+	/**
+	 * Espera o lugar onde o jogador está voltar à vida: logo depois de um teleporte para longe, o servidor ainda não vê quem está
+	 * ali (nem quem acabou de nascer).
+	 */
+	public void chegar() {
+		if (!esperarAte(1200, () -> noServidor(p -> {
+			for (int x = -16; x <= 16; x += 16)
+				for (int z = -16; z <= 16; z += 16)
+					if (!((ServerLevel) p.level()).isPositionEntityTicking(p.blockPosition().offset(x, 0, z)))
+						return false;
+			return true;
+		})))
+			throw new AssertionError("o lugar onde o jogador está não carregou");
+	}
+
 	/** Troca a língua do jogo, como na tela de idiomas (o servidor também fica sabendo). Devolve a que era, para a cena pôr de volta. */
 	public String lingua(String nova) {
 		final String antes = noCliente(mc -> mc.options.languageCode);
@@ -168,6 +183,7 @@ public final class Palco {
 		comando("weather clear");
 		comando("gamemode survival @p");
 		comando("tp @p 0.5 -60 0.5 0 0");
+		chegar();
 		esperar(10);
 	}
 

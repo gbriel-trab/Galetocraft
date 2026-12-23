@@ -96,6 +96,7 @@ public class ModulosTesteCliente implements FabricClientGameTest {
 		for (String nome : pedido.split(",")) {
 			if (System.nanoTime() - COMECOU > ATE) {
 				System.out.println("[CENAS] não deu tempo: " + nome);
+				falhas.add(nome + ": não deu tempo de rodar");
 				continue;
 			}
 			try {

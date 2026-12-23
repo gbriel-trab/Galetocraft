@@ -112,6 +112,23 @@ class CompadresTest {
 	}
 
 	@Test
+	void oGolpeDoCompadreVaiParaARinhaETambemParaANoiteDosSete() {
+		final Guardado a = galeto("taturico", 20), b = galeto("vagalo", 20);
+		final String deA = Compadres.ensina(a, b).get(0).id(), deB = Compadres.ensina(b, a).get(0).id();
+		final Individuo ta = Compadres.aplicar(bando(a, b), new Dividir(a.id(), b.id(), deA, deB)).achar(a.id()).individuo();
+		ta.escolherGolpes(List.of(deB));
+		assertEquals(List.of("concentracao", deB), leva("taturico", ta));
+		// na Noite luta uma cópia dele no nível de todos
+		final Individuo naNoite = ta.copia();
+		naNoite.definirNivel(br.galetocraft.mestre.NoiteRegras.get().nivel());
+		assertEquals(List.of("concentracao", deB), leva("taturico", naNoite));
+	}
+
+	private static List<String> leva(String especie, Individuo ind) {
+		return Aprendizado.get().equipados(DadosGaletocraft.get().especie(especie).numero(), ind).stream().map(br.galetocraft.dados.Golpe::id).toList();
+	}
+
+	@Test
 	void pedidoErradoNaoMudaNada() {
 		final Guardado a = galeto("taturico", 20), b = galeto("vagalo", 20), fora = galeto("cocorrego", 20);
 		final EquipeTreinador eq = bando(a, b);

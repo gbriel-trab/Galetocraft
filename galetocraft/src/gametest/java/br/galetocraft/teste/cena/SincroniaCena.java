@@ -57,19 +57,19 @@ public final class SincroniaCena implements CenaNoJogo {
 		// renascer: o jogador é outro objeto nos dois lados
 		palco.comando("gamerule keep_inventory true");
 		palco.comando("kill @p");
-		palco.esperarAte(100, () -> palco.noCliente(mc -> mc.player != null && mc.player.isDeadOrDying()));
+		palco.conferir(palco.esperarAte(100, () -> palco.noCliente(mc -> mc.player != null && mc.player.isDeadOrDying())), "caí");
 		palco.fazerNoCliente(mc -> {
 			mc.player.respawn();
 			mc.setScreen(null);
 		});
-		palco.esperarAte(200, () -> palco.noServidor(Player::isAlive) && palco.noCliente(mc -> mc.player != null && mc.player.isAlive()));
+		palco.conferir(palco.esperarAte(200, () -> palco.noServidor(Player::isAlive) && palco.noCliente(mc -> mc.player != null && mc.player.isAlive())), "renasci");
 		igual(palco, MUITOS, "depois de renascer");
 
 		palco.comando("execute in minecraft:the_nether run tp @p 0 100 0");
-		palco.esperarAte(600, () -> palco.noServidor(p -> p.level().dimension() == Level.NETHER) && palco.noCliente(mc -> mc.level != null && mc.level.dimension() == Level.NETHER));
+		palco.conferir(palco.esperarAte(600, () -> palco.noServidor(p -> p.level().dimension() == Level.NETHER) && palco.noCliente(mc -> mc.level != null && mc.level.dimension() == Level.NETHER)), "cheguei ao Nether");
 		igual(palco, MUITOS, "no Nether");
 		palco.comando("execute in minecraft:overworld run tp @p 0.5 -60 0.5");
-		palco.esperarAte(600, () -> palco.noCliente(mc -> mc.level != null && mc.level.dimension() == Level.OVERWORLD));
+		palco.conferir(palco.esperarAte(600, () -> palco.noCliente(mc -> mc.level != null && mc.level.dimension() == Level.OVERWORLD)), "voltei");
 		igual(palco, MUITOS, "de volta");
 		palco.comando("gamerule keep_inventory false");
 

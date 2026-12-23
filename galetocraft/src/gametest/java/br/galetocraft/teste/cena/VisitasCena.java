@@ -274,7 +274,13 @@ public final class VisitasCena implements CenaNoJogo {
 		Relogio.semGaletos(palco);
 		Relogio.comandos(palco, "gamerule galetocraft:visitas_por_jogador 10", "time set 14000",
 				"setblock 2 -60 1 minecraft:red_bed[part=foot,facing=south]", "setblock 2 -60 2 minecraft:red_bed[part=head,facing=south]");
-		Relogio.acelerar(palco, 60);
+		// os três da noite vêm antes de ele deitar: quem faltasse chegaria de manhã, junto com os do amanhecer
+		recomecar();
+		palco.conferir(palco.esperarAte(20, () -> {
+			Relogio.acelerar(palco, 60);
+			return CHEGADAS.stream().filter(Chegou::cantando).count() >= 3;
+		}), "de noite, três chegam cantando");
+		Relogio.semGaletos(palco);
 		recomecar();
 		final String deitou = palco.noServidor(p -> p.startSleepInBed(new BlockPos(2, -60, 2)).left().map(String::valueOf).orElse("sim"));
 		palco.conferirIgual("sim", deitou, "o jogador deita na cama");

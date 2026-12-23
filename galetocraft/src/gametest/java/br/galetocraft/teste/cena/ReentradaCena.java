@@ -22,6 +22,7 @@ import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.teste.Rede;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -29,6 +30,7 @@ import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Interaction;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -129,6 +131,12 @@ public final class ReentradaCena implements CenaNoJogo {
 		palco.esperar(10);
 		palco.foto("1_braco");
 		palco.fazerNoServidor(p -> Compadre.achar(p, ZE).removeAttached(Colo.TIPO));
+		// ele desce para passear: agora há um corpo no mundo, que tem de sumir junto com o dono
+		palco.comando("clear @p");
+		palco.fazerNoServidor(p -> ColoEMontaria.clicouNoBloco(p, InteractionHand.MAIN_HAND, new BlockHitResult(new Vec3(0.5, -60, 2.5), Direction.UP, new BlockPos(0, -61, 2), false)));
+		palco.conferirIgual(1, palco.noServidor(p -> doPapel(p.level(), Papel.COMPANHIA).size()), "ele desceu do braço e passeia");
+		sairEEntrar("com o galeto passeando", m -> palco.conferirIgual(0, doPapel(m, Papel.COMPANHIA).size(), "quem passeava some junto com o dono"));
+		palco.conferirIgual(0, palco.noServidor(p -> doPapel(p.level(), Papel.COMPANHIA).size() + doPapel(p.level(), Papel.MATO).size()), "e está de volta no Bando, não no mato");
 	}
 
 	private void montado(List<UUID> ids) {
@@ -161,11 +169,13 @@ public final class ReentradaCena implements CenaNoJogo {
 	private void naCenaDoFim() {
 		LutaDeTeste.suaVez(palco);
 		palco.fazerNoServidor(p -> GerenciadorRinhas.testeAcabar(p, EventosRinha.Fim.VITORIA));
-		palco.esperarAte(40, () -> palco.noServidor(GerenciadorRinhas::emCena));
+		palco.conferir(palco.esperarAte(40, () -> palco.noServidor(GerenciadorRinhas::emCena)), "a cena do fim começa");
 		palco.esperar(10);
+		palco.conferir(palco.noServidor(p -> sobras(p.level())) > 5, "e está montada");
 		sairEEntrar("na cena do fim", m -> {
 			palco.conferirIgual(0L, sobras(m), "a cena se desmonta quando saio");
 			palco.conferirIgual(0, doPapel(m, Papel.MATO).size(), "o vencido foi embora ou está indo");
+			palco.conferir(doPapel(m, Papel.DESPEDIDA).stream().noneMatch(g -> g.isDesmaiado() || g.emRinha() || g.isInvulnerable()), "e ninguém ficou caído nem preso");
 		});
 	}
 

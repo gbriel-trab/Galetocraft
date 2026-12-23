@@ -27,8 +27,26 @@ import net.minecraft.world.entity.MobCategory;
  */
 @SuppressWarnings("UnstableApiUsage")
 public class JogabilidadeTesteCliente implements FabricClientGameTest {
+	private static final List<String> FALHAS = new java.util.ArrayList<>();
+
 	private static void log(String s) {
 		System.out.println("[JOGABILIDADE] " + s);
+	}
+
+	/** Anota no log e, se não for verdade, a rodada termina com erro (depois de tirar todas as fotos). */
+	private static void conferir(boolean certo, String oQue) {
+		log((certo ? "OK  " : "ERRO ") + oQue);
+		if (!certo)
+			FALHAS.add(oQue);
+	}
+
+	private static void conferirIgual(Object esperado, Object veio, String oQue) {
+		conferir(java.util.Objects.equals(esperado, veio), oQue + " (esperado " + esperado + ", veio " + veio + ")");
+	}
+
+	/** O nome da tela aberta agora. */
+	private static String nomeDaTela(ClientGameTestContext c) {
+		return c.computeOnClient(mc -> mc.screen == null ? "nenhuma" : mc.screen.getClass().getSimpleName());
 	}
 
 	@Override
@@ -36,6 +54,7 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 		if (System.getenv("GALETO_JOGABILIDADE") == null)
 			return;
 		TesteLeve.preparar(contexto, 854, 480);
+		FALHAS.clear();
 
 		try (TestSingleplayerContext mundo = contexto.worldBuilder().create()) {
 			TesteLeve.esperarMundo(contexto, mundo);
@@ -46,7 +65,7 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 			contexto.waitTicks(20);
 
 			// 0) Escolha do inicial: a tela abre sozinha na primeira entrada
-			log("tela na entrada: " + contexto.computeOnClient(mc -> mc.screen == null ? "nenhuma" : mc.screen.getClass().getSimpleName()));
+			conferirIgual("TelaInicial", nomeDaTela(contexto), "a escolha do inicial abre na primeira entrada");
 			contexto.takeScreenshot("jogabilidade_0_escolha_inicial");
 			contexto.runOnClient(mc -> {
 				if (mc.screen instanceof br.galetocraft.client.tela.TelaInicial t)
@@ -62,7 +81,7 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 			// a estreia tem a cena dela (EstreiaCena); aqui, "Já sei jogar"
 			contexto.runOnClient(mc -> net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new br.galetocraft.estreia.Estreia.Resposta(false)));
 			// introdução do Galetário abre sozinha depois do inicial
-			log("tela depois do inicial: " + contexto.computeOnClient(mc -> mc.screen == null ? "nenhuma" : mc.screen.getClass().getSimpleName()));
+			conferirIgual("TelaGaletario", nomeDaTela(contexto), "depois do inicial abre o Galetário");
 			contexto.takeScreenshot("jogabilidade_0c_galetario_comeco");
 			// mouse sobre o Fogo: só as setas dele acendem
 			contexto.getInput().setCursorPos(270, 135);
@@ -87,11 +106,10 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 			contexto.setScreen(() -> null);
 			contexto.waitTicks(5);
 			final int base = servidor.computeOnServer(s -> EquipeTreinador.de(s.getPlayerList().getPlayers().get(0)).total());
-			log("inicial: " + servidor.computeOnServer(s -> {
+			conferirIgual("true [pirococo]", servidor.computeOnServer(s -> {
 				final EquipeTreinador eq = EquipeTreinador.de(s.getPlayerList().getPlayers().get(0));
-				return eq.escolheuInicial() + " " + (eq.equipe().isEmpty() ? "-" : eq.equipe().get(0).especie() + " Nv" + eq.equipe().get(0).individuo().nivel()
-						+ " HP " + eq.equipe().get(0).individuo().atributo(br.galetocraft.dados.DadosGaletocraft.get().especie(eq.equipe().get(0).especie()), br.galetocraft.dados.Atributo.HP));
-			}));
+				return eq.escolheuInicial() + " " + eq.equipe().stream().map(EquipeTreinador.Guardado::especie).toList();
+			}), "o inicial escolhido está no Bando");
 
 			// 1) Pena entregue na primeira entrada
 			final String pena = servidor.computeOnServer(s -> {
@@ -101,7 +119,7 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 						return "slot " + i + ", nível " + br.galetocraft.jogador.PenaDoJogador.nivel(p);
 				return "AUSENTE";
 			});
-			log("Pena no inventário: " + pena);
+			conferir(!"AUSENTE".equals(pena), "a Pena chega na primeira entrada: " + pena);
 
 			// 2) Quem mora em cada bioma. Eles chegam de visita (br.galetocraft.spawn.Visitas): nenhum galeto na lista de animais
 			servidor.runOnServer(s -> {
@@ -139,7 +157,7 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 				if (tentativas == 1)
 					contexto.takeScreenshot("jogabilidade_2_primeira_tentativa");
 			}
-			log("captura: " + (capturou ? "SUCESSO" : "FALHOU") + " depois de " + tentativas + " tentativa(s)");
+			conferir(capturou, "o Pirococó veio para o Bando depois de " + tentativas + " tentativa(s)");
 			contexto.takeScreenshot("jogabilidade_3_depois_da_captura");
 
 			final String estado = servidor.computeOnServer(s -> {
@@ -165,9 +183,8 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 				t2++;
 				contexto.waitTicks(3);
 			}
-			log("Cocórrego: " + t2 + " tentativa(s); total=" + servidor.computeOnServer(
-					s -> EquipeTreinador.de(s.getPlayerList().getPlayers().get(0)).total()));
-			log("tipos registrados: " + ModEntidades.GALOS.size() + " galos");
+			conferirIgual(base + 2, servidor.computeOnServer(s -> EquipeTreinador.de(s.getPlayerList().getPlayers().get(0)).total()), "o Cocórrego também, em " + t2 + " tentativa(s)");
+			conferirIgual(24, ModEntidades.GALOS.size(), "espécies no jogo");
 
 			// 7) Esporocó e a tela da Equipe (tecla G) com a ficha de cada galeto
 			servidor.runCommand("summon galetocraft:esporoco 0 -60 3 {Rotation:[180f,0f],NoAI:1b}");
@@ -178,14 +195,14 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 				t3++;
 				contexto.waitTicks(3);
 			}
-			log("Esporocó: " + t3 + " tentativa(s)");
+			conferirIgual(base + 3, servidor.computeOnServer(s -> EquipeTreinador.de(s.getPlayerList().getPlayers().get(0)).total()), "e o Esporocó, em " + t3 + " tentativa(s)");
 			contexto.waitTicks(10);
 			contexto.getInput().pressKey(br.galetocraft.client.GaletocraftClient.TECLA_EQUIPE);
 			contexto.waitTicks(10);
-			log("tela aberta pela tecla G: " + contexto.computeOnClient(mc -> mc.screen == null ? "nenhuma" : mc.screen.getClass().getSimpleName()));
+			conferirIgual("TelaEquipe", nomeDaTela(contexto), "a tecla G abre o Bando");
 			contexto.takeScreenshot("jogabilidade_5_tela_equipe");
 			final int n = contexto.computeOnClient(mc -> mc.player.getAttachedOrElse(EquipeTreinador.TIPO, EquipeTreinador.VAZIA).equipe().size());
-			log("equipe no cliente: " + n);
+			conferirIgual(base + 3, n, "o Bando na tela tem todos");
 			for (int i = 0; i < n; i++) {
 				final int k = i;
 				contexto.setScreen(() -> new TelaGaleto(new TelaEquipe(), net.minecraft.client.Minecraft.getInstance().player
@@ -214,8 +231,8 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 				}
 			});
 			contexto.waitTicks(10);
-			log("golpes guardados no servidor: " + contexto.computeOnClient(mc -> mc.getSingleplayerServer().getPlayerList().getPlayers().get(0)
-					.getAttachedOrElse(EquipeTreinador.TIPO, EquipeTreinador.VAZIA).equipe().get(0).individuo().golpesEscolhidos()));
+			final List<String> guardados = servidor.computeOnServer(s -> EquipeTreinador.de(s.getPlayerList().getPlayers().get(0)).equipe().get(0).individuo().golpesEscolhidos());
+			conferir(!tirado.isEmpty() && guardados.contains(tirado), "os golpes escolhidos ficam guardados: " + guardados);
 			contexto.setScreen(TelaEquipe::new);
 			contexto.waitTicks(5);
 			contexto.takeScreenshot("jogabilidade_6f_bando");
@@ -227,7 +244,7 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 			contexto.waitTicks(2);
 			contexto.getInput().pressMouse(0);
 			contexto.waitTicks(5);
-			log("tela depois do clique na prancha: " + contexto.computeOnClient(mc -> mc.screen == null ? "nenhuma" : mc.screen.getClass().getSimpleName()));
+			conferirIgual("TelaEspecie", nomeDaTela(contexto), "o clique na prancha abre a espécie");
 			contexto.getInput().setCursorPos(0, 0);
 			contexto.waitTicks(2);
 			contexto.takeScreenshot("jogabilidade_6c_galetario_especie_nivel");
@@ -297,6 +314,9 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 				return sb + " reservas=" + eq.reservas().size();
 			}));
 		}
+		if (!FALHAS.isEmpty())
+			throw new AssertionError("Jogabilidade: " + String.join("\n", FALHAS));
+		log("tudo certo");
 	}
 
 	private void plantel(ClientGameTestContext contexto, net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext servidor) {
@@ -315,20 +335,20 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 		contexto.setScreen(() -> new br.galetocraft.client.tela.TelaPlantel(new TelaEquipe()));
 		contexto.waitTicks(5);
 		contexto.takeScreenshot("plantel_1");
-		final String antes = resumoBando(servidor);
+		final List<java.util.UUID> bando = ids(servidor, false), plantel = ids(servidor, true);
 		contexto.runOnClient(mc -> {
 			final EquipeTreinador eq = mc.player.getAttachedOrElse(EquipeTreinador.TIPO, EquipeTreinador.VAZIA);
 			((br.galetocraft.client.tela.TelaPlantel) mc.screen).pedir("trocar", eq.equipe().get(1).id(), eq.reservas().get(0).id());
 		});
 		contexto.waitTicks(10);
 		contexto.takeScreenshot("plantel_2_trocado");
-		log("plantel: antes " + antes + " | depois da troca " + resumoBando(servidor));
+		conferir(ids(servidor, false).get(1).equals(plantel.get(0)) && ids(servidor, true).contains(bando.get(1)), "plantel: o guardado e o do Bando trocam de lugar: " + resumoBando(servidor));
 		contexto.runOnClient(mc -> {
 			final EquipeTreinador eq = mc.player.getAttachedOrElse(EquipeTreinador.TIPO, EquipeTreinador.VAZIA);
 			((br.galetocraft.client.tela.TelaPlantel) mc.screen).pedir("frente", eq.equipe().get(1).id(), null);
 		});
 		contexto.waitTicks(10);
-		log("plantel: depois de pôr na frente " + resumoBando(servidor));
+		conferir(ids(servidor, false).get(0).equals(plantel.get(0)), "plantel: o segundo passa para a frente: " + resumoBando(servidor));
 		// desfaz a ordem para o treino usar o Pirococó como aprendiz
 		contexto.runOnClient(mc -> {
 			final EquipeTreinador eq = mc.player.getAttachedOrElse(EquipeTreinador.TIPO, EquipeTreinador.VAZIA);
@@ -340,6 +360,13 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 		});
 		contexto.waitTicks(10);
 		contexto.setScreen(() -> null);
+	}
+
+	private static List<java.util.UUID> ids(net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext servidor, boolean plantel) {
+		return servidor.computeOnServer(s -> {
+			final EquipeTreinador eq = EquipeTreinador.de(s.getPlayerList().getPlayers().get(0));
+			return (plantel ? eq.reservas() : eq.equipe()).stream().map(EquipeTreinador.Guardado::id).toList();
+		});
 	}
 
 	private static String resumoBando(net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext servidor) {
@@ -366,7 +393,7 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 		contexto.getInput().pressMouse(1);
 		contexto.waitTicks(15);
 		final boolean abriu = contexto.computeOnClient(mc -> mc.screen instanceof br.galetocraft.client.tela.TelaMestre);
-		log("mestre: tela aberta pelo clique = " + abriu);
+		conferir(abriu, "mestre: o clique abre a conversa");
 		if (!abriu)
 			return;
 		contexto.takeScreenshot("mestre_1_conversa");
@@ -374,7 +401,7 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 			final EquipeTreinador eq = mc.player.getAttachedOrElse(EquipeTreinador.TIPO, EquipeTreinador.VAZIA);
 			return ((br.galetocraft.client.tela.TelaMestre) mc.screen).primeiroGolpe(eq.equipe().get(0).id());
 		});
-		log("mestre: golpe escolhido = " + golpe);
+		conferir(golpe != null, "mestre: há um golpe para treinar: " + golpe);
 		if (golpe == null)
 			return;
 		contexto.runOnClient(mc -> {
@@ -433,7 +460,11 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 					contexto.takeScreenshot("mestre_3_turno" + turno);
 				// a demonstração já valeu: enfraquece o Mestre para conferir a vitória e o aprendizado
 				if (turno > 4 && depois.estado().has("treino") && depois.estado().getAsJsonObject("treino").get("demonstrado").getAsBoolean())
-					servidor.runOnServer(s -> br.galetocraft.rinha.GerenciadorRinhas.testeEnfraquecerAdversario(s.getPlayerList().getPlayers().get(0)));
+					servidor.runOnServer(s -> {
+						// e não perde por azar: o último de pé volta ao Vigor inteiro
+						br.galetocraft.rinha.AcessoRinha.socorrerUltimo(s.getPlayerList().getPlayers().get(0));
+						br.galetocraft.rinha.GerenciadorRinhas.testeEnfraquecerAdversario(s.getPlayerList().getPlayers().get(0));
+					});
 			}
 		}
 		contexto.waitTicks(20);
@@ -441,8 +472,9 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 		log("têmpera do bando: " + servidor.computeOnServer(s -> EquipeTreinador.de(s.getPlayerList().getPlayers().get(0)).equipe().stream()
 				.map(g -> g.especie() + " " + java.util.Arrays.stream(br.galetocraft.dados.Atributo.values())
 						.map(a -> a.sigla + " " + g.individuo().tempera(a)).toList()).toList()));
-		log("mestre: golpes de Mestre do aprendiz = " + servidor.computeOnServer(s -> EquipeTreinador.de(s.getPlayerList().getPlayers().get(0))
-				.equipe().get(0).individuo().golpesDeMestre()));
+		conferir(tela(contexto) == null, "mestre: o treino acaba");
+		conferirIgual(List.of(golpe), servidor.computeOnServer(s -> EquipeTreinador.de(s.getPlayerList().getPlayers().get(0))
+				.equipe().get(0).individuo().golpesDeMestre()), "mestre: o aprendiz sabe o golpe");
 	}
 
 	private static TelaRinha tela(ClientGameTestContext c) {
@@ -515,7 +547,7 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 			contexto.runOnClient(mc -> ((TelaRinha) mc.screen).abrirDetalhes(null));
 		}
 
-		for (int turno = 1; turno <= 40; turno++) {
+		for (int turno = 1; turno <= 80; turno++) {
 			esperarVez(contexto);
 			if (tela(contexto) == null)
 				break;
@@ -575,7 +607,7 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 			}
 		}
 		contexto.waitTicks(10);
-		log(rotulo + ": fim; tela aberta=" + (tela(contexto) != null));
+		conferir(tela(contexto) == null, rotulo + ": a Rinha acaba");
 		contexto.takeScreenshot(rotulo + "_9_fim");
 	}
 }

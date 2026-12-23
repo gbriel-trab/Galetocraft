@@ -197,7 +197,7 @@ public final class Aprendizado {
 
 	/** Os golpes equipados automaticamente (sem escolha do jogador). */
 	public List<Golpe> equipados(int especie, int nivel) {
-		return equipados(especie, nivel, List.of(), List.of());
+		return equipados(especie, sabe(especie, nivel, List.of()), List.of());
 	}
 
 	/**
@@ -235,22 +235,13 @@ public final class Aprendizado {
 		return id == null ? null : porId.get(id);
 	}
 
-	/** Os golpes que este galeto leva para a Rinha: a escolha dele ou o kit automático. */
-	public List<Golpe> equipados(int especie, Individuo ind) {
-		return equipados(especie, sabe(especie, ind), ind.golpesEscolhidos());
-	}
-
-	public List<Golpe> equipados(int especie, int nivel, List<String> escolhidos) {
-		return equipados(especie, nivel, escolhidos, List.of());
-	}
-
 	/**
-	 * Os golpes que o galeto leva para a Rinha: Concentração fixa + os escolhidos na tela de golpes (só os que ele já
+	 * Os golpes que este galeto leva para a Rinha: Concentração fixa + os escolhidos na tela de golpes (só os que ele já
 	 * aprendeu, na ordem escolhida). Sem escolha válida, o jogo monta um kit que funciona ({@link #automaticos}). Sem
 	 * grade no banco, devolve lista vazia (quem chama usa os originais).
 	 */
-	public List<Golpe> equipados(int especie, int nivel, List<String> escolhidos, List<String> deMestre) {
-		return equipados(especie, sabe(especie, nivel, deMestre), escolhidos);
+	public List<Golpe> equipados(int especie, Individuo ind) {
+		return equipados(especie, sabe(especie, ind), ind.golpesEscolhidos());
 	}
 
 	private List<Golpe> equipados(int especie, List<Item> ate, List<String> escolhidos) {

@@ -41,8 +41,12 @@ public final class SemBichosCena implements CenaNoJogo {
 		palco.comando("summon minecraft:armor_stand 2 -60 5");
 		palco.comando("summon minecraft:oak_boat -2 -60 5 {Passengers:[{id:\"minecraft:villager\"}]}");
 		palco.comando("summon galetocraft:taturico 0 -60 6");
-		palco.comando("setblock 4 -60 5 minecraft:spawner{SpawnData:{entity:{id:\"minecraft:zombie\"}},Delay:5}");
+		// sem a regra da luz, o gerador do Minecraft puro soltaria o zumbi mesmo de dia
+		palco.comando("setblock 4 -60 5 minecraft:spawner{SpawnData:{entity:{id:\"minecraft:zombie\"},custom_spawn_rules:{}},Delay:5}");
 		palco.esperar(40);
+		// quem tenta e desiste sorteia uma espera nova, de 200 a 800; quem nem tenta fica no zero
+		palco.conferir(palco.noServidor(p -> p.level().getBlockEntity(new BlockPos(4, -60, 5)).saveWithoutMetadata(p.registryAccess()).getShortOr("Delay", (short) 0) > 40),
+				"o gerador tentou soltar um zumbi");
 		palco.conferirIgual(List.of(), bichos(palco), "bichos no mundo depois dos comandos e do gerador");
 		palco.conferirIgual(1, palco.noServidor(p -> Palco.galetos(p).size()), "galetos no mundo");
 		palco.conferirIgual(1, palco.noServidor(p -> p.level().getEntitiesOfClass(Boat.class, p.getBoundingBox().inflate(20)).size()), "barco no mundo");

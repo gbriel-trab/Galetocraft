@@ -292,10 +292,13 @@ public final class FogueiraCena implements CenaNoJogo {
 	/** Longe o bastante para o lugar descarregar, por este tempo, e de volta. */
 	private void ausente(Palco palco, int ticks) {
 		palco.comando("tp @p 1200.5 -60 1200.5 0 0");
-		// com a máquina cheia o Minecraft adia a descarga: aqui a espera é folgada, e para assim que acontece
+		// o Minecraft só descarrega um lugar quando sobra tempo no tique: com o relógio três vezes mais depressa quase nunca sobra
+		palco.comando("tick rate 20");
 		palco.conferir(ate(palco, 6000, MestreEntity::isRemoved), "o lugar descarregou");
+		palco.comando("tick rate 60");
 		palco.esperar(ticks);
 		palco.comando("tp @p 0.5 -60 -6.5 0 5");
+		palco.chegar();
 		palco.esperar(40);
 	}
 
