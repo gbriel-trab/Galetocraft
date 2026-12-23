@@ -24,8 +24,8 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 /**
- * O que o poleiro (a metade de baixo) lembra: de quem ele é, o que há no balaio e o retrato de quem mora ali, para os moradores continuarem no
- * terreiro com o dono fora do jogo. Quem manda na lista é o dono ({@link Moradores}); aqui fica só a cópia.
+ * O que o poleiro (a metade de baixo) lembra: de quem ele é, o que há no balaio e o retrato de quem mora ali, para os moradores
+ * continuarem no terreiro com o dono fora do jogo. Quem manda na lista é o dono ({@link Moradores}); aqui fica só a cópia.
  */
 public final class PoleiroMemoria extends BlockEntity {
 	private static BlockEntityType<PoleiroMemoria> tipo;
@@ -113,18 +113,13 @@ public final class PoleiroMemoria extends BlockEntity {
 			mundo.setBlock(worldPosition, estado.setValue(PoleiroBlock.CHEIO, !balaio.presentes().isEmpty()), Block.UPDATE_CLIENTS);
 	}
 
-	/** Tira tudo o que está no balaio. */
-	List<Presente> esvaziarBalaio() {
+	/** Tira tudo o que está no balaio, com o de hoje de quem ainda não tinha deixado. */
+	List<Presente> esvaziarBalaio(ServerLevel mundo) {
+		deixarPresentes(mundo);
 		final List<Presente> p = balaio.presentes();
-		if (level instanceof ServerLevel mundo && !p.isEmpty()) {
-			// antes de levar, quem devia o de hoje acerta a conta: o de ontem já está ali, então não deixa outro
-			balaio = balaio.em(Dia.hoje(mundo), retratos, mundo.getRandom());
-			final List<Presente> todos = balaio.presentes();
-			balaio = balaio.semPresentes();
-			setChanged();
-			desenharBalaio(mundo);
-			return todos;
-		}
+		balaio = balaio.semPresentes();
+		setChanged();
+		desenharBalaio(mundo);
 		return p;
 	}
 
@@ -132,7 +127,10 @@ public final class PoleiroMemoria extends BlockEntity {
 		return balaio.presentes();
 	}
 
-	/** Quebraram o poleiro: o que estava no balaio cai no chão e as vagas voltam para o dono, se ele está no jogo (senão {@link Moradores#conferir} acerta depois). */
+	/**
+	 * Quebraram o poleiro: o que estava no balaio cai no chão e as vagas voltam para o dono, se ele está no jogo (senão
+	 * {@link Moradores#conferir} acerta depois).
+	 */
 	@Override
 	public void preRemoveSideEffects(BlockPos onde, BlockState estado) {
 		super.preRemoveSideEffects(onde, estado);

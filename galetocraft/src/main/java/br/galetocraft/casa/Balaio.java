@@ -104,11 +104,11 @@ final class Balaio {
 			jogador.displayClientMessage(Textos.t("balaio.de_quem", poleiro.nomeDoDono()), true);
 			return;
 		}
-		final List<Presente> presentes = poleiro.esvaziarBalaio();
+		final ServerLevel mundo = jogador.level();
+		final List<Presente> presentes = poleiro.esvaziarBalaio(mundo);
 		if (presentes.isEmpty())
 			return;
 		final Component frase = frase(presentes);
-		final ServerLevel mundo = jogador.level();
 		for (Presente p : presentes) {
 			final ItemStack resto = p.item().copy();
 			jogador.getInventory().add(resto);
