@@ -1,8 +1,8 @@
-# Guia do combate (revisão de 22/12/2026)
+# Guia do combate (revisão de 22/12/2026, com as Rinhas novas de 23/12)
 
-Este é o documento em vigor sobre a Rinha: regras, números, golpes e passivas. O `BALANCEAMENTO.md` (29/11) fica só como histórico, menos a conta da XP do Bando, no fim dele.
+Este é o documento em vigor sobre a Rinha: regras, números, golpes e passivas. O `BALANCEAMENTO.md` (29/11) fica só como histórico, menos as contas da XP do Bando e dos compadres, no fim dele.
 
-**Onde se mexe:** os 278 golpes, as 24 passivas, os hábitos, os estados e os climas ficam em `ferramentas/revisao_golpes.py`. Depois de mudar, rode `python3 ferramentas/revisao_combate.py` (gera os dados do jogo) e `python3 ferramentas/revisao_combate.py --guia` (atualiza as listas deste arquivo). O texto do cartão nasce da mesma regra que o motor executa, então o cartão não tem como prometer o que o jogo não faz.
+**Onde se mexe:** os 278 golpes, os hábitos e os climas ficam em `ferramentas/revisao_golpes.py`. Das 24 passivas, dos estados e de alguns golpes originais (de #019 a #024), lá fica só o texto: o número está no código (`Passivas.java`, `Especiais.java` e `Rinha.java`, na pasta `rinha/`, e `dados/Regras.java`). Depois de mudar, rode nesta ordem: `python3 ferramentas/revisao_combate.py` (gera os dados do jogo), `python3 ferramentas/textos_dados.py` (leva os textos novos para `ferramentas/idiomas` e lista o que falta em inglês; escreva o inglês lá), `python3 ferramentas/idiomas.py` (põe os textos no jogo) e `python3 ferramentas/revisao_combate.py --guia` (atualiza as listas deste arquivo). Sem o segundo e o terceiro, o cartão continua com o texto antigo. Na maioria dos golpes, o texto do cartão nasce da mesma regra que o motor executa. Em uns 60 golpes, nas passivas, nos hábitos e nos estados, a frase é escrita à mão: ao mudar um número, mude a frase junto.
 
 ## Os números para guardar
 
@@ -14,24 +14,24 @@ Este é o documento em vigor sobre a Rinha: regras, números, golpes e passivas.
 | Duração | "próximos ataques", "próximos golpes recebidos" ou "rodadas" |
 | Climas e santuários | sempre 5 rodadas |
 
-**Regra de ouro do poder:** `poder = fôlego + 50 − preço do efeito`. Quem faz mais, bate menos. Um golpe exclusivo pode ganhar um extra. O poder é calculado, não escrito à mão.
+**Regra de ouro do poder:** `poder = fôlego + 50 − preço do efeito`. Quem faz mais, bate menos. Um golpe original da espécie (★) pode ganhar um extra. O poder é calculado, não escrito à mão.
 
 **Regra de desenho:** cada golpe tem um gancho só, e nenhum golpe repete outro (o teste `RevisaoTest` reprova golpe igual).
 
 ## A rodada
 
 1. Trocas e captura acontecem antes dos golpes.
-2. Quem tem mais Agilidade age antes. "Age primeiro" passa na frente; "age por último" fica para trás.
+2. Quem tem mais Agilidade age antes e pode acertar 2 vezes (15% a 50% de chance; a segunda com metade do dano). "Age primeiro" passa na frente; "age por último" fica para trás. Todo ataque pode ser esquivado: 5% a 10% de chance, maior para o mais ágil.
 3. Golpe gasta fôlego. Todo galeto entra com 100 e recupera 20 por rodada. A Concentração não gasta nada, dá +40 e tem 50% de chance de tirar o estado negativo.
-4. Dano = poder × ataque ÷ (ataque + 1,5 × defesa), com vantagem de elemento (×2), desvantagem (metade), clima, bônus e estados.
-5. No fim da rodada: estados, curas por rodada, climas e durações, nesta ordem. Quem acabou de entrar não sofre dano de estado nesse fim de rodada.
+4. Dano = poder × ataque ÷ (ataque + 1,5 × defesa) × fator do nível de quem ataca (0,25 no nível 1, 1 no 50, 1,5 no 100), com vantagem de elemento (×2), desvantagem (metade), clima, bônus e estados.
+5. No fim da rodada: estados, curas por rodada, climas e durações, nesta ordem. Quem entra no lugar de um galeto que caiu não sofre dano de estado nesse fim de rodada. Quem entra por troca sofre.
 
 **Durações:**
 - "2 próximos ataques" conta quando o galeto ataca. Usar um suporte não gasta.
 - "2 próximos golpes recebidos" conta quando ele apanha.
-- "2 rodadas" conta no fim de cada rodada, a partir da próxima.
+- "2 rodadas" conta no fim de cada rodada, a partir da próxima. Clima, santuário e o que age no fim da rodada (cura, dreno, fôlego) já contam a rodada em que começaram.
 
-**Bônus somam entre si.** Dano causado vai de −50% a +100%; dano recebido, de −50% a +50%.
+**Bônus de golpes somam entre si.** Dano causado vai de −50% a +100%; dano recebido, de −50% a +50%. Passiva, clima, Embalo, Chamusca e proteção entram por fora, multiplicando.
 
 **Nocaute duplo:** se os dois últimos galetos caem juntos, a vitória é do jogador.
 
@@ -78,7 +78,7 @@ Este é o documento em vigor sobre a Rinha: regras, números, golpes e passivas.
 | Super eficaz, golpe forte (metade do Vigor ou mais), acertar com 25% de Vigor ou menos, esquiva, estado, nocaute | +10 cada |
 | Perder um galeto | +50 |
 
-Com 100, o Embalo: o próximo golpe de ataque age primeiro, causa +50% e não pode ser esquivado.
+Com 100, acende o botão EMBALO!. Ligado, o próximo golpe de ataque age primeiro, causa +50% e não pode ser esquivado. O Mestre usa assim que a Torcida dele enche.
 
 ## Passivas
 
@@ -146,7 +146,7 @@ Com 100, o Embalo: o próximo golpe de ataque age primeiro, causa +50% e não po
 
 **Kit automático.** Quem não escolheu os golpes leva a Concentração, os golpes que o hábito pede, os ataques mais novos até somar 3 e o suporte mais novo. Antes eram só os 4 últimos aprendidos, e um Vagaló de nível 50 saía com um ataque fraco e três suportes que o indomado nem usa.
 
-**Mestres.** O trio tem dois parceiros do elemento dele, sem repetir, e um coringa comum na reserva, que vence um elemento que vence o do Mestre. Em desvantagem de elemento, o Mestre chama o galeto de volta e manda outro melhor: até 2 vezes por treino, só depois que o galeto agiu uma vez, nunca antes de demonstrar o golpe e nunca se ele estiver Preso. A troca acontece antes dos golpes, então o seu golpe acerta quem entrou.
+**Mestres.** O trio tem dois parceiros do elemento dele, sem repetir, e um coringa Caipira ou Raçudo na reserva, que vence um elemento que vence o do Mestre. O Mestre Terreiro não tem elemento: traz três quaisquer, sem coringa. Em desvantagem de elemento, o Mestre chama o galeto de volta e manda outro melhor: até 2 vezes por treino, só depois que o galeto agiu uma vez, nunca antes de demonstrar o golpe e nunca se ele estiver Preso. A troca acontece antes dos golpes, então o seu golpe acerta quem entrou.
 
 ## Têmpera
 
@@ -164,6 +164,39 @@ Com 100, o Embalo: o próximo golpe de ataque age primeiro, causa +50% e não po
 ## Depois da Rinha
 
 Na vitória e na derrota, a tela fecha na hora e o jogador já sai andando. A arena fica de pé por uns 7 segundos: quem caiu vê estrelas, levanta e sacode as penas. O indomado corre para o mato e não luta mais nem pode ser capturado; o seu volta para o Bando; o do adversário volta para o dono. Quem venceu canta, e a arquibancada festeja. Captura, fuga e Rinha interrompida acabam direto, sem cena.
+
+## Rinhas com regra própria (23/12)
+
+O motor da luta é sempre o mesmo. Muda quem vem, como ele joga e o que a vitória paga.
+
+| Rinha | Quem vem | O que muda | O que paga |
+|---|---|---|---|
+| Estreia do inicial | 1 Caipira sem vantagem de elemento, com 85% do Vigor | a tela ensina uma coisa por vez; com metade do Vigor ou menos, a Pena pega com certeza | XP e Têmpera |
+| Treino com Mestre | o trio dele | ele mostra o golpe que você escolheu | XP, Têmpera e o golpe; na primeira vitória, a pluma dele |
+| Galista de passagem | 2 galetos, na média de nível dos 3 primeiros do seu Bando | — | XP, Têmpera e um segredo |
+| Mestre na cadeira | o trio dele, no maior nível que você tem | um dos dois motes da noite, ou nenhum | XP e Têmpera na primeira vitória da noite contra ele |
+| Noite dos sete | 3 dos 7 Mestres, sorteados, um depois do outro | todos no nível 50, dos dois lados, com cópias | a festa e o cordel com o seu nome |
+| Escada do galinheiro | um trio sorteado, no seu nível | a cada trecho o jogo escolhe galetos mais raros e joga melhor | a cor da fita e o recorde |
+| Espantalho | a cópia do trio do dono | joga como um Mestre, mesmo com o dono fora | XP e Têmpera na primeira vitória do dia, em cada espantalho |
+
+**Os dez motes** (cada Mestre oferece dois por noite, iguais para todos; em cinco noites ele passa por todos):
+
+| Mote | Regra, para os dois lados |
+|---|---|
+| Só Caipira | só luta galeto Caipira |
+| Só um elemento | só luta galeto do elemento do Mestre; o do Mestre Terreiro muda a cada noite |
+| Dois de cada lado | dois galetos em vez de três |
+| Porteira fechada | ninguém troca; só entra outro quando um cai |
+| Só no bico | só golpe de ataque e Concentração |
+| Torcida quente | as duas Torcidas começam em 50 |
+| Noite de chuva | Chuva até o fim; nenhum outro clima pega. O Mestre que teria o Cocórrego leva a Sirenocó: dois Cocórregos na chuva se curam sem parar e a luta não acaba |
+| Sem repetir | o mesmo golpe não sai duas vezes seguidas |
+| Meio fôlego | todo galeto entra em campo com 50 de fôlego |
+| Devagar na frente | quem tem menos Agilidade age primeiro |
+
+**Compadres de espiga.** Dois galetos do Bando dividem uma espiga de milho e cada um aprende um golpe do outro. Só passa golpe simples: ataque com poder até 60 ou suporte de até 35 de fôlego. Cada galeto guarda um golpe assim; dividir de novo troca o antigo. A conta do limite está no `BALANCEAMENTO.md`.
+
+**Amigo na arquibancada.** Até três amigos sentam no feno do seu lado. Cada um grita uma vez por Rinha, o que vale +10 na Torcida. Se você vencer, o Bando de quem gritou ganha metade da XP, desde que ele tenha sentado antes da metade da luta. Contra o espantalho de outro jogador, o grito conta. Na Rinha entre jogadores, quando existir, não vai contar.
 
 ## Rinha acelerada
 

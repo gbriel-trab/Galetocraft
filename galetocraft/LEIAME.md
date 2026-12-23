@@ -52,7 +52,7 @@ Para abrir o jogo de teste já com o mod: `gradlew runClient`.
 | Animações aprovadas | `src/main/resources/assets/galetocraft/geckolib/animations/entity/<id>.animation.json` |
 | Animações de complemento (dormir, piscar, corrida, desmaio…) | `…/animations/entity/<id>_vida.animation.json` |
 | Textura e partes que brilham no escuro | `src/main/resources/assets/galetocraft/textures/entity/<id>.png` e `<id>_glowmask.png` |
-| Textos do jogo, em português e em inglês | `../ferramentas/idiomas/*.json`; depois rode `python ferramentas/idiomas.py` na raiz do repositório, que refaz `lang/pt_br.json` e `lang/en_us.json` |
+| Textos do jogo, em português e em inglês | `../ferramentas/idiomas/*.json`; depois rode `python ferramentas/idiomas.py` na raiz do repositório, que refaz `lang/pt_br.json` e `lang/en_us.json`. O português de golpes, passivas, hábitos, estados, climas e Mestres vem dos dados: mude lá e rode antes `python ferramentas/textos_dados.py` |
 
 ## Atualizar um modelo
 A coleção oficial fica em `../modelos/aprovados/` (manifesto com SHA-256, `.bbmodel`, `.glb` e os 4 arquivos de cada

@@ -292,7 +292,7 @@
   "galetocraft.compadres.fita": "Compadre",
   "galetocraft.compadres.fita.dica": "Share an ear of corn with another of the Flock: each one teaches the other a move.",
   "galetocraft.compadres.fita.fora": "Only galetos in the Flock can share the corn.",
-  "galetocraft.compadres.fora.dica": "Signature moves and moves learned from another compadre can't be passed on.",
+  "galetocraft.compadres.fora.dica": "Signature moves (★) and moves learned from another compadre can't be passed on.",
   "galetocraft.compadres.nada": "Nothing new to teach",
   "galetocraft.compadres.quem_ensinou": "Taught by: %s",
   "galetocraft.compadres.segure": "Hold to share",

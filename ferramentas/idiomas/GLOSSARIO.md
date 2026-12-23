@@ -22,7 +22,7 @@ Vale para todos os textos de `ferramentas/idiomas/`. O português manda; o ingl�
 | Mestre, Mestra | Master |
 | Mestre Instrutor, Veterano, Mestre (classe) | Instructor, Veteran, Master |
 | terreiro | yard |
-| golpe; golpe exclusivo | move; signature move |
+| golpe; golpe original (★) | move; signature move (★) |
 | rodada; vez | round; turn |
 | em campo; sair de campo; reserva | on the field; leave the field; bench |
 | esquiva, esquivar | dodge |

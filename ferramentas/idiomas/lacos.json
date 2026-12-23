@@ -10,7 +10,7 @@
   "compadres.nada": ["Nada de novo para ensinar", "Nothing new to teach"],
   "compadres.esquece": ["%s esquece %s", "%s forgets %s"],
   "compadres.esquece.dica": ["Cada galeto guarda um golpe de compadre só. O novo entra no lugar deste.", "A galeto keeps just one compadre move. The new one replaces this one."],
-  "compadres.fora.dica": ["O golpe exclusivo da espécie e o que outro compadre ensinou não passam adiante.", "Signature moves and moves learned from another compadre can't be passed on."],
+  "compadres.fora.dica": ["O golpe original da espécie (★) e o que outro compadre ensinou não passam adiante.", "Signature moves (★) and moves learned from another compadre can't be passed on."],
   "compadres.aprendeu": ["%s aprendeu", "%s learned"],
   "compadres.sozinho": ["Chame outro galeto para o Bando: espiga se divide a dois.", "Bring another galeto into the Flock: it takes two to share."],
   "compadres.quem_ensinou": ["Quem ensinou: %s", "Taught by: %s"],
