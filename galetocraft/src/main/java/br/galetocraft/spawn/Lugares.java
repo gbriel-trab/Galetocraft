@@ -209,7 +209,7 @@ public final class Lugares {
 	}
 
 	/** Há uma Rinha acontecendo a menos de {@value #LONGE_DA_RINHA} blocos. */
-	static boolean pertoDeRinha(ServerLevel mundo, Vec3 onde) {
+	public static boolean pertoDeRinha(ServerLevel mundo, Vec3 onde) {
 		for (ServerPlayer p : mundo.players())
 			if (p.position().closerThan(onde, LONGE_DA_RINHA) && GerenciadorRinhas.emRinha(p))
 				return true;
