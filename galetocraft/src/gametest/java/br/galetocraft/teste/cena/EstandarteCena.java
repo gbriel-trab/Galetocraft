@@ -75,6 +75,7 @@ public final class EstandarteCena implements CenaNoJogo {
 	private void janela(int l, int a) {
 		palco.contexto.getInput().resizeWindow(l, a);
 		palco.esperar(5);
+		mouse(5, 5);
 	}
 
 	private void mouse(double x, double y) {
@@ -222,7 +223,7 @@ public final class EstandarteCena implements CenaNoJogo {
 		palco.comando("summon galetocraft:esporoco 0.5 -60 " + (longe + 0.5) + " {Rotation:[180f,0f],NoAI:1b}");
 		palco.esperar(10);
 		palco.conferir(LutaDeTeste.lancar(palco), "a Rinha abriu");
-		palco.esperar(110); // o rastro do arremesso brilha bem na frente do estandarte
+		palco.esperar(150); // o rastro do arremesso brilha bem na frente do estandarte
 	}
 
 	private void acabar() {
