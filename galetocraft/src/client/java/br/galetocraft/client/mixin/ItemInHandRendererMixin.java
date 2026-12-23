@@ -1,0 +1,20 @@
+package br.galetocraft.client.mixin;
+
+import br.galetocraft.client.casa.GaletoNoColo;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.ItemInHandRenderer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+/** Em primeira pessoa, o galeto do braço é desenhado junto das mãos. */
+@Mixin(ItemInHandRenderer.class)
+abstract class ItemInHandRendererMixin {
+	@Inject(method = "renderHandsWithItems", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/feature/FeatureRenderDispatcher;renderAllFeatures()V"))
+	private void galetocraft$colo(float parcial, PoseStack pose, SubmitNodeCollector fila, LocalPlayer jogador, int luz, CallbackInfo ci) {
+		GaletoNoColo.primeiraPessoa(jogador, parcial, pose, fila, luz);
+	}
+}

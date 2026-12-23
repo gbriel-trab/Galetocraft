@@ -2,27 +2,36 @@ package br.galetocraft.entidade;
 
 import java.util.EnumSet;
 
+import br.galetocraft.casa.ColoEMontaria;
+import br.galetocraft.casa.ColoFichas;
+import br.galetocraft.casa.Montaria;
 import br.galetocraft.dados.Animacoes;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.galo.Individuo;
 import br.galetocraft.registro.ModSons;
 import br.galetocraft.rinha.ParticulasRinha;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.DifficultyInstance;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
@@ -35,6 +44,7 @@ import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.block.Portal;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
@@ -241,6 +251,8 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		super.onSyncedDataUpdated(dado);
 		if (SITUACAO.equals(dado))
 			this.situacaoDesde = this.tickCount;
+		if (PAPEL.equals(dado))
+			refreshDimensions(); // a montaria conta com a altura de quem está em cima
 	}
 
 	/** Dorme ou acorda agora (o objetivo de dormir faz isso sozinho à noite). */
@@ -560,6 +572,117 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		}
 	}
 
+	// ---- montaria (ideia 9): as contas estão em casa/Montaria ----
+	/** Cliente: quanto o passo dele sobe e desce o assento agora, em blocos (medido pelo desenho). */
+	public float balanco;
+	/** Cliente: blocos por segundo no chão, sem o teto da animação de andar. */
+	private float ritmo;
+	/** Cliente: está debaixo do braço de alguém (é só um desenho: não cisca). */
+	public boolean noBraco;
+
+	/** Um dos grandes, com o jogador nas costas ou à espera dele. */
+	private boolean montaria() {
+		return papel() == Papel.MONTARIA;
+	}
+
+	@Override
+	protected EntityDimensions getDefaultDimensions(Pose pose) {
+		final EntityDimensions dele = super.getDefaultDimensions(pose);
+		return this.entityData != null && montaria() ? Montaria.tamanho(especie(), dele) : dele;
+	}
+
+	@Override
+	public LivingEntity getControllingPassenger() {
+		return montaria() && getFirstPassenger() instanceof Player p ? p : super.getControllingPassenger();
+	}
+
+	@Override
+	protected Vec3 getPassengerAttachmentPoint(Entity quem, EntityDimensions tamanho, float escala) {
+		return montaria() ? Montaria.assento(especie(), getYRot()) : super.getPassengerAttachmentPoint(quem, tamanho, escala);
+	}
+
+	@Override
+	protected void tickRidden(Player jogador, Vec3 rumo) {
+		super.tickRidden(jogador, rumo);
+		setRot(jogador.getYRot(), jogador.getXRot() * 0.5f);
+		this.yRotO = this.yBodyRot = this.yHeadRot = getYRot();
+		if (isLocalInstanceAuthoritative())
+			Montaria.conduzir(this, jogador.isJumping());
+	}
+
+	@Override
+	protected Vec3 getRiddenInput(Player jogador, Vec3 rumo) {
+		return Montaria.rumo(jogador);
+	}
+
+	@Override
+	protected float getRiddenSpeed(Player jogador) {
+		return Montaria.velocidade(especie());
+	}
+
+	@Override
+	protected void updateWalkAnimation(float distancia) {
+		super.updateWalkAnimation(distancia);
+		this.ritmo += (distancia * 20 - this.ritmo) * 0.4f;
+	}
+
+	@Override
+	public Vec3 getDismountLocationForPassenger(LivingEntity quem) {
+		return montaria() ? Montaria.descer(this, quem) : super.getDismountLocationForPassenger(quem);
+	}
+
+	@Override
+	public boolean causeFallDamage(double altura, float peso, DamageSource fonte) {
+		if (!montaria())
+			return super.causeFallDamage(altura, peso, fonte);
+		propagateFallToPassengers(Montaria.queda(altura), peso, fonte);
+		return false;
+	}
+
+	/** Sem barra de vida no lugar da fome: a cópia não se machuca. */
+	@Override
+	public boolean showVehicleHealth() {
+		return !montaria() && super.showVehicleHealth();
+	}
+
+	/** Cópia não atravessa portal (do outro lado ela viraria um galeto do mato); quem monta desce e atravessa a pé. */
+	@Override
+	public void setAsInsidePortal(Portal portal, BlockPos onde) {
+		if (papel().copia())
+			ejectPassengers();
+		else
+			super.setAsInsidePortal(portal, onde);
+	}
+
+	/** O Minecraft guarda a montaria junto de quem sai do mundo montado: a cópia não. */
+	@Override
+	public boolean hasExactlyOnePlayerPassenger() {
+		return !papel().copia() && super.hasExactlyOnePlayerPassenger();
+	}
+
+	/** Clicar no galeto que desceu do braço ou na montaria. */
+	@Override
+	protected InteractionResult mobInteract(Player jogador, InteractionHand mao) {
+		if (mao == InteractionHand.MAIN_HAND && (montaria() || papel() == Papel.COMPANHIA) && jogador instanceof ServerPlayer p && ColoEMontaria.clicouNoGaleto(p, this))
+			return InteractionResult.SUCCESS_SERVER;
+		return super.mobInteract(jogador, mao);
+	}
+
+	/** Com alguém nas costas: o andar ou a corrida no ritmo do chão, até onde as pernas dão conta; quem tem nuvem vai nela. */
+	private PlayState montado(AnimationTest<GaloEntity> teste, Animacoes.Ficha ficha, Lacos lacos) {
+		this.proximaMania = -1;
+		this.paradoDesde = -1;
+		if (this.ritmo < 0.3f)
+			return teste.setAndContinue(lacos.parado());
+		if (lacos.solo() != null)
+			return teste.setAndContinue(lacos.voando());
+		final ColoFichas.Sela sela = ColoFichas.sela(especie());
+		final boolean corre = this.ritmo > 3;
+		final double natural = corre ? ficha.correr() : ficha.andar();
+		teste.setControllerSpeed((float) Math.clamp(natural <= 0 ? 1 : this.ritmo / natural, 0.5, sela == null ? CORRER_MAX : sela.passo()));
+		return teste.setAndContinue(corre ? lacos.correndo() : lacos.andando());
+	}
+
 	/** Quem assiste do feno e quem mora no poleiro: não empurra nem é empurrado. */
 	@Override
 	public boolean isPushable() {
@@ -781,6 +904,8 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 			return teste.setAndContinue(lacos.dormindo());
 		if (isVoando())
 			return teste.setAndContinue(lacos.voando());
+		if (montaria() && isVehicle())
+			return montado(teste, ficha, lacos);
 
 		// walkAnimation.speed() = min(distância por tick × 4, 1), já suavizado pelo jogo: × 5 = blocos por segundo
 		final float passada = this.walkAnimation.speed(teste.getDataOrDefault(DataTickets.PARTIAL_TICK, 0f));
@@ -834,8 +959,8 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 			teste.manager().tryTriggerAnimation(CONTROLADOR_ACAO, APRESENTACAO);
 		else {
 			String mania = MANIAS[getRandom().nextInt(MANIAS.length)];
-			if (!ficha.tem(mania))
-				mania = "olhar"; // quem flutua não cisca
+			if (!ficha.tem(mania) || this.noBraco && mania.equals("ciscar"))
+				mania = "olhar"; // quem flutua ou está no braço não cisca
 			teste.manager().tryTriggerAnimation(CONTROLADOR_VIDA, mania);
 		}
 		this.proximaMania = agora + 160 + getRandom().nextInt(440);
@@ -960,7 +1085,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		@Override
 		public boolean canUse() {
 			// o morador não voa: iria parar no telhado
-			if (this.galo.morador() || !this.galo.aToa() || !(this.galo.onGround() || this.galo.isInWater()) || this.galo.tickCount < this.galo.acaoAte
+			if (this.galo.morador() || this.galo.montaria() || !this.galo.aToa() || !(this.galo.onGround() || this.galo.isInWater()) || this.galo.tickCount < this.galo.acaoAte
 					|| this.galo.getRandom().nextInt(reducedTickDelay(700)) != 0)
 				return false;
 			final double angulo = this.galo.getRandom().nextDouble() * Math.PI * 2, longe = 8 + this.galo.getRandom().nextInt(9);

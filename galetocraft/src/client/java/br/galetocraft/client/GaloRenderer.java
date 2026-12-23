@@ -61,6 +61,8 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 	private static final DataTicket<Boolean> DORMINDO = DataTicket.create("galetocraft_dormindo", Boolean.class);
 	private static final DataTicket<Boolean> RIVAL = DataTicket.create("galetocraft_rival", Boolean.class);
 	private static final DataTicket<Float> CRISTA_BAIXA = DataTicket.create("galetocraft_crista_baixa", Float.class);
+	/** A montaria de alguém: o desenho devolve a ela o quanto o passo balança o assento. */
+	private static final DataTicket<GaloEntity> MONTARIA = DataTicket.create("galetocraft_montaria", GaloEntity.class);
 	private static final float GRAU = (float) (Math.PI / 180);
 	private static final float OLHAR_CABECA = 0.65f, OLHAR_PESCOCO = 0.35f;
 	private static final float OLHAR_LADO = 60, OLHAR_CIMA = 40, OLHAR_BAIXO = 50;
@@ -178,6 +180,7 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 		estado.addGeckolibData(DORMINDO, animavel instanceof GaloEntity galo && (galo.isDormindo() || galo.isDesmaiado() || galo.isLevantando()));
 		estado.addGeckolibData(RIVAL, animavel instanceof GaloEntity galo && galo.papel().rival());
 		estado.addGeckolibData(CRISTA_BAIXA, animavel instanceof GaloEntity galo ? galo.cristaBaixa(partialTick) : 0f);
+		estado.addGeckolibData(MONTARIA, animavel instanceof GaloEntity galo && galo.papel() == br.galetocraft.entidade.Papel.MONTARIA ? galo : null);
 	}
 
 	/** Distância (blocos) até a qual o nome do rival tem o tamanho de sempre, e o quanto ele cresce daí em diante (1 = nunca encolhe na tela). */
@@ -215,6 +218,7 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 	public void adjustModelBonesForRender(RenderPassInfo<LivingEntityRenderState> info, BoneSnapshots ossos) {
 		olhar(info, ossos);
 		baixarCrista(info.getOrDefaultGeckolibData(CRISTA_BAIXA, 0f), ossos);
+		balancar(info, ossos);
 
 		final int nivel = nivelDeDetalhe(info.renderState().distanceToCameraSq);
 
@@ -246,6 +250,23 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 			osso.setRotX(osso.getRotX() - cima * OLHAR_CABECA);
 			osso.setRotY(osso.getRotY() - lado * OLHAR_CABECA);
 		});
+	}
+
+	/** Quanto o corpo (ou a nuvem) da montaria subiu ou desceu neste quadro: quem está sentado nela vai junto. */
+	private void balancar(RenderPassInfo<LivingEntityRenderState> info, BoneSnapshots ossos) {
+		final GaloEntity galo = info.getOrDefaultGeckolibData(MONTARIA, (GaloEntity) null);
+		final var sela = galo == null ? null : br.galetocraft.casa.ColoFichas.sela(galo.especie());
+		if (sela == null)
+			return;
+		final float[] sobe = {0};
+		ossos.ifPresent(galo.especie(), osso -> sobe[0] += osso.getTranslateY());
+		ossos.ifPresent(sela.osso(), osso -> sobe[0] += osso.getTranslateY());
+		galo.balanco = sobe[0] / 16 * this.escala;
+		// quem monta, em primeira pessoa, não fica com a nuca dele na frente da mira
+		final var mc = net.minecraft.client.Minecraft.getInstance();
+		if (mc.options.getCameraType().isFirstPerson() && mc.getCameraEntity() != null && mc.getCameraEntity().getVehicle() == galo)
+			for (String parte : sela.some())
+				ossos.ifPresent(parte, osso -> osso.skipRender(true).skipChildrenRender(true));
 	}
 
 	/** Pose de quem perdeu a revanche, com peso de 0 (nada) a 1: cabeça baixa, crista deitada, cauda e asas caídas. */

@@ -1,0 +1,35 @@
+{
+ "_aviso": "Escrito à mão. Quem vai debaixo do braço e quem vira montaria (cartão 9). Medidas em blocos.",
+ "_braco": "altura = tamanho dele no braço; lado, cima e frente = onde ficam os pés dele em relação ao ombro do jogador (cima negativo = abaixo do ombro).",
+ "braco": {
+  "taturico": {"altura": 0.62, "lado": 0.44, "cima": -0.65, "frente": 0.05},
+  "axococo": {"altura": 0.62, "lado": 0.44, "cima": -0.65, "frente": 0.05},
+  "vagalo": {"altura": 0.64, "lado": 0.44, "cima": -0.65, "frente": 0.05},
+  "morcegalo": {"altura": 0.64, "lado": 0.44, "cima": -0.65, "frente": 0.05},
+  "espinhoco": {"altura": 0.64, "lado": 0.44, "cima": -0.65, "frente": 0.05},
+  "salambrasa": {"altura": 0.60, "lado": 0.44, "cima": -0.65, "frente": 0.05},
+  "quartzalo": {"altura": 0.68, "lado": 0.44, "cima": -0.67, "frente": 0.05},
+  "carangoco": {"altura": 0.66, "lado": 0.46, "cima": -0.67, "frente": 0.05},
+  "faiscoco": {"altura": 0.70, "lado": 0.44, "cima": -0.67, "frente": 0.05},
+  "libeloco": {"altura": 0.68, "lado": 0.44, "cima": -0.67, "frente": 0.05},
+  "castoroco": {"altura": 0.64, "lado": 0.46, "cima": -0.65, "frente": 0.05},
+  "mariposoco": {"altura": 0.70, "lado": 0.44, "cima": -0.67, "frente": 0.05}
+ },
+ "_montaria": "alto e atras = onde o jogador senta, a partir do chão e do meio do galeto (frente negativa em atras); pernas = quanto as pernas do jogador se abrem, em graus; passo = até quantas vezes o clipe do andar acelera; osso = quem balança o assento (corpo, se faltar); some = partes que o próprio jogador deixa de ver em primeira pessoa, porque tapariam a mira.",
+ "_velocidade": "blocos por segundo, da Agilidade mais baixa à mais alta entre os grandes. Correr a pé dá 5,6; um cavalo bom, 12.",
+ "velocidade": {"agilidade": [35, 165], "blocos": [6.5, 11.5]},
+ "montaria": {
+  "pirococo": {"alto": 1.03, "atras": 0.43, "pernas": 25, "passo": 3.0},
+  "cocorrego": {"alto": 1.25, "atras": 0.72, "pernas": 40, "passo": 3.0, "some": ["pescoco"]},
+  "esporoco": {"alto": 0.95, "atras": 0.40, "pernas": 30, "passo": 3.0},
+  "cocorak": {"alto": 2.20, "atras": 0.62, "pernas": 35, "passo": 2.6, "some": ["gola"]},
+  "cocorion": {"alto": 0.92, "atras": 0.50, "pernas": 25, "passo": 3.0, "some": ["gola"]},
+  "cocorvolt": {"alto": 1.78, "atras": 0.88, "pernas": 35, "passo": 2.8},
+  "renacoco": {"alto": 1.60, "atras": 0.40, "pernas": 35, "passo": 3.0},
+  "frankoco": {"alto": 2.05, "atras": 0.95, "pernas": 35, "passo": 2.6},
+  "cabacoco": {"alto": 2.35, "atras": 0.00, "pernas": 22, "passo": 2.6},
+  "sirenoco": {"alto": 1.18, "atras": 0.55, "pernas": 30, "passo": 3.0, "some": ["cabeca"]},
+  "quetzalcoco": {"alto": 1.90, "atras": 0.78, "pernas": 35, "passo": 3.0, "some": ["pescoco"]},
+  "wukoco": {"alto": 0.62, "atras": 0.64, "pernas": 30, "passo": 1.6, "osso": "nuvem", "some": ["corpo", "coxa_d", "coxa_e"]}
+ }
+}

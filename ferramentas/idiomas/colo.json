@@ -1,0 +1,13 @@
+{
+  "key.galetocraft.levar": ["Levar no braço ou montar", "Carry or Ride Galeto"],
+  "colo.levar": ["Levar no braço", "Carry"],
+  "colo.montar": ["Montar", "Ride"],
+  "colo.guardar": ["Voltar ao Bando", "Back to the Flock"],
+  "colo.levar.dica": ["Ele vai debaixo do braço e entra primeiro na Rinha. Tecla %s", "It rides under your arm and goes first in the Rinha. Key: %s"],
+  "colo.montar.dica": ["Suba nas costas dele. Ele entra primeiro na Rinha. Tecla %s", "Hop on its back. It goes first in the Rinha. Key: %s"],
+  "colo.guardar.dica": ["Tecla %s", "Key: %s"],
+  "colo.no_braco": ["Clique no chão com a mão livre para ele descer", "Click the ground with an empty hand to set it down"],
+  "colo.vazio": ["Seu Bando está vazio", "Your Flock is empty"],
+  "colo.desca_antes": ["Desça primeiro", "Get off first"],
+  "colo.sem_espaco": ["Aqui não cabe", "Not enough room here"]
+}

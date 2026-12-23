@@ -8,6 +8,7 @@
 		"EntityTypeMixin",
 		"NaturalSpawnerMixin",
 		"PersistentEntitySectionManagerMixin",
+		"ServerPlayerGameModeMixin",
 		"TrialSpawnerStateDataMixin"
 	],
 	"injectors": {

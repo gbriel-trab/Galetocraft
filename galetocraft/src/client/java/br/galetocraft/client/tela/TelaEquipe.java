@@ -230,11 +230,18 @@ public class TelaEquipe extends TelaBase {
 		final String gl = Textos.s("bando.golpes");
 		final int pw = CARTAO_L - 10, px = x + 5, py = yy + CARTAO_A - 16, ph = 12;
 		final boolean sp = sobre(mx, my, px, py, pw, ph);
+		// levar no braço ou montar, no canto de cima
+		final int lx2 = x + CARTAO_L - BotaoLevar.LADO - 2, ly2 = yy + 3;
+		final List<FormattedCharSequence> dicaLevar = new ArrayList<>();
+		final boolean sl = BotaoLevar.desenhar(g, font, gd, lx2, ly2, BotaoLevar.LADO, mx, my, dicaLevar);
+		areas.add(new Area(lx2, ly2, BotaoLevar.LADO, BotaoLevar.LADO, () -> BotaoLevar.apertar(gd)));
 		Terreiro.placa(g, px, py, pw, ph, sp, true);
 		g.drawCenteredString(font, gl, px + pw / 2, py + 2, sp ? Terreiro.TEXTO_SOBRE : Terreiro.TEXTO);
 		areas.add(new Area(px, py, pw, ph, () -> abrir(new TelaGolpes(this, gd))));
 		areas.add(new Area(x, y - 2, CARTAO_L, CARTAO_A + 2, () -> abrir(new TelaGaleto(this, gd))));
-		if (sp)
+		if (sl)
+			dica.addAll(dicaLevar);
+		else if (sp)
 			dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("bando.golpes.dica")));
 		else if (s && my >= by - 2)
 			dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("bando.xp.dica")));

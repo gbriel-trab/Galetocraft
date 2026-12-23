@@ -4,6 +4,9 @@
 	"compatibilityLevel": "JAVA_21",
 	"client": [
 		"AdvancementWidgetMixin",
+		"AvatarRendererMixin",
+		"ItemInHandRendererMixin",
+		"PlayerModelMixin",
 		"SoundEngineMixin"
 	],
 	"injectors": {

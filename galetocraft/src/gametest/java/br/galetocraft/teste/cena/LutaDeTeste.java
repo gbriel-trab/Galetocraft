@@ -27,6 +27,20 @@ final class LutaDeTeste {
 		return lancar(palco);
 	}
 
+	/** Põe o indomado na mira de quem já está no lugar (montado, por exemplo) e lança, sem mover o jogador. */
+	static boolean lancarNoIndomado(Palco palco, String especieENivel) {
+		final String[] g = especieENivel.split(":");
+		palco.comando(String.format(Locale.ROOT, "execute at @p rotated ~ 0 positioned ^ ^ ^7 run summon galetocraft:%s ~ -60 ~ {NoAI:1b}", g[0]));
+		palco.esperar(8);
+		palco.fazerNoServidor(p -> {
+			final GaloEntity e = indomados(p).getFirst();
+			e.definirIndividuo(Individuo.novo(DadosGaletocraft.get().especie(g[0]), p.getRandom(), Integer.parseInt(g[1])));
+			p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, e.getEyePosition());
+		});
+		palco.esperar(4);
+		return lancar(palco);
+	}
+
 	/** Tecla R no galeto da mira. */
 	static boolean lancar(Palco palco) {
 		palco.contexto.getInput().pressKey(GaletocraftClient.TECLA_LANCAR);

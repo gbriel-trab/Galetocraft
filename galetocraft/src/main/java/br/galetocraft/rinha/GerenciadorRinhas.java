@@ -168,6 +168,7 @@ public final class GerenciadorRinhas {
 			return;
 		final Combatente adv = new Combatente(espAlvo, alvo.individuo(), null).comApelido(Rivais.apelidoDe(alvo));
 
+		final Vec3 saida = br.galetocraft.casa.ColoEMontaria.antesDaRinha(jogador, meus.get(0).guardado);
 		// arremesso: arco de partículas da mão até o selvagem
 		final ServerLevel mundo = (ServerLevel) jogador.level();
 		final Vec3 mao = jogador.getEyePosition().add(jogador.getViewVector(1f).scale(0.5)).subtract(0, 0.3, 0);
@@ -184,9 +185,10 @@ public final class GerenciadorRinhas {
 		}
 		mundo.playSound(null, jogador.blockPosition(), SoundEvents.EGG_THROW, SoundSource.PLAYERS, 1.0f, 0.8f);
 
-		final GaloEntity meu = criarEntidade(mundo, meus.get(0), pouso, destino);
+		final GaloEntity meu = criarEntidade(mundo, meus.get(0), saida == null ? pouso : saida, destino);
 		if (meu == null)
 			return;
+		meu.setPos(pouso);
 		encerrarCenas(c -> c.de(jogador) || c.perto(mundo, destino));
 		alvo.definirEmRinha(true);
 		olharUmParaOOutro(meu, alvo);
@@ -195,6 +197,7 @@ public final class GerenciadorRinhas {
 
 		final Rinha r = new Rinha(jogador, meus, adv, meu, alvo);
 		RINHAS.put(jogador.getUUID(), r);
+		br.galetocraft.casa.ColoEMontaria.pularParaArena(meu, saida);
 		GaletocraftMod.LOGGER.debug("Rinha: {} x {}", meus.get(0).nome(), adv.nome());
 	}
 
@@ -277,6 +280,7 @@ public final class GerenciadorRinhas {
 
 		// arena: os dois galetos entre o jogador e o Mestre, um pouco de lado para a câmera ver os dois
 		final ServerLevel mundo = (ServerLevel) jogador.level();
+		final Vec3 saida = br.galetocraft.casa.ColoEMontaria.antesDaRinha(jogador, meus.get(0).guardado);
 		final Vec3 pj = jogador.position();
 		Vec3 dir = new Vec3(posMestre.x - pj.x, 0, posMestre.z - pj.z);
 		dir = dir.lengthSqr() < 0.01 ? jogador.getViewVector(1f).multiply(1, 0, 1).normalize() : dir.normalize();
@@ -284,7 +288,7 @@ public final class GerenciadorRinhas {
 		// a arena fica à esquerda da linha até o Mestre, para ele assistir de lado sem tapar a briga
 		final Vec3 pMeu = chao(mundo, pj.add(dir.scale(2.4)).add(lado.scale(-3.2)));
 		final Vec3 pAdv = chao(mundo, pj.add(dir.scale(5.4)).add(lado.scale(-3.6)));
-		final GaloEntity meu = criarEntidade(mundo, meus.get(0), pMeu, pAdv);
+		final GaloEntity meu = criarEntidade(mundo, meus.get(0), saida == null ? pMeu : saida, pAdv);
 		final GaloEntity adv = criarEntidade(mundo, advs.get(0), pAdv, pMeu);
 		if (meu == null || adv == null) {
 			if (meu != null)
@@ -293,6 +297,7 @@ public final class GerenciadorRinhas {
 				adv.discard();
 			return false;
 		}
+		meu.setPos(pMeu);
 		encerrarCenas(c -> c.de(jogador) || c.perto(mundo, pMeu));
 		olharUmParaOOutro(meu, adv);
 		// o adversário vai para trás do galeto dele, de frente para a luta (como o treinador comandando)
@@ -307,6 +312,7 @@ public final class GerenciadorRinhas {
 		virarCamera(jogador, meu, adv, 0);
 		final Rinha r = new Rinha(jogador, meus, advs, meu, adv, desafio);
 		RINHAS.put(jogador.getUUID(), r);
+		br.galetocraft.casa.ColoEMontaria.pularParaArena(meu, saida);
 		return true;
 	}
 

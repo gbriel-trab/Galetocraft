@@ -201,7 +201,14 @@ public class TelaGaleto extends TelaBase {
 		final int topo = ey + 13;
 		LivroAntigo.prancha(g, x, topo, w, base - topo, TINTA_SUAVE);
 		final int x1 = x + 3, y1 = topo + 3, x2 = x + w - 3, y2 = base - 3;
-		giro.desenhar(g, font, esp.id(), x1, y1, x2, y2, 0.94f, mx, my, dica, TINTA_SUAVE);
+		// no pé da prancha, a placa de levar no braço ou montar (só para quem é do Bando)
+		final int levarL = BotaoLevar.largura(font, atual());
+		placaLevar = levarL == 0 ? null : new int[] { x + (w - levarL) / 2, y2 - BotaoLevar.LADO, levarL, BotaoLevar.LADO };
+		giro.desenhar(g, font, esp.id(), x1, y1, x2, levarL == 0 ? y2 : y2 - BotaoLevar.LADO - 1, 0.94f, mx, my, dica, TINTA_SUAVE);
+		if (placaLevar != null && BotaoLevar.desenhar(g, font, atual(), placaLevar[0], placaLevar[1], levarL, mx, my, dicaLevar = new ArrayList<>())) {
+			dica.clear();
+			dica.addAll(dicaLevar);
+		}
 		final boolean macho = ind.sexo() == Individuo.Sexo.MACHO;
 		g.drawString(font, macho ? "♂ Macho" : "♀ Fêmea", x + 6, topo + 5, macho ? LivroAntigo.TINTA_AZUL : LivroAntigo.TINTA_ROSA, false);
 	}
@@ -327,6 +334,10 @@ public class TelaGaleto extends TelaBase {
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent evento, boolean duplo) {
+		if (dentro(placaLevar, evento)) {
+			BotaoLevar.apertar(atual());
+			return true;
+		}
 		if (giro.clicar(evento.x(), evento.y()))
 			return true;
 		if (dentro(fitaGolpes, evento) || dentro(fitaTrocar, evento)) {
@@ -353,6 +364,9 @@ public class TelaGaleto extends TelaBase {
 	}
 
 	private int[] fitaTrocar;
+	/** A placa de levar no braço ou montar e a dica dela. */
+	private int[] placaLevar;
+	private List<FormattedCharSequence> dicaLevar;
 
 	private static boolean dentro(int[] r, MouseButtonEvent e) {
 		return r != null && e.x() >= r[0] && e.x() < r[0] + r[2] && e.y() >= r[1] && e.y() < r[1] + r[3];

@@ -44,6 +44,10 @@ public class GaletocraftClient implements ClientModInitializer {
 			"key.galetocraft.lancar", InputConstants.Type.KEYSYM, InputConstants.KEY_R,
 			KeyMapping.Category.register(GaletocraftMod.id("rinha"))));
 
+	/** Tecla V: leva o primeiro do bando no braço, ou monta nele; de novo, ele volta para o bando. */
+	public static final KeyMapping TECLA_LEVAR = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+			"key.galetocraft.levar", InputConstants.Type.KEYSYM, InputConstants.KEY_V, CATEGORIA));
+
 	@Override
 	public void onInitializeClient() {
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
@@ -56,6 +60,9 @@ public class GaletocraftClient implements ClientModInitializer {
 			while (TECLA_LANCAR.consumeClick())
 				if (mc.player != null && mc.screen == null)
 					ClientPlayNetworking.send(new RedeRinha.Lancar());
+			while (TECLA_LEVAR.consumeClick())
+				if (mc.player != null && mc.screen == null)
+					ClientPlayNetworking.send(new br.galetocraft.casa.ColoEMontaria.Pedido(java.util.Optional.empty()));
 		});
 		// escolha do galeto inicial (primeira entrada ou /galetos inicial)
 		ClientPlayNetworking.registerGlobalReceiver(br.galetocraft.captura.EscolhaInicial.Abrir.TIPO, (pacote, ctx) -> {
@@ -127,6 +134,7 @@ public class GaletocraftClient implements ClientModInitializer {
 			if (ctx.client().screen == null && galeto != null)
 				ctx.client().setScreen(new br.galetocraft.client.tela.TelaGaleto(null, galeto));
 		});
+		br.galetocraft.client.casa.GaletoNoColo.registrar();
 
 		// ---- desafios: cadeira, Noite dos sete, escada e espantalho ----
 		CadeiraBlock.cadeiras().values().forEach(b -> BlockRenderLayerMap.putBlock(b, ChunkSectionLayer.CUTOUT));
