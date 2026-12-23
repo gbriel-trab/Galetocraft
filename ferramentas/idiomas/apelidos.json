@@ -48,7 +48,7 @@
   "nome.grito.f": ["%s!", "The %s!"],
   "nome.aceitar": ["Aceitar", "Accept"],
   "nome.escrever": ["Escrever outro", "Write my own"],
-  "nome.recusar": ["Agora não", "Not now"],
+  "nome.recusar": ["Sem nome", "No name"],
   "nome.pronto": ["Pronto", "Done"],
   "nome.voltar": ["Voltar", "Back"],
   "nome.aceitar.dica": ["Entra na Rinha como %s.", "Enters every Rinha as %s."],

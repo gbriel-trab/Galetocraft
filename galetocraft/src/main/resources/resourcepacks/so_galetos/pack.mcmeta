@@ -1,6 +1,9 @@
 {
   "pack": {
-    "description": "Galetocraft: sem as metas dos bichos do Minecraft",
+    "description": {
+      "translate": "galetocraft.pacote.so_galetos",
+      "fallback": "Galetocraft: sem as metas dos bichos do Minecraft"
+    },
     "min_format": [
       94,
       0

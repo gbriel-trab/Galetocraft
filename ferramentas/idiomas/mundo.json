@@ -3,5 +3,6 @@
   "encontro.nao_aparece": ["Esta espécie não aparece em encontros: %s", "This species doesn't show up in encounters: %s"],
   "encontro.partiu": ["A tempestade passou e o %s partiu com os ventos.", "The storm is over, and %s left with the winds."],
   "encontro.desceu": ["Os ventos se curvam: um %s desceu com a tempestade!", "The winds bow down: %s has come with the storm!"],
-  "subtitles.galetocraft.canto_raro": ["Um canto diferente ao longe", "An unusual song in the distance"]
+  "subtitles.galetocraft.canto_raro": ["Um canto diferente ao longe", "An unusual song in the distance"],
+  "pacote.so_galetos": ["Galetocraft: sem as metas dos bichos do Minecraft", "Galetocraft: no goals about Minecraft's own mobs"]
 }
