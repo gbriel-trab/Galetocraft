@@ -243,4 +243,26 @@ class MotesTest {
 				assertTrue(r.encerrada(), m + " não acabou em 400 rodadas");
 			}
 	}
+
+	/**
+	 * A chuva que não passa cura o Cocórrego toda rodada. Quem começou o jogo com ele e só ataca acaba a luta mesmo em nível
+	 * baixo, porque a Mestra Maré leva a Sirenocó no lugar do Cocórrego dela (com o dela, quase nenhuma acabava).
+	 */
+	@Test
+	void naChuvaOCocorregoDoJogadorTerminaALuta() {
+		SimuladorRinha.ligarRegistros();
+		final DadosGaletocraft d = DadosGaletocraft.get();
+		for (int nivel : new int[] { 8, 12, 20 })
+			for (int semente = 0; semente < 12; semente++) {
+				final RandomSource rnd = RandomSource.create(semente);
+				final int n = nivel;
+				final java.util.function.Function<String, Combatente> galeto = id -> new Combatente(d.especie(id),
+						br.galetocraft.galo.Individuo.novo(d.especie(id), rnd, n), null, null);
+				final Rinha r = new Rinha(new ArrayList<>(List.of("cocorrego", "taturico", "vagalo").stream().map(galeto).toList()),
+						new ArrayList<>(List.of("axococo", "sirenoco", "salambrasa").stream().map(galeto).toList()), rnd, 0, true, Lingua.PT, Mote.CHUVA);
+				r.comandante = Comandante.MESTRE;
+				SimuladorRinha.lutar(r, null, new int[1], true);
+				assertNotNull(r.venceu, "nível " + nivel + ", semente " + semente + ": 60 rodadas e nada");
+			}
+	}
 }

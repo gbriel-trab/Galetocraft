@@ -19,6 +19,11 @@ import net.minecraft.util.RandomSource;
 public final class Motes {
 	/** Quantos motes o Mestre oferece por noite. */
 	public static final int POR_NOITE = 2;
+	/**
+	 * Na chuva que não passa, o Cocórrego recupera Vigor toda rodada: dois deles, em nível baixo, se curam mais do que se batem
+	 * e a luta não acaba. Sob esse mote o Mestre leva a Sirenocó no lugar do dele.
+	 */
+	private static final String BEBE_DA_CHUVA = "cocorrego", NO_LUGAR_DELE = "sirenoco";
 
 	private Motes() {}
 
@@ -55,6 +60,11 @@ public final class Motes {
 	 * que sirvam, vem quem tem o elemento dele e, por último, qualquer um que o mote aceite.
 	 */
 	static List<Especie> time(Aprendizado.Mestre m, Mote mote, Elemento elemento, int quantos, List<Especie> doTime, List<Especie> todas, RandomSource rnd) {
+		if (mote == Mote.CHUVA) {
+			final Especie outra = todas.stream().filter(e -> NO_LUGAR_DELE.equals(e.id())).findFirst().orElseThrow();
+			doTime = doTime.stream().map(e -> BEBE_DA_CHUVA.equals(e.id()) ? outra : e).distinct().toList();
+			todas = todas.stream().filter(e -> !BEBE_DA_CHUVA.equals(e.id())).toList();
+		}
 		if (mote == null || !mote.deEntrada())
 			return Mestres.trio(m, doTime, todas, rnd).stream().limit(quantos).toList();
 		final List<Especie> time = new ArrayList<>();

@@ -69,6 +69,7 @@ class CadeirasTest {
 				for (Mote mote : new Mote[] { null, Mote.DUPLA, Mote.CHUVA }) {
 					final List<Especie> t = Motes.time(m, mote, el, Mote.quantos(mote), parceiros(m), TODAS, rnd);
 					assertEquals(Mote.quantos(mote), new HashSet<>(t).size(), "o trio do treino não repete galeto: " + slug + " " + t);
+					assertTrue(mote != Mote.CHUVA || t.stream().noneMatch(e -> "cocorrego".equals(e.id())), "quem se cura na chuva fica em casa: " + slug);
 				}
 			}
 		}

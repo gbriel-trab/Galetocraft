@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.UUID;
 
 import br.galetocraft.captura.EquipeTreinador;
-import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.client.tela.TelaEspantalho;
 import br.galetocraft.client.tela.TelaRinha;
 import br.galetocraft.dados.Atributo;
@@ -19,7 +18,6 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.level.storage.TagValueInput;
