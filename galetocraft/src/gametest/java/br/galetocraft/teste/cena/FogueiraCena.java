@@ -156,7 +156,7 @@ public final class FogueiraCena implements CenaNoJogo {
 		palco.comando("tp @p 0.5 -60 -60.5 0 -8");
 		// longe de todo mundo ele também se levanta, anda por perto e volta a sentar
 		boolean levantou = false, passeou = false;
-		for (int i = 0; i < 30 && !(passeou && i > 14); i++) {
+		for (int i = 0; i < 48 && !(passeou && i > 14); i++) { // ele fica até 1400 ticks sentado, fora o berrante e a caminhada até o banco
 			palco.esperar(50);
 			levantou |= dele(palco, m -> !m.sentado());
 			passeou |= dele(palco, m -> m.campo().assento().distanceTo(m.position()) > 1.5);
@@ -176,7 +176,7 @@ public final class FogueiraCena implements CenaNoJogo {
 				palco.foto("acampamento_noite");
 			}
 		}
-		palco.conferir(levantou && passeou, "de vez em quando levanta e estica as pernas");
+		palco.conferir(levantou && passeou, "de vez em quando levanta e estica as pernas (levantou: " + levantou + ", andou: " + passeou + ")");
 		palco.conferir(dele(palco, m -> m.campo().fogo().distanceTo(m.position()) < 9), "sem sair de perto da fogueira");
 	}
 
