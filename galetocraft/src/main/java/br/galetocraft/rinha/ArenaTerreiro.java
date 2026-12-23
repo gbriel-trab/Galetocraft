@@ -9,6 +9,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -45,9 +46,9 @@ final class ArenaTerreiro {
 	/** Galeto do Bando mais alto do que isto não cabe no feno: assiste de pé no chão, numa vaga aberta entre os fardos. */
 	private static final double ALTO = 1.8;
 	/**
-	 * Onde eles preferem ficar, em graus para o lado do jogador: à vista da câmera, longe da luta e fora de trás do
-	 * estandarte (52°). No feno, os ângulos são os dos fardos. No mato a câmera olha para a direita e a ponta da
-	 * arquibancada aparece inteira; contra alguém ela olha reto e de 80° em diante já é fora da tela.
+	 * Onde eles preferem ficar, em graus para a direita, que é o lado do jogador: à vista da câmera e longe da luta. No feno,
+	 * os ângulos são os dos fardos. No mato a câmera olha para a direita e a ponta da arquibancada aparece inteira; contra
+	 * alguém ela olha reto e de 80° em diante já é fora da tela. Ninguém fica atrás do estandarte verde.
 	 */
 	private static final double[] NO_FENO_DO_MATO = { 66, 78, 90, 102, 30, 42, 18 }, NO_FENO = { 66, 78, 30, 42, 18, 90 },
 			NO_CHAO = { 74, 95, 32, 11, 113 };
@@ -58,12 +59,15 @@ final class ArenaTerreiro {
 	private record DoBando(Vec3 lugar, double graus, double meia, boolean noChao) {}
 
 	private final List<DoBando> doBando = new ArrayList<>();
+	/** O ângulo do estandarte verde (NaN = não coube) e quantos graus ele tapa para cada lado. */
+	private double mastro = Double.NaN;
+	private static final double MASTRO_TAPA = 6;
 	private int numero;
 	/** Tarefas para daqui a N ticks (animar e tirar os números de dano). */
 	private final List<Object[]> agenda = new ArrayList<>();
 
-	/** @param bando o tamanho de cada galeto do Bando que vai assistir, na ordem dele */
-	ArenaTerreiro(ServerLevel mundo, Vec3 camera, Vec3 meu, Vec3 adv, boolean comMestre, List<EntityDimensions> bando) {
+	/** O chão e a cerca. Depois vêm {@link #hastear} e, por último, {@link #sentar} (quem senta desvia do estandarte). */
+	ArenaTerreiro(ServerLevel mundo, Vec3 camera, Vec3 meu, Vec3 adv) {
 		this.mundo = mundo;
 		this.tag = "ga_" + (++contador) + "_" + Integer.toHexString((int) (System.nanoTime() & 0xFFFFF));
 		ATIVAS.add(tag);
@@ -76,11 +80,6 @@ final class ArenaTerreiro {
 		this.raioCerca = raioChao + 1.1;
 		montarChao();
 		montarCerca();
-		montarEstandartes(meu);
-		final boolean meuNaDireita = meu.subtract(centro).dot(direita) >= 0;
-		// contra um indomado a câmera olha para a direita da roda; contra alguém, o lado é o do estandarte verde
-		acomodar(bando, comMestre ? NO_FENO : NO_FENO_DO_MATO, comMestre && !meuNaDireita ? -1 : 1);
-		montarArquibancada(comMestre, meuNaDireita);
 	}
 
 	/** O meio da roda. */
@@ -166,51 +165,151 @@ final class ArenaTerreiro {
 	}
 
 	/**
-	 * Os dois cantos da rinha (07/12): um mastro com lanterna de cada
-	 * lado, atrás da luta, com um estandarte de pano pendurado numa travessa: verde no canto do jogador, vermelho no do
-	 * adversário (as mesmas cores dos cartões da tela), ponta em losango e um emblema dourado.
+	 * Os dois cantos da rinha (07/12): um mastro com lanterna de cada lado, atrás da luta, com um estandarte de pano
+	 * pendurado numa travessa, ponta em losango e um emblema dourado: vermelho no do adversário (à esquerda de quem olha),
+	 * verde no do jogador (à direita), as mesmas cores dos cartões da tela. O do jogador é coroado pelas sete plumas dos
+	 * Mestres (ideia 19): fica no pedaço da cerca em que ninguém o tapa e na altura em que os cartões não o cobrem. Em
+	 * terreno torto nenhum dos dois aparece.
+	 *
+	 * @param pessoa o adversário de carne e osso, que assiste de dentro da roda (null contra indomado)
 	 */
-	private void montarEstandartes(Vec3 meu) {
-		final Vec3 a = anel(raioCerca + 0.3, 52), b = anel(raioCerca + 0.3, -52);
+	void hastear(ServerPlayer jogador, Entity meu, Entity adv, Entity pessoa) {
+		final Vec3 olho = jogador.getEyePosition();
+		final List<double[]> naFrente = new ArrayList<>(List.of(vulto(olho, meu, adv), vulto(olho, adv, meu)));
+		if (pessoa != null)
+			naFrente.add(vulto(olho, pessoa, pessoa));
+		double melhor = -1, graus = 40;
+		for (int g = -10; g <= 85; g += 5) {
+			final Vec3 p = anel(raioCerca + 0.45, g);
+			if (Double.isNaN(chao(p.x, p.z)))
+				continue;
+			// entre dois lugares bons, o mais perto do canto
+			final double v = aparece(olho, jogador.getYRot(), p.add(0, altoDoLeque(jogador, p), 0), tamanhoDoLeque(olho, p), naFrente) - Math.abs(g - 40) * 0.001;
+			if (v > melhor) {
+				melhor = v;
+				graus = g;
+			}
+		}
+		final Vec3 a = anel(raioCerca + 0.3, -52), b = anel(raioCerca + 0.45, graus);
 		final double ya = chao(a.x, a.z), yb = chao(b.x, b.z);
 		if (Double.isNaN(ya) || Double.isNaN(yb))
 			return;
-		final double alto = 3.8, larg = 0.8, comp = 1.45, lado = larg / Math.sqrt(2), emblema = 0.22;
-		final boolean meuNaDireita = meu.subtract(centro).dot(direita) >= 0;
-		final double yaw = Math.atan2(-direita.z, direita.x);
-		final Vec3[] mastros = { new Vec3(a.x, ya, a.z), new Vec3(b.x, yb, b.z) };
-		for (int i = 0; i < 2; i++) {
-			final Vec3 m = mastros[i];
-			final boolean naDireita = i == 0; // +52° fica à direita de quem olha
-			final String pano = naDireita == meuNaDireita ? "green_wool" : "red_wool";
-			bloco("oak_log", "", m.x, m.y, m.z, 0.24, alto, 0.24, 0, 0, true);
+		this.mastro = graus;
+		estandarte("red_wool", new Vec3(a.x, ya, a.z), 3.8, false);
+		final double alto = altoDoLeque(jogador, b);
+		estandarte("green_wool", new Vec3(b.x, yb, b.z), alto, true);
+		br.galetocraft.mestre.LequeDePlumas.montar(mundo, new Vec3(b.x, yb + alto - 0.02, b.z).subtract(frente.scale(0.2)), frente, tamanhoDoLeque(olho, b),
+				jogador, MARCA, tag);
+	}
+
+	/** Um mastro com o pano na frente, virado para a câmera; o do jogador leva o leque em cima e a lanterna pendurada na ponta. */
+	private void estandarte(String pano, Vec3 m, double alto, boolean doJogador) {
+		final double larg = 0.8, comp = Math.min(1.45, alto - 0.45), lado = larg / Math.sqrt(2), emblema = 0.22, yaw = Math.atan2(-direita.z, direita.x);
+		final Vec3 f = m.subtract(frente.scale(0.17)), e = m.subtract(frente.scale(0.2));
+		final double topo = m.y + alto - (doJogador ? 0.1 : 0.3);
+		bloco("oak_log", "", m.x, m.y, m.z, 0.24, alto, 0.24, 0, 0, true);
+		if (doJogador) {
+			final Vec3 l = f.add(direita.scale(larg / 2 + 0.36));
+			bloco("lantern", ",Properties:{hanging:\"true\"}", l.x, topo - 0.6, l.z, 0.6, 0.6, 0.6, 0, 0, true);
+		} else
 			bloco("lantern", "", m.x, m.y + alto, m.z, 0.7, 0.7, 0.7, 0, 0, true);
-			// o pano fica na frente do mastro, virado para a câmera
-			final Vec3 f = m.subtract(frente.scale(0.17)), e = m.subtract(frente.scale(0.2));
-			final double topo = m.y + alto - 0.3;
-			bloco("dark_oak_planks", "", f.x, topo, f.z, larg + 0.2, 0.08, 0.08, yaw, 0, true);
-			bloco(pano, "", f.x, topo - comp, f.z, larg, comp, 0.04, yaw, 0, true);
-			bloco(pano, "", f.x, topo - comp - lado / 2, f.z, lado, lado, 0.04, yaw, Math.PI / 4, true);
-			bloco("gold_block", "", e.x, topo - 0.16, e.z, larg, 0.06, 0.02, yaw, 0, true);
-			bloco("gold_block", "", e.x, topo - comp * 0.5 - emblema / 2, e.z, emblema, emblema, 0.02, yaw, Math.PI / 4, true);
-		}
+		bloco("dark_oak_planks", "", f.x, topo, f.z, larg + (doJogador ? 0.9 : 0.2), 0.08, 0.08, yaw, 0, true);
+		bloco(pano, "", f.x, topo - comp, f.z, larg, comp, 0.04, yaw, 0, true);
+		bloco(pano, "", f.x, topo - comp - lado / 2, f.z, lado, lado, 0.04, yaw, Math.PI / 4, true);
+		bloco("gold_block", "", e.x, topo - 0.16, e.z, larg, 0.06, 0.02, yaw, 0, true);
+		bloco("gold_block", "", e.x, topo - comp * 0.5 - emblema / 2, e.z, emblema, emblema, 0.02, yaw, Math.PI / 4, true);
+	}
+
+	/** Os cartões de cima ocupam a tela até este tanto de graus acima do meio (tela 16:9 no campo de visão padrão). */
+	private static final double CARTOES_GRAUS = 18, MEIA_TELA_GRAUS = 48;
+
+	/** Do nó à ponta das plumas, em blocos: quanto mais longe da câmera, maior, para os símbolos se lerem do mesmo jeito. */
+	private static double tamanhoDoLeque(Vec3 olho, Vec3 p) {
+		return Math.max(1.3, Math.min(1.9, 0.16 * Math.hypot(p.x - olho.x, p.z - olho.z)));
+	}
+
+	/** Altura da travessa do jogador neste ponto da cerca: a maior em que o leque inteiro ainda fica abaixo dos cartões da tela. */
+	private static double altoDoLeque(ServerPlayer jogador, Vec3 p) {
+		final Vec3 olho = jogador.getEyePosition();
+		final double longe = Math.hypot(p.x - olho.x, p.z - olho.z);
+		final double topo = olho.y - p.y + longe * Math.tan(Math.toRadians(CARTOES_GRAUS - jogador.getXRot()));
+		return Math.max(1.5, Math.min(3.2, topo - tamanhoDoLeque(olho, p)));
+	}
+
+	/**
+	 * O pedaço da vista que alguém tapa, medido do olho: {meio, de, até, topo} em graus. Num galeto que olha para o outro, a
+	 * cauda tapa bem mais que o bico.
+	 */
+	private static double[] vulto(Vec3 olho, Entity quem, Entity outro) {
+		final boolean galeto = quem != outro;
+		final double h = quem.getBbHeight(), lado = galeto ? 0.25 * h : 0.45;
+		final Vec3 rumo = galeto ? outro.position().subtract(quem.position()).multiply(1, 0, 1).normalize() : new Vec3(0, 0, 1);
+		final Vec3 deLado = new Vec3(-rumo.z, 0, rumo.x);
+		final double meio = azimute(olho, quem.position());
+		double de = 0, ate = 0;
+		for (double k : galeto ? new double[] { -0.95 * h, -0.5 * h, 0, 0.3 * h } : new double[] { -0.45, 0.45 })
+			for (double l : new double[] { -lado, lado }) {
+				final double a = net.minecraft.util.Mth.wrapDegrees(azimute(olho, quem.position().add(rumo.scale(k)).add(deLado.scale(l))) - meio);
+				de = Math.min(de, a);
+				ate = Math.max(ate, a);
+			}
+		return new double[] { meio, de, ate, elevacao(olho, quem.position().add(0, h, 0)) };
+	}
+
+	/** Quanto do leque com o nó em {@code no} aparece na tela (0 a 1): fora dela ou atrás de alguém não conta. */
+	private double aparece(Vec3 olho, double giro, Vec3 no, double tam, List<double[]> naFrente) {
+		int vistos = 0, total = 0;
+		for (int i = -3; i <= 3; i++)
+			for (double r : new double[] { 0.45, 0.75, 0.97 }) {
+				final double a = Math.toRadians(i * 24);
+				final Vec3 p = no.add(direita.scale(Math.sin(a) * tam * r)).add(0, Math.cos(a) * tam * r, 0);
+				final double az = azimute(olho, p);
+				boolean livre = Math.abs(net.minecraft.util.Mth.wrapDegrees(az - giro)) < MEIA_TELA_GRAUS;
+				for (double[] v : naFrente) {
+					final double d = net.minecraft.util.Mth.wrapDegrees(az - v[0]);
+					livre &= d < v[1] || d > v[2] || elevacao(olho, p) > v[3];
+				}
+				total++;
+				if (livre)
+					vistos++;
+			}
+		return vistos / (double) total;
+	}
+
+	private static double azimute(Vec3 olho, Vec3 p) {
+		return Math.toDegrees(Math.atan2(olho.x - p.x, p.z - olho.z));
+	}
+
+	private static double elevacao(Vec3 olho, Vec3 p) {
+		return Math.toDegrees(Math.atan2(p.y - olho.y, Math.hypot(p.x - olho.x, p.z - olho.z)));
+	}
+
+	/**
+	 * A arquibancada: primeiro os lugares do Bando, depois o feno com a torcida em volta deles.
+	 *
+	 * @param bando o tamanho de cada galeto do Bando que vai assistir, na ordem dele
+	 */
+	void sentar(boolean contraAlguem, List<EntityDimensions> bando) {
+		acomodar(bando, contraAlguem ? NO_FENO : NO_FENO_DO_MATO);
+		montarArquibancada(contraAlguem);
 	}
 
 	/** Reserva os lugares do Bando antes de montar o feno: primeiro os grandes, que precisam de vaga no chão. */
-	private void acomodar(List<EntityDimensions> bando, double[] noFeno, int lado) {
+	private void acomodar(List<EntityDimensions> bando, double[] noFeno) {
 		doBando.addAll(java.util.Collections.nCopies(bando.size(), null));
 		for (boolean grandes : new boolean[] { true, false })
 			for (int i = 0; i < bando.size(); i++)
 				if (bando.get(i).height() > ALTO == grandes)
-					doBando.set(i, lugarPara(bando.get(i), grandes, grandes ? NO_CHAO : noFeno, lado));
+					doBando.set(i, lugarPara(bando.get(i), grandes, grandes ? NO_CHAO : noFeno));
 	}
 
-	private DoBando lugarPara(EntityDimensions corpo, boolean noChao, double[] preferidos, int lado) {
+	private DoBando lugarPara(EntityDimensions corpo, boolean noChao, double[] preferidos) {
 		// o grandalhão encosta o peito na cerca; o pequeno senta no fardo da frente
 		final double raio = noChao ? raioCerca + 0.45 + corpo.width() / 2 : raioCerca + 1.0;
 		final double meia = Math.toDegrees((noChao ? corpo.width() / 2 + 0.15 : FARDO / 2) / raio);
-		for (double g : preferidos) {
-			final double graus = g * lado;
+		for (double graus : preferidos) {
+			if (Math.abs(graus - mastro) < meia + MASTRO_TAPA)
+				continue;
 			final Vec3 p = anel(raio, graus);
 			final double y = chao(p.x, p.z);
 			if (!Double.isNaN(y) && Math.hypot(p.x - camera.x, p.z - camera.z) >= (noChao ? LONGE_DA_CAMERA : 0)
@@ -224,10 +323,10 @@ final class ArenaTerreiro {
 	 * A torcida em círculo em volta do combate (pedido do dono em 07/12): atrás e dos lados, de −114° a +114°, sentada
 	 * na arquibancada de fardos de feno atrás da cerca (2 fileiras, a de trás com 2 fardos); na frente, onde não há
 	 * cerca, no chão, menos perto da câmera. A ordem espalha a torcida pela volta toda (a fila de dentro primeiro), para
-	 * que ela vá chegando por todos os lados conforme a barra sobe. Contra alguém, a metade do estandarte verde é do jogador.
+	 * que ela vá chegando por todos os lados conforme a barra sobe. Contra alguém, a metade da direita, a do estandarte verde, é do jogador.
 	 * Onde um grandalhão do Bando está de pé não há feno; onde um pequeno senta, o fardo de trás fica sem galinha.
 	 */
-	private void montarArquibancada(boolean comMestre, boolean meuNaDireita) {
+	private void montarArquibancada(boolean comMestre) {
 		final List<double[]> dentro = new ArrayList<>(), fora = new ArrayList<>(); // {x, y, z, ângulo}
 		for (int fila = 0; fila < 2; fila++) {
 			final List<double[]> anelFila = fila == 0 ? dentro : fora;
@@ -266,7 +365,7 @@ final class ArenaTerreiro {
 			for (int k = 0; k < n; k++) {
 				final double[] a = anelFila.get((k * passo) % n);
 				final Vec3 v = new Vec3(a[0], a[1], a[2]);
-				final boolean doJogador = !comMestre || norm(a[3]) <= 180 == meuNaDireita;
+				final boolean doJogador = !comMestre || norm(a[3]) <= 180;
 				(doJogador ? assentosJogador : assentosMestre).add(v);
 			}
 		}

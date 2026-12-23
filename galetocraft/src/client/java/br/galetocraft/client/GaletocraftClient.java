@@ -80,7 +80,7 @@ public class GaletocraftClient implements ClientModInitializer {
 		// conversa com um Mestre Elemental: abre a tela de treino
 		ClientPlayNetworking.registerGlobalReceiver(br.galetocraft.mestre.Mestres.Abrir.TIPO, (pacote, ctx) -> {
 			if (!(ctx.client().screen instanceof TelaRinha))
-				ctx.client().setScreen(new br.galetocraft.client.tela.TelaMestre(pacote.entidade(), pacote.slug(), pacote.classe()));
+				ctx.client().setScreen(new br.galetocraft.client.tela.TelaMestre(pacote));
 		});
 
 		// a Pena na tela mostra o nível de quem está jogando neste computador
@@ -99,6 +99,7 @@ public class GaletocraftClient implements ClientModInitializer {
 		ClientPlayConnectionEvents.DISCONNECT.register((conexao, mc) -> br.galetocraft.client.tela.TelaNome.ouvir(null));
 
 		// ---- Mestres: fogueira e galista de passagem ----
+		br.galetocraft.mestre.MestreEntity.fumaca = br.galetocraft.client.mestre.Fumaca::soltar;
 
 		// ---- Bando: bandos prontos e a Pena que renasce ----
 		ClientPlayNetworking.registerGlobalReceiver(SincroniaEquipe.Pacote.TIPO, (pacote, ctx) -> SincroniaEquipe.receber(ctx.player(), pacote));

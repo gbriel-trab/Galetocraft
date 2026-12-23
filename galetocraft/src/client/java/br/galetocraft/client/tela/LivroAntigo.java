@@ -70,7 +70,7 @@ final class LivroAntigo {
 			g.fill(x, y + comp + k, x + w / 2 - k - 1, y + comp + k + 1, cor);
 			g.fill(x + w / 2 + k + 1, y + comp + k, x + w, y + comp + k + 1, cor);
 		}
-		g.drawString(font, txt, x + 6, y + comp - 10, ativa ? 0xFFFFF0C8 : 0xFFE6CFA8, true);
+		g.drawString(font, txt, x + (w - font.width(txt)) / 2, y + comp - 10, ativa ? 0xFFFFF0C8 : 0xFFE6CFA8, true);
 	}
 
 	/** Filete de enfeite da página: dois traços de tinta e uma pena de escrever deitada no meio (07/12). */

@@ -1,0 +1,14 @@
+{
+  "plumas.fita": ["Plumas %s/%s", "Plumes %s/%s"],
+  "plumas.pintou": ["A pluma %1$s pintou no seu estandarte! %2$s de 7", "The plume of %1$s is now painted on your banner! %2$s of 7"],
+  "plumas.todas": ["As sete plumas! O seu estandarte está completo.", "All seven plumes! Your banner is complete."],
+  "plumas.titulo": ["As sete plumas", "The seven plumes"],
+  "plumas.regra": ["Vença o treino de um Mestre e a pluma dele ganha cor, para sempre.", "Win a Master's training and their plume gets its color, forever."],
+  "plumas.fumaca": ["Berrante ao longe e fumaça no céu: tem Mestre acampado, por %s dias.", "A horn far away and smoke in the sky: a Master is camping, for %s days."],
+  "plumas.sem_cor": ["Pluma sem cor", "Unpainted plume"],
+  "plumas.quem": ["Quem será?", "Who could it be?"],
+  "plumas.procure": ["Procure a fumaça num lugar assim.", "Look for smoke in a place like this."],
+  "plumas.volta": ["Para treinar de novo, procure a fumaça por aqui.", "To train again, look for smoke around here."],
+  "plumas.toque": ["Toque para ver onde o Mestre acampa.", "Click to see where this Master camps."],
+  "plumas.lugares": ["Onde: %s", "Where: %s"]
+}

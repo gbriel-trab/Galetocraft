@@ -6,12 +6,17 @@ import java.util.List;
 import com.mojang.serialization.Codec;
 
 import br.galetocraft.GaletocraftMod;
+import br.galetocraft.meta.Caderneta;
 import br.galetocraft.rinha.EventosRinha;
+import br.galetocraft.texto.Textos;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
 
 /**
@@ -56,6 +61,17 @@ public final class Plumas {
 			final List<String> l = new ArrayList<>(de(jogador));
 			l.add(slug);
 			jogador.setAttached(TIPO, List.copyOf(l));
+			// a recompensa que o jogador vê e ouve: na arena, se ela ainda está de pé, e no Galetário
+			LequeDePlumas.pintar(jogador, slug);
+			final int n = Math.min(l.size(), MESTRES.size());
+			jogador.displayClientMessage(Textos.t("plumas.pintou", Textos.t("mestres.do." + slug), n).withStyle(ChatFormatting.GOLD), false);
+			jogador.level().playSound(null, jogador.blockPosition(), SoundEvents.DYE_USE, SoundSource.PLAYERS, 1.0f, 0.9f);
+			jogador.level().playSound(null, jogador.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6f, 1.0f + n * 0.07f);
+			Caderneta.marcar(jogador, Caderneta.Meta.PLUMA);
+			if (todas(jogador)) {
+				jogador.displayClientMessage(Textos.t("plumas.todas").withStyle(ChatFormatting.GOLD), false);
+				Caderneta.marcar(jogador, Caderneta.Meta.SETE_PLUMAS);
+			}
 		}
 		EventosRinha.VENCEU_MESTRE.invoker().venceu(jogador, slug, primeira);
 	}

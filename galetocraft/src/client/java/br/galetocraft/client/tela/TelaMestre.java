@@ -9,9 +9,8 @@ import br.galetocraft.dados.Aprendizado;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Elemento;
 import br.galetocraft.dados.Especie;
-import br.galetocraft.dados.Nomes;
-import br.galetocraft.mestre.MestreEntity;
 import br.galetocraft.mestre.Mestres;
+import br.galetocraft.texto.Textos;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -37,6 +36,8 @@ public class TelaMestre extends TelaBase {
 	private final int entidade;
 	private final String slug;
 	private final int classe;
+	/** Dias do jogo que faltam para ele seguir viagem; -1 = não vai embora sozinho. */
+	private final int dias;
 	private UUID aprendiz;
 	private String golpe;
 	private int rolagem;
@@ -46,11 +47,20 @@ public class TelaMestre extends TelaBase {
 
 	private final List<Area> areas = new ArrayList<>();
 
-	public TelaMestre(int entidade, String slug, int classe) {
-		super(Component.literal("Mestre"));
-		this.entidade = entidade;
-		this.slug = slug;
-		this.classe = classe;
+	public TelaMestre(Mestres.Abrir pacote) {
+		super(Textos.t("mestres.tela"));
+		this.entidade = pacote.entidade();
+		this.slug = pacote.slug();
+		this.classe = Math.max(0, Math.min(2, pacote.classe()));
+		this.dias = pacote.dias();
+	}
+
+	/** Enquanto esta tela está aberta o Mestre não vai embora; o servidor precisa saber que ela fechou. */
+	@Override
+	public void removed() {
+		super.removed();
+		if (minecraft != null && minecraft.getConnection() != null)
+			ClientPlayNetworking.send(new Mestres.Fechar(entidade));
 	}
 
 	private EquipeTreinador equipe() {
@@ -104,9 +114,9 @@ public class TelaMestre extends TelaBase {
 		areas.clear();
 		sobMouse = null;
 		final Aprendizado.Mestre m = Aprendizado.get().mestre(slug);
-		final LivroAntigo.Paginas lv = LivroAntigo.desenhar(g, font, width, height, "Diário dos Mestres");
+		final LivroAntigo.Paginas lv = LivroAntigo.desenhar(g, font, width, height, Textos.s("mestres.diario"));
 		// fita Fechar
-		final String fechar = "Fechar ✕";
+		final String fechar = Textos.s("mestres.fechar");
 		final int fw = font.width(fechar) + 12, fx = lv.pd() - 6 - fw;
 		final boolean sF = mx >= fx && mx < fx + fw && my >= lv.y() + 2 && my < lv.y() + 22;
 		LivroAntigo.fita(g, font, fx, lv.y() + 2, fw, sF ? 17 : 15, 0xFF5A3A22, fechar, sF);
@@ -116,8 +126,8 @@ public class TelaMestre extends TelaBase {
 		final List<FormattedCharSequence> dica = new ArrayList<>();
 		paginaMestre(g, m, lv.pe() + 8, lv.py() + 7, lv.meio() - lv.pe() - 16, lv.ph() - 22, mx, my, dica);
 		paginaTreino(g, m, lv.meio() + 8, lv.py() + 7, lv.pd() - lv.meio() - 16, lv.ph() - 22, mx, my, dica);
-		LivroAntigo.numeroPagina(g, font, (lv.pe() + lv.meio()) / 2, lv.py() + lv.ph() - 11, m.estrutura());
-		LivroAntigo.numeroPagina(g, font, (lv.meio() + lv.pd()) / 2, lv.py() + lv.ph() - 11, "Treino");
+		LivroAntigo.numeroPagina(g, font, (lv.pe() + lv.meio()) / 2, lv.py() + lv.ph() - 11, Textos.s("mestres.casa." + slug));
+		LivroAntigo.numeroPagina(g, font, (lv.meio() + lv.pd()) / 2, lv.py() + lv.ph() - 11, Textos.s("mestres.treino"));
 		if (!dica.isEmpty())
 			g.setTooltipForNextFrame(font, dica, mx, my, Terreiro.DICA);
 	}
@@ -126,24 +136,24 @@ public class TelaMestre extends TelaBase {
 
 	private void paginaMestre(GuiGraphics g, Aprendizado.Mestre m, int x, int y, int w, int h, int mx, int my,
 			List<FormattedCharSequence> dica) {
-		final String cl = MestreEntity.CLASSES[Math.max(0, Math.min(2, classe))];
-		g.drawString(font, cl, x, y, VERMELHA, false);
+		g.drawString(font, Mestres.classe(classe), x, y, VERMELHA, false);
 		final Elemento el = m.elementoBase();
-		final String esp = el == null ? "Neutro" : el.nome;
+		final Textos.Lingua l = Textos.Lingua.daTela();
+		final String esp = (el == null ? Elemento.NEUTRO : el).nome(l), nome = m.nome(l);
 		int ex = x + w - font.width(esp);
 		g.drawString(font, esp, ex, y, el == null ? TINTA_SUAVE : LivroAntigo.tinta(el), false);
 		final String sp = LivroAntigo.spriteElemento(el);
 		if (sp != null)
 			g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite(sp), ex - 13, y - 2, 12, 12);
 		// nome grande e título
-		final int esc = font.width(m.nome()) * 2 <= w ? 2 : 1;
+		final int esc = font.width(nome) * 2 <= w ? 2 : 1;
 		g.pose().pushMatrix();
 		g.pose().translate(x, y + 12);
 		g.pose().scale(esc, esc);
-		g.drawString(font, m.nome(), 0, 0, TINTA, false);
+		g.drawString(font, nome, 0, 0, TINTA, false);
 		g.pose().popMatrix();
 		int ly = y + 12 + 9 * esc + 3;
-		g.drawString(font, LivroAntigo.caber(font, m.titulo(), w), x, ly, SEPIA, false);
+		g.drawString(font, LivroAntigo.caber(font, m.titulo(l), w), x, ly, SEPIA, false);
 		ly += 12;
 
 		// retrato: o próprio Mestre do mundo, numa prancha
@@ -154,6 +164,10 @@ public class TelaMestre extends TelaBase {
 			final int escala = (int) Math.max(10, (ph - 8) * 0.42);
 			InventoryScreen.renderEntityInInventoryFollowsMouse(g, x + 3, ly + 3, x + w - 3, ly + ph - 3, escala, 0.0625f, mx, my, vivo);
 		}
+		if (dias >= 0) {
+			final String fica = dias == 0 ? Textos.s("mestres.fica_hoje") : dias == 1 ? Textos.s("mestres.fica_um") : Textos.s("mestres.fica", dias);
+			g.drawString(font, fica, x + w - 4 - font.width(fica), ly + 4, SEPIA, false);
+		}
 		// galetos que ele leva, no canto da prancha
 		int ix = x + 5;
 		for (Especie e : Mestres.especiesDoTime(m)) {
@@ -161,16 +175,16 @@ public class TelaMestre extends TelaBase {
 				break;
 			if (icone(g, e.id(), ix, ly + ph - 21, 16)) {
 				if (mx >= ix && mx < ix + 16 && my >= ly + ph - 21 && my < ly + ph - 5)
-					dica.addAll(font.split(Component.literal(e.nome() + ": parceiro deste Mestre"), 200));
+					dica.addAll(font.split(Textos.t("mestres.parceiro", e.nome()), 200));
 				ix += 18;
 			}
 		}
 		ly += ph + 5;
 		// a fala dele, a tinta
-		for (FormattedCharSequence l : font.split(Component.literal("“" + m.fala() + "”"), w)) {
+		for (FormattedCharSequence f : font.split(Component.literal("“" + m.fala(l) + "”"), w)) {
 			if (ly + 8 > y + h)
 				break;
-			g.drawString(font, l, x, ly, TINTA_SUAVE, false);
+			g.drawString(font, f, x, ly, TINTA_SUAVE, false);
 			ly += 10;
 		}
 	}
@@ -180,7 +194,7 @@ public class TelaMestre extends TelaBase {
 	private void paginaTreino(GuiGraphics g, Aprendizado.Mestre m, int x, int y, int w, int h, int mx, int my,
 			List<FormattedCharSequence> dica) {
 		final EquipeTreinador eq = equipe();
-		g.drawString(font, "Quem treina?", x, y, VERMELHA, false);
+		g.drawString(font, Textos.s("mestres.quem"), x, y, VERMELHA, false);
 		// aprendiz: os galetos do bando
 		int ax = x, ay = y + 11;
 		EquipeTreinador.Guardado sel = null;
@@ -196,7 +210,7 @@ public class TelaMestre extends TelaBase {
 				modelo(g, gd.especie(), ax + 1, ay + 1, ax + 21, ay + 21, mx, my);
 			final Especie esp = DadosGaletocraft.get().especie(gd.especie());
 			if (s && esp != null)
-				dica.addAll(font.split(Component.literal(esp.nome() + " " + gd.individuo().sexo().simbolo + " · Nv " + gd.individuo().nivel()), 200));
+				dica.addAll(font.split(Textos.t("mestres.galeto", esp.nome(), gd.individuo().sexo().simbolo, gd.individuo().nivel()), 200));
 			areas.add(new Area(ax, ay, 22, 22, () -> {
 				aprendiz = gd.id();
 				golpe = null;
@@ -206,17 +220,17 @@ public class TelaMestre extends TelaBase {
 		}
 		int ly = ay + 28;
 		if (sel == null) {
-			g.drawString(font, "Seu bando está vazio.", x, ly, SEPIA, false);
+			g.drawString(font, Textos.s("mestres.bando_vazio"), x, ly, SEPIA, false);
 			return;
 		}
 		final Especie esp = DadosGaletocraft.get().especie(sel.especie());
-		g.drawString(font, "Golpes de treino", x, ly, VERMELHA, false);
+		g.drawString(font, Textos.s("mestres.golpes"), x, ly, VERMELHA, false);
 		final List<Aprendizado.Item> lista = treinaveis(sel);
-		final String n = lista.stream().filter(this::ensina).count() + " de " + lista.size();
+		final String n = Textos.s("mestres.quantos", lista.stream().filter(this::ensina).count(), lista.size());
 		g.drawString(font, n, x + w - font.width(n), ly, TINTA_SUAVE, false);
 		ly += 11;
 		if (lista.isEmpty()) {
-			g.drawString(font, "Ainda sem treino no banco.", x, ly, SEPIA, false);
+			g.drawString(font, Textos.s("mestres.sem_treino"), x, ly, SEPIA, false);
 			return;
 		}
 		// lista com rolagem; o pé guarda a descrição e a fita de treinar
@@ -241,15 +255,14 @@ public class TelaMestre extends TelaBase {
 			if (spr != null)
 				g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite(spr), x, ly, 9, 9);
 			final int c = sabe || !ensina ? LivroAntigo.SEPIA_CLARA : LivroAntigo.tinta(i.elemento());
-			final String exige = ensina ? "" : Aprendizado.CLASSES_MESTRE[Aprendizado.complexidade(i)];
-			g.drawString(font, LivroAntigo.caber(font, i.nome(), w - 26 - (exige.isEmpty() ? 0 : font.width(exige) + 4)), x + 12, ly + 1, c, false);
+			final String exige = ensina ? "" : Mestres.classe(Aprendizado.complexidade(i)).getString();
+			g.drawString(font, LivroAntigo.caber(font, i.nome(Textos.Lingua.daTela()), w - 26 - (exige.isEmpty() ? 0 : font.width(exige) + 4)), x + 12, ly + 1, c, false);
 			if (sabe)
 				g.drawString(font, "✔", x + w - 8, ly + 1, LivroAntigo.TINTA_VERDE, false);
 			else if (!ensina) {
 				g.drawString(font, exige, x + w - font.width(exige), ly + 1, LivroAntigo.SEPIA, false);
 				if (s)
-					dica.addAll(font.split(Component.literal("Técnica forte demais para um " + MestreEntity.CLASSES[classe].toLowerCase()
-							+ ". Procure um " + exige.toLowerCase() + (Aprendizado.complexidade(i) < 2 ? " ou um mestre" : "") + "."), 200));
+					dica.addAll(font.split(Textos.t("mestres.forte." + Aprendizado.complexidade(i)), 200));
 			} else
 				areas.add(new Area(x - 2, ly - 1, w + 4, LINHA, () -> golpe = i.id()));
 			ly += LINHA;
@@ -262,16 +275,17 @@ public class TelaMestre extends TelaBase {
 		if (mostrar != null) {
 			final boolean dano = mostrar.poder() != null && mostrar.poder() > 0
 					&& ("fisico".equals(mostrar.categoria()) || "magico".equals(mostrar.categoria()));
-			final String sub = (dano ? "poder " + mostrar.poder() + " · " : "suporte · ")
-					+ (mostrar.energia() == null || mostrar.energia() == 0 ? "sem custo" : mostrar.energia() + " " + Nomes.SIGLA_FOLEGO);
+			final String custo = mostrar.energia() == null || mostrar.energia() == 0 ? Textos.s("mestres.sem_custo") : Textos.s("mestres.folego", mostrar.energia());
+			final String sub = dano ? Textos.s("mestres.dano", mostrar.poder(), custo) : Textos.s("mestres.suporte", custo);
 			g.drawString(font, LivroAntigo.caber(font, sub, w), x, py + 5, TINTA_SUAVE, false);
-			final String req = dano ? "Precisa levar o golpe e vencer." : "Precisa ver o golpe e vencer.";
+			final String req = Textos.s(dano ? "mestres.levar" : "mestres.ver");
 			g.drawString(font, LivroAntigo.caber(font, req, w), x, py + 15, SEPIA, false);
-			if (mostrar.descricao() != null && sobMouse != null)
-				dica.addAll(font.split(Component.literal(Nomes.texto(mostrar.descricao())), 200));
+			final String efeito = mostrar.descricao(Textos.Lingua.daTela());
+			if (!efeito.isEmpty() && sobMouse != null)
+				dica.addAll(font.split(Component.literal(efeito), 200));
 		} else
-			g.drawString(font, LivroAntigo.caber(font, "Escolha um golpe para treinar.", w), x, py + 5, SEPIA, false);
-		final String tr = "Treinar!";
+			g.drawString(font, LivroAntigo.caber(font, Textos.s("mestres.escolha"), w), x, py + 5, SEPIA, false);
+		final String tr = Textos.s("mestres.treinar");
 		final int tw = font.width(tr) + 16, tx = x + w - tw, ty = y + h - 16;
 		final boolean pode = golpe != null && !jaSabe(sel, golpe);
 		final boolean sT = pode && mx >= tx && mx < tx + tw && my >= ty && my < ty + 14;
@@ -281,7 +295,7 @@ public class TelaMestre extends TelaBase {
 		if (pode)
 			areas.add(new Area(tx, ty, tw, 14, this::comecar));
 		if (esp != null && mx >= x && mx < x + w && my >= y - 1 && my < y + 9)
-			dica.addAll(font.split(Component.literal("O aprendiz entra primeiro, com mais até 2 do bando. O Mestre leva 3 galetos no seu maior nível."), 200));
+			dica.addAll(font.split(Textos.t("mestres.regra"), 200));
 	}
 
 	private static boolean jaSabe(EquipeTreinador.Guardado g, String id) {

@@ -1,36 +1,87 @@
 package br.galetocraft.mestre;
 
+import java.util.EnumSet;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.Consumer;
+
 import br.galetocraft.dados.Aprendizado;
-import net.minecraft.network.chat.Component;
+import br.galetocraft.entidade.GaloEntity;
+import br.galetocraft.entidade.SeguirViagemGoal;
+import br.galetocraft.rinha.GerenciadorRinhas;
+import br.galetocraft.texto.Textos;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.control.BodyRotationControl;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
 
 /**
- * Um Mestre Elemental no mundo (acervo oficial v1.1, 10/11/2026): fica no lugar, olha quem chega e, com um clique,
- * abre o treino. Não leva dano, não é empurrado e não some. A classe (Instrutor 65%, Veterano 25%, Mestre 10%) é
- * sorteada quando ele surge. Visual provisório: o banco ainda não tem arte aprovada dos Mestres.
+ * Um Mestre Elemental no mundo (acervo oficial v1.1, 10/11/2026). Chega tocando o berrante, acampa por três dias do jogo
+ * (ideia 20) e segue viagem: senta no banco de tronco, olha o fogo, estica as pernas por perto e, com um clique, abre o
+ * treino. Não leva dano, não é empurrado e não some do nada. A classe (Instrutor 65%, Veterano 25%, Mestre 10%) é sorteada
+ * quando ele chega. Visual provisório: o banco ainda não tem arte aprovada dos Mestres.
+ * <p>
+ * O acampamento é desenhado junto com ele ({@link #campo}): não há bloco nem outra entidade que possa ficar para trás.
  */
 public class MestreEntity extends PathfinderMob {
 	private static final EntityDataAccessor<String> SLUG = SynchedEntityData.defineId(MestreEntity.class, EntityDataSerializers.STRING);
 	private static final EntityDataAccessor<Integer> CLASSE = SynchedEntityData.defineId(MestreEntity.class, EntityDataSerializers.INT);
-	public static final String[] CLASSES = br.galetocraft.dados.Aprendizado.CLASSES_MESTRE;
+	private static final EntityDataAccessor<Optional<BlockPos>> FOGUEIRA = SynchedEntityData.defineId(MestreEntity.class,
+			EntityDataSerializers.OPTIONAL_BLOCK_POS);
+	/** Lado do banco (0 a 3) e, daí para cima, as peças que couberam. */
+	private static final EntityDataAccessor<Integer> CAMPO = SynchedEntityData.defineId(MestreEntity.class, EntityDataSerializers.INT);
+	private static final EntityDataAccessor<Byte> ESTADO = SynchedEntityData.defineId(MestreEntity.class, EntityDataSerializers.BYTE);
+	private static final int SENTADO = 1, APAGADA = 2, RECOLHIDO = 4, TOCANDO = 8, ACENANDO = 16;
+
+	/** Quanto dura o toque do berrante na chegada, e o adeus antes de pegar a estrada (com e sem acampamento). */
+	private static final int TICKS_BERRANTE = 90, TICKS_ADEUS = 60, TICKS_ADEUS_CONVIDADO = 25;
+	/** Some, no mais tardar, depois de andar este tanto. */
+	private static final int TICKS_ESTRADA = 200;
+	/** Daqui em diante ninguém está mais falando com ele. */
+	static final double ALCANCE_DA_CONVERSA = 12;
+
+	/** Quem desenha a fumaça (o lado do cliente liga isto na partida). */
+	public static Consumer<MestreEntity> fumaca = m -> {};
+
+	private final Set<UUID> conversa = new HashSet<>(), alunos = new HashSet<>();
+	/** Tempo do mundo em que chegou; -1 = Mestre de mundo antigo, que ainda não começou a contar. */
+	private long chegada = -1;
+	private boolean convidado;
+	private Consumer<ServerPlayer> aoClicar;
+	private int tocando, indo = -1;
 
 	public MestreEntity(EntityType<? extends MestreEntity> tipo, Level mundo) {
 		super(tipo, mundo);
@@ -38,16 +89,23 @@ public class MestreEntity extends PathfinderMob {
 	}
 
 	public static AttributeSupplier.Builder criarAtributos() {
-		return PathfinderMob.createMobAttributes().add(Attributes.MAX_HEALTH, 40.0).add(Attributes.MOVEMENT_SPEED, 0.0)
+		return PathfinderMob.createMobAttributes().add(Attributes.MAX_HEALTH, 40.0).add(Attributes.MOVEMENT_SPEED, PASSO)
 				.add(Attributes.FOLLOW_RANGE, 16.0);
 	}
+
+	private static final double PASSO = 0.3;
 
 	@Override
 	protected void defineSynchedData(SynchedEntityData.Builder b) {
 		super.defineSynchedData(b);
 		b.define(SLUG, "terreiro");
 		b.define(CLASSE, 0);
+		b.define(FOGUEIRA, Optional.empty());
+		b.define(CAMPO, 0);
+		b.define(ESTADO, (byte) 0);
 	}
+
+	// ---------------------------------------------------------------- quem é
 
 	public String slug() {
 		return entityData.get(SLUG);
@@ -65,29 +123,470 @@ public class MestreEntity extends PathfinderMob {
 	public void definir(String slug, int classe) {
 		entityData.set(SLUG, slug);
 		entityData.set(CLASSE, Math.max(0, Math.min(2, classe)));
-		final Aprendizado.Mestre m = dados();
-		if (m != null) {
-			setCustomName(Component.literal(m.nome()));
+		if (dados() != null) {
+			setCustomName(Mestres.nome(slug));
 			setCustomNameVisible(true);
 		}
 	}
 
+	private boolean estado(int marca) {
+		return (entityData.get(ESTADO) & marca) != 0;
+	}
+
+	private void estado(int marca, boolean sim) {
+		final int e = entityData.get(ESTADO);
+		entityData.set(ESTADO, (byte) (sim ? e | marca : e & ~marca));
+	}
+
+	/** Sentado: o corpo fica virado para onde ele sentou e só a cabeça acompanha quem chega. */
+	public boolean sentado() {
+		return estado(SENTADO);
+	}
+
+	/**
+	 * Senta ou levanta. O assento fica 0,45 bloco acima dos pés dele (a altura do tronco do acampamento e de uma cadeira):
+	 * ponha-o no chão, no lugar do assento, já virado para a frente.
+	 */
+	public void sentar(boolean sim) {
+		if (sim) {
+			getNavigation().stop();
+			setDeltaMovement(Vec3.ZERO);
+			yBodyRot = getYRot();
+		}
+		estado(SENTADO, sim);
+	}
+
+	/** Está tocando o berrante? */
+	public boolean tocando() {
+		return estado(TOCANDO);
+	}
+
+	/** Está dando adeus? */
+	public boolean acenando() {
+		return estado(ACENANDO);
+	}
+
+	// ---------------------------------------------------------------- o acampamento
+
+	/** Onde ele acampa, mesmo quando as peças estão recolhidas (treino, partida). Nulo = sem acampamento. */
+	public Acampamento.Campo campo() {
+		final int c = entityData.get(CAMPO);
+		return entityData.get(FOGUEIRA).map(p -> new Acampamento.Campo(p, c & 3, c >> 2)).orElse(null);
+	}
+
+	/** O acampamento que se vê agora; some durante o treino, porque a arena ocupa o lugar. */
+	public Acampamento.Campo campoAVista() {
+		return estado(RECOLHIDO) ? null : campo();
+	}
+
+	public boolean fogoAceso() {
+		return campoAVista() != null && !estado(APAGADA);
+	}
+
+	private void acampar(Acampamento.Campo c) {
+		entityData.set(FOGUEIRA, Optional.of(c.fogueira()));
+		entityData.set(CAMPO, c.lado() | c.pecas() << 2);
+		estado(APAGADA, false);
+	}
+
+	/** Chegou agora: começa a contar os dias, acende a fogueira (se couber) e toca o berrante. */
+	void chegar(Acampamento.Campo c) {
+		chegada = level().getGameTime();
+		if (c != null) {
+			acampar(c);
+			noAssento(c);
+			sentar(true);
+		}
+		tocando = TICKS_BERRANTE;
+		estado(TOCANDO, true);
+		setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.GOAT_HORN));
+		setDropChance(EquipmentSlot.MAINHAND, 0);
+		startUsingItem(InteractionHand.MAIN_HAND);
+	}
+
+	private void noAssento(Acampamento.Campo c) {
+		stopRiding();
+		final Vec3 p = c.assento();
+		snapTo(p.x, p.y, p.z, Mth.wrapDegrees(c.giro() + 180), 0);
+		yHeadRot = yBodyRot = getYRot();
+	}
+
+	private void guardarBerrante() {
+		tocando = 0;
+		estado(TOCANDO, false);
+		stopUsingItem();
+		setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+	}
+
+	/** Quantos ticks do mundo faltam para ele ir embora; negativo se ainda não começou a contar. */
+	public long falta() {
+		return chegada < 0 ? -1 : Math.max(0, chegada + Acampamento.regras().estadia() - level().getGameTime());
+	}
+
+	/** Só para o teste automático: muda a hora em que ele chegou (-1 = Mestre de mundo antigo, sem data nem fogueira). */
+	public void testeChegou(long quando) {
+		chegada = quando;
+		if (quando < 0)
+			entityData.set(FOGUEIRA, Optional.empty());
+	}
+
+	// ---------------------------------------------------------------- convidado
+
+	/**
+	 * Posto num lugar por outra parte do jogo ({@link Mestres#convidar}): não acampa, não conta dias, não vai embora sozinho e
+	 * não é salvo com o mundo. Quem convidou manda embora com {@link #irEmbora}.
+	 */
+	public boolean convidado() {
+		return convidado;
+	}
+
+	void tornarConvidado() {
+		convidado = true;
+	}
+
+	/** O que acontece quando alguém clica neste Mestre, no lugar da conversa de sempre (nulo = a conversa). Não é salvo. */
+	public void aoClicar(Consumer<ServerPlayer> acao) {
+		aoClicar = acao;
+	}
+
+	@Override
+	public boolean shouldBeSaved() {
+		return !convidado && super.shouldBeSaved();
+	}
+
+	// ---------------------------------------------------------------- conversa, treino e partida
+
+	/** Alguém está com a tela dele aberta ou treinando com ele: nessa hora ele não vai embora. */
+	public boolean ocupado() {
+		conversa.removeIf(id -> !(level().getPlayerByUUID(id) instanceof Player p) || !p.isAlive()
+				|| p.distanceToSqr(this) > ALCANCE_DA_CONVERSA * ALCANCE_DA_CONVERSA);
+		alunos.removeIf(id -> !(level().getPlayerByUUID(id) instanceof ServerPlayer p) || !GerenciadorRinhas.emRinha(p));
+		return !conversa.isEmpty() || !alunos.isEmpty();
+	}
+
+	/** Está treinando com outra pessoa? */
+	boolean treinandoComOutro(ServerPlayer p) {
+		ocupado();
+		return alunos.stream().anyMatch(id -> !id.equals(p.getUUID()));
+	}
+
+	void conversar(ServerPlayer p, boolean abriu) {
+		if (abriu)
+			conversa.add(p.getUUID());
+		else
+			conversa.remove(p.getUUID());
+	}
+
+	/** O treino começou: a arena toma o lugar do acampamento até acabar. */
+	void treinar(ServerPlayer p) {
+		if (tocando > 0)
+			guardarBerrante();
+		conversa.remove(p.getUUID());
+		alunos.add(p.getUUID());
+		estado(SENTADO, false);
+		estado(RECOLHIDO, true);
+	}
+
+	/** Já se despediu e está de saída. */
+	public boolean indoEmbora() {
+		return indo >= 0;
+	}
+
+	/** Despede-se de quem está perto, apaga o fogo, segue viagem andando e some. */
+	public void irEmbora() {
+		if (indo >= 0 || !(level() instanceof ServerLevel mundo))
+			return;
+		if (tocando > 0)
+			guardarBerrante();
+		indo = 0;
+		sentar(false);
+		estado(ACENANDO, true);
+		if (fogoAceso()) {
+			final Vec3 f = campo().fogo();
+			estado(APAGADA, true);
+			mundo.playSound(null, f.x, f.y, f.z, SoundEvents.FIRE_EXTINGUISH, SoundSource.NEUTRAL, 0.7f, 1.1f);
+			mundo.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, f.x, f.y + 0.6, f.z, 12, 0.2, 0.3, 0.2, 0.01);
+		}
+		if (!convidado)
+			for (ServerPlayer p : mundo.players())
+				if (p.distanceToSqr(this) < 48 * 48)
+					p.displayClientMessage(Textos.t("mestres.adeus", Mestres.nome(slug())).withStyle(ChatFormatting.GOLD), false);
+	}
+
+	/** A arena de uma Rinha está montada em cima do acampamento? (ela fica de pé ainda um pouco depois do fim do treino) */
+	private boolean arenaEmCima() {
+		final Acampamento.Campo c = campo();
+		return c != null && !level().getEntitiesOfClass(Display.class, c.caixa(), e -> e.getTags().contains("galetocraft_arena")).isEmpty();
+	}
+
+	/** Uma vez por segundo, no fim do tick do servidor: os dias passaram? */
+	void conferirEstadia(ServerLevel mundo) {
+		final boolean ocupado = ocupado(), anda = mundo.isPositionEntityTicking(blockPosition());
+		if (indo < 0)
+			estado(RECOLHIDO, !alunos.isEmpty() || arenaEmCima());
+		else if (!anda)
+			discard(); // já se despediu e ficou longe de todo mundo: não há quem o veja partir
+		if (convidado || indo >= 0 || ocupado)
+			return;
+		final long agora = mundo.getGameTime();
+		if (chegada < 0) {
+			if (mundo.getNearestPlayer(this, Acampamento.regras().comecaA()) == null)
+				return;
+			// Mestre de mundo antigo: acende a fogueira onde está e passa a contar os dias
+			chegada = agora;
+			final Acampamento.Campo c = Acampamento.procurar(mundo, blockPosition().getX(), blockPosition().getZ(), 6, getRandom());
+			if (c != null && Math.abs(c.fogueira().getY() - getY()) < 4)
+				acampar(c);
+		} else if (Acampamento.acabou(chegada, agora)) {
+			if (anda)
+				irEmbora();
+			else
+				discard();
+		}
+	}
+
+	@Override
+	protected void customServerAiStep(ServerLevel mundo) {
+		super.customServerAiStep(mundo);
+		if (tocando > 0 && --tocando == 0)
+			guardarBerrante();
+		final int adeus = campo() == null ? TICKS_ADEUS_CONVIDADO : TICKS_ADEUS;
+		if (indo >= 0 && indo < adeus && ++indo == adeus) {
+			estado(ACENANDO, false);
+			if (campoAVista() != null) {
+				final Vec3 f = campo().fogo();
+				estado(RECOLHIDO, true);
+				mundo.sendParticles(ParticleTypes.POOF, f.x, f.y + 0.4, f.z, 40, 1.4, 0.3, 1.4, 0.02);
+				mundo.playSound(null, f.x, f.y, f.z, SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.NEUTRAL, 1.0f, 0.8f);
+			}
+		}
+	}
+
+	private boolean naEstrada() {
+		return indo >= (campo() == null ? TICKS_ADEUS_CONVIDADO : TICKS_ADEUS);
+	}
+
+	// ---------------------------------------------------------------- o que ele faz
+
 	@Override
 	protected void registerGoals() {
-		goalSelector.addGoal(1, new LookAtPlayerGoal(this, Player.class, 10.0f, 1.0f));
-		goalSelector.addGoal(2, new RandomLookAroundGoal(this));
+		goalSelector.addGoal(0, new FloatGoal(this));
+		goalSelector.addGoal(1, new SeguirViagemGoal(this, 0.9, TICKS_ESTRADA, this::naEstrada));
+		goalSelector.addGoal(2, new AssistirGoal());
+		goalSelector.addGoal(3, new AcamparGoal());
+		goalSelector.addGoal(4, new LookAtPlayerGoal(this, Player.class, 10.0f, 1.0f));
+		goalSelector.addGoal(5, new RandomLookAroundGoal(this));
 	}
+
+	/** Sentado, só a cabeça vira. */
+	@Override
+	protected BodyRotationControl createBodyControl() {
+		return new BodyRotationControl(this) {
+			@Override
+			public void clientTick() {
+				if (!sentado()) {
+					super.clientTick();
+					return;
+				}
+				yBodyRot = getYRot();
+				yHeadRot = Mth.rotateIfNecessary(yHeadRot, yBodyRot, getMaxHeadYRot());
+			}
+		};
+	}
+
+	/** No treino, ele acompanha a briga com os olhos. */
+	private final class AssistirGoal extends Goal {
+		private Entity briga;
+		private int procurar;
+
+		AssistirGoal() {
+			setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+		}
+
+		@Override
+		public boolean canUse() {
+			return !alunos.isEmpty();
+		}
+
+		@Override
+		public void tick() {
+			if (--procurar <= 0) {
+				procurar = 20;
+				final List<GaloEntity> l = level().getEntitiesOfClass(GaloEntity.class, getBoundingBox().inflate(10), GaloEntity::emRinha);
+				briga = l.isEmpty() ? null : l.get(getRandom().nextInt(l.size()));
+			}
+			if (briga != null)
+				getLookControl().setLookAt(briga);
+		}
+	}
+
+	/** A vida no acampamento: senta, olha o fogo, repara em quem chega, estica as pernas e volta para o banco. */
+	private final class AcamparGoal extends Goal {
+		private static final int SENTA = 0, ANDA = 1, PARA = 2, VOLTA = 3;
+		private int fazendo, resta, olhar;
+		private Player perto;
+
+		AcamparGoal() {
+			setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP));
+		}
+
+		@Override
+		public boolean canUse() {
+			return campo() != null && tocando == 0 && indo < 0 && alunos.isEmpty() && !estado(RECOLHIDO);
+		}
+
+		@Override
+		public boolean requiresUpdateEveryTick() {
+			return true;
+		}
+
+		@Override
+		public void start() {
+			voltar();
+		}
+
+		@Override
+		public void stop() {
+			sentar(false);
+			getNavigation().stop();
+		}
+
+		private double ateOBanco() {
+			return campo().assento().distanceTo(position());
+		}
+
+		private void voltar() {
+			fazendo = VOLTA;
+			resta = 240;
+			estado(SENTADO, false);
+		}
+
+		private void sentarNoBanco() {
+			fazendo = SENTA;
+			resta = 500 + getRandom().nextInt(900);
+			noAssento(campo());
+			sentar(true);
+		}
+
+		@Override
+		public void tick() {
+			resta--;
+			if (--olhar <= 0) {
+				olhar = 20;
+				perto = level().getNearestPlayer(MestreEntity.this, 9);
+				conferirLugar();
+				if (campo() == null)
+					return;
+			}
+			final boolean falando = !conversa.isEmpty();
+			switch (fazendo) {
+				case SENTA -> {
+					if (ateOBanco() > 1.2)
+						voltar();
+					else if (resta <= 0 && !falando && perto == null)
+						andar();
+					// ora o fogo, ora quem chegou
+					else if (perto != null && (falando || (resta / 90) % 3 != 0))
+						getLookControl().setLookAt(perto);
+					else
+						getLookControl().setLookAt(campo().fogo().add(0, 0.5, 0));
+				}
+				case ANDA -> {
+					if (resta <= 0 || getNavigation().isDone() || falando || perto != null && perto.distanceToSqr(MestreEntity.this) < 9)
+						parar();
+				}
+				case PARA -> {
+					if (perto != null)
+						getLookControl().setLookAt(perto);
+					if (resta <= 0 && !falando) {
+						if (getRandom().nextInt(3) == 0)
+							andar();
+						else
+							voltar();
+					}
+				}
+				default -> {
+					if (ateOBanco() < 1.3)
+						sentarNoBanco();
+					else if (resta <= 0)
+						reaparecer();
+					else if (getNavigation().isDone()) {
+						final Vec3 a = campo().assento();
+						// sem caminho até o banco: não insiste, reaparece lá
+						if (!getNavigation().moveTo(a.x, a.y, a.z, 1.0))
+							resta = Math.min(resta, 40);
+					}
+				}
+			}
+		}
+
+		private void andar() {
+			final List<Vec3> l = Acampamento.passeios(campo());
+			final Vec3 p = l.get(getRandom().nextInt(l.size()));
+			estado(SENTADO, false);
+			if (getNavigation().moveTo(p.x, p.y, p.z, 0.65)) {
+				fazendo = ANDA;
+				resta = 160;
+			} else
+				parar();
+		}
+
+		private void parar() {
+			getNavigation().stop();
+			fazendo = PARA;
+			resta = 60 + getRandom().nextInt(80);
+		}
+
+		private void reaparecer() {
+			if (level() instanceof ServerLevel mundo)
+				mundo.sendParticles(ParticleTypes.POOF, getX(), getY() + 1, getZ(), 12, 0.3, 0.6, 0.3, 0.02);
+			sentarNoBanco();
+		}
+
+		/** Alguém cavou ou construiu no acampamento: ele se ajeita por perto, ou fica sem fogueira. */
+		private void conferirLugar() {
+			final Acampamento.Campo c = campo();
+			if (!(level() instanceof ServerLevel mundo) || (tickCount & 63) >= 20 || Acampamento.serve(mundo, c))
+				return;
+			final Acampamento.Campo novo = Acampamento.procurar(mundo, c.fogueira().getX(), c.fogueira().getZ(), 8, getRandom());
+			if (novo != null && Math.abs(novo.fogueira().getY() - c.fogueira().getY()) < 6) {
+				acampar(novo);
+				voltar();
+			} else {
+				entityData.set(FOGUEIRA, Optional.empty());
+				sentar(false);
+			}
+		}
+	}
+
+	@Override
+	public void tick() {
+		super.tick();
+		if (level().isClientSide())
+			fumaca.accept(this);
+	}
+
+	// ---------------------------------------------------------------- com os outros
 
 	@Override
 	protected InteractionResult mobInteract(Player jogador, InteractionHand mao) {
-		if (jogador instanceof ServerPlayer sp && mao == InteractionHand.MAIN_HAND)
-			Mestres.abrir(sp, this);
+		if (jogador instanceof ServerPlayer sp && mao == InteractionHand.MAIN_HAND) {
+			if (indo >= 0)
+				sp.displayClientMessage(Textos.t("mestres.de_saida", Mestres.nome(slug())).withStyle(ChatFormatting.GRAY), true);
+			else if (treinandoComOutro(sp))
+				sp.displayClientMessage(Textos.t("mestres.ocupado", Mestres.nome(slug())).withStyle(ChatFormatting.GRAY), true);
+			else if (aoClicar != null)
+				aoClicar.accept(sp);
+			else
+				Mestres.abrir(sp, this);
+		}
 		return InteractionResult.SUCCESS;
 	}
 
+	/** Ninguém machuca um Mestre; só o vazio e o comando /kill passam. */
 	@Override
 	public boolean hurtServer(ServerLevel mundo, DamageSource fonte, float qtd) {
-		return false;
+		return fonte.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && super.hurtServer(mundo, fonte, qtd);
 	}
 
 	@Override
@@ -100,20 +599,44 @@ public class MestreEntity extends PathfinderMob {
 	}
 
 	@Override
+	public boolean canBeLeashed() {
+		return false;
+	}
+
+	@Override
 	public boolean removeWhenFarAway(double distancia) {
 		return false;
 	}
+
+	/** Com o acampamento, dá para ver de mais longe do que só a pessoa. */
+	@Override
+	public boolean shouldRenderAtSqrDistance(double distancia) {
+		return campoAVista() != null && distancia < 128 * 128 || super.shouldRenderAtSqrDistance(distancia);
+	}
+
+	// ---------------------------------------------------------------- salvo com o mundo
 
 	@Override
 	protected void addAdditionalSaveData(ValueOutput saida) {
 		super.addAdditionalSaveData(saida);
 		saida.putString("mestre", slug());
 		saida.putInt("classe", classe());
+		saida.putLong("chegada", chegada);
+		entityData.get(FOGUEIRA).ifPresent(p -> {
+			saida.store("fogueira", BlockPos.CODEC, p);
+			saida.putInt("campo", entityData.get(CAMPO));
+		});
 	}
 
 	@Override
 	protected void readAdditionalSaveData(ValueInput entrada) {
 		super.readAdditionalSaveData(entrada);
 		definir(entrada.getStringOr("mestre", "terreiro"), entrada.getIntOr("classe", 0));
+		// nos mundos antigos o Mestre não andava: a velocidade salva era zero
+		getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(PASSO);
+		setItemSlot(EquipmentSlot.MAINHAND, ItemStack.EMPTY);
+		chegada = Math.min(entrada.getLongOr("chegada", -1), level().getGameTime());
+		entityData.set(FOGUEIRA, entrada.read("fogueira", BlockPos.CODEC));
+		entityData.set(CAMPO, entrada.getIntOr("campo", 0));
 	}
 }

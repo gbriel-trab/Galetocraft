@@ -11,6 +11,7 @@ import br.galetocraft.captura.EscolhaInicial;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Elemento;
 import br.galetocraft.dados.Especie;
+import br.galetocraft.mestre.Plumas;
 import br.galetocraft.texto.Textos;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
@@ -29,6 +30,8 @@ import net.minecraft.util.FormattedCharSequence;
  * desvantagem se troca de galeto (decisão do dono, 21/11). Abre sozinha depois da escolha do inicial.</li>
  * <li><b>Espécies</b> (páginas 3–4): as 24 pranchas numeradas. Só o que já foi capturado mostra o ícone e o
  * nome (status só depois de obter o galeto, pedido do dono); o resto é silhueta em sépia.</li>
+ * <li><b>Galolpeteca</b> (páginas 5–6): os golpes.</li>
+ * <li><b>Plumas</b> (páginas 7–8): o estandarte com as sete plumas dos Mestres e o lugar onde cada um acampa.</li>
  * </ul>
  * Pouco texto: o detalhe aparece ao passar o mouse.
  */
@@ -40,7 +43,7 @@ public class TelaGaletario extends TelaBase {
 	private static final Elemento[] ELEMENTOS = { Elemento.FOGO, Elemento.AGUA, Elemento.PLANTA, Elemento.TERRA, Elemento.AR,
 			Elemento.ELETRICO };
 
-	/** Aba lembrada enquanto o jogo está aberto: 0 = Começo, 1 = Espécies, 2 = Galolpeteca. */
+	/** Aba lembrada enquanto o jogo está aberto: 0 = Começo, 1 = Espécies, 2 = Galolpeteca, 3 = Plumas. */
 	private static int abaLembrada = 0;
 	private int aba;
 
@@ -52,7 +55,7 @@ public class TelaGaletario extends TelaBase {
 		this(abaLembrada);
 	}
 
-	/** Abre numa aba específica (0 = Começo, 1 = Espécies, 2 = Galolpeteca). */
+	/** Abre numa aba específica (0 = Começo, 1 = Espécies, 2 = Galolpeteca, 3 = Plumas). */
 	public TelaGaletario(int aba) {
 		super(Component.literal("Galetário"));
 		this.aba = aba;
@@ -108,18 +111,21 @@ public class TelaGaletario extends TelaBase {
 			comecoDireita(g, meio + 8, py + 8, pd - meio - 16, ph - 22, mx, my);
 		} else if (aba == 1)
 			especies(g, pe, meio, pd, py, ph, mx, my);
+		else if (aba == 3)
+			plumas().desenhar(g, vencidos(), pe, meio, pd, py, ph, mx, my);
 		else
 			galolpeteca().desenhar(g, descobertas(), pe, meio, pd, py, ph, mx, my);
-		final int pag = aba == 0 ? 1 : aba == 1 ? 3 : 5;
+		final int pag = aba * 2 + 1;
 		LivroAntigo.numeroPagina(g, font, (pe + meio) / 2, py + ph - 11, String.valueOf(pag));
 		LivroAntigo.numeroPagina(g, font, (meio + pd) / 2, py + ph - 11, String.valueOf(pag + 1));
 
 		// fitas marcadoras (abas) penduradas na faixa de couro do topo
-		final String[] nomes = { "Começo", "Espécies " + descobertas().encontradas() + "/" + total, "Galolpeteca" };
-		final int[] cores = { LivroAntigo.FITA_VERMELHA, LivroAntigo.FITA_VERDE, LivroAntigo.FITA_DOURADA };
+		final String[] nomes = { "Começo", "Espécies " + descobertas().encontradas() + "/" + total, "Galolpeteca",
+				Textos.s("plumas.fita", vencidos().size(), Plumas.MESTRES.size()) };
+		final int[] cores = { LivroAntigo.FITA_VERMELHA, LivroAntigo.FITA_VERDE, LivroAntigo.FITA_DOURADA, 0xFF8A4A1E };
 		int fx = pd - 6;
 		for (int i = nomes.length - 1; i >= 0; i--) {
-			final int fw = font.width(nomes[i]) + 12;
+			final int fw = font.width(nomes[i]) + 8;
 			fx -= fw;
 			final boolean ativa = i == aba, s = mx >= fx && mx < fx + fw && my >= y + 2 && my < y + 22;
 			LivroAntigo.fita(g, font, fx, y + 2, fw, ativa ? 17 : s ? 15 : 13, cores[i], nomes[i], ativa);
@@ -128,15 +134,15 @@ public class TelaGaletario extends TelaBase {
 				aba = k;
 				abaLembrada = k;
 			}));
-			fx -= 4;
+			fx -= 3;
 		}
 		// a fita pequena abre os sons do terreiro
-		fx -= 18;
-		final boolean s = mx >= fx && mx < fx + 18 && my >= y + 2 && my < y + 22;
-		LivroAntigo.fita(g, font, fx, y + 2, 18, s ? 15 : 13, Terreiro.PANO_MARROM, "♪", false);
+		fx -= 16;
+		final boolean s = mx >= fx && mx < fx + 16 && my >= y + 2 && my < y + 22;
+		LivroAntigo.fita(g, font, fx, y + 2, 16, s ? 15 : 13, Terreiro.PANO_MARROM, "♪", false);
 		if (s)
 			g.setTooltipForNextFrame(font, font.split(Textos.t("sons.titulo"), 210), mx, my, Terreiro.DICA);
-		areas.add(new Area(fx, y + 2, 18, 20, () -> {
+		areas.add(new Area(fx, y + 2, 16, 20, () -> {
 			if (minecraft != null)
 				minecraft.setScreen(new TelaSons(this));
 		}));
@@ -471,6 +477,32 @@ public class TelaGaletario extends TelaBase {
 		return galolpeteca;
 	}
 
+	private PaginaPlumas plumas;
+
+	private PaginaPlumas plumas() {
+		if (plumas == null)
+			plumas = new PaginaPlumas(font);
+		return plumas;
+	}
+
+	/** Os Mestres que este jogador já venceu. */
+	private List<String> vencidos() {
+		return minecraft == null || minecraft.player == null ? List.of() : Plumas.de(minecraft.player);
+	}
+
+	/** Para o teste automático: o ponto da tela onde fica a pluma {@code i} e o que a página da direita está mostrando (-1 = nenhuma). */
+	public int[] testePontoDaPluma(int i) {
+		return plumas().ponto(i);
+	}
+
+	public static int testePlumaTocada() {
+		return PaginaPlumas.tocada();
+	}
+
+	public static String testeDizeresDaPluma(String slug, boolean vencido) {
+		return PaginaPlumas.Dizeres.de(slug, vencido).toString();
+	}
+
 	/** Para o teste automático: abre a Galolpeteca na página do golpe. */
 	public void selecionarGolpe(String id) {
 		aba = 2;
@@ -489,6 +521,8 @@ public class TelaGaletario extends TelaBase {
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent evento, boolean duplo) {
+		if (aba == 3 && plumas != null && plumas.clicar(evento.x(), evento.y()))
+			return true;
 		if (aba == 2 && galolpeteca != null)
 			for (Galolpeteca.Area a : galolpeteca.areas)
 				if (evento.x() >= a.x() && evento.x() < a.x() + a.w() && evento.y() >= a.y() && evento.y() < a.y() + a.h()) {

@@ -181,7 +181,9 @@ final class Rinha {
 		final List<EquipeTreinador.Guardado> deFora = EquipeTreinador.de(jogador).equipe().stream()
 				.filter(g -> DadosGaletocraft.get().especie(g.especie()) != null && meus.stream().noneMatch(c -> c.guardado != null && c.guardado.id().equals(g.id()))).toList();
 		// a arena do terreiro (chão de terra, cerca, estandartes dos cantos, arquibancada de feno) e a torcida sentada nela
-		this.arena = new ArenaTerreiro(mundo, posJogador, entMeu.position(), entAdv.position(), desafio != null, deFora.stream().map(Plateia::corpo).toList());
+		this.arena = new ArenaTerreiro(mundo, posJogador, entMeu.position(), entAdv.position());
+		arena.hastear(jogador, entMeu, entAdv, desafio == null ? null : desafio.npc);
+		arena.sentar(desafio != null, deFora.stream().map(Plateia::corpo).toList());
 		final Vec3 meioDaRoda = entMeu.position().lerp(entAdv.position(), 0.5);
 		this.plateiaMinha = new Plateia(mundo, meioDaRoda, arena.assentos(true));
 		this.plateiaAdv = desafio != null ? new Plateia(mundo, meioDaRoda, arena.assentos(false)) : null;
