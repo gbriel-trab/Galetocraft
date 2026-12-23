@@ -49,6 +49,7 @@ Vale para todos os textos de `ferramentas/idiomas/`. O português manda; o ingl�
 | nome de guerra; rival | battle name; rival |
 | pluma; estandarte | plume; banner |
 | poleiro / escada do galinheiro / espantalho / cadeira de macarrão | perch / henhouse ladder / scarecrow / string chair |
+| galo do telhado | weathercock |
 | reduto | home ground |
 | soltar (de volta ao mato) | release |
 | arquibancada; feno | stands; hay |

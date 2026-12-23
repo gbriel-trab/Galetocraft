@@ -20,10 +20,16 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContex
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.impl.client.gametest.context.TestDedicatedServerContextImpl;
 import net.fabricmc.fabric.impl.client.gametest.threading.ThreadingImpl;
+import net.minecraft.client.gui.screens.worldselection.WorldCreationUiState;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.dedicated.DedicatedServer;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
 
-/** GALETO_MODULO=SemBichos,Visitas...: abre um mundo plano e roda as cenas pedidas (br.galetocraft.teste.cena), uma depois da outra. */
+/**
+ * GALETO_MODULO=SemBichos,Visitas...: abre um mundo plano e roda as cenas pedidas (br.galetocraft.teste.cena), uma depois da outra.
+ * GALETO_MUNDO=normal: no lugar do plano, um mundo com biomas e relevo (sempre a mesma semente), para as cenas que pedem isso.
+ */
 @SuppressWarnings("UnstableApiUsage")
 public class ModulosTesteCliente implements FabricClientGameTest {
 	private static final long COMECOU = System.nanoTime();
@@ -38,7 +44,7 @@ public class ModulosTesteCliente implements FabricClientGameTest {
 		TesteLeve.preparar(contexto, 854, 480);
 		final List<String> falhas = new ArrayList<>();
 		if (!pedido.isBlank())
-			try (TestSingleplayerContext mundo = contexto.worldBuilder().create()) {
+			try (TestSingleplayerContext mundo = contexto.worldBuilder().adjustSettings(ModulosTesteCliente::tipoDeMundo).create()) {
 				TesteLeve.esperarMundo(contexto, mundo);
 				rodar(contexto, mundo.getServer(), pedido, falhas);
 			}
@@ -47,6 +53,12 @@ public class ModulosTesteCliente implements FabricClientGameTest {
 		System.out.println("[CENAS] " + (falhas.isEmpty() ? "tudo certo" : falhas.size() + " erros:\n" + String.join("\n", falhas)));
 		if (!falhas.isEmpty())
 			throw new AssertionError(String.join("\n", falhas));
+	}
+
+	private static void tipoDeMundo(WorldCreationUiState criador) {
+		if ("normal".equals(System.getenv("GALETO_MUNDO")))
+			criador.setWorldType(new WorldCreationUiState.WorldTypeEntry(
+					criador.getSettings().worldgenLoadContext().lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.NORMAL)));
 	}
 
 	/**

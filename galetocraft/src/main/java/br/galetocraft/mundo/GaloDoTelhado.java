@@ -94,4 +94,22 @@ public final class GaloDoTelhado {
 			return;
 		}
 	}
+
+	/** Quanto custa uma procura inteira dali, sem picar: milissegundos, pontos olhados, o lote mais demorado e o que achou. */
+	public record Medida(double ms, int pontos, double piorLote, Map<String, BlockPos> achados) {}
+
+	/** Para o teste automático medir. */
+	public static Medida testeMedir(ServerLevel mundo, BlockPos daqui, Set<String> mestres) {
+		final BuscaDeLugares<Holder<Biome>> b = busca(mundo, daqui, mestres);
+		final long comeco = System.nanoTime();
+		long pior = 0;
+		int pontos = 0;
+		while (!b.acabou()) {
+			final long lote = System.nanoTime();
+			for (int i = 0; i < GaloDoTelhadoMemoria.LOTE && !b.acabou(); i++, pontos++)
+				b.andar();
+			pior = Math.max(pior, System.nanoTime() - lote);
+		}
+		return new Medida((System.nanoTime() - comeco) / 1e6, pontos, pior / 1e6, Map.copyOf(b.achados()));
+	}
 }

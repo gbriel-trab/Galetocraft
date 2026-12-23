@@ -36,7 +36,7 @@ public final class GaloDoTelhadoMemoria extends BlockEntity {
 	/** De quanto em quanto tempo ele confere se o Mestre para quem aponta já foi vencido. */
 	private static final int OLHADA = 40;
 	/** Pontos olhados entre uma consulta e outra ao relógio. */
-	private static final int LOTE = 8;
+	static final int LOTE = 8;
 
 	private @Nullable UUID dono;
 	private String nomeDoDono = "";
@@ -198,6 +198,30 @@ public final class GaloDoTelhadoMemoria extends BlockEntity {
 		if (mestre.isEmpty())
 			return Textos.t("galo_do_telhado.nada");
 		return Textos.t(rumo == null ? "galo_do_telhado.aqui" : "galo_do_telhado.aponta", Textos.t("galo_do_telhado.lugar." + mestre));
+	}
+
+	/** O Mestre para cujo lugar ele aponta, ou "". */
+	public String mestre() {
+		return mestre;
+	}
+
+	/** Graus a partir do norte, no sentido do relógio; null = só o vento manda. */
+	public @Nullable Float rumo() {
+		return rumo;
+	}
+
+	public boolean procurando() {
+		return procurando;
+	}
+
+	/** Os lugares já achados (para o teste automático). */
+	public Map<String, BlockPos> testeLugares() {
+		return Map.copyOf(lugares);
+	}
+
+	/** A procura já acabou e está guardada (para o teste automático). */
+	public boolean testeProcurou() {
+		return procurou;
 	}
 
 	// ---------------------------------------------------------------- em quem olha
