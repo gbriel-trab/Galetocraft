@@ -4,7 +4,7 @@
   "plumas.todas": ["As sete plumas! O seu estandarte está completo.", "All seven plumes! Your banner is complete."],
   "plumas.titulo": ["As sete plumas", "The seven plumes"],
   "plumas.regra": ["Vença o treino de um Mestre e a pluma dele ganha cor, para sempre.", "Win a Master's training and their plume gets its color, forever."],
-  "plumas.fumaca": ["Berrante ao longe e fumaça no céu: tem Mestre acampado, por %s dias.", "A horn far away and smoke in the sky: a Master is camping, for %s days."],
+  "plumas.fumaca": ["Berrante e fumaça ao longe: Mestre acampado, por %s dias.", "A horn and smoke far away: a Master is camping, for %s days."],
   "plumas.sem_cor": ["Pluma sem cor", "Unpainted plume"],
   "plumas.quem": ["Quem será?", "Who could it be?"],
   "plumas.procure": ["Procure a fumaça num lugar assim.", "Look for smoke in a place like this."],

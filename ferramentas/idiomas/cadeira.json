@@ -3,12 +3,12 @@
   "cadeira.ganhou.como": ["Ponha na frente de casa, ao ar livre: ao pôr do sol tem visita.", "Put it in front of your house, under the open sky: at sunset you'll have company."],
   "cadeira.no_lugar": ["Lugar bom! Ao pôr do sol, %s vem sentar aqui.", "Great spot! At sunset, %s will come and sit here."],
   "cadeira.coberta": ["Tem teto em cima: %s só senta ao ar livre.", "There's a roof over it: %s only sits under the open sky."],
-  "cadeira.sem_pluma": ["%s só visita quem já ganhou dele numa Rinha.", "%s only visits those who already won a Rinha against them."],
+  "cadeira.sem_pluma": ["%s só visita quem já venceu no acampamento.", "%s only visits those who already won at the camp."],
   "cadeira.ocupada": ["Já tem gente nessa cadeira.", "That chair is taken."],
   "cadeira.e_dele": ["%s está vindo sentar aqui.", "%s is on the way to sit here."],
   "cadeira.levante": ["Levante um pouquinho: %s quer a cadeira!", "Up you get: %s wants that chair!"],
   "cadeira.chegou": ["Fumaça e berrante baixinho: %s chegou para a revanche!", "Smoke and a soft horn: %s is here for a rematch!"],
-  "cadeira.nao_venceu": ["%s só dá revanche a quem já ganhou dele no acampamento.", "%s only gives rematches to those who already won at the camp."],
+  "cadeira.nao_venceu": ["%s só dá revanche a quem já venceu no acampamento.", "%s only gives rematches to those who already won at the camp."],
   "cadeira.amanheceu": ["A noite acabou. Fica para a próxima!", "The night is over. Next time!"],
   "cadeira.sem_espaco": ["Falta espaço para a Rinha: deixe um terreiro livre na frente da cadeira.", "No room for a Rinha: leave an open yard in front of the chair."],
 
@@ -30,7 +30,7 @@
   "cadeira.tela.vale": ["A vitória vale XP e Têmpera, uma vez por noite.", "A win gives XP and Grit, once per night."],
   "cadeira.tela.galeto": ["%1$s %2$s · Nv %3$s", "%1$s %2$s · Lv. %3$s"],
   "cadeira.barra.caipira": ["Não entra: é %s, e hoje só luta Caipira.", "Can't enter: it's %s, and tonight is Free-Range only."],
-  "cadeira.barra.elemento": ["Não entra: hoje só luta galeto de %s.", "Can't enter: only %s galetos fight tonight."],
+  "cadeira.barra.elemento": ["Não entra: hoje só luta galeto do elemento %s.", "Can't enter: only %s galetos fight tonight."],
   "cadeira.barra.cheio": ["Já tem %s escolhidos. Clique num deles para tirar.", "%s already picked. Click one to take it out."],
 
   "cadeira.fala.chegou.1": ["Boa noite! Vim buscar minha revanche.", "Good evening! I came for my rematch."],

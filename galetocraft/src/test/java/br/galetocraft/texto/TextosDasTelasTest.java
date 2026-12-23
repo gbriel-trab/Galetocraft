@@ -127,4 +127,56 @@ class TextosDasTelasTest {
 		assertEquals("7,5 kg", taturico.peso(Lingua.PT));
 		assertEquals("7.5 kg", taturico.peso(Lingua.EN));
 	}
+
+	/** Largura na fonte do jogo: quase toda letra anda 6 pixels; as finas estão aqui. */
+	private static int largura(String palavra) {
+		return palavra.chars().map(c -> "!',.:;i|".indexOf(c) >= 0 ? 2 : "`lìí".indexOf(c) >= 0 ? 3 : "\"()*I[]t{}ÍÎÏîï".indexOf(c) >= 0 ? 4 : "<>fk".indexOf(c) >= 0 ? 5 : 6).sum();
+	}
+
+	/** Largura do texto na página da direita do livro (LivroAntigo.desenhar: 380 de livro, 7 de borda e 8 de margem de cada lado). */
+	private static final int PAGINA_DO_LIVRO = 380 / 2 - 7 - 16;
+
+	private static int linhas(String texto, int caixa) {
+		int n = 1, x = 0;
+		for (String p : texto.split(" ")) {
+			final int l = largura(p);
+			if (x > 0 && x + 4 + l > caixa) {
+				n++;
+				x = 0;
+			}
+			x += (x > 0 ? 4 : 0) + l;
+		}
+		return n;
+	}
+
+	/** Página das plumas: embaixo da gravura cabem duas linhas; a terceira cairia em cima do número da página. */
+	@Test
+	void osTextosDebaixoDaGravuraDasPlumasCabemEmDuasLinhas() {
+		for (Lingua l : Lingua.values())
+			for (String chave : List.of("plumas.fumaca", "plumas.procure", "plumas.volta")) {
+				final String texto = Textos.em(l, chave, 3);
+				assertTrue(linhas(texto, PAGINA_DO_LIVRO) <= 2, l + ": " + texto);
+			}
+	}
+
+	/** Mestra Maré, Verdejar e Ventania também dão revanche: o aviso da cadeira não pode chamar o Mestre de "ele". */
+	@Test
+	void osAvisosDaCadeiraServemParaMestreEMestra() {
+		for (String chave : List.of("cadeira.sem_pluma", "cadeira.nao_venceu", "cadeira.chegou")) {
+			final String texto = Textos.em(Lingua.PT, chave, "Mestra Maré");
+			assertTrue(!Pattern.compile("\\b(?:d?ele|nele|o Mestre)\\b").matcher(texto).find(), texto);
+		}
+	}
+
+	/** O livro do Minecraft quebra a linha em 114 pixels: verso mais comprido parte no meio e estraga a estrofe do cordel. */
+	@Test
+	void cadaVersoDoCordelCabeNumaLinhaDoLivro() {
+		for (Lingua l : Lingua.values())
+			l.textos().forEach((chave, texto) -> {
+				if (chave.matches(".*noite\\.cordel\\.(?:abertura|meio|luta|fim)\\..*"))
+					for (String verso : texto.split("\n"))
+						if (!verso.contains("%"))
+							assertEquals(1, linhas(verso, 114), l + ", " + chave + ": " + verso);
+			});
+	}
 }

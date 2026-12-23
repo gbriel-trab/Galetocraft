@@ -10,7 +10,7 @@
   "compadres.nada": ["Nada de novo para ensinar", "Nothing new to teach"],
   "compadres.esquece": ["%s esquece %s", "%s forgets %s"],
   "compadres.esquece.dica": ["Cada galeto guarda um golpe de compadre só. O novo entra no lugar deste.", "A galeto keeps just one compadre move. The new one replaces this one."],
-  "compadres.fora.dica": ["O golpe original da espécie (★) e o que outro compadre ensinou não passam adiante.", "Signature moves (★) and moves learned from another compadre can't be passed on."],
+  "compadres.fora.dica": ["Golpe forte, golpe original da espécie (★) e o que outro compadre ensinou não passam adiante.", "Strong moves, signature moves (★) and moves learned from another compadre can't be passed on."],
   "compadres.aprendeu": ["%s aprendeu", "%s learned"],
   "compadres.sozinho": ["Chame outro galeto para o Bando: espiga se divide a dois.", "Bring another galeto into the Flock: it takes two to share."],
   "compadres.quem_ensinou": ["Quem ensinou: %s", "Taught by: %s"],
@@ -55,7 +55,7 @@
 
   "troca.titulo": ["Troca no fio do bigode", "Handshake Trade"],
   "troca.ofereceu": ["Você chamou %s para trocar galetos", "You offered %s a galeto trade"],
-  "troca.convite": ["%s quer trocar um galeto. Agache e clique nele de mão vazia", "%s wants to trade a galeto. Sneak and right-click them with an empty hand"],
+  "troca.convite": ["%s quer trocar um galeto. Agache e clique de volta, de mão vazia", "%s wants to trade. Sneak and right-click them empty-handed"],
   "troca.agora_nao": ["%s não pode trocar agora", "%s can't trade right now"],
   "troca.mudou": ["%s mudou a oferta", "%s changed the offer"],
   "troca.desistiu": ["%s desistiu da troca", "%s called off the trade"],
