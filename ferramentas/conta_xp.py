@@ -30,6 +30,9 @@ TOTAL = {n["nivel"]: n["xp_total"] for n in PROGRESSAO["niveis"]}
 ESPECIES = json.loads((DADOS / "especies.json").read_text(encoding="utf-8"))["especies"]
 NOME = {"Comum": "Caipira", "Raro": "Raçudo", "Épico": "Campeão", "Mítico": "Encantado", "Lendário": "Lenda"}
 VAGAS_BANDO, NA_RINHA = 5, 3
+# Cartela do terreiro: quem joga prestando atenção fecha uma a cada 2 lutas; sem olhar para ela, a cada 3. Estimativa, com as
+# chances de cada meta chutadas: o jogo não conta isso. A tabela usa o caso mais lento.
+LUTAS_POR_CARTELA = 3
 
 
 def vitoria(nivel_indomado, maior, fator=1.0):
@@ -71,6 +74,15 @@ def quantos(de, ate, *fracoes, acima=100):
     xp, n = TOTAL[de], 0
     while xp < TOTAL[ate]:
         xp += media(nivel(xp), *fracoes, acima=acima)
+        n += 1
+    return n
+
+
+def com_cartela(de, ate):
+    """No mato, vencendo quem vier e fechando uma cartela a cada LUTAS_POR_CARTELA: ela paga a vitória contra um Caipira do nível do mais forte."""
+    xp, n = TOTAL[de], 0
+    while xp < TOTAL[ate]:
+        xp += media(nivel(xp), 1.0) + vitoria(nivel(xp), nivel(xp)) / LUTAS_POR_CARTELA
         n += 1
     return n
 
@@ -179,16 +191,19 @@ def secao():
         f"### O mato para no {TETO}",
         "",
         f"O nível do mato não acompanha mais o Bando: é sorteado, e o alto é raro. Quem está começando sobe depressa se vencer alguém bem mais forte; "
-        f"quem passa do {TETO} quase não ganha nada no mato, porque a vitória contra alguém muito mais fraco vale pouco (no mínimo um quarto).",
+        f"para quem passa do {TETO}, a vitória no mato vale pouco (contra alguém muito mais fraco, no mínimo um quarto), e o que mais pesa ali é a cartela do terreiro.",
         "",
-        "| Do nível | No mato, vencendo quem vier | No mato, só contra quem está até 5 níveis acima | Contra alguém sempre do seu nível |",
-        "|---|--:|--:|--:|",
-        *(f"| {de} ao {ate} | {num(quantos(de, ate, 1.0))} | {num(quantos(de, ate, 1.0, acima=5))} | {num(contra_iguais(de, ate))} |"
+        f"A cartela paga a cada um do Bando a vitória contra um Caipira do nível do mais forte. A terceira coluna supõe uma cartela a cada {LUTAS_POR_CARTELA} lutas: é uma "
+        "estimativa de quem joga sem olhar para ela (de olho nela, é uma a cada 2). As outras colunas, e as tabelas de cima, não contam a cartela.",
+        "",
+        "| Do nível | No mato, vencendo quem vier | No mato, só contra quem está até 5 níveis acima | No mato, vencendo quem vier, com a cartela | Contra alguém sempre do seu nível |",
+        "|---|--:|--:|--:|--:|",
+        *(f"| {de} ao {ate} | {num(quantos(de, ate, 1.0))} | {num(quantos(de, ate, 1.0, acima=5))} | {num(com_cartela(de, ate))} | {num(contra_iguais(de, ate))} |"
           for de, ate in [(5, 10), *((n, n + 10) for n in range(10, 100, 10)), (5, 50), (50, 100)]),
         "",
         f"A última coluna é a dos adversários que acompanham o jogador: o Mestre (no nível do mais forte do Bando), a cadeira de macarrão (uma vez por noite, "
         f"cada Mestre), o galista (na média dos três primeiros), o espantalho de um amigo (o trio dele, uma vez por dia) e metade da vitória do amigo a que se assiste. "
-        f"Do {TETO} em diante, é deles que vem quase toda a XP. A exceção do mato é a Lenda, sempre no {MATO['lenda']}: vencê-la vale {num(vitoria(MATO['lenda'], TETO, RARIDADE['Lendário']))} "
+        f"Do {TETO} em diante, são eles que fazem subir mais depressa. A exceção do mato é a Lenda, sempre no {MATO['lenda']}: vencê-la vale {num(vitoria(MATO['lenda'], TETO, RARIDADE['Lendário']))} "
         f"de XP para quem está no {TETO}, contra {num(vitoria(TETO, TETO))} de um Caipira do {TETO}.",
         "",
         "### Decisão: ficam os valores do cartão",

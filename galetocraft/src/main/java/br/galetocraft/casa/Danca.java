@@ -174,11 +174,11 @@ final class Danca implements Folia {
 				if (falta < 0.2) {
 					c.getNavigation().stop();
 					d.passo = Passo.PRONTO;
-				} else if (falta < 1.6) {
-					c.getNavigation().stop();
+				} else if (falta < 1.6 && c.getNavigation().isDone()) { // só o finzinho vai em linha reta: antes disso a caixa pode estar no meio
 					c.getMoveControl().setWantedPosition(d.lugar.x, d.lugar.y, d.lugar.z, c.modPasseio());
 				} else if (c.getNavigation().isDone() && t % 10 == 0)
-					c.getNavigation().moveTo(d.lugar.x, d.lugar.y, d.lugar.z, c.modPasseio());
+					// a música chamou: vai correndo (no passeio, os mais lentos levariam meia música), e só o fim é andando
+					c.getNavigation().moveTo(d.lugar.x, d.lugar.y, d.lugar.z, GaloEntity.MOD_PERSEGUIR);
 			}
 			case PRONTO -> {
 				PoleiroVida.virar(c, d.giro);
@@ -295,7 +295,7 @@ final class Danca implements Folia {
 		// perto da caixa, puxando para o lado do poleiro
 		meios.sort(Comparator.comparingDouble(m -> m.distanceTo(musica) + m.subtract(poleiro).horizontalDistance() * 0.4));
 		int semCaminho = 0;
-		for (double aperto : new double[] { 0.8, 0.5 })
+		for (double aperto : new double[] { 1, 0.75, 0.5 })
 			for (Vec3 meio : meios)
 				for (int g = 0; g < 180; g += 45) {
 					final double rad = Math.toRadians(g);
