@@ -84,7 +84,7 @@ public final class NarracaoCena implements CenaNoJogo {
 		palco.comando("tp @p 0 -60 -4 0 10");
 		palco.esperar(5);
 		palco.fazerNoServidor(p -> GerenciadorRinhas.iniciar(p, new Desafio(Desafio.Tipo.GALISTA, "Mestre Braseiro", "Braseiro",
-				List.of(Palco.galeto("taturico:50", p.getRandom()))).em(p.position().add(0, 0, 8)), null));
+				List.of(Palco.galeto("cocorrego:50", p.getRandom()))).em(p.position().add(0, 0, 8)), null));
 		if (!abriu("contra o Mestre"))
 			return;
 
@@ -102,7 +102,7 @@ public final class NarracaoCena implements CenaNoJogo {
 			((TelaRinha) mc.screen).destacarGolpe(-1);
 			((TelaRinha) mc.screen).abrirMenu("principal");
 		});
-		usar(1, frase("Taturico de Braseiro ficou com o Eco Submerso!", "Braseiro's Taturico was marked with the Sunken Echo!"), "9_eco_submerso");
+		usar(1, frase("Cocórrego de Braseiro ficou com o Eco Submerso!", "Braseiro's Cocórrego was marked with the Sunken Echo!"), "9_eco_submerso");
 		palco.conferir(lido.contains(frase("♪ Dó! Partitura: Dó", "♪ Do! Score: Do")), "a nota da Sirenocó");
 		efeito("meu", frase("Partitura: Dó", "Score: Do"));
 		efeito("adv", frase("Eco Submerso · ", "Sunken Echo · "));

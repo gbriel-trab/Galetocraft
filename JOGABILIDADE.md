@@ -24,7 +24,7 @@ O banco de design continua com os nomes técnicos. No jogo, o jogador vê estes 
 |---|---|---|
 | 1. Base de dados | 24 espécies, matriz elemental com tipagem dupla e Nexo, curva de nível 1–100, XP T(N), 720 golpes e fórmulas de dano e captura. Cada galo nasce com nível, sexo e Sangue, que ficam salvos no mundo. | **Feita e testada no jogo (21/11).** Testes de unidade com `gradlew test`. |
 | 2. Surgimento natural | Cada espécie aparece no habitat que combina com o que ela é, sem tabela de elemento por bioma (pedido do dono em 21/11). O habitat leva em conta horário, céu aberto, água por perto, raridade e distância de outro igual. Os dados estão em `galetocraft_dados/habitats.json` (proposta, ajustável). **Desde 23/12 eles chegam de visita** (ver "Visitas", abaixo), não pela lista de animais do bioma. | **Feita e testada no jogo (21/11; visitas em 23/12).** Testes automáticos: `GALETO_MODULO=Visitas gradlew runClientGameTest` e `GALETO_JOGABILIDADE=1 gradlew runClientGameTest`. |
-| 3. Pena de Captura | Clique direito com a pena, de perto ou mirando de até 12 blocos, sem arremesso e com linha de visão livre. Chance P = 100·força/(força + D). Na falha, o galeto não reage e pode receber nova tentativa na hora (sem espera, decisão do dono em 21/11). A pena sobe do nível 1 ao 5 com XP, e o Lenda exige a pena 5. No sucesso aparece o Feixe do Rubi, e o galeto vai para o bando (5 vagas) ou para as plantel (sem limite). `/galetos` mostra o bando. Visual oficial (21/11): uma textura por nível (branca, amarela, verde, azul e roxa com laço), da ficha `modelos/referencias_jogo/pena_captura_niveis.png`, geradas por `ferramentas/gerar_pena_captura.py`; a troca é automática pela propriedade `galetocraft:nivel_pena`. | **Feita e testada no jogo (21/11).** |
+| 3. Pena de Captura | Clique direito com a pena, de perto ou mirando de até 12 blocos, sem arremesso e com linha de visão livre. Chance P = 100·força/(força + D). Na falha, o galeto não reage e pode receber nova tentativa na hora (sem espera, decisão do dono em 21/11). A pena sobe do nível 1 ao 5 com XP, e o Lenda exige a pena 5. No sucesso aparece o Feixe do Rubi, e o galeto vai para o Bando (5 vagas) ou para o Plantel (sem limite). `/galetos` mostra o bando. Visual oficial (21/11): uma textura por nível (branca, amarela, verde, azul e roxa com laço), da ficha `modelos/referencias_jogo/pena_captura_niveis.png`, geradas por `ferramentas/gerar_pena_captura.py`; a troca é automática pela propriedade `galetocraft:nivel_pena`. | **Feita e testada no jogo (21/11).** |
 | 4a. Bando e Plantel | Tecla **G** abre o Bando no terreiro: tábua, faixa de pano e um cartão de pergaminho por galeto (modelo 3D, elementos, nível, XP e a placa **Golpes**). Clicar abre a ficha do galeto (livro antigo). A placa **Plantel** organiza quem anda no bando e quem fica guardado: trocar, levar, guardar e pôr na frente (quem entra primeiro na Rinha), conferido no servidor. | **Feita e testada no jogo (21/11).** |
 | 4b. Galetário | Livro antigo (tecla **H**). **Começo**: roda dos elementos e a lição "em desvantagem, troque!". **Espécies**: por descoberta (desconhecida, encontrada, capturada); a página da espécie mostra ficha, modelo que gira e golpes por nível e com Mestre ("????" até descobrir). **Galolpeteca**: os 169 golpes, filtro por elemento e quem aprende. | **Feita e testada no jogo (21/11).** Faltam Galeria e Linhagem. |
 | 4c. Golpes da Rinha | Tela de golpes (livro): Concentração fixa + 4 escolhidos entre os aprendidos (nível e Mestre). Golpe assinatura só de Mítico para cima; Épico só 1; Comum e Raro compartilham por elemento (banco rev. 3). | **Feita e testada no jogo (21/11).** |
@@ -102,17 +102,52 @@ O guia completo, com regras, passivas e os 278 golpes, está em [COMBATE.md](COM
 - **Renacocó:** o Bico Luminar passou do nível 5 para o 21 e a passiva virou 3 chamas por Rinha.
 - **Ficou para depois, porque depende de escolha do dono:** Rinha entre jogadores e itens segurados.
 
-## O que falta (29/11)
+## Ideias aprovadas no jogo (23/12)
+
+O dono aprovou 27 ideias do estudo de comentários de jogadores. O [ESTUDO.md](estudos/feedback_jogadores/ESTUDO.md) conta como cada uma ficou; aqui está onde cada uma mora, para ajustar depois.
+
+- **Números:** os arquivos `.json` ficam em `galetocraft/src/main/resources/galetocraft_dados/` e podem ser mudados à mão.
+- **Textos:** ficam em `ferramentas/idiomas/`, português e inglês na mesma linha.
+- **Teste no Minecraft:** `GALETO_MODULO=<cena> gradlew runClientGameTest` (várias cenas: separe com vírgula; em inglês, some `GALETO_LINGUA=en_us`).
+
+| Ideia | Código | Números e textos | Cena |
+|---|---|---|---|
+| Visitas dos galetos | `spawn/Visitas`, `spawn/Encontros` | `habitats.json`; regra `galetocraft:visitas_por_jogador` | Visitas |
+| Canto do galeto raro | `mundo/CantoRaro`, `mundo/PenaDourada` | melodias no próprio `CantoRaro` | Canto |
+| Vozes | `entidade/Vozes` | `idiomas/base.json` (tela de sons) | Visitas |
+| Só galetos no mundo | `mundo/SemBichos`, pacote de dados `so_galetos` | — | SemBichos |
+| Sacode a poeira | `rinha/CenaFinal`; clipe de levantar em `<id>_vida.animation.json` | — | CenaFinal, Levantar |
+| XP do Bando e da captura | `rinha/XpBando` | `xp_bando.json` | Xp |
+| Rival de topete | `rival/Rivais` | `rival.json` | Rival, RivalPoses |
+| Nome de guerra | `captura/NomeDeGuerra`, `rinha/Facanha` | `facanhas.json`, `idiomas/apelidos.json`; regra `galetocraft:so_nomes_prontos` | Nome, NomeRetratos |
+| Plumas dos Mestres | `mestre/Plumas`, `mestre/LequeDePlumas` | `idiomas/plumas.json` | Plumas |
+| Fogueira do Mestre | `mestre/Acampamento` | `acampamento.json` | Fogueira |
+| Galista de passagem | `galista/` | `galistas.json`, `idiomas/galista.json` | Galista |
+| Caderneta do galista | progressos em `data/galetocraft/advancement/caderneta` | `ferramentas/gerar_caderneta.py`, `idiomas/caderneta.json` | Caderneta |
+| A Pena que volta | `jogador/PenaDoJogador`, `jogador/PenaQueVolta` | — | Pena |
+| Plantel arrumado | `captura/FiltroPlantel`, `captura/BandosProntos` | — | Plantel, Sincronia |
+| Português e inglês | `texto/Textos` | `ferramentas/idiomas/*.json` e `GLOSSARIO.md`; depois de mudar, `ferramentas/idiomas.py` | TelasLingua, Narracao |
+
+**Sem os bichos do Minecraft** (pedido do dono: "deixe só os galetos"), estas coisas do jogo original deixam de existir:
+
+- lã, couro, carne, ovos, penas e flechas de esqueleto, varas de blaze e pérolas do Fim. A cama passa a ser feita com 3 fardos de feno em cima de 3 tábuas;
+- aldeões e trocas: as vilas ficam vazias;
+- o dragão: o portal de volta do Fim abre sozinho;
+- 82 metas do Minecraft que pediam bichos ficam escondidas na tela Progressos;
+- colmeias e câmaras de provas não soltam nada. Na cidade antiga a tela ainda escurece, mas o Guardião não vem.
+
+Em mundos antigos, os bichos somem ao carregar. Os que tinham nome ou dono ficam copiados num arquivo na pasta do mundo. As galinhas da torcida são do próprio mod e continuam.
+
+## O que falta
 
 - **Rinha:** desde o grande balanceamento (29/11, seção própria abaixo) todo golpe dos 5 galetos do jogo funciona por inteiro. Faltam a Rinha entre jogadores e o peso na Rinha (nenhum golpe do jogo depende mais dele).
 - **Galetário:** faltam as abas Galeria e Linhagem.
-- **Pena de Captura:** só é entregue uma vez, na primeira entrada no mundo; não há receita nem outro jeito de conseguir.
 - **Galeto capturado:** não dá para soltá-lo no mundo para andar junto do jogador.
 - **Servidores:** modo Simples/Completo e configuração de servidor.
 - **Mestres:** estruturas (Altar de Cinzas etc.), aparência própria e frequência de surgimento.
 - **Fase 6:** reprodução e ninhos, Herança de Bico, itens segurados, climas e santuários, Rinha entre jogadores.
 - **Espécies:** as 24 estão no jogo; ver acima o que ainda é provisório nas #019 a #024.
-- **Sugestões em espera (22/12):** 32 ideias, 4 decisões e uma gaveta de 20, tiradas de comentários de jogadores, em `estudos/feedback_jogadores/ESTUDO.md`. Nenhuma entra antes da resposta do dono.
+- **Ideias na gaveta (23/12):** 14 ideias que o dono quer ver desenvolvidas viraram cartões completos em `estudos/feedback_jogadores/ESTUDO.md`. Nenhuma entra antes da aprovação do dono.
 
 ## Escolhas provisórias da Fase 1 (o banco não fecha estes pontos)
 
@@ -134,7 +169,7 @@ O guia completo, com regras, passivas e os 278 golpes, está em [COMBATE.md](COM
   - Cocórion (23/11): colinas varridas pelo vento e picos de pedra, a céu aberto.
   - Cocórak (29/11): deserto, a céu aberto ("o Colosso das Dunas" da ficha). Ficou sem habitat de 22/11 a 29/11 e por isso não surgia sozinho.
   - Todos são Encantados: aparecem sozinhos, valem peso 1 × 35% no sorteio de 10 das visitas (3 a 4 em cada 100) e não surgem a menos de 128 blocos de outro da mesma espécie.
-- **Como o jogador ganha a Pena:** o banco não diz. Por enquanto ela é entregue uma vez, na primeira entrada no mundo. Também está na aba de ferramentas do criativo.
+- **Como o jogador ganha a Pena:** o banco não diz. Ela é entregue na primeira entrada no mundo e, se for perdida, o primeiro galeto do Bando deixa outra no chão quando o jogador acorda (23/12). Também está na aba de ferramentas do criativo.
 - **Avisos na tela:** a falha mostra uma mensagem para o jogador (o galeto em si não reage, como manda a regra). Também há avisos para alcance e Lenda.
 - **Sem espera após falha:** o dono retirou a espera da v1259 em 21/11. Vale a v1241: dá para tentar de novo na hora.
 - **Galeto capturado:** ele sai do mundo e fica guardado no jogador. Ainda não dá para soltá-lo nem chamá-lo de volta; isso entra com o Galetário e a Rinha.
@@ -526,7 +561,7 @@ O pedido foi: indomados sem lutas chatas, duelos ofensivos rápidos, Mira funcio
 - **Vigor** = (1,1 × ficha + 20) × fator(L) + 10. Pirococó: 42 no nível 1 e 129 no 50.
 - **Sem amortecimento e sem "Firmeza":** os golpes valem por inteiro. A Firmeza (aguentar com 1 de Vigor) foi testada e **retirada a pedido do dono** em 21/11.
 - **Chamusca:** cerca de 8% (1/12) do Vigor por rodada, mais −20% nos ataques.
-- **Tontura:** 30% de chance de se atrapalhar. O golpe falha e, se for ofensivo, o usuário leva 50% do dano.
+- **Tontura:** 30% de chance de se atrapalhar (hoje 25%, ver COMBATE.md). O golpe falha e, se for ofensivo, o usuário leva 50% do dano.
 - **Choque** (Paralisia no banco): 20% de chance de perder a vez, sem gastar fôlego. Na captura vale S = 1,25.
 - **Ritmo:** 14 ticks por mensagem, e **clicar acelera** o turno ("▶▶ clique para acelerar").
 
