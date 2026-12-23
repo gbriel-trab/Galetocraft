@@ -73,6 +73,7 @@ public class GaletocraftClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(RedeRinha.Estado.TIPO, (pacote, ctx) -> {
 			final JsonObject estado = JsonParser.parseString(pacote.json()).getAsJsonObject();
 			final var mc = ctx.client();
+			br.galetocraft.client.banda.Bandinha.ouvir(estado);
 			if (!estado.get("aberta").getAsBoolean()) {
 				if (mc.screen instanceof TelaRinha)
 					mc.setScreen(null);
@@ -153,6 +154,9 @@ public class GaletocraftClient implements ClientModInitializer {
 		br.galetocraft.client.desafio.Desafios.registrar();
 
 		// ---- festa: estreia, bandinha e arquibancada ----
+		br.galetocraft.client.banda.Bandinha.registrar();
+		br.galetocraft.client.tela.TelaConvite.registrar();
+		br.galetocraft.client.tela.VistaDoFeno.registrar();
 
 		// ---- laços: compadres, de volta ao mato e troca ----
 		br.galetocraft.client.lacos.LacosCliente.registrar();

@@ -98,6 +98,39 @@ final class Plateia {
 		return (float) (Math.toDegrees(Math.atan2(centro.z - lugar.z, centro.x - lugar.x)) - 90.0);
 	}
 
+	/** É uma das galinhas ou um dos galetos que assistem aqui? */
+	boolean tem(net.minecraft.world.entity.Entity e) {
+		return galinhas.contains(e) || bando.contains(e);
+	}
+
+	/**
+	 * Um amigo quer sentar: devolve o lugar mais perto de {@code perto} entre estes, com a galinha que estava ali saindo da
+	 * frente, ou null se não há nenhum.
+	 */
+	Vec3 ceder(Vec3 perto, List<Vec3> servem) {
+		final Vec3 v = lugares.stream().filter(servem::contains).min(java.util.Comparator.comparingDouble(l -> l.distanceToSqr(perto))).orElse(null);
+		if (v == null)
+			return null;
+		final int i = lugares.indexOf(v);
+		lugares.remove(i);
+		if (i < galinhas.size())
+			dispensar(galinhas.remove(i));
+		return v;
+	}
+
+	/** O amigo levantou: o lugar volta a servir para as galinhas que ainda vão chegar. */
+	void devolver(Vec3 lugar) {
+		lugares.add(lugar);
+	}
+
+	private void dispensar(Mob g) {
+		ATIVAS.remove(g.getUUID());
+		if (g.isAlive()) {
+			mundo.sendParticles(ParticleTypes.POOF, g.getX(), g.getY() + 0.3, g.getZ(), 4, 0.2, 0.1, 0.2, 0.01);
+			g.discard();
+		}
+	}
+
 	/** Quantas galinhas para este valor da torcida, nestes lugares (metade com ela vazia, todos com ela cheia). */
 	static int quantas(int valor, int lugares) {
 		final double f = Math.max(0, Math.min(Torcida.PONTA, valor)) / (double) Torcida.PONTA;
@@ -183,8 +216,13 @@ final class Plateia {
 		}
 	}
 
+	/** Os amigos que vieram sentar deste lado (null na torcida do adversário). Vai com ela para a cena do fim. */
+	Arquibancada arquibancada;
+
 	/** A cada tick do servidor: termina o pulo e mantém a festa. */
 	void tick() {
+		if (arquibancada != null)
+			arquibancada.tick();
 		if (pulo > 0 && --pulo == 0) {
 			for (int i = 0; i < galinhas.size(); i++)
 				galinhas.get(i).setPos(lugares.get(i));
@@ -208,13 +246,9 @@ final class Plateia {
 	void remover() {
 		fechada = true;
 		emFesta = false;
-		for (Mob g : galinhas) {
-			ATIVAS.remove(g.getUUID());
-			if (g.isAlive()) {
-				mundo.sendParticles(ParticleTypes.POOF, g.getX(), g.getY() + 0.3, g.getZ(), 4, 0.2, 0.1, 0.2, 0.01);
-				g.discard();
-			}
-		}
+		if (arquibancada != null)
+			arquibancada.remover();
+		galinhas.forEach(this::dispensar);
 		galinhas.clear();
 		for (GaloEntity g : bando)
 			if (g.isAlive()) {

@@ -309,7 +309,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	/** Cópias não somem por estarem longe do jogador: quem as criou é que as apaga. */
 	@Override
 	public boolean requiresCustomPersistence() {
-		return papel().copia() || papel() == Papel.REDUTO || super.requiresCustomPersistence();
+		return papel().copia() || papel() == Papel.REDUTO || papel() == Papel.ESTREIA || super.requiresCustomPersistence();
 	}
 
 	/**
@@ -351,6 +351,17 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		this.ambientSoundTime = -getAmbientSoundInterval();
 	}
 
+	/** Já andou o que tinha de andar e sossegou? */
+	public boolean chegou() {
+		return this.chegada == null;
+	}
+
+	/** Para onde está, já chegado. */
+	public void sossegar() {
+		this.chegada = null;
+		getNavigation().stop();
+	}
+
 	/** Troca o indivíduo de um galeto do mato (o da estreia, o do reduto, o solto pelo jogador). */
 	public void definirIndividuo(Individuo ind) {
 		this.individuo = ind;
@@ -363,7 +374,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 
 	@Override
 	public boolean shouldBeSaved() {
-		return selvagem() && super.shouldBeSaved();
+		return selvagem() && papel() != Papel.ESTREIA && super.shouldBeSaved();
 	}
 
 	@Override

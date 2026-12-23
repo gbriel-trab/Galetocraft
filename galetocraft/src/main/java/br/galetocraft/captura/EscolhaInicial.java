@@ -94,6 +94,7 @@ public final class EscolhaInicial {
 		final Individuo ind = Individuo.novo(esp, jogador.getRandom(), NIVEL_INICIAL);
 		EquipeTreinador.gravar(jogador, eq.comInicial(new EquipeTreinador.Guardado(UUID.randomUUID(), esp.id(), ind, Memoria.deHoje(jogador))));
 		Descobertas.capturar(jogador, esp, ind);
+		br.galetocraft.estreia.Estreia.comecar(jogador);
 		jogador.level().playSound(null, jogador.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.8f, 1.3f);
 		jogador.displayClientMessage(Textos.t("inicial.chegou", esp.nome(), ind.sexo().simbolo).withStyle(ChatFormatting.GOLD)
 				.append(" ").append(Textos.t("inicial.teclas").withStyle(ChatFormatting.YELLOW)), false);

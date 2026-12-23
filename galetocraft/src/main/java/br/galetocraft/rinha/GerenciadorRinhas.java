@@ -12,6 +12,9 @@ import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.entidade.GaloEntity;
+import br.galetocraft.entidade.Papel;
+import br.galetocraft.estreia.Elenco;
+import br.galetocraft.estreia.Estreia;
 import br.galetocraft.rival.Rivais;
 import br.galetocraft.texto.Textos;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -54,6 +57,7 @@ public final class GerenciadorRinhas {
 
 	public static void registrar() {
 		RedeRinha.registrar();
+		Arquibancada.registrar();
 		ServerPlayNetworking.registerGlobalReceiver(RedeRinha.Lancar.TIPO, (p, ctx) -> lancar(ctx.player()));
 		ServerPlayNetworking.registerGlobalReceiver(RedeRinha.Acao.TIPO, (p, ctx) -> {
 			final Rinha r = RINHAS.get(ctx.player().getUUID());
@@ -108,6 +112,14 @@ public final class GerenciadorRinhas {
 		final Rinha r = RINHAS.get(p.getUUID());
 		return r == null || r.entMeu == null || r.entAdv == null ? null
 				: new EmCampo(r.entMeu, r.entAdv, r.meu().guardado == null ? null : r.meu().guardado.id());
+	}
+
+	/** A arquibancada da Rinha em andamento de que esta entidade faz parte, ou null. */
+	static Arquibancada arquibancadaDe(Entity e) {
+		for (Rinha r : RINHAS.values())
+			if (r.mundo == e.level() && r.plateiaMinha.arquibancada.tem(e) || r.plateiaAdv != null && r.plateiaAdv.tem(e))
+				return r.plateiaMinha.arquibancada;
+		return null;
 	}
 
 	static void remover(ServerPlayer p) {
@@ -166,28 +178,59 @@ public final class GerenciadorRinhas {
 			aviso(jogador, "rinha.aviso.mire");
 			return;
 		}
-		if (Rivais.barrarRinha(jogador, alvo))
+		if (Rivais.barrarRinha(jogador, alvo) || Estreia.lancarContra(jogador, alvo))
 			return;
+		desafiar(jogador, alvo);
+	}
+
+	/**
+	 * A Rinha da estreia (ideia 1), contra o mais atrevido dos três Caipiras. Os outros assistem de dentro da cerca, na beira
+	 * da roda. Devolve false se não deu para começar.
+	 */
+	public static boolean estrear(ServerPlayer jogador, GaloEntity atrevido, List<GaloEntity> outros) {
+		if (emRinha(jogador) || !desafiar(jogador, atrevido))
+			return false;
+		final ArenaTerreiro arena = RINHAS.get(jogador.getUUID()).arena;
+		for (int i = 0; i < outros.size(); i++) {
+			final GaloEntity g = outros.get(i);
+			final Vec3 v = arena.beira(i);
+			g.setNoAi(true);
+			if (v != null)
+				g.snapTo(v.x, v.y, v.z, 0, 0);
+			virar(g, arena.centro());
+		}
+		return true;
+	}
+
+	/** Onde pousa o galeto lançado contra quem está em {@code destino}: ao lado dele, um pouco mais perto de quem lança. */
+	public static Vec3 pouso(Vec3 deOnde, Vec3 destino, double largura) {
+		final Vec3 dir = new Vec3(deOnde.x - destino.x, 0, deOnde.z - destino.z).normalize();
+		return destino.add(dir.scale(1.4)).add(new Vec3(-dir.z, 0, dir.x).scale(-(largura / 2 + 2.4)));
+	}
+
+	/** O primeiro do Bando voa da mão até ali e a Rinha contra este galeto começa. */
+	private static boolean desafiar(ServerPlayer jogador, GaloEntity alvo) {
+		final EquipeTreinador equipe = EquipeTreinador.de(jogador);
 		final Especie espAlvo = alvo.dadosEspecie();
 		if (espAlvo == null)
-			return;
+			return false;
 
 		// até 3 galetos da equipe, na ordem dela (HP cheio: o banco ainda não define cura entre Rinhas)
 		final List<Combatente> meus = combatentes(equipe.equipe(), 0);
 		if (meus.isEmpty())
-			return;
+			return false;
 		final Combatente adv = new Combatente(espAlvo, alvo.individuo(), null).comApelido(Rivais.apelidoDe(alvo));
+		if (alvo.papel() == Papel.ESTREIA)
+			adv.hp = (int) Math.ceil(adv.hpMax * Elenco.get().vigor()); // veio de longe
 
 		final Vec3 saida = br.galetocraft.casa.ColoEMontaria.antesDaRinha(jogador, meus.get(0).guardado);
+		Arquibancada.levantar(jogador);
 		// arremesso: arco de partículas da mão até o selvagem
 		final ServerLevel mundo = (ServerLevel) jogador.level();
 		final Vec3 mao = jogador.getEyePosition().add(jogador.getViewVector(1f).scale(0.5)).subtract(0, 0.3, 0);
 		final Vec3 destino = alvo.position();
-		final Vec3 dir = new Vec3(mao.x - destino.x, 0, mao.z - destino.z).normalize();
 		// o seu galeto fica ao lado do selvagem (um pouco mais perto do treinador), para a câmera ver os dois
-		final Vec3 lado = new Vec3(-dir.z, 0, dir.x);
-		final double afastamento = alvo.getBbWidth() / 2 + 1.6;
-		final Vec3 pouso = destino.add(dir.scale(1.4)).add(lado.scale(-(afastamento + 0.8)));
+		final Vec3 pouso = pouso(mao, destino, alvo.getBbWidth());
 		for (int i = 0; i <= 16; i++) {
 			final double t = i / 16.0;
 			final Vec3 p = mao.lerp(pouso.add(0, 0.6, 0), t).add(0, Math.sin(Math.PI * t) * 1.6, 0);
@@ -197,7 +240,7 @@ public final class GerenciadorRinhas {
 
 		final GaloEntity meu = criarEntidade(mundo, meus.get(0), saida == null ? pouso : saida, destino);
 		if (meu == null)
-			return;
+			return false;
 		meu.setPos(pouso);
 		encerrarCenas(c -> c.de(jogador) || c.perto(mundo, destino));
 		alvo.definirEmRinha(true);
@@ -209,6 +252,7 @@ public final class GerenciadorRinhas {
 		RINHAS.put(jogador.getUUID(), r);
 		br.galetocraft.casa.ColoEMontaria.pularParaArena(meu, saida);
 		GaletocraftMod.LOGGER.debug("Rinha: {} x {}", meus.get(0).nome(), adv.nome());
+		return true;
 	}
 
 	/** Quanto (graus) do centro à borda esquerda da tela ainda mostra um galeto: 16:9 no campo de visão padrão (51°), com folga. */
@@ -288,6 +332,7 @@ public final class GerenciadorRinhas {
 		if (advs.isEmpty())
 			return false;
 
+		Arquibancada.levantar(jogador);
 		// arena: os dois galetos entre o jogador e o Mestre, um pouco de lado para a câmera ver os dois
 		final ServerLevel mundo = (ServerLevel) jogador.level();
 		final Vec3 saida = br.galetocraft.casa.ColoEMontaria.antesDaRinha(jogador, meus.get(0).guardado);
@@ -338,6 +383,17 @@ public final class GerenciadorRinhas {
 		final Rinha r = RINHAS.get(p.getUUID());
 		if (r != null)
 			r.meus.forEach(c -> c.hp = Math.min(c.hp, 1));
+	}
+
+	/** Teste automático: este jogador aperta a tecla de lançar (um segundo jogador não tem computador do outro lado). */
+	public static void testeLancar(ServerPlayer p) {
+		lancar(p);
+	}
+
+	/** Teste automático: este jogador escolhe isto na tela dele. */
+	public static void testeAgir(ServerPlayer p, RedeRinha.Acao acao) {
+		if (RINHAS.get(p.getUUID()) instanceof Rinha r)
+			r.acao(acao);
 	}
 
 	/** Só para o teste automático: a Rinha deste jogador acaba agora, deste jeito. */

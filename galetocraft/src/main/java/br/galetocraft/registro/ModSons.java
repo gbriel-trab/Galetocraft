@@ -21,6 +21,10 @@ public final class ModSons {
 	/** O berrante do Mestre que acabou de chegar (chifre de cabra). */
 	public static final SoundEvent BERRANTE = registrar("berrante");
 
+	/** A bandinha da Torcida (quem toca: client/banda/Bandinha). O triângulo abafado é a batida seca, com a mão nele. */
+	public static final SoundEvent ZABUMBA = registrar("banda.zabumba"), CAIXA = registrar("banda.caixa"), TRIANGULO = registrar("banda.triangulo"),
+			TRIANGULO_ABAFADO = registrar("banda.triangulo.abafado"), PIFANO = registrar("banda.pifano");
+
 	private ModSons() {}
 
 	/** Registra um som; o nome tem de estar em assets/galetocraft/sounds.json. */

@@ -1,0 +1,22 @@
+{
+ "_aviso": "Estreia no terreiro (cartão 1): os três Caipiras que chegam depois da escolha do inicial. Escrito à mão: ajustável pelo dono.",
+ "_campos": {
+  "desafiante": "quem desafia cada inicial: Caipira, sem vantagem de elemento e com hábito simples (a conta de quanto o jogador vence está no teste EstreiaTest)",
+  "vigor": "com quanto do Vigor o desafiante entra: veio de longe",
+  "cansado": "com este tanto do Vigor ou menos, a Pena pega com certeza",
+  "espera_escolha": "tiques entre a escolha do inicial e a chegada (20 = 1 segundo)",
+  "espera_entrada": "o mesmo, para quem saiu no meio e voltou"
+ },
+ "desafiante": {
+  "pirococo": "vagalo",
+  "cocorrego": "libeloco",
+  "esporoco": "taturico",
+  "cocorak": "quartzalo",
+  "cocorion": "morcegalo",
+  "cocorvolt": "morcegalo"
+ },
+ "vigor": 0.85,
+ "cansado": 0.5,
+ "espera_escolha": 50,
+ "espera_entrada": 120
+}

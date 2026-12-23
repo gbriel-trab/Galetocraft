@@ -108,6 +108,71 @@ final class ArenaTerreiro {
 		return doBando.stream().map(b -> b == null ? null : b.lugar()).toList();
 	}
 
+	/** Um fardo da arquibancada: o topo dele, quantos blocos tem de altura e se é do lado de quem luta, na fila da frente. */
+	private record Fardo(Vec3 topo, int altura, boolean doAmigo) {}
+
+	private final List<Fardo> fardos = new ArrayList<>();
+
+	/** Os fardos em que um amigo do jogador pode sentar. */
+	List<Vec3> fardosDoJogador() {
+		return fardos.stream().filter(Fardo::doAmigo).map(Fardo::topo).toList();
+	}
+
+	/** Põe uma caixa de clique em cada fardo (o feno é só desenho: sem ela o clique passa direto). */
+	void abrirArquibancada() {
+		if (removida)
+			return;
+		for (Fardo f : fardos)
+			cmd(String.format(Locale.ROOT, "summon minecraft:interaction %.3f %.3f %.3f {width:%.2ff,height:%.2ff,response:1b,Tags:[\"%s\",\"%s\"]}",
+					f.topo().x, f.topo().y - f.altura(), f.topo().z, FARDO + 0.04, f.altura() + 0.02, MARCA, tag));
+	}
+
+	/** Esta entidade é um fardo clicável desta arena? */
+	boolean feno(Entity e) {
+		return e.getType() == net.minecraft.world.entity.EntityType.INTERACTION && e.getTags().contains(tag);
+	}
+
+	/** Passa a ser peça desta arena: some com ela. */
+	void marcar(Entity e) {
+		e.addTag(MARCA);
+		e.addTag(tag);
+	}
+
+	/** Balão de fala que salta em cima de alguém, cada um lendo na sua língua, e some sozinho. */
+	void balao(Vec3 onde, String chave) {
+		if (removida)
+			return;
+		final String t = tag + "_f" + (++numero);
+		final String[] partes = { String.format(Locale.ROOT, "{translate:\"%s\",color:\"#2B1B13\",bold:1b}", chave), "{text:\"▼\",color:\"#F6E7C4\"}" };
+		for (int i = 0; i < 2; i++)
+			cmd(String.format(Locale.ROOT, "summon minecraft:text_display %.3f %.3f %.3f {text:%s,billboard:\"center\",background:%d,shadow:0b,"
+					+ "brightness:{sky:15,block:15},transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,%.2ff,0f],"
+					+ "scale:[0.3f,0.3f,0.3f]},Tags:[\"%s\",\"%s\",\"%s\"]}", onde.x, onde.y, onde.z, partes[i], i == 0 ? 0xFFF6E7C4 : 0,
+					i == 0 ? 0.1 : -0.1, MARCA, tag, t + (i == 0 ? "a" : "b")));
+		agendar(1, () -> {
+			for (int i = 0; i < 2; i++)
+				cmd(String.format(Locale.ROOT, "data merge entity @e[tag=%s,limit=1] {start_interpolation:0,interpolation_duration:4,transformation:{"
+						+ "left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,%.2ff,0f],scale:[2f,2f,2f]}}",
+						t + (i == 0 ? "a" : "b"), i == 0 ? 0.3 : -0.14));
+		});
+		agendar(50, () -> cmd("kill @e[tag=" + t + "a]"));
+		agendar(50, () -> cmd("kill @e[tag=" + t + "b]"));
+	}
+
+	/** Lugares de quem assiste em pé de dentro da cerca, um em cada ponta do fundo, longe do estandarte e da luta. */
+	private static final double[][] BEIRA = { { -34, -26, -48 }, { 66, 58, 76 } };
+
+	/** O lugar da beira da roda deste lado (0 esquerda, 1 direita), ou null se o terreno não deixa. */
+	Vec3 beira(int lado) {
+		for (double graus : BEIRA[lado]) {
+			final Vec3 p = anel(raioCerca - 0.75, graus);
+			final double y = chao(p.x, p.z);
+			if (!Double.isNaN(y))
+				return new Vec3(p.x, y, p.z);
+		}
+		return null;
+	}
+
 	// ------------------------------------------------------------------ montagem
 
 	/** Ponto no anel de raio r, no ângulo (graus) medido da frente para a direita. */
@@ -356,6 +421,8 @@ final class ArenaTerreiro {
 					continue;
 				for (int f = 0; f <= fila; f++)
 					bloco("hay_block", "", p.x, y + f, p.z, FARDO, 1, FARDO, 0, 0, true);
+				final boolean comDono = doBando.stream().anyMatch(b -> b != null && !b.noChao() && Math.abs(b.graus() - g) < 1);
+				fardos.add(new Fardo(new Vec3(p.x, y + fila + 1, p.z), fila + 1, fila == 0 && !comDono && (!comMestre || norm(g) <= 180)));
 				if (doBando.stream().noneMatch(b -> b != null && !b.noChao() && Math.abs(b.graus() - g) < 1))
 					anelFila.add(new double[] { p.x, y + fila + 1, p.z, g });
 			}

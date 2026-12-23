@@ -92,6 +92,7 @@ public class GaletocraftMod implements ModInitializer {
 		br.galetocraft.desafio.Espantalhos.registrar();
 
 		// ---- festa: estreia, bandinha e arquibancada ----
+		br.galetocraft.estreia.Estreia.registrar();
 
 		// ---- laços: compadres, de volta ao mato e troca ----
 		br.galetocraft.lacos.Compadres.registrar();

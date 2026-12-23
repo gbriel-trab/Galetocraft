@@ -396,5 +396,7 @@ public final class TelasLinguaCena implements CenaNoJogo {
 		palco.esperar(10);
 		palco.conferirIgual(1, palco.noServidor(p -> EquipeTreinador.de(p).total()), "o inicial entrou no bando");
 		foto("6a_chegada");
+		palco.fazerNoCliente(mc -> ClientPlayNetworking.send(new br.galetocraft.estreia.Estreia.Resposta(false))); // sem estreia nas próximas cenas
+		palco.esperar(3);
 	}
 }

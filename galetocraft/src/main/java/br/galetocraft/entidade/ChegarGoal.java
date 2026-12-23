@@ -61,6 +61,8 @@ final class ChegarGoal extends Goal {
 	@Override
 	public void tick() {
 		final ChegarGoal.Chegada chegada = this.galo.chegada;
+		if (chegada == null)
+			return; // mandaram sossegar neste mesmo tique
 		this.ticks++;
 		if (this.ticks == RESPIRO && chegada.cantando())
 			cantar();

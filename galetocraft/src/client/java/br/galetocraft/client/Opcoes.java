@@ -35,7 +35,7 @@ public final class Opcoes {
 	private static Opcoes atual;
 
 	/** Volume das vozes e da música (0 a 3). O normal vem baixo. */
-	private int vozes = 1, musica = 2;
+	private int vozes = 1, musica = 2, musicaAntes = 2;
 	/** Renacocó, Frankocó, Sirenocó e Wukocó avisam quando chegam. */
 	private boolean cantoRaro = true;
 
@@ -52,6 +52,7 @@ public final class Opcoes {
 				atual = new Opcoes();
 			atual.vozes = Math.clamp(atual.vozes, 0, NIVEIS - 1);
 			atual.musica = Math.clamp(atual.musica, 0, NIVEIS - 1);
+			atual.musicaAntes = Math.clamp(atual.musicaAntes, 1, NIVEIS - 1);
 		}
 		return atual;
 	}
@@ -79,6 +80,15 @@ public final class Opcoes {
 
 	public static void musica(int nivel) {
 		de().musica = Math.clamp(nivel, 0, NIVEIS - 1);
+		salvar();
+	}
+
+	/** O botão de mudo da Rinha: cala a bandinha ou devolve o volume que ela tinha. */
+	public static void calarOuTocarMusica() {
+		final int antes = de().musica;
+		musica(antes > 0 ? 0 : de().musicaAntes);
+		if (antes > 0)
+			de().musicaAntes = antes;
 		salvar();
 	}
 

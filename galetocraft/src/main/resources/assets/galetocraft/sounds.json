@@ -134,5 +134,50 @@
         "type": "event"
       }
     ]
+  },
+  "banda.zabumba": {
+    "subtitle": "subtitles.galetocraft.banda",
+    "sounds": [
+      {
+        "name": "minecraft:note/bd",
+        "preload": true
+      }
+    ]
+  },
+  "banda.caixa": {
+    "subtitle": "subtitles.galetocraft.banda",
+    "sounds": [
+      {
+        "name": "minecraft:note/snare",
+        "preload": true
+      }
+    ]
+  },
+  "banda.triangulo": {
+    "subtitle": "subtitles.galetocraft.banda",
+    "sounds": [
+      {
+        "name": "minecraft:note/bell",
+        "preload": true
+      }
+    ]
+  },
+  "banda.triangulo.abafado": {
+    "subtitle": "subtitles.galetocraft.banda",
+    "sounds": [
+      {
+        "name": "minecraft:note/hat",
+        "preload": true
+      }
+    ]
+  },
+  "banda.pifano": {
+    "subtitle": "subtitles.galetocraft.banda",
+    "sounds": [
+      {
+        "name": "minecraft:note/flute",
+        "preload": true
+      }
+    ]
   }
 }

@@ -60,6 +60,8 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 					t.confirmar();
 			});
 			contexto.waitTicks(10);
+			// a estreia tem a cena dela (EstreiaCena); aqui, "Já sei jogar"
+			contexto.runOnClient(mc -> net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking.send(new br.galetocraft.estreia.Estreia.Resposta(false)));
 			// introdução do Galetário abre sozinha depois do inicial
 			log("tela depois do inicial: " + contexto.computeOnClient(mc -> mc.screen == null ? "nenhuma" : mc.screen.getClass().getSimpleName()));
 			contexto.takeScreenshot("jogabilidade_0c_galetario_comeco");

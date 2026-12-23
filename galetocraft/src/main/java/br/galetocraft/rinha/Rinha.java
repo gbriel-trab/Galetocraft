@@ -151,12 +151,12 @@ final class Rinha {
 	/** O jogador pediu para embalar o golpe desta rodada (só vale com a torcida cheia). */
 	private boolean embaloPedido;
 	/** A arena da Rinha (peças de exibição, desmontada no fim). */
-	private final ArenaTerreiro arena;
+	final ArenaTerreiro arena;
 	/** Carimbo de impacto para a tela ("SUPER EFICAZ!", "NOCAUTE!"...), com id para aparecer uma vez. */
 	private JsonObject impacto;
 	private int impactoId, ultimoNumero;
 	/** A torcida no mundo: galinhas em volta da rinha (a do adversário só em Rinha marcada). */
-	private final Plateia plateiaMinha, plateiaAdv;
+	final Plateia plateiaMinha, plateiaAdv;
 	/** O que cada galeto meu fez, para a Torcida gritar um nome no fim ({@link Facanha}). */
 	final Feitos feitos = new Feitos();
 	/** Os últimos ganhos de torcida, para a tela mostrar flutuando ("+20 golpe inédito"). */
@@ -194,6 +194,7 @@ final class Rinha {
 		this.plateiaMinha = new Plateia(mundo, meioDaRoda, arena.assentos(true));
 		this.plateiaAdv = desafio != null ? new Plateia(mundo, meioDaRoda, arena.assentos(false)) : null;
 		plateiaMinha.receber(deFora, arena.lugaresDoBando());
+		plateiaMinha.arquibancada = new Arquibancada(this, arena, plateiaMinha, torcidaMinha.valor());
 		plateiaMinha.ajustar(torcidaMinha.valor());
 		if (torcidaMinha.acesa())
 			plateiaMinha.festa(true);
@@ -354,12 +355,16 @@ final class Rinha {
 			esperaAtual--;
 			return;
 		}
+		if (!gritos.isEmpty() && fila.isEmpty() && !finalizando)
+			animarPeloGrito();
 		final Passo p = fila.pollFirst();
 		if (p == null)
 			return;
 		if (p.efeito() != null)
 			p.efeito().run();
 		numeroNoMundo(p.estado());
+		if (!encerrada && p.estado() != null)
+			plateiaMinha.arquibancada.ver(p.estado());
 		if (!encerrada && p.estado() != null && jogador.connection != null)
 			ServerPlayNetworking.send(jogador, new RedeRinha.Estado(p.estado().toString()));
 		esperaAtual = acelerado || sempreAcelerado ? Math.min(p.espera(), RITMO_ACELERADO) : p.espera();
@@ -369,6 +374,32 @@ final class Rinha {
 
 	private boolean reproduzindo() {
 		return !fila.isEmpty();
+	}
+
+	// ------------------------------------------------------------------ amigo na arquibancada (ideia 27)
+
+	/** Quem gritou no feno e ainda não teve o grito contado. */
+	private final Deque<String> gritos = new ArrayDeque<>();
+	/** A XP inteira desta vitória, para a parte dos amigos (0 = a Rinha não dá XP). */
+	private long xpDaRinha;
+
+	/** Um amigo gritou: a torcida sobe assim que a luta respirar, para não atropelar a rodada que está sendo contada. */
+	void grito(String quem) {
+		gritos.add(quem);
+	}
+
+	private void animarPeloGrito() {
+		animar(true, Torcida.GRITO, t("arquibancada.motivo", gritos.poll()));
+		// só a barra subiu: a tela não chega a sair da vez do jogador, nem fecha o menu que ele abriu
+		if (fila.size() == 1)
+			fila.peekFirst().estado().addProperty("reproduzindo", false);
+		else if (!fila.isEmpty())
+			passoFinal();
+	}
+
+	/** Do adversário já se foi mais da metade do Vigor: quem senta agora chegou tarde para ganhar XP. */
+	boolean passouDaMetade() {
+		return advs.stream().mapToInt(c -> c.hp).sum() * 2 < advs.stream().mapToInt(c -> c.hpMax).sum();
 	}
 
 	// ------------------------------------------------------------------ ações
@@ -2145,7 +2176,7 @@ final class Rinha {
 		final double chance = Regras.chanceCaptura(d, adv.especie.raridade(), adv.individuo.nivel(), nivelPena,
 				Regras.fatorHpCaptura(adv.hp, adv.hpMax), "Paralisia".equals(adv.estado) ? Regras.PARALISIA_CAPTURA : 1.0);
 		passo(t("rinha.captura.usou"), () -> particulas(entAdv, new DustParticleOptions(0xE0115F, 1.2f), 20));
-		if (rnd.nextDouble() * 100 >= chance) {
+		if (rnd.nextDouble() * 100 >= chance && !br.galetocraft.estreia.Estreia.entregue(entAdv, adv.hp, adv.hpMax)) {
 			passo(t("rinha.captura.escapou", adv.nome()), null);
 			return false;
 		}
@@ -2185,6 +2216,7 @@ final class Rinha {
 		passo(desafio == null ? t("rinha.venceu.no_mato", adv.nome()) : desafio.fraseVenceu != null ? desafio.fraseVenceu
 				: t(desafio.ensina() ? "rinha.venceu.treino" : "rinha.venceu", desafio.nome), () -> cair(ent(false)), DESMAIO);
 		final StringBuilder resumo = new StringBuilder(t("rinha.vitoria"));
+		xpDaRinha = desafio == null || desafio.daXp ? xpDaVitoria() : 0;
 		if (desafio == null || desafio.daXp)
 			repartirXp("xp.lutou", xpDaVitoria(), null, resumo);
 		if (desafio != null && desafio.ensina())
@@ -2327,6 +2359,7 @@ final class Rinha {
 		fila.clear();
 		final JsonObject fim = new JsonObject();
 		fim.addProperty("aberta", false);
+		fim.addProperty("fim", comoAcabou.name());
 		if (jogador.connection != null)
 			ServerPlayNetworking.send(jogador, new RedeRinha.Estado(fim.toString()));
 		if (mensagem != null)
@@ -2335,6 +2368,7 @@ final class Rinha {
 		aprendidosAssistindo.forEach(a -> jogador.displayClientMessage(Component.literal(a).withStyle(ChatFormatting.YELLOW), false));
 		restaurarPosicao(investindo);
 		GerenciadorRinhas.remover(jogador);
+		plateiaMinha.arquibancada.terminou(comoAcabou, xpDaRinha);
 		if ((comoAcabou == EventosRinha.Fim.VITORIA || comoAcabou == EventosRinha.Fim.DERROTA) && jogador.isAlive()
 				&& entMeu != null && entMeu.isAlive() && entAdv != null && entAdv.isAlive())
 			GerenciadorRinhas.comecarCena(jogador, new CenaFinal(this, comoAcabou == EventosRinha.Fim.VITORIA, arena, plateiaMinha, plateiaAdv));
@@ -2592,6 +2626,8 @@ final class Rinha {
 			}
 		}
 		o.addProperty("trocaObrigatoria", trocaObrigatoria && !reproduzindo);
+		if (desafio == null && entAdv != null && entAdv.papel() == br.galetocraft.entidade.Papel.ESTREIA)
+			o.addProperty("estreia", true); // a tela ensina uma coisa por vez
 		o.addProperty("penaRitmo", penaRitmo && !penaCriadaAgora ? 1 : 0);
 		o.addProperty("penaRitmoNova", penaRitmo && penaCriadaAgora);
 		// Mira desligada (03/12): a tela pula "Onde mirar?" e troca Guarda/Pena pela Torcida e pelo Embalo

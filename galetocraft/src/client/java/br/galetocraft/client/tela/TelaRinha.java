@@ -8,10 +8,12 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
 import br.galetocraft.GaletocraftMod;
+import br.galetocraft.client.Opcoes;
 import br.galetocraft.dados.Elemento;
 import br.galetocraft.dados.Nomes;
 import br.galetocraft.rinha.RedeRinha;
 import br.galetocraft.rinha.Regiao;
+import br.galetocraft.texto.Textos;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.input.KeyEvent;
@@ -59,6 +61,11 @@ public class TelaRinha extends TelaBase {
 	private String menu = "principal";
 	/** Cartão de boas-vindas da primeira Rinha (aparece uma vez; lembrado em config/galetocraft_boas_vindas.txt). */
 	private boolean boasVindas = !jaViuBoasVindas();
+	/** A Rinha da estreia ensina com balões, um de cada vez, e as boas-vindas não aparecem mais. */
+	private final Licoes licoes = new Licoes();
+	/** Onde os botões que as lições mostram estão desenhados agora. */
+	private Licoes.Alvo alvoRinha, alvoGolpe, alvoItens, alvoPena, alvoTorcida;
+	private int torcidaNoComeco = -1;
 	/** Opção do jogador: toda Rinha acelerada (fica no computador dele; o servidor é avisado ao abrir a tela). */
 	private boolean sempreAcelerado = java.nio.file.Files.exists(arquivoAcelerado());
 	private boolean ritmoEnviado;
@@ -181,6 +188,12 @@ public class TelaRinha extends TelaBase {
 				quando += 260;
 			}
 		}
+		if (novo.has("estreia") && torcidaNoComeco < 0) {
+			licoes.ligar();
+			fecharBoasVindas();
+		}
+		if (torcidaNoComeco < 0 && novo.has("torcida"))
+			torcidaNoComeco = novo.getAsJsonObject("torcida").get("valor").getAsInt();
 		if (novo.has("torcida")) {
 			final boolean acesa = novo.getAsJsonObject("torcida").get("acesa").getAsBoolean();
 			if (acesa && !torcidaAcesaAntes)
@@ -208,6 +221,7 @@ public class TelaRinha extends TelaBase {
 		if (aguardando())
 			return;
 		aguardando = true;
+		licoes.agiu(tipo);
 		ClientPlayNetworking.send(new RedeRinha.Acao(tipo, indice, penaModo, mira, guarda));
 		menu = "principal";
 		golpeEscolhido = -1;
@@ -226,6 +240,7 @@ public class TelaRinha extends TelaBase {
 		if (aguardando())
 			return;
 		aguardando = true;
+		licoes.agiu("golpe");
 		ClientPlayNetworking.send(new RedeRinha.Acao("golpe", golpe, penaModo, reserva, guarda));
 		menu = "principal";
 		golpeEscolhido = -1;
@@ -389,6 +404,7 @@ public class TelaRinha extends TelaBase {
 	public void render(GuiGraphics g, int mx, int my, float tick) {
 		super.render(g, mx, my, tick);
 		areas.clear();
+		alvoRinha = alvoGolpe = alvoItens = alvoPena = alvoTorcida = null;
 		colW = Math.min(200, (int) (width * 0.47));
 		colX = width - colW - 6;
 		// cartões nos cantos de cima: o seu à esquerda, o adversário à direita (bando no lado de dentro)
@@ -416,6 +432,45 @@ public class TelaRinha extends TelaBase {
 		if (boasVindas && System.currentTimeMillis() - abertura > 1900)
 			cartaoBoasVindas(g, mx, my);
 		faixaVS(g);
+		if (licoes.ligadas() && aba == null && System.currentTimeMillis() - abertura > 1900)
+			ensinar(g, mx, my);
+	}
+
+	/** Estreia: escolhe a lição da hora e aponta para o lugar dela. */
+	private void ensinar(GuiGraphics g, int mx, int my) {
+		final JsonObject adv = estado.getAsJsonObject("adv");
+		final double vigor = adv.get("hp").getAsDouble() / adv.get("hpMax").getAsDouble();
+		licoes.olhar(!aguardando() && !estado.get("trocaObrigatoria").getAsBoolean(),
+				estado.getAsJsonObject("torcida").get("valor").getAsInt() >= Math.min(torcidaNoComeco + 1, br.galetocraft.rinha.Torcida.PONTA),
+				vigor > 0 && vigor <= br.galetocraft.estreia.Elenco.get().cansado() && estado.get("temPenaCaptura").getAsBoolean());
+		licoes.botaoJaSei(g, font, (width - Math.min(420, width - 12)) / 2, height - 90 - 18, mx, my);
+		if (licoes.atual() == null)
+			return;
+		switch (licoes.atual()) {
+			case GOLPE -> licoes.balao(g, font, width, alvoGolpe != null ? alvoGolpe : alvoRinha, alvoGolpe != null ? "estreia.licao.golpe.2" : "estreia.licao.golpe", false);
+			case TORCIDA -> licoes.balao(g, font, width, alvoTorcida, "estreia.licao.torcida", torcidaNoTopo);
+			case PENA -> licoes.balao(g, font, width, alvoPena != null ? alvoPena : alvoItens, alvoPena != null ? "estreia.licao.pena.2" : "estreia.licao.pena", false);
+		}
+	}
+
+	/** O nome da lição que está na tela, ou "" (para os testes). */
+	public String licao() {
+		return licoes.atual() == null ? "" : licoes.atual().name();
+	}
+
+	/** Quantas linhas um texto de lição ocupa no balão (para os testes). */
+	public static int linhasDaLicao(String texto) {
+		return Licoes.linhas(net.minecraft.client.Minecraft.getInstance().font, texto);
+	}
+
+	/** O meio do botão "Já sei jogar", {x, y}, ou null fora da estreia (para os testes). */
+	public double[] botaoJaSei() {
+		return licoes.ligadas() ? licoes.centroDoJaSei() : null;
+	}
+
+	/** O meio do botão da bandinha, {x, y} (para os testes). */
+	public double[] botaoBandinha() {
+		return bandinhaNaTela;
 	}
 
 	/** Texto em letra inteira com contorno escuro (cordel): escala inteira para continuar nítido. */
@@ -824,8 +879,25 @@ public class TelaRinha extends TelaBase {
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, sobreVel ? PLACA_SOBRE : PLACA, vx, fy, vw, fh);
 		g.drawString(font, vel, vx + 4, fy + 2, sempreAcelerado ? DESTAQUE : SUAVE, true);
 		areas.add(new Area(vx, fy, vw, fh, () -> acelerarSempre(!sempreAcelerado)));
+		if (torcidaNoTopo || comMira())
+			botaoBandinha(g, vx - 3, fy, fh, mx, my);
 		dica(g, mx, my, vx, fy, vw, fh, "Rinha acelerada: " + (sempreAcelerado ? "ligada" : "desligada"),
 				"Clique para " + (sempreAcelerado ? "voltar ao ritmo normal." : "passar as mensagens mais rápido em todas as Rinhas."));
+	}
+
+	private double[] bandinhaNaTela;
+
+	/** O mudo da bandinha ao alcance da mão, encostado em {@code direita}; o volume fica na tela de sons do Galetário. */
+	private void botaoBandinha(GuiGraphics g, int direita, int y, int h, int mx, int my) {
+		final boolean toca = Opcoes.musica() > 0;
+		final int w = font.width("♪") + 8, x = direita - w;
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, sobre(mx, my, x, y, w, h) ? PLACA_SOBRE : PLACA, x, y, w, h);
+		g.drawString(font, "♪", x + 4, y + 2, toca ? DESTAQUE : APAGADO, true);
+		if (!toca) // riscado: a cor sozinha não diz
+			g.fill(x + 3, y + h / 2, x + w - 3, y + h / 2 + 1, VERMELHO);
+		areas.add(new Area(x, y, w, h, Opcoes::calarOuTocarMusica));
+		bandinhaNaTela = new double[] { x + w / 2.0, y + h / 2.0 };
+		dica(g, mx, my, x, y, w, h, Textos.s(toca ? "banda.toca" : "banda.muda"), Textos.s(toca ? "banda.calar" : "banda.tocar"));
 	}
 
 	/** A Mira está ligada no servidor? (Desligada desde 03/12: a Torcida entrou no lugar.) */
@@ -846,6 +918,7 @@ public class TelaRinha extends TelaBase {
 		final int valor = t == null ? 0 : t.get("valor").getAsInt(), ponta = t == null ? 100 : t.get("ponta").getAsInt();
 		final boolean acesa = t != null && t.get("acesa").getAsBoolean();
 		final int bw = 74;
+		alvoTorcida = new Licoes.Alvo(fx, fy, bw, fh);
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, PLACA, fx, fy, bw, fh);
 		g.pose().pushMatrix();
 		g.pose().translate(fx + 2, fy + 1);
@@ -886,6 +959,7 @@ public class TelaRinha extends TelaBase {
 		final boolean acesa = t != null && t.get("acesa").getAsBoolean();
 		final JsonObject ta = estado.has("torcidaAdv") ? estado.getAsJsonObject("torcidaAdv") : null;
 		final int h = ta != null ? 50 : 40;
+		alvoTorcida = new Licoes.Alvo(x, y, w, h);
 		final long agora = System.currentTimeMillis();
 		tabua(g, x, y, w, h, false);
 		final String titulo = "TORCIDA";
@@ -1138,6 +1212,8 @@ public class TelaRinha extends TelaBase {
 
 	private void menuPrincipal(GuiGraphics g, int x, int y, int w, int h, int mx, int my) {
 		final int bw = (w - 4) / 2, bh = (h - 4) / 2;
+		alvoRinha = new Licoes.Alvo(x, y, bw, bh);
+		alvoItens = new Licoes.Alvo(x, y + bh + 4, bw, bh);
 		botaoAcao(g, x, y, bw, bh, "RINHA", "Escolher um golpe", "garras", VERMELHO, 1, mx, my, () -> menu = "golpes");
 		botaoAcao(g, x + bw + 4, y, bw, bh, "GALETOS", "Trocar de galeto", "galo", AMARELO, 2, mx, my, () -> {
 			golpeTroca = -1;
@@ -1163,6 +1239,8 @@ public class TelaRinha extends TelaBase {
 			final boolean s = mx >= bx && mx < bx + bw && my >= by && my < by + bh && aba == null;
 			if (s)
 				golpeSobMouse = i;
+			if (alvoGolpe == null && pode && gp.get("poder").getAsInt() > 0)
+				alvoGolpe = new Licoes.Alvo(bx, by, bw, bh);
 			final boolean clicavel = pode && sobre(mx, my, bx, by, bw, bh);
 			g.blitSprite(RenderPipelines.GUI_TEXTURED, !pode ? PLACA_OFF : clicavel ? PLACA_SOBRE : PLACA, bx, by, bw, bh);
 			// fita do elemento à esquerda (07/12), com o ícone dentro e a ponta em seta entrando na placa
@@ -1285,6 +1363,7 @@ public class TelaRinha extends TelaBase {
 		if (tem) {
 			final String nv = "Nv " + estado.get("nivelPenaCaptura").getAsInt();
 			g.drawString(font, nv, x + w - font.width(nv) - 5, y + (bh - 8) / 2, 0xFFFFB8D0, true);
+			alvoPena = new Licoes.Alvo(x, y, w, bh);
 			dica(g, mx, my, x, y, w, bh, "Pena de Captura · " + nv, "Funciona melhor com o " + Nomes.VIGOR.toLowerCase()
 					+ " do indomado baixo. Usar a Pena gasta a rodada.");
 			areas.add(new Area(x, y, w, bh, () -> enviar("captura", 0)));
@@ -1524,6 +1603,11 @@ public class TelaRinha extends TelaBase {
 	/** Fecha as boas-vindas e lembra que o jogador já viu (também usado pelo teste automático). */
 	public void fecharBoasVindas() {
 		boasVindas = false;
+		lembrarBoasVindas();
+	}
+
+	/** As boas-vindas não aparecem mais neste computador (também para quem disse que já sabe jogar). */
+	static void lembrarBoasVindas() {
 		try {
 			java.nio.file.Files.writeString(arquivoBoasVindas(), "visto");
 		} catch (java.io.IOException | RuntimeException e) {
@@ -1581,6 +1665,8 @@ public class TelaRinha extends TelaBase {
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent evento, boolean duplo) {
+		if (aba == null && licoes.clicou(evento.x(), evento.y()))
+			return true;
 		if (boasVindas) {
 			for (int i = areas.size() - 1; i >= inicioAreasBoasVindas; i--)
 				if (areas.get(i).contem(evento.x(), evento.y()))

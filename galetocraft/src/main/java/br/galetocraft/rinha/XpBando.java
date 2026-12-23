@@ -122,6 +122,13 @@ public final class XpBando {
 		avisos.gravar(jogador);
 	}
 
+	/** O amigo que assistiu e gritou: o Bando inteiro dele leva esta XP pela vitória de {@code deQuem}. */
+	static void amigo(ServerPlayer jogador, String deQuem, long xp) {
+		final Avisos avisos = new Avisos();
+		avisos.repartir(Textos.t("arquibancada.xp", deQuem, xp), EquipeTreinador.de(jogador).equipe().stream().filter(g -> sobe(g.individuo())).toList(), xp);
+		avisos.gravar(jogador);
+	}
+
 	/** O que contar ao jogador depois de repartir: quanto cada grupo ganhou, quem subiu e o que aprendeu. */
 	private static final class Avisos {
 		private record Subiu(Component nome, int nivel) {}

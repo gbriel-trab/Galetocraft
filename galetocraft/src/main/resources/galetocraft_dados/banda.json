@@ -1,0 +1,137 @@
+{
+ "_aviso": "A bandinha da Torcida (cartão 17). Escrito à mão: ajustável pelo dono. Para ouvir uma mudança sem abrir o jogo: python3 ferramentas/previa_banda.py.",
+ "_como_ler": {
+  "passos": "quantos tiques do jogo (0,05 s) dura cada pedacinho do tempo; um compasso tem dois tempos",
+  "ligeiro": "o mesmo, quando o galeto do jogador está por um fio",
+  "zabumba": "um compasso por linha: T grave forte, t grave leve, b bacalhau (a varinha de baixo), ponto = silêncio",
+  "caixa": "X forte, x leve",
+  "triangulo": "A aberto (tine), f fechado (seco)",
+  "pifano": "dois compassos por linha: 1 a 7 são as notas da escala, ' sobe uma oitava, vírgula desce uma, ponto = respira. Linha que começa com = tem dois pífanos, em terças",
+  "tonica": "a nota 1, contada como no bloco musical (0 a 24)",
+  "escala": "distância de cada nota até a primeira, em meios-tons",
+  "volume": "quanto sai de cada instrumento, para nenhum cobrir a voz dos galetos"
+ },
+ "volume": { "zabumba": 0.3, "bacalhau": 0.15, "caixa": 0.11, "triangulo": 0.25, "triangulo_abafado": 0.1, "pifano": 0.32, "segundo_pifano": 0.19 },
+ "toques": [
+  {
+   "nome": "baião",
+   "tonica": 7, "escala": [0, 2, 4, 6, 7, 9, 10],
+   "passos": [3, 3, 3, 3], "ligeiro": [3, 3, 2, 3],
+   "zabumba": ["T..T ..b.", "T..T ..b.", "T..T ..b.", "T..T .bb."],
+   "caixa": ["XxxX xxXx", "XxxX xxXx", "XxxX xxXx", "XxxX xXXX"],
+   "triangulo": ["ffAf ffAf"],
+   "pifano": [
+    "5.65 4.3. | 4.54 3.1.",
+    "..13 5.5. | 7.65 5...",
+    "5.65 4.3. | 4.54 3.1.",
+    "1.3. 4.32 | 1.1. 1...",
+    "=5.65 4.3. | 4.54 3.1.",
+    "=..13 5.5. | 7.65 5.67",
+    "=1'.76 5.5. | 4.54 3.1.",
+    "=1.3. 4.32 | 1.1. 1...",
+    "1'.1'7 6.5. | 7.76 5.4.",
+    "6.65 4.3. | 5.54 3...",
+    "=1'.1'7 6.5. | 7.76 5.4.",
+    "=5.43 4.32 | 1.1. 1..."
+   ]
+  },
+  {
+   "nome": "xote",
+   "tonica": 7, "escala": [0, 2, 4, 5, 7, 9, 10],
+   "passos": [5, 4, 4], "ligeiro": [4, 4, 4],
+   "zabumba": ["T.. b.t", "T.t b..", "T.. b.t", "T.t b.b"],
+   "caixa": ["x.x X..", "x.x X.x"],
+   "triangulo": ["f.f A.f"],
+   "pifano": [
+    "3.3 5.5 | 6.5 3..",
+    "2.2 4.4 | 5.4 2..",
+    "3.3 5.5 | 1'.7 6.5",
+    "4.3 2.7, | 1.. 1..",
+    "=6.6 1'.6 | 5.. ..5",
+    "=4.4 6.4 | 3.. ..3",
+    "2.3 4.5 | 6.5 4.3",
+    "=2.2 7,.2 | 1.. 1.."
+   ]
+  },
+  {
+   "nome": "xaxado",
+   "tonica": 7, "escala": [0, 2, 3, 5, 7, 9, 10],
+   "passos": [3, 2, 3, 2], "ligeiro": [3, 2, 2, 2],
+   "zabumba": ["T..t T.b.", "T..t T.b.", "T..t T.b.", "T.bt T.bb"],
+   "caixa": ["XxX. XxX.", "XxX. XxX.", "XxX. XxX.", "XxX. XXXX"],
+   "triangulo": ["A.ff A.ff"],
+   "pifano": [
+    "1.1. 3.1. | 5.54 3.1.",
+    "7,.7,. 2.7,. | 4.43 2.7,.",
+    "1.1. 3.1. | 5.54 3.5.",
+    "4.43 2.7,. | 1.1. 1...",
+    "=1.1. 3.1. | 5.54 3.1.",
+    "=7,.7,. 2.7,. | 4.43 2.7,.",
+    "=1.1. 3.1. | 5.54 3.5.",
+    "=4.43 2.7,. | 1.1. 1...",
+    "1'.7. 5.7. | 1'.7. 5...",
+    "6.5. 4.5. | 6.5. 4...",
+    "=1'.7. 5.7. | 1'.2'1' 7.5.",
+    "=5.43 2.17, | 1.1. 1..."
+   ]
+  },
+  {
+   "nome": "coco",
+   "tonica": 7, "escala": [0, 2, 4, 5, 7, 9, 10],
+   "passos": [3, 3, 2, 3], "ligeiro": [3, 2, 3, 2],
+   "zabumba": ["T..T ..T.", "b..T ..T."],
+   "caixa": ["x.xX x.Xx", "x.xX x.Xx", "x.xX x.Xx", "xxxX xXXx"],
+   "triangulo": ["fAff fAfA"],
+   "pifano": [
+    "5.55 5.6. | 5.3. ....",
+    "=3.33 3.4. | 3.1. ....",
+    "5.55 5.6. | 7.6. ....",
+    "=6.54 3.2. | 1.1. ....",
+    "5.55 6.71' | 7.5. ....",
+    "=3.33 4.54 | 3.1. ....",
+    "..1'1' .76. | 5.6. 5...",
+    "=..66 .54. | 3.4. 3...",
+    "..44 .32. | 1.2. 3.4.",
+    "=5.43 2.2. | 1.1. ...."
+   ]
+  },
+  {
+   "nome": "galope",
+   "tonica": 7, "escala": [0, 2, 4, 5, 7, 9, 10],
+   "passos": [3, 3, 3], "ligeiro": [3, 3, 2],
+   "zabumba": ["T.t T.b", "T.t T.b", "T.t T.b", "T.t Ttb"],
+   "caixa": ["Xxx Xxx", "Xxx Xxx", "Xxx Xxx", "Xxx XXX"],
+   "triangulo": ["A.f f.f", "f.f A.f"],
+   "pifano": [
+    "135 1'.5 | 6.5 3..",
+    "246 7.6 | 5.4 2..",
+    "135 1'.5 | 6.5 3.5",
+    "432 7,.2 | 1.1 1..",
+    "=135 1'.5 | 6.5 3..",
+    "=246 7.6 | 5.4 2..",
+    "=135 1'.5 | 6.5 3.5",
+    "=432 7,.2 | 1.1 1..",
+    "1'.1' 7.6 | 7.7 6.5",
+    "6.6 5.4 | 5.4 3..",
+    "=1'.1' 7.6 | 7.7 6.5",
+    "=654 321 | 1.1 1.."
+   ]
+  }
+ ],
+ "fechos": {
+  "vitoria": {
+   "passos": [3, 3, 2, 3],
+   "zabumba": ["T..T ..T.", "T.T. T..."],
+   "caixa": ["xxxX xxXx", "X.X. X..."],
+   "triangulo": ["ffAf ffAf", "A.A. A..."],
+   "pifano": ["=1.35 1'.5. | 1'.1'. 1'..."]
+  },
+  "derrota": {
+   "passos": [4, 4, 4, 5],
+   "zabumba": ["T... t...", "T.t. t..."],
+   "caixa": ["x... x...", "xxxx X..."],
+   "triangulo": ["..f. ..f.", "..f. A..."],
+   "pifano": ["5.4. 3.2. | 1.7,. 1..."]
+  }
+ }
+}
