@@ -637,6 +637,8 @@ Estas ideias tinham só uma frase na gaveta. Como o dono marcou "Quero", cada um
 - **Trabalho:** pequeno.
 - **Onde mexe no projeto:** `casa/` (o poleiro já está pronto: o balaio entra no desenho do próprio poleiro, vazio e cheio, sem bloco novo, com um toque separado do que abre a tela do poleiro), a conta do dia pelo contador do próprio jogo (`mundo/Dia.hoje`, o mesmo do espantalho, da cadeira e do galista) e o presente pelo elemento (`dados/Especie.elementos`; quem tem mais de um traz um deles), numa tabela nova escrita à mão em `galetocraft_dados/`; só itens que o Minecraft já tem, nenhum item novo. É pequeno porque o poleiro já existe
 - **Minha opinião:** Recomendo: dá serviço a quem mora no poleiro e devolve pena e couro, que quase sumiram quando os bichos do Minecraft saíram.
+- **Resposta do dono:** aprovada. "Aprovo, mas quero que escale a qualidade dos itens deixados de acordo com a raridade e o sangue do galeto"
+- **Como ficou no jogo:** Cada morador do poleiro deixa um presente do elemento dele por dia do jogo. Como você pediu, a qualidade sobe com a raridade e com o Sangue, em cinco degraus: um Caipira de Fogo traz um carvão, e um Encantado de Fogo com Sangue forte, uma vara de blaze ou três pós. Um toque no balaio e tudo é seu. Se você faltar, o presente espera, sem acumular. Quem mudou para o poleiro hoje só deixa presente amanhã.
 - **Achados:** cb-21, cb-20, co-14, co-32, cb-4, ma-20, cr-33, jm-9 (em `ACHADOS.md`).
 
 ### Choveu, molhou a Rinha (`choveu`)
@@ -649,6 +651,8 @@ Estas ideias tinham só uma frase na gaveta. Como o dono marcou "Quero", cada um
 - **Trabalho:** pequeno.
 - **Onde mexe no projeto:** `rinha/Rinha`, logo no começo, antes de os galetos entrarem: se chove no lugar da luta (`isRainingAt`), chamar `campo.invocar("chuva")`. A Chuva já existe em `rinha/Campo` e `campos.json`, e `client/tela/TelaRinha` já mostra o clima e as rodadas. Hoje nada em `rinha/` olha o tempo do mundo. Falta só uma frase de entrada, em português e inglês
 - **Minha opinião:** Recomendo: é pequena, todo mundo entende na hora e usa uma regra que o jogo já tem.
+- **Resposta do dono:** aprovada.
+- **Como ficou no jogo:** Se chove em cima da roda, a Rinha já começa com Chuva, pelas 5 rodadas de sempre. Debaixo de telhado, na neve, no deserto e na sua primeira Rinha, não. A luta nunca muda o tempo do mundo.
 - **Achados:** px-29, px-30, in-11, in-12, pw-42 (em `ACHADOS.md`).
 
 ### Quem vai na frente manda (`frente`)
@@ -661,6 +665,8 @@ Estas ideias tinham só uma frase na gaveta. Como o dono marcou "Quero", cada um
 - **Trabalho:** pequeno.
 - **Onde mexe no projeto:** `entidade/GaloEntity.nivelPeloTreinadorProximo`: trocar o maior nível do Bando pelo nível do primeiro da lista. A conta de 3 abaixo a 1 acima continua e só vale para quem nasce depois. Um aviso em `client/tela/TelaEquipe`. Não mudam: Mestre (o maior nível que você tem), galista e escada (média dos três primeiros) e Quetzalcocó (nível 70)
 - **Minha opinião:** Recomendo: muda uma regra só e ajuda o novato que ganha um galeto forte numa troca e vê o mato inteiro ficar pesado; com a XP dividida com o Bando, que já está no jogo, ficou menos urgente.
+- **Resposta do dono:** aprovada. "Quero os níveis completamente aleatorios e cada vez mais alto menos aparece, com limite de nível 50. Apenas lendários aparecem acima desse nível, sempre cravado no 80 eles"
+- **Como ficou no jogo:** Ficou como você escreveu: o nível do galeto do mato é sorteado, sem olhar o seu Bando, e quanto mais alto, mais raro. Do 1 ao 10 vêm 40%; do 11 ao 20, 30%; do 21 ao 30, 15%; do 31 ao 40, 10%; do 41 ao 50, 5%. Lenda é sempre 80. Para ninguém ser pego de surpresa, o nível aparece ao lado do nome de quem você mira.
 - **Achados:** in-38, in-39, in-16, px-4, px-5, in-25 (em `ACHADOS.md`).
 
 ### Quadro da ala (`quadro`)
@@ -673,6 +679,8 @@ Estas ideias tinham só uma frase na gaveta. Como o dono marcou "Quero", cada um
 - **Trabalho:** médio.
 - **Onde mexe no projeto:** o quadro é o do próprio Minecraft, sem item novo: desenhos em `textures/painting` e `data/galetocraft/painting_variant`, com um cuidado a mais para ele voltar igual ao sair da parede. `captura/Descobertas` já sabe quem foi capturado e `especies.json` já diz a ala, que hoje só aparece em `TelaEspecie` e `TelaGaleto`. Contar as duas alas de cada um: só pela principal, a dos Fitomorfos teria só a Esporocó. Assim, cada quadro tem de 3 a 9 galetos
 - **Minha opinião:** Recomendo: dá motivo para buscar quem falta e enfeita a casa sem mexer na força.
+- **Resposta do dono:** aprovada.
+- **Como ficou no jogo:** São oito pinturas, uma por ala, feitas a partir dos modelos aprovados. Capturou um de cada da turma, a Torcida avisa e o quadro cai na sua bolsa, uma vez só. Tirado da parede, ele volta igual. A página Quadros das alas, no Galetário, mostra quem falta. Quem já tinha a turma completa num mundo antigo recebe ao entrar.
 - **Achados:** pw-30, px-21, tt-21, jm-33, cr-29, gs-21, ma-33 (em `ACHADOS.md`).
 
 ### Galeto de pena dourada (`dourada`)
@@ -685,6 +693,8 @@ Estas ideias tinham só uma frase na gaveta. Como o dono marcou "Quero", cada um
 - **Trabalho:** pequeno.
 - **Onde mexe no projeto:** `galo/Individuo`: uma marca de sim ou não, sorteada quando o galeto do mato nasce (`entidade/GaloEntity.finalizeSpawn`) e salva com ele; galeto antigo fica sem. `GaloEntity` solta a pena ao andar, com a mesma partícula do canto dos raros (`mundo/PenaDourada`, que já faz a pena cair balançando). Um sinal em `client/tela/TelaGaleto` e `TelaPlantel`. Não toca em modelo, textura nem animação aprovada
 - **Minha opinião:** Recomendo: é surpresa boa e barata, sem mexer na força nem nos modelos aprovados.
+- **Resposta do dono:** aprovada.
+- **Como ficou no jogo:** Um em cada 100 galetos do mato nasce com a marca e solta penas douradas ao andar. A força é igual. Capturado, ele continua soltando: no poleiro, no braço, montado e ao entrar na Rinha. Uma peninha ao lado do nome mostra quem é, no Bando, no Plantel, na ficha e na troca.
 - **Achados:** pw-29, in-31, in-7, co-29, av-33 (em `ACHADOS.md`).
 
 ### Um galo puxa o outro (`fila`)
@@ -697,6 +707,8 @@ Estas ideias tinham só uma frase na gaveta. Como o dono marcou "Quero", cada um
 - **Trabalho:** pequeno.
 - **Onde mexe no projeto:** `entidade/Vozes.cantar` já canta no tom de cada espécie; falta chamar, do mais longe ao mais perto, quem está em volta do jogador, no mato e no poleiro. Entra em `spawn/Visitas`, que já percebe o amanhecer e traz até três cantando. Volume em `client/Opcoes` e `client/tela/TelaSons`
 - **Minha opinião:** Tanto faz sozinha, porque as visitas já trazem o canto da manhã; como acabamento delas, custa pouco e fica bonito.
+- **Resposta do dono:** aprovada.
+- **Como ficou no jogo:** O sol nasce e um galeto canta lá longe; outro mais perto responde, até chegar no que dormiu no alto do seu poleiro. São até oito, um de cada vez, em uns 10 segundos, e só canta quem está mesmo por ali. É uma fila por manhã, com som baixo que segue o volume das vozes, e debaixo da terra não se ouve.
 - **Achados:** px-40, av-7, av-1, av-2, av-5, av-6 (em `ACHADOS.md`).
 
 ### Bingo do terreiro (`bingo`)
@@ -709,6 +721,8 @@ Estas ideias tinham só uma frase na gaveta. Como o dono marcou "Quero", cada um
 - **Trabalho:** médio.
 - **Onde mexe no projeto:** página nova em `client/tela/`, com desenho no lugar de texto; a cartela salva no jogador; os avisos que o jogo já dá (`rinha/EventosRinha`: fim de luta, captura e Mestre vencido), que hoje não dizem se havia Chuva; e a XP pelo caminho fora da Rinha, que já existe em `rinha/XpBando`
 - **Minha opinião:** Não recomendo agora: a Caderneta, que já está no jogo, faz esse papel; veja primeiro se ela deixa vontade de mais.
+- **Resposta do dono:** aprovada.
+- **Como ficou no jogo:** Virou a Cartela do terreiro, página nova do Galetário: nove desenhos sorteados de trinta tarefas curtas. Três em linha, e cada um do Bando ganha a XP de uma vitória. Aí vem outra cartela, sem prazo. Só conta Rinha que dá XP e que vai até o fim.
 - **Achados:** jm-25, jm-26, jm-28, cj-1, cc-12, tt-25, br-37, br-51 (em `ACHADOS.md`).
 
 ### Arrasta-pé (`arrasta`)
@@ -721,6 +735,8 @@ Estas ideias tinham só uma frase na gaveta. Como o dono marcou "Quero", cada um
 - **Trabalho:** médio.
 - **Onde mexe no projeto:** o Minecraft já avisa quem está a até 3 blocos de uma jukebox tocando (`LivingEntity.setRecordPlayingNearby`). Falta procurar a jukebox perto do poleiro, formar os pares em `casa/PoleiroVida`, que já ensaia as cenas de quem mora ali (`Papel.MORADOR`), e um clipe de dança por espécie, que hoje não existe, em `<id>_vida.animation.json`, feito por `ferramentas/integrar_aprovados.py` com o gerador de `ferramentas/animacao/`, sem tocar nos aprovados
 - **Minha opinião:** Recomendo: é bonito de olhar e não traz regra nenhuma para aprender.
+- **Resposta do dono:** aprovada.
+- **Como ficou no jogo:** Um disco tocando a até 10 blocos do poleiro, e quem mora ali forma par e dança: dois para lá, dois para cá, uma voltinha e uma batida de asa. Sobrou um, ele dança sozinho. São dois passos novos por espécie, feitos por cima dos modelos aprovados, sem mexer neles. Acabou a música, todos sacodem as penas e voltam a ciscar.
 - **Achados:** av-16, ma-17, ma-31, br-42, cr-32, pw-4 (em `ACHADOS.md`).
 
 ### Saudade do dono (`saudade`)
@@ -733,6 +749,8 @@ Estas ideias tinham só uma frase na gaveta. Como o dono marcou "Quero", cada um
 - **Trabalho:** pequeno.
 - **Onde mexe no projeto:** `casa/` (o poleiro, que já está pronto): guardar no jogador a última vez que ele esteve perto, no dia do jogo e no dia de verdade, e usar o maior dos dois. Quem mora ali (`Papel.MORADOR`) corre até o dono e usa clipes que já existem (cantar, exibir, sacudir), sem animação nova
 - **Minha opinião:** Recomendo: é pequena e calorosa, desde que só festeje e nunca cobre.
+- **Resposta do dono:** aprovada.
+- **Como ficou no jogo:** Um dia longe do poleiro, e um galeto corre até você e canta. Três dias, vêm três, pulando em volta. Sete dias, vem o poleiro inteiro. Vale o maior entre os dias do jogo e os de verdade. Não há prêmio, e ninguém fica triste porque você sumiu.
 - **Achados:** cr-45, ma-19, ma-18, av-16, cr-33 (em `ACHADOS.md`).
 
 ### Galo do telhado (`telhado`)
@@ -745,6 +763,8 @@ Estas ideias tinham só uma frase na gaveta. Como o dono marcou "Quero", cada um
 - **Trabalho:** médio. Precisa de: A sua decisão sobre os itens novos.
 - **Onde mexe no projeto:** bloco novo (`registro/ModBlocos`, com receita de ferro ou cobre), a busca do bioma mais perto que o Minecraft já tem (`ServerLevel.findClosestBiome3d`; ela pesa quando procura longe, então é feita uma vez e guardada), os lugares de `dados/Aprendizado.Mestre.biomas()` e os vencidos de `mestre/Plumas`
 - **Minha opinião:** Tanto faz agora: as plumas já mostram o desenho do lugar e a fumaça avisa que o Mestre chegou; o cata-vento só acrescenta o rumo, então espere para ver se ainda falta.
+- **Resposta do dono:** aprovada.
+- **Como ficou no jogo:** Bloco novo, o galo de ferro do telhado. Ele gira e para no rumo do lugar mais perto onde costuma acampar um Mestre que falta a quem o pôs ali. Um toque, e ele escolhe outro. Ele diz o lugar, nunca o nome do Mestre. Com as sete plumas, só gira com o vento. A procura vai até 6.400 blocos e é feita aos poucos, para não travar o jogo.
 - **Achados:** px-8, px-9, px-10, cj-23, jm-34, co-34 (em `ACHADOS.md`).
 
 ### Puxou a quem? (`puxou`)
@@ -757,6 +777,8 @@ Estas ideias tinham só uma frase na gaveta. Como o dono marcou "Quero", cada um
 - **Trabalho:** pequeno. Precisa de: Ninhos (ainda não existem).
 - **Onde mexe no projeto:** os ninhos ainda não existem. `galo/Individuo` já guarda o Sangue dos seis atributos (`dados/Atributo`), mas só sabe sortear: falta nascer com o Sangue dos pais e uma página no ninho. A ala (`especies.json`) já diz quem cruza com quem. É pequeno só depois de os ninhos existirem
 - **Minha opinião:** Recomendo guardar para os ninhos: responde direto à queixa de que criar filhote parece caça-níquel.
+- **Resposta do dono:** aprovada.
+- **Como ficou no jogo:** Guardada: os ninhos, os ovos e os filhotes ainda não existem no jogo. Entra junto com eles.
 - **Achados:** pw-26, pw-27, av-32, ip-19, cr-22, cr-10 (em `ACHADOS.md`).
 
 ### Padrinho de pintinho (`padrinho`)
@@ -769,6 +791,8 @@ Estas ideias tinham só uma frase na gaveta. Como o dono marcou "Quero", cada um
 - **Trabalho:** pequeno. Precisa de: Ninhos (ainda não existem).
 - **Onde mexe no projeto:** os ninhos ainda não existem. Usaria a mesma vaga de golpe ensinado dos compadres (`galo/Individuo.golpeDeCompadre` e `aprenderComCompadre`), a mesma lista de escolha e o nome de quem ensinou, que a ficha já guarda e mostra (`galo/Individuo.quemEnsinou`). É pequeno só depois de os ninhos existirem
 - **Minha opinião:** Não recomendo separada: os compadres já ensinam golpe em qualquer idade, e nos ninhos é melhor que o golpe especial venha dos pais, a Herança de Bico que você já planejou.
+- **Resposta do dono:** aprovada.
+- **Como ficou no jogo:** Guardada: os ninhos, os ovos e os filhotes ainda não existem no jogo. Entra junto com eles.
 - **Achados:** gs-34, cc-16, cc-17, co-30 (em `ACHADOS.md`).
 
 ### Estandarte do terreiro (`estandarte`)
@@ -781,6 +805,8 @@ Estas ideias tinham só uma frase na gaveta. Como o dono marcou "Quero", cada um
 - **Trabalho:** médio.
 - **Onde mexe no projeto:** `rinha/ArenaTerreiro.hastear` (hoje o pano é fixo, verde o seu e vermelho o do adversário, e não aparece em terreno muito torto), a escolha salva no jogador e uma página ao lado das plumas em `client/tela/TelaGaletario`. `captura/Apelidos.limpar` e a regra `so_nomes_prontos` já cuidam de nome escrito. Sem item e sem bloco novo
 - **Minha opinião:** Recomendo: enfeita a arena sem mexer na força, mas o estandarte precisa ter lugar para tudo.
+- **Resposta do dono:** aprovada.
+- **Como ficou no jogo:** Página nova do Galetário: doze cores de pano, doze desenhos (um deles é a silhueta de um galeto seu) e o nome do terreiro, escrito por você ou escolhido entre dezesseis prontos. O pano aparece no seu lado da arena, com o nome numa tábua, junto das plumas e da fita da escada. Vermelho continua só do adversário. A regra `galetocraft:so_nomes_prontos` vale aqui também.
 - **Achados:** tt-31, av-28, tt-21, cr-12 (em `ACHADOS.md`).
 
 ### Aviso na porta (`aviso`)
@@ -793,6 +819,8 @@ Estas ideias tinham só uma frase na gaveta. Como o dono marcou "Quero", cada um
 - **Trabalho:** pequeno.
 - **Onde mexe no projeto:** nada nas regras do jogo: o texto da página do mod (que ainda não existe), o começo do `README.md` e a descrição em `fabric.mod.json`. Conferido: nenhum texto do jogo fala em sangrar, matar ou apostar; alguns golpes, a passiva do Renacocó e duas frases da luta dizem "ferido", e "com menos Vigor" combinaria melhor. A cena de quem perde e levanta já está pronta (`rinha/CenaFinal`). Fora da luta, o galeto do mato ainda perde vida e some quando cai (`entidade/GaloEntity`). Falta medir se os clarões dos golpes de luz e raio pedem também o aviso de luz piscando do Modrinth
 - **Minha opinião:** Recomendo fazer antes de publicar: rinha e galista são palavras da briga de verdade, e o aviso separa as duas coisas logo na entrada.
+- **Resposta do dono:** aprovada.
+- **Como ficou no jogo:** O aviso abre o README e a descrição do mod, em português e em inglês, e o texto pronto da página do mod está em `PAGINA_DO_MOD.md`. Para ele ser verdade sempre, bater num galeto do mato agora só o faz fugir. Medi os clarões da Rinha no jogo, e eles ficaram bem abaixo do limite de luz piscando.
 - **Achados:** br-30, br-31, br-32, br-34, br-44, br-45, br-48, br-49, br-50, v-11 (em `ACHADOS.md`).
 
 ## O que deixei de fora
@@ -827,8 +855,8 @@ Não são ideias: são coisas do jogo de 22/12 que a leitura ajudou a enxergar. 
 - Reddit (que recusa leitura automática), YouTube e Discord ficaram de fora. Muita conversa sobre o Cobblemon acontece neles.
 - Na página de pedidos do Cobblemon quase ninguém vota: o mais votado tem 6 votos. Por isso o interesse foi medido por quantas vezes cada complemento foi baixado e por quantas conversas repetem o assunto.
 - Ser baixado mostra procura, não opinião. Os números são aproximados, de dezembro de 2026.
-- As ideias foram conferidas lendo o código. As aprovadas foram depois testadas no Minecraft; as da gaveta, não.
+- As ideias foram conferidas lendo o código. As aprovadas, também as da gaveta, foram depois testadas no Minecraft; faltam só as duas que dependem dos ninhos.
 
 ## Próximo passo
 
-As 14 da gaveta que ganharam "Quero" esperam a resposta do dono na página. O que for aprovado entra em `JOGABILIDADE.md`, na parte "O que falta", e só então começa a ser feito.
+Tudo o que o dono aprovou está no jogo, menos duas ideias da gaveta: Puxou a quem? (`puxou`) e Padrinho de pintinho (`padrinho`) esperam os ninhos. As artes desta leva e quatro perguntas de regra esperam a resposta do dono na página de sugestões. O que ainda falta no mod está em `JOGABILIDADE.md`, na parte "O que falta".

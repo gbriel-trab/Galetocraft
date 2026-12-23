@@ -9,7 +9,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.Comparator;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
@@ -19,6 +21,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
+import br.galetocraft.entidade.GaloEntity;
 import org.junit.jupiter.api.Test;
 
 /** Os clipes que o fim da Rinha emenda um no outro (ideia 14), nas 24 espécies. */
@@ -72,6 +75,60 @@ class AnimacoesTest {
 			// o anel de estrelas fica acima do chão e do tamanho da cabeça; sem cor não há pena para voar
 			assertTrue(f.estrelas().y > 0.1 && f.estrelas().y < 4 && f.raioEstrelas() > 0.2 && f.raioEstrelas() < 2, e.id());
 			assertTrue(f.penas().size() >= 2, e.id());
+		}
+	}
+
+	/**
+	 * Os clipes que já existiam antes do arrasta-pé continuam iguais, letra por letra (fora espaço e quebra de linha), nas 24. Quem
+	 * mudar um deles de propósito troca a soma daqui pela que o teste mostra.
+	 */
+	@Test
+	void aDancaNaoMexeuNosClipesQueJaExistiam() throws Exception {
+		final MessageDigest soma = MessageDigest.getInstance("SHA-256");
+		final Set<String> ids = new TreeSet<>();
+		DadosGaletocraft.get().especies().forEach(e -> ids.add(e.id()));
+		for (String id : ids)
+			try (InputStream in = AnimacoesTest.class.getResourceAsStream("/assets/galetocraft/geckolib/animations/entity/" + id + "_vida.animation.json")) {
+				final String tudo = new String(in.readAllBytes(), StandardCharsets.UTF_8).replaceAll("\\s", "");
+				final int danca = tudo.indexOf("\"animation." + id + ".dancar\"");
+				assertTrue(danca > 0, id + ": a dança vem depois dos outros clipes");
+				soma.update(tudo.substring(0, danca).replaceAll("[},]+$", "").getBytes(StandardCharsets.UTF_8));
+			}
+		assertEquals("b8e0b8221b0daba4d013636a554f24ec05d1e797f315d72605b20053a936ad4a", HexFormat.of().formatHex(soma.digest()));
+	}
+
+	/** O arrasta-pé: o mesmo compasso nas 24, fecha o laço, roda uma volta inteira cada um na sua vez, e o par é o espelho. */
+	@Test
+	void asVinteEQuatroDancamNoMesmoCompasso() throws IOException {
+		for (Especie e : DadosGaletocraft.get().especies()) {
+			final Animacoes.Ficha f = Animacoes.de(e.id());
+			for (String nome : List.of("dancar", "dancar_par")) {
+				final JsonObject clipe = clipes(e.id()).getAsJsonObject("animation." + e.id() + "." + nome);
+				assertNotNull(clipe, e.id() + " " + nome);
+				assertTrue(clipe.get("loop").getAsBoolean(), e.id());
+				assertEquals(GaloEntity.COMPASSO, f.ticks(nome), e.id() + ": o mesmo tempo para todos, senão o par desencontra");
+				final int sinal = nome.equals("dancar") ? 1 : -1;
+				final JsonObject ossos = clipe.getAsJsonObject("bones");
+				for (String peca : ossos.keySet())
+					for (String canal : List.of("rotation", "position", "scale")) {
+						if (!ossos.getAsJsonObject(peca).has(canal) || ossos.getAsJsonObject(peca).get(canal).isJsonArray())
+							continue;
+						final double[] a = pose(clipe, peca, canal, false), b = pose(clipe, peca, canal, true);
+						if (canal.equals("rotation") && (peca.equals(e.id()) || peca.equals("nuvem")))
+							assertEquals(peca.equals("nuvem") ? 360 * sinal : -360 * sinal, b[1] - a[1], 1, e.id() + " " + peca + ": uma volta inteira, cada um para o seu lado");
+						else
+							assertArrayEquals(a, b, 0.05, e.id() + " " + nome + " " + peca + " " + canal + ": o laço fecha sem salto");
+					}
+				// dois passos para um lado: quem abre vai para a esquerda dele, o par para a direita
+				double longe = 0;
+				for (JsonElement c : ossos.getAsJsonObject(e.id()).getAsJsonObject("position").asMap().values())
+					longe = Math.max(longe, sinal * c.getAsJsonArray().get(0).getAsDouble());
+				assertTrue(longe > 5, e.id() + " " + nome + ": anda de lado (" + longe + ")");
+				// ninguém dança parado: as pernas, se tem, pisam
+				if (!e.id().equals("libeloco"))
+					assertTrue(ossos.keySet().stream().filter(o -> o.startsWith("pe_") && ossos.getAsJsonObject(o).has("rotation")).count() == 2, e.id() + ": os dois pés");
+			}
+			assertTrue(f.danca().frente() > 0.3 && f.danca().roda() >= f.danca().frente() * 0.9 && f.danca().lado() > 0.5, e.id());
 		}
 	}
 }

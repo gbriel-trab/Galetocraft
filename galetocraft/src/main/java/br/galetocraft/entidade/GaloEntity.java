@@ -11,6 +11,7 @@ import br.galetocraft.dados.Especie;
 import br.galetocraft.galo.Individuo;
 import br.galetocraft.registro.ModSons;
 import br.galetocraft.rinha.ParticulasRinha;
+import br.galetocraft.spawn.NiveisDoMato;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -37,10 +38,8 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
-import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
-import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
@@ -66,8 +65,8 @@ import software.bernie.geckolib.util.GeckoLibUtil;
  * Um galeto: serve para todas as espécies. O id vem do tipo da entidade (galetocraft:&lt;id&gt;) e escolhe o modelo, a
  * textura e as animações "animation.&lt;id&gt;.&lt;clipe&gt;".
  * <p>
- * Comportamento: neutro; passeia, olha os jogadores, dorme à noite, revida quando é atacado. As espécies com o clipe
- * "voo" também dão voos curtos.
+ * Comportamento: manso; passeia, olha os jogadores, dorme à noite e, se um jogador bate nele, foge sem se machucar
+ * ({@link FugirGoal}). As espécies com o clipe "voo" também dão voos curtos.
  * <p>
  * Cada galo é um {@link Individuo} (nível, sexo, Sangue) da espécie do banco vigente ({@link DadosGaletocraft}).
  * Os dados dele (status, Sangue, golpes) só aparecem para o treinador depois de capturado, na tela da Equipe.
@@ -92,14 +91,22 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	/** Está numa Rinha agora (parado, invulnerável, não pode ser capturado no mundo). */
 	private boolean emRinha;
 
-	/** Pose do momento, sincronizada: {@link #NORMAL}, {@link #DORMINDO}, {@link #VOANDO}, {@link #DESMAIADO} ou {@link #LEVANTANDO}. */
+	/** Pose do momento, sincronizada: {@link #NORMAL}, {@link #DORMINDO}, {@link #VOANDO}, {@link #DESMAIADO}, {@link #LEVANTANDO} ou {@link #ASSUSTADO}. */
 	private static final EntityDataAccessor<Byte> SITUACAO = SynchedEntityData.defineId(GaloEntity.class, EntityDataSerializers.BYTE);
-	private static final byte NORMAL = 0, DORMINDO = 1, VOANDO = 2, DESMAIADO = 3, LEVANTANDO = 4;
+	private static final byte NORMAL = 0, DORMINDO = 1, VOANDO = 2, DESMAIADO = 3, LEVANTANDO = 4, ASSUSTADO = 5;
 	/** Tick em que a situação de agora começou (nos dois lados). */
 	private int situacaoDesde;
 
 	/** O que ele está fazendo no mundo ({@link Papel}), sincronizado. */
 	private static final EntityDataAccessor<Byte> PAPEL = SynchedEntityData.defineId(GaloEntity.class, EntityDataSerializers.BYTE);
+
+	/** O nível dele, para o cliente mostrar a quem mira nele (0 = ainda não chegou). Acompanha o indivíduo a cada tick. */
+	private static final EntityDataAccessor<Integer> NIVEL = SynchedEntityData.defineId(GaloEntity.class, EntityDataSerializers.INT);
+	/** O arrasta-pé, sincronizado: {@link #SEM_DANCA}, {@link #DANCA_ABRE} (quem abre o passo) ou {@link #DANCA_PAR} (o espelho dele). */
+	private static final EntityDataAccessor<Byte> DANCA = SynchedEntityData.defineId(GaloEntity.class, EntityDataSerializers.BYTE);
+	public static final byte SEM_DANCA = 0, DANCA_ABRE = 1, DANCA_PAR = 2;
+	/** Uma volta da dança (6 s), igual em todas as espécies, e a passagem macia de um clipe para o outro, em ticks. */
+	public static final int COMPASSO = 120, PASSAGEM = 6;
 
 	/** Modificadores de velocidade dos objetivos: o passeio de cada espécie sai de {@link #modPasseio()}. */
 	public static final double MOD_PASSEIO = 0.8, MOD_PERSEGUIR = 1.2;
@@ -140,6 +147,8 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		dados.define(EM_RINHA, false);
 		dados.define(SITUACAO, NORMAL);
 		dados.define(PAPEL, (byte) Papel.MATO.ordinal());
+		dados.define(NIVEL, 0);
+		dados.define(DANCA, SEM_DANCA);
 	}
 
 	public static AttributeSupplier.Builder criarAtributos(double vida, double velocidade, double dano) {
@@ -163,10 +172,15 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	/** Nível, sexo e Sangue deste galo (sorteados na primeira vez, depois lidos do mundo salvo). */
 	public Individuo individuo() {
 		if (individuo == null)
-			individuo = level() instanceof ServerLevelAccessor servidor && dadosEspecie() != null
-					? Individuo.novo(dadosEspecie(), getRandom(), nivelPeloTreinadorProximo(servidor))
+			individuo = level() instanceof ServerLevelAccessor && dadosEspecie() != null
+					? Individuo.novo(dadosEspecie(), getRandom(), NiveisDoMato.sortear(dadosEspecie(), getRandom()))
 					: Individuo.selvagem(dadosEspecie(), getRandom());
 		return individuo;
+	}
+
+	/** O nível que este computador conhece: no cliente, o que o servidor mandou (0 = ainda nada). */
+	public int nivelVisto() {
+		return entityData.get(NIVEL);
 	}
 
 	public boolean emRinha() {
@@ -187,6 +201,26 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 
 	public boolean guiado() {
 		return this.guiado;
+	}
+
+	/** Entra na dança ou sai dela (servidor). Quem abre e o par têm clipes espelhados; os dois seguem o relógio do mundo. */
+	public void dancar(byte qual) {
+		entityData.set(DANCA, qual);
+	}
+
+	public byte danca() {
+		return entityData.get(DANCA);
+	}
+
+	/** É hora de entrar na dança? A passagem da pose de parado termina bem no começo da volta. */
+	public static boolean viradaDoCompasso(long hora) {
+		return Math.floorMod(hora, COMPASSO) == COMPASSO - PASSAGEM;
+	}
+
+	/** Neste tick ele está no meio da voltinha (quem abre roda nas batidas 8 e 9; o par, nas 10 e 11)? Parar aí o faria desvirar. */
+	public static boolean naVoltinha(long hora, boolean par) {
+		final int t = Math.floorMod(hora, COMPASSO), de = par ? 100 : 80;
+		return t >= de + 2 && t < de + 19;
 	}
 
 	/** O que ele está fazendo no mundo. */
@@ -233,6 +267,11 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	/** Está saindo do desmaio: levanta e sacode as penas ({@link #levantar}). */
 	public boolean isLevantando() {
 		return entityData.get(SITUACAO) == LEVANTANDO;
+	}
+
+	/** Um jogador acabou de bater nele: está correndo para longe ({@link #assustar}). */
+	public boolean isAssustado() {
+		return entityData.get(SITUACAO) == ASSUSTADO;
 	}
 
 	private void situacao(byte nova) {
@@ -319,7 +358,6 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 			return;
 		definirPapel(Papel.DESPEDIDA);
 		setDormindo(false);
-		setTarget(null);
 		getNavigation().stop();
 		this.emboraEm = this.tickCount + TICKS_DESPEDIDA;
 	}
@@ -410,24 +448,12 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	@Override
 	public SpawnGroupData finalizeSpawn(ServerLevelAccessor mundo, DifficultyInstance dificuldade,
 			EntitySpawnReason motivo, SpawnGroupData dados) {
+		final boolean nasceAgora = individuo == null;
 		if (individuo == null && dadosEspecie() != null)
-			individuo = Individuo.novo(dadosEspecie(), getRandom(), nivelPeloTreinadorProximo(mundo));
+			individuo = Individuo.novo(dadosEspecie(), getRandom(), NiveisDoMato.sortear(dadosEspecie(), getRandom()));
+		if (nasceAgora && individuo != null)
+			individuo.sortearPenaDourada(getRandom(), br.galetocraft.mundo.PenaDourada.N.umEm());
 		return super.finalizeSpawn(mundo, dificuldade, motivo, dados);
-	}
-
-	/**
-	 * Selvagens nascem perto do nível de quem está por perto (equilíbrio 21/11): de 3 abaixo a 1 acima do galeto mais
-	 * forte da equipe do jogador mais próximo (até 96 blocos). Sem ninguém por perto: nível 1 a 5.
-	 */
-	private int nivelPeloTreinadorProximo(ServerLevelAccessor mundo) {
-		final Player p = mundo.getNearestPlayer(this, 96);
-		int maior = 0;
-		if (p != null)
-			for (br.galetocraft.captura.EquipeTreinador.Guardado g : br.galetocraft.captura.EquipeTreinador.de(p).equipe())
-				maior = Math.max(maior, g.individuo().nivel());
-		if (maior <= 0)
-			return 1 + getRandom().nextInt(5);
-		return Math.max(1, Math.min(100, maior - 3 + getRandom().nextInt(5)));
 	}
 
 	@Override
@@ -443,7 +469,12 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	@Override
 	protected void readAdditionalSaveData(ValueInput entrada) {
 		super.readAdditionalSaveData(entrada);
-		entrada.child("galeto").map(Individuo::ler).ifPresent(ind -> this.individuo = ind);
+		entrada.child("galeto").map(Individuo::ler).ifPresent(ind -> {
+			this.individuo = ind;
+			final int nivel = NiveisDoMato.noMundo(dadosEspecie(), ind.nivel());
+			if (nivel != ind.nivel())
+				ind.definirNivel(nivel);
+		});
 		final String papel = entrada.getStringOr("papel", "");
 		for (Papel p : Papel.values())
 			if (p.name().equals(papel) && !p.copia())
@@ -462,7 +493,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		this.goalSelector.addGoal(0, new AdeusGoal(this));
 		this.goalSelector.addGoal(0, new br.galetocraft.rival.CristaBaixaGoal(this));
 		this.goalSelector.addGoal(0, new br.galetocraft.casa.PoleiroGoal(this));
-		this.goalSelector.addGoal(1, new MeleeAttackGoal(this, MOD_PERSEGUIR, false));
+		this.goalSelector.addGoal(1, new FugirGoal(this));
 		this.goalSelector.addGoal(2, new DormirGoal(this));
 		this.goalSelector.addGoal(3, new ChegarGoal(this));
 		if (clipes().tem("voo"))
@@ -472,7 +503,6 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		this.goalSelector.addGoal(4, new WaterAvoidingRandomStrollGoal(this, modPasseio()));
 		this.goalSelector.addGoal(5, new LookAtPlayerGoal(this, Player.class, 8.0f));
 		this.goalSelector.addGoal(6, new RandomLookAroundGoal(this));
-		this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
 	}
 
 	/**
@@ -600,13 +630,56 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		return clipes().ticks(clipe);
 	}
 
+	/** Para e canta virado para esta pessoa, sem a voz: quem chama cuida do som (o canto da manhã, {@code spawn.FilaDeCantos}). */
+	public void abrirOBico(Player para) {
+		getNavigation().stop();
+		if (para != null)
+			getLookControl().setLookAt(para);
+		acionar(clipes().tem(CANTO) ? CANTO : CANTAR, 1);
+	}
+
+	/** Não canta à toa por pelo menos estes ticks: está esperando a vez. */
+	public void calar(int ticks) {
+		this.ambientSoundTime = Math.min(this.ambientSoundTime, -ticks);
+	}
+
 	@Override
 	public void tick() {
 		super.tick();
 		if (level().isClientSide())
 			efeitosDaQueda();
-		else if (isLevantando() && ticksNaSituacao() >= clipes().ticks(LEVANTAR))
-			situacao(NORMAL);
+		else {
+			entityData.set(NIVEL, individuo().nivel());
+			if (isLevantando() && ticksNaSituacao() >= clipes().ticks(LEVANTAR) || isAssustado() && this.tickCount - this.sustoDesde >= TICKS_SUSTO)
+				situacao(NORMAL);
+		}
+		if (level() instanceof ServerLevel mundo && individuo != null && individuo.penaDourada())
+			soltarPenas(mundo);
+	}
+
+	/** Servidor: tick em que ele solta as penas de quem entrou em campo (0 = nenhum). */
+	private int penasEm;
+
+	/** Daqui a estes ticks ele solta as penas de quem entra em campo, se tiver a marca e ainda estiver na Rinha. */
+	public void penasEm(int ticks) {
+		this.penasEm = this.tickCount + ticks;
+	}
+
+	/** Servidor: o rastro de quem tem a pena dourada (null até o primeiro passo dele). */
+	private br.galetocraft.mundo.PenaDourada.Rastro rastro;
+
+	/** Andando, cai uma pena dourada atrás dele; de vez em quando, se alguém vai montado. Parado, na Rinha ou de carona, nenhuma. */
+	private void soltarPenas(ServerLevel mundo) {
+		if (this.penasEm > 0 && this.tickCount >= this.penasEm) {
+			this.penasEm = 0;
+			if (emRinha())
+				br.galetocraft.mundo.PenaDourada.entrarEmCampo(this);
+		}
+		if (this.rastro == null)
+			this.rastro = new br.galetocraft.mundo.PenaDourada.Rastro();
+		final Vec3 rumo = this.rastro.andou(position(), isVehicle(), getRandom());
+		if (rumo != null && !emRinha() && !isPassenger())
+			br.galetocraft.mundo.PenaDourada.cair(mundo, position().subtract(rumo.scale(getBbWidth() * 0.5)).add(0, getBbHeight() * 0.45, 0));
 	}
 
 	/** Cliente: as estrelas em volta da cabeça de quem caiu e as penas que voam de quem se sacode. */
@@ -688,7 +761,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	@Override
 	public boolean causeFallDamage(double altura, float peso, DamageSource fonte) {
 		if (!montaria())
-			return super.causeFallDamage(altura, peso, fonte);
+			return !isAssustado() && super.causeFallDamage(altura, peso, fonte); // o tombo de quem levou um susto também é culpa de quem bateu
 		propagateFallToPassengers(Montaria.queda(altura), peso, fonte);
 		return false;
 	}
@@ -776,35 +849,16 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	}
 
 	@Override
-	public boolean doHurtTarget(ServerLevel mundo, Entity alvo) {
-		final boolean acertou = super.doHurtTarget(mundo, alvo);
-		if (acertou)
-			acionar(paradoNoLugar() ? ACAO_ATAQUE : ATAQUE_SOMADO, 2);
-		return acertou;
-	}
-
-	@Override
-	public void setTarget(LivingEntity alvo) {
-		if (alvo != null && (papel() == Papel.RIVAL_VENCIDO || morador()))
-			return; // de crista baixa ou em casa, não compra briga
-		final boolean novo = alvo != null && getTarget() == null;
-		super.setTarget(alvo);
-		// arrumou briga: exibe-se antes de partir para cima, se nada mais estiver tocando
-		if (novo && !level().isClientSide())
-			acionar(EXIBIR, 1);
-	}
-
-	@Override
 	public void playAmbientSound() {
 		super.playAmbientSound();
-		// metade das vezes o som vem com o canto inteiro (só parado, acordado e fora de briga)
+		// metade das vezes o som vem com o canto inteiro (só parado, acordado e sossegado)
 		if (!level().isClientSide() && aToa() && getRandom().nextBoolean() && !acionar(CANTO, 1))
 			acionar(CANTAR, 1);
 	}
 
-	/** Acordado, parado no chão, sem alvo e fora da Rinha (o rival de crista baixa não está à toa: está quieto). */
+	/** Acordado, parado no chão, sem susto e fora da Rinha (o rival de crista baixa não está à toa: está quieto). */
 	private boolean aToa() {
-		return !emRinha() && papel() != Papel.RIVAL_VENCIDO && !isDormindo() && !isDesmaiado() && !isLevantando() && getTarget() == null && getNavigation().isDone() && paradoNoLugar();
+		return !emRinha() && danca() == SEM_DANCA && papel() != Papel.RIVAL_VENCIDO && !isDormindo() && !isDesmaiado() && !isLevantando() && !isAssustado() && getNavigation().isDone() && paradoNoLugar();
 	}
 
 	@Override
@@ -839,8 +893,69 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 			acionar(TEMPESTADE, 1);
 	}
 
+	/** Quanto dura a corrida de um susto, no máximo, e por quanto tempo um grito só vale para vários golpes juntos (ticks). */
+	private static final int TICKS_SUSTO = 120, UM_GRITO = 8;
+	/** Servidor: quando foi o último susto, onde, por causa de quem... */
+	private int sustoDesde = -TICKS_SUSTO;
+	Vec3 assustadoEm;
+	Entity fogeDe;
+	/** ... e para onde ele volta depois (null = fica por lá; só o rival de crista baixa espera a Pena num lugar só). */
+	Vec3 voltaPara;
+
+	/** Com o susto, quem guarda um lugar (rival, estreia) corre para além dele; passado o susto, ele volta sozinho. */
+	@Override
+	public boolean isWithinHome(BlockPos onde) {
+		return isAssustado() || super.isWithinHome(onde);
+	}
+
+	@Override
+	public boolean isWithinHome(Vec3 onde) {
+		return isAssustado() || super.isWithinHome(onde);
+	}
+
+	/** Está fugindo ou voltando da fuga para o lugar onde esperava. */
+	public boolean foraDoLugar() {
+		return isAssustado() || this.voltaPara != null;
+	}
+
+	/** Um jogador bateu nele fora da Rinha: não se machuca, grita, solta umas penas e corre ({@link FugirGoal}). Bater de novo faz correr de novo. */
+	private void assustar(ServerLevel mundo, Entity quem) {
+		final boolean grita = this.tickCount - this.sustoDesde >= UM_GRITO;
+		this.sustoDesde = this.tickCount;
+		this.assustadoEm = position();
+		this.fogeDe = quem;
+		getNavigation().stop();
+		resetFallDistance();
+		if (papel() == Papel.DESPEDIDA) { // já estava de saída: só aperta o passo
+			this.soltoPor = null;
+			setShiftKeyDown(false);
+		} else {
+			if (papel() == Papel.RIVAL_VENCIDO && this.voltaPara == null)
+				this.voltaPara = position();
+			situacao(ASSUSTADO);
+		}
+		if (!grita)
+			return;
+		makeSound(getHurtSound(mundo.damageSources().generic()));
+		acionar(DOR_SOMADA, 3);
+		final var cores = clipes().penas();
+		for (int i = 0; i < 6 + 3 * getBbWidth(); i++)
+			mundo.sendParticles(ParticulasRinha.pena(cores.get(i % cores.size())), getX(), getY(0.6), getZ(), 1, getBbWidth() * 0.35, getBbHeight() * 0.2, getBbWidth() * 0.35, 0.08);
+	}
+
+	void sossegarDoSusto() {
+		if (isAssustado())
+			situacao(NORMAL);
+	}
+
+	/** Fora da Rinha, o que vem de um jogador assusta e não tira vida; o resto do mundo machuca como sempre. */
 	@Override
 	public boolean hurtServer(ServerLevel mundo, DamageSource fonte, float dano) {
+		if (selvagem() && fonte.getEntity() instanceof Player quem && !fonte.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+			if (disponivel())
+				assustar(mundo, quem);
+			return false;
+		}
 		final boolean feriu = super.hurtServer(mundo, fonte, dano);
 		if (feriu) {
 			setDormindo(false);
@@ -896,17 +1011,17 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	// ---- GeckoLib ----
 	/** Os laços da espécie, montados uma vez (o que ela não tem cai no mais parecido). */
 	private record Lacos(RawAnimation parado, RawAnimation solo, RawAnimation andando, RawAnimation correndo, RawAnimation briga,
-			RawAnimation dormindo, RawAnimation voando) {}
+			RawAnimation dormindo, RawAnimation voando, RawAnimation dancaAbre, RawAnimation dancaPar) {}
 
 	@Override
 	public void registerControllers(AnimatableManager.ControllerRegistrar controladores) {
 		final Animacoes.Ficha ficha = clipes();
 		final Lacos lacos = new Lacos(laco("idle"), ficha.tem("solo") ? laco("solo") : null, laco("walk"), laco(ficha.tem("corrida") ? "corrida" : "walk"),
 				laco("briga"), laco(ficha.tem("dormir") ? "dormir" : ficha.tem("repouso") ? "repouso" : "idle"),
-				laco(ficha.tem("voo") ? "voo" : "idle"));
+				laco(ficha.tem("voo") ? "voo" : "idle"), laco("dancar"), laco("dancar_par"));
 
 		// 6 ticks de transição entre as poses (o Cobblemon usa 5 a 10)
-		controladores.add(new AnimationController<GaloEntity>("movimento", 6, teste -> movimento(teste, ficha, lacos)));
+		controladores.add(new AnimationController<GaloEntity>("movimento", PASSAGEM, teste -> movimento(teste, ficha, lacos)));
 
 		if (ficha.tem("piscar"))
 			controladores.add(new AnimationController<GaloEntity>("piscar", 0, this::piscar)
@@ -955,6 +1070,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	/** Escolhe a pose em laço e acerta a velocidade da passada com a velocidade real. */
 	private PlayState movimento(AnimationTest<GaloEntity> teste, Animacoes.Ficha ficha, Lacos lacos) {
 		teste.setControllerSpeed(1);
+		teste.controller().setTransitionTicks(PASSAGEM);
 		if (isDeadOrDying() || isDesmaiado() || isLevantando())
 			return teste.setAndContinue(lacos.solo() != null ? lacos.solo() : lacos.parado());
 		if (emRinha())
@@ -965,6 +1081,8 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 			return teste.setAndContinue(lacos.voando());
 		if (montaria() && isVehicle())
 			return montado(teste, ficha, lacos);
+		if (danca() != SEM_DANCA)
+			return dancando(teste, danca() == DANCA_PAR ? lacos.dancaPar() : lacos.dancaAbre());
 
 		// walkAnimation.speed() = min(distância por tick × 4, 1), já suavizado pelo jogo: × 5 = blocos por segundo
 		final float passada = this.walkAnimation.speed(teste.getDataOrDefault(DataTickets.PARTIAL_TICK, 0f));
@@ -978,11 +1096,35 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		this.paradoDesde = -1;
 		final double velocidade = passada * 5.0;
 		// quem foi solto pelo dono vai embora andando; quem perdeu a Rinha, correndo
-		final boolean corre = isAggressive() || papel() == Papel.DESPEDIDA && !isShiftKeyDown();
+		final boolean corre = isAggressive() || isAssustado() || papel() == Papel.DESPEDIDA && !isShiftKeyDown();
 		final double natural = corre ? ficha.correr() : ficha.andar();
 		if (natural > 0)
 			teste.setControllerSpeed((float) Math.clamp(velocidade / natural, 0.5, corre ? CORRER_MAX : ANDAR_MAX));
 		return teste.setAndContinue(corre ? lacos.correndo() : lacos.andando());
+	}
+
+	/**
+	 * O arrasta-pé no compasso do mundo: o ponto da volta sai do relógio do jogo, igual para todos os galetos e para todos os
+	 * jogadores. O clipe corre sozinho e a velocidade dele corrige aos poucos o que o relógio andou diferente.
+	 */
+	private PlayState dancando(AnimationTest<GaloEntity> teste, RawAnimation clipe) {
+		final AnimationController<GaloEntity> controlador = teste.controller();
+		final double volta = COMPASSO / 20.0, hora = (Math.floorMod(level().getGameTime(), COMPASSO) + teste.getDataOrDefault(DataTickets.PARTIAL_TICK, 0f)) / 20;
+		if (!clipe.equals(controlador.getCurrentRawAnimation())) {
+			// quem só o viu agora, com a dança no meio, já o vê no passo certo
+			if (hora > 0.4 && hora < volta - 0.6)
+				controlador.setTransitionTicks(0);
+			return teste.setAndContinue(clipe);
+		}
+		if (!controlador.isTransitioning()) {
+			double falta = hora - controlador.getCurrentAnimationTime();
+			falta -= volta * Math.round(falta / volta);
+			if (Math.abs(falta) > 0.25)
+				controlador.setAnimationTime(Math.min(hora, volta - 0.01));
+			else
+				teste.setControllerSpeed((float) Math.clamp(1 + falta * 2, 0.7, 1.3));
+		}
+		return PlayState.CONTINUE;
 	}
 
 	/** Parado: as manias de vez em quando; o Wukocó fica 4 a 8 s no chão e depois sobe na nuvem. */
@@ -1083,8 +1225,8 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	}
 
 	/**
-	 * À noite, parado e sem alvo, o galo dorme: para de andar e de olhar em volta. Acorda de manhã, ao levar dano ou
-	 * quando arruma briga (a perseguição tem prioridade maior e interrompe o sono). Quem é da noite (habitat noturno)
+	 * À noite, parado e sossegado, o galo dorme: para de andar e de olhar em volta. Acorda de manhã, ao levar dano ou
+	 * quando leva um susto (a fuga tem prioridade maior e interrompe o sono). Quem é da noite (habitat noturno)
 	 * dorme de dia.
 	 */
 	static class DormirGoal extends Goal {
@@ -1111,8 +1253,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 			final Level mundo = this.galo.level();
 			// o rival passa a noite acordado, à espera; o morador dorme quando o poleiro manda
 			return !this.galo.morador() && this.galo.papel() != Papel.DESPEDIDA && !this.galo.papel().rival() && this.galo.chegada == null && mundo.dimensionType().hasSkyLight() && (this.noturno ? mundo.isBrightOutside() : mundo.isDarkOutside())
-					&& this.galo.getTarget() == null && this.galo.getLastHurtByMob() == null
-					&& this.galo.onGround() && !this.galo.isInWater();
+					&& !this.galo.isAssustado() && this.galo.onGround() && !this.galo.isInWater();
 		}
 
 		@Override
@@ -1129,7 +1270,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 
 	/**
 	 * Voo curto das espécies com o clipe "voo" (Sirenocó, Quetzalcocó e Wukocó na nuvem): sobe 2 a 4 blocos, atravessa
-	 * 8 a 16 blocos e pousa devagar. Só de vez em quando, sem alvo e acordado; não leva dano de queda.
+	 * 8 a 16 blocos e pousa devagar. Só de vez em quando, sossegado e acordado; não leva dano de queda.
 	 */
 	static class VoarGoal extends Goal {
 		private static final int DURACAO = 160, POUSO = 120;
@@ -1158,7 +1299,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 
 		@Override
 		public boolean canContinueToUse() {
-			return this.galo.isVoando() && this.galo.isAlive() && this.galo.getTarget() == null && this.ticks < DURACAO + POUSO;
+			return this.galo.isVoando() && this.galo.isAlive() && this.ticks < DURACAO + POUSO;
 		}
 
 		@Override

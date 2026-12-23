@@ -309,8 +309,19 @@ final class SimuladorRinha {
 	 * nível) nas mãos de quem acerta o golpe na maioria das vezes, mas não sempre, contra quem comanda ali.
 	 */
 	static double vitoriasNaEscada(int degrau, int nivel, int n) {
+		return vitoriasNaEscada(degrau, new int[] { nivel, nivel, nivel }, nivel, n);
+	}
+
+	/** O mesmo com um time de níveis diferentes, contra o trio no nível que a escada dá para ele. */
+	static double vitoriasNaEscada(int degrau, int[] niveis, int n) {
+		final Especie qualquer = especies().get(0);
+		return vitoriasNaEscada(degrau, niveis, br.galetocraft.desafio.TrioDaEscada.nivel(IntStream.of(niveis).mapToObj(nivel -> new br.galetocraft.captura.EquipeTreinador.Guardado(
+				java.util.UUID.randomUUID(), qualquer.id(), Individuo.novo(qualquer, RandomSource.create(1), nivel))).toList()), n);
+	}
+
+	private static double vitoriasNaEscada(int degrau, int[] niveis, int nivelDeles, int n) {
 		final List<Especie> es = especies(), doMato = es.stream().filter(e -> List.of("Comum", "Raro", "Épico").contains(e.raridade())).toList();
-		final RandomSource rnd = RandomSource.create(1000L * degrau + nivel);
+		final RandomSource rnd = RandomSource.create(1000L * degrau + niveis[0]);
 		int venceu = 0;
 		for (int k = 0; k < n; k++) {
 			final List<Combatente> meus = new ArrayList<>(), deles = new ArrayList<>();
@@ -320,8 +331,9 @@ final class SimuladorRinha {
 				if (!time.contains(e))
 					time.add(e);
 			}
-			time.forEach(e -> meus.add(galeto(e, nivel, rnd, null)));
-			br.galetocraft.desafio.TrioDaEscada.sortear(degrau, nivel, rnd)
+			for (int i = 0; i < time.size(); i++)
+				meus.add(galeto(time.get(i), niveis[i], rnd, null));
+			br.galetocraft.desafio.TrioDaEscada.sortear(degrau, nivelDeles, rnd)
 					.forEach(g -> deles.add(new Combatente(DadosGaletocraft.get().especie(g.especie()), g.individuo(), null)));
 			final Rinha r = new Rinha(meus, deles, RandomSource.create(k), 0, true);
 			r.comandante = br.galetocraft.desafio.TrioDaEscada.comandante(degrau);
@@ -338,6 +350,11 @@ final class SimuladorRinha {
 				.mapToObj(d -> String.format(Locale.ROOT, "%6d | %7.1f | %8.1f | %8.1f | %8.1f", d, 100 * vitoriasNaEscada(d, 8, n),
 						100 * vitoriasNaEscada(d, 15, n), 100 * vitoriasNaEscada(d, 30, n), 100 * vitoriasNaEscada(d, 50, n)))
 				.toList().forEach(System.out::println);
+		System.out.println("time no degrau 30 | vence");
+		for (int[] t : new int[][] { { 20, 20, 20 }, { 58, 1, 1 }, { 30, 20, 10 }, { 40, 10, 10 }, { 25, 20, 15 } }) {
+			System.out.printf(Locale.ROOT, "%s | %.1f | só pela média seria %.1f%n", java.util.Arrays.toString(t), 100 * vitoriasNaEscada(30, t, n),
+					100 * vitoriasNaEscada(30, t, (int) Math.round(IntStream.of(t).average().getAsDouble()), n));
+		}
 	}
 
 	static void medirFacanhas(int n) {

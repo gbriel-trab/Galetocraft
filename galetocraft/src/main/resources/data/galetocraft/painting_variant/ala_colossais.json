@@ -1,0 +1,13 @@
+{
+  "asset_id": "galetocraft:ala_colossais",
+  "width": 4,
+  "height": 3,
+  "title": {
+    "translate": "galetocraft.alas.pintura.colossais",
+    "color": "yellow"
+  },
+  "author": {
+    "translate": "galetocraft.alas.autor",
+    "color": "gray"
+  }
+}

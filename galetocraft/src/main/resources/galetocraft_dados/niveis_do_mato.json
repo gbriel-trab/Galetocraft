@@ -1,0 +1,15 @@
+{
+	"_leia": "O nível de quem nasce solto no mundo (visita, reduto, encontro raro, ovo do criativo). Escrito à mão; o dono pode mudar. O nível é sorteado e não olha jogador nenhum. Depois de mexer, refaça a conta das vitórias com python3 ferramentas/conta_xp.py --gravar.",
+	"_campos": {
+		"faixas": "de, ate = os níveis da faixa (dentro dela, todos têm a mesma chance); chance = quantos em cada 100 saem desta faixa. As faixas vão em ordem, sem buraco, e a de cima nunca é mais comum que a de baixo. O último ate é o teto do mato: o rival também não passa dele.",
+		"lenda": "o nível de toda Lenda, venha de onde vier"
+	},
+	"faixas": [
+		{ "de": 1, "ate": 10, "chance": 40 },
+		{ "de": 11, "ate": 20, "chance": 30 },
+		{ "de": 21, "ate": 30, "chance": 15 },
+		{ "de": 31, "ate": 40, "chance": 10 },
+		{ "de": 41, "ate": 50, "chance": 5 }
+	],
+	"lenda": 80
+}

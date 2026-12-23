@@ -237,6 +237,9 @@ public final class Moradores {
 			for (PoleiroMemoria poleiro : POLEIROS)
 				if (!poleiro.isRemoved() && poleiro.dono() != null && servidor.getPlayerList().getPlayer(poleiro.dono()) instanceof ServerPlayer p)
 					poleiro.atualizar(p);
+			for (PoleiroMemoria poleiro : POLEIROS)
+				if (!poleiro.isRemoved())
+					poleiro.deixarPresentes((ServerLevel) poleiro.getLevel());
 		}
 		// só no fim do tick, nunca no meio de um carregamento: quem some, some com segurança
 		for (PoleiroMemoria poleiro : new ArrayList<>(POLEIROS))

@@ -31,6 +31,11 @@ public final class AcessoRinha {
 			});
 	}
 
+	/** Quanto o clima e o santuário da Rinha dão a um golpe deste elemento (0,25 = +25%). */
+	public static double bonusDoCampo(ServerPlayer p, br.galetocraft.dados.Elemento golpe) {
+		return rinha(p).campo.bonusDano(golpe);
+	}
+
 	@SuppressWarnings("unchecked")
 	private static Rinha rinha(ServerPlayer p) {
 		try {

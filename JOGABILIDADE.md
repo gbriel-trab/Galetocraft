@@ -40,7 +40,7 @@ Por pedido do dono (21/11), só entram no jogo as espécies com modelo oficial a
 
 As duas versões do mod foram juntadas: a que tinha telas, Rinha, Mestres e captura e a que tinha as animações de vida no mundo. Os modelos, texturas e animações aprovados estão no jogo sem nenhuma mudança (`integrar_aprovados.py --conferir` prova); o que faltava foi gerado à parte.
 
-**Animações.** Todo galeto anda, corre (quando assustado ou em briga), pisca, dorme no horário dele, sente dor, desmaia, canta, cisca e se exibe. As animações próprias tocam assim:
+**Animações.** Todo galeto anda, corre (quando leva um susto), pisca, dorme no horário dele, sente dor, desmaia, canta, cisca e se exibe. As animações próprias tocam assim:
 
 | Espécie | Animação | Quando toca |
 |---|---|---|
@@ -57,7 +57,7 @@ As duas versões do mod foram juntadas: a que tinha telas, Rinha, Mestres e capt
 
 **Passivas e golpes originais de #019 a #024** funcionam na Rinha (`rinha/Especiais.java`), com teste automático para cada um. A **Ventania do Quetzalcocó** não acaba sozinha: aparece com "∞" na tela, até outro clima entrar.
 
-**Visitas** (23/12, ideia 2): os galetos são a única vida do mundo e chegam perto de cada jogador, um de cada vez. Explorando, até metade do teto, a 24–48 blocos e fora da vista. A cada amanhecer e anoitecer (dormindo também), até três chegam cantando a 12–24 blocos; se não houver vaga, os mais antigos vão embora. Quem vem é quem mora no bioma, pela raridade (peso × chance num sorteio de 10); o que sobra do sorteio é de Caipiras de passagem, no máximo 3 por vez, e é deles que a planície vive. No fundo da caverna só vem quem é de caverna. O teto é a regra do mundo `galetocraft:visitas_por_jogador` (0 a 10; 0 = ninguém chega, nem os raros).
+**Visitas** (23/12, ideia 2): os galetos são a única vida do mundo e chegam perto de cada jogador, um de cada vez. Explorando, até metade do teto, a 24–48 blocos e fora da vista. A cada amanhecer e anoitecer (dormindo também), até três chegam cantando a 12–24 blocos; se não houver vaga, os mais antigos vão embora. De manhã, um galo puxa o outro (cartão aprovado em 23/12): quem já está por ali, até 64 blocos, canta numa fila com as visitas que chegam, do mais longe ao mais perto, um de cada vez, até 8 em uns 10 segundos, e quem fecha é o que dormiu no alto do poleiro. Uma fila por manhã, a mesma para os amigos que estão juntos; debaixo da terra ou numa Rinha não se ouve. Quem vem é quem mora no bioma, pela raridade (peso × chance num sorteio de 10); o que sobra do sorteio é de Caipiras de passagem, no máximo 3 por vez, e é deles que a planície vive. No fundo da caverna só vem quem é de caverna. O teto é a regra do mundo `galetocraft:visitas_por_jogador` (0 a 10; 0 = ninguém chega, nem os raros).
 
 **Encontros raros** (campo `encontro` do `habitats.json`): Renacocó no Nether, Frankocó na tempestade das montanhas, Sirenocó no mar à noite com chuva, Wukocó nos picos com céu limpo, e o Quetzalcocó, único no mundo, que só desce na tempestade para quem já tem galetos dos 6 elementos. Os quatro primeiros chegam cantando (23/12, ideia 6): cada um tem a sua melodia, ouvida a até 80 blocos, e penas douradas voam por 5 segundos na direção dele, uma vez por encontro. As melodias estão em `mundo/CantoRaro`.
 
@@ -106,11 +106,11 @@ O guia completo, com regras, passivas e os 278 golpes, está em [COMBATE.md](COM
 
 ## Ideias aprovadas no jogo (23/12)
 
-O dono aprovou 28 ideias do estudo de comentários de jogadores, uma delas com mudança. O [ESTUDO.md](estudos/feedback_jogadores/ESTUDO.md) conta como cada uma ficou; aqui está onde cada uma mora, para ajustar depois. Duas não estão na tabela: o Vigor do Renacocó, que se muda em `ferramentas/revisao_combate.py`, e a licença, em `galetocraft/LICENSE`.
+O dono aprovou 28 ideias da primeira lista do estudo de comentários de jogadores e 14 da gaveta, três delas com mudança. O [ESTUDO.md](estudos/feedback_jogadores/ESTUDO.md) conta como cada uma ficou; aqui está onde cada uma mora, para ajustar depois. Três não estão na tabela: o Vigor do Renacocó, que se muda em `ferramentas/revisao_combate.py`; a licença, em `galetocraft/LICENSE`; e o Aviso na porta, no começo do `README.md`, na descrição do `fabric.mod.json` e em `PAGINA_DO_MOD.md`.
 
 - **Números:** os arquivos `.json` da tabela ficam em `galetocraft/src/main/resources/galetocraft_dados/` e podem ser mudados à mão. Os outros dessa pasta (golpes, espécies, captura e mais alguns) são refeitos por programa: o que você mudar neles se perde quando ele rodar de novo.
 - **Textos:** ficam em `ferramentas/idiomas/`, português e inglês na mesma linha.
-- **Uma vez por dia:** galista, prêmio da cadeira, espantalho, reduto e Noite dos sete perguntam o dia a `mundo/Dia`, que conta dias de jogo. Com o relógio do mundo parado, o dia continua virando.
+- **Uma vez por dia:** galista, prêmio da cadeira, espantalho, balaio do poleiro, reduto e Noite dos sete perguntam o dia a `mundo/Dia`, que conta dias de jogo. Com o relógio do mundo parado, o dia continua virando.
 - **Um lugar de cada vez:** cada Mestre está no acampamento, na cadeira ou na roda dos sete, nunca em dois lugares perto um do outro. Enquanto ele está fora, o acampamento fica aceso e vazio. Cada galeto também está em um lugar só: quem sai no braço, de montaria ou para a Rinha some do terreiro enquanto você está por ali (até 64 blocos) e volta depois. Em servidor, com os jogadores longe um do outro, o mesmo Mestre pode sentar na casa dos dois na mesma noite.
 - **Teste no Minecraft:** `GALETO_MODULO=<cena> gradlew runClientGameTest` (várias cenas: separe com vírgula; em inglês, some `GALETO_LINGUA=en_us`). `GALETO_ANTIGO=1` abre um mundo salvo pela versão 0.1.0 e confere que nada do jogador se perde.
 
@@ -118,20 +118,31 @@ O dono aprovou 28 ideias do estudo de comentários de jogadores, uma delas com m
 |---|---|---|---|
 | Visitas dos galetos | `spawn/Visitas`, `spawn/Encontros` | `habitats.json`; regra `galetocraft:visitas_por_jogador` | Visitas |
 | Canto do galeto raro | `mundo/CantoRaro`, `mundo/PenaDourada` | melodias no próprio `CantoRaro` | Canto |
+| Galeto de pena dourada | `mundo/PenaDourada`; a marca em `galo/Individuo`, sorteada em `GaloEntity.finalizeSpawn` | `pena_dourada.json` (um em cada 100, o passo entre as penas), `idiomas/pena_dourada.json`; desenhos em `ferramentas/gerar_pena_dourada.py` | PenaDourada |
+| Galo do telhado | `mundo/GaloDoTelhado*`, `mundo/BuscaDeLugares`, `mundo/GiroDoGalo`; desenho em `ferramentas/arte_blocos.py` | `galo_do_telhado.json`, `idiomas/galo_do_telhado.json` | GaloDoTelhado; com `GALETO_MUNDO=normal`, GaloNoMundo |
 | Vozes | `entidade/Vozes` | `idiomas/base.json` (tela de sons) | Canto |
 | Só galetos no mundo | `mundo/SemBichos`, pacote de dados `so_galetos` | — | SemBichos |
 | Sacode a poeira | `rinha/CenaFinal`; clipe de levantar em `<id>_vida.animation.json` | — | CenaFinal, Levantar |
 | XP do Bando e da captura | `rinha/XpBando` | `xp_bando.json` | Xp |
+| Níveis do mato | `spawn/NiveisDoMato`; o nível de quem está na mira em `client/NivelNaMira` e `client/GaloRenderer` | `niveis_do_mato.json`, `idiomas/niveis.json` | Niveis |
+| Bater fora da Rinha: ele só foge | `entidade/FugirGoal`, `GaloEntity.hurtServer` | — | SoFoge |
 | Rival de topete | `rival/Rivais` | `rival.json` | Rival, RivalPoses |
 | Nome de guerra | `captura/NomeDeGuerra`, `rinha/Facanha` | `facanhas.json`, `idiomas/apelidos.json`; regra `galetocraft:so_nomes_prontos` | Nome, NomeRetratos |
 | Plumas dos Mestres | `mestre/Plumas`, `mestre/LequeDePlumas` | `idiomas/plumas.json` | Plumas |
+| Estandarte do terreiro | `rinha/Estandarte`, `rinha/ArenaTerreiro.hastear`; tela `TelaEstandarte` | `ferramentas/gerar_estandarte.py` (desenhos), `idiomas/estandarte.json` (nomes prontos); regra `galetocraft:so_nomes_prontos` | Estandarte |
+| Choveu, molhou a Rinha | `rinha/ChuvaDoCeu` | rodadas e bônus da Chuva em `campos.json`, `idiomas/rinha.json` | ChuvaNaRinha |
 | Fogueira do Mestre | `mestre/Acampamento` | `acampamento.json` | Fogueira |
 | Galista de passagem | `galista/` | `galistas.json`, `idiomas/galista.json` | Galista |
 | Caderneta do galista | progressos em `data/galetocraft/advancement/caderneta` | `ferramentas/gerar_caderneta.py`, `idiomas/caderneta.json` | Caderneta |
+| Cartela do terreiro | `meta/Cartela` (sorteio e linhas), `meta/MetaDaCartela` (as 30 metas e o que conta), `meta/Cartelas` (carimbo, prêmio e festa); tela `TelaCartela`; os fatos da luta em `rinha/Feitos` | `cartela.json`, `idiomas/cartela.json`; desenhos em `ferramentas/gerar_cartela.py` | Cartela |
 | A Pena que volta | `jogador/PenaDoJogador`, `jogador/PenaQueVolta` | — | Pena |
 | Plantel arrumado | `captura/FiltroPlantel`, `captura/BandosProntos` | — | Plantel, Sincronia |
 | Estreia do inicial | `estreia/`, `rinha/GerenciadorRinhas.estrear`; tela `TelaConvite` | `estreia.json`, `idiomas/festa.json` | Estreia |
 | Poleiro | `casa/Poleiro*`, `casa/Moradores` | `poleiro.json`, `idiomas/poleiro.json` | Poleiro |
+| Balaio da manhã | `casa/Balaio`, `casa/BalaioRegras`; dica em `client/tela/BalaioDica` | `balaio.json`, `idiomas/balaio.json` | Balaio |
+| Canto da manhã em fila | `spawn/FilaDeCantos` (o som em `entidade/Vozes.cantarPara`) | `canto_da_manha.json` | FilaDeCantos |
+| Saudade do dono: 1 dia longe, vem um; 3, três; 7, o poleiro inteiro | `casa/Saudade`, `casa/UltimaVez` | `saudade.json`, `idiomas/saudade.json` | Saudade |
+| Arrasta-pé (disco numa jukebox a até 10 blocos do poleiro) | `casa/Danca`; clipes `dancar` e `dancar_par` em `<id>_vida.animation.json`, feitos por `ferramentas/animacao/danca.py` (depois de mudar, `ferramentas/integrar_aprovados.py`) | distância, espera e folga no alto de `casa/Danca` | ArrastaPe |
 | Galeto no braço e montaria | `casa/Colo*`, `casa/Montaria` | `colo_e_montaria.json`, `idiomas/colo.json` | Colo, Montaria |
 | Compadres | `lacos/Compadres` | `lacos.json`, `idiomas/lacos.json` | Compadres |
 | De volta ao mato | `lacos/Mato`, `lacos/Redutos` | `lacos.json`, `idiomas/lacos.json` | Mato |
@@ -140,14 +151,15 @@ O dono aprovou 28 ideias do estudo de comentários de jogadores, uma delas com m
 | Amigo na arquibancada | `rinha/Arquibancada` | `xp_bando.json`, `idiomas/festa.json` | Arquibancada |
 | Cadeira na calçada e motes | `mestre/Cadeiras`, `mestre/Motes`, `rinha/Mote` | `cadeira.json`, `idiomas/cadeira.json` | Cadeira |
 | Noite dos sete Mestres | `mestre/NoiteDosSete`, `mestre/Noite*` | `noite_dos_sete.json`, `idiomas/noite.json` | Noite, SeteCasos |
-| Escada do galinheiro | `desafio/Escada*`, `desafio/TrioDaEscada`, `rinha/Comandante` | `escada.json`, `idiomas/desafios.json` | Escada |
+| Escada do galinheiro (o trio vem no meio do caminho entre a média e o mais forte dos três que lutam) | `desafio/Escada*`, `desafio/TrioDaEscada`, `rinha/Comandante` | `escada.json`, `idiomas/desafios.json` | Escada |
 | Espantalho desafiante | `desafio/Espantalho*`, `desafio/Bilhete` | `idiomas/desafios.json` | Espantalho |
+| Quadros das alas | `captura/QuadrosDasAlas`, `mixin/PaintingMixin` (voltar igual da parede); tela `TelaAlas` | `idiomas/alas.json`; as pinturas saem de `ferramentas/gerar_quadros.py`, e o tamanho na parede mora ali também | Quadros; `GALETO_QUADROS=1` (mundo antigo) |
 | Português e inglês | `texto/Textos` | `ferramentas/idiomas/*.json` e `GLOSSARIO.md`; depois de mudar, `ferramentas/idiomas.py` | TelasLingua, Narracao |
 
 **Sem os bichos do Minecraft** (pedido do dono: "deixe só os galetos"), estas coisas do jogo original mudam:
 
-- lã, couro, carne, ovos, penas, flechas e pérolas de Ender ficam raros: não vêm mais de bicho, só dos baús e das construções do mundo e um pouco da pesca. A cama passa a ser feita com 3 fardos de feno em cima de 3 tábuas;
-- varas de blaze acabaram de vez. Sem elas não dá para fazer poções nem olho de Ender, e num mundo novo não se chega ao End;
+- lã, couro, carne, ovos, penas, flechas e pérolas de Ender ficam raros: não vêm mais de bicho, só dos baús e das construções do mundo e um pouco da pesca (couro, penas e pérolas também do balaio do poleiro). A cama passa a ser feita com 3 fardos de feno em cima de 3 tábuas;
+- varas de blaze só vêm do balaio do poleiro: um Encantado de Fogo com Sangue 150 ou mais traz uma vara ou três pós de blaze por dia (sem esse Sangue, um pó ou creme de magma). É esse o caminho para poções, olho de Ender e o End num mundo novo; pérolas de Ender vêm de um Encantado de Ar com Sangue 150 ou mais, ou do Quetzalcocó;
 - aldeões e trocas: as vilas ficam vazias;
 - o dragão: o portal de volta do End abre sozinho;
 - 82 metas do Minecraft que pediam bichos ficam escondidas na tela Progressos;
@@ -164,7 +176,7 @@ Em mundos antigos, os bichos somem ao carregar. Os que tinham nome ou dono ficam
 - **Mestres:** faltam as estruturas (Altar de Cinzas etc.) e a arte aprovada: cada um já tem aparência própria, mas provisória. A frequência se muda em `acampamento.json`.
 - **Fase 6:** reprodução e ninhos, Herança de Bico, itens segurados e Rinha entre jogadores.
 - **Espécies:** as 24 estão no jogo; ver acima o que ainda é provisório nas #019 a #024.
-- **Ideias na gaveta (23/12):** 14 ideias que o dono quer ver desenvolvidas viraram cartões completos em `estudos/feedback_jogadores/ESTUDO.md`. Nenhuma entra antes da aprovação do dono.
+- **Aprovadas que esperam os ninhos:** Puxou a quem? (o filhote herda um atributo que você escolhe) e Padrinho de pintinho (ele nasce sabendo um golpe do padrinho). Os cartões estão em `estudos/feedback_jogadores/ESTUDO.md`.
 
 ## Escolhas provisórias da Fase 1 (o banco não fecha estes pontos)
 
@@ -172,7 +184,7 @@ Em mundos antigos, os bichos somem ao carregar. Os que tinham nome ou dono ficam
 - **Sangue — SG** (genética; nome nosso para o que o Pokémon chama de IV): o que o galeto herda da linhagem, "galo de sangue bom". Sorteado de 1 a 40 por atributo (regra `galeria_ivs` do banco), passado aos filhotes na reprodução. Soma 0,5 por ponto ao valor da ficha.
 - **Têmpera — TP** (treino; nome nosso para o EV): o que o galeto ganha treinando e lutando; como o aço, ganha têmpera na lida e na Rinha. Soma 0,5 × √Têmpera. Desde 22/12, cada galeto derrotado dá +10 no atributo mais alto dele a quem lutou (máximo 100).
 - **Vigor:** substituído pelo equilíbrio de 21/11 (ver abaixo).
-- **Nível dos indomados:** desde 21/11 seguem o nível do jogador mais próximo (ver abaixo).
+- **Nível dos indomados:** sorteado, sem olhar o jogador (ver "Indomados", abaixo).
 - **Vida no mundo** (corações do Minecraft): continua com os valores provisórios de antes. O Vigor da ficha é o da Rinha.
 - **Aprendizado por nível:** as 24 espécies já têm. De #001 a #012 vem do banco; de #013 a #018 e #023, da proposta aprovada; de #019 a #022 e #024 ainda é proposta provisória (ver "As 24 espécies no jogo").
 
@@ -413,8 +425,9 @@ Antes, todo golpe sem dano gastava fôlego e não fazia nada. Agora os 61 suport
 | Santuário das Raízes | golpes de Planta +15%; galeto de Planta em campo recupera 4% por rodada |
 | Santuário dos Raios | golpes Elétricos +15%; galeto Elétrico em campo ganha +10 de fôlego por rodada |
 
-- Duram 4 rodadas, contando a da invocação. Um clima e um santuário podem estar ativos juntos, e valem para os dois lados. O novo substitui o anterior do mesmo tipo, e continuam depois das trocas.
+- Duram 5 rodadas, contando a da invocação. Um clima e um santuário podem estar ativos juntos, e valem para os dois lados. O novo substitui o anterior do mesmo tipo, e continuam depois das trocas.
 - São invocados por seis suportes: Chamado do Meio-Dia, Canto das Nuvens, Assobio dos Quatro Ventos, Tambor da Areia, Hino das Raízes e Cântico dos Condutores. Cada espécie aprende o seu entre o nível 9 e o 41, ou com Mestre. Também pelos golpes de assinatura com invocação integrada: Prisão Abissal (Chuva), Jardim da Discórdia (Santuário das Raízes) e Sepultamento do Deserto (Tempestade de Areia). Nestes, vale mesmo se o golpe errar.
+- **Chuva do céu:** se está chovendo na roda, a Rinha já começa com Chuva, pelas mesmas 5 rodadas. Debaixo de telhado, na neve, no deserto e na primeira Rinha do jogador, não. A luta nunca muda o tempo do mundo.
 - **Na tela:** ícone do elemento e as rodadas que faltam, embaixo do selo do turno; o detalhe aparece ao passar o mouse. Partículas discretas na entrada e a cada rodada (estilo "A discreto" do banco).
 
 **Tipos de efeito:**
@@ -548,7 +561,7 @@ O dono pediu para rever todos os golpes para o meta do jogo. Golpes repetidos ga
 - **Mira:** um golpe forte leva cerca de 60 de pressão, então a região fica exposta no 1º acerto e rompe no 2º. A Mira decide lutas.
 - **Tanques:** o Cocórrego é muito resistente (espelho longo). A Mira, rompendo o Tronco (−30% nas duas Defesas), é a ferramenta contra tanques. O Revide das Marés, que faltava ao kit ofensivo dele, entrou em 29/11.
 
-**Indomados:** nascem de 3 níveis abaixo a 1 acima do galeto mais forte do jogador mais próximo (até 96 blocos). Sem ninguém por perto, nível 1 a 5.
+**Indomados** (pedido do dono, terceira leva): o nível é sorteado e não olha jogador nenhum. Do 1 ao 10, 40%; do 11 ao 20, 30%; do 21 ao 30, 15%; do 31 ao 40, 10%; do 41 ao 50, 5%. O teto é 50, também para o rival que volta mais forte. A Lenda é sempre 80. Os números estão em `niveis_do_mato.json`; o que isso faz com a XP está no `BALANCEAMENTO.md`.
 
 ## Escolha do inicial (21/11)
 

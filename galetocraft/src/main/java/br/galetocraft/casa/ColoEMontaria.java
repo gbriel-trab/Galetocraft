@@ -14,6 +14,7 @@ import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.entidade.Papel;
 import br.galetocraft.entidade.Vozes;
 import br.galetocraft.meta.Caderneta;
+import br.galetocraft.mundo.PenaDourada;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.texto.Textos;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
@@ -75,6 +76,8 @@ public final class ColoEMontaria {
 		/** Tick do servidor em que o jogador sobe na montaria (0 = já subiu ou desistiu) e em que ela ficou sozinha. */
 		int sobeEm, sozinhaDesde;
 		int cantaEm;
+		/** O rastro de penas douradas de quem vai no braço, se ele tem a marca. */
+		final PenaDourada.Rastro rastro = new PenaDourada.Rastro();
 		/** Sumiu porque o dono está numa Rinha: volta quando ela acabar. */
 		boolean esperando;
 
@@ -362,6 +365,7 @@ public final class ColoEMontaria {
 				jogador.setAttached(Colo.TIPO, new Colo(f.galeto, f.especie));
 			if (agora >= f.cantaEm)
 				cantar(jogador, f, agora);
+			soltarPena(jogador, f);
 			return true;
 		}
 		if (f.corpo.isRemoved())
@@ -383,6 +387,15 @@ public final class ColoEMontaria {
 		} else if (agora - f.sozinhaDesde == 1)
 			f.corpo.setHomeTo(f.corpo.blockPosition(), PASSEIO / 2);
 		return true;
+	}
+
+	/** No braço de quem anda, uma pena dourada de vez em quando. De carona (barco, montaria), nenhuma. */
+	private static void soltarPena(ServerPlayer jogador, Fora f) {
+		if (f.rastro.andou(jogador.position(), true, jogador.getRandom()) == null || jogador.isPassenger())
+			return;
+		final EquipeTreinador.Guardado g = doBando(EquipeTreinador.de(jogador), f.galeto);
+		if (g != null && g.individuo().penaDourada())
+			PenaDourada.cair(jogador.level(), Colo.lugar(jogador, f.especie));
 	}
 
 	private static void cantar(ServerPlayer jogador, Fora f, int agora) {

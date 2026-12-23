@@ -74,4 +74,14 @@ class VozesTest {
 			assertTrue(segundosEntreCantos >= 6 && segundosEntreCantos <= 8.5, galetos + " galetos: um canto a cada " + segundosEntreCantos + " s");
 		}
 	}
+
+	/** O jogo toca min(volume, 1) e o baixa em linha reta até zero em 16 blocos × max(volume, 1): a conta tem de dar a altura pedida. */
+	@Test
+	void volumeQueChegaNaAlturaPedida() {
+		for (double altura : new double[] { 0.3, 0.45, 0.6 })
+			for (double longe : new double[] { 0, 3, 8, 15, 30, 64 }) {
+				final double v = Vozes.volume(longe, altura), ouve = Math.min(v, 1) * (1 - longe / (Vozes.ALCANCE * Math.max(v, 1)));
+				assertEquals(altura, ouve, 1e-4, "a " + longe + " blocos");
+			}
+	}
 }

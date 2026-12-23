@@ -1,0 +1,13 @@
+{
+	"_leia": "Cartela do terreiro: nove desenhos, três em linha dão a XP de uma vitória ao Bando. Escrito à mão; o dono pode mudar. As metas moram em meta/MetaDaCartela.java, os desenhos em ferramentas/gerar_cartela.py e as frases em ferramentas/idiomas/cartela.json.",
+	"_campos": {
+		"rodadas_da_rapida": "vitória rápida: até tantas rodadas",
+		"vigor_de_sobra": "vitória com folga: o galeto que está em campo no fim tem mais do que esta fração do Vigor",
+		"metas_faceis": "quantas das nove são fáceis (dá para cumprir na próxima luta); o resto depende de achar o galeto certo, da hora ou do tempo. De 6 a 9: com menos de 6 não cabem três linhas só de fáceis",
+		"metas_que_saem_sozinhas": "quantas dessas fáceis uma vitória comum cumpre sem pensar (de dia, sem trocar, rápida, com folga, super eficaz). Quanto mais, mais depressa a cartela fecha. De 0 a 4; quem está começando recebe mais, porque ainda não pode cumprir as outras"
+	},
+	"rodadas_da_rapida": 5,
+	"vigor_de_sobra": 0.5,
+	"metas_faceis": 6,
+	"metas_que_saem_sozinhas": 2
+}

@@ -3,7 +3,10 @@ package br.galetocraft.entidade;
 import java.util.Map;
 
 import br.galetocraft.registro.ModSons;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 
@@ -58,6 +61,23 @@ public final class Vozes {
 	public static void cantarAoLonge(GaloEntity galeto) {
 		if (galeto != null && galeto.level() instanceof ServerLevel mundo)
 			cantar(mundo, galeto, galeto.especie(), AO_LONGE);
+	}
+
+	/**
+	 * O canto da manhã ({@code spawn.FilaDeCantos}): só este jogador ouve, do lado em que o galeto está e na altura pedida.
+	 *
+	 * @param altura de 0 a 1, já com a distância descontada
+	 * @param sorte  a mesma para todos os que ouvem este canto: o cacarejo é um só
+	 */
+	public static void cantarPara(ServerPlayer ouvinte, GaloEntity galeto, double altura, long sorte) {
+		ouvinte.connection.send(new ClientboundSoundPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(ModSons.VOZ), SoundSource.NEUTRAL, galeto.getX(), galeto.getY(),
+				galeto.getZ(), volume(galeto.distanceTo(ouvinte), altura), tom(galeto.especie()), sorte));
+	}
+
+	/** Que volume dar a um som para ele chegar nesta altura a quem está a esta distância: o jogo o baixa aos poucos até zero em 16 blocos × volume. */
+	static float volume(double distancia, double altura) {
+		final double v = distancia / (ALCANCE * (1 - altura));
+		return (float) (v > 1 ? v : altura / (1 - distancia / ALCANCE));
 	}
 
 	/** Um canto na voz desta espécie, vindo de alguém. Volume acima de 1 não fica mais alto, só vai mais longe (16 blocos × volume). */

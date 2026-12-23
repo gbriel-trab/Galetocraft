@@ -48,11 +48,16 @@ Vale para todos os textos de `ferramentas/idiomas/`. O português manda; o ingl�
 | super eficaz; não é muito eficaz | super effective; not very effective |
 | nome de guerra; rival | battle name; rival |
 | pluma; estandarte | plume; banner |
+| estandarte do terreiro; pano; desenho; nome do terreiro | yard banner; cloth; design; yard name |
 | poleiro / escada do galinheiro / espantalho / cadeira de macarrão | perch / henhouse ladder / scarecrow / string chair |
+| balaio (o cesto ao pé do poleiro); presente | basket; gift |
+| galo do telhado | weathercock |
 | reduto | home ground |
 | soltar (de volta ao mato) | release |
 | arquibancada; feno | stands; hay |
+| ala; quadro da ala; turma (de uma ala) | wing; wing portrait; crew |
 | cordel; verso; mote | cordel; verse; motto |
+| Cartela do terreiro; carimbo; três em linha | Yard card; stamp; three in a row |
 
 **Jeito de escrever**
 

@@ -2,6 +2,7 @@ package br.galetocraft.desafio;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.IntSummaryStatistics;
 import java.util.List;
 import java.util.stream.IntStream;
 
@@ -18,6 +19,15 @@ public final class TrioDaEscada {
 	private static final int QUANTOS = 3;
 
 	private TrioDaEscada() {}
+
+	/**
+	 * O nível do trio: metade a média dos três que lutam pelo jogador, metade o mais forte deles. Só a média deixava um galeto
+	 * muito forte subir carregando dois novatos.
+	 */
+	public static int nivel(List<Guardado> bando) {
+		final IntSummaryStatistics n = bando.stream().limit(QUANTOS).mapToInt(g -> g.individuo().nivel()).summaryStatistics();
+		return n.getCount() == 0 ? 1 : (int) Math.round((n.getAverage() + n.getMax()) / 2);
+	}
 
 	/** O trio que guarda este degrau (1 = o primeiro), todos neste nível. */
 	public static List<Guardado> sortear(int degrau, int nivel, RandomSource rnd) {

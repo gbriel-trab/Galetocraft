@@ -26,7 +26,7 @@ import net.minecraft.sounds.SoundSource;
 /**
  * De grão em grão (ideia 15): a XP do Bando. Dentro da Rinha quem reparte e narra é a {@link Rinha}, que sabe quem lutou;
  * aqui moram as contas que as duas usam, o que acontece com quem ganha (nível e golpes novos) e a XP dada fora dela, com
- * aviso no chat: a da captura no mundo e a do amigo na arquibancada.
+ * aviso no chat: a da captura no mundo, a do amigo na arquibancada e a da cartela do terreiro.
  */
 public final class XpBando {
 	private XpBando() {}
@@ -50,6 +50,11 @@ public final class XpBando {
 	/** A XP inteira de uma vitória contra um galeto desta espécie e nível, para um lado cujo mais forte tem {@code maiorNivel}. */
 	public static long vitoria(Especie especie, int nivel, int maiorNivel) {
 		return Regras.xpRinha(DadosGaletocraft.get(), especie.raridade(), nivel, maiorNivel, "PvE_selvagem");
+	}
+
+	/** A XP que cada um do Bando ganha por uma linha da cartela: a de vencer um Caipira do nível do mais forte. */
+	public static long daCartela(int maiorNivel) {
+		return Regras.xpRinha(DadosGaletocraft.get(), "Comum", maiorNivel, maiorNivel, "PvE_selvagem");
 	}
 
 	/** Ainda ganha XP? (No nível máximo não há o que ganhar nem o que avisar.) */
@@ -101,7 +106,7 @@ public final class XpBando {
 
 	/**
 	 * Captura fora da Rinha: o primeiro do Bando conta como quem lutou e o resto assistiu; o recém-capturado não ganha. A
-	 * conta usa o mais forte do Bando, como a do nível em que o indomado nasceu: um galeto fraco na frente não leva o bônus
+	 * conta usa o mais forte do Bando: um galeto fraco na frente não leva o bônus
 	 * de azarão por uma captura sem luta.
 	 */
 	static void capturaNoMundo(ServerPlayer jogador, EquipeTreinador.Guardado novo, boolean especieNova) {
@@ -126,6 +131,15 @@ public final class XpBando {
 	static void amigo(ServerPlayer jogador, String deQuem, long xp) {
 		final Avisos avisos = new Avisos();
 		avisos.repartir(Textos.t("arquibancada.xp", deQuem, xp), EquipeTreinador.de(jogador).equipe().stream().filter(g -> sobe(g.individuo())).toList(), xp);
+		avisos.gravar(jogador);
+	}
+
+	/** Três em linha na cartela do terreiro: o Bando inteiro leva a XP de uma vitória, sem dividir. */
+	public static void cartela(ServerPlayer jogador) {
+		final List<EquipeTreinador.Guardado> bando = EquipeTreinador.de(jogador).equipe();
+		final long xp = daCartela(bando.stream().mapToInt(g -> g.individuo().nivel()).max().orElse(1));
+		final Avisos avisos = new Avisos();
+		avisos.repartir(Textos.t("cartela.xp", xp), bando.stream().filter(g -> sobe(g.individuo())).toList(), xp);
 		avisos.gravar(jogador);
 	}
 

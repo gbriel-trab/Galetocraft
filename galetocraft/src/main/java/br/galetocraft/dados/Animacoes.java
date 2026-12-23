@@ -30,8 +30,9 @@ public final class Animacoes {
 	 *               esquerda dele, y = para cima, z = para a frente
 	 * @param raioEstrelas o raio desse anel, em blocos
 	 * @param penas  as cores (RGB) das penas que ele solta quando se sacode
+	 * @param danca  o espaço que ele pede para dançar
 	 */
-	public record Ficha(Map<String, Integer> clipes, double andar, double correr, Vec3 estrelas, double raioEstrelas, List<Integer> penas) {
+	public record Ficha(Map<String, Integer> clipes, double andar, double correr, Vec3 estrelas, double raioEstrelas, List<Integer> penas, Danca danca) {
 		public boolean tem(String clipe) {
 			return clipes.containsKey(clipe);
 		}
@@ -42,7 +43,10 @@ public final class Animacoes {
 		}
 	}
 
-	private static final Ficha VAZIA = new Ficha(Map.of(), 0, 0, Vec3.ZERO, 0.4, List.of(0xFFFFFF));
+	/** Quanto o corpo alcança no arrasta-pé, em blocos a partir do meio dele: para a frente, para a frente durante a voltinha (a cauda) e para os lados. */
+	public record Danca(double frente, double roda, double lado) {}
+
+	private static final Ficha VAZIA = new Ficha(Map.of(), 0, 0, Vec3.ZERO, 0.4, List.of(0xFFFFFF), new Danca(0.6, 1, 1.2));
 	private static final Map<String, Ficha> FICHAS = ler();
 
 	private Animacoes() {}
@@ -63,10 +67,11 @@ public final class Animacoes {
 				final JsonObject o = e.getValue().getAsJsonObject();
 				final Map<String, Integer> clipes = new LinkedHashMap<>();
 				o.getAsJsonObject("clipes").entrySet().forEach(c -> clipes.put(c.getKey(), c.getValue().getAsInt()));
-				final JsonArray estrelas = o.getAsJsonArray("estrelas");
+				final JsonArray estrelas = o.getAsJsonArray("estrelas"), danca = o.getAsJsonArray("danca");
 				fichas.put(e.getKey(), new Ficha(Map.copyOf(clipes), numero(o, "andar"), numero(o, "correr"),
 						new Vec3(estrelas.get(0).getAsDouble(), estrelas.get(1).getAsDouble(), estrelas.get(2).getAsDouble()), estrelas.get(3).getAsDouble(),
-						o.getAsJsonArray("penas").asList().stream().map(c -> Integer.parseInt(c.getAsString().substring(1), 16)).toList()));
+						o.getAsJsonArray("penas").asList().stream().map(c -> Integer.parseInt(c.getAsString().substring(1), 16)).toList(),
+						new Danca(danca.get(0).getAsDouble(), danca.get(1).getAsDouble(), danca.get(2).getAsDouble())));
 			}
 			return Map.copyOf(fichas);
 		} catch (IOException e) {

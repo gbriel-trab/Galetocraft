@@ -22,6 +22,7 @@ import net.minecraft.client.gui.Font;
  */
 public final class CartaoDaTroca {
 	public static final int L = 122, A = 154;
+	private static final int PENA = 12;
 	private static final int PAPEL = 0xFFEBD9AE, PAPEL_ESCURO = 0xFFD9C08A, MADEIRA = 0xFF4A2A16, OURO = 0xFFE0A030, TINTA = 0xFF3A2214, SUAVE = 0xFF7A5A3A,
 			VERMELHA = 0xFF8A1E1E;
 
@@ -38,9 +39,17 @@ public final class CartaoDaTroca {
 		}
 		final Lingua l = Lingua.daTela();
 		final Especie esp = DadosGaletocraft.get().especie(g.especie());
-		final List<String> nome = linhas(f, Apelidos.nome(l, g), L - 12);
-		for (int i = 0; i < Math.min(2, nome.size()); i++)
-			p.texto(i == 1 && nome.size() > 2 ? caber(f, nome.get(1) + " " + nome.get(2), L - 12) : nome.get(i), x + 6, y + (nome.size() == 1 ? 10 : 6) + i * 9, TINTA);
+		// a peninha de quem solta penas douradas ao andar vai no fim do nome: o outro precisa ver o que recebe
+		final boolean pena = g.individuo().penaDourada();
+		final int cabe = L - 12 - (pena ? PENA + 2 : 0);
+		final List<String> nome = linhas(f, Apelidos.nome(l, g), cabe);
+		for (int i = 0; i < Math.min(2, nome.size()); i++) {
+			final String linha = i == 1 && nome.size() > 2 ? caber(f, nome.get(1) + " " + nome.get(2), cabe) : nome.get(i);
+			final int ny = y + (nome.size() == 1 ? 10 : 6) + i * 9;
+			p.texto(linha, x + 6, ny, TINTA);
+			if (pena && i == Math.min(2, nome.size()) - 1)
+				p.figura(GaletocraftMod.id("textures/gui/sprites/bando/pena_dourada.png"), x + 8 + f.width(linha), ny - 2, PENA, PENA);
+		}
 		p.quadro(x + 5, y + 26, 40, 40, MADEIRA);
 		p.quadro(x + 6, y + 27, 38, 38, 0xFF3F7A45);
 		p.figura(TelaBase.figuraId(g.especie()), x + 6, y + 27, 38, 38);

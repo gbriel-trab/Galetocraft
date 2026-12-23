@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "M": [
+      "minecraft:iron_ingot",
+      "minecraft:copper_ingot"
+    ],
+    "S": "minecraft:stick"
+  },
+  "pattern": [
+    "M  ",
+    "MMM",
+    " S "
+  ],
+  "result": {
+    "id": "galetocraft:galo_do_telhado",
+    "count": 1
+  }
+}

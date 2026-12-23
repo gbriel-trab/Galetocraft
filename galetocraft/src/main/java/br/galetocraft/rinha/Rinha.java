@@ -204,6 +204,10 @@ final class Rinha {
 		if (plateiaAdv != null)
 			plateiaAdv.ajustar(torcidaAdv.valor());
 		prepararCampo();
+		// o mote da chuva já trouxe a dele, que não acaba
+		final boolean chove = mote != Mote.CHUVA && ChuvaDoCeu.molha(jogador, entMeu, entAdv);
+		if (chove)
+			campo.invocar("chuva");
 		meus.get(0).entrar();
 		adv.entrar();
 		// Galetário: encontrar a espécie revela aparência, nome e elementos
@@ -218,6 +222,8 @@ final class Rinha {
 			passo(t("rinha.manda", desafio.curto, adv.nomeCompleto(lingua)), () -> seExibir(entAdv));
 		}
 		passo(chamada(meus.get(0)), () -> seExibir(this.entMeu));
+		if (chove)
+			passo(t("rinha.chove"), this::ambienteDoCampo);
 		Especiais.aoEntrar(adv, ctx);
 		Especiais.aoEntrar(meu(), ctx);
 		Passivas.aoEntrar(adv, false, ctx);
@@ -2436,7 +2442,7 @@ final class Rinha {
 		final EventosRinha.Resultado r = new EventosRinha.Resultado(jogador, desafio, comoAcabou,
 				lutaram.stream().map(eq::achar).filter(java.util.Objects::nonNull).toList(), advs.stream().map(c -> c.especie).toList(),
 				advs.stream().mapToInt(c -> c.individuo.nivel()).max().orElse(1),
-				desafio == null && entAdv != null && entAdv.isAlive() ? entAdv : null, turno);
+				desafio == null && entAdv != null && entAdv.isAlive() ? entAdv : null, turno, feitos.fatos(this));
 		if (desafio != null)
 			desafio.aoTerminar.accept(r);
 		EventosRinha.TERMINOU.invoker().terminou(r);

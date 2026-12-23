@@ -73,7 +73,7 @@ public class TelaTroca extends TelaBase {
 		cartao(g, deleX, topo, e.dele().orElse(null), fechado, mx, my, dica);
 
 		final int by = y + ALTURA - 26, cy = topo + CartaoDaTroca.A + 3, cw = 2 * CartaoDaTroca.L + 6;
-		final int melhor = Stream.concat(eq.equipe().stream(), eq.reservas().stream()).mapToInt(q -> q.individuo().nivel()).max().orElse(0);
+		final int melhor = eq.maiorNivel();
 		if (e.dele().isPresent() && e.dele().get().individuo().nivel() >= melhor + Numeros.FORTE_DEMAIS) {
 			final List<FormattedCharSequence> aviso = font.split(Textos.t("troca.forte"), cw);
 			for (int i = 0; i < Math.min(2, aviso.size()); i++)
@@ -120,8 +120,9 @@ public class TelaTroca extends TelaBase {
 				g.drawString(font, nv, cx + CELULA - 2 - font.width(nv), cy + CELULA - 9, Terreiro.TEXTO, true);
 				areas.add(new Area("meu" + (fila * COLUNAS + i), cx, cy, CELULA, CELULA, () -> oferecer(este ? null : q.id())));
 			}
+			Galinheiro.pena(g, q, cx + 1, cy + CELULA - Galinheiro.PENA - 1);
 			if (sobre) {
-				dica.addAll(Galinheiro.dica(font, q));
+				dica.addAll(Galinheiro.dicaComPena(font, q));
 				if (!pode)
 					dica.addAll(Galinheiro.frase(font, 0xFF9A7A, Textos.t("troca.trava." + trava.name().toLowerCase(java.util.Locale.ROOT))));
 			}
@@ -147,6 +148,8 @@ public class TelaTroca extends TelaBase {
 				dica.addAll(DicaGolpe.linhas(font, i));
 		} else if (my < y + 26) {
 			dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Apelidos.nome(q)));
+			if (q.individuo().penaDourada())
+				dica.addAll(Galinheiro.dicaDaPena(font));
 		}
 	}
 

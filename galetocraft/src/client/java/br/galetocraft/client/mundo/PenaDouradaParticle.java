@@ -7,11 +7,13 @@ import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.particle.SpriteSet;
+import net.minecraft.client.renderer.state.QuadParticleRenderState;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Quaternionf;
 
 /**
  * Uma pena dourada no ar ({@link br.galetocraft.mundo.PenaDourada}). Lançada com força, voa reto no rumo dela, com o cabinho na
@@ -87,6 +89,12 @@ public final class PenaDouradaParticle extends SingleQuadParticle {
 	protected int getLightColor(float parcial) {
 		final int luz = super.getLightColor(parcial);
 		return Math.max(luz & 0xFFFF, 12 << 4) | luz & 0xFFFF0000;
+	}
+
+	/** A que cai pousa em cima do chão, e não com metade enterrada nele. */
+	@Override
+	protected void extractRotatedQuad(QuadParticleRenderState quadro, Quaternionf giro, float x, float y, float z, float parcial) {
+		super.extractRotatedQuad(quadro, giro, x, this.voa ? y : y + this.quadSize * 0.7f, z, parcial);
 	}
 
 	@Override

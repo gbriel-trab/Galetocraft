@@ -6,6 +6,6 @@
   "environment": "*",
   "mixins": ["galetocraft-teste.mixins.json"],
   "entrypoints": {
-    "fabric-client-gametest": ["br.galetocraft.teste.PirococoTesteCliente", "br.galetocraft.teste.GaleriaTesteCliente", "br.galetocraft.teste.PirococoBenchmark", "br.galetocraft.teste.JogabilidadeTesteCliente", "br.galetocraft.teste.SuportesTesteCliente", "br.galetocraft.teste.VidaTesteCliente", "br.galetocraft.teste.ModulosTesteCliente", "br.galetocraft.teste.EntradaTesteCliente", "br.galetocraft.teste.MundoAntigoTesteCliente"]
+    "fabric-client-gametest": ["br.galetocraft.teste.PirococoTesteCliente", "br.galetocraft.teste.GaleriaTesteCliente", "br.galetocraft.teste.PirococoBenchmark", "br.galetocraft.teste.JogabilidadeTesteCliente", "br.galetocraft.teste.SuportesTesteCliente", "br.galetocraft.teste.VidaTesteCliente", "br.galetocraft.teste.ModulosTesteCliente", "br.galetocraft.teste.EntradaTesteCliente", "br.galetocraft.teste.MundoAntigoTesteCliente", "br.galetocraft.teste.QuadrosMundoTesteCliente"]
   }
 }

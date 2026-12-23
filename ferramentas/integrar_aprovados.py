@@ -18,9 +18,10 @@ Uso (na raiz do repositório):
      cantar, exibir, desmaio, levantar, ciscar, sacudir, olhar   do gerador (ferramentas/animacao/galo.py), também
                        aditivos; quem flutua (Libelocó e Wukocó) não cisca. O 'levantar' começa na pose em que o 'desmaio'
                        termina e acaba na pose neutra
+     dancar, dancar_par   o arrasta-pé, em laço, para quem abre e para o par (ferramentas/animacao/danca.py)
 3. Escreve galetocraft_dados/animacoes.json: a duração de cada clipe, a velocidade de chão natural do andar e do correr
    (o GaloEntity acelera ou freia o passo por ela, para o pé não patinar), o anel em que as estrelas do fim da Rinha giram
-   em volta da cabeça de quem caiu e as cores das penas que ele solta quando se sacode.
+   em volta da cabeça de quem caiu, as cores das penas que ele solta quando se sacode e o espaço que ele pede para dançar.
 4. Ovo gerador e nomes das espécies que ainda não tinham.
 """
 import hashlib, json, math, shutil, sys
@@ -35,6 +36,7 @@ from estilo import Animacao, _n
 from rig import Rig
 from galo import Gerador
 from gerar import ASSETS, perfil
+from danca import dancar
 
 APROVADOS = RAIZ / "modelos/aprovados"
 DADOS = RAIZ / "galetocraft/src/main/resources/galetocraft_dados"
@@ -477,6 +479,8 @@ def integrar(m, altura):
         if de == "quirk_olhar": olhos(a, olho, {0: 0, 1.32: 1, 1.48: 0, 3.0: 0}, aditiva=True)
         a.nome = para
         saida.append(a)
+    danca, espaco = dancar(rig, anims, altura)
+    saida += danca
     estilo.salvar(ASSETS / f"geckolib/animations/entity/{id_}_vida.animation.json", id_, saida)
     if not (ASSETS / f"textures/item/{id_}_spawn_egg.png").exists():
         item_ovo(id_, ASSETS / f"textures/entity/{id_}.png")
@@ -489,6 +493,7 @@ def integrar(m, altura):
         if v: ficha[chave] = v
     ficha["estrelas"] = anel_de_estrelas(rig, anims, vida["desmaio"], altura)
     ficha["penas"] = penas(geo, ASSETS / f"textures/entity/{id_}.png", rig)
+    ficha["danca"] = espaco
     print(f"{m['numero']} {id_}: {len(anims)} clipes aprovados + {len(vida)} complementos"
           f" (andar {ficha.get('andar')} b/s, correr {ficha.get('correr')} b/s){'' if olho else '  SEM PISCAR'}")
     return ficha
@@ -506,7 +511,8 @@ if __name__ == "__main__":
     arq.write_text(json.dumps({"_aviso": "Gerado por ferramentas/integrar_aprovados.py. clipes = duração em ticks; andar e "
                                "correr = velocidade de chão (blocos/s) em que o pé não patina, na altura do jogo; estrelas = o "
                                "anel de estrelas em volta da cabeça de quem caiu (blocos: esquerda, cima, frente e raio); penas = "
-                               "as cores das penas que voam quando ele se sacode.",
+                               "as cores das penas que voam quando ele se sacode; danca = quanto ele alcança dançando (blocos: para a "
+                               "frente, para a frente durante a voltinha e para os lados).",
                                "especies": {i: fichas[i] for i in ordem if i in fichas}}, ensure_ascii=False, indent=1) + "\n",
                    encoding="utf-8")
     sys.exit(0 if conferir() else 1)

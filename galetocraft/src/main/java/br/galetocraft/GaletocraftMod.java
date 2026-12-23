@@ -47,6 +47,7 @@ public class GaletocraftMod implements ModInitializer {
 		PenaDoJogador.registrar();
 		Preferencias.registrar();
 		Plumas.registrar();
+		br.galetocraft.rinha.Estandarte.registrar();
 
 		// dados do banco vigente (espécies, golpes, regras) e o habitat de cada espécie
 		DadosGaletocraft.get();
@@ -68,6 +69,7 @@ public class GaletocraftMod implements ModInitializer {
 		br.galetocraft.mundo.Dia.registrar();
 		PenaDourada.registrar();
 		CantoRaro.registrar();
+		br.galetocraft.mundo.GaloDoTelhado.registrar();
 		Visitas.registrar();
 		Encontros.registrar();
 
@@ -76,6 +78,7 @@ public class GaletocraftMod implements ModInitializer {
 		br.galetocraft.rinha.XpBando.registrar();
 		br.galetocraft.rival.Rivais.registrar();
 		br.galetocraft.captura.NomeDeGuerra.registrar();
+		br.galetocraft.meta.Cartelas.registrar();
 
 		// ---- Mestres: fogueira e galista de passagem ----
 		br.galetocraft.galista.Galistas.registrar();
@@ -84,6 +87,7 @@ public class GaletocraftMod implements ModInitializer {
 
 		// ---- casa: poleiro, colo e montaria ----
 		PoleiroBlock.registrar();
+		br.galetocraft.casa.Saudade.registrar();
 		br.galetocraft.casa.ColoEMontaria.registrar();
 
 		// ---- desafios: cadeira, Noite dos sete, escada e espantalho ----

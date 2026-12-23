@@ -1,6 +1,7 @@
 package br.galetocraft.meta;
 
 import java.util.Locale;
+import java.util.Set;
 
 import br.galetocraft.GaletocraftMod;
 import net.minecraft.advancements.AdvancementHolder;
@@ -65,6 +66,8 @@ public final class Caderneta {
 
 	/** Marca a meta como cumprida (na segunda vez não faz nada). */
 	public static void marcar(ServerPlayer jogador, Meta meta) {
+		if (meta == Meta.COLO) // a cartela tem esta também, quantas vezes vier
+			Cartelas.cumpriu(jogador, Set.of(MetaDaCartela.COLO));
 		final AdvancementHolder m = jogador.level().getServer().getAdvancements().get(GaletocraftMod.id("caderneta/" + meta.id()));
 		if (m == null)
 			return;

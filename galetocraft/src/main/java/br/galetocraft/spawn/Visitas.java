@@ -36,7 +36,8 @@ import net.minecraft.world.phys.Vec3;
  * <ul>
  * <li><b>Explorando</b>: até metade do teto, um a cada 10 s, a 24–48 blocos, onde ninguém está olhando.</li>
  * <li><b>Amanhecer e anoitecer</b> (também quando se dorme): até {@value #CANTORES} chegam cantando a 12–24 blocos, um depois do
- *     outro. Se não houver vaga, os mais antigos vão embora: cara nova todo dia.</li>
+ *     outro. Se não houver vaga, os mais antigos vão embora: cara nova todo dia. De manhã eles chegam logo e cantam na fila de
+ *     quem já está por ali ({@link FilaDeCantos}).</li>
  * <li><b>Quem vem</b>: quem mora no bioma ({@link HabitatGaletos}), pela raridade. O que sobra do sorteio é de Caipiras de
  *     passagem, no máximo {@value #DE_PASSAGEM_MAX} por vez: a planície, que não tem morador, vive deles.</li>
  * <li><b>No fundo da caverna</b>: só quem é de caverna, no escuro.</li>
@@ -106,10 +107,12 @@ public final class Visitas {
 
 	public static void registrar() {
 		ServerTickEvents.END_SERVER_TICK.register(Visitas::tick);
+		ServerTickEvents.END_SERVER_TICK.register(FilaDeCantos::tick);
 		ServerPlayerEvents.LEAVE.register(p -> ESPERAS.remove(p.getUUID()));
 		ServerLifecycleEvents.SERVER_STOPPED.register(servidor -> {
 			ESPERAS.clear();
 			ERA_NOITE.clear();
+			FilaDeCantos.esquecer();
 		});
 	}
 
@@ -134,8 +137,15 @@ public final class Visitas {
 			final Espera e = espera(p, agora);
 			e.cantores = CANTORES;
 			e.virada = agora;
-			e.proximoCantor = agora + 40;
+			e.proximoCantor = agora + (noite ? 40 : 0);
 		}
+		if (!noite)
+			FilaDeCantos.amanhecer(mundo, agora);
+	}
+
+	/** O amanhecer das visitas ainda não chegou neste mundo? */
+	static boolean aindaNoite(ServerLevel mundo) {
+		return ERA_NOITE.getOrDefault(mundo.dimension(), noite(mundo.getDayTime()));
 	}
 
 	/** É noite pelo relógio do mundo. Não olha a claridade: a trovoada escurece o céu sem anoitecer. */
@@ -177,7 +187,7 @@ public final class Visitas {
 		return g.isAlive() && g.papel() == Papel.MATO && !g.isPersistenceRequired();
 	}
 
-	private static ServerPlayer maisProximo(ServerLevel mundo, GaloEntity g) {
+	static ServerPlayer maisProximo(ServerLevel mundo, GaloEntity g) {
 		ServerPlayer melhor = null;
 		for (ServerPlayer q : mundo.players())
 			if (!q.isSpectator() && (melhor == null || q.distanceToSqr(g) < melhor.distanceToSqr(g)))
@@ -248,8 +258,8 @@ public final class Visitas {
 			return;
 		}
 		e.dado = p.getRandom().nextDouble();
-		// 3 a 6 segundos até o próximo; quem está junto ouviu o mesmo canto
-		final int proximo = agora + 60 + p.getRandom().nextInt(60);
+		// 3 a 6 segundos até o próximo (de manhã, logo: quem espaça os cantos é a fila); quem está junto ouviu o mesmo canto
+		final int proximo = agora + (FilaDeCantos.temFila(p) ? OLHADA : 60 + p.getRandom().nextInt(60));
 		for (ServerPlayer q : ((ServerLevel) p.level()).players())
 			if (q == p || q.position().closerThan(p.position(), JUNTOS)) {
 				final Espera dele = espera(q, agora);
@@ -283,7 +293,7 @@ public final class Visitas {
 		final List<GaloEntity> podem = perto.stream()
 				.filter(g -> g.getTags().contains(MARCA) && (!soDePassagem || g.getTags().contains(MARCA_DE_PASSAGEM)))
 				.filter(g -> chegouHa == Integer.MAX_VALUE || g.tickCount > chegouHa)
-				.filter(g -> !g.emRinha() && g.getTarget() == null && !g.isPassenger() && !g.isVehicle() && !g.isLeashed())
+				.filter(g -> !g.emRinha() && !g.isAssustado() && !g.isPassenger() && !g.isVehicle() && !g.isLeashed())
 				.sorted(Comparator.comparingInt((GaloEntity g) -> g.tickCount).reversed()).toList();
 		GaloEntity vai = podem.stream().filter(g -> g.level().getNearestPlayer(g, DE_OLHO) == null).findFirst().orElse(null);
 		if (vai == null && valeEscondido)
@@ -429,6 +439,8 @@ public final class Visitas {
 		if (!mundo.addFreshEntity(g))
 			return null;
 		g.chegar(caminho(mundo, p, g, cantando), cantando);
+		if (cantando)
+			FilaDeCantos.entrar(g);
 		// apareceu na frente de alguém: uma poeirinha, como quem veio correndo
 		if (visto)
 			mundo.sendParticles(ParticleTypes.POOF, x, g.getY(0.5), z, 8, 0.3, 0.3, 0.3, 0.02);

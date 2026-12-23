@@ -10,7 +10,7 @@
   "distancia_minima_mesma_especie": "não chega se já houver outro da mesma espécie a até N blocos",
   "caverna": "se existir (true), visita quem está no fundo da caverna, no escuro; não anda de passagem por outros biomas",
   "agua": "se existir (true), pode chegar com os pés na água rasa; não anda de passagem por outros biomas",
-  "encontro": "se existir, a espécie não chega de visita: é encontro raro, sorteado por minuto perto de cada jogador. chance_por_minuto; clima (tempestade, chuva, limpo); na_agua; unico (um por mundo, vai embora com a tempestade); nivel; exige_elementos (quantos dos 6 no bando)"
+  "encontro": "se existir, a espécie não chega de visita: é encontro raro, sorteado por minuto perto de cada jogador. chance_por_minuto; clima (tempestade, chuva, limpo); na_agua; unico (um por mundo, vai embora com a tempestade); exige_elementos (quantos dos 6 no bando)"
  },
  "especies": {
   "pirococo": {
@@ -334,7 +334,6 @@
     "chance_por_minuto": 0.002,
     "clima": "tempestade",
     "unico": true,
-    "nivel": 70,
     "exige_elementos": 6
    }
   },

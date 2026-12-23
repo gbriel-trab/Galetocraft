@@ -103,12 +103,17 @@ public class GaletocraftClient implements ClientModInitializer {
 		// ---- mundo: visitas, cantos e vozes ----
 		br.galetocraft.client.mundo.PenasDouradas.registrar();
 		br.galetocraft.client.mundo.Cantoria.registrar();
+		br.galetocraft.client.mundo.GaloDoTelhadoRenderer.registrar();
+
+		// ---- mato: o nível de quem está na mira ----
+		NivelNaMira.registrar();
 
 		// ---- depois da Rinha: rival, nome de guerra, XP do Bando ----
 		ParticulasDaQueda.registrar();
 		ClientPlayNetworking.registerGlobalReceiver(br.galetocraft.captura.NomeDeGuerra.Gritou.TIPO,
 				(pacote, ctx) -> br.galetocraft.client.tela.TelaNome.ouvir(pacote));
 		ClientTickEvents.END_CLIENT_TICK.register(br.galetocraft.client.tela.TelaNome::esperar);
+		br.galetocraft.client.tela.AvisoDaCartela.registrar();
 		AoSair.registrar(() -> br.galetocraft.client.tela.TelaNome.ouvir(null));
 
 		// ---- Mestres: fogueira e galista de passagem ----
@@ -137,6 +142,7 @@ public class GaletocraftClient implements ClientModInitializer {
 		br.galetocraft.client.casa.GaletoNoColo.registrar();
 
 		// ---- desafios: cadeira, Noite dos sete, escada e espantalho ----
+		br.galetocraft.client.tela.TelaEstandarte.ouvir();
 		EntityRenderers.register(br.galetocraft.mestre.AssentoEntity.TIPO, net.minecraft.client.renderer.entity.NoopRenderer::new);
 		ClientPlayNetworking.registerGlobalReceiver(br.galetocraft.mestre.Cadeiras.Abrir.TIPO, (pacote, ctx) -> {
 			if (!(ctx.client().screen instanceof TelaRinha))

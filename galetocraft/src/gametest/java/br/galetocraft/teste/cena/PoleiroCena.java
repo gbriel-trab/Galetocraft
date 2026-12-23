@@ -370,10 +370,12 @@ public final class PoleiroCena implements CenaNoJogo {
 		palco.conferirIgual(List.of(), palco.noServidor(PoleiroCena::apertados), "quem dorme no chão não dorme dentro do outro");
 		palco.conferir(palco.noServidor(p -> noChao(p).allMatch(g -> Math.abs(Mth.degreesDifference(g.getYRot(), paraOPoleiro(g))) < 26)), "e dorme de cara para o poleiro");
 		palco.comando("effect clear @p");
-		palco.comando("time set 23400");
-		palco.esperar(34);
+		// amanhece de verdade: os de baixo descem, e o do alto espera a vez dele na fila de cantos
+		Relogio.comandos(palco, "time set 23400", "gamerule advance_time true");
+		palco.conferir(palco.esperarAte(300, () -> palco.noServidor(p -> corpos(p).stream().filter(g -> g.getY() > -58.9).count()) == 1), "de manhã os de baixo descem: " + cena());
 		palco.foto("manha_canto");
-		palco.conferir(esperarCena("SOLTOS", 500), "de manhã descem: " + cena());
+		palco.conferir(esperarCena("SOLTOS", 500), "e o do alto, depois de cantar: " + cena());
+		palco.comando("gamerule advance_time false");
 		palco.conferir(palco.noServidor(p -> corpos(p).stream().allMatch(g -> g.getY() < -58.9 && !g.isNoGravity() && !g.isDormindo())), "todos no chão, acordados: "
 				+ palco.noServidor(p -> corpos(p).stream().map(g -> g.especie() + String.format(Locale.ROOT, " y%.1f", g.getY() + 60) + (g.isNoGravity() ? " no ar" : "") + (g.isDormindo() ? " dormindo" : "")).toList()));
 		final List<Vec3> antes = palco.noServidor(p -> corpos(p).stream().map(GaloEntity::position).toList());
