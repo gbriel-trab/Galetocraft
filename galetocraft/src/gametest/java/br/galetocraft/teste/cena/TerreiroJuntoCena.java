@@ -69,7 +69,8 @@ public final class TerreiroJuntoCena implements CenaNoJogo {
 
 	/** Quantos dançam com a caixa numa sala fechada, a nove blocos do poleiro. */
 	private int atrasDaParede() {
-		palco.comando("fill -5 -60 -6 5 -57 3 stone hollow");
+		palco.comando("fill -5 -60 -6 5 -57 3 stone");
+		palco.comando("fill -4 -60 -5 4 -58 2 air");
 		tocar(NA_SALA);
 		palco.esperarAte(500, () -> dancam(UM) == 10);
 		final int n = dancam(UM);
@@ -107,8 +108,10 @@ public final class TerreiroJuntoCena implements CenaNoJogo {
 		palco.esperar(12);
 		tocar(CAIXA);
 		palco.fazerNoServidor(p -> AcessoSaudade.longe(p, 8, 0));
+		palco.esperar(25);
 		palco.esperarAte(400, () -> dancam(UM) >= 6);
 		palco.log("a festa espera: dançam " + dancam(UM) + ", devidos " + palco.noServidor(AcessoSaudade::devidos));
+		palco.conferir(dancam(UM) >= 6 && palco.noServidor(AcessoSaudade::devidos) == 8, "ele ainda não chegou: dançam, e a festa é devida");
 		palco.comando("tp @p 0.5 -60 1.5 0 15");
 		final boolean veio = palco.esperarAte(400, () -> palco.noServidor(p -> AcessoSaudade.devidos(p) == 0));
 		palco.esperar(12);
