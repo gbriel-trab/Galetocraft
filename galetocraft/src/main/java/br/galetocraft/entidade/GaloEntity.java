@@ -102,6 +102,11 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 
 	/** O nível dele, para o cliente mostrar a quem mira nele (0 = ainda não chegou). Acompanha o indivíduo a cada tick. */
 	private static final EntityDataAccessor<Integer> NIVEL = SynchedEntityData.defineId(GaloEntity.class, EntityDataSerializers.INT);
+	/** O arrasta-pé, sincronizado: {@link #SEM_DANCA}, {@link #DANCA_ABRE} (quem abre o passo) ou {@link #DANCA_PAR} (o espelho dele). */
+	private static final EntityDataAccessor<Byte> DANCA = SynchedEntityData.defineId(GaloEntity.class, EntityDataSerializers.BYTE);
+	public static final byte SEM_DANCA = 0, DANCA_ABRE = 1, DANCA_PAR = 2;
+	/** Uma volta da dança (6 s), igual em todas as espécies, e a passagem macia de um clipe para o outro, em ticks. */
+	public static final int COMPASSO = 120, PASSAGEM = 6;
 
 	/** Modificadores de velocidade dos objetivos: o passeio de cada espécie sai de {@link #modPasseio()}. */
 	public static final double MOD_PASSEIO = 0.8, MOD_PERSEGUIR = 1.2;
@@ -143,6 +148,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		dados.define(SITUACAO, NORMAL);
 		dados.define(PAPEL, (byte) Papel.MATO.ordinal());
 		dados.define(NIVEL, 0);
+		dados.define(DANCA, SEM_DANCA);
 	}
 
 	public static AttributeSupplier.Builder criarAtributos(double vida, double velocidade, double dano) {
@@ -195,6 +201,26 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 
 	public boolean guiado() {
 		return this.guiado;
+	}
+
+	/** Entra na dança ou sai dela (servidor). Quem abre e o par têm clipes espelhados; os dois seguem o relógio do mundo. */
+	public void dancar(byte qual) {
+		entityData.set(DANCA, qual);
+	}
+
+	public byte danca() {
+		return entityData.get(DANCA);
+	}
+
+	/** É hora de entrar na dança? A passagem da pose de parado termina bem no começo da volta. */
+	public static boolean viradaDoCompasso(long hora) {
+		return Math.floorMod(hora, COMPASSO) == COMPASSO - PASSAGEM;
+	}
+
+	/** Neste tick ele está no meio da voltinha (quem abre roda nas batidas 8 e 9; o par, nas 10 e 11)? Parar aí o faria desvirar. */
+	public static boolean naVoltinha(long hora, boolean par) {
+		final int t = Math.floorMod(hora, COMPASSO), de = par ? 100 : 80;
+		return t >= de + 2 && t < de + 19;
 	}
 
 	/** O que ele está fazendo no mundo. */
@@ -819,7 +845,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 
 	/** Acordado, parado no chão, sem susto e fora da Rinha (o rival de crista baixa não está à toa: está quieto). */
 	private boolean aToa() {
-		return !emRinha() && papel() != Papel.RIVAL_VENCIDO && !isDormindo() && !isDesmaiado() && !isLevantando() && !isAssustado() && getNavigation().isDone() && paradoNoLugar();
+		return !emRinha() && danca() == SEM_DANCA && papel() != Papel.RIVAL_VENCIDO && !isDormindo() && !isDesmaiado() && !isLevantando() && !isAssustado() && getNavigation().isDone() && paradoNoLugar();
 	}
 
 	@Override
@@ -972,17 +998,17 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	// ---- GeckoLib ----
 	/** Os laços da espécie, montados uma vez (o que ela não tem cai no mais parecido). */
 	private record Lacos(RawAnimation parado, RawAnimation solo, RawAnimation andando, RawAnimation correndo, RawAnimation briga,
-			RawAnimation dormindo, RawAnimation voando) {}
+			RawAnimation dormindo, RawAnimation voando, RawAnimation dancaAbre, RawAnimation dancaPar) {}
 
 	@Override
 	public void registerControllers(AnimatableManager.ControllerRegistrar controladores) {
 		final Animacoes.Ficha ficha = clipes();
 		final Lacos lacos = new Lacos(laco("idle"), ficha.tem("solo") ? laco("solo") : null, laco("walk"), laco(ficha.tem("corrida") ? "corrida" : "walk"),
 				laco("briga"), laco(ficha.tem("dormir") ? "dormir" : ficha.tem("repouso") ? "repouso" : "idle"),
-				laco(ficha.tem("voo") ? "voo" : "idle"));
+				laco(ficha.tem("voo") ? "voo" : "idle"), laco("dancar"), laco("dancar_par"));
 
 		// 6 ticks de transição entre as poses (o Cobblemon usa 5 a 10)
-		controladores.add(new AnimationController<GaloEntity>("movimento", 6, teste -> movimento(teste, ficha, lacos)));
+		controladores.add(new AnimationController<GaloEntity>("movimento", PASSAGEM, teste -> movimento(teste, ficha, lacos)));
 
 		if (ficha.tem("piscar"))
 			controladores.add(new AnimationController<GaloEntity>("piscar", 0, this::piscar)
@@ -1031,6 +1057,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	/** Escolhe a pose em laço e acerta a velocidade da passada com a velocidade real. */
 	private PlayState movimento(AnimationTest<GaloEntity> teste, Animacoes.Ficha ficha, Lacos lacos) {
 		teste.setControllerSpeed(1);
+		teste.controller().setTransitionTicks(PASSAGEM);
 		if (isDeadOrDying() || isDesmaiado() || isLevantando())
 			return teste.setAndContinue(lacos.solo() != null ? lacos.solo() : lacos.parado());
 		if (emRinha())
@@ -1041,6 +1068,8 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 			return teste.setAndContinue(lacos.voando());
 		if (montaria() && isVehicle())
 			return montado(teste, ficha, lacos);
+		if (danca() != SEM_DANCA)
+			return dancando(teste, danca() == DANCA_PAR ? lacos.dancaPar() : lacos.dancaAbre());
 
 		// walkAnimation.speed() = min(distância por tick × 4, 1), já suavizado pelo jogo: × 5 = blocos por segundo
 		final float passada = this.walkAnimation.speed(teste.getDataOrDefault(DataTickets.PARTIAL_TICK, 0f));
@@ -1059,6 +1088,30 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		if (natural > 0)
 			teste.setControllerSpeed((float) Math.clamp(velocidade / natural, 0.5, corre ? CORRER_MAX : ANDAR_MAX));
 		return teste.setAndContinue(corre ? lacos.correndo() : lacos.andando());
+	}
+
+	/**
+	 * O arrasta-pé no compasso do mundo: o ponto da volta sai do relógio do jogo, igual para todos os galetos e para todos os
+	 * jogadores. O clipe corre sozinho e a velocidade dele corrige aos poucos o que o relógio andou diferente.
+	 */
+	private PlayState dancando(AnimationTest<GaloEntity> teste, RawAnimation clipe) {
+		final AnimationController<GaloEntity> controlador = teste.controller();
+		final double volta = COMPASSO / 20.0, hora = (Math.floorMod(level().getGameTime(), COMPASSO) + teste.getDataOrDefault(DataTickets.PARTIAL_TICK, 0f)) / 20;
+		if (!clipe.equals(controlador.getCurrentRawAnimation())) {
+			// quem só o viu agora, com a dança no meio, já o vê no passo certo
+			if (hora > 0.4 && hora < volta - 0.6)
+				controlador.setTransitionTicks(0);
+			return teste.setAndContinue(clipe);
+		}
+		if (!controlador.isTransitioning()) {
+			double falta = hora - controlador.getCurrentAnimationTime();
+			falta -= volta * Math.round(falta / volta);
+			if (Math.abs(falta) > 0.25)
+				controlador.setAnimationTime(Math.min(hora, volta - 0.01));
+			else
+				teste.setControllerSpeed((float) Math.clamp(1 + falta * 2, 0.7, 1.3));
+		}
+		return PlayState.CONTINUE;
 	}
 
 	/** Parado: as manias de vez em quando; o Wukocó fica 4 a 8 s no chão e depois sobe na nuvem. */

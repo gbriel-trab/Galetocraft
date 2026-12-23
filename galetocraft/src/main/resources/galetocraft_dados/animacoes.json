@@ -1,5 +1,5 @@
 {
- "_aviso": "Gerado por ferramentas/integrar_aprovados.py. clipes = duração em ticks; andar e correr = velocidade de chão (blocos/s) em que o pé não patina, na altura do jogo; estrelas = o anel de estrelas em volta da cabeça de quem caiu (blocos: esquerda, cima, frente e raio); penas = as cores das penas que voam quando ele se sacode.",
+ "_aviso": "Gerado por ferramentas/integrar_aprovados.py. clipes = duração em ticks; andar e correr = velocidade de chão (blocos/s) em que o pé não patina, na altura do jogo; estrelas = o anel de estrelas em volta da cabeça de quem caiu (blocos: esquerda, cima, frente e raio); penas = as cores das penas que voam quando ele se sacode; danca = quanto ele alcança dançando (blocos: para a frente, para a frente durante a voltinha e para os lados).",
  "especies": {
   "pirococo": {
    "clipes": {
@@ -20,7 +20,9 @@
     "levantar": 64,
     "ciscar": 48,
     "sacudir": 26,
-    "olhar": 60
+    "olhar": 60,
+    "dancar": 120,
+    "dancar_par": 120
    },
    "andar": 0.436,
    "correr": 0.955,
@@ -34,6 +36,11 @@
     "#4F1A33",
     "#982439",
     "#EBC597"
+   ],
+   "danca": [
+    0.53,
+    1.05,
+    1.65
    ]
   },
   "cocorrego": {
@@ -55,7 +62,9 @@
     "levantar": 64,
     "ciscar": 48,
     "sacudir": 26,
-    "olhar": 60
+    "olhar": 60,
+    "dancar": 120,
+    "dancar_par": 120
    },
    "andar": 0.824,
    "correr": 1.294,
@@ -69,6 +78,11 @@
     "#96CDF9",
     "#F16C0B",
     "#1C3769"
+   ],
+   "danca": [
+    0.85,
+    1.6,
+    2.0
    ]
   },
   "esporoco": {
@@ -91,7 +105,9 @@
     "levantar": 64,
     "ciscar": 48,
     "sacudir": 26,
-    "olhar": 60
+    "olhar": 60,
+    "dancar": 120,
+    "dancar_par": 120
    },
    "andar": 0.36,
    "correr": 0.767,
@@ -105,6 +121,11 @@
     "#23543B",
     "#D32D43",
     "#67182E"
+   ],
+   "danca": [
+    0.54,
+    1.18,
+    1.51
    ]
   },
   "cocorak": {
@@ -126,7 +147,9 @@
     "levantar": 64,
     "ciscar": 48,
     "sacudir": 26,
-    "olhar": 60
+    "olhar": 60,
+    "dancar": 120,
+    "dancar_par": 120
    },
    "andar": 0.912,
    "correr": 1.921,
@@ -140,6 +163,11 @@
     "#FFBD5A",
     "#6C2B63",
     "#AD5125"
+   ],
+   "danca": [
+    1.31,
+    2.53,
+    3.11
    ]
   },
   "cocorion": {
@@ -161,7 +189,9 @@
     "levantar": 64,
     "ciscar": 48,
     "sacudir": 26,
-    "olhar": 60
+    "olhar": 60,
+    "dancar": 120,
+    "dancar_par": 120
    },
    "andar": 0.604,
    "correr": 1.495,
@@ -175,6 +205,11 @@
     "#197330",
     "#FFF6F0",
     "#C7A3C2"
+   ],
+   "danca": [
+    0.42,
+    1.4,
+    1.85
    ]
   },
   "cocorvolt": {
@@ -196,7 +231,9 @@
     "levantar": 64,
     "ciscar": 48,
     "sacudir": 26,
-    "olhar": 60
+    "olhar": 60,
+    "dancar": 120,
+    "dancar_par": 120
    },
    "andar": 0.936,
    "correr": 1.913,
@@ -210,6 +247,11 @@
     "#694A69",
     "#292039",
     "#CD8A6C"
+   ],
+   "danca": [
+    0.78,
+    1.74,
+    2.35
    ]
   },
   "taturico": {
@@ -231,7 +273,9 @@
     "levantar": 64,
     "ciscar": 48,
     "sacudir": 26,
-    "olhar": 60
+    "olhar": 60,
+    "dancar": 120,
+    "dancar_par": 120
    },
    "andar": 0.335,
    "correr": 0.751,
@@ -245,6 +289,11 @@
     "#95412E",
     "#C9653D",
     "#F1922A"
+   ],
+   "danca": [
+    0.84,
+    1.08,
+    1.27
    ]
   },
   "axococo": {
@@ -266,7 +315,9 @@
     "levantar": 64,
     "ciscar": 48,
     "sacudir": 26,
-    "olhar": 60
+    "olhar": 60,
+    "dancar": 120,
+    "dancar_par": 120
    },
    "andar": 0.274,
    "correr": 0.614,
@@ -280,6 +331,11 @@
     "#7D619F",
     "#FCD7C0",
     "#4185CC"
+   ],
+   "danca": [
+    0.71,
+    0.81,
+    0.99
    ]
   },
   "vagalo": {
@@ -301,7 +357,9 @@
     "levantar": 64,
     "ciscar": 48,
     "sacudir": 26,
-    "olhar": 60
+    "olhar": 60,
+    "dancar": 120,
+    "dancar_par": 120
    },
    "andar": 0.308,
    "correr": 0.689,
@@ -315,6 +373,11 @@
     "#15454C",
     "#F6C27E",
     "#287780"
+   ],
+   "danca": [
+    0.57,
+    0.7,
+    0.87
    ]
   },
   "morcegalo": {
@@ -336,7 +399,9 @@
     "levantar": 64,
     "ciscar": 48,
     "sacudir": 26,
-    "olhar": 60
+    "olhar": 60,
+    "dancar": 120,
+    "dancar_par": 120
    },
    "andar": 0.289,
    "correr": 0.648,
@@ -350,6 +415,11 @@
     "#4B2542",
     "#D5A5D0",
     "#A8345C"
+   ],
+   "danca": [
+    0.47,
+    0.66,
+    1.04
    ]
   },
   "espinhoco": {
@@ -371,7 +441,9 @@
     "levantar": 64,
     "ciscar": 48,
     "sacudir": 26,
-    "olhar": 60
+    "olhar": 60,
+    "dancar": 120,
+    "dancar_par": 120
    },
    "andar": 0.284,
    "correr": 0.635,
@@ -385,6 +457,11 @@
     "#873E2E",
     "#F4BC82",
     "#A0B638"
+   ],
+   "danca": [
+    0.71,
+    0.9,
+    1.14
    ]
   },
   "salambrasa": {
@@ -406,7 +483,9 @@
     "levantar": 64,
     "ciscar": 48,
     "sacudir": 26,
-    "olhar": 60
+    "olhar": 60,
+    "dancar": 120,
+    "dancar_par": 120
    },
    "andar": 0.189,
    "correr": 0.423,
@@ -420,6 +499,11 @@
     "#5D2939",
     "#D74430",
     "#FB8647"
+   ],
+   "danca": [
+    0.62,
+    0.7,
+    1.23
    ]
   },
   "quartzalo": {
@@ -441,7 +525,9 @@
     "levantar": 64,
     "ciscar": 48,
     "sacudir": 26,
-    "olhar": 60
+    "olhar": 60,
+    "dancar": 120,
+    "dancar_par": 120
    },
    "andar": 0.483,
    "correr": 1.081,
@@ -455,6 +541,11 @@
     "#AA4B34",
     "#F4BA86",
     "#D88D61"
+   ],
+   "danca": [
+    0.79,
+    1.06,
+    1.34
    ]
   },
   "carangoco": {
@@ -476,7 +567,9 @@
     "levantar": 64,
     "ciscar": 48,
     "sacudir": 26,
-    "olhar": 60
+    "olhar": 60,
+    "dancar": 120,
+    "dancar_par": 120
    },
    "andar": 0.381,
    "correr": 0.854,
@@ -490,6 +583,11 @@
     "#A62726",
     "#F45437",
     "#2A3A70"
+   ],
+   "danca": [
+    0.78,
+    1.3,
+    1.48
    ]
   },
   "faiscoco": {
@@ -511,7 +609,9 @@
     "levantar": 64,
     "ciscar": 48,
     "sacudir": 26,
-    "olhar": 60
+    "olhar": 60,
+    "dancar": 120,
+    "dancar_par": 120
    },
    "andar": 0.318,
    "correr": 0.712,
@@ -525,6 +625,11 @@
     "#CE1F29",
     "#533442",
     "#F19520"
+   ],
+   "danca": [
+    0.76,
+    0.94,
+    1.23
    ]
   },
   "libeloco": {
@@ -545,7 +650,9 @@
     "desmaio": 40,
     "levantar": 64,
     "sacudir": 26,
-    "olhar": 60
+    "olhar": 60,
+    "dancar": 120,
+    "dancar_par": 120
    },
    "estrelas": [
     0.343,
@@ -557,6 +664,11 @@
     "#214597",
     "#EAFAF3",
     "#8EC3CE"
+   ],
+   "danca": [
+    0.51,
+    0.9,
+    1.26
    ]
   },
   "castoroco": {
@@ -578,7 +690,9 @@
     "levantar": 64,
     "ciscar": 48,
     "sacudir": 26,
-    "olhar": 60
+    "olhar": 60,
+    "dancar": 120,
+    "dancar_par": 120
    },
    "andar": 0.344,
    "correr": 0.769,
@@ -592,6 +706,11 @@
     "#8D4028",
     "#DE7127",
     "#D3B945"
+   ],
+   "danca": [
+    0.73,
+    1.09,
+    1.27
    ]
   },
   "mariposoco": {
@@ -613,7 +732,9 @@
     "levantar": 64,
     "ciscar": 48,
     "sacudir": 26,
-    "olhar": 60
+    "olhar": 60,
+    "dancar": 120,
+    "dancar_par": 120
    },
    "andar": 0.43,
    "correr": 0.962,
@@ -627,6 +748,11 @@
     "#68203C",
     "#FFC27A",
     "#E47F2F"
+   ],
+   "danca": [
+    0.55,
+    1.11,
+    1.5
    ]
   },
   "renacoco": {
@@ -650,7 +776,9 @@
     "levantar": 64,
     "ciscar": 48,
     "sacudir": 26,
-    "olhar": 60
+    "olhar": 60,
+    "dancar": 120,
+    "dancar_par": 120
    },
    "andar": 0.544,
    "correr": 1.139,
@@ -664,6 +792,11 @@
     "#A4CFE2",
     "#812359",
     "#A4467B"
+   ],
+   "danca": [
+    0.71,
+    1.31,
+    2.03
    ]
   },
   "frankoco": {
@@ -686,7 +819,9 @@
     "levantar": 64,
     "ciscar": 48,
     "sacudir": 26,
-    "olhar": 60
+    "olhar": 60,
+    "dancar": 120,
+    "dancar_par": 120
    },
    "andar": 0.677,
    "correr": 1.515,
@@ -700,6 +835,11 @@
     "#949537",
     "#C1B456",
     "#EBDB9C"
+   ],
+   "danca": [
+    1.07,
+    2.09,
+    2.65
    ]
   },
   "cabacoco": {
@@ -723,7 +863,9 @@
     "levantar": 64,
     "ciscar": 48,
     "sacudir": 26,
-    "olhar": 60
+    "olhar": 60,
+    "dancar": 120,
+    "dancar_par": 120
    },
    "andar": 0.653,
    "correr": 1.461,
@@ -737,6 +879,11 @@
     "#A1355C",
     "#4B202F",
     "#C47A5D"
+   ],
+   "danca": [
+    1.22,
+    2.01,
+    2.32
    ]
   },
   "sirenoco": {
@@ -761,7 +908,9 @@
     "levantar": 64,
     "ciscar": 48,
     "sacudir": 26,
-    "olhar": 60
+    "olhar": 60,
+    "dancar": 120,
+    "dancar_par": 120
    },
    "andar": 0.437,
    "correr": 0.915,
@@ -775,6 +924,11 @@
     "#304582",
     "#D5CED9",
     "#222040"
+   ],
+   "danca": [
+    0.69,
+    1.88,
+    2.26
    ]
   },
   "quetzalcoco": {
@@ -799,7 +953,9 @@
     "levantar": 64,
     "ciscar": 48,
     "sacudir": 26,
-    "olhar": 60
+    "olhar": 60,
+    "dancar": 120,
+    "dancar_par": 120
    },
    "andar": 0.509,
    "correr": 1.035,
@@ -813,6 +969,11 @@
     "#18695C",
     "#F2DCBA",
     "#A42E43"
+   ],
+   "danca": [
+    0.88,
+    2.98,
+    3.35
    ]
   },
   "wukoco": {
@@ -838,7 +999,9 @@
     "desmaio": 40,
     "levantar": 64,
     "sacudir": 26,
-    "olhar": 60
+    "olhar": 60,
+    "dancar": 120,
+    "dancar_par": 120
    },
    "andar": 0.403,
    "correr": 0.845,
@@ -852,6 +1015,11 @@
     "#A74430",
     "#FFCC54",
     "#4E4B4D"
+   ],
+   "danca": [
+    0.7,
+    1.8,
+    2.02
    ]
   }
  }
