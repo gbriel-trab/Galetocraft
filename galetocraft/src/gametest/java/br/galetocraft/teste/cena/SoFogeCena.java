@@ -161,6 +161,7 @@ public final class SoFogeCena implements CenaNoJogo {
 		palco.comando("time set midnight");
 		final UUID id = RinhaNoPalco.indomado(palco, "taturico:20", 0.5, 8.5);
 		palco.fazerNoServidor(p -> g(p, id).setCustomName(net.minecraft.network.chat.Component.literal("Bidu")));
+		palco.fazerNoServidor(p -> g(p, id).setPersistenceRequired()); // como faz a etiqueta: não some por ficar longe
 		Relogio.acelerar(palco, 20);
 		boolean dormiu = false;
 		for (int i = 0; i < 20 && !dormiu; i++, Relogio.acelerar(palco, 200))
