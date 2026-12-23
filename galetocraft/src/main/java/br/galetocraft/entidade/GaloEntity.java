@@ -614,11 +614,24 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 			soltarPenas(mundo);
 	}
 
+	/** Servidor: tick em que ele solta as penas de quem entrou em campo (0 = nenhum). */
+	private int penasEm;
+
+	/** Daqui a estes ticks ele solta as penas de quem entra em campo, se tiver a marca e ainda estiver na Rinha. */
+	public void penasEm(int ticks) {
+		this.penasEm = this.tickCount + ticks;
+	}
+
 	/** Servidor: o rastro de quem tem a pena dourada (null até o primeiro passo dele). */
 	private br.galetocraft.mundo.PenaDourada.Rastro rastro;
 
 	/** Andando, cai uma pena dourada atrás dele; de vez em quando, se alguém vai montado. Parado, na Rinha ou de carona, nenhuma. */
 	private void soltarPenas(ServerLevel mundo) {
+		if (this.penasEm > 0 && this.tickCount >= this.penasEm) {
+			this.penasEm = 0;
+			if (emRinha())
+				br.galetocraft.mundo.PenaDourada.entrarEmCampo(this);
+		}
 		if (this.rastro == null)
 			this.rastro = new br.galetocraft.mundo.PenaDourada.Rastro();
 		final Vec3 rumo = this.rastro.andou(position(), isVehicle(), getRandom());

@@ -32,6 +32,9 @@ public final class PenaDourada {
 
 	public static final Numeros N = ler();
 
+	/** Ticks do começo da Rinha até a faixa "VS" (1,9 s, na tela da Rinha) acabar de sair da frente. */
+	private static final int FAIXA_VS = 36;
+
 	private PenaDourada() {}
 
 	private static Numeros ler() {
@@ -67,6 +70,12 @@ public final class PenaDourada {
 			return;
 		final double l = galo.getBbWidth() * 0.5 + 0.15;
 		mundo.sendParticles(TIPO, galo.getX(), galo.getY(0.8), galo.getZ(), N.naRinha(), l, galo.getBbHeight() * 0.2, l, 0.02);
+	}
+
+	/** A Rinha abriu com estes dois em campo: as penas esperam a faixa "VS" sair da frente deles. */
+	public static void naAbertura(GaloEntity meu, GaloEntity adversario) {
+		meu.penasEm(FAIXA_VS);
+		adversario.penasEm(FAIXA_VS);
 	}
 
 	/** Conta o chão que alguém andou e diz quando é a hora de cair outra pena. */

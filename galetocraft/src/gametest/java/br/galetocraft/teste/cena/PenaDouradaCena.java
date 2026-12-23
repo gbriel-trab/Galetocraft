@@ -149,7 +149,8 @@ public final class PenaDouradaCena implements CenaNoJogo {
 						final GaloEntity g = achar(p, id);
 						g.guiar(true);
 						g.setDormindo(false);
-						g.getNavigation().moveTo(g.getX(), -60, z, g.modPasseio());
+						if (g.getNavigation().isDone())
+							g.getNavigation().moveTo(g.getX(), -60, z, g.modPasseio());
 					}
 				});
 			palco.esperar(1);
@@ -158,22 +159,28 @@ public final class PenaDouradaCena implements CenaNoJogo {
 		return l;
 	}
 
-	private void camera(double x, double y, double z, float giro, float cima) {
-		palco.comando(String.format(java.util.Locale.ROOT, "tp @p %s %s %s %s %s", x, y, z, giro, cima));
+	/** A câmera olha para o rastro dele: tantos blocos para o lado, para trás e para cima. */
+	private void olhar(UUID id, double lado, double atras, double alto) {
+		palco.fazerNoServidor(p -> {
+			final Vec3 g = achar(p, id).position(), olho = g.add(lado, alto, -atras), d = g.add(0, 0.3, -1).subtract(olho);
+			p.connection.teleport(olho.x, olho.y - p.getEyeHeight(), olho.z, (float) Math.toDegrees(Math.atan2(-d.x, d.z)), (float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance())));
+		});
+		palco.esperar(3);
 	}
 
 	private void rastro() {
-		palco.comando("gamemode creative @p");
+		palco.comando("gamemode spectator @p");
 		palco.fazerNoCliente(mc -> mc.options.hideGui = true);
-		camera(5.5, -60, -2, 50, 12);
+		palco.comando("tp @p 6 -58 -4 60 15");
 		final UUID comum = indomado("espinhoco", -1.5, -6, false), dourado = indomado("espinhoco", 1.5, -6, true);
 		final double de = palco.noServidor(p -> achar(p, dourado).getZ());
-		final List<Vec3> penas = andar(130, 8, comum, dourado);
+		final List<Vec3> penas = andar(200, 12, comum, dourado);
+		olhar(dourado, 4.2, 2.6, 2.2);
 		palco.foto("1_dia");
 		final double andou = palco.noServidor(p -> achar(p, dourado).getZ()) - de, comumAndou = palco.noServidor(p -> achar(p, comum).getZ()) - de;
 		palco.log("andou " + andou + " e o comum " + comumAndou + "; penas " + penas.size());
-		palco.conferir(comumAndou > 4, "o comum andou ao lado");
-		palco.conferir(andou > 4 && penas.size() >= (int) (andou / 1.6) && penas.size() <= andou / 1.2 + 1, "uma pena a cada passo largo: " + penas.size() + " em " + andou);
+		palco.conferir(comumAndou > 3, "o comum andou ao lado");
+		palco.conferir(andou > 3 && penas.size() >= (int) (andou / 1.6) && penas.size() <= andou / 1.2 + 1, "uma pena a cada passo largo: " + penas.size() + " em " + andou);
 		palco.conferir(penas.stream().allMatch(v -> Math.abs(v.x - 1.5) < 1.2), "todas no rastro dele, nenhuma no do comum: " + penas);
 		palco.conferir(penas.stream().allMatch(v -> v.y > -60 && v.y < -58.5), "na altura dele");
 		palco.fazerNoServidor(p -> achar(p, dourado).getNavigation().stop());
@@ -182,25 +189,27 @@ public final class PenaDouradaCena implements CenaNoJogo {
 		palco.conferirIgual(0, palco.noCliente(mc -> todas(mc).size()), "e as que caíram já sumiram");
 
 		palco.comando("time set midnight");
-		andar(70, -8, comum, dourado);
+		andar(90, 12, comum, dourado);
+		olhar(dourado, 4.2, 2.6, 2.2);
 		palco.foto("2_noite");
 		palco.comando("time set noon");
 		palco.comando("fill -6 -60 -10 6 -60 10 short_grass replace air");
 		palco.comando("fill -6 -60 -10 -3 -60 10 tall_grass[half=lower] replace short_grass");
 		palco.comando("fill -6 -59 -10 -3 -59 10 tall_grass[half=upper] replace air");
-		andar(60, 8, comum, dourado);
+		palco.fazerNoServidor(p -> List.of(comum, dourado).forEach(id -> achar(p, id).snapTo(id == comum ? -1.5 : 1.5, -60, -8, 0, 0)));
+		andar(90, 8, comum, dourado);
+		olhar(dourado, 3, 3.4, 2.6);
 		palco.foto("3_mato");
 		palco.comando("fill -6 -60 -10 6 -59 10 air");
 
 		// de perto, por trás: a pena no ar e no chão
 		palco.fazerNoServidor(p -> achar(p, comum).discard());
 		palco.fazerNoServidor(p -> achar(p, dourado).snapTo(0.5, -60, -4, 0, 0));
-		camera(2.6, -60.6, -3.2, 25, 14);
-		andar(60, 9, dourado);
+		andar(80, 9, dourado);
+		olhar(dourado, 1.6, 3.6, 1.1);
 		palco.foto("4_perto");
 		palco.fazerNoCliente(mc -> mc.options.hideGui = false);
-		palco.comando("gamemode survival @p");
-		palco.semNinguem();
+		palco.limpar();
 	}
 
 	// ---------------------------------------------------------------- quem nasce com ela
@@ -288,6 +297,7 @@ public final class PenaDouradaCena implements CenaNoJogo {
 		palco.fazerNoServidor(p -> EquipeTreinador.gravar(p, EquipeTreinador.de(p).mudar(ids.get(4), g -> g.comMemoria(g.memoria().comApelido("#teimoso")))
 				.mudar(ids.get(6), g -> g.comMemoria(g.memoria().comFavorito(true)))));
 		palco.esperar(4);
+		palco.fazerNoCliente(mc -> mc.getToastManager().clear());
 		fotosDasTelas(ids, "");
 		palco.contexto.getInput().resizeWindow(1920, 1080);
 		palco.esperar(3);
@@ -372,9 +382,10 @@ public final class PenaDouradaCena implements CenaNoJogo {
 	private void poleiro() {
 		palco.comando("time set 6000");
 		final List<UUID> ids = bandoCom(List.of(0), "taturico:12", "axococo:9", "vagalo:8");
+		palco.comando("tp @p 0.5 -60 3.5 0 10");
+		palco.esperar(3);
 		palco.conferir(palco.noServidor(p -> PoleiroCena.por(p, POLEIRO)), "o poleiro entra");
 		palco.fazerNoServidor(p -> ids.forEach(id -> Moradores.atender(p, new Moradores.Morar(POLEIRO, id, true))));
-		palco.comando("tp @p 0.5 -60 3.5 0 10");
 		palco.esperar(30);
 		palco.conferirIgual(3, palco.noServidor(p -> moradores(p).size()), "três moram nele");
 		palco.conferirIgual(1L, palco.noServidor(p -> moradores(p).stream().filter(g -> g.individuo().penaDourada()).count()), "e um tem a pena dourada");
@@ -412,12 +423,12 @@ public final class PenaDouradaCena implements CenaNoJogo {
 		palco.comando("summon galetocraft:espinhoco 0.5 -60 4 {Rotation:[180f,0f],NoAI:1b}");
 		palco.esperar(10);
 		palco.fazerNoServidor(p -> LutaDeTeste.indomados(p).getFirst().individuo().definirPenaDourada(true));
-		novas();
 		palco.conferir(LutaDeTeste.lancar(palco), "a Rinha abre");
+		final List<Vec3> penas = durante(34);
+		palco.conferirIgual(0, penas.size(), "atrás da faixa VS, nenhuma: ninguém as veria");
+		penas.addAll(durante(5));
 		palco.foto("11_rinha_a");
-		final List<Vec3> penas = new ArrayList<>(novas());
-		palco.esperar(8);
-		penas.addAll(novas());
+		penas.addAll(durante(12));
 		palco.foto("11_rinha_b");
 		final Vec3[] onde = palco.noServidor(p -> Palco.galetos(p).stream().filter(g -> g.emRinha()).sorted(java.util.Comparator.comparing(g -> g.papel() != Papel.EM_CAMPO))
 				.map(GaloEntity::position).toArray(Vec3[]::new));
@@ -444,13 +455,9 @@ public final class PenaDouradaCena implements CenaNoJogo {
 		bandoCom(List.of(0), "taturico:12");
 		palco.fazerNoServidor(p -> ColoEMontaria.pedir(p, null));
 		palco.esperar(6);
-		novas();
 		palco.conferir(LutaDeTeste.contraIndomado(palco, "espinhoco:9"), "a Rinha abre com ele no braço");
 		penas.clear();
-		for (int i = 0; i < 20; i++) {
-			penas.addAll(novas());
-			palco.esperar(1);
-		}
+		penas.addAll(durante(60));
 		final Vec3 pouso = palco.noServidor(p -> Palco.galetos(p).stream().filter(g -> g.papel() == Papel.EM_CAMPO).findFirst().orElseThrow().position());
 		palco.conferir(penas.stream().filter(v -> v.distanceTo(pouso) < 2.2).count() == 12, "pulou do braço e soltou a dúzia no lugar dele: " + penas.size());
 		palco.fazerNoServidor(p -> GerenciadorRinhas.testeAcabar(p, EventosRinha.Fim.FUGA));

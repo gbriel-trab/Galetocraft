@@ -442,10 +442,8 @@ public final class ColoEMontaria {
 
 	/** O galeto do jogador, já no lugar dele na arena, chega até ali num pulo só (de = null: não faz nada). */
 	public static void pularParaArena(GaloEntity quem, Vec3 de) {
-		if (de == null || !(quem.level() instanceof ServerLevel mundo)) {
-			PenaDourada.entrarEmCampo(quem);
+		if (de == null || !(quem.level() instanceof ServerLevel mundo))
 			return;
-		}
 		PULOS.add(new Pulo(quem, de, quem.position(), mundo.getServer().getTickCount()));
 		quem.setPos(de);
 	}
@@ -460,7 +458,6 @@ public final class ColoEMontaria {
 			return true;
 		if (p.quem().level() instanceof ServerLevel mundo)
 			mundo.sendParticles(ParticleTypes.POOF, onde.x, onde.y + 0.1, onde.z, 8, 0.25, 0.05, 0.25, 0.02);
-		PenaDourada.entrarEmCampo(p.quem());
 		return false;
 	}
 
