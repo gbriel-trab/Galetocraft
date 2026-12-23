@@ -784,7 +784,7 @@ public class TelaRinha extends TelaBase {
 			dica(g, mx, my, tx, cy - 1, tw, 4, Textos.s("rinha.tela.xp"), Textos.s("rinha.tela.xp.dica"));
 		}
 
-		// bando: ícone oficial de cada galeto pendurado ao lado do cartão
+		// bando: a figura de cada galeto pendurada ao lado do cartão
 		final int n = equipe.size();
 		for (int i = 0; i < n; i++) {
 			final int ix = adversario ? x - 16 : x + w + 3, iy = y + 1 + i * 15;
@@ -792,11 +792,7 @@ public class TelaRinha extends TelaBase {
 			if (i >= equipe.size())
 				continue;
 			final JsonObject m = equipe.get(i).getAsJsonObject();
-			if (!icone(g, m.get("especie").getAsString(), ix, iy, 13)) {
-				final JsonArray elsM = m.has("elementos") ? m.getAsJsonArray("elementos") : null;
-				final Elemento eM = elsM == null || elsM.isEmpty() ? null : elemento(elsM.get(0).getAsString());
-				g.fill(ix + 4, iy + 4, ix + 9, iy + 9, eM == null ? DESTAQUE : 0xFF000000 | eM.cor);
-			}
+			figura(g, m.get("especie").getAsString(), ix, iy, 13, 0xFFFFFFFF);
 			if (m.get("hp").getAsInt() <= 0) {
 				g.fill(ix - 1, iy - 1, ix + 14, iy + 14, 0xB0000000);
 				g.drawString(font, "✕", ix + 3, iy + 3, VERMELHO, false);
@@ -1361,8 +1357,7 @@ public class TelaRinha extends TelaBase {
 				g.renderOutline(bx, by, bw, bh, 0x90FFC23D);
 			final String espM = m.get("especie").getAsString();
 			final int li = Math.min(18, bh - 4);
-			if (!icone(g, espM, bx + 3, by + (bh - li) / 2, li))
-				g.drawString(font, "?", bx + 8, by + (bh - 8) / 2, SUAVE, true);
+			figura(g, espM, bx + 3, by + (bh - li) / 2, li, vivo ? 0xFFFFFFFF : 0xFF7A6A5C);
 			// nome com a largura toda; ✔/✕ no canto e o nível ao lado da barra
 			final String status = ativo ? "✔" : !vivo ? "✕" : "";
 			final int sw = status.isEmpty() ? 0 : font.width(status) + 4;

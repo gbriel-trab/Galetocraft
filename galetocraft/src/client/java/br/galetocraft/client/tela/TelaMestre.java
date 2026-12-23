@@ -194,11 +194,10 @@ public class TelaMestre extends TelaBase {
 		for (Especie e : Mestres.especiesDoTime(m)) {
 			if (ix + 18 > x + w - 4)
 				break;
-			if (icone(g, e.id(), ix, ly + ph - 21, 16)) {
-				if (mx >= ix && mx < ix + 16 && my >= ly + ph - 21 && my < ly + ph - 5)
-					dica.addAll(font.split(Textos.t("mestres.parceiro", e.nome()), 200));
-				ix += 18;
-			}
+			figura(g, e.id(), ix, ly + ph - 21, 16, 0xFFFFFFFF);
+			if (mx >= ix && mx < ix + 16 && my >= ly + ph - 21 && my < ly + ph - 5)
+				dica.addAll(font.split(Textos.t("mestres.parceiro", e.nome()), 200));
+			ix += 18;
 		}
 		ly += ph + 5;
 		// a fala dele, a tinta
