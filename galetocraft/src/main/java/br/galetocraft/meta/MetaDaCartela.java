@@ -158,6 +158,11 @@ public enum MetaDaCartela {
 	 * @param temEspecie a espécie já foi capturada?
 	 */
 	record Quem(List<Guardado> bando, boolean temEscada, Predicate<String> temEspecie) {
+		/** Galeto de uma espécie que saiu do jogo não luta: não conta. */
+		Quem {
+			bando = bando.stream().filter(g -> DadosGaletocraft.get().especie(g.especie()) != null).toList();
+		}
+
 		/** Os golpes que o Bando leva para a Rinha, sem a Concentração. */
 		List<Golpe> golpes() {
 			final Set<String> ja = new HashSet<>();
