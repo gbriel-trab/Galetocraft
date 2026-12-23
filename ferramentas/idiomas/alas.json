@@ -1,3 +1,22 @@
 {
-  "alas.titulo": ["Quadros das alas", "Wing paintings"]
+  "alas.titulo": ["Quadros das alas", "Wing portraits"],
+  "alas.quadro": ["Quadro dos %s", "Portrait of the %s"],
+  "alas.autor": ["Retrato da turma", "A family portrait"],
+  "alas.e": [" e ", " and "],
+  "alas.completou": ["Turma completa!", "The gang's all here!"],
+  "alas.ganhou": ["A turma dos %s posou para o retrato. Pendure na parede de casa!", "The %s sat for their portrait. Go hang it on your wall!"],
+  "alas.ganhou.varios": ["Mais de uma turma completa: %s. Os retratos já são seus!", "More than one crew complete: %s. The portraits are yours!"],
+  "alas.ja_tinha": ["Você já tinha a turma completa: %s. Aqui está o retrato!", "You already had the whole crew: %s. Here's the portrait!"],
+  "alas.ja_tinha.varios": ["Turmas que você já tinha completas: %s. Aqui estão os retratos!", "Crews you already had complete: %s. Here are the portraits!"],
+  "alas.no_chao": ["Sem espaço no inventário: olhe perto dos seus pés.", "No room in your inventory: check the ground by your feet."],
+  "alas.premio": ["Capture um de cada e ganhe o quadro da turma.", "Catch one of each to earn the crew's portrait."],
+  "alas.pendurar": ["Já é seu! Pede %s × %s blocos de parede.", "It's yours! It needs a %s × %s block wall."],
+  "alas.pintura.arcanos": ["Debaixo da lua cheia", "Under the Full Moon"],
+  "alas.pintura.hidromorfos": ["Maré da manhã", "Morning Tide"],
+  "alas.pintura.colossais": ["No alto da serra", "Top of the Ridge"],
+  "alas.pintura.fitomorfos": ["Na beira da mata", "Edge of the Woods"],
+  "alas.pintura.galiformes": ["Milho no terreiro", "Corn in the Yard"],
+  "alas.pintura.couracados": ["Sol no lajedo", "Sun on the Slabs"],
+  "alas.pintura.zoomorfos": ["Sombra de cajueiro", "Cashew Tree Shade"],
+  "alas.pintura.aligeros": ["Fim de tarde lá no alto", "Sunset Up High"]
 }

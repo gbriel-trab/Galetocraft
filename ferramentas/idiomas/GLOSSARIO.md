@@ -54,6 +54,7 @@ Vale para todos os textos de `ferramentas/idiomas/`. O português manda; o ingl�
 | reduto | home ground |
 | soltar (de volta ao mato) | release |
 | arquibancada; feno | stands; hay |
+| ala; quadro da ala; turma (de uma ala) | wing; wing portrait; crew |
 | cordel; verso; mote | cordel; verse; motto |
 | Cartela do terreiro; carimbo; três em linha | Yard card; stamp; three in a row |
 
