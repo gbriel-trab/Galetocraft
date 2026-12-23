@@ -13,8 +13,11 @@ import br.galetocraft.rival.Rivais;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownSplashPotion;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
@@ -121,7 +124,7 @@ public final class SoFogeCena implements CenaNoJogo {
 		palco.limpar();
 	}
 
-	/** Flecha, bola de neve e TNT acesa por alguém também só assustam; o mundo e o /kill continuam machucando. */
+	/** Flecha, bola de neve, poção de veneno e TNT acesa por alguém também só assustam; o mundo e o /kill continuam machucando. */
 	private void outrasMaos() {
 		final UUID id = RinhaNoPalco.indomado(palco, "axococo:20", 0.5, 8.5);
 		palco.fazerNoServidor(p -> {
@@ -145,6 +148,16 @@ public final class SoFogeCena implements CenaNoJogo {
 		});
 		palco.conferir(palco.esperarAte(20, () -> dele(id, GaloEntity::isAssustado)) && inteiro(id), "bola de neve: só o susto");
 		palco.esperarAte(150, () -> !dele(id, GaloEntity::isAssustado));
+		palco.fazerNoServidor(p -> {
+			final var alvo = g(p, id);
+			final var frasco = new ThrownSplashPotion(p.level(), p, PotionContents.createItemStack(Items.SPLASH_POTION, Potions.STRONG_POISON));
+			frasco.setPos(alvo.getX(), alvo.getY(1) + 1, alvo.getZ());
+			frasco.setDeltaMovement(0, -0.5, 0);
+			p.level().addFreshEntity(frasco);
+		});
+		palco.conferir(palco.esperarAte(20, () -> dele(id, GaloEntity::isAssustado)), "poção de veneno: o susto");
+		palco.esperarAte(150, () -> !dele(id, GaloEntity::isAssustado));
+		palco.conferir(inteiro(id) && dele(id, g -> g.getActiveEffects().isEmpty()), "e o veneno não pega");
 		palco.fazerNoServidor(p -> {
 			g(p, id).setNoAi(false);
 			p.level().explode(null, p.damageSources().explosion(p, p), null, g(p, id).position().add(1, 0, 0), 2, false, Level.ExplosionInteraction.NONE);
