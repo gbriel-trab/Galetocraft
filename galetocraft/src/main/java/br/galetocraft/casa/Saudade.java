@@ -19,6 +19,7 @@ import br.galetocraft.GaletocraftMod;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.entidade.Vozes;
 import br.galetocraft.rinha.GerenciadorRinhas;
+import br.galetocraft.spawn.FilaDeCantos;
 import br.galetocraft.texto.Textos;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -159,7 +160,7 @@ public final class Saudade implements Folia {
 		final UltimaVez vez = dono.getAttached(TIPO);
 		final int querem = vez == null ? 0 : quantos(vez.devidos());
 		if (querem == 0 || dono.tickCount < ABRE_OS_OLHOS || correu > DE_PASSAGEM || dono.isSleeping() || GerenciadorRinhas.emRinha(dono) || GerenciadorRinhas.emCena(dono)
-				|| !doTerreiro(mundo, terreiro, dono))
+				|| FilaDeCantos.temFila(dono) || !doTerreiro(mundo, terreiro, dono))
 			return;
 		final List<GaloEntity> aToa = new ArrayList<>(terreiro.aToa());
 		// alguém está ocupado (uma dança, o do alto ainda na vara): a festa espera por ele
@@ -311,11 +312,11 @@ public final class Saudade implements Folia {
 			PoleiroVida.virar(g, PoleiroVida.giroPara(g.position(), dono.position()));
 			return true;
 		}
-		if (falta < 1.4) {
+		if (falta < 2) { // o caminho do jogo acaba um pouco antes: o fim ele anda reto
 			g.getNavigation().stop();
 			g.getMoveControl().setWantedPosition(c.lugar.x, c.lugar.y, c.lugar.z, g.modPasseio());
 		} else if (g.getNavigation().isDone() && (agora - desde) % 5 == 0)
-			g.getNavigation().moveTo(c.lugar.x, c.lugar.y, c.lugar.z, GaloEntity.MOD_PERSEGUIR);
+			g.getNavigation().moveTo(g.getNavigation().createPath(c.lugar.x, c.lugar.y, c.lugar.z, 0), GaloEntity.MOD_PERSEGUIR);
 		return false;
 	}
 

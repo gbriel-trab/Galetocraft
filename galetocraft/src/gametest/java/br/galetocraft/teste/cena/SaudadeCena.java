@@ -256,11 +256,13 @@ public final class SaudadeCena implements CenaNoJogo {
 		palco.conferir(LutaDeTeste.lancarNoIndomado(palco, "vagalo:3"), "Rinha no terreiro no meio da festa");
 		palco.esperar(15);
 		palco.conferir(festa().isEmpty() && !cena().contains("EMPRESTADO"), "a Rinha acaba com a festa: " + cena());
+		final boolean cortada = palco.noServidor(AcessoSaudade::devidos) > 0; // cortada na corrida, ela continua devida; no meio dos pulos, já valeu
 		palco.fazerNoServidor(p -> GerenciadorRinhas.testeAcabar(p, EventosRinha.Fim.VITORIA));
 		palco.esperarAte(500, () -> palco.noServidor(p -> !GerenciadorRinhas.emRinha(p) && !GerenciadorRinhas.emCena(p)));
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
 		palco.semNinguem();
-		palco.esperar(40);
+		palco.conferirIgual(cortada, palco.esperarAte(80, () -> !festa().isEmpty()), "acabou a Rinha: a festa que ela cortou na corrida recomeça");
+		palco.conferir(palco.esperarAte(300, () -> festa().isEmpty()) && palco.noServidor(AcessoSaudade::devidos) == 0, "e agora vai até o fim");
 
 		// montado
 		palco.fazerNoServidor(p -> ColoEMontaria.pedir(p, EquipeTreinador.de(p).equipe().get(1).id()));

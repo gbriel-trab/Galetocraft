@@ -20,11 +20,17 @@ class FilaDeCantosTest {
 	@Test
 	void umDeCadaVezEmUnsDezSegundos() {
 		for (int n = 1; n <= FilaDeCantos.N.cantores(); n++) {
-			assertTrue(FilaDeCantos.passo(n) >= 20, n + " cantores: um por cima do outro");
-			assertTrue((n - 1) * FilaDeCantos.passo(n) <= 200, n + " cantores passam de dez segundos");
+			int t = 0;
+			for (int faltam = n - 1; faltam > 0; faltam--) {
+				assertTrue(FilaDeCantos.passo(t, faltam) >= 20, n + " cantores: um por cima do outro");
+				t += FilaDeCantos.passo(t, faltam);
+			}
+			assertTrue(t <= 200, n + " cantores passam de dez segundos: " + t);
 		}
-		assertTrue(FilaDeCantos.passo(3) > FilaDeCantos.passo(8), "com pouca gente, mais espaço entre os cantos");
-		assertEquals(FilaDeCantos.N.menor(), FilaDeCantos.passo(100));
+		assertTrue(FilaDeCantos.passo(0, 2) > FilaDeCantos.passo(0, 7), "com pouca gente, mais espaço entre os cantos");
+		assertTrue(FilaDeCantos.passo(100, 3) < FilaDeCantos.passo(0, 3), "quem entra no meio aperta o passo");
+		assertEquals(FilaDeCantos.N.menor(), FilaDeCantos.passo(0, 100));
+		assertEquals(FilaDeCantos.N.menor(), FilaDeCantos.passo(400, 1), "já passou da hora: sem demora, mas sem atropelo");
 	}
 
 	@Test
