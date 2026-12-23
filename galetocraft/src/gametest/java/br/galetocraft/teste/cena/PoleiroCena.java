@@ -287,8 +287,10 @@ public final class PoleiroCena implements CenaNoJogo {
 				double l = 0, m = 0, d = 0;
 				for (GaloEntity g : corpos(p)) {
 					l = Math.max(l, Math.hypot(g.getX() - 0.5, g.getZ() - 8.5));
-					if (g.isInWater() || g.getY() < -60.6 || g.getY() > -58.9)
+					if (g.isInWater() || g.getY() < -60.6 || g.getY() > -58.9) {
 						m++;
+						palco.log(String.format(Locale.ROOT, "fora do chão: %s em %.2f %.2f %.2f", g.especie(), g.getX(), g.getY(), g.getZ()));
+					}
 					if (g.getX() > -8 && g.getX() < -3 && g.getZ() > 13 && g.getZ() < 18)
 						d++;
 				}
@@ -346,9 +348,8 @@ public final class PoleiroCena implements CenaNoJogo {
 
 		// no dia seguinte, outro
 		palco.comando("time add 12000");
-		palco.esperar(260);
-		// se a noite já tinha caído, há fila de cantos, e o do alto só desce depois da vez dele
-		palco.conferir(esperarCena("SOLTOS", 400), "de manhã voltam a passear: " + cena());
+		// o do alto só desce depois da fila de cantos, que dura uns dez segundos
+		palco.conferir(esperarCena("SOLTOS", 500), "de manhã voltam a passear: " + cena());
 		palco.comando("time add 12000");
 		palco.esperar(12);
 		esperarCena("DORMINDO", 900);
@@ -373,7 +374,7 @@ public final class PoleiroCena implements CenaNoJogo {
 		palco.comando("effect clear @p");
 		// amanhece de verdade: os de baixo descem, e o do alto espera a vez dele na fila de cantos
 		Relogio.comandos(palco, "time set 23400", "gamerule advance_time true");
-		palco.conferir(palco.esperarAte(300, () -> palco.noServidor(p -> corpos(p).stream().filter(g -> g.getY() > -58.9).count()) == 1), "de manhã os de baixo descem: " + cena());
+		palco.conferir(palco.esperarAte(300, () -> palco.noServidor(p -> corpos(p).stream().filter(g -> g.getY() > -59.7).count()) == 1), "de manhã os de baixo descem: " + cena());
 		palco.foto("manha_canto");
 		palco.conferir(esperarCena("SOLTOS", 500), "e o do alto, depois de cantar: " + cena());
 		palco.comando("gamerule advance_time false");
