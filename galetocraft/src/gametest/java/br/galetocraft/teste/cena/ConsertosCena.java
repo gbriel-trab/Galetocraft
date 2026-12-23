@@ -1,0 +1,321 @@
+package br.galetocraft.teste.cena;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.UUID;
+
+import com.google.gson.JsonObject;
+import com.mojang.blaze3d.platform.InputConstants;
+
+import br.galetocraft.captura.EquipeTreinador;
+import br.galetocraft.client.GaletocraftClient;
+import br.galetocraft.client.tela.TelaEquipe;
+import br.galetocraft.client.tela.TelaInicial;
+import br.galetocraft.client.tela.TelaRinha;
+import br.galetocraft.entidade.GaloEntity;
+import br.galetocraft.entidade.Papel;
+import br.galetocraft.estreia.Estreia;
+import br.galetocraft.rinha.Desafio;
+import br.galetocraft.rinha.EventosRinha;
+import br.galetocraft.rinha.GerenciadorRinhas;
+import br.galetocraft.rinha.RedeRinha;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.minecraft.client.Options;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.ProblemReporter;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.portal.TeleportTransition;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.phys.Vec3;
+
+/** O que a revisão de dezembro achou, refeito passo a passo no jogo: o que travava, duplicava, machucava ou se perdia. */
+public final class ConsertosCena implements CenaNoJogo {
+	/** Como acabaram as Rinhas desta cena. */
+	private static final List<EventosRinha.Resultado> FINS = new ArrayList<>();
+
+	private Palco palco;
+
+	@Override
+	public void rodar(Palco palco) {
+		this.palco = palco;
+		EventosRinha.TERMINOU.register(FINS::add);
+		golpesInteiros();
+		quemCaiuNaoEntra();
+		noMeioDoPulo();
+		barcoEPortal();
+		lendaUmaSo();
+		inicialDepois();
+		conexaoCaiNaVitoria();
+	}
+
+	// ---------------------------------------------------------------- a tela da Rinha
+
+	/** Nome de golpe inteiro e os ícones dos dois bandos à vista, na janela padrão e na grande. */
+	private void golpesInteiros() {
+		palco.limpar();
+		palco.bando("cocorvolt:100", "quetzalcoco:100", "wukoco:60");
+		palco.fazerNoServidor(p -> {
+			final EquipeTreinador eq = EquipeTreinador.de(p);
+			eq.equipe().get(0).individuo().escolherGolpes(List.of("gc020o005", "gc020a005", "G079", "G139", "G067"));
+			EquipeTreinador.gravar(p, eq.copia());
+		});
+		palco.conferir(palco.noServidor(p -> GerenciadorRinhas.iniciar(p, new Desafio(Desafio.Tipo.GALISTA, "Galista Zeca Trovoada", "Zeca",
+				List.of(Palco.galeto("mariposoco:100", p.getRandom()), Palco.galeto("salambrasa:9", p.getRandom()), Palco.galeto("taturico:9", p.getRandom())))
+				.em(p.position().add(0, 0, 5)), null)), "Rinha de três contra três");
+		palco.esperarAte(60, () -> palco.tela().equals("TelaRinha"));
+		palco.fazerNoCliente(mc -> ((TelaRinha) mc.screen).fecharBoasVindas());
+		LutaDeTeste.suaVez(palco);
+		palco.log("golpes: " + palco.noCliente(mc -> {
+			final List<String> l = new ArrayList<>();
+			((TelaRinha) mc.screen).estado().getAsJsonArray("golpes").forEach(g -> l.add(g.getAsJsonObject().get("nome").getAsString()));
+			return l;
+		}));
+		final int[] antes = palco.noCliente(mc -> new int[] { mc.getWindow().getScreenWidth(), mc.getWindow().getScreenHeight() });
+		for (int[] t : new int[][] { { 854, 480 }, { 1920, 1080 } }) {
+			palco.contexto.getInput().resizeWindow(t[0], t[1]);
+			for (String menu : new String[] { "principal", "golpes", "galetos" }) {
+				palco.fazerNoCliente(mc -> ((TelaRinha) mc.screen).abrirMenu(menu));
+				palco.esperar(6);
+				palco.foto("1_" + menu + "_" + t[0]);
+			}
+			palco.fazerNoCliente(mc -> {
+				((TelaRinha) mc.screen).abrirMenu("golpes");
+				((TelaRinha) mc.screen).destacarGolpe(0);
+			});
+			palco.esperar(6);
+			palco.foto("1_golpe_na_mira_" + t[0]);
+			palco.fazerNoCliente(mc -> ((TelaRinha) mc.screen).destacarGolpe(-1));
+		}
+		palco.contexto.getInput().resizeWindow(antes[0], antes[1]);
+		LutaDeTeste.jogar(palco, true);
+		LutaDeTeste.suaVez(palco);
+		palco.foto("1_torcida_dele");
+		acabar(EventosRinha.Fim.FUGA);
+	}
+
+	private JsonObject estado() {
+		return palco.noCliente(mc -> mc.screen instanceof TelaRinha t ? t.estado() : new JsonObject());
+	}
+
+	private boolean perguntaQuemEntra() {
+		final JsonObject e = estado();
+		return e.has("trocaObrigatoria") && e.get("trocaObrigatoria").getAsBoolean();
+	}
+
+	private boolean livre() {
+		return palco.noCliente(mc -> mc.screen instanceof TelaRinha t && !t.aguardando());
+	}
+
+	private void acabar(EventosRinha.Fim fim) {
+		palco.fazerNoServidor(p -> GerenciadorRinhas.testeAcabar(p, fim));
+		palco.esperarAte(200, () -> palco.tela().equals("nenhuma"));
+		palco.esperar(10);
+	}
+
+	/** Na troca obrigatória, a tecla de quem já caiu não faz nada, e a escolha errada que chega ao servidor volta como pergunta. */
+	private void quemCaiuNaoEntra() {
+		palco.limpar();
+		palco.bando("taturico:5", "axococo:5", "vagalo:5");
+		palco.conferir(LutaDeTeste.contraIndomado(palco, "cocorak:30"), "Rinha com três de reserva");
+		LutaDeTeste.acelerar(palco, true);
+		for (int i = 0; i < 12 && !perguntaQuemEntra() && LutaDeTeste.suaVez(palco); i++) {
+			palco.fazerNoServidor(GerenciadorRinhas::testeEnfraquecerSeus);
+			LutaDeTeste.jogar(palco, false);
+			palco.esperar(2);
+			LutaDeTeste.suaVez(palco);
+		}
+		palco.conferir(perguntaQuemEntra(), "o primeiro caiu e a tela pergunta quem entra");
+		palco.foto("2_quem_entra");
+		for (int tecla : new int[] { InputConstants.KEY_1, InputConstants.KEY_4 }) {
+			palco.contexto.getInput().pressKey(tecla);
+			palco.esperar(3);
+			palco.conferir(livre() && perguntaQuemEntra(), "a tecla de quem não pode entrar não faz nada");
+		}
+		for (int errado : new int[] { 0, 7 }) {
+			palco.fazerNoCliente(mc -> ((TelaRinha) mc.screen).enviar("troca", errado));
+			palco.conferir(palco.esperarAte(60, this::livre) && perguntaQuemEntra(), "a escolha errada (" + errado + ") volta como pergunta");
+		}
+		palco.contexto.getInput().pressKey(InputConstants.KEY_2);
+		palco.conferir(palco.esperarAte(200, () -> livre() && !perguntaQuemEntra()), "a tecla de quem está de pé vale");
+		palco.conferirIgual("axococo", estado().getAsJsonObject("meu").get("especie").getAsString(), "e ele entrou");
+		acabar(EventosRinha.Fim.FUGA);
+	}
+
+	// ---------------------------------------------------------------- o corpo do treinador
+
+	private double alto() {
+		return palco.noServidor(Entity::getY);
+	}
+
+	/** Lançar no ar: o treinador termina de cair, sem dano, e fica parado até o fim. Na água, ele não afunda nem treme. */
+	private void noMeioDoPulo() {
+		palco.limpar();
+		palco.bando("taturico:40");
+		palco.comando("summon galetocraft:vagalo 0.5 -60 4 {NoAI:1b}");
+		palco.esperar(10);
+		palco.comando("tp @p 0.5 -51 -3 facing entity @e[type=galetocraft:vagalo,limit=1]");
+		palco.fazerNoCliente(mc -> ClientPlayNetworking.send(new RedeRinha.Lancar()));
+		palco.conferir(palco.esperarAte(40, () -> palco.tela().equals("TelaRinha")), "lançou no ar");
+		palco.conferir(alto() > -59, "a Rinha abriu com ele ainda no ar (" + alto() + ")");
+		palco.fazerNoCliente(mc -> ((TelaRinha) mc.screen).fecharBoasVindas());
+		LutaDeTeste.acelerar(palco, true);
+		palco.conferir(palco.esperarAte(60, () -> alto() <= -60 + 1e-6), "e ele terminou de cair (" + alto() + ")");
+		palco.foto("3_pousou");
+		parado("no chão");
+		LutaDeTeste.ateOFim(palco, true);
+		palco.esperarAte(200, () -> palco.tela().equals("nenhuma"));
+		palco.esperar(20);
+		palco.conferirIgual(20f, palco.noServidor(p -> p.getHealth()), "a queda não machuca, nem na chegada nem no fim");
+
+		palco.limpar();
+		palco.comando("fill -3 -62 -6 3 -61 -2 water");
+		palco.comando("tp @p 0.5 -61.6 -4 0 0");
+		palco.comando("summon galetocraft:vagalo 0.5 -60 4 {NoAI:1b}");
+		palco.esperar(10);
+		palco.comando("tp @p 0.5 -61.2 -4 facing entity @e[type=galetocraft:vagalo,limit=1]");
+		palco.fazerNoCliente(mc -> ClientPlayNetworking.send(new RedeRinha.Lancar()));
+		palco.conferir(palco.esperarAte(40, () -> palco.tela().equals("TelaRinha")), "lançou de dentro da água");
+		palco.esperar(20);
+		parado("na água");
+		acabar(EventosRinha.Fim.FUGA);
+		palco.comando("fill -3 -62 -6 3 -61 -2 dirt");
+		palco.comando("fill -3 -61 -6 3 -61 -2 grass_block");
+	}
+
+	private void parado(String onde) {
+		double menor = 1e9, maior = -1e9;
+		for (int i = 0; i < 30; i++) {
+			final double y = palco.noCliente(mc -> mc.player.getY());
+			menor = Math.min(menor, y);
+			maior = Math.max(maior, y);
+			palco.esperar(1);
+		}
+		palco.conferir(maior - menor < 0.02, String.format(Locale.ROOT, "%s ele não treme (variou %.3f)", onde, maior - menor));
+	}
+
+	// ---------------------------------------------------------------- um galeto não vira dois
+
+	/** O que desceu do braço não entra em barco, não é gravado dentro de um e não atravessa portal. */
+	private void barcoEPortal() {
+		palco.limpar();
+		palco.bando("taturico:12");
+		palco.contexto.getInput().pressKey(GaletocraftClient.TECLA_LEVAR);
+		palco.esperar(6);
+		palco.comando("tp @p 0.5 -60 0.5 0 40");
+		palco.esperar(8);
+		palco.contexto.getInput().pressKey((Options o) -> o.keyUse);
+		palco.esperar(6);
+		palco.conferirIgual(List.of(Papel.COMPANHIA), palco.noServidor(p -> Palco.galetos(p).stream().map(GaloEntity::papel).toList()), "ele desceu do braço");
+		palco.comando("execute at @e[type=galetocraft:taturico,limit=1] run summon minecraft:oak_boat ~ ~ ~");
+		palco.esperar(40);
+		palco.conferir(palco.noServidor(p -> barco(p.level()).getPassengers().isEmpty()), "o barco não o leva");
+		palco.foto("4_barco");
+		palco.conferir(palco.noServidor(p -> {
+			final AbstractBoat b = barco(p.level());
+			Palco.galetos(p).getFirst().startRiding(b, true, false); // à força
+			final TagValueOutput saida = TagValueOutput.createWithoutContext(ProblemReporter.DISCARDING);
+			b.saveWithoutId(saida);
+			final CompoundTag t = saida.buildResult();
+			return !b.getPassengers().isEmpty() && t.getListOrEmpty("Passengers").isEmpty();
+		}), "nem à força ele é gravado dentro do barco");
+		palco.conferir(palco.noServidor(p -> {
+			final ServerLevel nether = p.level().getServer().getLevel(Level.NETHER);
+			final Entity la = barco(p.level()).teleport(new TeleportTransition(nether, new Vec3(0.5, 90, 0.5), Vec3.ZERO, 0, 0, TeleportTransition.DO_NOTHING));
+			return la != null && la.getPassengers().isEmpty() && nether.getEntitiesOfClass(GaloEntity.class, la.getBoundingBox().inflate(40)).isEmpty();
+		}), "o portal leva só o barco");
+		palco.esperar(30);
+		palco.conferirIgual(1, palco.noServidor(p -> EquipeTreinador.de(p).total()), "e o de verdade continua no Bando");
+		palco.fazerNoServidor(p -> p.level().getServer().getLevel(Level.NETHER).getEntitiesOfClass(AbstractBoat.class, new net.minecraft.world.phys.AABB(-40, 0, -40, 40, 128, 40))
+				.forEach(Entity::discard));
+	}
+
+	private static AbstractBoat barco(ServerLevel mundo) {
+		return mundo.getEntitiesOfClass(AbstractBoat.class, new net.minecraft.world.phys.AABB(-60, -70, -60, 60, 0, 60)).getFirst();
+	}
+
+	/** Da espécie única fica um só no mundo; se ele vira rival, a tempestade acaba e ele espera a revanche. */
+	private void lendaUmaSo() {
+		palco.limpar();
+		palco.bando("taturico:5");
+		palco.comando("weather thunder");
+		palco.conferir(palco.esperarAte(300, () -> palco.noServidor(p -> p.level().isThundering())), "trovoada");
+		for (int x : new int[] { 0, 5 })
+			palco.comando("summon galetocraft:quetzalcoco " + (x + 0.5) + " -60 4 {Rotation:[180f,0f],NoAI:1b,Tags:[\"galetocraft_encontro_unico\"]}");
+		palco.esperar(110);
+		palco.conferirIgual(1, lendas().size(), "de dois Quetzalcocós fica um só");
+		palco.comando("tp @p 0.5 -60 -4 facing entity @e[type=galetocraft:quetzalcoco,limit=1]");
+		palco.esperar(4);
+		palco.conferir(LutaDeTeste.lancar(palco), "Rinha contra ele");
+		LutaDeTeste.acelerar(palco, true);
+		LutaDeTeste.ateOFim(palco, false);
+		palco.esperarAte(300, () -> palco.tela().equals("nenhuma") && !palco.noServidor(GerenciadorRinhas::emCena));
+		palco.conferirIgual(List.of(Papel.RIVAL), palco.noServidor(p -> lendas().stream().map(GaloEntity::papel).toList()), "perdeu: ele virou rival");
+		palco.comando("weather clear");
+		palco.esperarAte(300, () -> !palco.noServidor(p -> p.level().isThundering()));
+		palco.esperar(210);
+		palco.conferirIgual(List.of(Papel.RIVAL), palco.noServidor(p -> lendas().stream().map(GaloEntity::papel).toList()), "a tempestade passou e ele espera a revanche");
+	}
+
+	private List<GaloEntity> lendas() {
+		return palco.noServidor(p -> Palco.galetos(p).stream().filter(g -> g.especie().equals("quetzalcoco")).toList());
+	}
+
+	// ---------------------------------------------------------------- o primeiro galeto
+
+	/** Fechou a escolha e capturou um do mato: a escolha continua valendo, na tela do Bando. */
+	private void inicialDepois() {
+		palco.limpar();
+		palco.fazerNoServidor(p -> EquipeTreinador.gravar(p, new EquipeTreinador(List.of(), List.of(), true, false).comCapturado(Palco.galeto("vagalo:6", p.getRandom()))));
+		palco.esperar(5);
+		palco.fazerNoCliente(mc -> mc.setScreen(new TelaEquipe()));
+		palco.esperar(8);
+		palco.foto("5_bando_sem_inicial");
+		final double[] onde = palco.noCliente(mc -> new double[] { mc.screen.width / 2.0 * mc.getWindow().getGuiScale(), ((mc.screen.height - 166) / 2 + 4 - 22) * (double) mc.getWindow().getGuiScale() });
+		palco.contexto.getInput().setCursorPos(onde[0], onde[1]);
+		palco.esperar(2);
+		palco.contexto.getInput().pressMouse(0);
+		palco.esperar(6);
+		palco.conferirIgual("TelaInicial", palco.tela(), "o botão abre a escolha");
+		palco.fazerNoCliente(mc -> mc.setScreen(null));
+		palco.comando("execute as @p run galetos inicial");
+		palco.conferir(palco.esperarAte(20, () -> palco.noCliente(mc -> mc.screen instanceof TelaInicial)), "e o comando também");
+		palco.fazerNoCliente(mc -> {
+			mc.setScreen(null);
+			ClientPlayNetworking.send(new br.galetocraft.captura.EscolhaInicial.Escolher("pirococo"));
+		});
+		palco.esperar(8);
+		palco.conferirIgual(List.of("pirococo", "vagalo"), palco.noServidor(p -> EquipeTreinador.de(p).equipe().stream().map(EquipeTreinador.Guardado::especie).toList()),
+				"o inicial entra na frente do Bando");
+		palco.conferir(palco.noServidor(Estreia::pendente), "e a estreia vem");
+		palco.foto("5_inicial_chegou");
+		palco.fazerNoServidor(p -> ServerPlayConnectionEvents.DISCONNECT.invoker().onPlayDisconnect(p.connection, p.level().getServer())); // a estreia não vem agora
+	}
+
+	// ---------------------------------------------------------------- a vitória que já aconteceu
+
+	/** O último caiu e a tela ainda conta a luta: se a conexão cai aí, a vitória vale. */
+	private void conexaoCaiNaVitoria() {
+		palco.limpar();
+		final UUID meu = palco.bando("taturico:50").getFirst();
+		palco.conferir(LutaDeTeste.contraIndomado(palco, "vagalo:5"), "mais uma Rinha");
+		LutaDeTeste.suaVez(palco);
+		palco.fazerNoServidor(GerenciadorRinhas::testeEnfraquecerAdversario);
+		final long antes = xp(meu);
+		FINS.clear();
+		LutaDeTeste.jogar(palco, true);
+		palco.conferir(palco.esperarAte(400, () -> xp(meu) > antes), "ele venceu e a XP entrou");
+		palco.conferir(FINS.isEmpty(), "a tela ainda está contando");
+		palco.fazerNoServidor(p -> ServerPlayConnectionEvents.DISCONNECT.invoker().onPlayDisconnect(p.connection, p.level().getServer()));
+		palco.esperar(3);
+		palco.conferirIgual(List.of(EventosRinha.Fim.VITORIA), FINS.stream().map(EventosRinha.Resultado::fim).toList(), "a conexão caiu: conta como vitória");
+	}
+
+	private long xp(UUID galeto) {
+		return palco.noServidor(p -> EquipeTreinador.de(p).achar(galeto).individuo().xp());
+	}
+}

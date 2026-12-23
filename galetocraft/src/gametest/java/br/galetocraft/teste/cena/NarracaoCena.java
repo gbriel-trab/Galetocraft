@@ -16,6 +16,7 @@ import br.galetocraft.dados.Nomes;
 import br.galetocraft.galo.Individuo;
 import br.galetocraft.rinha.Desafio;
 import br.galetocraft.rinha.GerenciadorRinhas;
+import br.galetocraft.texto.Textos;
 import br.galetocraft.texto.Textos.Lingua;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -197,11 +198,12 @@ public final class NarracaoCena implements CenaNoJogo {
 		apontar(palco.noCliente(mc -> {
 			final TelaRinha t = (TelaRinha) mc.screen;
 			final JsonObject lado = t.estado().getAsJsonObject(meu ? "meu" : "adv");
-			final int cartao = Math.min(158, (t.width - 52) / 2);
-			final String sexo = lado.get("sexo").getAsString(), estado = Nomes.estado(lado.get("estado").getAsString());
+			final int comTorcida = (t.width - 136) / 2, cartao = Math.min(Math.min(158, (t.width - 52) / 2), comTorcida >= 140 ? comTorcida : 158);
+			final String sexo = lado.get("sexo").getAsString(), estado = Nomes.estado(lingua, lado.get("estado").getAsString());
 			int x = (meu ? 6 + 51 : t.width - cartao - 6 + 7) + 14 * lado.getAsJsonArray("elementos").size() + 13;
-			final int nome = mc.font.width(lado.get("nome").getAsString()) + mc.font.width(sexo) + 4, nivel = mc.font.width("Nv " + lado.get("nivel").getAsInt()) + 6;
-			if (nome > cartao - 58 - nivel) // nome comprido: o sexo desce para esta linha
+			final int nome = mc.font.width(lado.get("nome").getAsString()) + 3, nivel = mc.font.width(Textos.s("tela.nivel", lado.get("nivel").getAsInt())) + 6;
+			final int linha = cartao < 158 || nome > cartao - 58 - nivel ? cartao - 58 : cartao - 58 - nivel; // o nível pode ir para o pé do retrato
+			if (nome + mc.font.width(sexo) + 1 > linha) // nome comprido: o sexo desce para esta linha
 				x += mc.font.width(sexo) + 4;
 			return new int[] { x + (estado.isEmpty() ? 0 : mc.font.width(estado) + 8) + 6, 35 };
 		}));
@@ -211,7 +213,7 @@ public final class NarracaoCena implements CenaNoJogo {
 	private void apontarCampo() {
 		apontar(palco.noCliente(mc -> {
 			final int largura = Math.min(420, mc.screen.width - 12);
-			return new int[] { (mc.screen.width - largura) / 2 + 7 + (int) ((largura - 14) * 0.47) - 10, mc.screen.height - 90 + 33 };
+			return new int[] { (mc.screen.width - largura) / 2 + 7 + (int) ((largura - 14) * 0.42) - 10, mc.screen.height - 96 + 33 };
 		}));
 	}
 
