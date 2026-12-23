@@ -290,6 +290,8 @@ public final class XpCena implements CenaNoJogo {
 			return !alvo.isAlive();
 		}), "a Pena pega " + especieENivel);
 		palco.esperar(3);
+		final String errou = palco.noServidor(p -> Textos.em(p, "captura.falhou"));
+		LIDO.removeIf(errou::equals); // as tentativas que não pegaram não contam
 	}
 
 	private void capturaNoMundo(Palco palco) {
