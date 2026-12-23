@@ -103,16 +103,28 @@ public class GalistaRenderer extends HumanoidMobRenderer<GalistaEntity, GalistaR
 			balao(e, pose, desenho, camera);
 	}
 
-	/** O balão de fala, sempre de frente para quem olha; de longe ele cresce um pouco, para dar para ler. */
 	private void balao(Estado e, PoseStack pose, SubmitNodeCollector desenho, CameraRenderState camera) {
-		final Font f = getFont();
-		int largura = f.width(e.nome == null ? Component.empty() : e.nome);
-		for (FormattedCharSequence l : e.fala)
-			largura = Math.max(largura, f.width(l));
-		final int w = largura + MARGEM * 2, h = (e.fala.size() + 1) * LINHA + MARGEM * 2 - 1;
-		final float k = 0.025f * (float) Mth.clamp(e.longe / 6, 0.8, 2.4), x0 = -w / 2f, y1 = -6, y0 = y1 - h;
 		pose.pushPose();
 		pose.translate(0, e.boundingBoxHeight + 0.32, 0);
+		balao(getFont(), e.nome, e.fala, 0.025f * (float) Mth.clamp(e.longe / 6, 0.8, 2.4), false, 0, pose, desenho, camera);
+		pose.popPose();
+	}
+
+	/**
+	 * O balão de fala com a ponta neste lugar, sempre de frente para quem olha.
+	 *
+	 * @param nome quem fala (nulo = sem o nome)
+	 * @param embaixo a caixa fica embaixo da ponta, e não em cima (para quem está no alto da tela)
+	 * @param desvio quantos pontos a caixa sai para o lado, com a ponta no mesmo lugar
+	 * @param k    o tamanho de um ponto da letra, em blocos: de longe ele cresce um pouco, para dar para ler
+	 */
+	public static void balao(Font f, Component nome, List<FormattedCharSequence> fala, float k, boolean embaixo, float desvio, PoseStack pose, SubmitNodeCollector desenho, CameraRenderState camera) {
+		int largura = nome == null ? 0 : f.width(nome);
+		for (FormattedCharSequence l : fala)
+			largura = Math.max(largura, f.width(l));
+		final int cabeca = nome == null ? 0 : LINHA + 1, w = largura + MARGEM * 2, h = cabeca + fala.size() * LINHA + MARGEM * 2 - 2;
+		final float x0 = -w / 2f + Mth.clamp(desvio, 9 - w / 2f, w / 2f - 9), y1 = embaixo ? h + 6 : -6, y0 = y1 - h;
+		pose.pushPose();
 		pose.mulPose(camera.orientation);
 		pose.scale(k, -k, k);
 		// primeiro a beira, depois o creme, depois as letras: cada camada numa ordem, para não piscarem
@@ -120,19 +132,20 @@ public class GalistaRenderer extends HumanoidMobRenderer<GalistaEntity, GalistaR
 			quadro(p, v, x0 - 1, y0 - 2, x0 + w + 1, y1 + 2, -0.3f, BEIRA);
 			quadro(p, v, x0 - 2, y0 - 1, x0 + w + 2, y1 + 1, -0.3f, BEIRA);
 			for (int i = 0; i < 5; i++)
-				quadro(p, v, -5 + i, y1 + 2 + i, 5 - i, y1 + 3 + i, -0.3f, BEIRA);
+				quadro(p, v, -5 + i, embaixo ? y0 - 3 - i : y1 + 2 + i, 5 - i, embaixo ? y0 - 2 - i : y1 + 3 + i, -0.3f, BEIRA);
 		});
 		desenho.order(1).submitCustomGeometry(pose, RenderTypes.textBackground(), (p, v) -> {
 			quadro(p, v, x0, y0, x0 + w, y1, -0.15f, CREME);
 			for (int i = 0; i < 4; i++)
-				quadro(p, v, -4 + i, y1 + i, 4 - i, y1 + 1 + i, -0.15f, CREME);
-			quadro(p, v, x0 + MARGEM, y0 + MARGEM + LINHA - 1, x0 + w - MARGEM, y0 + MARGEM + LINHA, 0, 0x40703A1C);
+				quadro(p, v, -4 + i, embaixo ? y0 - 1 - i : y1 + i, 4 - i, embaixo ? y0 - i : y1 + 1 + i, -0.15f, CREME);
+			if (nome != null)
+				quadro(p, v, x0 + MARGEM, y0 + MARGEM + LINHA - 1, x0 + w - MARGEM, y0 + MARGEM + LINHA, 0, 0x40703A1C);
 		});
 		final OrderedSubmitNodeCollector letras = desenho.order(2);
-		if (e.nome != null)
-			letras.submitText(pose, x0 + MARGEM, y0 + MARGEM - 1, e.nome.getVisualOrderText(), false, Font.DisplayMode.POLYGON_OFFSET, LUZ, NOME, 0, 0);
-		for (int i = 0; i < e.fala.size(); i++)
-			letras.submitText(pose, x0 + MARGEM, y0 + MARGEM + 2 + (i + 1) * LINHA, e.fala.get(i), false, Font.DisplayMode.POLYGON_OFFSET, LUZ, TINTA, 0, 0);
+		if (nome != null)
+			letras.submitText(pose, x0 + MARGEM, y0 + MARGEM - 1, nome.getVisualOrderText(), false, Font.DisplayMode.POLYGON_OFFSET, LUZ, NOME, 0, 0);
+		for (int i = 0; i < fala.size(); i++)
+			letras.submitText(pose, x0 + MARGEM, y0 + MARGEM + 1 + cabeca + i * LINHA, fala.get(i), false, Font.DisplayMode.POLYGON_OFFSET, LUZ, TINTA, 0, 0);
 		pose.popPose();
 	}
 

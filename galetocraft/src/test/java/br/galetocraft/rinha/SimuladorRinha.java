@@ -256,6 +256,55 @@ final class SimuladorRinha {
 		}).forEachOrdered(System.out::println);
 	}
 
+	/**
+	 * Noite dos sete (cartão 23): três contra o trio de cada Mestre. Primeiro um bando sorteado, depois o de quem viu o trio e
+	 * escolheu os três melhores entre {@code PLANTEL} galetos. Os dois só atacam; quem joga bem ainda troca, protege e se cura.
+	 */
+	static void medirNoite(int n) {
+		final List<Especie> es = especies();
+		final br.galetocraft.mestre.NoiteRegras regras = br.galetocraft.mestre.NoiteRegras.get();
+		System.out.println("mestre e trio                                      | bando sorteado | time escolhido | rodadas");
+		final double[] soma = new double[2];
+		final List<Map.Entry<String, List<String>>> trios = new ArrayList<>();
+		new TreeMap<>(regras.trios()).forEach((m, l) -> l.forEach(t -> trios.add(Map.entry(m, t))));
+		trios.parallelStream().map(t -> {
+			final int[] ganhou = new int[2], medida = new int[1];
+			for (int modo = 0; modo < 2; modo++) {
+				final RandomSource rnd = RandomSource.create(23);
+				for (int k = 0; k < n; k++) {
+					final List<Combatente> deles = t.getValue().stream().map(e -> regras.galeto(e, rnd)).map(g -> new Combatente(DadosGaletocraft.get().especie(g.especie()), g.individuo(), null)).toList();
+					final List<Especie> tenho = new ArrayList<>();
+					for (int q = 0; q < (modo == 0 ? 3 : PLANTEL); q++)
+						tenho.add(es.get(rnd.nextInt(es.size())));
+					if (modo == 1)
+						tenho.sort(Comparator.comparingDouble(e -> -vantagem(e, deles)));
+					final List<Combatente> meus = new ArrayList<>(tenho.subList(0, 3).stream().map(e -> galeto(e, regras.nivel(), rnd, null)).toList());
+					final Rinha r = new Rinha(meus, new ArrayList<>(deles), RandomSource.create(k), 0, true);
+					ganhou[modo] += lutar(r, null, medida, true) ? 1 : 0;
+				}
+			}
+			synchronized (soma) {
+				soma[0] += 100.0 * ganhou[0] / n / trios.size();
+				soma[1] += 100.0 * ganhou[1] / n / trios.size();
+			}
+			return String.format(Locale.ROOT, "%-10s %-39s | %5.1f | %5.1f | %4.1f", t.getKey(), String.join(" ", t.getValue()), 100.0 * ganhou[0] / n, 100.0 * ganhou[1] / n, medida[0] / 2.0 / n);
+		}).forEachOrdered(System.out::println);
+		System.out.printf(Locale.ROOT, "média %.1f | %.1f     três seguidas, mais ou menos: %.1f | %.1f%n", soma[0], soma[1], Math.pow(soma[0] / 100, 3) * 100, Math.pow(soma[1] / 100, 3) * 100);
+	}
+
+	/** Quantos galetos tem para escolher quem se preparou. */
+	private static final int PLANTEL = 10;
+
+	/** O quanto esta espécie bate forte neste time e quanto apanha dele. */
+	private static double vantagem(Especie e, List<Combatente> deles) {
+		double v = 0;
+		for (Combatente d : deles) {
+			v += e.elementos().stream().mapToDouble(x -> Regras.multiplicadorElemental(DadosGaletocraft.get(), x, d.especie)).max().orElse(1);
+			v -= d.especie.elementos().stream().mapToDouble(x -> Regras.multiplicadorElemental(DadosGaletocraft.get(), x, e)).max().orElse(1);
+		}
+		return v;
+	}
+
 	/** Onde uma façanha é medida: um galeto contra um indomado, o bando contra um indomado e o bando contra um Mestre. */
 	enum Lugar {
 		SOZINHO("um contra o indomado"), BANDO("três contra o indomado"), MESTRE("três contra o Mestre");
@@ -454,6 +503,7 @@ final class SimuladorRinha {
 			case "especies" -> medirEspecies(n);
 			case "indomado" -> medirIndomado(n);
 			case "mestre" -> medirMestres(n);
+			case "noite" -> medirNoite(n);
 			case "golpes" -> medirGolpes(n, false);
 			case "bando" -> medirGolpes(n, true);
 			case "facanhas" -> medirFacanhas(n);

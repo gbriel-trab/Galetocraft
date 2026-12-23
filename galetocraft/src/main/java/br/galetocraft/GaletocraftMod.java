@@ -92,6 +92,7 @@ public class GaletocraftMod implements ModInitializer {
 		CadeiraBlock.registrar();
 		EscadaBlock.registrar();
 		EspantalhoBlock.registrar();
+		br.galetocraft.mestre.NoiteDosSete.registrar();
 
 		// ---- festa: estreia, bandinha e arquibancada ----
 

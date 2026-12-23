@@ -496,6 +496,11 @@ public class TelaGaletario extends TelaBase {
 		return plumas().ponto(i);
 	}
 
+	/** Para o teste automático: o meio do botão "Chamar os sete". */
+	public int[] testeBotaoDosSete() {
+		return plumas().botao();
+	}
+
 	public static int testePlumaTocada() {
 		return PaginaPlumas.tocada();
 	}

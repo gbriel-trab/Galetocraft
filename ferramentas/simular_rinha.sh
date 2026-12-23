@@ -5,6 +5,7 @@
 #   ferramentas/simular_rinha.sh bando [n]      o mesmo em 3 contra 3
 #   ferramentas/simular_rinha.sh indomado [n]   o jogador contra cada indomado com a IA do jogo (hábitos)
 #   ferramentas/simular_rinha.sh mestre [n]     um bando sorteado contra o trio de cada Mestre, com e sem a troca
+#   ferramentas/simular_rinha.sh noite [n]      contra os trios da Noite dos sete: bando sorteado e time escolhido
 #   ferramentas/simular_rinha.sh facanhas [n]   em quantas vitórias cada façanha do nome de guerra acontece
 #   ferramentas/simular_rinha.sh compadres [n]  quanto o golpe de um compadre muda a chance de cada espécie
 # NIVEL=12 muda o nível (padrão 50); CLASSE=0 ou 1 limita a força do golpe de compadre no modo compadres. n = lutas por par (30 a 40 já dá resultado estável em cerca de 1 minuto).

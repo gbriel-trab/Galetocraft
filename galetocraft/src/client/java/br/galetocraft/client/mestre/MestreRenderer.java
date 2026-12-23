@@ -35,6 +35,8 @@ public class MestreRenderer extends HumanoidMobRenderer<MestreEntity, MestreRend
 	public static class Estado extends HumanoidRenderState {
 		public String slug = "terreiro";
 		boolean sentado, tocando, acenando, aceso;
+		/** Na estrada, com a cadeira dele nas costas ({@link CadeiraNasCostas}). */
+		boolean comCadeira;
 		Acampamento.Campo campo;
 		/** Do Mestre até a fogueira. */
 		Vec3 ateOFogo = Vec3.ZERO;
@@ -69,6 +71,7 @@ public class MestreRenderer extends HumanoidMobRenderer<MestreEntity, MestreRend
 
 	public MestreRenderer(EntityRendererProvider.Context contexto) {
 		super(contexto, new Modelo(contexto.bakeLayer(ModelLayers.PLAYER)), 0.5f);
+		addLayer(new CadeiraNasCostas(this));
 	}
 
 	@Override
@@ -83,6 +86,7 @@ public class MestreRenderer extends HumanoidMobRenderer<MestreEntity, MestreRend
 		estado.sentado = mestre.sentado();
 		estado.tocando = mestre.tocando();
 		estado.acenando = mestre.acenando();
+		estado.comCadeira = CadeiraNasCostas.leva(mestre);
 		estado.campo = mestre.campoAVista();
 		if (estado.campo == null)
 			return;

@@ -9,9 +9,11 @@ import br.galetocraft.GaletocraftMod;
 import br.galetocraft.dados.Aprendizado;
 import br.galetocraft.dados.Elemento;
 import br.galetocraft.mestre.Acampamento;
+import br.galetocraft.mestre.NoiteDosSete;
 import br.galetocraft.mestre.Plumas;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.texto.Textos.Lingua;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -82,8 +84,9 @@ final class PaginaPlumas {
 			dica.addAll(font.split(Textos.t("plumas.toque").withColor(0xDCC3A0), 200));
 		}
 		final int x = meio + 8, y = py + 7, w = pd - meio - 16;
+		bx = by = -1000;
 		if (tocada < 0)
-			apresentacao(g, vencidos, x, y, w);
+			apresentacao(g, vencidos, x, y, w, mx, my, dica);
 		else
 			lugar(g, Plumas.MESTRES.get(tocada), vencidos.contains(Plumas.MESTRES.get(tocada)), x, y, w, mx, my, dica);
 		if (!dica.isEmpty())
@@ -91,13 +94,58 @@ final class PaginaPlumas {
 	}
 
 	/** Página da direita sem pluma tocada: o que elas são e como achar um Mestre. */
-	private void apresentacao(GuiGraphics g, List<String> vencidos, int x, int y, int w) {
+	private void apresentacao(GuiGraphics g, List<String> vencidos, int x, int y, int w, int mx, int my, List<FormattedCharSequence> dica) {
 		g.drawString(font, Textos.s("plumas.titulo"), x, y, LivroAntigo.TINTA_VERMELHA, false);
-		int ly = linhas(g, Textos.t(vencidos.containsAll(Plumas.MESTRES) ? "plumas.todas" : "plumas.regra"), x, y + 12, w, LivroAntigo.TINTA_SUAVE);
+		int ly = linhas(g, Textos.t(vencidos.containsAll(Plumas.MESTRES) ? convite(situacao()) : "plumas.regra"), x, y + 12, w, LivroAntigo.TINTA_SUAVE);
 		LivroAntigo.ornamento(g, x, ly + 3, w);
 		ly += 10;
+		if (vencidos.containsAll(Plumas.MESTRES)) {
+			chamado(g, x, ly, w, mx, my, dica);
+			return;
+		}
 		imagem(g, "lugar_fumaca", x + (w - LUGAR_L) / 2, ly, LUGAR_L, LUGAR_A);
 		linhas(g, Textos.t("plumas.fumaca", Acampamento.regras().dias()), x, ly + LUGAR_A + 5, w, LivroAntigo.TINTA_SUAVE);
+	}
+
+	// ---------------------------------------------------------------- a Noite dos sete
+
+	private static final int BOTAO_L = 124, BOTAO_A = 20;
+	/** Canto do botão "Chamar os sete" na última vez em que foi desenhado (fora da tela = não apareceu). */
+	private int bx = -1000, by = -1000;
+
+	/** Com o estandarte completo, a página é o convite: a roda dos sete e o botão de chamar. */
+	private void chamado(GuiGraphics g, int x, int y, int w, int mx, int my, List<FormattedCharSequence> dica) {
+		final NoiteDosSete.Situacao s = situacao();
+		imagem(g, "lugar_sete", x + (w - LUGAR_L) / 2, y, LUGAR_L, LUGAR_A);
+		bx = x + (w - BOTAO_L) / 2;
+		by = y + LUGAR_A + 4;
+		final boolean pode = s == NoiteDosSete.Situacao.LIVRE, sobre = noBotao(mx, my);
+		Terreiro.botao(g, font, bx, by, BOTAO_L, BOTAO_A, Textos.s("noite.botao"), pode && sobre, pode);
+		if (pode && sobre)
+			dica.addAll(font.split(Textos.t("noite.botao.dica"), 200));
+	}
+
+	/** O que a página diz em cima da gravura: o convite, o combinado de hoje ou que a vez já foi. */
+	private static String convite(NoiteDosSete.Situacao s) {
+		return switch (s) {
+			case MARCADA -> "noite.botao.marcada";
+			case JA_FOI -> "noite.botao.ja_foi";
+			default -> "noite.pagina";
+		};
+	}
+
+	private static NoiteDosSete.Situacao situacao() {
+		final var jogador = Minecraft.getInstance().player;
+		return jogador == null ? NoiteDosSete.Situacao.FALTA : NoiteDosSete.situacao(jogador);
+	}
+
+	private boolean noBotao(double mx, double my) {
+		return Galinheiro.sobre(mx, my, bx, by, BOTAO_L, BOTAO_A);
+	}
+
+	/** O meio do botão "Chamar os sete" (para o teste automático). */
+	int[] botao() {
+		return new int[] { bx + BOTAO_L / 2, by + BOTAO_A / 2 };
 	}
 
 	/** Página da direita de uma pluma: de quem é (se já foi vencido) e a gravura do lugar. */
@@ -177,6 +225,12 @@ final class PaginaPlumas {
 	}
 
 	boolean clicar(double mx, double my) {
+		if (noBotao(mx, my) && situacao() == NoiteDosSete.Situacao.LIVRE) {
+			// a tela fecha: é hora de achar um bom lugar e esperar os sete
+			ClientPlayNetworking.send(new NoiteDosSete.Chamar());
+			Minecraft.getInstance().setScreen(null);
+			return true;
+		}
 		final int i = pluma(mx, my);
 		if (i < 0)
 			return false;

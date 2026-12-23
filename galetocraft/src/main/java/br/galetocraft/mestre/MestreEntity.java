@@ -161,6 +161,11 @@ public class MestreEntity extends PathfinderMob {
 		return estado(TOCANDO);
 	}
 
+	/** Começa ou para de acenar, sem ir embora. */
+	public void acenar(boolean sim) {
+		estado(ACENANDO, sim);
+	}
+
 	/** Está dando adeus? */
 	public boolean acenando() {
 		return estado(ACENANDO);
@@ -412,7 +417,7 @@ public class MestreEntity extends PathfinderMob {
 		public void tick() {
 			if (--procurar <= 0) {
 				procurar = 20;
-				final List<GaloEntity> l = level().getEntitiesOfClass(GaloEntity.class, getBoundingBox().inflate(10), GaloEntity::emRinha);
+				final List<GaloEntity> l = level().getEntitiesOfClass(GaloEntity.class, getBoundingBox().inflate(14), GaloEntity::emRinha);
 				briga = l.isEmpty() ? null : l.get(getRandom().nextInt(l.size()));
 			}
 			if (briga != null)

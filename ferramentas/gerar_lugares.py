@@ -1,7 +1,8 @@
 """Gravuras dos lugares onde cada Mestre acampa (Galetário, fita "Plumas"; ideias 19 e 20).
 
-Oito desenhos no traço de gravura antiga, em tinta sépia sobre o papel do livro (o fundo é transparente): um por Mestre,
-conforme os biomas dele em galetocraft_dados/aprendizado.json, e o da fumaça da fogueira, que abre a página.
+Nove desenhos no traço de gravura antiga, em tinta sépia sobre o papel do livro (o fundo é transparente): um por Mestre,
+conforme os biomas dele em galetocraft_dados/aprendizado.json, o da fumaça da fogueira, que abre a página, e o da
+roda dos sete (cartão 23), que aparece com o estandarte completo.
 
 Cada desenho é feito em tamanho grande com linhas de buril (a sombra é a linha que engrossa), reduzido e passado para
 quatro tons de tinta. Para mudar um lugar, mexa na função dele e rode de novo.
@@ -1054,8 +1055,92 @@ def fumaca():
     return g.salvar("fumaca")
 
 
+def mestre_sentado(g, x, y, e, vira, copa):
+    """Um Mestre na cadeira, visto de longe: encosto alto, corpo escuro e o chapéu (ou lenço) de cada um."""
+    p = lambda dx, dy: (x + dx * e * vira, y + dy * e)
+    g.limpar(g.elipse(x, y - 9 * e, 6.4 * e, 13 * e))
+    for dx in (3.6, 5.0):                                                                  # a cadeira
+        g.traco([p(dx, 0), p(dx, -13)], 0.9 * e, 0.9 * e)
+    for dy in (-13, -10.4, -5):
+        g.traco([p(3.4, dy), p(5.2, dy)], 0.8 * e, 0.8 * e)
+    g.traco([p(-3.4, 0), p(-3.4, -5)], 0.8 * e, 0.8 * e)
+    g.traco([p(-3.8, -5), p(5, -5)], 1.2 * e, 1.2 * e)
+    g.tinta(g.poli([p(-2.2, -5), p(-2.4, -10), p(-0.8, -12.4), p(2.0, -12.4), p(3.0, -9.6), p(3.0, -5)]))
+    g.traco([p(1, -6), p(-4.6, -6.2), p(-5.0, 0)], 2.4 * e, 1.6 * e)                       # as pernas
+    g.traco([p(-0.6, -10.4), p(-4.4, -8.0)], 1.5 * e, 1.1 * e)
+    cx, cy = p(0.2, -15)
+    g.limpar(g.elipse(cx, cy, 2.9 * e, 3.0 * e))
+    g.tinta(g.elipse(cx, cy, 2.9 * e, 3.0 * e) & ~g.elipse(cx - 0.8 * e * vira, cy, 2.0 * e, 2.2 * e))
+    if copa == "largo":
+        g.traco([p(-5.4, -16.6), p(5.6, -16.9)], 1.5 * e, 1.5 * e)
+        g.tinta(g.poli([p(-2.6, -17), p(-2.0, -20.6), p(2.4, -20.8), p(3.0, -17)]))
+    elif copa == "palha":
+        g.traco([p(-4.6, -16.6), p(4.8, -16.8)], 1.1 * e, 1.1 * e)
+        g.contorno([p(-2.6, -17), p(-1.6, -19.8), p(2.0, -20), p(3.0, -17)], 0.8 * e)
+    elif copa == "lenco":
+        g.tinta(g.poli([p(-2.9, -16), p(0.2, -19), p(3.2, -16.2), p(4.8, -12.6), p(2.6, -14.4)]))
+    else:                                                                                  # cabelo em pé
+        for dx, dy in ((-2.6, -18.6), (-1.0, -20.6), (0.8, -21), (2.6, -20), (3.8, -17.6)):
+            g.traco([p(0.4 + dx * 0.4, -16), p(dx, dy)], 1.5 * e, 0.4 * e)
+
+
+def sete():
+    """A Noite dos sete: a meia-lua de cadeiras em volta do fogo, a lua alta e o jogador chegando com o galo dele."""
+    g = Gravura(41)
+    lx, ly = 118, 19
+    d = np.hypot(g.x - lx, g.y - ly)
+    # noite: linhas cheias, que afinam perto da lua e do horizonte
+    g.buril(g.abaixo(lambda x: x * 0) & (g.y < 72), np.clip(0.86 - (g.y - 8) / 105 - 5.5 / np.maximum(d, 1), 0.12, 0.86), 0, 2.7, 0.9)
+    g.limpar(g.elipse(lx, ly, 9.4))
+    g.contorno([(lx + 9 * math.cos(a), ly + 9 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 40)], 0.8)
+    for x, y, q in ((-3, -2, 1.7), (2.6, 2.6, 2.2), (3.2, -4, 1.1)):
+        g.buril(g.elipse(lx + x, ly + y, q), 0.5, 45, 1.5, 0.6)
+    r = random.Random(5)
+    for _ in range(17):
+        x, y = r.uniform(9, 147), r.uniform(8, 38)
+        if math.hypot(x - lx, y - ly) > 15:
+            q = r.choice((0.9, 1.4, 2.2))
+            g.traco([(x - q, y), (x + q, y)], 1.0, 1.0, papel=True)
+            g.traco([(x, y - q), (x, y + q)], 1.0, 1.0, papel=True)
+    pico(g, [(-10, 62), (16, 48), (34, 57), (56, 50), (80, 62)], 72, 0.6, 51)
+    pico(g, [(76, 62), (102, 51), (120, 58), (142, 47), (170, 62)], 72, 0.6, 53)
+    f = lambda x: 66 + 5 * ((x - 78) / 78) ** 2
+    m = g.abaixo(f)
+    g.limpar(m)
+    fx, fy = 78, 83
+    perto = np.hypot((g.x - fx) / 1.9, g.y - fy)
+    # o chão clareia em volta do fogo
+    g.buril(m, np.clip((perto - 17) / 38, 0, 0.62), 4, 2.7, 0.8)
+    g.traco([(x, float(f(np.float32(x)))) for x in np.linspace(0, L, 90)], 0.8, 0.8)
+    # a meia-lua, dos de trás para os da frente
+    for x, y, e, vira, copa in ((78, 72, 0.86, 1, "largo"), (57, 73.5, 0.9, -1, "lenco"), (99, 73.5, 0.9, 1, "palha"), (38, 78, 1.0, -1, "largo"),
+                                (118, 78, 1.0, 1, "pe"), (22, 86, 1.12, -1, "palha"), (134, 86, 1.12, 1, "lenco")):
+        mestre_sentado(g, x, y, e, vira, copa)
+    # o fogo
+    g.limpar(g.elipse(fx, fy - 5, 9, 9.5))
+    for a in ((-7, 1.4, 5, -2.4), (7, 1.4, -5, -2.4), (-3, 2.2, 2, -3)):
+        g.traco([(fx + a[0], fy + a[1]), (fx + a[2], fy + a[3])], 2.2, 1.6)
+    chama = bezier((fx - 5.6, fy - 2), (fx - 8, fy - 8), (fx - 2.4, fy - 11), (fx - 2, fy - 17), n=10) \
+        + bezier((fx - 2, fy - 17), (fx + 2.4, fy - 13), (fx + 2.4, fy - 10), n=6) + bezier((fx + 3.6, fy - 13), (fx + 8.4, fy - 7), (fx + 5.6, fy - 2), n=8)
+    g.limpar(g.poli(chama))
+    g.contorno(chama, 1.1)
+    dentro = bezier((fx - 2.6, fy - 2.4), (fx - 3.8, fy - 6), (fx + 0.4, fy - 10), n=8) + bezier((fx + 0.4, fy - 10), (fx + 3.8, fy - 6), (fx + 2.6, fy - 2.4), n=8)
+    g.buril(g.poli(dentro), 0.55, 90, 2.0)
+    g.traco(dentro, 0.8, 0.8)
+    for x, y in ((fx - 1.5, fy - 21), (fx + 3.5, fy - 25), (fx + 0.4, fy - 30)):
+        g.limpar(g.elipse(x, y, 1.5))
+        g.ponto(x, y, 0.65)
+    for k in range(9):
+        a = math.pi * k / 8
+        pedra(g, fx - 10 * math.cos(a), fy + 2.4 + 2.8 * math.sin(a), 1.9, 1.7, semente=60 + k)
+    galo(g, 60, 95, 1.15)
+    for x, y in ((14, 95), (92, 96), (108, 93.5), (144, 95), (36, 96)):
+        tufo(g, x, y, 5.0, 0.1, 5)
+    return g.salvar("sete")
+
+
 LUGARES = {"braseiro": braseiro, "mare": mare, "verdejar": verdejar, "cascalho": cascalho, "ventania": ventania, "faisca": faisca,
-           "terreiro": terreiro, "fumaca": fumaca}
+           "terreiro": terreiro, "fumaca": fumaca, "sete": sete}
 
 
 if __name__ == "__main__":

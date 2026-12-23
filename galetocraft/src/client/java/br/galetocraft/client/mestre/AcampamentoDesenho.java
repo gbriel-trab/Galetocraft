@@ -84,7 +84,7 @@ final class AcampamentoDesenho {
 	}
 
 	/** Um bloco no tamanho pedido, apoiado em (x, y, z) pelo meio da base. */
-	private static void peca(PoseStack pose, SubmitNodeCollector fila, BlockState b, float x, float y, float z, float sx, float sy, float sz, float giro,
+	static void peca(PoseStack pose, SubmitNodeCollector fila, BlockState b, float x, float y, float z, float sx, float sy, float sz, float giro,
 			float tomba, int luz) {
 		pose.pushPose();
 		pose.translate(x, y, z);

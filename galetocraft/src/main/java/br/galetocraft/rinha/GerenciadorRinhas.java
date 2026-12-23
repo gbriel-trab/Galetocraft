@@ -100,6 +100,16 @@ public final class GerenciadorRinhas {
 		return RINHAS.containsKey(p.getUUID());
 	}
 
+	/** Quem está em campo agora: os dois galetos no mundo e a identidade do que é do jogador. */
+	public record EmCampo(GaloEntity meu, GaloEntity dele, UUID guardado) {}
+
+	/** Para quem assiste e quer comentar: quem este jogador tem em campo (null = não está em Rinha). */
+	public static EmCampo emCampo(ServerPlayer p) {
+		final Rinha r = RINHAS.get(p.getUUID());
+		return r == null || r.entMeu == null || r.entAdv == null ? null
+				: new EmCampo(r.entMeu, r.entAdv, r.meu().guardado == null ? null : r.meu().guardado.id());
+	}
+
 	static void remover(ServerPlayer p) {
 		RINHAS.remove(p.getUUID());
 	}
