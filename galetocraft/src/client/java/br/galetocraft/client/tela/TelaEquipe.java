@@ -32,6 +32,8 @@ import net.minecraft.world.item.Items;
  */
 public class TelaEquipe extends TelaBase {
 	private static final int CARTAO_L = 66, CARTAO_A = 112, ESPACO = 6, MARGEM = 12;
+	/** "Quetzalcocó," tem de caber. */
+	private static final int NOME_L = CARTAO_L - 2;
 	private static final int LARGURA = MARGEM * 2 + CARTAO_L * EquipeTreinador.VAGAS_EQUIPE + ESPACO * (EquipeTreinador.VAGAS_EQUIPE - 1);
 	private static final int ALTURA = 166;
 
@@ -258,9 +260,9 @@ public class TelaEquipe extends TelaBase {
 		final String inteiro = Apelidos.nome(gd).getString();
 		final int corte = inteiro.indexOf(' ', esp == null ? 0 : esp.nome().length());
 		if (corte < 0)
-			return List.of(LivroAntigo.caber(font, inteiro, CARTAO_L - 6));
-		return List.of(LivroAntigo.caber(font, inteiro.substring(0, corte), CARTAO_L - 6),
-				LivroAntigo.caber(font, inteiro.substring(corte + 1), CARTAO_L - 6));
+			return List.of(LivroAntigo.caber(font, inteiro, NOME_L));
+		return List.of(LivroAntigo.caber(font, inteiro.substring(0, corte), NOME_L),
+				LivroAntigo.caber(font, inteiro.substring(corte + 1), NOME_L));
 	}
 
 	@Override

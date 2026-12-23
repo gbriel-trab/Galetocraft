@@ -293,15 +293,16 @@ public final class ConsertosCena implements CenaNoJogo {
 		LutaDeTeste.acelerar(palco, true);
 		LutaDeTeste.ateOFim(palco, false);
 		palco.esperarAte(300, () -> palco.tela().equals("nenhuma") && !palco.noServidor(GerenciadorRinhas::emCena));
-		palco.conferirIgual(List.of(Papel.RIVAL), palco.noServidor(p -> lendas().stream().map(GaloEntity::papel).toList()), "perdeu: ele virou rival");
+		palco.conferirIgual(List.of(Papel.RIVAL), lendas(), "perdeu: ele virou rival");
 		palco.comando("weather clear");
 		palco.esperarAte(300, () -> !palco.noServidor(p -> p.level().isThundering()));
 		palco.esperar(210);
-		palco.conferirIgual(List.of(Papel.RIVAL), palco.noServidor(p -> lendas().stream().map(GaloEntity::papel).toList()), "a tempestade passou e ele espera a revanche");
+		palco.conferirIgual(List.of(Papel.RIVAL), lendas(), "a tempestade passou e ele espera a revanche");
 	}
 
-	private List<GaloEntity> lendas() {
-		return palco.noServidor(p -> Palco.galetos(p).stream().filter(g -> g.especie().equals("quetzalcoco")).toList());
+	/** O que cada Quetzalcocó à vista está fazendo. */
+	private List<Papel> lendas() {
+		return palco.noServidor(p -> Palco.galetos(p).stream().filter(g -> g.especie().equals("quetzalcoco")).map(GaloEntity::papel).toList());
 	}
 
 	// ---------------------------------------------------------------- o primeiro galeto
