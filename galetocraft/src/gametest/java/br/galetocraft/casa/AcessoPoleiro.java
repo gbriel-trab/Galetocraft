@@ -15,6 +15,11 @@ public final class AcessoPoleiro {
 		p.atualizar(novo);
 	}
 
+	/** A distância de meio a meio que estes dois pedem no arrasta-pé. */
+	public static double distanciaDaDanca(br.galetocraft.entidade.GaloEntity a, br.galetocraft.entidade.GaloEntity b) {
+		return Danca.distancia(a.clipes().danca(), b.clipes().danca());
+	}
+
 	/** O que sobra do poleiro depois de salvar e abrir o mundo. */
 	public static PoleiroMemoria salvarELer(PoleiroMemoria p) {
 		final var registros = p.getLevel().registryAccess();
