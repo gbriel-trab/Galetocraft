@@ -44,6 +44,7 @@ public final class EspantalhoCena implements CenaNoJogo {
 		parte("ruins", this::casosRuins);
 		parte("telas", this::telas);
 		parte("placa", this::placa);
+		palco.comando("fill -20 -60 -20 20 -50 20 minecraft:air"); // a próxima cena precisa do terreiro vazio
 	}
 
 	private void parte(String nome, Runnable acao) {
