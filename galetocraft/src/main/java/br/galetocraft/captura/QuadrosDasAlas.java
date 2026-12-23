@@ -138,8 +138,8 @@ public final class QuadrosDasAlas {
 			return;
 		ESPERANDO.entrySet().removeIf(e -> {
 			final ServerPlayer p = servidor.getPlayerList().getPlayer(e.getKey());
-			// no meio da Rinha, da cena dela ou caído, o quadro espera
-			if (p == null || !p.isAlive() || GerenciadorRinhas.emRinha(p) || GerenciadorRinhas.emCena(p))
+			// no meio da Rinha, da cena dela, caído ou ainda na tela de carregar, o quadro espera (senão o aviso passa sem ninguém ler)
+			if (p == null || !p.isAlive() || !p.connection.hasClientLoaded() || GerenciadorRinhas.emRinha(p) || GerenciadorRinhas.emCena(p))
 				return p == null;
 			entregar(p, e.getValue());
 			return true;

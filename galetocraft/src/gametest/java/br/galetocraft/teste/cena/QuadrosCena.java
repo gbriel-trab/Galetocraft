@@ -287,7 +287,10 @@ public final class QuadrosCena implements CenaNoJogo {
 	}
 
 	private void foto(String nome, double x, double longe, double altura, float olhar) {
-		palco.fazerNoCliente(mc -> mc.setScreen(null)); // o nome de guerra da Rinha de antes pode chegar agora
+		palco.fazerNoCliente(mc -> {
+			mc.setScreen(null); // o nome de guerra da Rinha de antes pode chegar agora, e ao fechar devolve a barra e o chat
+			mc.options.hideGui = true;
+		});
 		palco.comando("gamemode spectator @p");
 		palco.comando(String.format(java.util.Locale.ROOT, "tp @p %.2f %.2f %.2f 0 %.1f", x, -60 + altura - 1.62, Z - longe, olhar));
 		palco.esperar(12);
