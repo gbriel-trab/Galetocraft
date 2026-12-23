@@ -19,7 +19,7 @@ class EstandarteTest {
 	private static final Estandarte BOM = new Estandarte("blue", "sol", "", "");
 
 	private static Estandarte conferir(Estandarte e) {
-		return Estandarte.conferir(e, true, "pirococo"::equals);
+		return Estandarte.conferir(e, "", true, "pirococo"::equals);
 	}
 
 	@Test
@@ -55,9 +55,18 @@ class EstandarteTest {
 		assertEquals(Apelidos.TAMANHO, conferir(BOM.comNome("x".repeat(100))).nome().length());
 		assertEquals("", conferir(BOM.comNome("§§ ")).nome());
 		assertNull(conferir(BOM.comNome("#nao_existe")));
-		assertNull(Estandarte.conferir(BOM.comNome("Meu Terreiro"), false, e -> true));
-		assertNotNull(Estandarte.conferir(BOM.comNome("#serra"), false, e -> true));
-		assertNotNull(Estandarte.conferir(BOM, false, e -> true), "sem nome vale sempre");
+		assertNull(Estandarte.conferir(BOM.comNome("Meu Terreiro"), "", false, e -> true));
+		assertNotNull(Estandarte.conferir(BOM.comNome("#serra"), "", false, e -> true));
+		assertNotNull(Estandarte.conferir(BOM, "", false, e -> true), "sem nome vale sempre");
+	}
+
+	/** Quem escreveu o nome antes de ligarem a regra não fica preso ao pano e ao desenho de antes. */
+	@Test
+	void oNomeDeAntesDaRegraNaoTravaOPanoNemODesenho() {
+		final Estandarte antes = BOM.comNome("Meu Terreiro");
+		assertEquals(antes.comCor("lime"), Estandarte.conferir(antes.comCor("lime"), "Meu Terreiro", false, e -> true));
+		assertEquals(antes.comDesenho("lua", ""), Estandarte.conferir(antes.comDesenho("lua", ""), "Meu Terreiro", false, e -> true));
+		assertNull(Estandarte.conferir(antes.comNome("Meu Terreiro 2"), "Meu Terreiro", false, e -> true));
 	}
 
 	@Test

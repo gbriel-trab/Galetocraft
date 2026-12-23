@@ -200,6 +200,9 @@ public final class EstandarteCena implements CenaNoJogo {
 		regra(true);
 		mandar(guardado().comNome("Outro Nome"));
 		palco.conferirIgual("Nome Escrito", guardado().nome(), "com a regra, nome escrito não entra");
+		mandar(guardado().comCor("lime"));
+		palco.conferirIgual("lime", guardado().cor(), "mas o pano continua mudando, com o nome de antes guardado");
+		mandar(guardado().comCor(Estandarte.PADRAO.cor()));
 		lutar(4);
 		palco.conferirIgual(null, nomeNaArena(), "e o escrito antes dela não aparece na arena");
 		acabar();

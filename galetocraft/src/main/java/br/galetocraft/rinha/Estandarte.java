@@ -120,7 +120,7 @@ public record Estandarte(String cor, String desenho, String especie, String nome
 	/** O pedido do jogador. O cliente pode mentir: o que não confere não muda nada, e ele volta a ver o que está valendo. */
 	static void escolher(ServerPlayer jogador, Estandarte pedido) {
 		final Descobertas sabe = Descobertas.de(jogador);
-		final Estandarte novo = conferir(pedido, podeEscrever(jogador), e -> sabe.conhecimento(e) == Descobertas.Conhecimento.CAPTURADA);
+		final Estandarte novo = conferir(pedido, de(jogador).nome, podeEscrever(jogador), e -> sabe.conhecimento(e) == Descobertas.Conhecimento.CAPTURADA);
 		if (novo != null)
 			jogador.setAttached(TIPO, novo);
 		else if (!pedido.nome.isEmpty() && !pronto(pedido.nome) && !podeEscrever(jogador))
@@ -132,15 +132,19 @@ public record Estandarte(String cor, String desenho, String especie, String nome
 		jogador.setAttached(TIPO, e);
 	}
 
-	/** O pedido limpo e pronto para guardar, ou null se ele pede algo que não existe ou não pode. */
-	static Estandarte conferir(Estandarte p, boolean podeEscrever, Predicate<String> capturada) {
+	/**
+	 * O pedido limpo e pronto para guardar, ou null se ele pede algo que não existe ou não pode.
+	 *
+	 * @param nomeDeAgora quem escreveu o nome antes da regra dos nomes prontos fica com ele guardado e ainda troca o pano e o desenho
+	 */
+	static Estandarte conferir(Estandarte p, String nomeDeAgora, boolean podeEscrever, Predicate<String> capturada) {
 		if (!CORES.contains(p.cor) || !DESENHOS.contains(p.desenho))
 			return null;
 		final boolean galeto = GALETO.equals(p.desenho);
 		if (galeto && !capturada.test(p.especie))
 			return null;
 		final String nome = pronto(p.nome) ? p.nome : Apelidos.limpar(p.nome);
-		if (pronto(nome) ? !NOMES.contains(nome.substring(1)) : !nome.isEmpty() && !podeEscrever)
+		if (pronto(nome) ? !NOMES.contains(nome.substring(1)) : !nome.isEmpty() && !podeEscrever && !nome.equals(nomeDeAgora))
 			return null;
 		return new Estandarte(p.cor, p.desenho, galeto ? p.especie : "", nome);
 	}

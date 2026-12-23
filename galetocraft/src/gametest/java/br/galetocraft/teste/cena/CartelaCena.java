@@ -11,7 +11,9 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.stream.Collectors;
 
 import br.galetocraft.captura.CapturaPena;
+import br.galetocraft.captura.Descobertas;
 import br.galetocraft.captura.EquipeTreinador;
+import br.galetocraft.captura.QuadrosDasAlas;
 import br.galetocraft.client.tela.TelaCartela;
 import br.galetocraft.client.tela.TelaRinha;
 import br.galetocraft.dados.DadosGaletocraft;
@@ -67,6 +69,7 @@ public final class CartelaCena implements CenaNoJogo {
 			palco.limpar();
 			ninguemPodeSubir();
 			colo();
+			comOQuadroDaAla();
 			morrer();
 			paginas();
 		} finally {
@@ -267,6 +270,25 @@ public final class CartelaCena implements CenaNoJogo {
 		palco.foto("aviso_frase_comprida");
 		palco.fazerNoServidor(p -> Caderneta.marcar(p, Caderneta.Meta.PENA));
 		palco.conferirIgual("100000000", feitas(), "outra meta da Caderneta não");
+	}
+
+	/** A mesma captura fecha a linha e completa uma ala: um letreiro grande de cada vez. */
+	private void comOQuadroDaAla() {
+		palco.esperar(60);
+		palco.bando("pirococo:14");
+		por(METAS, 0b011_000_000, 0);
+		palco.fazerNoServidor(p -> {
+			p.setAttached(QuadrosDasAlas.TIPO, List.of());
+			for (String e : List.of("cocorrego", "axococo", "sirenoco"))
+				Descobertas.capturar(p, DadosGaletocraft.get().especie(e), Palco.galeto(e + ":9", p.getRandom()).individuo());
+			Caderneta.marcar(p, Caderneta.Meta.COLO);
+		});
+		palco.esperar(25);
+		palco.conferirIgual(1, cartela().fechadas(), "a cartela é paga primeiro");
+		palco.conferirIgual(List.of(), palco.noServidor(QuadrosDasAlas::recebidos), "e o quadro espera a festa dela");
+		palco.conferir(palco.esperarAte(80, () -> palco.noServidor(p -> QuadrosDasAlas.recebidos(p).contains("hidromorfos"))), "depois vem o quadro da ala");
+		palco.esperar(15);
+		palco.foto("depois_o_quadro_da_ala");
 	}
 
 	private void morrer() {

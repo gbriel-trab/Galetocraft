@@ -15,6 +15,7 @@ import br.galetocraft.GaletocraftMod;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.registro.ModSons;
+import br.galetocraft.meta.Cartelas;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.texto.Textos;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -138,8 +139,8 @@ public final class QuadrosDasAlas {
 			return;
 		ESPERANDO.entrySet().removeIf(e -> {
 			final ServerPlayer p = servidor.getPlayerList().getPlayer(e.getKey());
-			// no meio da Rinha, da cena dela ou caído, o quadro espera
-			if (p == null || !p.isAlive() || GerenciadorRinhas.emRinha(p) || GerenciadorRinhas.emCena(p))
+			// no meio da Rinha, da cena dela, da festa da cartela (um letreiro apagaria o outro) ou caído, o quadro espera
+			if (p == null || !p.isAlive() || GerenciadorRinhas.emRinha(p) || GerenciadorRinhas.emCena(p) || Cartelas.emFesta(p))
 				return p == null;
 			entregar(p, e.getValue());
 			return true;

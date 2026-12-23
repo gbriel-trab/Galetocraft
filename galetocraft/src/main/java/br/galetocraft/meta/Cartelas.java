@@ -133,6 +133,11 @@ public final class Cartelas {
 			A_PAGAR.put(jogador.getUUID(), GerenciadorRinhas.emRinha(jogador));
 	}
 
+	/** Os três em linha dele estão na tela, ou vêm já: quem tem outro letreiro grande para mostrar espera. */
+	public static boolean emFesta(ServerPlayer jogador) {
+		return A_PAGAR.containsKey(jogador.getUUID()) || FESTAS.containsKey(jogador.getUUID());
+	}
+
 	private static void tick(MinecraftServer servidor) {
 		for (UUID id : List.copyOf(A_PAGAR.keySet())) {
 			final ServerPlayer p = servidor.getPlayerList().getPlayer(id);

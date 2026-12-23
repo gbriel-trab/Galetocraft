@@ -5,7 +5,7 @@
   "galo_do_telhado.aqui": ["É por aqui mesmo: %s", "It's right around here: %s"],
   "galo_do_telhado.procurando": ["Girando atrás do rumo…", "Spinning to find its bearings…"],
   "galo_do_telhado.completo": ["As sete plumas já têm cor: ele só gira com o vento.", "All seven plumes have their color: it just turns with the wind."],
-  "galo_do_telhado.nada": ["Nenhum lugar de Mestre que falta por perto: ele só gira com o vento.", "No place of a missing Master nearby: it just turns with the wind."],
+  "galo_do_telhado.nada": ["Nenhum lugar de Mestre que falta por perto: ele só gira com o vento.", "None of the missing Masters camp anywhere near here: it just turns with the wind."],
   "galo_do_telhado.nao_ajuda": ["Aqui o vento não ajuda: ele gira à toa.", "The wind is no help here: it just spins around."],
   "galo_do_telhado.de": ["Galo de %1$s: %2$s", "%1$s's weathercock: %2$s"],
   "galo_do_telhado.lugar.braseiro": ["um deserto ou terras áridas", "a desert or badlands"],

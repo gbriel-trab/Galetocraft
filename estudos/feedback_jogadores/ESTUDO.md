@@ -722,7 +722,7 @@ Estas ideias tinham só uma frase na gaveta. Como o dono marcou "Quero", cada um
 - **Onde mexe no projeto:** página nova em `client/tela/`, com desenho no lugar de texto; a cartela salva no jogador; os avisos que o jogo já dá (`rinha/EventosRinha`: fim de luta, captura e Mestre vencido), que hoje não dizem se havia Chuva; e a XP pelo caminho fora da Rinha, que já existe em `rinha/XpBando`
 - **Minha opinião:** Não recomendo agora: a Caderneta, que já está no jogo, faz esse papel; veja primeiro se ela deixa vontade de mais.
 - **Resposta do dono:** aprovada.
-- **Como ficou no jogo:** Virou a Cartela do terreiro, página nova do Galetário: nove desenhos sorteados de trinta tarefas curtas. Três em linha, e cada um do Bando ganha a XP de uma vitória. Aí vem outra cartela, sem prazo. Só conta Rinha que dá XP e que vai até o fim.
+- **Como ficou no jogo:** Virou a Cartela do terreiro, página nova do Galetário: nove desenhos sorteados de trinta tarefas curtas. Três em linha, e cada um do Bando ganha a XP de uma vitória. Aí vem outra cartela, sem prazo. Só conta Rinha que dá XP e que vai até o fim; a escada, que não dá, conta só no desenho dela.
 - **Achados:** jm-25, jm-26, jm-28, cj-1, cc-12, tt-25, br-37, br-51 (em `ACHADOS.md`).
 
 ### Arrasta-pé (`arrasta`)

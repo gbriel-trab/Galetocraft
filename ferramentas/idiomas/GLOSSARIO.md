@@ -2,7 +2,7 @@
 
 Vale para todos os textos de `ferramentas/idiomas/`. O português manda; o inglês diz a mesma coisa do jeito que um jogador de língua inglesa diria.
 
-**Não traduzir:** Rinha, Galista, Embalo, Galetário, Cocorídeo, galeto (plural *galetos*), compadres, nome de espécie (Taturico, Axolocó...), Galetocraft.
+**Não traduzir:** Rinha, Galista, Embalo, Galetário, Cocorídeo, galeto (plural *galetos*), compadres, nome de espécie (Taturico, Axococó...), Galetocraft.
 
 | Português | Inglês |
 |---|---|
