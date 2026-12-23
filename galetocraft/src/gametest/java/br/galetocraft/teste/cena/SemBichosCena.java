@@ -4,19 +4,25 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+
 import br.galetocraft.mundo.SemBichos;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.TagParser;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.entity.vehicle.boat.Boat;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
 
 /** Nenhum bicho do Minecraft entra no mundo por porta nenhuma; galetos, suporte de armadura e barco continuam. */
 public final class SemBichosCena implements CenaNoJogo {
@@ -41,6 +47,18 @@ public final class SemBichosCena implements CenaNoJogo {
 		palco.conferirIgual(1, palco.noServidor(p -> Palco.galetos(p).size()), "galetos no mundo");
 		palco.conferirIgual(1, palco.noServidor(p -> p.level().getEntitiesOfClass(Boat.class, p.getBoundingBox().inflate(20)).size()), "barco no mundo");
 		palco.foto("mundo");
+
+		// mundo de antes: o burro some, mas o que ele carregava fica no chão; o zumbi só devolve o que apanhou
+		palco.fazerNoServidor(p -> {
+			antigo(p, "{id:'minecraft:donkey',Pos:[6.5d,-60d,6.5d],Tame:1b,Owner:[I;1,2,3,4],ChestedHorse:1b,Items:[{Slot:0b,id:'minecraft:diamond',count:7}],"
+					+ "equipment:{saddle:{id:'minecraft:saddle',count:1}}}");
+			antigo(p, "{id:'minecraft:zombie',Pos:[6.5d,-60d,6.5d],equipment:{mainhand:{id:'minecraft:iron_sword',count:1},head:{id:'minecraft:iron_helmet',count:1}},drop_chances:{mainhand:2.0f}}");
+		});
+		palco.esperar(5);
+		palco.conferirIgual(List.of("1 chest", "1 iron_sword", "1 saddle", "7 diamond"), palco.noServidor(p -> p.level().getEntitiesOfClass(ItemEntity.class,
+				new AABB(5, -61, 5, 8, -57, 8)).stream().map(i -> i.getItem().getCount() + " " + BuiltInRegistries.ITEM.getKey(i.getItem().getItem()).getPath())
+				.sorted().toList()), "o que os bichos de antes carregavam ficou no chão");
+		palco.comando("kill @e[type=item]");
 
 		// golem: a abóbora não gasta os blocos de neve
 		palco.fazerNoServidor(p -> {
@@ -92,6 +110,15 @@ public final class SemBichosCena implements CenaNoJogo {
 			return CreativeModeTabs.searchTab().getDisplayItems().stream()
 					.noneMatch(i -> BuiltInRegistries.ITEM.getKey(i.getItem()).toString().matches("minecraft:.*(_spawn_egg|axolotl_bucket|cod_bucket)"));
 		}), "nenhum ovo gerador nem balde de bicho do Minecraft no modo criativo");
+	}
+
+	/** Um bicho salvo por uma versão antiga, na hora em que o pedaço do mundo carrega. */
+	private static void antigo(ServerPlayer p, String salvo) {
+		try {
+			EntityType.loadEntityRecursive(TagParser.parseCompoundFully(salvo), p.level(), EntitySpawnReason.LOAD, e -> e);
+		} catch (CommandSyntaxException e) {
+			throw new IllegalArgumentException(salvo, e);
+		}
 	}
 
 	/** Bichos do Minecraft em qualquer dimensão. */

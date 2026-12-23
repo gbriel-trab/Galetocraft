@@ -1531,7 +1531,7 @@
   "galetocraft.motor.veneno_piorou": "O veneno de %s ficou mais forte!",
   "galetocraft.motor.vigor_cheio": "%s já está com o Vigor cheio.",
   "galetocraft.motor.voltou_a_vida": "%1$s deu metade da chama: %2$s voltou à vida!",
-  "galetocraft.mundo.bichos_guardados": "Este mundo tinha bichos do Minecraft com nome ou dono. Eles não existem mais no jogo; a cópia deles ficou no arquivo %s, na pasta do mundo.",
+  "galetocraft.mundo.bichos_guardados": "Este mundo tinha bichos do Minecraft com nome ou dono. Eles não existem mais no jogo; a cópia deles ficou no arquivo %s, na pasta do mundo, e o que carregavam ficou no chão.",
   "galetocraft.noite.abre": "Boa noite, %s! Você venceu cada um de nós. Hoje viemos todos.",
   "galetocraft.noite.berrante": "Um berrante ao longe...",
   "galetocraft.noite.botao": "Chamar os sete",

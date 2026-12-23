@@ -1531,7 +1531,7 @@
   "galetocraft.motor.veneno_piorou": "The poison in %s got worse!",
   "galetocraft.motor.vigor_cheio": "%s is already at full Vigor.",
   "galetocraft.motor.voltou_a_vida": "%1$s gave half its flame: %2$s came back to life!",
-  "galetocraft.mundo.bichos_guardados": "This world had Minecraft mobs with a name or an owner. They no longer exist in the game; a copy of them is in the file %s, in the world folder.",
+  "galetocraft.mundo.bichos_guardados": "This world had Minecraft mobs with a name or an owner. They no longer exist in the game; a copy of them is in the file %s, in the world folder, and what they carried is on the ground.",
   "galetocraft.noite.abre": "Good evening, %s! You beat each one of us. Tonight we all came.",
   "galetocraft.noite.berrante": "A horn, far away...",
   "galetocraft.noite.botao": "Call the seven",

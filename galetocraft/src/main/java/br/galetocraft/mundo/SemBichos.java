@@ -5,7 +5,9 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
+import java.util.Queue;
 import java.util.Set;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.stream.Collectors;
 
 import com.mojang.serialization.MapCodec;
@@ -26,18 +28,25 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.ItemStackWithSlot;
+import net.minecraft.world.entity.DropChances;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityEquipment;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.MobBucketItem;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Só galetos no mundo (pedido do dono, 23/12/2026): nenhum bicho do próprio Minecraft existe mais no jogo. Nem animal, nem
@@ -49,7 +58,8 @@ import net.minecraft.world.level.storage.ValueInput;
  * suportes de armadura, barcos e quadros não são afetados, nem criaturas de outros mods.
  * <p>
  * Em mundo de antes desta versão, os bichos somem quando o pedaço do mundo carrega. Os que tinham nome, dono ou coleira são
- * antes copiados para o arquivo {@value #ARQUIVO}, na pasta do mundo.
+ * antes copiados para o arquivo {@value #ARQUIVO}, na pasta do mundo, e o que carregavam (o baú do burro, a sela, a espada
+ * que o zumbi apanhou) fica no chão, no lugar deles.
  */
 public final class SemBichos {
 	static final String ARQUIVO = "galetocraft_bichos_guardados.txt";
@@ -61,6 +71,10 @@ public final class SemBichos {
 	/** Alguém com nome ou dono foi copiado para o arquivo nesta sessão e os jogadores ainda não foram avisados. */
 	private static volatile boolean avisar;
 	private static boolean avisado;
+	/** O que os bichos de antes carregavam. Cai no chão no fim do tick: {@link #despedir} roda no meio da carga do mundo. */
+	private static final Queue<Largado> LARGADOS = new ConcurrentLinkedQueue<>();
+
+	private record Largado(ServerLevel mundo, Vec3 onde, ItemStack pilha) {}
 
 	private SemBichos() {}
 
@@ -101,12 +115,20 @@ public final class SemBichos {
 			entradas.getSearchTabStacks().removeIf(SemBichos::guardaBicho);
 		});
 		ServerTickEvents.END_SERVER_TICK.register(servidor -> {
+			for (Largado l; (l = LARGADOS.poll()) != null;) {
+				final ItemEntity e = new ItemEntity(l.mundo(), l.onde().x, l.onde().y + 0.2, l.onde().z, l.pilha(), 0, 0, 0);
+				e.setUnlimitedLifetime(); // espera quanto for preciso até alguém passar por ali
+				l.mundo().addFreshEntity(e);
+			}
 			if (!avisar || avisado || servidor.getPlayerList().getPlayers().isEmpty())
 				return;
 			avisado = true;
 			servidor.getPlayerList().broadcastSystemMessage(Textos.t("mundo.bichos_guardados", ARQUIVO).withStyle(ChatFormatting.GRAY), false);
 		});
-		ServerLifecycleEvents.SERVER_STOPPED.register(s -> avisar = avisado = false); // o próximo mundo aberto tem os bichos dele
+		ServerLifecycleEvents.SERVER_STOPPED.register(s -> { // o próximo mundo aberto tem os bichos dele
+			avisar = avisado = false;
+			LARGADOS.clear();
+		});
 	}
 
 	private static boolean guardaBicho(ItemStack pilha) {
@@ -114,10 +136,34 @@ public final class SemBichos {
 		return (item instanceof SpawnEggItem || item instanceof MobBucketItem) && doMinecraft(BuiltInRegistries.ITEM.getKey(item));
 	}
 
-	/** Um bicho salvo num mundo antigo vai deixar de existir: se era de alguém (nome, dono, coleira), guarda uma cópia dele. */
+	/**
+	 * Um bicho salvo num mundo antigo vai deixar de existir: se era de alguém (nome, dono, coleira), guarda uma cópia dele. O
+	 * que ele carregava de um jogador fica no chão.
+	 */
 	public static void despedir(ValueInput salvo, Level mundo) {
-		if (mundo instanceof ServerLevel nivel)
-			salvo.read(TUDO).ifPresent(tudo -> guardar(tudo, nivel));
+		if (!(mundo instanceof ServerLevel nivel))
+			return;
+		final CompoundTag tudo = salvo.read(TUDO).orElseGet(CompoundTag::new);
+		guardar(tudo, nivel);
+		final Vec3 onde = salvo.read(Entity.TAG_POS, Vec3.CODEC).orElse(null);
+		if (onde == null)
+			return;
+		if (salvo.getBooleanOr("ChestedHorse", false)) {
+			LARGADOS.add(new Largado(nivel, onde, new ItemStack(Items.CHEST)));
+			for (ItemStackWithSlot i : salvo.listOrEmpty("Items", ItemStackWithSlot.CODEC))
+				LARGADOS.add(new Largado(nivel, onde, i.stack()));
+		}
+		// manso ou com nome: tudo o que veste veio de alguém. Os outros só devolvem o que apanharam do chão
+		final boolean deAlguem = deAlguem(tudo) || salvo.getBooleanOr("Tame", false);
+		final DropChances chances = salvo.read(Mob.TAG_DROP_CHANCES, DropChances.CODEC).orElse(DropChances.DEFAULT);
+		final EntityEquipment veste = salvo.read(Mob.TAG_EQUIPMENT, EntityEquipment.CODEC).orElseGet(EntityEquipment::new);
+		for (EquipmentSlot s : EquipmentSlot.VALUES)
+			if (!veste.get(s).isEmpty() && (deAlguem || chances.isPreserved(s)))
+				LARGADOS.add(new Largado(nivel, onde, veste.get(s)));
+	}
+
+	private static boolean deAlguem(CompoundTag tudo) {
+		return tudo.contains("CustomName") || tudo.contains("Owner") || tudo.contains("leash");
 	}
 
 	/** O mesmo para quem está guardado dentro de um bloco (a abelha na colmeia). Devolve false se não é um bicho do Minecraft. */
@@ -133,7 +179,7 @@ public final class SemBichos {
 	}
 
 	private static void guardar(CompoundTag tudo, ServerLevel nivel) {
-		if (!(tudo.contains("CustomName") || tudo.contains("Owner") || tudo.contains("leash")))
+		if (!deAlguem(tudo))
 			return;
 		final Path arquivo = nivel.getServer().getWorldPath(LevelResource.ROOT).resolve(ARQUIVO);
 		try {
