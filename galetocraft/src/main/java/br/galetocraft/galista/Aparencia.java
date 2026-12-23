@@ -4,7 +4,7 @@ import java.util.Locale;
 
 /**
  * As quatro aparências do galista de passagem: textures/entity/galista/&lt;id&gt;.png, feitas por
- * ferramentas/gerar_skins_galistas.py. PROVISÓRIAS: o dono ainda vai aprovar.
+ * ferramentas/gerar_skins_galistas.py. Aprovadas pelo dono em 23/12/2026.
  */
 public enum Aparencia {
 	/** Senhor de bigode grisalho, chapéu e colete de couro. */

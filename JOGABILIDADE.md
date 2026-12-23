@@ -65,6 +65,8 @@ As duas versões do mod foram juntadas: a que tinha telas, Rinha, Mestres e capt
 
 **Aprovado pelo dono em 22/12:** o tamanho de #019 a #024.
 
+**Aprovadas pelo dono em 23/12**, as artes do terreiro: poleiro, escada do galinheiro, espantalho, sete cadeiras de macarrão, quatro galistas, plumas e estandarte, fogueira e acampamento dos Mestres, ícones da caderneta, lugares dos Mestres, placas dos motes e fitas da escada. Só mudam se o dono pedir.
+
 **Provisório, à espera do dono:**
 - **Wukocó inteiro:** o dono vai escrever a ficha à mão, em [FICHA_WUKOCO.md](FICHA_WUKOCO.md). Até lá, o jogo usa o rascunho (Encantado, Ar + Terra, 24 kg, soma de atributos 550) e ninguém mexe nos números.
 - **Chance dos encontros raros** e biomas deles.

@@ -1,6 +1,6 @@
 # Estudo: o que jogadores de Cobblemon e de outros jogos de criaturas pedem (22/12/2026)
 
-Pedido do dono: ler comentários e sugestões de jogadores de jogos de capturar e treinar criaturas, com atenção ao Cobblemon, juntar as melhores ideias, vestir de Rinha e de terreiro e trazer como lista para aprovar ou não. O dono respondeu em 23/12/2026, e as ideias aprovadas já estão no jogo. **As da gaveta ainda esperam resposta.**
+Pedido do dono: ler comentários e sugestões de jogadores de jogos de capturar e treinar criaturas, com atenção ao Cobblemon, juntar as melhores ideias, vestir de Rinha e de terreiro e trazer como lista para aprovar ou não. O dono respondeu em 23/12/2026, em duas vezes: primeiro as 36 ideias; depois os 14 cartões da gaveta, 11 artes e seis perguntas. **O que ele aprovou está no jogo**, menos as duas ideias que dependem dos ninhos, que ainda não existem.
 
 ## Como foi feito
 
@@ -11,19 +11,33 @@ Pedido do dono: ler comentários e sugestões de jogadores de jogos de capturar 
 
 ## Como as respostas voltam
 
-O dono respondeu na página "Sugestões para o terreiro": Aprovo, Depois ou Não em cada cartão, observação livre e "Quero" nas ideias da gaveta. A página guarda cada resposta pelo código da ideia, que está na tabela abaixo. Os 14 cartões da gaveta voltam do mesmo jeito.
+O dono respondeu na página "Sugestões para o terreiro": Aprovo, Depois ou Não em cada cartão, observação livre e "Quero" nas ideias da gaveta. A página guarda cada resposta pelo código da ideia, que está na tabela abaixo. Os 14 cartões da gaveta voltaram do mesmo jeito.
 
 ## O que o dono respondeu
 
-O dono respondeu na página em 23/12/2026:
+Na primeira vez, em 23/12/2026:
 
 - **27 aprovadas.** Todas estão no jogo, e cada cartão diz como ficou.
 - **1 aprovada com mudança:** a 9, "Galo debaixo do braço", virou colo para os pequenos e montaria para os grandes, como o dono pediu.
 - **1 para depois:** a 34, "Apetrecho que volta". O dono quer refazer todos os itens mais para a frente, então nenhum item foi mexido.
 - **7 recusadas.** Nada delas entrou.
-- **14 da gaveta com "Quero".** Viraram cartões completos, no fim deste arquivo, e esperam Aprovo, Depois ou Não. Nenhuma foi feita.
+- **14 da gaveta com "Quero".** Viraram cartões completos, no fim deste arquivo.
 
 Também pediu para tirar do jogo todos os bichos do Minecraft: "deixe só os galetos". Feito; o que muda por causa disso está em [JOGABILIDADE.md](../../JOGABILIDADE.md).
+
+Na segunda vez, no mesmo dia:
+
+- **Os 14 cartões da gaveta foram aprovados.** Doze estão no jogo. "Puxou a quem?" e "Padrinho de pintinho" ficam guardados até existirem ninhos. Dois voltaram com pedido escrito:
+  - Balaio da manhã: "Aprovo, mas quero que escale a qualidade dos itens deixados de acordo com a raridade e o sangue do galeto".
+  - Quem vai na frente manda: "Quero os níveis completamente aleatorios e cada vez mais alto menos aparece, com limite de nível 50. Apenas lendários aparecem acima desse nível, sempre cravado no 80 eles".
+- **As 11 artes novas foram aprovadas:** poleiro, escada, espantalho, cadeiras, galistas, plumas e estandarte, fogueira, ícones da caderneta, lugares dos Mestres, placas dos motes e fitas da escada.
+- **Seis perguntas respondidas:**
+  - o Mestre acompanha só o mais forte do Bando, e não o do Plantel;
+  - o nível da escada é metade a média dos três que lutam, metade o mais forte deles;
+  - quando os dois últimos caem juntos, a vitória continua sendo do jogador;
+  - a Rinha continua sem limite de rodadas;
+  - o espantalho fica como está;
+  - quem apanha fora da Rinha só foge: não se machuca nem some.
 
 ## O que os jogadores mais repetem
 
@@ -611,7 +625,7 @@ São 20 ideias menores, mais arriscadas ou parecidas com outra da lista. Toque e
 
 ## Os cartões da gaveta que ganharam "Quero"
 
-Estas ideias tinham só uma frase na gaveta. Como o dono marcou "Quero", cada uma virou um cartão completo, conferido no código, com o trabalho, o cuidado e a minha opinião. **Nenhuma foi feita:** elas esperam a resposta do dono.
+Estas ideias tinham só uma frase na gaveta. Como o dono marcou "Quero", cada uma virou um cartão completo, conferido no código, com o trabalho, o cuidado e a minha opinião. O dono aprovou as 14 em 23/12/2026, e cada cartão diz como ficou no jogo.
 
 ### Balaio da manhã (`balaio`)
 

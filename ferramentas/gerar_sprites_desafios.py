@@ -12,7 +12,7 @@ Saída (em galetocraft/src/main/resources/assets/galetocraft/textures/):
     alfinete.png           a pena que prende o bilhete
   entity/desafio/fita_<cor>.png    a pele do laço 3D amarrado na escada (client/desafio/EscadaRenderer)
 
-As cores da madeira, da telha, da cal e do papel são as dos blocos (arte_blocos.py). PROVISÓRIO até o dono aprovar.
+As cores da madeira, da telha, da cal e do papel são as dos blocos (arte_blocos.py). Aprovadas pelo dono em 23/12/2026.
 Uso: python3 ferramentas/gerar_sprites_desafios.py
 """
 import json

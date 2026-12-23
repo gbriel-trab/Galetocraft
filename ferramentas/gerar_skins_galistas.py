@@ -1,4 +1,4 @@
-"""Gera as quatro aparências do galista de passagem (PROVISÓRIAS: o dono ainda vai aprovar).
+"""Gera as quatro aparências do galista de passagem (aprovadas pelo dono em 23/12/2026).
 
 Gente simples do Nordeste, em roupa de viagem: camisa, saia ou calça, chapéu de couro ou de palha de feira, alforje no
 ombro, cabaça de água e chinelo. Nada de fantasia junina, remendo ou dente pintado.

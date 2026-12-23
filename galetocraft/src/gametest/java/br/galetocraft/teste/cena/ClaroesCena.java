@@ -15,6 +15,7 @@ import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.client.tela.TelaRinha;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.galo.Individuo;
+import br.galetocraft.rinha.AcessoRinha;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
@@ -132,14 +133,14 @@ public final class ClaroesCena implements CenaNoJogo {
 			EquipeTreinador.gravar(p, new EquipeTreinador(List.of(new EquipeTreinador.Guardado(UUID.randomUUID(), especie, ind)), List.of(), true, true));
 		});
 		palco.esperar(5);
-		if (!LutaDeTeste.contraIndomado(palco, "cocorak:100")) {
+		if (!LutaDeTeste.contraIndomado(palco, "taturico:100")) {
 			palco.conferir(false, "a Rinha de " + especie + " abre");
 			return 1;
 		}
 		double pior = 0;
 		final List<String> faltam = new ArrayList<>(golpes);
 		for (int rodada = 0; rodada < 14 && !faltam.isEmpty() && LutaDeTeste.suaVez(palco); rodada++) {
-			palco.fazerNoServidor(br.galetocraft.rinha.AcessoRinha::socorrerUltimo);
+			palco.fazerNoServidor(AcessoRinha::descansarTodos);
 			final JsonArray gs = palco.noCliente(mc -> ((TelaRinha) mc.screen).estado().deepCopy()).getAsJsonArray("golpes");
 			int qual = -1;
 			String nome = "Concentração";
@@ -158,6 +159,8 @@ public final class ClaroesCena implements CenaNoJogo {
 			for (int q = 0; q < 160; q++) {
 				palco.esperar(1);
 				m.olhar(foto(palco));
+				if (q == 10) // a rodada já está decidida: na próxima, todos os golpes podem ser usados
+					palco.fazerNoServidor(AcessoRinha::descansarTodos);
 				if (q > 30 && palco.noCliente(mc -> !(mc.screen instanceof TelaRinha t) || !t.aguardando()))
 					break;
 			}

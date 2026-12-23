@@ -1,7 +1,7 @@
 """Desenho dos blocos do terreiro: poleiro, sete cadeiras de macarrão, escada do galinheiro e espantalho.
 
-Tudo o que se vê desses blocos sai daqui: texturas, modelos, blockstates, modelos de item e ícones. PROVISÓRIO até o dono
-aprovar. Para mudar uma cor, mexa em CORES, rode o script e abra o jogo de novo.
+Tudo o que se vê desses blocos sai daqui: texturas, modelos, blockstates, modelos de item e ícones. O dono aprovou
+estes desenhos em 23/12/2026. Para mudar uma cor, mexa em CORES, rode o script e abra o jogo de novo.
 
 Como funciona
 - As medidas são em pixels do Minecraft: 16 = um bloco. A frente do bloco olha para o norte (z = 0) e o chão é y = 0.
