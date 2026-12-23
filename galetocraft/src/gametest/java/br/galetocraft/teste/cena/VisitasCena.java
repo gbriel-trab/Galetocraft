@@ -37,7 +37,7 @@ import net.minecraft.world.phys.Vec3;
 /** Visita no terreiro (ideia 2): quem chega, a que distância, de quanto em quanto tempo e quantos cabem. */
 public final class VisitasCena implements CenaNoJogo {
 	/** Uma chegada, do jeito que ela aconteceu. menor[0] guarda o mais perto que ele chegou do jogador enquanto vinha. */
-	private record Chegou(int tick, GaloEntity galo, double longe, boolean visto, boolean cantando, boolean dePassagem, double[] menor) {
+	private record Chegou(int tick, long hora, GaloEntity galo, double longe, boolean visto, boolean cantando, boolean dePassagem, double[] menor) {
 		private String nome() {
 			return galo.especie() + " a " + (int) longe + "→" + (int) menor[0] + (dePassagem ? " (passando)" : "") + (cantando ? " cantando" : "") + (visto ? " à vista" : "");
 		}
@@ -62,7 +62,7 @@ public final class VisitasCena implements CenaNoJogo {
 			maiorDePassagem = Math.max(maiorDePassagem, (int) perto.stream().filter(g -> g.getTags().contains(Visitas.MARCA_DE_PASSAGEM)).count());
 			for (GaloEntity g : Palco.galetos(p))
 				if (g.getTags().contains(Visitas.MARCA) && JA_VI.add(g.getUUID()))
-					CHEGADAS.add(new Chegou(s.getTickCount(), g, g.position().distanceTo(p.position()), AcessoVisitas.visto((ServerLevel) p.level(), g.blockPosition()),
+					CHEGADAS.add(new Chegou(s.getTickCount(), p.level().getDayTime() % 24000, g, g.position().distanceTo(p.position()), AcessoVisitas.visto((ServerLevel) p.level(), g.blockPosition()),
 							AcessoGaleto.cantando(g), g.getTags().contains(Visitas.MARCA_DE_PASSAGEM), new double[] { 999 }));
 			for (Chegou c : CHEGADAS)
 				if (AcessoGaleto.chegando(c.galo()))
@@ -260,12 +260,10 @@ public final class VisitasCena implements CenaNoJogo {
 		final String deitou = palco.noServidor(p -> p.startSleepInBed(new BlockPos(2, -60, 2)).left().map(String::valueOf).orElse("sim"));
 		palco.conferirIgual("sim", deitou, "o jogador deita na cama");
 		palco.conferir(palco.esperarAte(200, () -> palco.noServidor(p -> !p.isSleeping() && p.level().getDayTime() % 24000 < 1000)), "acorda de manhã");
-		palco.log("enquanto dormia: " + lista());
-		Relogio.acelerar(palco, 21); // a virada é percebida uma vez por segundo: até lá ainda pode chegar um dos da noite
-		recomecar();
-		Relogio.acelerar(palco, 700);
-		palco.log("acordou: " + lista());
-		palco.conferirIgual(3, (int) CHEGADAS.stream().filter(Chegou::cantando).count(), "ao acordar, três chegam cantando");
+		Relogio.acelerar(palco, 720);
+		palco.log("dormiu e acordou: " + lista());
+		// quem chegou antes de clarear ainda era da noite
+		palco.conferirIgual(3, (int) CHEGADAS.stream().filter(c -> c.cantando() && c.hora() < 12000).count(), "ao acordar, três chegam cantando");
 		Relogio.semGaletos(palco);
 		Relogio.comandos(palco, "gamerule advance_time false", "time set noon", "fill 2 -60 1 2 -60 2 air");
 	}
