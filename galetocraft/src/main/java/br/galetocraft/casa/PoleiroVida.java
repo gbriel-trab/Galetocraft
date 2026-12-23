@@ -57,8 +57,8 @@ final class PoleiroVida {
 	/** O que o terreiro inteiro está fazendo. */
 	private enum Cena { SOLTOS, CHAMANDO, ENCARANDO, SUBINDO, DORMINDO, DESCENDO }
 
-	/** O que um morador está fazendo. SOLTO = por conta própria; nos outros, quem manda é o poleiro. */
-	private enum Passo { SOLTO, INDO, ESPERANDO, PULANDO, POUSADO, FUGINDO, ASSISTINDO }
+	/** O que um morador está fazendo. SOLTO = por conta própria; EMPRESTADO = de uma {@link Folia}; nos outros, quem manda é o poleiro. */
+	private enum Passo { SOLTO, INDO, ESPERANDO, PULANDO, POUSADO, FUGINDO, ASSISTINDO, EMPRESTADO }
 
 	/** Uns pegam no sono antes dos outros, dentro deste tempo. */
 	private static final int COCHILO = 160;
@@ -94,9 +94,11 @@ final class PoleiroVida {
 	/** Quem disputa ou pousa nas varas hoje, do vencedor para baixo, e a vara de cada um. */
 	private List<UUID> naVara = List.of();
 	private List<Integer> varas = List.of();
+	private final List<Folia> folias;
 
 	PoleiroVida(PoleiroMemoria casa) {
 		this.casa = casa;
+		this.folias = List.of(new Saudade(casa), new Danca(casa));
 	}
 
 	private static final class Morador {
@@ -145,8 +147,43 @@ final class PoleiroVida {
 		return null;
 	}
 
+	/** Quem está à toa e pode entrar numa {@link Folia}: ninguém, se é hora de dormir ou se há Rinha por perto. */
+	List<GaloEntity> aToa() {
+		return cena != Cena.SOLTOS || !arenas.isEmpty() ? List.of()
+				: moradores.values().stream().filter(m -> m.corpo != null && !m.corpo.isRemoved() && m.passo == Passo.SOLTO).map(m -> m.corpo).toList();
+	}
+
+	/** Empresta este morador a uma {@link Folia}: ele para de passear e só faz o que ela mandar. False se ele não está {@link #aToa}. */
+	boolean emprestar(GaloEntity galeto) {
+		if (!aToa().contains(galeto))
+			return false;
+		moradores.values().stream().filter(m -> m.corpo == galeto).forEach(m -> m.passo = Passo.EMPRESTADO);
+		galeto.guiar(true);
+		galeto.getNavigation().stop();
+		return true;
+	}
+
+	/** Ele ainda é da folia? Não, se o poleiro o tomou de volta ou se ele saiu do mundo. */
+	boolean emprestado(GaloEntity galeto) {
+		return moradores.values().stream().anyMatch(m -> m.corpo == galeto && m.passo == Passo.EMPRESTADO && !galeto.isRemoved());
+	}
+
+	/** A folia acabou para este: ele volta a passear por conta própria. */
+	void devolver(GaloEntity galeto) {
+		moradores.values().stream().filter(m -> m.corpo == galeto && m.passo == Passo.EMPRESTADO).forEach(PoleiroVida::soltar);
+	}
+
+	/** O poleiro precisa de todos agora: acaba qualquer folia. */
+	private void tomarDeVolta() {
+		for (Morador m : moradores.values())
+			if (m.passo == Passo.EMPRESTADO && m.corpo != null)
+				soltar(m);
+		folias.forEach(Folia::interromper);
+	}
+
 	/** Ninguém por perto, ou o poleiro acabou: todos saem do mundo. */
 	void recolher() {
+		tomarDeVolta();
 		for (Morador m : moradores.values())
 			sumir(m, casa.isRemoved() && comGente);
 		moradores.clear();
@@ -175,6 +212,7 @@ final class PoleiroVida {
 		if (!comGente)
 			return;
 		dirigir(mundo, agora);
+		folias.forEach(f -> f.tick(mundo, this, agora));
 		for (Morador m : moradores.values())
 			if (m.corpo != null)
 				mover(mundo, m, agora);
@@ -186,7 +224,7 @@ final class PoleiroVida {
 		return casa.getBlockState();
 	}
 
-	private Vec3 centro() {
+	Vec3 centro() {
 		return Vec3.atBottomCenterOf(casa.getBlockPos());
 	}
 
@@ -304,7 +342,7 @@ final class PoleiroVida {
 		penas(mundo, c, 5);
 	}
 
-	private static void penas(ServerLevel mundo, GaloEntity c, int quantas) {
+	static void penas(ServerLevel mundo, GaloEntity c, int quantas) {
 		final var cores = c.clipes().penas();
 		for (int i = 0; i < quantas; i++)
 			mundo.sendParticles(ParticulasRinha.pena(cores.get(mundo.getRandom().nextInt(cores.size()))), c.getX(), c.getY(0.6), c.getZ(), 1,
@@ -376,6 +414,7 @@ final class PoleiroVida {
 
 	/** Fim da tarde: cada um vai para o seu lugar. Os das varas, para a roda na frente do poleiro; os outros, para perto dele. */
 	private void chamar(ServerLevel mundo, long agora) {
+		tomarDeVolta();
 		escolherVaras(mundo);
 		disputa = PoleiroRegras.daTempoDeDisputar(tempo(mundo));
 		final List<Morador> roda = naVara();
@@ -637,6 +676,7 @@ final class PoleiroVida {
 				c.getNavigation().stop();
 				arenas.values().stream().findFirst().ifPresent(v -> c.getLookControl().setLookAt(v.x, v.y + 1, v.z));
 			}
+			case EMPRESTADO -> {} // quem o move é a folia
 		}
 	}
 
@@ -648,7 +688,7 @@ final class PoleiroVida {
 	}
 
 	/** Vira o corpo inteiro aos poucos. */
-	private static void virar(GaloEntity c, float giro) {
+	static void virar(GaloEntity c, float giro) {
 		final float g = Mth.approachDegrees(c.getYRot(), giro, 14);
 		c.setYRot(g);
 		c.setYBodyRot(g);
@@ -656,7 +696,7 @@ final class PoleiroVida {
 			c.setYHeadRot(g);
 	}
 
-	private static float giroPara(Vec3 de, Vec3 para) {
+	static float giroPara(Vec3 de, Vec3 para) {
 		return (float) (Math.toDegrees(Math.atan2(para.z - de.z, para.x - de.x)) - 90);
 	}
 
@@ -723,6 +763,7 @@ final class PoleiroVida {
 				livres.forEach(m -> encostar(mundo, m));
 			return;
 		}
+		tomarDeVolta();
 		// a disputa fica para depois da Rinha
 		if (cena != Cena.SOLTOS && cena != Cena.DORMINDO)
 			cena(Cena.SOLTOS, mundo.getGameTime());
@@ -821,7 +862,7 @@ final class PoleiroVida {
 	}
 
 	/** O chão neste ponto, até um degrau acima ou abaixo: seco, firme, fora de porta e com espaço para ele. Null se não serve. */
-	private static @Nullable Vec3 chao(ServerLevel mundo, Vec3 p, double largura, double altura) {
+	static @Nullable Vec3 chao(ServerLevel mundo, Vec3 p, double largura, double altura) {
 		for (int dy : new int[] { 0, 1, -1 }) {
 			final BlockPos b = BlockPos.containing(p.x, p.y + dy + 0.01, p.z);
 			final double alto = mundo.getBlockFloorHeight(b);

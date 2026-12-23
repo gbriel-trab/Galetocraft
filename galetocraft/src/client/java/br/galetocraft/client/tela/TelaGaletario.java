@@ -15,6 +15,7 @@ import br.galetocraft.mestre.Plumas;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.texto.Textos.Lingua;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -52,6 +53,7 @@ public class TelaGaletario extends TelaBase {
 	private record Area(int x, int y, int w, int h, Runnable acao) {}
 
 	private final List<Area> areas = new ArrayList<>();
+	private final Marcadores marcadores = new Marcadores();
 
 	public TelaGaletario() {
 		this(abaLembrada);
@@ -94,9 +96,8 @@ public class TelaGaletario extends TelaBase {
 		super.render(g, mx, my, tick);
 		areas.clear();
 		final LivroAntigo.Paginas lv = LivroAntigo.desenhar(g, font, width, height, Textos.s("especie.livro"));
-		final int y = lv.y(), py = lv.py(), ph = lv.ph(), meio = lv.meio(), pe = lv.pe(), pd = lv.pd();
+		final int py = lv.py(), ph = lv.ph(), meio = lv.meio(), pe = lv.pe(), pd = lv.pd();
 
-		final int total = DadosGaletocraft.get().totalEspecies();
 		if (aba == 0) {
 			comecoEsquerda(g, pe + 6, py + 4, meio - pe - 14, ph - 22, mx, my);
 			comecoDireita(g, meio + 8, py + 8, pd - meio - 16, ph - 22, mx, my);
@@ -110,33 +111,17 @@ public class TelaGaletario extends TelaBase {
 		LivroAntigo.numeroPagina(g, font, (pe + meio) / 2, py + ph - 11, String.valueOf(pag));
 		LivroAntigo.numeroPagina(g, font, (meio + pd) / 2, py + ph - 11, String.valueOf(pag + 1));
 
-		// fitas marcadoras (abas) penduradas na faixa de couro do topo
-		final String[] nomes = { Textos.s("galetario.fita.comeco"), Textos.s("galetario.fita.especies", descobertas().encontradas(), total), Textos.s("galolpeteca.titulo"),
-				Textos.s("plumas.fita", vencidos().size(), Plumas.MESTRES.size()) };
-		final int[] cores = { LivroAntigo.FITA_VERMELHA, LivroAntigo.FITA_VERDE, LivroAntigo.FITA_DOURADA, 0xFF8A4A1E };
-		int fx = pd - 6;
-		for (int i = nomes.length - 1; i >= 0; i--) {
-			final int fw = font.width(nomes[i]) + 8;
-			fx -= fw;
-			final boolean ativa = i == aba, s = mx >= fx && mx < fx + fw && my >= y + 2 && my < y + 22;
-			LivroAntigo.fita(g, font, fx, y + 2, fw, ativa ? 17 : s ? 15 : 13, cores[i], nomes[i], ativa);
-			final int k = i;
-			areas.add(new Area(fx, y + 2, fw, 20, () -> {
-				aba = k;
-				abaLembrada = k;
-			}));
-			fx -= 3;
-		}
-		// a fita pequena abre os sons do terreiro
-		fx -= 16;
-		final boolean s = mx >= fx && mx < fx + 16 && my >= y + 2 && my < y + 22;
-		LivroAntigo.fita(g, font, fx, y + 2, 16, s ? 15 : 13, Terreiro.PANO_MARROM, "♪", false);
-		if (s)
-			Terreiro.dica(g, font, font.split(Textos.t("sons.titulo"), 210), mx, my);
-		areas.add(new Area(fx, y + 2, 16, 20, () -> {
-			if (minecraft != null)
-				minecraft.setScreen(new TelaSons(this));
-		}));
+		// as fitas (abas) penduradas na faixa de couro do topo e as orelhas da beira
+		marcadores.desenhar(g, font, lv, this, aba, null, k -> {
+			aba = k;
+			abaLembrada = k;
+		}, mx, my);
+	}
+
+	/** Abre o Galetário numa aba, vindo de uma página que é uma tela à parte ({@link TelaDoLivro}). */
+	static void abrirNaAba(int aba) {
+		abaLembrada = aba;
+		Minecraft.getInstance().setScreen(new TelaGaletario(aba));
 	}
 
 	// ---------------------------------------------------------------- Começo (páginas 1 e 2)
@@ -500,6 +485,10 @@ public class TelaGaletario extends TelaBase {
 		return PaginaPlumas.Dizeres.de(slug, vencido).toString();
 	}
 
+	public int testeAba() {
+		return aba;
+	}
+
 	/** Para o teste automático: abre a Galolpeteca na página do golpe. */
 	public void selecionarGolpe(String id) {
 		aba = 2;
@@ -526,6 +515,8 @@ public class TelaGaletario extends TelaBase {
 					a.acao().run();
 					return true;
 				}
+		if (marcadores.clicar(evento.x(), evento.y()))
+			return true;
 		for (int i = areas.size() - 1; i >= 0; i--) {
 			final Area a = areas.get(i);
 			if (evento.x() >= a.x() && evento.x() < a.x() + a.w() && evento.y() >= a.y() && evento.y() < a.y() + a.h()) {
