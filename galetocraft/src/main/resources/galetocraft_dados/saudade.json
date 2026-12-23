@@ -1,0 +1,17 @@
+{
+	"_leia": "A saudade do dono: quanto mais tempo ele passou longe do poleiro, maior a festa na volta. Não dá prêmio nenhum. Escrito à mão; o dono pode mudar.",
+	"_campos": {
+		"festas": "a partir de quantos dias longe (do jogo ou de verdade, o que for maior), quantos moradores vêm. 'todos' = o poleiro inteiro",
+		"perto": "a festa começa quando o dono chega a esta distância do poleiro, em blocos",
+		"horas_de_verdade": "virou a data no relógio de verdade, mas passaram menos horas que isto: não conta como um dia fora",
+		"horas_do_jogo": "o mesmo para o dia do jogo (24 horas do jogo = 20 minutos)"
+	},
+	"festas": [
+		{ "dias": 1, "vem": 1 },
+		{ "dias": 3, "vem": 3 },
+		{ "dias": 7, "vem": "todos" }
+	],
+	"perto": 12,
+	"horas_de_verdade": 6,
+	"horas_do_jogo": 6
+}
