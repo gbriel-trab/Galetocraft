@@ -1,0 +1,36 @@
+{
+  "parent": "galetocraft:caderneta/pluma",
+  "display": {
+    "icon": {
+      "id": "minecraft:paper",
+      "components": {
+        "minecraft:item_model": "galetocraft:caderneta/cadeira"
+      }
+    },
+    "title": {
+      "translate": "galetocraft.caderneta.cadeira.titulo"
+    },
+    "description": {
+      "text": "",
+      "extra": [
+        {
+          "translate": "galetocraft.caderneta.cadeira.verso",
+          "color": "gold",
+          "italic": true
+        },
+        "\n",
+        {
+          "translate": "galetocraft.caderneta.cadeira.como",
+          "color": "white"
+        }
+      ]
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "feito": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

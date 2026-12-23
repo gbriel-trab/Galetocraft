@@ -1,0 +1,36 @@
+{
+  "parent": "galetocraft:caderneta/pena",
+  "display": {
+    "icon": {
+      "id": "minecraft:paper",
+      "components": {
+        "minecraft:item_model": "galetocraft:caderneta/noturno"
+      }
+    },
+    "title": {
+      "translate": "galetocraft.caderneta.noturno.titulo"
+    },
+    "description": {
+      "text": "",
+      "extra": [
+        {
+          "translate": "galetocraft.caderneta.noturno.verso",
+          "color": "gold",
+          "italic": true
+        },
+        "\n",
+        {
+          "translate": "galetocraft.caderneta.noturno.como",
+          "color": "white"
+        }
+      ]
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "feito": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

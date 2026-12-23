@@ -3,7 +3,8 @@
 	"package": "br.galetocraft.client.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"client": [
-		"AbstractSoundInstanceMixin"
+		"AbstractSoundInstanceMixin",
+		"AdvancementWidgetMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

@@ -1,0 +1,33 @@
+{
+  "parent": "galetocraft:caderneta/inicial",
+  "display": {
+    "icon": {
+      "id": "galetocraft:pena_captura"
+    },
+    "title": {
+      "translate": "galetocraft.caderneta.pena.titulo"
+    },
+    "description": {
+      "text": "",
+      "extra": [
+        {
+          "translate": "galetocraft.caderneta.pena.verso",
+          "color": "gold",
+          "italic": true
+        },
+        "\n",
+        {
+          "translate": "galetocraft.caderneta.pena.como",
+          "color": "white"
+        }
+      ]
+    },
+    "frame": "task",
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "feito": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}
