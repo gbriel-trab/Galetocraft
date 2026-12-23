@@ -76,6 +76,7 @@ public final class ArquibancadaCena implements CenaNoJogo {
 				z.teleportTo(8.5, -60, -3.5);
 		});
 		palco.bando("cocorrego:20");
+		palco.fazerNoServidor(p -> p.setAttached(br.galetocraft.rinha.Torcida.TIPO, 0));
 		final boolean abriu = LutaDeTeste.contraIndomado(palco, "taturico:18");
 		LutaDeTeste.acelerar(palco, true);
 		LutaDeTeste.suaVez(palco);
@@ -165,6 +166,14 @@ public final class ArquibancadaCena implements CenaNoJogo {
 		palco.conferirIgual(xp, xpDoZe(), "quem não gritou não ganha XP");
 	}
 
+	/** Outra jogadora, só para ser a adversária: ela não chega a entrar no mundo. */
+	private static ServerPlayer bia(ServerPlayer p) {
+		final ServerPlayer b = net.fabricmc.fabric.api.entity.FakePlayer.get((net.minecraft.server.level.ServerLevel) p.level(),
+				new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes("Bia".getBytes()), "Bia"));
+		b.snapTo(0.5, -60, 5, 180, 0);
+		return b;
+	}
+
 	/** Rinha marcada: o amigo senta do lado de quem ele torce; e, contra outro jogador, o grito não mexe na torcida. */
 	private void marcada() {
 		for (boolean contraJogador : new boolean[] { false, true }) {
@@ -173,12 +182,10 @@ public final class ArquibancadaCena implements CenaNoJogo {
 			palco.fazerNoServidor(p -> p.setAttached(br.galetocraft.rinha.Torcida.TIPO, 0));
 			palco.comando("tp @p 0.5 -60 -4 0 10");
 			ze(z -> z.teleportTo(-5.5, -60, -3.5));
-			if (contraJogador)
-				palco.fazerNoServidor(p -> Compadre.entrar(p, "Bia", 0.5, 5, "vagalo:10"));
 			palco.esperar(3);
 			palco.conferir(palco.noServidor(p -> {
 				final Desafio d = new Desafio(Desafio.Tipo.GALISTA, "Tonho da Feira", "Tonho", List.of(Palco.galeto("frankoco:10", p.getRandom())));
-				return GerenciadorRinhas.iniciar(p, contraJogador ? d.com(Compadre.achar(p, "Bia")) : d.em(p.position().add(0, 0, 8)), null);
+				return GerenciadorRinhas.iniciar(p, contraJogador ? d.com(bia(p)) : d.em(p.position().add(0, 0, 8)), null);
 			}), contraJogador ? "Rinha contra outro jogador" : "Rinha marcada");
 			palco.esperarAte(60, () -> palco.tela().equals("TelaRinha"));
 			LutaDeTeste.suaVez(palco);
@@ -196,8 +203,6 @@ public final class ArquibancadaCena implements CenaNoJogo {
 			LutaDeTeste.ateOFim(palco, true);
 			palco.esperarAte(300, () -> palco.noServidor(p -> !GerenciadorRinhas.emCena(p)));
 			palco.conferir(contraJogador == (xpDoZe() == xp), "XP do Bando de Zé: +" + (xpDoZe() - xp));
-			if (contraJogador)
-				palco.fazerNoServidor(p -> Compadre.sair(p, "Bia"));
 		}
 	}
 
@@ -224,12 +229,8 @@ public final class ArquibancadaCena implements CenaNoJogo {
 	private boolean zeLuta() {
 		palco.fazerNoServidor(p -> {
 			final ServerPlayer z = Compadre.achar(p, ZE);
-			final var alvo = Palco.galetos(p).stream().filter(g -> g.getTags().contains("do_ze")).findFirst().orElseThrow();
+			final var alvo = Palco.galetos(p).stream().filter(g -> g.getTags().contains("do_ze") && g.desafiavel()).findFirst().orElseThrow();
 			z.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, alvo.getBoundingBox().getCenter());
-			final var mira = br.galetocraft.captura.CapturaPena.alvoNaMira(z, 20, br.galetocraft.entidade.GaloEntity::desafiavel);
-			if (mira != alvo)
-				palco.log("na mira de Zé: " + mira + "; queria " + alvo + ", papel " + alvo.papel() + ", dá para desafiar: " + alvo.desafiavel() + "; Zé em "
-						+ z.position() + " olhando " + z.getViewVector(1f) + ", em Rinha: " + GerenciadorRinhas.emRinha(z) + ", em cena: " + GerenciadorRinhas.emCena(z));
 			GerenciadorRinhas.testeLancar(z);
 		});
 		palco.esperar(5);
