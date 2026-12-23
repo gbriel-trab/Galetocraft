@@ -216,18 +216,19 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 
 **Treino com os Mestres (nível 25, bando sorteado):** a troca em desvantagem baixa a vitória do jogador de 67% para 61%, com 0,7 troca por treino.
 
-**O que isso mostra:** a força de cada espécie continua vindo dos atributos dela. O **Renacocó** caiu de 94% para 89% no nível 12 (a passiva virou 3 chamas por Rinha, e o segundo golpe pago só vem no nível 13). O que sobra é a ficha: 180 de Vigor e soma 570, contra 550 dos outros Encantados.
+**O que isso mostra:** a força de cada espécie continua vindo dos atributos dela. O **Renacocó** caiu de 94% para 89% no nível 12 (a passiva virou 3 chamas por Rinha, e o segundo golpe pago só vem no nível 13). O que sobrava era a ficha: 180 de Vigor e soma 570, contra 550 dos outros Encantados. Em 23/12 o dono aprovou baixar o Vigor para 160 (soma 550). Com isso ele vence 82% no nível 12, 54% no 25 e 71% no 50; a tabela acima é de antes dessa mudança.
 
 ## O que ainda falta ou pede decisão
+
+**Decidido pelo dono em 23/12:** Renacocó com 160 de Vigor.
 
 **Decidido pelo dono em 22/12:** ritmo mais longo (fórmula sem o ×1,2), Renacocó com o Bico Luminar mais tarde, tamanhos de #019 a #024 e nocaute duplo com vitória do jogador.
 
 **Espera o dono:**
 
 1. **Ficha do Wukocó**, à mão, em [FICHA_WUKOCO.md](FICHA_WUKOCO.md).
-2. **Vigor do Renacocó.** Com 160 em vez de 180 (soma 550, igual aos outros Encantados), ele venceria 82% no nível 12, 54% no 25 e 71% no 50.
-3. **Rinha entre jogadores.** Falta escolher as regras: 3 contra 3, níveis iguais ou como estão, e se vale XP, Têmpera ou aposta.
-4. **Itens segurados.** Falta escolher quantos e quais. Sugestão: 6 itens, um por elemento, com +10% de dano daquele elemento.
+2. **Rinha entre jogadores.** Falta escolher as regras: 3 contra 3, níveis iguais ou como estão, e se vale XP, Têmpera ou aposta.
+3. **Itens, todos.** O dono quer refazer todos os itens mais para a frente (23/12). Até lá nenhum item novo entra, nem os segurados na Rinha.
 
 **Raridade.** No nível 50, um Caipira ganha de 24% a 45% dos duelos; a Lenda, 82%. É o esperado pela soma dos atributos.
 

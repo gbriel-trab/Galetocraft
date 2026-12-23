@@ -2,6 +2,8 @@
 
 Projeto Galetocraft: código, modelos, ferramentas e acervo documental.
 
+Todos os direitos reservados. O que pode e o que não pode está em [`galetocraft/LICENSE`](galetocraft/LICENSE).
+
 ## Dados e documentos
 
 O acervo documental de 17/11/2026 está na seção [Releases](/gbriel-trab/Galetocraft/releases/tag/acervo-documental-2026-11-17), com 1.636 arquivos identificados do projeto, inventário e somas SHA-256. Os pacotes são arquivos ZIP independentes: extraia todos na mesma pasta para reconstruir a organização original. Os arquivos relacionados que estavam fora da pasta Galetocraft são preservados na raiz da extração.
@@ -25,7 +27,7 @@ No mod (`galetocraft`) estão as **24 espécies**, do Pirococó (#001) ao Wukoc�
 - `python ferramentas/integrar_aprovados.py` copia modelo, textura, brilho e animações e gera, à parte, os clipes que faltam para a vida no mundo (`<id>_vida.animation.json`). Com `--conferir`, só compara o mod com a coleção.
 - `python ferramentas/completar_dados.py` completa a ficha, os golpes, os habitats e o aprendizado das espécies #019 a #024, que o banco ainda não traz por inteiro. Rode depois de `exportar_dados_jogo.py`.
 
-`JOGABILIDADE.md` conta as regras do jogo e o que ainda é provisório; `docs/animacao` tem os estudos de animação e o contrato de rig dos modelos 3D. As pastas `modelos`, `ferramentas` e `benchmark` foram preservadas. A publicação documental não comprova que todas as regras do banco já estejam implementadas no Minecraft.
+[`JOGABILIDADE.md`](JOGABILIDADE.md) conta as regras do jogo, onde mora cada ideia aprovada e o que ainda é provisório; [`COMBATE.md`](COMBATE.md) explica a Rinha e lista os golpes; [`estudos/feedback_jogadores/ESTUDO.md`](estudos/feedback_jogadores/ESTUDO.md) guarda as ideias tiradas de comentários de jogadores e a resposta do dono a cada uma; `docs/animacao` tem os estudos de animação e o contrato de rig dos modelos 3D. As pastas `modelos`, `ferramentas` e `benchmark` foram preservadas. A publicação documental não comprova que todas as regras do banco já estejam implementadas no Minecraft.
 
 Este envio é uma fotografia dos arquivos identificados e acessíveis em 17/11/2026. Não configura sincronização automática. Não inclui conversas não exportadas nem anexos cuja relação com o projeto não pôde ser identificada. Para atualizar dados, siga `LEIA_ME_Base_Unica.md`, preserve a identidade da base e registre fonte, revisão e validações.
 
