@@ -60,7 +60,7 @@
   "troca.mudou": ["%s mudou a oferta", "%s changed the offer"],
   "troca.desistiu": ["%s desistiu da troca", "%s called off the trade"],
   "troca.desfeita": ["A troca se desfez", "The trade fell through"],
-  "troca.recebeu": ["%s agora é seu. Obrigado, %s!", "%s is yours now. Thanks, %s!"],
+  "troca.recebeu": ["%s agora é seu. Valeu, %s!", "%s is yours now. Thanks, %s!"],
   "troca.agachem": ["Olhe para %s e agachem juntos para fechar", "Look at %s and sneak together to seal the deal"],
   "troca.espere": ["Esperando %s escolher", "Waiting for %s to choose"],
   "troca.falta_voce": ["Clique em %s para escolher um galeto", "Right-click %s to choose a galeto"],
