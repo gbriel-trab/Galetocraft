@@ -1,6 +1,11 @@
 package br.galetocraft.rinha;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import br.galetocraft.dados.Nomes;
+import br.galetocraft.texto.Textos;
+import br.galetocraft.texto.Textos.Lingua;
 
 import com.google.gson.JsonObject;
 
@@ -63,37 +68,34 @@ final class Protecao {
 		return golpeFisico ? fisico : magico;
 	}
 
-	private String golpe() {
-		return "fisico".equals(gatilho) ? "golpe físico" : "magico".equals(gatilho) ? "golpe mágico" : "golpe";
-	}
-
-	private String partes() {
-		final StringBuilder sb = new StringBuilder();
+	/** O que ela faz, em pedaços curtos. */
+	private String partes(Lingua lingua) {
+		final List<String> l = new ArrayList<>();
 		if (Math.max(fisico, magico) > 0)
-			sb.append(", −").append(Math.max(fisico, magico)).append("% de dano");
+			l.add(Textos.em(lingua, "motor.protecao.reduz", Math.max(fisico, magico)));
 		if (soSeDerrubar)
-			sb.append(", não cai");
+			l.add(Textos.em(lingua, "motor.protecao.nao_cai"));
 		if (devolve > 0)
-			sb.append(", devolve ").append(Math.round(devolve * 100)).append('%');
+			l.add(Textos.em(lingua, "motor.protecao.devolve", Math.round(devolve * 100)));
 		if (estadoAtacante != null)
-			sb.append(", ").append(Nomes.estado(estadoAtacante)).append(" em quem bater");
+			l.add(Textos.em(lingua, "motor.protecao.estado", Nomes.estado(lingua, estadoAtacante)));
 		if (energia > 0)
-			sb.append(", +").append(energia).append(" de fôlego");
+			l.add(Textos.em(lingua, "motor.protecao.folego", energia));
 		if (modAtacante != null)
-			sb.append(", atrapalha quem bater");
+			l.add(Textos.em(lingua, "motor.protecao.atrapalha"));
 		if (modProprio != null)
-			sb.append(", prepara o contra-ataque");
-		return sb.substring(2);
+			l.add(Textos.em(lingua, "motor.protecao.contra_ataque"));
+		return String.join(", ", l);
 	}
 
 	/** Linha da lista de efeitos ativos: "Névoa Protetora: −50% de dano · próximo golpe mágico". */
-	String texto() {
-		return nome + ": " + partes() + " · próximo " + golpe();
+	String texto(Lingua lingua) {
+		return nome + ": " + partes(lingua) + " · " + Textos.em(lingua, "motor.protecao.espera." + gatilho);
 	}
 
 	/** A frase de quando a proteção é armada. */
-	String anuncio(String quem) {
-		return quem + " se prepara para o próximo " + golpe() + ": " + partes() + "!";
+	String anuncio(Lingua lingua, String quem) {
+		return Textos.em(lingua, "motor.protecao.prepara." + gatilho, quem, partes(lingua));
 	}
 
 	private static int inteiro(JsonObject e, String k) {

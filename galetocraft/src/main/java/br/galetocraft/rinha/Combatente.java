@@ -10,6 +10,8 @@ import br.galetocraft.dados.Especie;
 import br.galetocraft.dados.Golpe;
 import br.galetocraft.dados.Regras;
 import br.galetocraft.galo.Individuo;
+import br.galetocraft.texto.Textos;
+import br.galetocraft.texto.Textos.Lingua;
 
 /** Um galeto dentro da Rinha: HP, energia, estado negativo, bônus e redutores temporários. */
 final class Combatente {
@@ -418,18 +420,18 @@ final class Combatente {
 	}
 
 	/** Efeitos ativos para mostrar na tela ("Véu de Maré: recebe −25% de dano mágico · até sair de campo"...). */
-	List<String> efeitosAtivos() {
+	List<String> efeitosAtivos(Lingua lingua) {
 		final List<String> l = new ArrayList<>();
 		if (preso > 0)
-			l.add("Preso: não troca nem esquiva · " + preso + (preso == 1 ? " rodada" : " rodadas"));
+			l.add(Textos.em(lingua, "motor.ativo.preso") + " · " + Modificador.porRodadas(lingua, preso));
 		for (Modificador m : mods)
-			l.add(m.texto());
+			l.add(m.texto(lingua));
 		for (Protecao p : protecoes)
-			l.add(p.texto());
-		Especiais.efeitosAtivos(this, l);
-		Passivas.efeitosAtivos(this, l);
+			l.add(p.texto(lingua));
+		Especiais.efeitosAtivos(lingua, this, l);
+		Passivas.efeitosAtivos(lingua, this, l);
 		if (bonusLeitura)
-			l.add("Leitura Perfeita");
+			l.add(Textos.em(lingua, "motor.ativo.leitura"));
 		return l;
 	}
 

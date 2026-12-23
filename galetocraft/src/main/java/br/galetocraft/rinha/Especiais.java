@@ -1,11 +1,13 @@
 package br.galetocraft.rinha;
 
 import java.util.List;
+import java.util.Locale;
 
 import br.galetocraft.dados.Atributo;
 import br.galetocraft.dados.Elemento;
 import br.galetocraft.dados.Golpe;
-import br.galetocraft.dados.Nomes;
+import br.galetocraft.texto.Textos;
+import br.galetocraft.texto.Textos.Lingua;
 
 /**
  * Passivas de #019 a #024 e os golpes exclusivos que mexem com elas (marcas, partitura, bastão). Como o
@@ -13,7 +15,7 @@ import br.galetocraft.dados.Nomes;
  * 22/12/2026 (ferramentas/revisao_golpes.py). As marcas "por 2 rodadas" contam 3 com a rodada em que nascem.
  */
 final class Especiais {
-	/** Marcas que um golpe deixa no adversário (saem com ele de campo). */
+	/** Marcas que um golpe deixa no adversário (saem com ele de campo). Aqui e nos dados o nome é só o id: na tela, use {@link #marca}. */
 	static final String BRASA = "Brasa Regeneradora", ECO = "Eco Submerso", SELO = "Selo da Cabana";
 	private static final int DUAS_RODADAS = 3;
 	private static final double SELO_CURA = 0.5, SELO_PERDA = 0.05, REGENERACAO = 0.05;
@@ -27,6 +29,16 @@ final class Especiais {
 
 	private static boolean magico(Golpe g) {
 		return "magico".equals(g.categoria());
+	}
+
+	/** Nome da marca na língua de quem lê. */
+	static String marca(Lingua lingua, String marca) {
+		return Textos.em(lingua, "motor.marca." + chave(marca));
+	}
+
+	/** "Selo da Cabana" → "selo_da_cabana". */
+	private static String chave(String marca) {
+		return marca.toLowerCase(Locale.ROOT).replace(' ', '_');
 	}
 
 	// ------------------------------------------------------------------ atributos, clima e cura
@@ -54,33 +66,33 @@ final class Especiais {
 	// ------------------------------------------------------------------ no golpe
 
 	/** Multiplicador das passivas de quem bate, igual em todos os acertos. */
-	static double fatorDano(Golpe g, Combatente atk, Campo campo, List<String> notas) {
+	static double fatorDano(Lingua lingua, Golpe g, Combatente atk, Campo campo, List<String> notas) {
 		double f = 1;
 		if (atk.bastao > 0 && !magico(g))
-			f *= Passivas.bonus("Bastão", atk.bastao * ("gc024o005".equals(g.id()) ? 20 : 10), notas); // Queda da Montanha: em dobro
+			f *= Passivas.bonus(Textos.em(lingua, "motor.nota.bastao"), atk.bastao * ("gc024o005".equals(g.id()) ? 20 : 10), notas); // Queda da Montanha: em dobro
 		if (e(atk, "frankoco") && atk.hp < atk.hpMax * 0.5)
-			f *= Passivas.bonus("Instinto de Reconstrução", 25, notas);
+			f *= Passivas.bonus(atk.especie.passiva(lingua), 25, notas);
 		if (e(atk, "quetzalcoco") && magico(g) && campo.ativo("ventania"))
-			f *= Passivas.bonus("Soberania dos Ventos", 10, notas);
+			f *= Passivas.bonus(Textos.em(lingua, "motor.nota.ventos"), 10, notas);
 		return f;
 	}
 
 	/** Bônus só do primeiro acerto da Sirenocó, que gasta o Eco Submerso e a melodia pronta. */
-	static double fatorPrimeiroAcerto(Golpe g, Combatente atk, Combatente def, List<String> notas) {
+	static double fatorPrimeiroAcerto(Lingua lingua, Golpe g, Combatente atk, Combatente def, List<String> notas) {
 		if (!e(atk, "sirenoco") || !magico(g))
 			return 1;
 		double f = 1;
 		if (g.elemento() == Elemento.AR && def.marcas.remove(ECO) != null) {
 			atk.usouEco = true;
-			f *= Passivas.bonus(ECO, 25, notas);
+			f *= Passivas.bonus(marca(lingua, ECO), 25, notas);
 		}
 		// o Grande Finale entra no lugar do Crescendo, sem somar
 		if (atk.grandeFinale == 1) {
 			atk.grandeFinale = 2;
-			f *= Passivas.bonus("Grande Finale", 50, notas);
+			f *= Passivas.bonus(Textos.em(lingua, "motor.nota.finale"), 50, notas);
 			atk.crescendo = false;
 		} else if (atk.crescendo) {
-			f *= Passivas.bonus("Crescendo Oceânico", 25, notas);
+			f *= Passivas.bonus(Textos.em(lingua, "motor.nota.crescendo"), 25, notas);
 			atk.crescendo = false;
 		}
 		return f;
@@ -92,13 +104,12 @@ final class Especiais {
 		// Brasa Regeneradora: outro golpe físico gasta a marca e cura
 		if (e(atk, "renacoco") && fisico && !"gc019o004".equals(g.id()) && def.marcas.remove(BRASA) != null) {
 			final int c = atk.curar((int) Math.ceil(atk.hpMax * 0.1 * fatorCura(atk) - 1e-9));
-			ctx.nota(new MotorSuporte.Nota(BRASA + ": " + ctx.nome(atk) + " recuperou " + c + " de " + Nomes.VIGOR + "!", atk,
+			ctx.nota(new MotorSuporte.Nota(ctx.t("motor.recuperou_vigor_por", marca(ctx.lingua(), BRASA), ctx.nome(atk), c), atk,
 					MotorSuporte.Visual.CURA));
 		}
 		if (e(atk, "wukoco") && fisico && atk.bastao < BASTAO_MAX && atk.vivo()) {
 			atk.bastao++;
-			ctx.nota(new MotorSuporte.Nota("O bastão de " + ctx.nome(atk) + " cresceu: +" + atk.bastao * 10 + "% de dano físico!", atk,
-					MotorSuporte.Visual.BUFF));
+			ctx.nota(new MotorSuporte.Nota(ctx.t("motor.passiva.bastao", ctx.nome(atk), atk.bastao * 10), atk, MotorSuporte.Visual.BUFF));
 		}
 		switch (g.id()) {
 			case "gc019o004" -> marcar(def, BRASA, ctx);
@@ -111,7 +122,7 @@ final class Especiais {
 			// Curto Galvânico: com o Frankocó ferido, encarece mais
 			case "gc020o004" -> {
 				if (def.vivo()) {
-					final Modificador m = new Modificador(g.id(), g.nome());
+					final Modificador m = new Modificador(g.id(), g.nome(ctx.lingua()));
 					m.custo = atk.hp < atk.hpMax * 0.5 ? 20 : 10;
 					m.ataques = 1;
 					MotorSuporte.darMod(def, m, ctx);
@@ -119,11 +130,11 @@ final class Especiais {
 			}
 			case "gc020o005" -> {
 				if (atk.atingidoDesdeAcao && atk.vivo())
-					blindar(atk, 0.1, 0, g.nome(), ctx);
+					blindar(atk, 0.1, 0, g.nome(ctx.lingua()), ctx);
 			}
 			case "ORIG_CONTRAPONTO" -> {
 				if (def.vivo()) {
-					final Modificador m = new Modificador(g.id(), g.nome());
+					final Modificador m = new Modificador(g.id(), g.nome(ctx.lingua()));
 					m.dano = atk.usouEco ? -50 : -25;
 					m.ataques = 1;
 					MotorSuporte.darMod(def, m, ctx);
@@ -139,7 +150,7 @@ final class Especiais {
 		if (!def.vivo())
 			return;
 		def.marcas.put(marca, DUAS_RODADAS);
-		ctx.nota(new MotorSuporte.Nota(ctx.nome(def) + " ficou com " + (BRASA.equals(marca) ? "a " : "o ") + marca + "!", def, MotorSuporte.Visual.DEBUFF));
+		ctx.nota(new MotorSuporte.Nota(ctx.t("motor.marcou." + chave(marca), ctx.nome(def)), def, MotorSuporte.Visual.DEBUFF));
 	}
 
 	/** Escudo que absorve dano direto ({@code rodadas} 0 = até quebrar). Não soma: fica o maior. */
@@ -149,14 +160,14 @@ final class Especiais {
 			return;
 		c.escudo = novo;
 		c.escudoRodadas = rodadas > 0 ? rodadas + 1 : 0; // a rodada em que nasceu não conta
-		ctx.nota(new MotorSuporte.Nota(nome + ": " + ctx.nome(c) + " ganhou um escudo de " + novo + "!", c, MotorSuporte.Visual.PROTECAO));
+		ctx.nota(new MotorSuporte.Nota(ctx.t("motor.escudo", nome, ctx.nome(c), novo), c, MotorSuporte.Visual.PROTECAO));
 	}
 
 	/** Último Remendo (Frankocó): uma vez por Rinha, ao sobreviver a um ataque com 25% do Vigor ou menos. */
 	static void aoSobreviver(Combatente c, MotorSuporte.Contexto ctx) {
 		if (e(c, "frankoco") && !c.remendoUsado && c.vivo() && c.hp <= c.hpMax * 0.25) {
 			c.remendoUsado = true;
-			blindar(c, 0.1, 0, "Último Remendo", ctx);
+			blindar(c, 0.1, 0, ctx.t("motor.passiva.remendo"), ctx);
 		}
 	}
 
@@ -172,7 +183,8 @@ final class Especiais {
 			return;
 		atk.partitura += nota;
 		atk.ganharEnergia(5);
-		ctx.nota(new MotorSuporte.Nota("♪ " + nomeNota(nota) + "! Partitura: " + texto(atk.partitura), atk, MotorSuporte.Visual.ENERGIA));
+		ctx.nota(new MotorSuporte.Nota(ctx.t("motor.musica.nota", nomeNota(ctx.lingua(), nota), partitura(ctx.lingua(), atk)), atk,
+				MotorSuporte.Visual.ENERGIA));
 		if (atk.partitura.length() < 3)
 			return;
 		final String melodia = atk.partitura;
@@ -180,43 +192,43 @@ final class Especiais {
 		switch (melodia) {
 			case "DRM" -> {
 				atk.crescendo = true;
-				ctx.nota(new MotorSuporte.Nota("Crescendo Oceânico! O próximo golpe mágico de " + ctx.nome(atk) + " causa +25%.", atk,
-						MotorSuporte.Visual.BUFF));
+				ctx.nota(new MotorSuporte.Nota(ctx.t("motor.musica.crescendo", ctx.nome(atk)), atk, MotorSuporte.Visual.BUFF));
 			}
 			case "RDM" -> {
 				if (def != null && def.vivo()) {
-					ctx.nota(new MotorSuporte.Nota("Contracanto Abissal!", atk, MotorSuporte.Visual.BUFF));
+					ctx.nota(new MotorSuporte.Nota(ctx.t("motor.musica.contracanto"), atk, MotorSuporte.Visual.BUFF));
 					MotorSuporte.ganhar(def, -20, ctx);
 				}
 			}
 			case "MDR" -> {
-				ctx.nota(new MotorSuporte.Nota("Refrão da Bruma!", atk, MotorSuporte.Visual.PROTECAO));
-				final Modificador m = new Modificador("REFRAO", "Refrão da Bruma");
+				ctx.nota(new MotorSuporte.Nota(ctx.t("motor.musica.refrao"), atk, MotorSuporte.Visual.PROTECAO));
+				final Modificador m = new Modificador("REFRAO", ctx.t("motor.musica.refrao.nome"));
 				m.recebido = -25;
 				m.recebidos = 2;
 				MotorSuporte.darMod(atk, m, ctx);
 			}
 			default -> {
-				ctx.nota(new MotorSuporte.Nota("As notas não formaram uma melodia.", atk, MotorSuporte.Visual.FALHA));
+				ctx.nota(new MotorSuporte.Nota(ctx.t("motor.musica.nenhuma"), atk, MotorSuporte.Visual.FALHA));
 				return;
 			}
 		}
 		// Ária da Maré Eterna que fecha uma melodia: o escudo dobra
 		if ("ORIG_ARIA".equals(g.id()))
-			blindar(atk, 0.5, 2, g.nome(), ctx);
+			blindar(atk, 0.5, 2, g.nome(ctx.lingua()), ctx);
 		atk.melodias.add(melodia);
 		if (atk.melodias.size() >= 2 && atk.grandeFinale == 0) {
 			atk.grandeFinale = 1;
-			ctx.nota(new MotorSuporte.Nota("Grande Finale preparado!", atk, MotorSuporte.Visual.BUFF));
+			ctx.nota(new MotorSuporte.Nota(ctx.t("motor.musica.finale"), atk, MotorSuporte.Visual.BUFF));
 		}
 	}
 
-	private static String nomeNota(char n) {
-		return n == 'D' ? "Dó" : n == 'R' ? "Ré" : "Mi";
+	private static String nomeNota(Lingua lingua, char n) {
+		return Textos.em(lingua, n == 'D' ? "motor.musica.do" : n == 'R' ? "motor.musica.re" : "motor.musica.mi");
 	}
 
-	private static String texto(String partitura) {
-		return String.join("-", partitura.chars().mapToObj(n -> nomeNota((char) n)).toList());
+	/** "Dó-Ré-Mi" */
+	private static String partitura(Lingua lingua, Combatente c) {
+		return String.join("-", c.partitura.chars().mapToObj(n -> nomeNota(lingua, (char) n)).toList());
 	}
 
 	// ------------------------------------------------------------------ entrada e fim de rodada
@@ -227,8 +239,7 @@ final class Especiais {
 			return;
 		c.ventaniaInvocada = true;
 		ctx.campo().invocar("ventania", Campo.SEM_FIM);
-		ctx.nota(new MotorSuporte.Nota("Soberania dos Ventos Eternos! Uma ventania sem fim varre a Rinha!", c, MotorSuporte.Visual.CAMPO,
-				"ventania"));
+		ctx.nota(new MotorSuporte.Nota(ctx.t("motor.passiva.ventania", c.especie.passiva(ctx.lingua())), c, MotorSuporte.Visual.CAMPO, "ventania"));
 	}
 
 	/**
@@ -268,22 +279,22 @@ final class Especiais {
 	}
 
 	/** Linhas para a lista de efeitos ativos da tela. */
-	static void efeitosAtivos(Combatente c, List<String> l) {
+	static void efeitosAtivos(Lingua lingua, Combatente c, List<String> l) {
 		if (e(c, "renacoco"))
-			l.add("Três Chamas da Vida: " + (c.chamas == 0 ? "todas apagadas"
-					: c.chamas + (c.chamas == 1 ? " chama acesa" : " chamas acesas") + " (ferido, recupera 5% do " + Nomes.VIGOR + " por rodada)"));
+			l.add(Textos.em(lingua, c.chamas == 0 ? "motor.ativo.chamas.nenhuma" : c.chamas == 1 ? "motor.ativo.chama" : "motor.ativo.chamas",
+					c.especie.passiva(lingua), c.chamas));
 		if (c.escudo > 0)
-			l.add("Escudo: " + c.escudo);
-		c.marcas.forEach((nome, n) -> l.add(nome + " · " + n + (n == 1 ? " rodada" : " rodadas")));
+			l.add(Textos.em(lingua, "motor.ativo.escudo", c.escudo));
+		c.marcas.forEach((marca, n) -> l.add(marca(lingua, marca) + " · " + Modificador.porRodadas(lingua, n)));
 		if (!c.partitura.isEmpty())
-			l.add("Partitura: " + texto(c.partitura));
+			l.add(Textos.em(lingua, "motor.ativo.partitura", partitura(lingua, c)));
 		if (c.grandeFinale == 1)
-			l.add("Grande Finale pronto: +50%");
+			l.add(Textos.em(lingua, "motor.ativo.finale"));
 		else if (c.crescendo)
-			l.add("Crescendo Oceânico: próximo golpe mágico +25%");
+			l.add(Textos.em(lingua, "motor.ativo.crescendo"));
 		if (c.ascensao > 0)
-			l.add("Ascensão do Nexo: +" + c.ascensao * 50 + "% de Ataque Mágico e Agilidade");
+			l.add(Textos.em(lingua, "motor.ativo.ascensao", Textos.dado(lingua, "golpe.gc023o005", "Ascensão do Nexo"), c.ascensao * 50));
 		if (c.bastao > 0)
-			l.add("Bastão: +" + c.bastao * 10 + "% de dano físico");
+			l.add(Textos.em(lingua, "motor.ativo.bastao", c.bastao * 10));
 	}
 }

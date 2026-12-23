@@ -23,6 +23,7 @@ import br.galetocraft.dados.Golpe;
 import br.galetocraft.dados.Regras;
 import br.galetocraft.dados.Suportes;
 import br.galetocraft.galo.Individuo;
+import br.galetocraft.texto.Textos.Lingua;
 import net.minecraft.util.RandomSource;
 
 /** Golpes de suporte, climas, santuários e regras dos ataques (revisão de 22/12/2026), sem abrir o jogo. */
@@ -49,10 +50,16 @@ class SuportesTest {
 		final List<String> notas = new ArrayList<>();
 		boolean esquiva;
 		int armadilhas;
+		Lingua lingua = Lingua.PT;
 
 		@Override
 		public Campo campo() {
 			return campo;
+		}
+
+		@Override
+		public Lingua lingua() {
+			return lingua;
 		}
 
 		@Override
@@ -153,7 +160,7 @@ class SuportesTest {
 	private static void usar(String golpe, Combatente usuario, Combatente alvo, Teste t) {
 		final JsonObject sup = Suportes.get().efeito(golpe);
 		assertNotNull(sup, golpe);
-		assertNull(MotorSuporte.bloqueio(sup, usuario, alvo, t.campo, t.time(usuario)), golpe);
+		assertNull(MotorSuporte.bloqueio(t.lingua, sup, usuario, alvo, t.campo, t.time(usuario)), golpe);
 		MotorSuporte.aplicar(sup, golpe, sup.get("nome").getAsString(), usuario, alvo, t);
 	}
 

@@ -2,9 +2,11 @@ package br.galetocraft.rinha;
 
 import java.util.List;
 
+import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Elemento;
 import br.galetocraft.dados.Golpe;
-import br.galetocraft.dados.Nomes;
+import br.galetocraft.texto.Textos;
+import br.galetocraft.texto.Textos.Lingua;
 
 /**
  * As passivas de #001 a #018 que mexem no golpe, na entrada ou no fim da ação. As de #019 a #024 ficam em
@@ -12,7 +14,7 @@ import br.galetocraft.dados.Nomes;
  * (ferramentas/revisao_golpes.py, onde também está o texto que o jogador lê).
  */
 final class Passivas {
-	/** Marca do Morcegalo: sem esquiva e +25% de dano recebido, por 3 rodadas, para o bando inteiro dele. */
+	/** Marca do Morcegalo ({@link Especiais#marca}): sem esquiva e +25% de dano recebido, por 3 rodadas, para o bando inteiro dele. */
 	static final String PRESA = "Presa Localizada";
 	static final double PRESA_DANO = 0.25;
 	private static final int PRESA_RODADAS = 3;
@@ -61,8 +63,8 @@ final class Passivas {
 			final Combatente alvo = ctx.adversario(c);
 			if (alvo != null && alvo.vivo()) {
 				alvo.marcas.put(PRESA, noMeio ? PRESA_RODADAS + 1 : PRESA_RODADAS); // a rodada em andamento não conta
-				ctx.nota(new MotorSuporte.Nota("Sonar Predatório: " + ctx.nome(alvo) + " é a Presa Localizada! Não esquiva e recebe +25% de dano.",
-						alvo, MotorSuporte.Visual.DEBUFF));
+				ctx.nota(new MotorSuporte.Nota(ctx.t("motor.marcou.presa_localizada", c.especie.passiva(ctx.lingua()), ctx.nome(alvo)), alvo,
+						MotorSuporte.Visual.DEBUFF));
 			}
 		}
 	}
@@ -76,7 +78,7 @@ final class Passivas {
 	static void sinalizar(int luzes, Combatente entra, MotorSuporte.Contexto ctx) {
 		if (luzes <= 0 || !entra.vivo())
 			return;
-		final Modificador m = new Modificador("codigo_luminescente", "Código Luminescente");
+		final Modificador m = new Modificador("codigo_luminescente", DadosGaletocraft.get().especie("vagalo").passiva(ctx.lingua()));
 		m.dano = luzes * 25;
 		m.ataques = 2;
 		MotorSuporte.darMod(entra, m, ctx);
@@ -91,7 +93,7 @@ final class Passivas {
 		final int cura = c.curar(c.reservaCura);
 		c.reservaCura = 0;
 		if (cura > 0)
-			ctx.nota(new MotorSuporte.Nota("Memória das Brânquias: " + ctx.nome(c) + " recuperou " + cura + " de " + Nomes.VIGOR + "!", c,
+			ctx.nota(new MotorSuporte.Nota(ctx.t("motor.recuperou_vigor_por", c.especie.passiva(ctx.lingua()), ctx.nome(c), cura), c,
 					MotorSuporte.Visual.CURA));
 	}
 
@@ -100,40 +102,39 @@ final class Passivas {
 		if (!e(c, "vagalo") || !c.vivo() || !ctx.emCampo(c) || c.luzes >= LUZES_MAX)
 			return;
 		c.luzes++;
-		ctx.nota(new MotorSuporte.Nota(ctx.nome(c) + " acendeu a " + c.luzes + "ª luz: +" + c.luzes * 25 + "% de dano!", c,
-				MotorSuporte.Visual.BUFF));
+		ctx.nota(new MotorSuporte.Nota(ctx.t("motor.passiva.luz_" + c.luzes, ctx.nome(c), c.luzes * 25), c, MotorSuporte.Visual.BUFF));
 	}
 
 	/** Multiplicador das passivas num acerto; gasta a Carga Termoelétrica do Faíscocó e o passo do Cocórion no primeiro. */
-	static double fatorDano(Golpe g, Combatente atk, Combatente def, int acerto, List<String> notas) {
+	static double fatorDano(Lingua lingua, Golpe g, Combatente atk, Combatente def, int acerto, List<String> notas) {
 		final boolean magico = magico(g);
 		double f = 1;
 		if (e(atk, "quartzalo") && magico && elemento(g, Elemento.TERRA, Elemento.ELETRICO))
-			f *= bonus("Quartzo", 25, notas);
+			f *= bonus(Textos.em(lingua, "motor.nota.quartzo"), 25, notas);
 		if (e(atk, "cocorvolt") && "Paralisia".equals(def.estado))
-			f *= bonus("Senhor da Tempestade", 25, notas);
+			f *= bonus(atk.especie.passiva(lingua), 25, notas);
 		if (e(atk, "mariposoco") && magico && ("Queimadura".equals(def.estado) || "Envenenamento".equals(def.estado)))
-			f *= bonus("Escamas de Brasa", 50, notas);
+			f *= bonus(atk.especie.passiva(lingua), 50, notas);
 		if (atk.luzes > 0)
-			f *= bonus("Luzes", atk.luzes * 25, notas);
+			f *= bonus(Textos.em(lingua, "motor.nota.luzes"), atk.luzes * 25, notas);
 		if (atk.cargaTermo && acerto == 0 && termo(g)) {
-			f *= bonus("Carga Termoelétrica", 50, notas);
+			f *= bonus(Textos.em(lingua, "motor.nota.carga"), 50, notas);
 			atk.cargaTermo = false;
 			atk.ganharEnergia(10);
 		}
 		if (atk.bonusDanca && acerto == 0) {
-			f *= bonus("Dançarino dos Ventos", 50, notas);
+			f *= bonus(atk.especie.passiva(lingua), 50, notas);
 			atk.bonusDanca = false;
 		}
 		if (marcado(def))
-			f *= bonus(PRESA, 25, notas);
+			f *= bonus(Especiais.marca(lingua, PRESA), 25, notas);
 		// quem leva
 		if (e(def, "cocorrego"))
-			f *= bonus("Maré de Refluxo", -10, notas);
+			f *= bonus(def.especie.passiva(lingua), -10, notas);
 		if (e(def, "taturico") && !magico)
-			f *= bonus("Carapaça Reativa", -25, notas);
+			f *= bonus(def.especie.passiva(lingua), -25, notas);
 		if (e(def, "castoroco") && g.categoria().equals(def.ultimoTipoRecebido))
-			f *= bonus("Barragem Reforçada", -25, notas);
+			f *= bonus(def.especie.passiva(lingua), -25, notas);
 		return f;
 	}
 
@@ -147,11 +148,11 @@ final class Passivas {
 	}
 
 	/** Pinças de Sedimento (Carangocó): cada ataque físico que acerta deixa +10% de dano físico recebido, até +50%. */
-	private static void pincas(Combatente def, MotorSuporte.Contexto ctx) {
+	private static void pincas(Combatente atk, Combatente def, MotorSuporte.Contexto ctx) {
 		final int antes = def.mods.stream().filter(m -> m.fonte.equals("pincas_de_sedimento")).mapToInt(m -> m.recebido).findFirst().orElse(0);
 		if (antes >= 50)
 			return;
-		final Modificador m = new Modificador("pincas_de_sedimento", "Pinças de Sedimento");
+		final Modificador m = new Modificador("pincas_de_sedimento", atk.especie.passiva(ctx.lingua()));
 		m.recebido = antes + 10;
 		m.recebidoCategoria = "fisico";
 		MotorSuporte.darMod(def, m, ctx);
@@ -167,7 +168,7 @@ final class Passivas {
 		if (c.cargaTermo)
 			return;
 		c.cargaTermo = true;
-		ctx.nota(new MotorSuporte.Nota("Indução Incandescente: " + ctx.nome(c) + " ganhou uma Carga Termoelétrica!", c, MotorSuporte.Visual.BUFF));
+		ctx.nota(new MotorSuporte.Nota(ctx.t("motor.passiva.carga", c.especie.passiva(ctx.lingua()), ctx.nome(c)), c, MotorSuporte.Visual.BUFF));
 	}
 
 	/** Depois de um ataque com dano: o que a passiva de quem bateu faz ({@code acertos} com dano). */
@@ -178,7 +179,7 @@ final class Passivas {
 		if (e(atk, "cocorvolt") && g.elemento() == Elemento.ELETRICO && acertos >= 2 && def.estado == null)
 			ctx.darEstado(def, "Paralisia");
 		if (e(atk, "carangoco") && !magico(g))
-			pincas(def, ctx);
+			pincas(atk, def, ctx);
 	}
 
 	/** Depois de um ataque com dano, se o alvo sobreviveu: o que a passiva de quem levou faz. O atacante pode cair nos espinhos. */
@@ -198,28 +199,29 @@ final class Passivas {
 			ctx.darEstado(atk, "Queimadura");
 		// Espinheiro Territorial: golpe físico fere quem bateu e deixa mais um espinho para quem entrar por troca
 		if (e(def, "espinhoco") && !magico(g)) {
+			final String passiva = def.especie.passiva(ctx.lingua());
 			final int perda = Math.min(atk.hp, (int) Math.ceil(atk.hpMax * ESPINHO_EM_QUEM_BATE - 1e-9));
 			if (perda > 0) {
 				atk.hp -= perda;
-				ctx.nota(new MotorSuporte.Nota("Espinheiro Territorial: " + ctx.nome(atk) + " se espetou e perdeu " + perda + " de " + Nomes.VIGOR + "!",
-						atk, MotorSuporte.Visual.ARMADILHA));
+				ctx.nota(new MotorSuporte.Nota(ctx.t("motor.passiva.espetou", passiva, ctx.nome(atk), perda), atk, MotorSuporte.Visual.ARMADILHA));
 			}
-			ctx.acumularArmadilha(def, "espinheiro_territorial", "Espinheiro Territorial", ESPINHO_NA_TROCA, ESPINHOS_MAX);
+			ctx.acumularArmadilha(def, "espinheiro_territorial", passiva, ESPINHO_NA_TROCA, ESPINHOS_MAX);
 		}
 	}
 
 	// ------------------------------------------------------------------ tela
 
-	static void efeitosAtivos(Combatente c, List<String> l) {
+	static void efeitosAtivos(Lingua lingua, Combatente c, List<String> l) {
+		final String passiva = c.especie.passiva(lingua);
 		if (c.cargaTermo)
-			l.add("Carga Termoelétrica: próximo golpe mágico de Fogo ou Elétrico +50%");
+			l.add(Textos.em(lingua, "motor.ativo.carga"));
 		if (c.luzes > 0)
-			l.add("Código Luminescente: " + c.luzes + (c.luzes == 1 ? " luz" : " luzes") + " (+" + c.luzes * 25 + "% de dano)");
+			l.add(Textos.em(lingua, c.luzes == 1 ? "motor.ativo.luz" : "motor.ativo.luzes", passiva, c.luzes * 25, c.luzes));
 		if (c.reservaCura > 0)
-			l.add("Memória das Brânquias: recupera " + c.reservaCura + " na próxima ação");
+			l.add(Textos.em(lingua, "motor.ativo.branquias", passiva, c.reservaCura));
 		if (c.bonusDanca)
-			l.add("Dançarino dos Ventos: próximo ataque +50%");
+			l.add(Textos.em(lingua, "motor.ativo.danca", passiva));
 		if (e(c, "castoroco") && c.ultimoTipoRecebido != null)
-			l.add("Barragem Reforçada: −25% de dano " + ("fisico".equals(c.ultimoTipoRecebido) ? "físico" : "mágico"));
+			l.add(Textos.em(lingua, "motor.ativo.barragem." + c.ultimoTipoRecebido, passiva));
 	}
 }

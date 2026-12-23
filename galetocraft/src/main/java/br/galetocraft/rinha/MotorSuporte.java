@@ -2,6 +2,7 @@ package br.galetocraft.rinha;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import com.google.gson.JsonArray;
@@ -10,22 +11,31 @@ import com.google.gson.JsonObject;
 
 import br.galetocraft.dados.Atributo;
 import br.galetocraft.dados.Golpe;
-import br.galetocraft.dados.Nomes;
 import br.galetocraft.dados.Suportes;
+import br.galetocraft.texto.Textos;
+import br.galetocraft.texto.Textos.Lingua;
 
 /**
  * Aplica as regras dos golpes: os efeitos dos suportes ({@code suportes.json}) e o que os ataques fazem além do dano
  * ({@code ataques.json}). Os dois usam o mesmo vocabulário de efeitos ({@link #efeito}) e de condições
  * ({@link #condicao}). Não depende do Minecraft: a Rinha entrega um {@link Contexto} e recebe cada linha da narração em
- * ordem, por {@link Contexto#nota}. Troca e armadilha mexem no lado de cada jogador e ficam com a Rinha.
+ * ordem, por {@link Contexto#nota}, já na língua do jogador. Troca e armadilha mexem no lado de cada jogador e ficam com a
+ * Rinha.
  * <p>
  * Os dois arquivos saem de ferramentas/revisao_combate.py, que escreve o texto do cartão a partir da mesma regra.
  */
 final class MotorSuporte {
 	enum Visual { BUFF, DEBUFF, CURA, PROTECAO, CAMPO, FALHA, ENERGIA, ARMADILHA }
 
-	/** Uma linha da narração, em quem ela acontece e o efeito visual (campo: id do clima ou santuário). */
+	/**
+	 * Uma linha da narração, em quem ela acontece e o efeito visual (campo: id do clima ou santuário). A linha começa com
+	 * maiúscula mesmo quando o nome não começa: em inglês o indomado é "the wild Cocórak".
+	 */
 	record Nota(String texto, Combatente quem, Visual visual, String campo) {
+		Nota {
+			texto = Character.toUpperCase(texto.charAt(0)) + texto.substring(1);
+		}
+
 		Nota(String texto, Combatente quem, Visual visual) {
 			this(texto, quem, visual, null);
 		}
@@ -39,6 +49,14 @@ final class MotorSuporte {
 		List<Combatente> time(Combatente c);
 
 		boolean emCampo(Combatente c);
+
+		/** A língua de quem lê a narração. */
+		Lingua lingua();
+
+		/** Texto na língua desta Rinha. */
+		default String t(String chave, Object... args) {
+			return Textos.em(lingua(), chave, args);
+		}
 
 		/** Nome para a narração ("Cocórak indomado"...). */
 		String nome(Combatente c);
@@ -94,41 +112,47 @@ final class MotorSuporte {
 	// ------------------------------------------------------------------ condição para usar
 
 	/** Por que o golpe de suporte não pode ser usado agora ("precisa do Ensolarado"), ou null se pode. */
-	static String bloqueio(JsonObject sup, Combatente usuario, Combatente alvo, Campo campo, List<Combatente> time) {
+	static String bloqueio(Lingua lingua, JsonObject sup, Combatente usuario, Combatente alvo, Campo campo, List<Combatente> time) {
+		final String falta = oQueFalta(sup, usuario, alvo, campo, time);
+		return falta == null ? null : Textos.em(lingua, "motor.precisa." + falta);
+	}
+
+	/** O que falta para usar o golpe (o fim da chave do texto: o campo exigido, "estado", "reserva"...), ou null. */
+	private static String oQueFalta(JsonObject sup, Combatente usuario, Combatente alvo, Campo campo, List<Combatente> time) {
 		if (sup == null)
 			return null;
 		final JsonObject ex = sup.has("exige") ? sup.getAsJsonObject("exige") : new JsonObject();
 		for (String k : List.of("clima", "santuario"))
 			if (ex.has(k) && !campo.ativo(ex.get(k).getAsString()))
-				return "precisa " + Campo.comDe(ex.get(k).getAsString());
+				return ex.get(k).getAsString();
 		if (ex.has("estado_alvo") && (alvo == null || alvo.estado == null))
-			return "o adversário precisa estar com um estado negativo";
+			return "estado";
 		if (ex.has("bonus_alvo") && (alvo == null || alvo.mods.stream().noneMatch(MotorSuporte::roubavel)))
-			return "o adversário não tem bônus";
+			return "bonus";
 		for (JsonElement el : sup.getAsJsonArray("efeitos")) {
 			final JsonObject e = el.getAsJsonObject();
 			switch (e.get("tipo").getAsString()) {
 				case "troca" -> {
 					if (time.stream().noneMatch(c -> c != usuario && c.vivo()))
-						return "não há galeto na reserva para trocar";
+						return "reserva";
 				}
 				case "ressuscita" -> {
 					if (usuario.juramentoUsado)
-						return "só vale uma vez por Rinha";
+						return "uma_vez";
 					if (time.stream().allMatch(Combatente::vivo))
-						return "nenhum aliado caiu";
+						return "caido";
 					if (usuario.hp <= Math.ceil(usuario.hpMax * numero(e, "custo")))
-						return "precisa de mais da metade do " + Nomes.VIGOR;
+						return "metade";
 				}
 				case "sacrificio" -> {
 					if (usuario.hp <= Math.ceil(usuario.hpMax * numero(e, "fracao")))
-						return "não tem " + Nomes.VIGOR + " para dividir";
+						return "vigor";
 					if (time.stream().noneMatch(c -> c != usuario && c.vivo() && c.hp < c.hpMax))
-						return "ninguém na reserva está ferido";
+						return "ferido";
 				}
 				case "em" -> {
 					if ("reserva".equals(texto(e, "quem", "")) && time.stream().noneMatch(c -> c != usuario && c.vivo()))
-						return "não há aliado na reserva";
+						return "aliado";
 				}
 				default -> {
 				}
@@ -174,7 +198,7 @@ final class MotorSuporte {
 		if (esq.esquivou == null) {
 			esq.esquivou = ctx.esquivou(usuario, alvo);
 			if (esq.esquivou)
-				ctx.nota(new Nota(ctx.nome(alvo) + " se esquivou!", alvo, Visual.FALHA));
+				ctx.nota(new Nota(ctx.t("motor.esquivou", ctx.nome(alvo)), alvo, Visual.FALHA));
 		}
 		return !esq.esquivou;
 	}
@@ -188,7 +212,7 @@ final class MotorSuporte {
 				final Protecao p = new Protecao(fonte, nome, e);
 				usuario.protecoes.removeIf(x -> x.fonte.equals(fonte));
 				usuario.protecoes.add(p);
-				ctx.nota(new Nota(p.anuncio(ctx.nome(usuario)), usuario, Visual.PROTECAO));
+				ctx.nota(new Nota(p.anuncio(ctx.lingua(), ctx.nome(usuario)), usuario, Visual.PROTECAO));
 			}
 			case "troca" -> troca(e, fonte, nome, usuario, ctx);
 			case "armadilha" -> ctx.armar(usuario, fonte, nome, e);
@@ -205,7 +229,7 @@ final class MotorSuporte {
 					if (c.vivo())
 						alguem |= livrar(c, ctx);
 				if (!alguem)
-					ctx.nota(new Nota("Ninguém do bando tinha estado negativo.", usuario, Visual.FALHA));
+					ctx.nota(new Nota(ctx.t("motor.bando_sem_estado"), usuario, Visual.FALHA));
 			}
 			case "escudo" -> Especiais.blindar(usuario, numero(e, "fracao"), inteiro(e, "rodadas"), nome, ctx);
 			case "em" -> emAliado(e, fonte, nome, usuario, alvo, ctx, esq);
@@ -213,16 +237,15 @@ final class MotorSuporte {
 			case "sacrificio" -> {
 				final int perda = Math.min(usuario.hp - 1, (int) Math.ceil(usuario.hpMax * numero(e, "fracao")));
 				usuario.hp -= perda;
-				ctx.nota(new Nota(ctx.nome(usuario) + " dividiu a própria brasa: −" + perda + " de " + Nomes.VIGOR + ".", usuario, Visual.DEBUFF));
+				ctx.nota(new Nota(ctx.t("motor.dividiu_brasa", ctx.nome(usuario), perda), usuario, Visual.DEBUFF));
 			}
 			case "ascensao" -> {
 				if (usuario.ascensao >= Especiais.ASCENSAO_MAX) {
-					ctx.nota(new Nota(ctx.nome(usuario) + " já está no plano mais alto.", usuario, Visual.FALHA));
+					ctx.nota(new Nota(ctx.t("motor.ascensao_maxima", ctx.nome(usuario)), usuario, Visual.FALHA));
 					return;
 				}
 				usuario.ascensao++;
-				ctx.nota(new Nota(ctx.nome(usuario) + " ascendeu: +" + usuario.ascensao * 50 + "% de Ataque Mágico e de " + Nomes.AGILIDADE + "!",
-						usuario, Visual.BUFF));
+				ctx.nota(new Nota(ctx.t("motor.ascendeu", ctx.nome(usuario), usuario.ascensao * 50), usuario, Visual.BUFF));
 			}
 			// Juramento da Fênix: o aliado caído volta para a reserva, sem estados, e quem jura paga com o próprio Vigor
 			case "ressuscita" -> {
@@ -233,7 +256,7 @@ final class MotorSuporte {
 						c.hp = Math.max(1, (int) Math.ceil(c.hpMax * numero(e, "fracao")));
 						c.estado = null;
 						c.ocorrenciasVeneno = 0;
-						ctx.nota(new Nota(ctx.nome(usuario) + " deu metade da chama: " + ctx.nome(c) + " voltou à vida!", usuario, Visual.CURA));
+						ctx.nota(new Nota(ctx.t("motor.voltou_a_vida", ctx.nome(usuario), ctx.nome(c)), usuario, Visual.CURA));
 						break;
 					}
 			}
@@ -241,7 +264,7 @@ final class MotorSuporte {
 				boolean tirou = false;
 				for (String id : ctx.campo().dissipar()) {
 					tirou = true;
-					ctx.nota(new Nota(Campo.fim(id), usuario, Visual.CAMPO, id));
+					ctx.nota(new Nota(Campo.fim(ctx.lingua(), id), usuario, Visual.CAMPO, id));
 				}
 				if (marca(e, "limpa_armadilhas")) {
 					final JsonObject quieto = new JsonObject();
@@ -249,7 +272,7 @@ final class MotorSuporte {
 					tirou |= ctx.limparArmadilhas(usuario, quieto);
 				}
 				if (!tirou)
-					ctx.nota(new Nota("Não havia clima, santuário nem armadilha para limpar.", usuario, Visual.FALHA));
+					ctx.nota(new Nota(ctx.t("motor.nada_para_limpar"), usuario, Visual.FALHA));
 				else if (e.has("energia"))
 					ganhar(usuario, inteiro(e, "energia"), ctx);
 			}
@@ -263,7 +286,7 @@ final class MotorSuporte {
 			case "limpa_redutores" -> {
 				final boolean tirou = usuario.mods.removeIf(m -> m.reducao() && !m.bonus()) | usuario.preso > 0;
 				usuario.preso = 0;
-				ctx.nota(new Nota(ctx.nome(usuario) + (tirou ? " se livrou dos redutores!" : " não tinha redutores."), usuario,
+				ctx.nota(new Nota(ctx.t(tirou ? "motor.livrou_redutores" : "motor.sem_redutores", ctx.nome(usuario)), usuario,
 						tirou ? Visual.CURA : Visual.FALHA));
 			}
 			case "torcida" -> {
@@ -282,7 +305,7 @@ final class MotorSuporte {
 				if (alvo == null || !alvo.vivo() || !"Envenenamento".equals(alvo.estado))
 					return;
 				alvo.ocorrenciasVeneno += 2 * inteiro(e, "estagios");
-				ctx.nota(new Nota("O veneno de " + ctx.nome(alvo) + " ficou mais forte!", alvo, Visual.DEBUFF));
+				ctx.nota(new Nota(ctx.t("motor.veneno_piorou", ctx.nome(alvo)), alvo, Visual.DEBUFF));
 			}
 			case "limpa_estado" -> {
 				if (usuario.vivo() && ("*".equals(texto(e, "estado", "*")) || texto(e, "estado", "*").equals(usuario.estado)) && livrar(usuario, ctx)
@@ -307,12 +330,12 @@ final class MotorSuporte {
 				alvo.mods.removeAll(roubados);
 				roubados.forEach(usuario::aplicarMod);
 				for (Modificador m : roubados)
-					ctx.nota(new Nota(ctx.nome(usuario) + " roubou " + m.nome + " de " + ctx.nome(alvo) + "!", usuario, Visual.BUFF));
+					ctx.nota(new Nota(ctx.t("motor.roubou", ctx.nome(usuario), m.nome, ctx.nome(alvo)), usuario, Visual.BUFF));
 			}
 			case "arranca_defesas" -> {
 				if (pega(usuario, alvo, ctx, esq))
-					ctx.nota(arrancarDefesas(alvo) ? new Nota(nome + " arrancou as defesas de " + ctx.nome(alvo) + "!", alvo, Visual.DEBUFF)
-							: new Nota(ctx.nome(alvo) + " não tinha defesas para arrancar.", alvo, Visual.FALHA));
+					ctx.nota(arrancarDefesas(alvo) ? new Nota(ctx.t("motor.arrancou_defesas", nome, ctx.nome(alvo)), alvo, Visual.DEBUFF)
+							: new Nota(ctx.t("motor.sem_defesas", ctx.nome(alvo)), alvo, Visual.FALHA));
 			}
 			case "alivio" -> alivio(e, usuario, ctx);
 			case "expor" -> {
@@ -345,7 +368,7 @@ final class MotorSuporte {
 	static boolean livrar(Combatente c, Contexto ctx) {
 		if (c.estado == null)
 			return false;
-		ctx.nota(new Nota(ctx.nome(c) + " se livrou " + Nomes.doEstado(c.estado) + "!", c, Visual.CURA));
+		ctx.nota(new Nota(ctx.t("motor.livrou." + c.estado.toLowerCase(Locale.ROOT), ctx.nome(c)), c, Visual.CURA));
 		c.estado = null;
 		return true;
 	}
@@ -383,8 +406,8 @@ final class MotorSuporte {
 	static void invocar(String id, Combatente usuario, Contexto ctx) {
 		final String antes = ctx.campo().invocar(id);
 		final int r = ctx.campo().rodadas(id);
-		ctx.nota(new Nota((id.equals(antes) ? Campo.nome(id) + " renovado" : Campo.anuncio(id)) + (r >= Campo.SEM_FIM ? "" : " (" + r + " rodadas)"),
-				usuario, Visual.CAMPO, id));
+		final String texto = id.equals(antes) ? Campo.renovacao(ctx.lingua(), id) : Campo.anuncio(ctx.lingua(), id);
+		ctx.nota(new Nota(r >= Campo.SEM_FIM ? texto : ctx.t("motor.campo.por_rodadas", texto, r), usuario, Visual.CAMPO, id));
 	}
 
 	// ------------------------------------------------------------------ bônus e redutores
@@ -399,7 +422,7 @@ final class MotorSuporte {
 			m.drenoPara = usuario;
 		if (marca(e, "trava_golpe")) {
 			if (quem.ultimoGolpe == null) {
-				ctx.nota(new Nota(ctx.nome(quem) + " ainda não usou nenhum golpe.", quem, Visual.FALHA));
+				ctx.nota(new Nota(ctx.t("motor.nenhum_golpe", ctx.nome(quem)), quem, Visual.FALHA));
 				return;
 			}
 			m.travaGolpe = quem.ultimoGolpe;
@@ -410,10 +433,10 @@ final class MotorSuporte {
 	/** Aplica e narra ("Cocórak: causa +50% de dano (2 ataques)."). Devolve false se o alvo ignora redutores. */
 	static boolean darMod(Combatente quem, Modificador m, Contexto ctx) {
 		if (!quem.aplicarMod(m)) {
-			ctx.nota(new Nota(ctx.nome(quem) + " ignorou a redução!", quem, Visual.PROTECAO));
+			ctx.nota(new Nota(ctx.t("motor.ignorou_reducao", ctx.nome(quem)), quem, Visual.PROTECAO));
 			return false;
 		}
-		ctx.nota(new Nota(ctx.nome(quem) + ": " + String.join(", ", m.partes()) + " (" + m.duracao() + ").", quem,
+		ctx.nota(new Nota(ctx.nome(quem) + ": " + String.join(", ", m.partes(ctx.lingua())) + " (" + m.duracao(ctx.lingua()) + ").", quem,
 				m.reducao() && !m.bonus() ? Visual.DEBUFF : Visual.BUFF));
 		return true;
 	}
@@ -460,17 +483,6 @@ final class MotorSuporte {
 		return m;
 	}
 
-	static String nomeAtributo(Atributo a) {
-		return switch (a) {
-			case ATAQUE_FISICO -> "Ataque Físico";
-			case ATAQUE_MAGICO -> "Ataque Mágico";
-			case DEFESA_FISICA -> "Defesa Física";
-			case DEFESA_MAGICA -> "Defesa Mágica";
-			case VELOCIDADE -> Nomes.AGILIDADE;
-			case HP -> Nomes.VIGOR;
-		};
-	}
-
 	static double fracaoVigor(Combatente c) {
 		return c.hp / (double) Math.max(1, c.hpMax);
 	}
@@ -507,9 +519,8 @@ final class MotorSuporte {
 			return;
 		final boolean cheio = quem.hp >= quem.hpMax;
 		final int c = quem.curar((int) Math.ceil(quem.hpMax * fracao - 1e-9));
-		final String nome = ctx.nome(quem) + (ctx.emCampo(quem) ? "" : " (reserva)");
-		ctx.nota(new Nota(nome + (c > 0 ? " recuperou " + c + " de " + Nomes.VIGOR + "!"
-				: cheio ? " já está com o " + Nomes.VIGOR + " cheio." : " não consegue recuperar " + Nomes.VIGOR + "!"), quem,
+		final String nome = ctx.emCampo(quem) ? ctx.nome(quem) : ctx.t("motor.nome.reserva", ctx.nome(quem));
+		ctx.nota(new Nota(ctx.t(c > 0 ? "motor.recuperou_vigor" : cheio ? "motor.vigor_cheio" : "motor.sem_cura", nome, c), quem,
 				c > 0 ? Visual.CURA : Visual.FALHA));
 	}
 
@@ -528,14 +539,14 @@ final class MotorSuporte {
 		final List<Modificador> bonus = marca(e, "passa_bonus") ? usuario.mods.stream().filter(MotorSuporte::roubavel).toList() : List.of();
 		final Combatente entra = ctx.trocarPorGolpe(usuario);
 		if (entra == null) {
-			ctx.nota(new Nota("Não havia ninguém na reserva para trocar.", usuario, Visual.FALHA));
+			ctx.nota(new Nota(ctx.t("motor.troca_sem_reserva"), usuario, Visual.FALHA));
 			return;
 		}
 		if (!bonus.isEmpty()) {
 			bonus.forEach(entra::aplicarMod);
-			ctx.nota(new Nota(ctx.nome(entra) + " recebeu " + (bonus.size() == 1 ? "o bônus" : "os bônus") + " do revezamento!", entra, Visual.BUFF));
+			ctx.nota(new Nota(ctx.t(bonus.size() == 1 ? "motor.revezamento.bonus" : "motor.revezamento.varios", ctx.nome(entra)), entra, Visual.BUFF));
 		} else if (marca(e, "passa_bonus"))
-			ctx.nota(new Nota("Não havia bônus para passar.", entra, Visual.FALHA));
+			ctx.nota(new Nota(ctx.t("motor.revezamento.nenhum"), entra, Visual.FALHA));
 		if (e.has("cura_entrante"))
 			curar(entra, numero(e, "cura_entrante"), ctx);
 		if (e.has("mod_entrante") && entra.vivo())
@@ -628,14 +639,14 @@ final class MotorSuporte {
 	static void aposAcao(Golpe g, Combatente usuario, Combatente alvo, Contexto ctx) {
 		final JsonObject atq = Suportes.get().ataque(g.id());
 		if (atq != null && atq.has("apos_acao") && usuario.vivo())
-			efeitos(atq.getAsJsonArray("apos_acao"), g.id(), g.nome(), usuario, alvo, ctx, Esquiva.jaAcertou());
+			efeitos(atq.getAsJsonArray("apos_acao"), g.id(), g.nome(ctx.lingua()), usuario, alvo, ctx, Esquiva.jaAcertou());
 	}
 
 	/** Depois de pelo menos um acerto (uma vez por ação), antes da tentativa de estado do golpe. */
 	static void aposDano(Golpe g, Combatente usuario, Combatente alvo, Contexto ctx) {
 		final JsonObject atq = Suportes.get().ataque(g.id());
 		if (atq != null && atq.has("apos_dano"))
-			efeitos(atq.getAsJsonArray("apos_dano"), g.id(), g.nome(), usuario, alvo, ctx, Esquiva.jaAcertou());
+			efeitos(atq.getAsJsonArray("apos_dano"), g.id(), g.nome(ctx.lingua()), usuario, alvo, ctx, Esquiva.jaAcertou());
 	}
 
 	// ------------------------------------------------------------------ fôlego, prisão e (desligada) Mira
@@ -646,7 +657,7 @@ final class MotorSuporte {
 		quem.ganharEnergia(q);
 		final int mudou = Math.abs(quem.energia - antes);
 		if (mudou > 0)
-			ctx.nota(new Nota(ctx.nome(quem) + (q > 0 ? " recuperou " : " perdeu ") + mudou + " de fôlego!", quem,
+			ctx.nota(new Nota(ctx.t(q > 0 ? "motor.recuperou_folego" : "motor.perdeu_folego", ctx.nome(quem), mudou), quem,
 					q > 0 ? Visual.ENERGIA : Visual.DEBUFF));
 	}
 
@@ -656,8 +667,7 @@ final class MotorSuporte {
 			return;
 		alvo.preso = rodadas;
 		alvo.presoNovo = true;
-		ctx.nota(new Nota(ctx.nome(alvo) + " ficou Preso: não troca nem esquiva por " + rodadas + (rodadas == 1 ? " rodada!" : " rodadas!"), alvo,
-				Visual.DEBUFF));
+		ctx.nota(new Nota(ctx.t(rodadas == 1 ? "motor.preso.rodada" : "motor.preso.rodadas", ctx.nome(alvo), rodadas), alvo, Visual.DEBUFF));
 	}
 
 	/**
@@ -705,26 +715,23 @@ final class MotorSuporte {
 			if (alvo.pressao[i] >= Regiao.RUPTURA && alvo.rompida < 0)
 				romperAgora(alvo, i, ctx);
 			else if (!expostaAntes && alvo.pressao[i] >= Regiao.EXPOSTA)
-				ctx.nota(new Nota(r.curto + " de " + ctx.nome(alvo) + " " + r.verbo("ficou", "ficaram") + " " + r.exposta()
-						+ "! (+15% de dano ali)", alvo, Visual.DEBUFF));
+				ctx.nota(new Nota(r.t(ctx.lingua(), "se_expos", ctx.nome(alvo)), alvo, Visual.DEBUFF));
 		}
 		if (subiu && regiao < 0)
-			ctx.nota(new Nota("O corpo todo de " + ctx.nome(alvo) + " sentiu o golpe: +" + quanto + " de pressão em cada região.", alvo,
-					Visual.DEBUFF));
+			ctx.nota(new Nota(ctx.t("regiao.pressao_no_corpo", ctx.nome(alvo), quanto), alvo, Visual.DEBUFF));
 		else if (subiu)
-			ctx.nota(new Nota("+" + quanto + " de pressão " + Regiao.values()[regiao].comPreposicao() + " de " + ctx.nome(alvo) + ".",
-					alvo, Visual.DEBUFF));
+			ctx.nota(new Nota(Regiao.values()[regiao].t(ctx.lingua(), "pressao", quanto, ctx.nome(alvo)), alvo, Visual.DEBUFF));
 	}
 
 	/** Fissura Absoluta: a região mais pressionada rompe na hora, se tiver ao menos o mínimo de pressão. */
 	static void romper(Combatente alvo, int minimo, Contexto ctx) {
 		if (alvo.rompida >= 0) {
-			ctx.nota(new Nota(ctx.nome(alvo) + " já tem uma região rompida.", alvo, Visual.FALHA));
+			ctx.nota(new Nota(ctx.t("regiao.ja_rompida", ctx.nome(alvo)), alvo, Visual.FALHA));
 			return;
 		}
 		final int i = regiaoDe("mais_pressionada", alvo, -1);
 		if (alvo.pressao[i] < minimo) {
-			ctx.nota(new Nota("Não abriu: nenhuma região de " + ctx.nome(alvo) + " tinha " + minimo + " de pressão.", alvo, Visual.FALHA));
+			ctx.nota(new Nota(ctx.t("regiao.nao_abriu", ctx.nome(alvo), minimo), alvo, Visual.FALHA));
 			return;
 		}
 		romperAgora(alvo, i, ctx);
@@ -736,8 +743,7 @@ final class MotorSuporte {
 		alvo.rompida = i;
 		alvo.rupturaRestante = Regiao.DURACAO_RUPTURA;
 		alvo.finalizador = true;
-		ctx.nota(new Nota("RUPTURA! " + r.curto + " de " + ctx.nome(alvo) + " " + r.verbo("rompeu", "romperam") + ": " + r.textoRuptura() + "!",
-				alvo, Visual.DEBUFF));
+		ctx.nota(new Nota(r.t(ctx.lingua(), "rompeu", ctx.nome(alvo), r.textoRuptura(ctx.lingua())), alvo, Visual.DEBUFF));
 	}
 
 	/** Pouso Estratégico: tira pressão de todas as regiões e encerra a ruptura. */
@@ -745,16 +751,16 @@ final class MotorSuporte {
 		final int q = e.get("pressao").getAsInt();
 		for (int i = 0; i < usuario.pressao.length; i++)
 			usuario.pressao[i] = Math.max(0, usuario.pressao[i] - q);
-		String extra = "";
+		String texto = ctx.t("regiao.alivio", ctx.nome(usuario), q);
 		if (e.has("encerra_ruptura") && e.get("encerra_ruptura").getAsBoolean() && usuario.rompida >= 0) {
 			final Regiao r = Regiao.values()[usuario.rompida];
 			usuario.pressao[usuario.rompida] = 0;
 			usuario.rompida = -1;
 			usuario.rupturaRestante = 0;
 			usuario.finalizador = false;
-			extra = " " + r.curto + " " + r.verbo("se recuperou", "se recuperaram") + ".";
+			texto = ctx.t("regiao.alivio_e", ctx.nome(usuario), q, r.t(ctx.lingua(), "se_recuperou"));
 		}
-		ctx.nota(new Nota(ctx.nome(usuario) + " se recompôs: −" + q + " de pressão no corpo." + extra, usuario, Visual.CURA));
+		ctx.nota(new Nota(texto, usuario, Visual.CURA));
 	}
 
 	// ------------------------------------------------------------------ gatilhos
@@ -774,7 +780,8 @@ final class MotorSuporte {
 	/** O galeto entrou (ou atacou) no lado de uma armadilha: ela pega o adversário, ou ajuda o aliado (Círculo de Rebentos...). */
 	static void dispararArmadilha(JsonObject e, String nome, String fonte, Combatente quem, Contexto ctx) {
 		final boolean aFavor = "proprio".equals(texto(e, "lado", ""));
-		ctx.nota(new Nota(nome + (aFavor ? " ajuda " : " pegou ") + ctx.nome(quem) + "!", quem, aFavor ? Visual.BUFF : Visual.ARMADILHA));
+		ctx.nota(new Nota(ctx.t(aFavor ? "motor.armadilha.ajuda" : "motor.armadilha.pegou", nome, ctx.nome(quem)), quem,
+				aFavor ? Visual.BUFF : Visual.ARMADILHA));
 		if (e.has("cura"))
 			curar(quem, numero(e, "cura"), ctx);
 		if (e.has("estado"))
@@ -786,7 +793,7 @@ final class MotorSuporte {
 		if (e.has("dano")) {
 			final int dano = Math.min(quem.hp, (int) Math.ceil(quem.hpMax * numero(e, "dano") - 1e-9));
 			quem.hp -= dano;
-			ctx.nota(new Nota(ctx.nome(quem) + " perdeu " + dano + " de " + Nomes.VIGOR + "!", quem, Visual.ARMADILHA));
+			ctx.nota(new Nota(ctx.t("motor.perdeu_vigor", ctx.nome(quem), dano), quem, Visual.ARMADILHA));
 		}
 		if (e.has("mod") && quem.vivo())
 			darMod(quem, criarMod(e.getAsJsonObject("mod"), fonte, nome), ctx);

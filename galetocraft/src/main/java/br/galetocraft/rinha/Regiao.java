@@ -1,6 +1,11 @@
 package br.galetocraft.rinha;
 
+import java.util.Arrays;
+import java.util.Locale;
+
 import br.galetocraft.dados.Atributo;
+import br.galetocraft.texto.Textos;
+import br.galetocraft.texto.Textos.Lingua;
 
 /**
  * As 4 regiões da Mira Anatômica Estratégica V1.5 (regra "mira" do banco vigente, aprovada em 12/11/2026).
@@ -13,6 +18,7 @@ public enum Regiao {
 	TRONCO("Tronco", "Tronco", 1.00, 0.55, -0.30, "corpo_tronco", Atributo.DEFESA_FISICA, Atributo.DEFESA_MAGICA),
 	PERNAS("Pernas/Garras", "Pernas", 0.90, 1.00, -0.45, "corpo_pernas", Atributo.ATAQUE_FISICO);
 
+	/** Nomes em português (na tela, use {@link #nome(Lingua)} e {@link #curto(Lingua)}). */
 	public final String nome, curto;
 	public final double precisao, fatorPressao, deltaRuptura;
 	/** Nome do sprite da região (textures/gui/sprites/rinha/). */
@@ -30,59 +36,75 @@ public enum Regiao {
 		this.afetados = afetados;
 	}
 
+	/** Texto desta região na língua de quem lê: "exposta" em "regiao.cabeca.exposta". */
+	String t(Lingua lingua, String texto, Object... args) {
+		return Textos.em(lingua, "regiao." + name().toLowerCase(Locale.ROOT) + "." + texto, args);
+	}
+
+	/** "Cabeça/Crina" */
+	public String nome(Lingua lingua) {
+		return t(lingua, "nome");
+	}
+
+	/** "Cabeça" */
+	public String curto(Lingua lingua) {
+		return t(lingua, "curto");
+	}
+
 	/** "−45% Ataque Mágico" */
-	public String textoRuptura() {
-		final StringBuilder s = new StringBuilder(Math.round(deltaRuptura * 100) + "% ");
-		for (int i = 0; i < afetados.length; i++)
-			s.append(i > 0 ? " e " : "").append(nomeAtributo(afetados[i]));
-		return s.toString().replace("-", "−");
+	public String textoRuptura(Lingua lingua) {
+		return menos() + (afetados.length == 1 ? afetados[0].nome(lingua)
+				: Textos.em(lingua, "regiao.dois_atributos", afetados[0].nome(lingua), afetados[1].nome(lingua)));
 	}
 
 	/** "−45% AtM", "−30% DfF/DfM"... */
-	public String textoRupturaCurto() {
-		final StringBuilder s = new StringBuilder("−" + Math.round(Math.abs(deltaRuptura) * 100) + "% ");
-		for (int i = 0; i < afetados.length; i++)
-			s.append(i > 0 ? "/" : "").append(afetados[i].sigla);
-		return s.toString();
+	public String textoRupturaCurto(Lingua lingua) {
+		return menos() + String.join("/", Arrays.stream(afetados).map(a -> a.sigla(lingua)).toList());
 	}
 
-	private static String nomeAtributo(Atributo a) {
-		return switch (a) {
-			case ATAQUE_FISICO -> "Ataque Físico";
-			case ATAQUE_MAGICO -> "Ataque Mágico";
-			case DEFESA_FISICA -> "Defesa Física";
-			case DEFESA_MAGICA -> "Defesa Mágica";
-			case VELOCIDADE -> "Agilidade";
-			case HP -> "Vigor";
-		};
+	private String menos() {
+		return "−" + Math.round(Math.abs(deltaRuptura) * 100) + "% ";
 	}
 
 	/** "na Cabeça", "nas Asas", "no Tronco", "nas Pernas". */
-	public String comPreposicao() {
-		return switch (this) {
-			case CABECA -> "na Cabeça";
-			case ASAS -> "nas Asas";
-			case TRONCO -> "no Tronco";
-			case PERNAS -> "nas Pernas";
-		};
-	}
-
-	private boolean plural() {
-		return this == ASAS || this == PERNAS;
+	public String comPreposicao(Lingua lingua) {
+		return t(lingua, "em");
 	}
 
 	/** "exposta", "exposto" (Tronco), "expostas" (Asas, Pernas). */
+	public String exposta(Lingua lingua) {
+		return t(lingua, "exposta");
+	}
+
+	public String rompida(Lingua lingua) {
+		return t(lingua, "rompida");
+	}
+
+	// ---- em português, para as telas e as frases da Rinha que ainda não passam a língua
+
+	public String textoRuptura() {
+		return textoRuptura(Lingua.PT);
+	}
+
+	public String textoRupturaCurto() {
+		return textoRupturaCurto(Lingua.PT);
+	}
+
+	public String comPreposicao() {
+		return comPreposicao(Lingua.PT);
+	}
+
 	public String exposta() {
-		return plural() ? "expostas" : this == TRONCO ? "exposto" : "exposta";
+		return exposta(Lingua.PT);
 	}
 
 	public String rompida() {
-		return plural() ? "rompidas" : this == TRONCO ? "rompido" : "rompida";
+		return rompida(Lingua.PT);
 	}
 
 	/** "ficou"/"ficaram", "rompeu"/"romperam", "se recuperou"/"se recuperaram". */
 	public String verbo(String singular, String plural) {
-		return plural() ? plural : singular;
+		return this == ASAS || this == PERNAS ? plural : singular;
 	}
 
 	public static Regiao de(int i) {

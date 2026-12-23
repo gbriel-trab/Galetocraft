@@ -224,8 +224,13 @@ final class Rinha {
 	 * (src/test), que assim medem o jogo de verdade, e não uma cópia das contas.
 	 */
 	Rinha(List<Combatente> meus, List<Combatente> advs, RandomSource rnd, int torcidaDoJogador, boolean comTorcidaAdv) {
+		this(meus, advs, rnd, torcidaDoJogador, comTorcidaAdv, Textos.Lingua.PT);
+	}
+
+	/** Rinha de ensaio narrada nesta língua. */
+	Rinha(List<Combatente> meus, List<Combatente> advs, RandomSource rnd, int torcidaDoJogador, boolean comTorcidaAdv, Textos.Lingua lingua) {
 		this.jogador = null;
-		this.lingua = Textos.Lingua.PT;
+		this.lingua = lingua;
 		this.mundo = null;
 		this.meus = meus;
 		this.advs = advs;
@@ -502,7 +507,7 @@ final class Rinha {
 	/** Última fase: contam o clima e a prisão, o fôlego volta e a rodada nova começa. */
 	private void virarRodada() {
 		for (String fim : campo.contarRodada())
-			passo(Campo.fim(fim), null);
+			passo(Campo.fim(lingua, fim), null);
 		if (!campo.ativos().isEmpty())
 			passo(null, this::ambienteDoCampo, 0);
 		for (Combatente c : List.of(meu(), adv)) {
@@ -776,7 +781,7 @@ final class Rinha {
 		if (sup == null || sup.getAsJsonArray("efeitos").isEmpty())
 			return "o efeito deste golpe ainda não foi definido no banco";
 		final boolean meuLado = meus.contains(usuario);
-		final String b = MotorSuporte.bloqueio(sup, usuario, meuLado ? adv : meu(), campo, time(usuario));
+		final String b = MotorSuporte.bloqueio(lingua, sup, usuario, meuLado ? adv : meu(), campo, time(usuario));
 		return b == null && temTroca(sup) ? trocaBloqueada(meuLado) : b;
 	}
 
@@ -794,7 +799,7 @@ final class Rinha {
 			passo("Não funcionou: " + b + ".", () -> particulas(ent(atkMeu), ParticleTypes.SMOKE, 10));
 			return;
 		}
-		MotorSuporte.aplicar(sup, g.id(), g.nome(), atk, def, ctx);
+		MotorSuporte.aplicar(sup, g.id(), g.nome(lingua), atk, def, ctx);
 	}
 
 	/** Ataque que invoca clima ou santuário (Prisão Abissal, Sepultamento...): vale mesmo se errar. */
@@ -853,7 +858,7 @@ final class Rinha {
 			return;
 		final int cura = c.curar((int) Math.ceil(c.hpMax * f - 1e-9));
 		evento(meuLado, cura, "cura");
-		passo(Campo.nome(campo.santuario) + ": " + nomeLado(c, meuLado) + " recupera " + cura + " de " + Nomes.VIGOR + ".",
+		passo(Campo.nome(lingua, campo.santuario) + ": " + nomeLado(c, meuLado) + " recupera " + cura + " de " + Nomes.VIGOR + ".",
 				() -> particulas(ent(meuLado), ParticleTypes.HAPPY_VILLAGER, 12));
 	}
 
@@ -947,6 +952,11 @@ final class Rinha {
 		@Override
 		public boolean emCampo(Combatente c) {
 			return c == meu() || c == adv;
+		}
+
+		@Override
+		public Textos.Lingua lingua() {
+			return lingua;
 		}
 
 		@Override
@@ -1204,7 +1214,7 @@ final class Rinha {
 	}
 
 	private String nomeLado(Combatente c, boolean meuLado) {
-		return meuLado ? c.nome() : desafio != null ? c.nome() + " de " + desafio.curto : c.nome() + " indomado";
+		return meuLado ? c.nome() : desafio != null ? t("motor.nome.de", c.nome(), desafio.curto) : t("motor.nome.indomado", c.nome());
 	}
 
 	/** Treino: o aprendiz está em campo e o Mestre ainda não demonstrou o golpe. */
@@ -1673,7 +1683,7 @@ final class Rinha {
 				final double b = Especiais.bonusCampo(atk, g, id, br.galetocraft.dados.Campos.get().def(id).dano().getOrDefault(g.elemento(), 0.0));
 				if (b != 0) {
 					dano *= 1 + b;
-					notas.add(Campo.nome(id) + " " + (b > 0 ? "+" : "−") + Math.round(Math.abs(b) * 100) + "%");
+					notas.add(Campo.nome(lingua, id) + " " + (b > 0 ? "+" : "−") + Math.round(Math.abs(b) * 100) + "%");
 				}
 			}
 			if (pctExtra > 0) {
@@ -1682,9 +1692,9 @@ final class Rinha {
 			}
 			if (quebrou)
 				dano *= Passivas.bonus("quebra", (int) numero(regras, "quebra_dano", 0), notas);
-			dano *= Passivas.fatorDano(g, atk, def, h, notas) * Especiais.fatorDano(g, atk, campo, notas);
+			dano *= Passivas.fatorDano(lingua, g, atk, def, h, notas) * Especiais.fatorDano(lingua, g, atk, campo, notas);
 			if (h == 0)
-				dano *= Especiais.fatorPrimeiroAcerto(g, atk, def, notas);
+				dano *= Especiais.fatorPrimeiroAcerto(lingua, g, atk, def, notas);
 			if (furia)
 				dano *= Passivas.bonus("Fúria", (int) Math.round(Regras.FURIA_BONUS * 100), notas);
 			if (vigorPerdido > 0)
@@ -1879,7 +1889,7 @@ final class Rinha {
 		// o que o golpe deixa depois do dano, antes da tentativa de estado
 		MotorSuporte.aposDano(g, atk, def, ctx);
 		if (regras != null && regras.has("eco") && def.vivo() && total > 0) {
-			final Modificador eco = new Modificador(g.id() + "#" + turno, g.nome());
+			final Modificador eco = new Modificador(g.id() + "#" + turno, g.nome(lingua));
 			eco.danoAtrasado = (int) Math.ceil(total * regras.get("eco").getAsDouble() - 1e-9);
 			eco.rodadas = 1;
 			eco.recemCriado = true;
@@ -1966,7 +1976,7 @@ final class Rinha {
 				final String id = campo.clima;
 				if (id != null) {
 					campo.acabarClima();
-					mostrar(new MotorSuporte.Nota(Campo.fim(id), atk, MotorSuporte.Visual.CAMPO, id));
+					mostrar(new MotorSuporte.Nota(Campo.fim(lingua, id), atk, MotorSuporte.Visual.CAMPO, id));
 				}
 			}
 			case "marca" -> {
@@ -2068,7 +2078,7 @@ final class Rinha {
 			particulas(ent(meuLado), ParticleTypes.LAVA, 8);
 			som(ent(meuLado), SoundEvents.BLAZE_SHOOT, 1.0f);
 		});
-		final Modificador m = new Modificador("chama_reencarnada", "Chama Reencarnada");
+		final Modificador m = new Modificador("chama_reencarnada", c.especie.passiva(lingua));
 		m.dano = 25;
 		m.ataques = 3;
 		MotorSuporte.darMod(c, m, ctx);
@@ -2248,7 +2258,7 @@ final class Rinha {
 					alguem |= c.individuo.ganharTempera(g.getKey(), g.getValue()) > 0;
 		if (!alguem)
 			return null;
-		return "Têmpera: " + String.join(", ", ganho.entrySet().stream().map(g -> "+" + g.getValue() + " em " + MotorSuporte.nomeAtributo(g.getKey())).toList())
+		return "Têmpera: " + String.join(", ", ganho.entrySet().stream().map(g -> "+" + g.getValue() + " em " + g.getKey().nome(lingua)).toList())
 				+ " para quem lutou!";
 	}
 
@@ -2621,10 +2631,10 @@ final class Rinha {
 		for (String id : campo.ativos()) {
 			final JsonObject c = new JsonObject();
 			c.addProperty("id", id);
-			c.addProperty("nome", Campo.nome(id));
+			c.addProperty("nome", Campo.nome(lingua, id));
 			c.addProperty("rodadas", campo.rodadas(id));
 			c.addProperty("elemento", Campo.elemento(id).name());
-			c.addProperty("descricao", Campo.descricao(id));
+			c.addProperty("descricao", Campo.descricao(lingua, id));
 			cp.add(c);
 		}
 		o.add("campo", cp);
@@ -2665,7 +2675,7 @@ final class Rinha {
 		return j;
 	}
 
-	private static JsonObject lado(Combatente c) {
+	private JsonObject lado(Combatente c) {
 		final DadosGaletocraft d = DadosGaletocraft.get();
 		final JsonObject j = new JsonObject();
 		j.addProperty("especie", c.id());
@@ -2684,7 +2694,7 @@ final class Rinha {
 		j.addProperty("estado", c.estado == null ? "" : c.estado);
 		j.addProperty("estadoDescricao", c.estado == null ? "" : d.descricaoEstado(c.estado));
 		final JsonArray ef = new JsonArray();
-		c.efeitosAtivos().forEach(ef::add);
+		c.efeitosAtivos(lingua).forEach(ef::add);
 		j.add("efeitos", ef);
 		final JsonArray pr = new JsonArray();
 		for (int v : c.pressao)

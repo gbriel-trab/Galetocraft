@@ -7,6 +7,8 @@ import java.util.Map;
 
 import br.galetocraft.dados.Atributo;
 import br.galetocraft.dados.Nomes;
+import br.galetocraft.texto.Textos;
+import br.galetocraft.texto.Textos.Lingua;
 
 import com.google.gson.JsonObject;
 
@@ -19,6 +21,7 @@ import com.google.gson.JsonObject;
  * {@link #rodadas}. Sem contagem nenhuma, vale até sair de campo.
  */
 final class Modificador {
+	/** De que golpe ou passiva ele veio: o id e o nome, já na língua da Rinha. */
 	final String fonte, nome;
 
 	// ---- duração (tudo zero = até sair de campo)
@@ -132,88 +135,96 @@ final class Modificador {
 		return (v > 0 ? "+" : "−") + Math.abs(v);
 	}
 
-	private static String pct(double fracao) {
-		return Math.round(fracao * 100) + "%";
+	private static long pct(double fracao) {
+		return Math.round(fracao * 100);
 	}
 
-	private static String categoria(String c) {
-		return "fisico".equals(c) ? " físico" : "magico".equals(c) ? " mágico" : "";
+	/** Fim da chave dos textos que mudam com a categoria do golpe ("" = qualquer um). */
+	private static String da(String categoria) {
+		return categoria == null ? "" : "." + categoria;
 	}
 
 	/** O que ele faz agora, em pedaços curtos ("causa +50% de dano", "não recupera fôlego"). */
-	List<String> partes() {
+	List<String> partes(Lingua lingua) {
 		final List<String> l = new ArrayList<>();
 		for (Map.Entry<Atributo, Integer> a : pct.entrySet())
-			l.add(MotorSuporte.nomeAtributo(a.getKey()) + " " + sinal(a.getValue()) + "%");
+			l.add(Textos.em(lingua, "motor.parte.atributo", a.getKey().nome(lingua), sinal(a.getValue())));
 		if (esquiva != 0)
-			l.add("esquiva " + sinal(esquiva) + "%");
+			l.add(Textos.em(lingua, "motor.parte.esquiva", sinal(esquiva)));
 		if (dano != 0)
-			l.add("causa " + sinal(dano) + "% de dano" + categoria(danoCategoria));
+			l.add(Textos.em(lingua, "motor.parte.causa" + da(danoCategoria), sinal(dano)));
 		if (recebido != 0)
-			l.add("recebe " + sinal(recebido) + "% de dano" + categoria(recebidoCategoria));
+			l.add(Textos.em(lingua, "motor.parte.recebe" + da(recebidoCategoria), sinal(recebido)));
 		if (duplica)
-			l.add("acerta mais 1 vez");
+			l.add(Textos.em(lingua, "motor.parte.duplica"));
 		if (recuoHp > 0)
-			l.add("perde " + pct(recuoHp) + " do Vigor ao bater");
+			l.add(Textos.em(lingua, "motor.parte.recuo", pct(recuoHp)));
 		if (curaAoAcertar > 0)
-			l.add("o próximo acerto cura " + pct(curaAoAcertar));
+			l.add(Textos.em(lingua, "motor.parte.cura_ao_acertar", pct(curaAoAcertar)));
 		if (espinhos > 0)
-			l.add("quem bate perde " + pct(espinhos) + " do Vigor");
+			l.add(Textos.em(lingua, "motor.parte.espinhos", pct(espinhos)));
 		if (curaAoApanhar > 0)
-			l.add("recupera " + pct(curaAoApanhar) + " a cada golpe recebido");
+			l.add(Textos.em(lingua, "motor.parte.cura_ao_apanhar", pct(curaAoApanhar)));
 		if (tetoDano > 0)
-			l.add("no máximo " + pct(tetoDano) + " do Vigor por golpe");
+			l.add(Textos.em(lingua, "motor.parte.teto", pct(tetoDano)));
 		if (agePrimeiro)
-			l.add("age primeiro");
+			l.add(Textos.em(lingua, "motor.parte.primeiro"));
 		if (ageDepois)
-			l.add("age por último");
+			l.add(Textos.em(lingua, "motor.parte.por_ultimo"));
 		if (custo != 0)
-			l.add("ataque " + sinal(custo) + " de fôlego");
+			l.add(Textos.em(lingua, "motor.parte.custo_ataque", sinal(custo)));
 		if (custoSuporte != 0)
-			l.add("suporte " + sinal(custoSuporte) + " de fôlego");
+			l.add(Textos.em(lingua, "motor.parte.custo_suporte", sinal(custoSuporte)));
 		if (folegoRodada > 0)
-			l.add("+" + folegoRodada + " de fôlego por rodada");
+			l.add(Textos.em(lingua, "motor.parte.folego_rodada", folegoRodada));
 		if (semFolego)
-			l.add("não recupera fôlego");
+			l.add(Textos.em(lingua, "motor.parte.sem_folego"));
 		if (imuneEstado != null)
-			l.add("imune a " + ("*".equals(imuneEstado) ? "estados negativos" : Nomes.estado(imuneEstado)));
+			l.add("*".equals(imuneEstado) ? Textos.em(lingua, "motor.parte.imune_estados")
+					: Textos.em(lingua, "motor.parte.imune_estado", Nomes.estado(lingua, imuneEstado)));
 		if (bloqueiaEstado != null)
-			l.add((devolveEstado ? "devolve" : "barra") + " o próximo estado negativo");
+			l.add(Textos.em(lingua, devolveEstado ? "motor.parte.devolve_estado" : "motor.parte.barra_estado"));
 		if (imuneReducao)
-			l.add("imune a redutores");
+			l.add(Textos.em(lingua, "motor.parte.imune_redutores"));
 		if (curaRodada > 0)
-			l.add("recupera " + pct(curaRodada) + " do Vigor por rodada" + (soSob != null ? " (" + Campo.nome(soSob) + ")" : ""));
+			l.add(soSob == null ? Textos.em(lingua, "motor.parte.cura_rodada", pct(curaRodada))
+					: Textos.em(lingua, "motor.parte.cura_rodada_sob", pct(curaRodada), Campo.nome(lingua, soSob)));
 		if (drenoRodada > 0)
-			l.add("perde " + pct(drenoRodada) + " do Vigor por rodada");
+			l.add(Textos.em(lingua, "motor.parte.dreno", pct(drenoRodada)));
 		if (semCura)
-			l.add("não recupera Vigor");
+			l.add(Textos.em(lingua, "motor.parte.sem_cura"));
 		if (travaGolpe != null)
-			l.add("não repete o último golpe");
+			l.add(Textos.em(lingua, "motor.parte.nao_repete"));
 		if (soAtaca)
-			l.add("só pode atacar");
+			l.add(Textos.em(lingua, "motor.parte.so_ataca"));
 		if (danoAtrasado > 0)
-			l.add("vai perder " + danoAtrasado + " de Vigor");
+			l.add(Textos.em(lingua, "motor.parte.vai_perder", danoAtrasado));
 		if (precisao != 0)
-			l.add("mira " + sinal(precisao) + "%");
+			l.add(Textos.em(lingua, "motor.parte.mira", sinal(precisao)));
 		if (semGuarda)
-			l.add("sem Guarda");
+			l.add(Textos.em(lingua, "motor.parte.sem_guarda"));
 		if (focoPrecisao)
-			l.add("mira certeira");
+			l.add(Textos.em(lingua, "motor.parte.mira_certeira"));
 		if (focoPressao > 0)
-			l.add("+" + focoPressao + " de pressão");
+			l.add(Textos.em(lingua, "motor.parte.pressao", focoPressao));
 		return l;
 	}
 
 	/** "2 ataques", "1 golpe", "3 rodadas" ou "até sair de campo". */
-	String duracao() {
-		return ataques > 0 ? ataques + (ataques == 1 ? " ataque" : " ataques")
-				: recebidos > 0 ? recebidos + (recebidos == 1 ? " golpe" : " golpes")
-						: suportes > 0 ? suportes + (suportes == 1 ? " suporte" : " suportes")
-								: rodadas > 0 ? rodadas + (rodadas == 1 ? " rodada" : " rodadas") : "até sair de campo";
+	String duracao(Lingua lingua) {
+		return ataques > 0 ? Textos.em(lingua, ataques == 1 ? "motor.dura.ataque" : "motor.dura.ataques", ataques)
+				: recebidos > 0 ? Textos.em(lingua, recebidos == 1 ? "motor.dura.golpe" : "motor.dura.golpes", recebidos)
+						: suportes > 0 ? Textos.em(lingua, suportes == 1 ? "motor.dura.suporte" : "motor.dura.suportes", suportes)
+								: rodadas > 0 ? porRodadas(lingua, rodadas) : Textos.em(lingua, "motor.dura.em_campo");
+	}
+
+	/** "1 rodada", "3 rodadas". */
+	static String porRodadas(Lingua lingua, int n) {
+		return Textos.em(lingua, n == 1 ? "motor.dura.rodada" : "motor.dura.rodadas", n);
 	}
 
 	/** Linha da lista de efeitos ativos: "Véu de Maré: recebe −25% de dano mágico · até sair de campo". */
-	String texto() {
-		return nome + ": " + String.join(", ", partes()) + " · " + duracao();
+	String texto(Lingua lingua) {
+		return nome + ": " + String.join(", ", partes(lingua)) + " · " + duracao(lingua);
 	}
 }

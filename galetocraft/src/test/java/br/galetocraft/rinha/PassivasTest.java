@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 
 import br.galetocraft.dados.Atributo;
 import br.galetocraft.dados.DadosGaletocraft;
+import br.galetocraft.texto.Textos.Lingua;
 
 /** Passivas de #001 a #018 na Rinha de ensaio: o que o texto promete é o que acontece. */
 class PassivasTest {
@@ -315,6 +316,6 @@ class PassivasTest {
 		c.uso("G118");
 		c.uso("gc019a017");
 		assertEquals(c.eu().atr(Atributo.VELOCIDADE) * 2, c.eu().atrEfetivo(Atributo.VELOCIDADE), 1);
-		assertNotNull(c.eu().efeitosAtivos());
+		assertNotNull(c.eu().efeitosAtivos(Lingua.PT));
 	}
 }

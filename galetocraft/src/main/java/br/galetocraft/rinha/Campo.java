@@ -8,6 +8,8 @@ import br.galetocraft.dados.Atributo;
 import br.galetocraft.dados.Campos;
 import br.galetocraft.dados.Elemento;
 import br.galetocraft.dados.Especie;
+import br.galetocraft.texto.Textos;
+import br.galetocraft.texto.Textos.Lingua;
 
 /**
  * O clima e o santuário ativos numa Rinha (no máximo um de cada, dos dois lados, e continuam depois das trocas).
@@ -133,38 +135,24 @@ final class Campo {
 		return fim;
 	}
 
-	static String nome(String id) {
+	static String nome(Lingua lingua, String id) {
 		final Campos.Def d = Campos.get().def(id);
-		return d == null ? id : d.nome();
-	}
-
-	/** "do Ensolarado", "da Chuva"... */
-	static String comDe(String id) {
-		return ("ensolarado".equals(id) || id.startsWith("santuario") ? "do " : "da ") + nome(id);
+		return d == null ? id : d.nome(lingua);
 	}
 
 	/** A frase de quando o campo começa. */
-	static String anuncio(String id) {
-		return switch (id) {
-			case "ensolarado" -> "O sol arde sobre a Rinha!";
-			case "chuva" -> "Começou a chover!";
-			case "ventania" -> "Uma ventania varre a Rinha!";
-			case "tempestade_areia" -> "Uma tempestade de areia se levanta!";
-			case "santuario_raizes" -> "Raízes antigas tomam o chão: Santuário das Raízes!";
-			case "santuario_raios" -> "O chão crepita de energia: Santuário dos Raios!";
-			default -> nome(id) + "!";
-		};
+	static String anuncio(Lingua lingua, String id) {
+		return Textos.em(lingua, "motor.campo.comeca." + id);
+	}
+
+	/** A frase de quando o mesmo campo é chamado de novo. */
+	static String renovacao(Lingua lingua, String id) {
+		return Textos.em(lingua, "motor.campo.renova." + id);
 	}
 
 	/** A frase de quando o campo acaba. */
-	static String fim(String id) {
-		return switch (id) {
-			case "ensolarado" -> "O sol forte se foi.";
-			case "chuva" -> "A chuva parou.";
-			case "ventania" -> "O vento acalmou.";
-			case "tempestade_areia" -> "A areia assentou.";
-			default -> "O " + nome(id) + " se desfez.";
-		};
+	static String fim(Lingua lingua, String id) {
+		return Textos.em(lingua, "motor.campo.acaba." + id);
 	}
 
 	/** O elemento que representa o campo na tela (ícone). */
@@ -181,24 +169,20 @@ final class Campo {
 	}
 
 	/** O que o campo faz, para a dica da tela. */
-	static String descricao(String id) {
+	static String descricao(Lingua lingua, String id) {
 		final Campos.Def d = Campos.get().def(id);
 		if (d == null)
 			return "";
-		final StringBuilder sb = new StringBuilder();
+		final List<String> l = new ArrayList<>();
 		for (Map.Entry<Elemento, Double> e : d.dano().entrySet())
-			sb.append(sb.isEmpty() ? "" : " · ").append("golpes de ").append(e.getKey().nome).append(' ')
-					.append(e.getValue() > 0 ? "+" : "").append(Math.round(e.getValue() * 100)).append('%');
+			l.add(Textos.em(lingua, "motor.campo.faz.golpes", e.getKey().nome(lingua), (e.getValue() > 0 ? "+" : "") + Math.round(e.getValue() * 100)));
 		for (Map.Entry<Elemento, Map<Atributo, Double>> e : d.defesa().entrySet())
 			for (Map.Entry<Atributo, Double> a : e.getValue().entrySet())
-				sb.append(" · galetos de ").append(e.getKey().nome).append(' ').append(a.getKey().sigla).append(" +")
-						.append(Math.round(a.getValue() * 100)).append('%');
+				l.add(Textos.em(lingua, "motor.campo.faz.defesa", e.getKey().nome(lingua), a.getKey().sigla(lingua), Math.round(a.getValue() * 100)));
 		for (Map.Entry<Elemento, Double> e : d.cura().entrySet())
-			sb.append(" · galeto de ").append(e.getKey().nome).append(" em campo recupera ")
-					.append(Math.round(e.getValue() * 100)).append("% por rodada");
+			l.add(Textos.em(lingua, "motor.campo.faz.cura", e.getKey().nome(lingua), Math.round(e.getValue() * 100)));
 		for (Map.Entry<Elemento, Integer> e : d.energia().entrySet())
-			sb.append(" · galeto de ").append(e.getKey().nome).append(" em campo ganha +").append(e.getValue())
-					.append(" de fôlego por rodada");
-		return sb.toString();
+			l.add(Textos.em(lingua, "motor.campo.faz.folego", e.getKey().nome(lingua), e.getValue()));
+		return String.join(" · ", l);
 	}
 }
