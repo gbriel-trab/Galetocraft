@@ -332,7 +332,7 @@ public final class Mestres {
 
 	private static void tentarChegar(ServerPlayer p) {
 		if (p.isSpectator() || GerenciadorRinhas.emRinha(p) || p.level().dimension() != Level.OVERWORLD
-				|| p.getRandom().nextDouble() >= Acampamento.chance(!Plumas.todas(p)))
+				|| NoiteDosSete.perto((ServerLevel) p.level(), p.position(), Cadeiras.VAI_PARA_A_RODA) || p.getRandom().nextDouble() >= Acampamento.chance(!Plumas.todas(p)))
 			return;
 		chegarPerto(p);
 	}

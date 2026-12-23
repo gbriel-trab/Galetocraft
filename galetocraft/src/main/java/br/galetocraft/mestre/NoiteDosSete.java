@@ -263,6 +263,11 @@ public final class NoiteDosSete {
 			n.lutar(p, time);
 	}
 
+	/** Só para o teste automático: a noite deste jogador acaba agora. */
+	public static void testeDesfazer(ServerPlayer p) {
+		desfazer(p.getUUID());
+	}
+
 	static Component nome(String slug) {
 		return Mestres.nome(slug);
 	}

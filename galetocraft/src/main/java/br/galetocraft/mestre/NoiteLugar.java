@@ -7,6 +7,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -100,16 +101,19 @@ public record NoiteLugar(BlockPos centro, float giro, int chaoDasCadeiras, int c
 
 	/**
 	 * Um lugar aberto diante de quem está em {@code pes}, de preferência para onde ele olha: primeiro o chão plano, depois o
-	 * que der (uma árvore atrás do palanque não atrapalha). Nulo se nada serve.
+	 * que der (uma árvore atrás do palanque não atrapalha). Nunca em cima do acampamento de um Mestre. Nulo se nada serve.
 	 */
 	public static NoiteLugar procurar(Level mundo, Vec3 pes, float olhar) {
+		final List<AABB> campos = mundo.getEntitiesOfClass(MestreEntity.class, AABB.ofSize(pes, 64, 32, 64), m -> m.campo() != null).stream()
+				.map(m -> m.campo().caixa().inflate(RAIO_RODA + 1, 4, RAIO_RODA + 1)).toList();
 		for (boolean exigente : new boolean[] { true, false })
 			for (double longe : new double[] { ATE_O_MEIO, 9, 14 })
 				for (int k : new int[] { 0, 1, -1, 2, -2, 3, -3, 4 }) {
 					final float giro = Mth.wrapDegrees(olhar + k * 45);
 					final double a = Math.toRadians(giro), x = pes.x - Math.sin(a) * longe, z = pes.z + Math.cos(a) * longe;
 					final int y = chao(mundo, x, z);
-					final NoiteLugar l = Math.abs(y - pes.y) > 4 ? null : montar(mundo, new BlockPos(Mth.floor(x), y, Mth.floor(z)), giro, exigente);
+					final NoiteLugar l = Math.abs(y - pes.y) > 4 || campos.stream().anyMatch(c -> c.contains(x, y, z)) ? null
+							: montar(mundo, new BlockPos(Mth.floor(x), y, Mth.floor(z)), giro, exigente);
 					if (l != null)
 						return l;
 				}

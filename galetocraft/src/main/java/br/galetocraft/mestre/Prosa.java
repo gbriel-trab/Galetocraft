@@ -10,7 +10,9 @@ enum Prosa {
 	/** Conversando com o ar... */
 	CONVERSA(8),
 	/** ...ou com o Mestre da cadeira do lado. */
-	RESPOSTA(4), PERDEU(3), GANHOU(3), ADEUS(3);
+	RESPOSTA(4), PERDEU(3), GANHOU(3), ADEUS(3),
+	/** Os sete se juntaram aqui perto. */
+	RODA(2);
 
 	final int quantas;
 

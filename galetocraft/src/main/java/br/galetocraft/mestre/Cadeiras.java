@@ -63,6 +63,8 @@ public final class Cadeiras {
 	private static final long DIA = 24000;
 	/** De onde ele aparece, em blocos, e quanto espera depois de outro Mestre chegar para o mesmo dono. */
 	private static final int CHEGA_DE = 9, CHEGA_DE_PERTO = 6, ENTRE_CHEGADAS = 70;
+	/** A menos disto da Noite dos sete, ele larga a cadeira e vai para a roda. */
+	static final double VAI_PARA_A_RODA = 64;
 
 	/** A visita de uma noite: em que cadeira ele sentou. Uma por noite para cada Mestre. */
 	record Visita(long noite, BlockPos onde) {
@@ -209,10 +211,12 @@ public final class Cadeiras {
 			return;
 		c.visita = null;
 		if (c.dono() == null || !noite(mundo)) {
-			c.avisou = false;
+			c.avisou = c.naRoda = false;
 			return;
 		}
 		final BlockPos onde = c.getBlockPos();
+		if (NoiteDosSete.perto(mundo, Vec3.atCenterOf(onde), VAI_PARA_A_RODA))
+			return;
 		final double raio = Mote.numeros().donoAMenosDe();
 		final String slug = ((CadeiraBlock) c.getBlockState().getBlock()).mestre;
 		if (!(mundo.getPlayerByUUID(c.dono()) instanceof ServerPlayer dono) || !dono.isAlive() || dono.isSpectator() || GerenciadorRinhas.emRinha(dono)
@@ -224,8 +228,8 @@ public final class Cadeiras {
 		// já está em outra cadeira dele esta noite
 		if (jaVeio && !aqui && (!mundo.isLoaded(v.onde()) || mundo.getBlockState(v.onde()).is(c.getBlockState().getBlock())))
 			return;
-		// ele mesmo ainda está por aqui, de saída de uma cadeira que saiu do lugar
-		if (!mundo.getEntitiesOfClass(MestreEntity.class, new AABB(onde).inflate(64), m -> m.convidado() && m.slug().equals(slug)).isEmpty())
+		// ele mesmo ainda está por aqui: de saída de uma cadeira que saiu do lugar, ou conversando no acampamento
+		if (!mundo.getEntitiesOfClass(MestreEntity.class, new AABB(onde).inflate(64), m -> m.slug().equals(slug) && (m.convidado() || m.ocupado())).isEmpty())
 			return;
 		if (AssentoEntity.em(mundo, onde) instanceof ServerPlayer sentado) {
 			if (!c.avisou)
@@ -233,11 +237,13 @@ public final class Cadeiras {
 			c.avisou = true;
 			return;
 		}
-		if (!aqui && mundo.getGameTime() - CHEGOU.getOrDefault(dono.getUUID(), -1000L) < ENTRE_CHEGADAS)
+		final boolean estava = aqui && !c.naRoda;
+		if (!estava && mundo.getGameTime() - CHEGOU.getOrDefault(dono.getUUID(), -1000L) < ENTRE_CHEGADAS)
 			return;
-		c.visita = aqui ? sentarDeNovo(mundo, c, slug) : chegar(mundo, c, slug, dono);
+		c.visita = estava ? sentarDeNovo(mundo, c, slug) : chegar(mundo, c, slug, dono);
 		if (c.visita == null)
 			return;
+		c.naRoda = false;
 		CHEGOU.put(dono.getUUID(), mundo.getGameTime());
 		final Map<String, Visita> visitas = new HashMap<>(dono.getAttachedOrElse(VISITAS, Map.of()));
 		visitas.put(slug, new Visita(noite, onde.immutable()));

@@ -199,6 +199,12 @@ final class NoiteEmCurso {
 	/** Os sete lado a lado, cada um com a sua cadeira nas costas e um lampião na mão. */
 	private void sairDoEscuro() {
 		roda = NoiteRoda.montar(mundo, lugar);
+		// quem estava numa cadeira aqui perto já se despediu e vem agora com os outros
+		for (MestreEntity m : mundo.getEntitiesOfClass(MestreEntity.class, new net.minecraft.world.phys.AABB(lugar.centro()).inflate(Cadeiras.VAI_PARA_A_RODA * 1.5),
+				m -> m.cadeira() != null && m.indoEmbora())) {
+			mundo.sendParticles(ParticleTypes.POOF, m.getX(), m.getY() + 1, m.getZ(), 12, 0.3, 0.6, 0.3, 0.02);
+			m.discard();
+		}
 		for (int i = 0; i < NoiteLugar.ORDEM.size(); i++) {
 			Vec3 de = null;
 			for (double longe = 15; longe >= 7 && de == null; longe -= 2) {

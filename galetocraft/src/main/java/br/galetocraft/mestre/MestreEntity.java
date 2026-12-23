@@ -68,7 +68,9 @@ public class MestreEntity extends PathfinderMob {
 	private static final EntityDataAccessor<Byte> ESTADO = SynchedEntityData.defineId(MestreEntity.class, EntityDataSerializers.BYTE);
 	/** O que ele está dizendo na cadeira ({@link Prosa}); vazio = calado. */
 	private static final EntityDataAccessor<String> FALA = SynchedEntityData.defineId(MestreEntity.class, EntityDataSerializers.STRING);
-	private static final int SENTADO = 1, APAGADA = 2, RECOLHIDO = 4, TOCANDO = 8, ACENANDO = 16;
+	private static final int SENTADO = 1, APAGADA = 2, RECOLHIDO = 4, TOCANDO = 8, ACENANDO = 16, FORA = 32;
+	/** Até onde ele deixa o acampamento para sentar numa cadeira ou na roda dos sete. */
+	private static final double VAI_ATE = 128;
 
 	/** Quanto dura o toque do berrante na chegada, e o adeus antes de pegar a estrada (com e sem acampamento). */
 	private static final int TICKS_BERRANTE = 90, TICKS_BERRANTE_BAIXINHO = 55, TICKS_FALA = 80, TICKS_ADEUS = 60, TICKS_ADEUS_CONVIDADO = 25;
@@ -306,13 +308,37 @@ public class MestreEntity extends PathfinderMob {
 		}
 	}
 
-	/** Tiraram a cadeira, ou amanheceu: despede-se e vai. */
+	/** Tiraram a cadeira, amanheceu ou os sete se juntaram aqui perto: despede-se e vai. */
 	private void conferirCadeira(ServerLevel mundo, boolean ocupado) {
 		final boolean temCadeira = mundo.getBlockState(cadeira).getBlock() instanceof CadeiraBlock c && c.mestre.equals(slug());
-		if (ocupado || GerenciadorRinhas.emCenaCom(this) || temCadeira && Cadeiras.noite(mundo))
+		final boolean roda = NoiteDosSete.perto(mundo, position(), Cadeiras.VAI_PARA_A_RODA);
+		if (ocupado || GerenciadorRinhas.emCenaCom(this) || temCadeira && Cadeiras.noite(mundo) && !roda)
 			return;
-		dizer(Prosa.ADEUS);
+		if (roda && mundo.getBlockEntity(cadeira) instanceof CadeiraMemoria c)
+			c.naRoda = true;
+		dizer(roda ? Prosa.RODA : Prosa.ADEUS);
 		irEmbora();
+	}
+
+	// ---------------------------------------------------------------- um lugar de cada vez
+
+	/** Está numa cadeira ou na roda dos sete: o acampamento fica aceso, mas sem ninguém. */
+	public boolean fora() {
+		return estado(FORA);
+	}
+
+	private boolean emOutroLugar(ServerLevel mundo) {
+		return !mundo.getEntitiesOfClass(MestreEntity.class, getBoundingBox().inflate(VAI_ATE), m -> m.convidado && m.slug().equals(slug())).isEmpty();
+	}
+
+	@Override
+	public boolean isInvisible() {
+		return fora() || super.isInvisible();
+	}
+
+	@Override
+	public boolean isPickable() {
+		return !fora() && super.isPickable();
 	}
 
 	@Override
@@ -396,7 +422,9 @@ public class MestreEntity extends PathfinderMob {
 			discard(); // já se despediu e ficou longe de todo mundo: não há quem o veja partir
 		if (cadeira != null && indo < 0)
 			conferirCadeira(mundo, ocupado);
-		if (convidado || indo >= 0 || ocupado)
+		if (!convidado)
+			estado(FORA, indo < 0 && !ocupado && emOutroLugar(mundo));
+		if (convidado || indo >= 0 || ocupado || fora())
 			return;
 		final long agora = mundo.getGameTime();
 		if (chegada < 0) {

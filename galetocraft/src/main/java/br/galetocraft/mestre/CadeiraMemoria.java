@@ -17,6 +17,8 @@ public class CadeiraMemoria extends BlockEntity {
 	MestreEntity visita;
 	/** Quem está sentado já foi avisado de que o Mestre quer a cadeira. */
 	boolean avisou;
+	/** Ele se levantou para ir à Noite dos sete: se ainda for noite, volta andando. */
+	boolean naRoda;
 
 	public CadeiraMemoria(BlockPos onde, BlockState estado) {
 		super(CadeiraBlock.MEMORIA, onde, estado);
