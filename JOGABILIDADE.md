@@ -106,7 +106,7 @@ O guia completo, com regras, passivas e os 278 golpes, está em [COMBATE.md](COM
 
 ## Ideias aprovadas no jogo (23/12)
 
-O dono aprovou 28 ideias do estudo de comentários de jogadores, uma delas com mudança. O [ESTUDO.md](estudos/feedback_jogadores/ESTUDO.md) conta como cada uma ficou; aqui está onde cada uma mora, para ajustar depois. Duas não estão na tabela: o Vigor do Renacocó, que se muda em `ferramentas/revisao_combate.py`, e a licença, em `galetocraft/LICENSE`.
+O dono aprovou 28 ideias da primeira lista do estudo de comentários de jogadores e 14 da gaveta, três delas com mudança. O [ESTUDO.md](estudos/feedback_jogadores/ESTUDO.md) conta como cada uma ficou; aqui está onde cada uma mora, para ajustar depois. Três não estão na tabela: o Vigor do Renacocó, que se muda em `ferramentas/revisao_combate.py`; a licença, em `galetocraft/LICENSE`; e o Aviso na porta, no começo do `README.md`, na descrição do `fabric.mod.json` e em `PAGINA_DO_MOD.md`.
 
 - **Números:** os arquivos `.json` da tabela ficam em `galetocraft/src/main/resources/galetocraft_dados/` e podem ser mudados à mão. Os outros dessa pasta (golpes, espécies, captura e mais alguns) são refeitos por programa: o que você mudar neles se perde quando ele rodar de novo.
 - **Textos:** ficam em `ferramentas/idiomas/`, português e inglês na mesma linha.
@@ -174,7 +174,7 @@ Em mundos antigos, os bichos somem ao carregar. Os que tinham nome ou dono ficam
 - **Mestres:** faltam as estruturas (Altar de Cinzas etc.) e a arte aprovada: cada um já tem aparência própria, mas provisória. A frequência se muda em `acampamento.json`.
 - **Fase 6:** reprodução e ninhos, Herança de Bico, itens segurados e Rinha entre jogadores.
 - **Espécies:** as 24 estão no jogo; ver acima o que ainda é provisório nas #019 a #024.
-- **Ideias na gaveta (23/12):** 14 ideias que o dono quer ver desenvolvidas viraram cartões completos em `estudos/feedback_jogadores/ESTUDO.md`. Nenhuma entra antes da aprovação do dono.
+- **Aprovadas que esperam os ninhos:** Puxou a quem? (o filhote herda um atributo que você escolhe) e Padrinho de pintinho (ele nasce sabendo um golpe do padrinho). Os cartões estão em `estudos/feedback_jogadores/ESTUDO.md`.
 
 ## Escolhas provisórias da Fase 1 (o banco não fecha estes pontos)
 

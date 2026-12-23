@@ -246,7 +246,7 @@ public final class FilaDeCantos {
 	private static boolean serve(GaloEntity g) {
 		final Papel papel = g.papel();
 		return g.isAlive() && !g.isRemoved() && (papel == Papel.MATO || papel == Papel.REDUTO || papel == Papel.RIVAL || papel == Papel.MORADOR)
-				&& !g.emRinha() && !g.isDesmaiado() && !g.isLevantando() && g.getTarget() == null
+				&& !g.emRinha() && !g.isDesmaiado() && !g.isLevantando() && !g.isAssustado()
 				&& (g.chegou() || !CantoRaro.tem(g.especie())); // o raro que está chegando já toca a melodia dele
 	}
 

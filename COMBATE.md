@@ -60,6 +60,8 @@ Este é o documento em vigor sobre a Rinha: regras, números, golpes e passivas.
 | Santuário das Raízes | Planta +25% | — | galetos de Planta recuperam 5% do Vigor por rodada |
 | Santuário dos Raios | Elétrico +25% | — | galetos Elétricos ganham +10 de fôlego por rodada |
 
+**Chuva do céu.** Se está chovendo em cima da roda, a Rinha já começa com Chuva, pelas mesmas 5 rodadas. Debaixo de telhado, na neve, no deserto e na primeira Rinha do jogador, não. A luta nunca muda o tempo do mundo.
+
 ## A mania de cada elemento
 
 - **Fogo:** queima e se arrisca.
@@ -172,11 +174,11 @@ O motor da luta é sempre o mesmo. Muda quem vem, como ele joga e o que a vitór
 | Rinha | Quem vem | O que muda | O que paga |
 |---|---|---|---|
 | Estreia do inicial | 1 Caipira sem vantagem de elemento, com 85% do Vigor | a tela ensina uma coisa por vez; com metade do Vigor ou menos, a Pena pega com certeza | XP e Têmpera |
-| Treino com Mestre | o trio dele | ele mostra o golpe que você escolheu | XP, Têmpera e o golpe; na primeira vitória, a pluma dele |
+| Treino com Mestre | o trio dele, no nível do mais forte do seu Bando | ele mostra o golpe que você escolheu | XP, Têmpera e o golpe; na primeira vitória, a pluma dele |
 | Galista de passagem | 2 galetos, na média de nível dos 3 primeiros do seu Bando | — | XP, Têmpera e um segredo |
-| Mestre na cadeira | o trio dele, no maior nível que você tem | um dos dois motes da noite, ou nenhum | XP e Têmpera na primeira vitória da noite contra ele |
+| Mestre na cadeira | o trio dele, no nível do mais forte do seu Bando | um dos dois motes da noite, ou nenhum | XP e Têmpera na primeira vitória da noite contra ele |
 | Noite dos sete | 3 dos 7 Mestres, sorteados, um depois do outro | todos no nível 50, dos dois lados, com cópias | a festa e o cordel com o seu nome |
-| Escada do galinheiro | um trio sorteado, no seu nível | a cada trecho o jogo escolhe galetos mais raros e joga melhor | a cor da fita e o recorde |
+| Escada do galinheiro | um trio sorteado, no nível do seu Bando: metade a média dos três primeiros, metade o mais forte deles | a cada trecho o jogo escolhe galetos mais raros e joga melhor | a cor da fita e o recorde |
 | Espantalho | a cópia do trio do dono | joga como um Mestre, mesmo com o dono fora | XP e Têmpera na primeira vitória do dia, em cada espantalho |
 
 **Os dez motes** (cada Mestre oferece dois por noite, iguais para todos; em cinco noites ele passa por todos):

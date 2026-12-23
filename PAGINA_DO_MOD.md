@@ -15,8 +15,9 @@ Vinte e quatro galos-monstro para capturar, treinar e levar para a Rinha, com je
 - **24 galetos**, cada um com modelo, voz, golpes e lugar onde vive. Alguns só aparecem de noite, outros só com chuva.
 - **Rinha por turnos**, três contra três: fôlego, elementos, clima, troca na hora certa e uma Torcida que empurra quem luta bem.
 - **Sete Mestres** que acampam perto de você. Cada um ensina golpes, e quem vence os sete pode chamar todos para uma noite só.
-- **O terreiro é seu:** poleiro para os galetos morarem, escada de desafios, espantalho que guarda a luta de um amigo, estandarte com a sua cara.
-- **O Galetário**, um livro que se completa conforme você encontra as espécies.
+- **O terreiro é seu:** um poleiro onde os galetos moram, deixam um presente por dia e dançam quando toca um disco; escada de desafios; espantalho que guarda a luta de um amigo; galo de ferro que aponta para o próximo Mestre; e um estandarte com o seu nome e o seu desenho.
+- **O Galetário**, um livro que se completa conforme você encontra as espécies. Cada turma completa vira um quadro para a parede, e a cartela do terreiro traz tarefas curtas que dão XP.
+- **Um em cada cem** galetos do mato tem pena dourada e deixa um rastro por onde passa.
 - Os pequenos vão debaixo do braço. Os grandes viram montaria.
 
 ### Leia antes de instalar
@@ -41,8 +42,9 @@ Twenty-four monster roosters to capture, train and take to the Rinha, straight f
 - **24 galetos**, each with its own model, voice, moves and home. Some come out only at night, others only in the rain.
 - **Turn-based Rinha**, three on three: breath, elements, weather, well-timed switches, and a Crowd that backs whoever puts on a good show.
 - **Seven Masters** who set up camp near you. Each one teaches moves, and once you beat all seven you can invite them over for one big night.
-- **The yard is yours:** a perch for your galetos to live on, a ladder of challenges, a scarecrow that keeps a friend's battle waiting, a banner in your own style.
-- **The Galetário**, a book that fills up as you discover each species.
+- **The yard is yours:** a perch where your galetos live, leave you a gift every day and dance when a record plays; a ladder of challenges; a scarecrow that keeps a friend's battle waiting; an iron rooster that points toward your next Master; and a banner with your own name and design.
+- **The Galetário**, a book that fills up as you discover each species. Complete a group and you get a painting for your wall, and the yard card has quick tasks that give XP.
+- **One in a hundred** wild galetos has golden feathers and leaves a trail wherever it walks.
 - Little ones ride under your arm. Big ones you can ride.
 
 ### Read before installing
