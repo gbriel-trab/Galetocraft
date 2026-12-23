@@ -120,7 +120,7 @@ public class TelaTroca extends TelaBase {
 				g.drawString(font, nv, cx + CELULA - 2 - font.width(nv), cy + CELULA - 9, Terreiro.TEXTO, true);
 				areas.add(new Area("meu" + (fila * COLUNAS + i), cx, cy, CELULA, CELULA, () -> oferecer(este ? null : q.id())));
 			}
-			Galinheiro.pena(g, q, cx + 1, cy + CELULA - Galinheiro.PENA - 1);
+			Galinheiro.pena(g, q, cx + 1, cy + 1);
 			if (sobre) {
 				dica.addAll(Galinheiro.dicaComPena(font, q));
 				if (!pode)
