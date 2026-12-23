@@ -446,7 +446,7 @@ public final class Mestres {
 		return e;
 	}
 
-	private static boolean combina(Holder<Biome> bioma, List<String> biomas) {
+	public static boolean combina(Holder<Biome> bioma, List<String> biomas) {
 		for (String b : biomas)
 			if (b.startsWith("#") ? bioma.is(TagKey.create(Registries.BIOME, Identifier.parse(b.substring(1))))
 					: bioma.is(ResourceKey.create(Registries.BIOME, Identifier.parse(b))))

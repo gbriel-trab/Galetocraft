@@ -119,6 +119,7 @@ O dono aprovou 28 ideias da primeira lista do estudo de comentários de jogadore
 | Visitas dos galetos | `spawn/Visitas`, `spawn/Encontros` | `habitats.json`; regra `galetocraft:visitas_por_jogador` | Visitas |
 | Canto do galeto raro | `mundo/CantoRaro`, `mundo/PenaDourada` | melodias no próprio `CantoRaro` | Canto |
 | Galeto de pena dourada | `mundo/PenaDourada`; a marca em `galo/Individuo`, sorteada em `GaloEntity.finalizeSpawn` | `pena_dourada.json` (um em cada 100, o passo entre as penas), `idiomas/pena_dourada.json`; desenhos em `ferramentas/gerar_pena_dourada.py` | PenaDourada |
+| Galo do telhado | `mundo/GaloDoTelhado*`, `mundo/BuscaDeLugares`, `mundo/GiroDoGalo`; desenho em `ferramentas/arte_blocos.py` | `galo_do_telhado.json`, `idiomas/galo_do_telhado.json` | GaloDoTelhado; com `GALETO_MUNDO=normal`, GaloNoMundo |
 | Vozes | `entidade/Vozes` | `idiomas/base.json` (tela de sons) | Canto |
 | Só galetos no mundo | `mundo/SemBichos`, pacote de dados `so_galetos` | — | SemBichos |
 | Sacode a poeira | `rinha/CenaFinal`; clipe de levantar em `<id>_vida.animation.json` | — | CenaFinal, Levantar |

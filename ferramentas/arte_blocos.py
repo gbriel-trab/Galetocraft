@@ -1,4 +1,4 @@
-"""Desenho dos blocos do terreiro: poleiro, sete cadeiras de macarrão, escada do galinheiro e espantalho.
+"""Desenho dos blocos do terreiro: poleiro, sete cadeiras de macarrão, escada do galinheiro, espantalho e galo do telhado.
 
 Tudo o que se vê desses blocos sai daqui: texturas, modelos, blockstates, modelos de item e ícones. O dono aprovou
 estes desenhos em 23/12/2026. Para mudar uma cor, mexa em CORES, rode o script e abra o jogo de novo.
@@ -1342,6 +1342,189 @@ ccb.
     m.placa(no_chapeu(4.9, 5, -1), 4, 9, pena.espelho(), vezes(gc, vezes(giro(0, 40), vezes(giro(14), giro(0, 0, -16)))))
 
 
+# ------------------------------------------------------------------ galo do telhado
+CORES.update({
+    "ferro": ("1D1B1E", "302D31", "454247", "5E5A5E", "7E797A", "A59E99", "CDC5BA"),
+    "cobre": ("6B2F1B", "95462A", "BD6540", "DB8A5F", "F0B48A"),
+})
+CHAPA = {**{str(k): ("ferro", k) for k in range(7)}, "r": ("vermelho", 2), "v": ("vermelho", 3), "d": ("vermelho", 1), "e": ("milho", 2), "g": ("milho", 1), "G": ("milho", 0),
+         "a": ("cobre", 1), "b": ("cobre", 2), "c": ("cobre", 3), "C": ("cobre", 4)}
+# o galo de perfil, com o bico para a frente do bloco (o lado para onde ele aponta). Uma letra = um pixel da chapa.
+GALO_DE_CHAPA = """
+...v.v.v............
+...rvrvr....2333....
+...rrrrr...345cc32..
+...23442..345bbbc32.
+.g245542..35b332bb32
+ee250442.23b32232b32
+.g244442.24b322.23b2
+..rr4442.244b2...232
+..rv24442244432..22.
+..dr24456655432.....
+...d244566555242....
+....24425552442.....
+....2344222442......
+.....23444432.......
+.......2332.........
+........g.g.........
+.......gg.gg........
+"""
+
+
+def chapa(m, desenho, x, y, z, grossa=1.0, legenda=CHAPA):
+    """Desenho recortado em chapa de ferro, de pé no plano do rumo: a coluna 0 fica em z e a fileira de baixo em y.
+
+    Cada retângulo de pixels vira uma caixa fina: assim a chapa tem grossura e some a emenda entre os dois lados.
+    """
+    linhas = desenho.strip("\n").split("\n")
+    larg, alt = len(linhas[0]), len(linhas)
+    assert all(len(l) == larg for l in linhas), [len(l) for l in linhas]
+    t = Tela(larg, alt).mapa(0, 0, desenho, legenda)
+    cheio, livres = set(t.pontos), set(t.pontos)
+    while livres:
+        c, l = min(livres, key=lambda p: (p[1], p[0]))
+        w = h = 1
+        while (c + w, l) in livres:
+            w += 1
+        while all((c + k, l + h) in livres for k in range(w)):
+            h += 1
+        livres -= {(c + i, l + j) for i in range(w) for j in range(h)}
+        f = {"west": t.recorte(c, l, w, h), "east": (t.recorte(c, l, w, h), "h")}
+        # a beirada: o mesmo metal, um tom mais fundo, só onde a chapa acaba
+        for lado, fora, borda in (("up", [(c + i, l - 1) for i in range(w)], [(c + i, l) for i in range(w)]), ("down", [(c + i, l + h) for i in range(w)], [(c + i, l + h - 1) for i in range(w)]),
+                                  ("north", [(c - 1, l + j) for j in range(h)], [(c, l + j) for j in range(h)]), ("south", [(c + w, l + j) for j in range(h)], [(c + w - 1, l + j) for j in range(h)])):
+            if any(p not in cheio for p in fora):
+                deitado = lado in ("up", "down")
+                b = Tela(1, len(borda))
+                for k, p in enumerate(borda):
+                    pal, tom = t.pontos[p]
+                    b.p(0, k, pal, tom + (1 if lado == "up" else -1))
+                f[lado] = b
+        m.caixa((x - grossa / 2, y + alt - l - h, z + c), (x + grossa / 2, y + alt - l, z + c + w), f)
+
+
+def ferro(larg, alt, base=3, em_pe=True):
+    """Barra de ferro batido: a quina clara de um lado, a sombra do outro."""
+    t = Tela(larg, alt).liso("ferro", base)
+    if em_pe:
+        t.coluna(0, 1).coluna(larg - 1, -1)
+    else:
+        t.linha(0, 1).linha(alt - 1, -1)
+    return t
+
+
+def barra(m, de, ate, base=3, cor="ferro"):
+    """Peça lisa de metal, clara em cima e escura embaixo."""
+    lx, ly, lz = (math.ceil(b - a) for a, b in zip(de, ate))
+    f = {"north": (lx, ly, 0), "south": (lx, ly, -1), "west": (lz, ly, 0), "east": (lz, ly, -1), "up": (lx, lz, 2), "down": (lx, lz, -2)}
+    m.caixa(de, ate, {l: Tela(w, h).liso(cor, base + s) for l, (w, h, s) in f.items()})
+
+
+def pe_do_galo(m, apoio):
+    """A parte parada: a sapata presa no telhado, a haste e a rosa dos ventos.
+
+    apoio: cheio = em cima do bloco; baixo = em cima da laje de meio bloco, tudo 8 pixels mais fundo; degrau = na quina da
+    escada, com uma sapata no degrau de cima e a haste descendo até outra no de baixo.
+    """
+    chao = -8 if apoio == "baixo" else 0
+    for y in (0, -8) if apoio == "degrau" else (chao,):
+        barra(m, (5, y, 5), (11, y + 1, 11), 2)
+        barra(m, (6, y + 1, 6), (10, y + 2, 10), 3)
+        for x in (5.4, 9.6):  # os quatro cravos
+            for z in (5.4, 9.6):
+                barra(m, (x, y + 1, z), (x + 1, y + 1.4, z + 1), 4)
+    for a, b in ((-6, 0), (2, 13)) if apoio == "degrau" else ((chao + 2, chao + 13),):
+        m.caixa((7, a, 7), (9, b, 9), {l: ferro(2, b - a) for l in ("north", "south", "west", "east")})
+    # rosa dos ventos: quatro braços; o do norte tem a ponta vermelha, como agulha de bússola
+    y = chao + 8
+    barra(m, (6.5, y - .5, 6.5), (9.5, y + 1.5, 9.5), 2, "cobre")
+    for x0, z0, x1, z1 in ((7.5, 2, 8.5, 6.5), (7.5, 9.5, 8.5, 14), (2, 7.5, 6.5, 8.5), (9.5, 7.5, 14, 8.5)):
+        barra(m, (x0, y, z0), (x1, y + 1, z1), 3)
+    # as pontas: uma lança curta para cada lado
+    for x, z in ((0, -1), (0, 1), (-1, 0), (1, 0)):
+        cor, tom = ("vermelho", 2) if z < 0 else ("ferro", 4)
+        for longe, meia in ((6, 1.5), (7, 1), (8, .5)):
+            cx, cz = 8 + x * longe, 8 + z * longe
+            barra(m, tuple(c - (.5 if d else h) for c, d, h in ((cx, x, meia), (y + .5, 0, meia), (cz, z, meia))),
+                  tuple(c + (.5 if d else h) for c, d, h in ((cx, x, meia), (y + .5, 0, meia), (cz, z, meia))), tom, cor)
+
+
+SETA_PONTA = """
+....23.
+..2344.
+2345554
+..2344.
+....23.
+"""
+SETA_RABO = """
+..35.35.35
+.35.35.35.
+4444444444
+.24.24.24.
+..24.24.24
+"""
+
+
+def galo_que_gira(m):
+    """A parte que gira: a bola de cobre, a seta e o galo em cima dela."""
+    barra(m, (6.5, 12, 6.5), (9.5, 15, 9.5), 2, "cobre")
+    barra(m, (7.5, 13, 3.5), (8.5, 14, 6.5), 3)
+    barra(m, (7.5, 13, 9.5), (8.5, 14, 11.5), 3)
+    chapa(m, SETA_PONTA, 8, 11, -3.5)
+    chapa(m, SETA_RABO, 8, 11, 11.5)
+    chapa(m, GALO_DE_CHAPA, 8, 15, -1.5)
+
+
+ICONE_GALO = """
+...v.v....222...
+...rvr...24bc2..
+..24442.24b22b2.
+ee25042.2b2.2b2.
+.e2444222b2..22.
+..r24454442.....
+..d245665442....
+...24455542.....
+....222222......
+.....g..g.......
+..2...bc...2.2..
+.23333cC33332.2.
+..2...bb...2.2..
+......32........
+......32........
+....233332......
+"""
+
+
+def galo_do_telhado():
+    nome = "galo_do_telhado"
+    macico, recorte = Folha(nome, 64, ("ferro", 3)), Folha(nome + "_recorte", 16)
+    modelos = {}
+    for apoio in ("cheio", "baixo", "degrau"):
+        modelos[f"{nome}_{apoio}"] = m = Modelo(macico, recorte, f"galetocraft:block/{nome}")
+        pe_do_galo(m, apoio)
+    modelos[f"{nome}_gira"] = m = Modelo(macico, recorte, f"galetocraft:block/{nome}")
+    galo_que_gira(m)
+    for n, m in modelos.items():
+        gravar_json(m.json(), ATIVOS / f"models/block/{n}.json")
+    gravar_json({"textures": {"particle": f"galetocraft:block/{nome}"}, "elements": []}, ATIVOS / f"models/block/{nome}_vazio.json")
+    # a rosa dos ventos não vira com quem põe: o norte dela é o norte do mundo
+    gravar_json({"variants": {**{f"half=lower,apoio={a}": {"model": f"galetocraft:block/{nome}_{a}"} for a in ("cheio", "baixo", "degrau")},
+                              "half=upper": {"model": f"galetocraft:block/{nome}_vazio"}}}, ATIVOS / f"blockstates/{nome}.json")
+    # na mão e no chão, o cata-vento inteiro; no inventário, um desenho plano
+    m = Modelo(macico, recorte, f"galetocraft:block/{nome}")
+    pe_do_galo(m, "cheio")
+    galo_que_gira(m)
+    gravar_json({"parent": "minecraft:block/block", "display": GALO_NA_MAO, **m.json()}, ATIVOS / f"models/item/{nome}_na_mao.json")
+    gravar(macico.im, ATIVOS / f"textures/block/{nome}.png")
+    gravar_icone(nome, ICONE_GALO, CHAPA)
+    gravar_json({"model": {"type": "minecraft:select", "property": "minecraft:display_context", "cases": [{"when": ["gui", "fixed"], "model": {"type": "minecraft:model", "model": f"galetocraft:item/{nome}"}}],
+                           "fallback": {"type": "minecraft:model", "model": f"galetocraft:item/{nome}_na_mao"}}}, ATIVOS / f"items/{nome}.json")
+
+
+GALO_NA_MAO = {"firstperson_righthand": {"rotation": [0, 65, 0], "translation": [0, -1, 0], "scale": [.36, .36, .36]}, "firstperson_lefthand": {"rotation": [0, 65, 0], "translation": [0, -1, 0], "scale": [.36, .36, .36]},
+               "thirdperson_righthand": {"rotation": [75, 0, 0], "translation": [0, 1, 0], "scale": [.34, .34, .34]}, "ground": {"translation": [0, 1, 0], "scale": [.3, .3, .3]}}
+
+
 # ------------------------------------------------------------------ ícones dos blocos altos (16 x 16, à mão)
 LETRAS = {str(k): ("madeira", k) for k in range(8)}
 LETRAS.update({"o": ("palha", 1), "q": ("palha", 2), "p": ("palha", 3), "P": ("palha", 4), "l": ("palha", 5),
@@ -1412,6 +1595,7 @@ def main():
     cadeiras()
     escada()
     espantalho()
+    galo_do_telhado()
     print("blocos do terreiro desenhados")
 
 

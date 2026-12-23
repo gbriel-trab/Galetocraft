@@ -69,6 +69,7 @@ public class GaletocraftMod implements ModInitializer {
 		br.galetocraft.mundo.Dia.registrar();
 		PenaDourada.registrar();
 		CantoRaro.registrar();
+		br.galetocraft.mundo.GaloDoTelhado.registrar();
 		Visitas.registrar();
 		Encontros.registrar();
 

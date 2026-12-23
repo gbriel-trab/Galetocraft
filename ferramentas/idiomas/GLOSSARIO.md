@@ -51,6 +51,7 @@ Vale para todos os textos de `ferramentas/idiomas/`. O português manda; o ingl�
 | estandarte do terreiro; pano; desenho; nome do terreiro | yard banner; cloth; design; yard name |
 | poleiro / escada do galinheiro / espantalho / cadeira de macarrão | perch / henhouse ladder / scarecrow / string chair |
 | balaio (o cesto ao pé do poleiro); presente | basket; gift |
+| galo do telhado | weathercock |
 | reduto | home ground |
 | soltar (de volta ao mato) | release |
 | arquibancada; feno | stands; hay |
