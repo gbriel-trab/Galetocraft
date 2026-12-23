@@ -1,6 +1,7 @@
 package br.galetocraft.casa;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -66,6 +67,22 @@ final class PoleiroVida {
 	/** Do poleiro ao meio da roda da disputa. */
 	private static final double AO_PALCO = 2.4;
 
+	/**
+	 * Quanto espaço se guarda dos outros (vezes a soma das duas larguras) e das varas de baixo, e o passo da procura.
+	 * De pé é de passagem; deitado é a noite inteira, com asa e rabo passando do corpo: com menos, um dorme dentro do outro.
+	 */
+	private enum Folga {
+		DE_PE(0.62, 0.6, 0.6), DEITADO(0.95, 0.8, 0.4);
+
+		final double entreDois, dasVaras, passo;
+
+		Folga(double entreDois, double dasVaras, double passo) {
+			this.entreDois = entreDois;
+			this.dasVaras = dasVaras;
+			this.passo = passo;
+		}
+	}
+
 	private final PoleiroMemoria casa;
 	private final Map<UUID, Morador> moradores = new LinkedHashMap<>();
 	/** O meio de cada arena perto daqui, pelo jogador que está nela. */
@@ -92,6 +109,8 @@ final class PoleiroVida {
 		int vara = -1;
 		/** Quando fecha os olhos (0 = não vai dormir agora). */
 		long dorme;
+		/** Vai ganhar outro lugar agora: onde ele está não atrapalha quem escolhe antes. */
+		boolean deSaida;
 
 		Morador(UUID id) {
 			this.id = id;
@@ -232,9 +251,9 @@ final class PoleiroVida {
 		}
 		if (jaDormem && arenas.isEmpty()) {
 			escolherVaras(mundo);
-			for (Morador m : moradores.values())
-				if (m.corpo != null)
-					acomodar(mundo, m);
+			final List<Morador> chao = noChao();
+			naVara().forEach(m -> acomodar(mundo, m));
+			chao.forEach(m -> acomodar(mundo, m));
 			cena(Cena.DORMINDO, mundo.getGameTime());
 		}
 	}
@@ -372,28 +391,40 @@ final class PoleiroVida {
 				vai = m.corpo.position();
 			ir(m, vai, roda.size() == 1 ? giroPara(vai, centro()) : giroPara(vai, meio), agora);
 		}
-		for (Morador m : moradores.values())
-			if (m.corpo != null && !roda.contains(m))
-				encostar(mundo, m);
+		noChao().forEach(m -> encostar(mundo, m));
 		cena(Cena.CHAMANDO, agora);
+	}
+
+	/** Quem fica no chão hoje, já de saída de onde está. Do maior para o menor: os pequenos cabem entre os grandes. */
+	private List<Morador> noChao() {
+		final List<Morador> l = moradores.values().stream().filter(m -> m.corpo != null && varaDe(m) < 0)
+				.sorted(Comparator.comparingDouble((Morador m) -> m.corpo.getBbWidth()).reversed()).toList();
+		l.forEach(m -> m.deSaida = true);
+		return l;
 	}
 
 	/** Um lugar no chão, encostado no poleiro, para passar a noite. É aqui que os ninhos vão entrar um dia. */
 	private void encostar(ServerLevel mundo, Morador m) {
 		final Vec3 onde = lugarParaDormir(mundo, m);
 		final long agora = mundo.getGameTime();
-		ir(m, onde, giroDaFrente() + mundo.getRandom().nextInt(60) - 30, agora);
+		ir(m, onde, giroDeDormir(mundo, onde), agora);
 		m.dorme = agora + 200 + mundo.getRandom().nextInt(200);
 	}
 
 	private Vec3 lugarParaDormir(ServerLevel mundo, Morador m) {
-		// atrás e dos lados, porque a frente é da disputa; com folga, que asa e rabo passam do corpo. Só sem lugar é que serve qualquer um
+		m.deSaida = false;
+		// atrás e dos lados, porque a frente é da disputa. Só sem lugar é que serve qualquer um
 		final double w = m.corpo.getBbWidth();
 		Vec3 onde = null;
-		for (int rumos : new int[] { 5, 9, 12 })
+		for (int rumos : new int[] { 7, 9, 12 })
 			if (onde == null)
-				onde = lugarNoChao(mundo, centro(), 1 + w * 0.75, 7, w * (rumos == 12 ? 1 : 1.35), m.corpo.getBbHeight(), (int) giroDaFrente() + 180, rumos, m);
+				onde = lugarNoChao(mundo, centro(), 1.1 + w * 0.8, 7, w, m.corpo.getBbHeight(), (int) giroDaFrente() + 180, rumos, m, Folga.DEITADO);
 		return onde == null ? m.corpo.position() : onde;
+	}
+
+	/** Dormem em roda, de cara para o poleiro: o rabo fica para fora, onde há espaço. */
+	private float giroDeDormir(ServerLevel mundo, Vec3 onde) {
+		return giroPara(onde, centro()) + mundo.getRandom().nextInt(41) - 20;
 	}
 
 	/** Dois ou três frente a frente: um de cada vez estufa o peito, depois todos juntos, e o vencedor mais uma vez. */
@@ -487,7 +518,7 @@ final class PoleiroVida {
 	private void acomodar(ServerLevel mundo, Morador m) {
 		m.vara = varaDe(m);
 		m.alvo = m.vara >= 0 ? pouso(m.vara) : lugarParaDormir(mundo, m);
-		m.giro = giroDaFrente() + (m.vara >= 0 ? 0 : mundo.getRandom().nextInt(60) - 30);
+		m.giro = m.vara >= 0 ? giroDaFrente() : giroDeDormir(mundo, m.alvo);
 		m.passo = m.vara >= 0 ? Passo.POUSADO : Passo.ESPERANDO;
 		m.corpo.guiar(true);
 		m.corpo.snapTo(m.alvo.x, m.alvo.y, m.alvo.z, m.giro, 0);
@@ -742,33 +773,34 @@ final class PoleiroVida {
 	 * @param grau por onde começar a procurar, em graus de giro
 	 * @param rumos quantos rumos tentar, abrindo de 30 em 30 graus para os dois lados (12 = a volta inteira)
 	 */
-	private @Nullable Vec3 lugarNoChao(ServerLevel mundo, Vec3 emVolta, double de, double ate, double largura, double altura, int grau, int rumos, Morador para) {
-		for (double r = de; r <= ate; r += 0.6)
+	private @Nullable Vec3 lugarNoChao(ServerLevel mundo, Vec3 emVolta, double de, double ate, double largura, double altura, int grau, int rumos, Morador para,
+			Folga folga) {
+		for (double r = de; r <= ate; r += folga.passo)
 			for (int i = 0; i < rumos; i++) {
 				// 0, +30, −30, +60, −60...
 				final double g = Math.toRadians(grau + 90 + (i % 2 == 0 ? -15 * i : 15 * (i + 1)));
 				final Vec3 p = chao(mundo, emVolta.add(Math.cos(g) * r, 0, Math.sin(g) * r), largura, altura);
-				if (p != null && !naArena(p) && !tomado(p, largura, para) && aVista(mundo, p))
+				if (p != null && !naArena(p) && !tomado(p, largura, para, folga) && aVista(mundo, p))
 					return p;
 			}
 		return null;
 	}
 
 	private @Nullable Vec3 lugarNoChao(ServerLevel mundo, Vec3 emVolta, double de, double ate, double largura, double altura, int grau, Morador para) {
-		return lugarNoChao(mundo, emVolta, de, ate, largura, altura, grau, 12, para);
+		return lugarNoChao(mundo, emVolta, de, ate, largura, altura, grau, 12, para, Folga.DE_PE);
 	}
 
 	/** Perto demais de outro morador, do lugar para onde ele vai ou das varas. */
-	private boolean tomado(Vec3 p, double largura, Morador para) {
+	private boolean tomado(Vec3 p, double largura, Morador para, Folga folga) {
 		for (Morador m : moradores.values()) {
-			if (m == para || m.corpo == null || m.vara >= 0)
+			if (m == para || m.corpo == null || m.vara >= 0 || m.deSaida)
 				continue;
 			final Vec3 dele = m.passo == Passo.INDO || m.passo == Passo.ESPERANDO ? m.alvo : m.corpo.position();
-			if (dele.subtract(p).horizontalDistance() < (largura + m.corpo.getBbWidth()) * 0.62)
+			if (dele.subtract(p).horizontalDistance() < (largura + m.corpo.getBbWidth()) * folga.entreDois)
 				return true;
 		}
 		for (int v = 0; v < PoleiroRegras.VARAS - 1; v++)
-			if (pouso(v).subtract(p).horizontalDistance() < largura / 2 + 0.6)
+			if (pouso(v).subtract(p).horizontalDistance() < largura / 2 + folga.dasVaras)
 				return true;
 		return false;
 	}

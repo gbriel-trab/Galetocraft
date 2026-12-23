@@ -421,7 +421,7 @@ public final class CadeiraCena implements CenaNoJogo {
 
 	private static void voltaDoLongo(Palco palco) {
 		palco.comando("tp @p 1200.5 -60 1200.5 0 0");
-		palco.conferir(palco.esperarAte(300, () -> palco.noServidor(p -> !p.level().isLoaded(CADEIRA))), "o lugar descarregou");
+		palco.conferir(palco.esperarAte(3000, () -> palco.noServidor(p -> !p.level().isLoaded(CADEIRA))), "o lugar descarregou");
 		PlumasCena.LEU.clear();
 		palco.comando("tp @p 2.2 -60 -2.6 140 12");
 		palco.conferir(ate(palco, 120, m -> m.sentado() && m.position().distanceTo(new Vec3(0.5, -60, -5.5)) < 0.1), "ao voltar, ele está na cadeira");

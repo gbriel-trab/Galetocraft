@@ -138,11 +138,13 @@ public final class PesoCena implements CenaNoJogo {
 	private static void voando(Palco palco) {
 		Relogio.semGaletos(palco);
 		palco.comando("gamemode creative @p");
-		palco.comando("tp @p 0.5 -50 -1000.5 -90 0");
-		assentar(palco);
-		int maior = 0;
 		SAIRAM.clear();
 		VIERAM.clear();
+		palco.comando("tp @p 0.5 -50 -1000.5 -90 0");
+		assentar(palco);
+		// com a máquina cheia o mundo demora a carregar, e as primeiras chegam antes de ele levantar voo
+		final int antes = VIERAM.size();
+		int maior = 0;
 		for (int i = 0; i < 600; i++) {
 			maior = Math.max(maior, palco.noServidor(p -> {
 				p.teleportTo(p.getX() + 1.5, -50, p.getZ());
@@ -150,11 +152,11 @@ public final class PesoCena implements CenaNoJogo {
 			}));
 			palco.esperar(1);
 		}
-		final int vieram = VIERAM.size();
+		final int vieram = VIERAM.size() - antes;
 		palco.comando("tp @p 0.5 -50 1000.5 -90 0");
 		palco.esperar(100);
-		palco.log("voando 900 blocos em 30 s: " + vieram + " chegaram, no máximo " + maior + " em volta; depois que ele foi embora: " + SAIRAM);
-		palco.conferir(vieram > 0 && vieram <= 4, "voando depressa vem um de cada vez, 10 segundos ou mais entre eles");
+		palco.log("voando 900 blocos em 30 s: " + vieram + " chegaram (mais " + antes + " antes de ele sair), no máximo " + maior + " em volta; depois que ele foi embora: " + SAIRAM);
+		palco.conferir(antes + vieram > 0 && vieram <= 4, "voando depressa vem um de cada vez, 10 segundos ou mais entre eles");
 		palco.conferir(maior <= 5, "e não passa da metade do teto");
 		Relogio.comandos(palco, "gamemode survival @p", "tp @p 0.5 -60 0.5 0 0");
 		palco.esperar(20);

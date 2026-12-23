@@ -1,9 +1,11 @@
 package br.galetocraft.teste.cena;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 import com.mojang.authlib.GameProfile;
 
@@ -23,6 +25,7 @@ import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
@@ -101,6 +104,28 @@ public final class PoleiroCena implements CenaNoJogo {
 
 	private static List<GaloEntity> corpos(ServerPlayer p) {
 		return memoria(p, AQUI) == null ? List.of() : Moradores.testeCorpos(memoria(p, AQUI));
+	}
+
+	/** Quem está no chão, de pé ou deitado. */
+	private static Stream<GaloEntity> noChao(ServerPlayer p) {
+		return corpos(p).stream().filter(g -> g.getY() < -59.9);
+	}
+
+	private static float paraOPoleiro(GaloEntity g) {
+		return (float) (Math.toDegrees(Math.atan2(8.5 - g.getZ(), 0.5 - g.getX())) - 90);
+	}
+
+	/** Os pares do chão que estão mais perto um do outro do que o tamanho deles pede. */
+	private static List<String> apertados(ServerPlayer p) {
+		final List<GaloEntity> l = noChao(p).toList();
+		final List<String> r = new ArrayList<>();
+		for (int i = 0; i < l.size(); i++)
+			for (int j = i + 1; j < l.size(); j++) {
+				final double d = l.get(i).position().subtract(l.get(j).position()).horizontalDistance();
+				if (d < (l.get(i).getBbWidth() + l.get(j).getBbWidth()) * 0.95 - 0.3) // param a até 0,25 do lugar
+					r.add(String.format(Locale.ROOT, "%s e %s a %.2f", l.get(i).especie(), l.get(j).especie(), d));
+			}
+		return r;
 	}
 
 	private int quantos() {
@@ -327,6 +352,8 @@ public final class PoleiroCena implements CenaNoJogo {
 		deFrente(5, -4);
 		palco.foto("noite_lado");
 		palco.fazerNoServidor(p -> palco.log("sobreposição: " + corpos(p).stream().map(g -> g.especie() + String.format(Locale.ROOT, " %.1f %.1f %.1f", g.getX(), g.getY() + 60, g.getZ())).toList()));
+		palco.conferirIgual(List.of(), palco.noServidor(PoleiroCena::apertados), "quem dorme no chão não dorme dentro do outro");
+		palco.conferir(palco.noServidor(p -> noChao(p).allMatch(g -> Math.abs(Mth.degreesDifference(g.getYRot(), paraOPoleiro(g))) < 26)), "e dorme de cara para o poleiro");
 		palco.comando("effect clear @p");
 		palco.comando("time set 23400");
 		palco.esperar(34);

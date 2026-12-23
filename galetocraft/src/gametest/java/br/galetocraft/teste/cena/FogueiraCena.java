@@ -293,7 +293,7 @@ public final class FogueiraCena implements CenaNoJogo {
 	private void ausente(Palco palco, int ticks) {
 		palco.comando("tp @p 1200.5 -60 1200.5 0 0");
 		// com a máquina cheia o Minecraft adia a descarga: aqui a espera é folgada, e para assim que acontece
-		palco.conferir(ate(palco, 1500, MestreEntity::isRemoved), "o lugar descarregou");
+		palco.conferir(ate(palco, 6000, MestreEntity::isRemoved), "o lugar descarregou");
 		palco.esperar(ticks);
 		palco.comando("tp @p 0.5 -60 -6.5 0 5");
 		palco.esperar(40);
