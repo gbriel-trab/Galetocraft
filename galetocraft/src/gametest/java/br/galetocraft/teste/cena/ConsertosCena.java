@@ -23,6 +23,7 @@ import br.galetocraft.rinha.RedeRinha;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.client.Options;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ProblemReporter;
@@ -165,7 +166,9 @@ public final class ConsertosCena implements CenaNoJogo {
 		palco.fazerNoCliente(mc -> ((TelaRinha) mc.screen).fecharBoasVindas());
 		LutaDeTeste.acelerar(palco, true);
 		palco.conferir(palco.esperarAte(60, () -> alto() <= -60 + 1e-6), "e ele terminou de cair (" + alto() + ")");
+		palco.esperar(4);
 		palco.foto("3_pousou");
+		palco.conferir(palco.noCliente(mc -> mc.player.getXRot()) < 30, "e olha para a luta, não para os pés (" + palco.noCliente(mc -> mc.player.getXRot()) + ")");
 		parado("no chão");
 		LutaDeTeste.ateOFim(palco, true);
 		palco.esperarAte(200, () -> palco.tela().equals("nenhuma"));
@@ -177,10 +180,14 @@ public final class ConsertosCena implements CenaNoJogo {
 		palco.comando("tp @p 0.5 -61.6 -4 0 0");
 		palco.comando("summon galetocraft:vagalo 0.5 -60 4 {NoAI:1b}");
 		palco.esperar(10);
-		palco.comando("tp @p 0.5 -61.2 -4 facing entity @e[type=galetocraft:vagalo,limit=1]");
+		palco.comando("tp @p 0.5 -61.2 -3.5");
+		palco.fazerNoServidor(p -> p.lookAt(EntityAnchorArgument.Anchor.EYES, Palco.galetos(p).getFirst().getBoundingBox().getCenter()));
 		palco.fazerNoCliente(mc -> ClientPlayNetworking.send(new RedeRinha.Lancar()));
 		palco.conferir(palco.esperarAte(40, () -> palco.tela().equals("TelaRinha")), "lançou de dentro da água");
+		palco.fazerNoCliente(mc -> ((TelaRinha) mc.screen).fecharBoasVindas());
 		palco.esperar(20);
+		palco.foto("3_na_agua");
+		palco.conferir(palco.noServidor(Entity::isInWater), "e continua na água");
 		parado("na água");
 		acabar(EventosRinha.Fim.FUGA);
 		palco.comando("fill -3 -62 -6 3 -61 -2 dirt");
@@ -203,6 +210,7 @@ public final class ConsertosCena implements CenaNoJogo {
 	/** O que desceu do braço não entra em barco, não é gravado dentro de um e não atravessa portal. */
 	private void barcoEPortal() {
 		palco.limpar();
+		palco.comando("clear @p"); // as Rinhas vencidas dão Penas, e com a mão cheia ele não desce do braço
 		palco.bando("taturico:12");
 		palco.contexto.getInput().pressKey(GaletocraftClient.TECLA_LEVAR);
 		palco.esperar(6);

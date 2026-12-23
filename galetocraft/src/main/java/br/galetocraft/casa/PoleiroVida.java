@@ -194,10 +194,21 @@ final class PoleiroVida {
 
 	// ---------------------------------------------------------------- quem está no terreiro
 
-	/** Tira quem não mora mais aqui, traz quem falta e acerta nível e apelido de quem mudou. */
+	/** Quem está com o dono aqui por perto: no braço, de montaria ou na Rinha dele. Ninguém aparece em dois lugares. */
+	private Set<UUID> comODono(ServerLevel mundo) {
+		if (casa.dono() == null || !(mundo.getPlayerByUUID(casa.dono()) instanceof ServerPlayer dono) || !dono.position().closerThan(centro(), PoleiroRegras.N.somem()))
+			return Set.of();
+		final Set<UUID> ids = GerenciadorRinhas.levados(dono);
+		if (ColoEMontaria.quemEstaFora(dono) != null)
+			ids.add(ColoEMontaria.quemEstaFora(dono));
+		return ids;
+	}
+
+	/** Tira quem não mora mais aqui ou saiu com o dono, traz quem falta e acerta nível e apelido de quem mudou. */
 	private void completar(ServerLevel mundo, boolean chegouGente) {
+		final Set<UUID> fora = comODono(mundo);
 		moradores.values().removeIf(m -> {
-			if (retrato(m.id) != null)
+			if (retrato(m.id) != null && !fora.contains(m.id))
 				return false;
 			sumir(m, true);
 			return true;
@@ -205,6 +216,8 @@ final class PoleiroVida {
 		// quem chega já de noite encontra todo mundo dormindo no lugar
 		final boolean jaDormem = chegouGente && hora(mundo) != Hora.DIA && !PoleiroRegras.daTempoDeDisputar(tempo(mundo));
 		for (Guardado g : casa.retratos()) {
+			if (fora.contains(g.id()))
+				continue;
 			final Morador m = moradores.computeIfAbsent(g.id(), Morador::new);
 			if (m.corpo != null && m.corpo.isRemoved())
 				m.corpo = null;

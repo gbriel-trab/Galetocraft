@@ -120,6 +120,17 @@ public final class GerenciadorRinhas {
 				: new EmCampo(r.entMeu, r.entAdv, r.meu().guardado == null ? null : r.meu().guardado.id());
 	}
 
+	/** Os galetos deste jogador que estão na Rinha dele: os que lutam e o resto do Bando, no feno (vazio = não está em Rinha). */
+	public static java.util.Set<UUID> levados(ServerPlayer p) {
+		final java.util.Set<UUID> ids = new java.util.HashSet<>();
+		if (emRinha(p) || emCena(p))
+			EquipeTreinador.de(p).equipe().forEach(g -> ids.add(g.id()));
+		final Rinha r = RINHAS.get(p.getUUID());
+		if (r != null)
+			r.meus.stream().filter(c -> c.guardado != null).forEach(c -> ids.add(c.guardado.id()));
+		return ids;
+	}
+
 	/** A arquibancada da Rinha em andamento de que esta entidade faz parte, ou null. */
 	static Arquibancada arquibancadaDe(Entity e) {
 		for (Rinha r : RINHAS.values())
@@ -183,10 +194,22 @@ public final class GerenciadorRinhas {
 				p.getVehicle().setDeltaMovement(Vec3.ZERO);
 			else if (p.isFallFlying())
 				p.stopFallFlying();
+			final boolean caindo = !r.pousou && p.getY() < r.posJogador.y;
 			r.posJogador = p.position();
-			r.pousou = p.onGround() || p.isInLiquid() || p.onClimbable() || p.getAbilities().flying;
+			r.pousou = apoiado(p);
+			if (caindo && r.pousou) // lá do alto ele mirava o chão
+				virarCamera(p, r.entMeu, r.entAdv, r.desafio == null ? GIRO_CAMERA_GRAUS : 0);
 		} else if (p.position().distanceToSqr(r.posJogador) > 0.04)
 			p.teleportTo(r.posJogador.x, r.posJogador.y, r.posJogador.z);
+	}
+
+	/**
+	 * De pé em alguma coisa, na água, numa escada ou voando no criativo. O "no chão" do jogo não serve aqui: o servidor
+	 * adianta a queda e já responde que sim um tick antes de o jogador chegar, e ele ficaria preso a um palmo do chão.
+	 */
+	private static boolean apoiado(ServerPlayer p) {
+		return p.isInLiquid() || p.onClimbable() || p.getAbilities().flying
+				|| !p.level().noCollision(p, p.getBoundingBox().deflate(0.001, 0, 0.001).move(0, -0.02, 0));
 	}
 
 	static void lancar(ServerPlayer jogador) {

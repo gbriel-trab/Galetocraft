@@ -82,7 +82,7 @@ public final class PoleiroCena implements CenaNoJogo {
 		return SO.isEmpty() || List.of(SO.split(",")).contains(nome);
 	}
 
-	private static boolean por(ServerPlayer p, BlockPos onde) {
+	static boolean por(ServerPlayer p, BlockPos onde) {
 		p.setYRot(0);
 		final ItemStack item = new ItemStack(PoleiroBlock.POLEIRO);
 		p.setItemInHand(InteractionHand.MAIN_HAND, item);
