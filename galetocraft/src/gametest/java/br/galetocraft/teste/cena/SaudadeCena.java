@@ -156,7 +156,8 @@ public final class SaudadeCena implements CenaNoJogo {
 		final GaloEntity g = festa().getFirst();
 		palco.conferir(cantou(1, 200), "corre até o dono e canta");
 		final double longe = palco.noServidor(p -> g.position().subtract(p.position()).horizontalDistance() - g.getBbWidth() / 2);
-		palco.conferir(longe > 0.7 && longe < 1.7, "a um passo do dono (" + longe + ")");
+		final double alto = Math.clamp((g.getBbHeight() - 1.4) * 0.7, 0, 1.3); // o alto para um pouco antes, para se ver o rosto
+		palco.conferir(longe > 0.7 + alto && longe < 1.7 + alto, "a um passo do dono: " + g.especie() + " a " + longe);
 		palco.esperar(14);
 		palco.foto("um_dia");
 		fora("um_dia_de_fora");

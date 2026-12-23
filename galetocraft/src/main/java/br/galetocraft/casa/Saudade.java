@@ -341,7 +341,12 @@ public final class Saudade implements Folia {
 	}
 
 	private double raioDaRoda(ServerPlayer dono) {
-		return largo(dono) + UM_PASSO + festa.stream().mapToDouble(c -> c.corpo.getBbWidth()).max().orElse(0) / 2;
+		return largo(dono) + festa.stream().mapToDouble(c -> passo(c.corpo)).max().orElse(UM_PASSO);
+	}
+
+	/** Do dono ao meio do galeto: um passo e metade dele. O alto fica um pouco mais para trás, senão o dono só lhe vê a barriga. */
+	private static double passo(GaloEntity g) {
+		return UM_PASSO + g.getBbWidth() / 2 + Mth.clamp((g.getBbHeight() - 1.4) * 0.7, 0, 1.3);
 	}
 
 	/** Dá a cada um um lugar a um passo do dono: a roda dos três ou, para os outros, o mais perto possível, começando por onde ele olha. */
@@ -372,7 +377,7 @@ public final class Saudade implements Folia {
 			}
 		}
 		final List<Tentativa> l = new ArrayList<>();
-		final double de = largo(dono) + UM_PASSO + g.getBbWidth() / 2;
+		final double de = largo(dono) + passo(g);
 		for (double r = de; r < de + 6; r += 0.5)
 			for (int graus = -180; graus < 180; graus += 15)
 				l.add(new Tentativa(r, Math.toRadians(graus)));
