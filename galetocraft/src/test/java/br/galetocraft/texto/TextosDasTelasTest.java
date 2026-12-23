@@ -162,9 +162,9 @@ class TextosDasTelasTest {
 	/** Mestra Maré, Verdejar e Ventania também dão treino e revanche: o que o jogo diz ali não pode chamar o Mestre de "ele". */
 	@Test
 	void aCadeiraEOTreinoServemParaMestreEMestra() {
-		final Pattern ele = Pattern.compile("(?i)\\b(?:d?ele|nele|o Mestre)\\b");
+		final Pattern ele = Pattern.compile("(?i)\\b(?:d?ele|nele|o Mestre|d?este Mestre)\\b");
 		final List<String> erradas = Lingua.PT.textos().entrySet().stream()
-				.filter(e -> e.getKey().startsWith("galetocraft.cadeira.") || e.getKey().startsWith("galetocraft.rinha.treino."))
+				.filter(e -> Stream.of("cadeira.", "rinha.treino.", "mestres.", "plumas.toque").anyMatch(c -> e.getKey().startsWith("galetocraft." + c)))
 				.filter(e -> ele.matcher(e.getValue()).find()).map(e -> e.getKey() + ": " + e.getValue()).toList();
 		assertEquals(List.of(), erradas);
 	}

@@ -77,6 +77,7 @@ public final class Mestres {
 	private static final int INTERVALO = 1200;
 	/** Força do berrante: com o volume das vozes no Baixo, dá para ouvir a mais de 100 blocos. */
 	static final float VOLUME_BERRANTE = 20;
+	private static final Set<String> MESTRAS = Set.of("mare", "verdejar", "ventania");
 
 	/** Os Mestres carregados agora e os que acabaram de carregar. Olhados só no fim do tick do servidor. */
 	private static final Set<MestreEntity> NO_MUNDO = new LinkedHashSet<>();
@@ -188,6 +189,11 @@ public final class Mestres {
 	/** Instrutor, Veterano ou Mestre. */
 	public static MutableComponent classe(int classe) {
 		return Textos.t("classe_mestre." + Math.max(0, Math.min(2, classe)));
+	}
+
+	/** A classe de quem está ensinando: Instrutora, Veterana ou Mestra para as três Mestras. */
+	public static MutableComponent classe(int classe, String slug) {
+		return Textos.t("classe_mestre." + Math.max(0, Math.min(2, classe)) + (MESTRAS.contains(slug) ? ".f" : ""));
 	}
 
 	// ---------------------------------------------------------------- quem pode treinar
@@ -304,7 +310,7 @@ public final class Mestres {
 			return;
 		// a classe do Mestre decide a força das técnicas que ele ensina
 		if (Aprendizado.complexidade(item) > mestre.classe()) {
-			jogador.displayClientMessage(Textos.t("mestres.fraco", classe(mestre.classe())).withStyle(ChatFormatting.GRAY), true);
+			jogador.displayClientMessage(Textos.t("mestres.fraco", nome(mestre.slug())).withStyle(ChatFormatting.GRAY), true);
 			return;
 		}
 		final Vec3 lugar = Roda.lugar(jogador, mestre.position(), true);

@@ -9,6 +9,6 @@
   "plumas.quem": ["Quem será?", "Who could it be?"],
   "plumas.procure": ["Procure a fumaça num lugar assim.", "Look for smoke in a place like this."],
   "plumas.volta": ["Para treinar de novo, procure a fumaça por aqui.", "To train again, look for smoke around here."],
-  "plumas.toque": ["Toque para ver onde o Mestre acampa.", "Click to see where this Master camps."],
+  "plumas.toque": ["Toque para ver onde fica o acampamento.", "Click to see where this Master camps."],
   "plumas.lugares": ["Onde: %s", "Where: %s"]
 }

@@ -81,7 +81,7 @@ public final class SemBichosCena implements CenaNoJogo {
 			p.level().registryAccess().lookupOrThrow(Registries.BIOME).entrySet().forEach(e -> {
 				for (var c : net.minecraft.world.entity.MobCategory.values())
 					e.getValue().getMobSettings().getMobs(c).unwrap().forEach(s -> {
-						if (SemBichos.bicho(s.value().type()))
+						if (doMinecraft(s.value().type()))
 							sobra.add(e.getKey().identifier() + " " + s.value().type());
 					});
 			});
@@ -126,12 +126,17 @@ public final class SemBichosCena implements CenaNoJogo {
 		}
 	}
 
+	/** Pelo nome, sem perguntar ao mod o que é bicho: um que ele esquecesse na lista apareceria aqui. */
+	private static boolean doMinecraft(EntityType<?> tipo) {
+		return BuiltInRegistries.ENTITY_TYPE.getKey(tipo).getNamespace().equals("minecraft");
+	}
+
 	/** Bichos do Minecraft em qualquer dimensão. */
 	private static List<String> bichos(Palco palco) {
 		return palco.noServidor(p -> {
 			final List<String> l = new ArrayList<>();
 			p.level().getServer().getAllLevels().forEach(m -> m.getAllEntities().forEach(e -> {
-				if (e instanceof Mob && SemBichos.bicho(e))
+				if (e instanceof Mob && doMinecraft(e.getType()))
 					l.add(e.getType().toString());
 			}));
 			return l;

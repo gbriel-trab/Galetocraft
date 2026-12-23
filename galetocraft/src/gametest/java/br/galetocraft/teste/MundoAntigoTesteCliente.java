@@ -25,7 +25,6 @@ import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.estreia.Estreia;
 import br.galetocraft.jogador.PenaDoJogador;
 import br.galetocraft.mestre.MestreEntity;
-import br.galetocraft.mundo.SemBichos;
 import br.galetocraft.registro.ModItens;
 import br.galetocraft.rinha.Torcida;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -37,6 +36,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 
@@ -80,7 +80,7 @@ public class MundoAntigoTesteCliente implements FabricClientGameTest {
 						.filter(e -> Descobertas.de(p).conhecimento(e.id()) == Descobertas.Conhecimento.CAPTURADA).count()), "espécies capturadas no Galetário" + q);
 				conferir(noServidor(p -> p.level().getBlockEntity(new BlockPos(2, -60, 2)) instanceof ChestBlockEntity b && b.getItem(0).is(ModItens.PENA_CAPTURA)
 						&& Stream.iterate(1, i -> i < 25, i -> i + 1).allMatch(i -> !b.getItem(i).isEmpty())), "o baú com a outra Pena e os 24 ovos" + q);
-				conferirIgual(List.of(), tipos(e -> SemBichos.bicho(e.getType())), "bichos do Minecraft" + q);
+				conferirIgual(List.of(), tipos(e -> e instanceof Mob && BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).getNamespace().equals("minecraft")), "bichos do Minecraft" + q);
 				conferirIgual(List.of("armor_stand", "oak_boat"), tipos(e -> e.getType() == EntityType.ARMOR_STAND || e.getType() == EntityType.OAK_BOAT), "o suporte e o barco ficam" + q);
 				conferirIgual(List.of("mestre"), tipos(MestreEntity.class::isInstance), "o Mestre continua" + q);
 				conferir(noServidor(p -> StreamSupport.stream(p.level().getAllEntities().spliterator(), false).filter(MestreEntity.class::isInstance)

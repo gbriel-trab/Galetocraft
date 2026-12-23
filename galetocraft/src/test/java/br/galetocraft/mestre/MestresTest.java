@@ -27,6 +27,7 @@ import com.google.gson.JsonParser;
 import br.galetocraft.dados.Aprendizado;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.texto.Textos.Lingua;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.util.RandomSource;
 
 /** Plumas e acampamento dos Mestres (ideias 19 e 20): sorteio, estadia, textos, desenhos e a conta dos dias. */
@@ -54,6 +55,18 @@ class MestresTest {
 		assertTrue(Acampamento.acabou(1000, 1000 + 72000));
 		assertTrue(Acampamento.acabou(0, 5_000_000), "o tempo com o lugar descarregado conta igual");
 		assertFalse(Acampamento.acabou(-1, 5_000_000), "sem data de chegada, não parte");
+	}
+
+	/** A tela de treino mostra a classe de quem ensina: as três Mestras são Instrutora, Veterana ou Mestra. */
+	@Test
+	void aClasseDasMestrasSaiNoFeminino() {
+		for (String slug : Plumas.MESTRES) {
+			final boolean ela = Lingua.PT.textos().get("galetocraft.mestre." + slug + ".nome").startsWith("Mestra ");
+			final List<String> classes = new ArrayList<>();
+			for (int c = 0; c < 3; c++)
+				classes.add(Lingua.PT.textos().get(((TranslatableContents) Mestres.classe(c, slug).getContents()).getKey()));
+			assertEquals(ela ? List.of("Instrutora", "Veterana", "Mestra") : List.of("Instrutor", "Veterano", "Mestre"), classes, slug);
+		}
 	}
 
 	@Test

@@ -157,7 +157,7 @@ public class TelaMestre extends TelaBase {
 
 	private void paginaMestre(GuiGraphics g, Aprendizado.Mestre m, int x, int y, int w, int h, int mx, int my,
 			List<FormattedCharSequence> dica) {
-		g.drawString(font, Mestres.classe(classe), x, y, VERMELHA, false);
+		g.drawString(font, Mestres.classe(classe, slug), x, y, VERMELHA, false);
 		final Elemento el = m.elementoBase();
 		final Textos.Lingua l = Textos.Lingua.daTela();
 		final String esp = (el == null ? Elemento.NEUTRO : el).nome(l), nome = m.nome(l);

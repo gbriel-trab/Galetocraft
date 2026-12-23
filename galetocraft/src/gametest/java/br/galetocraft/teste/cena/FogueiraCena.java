@@ -195,14 +195,17 @@ public final class FogueiraCena implements CenaNoJogo {
 		palco.fazerNoServidor(p -> ele.teleportTo(ele.getX() + 9, ele.getY(), ele.getZ() + 3));
 		palco.esperar(15);
 		palco.conferir(!dele(palco, MestreEntity::sentado), "tirado do lugar, levanta");
-		boolean noCaminho = false, sentou = false;
+		boolean sentou = false;
+		double maiorPulo = 0;
+		Vec3 onde = dele(palco, MestreEntity::position);
 		for (int i = 0; i < 260 && !sentou; i++) {
 			palco.esperar(1);
-			final double falta = dele(palco, m -> m.campo().assento().distanceTo(m.position()));
-			noCaminho |= falta > 2 && falta < 7; // quem reaparece no banco pula este pedaço
-			sentou = falta < 0.3 && dele(palco, MestreEntity::sentado);
+			final Vec3 agora = dele(palco, MestreEntity::position);
+			maiorPulo = Math.max(maiorPulo, agora.distanceTo(onde)); // quem reaparece no banco dá um pulo só, comprido
+			onde = agora;
+			sentou = dele(palco, m -> m.sentado() && m.campo().assento().distanceTo(m.position()) < 0.3);
 		}
-		palco.conferir(sentou && noCaminho, "volta andando e senta no mesmo banco");
+		palco.conferir(sentou && maiorPulo < 1.6, "volta andando e senta no mesmo banco (maior passo: " + maiorPulo + ")");
 		// preso numa gaiola não há caminho: reaparece no banco
 		palco.fazerNoServidor(p -> ele.teleportTo(20.5, -60, 20.5));
 		palco.comando("fill 19 -60 19 21 -57 21 minecraft:stone outline");
