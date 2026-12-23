@@ -199,6 +199,10 @@ public final class PlumasCena implements CenaNoJogo {
 		palco.foto("arena_noite");
 		fugir(palco);
 		pintadas(palco, Plumas.MESTRES.toArray(String[]::new));
+		palco.comando("time set 6000");
+		indomado(palco, "axococo:20", 7);
+		palco.foto("arena_7_de_7");
+		fugir(palco);
 		indomado(palco, "cocorak:20", 5);
 		palco.foto("arena_7_de_7_cocorak");
 		palco.contexto.getInput().resizeWindow(1920, 1080);
