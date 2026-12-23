@@ -13,13 +13,17 @@ import br.galetocraft.mestre.Mestres;
 import br.galetocraft.texto.Textos;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 /**
  * Conversa com um Mestre Elemental, no livro antigo (o "Diário dos Mestres"). À esquerda, o Mestre: retrato,
@@ -134,6 +138,23 @@ public class TelaMestre extends TelaBase {
 
 	// ---------------------------------------------------------------- página do Mestre
 
+	/** Como o boneco do inventário, mas sem a plaquinha do nome: ela sairia cortada na borda, e o nome já está escrito em cima. */
+	private void retrato(GuiGraphics g, LivingEntity quem, int x1, int y1, int x2, int y2, int escala, int mx, int my) {
+		final EntityRenderState e = minecraft.getEntityRenderDispatcher().getRenderer(quem).createRenderState(quem, 1);
+		e.lightCoords = 15728880;
+		e.shadowPieces.clear();
+		e.outlineColor = 0;
+		e.nameTag = null;
+		final float lado = (float) Math.atan((((x1 + x2) / 2f) - mx) / 40f), altura = (float) Math.atan((((y1 + y2) / 2f) - my) / 40f);
+		if (e instanceof LivingEntityRenderState v) {
+			v.bodyRot = 180 + lado * 20;
+			v.yRot = lado * 20;
+			v.xRot = -altura * 20;
+		}
+		final Quaternionf camera = new Quaternionf().rotateX(altura * 20 * Mth.DEG_TO_RAD), pose = new Quaternionf().rotateZ((float) Math.PI).mul(camera);
+		g.submitEntityRenderState(e, escala, new Vector3f(0, e.boundingBoxHeight / 2 + 0.0625f, 0), pose, camera, x1, y1, x2, y2);
+	}
+
 	private void paginaMestre(GuiGraphics g, Aprendizado.Mestre m, int x, int y, int w, int h, int mx, int my,
 			List<FormattedCharSequence> dica) {
 		g.drawString(font, Mestres.classe(classe), x, y, VERMELHA, false);
@@ -162,7 +183,7 @@ public class TelaMestre extends TelaBase {
 		final Entity ent = minecraft == null || minecraft.level == null ? null : minecraft.level.getEntity(entidade);
 		if (ent instanceof LivingEntity vivo) {
 			final int escala = (int) Math.max(10, (ph - 8) * 0.42);
-			InventoryScreen.renderEntityInInventoryFollowsMouse(g, x + 3, ly + 3, x + w - 3, ly + ph - 3, escala, 0.0625f, mx, my, vivo);
+			retrato(g, vivo, x + 3, ly + 3, x + w - 3, ly + ph - 3, escala, mx, my);
 		}
 		if (dias >= 0) {
 			final String fica = dias == 0 ? Textos.s("mestres.fica_hoje") : dias == 1 ? Textos.s("mestres.fica_um") : Textos.s("mestres.fica", dias);

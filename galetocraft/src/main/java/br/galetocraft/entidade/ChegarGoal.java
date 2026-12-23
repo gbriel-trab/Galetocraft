@@ -18,8 +18,8 @@ final class ChegarGoal extends Goal {
 	 */
 	record Chegada(Vec3 rumo, boolean cantando) {}
 
-	/** Nunca passa disto, mesmo com o caminho fechado (ticks). */
-	private static final int LIMITE = 600;
+	/** Nunca passa disto (ticks). Dá para quem anda devagar, como o Espinhocó, vir de longe até onde não some sozinho. */
+	private static final int LIMITE = 1000;
 	/** O computador do jogador precisa conhecer a criatura antes de o clipe tocar. */
 	private static final int RESPIRO = 8;
 	/** Quanto fica parado ciscando, no mínimo. */

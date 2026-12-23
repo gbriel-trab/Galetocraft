@@ -116,8 +116,10 @@ public final class CantoCena implements CenaNoJogo {
 				maisDeUma = Math.max(maisDeUma, depois.size());
 				for (Map.Entry<Particle, Vec3> e : antes.entrySet())
 					if (depois.containsKey(e.getKey())) {
-						medidas++;
 						final Vec3 andou = depois.get(e.getKey()).subtract(e.getValue()), rumo = onde.add(0, 0.8, 0).subtract(e.getValue());
+						if (rumo.length() < 3)
+							continue; // já chegou: passa ao lado dele e some
+						medidas++;
 						if (andou.normalize().dot(rumo.normalize()) < 0.85)
 							erradas++;
 					}

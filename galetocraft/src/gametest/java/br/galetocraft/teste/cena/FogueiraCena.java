@@ -57,7 +57,8 @@ public final class FogueiraCena implements CenaNoJogo {
 	}
 
 	static MestreEntity mestre(ServerPlayer p) {
-		final List<MestreEntity> l = p.level().getEntitiesOfClass(MestreEntity.class, p.getBoundingBox().inflate(200));
+		// o de antes, que a cena acabou de tirar, ainda fica um segundo caindo
+		final List<MestreEntity> l = p.level().getEntitiesOfClass(MestreEntity.class, p.getBoundingBox().inflate(200), Entity::isAlive);
 		return l.isEmpty() ? null : l.get(0);
 	}
 

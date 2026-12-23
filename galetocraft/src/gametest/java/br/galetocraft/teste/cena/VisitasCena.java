@@ -141,7 +141,7 @@ public final class VisitasCena implements CenaNoJogo {
 		palco.conferir(palco.noServidor(p -> p.level().getBiome(p.blockPosition()).unwrapKey().orElseThrow().identifier().getPath().equals("plains")), "o mundo de teste é planície");
 		recomecar();
 		palco.comando("gamerule galetocraft:visitas_por_jogador 10");
-		Relogio.acelerar(palco, 1500);
+		Relogio.acelerar(palco, 2200);
 		palco.log("planície: " + lista() + "; menor intervalo " + menorIntervalo() + " ticks");
 		palco.conferirIgual(3, CHEGADAS.size(), "na planície chegam três, e param aí");
 		palco.conferir(todos(Chegou::dePassagem) && todos(c -> raridade(c.galo()).equals("Comum")), "são Caipiras de passagem");
@@ -310,7 +310,7 @@ public final class VisitasCena implements CenaNoJogo {
 		palco.conferir(palco.noServidor(AcessoVisitas::noSubsolo), "no túnel, o jogador está no subsolo");
 		recomecar();
 		palco.comando("gamerule spawn_mobs true");
-		Relogio.acelerar(palco, 1500);
+		Relogio.acelerar(palco, 2200);
 		palco.conferirIgual("", lista(), "em caverna sem morador não chega ninguém, nem lá em cima");
 		Relogio.bioma(palco, "dripstone_caves", new BlockPos(352, -64, -48), new BlockPos(448, -36, 48));
 		palco.conferir(palco.esperarAte(12, () -> {
