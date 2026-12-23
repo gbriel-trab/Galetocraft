@@ -30,8 +30,8 @@ TOTAL = {n["nivel"]: n["xp_total"] for n in PROGRESSAO["niveis"]}
 ESPECIES = json.loads((DADOS / "especies.json").read_text(encoding="utf-8"))["especies"]
 NOME = {"Comum": "Caipira", "Raro": "Raçudo", "Épico": "Campeão", "Mítico": "Encantado", "Lendário": "Lenda"}
 VAGAS_BANDO, NA_RINHA = 5, 3
-# Cartela do terreiro: quem joga prestando atenção fecha uma a cada 2 lutas; sem olhar para ela, a cada 3. Estimativa, com as
-# chances de cada meta chutadas: o jogo não conta isso. A tabela usa o caso mais lento.
+# Cartela do terreiro: no ensaio com o motor (23/12/2026, 3000 Rinhas por Bando), quem mira nas metas fecha uma a cada 2 lutas, mais
+# ou menos (1,7 a 2,1); quem repete sempre o melhor golpe, sem olhar para ela, quase nunca fecha. A tabela fica no meio.
 LUTAS_POR_CARTELA = 3
 
 
@@ -193,8 +193,9 @@ def secao():
         f"O nível do mato não acompanha mais o Bando: é sorteado, e o alto é raro. Quem está começando sobe depressa se vencer alguém bem mais forte; "
         f"para quem passa do {TETO}, a vitória no mato vale pouco (contra alguém muito mais fraco, no mínimo um quarto), e o que mais pesa ali é a cartela do terreiro.",
         "",
-        f"A cartela paga a cada um do Bando a vitória contra um Caipira do nível do mais forte. A terceira coluna supõe uma cartela a cada {LUTAS_POR_CARTELA} lutas: é uma "
-        "estimativa de quem joga sem olhar para ela (de olho nela, é uma a cada 2). As outras colunas, e as tabelas de cima, não contam a cartela.",
+        f"A cartela paga a cada um do Bando a vitória contra um Caipira do nível do mais forte. A terceira coluna supõe uma cartela a cada {LUTAS_POR_CARTELA} lutas. "
+        "No ensaio com o motor, quem mira nas metas fecha uma a cada 2; quem repete sempre o melhor golpe, sem olhar para ela, quase nunca fecha. "
+        "As outras colunas, e as tabelas de cima, não contam a cartela.",
         "",
         "| Do nível | No mato, vencendo quem vier | No mato, só contra quem está até 5 níveis acima | No mato, vencendo quem vier, com a cartela | Contra alguém sempre do seu nível |",
         "|---|--:|--:|--:|--:|",

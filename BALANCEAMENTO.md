@@ -244,7 +244,7 @@ Na captura vale a mesma divisão: quem lutou leva o valor cheio e o resto do Ban
 
 O nível do mato não acompanha mais o Bando: é sorteado, e o alto é raro. Quem está começando sobe depressa se vencer alguém bem mais forte; para quem passa do 50, a vitória no mato vale pouco (contra alguém muito mais fraco, no mínimo um quarto), e o que mais pesa ali é a cartela do terreiro.
 
-A cartela paga a cada um do Bando a vitória contra um Caipira do nível do mais forte. A terceira coluna supõe uma cartela a cada 3 lutas: é uma estimativa de quem joga sem olhar para ela (de olho nela, é uma a cada 2). As outras colunas, e as tabelas de cima, não contam a cartela.
+A cartela paga a cada um do Bando a vitória contra um Caipira do nível do mais forte. A terceira coluna supõe uma cartela a cada 3 lutas. No ensaio com o motor, quem mira nas metas fecha uma a cada 2; quem repete sempre o melhor golpe, sem olhar para ela, quase nunca fecha. As outras colunas, e as tabelas de cima, não contam a cartela.
 
 | Do nível | No mato, vencendo quem vier | No mato, só contra quem está até 5 níveis acima | No mato, vencendo quem vier, com a cartela | Contra alguém sempre do seu nível |
 |---|--:|--:|--:|--:|
