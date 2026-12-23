@@ -192,7 +192,7 @@ public class TelaEstandarte extends TelaDoLivro {
 			if (cor.equals(seu.cor())) // um visto, além da moldura: cor não é a única diferença
 				g.blitSprite(RenderPipelines.GUI_TEXTURED, Identifier.withDefaultNamespace("icon/checkmark"), px + PANO_L / 2 - 4, py + PANO_A / 2 - 4, 9, 8);
 			if (sobre)
-				dica = Component.translatable("color.minecraft." + cor);
+				dica = Component.literal(Textos.maiuscula(Component.translatable("color.minecraft." + cor).getString()));
 		}
 		y += 2 * (PANO_A + 3) + 2;
 

@@ -234,7 +234,9 @@ final class ArenaTerreiro {
 	/** O mastro do jogador fica do lado de dentro da cerca, que atrás dela tapava o pano, o desenho e o nome. */
 	private static final double DENTRO = 0.35;
 	/** O lado do desenho, e de quanto abaixo da travessa ele e a tábua do nome começam. */
-	private static final double DESENHO = 0.66, DESENHO_CAI = 0.2, PLACA_CAI = DESENHO_CAI + DESENHO + 0.04;
+	private static final double DESENHO = 0.66, DESENHO_CAI = 0.2, PLACA_CAI = DESENHO_CAI + DESENHO + 0.08;
+	/** O desenho se afasta um dedo do pano embaixo: virado um pouco para cima, pega a luz do céu e a cor sai clara, como no leque. */
+	private static final double DEITA = 14;
 	/** A tábua do nome fica à frente do pano, de lado para o meio da roda, como a cerca atrás dela. */
 	private static final double PLACA_FRENTE = 0.5, LETRA = 0.025, MOLDURA = 0.035;
 	/** O pano escolhido e a tábua pegam a luz da lanterna: de noite ainda se vê de que cor são. */
@@ -265,8 +267,8 @@ final class ArenaTerreiro {
 			final double alto = altoDoLeque(jogador, p), topo = alto - 0.1;
 			// primeiro as plumas; entre dois lugares bons para elas, o que mostra o pano e o nome; e então o mais perto do canto
 			final double v = Math.round(20 * aparece(olho, jogador.getYRot(), pontosDoLeque(p.add(0, alto, 0), tamanhoDoLeque(olho, p)), naFrente))
-					+ 0.5 * aparece(olho, jogador.getYRot(), pontosDaFaixa(p.add(0, topo - DESENHO_CAI - DESENHO / 2, 0), direita, DESENHO), naFrente)
-					+ (nome.isEmpty() ? 0 : 0.4 * aparece(olho, jogador.getYRot(), pontosDaFaixa(p.add(0, topo - PLACA_CAI - 0.15, 0), aoLongo(p), larguraDaPlaca(nome, letra(olho, p))), naFrente))
+					+ 0.5 * aparece(olho, jogador.getYRot(), pontosDaFaixa(p.add(0, topo - DESENHO_CAI - DESENHO, 0), direita, DESENHO), naFrente)
+					+ (nome.isEmpty() ? 0 : 0.4 * aparece(olho, jogador.getYRot(), pontosDaFaixa(p.add(0, topo - PLACA_CAI - 0.45, 0), aoLongo(p), larguraDaPlaca(nome, letra(olho, p))), naFrente))
 					- Math.abs(g - 40) * 0.002;
 			if (v > melhor) {
 				melhor = v;
@@ -317,27 +319,29 @@ final class ArenaTerreiro {
 	}
 
 	/** O desenho escolhido, estampado no pano com o meio neste ponto. É um item só de exibição, com o modelo escolhido pela marca (items/estandarte.json). */
-	private void figura(String nome, Vec3 meio) {
-		cmd(String.format(Locale.ROOT, "summon minecraft:item_display %.3f %.3f %.3f {item_display:\"none\",Rotation:[%.2ff,0f],Tags:[\"%s\",\"%s\",\"%s\"],"
+	private void figura(String nome, Vec3 noPano) {
+		final Vec3 meio = noPano.subtract(frente.scale(DESENHO / 2 * Math.sin(Math.toRadians(DEITA))));
+		cmd(String.format(Locale.ROOT, "summon minecraft:item_display %.3f %.3f %.3f {item_display:\"none\",Rotation:[%.2ff,%.1ff],Tags:[\"%s\",\"%s\",\"%s\"],"
 				+ "item:{id:\"minecraft:feather\",count:1,components:{\"minecraft:item_model\":\"galetocraft:estandarte\",\"minecraft:custom_model_data\":{strings:[\"%s\"]}}},"
 				+ "brightness:{sky:15,block:15},transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[%.3ff,%.3ff,0.4f]}}",
-				meio.x, meio.y, meio.z, Math.toDegrees(Math.atan2(-frente.x, frente.z)), MARCA, tag, MARCA_FIGURA, nome, DESENHO, DESENHO));
+				meio.x, meio.y, meio.z, Math.toDegrees(Math.atan2(-frente.x, frente.z)), DEITA, MARCA, tag, MARCA_FIGURA, nome, DESENHO, DESENHO));
 	}
 
 	/** O nome do terreiro numa tábua pregada à frente do mastro, com o alto nesta altura, acompanhando a cerca. */
 	private void placa(String nome, Vec3 noMastro, double letra) {
 		final Vec3 fora = noMastro.subtract(centro).multiply(1, 0, 1).normalize(), ladoDela = aoLongo(noMastro);
-		final double larg = larguraDaPlaca(nome, letra), alta = 11 * LETRA * letra, yaw = Math.atan2(-ladoDela.z, ladoDela.x);
-		final Vec3 p = noMastro.subtract(fora.scale(PLACA_FRENTE)).add(0, -alta, 0), t = p.subtract(fora.scale(0.035));
+		final double larg = larguraDaPlaca(nome, letra), alta = 11 * LETRA * letra, yaw = Math.atan2(-ladoDela.z, ladoDela.x), meiaVolta = Math.atan2(-fora.x, -fora.z) / 2;
+		final Vec3 p = noMastro.subtract(fora.scale(PLACA_FRENTE)).add(0, -alta, 0), t = p.subtract(fora.scale(0.045));
 		luz = LUZ;
 		bloco("gold_block", "", p.x, p.y - MOLDURA, p.z, larg + 2 * MOLDURA, alta + 2 * MOLDURA, 0.03, yaw, 0, true);
 		bloco("dark_oak_planks", "", p.x, p.y, p.z, larg, alta, 0.05, yaw, 0, true);
 		luz = "";
 		final String texto = Estandarte.pronto(nome) ? "{translate:\"galetocraft.estandarte.nome." + nome.substring(1) + "\",color:\"#FFF1CF\"}"
 				: "{text:" + net.minecraft.nbt.StringTag.quoteAndEscape(nome) + ",color:\"#FFF1CF\"}";
-		cmd(String.format(Locale.ROOT, "summon minecraft:text_display %.3f %.3f %.3f {text:%s,line_width:1000,background:0,shadow:1b,brightness:{sky:15,block:15},Rotation:[%.2ff,0f],"
-				+ "transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[%.3ff,%.3ff,%.3ff]},Tags:[\"%s\",\"%s\",\"%s\"]}",
-				t.x, p.y + 0.5 * LETRA * letra, t.z, texto, Math.toDegrees(Math.atan2(fora.x, -fora.z)), letra, letra, letra, MARCA, tag, MARCA_NOME));
+		// o giro vai na transformação: o da entidade é arredondado na rede, e a ponta do texto entraria na tábua
+		cmd(String.format(Locale.ROOT, "summon minecraft:text_display %.3f %.3f %.3f {text:%s,line_width:1000,background:0,shadow:1b,brightness:{sky:15,block:15},"
+				+ "transformation:{left_rotation:[0f,%.5ff,0f,%.5ff],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[%.3ff,%.3ff,%.3ff]},Tags:[\"%s\",\"%s\",\"%s\"]}",
+				t.x, p.y + 0.5 * LETRA * letra, t.z, texto, Math.sin(meiaVolta), Math.cos(meiaVolta), letra, letra, letra, MARCA, tag, MARCA_NOME));
 	}
 
 	/** Marcas do desenho e do nome, para achar a peça (as cenas de teste olham por elas). */
@@ -351,7 +355,7 @@ final class ArenaTerreiro {
 
 	/** O tamanho da letra do nome: quanto mais longe da câmera, maior, para se ler do mesmo jeito. */
 	private static double letra(Vec3 olho, Vec3 p) {
-		return Math.max(1, Math.min(1.5, 0.14 * Math.hypot(p.x - olho.x, p.z - olho.z)));
+		return Math.max(1, Math.min(1.6, 0.15 * Math.hypot(p.x - olho.x, p.z - olho.z)));
 	}
 
 	/** A tábua cabe o nome na língua de quem quer que olhe. */

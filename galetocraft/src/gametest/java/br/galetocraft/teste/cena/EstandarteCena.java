@@ -111,10 +111,10 @@ public final class EstandarteCena implements CenaNoJogo {
 		clicar(4); // azul
 		palco.foto("pagina_pirococo");
 		clicar(25);
-		palco.conferirIgual("mariposoco", guardado().especie(), "a seta passa para o próximo que ele já teve");
+		palco.conferirIgual("cocorak", guardado().especie(), "a seta passa para o próximo que ele já teve, na ordem do Galetário");
 		clicar(24);
 		clicar(24);
-		palco.conferirIgual("taturico", guardado().especie(), "e a outra volta");
+		palco.conferirIgual("mariposoco", guardado().especie(), "a outra volta, e da ponta passa para o último");
 		// setas do nome: depois de panos, desenhos e setas do galeto
 		clicar(27);
 		palco.conferirIgual("#serra", guardado().nome(), "a seta põe um nome pronto");
@@ -222,7 +222,7 @@ public final class EstandarteCena implements CenaNoJogo {
 		palco.comando("summon galetocraft:esporoco 0.5 -60 " + (longe + 0.5) + " {Rotation:[180f,0f],NoAI:1b}");
 		palco.esperar(10);
 		palco.conferir(LutaDeTeste.lancar(palco), "a Rinha abriu");
-		palco.esperar(50);
+		palco.esperar(110); // o rastro do arremesso brilha bem na frente do estandarte
 	}
 
 	private void acabar() {
