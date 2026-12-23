@@ -833,6 +833,17 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	/** ... e para onde ele volta depois (null = fica por lá; só o rival de crista baixa espera a Pena num lugar só). */
 	Vec3 voltaPara;
 
+	/** Com o susto, quem guarda um lugar (rival, estreia) corre para além dele; passado o susto, ele volta sozinho. */
+	@Override
+	public boolean isWithinHome(BlockPos onde) {
+		return isAssustado() || super.isWithinHome(onde);
+	}
+
+	@Override
+	public boolean isWithinHome(Vec3 onde) {
+		return isAssustado() || super.isWithinHome(onde);
+	}
+
 	/** Está fugindo ou voltando da fuga para o lugar onde esperava. */
 	public boolean foraDoLugar() {
 		return isAssustado() || this.voltaPara != null;

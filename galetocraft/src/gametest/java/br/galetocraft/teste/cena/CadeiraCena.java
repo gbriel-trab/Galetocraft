@@ -227,6 +227,8 @@ public final class CadeiraCena implements CenaNoJogo {
 
 	private static void visita(Palco palco) {
 		palco.bando("taturico:12", "pirococo:12", "axococo:12", "faiscoco:12");
+		// um bem mais forte guardado no Plantel: o Mestre não olha para ele
+		palco.fazerNoServidor(p -> EquipeTreinador.gravar(p, new EquipeTreinador(EquipeTreinador.de(p).equipe(), List.of(Palco.galeto("cocorrego:60", p.getRandom())), true, true)));
 		palco.comando("tp @p 3.5 -60 -1.5 150 8");
 		palco.comando("time set 11900");
 		palco.esperar(45);
@@ -331,6 +333,8 @@ public final class CadeiraCena implements CenaNoJogo {
 		palco.conferirIgual(List.of("axococo", "taturico"), time(e, "equipe"), "entram os escolhidos, na ordem");
 		palco.conferir(time(e, "equipeAdv").size() == 2 && time(e, "equipeAdv").stream().allMatch(s -> !Mote.CAIPIRA.barra(DadosGaletocraft.get().especie(s), Elemento.FOGO)),
 				"o Mestre também só leva Caipira: " + time(e, "equipeAdv"));
+		palco.conferir(e.getAsJsonArray("equipeAdv").asList().stream().allMatch(x -> x.getAsJsonObject().get("nivel").getAsInt() == 12),
+				"no nível do mais forte do Bando (12), e não no do 60 que está guardado");
 		palco.conferir(palco.noServidor(p -> Palco.galetos(p).stream().allMatch(g -> g.getY() < -57.5 && g.getZ() > -6)), "a Rinha é na rua, e não em cima da casa: "
 				+ palco.noServidor(p -> Palco.galetos(p).stream().map(g -> g.blockPosition().toShortString()).toList()));
 		LutaDeTeste.suaVez(palco);
