@@ -77,13 +77,17 @@ public final class PesoCena implements CenaNoJogo {
 
 	/** O tempo de um tick inteiro do servidor, em milissegundos (o do meio, em 200). */
 	private static double tickDoMeio(Palco palco) {
-		return palco.noServidor(p -> {
-			final long[] t = new long[200];
-			for (int i = 0; i < t.length; i++)
-				t[i] = tick(p.level().getServer());
-			java.util.Arrays.sort(t);
-			return t[t.length / 2] / 1e6;
-		});
+		final long[] t = new long[200];
+		for (int feito = 0; feito < t.length; feito += 40) { // aos poucos: com a máquina cheia, tudo de uma vez passa dos 10 segundos da ferramenta
+			final int de = feito;
+			palco.fazerNoServidor(p -> {
+				for (int i = de; i < de + 40; i++)
+					t[i] = tick(p.level().getServer());
+			});
+			palco.esperar(1);
+		}
+		java.util.Arrays.sort(t);
+		return t[t.length / 2] / 1e6;
 	}
 
 	@Override

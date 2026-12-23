@@ -19,11 +19,15 @@ final class Relogio {
 
 	/** O servidor vive estes ticks de verdade, um por um, mas o jogador só desenha um quadro a cada {@value #PASSO}. */
 	static void acelerar(Palco palco, int ticks) {
-		for (int feito = 0; feito < ticks; feito += PASSO) {
+		for (int feito = 0; feito < ticks;) {
 			final int agora = Math.min(PASSO, ticks - feito);
-			palco.servidor.runOnServer(s -> {
-				for (int i = 0; i < agora - 1; i++)
+			feito += 1 + palco.servidor.<Integer, RuntimeException>computeOnServer(s -> {
+				// a ferramenta de teste cai se o servidor passar 10 segundos sem falar com o cliente: pára antes, com a máquina cheia
+				final long ate = System.nanoTime() + 3_000_000_000L;
+				int i = 0;
+				for (; i < agora - 1 && System.nanoTime() < ate; i++)
 					s.tickServer(() -> true);
+				return i;
 			});
 			palco.esperar(1);
 		}
