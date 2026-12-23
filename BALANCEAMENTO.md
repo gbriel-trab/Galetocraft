@@ -242,24 +242,26 @@ Na captura vale a mesma divisão: quem lutou leva o valor cheio e o resto do Ban
 
 ### O mato para no 50
 
-O nível do mato não acompanha mais o Bando: é sorteado, e o alto é raro. Quem está começando sobe depressa se vencer alguém bem mais forte; quem passa do 50 quase não ganha nada no mato, porque a vitória contra alguém muito mais fraco vale pouco (no mínimo um quarto).
+O nível do mato não acompanha mais o Bando: é sorteado, e o alto é raro. Quem está começando sobe depressa se vencer alguém bem mais forte; para quem passa do 50, a vitória no mato vale pouco (contra alguém muito mais fraco, no mínimo um quarto), e o que mais pesa ali é a cartela do terreiro.
 
-| Do nível | No mato, vencendo quem vier | No mato, só contra quem está até 5 níveis acima | Contra alguém sempre do seu nível |
-|---|--:|--:|--:|
-| 5 ao 10 | 4 | 11 | 11 |
-| 10 ao 20 | 28 | 58 | 37 |
-| 20 ao 30 | 86 | 140 | 57 |
-| 30 ao 40 | 219 | 280 | 77 |
-| 40 ao 50 | 508 | 525 | 97 |
-| 50 ao 60 | 1.042 | 1.042 | 117 |
-| 60 ao 70 | 1.824 | 1.824 | 137 |
-| 70 ao 80 | 2.633 | 2.633 | 157 |
-| 80 ao 90 | 3.377 | 3.377 | 177 |
-| 90 ao 100 | 4.194 | 4.194 | 197 |
-| 5 ao 50 | 843 | 1.013 | 276 |
-| 50 ao 100 | 13.068 | 13.068 | 785 |
+A cartela paga a cada um do Bando a vitória contra um Caipira do nível do mais forte. A terceira coluna supõe uma cartela a cada 3 lutas: é uma estimativa de quem joga sem olhar para ela (de olho nela, é uma a cada 2). As outras colunas, e as tabelas de cima, não contam a cartela.
 
-A última coluna é a dos adversários que acompanham o jogador: o Mestre (no nível do mais forte do Bando), a cadeira de macarrão (uma vez por noite, cada Mestre), o galista (na média dos três primeiros), o espantalho de um amigo (o trio dele, uma vez por dia) e metade da vitória do amigo a que se assiste. Do 50 em diante, é deles que vem quase toda a XP. A exceção do mato é a Lenda, sempre no 80: vencê-la vale 5.145 de XP para quem está no 50, contra 775 de um Caipira do 50.
+| Do nível | No mato, vencendo quem vier | No mato, só contra quem está até 5 níveis acima | No mato, vencendo quem vier, com a cartela | Contra alguém sempre do seu nível |
+|---|--:|--:|--:|--:|
+| 5 ao 10 | 4 | 11 | 4 | 11 |
+| 10 ao 20 | 28 | 58 | 22 | 37 |
+| 20 ao 30 | 86 | 140 | 57 | 57 |
+| 30 ao 40 | 219 | 280 | 112 | 77 |
+| 40 ao 50 | 508 | 525 | 184 | 97 |
+| 50 ao 60 | 1.042 | 1.042 | 262 | 117 |
+| 60 ao 70 | 1.824 | 1.824 | 335 | 137 |
+| 70 ao 80 | 2.633 | 2.633 | 399 | 157 |
+| 80 ao 90 | 3.377 | 3.377 | 459 | 177 |
+| 90 ao 100 | 4.194 | 4.194 | 518 | 197 |
+| 5 ao 50 | 843 | 1.013 | 376 | 276 |
+| 50 ao 100 | 13.068 | 13.068 | 1.971 | 785 |
+
+A última coluna é a dos adversários que acompanham o jogador: o Mestre (no nível do mais forte do Bando), a cadeira de macarrão (uma vez por noite, cada Mestre), o galista (na média dos três primeiros), o espantalho de um amigo (o trio dele, uma vez por dia) e metade da vitória do amigo a que se assiste. Do 50 em diante, são eles que fazem subir mais depressa. A exceção do mato é a Lenda, sempre no 80: vencê-la vale 5.145 de XP para quem está no 50, contra 775 de um Caipira do 50.
 
 ### Decisão: ficam os valores do cartão
 

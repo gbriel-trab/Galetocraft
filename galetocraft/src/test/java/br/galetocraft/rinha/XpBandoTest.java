@@ -171,13 +171,14 @@ class XpBandoTest {
 
 	@Test
 	void aTabelaDoMatoQueParaNoTetoSaiDoMotor() throws IOException {
-		final List<MatchResult> linhas = linhas("\\| (\\d+) ao (\\d+) \\| ([\\d.]+) \\| ([\\d.]+) \\| ([\\d.]+) \\|");
+		final List<MatchResult> linhas = linhas("\\| (\\d+) ao (\\d+) \\| ([\\d.]+) \\| ([\\d.]+) \\| ([\\d.]+) \\| ([\\d.]+) \\|");
 		assertEquals(12, linhas.size(), REFAZER);
 		for (MatchResult l : linhas) {
 			final int de = Integer.parseInt(l.group(1)), ate = Integer.parseInt(l.group(2));
 			assertEquals(vitorias(de, ate, XpBandoTest::media), numero(l.group(3)), l.group() + " " + REFAZER);
 			assertEquals(vitorias(de, ate, n -> mediaAte(5, n)), numero(l.group(4)), l.group() + " " + REFAZER);
-			assertEquals(vitorias(de, ate, n -> XpBando.vitoria(CAIPIRA, n, n)), numero(l.group(5)), l.group() + " " + REFAZER);
+			assertEquals(vitorias(de, ate, n -> media(n) + XpBando.daCartela(n) / 3.0), numero(l.group(5)), l.group() + " " + REFAZER); // uma cartela a cada 3 lutas
+			assertEquals(vitorias(de, ate, n -> XpBando.vitoria(CAIPIRA, n, n)), numero(l.group(6)), l.group() + " " + REFAZER);
 		}
 	}
 
