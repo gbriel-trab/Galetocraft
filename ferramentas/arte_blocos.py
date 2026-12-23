@@ -1408,7 +1408,7 @@ def galo_do_telhado():
                            "fallback": {"type": "minecraft:model", "model": f"galetocraft:item/{nome}_na_mao"}}}, ATIVOS / f"items/{nome}.json")
 
 
-GALO_NA_MAO = {"firstperson_righthand": {"rotation": [0, 65, 0], "translation": [0, -1, 0], "scale": [.36, .36, .36]}, "firstperson_lefthand": {"rotation": [0, 65, 0], "translation": [0, -1, 0], "scale": [.36, .36, .36]},
+GALO_NA_MAO = {"firstperson_righthand": {"rotation": [0, 65, 0], "translation": [0, 0, 0], "scale": [.28, .28, .28]}, "firstperson_lefthand": {"rotation": [0, 65, 0], "translation": [0, 0, 0], "scale": [.28, .28, .28]},
                "thirdperson_righthand": {"rotation": [75, 0, 0], "translation": [0, 1, 0], "scale": [.34, .34, .34]}, "ground": {"translation": [0, 1, 0], "scale": [.3, .3, .3]}}
 
 

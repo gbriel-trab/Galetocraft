@@ -267,8 +267,11 @@ public final class GaloDoTelhadoCena implements CenaNoJogo {
 		tirar(palco, "casa", galo.add(0, -2, 0), 13, 25, -2);
 		tirar(palco, "casa_perto", galo.add(0, 0.2, 0), 4.5, -20, -1.4);
 		tirar(palco, "longe_30", galo, 30, 10, -6);
+		tirar(palco, "telhado", galo.add(0, -0.2, 0), 6, 25, 0.8);
 		palco.comando("time set 12700");
-		tirar(palco, "tardinha", galo.add(0, 0.5, 0), 6, -80, -2.6);
+		virar(palco, casa, 20, -100);
+		tirar(palco, "tardinha", galo.add(0, 0.3, 0), 7, 80, -0.7);
+		virar(palco, casa, 100, 20);
 		palco.comando("time set midnight");
 		tirar(palco, "noite", galo.add(0, 0.5, 0), 6, 25, -2.6);
 		palco.comando("time set noon");
@@ -276,6 +279,7 @@ public final class GaloDoTelhadoCena implements CenaNoJogo {
 		palco.esperar(60);
 		tirar(palco, "chuva", galo.add(0, 0.5, 0), 6, 25, -2.6);
 		palco.comando("weather clear");
+		palco.fazerNoServidor(p -> p.level().setRainLevel(0));
 		palco.fazerNoCliente(mc -> mc.options.hideGui = false);
 
 		// na mão, no inventário e no chão
