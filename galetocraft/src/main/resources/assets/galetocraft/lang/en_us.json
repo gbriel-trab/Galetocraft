@@ -1308,6 +1308,8 @@
   "galetocraft.mestres.treino": "Training",
   "galetocraft.mestres.venceu": "%s won the training. Come back whenever you want another try.",
   "galetocraft.mestres.ver": "See the move, then win.",
+  "galetocraft.mira.desconhecida": "???",
+  "galetocraft.mira.nivel": "%1$s · Lv. %2$s",
   "galetocraft.mote.caipira.nome": "Free-Range only",
   "galetocraft.mote.caipira.regra": "Only Free-Range galetos fight.",
   "galetocraft.mote.caipira.verso.1": "Free-Range only, plain and true:",

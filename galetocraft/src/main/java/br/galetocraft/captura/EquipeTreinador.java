@@ -115,9 +115,9 @@ public record EquipeTreinador(List<Guardado> equipe, List<Guardado> reservas, bo
 		return null;
 	}
 
-	/** O maior nível que o treinador tem, no bando ou no plantel (1 se ele não tem nenhum). */
+	/** O maior nível do bando (1 se ele está vazio): é por ele que os Mestres vêm. Quem está guardado no plantel não conta. */
 	public int maiorNivel() {
-		return todos().stream().mapToInt(g -> g.individuo().nivel()).max().orElse(1);
+		return equipe.stream().mapToInt(g -> g.individuo().nivel()).max().orElse(1);
 	}
 
 	/** Mesma equipe com um galeto mudado (apelido, estrela...); se ele não é daqui, devolve a mesma equipe. */

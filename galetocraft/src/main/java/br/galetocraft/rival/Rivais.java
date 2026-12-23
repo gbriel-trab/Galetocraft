@@ -26,6 +26,7 @@ import br.galetocraft.galo.Individuo;
 import br.galetocraft.jogador.PenaDoJogador;
 import br.galetocraft.meta.Caderneta;
 import br.galetocraft.rinha.EventosRinha;
+import br.galetocraft.spawn.NiveisDoMato;
 import br.galetocraft.texto.Textos;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -48,7 +49,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 
 /**
- * Rival de topete (ideia 16). O indomado que vence um jogador sobe um nível, ganha apelido em cima da cabeça e fica ali,
+ * Rival de topete (ideia 16). O indomado que vence um jogador sobe um nível (até o teto do mato), ganha apelido em cima da cabeça e fica ali,
  * cantando alto, à espera da revanche: é um por jogador, só ele pode desafiá-lo, e em três dias o rival desiste. Vencida a
  * revanche, o rival baixa a crista ({@link Papel#RIVAL_VENCIDO}) em vez de fugir, e a Pena do dono da rixa pega com certeza.
  * <p>
@@ -254,7 +255,7 @@ public final class Rivais {
 		final ServerLevel mundo = (ServerLevel) g.level();
 		final MinecraftServer servidor = mundo.getServer();
 		final int nivel = g.individuo().nivel();
-		g.individuo().definirNivel(Math.min(Regras.NIVEL_MAXIMO, nivel + 1));
+		g.individuo().definirNivel(NiveisDoMato.depoisDeVencer(g.dadosEspecie(), nivel));
 		final int vez = jogador.getAttachedOrElse(QUANTOS, 0);
 		jogador.setAttached(QUANTOS, vez + 1);
 
@@ -286,7 +287,6 @@ public final class Rivais {
 		final Rixa x = new Rixa(antes.dono(), jogador.getName().getString(), antes.apelido(), antes.lugar(), Prazo.daqui(g.level(), DIAS_DEPOIS));
 		g.setAttached(RIXA, x);
 		g.definirPapel(Papel.RIVAL_VENCIDO);
-		g.setTarget(null);
 		g.getNavigation().stop();
 		g.setDormindo(false);
 		batizar(g, x, COR_VENCIDO);
@@ -320,7 +320,7 @@ public final class Rivais {
 		}
 		if (g.papel() == Papel.RIVAL && g.tickCount >= v.cantaEm) {
 			v.cantaEm = g.tickCount + 20 * (CANTO_DE + g.getRandom().nextInt(CANTO_ATE - CANTO_DE + 1));
-			if (g.getTarget() == null && !g.isVoando() && mundo.getNearestPlayer(g, CANTO_BLOCOS) != null)
+			if (!g.isAssustado() && !g.isVoando() && mundo.getNearestPlayer(g, CANTO_BLOCOS) != null)
 				cantar(g, mundo);
 		}
 	}

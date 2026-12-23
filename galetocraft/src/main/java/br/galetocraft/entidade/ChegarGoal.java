@@ -37,7 +37,7 @@ final class ChegarGoal extends Goal {
 
 	@Override
 	public boolean canUse() {
-		return this.galo.chegada != null && this.galo.isAlive() && this.galo.getTarget() == null && !this.galo.emRinha()
+		return this.galo.chegada != null && this.galo.isAlive() && !this.galo.emRinha()
 				&& this.galo.papel() != Papel.DESPEDIDA;
 	}
 

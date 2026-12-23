@@ -104,6 +104,9 @@ public class GaletocraftClient implements ClientModInitializer {
 		br.galetocraft.client.mundo.PenasDouradas.registrar();
 		br.galetocraft.client.mundo.Cantoria.registrar();
 
+		// ---- mato: o nível de quem está na mira ----
+		NivelNaMira.registrar();
+
 		// ---- depois da Rinha: rival, nome de guerra, XP do Bando ----
 		ParticulasDaQueda.registrar();
 		ClientPlayNetworking.registerGlobalReceiver(br.galetocraft.captura.NomeDeGuerra.Gritou.TIPO,

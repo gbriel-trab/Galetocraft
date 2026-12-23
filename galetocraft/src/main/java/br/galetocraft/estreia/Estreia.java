@@ -274,6 +274,8 @@ public final class Estreia {
 			return;
 		}
 		final GaloEntity atrevido = g.atrevido();
+		if (atrevido.isAssustado())
+			return; // o jogador bateu nele: corre, e depois volta e canta de novo
 		if (g.fase != Fase.VINDO)
 			atrevido.getLookControl().setLookAt(p, 20, 20);
 		switch (g.fase) {

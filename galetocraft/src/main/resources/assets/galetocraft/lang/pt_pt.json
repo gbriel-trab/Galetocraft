@@ -1308,6 +1308,8 @@
   "galetocraft.mestres.treino": "Treino",
   "galetocraft.mestres.venceu": "%s venceu o treino. Volte quando quiser tentar de novo.",
   "galetocraft.mestres.ver": "Precisa ver o golpe e vencer.",
+  "galetocraft.mira.desconhecida": "???",
+  "galetocraft.mira.nivel": "%1$s · Nv. %2$s",
   "galetocraft.mote.caipira.nome": "Só Caipira",
   "galetocraft.mote.caipira.regra": "Só luta galeto Caipira.",
   "galetocraft.mote.caipira.verso.1": "Hoje é dia de Caipira:",

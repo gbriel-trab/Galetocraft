@@ -14,7 +14,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
-import br.galetocraft.galista.TimeGalista;
 import br.galetocraft.galo.Individuo;
 import br.galetocraft.meta.Caderneta;
 import br.galetocraft.registro.BlocoDoTerreiro;
@@ -151,7 +150,7 @@ public final class Escada {
 	 */
 	static List<Guardado> proximo(ServerPlayer jogador) {
 		final Altura a = de(jogador);
-		final int nivel = TimeGalista.nivel(EquipeTreinador.de(jogador).equipe());
+		final int nivel = TrioDaEscada.nivel(EquipeTreinador.de(jogador).equipe());
 		List<Guardado> trio = Ficha.queExistem(a.proximo());
 		if (trio.size() < 3) {
 			trio = TrioDaEscada.sortear(a.degrau() + 1, nivel, jogador.getRandom());
