@@ -4,6 +4,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import br.galetocraft.dados.Golpe;
+import br.galetocraft.dados.Suportes;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+
 import net.minecraft.server.level.ServerPlayer;
 
 /** Abre às cenas de teste (que ficam em outro pacote) o que a Rinha guarda para si. */
@@ -29,6 +35,47 @@ public final class AcessoRinha {
 				c.hp = c.hpMax;
 				c.energia = 100;
 			});
+	}
+
+	/**
+	 * Arruma a luta para este golpe do ativo poder ser usado agora: o clima ou o santuário que ele pede, o estado ou o bônus do
+	 * adversário, um ferido ou um caído na reserva. Devolve o que ainda falta, ou null se ele já pode.
+	 */
+	public static String prepararPara(ServerPlayer p, String golpe) {
+		final Rinha r = rinha(p);
+		final Golpe g = r == null ? null : r.meu().golpes.stream().filter(x -> x.id().equals(golpe)).findFirst().orElse(null);
+		if (g == null)
+			return "não está na grade";
+		final JsonObject sup = Suportes.get().efeito(golpe);
+		if (sup != null) {
+			final JsonObject ex = sup.has("exige") ? sup.getAsJsonObject("exige") : new JsonObject();
+			for (String k : List.of("clima", "santuario"))
+				if (ex.has(k))
+					r.campo.invocar(ex.get(k).getAsString());
+			if (ex.has("estado_alvo"))
+				r.adv.estado = "Queimadura";
+			if (ex.has("bonus_alvo")) {
+				final Modificador m = new Modificador("teste", "teste");
+				m.dano = 10;
+				m.ataques = 3;
+				r.adv.mods.add(m);
+			}
+			final List<Combatente> reserva = r.meus.stream().filter(c -> c != r.meu()).toList();
+			for (JsonElement e : sup.getAsJsonArray("efeitos"))
+				switch (e.getAsJsonObject().get("tipo").getAsString()) {
+					case "ressuscita" -> reserva.getLast().hp = 0;
+					case "sacrificio" -> reserva.getFirst().hp = reserva.getFirst().hpMax / 2;
+					default -> {
+					}
+				}
+		}
+		return r.motivo(g, r.meu());
+	}
+
+	/** Qual do time do jogador está na arena (0 = o primeiro). */
+	public static int ativo(ServerPlayer p) {
+		final Rinha r = rinha(p);
+		return r == null ? -1 : r.meus.indexOf(r.meu());
 	}
 
 	/** Quanto o clima e o santuário da Rinha dão a um golpe deste elemento (0,25 = +25%). */
