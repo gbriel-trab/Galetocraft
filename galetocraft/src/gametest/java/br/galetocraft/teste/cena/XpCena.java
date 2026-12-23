@@ -314,7 +314,7 @@ public final class XpCena implements CenaNoJogo {
 		cheia = PartilhaXp.parte(vitoriaContra("carangoco", 47, 50), 0.25);
 		palco.conferirIgual(List.of(cheia, PartilhaXp.parte(cheia, 0.5)), ganhos(palco, antes, ids), "repetida no mundo: um quarto");
 		leu(palco, "repetida", "xp.ganhou_captura", nome("vagalo"), cheia);
-		palco.conferirIgual(3, LIDO.size(), "aviso curto: a captura e duas linhas de XP");
+		palco.conferirIgual(3, LIDO.size(), "aviso curto: a captura e duas linhas de XP " + LIDO);
 
 		// o primeiro no nível máximo não ganha nem é avisado; o resto continua ganhando
 		ids = palco.bando("vagalo:100", "taturico:30");
