@@ -229,6 +229,9 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 		if (rival)
 			fila.submitText(pose, x, 0, nome, false, Font.DisplayMode.SEE_THROUGH, LightTexture.FULL_BRIGHT, 0x60FFFFFF, 0, 0);
 		fila.submitText(pose, x, 0, nome, false, Font.DisplayMode.NORMAL, LightTexture.FULL_BRIGHT, 0xFFFFFFFF, 0, 0xFF24140A);
+		// de novo, um fio à frente: só com o do Minecraft o contorno às vezes engole pedaços das letras
+		pose.translate(0, 0, 0.3f);
+		fila.submitText(pose, x, 0, nome, false, Font.DisplayMode.NORMAL, LightTexture.FULL_BRIGHT, 0xFFFFFFFF, 0, 0);
 		pose.popPose();
 	}
 

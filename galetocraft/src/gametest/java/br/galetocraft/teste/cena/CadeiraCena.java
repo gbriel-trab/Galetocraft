@@ -333,7 +333,7 @@ public final class CadeiraCena implements CenaNoJogo {
 		palco.conferirIgual(List.of("axococo", "taturico"), time(e, "equipe"), "entram os escolhidos, na ordem");
 		palco.conferir(time(e, "equipeAdv").size() == 2 && time(e, "equipeAdv").stream().allMatch(s -> !Mote.CAIPIRA.barra(DadosGaletocraft.get().especie(s), Elemento.FOGO)),
 				"o Mestre também só leva Caipira: " + time(e, "equipeAdv"));
-		palco.conferir(e.getAsJsonArray("equipeAdv").asList().stream().allMatch(x -> x.getAsJsonObject().get("nivel").getAsInt() == 12),
+		palco.conferir(e.getAsJsonObject("adv").get("nivel").getAsInt() == 12,
 				"no nível do mais forte do Bando (12), e não no do 60 que está guardado");
 		palco.conferir(palco.noServidor(p -> Palco.galetos(p).stream().allMatch(g -> g.getY() < -57.5 && g.getZ() > -6)), "a Rinha é na rua, e não em cima da casa: "
 				+ palco.noServidor(p -> Palco.galetos(p).stream().map(g -> g.blockPosition().toShortString()).toList()));

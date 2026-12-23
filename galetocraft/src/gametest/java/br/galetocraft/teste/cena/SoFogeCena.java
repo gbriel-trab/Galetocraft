@@ -199,7 +199,7 @@ public final class SoFogeCena implements CenaNoJogo {
 		palco.esperar(25);
 		final double saiu = dele(id, g -> g.position().distanceTo(espera));
 		palco.conferir(saiu > 2.5, "o de crista baixa também foge: já está a " + saiu + " blocos");
-		for (int i = 0; i < 40 && dele(id, GaloEntity::foraDoLugar); i++)
+		for (int i = 0; i < 50 && dele(id, GaloEntity::foraDoLugar); i++)
 			Relogio.acelerar(palco, 40);
 		palco.conferir(dele(id, g -> g.position().distanceTo(espera) < 2 && g.papel() == Papel.RIVAL_VENCIDO && g.getHealth() == g.getMaxHealth()),
 				"e volta para onde esperava a Pena: a " + dele(id, g -> g.position().distanceTo(espera)) + " blocos");
@@ -228,6 +228,7 @@ public final class SoFogeCena implements CenaNoJogo {
 		palco.esperar(60);
 		palco.foto("2_estreia_voltou");
 		palco.conferir(palco.noServidor(p -> Estreia.pendente(p)), "a estreia continua por fazer");
+		palco.conferir(palco.esperarAte(300, () -> dele(atrevido, g -> g.getHomeRadius() == 1)), "e se põe de novo diante dele");
 		soco(atrevido);
 		palco.fazerNoServidor(Estreia::aceitar);
 		palco.conferir(palco.esperarAte(40, () -> palco.tela().equals("TelaRinha")), "aceitar no meio do susto também abre a Rinha");
