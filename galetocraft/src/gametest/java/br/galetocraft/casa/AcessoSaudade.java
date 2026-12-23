@@ -35,6 +35,11 @@ public final class AcessoSaudade {
 		return poleiro.vida.saudade().acontece();
 	}
 
+	/** Quanto o mais atrasado da festa está longe do lugar dele, em blocos. */
+	public static double foraDoLugar(PoleiroMemoria poleiro) {
+		return poleiro.vida.saudade().foraDoLugar();
+	}
+
 	/** Está numa festa (ou numa dança) agora? */
 	public static boolean naFesta(PoleiroMemoria poleiro, GaloEntity g) {
 		return poleiro.vida.emprestado(g);
