@@ -25,6 +25,7 @@ final class TesteLeve {
 		final String[] t = System.getenv().getOrDefault("GALETO_TELA", larguraFotos + "x" + alturaFotos).split("x");
 		largura = Integer.parseInt(t[0].trim());
 		altura = Integer.parseInt(t[1].trim());
+		br.galetocraft.meta.Cartelas.testeParar(true);
 		contexto.getInput().resizeWindow(320, 240);
 		contexto.runOnClient(mc -> {
 			mc.options.getSoundSourceOptionInstance(SoundSource.MASTER).set(0.0);

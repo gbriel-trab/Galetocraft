@@ -55,6 +55,9 @@ public final class Cartelas {
 	private static final Map<UUID, Boolean> A_PAGAR = new HashMap<>();
 	private static final Map<UUID, Integer> FESTAS = new HashMap<>();
 
+	/** Nos testes do jogo ela fica parada, menos na cena dela: um carimbo sorteado daria XP no meio de uma conta de outra cena. */
+	private static volatile boolean parada;
+
 	private Cartelas() {}
 
 	/** Servidor → cliente: estas metas acabaram de ganhar o carimbo. */
@@ -118,7 +121,7 @@ public final class Cartelas {
 	/** O jogador fez estas coisas agora: carimba as que estão na cartela dele. */
 	static void cumpriu(ServerPlayer jogador, Set<MetaDaCartela> metas) {
 		final Cartela antes = Cartela.de(jogador);
-		if (!antes.vale() || antes.fechou())
+		if (parada || !antes.vale() || antes.fechou())
 			return;
 		final Cartela depois = antes.carimbar(metas);
 		if (depois == antes)
@@ -174,6 +177,11 @@ public final class Cartelas {
 			for (int i = 0; i < 3; i++)
 				mundo.sendParticles(ParticulasRinha.pena(PENAS[mundo.getRandom().nextInt(PENAS.length)]), onde.x, onde.y, onde.z, 1, 1.5, 0.35, 1.5, 0.05);
 		}
+	}
+
+	/** Só para o teste automático: liga ou para a cartela de todos. */
+	public static void testeParar(boolean parar) {
+		parada = parar;
 	}
 
 	/** Só para o teste automático: esta cartela no lugar da que ele tem. */

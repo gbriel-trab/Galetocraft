@@ -50,12 +50,16 @@ final class Feitos {
 		/** O último Vigor visto (−1 = ainda não foi visto). */
 		int vigor = -1;
 		/** O nível com que entrou (a XP da vitória chega antes do fim). */
-		int nivel;
+		final int nivel;
 		int esquivas, nocautes, nocautesSozinho, aguentou, atacado;
 		boolean perdeuVigor, quaseCaiu, virou, umGolpeSo, comEmbalo, bateuLevou, maisForte;
 		/** O duelo de agora: contra quem, quantas ações e quanto de Vigor já tirou dele; e o duelo mais comprido que venceu. */
 		Combatente contra;
 		int acoes, tirou, duelo;
+
+		Conta(int nivel) {
+			this.nivel = nivel;
+		}
 	}
 
 	private final Map<Combatente, Conta> contas = new IdentityHashMap<>();
@@ -69,7 +73,7 @@ final class Feitos {
 	private final EnumSet<Fato> fatos = EnumSet.noneOf(Fato.class);
 
 	private Conta conta(Combatente c) {
-		return contas.computeIfAbsent(c, x -> new Conta());
+		return contas.computeIfAbsent(c, x -> new Conta(x.individuo.nivel()));
 	}
 
 	/** Olha o Vigor de cada um do bando do jogador. */
@@ -80,8 +84,6 @@ final class Feitos {
 			if (c.campo != null && c.campo.ativo("chuva"))
 				fatos.add(Fato.CHUVA);
 			final Conta n = conta(c);
-			if (n.vigor < 0)
-				n.nivel = c.individuo.nivel();
 			if (n.vigor == c.hp)
 				continue;
 			n.perdeuVigor |= c.hp < (n.vigor < 0 ? c.hpMax : n.vigor);
