@@ -1,10 +1,16 @@
 # Galetocraft · Galetário 3D
 
-24 Cocorídeos de #001 a #024 · Seleção de 21 de dezembro de 2026
+24 Cocorídeos de #001 a #024 · Seleção de 22 de dezembro de 2026
 
 [Manifesto com versões e hashes](manifesto.json) · [Verificador local](validar.py) · [Instruções para o Claude](PROMPT_CLAUDE.txt)
 
-A seleção contém uma versão por espécie para uso no Claude. As referências de modelagem e pintura são Renacocó e Sirenocó V7.1. A aprovação visual é independente do teste no Minecraft.
+A seleção contém uma versão por espécie para uso no Claude. As referências de modelagem e pintura são Renacocó V7.1, Sirenocó V7.1 e Wukocó V7.3. A aprovação visual é independente do teste no Minecraft.
+
+## #006 · Cocórvolt V7.1
+
+A versão aprovada tem 12 animações, incluindo Trovoada. A V5.3 é uma versão anterior. Use os caminhos do manifesto para selecionar os modelos atuais.
+
+[Prévia do Cocórvolt](Cocorvolt_V7_1_Vistas.png) · [Pacote de recursos do #006 para Minecraft 1.21.11](Galetocraft_Cocorvolt_V7_1_MC1.21.11.zip)
 
 ## Conferência
 
@@ -14,7 +20,7 @@ Na raiz da entrega, com Python 3.9 ou posterior, execute
 python3 modelos/aprovados/validar.py
 ```
 
-No Windows também é possível usar `py -3 modelos/aprovados/validar.py`. O verificador lê os arquivos locais e confere os 144 hashes, os números de catálogo, os nomes de clipes, os ossos e as dimensões das texturas. A contagem esperada é de 24 projetos Blockbench, 24 prévias GLB, 96 recursos e 182 clipes.
+No Windows também é possível usar `py -3 modelos/aprovados/validar.py`. O verificador lê os arquivos locais e confere os 144 hashes, os números de catálogo, os nomes de clipes, os ossos e as dimensões das texturas. A contagem esperada é de 24 projetos Blockbench, 24 prévias GLB, 96 recursos e 188 clipes.
 
 ## Escolha das versões
 
@@ -31,7 +37,7 @@ As origens no manifesto são relativas à pasta deste documento. A pasta [recurs
 | 003 | Esporocó | V5 | 8 | [BBMODEL](Esporoco_V5.bbmodel) · [GLB](Esporoco_V5.glb) | [Geometria](recursos/esporoco.geo.json) · [Animações](recursos/esporoco.animation.json) |
 | 004 | Cocórak | V5.2 Barriga Quadrada | 7 | [BBMODEL](Cocorak_V5_2_Barriga_Quadrada.bbmodel) · [GLB](Cocorak_V5_2_Barriga_Quadrada.glb) | [Geometria](recursos/cocorak.geo.json) · [Animações](recursos/cocorak.animation.json) |
 | 005 | Cocórion | V5.5 Vendaval | 7 | [BBMODEL](Cocorion_V5_5_Vendaval.bbmodel) · [GLB](Cocorion_V5_5_Vendaval.glb) | [Geometria](recursos/cocorion.geo.json) · [Animações](recursos/cocorion.animation.json) |
-| 006 | Cocórvolt | V5.3 | 6 | [BBMODEL](Cocorvolt_V5_3.bbmodel) · [GLB](Cocorvolt_V5_3.glb) | [Geometria](recursos/cocorvolt.geo.json) · [Animações](recursos/cocorvolt.animation.json) |
+| 006 | Cocórvolt | V7.1 | 12 | [BBMODEL](Cocorvolt_V7_1.bbmodel) · [GLB](Cocorvolt_V7_1.glb) | [Geometria](recursos/cocorvolt.geo.json) · [Animações](recursos/cocorvolt.animation.json) |
 | 007 | Taturico | V6 | 7 | [BBMODEL](Taturico_V6.bbmodel) · [GLB](Taturico_V6.glb) | [Geometria](recursos/taturico.geo.json) · [Animações](recursos/taturico.animation.json) |
 | 008 | Axococó | V6 | 7 | [BBMODEL](Axococo_V6.bbmodel) · [GLB](Axococo_V6.glb) | [Geometria](recursos/axococo.geo.json) · [Animações](recursos/axococo.animation.json) |
 | 009 | Vagaló | V6 | 7 | [BBMODEL](Vagalo_V6.bbmodel) · [GLB](Vagalo_V6.glb) | [Geometria](recursos/vagalo.geo.json) · [Animações](recursos/vagalo.animation.json) |
