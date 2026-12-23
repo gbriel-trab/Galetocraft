@@ -168,6 +168,7 @@ public final class ClaroesCena implements CenaNoJogo {
 		final List<String> faltam = new ArrayList<>(golpes);
 		for (int rodada = 0; rodada < 14 && !faltam.isEmpty() && LutaDeTeste.suaVez(palco); rodada++) {
 			palco.fazerNoServidor(AcessoRinha::descansarTodos);
+			palco.fazerNoServidor(AcessoRinha::adversarioAguenta);
 			if (palco.noServidor(AcessoRinha::ativo) != 0) { // o golpe de antes trocou de galeto: ele volta para os que faltam
 				palco.fazerNoCliente(mc -> ((TelaRinha) mc.screen).enviar("troca", 0));
 				palco.esperar(30);
