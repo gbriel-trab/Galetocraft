@@ -165,6 +165,8 @@ final class ArenaTerreiro {
 	/** O lugar da beira da roda deste lado (0 esquerda, 1 direita), ou null se o terreno não deixa. */
 	Vec3 beira(int lado) {
 		for (double graus : BEIRA[lado]) {
+			if (Math.abs(graus - mastro) < 2 * MASTRO_TAPA) // o estandarte do jogador também fica do lado de dentro
+				continue;
 			final Vec3 p = anel(raioCerca - 0.75, graus);
 			final double y = chao(p.x, p.z);
 			if (!Double.isNaN(y))
@@ -229,49 +231,70 @@ final class ArenaTerreiro {
 		}
 	}
 
+	/** O mastro do jogador fica do lado de dentro da cerca, que atrás dela tapava o pano, o desenho e o nome. */
+	private static final double DENTRO = 0.35;
+	/** O lado do desenho, e de quanto abaixo da travessa ele e a tábua do nome começam. */
+	private static final double DESENHO = 0.66, DESENHO_CAI = 0.2, PLACA_CAI = DESENHO_CAI + DESENHO + 0.04;
+	/** A tábua do nome fica à frente do pano, de lado para o meio da roda, como a cerca atrás dela. */
+	private static final double PLACA_FRENTE = 0.5, LETRA = 0.025, MOLDURA = 0.035;
+	/** O pano escolhido e a tábua pegam a luz da lanterna: de noite ainda se vê de que cor são. */
+	private static final String LUZ = "brightness:{sky:15,block:9},";
+
 	/**
 	 * Os dois cantos da rinha (07/12): um mastro com lanterna de cada lado, atrás da luta, com um estandarte de pano
-	 * pendurado numa travessa, ponta em losango e um emblema dourado: vermelho no do adversário (à esquerda de quem olha),
-	 * verde no do jogador (à direita), as mesmas cores dos cartões da tela. O do jogador é coroado pelas sete plumas dos
-	 * Mestres (ideia 19): fica no pedaço da cerca em que ninguém o tapa e na altura em que os cartões não o cobrem. Em
-	 * terreno torto nenhum dos dois aparece.
+	 * pendurado numa travessa e ponta em losango. O do adversário (à esquerda de quem olha) é vermelho, com um emblema
+	 * dourado. O do jogador (à direita) tem o pano, o desenho e o nome que ele escolheu no Galetário ({@link Estandarte}) e é
+	 * coroado pelas sete plumas dos Mestres (ideia 19): fica no pedaço da cerca em que ninguém o tapa e na altura em que os
+	 * cartões da tela não o cobrem. Em terreno torto nenhum dos dois aparece.
 	 *
 	 * @param pessoa o adversário de carne e osso, que assiste de dentro da roda (null contra indomado)
 	 */
 	void hastear(ServerPlayer jogador, Entity meu, Entity adv, Entity pessoa) {
 		final Vec3 olho = jogador.getEyePosition();
+		final Estandarte seu = Estandarte.de(jogador);
+		final String nome = Estandarte.naArena(jogador);
 		final List<double[]> naFrente = new ArrayList<>(List.of(vulto(olho, meu, adv), vulto(olho, adv, meu)));
 		if (pessoa != null)
 			naFrente.add(vulto(olho, pessoa, pessoa));
+		final double raio = raioCerca - DENTRO;
 		double melhor = -1, graus = 40;
 		for (int g = -10; g <= 85; g += 5) {
-			final Vec3 p = anel(raioCerca + 0.45, g);
+			final Vec3 p = anel(raio, g);
 			if (Double.isNaN(chao(p.x, p.z)))
 				continue;
-			// entre dois lugares bons, o mais perto do canto
-			final double v = aparece(olho, jogador.getYRot(), p.add(0, altoDoLeque(jogador, p), 0), tamanhoDoLeque(olho, p), naFrente) - Math.abs(g - 40) * 0.001;
+			final double alto = altoDoLeque(jogador, p), topo = alto - 0.1;
+			// primeiro as plumas; entre dois lugares bons para elas, o que mostra o pano e o nome; e então o mais perto do canto
+			final double v = Math.round(20 * aparece(olho, jogador.getYRot(), pontosDoLeque(p.add(0, alto, 0), tamanhoDoLeque(olho, p)), naFrente))
+					+ 0.5 * aparece(olho, jogador.getYRot(), pontosDaFaixa(p.add(0, topo - DESENHO_CAI - DESENHO / 2, 0), direita, DESENHO), naFrente)
+					+ (nome.isEmpty() ? 0 : 0.4 * aparece(olho, jogador.getYRot(), pontosDaFaixa(p.add(0, topo - PLACA_CAI - 0.15, 0), aoLongo(p), larguraDaPlaca(nome, letra(olho, p))), naFrente))
+					- Math.abs(g - 40) * 0.002;
 			if (v > melhor) {
 				melhor = v;
 				graus = g;
 			}
 		}
-		final Vec3 a = anel(raioCerca + 0.3, -52), b = anel(raioCerca + 0.45, graus);
+		final Vec3 a = anel(raioCerca + 0.3, -52), b = anel(raio, graus);
 		final double ya = chao(a.x, a.z), yb = chao(b.x, b.z);
 		if (Double.isNaN(ya) || Double.isNaN(yb))
 			return;
 		this.mastro = graus;
-		estandarte("red_wool", new Vec3(a.x, ya, a.z), 3.8, false);
+		estandarte(null, new Vec3(a.x, ya, a.z), 3.8);
+		final Vec3 pe = new Vec3(b.x, yb, b.z);
 		final double alto = altoDoLeque(jogador, b);
-		estandarte("green_wool", new Vec3(b.x, yb, b.z), alto, true);
+		estandarte(seu, pe, alto);
 		final int recorde = br.galetocraft.desafio.Escada.de(jogador).recorde();
 		if (recorde > 0)
-			amarrar(br.galetocraft.desafio.Fita.de(recorde).bloco, new Vec3(b.x, yb, b.z), alto);
-		br.galetocraft.mestre.LequeDePlumas.montar(mundo, new Vec3(b.x, yb + alto - 0.02, b.z).subtract(frente.scale(0.2)), frente, tamanhoDoLeque(olho, b),
+			amarrar(br.galetocraft.desafio.Fita.de(recorde).bloco, pe, alto);
+		br.galetocraft.mestre.LequeDePlumas.montar(mundo, pe.add(0, alto - 0.02, 0).subtract(frente.scale(0.2)), frente, tamanhoDoLeque(olho, b),
 				jogador, MARCA, tag);
+		if (!nome.isEmpty())
+			placa(nome, pe.add(0, alto - 0.1 - PLACA_CAI, 0), letra(olho, b));
 	}
 
-	/** Um mastro com o pano na frente, virado para a câmera; o do jogador leva o leque em cima e a lanterna pendurada na ponta. */
-	private void estandarte(String pano, Vec3 m, double alto, boolean doJogador) {
+	/** Um mastro com o pano na frente, virado para a câmera; o do jogador leva o leque em cima e a lanterna pendurada na ponta. {@code seu} é null no do adversário. */
+	private void estandarte(Estandarte seu, Vec3 m, double alto) {
+		final boolean doJogador = seu != null;
+		final String pano = doJogador ? seu.pano() : "red_wool";
 		final double larg = 0.8, comp = Math.min(1.45, alto - 0.45), lado = larg / Math.sqrt(2), emblema = 0.22, yaw = Math.atan2(-direita.z, direita.x);
 		final Vec3 f = m.subtract(frente.scale(0.17)), e = m.subtract(frente.scale(0.2));
 		final double topo = m.y + alto - (doJogador ? 0.1 : 0.3);
@@ -282,10 +305,60 @@ final class ArenaTerreiro {
 		} else
 			bloco("lantern", "", m.x, m.y + alto, m.z, 0.7, 0.7, 0.7, 0, 0, true);
 		bloco("dark_oak_planks", "", f.x, topo, f.z, larg + (doJogador ? 0.9 : 0.2), 0.08, 0.08, yaw, 0, true);
+		luz = doJogador ? LUZ : "";
 		bloco(pano, "", f.x, topo - comp, f.z, larg, comp, 0.04, yaw, 0, true);
 		bloco(pano, "", f.x, topo - comp - lado / 2, f.z, lado, lado, 0.04, yaw, Math.PI / 4, true);
+		luz = "";
 		bloco("gold_block", "", e.x, topo - 0.16, e.z, larg, 0.06, 0.02, yaw, 0, true);
-		bloco("gold_block", "", e.x, topo - comp * 0.5 - emblema / 2, e.z, emblema, emblema, 0.02, yaw, Math.PI / 4, true);
+		if (doJogador)
+			figura(seu.figura(), e.add(0, topo - DESENHO_CAI - DESENHO / 2 - e.y, 0));
+		else
+			bloco("gold_block", "", e.x, topo - comp * 0.5 - emblema / 2, e.z, emblema, emblema, 0.02, yaw, Math.PI / 4, true);
+	}
+
+	/** O desenho escolhido, estampado no pano com o meio neste ponto. É um item só de exibição, com o modelo escolhido pela marca (items/estandarte.json). */
+	private void figura(String nome, Vec3 meio) {
+		cmd(String.format(Locale.ROOT, "summon minecraft:item_display %.3f %.3f %.3f {item_display:\"none\",Rotation:[%.2ff,0f],Tags:[\"%s\",\"%s\",\"%s\"],"
+				+ "item:{id:\"minecraft:feather\",count:1,components:{\"minecraft:item_model\":\"galetocraft:estandarte\",\"minecraft:custom_model_data\":{strings:[\"%s\"]}}},"
+				+ "brightness:{sky:15,block:15},transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[%.3ff,%.3ff,0.4f]}}",
+				meio.x, meio.y, meio.z, Math.toDegrees(Math.atan2(-frente.x, frente.z)), MARCA, tag, MARCA_FIGURA, nome, DESENHO, DESENHO));
+	}
+
+	/** O nome do terreiro numa tábua pregada à frente do mastro, com o alto nesta altura, acompanhando a cerca. */
+	private void placa(String nome, Vec3 noMastro, double letra) {
+		final Vec3 fora = noMastro.subtract(centro).multiply(1, 0, 1).normalize(), ladoDela = aoLongo(noMastro);
+		final double larg = larguraDaPlaca(nome, letra), alta = 11 * LETRA * letra, yaw = Math.atan2(-ladoDela.z, ladoDela.x);
+		final Vec3 p = noMastro.subtract(fora.scale(PLACA_FRENTE)).add(0, -alta, 0), t = p.subtract(fora.scale(0.035));
+		luz = LUZ;
+		bloco("gold_block", "", p.x, p.y - MOLDURA, p.z, larg + 2 * MOLDURA, alta + 2 * MOLDURA, 0.03, yaw, 0, true);
+		bloco("dark_oak_planks", "", p.x, p.y, p.z, larg, alta, 0.05, yaw, 0, true);
+		luz = "";
+		final String texto = Estandarte.pronto(nome) ? "{translate:\"galetocraft.estandarte.nome." + nome.substring(1) + "\",color:\"#FFF1CF\"}"
+				: "{text:" + net.minecraft.nbt.StringTag.quoteAndEscape(nome) + ",color:\"#FFF1CF\"}";
+		cmd(String.format(Locale.ROOT, "summon minecraft:text_display %.3f %.3f %.3f {text:%s,line_width:1000,background:0,shadow:1b,brightness:{sky:15,block:15},Rotation:[%.2ff,0f],"
+				+ "transformation:{left_rotation:[0f,0f,0f,1f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[%.3ff,%.3ff,%.3ff]},Tags:[\"%s\",\"%s\",\"%s\"]}",
+				t.x, p.y + 0.5 * LETRA * letra, t.z, texto, Math.toDegrees(Math.atan2(fora.x, -fora.z)), letra, letra, letra, MARCA, tag, MARCA_NOME));
+	}
+
+	/** Marcas do desenho e do nome, para achar a peça (as cenas de teste olham por elas). */
+	static final String MARCA_FIGURA = "galetocraft_estandarte_desenho", MARCA_NOME = "galetocraft_estandarte_nome";
+
+	/** Para a direita de quem está no meio da roda e olha para este ponto da cerca. */
+	private Vec3 aoLongo(Vec3 p) {
+		final Vec3 fora = p.subtract(centro).multiply(1, 0, 1).normalize();
+		return new Vec3(-fora.z, 0, fora.x);
+	}
+
+	/** O tamanho da letra do nome: quanto mais longe da câmera, maior, para se ler do mesmo jeito. */
+	private static double letra(Vec3 olho, Vec3 p) {
+		return Math.max(1, Math.min(1.5, 0.14 * Math.hypot(p.x - olho.x, p.z - olho.z)));
+	}
+
+	/** A tábua cabe o nome na língua de quem quer que olhe. */
+	private static double larguraDaPlaca(String nome, double letra) {
+		final int l = Estandarte.pronto(nome) ? java.util.Arrays.stream(br.galetocraft.texto.Textos.Lingua.values())
+				.mapToInt(x -> Estandarte.largura(br.galetocraft.texto.Textos.em(x, "estandarte.nome." + nome.substring(1)))).max().orElse(0) : Estandarte.largura(nome);
+		return (l + 8) * LETRA * letra;
 	}
 
 	/** A fita do recorde na escada do galinheiro (ideia 25), numa tabuinha escura pendurada na ponta da travessa que sobra do outro lado da lanterna. */
@@ -338,24 +411,36 @@ final class ArenaTerreiro {
 		return new double[] { meio, de, ate, elevacao(olho, quem.position().add(0, h, 0)) };
 	}
 
-	/** Quanto do leque com o nó em {@code no} aparece na tela (0 a 1): fora dela ou atrás de alguém não conta. */
-	private double aparece(Vec3 olho, double giro, Vec3 no, double tam, List<double[]> naFrente) {
-		int vistos = 0, total = 0;
+	/** Os pontos do leque com o nó em {@code no}: três por pluma. */
+	private List<Vec3> pontosDoLeque(Vec3 no, double tam) {
+		final List<Vec3> l = new ArrayList<>();
 		for (int i = -3; i <= 3; i++)
 			for (double r : new double[] { 0.45, 0.75, 0.97 }) {
 				final double a = Math.toRadians(i * 24);
-				final Vec3 p = no.add(direita.scale(Math.sin(a) * tam * r)).add(0, Math.cos(a) * tam * r, 0);
-				final double az = azimute(olho, p);
-				boolean livre = Math.abs(net.minecraft.util.Mth.wrapDegrees(az - giro)) < MEIA_TELA_GRAUS;
-				for (double[] v : naFrente) {
-					final double d = net.minecraft.util.Mth.wrapDegrees(az - v[0]);
-					livre &= d < v[1] || d > v[2] || elevacao(olho, p) > v[3];
-				}
-				total++;
-				if (livre)
-					vistos++;
+				l.add(no.add(direita.scale(Math.sin(a) * tam * r)).add(0, Math.cos(a) * tam * r, 0));
 			}
-		return vistos / (double) total;
+		return l;
+	}
+
+	/** Cinco pontos ao longo de uma peça deitada, com o meio em {@code meio}. */
+	private static List<Vec3> pontosDaFaixa(Vec3 meio, Vec3 lado, double larg) {
+		return java.util.stream.DoubleStream.of(-0.45, -0.22, 0, 0.22, 0.45).mapToObj(k -> meio.add(lado.scale(k * larg))).toList();
+	}
+
+	/** Quanto destes pontos aparece na tela (0 a 1): fora dela ou atrás de alguém não conta. */
+	private static double aparece(Vec3 olho, double giro, List<Vec3> pontos, List<double[]> naFrente) {
+		int vistos = 0;
+		for (Vec3 p : pontos) {
+			final double az = azimute(olho, p);
+			boolean livre = Math.abs(net.minecraft.util.Mth.wrapDegrees(az - giro)) < MEIA_TELA_GRAUS;
+			for (double[] v : naFrente) {
+				final double d = net.minecraft.util.Mth.wrapDegrees(az - v[0]);
+				livre &= d < v[1] || d > v[2] || elevacao(olho, p) > v[3];
+			}
+			if (livre)
+				vistos++;
+		}
+		return vistos / (double) pontos.size();
 	}
 
 	private static double azimute(Vec3 olho, Vec3 p) {
@@ -532,9 +617,12 @@ final class ArenaTerreiro {
 		cmd(String.format(Locale.ROOT,
 				"summon minecraft:block_display %.3f %.3f %.3f {block_state:{Name:\"minecraft:%s\"%s},transformation:{"
 						+ "left_rotation:[%.5ff,%.5ff,%.5ff,%.5ff],right_rotation:[0f,0f,0f,1f],translation:[%.4ff,%.4ff,%.4ff],"
-						+ "scale:[%.4ff,%.4ff,%.4ff]},Tags:[\"%s\",\"%s\"]}",
-				x, y, z, bloco, props, qx, qy, qz, qw, tx, ty, tz, sx, sy, sz, MARCA, tag));
+						+ "scale:[%.4ff,%.4ff,%.4ff]},%sTags:[\"%s\",\"%s\"]}",
+				x, y, z, bloco, props, qx, qy, qz, qw, tx, ty, tz, sx, sy, sz, luz, MARCA, tag));
 	}
+
+	/** Luz própria das próximas peças de bloco (vazio = a do lugar). */
+	private String luz = "";
 
 	/** Gira (a, b, c): primeiro em volta de z (inclinação), depois em volta de y (yaw). */
 	private static double[] girar(double a, double b, double c, double yaw, double inclinacao) {

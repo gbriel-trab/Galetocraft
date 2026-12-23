@@ -48,7 +48,10 @@ public final class ChuvaNaRinhaCena implements CenaNoJogo {
 		palco.comando("fill -9 -54 -9 9 -54 14 minecraft:air");
 
 		preparar(true, "rain");
+		// a luz do céu demora um pouco a voltar para onde o telhado estava
+		palco.conferir(palco.esperarAte(200, () -> palco.noServidor(p -> List.of(-3, -1, 0).stream().allMatch(x -> p.level().isRainingAt(new net.minecraft.core.BlockPos(x, -60, 3))))), "sem telhado, chove de novo ali");
 		palco.comando("setblock 0 -54 4 minecraft:oak_leaves[persistent=true]");
+		palco.esperar(5);
 		conferir("com uma folha em cima de um só dos galetos", true, null);
 		palco.comando("setblock 0 -54 4 minecraft:air");
 
@@ -123,7 +126,7 @@ public final class ChuvaNaRinhaCena implements CenaNoJogo {
 			LutaDeTeste.jogar(palco, true);
 			palco.esperar(3);
 			// a narração some depressa: olha enquanto a rodada passa
-			for (int i = 0; i < 900 && !palco.noCliente(mc -> !(mc.screen instanceof TelaRinha t) || t.aguardando()); i++) {
+			for (int i = 0; i < 900 && palco.noCliente(mc -> mc.screen instanceof TelaRinha t && t.aguardando()); i++) {
 				nota |= estado().toString().contains("Chuva +25%") || estado().toString().contains("Rain +25%");
 				palco.esperar(1);
 			}
