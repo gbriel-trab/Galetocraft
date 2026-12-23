@@ -300,6 +300,7 @@ public final class GerenciadorRinhas {
 		final Rinha r = new Rinha(jogador, meus, adv, meu, alvo);
 		RINHAS.put(jogador.getUUID(), r);
 		br.galetocraft.casa.ColoEMontaria.pularParaArena(meu, saida);
+		br.galetocraft.mundo.PenaDourada.entrarEmCampo(alvo);
 		GaletocraftMod.LOGGER.debug("Rinha: {} x {}", meus.get(0).nome(), adv.nome());
 		return true;
 	}
@@ -417,6 +418,7 @@ public final class GerenciadorRinhas {
 		final Rinha r = new Rinha(jogador, meus, advs, meu, adv, desafio);
 		RINHAS.put(jogador.getUUID(), r);
 		br.galetocraft.casa.ColoEMontaria.pularParaArena(meu, saida);
+		br.galetocraft.mundo.PenaDourada.entrarEmCampo(adv);
 		return true;
 	}
 
@@ -467,6 +469,7 @@ public final class GerenciadorRinhas {
 		final GaloEntity novo = criarEntidade(r.mundo, entra, pos, r.entMeu.position());
 		if (novo != null)
 			olharUmParaOOutro(novo, r.entMeu);
+		br.galetocraft.mundo.PenaDourada.entrarEmCampo(novo);
 		return novo;
 	}
 
@@ -478,6 +481,7 @@ public final class GerenciadorRinhas {
 		final GaloEntity novo = criarEntidade(r.mundo, entra, pos, r.entAdv.position());
 		if (novo != null)
 			olharUmParaOOutro(novo, r.entAdv);
+		br.galetocraft.mundo.PenaDourada.entrarEmCampo(novo);
 		return novo;
 	}
 

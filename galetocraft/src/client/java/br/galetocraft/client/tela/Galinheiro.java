@@ -11,6 +11,7 @@ import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Elemento;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.galo.Individuo;
+import br.galetocraft.mundo.PenaDourada;
 import br.galetocraft.texto.Textos;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -25,6 +26,8 @@ final class Galinheiro {
 	/** Largura das dicas, em pontos da tela. */
 	static final int DICA_L = 200;
 	static final int DICA_SUAVE = 0xDCC3A0;
+	/** Lado da peninha de quem solta penas douradas ao andar (ferramentas/gerar_pena_dourada.py). */
+	static final int PENA = 12;
 
 	private Galinheiro() {}
 
@@ -43,6 +46,25 @@ final class Galinheiro {
 	/** Uma frase da dica, na cor pedida, já quebrada na largura. */
 	static List<FormattedCharSequence> frase(Font font, int cor, Component texto) {
 		return font.split(texto.copy().withColor(cor), DICA_L);
+	}
+
+	/** A peninha de quem solta penas douradas ao andar; de quem não solta, nada. */
+	static void pena(GuiGraphics g, EquipeTreinador.Guardado quem, int x, int y) {
+		if (quem.individuo().penaDourada())
+			sprite(g, "pena_dourada", x, y, PENA, PENA);
+	}
+
+	/** O que a peninha quer dizer. */
+	static List<FormattedCharSequence> dicaDaPena(Font font) {
+		return frase(font, 0xFFC23D, Textos.t("pena_dourada.dica", PenaDourada.N.umEm()));
+	}
+
+	/** {@link #dica} e, para quem tem a pena dourada, o que ela quer dizer. */
+	static List<FormattedCharSequence> dicaComPena(Font font, EquipeTreinador.Guardado g) {
+		final List<FormattedCharSequence> l = dica(font, g);
+		if (g.individuo().penaDourada())
+			l.addAll(dicaDaPena(font));
+		return l;
 	}
 
 	/** Quem é o galeto: nome na cor do elemento, sexo e nível, elementos e a soma do Sangue e da Têmpera (para comparar dois iguais). */

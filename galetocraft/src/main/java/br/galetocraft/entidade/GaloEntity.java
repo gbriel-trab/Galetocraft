@@ -410,8 +410,11 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	@Override
 	public SpawnGroupData finalizeSpawn(ServerLevelAccessor mundo, DifficultyInstance dificuldade,
 			EntitySpawnReason motivo, SpawnGroupData dados) {
+		final boolean nasceAgora = individuo == null;
 		if (individuo == null && dadosEspecie() != null)
 			individuo = Individuo.novo(dadosEspecie(), getRandom(), nivelPeloTreinadorProximo(mundo));
+		if (nasceAgora && individuo != null)
+			individuo.sortearPenaDourada(getRandom(), br.galetocraft.mundo.PenaDourada.N.umEm());
 		return super.finalizeSpawn(mundo, dificuldade, motivo, dados);
 	}
 
@@ -607,6 +610,20 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 			efeitosDaQueda();
 		else if (isLevantando() && ticksNaSituacao() >= clipes().ticks(LEVANTAR))
 			situacao(NORMAL);
+		if (level() instanceof ServerLevel mundo && individuo != null && individuo.penaDourada())
+			soltarPenas(mundo);
+	}
+
+	/** Servidor: o rastro de quem tem a pena dourada (null até o primeiro passo dele). */
+	private br.galetocraft.mundo.PenaDourada.Rastro rastro;
+
+	/** Andando, cai uma pena dourada atrás dele; de vez em quando, se alguém vai montado. Parado, na Rinha ou de carona, nenhuma. */
+	private void soltarPenas(ServerLevel mundo) {
+		if (this.rastro == null)
+			this.rastro = new br.galetocraft.mundo.PenaDourada.Rastro();
+		final Vec3 rumo = this.rastro.andou(position(), isVehicle(), getRandom());
+		if (rumo != null && !emRinha() && !isPassenger())
+			br.galetocraft.mundo.PenaDourada.cair(mundo, position().subtract(rumo.scale(getBbWidth() * 0.5)).add(0, getBbHeight() * 0.45, 0));
 	}
 
 	/** Cliente: as estrelas em volta da cabeça de quem caiu e as penas que voam de quem se sacode. */

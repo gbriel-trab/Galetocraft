@@ -1,7 +1,8 @@
 """Desenha a pena dourada que voa (partícula galetocraft:pena_dourada), em pixel art 8 × 8, 3 desenhos.
 
 Usada no canto raro e onde mais o jogo soltar a mesma pena (br.galetocraft.mundo.PenaDourada).
-Saída: assets/galetocraft/textures/particle/pena_dourada_{0,1,2}.png e assets/galetocraft/particles/pena_dourada.json
+Saída: assets/galetocraft/textures/particle/pena_dourada_{0,1,2}.png e assets/galetocraft/particles/pena_dourada.json;
+textures/gui/sprites/bando/pena_dourada.png (12 × 12): a peninha ao lado do nome, na ficha de quem solta penas ao andar.
 
 Uso: python3 ferramentas/gerar_pena_dourada.py [--previa arquivo.png]   (a prévia é a folha ampliada, para conferir)
 """
@@ -13,6 +14,7 @@ from PIL import Image
 
 RAIZ = Path(__file__).resolve().parents[1] / "galetocraft/src/main/resources/assets/galetocraft"
 CORES = {
+    "#": (70, 38, 8, 255),      # contorno do sinal das telas
     ".": (0, 0, 0, 0),
     "E": (138, 84, 18, 255),    # contorno, na sombra
     "O": (206, 140, 30, 255),   # ouro velho
@@ -50,12 +52,38 @@ PENAS = [
      "C.......",
      "........"],
 ]
+# o sinal das telas: maior, com o fio do meio e uma falha na barba; o contorno (contornar) faz ler no pergaminho e na madeira
+SINAL = ["........YY",
+         "......YYLO",
+         "....YYLEYO",
+         "...YLLEYO.",
+         "..YLHEYO..",
+         "..YLEYO.O.",
+         "..YEYOOO..",
+         "..EY.OO...",
+         ".C........",
+         "C........."]
+
+
+def contornar(im):
+    """O mesmo desenho com um ponto de contorno escuro em volta."""
+    dentro = Image.new("RGBA", (im.width + 2, im.height + 2))
+    dentro.paste(im, (1, 1))
+    fora = dentro.copy()
+    for y in range(fora.height):
+        for x in range(fora.width):
+            vizinhos = [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]
+            if not dentro.getpixel((x, y))[3] and any(
+                    0 <= a < fora.width and 0 <= b < fora.height and dentro.getpixel((a, b))[3] for a, b in vizinhos):
+                fora.putpixel((x, y), CORES["#"])
+    return fora
 
 
 def desenhar(linhas):
-    im = Image.new("RGBA", (8, 8))
+    largura = len(linhas[0])
+    im = Image.new("RGBA", (largura, len(linhas)))
     for y, linha in enumerate(linhas):
-        assert len(linha) == 8, linha
+        assert len(linha) == largura, linha
         for x, c in enumerate(linha):
             im.putpixel((x, y), CORES[c])
     return im
@@ -67,6 +95,7 @@ def main():
     (RAIZ / "particles").mkdir(parents=True, exist_ok=True)
     for i, im in enumerate(ims):
         im.save(RAIZ / f"textures/particle/pena_dourada_{i}.png", optimize=True)
+    contornar(desenhar(SINAL)).save(RAIZ / "textures/gui/sprites/bando/pena_dourada.png", optimize=True)
     nomes = {"textures": [f"galetocraft:pena_dourada_{i}" for i in range(len(ims))]}
     (RAIZ / "particles/pena_dourada.json").write_text(json.dumps(nomes, indent=2) + "\n", encoding="utf-8")
     if "--previa" in sys.argv:

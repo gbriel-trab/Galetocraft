@@ -120,8 +120,9 @@ public class TelaTroca extends TelaBase {
 				g.drawString(font, nv, cx + CELULA - 2 - font.width(nv), cy + CELULA - 9, Terreiro.TEXTO, true);
 				areas.add(new Area("meu" + (fila * COLUNAS + i), cx, cy, CELULA, CELULA, () -> oferecer(este ? null : q.id())));
 			}
+			Galinheiro.pena(g, q, cx + 1, cy + CELULA - Galinheiro.PENA - 1);
 			if (sobre) {
-				dica.addAll(Galinheiro.dica(font, q));
+				dica.addAll(Galinheiro.dicaComPena(font, q));
 				if (!pode)
 					dica.addAll(Galinheiro.frase(font, 0xFF9A7A, Textos.t("troca.trava." + trava.name().toLowerCase(java.util.Locale.ROOT))));
 			}
@@ -147,6 +148,8 @@ public class TelaTroca extends TelaBase {
 				dica.addAll(DicaGolpe.linhas(font, i));
 		} else if (my < y + 26) {
 			dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Apelidos.nome(q)));
+			if (q.individuo().penaDourada())
+				dica.addAll(Galinheiro.dicaDaPena(font));
 		}
 	}
 

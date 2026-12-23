@@ -216,11 +216,20 @@ public class TelaEquipe extends TelaBase {
 			}
 		}
 		// nome, sexo e nível a tinta
-		for (int i = 0; i < nome.size(); i++)
-			g.drawString(font, nome.get(i), x + (CARTAO_L - font.width(nome.get(i))) / 2, yNome + i * 10, LivroAntigo.TINTA, false);
+		final int ultima = nome.size() - 1, daPena = ind.penaDourada() ? Galinheiro.PENA + 1 : 0;
+		// a peninha vai no fim do nome; num nome que enche o cartão, no fim da linha do nível
+		final boolean penaNoNome = daPena > 0 && font.width(nome.get(ultima)) + daPena <= NOME_L;
+		for (int i = 0; i < nome.size(); i++) {
+			final int larg = font.width(nome.get(i)), nx = x + (CARTAO_L - larg - (penaNoNome && i == ultima ? daPena : 0)) / 2;
+			g.drawString(font, nome.get(i), nx, yNome + i * 10, LivroAntigo.TINTA, false);
+			if (penaNoNome && i == ultima)
+				Galinheiro.pena(g, gd, nx + larg + 1, yNome + i * 10 - 2);
+		}
 		final boolean macho = ind.sexo() == Individuo.Sexo.MACHO;
 		final String nv = Textos.s("bando.nivel", ind.nivel());
-		final int lw = font.width(ind.sexo().simbolo) + 4 + font.width(nv), lx = x + (CARTAO_L - lw) / 2;
+		final int lw = font.width(ind.sexo().simbolo) + 4 + font.width(nv), lx = x + (CARTAO_L - lw - (penaNoNome ? 0 : daPena)) / 2;
+		if (!penaNoNome)
+			Galinheiro.pena(g, gd, lx + lw + 1, yy + CARTAO_A - 35);
 		g.drawString(font, ind.sexo().simbolo, lx, yy + CARTAO_A - 33, macho ? LivroAntigo.TINTA_AZUL : LivroAntigo.TINTA_ROSA, false);
 		g.drawString(font, nv, lx + font.width(ind.sexo().simbolo) + 4, yy + CARTAO_A - 33, LivroAntigo.TINTA_SUAVE, false);
 		// XP: trilho fino a tinta
@@ -253,7 +262,7 @@ public class TelaEquipe extends TelaBase {
 		else if (s && my >= by - 2)
 			dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("bando.xp.dica")));
 		else if (s && my >= yNome - 1)
-			dica.addAll(Galinheiro.dica(font, gd));
+			dica.addAll(Galinheiro.dicaComPena(font, gd));
 	}
 
 	private static boolean sobre(double mx, double my, int x, int y, int w, int h) {

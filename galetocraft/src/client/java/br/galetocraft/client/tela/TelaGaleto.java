@@ -156,12 +156,19 @@ public class TelaGaleto extends TelaBase {
 		g.drawString(font, raridade, x + w - font.width(raridade), y, TINTA_SUAVE, false);
 
 		// nome em letra grande (escala inteira, nítida)
-		final int escNome = font.width(esp.nome()) * 2 <= w ? 2 : 1;
+		final boolean pena = ind.penaDourada();
+		final int escNome = font.width(esp.nome()) * 2 + (pena ? Galinheiro.PENA + 4 : 0) <= w ? 2 : 1;
 		g.pose().pushMatrix();
 		g.pose().translate(x, y + 12);
 		g.pose().scale(escNome, escNome);
 		g.drawString(font, esp.nome(), 0, 0, TINTA, false);
 		g.pose().popMatrix();
+		if (pena) {
+			final int px = x + font.width(esp.nome()) * escNome + 4, py = y + 9 + 2 * escNome;
+			Galinheiro.sprite(g, "pena_dourada", px, py, Galinheiro.PENA, Galinheiro.PENA);
+			if (Galinheiro.sobre(mx, my, px - 2, py - 2, Galinheiro.PENA + 4, Galinheiro.PENA + 4))
+				dica.addAll(Galinheiro.dicaDaPena(font));
+		}
 
 		// nome de guerra na linha de baixo: "Taturico" / "o Teimoso"
 		int ey = y + 12 + 9 * escNome;
