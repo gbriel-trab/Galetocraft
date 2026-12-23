@@ -28,8 +28,16 @@ import net.minecraft.server.level.ServerPlayer;
  * GALETO_VIDA=rinha: uma Rinha para cada espécie com animação própria, usando os golpes que a tocam, e as telas do bando.
  */
 public class VidaTesteCliente implements FabricClientGameTest {
+	/** O que devia ter acontecido e não aconteceu: qualquer uma derruba o teste no fim. */
+	private static final List<String> FALHAS = new ArrayList<>();
+
 	private static void log(String s) {
 		System.out.println("[VIDA] " + s);
+	}
+
+	private static void falhou(String s) {
+		log("ERRO " + s);
+		FALHAS.add(s);
 	}
 
 	@Override
@@ -51,6 +59,9 @@ public class VidaTesteCliente implements FabricClientGameTest {
 			else
 				mundo(contexto, servidor);
 		}
+		log(FALHAS.isEmpty() ? "tudo certo" : FALHAS.size() + " erros");
+		if (!FALHAS.isEmpty())
+			throw new AssertionError(String.join("\n", FALHAS));
 	}
 
 	// ------------------------------------------------------------------ vida no mundo
@@ -223,7 +234,7 @@ public class VidaTesteCliente implements FabricClientGameTest {
 			contexto.getInput().pressKey(br.galetocraft.client.GaletocraftClient.TECLA_LANCAR);
 			contexto.waitTicks(40);
 			if (tela(contexto) == null) {
-				log(id + ": a tela da Rinha NÃO abriu");
+				falhou(id + ": a tela da Rinha NÃO abriu");
 				continue;
 			}
 			contexto.runOnClient(mc -> ((TelaRinha) mc.screen).fecharBoasVindas());
@@ -248,8 +259,11 @@ public class VidaTesteCliente implements FabricClientGameTest {
 				continue;
 			}
 			int k = 1;
-			for (String golpe : e.getValue())
-				usar(contexto, golpe, "rinha_" + id + "_" + k++, id);
+			for (String golpe : e.getValue()) {
+				// sem Fôlego para ele, a rodada é da Concentração; aí tenta de novo
+				for (int vez = 0; vez < 3 && !usar(contexto, golpe, "rinha_" + id + "_" + k, id); vez++) {}
+				k++;
+			}
 			// termina a Rinha com o que der, para ver o desmaio e a vitória
 			for (int t = 0; t < 8 && tela(contexto) != null; t++)
 				usar(contexto, null, "rinha_" + id + "_fim_" + t, id);
@@ -297,11 +311,15 @@ public class VidaTesteCliente implements FabricClientGameTest {
 	}
 
 
-	/** Usa o golpe pelo nome (null = o de dano mais forte que puder), com uma foto a cada 12 ticks do turno. */
-	private static void usar(ClientGameTestContext c, String nome, String print, String especie) {
+	/**
+	 * Usa o golpe pelo nome em português (null = o de dano mais forte que puder), com uma foto a cada 12 ticks do turno.
+	 *
+	 * @return false se ainda não deu para usar o golpe pedido e vale tentar de novo na próxima rodada
+	 */
+	private static boolean usar(ClientGameTestContext c, String nome, String print, String especie) {
 		esperarVez(c);
 		if (tela(c) == null)
-			return;
+			return true;
 		final String escolha = c.computeOnClient(mc -> {
 			final TelaRinha tr = (TelaRinha) mc.screen;
 			final JsonObject e = tr.estado();
@@ -315,22 +333,30 @@ public class VidaTesteCliente implements FabricClientGameTest {
 			}
 			final JsonArray gs = e.getAsJsonArray("golpes");
 			int melhor = -1, conc = 0;
+			boolean levou = false;
 			for (int i = 0; i < gs.size(); i++) {
 				final JsonObject g = gs.get(i).getAsJsonObject();
-				if (g.get("nome").getAsString().equals("Concentração"))
+				final boolean pedido = nome != null && TesteLeve.ehGolpe(g, nome);
+				levou |= pedido;
+				if (TesteLeve.ehGolpe(g, "Concentração"))
 					conc = i;
 				if (!g.get("pode").getAsBoolean())
 					continue;
-				if (g.get("nome").getAsString().equals(nome)) {
+				if (pedido) {
 					melhor = i;
 					break;
 				}
 				if (nome == null && (melhor < 0 || g.get("poder").getAsInt() > gs.get(melhor).getAsJsonObject().get("poder").getAsInt()))
 					melhor = i;
 			}
+			boolean emCampo = false;
+			for (var x : e.getAsJsonArray("equipe"))
+				emCampo |= x.getAsJsonObject().get("ativo").getAsBoolean() && x.getAsJsonObject().get("especie").getAsString().equals(especie);
+			if (nome != null && emCampo && !levou)
+				falhou(print + ": golpe não equipado: " + nome);
 			final int i = melhor < 0 ? conc : melhor;
 			tr.enviar("golpe", i);
-			return gs.get(i).getAsJsonObject().get("nome").getAsString() + (nome != null && melhor < 0 ? " (no lugar de " + nome + ")" : "");
+			return gs.get(i).getAsJsonObject().get("nome").getAsString() + (nome != null && melhor < 0 ? emCampo && levou ? NO_LUGAR + nome + ")" : " (" + especie + " já saiu)" : "");
 		});
 		for (int f = 0; f < (nome == null ? 0 : 5); f++) {
 			c.waitTicks(12);
@@ -340,7 +366,7 @@ public class VidaTesteCliente implements FabricClientGameTest {
 		esperarVez(c);
 		if (tela(c) == null) {
 			log(print + " " + escolha + ": a Rinha acabou");
-			return;
+			return true;
 		}
 		final JsonObject e = c.computeOnClient(mc -> ((TelaRinha) mc.screen).estado().deepCopy());
 		log(print + " " + escolha + ": " + FALAS + " | campo " + e.get("campo").getAsJsonArray().asList().stream()
@@ -350,5 +376,8 @@ public class VidaTesteCliente implements FabricClientGameTest {
 				+ e.getAsJsonObject("adv").get("hp"));
 		FALAS.clear();
 		c.takeScreenshot(print);
+		return !escolha.contains(NO_LUGAR);
 	}
+
+	private static final String NO_LUGAR = " (no lugar de ";
 }

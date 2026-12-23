@@ -329,9 +329,10 @@ public final class EspantalhoCena implements CenaNoJogo {
 			Espantalhos.testeVisitas(p, ONDE);
 		});
 		palco.esperar(3);
+		final String antes = palco.noCliente(mc -> mc.options.languageCode);
 		for (String lingua : List.of("pt_br", "en_us"))
 			for (int[] t : new int[][] { { 854, 480 }, { 1920, 1080 } }) {
-				EscadaCena.lingua(palco, lingua);
+				palco.lingua(lingua);
 				palco.contexto.getInput().resizeWindow(t[0], t[1]);
 				palco.esperar(3);
 				final String fim = lingua + "_" + t[0];
@@ -351,7 +352,7 @@ public final class EspantalhoCena implements CenaNoJogo {
 				deOutraPessoa(false);
 			}
 		palco.contexto.getInput().resizeWindow(854, 480);
-		EscadaCena.lingua(palco, "pt_br");
+		palco.lingua(antes);
 	}
 
 	private void placa() {

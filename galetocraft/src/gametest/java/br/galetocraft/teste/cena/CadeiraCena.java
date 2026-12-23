@@ -301,7 +301,7 @@ public final class CadeiraCena implements CenaNoJogo {
 			}
 		}
 		palco.fazerNoCliente(mc -> {
-			mc.getLanguageManager().setSelected("pt_br");
+			mc.getLanguageManager().setSelected(mc.options.languageCode);
 			mc.getLanguageManager().onResourceManagerReload(mc.getResourceManager());
 			mc.setScreen(null);
 		});

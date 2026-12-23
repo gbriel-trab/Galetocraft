@@ -13,6 +13,7 @@ public final class PalcoDeTeste {
 	public static List<String> rodar(ClientGameTestContext contexto, TestServerContext servidor, String nome, CenaNoJogo cena) {
 		final Palco palco = new Palco(contexto, servidor, nome);
 		palco.limpar();
+		final String lingua = palco.noCliente(mc -> mc.options.languageCode);
 		try {
 			cena.rodar(palco);
 		} catch (Exception | AssertionError e) {
@@ -20,6 +21,7 @@ public final class PalcoDeTeste {
 			palco.conferir(false, "a cena parou no meio: " + e);
 			palco.foto("parou");
 		}
+		palco.lingua(lingua); // a cena que parou no meio podia estar em outra
 		return palco.falhas();
 	}
 }

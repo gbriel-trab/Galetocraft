@@ -88,18 +88,8 @@ public final class TelasLinguaCena implements CenaNoJogo {
 		}
 	}
 
-	/** Troca a língua do jogo, como na tela de idiomas. */
 	private void falar(String codigo) {
-		final var recarga = palco.noCliente(mc -> {
-			if (codigo.equals(mc.options.languageCode))
-				return null;
-			mc.options.languageCode = codigo;
-			mc.getLanguageManager().setSelected(codigo);
-			mc.options.broadcastOptions();
-			return mc.reloadResourcePacks();
-		});
-		if (recarga != null)
-			palco.contexto.waitFor(mc -> recarga.isDone() && mc.getOverlay() == null, 2400);
+		palco.lingua(codigo);
 		lingua = palco.noCliente(mc -> Lingua.daTela());
 		nomeComprido = maisComprido(i -> i.nome(lingua));
 		textoComprido = maisComprido(i -> i.descricao(lingua));

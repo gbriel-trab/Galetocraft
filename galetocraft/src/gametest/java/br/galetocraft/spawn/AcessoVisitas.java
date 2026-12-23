@@ -10,6 +10,7 @@ import br.galetocraft.spawn.Lugares.Terreno;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.phys.AABB;
 
 /** Abre às cenas de teste (que ficam em outro pacote) o que as visitas guardam para si. */
 public final class AcessoVisitas {
@@ -26,6 +27,13 @@ public final class AcessoVisitas {
 
 	public static boolean visto(ServerLevel mundo, BlockPos pos) {
 		return Lugares.visto(mundo, pos);
+	}
+
+	/** Se há outro da mesma espécie perto demais deste: a visita só chega onde não há. */
+	public static boolean pertoDeOutroIgual(ServerLevel mundo, GaloEntity g) {
+		final int longe = HabitatGaletos.habitats().get(g.especie()).distanciaMinima();
+		return longe > 0 && !mundo.getEntitiesOfClass(GaloEntity.class, new AABB(g.blockPosition()).inflate(longe - 1, 32, longe - 1),
+				o -> o != g && o.getType() == g.getType() && o.selvagem()).isEmpty();
 	}
 
 	/** Sorteia muitas vezes quem chegaria neste ponto. "de passagem" junta quem não mora ali; "ninguém" é ninguém. */

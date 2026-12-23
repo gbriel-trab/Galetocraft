@@ -1,6 +1,11 @@
 package br.galetocraft.teste;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import com.google.gson.JsonArray;
@@ -23,8 +28,19 @@ import net.minecraft.server.level.ServerPlayer;
  */
 @SuppressWarnings("UnstableApiUsage")
 public class SuportesTesteCliente implements FabricClientGameTest {
+	/** O que devia ter acontecido e não aconteceu: qualquer uma derruba o teste no fim. */
+	private static final List<String> FALHAS = new ArrayList<>();
+	/** Golpe pedido → a espécie que o leva nesta Rinha, e os que chegaram a ser usados. */
+	private static final Map<String, String> DE_QUEM = new HashMap<>();
+	private static final Set<String> USADOS = new LinkedHashSet<>();
+
 	private static void log(String s) {
 		System.out.println("[SUPORTES] " + s);
+	}
+
+	private static void falhou(String s) {
+		log("ERRO " + s);
+		FALHAS.add(s);
 	}
 
 	@Override
@@ -32,6 +48,14 @@ public class SuportesTesteCliente implements FabricClientGameTest {
 		if (System.getenv("GALETO_SUPORTES") == null)
 			return;
 		TesteLeve.preparar(contexto, 854, 480);
+		rodar(contexto);
+		log("golpes usados: " + USADOS);
+		log(FALHAS.isEmpty() ? "tudo certo" : FALHAS.size() + " erros");
+		if (!FALHAS.isEmpty())
+			throw new AssertionError(String.join("\n", FALHAS));
+	}
+
+	private void rodar(ClientGameTestContext contexto) {
 		try (TestSingleplayerContext mundo = contexto.worldBuilder().create()) {
 			TesteLeve.esperarMundo(contexto, mundo);
 			final TestServerContext servidor = mundo.getServer();
@@ -62,7 +86,7 @@ public class SuportesTesteCliente implements FabricClientGameTest {
 			contexto.getInput().pressKey(br.galetocraft.client.GaletocraftClient.TECLA_LANCAR);
 			contexto.waitTicks(25);
 			if (tela(contexto) == null) {
-				log("a tela da Rinha NÃO abriu");
+				falhou("a tela da Rinha NÃO abriu");
 				return;
 			}
 			contexto.runOnClient(mc -> ((TelaRinha) mc.screen).fecharBoasVindas());
@@ -91,6 +115,8 @@ public class SuportesTesteCliente implements FabricClientGameTest {
 			contexto.waitTicks(3);
 			contexto.takeScreenshot("suportes_3a_escolher_quem_entra");
 			contexto.runOnClient(mc -> ((TelaRinha) mc.screen).enviarGolpeTroca(mare, 1));
+			if (mare >= 0)
+				USADOS.add("Maré de Retirada");
 			depoisDoTurno(contexto, "suportes_3b_mare_de_retirada");
 
 			// 4) o cartão do Coração de Duas Chamas
@@ -144,7 +170,7 @@ public class SuportesTesteCliente implements FabricClientGameTest {
 		contexto.getInput().pressKey(br.galetocraft.client.GaletocraftClient.TECLA_LANCAR);
 		contexto.waitTicks(25);
 		if (tela(contexto) == null) {
-			log("ataques: a tela da Rinha NÃO abriu");
+			falhou("ataques: a tela da Rinha NÃO abriu");
 			return;
 		}
 		contexto.runOnClient(mc -> ((TelaRinha) mc.screen).fecharBoasVindas());
@@ -184,7 +210,7 @@ public class SuportesTesteCliente implements FabricClientGameTest {
 		contexto.getInput().pressKey(br.galetocraft.client.GaletocraftClient.TECLA_LANCAR);
 		contexto.waitTicks(25);
 		if (tela(contexto) == null) {
-			log("clima: a tela da Rinha NÃO abriu");
+			falhou("clima: a tela da Rinha NÃO abriu");
 			return;
 		}
 		contexto.runOnClient(mc -> ((TelaRinha) mc.screen).fecharBoasVindas());
@@ -234,7 +260,7 @@ public class SuportesTesteCliente implements FabricClientGameTest {
 		contexto.getInput().pressKey(br.galetocraft.client.GaletocraftClient.TECLA_LANCAR);
 		contexto.waitTicks(14);
 		if (tela(contexto) == null) {
-			log("torcida: a tela da Rinha NÃO abriu");
+			falhou("torcida: a tela da Rinha NÃO abriu");
 			return;
 		}
 		contexto.takeScreenshot("torcida_0a_vs");
@@ -281,6 +307,7 @@ public class SuportesTesteCliente implements FabricClientGameTest {
 		if (i < 0 || tela(c) == null)
 			return;
 		c.runOnClient(mc -> ((TelaRinha) mc.screen).enviar("golpe", i));
+		USADOS.add(nome);
 		int feito = 0;
 		for (int t : ticks) {
 			c.waitTicks(t - feito);
@@ -293,6 +320,7 @@ public class SuportesTesteCliente implements FabricClientGameTest {
 		final Individuo ind = Individuo.novo(DadosGaletocraft.get().especie(especie), p.getRandom(), 50);
 		mestre.forEach(ind::aprenderComMestre);
 		ind.escolherGolpes(golpes);
+		golpes.forEach(id -> DE_QUEM.put(TesteLeve.nomeDoGolpe(id), especie));
 		return new EquipeTreinador.Guardado(UUID.randomUUID(), especie, ind);
 	}
 
@@ -307,10 +335,35 @@ public class SuportesTesteCliente implements FabricClientGameTest {
 	private static int indice(ClientGameTestContext c, String nome) {
 		final JsonArray gs = estado(c).getAsJsonArray("golpes");
 		for (int i = 0; gs != null && i < gs.size(); i++)
-			if (gs.get(i).getAsJsonObject().get("nome").getAsString().equals(nome))
+			if (TesteLeve.ehGolpe(gs.get(i).getAsJsonObject(), nome))
 				return i;
-		log("golpe não equipado: " + nome);
+		// quem levava o golpe pode ter caído antes da vez dele; com ele em campo (ou sem dono nenhum), é erro
+		if (ativo(c).equals(DE_QUEM.getOrDefault(nome, ativo(c))))
+			falhou("golpe não equipado: " + nome);
+		else
+			log(nome + ": " + DE_QUEM.get(nome) + " já saiu");
 		return -1;
+	}
+
+	/** A espécie do galeto do jogador que está em campo. */
+	private static String ativo(ClientGameTestContext c) {
+		final JsonArray eq = estado(c).getAsJsonArray("equipe");
+		for (int i = 0; eq != null && i < eq.size(); i++)
+			if (eq.get(i).getAsJsonObject().get("ativo").getAsBoolean())
+				return eq.get(i).getAsJsonObject().get("especie").getAsString();
+		return "";
+	}
+
+	/** O ataque mais forte que dá para usar agora; sem fôlego para nenhum, a Concentração. */
+	private static int oQueDer(ClientGameTestContext c) {
+		final JsonArray gs = estado(c).getAsJsonArray("golpes");
+		int melhor = 0;
+		for (int i = 0; i < gs.size(); i++) {
+			final JsonObject g = gs.get(i).getAsJsonObject();
+			if (g.get("pode").getAsBoolean() && g.get("poder").getAsInt() > gs.get(melhor).getAsJsonObject().get("poder").getAsInt())
+				melhor = i;
+		}
+		return melhor;
 	}
 
 	private static String golpe(ClientGameTestContext c, String nome) {
@@ -334,12 +387,13 @@ public class SuportesTesteCliente implements FabricClientGameTest {
 			return;
 		int i = indice(c, nome);
 		if (i < 0)
-			return;
+			i = oQueDer(c);
 		// sem fôlego (ou sem a condição): usa a Concentração neste turno
-		if (!estado(c).getAsJsonArray("golpes").get(i).getAsJsonObject().get("pode").getAsBoolean()) {
+		else if (!estado(c).getAsJsonArray("golpes").get(i).getAsJsonObject().get("pode").getAsBoolean()) {
 			log(nome + " indisponível agora; usa Concentração");
 			i = indice(c, "Concentração");
-		}
+		} else
+			USADOS.add(nome);
 		final int escolhido = i;
 		c.runOnClient(mc -> {
 			final TelaRinha tr = (TelaRinha) mc.screen;

@@ -383,8 +383,7 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 		});
 		contexto.waitTicks(25);
 		if (tela(contexto) == null) {
-			log("mestre: a Rinha de treino NÃO abriu");
-			return;
+			throw new AssertionError("mestre: a Rinha de treino NÃO abriu");
 		}
 		contexto.runOnClient(mc -> ((TelaRinha) mc.screen).fecharBoasVindas());
 		esperarVez(contexto);
@@ -471,8 +470,7 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 		contexto.getInput().pressKey(br.galetocraft.client.GaletocraftClient.TECLA_LANCAR);
 		contexto.waitTicks(25);
 		if (tela(contexto) == null) {
-			log(rotulo + ": a tela da Rinha NÃO abriu");
-			return;
+			throw new AssertionError(rotulo + ": a tela da Rinha NÃO abriu");
 		}
 		log(rotulo + ": tela da Rinha aberta pela tecla R");
 		contexto.takeScreenshot(rotulo + "_1_apresentacao");

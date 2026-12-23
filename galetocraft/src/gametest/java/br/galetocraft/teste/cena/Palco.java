@@ -74,6 +74,38 @@ public final class Palco {
 		return condicao.getAsBoolean();
 	}
 
+	/**
+	 * Espera o terreno deste retângulo carregar. Com a máquina cheia, ele demora depois de um teleporte ou de um forceload, e
+	 * montar um cenário antes disso não monta nada ("That position is not loaded").
+	 */
+	public void carregar(int deX, int deZ, int ateX, int ateZ) {
+		final boolean pronto = esperarAte(1200, () -> noServidor(p -> {
+			for (int x = deX >> 4; x <= ateX >> 4; x++)
+				for (int z = deZ >> 4; z <= ateZ >> 4; z++)
+					if (((ServerLevel) p.level()).getChunkSource().getChunkNow(x, z) == null)
+						return false;
+			return true;
+		}));
+		if (!pronto)
+			throw new AssertionError("o terreno de " + deX + " " + deZ + " a " + ateX + " " + ateZ + " não carregou");
+	}
+
+	/** Troca a língua do jogo, como na tela de idiomas (o servidor também fica sabendo). Devolve a que era, para a cena pôr de volta. */
+	public String lingua(String nova) {
+		final String antes = noCliente(mc -> mc.options.languageCode);
+		final var recarga = noCliente(mc -> {
+			if (nova.equals(antes) && nova.equals(mc.getLanguageManager().getSelected()))
+				return null;
+			mc.options.languageCode = nova;
+			mc.getLanguageManager().setSelected(nova);
+			mc.options.broadcastOptions();
+			return mc.reloadResourcePacks();
+		});
+		if (recarga != null)
+			contexto.waitFor(mc -> recarga.isDone() && mc.getOverlay() == null, 2400);
+		return antes;
+	}
+
 	/** Foto da tela em build/run/clientGameTest/screenshots. */
 	public void foto(String nome) {
 		contexto.takeScreenshot(cena.toLowerCase(java.util.Locale.ROOT) + "_" + nome);

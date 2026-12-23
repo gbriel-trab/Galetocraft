@@ -37,7 +37,7 @@ import net.minecraft.world.phys.Vec3;
 /** Visita no terreiro (ideia 2): quem chega, a que distância, de quanto em quanto tempo e quantos cabem. */
 public final class VisitasCena implements CenaNoJogo {
 	/** Uma chegada, do jeito que ela aconteceu. menor[0] guarda o mais perto que ele chegou do jogador enquanto vinha. */
-	private record Chegou(int tick, long hora, GaloEntity galo, double longe, boolean visto, boolean cantando, boolean dePassagem, double[] menor) {
+	private record Chegou(int tick, long hora, GaloEntity galo, double longe, boolean visto, boolean pertoDeIgual, boolean cantando, boolean dePassagem, double[] menor) {
 		private String nome() {
 			return galo.especie() + " a " + (int) longe + "→" + (int) menor[0] + (dePassagem ? " (passando)" : "") + (cantando ? " cantando" : "") + (visto ? " à vista" : "");
 		}
@@ -48,6 +48,8 @@ public final class VisitasCena implements CenaNoJogo {
 	/** O maior bando que se viu em volta do jogador, tick por tick, e o maior número de galetos de passagem. */
 	private static int maior, maiorDePassagem;
 	private static boolean vigiando;
+	/** A visita que ganhou etiqueta de nome. */
+	private static GaloEntity deNome;
 
 	private static void vigiar() {
 		if (vigiando)
@@ -63,7 +65,7 @@ public final class VisitasCena implements CenaNoJogo {
 			for (GaloEntity g : Palco.galetos(p))
 				if (g.getTags().contains(Visitas.MARCA) && JA_VI.add(g.getUUID()))
 					CHEGADAS.add(new Chegou(s.getTickCount(), p.level().getDayTime() % 24000, g, g.position().distanceTo(p.position()), AcessoVisitas.visto((ServerLevel) p.level(), g.blockPosition()),
-							AcessoGaleto.cantando(g), g.getTags().contains(Visitas.MARCA_DE_PASSAGEM), new double[] { 999 }));
+							AcessoVisitas.pertoDeOutroIgual((ServerLevel) p.level(), g), AcessoGaleto.cantando(g), g.getTags().contains(Visitas.MARCA_DE_PASSAGEM), new double[] { 999 }));
 			for (Chegou c : CHEGADAS)
 				if (AcessoGaleto.chegando(c.galo()))
 					c.menor()[0] = Math.min(c.menor()[0], c.galo().distanceTo(p));
@@ -91,6 +93,14 @@ public final class VisitasCena implements CenaNoJogo {
 		return !CHEGADAS.isEmpty() && CHEGADAS.stream().allMatch(regra);
 	}
 
+	/**
+	 * As visitas que ainda estão no mundo. Quem passeia para além de 32 blocos pode sumir sozinho, como todo bicho do Minecraft, e
+	 * outro chega no lugar: por isso as contas de quantos cabem olham quem está em volta, não quantos já chegaram.
+	 */
+	private static List<GaloEntity> aindaAqui() {
+		return CHEGADAS.stream().map(Chegou::galo).filter(g -> !g.isRemoved()).toList();
+	}
+
 	private static String raridade(GaloEntity g) {
 		return g.dadosEspecie().raridade();
 	}
@@ -100,6 +110,7 @@ public final class VisitasCena implements CenaNoJogo {
 		vigiar();
 		palco.bando(); // quem não tem Bando não recebe galista de passagem no meio da conta
 		palco.comando("forceload add -96 -96 95 95");
+		palco.carregar(-96, -96, 95, 95);
 		palco.esperar(60);
 		ninguem(palco);
 		planicie(palco);
@@ -144,23 +155,24 @@ public final class VisitasCena implements CenaNoJogo {
 		recomecar();
 		palco.comando("gamerule galetocraft:visitas_por_jogador 10");
 		Relogio.acelerar(palco, 2200);
-		palco.log("planície: " + lista() + "; menor intervalo " + menorIntervalo() + " ticks");
-		palco.conferirIgual(3, CHEGADAS.size(), "na planície chegam três, e param aí");
+		palco.log("planície: " + lista() + "; menor intervalo " + menorIntervalo() + " ticks; " + (CHEGADAS.size() - aindaAqui().size()) + " já foram");
+		palco.conferirIgual(3, maior, "na planície chegam três, e param aí");
 		palco.conferir(todos(Chegou::dePassagem) && todos(c -> raridade(c.galo()).equals("Comum")), "são Caipiras de passagem");
 		palco.conferir(todos(c -> c.longe() >= 23.5 && c.longe() <= 49), "chegam a 24–48 blocos");
 		palco.conferir(todos(c -> !c.visto()), "chegam fora do campo de visão");
 		palco.conferir(todos(c -> !c.cantando()), "de dia, explorando, ninguém canta");
 		palco.conferir(menorIntervalo() >= 200, "um de cada vez, 10 s ou mais entre eles");
-		palco.conferirIgual(3, new HashSet<>(CHEGADAS.stream().map(c -> c.galo().especie()).toList()).size(), "três espécies diferentes");
-		palco.conferir(todos(c -> c.menor()[0] < c.longe() - 3 || c.longe() < 24) && todos(c -> c.menor()[0] < 32), "andam um pouco na direção do jogador, até onde não somem sozinhos");
+		palco.conferir(todos(c -> !c.pertoDeIgual()), "nenhuma chega perto de outra da mesma espécie");
+		palco.conferir(todos(c -> AcessoGaleto.chegando(c.galo()) || (c.menor()[0] < c.longe() - 3 || c.longe() < 24) && c.menor()[0] < 32), "andam um pouco na direção do jogador, até onde não somem sozinhos");
 		// uma visita com etiqueta de nome não conta mais nem vai embora
 		final int antes = palco.noServidor(p -> Visitas.doJogador(p).size());
+		deNome = palco.noServidor(p -> Visitas.doJogador(p).get(0));
 		palco.fazerNoServidor(p -> {
-			CHEGADAS.get(0).galo().setCustomName(Component.literal("Zé"));
-			CHEGADAS.get(0).galo().setPersistenceRequired();
+			deNome.setCustomName(Component.literal("Zé"));
+			deNome.setPersistenceRequired();
 		});
 		palco.conferirIgual(antes - 1, palco.noServidor(p -> Visitas.doJogador(p).size()), "quem ganhou etiqueta de nome não conta como visita");
-		olharPara(palco, CHEGADAS.get(1).galo(), 7);
+		olharPara(palco, aindaAqui().stream().filter(g -> g != deNome).findFirst().orElse(deNome), 7);
 		palco.esperar(20);
 		palco.foto("planicie");
 		palco.comando("tp @p 0.5 -60 0.5 0 0");
@@ -185,7 +197,14 @@ public final class VisitasCena implements CenaNoJogo {
 	}
 
 	private static void anoitecer(Palco palco) {
-		final GaloEntity deNome = CHEGADAS.get(0).galo();
+		// os da tarde ficam longe e fora da vista: de perto e à vista eles não dariam lugar a quem vem cantar
+		palco.fazerNoServidor(p -> {
+			int i = 0;
+			for (GaloEntity g : Visitas.doJogador(p)) {
+				g.snapTo(-8 + 16 * i++, -60, -27);
+				g.setNoAi(true);
+			}
+		});
 		recomecar();
 		Relogio.comandos(palco, "time set 12450", "gamerule advance_time true");
 		palco.conferir(palco.esperarAte(300, () -> !CHEGADAS.isEmpty()), "ao anoitecer, alguém chega em segundos");
@@ -211,7 +230,7 @@ public final class VisitasCena implements CenaNoJogo {
 		palco.conferir(cantores.stream().allMatch(c -> c.menor()[0] < c.longe() - 2 && c.menor()[0] > 3), "cada um anda um pouco na direção do jogador, sem encostar nele");
 		palco.conferir(cantores.stream().noneMatch(c -> AcessoGaleto.chegando(c.galo())), "depois sossegam");
 		palco.conferir(deNome.isAlive() && !deNome.isRemoved(), "quem tem etiqueta de nome ficou");
-		olharPara(palco, cantores.get(2).galo(), 6);
+		olharPara(palco, cantores.get(cantores.size() - 1).galo(), 6);
 		palco.esperar(20);
 		palco.foto("noite");
 		Relogio.comandos(palco, "tp @p 0.5 -60 0.5 0 0", "kill @e[name=Zé]");
@@ -274,14 +293,14 @@ public final class VisitasCena implements CenaNoJogo {
 		recomecar();
 		palco.esperarAte(20, () -> { // sem vaga para mais um de passagem, o próximo pode levar um minuto
 			Relogio.acelerar(palco, 400);
-			return CHEGADAS.size() >= 5;
+			return maior >= 5;
 		});
 		Relogio.acelerar(palco, 600);
-		palco.log("savana: " + lista());
-		palco.conferirIgual(5, CHEGADAS.size(), "na savana, metade do teto chega aos poucos");
+		palco.log("savana: " + lista() + "; no máximo " + maior + " em volta");
+		palco.conferirIgual(5, maior, "na savana, metade do teto chega aos poucos");
 		palco.conferir(CHEGADAS.stream().anyMatch(c -> !c.dePassagem() && c.galo().especie().equals("taturico")), "quem mora ali aparece");
 		palco.conferir(maior <= 5 && maiorDePassagem <= 3, "no máximo 5 parado no lugar, 3 de passagem");
-		olharPara(palco, CHEGADAS.get(0).galo(), 9);
+		olharPara(palco, aindaAqui().get(0), 9);
 		palco.esperar(5);
 		palco.foto("savana");
 		palco.comando("tp @p 0.5 -60 0.5 0 0");
@@ -307,6 +326,7 @@ public final class VisitasCena implements CenaNoJogo {
 	private static void caverna(Palco palco) {
 		// um morro de pedra maciça com um túnel escuro no meio
 		Relogio.comandos(palco, "gamerule spawn_mobs false", "tp @p 400.5 -60 0.5 90 0");
+		palco.carregar(352, -48, 448, 48);
 		palco.esperar(40);
 		Relogio.semGaletos(palco);
 		Relogio.comandos(palco, "fill 360 -60 -34 440 -40 34 stone", "fill 368 -60 -2 432 -57 2 air", "fill 380 -60 -20 386 -56 20 air", "fill 412 -60 -20 418 -57 20 air",

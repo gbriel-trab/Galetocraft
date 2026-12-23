@@ -45,20 +45,9 @@ final class Ponteiro {
 
 	/** Roda com o jogo em inglês e volta. */
 	static void emIngles(Palco palco, Consumer<Palco> oQue) {
-		final String antes = lingua(palco, "en_us");
+		final String antes = palco.lingua("en_us");
 		oQue.accept(palco);
-		lingua(palco, antes);
-	}
-
-	private static String lingua(Palco palco, String nova) {
-		final String antes = palco.noCliente(mc -> mc.options.languageCode);
-		final var recarga = palco.noCliente(mc -> {
-			mc.options.languageCode = nova;
-			mc.getLanguageManager().setSelected(nova);
-			return mc.reloadResourcePacks();
-		});
-		palco.contexto.waitFor(mc -> recarga.isDone() && mc.getOverlay() == null, 2400);
-		return antes;
+		palco.lingua(antes);
 	}
 
 	static boolean feita(Palco palco, Meta m) {

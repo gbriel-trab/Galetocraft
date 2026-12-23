@@ -36,13 +36,6 @@ public class ModulosTesteCliente implements FabricClientGameTest {
 		if (pedido == null)
 			return;
 		TesteLeve.preparar(contexto, 854, 480);
-		final String lingua = System.getenv().getOrDefault("GALETO_LINGUA", "pt_br");
-		final var recarga = contexto.computeOnClient(mc -> {
-			mc.options.languageCode = lingua;
-			mc.getLanguageManager().setSelected(lingua);
-			return mc.reloadResourcePacks();
-		});
-		contexto.waitFor(mc -> recarga.isDone() && mc.getOverlay() == null, 2400);
 		final List<String> falhas = new ArrayList<>();
 		if (!pedido.isBlank())
 			try (TestSingleplayerContext mundo = contexto.worldBuilder().create()) {

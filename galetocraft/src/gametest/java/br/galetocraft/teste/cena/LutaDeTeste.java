@@ -8,6 +8,7 @@ import br.galetocraft.client.tela.TelaRinha;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.galo.Individuo;
+import br.galetocraft.rinha.AcessoRinha;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -72,9 +73,10 @@ final class LutaDeTeste {
 	static void ateOFim(Palco palco, boolean vencer) {
 		for (int rodada = 0; rodada < 60 && suaVez(palco); rodada++) {
 			palco.fazerNoServidor(p -> {
-				if (vencer)
+				if (vencer) {
 					GerenciadorRinhas.testeEnfraquecerAdversario(p);
-				else
+					AcessoRinha.socorrerUltimo(p);
+				} else
 					GerenciadorRinhas.testeEnfraquecerSeus(p);
 			});
 			jogar(palco, vencer);

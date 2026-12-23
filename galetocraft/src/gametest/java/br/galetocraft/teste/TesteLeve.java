@@ -1,5 +1,10 @@
 package br.galetocraft.teste;
 
+import com.google.gson.JsonObject;
+
+import br.galetocraft.dados.DadosGaletocraft;
+import br.galetocraft.dados.Especie;
+import br.galetocraft.dados.Golpe;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestClientWorldContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
@@ -28,6 +33,28 @@ final class TesteLeve {
 			mc.options.simulationDistance().set(5);
 			mc.options.cloudStatus().set(net.minecraft.client.CloudStatus.OFF);
 		});
+		// a língua do jogo: GALETO_LINGUA=en_us ou pt_br (sem pedido, português)
+		final String lingua = System.getenv().getOrDefault("GALETO_LINGUA", "pt_br");
+		final var recarga = contexto.computeOnClient(mc -> {
+			mc.options.languageCode = lingua;
+			mc.getLanguageManager().setSelected(lingua);
+			return mc.reloadResourcePacks();
+		});
+		contexto.waitFor(mc -> recarga.isDone() && mc.getOverlay() == null, 2400);
+	}
+
+	/** Se o golpe que a Rinha mandou para a tela é este, pelo nome em português dos dados (na tela ele está na língua do jogador). */
+	static boolean ehGolpe(JsonObject daTela, String nome) {
+		return nomeDoGolpe(daTela.get("id").getAsString()).equals(nome);
+	}
+
+	/** O nome em português do golpe com esta identificação ("" se não existe). */
+	static String nomeDoGolpe(String id) {
+		for (Especie e : DadosGaletocraft.get().especies())
+			for (Golpe g : DadosGaletocraft.get().golpes(e.numero()))
+				if (g.id().equals(id))
+					return g.nome();
+		return "";
 	}
 
 	/** Espera o mundo aparecer e põe a janela no tamanho das fotos. Segue mesmo se a fila de desenho não zerar. */

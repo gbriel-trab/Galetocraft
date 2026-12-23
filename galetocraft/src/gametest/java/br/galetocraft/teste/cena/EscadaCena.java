@@ -323,9 +323,10 @@ public final class EscadaCena implements CenaNoJogo {
 			for (String nome : List.of("Zeca", "Bia_do_Terreiro9", "Tonho", "MariaBonita", "Chico", "Rosa", "Dudu"))
 				Escada.testeRecordeDe(servidor, nome, 17 - 2 * n++);
 		});
+		final String antes = palco.noCliente(mc -> mc.options.languageCode);
 		for (String lingua : List.of("pt_br", "en_us"))
 			for (int[] t : new int[][] { { 854, 480 }, { 1920, 1080 } }) {
-				lingua(palco, lingua);
+				palco.lingua(lingua);
 				palco.contexto.getInput().resizeWindow(t[0], t[1]);
 				palco.esperar(3);
 				palco.conferir(clicar(), "abre em " + lingua + " " + t[0]);
@@ -336,21 +337,7 @@ public final class EscadaCena implements CenaNoJogo {
 				palco.fazerNoCliente(mc -> mc.setScreen(null));
 			}
 		palco.contexto.getInput().resizeWindow(854, 480);
-		lingua(palco, "pt_br");
-	}
-
-	/** Troca a língua do jogo, como na tela de idiomas. */
-	static void lingua(Palco palco, String codigo) {
-		final var recarga = palco.noCliente(mc -> {
-			if (codigo.equals(mc.options.languageCode))
-				return null;
-			mc.options.languageCode = codigo;
-			mc.getLanguageManager().setSelected(codigo);
-			mc.options.broadcastOptions();
-			return mc.reloadResourcePacks();
-		});
-		if (recarga != null)
-			palco.contexto.waitFor(mc -> recarga.isDone() && mc.getOverlay() == null, 2400);
+		palco.lingua(antes);
 	}
 
 	private void clicarParaDica() {
