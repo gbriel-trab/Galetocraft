@@ -20,6 +20,10 @@ public final class AcessoPoleiro {
 		return Danca.distancia(a.clipes().danca(), b.clipes().danca());
 	}
 
+	public static double distanciaDaDanca(String a, String b) {
+		return Danca.distancia(br.galetocraft.dados.Animacoes.de(a).danca(), br.galetocraft.dados.Animacoes.de(b).danca());
+	}
+
 	/** O que sobra do poleiro depois de salvar e abrir o mundo. */
 	public static PoleiroMemoria salvarELer(PoleiroMemoria p) {
 		final var registros = p.getLevel().registryAccess();
