@@ -1,18 +1,33 @@
 {
 	"variants": {
-		"facing=north,half=lower": {
+		"facing=north,half=lower,cheio=false": {
 			"model": "galetocraft:block/poleiro_lower"
 		},
-		"facing=east,half=lower": {
+		"facing=east,half=lower,cheio=false": {
 			"model": "galetocraft:block/poleiro_lower",
 			"y": 90
 		},
-		"facing=south,half=lower": {
+		"facing=south,half=lower,cheio=false": {
 			"model": "galetocraft:block/poleiro_lower",
 			"y": 180
 		},
-		"facing=west,half=lower": {
+		"facing=west,half=lower,cheio=false": {
 			"model": "galetocraft:block/poleiro_lower",
+			"y": 270
+		},
+		"facing=north,half=lower,cheio=true": {
+			"model": "galetocraft:block/poleiro_lower_cheio"
+		},
+		"facing=east,half=lower,cheio=true": {
+			"model": "galetocraft:block/poleiro_lower_cheio",
+			"y": 90
+		},
+		"facing=south,half=lower,cheio=true": {
+			"model": "galetocraft:block/poleiro_lower_cheio",
+			"y": 180
+		},
+		"facing=west,half=lower,cheio=true": {
+			"model": "galetocraft:block/poleiro_lower_cheio",
 			"y": 270
 		},
 		"facing=north,half=upper": {

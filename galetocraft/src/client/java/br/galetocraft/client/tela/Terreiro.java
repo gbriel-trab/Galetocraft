@@ -5,6 +5,8 @@ import java.util.List;
 import br.galetocraft.GaletocraftMod;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
+import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
@@ -95,6 +97,13 @@ final class Terreiro {
 	static void dica(GuiGraphics g, Font font, List<? extends FormattedCharSequence> linhas, int mx, int my) {
 		final int sobra = mx + 12 + linhas.stream().mapToInt(font::width).max().orElse(0) + MOLDURA - g.guiWidth();
 		g.setTooltipForNextFrame(font, linhas, sobra > 0 && sobra <= MOLDURA ? mx - sobra : mx, Math.max(my, 12 + MOLDURA), DICA);
+	}
+
+	/** A mesma dica, com desenho entre as linhas ({@link ClientTooltipComponent}). Quem chama já desenhou todo o resto da tela. */
+	static void dicaComDesenho(GuiGraphics g, Font font, List<ClientTooltipComponent> partes, int mx, int my) {
+		final int sobra = mx + 12 + partes.stream().mapToInt(p -> p.getWidth(font)).max().orElse(0) + MOLDURA - g.guiWidth();
+		g.nextStratum();
+		g.renderTooltip(font, partes, sobra > 0 && sobra <= MOLDURA ? mx - sobra : mx, Math.max(my, 12 + MOLDURA), DefaultTooltipPositioner.INSTANCE, DICA);
 	}
 
 	/** Botão de placa com o texto centrado. */

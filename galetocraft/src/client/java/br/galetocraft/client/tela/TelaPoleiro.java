@@ -10,10 +10,12 @@ import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.casa.Moradores;
 import br.galetocraft.casa.PoleiroRegras;
+import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.galo.Individuo;
 import br.galetocraft.texto.Textos;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -30,7 +32,7 @@ import net.minecraft.world.phys.Vec3;
  * O poleiro de casa (cartão 7). Em cima, o terreiro no fim da tarde com quem mora ali: cada lugar da vara é uma vaga, e as que
  * faltam abrir são plumas que os Mestres ainda guardam. Embaixo, um ninho por galeto do Bando e do Plantel: clicar traz para o
  * poleiro ou devolve. As vagas são do jogador, então quem mora em outro poleiro aparece apagado e também ocupa a sua. O botão
- * direito abre a ficha. O visitante só vê quem mora ali.
+ * direito abre a ficha. A dica de cada galeto mostra o presente que ele deixa no balaio ({@link BalaioDica}). O visitante só vê quem mora ali.
  */
 public class TelaPoleiro extends TelaBase {
 	private static final int CELULA = 34, FIGURA = 32, MARGEM = 12, BARRA = 12, CENA_A = 60;
@@ -56,6 +58,9 @@ public class TelaPoleiro extends TelaBase {
 	private final Map<UUID, Voo> voos = new HashMap<>();
 	private long avisoAte;
 	private boolean puxandoMilho;
+	/** O presente de quem está sob o mouse, e depois de que linha da dica ele entra. */
+	private BalaioDica presente;
+	private int presenteEm;
 
 	public TelaPoleiro(Moradores.Abrir aberto) {
 		super(aberto.meu() ? Textos.t("poleiro.titulo") : Textos.t("poleiro.titulo_de", aberto.dono()));
@@ -126,6 +131,7 @@ public class TelaPoleiro extends TelaBase {
 		if (minecraft == null || minecraft.player == null)
 			return;
 		final List<FormattedCharSequence> dica = new ArrayList<>();
+		presente = null;
 		Terreiro.tabua(g, x0, y0, largura, altura, false);
 		sprite(g, "entardecer", ninhosX, cenaY(), largura - 2 * MARGEM, CENA_A, INTEIRO);
 		g.renderOutline(ninhosX - 1, cenaY() - 1, largura - 2 * MARGEM + 2, CENA_A + 2, 0xFF1A0E08);
@@ -134,8 +140,13 @@ public class TelaPoleiro extends TelaBase {
 			meu(g, mx, my, dica);
 		else
 			deOutro(g, mx, my, dica);
-		if (!dica.isEmpty())
+		if (presente != null) {
+			final List<ClientTooltipComponent> partes = new ArrayList<>(dica.stream().map(ClientTooltipComponent::create).toList());
+			partes.add(presenteEm, presente);
+			Terreiro.dicaComDesenho(g, font, partes, mx, my);
+		} else if (!dica.isEmpty()) {
 			Terreiro.dica(g, font, dica, mx, my);
+		}
 	}
 
 	private void titulo(GuiGraphics g, String texto) {
@@ -231,12 +242,19 @@ public class TelaPoleiro extends TelaBase {
 		if (!daqui)
 			sprite(g, "outro", l.x() + 1, cenaY() + 2, 11, 10, INTEIRO);
 		if (nela) {
-			dica.addAll(Galinheiro.dica(font, quem));
+			quemE(quem, dica);
 			if (!daqui)
 				dica.addAll(Galinheiro.frase(font, 0xF4E4C4, Textos.t("poleiro.outro")));
 			dica.addAll(Galinheiro.frase(font, 0xFFC23D, Textos.t(daqui ? "poleiro.sai" : "poleiro.entra")));
 			dica.addAll(Galinheiro.frase(font, Galinheiro.DICA_SUAVE, Textos.t("plantel.ficha")));
 		}
+	}
+
+	/** Quem é e que presente deixa no balaio. */
+	private void quemE(Guardado quem, List<FormattedCharSequence> dica) {
+		dica.addAll(Galinheiro.dica(font, quem));
+		presente = BalaioDica.de(DadosGaletocraft.get().especie(quem.especie()), quem.individuo());
+		presenteEm = dica.size();
 	}
 
 	/** A plaquinha do nível, pendurada na vara por dois fios. */
@@ -264,7 +282,7 @@ public class TelaPoleiro extends TelaBase {
 		if (casa != null)
 			sprite(g, daqui ? "mora" : "outro", x + 2, y + 2, 11, 10, INTEIRO);
 		if (sob) {
-			dica.addAll(Galinheiro.dica(font, quem));
+			quemE(quem, dica);
 			if (noBando)
 				dica.addAll(Galinheiro.frase(font, 0x8FD08A, Textos.t("poleiro.no_bando")));
 			if (casa != null && !daqui)
