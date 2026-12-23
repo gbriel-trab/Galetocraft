@@ -61,6 +61,8 @@ final class Danca implements Folia {
 	/** Quem não achou lugar ou caminho, e quando pode tentar de novo. */
 	private final Map<GaloEntity, Long> semLugar = new HashMap<>();
 	private @Nullable BlockPos caixa;
+	/** Quem dança agora nos terreiros vizinhos, em volta da mesma caixa. */
+	private List<Par> vizinhos = List.of();
 
 	Danca(PoleiroMemoria casa) {
 		this.casa = casa;
@@ -114,10 +116,11 @@ final class Danca implements Folia {
 
 	@Override
 	public void tick(ServerLevel mundo, PoleiroVida terreiro, long agora) {
-		if (agora % 5 == 0 && this.caixa != null && !tocando(mundo, this.caixa))
+		final boolean daAVez = terreiro.saudade().espera();
+		if (agora % 5 == 0 && this.caixa != null && (daAVez || !tocando(mundo, this.caixa)))
 			this.caixa = null;
 		if ((agora + this.casa.getBlockPos().hashCode()) % 20 == 0) {
-			if (this.caixa == null && (!this.pares.isEmpty() || !terreiro.aToa().isEmpty()))
+			if (this.caixa == null && !daAVez && (!this.pares.isEmpty() || !terreiro.aToa().isEmpty()))
 				this.caixa = procurar(mundo, this.casa.getBlockPos());
 			if (this.caixa != null)
 				convidar(mundo, terreiro, agora);
@@ -231,6 +234,7 @@ final class Danca implements Folia {
 
 	/** Chama quem está à toa: primeiro para fazer par com quem dança sozinho, depois os outros entre si. */
 	private void convidar(ServerLevel mundo, PoleiroVida terreiro, long agora) {
+		this.vizinhos = terreiro.vizinhos(mundo).stream().filter(v -> v != terreiro).flatMap(v -> v.danca().pares.stream()).toList();
 		final List<GaloEntity> livres = new ArrayList<>(terreiro.aToa());
 		livres.removeIf(g -> this.semLugar.getOrDefault(g, 0L) > agora || !g.onGround() || g.isPassenger());
 		final List<Par> sozinhos = new ArrayList<>(this.pares.stream().filter(p -> p.dois.size() == 1 && p.dois.getFirst().passo != Passo.SACUDINDO).toList());
@@ -306,6 +310,9 @@ final class Danca implements Folia {
 					final boolean cabePar = b != null || lugar(mundo, pa.add(rumo.scale(distancia(a.clipes().danca(), a.clipes().danca()))), a, null, aperto) != null;
 					if (!cabePar && aperto > 0.5)
 						continue;
+					// a caixa está atrás de uma parede: dança-se do lado do poleiro
+					if (semCaminho >= 3 && !terreiro.aVista(mundo, pa))
+						continue;
 					if (!alcanca(a, pa) || b != null && !alcanca(b, pb)) {
 						if (++semCaminho >= 8) { // do outro lado de uma cerca: não adianta procurar mais
 							recusar(a, b, agora);
@@ -352,12 +359,13 @@ final class Danca implements Folia {
 		if (p.subtract(Vec3.atBottomCenterOf(this.casa.getBlockPos())).horizontalDistance() < 1 + alcance * aperto
 				|| this.caixa != null && p.subtract(Vec3.atBottomCenterOf(this.caixa)).horizontalDistance() < 0.6 + alcance * aperto)
 			return null;
-		for (Par par : this.pares)
-			for (Dancarino o : par.dois) {
-				final Animacoes.Danca dele = o.corpo.clipes().danca();
-				if (o != comigo && o.lugar.subtract(p).horizontalDistance() < (alcance + Math.max(dele.roda(), dele.lado() * 0.8)) * aperto)
-					return null;
-			}
+		for (List<Par> roda : List.of(this.pares, this.vizinhos))
+			for (Par par : roda)
+				for (Dancarino o : par.dois) {
+					final Animacoes.Danca dele = o.corpo.clipes().danca();
+					if (o != comigo && o.lugar.subtract(p).horizontalDistance() < (alcance + Math.max(dele.roda(), dele.lado() * 0.8)) * aperto)
+						return null;
+				}
 		return PoleiroVida.chao(mundo, p, g.getBbWidth() + 0.5, g.getBbHeight());
 	}
 }

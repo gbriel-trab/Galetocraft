@@ -30,6 +30,11 @@ public final class AcessoSaudade {
 		return p.getAttached(Saudade.TIPO) == null ? "nada" : UltimaVez.CODEC.encodeStart(JsonOps.INSTANCE, p.getAttached(Saudade.TIPO)).getOrThrow().toString();
 	}
 
+	/** Há uma festa (e não uma dança) neste poleiro? */
+	public static boolean acontece(PoleiroMemoria poleiro) {
+		return poleiro.vida.saudade().acontece();
+	}
+
 	/** Está numa festa (ou numa dança) agora? */
 	public static boolean naFesta(PoleiroMemoria poleiro, GaloEntity g) {
 		return poleiro.vida.emprestado(g);

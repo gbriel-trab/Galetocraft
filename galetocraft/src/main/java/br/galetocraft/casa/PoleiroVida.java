@@ -96,12 +96,14 @@ final class PoleiroVida {
 	private List<UUID> naVara = List.of();
 	private List<Integer> varas = List.of();
 	private final Saudade saudade;
+	private final Danca danca;
 	private final List<Folia> folias;
 
 	PoleiroVida(PoleiroMemoria casa) {
 		this.casa = casa;
 		this.saudade = new Saudade(casa);
-		this.folias = List.of(saudade, new Danca(casa));
+		this.danca = new Danca(casa);
+		this.folias = List.of(saudade, danca);
 	}
 
 	private static final class Morador {
@@ -131,6 +133,23 @@ final class PoleiroVida {
 			if (m.corpo == galeto)
 				return retrato(m.id);
 		return null;
+	}
+
+	@Nullable UUID dono() {
+		return casa.dono();
+	}
+
+	Saudade saudade() {
+		return saudade;
+	}
+
+	Danca danca() {
+		return danca;
+	}
+
+	/** Os terreiros que se encontram com este, e ele mesmo: quem tem muitos moradores põe os poleiros lado a lado. */
+	List<PoleiroVida> vizinhos(ServerLevel mundo) {
+		return Moradores.terreiros(mundo).filter(v -> v.centro().closerThan(centro(), 2 * PoleiroRegras.N.raio() + 4)).toList();
 	}
 
 	List<GaloEntity> corpos() {
@@ -829,12 +848,13 @@ final class PoleiroVida {
 	 */
 	private @Nullable Vec3 lugarNoChao(ServerLevel mundo, Vec3 emVolta, double de, double ate, double largura, double altura, int grau, int rumos, Morador para,
 			Folga folga) {
+		final List<PoleiroVida> vizinhos = vizinhos(mundo);
 		for (double r = de; r <= ate; r += folga.passo)
 			for (int i = 0; i < rumos; i++) {
 				// 0, +30, −30, +60, −60...
 				final double g = Math.toRadians(grau + 90 + (i % 2 == 0 ? -15 * i : 15 * (i + 1)));
 				final Vec3 p = chao(mundo, emVolta.add(Math.cos(g) * r, 0, Math.sin(g) * r), largura, altura);
-				if (p != null && !naArena(p) && !tomado(p, largura, para, folga) && aVista(mundo, p))
+				if (p != null && !naArena(p) && vizinhos.stream().noneMatch(v -> v.tomado(p, largura, para, folga)) && aVista(mundo, p))
 					return p;
 			}
 		return null;
@@ -859,7 +879,8 @@ final class PoleiroVida {
 		return false;
 	}
 
-	private boolean aVista(ServerLevel mundo, Vec3 p) {
+	/** Do mesmo lado da cerca e da parede que o poleiro. */
+	boolean aVista(ServerLevel mundo, Vec3 p) {
 		final Vec3 rumo = p.subtract(centro()).multiply(1, 0, 1).normalize();
 		return mundo.clip(new ClipContext(centro().add(rumo.scale(0.85)).add(0, 0.9, 0), p.add(0, 0.6, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty()))
 				.getType() == HitResult.Type.MISS;

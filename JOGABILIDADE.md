@@ -142,7 +142,7 @@ O dono aprovou 28 ideias da primeira lista do estudo de comentários de jogadore
 | Balaio da manhã | `casa/Balaio`, `casa/BalaioRegras`; dica em `client/tela/BalaioDica` | `balaio.json`, `idiomas/balaio.json` | Balaio |
 | Canto da manhã em fila | `spawn/FilaDeCantos` (o som em `entidade/Vozes.cantarPara`) | `canto_da_manha.json` | FilaDeCantos |
 | Saudade do dono: 1 dia longe, vem um; 3, três; 7, o poleiro inteiro | `casa/Saudade`, `casa/UltimaVez` | `saudade.json`, `idiomas/saudade.json` | Saudade |
-| Arrasta-pé (disco numa jukebox a até 10 blocos do poleiro) | `casa/Danca`; clipes `dancar` e `dancar_par` em `<id>_vida.animation.json`, feitos por `ferramentas/animacao/danca.py` (depois de mudar, `ferramentas/integrar_aprovados.py`) | distância, espera e folga no alto de `casa/Danca` | ArrastaPe |
+| Arrasta-pé (disco numa jukebox a até 10 blocos do poleiro) | `casa/Danca`; clipes `dancar` e `dancar_par` em `<id>_vida.animation.json`, feitos por `ferramentas/animacao/danca.py` (depois de mudar, `ferramentas/integrar_aprovados.py`) | distância, espera e folga no alto de `casa/Danca`; a festa da saudade passa na frente da dança | ArrastaPe, TerreiroJunto |
 | Galeto no braço e montaria | `casa/Colo*`, `casa/Montaria` | `colo_e_montaria.json`, `idiomas/colo.json` | Colo, Montaria |
 | Compadres | `lacos/Compadres` | `lacos.json`, `idiomas/lacos.json` | Compadres |
 | De volta ao mato | `lacos/Mato`, `lacos/Redutos` | `lacos.json`, `idiomas/lacos.json` | Mato |

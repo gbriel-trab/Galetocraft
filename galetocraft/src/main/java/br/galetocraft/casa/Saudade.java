@@ -69,6 +69,8 @@ public final class Saudade implements Folia {
 	/** Onde estava o dono quando os lugares foram escolhidos, e na última olhada. */
 	private Vec3 onde = Vec3.ZERO, antes = Vec3.ZERO;
 	private int sentido = 1;
+	/** O dono chegou e a festa só não começa porque os moradores estão ocupados com outra coisa. */
+	private boolean espera;
 
 	private static final class Convidado {
 		final GaloEntity corpo;
@@ -141,13 +143,26 @@ public final class Saudade implements Folia {
 	public void tick(ServerLevel mundo, PoleiroVida terreiro, long agora) {
 		if (!festa.isEmpty())
 			continuar(mundo, terreiro, agora);
-		else if (agora % 10 == 0)
+		else if (agora % 10 == 0) {
+			espera = false;
 			comecar(mundo, terreiro, agora);
+		}
 	}
 
 	@Override
 	public void interromper() {
 		festa.clear();
+		espera = false;
+	}
+
+	/** Há festa à espera de quem está dançando? O disco toca muito tempo, e o dono já está ali: a dança dá a vez. */
+	boolean espera() {
+		return espera;
+	}
+
+	/** Há uma festa acontecendo neste poleiro? */
+	boolean acontece() {
+		return !festa.isEmpty();
 	}
 
 	private void comecar(ServerLevel mundo, PoleiroVida terreiro, long agora) {
@@ -161,10 +176,15 @@ public final class Saudade implements Folia {
 		if (querem == 0 || dono.tickCount < ABRE_OS_OLHOS || correu > DE_PASSAGEM || dono.isSleeping() || GerenciadorRinhas.emRinha(dono) || GerenciadorRinhas.emCena(dono)
 				|| !doTerreiro(mundo, terreiro, dono))
 			return;
+		// dois poleiros lado a lado: uma festa por volta, a do primeiro
+		if (terreiro.vizinhos(mundo).stream().anyMatch(v -> v != terreiro && casa.dono().equals(v.dono()) && v.saudade().acontece()))
+			return;
 		final List<GaloEntity> aToa = new ArrayList<>(terreiro.aToa());
 		// alguém está ocupado (uma dança, o do alto ainda na vara): a festa espera por ele
-		if (aToa.isEmpty() || aToa.size() < Math.min(querem, terreiro.corpos().size()))
+		if (aToa.isEmpty() || aToa.size() < Math.min(querem, terreiro.corpos().size())) {
+			espera = true;
 			return;
+		}
 		aToa.sort(Comparator.comparingDouble(g -> g.distanceToSqr(dono)));
 		for (GaloEntity g : aToa.subList(0, Math.min(querem, aToa.size())))
 			if (terreiro.emprestar(g))

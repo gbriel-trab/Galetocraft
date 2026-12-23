@@ -8,6 +8,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
 import java.util.function.BiPredicate;
+import java.util.stream.Stream;
 
 import com.mojang.serialization.Codec;
 
@@ -147,6 +148,11 @@ public final class Moradores {
 
 	private static void gravar(ServerPlayer jogador, Map<UUID, GlobalPos> casas) {
 		jogador.setAttached(TIPO, Map.copyOf(casas));
+	}
+
+	/** O terreiro de cada poleiro carregado neste mundo. */
+	static Stream<PoleiroVida> terreiros(ServerLevel mundo) {
+		return POLEIROS.stream().filter(p -> !p.isRemoved() && p.getLevel() == mundo).map(p -> p.vida);
 	}
 
 	/** Atende o pedido, se ele vale: poleiro dele e ao alcance, galeto dele, vaga livre e fora de Rinha. */
