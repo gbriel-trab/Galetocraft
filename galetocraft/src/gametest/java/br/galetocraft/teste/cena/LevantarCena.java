@@ -21,7 +21,7 @@ public final class LevantarCena implements CenaNoJogo {
 		for (int grupo = 0; grupo * POR_VEZ < especies.size(); grupo++) {
 			final List<EntityType<GaloEntity>> fila = especies.subList(grupo * POR_VEZ, Math.min(especies.size(), (grupo + 1) * POR_VEZ));
 			final double alto = fila.getLast().getHeight(), vao = 0.95 * alto + 0.7, longe = 0.42 * vao * fila.size() + 0.4;
-			palco.comando("kill @e[type=!player]");
+			palco.semNinguem();
 			palco.comando(String.format(Locale.ROOT, "tp @p 0 -60 %.2f 0 %.1f", 6 - longe, Math.toDegrees(Math.atan2(1.62 - 0.42 * alto, longe))));
 			for (int i = 0; i < fila.size(); i++)
 				palco.comando(String.format(Locale.ROOT, "summon galetocraft:%s %.2f -60 6 {Rotation:[165f,0f],NoAI:1b}", ModEntidades.id(fila.get(i)),

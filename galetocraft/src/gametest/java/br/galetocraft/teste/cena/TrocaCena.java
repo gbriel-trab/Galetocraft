@@ -180,6 +180,7 @@ public final class TrocaCena implements CenaNoJogo {
 		juntos();
 		palco.conferir(donoDos(meus) && trocando(), "de costas não fecha");
 		olhar();
+		palco.fazerNoServidor(p -> p.setAttached(Descobertas.TIPO, Descobertas.VAZIA)); // outra cena pode já ter dado o Pirococó
 		juntos();
 		palco.conferir(!trocando() && palco.noServidor(p -> EquipeTreinador.de(p).achar(dele.get(0)) != null && EquipeTreinador.de(p).achar(meus.get(1)) == null
 				&& EquipeTreinador.de(zeca(p)).achar(meus.get(1)) != null && EquipeTreinador.de(zeca(p)).achar(dele.get(0)) == null), "os dois juntos: trocou");

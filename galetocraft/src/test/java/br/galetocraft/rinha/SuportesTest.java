@@ -881,6 +881,13 @@ class SuportesTest {
 			campo.invocar(k[1]);
 			assertEquals(Integer.parseInt(k[2]), extra(k[0], lento, agil, campo), k[0]);
 		}
+		final Campo clima = new Campo();
+		assertEquals(0, extra("gc016o005", lento, agil, clima));
+		clima.invocar("chuva");
+		assertEquals(50, extra("gc016o005", lento, agil, clima)); // com qualquer clima
+		assertEquals(0, extra("gc017o005", lento, agil, nada));
+		agil.estado = "Paralisia"; // perdeu Agilidade
+		assertEquals(50, extra("gc017o005", lento, agil, nada));
 	}
 
 	private static int extra(String id, Combatente quem, Combatente alvo, Campo campo) {
