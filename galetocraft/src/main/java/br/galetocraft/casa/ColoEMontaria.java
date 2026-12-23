@@ -163,6 +163,12 @@ public final class ColoEMontaria {
 		return f == null ? null : f.galeto;
 	}
 
+	/** Está agora com um galeto debaixo do braço ou montado nele (passeando por perto não conta). */
+	public static boolean levando(ServerPlayer jogador) {
+		final Fora f = FORA.get(jogador.getUUID());
+		return f != null && (f.lugar == Lugar.BRACO || f.corpo != null && jogador.getVehicle() == f.corpo);
+	}
+
 	/** Traz para o Bando, na hora, o galeto que estiver fora com este jogador. */
 	public static void recolher(ServerPlayer jogador) {
 		final Fora f = FORA.remove(jogador.getUUID());

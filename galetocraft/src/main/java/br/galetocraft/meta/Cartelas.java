@@ -11,6 +11,7 @@ import java.util.stream.IntStream;
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.captura.Descobertas;
 import br.galetocraft.captura.EquipeTreinador;
+import br.galetocraft.casa.ColoEMontaria;
 import br.galetocraft.desafio.Escada;
 import br.galetocraft.registro.ModSons;
 import br.galetocraft.rinha.EventosRinha;
@@ -154,9 +155,14 @@ public final class Cartelas {
 		}
 		FESTAS.entrySet().removeIf(f -> {
 			final ServerPlayer p = servidor.getPlayerList().getPlayer(f.getKey());
-			if (p != null)
-				festejar(p, f.getValue());
-			return p == null || f.setValue(f.getValue() + 1) >= FESTA;
+			if (p == null)
+				return true;
+			festejar(p, f.getValue());
+			if (f.setValue(f.getValue() + 1) < FESTA)
+				return false;
+			if (ColoEMontaria.levando(p)) // já estava com um no braço quando esta cartela chegou: não precisa guardar e pegar de novo
+				cumpriu(p, Set.of(MetaDaCartela.COLO));
+			return true;
 		});
 	}
 

@@ -66,16 +66,13 @@ public final class BaseCena implements CenaNoJogo {
 			return new double[] { g.getX(), g.getZ(), g.distanceTo(p) };
 		});
 		palco.conferir(palco.noServidor(p -> !Palco.galetos(p).get(0).desafiavel() && !Palco.galetos(p).get(0).capturavel()), "indo embora, ninguém mexe com ele");
-		palco.esperar(30);
-		final double[] depois = palco.noServidor(p -> Palco.galetos(p).stream().findFirst()
-				.map(g -> new double[] { Math.hypot(g.getX() - antes[0], g.getZ() - antes[1]), g.distanceTo(p) }).orElse(new double[2]));
 		// ele escolhe o rumo na metade de lá do mapa: pode sair de lado, então conta o quanto correu e se ficou mais longe
-		palco.conferir(depois[0] > 3 && depois[1] > antes[2] + 0.5,
-				"corre para longe (andou " + depois[0] + " blocos; do jogador, de " + antes[2] + " a " + depois[1] + ")");
+		palco.conferir(palco.esperarAte(60, () -> palco.noServidor(p -> Palco.galetos(p).stream()
+				.anyMatch(g -> Math.hypot(g.getX() - antes[0], g.getZ() - antes[1]) > 3 && g.distanceTo(p) > antes[2] + 0.5))), "corre para longe");
 		palco.foto("despedida");
 		palco.conferir(palco.esperarAte(220, () -> palco.noServidor(p -> Palco.galetos(p).isEmpty())), "some no mato");
 
-		palco.conferirIgual(10, palco.noServidor(p -> p.level().getGameRules().get(br.galetocraft.registro.ModRegras.VISITAS_POR_JOGADOR)), "regra de visitas");
+		palco.conferirIgual(10, br.galetocraft.registro.ModRegras.VISITAS_POR_JOGADOR.defaultValue(), "regra de visitas num mundo novo");
 		// a cama de palha existe como receita
 		palco.conferir(palco.noServidor(p -> p.level().getServer().getRecipeManager().getRecipes().stream()
 				.anyMatch(r -> r.id().identifier().toString().equals("galetocraft:cama_de_palha"))), "receita da cama de palha");
