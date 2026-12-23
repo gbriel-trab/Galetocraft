@@ -12,6 +12,7 @@ import br.galetocraft.captura.Apelidos;
 import br.galetocraft.captura.Descobertas;
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
+import br.galetocraft.casa.ColoEMontaria;
 import br.galetocraft.captura.SincroniaEquipe;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
@@ -389,6 +390,8 @@ public final class Troca {
 		CONVERSAS.remove(b.getUUID());
 		EquipeTreinador.gravar(a, f.um());
 		EquipeTreinador.gravar(b, f.outro());
+		ColoEMontaria.deixou(a, c.um.oferta);
+		ColoEMontaria.deixou(b, c.outro.oferta);
 		// cada jogador mora num arquivo: gravados juntos, uma queda do servidor não deixa o galeto nos dois nem em nenhum
 		a.level().getServer().getPlayerList().saveAll();
 		recebeu(a, b, f.recebeOutro(), f.recebeUm());

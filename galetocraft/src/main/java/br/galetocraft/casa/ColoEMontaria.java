@@ -157,6 +157,12 @@ public final class ColoEMontaria {
 			guardar(jogador, f);
 	}
 
+	/** Este galeto mudou de dono ou voltou para o mato: se era ele que estava fora com o jogador, sai do braço ou da montaria já. */
+	public static void deixou(ServerPlayer jogador, UUID galeto) {
+		if (galeto.equals(quemEstaFora(jogador)))
+			recolher(jogador);
+	}
+
 	/**
 	 * O botão ou a tecla. O que já está fora vai do braço para o Bando, do chão para o braço, ou desce o jogador da montaria;
 	 * qualquer outro do Bando vai para o braço ou vira montaria.

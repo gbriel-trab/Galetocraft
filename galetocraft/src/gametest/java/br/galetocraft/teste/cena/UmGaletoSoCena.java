@@ -5,6 +5,8 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.UUID;
 
+import br.galetocraft.captura.EquipeTreinador;
+import br.galetocraft.casa.Colo;
 import br.galetocraft.casa.ColoEMontaria;
 import br.galetocraft.casa.Moradores;
 import br.galetocraft.entidade.GaloEntity;
@@ -84,6 +86,15 @@ public final class UmGaletoSoCena implements CenaNoJogo {
 	}
 
 	private void montaria(UUID id) {
+		palco.conferir(palco.noServidor(p -> {
+			ColoEMontaria.pedir(p, EquipeTreinador.de(p).equipe().stream().filter(g -> g.especie().equals("vagalo")).findFirst().orElseThrow().id());
+			ColoEMontaria.deixou(p, id);
+			return Colo.de(p) != null;
+		}), "solto ou trocado um outro, o do braço fica");
+		palco.conferir(palco.noServidor(p -> {
+			ColoEMontaria.deixou(p, Colo.de(p).galeto());
+			return Colo.de(p) == null;
+		}), "solto ou trocado o do braço, ele sai do braço na hora");
 		palco.fazerNoServidor(p -> ColoEMontaria.pedir(p, id));
 		terreiro("o Cocorvolt virou montaria e saiu do terreiro", "taturico", "vagalo");
 		palco.conferirIgual(List.of(Papel.MONTARIA), papeis("cocorvolt"), "e é um só");

@@ -6,6 +6,7 @@ import br.galetocraft.GaletocraftMod;
 import br.galetocraft.captura.Apelidos;
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
+import br.galetocraft.casa.ColoEMontaria;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.entidade.GaloEntity;
@@ -100,6 +101,7 @@ public final class Mato {
 		if (galo == null)
 			return null;
 		EquipeTreinador.gravar(p, eq.sem(id));
+		ColoEMontaria.deixou(p, id);
 		galo.despedirDe(p);
 		p.displayClientMessage(Textos.t("mato.voltou", Apelidos.nome(g)).withStyle(ChatFormatting.GOLD), true);
 		Caderneta.marcar(p, Caderneta.Meta.MATO);
