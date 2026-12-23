@@ -146,6 +146,13 @@ public class TelaGaleto extends TelaBase {
 		return r == null ? null : new double[] { r[0] + r[2] / 2.0, r[1] + 7 };
 	}
 
+	private double[] peninha;
+
+	/** Para o teste automático: o meio da peninha dourada ao lado do nome, ou null se ele não a tem. */
+	public double[] testePena() {
+		return peninha;
+	}
+
 	// ---------------------------------------------------------------- página da esquerda: a prancha
 
 	private void paginaEsquerda(GuiGraphics g, Especie esp, Individuo ind, Memoria memoria, int x, int y, int w, int h, int mx, int my,
@@ -163,9 +170,11 @@ public class TelaGaleto extends TelaBase {
 		g.pose().scale(escNome, escNome);
 		g.drawString(font, esp.nome(), 0, 0, TINTA, false);
 		g.pose().popMatrix();
+		peninha = null;
 		if (pena) {
 			final int px = x + font.width(esp.nome()) * escNome + 4, py = y + 9 + 2 * escNome;
 			Galinheiro.sprite(g, "pena_dourada", px, py, Galinheiro.PENA, Galinheiro.PENA);
+			peninha = new double[] { px + Galinheiro.PENA / 2.0, py + Galinheiro.PENA / 2.0 };
 			if (Galinheiro.sobre(mx, my, px - 2, py - 2, Galinheiro.PENA + 4, Galinheiro.PENA + 4))
 				dica.addAll(Galinheiro.dicaDaPena(font));
 		}
