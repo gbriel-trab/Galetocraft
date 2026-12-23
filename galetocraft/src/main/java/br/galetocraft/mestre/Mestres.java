@@ -275,8 +275,8 @@ public final class Mestres {
 
 	static void treinar(ServerPlayer jogador, Treinar t) {
 		final Entity ent = jogador.level().getEntity(t.entidade());
-		// quem veio sentar na cadeira ou lutar na Noite dos sete não dá treino
-		if (!(ent instanceof MestreEntity mestre) || mestre.indoEmbora() || mestre.convidado() || GerenciadorRinhas.emRinha(jogador)
+		// quem veio sentar na cadeira ou lutar na Noite dos sete não dá treino, nem quem largou o acampamento para isso
+		if (!(ent instanceof MestreEntity mestre) || mestre.indoEmbora() || mestre.convidado() || mestre.fora() || GerenciadorRinhas.emRinha(jogador)
 				|| mestre.distanceToSqr(jogador) > MestreEntity.ALCANCE_DA_CONVERSA * MestreEntity.ALCANCE_DA_CONVERSA)
 			return;
 		if (mestre.treinandoComOutro(jogador)) { // os dois estavam com a conversa aberta e o outro clicou antes

@@ -166,8 +166,12 @@ public final class NoiteDosSete {
 
 	/** O jogador chamou os sete para a noite de hoje, no lugar onde ele está. Devolve se o convite valeu. */
 	public static boolean chamar(ServerPlayer p) {
-		if (!p.isAlive() || p.isSpectator() || GerenciadorRinhas.emRinha(p) || NOITES.containsKey(p.getUUID()) || situacao(p) != Situacao.LIVRE)
+		if (!p.isAlive() || p.isSpectator() || GerenciadorRinhas.emRinha(p) || situacao(p) != Situacao.LIVRE)
 			return false;
+		if (NOITES.containsKey(p.getUUID())) { // a roda entrou pela madrugada, e o botão já é o da noite seguinte
+			avisar(p, "noite.outra_roda");
+			return false;
+		}
 		if (p.level().dimension() != Level.OVERWORLD) {
 			avisar(p, "noite.so_no_mundo");
 			return false;
@@ -211,8 +215,13 @@ public final class NoiteDosSete {
 		}
 		if (c.marcada() < 0)
 			return;
+		if (noite < c.marcada() && noite != c.ultima()) {
+			// "/time set night" volta ao primeiro dia do calendário: o combinado vale para a noite que vem agora
+			c = new Convite(c.ultima(), noite, c.lugar());
+			p.setAttached(TIPO, c);
+		}
 		if (noite != c.marcada()) {
-			// a noite passou (ele dormiu, estava longe) ou alguém mexeu no relógio: o combinado acabou
+			// a noite passou (ele dormiu, estava longe): o combinado acabou
 			p.setAttached(TIPO, new Convite(c.ultima(), -1, Optional.empty()));
 			if (noite > c.marcada())
 				p.displayClientMessage(Textos.t("noite.desencontro").withStyle(ChatFormatting.GRAY), false);

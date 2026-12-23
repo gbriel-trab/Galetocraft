@@ -365,13 +365,14 @@ public final class Cadeiras {
 		final List<Especie> time = Motes.time(dados, mote, elemento, quantos, Mestres.especiesDoTime(dados), Mestres.especiesNoJogo(), p.getRandom());
 		final Textos.Lingua lingua = Textos.Lingua.de(p);
 		final String nome = dados.nome(lingua), slug = m.slug();
+		final long hoje = Dia.hoje(mundo); // se amanhece no meio da Rinha, a revanche da noite que vem não se gasta
 		final Desafio d = new Desafio(Desafio.Tipo.REVANCHE, nome, dados.curto(lingua), Mestres.galetos(time, EquipeTreinador.de(p).maiorNivel(), p.getRandom()))
 				.comMote(mote, mote == Mote.ELEMENTO ? elemento : null)
 				.falando(mote == null ? new String[] { Textos.em(lingua, "cadeira.rinha.sem_mote", nome) }
 						: new String[] { mote.verso(lingua, 1) + " " + mote.verso(lingua, 2), mote.regra(lingua, elemento) })
 				.nofim(Textos.em(lingua, "cadeira.rinha.perdeu", nome), Textos.em(lingua, "cadeira.rinha.deixou", nome))
 				.com(m).em(lugar)
-				.aoTerminar(r -> acabou(r, m, slug));
+				.aoTerminar(r -> acabou(r, m, slug, hoje));
 		if (jaValeu(p, slug))
 			d.semXp().semTempera();
 		if (GerenciadorRinhas.iniciar(p, d, l.galetos()))
@@ -402,11 +403,11 @@ public final class Cadeiras {
 	}
 
 	/** Chamado com o jogador já solto; o Mestre volta sozinho para a cadeira quando a arena sai da frente. */
-	private static void acabou(EventosRinha.Resultado r, MestreEntity m, String slug) {
+	private static void acabou(EventosRinha.Resultado r, MestreEntity m, String slug, long dia) {
 		final ServerPlayer p = r.jogador();
 		if (r.venceu()) {
 			final Map<String, Long> l = new HashMap<>(p.getAttachedOrElse(REVANCHES, Map.of()));
-			l.put(slug, Dia.hoje(p.level()));
+			l.put(slug, dia);
 			p.setAttached(REVANCHES, Map.copyOf(l));
 			Caderneta.marcar(p, Caderneta.Meta.CADEIRA);
 			naRevanche = true;
@@ -432,6 +433,11 @@ public final class Cadeiras {
 	/** Só para o teste automático: os motes de agora deste Mestre. */
 	public static List<Mote> testeMotes(ServerPlayer p, String slug) {
 		return new ArrayList<>(motes(p.level(), slug));
+	}
+
+	/** Só para o teste automático: a revanche sem mote contra este Mestre, com estes galetos. */
+	public static void testeLutar(ServerPlayer p, MestreEntity m, List<UUID> galetos) {
+		lutar(p, new Lutar(m.getId(), qualNoite(p.level()), "", galetos));
 	}
 
 	/** Só para o teste automático: já ganhou a XP deste Mestre esta noite? */

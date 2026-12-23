@@ -3,6 +3,7 @@ package br.galetocraft.mestre;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.InputStream;
@@ -10,6 +11,8 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.UUID;
+import java.util.function.IntFunction;
+import java.util.function.ToIntFunction;
 
 import org.junit.jupiter.api.Test;
 
@@ -99,6 +102,22 @@ class NoiteTest {
 		}
 	}
 
+	@Test
+	void ninguemAssisteDeDentroDoBarranco() {
+		final BlockPos centro = new BlockPos(0, 64, 0);
+		final Vec3 meio = Vec3.atBottomCenterOf(centro);
+		// a 8 blocos do fogo o chão muda: sobe um barranco, desce um buraco ou vira água
+		final IntFunction<ToIntFunction<Vec3>> borda = h -> p -> p.distanceTo(meio) > 8 ? h : 0;
+		assertNotNull(NoiteLugar.montar(borda.apply(2), centro, 0, 2), "um degrau não atrapalha");
+		for (int h : new int[] { 5, -5, 99 })
+			assertNull(NoiteLugar.montar(borda.apply(h), centro, 0, 2), "primeiro o chão plano");
+		assertNull(NoiteLugar.montar(borda.apply(5), centro, 0, 1), "depois, qualquer lugar sem Mestre dentro da terra");
+		assertNotNull(NoiteLugar.montar(borda.apply(-5), centro, 0, 1), "buraco");
+		assertNotNull(NoiteLugar.montar(borda.apply(99), centro, 0, 1), "água");
+		assertNotNull(NoiteLugar.montar(borda.apply(5), centro, 0, 0), "e por fim o que der");
+		assertNull(NoiteLugar.montar(p -> p.distanceTo(meio) > 4 ? 99 : 0, centro, 0, 0), "cadeira na água, nunca");
+	}
+
 	private static void olha(Vec3 de, float giro, Vec3 para) {
 		final double certo = Math.toDegrees(Math.atan2(-(para.x - de.x), para.z - de.z));
 		assertEquals(0, Mth.wrapDegrees(certo - giro), 0.5);
@@ -134,6 +153,14 @@ class NoiteTest {
 		final List<net.minecraft.network.chat.Component> p = NoiteCordel.paginas("Ana", 12, lutas(3), RND);
 		assertEquals(8, p.size());
 		assertEquals(9, p.get(6).getString().chars().filter(c -> c == '★').count(), "o rol traz os nove que lutaram");
+		// com nome de guerra cada um toma duas linhas: numa página só, os últimos ficariam fora do papel
+		final List<NoiteCordel.Luta> comNome = lutas(3).stream().map(x -> new NoiteCordel.Luta(x.mestre(),
+				x.galetos().stream().map(g -> g.comMemoria(g.memoria().comApelido("Rei do Milho Verde"))).toList(), x.decisivo())).toList();
+		final List<String> rol = NoiteCordel.paginas("Ana", 12, comNome, RND).stream().map(net.minecraft.network.chat.Component::getString)
+				.filter(x -> x.startsWith("galetocraft.noite.cordel.rol")).toList();
+		assertEquals(9, rol.stream().mapToLong(x -> x.chars().filter(c -> c == '★').count()).sum(), "os nove estão no rol");
+		for (String x : rol)
+			assertTrue(3 + 2 * x.chars().filter(c -> c == '★').count() <= 14, "e cabem na página: " + x);
 	}
 
 	@Test

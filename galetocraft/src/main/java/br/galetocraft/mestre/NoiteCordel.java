@@ -27,6 +27,8 @@ import net.minecraft.world.item.component.WrittenBookContent;
 public final class NoiteCordel {
 	/** Há duas aberturas, dois começos de roda e dois finais, para o segundo cordel não ser igual ao primeiro. */
 	static final int VERSOES = 2;
+	/** Uma página do livro: quantas linhas mostra e quantas letras cabem numa, por baixo. */
+	private static final int LINHAS = 14, LETRAS = 17;
 	private static final int VERMELHO = 0x9E2A22, OURO = 0xB07A1E, SEPIA = 0x6B4A2A;
 
 	/** Uma luta vencida: contra quem, com que galetos e quem estava em campo no fim (nulo = não se sabe). */
@@ -54,7 +56,7 @@ public final class NoiteCordel {
 		return t.substring(0, Math.min(t.length(), WrittenBookContent.TITLE_MAX_LENGTH));
 	}
 
-	/** Oito páginas: a capa, a abertura, a roda, as três lutas, o rol de quem lutou e o final. */
+	/** Oito páginas: a capa, a abertura, a roda, as três lutas, o rol de quem lutou (nove com nome de guerra tomam duas) e o final. */
 	static List<Component> paginas(String jogador, long dia, List<Luta> lutas, RandomSource rnd) {
 		final List<Component> l = new ArrayList<>();
 		l.add(capa(jogador, dia, lutas));
@@ -65,9 +67,18 @@ public final class NoiteCordel {
 			l.add(estrofe(Mestres.nome(x.mestre()), Textos.t("noite.cordel.luta." + x.mestre(), verso(jogador, x.heroi()))));
 			x.galetos().forEach(g -> todos.putIfAbsent(g.id(), g));
 		}
-		final MutableComponent rol = Component.empty().append(Textos.t("noite.cordel.rol").withColor(VERMELHO)).append("\n");
-		todos.values().forEach(g -> rol.append(Component.literal("\n★ ").withColor(OURO)).append(Apelidos.nome(g)));
-		l.add(rol);
+		MutableComponent rol = null;
+		int linhas = LINHAS;
+		for (EquipeTreinador.Guardado g : todos.values()) {
+			// com nome de guerra, quase todos tomam duas linhas: o que não cabe na página passa para outra
+			final int ocupa = Math.max(Apelidos.nome(Textos.Lingua.PT, g).length(), Apelidos.nome(Textos.Lingua.EN, g).length()) + 2 > LETRAS ? 2 : 1;
+			if (linhas + ocupa > LINHAS) {
+				l.add(rol = Component.empty().append(Textos.t("noite.cordel.rol").withColor(VERMELHO)).append("\n"));
+				linhas = 3;
+			}
+			rol.append(Component.literal("\n★ ").withColor(OURO)).append(Apelidos.nome(g));
+			linhas += ocupa;
+		}
 		l.add(estrofe(Textos.t("noite.cordel.fim"), Textos.t("noite.cordel.fim." + versao(rnd), jogador)));
 		return l;
 	}

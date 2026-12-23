@@ -54,7 +54,7 @@ class CadeirasTest {
 		final RandomSource rnd = RandomSource.create(3);
 		for (String slug : Plumas.MESTRES) {
 			final Aprendizado.Mestre m = Aprendizado.get().mestre(slug);
-			for (int noite = 0; noite < 30; noite++) {
+			for (int noite = 0; noite < 300; noite++) {
 				final Elemento el = Motes.elemento(9, m, noite);
 				assertTrue(el != null && el != Elemento.NEUTRO && el != Elemento.NEXO);
 				assertTrue(m.elementoBase() == null || el == m.elementoBase(), slug);
@@ -66,7 +66,10 @@ class CadeirasTest {
 						if (mote.deEntrada())
 							assertEquals(n, new HashSet<>(t).size(), "sem repetir: " + slug + " " + mote);
 					}
-				assertEquals(3, Motes.time(m, null, el, 3, parceiros(m), TODAS, rnd).size());
+				for (Mote mote : new Mote[] { null, Mote.DUPLA, Mote.CHUVA }) {
+					final List<Especie> t = Motes.time(m, mote, el, Mote.quantos(mote), parceiros(m), TODAS, rnd);
+					assertEquals(Mote.quantos(mote), new HashSet<>(t).size(), "o trio do treino não repete galeto: " + slug + " " + t);
+				}
 			}
 		}
 	}

@@ -312,6 +312,11 @@ public class MestreEntity extends PathfinderMob {
 	private void conferirCadeira(ServerLevel mundo, boolean ocupado) {
 		final boolean temCadeira = mundo.getBlockState(cadeira).getBlock() instanceof CadeiraBlock c && c.mestre.equals(slug());
 		final boolean roda = NoiteDosSete.perto(mundo, position(), Cadeiras.VAI_PARA_A_RODA);
+		if (temCadeira && mundo.getBlockEntity(cadeira) instanceof CadeiraMemoria c && c.visita != this) {
+			// tiraram a cadeira e puseram de novo no mesmo lugar, talvez virada: ele se ajeita nela
+			c.visita = this;
+			estado(SENTADO, false);
+		}
 		if (ocupado || GerenciadorRinhas.emCenaCom(this) || temCadeira && Cadeiras.noite(mundo) && !roda)
 			return;
 		if (roda && mundo.getBlockEntity(cadeira) instanceof CadeiraMemoria c)
@@ -801,6 +806,17 @@ public class MestreEntity extends PathfinderMob {
 
 	@Override
 	public boolean canBeLeashed() {
+		return false;
+	}
+
+	/** Um barco que encosta não o leva embora do banco nem da cadeira. */
+	@Override
+	protected boolean canRide(Entity montaria) {
+		return false;
+	}
+
+	@Override
+	public boolean canUsePortal(boolean comPassageiros) {
 		return false;
 	}
 

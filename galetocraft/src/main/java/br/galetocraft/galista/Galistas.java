@@ -20,6 +20,7 @@ import br.galetocraft.desafio.Roda;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.galista.GalistaEntity.Fala;
 import br.galetocraft.galista.GalistaEntity.Momento;
+import br.galetocraft.mestre.NoiteDosSete;
 import br.galetocraft.meta.Caderneta;
 import br.galetocraft.mundo.Dia;
 import br.galetocraft.registro.ModEntidades;
@@ -172,6 +173,8 @@ public final class Galistas {
 				&& p.isAlive() && !p.isSpectator() && !p.isSleeping() && !p.isFallFlying() && !p.getAbilities().flying && !GerenciadorRinhas.emRinha(p)
 				&& antes != null && antes.distanceTo(p.position()) < DE_VIAGEM
 				&& mundo.getBrightness(LightLayer.SKY, p.blockPosition()) >= LUZ_DO_CEU
+				// a Noite dos sete ainda não acabou: a roda é deles
+				&& !NoiteDosSete.perto(mundo, p.position(), d.raio())
 				// dois contra um não é Rinha justa
 				&& EquipeTreinador.de(p).equipe().size() >= TimeGalista.QUANTOS
 				&& ATIVOS.stream().noneMatch(g -> g.level() == mundo && g.distanceTo(p) < d.raio());

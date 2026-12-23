@@ -65,6 +65,8 @@ public class GalistaEntity extends PathfinderMob {
 
 	/** Para a esta distância do jogador. */
 	private static final double PARA = 4.6;
+	/** No meio de outra Rinha do jogador, ele espera do lado de fora da roda. */
+	private static final double FORA_DA_RODA = 12;
 	/** Até onde ele vai atrás de quem mudou de lugar enquanto ele chegava, contando de onde o jogador estava. */
 	private static final double MUDOU_DE_LUGAR = 16;
 	/** Grita só para quem pode ouvir. */
@@ -314,7 +316,7 @@ public class GalistaEntity extends PathfinderMob {
 			cantou = true; // o galeto dele canta na estrada: dá tempo de olhar para trás
 			companhia().stream().findFirst().ifPresent(g -> Vozes.cantar((ServerLevel) level(), g, g.especie(), 1.6f));
 		}
-		if (longe <= PARA && hasLineOfSight(p) && !pertoDePorta(blockPosition()) || tickCount - desde > MAXIMO_CHEGANDO) {
+		if (GerenciadorRinhas.emRinha(p) && longe < FORA_DA_RODA || longe <= PARA && hasLineOfSight(p) && !pertoDePorta(blockPosition()) || tickCount - desde > MAXIMO_CHEGANDO) {
 			parar();
 			return;
 		}
@@ -338,7 +340,9 @@ public class GalistaEntity extends PathfinderMob {
 		final double longe = distanceTo(p);
 		if (longe < OUVE)
 			getLookControl().setLookAt(p, 30, 30);
-		if (!gritou && longe < OUVE && tickCount - desde > 8)
+		if (GerenciadorRinhas.emRinha(p) || GerenciadorRinhas.emCena(p))
+			desde = tickCount; // ele não grita nem se cansa enquanto o jogador está ocupado com outra Rinha
+		else if (!gritou && longe < OUVE && tickCount - desde > 8)
 			gritar();
 		else if (tickCount - desde > DadosGalista.get().espera()) {
 			if (longe < OUVE)

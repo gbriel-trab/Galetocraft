@@ -90,6 +90,8 @@ final class NoiteEmCurso {
 	private GerenciadorRinhas.EmCampo emCampo;
 	private int ultimoComentario;
 	private boolean caiuMeu, caiuDele;
+	/** O cordel já foi entregue. */
+	private boolean premiado;
 
 	NoiteEmCurso(ServerPlayer jogador, NoiteLugar lugar) {
 		this.dono = jogador.getUUID();
@@ -140,7 +142,8 @@ final class NoiteEmCurso {
 				&& perto(mundo, jogador.position(), NoiteRegras.get().longe());
 		if (fase != Fase.ADEUS && (!aqui || sumiuAlguem())) {
 			if (!jogador.hasDisconnected())
-				jogador.displayClientMessage(Textos.t("noite.desfeita").withStyle(ChatFormatting.GRAY), false);
+				jogador.displayClientMessage(venceuAsTres() && !premiado ? Textos.t("noite.cordel").withStyle(ChatFormatting.GOLD)
+						: Textos.t("noite.desfeita").withStyle(ChatFormatting.GRAY), false);
 			return false;
 		}
 		// no meio da roda ele pode aceitar outra Rinha (um indomado que passou): os sete esperam
@@ -452,10 +455,8 @@ final class NoiteEmCurso {
 				ir(Fase.ESPERA);
 				return true;
 			}
-			if (resultado.venceu()) {
-				vencidas.add(new NoiteCordel.Luta(slug, resultado.lutaram(), emCampo == null ? null : emCampo.guardado()));
-				Plumas.vencer(jogador, slug);
-			}
+			if (resultado.venceu())
+				contarVitoria();
 			falar(m, FALA, "noite." + slug + (resultado.venceu() ? ".perde" : ".ganha"));
 			t = 1000;
 		} else if (t >= 1000 + FALA + 15) {
@@ -465,12 +466,27 @@ final class NoiteEmCurso {
 			if (!resultado.venceu()) {
 				falar(mestres.get(TERREIRO), FALA + 20, "noite.respeito", jogador.getName());
 				ir(Fase.ADEUS);
-			} else if (++luta < sorteados.size())
-				ir(Fase.SORTEIO);
-			else
-				ir(Fase.FESTA);
+			} else {
+				resultado = null;
+				ir(++luta < sorteados.size() ? Fase.SORTEIO : Fase.FESTA);
+			}
 		}
 		return true;
+	}
+
+	private void contarVitoria() {
+		final String slug = sorteados.get(luta);
+		vencidas.add(new NoiteCordel.Luta(slug, resultado.lutaram(), emCampo == null ? null : emCampo.guardado()));
+		Plumas.vencer(jogador, slug);
+	}
+
+	/** A última luta foi vencida e ainda não entrou na conta: a cena do fim nem acabou. */
+	private boolean faltaContar() {
+		return resultado != null && resultado.venceu() && vencidas.size() == luta;
+	}
+
+	private boolean venceuAsTres() {
+		return vencidas.size() + (faltaContar() ? 1 : 0) == sorteados.size();
 	}
 
 	// ---------------------------------------------------------------- o fim
@@ -483,7 +499,6 @@ final class NoiteEmCurso {
 			}
 			falar(mestres.get(TERREIRO), FALA, "noite.venceu", jogador.getName());
 			som(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, jogador.position(), 1, 1);
-			Caderneta.marcar(jogador, Caderneta.Meta.NOITE);
 		}
 		if (t % 10 == 0)
 			mestres.forEach(m -> m.getLookControl().setLookAt(jogador));
@@ -498,15 +513,25 @@ final class NoiteEmCurso {
 			for (MestreEntity m : mestres)
 				m.acenar(false);
 			falar(mestres.get(TERREIRO), FALA + 40, "noite.cordel");
-			final ItemStack cordel = NoiteCordel.fazer(Textos.Lingua.de(jogador), jogador.getName().getString(), dia, vencidas, rnd);
-			if (!jogador.getInventory().add(cordel))
-				jogador.drop(cordel, false);
+			premiar();
 			som(SoundEvents.BOOK_PAGE_TURN, jogador.position(), 1.2f, 0.9f);
 			som(SoundEvents.ITEM_PICKUP, jogador.position(), 0.5f, 1.2f);
 		}
 		if (t >= FESTA_ACABA)
 			ir(Fase.ADEUS);
 		return true;
+	}
+
+	/** O cordel e a meta da caderneta, uma vez só. */
+	private void premiar() {
+		if (premiado)
+			return;
+		premiado = true;
+		Caderneta.marcar(jogador, Caderneta.Meta.NOITE);
+		final ItemStack cordel = NoiteCordel.fazer(Textos.Lingua.de(jogador), jogador.getName().getString(), dia, vencidas, rnd);
+		// quem morreu já deixou as coisas no chão: o cordel fica com elas
+		if (!jogador.isAlive() || !jogador.getInventory().add(cordel))
+			jogador.drop(cordel, false);
 	}
 
 	/** Um foguete de verdade, que sobe atrás da meia-lua e estoura bem acima de todos, na vista do jogador. */
@@ -534,8 +559,13 @@ final class NoiteEmCurso {
 		return t < 100 + ADEUS_ACABA;
 	}
 
-	/** Tira os sete e o cenário do mundo agora. Se uma Rinha ainda corre, ela segue até o fim sem plateia. */
+	/** Tira os sete e o cenário do mundo agora (e entrega o cordel, se faltava). Se uma Rinha ainda corre, ela segue até o fim sem plateia. */
 	void desfazer() {
+		// venceu as três e saiu, morreu ou foi para casa antes da entrega: o que ele ganhou é dele
+		if (faltaContar())
+			contarVitoria();
+		if (venceuAsTres())
+			premiar();
 		for (MestreEntity m : mestres)
 			if (!m.isRemoved()) {
 				mundo.sendParticles(ParticleTypes.POOF, m.getX(), m.getY() + 1, m.getZ(), 14, 0.3, 0.6, 0.3, 0.02);
