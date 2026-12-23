@@ -479,7 +479,8 @@ public final class PoleiroCena implements CenaNoJogo {
 		palco.conferir(palco.esperarAte(700, () -> quantos() == 10 && palco.noServidor(p -> corpos(p).stream().allMatch(GaloEntity::isDormindo))), "todos dormem: " + cena());
 		palco.conferir(LutaDeTeste.lancarNoIndomado(palco, "vagalo:3"), "Rinha de madrugada, longe o bastante para não os acordar");
 		palco.esperar(12); // o poleiro olha as Rinhas duas vezes por segundo
-		palco.conferir(palco.noServidor(p -> corpos(p).size() == 10 && corpos(p).stream().allMatch(GaloEntity::isDormindo)), "continuam dormindo: " + cena());
+		// os cinco do Bando saíram do terreiro para lutar; ficam os cinco do Plantel
+		palco.conferir(palco.noServidor(p -> corpos(p).size() == 5 && corpos(p).stream().allMatch(GaloEntity::isDormindo)), "continuam dormindo: " + cena());
 		palco.comando("time set 23400");
 		palco.esperar(30);
 		palco.fazerNoServidor(p -> br.galetocraft.rinha.GerenciadorRinhas.testeAcabar(p, br.galetocraft.rinha.EventosRinha.Fim.VITORIA));
