@@ -3,11 +3,11 @@
   "width": 4,
   "height": 3,
   "title": {
-    "translate": "painting.galetocraft.ala_zoomorfos.title",
+    "translate": "galetocraft.ala.zoomorfos",
     "color": "yellow"
   },
   "author": {
-    "translate": "painting.galetocraft.ala_zoomorfos.author",
+    "translate": "galetocraft.alas.autor",
     "color": "gray"
   }
 }

@@ -3,11 +3,11 @@
   "width": 4,
   "height": 2,
   "title": {
-    "translate": "painting.galetocraft.ala_couracados.title",
+    "translate": "galetocraft.ala.couracados",
     "color": "yellow"
   },
   "author": {
-    "translate": "painting.galetocraft.ala_couracados.author",
+    "translate": "galetocraft.alas.autor",
     "color": "gray"
   }
 }

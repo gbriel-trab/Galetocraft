@@ -88,8 +88,11 @@ class Ceu:
             luz = suave(-0.05, 0.12, n - acima)
             luz = np.floor(luz * 4) / 4
             im = mistura(im, mistura(np.broadcast_to(cor(escura), im.shape), cor(clara), luz), corpo * 0.95)
-        for topo, onda, escala, c, luz_c, semente in self.serras:
-            f = topo + (nuvem(az * escala, az * 0 + semente, semente, 5) - 0.5) * 2 * onda
+        for topo, onda, escala, c, luz_c, semente, *chapada in self.serras:
+            f = (nuvem(az * escala, az * 0 + semente, semente, 5) - 0.5) * 2
+            if chapada:  # topo reto e encosta em pé
+                f = np.clip(f * 5, -0.9, 0.75) + f * 0.35
+            f = topo + f * onda
             f = np.round(f / 0.3) * 0.3
             dentro = el < f
             encosta = nuvem(az * escala * 5 + el * 0.5, el * 0.55, semente + 3, 3)
@@ -608,11 +611,11 @@ def colossais(larg, alt):
     seco, agv = mato(CAPIM, {"a": "#e0bf5a", "b": "#a98a3c"}), mato(AGAVE, {"a": "#a9b86a", "b": "#64824a"})
     canteiro(c, r, 26, (-3.6, 3.6), (-2.6, 1), altura, (seco, seco, agv), (0.4, 0.7), ((0, 1.5, 1.6), (-2.15, 0.2, 1.2), (2.2, 0.2, 1.2)))
     mandacaru(c, -3.55, 0.6, 3.0, 2.3, ((0.8, 90, 0.3, 0.9), (1.1, -90, 0.3, 0.8)), 3, flor="#e8455a")
-    cam = Camera((0, 1.05, -8.9), (0, 1.95, 0), 36.5, larg, alt)
+    cam = Camera((0, 1.0, -8.9), (0, 2.12, 0), 35, larg, alt)
     ceu = Ceu([(-6, "#ffb36a"), (3, "#ffc67c"), (9, "#ffdf9c"), (16, "#d8ddae"), (25, "#7dbcae"), (40, "#377f8c")],
               nuvens=((9, 4, 0.08, 0.50, "#fff3d8", "#f2a06a", 15), (19, 8, 0.07, 0.52, "#fffbe9", "#e8c79a", 28), (30, 6, 0.07, 0.42, "#eef5e2", "#8fc2b4", 37)),
-              serras=((5.2, 2.6, 0.10, "#d08f68", "#e6ad7a", 6), (3.6, 2.4, 0.13, "#a96a50", "#c98a5c", 14), (1.2, 1.8, 0.17, "#7a4b40", "#a0644a", 23)))
-    luz = dict(sol=(-0.6, 0.5, -0.75), cor_sol=(1.04, 0.84, 0.58), ceu=(0.50, 0.50, 0.50), chao=(0.46, 0.34, 0.24), centro=(0, 1.6, 1), raio=7,
+              serras=((7.0, 3.6, 0.09, "#d9a077", "#eabb8a", 6, 1), (4.2, 3.2, 0.12, "#b5745a", "#d49a6a", 14, 1), (0.6, 2.4, 0.15, "#7d6a44", "#a08a50", 23)))
+    luz = dict(sol=(-0.6, 0.5, -0.75), cor_sol=(1.04, 0.84, 0.58), ceu=(0.50, 0.50, 0.50), chao=(0.46, 0.34, 0.24), centro=(0, 1.6, 1), raio=7, frente=0.08,
                contra=((0.7, 0.4, 0.6), (0.45, 0.28, 0.12)))
     im, g, P = iluminar(c, cam, luz, ceu(cam.raios()))
     return im, g, {}
@@ -845,7 +848,7 @@ def zoomorfos(larg, alt):
         c.caixa((x, y, z), (0.19, 0.24, 0.19), cor("#f0672c"), graos=16)
         c.caixa((x, y - 0.15, z), (0.1, 0.09, 0.1), cor("#6d6a50"))
     c.galeto("vagalo", -0.75, 3.5, 1.95, giro=10, clipe="cantar", t=0.3, tamanho=0.86)
-    c.galeto("morcegalo", 0.95, 3.38, 1.75, giro=8, clipe="cantar", t=0.3, tamanho=0.98, tomba=(0, 180))
+    c.galeto("morcegalo", 0.95, 3.52, 1.8, giro=8, clipe="cantar", t=0.3, tamanho=0.98, tomba=(0, 180))
     c.galeto("mariposoco", -2.05, 1.95, 1.3, giro=16, clipe="exibir", t=0.3, tamanho=0.92, tomba=(0, -5))
     c.galeto("libeloco", 2.55, 1.75, 1.0, giro=-24, clipe="exibir", t=0.3, tamanho=1.0, tomba=(0, 6))
     c.galeto("castoroco", -0.55, 0.66, 1.5, giro=6, clipe="cantar", t=0.3, tamanho=1.08)
@@ -888,10 +891,12 @@ def fazer(nome):
     SAIDA.mkdir(parents=True, exist_ok=True)
     DADOS.mkdir(parents=True, exist_ok=True)
     im.save(SAIDA / f"ala_{nome}.png", optimize=True)
+    # no Galetário ele aparece menor: suavizar ao reduzir (na parede, a textura vem do atlas e fica nítida)
+    (SAIDA / f"ala_{nome}.png.mcmeta").write_text(json.dumps({"texture": {"blur": True}}) + "\n", encoding="utf-8")
     bl, ba, _ = ALAS[nome]
     (DADOS / f"ala_{nome}.json").write_text(json.dumps({"asset_id": f"galetocraft:ala_{nome}", "width": bl, "height": ba,
-            "title": {"translate": f"painting.galetocraft.ala_{nome}.title", "color": "yellow"},
-            "author": {"translate": f"painting.galetocraft.ala_{nome}.author", "color": "gray"}}, indent=2) + "\n", encoding="utf-8")
+            "title": {"translate": f"galetocraft.ala.{nome}", "color": "yellow"},
+            "author": {"translate": "galetocraft.alas.autor", "color": "gray"}}, indent=2) + "\n", encoding="utf-8")
     return nome, im
 
 

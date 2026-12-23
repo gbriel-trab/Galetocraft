@@ -291,7 +291,7 @@ def iluminar(cena, cam, luz, fundo, espelho=None):
     if "_sombra" not in luz:
         luz["_sombra"] = sombra(cena, sol, luz["centro"], luz["raio"])
     sc, sz = luz["_sombra"]
-    q = (P + n * 0.03 - sc.olho) @ sc.M.T
+    q = (P + n * 0.07 - sc.olho) @ sc.M.T
     qx, qy = sc.meio[0] + sc.foco * q[..., 0] / q[..., 2], sc.meio[1] - sc.foco * q[..., 1] / q[..., 2]
     claro = np.zeros(vale.shape, np.float32)
     passo = luz.get("maciez", 1.6)

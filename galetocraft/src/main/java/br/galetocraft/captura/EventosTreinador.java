@@ -26,6 +26,7 @@ public final class EventosTreinador {
 		EquipeTreinador.registrar();
 		BandosProntos.registrar();
 		Descobertas.registrar();
+		QuadrosDasAlas.registrar();
 		br.galetocraft.rinha.Torcida.registrar();
 		PenaQueVolta.registrar();
 

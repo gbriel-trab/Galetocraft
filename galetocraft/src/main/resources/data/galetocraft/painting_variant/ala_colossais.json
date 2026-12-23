@@ -3,11 +3,11 @@
   "width": 4,
   "height": 3,
   "title": {
-    "translate": "painting.galetocraft.ala_colossais.title",
+    "translate": "galetocraft.ala.colossais",
     "color": "yellow"
   },
   "author": {
-    "translate": "painting.galetocraft.ala_colossais.author",
+    "translate": "galetocraft.alas.autor",
     "color": "gray"
   }
 }

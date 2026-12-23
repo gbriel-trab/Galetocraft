@@ -3,11 +3,11 @@
   "width": 3,
   "height": 2,
   "title": {
-    "translate": "painting.galetocraft.ala_fitomorfos.title",
+    "translate": "galetocraft.ala.fitomorfos",
     "color": "yellow"
   },
   "author": {
-    "translate": "painting.galetocraft.ala_fitomorfos.author",
+    "translate": "galetocraft.alas.autor",
     "color": "gray"
   }
 }

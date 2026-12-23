@@ -3,11 +3,11 @@
   "width": 3,
   "height": 2,
   "title": {
-    "translate": "painting.galetocraft.ala_galiformes.title",
+    "translate": "galetocraft.ala.galiformes",
     "color": "yellow"
   },
   "author": {
-    "translate": "painting.galetocraft.ala_galiformes.author",
+    "translate": "galetocraft.alas.autor",
     "color": "gray"
   }
 }

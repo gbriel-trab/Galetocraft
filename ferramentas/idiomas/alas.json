@@ -1,3 +1,13 @@
 {
-  "alas.titulo": ["Quadros das alas", "Wing paintings"]
+  "alas.titulo": ["Quadros das alas", "Wing portraits"],
+  "alas.quadro": ["Quadro dos %s", "Portrait of the %s"],
+  "alas.autor": ["Retrato da turma", "A family portrait"],
+  "alas.e": [" e ", " and "],
+  "alas.completou": ["Turma completa!", "The gang's all here!"],
+  "alas.ganhou": ["A turma dos %s posou para o retrato. Pendure na parede de casa!", "The %s sat for their portrait. Go hang it on your wall!"],
+  "alas.ganhou.varios": ["Duas turmas de uma vez: %s. Os retratos já são seus!", "Two crews in one go: %s. Both portraits are yours!"],
+  "alas.ja_tinha": ["Você já tinha a turma toda: %s. O retrato chegou!", "You already had the whole crew: %s. Here's the portrait!"],
+  "alas.no_chao": ["Sem espaço no inventário: olhe perto dos seus pés.", "No room in your inventory: check the ground by your feet."],
+  "alas.premio": ["Capture um de cada e ganhe o quadro da turma.", "Catch one of each to earn the crew's portrait."],
+  "alas.pendurar": ["Já é seu! Pede %s × %s blocos de parede.", "It's yours! It needs a %s × %s block wall."]
 }

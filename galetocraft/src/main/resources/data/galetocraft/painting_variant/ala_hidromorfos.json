@@ -3,11 +3,11 @@
   "width": 3,
   "height": 2,
   "title": {
-    "translate": "painting.galetocraft.ala_hidromorfos.title",
+    "translate": "galetocraft.ala.hidromorfos",
     "color": "yellow"
   },
   "author": {
-    "translate": "painting.galetocraft.ala_hidromorfos.author",
+    "translate": "galetocraft.alas.autor",
     "color": "gray"
   }
 }
