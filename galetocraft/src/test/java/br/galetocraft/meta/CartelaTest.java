@@ -116,11 +116,16 @@ class CartelaTest {
 				final List<MetaDaCartela> nove = c.metas().stream().map(MetaDaCartela::de).toList();
 				assertTrue(nove.stream().allMatch(m -> m.cabe(q)), "não dá para cumprir, " + qual);
 				assertTrue(nove.stream().anyMatch(MetaDaCartela::elemento), "sem elemento, " + qual);
+				final long sozinhas = nove.stream().filter(m -> m.tipo == Tipo.DE_PASSAGEM).count();
+				final boolean podeEscolher = cabem(q).stream().filter(m -> m.tipo == Tipo.DE_PROPOSITO).count() >= 4;
+				if (podeEscolher)
+					assertEquals(CartelaRegras.N.sozinhas(), sozinhas, "das que saem sozinhas, " + qual);
 				int faceis = 0;
 				for (int l : Cartela.LINHAS) {
 					final List<Tipo> t = IntStream.range(0, 9).filter(i -> (l >> i & 1) == 1).mapToObj(i -> nove.get(i).tipo).toList();
 					faceis += t.contains(Tipo.PROCURA) ? 0 : 1;
-					assertNotEquals(List.of(Tipo.DE_PASSAGEM, Tipo.DE_PASSAGEM, Tipo.DE_PASSAGEM), t, "fecharia sem querer, " + qual);
+					final long naLinha = t.stream().filter(x -> x == Tipo.DE_PASSAGEM).count();
+					assertTrue(naLinha <= (podeEscolher ? 1 : 2), "fecharia sem querer, " + qual);
 				}
 				assertTrue(faceis >= 3, faceis + " linhas fáceis, " + qual);
 				sairam.addAll(c.metas());

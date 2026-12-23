@@ -98,16 +98,16 @@ public record Cartela(List<String> metas, int feitas, int fechadas) {
 	// ---------------------------------------------------------------- a próxima
 
 	/**
-	 * Uma cartela nova, só com metas que este jogador consegue cumprir. Seis são fáceis, sempre há a de um elemento, pelo menos
-	 * três linhas são só de fáceis, e nenhuma linha se fecha inteira sem querer numa vitória comum.
+	 * Uma cartela nova, só com metas que este jogador consegue cumprir. Seis são fáceis, sempre há a de um elemento e pelo menos
+	 * três linhas são só de fáceis. Das que saem sozinhas numa vitória comum vêm poucas, cada uma na sua linha: com muitas, uma
+	 * luta só fechava a cartela e a XP dela virava parte de toda vitória.
 	 */
 	static Cartela nova(Quem quem, int fechadas, Random rnd) {
 		final List<MetaDaCartela> cabem = new ArrayList<>(Arrays.stream(MetaDaCartela.values()).filter(m -> m.cabe(quem)).toList());
 		Collections.shuffle(cabem, rnd);
 		final List<MetaDaCartela> nove = new ArrayList<>();
-		// com duas de propósito, sempre há um jeito de pôr uma delas em cada linha fácil
-		juntar(nove, cabem.stream().filter(m -> m.tipo == Tipo.DE_PROPOSITO).toList(), 2);
-		juntar(nove, cabem.stream().filter(m -> m.tipo.facil()).toList(), CartelaRegras.N.faceis());
+		juntar(nove, cabem.stream().filter(m -> m.tipo == Tipo.DE_PROPOSITO).toList(), CartelaRegras.N.faceis() - CartelaRegras.N.sozinhas());
+		juntar(nove, cabem.stream().filter(m -> m.tipo == Tipo.DE_PASSAGEM).toList(), CartelaRegras.N.faceis());
 		juntar(nove, cabem.stream().filter(MetaDaCartela::elemento).toList(), Math.min(CASAS, nove.size() + 1));
 		juntar(nove, cabem.stream().filter(m -> !m.tipo.facil()).toList(), CASAS);
 		do
@@ -122,13 +122,15 @@ public record Cartela(List<String> metas, int feitas, int fechadas) {
 	}
 
 	static boolean boa(List<MetaDaCartela> nove) {
+		// quem está começando só tem duas de propósito, e aí duas das outras dividem uma linha
+		final int naLinha = nove.stream().filter(m -> m.tipo == Tipo.DE_PASSAGEM).count() <= 2 ? 1 : 2;
 		int faceis = 0;
 		for (int l : LINHAS) {
 			final List<Tipo> tipos = new ArrayList<>();
 			for (int casa = 0; casa < CASAS; casa++)
 				if ((l >> casa & 1) == 1)
 					tipos.add(nove.get(casa).tipo);
-			if (tipos.stream().allMatch(t -> t == Tipo.DE_PASSAGEM))
+			if (tipos.stream().filter(t -> t == Tipo.DE_PASSAGEM).count() > naLinha)
 				return false;
 			if (tipos.stream().allMatch(Tipo::facil))
 				faceis++;
