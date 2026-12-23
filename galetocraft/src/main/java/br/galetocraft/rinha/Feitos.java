@@ -150,7 +150,12 @@ final class Feitos {
 		if (atk.embalado)
 			fatos.add(Fato.EMBALO);
 		if (alvo.estado != null && !alvo.estado.equals(estadoAntes))
-			fatos.add(Fato.ESTADO);
+			deixouEstado();
+	}
+
+	/** O adversário ficou com um estado por causa do jogador. Fora da ação dele: armadilha, ou proteção que devolve em quem bate. */
+	void deixouEstado() {
+		fatos.add(Fato.ESTADO);
 	}
 
 	/** Tudo o que aconteceu nesta Rinha, que acabou agora. */

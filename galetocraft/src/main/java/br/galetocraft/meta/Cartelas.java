@@ -114,8 +114,14 @@ public final class Cartelas {
 		if (Cartela.de(p).fechou()) // a linha de outra Rinha, que ele emendou nesta sem esperar a festa
 			pagar(p);
 		final Descobertas sabe = Descobertas.de(p);
-		cumpriu(p, MetaDaCartela.cumpridas(new MetaDaCartela.Caso(r, p.level().isBrightOutside(), p.level().isDarkOutside(), EquipeTreinador.de(p).equipe(),
+		final boolean escuro = p.level().isDarkOutside(), noite = noite(escuro, p.level().getDayTime());
+		cumpriu(p, MetaDaCartela.cumpridas(new MetaDaCartela.Caso(r, (escuro || p.level().isBrightOutside()) && !noite, noite, EquipeTreinador.de(p).equipe(),
 				e -> sabe.conhecimento(e) == Descobertas.Conhecimento.CAPTURADA)));
+	}
+
+	/** De noite mesmo? Um temporal ao meio-dia também escurece o céu, e quem vence nele venceu de dia. */
+	static boolean noite(boolean escuro, long hora) {
+		return escuro && Math.floorMod(hora, 24000L) >= 12000;
 	}
 
 	/** O jogador fez estas coisas agora: carimba as que estão na cartela dele. */
