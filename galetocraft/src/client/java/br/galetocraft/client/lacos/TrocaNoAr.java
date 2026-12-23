@@ -94,8 +94,8 @@ public final class TrocaNoAr {
 		for (int i = 0; i < 2; i++) {
 			final boolean meu = i == 0;
 			// na troca, o meu passa por cima e o dele por baixo
-			final double x = (meu ? -1 : 1) * (1 - 2 * cruza) * 0.98, y = balanco * (meu ? 1 : -1) + Math.sin(Math.PI * cruza) * (meu ? 0.4 : -0.35);
-			final Vec3 la = eu.add(rumo.scale(longe + (meu ? 0 : 0.05))).add(lado.scale(x)).add(0, y + 0.12, 0).subtract(camera.pos);
+			final double x = (meu ? -1 : 1) * (1 - 2 * cruza) * 0.98, y = balanco * (meu ? 1 : -1) + Math.sin(Math.PI * cruza) * (meu ? 0.32 : -0.35);
+			final Vec3 la = eu.add(rumo.scale(longe + (meu ? 0 : 0.05))).add(lado.scale(x)).add(0, y + 0.2, 0).subtract(camera.pos);
 			cartao(ctx, mc, camera, la, (meu ? e.minha() : e.dele()).orElse(null), e, some);
 		}
 	}
