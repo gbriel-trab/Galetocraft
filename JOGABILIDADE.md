@@ -130,6 +130,7 @@ O dono aprovou 28 ideias do estudo de comentários de jogadores, uma delas com m
 | Plantel arrumado | `captura/FiltroPlantel`, `captura/BandosProntos` | — | Plantel, Sincronia |
 | Estreia do inicial | `estreia/`, `rinha/GerenciadorRinhas.estrear`; tela `TelaConvite` | `estreia.json`, `idiomas/festa.json` | Estreia |
 | Poleiro | `casa/Poleiro*`, `casa/Moradores` | `poleiro.json`, `idiomas/poleiro.json` | Poleiro |
+| Arrasta-pé (disco numa jukebox a até 10 blocos do poleiro) | `casa/Danca`; clipes `dancar` e `dancar_par` em `<id>_vida.animation.json`, feitos por `ferramentas/animacao/danca.py` (depois de mudar, `ferramentas/integrar_aprovados.py`) | distância, espera e folga no alto de `casa/Danca` | ArrastaPe |
 | Galeto no braço e montaria | `casa/Colo*`, `casa/Montaria` | `colo_e_montaria.json`, `idiomas/colo.json` | Colo, Montaria |
 | Compadres | `lacos/Compadres` | `lacos.json`, `idiomas/lacos.json` | Compadres |
 | De volta ao mato | `lacos/Mato`, `lacos/Redutos` | `lacos.json`, `idiomas/lacos.json` | Mato |
