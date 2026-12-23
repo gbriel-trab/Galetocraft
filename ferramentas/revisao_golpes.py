@@ -40,7 +40,7 @@ A("gc020a007", 40, queima(10, 2))
 A("G144", 40, mais(100, "chamusca", preco=20, gasta="estado"))
 A("gc019a006", 40, acertos(3))
 A("G004", 50, expoe(25, 2, "fisico"))
-A("gc019o004", 40, marca_especial("Marca com a Brasa Regeneradora: o próximo golpe físico diferente que acertar recupera 10% do Vigor.", 10), extra=10)
+A("gc019o004", 40, marca_especial("Deixa a Brasa Regeneradora por 2 rodadas: o próximo golpe físico diferente que acertar recupera 10% do Vigor.", 10), extra=10)
 A("gc019a008", 50, atrasa(25, 2))
 A("G005", 60, quebra(50))
 A("G006", 0, chance("chamusca", 25))
@@ -120,7 +120,7 @@ A("G022", 30, chance("afogamento", 50))
 A("prisao_abissal", 60, chance("afogamento", 100), invoca("chuva"))
 A("G021", 20, so_na("chuva", bruto("Recupera 10% do Vigor.", {"tipo": "cura", "alvo": "usuario", "fracao": 0.1}, preco=10)))
 A("N008", 30, mais(50, "sem_folego"))
-A("ORIG_ARPEJO", 30, marca_especial("Deixa o Eco Submerso por 2 rodadas: o próximo golpe mágico de Ar causa +25% de dano.", 10))
+A("ORIG_ARPEJO", 30, marca_especial("Deixa o Eco Submerso no adversário por 2 rodadas: o próximo golpe mágico de Ar do usuário causa +25% de dano.", 10))
 A("estalo_das_branquias", 30, mais(50, "curado"))
 A("diluvio_branquial", 50, E("Na Chuva, acerta 2 vezes (a 2ª com metade do dano).", 10,
                             {"acertos_se": {"se": {"clima": "chuva"}, "acertos": 2, "fracao_segundo": 0.5}}))
@@ -147,7 +147,7 @@ A("gc024o003", 40, chance("tontura", 25), extra=10)
 A("G046", 50, age_depois(), extra=0)
 A("gc020a001", 40, expoe(25, 1, "fisico"))
 A("punho_das_dunas", 60, chance("tontura", 50))
-A("gc020a009", 60, E("Abaixo da metade do Vigor, gasta 30 de fôlego.", 10, {"barato_ferido": 30}), extra=10)
+A("gc020a009", 60, E("Abaixo da metade do Vigor, gasta só 30 de fôlego.", 10, {"barato_ferido": 30}), extra=10)
 A("G047", 60, atravessa())
 A("gc024o005", 70, marca_especial("O bônus de dano do bastão vale o dobro neste golpe.", 10), extra=10)
 A("sepultamento_do_deserto", 80, mais(50, "preso"), invoca("areia"), extra=30)
@@ -195,8 +195,10 @@ S("G039", 20, clima("raizes"))
 S("G081", 20, clima("raios"))
 # posturas do campo: só com ele ativo
 S("G114", 40, ataques(50, 3), exige="ventania")
-S("G111", 40, ataques(50, 3, "fisico"), protege(25, 2), exige="areia")
-S("G113", 40, ataques(50, 2), renova(10, 3), exige="raizes")
+S("G111", 40, ataques(50, 3, "fisico"), protege(25, 2), exige="areia",
+  curto="Só funciona na Tempestade de Areia. +50% de dano nos próximos 3 ataques físicos e 25% menos nos próximos 2 golpes recebidos.")
+S("G113", 40, ataques(50, 2), renova(10, 3), exige="raizes",
+  curto="Só no Santuário das Raízes. Os 2 próximos ataques causam +50% de dano. Recupera 10% do Vigor no fim das 3 próximas rodadas.")
 S("G115", 40, ataques(50, 3, "magico"), agilidade(25, 3), exige="raios")
 S("G117", 40, protege(50, 2), imune(3, "chamusca"), exige="sol")
 S("G118", 40, agilidade(50, 3), esquiva(25, 3), exige="ventania")
@@ -207,15 +209,16 @@ S("G135", 50, expoe(50, 2, "magico"), exige="ventania")
 S("concentracao", 0, bruto("Recupera 40 de fôlego. 50% de chance de tirar o estado negativo."))
 S("G097", 40, bruto("Tira o estado negativo do bando inteiro.", {"tipo": "cura_estado_bando"}))
 S("G098", 30, provoca(3), torcida(25))
-S("G099", 30, bruto("Tira todos os redutores do usuário.", {"tipo": "limpa_redutores"}), agilidade(25, 3))
+S("G099", 30, bruto("Tira todos os redutores do usuário e o solta, se estiver Preso.", {"tipo": "limpa_redutores"}), agilidade(25, 3))
 S("G100", 20, bruto("Limpa o terreiro: tira clima, santuário e as armadilhas do seu lado. Se tirou algo, recupera 20 de fôlego.",
                     {"tipo": "dissipa_campo", "limpa_armadilhas": True, "energia": 20}))
 S("coro_das_dunas", 40, clima("areia"), ataques(25, 2))
 S("elo_regenerativo", 40, renova(10, 4))
 S("guarda_do_tatu", 30, devolve(25, menos=50), prioridade=True)
-S("jardim_da_discordia", 80, estado("veneno"), enfraquece(25), clima("raizes"))
+S("jardim_da_discordia", 80, estado("veneno"), enfraquece(25), clima("raizes"),
+  curto="Deixa o adversário Envenenado. O próximo ataque dele causa 25% menos dano. Invoca o Santuário das Raízes por 5 rodadas.")
 S("polen_revigorante", 50, cura(25, "bando"))
-S("revide_das_mares", 50, bruto("O próximo golpe físico recebido causa 50% menos dano, não derruba e volta inteiro para quem bateu.",
+S("revide_das_mares", 50, bruto("O próximo golpe físico recebido causa 50% menos dano e não derruba. Esse dano volta para quem bateu.",
                                 {"tipo": "protecao", "gatilho": "fisico", "fisico": 50, "devolve": 1.0,
                                  "sem_esquiva": True, "hp_minimo": 1}))
 
@@ -270,7 +273,7 @@ S("G108", 40, bote(50))
 S("G123", 40, enfraquece(25, 3))
 S("G129", 50, estado("tontura"))
 S("N018", 30, bruto("Varre as armadilhas do seu lado.", {"tipo": "limpar_armadilhas", "silencioso": True}), troca())
-S("gc019a017", 40, bruto("Tira o estado negativo do usuário ou de um aliado da reserva, que ganha +25% de Agilidade por 2 rodadas.",
+S("gc019a017", 40, bruto("Tira o estado negativo do usuário ou de um aliado da reserva. Quem se curou ganha +25% de Agilidade por 2 rodadas.",
                          {"tipo": "em", "quem": "proprio_ou_reserva", "estado": "*", "senao": "proprio",
                           "efeitos": [{"tipo": "limpa_estado", "estado": "*"}, mod("usuario", atributos={"VELOCIDADE": 25}, rodadas=2)]}))
 S("gc019a022", 40, proximo_aliado("ganha +25% de esquiva e de Agilidade por 3 rodadas",
@@ -326,7 +329,7 @@ S("N014", 40, protege(50, 3), bruto("Fica Preso por 3 rodadas: não troca nem es
 S("O01404", 40, protege(50, 2), perde_agilidade(25, 3))
 S("gc020a011", 30, protege(25, 4, "magico"))
 S("gc020a012", 40, escudo(25))
-S("gc020a013", 30, bruto("O próximo golpe físico recebido causa 25% menos dano, e o próximo ataque do usuário causa +50%.",
+S("gc020a013", 30, bruto("O próximo golpe físico recebido causa 25% menos dano. Depois dele, o próximo ataque do usuário causa +50%.",
                          {"tipo": "protecao", "gatilho": "fisico", "fisico": 25, "mod_proprio": {"dano": 50, "ataques": 1}}))
 S("gc020a019", 30, limite(25, 2))
 S("gc020a021", 40, armadilha("fica Tonto", estado="Tontura"))
@@ -339,7 +342,8 @@ S("G041", 40, cura_no(25, "raizes", 50))
 S("G042", 40, protege(25, 3))
 S("G109", 50, protege(25, 0), sem_redutor())
 S("G121", 30, atrasa(50, 3))
-S("G127", 40, bruto("Arranca as proteções, o escudo e os bônus de defesa do adversário.", {"tipo": "arranca_defesas"}), expoe(25, 2))
+S("G127", 40, bruto("Arranca as proteções, o escudo e os bônus de defesa do adversário.", {"tipo": "arranca_defesas"}), expoe(25, 2),
+  curto="Arranca as proteções, o escudo e os bônus de defesa do adversário. Os 2 próximos golpes nele causam +25% de dano.")
 S("G133", 40, expoe(25, 3, "magico"))
 S("G138", 40, suga(10, 3))
 S("armadilha_de_cipos", 40, armadilha("fica Preso por 2 rodadas e perde 25% de Agilidade", prende=2, mod={"atributos": {"VELOCIDADE": -25}, "rodadas": 2}))

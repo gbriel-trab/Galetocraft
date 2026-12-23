@@ -29,6 +29,14 @@ Vale para todos os textos de `ferramentas/idiomas/`. O português manda; o ingl�
 | escudo; proteção; armadilha | shield; guard; trap |
 | Preso | Pinned |
 | Presa Localizada | Marked Prey |
+| adversário | foe |
+| bônus; redutores | bonuses; debuffs |
+| golpes recebidos | moves that hit the user |
+| o mais ferido | the most injured |
+| Concentração; se concentrar | Deep Breath; take a Deep Breath |
+| Eco Submerso / Brasa Regeneradora / Selo da Cabana | Sunken Echo / Renewing Ember / Hut Seal |
+| Carga Termoelétrica / Último Remendo | Thermoelectric Charge / Last Stitch |
+| Dó, Ré, Mi; Crescendo Oceânico; Grande Finale | Do, Re, Mi; Ocean Crescendo; Grand Finale |
 | estado negativo | bad status |
 | Chamusca / Envenenamento / Afogamento / Tontura / Choque | Scorch / Poison / Drowning / Dizziness / Shock |
 | com Chamusca, Envenenado, em Choque... | Scorched, Poisoned, Drowning, Dizzy, Shocked |

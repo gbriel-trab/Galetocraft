@@ -233,17 +233,17 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Pluma de Corte | 30 | 70 físico | Não pode ser esquivado. |
 | Rasante Ressonante | 30 | 60 físico | O próximo ataque causa +50% de dano. |
 | Chute dos Céus | 40 | 80 físico | 25% de chance de Tontura. |
-| Lâminas de Vento | 40 | 80 físico | 50% de chance de acertar 2 vezes. |
+| Lâminas de Vento | 40 | 80 físico | 50% de chance de acertar 2 vezes (a 2ª com metade do dano). |
 | Rasante Pacificador | 40 | 70 físico | Os 2 próximos ataques do adversário causam 25% menos dano. |
 | Salto da Nuvem Dourada | 40 | 70 físico | Age primeiro. +25% de esquiva por 2 rodadas. |
 | Rasgo de Altitude | 50 | 80 físico | +50% de esquiva por 1 rodada. |
 | Dança dos Vendavais | 60 | 100 físico | Os 2 próximos ataques causam +25% de dano. +25% de Agilidade por 2 rodadas. |
 | Queda do Falcão | 60 | 100 físico | +50% de dano em quem está abaixo da metade do Vigor. |
-| Julgamento dos Céus | 80 | 150 físico | +25% de dano se tiver 50% mais Agilidade que o adversário. |
+| Julgamento dos Céus | 80 | 150 físico | +25% de dano se tiver pelo menos 50% mais Agilidade que o adversário. |
 | Sopro Circular | 0 | 40 mágico | +50% de dano na Ventania. |
 | Assobio Rasante | 20 | 60 mágico | O adversário perde 10 de fôlego. |
 | Espinho de Pressão | 30 | 70 mágico | +50% de dano se o adversário tiver menos fôlego que o usuário. |
-| Pluma Vazia | 30 | 70 mágico | +50% de dano se sobrar menos de 50 de fôlego. |
+| Pluma Vazia | 30 | 70 mágico | +50% de dano se o golpe deixar o usuário com menos de 50 de fôlego. |
 | Colapso Sonoro | 40 | 70 mágico | 50% de chance de Tontura. |
 | Contraponto dos Ventos | 40 | 80 mágico | O próximo ataque do adversário causa 25% menos dano (50% se usar o Eco Submerso). |
 | Pena de Eco | 40 | 70 mágico | No fim da próxima rodada, o eco repete 50% do dano. |
@@ -260,7 +260,7 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Ruído Branco | 30 | O próximo ataque do adversário causa 50% menos dano. |
 | Túnel de Retorno | 30 | Age primeiro. Troca por um aliado da reserva, que entra com +25% de Agilidade por 2 rodadas. |
 | Vórtice de Passagem | 30 | Varre as armadilhas do seu lado. Troca por um aliado da reserva. |
-| Brisa Despertadora | 40 | Tira o estado negativo do usuário ou de um aliado da reserva, que ganha +25% de Agilidade por 2 rodadas. |
+| Brisa Despertadora | 40 | Tira o estado negativo do usuário ou de um aliado da reserva. Quem se curou ganha +25% de Agilidade por 2 rodadas. |
 | Caçada Cortavento | 40 | O próximo ataque age primeiro e causa +50% de dano. |
 | Dança do Zênite | 40 | Só funciona na Ventania. +50% de Agilidade por 3 rodadas. +25% de esquiva por 3 rodadas. |
 | Escolta das Nuvens | 40 | O próximo aliado a entrar ganha +25% de esquiva e de Agilidade por 3 rodadas. |
@@ -284,7 +284,7 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Investida do Dínamo | 40 | 80 físico | Recupera 20 de fôlego. |
 | Relé Luminoso | 40 | 90 físico | Depois de bater, volta e um aliado da reserva entra no lugar. |
 | Cascata de Centelhas | 50 | 50 físico | Acerta 2 vezes. |
-| Choque dos Rebites | 50 | 90 físico | +50% de dano se o próximo ataque dele estiver mais caro. |
+| Choque dos Rebites | 50 | 90 físico | +50% de dano se o próximo ataque do adversário estiver mais caro. |
 | Coração da Última Tempestade | 70 | 120 físico | +25% de dano se levou um golpe desde a última ação. Nesse caso, também ganha um escudo de 10% do Vigor. |
 | Martelo do Trovão | 70 | 110 físico | +50% de dano na Chuva. |
 | Arco de Faísca | 0 | 40 mágico | Recupera 10 de fôlego. |
@@ -312,7 +312,7 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Rede de Estática | 30 | Só funciona no Santuário dos Raios. O adversário perde 50% de Agilidade por 3 rodadas. Recupera 10 de fôlego. |
 | Ímã de Retenção | 30 | Quem der o próximo golpe físico no usuário perde 50% de Agilidade por 3 rodadas. |
 | Apagão de Circuitos | 40 | Só funciona se o adversário tiver um estado negativo. O adversário perde 50 de fôlego. |
-| Arco de Interferência | 40 | O adversário não recupera fôlego por 3 rodadas. |
+| Arco de Interferência | 40 | Por 3 rodadas, o adversário começa a rodada sem recuperar fôlego. |
 | Campo de Centelhas | 40 | Armadilha (2 cargas): o adversário que atacar ou entrar fica em Choque. |
 | Cortina Cintilante | 40 | Troca por um aliado da reserva, que recebe 50% menos dano no próximo golpe. |
 | Ferrugem de Espora | 40 | Os 3 próximos golpes físicos no adversário causam +25% de dano. |
@@ -334,7 +334,7 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Dentada de Carvão | 40 | 70 físico | O adversário fica Preso por 2 rodadas: não troca nem esquiva. |
 | Galope de Carvão | 40 | 70 físico | Quanto mais ferido o usuário, mais forte: até +100% de dano. |
 | Garra de Escória | 40 | 70 físico | O adversário perde 10% do Vigor por rodada, por 2 rodadas. |
-| Investida das Três Caudas | 40 | 90 físico | Marca com a Brasa Regeneradora: o próximo golpe físico diferente que acertar recupera 10% do Vigor. |
+| Investida das Três Caudas | 40 | 90 físico | Deixa a Brasa Regeneradora por 2 rodadas: o próximo golpe físico diferente que acertar recupera 10% do Vigor. |
 | Rastro das Caudas | 40 | 30 físico | Acerta 3 vezes. |
 | Asa da Aurora | 50 | 70 físico | Cura 10% do Vigor do mais ferido do bando. |
 | Chicote da Aurora | 50 | 90 físico | O adversário perde 25% de Agilidade por 2 rodadas. |
@@ -365,7 +365,7 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Guarda da Primeira Luz | 30 | O próximo estado negativo não pega e volta para o adversário. |
 | Pacto da Retomada | 30 | O próximo aliado a entrar recupera 25% do Vigor quando acertar o primeiro ataque. |
 | Retorno de Cinzas | 30 | O próximo golpe físico recebido causa 25% menos dano e deixa Chamusca em quem bateu. |
-| Asas da Vigília | 40 | Se o próximo golpe fosse derrubar o usuário, ele fica com 1 de Vigor. |
+| Asas da Vigília | 40 | O próximo golpe que fosse derrubar o usuário o deixa com 1 de Vigor. |
 | Brasa Compartilhada | 40 | Dá 25% do próprio Vigor para curar 50% do Vigor do aliado mais ferido da reserva. |
 | Chama Reparadora | 40 | Passa o estado negativo do usuário para o adversário. Sem estado, recupera 25% do Vigor. |
 | Coração de Duas Chamas | 40 | Os 2 próximos ataques causam +50% de dano. Cada um custa 10% do Vigor. |
@@ -378,7 +378,7 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Oração do Retorno | 40 | O próximo aliado a entrar recebe 50% menos dano nos 2 próximos golpes. |
 | Reacender | 40 | Recupera 25% do Vigor (50% no Ensolarado). |
 | Alvorada Purificadora | 50 | Tira o estado negativo do bando inteiro. Cura 25% do Vigor do mais ferido do bando. |
-| Armadura de Brasa | 50 | Quem bater no usuário perde 10% do Vigor, por 4 rodadas. |
+| Armadura de Brasa | 50 | Por 4 rodadas, cada golpe que acertar o usuário tira 10% do Vigor de quem bateu. |
 | Fogo de Amparo | 50 | Recupera 25% do Vigor. O próximo golpe recebido causa 25% menos dano. |
 | Coro das Três Chamas | 60 | Cura 10% do Vigor do bando inteiro. +25 na sua Torcida. |
 | Juramento da Fênix | 70 | Uma vez por Rinha: um aliado caído volta para a reserva com 50% do Vigor. Custa 50% do Vigor do Renacocó. |
@@ -415,7 +415,7 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Pouso Estratégico | 30 | Recupera 10% do Vigor. +25 na sua Torcida. |
 | Instinto de Briga | 40 | Os 3 próximos ataques causam +50% de dano. Os 3 próximos golpes recebidos causam +25% de dano. |
 | Refúgio do Manto | 40 | Nos 3 próximos golpes recebidos, recupera 10% do Vigor depois de cada um. |
-| Silêncio do Selo | 40 | O adversário não pode repetir o último golpe por 3 rodadas. |
+| Silêncio do Selo | 40 | O último golpe do adversário fica travado por 3 rodadas. |
 
 ### Nexo · ataques (1)
 
@@ -455,10 +455,10 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Armadilha de Cipós | 40 | Armadilha (2 cargas): o adversário que atacar ou entrar fica Preso por 2 rodadas e perde 25% de Agilidade. |
 | Armadilha de Pólen | 40 | Armadilha (2 cargas): o adversário que atacar ou entrar fica Envenenado. |
 | Casca Compartilhada | 40 | Os 3 próximos golpes recebidos causam 25% menos dano. |
-| Cipó Descascador | 40 | Arranca as proteções, o escudo e os bônus de defesa do adversário. Os 2 próximos golpes no adversário causam +25% de dano. |
+| Cipó Descascador | 40 | Arranca as proteções, o escudo e os bônus de defesa do adversário. Os 2 próximos golpes nele causam +25% de dano. |
 | Círculo de Rebentos | 40 | Os 2 próximos aliados a entrar recuperam 25% do Vigor. |
 | Fotossíntese de Poleiro | 40 | Recupera 25% do Vigor (50% no Santuário das Raízes). |
-| Pétalas de Conquista | 40 | Só funciona no Santuário das Raízes. Os 2 próximos ataques causam +50% de dano. Recupera 10% do Vigor no fim de cada rodada, por 3 rodadas. |
+| Pétalas de Conquista | 40 | Só no Santuário das Raízes. Os 2 próximos ataques causam +50% de dano. Recupera 10% do Vigor no fim das 3 próximas rodadas. |
 | Pólen Desarmônico | 40 | Os 3 próximos golpes mágicos no adversário causam +25% de dano. |
 | Raízes na Espora | 40 | O adversário perde 10% do Vigor por rodada e o usuário recupera o mesmo, por 3 rodadas. |
 | Seiva de Ferro | 50 | Recebe 25% menos dano até sair de campo. Ignora redutores até sair de campo. |
@@ -471,13 +471,13 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Terreiro Purificado | 20 | Limpa o terreiro: tira clima, santuário e as armadilhas do seu lado. Se tirou algo, recupera 20 de fôlego. |
 | Cocoricó Desafiador | 30 | O adversário só pode atacar ou se concentrar por 3 rodadas. +25 na sua Torcida. |
 | Guarda do Tatu | 30 | Age primeiro. No próximo golpe recebido, 50% menos dano e 25% do dano volta para quem bateu. |
-| Passo Firme | 30 | Tira todos os redutores do usuário. +25% de Agilidade por 3 rodadas. |
+| Passo Firme | 30 | Tira todos os redutores do usuário e o solta, se estiver Preso. +25% de Agilidade por 3 rodadas. |
 | Coro das Dunas | 40 | Invoca a Tempestade de Areia por 5 rodadas. Os 2 próximos ataques causam +25% de dano. |
 | Cuidado de Plumagem | 40 | Tira o estado negativo do bando inteiro. |
-| Elo Regenerativo | 40 | Recupera 10% do Vigor no fim de cada rodada, por 4 rodadas. |
+| Elo Regenerativo | 40 | Recupera 10% do Vigor no fim das 4 próximas rodadas. |
 | Pólen Revigorante | 50 | Cura 25% do Vigor do bando inteiro. |
-| Revide das Marés | 50 | O próximo golpe físico recebido causa 50% menos dano, não derruba e volta inteiro para quem bateu. |
-| Jardim da Discórdia | 80 | Envenenamento garantido no adversário. O próximo ataque do adversário causa 25% menos dano. Invoca o Santuário das Raízes por 5 rodadas. |
+| Revide das Marés | 50 | O próximo golpe físico recebido causa 50% menos dano e não derruba. Esse dano volta para quem bateu. |
+| Jardim da Discórdia | 80 | Deixa o adversário Envenenado. O próximo ataque dele causa 25% menos dano. Invoca o Santuário das Raízes por 5 rodadas. |
 
 ### Terra · ataques (30)
 
@@ -500,7 +500,7 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Prisão das Areias | 40 | 80 físico | O adversário fica Preso por 2 rodadas: não troca nem esquiva. |
 | Cerco das Pinças | 50 | 50 físico | Acerta de 1 a 5 vezes: cada acerto tem 50% de chance de puxar o próximo. |
 | Pisão Sísmico | 50 | 80 físico | Na próxima rodada, o adversário age por último. |
-| Colisão de Pedreira | 60 | 110 físico | Abaixo da metade do Vigor, gasta 30 de fôlego. |
+| Colisão de Pedreira | 60 | 110 físico | Abaixo da metade do Vigor, gasta só 30 de fôlego. |
 | Lança de Obsidiana | 60 | 100 físico | Atravessa proteções, escudos e bônus de defesa. |
 | Punho das Dunas | 60 | 90 físico | 50% de chance de Tontura. |
 | Queda da Montanha | 70 | 120 físico | O bônus de dano do bastão vale o dobro neste golpe. |
@@ -508,7 +508,7 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Grão de Pedra | 0 | 40 mágico | +50% de dano na Tempestade de Areia. |
 | Lodo Pressurizado | 30 | 60 mágico | Os 2 próximos golpes mágicos no adversário causam +25% de dano. |
 | Ondulação Rochosa | 40 | 80 mágico | +50% de dano se o adversário for mais ágil. |
-| Pedra da Impaciência | 40 | 70 mágico | +100% de dano se o último golpe dele foi de suporte. |
+| Pedra da Impaciência | 40 | 70 mágico | +100% de dano se o último golpe do adversário foi de suporte. |
 | Fenda da Garganta | 50 | 90 mágico | 25% de chance de Tontura. |
 | Tempestade Cristalina | 50 | 80 mágico | Invoca a Tempestade de Areia por 5 rodadas. |
 | Erupção de Geodo | 70 | 130 mágico | Não pode ser usado duas vezes seguidas. |
@@ -522,7 +522,7 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Chassi de Argila | 30 | Os 4 próximos golpes mágicos recebidos causam 25% menos dano. |
 | Fivelas de Reserva | 30 | Nenhum dos 2 próximos golpes recebidos tira mais que 25% do Vigor. |
 | Muralha Escavada | 30 | O próximo golpe físico recebido causa 50% menos dano. |
-| Ombreira de Cascalho | 30 | O próximo golpe físico recebido causa 25% menos dano, e o próximo ataque do usuário causa +50%. |
+| Ombreira de Cascalho | 30 | O próximo golpe físico recebido causa 25% menos dano. Depois dele, o próximo ataque do usuário causa +50%. |
 | Pedra de Revezamento | 30 | Troca por um aliado da reserva, que recebe todos os bônus do usuário. |
 | Quebra-Ímpeto | 30 | O adversário perde 30 de fôlego. |
 | Selo Antissutura | 30 | O adversário não recupera Vigor por 3 rodadas. O próximo golpe no adversário causa +25% de dano. |
@@ -536,7 +536,7 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Ninho de Pedregulhos | 40 | Armadilha (3 cargas): o adversário que atacar ou entrar perde 10% do Vigor. |
 | Pátio Sem Saída | 40 | O adversário fica Preso por 3 rodadas: não troca nem esquiva. Enquanto isso, perde 5% do Vigor por rodada. |
 | Rebitagem de Emergência | 40 | Ganha um escudo de 25% do Vigor até ele quebrar. |
-| Trono de Cascalho | 40 | Só funciona na Tempestade de Areia. Os 3 próximos ataques físicos causam +50% de dano. Os 2 próximos golpes recebidos causam 25% menos dano. |
+| Trono de Cascalho | 40 | Só funciona na Tempestade de Areia. +50% de dano nos próximos 3 ataques físicos e 25% menos nos próximos 2 golpes recebidos. |
 
 ### Água · ataques (19)
 
@@ -552,7 +552,7 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Punho da Fortaleza | 70 | 120 físico | Usa a Defesa Física no lugar do Ataque. O próximo golpe recebido causa 25% menos dano. |
 | Gota Disparada | 0 | 40 mágico | Age primeiro. |
 | Orvalho Cortante | 20 | 60 mágico | Na Chuva, recupera 10% do Vigor. |
-| Arpejo da Ressaca | 30 | 70 mágico | Deixa o Eco Submerso por 2 rodadas: o próximo golpe mágico de Ar causa +25% de dano. |
+| Arpejo da Ressaca | 30 | 70 mágico | Deixa o Eco Submerso no adversário por 2 rodadas: o próximo golpe mágico de Ar do usuário causa +25% de dano. |
 | Coluna de Espuma | 30 | 60 mágico | 50% de chance de Afogamento. |
 | Estalo das Brânquias | 30 | 70 mágico | +50% de dano se recuperou Vigor desde a última ação. |
 | Pressão do Manancial | 30 | 70 mágico | +50% de dano em quem tem menos de 50 de fôlego. |

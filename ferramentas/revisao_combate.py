@@ -22,6 +22,7 @@ Uso: python3 ferramentas/revisao_combate.py            (aplica)
      python3 ferramentas/revisao_combate.py --guia     (atualiza as listas de golpes, passivas e hábitos do COMBATE.md)
 """
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -101,7 +102,7 @@ def acertos_ate(n, p):
 
 
 def acerto_extra(p):
-    return E(f"{p}% de chance de acertar 2 vezes.", 10, {"chance_segundo": p / 100})
+    return E(f"{p}% de chance de acertar 2 vezes (a 2ª com metade do dano).", 10, {"chance_segundo": p / 100})
 
 
 CONDICAO = {
@@ -112,15 +113,15 @@ CONDICAO = {
     "choque": ({"alvo_estado": "Paralisia"}, "em quem está em Choque"),
     "preso": ({"alvo_preso": True}, "em quem está Preso"),
     "selo": ({"alvo_marca": "Selo da Cabana"}, "em quem tem o Selo da Cabana"),
-    "encarecido": ({"alvo_encarecido": True}, "se o próximo ataque dele estiver mais caro"),
+    "encarecido": ({"alvo_encarecido": True}, "se o próximo ataque do adversário estiver mais caro"),
     "lerdo": ({"alvo_reducao": "VELOCIDADE"}, "em quem perdeu Agilidade"),
     "sem_folego": ({"alvo_energia_menor": 50}, "em quem tem menos de 50 de fôlego"),
     "menos_folego": ({"alvo_menos_folego": True}, "se o adversário tiver menos fôlego que o usuário"),
     "mais_folego": ({"alvo_mais_folego": True}, "se o adversário tiver mais fôlego que o usuário"),
-    "usou_suporte": ({"alvo_usou_suporte": True}, "se o último golpe dele foi de suporte"),
+    "usou_suporte": ({"alvo_usou_suporte": True}, "se o último golpe do adversário foi de suporte"),
     "ferido": ({"alvo_vigor_menor": 0.5}, "em quem está abaixo da metade do Vigor"),
     "mais_lento": ({"velocidade": "menor"}, "se o adversário for mais ágil"),
-    "bem_mais_agil": ({"velocidade_razao": 1.5}, "se tiver 50% mais Agilidade que o adversário"),
+    "bem_mais_agil": ({"velocidade_razao": 1.5}, "se tiver pelo menos 50% mais Agilidade que o adversário"),
     "mais_vigor": ({"usuario_mais_vigor": True}, "se tiver mais Vigor (em %) que o adversário"),
     "menos_vigor": ({"usuario_menos_vigor": True}, "se tiver menos Vigor (em %) que o adversário"),
     "apanhou": ({"usuario_atingido": True}, "se levou um golpe desde a última ação"),
@@ -129,7 +130,7 @@ CONDICAO = {
     "estreia": ({"usuario_estreia": True}, "na primeira ação depois de entrar em campo"),
     "combo_eletrico": ({"usuario_ultimo_elemento": "ELETRICO"}, "se o golpe anterior também foi Elétrico"),
     "metade": ({"usuario_vigor_menor": 0.5}, "abaixo da metade do Vigor"),
-    "folego_baixo": ({"usuario_energia_menor": 50}, "se sobrar menos de 50 de fôlego"),
+    "folego_baixo": ({"usuario_energia_menor": 50}, "se o golpe deixar o usuário com menos de 50 de fôlego"),
     "torcida": ({"torcida_minima": 50}, "com 50 ou mais de Torcida"),
     "algum_clima": ({"algum_clima": True}, "se houver um clima ativo"),
 }
@@ -377,7 +378,7 @@ def renova(pct, n, clima_=None):
     k = {"cura_rodada": pct / 100, "rodadas": n}
     if clima_:
         k["so_sob"] = CLIMA[clima_][1]
-    return E(f"Recupera {pct}% do Vigor no fim de cada rodada{' de ' + CLIMA[clima_][2][2:] if clima_ else ''}" + ("." if clima_ else f", por {n} rodadas."), 0,
+    return E(f"Recupera {pct}% do Vigor no fim de cada rodada de {CLIMA[clima_][2][2:]}." if clima_ else f"Recupera {pct}% do Vigor no fim das {n} próximas rodadas.", 0,
              efeitos=_mod("usuario", **k))
 
 
@@ -391,7 +392,7 @@ def queima(pct, n):
 
 
 def espinhos(pct, n):
-    return E(f"Quem bater no usuário perde {pct}% do Vigor, {rod(n)}.", 0, efeitos=_mod("usuario", espinhos=pct / 100, rodadas=n))
+    return E(f"{cap(rod(n))}, cada golpe que acertar o usuário tira {pct}% do Vigor de quem bateu.", 0, efeitos=_mod("usuario", espinhos=pct / 100, rodadas=n))
 
 
 def cura_ao_apanhar(pct, n):
@@ -404,7 +405,7 @@ def limite(pct, n):
 
 
 def nao_cai():
-    return E("Se o próximo golpe fosse derrubar o usuário, ele fica com 1 de Vigor.", 0,
+    return E("O próximo golpe que fosse derrubar o usuário o deixa com 1 de Vigor.", 0,
              efeitos=[{"tipo": "protecao", "gatilho": "qualquer", "hp_minimo": 1, "so_se_derrubar": True}])
 
 
@@ -445,7 +446,7 @@ def folego_rodada(n, rodadas):
 
 
 def sem_ar(n):
-    return E(f"O adversário não recupera fôlego {rod(n)}.", 0, efeitos=_mod("alvo", sem_folego=True, rodadas=n))
+    return E(f"{cap(rod(n))}, o adversário começa a rodada sem recuperar fôlego.", 0, efeitos=_mod("alvo", sem_folego=True, rodadas=n))
 
 
 def sem_cura(n):
@@ -453,7 +454,7 @@ def sem_cura(n):
 
 
 def silencia(n):
-    return E(f"O adversário não pode repetir o último golpe {rod(n)}.", 0, efeitos=_mod("alvo", trava_golpe=True, rodadas=n))
+    return E(f"O último golpe do adversário fica travado {rod(n)}.", 0, efeitos=_mod("alvo", trava_golpe=True, rodadas=n))
 
 
 def provoca(n):
@@ -495,8 +496,9 @@ def A(gid, folego_, *partes, extra=0):
     G[gid] = {"tipo": "A", "energia": folego_, "partes": partes, "extra": extra}
 
 
-def S(gid, folego_, *partes, exige=None, prioridade=False):
-    G[gid] = {"tipo": "S", "energia": folego_, "partes": partes, "exige": exige, "prioridade": prioridade}
+def S(gid, folego_, *partes, exige=None, prioridade=False, curto=None):
+    """Suporte. ``curto``: a mesma frase escrita à mão, para caber nas 4 linhas do quadro da Rinha (com os mesmos números)."""
+    G[gid] = {"tipo": "S", "energia": folego_, "partes": partes, "exige": exige, "prioridade": prioridade, "curto": curto}
 
 
 exec((Path(__file__).resolve().parent / "revisao_golpes.py").read_text(encoding="utf-8"))
@@ -526,7 +528,12 @@ def frase(g):
     f += [p["frase"] for p in g["partes"] if p["frase"]]
     if not f:
         return "Golpe simples, sem efeito." + (" Não gasta fôlego." if g["energia"] == 0 else "")
-    return " ".join(f)
+    f = " ".join(f)
+    if g.get("curto"):
+        numeros = [sorted(re.findall(r"\d+%?", t)) for t in (f, g["curto"])]
+        assert numeros[0] == numeros[1], f"a frase curta mudou os números: {f} / {g['curto']}"
+        return g["curto"]
+    return f
 
 
 def regras(g, nome):

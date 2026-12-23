@@ -27,7 +27,7 @@
   "passiva.vagalo.texto": ["Entra em campo com 1 luz e acende mais 1 a cada golpe (até 3). Cada luz dá +25%% de dano. Na troca, quem entra leva as luzes por 2 ataques.", "Enters the field with 1 light and turns on 1 more with each move (up to 3). Each light gives +25%% damage. When it switches out, whoever comes in keeps the lights for 2 attacks."],
   "habito.vagalo": ["Se você está sem estado negativo, tenta te deixar em Choque.", "If you have no bad status, it tries to leave you Shocked."],
   "passiva.morcegalo": ["Sonar Predatório", "Predator Sonar"],
-  "passiva.morcegalo.texto": ["Ao entrar em campo, marca o adversário como Presa Localizada por 3 rodadas: ele não esquiva e recebe +25%% de dano do bando inteiro.", "When it enters the field, it turns the foe into Marked Prey for 3 rounds: the foe can't dodge and takes +25%% damage from the whole flock."],
+  "passiva.morcegalo.texto": ["Ao entrar em campo, marca o adversário como Presa Localizada por 3 rodadas: ele não esquiva e recebe +25%% de dano do bando inteiro.", "When it enters the field, it turns the foe into Marked Prey for 3 rounds: the foe can't dodge and takes +25%% damage from the whole Flock."],
   "habito.morcegalo": ["Enquanto você é a Presa Localizada, usa o golpe mais forte. Aguente ou troque.", "While you're Marked Prey, it uses its strongest move. Tough it out or switch."],
   "passiva.espinhoco": ["Espinheiro Territorial", "Briar Patch"],
   "passiva.espinhoco.texto": ["Cada golpe físico recebido tira 10%% do Vigor de quem bateu e deixa um espinho: quem entrar por troca perde 5%% por espinho (até 25%%).", "Each physical move that hits it costs the attacker 10%% Vigor and leaves a thorn behind: any foe that switches in loses 5%% per thorn (up to 25%%)."],

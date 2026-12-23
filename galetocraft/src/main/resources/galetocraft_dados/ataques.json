@@ -771,7 +771,7 @@
   },
   "N016": {
    "nome": "Pedra da Impaciência",
-   "texto": "+100% de dano se o último golpe dele foi de suporte.",
+   "texto": "+100% de dano se o último golpe do adversário foi de suporte.",
    "dano_extra": [
     {
      "se": {
@@ -783,7 +783,7 @@
   },
   "N017": {
    "nome": "Pluma Vazia",
-   "texto": "+50% de dano se sobrar menos de 50 de fôlego.",
+   "texto": "+50% de dano se o golpe deixar o usuário com menos de 50 de fôlego.",
    "dano_extra": [
     {
      "se": {
@@ -1112,7 +1112,7 @@
   },
   "gc020a004": {
    "nome": "Choque dos Rebites",
-   "texto": "+50% de dano se o próximo ataque dele estiver mais caro.",
+   "texto": "+50% de dano se o próximo ataque do adversário estiver mais caro.",
    "dano_extra": [
     {
      "se": {
@@ -1165,7 +1165,7 @@
   },
   "gc020a009": {
    "nome": "Colisão de Pedreira",
-   "texto": "Abaixo da metade do Vigor, gasta 30 de fôlego.",
+   "texto": "Abaixo da metade do Vigor, gasta só 30 de fôlego.",
    "barato_ferido": 30
   },
   "gc020a010": {
@@ -1280,7 +1280,7 @@
   },
   "julgamento_dos_ceus": {
    "nome": "Julgamento dos Céus",
-   "texto": "+25% de dano se tiver 50% mais Agilidade que o adversário.",
+   "texto": "+25% de dano se tiver pelo menos 50% mais Agilidade que o adversário.",
    "dano_extra": [
     {
      "se": {
@@ -1310,7 +1310,7 @@
   },
   "laminas_de_vento": {
    "nome": "Lâminas de Vento",
-   "texto": "50% de chance de acertar 2 vezes.",
+   "texto": "50% de chance de acertar 2 vezes (a 2ª com metade do dano).",
    "chance_segundo": 0.5
   },
   "palma_celeste": {

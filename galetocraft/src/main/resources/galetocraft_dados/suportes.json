@@ -369,7 +369,7 @@
   },
   "G099": {
    "nome": "Passo Firme",
-   "texto": "Tira todos os redutores do usuário. +25% de Agilidade por 3 rodadas.",
+   "texto": "Tira todos os redutores do usuário e o solta, se estiver Preso. +25% de Agilidade por 3 rodadas.",
    "exige": {},
    "efeitos": [
     {
@@ -563,7 +563,7 @@
   },
   "G111": {
    "nome": "Trono de Cascalho",
-   "texto": "Só funciona na Tempestade de Areia. Os 3 próximos ataques físicos causam +50% de dano. Os 2 próximos golpes recebidos causam 25% menos dano.",
+   "texto": "Só funciona na Tempestade de Areia. +50% de dano nos próximos 3 ataques físicos e 25% menos nos próximos 2 golpes recebidos.",
    "exige": {
     "clima": "tempestade_areia"
    },
@@ -604,7 +604,7 @@
   },
   "G113": {
    "nome": "Pétalas de Conquista",
-   "texto": "Só funciona no Santuário das Raízes. Os 2 próximos ataques causam +50% de dano. Recupera 10% do Vigor no fim de cada rodada, por 3 rodadas.",
+   "texto": "Só no Santuário das Raízes. Os 2 próximos ataques causam +50% de dano. Recupera 10% do Vigor no fim das 3 próximas rodadas.",
    "exige": {
     "santuario": "santuario_raizes"
    },
@@ -835,7 +835,7 @@
   },
   "G127": {
    "nome": "Cipó Descascador",
-   "texto": "Arranca as proteções, o escudo e os bônus de defesa do adversário. Os 2 próximos golpes no adversário causam +25% de dano.",
+   "texto": "Arranca as proteções, o escudo e os bônus de defesa do adversário. Os 2 próximos golpes nele causam +25% de dano.",
    "exige": {},
    "efeitos": [
     {
@@ -956,7 +956,7 @@
   },
   "G136": {
    "nome": "Silêncio do Selo",
-   "texto": "O adversário não pode repetir o último golpe por 3 rodadas.",
+   "texto": "O último golpe do adversário fica travado por 3 rodadas.",
    "exige": {},
    "efeitos": [
     {
@@ -1035,7 +1035,7 @@
   },
   "G143": {
    "nome": "Armadura de Brasa",
-   "texto": "Quem bater no usuário perde 10% do Vigor, por 4 rodadas.",
+   "texto": "Por 4 rodadas, cada golpe que acertar o usuário tira 10% do Vigor de quem bateu.",
    "exige": {},
    "efeitos": [
     {
@@ -1212,7 +1212,7 @@
   },
   "elo_regenerativo": {
    "nome": "Elo Regenerativo",
-   "texto": "Recupera 10% do Vigor no fim de cada rodada, por 4 rodadas.",
+   "texto": "Recupera 10% do Vigor no fim das 4 próximas rodadas.",
    "exige": {},
    "efeitos": [
     {
@@ -1277,7 +1277,7 @@
   },
   "gc019a013": {
    "nome": "Asas da Vigília",
-   "texto": "Se o próximo golpe fosse derrubar o usuário, ele fica com 1 de Vigor.",
+   "texto": "O próximo golpe que fosse derrubar o usuário o deixa com 1 de Vigor.",
    "exige": {},
    "efeitos": [
     {
@@ -1343,7 +1343,7 @@
   },
   "gc019a017": {
    "nome": "Brisa Despertadora",
-   "texto": "Tira o estado negativo do usuário ou de um aliado da reserva, que ganha +25% de Agilidade por 2 rodadas.",
+   "texto": "Tira o estado negativo do usuário ou de um aliado da reserva. Quem se curou ganha +25% de Agilidade por 2 rodadas.",
    "exige": {},
    "efeitos": [
     {
@@ -1554,7 +1554,7 @@
   },
   "gc020a013": {
    "nome": "Ombreira de Cascalho",
-   "texto": "O próximo golpe físico recebido causa 25% menos dano, e o próximo ataque do usuário causa +50%.",
+   "texto": "O próximo golpe físico recebido causa 25% menos dano. Depois dele, o próximo ataque do usuário causa +50%.",
    "exige": {},
    "efeitos": [
     {
@@ -1701,7 +1701,7 @@
   },
   "gc020a023": {
    "nome": "Arco de Interferência",
-   "texto": "O adversário não recupera fôlego por 3 rodadas.",
+   "texto": "Por 3 rodadas, o adversário começa a rodada sem recuperar fôlego.",
    "exige": {},
    "efeitos": [
     {
@@ -1780,7 +1780,7 @@
   },
   "jardim_da_discordia": {
    "nome": "Jardim da Discórdia",
-   "texto": "Envenenamento garantido no adversário. O próximo ataque do adversário causa 25% menos dano. Invoca o Santuário das Raízes por 5 rodadas.",
+   "texto": "Deixa o adversário Envenenado. O próximo ataque dele causa 25% menos dano. Invoca o Santuário das Raízes por 5 rodadas.",
    "exige": {},
    "efeitos": [
     {
@@ -1813,7 +1813,7 @@
   },
   "revide_das_mares": {
    "nome": "Revide das Marés",
-   "texto": "O próximo golpe físico recebido causa 50% menos dano, não derruba e volta inteiro para quem bateu.",
+   "texto": "O próximo golpe físico recebido causa 50% menos dano e não derruba. Esse dano volta para quem bateu.",
    "exige": {},
    "efeitos": [
     {

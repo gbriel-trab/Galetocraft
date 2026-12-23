@@ -102,7 +102,11 @@ final class Especiais {
 		}
 		switch (g.id()) {
 			case "gc019o004" -> marcar(def, BRASA, ctx);
-			case "gc021o003" -> marcar(def, SELO, ctx);
+			// o Selo é da passiva do Cabacocó: quem só aprendeu o Sussurro do Assoalho não o deixa
+			case "gc021o003" -> {
+				if (e(atk, "cabacoco"))
+					marcar(def, SELO, ctx);
+			}
 			case "ORIG_ARPEJO" -> marcar(def, ECO, ctx);
 			// Curto Galvânico: com o Frankocó ferido, encarece mais
 			case "gc020o004" -> {
