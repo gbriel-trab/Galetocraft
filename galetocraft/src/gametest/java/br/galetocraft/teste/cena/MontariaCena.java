@@ -230,7 +230,8 @@ public final class MontariaCena implements CenaNoJogo {
 	private void rinha() {
 		palco.conferir(montar(), "montou antes da Rinha");
 		palco.conferir(LutaDeTeste.lancarNoIndomado(palco, "espinhoco:9"), "a Rinha abriu com o jogador montado");
-		palco.conferir(palco.noServidor(p -> !p.isPassenger() && p.onGround()), "ele desceu antes");
+		palco.conferir(palco.noServidor(p -> !p.isPassenger()), "ele desceu antes");
+		palco.conferir(palco.esperarAte(20, () -> palco.noServidor(p -> p.onGround() && p.level().noCollision(p))), "e está no chão, livre (" + palco.noServidor(p -> p.position() + " " + p.onGround()) + ")");
 		palco.conferir(palco.noServidor(p -> Palco.galetos(p).stream().noneMatch(g -> g.papel() == Papel.MONTARIA)
 				&& Palco.galetos(p).stream().filter(g -> g.papel() == Papel.EM_CAMPO && g.especie().equals("pirococo")).count() == 1), "e quem ele montava foi para a arena");
 		palco.fazerNoServidor(p -> GerenciadorRinhas.testeAcabar(p, EventosRinha.Fim.FUGA));
