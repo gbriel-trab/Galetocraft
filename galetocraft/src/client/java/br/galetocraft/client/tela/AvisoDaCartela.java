@@ -34,7 +34,7 @@ public final class AvisoDaCartela implements Toast {
 
 	private AvisoDaCartela(Font font, List<MetaDaCartela> metas) {
 		this.metas = metas;
-		this.linhas = metas.size() == 1 ? font.split(metas.getFirst().frase(), TEXTO).stream().limit(2).toList() : List.of();
+		this.linhas = metas.size() == 1 ? font.split(metas.getFirst().frase(), TEXTO) : List.of();
 		final int texto = Math.max(font.width(titulo()), linhas.stream().mapToInt(font::width).max().orElse(0));
 		this.largura = metas.size() == 1 ? MARGEM * 3 + DESENHO + texto : MARGEM * 2 + Math.max(texto, metas.size() * (DESENHO + 3) - 3);
 	}
@@ -74,14 +74,14 @@ public final class AvisoDaCartela implements Toast {
 
 	@Override
 	public int height() {
-		return metas.size() == 1 ? 38 : 50;
+		return metas.size() == 1 ? Math.max(38, 9 * linhas.size() + 20) : 50;
 	}
 
 	@Override
 	public void render(GuiGraphics g, Font font, long tempo) {
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, TelaCartela.sprite("papel"), 0, 0, width(), height());
 		if (metas.size() == 1) {
-			TelaCartela.desenho(g, metas.getFirst(), false, MARGEM, 7, DESENHO);
+			TelaCartela.desenho(g, metas.getFirst(), false, MARGEM, (height() - DESENHO) / 2, DESENHO);
 			final int x = MARGEM * 2 + DESENHO;
 			int y = linhas.size() > 1 ? 6 : 10;
 			g.drawString(font, titulo(), x, y, LivroAntigo.TINTA_VERMELHA, false);

@@ -53,6 +53,7 @@ Vale para todos os textos de `ferramentas/idiomas/`. O português manda; o ingl�
 | soltar (de volta ao mato) | release |
 | arquibancada; feno | stands; hay |
 | cordel; verso; mote | cordel; verse; motto |
+| Cartela do terreiro; carimbo; três em linha | Yard card; stamp; three in a row |
 
 **Jeito de escrever**
 

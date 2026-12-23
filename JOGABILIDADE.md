@@ -126,6 +126,7 @@ O dono aprovou 28 ideias do estudo de comentários de jogadores, uma delas com m
 | Fogueira do Mestre | `mestre/Acampamento` | `acampamento.json` | Fogueira |
 | Galista de passagem | `galista/` | `galistas.json`, `idiomas/galista.json` | Galista |
 | Caderneta do galista | progressos em `data/galetocraft/advancement/caderneta` | `ferramentas/gerar_caderneta.py`, `idiomas/caderneta.json` | Caderneta |
+| Cartela do terreiro | `meta/Cartela` (sorteio e linhas), `meta/MetaDaCartela` (as 30 metas e o que conta), `meta/Cartelas` (carimbo, prêmio e festa); tela `TelaCartela`; os fatos da luta em `rinha/Feitos` | `cartela.json`, `idiomas/cartela.json`; desenhos em `ferramentas/gerar_cartela.py` | Cartela |
 | A Pena que volta | `jogador/PenaDoJogador`, `jogador/PenaQueVolta` | — | Pena |
 | Plantel arrumado | `captura/FiltroPlantel`, `captura/BandosProntos` | — | Plantel, Sincronia |
 | Estreia do inicial | `estreia/`, `rinha/GerenciadorRinhas.estrear`; tela `TelaConvite` | `estreia.json`, `idiomas/festa.json` | Estreia |

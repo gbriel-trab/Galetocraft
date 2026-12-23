@@ -260,8 +260,11 @@ public final class CartelaCena implements CenaNoJogo {
 	private void colo() {
 		palco.bando("pirococo:14");
 		por(METAS, 0, 0);
+		palco.fazerNoCliente(mc -> mc.getToastManager().clear());
 		palco.fazerNoServidor(p -> Caderneta.marcar(p, Caderneta.Meta.COLO));
 		palco.conferirIgual("100000000", feitas(), "levar no braço de novo carimba");
+		palco.esperar(20);
+		palco.foto("aviso_frase_comprida");
 		palco.fazerNoServidor(p -> Caderneta.marcar(p, Caderneta.Meta.PENA));
 		palco.conferirIgual("100000000", feitas(), "outra meta da Caderneta não");
 	}
@@ -327,7 +330,10 @@ public final class CartelaCena implements CenaNoJogo {
 	}
 
 	private void abrir() {
-		palco.fazerNoCliente(mc -> mc.setScreen(new TelaCartela()));
+		palco.fazerNoCliente(mc -> {
+			mc.getToastManager().clear(); // o que as cenas de antes ganharam cobria a página
+			mc.setScreen(new TelaCartela());
+		});
 		palco.esperar(3);
 	}
 
