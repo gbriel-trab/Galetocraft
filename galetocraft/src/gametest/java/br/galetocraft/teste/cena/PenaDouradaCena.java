@@ -406,6 +406,7 @@ public final class PenaDouradaCena implements CenaNoJogo {
 		novas();
 		boolean pulando = false;
 		int passeio = 0, noPulo = 0;
+		palco.fazerNoCliente(mc -> mc.options.hideGui = true);
 		palco.comando("time set 11350");
 		for (int i = 0; i < 700; i++) {
 			palco.esperar(1);
@@ -415,12 +416,13 @@ public final class PenaDouradaCena implements CenaNoJogo {
 				noPulo += n;
 				if (n > 0 && !pulando) {
 					pulando = true;
-					palco.esperar(6);
+					palco.esperar(3);
 					palco.foto("10_poleiro_pulo");
 				}
 			} else
 				passeio += n;
 		}
+		palco.fazerNoCliente(mc -> mc.options.hideGui = false);
 		palco.log("no poleiro: " + passeio + " penas no chão e " + noPulo + " no pulo");
 		palco.conferir(passeio > 0, "andando no terreiro, caem penas");
 		palco.conferir(noPulo > 0, "e ao pular para a vara também");
