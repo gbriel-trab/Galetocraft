@@ -52,6 +52,7 @@ public class QuadrosMundoTesteCliente implements FabricClientGameTest {
 		for (int vez = 1; vez <= 2; vez++)
 			try (TestSingleplayerContext mundo = salvo.open()) {
 				TesteLeve.esperarMundo(contexto, mundo);
+				mundo.getServer().runCommand("tp @p 5 -60 0 0 0");
 				contexto.waitTicks(40);
 				final String q = vez == 1 ? "" : " (abrindo de novo)";
 				conferir(List.of("ala_colossais", "ala_galiformes", "ala_hidromorfos"), mundo.getServer().computeOnServer(s -> s.getPlayerList().getPlayers().getFirst()

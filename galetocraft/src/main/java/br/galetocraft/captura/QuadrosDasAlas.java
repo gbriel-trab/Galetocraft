@@ -139,8 +139,9 @@ public final class QuadrosDasAlas {
 			return;
 		ESPERANDO.entrySet().removeIf(e -> {
 			final ServerPlayer p = servidor.getPlayerList().getPlayer(e.getKey());
-			// no meio da Rinha, da cena dela, da festa da cartela (um letreiro apagaria o outro) ou caído, o quadro espera
-			if (p == null || !p.isAlive() || GerenciadorRinhas.emRinha(p) || GerenciadorRinhas.emCena(p) || Cartelas.emFesta(p))
+			// no meio da Rinha, da cena dela, da festa da cartela (um letreiro apagaria o outro), caído ou ainda na tela de carregar
+			// (o aviso passaria sem ninguém ler), o quadro espera
+			if (p == null || !p.isAlive() || !p.connection.hasClientLoaded() || GerenciadorRinhas.emRinha(p) || GerenciadorRinhas.emCena(p) || Cartelas.emFesta(p))
 				return p == null;
 			entregar(p, e.getValue());
 			return true;
