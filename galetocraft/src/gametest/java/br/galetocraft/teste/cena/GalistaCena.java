@@ -638,7 +638,8 @@ public final class GalistaCena implements CenaNoJogo {
 			for (ServerLevel m : p.level().getServer().getAllLevels())
 				m.getAllEntities().forEach(e -> {
 					if (e instanceof GalistaEntity || e instanceof GaloEntity g && g.papel().copia())
-						l.add(e.getType().toShortString() + " em " + m.dimension().identifier());
+						l.add(e.getType().toShortString() + " em " + m.dimension().identifier() + (e instanceof GaloEntity g ? " (" + g.papel() + ", vida " + g.getHealth()
+								+ ", caindo há " + g.deathTime + ", idade " + g.tickCount + ", a " + (int) g.distanceTo(p) + " blocos)" : ""));
 				});
 			return l;
 		}), "ninguém sobrou no mundo: " + quando);
