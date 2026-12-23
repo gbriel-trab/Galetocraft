@@ -36,7 +36,7 @@
   "mestres.fica_hoje": ["Parte hoje", "Leaves today"],
   "mestres.parceiro": ["%s: parceiro de acampamento", "%s: this Master's partner"],
   "mestres.quem": ["Quem treina?", "Who trains?"],
-  "mestres.regra": ["O aprendiz entra primeiro, com mais até 2 do bando. Do outro lado vêm 3 galetos no seu maior nível.", "The trainee goes in first, with up to 2 more from your Flock. The Master brings 3 galetos at your highest level."],
+  "mestres.regra": ["O aprendiz entra primeiro, com mais até 2 do bando. Do outro lado vêm 3 galetos, no nível do mais forte do seu Bando.", "The trainee goes in first, with up to 2 more from your Flock. The Master brings 3 galetos, at the level of the strongest in your Flock."],
   "mestres.galeto": ["%1$s %2$s · Nv %3$s", "%1$s %2$s · Lv. %3$s"],
   "mestres.bando_vazio": ["Seu bando está vazio.", "Your Flock is empty."],
   "mestres.golpes": ["Golpes de treino", "Training moves"],

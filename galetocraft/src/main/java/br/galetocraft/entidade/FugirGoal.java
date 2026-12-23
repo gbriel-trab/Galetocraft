@@ -11,7 +11,8 @@ import net.minecraft.world.phys.Vec3;
  * de crista baixa volta andando para onde estava, porque é ali que ele espera a Pena.
  */
 final class FugirGoal extends Goal {
-	private static final double LONGE = 16, CHEGOU = 1.2;
+	private static final double LONGE = 16, CHEGOU = 1;
+	private static final int TENTATIVAS = 8;
 	/** Quanto ele tenta voltar para o lugar dele, no máximo (ticks). */
 	private static final int VOLTANDO_MAX = 600;
 
@@ -49,7 +50,14 @@ final class FugirGoal extends Goal {
 		}
 		if (!this.galo.getNavigation().isDone())
 			return;
-		Vec3 para = DefaultRandomPos.getPosAway(this.galo, 16, 7, this.galo.fogeDe.position());
+		// de alguns lugares sorteados, o mais longe de quem bateu: corre reto em vez de ziguezaguear
+		final Vec3 dele = this.galo.fogeDe.position();
+		Vec3 para = null;
+		for (int i = 0; i < TENTATIVAS; i++) {
+			final Vec3 v = DefaultRandomPos.getPosAway(this.galo, 16, 7, dele);
+			if (v != null && (para == null || v.distanceToSqr(dele) > para.distanceToSqr(dele)))
+				para = v;
+		}
 		if (para == null) // encurralado: para onde der
 			para = DefaultRandomPos.getPos(this.galo, 10, 7);
 		if (para != null)

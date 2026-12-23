@@ -20,6 +20,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
+import org.joml.Vector3f;
 import software.bernie.geckolib.animatable.GeoAnimatable;
 import software.bernie.geckolib.cache.model.BakedGeoModel;
 import software.bernie.geckolib.cache.model.GeoBone;
@@ -48,7 +49,7 @@ import software.bernie.geckolib.renderer.base.RenderPassInfo;
  * Cobblemon): 65% na cabeça e 35% no pescoço, até 60° para os lados, 40° para cima e 50° para baixo. Dormindo,
  * desmaiado ou se levantando, não olha. O corpo não tomba de lado ao morrer: a animação de desmaio faz a queda.
  * <p>
- * Rival de topete: o nome sobre a cabeça cresce com a distância, para ser lido de longe, e quem perdeu a revanche baixa a
+ * Rival de topete: o nome sobre a cabeça tem o mesmo tamanho a qualquer distância, para ser lido de longe, e quem perdeu a revanche baixa a
  * cabeça, deita a crista e solta a cauda e as asas (por cima da animação de ficar parado, que continua respirando).
  * <p>
  * LOD (nível de detalhe): o modelo pode separar as peças miúdas em ossos '_lod1', '_lod2' e '_lod3'. De longe elas
@@ -187,9 +188,6 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 		estado.addGeckolibData(MONTARIA, animavel instanceof GaloEntity galo && galo.papel() == br.galetocraft.entidade.Papel.MONTARIA ? galo : null);
 	}
 
-	/** Distância (blocos) até a qual o nome do rival tem o tamanho de sempre, e o quanto ele cresce daí em diante (1 = nunca encolhe na tela). */
-	private static final double NOME_PERTO = 5, NOME_CRESCE = 0.92;
-
 	/** Quem está na mira mostra nome e nível, mesmo sem etiqueta; com a interface escondida (F1), nada. */
 	@Override
 	public boolean shouldShowName(T animavel, double distanciaAoQuadrado) {
@@ -208,8 +206,8 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 	}
 
 	/**
-	 * O nome do rival e o de quem está na mira são um letreiro: letra com contorno escuro, acesa também à noite, que cresce com
-	 * a distância para ser lida de longe. O do rival aparece atrás de blocos, apagado, como os nomes do Minecraft; o de quem está
+	 * O nome do rival e o de quem está na mira são um letreiro: letra com contorno escuro, acesa também à noite, do mesmo
+	 * tamanho das letras da tela a qualquer distância. O do rival aparece atrás de blocos, apagado, como os nomes do Minecraft; o de quem está
 	 * na mira, não. O nome dos outros é o do próprio Minecraft.
 	 */
 	@Override
@@ -219,17 +217,26 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 			super.submitNameTag(estado, pose, fila, camera);
 			return;
 		}
-		final float cresce = (float) Math.pow(Math.max(1, Math.sqrt(estado.distanceToCameraSq) / NOME_PERTO), NOME_CRESCE), letra = 0.025f * cresce;
+		// um pontinho da letra = os pontinhos da tela que a interface usa: nem borra de longe nem vira cartaz de perto
+		final Vector3f onde = pose.last().pose().transformPosition((float) estado.nameTagAttachment.x, (float) estado.nameTagAttachment.y, (float) estado.nameTagAttachment.z, new Vector3f());
+		final float longe = Math.max(0.5f, -camera.orientation.transformInverse(onde).z), letra = longe * pontinho();
 		final FormattedCharSequence nome = estado.nameTag.getVisualOrderText();
 		final float x = -getFont().width(nome) / 2f;
 		pose.pushPose();
-		pose.translate(estado.nameTagAttachment.x, estado.nameTagAttachment.y + 0.5 * cresce, estado.nameTagAttachment.z);
+		pose.translate(estado.nameTagAttachment.x, estado.nameTagAttachment.y + 0.1 + 12 * letra, estado.nameTagAttachment.z);
 		pose.mulPose(camera.orientation);
 		pose.scale(letra, -letra, letra);
 		if (rival)
 			fila.submitText(pose, x, 0, nome, false, Font.DisplayMode.SEE_THROUGH, LightTexture.FULL_BRIGHT, 0x60FFFFFF, 0, 0);
 		fila.submitText(pose, x, 0, nome, false, Font.DisplayMode.NORMAL, LightTexture.FULL_BRIGHT, 0xFFFFFFFF, 0, 0xFF24140A);
 		pose.popPose();
+	}
+
+	/** Quanto mede, a um bloco de distância, um pontinho de letra da interface. */
+	private static float pontinho() {
+		final Minecraft mc = Minecraft.getInstance();
+		final double zoom = mc.player == null ? 1 : mc.player.getFieldOfViewModifier(mc.options.getCameraType().isFirstPerson(), mc.options.fovEffectScale().get().floatValue());
+		return (float) (2 * Math.tan(Math.toRadians(mc.options.fov().get() * zoom) / 2) * mc.getWindow().getGuiScale() / Math.max(1, mc.getWindow().getHeight()));
 	}
 
 	/** O desmaio é animado: sem o giro de 90° da morte vanilla. */

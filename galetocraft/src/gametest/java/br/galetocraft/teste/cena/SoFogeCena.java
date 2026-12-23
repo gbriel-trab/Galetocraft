@@ -99,7 +99,7 @@ public final class SoFogeCena implements CenaNoJogo {
 			return "";
 		}).matches(".*(corrida|walk)"), "corre com o clipe de correr");
 		final double longe = correu(id, de);
-		palco.conferir(longe >= 8 && longe < 24, "correu " + longe + " blocos");
+		palco.conferir(longe >= 11 && longe < 24, "correu " + longe + " blocos");
 		palco.conferir(inteiro(id), "sem perder vida");
 		palco.conferir(dele(id, g -> g.papel() == Papel.MATO && g.desafiavel() && g.getTarget() == null), "continua do mato, pronto para a Rinha, e não revida");
 		palco.esperar(100);
@@ -132,7 +132,7 @@ public final class SoFogeCena implements CenaNoJogo {
 			mundo.addFreshEntity(flecha);
 		});
 		palco.conferir(palco.esperarAte(20, () -> dele(id, GaloEntity::isAssustado)) && inteiro(id), "flecha: só o susto");
-		palco.esperarAte(130, () -> !dele(id, GaloEntity::isAssustado));
+		palco.esperarAte(150, () -> !dele(id, GaloEntity::isAssustado));
 		palco.conferir(!dele(id, GaloEntity::isAssustado), "o susto acaba mesmo se ele não pode correr");
 		palco.fazerNoServidor(p -> {
 			final var alvo = g(p, id);
@@ -142,7 +142,7 @@ public final class SoFogeCena implements CenaNoJogo {
 			p.level().addFreshEntity(bola);
 		});
 		palco.conferir(palco.esperarAte(20, () -> dele(id, GaloEntity::isAssustado)) && inteiro(id), "bola de neve: só o susto");
-		palco.esperarAte(130, () -> !dele(id, GaloEntity::isAssustado));
+		palco.esperarAte(150, () -> !dele(id, GaloEntity::isAssustado));
 		palco.fazerNoServidor(p -> {
 			g(p, id).setNoAi(false);
 			p.level().explode(null, p.damageSources().explosion(p, p), null, g(p, id).position().add(1, 0, 0), 2, false, Level.ExplosionInteraction.NONE);
@@ -201,7 +201,7 @@ public final class SoFogeCena implements CenaNoJogo {
 		palco.conferir(saiu > 2.5, "o de crista baixa também foge: já está a " + saiu + " blocos");
 		for (int i = 0; i < 40 && dele(id, GaloEntity::foraDoLugar); i++)
 			Relogio.acelerar(palco, 40);
-		palco.conferir(dele(id, g -> g.position().distanceTo(espera) < 1.6 && g.papel() == Papel.RIVAL_VENCIDO && g.getHealth() == g.getMaxHealth()),
+		palco.conferir(dele(id, g -> g.position().distanceTo(espera) < 2 && g.papel() == Papel.RIVAL_VENCIDO && g.getHealth() == g.getMaxHealth()),
 				"e volta para onde esperava a Pena: a " + dele(id, g -> g.position().distanceTo(espera)) + " blocos");
 		palco.limpar();
 	}

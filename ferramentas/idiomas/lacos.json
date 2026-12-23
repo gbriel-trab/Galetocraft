@@ -74,7 +74,7 @@
   "troca.trava.inicial": ["O seu primeiro galeto não entra na troca.", "Your very first galeto can't be traded."],
   "troca.trava.favorito": ["Tem a sua estrela: não entra na troca.", "It has your star, so it can't be traded."],
   "troca.trava.ultimo": ["É o último do Bando.", "It's the last one in the Flock."],
-  "troca.forte": ["Muito mais forte que o seu Bando: com ele, o mato também fica mais forte.", "Much stronger than your Flock: with it along, the wild gets stronger too."],
+  "troca.forte": ["Muito mais forte que o seu Bando: com ele, os Mestres também vêm mais fortes.", "Much stronger than your Flock: with it along, the Masters come stronger too."],
   "troca.sangue": ["Sangue %s", "Bloodline %s"],
   "troca.tempera": ["Têmpera %s", "Grit %s"],
   "troca.primeiro_dono": ["1º dono: %s", "1st owner: %s"]

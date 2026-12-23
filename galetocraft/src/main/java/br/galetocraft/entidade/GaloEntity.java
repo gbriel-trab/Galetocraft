@@ -825,7 +825,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	}
 
 	/** Quanto dura a corrida de um susto, no máximo, e por quanto tempo um grito só vale para vários golpes juntos (ticks). */
-	private static final int TICKS_SUSTO = 100, UM_GRITO = 8;
+	private static final int TICKS_SUSTO = 120, UM_GRITO = 8;
 	/** Servidor: quando foi o último susto, onde, por causa de quem... */
 	private int sustoDesde = -TICKS_SUSTO;
 	Vec3 assustadoEm;

@@ -19,7 +19,7 @@ public final class Numeros {
 	public static final int TROCA_ALCANCE = n("troca_distancia"), TROCA_CANCELA = n("troca_cancela_a");
 	/** Ticks para o outro aceitar a oferta de trocar, e sem ninguém mexer em nada. */
 	static final int ACEITAR = 20 * n("troca_segundos_para_aceitar"), PARADA = 20 * n("troca_segundos_sem_mexer");
-	/** Quantos níveis acima do melhor galeto do jogador já pedem um aviso: o mato acompanha o Bando. */
+	/** Quantos níveis acima do mais forte do Bando já pedem um aviso: os Mestres acompanham o mais forte do Bando. */
 	public static final int FORTE_DEMAIS = n("troca_forte_demais");
 
 	private Numeros() {}

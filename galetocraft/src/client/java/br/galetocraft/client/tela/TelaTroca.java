@@ -73,7 +73,7 @@ public class TelaTroca extends TelaBase {
 		cartao(g, deleX, topo, e.dele().orElse(null), fechado, mx, my, dica);
 
 		final int by = y + ALTURA - 26, cy = topo + CartaoDaTroca.A + 3, cw = 2 * CartaoDaTroca.L + 6;
-		final int melhor = Stream.concat(eq.equipe().stream(), eq.reservas().stream()).mapToInt(q -> q.individuo().nivel()).max().orElse(0);
+		final int melhor = eq.maiorNivel();
 		if (e.dele().isPresent() && e.dele().get().individuo().nivel() >= melhor + Numeros.FORTE_DEMAIS) {
 			final List<FormattedCharSequence> aviso = font.split(Textos.t("troca.forte"), cw);
 			for (int i = 0; i < Math.min(2, aviso.size()); i++)
