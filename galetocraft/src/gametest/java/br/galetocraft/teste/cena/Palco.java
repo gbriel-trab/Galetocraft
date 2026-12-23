@@ -127,9 +127,10 @@ public final class Palco {
 		return p.level().getEntitiesOfClass(GaloEntity.class, p.getBoundingBox().inflate(160));
 	}
 
-	/** Volta o jogador e o mundo ao começo: dia limpo, sem galetos, sem tela, no meio do mapa olhando para o sul. */
+	/** Volta o jogador e o mundo ao começo: dia limpo, sem galetos, sem tela, a Torcida vazia, no meio do mapa olhando para o sul. */
 	public void limpar() {
 		fazerNoCliente(mc -> mc.setScreen(null));
+		fazerNoServidor(p -> p.setAttached(br.galetocraft.rinha.Torcida.TIPO, 0));
 		semNinguem();
 		comando("time set noon");
 		comando("weather clear");
