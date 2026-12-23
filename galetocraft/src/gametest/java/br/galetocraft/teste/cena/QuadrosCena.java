@@ -129,6 +129,7 @@ public final class QuadrosCena implements CenaNoJogo {
 			for (int i = 0; i < 36; i++)
 				p.getInventory().setItem(i, new ItemStack(Items.DIRT, 64));
 		});
+		palco.comando("execute as @p at @s run tp @s ~ ~ ~ 0 30"); // o quadro cai para onde ele olha: olhando reto ele para a 3,3 blocos, e a conta de baixo dependia do tick
 		capturar("faiscoco");
 		palco.conferirIgual(List.of("galetocraft:ala_galiformes"), palco.noServidor(p -> noChao(p).stream().map(i -> pintura(i.getItem())).toList()), "inventário cheio: o quadro cai aos pés");
 		palco.conferir(palco.noServidor(p -> noChao(p).stream().allMatch(i -> i.distanceTo(p) < 3)), "perto dele");

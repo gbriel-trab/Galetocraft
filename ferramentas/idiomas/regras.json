@@ -6,7 +6,7 @@
   "estado.afogamento": ["Afogamento", "Drowning"],
   "estado.afogamento.texto": ["Em vez de recuperar 20 de fôlego por rodada, perde 20.", "Instead of recovering 20 breath per round, it loses 20."],
   "estado.tontura": ["Tontura", "Dizziness"],
-  "estado.tontura.texto": ["25%% de chance de o golpe falhar. Se for um ataque, ele se machuca.", "25%% chance for its move to fail. If it's an attack, it hurts itself."],
+  "estado.tontura.texto": ["25%% de chance de o golpe falhar. Se for um ataque, ele perde Vigor.", "25%% chance for its move to fail. If it's an attack, it loses Vigor."],
   "estado.paralisia": ["Choque", "Shock"],
   "estado.paralisia.texto": ["25%% de chance de perder a vez e 25%% menos Agilidade. Facilita a captura.", "25%% chance to lose its turn and 25%% less Agility. Makes it easier to capture."],
   "campo.chuva": ["Chuva", "Rain"],

@@ -46,7 +46,7 @@ Este é o documento em vigor sobre a Rinha: regras, números, golpes e passivas.
 | Chamusca | perde 10% do Vigor por rodada e causa 25% menos dano |
 | Envenenamento | perde 10% do Vigor por rodada; a cada 2 rodadas piora: 20%, depois 30% |
 | Afogamento | em vez de recuperar 20 de fôlego por rodada, perde 20 |
-| Tontura | 25% de chance de o golpe falhar; se for um ataque, ele se machuca |
+| Tontura | 25% de chance de o golpe falhar; se for um ataque, ele perde Vigor |
 | Choque | 25% de chance de perder a vez e 25% menos Agilidade; facilita a captura |
 
 ## Climas e santuários (5 rodadas)

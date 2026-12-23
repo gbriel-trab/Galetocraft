@@ -2,6 +2,8 @@ package br.galetocraft.entidade;
 
 import java.util.EnumSet;
 
+import org.jspecify.annotations.Nullable;
+
 import br.galetocraft.casa.ColoEMontaria;
 import br.galetocraft.casa.ColoFichas;
 import br.galetocraft.casa.Montaria;
@@ -25,6 +27,9 @@ import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectCategory;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -966,6 +971,21 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 				acionar(DOR_SOMADA, 3);
 		}
 		return feriu;
+	}
+
+	/** O veneno de uma poção tira a vida aos poucos, e aí o jogo já não sabe quem a jogou: num galeto ele não pega. */
+	@Override
+	public boolean canBeAffected(MobEffectInstance efeito) {
+		return !efeito.is(MobEffects.POISON) && !efeito.is(MobEffects.WITHER) && super.canBeAffected(efeito);
+	}
+
+	/** Poção ruim jogada por um jogador assusta como uma pancada. */
+	@Override
+	public boolean addEffect(MobEffectInstance efeito, @Nullable Entity quem) {
+		if (quem instanceof Player && efeito.getEffect().value().getCategory() == MobEffectCategory.HARMFUL && selvagem() && disponivel()
+				&& level() instanceof ServerLevel mundo)
+			assustar(mundo, quem);
+		return super.addEffect(efeito, quem);
 	}
 
 	@Override
