@@ -21,14 +21,14 @@ set JAVA_HOME=C:\Program Files\Eclipse Adoptium\jdk-25.0.5.8-hotspot
 gradlew build
 ```
 
-O arquivo do mod sai em `build/libs/galetocraft-0.1.0.jar`.
+O arquivo do mod sai em `build/libs/galetocraft-0.2.0.jar`.
 
 Para abrir o jogo de teste já com o mod: `gradlew runClient`.
 
 ## Jogar com o mod (instalação normal)
 1. Instale o **Fabric Loader** para a 1.21.11 (https://fabricmc.net/use/installer/).
 2. Coloque na pasta `mods` do Minecraft:
-   - `galetocraft-0.1.0.jar` (deste projeto)
+   - `galetocraft-0.2.0.jar` (deste projeto; se houver um `galetocraft` mais antigo na pasta, apague)
    - **Fabric API** para 1.21.11
    - **GeckoLib** (Fabric) 5.4.5 para 1.21.11
 3. No jogo, os ovos geradores das 24 espécies ficam na aba de ovos geradores do modo criativo. Para testar os encontros

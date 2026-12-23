@@ -17,7 +17,7 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * O nível da Pena de Captura é do jogador, não do item (ideia 29): perder a Pena não perde o nível, e a Pena de outra
- * pessoa age no nível de quem a usa. Até a versão 1.3 a XP morava no item ({@link ModItens#PENA_XP}); {@link #recolher}
+ * pessoa age no nível de quem a usa. Até a versão 0.1 a XP morava no item ({@link ModItens#PENA_XP}); {@link #recolher}
  * passa esse valor para o jogador uma vez e zera o item.
  */
 public final class PenaDoJogador {
