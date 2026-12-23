@@ -98,6 +98,7 @@ public final class VisitasCena implements CenaNoJogo {
 	@Override
 	public void rodar(Palco palco) {
 		vigiar();
+		palco.bando(); // quem não tem Bando não recebe galista de passagem no meio da conta
 		palco.comando("forceload add -96 -96 95 95");
 		palco.esperar(60);
 		ninguem(palco);
@@ -135,6 +136,7 @@ public final class VisitasCena implements CenaNoJogo {
 		ninguemChega(palco, "no Nether");
 		Relogio.comandos(palco, "gamerule galetocraft:visitas_por_jogador 0", "execute in minecraft:overworld run tp @p 0.5 -60 0.5 0 0");
 		palco.esperar(30);
+		Relogio.acelerar(palco, 1900); // se a cena anterior virou o dia, os cantores dela ainda viriam
 	}
 
 	private static void planicie(Palco palco) {
@@ -272,7 +274,11 @@ public final class VisitasCena implements CenaNoJogo {
 		Relogio.bioma(palco, "savanna", 95);
 		palco.comando("tp @p 0.5 -60 0.5 0 0");
 		recomecar();
-		Relogio.acelerar(palco, 2400);
+		palco.esperarAte(20, () -> { // sem vaga para mais um de passagem, o próximo pode levar um minuto
+			Relogio.acelerar(palco, 400);
+			return CHEGADAS.size() >= 5;
+		});
+		Relogio.acelerar(palco, 600);
 		palco.log("savana: " + lista());
 		palco.conferirIgual(5, CHEGADAS.size(), "na savana, metade do teto chega aos poucos");
 		palco.conferir(CHEGADAS.stream().anyMatch(c -> !c.dePassagem() && c.galo().especie().equals("taturico")), "quem mora ali aparece");
