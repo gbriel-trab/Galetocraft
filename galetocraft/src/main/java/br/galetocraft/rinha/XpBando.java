@@ -101,7 +101,7 @@ public final class XpBando {
 
 	/**
 	 * Captura fora da Rinha: o primeiro do Bando conta como quem lutou e o resto assistiu; o recém-capturado não ganha. A
-	 * conta usa o mais forte do Bando, como a do nível em que o indomado nasceu: um galeto fraco na frente não leva o bônus
+	 * conta usa o mais forte do Bando: um galeto fraco na frente não leva o bônus
 	 * de azarão por uma captura sem luta.
 	 */
 	static void capturaNoMundo(ServerPlayer jogador, EquipeTreinador.Guardado novo, boolean especieNova) {

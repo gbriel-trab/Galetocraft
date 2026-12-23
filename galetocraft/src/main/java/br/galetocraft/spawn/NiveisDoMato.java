@@ -20,9 +20,9 @@ import net.minecraft.util.RandomSource;
  */
 public final class NiveisDoMato {
 	/** Níveis de {@code de} a {@code ate}, todos com a mesma chance; {@code chance} é o peso da faixa. */
-	record Faixa(int de, int ate, double chance) {}
+	public record Faixa(int de, int ate, double chance) {}
 
-	static final List<Faixa> FAIXAS;
+	public static final List<Faixa> FAIXAS;
 	/** O nível mais alto do mato, fora a Lenda, e o nível de toda Lenda. */
 	public static final int TETO, LENDA;
 

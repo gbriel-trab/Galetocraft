@@ -73,6 +73,22 @@ class EscadaTest {
 			}
 	}
 
+	private static int nivel(int... niveis) {
+		return TrioDaEscada.nivel(java.util.Arrays.stream(niveis)
+				.mapToObj(n -> new Guardado(UUID.randomUUID(), "taturico", br.galetocraft.galo.Individuo.novo(DadosGaletocraft.get().especie("taturico"), RND, n))).toList());
+	}
+
+	@Test
+	void oNivelEMetadeAMediaMetadeOMaisForteDosTresQueLutam() {
+		assertEquals(20, nivel(20, 20, 20));
+		assertEquals(39, nivel(58, 1, 1), "média 20, mais forte 58");
+		assertEquals(39, nivel(1, 1, 58), "a ordem não importa");
+		assertEquals(25, nivel(10, 20, 30));
+		assertEquals(25, nivel(10, 20, 30, 90, 90), "quem está do quarto lugar em diante não luta e não conta");
+		assertEquals(12, nivel(12));
+		assertEquals(1, nivel());
+	}
+
 	@Test
 	void comecaSoComCaipirasEAsRaridadesVaoChegando() {
 		for (int degrau = 1; degrau <= 3; degrau++)
