@@ -168,7 +168,7 @@ public final class SincroniaEquipe {
 	}
 
 	/** O galeto como ele é gravado: um retrato do momento, que não muda quando o Individuo muda. */
-	static byte[] forma(Guardado g) {
+	public static byte[] forma(Guardado g) {
 		final ByteBuf b = Unpooled.buffer(512);
 		UM_GALETO.encode(b, g);
 		return ByteBufUtil.getBytes(b);

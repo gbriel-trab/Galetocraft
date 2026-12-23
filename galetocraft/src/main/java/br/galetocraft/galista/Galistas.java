@@ -16,10 +16,12 @@ import br.galetocraft.captura.Descobertas;
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
+import br.galetocraft.desafio.Roda;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.galista.GalistaEntity.Fala;
 import br.galetocraft.galista.GalistaEntity.Momento;
 import br.galetocraft.meta.Caderneta;
+import br.galetocraft.mundo.Dia;
 import br.galetocraft.registro.ModEntidades;
 import br.galetocraft.rinha.Desafio;
 import br.galetocraft.rinha.EventosRinha;
@@ -167,7 +169,7 @@ public final class Galistas {
 		final DadosGalista d = DadosGalista.get();
 		final long hora = mundo.getDayTime() % 24000;
 		return mundo.dimension() == Level.OVERWORLD && hora >= d.horaMin() && hora <= d.horaMax() && mundo.getGameRules().get(GameRules.SPAWN_MOBS)
-				&& p.getAttachedOrElse(DIA, -1L) != mundo.getDayCount()
+				&& p.getAttachedOrElse(DIA, -1L) != Dia.hoje(mundo)
 				&& p.isAlive() && !p.isSpectator() && !p.isSleeping() && !p.isFallFlying() && !p.getAbilities().flying && !GerenciadorRinhas.emRinha(p)
 				&& antes != null && antes.distanceTo(p.position()) < DE_VIAGEM
 				&& mundo.getBrightness(LightLayer.SKY, p.blockPosition()) >= LUZ_DO_CEU
@@ -202,7 +204,7 @@ public final class Galistas {
 		mundo.addFreshEntity(g);
 		g.chamarCompanhia();
 		ATIVOS.add(g);
-		p.setAttached(DIA, mundo.getDayCount());
+		p.setAttached(DIA, Dia.hoje(mundo));
 		GaletocraftMod.LOGGER.debug("Galista {} a caminho de {}", g.nome(), p.getName().getString());
 		return g;
 	}
@@ -284,7 +286,7 @@ public final class Galistas {
 			p.displayClientMessage(Textos.t("galista.de_outro", g.nome()).withStyle(ChatFormatting.GRAY), true);
 			return;
 		}
-		if (g.momento() == Momento.PARTINDO) {
+		if (g.momento() == Momento.PARTINDO || g.momento() == Momento.BEBENDO) {
 			p.displayClientMessage(Textos.t("galista.de_saida", g.nome()).withStyle(ChatFormatting.GRAY), true);
 			return;
 		}
@@ -309,23 +311,13 @@ public final class Galistas {
 				.nofim(Textos.em(p, "galista.fim.perdeu", nome), Textos.em(p, "galista.fim.deixou", nome))
 				.com(g)
 				.aoTerminar(r -> acabou(r, g));
-		if (cabe(p, g) && GerenciadorRinhas.iniciar(p, d, null)) {
+		final Vec3 lugar = Roda.lugar(p, g.position(), true);
+		if (lugar != null && GerenciadorRinhas.iniciar(p, d.em(lugar), null)) {
 			g.lutar();
 		} else {
 			g.ouvir();
 			g.falar(Textos.t("galista.nao_cabe"));
 		}
-	}
-
-	/** A Rinha põe os galetos no topo do terreno: embaixo de um telhado eles iriam parar em cima da casa. */
-	private static boolean cabe(ServerPlayer p, GalistaEntity g) {
-		final Vec3 d = g.position().subtract(p.position()).multiply(1, 0, 1).normalize(), lado = new Vec3(-d.z, 0, d.x);
-		for (double[] v : new double[][] { { 0, 0 }, { 2.4, -3.2 }, { 5.4, -3.6 }, { 7.8, -4 } }) {
-			final Vec3 q = p.position().add(d.scale(v[0])).add(lado.scale(v[1]));
-			if (Math.abs(p.level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(q.x), Mth.floor(q.z)) - p.getY()) > 3)
-				return false;
-		}
-		return true;
 	}
 
 	/** A Rinha acabou: quem perdeu conta um segredo, quem ganhou comenta, e a estrada chama. */

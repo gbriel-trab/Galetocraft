@@ -11,6 +11,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import br.galetocraft.GaletocraftMod;
+import br.galetocraft.mundo.Dia;
 import br.galetocraft.registro.ModSons;
 import br.galetocraft.rinha.EventosRinha;
 import br.galetocraft.rinha.GerenciadorRinhas;
@@ -67,6 +68,9 @@ public final class NoiteDosSete {
 
 	public static final AttachmentType<Convite> TIPO = AttachmentRegistry.create(GaletocraftMod.id("noite_dos_sete"),
 			b -> b.persistent(Convite.CODEC).copyOnDeath().syncWith(ByteBufCodecs.fromCodec(Convite.CODEC), AttachmentSyncPredicate.targetOnly()));
+
+	/** O {@link Dia} da última roda deste jogador. */
+	private static final AttachmentType<Long> DIA = AttachmentRegistry.create(GaletocraftMod.id("noite_dos_sete_dia"), b -> b.persistent(Codec.LONG).copyOnDeath());
 
 	/** O que o botão da página das plumas pode fazer agora. */
 	public enum Situacao {
@@ -194,12 +198,19 @@ public final class NoiteDosSete {
 
 	/** Uma vez por segundo, para cada jogador: chegou a hora combinada? */
 	private static void conferir(ServerPlayer p, int agora) {
-		final Convite c = convite(p);
-		if (c.marcada() < 0 || NOITES.containsKey(p.getUUID()))
+		if (NOITES.containsKey(p.getUUID()))
 			return;
 		final NoiteRegras r = NoiteRegras.get();
 		final ServerLevel mundo = p.level().getServer().overworld();
 		final long hora = mundo.getDayTime(), noite = r.noite(hora);
+		Convite c = convite(p);
+		// o relógio parou ou voltou atrás, e a noite que já foi não acaba nunca: um dia inteiro de jogo depois ela vale de novo
+		if (c.ultima() == noite && p.getAttachedOrElse(DIA, -1L) != Dia.hoje(mundo)) {
+			c = new Convite(-1, c.marcada(), c.lugar());
+			p.setAttached(TIPO, c);
+		}
+		if (c.marcada() < 0)
+			return;
 		if (noite != c.marcada()) {
 			// a noite passou (ele dormiu, estava longe) ou alguém mexeu no relógio: o combinado acabou
 			p.setAttached(TIPO, new Convite(c.ultima(), -1, Optional.empty()));
@@ -217,6 +228,7 @@ public final class NoiteDosSete {
 			return;
 		}
 		p.setAttached(TIPO, new Convite(noite, -1, Optional.empty()));
+		p.setAttached(DIA, Dia.hoje(mundo));
 		NOITES.put(p.getUUID(), new NoiteEmCurso(p, l));
 	}
 

@@ -34,6 +34,7 @@ import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -83,7 +84,9 @@ final class Rinha {
 	/** A regra da noite, igual para os dois lados (null = nenhuma). */
 	final Mote mote;
 	GaloEntity entMeu;
-	final Vec3 posJogador;
+	Vec3 posJogador;
+	/** O treinador já está de pé (ou boiando): quem lança o galeto no meio de um pulo termina de cair antes de ficar parado. */
+	boolean pousou;
 	private int ativo;
 	private int turno = 1;
 	private boolean penaRitmo;
@@ -368,8 +371,8 @@ final class Rinha {
 		if (!encerrada && p.estado() != null && jogador.connection != null)
 			ServerPlayNetworking.send(jogador, new RedeRinha.Estado(p.estado().toString()));
 		esperaAtual = acelerado || sempreAcelerado ? Math.min(p.espera(), RITMO_ACELERADO) : p.espera();
-		if (p.espera() == 0)
-			acelerado = false;
+		if (fila.isEmpty())
+			acelerado = false; // o clique vale até o fim da rodada
 	}
 
 	private boolean reproduzindo() {
@@ -391,9 +394,10 @@ final class Rinha {
 	private void animarPeloGrito() {
 		animar(true, Torcida.GRITO, t("arquibancada.motivo", gritos.poll()));
 		// só a barra subiu: a tela não chega a sair da vez do jogador, nem fecha o menu que ele abriu
-		if (fila.size() == 1)
+		if (fila.size() == 1) {
 			fila.peekFirst().estado().addProperty("reproduzindo", false);
-		else if (!fila.isEmpty())
+			fila.peekFirst().estado().addProperty("trocaObrigatoria", trocaObrigatoria);
+		} else if (!fila.isEmpty())
 			passoFinal();
 	}
 
@@ -420,7 +424,8 @@ final class Rinha {
 				trocaObrigatoria = false;
 				trocar(a.indice(), true);
 				continuarRodada(); // o fim da rodada continua de onde parou
-			}
+			} else
+				passoFinal(); // toda recusa responde: sem isso a tela esperaria para sempre
 			return;
 		}
 
@@ -447,8 +452,10 @@ final class Rinha {
 				return;
 			}
 			case "captura" -> {
-				if (desafio != null)
-					return; // galeto dos outros não se captura
+				if (desafio != null) {
+					passoFinal(); // galeto dos outros não se captura
+					return;
+				}
 				final String naoDa = capturaBloqueada();
 				if (naoDa != null) {
 					passo(naoDa, null);
@@ -511,6 +518,7 @@ final class Rinha {
 				}
 			}
 			default -> {
+				passoFinal();
 				return;
 			}
 		}
@@ -533,10 +541,11 @@ final class Rinha {
 	 */
 	private void continuarRodada() {
 		while (true) {
-			if (!adv.vivo() && !proximoAdv()) {
-				vitoria();
-				return;
-			}
+			while (!adv.vivo()) // quem entra já ferido pode cair ali mesmo, numa armadilha
+				if (!proximoAdv()) {
+					vitoria();
+					return;
+				}
 			if (!verificarDerrotaMinha())
 				return;
 			switch (fase++) {
@@ -761,6 +770,8 @@ final class Rinha {
 		for (Armadilha a : new ArrayList<>(lado))
 			if (!(obrigatoria && a.soTroca()))
 				disparar(lado, a, entra);
+		if (!entra.vivo())
+			chamaReencarnada(entra, lado == armadilhasMeuLado);
 	}
 
 	/** Quem ataca de um lado com armadilhas também cai nelas, depois de bater. */
@@ -2345,26 +2356,36 @@ final class Rinha {
 			venceu = fim == EventosRinha.Fim.VITORIA || fim == EventosRinha.Fim.CAPTURA;
 			return;
 		}
+		decidido = fim;
 		fila.addLast(new Passo(null, () -> encerrar(mensagem, fim), 0));
 	}
 
+	/** Como a Rinha acabou, se o último galeto já caiu e só faltam as mensagens (null = ainda não acabou). */
+	private EventosRinha.Fim decidido;
+
 	/**
 	 * Fecha a Rinha agora (também usado quando o jogador sai ou algo some do mundo: INTERROMPIDA) e solta o jogador. Com
-	 * vencedor, os dois galetos e a arena passam para a {@link CenaFinal}; nos outros fins tudo se desmonta na hora.
+	 * vencedor, os dois galetos e a arena passam para a {@link CenaFinal}; nos outros fins tudo se desmonta na hora. Quem
+	 * sai depois do último nocaute não perde (nem apaga) o que já estava decidido.
 	 */
-	void encerrar(String mensagem, EventosRinha.Fim comoAcabou) {
+	void encerrar(String mensagem, EventosRinha.Fim pedido) {
 		if (encerrada)
 			return;
 		encerrada = true;
+		final EventosRinha.Fim comoAcabou = pedido == EventosRinha.Fim.INTERROMPIDA && decidido != null ? decidido : pedido;
 		fila.clear();
 		final JsonObject fim = new JsonObject();
 		fim.addProperty("aberta", false);
 		fim.addProperty("fim", comoAcabou.name());
 		if (jogador.connection != null)
 			ServerPlayNetworking.send(jogador, new RedeRinha.Estado(fim.toString()));
-		if (mensagem != null)
-			jogador.displayClientMessage(Component.literal(mensagem).withStyle(
+		if (mensagem != null) {
+			final MutableComponent resumo = Component.literal(mensagem);
+			if (comoAcabou == EventosRinha.Fim.CAPTURA) // só o jogo de quem joga sabe qual é a tecla
+				resumo.append(" ").append(Textos.t("rinha.captura.tecla", Component.keybind("key.galetocraft.equipe")));
+			jogador.displayClientMessage(resumo.withStyle(
 					comoAcabou == EventosRinha.Fim.VITORIA || comoAcabou == EventosRinha.Fim.CAPTURA ? ChatFormatting.GOLD : ChatFormatting.GRAY), false);
+		}
 		aprendidosAssistindo.forEach(a -> jogador.displayClientMessage(Component.literal(a).withStyle(ChatFormatting.YELLOW), false));
 		restaurarPosicao(investindo);
 		GerenciadorRinhas.remover(jogador);

@@ -42,11 +42,14 @@ import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Portal;
+import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
@@ -362,6 +365,17 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		getNavigation().stop();
 	}
 
+	/** Estava no voo curto: desce agora até o chão (ou a água) embaixo dele. Parado no ar, a Rinha seria lá em cima. */
+	public void pousar() {
+		if (!isVoando())
+			return;
+		situacao(NORMAL);
+		setDeltaMovement(Vec3.ZERO);
+		final HitResult chao = level().clip(new ClipContext(position(), position().subtract(0, 24, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, this));
+		if (chao.getType() != HitResult.Type.MISS)
+			setPos(chao.getLocation());
+	}
+
 	/** Troca o indivíduo de um galeto do mato (o da estreia, o do reduto, o solto pelo jogador). */
 	public void definirIndividuo(Individuo ind) {
 		this.individuo = ind;
@@ -372,9 +386,30 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		return !papel().copia();
 	}
 
+	/** Só existe enquanto quem o criou cuida dele: não é salvo, não embarca e não muda de dimensão (viraria um segundo galeto). */
+	private boolean temporario() {
+		return papel().copia() || papel() == Papel.ESTREIA;
+	}
+
 	@Override
 	public boolean shouldBeSaved() {
-		return selvagem() && papel() != Papel.ESTREIA && super.shouldBeSaved();
+		return !temporario() && super.shouldBeSaved();
+	}
+
+	/** O Minecraft grava quem está num barco ou carrinho sem perguntar nada a {@link #shouldBeSaved}. */
+	@Override
+	public boolean saveAsPassenger(ValueOutput saida) {
+		return !temporario() && super.saveAsPassenger(saida);
+	}
+
+	/** Mudar de dimensão é criar outro igual do outro lado: quem não pode ser salvo some em vez disso, e o de verdade volta ao Bando. */
+	@Override
+	public Entity teleport(TeleportTransition para) {
+		if (!temporario() || para.newLevel() == level())
+			return super.teleport(para);
+		ejectPassengers();
+		discard();
+		return null;
 	}
 
 	@Override
@@ -725,10 +760,10 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		return morador() ? 1 : super.getMaxFallDistance();
 	}
 
-	/** Barco e carrinho não levam morador embora, nem portal, nem laço. */
+	/** Barco e carrinho só levam galeto do mato: as cópias ficam, e o morador também não passa por portal nem aceita laço. */
 	@Override
 	protected boolean canRide(Entity em) {
-		return !morador() && super.canRide(em);
+		return !temporario() && super.canRide(em);
 	}
 
 	@Override

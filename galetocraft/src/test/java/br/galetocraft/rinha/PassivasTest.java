@@ -52,6 +52,12 @@ class PassivasTest {
 		a.eu().hp = 1;
 		a.uso("G006");
 		assertTrue(a.eu().vivo());
+		// e da armadilha que o espera na entrada
+		final Cena e = new Cena("cocorrego+pirococo", "cocorak");
+		e.usa("G055");
+		e.meus.get(1).hp = 1;
+		e.rinha.acao(new RedeRinha.Acao("troca", 1, 0, 0, -1));
+		assertTrue(e.meus.get(1).renasceu);
 	}
 
 	@Test

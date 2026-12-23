@@ -124,17 +124,26 @@ public final class Encontros {
 			sortear(p);
 	}
 
-	/** A tempestade passou: o encontro único vai embora (nunca no meio de uma Rinha). */
+	/**
+	 * A tempestade passou, ou a espécie já tem dono: o encontro único vai embora. Nunca no meio de uma Rinha, e quem virou rival
+	 * espera a revanche ({@link br.galetocraft.rival.Rivais} cuida do prazo). Um que ficou num pedaço descarregado pode voltar
+	 * com outro já no mundo: dos repetidos fica um só.
+	 */
 	private static void despedidas(MinecraftServer servidor) {
-		if (servidor.overworld().isThundering())
-			return;
-		unicoNestaTempestade = false;
-		for (GaloEntity g : List.copyOf(UNICOS)) {
-			if (g.isRemoved() || g.emRinha())
-				continue;
+		final boolean tempestade = servidor.overworld().isThundering();
+		if (!tempestade)
+			unicoNestaTempestade = false;
+		final Set<EntityType<?>> vistos = new HashSet<>();
+		final List<GaloEntity> todos = UNICOS.stream().filter(g -> !g.isRemoved()).sorted(java.util.Comparator
+				.<GaloEntity>comparingInt(g -> g.emRinha() ? 0 : g.papel().rival() ? 1 : 2).thenComparingInt(g -> g.level().getNearestPlayer(g, 128) != null ? 0 : 1)).toList();
+		for (GaloEntity g : todos) {
 			final Especie esp = g.dadosEspecie();
+			final boolean sobra = !vistos.add(g.getType()) || esp != null && jaCapturado(servidor, esp.id());
+			if (g.emRinha() || !sobra && (tempestade || g.papel().rival()))
+				continue;
 			g.discard();
-			avisar(servidor, Textos.t("encontro.partiu", esp == null ? g.getName() : esp.nome()), ChatFormatting.GRAY);
+			if (!sobra)
+				avisar(servidor, Textos.t("encontro.partiu", esp == null ? g.getName() : esp.nome()), ChatFormatting.GRAY);
 		}
 	}
 
@@ -143,8 +152,8 @@ public final class Encontros {
 			return;
 		final ServerLevel mundo = (ServerLevel) p.level();
 		final UUID ativo = ATIVO.get(p.getUUID());
-		if (ativo != null && mundo.getEntity(ativo) instanceof GaloEntity g && g.isAlive())
-			return;
+		if (ativo != null && mundo.getEntity(ativo) instanceof GaloEntity g && g.isAlive() && !g.papel().rival())
+			return; // o que virou rival já é outra história: não segura os próximos
 		ATIVO.remove(p.getUUID());
 		for (Regra r : REGRAS)
 			if (vale(r, p) && p.getRandom().nextDouble() < r.chance() && Visitas.abrirVaga(p) && gerar(p, r) != null)
@@ -163,7 +172,8 @@ public final class Encontros {
 			case "limpo" -> !mundo.isRaining();
 			default -> true;
 		};
-		if (!clima || r.unico() && (unicoNestaTempestade || jaCapturado(mundo.getServer(), r.habitat().id())))
+		if (!clima || r.unico() && (unicoNestaTempestade || jaCapturado(mundo.getServer(), r.habitat().id())
+				|| UNICOS.stream().anyMatch(g -> g.getType() == r.tipo() && g.isAlive())))
 			return false;
 		return r.exigeElementos() <= 0 || elementosDoBando(p) >= r.exigeElementos();
 	}

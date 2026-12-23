@@ -8,6 +8,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
+import br.galetocraft.client.GaletocraftClient;
 import br.galetocraft.dados.Aprendizado;
 import br.galetocraft.dados.Atributo;
 import br.galetocraft.dados.DadosGaletocraft;
@@ -38,7 +39,7 @@ final class RinhaDetalhes {
 			dica("rinha/garras", "atacar", Textos.s("botao.rinha")),
 			dica(new ItemStack(Items.WHEAT), "folego", Aprendizado.get().quemAprende("concentracao").get(0).item().nome(lingua), Regras.ENERGIA_CONCENTRACAO),
 			dica(new ItemStack(Items.CLOCK), "duracao"),
-			dica(new ItemStack(Items.BLAZE_POWDER), "elementos"),
+			dica(new ItemStack(Items.BLAZE_POWDER), "elementos", GaletocraftClient.TECLA_GALETARIO.getTranslatedKeyMessage().getString()),
 			dica(new ItemStack(Items.SPIDER_EYE), "estados"),
 			dica(new ItemStack(Items.TRIPWIRE_HOOK), "armadilha"),
 			dica(new ItemStack(Items.GOAT_HORN), "torcida"),

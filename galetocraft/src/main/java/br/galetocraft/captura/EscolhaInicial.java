@@ -14,6 +14,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -77,10 +78,15 @@ public final class EscolhaInicial {
 		ServerPlayNetworking.registerGlobalReceiver(Escolher.TIPO, (p, ctx) -> escolher(ctx.player(), p.especie()));
 	}
 
-	/** Pede ao cliente para abrir a escolha, se o jogador ainda não escolheu e não tem galetos. */
+	/** Na entrada: abre a escolha para quem ainda não tem galeto nenhum. Quem já capturou um escolhe quando quiser, na tela do bando. */
+	static void oferecerNaEntrada(ServerPlayer jogador) {
+		if (EquipeTreinador.de(jogador).total() == 0)
+			oferecer(jogador);
+	}
+
+	/** Pede ao cliente para abrir a escolha, se o jogador ainda não escolheu (a vez dele não se perde). */
 	public static void oferecer(ServerPlayer jogador) {
-		final EquipeTreinador eq = EquipeTreinador.de(jogador);
-		if (!eq.escolheuInicial() && eq.total() == 0 && ServerPlayNetworking.canSend(jogador, Abrir.TIPO))
+		if (!EquipeTreinador.de(jogador).escolheuInicial() && ServerPlayNetworking.canSend(jogador, Abrir.TIPO))
 			ServerPlayNetworking.send(jogador, new Abrir());
 	}
 
@@ -92,11 +98,15 @@ public final class EscolhaInicial {
 		if (esp == null || esp.numero() < PRIMEIRO || esp.numero() > ULTIMO || !disponivel(esp))
 			return;
 		final Individuo ind = Individuo.novo(esp, jogador.getRandom(), NIVEL_INICIAL);
-		EquipeTreinador.gravar(jogador, eq.comInicial(new EquipeTreinador.Guardado(UUID.randomUUID(), esp.id(), ind, Memoria.deHoje(jogador))));
+		final EquipeTreinador depois = eq.comInicial(new EquipeTreinador.Guardado(UUID.randomUUID(), esp.id(), ind, Memoria.deHoje(jogador)));
+		EquipeTreinador.gravar(jogador, depois);
 		Descobertas.capturar(jogador, esp, ind);
-		br.galetocraft.estreia.Estreia.comecar(jogador);
+		final boolean noBando = depois.equipe().size() > eq.equipe().size();
+		if (noBando)
+			br.galetocraft.estreia.Estreia.comecar(jogador);
 		jogador.level().playSound(null, jogador.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.8f, 1.3f);
-		jogador.displayClientMessage(Textos.t("inicial.chegou", esp.nome(), ind.sexo().simbolo).withStyle(ChatFormatting.GOLD)
-				.append(" ").append(Textos.t("inicial.teclas").withStyle(ChatFormatting.YELLOW)), false);
+		jogador.displayClientMessage(Textos.t(noBando ? "inicial.chegou" : "inicial.no_plantel", esp.nome(), ind.sexo().simbolo).withStyle(ChatFormatting.GOLD)
+				.append(" ").append(Textos.t("inicial.teclas", Component.keybind("key.galetocraft.equipe"), Component.keybind("key.galetocraft.lancar"))
+						.withStyle(ChatFormatting.YELLOW)), false);
 	}
 }

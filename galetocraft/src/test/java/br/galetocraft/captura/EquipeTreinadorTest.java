@@ -88,6 +88,19 @@ class EquipeTreinadorTest {
 	}
 
 	@Test
+	void quemCapturouAntesDeEscolherOInicialAindaEscolhe() {
+		EquipeTreinador eq = new EquipeTreinador(List.of(), List.of(), true, false).comCapturado(galeto("taturico", 9));
+		final EquipeTreinador depois = eq.comInicial(galeto("pirococo", 1));
+		assertEquals(List.of("pirococo", "taturico"), depois.equipe().stream().map(EquipeTreinador.Guardado::especie).toList(), "o inicial entra na frente");
+		assertTrue(depois.escolheuInicial());
+		while (eq.equipe().size() < EquipeTreinador.VAGAS_EQUIPE)
+			eq = eq.comCapturado(galeto("vagalo", 4));
+		final EquipeTreinador cheio = eq.comInicial(galeto("pirococo", 1));
+		assertEquals(eq.equipe(), cheio.equipe(), "com o bando cheio ninguém sai do lugar");
+		assertTrue(cheio.reservas().get(0).memoria().inicial());
+	}
+
+	@Test
 	void copiaDoIndividuoEIndependente() {
 		final Individuo a = Individuo.novo(DadosGaletocraft.get().especie("pirococo"), RND, 20);
 		a.escolherGolpes(List.of("x", "y"));

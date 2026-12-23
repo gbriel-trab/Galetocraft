@@ -1,5 +1,6 @@
 package br.galetocraft.lacos;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -11,6 +12,7 @@ import br.galetocraft.captura.Apelidos;
 import br.galetocraft.captura.Descobertas;
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
+import br.galetocraft.captura.SincroniaEquipe;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.entidade.Vozes;
@@ -170,6 +172,8 @@ public final class Troca {
 	private static final class Lado {
 		private final ServerPlayer quem;
 		private UUID oferta;
+		/** O galeto oferecido, como o outro o está vendo. */
+		private byte[] mostrado;
 		/** Tick em que se agachou pela última vez (−1 = está de pé). */
 		private int agachou = -1;
 
@@ -280,6 +284,8 @@ public final class Troca {
 	private static void novaOferta(Conversa c) {
 		c.mudou = c.um.quem.level().getServer().getTickCount();
 		c.um.agachou = c.outro.agachou = -1;
+		for (Lado l : List.of(c.um, c.outro))
+			l.mostrado = oferta(l).map(SincroniaEquipe::forma).orElse(null);
 		mandar(c, c.um, false, Fase.ESCOLHENDO);
 		mandar(c, c.outro, false, Fase.ESCOLHENDO);
 	}
@@ -339,7 +345,8 @@ public final class Troca {
 			acabar(c, Textos.t("troca.desfeita"));
 			return;
 		}
-		// o galeto oferecido saiu da equipe, virou favorito ou ficou sozinho no Bando: a oferta cai
+		// o galeto oferecido saiu da equipe, virou favorito ou ficou sozinho no Bando: a oferta cai. Se o dono mexeu nele (golpes,
+		// uma espiga com o compadre), o outro vê como ele ficou e ganha tempo novo para ler
 		boolean caiu = false;
 		for (Lado l : List.of(c.um, c.outro)) {
 			final EquipeTreinador eq = EquipeTreinador.de(l.quem);
@@ -347,7 +354,8 @@ public final class Troca {
 			if (l.oferta != null && (g == null || trava(eq, g) != Trava.NENHUMA)) {
 				l.oferta = null;
 				caiu = true;
-			}
+			} else if (g != null && !Arrays.equals(l.mostrado, SincroniaEquipe.forma(g)))
+				caiu = true;
 			if (!l.quem.isShiftKeyDown())
 				l.agachou = -1;
 			else if (l.agachou < 0)

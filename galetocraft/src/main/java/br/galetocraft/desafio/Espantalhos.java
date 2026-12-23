@@ -8,6 +8,7 @@ import br.galetocraft.GaletocraftMod;
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.captura.Memoria;
+import br.galetocraft.mundo.Dia;
 import br.galetocraft.registro.ModBlocos;
 import br.galetocraft.rinha.Desafio;
 import br.galetocraft.rinha.EventosRinha.Fim;
@@ -117,7 +118,7 @@ public final class Espantalhos {
 
 	private static void mandar(ServerPlayer jogador, BlockPos onde, EspantalhoMemoria e, boolean novos, boolean guardou) {
 		final boolean meu = e.de(jogador.getUUID());
-		final long hoje = jogador.level().getDayCount();
+		final long hoje = Dia.hoje(jogador.level());
 		ServerPlayNetworking.send(jogador, new Abrir(onde, guardou, e.nome(), meu, !meu && e.fregues(jogador.getUUID()).vale(hoje), meu && novos, hoje,
 				e.trio().stream().map(Ficha::de).toList(), meu ? e.bilhetes() : List.of()));
 	}
@@ -150,7 +151,7 @@ public final class Espantalhos {
 		final Vec3 lugar = Roda.abrir(jogador, onde);
 		if (lugar == null)
 			return false;
-		final boolean meu = e.de(jogador.getUUID()), vale = !meu && e.fregues(jogador.getUUID()).vale(jogador.level().getDayCount());
+		final boolean meu = e.de(jogador.getUUID()), vale = !meu && e.fregues(jogador.getUUID()).vale(Dia.hoje(jogador.level()));
 		final String titulo = Textos.em(jogador, meu ? "espantalho.titulo.meu" : "espantalho.titulo", e.nome());
 		final Desafio d = new Desafio(Desafio.Tipo.ESPANTALHO, titulo, meu ? Textos.em(jogador, "espantalho.curto") : e.nome(), e.trio())
 				.falando(Textos.em(jogador, meu ? "espantalho.abertura.meu" : vale ? "espantalho.abertura.vale" : "espantalho.abertura", e.nome()))
@@ -168,7 +169,7 @@ public final class Espantalhos {
 	private static void acabou(Resultado r, BlockPos onde) {
 		final ServerPlayer p = r.jogador();
 		if (r.fim() != Fim.INTERROMPIDA && p.level().isLoaded(onde) && p.level().getBlockEntity(onde) instanceof EspantalhoMemoria e && !e.de(p.getUUID()))
-			e.anotar(p.getUUID(), p.getGameProfile().name(), p.level().getDayCount(), r.venceu());
+			e.anotar(p.getUUID(), p.getGameProfile().name(), Dia.hoje(p.level()), r.venceu());
 	}
 
 	/** Só para o teste automático: passa o espantalho para outro dono (quem não está no jogo). */
@@ -181,7 +182,7 @@ public final class Espantalhos {
 	public static void testeVisitas(ServerPlayer p, BlockPos onde) {
 		if (!(p.level().getBlockEntity(onde) instanceof EspantalhoMemoria e))
 			return;
-		final long hoje = p.level().getDayCount();
+		final long hoje = Dia.hoje(p.level());
 		final String[] gente = { "Zeca", "Bia", "Bia_do_Terreiro9", "Tonho", "MariaBonita" };
 		for (int dia = 6; dia >= 0; dia--)
 			for (int i = 0; i < gente.length; i++)

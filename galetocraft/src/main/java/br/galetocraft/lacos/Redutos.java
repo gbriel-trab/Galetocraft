@@ -13,6 +13,7 @@ import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.entidade.Papel;
 import br.galetocraft.lacos.LugaresDoMato.Reduto;
 import br.galetocraft.lacos.LugaresDoMato.Solto;
+import br.galetocraft.mundo.Dia;
 import br.galetocraft.spawn.Visitas;
 import br.galetocraft.texto.Textos;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -123,7 +124,7 @@ public final class Redutos {
 	/** Se um lugar está pronto e cabe, vira reduto; se não cabe, o jogador escolhe qual desfaz. */
 	private static void guardarEAvisar(ServerPlayer p, LugaresDoMato antes, LugaresDoMato anotado) {
 		final Reduto pronto = anotado.pronto();
-		final LugaresDoMato depois = anotado.comReduto(((ServerLevel) p.level()).getDayCount());
+		final LugaresDoMato depois = anotado.comReduto(Dia.hoje((ServerLevel) p.level()));
 		if (depois.equals(antes))
 			return;
 		guardar(p.level().getServer(), p.getUUID(), depois);
@@ -146,7 +147,7 @@ public final class Redutos {
 	static void visitar(ServerPlayer p) {
 		final ServerLevel mundo = (ServerLevel) p.level();
 		final String aqui = dimensao(mundo);
-		final long hoje = mundo.getDayCount();
+		final long hoje = Dia.hoje(mundo);
 		if (!Visitas.recebe(p))
 			return;
 		for (Map.Entry<UUID, LugaresDoMato> dono : todos(mundo.getServer()).entrySet())
@@ -166,7 +167,7 @@ public final class Redutos {
 	public static void tick(GaloEntity g, ServerLevel mundo) {
 		if (g.papel() != Papel.REDUTO || g.tickCount % 40 != 0 || g.emRinha())
 			return;
-		final String hoje = DIA + mundo.getDayCount();
+		final String hoje = DIA + Dia.hoje(mundo);
 		if (g.getTags().contains(hoje))
 			return;
 		if (g.getTags().stream().noneMatch(t -> t.startsWith(DIA))) {

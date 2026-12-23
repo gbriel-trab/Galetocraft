@@ -16,7 +16,9 @@ import br.galetocraft.dados.Aprendizado;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Elemento;
 import br.galetocraft.dados.Especie;
+import br.galetocraft.desafio.Roda;
 import br.galetocraft.meta.Caderneta;
+import br.galetocraft.mundo.Dia;
 import br.galetocraft.registro.ModSons;
 import br.galetocraft.rinha.Desafio;
 import br.galetocraft.rinha.EventosRinha;
@@ -323,10 +325,10 @@ public final class Cadeiras {
 				elemento(mundo, dados).name(), jaValeu(p, m.slug())));
 	}
 
-	/** Já venceu este Mestre na cadeira esta noite? */
+	/** Já venceu este Mestre na cadeira esta noite? Pela conta de {@link Dia}: com o relógio parado, a revanche ficaria gasta para sempre. */
 	static boolean jaValeu(ServerPlayer p, String slug) {
 		final Long quando = p.getAttachedOrElse(REVANCHES, Map.of()).get(slug);
-		return quando != null && quando == qualNoite(p.level());
+		return quando != null && quando == Dia.hoje(p.level());
 	}
 
 	/** O pedido de revanche. O cliente pode mentir: tudo é conferido de novo aqui. */
@@ -344,8 +346,8 @@ public final class Cadeiras {
 		final Elemento elemento = elemento(mundo, dados);
 		if (mote == null && !l.mote().isEmpty() || !podem(p, l.galetos(), mote, elemento))
 			return;
-		final Vec3 lado = praOnde(mundo, p, m);
-		if (lado == null) {
+		final Vec3 lugar = Roda.lugar(p, p.position().add(rua(mundo, m)), true);
+		if (lugar == null) {
 			p.displayClientMessage(Textos.t("cadeira.sem_espaco").withStyle(ChatFormatting.GRAY), true);
 			return;
 		}
@@ -359,7 +361,7 @@ public final class Cadeiras {
 				.falando(mote == null ? new String[] { Textos.em(lingua, "cadeira.rinha.sem_mote", nome) }
 						: new String[] { mote.verso(lingua, 1) + " " + mote.verso(lingua, 2), mote.regra(lingua, elemento) })
 				.nofim(Textos.em(lingua, "cadeira.rinha.perdeu", nome), Textos.em(lingua, "cadeira.rinha.deixou", nome))
-				.com(m).em(p.position().add(lado))
+				.com(m).em(lugar)
 				.aoTerminar(r -> acabou(r, m, slug));
 		if (jaValeu(p, slug))
 			d.semXp().semTempera();
@@ -383,37 +385,11 @@ public final class Cadeiras {
 		return true;
 	}
 
-	/**
-	 * Para que lado a Rinha se abre, a partir do jogador. A cadeira costuma ficar de costas para a casa: a arena vai para a rua,
-	 * para onde a cadeira olha, ou para o lado mais plano. Os galetos nascem no topo do terreno; onde a altura muda muito (a
-	 * casa, um muro) não serve. Null = não há lugar.
-	 */
-	private static Vec3 praOnde(ServerLevel mundo, ServerPlayer p, MestreEntity m) {
-		final double rua = mundo.getBlockState(m.cadeira()).getBlock() instanceof CadeiraBlock
-				? Math.toRadians(mundo.getBlockState(m.cadeira()).getValue(CadeiraBlock.FACING).toYRot()) : 0;
-		Vec3 melhor = null;
-		double nota = 1000;
-		for (int graus : new int[] { 0, 30, -30, 60, -60, 90, -90, 125, -125, 160, -160 }) {
-			final double a = rua + Math.toRadians(graus);
-			final Vec3 d = new Vec3(-Math.sin(a), 0, Math.cos(a)), lado = new Vec3(-d.z, 0, d.x);
-			double torto = Math.abs(graus) / 30.0;
-			boolean serve = true;
-			// os dois galetos, o lugar do Mestre atrás do dele e a volta da roda
-			for (double[] v : new double[][] { { 2.4, -3.2 }, { 5.4, -3.6 }, { 7.8, -4 }, { 0.8, -3 }, { 3.9, -6.2 }, { 3.9, -0.8 }, { 6.6, -1.6 }, { 6.6, -5.6 }, { 1.4, -5.4 } }) {
-				final double desnivel = Math.abs(topo(mundo, p.position().add(d.scale(v[0])).add(lado.scale(v[1]))) - p.getY());
-				torto += desnivel * 3;
-				serve &= v[0] < 2 || desnivel <= 2.5;
-			}
-			if (serve && torto < nota) {
-				nota = torto;
-				melhor = d.scale(6);
-			}
-		}
-		return melhor;
-	}
-
-	private static int topo(ServerLevel mundo, Vec3 v) {
-		return mundo.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(v.x), Mth.floor(v.z));
+	/** Para onde a cadeira olha: ela costuma ficar de costas para a casa, e a roda se abre na rua. */
+	private static Vec3 rua(ServerLevel mundo, MestreEntity m) {
+		final BlockState cadeira = mundo.getBlockState(m.cadeira());
+		final Direction rumo = cadeira.getBlock() instanceof CadeiraBlock ? cadeira.getValue(CadeiraBlock.FACING) : Direction.SOUTH;
+		return new Vec3(rumo.getStepX(), 0, rumo.getStepZ());
 	}
 
 	/** Chamado com o jogador já solto; o Mestre volta sozinho para a cadeira quando a arena sai da frente. */
@@ -421,7 +397,7 @@ public final class Cadeiras {
 		final ServerPlayer p = r.jogador();
 		if (r.venceu()) {
 			final Map<String, Long> l = new HashMap<>(p.getAttachedOrElse(REVANCHES, Map.of()));
-			l.put(slug, qualNoite(p.level()));
+			l.put(slug, Dia.hoje(p.level()));
 			p.setAttached(REVANCHES, Map.copyOf(l));
 			Caderneta.marcar(p, Caderneta.Meta.CADEIRA);
 			naRevanche = true;

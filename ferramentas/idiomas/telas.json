@@ -47,7 +47,8 @@
   "inicial.em_breve": ["Em breve", "Coming soon"],
   "inicial.em_breve.dica": ["Em breve: o modelo dele ainda está sendo feito.", "Coming soon: its model is still being made."],
   "inicial.chegou": ["%s %s entrou no seu bando!", "%s %s joined your Flock!"],
-  "inicial.teclas": ["Aperte G para vê-lo e R para lançá-lo numa Rinha.", "Press G to see it and R to throw it into a Rinha."],
+  "inicial.no_plantel": ["%s %s foi para o Plantel: o seu Bando está cheio!", "%s %s went to the Coop: your Flock is full!"],
+  "inicial.teclas": ["Aperte %1$s para vê-lo e %2$s para lançá-lo numa Rinha.", "Press %1$s to see it and %2$s to throw it into a Rinha."],
 
   "galolpeteca.titulo": ["Galolpeteca", "Galolpeteca"],
   "galolpeteca.vistos": ["%s/%s vistos", "%s/%s seen"],
@@ -142,7 +143,7 @@
   "dica.duracao.texto": ["\"2 próximos ataques\" conta quando ele ataca. \"2 próximos golpes recebidos\" conta quando ele apanha. \"2 rodadas\" conta no fim de cada rodada, a partir da próxima.", "\"Next 2 attacks\" counts when it attacks. \"Next 2 moves that hit\" counts when it gets hit. \"2 rounds\" counts at the end of each round, starting with the next one."],
   "dica.elementos": ["Elementos", "Elements"],
   "dica.elementos.frase": ["Vantagem dobra o dano", "Advantage doubles damage"],
-  "dica.elementos.texto": ["Cada elemento vence dois e teme dois (roda no Galetário, tecla H). Vantagem: dano ×2. Desvantagem: metade. Em desvantagem, troque.", "Each element beats two and fears two (see the wheel in the Galetário, key H). Advantage: ×2 damage. Disadvantage: half. At a disadvantage, switch."],
+  "dica.elementos.texto": ["Cada elemento vence dois e teme dois (roda no Galetário, tecla %s). Vantagem: dano ×2. Desvantagem: metade. Em desvantagem, troque.", "Each element beats two and fears two (see the wheel in the Galetário, key %s). Advantage: ×2 damage. Disadvantage: half. At a disadvantage, switch."],
   "dica.estados": ["Estados", "Bad status"],
   "dica.estados.frase": ["Um de cada vez", "One at a time"],
   "dica.estados.texto": ["Chamusca: −10%% do Vigor por rodada e −25%% de dano. Veneno: 10%%, 20%%, 30%%. Afogamento: perde fôlego. Tontura: 25%% de errar. Choque: 25%% de perder a vez.", "Scorch: −10%% Vigor per round and −25%% damage. Poison: 10%%, 20%%, 30%%. Drowning: loses breath. Dizziness: 25%% chance for its move to fail. Shock: 25%% chance to lose its turn."],

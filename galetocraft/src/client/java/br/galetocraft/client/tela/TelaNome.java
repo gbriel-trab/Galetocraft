@@ -171,7 +171,8 @@ public class TelaNome extends TelaBase {
 		final int x = x0(), y = y0(), tx = textoX(), tl = textoL();
 		Terreiro.tabua(g, x, y, LARGURA, ALTURA, false);
 		final Especie esp = DadosGaletocraft.get().especie(galeto.especie());
-		final String quem = (esp == null ? galeto.especie() : esp.nome()) + " " + galeto.individuo().sexo().simbolo + " Nv " + galeto.individuo().nivel();
+		final String quem = (esp == null ? galeto.especie() : esp.nome()) + " " + galeto.individuo().sexo().simbolo + " "
+				+ Textos.s("bando.nivel", galeto.individuo().nivel());
 		Terreiro.flamula(g, font, x + MARGEM, y - 7, font.width(quem) + 10, 12, Terreiro.PANO_VERDE, quem);
 		final String esc = Textos.s("nome.esc");
 		g.drawString(font, esc, x + LARGURA - 4 - font.width(esc), y - 11, Terreiro.SUAVE, true);

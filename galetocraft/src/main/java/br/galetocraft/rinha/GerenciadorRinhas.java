@@ -73,7 +73,13 @@ public final class GerenciadorRinhas {
 				r.encerrar(null, EventosRinha.Fim.INTERROMPIDA);
 			encerrarCenas(c -> c.de(h.getPlayer()));
 		});
-		ServerLifecycleEvents.SERVER_STOPPING.register(s -> encerrarCenas(c -> true));
+		ServerLifecycleEvents.SERVER_STOPPING.register(s -> {
+			// o último galeto já caiu: o prêmio sai antes de o mundo ser gravado
+			for (Rinha r : List.copyOf(RINHAS.values()))
+				if (r.finalizando())
+					r.encerrar(null, EventosRinha.Fim.INTERROMPIDA);
+			encerrarCenas(c -> true);
+		});
 		// peças da arena e galinhas da Torcida que sobraram de uma Rinha interrompida (servidor fechado no meio) vão
 		// embora. Nunca na hora do carregamento: no servidor, execute() roda na mesma hora e apagar uma entidade no meio
 		// do carregamento mexe na lista que o mundo está percorrendo (derrubou o servidor em 07/12). Vão para uma fila
@@ -161,8 +167,26 @@ public final class GerenciadorRinhas {
 			r.encerrar(r.t("rinha.fim.interrompida"), EventosRinha.Fim.INTERROMPIDA);
 			return;
 		}
-		if (r.jogador.level() == r.mundo && r.jogador.position().distanceToSqr(r.posJogador) > 0.04)
-			r.jogador.teleportTo(r.posJogador.x, r.posJogador.y, r.posJogador.z);
+		if (r.jogador.level() == r.mundo)
+			segurar(r);
+	}
+
+	/**
+	 * O treinador fica parado onde está. Quem lançou o galeto no meio de um pulo termina de cair primeiro, e quem está num
+	 * barco ou carrinho fica com ele. A queda não se acumula: parado no ar, ele chegaria ao fim da Rinha com metros de queda.
+	 */
+	private static void segurar(Rinha r) {
+		final ServerPlayer p = r.jogador;
+		p.resetFallDistance();
+		if (p.isPassenger() || !r.pousou) {
+			if (p.getVehicle() != null)
+				p.getVehicle().setDeltaMovement(Vec3.ZERO);
+			else if (p.isFallFlying())
+				p.stopFallFlying();
+			r.posJogador = p.position();
+			r.pousou = p.onGround() || p.isInLiquid() || p.onClimbable() || p.getAbilities().flying;
+		} else if (p.position().distanceToSqr(r.posJogador) > 0.04)
+			p.teleportTo(r.posJogador.x, r.posJogador.y, r.posJogador.z);
 	}
 
 	static void lancar(ServerPlayer jogador) {
@@ -219,6 +243,7 @@ public final class GerenciadorRinhas {
 		final List<Combatente> meus = combatentes(equipe.equipe(), 0);
 		if (meus.isEmpty())
 			return false;
+		alvo.pousar();
 		final Combatente adv = new Combatente(espAlvo, alvo.individuo(), null).comApelido(Rivais.apelidoDe(alvo));
 		if (alvo.papel() == Papel.ESTREIA)
 			adv.hp = (int) Math.ceil(adv.hpMax * Elenco.get().vigor()); // veio de longe

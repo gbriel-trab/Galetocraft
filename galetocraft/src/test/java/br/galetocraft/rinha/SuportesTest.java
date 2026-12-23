@@ -692,6 +692,37 @@ class SuportesTest {
 		assertEquals("Envenenamento", c.ele().estado);
 	}
 
+	/** O último do Mestre cai na armadilha ao entrar: a Rinha acaba ali, com vitória. */
+	@Test
+	void oUltimoQueCaiNaEntradaDaAVitoria() {
+		final Cena c = new Cena("cocorak", "cocorrego+taturico");
+		c.uso("G055");
+		c.deles.forEach(x -> x.hp = 1);
+		c.rinha.acao(new RedeRinha.Acao("golpe", ataque(c.eu()), 0, 0, -1));
+		assertEquals(Boolean.TRUE, c.rinha.venceu);
+	}
+
+	/** Escolher quem já caiu, ou uma vaga que não existe, não tira a vez de ninguém: a pergunta continua de pé. */
+	@Test
+	void trocaObrigatoriaComEscolhaErradaPerguntaDeNovo() {
+		final Cena c = new Cena("cocorrego+taturico", "cocorak");
+		c.eu().hp = 1;
+		c.rinha.escolhaAdv = r -> Cena.golpe("garra_afiada");
+		c.rinha.acao(new RedeRinha.Acao("golpe", ataque(c.eu()), 0, 0, -1));
+		assertTrue(c.rinha.trocaObrigatoria());
+		for (int errado : new int[] { 0, 4, -1 }) {
+			c.rinha.acao(new RedeRinha.Acao("troca", errado, 0, 0, -1));
+			assertTrue(c.rinha.trocaObrigatoria(), "escolha " + errado);
+		}
+		c.rinha.acao(new RedeRinha.Acao("troca", 1, 0, 0, -1));
+		assertFalse(c.rinha.trocaObrigatoria());
+		assertEquals("taturico", c.eu().id());
+	}
+
+	private static int ataque(Combatente c) {
+		return c.golpes.indexOf(c.golpes.stream().filter(g -> Rinha.ofensivo(g) && c.podeUsar(g)).findFirst().orElseThrow());
+	}
+
 	@Test
 	void giroDeEsporasVarreAsArmadilhas() {
 		final Cena c = new Cena("taturico", "cocorrego");

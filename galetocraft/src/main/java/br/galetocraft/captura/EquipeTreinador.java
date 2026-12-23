@@ -153,10 +153,18 @@ public record EquipeTreinador(List<Guardado> equipe, List<Guardado> reservas, bo
 		return new EquipeTreinador(equipe, reservas, true, escolheuInicial);
 	}
 
-	/** Nova equipe com o galeto inicial escolhido (só uma vez por jogador). */
+	/**
+	 * Nova equipe com o galeto inicial escolhido (só uma vez por jogador). Ele entra na frente do bando, à frente de quem foi
+	 * capturado antes da escolha; com o bando cheio, vai para o plantel.
+	 */
 	public EquipeTreinador comInicial(Guardado inicial) {
-		final EquipeTreinador e = comCapturado(inicial.comMemoria(inicial.memoria().comInicial()));
-		return new EquipeTreinador(e.equipe(), e.reservas(), recebeuPena, true);
+		final Guardado novo = inicial.comMemoria(inicial.memoria().comInicial());
+		final List<Guardado> e = new ArrayList<>(equipe), r = new ArrayList<>(reservas);
+		if (e.size() < VAGAS_EQUIPE)
+			e.add(0, novo);
+		else
+			r.add(novo);
+		return new EquipeTreinador(List.copyOf(e), List.copyOf(r), recebeuPena, true);
 	}
 
 	// ---- organizar bando e plantel (tela do Plantel) ----

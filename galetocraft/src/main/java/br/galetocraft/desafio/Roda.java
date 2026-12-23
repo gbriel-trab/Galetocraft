@@ -11,12 +11,16 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Onde cabe a roda da Rinha de um bloco. A escada e o espantalho costumam ficar encostados na casa: a roda abre para o lado livre
- * mais perto do bloco, em vez de subir no telhado.
+ * Onde cabe a roda de uma Rinha marcada. Os galetos nascem no topo do terreno: perto de casa eles iriam parar no telhado, e na
+ * mata, no alto de um tronco. A roda abre para o lado livre mais perto do adversário (a escada, o espantalho, o Mestre...).
  */
-final class Roda {
+public final class Roda {
 	/** Onde ficam os dois galetos, para a frente e para a direita do jogador, como em {@link GerenciadorRinhas#iniciar}. */
 	private static final double[][] GALETOS = { { 2.4, -3.2 }, { 5.4, -3.6 } };
+	/** Onde fica a pessoa que comanda o outro lado, atrás do galeto dela. */
+	private static final double[] PESSOA = { 7.8, -4 };
+	/** Desnível em que a luta ainda se vê bem, e o máximo que a arena aceita (ArenaTerreiro.chao). */
+	private static final double BOM = 1.1, MAXIMO = 2.2;
 	/** O meio da roda e até onde ela precisa de chão limpo (o feno, em volta, se ajeita sozinho). */
 	private static final double FRENTE = 3.9, LADO = -3.4, RAIO = 4.5;
 	/** Mais perto que isto de outra Rinha, as duas arenas se atropelam. */
@@ -31,7 +35,7 @@ final class Roda {
 				avisar(jogador, Textos.t("desafio.outra_rinha", outro.getName()));
 				return null;
 			}
-		final Vec3 lugar = lugar(jogador, bloco);
+		final Vec3 lugar = lugar(jogador, Vec3.atBottomCenterOf(bloco), false);
 		if (lugar == null)
 			avisar(jogador, Textos.t("desafio.sem_espaco"));
 		return lugar;
@@ -41,16 +45,21 @@ final class Roda {
 		jogador.displayClientMessage(texto.copy().withStyle(ChatFormatting.GOLD), true);
 	}
 
-	/** Do bloco para os lados, a primeira direção em que a roda fica no chão e sem parede no meio. Null se não há nenhuma. */
-	static Vec3 lugar(ServerPlayer jogador, BlockPos bloco) {
-		final Vec3 pe = jogador.position(), ate = Vec3.atBottomCenterOf(bloco).subtract(pe).multiply(1, 0, 1);
+	/**
+	 * Do adversário para os lados, a direção em que a roda melhor fica no chão e sem parede no meio, para passar a
+	 * {@link br.galetocraft.rinha.Desafio#em}. Null se não há nenhuma.
+	 *
+	 * @param comPessoa alguém comanda o outro lado e precisa de lugar para ficar em pé
+	 */
+	public static Vec3 lugar(ServerPlayer jogador, Vec3 adversario, boolean comPessoa) {
+		final Vec3 pe = jogador.position(), ate = adversario.subtract(pe).multiply(1, 0, 1);
 		final double reto = ate.lengthSqr() < 0.01 ? Math.toRadians(jogador.getYRot() + 90) : Math.atan2(ate.z, ate.x);
 		Vec3 melhor = null;
 		double nota = Double.MAX_VALUE;
 		for (int passo = 0; passo <= 24; passo++) {
 			final double giro = Math.toRadians((passo % 2 == 0 ? -1 : 1) * ((passo + 1) / 2) * 15);
 			final Vec3 rumo = new Vec3(Math.cos(reto + giro), 0, Math.sin(reto + giro));
-			final int tropecos = tropecos(jogador, pe, rumo);
+			final int tropecos = tropecos(jogador, pe, rumo, comPessoa);
 			if (tropecos < 0)
 				continue;
 			final double n = tropecos + Math.abs(giro) * 0.8;
@@ -62,15 +71,21 @@ final class Roda {
 		return melhor;
 	}
 
-	/** Quantas colunas da roda não estão na altura do pé do jogador; −1 se um galeto não teria onde pisar. */
-	private static int tropecos(ServerPlayer jogador, Vec3 pe, Vec3 rumo) {
+	/** Quantas colunas da roda não estão na altura do pé do jogador (ladeira vale por muitas); −1 se alguém não teria onde pisar. */
+	private static int tropecos(ServerPlayer jogador, Vec3 pe, Vec3 rumo, boolean comPessoa) {
 		final Vec3 lado = new Vec3(-rumo.z, 0, rumo.x);
-		for (double[] g : GALETOS)
-			for (double t = 0.25; t <= 1; t += 0.25) // o galeto e o caminho dos olhos até ele
-				if (Math.abs(degrau(jogador, pe.add(rumo.scale(g[0] * t)).add(lado.scale(g[1] * t)))) > 1.1)
-					return -1;
-		final Vec3 meio = pe.add(rumo.scale(FRENTE)).add(lado.scale(LADO));
 		int n = 0;
+		if (comPessoa && Math.abs(degrau(jogador, pe.add(rumo.scale(PESSOA[0])).add(lado.scale(PESSOA[1])))) > MAXIMO)
+			return -1;
+		for (double[] g : GALETOS)
+			for (double t = 0.25; t <= 1; t += 0.25) { // o galeto e o caminho dos olhos até ele
+				final double d = Math.abs(degrau(jogador, pe.add(rumo.scale(g[0] * t)).add(lado.scale(g[1] * t))));
+				if (d > MAXIMO)
+					return -1;
+				if (d > BOM)
+					n += 30;
+			}
+		final Vec3 meio = pe.add(rumo.scale(FRENTE)).add(lado.scale(LADO));
 		for (double x = -RAIO; x <= RAIO; x++)
 			for (double z = -RAIO; z <= RAIO; z++)
 				if (x * x + z * z <= RAIO * RAIO && Math.abs(degrau(jogador, meio.add(x, 0, z))) > 0.6)

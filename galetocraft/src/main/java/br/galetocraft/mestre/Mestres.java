@@ -15,6 +15,7 @@ import br.galetocraft.dados.Aprendizado;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Elemento;
 import br.galetocraft.dados.Especie;
+import br.galetocraft.desafio.Roda;
 import br.galetocraft.registro.ModEntidades;
 import br.galetocraft.registro.ModSons;
 import br.galetocraft.rinha.Desafio;
@@ -274,9 +275,14 @@ public final class Mestres {
 
 	static void treinar(ServerPlayer jogador, Treinar t) {
 		final Entity ent = jogador.level().getEntity(t.entidade());
-		if (!(ent instanceof MestreEntity mestre) || mestre.indoEmbora() || mestre.treinandoComOutro(jogador) || GerenciadorRinhas.emRinha(jogador)
+		// quem veio sentar na cadeira ou lutar na Noite dos sete não dá treino
+		if (!(ent instanceof MestreEntity mestre) || mestre.indoEmbora() || mestre.convidado() || GerenciadorRinhas.emRinha(jogador)
 				|| mestre.distanceToSqr(jogador) > MestreEntity.ALCANCE_DA_CONVERSA * MestreEntity.ALCANCE_DA_CONVERSA)
 			return;
+		if (mestre.treinandoComOutro(jogador)) { // os dois estavam com a conversa aberta e o outro clicou antes
+			jogador.displayClientMessage(Textos.t("mestres.ocupado", nome(mestre.slug())).withStyle(ChatFormatting.GRAY), true);
+			return;
+		}
 		final Aprendizado.Mestre m = mestre.dados();
 		if (m == null)
 			return;
@@ -301,12 +307,17 @@ public final class Mestres {
 			jogador.displayClientMessage(Textos.t("mestres.fraco", classe(mestre.classe())).withStyle(ChatFormatting.GRAY), true);
 			return;
 		}
+		final Vec3 lugar = Roda.lugar(jogador, mestre.position(), true);
+		if (lugar == null) {
+			jogador.displayClientMessage(Textos.t("desafio.sem_espaco").withStyle(ChatFormatting.GRAY), true);
+			return;
+		}
 		final String nome = m.nome(Textos.Lingua.de(jogador));
 		final Desafio treino = Desafio.treino(Textos.Lingua.de(jogador), m, galetos(trio(m, especiesDoTime(m), especiesNoJogo(), jogador.getRandom()),
 				EquipeTreinador.de(jogador).maiorNivel(), jogador.getRandom()), Aprendizado.golpe(esp.numero(), item))
 				.falando(Textos.em(jogador, "mestres.aceitou", nome))
 				.nofim(Textos.em(jogador, "mestres.venceu", nome), Textos.em(jogador, "mestres.deixou"))
-				.com(mestre)
+				.com(mestre).em(lugar)
 				.aoTerminar(r -> {
 					if (r.venceu())
 						Plumas.vencer(jogador, m.slug());

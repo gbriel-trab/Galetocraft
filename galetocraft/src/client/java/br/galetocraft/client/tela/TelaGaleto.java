@@ -332,7 +332,7 @@ public class TelaGaleto extends TelaBase {
 			g.drawString(font, custo, qx + qw - 4 - font.width(custo), qy + 2, TINTA_SUAVE, false);
 			final boolean deCompadre = gp.id().equals(ind.golpeDeCompadre());
 			if (deCompadre)
-				g.blitSprite(RenderPipelines.GUI_TEXTURED, MeusRedutos.sprite("compadre"), qx + 8 + font.width(gp.nome()), qy + 1, 9, 9);
+				g.blitSprite(RenderPipelines.GUI_TEXTURED, MeusRedutos.sprite("compadre"), qx + 8 + font.width(gp.nome(lingua)), qy + 1, 9, 9);
 			if (sobre) {
 				dica.addAll(font.split(Component.literal(gp.nome(lingua)).withColor(gp.elemento() == null || gp.elemento() == Elemento.NEUTRO
 						? 0xFFF4E0 : gp.elemento().cor), 200));

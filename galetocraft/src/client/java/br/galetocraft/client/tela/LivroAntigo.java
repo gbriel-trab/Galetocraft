@@ -1,5 +1,7 @@
 package br.galetocraft.client.tela;
 
+import java.util.List;
+
 import br.galetocraft.GaletocraftMod;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -126,6 +128,18 @@ final class LivroAntigo {
 		while (s.length() > 1 && font.width(s + "…") > largura)
 			s = s.substring(0, s.length() - 1);
 		return s.trim() + "…";
+	}
+
+	/** O texto em duas linhas, cortando entre palavras ou depois de um hífen; null se não couber inteiro. */
+	static List<String> emDuas(Font font, String s, int primeira, int segunda) {
+		int corte = -1;
+		for (int i = 1; i < s.length(); i++)
+			if ((s.charAt(i) == ' ' || s.charAt(i - 1) == '-') && font.width(s.substring(0, i)) <= primeira)
+				corte = i;
+		if (corte < 0)
+			return null;
+		final String resto = s.substring(corte).trim();
+		return font.width(resto) <= segunda ? List.of(s.substring(0, corte), resto) : null;
 	}
 
 	/** Mistura duas cores opacas (t = 0 → a, 1 → b). */

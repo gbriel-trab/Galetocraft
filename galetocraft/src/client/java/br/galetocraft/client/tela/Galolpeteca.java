@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import br.galetocraft.captura.Descobertas;
 import br.galetocraft.dados.Aprendizado;
@@ -273,17 +274,14 @@ final class Galolpeteca {
 		qy += 5;
 		final String rotulo = Textos.s("galolpeteca.quem_aprende");
 		g.drawString(font, rotulo, x, qy, VERMELHA, false);
-		int ix = x + font.width(rotulo) + 6, escondidos = 0;
-		for (Aprendizado.Ensino e : quem) {
+		int ix = x + font.width(rotulo) + 6;
+		final String golpeAberto = i.id();
+		final List<Aprendizado.Ensino> sabidos = quem.stream().filter(e -> sabeQue(d, idEspecie(e.especie()), golpeAberto)).toList();
+		final String falta = quem.size() == sabidos.size() ? "" : "+" + (quem.size() - sabidos.size()) + " ?";
+		final int fim = x + w - (falta.isEmpty() ? 0 : font.width(falta) + 4);
+		final int cabem = ix + 20 * sabidos.size() - 2 <= fim ? sabidos.size() : Math.max(0, (fim - ix - font.width("+99") - 4) / 20);
+		for (Aprendizado.Ensino e : sabidos.subList(0, cabem)) {
 			final String esp = idEspecie(e.especie());
-			if (!sabeQue(d, esp, i.id())) {
-				escondidos++;
-				continue;
-			}
-			if (ix + 18 > x + w - 20) {
-				escondidos++;
-				continue;
-			}
 			final int iy = qy - 4;
 			g.fill(ix, iy, ix + 18, iy + 18, 0x20A0783C);
 			g.renderOutline(ix, iy, 18, 18, LivroAntigo.misturar(PERGAMINHO, SEPIA, 0.5));
@@ -297,10 +295,18 @@ final class Galolpeteca {
 			}
 			ix += 20;
 		}
-		if (escondidos > 0) {
-			final String r = "+" + escondidos + " ?";
-			g.drawString(font, r, ix + 2, qy, SEPIA, false);
-			if (mx >= ix && mx < ix + font.width(r) + 4 && my >= qy - 2 && my < qy + 10)
+		// conhecidas que não couberam na linha ("+3", com os nomes na dica) e as que o jogador ainda não viu usar ("+2 ?")
+		if (cabem < sabidos.size()) {
+			final String mais = "+" + (sabidos.size() - cabem);
+			g.drawString(font, mais, ix + 2, qy, SEPIA, false);
+			if (mx >= ix && mx < ix + font.width(mais) + 4 && my >= qy - 2 && my < qy + 10)
+				dica.addAll(font.split(Component.literal(sabidos.subList(cabem, sabidos.size()).stream()
+						.map(e -> DadosGaletocraft.get().especie(e.especie()).nome()).collect(Collectors.joining(", "))), 200));
+			ix += font.width(mais) + 4;
+		}
+		if (!falta.isEmpty()) {
+			g.drawString(font, falta, ix + 2, qy, SEPIA, false);
+			if (mx >= ix && mx < ix + font.width(falta) + 4 && my >= qy - 2 && my < qy + 10)
 				dica.addAll(font.split(Textos.t("galolpeteca.falta_ver"), 200));
 		}
 	}

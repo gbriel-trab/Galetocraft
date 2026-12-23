@@ -51,6 +51,17 @@ class IdiomasTest {
 		pt.forEach((k, v) -> assertEquals(lacunas(v), lacunas(en.get(k)), k));
 	}
 
+	/** O glossário: galeto em inglês é "it". Só gente (Mestre, galista) é "he" ou "she". */
+	@Test
+	void emInglesOGaletoNaoEElaNemEle() {
+		final Pattern gente = Pattern.compile("\\b(?:[Hh]e|[Ss]he|[Hh]im|[Hh]ers?|[Hh]is)\\b");
+		Lingua.EN.textos().forEach((chave, texto) -> {
+			if (chave.contains(".rival.") || chave.contains(".mato.") || chave.contains(".compadre") || chave.contains(".troca.") || chave.contains(".poleiro.")
+					|| chave.contains(".colo.") || chave.contains(".caderneta."))
+				assertTrue(!gente.matcher(texto).find(), chave + ": " + texto);
+		});
+	}
+
 	@Test
 	void osArquivosDoJogoEstaoEmDiaComOsFragmentos() throws IOException {
 		final Map<String, String> pt = new TreeMap<>(), en = new TreeMap<>();

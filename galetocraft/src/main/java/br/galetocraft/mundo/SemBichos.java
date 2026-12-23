@@ -15,6 +15,7 @@ import br.galetocraft.texto.Textos;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.biome.v1.ModificationPhase;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
@@ -105,6 +106,7 @@ public final class SemBichos {
 			avisado = true;
 			servidor.getPlayerList().broadcastSystemMessage(Textos.t("mundo.bichos_guardados", ARQUIVO).withStyle(ChatFormatting.GRAY), false);
 		});
+		ServerLifecycleEvents.SERVER_STOPPED.register(s -> avisar = avisado = false); // o próximo mundo aberto tem os bichos dele
 	}
 
 	private static boolean guardaBicho(ItemStack pilha) {

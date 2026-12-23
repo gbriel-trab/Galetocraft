@@ -90,10 +90,10 @@ public class TelaEquipe extends TelaBase {
 			cartao(g, lista.get(i), x, y, mx, my, dica);
 		}
 
-		// escolher o inicial (primeira vez, sem galetos)
-		if (lista.isEmpty() && !eq.escolheuInicial()) {
+		// escolher o inicial: no meio, sem galetos; por cima dos cartões, para quem capturou um antes de escolher
+		if (!eq.escolheuInicial()) {
 			final String txt = Textos.s("bando.inicial");
-			final int bw = font.width(txt) + 24, bx = x0 + (LARGURA - bw) / 2, by = cartaoY() + CARTAO_A / 2 - 10;
+			final int bw = font.width(txt) + 24, bx = x0 + (LARGURA - bw) / 2, by = lista.isEmpty() ? cartaoY() + CARTAO_A / 2 - 10 : y0 - 32;
 			Terreiro.botao(g, font, bx, by, bw, 20, txt, sobre(mx, my, bx, by, bw, 20), true);
 			areas.add(new Area(bx, by, bw, 20, () -> abrir(new TelaInicial())));
 		}

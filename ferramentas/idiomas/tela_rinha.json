@@ -95,5 +95,6 @@
   "rinha.tela.passo3.como": ["Derrube o rival", "Beat the foe"],
   "rinha.tela.ajuda_tecla": ["Ajuda: tecla D", "Help: D key"],
   "rinha.tela.vamos_la": ["Vamos lá!", "Let's go!"],
-  "rinha.tela.torcida.mestre": ["Mestre %s", "Master %s"]
+  "rinha.tela.torcida.titulo": ["TORCIDA", "CROWD"],
+  "rinha.tela.ensina": ["Ensina: %s", "Teaches: %s"]
 }

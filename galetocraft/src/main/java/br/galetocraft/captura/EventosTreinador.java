@@ -35,7 +35,7 @@ public final class EventosTreinador {
 			Descobertas.sincronizarBando(jogador);
 			// Pena de mundo antigo: a XP que ainda mora no item passa para o jogador
 			PenaDoJogador.recolherTudo(jogador);
-			EscolhaInicial.oferecer(jogador);
+			EscolhaInicial.oferecerNaEntrada(jogador);
 			final EquipeTreinador equipe = EquipeTreinador.de(jogador);
 			equipe.marcarMetas(jogador);
 			if (equipe.recebeuPena())
