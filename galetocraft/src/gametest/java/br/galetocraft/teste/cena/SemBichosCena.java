@@ -2,11 +2,13 @@ package br.galetocraft.teste.cena;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Stream;
 
 import br.galetocraft.mundo.SemBichos;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
@@ -24,7 +26,7 @@ public final class SemBichosCena implements CenaNoJogo {
 				&& SemBichos.bicho(EntityType.ENDER_DRAGON) && SemBichos.bicho(EntityType.IRON_GOLEM)), "vaca, aldeão, dragão e golem são bichos");
 		palco.conferir(palco.noServidor(p -> !SemBichos.bicho(EntityType.PLAYER) && !SemBichos.bicho(EntityType.ARMOR_STAND)
 				&& !SemBichos.bicho(EntityType.OAK_BOAT) && !SemBichos.bicho(BuiltInRegistries.ENTITY_TYPE.getValue(
-						net.minecraft.resources.Identifier.parse("galetocraft:taturico")))), "jogador, suporte, barco e galeto não são");
+						Identifier.parse("galetocraft:taturico")))), "jogador, suporte, barco e galeto não são");
 
 		// pela criação normal, por fora (new) e pelo comando
 		palco.conferir(palco.noServidor(p -> EntityType.PIG.create(p.level(), EntitySpawnReason.COMMAND) == null), "criar um porco devolve nada");
@@ -77,6 +79,12 @@ public final class SemBichosCena implements CenaNoJogo {
 		palco.foto("fim");
 		palco.comando("execute in minecraft:overworld run tp @p 0.5 -60 0.5");
 		palco.esperar(40);
+
+		// Progressos: some o que pedia bicho, fica o que ainda dá para fazer
+		palco.conferirIgual(List.of(), palco.noServidor(p -> Stream.of("adventure/kill_a_mob", "adventure/trade", "husbandry/tame_an_animal", "end/root", "nether/brew_potion", "story/enter_the_end")
+				.filter(id -> p.level().getServer().getAdvancements().get(Identifier.withDefaultNamespace(id)) != null).toList()), "metas impossíveis que sobraram");
+		palco.conferirIgual(List.of(), palco.noServidor(p -> Stream.of("story/mine_stone", "husbandry/plant_seed", "nether/find_fortress", "adventure/sleep_in_bed", "recipes/decorations/crafting_table")
+				.filter(id -> p.level().getServer().getAdvancements().get(Identifier.withDefaultNamespace(id)) == null).toList()), "metas possíveis que sumiram");
 
 		// modo criativo sem ovos do Minecraft
 		palco.conferir(palco.noCliente(mc -> {

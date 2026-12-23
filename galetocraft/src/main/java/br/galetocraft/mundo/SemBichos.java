@@ -17,6 +17,9 @@ import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.biome.v1.ModificationPhase;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
+import net.fabricmc.fabric.api.resource.v1.ResourceLoader;
+import net.fabricmc.fabric.api.resource.v1.pack.PackActivationType;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -87,6 +90,9 @@ public final class SemBichos {
 		// não gasta tempo sorteando quem não pode nascer
 		BiomeModifications.create(GaletocraftMod.id("sem_bichos")).add(ModificationPhase.REMOVALS, BiomeSelectors.all(),
 				ctx -> ctx.getSpawnSettings().removeSpawns((categoria, entrada) -> bicho(entrada.type())));
+		// a tela de Progressos deixa de pedir o que só dava para fazer com eles (a lista está em resourcepacks/so_galetos)
+		ResourceLoader.registerBuiltinPack(GaletocraftMod.id("so_galetos"), FabricLoader.getInstance().getModContainer(GaletocraftMod.MOD_ID).orElseThrow(),
+				PackActivationType.ALWAYS_ENABLED);
 		// nem ovo gerador nem balde de bicho no modo criativo
 		ItemGroupEvents.MODIFY_ENTRIES_ALL.register((aba, entradas) -> {
 			entradas.getDisplayStacks().removeIf(SemBichos::guardaBicho);
