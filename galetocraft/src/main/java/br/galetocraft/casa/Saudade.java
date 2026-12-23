@@ -28,6 +28,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -159,6 +160,11 @@ public final class Saudade implements Folia {
 	/** Há festa à espera de quem está dançando? O disco toca muito tempo, e o dono já está ali: a dança dá a vez. */
 	boolean espera() {
 		return espera;
+	}
+
+	/** A maior distância entre um convidado parado e o lugar dele, em blocos. */
+	double foraDoLugar() {
+		return festa.stream().filter(c -> c.pulou < 0).mapToDouble(c -> c.lugar.subtract(c.corpo.position()).horizontalDistance()).max().orElse(0);
 	}
 
 	/** Há uma festa acontecendo neste poleiro? */
@@ -329,6 +335,9 @@ public final class Saudade implements Folia {
 		final double falta = c.lugar.subtract(g.position()).horizontalDistance();
 		if (falta < 0.3) {
 			g.getNavigation().stop();
+			// o último meio passo: quem para um pouco antes do lugar acaba encostado no vizinho
+			if (falta > 0.02)
+				g.move(MoverType.SELF, c.lugar.subtract(g.position()).multiply(1, 0, 1).scale(Math.min(1, 0.07 / falta)));
 			PoleiroVida.virar(g, PoleiroVida.giroPara(g.position(), dono.position()));
 			return true;
 		}

@@ -207,6 +207,7 @@ public final class SaudadeCena implements CenaNoJogo {
 		palco.foto("semana_asas");
 		fora("semana_asas_de_fora");
 		palco.fazerNoServidor(p -> palco.log("na festa: " + corpos(p).stream().map(g -> String.format(Locale.ROOT, "%s %.1f %.1f", g.especie(), g.getX(), g.getZ())).toList()));
+		palco.conferir(palco.noServidor(p -> AcessoSaudade.foraDoLugar(casa(p))) < 0.1, "cada um bem no lugar dele");
 		palco.conferirIgual(List.of(), palco.noServidor(SaudadeCena::apertados), "sem empurrar: ninguém dentro do outro, do dono nem fora do terreiro");
 		palco.conferir(cantou(10, 90), "todos cantam juntos (" + cantos() + ")");
 		palco.foto("semana_canto");

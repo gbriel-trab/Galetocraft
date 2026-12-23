@@ -297,7 +297,8 @@ public final class VisitasCena implements CenaNoJogo {
 		Relogio.bioma(palco, "savanna", 95);
 		palco.comando("tp @p 0.5 -60 0.5 0 0");
 		recomecar();
-		palco.esperarAte(20, () -> { // sem vaga para mais um de passagem, o próximo pode levar um minuto
+		// sem vaga para mais um de passagem, o próximo pode levar um minuto; e quem passeia para longe some antes de o quinto chegar
+		palco.esperarAte(60, () -> {
 			Relogio.acelerar(palco, 400);
 			return maior >= 5;
 		});
