@@ -138,6 +138,8 @@ public final class PesoCena implements CenaNoJogo {
 
 	/** Meio minuto de élitro com foguete (30 blocos por segundo), no passo do jogo: quem ficou para trás some ou dorme no pedaço dele, sem encher. */
 	private static void voando(Palco palco) {
+		// os três que vêm cantar na virada do dia não seguem o intervalo dos outros: que cheguem (ou desistam) antes do voo
+		Relogio.acelerar(palco, 1900);
 		Relogio.semGaletos(palco);
 		palco.comando("gamemode creative @p");
 		// o chão do caminho pronto antes de voar: com a máquina cheia ele não carregava a tempo e não havia onde chegar
