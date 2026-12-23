@@ -155,7 +155,8 @@ public final class QuadrosDasAlas {
 			if (pintura.isEmpty())
 				continue; // um pacote de dados tirou a pintura: quando ela voltar, o quadro ainda é dele
 			final ItemStack quadro = item(pintura.get());
-			if (!jogador.getInventory().add(quadro)) {
+			// no criativo, a mochila cheia "aceita" o que não cabe e some com ele: por isso olha a vaga antes
+			if (jogador.getInventory().getFreeSlot() < 0 || !jogador.getInventory().add(quadro)) {
 				jogador.drop(quadro, false);
 				noChao = true;
 			}

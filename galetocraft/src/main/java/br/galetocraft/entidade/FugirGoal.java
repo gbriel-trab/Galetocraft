@@ -44,7 +44,8 @@ final class FugirGoal extends Goal {
 
 	private void fugir() {
 		this.voltando = 0;
-		if (this.galo.position().distanceTo(this.galo.assustadoEm) >= LONGE) {
+		// caindo de um lugar alto, o susto só passa no chão: senão o fim do tombo machucaria
+		if (this.galo.position().distanceTo(this.galo.assustadoEm) >= LONGE && (this.galo.onGround() || this.galo.isInWater())) {
 			this.galo.sossegarDoSusto();
 			return;
 		}

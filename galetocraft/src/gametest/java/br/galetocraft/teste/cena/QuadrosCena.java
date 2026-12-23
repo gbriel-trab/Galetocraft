@@ -132,6 +132,17 @@ public final class QuadrosCena implements CenaNoJogo {
 		capturar("faiscoco");
 		palco.conferirIgual(List.of("galetocraft:ala_galiformes"), palco.noServidor(p -> noChao(p).stream().map(i -> pintura(i.getItem())).toList()), "inventário cheio: o quadro cai aos pés");
 		palco.conferir(palco.noServidor(p -> noChao(p).stream().allMatch(i -> i.distanceTo(p) < 3)), "perto dele");
+
+		// no criativo, o Minecraft faz sumir o que não cabe na mochila
+		soCapturou("cocorion", "cocorvolt");
+		palco.comando("gamemode creative @p");
+		palco.fazerNoServidor(p -> {
+			for (int i = 0; i < 36; i++)
+				p.getInventory().setItem(i, new ItemStack(Items.DIRT, 64));
+		});
+		capturar("faiscoco");
+		palco.conferirIgual(List.of("galetocraft:ala_galiformes"), palco.noServidor(p -> noChao(p).stream().map(i -> pintura(i.getItem())).toList()), "no criativo de inventário cheio também cai aos pés");
+		palco.comando("gamemode survival @p");
 	}
 
 	private void naRinha() {
