@@ -76,6 +76,7 @@ public class GaletocraftMod implements ModInitializer {
 		br.galetocraft.rinha.XpBando.registrar();
 		br.galetocraft.rival.Rivais.registrar();
 		br.galetocraft.captura.NomeDeGuerra.registrar();
+		br.galetocraft.meta.Cartelas.registrar();
 
 		// ---- Mestres: fogueira e galista de passagem ----
 		br.galetocraft.galista.Galistas.registrar();
