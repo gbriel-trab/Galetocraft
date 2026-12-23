@@ -14,6 +14,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.storage.ServerLevelData;
 import net.minecraft.world.phys.Vec3;
 
 /** Onde há fumaça, há Mestre (ideia 20): chegada, acampamento, treino, partida e o que não pode dar errado. */
@@ -28,6 +29,11 @@ public final class FogueiraCena implements CenaNoJogo {
 		PlumasCena.ouvir();
 		final int distancia = palco.noCliente(mc -> mc.options.renderDistance().get());
 		alcance(palco, 12);
+		// num mundo que acabou de nascer não existe "chegou há três dias": o relógio anda até existir
+		palco.fazerNoServidor(p -> {
+			final long agora = p.level().getGameTime();
+			((ServerLevelData) p.level().getLevelData()).setGameTime(Math.max(agora, ESTADIA + 1000L));
+		});
 		// quase tudo aqui é esperar: o tempo do jogo corre três vezes mais depressa (menos no treino)
 		palco.comando("tick rate 60");
 		try {
@@ -231,6 +237,9 @@ public final class FogueiraCena implements CenaNoJogo {
 		palco.conferir(ate(palco, 300, m -> m.sentado() && campo.assento().distanceTo(m.position()) < 0.3), "e ele volta para o banco");
 		palco.foto("depois_do_treino");
 
+		// a Torcida pode ter gritado um nome de guerra: a tela dele fecha antes da conferência
+		palco.fazerNoCliente(mc -> mc.setScreen(null));
+		palco.esperar(5);
 		// pacotes que mentem não fazem nada
 		final int meu = palco.noServidor(Entity::getId);
 		palco.fazerNoCliente(mc -> {
@@ -272,7 +281,8 @@ public final class FogueiraCena implements CenaNoJogo {
 	/** Longe o bastante para o lugar descarregar, por este tempo, e de volta. */
 	private void ausente(Palco palco, int ticks) {
 		palco.comando("tp @p 1200.5 -60 1200.5 0 0");
-		palco.conferir(ate(palco, 200, MestreEntity::isRemoved), "o lugar descarregou");
+		// com a máquina cheia o Minecraft adia a descarga: aqui a espera é folgada, e para assim que acontece
+		palco.conferir(ate(palco, 1500, MestreEntity::isRemoved), "o lugar descarregou");
 		palco.esperar(ticks);
 		palco.comando("tp @p 0.5 -60 -6.5 0 5");
 		palco.esperar(40);
