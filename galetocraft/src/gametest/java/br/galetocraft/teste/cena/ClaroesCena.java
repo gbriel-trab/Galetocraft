@@ -129,6 +129,7 @@ public final class ClaroesCena implements CenaNoJogo {
 		palco.limpar();
 		palco.fazerNoServidor(p -> {
 			final Individuo ind = Individuo.novo(DadosGaletocraft.get().especie(especie), p.getRandom(), 100);
+			golpes.forEach(ind::aprenderComMestre); // alguns só o Mestre ensina
 			ind.escolherGolpes(golpes);
 			EquipeTreinador.gravar(p, new EquipeTreinador(List.of(new EquipeTreinador.Guardado(UUID.randomUUID(), especie, ind)), List.of(), true, true));
 		});
