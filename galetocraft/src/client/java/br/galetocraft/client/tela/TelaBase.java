@@ -8,6 +8,9 @@ import java.util.stream.Collectors;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.client.GaletocraftClient;
+
+import com.mojang.blaze3d.platform.Window;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
@@ -33,6 +36,9 @@ public abstract class TelaBase extends Screen {
 	static final int COR_CARTAO = 0xFF3A2518;
 	static final int COR_CARTAO_SOBRE = 0xFF563721;
 	static final int BRANCO = 0xFFFFF4E0, CINZA = 0xFFDCC3A0, CINZA_ESCURO = 0xFF85705C, OURO = 0xFFFFC23D;
+
+	/** O tamanho da janela, em pontos da interface, em que toda tela do mod cabe. */
+	private static final int CABE_L = 427, CABE_A = 240;
 
 	/** Um modelo por espécie, criado só para desenhar (não existe no mundo). */
 	private static final Map<String, LivingEntity> MODELOS = new HashMap<>();
@@ -64,6 +70,40 @@ public abstract class TelaBase extends Screen {
 		if (comATecla && fechaComTecla)
 			Minecraft.getInstance().setScreen(null);
 		return comATecla && fechaComTecla;
+	}
+
+	/**
+	 * Em janela de 16:10 ou quase quadrada, o Minecraft aumenta a interface até sobrar menos do que as telas do mod pedem, e
+	 * as mais largas saíam cortadas dos lados. Enquanto uma delas está aberta a interface diminui até caber; ao fechar, volta.
+	 */
+	private void caberNaJanela() {
+		final Window janela = minecraft.getWindow();
+		int escala = escalaDoJogador();
+		while (escala > 1 && (Math.ceilDiv(janela.getWidth(), escala) < CABE_L || Math.ceilDiv(janela.getHeight(), escala) < CABE_A))
+			escala--;
+		janela.setGuiScale(escala);
+	}
+
+	private int escalaDoJogador() {
+		return minecraft.getWindow().calculateScale(minecraft.options.guiScale().get(), minecraft.isEnforceUnicode());
+	}
+
+	@Override
+	public void added() {
+		super.added();
+		caberNaJanela();
+	}
+
+	@Override
+	public void resize(int largura, int altura) {
+		caberNaJanela();
+		super.resize(minecraft.getWindow().getGuiScaledWidth(), minecraft.getWindow().getGuiScaledHeight());
+	}
+
+	@Override
+	public void removed() {
+		super.removed();
+		minecraft.getWindow().setGuiScale(escalaDoJogador());
 	}
 
 	@Override

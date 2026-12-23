@@ -10,8 +10,10 @@ import com.mojang.blaze3d.platform.InputConstants;
 
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.client.GaletocraftClient;
+import br.galetocraft.client.tela.TelaCompadres;
 import br.galetocraft.client.tela.TelaEquipe;
 import br.galetocraft.client.tela.TelaInicial;
+import br.galetocraft.client.tela.TelaPlantel;
 import br.galetocraft.client.tela.TelaRinha;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.entidade.Papel;
@@ -46,6 +48,7 @@ public final class ConsertosCena implements CenaNoJogo {
 		this.palco = palco;
 		EventosRinha.TERMINOU.register(FINS::add);
 		golpesInteiros();
+		janelaApertada();
 		quemCaiuNaoEntra();
 		noMeioDoPulo();
 		barcoEPortal();
@@ -97,6 +100,34 @@ public final class ConsertosCena implements CenaNoJogo {
 		LutaDeTeste.suaVez(palco);
 		palco.foto("1_torcida_dele");
 		acabar(EventosRinha.Fim.FUGA);
+	}
+
+	/** Notebook de 16:10 e monitor quadrado, em tela cheia: as telas largas cabem inteiras e, ao fechar, a interface volta ao tamanho dela. */
+	private void janelaApertada() {
+		palco.limpar();
+		palco.bando("cocorvolt:100", "quetzalcoco:100", "wukoco:60", "salambrasa:40", "vagalo:30");
+		palco.esperar(3);
+		final int[] antes = palco.noCliente(mc -> new int[] { mc.getWindow().getScreenWidth(), mc.getWindow().getScreenHeight() });
+		for (int[] t : new int[][] { { 768, 480 }, { 1024, 768 } }) {
+			palco.contexto.getInput().resizeWindow(t[0], t[1]);
+			palco.esperar(3);
+			final int normal = palco.noCliente(mc -> mc.getWindow().getGuiScale());
+			for (String nome : List.of("bando", "plantel", "compadres")) {
+				palco.fazerNoCliente(mc -> mc.setScreen(switch (nome) {
+					case "bando" -> new TelaEquipe();
+					case "plantel" -> new TelaPlantel(null);
+					default -> new TelaCompadres(null, mc.player.getAttachedOrElse(EquipeTreinador.TIPO, EquipeTreinador.VAZIA).equipe().get(0).id());
+				}));
+				palco.esperar(4);
+				final int[] cabe = palco.noCliente(mc -> new int[] { mc.screen.width, mc.screen.height });
+				palco.conferir(cabe[0] >= 427 && cabe[1] >= 240, "a tela " + nome + " cabe numa janela de " + t[0] + "x" + t[1] + ": " + cabe[0] + "x" + cabe[1]);
+				palco.foto("0_" + nome + "_" + t[0]);
+			}
+			palco.fazerNoCliente(mc -> mc.setScreen(null));
+			palco.conferirIgual(normal, palco.<Integer>noCliente(mc -> mc.getWindow().getGuiScale()), "fechada, a interface volta ao tamanho do jogador");
+		}
+		palco.contexto.getInput().resizeWindow(antes[0], antes[1]);
+		palco.esperar(3);
 	}
 
 	private JsonObject estado() {
