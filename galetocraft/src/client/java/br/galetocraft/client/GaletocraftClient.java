@@ -1,6 +1,7 @@
 package br.galetocraft.client;
 
 import br.galetocraft.GaletocraftMod;
+import br.galetocraft.captura.SincroniaEquipe;
 import br.galetocraft.client.tela.TelaBase;
 import br.galetocraft.client.tela.TelaEquipe;
 import br.galetocraft.client.tela.TelaRinha;
@@ -95,6 +96,7 @@ public class GaletocraftClient implements ClientModInitializer {
 		// ---- Mestres: fogueira e galista de passagem ----
 
 		// ---- Bando: bandos prontos e a Pena que renasce ----
+		ClientPlayNetworking.registerGlobalReceiver(SincroniaEquipe.Pacote.TIPO, (pacote, ctx) -> SincroniaEquipe.receber(ctx.player(), pacote));
 
 		// ---- casa: poleiro, colo e montaria ----
 

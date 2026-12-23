@@ -6,6 +6,7 @@ import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.jogador.PenaDoJogador;
 import br.galetocraft.registro.ModItens;
+import br.galetocraft.texto.Textos;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -71,12 +72,11 @@ public class PenaCapturaItem extends Item {
 		final DadosGaletocraft d = DadosGaletocraft.get();
 		final Player dono = quemOlha.get();
 		final int nivel = PenaDoJogador.nivel(dono);
-		linhas.accept(Component.literal("Nível " + nivel + " de 5").withStyle(ChatFormatting.GOLD));
+		linhas.accept(Textos.t("pena_item.nivel", nivel).withStyle(ChatFormatting.GOLD));
 		if (nivel < 5)
-			linhas.accept(Component.literal(PenaDoJogador.xp(dono) + " / " + d.xpTotalPena(nivel + 1) + " XP").withStyle(ChatFormatting.GRAY));
+			linhas.accept(Textos.t("pena_item.xp", PenaDoJogador.xp(dono), d.xpTotalPena(nivel + 1)).withStyle(ChatFormatting.GRAY));
 		else
-			linhas.accept(Component.literal("Captura Lendas").withStyle(ChatFormatting.LIGHT_PURPLE));
-		linhas.accept(Component.literal("Mire num galeto indomado e clique com o botão direito")
-				.withStyle(ChatFormatting.DARK_GRAY));
+			linhas.accept(Textos.t("pena_item.lendas").withStyle(ChatFormatting.YELLOW));
+		linhas.accept(Textos.t("pena_item.como").withStyle(ChatFormatting.DARK_GRAY));
 	}
 }

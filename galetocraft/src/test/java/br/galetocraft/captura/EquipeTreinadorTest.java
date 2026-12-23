@@ -120,4 +120,49 @@ class EquipeTreinadorTest {
 		assertFalse(m.favorito());
 		assertEquals("Zeca", m.trocadoPor("Bia").primeiroDono());
 	}
+
+	@Test
+	void aEstrelaTrancaOGaleto() {
+		final EquipeTreinador eq = equipe(3);
+		final UUID id = eq.equipe().get(1).id();
+		final EquipeTreinador comEstrela = eq.favoritar(id);
+		assertTrue(comEstrela.achar(id).memoria().favorito());
+		assertFalse(comEstrela.achar(id).podeSair());
+		assertNull(comEstrela.sem(id), "favorito não é solto nem trocado");
+		assertNotNull(comEstrela.favoritar(id).sem(id), "sem a estrela ele pode sair");
+		assertNull(eq.favoritar(UUID.randomUUID()));
+		assertFalse(eq.achar(id).memoria().favorito(), "a equipe de antes não muda");
+	}
+
+	@Test
+	void trocarOBandoInteiroGuardaAOrdemENaoPerdeNinguem() {
+		final EquipeTreinador eq = equipe(EquipeTreinador.VAGAS_EQUIPE + 4);
+		final UUID fica = eq.equipe().get(3).id(), a = eq.reservas().get(2).id(), b = eq.reservas().get(0).id();
+		final EquipeTreinador novo = eq.comBando(List.of(a, fica, UUID.randomUUID(), b, a));
+		assertEquals(List.of(a, fica, b), novo.equipe().stream().map(EquipeTreinador.Guardado::id).toList());
+		assertEquals(eq.total(), novo.total());
+		for (EquipeTreinador.Guardado g : eq.todos())
+			assertNotNull(novo.achar(g.id()));
+		assertEquals(eq.total(), novo.todos().stream().map(EquipeTreinador.Guardado::id).distinct().count(), "ninguém repetido");
+		assertNull(eq.comBando(List.of(UUID.randomUUID())), "time sem ninguém não troca");
+		assertNull(eq.comBando(List.of()));
+	}
+
+	@Test
+	void trocarDeLugarNoBandoEComOPlantel() {
+		final EquipeTreinador eq = equipe(EquipeTreinador.VAGAS_EQUIPE + 2);
+		final UUID a = eq.equipe().get(0).id(), c = eq.equipe().get(2).id(), r = eq.reservas().get(1).id();
+		final EquipeTreinador ordem = eq.trocar(a, c);
+		assertEquals(c, ordem.equipe().get(0).id(), "dois do bando trocam a ordem");
+		assertEquals(a, ordem.equipe().get(2).id());
+		assertEquals(eq.reservas(), ordem.reservas());
+		for (EquipeTreinador entra : List.of(eq.trocar(a, r), eq.trocar(r, a))) {
+			assertEquals(r, entra.equipe().get(0).id(), "um do plantel entra na vaga do outro, em qualquer ordem do pedido");
+			assertEquals(a, entra.reservas().get(1).id());
+			assertEquals(eq.total(), entra.total());
+		}
+		assertNull(eq.trocar(a, a));
+		assertNull(eq.trocar(eq.reservas().get(0).id(), r), "dois do plantel não trocam");
+		assertNull(eq.trocar(a, UUID.randomUUID()));
+	}
 }

@@ -4,10 +4,14 @@ import java.util.HashMap;
 import java.util.Map;
 
 import br.galetocraft.GaletocraftMod;
+import br.galetocraft.client.GaletocraftClient;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
@@ -30,8 +34,33 @@ public abstract class TelaBase extends Screen {
 	/** Um modelo por espécie, criado só para desenhar (não existe no mundo). */
 	private static final Map<String, LivingEntity> MODELOS = new HashMap<>();
 
+	/** Aberta pela tecla do Bando ou do Galetário, ou saída de uma tela que foi: as mesmas teclas fecham. */
+	private final boolean fechaComTecla;
+
 	protected TelaBase(Component titulo) {
 		super(titulo);
+		fechaComTecla = this instanceof TelaEquipe || this instanceof TelaPlantel || this instanceof TelaGaletario
+				|| !(this instanceof TelaRinha) && Minecraft.getInstance().screen instanceof TelaBase deOnde && deOnde.fechaComTecla;
+	}
+
+	@Override
+	public boolean keyPressed(KeyEvent evento) {
+		// quem está escrevendo (busca, apelido) escreve: a letra não fecha a tela
+		final boolean escrevendo = getFocused() instanceof EditBox caixa && caixa.canConsumeInput();
+		return !escrevendo && fechar(GaletocraftClient.TECLA_EQUIPE.matches(evento) || GaletocraftClient.TECLA_GALETARIO.matches(evento))
+				|| super.keyPressed(evento);
+	}
+
+	@Override
+	public boolean mouseClicked(MouseButtonEvent evento, boolean duplo) {
+		return fechar(GaletocraftClient.TECLA_EQUIPE.matchesMouse(evento) || GaletocraftClient.TECLA_GALETARIO.matchesMouse(evento))
+				|| super.mouseClicked(evento, duplo);
+	}
+
+	private boolean fechar(boolean comATecla) {
+		if (comATecla && fechaComTecla)
+			Minecraft.getInstance().setScreen(null);
+		return comATecla && fechaComTecla;
 	}
 
 	@Override
@@ -165,5 +194,14 @@ public abstract class TelaBase extends Screen {
 		g.blit(RenderPipelines.GUI_TEXTURED, iconeId(especie), x, y, 0, 0, lado, lado, ICONE_TEXTURA, ICONE_TEXTURA,
 				ICONE_TEXTURA, ICONE_TEXTURA);
 		return true;
+	}
+
+	/**
+	 * A figura do galeto, que toda espécie tem: a arte oficial ou, enquanto ela não chega, o retrato tirado do modelo
+	 * (ferramentas/gerar_retratos.py). {@code cor} tinge e apaga: 0xFFFFFFFF = como ela é.
+	 */
+	static void figura(GuiGraphics g, String especie, int x, int y, int lado, int cor) {
+		g.blit(RenderPipelines.GUI_TEXTURED, temIcone(especie) ? iconeId(especie) : GaletocraftMod.id("textures/gui/retrato/" + especie + ".png"),
+				x, y, 0, 0, lado, lado, ICONE_TEXTURA, ICONE_TEXTURA, ICONE_TEXTURA, ICONE_TEXTURA, cor);
 	}
 }

@@ -58,4 +58,12 @@ public final class PenaDoJogador {
 		if (noItem > xp(jogador))
 			jogador.setAttached(TIPO, noItem);
 	}
+
+	/** Na entrada: recolhe das Penas que estão com ele (mãos, mochila e baú do Fim), para a descrição já sair certa. */
+	public static void recolherTudo(ServerPlayer jogador) {
+		for (ItemStack i : jogador.getInventory())
+			recolher(jogador, i);
+		for (ItemStack i : jogador.getEnderChestInventory())
+			recolher(jogador, i);
+	}
 }

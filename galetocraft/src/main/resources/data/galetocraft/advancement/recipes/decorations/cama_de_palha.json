@@ -1,0 +1,43 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "tem_a_receita": {
+      "conditions": {
+        "recipe": "galetocraft:cama_de_palha"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "tem_feno": {
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:hay_block"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "tem_tabuas": {
+      "conditions": {
+        "items": [
+          {
+            "items": "#minecraft:planks"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "tem_a_receita",
+      "tem_feno",
+      "tem_tabuas"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "galetocraft:cama_de_palha"
+    ]
+  }
+}

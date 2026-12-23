@@ -1,7 +1,11 @@
 package br.galetocraft.captura;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
 
 import com.mojang.serialization.Codec;
@@ -9,17 +13,17 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.galo.Individuo;
+import br.galetocraft.meta.Caderneta;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
-import net.minecraft.network.codec.ByteBufCodecs;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 
 /**
  * Os Cocorídeos de um treinador (regras v1254/v1255): equipe principal de até 5 e reservas sem limite.
  * Toda captura entra na equipe se houver vaga; senão vai para as reservas. Nenhum é perdido.
- * Fica salva no jogador (e continua com ele ao morrer) e é enviada só para ele, para a tela da Equipe.
+ * Fica salva no jogador (e continua com ele ao morrer) e chega só à tela dele, um galeto por vez ({@link SincroniaEquipe}).
  */
 public record EquipeTreinador(List<Guardado> equipe, List<Guardado> reservas, boolean recebeuPena, boolean escolheuInicial) {
 	public static final int VAGAS_EQUIPE = 5;
@@ -40,6 +44,11 @@ public record EquipeTreinador(List<Guardado> equipe, List<Guardado> reservas, bo
 		public Guardado comMemoria(Memoria nova) {
 			return new Guardado(id, especie, individuo, nova);
 		}
+
+		/** A estrela é também uma trava: favorito não é solto nem trocado. */
+		public boolean podeSair() {
+			return !memoria.favorito();
+		}
 	}
 
 	public static final Codec<EquipeTreinador> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -51,11 +60,10 @@ public record EquipeTreinador(List<Guardado> equipe, List<Guardado> reservas, bo
 
 	public static final EquipeTreinador VAZIA = new EquipeTreinador(List.of(), List.of(), false, false);
 
+	/** Não usa a sincronia do Fabric (ela manda o valor inteiro a cada mudança): quem leva ao cliente é {@link SincroniaEquipe}. */
 	public static final AttachmentType<EquipeTreinador> TIPO = AttachmentRegistry.create(
 			GaletocraftMod.id("equipe_treinador"),
-			b -> b.persistent(CODEC).initializer(() -> VAZIA).copyOnDeath()
-					// só o próprio jogador recebe a equipe dele (para a tela da Equipe)
-					.syncWith(ByteBufCodecs.fromCodec(CODEC), AttachmentSyncPredicate.targetOnly()));
+			b -> b.persistent(CODEC).initializer(() -> VAZIA).copyOnDeath());
 
 	public static EquipeTreinador de(Player jogador) {
 		return jogador.getAttachedOrCreate(TIPO);
@@ -64,14 +72,25 @@ public record EquipeTreinador(List<Guardado> equipe, List<Guardado> reservas, bo
 	/** Chamado na inicialização do mod para registrar o tipo antes de o mundo carregar. */
 	public static void registrar() {
 		GaletocraftMod.LOGGER.debug("Equipe do treinador: {}", TIPO);
+		SincroniaEquipe.registrar();
 	}
 
 	/**
-	 * Grava a equipe nova no jogador e manda para a tela dele. Todo o jogo passa por aqui: nada de setAttached solto. Serve
-	 * também depois de mexer no {@link Individuo} de um galeto (que é o mesmo objeto): {@code gravar(p, de(p).copia())}.
+	 * Grava a equipe nova no jogador e manda para a tela dele o que mudou. Todo o jogo passa por aqui: nada de setAttached
+	 * solto. Serve também depois de mexer no {@link Individuo} de um galeto (que é o mesmo objeto): {@code gravar(p, de(p).copia())}.
 	 */
-	public static void gravar(net.minecraft.server.level.ServerPlayer jogador, EquipeTreinador nova) {
+	public static void gravar(ServerPlayer jogador, EquipeTreinador nova) {
 		jogador.setAttached(TIPO, nova);
+		SincroniaEquipe.mandar(jogador, nova);
+		nova.marcarMetas(jogador);
+	}
+
+	/** Metas da caderneta que a equipe mostra sozinha (na entrada também, para quem já jogava antes delas). */
+	void marcarMetas(ServerPlayer jogador) {
+		if (escolheuInicial)
+			Caderneta.marcar(jogador, Caderneta.Meta.INICIAL);
+		if (equipe.size() >= VAGAS_EQUIPE)
+			Caderneta.marcar(jogador, Caderneta.Meta.BANDO);
 	}
 
 	public int total() {
@@ -107,9 +126,10 @@ public record EquipeTreinador(List<Guardado> equipe, List<Guardado> reservas, bo
 		return new EquipeTreinador(equipe.stream().map(um).toList(), reservas.stream().map(um).toList(), recebeuPena, escolheuInicial);
 	}
 
-	/** Equipe sem este galeto (solto ou trocado). Null se ele não é daqui ou se o bando ficaria vazio. */
+	/** Equipe sem este galeto (solto ou trocado). Null se ele não é daqui, se é favorito (trava) ou se o bando ficaria vazio. */
 	public EquipeTreinador sem(UUID id) {
-		if (achar(id) == null || equipe.size() <= 1 && indice(equipe, id) >= 0)
+		final Guardado sai = achar(id);
+		if (sai == null || !sai.podeSair() || equipe.size() <= 1 && indice(equipe, id) >= 0)
 			return null;
 		return new EquipeTreinador(equipe.stream().filter(g -> !g.id().equals(id)).toList(),
 				reservas.stream().filter(g -> !g.id().equals(id)).toList(), recebeuPena, escolheuInicial);
@@ -148,15 +168,21 @@ public record EquipeTreinador(List<Guardado> equipe, List<Guardado> reservas, bo
 		return -1;
 	}
 
-	/** Troca um galeto do bando com um do plantel (cada um fica na vaga do outro). Null se não der. */
-	public EquipeTreinador trocar(UUID doBando, UUID doPlantel) {
-		final int b = indice(equipe, doBando), p = indice(reservas, doPlantel);
-		if (b < 0 || p < 0)
-			return null;
+	/**
+	 * Dois galetos trocam de lugar: um do bando com um do plantel (cada um fica na vaga do outro) ou dois do bando (muda a
+	 * ordem de entrada na Rinha). Null se não der.
+	 */
+	public EquipeTreinador trocar(UUID a, UUID b) {
 		final List<Guardado> e = new ArrayList<>(equipe), r = new ArrayList<>(reservas);
-		final Guardado sai = e.get(b);
-		e.set(b, r.get(p));
-		r.set(p, sai);
+		final int ea = indice(e, a), eb = indice(e, b), ra = indice(r, a), rb = indice(r, b);
+		if (ea >= 0 && eb >= 0 && ea != eb)
+			Collections.swap(e, ea, eb);
+		else if (ea >= 0 && rb >= 0)
+			e.set(ea, r.set(rb, e.get(ea)));
+		else if (eb >= 0 && ra >= 0)
+			e.set(eb, r.set(ra, e.get(eb)));
+		else
+			return null;
 		return new EquipeTreinador(List.copyOf(e), List.copyOf(r), recebeuPena, escolheuInicial);
 	}
 
@@ -188,6 +214,26 @@ public record EquipeTreinador(List<Guardado> equipe, List<Guardado> reservas, bo
 		final List<Guardado> e = new ArrayList<>(equipe);
 		e.add(0, e.remove(b));
 		return new EquipeTreinador(List.copyOf(e), reservas, recebeuPena, escolheuInicial);
+	}
+
+	/** Liga ou desliga a estrela de favorito. Null se o galeto não é daqui. */
+	public EquipeTreinador favoritar(UUID id) {
+		return achar(id) == null ? null : mudar(id, g -> g.comMemoria(g.memoria().comFavorito(!g.memoria().favorito())));
+	}
+
+	/**
+	 * Troca o bando inteiro pelo time pedido, nesta ordem (Bando pronto). Quem não é mais deste treinador fica de fora; quem
+	 * estava no bando e não foi pedido vai para o fim do plantel. Null se ninguém do pedido é daqui.
+	 */
+	public EquipeTreinador comBando(List<UUID> pedidos) {
+		final List<Guardado> time = pedidos.stream().distinct().map(this::achar).filter(Objects::nonNull).limit(VAGAS_EQUIPE).toList();
+		if (time.isEmpty())
+			return null;
+		final Set<UUID> escalados = new HashSet<>(time.stream().map(Guardado::id).toList());
+		final List<Guardado> r = new ArrayList<>(reservas);
+		r.addAll(equipe);
+		r.removeIf(g -> escalados.contains(g.id()));
+		return new EquipeTreinador(time, List.copyOf(r), recebeuPena, escolheuInicial);
 	}
 
 	/** Mesma equipe, com os indivíduos atualizados (XP e níveis), para salvar e mandar ao cliente. */

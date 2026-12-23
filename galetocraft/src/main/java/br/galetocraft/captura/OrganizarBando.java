@@ -21,7 +21,10 @@ import net.minecraft.server.level.ServerPlayer;
 public final class OrganizarBando {
 	private OrganizarBando() {}
 
-	/** Cliente → servidor. acao: "trocar" (a no bando, b no plantel), "levar" (a do plantel), "guardar" e "frente" (a do bando). */
+	/**
+	 * Cliente → servidor. acao: "trocar" (a e b mudam de lugar entre si; pelo menos um é do bando), "levar" (a do plantel),
+	 * "guardar" e "frente" (a do bando) e "favorito" (liga ou desliga a estrela de a, em qualquer lugar).
+	 */
 	public record Pedido(String acao, UUID a, UUID b) implements CustomPacketPayload {
 		public static final Type<Pedido> TIPO = new Type<>(GaletocraftMod.id("organizar_bando"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Pedido> CODEC = StreamCodec.composite(
@@ -45,6 +48,7 @@ public final class OrganizarBando {
 			case "levar" -> eq.levarAoBando(p.a());
 			case "guardar" -> eq.guardarNoPlantel(p.a());
 			case "frente" -> eq.porNaFrente(p.a());
+			case "favorito" -> eq.favoritar(p.a());
 			default -> null;
 		};
 	}
@@ -56,6 +60,7 @@ public final class OrganizarBando {
 		if (depois == null)
 			return;
 		EquipeTreinador.gravar(jogador, depois);
-		Vozes.cantar(jogador.level(), jogador, depois.equipe().get(0).especie(), 0.6f);
+		if (!"favorito".equals(p.acao()))
+			Vozes.cantar(jogador.level(), jogador, depois.equipe().get(0).especie(), 0.6f);
 	}
 }
