@@ -8,7 +8,7 @@
   "cartela.feita": ["Carimbada!", "Stamped!"],
   "cartela.premio": ["Fez três em linha? Cada um do Bando ganha a XP de uma vitória.", "Get three in a row and each galeto in your Flock earns a win's worth of XP."],
   "cartela.premio.xp": ["+%s XP para cada um", "+%s XP each"],
-  "cartela.conta": ["Só conta Rinha que dá XP, e ir até o fim. Capturar não é vencer. A cartela não tem prazo.", "Only Rinhas that give XP count, and only if you see them through. A capture isn't a win. The card never expires."],
+  "cartela.conta": ["Só conta Rinha que dá XP, e ir até o fim. A escada vale só no desenho dela. Capturar não é vencer. A cartela não tem prazo.", "Only Rinhas that give XP count, and only if you see them through. The ladder counts only for its own picture. A capture isn't a win. The card never expires."],
   "cartela.falta.nada": ["Qualquer linha serve: deitada, em pé ou de atravessado.", "Any line will do: across, down, or diagonal."],
   "cartela.falta.1": ["Só falta um:", "Just one to go:"],
   "cartela.falta.2": ["Faltam dois:", "Two to go:"],
