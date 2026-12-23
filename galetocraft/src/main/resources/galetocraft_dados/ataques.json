@@ -15,7 +15,7 @@
   },
   "G003": {
    "nome": "Galope de Carvão",
-   "texto": "Quanto mais ferido o usuário, mais forte: até +100% de dano.",
+   "texto": "Quanto menos Vigor o usuário tem, mais forte: até +100% de dano.",
    "vigor_perdido": 100
   },
   "G004": {
@@ -979,7 +979,7 @@
   },
   "gc019a001": {
    "nome": "Asa da Aurora",
-   "texto": "Cura 10% do Vigor do mais ferido do bando.",
+   "texto": "Quem tem menos Vigor no bando recupera 10%.",
    "apos_dano": [
     {
      "tipo": "cura",

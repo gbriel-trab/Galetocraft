@@ -248,11 +248,11 @@ S("gc019a011", 40, bruto("Ninho por 4 rodadas: quem estiver em campo do seu lado
 S("gc019a013", 40, nao_cai())
 S("gc019a014", 50, cura(25), protege(25))
 S("gc019a015", 40, cura(50), estado("chamusca", "usuario"))
-S("gc019a016", 40, bruto("O aliado mais ferido da reserva ganha um escudo de 25% do Vigor até ele quebrar.",
+S("gc019a016", 40, bruto("O aliado da reserva com menos Vigor ganha um escudo de 25% do Vigor até ele quebrar.",
                          {"tipo": "em", "quem": "reserva", "efeitos": [{"tipo": "escudo", "fracao": 0.25, "rodadas": 0}]}))
 S("gc019a018", 40, bruto("Passa o estado negativo do usuário para o adversário. Sem estado, recupera 25% do Vigor.",
                          {"tipo": "passa_estado", "senao_cura": 0.25}))
-S("gc019a019", 40, bruto("Dá 25% do próprio Vigor para curar 50% do Vigor do aliado mais ferido da reserva.",
+S("gc019a019", 40, bruto("Dá 25% do próprio Vigor, e o aliado da reserva com menos Vigor recupera 50%.",
                          {"tipo": "sacrificio", "fracao": 0.25},
                          {"tipo": "em", "quem": "reserva", "efeitos": [{"tipo": "cura", "fracao": 0.5}]}))
 S("gc019a020", 60, cura(10, "bando"), torcida(25))
@@ -372,7 +372,7 @@ PASSIVAS = {
     16: (None, "Golpes de suporte gastam metade do fôlego."),
     17: (None, "Aprende com a pancada: golpes do mesmo tipo (físico ou mágico) do último que levou causam 25% menos dano."),
     18: (None, "Golpes mágicos causam +50% de dano em quem está com Chamusca ou Envenenado."),
-    19: (None, "Tem 3 chamas por Rinha: ferido, queima uma no fim da rodada e recupera 5% do Vigor. As curas dele rendem +25%."),
+    19: (None, "Tem 3 chamas por Rinha: sem o Vigor cheio, queima uma no fim da rodada e recupera 5%. As curas dele rendem +25%."),
     20: (None, "Abaixo da metade do Vigor, causa +25% de dano. Uma vez por Rinha, quando um ataque o deixa com 25% do Vigor ou menos, ganha um escudo de 10%."),
     21: (None, "O Sussurro do Assoalho deixa o Selo da Cabana por 2 rodadas: o adversário recupera metade do Vigor nas curas e perde 5% por "
                "rodada."),

@@ -32,7 +32,7 @@ Vale para todos os textos de `ferramentas/idiomas/`. O português manda; o ingl�
 | adversário | foe |
 | bônus; redutores | bonuses; debuffs |
 | golpes recebidos | moves that hit the user |
-| o mais ferido | the most injured |
+| com menos Vigor (nunca "ferido") | with the least Vigor (never *hurt* or *injured*) |
 | Concentração; se concentrar | Deep Breath; take a Deep Breath |
 | Eco Submerso / Brasa Regeneradora / Selo da Cabana | Sunken Echo / Renewing Ember / Hut Seal |
 | Carga Termoelétrica / Último Remendo | Thermoelectric Charge / Last Stitch |

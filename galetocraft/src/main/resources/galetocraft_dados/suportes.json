@@ -90,7 +90,7 @@
   },
   "G028": {
    "nome": "Banho Reparador",
-   "texto": "Cura 50% do Vigor do mais ferido do bando.",
+   "texto": "Quem tem menos Vigor no bando recupera 50%.",
    "exige": {},
    "efeitos": [
     {
@@ -1325,7 +1325,7 @@
   },
   "gc019a016": {
    "nome": "Ninho de Passagem",
-   "texto": "O aliado mais ferido da reserva ganha um escudo de 25% do Vigor até ele quebrar.",
+   "texto": "O aliado da reserva com menos Vigor ganha um escudo de 25% do Vigor até ele quebrar.",
    "exige": {},
    "efeitos": [
     {
@@ -1381,7 +1381,7 @@
   },
   "gc019a019": {
    "nome": "Brasa Compartilhada",
-   "texto": "Dá 25% do próprio Vigor para curar 50% do Vigor do aliado mais ferido da reserva.",
+   "texto": "Dá 25% do próprio Vigor, e o aliado da reserva com menos Vigor recupera 50%.",
    "exige": {},
    "efeitos": [
     {
@@ -1501,7 +1501,7 @@
   },
   "gc019o003": {
    "nome": "Alvorada Purificadora",
-   "texto": "Tira o estado negativo do bando inteiro. Cura 25% do Vigor do mais ferido do bando.",
+   "texto": "Tira o estado negativo do bando inteiro. Quem tem menos Vigor no bando recupera 25%.",
    "exige": {},
    "efeitos": [
     {

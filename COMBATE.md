@@ -103,7 +103,7 @@ Com 100, acende o botão EMBALO!. Ligado, o próximo golpe de ataque age primeir
 | #016 Libelocó | Voo de Remanso | Golpes de suporte gastam metade do fôlego. |
 | #017 Castorocó | Barragem Reforçada | Aprende com a pancada: golpes do mesmo tipo (físico ou mágico) do último que levou causam 25% menos dano. |
 | #018 Mariposocó | Escamas de Brasa | Golpes mágicos causam +50% de dano em quem está com Chamusca ou Envenenado. |
-| #019 Renacocó | Três Chamas da Vida | Tem 3 chamas por Rinha: ferido, queima uma no fim da rodada e recupera 5% do Vigor. As curas dele rendem +25%. |
+| #019 Renacocó | Três Chamas da Vida | Tem 3 chamas por Rinha: sem o Vigor cheio, queima uma no fim da rodada e recupera 5%. As curas dele rendem +25%. |
 | #020 Frankocó | Instinto de Reconstrução | Abaixo da metade do Vigor, causa +25% de dano. Uma vez por Rinha, quando um ataque o deixa com 25% do Vigor ou menos, ganha um escudo de 10%. |
 | #021 Cabacocó | Maldição do Lar Faminto | O Sussurro do Assoalho deixa o Selo da Cabana por 2 rodadas: o adversário recupera metade do Vigor nas curas e perde 5% por rodada. |
 | #022 Sirenocó | Partitura das Marés | Cada golpe é uma nota (+5 de fôlego): Água mágica é Dó, Ar mágico é Ré, suporte é Mi. Dó-Ré-Mi: próximo golpe mágico +25%. Ré-Dó-Mi: o adversário perde 20 de fôlego. Mi-Dó-Ré: os 2 próximos golpes recebidos causam 25% menos dano. Duas melodias diferentes preparam o Grande Finale (+50%). |
@@ -260,7 +260,7 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 **Espera o dono:**
 
 1. **Ficha do Wukocó**, à mão, em [FICHA_WUKOCO.md](FICHA_WUKOCO.md).
-2. **Rinha entre jogadores.** Falta escolher as regras: 3 contra 3, níveis iguais ou como estão, e se vale XP, Têmpera ou aposta.
+2. **Rinha entre jogadores.** Falta escolher as regras: 3 contra 3, níveis iguais ou como estão, e se vale XP e Têmpera. Aposta não entra no jogo, em Rinha nenhuma.
 3. **Itens, todos.** O dono quer refazer todos os itens mais para a frente (23/12). Até lá nenhum item novo entra, nem os segurados na Rinha.
 
 **Raridade.** No nível 50, um Caipira ganha de 24% a 45% dos duelos; a Lenda, 82%. É o esperado pela soma dos atributos.
@@ -377,11 +377,11 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Arrasto Magmático | 40 | 70 físico | +100% de dano em quem está com Chamusca, e a Chamusca passa. |
 | Brasa de Rebate | 40 | 80 físico | No próximo golpe recebido, metade do dano volta para quem bateu. |
 | Dentada de Carvão | 40 | 70 físico | O adversário fica Preso por 2 rodadas: não troca nem esquiva. |
-| Galope de Carvão | 40 | 70 físico | Quanto mais ferido o usuário, mais forte: até +100% de dano. |
+| Galope de Carvão | 40 | 70 físico | Quanto menos Vigor o usuário tem, mais forte: até +100% de dano. |
 | Garra de Escória | 40 | 70 físico | O adversário perde 10% do Vigor por rodada, por 2 rodadas. |
 | Investida das Três Caudas | 40 | 90 físico | Deixa a Brasa Regeneradora por 2 rodadas: o próximo golpe físico diferente que acertar recupera 10% do Vigor. |
 | Rastro das Caudas | 40 | 30 físico | Acerta 3 vezes. |
-| Asa da Aurora | 50 | 70 físico | Cura 10% do Vigor do mais ferido do bando. |
+| Asa da Aurora | 50 | 70 físico | Quem tem menos Vigor no bando recupera 10%. |
 | Chicote da Aurora | 50 | 90 físico | O adversário perde 25% de Agilidade por 2 rodadas. |
 | Garra Vulcânica | 50 | 80 físico | Os 2 próximos golpes físicos no adversário causam +25% de dano. |
 | Quebra-Forja | 60 | 100 físico | Quebra proteções, escudos e bônus de defesa antes de bater: +50% de dano se havia algum. |
@@ -411,7 +411,7 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Pacto da Retomada | 30 | O próximo aliado a entrar recupera 25% do Vigor quando acertar o primeiro ataque. |
 | Retorno de Cinzas | 30 | O próximo golpe físico recebido causa 25% menos dano e deixa Chamusca em quem bateu. |
 | Asas da Vigília | 40 | O próximo golpe que fosse derrubar o usuário o deixa com 1 de Vigor. |
-| Brasa Compartilhada | 40 | Dá 25% do próprio Vigor para curar 50% do Vigor do aliado mais ferido da reserva. |
+| Brasa Compartilhada | 40 | Dá 25% do próprio Vigor, e o aliado da reserva com menos Vigor recupera 50%. |
 | Chama Reparadora | 40 | Passa o estado negativo do usuário para o adversário. Sem estado, recupera 25% do Vigor. |
 | Coração de Duas Chamas | 40 | Os 2 próximos ataques causam +50% de dano. Cada um custa 10% do Vigor. |
 | Descanso na Brasa | 40 | Recupera 50% do Vigor. O usuário fica com Chamusca. |
@@ -419,10 +419,10 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Fornalha Resguardada | 40 | Os 3 próximos golpes mágicos recebidos causam 25% menos dano. Imune a Chamusca por 3 rodadas. |
 | Manto da Fornalha | 40 | Só funciona no Ensolarado. Os 2 próximos golpes recebidos causam 50% menos dano. Imune a Chamusca por 3 rodadas. |
 | Ninho das Cinzas | 40 | Ninho por 4 rodadas: quem estiver em campo do seu lado recupera 5% do Vigor em cada uma, mesmo depois de trocar. |
-| Ninho de Passagem | 40 | O aliado mais ferido da reserva ganha um escudo de 25% do Vigor até ele quebrar. |
+| Ninho de Passagem | 40 | O aliado da reserva com menos Vigor ganha um escudo de 25% do Vigor até ele quebrar. |
 | Oração do Retorno | 40 | O próximo aliado a entrar recebe 50% menos dano nos 2 próximos golpes. |
 | Reacender | 40 | Recupera 25% do Vigor (50% no Ensolarado). |
-| Alvorada Purificadora | 50 | Tira o estado negativo do bando inteiro. Cura 25% do Vigor do mais ferido do bando. |
+| Alvorada Purificadora | 50 | Tira o estado negativo do bando inteiro. Quem tem menos Vigor no bando recupera 25%. |
 | Armadura de Brasa | 50 | Por 4 rodadas, cada golpe que acertar o usuário tira 10% do Vigor de quem bateu. |
 | Fogo de Amparo | 50 | Recupera 25% do Vigor. O próximo golpe recebido causa 25% menos dano. |
 | Coro das Três Chamas | 60 | Cura 10% do Vigor do bando inteiro. +25 na sua Torcida. |
@@ -621,7 +621,7 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 | Redemoinho Exaustivo | 40 | Armadilha (2 cargas): o adversário que atacar ou entrar fica Afogado. |
 | Véu de Maré | 40 | Recebe 25% menos dano mágico até sair de campo. |
 | Ária da Maré Eterna | 40 | Ganha um escudo de 25% do Vigor por 2 rodadas (50% se fechar uma melodia). |
-| Banho Reparador | 50 | Cura 50% do Vigor do mais ferido do bando. |
+| Banho Reparador | 50 | Quem tem menos Vigor no bando recupera 50%. |
 | Banho Sereno | 50 | Recupera 25% do Vigor. Tira o estado negativo do usuário. |
 | Maré da Consciência | 50 | Os 3 próximos ataques mágicos causam +25% de dano. Os 3 próximos golpes mágicos recebidos causam 25% menos dano. |
 | Coroa de Aguaceiro | 60 | Invoca a Chuva por 5 rodadas. Recupera 10% do Vigor no fim de cada rodada de Chuva. |

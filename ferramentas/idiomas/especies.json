@@ -54,7 +54,7 @@
   "passiva.mariposoco.texto": ["Golpes mágicos causam +50%% de dano em quem está com Chamusca ou Envenenado.", "Magic moves deal +50%% damage to Scorched or Poisoned foes."],
   "habito.mariposoco": ["Primeiro te deixa com um estado negativo, depois usa o golpe mais forte.", "First it leaves you with a bad status, then it uses its strongest move."],
   "passiva.renacoco": ["Três Chamas da Vida", "Three Flames of Life"],
-  "passiva.renacoco.texto": ["Tem 3 chamas por Rinha: ferido, queima uma no fim da rodada e recupera 5%% do Vigor. As curas dele rendem +25%%.", "Has 3 flames per Rinha: while hurt, it burns one at the end of each round and recovers 5%% Vigor. Its healing is 25%% stronger."],
+  "passiva.renacoco.texto": ["Tem 3 chamas por Rinha: sem o Vigor cheio, queima uma no fim da rodada e recupera 5%%. As curas dele rendem +25%%.", "Has 3 flames per Rinha: when its Vigor isn't full, it burns one at the end of the round and recovers 5%%. Its healing is 25%% stronger."],
   "habito.renacoco": ["Abaixo da metade do Vigor, para de atacar e se cura.", "Below half Vigor, it stops attacking and heals itself."],
   "passiva.frankoco": ["Instinto de Reconstrução", "Mending Instinct"],
   "passiva.frankoco.texto": ["Abaixo da metade do Vigor, causa +25%% de dano. Uma vez por Rinha, quando um ataque o deixa com 25%% do Vigor ou menos, ganha um escudo de 10%%.", "Below half Vigor, it deals +25%% damage. Once per Rinha, when an attack leaves it at 25%% Vigor or less, it gains a shield worth 10%% Vigor."],

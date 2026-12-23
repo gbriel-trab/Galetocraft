@@ -123,7 +123,7 @@
   "rinha.leitura": ["Leitura Perfeita! %s ganha +8 de pressão no próximo ataque.", "Perfect Read! %s gets +8 pressure on its next attack."],
   "rinha.pena.canto": ["Canto da Guarda: %s recuperou 15 de fôlego!", "Guard Song: %s recovered 15 breath!"],
   "rinha.pena.guarda_errada": ["A Pena de Ritmo foi gasta na guarda errada.", "The Rhythm Feather was spent on the wrong guard."],
-  "rinha.se_feriu": ["%1$s se feriu ao bater: perdeu %2$s de Vigor!", "%1$s got hurt by its own attack: it lost %2$s Vigor!"],
+  "rinha.se_feriu": ["%1$s bateu e levou de volta: perdeu %2$s de Vigor!", "%1$s hit and got it right back: it lost %2$s Vigor!"],
   "rinha.se_recolheu": ["%1$s se recolheu e recuperou %2$s de Vigor!", "%1$s curled up and recovered %2$s Vigor!"],
   "rinha.selo_se_desfez": ["O Selo da Cabana se desfez.", "The Hut Seal broke."],
   "rinha.ja_esta_com": ["%1$s já está com %2$s.", "%1$s is already suffering from %2$s."],

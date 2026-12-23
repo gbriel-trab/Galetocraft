@@ -1,5 +1,13 @@
 # Galetocraft
 
+> **Aqui a Rinha é fantasia.** Os galetos lutam por turnos porque gostam. Na luta, ninguém sangra, ninguém morre e não há aposta. Quem perde vê estrelas, levanta e sacode as penas. Rinha de verdade é crueldade, e somos contra.
+>
+> Uma palavra do jogo pode confundir: **Sangue**, aqui, é o que o galeto traz de família (seis números de 1 a 40, como o talento de cada um). Não tem nada a ver com machucado.
+
+> **In this mod, the Rinha is pure fantasy.** Galetos battle in turns because they enjoy it. Nobody bleeds, nobody dies, and there is no betting. The loser sees stars, gets back up and shakes its feathers. Real cockfighting is cruelty, and we stand against it.
+>
+> One word may be misleading: a galeto's **Bloodline** is what it inherits from its family (six numbers from 1 to 40, like talents). It has nothing to do with injuries.
+
 Projeto Galetocraft: código, modelos, ferramentas e acervo documental.
 
 Todos os direitos reservados. O que pode e o que não pode está em [`galetocraft/LICENSE`](galetocraft/LICENSE).

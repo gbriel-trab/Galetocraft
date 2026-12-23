@@ -163,7 +163,7 @@ def custa_vigor(p):
 
 
 def vigor_perdido(p):
-    return E(f"Quanto mais ferido o usuário, mais forte: até +{p}% de dano.", 20, {"vigor_perdido": p})
+    return E(f"Quanto menos Vigor o usuário tem, mais forte: até +{p}% de dano.", 20, {"vigor_perdido": p})
 
 
 def usa_defesa():
@@ -298,7 +298,7 @@ def prende(n):
 
 
 def cura(pct, quem="usuario"):
-    frase = {"usuario": f"Recupera {pct}% do Vigor.", "aliado": f"Cura {pct}% do Vigor do mais ferido do bando.",
+    frase = {"usuario": f"Recupera {pct}% do Vigor.", "aliado": f"Quem tem menos Vigor no bando recupera {pct}%.",
              "bando": f"Cura {pct}% do Vigor do bando inteiro."}[quem]
     return E(frase, 30, efeitos=[{"tipo": "cura", "alvo": quem, "fracao": pct / 100}])
 

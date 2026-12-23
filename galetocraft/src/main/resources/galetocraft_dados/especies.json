@@ -689,7 +689,7 @@
    },
    "peso_kg": 6.8,
    "passiva": "Três Chamas da Vida",
-   "passiva_descricao": "Tem 3 chamas por Rinha: ferido, queima uma no fim da rodada e recupera 5% do Vigor. As curas dele rendem +25%.",
+   "passiva_descricao": "Tem 3 chamas por Rinha: sem o Vigor cheio, queima uma no fim da rodada e recupera 5%. As curas dele rendem +25%.",
    "ala_principal": "Arcanos",
    "ala_secundaria": null,
    "probabilidade_macho": 0.5,

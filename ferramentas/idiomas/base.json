@@ -92,7 +92,7 @@
   "sons.ligado": ["Ligado", "On"],
   "sons.desligado": ["Desligado", "Off"],
   "subtitles.galetocraft.voz.canto": ["Galeto canta", "Galeto crows"],
-  "subtitles.galetocraft.voz.dor": ["Galeto se machuca", "Galeto is hurt"],
+  "subtitles.galetocraft.voz.dor": ["Galeto reclama", "Galeto squawks"],
   "subtitles.galetocraft.voz.queda": ["Galeto cai", "Galeto goes down"],
   "subtitles.galetocraft.berrante": ["Berrante toca ao longe", "Horn sounds in the distance"]
 }
