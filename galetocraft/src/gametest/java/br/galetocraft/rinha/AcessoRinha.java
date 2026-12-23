@@ -37,6 +37,12 @@ public final class AcessoRinha {
 			});
 	}
 
+	/** O adversário com cinco vezes o Vigor nesta rodada: nem o golpe mais forte acaba com a luta antes de a cena ver os outros. */
+	public static void adversarioAguenta(ServerPlayer p) {
+		if (rinha(p) != null)
+			rinha(p).advs.stream().filter(Combatente::vivo).forEach(c -> c.hp = c.hpMax * 5);
+	}
+
 	/**
 	 * Arruma a luta para este golpe do ativo poder ser usado agora: o clima ou o santuário que ele pede, o estado ou o bônus do
 	 * adversário, um ferido ou um caído na reserva. Devolve o que ainda falta, ou null se ele já pode.

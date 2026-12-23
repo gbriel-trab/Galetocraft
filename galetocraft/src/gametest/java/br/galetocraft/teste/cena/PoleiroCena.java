@@ -347,7 +347,8 @@ public final class PoleiroCena implements CenaNoJogo {
 		// no dia seguinte, outro
 		palco.comando("time add 12000");
 		palco.esperar(260);
-		palco.conferir(cena().startsWith("SOLTOS"), "de manhã voltam a passear: " + cena());
+		// se a noite já tinha caído, há fila de cantos, e o do alto só desce depois da vez dele
+		palco.conferir(esperarCena("SOLTOS", 400), "de manhã voltam a passear: " + cena());
 		palco.comando("time add 12000");
 		palco.esperar(12);
 		esperarCena("DORMINDO", 900);
