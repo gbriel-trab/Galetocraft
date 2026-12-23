@@ -6,13 +6,14 @@ import br.galetocraft.dados.Animacoes;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.galo.Individuo;
+import br.galetocraft.registro.ModSons;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -76,12 +77,13 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	private Individuo individuo;
 	/** Está numa Rinha agora (parado, invulnerável, não pode ser capturado no mundo). */
 	private boolean emRinha;
-	/** Galeto de um treinador posto em campo na Rinha: só existe durante o combate e nunca é salvo no mundo. */
-	private boolean doTreinador;
 
 	/** Pose do momento, sincronizada: {@link #NORMAL}, {@link #DORMINDO}, {@link #VOANDO} ou {@link #DESMAIADO}. */
 	private static final EntityDataAccessor<Byte> SITUACAO = SynchedEntityData.defineId(GaloEntity.class, EntityDataSerializers.BYTE);
 	private static final byte NORMAL = 0, DORMINDO = 1, VOANDO = 2, DESMAIADO = 3;
+
+	/** O que ele está fazendo no mundo ({@link Papel}), sincronizado. */
+	private static final EntityDataAccessor<Byte> PAPEL = SynchedEntityData.defineId(GaloEntity.class, EntityDataSerializers.BYTE);
 
 	/** Modificadores de velocidade dos objetivos: o passeio de cada espécie sai de {@link #modPasseio()}. */
 	public static final double MOD_PASSEIO = 0.8, MOD_PERSEGUIR = 1.2;
@@ -97,6 +99,11 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 
 	// servidor: qual ação está tocando, para uma reação menor não cortar uma maior (o canto não corta o golpe)
 	private int acaoAte, prioridadeAcao;
+	/** Quanto dura a corrida para o mato, no máximo, e a distância de todos em que ele já pode sumir. */
+	private static final int TICKS_DESPEDIDA = 200;
+	private static final double LONGE_PARA_SUMIR = 24;
+	/** Servidor: tick em que quem está indo embora some, longe ou não (0 = não está indo). */
+	private int emboraEm;
 	/** Servidor: tick em que a cura do Renacocó faz efeito (0 = nenhuma). */
 	private int curaEm;
 	// cliente: relógios do piscar, das manias e da nuvem do Wukocó (em ticks de idade do animável)
@@ -114,6 +121,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		super.defineSynchedData(dados);
 		dados.define(EM_RINHA, false);
 		dados.define(SITUACAO, NORMAL);
+		dados.define(PAPEL, (byte) Papel.MATO.ordinal());
 	}
 
 	public static AttributeSupplier.Builder criarAtributos(double vida, double velocidade, double dano) {
@@ -147,8 +155,28 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		return emRinha || entityData.get(EM_RINHA);
 	}
 
+	/** Cópia de um galeto de alguém (Rinha, poleiro, montaria...): nunca é salva no mundo. */
 	public boolean doTreinador() {
-		return doTreinador;
+		return papel().copia();
+	}
+
+	/** O que ele está fazendo no mundo. */
+	public Papel papel() {
+		return Papel.de(entityData.get(PAPEL));
+	}
+
+	public void definirPapel(Papel novo) {
+		entityData.set(PAPEL, (byte) novo.ordinal());
+	}
+
+	/** Dá para lançar um galeto contra ele agora. */
+	public boolean desafiavel() {
+		return isAlive() && papel().desafiavel() && !emRinha();
+	}
+
+	/** Dá para tentar capturá-lo com a Pena agora. */
+	public boolean capturavel() {
+		return isAlive() && papel().capturavel() && !emRinha();
 	}
 
 	/** Os clipes de animação da espécie. */
@@ -188,20 +216,69 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		getNavigation().stop();
 	}
 
-	/** Usa o indivíduo de um galeto da equipe (é uma cópia temporária para a Rinha). */
+	/** Vira a cópia temporária de um galeto da equipe, para a Rinha. */
 	public void tornarDoTreinador(Individuo ind) {
+		tornarCopia(ind, Papel.EM_CAMPO);
+	}
+
+	/** Vira a cópia de um galeto de alguém, com o indivíduo dele: não é salva no mundo e some com a Rinha, o poleiro... */
+	public void tornarCopia(Individuo ind, Papel papel) {
 		this.individuo = ind;
-		this.doTreinador = true;
+		definirPapel(papel);
+	}
+
+	/**
+	 * Põe no mundo a cópia de um galeto de alguém. Ela não é salva: quem a criou guarda a referência (ou o UUID) e a
+	 * apaga quando não precisar mais.
+	 *
+	 * @param giro para onde olha, em graus (yaw)
+	 * @return null se a espécie não existe ou se ali não é um pedaço carregado do mundo
+	 */
+	public static GaloEntity porCopia(ServerLevel mundo, String especie, Individuo ind, Papel papel, Vec3 onde, float giro) {
+		final Identifier id = br.galetocraft.GaletocraftMod.id(especie);
+		if (!BuiltInRegistries.ENTITY_TYPE.containsKey(id)
+				|| !(BuiltInRegistries.ENTITY_TYPE.getValue(id).create(mundo, EntitySpawnReason.MOB_SUMMONED) instanceof GaloEntity g))
+			return null;
+		g.tornarCopia(ind.copia(), papel);
+		g.snapTo(onde.x, onde.y, onde.z, giro, 0);
+		g.setYHeadRot(giro);
+		g.setYBodyRot(giro);
+		return mundo.addFreshEntity(g) ? g : null;
+	}
+
+	/** Cópias não somem por estarem longe do jogador: quem as criou é que as apaga. */
+	@Override
+	public boolean requiresCustomPersistence() {
+		return papel().copia() || super.requiresCustomPersistence();
+	}
+
+	/**
+	 * Vai embora para o mato: corre para longe de quem está perto e some. Daqui em diante ninguém o desafia nem o captura.
+	 * Vale para o indomado que perdeu a Rinha, o que foi solto, a visita antiga...
+	 */
+	public void irEmbora() {
+		if (level().isClientSide() || papel() == Papel.DESPEDIDA)
+			return;
+		definirPapel(Papel.DESPEDIDA);
+		setDormindo(false);
+		setTarget(null);
+		getNavigation().stop();
+		this.emboraEm = this.tickCount + TICKS_DESPEDIDA;
+	}
+
+	/** Troca o indivíduo de um galeto do mato (o da estreia, o do reduto, o solto pelo jogador). */
+	public void definirIndividuo(Individuo ind) {
+		this.individuo = ind;
 	}
 
 	/** Selvagem = não pertence a treinador nenhum. */
 	public boolean selvagem() {
-		return !doTreinador;
+		return !papel().copia();
 	}
 
 	@Override
 	public boolean shouldBeSaved() {
-		return !doTreinador && super.shouldBeSaved();
+		return selvagem() && super.shouldBeSaved();
 	}
 
 	@Override
@@ -231,17 +308,24 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	protected void addAdditionalSaveData(ValueOutput saida) {
 		super.addAdditionalSaveData(saida);
 		individuo().salvar(saida.child("galeto"));
+		if (papel() != Papel.MATO)
+			saida.putString("papel", papel().name());
 	}
 
 	@Override
 	protected void readAdditionalSaveData(ValueInput entrada) {
 		super.readAdditionalSaveData(entrada);
 		entrada.child("galeto").map(Individuo::ler).ifPresent(ind -> this.individuo = ind);
+		final String papel = entrada.getStringOr("papel", "");
+		for (Papel p : Papel.values())
+			if (p.name().equals(papel) && !p.copia())
+				definirPapel(p);
 	}
 
 	@Override
 	protected void registerGoals() {
 		this.goalSelector.addGoal(0, new FloatGoal(this));
+		this.goalSelector.addGoal(0, new IrEmboraGoal(this));
 		this.goalSelector.addGoal(1, new MeleeAttackGoal(this, MOD_PERSEGUIR, false));
 		this.goalSelector.addGoal(2, new DormirGoal(this));
 		if (clipes().tem("voo"))
@@ -264,20 +348,25 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		return Math.clamp(Math.sqrt(natural * ANDAR_MAX * 0.9 / K_VELOCIDADE) / atributo, 0.4, MOD_PASSEIO);
 	}
 
-	// ---- sons (por enquanto, os da galinha) ----
+	// ---- sons: os da galinha, no tom da espécie ----
 	@Override
 	protected SoundEvent getAmbientSound() {
-		return isDormindo() ? null : SoundEvents.CHICKEN_AMBIENT;
+		return isDormindo() ? null : ModSons.VOZ;
 	}
 
 	@Override
 	protected SoundEvent getHurtSound(DamageSource fonte) {
-		return SoundEvents.CHICKEN_HURT;
+		return ModSons.VOZ_DOR;
 	}
 
 	@Override
 	protected SoundEvent getDeathSound() {
-		return SoundEvents.CHICKEN_DEATH;
+		return ModSons.VOZ_QUEDA;
+	}
+
+	@Override
+	public float getVoicePitch() {
+		return Vozes.tom(especie()) * (0.96f + getRandom().nextFloat() * 0.08f);
 	}
 
 	// ---- ações disparadas pelo servidor ----
@@ -373,6 +462,18 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	@Override
 	protected void customServerAiStep(ServerLevel mundo) {
 		super.customServerAiStep(mundo);
+		if (papel() == Papel.DESPEDIDA && !emRinha()) {
+			// quem foi salvo no meio da corrida recomeça a contar
+			if (this.emboraEm == 0)
+				this.emboraEm = this.tickCount + TICKS_DESPEDIDA;
+			final Player perto = mundo.getNearestPlayer(this, LONGE_PARA_SUMIR);
+			if (perto == null || this.tickCount >= this.emboraEm) {
+				if (perto != null)
+					mundo.sendParticles(net.minecraft.core.particles.ParticleTypes.POOF, getX(), getY(0.5), getZ(), 10, 0.3, 0.4, 0.3, 0.02);
+				discard();
+				return;
+			}
+		}
 		if (this.curaEm > 0 && this.tickCount >= this.curaEm) {
 			this.curaEm = 0;
 			heal(getMaxHealth() * 0.2f);
@@ -504,7 +605,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		this.proximaMania = -1;
 		this.paradoDesde = -1;
 		final double velocidade = passada * 5.0;
-		final boolean corre = isAggressive();
+		final boolean corre = isAggressive() || papel() == Papel.DESPEDIDA;
 		final double natural = corre ? ficha.correr() : ficha.andar();
 		if (natural > 0)
 			teste.setControllerSpeed((float) Math.clamp(velocidade / natural, 0.5, corre ? CORRER_MAX : ANDAR_MAX));
@@ -575,6 +676,37 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		return this.cache;
 	}
 
+	/** Corre para longe do jogador mais próximo enquanto está indo embora ({@link #irEmbora}). */
+	static class IrEmboraGoal extends Goal {
+		private final GaloEntity galo;
+
+		IrEmboraGoal(GaloEntity galo) {
+			this.galo = galo;
+			setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
+		}
+
+		@Override
+		public boolean canUse() {
+			return this.galo.papel() == Papel.DESPEDIDA;
+		}
+
+		@Override
+		public void tick() {
+			if (!this.galo.getNavigation().isDone())
+				return;
+			final Player perto = this.galo.level().getNearestPlayer(this.galo, 32);
+			final Vec3 de = perto != null ? perto.position() : this.galo.position();
+			final Vec3 para = net.minecraft.world.entity.ai.util.DefaultRandomPos.getPosAway(this.galo, 16, 7, de);
+			if (para != null)
+				this.galo.getNavigation().moveTo(para.x, para.y, para.z, MOD_PERSEGUIR);
+		}
+
+		@Override
+		public void stop() {
+			this.galo.getNavigation().stop();
+		}
+	}
+
 	/**
 	 * À noite, parado e sem alvo, o galo dorme: para de andar e de olhar em volta. Acorda de manhã, ao levar dano ou
 	 * quando arruma briga (a perseguição tem prioridade maior e interrompe o sono). Quem é da noite (habitat noturno)
@@ -602,7 +734,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 
 		private boolean podeDormir() {
 			final Level mundo = this.galo.level();
-			return mundo.dimensionType().hasSkyLight() && (this.noturno ? mundo.isBrightOutside() : mundo.isDarkOutside())
+			return this.galo.papel() != Papel.DESPEDIDA && mundo.dimensionType().hasSkyLight() && (this.noturno ? mundo.isBrightOutside() : mundo.isDarkOutside())
 					&& this.galo.getTarget() == null && this.galo.getLastHurtByMob() == null
 					&& this.galo.onGround() && !this.galo.isInWater();
 		}

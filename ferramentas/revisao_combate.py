@@ -34,6 +34,9 @@ CLIMA = {"sol": ("clima", "ensolarado", "o Ensolarado", "no Ensolarado"), "chuva
          "raizes": ("santuario", "santuario_raizes", "o Santuário das Raízes", "no Santuário das Raízes"),
          "raios": ("santuario", "santuario_raios", "o Santuário dos Raios", "no Santuário dos Raios")}
 RODADAS_DO_CAMPO = 5
+# Vigor (atributo no nível 50) que o dono decidiu por cima do banco. Renacocó: 180 -> 160 em 23/12/2026 (ideia 35 do estudo de
+# feedbacks): a soma dos atributos dele passa a 550, igual à dos outros Encantados.
+VIGOR = {"renacoco": 160}
 
 
 class E(dict):
@@ -622,6 +625,8 @@ def aplicar():
     for e in lista:
         nome, texto = PASSIVAS[e["numero"]]
         e["passiva"], e["passiva_descricao"] = nome or e["passiva"], texto
+        if e["id"] in VIGOR:
+            e["atributos_nivel_50"]["hp"] = VIGOR[e["id"]]
         e.pop("habito", None)
         if e["numero"] in HABITOS:
             habito, passos = HABITOS[e["numero"]]

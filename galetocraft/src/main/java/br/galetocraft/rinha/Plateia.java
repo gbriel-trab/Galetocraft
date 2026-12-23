@@ -5,6 +5,7 @@ import java.util.List;
 
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
+import br.galetocraft.registro.ModSons;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -106,7 +107,7 @@ final class Plateia {
 			mundo.sendParticles(ParticleTypes.NOTE, g.getX(), g.getY() + 0.9, g.getZ(), notas, 0.25, 0.15, 0.25, 1.0);
 		}
 		if (!galinhas.isEmpty())
-			mundo.playSound(null, galinhas.get(0).blockPosition(), SoundEvents.CHICKEN_AMBIENT, SoundSource.NEUTRAL, 1.0f, 1.3f);
+			mundo.playSound(null, galinhas.get(0).blockPosition(), ModSons.VOZ, SoundSource.NEUTRAL, 1.0f, 1.3f);
 	}
 
 	/** Torcida cheia: festa até o Embalo ser usado (corações e notas de vez em quando). */

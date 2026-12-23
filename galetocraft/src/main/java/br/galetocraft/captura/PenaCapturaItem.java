@@ -3,8 +3,8 @@ package br.galetocraft.captura;
 import java.util.function.Consumer;
 
 import br.galetocraft.dados.DadosGaletocraft;
-import br.galetocraft.dados.Regras;
 import br.galetocraft.entidade.GaloEntity;
+import br.galetocraft.jogador.PenaDoJogador;
 import br.galetocraft.registro.ModItens;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -28,12 +28,15 @@ public class PenaCapturaItem extends Item {
 		super(propriedades);
 	}
 
-	public static long xp(ItemStack pena) {
-		return pena.getOrDefault(ModItens.PENA_XP, 0L);
-	}
+	/**
+	 * Quem está olhando a Pena (o jogador deste computador), para o brilho e a descrição mostrarem o nível dele. No
+	 * servidor não há ninguém olhando. O cliente troca na inicialização.
+	 */
+	public static java.util.function.Supplier<Player> quemOlha = () -> null;
 
-	public static int nivel(ItemStack pena) {
-		return Regras.nivelPena(DadosGaletocraft.get(), xp(pena));
+	/** XP que ainda mora no item (Pena de mundo antigo; ver {@link PenaDoJogador#recolher}). */
+	public static long xpAntiga(ItemStack pena) {
+		return pena.getOrDefault(ModItens.PENA_XP, 0L);
 	}
 
 	/** Mirando de longe (até 12 blocos). */
@@ -59,17 +62,18 @@ public class PenaCapturaItem extends Item {
 
 	@Override
 	public boolean isFoil(ItemStack pena) {
-		return nivel(pena) >= 5;
+		return PenaDoJogador.nivel(quemOlha.get()) >= 5;
 	}
 
 	@Override
 	public void appendHoverText(ItemStack pena, TooltipContext contexto, TooltipDisplay exibicao,
 			Consumer<Component> linhas, TooltipFlag flag) {
 		final DadosGaletocraft d = DadosGaletocraft.get();
-		final int nivel = nivel(pena);
+		final Player dono = quemOlha.get();
+		final int nivel = PenaDoJogador.nivel(dono);
 		linhas.accept(Component.literal("Nível " + nivel + " de 5").withStyle(ChatFormatting.GOLD));
 		if (nivel < 5)
-			linhas.accept(Component.literal(xp(pena) + " / " + d.xpTotalPena(nivel + 1) + " XP").withStyle(ChatFormatting.GRAY));
+			linhas.accept(Component.literal(PenaDoJogador.xp(dono) + " / " + d.xpTotalPena(nivel + 1) + " XP").withStyle(ChatFormatting.GRAY));
 		else
 			linhas.accept(Component.literal("Captura Lendas").withStyle(ChatFormatting.LIGHT_PURPLE));
 		linhas.accept(Component.literal("Mire num galeto indomado e clique com o botão direito")

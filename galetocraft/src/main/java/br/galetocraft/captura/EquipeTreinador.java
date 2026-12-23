@@ -24,13 +24,22 @@ import net.minecraft.world.entity.player.Player;
 public record EquipeTreinador(List<Guardado> equipe, List<Guardado> reservas, boolean recebeuPena, boolean escolheuInicial) {
 	public static final int VAGAS_EQUIPE = 5;
 
-	/** Um Cocorídeo guardado: espécie + indivíduo (nível, sexo, Sangue) + identidade permanente. */
-	public record Guardado(UUID id, String especie, Individuo individuo) {
+	/** Um Cocorídeo guardado: espécie + indivíduo (nível, sexo, Sangue) + identidade permanente + o que ele viveu. */
+	public record Guardado(UUID id, String especie, Individuo individuo, Memoria memoria) {
 		public static final Codec<Guardado> CODEC = RecordCodecBuilder.create(i -> i.group(
 				UUIDUtil.CODEC.fieldOf("id").forGetter(Guardado::id),
 				Codec.STRING.fieldOf("especie").forGetter(Guardado::especie),
-				Individuo.CODEC.fieldOf("individuo").forGetter(Guardado::individuo))
+				Individuo.CODEC.fieldOf("individuo").forGetter(Guardado::individuo),
+				Memoria.CODEC.optionalFieldOf("memoria", Memoria.NOVA).forGetter(Guardado::memoria))
 				.apply(i, Guardado::new));
+
+		public Guardado(UUID id, String especie, Individuo individuo) {
+			this(id, especie, individuo, Memoria.NOVA);
+		}
+
+		public Guardado comMemoria(Memoria nova) {
+			return new Guardado(id, especie, individuo, nova);
+		}
 	}
 
 	public static final Codec<EquipeTreinador> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -57,8 +66,53 @@ public record EquipeTreinador(List<Guardado> equipe, List<Guardado> reservas, bo
 		GaletocraftMod.LOGGER.debug("Equipe do treinador: {}", TIPO);
 	}
 
+	/**
+	 * Grava a equipe nova no jogador e manda para a tela dele. Todo o jogo passa por aqui: nada de setAttached solto. Serve
+	 * também depois de mexer no {@link Individuo} de um galeto (que é o mesmo objeto): {@code gravar(p, de(p).copia())}.
+	 */
+	public static void gravar(net.minecraft.server.level.ServerPlayer jogador, EquipeTreinador nova) {
+		jogador.setAttached(TIPO, nova);
+	}
+
 	public int total() {
 		return equipe.size() + reservas.size();
+	}
+
+	/** O bando e depois o plantel, numa lista só. */
+	public List<Guardado> todos() {
+		final List<Guardado> l = new ArrayList<>(equipe);
+		l.addAll(reservas);
+		return l;
+	}
+
+	/** O galeto com esta identidade, no bando ou no plantel (null se não é deste treinador). */
+	public Guardado achar(UUID id) {
+		for (Guardado g : equipe)
+			if (g.id().equals(id))
+				return g;
+		for (Guardado g : reservas)
+			if (g.id().equals(id))
+				return g;
+		return null;
+	}
+
+	/** O maior nível que o treinador tem, no bando ou no plantel (1 se ele não tem nenhum). */
+	public int maiorNivel() {
+		return todos().stream().mapToInt(g -> g.individuo().nivel()).max().orElse(1);
+	}
+
+	/** Mesma equipe com um galeto mudado (apelido, estrela...); se ele não é daqui, devolve a mesma equipe. */
+	public EquipeTreinador mudar(UUID id, java.util.function.UnaryOperator<Guardado> mudanca) {
+		final java.util.function.UnaryOperator<Guardado> um = g -> g.id().equals(id) ? mudanca.apply(g) : g;
+		return new EquipeTreinador(equipe.stream().map(um).toList(), reservas.stream().map(um).toList(), recebeuPena, escolheuInicial);
+	}
+
+	/** Equipe sem este galeto (solto ou trocado). Null se ele não é daqui ou se o bando ficaria vazio. */
+	public EquipeTreinador sem(UUID id) {
+		if (achar(id) == null || equipe.size() <= 1 && indice(equipe, id) >= 0)
+			return null;
+		return new EquipeTreinador(equipe.stream().filter(g -> !g.id().equals(id)).toList(),
+				reservas.stream().filter(g -> !g.id().equals(id)).toList(), recebeuPena, escolheuInicial);
 	}
 
 	/** Nova equipe com o capturado (na equipe se houver vaga, senão nas reservas). */
@@ -81,7 +135,7 @@ public record EquipeTreinador(List<Guardado> equipe, List<Guardado> reservas, bo
 
 	/** Nova equipe com o galeto inicial escolhido (só uma vez por jogador). */
 	public EquipeTreinador comInicial(Guardado inicial) {
-		final EquipeTreinador e = comCapturado(inicial);
+		final EquipeTreinador e = comCapturado(inicial.comMemoria(inicial.memoria().comInicial()));
 		return new EquipeTreinador(e.equipe(), e.reservas(), recebeuPena, true);
 	}
 

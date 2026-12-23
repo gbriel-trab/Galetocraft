@@ -68,7 +68,7 @@ public final class EquiparGolpes {
 				continue;
 			final Especie esp = DadosGaletocraft.get().especie(g.especie());
 			g.individuo().escolherGolpes(validos(esp, g.individuo(), pedidos));
-			jogador.setAttached(EquipeTreinador.TIPO, eq.copia());
+			EquipeTreinador.gravar(jogador, eq.copia());
 			jogador.level().playSound(null, jogador.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 0.8f, 1.0f);
 			return;
 		}

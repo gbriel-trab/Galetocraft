@@ -60,7 +60,7 @@ public final class GerenciadorRinhas {
 		ServerPlayConnectionEvents.DISCONNECT.register((h, s) -> {
 			final Rinha r = RINHAS.get(h.getPlayer().getUUID());
 			if (r != null)
-				r.encerrar(null, false);
+				r.encerrar(null, EventosRinha.Fim.INTERROMPIDA);
 		});
 		// peças da arena e galinhas da Torcida que sobraram de uma Rinha interrompida (servidor fechado no meio) vão
 		// embora. Nunca na hora do carregamento: no servidor, execute() roda na mesma hora e apagar uma entidade no meio
@@ -104,7 +104,7 @@ public final class GerenciadorRinhas {
 		if (r.encerrada())
 			return;
 		if (!r.finalizando() && (!r.jogador.isAlive() || !r.entAdv.isAlive() || r.entMeu == null || !r.entMeu.isAlive())) {
-			r.encerrar("A Rinha foi interrompida.", false);
+			r.encerrar("A Rinha foi interrompida.", EventosRinha.Fim.INTERROMPIDA);
 			return;
 		}
 		if (r.jogador.position().distanceToSqr(r.posJogador) > 0.04)
@@ -119,7 +119,7 @@ public final class GerenciadorRinhas {
 			aviso(jogador, "Seu bando está vazio. Capture um galeto com a Pena de Captura.");
 			return;
 		}
-		final GaloEntity alvo = CapturaPena.alvoNaMira(jogador, ALCANCE_ARREMESSO);
+		final GaloEntity alvo = CapturaPena.alvoNaMira(jogador, ALCANCE_ARREMESSO, GaloEntity::desafiavel);
 		if (alvo == null) {
 			aviso(jogador, "Mire num galeto indomado para arremessar o seu.");
 			return;
@@ -129,12 +129,7 @@ public final class GerenciadorRinhas {
 			return;
 
 		// até 3 galetos da equipe, na ordem dela (HP cheio: o banco ainda não define cura entre Rinhas)
-		final List<Combatente> meus = new ArrayList<>();
-		for (EquipeTreinador.Guardado g : equipe.equipe()) {
-			final Especie e = DadosGaletocraft.get().especie(g.especie());
-			if (e != null && meus.size() < TAMANHO_EQUIPE_RINHA)
-				meus.add(new Combatente(e, g.individuo(), g));
-		}
+		final List<Combatente> meus = combatentes(equipe.equipe(), 0);
 		if (meus.isEmpty())
 			return;
 		final Combatente adv = new Combatente(espAlvo, alvo.individuo(), null);
@@ -188,40 +183,62 @@ public final class GerenciadorRinhas {
 		jogador.lookAt(EntityAnchorArgument.Anchor.EYES, new Vec3(olho.x - Math.sin(yaw) * dist, meio.y, olho.z + Math.cos(yaw) * dist));
 	}
 
+	/** Até 3 galetos desta lista prontos para lutar; com nível fixo, são cópias naquele nível. */
+	private static List<Combatente> combatentes(List<EquipeTreinador.Guardado> galetos, int nivelFixo) {
+		final List<Combatente> l = new ArrayList<>();
+		for (EquipeTreinador.Guardado g : galetos) {
+			final Especie e = DadosGaletocraft.get().especie(g.especie());
+			if (e == null || l.size() >= TAMANHO_EQUIPE_RINHA)
+				continue;
+			l.add(new Combatente(e, noNivel(g.individuo(), nivelFixo), g));
+		}
+		return l;
+	}
+
+	private static br.galetocraft.galo.Individuo noNivel(br.galetocraft.galo.Individuo ind, int nivelFixo) {
+		if (nivelFixo <= 0)
+			return ind;
+		final br.galetocraft.galo.Individuo copia = ind.copia();
+		copia.definirNivel(nivelFixo);
+		return copia;
+	}
+
 	/**
-	 * Treino com Mestre Elemental (formato oficial 3 × 3, um de cada lado em campo): o aprendiz entra primeiro, com
-	 * mais até 2 do bando; o Mestre leva o trio dele ({@code Mestres.trio}), todos no maior nível que o jogador tem
-	 * (bando e plantel), e cada um pode demonstrar o golpe escolhido. Os galetos surgem entre o jogador e o Mestre.
+	 * Começa uma Rinha marcada (formato oficial 3 × 3, um de cada lado em campo): Mestre, galista, escada... Os galetos
+	 * surgem entre o jogador e o adversário.
+	 *
+	 * @param escolhidos os galetos do jogador, na ordem em que entram, do bando ou do plantel (null = os 3 primeiros do
+	 *                   bando). Num treino, o primeiro é o aprendiz e os outros são completados com o bando.
+	 * @return false se não deu para começar (já está em Rinha, sem galetos, sem espaço)
 	 */
-	public static boolean iniciarTreino(ServerPlayer jogador, br.galetocraft.dados.Aprendizado.Mestre mestre, Entity npc,
-			UUID aprendizId, br.galetocraft.dados.Golpe golpe, List<Especie> especiesMestre) {
-		final Vec3 posMestre = npc.position();
-		if (emRinha(jogador) || especiesMestre.isEmpty())
+	public static boolean iniciar(ServerPlayer jogador, Desafio desafio, List<UUID> escolhidos) {
+		if (emRinha(jogador) || desafio.galetos.isEmpty() || desafio.lugar == null)
 			return false;
 		final EquipeTreinador equipe = EquipeTreinador.de(jogador);
-		final List<Combatente> meus = new ArrayList<>();
-		for (EquipeTreinador.Guardado g : equipe.equipe())
-			if (g.id().equals(aprendizId)) {
-				final Especie e = DadosGaletocraft.get().especie(g.especie());
-				if (e != null)
-					meus.add(new Combatente(e, g.individuo(), g));
+		final List<EquipeTreinador.Guardado> vao = new ArrayList<>();
+		if (escolhidos != null)
+			for (UUID id : escolhidos) {
+				final EquipeTreinador.Guardado g = equipe.achar(id);
+				if (g != null && !vao.contains(g))
+					vao.add(g);
 			}
+		if (escolhidos == null || desafio.ensina() && !vao.isEmpty())
+			for (EquipeTreinador.Guardado g : equipe.equipe())
+				if (vao.stream().noneMatch(v -> v.id().equals(g.id())))
+					vao.add(g);
+		final List<Combatente> meus = combatentes(vao, desafio.nivelFixo);
 		if (meus.isEmpty())
 			return false;
-		for (EquipeTreinador.Guardado g : equipe.equipe()) {
-			final Especie e = DadosGaletocraft.get().especie(g.especie());
-			if (e != null && !g.id().equals(aprendizId) && meus.size() < TAMANHO_EQUIPE_RINHA)
-				meus.add(new Combatente(e, g.individuo(), g));
-		}
-		int nivel = 1;
-		for (EquipeTreinador.Guardado g : equipe.equipe())
-			nivel = Math.max(nivel, g.individuo().nivel());
-		for (EquipeTreinador.Guardado g : equipe.reservas())
-			nivel = Math.max(nivel, g.individuo().nivel());
-		final net.minecraft.util.RandomSource rnd = jogador.getRandom();
+		desafio.aprendiz = meus.get(0);
+		final Vec3 posMestre = desafio.lugar;
 		final List<Combatente> advs = new ArrayList<>();
-		for (Especie e : especiesMestre)
-			advs.add(new Combatente(e, br.galetocraft.galo.Individuo.novo(e, rnd, nivel), null, golpe));
+		for (EquipeTreinador.Guardado g : desafio.galetos) {
+			final Especie e = DadosGaletocraft.get().especie(g.especie());
+			if (e != null && advs.size() < TAMANHO_EQUIPE_RINHA)
+				advs.add(new Combatente(e, noNivel(g.individuo(), desafio.nivelFixo), null, desafio.golpe));
+		}
+		if (advs.isEmpty())
+			return false;
 
 		// arena: os dois galetos entre o jogador e o Mestre, um pouco de lado para a câmera ver os dois
 		final ServerLevel mundo = (ServerLevel) jogador.level();
@@ -242,14 +259,17 @@ public final class GerenciadorRinhas {
 			return false;
 		}
 		olharUmParaOOutro(meu, adv);
-		// o Mestre vai para trás do galeto dele, de frente para a luta (como o treinador comandando)
-		final Vec3 atras = chao(mundo, pAdv.add(dir.scale(2.4)).add(lado.scale(-0.4)));
-		npc.teleportTo(atras.x, atras.y, atras.z);
-		npc.lookAt(EntityAnchorArgument.Anchor.EYES, meu.getEyePosition());
+		// o adversário vai para trás do galeto dele, de frente para a luta (como o treinador comandando)
+		if (desafio.npc != null) {
+			final Vec3 atras = chao(mundo, pAdv.add(dir.scale(2.4)).add(lado.scale(-0.4)));
+			desafio.npc.stopRiding();
+			desafio.npc.teleportTo(atras.x, atras.y, atras.z);
+			desafio.npc.lookAt(EntityAnchorArgument.Anchor.EYES, meu.getEyePosition());
+		}
 		mundo.playSound(null, jogador.blockPosition(), SoundEvents.EGG_THROW, SoundSource.PLAYERS, 1.0f, 0.8f);
 		jogador.stopUsingItem();
 		virarCamera(jogador, meu, adv, 0);
-		final Rinha r = new Rinha(jogador, meus, advs, meu, adv, new Rinha.Treino(mestre, golpe, meus.get(0)));
+		final Rinha r = new Rinha(jogador, meus, advs, meu, adv, desafio);
 		RINHAS.put(jogador.getUUID(), r);
 		return true;
 	}

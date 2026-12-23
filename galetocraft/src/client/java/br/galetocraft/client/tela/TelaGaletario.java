@@ -11,6 +11,7 @@ import br.galetocraft.captura.EscolhaInicial;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Elemento;
 import br.galetocraft.dados.Especie;
+import br.galetocraft.texto.Textos;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -129,6 +130,16 @@ public class TelaGaletario extends TelaBase {
 			}));
 			fx -= 4;
 		}
+		// a fita pequena abre os sons do terreiro
+		fx -= 18;
+		final boolean s = mx >= fx && mx < fx + 18 && my >= y + 2 && my < y + 22;
+		LivroAntigo.fita(g, font, fx, y + 2, 18, s ? 15 : 13, Terreiro.PANO_MARROM, "♪", false);
+		if (s)
+			g.setTooltipForNextFrame(font, font.split(Textos.t("sons.titulo"), 210), mx, my, Terreiro.DICA);
+		areas.add(new Area(fx, y + 2, 18, 20, () -> {
+			if (minecraft != null)
+				minecraft.setScreen(new TelaSons(this));
+		}));
 	}
 
 	// ---------------------------------------------------------------- Começo (páginas 1 e 2)

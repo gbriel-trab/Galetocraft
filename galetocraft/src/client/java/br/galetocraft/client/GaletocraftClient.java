@@ -82,6 +82,26 @@ public class GaletocraftClient implements ClientModInitializer {
 				ctx.client().setScreen(new br.galetocraft.client.tela.TelaMestre(pacote.entidade(), pacote.slug(), pacote.classe()));
 		});
 
+		// a Pena na tela mostra o nível de quem está jogando neste computador
+		br.galetocraft.captura.PenaCapturaItem.quemOlha = () -> net.minecraft.client.Minecraft.getInstance().player;
+
+		// Cada parte do jogo registra o que é dela (desenhos, telas, pacotes, sons). A ordem não importa.
+		// ---- mundo: visitas, cantos e vozes ----
+
+		// ---- depois da Rinha: rival, nome de guerra, XP do Bando ----
+
+		// ---- Mestres: fogueira e galista de passagem ----
+
+		// ---- Bando: bandos prontos e a Pena que renasce ----
+
+		// ---- casa: poleiro, colo e montaria ----
+
+		// ---- desafios: cadeira, Noite dos sete, escada e espantalho ----
+
+		// ---- festa: estreia, bandinha e arquibancada ----
+
+		// ---- laços: compadres, de volta ao mato e troca ----
+
 		// o tamanho no jogo é a altura da caixa da espécie (ModEntidades): o GaloRenderer mede o modelo e escala
 		for (EntityType<GaloEntity> tipo : ModEntidades.GALOS) {
 			final String id = ModEntidades.id(tipo);

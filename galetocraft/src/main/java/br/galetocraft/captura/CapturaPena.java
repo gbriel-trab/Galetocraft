@@ -7,7 +7,8 @@ import br.galetocraft.dados.Especie;
 import br.galetocraft.dados.Regras;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.galo.Individuo;
-import br.galetocraft.registro.ModItens;
+import br.galetocraft.jogador.PenaDoJogador;
+import br.galetocraft.rinha.EventosRinha;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -49,13 +50,18 @@ public final class CapturaPena {
 		return alvoNaMira(jogador, DadosGaletocraft.get().alcanceCaptura());
 	}
 
-	/** O galeto selvagem na mira até o alcance dado, com linha de visão livre. */
+	/** O galeto que a Pena pode tentar na mira até o alcance dado, com linha de visão livre. */
 	public static GaloEntity alvoNaMira(Player jogador, double alcance) {
+		return alvoNaMira(jogador, alcance, GaloEntity::capturavel);
+	}
+
+	/** O galeto que serve ({@code GaloEntity::capturavel}, {@code GaloEntity::desafiavel}...) na mira até o alcance dado. */
+	public static GaloEntity alvoNaMira(Player jogador, double alcance, java.util.function.Predicate<GaloEntity> serve) {
 		final Vec3 olho = jogador.getEyePosition();
 		final Vec3 fim = olho.add(jogador.getViewVector(1f).scale(alcance));
 		final AABB caixa = jogador.getBoundingBox().expandTowards(fim.subtract(olho)).inflate(1.0);
 		final EntityHitResult acerto = ProjectileUtil.getEntityHitResult(jogador, olho, fim, caixa,
-				e -> e instanceof GaloEntity g && g.isAlive() && g.selvagem() && !g.emRinha(), alcance * alcance);
+				e -> e instanceof GaloEntity g && serve.test(g), alcance * alcance);
 		if (acerto == null || !(acerto.getEntity() instanceof GaloEntity galo))
 			return null;
 		return visivel(jogador, acerto.getLocation()) ? galo : null;
@@ -71,7 +77,7 @@ public final class CapturaPena {
 	public static void tentar(ServerPlayer jogador, ItemStack pena, GaloEntity alvo) {
 		final DadosGaletocraft d = DadosGaletocraft.get();
 		final Especie esp = alvo.dadosEspecie();
-		if (esp == null || !alvo.isAlive() || !alvo.selvagem() || alvo.emRinha())
+		if (esp == null || !alvo.capturavel())
 			return;
 
 		// tentativa válida: alcance e linha de visão
@@ -80,7 +86,8 @@ public final class CapturaPena {
 			aviso(jogador, "Fora de alcance ou sem visão livre", ChatFormatting.GRAY);
 			return;
 		}
-		final int nivelPena = PenaCapturaItem.nivel(pena);
+		PenaDoJogador.recolher(jogador, pena);
+		final int nivelPena = PenaDoJogador.nivel(jogador);
 		if (Regras.lendario(esp.raridade()) && nivelPena < 5) {
 			aviso(jogador, "Só a Pena de nível 5 captura Lendas", ChatFormatting.LIGHT_PURPLE);
 			return;
@@ -96,30 +103,36 @@ public final class CapturaPena {
 
 		feixeDoRubi((ServerLevel) jogador.level(), jogador, alvo);
 
-		final EquipeTreinador antes = EquipeTreinador.de(jogador);
-		final EquipeTreinador.Guardado guardado = new EquipeTreinador.Guardado(UUID.randomUUID(), esp.id(), ind);
-		final EquipeTreinador depois = antes.comCapturado(guardado);
-		jogador.setAttached(EquipeTreinador.TIPO, depois);
-		Descobertas.capturar(jogador, esp, ind);
+		final EquipeTreinador.Guardado guardado = guardar(jogador, esp, ind, false);
 		alvo.discard();
-
+		final EquipeTreinador depois = EquipeTreinador.de(jogador);
 		final String onde = depois.foiParaEquipe(guardado)
 				? "bando " + depois.equipe().size() + "/" + EquipeTreinador.VAGAS_EQUIPE
 				: "plantel";
 		jogador.displayClientMessage(Component.literal(esp.nome() + " " + ind.sexo().simbolo + " Nv. " + ind.nivel()
 				+ " capturado! (" + onde + ")").withStyle(ChatFormatting.GOLD), true);
-
-		ganharXpPena(jogador, pena, esp, ind.nivel());
 	}
 
-	public static void ganharXpPena(ServerPlayer jogador, ItemStack pena, Especie esp, int nivelAlvo) {
-		final DadosGaletocraft d = DadosGaletocraft.get();
-		final int antes = PenaCapturaItem.nivel(pena);
+	/**
+	 * Põe na equipe um galeto que a Pena acabou de pegar (no mundo ou no meio de uma Rinha): anota lugar e dia, revela a
+	 * espécie no Galetário, dá XP à Pena e avisa o resto do jogo ({@link EventosRinha#CAPTUROU}). Devolve como ficou.
+	 */
+	public static EquipeTreinador.Guardado guardar(ServerPlayer jogador, Especie esp, Individuo ind, boolean naRinha) {
+		final boolean especieNova = Descobertas.de(jogador).conhecimento(esp.id()) != Descobertas.Conhecimento.CAPTURADA;
+		final EquipeTreinador.Guardado novo = new EquipeTreinador.Guardado(UUID.randomUUID(), esp.id(), ind, Memoria.deHoje(jogador));
+		EquipeTreinador.gravar(jogador, EquipeTreinador.de(jogador).comCapturado(novo));
+		Descobertas.capturar(jogador, esp, ind);
+		ganharXpPena(jogador, esp, ind.nivel());
+		EventosRinha.CAPTUROU.invoker().capturou(jogador, novo, especieNova, naRinha);
+		return novo;
+	}
+
+	private static void ganharXpPena(ServerPlayer jogador, Especie esp, int nivelAlvo) {
+		final int antes = PenaDoJogador.nivel(jogador);
 		if (antes >= 5)
 			return; // sem nova XP depois do nível 5
-		final long xp = PenaCapturaItem.xp(pena) + Regras.xpCaptura(d, esp.raridade(), nivelAlvo);
-		pena.set(ModItens.PENA_XP, xp);
-		final int depois = PenaCapturaItem.nivel(pena);
+		PenaDoJogador.ganhar(jogador, Regras.xpCaptura(DadosGaletocraft.get(), esp.raridade(), nivelAlvo));
+		final int depois = PenaDoJogador.nivel(jogador);
 		if (depois > antes) {
 			jogador.level().playSound(null, jogador.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.8f, 1.2f);
 			jogador.displayClientMessage(Component.literal("A Pena de Captura chegou ao nível " + depois + "!")

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "group": "bed",
+  "key": {
+    "F": "minecraft:hay_block",
+    "T": "#minecraft:planks"
+  },
+  "pattern": [
+    "FFF",
+    "TTT"
+  ],
+  "result": {
+    "id": "minecraft:white_bed",
+    "count": 1
+  }
+}

@@ -3,6 +3,7 @@ package br.galetocraft.captura;
 import java.util.UUID;
 
 import br.galetocraft.GaletocraftMod;
+import br.galetocraft.entidade.Vozes;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -12,8 +13,6 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 
 /**
  * Tela do Plantel (21/11): o jogador organiza quem anda no bando (até 5) e quem fica guardado no plantel. O servidor
@@ -56,7 +55,7 @@ public final class OrganizarBando {
 		final EquipeTreinador depois = aplicar(EquipeTreinador.de(jogador), p);
 		if (depois == null)
 			return;
-		jogador.setAttached(EquipeTreinador.TIPO, depois);
-		jogador.level().playSound(null, jogador.blockPosition(), SoundEvents.CHICKEN_AMBIENT, SoundSource.PLAYERS, 0.6f, 1.2f);
+		EquipeTreinador.gravar(jogador, depois);
+		Vozes.cantar(jogador.level(), jogador, depois.equipe().get(0).especie(), 0.6f);
 	}
 }

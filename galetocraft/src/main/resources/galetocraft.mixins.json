@@ -1,0 +1,14 @@
+{
+	"required": true,
+	"package": "br.galetocraft.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"mixins": [
+		"EndDragonFightMixin",
+		"EntityTypeMixin",
+		"NaturalSpawnerMixin",
+		"PersistentEntitySectionManagerMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

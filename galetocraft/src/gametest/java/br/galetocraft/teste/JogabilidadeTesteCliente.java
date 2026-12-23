@@ -99,7 +99,7 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 				final ServerPlayer p = s.getPlayerList().getPlayers().get(0);
 				for (int i = 0; i < p.getInventory().getContainerSize(); i++)
 					if (p.getInventory().getItem(i).is(ModItens.PENA_CAPTURA))
-						return "slot " + i + ", nível " + PenaCapturaItem.nivel(p.getInventory().getItem(i));
+						return "slot " + i + ", nível " + br.galetocraft.jogador.PenaDoJogador.nivel(p);
 				return "AUSENTE";
 			});
 			log("Pena no inventário: " + pena);
@@ -147,7 +147,7 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 				final EquipeTreinador eq = EquipeTreinador.de(p);
 				final long restantes = p.level().getEntitiesOfClass(GaloEntity.class, p.getBoundingBox().inflate(20)).size();
 				return "equipe=" + eq.equipe().size() + " reservas=" + eq.reservas().size() + " galetos no mundo=" + restantes
-						+ " xp da pena=" + PenaCapturaItem.xp(p.getMainHandItem());
+						+ " xp da pena=" + br.galetocraft.jogador.PenaDoJogador.xp(p);
 			});
 			log(estado);
 
@@ -309,7 +309,7 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 				eq = eq.comCapturado(new EquipeTreinador.Guardado(java.util.UUID.randomUUID(), "cocorrego",
 						br.galetocraft.galo.Individuo.novo(esp, p.getRandom(), 2)));
 			}
-			p.setAttached(EquipeTreinador.TIPO, eq);
+			EquipeTreinador.gravar(p, eq);
 		});
 		contexto.waitTicks(5);
 		contexto.setScreen(() -> new br.galetocraft.client.tela.TelaPlantel(new TelaEquipe()));

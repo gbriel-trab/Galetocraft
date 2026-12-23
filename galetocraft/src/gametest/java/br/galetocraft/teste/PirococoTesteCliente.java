@@ -13,7 +13,8 @@ public class PirococoTesteCliente implements FabricClientGameTest {
 	@Override
 	public void runTest(ClientGameTestContext contexto) {
 		if (System.getenv("GALETO_BENCH") != null || System.getenv("GALETO_JOGABILIDADE") != null || System.getenv("GALETO_SUPORTES") != null
-				|| System.getenv("GALETO_VIDA") != null || System.getenv("GALETO_GALERIA") != null)
+				|| System.getenv("GALETO_VIDA") != null || System.getenv("GALETO_GALERIA") != null
+				|| System.getenv("GALETO_MODULO") != null)
 			return;   // no modo benchmark só roda o PirococoBenchmark
 		TesteLeve.preparar(contexto, 854, 480);
 

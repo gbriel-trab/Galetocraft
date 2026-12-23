@@ -12,6 +12,7 @@ import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Elemento;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.registro.ModEntidades;
+import br.galetocraft.rinha.Desafio;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -170,6 +171,11 @@ public final class Mestres {
 		return trio;
 	}
 
+	/** Galetos novos destas espécies, todos no mesmo nível: o time de quem não é jogador. */
+	public static List<EquipeTreinador.Guardado> galetos(List<Especie> especies, int nivel, RandomSource rnd) {
+		return especies.stream().map(e -> new EquipeTreinador.Guardado(UUID.randomUUID(), e.id(), br.galetocraft.galo.Individuo.novo(e, rnd, nivel))).toList();
+	}
+
 	public static boolean disponivel(Aprendizado.Mestre m) {
 		return !especiesDoTime(m).isEmpty();
 	}
@@ -230,9 +236,17 @@ public final class Mestres {
 					+ " não ensina uma técnica tão forte.").withStyle(ChatFormatting.GRAY), true);
 			return;
 		}
-		final boolean ok = GerenciadorRinhas.iniciarTreino(jogador, m, mestre, aprendiz.id(),
-				Aprendizado.golpe(esp.numero(), item), trio(m, especiesDoTime(m), especiesNoJogo(), jogador.getRandom()));
-		if (!ok)
+		final Desafio treino = Desafio.treino(m, galetos(trio(m, especiesDoTime(m), especiesNoJogo(), jogador.getRandom()),
+				EquipeTreinador.de(jogador).maiorNivel(), jogador.getRandom()), Aprendizado.golpe(esp.numero(), item))
+				.falando(m.nome() + " aceitou o treino!")
+				.nofim(m.nome() + " venceu o treino. Volte quando quiser tentar de novo.",
+						"Você deixou o treino. O Mestre continua lá quando quiser voltar.")
+				.com(mestre)
+				.aoTerminar(r -> {
+					if (r.venceu())
+						Plumas.vencer(jogador, m.slug());
+				});
+		if (!GerenciadorRinhas.iniciar(jogador, treino, List.of(aprendiz.id())))
 			jogador.displayClientMessage(Component.literal("Não deu para começar o treino aqui.").withStyle(ChatFormatting.GRAY), true);
 	}
 

@@ -103,7 +103,11 @@ public final class ModEntidades {
 		return tipo;
 	}
 
-	private static <T extends Entity> EntityType<T> registrar(String nome, EntityType.Builder<T> builder) {
+	/**
+	 * Registra um tipo de entidade do mod. Cada parte do jogo registra as suas na própria classe; as que têm vida também
+	 * precisam de {@code FabricDefaultAttributeRegistry.register}.
+	 */
+	public static <T extends Entity> EntityType<T> registrar(String nome, EntityType.Builder<T> builder) {
 		ResourceKey<EntityType<?>> chave = ResourceKey.create(Registries.ENTITY_TYPE, GaletocraftMod.id(nome));
 		return Registry.register(BuiltInRegistries.ENTITY_TYPE, chave, builder.build(chave));
 	}

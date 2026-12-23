@@ -190,7 +190,7 @@ public class VidaTesteCliente implements FabricClientGameTest {
 			servidor.runOnServer(s -> {
 				final ServerPlayer p = s.getPlayerList().getPlayers().get(0);
 				// quem tem grade leva os golpes pedidos; os outros, os 5 originais
-				p.setAttached(EquipeTreinador.TIPO, new EquipeTreinador(List.of(galeto(id, e.getValue(), 70), galeto("wukoco", List.of(), 60),
+				EquipeTreinador.gravar(p, new EquipeTreinador(List.of(galeto(id, e.getValue(), 70), galeto("wukoco", List.of(), 60),
 						galeto("sirenoco", List.of(), 60)), List.of(), true, true));
 			});
 			servidor.runCommand("tp @p 0 -60 -4 0 10");

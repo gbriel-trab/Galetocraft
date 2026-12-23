@@ -1,11 +1,20 @@
 package br.galetocraft;
 
+import br.galetocraft.captura.EventosTreinador;
+import br.galetocraft.dados.DadosGaletocraft;
+import br.galetocraft.jogador.PenaDoJogador;
+import br.galetocraft.jogador.Preferencias;
+import br.galetocraft.mestre.Mestres;
+import br.galetocraft.mestre.Plumas;
+import br.galetocraft.meta.Caderneta;
+import br.galetocraft.mundo.SemBichos;
+import br.galetocraft.registro.ModBlocos;
 import br.galetocraft.registro.ModEntidades;
 import br.galetocraft.registro.ModItens;
-import br.galetocraft.spawn.HabitatGaletos;
-import br.galetocraft.captura.EventosTreinador;
+import br.galetocraft.registro.ModRegras;
+import br.galetocraft.registro.ModSons;
 import br.galetocraft.rinha.GerenciadorRinhas;
-import br.galetocraft.dados.DadosGaletocraft;
+import br.galetocraft.spawn.HabitatGaletos;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.minecraft.resources.Identifier;
@@ -26,6 +35,13 @@ public class GaletocraftMod implements ModInitializer {
 	public void onInitialize() {
 		ModEntidades.registrar();
 		ModItens.registrar();
+		ModSons.registrar();
+		ModRegras.registrar();
+
+		// dados salvos do jogador (registrados antes de qualquer mundo carregar)
+		PenaDoJogador.registrar();
+		Preferencias.registrar();
+		Plumas.registrar();
 
 		// dados do banco vigente (espécies, golpes, regras) e surgimento natural pelo habitat
 		DadosGaletocraft.get();
@@ -37,7 +53,30 @@ public class GaletocraftMod implements ModInitializer {
 		// Rinha: arremessar o galeto (tecla R) num selvagem abre o combate por turnos
 		GerenciadorRinhas.registrar();
 		// Mestres Elementais: surgem pelo habitat e ensinam golpes em treino
-		br.galetocraft.mestre.Mestres.registrar();
+		Mestres.registrar();
+		// só galetos: nenhum bicho do próprio Minecraft
+		SemBichos.registrar();
+		Caderneta.registrar();
+
+		// Cada parte do jogo registra o que é dela (blocos, criaturas, pacotes, avisos). A ordem não importa.
+		// ---- mundo: visitas, cantos e vozes ----
+
+		// ---- depois da Rinha: rival, nome de guerra, XP do Bando ----
+
+		// ---- Mestres: fogueira e galista de passagem ----
+
+		// ---- Bando: bandos prontos e a Pena que renasce ----
+
+		// ---- casa: poleiro, colo e montaria ----
+
+		// ---- desafios: cadeira, Noite dos sete, escada e espantalho ----
+
+		// ---- festa: estreia, bandinha e arquibancada ----
+
+		// ---- laços: compadres, de volta ao mato e troca ----
+
+		// depois de todos os blocos: a aba do modo criativo
+		ModBlocos.registrar();
 		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS_AND_UTILITIES)
 				.register(entradas -> entradas.accept(ModItens.PENA_CAPTURA));
 

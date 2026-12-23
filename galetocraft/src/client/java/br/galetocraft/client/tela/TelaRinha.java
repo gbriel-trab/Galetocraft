@@ -536,7 +536,7 @@ public class TelaRinha extends TelaBase {
 
 		// flâmula com o lado: vermelha para o adversário, verde-capim para o seu
 		final JsonObject treino = estado.has("treino") ? estado.getAsJsonObject("treino") : null;
-		final String titulo = adversario ? (treino != null ? treino.get("mestre").getAsString() : "Adversário") : "Seu galeto";
+		final String titulo = !adversario ? "Seu galeto" : estado.has("desafio") ? estado.getAsJsonObject("desafio").get("nome").getAsString() : "Adversário";
 		final int tl = font.width(titulo) + 10;
 		final int tX = adversario ? x + w - tl - 8 : x + 8;
 		tabua(g, x, y, w, h, adversario);
@@ -905,9 +905,8 @@ public class TelaRinha extends TelaBase {
 			g.fill(bx - 1, ay - 1, bx + bw + 1, ay + 5, 0xFF1A0E07);
 			g.fill(bx, ay, bx + (int) (bw * Math.min(1, va / (double) ponta)), ay + 4,
 					ta.get("acesa").getAsBoolean() && (agora / 250) % 2 == 0 ? 0xFFFFB0A0 : 0xFFC0392B);
-			final JsonObject treino = estado.has("treino") ? estado.getAsJsonObject("treino") : null;
-			dica(g, mx, my, x, ay - 2, w, 8, "Torcida " + (treino != null ? "de " + treino.get("mestre").getAsString() : "do adversário")
-					+ " " + va + "/" + ponta, "Quando enche, o Mestre usa o Embalo no golpe seguinte.");
+			dica(g, mx, my, x, ay - 2, w, 8, "Torcida " + (estado.has("desafio") ? "de " + estado.getAsJsonObject("desafio").get("nome").getAsString() : "do adversário")
+					+ " " + va + "/" + ponta, "Quando enche, o adversário usa o Embalo no golpe seguinte.");
 		}
 		// os ganhos sobem flutuando logo abaixo da tábua
 		flutTorcida.removeIf(fl -> agora - fl.inicio() > 1600);

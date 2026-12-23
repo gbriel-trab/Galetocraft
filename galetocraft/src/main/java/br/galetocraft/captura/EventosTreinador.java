@@ -38,7 +38,7 @@ public final class EventosTreinador {
 			final ItemStack pena = new ItemStack(ModItens.PENA_CAPTURA);
 			if (!jogador.getInventory().add(pena))
 				jogador.drop(pena, false);
-			jogador.setAttached(EquipeTreinador.TIPO, equipe.comPenaRecebida());
+			EquipeTreinador.gravar(jogador, equipe.comPenaRecebida());
 			jogador.displayClientMessage(Component.literal("Você recebeu a Pena de Captura! Mire num galeto indomado e clique com o botão direito.")
 					.withStyle(ChatFormatting.GOLD), false);
 		});

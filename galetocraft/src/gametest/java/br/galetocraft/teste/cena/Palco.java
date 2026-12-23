@@ -1,0 +1,137 @@
+package br.galetocraft.teste.cena;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+import java.util.function.BooleanSupplier;
+import java.util.function.Function;
+
+import br.galetocraft.captura.EquipeTreinador;
+import br.galetocraft.dados.DadosGaletocraft;
+import br.galetocraft.entidade.GaloEntity;
+import br.galetocraft.galo.Individuo;
+import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
+import net.minecraft.client.Minecraft;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
+
+/** O mundo de teste e os atalhos que toda {@link CenaNoJogo} usa. O chão fica em y = −60, com o jogador em volta de 0 0. */
+@SuppressWarnings("UnstableApiUsage")
+public final class Palco {
+	public final ClientGameTestContext contexto;
+	public final TestServerContext servidor;
+	private final String cena;
+	private final List<String> falhas = new ArrayList<>();
+	private int conferidos;
+
+	Palco(ClientGameTestContext contexto, TestServerContext servidor, String cena) {
+		this.contexto = contexto;
+		this.servidor = servidor;
+		this.cena = cena;
+	}
+
+	public void log(String texto) {
+		System.out.println("[" + cena + "] " + texto);
+	}
+
+	/** Anota se a condição vale; a cena segue, e o teste falha no fim com a lista do que não valeu. */
+	public void conferir(boolean certo, String oQue) {
+		conferidos++;
+		log((certo ? "OK  " : "ERRO ") + oQue);
+		if (!certo)
+			falhas.add(cena + ": " + oQue);
+	}
+
+	public void conferirIgual(Object esperado, Object veio, String oQue) {
+		conferir(java.util.Objects.equals(esperado, veio), oQue + " (esperado " + esperado + ", veio " + veio + ")");
+	}
+
+	List<String> falhas() {
+		log(conferidos + " conferidos, " + falhas.size() + " errados");
+		return falhas;
+	}
+
+	public void comando(String comando) {
+		servidor.runCommand(comando);
+	}
+
+	/** Deixa passar estes ticks (20 = 1 segundo). */
+	public void esperar(int ticks) {
+		contexto.waitTicks(ticks);
+	}
+
+	/** Espera a condição valer, olhando a cada tick, até o limite. Devolve se ela valeu. */
+	public boolean esperarAte(int limite, BooleanSupplier condicao) {
+		for (int i = 0; i < limite; i++) {
+			if (condicao.getAsBoolean())
+				return true;
+			contexto.waitTick();
+		}
+		return condicao.getAsBoolean();
+	}
+
+	/** Foto da tela em build/run/clientGameTest/screenshots. */
+	public void foto(String nome) {
+		contexto.takeScreenshot(cena.toLowerCase(java.util.Locale.ROOT) + "_" + nome);
+	}
+
+	/** Roda no servidor, com o jogador do teste. */
+	public <T> T noServidor(Function<ServerPlayer, T> acao) {
+		return servidor.computeOnServer(s -> acao.apply(s.getPlayerList().getPlayers().get(0)));
+	}
+
+	public void fazerNoServidor(java.util.function.Consumer<ServerPlayer> acao) {
+		servidor.runOnServer(s -> acao.accept(s.getPlayerList().getPlayers().get(0)));
+	}
+
+	public <T> T noCliente(Function<Minecraft, T> acao) {
+		return contexto.computeOnClient(acao::apply);
+	}
+
+	public void fazerNoCliente(java.util.function.Consumer<Minecraft> acao) {
+		contexto.runOnClient(acao::accept);
+	}
+
+	/** Nome da tela aberta ("nenhuma" se não há). */
+	public String tela() {
+		return noCliente(mc -> mc.screen == null ? "nenhuma" : mc.screen.getClass().getSimpleName());
+	}
+
+	/** Dá ao jogador este bando ("taturico:12" = espécie e nível), no lugar do que ele tinha, já com o inicial escolhido. */
+	public List<UUID> bando(String... galetos) {
+		return noServidor(p -> {
+			EquipeTreinador eq = new EquipeTreinador(List.of(), List.of(), true, true);
+			final List<UUID> ids = new ArrayList<>();
+			for (String g : galetos) {
+				final EquipeTreinador.Guardado novo = galeto(g, p.getRandom());
+				ids.add(novo.id());
+				eq = eq.comCapturado(novo);
+			}
+			EquipeTreinador.gravar(p, eq);
+			return ids;
+		});
+	}
+
+	/** Um galeto guardado ("taturico:12" = espécie e nível). */
+	public static EquipeTreinador.Guardado galeto(String especieENivel, RandomSource rnd) {
+		final String[] g = especieENivel.split(":");
+		return new EquipeTreinador.Guardado(UUID.randomUUID(), g[0], Individuo.novo(DadosGaletocraft.get().especie(g[0]), rnd, Integer.parseInt(g[1])));
+	}
+
+	/** Os galetos que estão no mundo agora. */
+	public static List<GaloEntity> galetos(ServerPlayer p) {
+		return p.level().getEntitiesOfClass(GaloEntity.class, p.getBoundingBox().inflate(160));
+	}
+
+	/** Volta o jogador e o mundo ao começo: dia limpo, sem galetos, sem tela, no meio do mapa olhando para o sul. */
+	public void limpar() {
+		fazerNoCliente(mc -> mc.setScreen(null));
+		comando("kill @e[type=!player]");
+		comando("time set noon");
+		comando("weather clear");
+		comando("gamemode survival @p");
+		comando("tp @p 0.5 -60 0.5 0 0");
+		esperar(10);
+	}
+}

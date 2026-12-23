@@ -1,0 +1,141 @@
+package br.galetocraft.rinha;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
+
+import br.galetocraft.captura.EquipeTreinador;
+import br.galetocraft.dados.Golpe;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Rinha marcada: contra um Mestre, um galista, a escada, o espantalho... Tudo o que não é o indomado do mato. Diz quem é o
+ * adversário, que galetos ele manda, o que a vitória paga e o que acontece depois. Quem precisa de uma Rinha nova monta um
+ * Desafio e chama {@link GerenciadorRinhas#iniciar}; o motor da luta é o mesmo de sempre.
+ *
+ * <pre>
+ * new Desafio(Desafio.Tipo.GALISTA, nome, curto, galetos)
+ *     .falando("Tonho aceitou o desafio!")
+ *     .com(npc)                       // ou .em(posição)
+ *     .aoTerminar(r -&gt; { if (r.venceu()) ... });
+ * </pre>
+ * Os textos já vêm prontos na língua do jogador (Textos.em).
+ */
+public final class Desafio {
+	public enum Tipo {
+		/** Treino com Mestre: ensina um golpe. */
+		TREINO,
+		/** Galista de passagem (ideia 21). */
+		GALISTA,
+		/** Mestre vencido, sentado na cadeira da calçada (ideia 22). */
+		REVANCHE,
+		/** Noite dos sete Mestres (ideia 23). */
+		NOITE,
+		/** Escada do galinheiro (ideia 25). */
+		ESCADA,
+		/** Espantalho de outro jogador (ideia 26). */
+		ESPANTALHO
+	}
+
+	public final Tipo tipo;
+	/** Nome do adversário, inteiro ("Mestre Braseiro") e curto ("Braseiro"), na língua do jogador. */
+	public final String nome, curto;
+	/** Os galetos dele, na ordem em que entram (1 a 3). */
+	public final List<EquipeTreinador.Guardado> galetos;
+
+	final List<String> abertura = new ArrayList<>();
+	/** Frases do fim (null = a frase padrão da Rinha). */
+	String frasePerdeu, fraseDeixou;
+	/** Nível dos dois lados (0 = cada um no seu). Com nível fixo lutam cópias: nada muda nos galetos de verdade. */
+	int nivelFixo;
+	boolean daXp = true, daTempera = true;
+	/** O adversário no mundo (vai para trás do galeto dele) ou o lugar dele, se ele não é uma pessoa. */
+	Entity npc;
+	Vec3 lugar;
+	Consumer<EventosRinha.Resultado> aoTerminar = r -> {};
+
+	// ---- treino com Mestre (Mestres v1.1 + Competência Didática) ----
+	/**
+	 * O golpe que o Mestre demonstra na primeira oportunidade válida (null fora do treino): golpe de dano precisa acertar o
+	 * aprendiz, golpe sem dano direto basta o aprendiz ver. Só é aprendido se o jogador vencer na mesma Rinha.
+	 */
+	final Golpe golpe;
+	Combatente aprendiz;
+	boolean demonstrado;
+
+	public Desafio(Tipo tipo, String nome, String curto, List<EquipeTreinador.Guardado> galetos) {
+		this(tipo, nome, curto, galetos, null);
+	}
+
+	private Desafio(Tipo tipo, String nome, String curto, List<EquipeTreinador.Guardado> galetos, Golpe golpe) {
+		this.tipo = tipo;
+		this.nome = nome;
+		this.curto = curto;
+		this.galetos = List.copyOf(galetos);
+		this.golpe = golpe;
+	}
+
+	/** Treino com um Mestre: ele demonstra {@code golpe}, e o primeiro galeto escolhido é o aprendiz. */
+	public static Desafio treino(br.galetocraft.dados.Aprendizado.Mestre mestre, List<EquipeTreinador.Guardado> galetos, Golpe golpe) {
+		return new Desafio(Tipo.TREINO, mestre.nome(), mestre.curto(), galetos, golpe);
+	}
+
+	/** Frases que abrem a Rinha, antes de o adversário mandar o primeiro galeto. */
+	public Desafio falando(String... frases) {
+		abertura.addAll(List.of(frases));
+		return this;
+	}
+
+	/** O que aparece no chat se o jogador perder e se ele deixar a Rinha no meio. */
+	public Desafio nofim(String perdeu, String deixou) {
+		this.frasePerdeu = perdeu;
+		this.fraseDeixou = deixou;
+		return this;
+	}
+
+	/** Os dois lados lutam neste nível, com cópias (não dá XP nem Têmpera). */
+	public Desafio noNivel(int nivel) {
+		this.nivelFixo = nivel;
+		return semXp().semTempera();
+	}
+
+	public Desafio semXp() {
+		this.daXp = false;
+		return this;
+	}
+
+	public Desafio semTempera() {
+		this.daTempera = false;
+		return this;
+	}
+
+	/** O adversário no mundo: vai para trás do galeto dele, de frente para a luta. */
+	public Desafio com(Entity adversario) {
+		this.npc = adversario;
+		this.lugar = adversario.position();
+		return this;
+	}
+
+	/** Sem pessoa nenhuma: a arena sai na direção deste lugar (o bloco da escada, o espantalho). */
+	public Desafio em(Vec3 lugar) {
+		this.lugar = lugar;
+		return this;
+	}
+
+	/** Chamado uma vez quando a Rinha acaba, com o jogador já solto (também se ela for interrompida). */
+	public Desafio aoTerminar(Consumer<EventosRinha.Resultado> acao) {
+		this.aoTerminar = this.aoTerminar.andThen(acao);
+		return this;
+	}
+
+	/** É um treino, com golpe para aprender? */
+	public boolean ensina() {
+		return golpe != null;
+	}
+
+	/** O golpe do treino precisa acertar o aprendiz (golpe de dano), ou basta ele ver? */
+	boolean ofensivo() {
+		return golpe.causaDano() && ("fisico".equals(golpe.categoria()) || "magico".equals(golpe.categoria()));
+	}
+}

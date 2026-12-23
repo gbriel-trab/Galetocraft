@@ -1,0 +1,38 @@
+{
+  "voz.canto": {
+    "subtitle": "subtitles.galetocraft.voz.canto",
+    "sounds": [
+      {
+        "name": "minecraft:entity.chicken.ambient",
+        "type": "event"
+      }
+    ]
+  },
+  "voz.dor": {
+    "subtitle": "subtitles.galetocraft.voz.dor",
+    "sounds": [
+      {
+        "name": "minecraft:entity.chicken.hurt",
+        "type": "event"
+      }
+    ]
+  },
+  "voz.queda": {
+    "subtitle": "subtitles.galetocraft.voz.queda",
+    "sounds": [
+      {
+        "name": "minecraft:entity.chicken.death",
+        "type": "event"
+      }
+    ]
+  },
+  "berrante": {
+    "subtitle": "subtitles.galetocraft.berrante",
+    "sounds": [
+      {
+        "name": "minecraft:item.goat_horn.sound.0",
+        "type": "event"
+      }
+    ]
+  }
+}

@@ -41,7 +41,7 @@ public class SuportesTesteCliente implements FabricClientGameTest {
 			contexto.waitTicks(20);
 			servidor.runOnServer(s -> {
 				final ServerPlayer p = s.getPlayerList().getPlayers().get(0);
-				p.setAttached(EquipeTreinador.TIPO, new EquipeTreinador(List.of(
+				EquipeTreinador.gravar(p, new EquipeTreinador(List.of(
 						galeto(p, "cocorrego", List.of("G104", "revide_das_mares", "G027", "prisao_abissal"), List.of("G027")),
 						galeto(p, "pirococo", List.of("G011", "G119", "penas_de_brasa", "G014"), List.of("G119")),
 						galeto(p, "esporoco", List.of("G039", "G109", "G041", "jardim_da_discordia"), List.of())),
@@ -132,7 +132,7 @@ public class SuportesTesteCliente implements FabricClientGameTest {
 		contexto.waitTicks(40);
 		servidor.runOnServer(s -> {
 			final ServerPlayer p = s.getPlayerList().getPlayers().get(0);
-			p.setAttached(EquipeTreinador.TIPO, new EquipeTreinador(List.of(
+			EquipeTreinador.gravar(p, new EquipeTreinador(List.of(
 					galeto(p, "cocorak", List.of("prisao_das_areias", "sepultamento_do_deserto", "G045", "G044"), List.of()),
 					galeto(p, "cocorion", List.of("julgamento_dos_ceus", "laminas_de_vento", "G061", "G057"), List.of())),
 					List.of(), true, true));
@@ -172,7 +172,7 @@ public class SuportesTesteCliente implements FabricClientGameTest {
 		contexto.waitTicks(40);
 		servidor.runOnServer(s -> {
 			final ServerPlayer p = s.getPlayerList().getPlayers().get(0);
-			p.setAttached(EquipeTreinador.TIPO, new EquipeTreinador(List.of(
+			EquipeTreinador.gravar(p, new EquipeTreinador(List.of(
 					galeto(p, "pirococo", List.of("G011", "G010", "gc015o004", "G007"), List.of("gc015o004")),
 					galeto(p, "cocorrego", List.of("prisao_abissal", "G016", "G020", "G017"), List.of())),
 					List.of(), true, true));
@@ -220,7 +220,7 @@ public class SuportesTesteCliente implements FabricClientGameTest {
 	private void torcida(ClientGameTestContext contexto, TestServerContext servidor) {
 		servidor.runOnServer(s -> {
 			final ServerPlayer p = s.getPlayerList().getPlayers().get(0);
-			p.setAttached(EquipeTreinador.TIPO, new EquipeTreinador(List.of(
+			EquipeTreinador.gravar(p, new EquipeTreinador(List.of(
 					galeto(p, "cocorak", List.of("G043", "G045", "punho_das_dunas", "G087"), List.of()),
 					galeto(p, "cocorion", List.of("G059", "G057", "laminas_de_vento", "G058"), List.of())),
 					List.of(), true, true));

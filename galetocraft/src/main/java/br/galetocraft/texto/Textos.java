@@ -1,0 +1,105 @@
+package br.galetocraft.texto;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.IllegalFormatException;
+import java.util.Locale;
+import java.util.Map;
+
+import com.google.gson.JsonParser;
+
+import br.galetocraft.GaletocraftMod;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.server.level.ServerPlayer;
+
+/**
+ * Os textos do jogo em português e em inglês. Eles moram em ferramentas/idiomas/*.json (as duas línguas lado a lado) e
+ * viram lang/pt_br.json e lang/en_us.json com ferramentas/idiomas.py.
+ * <ul>
+ * <li>{@link #t}: mensagem do chat, nome em cima da cabeça, aviso: cada jogador lê na língua dele;</li>
+ * <li>{@link #s}: texto desenhado numa tela (só no lado do cliente);</li>
+ * <li>{@link #em}: texto que o servidor já manda pronto para um jogador (as narrações da Rinha).</li>
+ * </ul>
+ * As chaves são as dos fragmentos, sem o "galetocraft." da frente.
+ */
+public final class Textos {
+	private static final String PREFIXO = "galetocraft.";
+
+	private Textos() {}
+
+	/** Quem joga em português lê em português; o resto do mundo, em inglês (como o próprio Minecraft faz). */
+	public enum Lingua {
+		PT("pt_br"), EN("en_us");
+
+		private final String arquivo;
+		private volatile Map<String, String> textos;
+
+		Lingua(String arquivo) {
+			this.arquivo = arquivo;
+		}
+
+		public static Lingua de(String codigo) {
+			return codigo != null && codigo.toLowerCase(Locale.ROOT).startsWith("pt") ? PT : EN;
+		}
+
+		/** A língua do jogador (português se não há jogador, como nos ensaios de Rinha). */
+		public static Lingua de(ServerPlayer p) {
+			return p == null ? PT : de(p.clientInformation().language());
+		}
+
+		/** Todos os textos desta língua, com a chave completa. */
+		public Map<String, String> textos() {
+			Map<String, String> t = textos;
+			if (t == null)
+				textos = t = ler(arquivo);
+			return t;
+		}
+
+		private static Map<String, String> ler(String arquivo) {
+			try (InputStream in = Textos.class.getResourceAsStream("/assets/galetocraft/lang/" + arquivo + ".json")) {
+				if (in == null)
+					throw new IllegalStateException("idioma ausente: " + arquivo);
+				final Map<String, String> m = new HashMap<>();
+				JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject().entrySet()
+						.forEach(e -> m.put(e.getKey(), e.getValue().getAsString()));
+				return Map.copyOf(m);
+			} catch (IOException e) {
+				throw new IllegalStateException("Erro lendo o idioma " + arquivo, e);
+			}
+		}
+	}
+
+	/** Texto que cada jogador lê na língua dele. */
+	public static MutableComponent t(String chave, Object... args) {
+		return Component.translatable(PREFIXO + chave, args);
+	}
+
+	/** Texto pronto na língua do cliente. Só nas telas: no servidor ele sairia sempre em inglês. */
+	public static String s(String chave, Object... args) {
+		return t(chave, args).getString();
+	}
+
+	/** Texto pronto na língua pedida (servidor ou ensaio). Chave que falta aparece como ela mesma, para dar na vista. */
+	public static String em(Lingua lingua, String chave, Object... args) {
+		final String texto = lingua.textos().get(PREFIXO + chave);
+		if (texto == null) {
+			GaletocraftMod.LOGGER.warn("Texto ausente em {}: {}", lingua, chave);
+			return PREFIXO + chave;
+		}
+		try {
+			return String.format(Locale.ROOT, texto, args);
+		} catch (IllegalFormatException e) {
+			GaletocraftMod.LOGGER.warn("Texto com lacuna errada em {}: {}", lingua, chave);
+			return texto;
+		}
+	}
+
+	/** Texto pronto na língua do jogador (servidor). */
+	public static String em(ServerPlayer jogador, String chave, Object... args) {
+		return em(Lingua.de(jogador), chave, args);
+	}
+}

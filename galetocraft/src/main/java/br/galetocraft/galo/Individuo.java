@@ -53,12 +53,14 @@ public final class Individuo {
 			Codec.INT.listOf().optionalFieldOf("ivs", List.of()).forGetter(ind -> List.of()),
 			Codec.INT.listOf().optionalFieldOf("evs", List.of()).forGetter(ind -> List.of()),
 			Codec.STRING.listOf().optionalFieldOf("golpes", List.of()).forGetter(Individuo::golpesEscolhidos),
-			Codec.STRING.listOf().optionalFieldOf("mestre", List.of()).forGetter(Individuo::golpesDeMestre))
+			Codec.STRING.listOf().optionalFieldOf("mestre", List.of()).forGetter(Individuo::golpesDeMestre),
+			Codec.STRING.optionalFieldOf("compadre", "").forGetter(Individuo::golpeDeCompadre))
 			.apply(i, Individuo::deCodec));
 
 	private static Individuo deCodec(int nivel, long xp, String sexo, List<Integer> sangue, List<Integer> tempera,
-			List<Integer> ivsAntigos, List<Integer> evsAntigos, List<String> golpes, List<String> mestre) {
+			List<Integer> ivsAntigos, List<Integer> evsAntigos, List<String> golpes, List<String> mestre, String compadre) {
 		final Individuo ind = new Individuo();
+		ind.compadre = compadre;
 		ind.escolherGolpes(golpes);
 		mestre.forEach(ind::aprenderComMestre);
 		ind.nivel = Regras.limitarNivel(nivel);
@@ -87,8 +89,24 @@ public final class Individuo {
 	private final java.util.ArrayList<String> golpes = new java.util.ArrayList<>();
 	/** Golpes aprendidos em treino com um Mestre Elemental (ficam para sempre com este indivíduo). */
 	private final java.util.ArrayList<String> mestre = new java.util.ArrayList<>();
+	/** O golpe que um compadre ensinou (ideia 12); vazio = nenhum. Só cabe um. */
+	private String compadre = "";
 
 	private Individuo() {}
+
+	/** Uma cópia igual e independente (níveis e golpes mudados nela não mexem neste). */
+	public Individuo copia() {
+		final Individuo c = new Individuo();
+		c.nivel = nivel;
+		c.xp = xp;
+		c.sexo = sexo;
+		System.arraycopy(sangue, 0, c.sangue, 0, sangue.length);
+		System.arraycopy(tempera, 0, c.tempera, 0, tempera.length);
+		c.golpes.addAll(golpes);
+		c.mestre.addAll(mestre);
+		c.compadre = compadre;
+		return c;
+	}
 
 	/** Um Cocorídeo novo da espécie no nível dado (sexo pela espécie, Sangue sorteado 1..40). */
 	public static Individuo novo(Especie especie, RandomSource rnd, int nivel) {
@@ -173,6 +191,16 @@ public final class Individuo {
 			mestre.add(id);
 	}
 
+	/** O golpe que um compadre ensinou, ou "". */
+	public String golpeDeCompadre() {
+		return compadre;
+	}
+
+	/** Guarda o golpe do compadre, no lugar do que houvesse. */
+	public void aprenderComCompadre(String id) {
+		compadre = id == null ? "" : id;
+	}
+
 	/** Quantos golpes o galeto leva para a Rinha, além da Concentração (fixa). */
 	public static final int VAGAS_GOLPES = 4;
 
@@ -209,6 +237,8 @@ public final class Individuo {
 			saida.putString("golpes", String.join(",", golpes));
 		if (!mestre.isEmpty())
 			saida.putString("mestre", String.join(",", mestre));
+		if (!compadre.isEmpty())
+			saida.putString("compadre", compadre);
 	}
 
 	/** Lê o indivíduo; devolve null se não houver dados salvos (galo de antes deste sistema). */
@@ -234,6 +264,7 @@ public final class Individuo {
 		final String mestre = entrada.getStringOr("mestre", "");
 		if (!mestre.isEmpty())
 			List.of(mestre.split(",")).forEach(ind::aprenderComMestre);
+		ind.compadre = entrada.getStringOr("compadre", "");
 		return ind;
 	}
 }

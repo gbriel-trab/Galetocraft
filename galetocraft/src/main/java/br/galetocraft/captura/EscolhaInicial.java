@@ -92,7 +92,7 @@ public final class EscolhaInicial {
 		if (esp == null || esp.numero() < PRIMEIRO || esp.numero() > ULTIMO || !disponivel(esp))
 			return;
 		final Individuo ind = Individuo.novo(esp, jogador.getRandom(), NIVEL_INICIAL);
-		jogador.setAttached(EquipeTreinador.TIPO, eq.comInicial(new EquipeTreinador.Guardado(UUID.randomUUID(), esp.id(), ind)));
+		EquipeTreinador.gravar(jogador, eq.comInicial(new EquipeTreinador.Guardado(UUID.randomUUID(), esp.id(), ind, Memoria.deHoje(jogador))));
 		Descobertas.capturar(jogador, esp, ind);
 		jogador.level().playSound(null, jogador.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.8f, 1.3f);
 		jogador.displayClientMessage(Component.literal(esp.nome() + " " + ind.sexo().simbolo + " entrou no seu bando! ")
