@@ -14,9 +14,9 @@ import br.galetocraft.GaletocraftMod;
 import br.galetocraft.dados.PartilhaXp;
 import br.galetocraft.registro.ModSons;
 import br.galetocraft.texto.Textos;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
@@ -115,7 +115,7 @@ public final class Arquibancada {
 			final Arquibancada a = GerenciadorRinhas.arquibancadaDe(alvo);
 			return a != null && a.sentar(p, alvo.position()) ? InteractionResult.SUCCESS : InteractionResult.PASS;
 		});
-		ServerPlayConnectionEvents.DISCONNECT.register((conexao, servidor) -> levantar(conexao.getPlayer()));
+		ServerPlayerEvents.LEAVE.register(Arquibancada::levantar);
 	}
 
 	/** Está sentado em alguma arquibancada? */

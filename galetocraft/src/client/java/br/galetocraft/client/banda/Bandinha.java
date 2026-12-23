@@ -9,9 +9,9 @@ import br.galetocraft.GaletocraftMod;
 import br.galetocraft.banda.Batida;
 import br.galetocraft.banda.Regente;
 import br.galetocraft.banda.Repertorio;
+import br.galetocraft.client.AoSair;
 import br.galetocraft.rinha.Torcida;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
@@ -37,7 +37,7 @@ public final class Bandinha {
 
 	public static void registrar() {
 		ClientTickEvents.END_CLIENT_TICK.register(Bandinha::tique);
-		ClientPlayConnectionEvents.DISCONNECT.register((conexao, mc) -> regente = null);
+		AoSair.registrar(() -> regente = null);
 	}
 
 	/** O estado da Rinha que acabou de chegar do servidor. */

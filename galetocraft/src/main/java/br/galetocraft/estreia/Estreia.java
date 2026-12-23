@@ -20,6 +20,7 @@ import br.galetocraft.spawn.Lugares;
 import br.galetocraft.texto.Textos;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
@@ -33,6 +34,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -75,6 +77,8 @@ public final class Estreia {
 		Vec3 palco;
 		Fase fase = Fase.VINDO;
 		int desde;
+		/** O convite já se abriu sozinho: se o jogador fechou e saiu andando, não volta a tomar a tela dele. */
+		boolean convidou;
 
 		Grupo(List<GaloEntity> galetos, Vec3 palco, int agora) {
 			this.galetos = galetos;
@@ -134,9 +138,9 @@ public final class Estreia {
 			if (pendente(conexao.getPlayer()))
 				QUANDO.put(conexao.getPlayer().getUUID(), servidor.getTickCount() + Elenco.get().esperaEntrada());
 		});
-		ServerPlayConnectionEvents.DISCONNECT.register((conexao, servidor) -> {
-			desfazer(conexao.getPlayer());
-			QUANDO.remove(conexao.getPlayer().getUUID());
+		ServerPlayerEvents.LEAVE.register(p -> {
+			desfazer(p);
+			QUANDO.remove(p.getUUID());
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(s -> {
 			GRUPOS.clear();
@@ -294,7 +298,10 @@ public final class Estreia {
 				if (agora - g.desde < CANTO)
 					return;
 				g.passar(Fase.ESPERANDO, agora);
-				convidar(p, g);
+				if (g.convidou)
+					p.displayClientMessage(Textos.t("estreia.depois", Component.keybind("key.galetocraft.lancar")), true);
+				else
+					convidar(p, g);
 			}
 			default -> {
 				if (agora % 20 == 0 && atrevido.distanceTo(p) > ALCANCE)
@@ -303,7 +310,7 @@ public final class Estreia {
 		}
 	}
 
-	/** O jogador saiu andando: os três vão atrás dele e o atrevido insiste. */
+	/** O jogador saiu andando: os três vão atrás dele e o atrevido canta de novo, sem abrir o convite outra vez. */
 	private static void seguir(ServerPlayer p, Grupo g, int agora) {
 		final Vec3 perto = acharPalco(p);
 		if (perto == null)
@@ -315,6 +322,7 @@ public final class Estreia {
 	}
 
 	private static void convidar(ServerPlayer p, Grupo g) {
+		g.convidou = true;
 		if (ServerPlayNetworking.canSend(p, Convite.TIPO))
 			ServerPlayNetworking.send(p, new Convite(true, g.atrevido().especie()));
 	}

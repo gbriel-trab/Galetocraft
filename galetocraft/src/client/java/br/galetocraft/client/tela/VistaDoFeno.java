@@ -1,11 +1,11 @@
 package br.galetocraft.client.tela;
 
 import br.galetocraft.GaletocraftMod;
+import br.galetocraft.client.AoSair;
 import br.galetocraft.client.banda.Bandinha;
 import br.galetocraft.rinha.Arquibancada;
 import br.galetocraft.rinha.Torcida;
 import br.galetocraft.texto.Textos;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.DeltaTracker;
@@ -28,7 +28,7 @@ public final class VistaDoFeno {
 
 	public static void registrar() {
 		ClientPlayNetworking.registerGlobalReceiver(Arquibancada.Vista.TIPO, (v, ctx) -> receber(v));
-		ClientPlayConnectionEvents.DISCONNECT.register((conexao, mc) -> vista = null);
+		AoSair.registrar(() -> vista = null);
 		HudElementRegistry.addLast(GaletocraftMod.id("vista_do_feno"), VistaDoFeno::desenhar);
 	}
 

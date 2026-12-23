@@ -2,12 +2,12 @@ package br.galetocraft.client.tela;
 
 import java.util.List;
 
+import br.galetocraft.client.AoSair;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.estreia.Estreia;
 import br.galetocraft.texto.Textos;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -49,7 +49,7 @@ public class TelaConvite extends TelaBase {
 			if (DadosGaletocraft.get().especie(quem) != null)
 				mc.setScreen(new TelaConvite(quem));
 		});
-		ClientPlayConnectionEvents.DISCONNECT.register((conexao, mc) -> esperando = null);
+		AoSair.registrar(() -> esperando = null);
 	}
 
 	private int x0() {

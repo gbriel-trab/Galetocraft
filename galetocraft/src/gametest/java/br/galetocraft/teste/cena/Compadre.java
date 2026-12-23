@@ -6,6 +6,7 @@ import java.util.UUID;
 import com.mojang.authlib.GameProfile;
 
 import br.galetocraft.captura.EquipeTreinador;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.impl.event.interaction.FakePlayerNetworkHandler;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoRemovePacket;
@@ -49,7 +50,9 @@ final class Compadre {
 	/** Sai do servidor. */
 	static void sair(ServerPlayer visto, String nome) {
 		final ServerPlayer p = achar(visto, nome);
+		// os dois avisos que o jogo dá quando alguém sai: o da conexão e o do servidor
 		ServerPlayConnectionEvents.DISCONNECT.invoker().onPlayDisconnect(p.connection, visto.level().getServer());
+		ServerPlayerEvents.LEAVE.invoker().onLeave(p);
 		((ServerLevel) p.level()).removePlayerImmediately(p, Entity.RemovalReason.UNLOADED_WITH_PLAYER);
 		visto.connection.send(new ClientboundPlayerInfoRemovePacket(List.of(p.getUUID())));
 	}

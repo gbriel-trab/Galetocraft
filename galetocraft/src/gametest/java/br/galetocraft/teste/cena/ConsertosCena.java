@@ -23,7 +23,7 @@ import br.galetocraft.rinha.EventosRinha;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.rinha.RedeRinha;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.minecraft.client.Options;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.nbt.CompoundTag;
@@ -333,7 +333,7 @@ public final class ConsertosCena implements CenaNoJogo {
 				"o inicial entra na frente do Bando");
 		palco.conferir(palco.noServidor(Estreia::pendente), "e a estreia vem");
 		palco.foto("5_inicial_chegou");
-		palco.fazerNoServidor(p -> ServerPlayConnectionEvents.DISCONNECT.invoker().onPlayDisconnect(p.connection, p.level().getServer())); // a estreia não vem agora
+		palco.fazerNoServidor(p -> ServerPlayerEvents.LEAVE.invoker().onLeave(p)); // a estreia não vem agora
 	}
 
 	// ---------------------------------------------------------------- a vitória que já aconteceu
@@ -350,7 +350,7 @@ public final class ConsertosCena implements CenaNoJogo {
 		LutaDeTeste.jogar(palco, true);
 		palco.conferir(palco.esperarAte(400, () -> xp(meu) > antes), "ele venceu e a XP entrou");
 		palco.conferir(FINS.isEmpty(), "a tela ainda está contando");
-		palco.fazerNoServidor(p -> ServerPlayConnectionEvents.DISCONNECT.invoker().onPlayDisconnect(p.connection, p.level().getServer()));
+		palco.fazerNoServidor(p -> ServerPlayerEvents.LEAVE.invoker().onLeave(p));
 		palco.esperar(3);
 		palco.conferirIgual(List.of(EventosRinha.Fim.VITORIA), FINS.stream().map(EventosRinha.Resultado::fim).toList(), "a conexão caiu: conta como vitória");
 	}

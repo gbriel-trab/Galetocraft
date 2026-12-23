@@ -18,6 +18,7 @@ import br.galetocraft.registro.ModItens;
 import br.galetocraft.rinha.EventosRinha;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
@@ -246,7 +247,7 @@ public final class EstreiaCena implements CenaNoJogo {
 	/** O que o servidor vive quando o jogador sai e volta. */
 	private void entrarDeNovo() {
 		palco.fazerNoServidor(p -> {
-			ServerPlayConnectionEvents.DISCONNECT.invoker().onPlayDisconnect(p.connection, p.level().getServer());
+			ServerPlayerEvents.LEAVE.invoker().onLeave(p);
 			ServerPlayConnectionEvents.JOIN.invoker().onPlayReady(p.connection, null, p.level().getServer());
 		});
 		palco.esperar(3);
@@ -292,7 +293,7 @@ public final class EstreiaCena implements CenaNoJogo {
 		entrarDeNovo();
 		palco.conferir(palco.esperarAte(400, () -> tres().size() == 3), "na próxima entrada os três voltam");
 		final List<UUID> outros = tres();
-		palco.fazerNoServidor(p -> ServerPlayConnectionEvents.DISCONNECT.invoker().onPlayDisconnect(p.connection, p.level().getServer()));
+		palco.fazerNoServidor(p -> ServerPlayerEvents.LEAVE.invoker().onLeave(p));
 		palco.esperar(3);
 		palco.conferir(palco.noServidor(p -> outros.stream().allMatch(i -> RinhaNoPalco.achar(p, i) == null)), "sair com eles à espera os tira do mundo na hora");
 		palco.conferir(pendente(), "e ela continua valendo");
@@ -302,6 +303,13 @@ public final class EstreiaCena implements CenaNoJogo {
 		palco.contexto.getInput().pressKey(256);
 		palco.comando("tp @p 18.5 -60 0.5 0 0");
 		palco.conferir(palco.esperarAte(400, () -> palco.noServidor(p -> Estreia.doJogador(p).size() == 3 && Estreia.doJogador(p).get(0).distanceTo(p) < 9.5)), "andou: eles foram atrás");
+		// fechar é responder depois: o convite não toma a tela de novo sozinho; chamar um deles traz de volta
+		palco.conferir(!palco.esperarAte(300, () -> palco.tela().equals("TelaConvite")), "fechou e andou: o convite não se abre sozinho outra vez");
+		palco.foto("9_responder_depois");
+		palco.fazerNoServidor(p -> net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.invoker()
+				.interact(p, p.level(), InteractionHand.MAIN_HAND, Estreia.doJogador(p).get(0), null));
+		palco.conferir(convite(40), "tocar num deles traz o convite de volta");
+		palco.contexto.getInput().pressKey(256);
 		palco.comando("tp @p 80.5 -60 0.5 0 0");
 		palco.conferir(convite(700), "foi longe: eles aparecem por lá");
 		// morrer com o convite aberto

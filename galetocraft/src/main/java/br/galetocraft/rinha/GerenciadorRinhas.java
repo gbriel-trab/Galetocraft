@@ -18,9 +18,9 @@ import br.galetocraft.estreia.Estreia;
 import br.galetocraft.rival.Rivais;
 import br.galetocraft.texto.Textos;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
@@ -67,17 +67,18 @@ public final class GerenciadorRinhas {
 		ServerTickEvents.END_SERVER_TICK.register(s -> new ArrayList<>(RINHAS.values()).forEach(GerenciadorRinhas::vigiar));
 		ServerTickEvents.END_SERVER_TICK.register(s -> CENAS.values().removeIf(c -> !c.tick()));
 		ServerTickEvents.END_SERVER_TICK.register(s -> limparSobras());
-		ServerPlayConnectionEvents.DISCONNECT.register((h, s) -> {
-			final Rinha r = RINHAS.get(h.getPlayer().getUUID());
+		// LEAVE, e não o DISCONNECT da conexão: aquele roda na linha da rede, com o mundo andando ao mesmo tempo, e pode
+		// chegar depois de o jogador ter sido salvo. Este é do servidor, antes de salvar, e vale também para fechar o mundo.
+		ServerPlayerEvents.LEAVE.register(p -> {
+			final Rinha r = RINHAS.get(p.getUUID());
 			if (r != null)
 				r.encerrar(null, EventosRinha.Fim.INTERROMPIDA);
-			encerrarCenas(c -> c.de(h.getPlayer()));
+			encerrarCenas(c -> c.de(p));
 		});
 		ServerLifecycleEvents.SERVER_STOPPING.register(s -> {
-			// o último galeto já caiu: o prêmio sai antes de o mundo ser gravado
+			// antes de o mundo ser gravado: o prêmio de quem já venceu sai, a arena se desmonta e o amigo desce do feno
 			for (Rinha r : List.copyOf(RINHAS.values()))
-				if (r.finalizando())
-					r.encerrar(null, EventosRinha.Fim.INTERROMPIDA);
+				r.encerrar(null, EventosRinha.Fim.INTERROMPIDA);
 			encerrarCenas(c -> true);
 		});
 		// peças da arena e galinhas da Torcida que sobraram de uma Rinha interrompida (servidor fechado no meio) vão
