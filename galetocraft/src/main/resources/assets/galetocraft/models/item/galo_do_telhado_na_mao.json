@@ -9,13 +9,13 @@
 			],
 			"translation": [
 				0,
-				-1,
+				0,
 				0
 			],
 			"scale": [
-				0.36,
-				0.36,
-				0.36
+				0.28,
+				0.28,
+				0.28
 			]
 		},
 		"firstperson_lefthand": {
@@ -26,13 +26,13 @@
 			],
 			"translation": [
 				0,
-				-1,
+				0,
 				0
 			],
 			"scale": [
-				0.36,
-				0.36,
-				0.36
+				0.28,
+				0.28,
+				0.28
 			]
 		},
 		"thirdperson_righthand": {
