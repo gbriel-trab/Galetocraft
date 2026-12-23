@@ -54,6 +54,8 @@ final class AdeusGoal extends Goal {
 
 	@Override
 	public void tick() {
+		if (this.galo.soltoPor == null)
+			return; // levou um susto entre um tique e outro: não há mais de quem se despedir, e o jogo só para isto no tique seguinte
 		this.ticks++;
 		if (this.passo == Passo.CANTAR || this.passo == Passo.OLHAR)
 			this.galo.getLookControl().setLookAt(this.galo.soltoPor, 20, 40);
