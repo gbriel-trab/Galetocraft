@@ -47,6 +47,7 @@ public final class MatoCena implements CenaNoJogo {
 		donoVaiEmbora();
 		palco.fazerNoServidor(p -> Redutos.testeGuardar(p, LugaresDoMato.NENHUM));
 		Relogio.comandos(palco, "gamerule spawn_mobs false", "gamerule galetocraft:visitas_por_jogador 0", "time set noon");
+		palco.carregar(-60, -12, 60, 60);
 		Relogio.bioma(palco, "plains", new BlockPos(-60, -64, -12), new BlockPos(60, 32, 60)); // a cena seguinte conta com a planície
 		palco.limpar();
 	}
@@ -321,7 +322,7 @@ public final class MatoCena implements CenaNoJogo {
 		palco.comando("execute in minecraft:the_nether run tp @p 0.5 100 0.5");
 		palco.esperar(40);
 		palco.comando("execute in minecraft:overworld run tp @p 0.5 -60 0.5 0 0");
-		palco.esperar(20);
+		palco.chegar(); // com o relógio acelerado antes de o mundo carregar, o galeto só apareceria no fim da conta
 		Relogio.acelerar(palco, 700);
 		palco.conferir(palco.servidor.computeOnServer(s -> ((ServerLevel) s.overworld()).getEntity(quem) == null), "o dono mudou de mundo no meio: o galeto não fica para sempre");
 	}
