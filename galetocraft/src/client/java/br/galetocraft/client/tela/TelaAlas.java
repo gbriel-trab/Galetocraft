@@ -179,4 +179,8 @@ public class TelaAlas extends TelaDoLivro {
 	public static void testeEscolher(int ala) {
 		lembrada = ala;
 	}
+
+	public static int testeEscolhida() {
+		return lembrada;
+	}
 }
