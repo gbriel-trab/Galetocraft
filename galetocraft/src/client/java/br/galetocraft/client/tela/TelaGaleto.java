@@ -16,6 +16,7 @@ import br.galetocraft.dados.Nomes;
 import br.galetocraft.dados.Regras;
 import br.galetocraft.galo.Individuo;
 import br.galetocraft.texto.Textos;
+import br.galetocraft.texto.Textos.Lingua;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -40,6 +41,7 @@ public class TelaGaleto extends TelaBase {
 	/** Referência das barras de atributo (o maior atributo-base de Mítico/Lendário ×1,5 fica perto disto). */
 	private static final double ATRIBUTO_REF = 300.0;
 
+	private final Lingua lingua = Lingua.daTela();
 	private final Screen pai;
 	private final EquipeTreinador.Guardado galeto;
 	private int[] fitaVoltar, fitaGolpes;
@@ -75,23 +77,6 @@ public class TelaGaleto extends TelaBase {
 		};
 	}
 
-	private static String nomeAtributo(Atributo a) {
-		return switch (a) {
-			case HP -> Nomes.VIGOR;
-			case ATAQUE_FISICO -> "Ataque Físico";
-			case ATAQUE_MAGICO -> "Ataque Mágico";
-			case DEFESA_FISICA -> "Defesa Física";
-			case DEFESA_MAGICA -> "Defesa Mágica";
-			case VELOCIDADE -> Nomes.AGILIDADE;
-		};
-	}
-
-	private static String categoria(String c) {
-		if (c == null)
-			return "Suporte";
-		return Character.toUpperCase(c.charAt(0)) + c.substring(1);
-	}
-
 	@Override
 	public void render(GuiGraphics g, int mx, int my, float tick) {
 		super.render(g, mx, my, tick);
@@ -99,16 +84,16 @@ public class TelaGaleto extends TelaBase {
 		final EquipeTreinador.Guardado galeto = atual();
 		final Especie esp = d.especie(galeto.especie());
 		final Individuo ind = galeto.individuo();
-		final LivroAntigo.Paginas lv = LivroAntigo.desenhar(g, font, width, height, "Galetário");
+		final LivroAntigo.Paginas lv = LivroAntigo.desenhar(g, font, width, height, Textos.s("especie.livro"));
 
 		// fita "Voltar" no topo
-		final String voltar = "‹ Voltar";
+		final String voltar = Textos.s("tela.voltar");
 		final int fw = font.width(voltar) + 12, fx = lv.pd() - 6 - fw;
 		final boolean sobreVoltar = mx >= fx && mx < fx + fw && my >= lv.y() + 2 && my < lv.y() + 22;
 		LivroAntigo.fita(g, font, fx, lv.y() + 2, fw, sobreVoltar ? 17 : 15, LivroAntigo.FITA_VERMELHA, voltar, sobreVoltar);
 		fitaVoltar = new int[] { fx, lv.y() + 2, fw, 20 };
 		// fita "Golpes": escolher o que ele leva para a Rinha
-		final String txtGolpes = "Golpes";
+		final String txtGolpes = Textos.s("tela.golpes");
 		final int gw = font.width(txtGolpes) + 12, gx = fx - 4 - gw;
 		final boolean sobreGolpes = mx >= gx && mx < gx + gw && my >= lv.y() + 2 && my < lv.y() + 22;
 		LivroAntigo.fita(g, font, gx, lv.y() + 2, gw, sobreGolpes ? 17 : 15, LivroAntigo.FITA_VERDE, txtGolpes, sobreGolpes);
@@ -117,13 +102,13 @@ public class TelaGaleto extends TelaBase {
 		fitasDosLacos(g, gx - 4, lv.y() + 2, mx, my, dica);
 
 		if (esp == null) {
-			g.drawString(font, "Espécie desconhecida: " + galeto.especie(), lv.pe() + 8, lv.py() + 8, TINTA, false);
+			g.drawString(font, Textos.s("ficha.desconhecida", galeto.especie()), lv.pe() + 8, lv.py() + 8, TINTA, false);
 			return;
 		}
 		paginaEsquerda(g, esp, ind, galeto.memoria(), lv.pe() + 8, lv.py() + 7, lv.meio() - lv.pe() - 16, lv.ph() - 22, mx, my, dica);
 		paginaDireita(g, d, esp, ind, lv.meio() + 8, lv.py() + 7, lv.pd() - lv.meio() - 16, lv.ph() - 22, mx, my, dica);
 		final String pag = String.format("%03d", esp.numero());
-		LivroAntigo.numeroPagina(g, font, (lv.pe() + lv.meio()) / 2, lv.py() + lv.ph() - 11, "Nº " + pag);
+		LivroAntigo.numeroPagina(g, font, (lv.pe() + lv.meio()) / 2, lv.py() + lv.ph() - 11, Textos.s("tela.numero", pag));
 		LivroAntigo.numeroPagina(g, font, (lv.meio() + lv.pd()) / 2, lv.py() + lv.ph() - 11, esp.nome());
 		if (!dica.isEmpty())
 			g.setTooltipForNextFrame(font, dica, mx, my, Terreiro.DICA);
@@ -167,8 +152,8 @@ public class TelaGaleto extends TelaBase {
 	private void paginaEsquerda(GuiGraphics g, Especie esp, Individuo ind, Memoria memoria, int x, int y, int w, int h, int mx, int my,
 			List<FormattedCharSequence> dica) {
 		// cabeçalho: número e raridade
-		g.drawString(font, "Nº " + String.format("%03d", esp.numero()), x, y, VERMELHA, false);
-		final String raridade = Nomes.raridade(esp.raridade());
+		g.drawString(font, Textos.s("tela.numero", String.format("%03d", esp.numero())), x, y, VERMELHA, false);
+		final String raridade = Nomes.raridade(lingua, esp.raridade());
 		g.drawString(font, raridade, x + w - font.width(raridade), y, TINTA_SUAVE, false);
 
 		// nome em letra grande (escala inteira, nítida)
@@ -195,20 +180,20 @@ public class TelaGaleto extends TelaBase {
 				g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite(sp), ex, ey - 2, 12, 12);
 				ex += 14;
 			}
-			g.drawString(font, e.nome, ex, ey, tinta(e), false);
-			ex += font.width(e.nome) + 8;
+			g.drawString(font, e.nome(lingua), ex, ey, tinta(e), false);
+			ex += font.width(e.nome(lingua)) + 8;
 		}
 
 		// rodapé da página: passiva, peso e ala
-		final String peso = String.format(Locale.ROOT, "%.1f kg", esp.pesoKg()).replace('.', ',');
-		final String alas = esp.alaPrincipal() == null ? "" : esp.alaPrincipal() + (esp.alaSecundaria() == null ? "" : " / " + esp.alaSecundaria());
+		final String peso = esp.peso(lingua);
+		final String alas = esp.alas(lingua);
 		final int yRodape = y + h - 10;
 		g.drawString(font, peso, x, yRodape, TINTA_SUAVE, false);
 		g.drawString(font, alas, x + w - font.width(alas), yRodape, TINTA_SUAVE, false);
 		if (mx >= x && mx < x + w && my >= yRodape - 1 && my < yRodape + 9)
-			dica.addAll(font.split(Component.literal("Peso natural e ala da Galeria (a ala decide com quem ele pode cruzar)."), 200));
+			dica.addAll(font.split(Textos.t("ficha.peso.dica"), 200));
 
-		final List<FormattedCharSequence> passiva = font.split(Component.literal("◆ " + (esp.passiva() == null ? "-" : esp.passiva())), w);
+		final List<FormattedCharSequence> passiva = font.split(Component.literal("◆ " + (esp.passiva() == null ? "-" : esp.passiva(lingua))), w);
 		final int yPassiva = yRodape - 6 - passiva.size() * 10;
 		int ly = yPassiva;
 		for (FormattedCharSequence l : passiva) {
@@ -216,8 +201,8 @@ public class TelaGaleto extends TelaBase {
 			ly += 10;
 		}
 		if (mx >= x && mx < x + w && my >= yPassiva - 1 && my < ly && esp.passivaDescricao() != null) {
-			dica.addAll(font.split(Component.literal("◆ " + esp.passiva()), 200));
-			dica.addAll(font.split(Component.literal(Nomes.texto(esp.passivaDescricao())), 200));
+			dica.addAll(font.split(Component.literal("◆ " + esp.passiva(lingua)), 200));
+			dica.addAll(font.split(Component.literal(esp.passivaDescricao(lingua)), 200));
 		}
 
 		// a história dele, a lápis, como a legenda da prancha
@@ -244,7 +229,7 @@ public class TelaGaleto extends TelaBase {
 			dica.addAll(dicaLevar);
 		}
 		final boolean macho = ind.sexo() == Individuo.Sexo.MACHO;
-		g.drawString(font, macho ? "♂ Macho" : "♀ Fêmea", x + 6, topo + 5, macho ? LivroAntigo.TINTA_AZUL : LivroAntigo.TINTA_ROSA, false);
+		g.drawString(font, macho ? "♂ " + Textos.s("sexo.macho") : "♀ " + Textos.s("sexo.femea"), x + 6, topo + 5, macho ? LivroAntigo.TINTA_AZUL : LivroAntigo.TINTA_ROSA, false);
 	}
 
 	/**
@@ -272,11 +257,11 @@ public class TelaGaleto extends TelaBase {
 			List<FormattedCharSequence> dica) {
 		// nível e XP
 		final int nivel = ind.nivel();
-		g.drawString(font, "Nível " + nivel, x, y, TINTA, false);
+		g.drawString(font, Textos.s("ficha.nivel", nivel), x, y, TINTA, false);
 		final String xpTxt;
 		double fracao = 1.0;
 		if (nivel >= Regras.NIVEL_MAXIMO) {
-			xpTxt = "XP máxima";
+			xpTxt = Textos.s("ficha.xp_maxima");
 		} else {
 			final long ini = d.xpTotal(nivel), fim = d.xpTotal(nivel + 1);
 			fracao = (ind.xp() - ini) / (double) Math.max(1, fim - ini);
@@ -290,14 +275,15 @@ public class TelaGaleto extends TelaBase {
 
 		// atributos: sigla, valor, barra a tinta, Sangue e Têmpera
 		final int colSg = x + w - 22, colTp = x + w;
-		g.drawString(font, "Atributos", x, ly, VERMELHA, false);
-		g.drawString(font, Individuo.SIGLA_SANGUE, colSg - font.width(Individuo.SIGLA_SANGUE), ly, COR_SANGUE, false);
-		g.drawString(font, Individuo.SIGLA_TEMPERA, colTp - font.width(Individuo.SIGLA_TEMPERA), ly, COR_TEMPERA, false);
+		final String siglaSg = Textos.s("sangue.sigla"), siglaTp = Textos.s("tempera.sigla");
+		g.drawString(font, Textos.s("detalhes.atributos"), x, ly, VERMELHA, false);
+		g.drawString(font, siglaSg, colSg - font.width(siglaSg), ly, COR_SANGUE, false);
+		g.drawString(font, siglaTp, colTp - font.width(siglaTp), ly, COR_TEMPERA, false);
 		final int topoAtr = ly;
 		ly += 11;
 		for (Atributo a : Atributo.values()) {
 			final int valor = ind.atributo(esp, a);
-			g.drawString(font, a.sigla, x, ly, TINTA, false);
+			g.drawString(font, a.sigla(lingua), x, ly, TINTA, false);
 			final String v = String.valueOf(valor);
 			g.drawString(font, v, x + 44 - font.width(v), ly, TINTA, false);
 			barraTinta(g, x + 48, ly + 2, colSg - 26 - (x + 48), 4, valor / ATRIBUTO_REF,
@@ -306,23 +292,23 @@ public class TelaGaleto extends TelaBase {
 			g.drawString(font, sg, colSg - font.width(sg), ly, TINTA_SUAVE, false);
 			g.drawString(font, tp, colTp - font.width(tp), ly, TINTA_SUAVE, false);
 			if (my >= ly - 1 && my < ly + 10 && mx >= x && mx < colSg - 24)
-				dica.addAll(font.split(Component.literal(nomeAtributo(a) + ": " + valor), 200));
+				dica.addAll(font.split(Component.literal(a.nome(lingua) + ": " + valor), 200));
 			ly += 10;
 		}
 		if (my >= topoAtr && my < ly) {
 			if (mx >= colSg - 20 && mx < colSg + 2) {
-				dica.addAll(font.split(Component.literal("Sangue (" + Individuo.SIGLA_SANGUE + ")").withColor(0xE5534B), 200));
-				dica.addAll(font.split(Component.literal("Genética da linhagem. Vem dos pais, vai de 1 a 40 e passa para os filhotes."), 200));
+				dica.addAll(font.split(Textos.t("ficha.sangue", siglaSg).withColor(0xE5534B), 200));
+				dica.addAll(font.split(Textos.t("ficha.sangue.dica"), 200));
 			} else if (mx >= colTp - 20 && mx < colTp + 2) {
-				dica.addAll(font.split(Component.literal("Têmpera (" + Individuo.SIGLA_TEMPERA + ")").withColor(0xD9A05B), 200));
-				dica.addAll(font.split(Component.literal("Cada galeto derrotado dá +" + Individuo.TEMPERA_POR_VITORIA + " no atributo mais alto dele a quem lutou. Vai até " + Individuo.TEMPERA_MAXIMA + "."), 200));
+				dica.addAll(font.split(Textos.t("ficha.tempera", siglaTp).withColor(0xD9A05B), 200));
+				dica.addAll(font.split(Textos.t("ficha.tempera.dica", Individuo.TEMPERA_POR_VITORIA, Individuo.TEMPERA_MAXIMA), 200));
 			}
 		}
 		ly += 3;
 
 		// golpes que ele leva para a Rinha, um por linha: filete na cor do elemento, nome a tinta e o custo à direita
-		g.drawString(font, "Leva para a Rinha", x, ly, VERMELHA, false);
-		final String trocar = "trocar ›";
+		g.drawString(font, Textos.s("vagas.leva"), x, ly, VERMELHA, false);
+		final String trocar = Textos.s("ficha.trocar");
 		final int tw = font.width(trocar), tx = x + w - tw;
 		final boolean sobreTrocar = mx >= tx - 2 && mx < x + w && my >= ly - 1 && my < ly + 9;
 		g.drawString(font, trocar, tx, ly, sobreTrocar ? VERMELHA : LivroAntigo.TINTA_VERDE, false);
@@ -341,20 +327,20 @@ public class TelaGaleto extends TelaBase {
 			g.fill(qx, qy, qx + qw, qy + qh, sobre ? 0x38A0783C : 0x1CA0783C);
 			g.renderOutline(qx, qy, qw, qh, sobre ? c : LivroAntigo.misturar(PERGAMINHO, c, 0.5));
 			g.fill(qx + 1, qy + 1, qx + 3, qy + qh - 1, c);
-			g.drawString(font, gp.nome(), qx + 6, qy + 2, c, false);
-			final String custo = gp.energia() == null || gp.energia() == 0 ? "—" : gp.energia() + " " + Nomes.SIGLA_FOLEGO;
+			g.drawString(font, gp.nome(lingua), qx + 6, qy + 2, c, false);
+			final String custo = gp.energia() == null || gp.energia() == 0 ? "—" : Textos.s("tela.folego", gp.energia());
 			g.drawString(font, custo, qx + qw - 4 - font.width(custo), qy + 2, TINTA_SUAVE, false);
 			final boolean deCompadre = gp.id().equals(ind.golpeDeCompadre());
 			if (deCompadre)
 				g.blitSprite(RenderPipelines.GUI_TEXTURED, MeusRedutos.sprite("compadre"), qx + 8 + font.width(gp.nome()), qy + 1, 9, 9);
 			if (sobre) {
-				dica.addAll(font.split(Component.literal(gp.nome()).withColor(gp.elemento() == null || gp.elemento() == Elemento.NEUTRO
+				dica.addAll(font.split(Component.literal(gp.nome(lingua)).withColor(gp.elemento() == null || gp.elemento() == Elemento.NEUTRO
 						? 0xFFF4E0 : gp.elemento().cor), 200));
-				final String sub = (gp.causaDano() ? categoria(gp.categoria()) + " · poder " + gp.poder() : categoria(gp.categoria()))
-						+ (gp.energia() == null ? "" : " · " + gp.energia() + " " + Nomes.SIGLA_FOLEGO);
+				final String sub = (gp.causaDano() ? Nomes.categoria(lingua, gp.categoria()) + " · " + Textos.s("tela.poder", gp.poder()) : Nomes.categoria(lingua, gp.categoria()))
+						+ (gp.energia() == null ? "" : " · " + Textos.s("tela.folego", gp.energia()));
 				dica.addAll(font.split(Component.literal(sub).withColor(0xDCC3A0), 200));
 				if (gp.descricao() != null)
-					dica.addAll(font.split(Component.literal(Nomes.texto(gp.descricao())), 200));
+					dica.addAll(font.split(Component.literal(gp.descricao(lingua)), 200));
 				if (deCompadre)
 					dica.addAll(Galinheiro.frase(font, 0xB8F0A0, Textos.t("compadres.quem_ensinou", br.galetocraft.lacos.Compadres.quemEnsinou(Textos.Lingua.daTela(), ind))));
 			}

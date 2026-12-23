@@ -12,6 +12,7 @@ import br.galetocraft.dados.Aprendizado;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.dados.Golpe;
+import br.galetocraft.dados.Regras;
 import br.galetocraft.galo.Individuo;
 
 import net.minecraft.util.RandomSource;

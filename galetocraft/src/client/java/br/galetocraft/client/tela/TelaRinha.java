@@ -14,6 +14,8 @@ import br.galetocraft.dados.Nomes;
 import br.galetocraft.rinha.RedeRinha;
 import br.galetocraft.rinha.Regiao;
 import br.galetocraft.texto.Textos;
+import br.galetocraft.texto.Textos.Lingua;
+import br.galetocraft.texto.Textos;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.input.KeyEvent;
@@ -57,6 +59,7 @@ public class TelaRinha extends TelaBase {
 	static final int BRILHO = 0x30FFE8C8;
 	private static final int[] CORES_ACOES = { VERMELHO, AMARELO, ROXO, VERDE };
 
+	private final Lingua lingua = Lingua.daTela();
 	JsonObject estado;
 	private String menu = "principal";
 	/** Cartão de boas-vindas da primeira Rinha (aparece uma vez; lembrado em config/galetocraft_boas_vindas.txt). */
@@ -184,7 +187,7 @@ public class TelaRinha extends TelaBase {
 				final int pts = ev.get("pontos").getAsInt();
 				final boolean meu = ev.get("meu").getAsBoolean();
 				final String txt = (pts > 0 ? "+" : "−") + Math.abs(pts) + " " + ev.get("motivo").getAsString();
-				flutTorcida.add(new FlutTorcida(meu ? txt : "Mestre " + txt, pts < 0 ? APAGADO : meu ? 0xFFFFE07A : 0xFFFF8A7A, quando));
+				flutTorcida.add(new FlutTorcida(meu ? txt : Textos.s("rinha.tela.torcida.mestre", txt), pts < 0 ? APAGADO : meu ? 0xFFFFE07A : 0xFFFF8A7A, quando));
 				quando += 260;
 			}
 		}
@@ -616,7 +619,7 @@ public class TelaRinha extends TelaBase {
 		// flâmula com o lado: vermelha para o adversário, verde-capim para o seu
 		final JsonObject treino = estado.has("treino") ? estado.getAsJsonObject("treino") : null;
 		final String titulo = adversario && estado.has("desafio") ? estado.getAsJsonObject("desafio").get("nome").getAsString()
-				: nomeNoCartao(lado, adversario ? "Adversário" : "Seu galeto", w - 26);
+				: nomeNoCartao(lado, Textos.s(adversario ? "detalhes.adversario" : "detalhes.meu"), w - 26);
 		final int tl = font.width(titulo) + 10;
 		final int tX = adversario ? x + w - tl - 8 : x + 8;
 		tabua(g, x, y, w, h, adversario);
@@ -642,7 +645,7 @@ public class TelaRinha extends TelaBase {
 		g.drawString(font, nome, tx, cy, TEXTO, true);
 		final String sexo = lado.has("sexo") ? lado.get("sexo").getAsString() : "";
 		final int corSexo = "♂".equals(sexo) ? 0xFF8FD4FF : 0xFFFFA0E0;
-		final String nv = "Nv " + lado.get("nivel").getAsInt();
+		final String nv = Textos.s("tela.nivel", lado.get("nivel").getAsInt());
 		final int nvL = font.width(nv) + 6;
 		// nome comprido (Quetzalcocó): o sexo desce para a linha dos ícones, para não ficar debaixo do nível
 		final boolean sexoCabe = font.width(nome) + 3 + font.width(sexo) + 1 <= tw - nvL;
@@ -662,8 +665,8 @@ public class TelaRinha extends TelaBase {
 			if (sp != null)
 				g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite(sp), ex, cy, 12, 12);
 			else
-				g.drawString(font, e.nome.substring(0, 1), ex + 3, cy + 2, 0xFF000000 | e.cor, true);
-			dica(g, mx, my, ex, cy, 12, 12, e.nome);
+				g.drawString(font, e.nome(lingua).substring(0, 1), ex + 3, cy + 2, 0xFF000000 | e.cor, true);
+			dica(g, mx, my, ex, cy, 12, 12, e.nome(lingua));
 			ex += 14;
 		}
 		final String passiva = lado.get("passiva").getAsString();
@@ -676,7 +679,7 @@ public class TelaRinha extends TelaBase {
 			g.drawString(font, sexo, ex + 1, cy + 2, corSexo, true);
 			ex += font.width(sexo) + 4;
 		}
-		final String est = Nomes.estado(lado.get("estado").getAsString());
+		final String est = Nomes.estado(lingua, lado.get("estado").getAsString());
 		if (!est.isEmpty()) {
 			final int sw = font.width(est) + 6;
 			g.fill(ex, cy, ex + sw, cy + 12, 0xC08A1A14);
@@ -696,17 +699,17 @@ public class TelaRinha extends TelaBase {
 					ex, cy, 12, 12, rompeu ? 0xFFD0201A : 0xFFF08A20);
 			g.blitSprite(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(GaletocraftMod.MOD_ID, "rinha/corpo_contorno"),
 					ex, cy, 12, 12, 0xFF24140A);
-			dica(g, mx, my, ex, cy, 12, 12, r.nome + " " + (rompeu ? r.rompida() : r.exposta()),
-					rompeu ? r.textoRuptura() + " por " + lado.get("rupturaRestante").getAsInt() + " oportunidade(s)."
-							+ (lado.get("finalizador").getAsBoolean() ? " O próximo golpe aqui dá +25% (golpe final)." : "")
-							: "Pressão " + pr.get(i).getAsInt() + "/100. Golpes aqui causam +15% de dano. Com 100, rompe: " + r.textoRuptura() + ".");
+			dica(g, mx, my, ex, cy, 12, 12, r.nome(lingua) + " " + (rompeu ? r.rompida(lingua) : r.exposta(lingua)),
+					rompeu ? Textos.s("rinha.tela.rompida", r.textoRuptura(lingua), lado.get("rupturaRestante").getAsInt())
+							+ (lado.get("finalizador").getAsBoolean() ? " " + Textos.s("rinha.tela.rompida.final") : "")
+							: Textos.s("rinha.tela.pressao.dica", pr.get(i).getAsInt(), r.textoRuptura(lingua)));
 			ex += 14;
 		}
 		final JsonArray efeitos = lado.getAsJsonArray("efeitos");
 		if (!efeitos.isEmpty() && ex + 12 <= tx + tw) {
 			g.drawString(font, "✦", ex + 2, cy + 2, DESTAQUE, true);
 			final List<String> ls = new ArrayList<>();
-			ls.add("Efeitos ativos");
+			ls.add(Textos.s("rinha.tela.efeitos"));
 			for (JsonElement ef : efeitos)
 				ls.add("· " + ef.getAsString());
 			dica(g, mx, my, ex, cy, 12, 12, ls.toArray(String[]::new));
@@ -717,8 +720,8 @@ public class TelaRinha extends TelaBase {
 		final int hpMax = Math.max(1, lado.get("hpMax").getAsInt()), hp = lado.get("hp").getAsInt();
 		final double visto = adversario ? hpAdvVisto : hpMeuVisto, rastro = adversario ? rastroAdv : rastroMeu;
 		final String hpTxt = adversario ? Math.round(100.0 * hp / hpMax) + "%" : hp + "/" + hpMax;
-		trilho(g, tx, cy, tw, br.galetocraft.dados.Atributo.HP.sigla, hpTxt, visto / hpMax, Math.max(0, rastro) / hpMax, corHp(visto / hpMax));
-		dica(g, mx, my, tx, cy - 1, tw, 10, Nomes.VIGOR, adversario ? "Quanto de vigor o adversário ainda tem." : "Vigor " + hp + " de " + hpMax + ".");
+		trilho(g, tx, cy, tw, br.galetocraft.dados.Atributo.HP.sigla(lingua), hpTxt, visto / hpMax, Math.max(0, rastro) / hpMax, corHp(visto / hpMax));
+		dica(g, mx, my, tx, cy - 1, tw, 10, Textos.s("atributo.hp"), adversario ? Textos.s("rinha.tela.vigor.adversario") : Textos.s("rinha.tela.vigor.meu", hp, hpMax));
 		cy += 10;
 
 		if (adversario && treino != null) {
@@ -726,10 +729,9 @@ public class TelaRinha extends TelaBase {
 			final boolean ok = treino.get("demonstrado").getAsBoolean();
 			final String txt = (ok ? "✔ " : "Ensina: ") + treino.get("golpe").getAsString();
 			g.drawString(font, LivroAntigo.caber(font, txt, tw), tx, cy, ok ? 0xFFB8F0A0 : 0xFFFFE2C0, true);
-			dica(g, mx, my, tx, cy - 1, tw, 10, "Treino: " + treino.get("golpe").getAsString(), ok
-					? treino.get("aprendiz").getAsString() + " já " + (treino.get("ofensivo").getAsBoolean() ? "levou" : "viu") + " o golpe. Agora é vencer!"
-					: treino.get("aprendiz").getAsString() + " precisa " + (treino.get("ofensivo").getAsBoolean() ? "levar" : "ver")
-							+ " o golpe em campo e vencer o treino para aprender.");
+			dica(g, mx, my, tx, cy - 1, tw, 10, Textos.s("rinha.tela.treino", treino.get("golpe").getAsString()),
+					Textos.s("rinha.tela.treino." + (treino.get("ofensivo").getAsBoolean() ? ok ? "ja.levou" : "precisa.levar" : ok ? "ja.viu" : "precisa.ver"),
+							treino.get("aprendiz").getAsString()));
 		} else if (adversario) {
 			// último golpe que ele usou: ícone do elemento e o nome, descrição ao passar o mouse
 			if (lado.has("ultimoGolpe")) {
@@ -743,21 +745,21 @@ public class TelaRinha extends TelaBase {
 				}
 				final String nomeG = ug.get("nome").getAsString();
 				g.drawString(font, LivroAntigo.caber(font, nomeG, tx + tw - gx), gx, cy, 0xFFFFE2C0, true);
-				dica(g, mx, my, tx, cy - 1, tw, 10, "Último golpe: " + nomeG, ug.get("descricao").getAsString());
+				dica(g, mx, my, tx, cy - 1, tw, 10, Textos.s("rinha.tela.ultimo_golpe", nomeG), ug.get("descricao").getAsString());
 			} else
-				g.drawString(font, "Ainda não atacou", tx, cy, 0xFFC08878, true);
+				g.drawString(font, Textos.s("rinha.tela.nao_atacou"), tx, cy, 0xFFC08878, true);
 		}
 
 		if (!adversario) {
 			final int en = lado.get("energia").getAsInt();
-			trilho(g, tx, cy, tw, Nomes.SIGLA_FOLEGO, String.valueOf(en), enVisto / 100.0, -1, ENERGIA);
-			dica(g, mx, my, tx, cy - 1, tw, 10, Nomes.FOLEGO, "Cada golpe gasta fôlego. Ele volta +20 a cada rodada; a Concentração dá +" + br.galetocraft.dados.Regras.ENERGIA_CONCENTRACAO + ".");
+			trilho(g, tx, cy, tw, Textos.s("rinha.tela.folego.sigla"), String.valueOf(en), enVisto / 100.0, -1, ENERGIA);
+			dica(g, mx, my, tx, cy - 1, tw, 10, Textos.s("rinha.tela.folego"), Textos.s("rinha.tela.folego.dica", br.galetocraft.dados.Regras.ENERGIA_CONCENTRACAO));
 			cy += 9;
 			// XP: um filete roxo no pé do cartão
 			final double xp = lado.get("xpFracao").getAsDouble();
 			g.fill(tx, cy, tx + tw, cy + 2, 0xFF1A100A);
 			g.fill(tx, cy, tx + (int) (tw * Math.max(0, Math.min(1, xp))), cy + 2, ROXO);
-			dica(g, mx, my, tx, cy - 1, tw, 4, "Experiência", "Vencer Rinhas dá XP para os galetos que entraram em campo.");
+			dica(g, mx, my, tx, cy - 1, tw, 4, Textos.s("rinha.tela.xp"), Textos.s("rinha.tela.xp.dica"));
 		}
 
 		// bando: ícone oficial de cada galeto pendurado ao lado do cartão
@@ -780,8 +782,8 @@ public class TelaRinha extends TelaBase {
 			if (m.get("ativo").getAsBoolean())
 				g.renderOutline(ix - 1, iy - 1, 15, 15, DESTAQUE);
 			if (!adversario && m.has("nome"))
-				dica(g, mx, my, ix, iy, 13, 13, m.get("nome").getAsString() + " · Nv " + m.get("nivel").getAsInt(),
-						Nomes.VIGOR + " " + m.get("hp").getAsInt() + " / " + m.get("hpMax").getAsInt());
+				dica(g, mx, my, ix, iy, 13, 13, Textos.s("rinha.tela.nome_nivel", m.get("nome").getAsString(), m.get("nivel").getAsInt()),
+						Textos.s("atributo.hp") + " " + m.get("hp").getAsInt() + " / " + m.get("hpMax").getAsInt());
 		}
 	}
 
@@ -864,13 +866,13 @@ public class TelaRinha extends TelaBase {
 		} else
 			rodapeMira(g, fx, fy, fh, mx, my, livreParaClicar);
 
-		final String det = "ⓘ Ajuda";
+		final String det = Textos.s("rinha.tela.ajuda");
 		final int dw = font.width(det) + 8, dx = cx0 + cw - dw;
 		final boolean sobreDet = mx >= dx && mx < dx + dw && my >= fy && my < fy + fh;
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, sobreDet ? PLACA_SOBRE : PLACA, dx, fy, dw, fh);
 		g.drawString(font, det, dx + 4, fy + 2, DESTAQUE, true);
 		areas.add(new Area(dx, fy, dw, fh, () -> aba = "meu"));
-		dica(g, mx, my, dx, fy, dw, fh, "Detalhes (tecla D)", "Seu galeto, o adversário e como jogar.");
+		dica(g, mx, my, dx, fy, dw, fh, Textos.s("rinha.tela.detalhes"), Textos.s("rinha.tela.detalhes.dica"));
 
 		// Rinha sempre acelerada: liga e desliga aqui, e o jogo lembra
 		final String vel = "▶▶";
@@ -881,8 +883,8 @@ public class TelaRinha extends TelaBase {
 		areas.add(new Area(vx, fy, vw, fh, () -> acelerarSempre(!sempreAcelerado)));
 		if (torcidaNoTopo || comMira())
 			botaoBandinha(g, vx - 3, fy, fh, mx, my);
-		dica(g, mx, my, vx, fy, vw, fh, "Rinha acelerada: " + (sempreAcelerado ? "ligada" : "desligada"),
-				"Clique para " + (sempreAcelerado ? "voltar ao ritmo normal." : "passar as mensagens mais rápido em todas as Rinhas."));
+		dica(g, mx, my, vx, fy, vw, fh, Textos.s("rinha.tela.acelerada." + (sempreAcelerado ? "ligada" : "desligada")),
+				Textos.s("rinha.tela.acelerada." + (sempreAcelerado ? "ligada.dica" : "desligada.dica")));
 	}
 
 	private double[] bandinhaNaTela;
@@ -931,8 +933,8 @@ public class TelaRinha extends TelaBase {
 		final boolean pisca = acesa && (System.currentTimeMillis() / 250) % 2 == 0;
 		g.fill(tx, ty, tx + f, ty + 6, pisca ? 0xFFFFF0A0 : DESTAQUE);
 		g.fill(tx, ty, tx + f, ty + 2, 0x50FFFFFF);
-		dica(g, mx, my, fx, fy, bw, fh, "Torcida " + valor + "/" + ponta,
-				"Enche com espetáculo: golpe que o bando ainda não usou nesta Rinha, super eficaz, golpe forte, esquiva, estado e nocaute. Perder um galeto também anima a torcida. Ela acompanha você de uma Rinha para outra.");
+		dica(g, mx, my, fx, fy, bw, fh, Textos.s("rinha.tela.torcida", valor, ponta),
+				Textos.s("rinha.tela.torcida.dica"));
 		fx += bw + 3;
 
 		final String txt = penaModo == 1 ? "EMBALO ✔" : "EMBALO";
@@ -944,8 +946,8 @@ public class TelaRinha extends TelaBase {
 		if (podeLigar)
 			areas.add(new Area(fx, fy, ew, fh, () -> penaModo = penaModo == 1 ? 0 : 1));
 		dica(g, mx, my, fx, fy, ew, fh, "Embalo",
-				acesa ? "Sua torcida encheu! Ligue e escolha um golpe de ataque: ele age primeiro, causa +50% de dano e não pode ser esquivado."
-						: "Acende quando a torcida enche.");
+				acesa ? Textos.s("rinha.tela.embalo.cheia")
+						: Textos.s("rinha.tela.embalo.vazia"));
 	}
 
 	/**
@@ -978,12 +980,12 @@ public class TelaRinha extends TelaBase {
 		final boolean pisca = acesa && (agora / 250) % 2 == 0;
 		g.fill(bx, by, bx + f, by + 8, pisca ? 0xFFFFF0A0 : DESTAQUE);
 		g.fill(bx, by, bx + f, by + 2, 0x60FFFFFF);
-		dica(g, mx, my, x, y, w, 22, "Torcida " + valor + "/" + ponta,
-				"Golpe que o bando ainda não usou nesta Rinha: +20. Perder um galeto: +50. Super eficaz, golpe forte, esquiva, estado e nocaute: +10. Ela acompanha você de uma Rinha para outra.");
+		dica(g, mx, my, x, y, w, 22, Textos.s("rinha.tela.torcida", valor, ponta),
+				Textos.s("rinha.tela.torcida.pontos"));
 		// embaixo da barra: quanto falta, ou o botão EMBALO! quando cheia
 		final int ly = y + 21;
 		if (!acesa) {
-			final String falta = "faltam " + (ponta - valor);
+			final String falta = Textos.s("rinha.tela.faltam", ponta - valor);
 			g.drawString(font, falta, bx + (bw - font.width(falta)) / 2, ly + 2, SUAVE, true);
 		} else {
 			final boolean livre = !aguardando() && aba == null;
@@ -995,7 +997,7 @@ public class TelaRinha extends TelaBase {
 			if (livre)
 				areas.add(new Area(ex, ly, ew, eh, () -> penaModo = penaModo == 1 ? 0 : 1));
 			dica(g, mx, my, ex, ly, ew, eh, "Embalo",
-					"Sua torcida encheu! Ligue e escolha um golpe de ataque: ele age primeiro, causa +50% de dano e não pode ser esquivado.");
+					Textos.s("rinha.tela.embalo.cheia"));
 		}
 		// a torcida do Mestre (treino)
 		if (ta != null) {
@@ -1004,8 +1006,8 @@ public class TelaRinha extends TelaBase {
 			g.fill(bx - 1, ay - 1, bx + bw + 1, ay + 5, 0xFF1A0E07);
 			g.fill(bx, ay, bx + (int) (bw * Math.min(1, va / (double) ponta)), ay + 4,
 					ta.get("acesa").getAsBoolean() && (agora / 250) % 2 == 0 ? 0xFFFFB0A0 : 0xFFC0392B);
-			dica(g, mx, my, x, ay - 2, w, 8, "Torcida " + (estado.has("desafio") ? "de " + estado.getAsJsonObject("desafio").get("nome").getAsString() : "do adversário")
-					+ " " + va + "/" + ponta, "Quando enche, o adversário usa o Embalo no golpe seguinte.");
+			dica(g, mx, my, x, ay - 2, w, 8, estado.has("desafio") ? Textos.s("rinha.tela.torcida.de", estado.getAsJsonObject("desafio").get("nome").getAsString(), va, ponta)
+					: Textos.s("rinha.tela.torcida.adversario", va, ponta), Textos.s("rinha.tela.torcida.adversario.dica"));
 		}
 		// os ganhos sobem flutuando logo abaixo da tábua
 		flutTorcida.removeIf(fl -> agora - fl.inicio() > 1600);
@@ -1026,7 +1028,7 @@ public class TelaRinha extends TelaBase {
 
 	/** Rodapé antigo, com a Mira ligada: Guarda e Pena de Ritmo. */
 	private void rodapeMira(GuiGraphics g, int fx, int fy, int fh, int mx, int my, boolean livreParaClicar) {
-		final String txtGuarda = guarda < 0 ? "Neutra" : Regiao.values()[guarda].curto;
+		final String txtGuarda = guarda < 0 ? Textos.s("rinha.tela.neutra") : Regiao.values()[guarda].curto(lingua);
 		final int gw = font.width(txtGuarda) + 18;
 		final boolean sobreG = livreParaClicar && mx >= fx && mx < fx + gw && my >= fy && my < fy + fh;
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, sobreG ? PLACA_SOBRE : PLACA, fx, fy, gw, fh);
@@ -1038,12 +1040,12 @@ public class TelaRinha extends TelaBase {
 		g.drawString(font, txtGuarda, fx + 14, fy + 2, guarda >= 0 ? DESTAQUE : TEXTO, true);
 		if (livreParaClicar)
 			areas.add(new Area(fx, fy, gw, fh, () -> menu = "guarda"));
-		dica(g, mx, my, fx, fy, gw, fh, "Guarda", "Clique para proteger, em segredo, uma parte do corpo nesta rodada.");
+		dica(g, mx, my, fx, fy, gw, fh, Textos.s("rinha.tela.guarda"), Textos.s("rinha.tela.guarda.dica"));
 		fx += gw + 3;
 
 		final int pena = estado.get("penaRitmo").getAsInt();
 		final boolean podeUsar = pena > 0 && livreParaClicar;
-		final String txtPena = penaModo == 1 ? "Ataque" : penaModo == 2 ? "Guarda" : pena + "/1";
+		final String txtPena = penaModo == 1 ? Textos.s("rinha.tela.ataque") : penaModo == 2 ? Textos.s("rinha.tela.guarda") : pena + "/1";
 		final int pw = font.width(txtPena) + 18;
 		final boolean sobreP = podeUsar && mx >= fx && mx < fx + pw && my >= fy && my < fy + fh;
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, !podeUsar ? PLACA_OFF : sobreP || penaModo > 0 ? PLACA_SOBRE : PLACA, fx, fy, pw, fh);
@@ -1055,8 +1057,7 @@ public class TelaRinha extends TelaBase {
 		g.drawString(font, txtPena, fx + 14, fy + 2, penaModo > 0 ? DESTAQUE : pena > 0 ? 0xFFFFE08A : APAGADO, true);
 		if (podeUsar)
 			areas.add(new Area(fx, fy, pw, fh, () -> penaModo = (penaModo + 1) % 3));
-		dica(g, mx, my, fx, fy, pw, fh, "Pena de Ritmo",
-				"Vem da Concentração e vale 2 rodadas. Clique para usar: no ataque, +12% de dano; na guarda, +15 de fôlego se acertar.");
+		dica(g, mx, my, fx, fy, pw, fh, Textos.s("rinha.tela.pena_ritmo"), Textos.s("rinha.tela.pena_ritmo.dica"));
 	}
 
 	/** A narração da Rinha escrita a tinta no pergaminho: turno, mensagem anterior apagada e a atual aparecendo. */
@@ -1072,9 +1073,9 @@ public class TelaRinha extends TelaBase {
 		String dicaTopo = null;
 		if (reproduzindo) {
 			if ((System.currentTimeMillis() / 300) % 2 == 0)
-				dicaTopo = sempreAcelerado ? null : "▶▶ acelerar";
+				dicaTopo = sempreAcelerado ? null : Textos.s("rinha.tela.acelerar");
 		} else if (estado.get("trocaObrigatoria").getAsBoolean())
-			dicaTopo = "Quem entra?";
+			dicaTopo = Textos.s("rinha.tela.quem_entra");
 		final int maxLinhas = Math.max(1, h / linhaA);
 		final long passou = System.currentTimeMillis() - inicioMensagem;
 		final int letras = (int) Math.min(mensagemAtual.length(), passou / 18);
@@ -1102,7 +1103,7 @@ public class TelaRinha extends TelaBase {
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite("selo"), x, y, 22, 22);
 		final String t = String.valueOf(estado.get("turno").getAsInt());
 		g.drawString(font, t, x + 11 - font.width(t) / 2, y + 7, 0xFFFFD86A, false);
-		dica(g, mx, my, x, y, 22, 22, "Turno " + t);
+		dica(g, mx, my, x, y, 22, 22, Textos.s("rinha.tela.turno", t));
 	}
 
 	/** Clima e santuário ativos embaixo do selo: ícone do elemento e as rodadas que faltam (detalhe na dica). */
@@ -1120,7 +1121,7 @@ public class TelaRinha extends TelaBase {
 			final boolean semFim = r >= 900; // Ventania do Quetzalcocó: só sai se outro clima chegar
 			final String rt = semFim ? "∞" : String.valueOf(r);
 			g.drawString(font, rt, x + 21 - font.width(rt), y + 3, LivroAntigo.TINTA, false);
-			dica(g, mx, my, x, y, 22, 13, c.get("nome").getAsString() + " · " + (semFim ? "sem fim" : r + (r == 1 ? " rodada" : " rodadas")),
+			dica(g, mx, my, x, y, 22, 13, Textos.s("rinha.tela.campo." + (semFim ? "sem_fim" : r == 1 ? "rodada" : "rodadas"), c.get("nome").getAsString(), r),
 					c.get("descricao").getAsString());
 			y += 15;
 		}
@@ -1137,7 +1138,7 @@ public class TelaRinha extends TelaBase {
 	private void infoGolpe(GuiGraphics g, int x, int y, int w, int h, JsonObject gp) {
 		final Elemento e = elemento(gp.get("elemento").getAsString());
 		final int corNome = e == null ? LivroAntigo.TINTA : LivroAntigo.tinta(e);
-		final String custo = gp.get("energia").getAsInt() + " " + Nomes.SIGLA_FOLEGO;
+		final String custo = Textos.s("tela.folego", gp.get("energia").getAsInt());
 		final int cw = font.width(custo);
 		g.drawString(font, custo, x + w - cw, y, gp.get("pode").getAsBoolean() ? 0xFFA0521A : LivroAntigo.TINTA_VERMELHA, false);
 		int nx = x;
@@ -1149,10 +1150,10 @@ public class TelaRinha extends TelaBase {
 		g.drawString(font, LivroAntigo.caber(font, gp.get("nome").getAsString(), x + w - cw - 4 - nx), nx, y, corNome, false);
 		final StringBuilder sb = new StringBuilder(categoria(gp.get("categoria").getAsString()));
 		if (gp.get("poder").getAsInt() > 0)
-			sb.append(" · poder ").append(gp.get("poder").getAsInt());
+			sb.append(" · ").append(Textos.s("tela.poder", gp.get("poder").getAsInt()));
 		if (gp.get("chanceEstado").getAsDouble() > 0)
 			sb.append(" · ").append(Math.round(gp.get("chanceEstado").getAsDouble() * 100)).append("% ")
-					.append(Nomes.estado(gp.get("estado").getAsString()));
+					.append(Nomes.estado(lingua, gp.get("estado").getAsString()));
 		g.drawString(font, LivroAntigo.caber(font, sb.toString(), w), x, y + 10, LivroAntigo.TINTA_SUAVE, false);
 		int yl = y + 21;
 		// golpe que não dá para usar agora: o motivo em vermelho ("precisa de Ensolarado")
@@ -1172,11 +1173,10 @@ public class TelaRinha extends TelaBase {
 
 	static String categoria(String c) {
 		return switch (c) {
-			case "fisico" -> "Físico";
-			case "magico" -> "Mágico";
-			case "cura" -> "Cura";
-			case "contra-ataque" -> "Contra-ataque";
-			default -> "Suporte";
+			case "fisico", "magico" -> Textos.s("categoria." + c);
+			case "cura" -> Textos.s("rinha.tela.categoria.cura");
+			case "contra-ataque" -> Textos.s("rinha.tela.categoria.contra_ataque");
+			default -> Textos.s("categoria.suporte");
 		};
 	}
 
@@ -1197,7 +1197,7 @@ public class TelaRinha extends TelaBase {
 		g.drawString(font, rotulo, x + 27, y + (h - 8) / 2, s ? 0xFFFFF4C0 : TEXTO, true);
 		final String k = String.valueOf(atalho);
 		g.drawString(font, k, x + w - font.width(k) - 5, y + (h - 8) / 2, s ? DESTAQUE : 0xFFB89870, false);
-		dica(g, mx, my, x, y, w, h, rotulo, sub + " (tecla " + atalho + ")");
+		dica(g, mx, my, x, y, w, h, rotulo, Textos.s("rinha.tela.tecla", sub, atalho));
 		areas.add(new Area(x, y, w, h, acao));
 	}
 
@@ -1214,13 +1214,13 @@ public class TelaRinha extends TelaBase {
 		final int bw = (w - 4) / 2, bh = (h - 4) / 2;
 		alvoRinha = new Licoes.Alvo(x, y, bw, bh);
 		alvoItens = new Licoes.Alvo(x, y + bh + 4, bw, bh);
-		botaoAcao(g, x, y, bw, bh, "RINHA", "Escolher um golpe", "garras", VERMELHO, 1, mx, my, () -> menu = "golpes");
-		botaoAcao(g, x + bw + 4, y, bw, bh, "GALETOS", "Trocar de galeto", "galo", AMARELO, 2, mx, my, () -> {
+		botaoAcao(g, x, y, bw, bh, Textos.s("rinha.tela.golpes"), Textos.s("rinha.tela.golpes.dica"), "garras", VERMELHO, 1, mx, my, () -> menu = "golpes");
+		botaoAcao(g, x + bw + 4, y, bw, bh, Textos.s("rinha.tela.galetos"), Textos.s("rinha.tela.galetos.dica"), "galo", AMARELO, 2, mx, my, () -> {
 			golpeTroca = -1;
 			menu = "galetos";
 		});
-		botaoAcao(g, x, y + bh + 4, bw, bh, "ITENS", "Pena de Captura", "bolsa", ROXO, 3, mx, my, () -> menu = "itens");
-		botaoAcao(g, x + bw + 4, y + bh + 4, bw, bh, "FUGIR", "Sair da Rinha", "fugir", VERDE, 4, mx, my, () -> enviar("fugir", 0));
+		botaoAcao(g, x, y + bh + 4, bw, bh, Textos.s("rinha.tela.itens"), Textos.s("rinha.tela.pena"), "bolsa", ROXO, 3, mx, my, () -> menu = "itens");
+		botaoAcao(g, x + bw + 4, y + bh + 4, bw, bh, Textos.s("rinha.tela.fugir"), Textos.s("rinha.tela.fugir.dica"), "fugir", VERDE, 4, mx, my, () -> enviar("fugir", 0));
 	}
 
 	private void menuGolpes(GuiGraphics g, int x, int y, int w, int h, int mx, int my) {
@@ -1229,7 +1229,7 @@ public class TelaRinha extends TelaBase {
 		for (int i = 0; i < 6; i++) {
 			final int bx = x + (i % 2) * (bw + 3), by = y + (i / 2) * (bh + 3);
 			if (i == 5 || i >= golpes.size()) {
-				botaoSimples(g, bx, by, bw, bh, "← Voltar", true, mx, my, () -> menu = "principal");
+				botaoSimples(g, bx, by, bw, bh, Textos.s("rinha.tela.voltar"), true, mx, my, () -> menu = "principal");
 				break;
 			}
 			final JsonObject gp = golpes.get(i).getAsJsonObject();
@@ -1305,7 +1305,7 @@ public class TelaRinha extends TelaBase {
 			final int bx = x + (i % 2) * (bw + 3), by = y + (i / 2) * (bh + 3);
 			if (i >= equipe.size()) {
 				if (!obrigatoria)
-					botaoSimples(g, bx, by, bw, bh, "← Voltar", true, mx, my, () -> {
+					botaoSimples(g, bx, by, bw, bh, Textos.s("rinha.tela.voltar"), true, mx, my, () -> {
 						menu = golpeTroca >= 0 ? "golpes" : "principal";
 						golpeTroca = -1;
 					});
@@ -1328,7 +1328,7 @@ public class TelaRinha extends TelaBase {
 			if (!status.isEmpty())
 				g.drawString(font, status, bx + bw - sw, by + 3, ativo ? DESTAQUE : VERMELHO, true);
 			g.drawString(font, LivroAntigo.caber(font, m.get("nome").getAsString(), bw - 26 - sw), bx + 23, by + 3, vivo ? TEXTO : APAGADO, true);
-			final String nvM = "Nv " + m.get("nivel").getAsInt();
+			final String nvM = Textos.s("tela.nivel", m.get("nivel").getAsInt());
 			final int nvW = font.width(nvM);
 			g.drawString(font, nvM, bx + bw - nvW - 4, by + bh - 10, SUAVE, true);
 			final int hb = bw - 28 - nvW - 4;
@@ -1337,11 +1337,10 @@ public class TelaRinha extends TelaBase {
 			g.fill(bx + 24, by + bh - 6, bx + 24 + (int) ((hb - 2) * fr), by + bh - 4, corHp(fr));
 			final String nomeGolpe = viaGolpe && golpeTroca < estado.getAsJsonArray("golpes").size()
 					? estado.getAsJsonArray("golpes").get(golpeTroca).getAsJsonObject().get("nome").getAsString() : "";
-			dica(g, mx, my, bx, by, bw, bh, m.get("nome").getAsString() + " · Nv " + m.get("nivel").getAsInt(),
-					ativo ? "Já está em campo." : !vivo ? "Derrotado."
-							: cercado ? "Não dá para trocar agora: " + motivoBloqueio + "."
-							: Nomes.VIGOR + " " + m.get("hp").getAsInt() + " / " + m.get("hpMax").getAsInt()
-									+ (viaGolpe ? ". Entra com " + nomeGolpe + "." : ". Trocar gasta a rodada."));
+			dica(g, mx, my, bx, by, bw, bh, Textos.s("rinha.tela.nome_nivel", m.get("nome").getAsString(), m.get("nivel").getAsInt()),
+					ativo ? Textos.s("rinha.tela.em_campo") : !vivo ? Textos.s("rinha.tela.derrotado")
+							: cercado ? Textos.s("rinha.tela.nao_troca", motivoBloqueio)
+							: Textos.s("rinha.tela." + (viaGolpe ? "entra_com" : "gasta_rodada"), m.get("hp").getAsInt(), m.get("hpMax").getAsInt(), nomeGolpe));
 			final int k = i;
 			if (pode)
 				areas.add(new Area(bx, by, bw, bh, () -> {
@@ -1359,16 +1358,15 @@ public class TelaRinha extends TelaBase {
 		final boolean s = tem && sobre(mx, my, x, y, w, bh);
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, !tem ? PLACA_OFF : s ? PLACA_SOBRE : PLACA, x, y, w, bh);
 		g.renderItem(new ItemStack(br.galetocraft.registro.ModItens.PENA_CAPTURA), x + 4, y + (bh - 16) / 2);
-		g.drawString(font, tem ? "Pena de Captura" : "Sem itens", x + 24, y + (bh - 8) / 2, tem ? TEXTO : APAGADO, true);
+		g.drawString(font, tem ? Textos.s("rinha.tela.pena") : Textos.s("rinha.tela.sem_itens"), x + 24, y + (bh - 8) / 2, tem ? TEXTO : APAGADO, true);
 		if (tem) {
-			final String nv = "Nv " + estado.get("nivelPenaCaptura").getAsInt();
+			final String nv = Textos.s("tela.nivel", estado.get("nivelPenaCaptura").getAsInt());
 			g.drawString(font, nv, x + w - font.width(nv) - 5, y + (bh - 8) / 2, 0xFFFFB8D0, true);
 			alvoPena = new Licoes.Alvo(x, y, w, bh);
-			dica(g, mx, my, x, y, w, bh, "Pena de Captura · " + nv, "Funciona melhor com o " + Nomes.VIGOR.toLowerCase()
-					+ " do indomado baixo. Usar a Pena gasta a rodada.");
+			dica(g, mx, my, x, y, w, bh, Textos.s("rinha.tela.pena") + " · " + nv, Textos.s("rinha.tela.pena.dica"));
 			areas.add(new Area(x, y, w, bh, () -> enviar("captura", 0)));
 		}
-		botaoSimples(g, x, y + bh + 3, w, bh, "← Voltar", true, mx, my, () -> menu = "principal");
+		botaoSimples(g, x, y + bh + 3, w, bh, Textos.s("rinha.tela.voltar"), true, mx, my, () -> menu = "principal");
 	}
 
 	// ------------------------------------------------------------------ Mira anatômica: menus
@@ -1415,14 +1413,14 @@ public class TelaRinha extends TelaBase {
 		final String nomeGolpe = golpeEscolhido >= 0 && golpeEscolhido < golpes.size()
 				? golpes.get(golpeEscolhido).getAsJsonObject().get("nome").getAsString() : "";
 		// título e voltar
-		final String volta = "← Golpes";
+		final String volta = Textos.s("rinha.tela.volta_golpes");
 		final int vw = font.width(volta) + 8, vx = x + w - vw;
 		final boolean sv = !aguardando() && aba == null && mx >= vx && mx < vx + vw && my >= y - 2 && my < y + 10;
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, sv ? PLACA_SOBRE : PLACA, vx, y - 2, vw, 12);
 		g.drawString(font, volta, vx + 4, y, sv ? 0xFFFFF4C0 : SUAVE, true);
 		areas.add(new Area(vx, y - 2, vw, 12, () -> menu = "golpes"));
-		g.drawString(font, "Onde mirar?", x, y, LivroAntigo.TINTA_VERMELHA, false);
-		final int tw0 = font.width("Onde mirar? ");
+		g.drawString(font, Textos.s("rinha.tela.mirar"), x, y, LivroAntigo.TINTA_VERMELHA, false);
+		final int tw0 = font.width(Textos.s("rinha.tela.mirar") + " ");
 		g.drawString(font, LivroAntigo.caber(font, nomeGolpe, vx - x - tw0 - 4), x + tw0, y, LivroAntigo.TINTA_SUAVE, false);
 
 		final JsonObject adv = estado.getAsJsonObject("adv");
@@ -1444,22 +1442,22 @@ public class TelaRinha extends TelaBase {
 		final int cor = corPressao(pres[i], i == rompida);
 		final int tx = x + 58, tw = w - 58;
 		int cy = sy + 1;
-		g.drawString(font, r.nome, tx, cy, LivroAntigo.TINTA, false);
+		g.drawString(font, r.nome(lingua), tx, cy, LivroAntigo.TINTA, false);
 		cy += 11;
 		final int corAcerto = r.precisao >= 1 ? LivroAntigo.TINTA_VERDE : r.precisao >= 0.88 ? 0xFF8A6A10 : 0xFF9A3A10;
-		g.drawString(font, "Acerta " + Math.round(r.precisao * 100) + "%", tx, cy, corAcerto, false);
+		g.drawString(font, Textos.s("rinha.tela.acerta", Math.round(r.precisao * 100)), tx, cy, corAcerto, false);
 		cy += 10;
-		g.drawString(font, LivroAntigo.caber(font, "Rompe: " + r.textoRupturaCurto(), tw), tx, cy, LivroAntigo.TINTA_VERMELHA, false);
-		dica(g, mx, my, tx, cy - 1, tw, 10, "Se romper", r.textoRuptura() + " por 2 rodadas.");
+		g.drawString(font, LivroAntigo.caber(font, Textos.s("rinha.tela.rompe", r.textoRupturaCurto(lingua)), tw), tx, cy, LivroAntigo.TINTA_VERMELHA, false);
+		dica(g, mx, my, tx, cy - 1, tw, 10, Textos.s("rinha.tela.se_romper"), Textos.s("rinha.tela.se_romper.dica", r.textoRuptura(lingua)));
 		cy += 11;
 		g.fill(tx, cy, tx + tw, cy + 5, 0x30A0783C);
 		g.renderOutline(tx, cy, tw, 5, 0xFFC8AC80);
 		g.fill(tx + 1, cy + 1, tx + 1 + (int) ((tw - 2) * pres[i] / 100.0), cy + 4, cor);
 		g.fill(tx + tw / 2, cy - 1, tx + tw / 2 + 1, cy + 6, LivroAntigo.TINTA_SUAVE);
-		dica(g, mx, my, tx, cy - 1, tw, 7, "Pressão " + pres[i] + "/100", "Com 50 a região fica exposta (+15% de dano). Com 100 ela rompe.");
+		dica(g, mx, my, tx, cy - 1, tw, 7, Textos.s("rinha.tela.pressao", pres[i]), Textos.s("rinha.tela.pressao.regra"));
 		cy += 8;
-		final String situacao = i == rompida ? (adv.get("finalizador").getAsBoolean() ? cap(r.rompida()) + ": golpe final +25%" : cap(r.rompida()))
-				: pres[i] >= Regiao.EXPOSTA ? cap(r.exposta()) + ": +15% de dano" : "Pressão " + pres[i] + "/100";
+		final String situacao = i == rompida ? (adv.get("finalizador").getAsBoolean() ? Textos.s("rinha.tela.golpe_final", cap(r.rompida(lingua))) : cap(r.rompida(lingua)))
+				: pres[i] >= Regiao.EXPOSTA ? Textos.s("rinha.tela.exposta", cap(r.exposta(lingua))) : Textos.s("rinha.tela.pressao", pres[i]);
 		if (cy + 8 <= y + h + 2)
 			g.drawString(font, LivroAntigo.caber(font, situacao, tw), tx, cy, i == rompida ? LivroAntigo.TINTA_VERMELHA : pres[i] >= 50 ? 0xFF9A3A10 : LivroAntigo.SEPIA, false);
 	}
@@ -1470,7 +1468,7 @@ public class TelaRinha extends TelaBase {
 			final int c = i + 1;
 			final int bx = x + (c % 2) * (bw + 3), by = y + (c / 2) * (bh + 3);
 			if (i == Regiao.values().length) {
-				botaoSimples(g, bx, by, bw, bh, "← Voltar", true, mx, my, () -> menu = "principal");
+				botaoSimples(g, bx, by, bw, bh, Textos.s("rinha.tela.voltar"), true, mx, my, () -> menu = "principal");
 				break;
 			}
 			final boolean s = sobre(mx, my, bx, by, bw, bh);
@@ -1491,7 +1489,7 @@ public class TelaRinha extends TelaBase {
 				g.blitSprite(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(GaletocraftMod.MOD_ID, "rinha/corpo_contorno"),
 						bx + 3, by + (bh - lado) / 2, lado, lado, 0xFF2A1A10);
 			}
-			g.drawString(font, i < 0 ? "Neutra" : Regiao.values()[i].curto, bx + 20, by + (bh - 8) / 2, sel ? 0xFFFFF4C0 : TEXTO, true);
+			g.drawString(font, i < 0 ? Textos.s("rinha.tela.neutra") : Regiao.values()[i].curto(lingua), bx + 20, by + (bh - 8) / 2, sel ? 0xFFFFF4C0 : TEXTO, true);
 			if (sel)
 				g.drawString(font, "✔", bx + bw - 10, by + (bh - 8) / 2, DESTAQUE, true);
 			final int k = i;
@@ -1503,7 +1501,7 @@ public class TelaRinha extends TelaBase {
 	}
 
 	private void infoGuarda(GuiGraphics g, int x, int y, int w, int h, int mx, int my) {
-		g.drawString(font, "Proteger qual parte?", x, y, LivroAntigo.TINTA_VERMELHA, false);
+		g.drawString(font, Textos.s("rinha.tela.proteger.qual"), x, y, LivroAntigo.TINTA_VERMELHA, false);
 		final JsonObject meu = estado.getAsJsonObject("meu");
 		final int[] pres = pressoes(meu);
 		final int mostrar = regiaoSobMouse != -1 ? regiaoSobMouse : guarda;
@@ -1511,23 +1509,23 @@ public class TelaRinha extends TelaBase {
 		final int tx = x + 58, tw = w - 58;
 		int cy = y + 13;
 		if (mostrar < 0) {
-			g.drawString(font, "Guarda neutra", tx, cy, LivroAntigo.TINTA, false);
+			g.drawString(font, Textos.s("rinha.tela.guarda.neutra"), tx, cy, LivroAntigo.TINTA, false);
 			cy += 11;
-			g.drawString(font, "Sem risco.", tx, cy, LivroAntigo.TINTA_VERDE, false);
+			g.drawString(font, Textos.s("rinha.tela.guarda.sem_risco"), tx, cy, LivroAntigo.TINTA_VERDE, false);
 			cy += 10;
-			g.drawString(font, LivroAntigo.caber(font, "Boa para começar.", tw), tx, cy, LivroAntigo.SEPIA, false);
+			g.drawString(font, LivroAntigo.caber(font, Textos.s("rinha.tela.guarda.comecar"), tw), tx, cy, LivroAntigo.SEPIA, false);
 			return;
 		}
 		final Regiao r = Regiao.values()[mostrar];
-		g.drawString(font, "Proteger " + r.curto, tx, cy, LivroAntigo.TINTA, false);
+		g.drawString(font, Textos.s("rinha.tela.proteger", r.curto(lingua)), tx, cy, LivroAntigo.TINTA, false);
 		cy += 11;
-		g.drawString(font, LivroAntigo.caber(font, "Mirou aqui: 65%", tw), tx, cy, LivroAntigo.TINTA_VERDE, false);
+		g.drawString(font, LivroAntigo.caber(font, Textos.s("rinha.tela.guarda.acertou"), tw), tx, cy, LivroAntigo.TINTA_VERDE, false);
 		cy += 10;
-		g.drawString(font, LivroAntigo.caber(font, "Mirou em outra: 110%", tw), tx, cy, LivroAntigo.TINTA_VERMELHA, false);
+		g.drawString(font, LivroAntigo.caber(font, Textos.s("rinha.tela.guarda.errou"), tw), tx, cy, LivroAntigo.TINTA_VERMELHA, false);
 		cy += 10;
 		if (cy + 8 <= y + h + 2)
-			g.drawString(font, LivroAntigo.caber(font, "Só nesta rodada.", tw), tx, cy, LivroAntigo.SEPIA, false);
-		dica(g, mx, my, tx, y + 12, tw, cy - y, "Guarda", "Se ele mirar na parte protegida, você leva só 65% do dano. Se mirar em outra, leva 110%.");
+			g.drawString(font, LivroAntigo.caber(font, Textos.s("rinha.tela.guarda.so_nesta"), tw), tx, cy, LivroAntigo.SEPIA, false);
+		dica(g, mx, my, tx, y + 12, tw, cy - y, Textos.s("rinha.tela.guarda"), Textos.s("rinha.tela.guarda.regra"));
 	}
 
 	// ------------------------------------------------------------------ números flutuantes
@@ -1643,19 +1641,19 @@ public class TelaRinha extends TelaBase {
 		// título numa faixa de pano com o galo
 		flamula(g, x + 8, y + 7, w - 16, 18, 0xFF9E2A22, "");
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(GaletocraftMod.MOD_ID, "rinha/galo"), x + 12, y + 8, 16, 16);
-		g.drawString(font, "Bem-vindo à Rinha!", x + 32, y + 12, 0xFFFFF0D8, true);
+		g.drawString(font, Textos.s("rinha.tela.boas_vindas"), x + 32, y + 12, 0xFFFFF0D8, true);
 		// três passos em quadros
-		final Object[][] passos = { { "rinha/garras", "1 · Golpe", "Toque RINHA", VERMELHO },
-				comMira() ? new Object[] { "corpo", "2 · Mira", "Tronco não erra", DESTAQUE }
-						: new Object[] { new ItemStack(Items.GOAT_HORN), "2 · Torcida", "Encha e embale", DESTAQUE },
-				{ "rinha/galo", "3 · Vença!", "Derrube o rival", VERDE } };
+		final Object[][] passos = { { "rinha/garras", Textos.s("rinha.tela.passo1"), Textos.s("rinha.tela.passo1.como"), VERMELHO },
+				comMira() ? new Object[] { "corpo", Textos.s("rinha.tela.passo2.mira"), Textos.s("rinha.tela.passo2.mira.como"), DESTAQUE }
+						: new Object[] { new ItemStack(Items.GOAT_HORN), Textos.s("rinha.tela.passo2"), Textos.s("rinha.tela.passo2.como"), DESTAQUE },
+				{ "rinha/galo", Textos.s("rinha.tela.passo3"), Textos.s("rinha.tela.passo3.como"), VERDE } };
 		final int esp = 6, qw = (w - 20 - 2 * esp) / 3, qh = 62;
 		for (int i = 0; i < passos.length; i++) {
 			final Object[] p = passos[i];
 			ladrilho(g, x + 10 + i * (qw + esp), y + 32, qw, qh, p[0], (String) p[1], (String) p[2], (Integer) p[3], mx, my);
 		}
-		g.drawString(font, "Ajuda: tecla D", x + 10, y + h - 17, SUAVE, true);
-		final String ok = "Vamos lá!";
+		g.drawString(font, Textos.s("rinha.tela.ajuda_tecla"), x + 10, y + h - 17, SUAVE, true);
+		final String ok = Textos.s("rinha.tela.vamos_la");
 		final int bw = font.width(ok) + 20, bx = x + w - bw - 10, by = y + h - 22;
 		final boolean s = mx >= bx && mx < bx + bw && my >= by && my < by + 16;
 		caixa(g, bx, by, bw, 16, s ? 0xFFFFD36B : DESTAQUE);

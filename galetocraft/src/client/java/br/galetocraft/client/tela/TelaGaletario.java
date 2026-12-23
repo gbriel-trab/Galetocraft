@@ -13,6 +13,7 @@ import br.galetocraft.dados.Elemento;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.mestre.Plumas;
 import br.galetocraft.texto.Textos;
+import br.galetocraft.texto.Textos.Lingua;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -46,6 +47,7 @@ public class TelaGaletario extends TelaBase {
 	/** Aba lembrada enquanto o jogo está aberto: 0 = Começo, 1 = Espécies, 2 = Galolpeteca, 3 = Plumas. */
 	private static int abaLembrada = 0;
 	private int aba;
+	private final Lingua lingua = Lingua.daTela();
 
 	private record Area(int x, int y, int w, int h, Runnable acao) {}
 
@@ -57,7 +59,7 @@ public class TelaGaletario extends TelaBase {
 
 	/** Abre numa aba específica (0 = Começo, 1 = Espécies, 2 = Galolpeteca, 3 = Plumas). */
 	public TelaGaletario(int aba) {
-		super(Component.literal("Galetário"));
+		super(Textos.t("especie.livro"));
 		this.aba = aba;
 	}
 
@@ -102,7 +104,7 @@ public class TelaGaletario extends TelaBase {
 	public void render(GuiGraphics g, int mx, int my, float tick) {
 		super.render(g, mx, my, tick);
 		areas.clear();
-		final LivroAntigo.Paginas lv = LivroAntigo.desenhar(g, font, width, height, "Galetário");
+		final LivroAntigo.Paginas lv = LivroAntigo.desenhar(g, font, width, height, Textos.s("especie.livro"));
 		final int y = lv.y(), py = lv.py(), ph = lv.ph(), meio = lv.meio(), pe = lv.pe(), pd = lv.pd();
 
 		final int total = DadosGaletocraft.get().totalEspecies();
@@ -120,7 +122,7 @@ public class TelaGaletario extends TelaBase {
 		LivroAntigo.numeroPagina(g, font, (meio + pd) / 2, py + ph - 11, String.valueOf(pag + 1));
 
 		// fitas marcadoras (abas) penduradas na faixa de couro do topo
-		final String[] nomes = { "Começo", "Espécies " + descobertas().encontradas() + "/" + total, "Galolpeteca",
+		final String[] nomes = { Textos.s("galetario.fita.comeco"), Textos.s("galetario.fita.especies", descobertas().encontradas(), total), Textos.s("galolpeteca.titulo"),
 				Textos.s("plumas.fita", vencidos().size(), Plumas.MESTRES.size()) };
 		final int[] cores = { LivroAntigo.FITA_VERMELHA, LivroAntigo.FITA_VERDE, LivroAntigo.FITA_DOURADA, 0xFF8A4A1E };
 		int fx = pd - 6;
@@ -167,10 +169,10 @@ public class TelaGaletario extends TelaBase {
 		return l;
 	}
 
-	private static String lista(List<Elemento> l) {
+	private String lista(List<Elemento> l) {
 		final StringBuilder sb = new StringBuilder();
 		for (int i = 0; i < l.size(); i++)
-			sb.append(i == 0 ? "" : i == l.size() - 1 ? " e " : ", ").append(l.get(i).nome);
+			sb.append(i == 0 ? "" : i == l.size() - 1 ? Textos.s("galetario.e") : ", ").append(l.get(i).nome(lingua));
 		return sb.toString();
 	}
 
@@ -304,16 +306,16 @@ public class TelaGaletario extends TelaBase {
 					sob == i ? 0xFFD49A1E : apagado ? misturar(PERGAMINHO, tintaDe(e), 0.35) : tintaDe(e));
 			g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite(spriteElemento(e)), px + 6, py + 3, 24, 24, apagado ? 0x80FFFFFF : 0xFFFFFFFF);
 			// nome em faixa escura logo abaixo do ícone, em letra inteira
-			final int nw = font.width(e.nome) + 6, nx = px + 18 - nw / 2;
+			final int nw = font.width(e.nome(lingua)) + 6, nx = px + 18 - nw / 2;
 			g.fill(nx, py + 26, nx + nw, py + 37, apagado ? 0xC0806040 : 0xF0241408);
-			g.drawString(font, e.nome, nx + 3, py + 28, apagado ? 0xFFE8D8B8 : CREME, false);
+			g.drawString(font, e.nome(lingua), nx + 3, py + 28, apagado ? 0xFFE8D8B8 : CREME, false);
 		}
 		if (sob >= 0) {
 			final Elemento e = RODA[sob];
 			final List<FormattedCharSequence> dica = new ArrayList<>();
-			dica.addAll(font.split(Component.literal(e.nome).withColor(e.cor), 210));
-			dica.addAll(font.split(Component.literal("▲ Golpes de " + e.nome + " tiram o dobro de " + lista(vence(e)) + ".").withColor(VERDE & 0xFFFFFF), 210));
-			dica.addAll(font.split(Component.literal("▼ Galetos de " + e.nome + " levam o dobro de " + lista(teme(e)) + ".").withColor(0xFF8A80), 210));
+			dica.addAll(font.split(Component.literal(e.nome(lingua)).withColor(e.cor), 210));
+			dica.addAll(font.split(Textos.t("galetario.vence", e.nome(lingua), lista(vence(e))).withColor(VERDE & 0xFFFFFF), 210));
+			dica.addAll(font.split(Textos.t("galetario.teme", e.nome(lingua), lista(teme(e))).withColor(0xFF8A80), 210));
 			g.setTooltipForNextFrame(font, dica, mx, my, Terreiro.DICA);
 		}
 	}
@@ -322,9 +324,9 @@ public class TelaGaletario extends TelaBase {
 	private void comecoDireita(GuiGraphics g, int x, int y, int w, int h, int mx, int my) {
 		List<FormattedCharSequence> dica = null;
 		int ly = y;
-		g.drawString(font, "Vantagens elementais", x, ly, TINTA_VERMELHA, false);
+		g.drawString(font, Textos.s("galetario.vantagens"), x, ly, TINTA_VERMELHA, false);
 		ly += 11;
-		for (FormattedCharSequence l : font.split(Component.literal("Siga as setas de cada elemento."), w)) {
+		for (FormattedCharSequence l : font.split(Textos.t("galetario.siga"), w)) {
 			pequenoSeq(g, l, x, ly, TINTA_SUAVE);
 			ly += 10;
 		}
@@ -332,12 +334,12 @@ public class TelaGaletario extends TelaBase {
 		ornamento(g, x, ly, w);
 		ly += 8;
 
-		final String[][] legenda = { { "2×", "na direção da seta" }, { "0,5×", "no sentido inverso" },
-				{ "1×", "iguais ou sem ligação" } };
+		final String[][] legenda = { { "2×", Textos.s("galetario.na_seta") }, { Textos.s("galetario.metade"), Textos.s("galetario.contra_seta") },
+				{ "1×", Textos.s("galetario.sem_seta") } };
 		final int[] cores = { TINTA_VERDE, TINTA_VERMELHA, TINTA_SUAVE };
-		final String[] dicas = { "A seta aponta para quem leva o dobro: um golpe forte assim pode decidir a Rinha de uma vez.",
-				"Atacar contra a seta tira só metade. Melhor usar outro golpe ou outro galeto.",
-				"Mesmo elemento ou sem seta entre eles: dano normal." };
+		final String[] dicas = { Textos.s("galetario.na_seta.dica"),
+				Textos.s("galetario.contra_seta.dica"),
+				Textos.s("galetario.sem_seta.dica") };
 		for (int i = 0; i < legenda.length; i++) {
 			final int top = ly;
 			g.pose().pushMatrix();
@@ -360,7 +362,7 @@ public class TelaGaletario extends TelaBase {
 		ornamento(g, x, ly + 1, w);
 		final int sy = Math.max(ly + 8, y + h - 26);
 		// nota: só se couber entre a legenda e o selo
-		final List<FormattedCharSequence> nota = font.split(Component.literal("Passe o mouse num elemento para ver os detalhes."), w);
+		final List<FormattedCharSequence> nota = font.split(Textos.t("galetario.passe_o_mouse"), w);
 		if (ly + 8 + nota.size() * 10 <= sy - 3) {
 			int ny = ly + 8;
 			for (FormattedCharSequence l : nota) {
@@ -371,10 +373,10 @@ public class TelaGaletario extends TelaBase {
 		final boolean s = mx >= x && mx < x + w && my >= sy - 2 && my < sy + 26;
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite("selo"), x, sy, 22, 22);
 		g.drawString(font, "⇄", x + 7, sy + 7, s ? 0xFFFFE08A : DOURADO, false);
-		g.drawString(font, "Em desvantagem?", x + 28, sy + 2, TINTA, false);
-		g.drawString(font, Component.literal("Troque!").withStyle(ChatFormatting.BOLD), x + 28, sy + 12, TINTA_VERMELHA, false);
+		g.drawString(font, Textos.s("galetario.desvantagem"), x + 28, sy + 2, TINTA, false);
+		g.drawString(font, Textos.t("galetario.troque").withStyle(ChatFormatting.BOLD), x + 28, sy + 12, TINTA_VERMELHA, false);
 		if (s)
-			dica = font.split(Component.literal("Se o rival vence o seu elemento, abra GALETOS na Rinha e chame um companheiro que resista a ele."), 210);
+			dica = font.split(Textos.t("galetario.troque.dica"), 210);
 		if (dica != null)
 			g.setTooltipForNextFrame(font, dica, mx, my, Terreiro.DICA);
 	}
@@ -437,17 +439,17 @@ public class TelaGaletario extends TelaBase {
 					dica.addAll(font.split(Component.literal(e.codigo() + " " + e.nome()), 200));
 					final StringBuilder els = new StringBuilder();
 					for (Elemento x2 : e.elementos())
-						els.append(els.length() == 0 ? "" : " · ").append(x2.nome);
+						els.append(els.length() == 0 ? "" : " · ").append(x2.nome(lingua));
 					dica.addAll(font.split(Component.literal(els.toString()).withColor(el == null ? 0xFFC23D : el.cor), 200));
-					dica.addAll(font.split(Component.literal(capturada ? "Capturado" : "Encontrado · ainda não capturado")
+					dica.addAll(font.split(Textos.t(capturada ? "galetario.capturado" : "galetario.encontrado")
 							.withColor(capturada ? 0xFFC23D : 0xDCC3A0), 200));
-					dica.addAll(font.split(Component.literal("Clique para ver a espécie").withColor(0xDCC3A0), 200));
+					dica.addAll(font.split(Textos.t("galetario.ver_especie").withColor(0xDCC3A0), 200));
 					areas.add(new Area(cx, cy, cw, ch, () -> {
 						if (minecraft != null)
 							minecraft.setScreen(new TelaEspecie(this, e));
 					}));
 				} else
-					dica.addAll(font.split(Component.literal(noJogo ? "Ainda não encontrado" : "Em breve no jogo"), 200));
+					dica.addAll(font.split(Textos.t(noJogo ? "galetario.nao_encontrado" : "galetario.em_breve"), 200));
 				dica.addAll(DicaPista.linhas(font, desc, e));
 			}
 		}
