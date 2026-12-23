@@ -35,6 +35,15 @@
       }
     ]
   },
+  "galo_do_telhado.rangido": {
+    "subtitle": "subtitles.galetocraft.galo_do_telhado",
+    "sounds": [
+      {
+        "name": "minecraft:block.iron_trapdoor.open",
+        "type": "event"
+      }
+    ]
+  },
   "canto_raro.renacoco.chama": {
     "subtitle": "subtitles.galetocraft.canto_raro",
     "sounds": [

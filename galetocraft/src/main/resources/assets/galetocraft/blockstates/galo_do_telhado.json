@@ -1,0 +1,16 @@
+{
+	"variants": {
+		"half=lower,apoio=cheio": {
+			"model": "galetocraft:block/galo_do_telhado_cheio"
+		},
+		"half=lower,apoio=baixo": {
+			"model": "galetocraft:block/galo_do_telhado_baixo"
+		},
+		"half=lower,apoio=degrau": {
+			"model": "galetocraft:block/galo_do_telhado_degrau"
+		},
+		"half=upper": {
+			"model": "galetocraft:block/galo_do_telhado_vazio"
+		}
+	}
+}

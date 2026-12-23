@@ -103,6 +103,7 @@ public class GaletocraftClient implements ClientModInitializer {
 		// ---- mundo: visitas, cantos e vozes ----
 		br.galetocraft.client.mundo.PenasDouradas.registrar();
 		br.galetocraft.client.mundo.Cantoria.registrar();
+		br.galetocraft.client.mundo.GaloDoTelhadoRenderer.registrar();
 
 		// ---- depois da Rinha: rival, nome de guerra, XP do Bando ----
 		ParticulasDaQueda.registrar();
