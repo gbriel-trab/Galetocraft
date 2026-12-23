@@ -204,6 +204,10 @@ final class Rinha {
 		if (plateiaAdv != null)
 			plateiaAdv.ajustar(torcidaAdv.valor());
 		prepararCampo();
+		// o mote da chuva já trouxe a dele, que não acaba
+		final boolean chove = mote != Mote.CHUVA && ChuvaDoCeu.molha(jogador, entMeu, entAdv);
+		if (chove)
+			campo.invocar("chuva");
 		meus.get(0).entrar();
 		adv.entrar();
 		// Galetário: encontrar a espécie revela aparência, nome e elementos
@@ -218,6 +222,8 @@ final class Rinha {
 			passo(t("rinha.manda", desafio.curto, adv.nomeCompleto(lingua)), () -> seExibir(entAdv));
 		}
 		passo(chamada(meus.get(0)), () -> seExibir(this.entMeu));
+		if (chove)
+			passo(t("rinha.chove"), this::ambienteDoCampo);
 		Especiais.aoEntrar(adv, ctx);
 		Especiais.aoEntrar(meu(), ctx);
 		Passivas.aoEntrar(adv, false, ctx);

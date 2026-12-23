@@ -47,6 +47,7 @@ public class GaletocraftMod implements ModInitializer {
 		PenaDoJogador.registrar();
 		Preferencias.registrar();
 		Plumas.registrar();
+		br.galetocraft.rinha.Estandarte.registrar();
 
 		// dados do banco vigente (espécies, golpes, regras) e o habitat de cada espécie
 		DadosGaletocraft.get();
