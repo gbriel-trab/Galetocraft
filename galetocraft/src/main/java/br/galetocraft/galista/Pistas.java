@@ -1,0 +1,138 @@
+package br.galetocraft.galista;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+
+import br.galetocraft.captura.Descobertas;
+import br.galetocraft.captura.Descobertas.Conhecimento;
+import br.galetocraft.dados.Especie;
+import br.galetocraft.texto.Textos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.Level;
+
+/**
+ * O que o galista conta quando perde: onde e quando mora um galeto que falta no Galetário do jogador. Tudo sai de
+ * habitats.json, o mesmo arquivo que decide onde cada galeto aparece, então a pista nunca mente.
+ */
+public final class Pistas {
+	/**
+	 * Onde e quando uma espécie aparece.
+	 *
+	 * @param horario         "dia", "noite" ou "qualquer"
+	 * @param clima           "limpo", "chuva", "tempestade" ou "qualquer"
+	 * @param unico           só existe um no mundo (Quetzalcocó)
+	 * @param exigeElementos  quantos elementos o jogador precisa ter entre os galetos dele (0 = não importa)
+	 */
+	record Morada(List<String> biomas, String horario, String clima, boolean unico, int exigeElementos) {}
+
+	/** A hora e o tempo de agora, para saber quem já dá para procurar. */
+	record Agora(boolean dia, boolean chuva, boolean tempestade) {
+		static Agora em(Level mundo) {
+			return new Agora(mundo.isBrightOutside(), mundo.isRaining(), mundo.isThundering());
+		}
+
+		boolean serve(Morada m) {
+			return ("qualquer".equals(m.horario()) || dia == "dia".equals(m.horario())) && switch (m.clima()) {
+				case "limpo" -> !chuva;
+				case "chuva" -> chuva;
+				case "tempestade" -> tempestade;
+				default -> true;
+			};
+		}
+	}
+
+	private static final Map<String, Morada> MORADAS = ler();
+	/** Da mais fácil de achar para a mais difícil: Caipira, Raçudo, Campeão, Encantado, Lenda. */
+	private static final List<String> RARIDADES = List.of("Comum", "Raro", "Épico", "Mítico", "Lendário Original");
+	private static final Set<String> NETHER = Set.of("nether_wastes", "soul_sand_valley", "basalt_deltas", "crimson_forest", "warped_forest");
+
+	private Pistas() {}
+
+	static Morada morada(String especie) {
+		return MORADAS.get(especie);
+	}
+
+	/**
+	 * De quem ele conta: primeiro um galeto que o jogador nunca encontrou, depois um que ele não capturou. Entre esses, quem
+	 * ainda não tem pista guardada, o mais fácil (Caipira antes de Encantado) e, empatando, quem dá para achar na hora e no
+	 * tempo de agora. A raridade vem antes da hora porque o galista só chega de dia: ao contrário, um Caipira da noite
+	 * ficaria para sempre no fim da fila, atrás de todo Encantado. O único do mundo, só quando não falta mais ninguém.
+	 *
+	 * @param unicoLivre o galeto único ainda não foi capturado neste mundo
+	 * @return null se não falta nenhum
+	 */
+	static Especie escolher(Collection<Especie> todas, Descobertas d, boolean unicoLivre, Agora agora, RandomSource rnd) {
+		final List<Especie> faltam = new ArrayList<>(todas.stream()
+				.filter(e -> MORADAS.containsKey(e.id()) && d.conhecimento(e.id()) != Conhecimento.CAPTURADA).toList());
+		for (int i = faltam.size() - 1; i > 0; i--)
+			Collections.swap(faltam, i, rnd.nextInt(i + 1));
+		return faltam.stream().filter(e -> unicoLivre || !MORADAS.get(e.id()).unico()).min(Comparator
+				.comparing((Especie e) -> MORADAS.get(e.id()).unico())
+				.thenComparing(e -> d.conhecimento(e.id()) != Conhecimento.DESCONHECIDA)
+				.thenComparing(e -> d.pistas().containsKey(e.id()))
+				.thenComparingInt(e -> RARIDADES.indexOf(e.raridade()))
+				.thenComparing(e -> !agora.serve(MORADAS.get(e.id())))).orElse(null);
+	}
+
+	/** "O Axococó mora no brejo, no manguezal e na beira do rio. Qualquer hora serve." Cada um lê na língua dele. */
+	public static MutableComponent texto(Especie e) {
+		final Morada m = MORADAS.get(e.id());
+		// a espécie que só tem fêmea é "a": a Esporocó, a Sirenocó
+		final MutableComponent t = Textos.t(e.probabilidadeMacho() > 0 ? "pista.mora.o" : "pista.mora.a", e.nome(), lugares(m.biomas()))
+				.append(" ").append(Textos.t("pista.quando." + m.horario() + "." + m.clima()));
+		return m.exigeElementos() > 0 ? t.append(" ").append(Textos.t("pista.elementos", m.exigeElementos())) : t;
+	}
+
+	/** Os lugares em fila: "no brejo, no manguezal e na beira do rio". Se todos são do Nether, avisa. */
+	private static Component lugares(List<String> biomas) {
+		MutableComponent fila = lugar(biomas.get(0));
+		for (int i = 1; i < biomas.size(); i++)
+			fila = Textos.t(i == biomas.size() - 1 ? "pista.e" : "pista.virgula", fila, lugar(biomas.get(i)));
+		return NETHER.containsAll(biomas.stream().map(Pistas::nome).toList()) ? Textos.t("pista.no_nether", fila) : fila;
+	}
+
+	/** O nome do bioma com a preposição dele. Bioma sem texto nosso sai com o nome que o Minecraft dá. */
+	private static MutableComponent lugar(String bioma) {
+		final String chave = "pista.lugar." + nome(bioma);
+		return Textos.Lingua.PT.textos().containsKey("galetocraft." + chave) ? Textos.t(chave)
+				: Textos.t("pista.lugar", Component.translatable("biome." + bioma.replace("#", "").replace(':', '.')));
+	}
+
+	/** "minecraft:swamp" e "#minecraft:is_ocean" viram "swamp" e "is_ocean". */
+	static String nome(String bioma) {
+		return bioma.substring(bioma.indexOf(':') + 1);
+	}
+
+	private static Map<String, Morada> ler() {
+		try (InputStream in = Pistas.class.getResourceAsStream("/galetocraft_dados/habitats.json")) {
+			if (in == null)
+				throw new IllegalStateException("habitats.json ausente");
+			final Map<String, Morada> m = new HashMap<>();
+			JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject().getAsJsonObject("especies").entrySet().forEach(par -> {
+				final JsonObject o = par.getValue().getAsJsonObject(), e = o.has("encontro") ? o.getAsJsonObject("encontro") : new JsonObject();
+				final List<String> biomas = new ArrayList<>();
+				o.getAsJsonArray("biomas").forEach(b -> biomas.add(b.getAsString()));
+				m.put(par.getKey(), new Morada(List.copyOf(biomas), o.get("horario").getAsString(), e.has("clima") ? e.get("clima").getAsString() : "qualquer",
+						e.has("unico") && e.get("unico").getAsBoolean(), e.has("exige_elementos") ? e.get("exige_elementos").getAsInt() : 0));
+			});
+			return Map.copyOf(m);
+		} catch (IOException e) {
+			throw new IllegalStateException("Erro lendo habitats.json", e);
+		}
+	}
+}

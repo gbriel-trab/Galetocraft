@@ -448,6 +448,7 @@ public class TelaGaletario extends TelaBase {
 					}));
 				} else
 					dica.addAll(font.split(Component.literal(noJogo ? "Ainda não encontrado" : "Em breve no jogo"), 200));
+				dica.addAll(DicaPista.linhas(font, desc, e));
 			}
 		}
 		if (dica != null)

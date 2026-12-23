@@ -182,7 +182,8 @@ public final class Encontros {
 		return tem.size();
 	}
 
-	private static boolean jaCapturado(MinecraftServer s, String especie) {
+	/** A espécie única já foi capturada por alguém neste mundo (não volta mais). */
+	public static boolean jaCapturado(MinecraftServer s, String especie) {
 		final List<String> l = s.overworld().getAttached(CAPTURADOS);
 		return l != null && l.contains(especie);
 	}

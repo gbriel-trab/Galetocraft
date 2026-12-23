@@ -1,0 +1,25 @@
+{
+  "_sobre": "Galista de passagem (ideia 21). Arquivo escrito à mão: pode mudar os números e a gente à vontade. Tempos em ticks (20 = 1 segundo). O dia do jogo tem 24000 ticks e começa às 6 da manhã: 500 = 6h30, 9000 = 15h.",
+  "hora_de_chegar": [500, 9000],
+  "tenta_a_cada": 200,
+  "chance_por_tentativa": 0.03,
+  "distancia": [32, 48],
+  "sem_outro_galista_a": 96,
+  "espera_a_resposta": 2400,
+  "campeao_depois_do_nivel": 25,
+  "chance_de_campeao": 0.25,
+  "gente": [
+    {"nome": "Tonho", "aparencia": "vaqueiro"},
+    {"nome": "Seu Zuza", "aparencia": "vaqueiro"},
+    {"nome": "Seu Biu", "aparencia": "vaqueiro"},
+    {"nome": "Chico", "aparencia": "feirante"},
+    {"nome": "Damião", "aparencia": "feirante"},
+    {"nome": "Josué", "aparencia": "feirante"},
+    {"nome": "Zefa", "aparencia": "tropeira"},
+    {"nome": "Rita", "aparencia": "tropeira"},
+    {"nome": "Luzia", "aparencia": "tropeira"},
+    {"nome": "Dona Nenê", "aparencia": "madrinha"},
+    {"nome": "Dona Cícera", "aparencia": "madrinha"},
+    {"nome": "Dona Mocinha", "aparencia": "madrinha"}
+  ]
+}

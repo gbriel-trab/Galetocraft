@@ -33,8 +33,10 @@ import net.minecraft.world.entity.player.Player;
  * ainda não estão no jogo, então esses golpes seguem como "????").</li>
  * </ul>
  * Fica salvo no jogador (continua ao morrer) e é enviado só para ele.
+ *
+ * @param pistas espécie → quem contou onde ela mora (o galista de passagem que perdeu a Rinha)
  */
-public record Descobertas(Map<String, Registro> especies) {
+public record Descobertas(Map<String, Registro> especies, Map<String, String> pistas) {
 
 	/**
 	 * O que se sabe de uma espécie. Estar no mapa = já foi encontrada.
@@ -55,10 +57,11 @@ public record Descobertas(Map<String, Registro> especies) {
 	public enum Conhecimento { DESCONHECIDA, ENCONTRADA, CAPTURADA }
 
 	public static final Codec<Descobertas> CODEC = RecordCodecBuilder.create(i -> i.group(
-			Codec.unboundedMap(Codec.STRING, Registro.CODEC).optionalFieldOf("especies", Map.of()).forGetter(Descobertas::especies))
+			Codec.unboundedMap(Codec.STRING, Registro.CODEC).optionalFieldOf("especies", Map.of()).forGetter(Descobertas::especies),
+			Codec.unboundedMap(Codec.STRING, Codec.STRING).optionalFieldOf("pistas", Map.of()).forGetter(Descobertas::pistas))
 			.apply(i, Descobertas::new));
 
-	public static final Descobertas VAZIA = new Descobertas(Map.of());
+	public static final Descobertas VAZIA = new Descobertas(Map.of(), Map.of());
 
 	public static final AttachmentType<Descobertas> TIPO = AttachmentRegistry.create(
 			GaletocraftMod.id("descobertas"),
@@ -114,7 +117,15 @@ public record Descobertas(Map<String, Registro> especies) {
 			return;
 		final Map<String, Registro> m = new HashMap<>(d.especies);
 		m.put(especie, depois);
-		jogador.setAttached(TIPO, new Descobertas(Map.copyOf(m)));
+		jogador.setAttached(TIPO, new Descobertas(Map.copyOf(m), d.pistas));
+	}
+
+	/** Um galista contou onde esta espécie mora: o Galetário mostra a pista (galista/Pistas) com o nome de quem contou. */
+	public static void guardarPista(ServerPlayer jogador, String especie, String quemContou) {
+		final Descobertas d = de(jogador);
+		final Map<String, String> p = new HashMap<>(d.pistas);
+		p.put(especie, quemContou);
+		jogador.setAttached(TIPO, new Descobertas(d.especies, Map.copyOf(p)));
 	}
 
 	/** Encontrou a espécie numa Rinha: aparência, nome e elementos. */

@@ -89,6 +89,11 @@ final class CenaFinal {
 		return quem.getUUID().equals(jogador.getUUID());
 	}
 
+	/** A Rinha foi contra esta pessoa? */
+	boolean com(net.minecraft.world.entity.Entity pessoa) {
+		return desafio != null && desafio.npc == pessoa;
+	}
+
 	/** Fica no caminho da arena que outra Rinha vai montar ali? */
 	boolean perto(ServerLevel onde, Vec3 lugar) {
 		return onde == mundo && arena.centro().distanceToSqr(lugar) < PERTO * PERTO;

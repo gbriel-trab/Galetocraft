@@ -100,6 +100,12 @@ public class GaletocraftClient implements ClientModInitializer {
 
 		// ---- Mestres: fogueira e galista de passagem ----
 		br.galetocraft.mestre.MestreEntity.fumaca = br.galetocraft.client.mestre.Fumaca::soltar;
+		br.galetocraft.client.galista.GalistaRenderer.registrarCorpos();
+		EntityRenderers.register(br.galetocraft.galista.Galistas.TIPO, br.galetocraft.client.galista.GalistaRenderer::new);
+		ClientPlayNetworking.registerGlobalReceiver(br.galetocraft.galista.Galistas.Abrir.TIPO, (pacote, ctx) -> {
+			if (ctx.client().screen == null)
+				ctx.client().setScreen(new br.galetocraft.client.tela.TelaGalista(pacote.entidade(), pacote.galetos()));
+		});
 
 		// ---- Bando: bandos prontos e a Pena que renasce ----
 		ClientPlayNetworking.registerGlobalReceiver(SincroniaEquipe.Pacote.TIPO, (pacote, ctx) -> SincroniaEquipe.receber(ctx.player(), pacote));

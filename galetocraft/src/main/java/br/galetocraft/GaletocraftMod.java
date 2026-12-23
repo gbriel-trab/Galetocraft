@@ -76,6 +76,7 @@ public class GaletocraftMod implements ModInitializer {
 		br.galetocraft.captura.NomeDeGuerra.registrar();
 
 		// ---- Mestres: fogueira e galista de passagem ----
+		br.galetocraft.galista.Galistas.registrar();
 
 		// ---- Bando: bandos prontos e a Pena que renasce ----
 

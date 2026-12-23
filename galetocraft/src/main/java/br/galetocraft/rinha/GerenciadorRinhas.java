@@ -114,6 +114,11 @@ public final class GerenciadorRinhas {
 		return CENAS.containsKey(p.getUUID());
 	}
 
+	/** A cena do fim de uma Rinha contra esta pessoa ainda toca? Até ela acabar, o galeto que lutou por ela está na arena. */
+	public static boolean emCenaCom(net.minecraft.world.entity.Entity pessoa) {
+		return CENAS.values().stream().anyMatch(c -> c.com(pessoa));
+	}
+
 	private static void encerrarCenas(java.util.function.Predicate<CenaFinal> quais) {
 		CENAS.values().removeIf(c -> {
 			if (!quais.test(c))
@@ -130,11 +135,11 @@ public final class GerenciadorRinhas {
 		r.tick();
 		if (r.encerrada())
 			return;
-		if (!r.finalizando() && (!r.jogador.isAlive() || !r.entAdv.isAlive() || r.entMeu == null || !r.entMeu.isAlive())) {
+		if (!r.finalizando() && (!r.jogador.isAlive() || r.jogador.level() != r.mundo || !r.entAdv.isAlive() || r.entMeu == null || !r.entMeu.isAlive())) {
 			r.encerrar("A Rinha foi interrompida.", EventosRinha.Fim.INTERROMPIDA);
 			return;
 		}
-		if (r.jogador.position().distanceToSqr(r.posJogador) > 0.04)
+		if (r.jogador.level() == r.mundo && r.jogador.position().distanceToSqr(r.posJogador) > 0.04)
 			r.jogador.teleportTo(r.posJogador.x, r.posJogador.y, r.posJogador.z);
 	}
 
