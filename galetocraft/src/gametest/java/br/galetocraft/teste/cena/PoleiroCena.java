@@ -70,8 +70,12 @@ public final class PoleiroCena implements CenaNoJogo {
 			longe();
 		if (parte("rinha"))
 			rinhaPerto();
+		if (parte("amanhecer"))
+			rinhaAoAmanhecer();
 		if (parte("sair"))
 			sair();
+		if (parte("vila"))
+			vila();
 		palco.comando("fill -16 -60 -16 24 -50 24 air");
 		palco.comando("time set noon");
 	}
@@ -418,6 +422,81 @@ public final class PoleiroCena implements CenaNoJogo {
 		palco.esperarAte(400, () -> palco.noServidor(p -> !br.galetocraft.rinha.GerenciadorRinhas.emCena(p)));
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
 		palco.conferir(palco.esperarAte(80, () -> quantos() == 10 && !cena().contains("ASSISTINDO")), "depois da Rinha voltam todos a passear: " + cena());
+	}
+
+	/** Uma Rinha por perto na hora de acordar: ninguém fica dormindo o dia inteiro por causa dela. */
+	private void rinhaAoAmanhecer() {
+		palco.comando("time set 14000");
+		palco.comando("tp @p 0.5 -60 -14.5 180 10");
+		palco.conferir(palco.esperarAte(700, () -> quantos() == 10 && palco.noServidor(p -> corpos(p).stream().allMatch(GaloEntity::isDormindo))), "todos dormem: " + cena());
+		palco.conferir(LutaDeTeste.lancarNoIndomado(palco, "vagalo:3"), "Rinha de madrugada, longe o bastante para não os acordar");
+		palco.conferir(cena().startsWith("DORMINDO"), "continuam dormindo: " + cena());
+		palco.comando("time set 23400");
+		palco.esperar(30);
+		palco.fazerNoServidor(p -> br.galetocraft.rinha.GerenciadorRinhas.testeAcabar(p, br.galetocraft.rinha.EventosRinha.Fim.VITORIA));
+		palco.conferir(palco.esperarAte(500, () -> palco.noServidor(p -> !br.galetocraft.rinha.GerenciadorRinhas.emRinha(p) && !br.galetocraft.rinha.GerenciadorRinhas.emCena(p))), "a Rinha acabou");
+		palco.fazerNoCliente(mc -> mc.setScreen(null));
+		palco.conferir(palco.esperarAte(120, () -> quantos() == 10 && palco.noServidor(p -> corpos(p).stream().noneMatch(GaloEntity::isDormindo)) && !cena().contains("ESPERANDO")),
+				"amanheceu durante a Rinha: depois dela todos acordam e passeiam: " + cena());
+		palco.comando("time set noon");
+		palco.semNinguem();
+	}
+
+	/** Vinte poleiros de vinte donos na mesma vila, três moradores em cada: quanto pesa para o servidor. */
+	private void vila() {
+		palco.comando("tp @p 0.5 -60 0.5 0 10");
+		final double vazio = tick();
+		palco.fazerNoServidor(p -> {
+			final List<EquipeTreinador.Guardado> todos = EquipeTreinador.de(p).todos();
+			for (int i = 0; i < 20; i++) {
+				final BlockPos onde = new BlockPos(-20 + i % 5 * 10, -60, -14 + i / 5 * 10);
+				p.teleportTo(onde.getX() + 0.5, -60, onde.getZ() - 3);
+				por(p, onde);
+				final ServerPlayer dono = FakePlayer.get(p.level(), new GameProfile(UUID.nameUUIDFromBytes(("dono" + i).getBytes()), "Dono" + i));
+				final java.util.Map<UUID, net.minecraft.core.GlobalPos> casas = new java.util.HashMap<>();
+				EquipeTreinador eq = new EquipeTreinador(List.of(), List.of(), true, true);
+				for (int k = 0; k < 3; k++) {
+					final EquipeTreinador.Guardado g = Palco.galeto(todos.get((i * 3 + k) % todos.size()).especie() + ":10", p.getRandom());
+					eq = eq.comCapturado(g);
+					casas.put(g.id(), net.minecraft.core.GlobalPos.of(p.level().dimension(), onde));
+				}
+				EquipeTreinador.gravar(dono, eq);
+				dono.setAttached(Moradores.TIPO, casas);
+				AcessoPoleiro.dono(memoria(p, onde), dono);
+			}
+			p.teleportTo(0.5, -60, 0.5);
+		});
+		palco.conferir(palco.esperarAte(200, () -> moradoresNaVila() == 60), "vinte poleiros, sessenta moradores (" + moradoresNaVila() + ")");
+		final double dia = tick();
+		palco.comando("time set 11400");
+		palco.esperar(40);
+		final double tarde = tick();
+		palco.log(String.format(Locale.ROOT, "PESO vila: vazio %.2f ms por tick | 20 poleiros e 60 moradores de dia %.2f | todos disputando as varas %.2f", vazio, dia, tarde));
+		palco.conferir(Math.max(dia, tarde) - vazio < 25, "a vila cabe na metade de um tick do servidor");
+		palco.fazerNoServidor(p -> {
+			for (int i = 0; i < 20; i++)
+				p.level().removeBlock(new BlockPos(-20 + i % 5 * 10, -60, -14 + i / 5 * 10), false);
+		});
+		palco.esperar(15);
+		palco.conferirIgual(0L, moradoresNaVila(), "tirados os vinte, ninguém fica para trás");
+	}
+
+	private long moradoresNaVila() {
+		return palco.noServidor(p -> p.level().getEntitiesOfClass(GaloEntity.class, p.getBoundingBox().inflate(80)).stream().filter(g -> g.papel() == Papel.MORADOR).count());
+	}
+
+	/** O tick do servidor do meio, em milissegundos. */
+	private double tick() {
+		return palco.noServidor(p -> {
+			final long[] t = new long[120];
+			for (int i = 0; i < t.length; i++) {
+				final long a = System.nanoTime();
+				p.level().getServer().tickServer(() -> true);
+				t[i] = System.nanoTime() - a;
+			}
+			java.util.Arrays.sort(t);
+			return t[t.length / 2] / 1e6;
+		});
 	}
 
 	// ---------------------------------------------------------------- quem sai

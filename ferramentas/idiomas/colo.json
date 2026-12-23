@@ -9,5 +9,6 @@
   "colo.no_braco": ["Clique no chão com a mão livre para ele descer", "Click the ground with an empty hand to set it down"],
   "colo.vazio": ["Seu Bando está vazio", "Your Flock is empty"],
   "colo.desca_antes": ["Desça primeiro", "Get off first"],
-  "colo.sem_espaco": ["Aqui não cabe", "Not enough room here"]
+  "colo.sem_espaco": ["Aqui não cabe", "Not enough room here"],
+  "colo.na_arena": ["Seu Bando ainda está na arena", "Your Flock is still in the arena"]
 }

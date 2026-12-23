@@ -119,6 +119,12 @@ public final class UmGaletoSoCena implements CenaNoJogo {
 		palco.conferirIgual(List.of(Papel.PLATEIA), papeis("axococo"), "o outro assiste do feno");
 		LutaDeTeste.acelerar(palco, true);
 		LutaDeTeste.ateOFim(palco, true);
+		palco.conferir(palco.esperarAte(40, () -> palco.noServidor(GerenciadorRinhas::emCena)), "a cena do fim toca");
+		palco.conferir(palco.noServidor(p -> {
+			ColoEMontaria.pedir(p, ids.get(0));
+			ColoEMontaria.pedir(p, ids.get(1));
+			return ColoEMontaria.quemEstaFora(p) == null;
+		}), "enquanto ele está na arena, a tecla e o botão não trazem outro igual");
 		palco.esperarAte(400, () -> palco.noServidor(p -> !GerenciadorRinhas.emCena(p)));
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
 		terreiro("acabou a Rinha: voltam para casa", "axococo", "libeloco", "taturico");

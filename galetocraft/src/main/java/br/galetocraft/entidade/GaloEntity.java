@@ -699,12 +699,16 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		return !montaria() && super.showVehicleHealth();
 	}
 
-	/** Cópia não atravessa portal (do outro lado ela viraria um galeto do mato); quem monta desce e atravessa a pé. */
+	/**
+	 * Cópia não atravessa portal (do outro lado ela viraria um galeto do mato); quem monta desce e atravessa a pé. Só o servidor
+	 * manda descer: se o computador de quem monta descesse sozinho, para o servidor ele continuaria montado e preso ali.
+	 */
 	@Override
 	public void setAsInsidePortal(Portal portal, BlockPos onde) {
-		if (papel().copia())
-			ejectPassengers();
-		else
+		if (papel().copia()) {
+			if (!level().isClientSide())
+				ejectPassengers();
+		} else
 			super.setAsInsidePortal(portal, onde);
 	}
 

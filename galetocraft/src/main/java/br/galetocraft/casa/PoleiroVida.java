@@ -676,9 +676,10 @@ final class PoleiroVida {
 		final boolean havia = !arenas.isEmpty();
 		arenas.keySet().retainAll(deAgora);
 		if (arenas.isEmpty()) {
+			// quem dormia no chão quando a Rinha interrompeu o amanhecer também levanta: ninguém mais o acordaria hoje
 			if (havia)
 				for (Morador m : moradores.values())
-					if (m.corpo != null && (m.passo == Passo.ASSISTINDO || m.passo == Passo.FUGINDO))
+					if (m.corpo != null && (m.passo == Passo.ASSISTINDO || m.passo == Passo.FUGINDO || cena == Cena.SOLTOS && m.passo != Passo.SOLTO))
 						soltar(m);
 			return;
 		}

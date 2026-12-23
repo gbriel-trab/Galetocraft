@@ -165,11 +165,15 @@ public final class ColoEMontaria {
 
 	/**
 	 * O botão ou a tecla. O que já está fora vai do braço para o Bando, do chão para o braço, ou desce o jogador da montaria;
-	 * qualquer outro do Bando vai para o braço ou vira montaria.
+	 * qualquer outro do Bando vai para o braço ou vira montaria. Enquanto o Bando ainda está na arena (Rinha ou cena do fim), ninguém vem.
 	 */
 	public static void pedir(ServerPlayer jogador, UUID qual) {
 		if (!jogador.isAlive() || jogador.isSpectator() || jogador.isSleeping() || GerenciadorRinhas.emRinha(jogador))
 			return;
+		if (GerenciadorRinhas.emCena(jogador)) {
+			avisar(jogador, "colo.na_arena");
+			return;
+		}
 		final Fora f = FORA.get(jogador.getUUID());
 		if (f != null && f.esperando)
 			return;
@@ -313,7 +317,7 @@ public final class ColoEMontaria {
 	private static void subir(ServerPlayer jogador, Fora f) {
 		f.sobeEm = 0;
 		f.sozinhaDesde = jogador.level().getServer().getTickCount();
-		if (jogador.isPassenger() || jogador.isShiftKeyDown() || jogador.level() != f.corpo.level() || jogador.distanceToSqr(f.corpo) > ALCANCE * ALCANCE)
+		if (jogador.isPassenger() || jogador.isSleeping() || jogador.isShiftKeyDown() || jogador.level() != f.corpo.level() || jogador.distanceToSqr(f.corpo) > ALCANCE * ALCANCE)
 			return;
 		f.corpo.setDormindo(false);
 		f.corpo.getNavigation().stop();
@@ -363,12 +367,11 @@ public final class ColoEMontaria {
 				subir(jogador, f);
 		} else if (jogador.getVehicle() == f.corpo)
 			f.sozinhaDesde = agora;
-		else if (agora - f.sozinhaDesde == 1)
-			f.corpo.setHomeTo(f.corpo.blockPosition(), PASSEIO / 2);
-		else if (agora - f.sozinhaDesde > FICA) {
+		else if (agora - f.sozinhaDesde > FICA || jogador.isPassenger()) { // sentou em outro lugar (barco, feno, cadeira): não vai voltar já
 			guardar(jogador, f);
 			return false;
-		}
+		} else if (agora - f.sozinhaDesde == 1)
+			f.corpo.setHomeTo(f.corpo.blockPosition(), PASSEIO / 2);
 		return true;
 	}
 

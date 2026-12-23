@@ -11,6 +11,7 @@ import br.galetocraft.entidade.Papel;
 import br.galetocraft.rinha.EventosRinha;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import net.minecraft.client.Options;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
 
 /** Montar num dos grandes (cartão 9): subir, andar, degrau, pulo, queda, água, descer, teto baixo, portal, barco e Rinha. */
@@ -200,7 +201,10 @@ public final class MontariaCena implements CenaNoJogo {
 		palco.esperar(4);
 		palco.conferir(montar(), "montou perto do portal");
 		palco.contexto.getInput().holdKeyFor((Options o) -> o.keyUp, 30);
-		palco.conferir(!montado(), "no portal o jogador desce da montaria");
+		palco.esperar(4);
+		// os dois lados têm de concordar: só o cliente a pé deixaria o jogador preso no lugar da montaria
+		palco.conferir(palco.noServidor(p -> !p.isPassenger()) && palco.noCliente(mc -> !mc.player.isPassenger()), "no portal o jogador desce da montaria, no servidor e na tela");
+		palco.conferir(palco.noServidor(ServerPlayer::position).distanceTo(palco.noCliente(mc -> mc.player.position())) < 0.5, "e os dois concordam sobre onde ele está");
 		palco.comando("fill -3 -61 8 4 -61 8 grass_block");
 		palco.comando("fill -3 -60 8 4 -55 8 air");
 		palco.fazerNoServidor(ColoEMontaria::recolher);
@@ -212,6 +216,7 @@ public final class MontariaCena implements CenaNoJogo {
 		palco.comando("ride @p dismount");
 		palco.comando("ride @p mount @e[type=oak_boat,limit=1]");
 		palco.esperar(4);
+		palco.conferirIgual(0, noMundo(), "sentou em outro lugar: a montaria volta já para o Bando");
 		tecla();
 		palco.conferir(palco.noServidor(p -> p.getVehicle() != null && !(p.getVehicle() instanceof GaloEntity)), "no barco a tecla não tira o jogador dele");
 		palco.comando("ride @p dismount");
