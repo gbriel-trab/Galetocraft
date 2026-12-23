@@ -422,8 +422,11 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	@Override
 	public SpawnGroupData finalizeSpawn(ServerLevelAccessor mundo, DifficultyInstance dificuldade,
 			EntitySpawnReason motivo, SpawnGroupData dados) {
+		final boolean nasceAgora = individuo == null;
 		if (individuo == null && dadosEspecie() != null)
 			individuo = Individuo.novo(dadosEspecie(), getRandom(), NiveisDoMato.sortear(dadosEspecie(), getRandom()));
+		if (nasceAgora && individuo != null)
+			individuo.sortearPenaDourada(getRandom(), br.galetocraft.mundo.PenaDourada.N.umEm());
 		return super.finalizeSpawn(mundo, dificuldade, motivo, dados);
 	}
 
@@ -611,6 +614,33 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 			if (isLevantando() && ticksNaSituacao() >= clipes().ticks(LEVANTAR) || isAssustado() && this.tickCount - this.sustoDesde >= TICKS_SUSTO)
 				situacao(NORMAL);
 		}
+		if (level() instanceof ServerLevel mundo && individuo != null && individuo.penaDourada())
+			soltarPenas(mundo);
+	}
+
+	/** Servidor: tick em que ele solta as penas de quem entrou em campo (0 = nenhum). */
+	private int penasEm;
+
+	/** Daqui a estes ticks ele solta as penas de quem entra em campo, se tiver a marca e ainda estiver na Rinha. */
+	public void penasEm(int ticks) {
+		this.penasEm = this.tickCount + ticks;
+	}
+
+	/** Servidor: o rastro de quem tem a pena dourada (null até o primeiro passo dele). */
+	private br.galetocraft.mundo.PenaDourada.Rastro rastro;
+
+	/** Andando, cai uma pena dourada atrás dele; de vez em quando, se alguém vai montado. Parado, na Rinha ou de carona, nenhuma. */
+	private void soltarPenas(ServerLevel mundo) {
+		if (this.penasEm > 0 && this.tickCount >= this.penasEm) {
+			this.penasEm = 0;
+			if (emRinha())
+				br.galetocraft.mundo.PenaDourada.entrarEmCampo(this);
+		}
+		if (this.rastro == null)
+			this.rastro = new br.galetocraft.mundo.PenaDourada.Rastro();
+		final Vec3 rumo = this.rastro.andou(position(), isVehicle(), getRandom());
+		if (rumo != null && !emRinha() && !isPassenger())
+			br.galetocraft.mundo.PenaDourada.cair(mundo, position().subtract(rumo.scale(getBbWidth() * 0.5)).add(0, getBbHeight() * 0.45, 0));
 	}
 
 	/** Cliente: as estrelas em volta da cabeça de quem caiu e as penas que voam de quem se sacode. */

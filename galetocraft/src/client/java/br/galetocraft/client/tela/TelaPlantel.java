@@ -362,9 +362,11 @@ public class TelaPlantel extends TelaBase {
 			final String um = Textos.s("plantel.1");
 			g.drawString(font, um, l.x() + l.w() - font.width(um), l.y() + 1, Terreiro.DOURADO, true);
 		}
+		if (!voos.containsKey(quem.id())) // no canto de cima; no primeiro, embaixo do "1º"
+			Galinheiro.pena(g, quem, l.x() + l.w() - Galinheiro.PENA, l.y() + (l.vaga() == 0 ? 11 : 0));
 		estrela(g, quem, l.x() + 1, l.y(), sob, mx, my, dica);
 		if (sob && dica.isEmpty()) {
-			dica.addAll(Galinheiro.dica(font, quem));
+			dica.addAll(Galinheiro.dicaComPena(font, quem));
 			if (l.vaga() == 0)
 				dica.addAll(Galinheiro.frase(font, 0xFFC23D, Textos.t("plantel.primeiro")));
 			dica.addAll(Galinheiro.frase(font, Galinheiro.DICA_SUAVE, Textos.t("plantel.ficha")));
@@ -386,9 +388,11 @@ public class TelaPlantel extends TelaBase {
 		final int nx = l.x() + CELULA - 1 - font.width(nv), ny = l.y() + CELULA - 9;
 		g.fill(nx - 2, ny - 1, l.x() + CELULA - 1, ny + 8, 0xC0241309);
 		g.drawString(font, nv, nx, ny, Terreiro.TEXTO, false);
+		if (!voos.containsKey(quem.id()))
+			Galinheiro.pena(g, quem, l.x() + CELULA - Galinheiro.PENA - 1, l.y() + 1);
 		estrela(g, quem, l.x() + 1, l.y() + 1, sob, mx, my, dica);
 		if (sob && dica.isEmpty()) {
-			dica.addAll(Galinheiro.dica(font, quem));
+			dica.addAll(Galinheiro.dicaComPena(font, quem));
 			dica.addAll(Galinheiro.frase(font, Galinheiro.DICA_SUAVE, Textos.t("plantel.ficha")));
 		}
 	}
@@ -487,7 +491,7 @@ public class TelaPlantel extends TelaBase {
 					g.renderOutline(fx, y + 2, 15, 14, 0x40000000);
 				}
 				if (s && q != null && Galinheiro.sobre(mx, my, fx - 1, y, 18, PRONTO_A))
-					dica.addAll(Galinheiro.dica(font, q));
+					dica.addAll(Galinheiro.dicaComPena(font, q));
 			}
 			if (emUso)
 				Galinheiro.sprite(g, "certo", x + PRONTO_L - 14, y + 3, 12, 12);

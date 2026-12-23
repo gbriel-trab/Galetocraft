@@ -61,12 +61,15 @@ public final class Individuo {
 			Codec.STRING.listOf().optionalFieldOf("golpes", List.of()).forGetter(Individuo::golpesEscolhidos),
 			Codec.STRING.listOf().optionalFieldOf("mestre", List.of()).forGetter(Individuo::golpesDeMestre),
 			Codec.STRING.optionalFieldOf("compadre", "").forGetter(Individuo::golpeDeCompadre),
-			Codec.STRING.optionalFieldOf("compadre_de", "").forGetter(Individuo::quemEnsinou))
+			Codec.STRING.optionalFieldOf("compadre_de", "").forGetter(Individuo::quemEnsinou),
+			Codec.BOOL.optionalFieldOf("pena_dourada", false).forGetter(Individuo::penaDourada))
 			.apply(i, Individuo::deCodec));
 
 	private static Individuo deCodec(int nivel, long xp, String sexo, List<Integer> sangue, List<Integer> tempera,
-			List<Integer> ivsAntigos, List<Integer> evsAntigos, List<String> golpes, List<String> mestre, String compadre, String compadreDe) {
+			List<Integer> ivsAntigos, List<Integer> evsAntigos, List<String> golpes, List<String> mestre, String compadre, String compadreDe,
+			boolean penaDourada) {
 		final Individuo ind = new Individuo();
+		ind.penaDourada = penaDourada;
 		ind.compadre = compadre;
 		ind.compadreDe = compadreDe;
 		ind.escolherGolpes(golpes);
@@ -101,6 +104,8 @@ public final class Individuo {
 	private String compadre = "";
 	/** Quem ensinou esse golpe, do jeito que {@code lacos.Compadres} escreve e lê (espécie, sexo e nome de guerra). */
 	private String compadreDe = "";
+	/** Solta penas douradas ao andar ({@code mundo.PenaDourada}). É só bonito: a força é a mesma. */
+	private boolean penaDourada;
 
 	private Individuo() {}
 
@@ -116,6 +121,7 @@ public final class Individuo {
 		c.mestre.addAll(mestre);
 		c.compadre = compadre;
 		c.compadreDe = compadreDe;
+		c.penaDourada = penaDourada;
 		return c;
 	}
 
@@ -218,6 +224,20 @@ public final class Individuo {
 		compadreDe = quem == null ? "" : quem;
 	}
 
+	/** É um dos raros que soltam penas douradas ao andar? */
+	public boolean penaDourada() {
+		return penaDourada;
+	}
+
+	public void definirPenaDourada(boolean valor) {
+		penaDourada = valor;
+	}
+
+	/** Só para o galeto que nasce no mato: um em cada {@code umEm} vem com a pena dourada. */
+	public void sortearPenaDourada(RandomSource rnd, int umEm) {
+		penaDourada = rnd.nextInt(umEm) == 0;
+	}
+
 	/** Quantos golpes o galeto leva para a Rinha, além da Concentração (fixa). */
 	public static final int VAGAS_GOLPES = 4;
 
@@ -258,6 +278,8 @@ public final class Individuo {
 			saida.putString("compadre", compadre);
 		if (!compadreDe.isEmpty())
 			saida.putString("compadre_de", compadreDe);
+		if (penaDourada)
+			saida.putBoolean("pena_dourada", true);
 	}
 
 	/** Lê o indivíduo; devolve null se não houver dados salvos (galo de antes deste sistema). */
@@ -285,6 +307,7 @@ public final class Individuo {
 			List.of(mestre.split(",")).forEach(ind::aprenderComMestre);
 		ind.compadre = entrada.getStringOr("compadre", "");
 		ind.compadreDe = entrada.getStringOr("compadre_de", "");
+		ind.penaDourada = entrada.getBooleanOr("pena_dourada", false);
 		return ind;
 	}
 }
