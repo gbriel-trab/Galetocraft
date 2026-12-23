@@ -170,6 +170,7 @@ public final class ArquibancadaCena implements CenaNoJogo {
 		for (boolean contraJogador : new boolean[] { false, true }) {
 			palco.limpar();
 			palco.bando("cocorrego:20");
+			palco.fazerNoServidor(p -> p.setAttached(br.galetocraft.rinha.Torcida.TIPO, 0));
 			palco.comando("tp @p 0.5 -60 -4 0 10");
 			ze(z -> z.teleportTo(-5.5, -60, -3.5));
 			if (contraJogador)
@@ -225,6 +226,10 @@ public final class ArquibancadaCena implements CenaNoJogo {
 			final ServerPlayer z = Compadre.achar(p, ZE);
 			final var alvo = Palco.galetos(p).stream().filter(g -> g.getTags().contains("do_ze")).findFirst().orElseThrow();
 			z.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, alvo.getBoundingBox().getCenter());
+			final var mira = br.galetocraft.captura.CapturaPena.alvoNaMira(z, 20, br.galetocraft.entidade.GaloEntity::desafiavel);
+			if (mira != alvo)
+				palco.log("na mira de Zé: " + mira + "; queria " + alvo + ", papel " + alvo.papel() + ", dá para desafiar: " + alvo.desafiavel() + "; Zé em "
+						+ z.position() + " olhando " + z.getViewVector(1f) + ", em Rinha: " + GerenciadorRinhas.emRinha(z) + ", em cena: " + GerenciadorRinhas.emCena(z));
 			GerenciadorRinhas.testeLancar(z);
 		});
 		palco.esperar(5);

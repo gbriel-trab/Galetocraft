@@ -20,7 +20,7 @@ import net.minecraft.util.FormattedCharSequence;
  * com Esc é responder depois: os três ficam por ali, e tocar neles ou apertar a tecla de lançar traz o desafio de volta.
  */
 public class TelaConvite extends TelaBase {
-	private static final int LARGURA = 214, ALTURA = 66, BOTAO_A = 18;
+	private static final int LARGURA = 228, ALTURA = 66, BOTAO_A = 18;
 
 	/** Convite que chegou com outra tela aberta: espera ela fechar. */
 	private static String esperando;
