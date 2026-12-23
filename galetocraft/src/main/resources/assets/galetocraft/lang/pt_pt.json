@@ -579,7 +579,7 @@
   "galetocraft.estado.queimadura": "Chamusca",
   "galetocraft.estado.queimadura.texto": "Perde 10%% do Vigor por rodada e causa 25%% menos dano.",
   "galetocraft.estado.tontura": "Tontura",
-  "galetocraft.estado.tontura.texto": "25%% de chance de o golpe falhar. Se for um ataque, ele se machuca.",
+  "galetocraft.estado.tontura.texto": "25%% de chance de o golpe falhar. Se for um ataque, ele perde Vigor.",
   "galetocraft.estandarte.desenho": "Desenho",
   "galetocraft.estandarte.desenho.chapeu": "Chapéu de couro",
   "galetocraft.estandarte.desenho.crista": "Crista",
