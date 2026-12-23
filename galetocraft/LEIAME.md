@@ -74,4 +74,6 @@ qualquer escala.
 - `GALETO_JOGABILIDADE=1` e `GALETO_SUPORTES=1`: telas, captura, Mestres e golpes de suporte.
 - `GALETO_MODULO=Estreia,Poleiro`: só essas cenas (a lista está em `src/gametest/java/br/galetocraft/teste/cena/`); com
   `GALETO_LINGUA=en_us`, em inglês.
+- `GALETO_DEDICADO=Reentrada,Troca`: essas cenas num servidor dedicado, com o jogador entrando pela rede (junto com `GALETO_MODULO`,
+  que pode ficar vazio). O servidor de teste sobe com o contrato do Minecraft aceito (<https://aka.ms/MinecraftEULA>).
 - `GALETO_ANTIGO=1`: abre um mundo salvo pela versão 0.1.0 e confere que nada do jogador se perde.

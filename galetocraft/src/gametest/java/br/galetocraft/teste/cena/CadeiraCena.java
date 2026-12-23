@@ -46,6 +46,7 @@ public final class CadeiraCena implements CenaNoJogo {
 			revanche(palco);
 			segundaVez(palco);
 			mentiras(palco);
+			ocupado(palco);
 			voltaDoLongo(palco);
 			manha(palco);
 			varias(palco);
@@ -391,6 +392,31 @@ public final class CadeiraCena implements CenaNoJogo {
 		});
 		palco.esperar(15);
 		palco.conferir(palco.tela().equals("nenhuma") && !palco.noServidor(GerenciadorRinhas::emRinha), "pacote mentiroso não começa Rinha: " + palco.tela() + " " + palco.noServidor(GerenciadorRinhas::emRinha));
+	}
+
+	/** Os dois estavam com a conversa aberta e o outro clicou antes: quem ficou de fora é avisado, em vez de a tela fechar e nada acontecer. */
+	private static void ocupado(Palco palco) {
+		final String ze = "Ze";
+		palco.conferir(palco.noServidor(p -> {
+			final var z = Compadre.entrar(p, ze, 14.5, 14.5, "taturico:10");
+			final boolean abriu = GerenciadorRinhas.iniciar(z, new br.galetocraft.rinha.Desafio(br.galetocraft.rinha.Desafio.Tipo.REVANCHE, "Braseiro", "Braseiro",
+					List.of(Palco.galeto("axococo:10", p.getRandom()))).em(new Vec3(14.5, -60, 14.5)), null);
+			br.galetocraft.mestre.AcessoMestre.ocupar(mestre(p, CADEIRA), z);
+			return abriu;
+		}), "Zé começou antes");
+		final int ele = dele(palco, MestreEntity::getId, -1);
+		final UUID meu = palco.noServidor(p -> EquipeTreinador.de(p).equipe().get(0).id());
+		final long noite = palco.noServidor(p -> p.level().getDayTime() / 24000);
+		PlumasCena.LEU.clear();
+		palco.fazerNoCliente(mc -> ClientPlayNetworking.send(new Cadeiras.Lutar(ele, noite, "", List.of(meu))));
+		palco.esperar(10);
+		palco.conferirIgual(1L, PlumasCena.leu(palco, "mestres.ocupado", br.galetocraft.mestre.Mestres.nome("braseiro")), "o jogo avisa que ele está ocupado");
+		palco.conferir(!palco.noServidor(GerenciadorRinhas::emRinha), "e a minha Rinha não começa");
+		palco.fazerNoServidor(p -> {
+			GerenciadorRinhas.testeAcabar(Compadre.achar(p, ze), br.galetocraft.rinha.EventosRinha.Fim.INTERROMPIDA);
+			Compadre.sair(p, ze);
+		});
+		palco.conferir(ate(palco, 600, MestreEntity::sentado), "e ele volta para a cadeira");
 	}
 
 	private static void voltaDoLongo(Palco palco) {

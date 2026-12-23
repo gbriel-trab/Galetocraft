@@ -339,9 +339,13 @@ public final class Cadeiras {
 	/** O pedido de revanche. O cliente pode mentir: tudo é conferido de novo aqui. */
 	private static void lutar(ServerPlayer p, Lutar l) {
 		if (!(p.level() instanceof ServerLevel mundo) || !(mundo.getEntity(l.entidade()) instanceof MestreEntity m) || m.cadeira() == null || m.indoEmbora()
-				|| m.treinandoComOutro(p) || GerenciadorRinhas.emRinha(p) || !p.isAlive() || p.isSpectator() || !Plumas.venceu(p, m.slug())
+				|| GerenciadorRinhas.emRinha(p) || !p.isAlive() || p.isSpectator() || !Plumas.venceu(p, m.slug())
 				|| p.distanceToSqr(m) > MestreEntity.ALCANCE_DA_CONVERSA * MestreEntity.ALCANCE_DA_CONVERSA)
 			return;
+		if (m.treinandoComOutro(p)) { // os dois estavam com a conversa aberta e o outro clicou antes
+			p.displayClientMessage(Textos.t("mestres.ocupado", Mestres.nome(m.slug())).withStyle(ChatFormatting.GRAY), true);
+			return;
+		}
 		if (!noite(mundo) || l.noite() != qualNoite(mundo)) {
 			p.displayClientMessage(Textos.t("cadeira.amanheceu").withStyle(ChatFormatting.GRAY), true);
 			return;

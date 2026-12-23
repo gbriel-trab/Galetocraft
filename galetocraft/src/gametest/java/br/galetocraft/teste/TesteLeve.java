@@ -1,6 +1,7 @@
 package br.galetocraft.teste;
 
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+import net.fabricmc.fabric.api.client.gametest.v1.context.TestClientWorldContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.minecraft.sounds.SoundSource;
 
@@ -31,8 +32,12 @@ final class TesteLeve {
 
 	/** Espera o mundo aparecer e põe a janela no tamanho das fotos. Segue mesmo se a fila de desenho não zerar. */
 	static void esperarMundo(ClientGameTestContext contexto, TestSingleplayerContext mundo) {
+		esperarMundo(contexto, mundo.getClientWorld());
+	}
+
+	static void esperarMundo(ClientGameTestContext contexto, TestClientWorldContext mundo) {
 		try {
-			mundo.getClientWorld().waitForChunksRender(300);
+			mundo.waitForChunksRender(300);
 		} catch (AssertionError e) {
 			System.out.println("[TESTE] mundo ainda desenhando: " + contexto.computeOnClient(mc -> mc.level.getChunkSource().gatherStats() + " | "
 					+ mc.levelRenderer.getSectionStatistics()));
