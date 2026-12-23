@@ -1,0 +1,444 @@
+package br.galetocraft.teste.cena;
+
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
+
+import com.mojang.authlib.GameProfile;
+
+import br.galetocraft.GaletocraftMod;
+import br.galetocraft.captura.EquipeTreinador;
+import br.galetocraft.casa.AcessoPoleiro;
+import br.galetocraft.casa.Moradores;
+import br.galetocraft.casa.PoleiroBlock;
+import br.galetocraft.casa.PoleiroMemoria;
+import br.galetocraft.client.tela.TelaPoleiro;
+import br.galetocraft.entidade.GaloEntity;
+import br.galetocraft.entidade.Papel;
+import br.galetocraft.mestre.Plumas;
+import br.galetocraft.meta.Caderneta;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.entity.FakePlayer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+
+/** O poleiro de casa: escolher quem mora, a vida no terreiro, a disputa do fim da tarde, a noite, a manhã e os casos ruins. */
+public final class PoleiroCena implements CenaNoJogo {
+	private static final BlockPos AQUI = new BlockPos(0, -60, 8), OUTRO = new BlockPos(6, -60, 8);
+	/** GALETO_POLEIRO=tela,tarde... roda só algumas partes. */
+	private static final String SO = System.getenv().getOrDefault("GALETO_POLEIRO", "");
+	private Palco palco;
+
+	@Override
+	public void rodar(Palco palco) {
+		this.palco = palco;
+		palco.comando("fill -16 -60 -16 24 -50 24 air");
+		palco.fazerNoServidor(p -> {
+			p.setAttached(Plumas.TIPO, List.of());
+			p.setAttached(Moradores.TIPO, Map.of());
+			EquipeTreinador eq = new EquipeTreinador(List.of(), List.of(), true, true);
+			for (String g : new String[] { "taturico:14", "faiscoco:22", "cocorak:31", "quartzalo:9", "axococo:17", "vagalo:12", "esporoco:26", "castoroco:8",
+					"libeloco:19", "frankoco:40", "pirococo:33", "morcegalo:5", "salambrasa:11" })
+				eq = eq.comCapturado(Palco.galeto(g, p.getRandom()));
+			final UUID um = eq.equipe().get(0).id();
+			EquipeTreinador.gravar(p, eq.mudar(um, g -> g.comMemoria(g.memoria().comApelido("#teimoso"))));
+		});
+		palco.conferir(palco.noServidor(p -> por(p, AQUI)), "o poleiro entra virado para o jogador");
+		if (parte("tela"))
+			tela();
+		palco.comando("tp @p 0.5 -60 3.5 0 10");
+		palco.fazerNoServidor(p -> p.setAttached(Plumas.TIPO, Plumas.MESTRES));
+		morar(0, 1, 2, 3, 4, 5, 6, 7, 8, 9);
+		palco.conferirIgual(10, palco.noServidor(p -> Moradores.de(p).size()), "sete plumas: dez moradores");
+		palco.esperar(25);
+		if (parte("dia"))
+			dia();
+		if (parte("tarde"))
+			tarde();
+		if (parte("noite"))
+			noiteEManha();
+		if (parte("cliques"))
+			cliques();
+		if (parte("longe"))
+			longe();
+		if (parte("rinha"))
+			rinhaPerto();
+		if (parte("sair"))
+			sair();
+		palco.comando("fill -16 -60 -16 24 -50 24 air");
+		palco.comando("time set noon");
+	}
+
+	// ---------------------------------------------------------------- atalhos
+
+	private static boolean parte(String nome) {
+		return SO.isEmpty() || List.of(SO.split(",")).contains(nome);
+	}
+
+	private static boolean por(ServerPlayer p, BlockPos onde) {
+		p.setYRot(0);
+		final ItemStack item = new ItemStack(PoleiroBlock.POLEIRO);
+		p.setItemInHand(InteractionHand.MAIN_HAND, item);
+		p.gameMode.useItemOn(p, p.level(), item, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(onde.below()).add(0, 0.5, 0), Direction.UP, onde.below(), false));
+		p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+		return memoria(p, onde) != null && memoria(p, onde).ehDe(p);
+	}
+
+	private static PoleiroMemoria memoria(ServerPlayer p, BlockPos onde) {
+		return p.level().getBlockEntity(onde) instanceof PoleiroMemoria m ? m : null;
+	}
+
+	private static List<GaloEntity> corpos(ServerPlayer p) {
+		return memoria(p, AQUI) == null ? List.of() : Moradores.testeCorpos(memoria(p, AQUI));
+	}
+
+	private int quantos() {
+		return palco.noServidor(p -> corpos(p).size());
+	}
+
+	private String cena() {
+		return palco.noServidor(p -> Moradores.testeCena(memoria(p, AQUI)));
+	}
+
+	private boolean esperarCena(String nome, int limite) {
+		return palco.esperarAte(limite, () -> cena().startsWith(nome));
+	}
+
+	private void olhar(Vec3 olho, Vec3 alvo) {
+		final Vec3 d = alvo.subtract(olho);
+		palco.comando(String.format(Locale.ROOT, "tp @p %.3f %.3f %.3f %.2f %.2f", olho.x, olho.y - 1.62, olho.z, Math.toDegrees(Math.atan2(-d.x, d.z)),
+				-Math.toDegrees(Math.atan2(d.y, d.horizontalDistance()))));
+		palco.esperar(6);
+	}
+
+	private void deFrente(double longe, double lado) {
+		olhar(new Vec3(0.5 + lado, -57.6, 8 - longe), new Vec3(0.5, -59.1, 8));
+	}
+
+	private void mouse(String parte, int i, int botao) {
+		final double[] onde = palco.noCliente(mc -> {
+			final int[] o = ((TelaPoleiro) mc.screen).onde(parte, i);
+			final double e = mc.getWindow().getGuiScale();
+			return new double[] { o[0] * e, o[1] * e };
+		});
+		palco.contexto.getInput().setCursorPos(onde[0], onde[1]);
+		palco.esperar(1);
+		if (botao >= 0) {
+			palco.contexto.getInput().pressMouse(botao);
+			palco.esperar(3);
+		}
+	}
+
+	/** Clica no poleiro com o botão de verdade, tirando antes quem estiver na frente. Devolve se a tela dele abriu. */
+	private boolean abrirTela() {
+		olhar(new Vec3(0.5, -58.38, 5.2), new Vec3(0.5, -59.3, 8.5));
+		palco.fazerNoServidor(p -> corpos(p).stream().filter(g -> g.distanceTo(p) < 4).forEach(g -> g.snapTo(5, -60, 3, 0, 0)));
+		palco.esperar(4);
+		palco.contexto.getInput().pressKey(o -> o.keyUse);
+		return palco.esperarAte(20, () -> palco.tela().equals("TelaPoleiro"));
+	}
+
+	private int moram() {
+		return palco.noCliente(mc -> Moradores.de(mc.player).size());
+	}
+
+	private void morar(int... quais) {
+		palco.fazerNoServidor(p -> {
+			for (int i : quais)
+				Moradores.atender(p, new Moradores.Morar(AQUI, EquipeTreinador.de(p).todos().get(i).id(), true));
+		});
+	}
+
+	// ---------------------------------------------------------------- a tela
+
+	private void tela() {
+		palco.conferir(abrirTela(), "clicar abre a tela do poleiro");
+		palco.fazerNoCliente(mc -> mc.getToastManager().clear());
+		mouse("vaga", 1, -1);
+		palco.foto("tela_vazia");
+		for (int i = 0; i < 3; i++)
+			mouse("ninho", i, 0);
+		palco.conferirIgual(3, moram(), "três cliques, três moradores");
+		palco.conferir(palco.noServidor(p -> p.getAdvancements().getOrStartProgress(p.level().getServer().getAdvancements()
+				.get(GaletocraftMod.id("caderneta/" + Caderneta.Meta.POLEIRO.id()))).isDone()), "meta POLEIRO na caderneta");
+		mouse("ninho", 3, 0);
+		palco.conferirIgual(3, moram(), "sem vaga, o quarto não entra");
+		palco.conferir(palco.noServidor(p -> !Moradores.atender(p, new Moradores.Morar(AQUI, EquipeTreinador.de(p).todos().get(3).id(), true))),
+				"nem mandando o pacote direto");
+		palco.fazerNoCliente(mc -> mc.getToastManager().clear());
+		palco.esperar(6);
+		palco.foto("tela_cheia");
+		palco.fazerNoServidor(p -> p.setAttached(Plumas.TIPO, List.of("mare", "faisca")));
+		palco.esperar(3);
+		mouse("ninho", 3, 0);
+		palco.conferirIgual(4, moram(), "dois Mestres vencidos: cinco vagas, o quarto entra");
+		mouse("vaga", 0, 0);
+		palco.conferirIgual(3, moram(), "clicar em quem está na vara o tira dali");
+		palco.esperar(6);
+		mouse("vaga", 1, -1);
+		palco.foto("tela_cinco_vagas");
+		palco.contexto.getInput().resizeWindow(1920, 1080);
+		palco.esperar(4);
+		mouse("ninho", 6, -1);
+		palco.foto("tela_1080");
+		palco.contexto.getInput().resizeWindow(854, 480);
+		palco.esperar(4);
+		mouse("ninho", 2, 1);
+		palco.conferirIgual("TelaGaleto", palco.tela(), "botão direito abre a ficha");
+		palco.fazerNoCliente(mc -> mc.screen.onClose());
+		palco.conferirIgual("TelaPoleiro", palco.tela(), "e a ficha volta para o poleiro");
+
+		// pacotes mentirosos
+		palco.conferir(palco.noServidor(p -> !Moradores.atender(p, new Moradores.Morar(AQUI, UUID.randomUUID(), true))
+				&& !Moradores.atender(p, new Moradores.Morar(AQUI.above(), EquipeTreinador.de(p).todos().get(5).id(), true))
+				&& !Moradores.atender(p, new Moradores.Morar(AQUI.offset(0, 0, 40), EquipeTreinador.de(p).todos().get(5).id(), true))
+				&& !Moradores.atender(p, new Moradores.Morar(AQUI, EquipeTreinador.de(p).todos().get(5).id(), false))), "galeto dos outros, lugar errado e longe: nada acontece");
+		palco.fazerNoCliente(mc -> mc.setScreen(null));
+
+		// outro poleiro divide as mesmas vagas
+		palco.conferir(palco.noServidor(p -> {
+			p.teleportTo(3.5, -60, 5.5);
+			final boolean pos = por(p, OUTRO);
+			final UUID um = EquipeTreinador.de(p).todos().get(1).id(), novo = EquipeTreinador.de(p).todos().get(6).id(), sobra = EquipeTreinador.de(p).todos().get(7).id();
+			return pos && Moradores.atender(p, new Moradores.Morar(OUTRO, novo, true)) && Moradores.atender(p, new Moradores.Morar(OUTRO, um, true))
+					&& Moradores.de(p).size() == 4 && Moradores.atender(p, new Moradores.Morar(OUTRO, sobra, true))
+					&& !Moradores.atender(p, new Moradores.Morar(OUTRO, EquipeTreinador.de(p).todos().get(8).id(), true));
+		}), "dois poleiros dividem as vagas; quem já mora só muda de casa");
+		palco.esperar(25);
+		palco.fazerNoServidor(p -> Moradores.testeCorpos(memoria(p, OUTRO)).forEach(g -> palco.log("no outro: " + g.especie())));
+		abrirTela();
+		mouse("vaga", 3, -1);
+		palco.foto("tela_dois_poleiros");
+		palco.fazerNoCliente(mc -> mc.setScreen(null));
+		palco.comando("setblock 6 -60 8 air");
+		palco.esperar(25);
+		palco.conferirIgual(2, moram(), "quebrar o outro poleiro devolve as vagas dele");
+	}
+
+	// ---------------------------------------------------------------- de dia
+
+	private void dia() {
+		// um poço, uma poça e uma porta aberta no caminho deles
+		palco.comando("fill -6 -63 4 -4 -61 6 air");
+		palco.comando("fill 5 -61 11 7 -61 13 water");
+		palco.comando("fill -8 -60 13 -3 -57 18 oak_planks hollow");
+		palco.comando("setblock -5 -60 13 oak_door[half=lower,facing=south,open=true]");
+		palco.comando("setblock -5 -59 13 oak_door[half=upper,facing=south,open=true]");
+		deFrente(8, 3);
+		palco.esperarAte(60, () -> quantos() == 10);
+		palco.conferirIgual(10, quantos(), "os dez no terreiro");
+		palco.foto("dia_chegando");
+		double maisLonge = 0;
+		int ruins = 0, dentro = 0;
+		for (int i = 0; i < 20; i++) {
+			Relogio.acelerar(palco, 120);
+			final double[] r = palco.noServidor(p -> {
+				double l = 0, m = 0, d = 0;
+				for (GaloEntity g : corpos(p)) {
+					l = Math.max(l, Math.hypot(g.getX() - 0.5, g.getZ() - 8.5));
+					if (g.isInWater() || g.getY() < -60.6 || g.getY() > -58.9)
+						m++;
+					if (g.getX() > -8 && g.getX() < -3 && g.getZ() > 13 && g.getZ() < 18)
+						d++;
+				}
+				return new double[] { l, m, d };
+			});
+			maisLonge = Math.max(maisLonge, r[0]);
+			ruins += (int) r[1];
+			dentro += (int) r[2];
+		}
+		palco.conferir(maisLonge > 3 && maisLonge < 14, "passeiam em volta do poleiro (até " + maisLonge + " blocos)");
+		palco.conferirIgual(0, ruins, "ninguém cai no poço nem na água");
+		palco.conferirIgual(0, dentro, "ninguém entra pela porta aberta");
+		palco.conferir(palco.noServidor(p -> corpos(p).stream().allMatch(g -> g.papel() == Papel.MORADOR && !g.desafiavel() && !g.capturavel() && !g.shouldBeSaved()
+				&& !g.isPushable() && !g.hurtServer(p.level(), p.damageSources().playerAttack(p), 5))), "cópias: não se fere, não se empurra, não se captura e não se salva");
+		deFrente(8, -3);
+		palco.foto("dia_passeando");
+		palco.fazerNoServidor(p -> {
+			corpos(p).get(0).snapTo(-4.5, -63, 5.5, 0, 0);
+			corpos(p).get(4).snapTo(6.5, -61, 12.5, 0, 0);
+			corpos(p).get(5).snapTo(30, -60, 30, 0, 0);
+		});
+		palco.conferir(palco.esperarAte(60, () -> palco.noServidor(p -> corpos(p).size() == 10
+				&& corpos(p).stream().allMatch(g -> g.getY() > -60.6 && !g.isInWater() && Math.hypot(g.getX() - 0.5, g.getZ() - 8.5) < 14))),
+				"quem é jogado no poço, na água ou para longe volta ao terreiro");
+	}
+
+	// ---------------------------------------------------------------- a disputa
+
+	private String topo() {
+		return palco.noServidor(p -> corpos(p).stream().filter(g -> g.getY() > -58.3 && Math.hypot(g.getX() - 0.5, g.getZ() - 8.5) < 0.3).map(GaloEntity::especie)
+				.findFirst().orElse("ninguém"));
+	}
+
+	private void tarde() {
+		palco.comando("time set 11350");
+		palco.esperar(12);
+		palco.conferir(cena().startsWith("CHAMANDO"), "no fim da tarde eles são chamados: " + cena());
+		olhar(new Vec3(1.6, -57.9, 2.2), new Vec3(0.5, -58.9, 7.4));
+		palco.conferir(esperarCena("ENCARANDO", 360), "os que cabem se encaram: " + cena());
+		palco.esperar(26);
+		palco.foto("disputa_1");
+		palco.esperar(88);
+		palco.foto("disputa_2");
+		palco.conferir(esperarCena("SUBINDO", 200), "um desiste: " + cena());
+		palco.esperar(9);
+		palco.foto("disputa_3_pulo");
+		palco.esperar(28);
+		palco.foto("disputa_4_canto");
+		palco.conferir(esperarCena("DORMINDO", 200), "todos no lugar: " + cena());
+		palco.esperar(10);
+		palco.foto("disputa_5_varas");
+		final String hoje = topo();
+		palco.conferir(!hoje.equals("ninguém") && !hoje.equals("cocorak"), "um ganhou o topo: " + hoje);
+		palco.conferirIgual(3L, palco.noServidor(p -> corpos(p).stream().filter(g -> Math.hypot(g.getX() - 0.5, g.getZ() - 8.5) < 0.8).count()), "três varas ocupadas");
+
+		// no dia seguinte, outro
+		palco.comando("time add 12000");
+		palco.esperar(260);
+		palco.conferir(cena().startsWith("SOLTOS"), "de manhã voltam a passear: " + cena());
+		palco.comando("time add 12000");
+		palco.esperar(12);
+		esperarCena("DORMINDO", 900);
+		palco.conferir(!hoje.equals(topo()) && !topo().equals("ninguém"), "o vencedor muda: ontem " + hoje + ", hoje " + topo());
+	}
+
+	// ---------------------------------------------------------------- dormir e acordar
+
+	private void noiteEManha() {
+		palco.comando("time set 14000");
+		olhar(new Vec3(2.4, -57.6, 3), new Vec3(0.5, -58.9, 8.6));
+		palco.conferir(palco.esperarAte(700, () -> palco.noServidor(p -> corpos(p).stream().allMatch(GaloEntity::isDormindo))), "de noite todos dormem: " + cena());
+		palco.fazerNoCliente(mc -> mc.options.gamma().set(1.0));
+		palco.comando("effect give @p night_vision 60 0 true");
+		palco.esperar(10);
+		palco.foto("noite");
+		deFrente(5, -4);
+		palco.foto("noite_lado");
+		palco.fazerNoServidor(p -> palco.log("sobreposição: " + corpos(p).stream().map(g -> g.especie() + String.format(Locale.ROOT, " %.1f %.1f %.1f", g.getX(), g.getY() + 60, g.getZ())).toList()));
+		palco.comando("effect clear @p");
+		palco.comando("time set 23400");
+		palco.esperar(34);
+		palco.foto("manha_canto");
+		palco.conferir(esperarCena("SOLTOS", 500), "de manhã descem: " + cena());
+		palco.conferir(palco.noServidor(p -> corpos(p).stream().allMatch(g -> g.getY() < -58.9 && !g.isNoGravity() && !g.isDormindo())), "todos no chão, acordados: "
+				+ palco.noServidor(p -> corpos(p).stream().map(g -> g.especie() + String.format(Locale.ROOT, " y%.1f", g.getY() + 60) + (g.isNoGravity() ? " no ar" : "") + (g.isDormindo() ? " dormindo" : "")).toList()));
+		palco.comando("time set noon");
+	}
+
+	// ---------------------------------------------------------------- cliques
+
+	private void cliques() {
+		// um morador parado bem na frente do jogador
+		palco.comando("tp @p 0.5 -60 0.5 0 20");
+		final java.util.function.Consumer<Boolean> naFrente = b -> palco.fazerNoServidor(p -> corpos(p).stream().filter(g -> g.especie().equals("taturico")).forEach(g -> {
+			g.setNoAi(b);
+			g.snapTo(0.5, -60, 2.6, 180, 0);
+		}));
+		naFrente.accept(true);
+		palco.esperar(6);
+		palco.foto("nome_na_mira");
+		palco.contexto.getInput().pressKey(o -> o.keyUse);
+		palco.conferir(palco.esperarAte(20, () -> palco.tela().equals("TelaGaleto")), "o dono clica no morador e vê a ficha (" + palco.tela() + ")");
+		palco.fazerNoCliente(mc -> mc.setScreen(null));
+		// o poleiro passa a ser de um amigo que não está no jogo
+		final Map<UUID, net.minecraft.core.GlobalPos> casas = palco.noServidor(Moradores::de);
+		palco.fazerNoServidor(p -> {
+			final ServerPlayer amigo = FakePlayer.get(p.level(), new GameProfile(UUID.randomUUID(), "Severina"));
+			EquipeTreinador.gravar(amigo, EquipeTreinador.de(p));
+			amigo.setAttached(Moradores.TIPO, Moradores.de(p));
+			AcessoPoleiro.dono(memoria(p, AQUI), amigo);
+		});
+		palco.esperar(30);
+		palco.conferirIgual(10, quantos(), "o dono fora do jogo: os moradores continuam");
+		naFrente.accept(true);
+		palco.esperar(4);
+		palco.contexto.getInput().pressKey(o -> o.keyUse);
+		palco.esperar(6);
+		palco.conferirIgual("nenhuma", palco.tela(), "visitante clica no morador: só vê de quem é");
+		palco.foto("visita_morador");
+		naFrente.accept(false);
+		abrirTela();
+		mouse("vaga", 0, -1);
+		palco.foto("visita_tela");
+		palco.conferir(palco.noServidor(p -> !Moradores.atender(p, new Moradores.Morar(AQUI, EquipeTreinador.de(p).todos().get(11).id(), true))), "visitante não muda quem mora ali");
+		palco.fazerNoCliente(mc -> mc.setScreen(null));
+		palco.conferir(palco.noServidor(p -> {
+			final PoleiroMemoria a = memoria(p, AQUI), b = AcessoPoleiro.salvarELer(a);
+			return b.dono().equals(a.dono()) && b.nomeDoDono().equals("Severina") && b.retratos().size() == 10
+					&& b.retratos().get(0).memoria().apelido().equals("#teimoso") && b.retratos().get(0).individuo().nivel() == 14;
+		}), "o retrato dos moradores fica salvo no poleiro");
+		palco.fazerNoServidor(p -> {
+			p.setAttached(Moradores.TIPO, casas);
+			AcessoPoleiro.dono(memoria(p, AQUI), p);
+		});
+	}
+
+	// ---------------------------------------------------------------- longe e de volta
+
+	private void longe() {
+		final List<UUID> eram = palco.noServidor(p -> corpos(p).stream().map(GaloEntity::getUUID).toList());
+		palco.comando("tp @p 0.5 -60 -50.5 0 0");
+		palco.esperar(25);
+		palco.conferirIgual(10, quantos(), "a 58 blocos ainda estão lá");
+		palco.comando("tp @p 0.5 -60 -62.5 0 0");
+		palco.esperar(25);
+		palco.conferirIgual(0, quantos(), "a 70 blocos somem");
+		palco.conferir(palco.noServidor(p -> eram.stream().allMatch(id -> p.level().getEntity(id) == null)), "e não sobra ninguém no mundo");
+		palco.comando("time set 15000");
+		palco.comando("tp @p 0.5 -60 -30.5 0 0");
+		palco.esperar(30);
+		palco.conferir(quantos() == 10 && palco.noServidor(p -> corpos(p).stream().allMatch(GaloEntity::isDormindo)), "quem chega de noite encontra todos dormindo: " + cena());
+		palco.conferir(!topo().equals("ninguém"), "um no topo: " + topo());
+		palco.comando("time set noon");
+		palco.comando("tp @p 0.5 -60 0.5 0 0");
+		esperarCena("SOLTOS", 400);
+	}
+
+	// ---------------------------------------------------------------- Rinha por perto
+
+	private void rinhaPerto() {
+		palco.conferir(LutaDeTeste.contraIndomado(palco, "vagalo:3"), "Rinha perto do poleiro começou");
+		palco.esperar(75);
+		palco.conferirIgual(0L, palco.noServidor(p -> {
+			final List<GaloEntity> lutam = Palco.galetos(p).stream().filter(GaloEntity::emRinha).toList();
+			final Vec3 meio = lutam.stream().map(GaloEntity::position).reduce(Vec3.ZERO, Vec3::add).scale(1.0 / lutam.size());
+			return corpos(p).stream().filter(g -> g.position().subtract(meio).horizontalDistance() < 8.5).count();
+		}), "nenhum morador dentro da arena (" + cena() + ")");
+		palco.foto("rinha_perto");
+		LutaDeTeste.acelerar(palco, true);
+		LutaDeTeste.ateOFim(palco, true);
+		palco.esperarAte(400, () -> palco.noServidor(p -> !br.galetocraft.rinha.GerenciadorRinhas.emCena(p)));
+		palco.fazerNoCliente(mc -> mc.setScreen(null));
+		palco.conferir(palco.esperarAte(80, () -> quantos() == 10 && !cena().contains("ASSISTINDO")), "depois da Rinha voltam todos a passear: " + cena());
+	}
+
+	// ---------------------------------------------------------------- quem sai
+
+	private void sair() {
+		palco.fazerNoServidor(p -> {
+			final EquipeTreinador eq = EquipeTreinador.de(p);
+			EquipeTreinador.gravar(p, eq.sem(eq.reservas().get(0).id()).mudar(eq.equipe().get(1).id(), g -> g.comMemoria(g.memoria().comApelido("Trovão"))));
+		});
+		palco.conferir(palco.esperarAte(60, () -> quantos() == 9), "quem saiu do Plantel some do poleiro");
+		palco.conferirIgual(9, palco.noServidor(p -> Moradores.de(p).size()), "e a vaga dele fica livre");
+		palco.conferir(palco.noServidor(p -> corpos(p).stream().anyMatch(g -> g.getCustomName().getString().contains("Trovão"))), "apelido novo aparece no morador");
+		palco.comando("tp @p 0.5 -60 4.5 0 10");
+		palco.conferir(palco.noServidor(p -> {
+			p.setGameMode(GameType.SURVIVAL);
+			return p.gameMode.destroyBlock(AQUI.above());
+		}), "quebra o poleiro pela metade de cima");
+		palco.esperar(30);
+		palco.conferirIgual(0, palco.noServidor(p -> (int) Palco.galetos(p).stream().filter(g -> g.papel() == Papel.MORADOR).count()), "sem poleiro, ninguém mora ali");
+		palco.conferirIgual(0, palco.noServidor(p -> Moradores.de(p).size()), "e todas as vagas voltam");
+		palco.fazerNoCliente(mc -> ClientPlayNetworking.send(new Moradores.Morar(AQUI, UUID.randomUUID(), true)));
+		palco.esperar(5);
+	}
+}

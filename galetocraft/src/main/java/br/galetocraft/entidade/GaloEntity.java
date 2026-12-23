@@ -165,6 +165,22 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		return papel().copia();
 	}
 
+	/** Mora num poleiro: manso, não empurra, não entra em nada, não se fere (quem cuida dele é o poleiro). */
+	private boolean morador() {
+		return papel() == Papel.MORADOR;
+	}
+
+	/** Servidor: o poleiro está mandando nele agora, e os objetivos dele esperam. */
+	private boolean guiado;
+
+	public void guiar(boolean valor) {
+		this.guiado = valor;
+	}
+
+	public boolean guiado() {
+		return this.guiado;
+	}
+
 	/** O que ele está fazendo no mundo. */
 	public Papel papel() {
 		return Papel.de(entityData.get(PAPEL));
@@ -379,6 +395,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		this.goalSelector.addGoal(0, new FloatGoal(this));
 		this.goalSelector.addGoal(0, new IrEmboraGoal(this));
 		this.goalSelector.addGoal(0, new br.galetocraft.rival.CristaBaixaGoal(this));
+		this.goalSelector.addGoal(0, new br.galetocraft.casa.PoleiroGoal(this));
 		this.goalSelector.addGoal(1, new MeleeAttackGoal(this, MOD_PERSEGUIR, false));
 		this.goalSelector.addGoal(2, new DormirGoal(this));
 		this.goalSelector.addGoal(3, new ChegarGoal(this));
@@ -396,7 +413,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	 * O passeio de cada espécie é calmo o bastante para as pernas acompanharem o chão: a velocidade em que o "walk"
 	 * precisa tocar no máximo a {@link #ANDAR_MAX}× (menos 10% de folga). Nunca passa de {@link #MOD_PASSEIO}.
 	 */
-	double modPasseio() {
+	public double modPasseio() {
 		final double natural = clipes().andar();
 		final double atributo = getAttributeValue(Attributes.MOVEMENT_SPEED);
 		if (natural <= 0 || atributo <= 0)
@@ -423,7 +440,8 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	/** Com mais galetos por perto, cada um canta menos: o terreiro cheio não vira barulheira ({@link Vozes#intervalo}). */
 	@Override
 	public int getAmbientSoundInterval() {
-		return Vozes.intervalo(level().getEntitiesOfClass(GaloEntity.class, getBoundingBox().inflate(Vozes.ALCANCE), GaloEntity::isAlive).size());
+		// quem mora no terreiro está ali o dia inteiro: canta metade do que canta uma visita
+		return (morador() ? 2 : 1) * Vozes.intervalo(level().getEntitiesOfClass(GaloEntity.class, getBoundingBox().inflate(Vozes.ALCANCE), GaloEntity::isAlive).size());
 	}
 
 	@Override
@@ -542,16 +560,38 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		}
 	}
 
-	/** Quem assiste do feno fica no lugar: não empurra nem é empurrado. */
+	/** Quem assiste do feno e quem mora no poleiro: não empurra nem é empurrado. */
 	@Override
 	public boolean isPushable() {
-		return papel() != Papel.PLATEIA && super.isPushable();
+		return papel() != Papel.PLATEIA && !morador() && super.isPushable();
 	}
 
 	@Override
 	protected void pushEntities() {
-		if (papel() != Papel.PLATEIA)
+		if (papel() != Papel.PLATEIA && !morador())
 			super.pushEntities();
+	}
+
+	/** O morador só desce um degrau de cada vez: não pula em buraco e sempre sabe voltar. */
+	@Override
+	public int getMaxFallDistance() {
+		return morador() ? 1 : super.getMaxFallDistance();
+	}
+
+	/** Barco e carrinho não levam morador embora, nem portal, nem laço. */
+	@Override
+	protected boolean canRide(Entity em) {
+		return !morador() && super.canRide(em);
+	}
+
+	@Override
+	public boolean canUsePortal(boolean comPassageiros) {
+		return !morador() && super.canUsePortal(comPassageiros);
+	}
+
+	@Override
+	public boolean canBeLeashed() {
+		return !morador() && super.canBeLeashed();
 	}
 
 	@Override
@@ -564,8 +604,8 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 
 	@Override
 	public void setTarget(LivingEntity alvo) {
-		if (alvo != null && papel() == Papel.RIVAL_VENCIDO)
-			return; // de crista baixa, não compra mais briga
+		if (alvo != null && (papel() == Papel.RIVAL_VENCIDO || morador()))
+			return; // de crista baixa ou em casa, não compra briga
 		final boolean novo = alvo != null && getTarget() == null;
 		super.setTarget(alvo);
 		// arrumou briga: exibe-se antes de partir para cima, se nada mais estiver tocando
@@ -884,8 +924,8 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 
 		private boolean podeDormir() {
 			final Level mundo = this.galo.level();
-			// o rival passa a noite acordado, à espera
-			return this.galo.papel() != Papel.DESPEDIDA && !this.galo.papel().rival() && this.galo.chegada == null && mundo.dimensionType().hasSkyLight() && (this.noturno ? mundo.isBrightOutside() : mundo.isDarkOutside())
+			// o rival passa a noite acordado, à espera; o morador dorme quando o poleiro manda
+			return !this.galo.morador() && this.galo.papel() != Papel.DESPEDIDA && !this.galo.papel().rival() && this.galo.chegada == null && mundo.dimensionType().hasSkyLight() && (this.noturno ? mundo.isBrightOutside() : mundo.isDarkOutside())
 					&& this.galo.getTarget() == null && this.galo.getLastHurtByMob() == null
 					&& this.galo.onGround() && !this.galo.isInWater();
 		}
@@ -919,7 +959,8 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 
 		@Override
 		public boolean canUse() {
-			if (!this.galo.aToa() || !(this.galo.onGround() || this.galo.isInWater()) || this.galo.tickCount < this.galo.acaoAte
+			// o morador não voa: iria parar no telhado
+			if (this.galo.morador() || !this.galo.aToa() || !(this.galo.onGround() || this.galo.isInWater()) || this.galo.tickCount < this.galo.acaoAte
 					|| this.galo.getRandom().nextInt(reducedTickDelay(700)) != 0)
 				return false;
 			final double angulo = this.galo.getRandom().nextDouble() * Math.PI * 2, longe = 8 + this.galo.getRandom().nextInt(9);

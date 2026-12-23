@@ -118,6 +118,15 @@ public class GaletocraftClient implements ClientModInitializer {
 
 		// ---- casa: poleiro, colo e montaria ----
 		BlockRenderLayerMap.putBlock(PoleiroBlock.POLEIRO, ChunkSectionLayer.CUTOUT);
+		ClientPlayNetworking.registerGlobalReceiver(br.galetocraft.casa.Moradores.Abrir.TIPO, (pacote, ctx) -> {
+			if (ctx.client().screen == null)
+				ctx.client().setScreen(new br.galetocraft.client.tela.TelaPoleiro(pacote));
+		});
+		ClientPlayNetworking.registerGlobalReceiver(br.galetocraft.casa.Moradores.Ficha.TIPO, (pacote, ctx) -> {
+			final var galeto = ctx.player().getAttachedOrElse(br.galetocraft.captura.EquipeTreinador.TIPO, br.galetocraft.captura.EquipeTreinador.VAZIA).achar(pacote.galeto());
+			if (ctx.client().screen == null && galeto != null)
+				ctx.client().setScreen(new br.galetocraft.client.tela.TelaGaleto(null, galeto));
+		});
 
 		// ---- desafios: cadeira, Noite dos sete, escada e espantalho ----
 		CadeiraBlock.cadeiras().values().forEach(b -> BlockRenderLayerMap.putBlock(b, ChunkSectionLayer.CUTOUT));
