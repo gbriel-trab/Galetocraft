@@ -8,7 +8,7 @@
   "Queimadura": "Perde 10% do Vigor por rodada e causa 25% menos dano.",
   "Envenenamento": "Perde 10% do Vigor por rodada. A cada 2 rodadas piora: 20%, depois 30%.",
   "Afogamento": "Em vez de recuperar 20 de fôlego por rodada, perde 20.",
-  "Tontura": "25% de chance de errar o golpe e se machucar.",
+  "Tontura": "25% de chance de o golpe falhar. Se for um ataque, ele se machuca.",
   "Paralisia": "25% de chance de perder a vez e 25% menos Agilidade. Facilita a captura."
  },
  "golpes": [

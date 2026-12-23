@@ -359,17 +359,17 @@ PASSIVAS = {
               "ataques."),
     10: (None, "Ao entrar em campo, marca o adversário como Presa Localizada por 3 rodadas: ele não esquiva e recebe +25% de dano do bando "
                "inteiro."),
-    11: (None, "Cada golpe físico recebido tira 10% do Vigor de quem bateu e deixa espinhos: quem entrar por troca perde 5% por espinho (até 25%)."),
+    11: (None, "Cada golpe físico recebido tira 10% do Vigor de quem bateu e deixa um espinho: quem entrar por troca perde 5% por espinho (até 25%)."),
     12: (None, "Cada golpe recebido tem 25% de chance de deixar Chamusca em quem bateu."),
     13: (None, "Golpes mágicos de Terra e de Elétrico causam +25% de dano."),
     14: (None, "Cada golpe físico que acerta abre a armadura do adversário: ele recebe +10% de dano físico (até +50%), até sair de campo."),
     15: ("Indução Incandescente", "Entra na Rinha com 1 carga: o próximo golpe mágico de Fogo ou Elétrico causa +50% de dano e devolve 10 "
-                                  "de fôlego. Recarrega ao levar um golpe ou ao atacar sem carga com esses elementos."),
+                                  "de fôlego. Recarrega ao levar um golpe ou ao usar um desses golpes sem carga."),
     16: (None, "Golpes de suporte gastam metade do fôlego."),
     17: (None, "Aprende com a pancada: golpes do mesmo tipo (físico ou mágico) do último que levou causam 25% menos dano."),
     18: (None, "Golpes mágicos causam +50% de dano em quem está com Chamusca ou Envenenado."),
     19: (None, "Tem 3 chamas por Rinha: ferido, queima uma no fim da rodada e recupera 5% do Vigor. As curas dele rendem +25%."),
-    20: (None, "Abaixo da metade do Vigor, causa +25% de dano. Uma vez por Rinha, ao chegar a 25% do Vigor, ganha um escudo de 10%."),
+    20: (None, "Abaixo da metade do Vigor, causa +25% de dano. Uma vez por Rinha, quando um ataque o deixa com 25% do Vigor ou menos, ganha um escudo de 10%."),
     21: (None, "O Sussurro do Assoalho deixa o Selo da Cabana por 2 rodadas: o adversário recupera metade do Vigor nas curas e perde 5% por "
                "rodada."),
     22: (None, "Cada golpe é uma nota (+5 de fôlego): Água mágica é Dó, Ar mágico é Ré, suporte é Mi. Dó-Ré-Mi: próximo golpe mágico +25%. "
@@ -439,7 +439,7 @@ ESTADOS = {
     "Queimadura": "Perde 10% do Vigor por rodada e causa 25% menos dano.",
     "Envenenamento": "Perde 10% do Vigor por rodada. A cada 2 rodadas piora: 20%, depois 30%.",
     "Afogamento": "Em vez de recuperar 20 de fôlego por rodada, perde 20.",
-    "Tontura": "25% de chance de errar o golpe e se machucar.",
+    "Tontura": "25% de chance de o golpe falhar. Se for um ataque, ele se machuca.",
     "Paralisia": "25% de chance de perder a vez e 25% menos Agilidade. Facilita a captura.",
 }
 

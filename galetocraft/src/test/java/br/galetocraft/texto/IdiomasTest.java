@@ -8,9 +8,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.function.BiConsumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -20,6 +22,12 @@ import com.google.gson.JsonParser;
 
 import org.junit.jupiter.api.Test;
 
+import br.galetocraft.dados.Aprendizado;
+import br.galetocraft.dados.Campos;
+import br.galetocraft.dados.DadosGaletocraft;
+import br.galetocraft.dados.Elemento;
+import br.galetocraft.dados.Especie;
+import br.galetocraft.dados.Nomes;
 import br.galetocraft.texto.Textos.Lingua;
 
 /** Os textos em português e em inglês: mesmas chaves, mesmas lacunas, e os arquivos do jogo em dia com ferramentas/idiomas. */
@@ -70,6 +78,48 @@ class IdiomasTest {
 							faltam.add(a.getFileName() + ": " + m.group(1));
 			}
 		assertTrue(faltam.isEmpty(), "textos sem tradução: " + faltam);
+	}
+
+	/** Golpes, passivas, hábitos, estados, climas, elementos, raridades e Mestres: o português é o dos dados, e o inglês existe. */
+	@Test
+	void osTextosDosDadosTemAsDuasLinguas() {
+		final List<String> errados = new ArrayList<>();
+		final BiConsumer<String, String> confere = (chave, doDado) -> {
+			if (!Lingua.EN.textos().containsKey("galetocraft." + chave) || !doDado.equals(Textos.dado(Lingua.PT, chave, null)))
+				errados.add(chave + ": " + Textos.dado(Lingua.PT, chave, "(falta)") + " x " + doDado);
+		};
+		for (Aprendizado.Item i : Aprendizado.get().todos()) {
+			confere.accept("golpe." + i.id(), i.nome());
+			if (i.descricao() != null && !i.descricao().isBlank())
+				confere.accept("golpe." + i.id() + ".efeito", Nomes.texto(i.descricao()));
+		}
+		for (Especie e : DadosGaletocraft.get().especies()) {
+			confere.accept("passiva." + e.id(), e.passiva());
+			confere.accept("passiva." + e.id() + ".texto", e.passivaDescricao());
+			if (e.habito() != null)
+				confere.accept("habito." + e.id(), e.habito().texto());
+			confere.accept("raridade." + switch (e.raridade()) {
+				case "Comum" -> "comum";
+				case "Raro" -> "raro";
+				case "Épico" -> "epico";
+				case "Mítico" -> "mitico";
+				default -> "lendario_original";
+			}, Nomes.raridade(e.raridade()));
+		}
+		for (String e : List.of("Queimadura", "Envenenamento", "Afogamento", "Tontura", "Paralisia")) {
+			confere.accept("estado." + e.toLowerCase(Locale.ROOT), Nomes.estado(e));
+			confere.accept("estado." + e.toLowerCase(Locale.ROOT) + ".texto", DadosGaletocraft.get().descricaoEstado(e));
+		}
+		for (String c : List.of("ensolarado", "chuva", "ventania", "tempestade_areia", "santuario_raizes", "santuario_raios"))
+			confere.accept("campo." + c, Campos.get().def(c).nome());
+		for (Elemento e : Elemento.values())
+			confere.accept("elemento." + e.name().toLowerCase(Locale.ROOT), e.nome);
+		for (Aprendizado.Mestre m : Aprendizado.get().mestres()) {
+			confere.accept("mestre." + m.slug() + ".nome", m.nome());
+			confere.accept("mestre." + m.slug() + ".titulo", m.titulo());
+			confere.accept("mestre." + m.slug() + ".fala", m.fala());
+		}
+		assertTrue(errados.isEmpty(), "rode python3 ferramentas/textos_dados.py e traduza o que falta: " + errados);
 	}
 
 	@Test

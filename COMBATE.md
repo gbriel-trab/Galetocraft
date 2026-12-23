@@ -46,7 +46,7 @@ Este é o documento em vigor sobre a Rinha: regras, números, golpes e passivas.
 | Chamusca | perde 10% do Vigor por rodada e causa 25% menos dano |
 | Envenenamento | perde 10% do Vigor por rodada; a cada 2 rodadas piora: 20%, depois 30% |
 | Afogamento | em vez de recuperar 20 de fôlego por rodada, perde 20 |
-| Tontura | 25% de chance de errar o golpe e se machucar |
+| Tontura | 25% de chance de o golpe falhar; se for um ataque, ele se machuca |
 | Choque | 25% de chance de perder a vez e 25% menos Agilidade; facilita a captura |
 
 ## Climas e santuários (5 rodadas)
@@ -95,16 +95,16 @@ Com 100, o Embalo: o próximo golpe de ataque age primeiro, causa +50% e não po
 | #008 Axococó | Memória das Brânquias | No começo da próxima ação, recupera 25% do dano que levou (50% na Chuva). |
 | #009 Vagaló | Código Luminescente | Entra em campo com 1 luz e acende mais 1 a cada golpe (até 3). Cada luz dá +25% de dano. Na troca, quem entra leva as luzes por 2 ataques. |
 | #010 Morcegalo | Sonar Predatório | Ao entrar em campo, marca o adversário como Presa Localizada por 3 rodadas: ele não esquiva e recebe +25% de dano do bando inteiro. |
-| #011 Espinhocó | Espinheiro Territorial | Cada golpe físico recebido tira 10% do Vigor de quem bateu e deixa espinhos: quem entrar por troca perde 5% por espinho (até 25%). |
+| #011 Espinhocó | Espinheiro Territorial | Cada golpe físico recebido tira 10% do Vigor de quem bateu e deixa um espinho: quem entrar por troca perde 5% por espinho (até 25%). |
 | #012 Salambrasa | Pele de Brasa | Cada golpe recebido tem 25% de chance de deixar Chamusca em quem bateu. |
 | #013 Quartzaló | Quartzo Energizado | Golpes mágicos de Terra e de Elétrico causam +25% de dano. |
 | #014 Carangocó | Pinças de Sedimento | Cada golpe físico que acerta abre a armadura do adversário: ele recebe +10% de dano físico (até +50%), até sair de campo. |
-| #015 Faíscocó | Indução Incandescente | Entra na Rinha com 1 carga: o próximo golpe mágico de Fogo ou Elétrico causa +50% de dano e devolve 10 de fôlego. Recarrega ao levar um golpe ou ao atacar sem carga com esses elementos. |
+| #015 Faíscocó | Indução Incandescente | Entra na Rinha com 1 carga: o próximo golpe mágico de Fogo ou Elétrico causa +50% de dano e devolve 10 de fôlego. Recarrega ao levar um golpe ou ao usar um desses golpes sem carga. |
 | #016 Libelocó | Voo de Remanso | Golpes de suporte gastam metade do fôlego. |
 | #017 Castorocó | Barragem Reforçada | Aprende com a pancada: golpes do mesmo tipo (físico ou mágico) do último que levou causam 25% menos dano. |
 | #018 Mariposocó | Escamas de Brasa | Golpes mágicos causam +50% de dano em quem está com Chamusca ou Envenenado. |
 | #019 Renacocó | Três Chamas da Vida | Tem 3 chamas por Rinha: ferido, queima uma no fim da rodada e recupera 5% do Vigor. As curas dele rendem +25%. |
-| #020 Frankocó | Instinto de Reconstrução | Abaixo da metade do Vigor, causa +25% de dano. Uma vez por Rinha, ao chegar a 25% do Vigor, ganha um escudo de 10%. |
+| #020 Frankocó | Instinto de Reconstrução | Abaixo da metade do Vigor, causa +25% de dano. Uma vez por Rinha, quando um ataque o deixa com 25% do Vigor ou menos, ganha um escudo de 10%. |
 | #021 Cabacocó | Maldição do Lar Faminto | O Sussurro do Assoalho deixa o Selo da Cabana por 2 rodadas: o adversário recupera metade do Vigor nas curas e perde 5% por rodada. |
 | #022 Sirenocó | Partitura das Marés | Cada golpe é uma nota (+5 de fôlego): Água mágica é Dó, Ar mágico é Ré, suporte é Mi. Dó-Ré-Mi: próximo golpe mágico +25%. Ré-Dó-Mi: o adversário perde 20 de fôlego. Mi-Dó-Ré: os 2 próximos golpes recebidos causam 25% menos dano. Duas melodias diferentes preparam o Grande Finale (+50%). |
 | #023 Quetzalcocó | Soberania dos Ventos Eternos | Ao entrar em campo pela primeira vez, chama uma Ventania sem fim. Na Ventania, golpes mágicos causam +10% de dano e os de Planta não enfraquecem. |
