@@ -134,14 +134,14 @@ public final class BlocosCena implements CenaNoJogo {
 			gente(p.level(), "braseiro", centro.add(1.1, 0, 0), false);
 		});
 		tirar(palco, "cadeira_gente", centro.add(0.5, 1, 0), 3.6, -20, 0.5);
-		palco.comando("kill @e[type=!player]");
+		palco.semNinguem();
 		palco.fazerNoServidor(p -> {
 			por(p.level(), AQUI, CadeiraBlock.cadeiras().get("mare"), Direction.NORTH);
 			gente(p.level(), "mare", CadeiraBlock.assento(AQUI, p.level().getBlockState(AQUI)), true);
 		});
 		tirar(palco, "cadeira_sentado", centro.add(0, 0.9, 0), 2.8, -30, 0.5);
 		tirar(palco, "cadeira_sentado_lado", centro.add(0, 0.9, 0), 2.8, 80, 0.3);
-		palco.comando("kill @e[type=!player]");
+		palco.semNinguem();
 
 		// galetos no poleiro, um em cada vara, e o poleiro virado para os quatro lados
 		palco.fazerNoServidor(p -> por(p.level(), AQUI, PoleiroBlock.POLEIRO, Direction.NORTH));
@@ -149,7 +149,7 @@ public final class BlocosCena implements CenaNoJogo {
 			palco.fazerNoServidor(p -> povoar(p.level(), AQUI, especie));
 			tirar(palco, "poleiro_" + especie, centro.add(0, 1.4, 0), 4.2, 0, 0.3);
 			tirar(palco, "poleiro_" + especie + "_quina", centro.add(0, 1.4, 0), 4.2, -40, 1.2);
-			palco.comando("kill @e[type=!player]");
+			palco.semNinguem();
 		}
 		palco.fazerNoServidor(p -> {
 			tirarDoLugar(p.level(), AQUI);
@@ -161,7 +161,7 @@ public final class BlocosCena implements CenaNoJogo {
 			}
 		});
 		tirar(palco, "poleiro_quatro_lados", centro.add(7.5, 1.2, 0), 13, 0, 1.8);
-		palco.comando("kill @e[type=!player]");
+		palco.semNinguem();
 		palco.fazerNoServidor(p -> {
 			for (int lado = 0; lado < 4; lado++)
 				tirarDoLugar(p.level(), AQUI.east(5 * lado));

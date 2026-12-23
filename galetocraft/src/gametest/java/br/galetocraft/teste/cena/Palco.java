@@ -13,8 +13,11 @@ import br.galetocraft.galo.Individuo;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.minecraft.client.Minecraft;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 
 /** O mundo de teste e os atalhos que toda {@link CenaNoJogo} usa. O chão fica em y = −60, com o jogador em volta de 0 0. */
 @SuppressWarnings("UnstableApiUsage")
@@ -127,11 +130,24 @@ public final class Palco {
 	/** Volta o jogador e o mundo ao começo: dia limpo, sem galetos, sem tela, no meio do mapa olhando para o sul. */
 	public void limpar() {
 		fazerNoCliente(mc -> mc.setScreen(null));
-		comando("kill @e[type=!player]");
+		semNinguem();
 		comando("time set noon");
 		comando("weather clear");
 		comando("gamemode survival @p");
 		comando("tp @p 0.5 -60 0.5 0 0");
 		esperar(10);
+	}
+
+	/** Tira do mundo, na hora, tudo o que não é jogador. O /kill deixa os galetos caindo e soltando fumaça por uns dois segundos. */
+	public void semNinguem() {
+		fazerNoServidor(p -> {
+			final List<Entity> fora = new ArrayList<>();
+			((ServerLevel) p.level()).getAllEntities().forEach(e -> {
+				if (!(e instanceof Player))
+					fora.add(e);
+			});
+			fora.forEach(Entity::discard);
+		});
+		esperar(2);
 	}
 }
