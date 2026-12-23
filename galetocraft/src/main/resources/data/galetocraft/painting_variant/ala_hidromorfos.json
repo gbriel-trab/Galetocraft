@@ -1,0 +1,13 @@
+{
+  "asset_id": "galetocraft:ala_hidromorfos",
+  "width": 3,
+  "height": 2,
+  "title": {
+    "translate": "painting.galetocraft.ala_hidromorfos.title",
+    "color": "yellow"
+  },
+  "author": {
+    "translate": "painting.galetocraft.ala_hidromorfos.author",
+    "color": "gray"
+  }
+}

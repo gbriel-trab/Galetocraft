@@ -1,0 +1,13 @@
+{
+  "asset_id": "galetocraft:ala_couracados",
+  "width": 4,
+  "height": 2,
+  "title": {
+    "translate": "painting.galetocraft.ala_couracados.title",
+    "color": "yellow"
+  },
+  "author": {
+    "translate": "painting.galetocraft.ala_couracados.author",
+    "color": "gray"
+  }
+}

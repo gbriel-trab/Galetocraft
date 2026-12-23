@@ -1,0 +1,13 @@
+{
+  "asset_id": "galetocraft:ala_fitomorfos",
+  "width": 3,
+  "height": 2,
+  "title": {
+    "translate": "painting.galetocraft.ala_fitomorfos.title",
+    "color": "yellow"
+  },
+  "author": {
+    "translate": "painting.galetocraft.ala_fitomorfos.author",
+    "color": "gray"
+  }
+}

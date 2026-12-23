@@ -1,0 +1,13 @@
+{
+  "asset_id": "galetocraft:ala_arcanos",
+  "width": 3,
+  "height": 2,
+  "title": {
+    "translate": "painting.galetocraft.ala_arcanos.title",
+    "color": "yellow"
+  },
+  "author": {
+    "translate": "painting.galetocraft.ala_arcanos.author",
+    "color": "gray"
+  }
+}

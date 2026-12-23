@@ -1,0 +1,13 @@
+{
+  "asset_id": "galetocraft:ala_zoomorfos",
+  "width": 4,
+  "height": 3,
+  "title": {
+    "translate": "painting.galetocraft.ala_zoomorfos.title",
+    "color": "yellow"
+  },
+  "author": {
+    "translate": "painting.galetocraft.ala_zoomorfos.author",
+    "color": "gray"
+  }
+}
