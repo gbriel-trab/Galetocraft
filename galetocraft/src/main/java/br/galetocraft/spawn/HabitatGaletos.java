@@ -89,6 +89,12 @@ public final class HabitatGaletos {
 		return MORADORES.stream().map(Morador::habitat).filter(h -> combina(bioma, h.biomas())).map(Habitat::id).toList();
 	}
 
+	/** A espécie vive neste bioma (também as de encontro raro). Vale nos dois lados: servidor e telas. */
+	public static boolean vive(String especie, Holder<Biome> bioma) {
+		final Habitat h = HABITATS.get(especie);
+		return h != null && combina(bioma, h.biomas());
+	}
+
 	/** Separa quem chega de visita de quem só aparece em encontro raro. */
 	public static void registrar(List<EntityType<GaloEntity>> tipos) {
 		final JsonObject especies = ler().getAsJsonObject("especies");

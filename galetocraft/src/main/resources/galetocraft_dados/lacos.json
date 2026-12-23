@@ -1,0 +1,13 @@
+{
+  "_sobre": "Compadres de espiga, de volta ao mato e troca (pasta lacos/). Escrito à mão. As distâncias são em blocos.",
+  "compadres_poder_ate": 60,
+  "compadres_folego_ate": 35,
+  "redutos_por_pessoa": 5,
+  "soltos_para_reduto": 3,
+  "raio_do_reduto": 48,
+  "troca_distancia": 4,
+  "troca_cancela_a": 8,
+  "troca_segundos_para_aceitar": 15,
+  "troca_segundos_sem_mexer": 120,
+  "troca_forte_demais": 10
+}

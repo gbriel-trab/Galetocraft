@@ -120,8 +120,7 @@ final class Combatente {
 		this.individuo = individuo;
 		this.guardado = guardado;
 		this.apelido = guardado == null ? "" : guardado.memoria().apelido();
-		final List<Golpe> daGrade = br.galetocraft.dados.Aprendizado.get().equipados(especie.numero(), individuo.nivel(),
-				individuo.golpesEscolhidos(), individuo.golpesDeMestre());
+		final List<Golpe> daGrade = br.galetocraft.dados.Aprendizado.get().equipados(especie.numero(), individuo);
 		final List<Golpe> base = !daGrade.isEmpty() ? daGrade
 				: DadosGaletocraft.get().golpes(especie.numero()).stream().filter(Golpe::original).limit(5).toList();
 		if (demonstracao == null || base.stream().anyMatch(g -> g.id().equals(demonstracao.id())))

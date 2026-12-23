@@ -1,6 +1,6 @@
 # Grande balanceamento dos golpes (29/11/2026)
 
-> **Histórico.** Em 22/12/2026 todos os golpes foram revistos de novo. Os valores em vigor estão no [COMBATE.md](COMBATE.md). Só a conta da XP do Bando, no fim deste arquivo, está em vigor.
+> **Histórico.** Em 22/12/2026 todos os golpes foram revistos de novo. Os valores em vigor estão no [COMBATE.md](COMBATE.md). Só as contas da XP do Bando e dos compadres, no fim deste arquivo, estão em vigor.
 
 Pedido do dono: rever todos os golpes para o meta do jogo, com total liberdade. Golpes repetidos ganham outra função; mecânicas sem nenhum golpe (Mira, Guarda, Choque, golpe em sequência, prioridade...) passam a ter golpes. Os golpes de assinatura mudam pouco e mantêm a ideia original.
 
@@ -250,3 +250,50 @@ Na captura vale a mesma divisão: quem lutou leva o valor cheio e o resto do Ban
 - **Fora da Rinha não há bônus de azarão.** A conta usa o nível mais alto do Bando, e não o do primeiro: sem isso, um galeto fraco na frente levaria 1,5 vez a XP por uma captura sem luta nenhuma.
 - **Quem não paga continua não pagando:** Rinha de nível fixo e desafio sem XP não dão nada a ninguém, nem a quem assiste.
 <!-- fim: xp-do-bando -->
+
+## Compadres de espiga (23/12/2026)
+
+Conta do cartão 12: um galeto aprende um golpe de outro do Bando, até de um elemento que a espécie dele nunca teria. Esta seção está em vigor. Os dois números do limite estão em `galetocraft_dados/lacos.json` (`compadres_poder_ate` e `compadres_folego_ate`). Para refazer: `NIVEL=50 CLASSE=0 ferramentas/simular_rinha.sh compadres 24` (CLASSE=0 é o limite escolhido, 1 vai até poder 90 e 2 não tem limite).
+
+**Regra que ficou:** só golpe simples passa de compadre a compadre. Ataque com poder até **60** e apoio que custa até **35 Fôl**. Sem lista de exceções. Continuam fora a assinatura da espécie, o que veio de outro compadre e o que o aluno já sabe.
+
+**Como foi medido:** cada espécie luta contra as outras com o motor do jogo, primeiro só com o que aprende sozinha, depois com o melhor golpe de Mestre dela e depois com o melhor golpe que um compadre poderia ensinar. O número é a % de vitórias; a sobra do sorteio fica em 1 ou 2 pontos. Níveis 12 e 50.
+
+| Galeto | Sem nada (12) | Melhor de Mestre (12) | Compadre sem limite (12) | **Compadre com limite (12)** | Sem nada (50) | Melhor de Mestre (50) | Compadre sem limite (50) | **Compadre com limite (50)** |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|
+| Pirococó | 86 | 98 | 98 | **96** | 80 | 86 | 92 | **90** |
+| Cocórrego | 64 | 78 | 95 | **92** | 76 | 81 | 83 | **82** |
+| Esporocó | 74 | 86 | 96 | **90** | 51 | 63 | 73 | **67** |
+| Cocórak | 62 | 88 | 89 | **85** | 76 | 79 | 82 | **80** |
+| Cocórion | 86 | 95 | 97 | **95** | 75 | 82 | 89 | **83** |
+| Cocórvolt | 68 | 89 | 91 | **88** | 68 | 74 | 75 | **72** |
+| Taturico | 36 | 59 | 72 | **72** | 42 | 43 | 55 | **49** |
+| Axococó | 54 | 72 | 76 | **75** | 48 | 48 | 58 | **58** |
+| Vagaló | 28 | 49 | 67 | **60** | 30 | 31 | 51 | **44** |
+| Morcegalo | 46 | 68 | 80 | **80** | 47 | 56 | 65 | **60** |
+| Espinhocó | 49 | 73 | 84 | **77** | 41 | 52 | 52 | **50** |
+| Salambrasa | 62 | 79 | 84 | **76** | 45 | 49 | 51 | **50** |
+| Quartzaló | 49 | 73 | 74 | **70** | 52 | 58 | 58 | **58** |
+| Carangocó | 39 | 60 | 65 | **62** | 46 | 49 | 56 | **55** |
+| Faíscocó | 45 | 70 | 78 | **75** | 40 | 50 | 52 | **48** |
+| Libelocó | 31 | 54 | 62 | **62** | 37 | 43 | 49 | **48** |
+| Castorocó | 44 | 64 | 76 | **75** | 43 | 47 | 55 | **55** |
+| Mariposocó | 53 | 74 | 81 | **81** | 43 | 43 | 49 | **48** |
+| Renacocó | 93 | 97 | 100 | **99** | 78 | 78 | 83 | **80** |
+| Frankocó | 84 | 96 | 97 | **96** | 74 | 78 | 85 | **79** |
+| Cabacocó | 76 | 85 | 89 | **84** | 66 | 70 | 74 | **70** |
+| Sirenocó | 78 | 86 | 93 | **89** | 75 | 75 | 80 | **79** |
+| Quetzalcocó | 97 | 100 | 99 | **99** | 85 | 91 | 93 | **91** |
+| Wukocó | 88 | 98 | 97 | **95** | 83 | 84 | 83 | **83** |
+
+**O que passaria do limite.** O teto usado foi o galeto mais forte que já existe hoje: Quetzalcocó com golpe de Mestre, 91% no nível 50.
+
+- **Sem limite nenhum, dois passam:** Quetzalcocó (93%, com Fenda da Garganta, Terra 90) e Pirococó (92%, com Redemoinho Exaustivo, apoio de Água). Cocórion chega perto (89%, com Ombro de Cascalho, Terra 80).
+- **Limitar só em poder 90 não resolve:** os melhores golpes emprestados têm poder 70 e 80, e os mesmos dois continuam passando.
+- **Com poder até 60 e apoio até 35 Fôl, ninguém passa:** Quetzalcocó empata com o que já fazia com um Mestre (91%) e Pirococó fica em 90%.
+
+**O que sobra de ganho, e por que fica assim**
+
+- **Quem mais ganha é quem mais perdia.** No nível 50, Vagaló vai de 30% a 44%, Esporocó de 51% a 67% e Morcegalo de 47% a 60%. A distância entre o melhor e o pior galeto diminui.
+- **No nível 12 todo golpe a mais pesa muito,** porque o galeto ainda sabe poucos: um golpe de Mestre já dá de 8 a 27 pontos a quase todos. O de compadre dá de 8 a 14 pontos a mais que o de Mestre a Cocórrego, Taturico, Vagaló, Morcegalo, Castorocó e Libelocó, e um pouco menos a Cocórak, Salambrasa e Quartzaló.
+- **Fica de olho em Cinzas da Discórdia** (apoio de Fogo, 30 Fôl, Chamusca garantida): é o melhor empréstimo de mais da metade das espécies no nível 12. Isso é força do próprio golpe, que os Mestres já ensinam; se incomodar, o conserto é nele, e não uma exceção aqui.

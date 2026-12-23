@@ -14,6 +14,7 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
+import br.galetocraft.galo.Individuo;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.texto.Textos.Lingua;
 
@@ -28,6 +29,11 @@ public final class Aprendizado {
 	public record Item(String id, String nome, boolean porMestre, int nivel, Elemento elemento, String categoria, Integer poder,
 			Integer energia, String descricao, boolean exclusivo, String efeito, String estado, Double chanceEstado,
 			JsonObject efeitoNucleo) {
+		/** O mesmo golpe fora da grade de uma espécie. */
+		private Item semDono(boolean assinatura) {
+			return new Item(id, nome, false, 0, elemento, categoria, poder, energia, descricao, assinatura, efeito, estado, chanceEstado, efeitoNucleo);
+		}
+
 		/** Nome na língua de quem lê. */
 		public String nome(Lingua l) {
 			return Textos.dado(l, "golpe." + id, nome);
@@ -206,6 +212,34 @@ public final class Aprendizado {
 		return l;
 	}
 
+	/** Tudo o que este galeto sabe: os golpes de nível, os dos Mestres e o que um compadre ensinou (no fim). */
+	public List<Item> sabe(int especie, Individuo ind) {
+		final List<Item> l = sabe(especie, ind.nivel(), ind.golpesDeMestre());
+		final Item compadre = item(ind.golpeDeCompadre());
+		if (compadre != null && l.stream().noneMatch(i -> i.id().equals(compadre.id())))
+			l.add(compadre);
+		return l;
+	}
+
+	private final Map<String, Item> porId = new HashMap<>();
+
+	/**
+	 * Um golpe pelo id, sem dono: o que se sabe dele fora da grade de uma espécie (nível 0, não é de Mestre). É exclusivo se
+	 * for a assinatura de alguma espécie. Null se não existe.
+	 */
+	public synchronized Item item(String id) {
+		if (porId.isEmpty())
+			for (List<Item> grade : porEspecie.values())
+				for (Item i : grade)
+					porId.merge(i.id(), i.semDono(i.exclusivo()), (a, b) -> a.exclusivo() ? a : b);
+		return id == null ? null : porId.get(id);
+	}
+
+	/** Os golpes que este galeto leva para a Rinha: a escolha dele ou o kit automático. */
+	public List<Golpe> equipados(int especie, Individuo ind) {
+		return equipados(especie, sabe(especie, ind), ind.golpesEscolhidos());
+	}
+
 	public List<Golpe> equipados(int especie, int nivel, List<String> escolhidos) {
 		return equipados(especie, nivel, escolhidos, List.of());
 	}
@@ -216,9 +250,12 @@ public final class Aprendizado {
 	 * grade no banco, devolve lista vazia (quem chama usa os originais).
 	 */
 	public List<Golpe> equipados(int especie, int nivel, List<String> escolhidos, List<String> deMestre) {
+		return equipados(especie, sabe(especie, nivel, deMestre), escolhidos);
+	}
+
+	private List<Golpe> equipados(int especie, List<Item> ate, List<String> escolhidos) {
 		if (!temGrade(especie))
 			return List.of();
-		final List<Item> ate = sabe(especie, nivel, deMestre);
 		final List<Golpe> escolha = new ArrayList<>();
 		for (String id : escolhidos)
 			for (Item i : ate)

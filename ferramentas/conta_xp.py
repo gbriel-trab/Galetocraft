@@ -181,9 +181,10 @@ def main():
         print(texto)
         return
     doc = DOCUMENTO.read_text(encoding="utf-8")
+    depois = doc.split(FIM, 1)[1] if FIM in doc else ""    # outras contas, escritas à mão
     if INICIO in doc:
         doc = doc[:doc.index(INICIO)]
-    DOCUMENTO.write_text(f"{doc.rstrip()}\n\n{INICIO}\n{texto}{FIM}\n", encoding="utf-8")
+    DOCUMENTO.write_text(f"{doc.rstrip()}\n\n{INICIO}\n{texto}{FIM}{depois or chr(10)}", encoding="utf-8")
     print("BALANCEAMENTO.md: seção da XP do Bando refeita")
 
 

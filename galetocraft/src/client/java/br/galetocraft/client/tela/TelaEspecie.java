@@ -9,6 +9,7 @@ import br.galetocraft.dados.Atributo;
 import br.galetocraft.dados.Elemento;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.dados.Nomes;
+import br.galetocraft.lacos.Mato;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.texto.Textos.Lingua;
 import net.minecraft.client.gui.GuiGraphics;
@@ -34,9 +35,10 @@ public class TelaEspecie extends TelaBase {
 	private final Screen pai;
 	private final Especie esp;
 	private final Lingua lingua = Lingua.daTela();
-	/** Fita aberta na página da direita: 0 = Por nível, 1 = Com Mestre (lembrada enquanto o jogo está aberto). */
+	/** Fita aberta na página da direita: 0 = Por nível, 1 = Com Mestre, 2 = Redutos (lembrada enquanto o jogo está aberto). */
 	private static int listaLembrada = 0;
 	private int lista = listaLembrada;
+	private final PaginaRedutos redutos = new PaginaRedutos();
 	/** Primeira linha visível da lista de golpes (a lista de Mestre pode passar de uma página). */
 	private int rolagem;
 
@@ -62,7 +64,7 @@ public class TelaEspecie extends TelaBase {
 		this.esp = especie;
 	}
 
-	/** Para o teste automático: 0 = Por nível, 1 = Com Mestre. */
+	/** Para o teste automático: 0 = Por nível, 1 = Com Mestre, 2 = Redutos. */
 	public void abrirLista(int i) {
 		lista = i;
 		listaLembrada = i;
@@ -85,15 +87,21 @@ public class TelaEspecie extends TelaBase {
 		final List<FormattedCharSequence> dica = new ArrayList<>();
 
 		paginaEsquerda(g, lv.pe() + 8, lv.py() + 7, lv.meio() - lv.pe() - 16, lv.ph() - 22, mx, my, dica);
-		paginaDireita(g, lv.meio() + 8, lv.py() + 7, lv.pd() - lv.meio() - 16, lv.ph() - 22, mx, my, dica);
+		final boolean temRedutos = capturada && Mato.formaReduto(esp);
+		if (!temRedutos && lista == 2)
+			lista = 0;
+		if (lista == 2)
+			redutos.desenhar(g, font, esp, lv.meio() + 8, lv.py() + 7, lv.pd() - lv.meio() - 16, lv.ph() - 22, mx, my, tick, dica);
+		else
+			paginaDireita(g, lv.meio() + 8, lv.py() + 7, lv.pd() - lv.meio() - 16, lv.ph() - 22, mx, my, dica);
 		LivroAntigo.numeroPagina(g, font, (lv.pe() + lv.meio()) / 2, lv.py() + lv.ph() - 11, numero());
-		LivroAntigo.numeroPagina(g, font, (lv.meio() + lv.pd()) / 2, lv.py() + lv.ph() - 11, Textos.s("tela.golpes"));
+		LivroAntigo.numeroPagina(g, font, (lv.meio() + lv.pd()) / 2, lv.py() + lv.ph() - 11, Textos.s(lista == 2 ? "reduto.fita" : "tela.golpes"));
 
 		// fitas no topo: voltar e as duas listas de golpes
-		final String[] nomes = { Textos.s("tela.voltar"), Textos.s("especie.fita_nivel"), Textos.s("especie.fita_mestre") };
-		final int[] cores = { LivroAntigo.FITA_VERMELHA, LivroAntigo.FITA_VERDE, FITA_MESTRE };
+		final String[] nomes = { Textos.s("tela.voltar"), Textos.s("especie.fita_nivel"), Textos.s("especie.fita_mestre"), Textos.s("reduto.fita") };
+		final int[] cores = { LivroAntigo.FITA_VERMELHA, LivroAntigo.FITA_VERDE, FITA_MESTRE, 0xFF6A4526 };
 		int fx = lv.pd() - 6;
-		for (int i = nomes.length - 1; i >= 0; i--) {
+		for (int i = temRedutos ? 3 : 2; i >= 0; i--) {
 			final int fw = font.width(nomes[i]) + 12;
 			fx -= fw;
 			final boolean ativa = i > 0 && i - 1 == lista;
@@ -295,7 +303,20 @@ public class TelaEspecie extends TelaBase {
 	}
 
 	@Override
+	public void tick() {
+		if (lista == 2)
+			redutos.tick();
+	}
+
+	/** Para o teste automático: o meio do botão de desfazer do reduto i. */
+	public double[] testeReduto(int i) {
+		return redutos.testeBotao(i);
+	}
+
+	@Override
 	public boolean mouseClicked(MouseButtonEvent evento, boolean duplo) {
+		if (lista == 2 && redutos.clicar(evento.x(), evento.y()))
+			return true;
 		if (giro.clicar(evento.x(), evento.y()))
 			return true;
 		for (int i = areas.size() - 1; i >= 0; i--) {
@@ -315,6 +336,7 @@ public class TelaEspecie extends TelaBase {
 
 	@Override
 	public boolean mouseReleased(MouseButtonEvent evento) {
+		redutos.soltar();
 		return giro.soltar() || super.mouseReleased(evento);
 	}
 

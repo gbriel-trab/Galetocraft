@@ -73,13 +73,15 @@ public final class Individuo {
 			Codec.INT.listOf().optionalFieldOf("evs", List.of()).forGetter(ind -> List.of()),
 			Codec.STRING.listOf().optionalFieldOf("golpes", List.of()).forGetter(Individuo::golpesEscolhidos),
 			Codec.STRING.listOf().optionalFieldOf("mestre", List.of()).forGetter(Individuo::golpesDeMestre),
-			Codec.STRING.optionalFieldOf("compadre", "").forGetter(Individuo::golpeDeCompadre))
+			Codec.STRING.optionalFieldOf("compadre", "").forGetter(Individuo::golpeDeCompadre),
+			Codec.STRING.optionalFieldOf("compadre_de", "").forGetter(Individuo::quemEnsinou))
 			.apply(i, Individuo::deCodec));
 
 	private static Individuo deCodec(int nivel, long xp, String sexo, List<Integer> sangue, List<Integer> tempera,
-			List<Integer> ivsAntigos, List<Integer> evsAntigos, List<String> golpes, List<String> mestre, String compadre) {
+			List<Integer> ivsAntigos, List<Integer> evsAntigos, List<String> golpes, List<String> mestre, String compadre, String compadreDe) {
 		final Individuo ind = new Individuo();
 		ind.compadre = compadre;
+		ind.compadreDe = compadreDe;
 		ind.escolherGolpes(golpes);
 		mestre.forEach(ind::aprenderComMestre);
 		ind.nivel = Regras.limitarNivel(nivel);
@@ -110,6 +112,8 @@ public final class Individuo {
 	private final java.util.ArrayList<String> mestre = new java.util.ArrayList<>();
 	/** O golpe que um compadre ensinou (ideia 12); vazio = nenhum. Só cabe um. */
 	private String compadre = "";
+	/** Quem ensinou esse golpe, do jeito que {@code lacos.Compadres} escreve e lê (espécie, sexo e nome de guerra). */
+	private String compadreDe = "";
 
 	private Individuo() {}
 
@@ -124,6 +128,7 @@ public final class Individuo {
 		c.golpes.addAll(golpes);
 		c.mestre.addAll(mestre);
 		c.compadre = compadre;
+		c.compadreDe = compadreDe;
 		return c;
 	}
 
@@ -215,9 +220,15 @@ public final class Individuo {
 		return compadre;
 	}
 
-	/** Guarda o golpe do compadre, no lugar do que houvesse. */
-	public void aprenderComCompadre(String id) {
+	/** Quem ensinou o golpe de compadre, ou "" (para ler: {@code lacos.Compadres.quemEnsinou}). */
+	public String quemEnsinou() {
+		return compadreDe;
+	}
+
+	/** Guarda o golpe do compadre e quem ensinou, no lugar do que houvesse. */
+	public void aprenderComCompadre(String id, String quem) {
 		compadre = id == null ? "" : id;
+		compadreDe = quem == null ? "" : quem;
 	}
 
 	/** Quantos golpes o galeto leva para a Rinha, além da Concentração (fixa). */
@@ -258,6 +269,8 @@ public final class Individuo {
 			saida.putString("mestre", String.join(",", mestre));
 		if (!compadre.isEmpty())
 			saida.putString("compadre", compadre);
+		if (!compadreDe.isEmpty())
+			saida.putString("compadre_de", compadreDe);
 	}
 
 	/** Lê o indivíduo; devolve null se não houver dados salvos (galo de antes deste sistema). */
@@ -284,6 +297,7 @@ public final class Individuo {
 		if (!mestre.isEmpty())
 			List.of(mestre.split(",")).forEach(ind::aprenderComMestre);
 		ind.compadre = entrada.getStringOr("compadre", "");
+		ind.compadreDe = entrada.getStringOr("compadre_de", "");
 		return ind;
 	}
 }

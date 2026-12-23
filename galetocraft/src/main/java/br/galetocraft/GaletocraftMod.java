@@ -96,6 +96,10 @@ public class GaletocraftMod implements ModInitializer {
 		// ---- festa: estreia, bandinha e arquibancada ----
 
 		// ---- laços: compadres, de volta ao mato e troca ----
+		br.galetocraft.lacos.Compadres.registrar();
+		br.galetocraft.lacos.Mato.registrar();
+		br.galetocraft.lacos.Redutos.registrar();
+		br.galetocraft.lacos.Troca.registrar();
 
 		// depois de todos os blocos: a aba do modo criativo
 		ModBlocos.registrar();

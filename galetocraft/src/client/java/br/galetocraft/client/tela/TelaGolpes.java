@@ -13,6 +13,7 @@ import br.galetocraft.dados.Especie;
 import br.galetocraft.dados.Golpe;
 import br.galetocraft.dados.Nomes;
 import br.galetocraft.galo.Individuo;
+import br.galetocraft.lacos.Compadres;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.texto.Textos.Lingua;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -82,7 +83,7 @@ public class TelaGolpes extends TelaBase {
 	/** Os ids que o galeto leva hoje (escolhidos ou, sem escolha, os automáticos), sem a Concentração. */
 	private static List<String> levandoHoje(Especie esp, Individuo ind) {
 		final List<String> l = new ArrayList<>();
-		for (Golpe g : Aprendizado.get().equipados(esp.numero(), ind.nivel(), ind.golpesEscolhidos(), ind.golpesDeMestre()))
+		for (Golpe g : Aprendizado.get().equipados(esp.numero(), ind))
 			if (!"concentracao".equals(g.id()))
 				l.add(g.id());
 		return l;
@@ -154,7 +155,7 @@ public class TelaGolpes extends TelaBase {
 		if (pode)
 			areas.add(new Area(fxG, lv.y() + 2, fwG, 20, this::guardar));
 
-		final List<Aprendizado.Item> sabe = Aprendizado.paraLer(Aprendizado.get().sabe(esp.numero(), ind.nivel(), ind.golpesDeMestre()), lingua);
+		final List<Aprendizado.Item> sabe = Aprendizado.paraLer(Aprendizado.get().sabe(esp.numero(), ind), lingua);
 		paginaDireita(g, esp, ind, sabe, lv.meio() + 8, lv.py() + 7, lv.pd() - lv.meio() - 16, lv.ph() - 22, mx, my);
 		paginaEsquerda(g, esp, ind, sabe, lv.pe() + 8, lv.py() + 7, lv.meio() - lv.pe() - 16, lv.ph() - 22, mx, my);
 		LivroAntigo.numeroPagina(g, font, (lv.pe() + lv.meio()) / 2, lv.py() + lv.ph() - 11,
@@ -177,11 +178,12 @@ public class TelaGolpes extends TelaBase {
 		int vy = y + 12;
 		final int vh = 22;
 		// vaga 0: a Concentração, fixa
-		vaga(g, item(sabe, "concentracao"), x, vy, w, vh, mx, my, true, null);
+		vaga(g, item(sabe, "concentracao"), x, vy, w, vh, mx, my, true, null, false);
 		vy += vh + 2;
 		for (int k = 0; k < Individuo.VAGAS_GOLPES; k++) {
 			final String id = k < escolha.size() ? escolha.get(k) : null;
-			vaga(g, id == null ? null : item(sabe, id), x, vy, w, vh, mx, my, false, id);
+			final Aprendizado.Item leva = id == null ? null : item(sabe, id);
+			vaga(g, leva, x, vy, w, vh, mx, my, false, id, leva != null && deCompadre(ind, leva));
 			vy += vh + 2;
 		}
 
@@ -209,6 +211,13 @@ public class TelaGolpes extends TelaBase {
 		final String sub = fatos(Nomes.categoria(lingua, i.categoria()), poder(i.poder()), custo(i.energia(), Textos.s("tela.sem_custo")));
 		g.drawString(font, LivroAntigo.caber(font, sub, w), x, ly, TINTA_SUAVE, false);
 		ly += 11;
+		if (deCompadre(ind, i)) {
+			g.blitSprite(RenderPipelines.GUI_TEXTURED, MeusRedutos.sprite("compadre"), x, ly - 1, 9, 9);
+			final String quem = Compadres.quemEnsinou(lingua, ind), cabe = LivroAntigo.caber(font, quem, w - 12);
+			g.drawString(font, cabe, x + 12, ly, LivroAntigo.TINTA_VERDE, false);
+			nomeCortado |= !cabe.equals(quem);
+			ly += 11;
+		}
 		final List<FormattedCharSequence> linhas = font.split(Component.literal(i.descricao(lingua)), w);
 		final int cabem = (y + h - ly + 2) / 10;
 		for (FormattedCharSequence l : linhas.subList(0, Math.min(cabem, linhas.size()))) {
@@ -221,8 +230,15 @@ public class TelaGolpes extends TelaBase {
 			dica.addAll(font.split(Component.literal(i.nome(lingua)).withColor(i.elemento() == null || i.elemento() == Elemento.NEUTRO
 					? 0xFFF4E0 : i.elemento().cor), 200));
 			dica.addAll(font.split(Component.literal(i.descricao(lingua)), 200));
+			if (deCompadre(ind, i))
+				dica.addAll(Galinheiro.frase(font, 0xB8F0A0, Textos.t("compadres.quem_ensinou", Compadres.quemEnsinou(lingua, ind))));
 			g.setTooltipForNextFrame(font, dica, mx, my, Terreiro.DICA);
 		}
+	}
+
+	/** Este golpe veio de um compadre (ideia 12): ganha a espiguinha e o nome de quem ensinou. */
+	private static boolean deCompadre(Individuo ind, Aprendizado.Item i) {
+		return !ind.golpeDeCompadre().isEmpty() && ind.golpeDeCompadre().equals(i.id());
 	}
 
 	/** O nome do golpe até onde cabe; se ele está sob o mouse e foi cortado, a dica mostra o golpe inteiro. */
@@ -233,7 +249,8 @@ public class TelaGolpes extends TelaBase {
 	}
 
 	/** Uma vaga: quadro a tinta com o ícone do elemento, nome, categoria e custo. Vazia, mostra "— vaga livre —". */
-	private void vaga(GuiGraphics g, Aprendizado.Item i, int x, int y, int w, int h, int mx, int my, boolean fixa, String id) {
+	private void vaga(GuiGraphics g, Aprendizado.Item i, int x, int y, int w, int h, int mx, int my, boolean fixa, String id,
+			boolean compadre) {
 		final boolean s = mx >= x && mx < x + w && my >= y && my < y + h;
 		if (i == null) {
 			g.fill(x, y, x + w, y + h, 0x10A0783C);
@@ -260,6 +277,8 @@ public class TelaGolpes extends TelaBase {
 		g.drawString(font, custo, x + w - 4 - cw, y + 3, TINTA_SUAVE, false);
 		final String sub = fixa ? Textos.s("vagas.fixa") : s ? Textos.s("vagas.tirar") : fatos(Nomes.categoria(lingua, i.categoria()), poder(i.poder()));
 		g.drawString(font, LivroAntigo.caber(font, sub, w - 12), x + 6, y + 12, fixa ? SEPIA : s ? VERMELHA : SEPIA, false);
+		if (compadre)
+			g.blitSprite(RenderPipelines.GUI_TEXTURED, MeusRedutos.sprite("compadre"), x + w - 13, y + 12, 9, 9);
 		if (!fixa && id != null)
 			areas.add(new Area(x, y, w, h, () -> alternar(id)));
 	}
@@ -284,7 +303,10 @@ public class TelaGolpes extends TelaBase {
 					g.fill(x - 2, ly - 1, x + w + 2, ly + LINHA - 1, 0x30A0783C);
 				}
 				final int c = LivroAntigo.tinta(i.elemento());
-				g.drawString(font, i.porMestre() ? Textos.s("vagas.de_mestre") : Textos.s("tela.nivel", i.nivel()), x, ly + 1, i.porMestre() ? LivroAntigo.TINTA_AZUL : SEPIA, false);
+				if (deCompadre(ind, i))
+					g.blitSprite(RenderPipelines.GUI_TEXTURED, MeusRedutos.sprite("compadre"), x + 8, ly, 9, 9);
+				else
+					g.drawString(font, i.porMestre() ? Textos.s("vagas.de_mestre") : Textos.s("tela.nivel", i.nivel()), x, ly + 1, i.porMestre() ? LivroAntigo.TINTA_AZUL : SEPIA, false);
 				int nx = x + 32;
 				final String sp = LivroAntigo.spriteElemento(i.elemento());
 				if (sp != null)

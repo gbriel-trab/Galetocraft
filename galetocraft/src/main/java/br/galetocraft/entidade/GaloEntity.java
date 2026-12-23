@@ -309,7 +309,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	/** Cópias não somem por estarem longe do jogador: quem as criou é que as apaga. */
 	@Override
 	public boolean requiresCustomPersistence() {
-		return papel().copia() || super.requiresCustomPersistence();
+		return papel().copia() || papel() == Papel.REDUTO || super.requiresCustomPersistence();
 	}
 
 	/**
@@ -324,6 +324,18 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		setTarget(null);
 		getNavigation().stop();
 		this.emboraEm = this.tickCount + TICKS_DESPEDIDA;
+	}
+
+	/** Servidor: quem o soltou, enquanto ele se despede sem pressa (null = não é o caso). */
+	Player soltoPor;
+
+	/** De volta ao mato: canta para quem o soltou, anda para longe, para, olha para trás e some ({@link AdeusGoal}). */
+	public void despedirDe(Player dono) {
+		irEmbora();
+		setInvulnerable(true);
+		setShiftKeyDown(true); // vai de mansinho: quem olha vê ele andar, não correr
+		this.soltoPor = dono;
+		this.emboraEm = this.tickCount + AdeusGoal.LIMITE + 40;
 	}
 
 	/** Servidor: acabou de chegar de visita e ainda não sossegou (null = não é o caso). */
@@ -406,6 +418,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	protected void registerGoals() {
 		this.goalSelector.addGoal(0, new FloatGoal(this));
 		this.goalSelector.addGoal(0, new IrEmboraGoal(this));
+		this.goalSelector.addGoal(0, new AdeusGoal(this));
 		this.goalSelector.addGoal(0, new br.galetocraft.rival.CristaBaixaGoal(this));
 		this.goalSelector.addGoal(0, new br.galetocraft.casa.PoleiroGoal(this));
 		this.goalSelector.addGoal(1, new MeleeAttackGoal(this, MOD_PERSEGUIR, false));
@@ -765,6 +778,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 			}
 		}
 		br.galetocraft.rival.Rivais.tick(this, mundo);
+		br.galetocraft.lacos.Redutos.tick(this, mundo);
 		if (this.curaEm > 0 && this.tickCount >= this.curaEm) {
 			this.curaEm = 0;
 			heal(getMaxHealth() * 0.2f);
@@ -918,7 +932,8 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		this.proximaMania = -1;
 		this.paradoDesde = -1;
 		final double velocidade = passada * 5.0;
-		final boolean corre = isAggressive() || papel() == Papel.DESPEDIDA;
+		// quem foi solto pelo dono vai embora andando; quem perdeu a Rinha, correndo
+		final boolean corre = isAggressive() || papel() == Papel.DESPEDIDA && !isShiftKeyDown();
 		final double natural = corre ? ficha.correr() : ficha.andar();
 		if (natural > 0)
 			teste.setControllerSpeed((float) Math.clamp(velocidade / natural, 0.5, corre ? CORRER_MAX : ANDAR_MAX));
@@ -1002,7 +1017,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 
 		@Override
 		public boolean canUse() {
-			return this.galo.papel() == Papel.DESPEDIDA;
+			return this.galo.papel() == Papel.DESPEDIDA && this.galo.soltoPor == null;
 		}
 
 		@Override

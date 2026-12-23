@@ -51,7 +51,7 @@ public final class EquiparGolpes {
 		final List<String> ok = new ArrayList<>();
 		if (esp == null)
 			return ok;
-		final List<Aprendizado.Item> sabe = Aprendizado.get().sabe(esp.numero(), ind.nivel(), ind.golpesDeMestre());
+		final List<Aprendizado.Item> sabe = Aprendizado.get().sabe(esp.numero(), ind);
 		for (String id : pedidos)
 			if (!"concentracao".equals(id) && !ok.contains(id) && ok.size() < Individuo.VAGAS_GOLPES
 					&& sabe.stream().anyMatch(i -> i.id().equals(id)))

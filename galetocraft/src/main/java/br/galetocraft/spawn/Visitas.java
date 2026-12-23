@@ -18,6 +18,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -374,6 +375,42 @@ public final class Visitas {
 				return i;
 		}
 		return -1;
+	}
+
+	/**
+	 * Traz para perto do jogador um galeto desta espécie, que mora por ali (os redutos). Vale também no Nether e, para quem é
+	 * de caverna, no fundo dela. Ele não é visita: não ocupa o teto nem dá lugar a ninguém.
+	 *
+	 * @param centro o meio da redondeza em que ele pode aparecer, e {@code raio} o tamanho dela
+	 * @return null se não é a hora dele ou se não achou lugar desta vez
+	 */
+	public static GaloEntity trazerMorador(ServerPlayer p, String especie, BlockPos centro, double raio) {
+		final ServerLevel mundo = (ServerLevel) p.level();
+		final HabitatGaletos.Habitat h = HabitatGaletos.habitats().get(especie);
+		if (h == null || !recebe(p) || !HabitatGaletos.horarioCerto(h.horario(), mundo)
+				|| !(BuiltInRegistries.ENTITY_TYPE.getValue(GaletocraftMod.id(especie)).create(mundo, EntitySpawnReason.EVENT) instanceof GaloEntity g))
+			return null;
+		final boolean teto = mundo.dimensionType().hasCeiling(), subsolo = !teto && Lugares.noSubsolo(p);
+		if (subsolo && !h.caverna())
+			return null;
+		final Terreno terreno = teto ? Terreno.NIVEL : subsolo ? Terreno.CAVERNA : Terreno.SUPERFICIE;
+		for (int i = 0; i < Lugares.TENTATIVAS; i++) {
+			final BlockPos pos = Lugares.ponto(p, terreno, subsolo || teto ? 8 : 14, 32, null);
+			if (pos == null || pos.distToCenterSqr(centro.getX(), pos.getY(), centro.getZ()) > raio * raio || i < Lugares.ESCONDIDAS && Lugares.visto(mundo, pos)
+					|| Lugares.naAguaRasa(mundo, pos) && !h.agua() || !Lugares.cabe(mundo, g.getType(), pos, terreno))
+				continue;
+			final double x = pos.getX() + 0.5, z = pos.getZ() + 0.5;
+			g.snapTo(x, pos.getY(), z, (float) (Mth.atan2(p.getZ() - z, p.getX() - x) * Mth.RAD_TO_DEG) - 90, 0);
+			g.setYHeadRot(g.getYRot());
+			g.setYBodyRot(g.getYRot());
+			g.finalizeSpawn(mundo, mundo.getCurrentDifficultyAt(pos), EntitySpawnReason.EVENT, null);
+			g.definirPapel(Papel.REDUTO);
+			if (!mundo.addFreshEntity(g))
+				return null;
+			g.chegar(caminho(mundo, p, g, true), true);
+			return g;
+		}
+		return null;
 	}
 
 	private static GaloEntity por(ServerLevel mundo, ServerPlayer p, Escolhido e, BlockPos pos, boolean cantando, boolean visto) {

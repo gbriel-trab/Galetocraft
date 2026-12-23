@@ -214,12 +214,17 @@ public abstract class TelaBase extends Screen {
 		return true;
 	}
 
+	/** A textura quadrada da {@link #figura}, para quem desenha fora das telas. */
+	public static Identifier figuraId(String especie) {
+		return temIcone(especie) ? iconeId(especie) : GaletocraftMod.id("textures/gui/retrato/" + especie + ".png");
+	}
+
 	/**
 	 * A figura do galeto, que toda espécie tem: a arte oficial ou, enquanto ela não chega, o retrato tirado do modelo
 	 * (ferramentas/gerar_retratos.py). {@code cor} tinge e apaga: 0xFFFFFFFF = como ela é.
 	 */
 	static void figura(GuiGraphics g, String especie, int x, int y, int lado, int cor) {
-		g.blit(RenderPipelines.GUI_TEXTURED, temIcone(especie) ? iconeId(especie) : GaletocraftMod.id("textures/gui/retrato/" + especie + ".png"),
+		g.blit(RenderPipelines.GUI_TEXTURED, figuraId(especie),
 				x, y, 0, 0, lado, lado, ICONE_TEXTURA, ICONE_TEXTURA, ICONE_TEXTURA, ICONE_TEXTURA, cor);
 	}
 }

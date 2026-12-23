@@ -98,6 +98,11 @@ public final class Pistas {
 		return m.exigeElementos() > 0 ? t.append(" ").append(Textos.t("pista.elementos", m.exigeElementos())) : t;
 	}
 
+	/** Onde a espécie mora, com a preposição: "na savana e nas terras áridas". */
+	public static Component onde(String especie) {
+		return MORADAS.containsKey(especie) ? lugares(MORADAS.get(especie).biomas()) : Component.empty();
+	}
+
 	/** Os lugares em fila: "no brejo, no manguezal e na beira do rio". Se todos são do Nether, avisa. */
 	private static Component lugares(List<String> biomas) {
 		MutableComponent fila = lugar(biomas.get(0));

@@ -54,11 +54,12 @@ class EquipeTreinadorTest {
 	void memoriaEGolpeDeCompadreVaoEVoltamDoArquivo() {
 		final EquipeTreinador antes = equipe(2);
 		final UUID id = antes.equipe().get(1).id();
-		antes.equipe().get(1).individuo().aprenderComCompadre("sopro_teste");
+		antes.equipe().get(1).individuo().aprenderComCompadre("sopro_teste", "vagalo|m|");
 		final EquipeTreinador mudada = antes.mudar(id, g -> g.comMemoria(new Memoria("#teimoso", true, true, false, "minecraft:savanna", 12, 3, 2, "Zeca")));
 		final EquipeTreinador lida = EquipeTreinador.CODEC.parse(JsonOps.INSTANCE, gravar(mudada)).getOrThrow();
 		assertEquals(new Memoria("#teimoso", true, true, false, "minecraft:savanna", 12, 3, 2, "Zeca"), lida.achar(id).memoria());
 		assertEquals("sopro_teste", lida.achar(id).individuo().golpeDeCompadre());
+		assertEquals("vagalo|m|", lida.achar(id).individuo().quemEnsinou());
 		assertEquals(Memoria.NOVA, lida.equipe().get(0).memoria());
 	}
 
@@ -90,7 +91,7 @@ class EquipeTreinadorTest {
 	void copiaDoIndividuoEIndependente() {
 		final Individuo a = Individuo.novo(DadosGaletocraft.get().especie("pirococo"), RND, 20);
 		a.escolherGolpes(List.of("x", "y"));
-		a.aprenderComCompadre("z");
+		a.aprenderComCompadre("z", "");
 		final Individuo b = a.copia();
 		assertNotSame(a, b);
 		assertEquals(a.golpesEscolhidos(), b.golpesEscolhidos());

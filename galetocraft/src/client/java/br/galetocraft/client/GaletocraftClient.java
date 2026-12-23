@@ -143,6 +143,7 @@ public class GaletocraftClient implements ClientModInitializer {
 		// ---- festa: estreia, bandinha e arquibancada ----
 
 		// ---- laços: compadres, de volta ao mato e troca ----
+		br.galetocraft.client.lacos.LacosCliente.registrar();
 
 		// o tamanho no jogo é a altura da caixa da espécie (ModEntidades): o GaloRenderer mede o modelo e escala
 		for (EntityType<GaloEntity> tipo : ModEntidades.GALOS) {

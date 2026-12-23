@@ -113,12 +113,13 @@ public class TelaGaleto extends TelaBase {
 		final boolean sobreGolpes = mx >= gx && mx < gx + gw && my >= lv.y() + 2 && my < lv.y() + 22;
 		LivroAntigo.fita(g, font, gx, lv.y() + 2, gw, sobreGolpes ? 17 : 15, LivroAntigo.FITA_VERDE, txtGolpes, sobreGolpes);
 		fitaGolpes = new int[] { gx, lv.y() + 2, gw, 20 };
+		final List<FormattedCharSequence> dica = new ArrayList<>();
+		fitasDosLacos(g, gx - 4, lv.y() + 2, mx, my, dica);
 
 		if (esp == null) {
 			g.drawString(font, "Espécie desconhecida: " + galeto.especie(), lv.pe() + 8, lv.py() + 8, TINTA, false);
 			return;
 		}
-		final List<FormattedCharSequence> dica = new ArrayList<>();
 		paginaEsquerda(g, esp, ind, galeto.memoria(), lv.pe() + 8, lv.py() + 7, lv.meio() - lv.pe() - 16, lv.ph() - 22, mx, my, dica);
 		paginaDireita(g, d, esp, ind, lv.meio() + 8, lv.py() + 7, lv.pd() - lv.meio() - 16, lv.ph() - 22, mx, my, dica);
 		final String pag = String.format("%03d", esp.numero());
@@ -126,6 +127,39 @@ public class TelaGaleto extends TelaBase {
 		LivroAntigo.numeroPagina(g, font, (lv.meio() + lv.pd()) / 2, lv.py() + lv.ph() - 11, esp.nome());
 		if (!dica.isEmpty())
 			g.setTooltipForNextFrame(font, dica, mx, my, Terreiro.DICA);
+	}
+
+	/** As fitas "Compadre" e "Soltar", da direita para a esquerda a partir de {@code fim}. */
+	private void fitasDosLacos(GuiGraphics g, int fim, int y, int mx, int my, List<FormattedCharSequence> dica) {
+		fitasLacos.clear();
+		final EquipeTreinador eq = minecraft == null || minecraft.player == null ? EquipeTreinador.VAZIA
+				: minecraft.player.getAttachedOrElse(EquipeTreinador.TIPO, EquipeTreinador.VAZIA);
+		if (eq.achar(galeto.id()) == null)
+			return;
+		final boolean noBando = eq.equipe().stream().anyMatch(q -> q.id().equals(galeto.id()));
+		int x = fim;
+		for (String nome : new String[] { "compadres", "mato" }) {
+			final String txt = Textos.s(nome + ".fita");
+			final boolean pode = noBando || nome.equals("mato");
+			final int w = font.width(txt) + 12;
+			x -= w;
+			final boolean sobre = Galinheiro.sobre(mx, my, x, y, w, 20);
+			LivroAntigo.fita(g, font, x, y, w, sobre && pode ? 17 : pode ? 15 : 12, !pode ? 0xFF6A5A44 : nome.equals("mato") ? 0xFF6A4526 : LivroAntigo.FITA_DOURADA, txt,
+					sobre && pode);
+			if (sobre)
+				dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t(nome + ".fita." + (pode ? "dica" : "fora"))));
+			if (pode)
+				fitasLacos.put(nome, new int[] { x, y, w, 20 });
+			x -= 4;
+		}
+	}
+
+	private final java.util.Map<String, int[]> fitasLacos = new java.util.HashMap<>();
+
+	/** Para o teste automático: o meio da fita ("compadres" ou "mato"), ou null se ela não está acesa. */
+	public double[] testeFita(String nome) {
+		final int[] r = fitasLacos.get(nome);
+		return r == null ? null : new double[] { r[0] + r[2] / 2.0, r[1] + 7 };
 	}
 
 	// ---------------------------------------------------------------- página da esquerda: a prancha
@@ -294,8 +328,7 @@ public class TelaGaleto extends TelaBase {
 		g.drawString(font, trocar, tx, ly, sobreTrocar ? VERMELHA : LivroAntigo.TINTA_VERDE, false);
 		fitaTrocar = new int[] { tx - 2, ly - 1, tw + 2, 10 };
 		ly += 10;
-		final List<Golpe> daGrade = br.galetocraft.dados.Aprendizado.get().equipados(esp.numero(), ind.nivel(), ind.golpesEscolhidos(),
-				ind.golpesDeMestre());
+		final List<Golpe> daGrade = br.galetocraft.dados.Aprendizado.get().equipados(esp.numero(), ind);
 		final List<Golpe> golpes = !daGrade.isEmpty() ? daGrade : d.golpes(esp.numero()).stream().filter(Golpe::original).toList();
 		final int qw = w, qh = 12;
 		for (int i = 0; i < golpes.size(); i++) {
@@ -311,6 +344,9 @@ public class TelaGaleto extends TelaBase {
 			g.drawString(font, gp.nome(), qx + 6, qy + 2, c, false);
 			final String custo = gp.energia() == null || gp.energia() == 0 ? "—" : gp.energia() + " " + Nomes.SIGLA_FOLEGO;
 			g.drawString(font, custo, qx + qw - 4 - font.width(custo), qy + 2, TINTA_SUAVE, false);
+			final boolean deCompadre = gp.id().equals(ind.golpeDeCompadre());
+			if (deCompadre)
+				g.blitSprite(RenderPipelines.GUI_TEXTURED, MeusRedutos.sprite("compadre"), qx + 8 + font.width(gp.nome()), qy + 1, 9, 9);
 			if (sobre) {
 				dica.addAll(font.split(Component.literal(gp.nome()).withColor(gp.elemento() == null || gp.elemento() == Elemento.NEUTRO
 						? 0xFFF4E0 : gp.elemento().cor), 200));
@@ -319,6 +355,8 @@ public class TelaGaleto extends TelaBase {
 				dica.addAll(font.split(Component.literal(sub).withColor(0xDCC3A0), 200));
 				if (gp.descricao() != null)
 					dica.addAll(font.split(Component.literal(Nomes.texto(gp.descricao())), 200));
+				if (deCompadre)
+					dica.addAll(Galinheiro.frase(font, 0xB8F0A0, Textos.t("compadres.quem_ensinou", br.galetocraft.lacos.Compadres.quemEnsinou(Textos.Lingua.daTela(), ind))));
 			}
 		}
 	}
@@ -340,6 +378,10 @@ public class TelaGaleto extends TelaBase {
 		}
 		if (giro.clicar(evento.x(), evento.y()))
 			return true;
+		if (dentro(fitasLacos.get("compadres"), evento) || dentro(fitasLacos.get("mato"), evento)) {
+			minecraft.setScreen(dentro(fitasLacos.get("mato"), evento) ? new TelaSoltar(this, atual()) : new TelaCompadres(this, galeto.id()));
+			return true;
+		}
 		if (dentro(fitaGolpes, evento) || dentro(fitaTrocar, evento)) {
 			if (minecraft != null)
 				minecraft.setScreen(new TelaGolpes(this, atual()));

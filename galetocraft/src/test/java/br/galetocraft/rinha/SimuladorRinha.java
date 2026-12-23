@@ -31,6 +31,8 @@ import net.minecraft.util.RandomSource;
  * <li>{@code mestre [n]}: um bando sorteado contra o trio de cada Mestre, com e sem a troca por desvantagem;</li>
  * <li>{@code golpes [n]}: quanto muda a chance de vitória se a primeira ação for o golpe (1 contra 1);</li>
  * <li>{@code bando [n]}: o mesmo em 3 contra 3 (trocas, armadilhas e curas da reserva);</li>
+ * <li>{@code compadres [n]}: quanto o golpe que um compadre ensina muda a chance de vitória de cada espécie, ao lado do que
+ *     ela já consegue sozinha com um Mestre;</li>
  * <li>{@code facanhas [n]}: de quantas em quantas vitórias sai cada façanha que vale nome de guerra.</li>
  * </ul>
  */
@@ -371,6 +373,74 @@ final class SimuladorRinha {
 		return 100.0 * ganhou / total;
 	}
 
+	// ------------------------------------------------------------------ compadres de espiga
+
+	/** Um golpe a mais no kit: quanto ele rende e de onde veio. */
+	private record Ganho(Aprendizado.Item golpe, boolean deCompadre, double taxa) {}
+
+	/**
+	 * Para cada espécie, põe no kit cada golpe que um compadre pode ensinar e cada golpe que ela já aprende sozinha, no lugar
+	 * do que menos faz falta. Peneira todos com poucas lutas e mede de novo, com n por adversário, os que mais mudaram.
+	 */
+	static void medirCompadres(int n) {
+		final List<Especie> es = especies();
+		final int classe = Integer.getInteger("classe", 2); // força máxima do golpe de compadre (Aprendizado.complexidade)
+		System.out.println("espécie        | sem nada | melhor de Mestre | melhor de compadre (golpe, poder, vitórias)");
+		es.parallelStream().map(e -> {
+			final Aprendizado ap = Aprendizado.get();
+			final List<String> sozinha = new ArrayList<>(ap.sabe(e.numero(), NIVEL, List.of()).stream().map(Aprendizado.Item::id).toList());
+			final List<Ganho> peneira = new ArrayList<>();
+			for (Aprendizado.Item i : ap.todos(br.galetocraft.texto.Textos.Lingua.PT)) {
+				final Aprendizado.Item item = ap.item(i.id());
+				final boolean deMestre = ap.porMestre(e.numero()).stream().anyMatch(m -> m.id().equals(i.id()));
+				if (sozinha.contains(i.id()) || !deMestre && (item == null || item.exclusivo() || Aprendizado.complexidade(item) > classe))
+					continue;
+				peneira.add(new Ganho(item, !deMestre, comGolpe(e, item, es, Math.max(4, n / 8), 5)));
+			}
+			final double base = comGolpe(e, null, es, n, 9);
+			final List<List<Ganho>> finais = new ArrayList<>();
+			for (boolean compadre : new boolean[] { false, true })
+				finais.add(peneira.stream().filter(g -> g.deCompadre() == compadre).sorted(Comparator.comparingDouble(Ganho::taxa).reversed()).limit(8)
+						.map(g -> new Ganho(g.golpe(), compadre, comGolpe(e, g.golpe(), es, n, 9))).sorted(Comparator.comparingDouble(Ganho::taxa).reversed()).toList());
+			final StringBuilder sb = new StringBuilder(String.format(Locale.ROOT, "%-14s | %5.1f", e.nome(), base));
+			for (List<Ganho> l : finais) {
+				sb.append(" | ");
+				for (Ganho g : l.subList(0, Math.min(l == finais.get(0) ? 2 : 5, l.size())))
+					sb.append(String.format(Locale.ROOT, "%s %s%s %+.1f; ", g.golpe().nome(), g.golpe().elemento() == null ? "-" : g.golpe().elemento().nome,
+								g.golpe().poder() == null ? "" : " " + g.golpe().poder(), g.taxa() - base));
+			}
+			return sb.toString();
+		}).toList().forEach(System.out::println);
+	}
+
+	/** Vitórias da espécie contra todas com este golpe no kit (null = o kit de sempre). */
+	private static double comGolpe(Especie e, Aprendizado.Item golpe, List<Especie> es, int n, long semente) {
+		final List<Golpe> kit = new ArrayList<>(kit(e, NIVEL).stream().filter(g -> !Combatente.concentracao(g)).toList());
+		final boolean ataque = golpe != null && golpe.poder() != null && golpe.poder() > 0;
+		if (golpe != null && kit.size() >= Individuo.VAGAS_GOLPES) {
+			// sai o suporte, se entra suporte; senão, o ataque mais fraco
+			final Golpe sai = kit.stream().min(Comparator.comparingDouble(g -> !Rinha.ofensivo(g) ? ataque ? 1000 : 0
+					: g.poder() * (e.elementos().contains(g.elemento()) ? 1.2 : 1))).orElseThrow();
+			kit.remove(sai);
+		}
+		final List<String> ids = new ArrayList<>(kit.stream().map(Golpe::id).toList());
+		if (golpe != null)
+			ids.add(golpe.id());
+		int ganhou = 0;
+		final RandomSource rnd = RandomSource.create(semente * e.numero());
+		for (Especie o : es)
+			for (int k = 0; k < n; k++) {
+				final Individuo ind = Individuo.novo(e, rnd, NIVEL);
+				if (golpe != null)
+					ind.aprenderComCompadre(golpe.id(), "");
+				ind.escolherGolpes(ids);
+				final Combatente meu = new Combatente(e, ind, null, null);
+				final Golpe abre = golpe == null || ataque ? null : meu.golpes.stream().filter(g -> g.id().equals(golpe.id())).findFirst().orElse(null);
+				ganhou += lutar(new Rinha(List.of(meu), List.of(galeto(o, NIVEL, rnd, null)), rnd, 0, false), abre, new int[1], true) ? 1 : 0;
+			}
+		return 100.0 * ganhou / (n * es.size());
+	}
+
 	/** Liga os registros do Minecraft (partículas, sons): o motor cita alguns ao narrar, mesmo sem mundo. */
 	static void ligarRegistros() {
 		net.minecraft.SharedConstants.tryDetectVersion();
@@ -387,6 +457,7 @@ final class SimuladorRinha {
 			case "golpes" -> medirGolpes(n, false);
 			case "bando" -> medirGolpes(n, true);
 			case "facanhas" -> medirFacanhas(n);
+			case "compadres" -> medirCompadres(n);
 			default -> throw new IllegalArgumentException(a[0]);
 		}
 	}
