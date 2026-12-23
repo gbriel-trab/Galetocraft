@@ -240,7 +240,7 @@ final class PoleiroVida {
 			if (m.corpo != null)
 				mover(mundo, m, agora);
 		if (agora % 10 == 0)
-			separar();
+			separar(mundo);
 	}
 
 	private BlockState estado() {
@@ -746,7 +746,7 @@ final class PoleiroVida {
 	}
 
 	/** Eles não se empurram: quem ficou dentro do outro dá um passinho para o lado (quem está numa {@link Folia} não sai do lugar dela). */
-	private void separar() {
+	private void separar(ServerLevel mundo) {
 		final List<Morador> l = moradores.values().stream().filter(m -> m.corpo != null && (m.passo == Passo.SOLTO || m.passo == Passo.ASSISTINDO || m.passo == Passo.EMPRESTADO)).toList();
 		for (int i = 0; i < l.size(); i++)
 			for (int j = i + 1; j < l.size(); j++) {
@@ -754,12 +754,18 @@ final class PoleiroVida {
 				final Vec3 d = a.position().subtract(b.position()).multiply(1, 0, 1);
 				if (Math.abs(a.getY() - b.getY()) > 1.5 || d.length() > (a.getBbWidth() + b.getBbWidth()) * 0.6)
 					continue;
-				final Vec3 passo = (d.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : d.normalize()).scale(0.12);
+				final Vec3 rumo = d.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : d.normalize();
 				if (l.get(i).passo != Passo.EMPRESTADO)
-					a.push(passo.x, 0, passo.z);
+					passinho(mundo, a, rumo);
 				if (l.get(j).passo != Passo.EMPRESTADO)
-					b.push(-passo.x, 0, -passo.z);
+					passinho(mundo, b, rumo.scale(-1));
 			}
+	}
+
+	/** Um passinho neste rumo, se à frente dele há chão seco: ninguém é empurrado para dentro do poço ou da poça. */
+	private static void passinho(ServerLevel mundo, GaloEntity c, Vec3 rumo) {
+		if (chao(mundo, c.position().add(rumo.scale(c.getBbWidth() / 2 + 0.3)), 0.1, 0.1) != null)
+			c.push(rumo.x * 0.12, 0, rumo.z * 0.12);
 	}
 
 	// ---------------------------------------------------------------- a Rinha por perto

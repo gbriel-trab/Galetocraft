@@ -36,6 +36,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -53,6 +54,7 @@ import net.minecraft.world.level.block.Portal;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import software.bernie.geckolib.animatable.GeoEntity;
@@ -838,6 +840,23 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	@Override
 	public int getMaxFallDistance() {
 		return morador() ? 1 : super.getMaxFallDistance();
+	}
+
+	/**
+	 * Na beira de um buraco mais fundo que um degrau o morador anda rente a ela, como quem se agacha: quem é largo cortava a quina
+	 * do poço e caía dentro.
+	 */
+	@Override
+	protected Vec3 maybeBackOffFromEdge(Vec3 passo, MoverType quem) {
+		if (!morador() || quem != MoverType.SELF || !onGround() || passo.y > 0 || passo.x == 0 && passo.z == 0 || !cairia(passo.x, passo.z))
+			return super.maybeBackOffFromEdge(passo, quem);
+		return !cairia(passo.x, 0) ? new Vec3(passo.x, passo.y, 0) : !cairia(0, passo.z) ? new Vec3(0, passo.y, passo.z) : new Vec3(0, passo.y, 0);
+	}
+
+	/** Um passo assim o deixaria sem chão nenhum até um degrau abaixo dos pés? */
+	private boolean cairia(double x, double z) {
+		final AABB c = getBoundingBox();
+		return level().noCollision(this, new AABB(c.minX + 1e-7 + x, c.minY - 1.1, c.minZ + 1e-7 + z, c.maxX - 1e-7 + x, c.minY, c.maxZ - 1e-7 + z));
 	}
 
 	/** Barco e carrinho só levam galeto do mato: as cópias ficam, e o morador também não passa por portal nem aceita laço. */
