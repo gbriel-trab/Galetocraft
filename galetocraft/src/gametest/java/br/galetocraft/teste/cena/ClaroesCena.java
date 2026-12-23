@@ -23,7 +23,6 @@ import br.galetocraft.dados.Especie;
 import br.galetocraft.galo.Individuo;
 import br.galetocraft.rinha.AcessoRinha;
 import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
 import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
 
 /**
@@ -124,7 +123,10 @@ public final class ClaroesCena implements CenaNoJogo {
 
 	private record Luta(String especie, List<String> golpes) {}
 
-	/** Os golpes que mais brilham. Com GALETO_CLAROES=1/4, a primeira de quatro partes de todos os golpes do mod, cada um uma vez. */
+	/**
+	 * Os golpes que mais brilham. Com GALETO_CLAROES=1/4, a primeira de quatro partes de todos os golpes do mod, cada um uma vez;
+	 * com GALETO_CLAROES=G117,G111, só estes.
+	 */
 	private static List<Luta> lutas() {
 		final String parte = System.getenv("GALETO_CLAROES");
 		if (parte == null)
@@ -132,14 +134,17 @@ public final class ClaroesCena implements CenaNoJogo {
 					new Luta("quartzalo", List.of("O01304", "G066", "G078", "G103")),
 					new Luta("renacoco", List.of("gc019a002", "gc019a001", "gc019a008", "gc019a024")),
 					new Luta("vagalo", List.of("rele_luminoso", "choque_estatico", "G083", "G077")));
-		final Set<String> vistos = new HashSet<>();
+		final boolean lista = !parte.contains("/");
+		final Set<String> so = Set.of(parte.split(",")), vistos = new HashSet<>();
 		final List<Luta> todas = new ArrayList<>();
 		for (Especie e : DadosGaletocraft.get().especies()) {
 			final List<String> seus = Stream.concat(Aprendizado.get().porNivel(e.numero()).stream(), Aprendizado.get().porMestre(e.numero()).stream())
-					.map(Aprendizado.Item::id).filter(vistos::add).toList();
+					.map(Aprendizado.Item::id).filter(g -> !lista || so.contains(g)).filter(vistos::add).toList();
 			for (int i = 0; i < seus.size(); i += 4)
 				todas.add(new Luta(e.id(), seus.subList(i, Math.min(i + 4, seus.size()))));
 		}
+		if (lista)
+			return todas;
 		final int qual = Integer.parseInt(parte.split("/")[0]), de = Integer.parseInt(parte.split("/")[1]);
 		return IntStream.range(0, todas.size()).filter(i -> i % de == qual - 1).mapToObj(todas::get).toList();
 	}
@@ -150,7 +155,9 @@ public final class ClaroesCena implements CenaNoJogo {
 			final Individuo ind = Individuo.novo(DadosGaletocraft.get().especie(especie), p.getRandom(), 100);
 			golpes.forEach(ind::aprenderComMestre); // alguns só o Mestre ensina
 			ind.escolherGolpes(golpes);
-			EquipeTreinador.gravar(p, new EquipeTreinador(List.of(new EquipeTreinador.Guardado(UUID.randomUUID(), especie, ind)), List.of(), true, true));
+			// dois na reserva: há golpe que troca de galeto, que cura um ferido e que levanta um caído
+			EquipeTreinador.gravar(p, new EquipeTreinador(List.of(new EquipeTreinador.Guardado(UUID.randomUUID(), especie, ind), Palco.galeto("taturico:100", p.getRandom()),
+					Palco.galeto("axococo:100", p.getRandom())), List.of(), true, true));
 		});
 		palco.esperar(5);
 		if (!LutaDeTeste.contraIndomado(palco, "taturico:100")) {
@@ -161,33 +168,30 @@ public final class ClaroesCena implements CenaNoJogo {
 		final List<String> faltam = new ArrayList<>(golpes);
 		for (int rodada = 0; rodada < 14 && !faltam.isEmpty() && LutaDeTeste.suaVez(palco); rodada++) {
 			palco.fazerNoServidor(AcessoRinha::descansarTodos);
-			final JsonArray gs = palco.noCliente(mc -> ((TelaRinha) mc.screen).estado().deepCopy()).getAsJsonArray("golpes");
-			int qual = -1;
-			String nome = "Concentração";
-			for (int i = 0; i < gs.size(); i++) {
-				final JsonObject g = gs.get(i).getAsJsonObject();
-				for (String f : faltam)
-					if (g.get("pode").getAsBoolean() && g.get("id").getAsString().equals(f)) {
-						qual = i;
-						nome = f;
-					}
+			if (palco.noServidor(AcessoRinha::ativo) != 0) { // o golpe de antes trocou de galeto: ele volta para os que faltam
+				palco.fazerNoCliente(mc -> ((TelaRinha) mc.screen).enviar("troca", 0));
+				palco.esperar(30);
+				continue;
 			}
-			final int escolhido = qual >= 0 ? qual : gs.size() - 1;
-			faltam.remove(nome);
-			palco.fazerNoCliente(mc -> ((TelaRinha) mc.screen).enviar("golpe", escolhido));
+			final String nome = faltam.remove(0);
+			final String falta = palco.noServidor(p -> AcessoRinha.prepararPara(p, nome));
+			final JsonArray gs = palco.noCliente(mc -> ((TelaRinha) mc.screen).estado().deepCopy()).getAsJsonArray("golpes");
+			final int qual = IntStream.range(0, gs.size()).filter(i -> gs.get(i).getAsJsonObject().get("id").getAsString().equals(nome)).findFirst().orElse(-1);
+			if (falta != null || qual < 0) {
+				palco.conferir(false, especie + " não pôde usar " + nome + ": " + falta);
+				continue;
+			}
+			palco.fazerNoCliente(mc -> ((TelaRinha) mc.screen).enviar("golpe", qual));
 			final Medida m = new Medida();
 			for (int q = 0; q < 160; q++) {
 				palco.esperar(1);
 				m.olhar(foto(palco));
-				if (q == 10) // a rodada já está decidida: na próxima, todos os golpes podem ser usados
-					palco.fazerNoServidor(AcessoRinha::descansarTodos);
 				if (q > 30 && palco.noCliente(mc -> !(mc.screen instanceof TelaRinha t) || !t.aguardando()))
 					break;
 			}
 			palco.log(String.format(Locale.ROOT, "%s, %s: %d quadros; maior salto de luz da tela inteira %.3f; piscou mais de 1 vez por segundo em %.1f%%, mais de 2 em %.1f%%, mais de 3 em %.1f%%",
 					especie, nome, m.quadros, m.maiorSalto, 100 * m.area(1), 100 * m.area(2), 100 * m.area(CLAROES)));
-			if (qual >= 0)
-				pior = Math.max(pior, m.area(CLAROES));
+			pior = Math.max(pior, m.area(CLAROES));
 		}
 		palco.conferirIgual(List.of(), faltam, "todos os golpes de " + especie + " foram medidos");
 		return pior;
