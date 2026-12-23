@@ -134,10 +134,10 @@ public final class EstandarteCena implements CenaNoJogo {
 		palco.esperar(20);
 		palco.conferirIgual("Terreiro da Hora\"} h", guardado().nome(), "o nome escrito é guardado sozinho, limpo");
 		palco.conferir(palco.tela().equals("TelaEstandarte"), "a letra H, escrevendo, não fecha a página");
-		palco.fazerNoCliente(mc -> ((TelaEstandarte) mc.screen).testeCaixa().setValue("Cabaré da Mainha"));
+		palco.fazerNoCliente(mc -> ((TelaEstandarte) mc.screen).testeCaixa().setValue("Sítio da Mainha"));
 		palco.fazerNoCliente(mc -> mc.setScreen(null)); // fechou antes da hora de guardar
 		palco.esperar(5);
-		palco.conferirIgual("Cabaré da Mainha", guardado().nome(), "fechar a página guarda o que faltava");
+		palco.conferirIgual("Sítio da Mainha", guardado().nome(), "fechar a página guarda o que faltava");
 		abrir();
 		palco.conferirIgual(guardado(), naTela(), "reabrir mostra o que foi guardado");
 		palco.contexto.getInput().pressKey(com.mojang.blaze3d.platform.InputConstants.KEY_ESCAPE);
@@ -147,7 +147,7 @@ public final class EstandarteCena implements CenaNoJogo {
 		palco.esperar(25);
 		palco.fazerNoCliente(mc -> mc.player.respawn());
 		palco.esperar(25);
-		palco.conferirIgual("Cabaré da Mainha", guardado().nome(), "a morte não apaga");
+		palco.conferirIgual("Sítio da Mainha", guardado().nome(), "a morte não apaga");
 
 		palco.fazerNoServidor(p -> {
 			p.setAttached(Plumas.TIPO, Plumas.MESTRES);

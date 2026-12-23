@@ -123,6 +123,8 @@ O dono aprovou 28 ideias do estudo de comentários de jogadores, uma delas com m
 | Rival de topete | `rival/Rivais` | `rival.json` | Rival, RivalPoses |
 | Nome de guerra | `captura/NomeDeGuerra`, `rinha/Facanha` | `facanhas.json`, `idiomas/apelidos.json`; regra `galetocraft:so_nomes_prontos` | Nome, NomeRetratos |
 | Plumas dos Mestres | `mestre/Plumas`, `mestre/LequeDePlumas` | `idiomas/plumas.json` | Plumas |
+| Estandarte do terreiro | `rinha/Estandarte`, `rinha/ArenaTerreiro.hastear`; tela `TelaEstandarte` | `ferramentas/gerar_estandarte.py` (desenhos), `idiomas/estandarte.json` (nomes prontos); regra `galetocraft:so_nomes_prontos` | Estandarte |
+| Choveu, molhou a Rinha | `rinha/ChuvaDoCeu` | rodadas e bônus da Chuva em `campos.json`, `idiomas/rinha.json` | ChuvaNaRinha |
 | Fogueira do Mestre | `mestre/Acampamento` | `acampamento.json` | Fogueira |
 | Galista de passagem | `galista/` | `galistas.json`, `idiomas/galista.json` | Galista |
 | Caderneta do galista | progressos em `data/galetocraft/advancement/caderneta` | `ferramentas/gerar_caderneta.py`, `idiomas/caderneta.json` | Caderneta |
@@ -411,8 +413,9 @@ Antes, todo golpe sem dano gastava fôlego e não fazia nada. Agora os 61 suport
 | Santuário das Raízes | golpes de Planta +15%; galeto de Planta em campo recupera 4% por rodada |
 | Santuário dos Raios | golpes Elétricos +15%; galeto Elétrico em campo ganha +10 de fôlego por rodada |
 
-- Duram 4 rodadas, contando a da invocação. Um clima e um santuário podem estar ativos juntos, e valem para os dois lados. O novo substitui o anterior do mesmo tipo, e continuam depois das trocas.
+- Duram 5 rodadas, contando a da invocação. Um clima e um santuário podem estar ativos juntos, e valem para os dois lados. O novo substitui o anterior do mesmo tipo, e continuam depois das trocas.
 - São invocados por seis suportes: Chamado do Meio-Dia, Canto das Nuvens, Assobio dos Quatro Ventos, Tambor da Areia, Hino das Raízes e Cântico dos Condutores. Cada espécie aprende o seu entre o nível 9 e o 41, ou com Mestre. Também pelos golpes de assinatura com invocação integrada: Prisão Abissal (Chuva), Jardim da Discórdia (Santuário das Raízes) e Sepultamento do Deserto (Tempestade de Areia). Nestes, vale mesmo se o golpe errar.
+- **Chuva do céu:** se está chovendo na roda, a Rinha já começa com Chuva, pelas mesmas 5 rodadas. Debaixo de telhado, na neve, no deserto e na primeira Rinha do jogador, não. A luta nunca muda o tempo do mundo.
 - **Na tela:** ícone do elemento e as rodadas que faltam, embaixo do selo do turno; o detalhe aparece ao passar o mouse. Partículas discretas na entrada e a cada rodada (estilo "A discreto" do banco).
 
 **Tipos de efeito:**

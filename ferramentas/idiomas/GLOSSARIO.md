@@ -48,6 +48,7 @@ Vale para todos os textos de `ferramentas/idiomas/`. O português manda; o ingl�
 | super eficaz; não é muito eficaz | super effective; not very effective |
 | nome de guerra; rival | battle name; rival |
 | pluma; estandarte | plume; banner |
+| estandarte do terreiro; pano; desenho; nome do terreiro | yard banner; cloth; design; yard name |
 | poleiro / escada do galinheiro / espantalho / cadeira de macarrão | perch / henhouse ladder / scarecrow / string chair |
 | reduto | home ground |
 | soltar (de volta ao mato) | release |
