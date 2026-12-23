@@ -577,10 +577,12 @@ public class MestreEntity extends PathfinderMob {
 			if (--olhar <= 0) {
 				olhar = 20;
 				perto = level().getNearestPlayer(MestreEntity.this, 9);
-				conferirLugar();
-				if (campo() == null)
-					return;
+				if (campo() != null)
+					conferirLugar();
 			}
+			// ficou sem acampamento (construíram em cima e não há outro canto): o jogo só troca de tarefa no tick seguinte
+			if (campo() == null)
+				return;
 			final boolean falando = !conversa.isEmpty();
 			switch (fazendo) {
 				case SENTA -> {

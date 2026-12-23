@@ -198,6 +198,18 @@ public final class FogueiraCena implements CenaNoJogo {
 		palco.comando("fill " + antes.fogueira().getX() + " -60 " + antes.fogueira().getZ() + " " + antes.fogueira().getX() + " -58 " + antes.fogueira().getZ() + " minecraft:stone");
 		palco.conferir(ate(palco, 200, m -> m.campo() != null && !m.campo().equals(antes)), "construíram na fogueira: acampa de novo ali perto");
 		palco.comando("fill " + antes.fogueira().getX() + " -60 " + antes.fogueira().getZ() + " " + antes.fogueira().getX() + " -58 " + antes.fogueira().getZ() + " minecraft:air");
+		// calçaram o terreiro inteiro: não há outro canto, ele fica sem fogueira e o jogo segue
+		trazer(palco, "faisca");
+		ate(palco, 120, m -> !m.tocando());
+		final var f = dele(palco, m -> m.campo().fogueira());
+		final String volta = (f.getX() - 14) + " -61 " + (f.getZ() - 14) + " " + (f.getX() + 14) + " -61 " + (f.getZ() + 14);
+		palco.comando("fill " + volta + " minecraft:oak_planks");
+		palco.comando("setblock " + f.getX() + " -60 " + f.getZ() + " minecraft:stone");
+		palco.conferir(ate(palco, 200, m -> m.campo() == null), "calçaram tudo em volta: o acampamento acaba");
+		palco.esperar(60);
+		palco.conferir(dele(palco, m -> !m.isRemoved() && !m.sentado()), "e o Mestre continua por ali, de pé");
+		palco.comando("setblock " + f.getX() + " -60 " + f.getZ() + " minecraft:air");
+		palco.comando("fill " + volta + " minecraft:grass_block");
 	}
 
 	// ---------------------------------------------------------------- treino
@@ -236,9 +248,9 @@ public final class FogueiraCena implements CenaNoJogo {
 		palco.conferir(ate(palco, 300, m -> m.sentado() && campo.assento().distanceTo(m.position()) < 0.3), "e ele volta para o banco");
 		palco.foto("depois_do_treino");
 
-		// a Torcida pode ter gritado um nome de guerra: a tela dele fecha antes da conferência
-		palco.fazerNoCliente(mc -> mc.setScreen(null));
-		palco.esperar(5);
+		// a Torcida pode ter gritado um nome de guerra: a tela dele chega um pouco depois e fecha antes da conferência
+		palco.esperarAte(120, () -> "TelaNome".equals(palco.tela()));
+		EscadaCena.livre(palco);
 		// pacotes que mentem não fazem nada
 		final int meu = palco.noServidor(Entity::getId);
 		palco.fazerNoCliente(mc -> {
