@@ -133,8 +133,10 @@ final class Danca implements Folia {
 				dirigir(d, prontos, agora);
 		}
 		this.pares.removeIf(p -> p.dois.isEmpty());
-		if (this.caixa == null && this.pares.isEmpty())
+		if (this.caixa == null && this.pares.isEmpty()) {
 			this.semLugar.clear();
+			this.vizinhos = List.of();
+		}
 	}
 
 	@Override
