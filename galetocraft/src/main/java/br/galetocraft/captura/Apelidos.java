@@ -89,7 +89,8 @@ public final class Apelidos {
 		if (texto == null)
 			return "";
 		final StringBuilder sb = new StringBuilder();
-		texto.codePoints().filter(c -> c != '\u00a7' && c != '#').forEach(c -> {
+		// quebra de linha e tabulação separam palavras, como o espaço
+		texto.codePoints().filter(c -> c != '\u00a7' && c != '#').map(c -> Character.isWhitespace(c) ? ' ' : c).forEach(c -> {
 			switch (Character.getType(c)) {
 				case Character.SPACE_SEPARATOR, Character.LINE_SEPARATOR, Character.PARAGRAPH_SEPARATOR -> sb.append(' ');
 				case Character.CONTROL, Character.FORMAT, Character.PRIVATE_USE, Character.SURROGATE, Character.UNASSIGNED -> {

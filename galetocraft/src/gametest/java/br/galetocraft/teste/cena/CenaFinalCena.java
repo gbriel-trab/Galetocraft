@@ -120,7 +120,7 @@ public final class CenaFinalCena implements CenaNoJogo {
 		LutaDeTeste.ateOFim(palco, false);
 		palco.conferir(palco.noServidor(p -> !GerenciadorRinhas.emRinha(p) && GerenciadorRinhas.emCena(p) && caido(p) != null && !caido(p).selvagem()), "perdeu: o seu está no chão");
 		palco.conferir(palco.noServidor(p -> LutaDeTeste.indomados(p).size() == 1 && LutaDeTeste.indomados(p).stream().noneMatch(CenaFinalCena::preso)
-				&& LutaDeTeste.indomados(p).get(0).papel() == Papel.MATO && LutaDeTeste.indomados(p).get(0).desafiavel()), "o indomado que venceu está solto e pode ser desafiado");
+				&& LutaDeTeste.indomados(p).get(0).papel() == Papel.RIVAL && LutaDeTeste.indomados(p).get(0).desafiavel()), "o indomado que venceu está solto, virou rival e pode ser desafiado");
 		filmar(palco, "4_derrota", 15, 8);
 		palco.conferir(palco.esperarAte(120, () -> palco.noServidor(p -> !GerenciadorRinhas.emCena(p))), "a cena da derrota acaba");
 		nadaSobrou(palco, "derrota no mato");
