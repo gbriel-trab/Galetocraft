@@ -14,7 +14,6 @@ import br.galetocraft.texto.Textos;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -87,7 +86,7 @@ public final class CapturaPena {
 		// tentativa válida: alcance e linha de visão
 		if (jogador.distanceTo(alvo) > d.alcanceCaptura() + alvo.getBbWidth() / 2
 				|| !visivel(jogador, alvo.getBoundingBox().getCenter())) {
-			aviso(jogador, "Fora de alcance ou sem visão livre", ChatFormatting.GRAY);
+			aviso(jogador, "captura.fora_de_alcance", ChatFormatting.GRAY);
 			return;
 		}
 		if (Rivais.barrarPena(jogador, alvo))
@@ -95,7 +94,7 @@ public final class CapturaPena {
 		PenaDoJogador.recolher(jogador, pena);
 		final int nivelPena = PenaDoJogador.nivel(jogador);
 		if (Regras.lendario(esp.raridade()) && nivelPena < 5) {
-			aviso(jogador, "Só a Pena de nível 5 captura Lendas", ChatFormatting.LIGHT_PURPLE);
+			aviso(jogador, "captura.so_nivel_5", ChatFormatting.LIGHT_PURPLE);
 			return;
 		}
 		final Individuo ind = alvo.individuo();
@@ -103,7 +102,7 @@ public final class CapturaPena {
 		final boolean sucesso = Rivais.entregue(alvo, jogador) || jogador.getRandom().nextDouble() * 100.0 < chance;
 
 		if (!sucesso) {
-			aviso(jogador, "A captura falhou", ChatFormatting.RED);
+			aviso(jogador, "captura.falhou", ChatFormatting.RED);
 			return;
 		}
 
@@ -119,11 +118,9 @@ public final class CapturaPena {
 					: Textos.t("rival.capturado.plantel." + sexo, Apelidos.nome(guardado))).withStyle(ChatFormatting.GOLD), true);
 			return;
 		}
-		final String onde = depois.foiParaEquipe(guardado)
-				? "bando " + depois.equipe().size() + "/" + EquipeTreinador.VAGAS_EQUIPE
-				: "plantel";
-		jogador.displayClientMessage(Component.literal(esp.nome() + " " + ind.sexo().simbolo + " Nv. " + ind.nivel()
-				+ " capturado! (" + onde + ")").withStyle(ChatFormatting.GOLD), true);
+		jogador.displayClientMessage((depois.foiParaEquipe(guardado)
+				? Textos.t("captura.bando", esp.nome(), ind.sexo().simbolo, ind.nivel(), depois.equipe().size(), EquipeTreinador.VAGAS_EQUIPE)
+				: Textos.t("captura.plantel", esp.nome(), ind.sexo().simbolo, ind.nivel())).withStyle(ChatFormatting.GOLD), true);
 	}
 
 	/**
@@ -152,8 +149,7 @@ public final class CapturaPena {
 		final int depois = PenaDoJogador.nivel(jogador);
 		if (depois > antes) {
 			jogador.level().playSound(null, jogador.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.8f, 1.2f);
-			jogador.displayClientMessage(Component.literal("A Pena de Captura chegou ao nível " + depois + "!")
-					.withStyle(ChatFormatting.LIGHT_PURPLE), false);
+			jogador.displayClientMessage(Textos.t("captura.pena_subiu", depois).withStyle(ChatFormatting.LIGHT_PURPLE), false);
 		}
 	}
 
@@ -172,7 +168,7 @@ public final class CapturaPena {
 		mundo.playSound(null, alvo.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.0f, 1.4f);
 	}
 
-	private static void aviso(ServerPlayer jogador, String texto, ChatFormatting cor) {
-		jogador.displayClientMessage(Component.literal(texto).withStyle(cor), true);
+	private static void aviso(ServerPlayer jogador, String chave, ChatFormatting cor) {
+		jogador.displayClientMessage(Textos.t(chave).withStyle(cor), true);
 	}
 }

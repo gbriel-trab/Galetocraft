@@ -13,6 +13,7 @@ import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.rival.Rivais;
+import br.galetocraft.texto.Textos;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -22,7 +23,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -136,7 +136,7 @@ public final class GerenciadorRinhas {
 		if (r.encerrada())
 			return;
 		if (!r.finalizando() && (!r.jogador.isAlive() || r.jogador.level() != r.mundo || !r.entAdv.isAlive() || r.entMeu == null || !r.entMeu.isAlive())) {
-			r.encerrar("A Rinha foi interrompida.", EventosRinha.Fim.INTERROMPIDA);
+			r.encerrar(r.t("rinha.fim.interrompida"), EventosRinha.Fim.INTERROMPIDA);
 			return;
 		}
 		if (r.jogador.level() == r.mundo && r.jogador.position().distanceToSqr(r.posJogador) > 0.04)
@@ -148,12 +148,12 @@ public final class GerenciadorRinhas {
 			return;
 		final EquipeTreinador equipe = EquipeTreinador.de(jogador);
 		if (equipe.equipe().isEmpty()) {
-			aviso(jogador, "Seu bando está vazio. Capture um galeto com a Pena de Captura.");
+			aviso(jogador, "rinha.aviso.bando_vazio");
 			return;
 		}
 		final GaloEntity alvo = CapturaPena.alvoNaMira(jogador, ALCANCE_ARREMESSO, Rivais::naMira);
 		if (alvo == null) {
-			aviso(jogador, "Mire num galeto indomado para arremessar o seu.");
+			aviso(jogador, "rinha.aviso.mire");
 			return;
 		}
 		if (Rivais.barrarRinha(jogador, alvo))
@@ -386,8 +386,8 @@ public final class GerenciadorRinhas {
 		e.setYBodyRot(yaw);
 	}
 
-	private static void aviso(ServerPlayer p, String texto) {
-		GaletocraftMod.LOGGER.info("Rinha não começou: {}", texto);
-		p.displayClientMessage(Component.literal(texto).withStyle(ChatFormatting.GRAY), true);
+	private static void aviso(ServerPlayer p, String chave) {
+		GaletocraftMod.LOGGER.info("Rinha não começou: {}", chave);
+		p.displayClientMessage(Textos.t(chave).withStyle(ChatFormatting.GRAY), true);
 	}
 }

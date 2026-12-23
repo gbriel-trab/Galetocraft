@@ -113,6 +113,11 @@ public final class Textos {
 		return texto == null ? padrao : texto.replace("%%", "%");
 	}
 
+	/** Começo de frase: em inglês, "the wild Taturico" vira "The wild Taturico". */
+	public static String maiuscula(String frase) {
+		return frase.isEmpty() ? frase : Character.toUpperCase(frase.charAt(0)) + frase.substring(1);
+	}
+
 	/** Texto pronto na língua do jogador (servidor). */
 	public static String em(ServerPlayer jogador, String chave, Object... args) {
 		return em(Lingua.de(jogador), chave, args);

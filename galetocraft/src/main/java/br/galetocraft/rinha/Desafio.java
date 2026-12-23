@@ -6,6 +6,7 @@ import java.util.function.Consumer;
 
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.dados.Golpe;
+import br.galetocraft.texto.Textos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
@@ -77,8 +78,8 @@ public final class Desafio {
 	}
 
 	/** Treino com um Mestre: ele demonstra {@code golpe}, e o primeiro galeto escolhido é o aprendiz. */
-	public static Desafio treino(br.galetocraft.dados.Aprendizado.Mestre mestre, List<EquipeTreinador.Guardado> galetos, Golpe golpe) {
-		return new Desafio(Tipo.TREINO, mestre.nome(), mestre.curto(), galetos, golpe);
+	public static Desafio treino(Textos.Lingua lingua, br.galetocraft.dados.Aprendizado.Mestre mestre, List<EquipeTreinador.Guardado> galetos, Golpe golpe) {
+		return new Desafio(Tipo.TREINO, mestre.nome(lingua), mestre.curto(lingua), galetos, golpe);
 	}
 
 	/** Frases que abrem a Rinha, antes de o adversário mandar o primeiro galeto. */

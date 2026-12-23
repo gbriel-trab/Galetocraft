@@ -302,7 +302,7 @@ public final class Mestres {
 			return;
 		}
 		final String nome = m.nome(Textos.Lingua.de(jogador));
-		final Desafio treino = Desafio.treino(m, galetos(trio(m, especiesDoTime(m), especiesNoJogo(), jogador.getRandom()),
+		final Desafio treino = Desafio.treino(Textos.Lingua.de(jogador), m, galetos(trio(m, especiesDoTime(m), especiesNoJogo(), jogador.getRandom()),
 				EquipeTreinador.de(jogador).maiorNivel(), jogador.getRandom()), Aprendizado.golpe(esp.numero(), item))
 				.falando(Textos.em(jogador, "mestres.aceitou", nome))
 				.nofim(Textos.em(jogador, "mestres.venceu", nome), Textos.em(jogador, "mestres.deixou"))

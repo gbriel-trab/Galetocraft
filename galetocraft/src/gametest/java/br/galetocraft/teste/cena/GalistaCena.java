@@ -389,7 +389,8 @@ public final class GalistaCena implements CenaNoJogo {
 		palco.conferirIgual(2, nele(g -> g.companhia().size()), "com os dois galetos dele");
 		palco.conferirIgual("nenhuma", palco.tela(), "a tela da Rinha fechou");
 		tirarTodos();
-		palco.esperar(25); // o galeto do /kill ainda cai no chão antes de sumir
+		// o galeto do /kill ainda cai no chão antes de sumir
+		palco.esperarAte(100, () -> palco.noServidor(p -> p.level().getEntitiesOfClass(GaloEntity.class, p.getBoundingBox().inflate(64), g -> !g.isAlive()).isEmpty()));
 		ninguemSobrou("a Rinha foi interrompida");
 
 		// morrer com ele esperando a resposta

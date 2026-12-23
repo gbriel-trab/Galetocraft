@@ -29,21 +29,22 @@ import br.galetocraft.texto.Textos;
 import br.galetocraft.texto.Textos.Lingua;
 
 /**
- * As frases do motor da Rinha moram em ferramentas/idiomas/motor.json e saem inteiras nas duas línguas. A mesma luta é
- * narrada em português e em inglês ({@link EnsaiosNarrados}, que passam por todas as frases) e as duas narrações são
- * comparadas linha por linha.
+ * As frases da Rinha moram em ferramentas/idiomas (motor.json e rinha.json) e saem inteiras nas duas línguas. A mesma luta
+ * é narrada em português e em inglês ({@link EnsaiosNarrados}, que passam por todas as frases do motor) e as duas narrações
+ * são comparadas linha por linha.
  */
 class NarracaoEmInglesTest {
-	/** As classes que só falam por meio dos textos do motor. */
-	private static final List<String> MOTOR = List.of("MotorSuporte", "Passivas", "Especiais", "Modificador", "Campo", "Protecao", "Regiao");
+	/** As classes que só falam por meio destes textos. */
+	private static final List<String> CLASSES = List.of("Rinha", "MotorSuporte", "Passivas", "Especiais", "Modificador", "Campo", "Protecao", "Regiao");
 	/** O que pode ficar em português no código delas, porque não é frase para o jogador. */
 	private static final Set<String> NAO_SAO_FRASES = Set.of(
 			"Presa Localizada", "Brasa Regeneradora", "Eco Submerso", "Selo da Cabana", // marcas: são os ids delas nos dados
 			"Ascensão do Nexo", // o nome do golpe, se ele ainda não foi traduzido
 			"Cabeça", "Cabeça/Crina", // Regiao.curto e Regiao.nome
-			"efeito desconhecido em ", "condição desconhecida: ", "campo desconhecido: "); // erros nos dados
+			"efeito desconhecido em ", "condição desconhecida: ", "campo desconhecido: ", "hábito desconhecido: ", "gasta desconhecido: ", // erros nos dados
+			" XP"); // é igual nas duas línguas
 	/** Palavras que são as mesmas nas duas línguas. */
-	private static final Set<String> NAS_DUAS = Set.of("rinha", "vigor", "galeto", "galetos", "crescendo", "finale", "do", "mi", "no");
+	private static final Set<String> NAS_DUAS = Set.of("rinha", "vigor", "galeto", "galetos", "embalo", "crescendo", "finale", "do", "mi", "no", "super", "capture");
 	/** O galeto de um Mestre só aparece em Rinha marcada, que o ensaio não tem: fica com {@link #osNomesDoAdversario}. */
 	private static final String DO_MESTRE = "motor.nome.de";
 
@@ -57,14 +58,19 @@ class NarracaoEmInglesTest {
 
 	/** Chave → a frase em cada língua. */
 	private static final Map<String, Map<Lingua, String>> FRASES = new TreeMap<>();
+	/** As chaves de motor.json: os ensaios passam por todas. As de rinha.json pedem também Mestre, captura e fim de Rinha. */
+	private static final Set<String> DO_MOTOR = new TreeSet<>();
 	private static final Map<Lingua, List<Linha>> NARRADO = new EnumMap<>(Lingua.class);
 
 	@BeforeAll
 	static void ensaiar() throws IOException {
-		JsonParser.parseString(Files.readString(Path.of("../ferramentas/idiomas/motor.json"))).getAsJsonObject().entrySet().forEach(e -> {
-			final JsonArray par = e.getValue().getAsJsonArray();
-			FRASES.put(e.getKey(), Map.of(Lingua.PT, par.get(0).getAsString(), Lingua.EN, par.get(1).getAsString()));
-		});
+		for (String arquivo : List.of("motor", "rinha"))
+			JsonParser.parseString(Files.readString(Path.of("../ferramentas/idiomas/" + arquivo + ".json"))).getAsJsonObject().entrySet().forEach(e -> {
+				final JsonArray par = e.getValue().getAsJsonArray();
+				FRASES.put(e.getKey(), Map.of(Lingua.PT, par.get(0).getAsString(), Lingua.EN, par.get(1).getAsString()));
+				if ("motor".equals(arquivo))
+					DO_MOTOR.add(e.getKey());
+			});
 		for (Lingua l : Lingua.values()) {
 			final List<Linha> linhas = new ArrayList<>();
 			new EnsaiosNarrados(l, (ensaio, texto) -> linhas.add(new Linha(ensaio, texto))).tudo(72); // cada espécie nos níveis 10, 30 e 50
@@ -99,23 +105,23 @@ class NarracaoEmInglesTest {
 	}
 
 	@Test
-	void nenhumaFraseFicaEscritaNoCodigoDoMotor() throws IOException {
+	void nenhumaFraseFicaEscritaNoCodigo() throws IOException {
 		final List<String> soltas = new ArrayList<>();
-		for (String classe : MOTOR)
+		for (String classe : CLASSES)
 			for (MatchResult m : textosNoCodigo(classe))
 				if (FRASE.matcher(m.group(1)).find() && !NAO_SAO_FRASES.contains(m.group(1)))
 					soltas.add(classe + ": " + m.group(1));
-		assertEquals(List.of(), soltas, "o lugar delas é ferramentas/idiomas/motor.json");
+		assertEquals(List.of(), soltas, "o lugar delas é ferramentas/idiomas/motor.json ou rinha.json");
 	}
 
 	@Test
-	void todaChaveDoMotorExiste() throws IOException {
+	void todaChaveExiste() throws IOException {
 		final List<String> faltam = new ArrayList<>();
-		for (String classe : MOTOR)
+		for (String classe : CLASSES)
 			for (MatchResult m : textosNoCodigo(classe)) {
 				final String chave = m.group(1);
 				// chave montada ("motor.campo.comeca." + id): aqui basta o começo existir; cada fim passa pelos ensaios
-				if (chave.startsWith("motor.") && (m.group(2) == null ? !FRASES.containsKey(chave) : FRASES.keySet().stream().noneMatch(k -> k.startsWith(chave))))
+				if ((chave.startsWith("motor.") || chave.startsWith("rinha.")) && (m.group(2) == null && !chave.endsWith(".") ? !FRASES.containsKey(chave) : FRASES.keySet().stream().noneMatch(k -> k.startsWith(chave))))
 					faltam.add(classe + ": " + chave);
 			}
 		assertEquals(List.of(), faltam);
@@ -129,18 +135,31 @@ class NarracaoEmInglesTest {
 		final List<String> tortas = new ArrayList<>();
 		FRASES.forEach((chave, f) -> {
 			final String en = f.get(Lingua.EN);
-			if (en.chars().anyMatch(c -> c > 126 && c != '−' && c != '♪') || palavras(en).stream().anyMatch(portugues::contains))
+			if (en.chars().anyMatch(c -> c > 126 && c != '−' && c != '♪' && c != '·') || palavras(en).stream().anyMatch(portugues::contains))
 				tortas.add(chave + ": " + en);
 		});
 		assertEquals(List.of(), tortas);
 	}
 
-	/** Uma frase que os ensaios não alcançam passaria pelas outras conferências sem ninguém ver. */
+	/** As duas línguas mostram os mesmos dados: as mesmas lacunas e os mesmos números escritos. */
 	@Test
-	void osEnsaiosPassamPorTodasAsFrases() {
+	void asFrasesTemAsMesmasLacunas() {
+		final List<String> tortas = new ArrayList<>();
+		FRASES.forEach((chave, f) -> {
+			final List<List<String>> l = f.values().stream().map(x -> LACUNA.matcher(x).results().map(MatchResult::group).sorted().toList()).toList();
+			final List<List<String>> n = f.values().stream().map(x -> numeros(LACUNA.matcher(x).replaceAll(" "))).toList();
+			if (!l.get(0).equals(l.get(1)) || !n.get(0).equals(n.get(1)))
+				tortas.add(chave + ": " + f);
+		});
+		assertEquals(List.of(), tortas);
+	}
+
+	/** Uma frase do motor que os ensaios não alcançam passaria pelas outras conferências sem ninguém ver. */
+	@Test
+	void osEnsaiosPassamPorTodasAsFrasesDoMotor() {
 		for (Lingua l : Lingua.values()) {
 			final Set<String> linhas = NARRADO.get(l).stream().map(Linha::texto).collect(Collectors.toSet());
-			final List<String> faltam = FRASES.entrySet().stream().filter(f -> !DO_MESTRE.equals(f.getKey())).filter(f -> {
+			final List<String> faltam = FRASES.entrySet().stream().filter(f -> DO_MOTOR.contains(f.getKey()) && !DO_MESTRE.equals(f.getKey())).filter(f -> {
 				final String[] pedacos = LACUNA.split(f.getValue().get(l).replace("%%", "%"));
 				return linhas.stream().noneMatch(x -> traz(x, pedacos));
 			}).map(Map.Entry::getKey).toList();

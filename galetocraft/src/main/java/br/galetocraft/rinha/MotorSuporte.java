@@ -33,7 +33,7 @@ final class MotorSuporte {
 	 */
 	record Nota(String texto, Combatente quem, Visual visual, String campo) {
 		Nota {
-			texto = Character.toUpperCase(texto.charAt(0)) + texto.substring(1);
+			texto = Textos.maiuscula(texto);
 		}
 
 		Nota(String texto, Combatente quem, Visual visual) {

@@ -202,14 +202,13 @@ final class Rinha {
 		// Galetário: encontrar a espécie revela aparência, nome e elementos
 		br.galetocraft.captura.Descobertas.encontrar(jogador, adv.especie);
 		if (desafio == null)
-			passo(adv.apelido.isEmpty() ? "Um " + adv.nome() + " indomado apareceu!"
+			passo(adv.apelido.isEmpty() ? t("rinha.apareceu", adv.nome())
 					: t("rival.entrada." + Apelidos.sexo(adv.individuo), adv.nomeCompleto(lingua)), () -> seExibir(entAdv));
 		else {
 			desafio.abertura.forEach(frase -> passo(frase, null));
 			if (desafio.ensina())
-				passo("Ele vai demonstrar " + desafio.golpe.nome() + ". " + desafio.aprendiz.nome()
-						+ (desafio.ofensivo() ? " precisa levar o golpe e vencer." : " precisa ver o golpe e vencer."), null);
-			passo(desafio.curto + " manda " + adv.nomeCompleto(lingua) + "!", () -> seExibir(entAdv));
+				passo(t(desafio.ofensivo() ? "rinha.treino.abre.ataque" : "rinha.treino.abre.efeito", desafio.golpe.nome(lingua), desafio.aprendiz.nome()), null);
+			passo(t("rinha.manda", desafio.curto, adv.nomeCompleto(lingua)), () -> seExibir(entAdv));
 		}
 		passo(chamada(meus.get(0)), () -> seExibir(this.entMeu));
 		Especiais.aoEntrar(adv, ctx);
@@ -272,7 +271,12 @@ final class Rinha {
 
 	/** O seu galeto entra: na primeira vez, quem tem nome de guerra é anunciado com ele. No resto da luta, o nome curto. */
 	private String chamada(Combatente c) {
-		return c.apelido.isEmpty() || c.jaEntrou ? "Vai, " + c.nome() + "!" : t("apelido.entra", c.nomeCompleto(lingua));
+		return c.apelido.isEmpty() || c.jaEntrou ? t("rinha.vai", c.nome()) : t("apelido.entra", c.nomeCompleto(lingua));
+	}
+
+	/** Quem manda os galetos do lado de lá: "Braseiro" ou "O adversário". */
+	private String adversario() {
+		return desafio != null ? desafio.curto : t("rinha.adversario");
 	}
 
 	int turno() {
@@ -299,7 +303,8 @@ final class Rinha {
 	}
 
 	/** Passo com espera própria (ticks até o próximo passo). */
-	private void passo(String mensagem, Runnable efeito, int espera) {
+	private void passo(String frase, Runnable efeito, int espera) {
+		final String mensagem = frase == null ? null : Textos.maiuscula(frase);
 		feitos.olhar(meus);
 		if (ensaio()) {
 			if (mensagem != null && narracao != null)
@@ -388,9 +393,9 @@ final class Rinha {
 		adv.acertadoNaRodada = false;
 		switch (a.tipo()) {
 			case "fugir" -> {
-				passo(desafio == null ? "Você fugiu em segurança." : desafio.ensina() ? "Você deixou o treino." : "Você deixou a Rinha.", null);
-				finalizar(desafio == null ? "Você fugiu da Rinha." : desafio.fraseDeixou != null ? desafio.fraseDeixou
-						: "Você deixou a Rinha contra " + desafio.nome + ".", EventosRinha.Fim.FUGA);
+				passo(t(desafio == null ? "rinha.fugiu" : desafio.ensina() ? "rinha.deixou_treino" : "rinha.deixou"), null);
+				finalizar(desafio == null ? t("rinha.fim.fugiu") : desafio.fraseDeixou != null ? desafio.fraseDeixou
+						: t("rinha.fim.deixou", desafio.nome), EventosRinha.Fim.FUGA);
 				return;
 			}
 			case "captura" -> {
@@ -412,7 +417,7 @@ final class Rinha {
 					return;
 				}
 				if (trocaBloqueada(true) != null) {
-					passo(meu().nome() + " não pode trocar: " + trocaBloqueada(true) + ".", null);
+					passo(t("rinha.nao_troca", meu().nome(), trocaBloqueada(true)), null);
 					passoFinal();
 					return;
 				}
@@ -514,13 +519,13 @@ final class Rinha {
 			if (c.presoNovo)
 				c.presoNovo = false;
 			else if (c.preso > 0 && --c.preso == 0)
-				passo(nomeLado(c, c == meu()) + " se soltou.", null);
+				passo(t("rinha.se_soltou", nomeLado(c, c == meu())), null);
 			c.chegouAgora = false;
 		}
 		// Pena de Ritmo: vale nas duas próximas oportunidades da equipe
 		if (penaRitmo && !penaCriadaAgora && --penaValidade <= 0) {
 			penaRitmo = false;
-			passo("A Pena de Ritmo expirou.", null);
+			passo(t("rinha.pena.expirou"), null);
 		}
 		penaCriadaAgora = false;
 		// fôlego da próxima rodada: +20 (Afogamento: −20; Arco de Interferência: nada); a reserva também recupera
@@ -551,10 +556,10 @@ final class Rinha {
 		if (prox < 0)
 			return false;
 		final Combatente caido = adv;
-		carimbo("NOCAUTE!", 0xFF4A3A);
-		passo(nomeLado(caido, false) + " não pode mais lutar!", () -> cair(ent(false)), DESMAIO);
+		carimbo(t("rinha.carimbo.nocaute"), 0xFF4A3A);
+		passo(t("rinha.caiu", nomeLado(caido, false)), () -> cair(ent(false)), DESMAIO);
 		caido.sairDeCampo();
-		animar(false, Torcida.AZARAO, "azarão"); // a torcida abraça o azarão (só o Mestre tem torcida)
+		animar(false, Torcida.AZARAO, t("rinha.torcida.azarao")); // a torcida abraça o azarão (só o Mestre tem torcida)
 		ativoAdv = prox;
 		adv = advs.get(prox);
 		adv.entrar();
@@ -562,7 +567,7 @@ final class Rinha {
 		final Combatente entra = adv;
 		if (!ensaio())
 			br.galetocraft.captura.Descobertas.encontrar(jogador, entra.especie);
-		passo((desafio != null ? desafio.curto : "O adversário") + " manda " + entra.nome() + "!",
+		passo(t("rinha.manda", adversario(), entra.nome()),
 				() -> entAdv = GerenciadorRinhas.trocarEntidadeAdv(this, entAdv, entra));
 		entrada(false);
 		dispararArmadilhas(armadilhasLadoAdv, entra, true);
@@ -576,17 +581,17 @@ final class Rinha {
 		if (meu().vivo())
 			return true;
 		final Combatente caido = meu();
-		carimbo("NOCAUTE!", 0xFF4A3A);
-		passo(caido.nome() + " não pode mais lutar!", () -> cair(ent(true)), DESMAIO);
+		carimbo(t("rinha.carimbo.nocaute"), 0xFF4A3A);
+		passo(t("rinha.caiu", caido.nome()), () -> cair(ent(true)), DESMAIO);
 		if (meus.stream().anyMatch(Combatente::vivo)) {
 			trocaObrigatoria = true;
-			animar(true, Torcida.AZARAO, "azarão"); // a torcida abraça o azarão
-			passo("Escolha o próximo galeto.", null);
+			animar(true, Torcida.AZARAO, t("rinha.torcida.azarao")); // a torcida abraça o azarão
+			passo(t("rinha.escolha_o_proximo"), null);
 			passoFinal();
 		} else {
-			passo("Todos os seus galetos foram derrotados...", null);
-			finalizar(desafio == null ? "Seus galetos foram derrotados. O " + adv.nome() + " indomado venceu."
-					: desafio.frasePerdeu != null ? desafio.frasePerdeu : desafio.nome + " venceu a Rinha.", EventosRinha.Fim.DERROTA);
+			passo(t("rinha.todos_cairam"), null);
+			finalizar(desafio == null ? t("rinha.fim.perdeu_no_mato", adv.nome())
+					: desafio.frasePerdeu != null ? desafio.frasePerdeu : t("rinha.fim.perdeu", desafio.nome), EventosRinha.Fim.DERROTA);
 		}
 		return false;
 	}
@@ -600,7 +605,7 @@ final class Rinha {
 				final int dano = Math.min(c.hp, (int) Math.ceil(c.hpMax * Regras.QUEIMADURA_POR_RODADA * presa - 1e-9));
 				c.hp -= dano;
 				evento(meuLado, dano, "dano");
-				passo(nomeLado(c, meuLado) + " sofre com a Chamusca.", () -> {
+				passo(t("rinha.sofre.queimadura", nomeLado(c, meuLado)), () -> {
 					particulas(ent(meuLado), ParticleTypes.FLAME, 14);
 					sentirDor(ent(meuLado));
 				});
@@ -611,7 +616,7 @@ final class Rinha {
 				final int dano = Math.min(c.hp, (int) Math.ceil(c.hpMax * fracao * presa - 1e-9));
 				c.hp -= dano;
 				evento(meuLado, dano, "dano");
-				passo(nomeLado(c, meuLado) + " sofre com o veneno.", () -> {
+				passo(t("rinha.sofre.envenenamento", nomeLado(c, meuLado)), () -> {
 					particulas(ent(meuLado), new DustParticleOptions(0x8A3FD1, 1.2f), 18);
 					sentirDor(ent(meuLado));
 				});
@@ -621,7 +626,7 @@ final class Rinha {
 					final int cura = outro.curar((int) Math.ceil(outro.hpMax * 0.1 - 1e-9));
 					if (cura > 0) {
 						evento(!meuLado, cura, "cura");
-						passo("Simbiose Venenosa: " + nomeLado(outro, !meuLado) + " recuperou " + cura + " de " + Nomes.VIGOR + "!",
+						passo(t("motor.recuperou_vigor_por", outro.especie.passiva(lingua), nomeLado(outro, !meuLado), cura),
 								() -> particulas(ent(!meuLado), ParticleTypes.HAPPY_VILLAGER, 12));
 					}
 				}
@@ -647,7 +652,7 @@ final class Rinha {
 			c.pressao[c.rompida] = 0;
 			c.rompida = -1;
 			c.finalizador = false;
-			passo(r.curto + " de " + nomeLado(c, meuLado) + " " + r.verbo("se recuperou", "se recuperaram") + ".", null);
+			passo(r.t(lingua, "recuperou_se", nomeLado(c, meuLado)), null);
 		}
 	}
 
@@ -664,7 +669,7 @@ final class Rinha {
 		entra.entrar(); // todo galeto entra em campo com 100/100 de fôlego
 		entra.chegouAgora = obrigatoria;
 		if (!obrigatoria)
-			passo("Volte, " + sai.nome() + "!", null);
+			passo(t("rinha.volte", sai.nome()), null);
 		passo(chamada(entra), () -> entMeu = GerenciadorRinhas.trocarEntidade(this, entMeu, entra));
 		entrada(true);
 		dispararArmadilhas(armadilhasMeuLado, entra, obrigatoria);
@@ -689,9 +694,8 @@ final class Rinha {
 		final Combatente entra = adv;
 		if (!ensaio())
 			br.galetocraft.captura.Descobertas.encontrar(jogador, entra.especie);
-		final String quem = desafio != null ? desafio.curto : "O adversário";
-		passo(quem + " chama " + sai.nome() + " de volta!", null);
-		passo(quem + " manda " + entra.nome() + "!", () -> entAdv = GerenciadorRinhas.trocarEntidadeAdv(this, entAdv, entra));
+		passo(t("rinha.chama_de_volta", adversario(), sai.nome()), null);
+		passo(t("rinha.manda", adversario(), entra.nome()), () -> entAdv = GerenciadorRinhas.trocarEntidadeAdv(this, entAdv, entra));
 		entrada(false);
 		dispararArmadilhas(armadilhasLadoAdv, entra, false);
 		Passivas.sinalizar(luzes, entra, ctx);
@@ -724,7 +728,7 @@ final class Rinha {
 		if (a.cargas()[0] > 0 && --a.cargas()[0] == 0) {
 			lado.remove(a);
 			if (!a.aFavor())
-				passo(a.nome() + " se desfez.", null);
+				passo(t("rinha.se_desfez", a.nome()), null);
 		}
 	}
 
@@ -734,12 +738,12 @@ final class Rinha {
 			if (a.efeito().has("cura_rodada") && c.vivo() && !c.chegouAgora && c.hp < c.hpMax) {
 				final int cura = c.curar((int) Math.ceil(c.hpMax * a.efeito().get("cura_rodada").getAsDouble() - 1e-9));
 				evento(meuLado, cura, "cura");
-				passo(a.nome() + ": " + nomeLado(c, meuLado) + " recupera " + cura + " de " + Nomes.VIGOR + ".",
+				passo(t("rinha.recupera", a.nome(), nomeLado(c, meuLado), cura),
 						() -> particulas(ent(meuLado), ParticleTypes.HAPPY_VILLAGER, 10));
 			}
 			if (a.rodadas()[0] > 0 && --a.rodadas()[0] == 0) {
 				lado.remove(a);
-				passo(a.nome() + " acabou.", null);
+				passo(t("rinha.acabou", a.nome()), null);
 			}
 		}
 	}
@@ -769,17 +773,17 @@ final class Rinha {
 			return null; // sempre dá para recuperar o fôlego
 		for (Modificador m : usuario.mods) {
 			if (g.id().equals(m.travaGolpe))
-				return m.nome + " não deixa repetir este golpe";
+				return t("rinha.motivo.nao_repete_por", m.nome);
 			if (m.soAtaca && !ofensivo(g))
-				return m.nome + " só deixa atacar";
+				return t("rinha.motivo.so_ataca", m.nome);
 		}
 		if (marca(br.galetocraft.dados.Suportes.get().ataque(g.id()), "nao_repete") && g.id().equals(usuario.ultimoGolpe))
-			return "não pode ser usado duas vezes seguidas";
+			return t("rinha.motivo.nao_repete");
 		if (ofensivo(g))
 			return null;
 		final JsonObject sup = br.galetocraft.dados.Suportes.get().efeito(g.id());
 		if (sup == null || sup.getAsJsonArray("efeitos").isEmpty())
-			return "o efeito deste golpe ainda não foi definido no banco";
+			return t("rinha.motivo.sem_efeito");
 		final boolean meuLado = meus.contains(usuario);
 		final String b = MotorSuporte.bloqueio(lingua, sup, usuario, meuLado ? adv : meu(), campo, time(usuario));
 		return b == null && temTroca(sup) ? trocaBloqueada(meuLado) : b;
@@ -788,7 +792,7 @@ final class Rinha {
 	/** Por que este lado não pode trocar por vontade própria agora, ou null. */
 	private String trocaBloqueada(boolean meuLado) {
 		final int n = (meuLado ? meu() : adv).preso;
-		return n <= 0 ? null : "está Preso por mais " + n + (n == 1 ? " rodada" : " rodadas");
+		return n <= 0 ? null : n == 1 ? t("rinha.motivo.preso.rodada") : t("rinha.motivo.preso.rodadas", n);
 	}
 
 	/** Golpe sem dano direto: aplica o efeito estruturado do suportes.json. */
@@ -796,7 +800,7 @@ final class Rinha {
 		final JsonObject sup = br.galetocraft.dados.Suportes.get().efeito(g.id());
 		final String b = motivo(g, atk);
 		if (b != null) {
-			passo("Não funcionou: " + b + ".", () -> particulas(ent(atkMeu), ParticleTypes.SMOKE, 10));
+			passo(t("rinha.nao_funcionou", b), () -> particulas(ent(atkMeu), ParticleTypes.SMOKE, 10));
 			return;
 		}
 		MotorSuporte.aplicar(sup, g.id(), g.nome(lingua), atk, def, ctx);
@@ -858,7 +862,7 @@ final class Rinha {
 			return;
 		final int cura = c.curar((int) Math.ceil(c.hpMax * f - 1e-9));
 		evento(meuLado, cura, "cura");
-		passo(Campo.nome(lingua, campo.santuario) + ": " + nomeLado(c, meuLado) + " recupera " + cura + " de " + Nomes.VIGOR + ".",
+		passo(t("rinha.recupera", Campo.nome(lingua, campo.santuario), nomeLado(c, meuLado), cura),
 				() -> particulas(ent(meuLado), ParticleTypes.HAPPY_VILLAGER, 12));
 	}
 
@@ -869,16 +873,15 @@ final class Rinha {
 		if (!c.chegouAgora) {
 			final int perdaSelo = Especiais.perdaDoSelo(c);
 			if (perdaSelo > 0)
-				perdaDeRodada(c, meuLado, perdaSelo, Especiais.SELO + ": " + nomeLado(c, meuLado) + " perdeu " + perdaSelo + " de " + Nomes.VIGOR + ".",
-						0x4B2E6B);
+				perdaDeRodada(c, meuLado, perdaSelo, t("rinha.perdeu_por", t("motor.marca.selo_da_cabana"), nomeLado(c, meuLado), perdaSelo), 0x4B2E6B);
 			final int renovo = c.vivo() ? Especiais.regeneracao(c) : 0;
 			if (renovo > 0)
-				curaDeRodada(meuLado, renovo, "Três Chamas da Vida: " + nomeLado(c, meuLado) + " recupera " + renovo + " de " + Nomes.VIGOR + ".");
+				curaDeRodada(meuLado, renovo, t("rinha.recupera", c.especie.passiva(lingua), nomeLado(c, meuLado), renovo));
 			// Maré de Refluxo (Cocórrego): 5% do Vigor por rodada na Chuva
 			if ("cocorrego".equals(c.id()) && c.vivo() && campo.ativo("chuva") && c.hp < c.hpMax) {
 				final int cura = c.curar((int) Math.ceil(c.hpMax * 0.05 - 1e-9));
 				if (cura > 0)
-					curaDeRodada(meuLado, cura, "Maré de Refluxo: " + nomeLado(c, meuLado) + " recupera " + cura + " de " + Nomes.VIGOR + " na Chuva.");
+					curaDeRodada(meuLado, cura, t("rinha.recupera_na_chuva", c.especie.passiva(lingua), nomeLado(c, meuLado), cura));
 			}
 		}
 		Especiais.contarRodada(c);
@@ -892,11 +895,11 @@ final class Rinha {
 			if (m.curaRodada > 0 && (m.soSob == null || campo.ativo(m.soSob)) && c.hp < c.hpMax) {
 				final int cura = c.curar((int) Math.ceil(c.hpMax * m.curaRodada - 1e-9));
 				if (cura > 0)
-					curaDeRodada(meuLado, cura, m.nome + ": " + nomeLado(c, meuLado) + " recupera " + cura + " de " + Nomes.VIGOR + ".");
+					curaDeRodada(meuLado, cura, t("rinha.recupera", m.nome, nomeLado(c, meuLado), cura));
 			}
 			if (m.folegoRodada > 0) {
 				c.ganharEnergia(m.folegoRodada);
-				passo(m.nome + ": +" + m.folegoRodada + " de fôlego para " + nomeLado(c, meuLado) + ".",
+				passo(t("rinha.folego_para", m.nome, m.folegoRodada, nomeLado(c, meuLado)),
 						() -> particulas(ent(meuLado), ParticleTypes.ELECTRIC_SPARK, 16));
 			}
 			if (m.drenoRodada > 0) {
@@ -905,8 +908,8 @@ final class Rinha {
 				final Combatente dono = m.drenoPara;
 				final boolean donoEmCampo = dono != null && dono.vivo() && (dono == meu() || dono == adv);
 				final int cura = donoEmCampo ? dono.curar(perda) : 0;
-				perdaDeRodada(c, meuLado, perda, m.nome + ": " + nomeLado(c, meuLado) + " perdeu " + perda + " de " + Nomes.VIGOR
-						+ (cura > 0 ? " e " + nomeLado(dono, !meuLado) + " recuperou " + cura : "") + ".", 0x6BBF3A);
+				perdaDeRodada(c, meuLado, perda, cura > 0 ? t("rinha.perdeu_e_recuperou", m.nome, nomeLado(c, meuLado), perda, nomeLado(dono, !meuLado), cura)
+						: t("rinha.perdeu_por", m.nome, nomeLado(c, meuLado), perda), 0x6BBF3A);
 			}
 			if (--m.rodadas > 0)
 				continue;
@@ -914,10 +917,9 @@ final class Rinha {
 			if (m.danoAtrasado > 0 && c.vivo()) {
 				final int perda = Math.min(c.hp, m.danoAtrasado);
 				c.hp -= perda;
-				perdaDeRodada(c, meuLado, perda, "O eco de " + m.nome + " voltou: " + nomeLado(c, meuLado) + " perdeu " + perda + " de " + Nomes.VIGOR + "!",
-						0xB8E6F0);
+				perdaDeRodada(c, meuLado, perda, t("rinha.eco", m.nome, nomeLado(c, meuLado), perda), 0xB8E6F0);
 			} else if (c.vivo())
-				passo(m.nome + " acabou.", null);
+				passo(t("rinha.acabou", m.nome), null);
 		}
 	}
 
@@ -998,8 +1000,8 @@ final class Rinha {
 			efeito.addProperty("so_troca", true);
 			efeito.addProperty("dano", total);
 			lado.add(new Armadilha(fonte, nome, efeito, new int[] { 0 }, new int[] { 0 }));
-			mostrar(new MotorSuporte.Nota(nome + ": espinhos no lado " + (meus.contains(dono) ? "do adversário" : "do " + Nomes.BANDO.toLowerCase())
-					+ " (quem trocar perde " + Math.round(total * 100) + "%).", dono, MotorSuporte.Visual.BUFF));
+			mostrar(new MotorSuporte.Nota(t(meus.contains(dono) ? "rinha.espinhos.adversario" : "rinha.espinhos.bando", nome, Math.round(total * 100)), dono,
+					MotorSuporte.Visual.BUFF));
 		}
 
 		@Override
@@ -1028,8 +1030,7 @@ final class Rinha {
 			lado.removeIf(a -> a.fonte().equals(fonte)); // não acumula: renova
 			lado.add(new Armadilha(fonte, nome, efeito, new int[] { efeito.has("cargas") ? efeito.get("cargas").getAsInt() : 0 },
 					new int[] { efeito.has("rodadas") ? efeito.get("rodadas").getAsInt() : 0 }));
-			mostrar(new MotorSuporte.Nota(nome + (proprio ? " espera no seu próprio lado" : " ficou armada no lado " + (meuLado ? "do adversário" : "do " + Nomes.BANDO.toLowerCase()))
-					+ (efeito.has("cura_rodada") ? ": cura quem estiver em campo." : proprio ? ": ajuda quem entrar." : ": pega quem atacar ou entrar."),
+			mostrar(new MotorSuporte.Nota(t("rinha.armadilha." + (!proprio ? meuLado ? "adversario" : "bando" : efeito.has("cura_rodada") ? "propria.cura" : "propria.ajuda"), nome),
 					noMeu ? meu() : adv, proprio ? MotorSuporte.Visual.BUFF : MotorSuporte.Visual.ARMADILHA));
 		}
 
@@ -1038,8 +1039,7 @@ final class Rinha {
 			final List<Armadilha> lado = meus.contains(usuario) ? armadilhasMeuLado : armadilhasLadoAdv;
 			final boolean havia = lado.removeIf(a -> !a.aFavor()); // o que ajuda fica
 			if (havia || !marca(efeito, "silencioso"))
-				mostrar(new MotorSuporte.Nota(havia ? "As armadilhas do lado de " + nome(usuario) + " foram removidas!"
-						: "Não havia armadilhas para remover.", usuario, havia ? MotorSuporte.Visual.CURA : MotorSuporte.Visual.FALHA));
+				mostrar(new MotorSuporte.Nota(havia ? t("rinha.armadilhas_removidas", nome(usuario)) : t("rinha.armadilhas_nenhuma"), usuario, havia ? MotorSuporte.Visual.CURA : MotorSuporte.Visual.FALHA));
 			return havia;
 		}
 
@@ -1213,6 +1213,11 @@ final class Rinha {
 		return quem.elementos().stream().mapToDouble(e -> Regras.multiplicadorElemental(DadosGaletocraft.get(), e, alvo)).max().orElse(1);
 	}
 
+	/** A chave da frase que tem uma versão para cada estado negativo. */
+	private static String doEstado(String chave, String estado) {
+		return chave + estado.toLowerCase(java.util.Locale.ROOT);
+	}
+
 	private String nomeLado(Combatente c, boolean meuLado) {
 		return meuLado ? c.nome() : desafio != null ? t("motor.nome.de", c.nome(), desafio.curto) : t("motor.nome.indomado", c.nome());
 	}
@@ -1235,11 +1240,11 @@ final class Rinha {
 		atk.comecarAcao();
 		Passivas.inicioDaAcao(atk, ctx);
 		if (!atk.podeUsar(g)) {
-			passo(nomeLado(atk, atkMeu) + " não tem fôlego para " + g.nome() + ".", null);
+			passo(t("rinha.sem_folego", nomeLado(atk, atkMeu), g.nome(lingua)), null);
 			return;
 		}
 		if ("Paralisia".equals(atk.estado) && rnd.nextDouble() < Regras.PARALISIA_CHANCE) {
-			passo(nomeLado(atk, atkMeu) + " está em choque e não conseguiu agir!",
+			passo(t("rinha.em_choque", nomeLado(atk, atkMeu)),
 					() -> particulas(ent(atkMeu), ParticleTypes.ELECTRIC_SPARK, 16));
 			return;
 		}
@@ -1252,7 +1257,7 @@ final class Rinha {
 				atk.hp -= autodano;
 				evento(atkMeu, autodano, "dano");
 			}
-			passo(nomeLado(atk, atkMeu) + " está com Tontura e se atrapalhou" + (autodano > 0 ? ": perdeu " + autodano + " de Vigor!" : "!"),
+			passo(autodano > 0 ? t("rinha.tonto_perdeu", nomeLado(atk, atkMeu), autodano) : t("rinha.tonto", nomeLado(atk, atkMeu)),
 					() -> {
 						particulas(ent(atkMeu), ParticleTypes.NOTE, 10);
 						sentirDor(ent(atkMeu));
@@ -1284,8 +1289,8 @@ final class Rinha {
 			}
 			atk.embalado = true;
 			final Plateia pl = plateia(atkMeu);
-			carimbo("EMBALO!", 0xFFD54A);
-			passo("EMBALO! A torcida empurra " + nomeLado(atk, atkMeu) + "!", () -> {
+			carimbo(t("rinha.carimbo.embalo"), 0xFFD54A);
+			passo(t("rinha.embalo", nomeLado(atk, atkMeu)), () -> {
 				particulas(ent(atkMeu), ParticleTypes.FIREWORK, 30);
 				som(ent(atkMeu), SoundEvents.FIREWORK_ROCKET_BLAST, 1.0f);
 				pl.fogos();
@@ -1295,7 +1300,8 @@ final class Rinha {
 		}
 		final ClipesRinha.Clipe clipe = ClipesRinha.de(atk.id(), g);
 		final boolean quartoGolpe = atkMeu && usadosMeu.size() == 3 && !Combatente.concentracao(g) && !usadosMeu.contains(g.id());
-		passo(nomeLado(atk, atkMeu) + " usou " + g.nome() + (ofensivo && Regras.MIRA_ATIVA ? " " + Regiao.values()[mira].comPreposicao() : "") + "!", () -> {
+		passo(ofensivo && Regras.MIRA_ATIVA ? t("rinha.usou_em", nomeLado(atk, atkMeu), g.nome(lingua), Regiao.values()[mira].comPreposicao(lingua))
+				: t("rinha.usou", nomeLado(atk, atkMeu), g.nome(lingua)), () -> {
 			// golpe com animação própria da espécie (cura, canto, bastão...): toca no lugar; os outros ataques investem
 			if (clipe != null && ent(atkMeu) != null && ent(atkMeu).tocar(clipe.nome())) {
 				// a animação já começou
@@ -1310,29 +1316,29 @@ final class Rinha {
 		// treino, golpe sem dano direto: basta o aprendiz em campo ver a execução
 		if (demonstracao(g, atkMeu) && !ofensivo && def == desafio.aprendiz) {
 			desafio.demonstrado = true;
-			passo(def.nome() + " observou " + g.nome() + " com atenção! Agora é vencer o treino.",
+			passo(t("rinha.treino.viu", def.nome(), g.nome(lingua)),
 					() -> particulas(ent(true), ParticleTypes.ENCHANT, 24));
 		}
 
 		// golpe que o bando ainda não usou nesta Rinha anima a torcida (variar o kit compensa)
 		if (!Combatente.concentracao(g) && (atkMeu ? usadosMeu : usadosAdv).add(g.id()))
-			animar(atkMeu, Torcida.INEDITO, "golpe inédito");
+			animar(atkMeu, Torcida.INEDITO, t("rinha.torcida.inedito"));
 		final List<Modificador> contamSuporte = atk.mods.stream().filter(m -> m.suportes > 0).toList();
 		try {
 			if (Combatente.concentracao(g)) {
 				atk.ganharEnergia(Regras.ENERGIA_CONCENTRACAO);
-				String extra = "";
+				String folego = "rinha.folego";
 				if (atk.estado != null && rnd.nextDouble() < Regras.CONCENTRACAO_LIMPA) {
-					extra = " e se livrou " + Nomes.doEstado(atk.estado);
+					folego = doEstado("rinha.folego_livrou.", atk.estado);
 					atk.estado = null;
 				}
-				passo(nomeLado(atk, atkMeu) + " recuperou fôlego" + extra + "!",
+				passo(t(folego, nomeLado(atk, atkMeu)),
 						() -> particulas(ent(atkMeu), ParticleTypes.ENCHANT, 30));
 				if (atkMeu && !penaRitmo && Regras.MIRA_ATIVA) {
 					penaRitmo = true;
 					penaValidade = 2;
 					penaCriadaAgora = true;
-					passo("Você ganhou uma Pena de Ritmo!", null);
+					passo(t("rinha.pena.ganhou"), null);
 				}
 				return;
 			}
@@ -1355,7 +1361,7 @@ final class Rinha {
 				if (atk.vivo() && ctx.emCampo(atk) && time(atk).stream().anyMatch(c -> c != atk && c.vivo())) {
 					final String preso = trocaBloqueada(atkMeu);
 					if (preso != null)
-						passo(nomeLado(atk, atkMeu) + " não voltou: " + preso + ".", null);
+						passo(t("rinha.nao_voltou", nomeLado(atk, atkMeu), preso), null);
 					else
 						ctx.trocarPorGolpe(atk);
 				}
@@ -1428,8 +1434,7 @@ final class Rinha {
 			pl.comemorar(ganho);
 		}, 0);
 		if (encheu)
-			passo(meuLado ? "Sua torcida está em festa: EMBALO pronto!"
-					: "A torcida de " + (desafio != null ? desafio.curto : "adversário") + " está em festa!", () -> {
+			passo(meuLado ? t("rinha.torcida.festa.sua") : desafio != null ? t("rinha.torcida.festa.dele", desafio.curto) : t("rinha.torcida.festa.adversaria"), () -> {
 						pl.festa(true);
 						som(ent(meuLado), SoundEvents.PLAYER_LEVELUP, 1.4f);
 					});
@@ -1444,9 +1449,9 @@ final class Rinha {
 		t.empurrar(-pontos);
 		if (meuLado)
 			salvarTorcida();
-		eventoTorcida(meuLado, t.valor() - antes, "esfriou");
+		eventoTorcida(meuLado, t.valor() - antes, t("rinha.torcida.esfriou"));
 		final Plateia pl = plateia(meuLado);
-		passo((meuLado ? "Sua torcida" : "A torcida adversária") + " esfriou.", () -> pl.festa(false));
+		passo(t(meuLado ? "rinha.torcida.esfriou.sua" : "rinha.torcida.esfriou.adversaria"), () -> pl.festa(false));
 	}
 
 	/** Guarda o ganho (ou a perda) para a tela mostrar flutuando ao lado da barra da torcida. */
@@ -1488,7 +1493,7 @@ final class Rinha {
 		if ("cocorion".equals(def.id()))
 			def.bonusDanca = true;
 		MotorSuporte.aoEsquivar(def, ctx);
-		animar(meus.contains(def), Torcida.ESQUIVA, "esquiva");
+		animar(meus.contains(def), Torcida.ESQUIVA, t("rinha.torcida.esquiva"));
 	}
 
 	/** Dano do golpe sem Mira, Guarda nem passivas (usado pela Tontura). */
@@ -1546,12 +1551,12 @@ final class Rinha {
 		if (preco > 0) {
 			atk.hp -= preco;
 			evento(atkMeu, preco, "dano");
-			passo(nomeLado(atk, atkMeu) + " gastou " + preco + " de " + Nomes.VIGOR + " no golpe.", () -> particulas(ent(atkMeu), ParticleTypes.CRIT, 10));
+			passo(t("rinha.gastou_vigor", nomeLado(atk, atkMeu), preco), () -> particulas(ent(atkMeu), ParticleTypes.CRIT, 10));
 		}
 		// Quebra-Forja: antes do dano, desfaz as proteções, o escudo e os bônus de defesa do alvo
 		final boolean quebrou = marca(regras, "quebra") && MotorSuporte.arrancarDefesas(def);
 		if (quebrou)
-			passo(g.nome() + " quebrou as defesas de " + alvo + "!", () -> particulas(ent(!atkMeu), ParticleTypes.CRIT, 16));
+			passo(t("rinha.quebrou_defesas", g.nome(lingua), alvo), () -> particulas(ent(!atkMeu), ParticleTypes.CRIT, 16));
 		// Lança de Obsidiana: proteções, escudo e bônus de defesa não contam
 		final boolean atravessa = marca(regras, "ignora_protecao");
 		final int df = def.atrEfetivo(Atributo.DEFESA_FISICA, atravessa), dm = def.atrEfetivo(Atributo.DEFESA_MAGICA, atravessa);
@@ -1612,8 +1617,7 @@ final class Rinha {
 		// Guarda: Grito Harmônico, Lança de Obsidiana... atravessam; Cinza nos Olhos tira a Guarda do alvo
 		int guardaDef = atkMeu ? guardaAdv : guardaJogador;
 		if (guardaDef >= 0 && (marca(regras, "ignora_guarda") || def.semGuarda())) {
-			passo(marca(regras, "ignora_guarda") ? g.nome() + " atravessou a Guarda de " + alvo + "!"
-					: alvo + " não conseguiu se guardar!", null, PASSO_GUARDA);
+			passo(marca(regras, "ignora_guarda") ? t("rinha.guarda.atravessou", g.nome(lingua), alvo) : t("rinha.guarda.sem", alvo), null, PASSO_GUARDA);
 			guardaDef = -1;
 		}
 		final boolean guardaCerta = guardaDef == mira, guardaErrada = guardaDef >= 0 && guardaDef != mira;
@@ -1631,7 +1635,7 @@ final class Rinha {
 			if (perda > 0) {
 				atk.hp -= perda;
 				evento(atkMeu, perda, "dano");
-				passo("Fúria do Deserto: " + nomeLado(atk, atkMeu) + " gasta " + perda + " de " + Nomes.VIGOR + "!",
+				passo(t("rinha.furia", atk.especie.passiva(lingua), nomeLado(atk, atkMeu), perda),
 						() -> particulas(ent(atkMeu), new DustParticleOptions(0xD8B26A, 1.3f), 16));
 			}
 		}
@@ -1655,12 +1659,12 @@ final class Rinha {
 		for (int h = 0; h < chances.length && def.vivo(); h++) {
 			// golpe em sequência: cada acerto seguinte tem a sua chance
 			if (h > 0 && rnd.nextDouble() >= chances[h]) {
-				passo(g.nome() + " parou no " + h + "º acerto.", null);
+				passo(t(h == 1 ? "rinha.parou.acerto" : "rinha.parou.acertos", g.nome(lingua), h), null);
 				break;
 			}
 			if (!inesquivavel && rnd.nextDouble() * 100 < chanceEsquiva(atk, def)) {
-				carimbo("ESQUIVOU!", 0xF0E6CC);
-				passo(alvo + " se esquivou!", () -> {
+				carimbo(t("rinha.carimbo.esquivou"), 0xF0E6CC);
+				passo(t("motor.esquivou", alvo), () -> {
 					voltarInvestida();
 					particulas(ent(!atkMeu), ParticleTypes.CLOUD, 8);
 				});
@@ -1668,7 +1672,7 @@ final class Rinha {
 				break; // o primeiro golpe esquivado encerra a ação
 			}
 			if (rnd.nextDouble() >= precisao) {
-				passo(Regras.MIRA_ATIVA ? "Errou a mira " + reg.comPreposicao() + "!" : nomeLado(atk, atkMeu) + " errou o golpe!", () -> {
+				passo(Regras.MIRA_ATIVA ? t("rinha.errou_mira", reg.comPreposicao(lingua)) : t("rinha.errou", nomeLado(atk, atkMeu)), () -> {
 					voltarInvestida();
 					particulas(ent(!atkMeu), ParticleTypes.SMOKE, 8);
 				});
@@ -1688,25 +1692,25 @@ final class Rinha {
 			}
 			if (pctExtra > 0) {
 				dano *= 1 + pctExtra / 100.0;
-				notas.add(g.nome() + " +" + pctExtra + "%");
+				notas.add(g.nome(lingua) + " +" + pctExtra + "%");
 			}
 			if (quebrou)
-				dano *= Passivas.bonus("quebra", (int) numero(regras, "quebra_dano", 0), notas);
+				dano *= Passivas.bonus(t("rinha.nota.quebra"), (int) numero(regras, "quebra_dano", 0), notas);
 			dano *= Passivas.fatorDano(lingua, g, atk, def, h, notas) * Especiais.fatorDano(lingua, g, atk, campo, notas);
 			if (h == 0)
 				dano *= Especiais.fatorPrimeiroAcerto(lingua, g, atk, def, notas);
 			if (furia)
-				dano *= Passivas.bonus("Fúria", (int) Math.round(Regras.FURIA_BONUS * 100), notas);
+				dano *= Passivas.bonus(t("rinha.nota.furia"), (int) Math.round(Regras.FURIA_BONUS * 100), notas);
 			if (vigorPerdido > 0)
-				dano *= Passivas.bonus("Vigor baixo", vigorPerdido, notas);
+				dano *= Passivas.bonus(t("rinha.nota.vigor_baixo"), vigorPerdido, notas);
 			if (atk.embalado)
-				dano *= Passivas.bonus("Embalo", (int) Math.round(Torcida.EMBALO_DANO * 100), notas);
+				dano *= Passivas.bonus(t("rinha.nota.embalo"), (int) Math.round(Torcida.EMBALO_DANO * 100), notas);
 			if ("Queimadura".equals(atk.estado))
-				dano *= Passivas.bonus("Chamusca", -(int) Math.round(Regras.QUEIMADURA_DANO * 100), notas);
+				dano *= Passivas.bonus(Nomes.estado(lingua, atk.estado), -(int) Math.round(Regras.QUEIMADURA_DANO * 100), notas);
 			if (danoCausado != 0)
-				dano *= Passivas.bonus(danoCausado > 0 ? "bônus" : "redutor", danoCausado, notas);
+				dano *= Passivas.bonus(t(danoCausado > 0 ? "rinha.nota.bonus" : "rinha.nota.redutor"), danoCausado, notas);
 			if (danoRecebido != 0)
-				dano *= Passivas.bonus(danoRecebido < 0 ? "defesa" : "exposto", danoRecebido, notas);
+				dano *= Passivas.bonus(t(danoRecebido < 0 ? "rinha.nota.defesa" : "rinha.nota.exposto"), danoRecebido, notas);
 			if (protecao != null && protecao.reducao(fisico) > 0)
 				dano *= Passivas.bonus(protecao.nome, -protecao.reducao(fisico), notas);
 			// anatomia: região exposta +15% ou golpe final na região rompida +25% (não acumulam; teto 1,4)
@@ -1716,23 +1720,23 @@ final class Rinha {
 			} else if (def.rompida == mira && def.finalizador && guardaDef != mira) {
 				anatomia = 1 + Regiao.BONUS_FINALIZADOR;
 				def.finalizador = false;
-				notas.add("golpe final +25%");
+				notas.add(t("rinha.nota.golpe_final"));
 			} else if (def.pressao[mira] >= Regiao.EXPOSTA) {
 				anatomia = 1 + Regiao.BONUS_EXPOSTA;
-				notas.add("região exposta +15%");
+				notas.add(t("rinha.nota.regiao_exposta"));
 			}
 			dano *= Math.min(Regiao.TETO_ANATOMIA, anatomia);
 			// Cabeçada de Basalto: golpe de finalização numa região exposta ou rompida
 			if (bonusRegiao > 0 && (def.pressao[mira] >= Regiao.EXPOSTA || def.rompida == mira)) {
 				dano *= 1 + bonusRegiao / 100.0;
-				notas.add(g.nome() + " +" + Math.round(bonusRegiao) + "%");
+				notas.add(g.nome(lingua) + " +" + Math.round(bonusRegiao) + "%");
 			}
 			boolean penaNoAtaque = false;
 			if (h == 0 && atkMeu && usarPena && penaRitmo && !penaCriadaAgora) {
 				dano *= 1 + Regras.BONUS_PENA_RITMO;
 				penaRitmo = false;
 				penaNoAtaque = true;
-				notas.add("Pena de Ritmo +12%");
+				notas.add(t("rinha.nota.pena"));
 			}
 			if (guardaCerta)
 				dano *= Regiao.GUARDA_CERTA_DANO;
@@ -1744,7 +1748,7 @@ final class Rinha {
 			final int noEscudo = atravessa ? 0 : Math.min(def.escudo, bruto);
 			if (noEscudo > 0) {
 				def.escudo -= noEscudo;
-				notas.add("escudo −" + noEscudo);
+				notas.add(t("rinha.nota.escudo", noEscudo));
 			}
 			int calculado = Math.min(def.hp, bruto - noEscudo);
 			// Revide das Marés: o golpe coberto não derruba; Asas da Vigília: segura só o golpe que derrubaria
@@ -1757,9 +1761,9 @@ final class Rinha {
 			final int final_ = calculado;
 			// a guarda aparece ANTES do impacto (com a vida ainda cheia): a barra só desce no passo do impacto
 			if (h == 0 && guardaCerta)
-				passo("Guarda certa! " + alvo + " protegeu " + reg.comPreposicao().substring(reg.comPreposicao().indexOf(' ') + 1) + ".", null, PASSO_GUARDA);
+				passo(t("rinha.guarda.certa", alvo, reg.curto(lingua)), null, PASSO_GUARDA);
 			else if (h == 0 && guardaErrada)
-				passo("Guarda errada! " + alvo + " protegia " + Regiao.values()[guardaDef].curto + ".", null, PASSO_GUARDA);
+				passo(t("rinha.guarda.errada", alvo, Regiao.values()[guardaDef].curto(lingua)), null, PASSO_GUARDA);
 			def.hp -= final_;
 			def.acertadoNaRodada = true;
 			if (final_ > 0 || noEscudo > 0) {
@@ -1791,16 +1795,16 @@ final class Rinha {
 				def.pressao[mira] = Math.min(tetoRegiao, def.pressao[mira] + add);
 			}
 
-			final String eficacia = h > 0 ? (multiplo ? (h + 1) + "º acerto!" : "Golpe duplo!")
-					: mult >= 2 ? "É super eficaz!" : mult <= 0.5 ? "Não é muito eficaz..." : null;
+			final String eficacia = h > 0 ? (multiplo ? t("rinha.acerto_n", h + 1) : t("rinha.golpe_duplo"))
+					: mult >= 2 ? t("rinha.eficacia.super") : mult <= 0.5 ? t("rinha.eficacia.pouca") : null;
 			if (h == 0 && mult >= 2)
-				carimbo("SUPER EFICAZ!", 0xFFC83A);
+				carimbo(t("rinha.carimbo.super_eficaz"), 0xFFC83A);
 			else if (h > 0)
-				carimbo(multiplo ? (h + 1) + "º ACERTO!" : "GOLPE DUPLO!", 0xFFE07A);
+				carimbo(multiplo ? t("rinha.carimbo.acerto_n", h + 1) : t("rinha.carimbo.golpe_duplo"), 0xFFE07A);
 			final Elemento el = g.elemento();
 			// o impacto: barra de vida, número de dano, piscar, partículas e som juntos, no pico do bote
-			passo((eficacia != null ? eficacia + " " : "") + alvo + " perdeu " + final_ + " de Vigor"
-					+ (notas.isEmpty() ? "" : " (" + String.join(", ", notas) + ")") + ".", () -> {
+			final String perdeu = Textos.maiuscula(notas.isEmpty() ? t("rinha.perdeu", alvo, final_) : t("rinha.perdeu_com", alvo, final_, String.join(", ", notas)));
+			passo(eficacia != null ? eficacia + " " + perdeu : perdeu, () -> {
 						voltarInvestida();
 						impacto(ent(!atkMeu), el);
 						if (atkMeu && mult >= 2)
@@ -1813,7 +1817,7 @@ final class Rinha {
 			def.gastar(contamRecebido);
 		if (salvou) {
 			def.protecoes.remove(salva);
-			passo(salva.nome + ": " + alvo + " aguentou de pé!", () -> particulas(ent(!atkMeu), ParticleTypes.END_ROD, 16));
+			passo(t("rinha.aguentou", salva.nome, alvo), () -> particulas(ent(!atkMeu), ParticleTypes.END_ROD, 16));
 		}
 		// a proteção usada some; a que devolve dano devolve agora
 		if (acertou && protecao != null) {
@@ -1823,7 +1827,7 @@ final class Rinha {
 				final int volta = Math.min(atk.hp, dev);
 				atk.hp -= volta;
 				evento(atkMeu, volta, "dano");
-				passo(protecao.nome + ": " + alvo + " devolveu " + volta + " de dano!", () -> {
+				passo(t("rinha.devolveu", protecao.nome, alvo, volta), () -> {
 					particulas(ent(atkMeu), ParticleTypes.CRIT, 14);
 					sentirDor(ent(atkMeu));
 				});
@@ -1845,11 +1849,11 @@ final class Rinha {
 			return;
 		// espetáculo que anima a torcida: super eficaz, golpe forte, bravura (acertar com pouco Vigor)
 		if (mult >= 2)
-			animar(atkMeu, Torcida.SUPER_EFICAZ, "super eficaz");
+			animar(atkMeu, Torcida.SUPER_EFICAZ, t("rinha.torcida.super_eficaz"));
 		if (total >= def.hpMax * Torcida.FRACAO_FORTE)
-			animar(atkMeu, Torcida.GOLPE_FORTE, "golpe forte");
+			animar(atkMeu, Torcida.GOLPE_FORTE, t("rinha.torcida.golpe_forte"));
 		if (atk.vivo() && atk.hp <= atk.hpMax * Torcida.FRACAO_BRAVURA)
-			animar(atkMeu, Torcida.BRAVURA, "bravura");
+			animar(atkMeu, Torcida.BRAVURA, t("rinha.torcida.bravura"));
 		// recuo do golpe (Investida de Terreiro) e o preço do Coração de Duas Chamas: sem cair abaixo de 1
 		final double recuo = contamAtaque.stream().mapToDouble(m -> m.recuoHp).sum();
 		final int perdaRecuo = (int) Math.ceil(atk.hpMax * recuo - 1e-9) + (int) Math.ceil(total * numero(regras, "recuo", 0) - 1e-9);
@@ -1858,17 +1862,17 @@ final class Rinha {
 			if (perda > 0) {
 				atk.hp -= perda;
 				evento(atkMeu, perda, "dano");
-				passo(nomeLado(atk, atkMeu) + " sentiu o tranco: perdeu " + perda + " de " + Nomes.VIGOR + ".",
+				passo(t("rinha.tranco", nomeLado(atk, atkMeu), perda),
 						() -> particulas(ent(atkMeu), ParticleTypes.CRIT, 10));
 			}
 		}
 		// Pacto da Retomada: o primeiro ataque que acerta depois de entrar cura
-		final double retomada = atk.vivo() ? atk.gastarCuraAoAcertar() : 0;
-		if (retomada > 0) {
-			final int cura = atk.curar((int) Math.ceil(atk.hpMax * retomada - 1e-9));
+		final Modificador retomada = atk.vivo() ? atk.gastarCuraAoAcertar() : null;
+		if (retomada != null) {
+			final int cura = atk.curar((int) Math.ceil(atk.hpMax * retomada.curaAoAcertar - 1e-9));
 			if (cura > 0) {
 				evento(atkMeu, cura, "cura");
-				passo("Pacto da Retomada: " + nomeLado(atk, atkMeu) + " recuperou " + cura + " de " + Nomes.VIGOR + "!",
+				passo(t("motor.recuperou_vigor_por", retomada.nome, nomeLado(atk, atkMeu), cura),
 						() -> particulas(ent(atkMeu), ParticleTypes.HAPPY_VILLAGER, 12));
 			}
 		}
@@ -1878,7 +1882,7 @@ final class Rinha {
 			final int cura = atk.curar((int) Math.ceil(total * dreno * Especiais.fatorCura(atk) - 1e-9));
 			if (cura > 0) {
 				evento(atkMeu, cura, "cura");
-				passo(nomeLado(atk, atkMeu) + " sugou " + cura + " de " + Nomes.VIGOR + "!",
+				passo(t("rinha.sugou", nomeLado(atk, atkMeu), cura),
 						() -> particulas(ent(atkMeu), ParticleTypes.HAPPY_VILLAGER, 12));
 			}
 		}
@@ -1899,7 +1903,7 @@ final class Rinha {
 		// treino, golpe de dano: o aprendiz precisa receber um acerto válido
 		if (demonstracao(g, atkMeu) && def == desafio.aprendiz) {
 			desafio.demonstrado = true;
-			passo(def.nome() + " sentiu " + g.nome() + " na pele! Agora é vencer o treino.",
+			passo(t("rinha.treino.sentiu", def.nome(), g.nome(lingua)),
 					() -> particulas(ent(true), ParticleTypes.ENCHANT, 24));
 		}
 		if (def.vivo()) {
@@ -1910,26 +1914,26 @@ final class Rinha {
 				def.rompida = mira;
 				def.rupturaRestante = Regiao.DURACAO_RUPTURA;
 				def.finalizador = true;
-				passo("RUPTURA! " + reg.curto + " de " + alvo + " " + reg.verbo("rompeu", "romperam") + ": " + reg.textoRuptura() + "!", () -> {
+				passo(reg.t(lingua, "rompeu", alvo, reg.textoRuptura(lingua)), () -> {
 					particulas(ent(!atkMeu), ParticleTypes.EXPLOSION, 1);
 					som(ent(!atkMeu), SoundEvents.SHIELD_BREAK.value(), 1.0f);
 				});
 			} else if (!expostaAntes && def.pressao[mira] >= Regiao.EXPOSTA) {
-				passo(reg.curto + " de " + alvo + " " + reg.verbo("ficou", "ficaram") + " " + reg.exposta() + "! (+15% de dano ali)", null);
+				passo(reg.t(lingua, "se_expos", alvo), null);
 			}
 			// Leitura Perfeita: guarda certa numa região que já estava exposta, com dano, sem romper agora
 			if (guardaCerta && expostaAntes && def.rompida != mira && !def.bonusLeitura) {
 				def.bonusLeitura = true;
-				passo("Leitura Perfeita! " + def.nome() + " ganha +8 de pressão no próximo ataque.", null);
+				passo(t("rinha.leitura", def.nome()), null);
 			}
 			// Canto da Guarda (Pena de Ritmo na Guarda): guarda certa devolve +15 de energia
 			if (!atkMeu && penaModo == 2 && penaRitmo && !penaCriadaAgora && guardaDef >= 0) {
 				penaRitmo = false;
 				if (guardaCerta) {
 					def.ganharEnergia(Regiao.PENA_GUARDA_ENERGIA);
-					passo("Canto da Guarda: " + def.nome() + " recuperou 15 de fôlego!", null);
+					passo(t("rinha.pena.canto", def.nome()), null);
 				} else {
-					passo("A Pena de Ritmo foi gasta na guarda errada.", null);
+					passo(t("rinha.pena.guarda_errada"), null);
 				}
 			}
 			if (acertosComDano > 0)
@@ -1941,7 +1945,7 @@ final class Rinha {
 		} else {
 			chamaReencarnada(def, !atkMeu);
 			if (!def.vivo())
-				animar(atkMeu, Torcida.NOCAUTE, "nocaute");
+				animar(atkMeu, Torcida.NOCAUTE, t("rinha.torcida.nocaute"));
 		}
 		if (!atk.vivo())
 			chamaReencarnada(atk, atkMeu);
@@ -1954,7 +1958,7 @@ final class Rinha {
 			final int perda = Math.min(atk.hp, (int) Math.ceil(atk.hpMax * espinhos - 1e-9));
 			atk.hp -= perda;
 			evento(atkMeu, perda, "dano");
-			passo(nomeLado(atk, atkMeu) + " se feriu ao bater: perdeu " + perda + " de " + Nomes.VIGOR + "!", () -> {
+			passo(t("rinha.se_feriu", nomeLado(atk, atkMeu), perda), () -> {
 				particulas(ent(atkMeu), ParticleTypes.FLAME, 12);
 				sentirDor(ent(atkMeu));
 			});
@@ -1963,7 +1967,7 @@ final class Rinha {
 		final int ganho = cura > 0 && def.vivo() ? def.curar((int) Math.ceil(def.hpMax * cura - 1e-9)) : 0;
 		if (ganho > 0) {
 			evento(!atkMeu, ganho, "cura");
-			passo(nomeLado(def, !atkMeu) + " se recolheu e recuperou " + ganho + " de " + Nomes.VIGOR + "!",
+			passo(t("rinha.se_recolheu", nomeLado(def, !atkMeu), ganho),
 					() -> particulas(ent(!atkMeu), ParticleTypes.HAPPY_VILLAGER, 12));
 		}
 	}
@@ -1981,7 +1985,7 @@ final class Rinha {
 			}
 			case "marca" -> {
 				if (def.marcas.remove(Especiais.SELO) != null)
-					passo("O " + Especiais.SELO + " se desfez.", null);
+					passo(t("rinha.selo_se_desfez"), null);
 			}
 			default -> throw new IllegalStateException("gasta desconhecido: " + oQue);
 		}
@@ -2031,14 +2035,14 @@ final class Rinha {
 			return false;
 		if (alvo.estado != null) {
 			if (avisar)
-				passo(nomeLado(alvo, alvoMeu) + " já está com " + Nomes.estado(alvo.estado) + ".", null);
+				passo(t("rinha.ja_esta_com", nomeLado(alvo, alvoMeu), Nomes.estado(lingua, alvo.estado)), null);
 			return false;
 		}
 		// Guarda da Primeira Luz: o primeiro estado não pega e volta para quem está do outro lado
 		for (Modificador m : new ArrayList<>(alvo.mods))
 			if (m.bloqueiaEstado != null && ("*".equals(m.bloqueiaEstado) || m.bloqueiaEstado.equals(estado))) {
 				alvo.mods.remove(m);
-				passo(m.nome + " protegeu " + nomeLado(alvo, alvoMeu) + " " + Nomes.doEstado(estado) + "!",
+				passo(t(doEstado("rinha.protegeu.", estado), m.nome, nomeLado(alvo, alvoMeu)),
 						() -> particulas(ent(alvoMeu), ParticleTypes.END_ROD, 10));
 				final Combatente outro = ctx.adversario(alvo);
 				if (m.devolveEstado && outro != null && outro.vivo())
@@ -2047,7 +2051,7 @@ final class Rinha {
 			}
 		final Modificador imune = alvo.imuneA(estado);
 		if (imune != null) {
-			passo(imune.nome + " protegeu " + nomeLado(alvo, alvoMeu) + " " + Nomes.doEstado(estado) + "!",
+			passo(t(doEstado("rinha.protegeu.", estado), imune.nome, nomeLado(alvo, alvoMeu)),
 					() -> particulas(ent(alvoMeu), ParticleTypes.END_ROD, 10));
 			return false;
 		}
@@ -2060,8 +2064,8 @@ final class Rinha {
 			case "Paralisia" -> ParticleTypes.ELECTRIC_SPARK;
 			default -> new DustParticleOptions(0x8A3FD1, 1.3f);
 		};
-		passo(nomeLado(alvo, alvoMeu) + " recebeu " + Nomes.estado(estado) + "!", () -> particulas(ent(alvoMeu), p, 20));
-		animar(!alvoMeu, Torcida.ESTADO, "estado");
+		passo(t(doEstado("rinha.recebeu.", estado), nomeLado(alvo, alvoMeu)), () -> particulas(ent(alvoMeu), p, 20));
+		animar(!alvoMeu, Torcida.ESTADO, t("rinha.torcida.estado"));
 		return true;
 	}
 
@@ -2073,7 +2077,7 @@ final class Rinha {
 		c.hp = Math.max(1, (int) Math.ceil(c.hpMax * 0.10 - 1e-9));
 		c.estado = null;
 		evento(meuLado, c.hp, "cura");
-		passo("Chama Reencarnada! " + nomeLado(c, meuLado) + " renasceu das cinzas!", () -> {
+		passo(t("rinha.renasceu", c.especie.passiva(lingua), Textos.maiuscula(nomeLado(c, meuLado))), () -> {
 			particulas(ent(meuLado), ParticleTypes.FLAME, 40);
 			particulas(ent(meuLado), ParticleTypes.LAVA, 8);
 			som(ent(meuLado), SoundEvents.BLAZE_SHOOT, 1.0f);
@@ -2088,8 +2092,8 @@ final class Rinha {
 	private String capturaBloqueada() {
 		final ItemStack pena = acharPena();
 		if (pena.isEmpty())
-			return "Você não tem a Pena de Captura.";
-		return Regras.lendario(adv.especie.raridade()) && PenaDoJogador.nivel(jogador) < 5 ? "Só a Pena de nível 5 captura Lendas." : null;
+			return t("rinha.captura.sem_pena");
+		return Regras.lendario(adv.especie.raridade()) && PenaDoJogador.nivel(jogador) < 5 ? t("rinha.captura.so_nivel_5") : null;
 	}
 
 	/** Pena de Captura pelo botão ITENS: força = R·F·H·S; gasta a ação do treinador. */
@@ -2099,20 +2103,20 @@ final class Rinha {
 		final int nivelPena = PenaDoJogador.nivel(jogador);
 		final double chance = Regras.chanceCaptura(d, adv.especie.raridade(), adv.individuo.nivel(), nivelPena,
 				Regras.fatorHpCaptura(adv.hp, adv.hpMax), "Paralisia".equals(adv.estado) ? Regras.PARALISIA_CAPTURA : 1.0);
-		passo("Você usou a Pena de Captura!", () -> particulas(entAdv, new DustParticleOptions(0xE0115F, 1.2f), 20));
+		passo(t("rinha.captura.usou"), () -> particulas(entAdv, new DustParticleOptions(0xE0115F, 1.2f), 20));
 		if (rnd.nextDouble() * 100 >= chance) {
-			passo("Ah, não! O " + adv.nome() + " escapou da Pena!", null);
+			passo(t("rinha.captura.escapou", adv.nome()), null);
 			return false;
 		}
 		finalizando = true;
 		// a XP sai no mesmo passo em que ele é guardado: se o jogador sair antes, não há nem uma coisa nem outra
-		passo("Pegou! " + adv.nome() + " foi capturado!", () -> {
+		passo(t("rinha.captura.pegou", adv.nome()), () -> {
 			CapturaPena.feixeDoRubi(mundo, jogador, entAdv);
 			final boolean especieNova = br.galetocraft.captura.Descobertas.de(jogador).conhecimento(adv.id())
 					!= br.galetocraft.captura.Descobertas.Conhecimento.CAPTURADA;
 			final EquipeTreinador.Guardado novo = CapturaPena.guardar(jogador, adv.especie, adv.individuo, true);
 			entAdv.discard();
-			final StringBuilder resumo = new StringBuilder(adv.nome() + " capturado! Veja seu bando com a tecla G.");
+			final StringBuilder resumo = new StringBuilder(t("rinha.captura.resumo", adv.nome()));
 			repartirXp(especieNova ? "xp.lutou_especie_nova" : "xp.lutou_captura", PartilhaXp.get().captura(xpDaVitoria(), especieNova), novo.id(), resumo);
 			gravarEquipe();
 			finalizar(resumo.toString(), EventosRinha.Fim.CAPTURA);
@@ -2131,15 +2135,15 @@ final class Rinha {
 
 	private void vitoria() {
 		if (ensaio()) {
-			passo("Vitória!", null);
-			finalizar("Vitória!", EventosRinha.Fim.VITORIA);
+			passo(t("rinha.vitoria"), null);
+			finalizar(t("rinha.vitoria"), EventosRinha.Fim.VITORIA);
 			return;
 		}
 		// ele cai e fica: o resto do fim é a CenaFinal, com o jogador já solto
-		carimbo("VITÓRIA!", 0xFFD54A);
-		passo(desafio == null ? "O " + adv.nome() + " indomado foi derrotado!"
-				: desafio.ensina() ? "Você venceu o treino de " + desafio.nome + "!" : "Você venceu " + desafio.nome + "!", () -> cair(ent(false)), DESMAIO);
-		final StringBuilder resumo = new StringBuilder("Vitória!");
+		carimbo(t("rinha.carimbo.vitoria"), 0xFFD54A);
+		passo(desafio == null ? t("rinha.venceu.no_mato", adv.nome()) : t(desafio.ensina() ? "rinha.venceu.treino" : "rinha.venceu", desafio.nome),
+				() -> cair(ent(false)), DESMAIO);
+		final StringBuilder resumo = new StringBuilder(t("rinha.vitoria"));
 		if (desafio == null || desafio.daXp)
 			repartirXp("xp.lutou", xpDaVitoria(), null, resumo);
 		if (desafio != null && desafio.ensina())
@@ -2199,7 +2203,7 @@ final class Rinha {
 			return;
 		resumo.append(t("xp.resumo_nivel", c.nome(), ganho.subiuPara()));
 		passo(t("xp.subiu", c.nome(), ganho.subiuPara()), () -> som(entMeu, SoundEvents.PLAYER_LEVELUP, 1.0f));
-		ganho.golpes().forEach(novo -> passo(t("xp.aprendeu", c.nome(), novo.nome()), null));
+		ganho.golpes().forEach(novo -> passo(t("xp.aprendeu", c.nome(), novo.nome(lingua)), null));
 	}
 
 	/** O resto do Bando: uma linha com a XP, outra com quem subiu. Os golpes novos deles vão para o chat, no fim. */
@@ -2216,7 +2220,7 @@ final class Rinha {
 			umSo = t("xp.subiu", nome, ganho.subiuPara());
 			subiram.add(t("xp.nome_e_nivel", nome, ganho.subiuPara()));
 			resumo.append(t("xp.resumo_nivel", nome, ganho.subiuPara()));
-			ganho.golpes().forEach(novo -> aprendidosAssistindo.add(t("xp.aprendeu", nome, novo.nome())));
+			ganho.golpes().forEach(novo -> aprendidosAssistindo.add(t("xp.aprendeu", nome, novo.nome(lingua))));
 		}
 		if (!subiram.isEmpty())
 			passo(subiram.size() == 1 ? umSo : t("xp.subiram", String.join(" · ", subiram)),
@@ -2227,8 +2231,7 @@ final class Rinha {
 	private void aprenderNoTreino(StringBuilder resumo) {
 		final Combatente ap = desafio.aprendiz;
 		if (!desafio.demonstrado) {
-			passo("Vitória, mas " + ap.nome() + " não " + (desafio.ofensivo() ? "levou" : "viu") + " " + desafio.golpe.nome()
-					+ ". Tente de novo!", null);
+			passo(t(desafio.ofensivo() ? "rinha.treino.nao_levou" : "rinha.treino.nao_viu", ap.nome(), desafio.golpe.nome(lingua)), null);
 			return;
 		}
 		ap.individuo.aprenderComMestre(desafio.golpe.id());
@@ -2238,8 +2241,8 @@ final class Rinha {
 			ap.individuo.escolherGolpes(escolhidos);
 		}
 		br.galetocraft.captura.Descobertas.aprenderComMestre(jogador, ap.especie, desafio.golpe.id());
-		resumo.append(" · ").append(ap.nome()).append(" aprendeu ").append(desafio.golpe.nome());
-		passo(ap.nome() + " aprendeu " + desafio.golpe.nome() + " com " + desafio.nome + "!",
+		resumo.append(t("rinha.treino.resumo", ap.nome(), desafio.golpe.nome(lingua)));
+		passo(t("rinha.treino.aprendeu", ap.nome(), desafio.golpe.nome(lingua), desafio.nome),
 				() -> som(entMeu, SoundEvents.PLAYER_LEVELUP, 1.4f));
 	}
 
@@ -2258,8 +2261,7 @@ final class Rinha {
 					alguem |= c.individuo.ganharTempera(g.getKey(), g.getValue()) > 0;
 		if (!alguem)
 			return null;
-		return "Têmpera: " + String.join(", ", ganho.entrySet().stream().map(g -> "+" + g.getValue() + " em " + g.getKey().nome(lingua)).toList())
-				+ " para quem lutou!";
+		return t("rinha.tempera", String.join(", ", ganho.entrySet().stream().map(g -> t("rinha.tempera.ponto", g.getValue(), g.getKey().nome(lingua))).toList()));
 	}
 
 	/** Agenda o fim depois das mensagens que ainda estão na fila. */
@@ -2533,7 +2535,7 @@ final class Rinha {
 			o.add("desafio", de);
 			if (desafio.ensina()) {
 				final JsonObject t = new JsonObject();
-				t.addProperty("golpe", desafio.golpe.nome());
+				t.addProperty("golpe", desafio.golpe.nome(lingua));
 				t.addProperty("aprendiz", desafio.aprendiz.nome());
 				t.addProperty("demonstrado", desafio.demonstrado);
 				t.addProperty("ofensivo", desafio.ofensivo());
@@ -2563,7 +2565,7 @@ final class Rinha {
 		final JsonArray atrs = new JsonArray();
 		for (Atributo a : Atributo.values()) {
 			final JsonObject at = new JsonObject();
-			at.addProperty("sigla", a.sigla);
+			at.addProperty("sigla", a.sigla(lingua));
 			at.addProperty("valor", m.atrEfetivo(a));
 			atrs.add(at);
 		}
@@ -2608,19 +2610,19 @@ final class Rinha {
 		final JsonArray golpes = new JsonArray();
 		for (Golpe g : m.golpes) {
 			final JsonObject j = new JsonObject();
-			j.addProperty("nome", g.nome());
+			j.addProperty("nome", g.nome(lingua));
 			j.addProperty("elemento", g.elemento() == null ? "" : g.elemento().name());
 			j.addProperty("poder", g.poder() == null ? 0 : g.poder());
 			j.addProperty("energia", m.custo(g));
 			j.addProperty("categoria", g.categoria() == null ? "suporte" : g.categoria());
-			j.addProperty("descricao", g.descricao() == null ? "" : g.descricao());
+			j.addProperty("descricao", g.descricao() == null ? "" : g.descricao(lingua));
 			j.addProperty("estado", g.estado() == null ? "" : g.estado());
 			j.addProperty("chanceEstado", g.chanceEstado() == null ? 0 : g.chanceEstado());
 			j.addProperty("id", g.id());
 			final String motivo = motivo(g, m);
 			j.addProperty("pode", m.podeUsar(g) && motivo == null);
 			if (motivo != null)
-				j.addProperty("motivo", "Não dá agora: " + motivo + ".");
+				j.addProperty("motivo", t("rinha.nao_da_agora", motivo));
 			j.addProperty("troca", temTroca(g) || marca(br.galetocraft.dados.Suportes.get().ataque(g.id()), "bate_e_volta") && trocaBloqueada(true) == null
 					&& maisInteiro(meus, m) >= 0);
 			golpes.add(j);
@@ -2662,14 +2664,14 @@ final class Rinha {
 		lado.addProperty("apelido", Apelidos.comArtigo(lingua, c.individuo, c.apelido));
 	}
 
-	private static JsonObject golpeJson(Golpe g, Combatente dono) {
+	private JsonObject golpeJson(Golpe g, Combatente dono) {
 		final JsonObject j = new JsonObject();
-		j.addProperty("nome", g.nome());
+		j.addProperty("nome", g.nome(lingua));
 		j.addProperty("elemento", g.elemento() == null ? "" : g.elemento().name());
 		j.addProperty("poder", g.poder() == null ? 0 : g.poder());
 		j.addProperty("energia", g.energia() == null ? 0 : g.energia());
 		j.addProperty("categoria", g.categoria() == null ? "suporte" : g.categoria());
-		j.addProperty("descricao", g.descricao() == null ? "" : g.descricao());
+		j.addProperty("descricao", g.descricao() == null ? "" : g.descricao(lingua));
 		j.addProperty("estado", g.estado() == null ? "" : g.estado());
 		j.addProperty("chanceEstado", g.chanceEstado() == null ? 0 : g.chanceEstado());
 		j.addProperty("pode", dono.podeUsar(g));
@@ -2678,7 +2680,6 @@ final class Rinha {
 	}
 
 	private JsonObject lado(Combatente c) {
-		final DadosGaletocraft d = DadosGaletocraft.get();
 		final JsonObject j = new JsonObject();
 		j.addProperty("especie", c.id());
 		j.addProperty("nome", c.nome());
@@ -2688,13 +2689,13 @@ final class Rinha {
 		final JsonArray el = new JsonArray();
 		c.especie.elementos().forEach(e -> el.add(e.name()));
 		j.add("elementos", el);
-		j.addProperty("passiva", c.especie.passiva() == null ? "" : c.especie.passiva());
-		j.addProperty("passivaDescricao", c.especie.passivaDescricao() == null ? "" : c.especie.passivaDescricao());
+		j.addProperty("passiva", c.especie.passiva() == null ? "" : c.especie.passiva(lingua));
+		j.addProperty("passivaDescricao", c.especie.passivaDescricao() == null ? "" : c.especie.passivaDescricao(lingua));
 		j.addProperty("hp", c.hp);
 		j.addProperty("hpMax", c.hpMax);
 		j.addProperty("energia", c.energia);
 		j.addProperty("estado", c.estado == null ? "" : c.estado);
-		j.addProperty("estadoDescricao", c.estado == null ? "" : d.descricaoEstado(c.estado));
+		j.addProperty("estadoDescricao", Nomes.estadoTexto(lingua, c.estado));
 		final JsonArray ef = new JsonArray();
 		c.efeitosAtivos(lingua).forEach(ef::add);
 		j.add("efeitos", ef);

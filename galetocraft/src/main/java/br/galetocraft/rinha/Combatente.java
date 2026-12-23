@@ -385,11 +385,11 @@ final class Combatente {
 		return regras != null && regras.has("gasta_tudo") ? Math.max(c, energia) : c;
 	}
 
-	/** Cura do próximo ataque que acertar (Pacto da Retomada): devolve a fração e gasta o efeito. */
-	double gastarCuraAoAcertar() {
-		final double f = mods.stream().mapToDouble(m -> m.curaAoAcertar).max().orElse(0);
+	/** Cura do próximo ataque que acertar (Pacto da Retomada): devolve o maior efeito e gasta todos (null = nenhum). */
+	Modificador gastarCuraAoAcertar() {
+		final Modificador maior = mods.stream().filter(m -> m.curaAoAcertar > 0).max(java.util.Comparator.comparingDouble(m -> m.curaAoAcertar)).orElse(null);
 		mods.removeIf(m -> m.curaAoAcertar > 0);
-		return f;
+		return maior;
 	}
 
 	void ganharEnergia(int quanto) {
