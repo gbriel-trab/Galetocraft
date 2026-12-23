@@ -259,6 +259,7 @@ public final class VisitasCena implements CenaNoJogo {
 		palco.conferirIgual("sim", deitou, "o jogador deita na cama");
 		palco.conferir(palco.esperarAte(200, () -> palco.noServidor(p -> !p.isSleeping() && p.level().getDayTime() % 24000 < 1000)), "acorda de manhã");
 		palco.log("enquanto dormia: " + lista());
+		Relogio.acelerar(palco, 21); // a virada é percebida uma vez por segundo: até lá ainda pode chegar um dos da noite
 		recomecar();
 		Relogio.acelerar(palco, 700);
 		palco.log("acordou: " + lista());
