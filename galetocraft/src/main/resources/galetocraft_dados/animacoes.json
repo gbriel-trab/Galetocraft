@@ -1,5 +1,5 @@
 {
- "_aviso": "Gerado por ferramentas/integrar_aprovados.py. clipes = duração em ticks; andar e correr = velocidade de chão (blocos/s) em que o pé não patina, na altura do jogo.",
+ "_aviso": "Gerado por ferramentas/integrar_aprovados.py. clipes = duração em ticks; andar e correr = velocidade de chão (blocos/s) em que o pé não patina, na altura do jogo; estrelas = o anel de estrelas em volta da cabeça de quem caiu (blocos: esquerda, cima, frente e raio); penas = as cores das penas que voam quando ele se sacode.",
  "especies": {
   "pirococo": {
    "clipes": {
@@ -17,12 +17,24 @@
     "cantar": 40,
     "exibir": 32,
     "desmaio": 40,
+    "levantar": 64,
     "ciscar": 48,
     "sacudir": 26,
     "olhar": 60
    },
    "andar": 0.436,
-   "correr": 0.955
+   "correr": 0.955,
+   "estrelas": [
+    0.756,
+    0.58,
+    0.593,
+    0.324
+   ],
+   "penas": [
+    "#4F1A33",
+    "#982439",
+    "#EBC597"
+   ]
   },
   "cocorrego": {
    "clipes": {
@@ -40,12 +52,24 @@
     "cantar": 40,
     "exibir": 32,
     "desmaio": 40,
+    "levantar": 64,
     "ciscar": 48,
     "sacudir": 26,
     "olhar": 60
    },
    "andar": 0.824,
-   "correr": 1.294
+   "correr": 1.294,
+   "estrelas": [
+    1.026,
+    0.89,
+    0.814,
+    0.544
+   ],
+   "penas": [
+    "#96CDF9",
+    "#F16C0B",
+    "#1C3769"
+   ]
   },
   "esporoco": {
    "clipes": {
@@ -64,12 +88,24 @@
     "cantar": 40,
     "exibir": 32,
     "desmaio": 40,
+    "levantar": 64,
     "ciscar": 48,
     "sacudir": 26,
     "olhar": 60
    },
    "andar": 0.36,
-   "correr": 0.767
+   "correr": 0.767,
+   "estrelas": [
+    0.591,
+    0.631,
+    0.505,
+    0.35
+   ],
+   "penas": [
+    "#23543B",
+    "#D32D43",
+    "#67182E"
+   ]
   },
   "cocorak": {
    "clipes": {
@@ -87,12 +123,24 @@
     "cantar": 40,
     "exibir": 32,
     "desmaio": 40,
+    "levantar": 64,
     "ciscar": 48,
     "sacudir": 26,
     "olhar": 60
    },
    "andar": 0.912,
-   "correr": 1.921
+   "correr": 1.921,
+   "estrelas": [
+    1.178,
+    1.65,
+    0.903,
+    0.518
+   ],
+   "penas": [
+    "#FFBD5A",
+    "#6C2B63",
+    "#AD5125"
+   ]
   },
   "cocorion": {
    "clipes": {
@@ -110,12 +158,24 @@
     "cantar": 40,
     "exibir": 32,
     "desmaio": 40,
+    "levantar": 64,
     "ciscar": 48,
     "sacudir": 26,
     "olhar": 60
    },
    "andar": 0.604,
-   "correr": 1.495
+   "correr": 1.495,
+   "estrelas": [
+    0.522,
+    0.652,
+    0.386,
+    0.338
+   ],
+   "penas": [
+    "#197330",
+    "#FFF6F0",
+    "#C7A3C2"
+   ]
   },
   "cocorvolt": {
    "clipes": {
@@ -133,12 +193,24 @@
     "cantar": 40,
     "exibir": 32,
     "desmaio": 40,
+    "levantar": 64,
     "ciscar": 48,
     "sacudir": 26,
     "olhar": 60
    },
    "andar": 0.936,
-   "correr": 1.913
+   "correr": 1.913,
+   "estrelas": [
+    0.654,
+    1.351,
+    0.454,
+    0.302
+   ],
+   "penas": [
+    "#694A69",
+    "#292039",
+    "#CD8A6C"
+   ]
   },
   "taturico": {
    "clipes": {
@@ -156,12 +228,24 @@
     "cantar": 40,
     "exibir": 32,
     "desmaio": 40,
+    "levantar": 64,
     "ciscar": 48,
     "sacudir": 26,
     "olhar": 60
    },
    "andar": 0.335,
-   "correr": 0.751
+   "correr": 0.751,
+   "estrelas": [
+    0.14,
+    0.734,
+    0.588,
+    0.424
+   ],
+   "penas": [
+    "#95412E",
+    "#C9653D",
+    "#F1922A"
+   ]
   },
   "axococo": {
    "clipes": {
@@ -179,12 +263,24 @@
     "cantar": 40,
     "exibir": 32,
     "desmaio": 40,
+    "levantar": 64,
     "ciscar": 48,
     "sacudir": 26,
     "olhar": 60
    },
    "andar": 0.274,
-   "correr": 0.614
+   "correr": 0.614,
+   "estrelas": [
+    0.261,
+    0.602,
+    0.426,
+    0.414
+   ],
+   "penas": [
+    "#7D619F",
+    "#FCD7C0",
+    "#4185CC"
+   ]
   },
   "vagalo": {
    "clipes": {
@@ -202,12 +298,24 @@
     "cantar": 40,
     "exibir": 32,
     "desmaio": 40,
+    "levantar": 64,
     "ciscar": 48,
     "sacudir": 26,
     "olhar": 60
    },
    "andar": 0.308,
-   "correr": 0.689
+   "correr": 0.689,
+   "estrelas": [
+    0.348,
+    0.582,
+    0.28,
+    0.401
+   ],
+   "penas": [
+    "#15454C",
+    "#F6C27E",
+    "#287780"
+   ]
   },
   "morcegalo": {
    "clipes": {
@@ -225,12 +333,24 @@
     "cantar": 40,
     "exibir": 32,
     "desmaio": 40,
+    "levantar": 64,
     "ciscar": 48,
     "sacudir": 26,
     "olhar": 60
    },
    "andar": 0.289,
-   "correr": 0.648
+   "correr": 0.648,
+   "estrelas": [
+    0.492,
+    0.536,
+    0.253,
+    0.354
+   ],
+   "penas": [
+    "#4B2542",
+    "#D5A5D0",
+    "#A8345C"
+   ]
   },
   "espinhoco": {
    "clipes": {
@@ -248,12 +368,24 @@
     "cantar": 40,
     "exibir": 32,
     "desmaio": 40,
+    "levantar": 64,
     "ciscar": 48,
     "sacudir": 26,
     "olhar": 60
    },
    "andar": 0.284,
-   "correr": 0.635
+   "correr": 0.635,
+   "estrelas": [
+    0.258,
+    0.634,
+    0.348,
+    0.401
+   ],
+   "penas": [
+    "#873E2E",
+    "#F4BC82",
+    "#A0B638"
+   ]
   },
   "salambrasa": {
    "clipes": {
@@ -271,12 +403,24 @@
     "cantar": 40,
     "exibir": 32,
     "desmaio": 40,
+    "levantar": 64,
     "ciscar": 48,
     "sacudir": 26,
     "olhar": 60
    },
    "andar": 0.189,
-   "correr": 0.423
+   "correr": 0.423,
+   "estrelas": [
+    0.291,
+    0.493,
+    0.245,
+    0.378
+   ],
+   "penas": [
+    "#5D2939",
+    "#D74430",
+    "#FB8647"
+   ]
   },
   "quartzalo": {
    "clipes": {
@@ -294,12 +438,24 @@
     "cantar": 40,
     "exibir": 32,
     "desmaio": 40,
+    "levantar": 64,
     "ciscar": 48,
     "sacudir": 26,
     "olhar": 60
    },
    "andar": 0.483,
-   "correr": 1.081
+   "correr": 1.081,
+   "estrelas": [
+    0.386,
+    0.604,
+    0.356,
+    0.39
+   ],
+   "penas": [
+    "#AA4B34",
+    "#F4BA86",
+    "#D88D61"
+   ]
   },
   "carangoco": {
    "clipes": {
@@ -317,12 +473,24 @@
     "cantar": 40,
     "exibir": 32,
     "desmaio": 40,
+    "levantar": 64,
     "ciscar": 48,
     "sacudir": 26,
     "olhar": 60
    },
    "andar": 0.381,
-   "correr": 0.854
+   "correr": 0.854,
+   "estrelas": [
+    0.47,
+    0.755,
+    0.506,
+    0.387
+   ],
+   "penas": [
+    "#A62726",
+    "#F45437",
+    "#2A3A70"
+   ]
   },
   "faiscoco": {
    "clipes": {
@@ -340,12 +508,24 @@
     "cantar": 40,
     "exibir": 32,
     "desmaio": 40,
+    "levantar": 64,
     "ciscar": 48,
     "sacudir": 26,
     "olhar": 60
    },
    "andar": 0.318,
-   "correr": 0.712
+   "correr": 0.712,
+   "estrelas": [
+    0.465,
+    0.763,
+    0.382,
+    0.395
+   ],
+   "penas": [
+    "#CE1F29",
+    "#533442",
+    "#F19520"
+   ]
   },
   "libeloco": {
    "clipes": {
@@ -363,9 +543,21 @@
     "cantar": 40,
     "exibir": 32,
     "desmaio": 40,
+    "levantar": 64,
     "sacudir": 26,
     "olhar": 60
-   }
+   },
+   "estrelas": [
+    0.343,
+    0.475,
+    0.295,
+    0.346
+   ],
+   "penas": [
+    "#214597",
+    "#EAFAF3",
+    "#8EC3CE"
+   ]
   },
   "castoroco": {
    "clipes": {
@@ -383,12 +575,24 @@
     "cantar": 40,
     "exibir": 32,
     "desmaio": 40,
+    "levantar": 64,
     "ciscar": 48,
     "sacudir": 26,
     "olhar": 60
    },
    "andar": 0.344,
-   "correr": 0.769
+   "correr": 0.769,
+   "estrelas": [
+    0.294,
+    0.789,
+    0.414,
+    0.454
+   ],
+   "penas": [
+    "#8D4028",
+    "#DE7127",
+    "#D3B945"
+   ]
   },
   "mariposoco": {
    "clipes": {
@@ -406,12 +610,24 @@
     "cantar": 40,
     "exibir": 32,
     "desmaio": 40,
+    "levantar": 64,
     "ciscar": 48,
     "sacudir": 26,
     "olhar": 60
    },
    "andar": 0.43,
-   "correr": 0.962
+   "correr": 0.962,
+   "estrelas": [
+    0.491,
+    0.639,
+    0.342,
+    0.406
+   ],
+   "penas": [
+    "#68203C",
+    "#FFC27A",
+    "#E47F2F"
+   ]
   },
   "renacoco": {
    "clipes": {
@@ -431,12 +647,24 @@
     "cantar": 40,
     "exibir": 32,
     "desmaio": 40,
+    "levantar": 64,
     "ciscar": 48,
     "sacudir": 26,
     "olhar": 60
    },
    "andar": 0.544,
-   "correr": 1.139
+   "correr": 1.139,
+   "estrelas": [
+    1.109,
+    0.64,
+    0.545,
+    0.342
+   ],
+   "penas": [
+    "#A4CFE2",
+    "#812359",
+    "#A4467B"
+   ]
   },
   "frankoco": {
    "clipes": {
@@ -455,12 +683,24 @@
     "cantar": 40,
     "exibir": 32,
     "desmaio": 40,
+    "levantar": 64,
     "ciscar": 48,
     "sacudir": 26,
     "olhar": 60
    },
    "andar": 0.677,
-   "correr": 1.515
+   "correr": 1.515,
+   "estrelas": [
+    1.214,
+    1.452,
+    0.77,
+    0.449
+   ],
+   "penas": [
+    "#949537",
+    "#C1B456",
+    "#EBDB9C"
+   ]
   },
   "cabacoco": {
    "clipes": {
@@ -480,12 +720,24 @@
     "cantar": 40,
     "exibir": 32,
     "desmaio": 40,
+    "levantar": 64,
     "ciscar": 48,
     "sacudir": 26,
     "olhar": 60
    },
    "andar": 0.653,
-   "correr": 1.461
+   "correr": 1.461,
+   "estrelas": [
+    0.208,
+    1.04,
+    0.596,
+    0.475
+   ],
+   "penas": [
+    "#A1355C",
+    "#4B202F",
+    "#C47A5D"
+   ]
   },
   "sirenoco": {
    "clipes": {
@@ -506,12 +758,24 @@
     "cantar": 40,
     "exibir": 32,
     "desmaio": 40,
+    "levantar": 64,
     "ciscar": 48,
     "sacudir": 26,
     "olhar": 60
    },
    "andar": 0.437,
-   "correr": 0.915
+   "correr": 0.915,
+   "estrelas": [
+    0.849,
+    0.832,
+    0.502,
+    0.359
+   ],
+   "penas": [
+    "#304582",
+    "#D5CED9",
+    "#222040"
+   ]
   },
   "quetzalcoco": {
    "clipes": {
@@ -532,12 +796,24 @@
     "cantar": 40,
     "exibir": 32,
     "desmaio": 40,
+    "levantar": 64,
     "ciscar": 48,
     "sacudir": 26,
     "olhar": 60
    },
    "andar": 0.509,
-   "correr": 1.035
+   "correr": 1.035,
+   "estrelas": [
+    1.023,
+    1.209,
+    0.858,
+    0.388
+   ],
+   "penas": [
+    "#18695C",
+    "#F2DCBA",
+    "#A42E43"
+   ]
   },
   "wukoco": {
    "clipes": {
@@ -560,11 +836,23 @@
     "cantar": 40,
     "exibir": 32,
     "desmaio": 40,
+    "levantar": 64,
     "sacudir": 26,
     "olhar": 60
    },
    "andar": 0.403,
-   "correr": 0.845
+   "correr": 0.845,
+   "estrelas": [
+    0.596,
+    0.794,
+    0.463,
+    0.325
+   ],
+   "penas": [
+    "#A74430",
+    "#FFCC54",
+    "#4E4B4D"
+   ]
   }
  }
 }

@@ -26,7 +26,8 @@ public final class EventosRinha {
 	 * @param lutaram     os galetos do jogador que entraram em campo (os de verdade, com o nível de depois)
 	 * @param adversarios as espécies que o adversário levou
 	 * @param nivelAdv    o maior nível do lado de lá
-	 * @param indomado    o galeto do mato que lutou, se ele ainda está no mundo (null em desafio)
+	 * @param indomado    o galeto do mato que lutou, se ele ainda está no mundo (null em desafio e depois de uma captura). Se
+	 *                    ele perdeu, está desmaiado na {@link CenaFinal} e vai correr para o mato, a não ser que seja o rival
 	 * @param rodadas     em que rodada ela acabou
 	 */
 	public record Resultado(ServerPlayer jogador, Desafio desafio, Fim fim, List<EquipeTreinador.Guardado> lutaram,

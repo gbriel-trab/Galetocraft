@@ -1,6 +1,6 @@
 # Grande balanceamento dos golpes (29/11/2026)
 
-> **Histórico.** Em 22/12/2026 todos os golpes foram revistos de novo. Os valores em vigor estão no [COMBATE.md](COMBATE.md).
+> **Histórico.** Em 22/12/2026 todos os golpes foram revistos de novo. Os valores em vigor estão no [COMBATE.md](COMBATE.md). Só a conta da XP do Bando, no fim deste arquivo, está em vigor.
 
 Pedido do dono: rever todos os golpes para o meta do jogo, com total liberdade. Golpes repetidos ganham outra função; mecânicas sem nenhum golpe (Mira, Guarda, Choque, golpe em sequência, prioridade...) passam a ter golpes. Os golpes de assinatura mudam pouco e mantêm a ideia original.
 
@@ -192,3 +192,61 @@ Pedido do dono: rever todos os golpes para o meta do jogo, com total liberdade. 
 | Cascata de Centelhas | Cocórion (Mestre) | 100 / 50 | 95 / 50 · Choque 30% | Cascata elétrica: 30% de chance de Choque. | redutor de Defesa repetido |
 | Martelo do Trovão | Cocórion (Mestre) | 125 / 70 | 125 / 70 · Choque 20% | Martelo do trovão: 20% de chance de Choque. | dano puro sem nada |
 | Foco Centelhante | Pirococó (Mestre) | — / 45 | — / 35 | Carrega energia: o próximo golpe mágico causa +60% de dano. | +25% de AtM ≈ +12% de dano |
+
+<!-- xp-do-bando: gerado por ferramentas/conta_xp.py -->
+## XP do Bando (23/12/2026)
+
+Conta do cartão 15, *De grão em grão* (`estudos/feedback_jogadores/ESTUDO.md`): quantas vitórias e capturas leva cada nível, antes e depois. Esta seção está em vigor e é gerada por `ferramentas/conta_xp.py --gravar`; os números que se podem mudar estão em `galetocraft_dados/xp_bando.json`.
+
+| Quem | Antes | Agora |
+|---|---|---|
+| Entrou em campo e venceu | 100% da vitória | 100% |
+| Ficou de fora, no Bando | nada | 50% (o jogador pode desligar) |
+| Captura de espécie nova no Galetário | nada | 100% de uma vitória contra aquele galeto |
+| Captura de espécie repetida | nada | 25% dela |
+
+Na captura vale a mesma divisão: quem lutou leva o valor cheio e o resto do Bando 50% dele. Fora da Rinha, o primeiro do Bando conta como quem lutou. O recém-capturado e quem está no Plantel não ganham. (50% é também a parte do amigo na arquibancada, que vem depois.)
+
+**Como ler:** vitórias ou capturas contra um Caipira do nível que o jogo sorteia (de 3 abaixo a 1 acima do mais forte do Bando). Raçudo vale 1,25 vez, Campeão 1,9, Encantado 2,3 e Lenda 2,8. Captura de espécie nova conta como uma vitória. **Antes**, quem luta precisava das mesmas vitórias desta tabela; quem assiste nunca subia, e captura não dava XP a ninguém.
+
+| Do nível | XP que falta | Vitórias de quem luta | Vitórias de quem assiste | Capturas repetidas, quem lutou | Capturas repetidas, quem assistiu |
+|---|--:|--:|--:|--:|--:|
+| 5 ao 10 | 1.315 | 12 | 24 | 47 | 95 |
+| 10 ao 15 | 3.165 | 18 | 35 | 69 | 139 |
+| 15 ao 20 | 5.765 | 23 | 45 | 90 | 181 |
+| 20 ao 25 | 9.115 | 28 | 56 | 111 | 223 |
+| 25 ao 30 | 13.215 | 33 | 66 | 132 | 264 |
+| 30 ao 35 | 18.065 | 38 | 76 | 153 | 306 |
+| 35 ao 40 | 23.665 | 44 | 87 | 173 | 348 |
+| 40 ao 45 | 30.015 | 49 | 97 | 194 | 389 |
+| 45 ao 50 | 37.115 | 54 | 107 | 215 | 430 |
+| 50 ao 60 | 98.530 | 123 | 245 | 491 | 984 |
+| 60 ao 70 | 135.930 | 144 | 287 | 574 | 1.149 |
+| 70 ao 80 | 179.330 | 164 | 328 | 656 | 1.314 |
+| 80 ao 90 | 228.730 | 185 | 369 | 739 | 1.479 |
+| 90 ao 100 | 284.130 | 205 | 411 | 821 | 1.645 |
+| 5 ao 50 | 141.435 | 295 | 589 | 1.180 | 2.372 |
+| 5 ao 100 | 1.068.085 | 1.114 | 2.227 | 4.458 | 8.940 |
+
+**O Bando andando junto.** Todos começam no nível 5 e o mesmo galeto luta sempre:
+
+| Quem luta chega ao nível | Vitórias (antes e agora) | Quem só assistiu, antes | Quem só assistiu, agora |
+|---|--:|--:|--:|
+| 10 | 12 | 5 | 8 |
+| 20 | 52 | 5 | 15 |
+| 30 | 112 | 5 | 23 |
+| 40 | 193 | 5 | 31 |
+| 50 | 295 | 5 | 39 |
+| 75 | 640 | 5 | 59 |
+| 100 | 1.114 | 5 | 78 |
+
+### Decisão: ficam os valores do cartão
+
+- **Quem luta sobe no ritmo de antes.** O 100% não mudou; o que mudou é que ninguém do Bando fica parado.
+- **Somando o Bando inteiro, cada vitória rende no máximo 3 vezes o que rendia,** e só quando um galeto luta sozinho. Com três em campo, 1,3 vez.
+- **Trocar para dar XP já existia e continua melhor.** Um galeto do nível 5 no Bando de um nível 50 chega ao 30 em 45 vitórias entrando em campo uma vez por Rinha (como antes) e em 89 só assistindo.
+- **Captura não soma, troca.** O capturado sai do mundo e o vencido corre para o mato: cada indomado rende uma vitória ou uma captura, nunca as duas. Do 5 ao 50 só capturando repetidos seriam 1.180 capturas, contra 295 vitórias.
+- **Espécie nova acaba.** As 24 espécies juntas valem umas 40 vitórias contra Caipira, 13% do caminho do 5 ao 50, uma vez só por jogador.
+- **Fora da Rinha não há bônus de azarão.** A conta usa o nível mais alto do Bando, e não o do primeiro: sem isso, um galeto fraco na frente levaria 1,5 vez a XP por uma captura sem luta nenhuma.
+- **Quem não paga continua não pagando:** Rinha de nível fixo e desafio sem XP não dão nada a ninguém, nem a quem assiste.
+<!-- fim: xp-do-bando -->

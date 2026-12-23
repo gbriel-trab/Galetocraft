@@ -3,11 +3,17 @@ package br.galetocraft.rinha;
 import java.util.ArrayList;
 import java.util.List;
 
-import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.server.level.ServerLevel;
+import br.galetocraft.GaletocraftMod;
+import br.galetocraft.captura.EquipeTreinador;
+import br.galetocraft.entidade.GaloEntity;
+import br.galetocraft.entidade.Papel;
 import br.galetocraft.registro.ModSons;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.Vec3;
@@ -16,7 +22,8 @@ import net.minecraft.world.phys.Vec3;
  * A Torcida do Terreiro no mundo (03/12; em volta da rinha desde 07/12): galinhas na arquibancada de feno. Ela cresce conforme a torcida enche
  * (quem chegou fica até o fim da Rinha), pula e bate asa com notas musicais quando ganha pontos, faz festa quando
  * enche e solta faíscas de fogos no Embalo. São galinhas comuns sem IA, invulneráveis e silenciosas (os sons vêm
- * daqui), marcadas com {@link #MARCA} e removidas quando a Rinha acaba.
+ * daqui), marcadas com {@link #MARCA} e removidas quando a arena se desmonta. Junto da torcida do jogador assistem os galetos
+ * do Bando que ficaram de fora (ideia 15): são cópias ({@link Papel#PLATEIA}), que pulam com ela e cantam na vitória.
  */
 final class Plateia {
 	static final String MARCA = "galetocraft_torcida";
@@ -43,6 +50,12 @@ final class Plateia {
 	private final Vec3 centro;
 	/** Ticks que faltam do pulo (as galinhas sobem e voltam ao chão, batendo asa). */
 	private int pulo, festaTick;
+	/** Os do Bando que vieram assistir, o lugar de cada um e o andamento do coro da vitória (−1 = ninguém está cantando). */
+	private final List<GaloEntity> bando = new ArrayList<>();
+	private final List<Vec3> lugaresDoBando = new ArrayList<>();
+	private int coro = -1;
+	/** Ticks entre a entrada de um e de outro no coro. */
+	private static final int COMPASSO = 9;
 	private boolean emFesta;
 	/** A Rinha acabou: nenhuma galinha nova chega (senão ficaria órfã no mundo). */
 	private boolean fechada;
@@ -56,6 +69,33 @@ final class Plateia {
 		this.mundo = mundo;
 		this.centro = centro;
 		lugares.addAll(assentos);
+	}
+
+	/** O tamanho do corpo deste galeto, para a arena achar um lugar em que ele caiba. */
+	static EntityDimensions corpo(EquipeTreinador.Guardado g) {
+		return BuiltInRegistries.ENTITY_TYPE.getValue(GaletocraftMod.id(g.especie())).getDimensions();
+	}
+
+	/** Os galetos do Bando que ficaram de fora chegam aos lugares que a arena guardou para eles (null = não coube). */
+	void receber(List<EquipeTreinador.Guardado> galetos, List<Vec3> lugaresDeles) {
+		for (int i = 0; i < galetos.size(); i++) {
+			final Vec3 v = lugaresDeles.get(i);
+			final EquipeTreinador.Guardado g = galetos.get(i);
+			final GaloEntity e = v == null ? null : GaloEntity.porCopia(mundo, g.especie(), g.individuo(), Papel.PLATEIA, v, giroPara(v));
+			if (e == null)
+				continue;
+			e.setNoAi(true);
+			e.setNoGravity(true);
+			e.setInvulnerable(true);
+			mundo.sendParticles(ParticleTypes.CLOUD, v.x, v.y + 0.5, v.z, 8, 0.3, 0.3, 0.3, 0.01);
+			bando.add(e);
+			lugaresDoBando.add(v);
+		}
+	}
+
+	/** De frente para o meio da roda. */
+	private float giroPara(Vec3 lugar) {
+		return (float) (Math.toDegrees(Math.atan2(centro.z - lugar.z, centro.x - lugar.x)) - 90.0);
 	}
 
 	/** Quantas galinhas para este valor da torcida, nestes lugares (metade com ela vazia, todos com ela cheia). */
@@ -88,7 +128,7 @@ final class Plateia {
 			g.setSilent(true);
 			g.addTag(MARCA);
 			ATIVAS.add(g.getUUID());
-			final float yaw = (float) (Math.toDegrees(Math.atan2(centro.z - v.z, centro.x - v.x)) - 90.0);
+			final float yaw = giroPara(v);
 			g.snapTo(v.x, v.y, v.z, yaw, 0);
 			g.setYHeadRot(yaw);
 			g.setYBodyRot(yaw);
@@ -106,8 +146,18 @@ final class Plateia {
 			g.setPos(g.getX(), g.getY() + 0.45, g.getZ());
 			mundo.sendParticles(ParticleTypes.NOTE, g.getX(), g.getY() + 0.9, g.getZ(), notas, 0.25, 0.15, 0.25, 1.0);
 		}
+		for (int i = 0; i < bando.size(); i++) {
+			final Vec3 v = lugaresDoBando.get(i);
+			bando.get(i).setPos(v.x, v.y + 0.45, v.z);
+			mundo.sendParticles(ParticleTypes.NOTE, v.x, v.y + bando.get(i).getBbHeight() + 0.5, v.z, notas, 0.3, 0.15, 0.3, 1.0);
+		}
 		if (!galinhas.isEmpty())
 			mundo.playSound(null, galinhas.get(0).blockPosition(), ModSons.VOZ, SoundSource.NEUTRAL, 1.0f, 1.3f);
+	}
+
+	/** Vitória: os do Bando respondem ao canto do vencedor, um depois do outro, cada um na sua voz. */
+	void cantar() {
+		coro = 0;
 	}
 
 	/** Torcida cheia: festa até o Embalo ser usado (corações e notas de vez em quando). */
@@ -135,12 +185,19 @@ final class Plateia {
 
 	/** A cada tick do servidor: termina o pulo e mantém a festa. */
 	void tick() {
-		if (pulo > 0 && --pulo == 0)
-			for (int i = 0; i < galinhas.size(); i++) {
-				final Mob g = galinhas.get(i);
-				final Vec3 v = lugares.get(i);
-				g.setPos(v.x, v.y, v.z);
-			}
+		if (pulo > 0 && --pulo == 0) {
+			for (int i = 0; i < galinhas.size(); i++)
+				galinhas.get(i).setPos(lugares.get(i));
+			for (int i = 0; i < bando.size(); i++)
+				bando.get(i).setPos(lugaresDoBando.get(i));
+		}
+		if (coro >= 0 && ++coro % COMPASSO == 0) {
+			final int vez = coro / COMPASSO - 1;
+			if (vez >= bando.size())
+				coro = -1;
+			else
+				bando.get(vez).cantar();
+		}
 		if (emFesta && ++festaTick % 20 == 0 && !galinhas.isEmpty()) {
 			final Mob g = galinhas.get((festaTick / 20) % galinhas.size());
 			mundo.sendParticles(ParticleTypes.NOTE, g.getX(), g.getY() + 0.9, g.getZ(), 2, 0.2, 0.1, 0.2, 1.0);
@@ -159,5 +216,11 @@ final class Plateia {
 			}
 		}
 		galinhas.clear();
+		for (GaloEntity g : bando)
+			if (g.isAlive()) {
+				mundo.sendParticles(ParticleTypes.POOF, g.getX(), g.getY(0.5), g.getZ(), 10, g.getBbWidth() / 3, g.getBbHeight() / 3, g.getBbWidth() / 3, 0.02);
+				g.discard();
+			}
+		bando.clear();
 	}
 }

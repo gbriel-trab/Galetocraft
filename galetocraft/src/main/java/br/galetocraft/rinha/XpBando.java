@@ -1,0 +1,173 @@
+package br.galetocraft.rinha;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.UUID;
+
+import br.galetocraft.captura.Apelidos;
+import br.galetocraft.captura.Descobertas;
+import br.galetocraft.captura.EquipeTreinador;
+import br.galetocraft.dados.Aprendizado;
+import br.galetocraft.dados.DadosGaletocraft;
+import br.galetocraft.dados.Especie;
+import br.galetocraft.dados.PartilhaXp;
+import br.galetocraft.dados.Regras;
+import br.galetocraft.galo.Individuo;
+import br.galetocraft.jogador.Preferencias;
+import br.galetocraft.texto.Textos;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+
+/**
+ * De grão em grão (ideia 15): a XP do Bando. Dentro da Rinha quem reparte e narra é a {@link Rinha}, que sabe quem lutou;
+ * aqui moram as contas que as duas usam, o que acontece com quem ganha (nível e golpes novos) e a XP dada fora dela, com
+ * aviso no chat: a da captura no mundo e a do amigo na arquibancada.
+ */
+public final class XpBando {
+	private XpBando() {}
+
+	/** O que a XP fez com um galeto: o nível a que ele subiu (0 = não subiu) e os golpes que aprendeu no caminho. */
+	record Ganho(int subiuPara, List<Aprendizado.Item> golpes) {
+		boolean subiu() {
+			return subiuPara > 0;
+		}
+	}
+
+	public static void registrar() {
+		EventosRinha.CAPTUROU.register((jogador, novo, especieNova, naRinha) -> {
+			if (!naRinha)
+				capturaNoMundo(jogador, novo, especieNova);
+		});
+	}
+
+	// ---------------------------------------------------------------- contas
+
+	/** A XP inteira de uma vitória contra um galeto desta espécie e nível, para um lado cujo mais forte tem {@code maiorNivel}. */
+	public static long vitoria(Especie especie, int nivel, int maiorNivel) {
+		return Regras.xpRinha(DadosGaletocraft.get(), especie.raridade(), nivel, maiorNivel, "PvE_selvagem");
+	}
+
+	/** Ainda ganha XP? (No nível máximo não há o que ganhar nem o que avisar.) */
+	static boolean sobe(Individuo individuo) {
+		return individuo.nivel() < Regras.NIVEL_MAXIMO;
+	}
+
+	/** O resto do Bando, que assistiu e ainda pode subir. Ninguém, se o jogador desligou a divisão. */
+	static List<EquipeTreinador.Guardado> assistiram(ServerPlayer jogador, Collection<UUID> menosEstes) {
+		return !Preferencias.de(jogador, Preferencias.DIVIDIR_XP) ? List.of()
+				: EquipeTreinador.de(jogador).equipe().stream().filter(g -> !menosEstes.contains(g.id()) && sobe(g.individuo())).toList();
+	}
+
+	/** Soma a XP. Quem sobe aprende os golpes do caminho, e o golpe novo já entra na vaga que o jogador deixou livre. */
+	static Ganho ganhar(Especie especie, Individuo individuo, long xp) {
+		final int antes = individuo.nivel();
+		if (individuo.ganharXp(xp) <= 0)
+			return new Ganho(0, List.of());
+		final List<Aprendizado.Item> golpes = especie == null ? List.of() : Aprendizado.get().porNivel(especie.numero()).stream()
+				.filter(g -> g.nivel() > antes && g.nivel() <= individuo.nivel()).toList();
+		for (Aprendizado.Item novo : golpes) {
+			final List<String> escolhidos = new ArrayList<>(individuo.golpesEscolhidos());
+			if (escolhidos.isEmpty() || escolhidos.size() >= Individuo.VAGAS_GOLPES || escolhidos.contains(novo.id()))
+				continue;
+			escolhidos.add(novo.id());
+			individuo.escolherGolpes(escolhidos);
+		}
+		return new Ganho(individuo.nivel(), golpes);
+	}
+
+	static Ganho ganhar(EquipeTreinador.Guardado g, long xp) {
+		return ganhar(DadosGaletocraft.get().especie(g.especie()), g.individuo(), xp);
+	}
+
+	// ---------------------------------------------------------------- fora da Rinha
+
+	/**
+	 * Dá XP a um galeto do jogador fora da Rinha, com tudo o que vem junto: ele sobe de nível, aprende golpes, a equipe é
+	 * gravada e o jogador é avisado no chat.
+	 */
+	public static void dar(ServerPlayer jogador, UUID galeto, long xp) {
+		final EquipeTreinador.Guardado g = EquipeTreinador.de(jogador).achar(galeto);
+		if (g == null || xp <= 0 || !sobe(g.individuo()))
+			return;
+		final Avisos avisos = new Avisos();
+		avisos.repartir(Textos.t("xp.ganhou", Apelidos.nome(g), xp), List.of(g), xp);
+		avisos.gravar(jogador);
+	}
+
+	/**
+	 * Captura fora da Rinha: o primeiro do Bando conta como quem lutou e o resto assistiu; o recém-capturado não ganha. A
+	 * conta usa o mais forte do Bando, como a do nível em que o indomado nasceu: um galeto fraco na frente não leva o bônus
+	 * de azarão por uma captura sem luta.
+	 */
+	static void capturaNoMundo(ServerPlayer jogador, EquipeTreinador.Guardado novo, boolean especieNova) {
+		final Especie especie = DadosGaletocraft.get().especie(novo.especie());
+		final List<EquipeTreinador.Guardado> bando = EquipeTreinador.de(jogador).equipe().stream().filter(g -> !g.id().equals(novo.id())).toList();
+		if (especie == null || bando.isEmpty())
+			return;
+		final PartilhaXp p = PartilhaXp.get();
+		final int maior = bando.stream().mapToInt(g -> g.individuo().nivel()).max().orElse(1);
+		final long captura = p.captura(vitoria(especie, novo.individuo().nivel(), maior), especieNova);
+		final long inteira = PartilhaXp.parte(captura, p.lutou()), metade = PartilhaXp.parte(captura, p.assistiu());
+		final EquipeTreinador.Guardado primeiro = bando.get(0);
+		final Avisos avisos = new Avisos();
+		if (sobe(primeiro.individuo()))
+			avisos.repartir(Textos.t(especieNova ? "xp.ganhou_especie_nova" : "xp.ganhou_captura", Apelidos.nome(primeiro), inteira),
+					List.of(primeiro), inteira);
+		avisos.repartir(Textos.t("xp.assistiu", metade), assistiram(jogador, List.of(primeiro.id(), novo.id())), metade);
+		avisos.gravar(jogador);
+	}
+
+	/** O que contar ao jogador depois de repartir: quanto cada grupo ganhou, quem subiu e o que aprendeu. */
+	private static final class Avisos {
+		private record Subiu(Component nome, int nivel) {}
+
+		private final List<Component> ganhos = new ArrayList<>(), aprenderam = new ArrayList<>();
+		private final List<Subiu> subiram = new ArrayList<>();
+
+		void repartir(Component linha, List<EquipeTreinador.Guardado> quem, long xp) {
+			if (quem.isEmpty() || xp <= 0)
+				return;
+			ganhos.add(linha);
+			for (EquipeTreinador.Guardado g : quem) {
+				final Ganho ganho = ganhar(g, xp);
+				if (!ganho.subiu())
+					continue;
+				subiram.add(new Subiu(Apelidos.nome(g), ganho.subiuPara()));
+				ganho.golpes().forEach(n -> aprenderam.add(Textos.t("xp.aprendeu", Apelidos.nome(g), n.nome())));
+			}
+		}
+
+		void gravar(ServerPlayer jogador) {
+			if (ganhos.isEmpty())
+				return;
+			EquipeTreinador.gravar(jogador, EquipeTreinador.de(jogador).copia());
+			// subir de nível revela no Galetário os golpes que a espécie aprende até lá
+			Descobertas.sincronizarBando(jogador);
+			ganhos.forEach(l -> dizer(jogador, l, ChatFormatting.GOLD));
+			if (subiram.isEmpty())
+				return;
+			dizer(jogador, quemSubiu(), ChatFormatting.YELLOW);
+			aprenderam.forEach(l -> dizer(jogador, l, ChatFormatting.YELLOW));
+			jogador.level().playSound(null, jogador.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.8f, 1.0f);
+		}
+
+		/** Uma linha só para todos. O separador é um ponto no meio porque nome de guerra tem vírgula ("Taturico, o Teimoso"). */
+		private Component quemSubiu() {
+			if (subiram.size() == 1)
+				return Textos.t("xp.subiu", subiram.get(0).nome(), subiram.get(0).nivel());
+			final MutableComponent todos = Component.empty();
+			for (Subiu s : subiram)
+				todos.append(todos.getSiblings().isEmpty() ? "" : " · ").append(Textos.t("xp.nome_e_nivel", s.nome(), s.nivel()));
+			return Textos.t("xp.subiram", todos);
+		}
+
+		private static void dizer(ServerPlayer jogador, Component linha, ChatFormatting cor) {
+			jogador.displayClientMessage(linha.copy().withStyle(cor), false);
+		}
+	}
+}

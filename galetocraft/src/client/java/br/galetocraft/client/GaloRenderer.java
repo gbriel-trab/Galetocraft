@@ -38,8 +38,8 @@ import software.bernie.geckolib.renderer.base.RenderPassInfo;
  * o quanto o modelo passa da caixa de colisão (asas, cauda, leques), para não sumir na borda da tela.
  * <p>
  * Olhar: depois das animações, a cabeça e o pescoço giram na direção em que o galo olha (como o {@code q.look} do
- * Cobblemon): 65% na cabeça e 35% no pescoço, até 60° para os lados, 40° para cima e 50° para baixo. Dormindo ou
- * desmaiado, não olha. O corpo não tomba de lado ao morrer: a animação de desmaio faz a queda.
+ * Cobblemon): 65% na cabeça e 35% no pescoço, até 60° para os lados, 40° para cima e 50° para baixo. Dormindo,
+ * desmaiado ou se levantando, não olha. O corpo não tomba de lado ao morrer: a animação de desmaio faz a queda.
  * <p>
  * LOD (nível de detalhe): o modelo pode separar as peças miúdas em ossos '_lod1', '_lod2' e '_lod3'. De longe elas
  * viram 1 ou 2 pixels, então são escondidas: nível 1 a partir de 16 blocos, 2 a partir de 32, 3 a partir de 48.
@@ -164,7 +164,7 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 
 	@Override
 	public void addRenderData(T animavel, Void nada, LivingEntityRenderState estado, float partialTick) {
-		estado.addGeckolibData(DORMINDO, animavel instanceof GaloEntity galo && (galo.isDormindo() || galo.isDesmaiado()));
+		estado.addGeckolibData(DORMINDO, animavel instanceof GaloEntity galo && (galo.isDormindo() || galo.isDesmaiado() || galo.isLevantando()));
 	}
 
 	/** O desmaio é animado: sem o giro de 90° da morte vanilla. */

@@ -4,6 +4,7 @@ Nomes iguais aos do Cobblemon (animation.<id>.<nome>):
   ground_idle, ground_walk, ground_run, battle_idle, sleep            -> laços de pose (controlador 'movimento')
   blink                                                             -> controlador 'piscar' (ossos palpebra_*)
   cry, physical, special, status, recoil, faint                     -> golpes e reações (controlador 'acao', ADITIVO)
+  levantar                                                          -> levanta do 'faint' e sacode as penas (ADITIVO)
   quirk_ciscar, quirk_sacudir, quirk_olhar                           -> manias do parado (controlador 'acao')
   air_idle, air_fly, air_glide                                      -> voo (só para quem voa; prontos para a IA de voo)
 
@@ -19,10 +20,36 @@ import math
 from dataclasses import dataclass, field
 import numpy as np
 import bedrock
+import estilo
 from estilo import Animacao, onda, soma, neg, mul, espelhar
 
 # Ações tocadas no controlador ADITIVO 'acao' (somam por cima do que o 'movimento' estiver fazendo)
-ADITIVAS = {"cry", "physical", "special", "status", "recoil", "faint", "quirk_ciscar", "quirk_sacudir", "quirk_olhar"}
+ADITIVAS = {"cry", "physical", "special", "status", "recoil", "faint", "levantar", "quirk_ciscar", "quirk_sacudir", "quirk_olhar"}
+
+# A pose em que o 'faint' termina e de onde o 'levantar' parte: os dois usam estes números, para não haver salto.
+CAIDO = {"corpo": (10, 0, 84), "dobra": -32, "pescoco": (34, 0, -12), "cabeca": (20, 0, -22), "bico": 14, "asas": (0, 0, -28), "cauda": (16, 0, 12)}
+
+# Como cada um se levanta (Perfil.levanta): (tempo, inclinação, tombo, apoio, salto, preso, dobra, vivo).
+#   inclinação e tombo do corpo em graus; apoio 1 = deitado no chão .. 0 = em pé; salto em alturas de quadril (negativo =
+#   agachado, com os pés plantados); preso 1 = a perna vai junto com o corpo .. 0 = de pé no chão; dobra da coxa em graus;
+#   vivo 0 = cabeça mole, como no desmaio .. 1 = segura a cabeça (ela se endireita antes do corpo).
+LEVANTA = {
+    # leve: encolhe, dá um impulso com as asas, cai em pé e cambaleia
+    "impulso": [(0, 10, 84, 1, 0, 1, -32, 0), (0.42, 10, 84, 1, 0, 1, -32, 0), (0.62, 15, 90, 1, 0, 1, -44, 0.75), (0.78, 6, 54, 0.8, 0.12, 1, -54, 1),
+                (0.92, -5, 14, 0.12, 0.26, 0.75, -34, 1), (1.07, 9, -9, 0, -0.12, 0, 0, 1), (1.24, 2, 6, 0, 0, 0, 0, 1), (1.44, 4, -5, 0, -0.04, 0, 0, 1),
+                (1.64, 0, 0, 0, 0, 0, 0, 1)],
+    # pesado: tenta, volta, embala de novo e só então fica em pé, balançando
+    "balanco": [(0, 10, 84, 1, 0, 1, -32, 0), (0.42, 10, 84, 1, 0, 1, -32, 0), (0.62, 8, 66, 1, 0, 1, -38, 0.6), (0.82, 11, 87, 1, 0, 1, -30, 0.5),
+                (1.02, 6, 46, 0.85, 0, 1, -42, 1), (1.22, 2, 6, 0.2, 0.04, 0.5, -16, 1), (1.38, 5, -10, 0, -0.08, 0, 0, 1), (1.58, 2, 7, 0, 0, 0, 0, 1),
+                (1.76, 0, 0, 0, 0, 0, 0, 1)],
+    # Wukocó: num salto só, de lutador, e cai agachado em guarda
+    "salto": [(0, 10, 84, 1, 0, 1, -32, 0), (0.42, 10, 84, 1, 0, 1, -32, 0), (0.58, 24, 88, 1, 0, 1, -84, 0.8), (0.74, -4, 46, 0.45, 0.42, 1, -92, 1),
+              (0.88, -10, 4, 0, 0.66, 0.9, -62, 1), (1.02, 6, -3, 0, 0.24, 0.5, -20, 1), (1.12, 16, 0, 0, -0.16, 0, 0, 1), (1.38, 12, 0, 0, -0.12, 0, 0, 1),
+              (1.62, 0, 0, 0, 0, 0, 0, 1)],
+    # Libelocó: não tem perna, zumbe as asas e se descola do chão
+    "voo": [(0, 10, 84, 1, 0, 1, -32, 0), (0.42, 10, 84, 1, 0, 1, -32, 0), (0.62, 8, 76, 1, 0, 1, -32, 0.6), (0.84, -8, 40, 0.62, 0.08, 1, -32, 1),
+            (1.08, -14, 4, 0, 0.5, 0, 0, 1), (1.28, 5, -7, 0, 0.14, 0, 0, 1), (1.48, -3, 5, 0, 0.24, 0, 0, 1), (1.68, 0, 0, 0, 0, 0, 0, 1)],
+}
 
 # ------------------------------------------------------------------ perfil da espécie
 @dataclass
@@ -34,6 +61,7 @@ class Perfil:
     fisico: str = "bicada"         # bicada | esporao
     andar: str = "passo"           # passo | pulo (aves pequenas e rápidas saltitam, como o Fletchling)
     amp_cadeia: float = 1.0        # multiplica a ondulação das cadeias (penas compridas, cipós, rabos)
+    levanta: str = "impulso"       # como sai do desmaio (LEVANTA): impulso | balanco | salto | voo
     extras: dict = field(default_factory=dict)   # ajustes finos por espécie
 
 # Velocidade real no chão (blocos/s), conferida no bytecode do 1.21.11: Mob.setSpeed(s) também faz zza = s, e
@@ -589,28 +617,98 @@ class Gerador:
         quadro e prolonga a morte para a queda ser vista). As pernas (raízes) seguem o corpo presas no quadril. 2,0 s."""
         a = self.nova("faint", 2.0, laco=False); L = self.r.quadril
         rots = {0: (0, 0, 0), 0.2: (4, 0, -8), 0.4: (6, 0, 9), 0.55: (8, 0, 2), 0.85: (10, 0, 80), 0.95: (10, 0, 86),
-                1.08: (9, 0, 76), 1.22: (10, 0, 84), 2.0: (10, 0, 84)}
-        deitado = self._chao((10, 0, 84))
+                1.08: (9, 0, 76), 1.22: CAIDO["corpo"], 2.0: CAIDO["corpo"]}
+        deitado = self._chao(CAIDO["corpo"])
         desc = {0: 0, 0.2: 0, 0.4: -0.03 * L, 0.55: -0.06 * L, 0.85: deitado * 0.9, 0.95: deitado, 1.08: deitado * 0.88, 1.22: deitado, 2.0: deitado}
         c = self.o("corpo")
         posc = {t: (0, desc[t], 0) for t in rots}
         if self.tem(c):
             a.rot_chaves(c, self.comp_chaves(c, rots)); a.pos_chaves(c, posc)
-        dobra = {0: 0, 0.2: 0, 0.4: -6, 0.55: -12, 0.85: -30, 0.95: -34, 1.08: -28, 1.22: -32, 2.0: -32}
+        dobra = {0: 0, 0.2: 0, 0.4: -6, 0.55: -12, 0.85: -30, 0.95: -34, 1.08: -28, 1.22: CAIDO["dobra"], 2.0: CAIDO["dobra"]}
         raizes = list(self.r.pernas.values()) + [m for g in self.r.pernas_q.values() for m in g.values()]
         for n in raizes:
             a.pos_chaves(n, {t: self._preso_ao_corpo(n, posc[t], rots[t]) for t in rots})
             a.rot_chaves(n, self.comp_chaves(n, {t: (rots[t][0] + dobra[t], rots[t][1], rots[t][2]) for t in rots}))
-        self._rot(a, "pescoco", {0: (0, 0, 0), 0.2: (8, 6, 0), 0.4: (14, -8, 0), 0.85: (30, 0, -10), 1.0: (36, 0, -14), 1.15: (32, 0, -12), 2.0: (34, 0, -12)})
-        self._rot(a, "cabeca", {0: (0, 0, 0), 0.2: (6, -10, 8), 0.4: (10, 10, -8), 0.85: (16, 0, -18), 1.0: (20, 0, -22), 2.0: (20, 0, -22)})
-        self._bico(a, {0: 0, 0.6: 0, 0.9: 14, 2.0: 14})
-        self._asas(a, {0: (0, 0, 0), 0.4: (0, 0, -14), 0.85: (0, 0, -32), 1.0: (0, 0, -22), 1.15: (0, 0, -28), 2.0: (0, 0, -28)})
-        self._rot(a, "cauda", {0: (0, 0, 0), 0.85: (10, 0, 8), 1.05: (18, 0, 12), 2.0: (16, 0, 12)})
+        self._rot(a, "pescoco", {0: (0, 0, 0), 0.2: (8, 6, 0), 0.4: (14, -8, 0), 0.85: (30, 0, -10), 1.0: (36, 0, -14), 1.15: (32, 0, -12), 2.0: CAIDO["pescoco"]})
+        self._rot(a, "cabeca", {0: (0, 0, 0), 0.2: (6, -10, 8), 0.4: (10, 10, -8), 0.85: (16, 0, -18), 1.0: CAIDO["cabeca"], 2.0: CAIDO["cabeca"]})
+        self._bico(a, {0: 0, 0.6: 0, 0.9: CAIDO["bico"], 2.0: CAIDO["bico"]})
+        self._asas(a, {0: (0, 0, 0), 0.4: (0, 0, -14), 0.85: (0, 0, -32), 1.0: (0, 0, -22), 1.15: CAIDO["asas"], 2.0: CAIDO["asas"]})
+        self._rot(a, "cauda", {0: (0, 0, 0), 0.85: (10, 0, 8), 1.05: (18, 0, 12), 2.0: CAIDO["cauda"]})
         for _, n in self.r.palpebras.items():
             v = self._palpebra(n)
             a.pos_chaves(n, {0: ("degrau", (0, 0, 0), (0, 0, 0)), 0.3: ("degrau", (0, 0, 0), v), 0.42: ("degrau", v, (0, 0, 0)),
                              0.55: ("degrau", (0, 0, 0), v), 2.0: v}, "linear")
         return a
+
+    def levantar(self):
+        """Levanta do desmaio e sacode as penas. Começa parado na pose em que o 'faint' termina (CAIDO), abre os olhos, põe-se
+        em pé do jeito dele (LEVANTA), cambaleia de tontura, estufa, chacoalha do corpo à crista e acaba na pose neutra, com
+        o peito para a frente. 3,2 s."""
+        FIM = 3.2
+        a = self.nova("levantar", FIM, laco=False); L = self.r.quadril; jeito = LEVANTA[self.p.levanta]
+        em_pe = jeito[-1][0]; pesado = self.p.levanta == "balanco"
+        s0, s1 = em_pe + 0.1, em_pe + 0.88                     # começo e fim do chacoalho
+        vel, amp = (1080, 6) if pesado else (1440, 9)
+        def treme(k, fase): return f"math.sin(q.anim_time*{vel}-{fase})*{estilo._fmt(amp * k)}"
+        def sacode(pontos, x=0, y=None, z=None):
+            """Junta aos pontos o chacoalho entre s0 e s1 (expressões iguais nas duas pontas) e a volta amortecida."""
+            v = (x, y if y is not None else 0, z if z is not None else 0)
+            return {**pontos, s0: (0, 0, 0), s0 + 0.06: v, s1: v, s1 + 0.1: (0, 0, 0)}
+
+        c = self.o("corpo")
+        rots = {t: (incl, 0, tombo) for t, incl, tombo, *_ in jeito}
+        y = {t: apoio * self._chao(rots[t]) + salto * L for t, _, _, apoio, salto, *_ in jeito}
+        depois = {s1 + 0.24: (-5, 0, 0), s1 + 0.46: (1.5, 0, 0), FIM: (0, 0, 0)}   # assenta com o peito para a frente
+        if self.tem(c):
+            a.rot_chaves(c, self.comp_chaves(c, {**sacode(rots, z=treme(1, 0)), **depois}))
+            a.pos_chaves(c, {**{t: (0, v, 0) for t, v in y.items()}, FIM: (0, 0, 0)})
+            a.esc_chaves(c, {0: (1, 1, 1), em_pe: (1, 1, 1), s0 + 0.04: (1.08, 1.05, 1.08), s1: (1.06, 1.04, 1.06), s1 + 0.12: (0.98, 1.0, 0.98),
+                             s1 + 0.28: (1.02, 1.02, 1.03), FIM: (1, 1, 1)})
+        for n in list(self.r.pernas.values()) + [m for g in self.r.pernas_q.values() for m in g.values()]:
+            pos, rot = {}, {}
+            for t, incl, tombo, _, _, preso, dobra, _ in jeito:
+                p = self._preso_ao_corpo(n, (0, y[t], 0), rots[t])
+                pos[t] = tuple(preso * p[k] + (1 - preso) * (max(y[t], 0) if k == 1 else 0) for k in range(3))
+                rot[t] = (preso * (incl + dobra), 0, preso * tombo)
+            a.pos_chaves(n, {**pos, FIM: (0, 0, 0)}); a.rot_chaves(n, self.comp_chaves(n, {**rot, FIM: (0, 0, 0)}))
+
+        # cabeça e pescoço: moles até acordar; depois endireitam antes do corpo, contra o tombo dele, e ficam tontos em pé
+        pescoco, cabeca = {}, {}
+        tontura = [(0, 0), (12, 7), (-14, -9), (10, 6), (0, 0)]                     # giro e inclinação da cabeça, do pouso em diante
+        for i, (t, incl, tombo, _, _, _, _, vivo) in enumerate(jeito):
+            ty, tz = tontura[max(0, i - len(jeito) + len(tontura))]
+            mira = (-0.35 * incl + (8 if y[t] < 0 and vivo == 1 else 0), ty * 0.4, -0.45 * tombo)
+            pescoco[t] = tuple(CAIDO["pescoco"][k] + (mira[k] - CAIDO["pescoco"][k]) * vivo for k in range(3))
+            mira = (-0.6 * incl, ty, -0.4 * tombo + tz)
+            cabeca[t] = tuple(CAIDO["cabeca"][k] + (mira[k] - CAIDO["cabeca"][k]) * vivo for k in range(3))
+        self._rot(a, "pescoco", {**sacode(pescoco, z=treme(-1.1, 60)), s1 + 0.26: (-7, 0, 0), s1 + 0.48: (2, 0, 0), FIM: (0, 0, 0)})
+        self._rot(a, "cabeca", {**sacode(cabeca, y=treme(1.4, 90), z=treme(-0.5, 60)), s1 + 0.28: (-6, 0, 0), s1 + 0.5: (2, 0, 0), FIM: (0, 0, 0)})
+        pousa = next(t for t, *_, preso, _, _ in jeito if preso == 0)               # os pés chegam ao chão
+        solta = jeito[2][0]                                                         # o fim do primeiro esforço
+        self._bico(a, {0: CAIDO["bico"], 0.42: CAIDO["bico"], solta: 2, (solta + pousa) / 2: 20, pousa: 0, s0: 0, s0 + 0.1: 8, s1: 6, s1 + 0.1: 0, FIM: 0})
+        zumbe = "math.sin(q.anim_time*3600)*16"
+        if self.p.levanta == "voo":
+            asas = {0: CAIDO["asas"], 0.42: CAIDO["asas"], 0.5: (0, 0, f"-28+{zumbe}"), pousa: (0, 0, f"-34+{zumbe}"), em_pe: (0, 0, f"-10+{zumbe}")}
+        else:
+            asas = {0: CAIDO["asas"], 0.42: CAIDO["asas"], solta: (4, 0, -10), (solta + pousa) / 2: (0, 0, -66), pousa - 0.06: (0, 0, -8),
+                    pousa + 0.1: (0, 0, -48), pousa + 0.28: (0, 0, -20), pousa + 0.42: (0, 0, -32), em_pe: (0, 0, -6)}
+        self._asas(a, {**asas, s0 + 0.04: (0, 0, -20), s0 + 0.1: (0, 0, f"-20+math.sin(q.anim_time*{2 * vel})*{estilo._fmt(amp * 1.1)}"),
+                       s1: (0, 0, f"-16+math.sin(q.anim_time*{2 * vel})*{estilo._fmt(amp * 1.1)}"), s1 + 0.16: (0, 0, 5), s1 + 0.34: (0, 0, -4), FIM: (0, 0, 0)})
+        self._rot(a, "cauda", {**sacode({0: CAIDO["cauda"], 0.42: CAIDO["cauda"], solta: (6, 0, 6), (solta + pousa) / 2: (-16, 0, 0), pousa: (12, 0, 0),
+                                         pousa + 0.2: (-6, 0, 0), em_pe: (0, 0, 0)}, y=treme(1.5, 120)), s1 + 0.26: (-9, 0, 0), s1 + 0.5: (3, 0, 0), FIM: (0, 0, 0)})
+        self._rot(a, "crista", {**sacode({0: (0, 0, 0), 0.42: (0, 0, 0), solta: (6, 0, 0), pousa - 0.1: (-8, 0, 0), pousa: (10, 0, 0), pousa + 0.18: (-6, 0, 5),
+                                          em_pe: (0, 0, 0)}, z=treme(1.3, 150)), s1 + 0.3: (-6, 0, 0), s1 + 0.5: (2, 0, 0), FIM: (0, 0, 0)})
+        self._rot(a, "barbela", {**sacode({0: (0, 0, 0), em_pe: (0, 0, 0)}, z=treme(1.6, 170)), FIM: (0, 0, 0)})
+        for _, n in self.r.palpebras.items():
+            v, z = self._palpebra(n), (0, 0, 0)
+            pares = self.olhos_do_levantar()
+            a.pos_chaves(n, {t: ("degrau", v if pares[max(0, i - 1)][1] else z, v if fecha else z) for i, (t, fecha) in enumerate(pares)}, "linear")
+        return a
+
+    def olhos_do_levantar(self):
+        """[(tempo, 1 fechado | 0 aberto)] do 'levantar': abre com esforço, pisca de tontura e fecha enquanto chacoalha."""
+        em_pe = LEVANTA[self.p.levanta][-1][0]
+        return [(0, 1), (0.5, 0), (0.6, 1), (0.72, 0), (em_pe - 0.36, 1), (em_pe - 0.26, 0), (em_pe + 0.1, 1), (em_pe + 0.92, 0), (3.2, 0)]
 
     # ================================================================== manias (quirks) do parado
     def quirk_ciscar(self):
@@ -705,7 +803,7 @@ class Gerador:
     def todas(self):
         self.anims = []
         for f in (self.idle, self.walk, self.run, self.battle_idle, self.sleep, self.blink, self.cry, self.physical,
-                  self.special, self.status, self.recoil, self.faint, self.quirk_ciscar, self.quirk_sacudir, self.quirk_olhar):
+                  self.special, self.status, self.recoil, self.faint, self.levantar, self.quirk_ciscar, self.quirk_sacudir, self.quirk_olhar):
             f()
         if self.p.voador:
             for f in (self.air_idle, self.air_fly, self.air_glide): f()

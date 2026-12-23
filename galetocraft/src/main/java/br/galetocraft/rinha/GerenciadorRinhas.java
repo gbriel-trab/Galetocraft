@@ -13,6 +13,7 @@ import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.entidade.GaloEntity;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -32,7 +33,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Começo e fim das Rinhas: o treinador arremessa o primeiro galeto da equipe (tecla R) num galeto selvagem
- * na mira; o seu galeto surge diante do outro e a Rinha abre. O treinador fica parado e protegido até o fim.
+ * na mira; o seu galeto surge diante do outro e a Rinha abre. O treinador fica parado e protegido até o fim. Depois dela,
+ * com ele já solto, a {@link CenaFinal} toca até acabar ou até outra Rinha precisar do lugar.
  */
 public final class GerenciadorRinhas {
 	/** Alcance do arremesso do galeto. PROVISÓRIO (o banco não define). */
@@ -44,6 +46,8 @@ public final class GerenciadorRinhas {
 	public static final double GIRO_CAMERA_GRAUS = 28.0;
 
 	private static final Map<UUID, Rinha> RINHAS = new HashMap<>();
+	/** A cena do fim da última Rinha de cada jogador, enquanto ela toca. */
+	private static final Map<UUID, CenaFinal> CENAS = new HashMap<>();
 
 	private GerenciadorRinhas() {}
 
@@ -56,12 +60,15 @@ public final class GerenciadorRinhas {
 				r.acao(p);
 		});
 		ServerTickEvents.END_SERVER_TICK.register(s -> new ArrayList<>(RINHAS.values()).forEach(GerenciadorRinhas::vigiar));
+		ServerTickEvents.END_SERVER_TICK.register(s -> CENAS.values().removeIf(c -> !c.tick()));
 		ServerTickEvents.END_SERVER_TICK.register(s -> limparSobras());
 		ServerPlayConnectionEvents.DISCONNECT.register((h, s) -> {
 			final Rinha r = RINHAS.get(h.getPlayer().getUUID());
 			if (r != null)
 				r.encerrar(null, EventosRinha.Fim.INTERROMPIDA);
+			encerrarCenas(c -> c.de(h.getPlayer()));
 		});
+		ServerLifecycleEvents.SERVER_STOPPING.register(s -> encerrarCenas(c -> true));
 		// peças da arena e galinhas da Torcida que sobraram de uma Rinha interrompida (servidor fechado no meio) vão
 		// embora. Nunca na hora do carregamento: no servidor, execute() roda na mesma hora e apagar uma entidade no meio
 		// do carregamento mexe na lista que o mundo está percorrendo (derrubou o servidor em 07/12). Vão para uma fila
@@ -94,6 +101,25 @@ public final class GerenciadorRinhas {
 
 	static void remover(ServerPlayer p) {
 		RINHAS.remove(p.getUUID());
+	}
+
+	/** A Rinha deste jogador acabou com alguém caído: a cena do fim começa, com ele já solto. */
+	static void comecarCena(ServerPlayer jogador, CenaFinal cena) {
+		CENAS.put(jogador.getUUID(), cena);
+	}
+
+	/** O fim da última Rinha deste jogador ainda está na tela do mundo? */
+	public static boolean emCena(ServerPlayer p) {
+		return CENAS.containsKey(p.getUUID());
+	}
+
+	private static void encerrarCenas(java.util.function.Predicate<CenaFinal> quais) {
+		CENAS.values().removeIf(c -> {
+			if (!quais.test(c))
+				return false;
+			c.encerrar();
+			return true;
+		});
 	}
 
 	/** Mantém o treinador parado e encerra a Rinha se algo sumir (galeto morto por fora, jogador morto...). */
@@ -153,6 +179,7 @@ public final class GerenciadorRinhas {
 		final GaloEntity meu = criarEntidade(mundo, meus.get(0), pouso, destino);
 		if (meu == null)
 			return;
+		encerrarCenas(c -> c.de(jogador) || c.perto(mundo, destino));
 		alvo.definirEmRinha(true);
 		olharUmParaOOutro(meu, alvo);
 		jogador.stopUsingItem();
@@ -258,6 +285,7 @@ public final class GerenciadorRinhas {
 				adv.discard();
 			return false;
 		}
+		encerrarCenas(c -> c.de(jogador) || c.perto(mundo, pMeu));
 		olharUmParaOOutro(meu, adv);
 		// o adversário vai para trás do galeto dele, de frente para a luta (como o treinador comandando)
 		if (desafio.npc != null) {
@@ -279,6 +307,20 @@ public final class GerenciadorRinhas {
 		final Rinha r = RINHAS.get(p.getUUID());
 		if (r != null)
 			r.advs.forEach(c -> c.hp = Math.min(c.hp, 1));
+	}
+
+	/** Só para o teste automático: o mesmo com os seus (para conferir a derrota). */
+	public static void testeEnfraquecerSeus(ServerPlayer p) {
+		final Rinha r = RINHAS.get(p.getUUID());
+		if (r != null)
+			r.meus.forEach(c -> c.hp = Math.min(c.hp, 1));
+	}
+
+	/** Só para o teste automático: a Rinha deste jogador acaba agora, deste jeito. */
+	public static void testeAcabar(ServerPlayer p, EventosRinha.Fim fim) {
+		final Rinha r = RINHAS.get(p.getUUID());
+		if (r != null)
+			r.encerrar(null, fim);
 	}
 
 	/** O ponto no chão (topo do terreno) na coluna da posição. */

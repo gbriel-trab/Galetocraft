@@ -10,6 +10,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 
@@ -20,7 +21,8 @@ import net.minecraft.world.phys.Vec3;
  * <li>chão de terra batida em roda, embaixo dos dois galetos (o "palco" de cada um, como nas lutas de turno);</li>
  * <li>cerca de madeira em meia-lua no fundo, aberta para a câmera;</li>
  * <li>dois mastros com lanterna e estandartes dos cantos (verde do jogador, vermelho do adversário) atrás da luta;</li>
- * <li>arquibancada de fardos de feno, do lado do galeto do jogador, onde a torcida (galinhas) senta;</li>
+ * <li>arquibancada de fardos de feno em volta, onde senta a torcida (galinhas) e de onde assistem os galetos do Bando que
+ * ficaram de fora da luta;</li>
  * <li>números de dano e de cura saindo de cima do galeto que apanhou ou se curou.</li>
  * </ul>
  * Referências estudadas (ESTUDO em estudos/arena_e_interface): o palco sob cada criatura (Pokémon), a plateia que reage
@@ -39,11 +41,29 @@ final class ArenaTerreiro {
 	private final Vec3 centro, frente, direita, camera;
 	private final double raioChao, raioCerca;
 	private final List<Vec3> assentosJogador = new ArrayList<>(), assentosMestre = new ArrayList<>();
+
+	/** Galeto do Bando mais alto do que isto não cabe no feno: assiste de pé no chão, numa vaga aberta entre os fardos. */
+	private static final double ALTO = 1.8;
+	/**
+	 * Onde eles preferem ficar, em graus para o lado do jogador: à vista da câmera, longe da luta e fora de trás do
+	 * estandarte (52°). No feno, os ângulos são os dos fardos. No mato a câmera olha para a direita e a ponta da
+	 * arquibancada aparece inteira; contra alguém ela olha reto e de 80° em diante já é fora da tela.
+	 */
+	private static final double[] NO_FENO_DO_MATO = { 66, 78, 90, 102, 30, 42, 18 }, NO_FENO = { 66, 78, 30, 42, 18, 90 },
+			NO_CHAO = { 74, 95, 32, 11, 113 };
+	/** Largura de um fardo e a distância da câmera em que um grandalhão ainda não tapa a luta. */
+	private static final double FARDO = 0.92, LONGE_DA_CAMERA = 5;
+
+	/** Alguém do Bando na arquibancada: onde, em que ângulo, quantos graus ele ocupa para cada lado e se está no chão. */
+	private record DoBando(Vec3 lugar, double graus, double meia, boolean noChao) {}
+
+	private final List<DoBando> doBando = new ArrayList<>();
 	private int numero;
 	/** Tarefas para daqui a N ticks (animar e tirar os números de dano). */
 	private final List<Object[]> agenda = new ArrayList<>();
 
-	ArenaTerreiro(ServerLevel mundo, Vec3 camera, Vec3 meu, Vec3 adv, boolean comMestre) {
+	/** @param bando o tamanho de cada galeto do Bando que vai assistir, na ordem dele */
+	ArenaTerreiro(ServerLevel mundo, Vec3 camera, Vec3 meu, Vec3 adv, boolean comMestre, List<EntityDimensions> bando) {
 		this.mundo = mundo;
 		this.tag = "ga_" + (++contador) + "_" + Integer.toHexString((int) (System.nanoTime() & 0xFFFFF));
 		ATIVAS.add(tag);
@@ -57,7 +77,15 @@ final class ArenaTerreiro {
 		montarChao();
 		montarCerca();
 		montarEstandartes(meu);
-		montarArquibancada(comMestre);
+		final boolean meuNaDireita = meu.subtract(centro).dot(direita) >= 0;
+		// contra um indomado a câmera olha para a direita da roda; contra alguém, o lado é o do estandarte verde
+		acomodar(bando, comMestre ? NO_FENO : NO_FENO_DO_MATO, comMestre && !meuNaDireita ? -1 : 1);
+		montarArquibancada(comMestre, meuNaDireita);
+	}
+
+	/** O meio da roda. */
+	Vec3 centro() {
+		return centro;
 	}
 
 	static boolean ativa(Entity e) {
@@ -68,12 +96,17 @@ final class ArenaTerreiro {
 	}
 
 	/**
-	 * Lugares da torcida em cima dos fardos. Contra indomado a do jogador ocupa a volta toda; no treino, a do jogador
-	 * fica na metade direita e a do Mestre na esquerda. A ordem espalha a torcida pela volta toda (a fila da frente
-	 * primeiro), para que mesmo meia torcida já cerque a rinha.
+	 * Lugares da torcida em cima dos fardos. Contra indomado a do jogador ocupa a volta toda; contra alguém, cada torcida
+	 * fica na metade do estandarte do seu lado. A ordem espalha a torcida pela volta toda (a fila da frente primeiro), para
+	 * que mesmo meia torcida já cerque a rinha.
 	 */
 	List<Vec3> assentos(boolean doJogador) {
 		return doJogador ? assentosJogador : assentosMestre;
+	}
+
+	/** Onde assiste cada galeto do Bando que veio, na ordem pedida (null = não achou lugar: barranco, câmera em cima). */
+	List<Vec3> lugaresDoBando() {
+		return doBando.stream().map(b -> b == null ? null : b.lugar()).toList();
 	}
 
 	// ------------------------------------------------------------------ montagem
@@ -163,25 +196,52 @@ final class ArenaTerreiro {
 		}
 	}
 
+	/** Reserva os lugares do Bando antes de montar o feno: primeiro os grandes, que precisam de vaga no chão. */
+	private void acomodar(List<EntityDimensions> bando, double[] noFeno, int lado) {
+		doBando.addAll(java.util.Collections.nCopies(bando.size(), null));
+		for (boolean grandes : new boolean[] { true, false })
+			for (int i = 0; i < bando.size(); i++)
+				if (bando.get(i).height() > ALTO == grandes)
+					doBando.set(i, lugarPara(bando.get(i), grandes, grandes ? NO_CHAO : noFeno, lado));
+	}
+
+	private DoBando lugarPara(EntityDimensions corpo, boolean noChao, double[] preferidos, int lado) {
+		// o grandalhão encosta o peito na cerca; o pequeno senta no fardo da frente
+		final double raio = noChao ? raioCerca + 0.45 + corpo.width() / 2 : raioCerca + 1.0;
+		final double meia = Math.toDegrees((noChao ? corpo.width() / 2 + 0.15 : FARDO / 2) / raio);
+		for (double g : preferidos) {
+			final double graus = g * lado;
+			final Vec3 p = anel(raio, graus);
+			final double y = chao(p.x, p.z);
+			if (!Double.isNaN(y) && Math.hypot(p.x - camera.x, p.z - camera.z) >= (noChao ? LONGE_DA_CAMERA : 0)
+					&& doBando.stream().noneMatch(b -> b != null && Math.abs(b.graus() - graus) < b.meia() + meia))
+				return new DoBando(new Vec3(p.x, noChao ? y : y + 1, p.z), graus, meia, noChao);
+		}
+		return null;
+	}
+
 	/**
 	 * A torcida em círculo em volta do combate (pedido do dono em 07/12): atrás e dos lados, de −114° a +114°, sentada
 	 * na arquibancada de fardos de feno atrás da cerca (2 fileiras, a de trás com 2 fardos); na frente, onde não há
 	 * cerca, no chão, menos perto da câmera. A ordem espalha a torcida pela volta toda (a fila de dentro primeiro), para
-	 * que ela vá chegando por todos os lados conforme a barra sobe. No treino, a metade direita é do jogador.
+	 * que ela vá chegando por todos os lados conforme a barra sobe. Contra alguém, a metade do estandarte verde é do jogador.
+	 * Onde um grandalhão do Bando está de pé não há feno; onde um pequeno senta, o fardo de trás fica sem galinha.
 	 */
-	private void montarArquibancada(boolean comMestre) {
+	private void montarArquibancada(boolean comMestre, boolean meuNaDireita) {
 		final List<double[]> dentro = new ArrayList<>(), fora = new ArrayList<>(); // {x, y, z, ângulo}
 		for (int fila = 0; fila < 2; fila++) {
 			final List<double[]> anelFila = fila == 0 ? dentro : fora;
 			// atrás e dos lados: arquibancada
 			for (double graus = -114; graus <= 114.1; graus += 12) {
-				final Vec3 p = anel(raioCerca + 1.0 + 0.95 * fila, graus);
+				final double g = graus, raio = raioCerca + 1.0 + 0.95 * fila, meioFardo = Math.toDegrees(FARDO / 2 / raio);
+				final Vec3 p = anel(raio, g);
 				final double y = chao(p.x, p.z);
-				if (Double.isNaN(y))
+				if (Double.isNaN(y) || doBando.stream().anyMatch(b -> b != null && b.noChao() && Math.abs(b.graus() - g) < b.meia() + meioFardo))
 					continue;
 				for (int f = 0; f <= fila; f++)
-					bloco("hay_block", "", p.x, y + f, p.z, 0.92, 1, 0.92, 0, 0, true);
-				anelFila.add(new double[] { p.x, y + fila + 1, p.z, graus });
+					bloco("hay_block", "", p.x, y + f, p.z, FARDO, 1, FARDO, 0, 0, true);
+				if (doBando.stream().noneMatch(b -> b != null && !b.noChao() && Math.abs(b.graus() - g) < 1))
+					anelFila.add(new double[] { p.x, y + fila + 1, p.z, g });
 			}
 			// na frente: no chão, fechando o círculo, mas longe da câmera (perto dela a galinha vira um bloco enorme
 			// tapando a luta; conferido no jogo em 07/12)
@@ -206,7 +266,7 @@ final class ArenaTerreiro {
 			for (int k = 0; k < n; k++) {
 				final double[] a = anelFila.get((k * passo) % n);
 				final Vec3 v = new Vec3(a[0], a[1], a[2]);
-				final boolean doJogador = !comMestre || norm(a[3]) <= 180;
+				final boolean doJogador = !comMestre || norm(a[3]) <= 180 == meuNaDireita;
 				(doJogador ? assentosJogador : assentosMestre).add(v);
 			}
 		}

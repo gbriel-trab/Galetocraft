@@ -26,17 +26,23 @@ import estilo
 
 # Perfil por espécie. Campos (todos opcionais; ver Perfil em galo.py):
 #   peso 0..1 (leve e nervoso .. colossal), energia 0..1 (calmo .. agitado), voador (gera air_idle/air_fly/air_glide),
-#   fisico "bicada" | "esporao", andar "passo" | "pulo", amp_cadeia (ondulação de penas compridas, cipós, rabos).
+#   fisico "bicada" | "esporao", andar "passo" | "pulo", amp_cadeia (ondulação de penas compridas, cipós, rabos),
+#   levanta "impulso" | "balanco" | "salto" | "voo" (como sai do desmaio).
 # Exemplo: "galo_de_fogo": dict(peso=0.6, energia=0.6, voador=True, fisico="esporao"),
 PERFIS = {
     "manequim": dict(peso=0.5, energia=0.5, voador=True),
     # entregas do GPT Astra (integrar_aprovados.py usa o gerador para o sono, o canto, o desmaio e as manias)
     "pirococo": dict(peso=0.45, energia=0.7, fisico="esporao"),      # fênix de fogo, ágil e briguenta
-    "cocorrego": dict(peso=0.7, energia=0.35, amp_cadeia=0.8),        # monge da maré, grande e calmo
+    "cocorrego": dict(peso=0.7, energia=0.35, amp_cadeia=0.8, levanta="balanco"),   # monge da maré, grande e calmo
     "esporoco": dict(peso=0.35, energia=0.45, amp_cadeia=1.2),        # cogumelo-flor, pequeno, cipó comprido
-    "cocorak": dict(peso=0.9, energia=0.3, fisico="esporao"),         # rocha, colossal e pesado
+    "cocorak": dict(peso=0.9, energia=0.3, fisico="esporao", levanta="balanco"),    # rocha, colossal e pesado
     "cocorion": dict(peso=0.45, energia=0.8, fisico="esporao"),       # lutador de lâminas, rápido
     "cocorvolt": dict(peso=0.4, energia=0.85),                        # elétrico, nervoso
+    # os demais usam o perfil padrão; aqui só o jeito de levantar de quem não levanta como galinha
+    "libeloco": dict(levanta="voo"),                                  # libélula: não tem pernas
+    "frankoco": dict(levanta="balanco"),                              # remendado e duro
+    "cabacoco": dict(levanta="balanco"),                              # carrega uma casa nas costas
+    "wukoco": dict(levanta="salto"),                                  # lutador
 }
 
 def velocidade(id_, padrao=0.26):

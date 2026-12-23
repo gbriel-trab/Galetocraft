@@ -1,6 +1,6 @@
 # Guia do combate (revisão de 22/12/2026)
 
-Este é o documento em vigor sobre a Rinha: regras, números, golpes e passivas. O `BALANCEAMENTO.md` (29/11) fica só como histórico.
+Este é o documento em vigor sobre a Rinha: regras, números, golpes e passivas. O `BALANCEAMENTO.md` (29/11) fica só como histórico, menos a conta da XP do Bando, no fim dele.
 
 **Onde se mexe:** os 278 golpes, as 24 passivas, os hábitos, os estados e os climas ficam em `ferramentas/revisao_golpes.py`. Depois de mudar, rode `python3 ferramentas/revisao_combate.py` (gera os dados do jogo) e `python3 ferramentas/revisao_combate.py --guia` (atualiza as listas deste arquivo). O texto do cartão nasce da mesma regra que o motor executa, então o cartão não tem como prometer o que o jogo não faz.
 
@@ -153,6 +153,17 @@ Com 100, o Embalo: o próximo golpe de ataque age primeiro, causa +50% e não po
 - Cada galeto derrotado dá **+10 de Têmpera** no atributo mais alto da espécie dele, para cada galeto seu que entrou em campo.
 - Cada atributo guarda até **100**, que valem +5 na ficha (0,5 × √Têmpera). É um tempero: ajuda, mas não decide luta sozinho.
 - Quer treinar Agilidade? Procure espécies ágeis. A ficha do galeto mostra a Têmpera de cada atributo.
+
+## XP
+
+- **Venceu:** quem entrou em campo ganha a XP da vitória. O resto do Bando assistiu e ganha a metade; o jogador pode desligar essa divisão. O Plantel não ganha.
+- **Capturou com a Pena:** espécie nova no Galetário vale uma vitória inteira contra aquele galeto; repetida, 25% dela. A divisão é a mesma, e fora da Rinha o primeiro do Bando conta como quem lutou. O recém-capturado não ganha.
+- **Não paga ninguém:** Rinha de nível fixo e desafio sem XP. Derrota e fuga também não.
+- Os números ficam em `galetocraft_dados/xp_bando.json`. Quantas vitórias isso dá por nível está no fim do `BALANCEAMENTO.md`.
+
+## Depois da Rinha
+
+Na vitória e na derrota, a tela fecha na hora e o jogador já sai andando. A arena fica de pé por uns 7 segundos: quem caiu vê estrelas, levanta e sacode as penas. O indomado corre para o mato e não luta mais nem pode ser capturado; o seu volta para o Bando; o do adversário volta para o dono. Quem venceu canta, e a arquibancada festeja. Captura, fuga e Rinha interrompida acabam direto, sem cena.
 
 ## Rinha acelerada
 

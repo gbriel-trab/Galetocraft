@@ -43,6 +43,8 @@ def main():
     linhas = [
         "# Grande balanceamento dos golpes (29/11/2026)",
         "",
+        "> **Histórico.** Em 22/12/2026 todos os golpes foram revistos de novo. Os valores em vigor estão no [COMBATE.md](COMBATE.md). Só a conta da XP do Bando, no fim deste arquivo, está em vigor.",
+        "",
         "Pedido do dono: rever todos os golpes para o meta do jogo, com total liberdade. Golpes repetidos ganham outra função; mecânicas sem nenhum golpe (Mira, Guarda, Choque, golpe em sequência, prioridade...) passam a ter golpes. Os golpes de assinatura mudam pouco e mantêm a ideia original.",
         "",
         "**Como ler:** poder / fôlego · estado. A coluna \"Antes\" é o banco vigente e a coluna \"Depois\" é o jogo. A regra completa de cada golpe aparece na descrição dele no jogo.",
@@ -69,7 +71,11 @@ def main():
                 numeros(g.get("poder"), g.get("energia"), g.get("estado"), g.get("chance_estado")),
                 g["descricao"].replace("|", "/"), b["motivo"].replace("|", "/")))
         linhas.append("")
-    (RAIZ / "BALANCEAMENTO.md").write_text("\n".join(linhas), encoding="utf-8")
+    destino = RAIZ / "BALANCEAMENTO.md"
+    # a seção da XP do Bando, no fim do arquivo, é do conta_xp.py: fica como está
+    antigo = destino.read_text(encoding="utf-8") if destino.exists() else ""
+    xp = antigo[antigo.index("<!-- xp-do-bando"):] if "<!-- xp-do-bando" in antigo else ""
+    destino.write_text("\n".join(linhas) + ("\n" + xp if xp else ""), encoding="utf-8")
     print(f"BALANCEAMENTO.md: {sum(1 for g in golpes if g in bl.GOLPES)} golpes mudados, {len(bl.MANTIDOS)} mantidos")
 
 

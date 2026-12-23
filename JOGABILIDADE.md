@@ -166,7 +166,7 @@ A imagem oficial está em `modelos/referencias_jogo/interface_rinha_dono.png`. O
 - **Caixa "Mira anatômica"**, com a Guarda (ex.: "Guarda neutra") e a "Pena de Ritmo 0/1" (Concentração V2.3).
 - **Caixa de mensagens** à direita, com o turno ("Turno 1") e o narrador ("Vai, Morcegalo!").
 
-**Regras:** já estão no banco (`combat_rules`, `team_formats`, `concentracao`, `golpe_duplo`, `mira` e as regras de captura na Rinha). Fôlego começa em 100 e ganha +20 por rodada. São 5 golpes equipados, com Concentração fixa. Dano = max(1, ceil(1,2·poder·atk/(atk+1,5·def))) × elemento. Há esquiva e Golpe Duplo por agilidade. A XP vem só de Rinha vencida (v1260).
+**Regras:** já estão no banco (`combat_rules`, `team_formats`, `concentracao`, `golpe_duplo`, `mira` e as regras de captura na Rinha). Fôlego começa em 100 e ganha +20 por rodada. São 5 golpes equipados, com Concentração fixa. Dano = max(1, ceil(1,2·poder·atk/(atk+1,5·def))) × elemento. Há esquiva e Golpe Duplo por agilidade. A XP vem de Rinha vencida (v1260) e, desde 23/12, também da captura.
 
 ### Estado da Rinha (21/11)
 
@@ -182,7 +182,7 @@ A imagem oficial está em `modelos/referencias_jogo/interface_rinha_dono.png`. O
   - Concentração (+35 de fôlego e cria a Pena de Ritmo, +12%);
   - troca obrigatória quando o galeto é derrotado, e derrota quando todos caem;
   - captura na Rinha (R·F·H, com bônus quando o Vigor do indomado está baixo);
-  - XP da vitória pela v1260 para quem entrou em campo, com subida de nível.
+  - XP da vitória pela v1260 para quem entrou em campo, com subida de nível. Desde 23/12 o resto do Bando ganha a metade, e capturar também dá XP ([COMBATE.md](COMBATE.md), seção XP).
 
 **Provisório (o banco não define):**
 - **Golpes equipados:** ~~os 5 originais da espécie~~ — superado em 21/11 pela tela de golpes (fase 4c): Concentração + os 4 escolhidos pelo jogador.
@@ -249,10 +249,11 @@ A imagem oficial está em `modelos/referencias_jogo/interface_rinha_dono.png`. O
   - o golpe sai direto, sem "Onde mirar?";
   - a ajuda e a tela de boas-vindas falam da Torcida.
 - **No mundo (`rinha/Plateia`):** galinhas da torcida em arco atrás da rinha.
-  - **Quantas:** de 2 a 8, conforme a torcida enche. Quem chegou fica até o fim da Rinha.
+  - **Quantas:** de 2 a 8, conforme a torcida enche. Quem chegou fica até a arena se desmontar.
+  - **Quem mais assiste (23/12):** os galetos do Bando que ficaram de fora da Rinha, cópias que pulam com a torcida e cantam na vitória. O pequeno senta no feno; o grande fica de pé ao lado, atrás da cerca. Sem lugar para a arquibancada, ninguém assiste.
   - **Reações:** pulam, batem asa e soltam notas musicais a cada ganho; com a torcida cheia, fazem festa com corações; no Embalo, saem faíscas e o estouro de fogos de artifício.
   - **Onde ficam:** contra indomado, a sua torcida ocupa o arco todo; no treino, cada torcida fica do lado do seu galeto.
-  - **Segurança:** são galinhas sem IA, invulneráveis e marcadas, e somem no fim da Rinha. Se o servidor fechar no meio, as que sobrarem somem quando o mundo carregar de novo.
+  - **Segurança:** são galinhas sem IA, invulneráveis e marcadas, e somem com a arena. Se o servidor fechar no meio, as que sobrarem somem quando o mundo carregar de novo.
 - **Golpes que conversam com ela:**
   - animam a torcida: Eco do Cocoricó, Grito Harmônico, Bicada Turbilhão, Pouso Estratégico e Instinto de Briga;
   - esfria a torcida do adversário: Cinza nos Olhos;

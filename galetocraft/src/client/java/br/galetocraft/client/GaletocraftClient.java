@@ -92,6 +92,7 @@ public class GaletocraftClient implements ClientModInitializer {
 		br.galetocraft.client.mundo.Cantoria.registrar();
 
 		// ---- depois da Rinha: rival, nome de guerra, XP do Bando ----
+		ParticulasDaQueda.registrar();
 
 		// ---- Mestres: fogueira e galista de passagem ----
 

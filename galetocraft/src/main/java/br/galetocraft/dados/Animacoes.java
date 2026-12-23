@@ -5,24 +5,33 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
+import net.minecraft.world.phys.Vec3;
+
 /**
  * Os clipes de animação de cada espécie (resources/galetocraft_dados/animacoes.json, gerado por
- * ferramentas/integrar_aprovados.py a partir dos arquivos de animação): nome → duração em ticks, e a velocidade de chão
- * em que o pé não patina no andar e no correr. O jogo só dispara um clipe que está aqui.
+ * ferramentas/integrar_aprovados.py a partir dos arquivos de animação): nome → duração em ticks, a velocidade de chão
+ * em que o pé não patina no andar e no correr, e o que o fim da Rinha desenha em volta de quem caiu. O jogo só dispara um
+ * clipe que está aqui.
  */
 public final class Animacoes {
 	/**
 	 * @param clipes nome do clipe ("walk", "canto"...) → duração em ticks
 	 * @param andar  velocidade (blocos/s) em que o "walk" combina com o chão; 0 = a espécie paira (sem pernas)
 	 * @param correr o mesmo para a "corrida"
+	 * @param estrelas o meio do anel de estrelas em volta da cabeça de quem caiu, em blocos a partir dos pés: x = para a
+	 *               esquerda dele, y = para cima, z = para a frente
+	 * @param raioEstrelas o raio desse anel, em blocos
+	 * @param penas  as cores (RGB) das penas que ele solta quando se sacode
 	 */
-	public record Ficha(Map<String, Integer> clipes, double andar, double correr) {
+	public record Ficha(Map<String, Integer> clipes, double andar, double correr, Vec3 estrelas, double raioEstrelas, List<Integer> penas) {
 		public boolean tem(String clipe) {
 			return clipes.containsKey(clipe);
 		}
@@ -33,7 +42,7 @@ public final class Animacoes {
 		}
 	}
 
-	private static final Ficha VAZIA = new Ficha(Map.of(), 0, 0);
+	private static final Ficha VAZIA = new Ficha(Map.of(), 0, 0, Vec3.ZERO, 0.4, List.of(0xFFFFFF));
 	private static final Map<String, Ficha> FICHAS = ler();
 
 	private Animacoes() {}
@@ -54,7 +63,10 @@ public final class Animacoes {
 				final JsonObject o = e.getValue().getAsJsonObject();
 				final Map<String, Integer> clipes = new LinkedHashMap<>();
 				o.getAsJsonObject("clipes").entrySet().forEach(c -> clipes.put(c.getKey(), c.getValue().getAsInt()));
-				fichas.put(e.getKey(), new Ficha(Map.copyOf(clipes), numero(o, "andar"), numero(o, "correr")));
+				final JsonArray estrelas = o.getAsJsonArray("estrelas");
+				fichas.put(e.getKey(), new Ficha(Map.copyOf(clipes), numero(o, "andar"), numero(o, "correr"),
+						new Vec3(estrelas.get(0).getAsDouble(), estrelas.get(1).getAsDouble(), estrelas.get(2).getAsDouble()), estrelas.get(3).getAsDouble(),
+						o.getAsJsonArray("penas").asList().stream().map(c -> Integer.parseInt(c.getAsString().substring(1), 16)).toList()));
 			}
 			return Map.copyOf(fichas);
 		} catch (IOException e) {

@@ -9,6 +9,7 @@ import java.util.UUID;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
+import br.galetocraft.captura.Apelidos;
 import br.galetocraft.captura.CapturaPena;
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.dados.Atributo;
@@ -16,10 +17,12 @@ import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Elemento;
 import br.galetocraft.dados.Golpe;
 import br.galetocraft.dados.Nomes;
+import br.galetocraft.dados.PartilhaXp;
 import br.galetocraft.dados.Regras;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.entidade.Vozes;
 import br.galetocraft.jogador.PenaDoJogador;
+import br.galetocraft.meta.Caderneta;
 import br.galetocraft.registro.ModSons;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.registro.ModItens;
@@ -146,7 +149,7 @@ final class Rinha {
 	/** Carimbo de impacto para a tela ("SUPER EFICAZ!", "NOCAUTE!"...), com id para aparecer uma vez. */
 	private JsonObject impacto;
 	private int impactoId, ultimoNumero;
-	/** A torcida no mundo: galinhas em volta da rinha (a do Mestre só no treino). */
+	/** A torcida no mundo: galinhas em volta da rinha (a do adversário só em Rinha marcada). */
 	private final Plateia plateiaMinha, plateiaAdv;
 	/** Os últimos ganhos de torcida, para a tela mostrar flutuando ("+20 golpe inédito"). */
 	private final com.google.gson.JsonArray eventosTorcida = new com.google.gson.JsonArray();
@@ -170,12 +173,15 @@ final class Rinha {
 		this.rnd = jogador.getRandom();
 		this.torcidaMinha = Torcida.de(jogador);
 		this.torcidaAdv = desafio != null ? new Torcida(0) : null;
-		// a plateia chega junto: a sua no flanco direito da rinha (à vista da câmera), a do Mestre atrás da luta
+		// quem do Bando ficou fora da lista assiste da arquibancada (a XP deles sai na vitória, com ou sem lugar para eles)
+		final List<EquipeTreinador.Guardado> deFora = EquipeTreinador.de(jogador).equipe().stream()
+				.filter(g -> DadosGaletocraft.get().especie(g.especie()) != null && meus.stream().noneMatch(c -> c.guardado != null && c.guardado.id().equals(g.id()))).toList();
 		// a arena do terreiro (chão de terra, cerca, estandartes dos cantos, arquibancada de feno) e a torcida sentada nela
-		this.arena = new ArenaTerreiro(mundo, posJogador, entMeu.position(), entAdv.position(), desafio != null);
+		this.arena = new ArenaTerreiro(mundo, posJogador, entMeu.position(), entAdv.position(), desafio != null, deFora.stream().map(Plateia::corpo).toList());
 		final Vec3 meioDaRoda = entMeu.position().lerp(entAdv.position(), 0.5);
 		this.plateiaMinha = new Plateia(mundo, meioDaRoda, arena.assentos(true));
 		this.plateiaAdv = desafio != null ? new Plateia(mundo, meioDaRoda, arena.assentos(false)) : null;
+		plateiaMinha.receber(deFora, arena.lugaresDoBando());
 		plateiaMinha.ajustar(torcidaMinha.valor());
 		if (torcidaMinha.acesa())
 			plateiaMinha.festa(true);
@@ -526,9 +532,8 @@ final class Rinha {
 		if (prox < 0)
 			return false;
 		final Combatente caido = adv;
-		final GaloEntity e = entAdv;
 		carimbo("NOCAUTE!", 0xFF4A3A);
-		passo(nomeLado(caido, false) + " não pode mais lutar!", () -> cair(e), DESMAIO);
+		passo(nomeLado(caido, false) + " não pode mais lutar!", () -> cair(ent(false)), DESMAIO);
 		caido.sairDeCampo();
 		animar(false, Torcida.AZARAO, "azarão"); // a torcida abraça o azarão (só o Mestre tem torcida)
 		ativoAdv = prox;
@@ -552,9 +557,8 @@ final class Rinha {
 		if (meu().vivo())
 			return true;
 		final Combatente caido = meu();
-		final GaloEntity e = entMeu;
 		carimbo("NOCAUTE!", 0xFF4A3A);
-		passo(caido.nome() + " não pode mais lutar!", () -> cair(e), DESMAIO);
+		passo(caido.nome() + " não pode mais lutar!", () -> cair(ent(true)), DESMAIO);
 		if (meus.stream().anyMatch(Combatente::vivo)) {
 			trocaObrigatoria = true;
 			animar(true, Torcida.AZARAO, "azarão"); // a torcida abraça o azarão
@@ -1260,9 +1264,12 @@ final class Rinha {
 				particulas(ent(atkMeu), ParticleTypes.FIREWORK, 30);
 				som(ent(atkMeu), SoundEvents.FIREWORK_ROCKET_BLAST, 1.0f);
 				pl.fogos();
+				if (atkMeu)
+					Caderneta.marcar(jogador, Caderneta.Meta.EMBALO);
 			}, ANUNCIO_ATAQUE);
 		}
 		final ClipesRinha.Clipe clipe = ClipesRinha.de(atk.id(), g);
+		final boolean quartoGolpe = atkMeu && usadosMeu.size() == 3 && !Combatente.concentracao(g) && !usadosMeu.contains(g.id());
 		passo(nomeLado(atk, atkMeu) + " usou " + g.nome() + (ofensivo && Regras.MIRA_ATIVA ? " " + Regiao.values()[mira].comPreposicao() : "") + "!", () -> {
 			// golpe com animação própria da espécie (cura, canto, bastão...): toca no lugar; os outros ataques investem
 			if (clipe != null && ent(atkMeu) != null && ent(atkMeu).tocar(clipe.nome())) {
@@ -1272,6 +1279,8 @@ final class Rinha {
 			else if (ent(atkMeu) != null)
 				ent(atkMeu).tocar(GaloEntity.EXIBIR);
 			Vozes.cantar(ent(atkMeu));
+			if (quartoGolpe)
+				Caderneta.marcar(jogador, Caderneta.Meta.INEDITO);
 		}, clipe != null ? clipe.impacto() : ofensivo ? ANUNCIO_ATAQUE : ANUNCIO_EFEITO);
 		// treino, golpe sem dano direto: basta o aprendiz em campo ver a execução
 		if (demonstracao(g, atkMeu) && !ofensivo && def == desafio.aprendiz) {
@@ -1766,6 +1775,8 @@ final class Rinha {
 					+ (notas.isEmpty() ? "" : " (" + String.join(", ", notas) + ")") + ".", () -> {
 						voltarInvestida();
 						impacto(ent(!atkMeu), el);
+						if (atkMeu && mult >= 2)
+							Caderneta.marcar(jogador, Caderneta.Meta.VANTAGEM);
 					}, POS_IMPACTO);
 		}
 		// a contagem dos efeitos: ataque usado conta mesmo se errar; golpe recebido só conta se acertou
@@ -2065,12 +2076,19 @@ final class Rinha {
 			passo("Ah, não! O " + adv.nome() + " escapou da Pena!", null);
 			return false;
 		}
+		finalizando = true;
+		// a XP sai no mesmo passo em que ele é guardado: se o jogador sair antes, não há nem uma coisa nem outra
 		passo("Pegou! " + adv.nome() + " foi capturado!", () -> {
 			CapturaPena.feixeDoRubi(mundo, jogador, entAdv);
-			CapturaPena.guardar(jogador, adv.especie, adv.individuo, true);
+			final boolean especieNova = br.galetocraft.captura.Descobertas.de(jogador).conhecimento(adv.id())
+					!= br.galetocraft.captura.Descobertas.Conhecimento.CAPTURADA;
+			final EquipeTreinador.Guardado novo = CapturaPena.guardar(jogador, adv.especie, adv.individuo, true);
 			entAdv.discard();
+			final StringBuilder resumo = new StringBuilder(adv.nome() + " capturado! Veja seu bando com a tecla G.");
+			repartirXp(especieNova ? "xp.lutou_especie_nova" : "xp.lutou_captura", PartilhaXp.get().captura(xpDaVitoria(), especieNova), novo.id(), resumo);
+			gravarEquipe();
+			finalizar(resumo.toString(), EventosRinha.Fim.CAPTURA);
 		});
-		finalizar(adv.nome() + " capturado! Veja seu bando com a tecla G.", EventosRinha.Fim.CAPTURA);
 		return true;
 	}
 
@@ -2089,62 +2107,92 @@ final class Rinha {
 			finalizar("Vitória!", EventosRinha.Fim.VITORIA);
 			return;
 		}
-		final GaloEntity caiu = entAdv;
+		// ele cai e fica: o resto do fim é a CenaFinal, com o jogador já solto
 		carimbo("VITÓRIA!", 0xFFD54A);
 		passo(desafio == null ? "O " + adv.nome() + " indomado foi derrotado!"
-				: desafio.ensina() ? "Você venceu o treino de " + desafio.nome + "!" : "Você venceu " + desafio.nome + "!", () -> {
-			if (caiu != null)
-				caiu.desmaiar(true);
-			particulas(caiu, ParticleTypes.POOF, 8);
-		}, DESMAIO);
-		passo(null, () -> {
-			particulas(caiu, ParticleTypes.POOF, 24);
-			if (caiu != null)
-				caiu.discard();
-		}, 0);
+				: desafio.ensina() ? "Você venceu o treino de " + desafio.nome + "!" : "Você venceu " + desafio.nome + "!", () -> cair(ent(false)), DESMAIO);
 		final StringBuilder resumo = new StringBuilder("Vitória!");
 		if (desafio == null || desafio.daXp)
-			darXp(resumo);
+			repartirXp("xp.lutou", xpDaVitoria(), null, resumo);
 		if (desafio != null && desafio.ensina())
 			aprenderNoTreino(resumo);
 		final String tempera = desafio == null || desafio.daTempera ? darTempera() : null;
 		if (tempera != null)
 			passo(tempera, null);
-		// grava a XP e a Têmpera na equipe (e manda para o cliente)
-		EquipeTreinador.gravar(jogador, EquipeTreinador.de(jogador).copia());
-		// subir de nível revela no Galetário os golpes que a espécie aprende até lá
-		br.galetocraft.captura.Descobertas.sincronizarBando(jogador);
+		gravarEquipe();
 		finalizar(resumo.toString(), EventosRinha.Fim.VITORIA);
 	}
 
-	/** XP da vitória para quem entrou em campo: avisa os níveis e os golpes novos. */
-	private void darXp(StringBuilder resumo) {
-		final int maior = meus.stream().filter(c -> c.entrouEmCampo).mapToInt(c -> c.individuo.nivel()).max().orElse(1);
-		final long xp = Regras.xpRinha(DadosGaletocraft.get(), adv.especie.raridade(), adv.individuo.nivel(), maior, "PvE_selvagem");
-		passo("Seus galetos ganharam " + xp + " de XP!", null);
-		resumo.append(" +").append(xp).append(" XP");
-		for (Combatente c : meus)
-			if (c.entrouEmCampo)
-				subir(c, xp, resumo);
+	/** Grava a XP e a Têmpera na equipe (e manda para o cliente). */
+	private void gravarEquipe() {
+		EquipeTreinador.gravar(jogador, EquipeTreinador.de(jogador).copia());
+		// subir de nível revela no Galetário os golpes que a espécie aprende até lá
+		br.galetocraft.captura.Descobertas.sincronizarBando(jogador);
 	}
 
-	private void subir(Combatente c, long xp, StringBuilder resumo) {
-		final int antes = c.individuo.nivel();
-		if (c.individuo.ganharXp(xp) <= 0)
-			return;
-		resumo.append(" · ").append(c.nome()).append(" Nv. ").append(c.individuo.nivel());
-		passo(c.nome() + " subiu para o nível " + c.individuo.nivel() + "!", () -> som(entMeu, SoundEvents.PLAYER_LEVELUP, 1.0f));
-		// golpes novos: avisa e, se o jogador escolheu menos de 4, o novo entra na vaga livre
-		for (br.galetocraft.dados.Aprendizado.Item novo : br.galetocraft.dados.Aprendizado.get().porNivel(c.especie.numero())) {
-			if (novo.nivel() <= antes || novo.nivel() > c.individuo.nivel())
-				continue;
-			final List<String> escolhidos = new java.util.ArrayList<>(c.individuo.golpesEscolhidos());
-			if (!escolhidos.isEmpty() && escolhidos.size() < br.galetocraft.galo.Individuo.VAGAS_GOLPES && !escolhidos.contains(novo.id())) {
-				escolhidos.add(novo.id());
-				c.individuo.escolherGolpes(escolhidos);
-			}
-			passo(c.nome() + " aprendeu " + novo.nome() + "!", null);
+	/** A XP inteira de vencer quem está em campo do lado de lá. */
+	private long xpDaVitoria() {
+		return XpBando.vitoria(adv.especie, adv.individuo.nivel(),
+				meus.stream().filter(c -> c.entrouEmCampo).mapToInt(c -> c.individuo.nivel()).max().orElse(1));
+	}
+
+	/**
+	 * De grão em grão: quem entrou em campo leva a sua parte (a XP inteira) e o resto do Bando, que assistiu, leva a dele (a
+	 * metade). Uma linha para cada grupo; quem subiu de nível aparece pelo nome.
+	 *
+	 * @param linha         a frase de quem lutou ("xp.lutou"...)
+	 * @param capturadoAgora o galeto que acabou de entrar no Bando e não ganha nada (null se não houve captura)
+	 */
+	private void repartirXp(String linha, long inteira, UUID capturadoAgora, StringBuilder resumo) {
+		final PartilhaXp p = PartilhaXp.get();
+		final long lutou = PartilhaXp.parte(inteira, p.lutou()), assistiu = PartilhaXp.parte(inteira, p.assistiu());
+		final List<Combatente> lutaram = meus.stream().filter(c -> c.entrouEmCampo).toList();
+		if (lutou > 0 && lutaram.stream().anyMatch(c -> XpBando.sobe(c.individuo))) {
+			passo(t(linha, lutou), null);
+			resumo.append(" +").append(lutou).append(" XP");
+			for (Combatente c : lutaram)
+				subir(c, lutou, resumo);
 		}
+		final List<UUID> foraDaPlateia = new ArrayList<>();
+		if (capturadoAgora != null)
+			foraDaPlateia.add(capturadoAgora);
+		lutaram.stream().filter(c -> c.guardado != null).forEach(c -> foraDaPlateia.add(c.guardado.id()));
+		final List<EquipeTreinador.Guardado> assistiram = assistiu <= 0 ? List.of() : XpBando.assistiram(jogador, foraDaPlateia);
+		if (!assistiram.isEmpty())
+			aprenderAssistindo(assistiram, assistiu, resumo);
+	}
+
+	/** Os golpes que os do feno aprenderam subindo de nível: o jogador lê no chat, já solto. */
+	private final List<String> aprendidosAssistindo = new ArrayList<>();
+
+	private void subir(Combatente c, long xp, StringBuilder resumo) {
+		final XpBando.Ganho ganho = XpBando.ganhar(c.especie, c.individuo, xp);
+		if (!ganho.subiu())
+			return;
+		resumo.append(t("xp.resumo_nivel", c.nome(), ganho.subiuPara()));
+		passo(t("xp.subiu", c.nome(), ganho.subiuPara()), () -> som(entMeu, SoundEvents.PLAYER_LEVELUP, 1.0f));
+		ganho.golpes().forEach(novo -> passo(t("xp.aprendeu", c.nome(), novo.nome()), null));
+	}
+
+	/** O resto do Bando: uma linha com a XP, outra com quem subiu. Os golpes novos deles vão para o chat, no fim. */
+	private void aprenderAssistindo(List<EquipeTreinador.Guardado> assistiram, long xp, StringBuilder resumo) {
+		passo(t("xp.assistiu", xp), null);
+		resumo.append(t("xp.resumo_bando", xp));
+		final List<String> subiram = new ArrayList<>();
+		String umSo = null;
+		for (EquipeTreinador.Guardado g : assistiram) {
+			final XpBando.Ganho ganho = XpBando.ganhar(g, xp);
+			if (!ganho.subiu())
+				continue;
+			final String nome = Apelidos.nome(lingua, g);
+			umSo = t("xp.subiu", nome, ganho.subiuPara());
+			subiram.add(t("xp.nome_e_nivel", nome, ganho.subiuPara()));
+			resumo.append(t("xp.resumo_nivel", nome, ganho.subiuPara()));
+			ganho.golpes().forEach(novo -> aprendidosAssistindo.add(t("xp.aprendeu", nome, novo.nome())));
+		}
+		if (!subiram.isEmpty())
+			passo(subiram.size() == 1 ? umSo : t("xp.subiram", String.join(" · ", subiram)),
+					() -> som(entMeu, SoundEvents.PLAYER_LEVELUP, 1.2f), RITMO + 6 * subiram.size());
 	}
 
 	/** Treino: aprende o golpe se a demonstração valeu (acerto ou observação) e venceu na mesma batalha. */
@@ -2197,7 +2245,10 @@ final class Rinha {
 		fila.addLast(new Passo(null, () -> encerrar(mensagem, fim), 0));
 	}
 
-	/** Fecha a Rinha agora (também usado quando o jogador sai ou algo some do mundo: INTERROMPIDA). */
+	/**
+	 * Fecha a Rinha agora (também usado quando o jogador sai ou algo some do mundo: INTERROMPIDA) e solta o jogador. Com
+	 * vencedor, os dois galetos e a arena passam para a {@link CenaFinal}; nos outros fins tudo se desmonta na hora.
+	 */
 	void encerrar(String mensagem, EventosRinha.Fim comoAcabou) {
 		if (encerrada)
 			return;
@@ -2210,27 +2261,42 @@ final class Rinha {
 		if (mensagem != null)
 			jogador.displayClientMessage(Component.literal(mensagem).withStyle(
 					comoAcabou == EventosRinha.Fim.VITORIA || comoAcabou == EventosRinha.Fim.CAPTURA ? ChatFormatting.GOLD : ChatFormatting.GRAY), false);
+		aprendidosAssistindo.forEach(a -> jogador.displayClientMessage(Component.literal(a).withStyle(ChatFormatting.YELLOW), false));
+		restaurarPosicao(investindo);
+		GerenciadorRinhas.remover(jogador);
+		if ((comoAcabou == EventosRinha.Fim.VITORIA || comoAcabou == EventosRinha.Fim.DERROTA) && jogador.isAlive()
+				&& entMeu != null && entMeu.isAlive() && entAdv != null && entAdv.isAlive())
+			GerenciadorRinhas.comecarCena(jogador, new CenaFinal(this, comoAcabou == EventosRinha.Fim.VITORIA, arena, plateiaMinha, plateiaAdv));
+		else
+			desmontar(comoAcabou);
+		avisarFim(comoAcabou);
+	}
+
+	/** Fim sem cena: os galetos de alguém somem, o indomado fica livre e a arena vai embora. */
+	private void desmontar(EventosRinha.Fim comoAcabou) {
 		if (entMeu != null && entMeu.isAlive()) {
 			particulas(entMeu, ParticleTypes.POOF, 12);
 			entMeu.discard();
 		}
 		if (entAdv != null && entAdv.isAlive()) {
-			restaurarPosicao(entAdv);
 			if (desafio != null)
 				entAdv.discard(); // galeto do desafiante só existe durante a Rinha
-			else
+			else {
 				entAdv.definirEmRinha(false);
+				if (comoAcabou == EventosRinha.Fim.VITORIA)
+					entAdv.irEmbora(); // o jogador venceu, mas não está ali para ver a cena
+			}
 		}
 		arena.remover();
 		plateiaMinha.remover();
 		if (plateiaAdv != null)
 			plateiaAdv.remover();
-		GerenciadorRinhas.remover(jogador);
-		avisarFim(comoAcabou);
 	}
 
 	/** Anota a Rinha na memória de quem lutou e avisa o resto do jogo ({@link EventosRinha#TERMINOU}). */
 	private void avisarFim(EventosRinha.Fim comoAcabou) {
+		if (comoAcabou == EventosRinha.Fim.VITORIA)
+			Caderneta.marcar(jogador, Caderneta.Meta.RINHA);
 		final List<UUID> lutaram = meus.stream().filter(c -> c.entrouEmCampo && c.guardado != null).map(c -> c.guardado.id()).toList();
 		if (comoAcabou != EventosRinha.Fim.INTERROMPIDA && comoAcabou != EventosRinha.Fim.FUGA) {
 			EquipeTreinador eq = EquipeTreinador.de(jogador);
