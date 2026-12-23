@@ -2,9 +2,9 @@ package br.galetocraft.client.tela;
 
 import java.util.List;
 
+import br.galetocraft.texto.Textos;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 
 /**
@@ -29,9 +29,9 @@ final class GiroModelo {
 		final boolean girado = Math.abs(giro % 360) > 0.5 || Math.abs(inclinacao) > 0.5;
 		g.drawString(font, "⟲", x2 - 10, y2 - 11, sobreBotao ? 0xFF8A1414 : girado ? corTinta : (corTinta & 0x00FFFFFF) | 0x80000000, false);
 		if (sobreBotao)
-			dica.add(Component.literal("Ver de frente").getVisualOrderText());
+			dica.add(Textos.t("tela.de_frente").getVisualOrderText());
 		else if (dentro(mx, my) && !arrastando)
-			dica.add(Component.literal("Arraste para girar").getVisualOrderText());
+			dica.add(Textos.t("tela.girar").getVisualOrderText());
 	}
 
 	private boolean dentro(double x, double y) {

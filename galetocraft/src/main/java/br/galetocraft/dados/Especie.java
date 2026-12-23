@@ -2,6 +2,7 @@ package br.galetocraft.dados;
 
 import java.util.EnumMap;
 import java.util.List;
+import java.util.Locale;
 
 import br.galetocraft.texto.Textos;
 import br.galetocraft.texto.Textos.Lingua;
@@ -35,6 +36,17 @@ public record Especie(int numero, String id, String nome, String raridade, List<
 	/** O jeito de brigar da espécie, na língua de quem lê ("" se ela não tem hábito). */
 	public String habito(Lingua l) {
 		return habito == null ? "" : Textos.dado(l, "habito." + id, habito.texto());
+	}
+
+	/** "5,8 kg" (em inglês, "5.8 kg"). */
+	public String peso(Lingua l) {
+		final String kg = String.format(Locale.ROOT, "%.1f kg", pesoKg);
+		return l == Lingua.PT ? kg.replace('.', ',') : kg;
+	}
+
+	/** As alas da Galeria, na língua de quem lê ("Hidromorfos / Colossais"); vazio para quem não tem. */
+	public String alas(Lingua l) {
+		return alaPrincipal == null ? "" : Nomes.ala(l, alaPrincipal) + (alaSecundaria == null ? "" : " / " + Nomes.ala(l, alaSecundaria));
 	}
 
 	/** O atributo mais alto da ficha (no empate, o primeiro da lista): é nele que a vitória contra a espécie dá Têmpera. */

@@ -5,6 +5,7 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -283,17 +284,27 @@ public final class Aprendizado {
 		return i < 0 ? ORDEM.size() : i;
 	}
 
-	private List<Item> todos;
+	private final Map<Lingua, List<Item>> todos = new EnumMap<>(Lingua.class);
 
-	/** Todos os golpes do jogo, um por id, por elemento e nome (a ordem da Galolpeteca). */
-	public synchronized List<Item> todos() {
-		if (todos == null) {
+	/**
+	 * Todos os golpes do jogo, um por id, por elemento e pelo nome na língua de quem lê (a ordem da Galolpeteca; o número do
+	 * golpe é o lugar dele aqui).
+	 */
+	public synchronized List<Item> todos(Lingua l) {
+		return todos.computeIfAbsent(l, lingua -> {
 			final Map<String, Item> unicos = new java.util.LinkedHashMap<>();
 			porEspecie.keySet().stream().sorted().forEach(n -> porEspecie.get(n).forEach(i -> unicos.putIfAbsent(i.id(), i)));
-			todos = unicos.values().stream()
-					.sorted(Comparator.comparingInt((Item i) -> ordem(i.elemento())).thenComparing(i -> i.nome())).toList();
-		}
-		return todos;
+			return unicos.values().stream()
+					.sorted(Comparator.comparingInt((Item i) -> ordem(i.elemento())).thenComparing(i -> i.nome(lingua))).toList();
+		});
+	}
+
+	/**
+	 * Os golpes na ordem em que a tela mostra: os de nível, do mais baixo ao mais alto, e depois os de Mestre; no empate, pelo
+	 * nome na língua de quem lê. Só para mostrar: a Rinha usa a ordem de {@link #sabe}, que é a mesma em qualquer língua.
+	 */
+	public static List<Item> paraLer(List<Item> itens, Lingua l) {
+		return itens.stream().sorted(Comparator.comparing(Item::porMestre).thenComparingInt(Item::nivel).thenComparing(i -> i.nome(l))).toList();
 	}
 
 	/** As espécies que aprendem o golpe, em ordem de número. */

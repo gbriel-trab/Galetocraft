@@ -88,7 +88,7 @@ class IdiomasTest {
 			if (!Lingua.EN.textos().containsKey("galetocraft." + chave) || !doDado.equals(Textos.dado(Lingua.PT, chave, null)))
 				errados.add(chave + ": " + Textos.dado(Lingua.PT, chave, "(falta)") + " x " + doDado);
 		};
-		for (Aprendizado.Item i : Aprendizado.get().todos()) {
+		for (Aprendizado.Item i : Aprendizado.get().todos(Lingua.PT)) {
 			confere.accept("golpe." + i.id(), i.nome());
 			if (i.descricao() != null && !i.descricao().isBlank())
 				confere.accept("golpe." + i.id() + ".efeito", Nomes.texto(i.descricao()));

@@ -56,6 +56,16 @@ public final class Nomes {
 		return Textos.dado(l, "raridade." + chave, raridade(r));
 	}
 
+	/** Categoria do golpe no banco ("fisico", "magico", "suporte"; nenhuma = suporte) → nome do jogo, na língua de quem lê. */
+	public static String categoria(Lingua l, String c) {
+		return Textos.em(l, "categoria." + (c == null ? "suporte" : c));
+	}
+
+	/** Ala da Galeria no banco ("Couraçados") → nome na língua de quem lê. */
+	public static String ala(Lingua l, String ala) {
+		return Textos.dado(l, "ala." + ala.toLowerCase(Locale.ROOT).replace('ç', 'c').replace('í', 'i'), ala);
+	}
+
 	/** Estado negativo do banco → nome do jogo, na língua de quem lê. */
 	public static String estado(Lingua l, String e) {
 		return e == null ? "" : Textos.dado(l, "estado." + e.toLowerCase(Locale.ROOT), estado(e));

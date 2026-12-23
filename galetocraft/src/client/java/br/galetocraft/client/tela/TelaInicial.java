@@ -9,6 +9,7 @@ import br.galetocraft.dados.Atributo;
 import br.galetocraft.dados.Elemento;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.dados.Nomes;
+import br.galetocraft.texto.Textos;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -34,7 +35,7 @@ public class TelaInicial extends TelaBase {
 	private final List<Area> areas = new ArrayList<>();
 
 	public TelaInicial() {
-		super(Component.literal("Escolha seu inicial"));
+		super(Textos.t("inicial.tela"));
 	}
 
 	/** Para o teste automático. */
@@ -61,13 +62,13 @@ public class TelaInicial extends TelaBase {
 		for (Atributo a : Atributo.values())
 			if (e.base(a) > e.base(maior))
 				maior = a;
-		return switch (maior) {
-			case ATAQUE_FISICO -> "Ataque físico";
-			case ATAQUE_MAGICO -> "Ataque mágico";
-			case DEFESA_FISICA, DEFESA_MAGICA -> "Resistente";
-			case VELOCIDADE -> "Veloz";
-			case HP -> "Muita vida";
-		};
+		return Textos.s("inicial.papel." + switch (maior) {
+			case ATAQUE_FISICO -> "ataque_fisico";
+			case ATAQUE_MAGICO -> "ataque_magico";
+			case DEFESA_FISICA, DEFESA_MAGICA -> "defesa";
+			case VELOCIDADE -> "agilidade";
+			case HP -> "vigor";
+		});
 	}
 
 	@Override
@@ -77,7 +78,7 @@ public class TelaInicial extends TelaBase {
 		final int w = Math.min(width - 20, 340), h = Math.min(height - 20, 236);
 		final int x = (width - w) / 2, y = (height - h) / 2 + 4;
 		Terreiro.tabua(g, x, y, w, h, false);
-		Terreiro.faixaTitulo(g, font, x + w / 2, y - 7, "Escolha seu primeiro galeto!", Terreiro.PANO_VERMELHO);
+		Terreiro.faixaTitulo(g, font, x + w / 2, y - 7, Textos.s("inicial.titulo"), Terreiro.PANO_VERMELHO);
 
 		// 6 cartões de pergaminho (3 × 2)
 		final int esp = 6, cw = (w - 24 - 2 * esp) / 3, ch = (h - 14 - 30 - esp) / 2;
@@ -99,7 +100,7 @@ public class TelaInicial extends TelaBase {
 						cx + (cw - lado) / 2, cy0 + 6, lado, lado, 0x50FFE8C8);
 				final String nome = e.nome();
 				g.drawString(font, nome, cx + (cw - font.width(nome)) / 2, cy0 + ch - 25, APAGADO, false);
-				final String breve = "Em breve";
+				final String breve = Textos.s("inicial.em_breve");
 				g.drawString(font, breve, cx + (cw - font.width(breve)) / 2, cy0 + ch - 13, 0x80E0C8A0, false);
 				continue;
 			}
@@ -133,30 +134,31 @@ public class TelaInicial extends TelaBase {
 		final int by = y + h - 26;
 		if (escolhido >= 0) {
 			final Especie e = iniciais.get(escolhido);
-			final String ok = "Este é o meu!";
+			final String ok = Textos.s("inicial.confirmar");
 			final int bw = font.width(ok) + 28, bx = x + w - bw - 12;
 			final boolean s = mx >= bx && mx < bx + bw && my >= by && my < by + 18;
 			Terreiro.placa(g, bx, by, bw, 18, s, true);
 			g.renderOutline(bx, by, bw, 18, s ? 0xFFFFE08A : DOURADO);
 			g.drawString(font, ok, bx + (bw - font.width(ok)) / 2, by + 5, s ? 0xFFFFF4C0 : DOURADO, true);
 			areas.add(new Area(bx, by, bw, 18, this::confirmar));
-			g.drawString(font, e.nome() + " · Nível " + EscolhaInicial.NIVEL_INICIAL, x + 14, by + 5, CREME, true);
+			g.drawString(font, Textos.s("inicial.escolhido", e.nome(), EscolhaInicial.NIVEL_INICIAL), x + 14, by + 5, CREME, true);
 		} else {
-			g.drawString(font, "Clique num galeto para escolher", x + 14, by + 5, TAN, true);
+			g.drawString(font, Textos.s("inicial.clique"), x + 14, by + 5, TAN, true);
 		}
 
 		// dica ao passar o mouse: elemento, raridade e passiva
 		if (sob != null) {
+			final Textos.Lingua lingua = Textos.Lingua.daTela();
 			final List<FormattedCharSequence> l = new ArrayList<>();
 			final Elemento el = sob.elementos().isEmpty() ? null : sob.elementos().get(0);
 			l.addAll(font.split(Component.literal(sob.codigo() + " " + sob.nome()).withColor(el == null ? 0xFFF4E0 : el.cor), 200));
-			l.addAll(font.split(Component.literal((el == null ? "" : el.nome + " · ") + Nomes.raridade(sob.raridade())).withColor(0xDCC3A0), 200));
+			l.addAll(font.split(Component.literal(fatos(el == null ? "" : el.nome(lingua), Nomes.raridade(lingua, sob.raridade()))).withColor(0xDCC3A0), 200));
 			if (!EscolhaInicial.disponivel(sob))
-				l.addAll(font.split(Component.literal("Em breve: o modelo dele ainda está sendo feito."), 200));
+				l.addAll(font.split(Textos.t("inicial.em_breve.dica"), 200));
 			else if (sob.passiva() != null) {
-				l.addAll(font.split(Component.literal("◆ " + sob.passiva()).withColor(0xFFD54A), 200));
+				l.addAll(font.split(Component.literal("◆ " + sob.passiva(lingua)).withColor(0xFFD54A), 200));
 				if (sob.passivaDescricao() != null)
-					l.addAll(font.split(Component.literal(Nomes.texto(sob.passivaDescricao())), 200));
+					l.addAll(font.split(Component.literal(sob.passivaDescricao(lingua)), 200));
 			}
 			g.setTooltipForNextFrame(font, l, mx, my, Terreiro.DICA);
 		}

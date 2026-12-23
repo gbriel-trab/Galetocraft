@@ -2,7 +2,6 @@ package br.galetocraft.client.tela;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 
 import br.galetocraft.captura.Descobertas;
 import br.galetocraft.dados.Aprendizado;
@@ -10,6 +9,8 @@ import br.galetocraft.dados.Atributo;
 import br.galetocraft.dados.Elemento;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.dados.Nomes;
+import br.galetocraft.texto.Textos;
+import br.galetocraft.texto.Textos.Lingua;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -32,6 +33,7 @@ public class TelaEspecie extends TelaBase {
 
 	private final Screen pai;
 	private final Especie esp;
+	private final Lingua lingua = Lingua.daTela();
 	/** Fita aberta na página da direita: 0 = Por nível, 1 = Com Mestre (lembrada enquanto o jogo está aberto). */
 	private static int listaLembrada = 0;
 	private int lista = listaLembrada;
@@ -79,16 +81,16 @@ public class TelaEspecie extends TelaBase {
 		areas.clear();
 		desc = minecraft != null && minecraft.player != null ? Descobertas.de(minecraft.player) : Descobertas.VAZIA;
 		capturada = desc.conhecimento(esp.id()) == Descobertas.Conhecimento.CAPTURADA;
-		final LivroAntigo.Paginas lv = LivroAntigo.desenhar(g, font, width, height, "Galetário");
+		final LivroAntigo.Paginas lv = LivroAntigo.desenhar(g, font, width, height, Textos.s("especie.livro"));
 		final List<FormattedCharSequence> dica = new ArrayList<>();
 
 		paginaEsquerda(g, lv.pe() + 8, lv.py() + 7, lv.meio() - lv.pe() - 16, lv.ph() - 22, mx, my, dica);
 		paginaDireita(g, lv.meio() + 8, lv.py() + 7, lv.pd() - lv.meio() - 16, lv.ph() - 22, mx, my, dica);
-		LivroAntigo.numeroPagina(g, font, (lv.pe() + lv.meio()) / 2, lv.py() + lv.ph() - 11, "Nº " + String.format("%03d", esp.numero()));
-		LivroAntigo.numeroPagina(g, font, (lv.meio() + lv.pd()) / 2, lv.py() + lv.ph() - 11, "Golpes");
+		LivroAntigo.numeroPagina(g, font, (lv.pe() + lv.meio()) / 2, lv.py() + lv.ph() - 11, numero());
+		LivroAntigo.numeroPagina(g, font, (lv.meio() + lv.pd()) / 2, lv.py() + lv.ph() - 11, Textos.s("tela.golpes"));
 
 		// fitas no topo: voltar e as duas listas de golpes
-		final String[] nomes = { "‹ Voltar", "Por nível", "Com Mestre" };
+		final String[] nomes = { Textos.s("tela.voltar"), Textos.s("especie.fita_nivel"), Textos.s("especie.fita_mestre") };
 		final int[] cores = { LivroAntigo.FITA_VERMELHA, LivroAntigo.FITA_VERDE, FITA_MESTRE };
 		int fx = lv.pd() - 6;
 		for (int i = nomes.length - 1; i >= 0; i--) {
@@ -110,11 +112,16 @@ public class TelaEspecie extends TelaBase {
 			g.setTooltipForNextFrame(font, dica, mx, my, Terreiro.DICA);
 	}
 
+	/** "Nº 021" */
+	private String numero() {
+		return Textos.s("tela.numero", String.format("%03d", esp.numero()));
+	}
+
 	// ---------------------------------------------------------------- esquerda: a espécie
 
 	private void paginaEsquerda(GuiGraphics g, int x, int y, int w, int h, int mx, int my, List<FormattedCharSequence> dica) {
-		g.drawString(font, "Nº " + String.format("%03d", esp.numero()), x, y, VERMELHA, false);
-		final String raridade = capturada ? Nomes.raridade(esp.raridade()) : "???";
+		g.drawString(font, numero(), x, y, VERMELHA, false);
+		final String raridade = capturada ? Nomes.raridade(lingua, esp.raridade()) : "???";
 		g.drawString(font, raridade, x + w - font.width(raridade), y, TINTA_SUAVE, false);
 
 		final int escNome = font.width(esp.nome()) * 2 <= w ? 2 : 1;
@@ -132,30 +139,29 @@ public class TelaEspecie extends TelaBase {
 				g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite(sp), ex, ey - 2, 12, 12);
 				ex += 14;
 			}
-			g.drawString(font, e.nome, ex, ey, LivroAntigo.tinta(e), false);
-			ex += font.width(e.nome) + 8;
+			g.drawString(font, e.nome(lingua), ex, ey, LivroAntigo.tinta(e), false);
+			ex += font.width(e.nome(lingua)) + 8;
 		}
 
 		// de baixo para cima: peso e ala, passiva, ficha (Nv 50)
 		final int yRodape = y + h - 10;
-		final String peso = capturada ? String.format(Locale.ROOT, "%.1f kg", esp.pesoKg()).replace('.', ',') : "?? kg";
-		final String alas = !capturada ? "???"
-				: esp.alaPrincipal() == null ? "" : esp.alaPrincipal() + (esp.alaSecundaria() == null ? "" : " / " + esp.alaSecundaria());
+		final String peso = capturada ? esp.peso(lingua) : "?? kg";
+		final String alas = capturada ? esp.alas(lingua) : "???";
 		g.drawString(font, peso, x, yRodape, TINTA_SUAVE, false);
 		g.drawString(font, LivroAntigo.caber(font, alas, w - font.width(peso) - 8), x + w - Math.min(font.width(alas), w - font.width(peso) - 8),
 				yRodape, TINTA_SUAVE, false);
 		if (mx >= x && mx < x + w && my >= yRodape - 1 && my < yRodape + 9)
-			dica.addAll(font.split(Component.literal(capturada ? "Peso natural e ala da Galeria: " + alas + ". A ala decide com quem a espécie pode cruzar."
-					: "Capture um para descobrir o peso e a ala."), 200));
+			dica.addAll(font.split(!capturada ? Textos.t("especie.peso.oculto") : alas.isEmpty() ? Textos.t("especie.peso.sem_ala")
+					: Textos.t("especie.peso.dica", alas), 200));
 
-		final String passiva = "◆ " + (!capturada ? "???" : esp.passiva() == null ? "-" : esp.passiva());
+		final String passiva = "◆ " + (!capturada ? "???" : esp.passiva() == null ? "-" : esp.passiva(lingua));
 		final int yPassiva = yRodape - 12;
 		g.drawString(font, LivroAntigo.caber(font, passiva, w), x, yPassiva, VERMELHA, false);
 		if (!capturada && mx >= x && mx < x + w && my >= yPassiva - 1 && my < yPassiva + 9)
-			dica.addAll(font.split(Component.literal("Capture um para descobrir a passiva."), 200));
+			dica.addAll(font.split(Textos.t("especie.passiva.oculta"), 200));
 		if (capturada && mx >= x && mx < x + w && my >= yPassiva - 1 && my < yPassiva + 9 && esp.passivaDescricao() != null) {
-			dica.addAll(font.split(Component.literal("◆ " + esp.passiva()), 200));
-			dica.addAll(font.split(Component.literal(Nomes.texto(esp.passivaDescricao())), 200));
+			dica.addAll(font.split(Component.literal(passiva), 200));
+			dica.addAll(font.split(Component.literal(esp.passivaDescricao(lingua)), 200));
 		}
 
 		// jeito de brigar (hábito do indomado): quem já viu a espécie pode ler, para se preparar antes de capturar
@@ -163,10 +169,10 @@ public class TelaEspecie extends TelaBase {
 		if (esp.habito() != null) {
 			yHabito -= 11;
 			final boolean sabe = desc.conhecimento(esp.id()) != Descobertas.Conhecimento.DESCONHECIDA;
-			g.drawString(font, LivroAntigo.caber(font, "Briga: " + (sabe ? esp.habito().texto() : "???"), w), x, yHabito, TINTA, false);
+			g.drawString(font, LivroAntigo.caber(font, Textos.s("especie.briga", sabe ? esp.habito(lingua) : "???"), w), x, yHabito, TINTA, false);
 			if (mx >= x && mx < x + w && my >= yHabito - 1 && my < yHabito + 9) {
-				dica.addAll(font.split(Component.literal("Jeito de brigar (indomado)"), 200));
-				dica.addAll(font.split(Component.literal(sabe ? esp.habito().texto() : "Encontre um para descobrir."), 200));
+				dica.addAll(font.split(Textos.t("especie.briga.dica"), 200));
+				dica.addAll(font.split(sabe ? Component.literal(esp.habito(lingua)) : Textos.t("especie.briga.oculta"), 200));
 			}
 		}
 
@@ -177,16 +183,15 @@ public class TelaEspecie extends TelaBase {
 		for (int i = 0; i < ordem.length; i++) {
 			final int ax = x + (i % 3) * cw, ay = yAtr + (i / 3) * 10;
 			final String v = capturada ? String.valueOf(esp.base(ordem[i])) : "??";
-			g.drawString(font, ordem[i].sigla, ax, ay, TINTA_SUAVE, false);
+			g.drawString(font, ordem[i].sigla(lingua), ax, ay, TINTA_SUAVE, false);
 			g.drawString(font, v, ax + cw - 6 - font.width(v), ay, TINTA, false);
 		}
 		final int yTitAtr = yAtr - 11;
-		g.drawString(font, "Ficha da espécie", x, yTitAtr, VERMELHA, false);
-		final String nv = "nível 50";
+		g.drawString(font, Textos.s("especie.ficha"), x, yTitAtr, VERMELHA, false);
+		final String nv = Textos.s("especie.ficha.nivel");
 		g.drawString(font, nv, x + w - font.width(nv), yTitAtr, TINTA_SUAVE, false);
 		if (mx >= x && mx < x + w && my >= yTitAtr - 1 && my < yAtr + 20)
-			dica.addAll(font.split(Component.literal(capturada ? "Atributos-base da espécie no nível 50. Cada galeto ainda varia com o Sangue e a Têmpera."
-					: "Capture um para descobrir a ficha da espécie."), 200));
+			dica.addAll(font.split(capturada ? Textos.t("especie.ficha.dica") : Textos.t("especie.ficha.oculta"), 200));
 
 		// prancha com o modelo 3D de frente e a proporção de sexos no canto
 		final int topo = ey + 13, base = yTitAtr - 5;
@@ -197,9 +202,9 @@ public class TelaEspecie extends TelaBase {
 		if (!capturada)
 			g.drawString(font, "♂ ? ♀ ?", x + 6, topo + 5, LivroAntigo.SEPIA, false);
 		else if (pm >= 0.999)
-			g.drawString(font, "só ♂", x + 6, topo + 5, LivroAntigo.TINTA_AZUL, false);
+			g.drawString(font, Textos.s("especie.so_macho"), x + 6, topo + 5, LivroAntigo.TINTA_AZUL, false);
 		else if (pm <= 0.001)
-			g.drawString(font, "só ♀", x + 6, topo + 5, LivroAntigo.TINTA_ROSA, false);
+			g.drawString(font, Textos.s("especie.so_femea"), x + 6, topo + 5, LivroAntigo.TINTA_ROSA, false);
 		else {
 			final String m = "♂ " + Math.round(pm * 100) + "%", f = "♀ " + Math.round((1 - pm) * 100) + "%";
 			g.drawString(font, m, x + 6, topo + 5, LivroAntigo.TINTA_AZUL, false);
@@ -212,19 +217,16 @@ public class TelaEspecie extends TelaBase {
 	private void paginaDireita(GuiGraphics g, int x, int y, int w, int h, int mx, int my, List<FormattedCharSequence> dica) {
 		final Aprendizado ap = Aprendizado.get();
 		final boolean mestre = lista == 1;
-		final List<Aprendizado.Item> itens = mestre ? ap.porMestre(esp.numero()) : ap.porNivel(esp.numero());
-		g.drawString(font, mestre ? "Treino com Mestre" : "Golpes por nível", x, y, VERMELHA, false);
+		final List<Aprendizado.Item> itens = Aprendizado.paraLer(mestre ? ap.porMestre(esp.numero()) : ap.porNivel(esp.numero()), lingua);
+		g.drawString(font, mestre ? Textos.s("especie.mestre") : Textos.s("especie.nivel"), x, y, VERMELHA, false);
 		final long sabidos = itens.stream().filter(i -> desc.conheceGolpe(esp.id(), i.id())).count();
 		final String n = sabidos + "/" + itens.size();
 		g.drawString(font, n, x + w - font.width(n), y, TINTA_SUAVE, false);
-		if (mestre && mx >= x && mx < x + w && my >= y - 1 && my < y + 9)
-			dica.addAll(font.split(Component.literal("Encontre os Mestres Elementais para descobrir o que a espécie aprende em treino. "
-					+ "Qualquer um dos 7 Mestres ensina; cada um é especialista no seu elemento."), 200));
-		else if (!mestre && mx >= x && mx < x + w && my >= y - 1 && my < y + 9)
-			dica.addAll(font.split(Component.literal("Suba de nível um galeto desta espécie para descobrir os golpes que ela aprende."), 200));
+		if (mx >= x && mx < x + w && my >= y - 1 && my < y + 9)
+			dica.addAll(font.split(mestre ? Textos.t("especie.mestre.dica") : Textos.t("especie.nivel.dica"), 200));
 		int ly = y + 12;
 		if (itens.isEmpty()) {
-			for (FormattedCharSequence l : font.split(Component.literal("Ainda sem grade de aprendizado no banco."), w)) {
+			for (FormattedCharSequence l : font.split(Textos.t("especie.sem_grade"), w)) {
 				g.drawString(font, l, x, ly, TINTA_SUAVE, false);
 				ly += 10;
 			}
@@ -253,8 +255,7 @@ public class TelaEspecie extends TelaBase {
 					g.drawString(font, "??", x + 4 + colNivel - 4 - font.width("??"), ly, LivroAntigo.SEPIA_CLARA, false);
 				g.drawString(font, OCULTO, x + 6 + colNivel, ly, LivroAntigo.SEPIA, false);
 				if (sobre)
-					dica.addAll(font.split(Component.literal(mestre ? "Ainda não descoberto. Os Mestres Elementais revelam o que esta espécie aprende em treino."
-							: "Ainda não descoberto. Suba um galeto desta espécie de nível, ou veja um indomado usar o golpe."), 200));
+					dica.addAll(font.split(mestre ? Textos.t("especie.mestre.oculto") : Textos.t("especie.nivel.oculto"), 200));
 				ly += linha;
 				continue;
 			}
@@ -267,30 +268,27 @@ public class TelaEspecie extends TelaBase {
 				g.drawString(font, nv, x + 4 + colNivel - 4 - font.width(nv), ly, TINTA_SUAVE, false);
 			}
 			final int nx = x + 6 + colNivel;
-			final String nome = (it.exclusivo() ? "★ " : "") + it.nome();
+			final String nome = (it.exclusivo() ? "★ " : "") + it.nome(lingua);
 			g.drawString(font, LivroAntigo.caber(font, nome, x + w - nx), nx, ly, it.exclusivo() ? VERMELHA : c, false);
 			if (sobre) {
-				dica.addAll(font.split(Component.literal(it.nome()).withColor(it.elemento() == null || it.elemento() == Elemento.NEUTRO
+				dica.addAll(font.split(Component.literal(it.nome(lingua)).withColor(it.elemento() == null || it.elemento() == Elemento.NEUTRO
 						? 0xFFF4E0 : it.elemento().cor), 200));
-				final String cat = it.categoria() == null ? "Suporte" : Character.toUpperCase(it.categoria().charAt(0)) + it.categoria().substring(1);
-				final String sub = (it.elemento() == null ? "" : it.elemento().nome + " · ")
-						+ cat.replace("Magico", "Mágico").replace("Fisico", "Físico")
-						+ (it.poder() != null && it.poder() > 0 ? " · poder " + it.poder() : "")
-						+ (it.energia() == null ? "" : " · " + it.energia() + " " + Nomes.SIGLA_FOLEGO);
+				final String sub = fatos(it.elemento() == null ? "" : it.elemento().nome(lingua), Nomes.categoria(lingua, it.categoria()), poder(it.poder()),
+						it.energia() == null ? "" : Textos.s("tela.folego", it.energia()));
 				dica.addAll(font.split(Component.literal(sub).withColor(0xDCC3A0), 200));
 				if (it.descricao() != null)
-					dica.addAll(font.split(Component.literal(Nomes.texto(it.descricao())), 200));
+					dica.addAll(font.split(Component.literal(it.descricao(lingua)), 200));
 				if (it.exclusivo())
-					dica.addAll(font.split(Component.literal("★ Golpe assinatura: só esta espécie aprende. Mestres não ensinam.")
+					dica.addAll(font.split(Textos.t("especie.assinatura")
 							.withColor(0xFFC23D), 200));
 				else if (mestre) {
 					final Aprendizado.Mestre esp2 = ap.especialista(it.elemento());
 					if (esp2 != null)
-						dica.addAll(font.split(Component.literal("Especialista: " + esp2.nome() + " (qualquer Mestre ensina)").withColor(0x9FD0FF), 200));
+						dica.addAll(font.split(Textos.t("especie.mestre.especialista", esp2.nome(lingua)).withColor(0x9FD0FF), 200));
 				} else if (sabeNivel)
-					dica.addAll(font.split(Component.literal("Aprende sozinho ao chegar no nível " + it.nivel() + ".").withColor(0xB8F0A0), 200));
+					dica.addAll(font.split(Textos.t("especie.nivel.aprende", it.nivel()).withColor(0xB8F0A0), 200));
 				else
-					dica.addAll(font.split(Component.literal("Visto em combate. O nível em que ele aprende ainda é um mistério.").withColor(0xB8F0A0), 200));
+					dica.addAll(font.split(Textos.t("especie.nivel.visto").withColor(0xB8F0A0), 200));
 			}
 			ly += linha;
 		}

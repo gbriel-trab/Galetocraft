@@ -8,12 +8,12 @@ import br.galetocraft.GaletocraftMod;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.galo.Individuo;
+import br.galetocraft.texto.Textos;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -95,8 +95,7 @@ public final class EscolhaInicial {
 		EquipeTreinador.gravar(jogador, eq.comInicial(new EquipeTreinador.Guardado(UUID.randomUUID(), esp.id(), ind, Memoria.deHoje(jogador))));
 		Descobertas.capturar(jogador, esp, ind);
 		jogador.level().playSound(null, jogador.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.8f, 1.3f);
-		jogador.displayClientMessage(Component.literal(esp.nome() + " " + ind.sexo().simbolo + " entrou no seu bando! ")
-				.withStyle(ChatFormatting.GOLD)
-				.append(Component.literal("Aperte G para vê-lo e R para lançá-lo numa Rinha.").withStyle(ChatFormatting.YELLOW)), false);
+		jogador.displayClientMessage(Textos.t("inicial.chegou", esp.nome(), ind.sexo().simbolo).withStyle(ChatFormatting.GOLD)
+				.append(" ").append(Textos.t("inicial.teclas").withStyle(ChatFormatting.YELLOW)), false);
 	}
 }

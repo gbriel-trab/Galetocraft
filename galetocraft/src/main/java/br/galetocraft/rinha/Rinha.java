@@ -2616,6 +2616,7 @@ final class Rinha {
 			j.addProperty("descricao", g.descricao() == null ? "" : g.descricao());
 			j.addProperty("estado", g.estado() == null ? "" : g.estado());
 			j.addProperty("chanceEstado", g.chanceEstado() == null ? 0 : g.chanceEstado());
+			j.addProperty("id", g.id());
 			final String motivo = motivo(g, m);
 			j.addProperty("pode", m.podeUsar(g) && motivo == null);
 			if (motivo != null)
@@ -2672,6 +2673,7 @@ final class Rinha {
 		j.addProperty("estado", g.estado() == null ? "" : g.estado());
 		j.addProperty("chanceEstado", g.chanceEstado() == null ? 0 : g.chanceEstado());
 		j.addProperty("pode", dono.podeUsar(g));
+		j.addProperty("id", g.id());
 		return j;
 	}
 
@@ -2704,8 +2706,7 @@ final class Rinha {
 		j.addProperty("rupturaRestante", c.rupturaRestante);
 		j.addProperty("finalizador", c.finalizador);
 		if (c.especie.habito() != null)
-			j.addProperty("habito", c.especie.habito().cabeEm(c.golpes) ? c.especie.habito().texto()
-					: "Ainda é novo e ataca ao acaso. O jeito da espécie vem com o nível.");
+			j.addProperty("habito", c.especie.habito().cabeEm(c.golpes)); // ainda novo, ele ataca ao acaso
 		return j;
 	}
 }

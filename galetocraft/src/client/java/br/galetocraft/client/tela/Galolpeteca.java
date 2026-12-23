@@ -11,6 +11,8 @@ import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Elemento;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.dados.Nomes;
+import br.galetocraft.texto.Textos;
+import br.galetocraft.texto.Textos.Lingua;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -20,7 +22,8 @@ import net.minecraft.util.FormattedCharSequence;
 /**
  * Galolpeteca (pedido do dono, 21/11): a aba do Galetário com todos os golpes do jogo. Na página da esquerda, a lista
  * numerada com filtro por elemento; na da direita, a ficha do golpe escolhido e quem o aprende. Segue a descoberta:
- * golpe que o jogador ainda não viu numa Rinha nem aprendeu com um galeto aparece como "????".
+ * golpe que o jogador ainda não viu numa Rinha nem aprendeu com um galeto aparece como "????". A lista segue a ordem
+ * alfabética da língua da tela, e o número é o lugar do golpe nela.
  */
 final class Galolpeteca {
 	private static final int TINTA = LivroAntigo.TINTA, TINTA_SUAVE = LivroAntigo.TINTA_SUAVE, VERMELHA = LivroAntigo.TINTA_VERMELHA,
@@ -38,6 +41,7 @@ final class Galolpeteca {
 
 	final List<Area> areas = new ArrayList<>();
 	private final Font font;
+	private final Lingua lingua = Lingua.daTela();
 	private static final Map<String, List<Aprendizado.Ensino>> QUEM = new HashMap<>();
 
 	Galolpeteca(Font font) {
@@ -68,7 +72,7 @@ final class Galolpeteca {
 
 	static int vistos(Descobertas d) {
 		int n = 0;
-		for (Aprendizado.Item i : Aprendizado.get().todos())
+		for (Aprendizado.Item i : Aprendizado.get().todos(Lingua.daTela()))
 			if (conhecido(d, i.id()))
 				n++;
 		return n;
@@ -87,7 +91,7 @@ final class Galolpeteca {
 	static void selecionar(String id) {
 		selecionado = id;
 		filtro = 0;
-		final List<Aprendizado.Item> todos = Aprendizado.get().todos();
+		final List<Aprendizado.Item> todos = Aprendizado.get().todos(Lingua.daTela());
 		for (int k = 0; k < todos.size(); k++)
 			if (todos.get(k).id().equals(id))
 				pagina = -1 - k; // resolvido no desenho, quando se sabe quantas linhas cabem
@@ -102,16 +106,16 @@ final class Galolpeteca {
 	void desenhar(GuiGraphics g, Descobertas d, int pe, int meio, int pd, int py, int ph, int mx, int my) {
 		areas.clear();
 		final List<FormattedCharSequence> dica = new ArrayList<>();
-		lista(g, d, pe + 8, py + 7, meio - pe - 16, ph - 22, mx, my);
+		lista(g, d, pe + 8, py + 7, meio - pe - 16, ph - 22, mx, my, dica);
 		ficha(g, d, meio + 8, py + 7, pd - meio - 16, ph - 22, mx, my, dica);
 		if (!dica.isEmpty())
 			g.setTooltipForNextFrame(font, dica, mx, my, Terreiro.DICA);
 	}
 
-	private void lista(GuiGraphics g, Descobertas d, int x, int y, int w, int h, int mx, int my) {
-		final List<Aprendizado.Item> todos = Aprendizado.get().todos();
-		g.drawString(font, "Galolpeteca", x, y, VERMELHA, false);
-		final String cont = vistos(d) + "/" + todos.size() + " vistos";
+	private void lista(GuiGraphics g, Descobertas d, int x, int y, int w, int h, int mx, int my, List<FormattedCharSequence> dica) {
+		final List<Aprendizado.Item> todos = Aprendizado.get().todos(lingua);
+		g.drawString(font, Textos.s("galolpeteca.titulo"), x, y, VERMELHA, false);
+		final String cont = Textos.s("galolpeteca.vistos", vistos(d), todos.size());
 		g.drawString(font, cont, x + w - font.width(cont), y, TINTA_SUAVE, false);
 
 		// filtros por elemento
@@ -126,7 +130,7 @@ final class Galolpeteca {
 			if (sp != null)
 				g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite(sp), fx + 2, fy + 2, 11, 11);
 			else {
-				final String t = e == null ? "✦" : "N";
+				final String t = e == null ? "✦" : e.nome(lingua).substring(0, 1);
 				g.drawString(font, t, fx + (fl - font.width(t)) / 2 + 1, fy + 4, e == null ? VERMELHA : TINTA_SUAVE, false);
 			}
 			final int kk = k;
@@ -163,7 +167,10 @@ final class Galolpeteca {
 				final String sp = LivroAntigo.spriteElemento(i.elemento());
 				if (sp != null)
 					g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite(sp), nx, ly, 9, 9);
-				g.drawString(font, LivroAntigo.caber(font, i.nome(), x + w - nx - 12), nx + 12, ly + 1, LivroAntigo.tinta(i.elemento()), false);
+				final String nome = i.nome(lingua), cabe1 = LivroAntigo.caber(font, nome, x + w - nx - 12);
+				g.drawString(font, cabe1, nx + 12, ly + 1, LivroAntigo.tinta(i.elemento()), false);
+				if (s && !cabe1.equals(nome))
+					dica.addAll(font.split(Component.literal(nome), 200));
 			} else
 				g.drawString(font, "????", nx + 12, ly + 1, SEPIA_CLARA, false);
 			areas.add(new Area(x - 2, ly - 1, w + 4, LINHA, () -> selecionado = i.id()));
@@ -186,7 +193,7 @@ final class Galolpeteca {
 	}
 
 	private void ficha(GuiGraphics g, Descobertas d, int x, int y, int w, int h, int mx, int my, List<FormattedCharSequence> dica) {
-		final List<Aprendizado.Item> todos = Aprendizado.get().todos();
+		final List<Aprendizado.Item> todos = Aprendizado.get().todos(lingua);
 		Aprendizado.Item i = null;
 		int numero = 0;
 		for (int k = 0; k < todos.size(); k++)
@@ -196,35 +203,36 @@ final class Galolpeteca {
 			}
 		if (i == null) {
 			int ly = y + h / 2 - 20;
-			for (FormattedCharSequence l : font.split(Component.literal("Escolha um golpe na lista para ler sobre ele."), w - 20)) {
+			for (FormattedCharSequence l : font.split(Textos.t("galolpeteca.escolha"), w - 20)) {
 				g.drawString(font, l, x + (w - font.width(l)) / 2, ly, SEPIA, false);
 				ly += 10;
 			}
 			return;
 		}
 		final boolean conhece = conhecido(d, i.id());
-		g.drawString(font, "Nº " + String.format("%03d", numero), x, y, VERMELHA, false);
+		g.drawString(font, Textos.s("tela.numero", String.format("%03d", numero)), x, y, VERMELHA, false);
 		final List<Aprendizado.Ensino> quem = quem(i.id());
 		if (!conhece) {
 			grande(g, "????", x, y + 14, w, SEPIA_CLARA);
 			int ly = y + 40;
-			for (FormattedCharSequence l : font.split(Component.literal("Ainda não visto. Veja este golpe numa Rinha ou aprenda com um galeto que o conheça."), w)) {
+			for (FormattedCharSequence l : font.split(Textos.t("galolpeteca.nao_visto"), w)) {
 				g.drawString(font, l, x, ly, SEPIA, false);
 				ly += 10;
 			}
 			ly += 6;
 			LivroAntigo.ornamento(g, x, ly, w);
 			ly += 8;
-			g.drawString(font, quem.size() == 1 ? "Uma espécie aprende." : quem.size() + " espécies aprendem.", x, ly, TINTA_SUAVE, false);
+			g.drawString(font, quem.size() == 1 ? Textos.s("galolpeteca.uma_especie") : Textos.s("galolpeteca.especies", quem.size()), x, ly,
+					TINTA_SUAVE, false);
 			return;
 		}
 
 		// categoria à direita do número
-		final String cat = categoria(i.categoria());
+		final String cat = Nomes.categoria(lingua, i.categoria());
 		g.drawString(font, cat, x + w - font.width(cat), y, TINTA_SUAVE, false);
 		// nome grande na tinta do elemento
 		final int corNome = LivroAntigo.tinta(i.elemento());
-		final int alt = grande(g, i.nome(), x, y + 12, w, corNome);
+		final int alt = grande(g, i.nome(lingua), x, y + 12, w, corNome);
 		int ly = y + 12 + alt + 3;
 		// elemento
 		final String sp = LivroAntigo.spriteElemento(i.elemento());
@@ -233,26 +241,26 @@ final class Galolpeteca {
 			g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite(sp), ex, ly - 2, 12, 12);
 			ex += 14;
 		}
-		g.drawString(font, i.elemento() == null ? "Sem elemento" : i.elemento().nome, ex, ly, corNome, false);
+		g.drawString(font, i.elemento() == null ? Textos.s("tela.sem_elemento") : i.elemento().nome(lingua), ex, ly, corNome, false);
 		if (i.exclusivo()) {
-			final String exc = "★ Exclusivo";
+			final String exc = Textos.s("galolpeteca.exclusivo");
 			g.drawString(font, exc, x + w - font.width(exc), ly, VERMELHA, false);
 		}
 		ly += 13;
 
-		// três quadros: poder, fôlego e estado
-		final int qw = (w - 6) / 3, qh = 22;
-		quadro(g, x, ly, qw, qh, "Poder", i.poder() == null || i.poder() == 0 ? "—" : String.valueOf(i.poder()), TINTA);
-		quadro(g, x + qw + 3, ly, qw, qh, Nomes.FOLEGO, i.energia() == null || i.energia() == 0 ? "0" : String.valueOf(i.energia()),
-				0xFFA0521A);
+		// três quadros iguais: poder, fôlego e estado (o do estado cresce se o nome dele for comprido)
 		final boolean temEstado = i.chanceEstado() != null && i.chanceEstado() > 0 && i.estado() != null;
-		quadro(g, x + 2 * (qw + 3), ly, qw, qh, temEstado ? Nomes.estado(i.estado()) : "Estado",
-				temEstado ? Math.round(i.chanceEstado() * 100) + "%" : "—", VERMELHA);
+		final String estado = temEstado ? Nomes.estado(lingua, i.estado()) : Textos.s("galolpeteca.estado");
+		final int terco = (w - 6) / 3, qe = Math.max(terco, font.width(estado) + 4), qw = Math.min(terco, (w - 6 - qe) / 2), qh = 22;
+		quadro(g, x, ly, qw, qh, Textos.s("galolpeteca.poder"), i.poder() == null || i.poder() == 0 ? "—" : String.valueOf(i.poder()), TINTA);
+		quadro(g, x + qw + 3, ly, qw, qh, Textos.s("galolpeteca.folego"), i.energia() == null || i.energia() == 0 ? "0" : String.valueOf(i.energia()),
+				0xFFA0521A);
+		quadro(g, x + 2 * (qw + 3), ly, qe, qh, estado, temEstado ? Math.round(i.chanceEstado() * 100) + "%" : "—", VERMELHA);
 		ly += qh + 5;
 
 		// descrição a tinta
 		final int fimDesc = y + h - 34;
-		for (FormattedCharSequence l : font.split(Component.literal(Nomes.texto(i.descricao() == null ? "" : i.descricao())), w)) {
+		for (FormattedCharSequence l : font.split(Component.literal(i.descricao(lingua)), w)) {
 			if (ly + 8 > fimDesc)
 				break;
 			g.drawString(font, l, x, ly, TINTA, false);
@@ -263,8 +271,9 @@ final class Galolpeteca {
 		int qy = y + h - 30;
 		LivroAntigo.ornamento(g, x, qy, w);
 		qy += 5;
-		g.drawString(font, "Quem aprende", x, qy, VERMELHA, false);
-		int ix = x + font.width("Quem aprende") + 6, escondidos = 0;
+		final String rotulo = Textos.s("galolpeteca.quem_aprende");
+		g.drawString(font, rotulo, x, qy, VERMELHA, false);
+		int ix = x + font.width(rotulo) + 6, escondidos = 0;
 		for (Aprendizado.Ensino e : quem) {
 			final String esp = idEspecie(e.especie());
 			if (!sabeQue(d, esp, i.id())) {
@@ -283,7 +292,7 @@ final class Galolpeteca {
 			if (mx >= ix && mx < ix + 18 && my >= iy && my < iy + 18) {
 				final Especie es = DadosGaletocraft.get().especie(e.especie());
 				dica.addAll(font.split(Component.literal(es == null ? esp : es.nome()), 200));
-				dica.addAll(font.split(Component.literal(e.item().porMestre() ? "Com um Mestre Elemental" : "No nível " + e.item().nivel())
+				dica.addAll(font.split((e.item().porMestre() ? Textos.t("galolpeteca.com_mestre") : Textos.t("galolpeteca.no_nivel", e.item().nivel()))
 						.withColor(0xDCC3A0), 200));
 			}
 			ix += 20;
@@ -292,7 +301,7 @@ final class Galolpeteca {
 			final String r = "+" + escondidos + " ?";
 			g.drawString(font, r, ix + 2, qy, SEPIA, false);
 			if (mx >= ix && mx < ix + font.width(r) + 4 && my >= qy - 2 && my < qy + 10)
-				dica.addAll(font.split(Component.literal("Espécies que você ainda não viu usar este golpe."), 200));
+				dica.addAll(font.split(Textos.t("galolpeteca.falta_ver"), 200));
 		}
 	}
 
@@ -314,17 +323,5 @@ final class Galolpeteca {
 		final String r = LivroAntigo.caber(font, rotulo, w - 4);
 		g.drawString(font, r, x + (w - font.width(r)) / 2, y + 2, SEPIA, false);
 		g.drawString(font, valor, x + (w - font.width(valor)) / 2, y + 12, cor, false);
-	}
-
-	private static String categoria(String c) {
-		if (c == null)
-			return "Suporte";
-		return switch (c) {
-			case "fisico" -> "Físico";
-			case "magico" -> "Mágico";
-			case "cura" -> "Cura";
-			case "contra-ataque" -> "Contra-ataque";
-			default -> Character.toUpperCase(c.charAt(0)) + c.substring(1);
-		};
 	}
 }
