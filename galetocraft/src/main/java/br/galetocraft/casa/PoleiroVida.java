@@ -95,11 +95,13 @@ final class PoleiroVida {
 	/** Quem disputa ou pousa nas varas hoje, do vencedor para baixo, e a vara de cada um. */
 	private List<UUID> naVara = List.of();
 	private List<Integer> varas = List.of();
+	private final Saudade saudade;
 	private final List<Folia> folias;
 
 	PoleiroVida(PoleiroMemoria casa) {
 		this.casa = casa;
-		this.folias = List.of(new Saudade(casa), new Danca(casa));
+		this.saudade = new Saudade(casa);
+		this.folias = List.of(saudade, new Danca(casa));
 	}
 
 	private static final class Morador {
@@ -198,6 +200,7 @@ final class PoleiroVida {
 	void tick(ServerLevel mundo) {
 		final long agora = mundo.getGameTime();
 		if ((agora + casa.getBlockPos().hashCode()) % 10 == 0) {
+			saudade.anotar(mundo);
 			final double longe = comGente ? PoleiroRegras.N.somem() : PoleiroRegras.N.aparecem();
 			final boolean tem = !casa.retratos().isEmpty() || !moradores.isEmpty();
 			if (!tem || mundo.players().stream().noneMatch(p -> p.position().closerThan(centro(), longe))) {
@@ -723,9 +726,9 @@ final class PoleiroVida {
 		return volta == null || !volta.canReach();
 	}
 
-	/** Eles não se empurram: quem ficou dentro do outro dá um passinho para o lado. */
+	/** Eles não se empurram: quem ficou dentro do outro dá um passinho para o lado (quem está numa {@link Folia} não sai do lugar dela). */
 	private void separar() {
-		final List<Morador> l = moradores.values().stream().filter(m -> m.corpo != null && (m.passo == Passo.SOLTO || m.passo == Passo.ASSISTINDO)).toList();
+		final List<Morador> l = moradores.values().stream().filter(m -> m.corpo != null && (m.passo == Passo.SOLTO || m.passo == Passo.ASSISTINDO || m.passo == Passo.EMPRESTADO)).toList();
 		for (int i = 0; i < l.size(); i++)
 			for (int j = i + 1; j < l.size(); j++) {
 				final GaloEntity a = l.get(i).corpo, b = l.get(j).corpo;
@@ -733,8 +736,10 @@ final class PoleiroVida {
 				if (Math.abs(a.getY() - b.getY()) > 1.5 || d.length() > (a.getBbWidth() + b.getBbWidth()) * 0.6)
 					continue;
 				final Vec3 passo = (d.lengthSqr() < 1e-4 ? new Vec3(1, 0, 0) : d.normalize()).scale(0.12);
-				a.push(passo.x, 0, passo.z);
-				b.push(-passo.x, 0, -passo.z);
+				if (l.get(i).passo != Passo.EMPRESTADO)
+					a.push(passo.x, 0, passo.z);
+				if (l.get(j).passo != Passo.EMPRESTADO)
+					b.push(-passo.x, 0, -passo.z);
 			}
 	}
 
