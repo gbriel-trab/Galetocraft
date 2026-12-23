@@ -160,7 +160,7 @@ final class ArenaTerreiro {
 	}
 
 	/** Lugares de quem assiste em pé de dentro da cerca, um em cada ponta do fundo, longe do estandarte e da luta. */
-	private static final double[][] BEIRA = { { -34, -26, -48 }, { 66, 58, 76 } };
+	private static final double[][] BEIRA = { { -34, -26, -48 }, { 66, 58, 76, 50 } };
 
 	/** O lugar da beira da roda deste lado (0 esquerda, 1 direita), ou null se o terreno não deixa. */
 	Vec3 beira(int lado) {

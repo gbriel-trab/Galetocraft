@@ -69,6 +69,8 @@ public final class SoFogeCena implements CenaNoJogo {
 		palco.limpar();
 		deEspada();
 		outrasMaos();
+		noAlto();
+		deSaida();
 		dormindo();
 		rival();
 		estreia();
@@ -155,6 +157,46 @@ public final class SoFogeCena implements CenaNoJogo {
 		palco.conferir(fere(id, p -> p.damageSources().fall()), "queda machuca");
 		palco.comando("kill @e[type=galetocraft:axococo]");
 		palco.conferir(palco.esperarAte(60, () -> palco.noServidor(p -> g(p, id) == null)), "o /kill mata");
+	}
+
+	/** Apanhou lá no alto: a Rinha desce com ele até o chão, e o tombo inteiro é sem dano, por mais longe que seja. */
+	private void noAlto() {
+		final UUID id = RinhaNoPalco.indomado(palco, "taturico:20", 0.5, 8.5);
+		final double y = palco.noServidor(p -> {
+			final GaloEntity g = g(p, id);
+			g.teleportTo(0.5, -56, 8.5);
+			g.setOnGround(false);
+			g.hurtServer((ServerLevel) p.level(), p.damageSources().playerAttack(p), 3);
+			g.pousar();
+			return g.getY();
+		});
+		palco.conferir(Math.abs(y + 60) < 0.01, "desafiado no ar, no meio do susto, pousa antes: y = " + y);
+		palco.fazerNoServidor(p -> {
+			final GaloEntity g = g(p, id);
+			g.teleportTo(0.5, -30, 8.5);
+			g.setOnGround(false);
+			g.hurtServer((ServerLevel) p.level(), p.damageSources().playerAttack(p), 3);
+		});
+		palco.esperarAte(120, () -> dele(id, g -> g != null && g.onGround() && g.getY() < -59));
+		palco.conferir(dele(id, g -> g != null && g.getY() < -59) && inteiro(id), "um tombo de 30 blocos no susto não machuca");
+		palco.limpar();
+	}
+
+	/** Bater em quem acabou de ser solto e ainda canta para o dono: ele larga a despedida e corre (em tique par e em ímpar). */
+	private void deSaida() {
+		for (int impar = 0; impar < 2; impar++) {
+			final int resto = impar;
+			final UUID id = RinhaNoPalco.indomado(palco, "taturico:20", 0.5, 6.5);
+			palco.fazerNoServidor(p -> g(p, id).despedirDe(p));
+			palco.esperar(6);
+			if (dele(id, g -> (g.tickCount + g.getId()) % 2 != resto))
+				palco.esperar(1);
+			final Vec3 de = dele(id, GaloEntity::position);
+			soco(id);
+			palco.conferir(palco.esperarAte(80, () -> dele(id, g -> g == null || g.papel() == Papel.DESPEDIDA && g.position().distanceTo(de) > 3)),
+					"quem se despedia leva o susto e vai embora correndo");
+			palco.limpar();
+		}
 	}
 
 	private void dormindo() {

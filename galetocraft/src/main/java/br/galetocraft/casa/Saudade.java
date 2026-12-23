@@ -28,8 +28,10 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
 
 /**
  * A saudade do dono: quanto mais tempo ele passou longe do poleiro, maior a festa na volta. Um dia: um morador corre até ele e
@@ -67,6 +69,8 @@ public final class Saudade implements Folia {
 	/** Onde estava o dono quando os lugares foram escolhidos, e na última olhada. */
 	private Vec3 onde = Vec3.ZERO, antes = Vec3.ZERO;
 	private int sentido = 1;
+	/** O dono chegou e a festa só não começa porque os moradores estão ocupados com outra coisa. */
+	private boolean espera;
 
 	private static final class Convidado {
 		final GaloEntity corpo;
@@ -139,13 +143,26 @@ public final class Saudade implements Folia {
 	public void tick(ServerLevel mundo, PoleiroVida terreiro, long agora) {
 		if (!festa.isEmpty())
 			continuar(mundo, terreiro, agora);
-		else if (agora % 10 == 0)
+		else if (agora % 10 == 0) {
+			espera = false;
 			comecar(mundo, terreiro, agora);
+		}
 	}
 
 	@Override
 	public void interromper() {
 		festa.clear();
+		espera = false;
+	}
+
+	/** Há festa à espera de quem está dançando? O disco toca muito tempo, e o dono já está ali: a dança dá a vez. */
+	boolean espera() {
+		return espera;
+	}
+
+	/** Há uma festa acontecendo neste poleiro? */
+	boolean acontece() {
+		return !festa.isEmpty();
 	}
 
 	private void comecar(ServerLevel mundo, PoleiroVida terreiro, long agora) {
@@ -157,12 +174,17 @@ public final class Saudade implements Folia {
 		final UltimaVez vez = dono.getAttached(TIPO);
 		final int querem = vez == null ? 0 : quantos(vez.devidos());
 		if (querem == 0 || dono.tickCount < ABRE_OS_OLHOS || correu > DE_PASSAGEM || dono.isSleeping() || GerenciadorRinhas.emRinha(dono) || GerenciadorRinhas.emCena(dono)
-				|| !mesmoLado(mundo, terreiro.centro().add(0, 0.9, 0), dono.getEyePosition()))
+				|| !doTerreiro(mundo, terreiro, dono))
+			return;
+		// dois poleiros lado a lado: uma festa por volta, a do primeiro
+		if (terreiro.vizinhos(mundo).stream().anyMatch(v -> v != terreiro && casa.dono().equals(v.dono()) && v.saudade().acontece()))
 			return;
 		final List<GaloEntity> aToa = new ArrayList<>(terreiro.aToa());
 		// alguém está ocupado (uma dança, o do alto ainda na vara): a festa espera por ele
-		if (aToa.isEmpty() || aToa.size() < Math.min(querem, terreiro.corpos().size()))
+		if (aToa.isEmpty() || aToa.size() < Math.min(querem, terreiro.corpos().size())) {
+			espera = true;
 			return;
+		}
 		aToa.sort(Comparator.comparingDouble(g -> g.distanceToSqr(dono)));
 		for (GaloEntity g : aToa.subList(0, Math.min(querem, aToa.size())))
 			if (terreiro.emprestar(g))
@@ -394,8 +416,17 @@ public final class Saudade implements Folia {
 		return chao != null && mesmoLado(mundo, dono.getEyePosition(), chao.add(0, 0.6, 0)) ? chao : null;
 	}
 
+	/** Do lado de cá de paredes e muros: dos olhos dele se vê o poleiro. */
+	private static boolean doTerreiro(ServerLevel mundo, PoleiroVida terreiro, ServerPlayer dono) {
+		final BlockHitResult visto = olhar(mundo, dono.getEyePosition(), terreiro.centro().add(0, 0.9, 0));
+		return visto.getType() == HitResult.Type.MISS || mundo.getBlockState(visto.getBlockPos()).getBlock() instanceof PoleiroBlock;
+	}
+
 	private static boolean mesmoLado(ServerLevel mundo, Vec3 a, Vec3 b) {
-		return mundo.clip(new ClipContext(a, b, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, net.minecraft.world.phys.shapes.CollisionContext.empty()))
-				.getType() == HitResult.Type.MISS;
+		return olhar(mundo, a, b).getType() == HitResult.Type.MISS;
+	}
+
+	private static BlockHitResult olhar(ServerLevel mundo, Vec3 a, Vec3 b) {
+		return mundo.clip(new ClipContext(a, b, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty()));
 	}
 }

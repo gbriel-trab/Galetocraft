@@ -129,7 +129,8 @@ public final class GaloNoMundoCena implements CenaNoJogo {
 			return Mestres.combina(b, Aprendizado.get().mestre(m).biomas());
 		}), quando + ": no chão daquele lugar há mesmo o bioma de " + m);
 		final double certo = Mth.positiveModulo(Math.toDegrees(Math.atan2(la.getX() - onde.getX(), onde.getZ() - la.getZ())), 360);
-		palco.conferir(palco.esperarAte(200, () -> Math.abs(Mth.wrapDegrees(GaloDoTelhadoCena.bico(palco, onde) - certo)) < 4), quando + ": o bico foi para " + Math.round(certo) + " graus");
+		palco.conferir(palco.esperarAte(240, () -> palco.noCliente(mc -> mc.level.getBlockEntity(onde) instanceof GaloDoTelhadoMemoria g
+				&& Math.abs(g.giro().velocidade()) < 1 && Math.abs(Mth.wrapDegrees(g.giro().angulo(1) - certo)) < 4)), quando + ": o bico parou em " + Math.round(certo) + " graus");
 		palco.esperar(40);
 		palco.conferir(Math.abs(Mth.wrapDegrees(GaloDoTelhadoCena.bico(palco, onde) - certo)) < 6, quando + ": e ficou lá, " + GaloDoTelhadoCena.bico(palco, onde));
 	}
@@ -169,9 +170,11 @@ public final class GaloNoMundoCena implements CenaNoJogo {
 		palco.conferir(todos, "os quatro acabaram de procurar; o tick mais demorado levou " + pior[0] / 1_000_000 + " ms");
 		for (BlockPos o : outros)
 			conferirLugar(palco, o, "posto em " + o.toShortString());
+		palco.comando("gamemode spectator @p");
 		palco.fazerNoCliente(mc -> mc.options.hideGui = true);
 		GaloDoTelhadoCena.tirar(palco, "quatro", new Vec3(0.5, y + 2.2, 2), 9, 0, 0.8);
 		palco.fazerNoCliente(mc -> mc.options.hideGui = false);
+		palco.comando("gamemode creative @p");
 		palco.comando(String.format("tp @p 0.5 %d -4.5 0 -10", y + 1));
 		palco.esperar(5);
 	}
@@ -200,7 +203,7 @@ public final class GaloNoMundoCena implements CenaNoJogo {
 
 		// com o botão do mouse de verdade, mirando no galo
 		final String antes = mestre(palco, e);
-		palco.comando(String.format("tp @p 0.5 %d -2.5 0 -28", y + 1));
+		palco.comando(String.format("tp @p 0.5 %d -2.5 0 -16", y + 1));
 		palco.esperar(10);
 		palco.contexto.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
 		palco.esperar(5);
@@ -299,7 +302,7 @@ public final class GaloNoMundoCena implements CenaNoJogo {
 		palco.chegar();
 		palco.comando("execute in minecraft:the_nether run fill -2 99 -2 2 104 2 air");
 		palco.comando("execute in minecraft:the_nether run fill -2 99 -2 2 99 2 netherrack");
-		palco.comando("tp @p 0.5 100 0.5 0 0");
+		palco.comando("execute in minecraft:the_nether run tp @p 0.5 100 0.5 0 0");
 		palco.esperar(10);
 		palco.fazerNoServidor(p -> GaloDoTelhadoCena.por(p, new BlockPos(0, 99, 2)));
 		palco.esperar(3);

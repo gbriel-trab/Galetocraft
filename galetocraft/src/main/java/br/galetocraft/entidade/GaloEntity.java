@@ -398,9 +398,12 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		getNavigation().stop();
 	}
 
-	/** Estava no voo curto: desce agora até o chão (ou a água) embaixo dele. Parado no ar, a Rinha seria lá em cima. */
+	/**
+	 * Estava no voo curto, ou caindo dele por causa de um susto: desce agora até o chão (ou a água) embaixo dele. Parado no ar,
+	 * a Rinha seria lá em cima.
+	 */
 	public void pousar() {
-		if (!isVoando())
+		if (!isVoando() && (!isAssustado() || onGround() || isPassenger()))
 			return;
 		situacao(NORMAL);
 		setDeltaMovement(Vec3.ZERO);
@@ -469,16 +472,16 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	@Override
 	protected void readAdditionalSaveData(ValueInput entrada) {
 		super.readAdditionalSaveData(entrada);
-		entrada.child("galeto").map(Individuo::ler).ifPresent(ind -> {
-			this.individuo = ind;
-			final int nivel = NiveisDoMato.noMundo(dadosEspecie(), ind.nivel());
-			if (nivel != ind.nivel())
-				ind.definirNivel(nivel);
-		});
+		entrada.child("galeto").map(Individuo::ler).ifPresent(ind -> this.individuo = ind);
 		final String papel = entrada.getStringOr("papel", "");
 		for (Papel p : Papel.values())
 			if (p.name().equals(papel) && !p.copia())
 				definirPapel(p);
+		if (this.individuo != null) {
+			final int nivel = NiveisDoMato.noMundo(dadosEspecie(), this.individuo.nivel(), papel());
+			if (nivel != this.individuo.nivel())
+				this.individuo.definirNivel(nivel);
+		}
 		// foi guardado no meio de uma Rinha que não continua: volta a se mexer (senão ficaria parado e invulnerável para sempre)
 		if (entrada.getBooleanOr("em_rinha", false)) {
 			setNoAi(false);

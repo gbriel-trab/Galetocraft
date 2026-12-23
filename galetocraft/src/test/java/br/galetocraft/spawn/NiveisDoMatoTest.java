@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.dados.Regras;
+import br.galetocraft.entidade.Papel;
 import br.galetocraft.spawn.NiveisDoMato.Faixa;
 import net.minecraft.util.RandomSource;
 
@@ -73,9 +74,15 @@ class NiveisDoMatoTest {
 	}
 
 	@Test
-	void soALendaAntigaSobeQuandoOMundoAbre() {
-		assertEquals(80, NiveisDoMato.noMundo(QUETZALCOCO, 70));
-		assertEquals(91, NiveisDoMato.noMundo(QUETZALCOCO, 91));
-		assertEquals(70, NiveisDoMato.noMundo(TATURICO, 70));
+	void quandoOMundoAntigoAbreALendaSobeEOMatoCabeNoTeto() {
+		assertEquals(80, NiveisDoMato.noMundo(QUETZALCOCO, 70, Papel.MATO));
+		assertEquals(80, NiveisDoMato.noMundo(QUETZALCOCO, 70, Papel.RIVAL));
+		assertEquals(91, NiveisDoMato.noMundo(QUETZALCOCO, 91, Papel.RIVAL));
+		assertEquals(50, NiveisDoMato.noMundo(TATURICO, 70, Papel.MATO), "só a Lenda anda solta acima de 50");
+		assertEquals(50, NiveisDoMato.noMundo(TATURICO, 63, Papel.REDUTO));
+		assertEquals(34, NiveisDoMato.noMundo(TATURICO, 34, Papel.MATO));
+		assertEquals(63, NiveisDoMato.noMundo(TATURICO, 63, Papel.RIVAL), "o rival antigo não desce");
+		assertEquals(63, NiveisDoMato.noMundo(TATURICO, 63, Papel.RIVAL_VENCIDO));
+		assertEquals(88, NiveisDoMato.noMundo(TATURICO, 88, Papel.DESPEDIDA), "nem o que o dono soltou");
 	}
 }

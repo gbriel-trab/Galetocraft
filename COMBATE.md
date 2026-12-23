@@ -161,6 +161,7 @@ Com 100, acende o botão EMBALO!. Ligado, o próximo golpe de ataque age primeir
 - **Venceu:** quem entrou em campo ganha a XP da vitória. O resto do Bando assistiu e ganha a metade; o jogador pode desligar essa divisão. O Plantel não ganha.
 - **Capturou com a Pena:** espécie nova no Galetário vale uma vitória inteira contra aquele galeto; repetida, 25% dela. A divisão é a mesma, e fora da Rinha o primeiro do Bando conta como quem lutou. O recém-capturado não ganha.
 - **Não paga ninguém:** Rinha de nível fixo e desafio sem XP. Derrota e fuga também não.
+- **Cartela do terreiro:** três em linha dá a cada um do Bando a XP de vencer um Caipira do nível do mais forte dele, depois da cena final. Só carimba Rinha que dá XP e que vai até o fim. Quem está no nível 100 não ganha.
 - Os números ficam em `galetocraft_dados/xp_bando.json`. Quantas vitórias isso dá por nível está no fim do `BALANCEAMENTO.md`.
 
 ## Depois da Rinha

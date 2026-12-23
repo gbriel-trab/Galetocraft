@@ -326,7 +326,8 @@ public class TelaEstandarte extends TelaDoLivro {
 			leque(g, vencidos.contains(Plumas.MESTRES.get(i)) ? Plumas.MESTRES.get(i) : "palha_" + i, cx - NO_X, no - NO_Y);
 		leque(g, "no", cx - NO_X, no - NO_Y);
 
-		if (!seu.nome().isEmpty()) {
+		// com a regra dos nomes prontos, o que foi escrito antes dela não aparece na arena: aqui também não
+		if (!seu.nome().isEmpty() && (podeEscrever || Estandarte.pronto(seu.nome()))) {
 			final Component nome = Estandarte.dizeres(seu.nome());
 			final int l = font.width(nome) + 10, px = cx - l / 2, py = topo + 47;
 			g.fill(px - 1, py - 1, px + l + 1, py + 15, 0xFF5C3A0C);

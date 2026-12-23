@@ -16,11 +16,11 @@ import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Elemento;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.dados.Golpe;
-import br.galetocraft.dados.Regras;
 import br.galetocraft.rinha.Desafio;
 import br.galetocraft.rinha.EventosRinha.Fato;
 import br.galetocraft.rinha.EventosRinha.Fim;
 import br.galetocraft.rinha.EventosRinha.Resultado;
+import br.galetocraft.spawn.NiveisDoMato;
 import br.galetocraft.texto.Textos;
 import net.minecraft.network.chat.Component;
 
@@ -71,7 +71,8 @@ public enum MetaDaCartela {
 	/** Deixou o outro com um estado ruim (Chamusca, Tontura...). */
 	ESTADO(Tipo.PROCURA, q -> q.sabeGolpe(g -> g.estado() != null), c -> c.lutou() && c.r.fez(Fato.ESTADO)),
 	ULTIMO_DE_PE(Tipo.PROCURA, q -> q.bando.size() > 1, c -> c.venceu() && c.r.fez(Fato.ULTIMO_DE_PE)),
-	MAIS_FORTE(Tipo.PROCURA, q -> q.bando.stream().anyMatch(g -> g.individuo().nivel() < Regras.NIVEL_MAXIMO), c -> c.venceu() && c.r.fez(Fato.MAIS_FORTE)),
+	/** Só enquanto há no Bando alguém abaixo do teto do mato. */
+	MAIS_FORTE(Tipo.PROCURA, q -> q.bando.stream().anyMatch(g -> g.individuo().nivel() < NiveisDoMato.TETO), c -> c.venceu() && c.r.fez(Fato.MAIS_FORTE)),
 	/** O mais pesado do lado de lá pesa mais do que todos os seus que lutaram. */
 	PESADO(Tipo.PROCURA, Quem::temMaisPesado, c -> c.venceu() && c.pesado()),
 	RARO(Tipo.PROCURA, q -> true, c -> c.venceu() && c.r.adversarios().stream().anyMatch(e -> !caipira(e))),
@@ -157,6 +158,11 @@ public enum MetaDaCartela {
 	 * @param temEspecie a espécie já foi capturada?
 	 */
 	record Quem(List<Guardado> bando, boolean temEscada, Predicate<String> temEspecie) {
+		/** Galeto de uma espécie que saiu do jogo não luta: não conta. */
+		Quem {
+			bando = bando.stream().filter(g -> DadosGaletocraft.get().especie(g.especie()) != null).toList();
+		}
+
 		/** Os golpes que o Bando leva para a Rinha, sem a Concentração. */
 		List<Golpe> golpes() {
 			final Set<String> ja = new HashSet<>();

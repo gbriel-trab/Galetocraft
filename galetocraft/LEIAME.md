@@ -39,10 +39,13 @@ Para abrir o jogo de teste já com o mod: `gradlew runClient`.
 |---|---|
 | Comportamento no mundo (passeio, sono, voo, sons, desmaio) | `src/main/java/br/galetocraft/entidade/GaloEntity.java` |
 | Registro das espécies (tamanho, vida, velocidade) e dos ovos | `src/main/java/br/galetocraft/registro/` |
-| Rinha (regras, passivas, clipe de cada golpe) | `src/main/java/br/galetocraft/rinha/` |
-| Visitas e encontros raros | `src/main/java/br/galetocraft/spawn/` |
+| Rinha (regras, passivas, clipe de cada golpe, chuva do céu, estandarte) | `src/main/java/br/galetocraft/rinha/` |
+| Visitas, encontros raros, níveis do mato e canto da manhã | `src/main/java/br/galetocraft/spawn/` |
 | Mestres, fogueira, cadeira na calçada e Noite dos sete | `src/main/java/br/galetocraft/mestre/` |
-| Poleiro, galeto no braço e montaria | `src/main/java/br/galetocraft/casa/` |
+| Poleiro, balaio da manhã, arrasta-pé, saudade, galeto no braço e montaria | `src/main/java/br/galetocraft/casa/` |
+| Cartela do terreiro e caderneta | `src/main/java/br/galetocraft/meta/` |
+| Bando, Plantel, captura e quadros das alas | `src/main/java/br/galetocraft/captura/` |
+| Galo do telhado, canto raro e pena dourada | `src/main/java/br/galetocraft/mundo/` |
 | Escada do galinheiro e espantalho desafiante | `src/main/java/br/galetocraft/desafio/` |
 | Compadres, de volta ao mato e troca entre amigos | `src/main/java/br/galetocraft/lacos/` |
 | Rival, galista de passagem, bandinha e estreia | `src/main/java/br/galetocraft/{rival,galista,banda,estreia}/` |

@@ -200,11 +200,18 @@ public final class EstandarteCena implements CenaNoJogo {
 		regra(true);
 		mandar(guardado().comNome("Outro Nome"));
 		palco.conferirIgual("Nome Escrito", guardado().nome(), "com a regra, nome escrito não entra");
+		mandar(guardado().comCor("lime"));
+		palco.conferirIgual("lime", guardado().cor(), "mas o pano continua mudando, com o nome de antes guardado");
+		mandar(guardado().comCor(Estandarte.PADRAO.cor()));
 		lutar(4);
 		palco.conferirIgual(null, nomeNaArena(), "e o escrito antes dela não aparece na arena");
 		acabar();
 		abrir();
 		palco.conferir(!palco.noCliente(mc -> ((TelaEstandarte) mc.screen).testeCaixa().canConsumeInput()), "a caixa não deixa escrever");
+		palco.foto("pagina_nome_escondido");
+		clicar(Estandarte.CORES.indexOf("brown"));
+		palco.conferirIgual("brown", guardado().cor(), "com o nome antigo guardado, trocar o pano ainda vale");
+		palco.conferirIgual("Nome Escrito", guardado().nome(), "e o nome antigo continua lá, para quando a regra sair");
 		clicar(25); // sem setas de galeto: panos (12), desenhos (12) e as duas setas do nome
 		palco.conferirIgual("#serra", guardado().nome(), "os prontos continuam valendo");
 		palco.foto("pagina_so_prontos");

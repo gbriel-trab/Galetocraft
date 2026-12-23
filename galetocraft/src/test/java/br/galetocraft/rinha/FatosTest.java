@@ -93,6 +93,30 @@ class FatosTest {
 		assertTrue(fatos(c).containsAll(Set.of(Fato.ESTADO, Fato.EMBALO)));
 	}
 
+	/** Os suportes que deixam o estado depois, na vez do outro: também é o jogador que deixa. */
+	@Test
+	void estadoQueVemDaArmadilhaOuDaProtecao() {
+		for (String[] g : new String[][] { { "G012", "G002" }, { "G084", "G006" }, { "G040", "G002" }, { "G083", "G002" }, { "N006", "G002" }, { "gc020a021", "G002" } }) {
+			final Cena c = new Cena("taturico", "cocorak");
+			c.uso(g[0]);
+			assertFalse(fatos(c).contains(Fato.ESTADO), "armou, e ninguém caiu ainda: " + g[0]);
+			c.usa(g[1]);
+			assertTrue(c.ele().estado != null, g[0] + ": " + c.narracao);
+			assertTrue(fatos(c).contains(Fato.ESTADO), g[0]);
+
+			final Cena contra = new Cena("cocorak", "taturico");
+			contra.usa(g[0]);
+			contra.uso(g[1]);
+			assertTrue(contra.eu().estado != null, g[0] + ": " + contra.narracao);
+			assertFalse(fatos(contra).contains(Fato.ESTADO), "a armadilha do outro não conta: " + g[0]);
+		}
+		final Cena devolve = new Cena("wukoco", "cocorak");
+		devolve.uso("gc019a024");
+		devolve.usa("choque_estatico"); // Choque garantido
+		assertTrue(devolve.ele().estado != null && devolve.eu().estado == null, devolve.narracao.toString());
+		assertTrue(fatos(devolve).contains(Fato.ESTADO));
+	}
+
 	@Test
 	void ultimoDePeEFolga() {
 		final Cena c = new Cena("taturico+axococo+vagalo", "cocorrego");

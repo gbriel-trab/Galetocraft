@@ -147,12 +147,16 @@ public final class FilaDeCantosCena implements CenaNoJogo {
 		});
 	}
 
-	private PoleiroMemoria casa(ServerPlayer p) {
+	private static PoleiroMemoria casa(ServerPlayer p) {
 		return (PoleiroMemoria) p.level().getBlockEntity(POLEIRO);
 	}
 
-	private List<GaloEntity> moradores() {
-		return palco.noServidor(p -> casa(p) == null ? List.<GaloEntity>of() : Moradores.testeCorpos(casa(p)));
+	private static List<GaloEntity> moradores(ServerPlayer p) {
+		return casa(p) == null ? List.of() : Moradores.testeCorpos(casa(p));
+	}
+
+	private boolean osTresDormem() {
+		return palco.noServidor(p -> moradores(p).size() == 3 && moradores(p).stream().allMatch(GaloEntity::isDormindo));
 	}
 
 	private String cena() {
@@ -182,7 +186,7 @@ public final class FilaDeCantosCena implements CenaNoJogo {
 		palco.semNinguem();
 		poleiro(0, 1, 2);
 		palco.comando("time set 14000");
-		palco.conferir(palco.esperarAte(500, () -> moradores().size() == 3 && palco.noServidor(p -> moradores().stream().allMatch(GaloEntity::isDormindo))), "os três dormem: " + cena());
+		palco.conferir(palco.esperarAte(500, this::osTresDormem), "os três dormem: " + cena());
 		palco.comando("tp @p 0.5 -60 0.5 0 0");
 		// de propósito fora de ordem, um de cada lado
 		por("vagalo", 0.5, -18);
@@ -195,8 +199,8 @@ public final class FilaDeCantosCena implements CenaNoJogo {
 		Ouvido.SONS.clear();
 		palco.comando("gamerule advance_time true");
 		palco.conferir(palco.esperarAte(400, () -> !cantos().isEmpty()), "o sol nasce e alguém canta");
-		final String topo = palco.noServidor(p -> moradores().stream().filter(g -> g.getY() > -58.3).map(GaloEntity::especie).findFirst().orElse("ninguém"));
-		palco.conferir(!topo.equals("ninguém") && palco.noServidor(p -> moradores().stream().filter(g -> g.getY() < -59.5).count()) >= 1,
+		final String topo = palco.noServidor(p -> moradores(p).stream().filter(g -> g.getY() > -58.3).map(GaloEntity::especie).findFirst().orElse("ninguém"));
+		palco.conferir(!topo.equals("ninguém") && palco.noServidor(p -> moradores(p).stream().filter(g -> g.getY() < -59.5).count()) >= 1,
 				"os de baixo já desceram, o do alto espera a vez: " + cena());
 		// a foto: o do alto, na hora em que canta
 		palco.comando("tp @p 0.5 -60 0.5 0 0");
@@ -310,7 +314,7 @@ public final class FilaDeCantosCena implements CenaNoJogo {
 		palco.semNinguem();
 		poleiro(0, 1, 2);
 		Relogio.comandos(palco, "time set 14000", "setblock 3 -60 1 red_bed[part=foot,facing=south]", "setblock 3 -60 2 red_bed[part=head,facing=south]");
-		palco.conferir(palco.esperarAte(500, () -> moradores().size() == 3 && palco.noServidor(p -> moradores().stream().allMatch(GaloEntity::isDormindo))), "os três dormem: " + cena());
+		palco.conferir(palco.esperarAte(500, this::osTresDormem), "os três dormem: " + cena());
 		por("frankoco", -40, 0);
 		palco.comando("tp @p 2.5 -60 0.5 0 0");
 		palco.esperar(5);
