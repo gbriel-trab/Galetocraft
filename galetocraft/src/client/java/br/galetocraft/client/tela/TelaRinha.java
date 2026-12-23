@@ -418,8 +418,11 @@ public class TelaRinha extends TelaBase {
 	// ================================================================== quadro
 
 	@Override
-	public void render(GuiGraphics g, int mx, int my, float tick) {
-		super.render(g, mx, my, tick);
+	public void render(GuiGraphics g, int mouseX, int mouseY, float tick) {
+		super.render(g, mouseX, mouseY, tick);
+		// com a ficha ou o cartão de boas-vindas por cima, o que ficou atrás não reage ao mouse
+		final boolean coberta = aba != null || boasVindas;
+		final int mx = coberta ? -999 : mouseX, my = coberta ? -999 : mouseY;
 		areas.clear();
 		alvoRinha = alvoGolpe = alvoItens = alvoPena = alvoTorcida = null;
 		colW = Math.min(200, (int) (width * 0.47));
@@ -448,12 +451,12 @@ public class TelaRinha extends TelaBase {
 		desenharFlutuantes(g);
 		carimboImpacto(g);
 		if (aba != null)
-			detalhes.janelaDetalhes(g, mx, my);
+			detalhes.janelaDetalhes(g, mouseX, mouseY);
 		if (boasVindas && System.currentTimeMillis() - abertura > 1900)
-			cartaoBoasVindas(g, mx, my);
+			cartaoBoasVindas(g, mouseX, mouseY);
 		faixaVS(g);
 		if (licoes.ligadas() && aba == null && System.currentTimeMillis() - abertura > 1900)
-			ensinar(g, mx, my);
+			ensinar(g, mouseX, mouseY);
 	}
 
 	/** Estreia: escolhe a lição da hora e aponta para o lugar dela. */
