@@ -70,6 +70,7 @@ public final class SoFogeCena implements CenaNoJogo {
 		deEspada();
 		outrasMaos();
 		noAlto();
+		deSaida();
 		dormindo();
 		rival();
 		estreia();
@@ -179,6 +180,23 @@ public final class SoFogeCena implements CenaNoJogo {
 		palco.esperarAte(120, () -> dele(id, g -> g != null && g.onGround() && g.getY() < -59));
 		palco.conferir(dele(id, g -> g != null && g.getY() < -59) && inteiro(id), "um tombo de 30 blocos no susto não machuca");
 		palco.limpar();
+	}
+
+	/** Bater em quem acabou de ser solto e ainda canta para o dono: ele larga a despedida e corre (em tique par e em ímpar). */
+	private void deSaida() {
+		for (int impar = 0; impar < 2; impar++) {
+			final int resto = impar;
+			final UUID id = RinhaNoPalco.indomado(palco, "taturico:20", 0.5, 6.5);
+			palco.fazerNoServidor(p -> g(p, id).despedirDe(p));
+			palco.esperar(6);
+			if (dele(id, g -> (g.tickCount + g.getId()) % 2 != resto))
+				palco.esperar(1);
+			final Vec3 de = dele(id, GaloEntity::position);
+			soco(id);
+			palco.conferir(palco.esperarAte(80, () -> dele(id, g -> g == null || g.papel() == Papel.DESPEDIDA && g.position().distanceTo(de) > 3)),
+					"quem se despedia leva o susto e vai embora correndo");
+			palco.limpar();
+		}
 	}
 
 	private void dormindo() {
