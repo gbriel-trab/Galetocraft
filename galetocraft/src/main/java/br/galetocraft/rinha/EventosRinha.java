@@ -1,6 +1,7 @@
 package br.galetocraft.rinha;
 
 import java.util.List;
+import java.util.Set;
 
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.dados.Especie;
@@ -19,6 +20,28 @@ public final class EventosRinha {
 	/** Como uma Rinha acabou. INTERROMPIDA: o jogador saiu, morreu ou algo sumiu do mundo; não conta como derrota. */
 	public enum Fim { VITORIA, DERROTA, CAPTURA, FUGA, INTERROMPIDA }
 
+	/** Coisas que o jogador fez ou viu na Rinha, para quem conta depois ({@link Feitos} anota). */
+	public enum Fato {
+		/** A Chuva caiu em algum momento, do céu ou de um golpe. */
+		CHUVA,
+		/** Um golpe dele foi super eficaz e tirou Vigor. */
+		SUPER_EFICAZ,
+		/** Os galetos dele usaram quatro golpes diferentes, sem contar a Concentração. */
+		QUATRO_GOLPES,
+		/** Usou um golpe de suporte; usou a Concentração. */
+		SUPORTE, CONCENTRACAO,
+		/** Usou o Embalo, com a Torcida cheia. */
+		EMBALO,
+		/** Deixou o adversário com um estado (Chamusca, Tontura...). */
+		ESTADO,
+		/** Levou mais de um galeto, e no fim só um estava de pé. */
+		ULTIMO_DE_PE,
+		/** O galeto em campo no fim tem Vigor de sobra ({@code cartela.json}). */
+		FOLGADO,
+		/** O maior nível do lado de lá é maior que o de todos os que lutaram por ele, contado antes da XP. */
+		MAIS_FORTE
+	}
+
 	/**
 	 * Uma Rinha que acabou.
 	 *
@@ -29,9 +52,24 @@ public final class EventosRinha {
 	 * @param indomado    o galeto do mato que lutou, se ele ainda está no mundo (null em desafio e depois de uma captura). Se
 	 *                    ele perdeu, está desmaiado na {@link CenaFinal} e vai correr para o mato, a não ser que seja o rival
 	 * @param rodadas     em que rodada ela acabou
+	 * @param fatos       o que aconteceu nela
 	 */
 	public record Resultado(ServerPlayer jogador, Desafio desafio, Fim fim, List<EquipeTreinador.Guardado> lutaram,
-			List<Especie> adversarios, int nivelAdv, GaloEntity indomado, int rodadas) {
+			List<Especie> adversarios, int nivelAdv, GaloEntity indomado, int rodadas, Set<Fato> fatos) {
+		public Resultado(ServerPlayer jogador, Desafio desafio, Fim fim, List<EquipeTreinador.Guardado> lutaram, List<Especie> adversarios, int nivelAdv,
+				GaloEntity indomado, int rodadas) {
+			this(jogador, desafio, fim, lutaram, adversarios, nivelAdv, indomado, rodadas, Set.of());
+		}
+
+		public boolean fez(Fato fato) {
+			return fatos.contains(fato);
+		}
+
+		/** É das que dão XP? Treino, revanche e espantalho que já pagaram, escada e Noite dos sete não dão. */
+		public boolean daXp() {
+			return desafio == null || desafio.daXp;
+		}
+
 		public boolean venceu() {
 			return fim == Fim.VITORIA;
 		}

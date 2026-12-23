@@ -109,6 +109,7 @@ public class GaletocraftClient implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(br.galetocraft.captura.NomeDeGuerra.Gritou.TIPO,
 				(pacote, ctx) -> br.galetocraft.client.tela.TelaNome.ouvir(pacote));
 		ClientTickEvents.END_CLIENT_TICK.register(br.galetocraft.client.tela.TelaNome::esperar);
+		br.galetocraft.client.tela.AvisoDaCartela.registrar();
 		AoSair.registrar(() -> br.galetocraft.client.tela.TelaNome.ouvir(null));
 
 		// ---- Mestres: fogueira e galista de passagem ----

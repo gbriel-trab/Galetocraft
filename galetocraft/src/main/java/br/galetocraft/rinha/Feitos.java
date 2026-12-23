@@ -6,6 +6,7 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.EnumSet;
+import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
@@ -17,6 +18,8 @@ import com.google.gson.JsonParser;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Golpe;
 import br.galetocraft.dados.Regras;
+import br.galetocraft.meta.CartelaRegras;
+import br.galetocraft.rinha.EventosRinha.Fato;
 
 /**
  * O caderno da Torcida: o que cada galeto do jogador fez nesta Rinha, para ela gritar um nome no fim ({@link Facanha}).
@@ -46,6 +49,8 @@ final class Feitos {
 	private static final class Conta {
 		/** O último Vigor visto (−1 = ainda não foi visto). */
 		int vigor = -1;
+		/** O nível com que entrou (a XP da vitória chega antes do fim). */
+		int nivel;
 		int esquivas, nocautes, nocautesSozinho, aguentou, atacado;
 		boolean perdeuVigor, quaseCaiu, virou, umGolpeSo, comEmbalo, bateuLevou, maisForte;
 		/** O duelo de agora: contra quem, quantas ações e quanto de Vigor já tirou dele; e o duelo mais comprido que venceu. */
@@ -58,6 +63,10 @@ final class Feitos {
 	private final Set<Combatente> caidos = Collections.newSetFromMap(new IdentityHashMap<>());
 	/** O Vigor do alvo quando a ação começou. */
 	private int vigorAntes;
+	/** O estado do alvo quando a ação começou, os golpes que o bando já usou e o que aconteceu até agora. */
+	private String estadoAntes;
+	private final Set<String> golpes = new HashSet<>();
+	private final EnumSet<Fato> fatos = EnumSet.noneOf(Fato.class);
 
 	private Conta conta(Combatente c) {
 		return contas.computeIfAbsent(c, x -> new Conta());
@@ -68,7 +77,11 @@ final class Feitos {
 		for (Combatente c : meus) {
 			if (!c.entrouEmCampo)
 				continue;
+			if (c.campo != null && c.campo.ativo("chuva"))
+				fatos.add(Fato.CHUVA);
 			final Conta n = conta(c);
+			if (n.vigor < 0)
+				n.nivel = c.individuo.nivel();
 			if (n.vigor == c.hp)
 				continue;
 			n.perdeuVigor |= c.hp < (n.vigor < 0 ? c.hpMax : n.vigor);
@@ -85,11 +98,13 @@ final class Feitos {
 	/** Alguém vai agir contra {@code alvo}. */
 	void vaiAgir(Combatente alvo) {
 		vigorAntes = alvo.hp;
+		estadoAntes = alvo.estado;
 	}
 
 	/** A ação acabou: quem caiu, e o que o galeto do jogador aguentou. */
 	void agiu(Combatente atk, Combatente alvo, Golpe g, List<Combatente> meus) {
 		if (meus.contains(atk)) {
+			anotar(atk, alvo, g);
 			final Conta n = conta(atk);
 			if (n.contra != alvo) {
 				n.contra = alvo;
@@ -116,6 +131,37 @@ final class Feitos {
 		if (vigorAntes - alvo.hp >= alvo.hpMax * AGUENTOU_VIGOR
 				&& Regras.multiplicadorElemental(DadosGaletocraft.get(), g.elemento(), alvo.especie) >= 2)
 			n.aguentou++;
+	}
+
+	private void anotar(Combatente atk, Combatente alvo, Golpe g) {
+		if (Combatente.concentracao(g))
+			fatos.add(Fato.CONCENTRACAO);
+		else {
+			golpes.add(g.id());
+			if (golpes.size() >= 4)
+				fatos.add(Fato.QUATRO_GOLPES);
+			if (!Rinha.ofensivo(g))
+				fatos.add(Fato.SUPORTE);
+			else if (alvo.hp < vigorAntes && Regras.multiplicadorElemental(DadosGaletocraft.get(), g.elemento(), alvo.especie) >= 2)
+				fatos.add(Fato.SUPER_EFICAZ);
+		}
+		if (atk.embalado)
+			fatos.add(Fato.EMBALO);
+		if (alvo.estado != null && !alvo.estado.equals(estadoAntes))
+			fatos.add(Fato.ESTADO);
+	}
+
+	/** Tudo o que aconteceu nesta Rinha, que acabou agora. */
+	Set<Fato> fatos(Rinha r) {
+		final EnumSet<Fato> l = EnumSet.copyOf(fatos);
+		if (r.meus.size() > 1 && r.meus.stream().filter(Combatente::vivo).count() == 1)
+			l.add(Fato.ULTIMO_DE_PE);
+		if (r.meu().hp > r.meu().hpMax * CartelaRegras.N.vigor())
+			l.add(Fato.FOLGADO);
+		final int meu = r.meus.stream().filter(c -> c.entrouEmCampo).mapToInt(c -> conta(c).nivel).max().orElse(0);
+		if (r.advs.stream().anyMatch(c -> c.individuo.nivel() > meu))
+			l.add(Fato.MAIS_FORTE);
+		return Set.copyOf(l);
 	}
 
 	/** O adversário caiu (se foi fora de uma ação, por veneno ou chamusca, o nocaute é de quem está em campo). */

@@ -2436,7 +2436,7 @@ final class Rinha {
 		final EventosRinha.Resultado r = new EventosRinha.Resultado(jogador, desafio, comoAcabou,
 				lutaram.stream().map(eq::achar).filter(java.util.Objects::nonNull).toList(), advs.stream().map(c -> c.especie).toList(),
 				advs.stream().mapToInt(c -> c.individuo.nivel()).max().orElse(1),
-				desafio == null && entAdv != null && entAdv.isAlive() ? entAdv : null, turno);
+				desafio == null && entAdv != null && entAdv.isAlive() ? entAdv : null, turno, feitos.fatos(this));
 		if (desafio != null)
 			desafio.aoTerminar.accept(r);
 		EventosRinha.TERMINOU.invoker().terminou(r);
