@@ -9,12 +9,12 @@ import br.galetocraft.dados.Atributo;
 import br.galetocraft.dados.Elemento;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.dados.Nomes;
+import br.galetocraft.galista.Pistas;
 import br.galetocraft.lacos.Mato;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.texto.Textos.Lingua;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
@@ -39,18 +39,6 @@ public class TelaEspecie extends TelaBase {
 	private static int listaLembrada = 0;
 	private int lista = listaLembrada;
 	private final PaginaRedutos redutos = new PaginaRedutos();
-	/** Primeira linha visível da lista de golpes (a lista de Mestre pode passar de uma página). */
-	private int rolagem;
-
-	@Override
-	public boolean mouseScrolled(double mx, double my, double sx, double sy) {
-		rolagem = Math.max(0, rolagem - (int) Math.signum(sy) * 3);
-		return true;
-	}
-
-	private record Area(int x, int y, int w, int h, Runnable acao) {}
-
-	private final List<Area> areas = new ArrayList<>();
 	/** Arrastar o modelo 3D gira o galeto. */
 	private final GiroModelo giro = new GiroModelo();
 	/** O que o jogador sabe da espécie (lido a cada quadro: muda ao vivo se descobrir algo). */
@@ -62,13 +50,14 @@ public class TelaEspecie extends TelaBase {
 		super(Component.literal(especie.nome()));
 		this.pai = pai;
 		this.esp = especie;
+		rolagem.passo(3);
 	}
 
 	/** Para o teste automático: 0 = Por nível, 1 = Com Mestre, 2 = Redutos. */
 	public void abrirLista(int i) {
 		lista = i;
 		listaLembrada = i;
-		rolagem = 0;
+		rolagem.topo();
 	}
 
 	@Override
@@ -78,9 +67,10 @@ public class TelaEspecie extends TelaBase {
 	}
 
 	@Override
-	public void render(GuiGraphics g, int mx, int my, float tick) {
-		super.render(g, mx, my, tick);
-		areas.clear();
+	public void render(GuiGraphics g, int mouseX, int mouseY, float tick) {
+		super.render(g, mouseX, mouseY, tick);
+		toque.comecar();
+		final int mx = toque.ponteiroX(mouseX), my = toque.ponteiroY(mouseY);
 		desc = minecraft != null && minecraft.player != null ? Descobertas.de(minecraft.player) : Descobertas.VAZIA;
 		capturada = desc.conhecimento(esp.id()) == Descobertas.Conhecimento.CAPTURADA;
 		final LivroAntigo.Paginas lv = LivroAntigo.desenhar(g, font, width, height, Textos.s("especie.livro"));
@@ -91,7 +81,7 @@ public class TelaEspecie extends TelaBase {
 		if (!temRedutos && lista == 2)
 			lista = 0;
 		if (lista == 2)
-			redutos.desenhar(g, font, esp, lv.meio() + 8, lv.py() + 7, lv.pd() - lv.meio() - 16, lv.ph() - 22, mx, my, tick, dica);
+			redutos.desenhar(g, font, toque, esp, lv.meio() + 8, lv.py() + 7, lv.pd() - lv.meio() - 16, lv.ph() - 22, mx, my, tick, dica);
 		else
 			paginaDireita(g, lv.meio() + 8, lv.py() + 7, lv.pd() - lv.meio() - 16, lv.ph() - 22, mx, my, dica);
 		LivroAntigo.numeroPagina(g, font, (lv.pe() + lv.meio()) / 2, lv.py() + lv.ph() - 11, numero());
@@ -102,20 +92,15 @@ public class TelaEspecie extends TelaBase {
 		final int[] cores = { LivroAntigo.FITA_VERMELHA, LivroAntigo.FITA_VERDE, FITA_MESTRE, 0xFF6A4526 };
 		int fx = lv.pd() - 6;
 		for (int i = temRedutos ? 3 : 2; i >= 0; i--) {
-			final int fw = font.width(nomes[i]) + 12;
-			fx -= fw;
-			final boolean ativa = i > 0 && i - 1 == lista;
-			final boolean s = mx >= fx && mx < fx + fw && my >= lv.y() + 2 && my < lv.y() + 22;
-			LivroAntigo.fita(g, font, fx, lv.y() + 2, fw, ativa ? 17 : s ? 15 : 13, cores[i], nomes[i], ativa || s);
 			final int k = i;
-			areas.add(new Area(fx, lv.y() + 2, fw, 20, () -> {
+			fx = LivroAntigo.fita(g, font, toque, "fita" + i, fx, lv.y() + 2, 12, cores[i], nomes[i], i > 0 && i - 1 == lista, mx, my, () -> {
 				if (k == 0)
 					onClose();
 				else
 					abrirLista(k - 1);
-			}));
-			fx -= 4;
+			}) - 4;
 		}
+		toque.contorno(g);
 		if (!dica.isEmpty())
 			Terreiro.dica(g, font, dica, mx, my);
 	}
@@ -184,6 +169,16 @@ public class TelaEspecie extends TelaBase {
 			}
 		}
 
+		// onde ela mora: quem a capturou sabe, e quem ouviu de um galista também
+		final int yMora = yHabito - 11;
+		final boolean sabeOnde = capturada || desc.pistas().containsKey(esp.id());
+		if (!Pistas.onde(esp.id()).getString().isEmpty()) {
+			yHabito = yMora;
+			g.drawString(font, LivroAntigo.caber(font, Textos.s("especie.mora", sabeOnde ? Pistas.onde(esp.id()) : "???"), w), x, yMora, TINTA, false);
+			if (mx >= x && mx < x + w && my >= yMora - 1 && my < yMora + 9)
+				dica.addAll(font.split(sabeOnde ? Pistas.texto(esp) : Textos.t("especie.mora.oculta"), 200));
+		}
+
 		// ficha da espécie: atributos-base no nível 50, em 3 colunas × 2 linhas
 		final int yAtr = yHabito - 27;
 		final Atributo[] ordem = Atributo.values();
@@ -205,7 +200,7 @@ public class TelaEspecie extends TelaBase {
 		final int topo = ey + 13, base = yTitAtr - 5;
 		LivroAntigo.prancha(g, x, topo, w, base - topo, TINTA_SUAVE);
 		final int x1 = x + 3, y1 = topo + 3, x2 = x + w - 3, y2 = base - 3;
-		giro.desenhar(g, font, esp.id(), x1, y1, x2, y2, 0.94f, mx, my, dica, TINTA_SUAVE);
+		giro.desenhar(g, font, toque, esp.id(), x1, y1, x2, y2, 0.94f, mx, my, dica, TINTA_SUAVE);
 		final double pm = esp.probabilidadeMacho();
 		if (!capturada)
 			g.drawString(font, "♂ ? ♀ ?", x + 6, topo + 5, LivroAntigo.SEPIA, false);
@@ -243,15 +238,9 @@ public class TelaEspecie extends TelaBase {
 		final int linha = Math.max(10, Math.min(11, (h - 12) / Math.max(1, itens.size())));
 		final int colNivel = mestre ? 0 : font.width("50") + 6;
 		// rolagem quando a lista não cabe na página (a roda do mouse desce e sobe)
-		final int cabe = Math.max(1, (y + h - ly - 9) / linha + 1); // linhas cujo texto cabe inteiro
-		rolagem = Math.max(0, Math.min(rolagem, itens.size() - cabe));
-		if (rolagem > 0)
-			g.drawString(font, "▲", x + w - font.width(n) - 12, y, LivroAntigo.SEPIA, false);
-		if (rolagem + cabe < itens.size())
-			g.drawString(font, "▼", x + w - 6, y + h - 8, LivroAntigo.SEPIA, false);
-		for (Aprendizado.Item it : itens.subList(rolagem, itens.size())) {
-			if (ly + 9 > y + h)
-				break;
+		final int cabe = Math.max(1, (y + h - ly - 9) / linha + 1), primeira = rolagem.medir(itens.size(), cabe); // linhas cujo texto cabe inteiro
+		rolagem.setas(g, font, toque, x + w - 6, y + 10, y + h - 8, mx, my);
+		for (Aprendizado.Item it : itens.subList(primeira, Math.min(itens.size(), primeira + cabe))) {
 			final boolean sobre = mx >= x && mx < x + w && my >= ly - 1 && my < ly + linha - 1;
 			final boolean sabe = desc.conheceGolpe(esp.id(), it.id()), sabeNivel = desc.conheceNivel(esp.id(), it.id());
 			if (!sabe) {
@@ -310,34 +299,7 @@ public class TelaEspecie extends TelaBase {
 
 	/** Para o teste automático: o meio do botão de desfazer do reduto i. */
 	public double[] testeReduto(int i) {
-		return redutos.testeBotao(i);
-	}
-
-	@Override
-	public boolean mouseClicked(MouseButtonEvent evento, boolean duplo) {
-		if (lista == 2 && redutos.clicar(evento.x(), evento.y()))
-			return true;
-		if (giro.clicar(evento.x(), evento.y()))
-			return true;
-		for (int i = areas.size() - 1; i >= 0; i--) {
-			final Area a = areas.get(i);
-			if (evento.x() >= a.x() && evento.x() < a.x() + a.w() && evento.y() >= a.y() && evento.y() < a.y() + a.h()) {
-				a.acao().run();
-				return true;
-			}
-		}
-		return super.mouseClicked(evento, duplo);
-	}
-
-	@Override
-	public boolean mouseDragged(MouseButtonEvent evento, double dx, double dy) {
-		return giro.arrastar(dx, dy) || super.mouseDragged(evento, dx, dy);
-	}
-
-	@Override
-	public boolean mouseReleased(MouseButtonEvent evento) {
-		redutos.soltar();
-		return giro.soltar() || super.mouseReleased(evento);
+		return toque.meio("desfazer" + i);
 	}
 
 	/** Para o teste automático: gira o modelo (graus). */

@@ -49,12 +49,13 @@ final class BotaoLevar {
 		return acao == null ? 0 : ICONE + 12 + font.width(Textos.s("colo." + acao));
 	}
 
-	/** Desenha a placa, só com o ícone (w = {@link #LADO}) ou com o nome ao lado. Devolve se o mouse está nela. */
-	static boolean desenhar(GuiGraphics g, Font font, EquipeTreinador.Guardado gd, int x, int y, int w, int mx, int my, List<FormattedCharSequence> dica) {
+	/** Desenha a placa, só com o ícone (w = {@link #LADO}) ou com o nome ao lado. Devolve se ela está acesa. */
+	static boolean desenhar(GuiGraphics g, Font font, Areas toque, String nome, EquipeTreinador.Guardado gd, int x, int y, int w, int mx, int my,
+			List<FormattedCharSequence> dica) {
 		final String acao = acao(gd);
 		if (acao == null)
 			return false;
-		final boolean sobre = Galinheiro.sobre(mx, my, x, y, w, LADO);
+		final boolean sobre = toque.por(nome, x, y, w, LADO, mx, my, () -> apertar(gd));
 		Terreiro.placa(g, x, y, w, LADO, sobre, true);
 		final String icone = acao.equals("levar") ? "braco" : acao.equals("montar") ? "montar" : "voltar";
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(GaletocraftMod.MOD_ID, "colo/" + icone), x + 2, y + 2, ICONE, ICONE);
@@ -69,7 +70,7 @@ final class BotaoLevar {
 	}
 
 	/** Pede ao servidor e fecha a tela: o galeto aparece no mundo. */
-	static void apertar(EquipeTreinador.Guardado g) {
+	private static void apertar(EquipeTreinador.Guardado g) {
 		ClientPlayNetworking.send(new ColoEMontaria.Pedido(Optional.of(g.id())));
 		Minecraft.getInstance().setScreen(null);
 	}

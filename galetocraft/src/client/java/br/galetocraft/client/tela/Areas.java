@@ -2,12 +2,15 @@ package br.galetocraft.client.tela;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import org.jspecify.annotations.Nullable;
 
@@ -15,28 +18,98 @@ import org.jspecify.annotations.Nullable;
  * O que se toca numa tela. A cada desenho a tela diz de novo onde está cada coisa ({@link #comecar}, {@link #por}); daqui saem
  * o clique com som, o Tab e as setas que andam de uma para outra, o Enter e o espaço que acionam, e o contorno dourado em
  * quem foi escolhido pelo teclado. {@link TelaBase} já entrega o mouse e as teclas.
+ * <p>
+ * Quem anda pelo teclado vê os mesmos brilhos e as mesmas dicas de quem usa o mouse: a tela desenha com o ponteiro em
+ * {@link #ponteiroX} e {@link #ponteiroY}.
  */
 final class Areas {
-	private record Area(String nome, int x, int y, int w, int h, Runnable acao) {
+	/** O que se arrasta com o mouse apertado: recebe onde ele está ao apertar e a cada passo. */
+	interface Puxar {
+		void ate(double mx, double my);
+	}
+
+	/**
+	 * @param direito o que o botão direito faz, se for outra coisa
+	 * @param puxar   a coisa se arrasta, e o teclado não para nela
+	 * @param segura  o botão que só vale segurando, com o mouse ou com o Enter
+	 * @param som     null = quem aciona cuida do som
+	 */
+	private record Area(String nome, int x, int y, int w, int h, @Nullable Runnable acao, @Nullable Runnable direito, @Nullable Puxar puxar,
+			@Nullable Segurar segura, @Nullable SoundEvent som) {
 		boolean dentro(double mx, double my) {
 			return mx >= x && mx < x + w && my >= y && my < y + h;
+		}
+
+		boolean acionar(Runnable qual) {
+			if (som != null)
+				Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(som, 1));
+			qual.run();
+			return true;
 		}
 	}
 
 	private final List<Area> areas = new ArrayList<>();
 	/** O nome de quem o teclado escolheu; null enquanto a pessoa usa o mouse. */
 	private @Nullable String escolhida;
+	/** O meio da escolhida, como estava no desenho anterior. */
+	private int @Nullable [] ponto;
+	private @Nullable Area puxada;
+	/** O Enter está embaixo: enquanto ele não solta, as repetições dele não contam. */
+	private boolean enter;
 
 	/** No começo de cada desenho. */
 	void comecar() {
+		final Area a = achar(escolhida);
+		if (a == null)
+			mouse();
+		else
+			ponto = new int[] { a.x + a.w / 2, a.y + a.h / 2 };
 		areas.clear();
 	}
 
 	/** Mais uma coisa de tocar. O nome não muda de um desenho para o outro. Devolve se ela está acesa agora (mouse ou teclado). */
 	boolean por(String nome, int x, int y, int w, int h, int mx, int my, Runnable acao) {
-		final Area a = new Area(nome, x, y, w, h, acao);
+		return por(nome, x, y, w, h, mx, my, acao, null);
+	}
+
+	/** Igual, com outra ação no botão direito do mouse. */
+	boolean por(String nome, int x, int y, int w, int h, int mx, int my, Runnable acao, @Nullable Runnable direito) {
+		return por(new Area(nome, x, y, w, h, acao, direito, null, null, SoundEvents.UI_BUTTON_CLICK.value()), mx, my);
+	}
+
+	/** Um botão de segurar. */
+	boolean por(String nome, int x, int y, int w, int h, int mx, int my, Segurar segura) {
+		return por(new Area(nome, x, y, w, h, null, null, null, segura, null), mx, my);
+	}
+
+	private boolean por(Area a, int mx, int my) {
 		areas.add(a);
-		return escolhida == null ? a.dentro(mx, my) : nome.equals(escolhida);
+		return escolhida == null ? a.dentro(mx, my) : a.nome.equals(escolhida);
+	}
+
+	/** Uma coisa que se arrasta: a espiga da rolagem, o galeto que gira. */
+	void puxavel(String nome, int x, int y, int w, int h, Puxar puxar) {
+		areas.add(new Area(nome, x, y, w, h, null, null, puxar, null, null));
+	}
+
+	/** O som da última coisa posta, no lugar do clique. */
+	void som(@Nullable SoundEvent som) {
+		final Area a = areas.removeLast();
+		areas.add(new Area(a.nome, a.x, a.y, a.w, a.h, a.acao, a.direito, a.puxar, a.segura, som));
+	}
+
+	/** A última coisa posta é papel: soa como folha virando. */
+	void folha() {
+		som(SoundEvents.BOOK_PAGE_TURN);
+	}
+
+	/** Onde a tela desenha o ponteiro: o mouse ou, andando pelo teclado, o meio da escolhida. Depois de {@link #comecar}. */
+	int ponteiroX(int mx) {
+		return ponto == null ? mx : ponto[0];
+	}
+
+	int ponteiroY(int my) {
+		return ponto == null ? my : ponto[1];
 	}
 
 	/** O contorno de quem está escolhido pelo teclado: chame depois de desenhar tudo e antes da dica. */
@@ -55,32 +128,74 @@ final class Areas {
 		return areas.stream().filter(a -> a.nome.equals(nome)).findFirst().orElse(null);
 	}
 
-	private static boolean acionar(@Nullable Area a) {
-		if (a == null)
-			return false;
-		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1));
-		a.acao.run();
-		return true;
+	/** O mouse andou: quem manda é ele. */
+	void mouse() {
+		escolhida = null;
+		ponto = null;
 	}
 
 	/** A de cima é a que vale (a última desenhada). */
 	boolean clicar(double mx, double my) {
-		escolhida = null;
-		return acionar(areas.stream().filter(a -> a.dentro(mx, my)).reduce((antes, depois) -> depois).orElse(null));
+		return clicar(mx, my, 0);
+	}
+
+	/** Igual; o botão direito só muda alguma coisa onde há ação para ele. */
+	boolean clicar(double mx, double my, int botao) {
+		mouse();
+		final List<Area> aqui = areas.reversed().stream().filter(a -> a.dentro(mx, my)).toList();
+		for (Area a : aqui)
+			if (botao == 1 && a.direito != null)
+				return a.acionar(a.direito);
+		if (aqui.isEmpty())
+			return false;
+		final Area a = aqui.getFirst();
+		if (a.puxar == null)
+			return apertar(a, mx, my);
+		puxada = a;
+		return arrastar(mx, my);
+	}
+
+	private static boolean apertar(Area a, double mx, double my) {
+		return a.segura != null ? a.segura.clicar(mx, my) : a.acionar(a.acao);
+	}
+
+	/** O mouse andou com o botão apertado. */
+	boolean arrastar(double mx, double my) {
+		if (puxada != null)
+			puxada.puxar.ate(mx, my);
+		return puxada != null;
+	}
+
+	/** O botão do mouse, ou o Enter, subiu. */
+	void soltar() {
+		puxada = null;
+		enter = false;
+		for (Area a : areas)
+			if (a.segura != null)
+				a.segura.soltar();
+	}
+
+	/** Esta coisa está sendo arrastada agora? */
+	boolean puxando(String nome) {
+		return puxada != null && puxada.nome.equals(nome);
 	}
 
 	boolean tecla(KeyEvent e) {
-		if (areas.isEmpty())
+		final List<Area> anda = areas.stream().filter(a -> a.puxar == null).toList();
+		if (anda.isEmpty())
 			return false;
 		final Area aqui = achar(escolhida);
-		if (e.isConfirmation() || e.isSelection())
-			return acionar(aqui);
+		if (e.isSelection()) {
+			final boolean repetida = enter;
+			enter = aqui != null;
+			return aqui != null && (repetida || apertar(aqui, aqui.x + aqui.w / 2.0, aqui.y + aqui.h / 2.0));
+		}
 		final Area vai;
 		if (e.isCycleFocus()) {
 			final int passo = e.hasShiftDown() ? -1 : 1;
-			vai = areas.get(aqui == null ? passo > 0 ? 0 : areas.size() - 1 : Math.floorMod(areas.indexOf(aqui) + passo, areas.size()));
+			vai = anda.get(aqui == null ? passo > 0 ? 0 : anda.size() - 1 : Math.floorMod(anda.indexOf(aqui) + passo, anda.size()));
 		} else if (e.isUp() || e.isDown() || e.isLeft() || e.isRight())
-			vai = aqui == null ? areas.getFirst() : vizinha(aqui, e.isRight() ? 1 : e.isLeft() ? -1 : 0, e.isDown() ? 1 : e.isUp() ? -1 : 0);
+			vai = aqui == null ? anda.getFirst() : vizinha(anda, aqui, e.isRight() ? 1 : e.isLeft() ? -1 : 0, e.isDown() ? 1 : e.isUp() ? -1 : 0);
 		else
 			return false;
 		if (vai != null)
@@ -89,8 +204,8 @@ final class Areas {
 	}
 
 	/** A mais perto naquela direção; andar de lado custa mais do que ir reto. Null se não há nenhuma. */
-	private @Nullable Area vizinha(Area de, int dx, int dy) {
-		return areas.stream().filter(a -> a != de && reto(de, a, dx, dy) > 0).min(Comparator.comparingInt(a -> reto(de, a, dx, dy) + 3 * lado(de, a, dx))).orElse(null);
+	private static @Nullable Area vizinha(List<Area> anda, Area de, int dx, int dy) {
+		return anda.stream().filter(a -> a != de && reto(de, a, dx, dy) > 0).min(Comparator.comparingInt(a -> reto(de, a, dx, dy) + 3 * lado(de, a, dx))).orElse(null);
 	}
 
 	private static int reto(Area de, Area a, int dx, int dy) {
@@ -110,5 +225,12 @@ final class Areas {
 	double @Nullable [] meio(String nome) {
 		final Area a = achar(nome);
 		return a == null ? null : new double[] { a.x + a.w / 2.0, a.y + a.h / 2.0 };
+	}
+
+	/** Para o teste automático: o que se toca agora, cada coisa com x, y, largura e altura. */
+	Map<String, int[]> todas() {
+		final Map<String, int[]> m = new LinkedHashMap<>();
+		areas.stream().filter(a -> a.puxar == null).forEach(a -> m.put(a.nome, new int[] { a.x, a.y, a.w, a.h }));
+		return m;
 	}
 }

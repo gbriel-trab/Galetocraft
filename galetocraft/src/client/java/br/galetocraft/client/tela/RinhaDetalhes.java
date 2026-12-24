@@ -174,7 +174,7 @@ final class RinhaDetalhes {
 				final int bx = dx + 48, bw = dw - 48;
 				g.fill(bx, ry + 2, bx + bw, ry + 6, 0x30A0783C);
 				g.renderOutline(bx, ry + 2, bw, 4, 0xFFC8AC80);
-				g.fill(bx + 1, ry + 3, bx + 1 + (int) ((bw - 2) * Math.min(1, valor / 150.0)), ry + 5, i == 0 ? LivroAntigo.TINTA_VERDE : 0xFFA0521A);
+				g.fill(bx + 1, ry + 3, bx + 1 + (int) ((bw - 2) * Math.min(1, valor / TelaBase.ATRIBUTO_CHEIO)), ry + 5, i == 0 ? LivroAntigo.TINTA_VERDE : 0xFFA0521A);
 				ry += 10;
 			}
 			ry += 4;

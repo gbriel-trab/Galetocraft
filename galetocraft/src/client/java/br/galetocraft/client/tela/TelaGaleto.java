@@ -21,7 +21,6 @@ import br.galetocraft.texto.Textos.Lingua;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
@@ -42,13 +41,10 @@ public class TelaGaleto extends TelaBase {
 			SEPIA = LivroAntigo.SEPIA, PERGAMINHO = LivroAntigo.PERGAMINHO;
 	/** Sangue em tinta vermelha; Têmpera em tinta bronze. */
 	private static final int COR_SANGUE = 0xFFA82018, COR_TEMPERA = 0xFF8A5A18;
-	/** Referência das barras de atributo (o maior atributo-base de Mítico/Lendário ×1,5 fica perto disto). */
-	private static final double ATRIBUTO_REF = 300.0;
 
 	private final Lingua lingua = Lingua.daTela();
 	private final Screen pai;
 	private final EquipeTreinador.Guardado galeto;
-	private int[] fitaVoltar, fitaGolpes;
 	/** Arrastar o modelo 3D gira o galeto. */
 	private final GiroModelo giro = new GiroModelo();
 
@@ -82,26 +78,19 @@ public class TelaGaleto extends TelaBase {
 	}
 
 	@Override
-	public void render(GuiGraphics g, int mx, int my, float tick) {
-		super.render(g, mx, my, tick);
+	public void render(GuiGraphics g, int mouseX, int mouseY, float tick) {
+		super.render(g, mouseX, mouseY, tick);
+		toque.comecar();
+		final int mx = toque.ponteiroX(mouseX), my = toque.ponteiroY(mouseY);
 		final DadosGaletocraft d = DadosGaletocraft.get();
 		final EquipeTreinador.Guardado galeto = atual();
 		final Especie esp = d.especie(galeto.especie());
 		final Individuo ind = galeto.individuo();
 		final LivroAntigo.Paginas lv = LivroAntigo.desenhar(g, font, width, height, Textos.s("especie.livro"));
 
-		// fita "Voltar" no topo
-		final String voltar = Textos.s("tela.voltar");
-		final int fw = font.width(voltar) + 12, fx = lv.pd() - 6 - fw;
-		final boolean sobreVoltar = mx >= fx && mx < fx + fw && my >= lv.y() + 2 && my < lv.y() + 22;
-		LivroAntigo.fita(g, font, fx, lv.y() + 2, fw, sobreVoltar ? 17 : 15, LivroAntigo.FITA_VERMELHA, voltar, sobreVoltar);
-		fitaVoltar = new int[] { fx, lv.y() + 2, fw, 20 };
-		// fita "Golpes": escolher o que ele leva para a Rinha
-		final String txtGolpes = Textos.s("tela.golpes");
-		final int gw = font.width(txtGolpes) + 12, gx = fx - 4 - gw;
-		final boolean sobreGolpes = mx >= gx && mx < gx + gw && my >= lv.y() + 2 && my < lv.y() + 22;
-		LivroAntigo.fita(g, font, gx, lv.y() + 2, gw, sobreGolpes ? 17 : 15, LivroAntigo.FITA_VERDE, txtGolpes, sobreGolpes);
-		fitaGolpes = new int[] { gx, lv.y() + 2, gw, 20 };
+		// fitas no topo: voltar, escolher os golpes que ele leva para a Rinha, e as dos laços
+		final int fx = LivroAntigo.fita(g, font, toque, "voltar", lv.pd() - 6, lv.y() + 2, 12, LivroAntigo.FITA_VERMELHA, Textos.s("tela.voltar"), false, mx, my, this::onClose);
+		final int gx = LivroAntigo.fita(g, font, toque, "golpes", fx - 4, lv.y() + 2, 12, LivroAntigo.FITA_VERDE, Textos.s("tela.golpes"), false, mx, my, this::abrirGolpes);
 		final List<FormattedCharSequence> dica = new ArrayList<>();
 		fitasDosLacos(g, gx - 4, lv.y() + 2, mx, my, dica);
 
@@ -114,13 +103,13 @@ public class TelaGaleto extends TelaBase {
 		final String pag = String.format("%03d", esp.numero());
 		LivroAntigo.numeroPagina(g, font, (lv.pe() + lv.meio()) / 2, lv.py() + lv.ph() - 11, Textos.s("tela.numero", pag));
 		LivroAntigo.numeroPagina(g, font, (lv.meio() + lv.pd()) / 2, lv.py() + lv.ph() - 11, esp.nome());
+		toque.contorno(g);
 		if (!dica.isEmpty())
 			Terreiro.dica(g, font, dica, mx, my);
 	}
 
 	/** As fitas "Compadre" e "Soltar", da direita para a esquerda a partir de {@code fim}. */
 	private void fitasDosLacos(GuiGraphics g, int fim, int y, int mx, int my, List<FormattedCharSequence> dica) {
-		fitasLacos.clear();
 		final EquipeTreinador eq = minecraft == null || minecraft.player == null ? EquipeTreinador.VAZIA
 				: minecraft.player.getAttachedOrElse(EquipeTreinador.TIPO, EquipeTreinador.VAZIA);
 		if (eq.achar(galeto.id()) == null)
@@ -129,26 +118,23 @@ public class TelaGaleto extends TelaBase {
 		int x = fim;
 		for (String nome : new String[] { "compadres", "mato" }) {
 			final String txt = Textos.s(nome + ".fita");
-			final boolean pode = noBando || nome.equals("mato");
-			final int w = font.width(txt) + 12;
-			x -= w;
-			final boolean sobre = Galinheiro.sobre(mx, my, x, y, w, 20);
-			LivroAntigo.fita(g, font, x, y, w, sobre && pode ? 17 : pode ? 15 : 12, !pode ? 0xFF6A5A44 : nome.equals("mato") ? 0xFF6A4526 : LivroAntigo.FITA_DOURADA, txt,
-					sobre && pode);
-			if (sobre)
-				dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t(nome + ".fita." + (pode ? "dica" : "fora"))));
-			if (pode)
-				fitasLacos.put(nome, new int[] { x, y, w, 20 });
+			final int ate = x;
+			if (noBando || nome.equals("mato"))
+				x = LivroAntigo.fita(g, font, toque, nome, ate, y, 12, nome.equals("mato") ? 0xFF6A4526 : LivroAntigo.FITA_DOURADA, txt, false, mx, my,
+						() -> minecraft.setScreen(nome.equals("mato") ? new TelaSoltar(this, atual()) : new TelaCompadres(this, galeto.id())));
+			else {
+				x -= font.width(txt) + 12;
+				LivroAntigo.fita(g, font, x, y, ate - x, 12, 0xFF6A5A44, txt, false);
+			}
+			if (Galinheiro.sobre(mx, my, x, y, ate - x, 20))
+				dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t(nome + ".fita." + (testeFita(nome) != null ? "dica" : "fora"))));
 			x -= 4;
 		}
 	}
 
-	private final java.util.Map<String, int[]> fitasLacos = new java.util.HashMap<>();
-
-	/** Para o teste automático: o meio da fita ("compadres" ou "mato"), ou null se ela não está acesa. */
+	/** O meio da fita ("compadres" ou "mato"), ou null se ela não está acesa. */
 	public double[] testeFita(String nome) {
-		final int[] r = fitasLacos.get(nome);
-		return r == null ? null : new double[] { r[0] + r[2] / 2.0, r[1] + 7 };
+		return toque.meio(nome);
 	}
 
 	private double[] peninha;
@@ -242,12 +228,9 @@ public class TelaGaleto extends TelaBase {
 		final int x1 = x + 3, y1 = topo + 3, x2 = x + w - 3, y2 = base - 3;
 		// no pé da prancha, a placa de levar no braço ou montar (só para quem é do Bando)
 		final int levarL = BotaoLevar.largura(font, atual());
-		placaLevar = levarL == 0 ? null : new int[] { x + (w - levarL) / 2, y2 - BotaoLevar.LADO, levarL, BotaoLevar.LADO };
-		giro.desenhar(g, font, esp.id(), x1, y1, x2, levarL == 0 ? y2 : y2 - BotaoLevar.LADO - 1, 0.94f, mx, my, dica, TINTA_SUAVE);
-		if (placaLevar != null && BotaoLevar.desenhar(g, font, atual(), placaLevar[0], placaLevar[1], levarL, mx, my, dicaLevar = new ArrayList<>())) {
-			dica.clear();
-			dica.addAll(dicaLevar);
-		}
+		giro.desenhar(g, font, toque, esp.id(), x1, y1, x2, levarL == 0 ? y2 : y2 - BotaoLevar.LADO - 1, 0.94f, mx, my, dica, TINTA_SUAVE);
+		if (levarL > 0)
+			BotaoLevar.desenhar(g, font, toque, "levar", atual(), x + (w - levarL) / 2, y2 - BotaoLevar.LADO, levarL, mx, my, dica);
 		final boolean macho = ind.sexo() == Individuo.Sexo.MACHO;
 		g.drawString(font, macho ? "♂ " + Textos.s("sexo.macho") : "♀ " + Textos.s("sexo.femea"), x + 6, topo + 5, macho ? LivroAntigo.TINTA_AZUL : LivroAntigo.TINTA_ROSA, false);
 		agrado(g, x + w - 6, topo + 5, mx, my, dica);
@@ -261,17 +244,17 @@ public class TelaGaleto extends TelaBase {
 		final ItemDeRinha i = atual().leva();
 		final int l = Medalha.LADO, x = direita - l;
 		final InteractionHand mao = maoComAgrado();
-		areaMedalha = new int[] { x, y, l, l };
-		areaTirar = null;
+		medalha = new double[] { x + l / 2.0, y + l / 2.0 };
+		if (mao != null)
+			toque.por("dar", x, y, l, l, mx, my, () -> ClientPlayNetworking.send(new Itens.Dar(galeto.id(), mao == InteractionHand.OFF_HAND, 0)));
 		final String leva = Textos.s("agrado.leva", "").trim();
 		g.drawString(font, leva, x - 3 - font.width(leva), y + 6, TINTA_SUAVE, false);
 		Medalha.desenhar(g, i, x + l / 2f, y + l / 2f, 1, true);
 		if (i != null) {
 			final String tirar = Textos.s("agrado.tirar");
 			final int tw = font.width(tirar) + 8, tx = direita - tw, ty = y + l + 2;
-			final boolean sobre = Galinheiro.sobre(mx, my, tx, ty, tw, 12);
+			final boolean sobre = toque.por("tirar", tx, ty, tw, 12, mx, my, () -> ClientPlayNetworking.send(new Itens.Tirar(galeto.id())));
 			Terreiro.botao(g, font, tx, ty, tw, 12, tirar, sobre, true);
-			areaTirar = new int[] { tx, ty, tw, 12 };
 			if (sobre) {
 				dica.clear(); // aqui o mouse está no botão, e não girando o galeto
 				dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("agrado.volta", i.nome(lingua))));
@@ -300,16 +283,16 @@ public class TelaGaleto extends TelaBase {
 		return null;
 	}
 
-	private int[] areaMedalha, areaTirar;
+	private double[] medalha;
 
 	/** Para o teste automático: o meio da plaquinha "Tirar", ou null se ele não leva nada. */
 	public double[] testeTirar() {
-		return areaTirar == null ? null : new double[] { areaTirar[0] + areaTirar[2] / 2.0, areaTirar[1] + 6 };
+		return toque.meio("tirar");
 	}
 
 	/** Para o teste automático: o meio da medalha. */
 	public double[] testeMedalha() {
-		return new double[] { areaMedalha[0] + 10, areaMedalha[1] + 10 };
+		return medalha;
 	}
 
 	/**
@@ -366,7 +349,7 @@ public class TelaGaleto extends TelaBase {
 			g.drawString(font, a.sigla(lingua), x, ly, TINTA, false);
 			final String v = String.valueOf(valor);
 			g.drawString(font, v, x + 44 - font.width(v), ly, TINTA, false);
-			barraTinta(g, x + 48, ly + 2, colSg - 26 - (x + 48), 4, valor / ATRIBUTO_REF,
+			barraTinta(g, x + 48, ly + 2, colSg - 26 - (x + 48), 4, valor / ATRIBUTO_CHEIO,
 					a == Atributo.HP ? LivroAntigo.TINTA_VERDE : 0xFFA0521A);
 			final String sg = String.valueOf(ind.sangue(a)), tp = String.valueOf(ind.tempera(a));
 			g.drawString(font, sg, colSg - font.width(sg), ly, TINTA_SUAVE, false);
@@ -390,9 +373,7 @@ public class TelaGaleto extends TelaBase {
 		g.drawString(font, Textos.s("vagas.leva"), x, ly, VERMELHA, false);
 		final String trocar = Textos.s("ficha.trocar");
 		final int tw = font.width(trocar), tx = x + w - tw;
-		final boolean sobreTrocar = mx >= tx - 2 && mx < x + w && my >= ly - 1 && my < ly + 9;
-		g.drawString(font, trocar, tx, ly, sobreTrocar ? VERMELHA : LivroAntigo.TINTA_VERDE, false);
-		fitaTrocar = new int[] { tx - 2, ly - 1, tw + 2, 10 };
+		g.drawString(font, trocar, tx, ly, toque.por("trocar", tx - 2, ly - 1, tw + 2, 10, mx, my, this::abrirGolpes) ? VERMELHA : LivroAntigo.TINTA_VERDE, false);
 		ly += 10;
 		final List<Golpe> daGrade = br.galetocraft.dados.Aprendizado.get().equipados(esp.numero(), ind);
 		final List<Golpe> golpes = !daGrade.isEmpty() ? daGrade : d.golpes(esp.numero()).stream().filter(Golpe::original).toList();
@@ -436,58 +417,6 @@ public class TelaGaleto extends TelaBase {
 			g.fill(x + 1, y + 1, x + 1 + f, y + h - 1, cor);
 	}
 
-	@Override
-	public boolean mouseClicked(MouseButtonEvent evento, boolean duplo) {
-		if (dentro(placaLevar, evento)) {
-			BotaoLevar.apertar(atual());
-			return true;
-		}
-		if (dentro(areaTirar, evento)) {
-			ClientPlayNetworking.send(new Itens.Tirar(galeto.id()));
-			return true;
-		}
-		if (dentro(areaMedalha, evento) && maoComAgrado() instanceof InteractionHand mao) {
-			ClientPlayNetworking.send(new Itens.Dar(galeto.id(), mao == InteractionHand.OFF_HAND, 0));
-			return true;
-		}
-		if (giro.clicar(evento.x(), evento.y()))
-			return true;
-		if (dentro(fitasLacos.get("compadres"), evento) || dentro(fitasLacos.get("mato"), evento)) {
-			minecraft.setScreen(dentro(fitasLacos.get("mato"), evento) ? new TelaSoltar(this, atual()) : new TelaCompadres(this, galeto.id()));
-			return true;
-		}
-		if (dentro(fitaGolpes, evento) || dentro(fitaTrocar, evento)) {
-			if (minecraft != null)
-				minecraft.setScreen(new TelaGolpes(this, atual()));
-			return true;
-		}
-		if (fitaVoltar != null && evento.x() >= fitaVoltar[0] && evento.x() < fitaVoltar[0] + fitaVoltar[2]
-				&& evento.y() >= fitaVoltar[1] && evento.y() < fitaVoltar[1] + fitaVoltar[3]) {
-			onClose();
-			return true;
-		}
-		return super.mouseClicked(evento, duplo);
-	}
-
-	@Override
-	public boolean mouseDragged(MouseButtonEvent evento, double dx, double dy) {
-		return giro.arrastar(dx, dy) || super.mouseDragged(evento, dx, dy);
-	}
-
-	@Override
-	public boolean mouseReleased(MouseButtonEvent evento) {
-		return giro.soltar() || super.mouseReleased(evento);
-	}
-
-	private int[] fitaTrocar;
-	/** A placa de levar no braço ou montar e a dica dela. */
-	private int[] placaLevar;
-	private List<FormattedCharSequence> dicaLevar;
-
-	private static boolean dentro(int[] r, MouseButtonEvent e) {
-		return r != null && e.x() >= r[0] && e.x() < r[0] + r[2] && e.y() >= r[1] && e.y() < r[1] + r[3];
-	}
-
 	/** O galeto como está agora na equipe sincronizada (depois de trocar golpes ou subir de nível). */
 	private EquipeTreinador.Guardado atual() {
 		if (minecraft != null && minecraft.player != null) {
@@ -502,7 +431,7 @@ public class TelaGaleto extends TelaBase {
 		return galeto;
 	}
 
-	/** Para o teste automático: abre a tela de golpes deste galeto. */
+	/** Abre a escolha de golpes deste galeto (o teste também chama). */
 	public TelaGolpes abrirGolpes() {
 		final TelaGolpes t = new TelaGolpes(this, atual());
 		if (minecraft != null)
