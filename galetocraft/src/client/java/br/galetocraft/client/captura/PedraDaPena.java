@@ -9,6 +9,7 @@ import java.util.Map;
 
 import br.galetocraft.captura.PenaEspecial;
 import br.galetocraft.client.AoSair;
+import br.galetocraft.jogador.PenaDoJogador;
 import br.galetocraft.registro.ModItens;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
@@ -16,12 +17,14 @@ import net.minecraft.client.renderer.block.model.BlockModel;
 import net.minecraft.client.renderer.block.model.ItemTransforms;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Onde está a pedra da Pena que cada um segura, para o feixe sair dela. A cada quadro, quem desenha a mão anota o lugar aqui
@@ -29,10 +32,10 @@ import org.joml.Vector3f;
  * balanço. O quadro seguinte usa o que o anterior anotou.
  */
 public final class PedraDaPena {
-	/** O lugar da pedra no modelo da Pena, em blocos: em todas ela fica quase no mesmo ponto. */
-	private static final Vector3f PEDRA = new Vector3f(7.25f / 16, 8.6f / 16, 0.5f);
-	/** A mesma pedra na Pena que flutua, a partir do meio dela: ali o modelo aparece de costas, e isto é a frente da pedra. */
-	static final Vector3f NO_AR = new Vector3f(0.5f - PEDRA.x, PEDRA.y - 0.5f, 0.75f / 16);
+	/** O meio da pedra no desenho de cada Pena, em dezesseis avos de bloco: a de Captura em cada nível e, depois, as especiais na ordem delas. */
+	private static final float[][] PEDRA = {
+			{ 7.75f, 9.25f }, { 6.75f, 8.75f }, { 7.25f, 8.75f }, { 8.25f, 8.75f }, { 7.25f, 7.75f },
+			{ 6.25f, 8.75f }, { 6.75f, 8.25f }, { 7.25f, 9 }, { 7.25f, 8 }, { 7.5f, 8.25f }, { 7.75f, 8.5f }, { 7.25f, 8.25f }, { 5.75f, 7.75f }, { 7.25f, 8.25f }, { 6.5f, 7.75f }, { 6.25f, 7.25f } };
 	private static final ItemTransforms NA_MAO = jeitoDeSegurar();
 	/** Uma anotação mais velha que isto não vale: a mão deixou de ser desenhada. */
 	private static final long VELHA = 250_000_000L;
@@ -73,23 +76,32 @@ public final class PedraDaPena {
 		return pilha.is(ModItens.PENA_CAPTURA) || PenaEspecial.de(pilha) != null;
 	}
 
-	private static Vec3 pedra(PoseStack pose, ItemDisplayContext jeito) {
+	/** O lugar da pedra a partir do meio desta Pena, em blocos. A de Captura muda com o nível de quem a tem. */
+	static Vector3f doMeio(ItemStack pena, @Nullable Entity dono) {
+		final PenaEspecial especial = PenaEspecial.de(pena);
+		final int qual = especial != null ? 5 + especial.ordinal() : PenaDoJogador.nivel(dono instanceof Player j ? j : Minecraft.getInstance().player) - 1;
+		final float[] p = PEDRA[Math.clamp(qual, 0, PEDRA.length - 1)];
+		return new Vector3f(p[0] / 16 - 0.5f, p[1] / 16 - 0.5f, 0);
+	}
+
+	private static Vec3 pedra(PoseStack pose, ItemDisplayContext jeito, ItemStack pena, @Nullable Entity dono) {
 		final PoseStack.Pose p = pose.last().copy();
 		NA_MAO.getTransform(jeito).apply(jeito.leftHand(), p);
-		return new Vec3(p.pose().transformPosition(PEDRA, new Vector3f()));
+		return new Vec3(p.pose().transformPosition(doMeio(pena, dono).add(0.5f, 0.5f, 0.5f)));
 	}
 
 	/** A minha mão, em primeira pessoa. */
-	public static void anotarMinha(ItemStack pilha, PoseStack pose, ItemDisplayContext jeito) {
+	public static void anotarMinha(Entity eu, ItemStack pilha, PoseStack pose, ItemDisplayContext jeito) {
 		if (jeito.firstPerson() && ehPena(pilha))
-			meu = new Lugar(pedra(pose, jeito), System.nanoTime());
+			meu = new Lugar(pedra(pose, jeito, pilha, eu), System.nanoTime());
 	}
 
 	/** A mão de alguém visto de fora. */
 	public static void anotar(int jogador, ItemStack pilha, HumanoidArm braco, PoseStack pose) {
 		if (noMundo && ehPena(pilha))
 			DE_FORA.put(jogador, new Lugar(Minecraft.getInstance().gameRenderer.getMainCamera().position()
-					.add(pedra(pose, braco == HumanoidArm.LEFT ? ItemDisplayContext.THIRD_PERSON_LEFT_HAND : ItemDisplayContext.THIRD_PERSON_RIGHT_HAND)), System.nanoTime()));
+					.add(pedra(pose, braco == HumanoidArm.LEFT ? ItemDisplayContext.THIRD_PERSON_LEFT_HAND : ItemDisplayContext.THIRD_PERSON_RIGHT_HAND,
+							pilha, Minecraft.getInstance().level.getEntity(jogador))), System.nanoTime()));
 	}
 
 	/** A pedra da minha mão, a partir da câmera. Null = não estou vendo a minha Pena. */

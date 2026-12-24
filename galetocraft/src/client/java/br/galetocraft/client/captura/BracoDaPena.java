@@ -55,6 +55,6 @@ public final class BracoDaPena {
 			final float cresce = 1 + 0.06f * m.pulso();
 			pose.scale(cresce, cresce, cresce);
 		}
-		PedraDaPena.anotarMinha(pilha, pose, jeito);
+		PedraDaPena.anotarMinha(quem, pilha, pose, jeito);
 	}
 }
