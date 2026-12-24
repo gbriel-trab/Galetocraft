@@ -13,6 +13,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -26,7 +27,7 @@ public final class LuzDaRinha {
 	private static final int CONFERE = 5;
 	/** Até esta claridade (de 0 a 15) o lugar é escuro: a noite aberta dá 4, a caverna 0 e o dia nublado 12. */
 	private static final int ESCURO = 9;
-	/** A força da luz e a quantos blocos do chão ela fica, em cima de cada galeto. */
+	/** A força da luz. Em cima de cada galeto, ela fica a tantos blocos do chão. */
 	private static final int FORCA = 14, ALTURA = 3;
 	/** Mais longe do que isto, em blocos, ninguém acende. */
 	private static final double LONGE = 64;
@@ -35,13 +36,26 @@ public final class LuzDaRinha {
 	/** Depois do último golpe a arena ainda fica um pouco; passado este tempo, em tiques, a luz se apaga de qualquer jeito. */
 	private static final int SOBRA = 600;
 
+	/** A luz de um dos galetos ou de um dos lampiões. */
 	private static final class Acesa {
 		final Claridade luz = new Claridade();
+		final boolean lampiao;
 		Vec3 onde = Vec3.ZERO;
 		long naLuta;
+
+		Acesa(boolean lampiao) {
+			this.lampiao = lampiao;
+		}
+
+		void pedir(Map<BlockPos, Integer> quero, ClientLevel m) {
+			if (lampiao)
+				luz.pedir(quero, m, onde, FORCA, Direction.UP);
+			else
+				luz.pedir(quero, m, onde.add(0, ALTURA, 0), FORCA, Direction.DOWN);
+		}
 	}
 
-	/** Por galeto (o número dele no mundo). */
+	/** Pelo número do galeto ou do lampião no mundo. */
 	private static final Map<Integer, Acesa> ACESAS = new HashMap<>();
 	private static @Nullable ClientLevel mundo;
 	private static int tiques;
@@ -66,20 +80,36 @@ public final class LuzDaRinha {
 			return;
 		final long hora = m.getGameTime();
 		for (Entity e : m.entitiesForRendering())
-			if (e instanceof GaloEntity g && g.emRinha() && g.closerThan(mc.player, LONGE) && (ACESAS.containsKey(g.getId()) || escuro(m, g))) {
-				final Acesa a = ACESAS.computeIfAbsent(g.getId(), x -> new Acesa());
-				a.onde = g.position();
-				a.naLuta = hora;
+			if (e instanceof GaloEntity g && g.closerThan(mc.player, LONGE) && naCena(m, g)) {
+				acender(g, false, hora);
+				for (Display.BlockDisplay d : m.getEntitiesOfClass(Display.BlockDisplay.class, AABB.ofSize(g.position(), MESMA_ARENA, MESMA_ARENA, MESMA_ARENA), LuzDaRinha::lampiao))
+					acender(d, true, hora);
 			}
 		ACESAS.values().removeIf(a -> {
 			final long parado = hora - a.naLuta;
 			final boolean fica = parado <= CONFERE || parado < SOBRA && arena(m, a.onde);
 			final Map<BlockPos, Integer> quero = new HashMap<>();
 			if (fica)
-				a.luz.pedir(quero, m, a.onde.add(0, ALTURA, 0), FORCA, Direction.DOWN);
+				a.pedir(quero, m);
 			a.luz.acender(m, quero);
 			return !fica;
 		});
+	}
+
+	/** Está lutando no escuro; ou lutou, caiu e ainda vê estrelas: é a hora da última Pena. */
+	private static boolean naCena(ClientLevel m, GaloEntity g) {
+		return ACESAS.containsKey(g.getId()) ? g.emRinha() || g.isDesmaiado() || g.isLevantando() : g.emRinha() && escuro(m, g);
+	}
+
+	private static void acender(Entity e, boolean lampiao, long hora) {
+		final Acesa a = ACESAS.computeIfAbsent(e.getId(), x -> new Acesa(lampiao));
+		a.onde = e.position();
+		a.naLuta = hora;
+	}
+
+	private static boolean lampiao(Display.BlockDisplay d) {
+		final Display.BlockDisplay.BlockRenderState r = d.blockRenderState();
+		return r != null && r.blockState().is(Blocks.LANTERN);
 	}
 
 	/** Quem já está do lado de um aceso acende também: a luz do primeiro não deixa o segundo no escuro. */

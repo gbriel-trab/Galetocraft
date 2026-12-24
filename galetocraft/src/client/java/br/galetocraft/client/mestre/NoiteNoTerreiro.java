@@ -108,8 +108,8 @@ public final class NoiteNoTerreiro {
 		final Minecraft mc = Minecraft.getInstance();
 		final RandomSource s = r.level().getRandom();
 		final Vec3 f = r.lugar().meio();
-		// a fumaça sai fina e o vento leva para o lado: ela não tapa quem está sentado atrás do fogo
-		if (s.nextFloat() < 0.24f) {
+		// a fumaça sai fina e o vento leva para o lado: ela não tapa quem está sentado atrás do fogo, e espera quem está falando
+		if (r.fala() == null && s.nextFloat() < 0.24f) {
 			final Vec3 vento = r.lugar().lampiao(true, false).subtract(f).normalize();
 			final Particle p = mc.particleEngine.createParticle(ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, f.x + vento.x * 0.9 + s.triangle(0, 0.15), f.y + 1.5 + s.nextDouble() * 0.3,
 					f.z + vento.z * 0.9 + s.triangle(0, 0.15), vento.x * 0.06, 0.07, vento.z * 0.06);

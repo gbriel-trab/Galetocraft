@@ -78,6 +78,8 @@ public final class ChuvaNaRinhaCena implements CenaNoJogo {
 		comMote(Mote.CHUVA);
 		palco.comando("weather clear");
 		palco.comando("time set noon");
+		// a neve que caiu no chão da cena não fica para a próxima
+		palco.comando("fill -16 -60 -16 16 -58 20 minecraft:air replace minecraft:snow");
 	}
 
 	/** O bando de quem já lutou (ou não) e o céu pedido. */
@@ -133,7 +135,7 @@ public final class ChuvaNaRinhaCena implements CenaNoJogo {
 	/** De noite, os lampiões dos estandartes clareiam os dois galetos, e só no jogo de quem vê. */
 	private String lampioes() {
 		palco.esperar(10);
-		palco.conferirIgual(2, LuzDaRinha.testeLuzes().size(), "uma luz em cima de cada galeto");
+		palco.conferirIgual(4, LuzDaRinha.testeLuzes().size(), "uma luz em cima de cada galeto e uma em cada lampião");
 		palco.conferir(palco.noCliente(mc -> mc.level.getEntitiesOfClass(GaloEntity.class, mc.player.getBoundingBox().inflate(30), GaloEntity::emRinha).stream()
 				.allMatch(g -> mc.level.getBrightness(LightLayer.BLOCK, g.blockPosition()) >= 10)), "dá para ver os dois");
 		palco.conferir(palco.noServidor(p -> semLuz(p.level())), "nenhuma luz de verdade no mundo");
@@ -149,7 +151,7 @@ public final class ChuvaNaRinhaCena implements CenaNoJogo {
 		palco.esperar(20);
 		conferir("numa caverna", false, () -> {
 			palco.esperar(10);
-			palco.conferirIgual(2, LuzDaRinha.testeLuzes().size(), "na caverna, uma luz em cima de cada galeto");
+			palco.conferirIgual(2, LuzDaRinha.testeLuzes().size(), "na caverna não cabe a arena, mas há uma luz em cima de cada galeto");
 			return "caverna";
 		});
 		palco.comando("fill -10 -60 -8 10 -55 14 minecraft:air");
