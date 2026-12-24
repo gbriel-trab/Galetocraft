@@ -32,8 +32,16 @@ public final class AcessoTelas {
 
 	/** O balão da lição na tela, {esquerda, cabeça, direita, pés}, ou null. */
 	public static double[] balao(TelaRinha t) {
-		final Licoes.Alvo b = t.licoes.balao();
-		return b == null ? null : new double[] { b.x(), b.y(), b.x() + b.w(), b.y() + b.h() };
+		return cantos(t.licoes.balao());
+	}
+
+	/** O botão "Já sei jogar", do mesmo jeito. */
+	public static double[] jaSei(TelaRinha t) {
+		return cantos(t.licoes.jaSei());
+	}
+
+	private static double[] cantos(Licoes.Alvo a) {
+		return a == null ? null : new double[] { a.x(), a.y(), a.x() + a.w(), a.y() + a.h() };
 	}
 
 	/** As espécies em que o desenho não achou a cabeça, e por isso o retrato sairia num quadro qualquer. */

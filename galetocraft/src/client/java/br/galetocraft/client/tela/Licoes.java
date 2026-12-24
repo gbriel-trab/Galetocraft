@@ -108,17 +108,21 @@ final class Licoes {
 		balao = null;
 		if (alvo == null)
 			return;
-		final List<FormattedCharSequence> linhas = font.split(Textos.t(chave), Math.min(LARGURA, area.w()) - 2 * MARGEM);
+		final boolean sobe = lugar != Lugar.ACIMA, aoPe = lugar == Lugar.AO_PE;
+		final int meio = alvo.x() + alvo.w() / 2, pe = alvo.y() + alvo.h();
+		// em cima dos botões ele divide a linha com o "Já sei jogar": começa depois dele e, se preciso, quebra a frase mais cedo
+		final int esquerda = sobe ? area.x() : Math.max(area.x(), jaSei.x() + jaSei.w() + 3);
+		final int cabe = Math.min(LARGURA, sobe ? area.w() : Math.max(110, meio + PONTA + 8 - esquerda));
+		final List<FormattedCharSequence> linhas = font.split(Textos.t(chave), cabe - 2 * MARGEM);
 		int w = 0;
 		for (FormattedCharSequence l : linhas)
 			w = Math.max(w, font.width(l));
 		w += 2 * MARGEM;
-		final int h = linhas.size() * 10 + 2 * MARGEM - 2, meio = alvo.x() + alvo.w() / 2, pe = alvo.y() + alvo.h();
-		final boolean sobe = lugar != Lugar.ACIMA, aoPe = lugar == Lugar.AO_PE;
+		final int h = linhas.size() * 10 + 2 * MARGEM - 2;
 		// a ponta balança de leve, para o olho achar
 		final int balanco = (int) Math.round(Math.sin(System.currentTimeMillis() / 220.0) * 1.5);
 		// em cima dos botões ele cresce para a esquerda, por cima do galeto do jogador: à direita está o adversário, que é quem se quer ver
-		final int x = Math.max(area.x(), Math.min(area.x() + area.w() - w, switch (lugar) {
+		final int x = Math.max(esquerda, Math.min(area.x() + area.w() - w, switch (lugar) {
 			case ACIMA -> meio + PONTA + 8 - w;
 			case EMBAIXO -> meio - w / 2;
 			case AO_PE -> alvo.x() - 8 - w;
@@ -182,6 +186,11 @@ final class Licoes {
 			return false;
 		feita(atual);
 		return true;
+	}
+
+	/** Onde está o botão "Já sei jogar" (para os testes). */
+	Alvo jaSei() {
+		return jaSei;
 	}
 
 	/** O meio do botão "Já sei jogar" (para os testes). */
