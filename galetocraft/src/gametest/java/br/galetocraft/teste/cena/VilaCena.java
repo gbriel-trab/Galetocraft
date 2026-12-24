@@ -445,7 +445,8 @@ public final class VilaCena implements CenaNoJogo {
 		final List<String> moradores = gente(palco).stream().filter(g -> g.contains(" MORADOR/")).toList(), nomes = moradores.stream().map(g -> g.replaceAll(" MORADOR/.*|^(Dona|Seu) ", "")).toList();
 		palco.conferirIgual(nomes.size(), Set.copyOf(nomes).size(), l.tamanho + ": não há dois moradores com o mesmo nome");
 		final Map<String, Long> corpos = moradores.stream().collect(Collectors.groupingBy(g -> g.replaceAll(".*/", ""), Collectors.counting()));
-		palco.conferir(corpos.values().stream().mapToLong(x -> x).max().orElse(0) <= moradores.size() / 6 + 2, l.tamanho + ": os corpos se repartem entre os moradores (" + corpos + ")");
+		palco.conferir(corpos.values().stream().mapToLong(x -> x).max().orElse(0) <= (moradores.size() + Oficio.MORADOR.corpos - 1) / Oficio.MORADOR.corpos + (moradores.size() > Oficio.MORADOR.corpos ? 1 : 0),
+				l.tamanho + ": ninguém é igual a ninguém enquanto há corpos (" + corpos + ")");
 		int prosas = vida(palco, l, "ao chegar");
 		tudoSeAlcanca(palco, l);
 		// ir embora e voltar três vezes: some tudo, volta tudo igual

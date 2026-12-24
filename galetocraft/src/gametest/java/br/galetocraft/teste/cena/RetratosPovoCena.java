@@ -24,7 +24,7 @@ public final class RetratosPovoCena implements CenaNoJogo {
 		for (Oficio o : Oficio.values())
 			for (int i = 0; i < o.corpos; i++)
 				todos.add(new Quem(o, i));
-		palco.conferirIgual(34, todos.size(), "são trinta e quatro pessoas");
+		palco.conferirIgual(46, todos.size(), "são quarenta e seis pessoas");
 		for (Quem q : todos)
 			palco.conferir(getClass().getResource("/assets/galetocraft/gente/povo/" + q.oficio.id() + "_" + q.corpo + ".geo.json") != null, "tem corpo: " + q);
 		palco.limpar();
