@@ -99,6 +99,8 @@ final class FeiraNoPalco {
 		palco.comando("tp @p 0.5 -60 1.5 0 0");
 		palco.conferir(PassagemCena.correrAte(palco, 600, () -> gente(SINO).size() == vem), "todos a caminho (" + gente(SINO).size() + ")");
 		palco.conferir(palco.noServidor(p -> feirantes(p, SINO).stream().allMatch(v -> v.comTrouxa() || v.noPosto())), "com a barraca enrolada nas costas");
+		final List<String> nomes = palco.noServidor(p -> feirantes(p, SINO).stream().map(v -> v.getName().getString().replaceFirst("^(Seu|Dona) ", "")).distinct().toList());
+		palco.conferirIgual(vem, nomes.size(), "cada um com o seu nome " + nomes);
 		PassagemCena.correrAte(palco, 900, () -> palco.noServidor(p -> feirantes(p, SINO).stream().anyMatch(v -> v.distanceTo(p) < 17)));
 		palco.comando("tp @p 0.5 -60 1.5 0 0");
 		palco.fazerNoServidor(p -> feirantes(p, SINO).stream().min(java.util.Comparator.comparingDouble(v -> v.distanceTo(p))).ifPresent(
