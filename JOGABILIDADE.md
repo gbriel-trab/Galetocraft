@@ -466,9 +466,10 @@ Quem mora longe de vila também recebe visita.
 
 - **Quando:** um dia em cada três vem o mascate ou o regatão, um dos dois, entre 6h30 e 14h30. Quem tem a vez é sorteado; se o lugar não deixa (não há água, não há caminho), vem o outro. Cada sino tem o dia dele, também um em cada três.
 - **Chegam de verdade:** saem de um lugar que ninguém está vendo, a 32 a 48 blocos, vêm devagar e gritam o pregão de longe ("Olha a panela!"). Quem está de viagem os encontra pela frente. Às 17h arrumam tudo, acenam e pegam a estrada, e só somem quando ninguém está olhando.
+- **O galista também:** antes ele só vinha até quem estava parado por ali. Agora encontra pela frente quem está de viagem, como o mascate.
 - **Um de cada vez:** eles não chegam junto com um galista, com um Mestre nem com a roda da Noite dos sete. Dois jogadores perto um do outro recebem o mesmo.
 - **Comprar:** clicar na pessoa, no galeto carregado, na canoa, na toalha ou no balcão abre a mesma loja. O mascate e o regatão só trocam; os da feira vendem por Grãos, como nas bancas das vilas.
-- **O sino:** vale qualquer um, o das vilas vazias do Minecraft em mundo antigo ou um que você pôs no seu terreiro. O primeiro feirante que chega toca, e a linha de aviso diz "Tem feira no sino!". Precisa de lugar plano para pelo menos duas barracas, a 4 a 10 blocos do sino. Tirou o sino, a feira vai embora. As nossas vilas têm bancas, então nelas o sino não chama ninguém.
+- **O sino:** vale qualquer um, o das vilas vazias do Minecraft em mundo antigo ou um que você pôs no seu terreiro. O primeiro feirante que chega toca, e a linha de aviso diz "Tem feira no sino!". Precisa de lugar plano para pelo menos duas barracas, a 4 a 10 blocos do sino e onde se chegue a pé dele: ninguém arma no telhado nem do outro lado do muro. Num quintal murado, eles aparecem quando você não está olhando; com o sino no alto de uma torre, a feira arma no pé dela e o sino toca pela corda. Tirou o sino, a feira vai embora. As nossas vilas têm bancas, então nelas o sino não chama ninguém.
 - **Não mexem em nada:** toalha, barracas e canoa são desenho. Nenhum bloco muda, e o balcão some com a pessoa.
 - **No mapa:** aparecem depois que você os vê, até irem embora.
 - **Quem sai e volta** no mesmo dia os encontra no mesmo lugar. Fechar o mundo com o mascate por perto pode fazer com que ele já tenha ido quando você voltar.
