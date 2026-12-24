@@ -1497,13 +1497,13 @@ def calcamento(x, z, semente, calcada):
 
 
 def leito(p, e, comprido, oeste, leste, semente, calcada):
-    """A ladeira da serra: pedra redonda com a faixa lisa no meio, mureta com musgo e vaso, samambaia atrás dela e lampião de braço por cima da rua."""
+    """A ladeira da serra: pedra redonda com a faixa lisa no meio, mureta com musgo e vaso, samambaia atrás dela e lampião em poste de ferro."""
     meio = comprido // 2
     for z in range(comprido):
         for x in range(2, 7):
             if calcada or x not in (2, 6) or acaso(x, 0, z, semente) > .15:
                 p.por(x, 0, z, calcamento(x, z, semente, calcada))
-    for x, fora, dentro, tem in ((1, 0, 2, oeste), (7, 8, 6, leste)):
+    for x, fora, tem in ((1, 0, oeste), (7, 8, leste)):
         for z in range(comprido):
             passa = tem and meio - 8 <= z <= meio + 8
             k = (z + (4 if x == 7 else 0)) % 9
@@ -1520,7 +1520,7 @@ def leito(p, e, comprido, oeste, leste, semente, calcada):
                     f = sortear("fern*4|pink_petals*3|short_grass|azalea|lily_of_the_valley", acaso(fora, 2, z, semente))
                     p.por(fora, 1, z, f + "[facing=%s,flower_amount=3]" % GIRO[z % 4] if f == "pink_petals" else f)
             if k == 4 and 0 < z < comprido - 1:
-                p.por(x, 0, z, MURO).por(x, 1, z, e.pe).encher((x, 2, z), (x, 4, z), e.cerca).por(dentro, 4, z, e.cerca).por(dentro, 3, z, e.luz + "[hanging=true]")
+                p.por(x, 0, z, MURO).por(x, 1, z, e.pe).encher((x, 2, z), (x, 3, z), "iron_bars").por(x, 4, z, e.luz)
 
 
 def porteira(e, calcada=False):
@@ -1682,34 +1682,44 @@ def vagonete(p, e, x, y, z):
 
 
 def bule(p, e, x, y, z):
-    """O bule de café esmaltado, gigante, servindo numa caneca: a água cai do bico na caneca, no meio de um tanque, e um vapor sobe da boca."""
-    def esmalte(a, b, c):
-        return "white_concrete" if acaso(a, b, c, 97) < .07 else "light_blue_concrete"
+    """O bule de café, gigante, de louça branca com a beira azul, servindo numa caneca: a água cai do bico na caneca, no meio de um tanque, e um vapor sobe
+    da boca."""
+    louca, azul = "smooth_quartz", "blue_concrete"
+    bx, cx = x + 2, x - 3
+
+    def volta(mx, r, h, half):
+        """Uma volta de degraus de louça em cima (o ombro) ou embaixo (o pé) de um corpo redondo."""
+        for lado, (dx, dz) in PASSO.items():
+            for k in range(1 - r, r):
+                p.por(mx + dx * r + dz * k, y + h, z + dz * r + dx * k, "smooth_quartz_stairs[facing=%s,half=%s]" % (OPOSTO[lado], half))
 
     for a in range(-5, 6):
         for b in range(-4, 5):
             r = (a / 4.9) ** 2 + (b / 3.4) ** 2
             if r <= 1:
                 p.por(x + a, y - 1, z + b, "ochre_froglight[axis=y]" if r < .5 and (a + b) % 3 == 0 else LISA).por(x + a, y, z + b, "water" if r < .62 else "polished_tuff")
-    bx, cx, aba = x + 2, x - 3, "blue_concrete"
-    for h, r in ((0, 2.3), (1, 2.3), (2, 2.3), (3, 2.3), (4, 1.5), (5, 1.5), (6, 1.5), (7, 1.5)):
-        for a, b in disco(r):
-            p.por(bx + a, y + h, z + b, aba if h in (0, 7) else esmalte)
+    # a barriga com a faixa, o ombro e o gargalo
+    for h in range(8):
+        for a, b in disco(2.3 if 0 < h < 4 else 1.5):
+            p.por(bx + a, y + h, z + b, azul if h == 7 or h == 2 and max(abs(a), abs(b)) == 2 else louca)
+    volta(bx, 2, 0, "top"), volta(bx, 2, 4, "bottom")
     p.por(bx, y + 7, z, "campfire[lit=true,signal_fire=false,facing=north]")
     # o bico, que sobe em degrau, e a asa
-    for a, h in ((-3, 1), (-3, 2), (-3, 3), (-4, 3), (-4, 4)):
-        p.encher((bx + a, y + h, z), (bx + a, y + h, z), esmalte)
-    p.encher((bx - 4, y + 5, z - 1), (bx - 4, y + 5, z + 1), aba).por(bx - 3, y + 5, z, aba).por(bx - 3, y + 4, z, esmalte)
+    p.por(bx - 3, y + 1, z, "smooth_quartz_stairs[facing=east,half=top]").encher((bx - 3, y + 2, z), (bx - 3, y + 4, z), louca)
+    p.por(bx - 4, y + 3, z, "smooth_quartz_stairs[facing=east,half=top]").por(bx - 4, y + 4, z, louca)
+    p.encher((bx - 4, y + 5, z - 1), (bx - 4, y + 5, z + 1), azul).por(bx - 3, y + 5, z, azul)
     p.por(bx - 4, y + 5, z, "water").por(cx, y + 5, z, "water[level=1]").encher((cx, y + 2, z), (cx, y + 4, z), "water[level=8]")
     for a, h in ((2, 6), (3, 6), (4, 5), (4, 4), (4, 3), (3, 2)):
-        p.por(bx + a, y + h, z, aba)
+        p.por(bx + a, y + h, z, azul)
     # a caneca, com a beira e a asa azuis
+    volta(cx, 1, 0, "top")
     for a in (-1, 0, 1):
         for b in (-1, 0, 1):
-            p.por(cx + a, y, z + b, "white_concrete").por(cx + a, y + 1, z + b, "white_concrete" if a or b else "water")
+            if a and b:
+                p.por(cx + a, y, z + b, "smooth_quartz_stairs[facing=%s,half=top]" % ("south" if b < 0 else "north"))
             if a or b:
-                p.por(cx + a, y + 2, z + b, "blue_carpet")
-    p.por(cx, y + 1, z - 2, "smooth_quartz_stairs[facing=north,half=top]").por(cx, y, z - 2, "smooth_quartz_stairs[facing=north]")
+                p.por(cx + a, y + 1, z + b, louca).por(cx + a, y + 2, z + b, "blue_carpet")
+    p.por(cx, y, z, louca).por(cx, y + 1, z, "water").por(cx, y + 1, z - 2, azul)
 
 
 def praca(x, z, d):
@@ -1719,11 +1729,10 @@ def praca(x, z, d):
     for i in range(12):
         a = math.radians(30 * i + 15)
         fx, fz = x - round(14.4 * math.sin(a)), z - round(14.4 * math.cos(a))
-        if max(abs(fx), abs(fz)) <= 2:
-            if fx == fz == 0:
-                return "yellow_concrete"
-            if abs(fx) + abs(fz) in (2, 3) and fx and fz:
-                return "pink_concrete"
+        if fx == fz == 0:
+            return "yellow_concrete"
+        if max(abs(fx), abs(fz)) <= 2 and (abs(fx) + abs(fz) in (1, 3) or abs(fx) == abs(fz) == 1):
+            return "pink_concrete"
     return SABAO if 13.8 < d < 15 else REDONDA(x, 0, z)
 
 
