@@ -1,0 +1,23 @@
+{
+	"textures": { "particle": "galetocraft:block/touca", "pano": "galetocraft:block/touca" },
+	"elements": [
+		{ "name": "barra", "from": [3.6, 0, 3.6], "to": [12.4, 2.2, 12.4], "faces": {
+			"north": { "uv": [0, 12, 16, 16], "texture": "#pano" }, "south": { "uv": [0, 12, 16, 16], "texture": "#pano" }, "east": { "uv": [0, 12, 16, 16], "texture": "#pano" },
+			"west": { "uv": [0, 12, 16, 16], "texture": "#pano" }, "up": { "uv": [0, 12, 16, 16], "texture": "#pano" }, "down": { "uv": [0, 12, 16, 16], "texture": "#pano" } } },
+		{ "name": "pano", "from": [4, 2.2, 4], "to": [12, 5, 12], "faces": {
+			"north": { "uv": [0, 0, 16, 6], "texture": "#pano" }, "south": { "uv": [0, 0, 16, 6], "texture": "#pano" }, "east": { "uv": [0, 0, 16, 6], "texture": "#pano" },
+			"west": { "uv": [0, 0, 16, 6], "texture": "#pano" }, "up": { "uv": [0, 0, 16, 12], "texture": "#pano" } } },
+		{ "name": "meio", "from": [5.6, 5, 5], "to": [12.6, 7.4, 11], "faces": {
+			"north": { "uv": [0, 0, 14, 5], "texture": "#pano" }, "south": { "uv": [0, 0, 14, 5], "texture": "#pano" }, "east": { "uv": [0, 0, 12, 5], "texture": "#pano" },
+			"west": { "uv": [0, 0, 12, 5], "texture": "#pano" }, "up": { "uv": [0, 0, 14, 12], "texture": "#pano" }, "down": { "uv": [0, 0, 14, 12], "texture": "#pano" } } },
+		{ "name": "ponta", "from": [9.6, 5.6, 6], "to": [15, 8.2, 10], "faces": {
+			"north": { "uv": [0, 0, 10, 5], "texture": "#pano" }, "south": { "uv": [0, 0, 10, 5], "texture": "#pano" }, "east": { "uv": [0, 0, 8, 5], "texture": "#pano" },
+			"west": { "uv": [0, 0, 8, 5], "texture": "#pano" }, "up": { "uv": [0, 0, 10, 8], "texture": "#pano" }, "down": { "uv": [0, 0, 10, 8], "texture": "#pano" } } },
+		{ "name": "queda", "from": [13.2, 1.4, 6.8], "to": [15.4, 5.8, 9.2], "faces": {
+			"north": { "uv": [0, 0, 4, 9], "texture": "#pano" }, "south": { "uv": [0, 0, 4, 9], "texture": "#pano" }, "east": { "uv": [0, 0, 5, 9], "texture": "#pano" },
+			"west": { "uv": [0, 0, 5, 9], "texture": "#pano" } } },
+		{ "name": "pompom", "from": [12.7, -0.8, 6.3], "to": [15.9, 2, 9.7], "faces": {
+			"north": { "uv": [2, 13, 8, 15], "texture": "#pano" }, "south": { "uv": [2, 13, 8, 15], "texture": "#pano" }, "east": { "uv": [2, 13, 8, 15], "texture": "#pano" },
+			"west": { "uv": [2, 13, 8, 15], "texture": "#pano" }, "up": { "uv": [2, 13, 8, 15], "texture": "#pano" }, "down": { "uv": [2, 13, 8, 15], "texture": "#pano" } } }
+	]
+}

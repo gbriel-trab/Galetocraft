@@ -8,15 +8,11 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
-import java.util.stream.IntStream;
 
 import com.mojang.serialization.Codec;
 
 import br.galetocraft.GaletocraftMod;
-import br.galetocraft.captura.Descobertas;
 import br.galetocraft.captura.EquipeTreinador;
-import br.galetocraft.dados.DadosGaletocraft;
-import br.galetocraft.dados.Especie;
 import br.galetocraft.desafio.Roda;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.galista.GalistaEntity.Fala;
@@ -32,7 +28,6 @@ import br.galetocraft.registro.ModItens;
 import br.galetocraft.rinha.Desafio;
 import br.galetocraft.rinha.EventosRinha;
 import br.galetocraft.rinha.GerenciadorRinhas;
-import br.galetocraft.spawn.Encontros;
 import br.galetocraft.texto.Textos;
 import io.netty.buffer.ByteBuf;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -376,18 +371,13 @@ public final class Galistas {
 
 	/** Onde mora um galeto que falta no Galetário. A pista fica guardada lá, com o nome de quem contou. */
 	private static Fala segredo(ServerPlayer p, String quem) {
-		final DadosGaletocraft d = DadosGaletocraft.get();
-		final List<Especie> todas = IntStream.rangeClosed(1, d.totalEspecies()).mapToObj(d::especie).filter(java.util.Objects::nonNull).toList();
-		final boolean unicoLivre = todas.stream().filter(e -> Pistas.morada(e.id()) != null && Pistas.morada(e.id()).unico())
-				.noneMatch(e -> Encontros.jaCapturado(p.level().getServer(), e.id()));
-		final Especie e = Pistas.escolher(todas, Descobertas.de(p), unicoLivre, Pistas.Agora.em(p.level()), p.getRandom());
-		if (e == null) {
+		final Component pista = Pistas.contar(p, quem, false);
+		if (pista == null) {
 			// o livro está completo: em vez do segredo, um punhado de quirera
 			p.getInventory().placeItemBackInInventory(new ItemStack(ModItens.QUIRERA, QUIRERA));
 			return new Fala(Textos.t("galista.sabe_tudo"), null);
 		}
-		Descobertas.guardarPista(p, e.id(), quem);
-		return new Fala(Pistas.texto(e), Textos.t("galista.guardada", Component.keybind("key.galetocraft.galetario")).withStyle(ChatFormatting.GRAY));
+		return new Fala(pista, Textos.t("galista.guardada", Component.keybind("key.galetocraft.galetario")).withStyle(ChatFormatting.GRAY));
 	}
 
 	// ---------------------------------------------------------------- testes

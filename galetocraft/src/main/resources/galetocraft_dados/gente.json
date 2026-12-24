@@ -1,0 +1,31 @@
+{
+	"_leia": "Nomes de quem trabalha e mora nas vilas. Escrito à mão; o dono pode mudar. Só nomes comuns de gente no Brasil, sem sobrenome.",
+	"_campos": {
+		"corpos": "como se chama cada corpo de cada ofício, na ordem dos desenhos: dona e seu ganham o tratamento na frente do nome; moca, moco, menina e menino, não"
+	},
+	"mulheres": [
+		"Cida", "Lourdes", "Neusa", "Marlene", "Ivone", "Nair", "Dirce", "Tereza", "Janete", "Luzia", "Jussara", "Raquel", "Tainá", "Iara", "Dandara", "Solange",
+		"Vera", "Rosa", "Zefa", "Francisca", "Sônia", "Elza", "Marli", "Jurema", "Odete", "Vanda", "Celina", "Rita", "Antônia", "Benedita"
+	],
+	"homens": [
+		"Tião", "Bento", "Chico", "Damião", "Raimundo", "Osvaldo", "Nelson", "Geraldo", "Jair", "Severino", "Anselmo", "Moacir", "Ubiratan", "Valdir", "Otávio",
+		"Zeca", "Joaquim", "Manoel", "Cícero", "Ademir", "Expedito", "Lauro", "Genival", "Dorival", "Waldemar", "Jorge", "Tomé", "Inácio", "Benê", "Aluísio"
+	],
+	"corpos": {
+		"bodega": ["seu", "moca"],
+		"quitutes": ["dona", "moca"],
+		"racao": ["moco", "moca"],
+		"ferraria": ["seu", "moca"],
+		"raizes": ["dona", "moco"],
+		"armarinho": ["dona", "seu"],
+		"olaria": ["moca", "seu"],
+		"barbearia": ["seu", "moca"],
+		"cordel": ["seu", "moca"],
+		"garimpo": ["seu", "moca"],
+		"botequim": ["seu", "moca"],
+		"benzedeira": ["dona", "seu"],
+		"mascate": ["seu", "moca"],
+		"regatao": ["seu", "moca"],
+		"morador": ["moco", "moca", "moco", "dona", "menina", "moco"]
+	}
+}
