@@ -164,7 +164,8 @@ def contar(postas):
         r["peças"] += 1
         for tipo, *_ in p.planta.marcas:
             r[tipo] += 1
-        r["gente"] += sum(n.get("gente", 0) for _, _, n in p.planta.b.values() if n)
+        for quem, chave in (("gente", "gente"), ("galetos", "da_vila")):
+            r[quem] += sum(n.get(chave, 0) for _, _, n in p.planta.b.values() if n)
         r["casas"] += sum(t == "capacho" for t, *_ in p.planta.marcas)
     return r
 

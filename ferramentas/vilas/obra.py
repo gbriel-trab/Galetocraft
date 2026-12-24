@@ -58,12 +58,12 @@ class Obra:
         if (planta, cor, lado) not in self.lotes:
             p = self.m.CASAS[planta](self.e.cores[cor])
             assert p.tam[0] <= 17 and p.tam[2] <= 21, "a casa %s não cabe no lote: %s" % (planta, p.tam)
-            self.lotes[planta, cor, lado] = self.peca("casa/%d/%s_%d%s" % (moram(p), planta, cor, lado), T.lote(p) if lado == "d" else T.lote_espelhado(p))
+            self.lotes[planta, cor, lado] = self.peca("casa/%d/%s_%d%s" % (moram(p), planta, cor, lado), (T.lote if lado == "d" else T.lote_espelhado)(p, self.e))
         return self.lotes[planta, cor, lado]
 
     def grande(self, planta, cor):
         p = self.m.GRANDES[planta](self.e.cores[cor])
-        return self.peca("casa/%d/%s_%d" % (moram(p), planta, cor), T.lote(p))
+        return self.peca("casa/%d/%s_%d" % (moram(p), planta, cor), T.lote(p, self.e))
 
     def larga(self, planta):
         return self.m.CASAS[planta](self.e.cores[0]).tam[0]
@@ -82,12 +82,12 @@ class Obra:
         for o in barracas.OFICIOS:
             self.conjunto("banca/" + o, self.peca("banca/" + o, T.barraca(e, o)))
         feira = {o: self.raiz + "banca/" + o for o in barracas.OFICIOS}
-        self.conjunto("marco", self.peca("marco", T.lote(m.MARCO(e.cores[0]))))
+        self.conjunto("marco", self.peca("marco", T.lote(m.MARCO(e.cores[0]), e)))
         self.conjunto("bosque", *(self.peca("bosque_%d" % i, T.bosque(e, i)) for i in (0, 1)))
-        self.conjunto("benzedeira", *(self.peca("benzedeira_%d" % c, T.lote(m.BENZEDEIRA(e.cores[c]))) for c in (1, 3)))
-        self.conjunto("terreiro", self.peca("terreiro", T.lote(m.TERREIRO(e.cores[0]))))
-        self.conjunto("verde", *(self.peca("verde_" + k, T.lote(f(e.cores[0]))) for k, f in m.VERDES.items()))
-        self.conjunto("porteira", self.peca("porteira", T.porteira(e)))
+        self.conjunto("benzedeira", *(self.peca("benzedeira_%d" % c, T.lote(m.BENZEDEIRA(e.cores[c]), e)) for c in (1, 3)))
+        self.conjunto("terreiro", self.peca("terreiro", T.lote(m.TERREIRO(e.cores[0]), e)))
+        self.conjunto("verde", *(self.peca("verde_" + k, T.lote(f(e.cores[0]), e)) for k, f in m.VERDES.items()))
+        self.conjunto("porteira", self.peca("porteira", (e.porteira or T.porteira)(e)))
         # sítio
         self.casas("sitio/sede", [sede], cores)
         self.casas("sitio/casa_a", a1, (0, 2)), self.casas("sitio/casa_b", [n for n in a2 if n != sede] or a1, (1, 3))
@@ -113,11 +113,11 @@ class Obra:
         self.casas("cidade/fora_a", g1, (0, 1)), self.casas("cidade/fora_b", g2, (2, 3))
         fundas = [n for n in estreitas if m.CASAS[n](e.cores[0]).tam[2] <= 20]
         self.casas("cidade/dentro_o", [n for n in fundas if n not in rasas] or fundas, (2, 3)), self.casas("cidade/dentro_e", rasas, cores)
-        self.conjunto("cidade/pracinha", self.peca("cidade/pracinha", T.lote(m.PRACINHA(e.cores[0]))))
+        self.conjunto("cidade/pracinha", self.peca("cidade/pracinha", T.lote(m.PRACINHA(e.cores[0]), e)))
         self.conjunto("cidade/quintais", *(self.peca("cidade/quintais_" + k, T.quintais(e, m.TERREIRO(e.cores[0]), f(e.cores[0]), 49, saida=self.raiz + "cidade/pracinha")) for k, f in m.VERDES.items()))
-        self.conjunto("cidade/porteira", self.peca("cidade/porteira", T.porteira(e, True)))
-        self.conjunto("cidade/mirante", self.peca("cidade/mirante", T.mirante(e, True)))
-        self.conjunto("cidade/poco", self.peca("cidade/poco", T.fim_do_poco(e, True)))
+        self.conjunto("cidade/porteira", self.peca("cidade/porteira", (e.porteira or T.porteira)(e, True)))
+        self.conjunto("cidade/mirante", self.peca("cidade/mirante", (e.mirante or T.mirante)(e, True)))
+        self.conjunto("cidade/poco", self.peca("cidade/poco", (e.poco or T.fim_do_poco)(e, True)))
         r = lambda n: self.raiz + "cidade/" + n
         # (braço, lado de fora, fora do segundo trecho, dentro do segundo trecho, fim)
         for braco, fora, dentro, fim in (("no", "oeste", r("dentro_o"), r("porteira")), ("ne", "leste", r("dentro_e"), r("mirante")),
