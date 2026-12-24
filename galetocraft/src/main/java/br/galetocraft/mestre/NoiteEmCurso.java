@@ -561,10 +561,16 @@ final class NoiteEmCurso {
 		if (t % 10 == 0)
 			mestres.forEach(m -> m.getLookControl().setLookAt(jogador));
 		if (t % REPETE_O_AVISO == 40)
-			jogador.displayClientMessage(Textos.t("noite.presente.clique").withStyle(ChatFormatting.GOLD), true);
+			avisar();
 		if (t >= ESPERA_A_ESCOLHA)
 			levar(oDaCasa(), "noite.presente.tarde");
 		return true;
+	}
+
+	/** Na faixa de baixo: de perto, o balão de quem mostra o presente fica acima do que se vê. */
+	private void avisar() {
+		jogador.displayClientMessage(olhado == null ? Textos.t("noite.presente.clique").withStyle(ChatFormatting.GOLD)
+				: Textos.t("noite.presente.olhando", olhado.nome().copy().withStyle(ChatFormatting.GOLD)), true);
 	}
 
 	private void sortearPresentes() {
@@ -593,6 +599,7 @@ final class NoiteEmCurso {
 			olhado = p;
 			falar(m, 200, "noite.presente.mostra", p.nome().copy().withStyle(ChatFormatting.GOLD),
 					p.tipo() == Presentes.Tipo.CASA ? Textos.t("noite.presente.boneco") : Component.translatable(p.pilha().getItem().getDescriptionId() + ".dica"));
+			avisar();
 			som(SoundEvents.ITEM_FRAME_ROTATE_ITEM, m.position(), 1, 1.1f);
 		} else if (outro)
 			levar(p, "noite.presente.levou");
