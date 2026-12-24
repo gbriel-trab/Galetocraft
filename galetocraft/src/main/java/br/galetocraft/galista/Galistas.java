@@ -30,6 +30,8 @@ import br.galetocraft.rinha.Desafio;
 import br.galetocraft.rinha.EventosRinha;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.texto.Textos;
+import br.galetocraft.vila.Estrada;
+import br.galetocraft.vila.passagem.Passagem;
 import io.netty.buffer.ByteBuf;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -40,8 +42,6 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -49,21 +49,11 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.tags.BlockTags;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LightLayer;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.gamerules.GameRules;
-import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.level.pathfinder.Path;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -88,19 +78,15 @@ public final class Galistas {
 
 	/** Os galistas que estão no mundo agora. */
 	private static final Set<GalistaEntity> ATIVOS = new HashSet<>();
-	/** Onde cada jogador estava na tentativa anterior: quem está de viagem não recebe visita. */
-	private static final Map<UUID, Vec3> ONDE_ESTAVA = new HashMap<>();
+	/** Quem um galista já decidiu visitar, mas de onde não havia como chegar sem ser visto: tenta de novo na próxima vez. */
+	private static final Set<UUID> A_VISITAR = new HashSet<>();
 	/** Quem já viu cada um deles: só então ele entra no mapa. */
 	private static final Map<GalistaEntity, Set<UUID>> VISTOS = new HashMap<>();
 	/** Galetos de um galista que sumiu, apagados no fim do tick (fora de qualquer percurso das entidades). */
 	private static final List<GaloEntity> SOBRAS = new ArrayList<>();
 
-	/** De quanto o jogador pode ter saído do lugar entre duas tentativas para ainda valer a pena vir. */
-	private static final double DE_VIAGEM = 16;
-	/** Menos luz do céu que isto é caverna ou porão. */
-	private static final int LUZ_DO_CEU = 3;
-	/** O mais longe do jogador que o fim do caminho pode ficar: de lá ele ainda grita e é ouvido. */
-	private static final double FIM_DO_CAMINHO = 20;
+	/** De até onde daria para vê-lo surgir, com os galetos grandes dele. */
+	private static final double VISTA = 96;
 	/** Distância para conversar e responder. */
 	private static final double ALCANCE = 12;
 
@@ -153,15 +139,19 @@ public final class Galistas {
 						g.sumir(false);
 			if (servidor.getTickCount() % DadosGalista.get().intervalo() == 0)
 				for (ServerPlayer p : List.copyOf(servidor.getPlayerList().getPlayers()))
-					if (podeReceber(p) && p.getRandom().nextDouble() < DadosGalista.get().chance())
-						trazer(p);
+					if (podeReceber(p) && (A_VISITAR.contains(p.getUUID()) || p.getRandom().nextDouble() < DadosGalista.get().chance())) {
+						if (trazer(p) == null)
+							A_VISITAR.add(p.getUUID());
+						else
+							A_VISITAR.remove(p.getUUID());
+					}
 		});
-		ServerPlayerEvents.LEAVE.register(p -> ONDE_ESTAVA.remove(p.getUUID()));
+		ServerPlayerEvents.LEAVE.register(p -> A_VISITAR.remove(p.getUUID()));
 		Lugares.fonte(Galistas::noMapa);
 		ServerLifecycleEvents.SERVER_STOPPED.register(s -> {
 			ATIVOS.clear();
+			A_VISITAR.clear();
 			VISTOS.clear();
-			ONDE_ESTAVA.clear();
 			SOBRAS.clear();
 		});
 	}
@@ -170,20 +160,22 @@ public final class Galistas {
 
 	/** A hora, o lugar e o que o jogador está fazendo deixam um galista chegar agora. */
 	static boolean podeReceber(ServerPlayer p) {
-		final Vec3 antes = ONDE_ESTAVA.put(p.getUUID(), p.position());
 		final ServerLevel mundo = (ServerLevel) p.level();
 		final DadosGalista d = DadosGalista.get();
 		final long hora = mundo.getDayTime() % 24000;
-		return mundo.dimension() == Level.OVERWORLD && hora >= d.horaMin() && hora <= d.horaMax() && mundo.getGameRules().get(GameRules.SPAWN_MOBS)
-				&& p.getAttachedOrElse(DIA, -1L) != Dia.hoje(mundo)
-				&& p.isAlive() && !p.isSpectator() && !p.isSleeping() && !p.isFallFlying() && !p.getAbilities().flying && !GerenciadorRinhas.emRinha(p)
-				&& antes != null && antes.distanceTo(p.position()) < DE_VIAGEM
-				&& mundo.getBrightness(LightLayer.SKY, p.blockPosition()) >= LUZ_DO_CEU
+		return hora >= d.horaMin() && hora <= d.horaMax() && Estrada.recebe(p) && p.getAttachedOrElse(DIA, -1L) != Dia.hoje(mundo)
 				// a Noite dos sete ainda não acabou: a roda é deles
 				&& !NoiteDosSete.perto(mundo, p.position(), d.raio())
 				// dois contra um não é Rinha justa
 				&& EquipeTreinador.de(p).equipe().size() >= TimeGalista.QUANTOS
-				&& ATIVOS.stream().noneMatch(g -> g.level() == mundo && g.distanceTo(p) < d.raio());
+				&& ATIVOS.stream().noneMatch(g -> g.level() == mundo && g.distanceTo(p) < d.raio())
+				// um de cada vez: o mascate está chegando
+				&& !Passagem.chegando(mundo, p.position(), d.raio());
+	}
+
+	/** Há um galista por ali, chegando ou à espera da resposta? */
+	public static boolean porPerto(ServerLevel mundo, Vec3 onde, double raio) {
+		return ATIVOS.stream().anyMatch(g -> g.level() == mundo && g.momento() != Momento.PARTINDO && g.position().closerThan(onde, raio));
 	}
 
 	/** Sorteia quem vem e com que galetos, acha um lugar de onde dá para chegar a pé e põe todo mundo na estrada. */
@@ -205,77 +197,17 @@ public final class Galistas {
 		if (g == null)
 			return null;
 		g.definir(pessoa, time);
-		final Path caminho = de == null ? acharLugar(g, p) : daqui(g, p, de);
-		if (caminho == null)
+		final DadosGalista d = DadosGalista.get();
+		final Estrada.Vinda vinda = de == null ? Estrada.achar(g, p, d.perto(), d.longe(), VISTA) : new Estrada.Vinda(de, Estrada.daqui(g, de, p.position()), p.position());
+		if (vinda == null || vinda.caminho() == null)
 			return null;
-		g.vir(p, caminho);
+		g.vir(p, vinda);
 		mundo.addFreshEntity(g);
 		g.chamarCompanhia();
 		ATIVOS.add(g);
 		p.setAttached(DIA, Dia.hoje(mundo));
 		GaletocraftMod.LOGGER.debug("Galista {} a caminho de {}", g.nome(), p.getName().getString());
 		return g;
-	}
-
-	private static Path daqui(GalistaEntity g, ServerPlayer p, Vec3 de) {
-		g.snapTo(de.x, de.y, de.z, (float) Math.toDegrees(Math.atan2(p.getZ() - de.z, p.getX() - de.x)) - 90, 0);
-		g.setYBodyRot(g.getYRot());
-		g.setYHeadRot(g.getYRot());
-		g.setOnGround(true); // só quem está no chão sabe fazer caminho
-		return g.caminhoAte(p.position());
-	}
-
-	/**
-	 * Põe o galista num chão firme, longe da vista de todos, de onde ele chega andando até perto do jogador. Olha poucos
-	 * caminhos por vez, para não pesar: se nenhum serve, o jogo tenta de novo dali a pouco.
-	 */
-	private static Path acharLugar(GalistaEntity g, ServerPlayer p) {
-		final ServerLevel mundo = (ServerLevel) p.level();
-		final DadosGalista d = DadosGalista.get();
-		final RandomSource rnd = p.getRandom();
-		Path melhor = null;
-		Vec3 deOnde = null;
-		double menor = FIM_DO_CAMINHO;
-		for (int i = 0, caminhos = 0; i < 24 && caminhos < 3 && menor > 6; i++) {
-			final double rumo = rnd.nextDouble() * Math.PI * 2, longe = d.perto() + rnd.nextDouble() * (d.longe() - d.perto());
-			final int x = Mth.floor(p.getX() + Math.cos(rumo) * longe), z = Mth.floor(p.getZ() + Math.sin(rumo) * longe);
-			if (!mundo.isPositionEntityTicking(new BlockPos(x, p.getBlockY(), z)))
-				continue;
-			final BlockPos pos = new BlockPos(x, mundo.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z);
-			final Vec3 pe = Vec3.atBottomCenterOf(pos);
-			if (!chaoFirme(mundo, pos) || !mundo.noCollision(TIPO.getSpawnAABB(pe.x, pe.y, pe.z)) || avistado(mundo, pe.add(0, 1.6, 0), 96))
-				continue;
-			caminhos++;
-			final Path c = daqui(g, p, pe);
-			if (c == null || c.getEndNode() == null || c.getNodeCount() < 8)
-				continue;
-			final double falta = Vec3.atBottomCenterOf(c.getEndNode().asBlockPos()).distanceTo(p.position());
-			if (falta < menor) {
-				menor = falta;
-				melhor = c;
-				deOnde = pe;
-			}
-		}
-		if (melhor != null)
-			daqui(g, p, deOnde);
-		return melhor;
-	}
-
-	private static boolean chaoFirme(ServerLevel mundo, BlockPos pos) {
-		final BlockState chao = mundo.getBlockState(pos.below());
-		return chao.isFaceSturdy(mundo, pos.below(), Direction.UP) && !chao.is(BlockTags.LEAVES) && mundo.getFluidState(pos).isEmpty();
-	}
-
-	/** Alguém está olhando para este ponto agora: cabe na tela dele e nada tapa. */
-	static boolean avistado(ServerLevel mundo, Vec3 ponto, double alcance) {
-		for (ServerPlayer p : mundo.players()) {
-			final Vec3 olho = p.getEyePosition(), d = ponto.subtract(olho);
-			if (p.isSpectator() || d.length() > alcance || d.normalize().dot(p.getViewVector(1)) < 0.35)
-				continue;
-			if (mundo.clip(new ClipContext(olho, ponto, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, p)).getType() == HitResult.Type.MISS)
-				return true;
-		}
-		return false;
 	}
 
 	/** O galista saiu do mundo, de qualquer jeito: os dois galetos vão junto. */
@@ -391,7 +323,6 @@ public final class Galistas {
 
 	/** Só para o teste automático: uma tentativa como as do jogo, sem o sorteio da chance. null = agora ele não vem. */
 	public static GalistaEntity testeTentar(ServerPlayer p) {
-		ONDE_ESTAVA.putIfAbsent(p.getUUID(), p.position());
 		return podeReceber(p) ? trazer(p) : null;
 	}
 

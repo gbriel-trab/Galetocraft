@@ -16,6 +16,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.minecraft.client.model.geom.ModelLayerLocation;
+import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
@@ -24,6 +25,7 @@ import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.util.GsonHelper;
 import net.minecraft.util.Mth;
+import org.jspecify.annotations.Nullable;
 
 /**
  * O corpo de uma pessoa do mod, lido de {@code assets/galetocraft/gente/<pasta>/<id>.geo.json} (feito por
@@ -82,6 +84,17 @@ public record ModeloDeGente(ModelLayerLocation lugar, Map<String, List<String>> 
 		final ModelLayerLocation lugar = new ModelLayerLocation(GaletocraftMod.id("gente/" + pasta + "/" + id), "main");
 		EntityModelLayerRegistry.registerModelLayer(lugar, () -> corpo);
 		return new ModeloDeGente(lugar, Map.copyOf(caminhos), balancos(raiz), folha.get("visible_bounds_height").getAsFloat());
+	}
+
+	/** O osso com esse nome neste corpo já montado, ou null se ele não tem. */
+	public @Nullable ModelPart osso(ModelPart raiz, String nome) {
+		final List<String> caminho = caminhos.get(nome);
+		if (caminho == null)
+			return null;
+		ModelPart p = raiz;
+		for (String passo : caminho)
+			p = p.getChild(passo);
+		return p;
 	}
 
 	private static List<Balanco> balancos(JsonObject raiz) {

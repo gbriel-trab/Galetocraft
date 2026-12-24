@@ -21,6 +21,7 @@ import br.galetocraft.registro.ModSons;
 import br.galetocraft.rinha.Desafio;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.texto.Textos;
+import br.galetocraft.vila.passagem.Passagem;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -347,7 +348,8 @@ public final class Mestres {
 
 	private static void tentarChegar(ServerPlayer p) {
 		if (!pronto(p) || p.isSpectator() || GerenciadorRinhas.emRinha(p) || p.level().dimension() != Level.OVERWORLD
-				|| NoiteDosSete.perto((ServerLevel) p.level(), p.position(), Cadeiras.VAI_PARA_A_RODA) || p.getRandom().nextDouble() >= Acampamento.chance(!Plumas.todas(p)))
+				|| NoiteDosSete.perto((ServerLevel) p.level(), p.position(), Cadeiras.VAI_PARA_A_RODA)
+				|| Passagem.chegando((ServerLevel) p.level(), p.position(), Acampamento.regras().longe()) || p.getRandom().nextDouble() >= Acampamento.chance(!Plumas.todas(p)))
 			return;
 		chegarPerto(p);
 	}
@@ -382,6 +384,13 @@ public final class Mestres {
 			GaletocraftMod.LOGGER.info("Mestre {} acampou em {} perto de {}", e.slug(), e.blockPosition().toShortString(), p.getName().getString());
 		return e;
 	}
+
+	/** Um Mestre acabou de acampar por ali? O mascate não chega no mesmo minuto. */
+	public static boolean chegando(ServerLevel mundo, Vec3 onde, double raio) {
+		return NO_MUNDO.stream().anyMatch(m -> m.level() == mundo && !m.convidado() && m.tickCount < CHEGOU_AGORA && m.position().closerThan(onde, raio));
+	}
+
+	private static final int CHEGOU_AGORA = 1200;
 
 	/** Há um Mestre viajante a menos desta distância? (convidado não conta: ele não acampa) */
 	private static boolean acampadoPerto(ServerLevel mundo, Vec3 onde, double raio) {

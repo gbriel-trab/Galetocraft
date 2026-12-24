@@ -24,6 +24,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -238,6 +239,8 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 
 	public void definirPapel(Papel novo) {
 		entityData.set(PAPEL, (byte) novo.ordinal());
+		if (novo == Papel.CARGUEIRO)
+			this.navigation = br.galetocraft.vila.Estrada.navegacao(this, level(), true);
 	}
 
 	/** Dá para lançar um galeto contra ele agora. */
@@ -364,15 +367,23 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	 * @return null se a espécie não existe ou se ali não é um pedaço carregado do mundo
 	 */
 	public static GaloEntity porCopia(ServerLevel mundo, String especie, Individuo ind, Papel papel, Vec3 onde, float giro) {
+		final GaloEntity g = criarCopia(mundo, especie, ind, papel);
+		if (g == null)
+			return null;
+		g.snapTo(onde.x, onde.y, onde.z, giro, 0);
+		g.setYHeadRot(giro);
+		g.setYBodyRot(giro);
+		return mundo.addFreshEntity(g) ? g : null;
+	}
+
+	/** Uma cópia ainda fora do mundo: para quem precisa achar um lugar para ela antes (null se a espécie não existe). */
+	public static GaloEntity criarCopia(ServerLevel mundo, String especie, Individuo ind, Papel papel) {
 		final Identifier id = br.galetocraft.GaletocraftMod.id(especie);
 		if (!BuiltInRegistries.ENTITY_TYPE.containsKey(id)
 				|| !(BuiltInRegistries.ENTITY_TYPE.getValue(id).create(mundo, EntitySpawnReason.MOB_SUMMONED) instanceof GaloEntity g))
 			return null;
 		g.tornarCopia(ind.copia(), papel);
-		g.snapTo(onde.x, onde.y, onde.z, giro, 0);
-		g.setYHeadRot(giro);
-		g.setYBodyRot(giro);
-		return mundo.addFreshEntity(g) ? g : null;
+		return g;
 	}
 
 	/** Cópias não somem por estarem longe do jogador: quem as criou é que as apaga. */
@@ -751,9 +762,9 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	/** Cliente: é só um desenho (debaixo do braço de alguém, num retrato): não cisca nem pousa a nuvem. */
 	public boolean soDesenho;
 
-	/** Um dos grandes, com o jogador nas costas ou à espera dele. */
-	private boolean montaria() {
-		return papel() == Papel.MONTARIA;
+	/** Um dos grandes, com alguém nas costas ou à espera de quem monta. */
+	public boolean montaria() {
+		return papel() == Papel.MONTARIA || papel() == Papel.CARGUEIRO;
 	}
 
 	@Override
@@ -770,6 +781,14 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	@Override
 	protected Vec3 getPassengerAttachmentPoint(Entity quem, EntityDimensions tamanho, float escala) {
 		return montaria() ? Montaria.assento(especie(), getYRot()) : super.getPassengerAttachmentPoint(quem, tamanho, escala);
+	}
+
+	/** Parado com alguém na sela, o Minecraft não vira o corpo de bicho nenhum: o cargueiro vira aos poucos para onde o mandam. */
+	@Override
+	protected void tickHeadTurn(float giro) {
+		super.tickHeadTurn(giro);
+		if (papel() == Papel.CARGUEIRO && isVehicle())
+			this.yBodyRot = Mth.rotLerp(0.3f, this.yBodyRot, getYRot());
 	}
 
 	@Override
@@ -838,6 +857,11 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	/** Clicar no galeto que desceu do braço ou na montaria. */
 	@Override
 	protected InteractionResult mobInteract(Player jogador, InteractionHand mao) {
+		if (papel() == Papel.CARGUEIRO) { // falar com ele é falar com o mascate
+			if (mao == InteractionHand.MAIN_HAND && jogador instanceof ServerPlayer p)
+				br.galetocraft.vila.passagem.Passagem.clicouNoCargueiro(p, this);
+			return InteractionResult.SUCCESS;
+		}
 		if (mao == InteractionHand.MAIN_HAND && (montaria() || papel() == Papel.COMPANHIA) && jogador instanceof ServerPlayer p && ColoEMontaria.clicouNoGaleto(p, this))
 			return InteractionResult.SUCCESS_SERVER;
 		return super.mobInteract(jogador, mao);
@@ -858,15 +882,19 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		return teste.setAndContinue(corre ? lacos.correndo() : lacos.andando());
 	}
 
-	/** Quem assiste do feno e quem mora no poleiro: não empurra nem é empurrado. */
+	/** Quem assiste do feno, quem mora no poleiro e quem leva a carga do mascate: não empurra nem é empurrado. */
 	@Override
 	public boolean isPushable() {
-		return papel() != Papel.PLATEIA && !morador() && !this.preso && super.isPushable();
+		return !firme() && !this.preso && super.isPushable();
+	}
+
+	private boolean firme() {
+		return papel() == Papel.PLATEIA || papel() == Papel.CARGUEIRO || morador();
 	}
 
 	@Override
 	protected void pushEntities() {
-		if (papel() != Papel.PLATEIA && !morador())
+		if (!firme())
 			super.pushEntities();
 	}
 
@@ -907,6 +935,14 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	@Override
 	public boolean canBeLeashed() {
 		return !morador() && super.canBeLeashed();
+	}
+
+	/** Quem some de vez (capturado ou de volta ao mato) deixa cair o laço em que estava: o Minecraft só faz isso com quem morre. */
+	@Override
+	public void remove(Entity.RemovalReason porque) {
+		if (porque == Entity.RemovalReason.DISCARDED && !level().isClientSide())
+			dropLeash();
+		super.remove(porque);
 	}
 
 	@Override

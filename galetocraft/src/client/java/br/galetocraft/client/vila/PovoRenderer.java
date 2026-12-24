@@ -41,8 +41,15 @@ public class PovoRenderer extends GenteRenderer<PovoEntity, PovoRenderer.Estado,
 		/** De touca de dormir: o chapéu e o cabelo de cima não aparecem. */
 		public boolean touca;
 		public List<FormattedCharSequence> fala;
+		/** O que ela leva às costas fica de fora: está sentada, montada ou já arrumou tudo. */
+		public boolean semCarga;
+		/** Onde o corpo está, a partir do lugar da pessoa no mundo: o balão vai junto. */
+		public Vec3 desvio = Vec3.ZERO;
 		Component nome;
 		double longe;
+
+		/** O jeito de quem não está de pé no chão (montado, remando): vem antes dos gestos, que são por cima dele. */
+		protected void ajeitar(Modelo corpo) {}
 
 		/** De pé, parado e calado: o retrato das telas. */
 		public void paraRetrato() {
@@ -57,7 +64,7 @@ public class PovoRenderer extends GenteRenderer<PovoEntity, PovoRenderer.Estado,
 			super(contexto, corpo);
 		}
 
-		private void virar(String osso, float quanto) {
+		public void virar(String osso, float quanto) {
 			final ModelPart p = osso(osso);
 			if (p != null)
 				p.xRot += quanto;
@@ -66,7 +73,8 @@ public class PovoRenderer extends GenteRenderer<PovoEntity, PovoRenderer.Estado,
 		@Override
 		public void setupAnim(Estado e) {
 			super.setupAnim(e);
-			levarNasCostas(!e.sentado);
+			levarNasCostas(!e.sentado && !e.semCarga);
+			e.ajeitar(this);
 			if (e.sentado) {
 				rightLeg.xRot = leftLeg.xRot = -0.98f;
 				rightLeg.yRot = 0.16f;
@@ -89,11 +97,8 @@ public class PovoRenderer extends GenteRenderer<PovoEntity, PovoRenderer.Estado,
 				rightArm.xRot = -1.05f + Mth.sin(e.ageInTicks * 0.32f) * 0.28f;
 				rightArm.yRot = -0.25f + Mth.sin(e.ageInTicks * 0.21f) * 0.2f;
 			}
-			if (e.acenando) {
-				rightArm.xRot = -2.75f;
-				rightArm.yRot = 0;
-				rightArm.zRot = 0.35f + Mth.sin(e.ageInTicks * 0.45f) * 0.4f;
-			}
+			if (e.acenando)
+				acenar(rightArm, e.ageInTicks, e.yRot);
 		}
 	}
 
@@ -147,13 +152,17 @@ public class PovoRenderer extends GenteRenderer<PovoEntity, PovoRenderer.Estado,
 	@Override
 	public void submit(Estado estado, PoseStack pose, SubmitNodeCollector fila, CameraRenderState camera) {
 		super.submit(estado, pose, fila, camera);
-		if (estado.fala != null && !dentroDoBalao(estado, camera.pos))
-			Balao.desenhar(getFont(), estado.nome, estado.fala, estado.alto - 0.1f - desce(estado), estado.longe, pose, fila, camera);
+		if (estado.fala == null || dentroDoBalao(estado, camera.pos))
+			return;
+		pose.pushPose();
+		pose.translate(estado.desvio);
+		Balao.desenhar(getFont(), estado.nome, estado.fala, estado.alto - 0.1f - desce(estado), estado.longe, pose, fila, camera);
+		pose.popPose();
 	}
 
 	/** Pulando ao lado de quem fala, os olhos entram no balão e a tela viraria uma letra gigante: nesse instante ele não aparece. */
 	private static boolean dentroDoBalao(Estado e, Vec3 olhos) {
-		return olhos.y > e.y + e.alto && Mth.square(olhos.x - e.x) + Mth.square(olhos.z - e.z) < 2.6;
+		return olhos.y > e.y + e.desvio.y + e.alto && Mth.square(olhos.x - e.x - e.desvio.x) + Mth.square(olhos.z - e.z - e.desvio.z) < 2.6;
 	}
 
 	@Override

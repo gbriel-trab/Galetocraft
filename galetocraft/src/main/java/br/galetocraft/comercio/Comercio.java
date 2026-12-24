@@ -271,6 +271,11 @@ public final class Comercio {
 		mostrar(p, v, Momento.de(Fato.MUDOU), fechou ? Falas.fechada(v.quem.oficio(), banca(v).abre()) : Textos.t("comercio.mudou"));
 	}
 
+	/** Esta pessoa está atendendo alguém agora? Quem está de passagem espera a conversa acabar antes de ir embora. */
+	public static boolean ocupada(PovoEntity pessoa) {
+		return VISITAS.values().stream().anyMatch(v -> v.pessoa == pessoa);
+	}
+
 	private static boolean podeFalar(ServerPlayer p, Visita v) {
 		return p.isAlive() && !p.isSpectator() && !GerenciadorRinhas.emRinha(p) && p.level().dimension() == v.mundo && p.blockPosition().closerThan(v.quem.onde(), ALCANCE + 2);
 	}

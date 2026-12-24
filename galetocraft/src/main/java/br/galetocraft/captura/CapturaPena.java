@@ -155,7 +155,11 @@ public final class CapturaPena {
 		}
 		final int chance = ContaDaPena.chance(esp.raridade(), alvo.individuo().nivel(), EquipeTreinador.de(jogador).maiorNivel(), PenaDoJogador.nivel(jogador),
 				Cisma.erros(alvo, jogador), (luta != null ? luta.cansaco() : tonto ? ContaDaPena.ULTIMA_PENA : 0) + (pena == null ? 0 : pena.soma()));
-		return chance < ContaDaPena.MINIMO ? Previsao.nao(luta == null ? "captura.forte" : "rinha.captura.forte") : new Previsao(chance, null, pena != null);
+		if (chance >= ContaDaPena.MINIMO)
+			return new Previsao(chance, null, pena != null);
+		// a quem já o cansou o quanto dava, não adianta mandar cansar mais
+		final boolean cansado = tonto || luta != null && luta.cansaco() >= ContaDaPena.ULTIMA_PENA;
+		return Previsao.nao(cansado ? "captura.forte.cansado" : luta == null ? "captura.forte" : "rinha.captura.forte");
 	}
 
 	/** A sorte, com esta chance. */
@@ -169,7 +173,8 @@ public final class CapturaPena {
 	public static boolean tentar(ServerPlayer jogador, ItemStack pilha, GaloEntity alvo) {
 		if (alvo.dadosEspecie() == null || !alvo.capturavel() || GerenciadorRinhas.emRinha(jogador) || Tentativas.ocupado(jogador, pilha))
 			return false;
-		if (jogador.distanceTo(alvo) > DadosGaletocraft.get().alcanceCaptura() + alvo.getBbWidth() / 2 || !visivel(jogador, alvo.getBoundingBox().getCenter()))
+		if (jogador.distanceTo(alvo) > DadosGaletocraft.get().alcanceCaptura() + alvo.getBbWidth() / 2
+				|| !visivel(jogador, alvo.getBoundingBox().getCenter()) && !visivel(jogador, alvo.getEyePosition())) // só a cabeça de fora também vale
 			return nao(jogador, "captura.fora_de_alcance");
 		if (Rivais.barrarPena(jogador, alvo))
 			return false;
@@ -297,11 +302,11 @@ public final class CapturaPena {
 		return new Lance(indice, false, false, cismou);
 	}
 
-	/** Capturado no meio da Rinha: a pena especial se gasta, se fez diferença, e ele entra no Bando. */
-	public static EquipeTreinador.Guardado guardarDaRinha(ServerPlayer jogador, GaloEntity dele, Lance lance) {
+	/** Capturado no meio da Rinha: a pena especial se gasta, se fez diferença, e ele entra no Bando. Null se ela já não está com o jogador. */
+	public static EquipeTreinador.@Nullable Guardado guardarDaRinha(ServerPlayer jogador, GaloEntity dele, Lance lance) {
 		final PenaEspecial pena = especial(lance.indice());
-		if (lance.gasta())
-			gastar(jogador, pena, ItemStack.EMPTY);
+		if (lance.gasta() && !gastar(jogador, pena, ItemStack.EMPTY))
+			return null;
 		return guardar(jogador, dele.dadosEspecie(), dele.individuo(), pena, true);
 	}
 

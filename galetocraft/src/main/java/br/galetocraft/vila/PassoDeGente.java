@@ -45,7 +45,7 @@ final class PassoDeGente extends WalkNodeEvaluator {
 			return n;
 		final BlockPos chao = new BlockPos(n.x, n.y - 1, n.z);
 		final BlockState b = currentContext.getBlockState(chao);
-		if (b.getBlock() instanceof BancaBlock)
+		if (balcao(chao, b))
 			return null;
 		if (n.y - daqui <= passo)
 			return n;
@@ -55,5 +55,15 @@ final class PassoDeGente extends WalkNodeEvaluator {
 			return null;
 		n.costMalus = Math.max(n.costMalus, CUSTO);
 		return n;
+	}
+
+	/** O balcão inteiro: a banca e o que está encostado nela na mesma altura. Ninguém pisa ali, nem vindo de um banquinho que dê no tampo. */
+	private boolean balcao(BlockPos chao, BlockState b) {
+		if (b.getBlock() instanceof BancaBlock)
+			return true;
+		for (Direction d : Direction.Plane.HORIZONTAL)
+			if (currentContext.getBlockState(chao.relative(d)).getBlock() instanceof BancaBlock)
+				return true;
+		return false;
 	}
 }
