@@ -15,6 +15,7 @@
   "captura.nao_venceu": ["Só quem venceu tem a última Pena.", "Only the winner gets the last Feather."],
   "captura.lenda": ["Lenda não se pega assim. Vença na Rinha.", "You can't catch a Legend like this. Beat it in a Rinha."],
   "captura.forte": ["Forte demais para a Pena. Canse ele na Rinha.", "Too strong for the Feather. Tire it out in a Rinha."],
+  "captura.forte.cansado": ["Nem cansado ele vem. Treine o Bando e volte.", "Too strong, even worn out. Train your Flock and come back."],
   "captura.cismado": ["Ele está cismado com você. Só amanhã, ou com Quirera.", "It's being stubborn with you. Try tomorrow, or with Cracked Corn."],
   "captura.escapou": ["Escapou por uma pena! Ainda restam %s.", "Got away by a feather! %s tries left."],
   "captura.escapou.uma": ["Escapou por uma pena! Ainda resta 1.", "Got away by a feather! 1 try left."],
