@@ -47,7 +47,7 @@ final class Mascate extends Viagem {
 	 * Onde o galeto espera, do mais bonito ao que sobrar: blocos para trás e para o lado de quem vende, e quanto o lugar perde. As
 	 * panelas saem mais de um bloco para cada lado dele: atrás e dois blocos para o lado, ninguém tapa ninguém.
 	 */
-	private static final double[][] VAGAS = { { 1, 2, 0 }, { 2, 2, 0 }, { 1, 3, 1 }, { 2, 1, 1.5 }, { 2, 0, 2 }, { 0, 3, 3 }, { -1, 3, 6 }, { 0, 2, 6 } };
+	private static final double[][] VAGAS = { { 1, 2, 0 }, { 2, 2, 0 }, { 1, 3, 1 }, { 2, 3, 1 }, { 3, 2, 1 }, { 2, 1, 1.5 }, { 3, 1, 1.5 }, { 2, 0, 2 }, { 3, 0, 2 }, { 0, 3, 3 } };
 
 	private final GaloEntity galo;
 	private final double passo = DadosDaPassagem.get().mascate().passo();
@@ -205,26 +205,24 @@ final class Mascate extends Viagem {
 		return onde.distanceTo(daqui.add(toda.scale(quanto)));
 	}
 
-	/** Chegou: procura onde abrir a toalha e onde deixar o galeto. Sem lugar plano, atende da sela. */
+	/** Chegou: procura onde abrir a toalha e onde deixar o galeto. Sem lugar para os dois, atende da sela. */
 	private void escolher() {
 		galo.getNavigation().stop();
 		final ServerPlayer p = maisPerto(24);
-		final Vec3 aqui = eu.isPassenger() ? galo.position() : eu.position(), olha = p != null ? p.position() : aqui.add(eu.getLookAngle().scale(8));
+		final boolean montado = eu.isPassenger();
+		final Vec3 aqui = montado ? galo.position() : eu.position(), olha = p != null ? p.position() : aqui.add(eu.getLookAngle().scale(8));
 		parada.canto = new Canto.Redondeza(mundo, BlockPos.containing(aqui), 6).achar(olha,
-				c -> Vec3.atBottomCenterOf(c.posto()).distanceTo(aqui) * 0.7 + Math.abs(Vec3.atBottomCenterOf(c.balcao()).distanceTo(olha) - 3.5) * 0.6, c -> Passagem.livre(mundo, c) && !Estrada.pertoDePorta(mundo, c.balcao()));
+				c -> Vec3.atBottomCenterOf(c.posto()).distanceTo(aqui) * 0.7 + Math.abs(Vec3.atBottomCenterOf(c.balcao()).distanceTo(olha) - 3.5) * 0.6, c -> Passagem.livre(mundo, c) && !Estrada.pertoDePorta(mundo, c.balcao()) && (!montado || vagaDoGalo(c) != null));
 		if (parada.canto == null) {
-			if (galo.isRemoved() || !eu.isPassenger()) {
+			if (montado)
+				ficarNaSela();
+			else
 				mudar(Momento.PARTINDO);
-				return;
-			}
-			parada.lugar = galo.position();
-			parada.giro = galo.getYRot();
-			passar(Passo.SELA);
 			return;
 		}
 		parada.giro = parada.canto.frente().toYRot();
 		parada.lugar = parada.canto.chao(mundo);
-		if (!eu.isPassenger()) {
+		if (!montado) {
 			passar(Passo.POSTO);
 			return;
 		}
@@ -234,10 +232,18 @@ final class Mascate extends Viagem {
 		passar(Passo.VAGA);
 	}
 
+	private void ficarNaSela() {
+		parada.canto = null;
+		parada.vaga = null;
+		parada.lugar = galo.position();
+		parada.giro = galo.getYRot();
+		passar(Passo.SELA);
+	}
+
 	/** Um lugar livre atrás ou ao lado de onde ele vai ficar: nem o galeto nem as panelas tapam a toalha, quem vende ou o freguês. */
-	private Vec3 vagaDoGalo(Canto canto) {
+	private @Nullable Vec3 vagaDoGalo(Canto canto) {
 		final Direction atras = canto.frente().getOpposite(), lado = canto.frente().getClockWise();
-		Vec3 melhor = galo.position();
+		Vec3 melhor = null;
 		double menor = Double.POSITIVE_INFINITY;
 		for (double[] v : VAGAS)
 			for (int s = -1; s <= 1; s += 2) {
@@ -255,10 +261,13 @@ final class Mascate extends Viagem {
 		return melhor;
 	}
 
-	/** Leva o galeto até o canto dele, vira-o para a freguesia e apeia. */
+	/** Leva o galeto até o canto dele, vira-o para a freguesia e apeia. Se ele não chega lá, fica tudo na sela. */
 	private void vaga() {
 		final double falta = galo.position().subtract(parada.vaga).horizontalDistance();
-		if (falta < 0.35 || eu.tickCount - passoDesde > MAXIMO_MANOBRA) {
+		final boolean demorou = eu.tickCount - passoDesde > MAXIMO_MANOBRA;
+		if (demorou && falta > 0.8)
+			ficarNaSela();
+		else if (falta < 0.2 || demorou) {
 			galo.getNavigation().stop();
 			final float torto = torto(parada.canto.chao(mundo).add(Vec3.atLowerCornerOf(parada.canto.frente().getUnitVec3i()).scale(3)));
 			girar(torto);
