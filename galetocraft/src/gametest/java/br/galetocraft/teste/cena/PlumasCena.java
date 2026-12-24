@@ -242,6 +242,7 @@ public final class PlumasCena implements CenaNoJogo {
 	private static void noTreino(Palco palco) {
 		for (String galeto : new String[] { "taturico:20", "cocorak:20" }) {
 			palco.limpar();
+			palco.comando("clear @p"); // quem já tem a cadeira do Mestre na mochila não ganha outra
 			pintadas(palco, "braseiro", "faisca");
 			final UUID aluno = palco.bando(galeto, "axococo:20", "pirococo:20").get(0);
 			trazer(palco, "mare");
