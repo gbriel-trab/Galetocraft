@@ -261,25 +261,18 @@ public final class PenaDouradaCena implements CenaNoJogo {
 		palco.bando("taturico:20");
 		palco.fazerNoServidor(p -> p.getInventory().setItem(0, new ItemStack(ModItens.PENA_CAPTURA)));
 		final UUID id = indomado("espinhoco", 0.5, 5, true);
-		palco.conferir(palco.noServidor(p -> {
-			final GaloEntity alvo = achar(p, id);
-			for (int i = 0; i < 400 && alvo.isAlive(); i++)
-				CapturaPena.tentar(p, p.getInventory().getItem(0), alvo);
-			return !alvo.isAlive();
-		}), "a Pena o pega no mundo");
-		palco.esperar(3);
+		palco.fazerNoServidor(p -> p.getInventory().setSelectedSlot(0));
+		palco.conferir(PenaNoPalco.usar(palco, id, true) && palco.noServidor(p -> achar(p, id) == null), "a Pena o pega no mundo");
 		palco.conferir(ultimoTemPena(), "no Bando ele continua com a pena dourada, também para quem olha a tela");
 		palco.semNinguem();
 
 		palco.bando("taturico:30");
 		palco.conferir(LutaDeTeste.contraIndomado(palco, "espinhoco:12"), "a Rinha abre");
 		palco.fazerNoServidor(p -> LutaDeTeste.indomados(p).getFirst().individuo().definirPenaDourada(true));
-		for (int i = 0; i < 60 && LutaDeTeste.suaVez(palco); i++) {
-			LutaDeTeste.acelerar(palco, true);
-			palco.fazerNoServidor(GerenciadorRinhas::testeEnfraquecerAdversario);
-			palco.fazerNoCliente(mc -> ((TelaRinha) mc.screen).enviar("captura", 0));
-			palco.esperar(2);
-		}
+		LutaDeTeste.suaVez(palco);
+		LutaDeTeste.acelerar(palco, true);
+		palco.conferir(PenaNoPalco.pegarNaRinha(palco), "a Pena pega no meio da Rinha");
+		palco.esperar(3);
 		palco.conferir(palco.noServidor(p -> EquipeTreinador.de(p).equipe().size()) == 2 && ultimoTemPena(), "capturado na Rinha, também");
 		palco.limpar();
 	}

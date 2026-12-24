@@ -1,8 +1,15 @@
 package br.galetocraft.rinha;
 
+import br.galetocraft.captura.CapturaPena;
+import br.galetocraft.captura.ContaDaPena;
+import br.galetocraft.captura.Tentativas;
+import br.galetocraft.captura.Tentativas.Momento;
 import br.galetocraft.dados.Nomes;
+import br.galetocraft.dados.Regras;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.entidade.Papel;
+import br.galetocraft.texto.Textos;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -17,10 +24,12 @@ import net.minecraft.world.phys.Vec3;
  * vai para onde é dele (o indomado corre para o mato, o do jogador volta para o Bando, o do adversário volta para o dono);
  * quem venceu canta e se exibe, e a arquibancada festeja. Depois tudo se desmonta.
  * <p>
- * Só existe depois de vitória e de derrota. Do primeiro tick em diante o indomado vencido já está indo embora
- * ({@link Papel#DESPEDIDA}): não luta nem é capturado. O rival é a exceção: levanta e fica. O indomado que venceu está livre
- * no mundo desde o começo. Quem guarda as cenas e as faz andar é o {@link GerenciadorRinhas}; {@link #encerrar} acaba com
- * uma a qualquer momento, sem deixar nada para trás.
+ * <b>Última pena:</b> se quem venceu tem uma Pena, o indomado fica mais uns segundos tonto no chão ({@link Papel#TONTO}) e ela
+ * tem uma última tentativa. Pegou, a cena festeja e acaba; escapou, ou o tempo passou, ele levanta e vai embora
+ * ({@link Papel#DESPEDIDA}: não luta nem é capturado). O rival é a exceção: levanta e fica.
+ * <p>
+ * Só existe depois de vitória e de derrota. O indomado que venceu está livre no mundo desde o começo. Quem guarda as cenas e
+ * as faz andar é o {@link GerenciadorRinhas}; {@link #encerrar} acaba com uma a qualquer momento, sem deixar nada para trás.
  */
 final class CenaFinal {
 	/** Ticks da cena: o vencedor canta, quem caiu levanta (com pelo menos 1,7 s de estrelas) e, dali, sacode as penas. */
@@ -29,6 +38,8 @@ final class CenaFinal {
 	private static final int PULO = 14, VIRA = 14;
 	/** Quem levantou sai de cena; tanto tempo depois a arena se desmonta. Se algo emperrar (lugar que parou de andar), acaba no limite. */
 	private static final int DESPEDIDA = 28, LIMITE = 240;
+	/** Pego pela última Pena: a festa dura mais isto. E de quanto em quanto tempo a dica dela volta à tela. */
+	private static final int FESTA = 44, DICA = 50;
 	/** A que distância do dono o galeto do adversário já chegou, e a que distância outra arena não cabe com esta. */
 	private static final double PERTO_DO_DONO = 1.4, PERTO = 24;
 
@@ -41,8 +52,12 @@ final class CenaFinal {
 	private final Plateia minha, dele;
 	/** Vitória que merece fogos: contra gente, contra o rival ou contra um Encantado ou uma Lenda. */
 	private final boolean grande;
+	/** A última Pena o pega com certeza: é Lenda, ou é o da estreia. */
+	private final boolean penaCerta;
 
 	private int tick;
+	/** Até que tick ele fica tonto à espera da última Pena (0 = não espera, ou não espera mais). */
+	private int tontoAte;
 	/** O fim do canto do vencedor. */
 	private int cantaAte;
 	/** Tick em que quem caiu começou a levantar e tick em que ele termina (0 = ainda no chão). */
@@ -50,6 +65,7 @@ final class CenaFinal {
 	/** Quem caiu já saiu de cena; o do adversário ainda anda até o dono. */
 	private boolean saiu, voltando;
 	private boolean acabou;
+	private final int limite;
 
 	/** @param r a Rinha que acabou agora, com os dois galetos ainda em campo */
 	CenaFinal(Rinha r, boolean venceu, ArenaTerreiro arena, Plateia minha, Plateia dele) {
@@ -66,9 +82,16 @@ final class CenaFinal {
 		if (!caido.isDesmaiado())
 			caido.desmaiar(true);
 		caido.descansar();
-		// daqui em diante ninguém mais luta com ele nem o captura (o rival decide o que faz no evento TERMINOU)
-		if (indomado(caido) && caido.papel() != Papel.RIVAL)
+		// daqui em diante ninguém mais luta com ele (o rival decide o que faz no evento TERMINOU)
+		final boolean vaiEmbora = indomado(caido) && caido.papel() != Papel.RIVAL, lenda = Regras.lendario(r.adv.especie.raridade());
+		this.penaCerta = vaiEmbora && (lenda || caido.papel() == Papel.ESTREIA);
+		if (vaiEmbora && CapturaPena.temPena(jogador)) {
+			tontoAte = lenda ? ContaDaPena.TONTA_LENDA : ContaDaPena.TONTO;
+			caido.definirPapel(Papel.TONTO);
+			Tentativas.mostrar(Momento.TONTO, jogador, caido, 0, tontoAte);
+		} else if (vaiEmbora)
 			caido.definirPapel(Papel.DESPEDIDA);
+		this.limite = LIMITE + tontoAte;
 		if (indomado(vencedor))
 			vencedor.definirEmRinha(false);
 		else
@@ -94,6 +117,36 @@ final class CenaFinal {
 		return desafio != null && desafio.npc == pessoa;
 	}
 
+	/** É ele que está tonto aqui, à espera da última Pena? */
+	boolean espera(GaloEntity g) {
+		return g == caido && tontoAte > 0;
+	}
+
+	boolean penaCerta() {
+		return penaCerta;
+	}
+
+	/** A última Pena o pegou (e ele já saiu do mundo): a arquibancada festeja e a cena acaba. Escapou: ele levanta e vai embora. */
+	void fimDaUltimaPena(boolean pegou) {
+		naoEsperaMais();
+		if (!pegou)
+			return;
+		saiu = true;
+		levantouEm = tick;
+		dePe = tick + FESTA - DESPEDIDA;
+		vencedor.tocar(GaloEntity.EXIBIR);
+		minha.festa(true);
+	}
+
+	private void naoEsperaMais() {
+		if (tontoAte == 0)
+			return;
+		tontoAte = 0;
+		if (caido.papel() == Papel.TONTO)
+			caido.definirPapel(Papel.DESPEDIDA);
+		Tentativas.mostrar(Momento.TONTO, jogador, caido, 0, 0);
+	}
+
 	/** Fica no caminho da arena que outra Rinha vai montar ali? */
 	boolean perto(ServerLevel onde, Vec3 lugar) {
 		return onde == mundo && arena.centro().distanceToSqr(lugar) < PERTO * PERTO;
@@ -103,7 +156,7 @@ final class CenaFinal {
 	boolean tick() {
 		if (acabou)
 			return false;
-		if (!jogador.isAlive() || jogador.level() != mundo || !saiu && !caido.isAlive() || tick >= LIMITE) {
+		if (!jogador.isAlive() || jogador.level() != mundo || !saiu && !caido.isAlive() || tick >= limite) {
 			encerrar();
 			return false;
 		}
@@ -167,7 +220,24 @@ final class CenaFinal {
 		p.festa(true);
 	}
 
+	/** Ainda está tonto: a última Pena pode vir, ou já o segura. */
+	private boolean tonto() {
+		if (tontoAte == 0)
+			return false;
+		if (caido.preso())
+			return true;
+		if (tick >= tontoAte) {
+			naoEsperaMais();
+			return false;
+		}
+		if (tick % DICA == 2)
+			jogador.displayClientMessage(Textos.t("captura.ultima_pena").withStyle(ChatFormatting.GOLD), true);
+		return true;
+	}
+
 	private void animarCaido() {
+		if (tonto())
+			return;
 		if (levantouEm == 0) {
 			if (tick >= LEVANTA && caido.ticksNaSituacao() >= CAIDO_MINIMO) {
 				levantouEm = tick;
@@ -222,6 +292,7 @@ final class CenaFinal {
 		if (acabou)
 			return;
 		acabou = true;
+		naoEsperaMais();
 		if (indomado(caido)) {
 			if (!saiu)
 				soltar(caido);

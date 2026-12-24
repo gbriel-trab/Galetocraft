@@ -27,6 +27,7 @@ public final class EventosTreinador {
 		BandosProntos.registrar();
 		Descobertas.registrar();
 		QuadrosDasAlas.registrar();
+		CapturaPena.registrar();
 		br.galetocraft.rinha.Torcida.registrar();
 		PenaQueVolta.registrar();
 
@@ -34,8 +35,9 @@ public final class EventosTreinador {
 			final ServerPlayer jogador = conexao.getPlayer();
 			// Galetário: tudo o que o jogador já tem conta como descoberto (mundos de antes do sistema também)
 			Descobertas.sincronizarBando(jogador);
-			// Pena de mundo antigo: a XP que ainda mora no item passa para o jogador
+			// Pena de mundo antigo: a XP que ainda mora no item passa para o jogador, e o álbum que ele já tem conta
 			PenaDoJogador.recolherTudo(jogador);
+			PenaDoJogador.acompanhar(jogador);
 			EscolhaInicial.oferecerNaEntrada(jogador);
 			final EquipeTreinador equipe = EquipeTreinador.de(jogador);
 			equipe.marcarMetas(jogador);

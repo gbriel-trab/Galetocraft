@@ -84,29 +84,18 @@ class RegrasTest {
 		assertEquals(100, Regras.nivelPorXp(d, Long.MAX_VALUE / 2));
 	}
 
-	/** P = 100·força/(força + D); força = R·F; D = 1 + (nível−1)/60; Lendário exige Pena 5. */
+	/** A XP da Pena é de mundos antigos, e ainda vale como piso: marcos 1000/4000/11000/26000. */
 	@Test
-	void chanceDeCaptura() {
-		assertEquals(100 * 1.8 / 2.8, Regras.chanceCaptura(d, "Comum", 1, 1, 1, 1), 1e-9);
-		final double forca = 0.3 * 2.5, dif = 1 + 49 / 60.0;
-		assertEquals(100 * forca / (forca + dif), Regras.chanceCaptura(d, "Mítico", 50, 5, 1, 1), 1e-9);
-		assertEquals(0.0, Regras.chanceCaptura(d, "Lendário Original", 50, 4, 1, 1));
-		assertTrue(Regras.chanceCaptura(d, "Lendário Original", 50, 5, 1, 1) > 0);
-	}
-
-	/** Pena: marcos 1000/4000/11000/26000; XP = base da raridade + 2 × nível (Comum 15, Mítico 90). */
-	@Test
-	void evolucaoDaPena() {
+	void nivelDaPenaPelaXpAntiga() {
 		assertEquals(1, Regras.nivelPena(d, 999));
 		assertEquals(2, Regras.nivelPena(d, 1000));
 		assertEquals(4, Regras.nivelPena(d, 11000));
 		assertEquals(5, Regras.nivelPena(d, 999_999));
-		assertEquals(15 + 2 * 10, Regras.xpCaptura(d, "Comum", 10));
-		assertEquals(90 + 2 * 50, Regras.xpCaptura(d, "Mítico", 50));
-		assertEquals(135 + 2 * 50, Regras.xpCaptura(d, "Lendário Original", 50));
+		for (int n = 1; n <= 5; n++)
+			assertEquals(n, Regras.nivelPena(d, d.xpTotalPena(n)), "o que se guarda para o nível " + n);
 	}
 
-	/** Esquiva 5–10%, golpe adicional 15–50% (só se mais rápido), H da captura e XP de Rinha (v1260). */
+	/** Esquiva 5–10%, golpe adicional 15–50% (só se mais rápido) e XP de Rinha (v1260). */
 	@Test
 	void formulasDaRinha() {
 		assertEquals(7.5, Regras.chanceEsquiva(50, 50), 1e-9);
@@ -115,8 +104,6 @@ class RegrasTest {
 		assertEquals(0.0, Regras.chanceGolpeAdicional(50, 50), 1e-9);
 		assertEquals(15.0, Regras.chanceGolpeAdicional(55, 50), 1e-9);
 		assertEquals(50.0, Regras.chanceGolpeAdicional(300, 50), 1e-9);
-		assertEquals(1.0, Regras.fatorHpCaptura(40, 40), 1e-9);
-		assertEquals(2.5, Regras.fatorHpCaptura(0, 40), 1e-9);
 		assertEquals(175, Regras.xpRinha(d, "Comum", 10, 10, "PvE_selvagem"));
 		assertEquals((long) Math.floor(175 * 2.3), Regras.xpRinha(d, "Mítico", 10, 10, "PvE_selvagem"));
 		assertEquals((long) Math.floor(175 * 0.25), Regras.xpRinha(d, "Comum", 10, 100, "PvE_selvagem"));

@@ -12,7 +12,7 @@
   "suspense_ticks": "quanto a Pena segura o galeto antes do resultado (20 = 1 segundo)",
   "folego_ticks": "quanto o jogador espera depois de um resultado para tentar de novo",
   "na_rinha": "com o Vigor na metade ou num quarto (vale só o maior) e com qualquer estado ruim",
-  "ultima_pena": "o galeto do mato que perdeu a Rinha fica tonto por estes segundos e a Pena ganha uma tentativa a mais",
+  "ultima_pena": "o galeto do mato que perdeu a Rinha fica tonto por estes segundos e a Pena ganha uma tentativa a mais (a Lenda espera mais, e a Pena a pega com certeza)",
   "especiais": "o que a pena especial soma na hora certa e a hora de cada uma"
  },
  "base": { "Comum": 50, "Raro": 40, "Épico": 20, "Mítico": 10, "outras": 10 },
@@ -26,7 +26,7 @@
  "suspense_ticks": 30,
  "folego_ticks": 20,
  "na_rinha": { "vigor_na_metade": 20, "vigor_num_quarto": 40, "estado_ruim": 10 },
- "ultima_pena": { "soma": 40, "segundos": 8 },
+ "ultima_pena": { "soma": 40, "segundos": 8, "segundos_da_lenda": 20 },
  "especiais": {
   "soma": 30,
   "soma_de_primeira": 50,

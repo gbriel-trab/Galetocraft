@@ -1,0 +1,25 @@
+{
+ "values": [
+  "#minecraft:overworld_carver_replaceables",
+  "#minecraft:coal_ores",
+  "#minecraft:gold_ores",
+  "#minecraft:redstone_ores",
+  "#minecraft:lapis_ores",
+  "#minecraft:diamond_ores",
+  "#minecraft:emerald_ores",
+  "minecraft:infested_stone",
+  "minecraft:infested_deepslate",
+  "minecraft:dripstone_block",
+  "minecraft:pointed_dripstone",
+  "minecraft:clay",
+  "minecraft:smooth_basalt",
+  "minecraft:amethyst_block",
+  "minecraft:budding_amethyst",
+  "minecraft:sculk",
+  "minecraft:obsidian",
+  "minecraft:magma_block",
+  "minecraft:ice",
+  "minecraft:blue_ice",
+  "minecraft:bedrock"
+ ]
+}

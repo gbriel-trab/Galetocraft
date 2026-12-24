@@ -25,8 +25,9 @@ public final class ContaDaPena {
 	public static final int ESPECIES_POR_NIVEL = numero("especies_por_nivel");
 	/** Quanto a Pena segura o galeto antes do resultado, e quanto o jogador espera depois dele. */
 	public static final int SUSPENSE = numero("suspense_ticks"), FOLEGO = numero("folego_ticks");
-	/** Quanto tempo o galeto do mato que perdeu a Rinha fica tonto, à espera da última Pena, e o que ela soma. */
-	public static final int TONTO = 20 * numero("ultima_pena", "segundos"), ULTIMA_PENA = numero("ultima_pena", "soma");
+	/** Quanto tempo o galeto do mato que perdeu a Rinha fica tonto, à espera da última Pena (a Lenda, mais), e o que ela soma. */
+	public static final int TONTO = 20 * numero("ultima_pena", "segundos"), TONTA_LENDA = 20 * numero("ultima_pena", "segundos_da_lenda"),
+			ULTIMA_PENA = numero("ultima_pena", "soma");
 	/** O que uma pena especial soma na hora certa. */
 	public static final int ESPECIAL = numero("especiais", "soma"), DE_PRIMEIRA = numero("especiais", "soma_de_primeira");
 	/** A Têmpera de quem chega com a Pena de Cafuné. */

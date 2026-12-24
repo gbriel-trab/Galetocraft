@@ -139,7 +139,7 @@ public final class Encontros {
 		for (GaloEntity g : todos) {
 			final Especie esp = g.dadosEspecie();
 			final boolean sobra = !vistos.add(g.getType()) || esp != null && jaCapturado(servidor, esp.id());
-			if (g.emRinha() || !sobra && (tempestade || g.papel().rival()))
+			if (g.emRinha() || g.preso() || !sobra && (tempestade || g.papel().rival()))
 				continue;
 			g.discard();
 			if (!sobra)

@@ -15,6 +15,8 @@ public enum Papel {
 	RIVAL_VENCIDO(false, true),
 	/** Caipira que chegou para a estreia de um jogador (ideia 1): a Pena só vale dentro da Rinha dela. Não é salvo no mundo. */
 	ESTREIA(true, false),
+	/** Acabou de perder a Rinha e está no chão vendo estrelas: só a Pena de quem venceu ainda o pega, uma vez ({@code rinha.CenaFinal}). */
+	TONTO(false, true),
 	/** Perdeu ou foi solto e está indo embora para o mato: ninguém luta com ele nem o captura. */
 	DESPEDIDA(false, false),
 	/** Cópia de um galeto do jogador numa Rinha. */

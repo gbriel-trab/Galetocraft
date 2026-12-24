@@ -29,7 +29,7 @@ import br.galetocraft.texto.Textos;
 import br.galetocraft.texto.Textos.Lingua;
 
 /**
- * As frases da Rinha moram em ferramentas/idiomas (motor.json e rinha.json) e saem inteiras nas duas línguas. A mesma luta
+ * As frases da Rinha moram em ferramentas/idiomas (motor.json, rinha.json e captura.json) e saem inteiras nas duas línguas. A mesma luta
  * é narrada em português e em inglês ({@link EnsaiosNarrados}, que passam por todas as frases do motor) e as duas narrações
  * são comparadas linha por linha.
  */
@@ -44,7 +44,7 @@ class NarracaoEmInglesTest {
 			"efeito desconhecido em ", "condição desconhecida: ", "campo desconhecido: ", "hábito desconhecido: ", "gasta desconhecido: ", // erros nos dados
 			" XP"); // é igual nas duas línguas
 	/** Palavras que são as mesmas nas duas línguas. */
-	private static final Set<String> NAS_DUAS = Set.of("rinha", "vigor", "galeto", "galetos", "embalo", "crescendo", "finale", "do", "mi", "no", "super", "capture");
+	private static final Set<String> NAS_DUAS = Set.of("rinha", "vigor", "galeto", "galetos", "embalo", "crescendo", "finale", "do", "mi", "no", "super", "capture", "kg", "nether");
 	/** O galeto de um Mestre só aparece em Rinha marcada, que o ensaio não tem: fica com {@link #osNomesDoAdversario}. */
 	private static final String DO_MESTRE = "motor.nome.de";
 
@@ -64,7 +64,7 @@ class NarracaoEmInglesTest {
 
 	@BeforeAll
 	static void ensaiar() throws IOException {
-		for (String arquivo : List.of("motor", "rinha"))
+		for (String arquivo : List.of("motor", "rinha", "captura"))
 			JsonParser.parseString(Files.readString(Path.of("../ferramentas/idiomas/" + arquivo + ".json"))).getAsJsonObject().entrySet().forEach(e -> {
 				final JsonArray par = e.getValue().getAsJsonArray();
 				FRASES.put(e.getKey(), Map.of(Lingua.PT, par.get(0).getAsString(), Lingua.EN, par.get(1).getAsString()));
@@ -111,7 +111,7 @@ class NarracaoEmInglesTest {
 			for (MatchResult m : textosNoCodigo(classe))
 				if (FRASE.matcher(m.group(1)).find() && !NAO_SAO_FRASES.contains(m.group(1)))
 					soltas.add(classe + ": " + m.group(1));
-		assertEquals(List.of(), soltas, "o lugar delas é ferramentas/idiomas/motor.json ou rinha.json");
+		assertEquals(List.of(), soltas, "o lugar delas é ferramentas/idiomas/motor.json, rinha.json ou captura.json");
 	}
 
 	@Test
