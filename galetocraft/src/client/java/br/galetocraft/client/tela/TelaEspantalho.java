@@ -50,7 +50,7 @@ public class TelaEspantalho extends TelaBase {
 	private static final double LONGE = 8;
 
 	/** A dos bilhetes; {@link #rolagem} é a de quem pode lutar. */
-	private final Rolagem papeis = new Rolagem("_papeis");
+	private final Rolagem papeis = new Rolagem("papeis");
 	private Espantalhos.Abrir dele;
 	private boolean lendo;
 	/** Os escolhidos, na ordem de entrar (null = os que já estão lá, sem mexer). */
