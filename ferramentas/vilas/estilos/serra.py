@@ -384,6 +384,7 @@ def casa_do_arco(c):
     fogao_a_lenha(p, 10, F + 1, 11, "west", -1)
     p.por(6, F + 1, 12, "water_cauldron[level=3]").por(7, F + 1, 12, "crafting_table")
     prateleira(p, e, 8, F + 3, 4, "south", "bread", "bowl", "honey_bottle")
+    pano_de_parede(p, 6, F + 3, 8, "north", b.pano)
     luz(p, 8, S, 6)
     cama(p, 2, S + 1, 7, "south", a.pano), cama(p, 3, S + 1, 7, "south", "white")
     bau(p, 2, S + 1, 4, "south")
@@ -502,6 +503,7 @@ def sobrado(c):
     for z in (7, 8):                                                             # sofá e mesinha
         assento(p, 2, F + 1, z, "east", e.madeira)
     mesa(p, e, 5, F + 1, 7, c.flores[1])
+    pano_de_parede(p, 2, F + 3, 8, "east", c.pano), pano_de_parede(p, 14, F + 3, 8, "west", "white", cores[1].pano)
     # o piano da sala
     piano(p, 3, F + 1, 11, "north")
     comer(p, 13, F + 1, 8, c.flores[0])
@@ -637,7 +639,7 @@ def casa_do_oleiro(c):
     tapete(p, 7, 6, 9, 8, P + 1, a.pano, "white")
     bau(p, 6, P + 1, 11, "north"), filtro(p, 10, P + 1, 5)
     p.por(7, P + 1, 11, "bookshelf").por(7, P + 2, 11, "candle[candles=3,lit=true]")
-    prateleira(p, e, 6, P + 3, 10, "east", "brick", "flower_pot", "clay_ball")
+    prateleira(p, e, 6, P + 3, 10, "east", "brick", "flower_pot", "clay_ball"), prateleira(p, e, 6, P + 3, 6, "east", "decorated_pot", "flower_pot", "decorated_pot")
     viga(p, e, 6, 10, P + 5, 6, 8), viga(p, e, 6, 10, P + 5, 10, 8)
     p.marcar("ponto", 10, C + 1, 1).marcar("ponto", 9, C + 1, 14).marcar("quintal", 5, C + 1, 14).marcar("porta", 3, C + 2, 12, "south")
     return p.fechar()
@@ -917,6 +919,7 @@ def sobradinhos(c):
         fogao_a_lenha(p, fogo, F + 1, 9, "west" if i == 0 else "east", -1)
         chamine(p, e, fogo, 11, F + 1, T + 3, "tuff_bricks")
         p.por(fogo, F + 1, 10, "crafting_table").por(fogo, F + 2, 10, "potted_fern")
+        prateleira(p, e, fogo, F + 3, 6, "west" if i == 0 else "east", *(("book", "bread", "writable_book"), ("music_disc_chirp", None, "music_disc_mellohi"), ("fern", "flower_pot", "azalea"))[i])
         tapete(p, xm - 1, 6, xm + 1, 8, F + 1, k.pano, "white")
         mesa(p, e, xm, F + 1, 7, k.flores[1])
         assento(p, xm, F + 1, 8, "north", e.madeira), assento(p, xm, F + 1, 6, "south", e.madeira)
