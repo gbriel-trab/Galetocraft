@@ -24,6 +24,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.client.Options;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
@@ -43,6 +44,7 @@ public final class EstreiaCena implements CenaNoJogo {
 		dispensada();
 		perdida();
 		noMeio();
+		ocupado();
 		semLugar();
 		quemJaJogava();
 	}
@@ -366,6 +368,23 @@ public final class EstreiaCena implements CenaNoJogo {
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
 		palco.conferir(pendente(), "morrer não gasta a estreia");
 		palco.conferir(convite(900), "e o convite volta depois de renascer");
+		clicarNoConvite(1);
+	}
+
+	/** Quem escolheu e não parou quieto não perde a estreia: o convite espera a hora dele, e volta se os três o perderem de vista antes. */
+	private void ocupado() {
+		palco.limpar();
+		palco.comando("tp @p 0.5 -60 0.5 0 -90");
+		escolher("cocorvolt");
+		palco.contexto.getInput().holdKey((Options o) -> o.keyAttack); // de botão apertado, socando o ar
+		palco.conferir(palco.esperarAte(400, () -> tres().size() == 3), "ocupado: os três chegam");
+		palco.esperar(230);
+		palco.conferirIgual("nenhuma", palco.tela(), "e o convite espera a hora dele");
+		final List<UUID> deAntes = tres();
+		palco.comando("tp @p 60.5 -60 0.5 0 -90");
+		palco.conferir(palco.esperarAte(400, () -> tres().size() == 3 && !tres().equals(deAntes)), "ele foi longe demais: os três o acham de novo");
+		palco.contexto.getInput().releaseKey((Options o) -> o.keyAttack);
+		palco.conferir(convite(500), "ele para, e só então o convite se abre");
 		clicarNoConvite(1);
 	}
 
