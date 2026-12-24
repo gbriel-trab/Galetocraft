@@ -313,6 +313,8 @@ public final class SaudadeCena implements CenaNoJogo {
 			final CompoundTag salvo = saida.buildResult();
 			final ServerPlayer novo = new ServerPlayer(p.level().getServer(), p.level(), p.getGameProfile(), net.minecraft.server.level.ClientInformation.createDefault());
 			novo.load(TagValueInput.create(ProblemReporter.DISCARDING, p.registryAccess(), salvo));
+			// quem nasce com o nome dele fica com os progressos dele: devolve, senão a próxima receita liberada derruba o servidor
+			p.level().getServer().getPlayerList().getPlayerAdvancements(p);
 			palco.conferirIgual(era, AcessoSaudade.texto(novo), "a última vez que ele esteve em casa é salva com ele");
 			AcessoSaudade.longe(p, 0, 0);
 		});
