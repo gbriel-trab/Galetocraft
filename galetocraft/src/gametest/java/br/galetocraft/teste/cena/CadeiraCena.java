@@ -33,7 +33,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** Cadeira na calçada (ideia 22): o prêmio, sentar, a visita ao pôr do sol, os motes, a revanche e a despedida. */
 public final class CadeiraCena implements CenaNoJogo {
-	private static final BlockPos CADEIRA = new BlockPos(0, -60, -6);
+	static final BlockPos CADEIRA = new BlockPos(0, -60, -6);
 
 	@Override
 	public void rodar(Palco palco) {
@@ -68,7 +68,7 @@ public final class CadeiraCena implements CenaNoJogo {
 	// ---------------------------------------------------------------- ajudas
 
 	/** O Mestre que veio pela cadeira neste lugar, visto pelo servidor. */
-	private static MestreEntity mestre(ServerPlayer p, BlockPos onde) {
+	static MestreEntity mestre(ServerPlayer p, BlockPos onde) {
 		return p.level().getEntitiesOfClass(MestreEntity.class, p.getBoundingBox().inflate(200)).stream().filter(m -> onde.equals(m.cadeira())).findFirst().orElse(null);
 	}
 
@@ -97,7 +97,7 @@ public final class CadeiraCena implements CenaNoJogo {
 	}
 
 	/** Uma casinha atrás da cadeira, como a de verdade: parede, porta e telhado. */
-	private static void casa(Palco palco) {
+	static void casa(Palco palco) {
 		palco.comando("fill -4 -60 -12 4 -56 -8 minecraft:birch_planks hollow");
 		palco.comando("fill -5 -56 -13 5 -56 -7 minecraft:brick_slab");
 		palco.comando("fill -5 -61 -7 5 -61 -4 minecraft:smooth_stone");
@@ -108,7 +108,7 @@ public final class CadeiraCena implements CenaNoJogo {
 		palco.comando("setblock 3 -58 -7 minecraft:wall_torch[facing=south]");
 	}
 
-	private static void por(Palco palco, String slug, BlockPos onde, Direction frente) {
+	static void por(Palco palco, String slug, BlockPos onde, Direction frente) {
 		palco.fazerNoServidor(p -> {
 			final CadeiraBlock b = CadeiraBlock.cadeiras().get(slug);
 			p.level().setBlockAndUpdate(onde, b.defaultBlockState().setValue(CadeiraBlock.FACING, frente));
@@ -117,7 +117,7 @@ public final class CadeiraCena implements CenaNoJogo {
 	}
 
 	/** Clica no Mestre sentado, pelo servidor. */
-	private static boolean conversar(Palco palco) {
+	static boolean conversar(Palco palco) {
 		// logo depois de uma viagem o Mestre demora um pouco a aparecer na tela, e sem ninguém à vista a conversa se fecha
 		final int ele = palco.noServidor(p -> mestre(p, CADEIRA).getId());
 		palco.esperarAte(200, () -> palco.noCliente(mc -> mc.level.getEntity(ele) != null));
@@ -125,7 +125,7 @@ public final class CadeiraCena implements CenaNoJogo {
 		return palco.esperarAte(40, () -> "TelaCadeira".equals(palco.tela()));
 	}
 
-	private static void mouse(Palco palco, int alvo, boolean clica) {
+	static void mouse(Palco palco, int alvo, boolean clica) {
 		final double e = palco.noCliente(mc -> (double) mc.getWindow().getGuiScale());
 		final double[] p = palco.noCliente(mc -> ((TelaCadeira) mc.screen).testeOnde(alvo));
 		palco.contexto.getInput().setCursorPos(p[0] * e, p[1] * e);

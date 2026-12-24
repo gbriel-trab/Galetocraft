@@ -1,7 +1,7 @@
 {
   "compadres.titulo": ["Compadres de espiga", "Compadres of the Cob"],
   "compadres.fita": ["Compadre", "Compadre"],
-  "compadres.fita.dica": ["Dividir uma espiga com outro do Bando: cada um ensina um golpe ao outro.", "Share an ear of corn with another of the Flock: each one teaches the other a move."],
+  "compadres.fita.dica": ["Dividir uma espiga com outro do Bando: cada um ensina um golpe ao outro. O milho é por conta da casa.", "Share an ear of corn with another of the Flock: each one teaches the other a move. The corn is on the house."],
   "compadres.fita.fora": ["Só quem está no Bando divide a espiga.", "Only galetos in the Flock can share the corn."],
   "compadres.ensina": ["%s ensina", "%s teaches"],
   "compadres.com_quem": ["Com quem vai dividir?", "Who will it share with?"],
