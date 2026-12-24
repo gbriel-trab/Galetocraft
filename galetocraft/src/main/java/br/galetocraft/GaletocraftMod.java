@@ -55,9 +55,11 @@ public class GaletocraftMod implements ModInitializer {
 
 		// Pena de Captura, equipe do treinador e /galetos
 		EventosTreinador.registrar();
+		br.galetocraft.captura.CoisasDoMato.registrar();
 
 		// Rinha: arremessar o galeto (tecla R) num selvagem abre o combate por turnos
 		GerenciadorRinhas.registrar();
+		br.galetocraft.itens.Itens.registrar();
 		// Mestres Elementais: surgem pelo habitat e ensinam golpes em treino
 		Mestres.registrar();
 		// só galetos: nenhum bicho do próprio Minecraft
@@ -104,6 +106,11 @@ public class GaletocraftMod implements ModInitializer {
 		br.galetocraft.lacos.Mato.registrar();
 		br.galetocraft.lacos.Redutos.registrar();
 		br.galetocraft.lacos.Troca.registrar();
+
+		// ---- gente: comércio, vilas e os lugares do mapa ----
+		br.galetocraft.comercio.Comercio.registrar();
+		br.galetocraft.vila.Vilas.registrar();
+		br.galetocraft.mapa.Lugares.registrar();
 
 		// depois de todos os blocos: a aba do modo criativo
 		ModBlocos.registrar();

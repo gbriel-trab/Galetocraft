@@ -59,7 +59,7 @@ public final class ModBlocos {
 	public static void registrar() {
 		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, GaletocraftMod.id("galetocraft"), FabricItemGroup.builder()
 				.title(Textos.t("aba")).icon(() -> new ItemStack(ModItens.PENA_CAPTURA)).displayItems((parametros, saida) -> {
-					saida.accept(ModItens.PENA_CAPTURA);
+					ModItens.todos().forEach(saida::accept);
 					TODOS.forEach(saida::accept);
 					ModItens.OVOS_GALOS.forEach(saida::accept);
 				}).build());
