@@ -275,6 +275,8 @@ public final class PoleiroCena implements CenaNoJogo {
 		palco.comando("fill -8 -60 13 -3 -57 18 oak_planks hollow");
 		palco.comando("setblock -5 -60 13 oak_door[half=lower,facing=south,open=true]");
 		palco.comando("setblock -5 -59 13 oak_door[half=upper,facing=south,open=true]");
+		// quem passeava bem ali não fica preso na casa que acabou de nascer
+		palco.fazerNoServidor(p -> corpos(p).stream().filter(g -> g.getX() > -9 && g.getX() < -2 && g.getZ() > 12 && g.getZ() < 19).forEach(g -> g.snapTo(3.5, -60, 5.5, 0, 0)));
 		deFrente(8, 3);
 		palco.esperarAte(60, () -> quantos() == 10);
 		palco.conferirIgual(10, quantos(), "os dez no terreiro");
