@@ -430,6 +430,16 @@ public final class MapaCena implements CenaNoJogo {
 		palco.esperar(5);
 		palco.conferirIgual(cabem, notas().size(), "com o mapa cheio, B só avisa");
 		palco.foto("8_cheio");
+		tecla(Mapa.TECLA_MAPA);
+		palco.esperar(12);
+		Ponteiro.clicar(palco, naTela(-40, -30));
+		palco.esperar(2);
+		palco.conferir(palco.noCliente(mc -> ((TelaMapa) mc.screen).testeToque("cartao.marcar") == null), "e no mapa grande o cartão do chão não oferece marcar");
+		palco.foto("8_cheio_no_mapa");
+		palco.contexto.getInput().pressKey(InputConstants.KEY_ESCAPE);
+		palco.conferirIgual("TelaMapa", palco.tela(), "Esc fecha primeiro o cartão");
+		tecla(Mapa.TECLA_MAPA);
+		palco.conferirIgual("nenhuma", palco.tela(), "e M fecha o mapa");
 		palco.fazerNoServidor(p -> List.copyOf(Notas.de(p)).stream().skip(1).forEach(n -> Notas.atender(p, new Notas.Mexer(n, false))));
 		palco.esperar(3);
 

@@ -195,6 +195,7 @@ public final class MatoCena implements CenaNoJogo {
 		Ponteiro.segurar(palco, 45, botao());
 		palco.esperar(10);
 		palco.conferir(palco.noServidor(p -> Redutos.de(p).redutos().size() == 1 && Redutos.de(p).redutos().get(0).especie().equals("taturico")), "o terceiro igual faz o reduto");
+		palco.conferir(MapaCena.noMapa(palco, "reduto"), "que aparece no mapa");
 		palco.esperar(20);
 		palco.foto("virou_reduto");
 		palco.esperarAte(700, () -> palco.noServidor(p -> indo(p) == null));

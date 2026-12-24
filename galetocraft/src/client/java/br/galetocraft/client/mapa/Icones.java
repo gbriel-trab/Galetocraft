@@ -3,6 +3,8 @@ package br.galetocraft.client.mapa;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.ToIntFunction;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.client.mapa.Figuras.Marca;
@@ -24,7 +26,6 @@ import org.jspecify.annotations.Nullable;
  * tem de estar no meio do mapa, com 1 unidade = 1 pixel da tela.
  */
 public final class Icones {
-	private static final Identifier ACIMA = GaletocraftMod.id("mapa/acima"), ABAIXO = GaletocraftMod.id("mapa/abaixo");
 	/** De quanto em quanto o anel do Apito cresce e some, em tiques, e até que tamanho. */
 	private static final int PULSO = 24;
 	private static final float CRESCE = 0.9f;
@@ -39,21 +40,19 @@ public final class Icones {
 
 	private Icones() {}
 
-	/** Desenha os lugares que o filtro deixa ver, com um anel em volta do que a pessoa segue. O último da lista fica por cima. */
+	/** Desenha os lugares que o filtro deixa ver. O último da lista fica por cima, e o que a pessoa segue, por cima de todos e com um anel. */
 	public static List<Alvo> lugares(GuiGraphics g, List<Marco> marcos, Vista vista, int escala, ToIntFunction<Ponto> opacidade) {
-		final Marco rumo = Rumo.lugar();
-		if (rumo != null && marcos.stream().anyMatch(Rumo::ehEste)) {
-			final Ponto p = vista.ponto(rumo.meio());
-			final Figuras anel = new Figuras(g, ANEL * escala);
-			anel.marca(Marca.ESCOLHIDO, p.x(), p.y(), 1, 0, ARGB.white(opacidade.applyAsInt(p)));
-			anel.desenhar(g);
-		}
 		final List<Alvo> onde = new ArrayList<>();
-		for (Marco m : marcos) {
+		for (Marco m : Stream.concat(marcos.stream().filter(a -> !Rumo.ehEste(a)), marcos.stream().filter(Rumo::ehEste)).toList()) {
 			final Ponto p = vista.ponto(m.meio());
 			final int forca = opacidade.applyAsInt(p);
 			if (forca <= 0)
 				continue;
+			if (Rumo.ehEste(m)) {
+				final Figuras anel = new Figuras(g, ANEL * escala);
+				anel.marca(Marca.ESCOLHIDO, p.x(), p.y(), 1, 0, ARGB.white(forca));
+				anel.desenhar(g);
+			}
 			desenho(g, m.desenho(), p.x(), p.y(), escala, forca);
 			onde.add(new Alvo(p, null, m));
 		}
@@ -68,50 +67,33 @@ public final class Icones {
 	public static List<Alvo> galetos(GuiGraphics g, List<Grupo> grupos, Vista vista, int diametro, int escala, float parte, ToIntFunction<Ponto> opacidade) {
 		final Minecraft mc = Minecraft.getInstance();
 		final Figuras figuras = new Figuras(g, diametro * escala);
-		final double meuAndar = mc.player.getY(), andar = DadosMapa.get().andar();
-		final List<Alvo> onde = new ArrayList<>();
 		// do menos para o mais importante: o último fica por cima
-		for (Grupo grupo : grupos.reversed()) {
-			final Visto v = grupo.quem();
-			final Ponto p = vista.ponto(v.onde(parte));
-			final int forca = opacidade.applyAsInt(p) * v.opacidade(parte) / 255;
-			if (forca <= 0)
-				continue;
-			galeto(figuras, v, p, parte, forca);
-			onde.add(new Alvo(p, grupo, null));
-		}
-		figuras.desenhar(g);
-		final int longe = diametro / 2 * escala;
+		final List<Alvo> onde = grupos.reversed().stream().map(a -> new Alvo(vista.ponto(a.quem().onde(parte)), a, null))
+				.filter(a -> opacidade.applyAsInt(a.onde()) * a.grupo().quem().opacidade(parte) >= 255).toList();
 		for (Alvo a : onde) {
 			final Visto v = a.grupo().quem();
-			final int forca = opacidade.applyAsInt(a.onde()) * v.opacidade(parte) / 255;
-			final double sobe = v.quem.getY() - meuAndar;
-			int ocupado = -1;
-			if (Math.abs(sobe) >= andar) {
-				ocupado = canto(a.onde(), longe, escala, 0, -1, opacidade);
-				noCanto(g, sobe > 0 ? ACIMA : ABAIXO, a.onde(), longe, escala, ocupado, forca);
-			}
-			if (a.grupo().quantos() > 1)
-				noCanto(g, GaletocraftMod.id("mapa/grupo_" + Math.min(10, a.grupo().quantos())), a.onde(), longe, escala, canto(a.onde(), longe, escala, 2, ocupado, opacidade), forca);
+			final Ponto p = a.onde();
+			final int forca = opacidade.applyAsInt(p) * v.opacidade(parte) / 255, quantos = a.grupo().quantos();
+			galeto(figuras, v, p, parte, forca);
+			final double sobe = v.quem.getY() - mc.player.getY();
+			Ponto seta = null, placa;
+			if (Math.abs(sobe) >= DadosMapa.get().andar() && (seta = canto(a, onde, diametro, escala, 0, null, opacidade)) != null)
+				figuras.sinal(sobe > 0 ? Figuras.ACIMA : Figuras.ABAIXO, seta.x(), seta.y(), ARGB.white(forca));
+			if (quantos > 1 && (placa = canto(a, onde, diametro, escala, 2, seta, opacidade)) != null)
+				figuras.sinal(Math.min(Figuras.MUITOS, quantos), placa.x(), placa.y(), ARGB.white(forca));
 		}
+		figuras.desenhar(g);
 		return onde;
 	}
 
-	/** O primeiro canto livre, a partir deste, que não passa da beira do mapa. */
-	private static int canto(Ponto p, int longe, int escala, int de, int ocupado, ToIntFunction<Ponto> opacidade) {
-		for (int i = de; i < de + CANTOS.length; i++)
-			if (i % CANTOS.length != ocupado && opacidade.applyAsInt(noCanto(p, longe, escala, i % CANTOS.length)) == 255)
-				return i % CANTOS.length;
-		return de;
-	}
-
-	private static Ponto noCanto(Ponto p, int longe, int escala, int canto) {
-		return new Ponto(p.x() + CANTOS[canto][0] * longe, p.y() + CANTOS[canto][1] * (longe - escala));
-	}
-
-	private static void noCanto(GuiGraphics g, Identifier qual, Ponto p, int longe, int escala, int canto, int forca) {
-		final Ponto onde = noCanto(p, longe, escala, canto);
-		desenho(g, qual, onde.x(), onde.y(), escala, forca);
+	/** O primeiro canto do medalhão, a partir deste, que cabe no mapa e que nenhum outro galeto cobre; se todos cobrem, o que cabe. */
+	private static @Nullable Ponto canto(Alvo a, List<Alvo> todos, int diametro, int escala, int de, @Nullable Ponto ocupado, ToIntFunction<Ponto> opacidade) {
+		final int raio = diametro / 2 * escala;
+		final List<Ponto> cabem = IntStream.range(de, de + CANTOS.length).mapToObj(i -> CANTOS[i % CANTOS.length])
+				.map(c -> new Ponto(a.onde().x() + c[0] * raio, a.onde().y() + c[1] * (raio - escala)))
+				.filter(c -> !c.equals(ocupado) && opacidade.applyAsInt(c) == 255).toList();
+		return cabem.stream().filter(c -> todos.stream().allMatch(b -> b == a || Math.hypot(b.onde().x() - c.x(), b.onde().y() - c.y()) > raio * 1.8)).findFirst()
+				.orElse(cabem.isEmpty() ? null : cabem.getFirst());
 	}
 
 	/** Um galeto com os anéis dele: o do Apito pulsa. */
