@@ -353,7 +353,7 @@ public final class Comercio {
 		if (!banca(v).conserta() || vaga < 0 || vaga >= p.getInventory().getContainerSize())
 			return;
 		final ItemStack gasta = p.getInventory().getItem(vaga);
-		final int custo = custoDoConserto(gasta);
+		final int custo = DadosComercio.get().conserto(gasta);
 		if (custo == 0 || custo != preco) {
 			mudou(p, v);
 			return;
@@ -364,11 +364,6 @@ public final class Comercio {
 		}
 		gasta.setDamageValue(0);
 		negocio(p, v, new Momento(Fato.CONSERTOU, "", -custo));
-	}
-
-	/** Quanto a Ferraria cobra: por quarto de desgaste, começado ou inteiro. 0 = não há o que consertar. */
-	public static int custoDoConserto(ItemStack pilha) {
-		return pilha.isDamaged() ? Math.ceilDiv(pilha.getDamageValue() * 4, pilha.getMaxDamage()) * DadosComercio.get().consertoPorQuarto() : 0;
 	}
 
 	private static void servir(ServerPlayer p, Visita v, String id, int graos) {

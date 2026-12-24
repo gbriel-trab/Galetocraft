@@ -140,6 +140,11 @@ public record DadosComercio(int boasVindas, int punhado, int compraPorDia, int h
 		return e == null ? 0 : e.getValue();
 	}
 
+	/** Quanto a Ferraria cobra por esta ferramenta: por quarto de desgaste, começado ou inteiro. 0 = não há o que consertar. */
+	public int conserto(ItemStack pilha) {
+		return pilha.isDamaged() ? Math.ceilDiv(pilha.getDamageValue() * 4, pilha.getMaxDamage()) * consertoPorQuarto : 0;
+	}
+
 	private static DadosComercio ler() {
 		try (InputStream in = DadosComercio.class.getResourceAsStream("/galetocraft_dados/comercio.json")) {
 			return ler(JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject());
