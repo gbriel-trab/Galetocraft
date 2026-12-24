@@ -14,9 +14,12 @@ import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -53,20 +56,12 @@ public final class PassagemNoMundoCena implements CenaNoJogo {
 	}
 
 	private void visitar(Lugar l) {
-		final BlockPos bioma = palco.noServidor(p -> {
-			final Pair<BlockPos, Holder<Biome>> dele = ((ServerLevel) p.level()).findClosestBiome3d(b -> b.is(l.bioma()), BlockPos.ZERO.atY(80), 6400, 32, 64);
-			return dele == null ? null : dele.getFirst();
-		});
-		palco.conferir(bioma != null, "há " + l.nome() + " neste mundo");
-		if (bioma == null)
-			return;
-		Relogio.comandos(palco, "gamemode spectator @p", "weather clear", "time set " + l.hora(), "tp @p " + bioma.getX() + ".5 130 " + bioma.getZ() + ".5 0 40");
-		palco.acordar(48);
-		final BlockPos aqui = palco.noServidor(p -> chaoPerto((ServerLevel) p.level(), bioma, l.agua()));
-		palco.conferir(aqui != null, l.nome() + ": há onde ficar de pé perto de " + bioma.toShortString());
+		final BlockPos aqui = achar(l);
+		palco.conferir(aqui != null, l.nome() + ": há onde ficar de pé neste mundo");
 		if (aqui == null)
 			return;
-		Relogio.comandos(palco, "tp @p " + aqui.getX() + ".5 " + aqui.getY() + " " + aqui.getZ() + ".5 0 0", "gamemode survival @p");
+		Relogio.comandos(palco, "tp @p " + aqui.getX() + ".5 " + aqui.getY() + " " + aqui.getZ() + ".5 0 0");
+		palco.fazerNoServidor(p -> p.setGameMode(GameType.SURVIVAL));
 		palco.acordar(48);
 		palco.esperar(50);
 		for (Oficio quem : l.agua() ? List.of(Oficio.REGATAO, Oficio.MASCATE) : List.of(Oficio.MASCATE)) {
@@ -76,6 +71,26 @@ public final class PassagemNoMundoCena implements CenaNoJogo {
 			receber(l, quem);
 			palco.semNinguem();
 		}
+	}
+
+	/** Procura em volta de alguns pontos até um deles servir: há rio seco e praia de pedra. */
+	private BlockPos achar(Lugar l) {
+		palco.fazerNoServidor(p -> p.setGameMode(GameType.SPECTATOR));
+		for (int[] de : new int[][] { { 0, 0 }, { 900, 300 }, { -900, 700 }, { 300, -1400 } }) {
+			final BlockPos bioma = palco.noServidor(p -> {
+				final Pair<BlockPos, Holder<Biome>> dele = ((ServerLevel) p.level()).findClosestBiome3d(b -> b.is(l.bioma()), new BlockPos(de[0], 63, de[1]), 6400, 32, 64);
+				return dele == null ? null : dele.getFirst();
+			});
+			if (bioma == null)
+				continue;
+			Relogio.comandos(palco, "weather clear", "time set " + l.hora(), "tp @p " + bioma.getX() + ".5 130 " + bioma.getZ() + ".5 0 40");
+			palco.acordar(48);
+			final BlockPos aqui = palco.noServidor(p -> chaoPerto((ServerLevel) p.level(), bioma, l.agua()));
+			palco.log(l.nome() + " em " + bioma.toShortString() + (aqui == null ? ": não serve" : ": em pé em " + aqui.toShortString()));
+			if (aqui != null)
+				return aqui;
+		}
+		return null;
 	}
 
 	private void receber(Lugar l, Oficio quem) {
@@ -93,7 +108,7 @@ public final class PassagemNoMundoCena implements CenaNoJogo {
 			});
 			pior = Math.max(pior, ms[0]);
 			soma += ms[0];
-			palco.comando("tp @p ~ ~ ~ ~47 0"); // quem está por ali olha em volta
+			palco.comando("execute as @p at @s run tp @s ~ ~ ~ ~47 0"); // quem está por ali olha em volta
 			palco.esperar(1);
 		}
 		palco.log(String.format(Locale.ROOT, "%s, %s: %s na tentativa %d; a mais demorada levou %.1f ms, em média %.1f", l.nome(), quem.id(), ele == null ? "não veio" : "veio", i, pior, soma / i));
@@ -167,11 +182,12 @@ public final class PassagemNoMundoCena implements CenaNoJogo {
 		palco.fazerNoCliente(mc -> mc.options.hideGui = true);
 		// do lado em que não há nada na frente
 		final double lado = palco.noServidor(p -> {
-			final Vec3 meio = ele.getEyePosition();
-			for (int s : new int[] { 1, -1 })
-				if (Estrada.chao((ServerLevel) p.level(), BlockPos.containing(meio.add(Vec3.directionFromRotation(0, ele.getYRot() + (float) graus * s).scale(longe))).getX(),
-						BlockPos.containing(meio.add(Vec3.directionFromRotation(0, ele.getYRot() + (float) graus * s).scale(longe))).getZ()).getY() < meio.y + alto)
-					return graus * s;
+			for (double g : new double[] { graus, -graus, graus + 25, -graus - 25, graus - 25, 25 - graus, graus + 60, -graus - 60 }) {
+				final Vec3 meio = ele.position().add(0, ele.isPassenger() ? 0.1 : 1, 0), olho = meio.add(Vec3.directionFromRotation(0, ele.getYRot() + (float) g).scale(longe)).add(0, alto, 0);
+				if (p.level().clip(new ClipContext(olho, meio, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, p)).getType() == HitResult.Type.MISS
+						&& p.level().getBlockState(BlockPos.containing(olho)).isAir())
+					return g;
+			}
 			return graus;
 		});
 		PassagemCena.fotografar(palco, ele, nome, longe, lado, alto);

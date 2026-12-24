@@ -244,8 +244,8 @@ public final class PassagemCena implements CenaNoJogo {
 		palco.foto("regatao_4_vendendo");
 		interfaceLigada(false);
 		campoDeVisao(50);
-		palco.comando("tp @p ~2.5 -57.2 ~-2.2");
 		palco.fazerNoServidor(p -> p.setNoGravity(true));
+		palco.comando("execute as @p at @s run tp @s ~2.5 ~2.4 ~-1.8");
 		olhar();
 		palco.foto("regatao_5_de_cima");
 		palco.fazerNoServidor(p -> p.setNoGravity(false));
