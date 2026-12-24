@@ -51,6 +51,11 @@ final class Areas {
 		return nome.equals(escolhida);
 	}
 
+	/** A pessoa está escolhendo pelo teclado (e não pelo mouse)? */
+	boolean peloTeclado() {
+		return escolhida != null;
+	}
+
 	private @Nullable Area achar(@Nullable String nome) {
 		return areas.stream().filter(a -> a.nome.equals(nome)).findFirst().orElse(null);
 	}

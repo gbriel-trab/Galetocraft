@@ -1,4 +1,8 @@
 {
+  "key.galetocraft.mapa": ["Mapa", "Map"],
+  "key.galetocraft.mapinha": ["Mapinha: distância (segure: esconder)", "Minimap: distance (hold: hide)"],
+  "key.galetocraft.marcar": ["Marcar este lugar no mapa", "Mark this place on the map"],
+
   "mapa.titulo": ["Mapa", "Map"],
   "mapa.lugar.mestre": ["Acampamento: %s", "Camp: %s"],
   "mapa.lugar.mestre.quem": ["Acampamento de Mestre", "A Master's camp"],
@@ -8,5 +12,75 @@
   "mapa.lugar.rival.quem": ["O seu rival espera aqui", "Your rival is waiting here"],
   "mapa.lugar.reduto": ["Reduto de %s", "%s home ground"],
   "mapa.lugar.poleiro": ["Seu poleiro", "Your perch"],
-  "mapa.lugar.queda": ["Onde você caiu", "Where you fell"]
+  "mapa.lugar.queda": ["Onde você caiu", "Where you fell"],
+
+  "mapa.blocos": ["%s blocos", "%s blocks"],
+  "mapa.longe": ["a %s blocos", "%s blocks away"],
+  "mapa.acima": ["%s blocos acima de você", "%s blocks above you"],
+  "mapa.abaixo": ["%s blocos abaixo de você", "%s blocks below you"],
+  "mapa.rival": ["O galeto do seu rival", "Your rival's galeto"],
+  "mapa.rival.vencido": ["O rival que você já venceu", "The rival you already beat"],
+  "mapa.novo": ["Você nunca encontrou este", "You have never met this one"],
+  "mapa.aqui": ["Um ponto do mapa", "A spot on the map"],
+
+  "mapa.perto": ["Por perto", "Nearby"],
+  "mapa.perto.varios": ["%s por perto, o primeiro a %s blocos", "%s nearby, the closest %s blocks away"],
+  "mapa.perto.ninguem": ["nenhum galeto agora", "no galetos right now"],
+  "mapa.perto.filtro": ["os galetos estão escondidos", "galetos are hidden"],
+  "mapa.perto.regra": ["este mundo não mostra os galetos", "this world does not show galetos"],
+
+  "mapa.filtro.galetos": ["Galetos e o rival", "Galetos and your rival"],
+  "mapa.filtro.gente": ["Mestres e gente de passagem", "Masters and people passing by"],
+  "mapa.filtro.vilas": ["Vilas e comerciantes", "Villages and traders"],
+  "mapa.filtro.casa": ["Seus poleiros e redutos", "Your perches and home grounds"],
+  "mapa.filtro.marcas": ["Suas marcas e onde você caiu", "Your marks and where you fell"],
+  "mapa.filtro.aparece": ["Aparece no mapa", "Shown on the map"],
+  "mapa.filtro.escondido": ["Escondido", "Hidden"],
+
+  "mapa.botao.mais": ["Ver mais de perto (roda do mouse)", "Zoom in (mouse wheel)"],
+  "mapa.botao.menos": ["Ver mais de longe (roda do mouse)", "Zoom out (mouse wheel)"],
+  "mapa.botao.centro": ["Voltar para onde você está (espaço)", "Back to where you are (space)"],
+  "mapa.botao.opcoes": ["Opções do mapinha", "Minimap options"],
+
+  "mapa.caminho": ["Mostrar o caminho", "Show the way"],
+  "mapa.seguir": ["Seguir", "Follow"],
+  "mapa.parar": ["Parar de seguir", "Stop following"],
+  "mapa.mudar": ["Mudar a marca", "Change the mark"],
+  "mapa.marcar": ["Marcar este lugar", "Mark this place"],
+
+  "mapa.rumo.chegou": ["Você chegou: %s", "You made it: %s"],
+  "mapa.rumo.chegou.galeto": ["Você chegou! Ele está aqui perto.", "You made it! It is right here."],
+  "mapa.rumo.sumiu": ["O que você seguia não está mais lá", "What you were following is gone"],
+
+  "mapa.apareceu": ["O mapinha voltou", "The minimap is back"],
+  "mapa.escondeu": ["Mapinha escondido. Aperte %s para ele voltar.", "Minimap hidden. Press %s to bring it back."],
+
+  "mapa.nota": ["Minha marca", "My mark"],
+  "mapa.nota.nova": ["Marca nova", "New mark"],
+  "mapa.nota.mudar": ["Mudar a marca", "Change the mark"],
+  "mapa.nota.nome": ["Nome do lugar", "Name of the place"],
+  "mapa.nota.guardar": ["Guardar", "Save"],
+  "mapa.nota.apagar": ["Apagar", "Delete"],
+  "mapa.nota.voltar": ["Voltar", "Back"],
+  "mapa.nota.marcou": ["Lugar marcado: %s. Aperte %s de novo para mudar.", "Place marked: %s. Press %s again to change it."],
+  "mapa.nota.cheio": ["O mapa já tem %s marcas. Apague uma para pôr outra.", "The map already has %s marks. Delete one to add another."],
+
+  "opcoes.titulo": ["Opções do terreiro", "Yard options"],
+  "opcoes.sons": ["Sons", "Sounds"],
+  "opcoes.mapa": ["Mapa", "Map"],
+
+  "mapa.op.mapinha": ["Mapinha", "Minimap"],
+  "mapa.op.canto": ["Canto da tela", "Screen corner"],
+  "mapa.op.canto.cima_esquerda": ["Em cima, à esquerda", "Top left"],
+  "mapa.op.canto.cima_direita": ["Em cima, à direita", "Top right"],
+  "mapa.op.canto.baixo_direita": ["Embaixo, à direita", "Bottom right"],
+  "mapa.op.tamanho": ["Tamanho", "Size"],
+  "mapa.op.pequeno": ["Pequeno", "Small"],
+  "mapa.op.medio": ["Médio", "Medium"],
+  "mapa.op.grande": ["Grande", "Large"],
+  "mapa.op.girar": ["Em cima fica", "Up is"],
+  "mapa.op.norte": ["O norte", "North"],
+  "mapa.op.comigo": ["Minha frente", "Where I look"],
+  "mapa.op.coordenadas": ["Coordenadas", "Coordinates"],
+  "mapa.op.mostra": ["O que aparece", "What it shows"]
 }

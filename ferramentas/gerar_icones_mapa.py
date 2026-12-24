@@ -465,6 +465,14 @@ NUMEROS = {"0": ("###", "#.#", "#.#", "#.#", "###"), "2": ("##.", "..#", ".#.", 
            "x": ("...", "#.#", ".#.", "#.#", "..."), "+": ("...", ".#.", "###", ".#.", "...")}
 
 
+BOTOES = {
+    "centro": ["....k....", "....k....", "..kkkkk..", "..k...k..", "kkk.r.kkk", "..k...k..", "..kkkkk..", "....k....", "....k...."],
+    "opcoes": ["...kkk...", ".k.kOk.k.", "..kOoOk..", "kkOokoOkk", "kOokkkoOk", "kkOokoOkk", "..kOoOk..", ".k.kOk.k.", "...kkk..."],
+    "mais": [".......", "...k...", "...k...", ".kkkkk.", "...k...", "...k...", "......."],
+    "menos": [".......", ".......", ".......", ".kkkkk.", ".......", ".......", "......."],
+}
+
+
 def rgba(hexa):
     return tuple(bytes.fromhex(hexa)) + (255,)
 
@@ -520,6 +528,67 @@ def peneira(lado):
     return Image.fromarray(im, "RGBA")
 
 
+def papel(lado=128):
+    """O pergaminho dos lugares nunca vistos. As bordas se encontram: ele se repete sem emenda."""
+    sorte = np.random.default_rng(7)
+    ang = 2 * np.pi * np.arange(lado) / lado
+    manchas = np.zeros((lado, lado))
+    for kx in range(-4, 5):                                          # ondas inteiras: o fim de um lado é o começo do outro
+        for ky in range(-4, 5):
+            peso = sorte.normal() / (1 + math.hypot(kx, ky)) if kx or ky else 0
+            manchas += peso * np.cos(kx * ang[None, :] + ky * ang[:, None] + sorte.uniform(0, 2 * np.pi))
+    luz = .035 * np.clip(manchas / manchas.std(), -1.6, 1.6)
+    luz = np.round(luz / .018) * .018                                # em degraus, como o resto do desenho em pixels
+    for _ in range(170):                                             # os fiapos do papel
+        x, y, comprido, deitado = *sorte.integers(0, lado, 2), sorte.integers(3, 9), sorte.random() < .7
+        claro = .05 if sorte.random() < .5 else -.05
+        for i in range(comprido):
+            dobra = i * 2 // comprido if sorte.random() < .5 else 0
+            luz[(y + (dobra if deitado else i)) % lado, (x + (i if deitado else dobra)) % lado] += claro
+    cor = np.array([0xE4, 0xCF, 0x9E]) * (1 + luz)[..., None]
+    return Image.fromarray(np.clip(cor, 0, 255).astype(np.uint8), "RGB")
+
+
+def rosa(n=31):
+    """A rosa dos ventos do mapa grande: quatro pontas, metade clara e metade escura, com o norte vermelho."""
+    m = n // 2
+    im = Image.new("RGBA", (n, n))
+    for y in range(-m, m + 1):
+        for x in range(-m, m + 1):
+            a, b = sorted((abs(x), abs(y)))
+            if 14.5 > math.hypot(x, y) > 11 and b <= 14:                 # o aro fino, só entre as pontas
+                if 12.4 > math.hypot(x, y) > 11.4 and a > 2:
+                    im.putpixel((x + m, y + m), rgba("9A6B35"))
+            if a * (m - 3) > (m - b) * 3:                                # fora da ponta: ela tem 3 de meia largura no pé
+                continue
+            frente = abs(y) >= abs(x)
+            claro = (x < 0) == (y < 0) if x and y else (x if frente else y) < 0
+            norte = frente and y < 0
+            im.putpixel((x + m, y + m), rgba(("F0745A" if x < 0 else "D23A2E") if norte else "FFF0D8" if claro else "9A6B35"))
+    return contornar(im, rgba("54351C"))
+
+
+def quadro(n=40, borda=12):
+    """A beira do mapa grande, em nove pedaços: papel gasto e quatro cantoneiras douradas."""
+    sorte = np.random.default_rng(3)
+    im = Image.new("RGBA", (n, n))
+    lado = [int(v) for v in sorte.integers(1, 4, n)]
+    lado[borda:n - borda] = [lado[borda + i % 4] for i in range(n - 2 * borda)]   # o miolo se repete sem emenda
+    for i in range(n):
+        for k, (x, y) in enumerate(((i, 0), (0, i), (i, n - 1), (n - 1, i))):
+            dx, dy = ((0, 1), (1, 0), (0, -1), (-1, 0))[k]
+            for f in range(lado[(i + 7 * k) % n if borda <= i < n - borda else i] + 2):
+                cor = ("1A0E07FF", "6B4A22FF", "A8834AFF", "A8834A90", "A8834A50")[f]
+                antes = im.getpixel((x + f * dx, y + f * dy))
+                novo = tuple(bytes.fromhex(cor))
+                if novo[3] > antes[3] or f == 0:
+                    im.putpixel((x + f * dx, y + f * dy), novo)
+    canto = letras(["kkkkkkkkk.", "kyyyyyyok.", "kyoooooOk.", "kyokkkkk..", "kyokyok...", "kyokook...", "kyokkk....", "kookk.....", "kOOk......", "kkk......."])
+    for k in range(4):
+        im.alpha_composite(canto.rotate(-90 * k), ((0, 0), (n - 10, 0), (n - 10, n - 10), (0, n - 10))[k])
+    return im
+
+
 def plaquinha(texto):
     """Quantos estão juntos ali: placa escura com o número em creme."""
     im = Image.new("RGBA", (4 * len(texto) + 1, 7), rgba("3A2210"))
@@ -539,6 +608,9 @@ def sprites():
     prontos["lugar_reduto"] = contornar(Image.open(GUI / "sprites/lacos/reduto.png").convert("RGBA"), rgba("FFF0D8"))
     prontos |= {f"nota_{i}": lugar(letras(d)) for i, d in enumerate(NOTAS)}
     prontos |= {f"grupo_{n}": plaquinha(f"x{n}" if n < 10 else "9+") for n in range(2, 11)}
+    prontos |= {f"botao_{n}": letras(d) for n, d in BOTOES.items()}
+    prontos["rosa"] = rosa()
+    prontos["quadro"] = quadro()
     prontos["acima"] = lugar(letras(["..o..", ".ooo.", "ooooo"]))
     prontos["abaixo"] = lugar(letras(["ooooo", ".ooo.", "..o.."]))
     return prontos
@@ -582,9 +654,12 @@ def main():
     for d, im in folhas.items():
         im.save(FOLHAS / f"galetos_{d}.png", optimize=True)
         (FOLHAS / f"galetos_{d}.png.mcmeta").write_text('{"texture": {"blur": true}}\n', encoding="utf-8")
+    papel().save(FOLHAS / "papel.png", optimize=True)
     soltos = sprites()
     for nome, im in soltos.items():
         im.save(SPRITES / f"{nome}.png", optimize=True)
+    (SPRITES / "quadro.png.mcmeta").write_text(
+        '{"gui": {"scaling": {"type": "nine_slice", "width": 40, "height": 40, "border": 12}}}\n', encoding="utf-8")
     if "--prova" in sys.argv:
         prova(sys.argv[sys.argv.index("--prova") + 1], folhas, soltos)
     print(f"{len(ids)} galetos em {len(folhas)} tamanhos, {len(soltos)} desenhos do mapa")
