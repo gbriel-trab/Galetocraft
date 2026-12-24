@@ -148,6 +148,7 @@ abstract class Viagem {
 			return;
 		eu.trabalhar(false);
 		eu.dizer(tchau());
+		Comercio.encerrar(eu);
 		mudar(Momento.GUARDANDO);
 	}
 

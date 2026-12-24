@@ -276,6 +276,15 @@ public final class Comercio {
 		return VISITAS.values().stream().anyMatch(v -> v.pessoa == pessoa);
 	}
 
+	/** Ela cansou de esperar e vai embora: a loja que ficou aberta na tela de alguém se fecha. */
+	public static void encerrar(PovoEntity pessoa) {
+		for (ServerPlayer p : ((ServerLevel) pessoa.level()).players())
+			if (VISITAS.get(p.getUUID()) instanceof Visita v && v.pessoa == pessoa) {
+				VISITAS.remove(p.getUUID());
+				p.closeContainer();
+			}
+	}
+
 	private static boolean podeFalar(ServerPlayer p, Visita v) {
 		return p.isAlive() && !p.isSpectator() && !GerenciadorRinhas.emRinha(p) && p.level().dimension() == v.mundo && p.blockPosition().closerThan(v.quem.onde(), ALCANCE + 2);
 	}
