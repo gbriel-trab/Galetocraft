@@ -54,6 +54,7 @@ public final class CapturaCena implements CenaNoJogo {
 	private static final boolean FILME = System.getenv("GALETO_FILME") != null;
 	/** A chance da última tentativa que dependeu da sorte. */
 	private static volatile int chance;
+	private final java.util.Set<PenaEspecial> fotografadas = java.util.EnumSet.noneOf(PenaEspecial.class);
 	private Palco palco;
 
 	@Override
@@ -147,8 +148,13 @@ public final class CapturaCena implements CenaNoJogo {
 			return pega;
 		});
 		final boolean comecou = palco.noServidor(p -> PenaNoPalco.tentar(p, achar(p, g)));
-		if (comecou)
+		if (comecou) {
+			// a primeira vez de cada especial sai na foto: o brilho tem de cair em cima da pedra dela
+			final PenaEspecial pena = palco.noServidor(p -> PenaEspecial.de(p.getMainHandItem()));
+			if (pena != null && fotografadas.add(pena) && palco.esperarAte(20, () -> mostra(g) == Momento.PRENDEU))
+				quadros("pena_" + pena.name().toLowerCase(java.util.Locale.ROOT), 15);
 			PenaNoPalco.resultado(palco);
+		}
 		palco.fazerNoServidor(p -> CapturaPena.sorteDoTeste = null);
 		return comecou;
 	}
@@ -535,7 +541,7 @@ public final class CapturaCena implements CenaNoJogo {
 		palco.esperarAte(20, () -> mostra(g) == Momento.PRENDEU);
 		quadros("7_o_outro", 6, 15);
 		// na Rinha a mão fica vazia: quem está de fora vê a Pena flutuar ao lado dele
-		palco.fazerNoServidor(p -> Compadre.achar(p, "Zeca").setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY));
+		palco.fazerNoCliente(mc -> mc.level.players().stream().filter(z -> z != mc.player).forEach(z -> z.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY)));
 		quadros("7_o_outro_de_mao_vazia", 8);
 		palco.conferir(palco.esperarAte(60, () -> palco.noServidor(p -> achar(p, g) == null)), "e leva");
 		palco.foto("7_o_outro_pegou");
@@ -653,6 +659,19 @@ public final class CapturaCena implements CenaNoJogo {
 		usar(aparece("taturico:5"), true);
 		palco.conferirIgual(60, chance, "a Pena no nível 2 soma 10");
 		palco.conferirIgual(5, palco.noServidor(p -> Descobertas.de(p).capturadas()), "espécie repetida não conta");
+
+		// a cada nível a Pena tem outro desenho, com a pedra noutro lugar: o brilho acompanha
+		PenaNoPalco.sorte(palco, false);
+		for (int i = 2; i <= 5; i++) {
+			final int n = i;
+			palco.fazerNoServidor(p -> p.setAttached(PenaDoJogador.TIPO, DadosGaletocraft.get().xpTotalPena(n)));
+			palco.semNinguem();
+			final UUID g = aparece("taturico:5");
+			palco.conferir(palco.noServidor(p -> PenaNoPalco.tentar(p, achar(p, g))) && palco.esperarAte(20, () -> mostra(g) == Momento.PRENDEU), "o feixe da Pena de nível " + n);
+			quadros("pena_nivel_" + n, 15);
+			PenaNoPalco.resultado(palco);
+		}
+		PenaNoPalco.sorte(palco, null);
 	}
 
 	// ---------------------------------------------------------------- as dicas, na mochila

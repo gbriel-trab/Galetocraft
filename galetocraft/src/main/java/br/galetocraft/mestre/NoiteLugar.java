@@ -25,6 +25,8 @@ public record NoiteLugar(BlockPos centro, float giro, int chaoDasCadeiras, int c
 	public static final List<String> ORDEM = List.of("braseiro", "mare", "verdejar", "terreiro", "cascalho", "ventania", "faisca");
 	/** A meia-lua em volta do fogo e o palanque: raio e graus entre um e outro. */
 	private static final double RAIO_RODA = 4.7, PASSO_RODA = 26, RAIO_PALANQUE = 10.2, PASSO_PALANQUE = 17;
+	/** Quem luta assiste uns passos à direita: o palanque vira meio lugar para a esquerda, e o leque e o estandarte da arena tapam menos Mestres. */
+	private static final double VIRA_PALANQUE = -PASSO_PALANQUE / 2;
 	/** Altura do palanque: a cabeça deles aparece entre a última fila da torcida e os cartões da tela da Rinha. */
 	public static final double ALTO = 2.1;
 	/** Do jogador ao meio da arena, para a frente e para o lado, como em {@code GerenciadorRinhas.iniciar}. */
@@ -50,9 +52,13 @@ public record NoiteLugar(BlockPos centro, float giro, int chaoDasCadeiras, int c
 		return meio().add(rumo((i - 3) * PASSO_RODA).scale(RAIO_RODA)).add(0, altura(chaoDasCadeiras, i), 0);
 	}
 
+	private static double grausNoPalanque(int i) {
+		return (i - 3) * PASSO_PALANQUE + VIRA_PALANQUE;
+	}
+
 	/** O ponto do chão embaixo do lugar {@code i} do palanque. */
 	public Vec3 palanque(int i) {
-		return meio().add(rumo((i - 3) * PASSO_PALANQUE).scale(RAIO_PALANQUE)).add(0, altura(chaoDoPalanque, i), 0);
+		return meio().add(rumo(grausNoPalanque(i)).scale(RAIO_PALANQUE)).add(0, altura(chaoDoPalanque, i), 0);
 	}
 
 	/** O giro de quem senta no lugar {@code i}: de frente para o fogo. */
@@ -61,7 +67,7 @@ public record NoiteLugar(BlockPos centro, float giro, int chaoDasCadeiras, int c
 	}
 
 	public float olhaDoPalanque(int i) {
-		return Mth.wrapDegrees((float) (giro + (i - 3) * PASSO_PALANQUE + 180));
+		return Mth.wrapDegrees((float) (giro + grausNoPalanque(i) + 180));
 	}
 
 	/** Onde o sorteado para em pé: entre a cadeira dele e o fogo. */
@@ -76,7 +82,8 @@ public record NoiteLugar(BlockPos centro, float giro, int chaoDasCadeiras, int c
 
 	/** Os dois lampiões, nas pontas da meia-lua. */
 	public Vec3 lampiao(boolean direita, boolean noPalanque) {
-		return meio().add(rumo((noPalanque ? 71 : 102) * (direita ? 1 : -1)).scale(noPalanque ? RAIO_PALANQUE : RAIO_RODA));
+		final int lado = direita ? 1 : -1;
+		return meio().add(noPalanque ? rumo(71 * lado + VIRA_PALANQUE).scale(RAIO_PALANQUE) : rumo(102 * lado).scale(RAIO_RODA));
 	}
 
 	/** De onde eles saem do escuro, todos lado a lado. */
@@ -153,7 +160,7 @@ public record NoiteLugar(BlockPos centro, float giro, int chaoDasCadeiras, int c
 		int cadeiras = 0, palanque = 0;
 		for (int i = 0; i < ORDEM.size(); i++) {
 			final int c = desnivel.applyAsInt(l.meio().add(l.rumo((i - 3) * PASSO_RODA).scale(RAIO_RODA)));
-			final int p = desnivel.applyAsInt(l.meio().add(l.rumo((i - 3) * PASSO_PALANQUE).scale(RAIO_PALANQUE)));
+			final int p = desnivel.applyAsInt(l.meio().add(l.rumo(grausNoPalanque(i)).scale(RAIO_PALANQUE)));
 			if (Math.abs(c) > (rigor == 2 ? 1 : 2) || rigor == 2 && Math.abs(p) > 2 || rigor == 1 && p > 2 && p != SEM_CHAO)
 				return null;
 			cadeiras |= c + LADEIRA << i * 4;

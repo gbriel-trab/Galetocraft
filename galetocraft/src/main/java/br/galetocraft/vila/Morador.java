@@ -47,7 +47,9 @@ final class Morador extends Rotina {
 		final List<Povo.Porta> portas = Povo.portas(mundo, casa, vaga);
 		final boolean roca = vaga > 0 && !ehTarde(hora) && mundo.getRandom().nextInt(4) == 0 && casa.lugares("quintal").findAny().isPresent() && casa.lugares("porta").findAny().isPresent();
 		final Povo.Porta p = portas.isEmpty() ? null : portas.get(roca ? 1 : 0);
-		final boolean temPorta = p != null && mundo.isLoaded(p.batente());
+		final boolean temPorta = p != null && Povo.acordado(mundo, p.batente());
+		if (p != null && !temPorta && !chegou) // a porta dela está longe de quem joga: não aparece do nada no meio da praça
+			return;
 		final PovoEntity quem = !temPorta ? Povo.trazer(mundo, casa, vaga, Vec3.atBottomCenterOf(casa.getBlockPos().above()), 0)
 				: Povo.trazer(mundo, casa, vaga, chegou ? Vec3.atBottomCenterOf(p.fora()) : dentro(p), p.dentro().getOpposite().toYRot());
 		if (quem == null || !(quem.rotina instanceof Morador m))

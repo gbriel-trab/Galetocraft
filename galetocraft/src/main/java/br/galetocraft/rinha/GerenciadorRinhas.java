@@ -344,19 +344,68 @@ public final class GerenciadorRinhas {
 		return v != null && seVe(jogador, olho, v) && seVe(jogador, destino.add(0, 0.9, 0), v) ? new Lugares(v, pes) : null;
 	}
 
-	/** O maior passo do jogador daqui para lá (até tantos blocos), em chão firme e de onde ainda se veem estes galetos. Aqui mesmo, se não há. */
-	private static Vec3 passo(ServerPlayer jogador, Vec3 aqui, Vec3 rumo, double ate, Vec3... galetos) {
+	private static EntityDimensions corpo(Combatente c) {
+		return BuiltInRegistries.ENTITY_TYPE.getValue(GaletocraftMod.id(c.especie.id())).getDimensions();
+	}
+
+	/** O maior passo do jogador daqui para lá (até tantos blocos) de onde ainda se vê o outro. Aqui mesmo, se não há. */
+	private static Vec3 passo(ServerPlayer jogador, Vec3 aqui, Vec3 rumo, double ate, Vec3 destino) {
+		for (double d = ate; d > 0.5; d -= 0.3)
+			if (anda(jogador, aqui, rumo, d) instanceof Vec3 v && seVe(jogador, v.add(0, jogador.getEyeHeight(), 0), destino))
+				return v;
+		return aqui;
+	}
+
+	/** O jogador anda tantos blocos daqui para lá, em chão firme e à vista. Null se não dá. */
+	private static @Nullable Vec3 anda(ServerPlayer jogador, Vec3 aqui, Vec3 rumo, double quanto) {
 		final ServerLevel mundo = (ServerLevel) jogador.level();
 		if (jogador.isPassenger() || jogador.isInLiquid() || !apoiado(jogador))
-			return aqui;
-		for (double d = ate; d > 0.5; d -= 0.3) {
-			final Vec3 v = chaoFirme(mundo, aqui.add(rumo.scale(d)), DEGRAUS[0], jogador.getDimensions(Pose.STANDING));
-			if (v != null && seVe(jogador, aqui.add(0, jogador.getEyeHeight(), 0), v)
-					&& Arrays.stream(galetos).allMatch(g -> seVe(jogador, v.add(0, jogador.getEyeHeight(), 0), g))
-					&& !EntityType.PLAYER.isBlockDangerous(mundo.getBlockState(BlockPos.containing(v))) && !EntityType.PLAYER.isBlockDangerous(mundo.getBlockState(BlockPos.containing(v).below())))
-				return v;
+			return null;
+		final Vec3 v = chaoFirme(mundo, aqui.add(rumo.scale(quanto)), DEGRAUS[0], jogador.getDimensions(Pose.STANDING));
+		return v != null && seVe(jogador, aqui.add(0, jogador.getEyeHeight(), 0), v) && !EntityType.PLAYER.isBlockDangerous(mundo.getBlockState(BlockPos.containing(v)))
+				&& !EntityType.PLAYER.isBlockDangerous(mundo.getBlockState(BlockPos.containing(v).below())) ? v : null;
+	}
+
+	/** Onde cada um fica numa Rinha marcada: os dois galetos, quem comanda o adversário e o jogador. */
+	private record Marcada(Vec3 meu, Vec3 adv, Vec3 atras, Vec3 jogador) {}
+
+	/**
+	 * A arena fica à esquerda da linha até o adversário, para quem comanda lá assistir de lado sem tapar a briga, e o jogador dá
+	 * uns passos à direita: o galeto dele aparece inteiro entre o cartão e o painel, sem tapar o outro. Quando o passo inteiro não
+	 * cabe ou poria alguma coisa na frente dos dois (o espantalho, para quem clicou de perto), ele anda menos e a arena vai o resto.
+	 */
+	private static Marcada marcar(ServerPlayer jogador, Desafio desafio, Vec3 dir, double passo, EntityDimensions meu, EntityDimensions adv) {
+		final ServerLevel mundo = (ServerLevel) jogador.level();
+		final Vec3 aqui = jogador.position(), lado = new Vec3(-dir.z, 0, dir.x), comando = dir.scale(2.4).add(lado.scale(-0.4));
+		final Vec3 pMeu = chao(mundo, aqui.add(dir.scale(2.4)).add(lado.scale(-3.2))), pAdv = chao(mundo, aqui.add(dir.scale(5.4)).add(lado.scale(-3.6)));
+		// primeiro, sem nada na frente dos dois; em chão torto, basta ver o peito; por fim, sem chão bom à esquerda, a arena não anda
+		for (int vez = 0; vez < 3; vez++) {
+			final boolean inteiro = vez == 0, presa = vez == 2 || desafio.tipo == Desafio.Tipo.NOITE; // a da Noite é em volta do fogo
+			for (double d = passo; d > -0.1; d -= 0.3) {
+				final Vec3 v = d < 0.5 ? aqui : anda(jogador, aqui, lado, d);
+				if (v == null)
+					continue;
+				final Vec3 resto = lado.scale(v.subtract(aqui).horizontalDistance() - passo);
+				final Vec3 m = presa ? pMeu : chaoFirme(mundo, pMeu.add(resto), DEGRAUS[0], meu), a = presa ? pAdv : chaoFirme(mundo, pAdv.add(resto), DEGRAUS[0], adv);
+				if (m == null || a == null || !aVista(jogador, v, m, meu, inteiro) || !aVista(jogador, v, a, adv, inteiro))
+					continue;
+				final Vec3 atras = presa || desafio.npc == null ? chao(mundo, a.add(comando)) : chaoFirme(mundo, a.add(comando), DEGRAUS[1], desafio.npc.getDimensions(Pose.STANDING));
+				if (atras != null)
+					return new Marcada(m, a, atras, v);
+			}
 		}
-		return aqui;
+		return new Marcada(pMeu, pAdv, chao(mundo, pAdv.add(comando)), aqui);
+	}
+
+	/** Dali se vê este galeto? Inteiro é do pé à crista e de uma asa à outra (elas passam um pouco da caixa); senão, só o peito. */
+	private static boolean aVista(ServerPlayer jogador, Vec3 deOnde, Vec3 galeto, EntityDimensions corpo, boolean inteiro) {
+		final Vec3 olho = deOnde.add(0, jogador.getEyeHeight(), 0), ate = galeto.subtract(olho).multiply(1, 0, 1).normalize();
+		final Vec3 asa = new Vec3(-ate.z, 0, ate.x).scale(0.8 * corpo.width());
+		for (double alto = 0.2; inteiro && alto < 0.95 * corpo.height(); alto += 0.35)
+			for (double l = -1; l <= 1; l += 0.5)
+				if (!seVe(jogador, olho, galeto.add(asa.scale(l)).add(0, alto - 0.9, 0)))
+					return false;
+		return seVe(jogador, olho, galeto);
 	}
 
 	/** O chão mais perto da altura deste ponto, até tantos blocos acima ou abaixo, em que este corpo cabe fora da água. Null se não há. */
@@ -402,7 +451,7 @@ public final class GerenciadorRinhas {
 		final ServerLevel mundo = (ServerLevel) jogador.level();
 		final Vec3 destino = alvo.position();
 		Lugares achado = null;
-		for (EntityDimensions corpo : List.of(BuiltInRegistries.ENTITY_TYPE.getValue(GaletocraftMod.id(meus.get(0).especie.id())).getDimensions(), PEQUENO))
+		for (EntityDimensions corpo : List.of(corpo(meus.get(0)), PEQUENO))
 			if (achado == null)
 				achado = pouso(jogador, alvo, corpo);
 		final Vec3 pouso = achado == null ? pouso(jogador.getEyePosition(), destino, alvo.getBbWidth()) : achado.galeto();
@@ -502,16 +551,14 @@ public final class GerenciadorRinhas {
 			return false;
 
 		Arquibancada.levantar(jogador);
-		// arena: os dois galetos entre o jogador e o Mestre, um pouco de lado para a câmera ver os dois
 		final ServerLevel mundo = (ServerLevel) jogador.level();
 		final Vec3 saida = br.galetocraft.casa.ColoEMontaria.antesDaRinha(jogador, meus.get(0).guardado);
 		final Vec3 pj = jogador.position();
 		Vec3 dir = new Vec3(posMestre.x - pj.x, 0, posMestre.z - pj.z);
 		dir = dir.lengthSqr() < 0.01 ? jogador.getViewVector(1f).multiply(1, 0, 1).normalize() : dir.normalize();
-		final Vec3 lado = new Vec3(-dir.z, 0, dir.x);
-		// a arena fica à esquerda da linha até o Mestre, para ele assistir de lado sem tapar a briga
-		final Vec3 pMeu = chao(mundo, pj.add(dir.scale(2.4)).add(lado.scale(-3.2)));
-		final Vec3 pAdv = chao(mundo, pj.add(dir.scale(5.4)).add(lado.scale(-3.6)));
+		// com um dos muito altos no time, um passo a mais
+		final Marcada onde = marcar(jogador, desafio, dir, meus.stream().anyMatch(c -> corpo(c).height() > 3) ? 4.2 : 3, corpo(meus.get(0)), corpo(advs.get(0)));
+		final Vec3 pMeu = onde.meu(), pAdv = onde.adv();
 		final GaloEntity meu = criarEntidade(mundo, meus.get(0), saida == null ? pMeu : saida, pAdv);
 		final GaloEntity adv = criarEntidade(mundo, advs.get(0), pAdv, pMeu);
 		if (meu == null || adv == null) {
@@ -526,20 +573,18 @@ public final class GerenciadorRinhas {
 		olharUmParaOOutro(meu, adv);
 		// o adversário vai para trás do galeto dele, de frente para a luta (como o treinador comandando)
 		if (desafio.npc != null) {
-			final Vec3 atras = chao(mundo, pAdv.add(dir.scale(2.4)).add(lado.scale(-0.4)));
 			desafio.npc.stopRiding();
-			desafio.npc.teleportTo(atras.x, atras.y, atras.z);
+			desafio.npc.teleportTo(onde.atras().x, onde.atras().y, onde.atras().z);
 			desafio.npc.lookAt(EntityAnchorArgument.Anchor.EYES, meu.getEyePosition());
 		}
 		mundo.playSound(null, jogador.blockPosition(), SoundEvents.EGG_THROW, SoundSource.PLAYERS, 1.0f, 0.8f);
 		jogador.stopUsingItem();
-		// uns passos mais à direita, o galeto do jogador aparece inteiro entre o cartão e o painel e não tapa o outro
-		final Vec3 daqui = passo(jogador, pj, lado, 3, pMeu, pAdv);
-		if (daqui != pj)
-			jogador.teleportTo(daqui.x, daqui.y, daqui.z);
+		final boolean mudou = !onde.jogador().equals(pj);
+		if (mudou)
+			jogador.teleportTo(onde.jogador().x, onde.jogador().y, onde.jogador().z);
 		virarCamera(jogador, meu, adv);
 		final Rinha r = new Rinha(jogador, meus, advs, meu, adv, desafio);
-		r.volta = daqui == pj ? null : pj;
+		r.volta = mudou ? pj : null;
 		RINHAS.put(jogador.getUUID(), r);
 		br.galetocraft.casa.ColoEMontaria.pularParaArena(meu, saida);
 		PenaDourada.naAbertura(meu, adv);

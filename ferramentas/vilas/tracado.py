@@ -10,7 +10,7 @@ A praça e as ruas têm o chão na camada 0. Lotes e entradas têm alicerce, e o
 """
 from . import barracas
 from .kit import *
-from .pecas import Peca
+from .pecas import Peca, estado
 
 NS = "galetocraft:"
 RUA, LOTE, CANTO, BARRACA, PASSAGEM = NS + "rua", NS + "lote", NS + "canto", NS + "barraca", NS + "passagem"
@@ -133,17 +133,6 @@ def jardim(p, e, x0, z0, x1, z1, y, semente, cheio=.8):
             if p.ver(x, y, z) is None:
                 p.por(x, y - 1, z, e.canteiro).por(x, y, z, sortear(e.moita, acaso(x, 0, z, semente)))
     plantar(p, e, x0, z0, x1, z1, y, e.jardim, semente, cheio)
-
-
-def canto_dos_galetos(p, e, x, z, lado, quantos):
-    """Três por três na beira do largo: o poleiro no meio, feno e água atrás. Dali os galetos da terra passeiam até a roda, à vista de todos."""
-    fx, fz = {"west": (-1, 0), "east": (1, 0), "south": (0, 1), "north": (0, -1)}[lado]
-    for a in (-1, 0, 1):
-        for b in (-1, 0, 1):
-            p.por(x + a, 0, z + b, e.roda if acaso(x + a, 0, z + b, 7) < .7 else "coarse_dirt")
-    poleiro(p, e, x, 1, z, lado, quantos)
-    p.por(x - fx + fz, 1, z - fz + fx, "hay_block[axis=%s]" % ("z" if fx else "x")).por(x - fx, 1, z - fz, "hay_block[axis=y]")
-    p.por(x - fx + fz, 2, z - fz + fx, "hay_block[axis=%s]" % ("x" if fx else "z")).por(x - fx - fz, 1, z - fz - fx, "water_cauldron[level=3]")
 
 
 def canto_dos_galetos(p, e, x, z, lado, quantos):
@@ -358,7 +347,7 @@ def praca_da_cidade(e, pools):
     return p
 
 
-# ------------------------------------------------------------------ ruas (seguem o terreno: só blocos soltos, nada que atravesse colunas)
+# ------------------------------------------------------------------ ruas (sobem o morro passo a passo, em estrada.py: nada pode depender do passo do lado)
 def leito(p, e, comprido, oeste, leste, semente, calcada):
     """A rua comum: cinco de chão e, de cada lado, um canteiro ou a passagem até o lote."""
     piso = e.pedra if calcada else e.rua
@@ -393,6 +382,7 @@ def rua(e, comprido, oeste=None, leste=None, segue=None, semente=0, calcada=Fals
     meio = comprido // 2
     (e.leito or leito)(p, e, comprido, oeste, leste, semente, calcada)
     p.fechar()
+    p.estrada = {k: estado(v) for k, v in dict(degrau=e.degrau_da_cidade if calcada else e.degrau, aterro=e.aterro, arrimo=e.arrimo, ponte=e.ponte, estaca=e.estaca).items()}
     p.encaixe(4, 1, comprido - 1, "south", RUA, RUA, "minecraft:empty")
     if segue:
         soquete(p, 4, 1, 0, "north", RUA, segue)

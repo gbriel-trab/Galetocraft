@@ -71,13 +71,15 @@ public final class Roda {
 		return melhor;
 	}
 
-	/** Quantas colunas da roda não estão na altura do pé do jogador (ladeira vale por muitas); −1 se alguém não teria onde pisar. */
+	/** Quantas colunas da roda não são chão seco na altura do pé do jogador (um galeto na ladeira ou na água vale por muitas); −1 se alguém não teria onde pisar. */
 	private static int tropecos(ServerPlayer jogador, Vec3 pe, Vec3 rumo, boolean comPessoa) {
 		final Vec3 lado = new Vec3(-rumo.z, 0, rumo.x);
 		int n = 0;
 		if (comPessoa && Math.abs(degrau(jogador, pe.add(rumo.scale(PESSOA[0])).add(lado.scale(PESSOA[1])))) > MAXIMO)
 			return -1;
-		for (double[] g : GALETOS)
+		for (double[] g : GALETOS) {
+			if (molhado(jogador, pe.add(rumo.scale(g[0])).add(lado.scale(g[1]))))
+				n += 30;
 			for (double t = 0.25; t <= 1; t += 0.25) { // o galeto e o caminho dos olhos até ele
 				final double d = Math.abs(degrau(jogador, pe.add(rumo.scale(g[0] * t)).add(lado.scale(g[1] * t))));
 				if (d > MAXIMO)
@@ -85,10 +87,11 @@ public final class Roda {
 				if (d > BOM)
 					n += 30;
 			}
+		}
 		final Vec3 meio = pe.add(rumo.scale(FRENTE)).add(lado.scale(LADO));
 		for (double x = -RAIO; x <= RAIO; x++)
 			for (double z = -RAIO; z <= RAIO; z++)
-				if (x * x + z * z <= RAIO * RAIO && Math.abs(degrau(jogador, meio.add(x, 0, z))) > 0.6)
+				if (x * x + z * z <= RAIO * RAIO && (Math.abs(degrau(jogador, meio.add(x, 0, z))) > 0.6 || molhado(jogador, meio.add(x, 0, z))))
 					n++;
 		return n;
 	}
@@ -96,5 +99,10 @@ public final class Roda {
 	/** Quanto o chão deste ponto está acima do pé do jogador. */
 	private static double degrau(ServerPlayer jogador, Vec3 p) {
 		return jogador.level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(p.x), Mth.floor(p.z)) - jogador.getY();
+	}
+
+	/** O alto deste ponto é água? A roda prefere o chão seco, mas a aceita quando é o que há. */
+	private static boolean molhado(ServerPlayer jogador, Vec3 p) {
+		return !jogador.level().getFluidState(jogador.level().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(p)).below()).isEmpty();
 	}
 }

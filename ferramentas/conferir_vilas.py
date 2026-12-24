@@ -127,6 +127,13 @@ class Conferidor:
         for p in l:
             if "processor_type" not in p:
                 self.erro(nome, 'processador sem "processor_type"')
+            if p.get("processor_type") == "galetocraft:calcamento":
+                if not inteiro(p.get("comprido"), 1, 48):
+                    self.erro(nome, "a estrada diz o comprido da rua")
+                for k in ("degrau", "aterro", "arrimo", "ponte", "estaca"):
+                    b = p.get(k, {}).get("Name", "")
+                    if ident(b) not in jogo.blocos() or k == "degrau" and not b.endswith("_stairs"):
+                        self.erro(nome, "bloco que não serve de %s: %s" % (k, b))
             for r in p.get("rules", []) if ident(p.get("processor_type", "")) == "minecraft:rule" else []:
                 for k in ("input_predicate", "location_predicate", "output_state"):
                     if k not in r:
@@ -154,6 +161,11 @@ class Conferidor:
             for k in ("location", "processors", "projection"):
                 if k not in e:
                     self.erro(nome, 'elemento sem "%s"' % k)
+            rua = [p for p in (e.get("processors") or {}).get("processors", ()) if p.get("processor_type") == "galetocraft:calcamento"] if isinstance(e.get("processors"), dict) else []
+            if (e.get("projection") == "terrain_matching") != bool(rua):
+                self.erro(nome, "peça que sobe o morro tem o processador da estrada, e só ela")
+            elif rua and self.existe("structure", e.get("location"), ".nbt") and self.planta(e["location"])[0]["size"] != [9, 5, rua[0].get("comprido")]:
+                self.erro(nome, "a estrada não é do tamanho da rua " + e["location"])
             if e.get("projection") not in ("rigid", "terrain_matching"):
                 self.erro(nome, "projection desconhecida")
             if not self.existe("structure", e.get("location"), ".nbt"):
@@ -214,6 +226,8 @@ class Conferidor:
         moram, diz = sum(b.get("nbt", {}).get("gente", 0) for b in d["blocks"]), re.search(r"/casa/(\d+)/", nome)
         if diz and int(diz[1]) != moram:
             self.erro(nome, "o nome da peça diz que moram %s, e ela chama %d: a fila dos vizinhos sai errada" % (diz[1], moram))
+        if not diz and moram > (8 if "/praca" in nome else 0):
+            self.erro(nome, "ela chama %d, e o nome não diz casa/%d: sairiam com o nome e o corpo de quem é da praça" % (moram, moram))
         for (frente, topo), n, q in js:
             if n is None:
                 self.erro(nome, "encaixe sem memória em %s: derruba a geração" % (q,))

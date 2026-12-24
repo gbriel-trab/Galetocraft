@@ -191,6 +191,7 @@ public abstract class TelaBase extends Screen {
 		super.added();
 		caberNaJanela();
 		toque.soltar();
+		Terreiro.linha = null;
 	}
 
 	@Override

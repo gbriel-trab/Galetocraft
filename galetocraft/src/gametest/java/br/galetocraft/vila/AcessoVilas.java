@@ -1,10 +1,12 @@
 package br.galetocraft.vila;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -12,8 +14,13 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
+import net.minecraft.world.level.levelgen.structure.StructurePiece;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
 import org.jspecify.annotations.Nullable;
 
 /** Abre às cenas de teste (que ficam em outro pacote) o que as vilas guardam para si. */
@@ -25,11 +32,66 @@ public final class AcessoVilas {
 		}
 	}
 
+	/** Uma rua no mundo: o primeiro bloco livre em cima dela em cada passo, contado da praça. */
+	public record Rua(String nome, BlockPos canto, Rotation giro, int[] passos) {
+		/** O lugar dos pés no passo t, na coluna x (a pista vai de 2 a 6). */
+		public BlockPos lugar(int x, int t) {
+			return Nivel.lugar(canto, giro, passos.length, x, t).atY(passos[t]);
+		}
+
+		public int degraus() {
+			int n = 0;
+			for (int t = 1; t < passos.length; t++)
+				n += Math.abs(passos[t] - passos[t - 1]);
+			return n;
+		}
+	}
+
+	/** As peças de uma vila, com as ruas na altura em que elas passam de verdade. */
+	public record Terreno(List<Rua> ruas, List<PoolElementStructurePiece> casas) {
+		/** De que peça é este lugar, ou nulo. */
+		public @Nullable String peca(BlockPos b) {
+			for (PoolElementStructurePiece p : casas)
+				if (p.getBoundingBox().isInside(b))
+					return p.getElement().toString();
+			for (Rua r : ruas) {
+				final int t = Nivel.passo(r.canto, r.giro, r.passos.length, b.getX(), b.getZ());
+				if (t >= 0 && t < r.passos.length && Math.abs(b.getY() - r.passos[t]) <= 2 && Math.abs(b.getX() - r.lugar(4, t).getX()) <= 4 && Math.abs(b.getZ() - r.lugar(4, t).getZ()) <= 4)
+					return r.nome;
+			}
+			return null;
+		}
+	}
+
+	public static Terreno terreno(ServerLevel m, StructureStart vila) {
+		final List<Rua> ruas = new ArrayList<>();
+		final List<PoolElementStructurePiece> casas = new ArrayList<>();
+		for (StructurePiece p : vila.getPieces()) {
+			final PoolElementStructurePiece q = (PoolElementStructurePiece) p;
+			if (Nivel.ehRua(q))
+				ruas.add(new Rua(q.getElement().toString(), q.getPosition(), q.getRotation(), Nivel.daRua(q.getPosition(), q.getRotation(), q.getElement().getSize(m.getStructureManager(), Rotation.NONE).getZ(),
+						m.getChunkSource().getGenerator(), m, m.getChunkSource().randomState())));
+			else
+				casas.add(q);
+		}
+		return new Terreno(ruas, casas);
+	}
+
 	private AcessoVilas() {}
 
-	/** As casas carregadas deste mundo, sempre na mesma ordem. */
+	/** As casas que já acordaram neste mundo, sempre na mesma ordem. */
 	public static List<Casa> casas(ServerLevel mundo) {
-		return Povo.casas(mundo).sorted(Comparator.comparingLong(c -> c.getBlockPos().asLong())).map(c -> new Casa(c.getBlockPos(), c.frente(), c.oficio(),
+		return casas(Povo.casas(mundo));
+	}
+
+	/** Todas as desta caixa, mesmo as que ainda dormem: basta o terreno estar carregado. */
+	public static List<Casa> casas(ServerLevel mundo, BoundingBox caixa) {
+		return casas(ChunkPos.rangeClosed(new ChunkPos(caixa.minX() >> 4, caixa.minZ() >> 4), new ChunkPos(caixa.maxX() >> 4, caixa.maxZ() >> 4))
+				.flatMap(p -> mundo.getChunk(p.x, p.z).getBlockEntities().values().stream()).filter(b -> b instanceof LugarMemoria && caixa.isInside(b.getBlockPos())).map(b -> (LugarMemoria) b));
+	}
+
+	private static List<Casa> casas(Stream<LugarMemoria> quais) {
+		return quais.sorted(Comparator.comparingLong(c -> c.getBlockPos().asLong())).map(c -> new Casa(c.getBlockPos(), c.frente(), c.oficio(),
 				c.getBlockState().getBlock() instanceof CapachoBlock, c.gente(),
 				IntStream.range(0, c.gente()).mapToObj(i -> c.pessoa(i) == null ? "" : c.nome(i).getString() + "/" + c.corpo(i)).toList(), c.lugares())).toList();
 	}
@@ -107,6 +169,20 @@ public final class AcessoVilas {
 				n[0]++;
 		});
 		return n;
+	}
+
+	/** O chão embaixo daqui é calçada da vila, que o povo varre? */
+	public static boolean calcada(ServerLevel mundo, BlockPos pe) {
+		return Varrida.varrida(mundo, pe);
+	}
+
+	/** Quantos milissegundos leva a conta da altura de todas as ruas desta vila. */
+	public static double custoDasRuas(ServerLevel m, StructureStart vila) {
+		final long antes = System.nanoTime();
+		for (StructurePiece p : vila.getPieces())
+			if (p instanceof PoolElementStructurePiece q && Nivel.ehRua(q))
+				Nivel.daRua(q.getPosition(), q.getRotation(), q.getElement().getSize(m.getStructureManager(), Rotation.NONE).getZ(), m.getChunkSource().getGenerator(), m, m.getChunkSource().randomState());
+		return (System.nanoTime() - antes) / 1e6;
 	}
 
 	public static int noMaximo() {
