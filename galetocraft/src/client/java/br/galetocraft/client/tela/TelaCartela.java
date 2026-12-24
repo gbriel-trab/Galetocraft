@@ -8,6 +8,7 @@ import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.dados.Regras;
 import br.galetocraft.meta.Cartela;
 import br.galetocraft.meta.MetaDaCartela;
+import br.galetocraft.meta.Tinta;
 import br.galetocraft.rinha.XpBando;
 import br.galetocraft.texto.Textos;
 import net.minecraft.ChatFormatting;
@@ -16,10 +17,11 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Cartela do terreiro, numa página do Galetário: à esquerda a folha com os nove desenhos (a frase aparece ao passar o mouse); à
- * direita o prêmio, a linha em que falta menos e quantas cartelas já se fecharam.
+ * direita o prêmio, a linha em que falta menos, quantas cartelas já se fecharam e com quantas o carimbo muda de tinta.
  */
 public class TelaCartela extends TelaDoLivro {
 	/** O desenho tem 24 de lado e aparece no dobro; em volta dele, a casa. */
@@ -34,13 +36,17 @@ public class TelaCartela extends TelaDoLivro {
 		return Identifier.fromNamespaceAndPath(GaletocraftMod.MOD_ID, "cartela/" + nome);
 	}
 
-	/** O desenho de uma meta e, se ela está cumprida, o pé de galinha carimbado em cima. */
-	static void desenho(GuiGraphics g, MetaDaCartela meta, boolean feita, int x, int y, int lado) {
+	/** O desenho de uma meta e, se ela está cumprida, o pé de galinha carimbado em cima, com a tinta que ele já ganhou (null = sem carimbo). */
+	static void desenho(GuiGraphics g, MetaDaCartela meta, @Nullable Tinta tinta, int x, int y, int lado) {
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite(meta.id()), x, y, lado, lado);
-		if (!feita)
+		if (tinta == null)
 			return;
 		g.fill(x, y, x + lado, y + lado, 0x90F8ECCB); // o desenho desbota e a tinta do carimbo aparece
-		g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite("carimbo"), x, y, lado, lado);
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite(tinta == Tinta.VERMELHA ? "carimbo" : "carimbo_" + tinta.id()), x, y, lado, lado);
+	}
+
+	private static void casa(GuiGraphics g, Cartela c, int casa, int x, int y, int lado) {
+		desenho(g, c.meta(casa), c.feita(casa) ? Tinta.de(c.fechadas()) : null, x, y, lado);
 	}
 
 	@Override
@@ -71,7 +77,7 @@ public class TelaCartela extends TelaDoLivro {
 			g.fill(cx, cy, cx + CASA, cy + CASA, daLinha ? OURO : LivroAntigo.SEPIA_CLARA);
 			final int borda = daLinha ? 2 : 1;
 			g.fill(cx + borda, cy + borda, cx + CASA - borda, cy + CASA - borda, sobre ? CASA_SOBRE : CASA_PAPEL);
-			desenho(g, c.meta(casa), c.feita(casa), cx + (CASA - DESENHO * 2) / 2, cy + (CASA - DESENHO * 2) / 2, DESENHO * 2);
+			casa(g, c, casa, cx + (CASA - DESENHO * 2) / 2, cy + (CASA - DESENHO * 2) / 2, DESENHO * 2);
 			if (sobre)
 				dica(g, c.meta(casa), c.feita(casa), mx, my);
 		}
@@ -116,9 +122,14 @@ public class TelaCartela extends TelaDoLivro {
 		final int py = lv.py() + lv.ph() - 25;
 		LivroAntigo.ornamento(g, x, py - 6, w);
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite("pilha"), x, py + 2, 16, 14);
-		g.drawString(font, Textos.t("cartela.fechadas"), x + 21, py + 5, LivroAntigo.TINTA_SUAVE, false);
+		// as fechadas e, embaixo, o que elas ainda vão dar: a próxima tinta do carimbo
+		final Tinta proxima = Tinta.de(c.fechadas()).proxima();
+		final int ly = proxima == null ? py + 5 : py + 1;
+		g.drawString(font, Textos.t("cartela.fechadas"), x + 21, ly, LivroAntigo.TINTA_SUAVE, false);
 		final String n = String.valueOf(c.fechadas());
-		g.drawString(font, n, x + w - font.width(n), py + 5, LivroAntigo.TINTA_VERMELHA, false);
+		g.drawString(font, n, x + w - font.width(n), ly, LivroAntigo.TINTA_VERMELHA, false);
+		if (proxima != null)
+			g.drawString(font, Textos.t("cartela.tinta.falta", proxima.cartelas, Textos.t("cartela.tinta." + proxima.id())), x + 21, ly + 10, LivroAntigo.TINTA_SUAVE, false);
 	}
 
 	/** A linha em que falta menos: os três desenhos e a frase do que ainda não foi feito. */
@@ -132,7 +143,7 @@ public class TelaCartela extends TelaDoLivro {
 			final int cx = de + i * (lado + 6);
 			g.fill(cx, y, cx + lado, y + lado, OURO);
 			g.fill(cx + 1, y + 1, cx + lado - 1, y + lado - 1, CASA_PAPEL);
-			desenho(g, c.meta(casas[i]), c.feita(casas[i]), cx + 2, y + 2, DESENHO);
+			casa(g, c, casas[i], cx + 2, y + 2, DESENHO);
 		}
 		y += lado + 5;
 		for (int i : casas)

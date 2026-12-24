@@ -430,7 +430,7 @@ public final class XpCena implements CenaNoJogo {
 		nadaSobrou(palco, "cinco grandes");
 		palco.fazerNoServidor(p -> p.level().getEntitiesOfClass(MestreEntity.class, p.getBoundingBox().inflate(60)).forEach(Entity::discard));
 
-		// os mesmos cinco no mato, com a câmera virada para a direita da roda: três lutam e dois ficam de fora
+		// os mesmos cinco no mato: três lutam e dois ficam de fora
 		palco.limpar();
 		palco.bando("taturico:20", "axococo:12", "libeloco:12", "cocorak:10", "cocorvolt:10");
 		palco.conferir(LutaDeTeste.contraIndomado(palco, "vagalo:12"), "a Rinha abre");
@@ -444,7 +444,7 @@ public final class XpCena implements CenaNoJogo {
 
 	/** Em cima de um morro estreito não há arquibancada: ninguém assiste, mas a XP é a mesma. */
 	private void terrenoTorto(Palco palco) {
-		palco.comando("fill -5 -40 -5 3 -40 6 minecraft:stone");
+		palco.comando("fill -3 -40 -5 5 -40 6 minecraft:stone");
 		final List<UUID> ids = palco.bando("pirococo:20", "taturico:12", "cocorrego:14", "cocorak:9", "vagalo:9");
 		novaLeitura();
 		final Map<UUID, Long> antes = xps(palco);
@@ -461,6 +461,6 @@ public final class XpCena implements CenaNoJogo {
 		final long cheia = vitoriaContra("carangoco", 12, 20), metade = PartilhaXp.parte(cheia, 0.5);
 		palco.conferirIgual(new ArrayList<>(List.of(cheia, metade, metade, metade, metade)), new ArrayList<>(ganhos(palco, antes, ids)), "a XP não depende do feno");
 		nadaSobrou(palco, "morro");
-		palco.comando("fill -5 -40 -5 3 -40 6 minecraft:air");
+		palco.comando("fill -3 -40 -5 5 -40 6 minecraft:air");
 	}
 }

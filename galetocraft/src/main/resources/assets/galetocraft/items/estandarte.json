@@ -82,6 +82,48 @@
 				}
 			},
 			{
+				"when": "escada",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/escada"
+				}
+			},
+			{
+				"when": "ferradura",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/ferradura"
+				}
+			},
+			{
+				"when": "viola",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/viola"
+				}
+			},
+			{
+				"when": "catavento",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/catavento"
+				}
+			},
+			{
+				"when": "galinheiro",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/galinheiro"
+				}
+			},
+			{
+				"when": "coroa",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/coroa"
+				}
+			},
+			{
 				"when": "galeto_axococo",
 				"model": {
 					"type": "minecraft:model",

@@ -226,7 +226,7 @@ public final class PlumasCena implements CenaNoJogo {
 	private static void terrenoTorto(Palco palco) {
 		palco.limpar();
 		palco.bando("taturico:20");
-		palco.comando("fill -3 -60 -1 1 -57 6 minecraft:stone");
+		palco.comando("fill -1 -60 -1 3 -57 6 minecraft:stone");
 		palco.comando("tp @p 0.5 -56 0.5 0 0");
 		palco.comando("summon galetocraft:esporoco 0.5 -56 4.5 {Rotation:[180f,0f],NoAI:1b}");
 		palco.esperar(10);
@@ -234,7 +234,7 @@ public final class PlumasCena implements CenaNoJogo {
 		palco.conferirIgual(null, leque(palco), "no barranco não há estandarte nem leque");
 		palco.foto("arena_barranco");
 		fugir(palco);
-		palco.comando("fill -3 -60 -1 1 -57 6 minecraft:air");
+		palco.comando("fill -1 -60 -1 3 -57 6 minecraft:air");
 	}
 
 	// ---------------------------------------------------------------- o treino de verdade

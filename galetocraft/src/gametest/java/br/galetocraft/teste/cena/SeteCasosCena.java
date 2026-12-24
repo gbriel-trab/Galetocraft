@@ -19,6 +19,7 @@ public final class SeteCasosCena implements CenaNoJogo {
 		longe(palco);
 		morte(palco);
 		fugaEQueda(palco);
+		presenteNaPressa(palco);
 	}
 
 	private static void pedidosQueNaoValem(Palco palco) {
@@ -114,5 +115,45 @@ public final class SeteCasosCena implements CenaNoJogo {
 		palco.esperar(160);
 		NoiteCena.limpo(palco, "Mestre que some no meio da luta");
 		palco.conferir(palco.noServidor(p -> !br.galetocraft.rinha.GerenciadorRinhas.emRinha(p)), "e o jogador está livre");
+	}
+
+	/** Quem vence e vai embora sem escolher não perde o presente; de mochila cheia, ele cai no chão. */
+	private static void presenteNaPressa(Palco palco) {
+		ateAEscolha(palco);
+		palco.fazerNoCliente(mc -> mc.screen.onClose());
+		palco.fazerNoServidor(p -> {
+			NoiteDosSete.testeLevados(p, 1, List.of());
+			NoiteDosSete.testeVencerAsTres(p);
+		});
+		palco.conferir(NoiteCena.ateAFase(palco, "PRESENTES", 400), "vencidas as três, vêm os presentes");
+		palco.esperar(10);
+		final var trazem = palco.noServidor(NoiteDosSete::testePresentes);
+		palco.conferir(!trazem.containsKey("pena_mestra") && trazem.size() == 3, "da segunda vez em diante, sem Pena Mestra: " + trazem.keySet());
+		final String boneco = trazem.keySet().stream().filter(i -> i.startsWith("boneco_")).findFirst().orElseThrow();
+		// um amigo clicar não escolhe por ele, e segurar o botão não leva sem querer
+		palco.fazerNoServidor(p -> {
+			for (int i = 0; i < 5; i++)
+				p.level().getEntity(trazem.get(boneco)).interact(p, net.minecraft.world.InteractionHand.MAIN_HAND);
+		});
+		palco.conferirIgual("PRESENTES", NoiteCena.fase(palco), "cliques seguidos só mostram");
+		palco.fazerNoServidor(p -> {
+			for (int i = 0; i < 36; i++)
+				if (p.getInventory().getItem(i).isEmpty())
+					p.getInventory().setItem(i, new net.minecraft.world.item.ItemStack(Items.DIRT, 64));
+		});
+		PlumasCena.ouvir();
+		palco.comando("tp @p 100 -60 0.5");
+		palco.esperar(5);
+		final String nome = palco.noCliente(mc -> net.minecraft.client.resources.language.I18n.get("block.galetocraft." + boneco));
+		palco.conferirIgual(1L, PlumasCena.leu(palco, "noite.presente.foi", nome), "foi embora antes: o presente vai atrás, com aviso");
+		palco.conferirIgual(0L, PlumasCena.leu(palco, "noite.desfeita"), "e não lê que a noite se desfez");
+		palco.conferirIgual(1, palco.noServidor(p -> p.level().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, p.getBoundingBox().inflate(6),
+				i -> net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(i.getItem().getItem()).getPath().equals(boneco)).size()), "com a mochila cheia, cai aos pés dele");
+		palco.conferirIgual(2, palco.noServidor(NoiteDosSete::testeNoites), "e a Noite conta");
+		palco.comando("clear @p");
+		palco.comando("kill @e[type=item]");
+		palco.comando("tp @p 0.5 -60 0.5");
+		palco.esperar(5);
+		NoiteCena.limpo(palco, "presente na pressa");
 	}
 }

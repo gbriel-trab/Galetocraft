@@ -1,0 +1,19 @@
+{
+	"variants": {
+		"facing=north": {
+			"model": "galetocraft:block/boneco/ventania"
+		},
+		"facing=east": {
+			"model": "galetocraft:block/boneco/ventania",
+			"y": 90
+		},
+		"facing=south": {
+			"model": "galetocraft:block/boneco/ventania",
+			"y": 180
+		},
+		"facing=west": {
+			"model": "galetocraft:block/boneco/ventania",
+			"y": 270
+		}
+	}
+}

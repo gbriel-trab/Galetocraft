@@ -35,6 +35,7 @@ public final class EstandarteCena implements CenaNoJogo {
 	public void rodar(Palco palco) {
 		this.palco = palco;
 		parte("pagina", this::pagina);
+		parte("fitas", this::desenhosDasFitas);
 		parte("mentira", this::pacoteMentiroso);
 		parte("regra", this::soNomesProntos);
 		parte("arena", this::naArena);
@@ -172,12 +173,53 @@ public final class EstandarteCena implements CenaNoJogo {
 		});
 	}
 
+	/** A última fileira: um desenho por fita da escada, na sombra até ele chegar lá. */
+	private void desenhosDasFitas() {
+		final int ultimaDaFileira = 18, abaixo = 27; // o primeiro desenho da segunda fileira, e a distância entre elas
+		abrir();
+		palco.conferirIgual(12 + 12 + 2, palco.noCliente(mc -> ((TelaEstandarte) mc.screen).testeAreas().size()), "sem fita nenhum deles se clica");
+		final int[] p = palco.noCliente(mc -> ((TelaEstandarte) mc.screen).testeAreas().get(ultimaDaFileira));
+		mouse(p[0] + 2 * 27, p[1] + abaixo);
+		palco.foto("fitas_nenhuma");
+		palco.contexto.getInput().pressMouse(0);
+		palco.esperar(5);
+		palco.conferirIgual(Estandarte.PADRAO, guardado(), "clicar na sombra não muda nada");
+
+		palco.fazerNoServidor(j -> Escada.testePor(j, 3, 12));
+		abrir();
+		palco.conferirIgual(12, palco.noCliente(mc -> ((TelaEstandarte) mc.screen).testeRecorde()), "vale o recorde, e não o degrau de hoje");
+		clicar(24);
+		palco.conferirIgual("escada", guardado().desenho(), "com a fita verde, a escada");
+		clicar(25);
+		palco.conferirIgual("ferradura", guardado().desenho(), "com a azul, a ferradura");
+		palco.foto("fitas_duas");
+		final Estandarte antes = guardado();
+		mandar(antes.comDesenho("viola", ""));
+		palco.conferirIgual(antes, guardado(), "a viola é do degrau 15");
+
+		palco.fazerNoServidor(j -> Escada.testePor(j, 30, 30));
+		abrir();
+		for (int i = 0; i < Estandarte.PRENDAS.size(); i++) {
+			clicar(24 + i);
+			palco.conferirIgual(Estandarte.PRENDAS.get(i), guardado().desenho(), "no degrau 30, todos");
+		}
+		mouse(5, 5);
+		palco.foto("fitas_todas");
+		palco.fazerNoCliente(mc -> mc.setScreen(null));
+		por(guardado().comCor("purple"));
+		lutar(4);
+		palco.conferirIgual("coroa", desenhoNaArena(), "a coroa vai para a arena");
+		palco.foto("arena_coroa");
+		acabar();
+		palco.fazerNoServidor(j -> Escada.testePor(j, 0, 0));
+	}
+
 	/** O cliente pode mandar o que quiser: o que não existe ou não é dele não muda nada. */
 	private void pacoteMentiroso() {
 		final Estandarte bom = new Estandarte("blue", "sol", "", "#lua");
 		mandar(bom);
 		palco.conferirIgual(bom, guardado(), "um pedido certo vale");
-		for (Estandarte ruim : List.of(bom.comCor("red"), bom.comCor("pink"), bom.comDesenho("sanfona", ""), bom.comDesenho(Estandarte.GALETO, "quetzalcoco"),
+		for (Estandarte ruim : List.of(bom.comCor("red"), bom.comCor("pink"), bom.comDesenho("sanfona", ""), bom.comDesenho("coroa", ""), bom.comDesenho(Estandarte.GALETO, "quetzalcoco"),
 				bom.comDesenho(Estandarte.GALETO, ""), bom.comNome("#nao_existe"))) {
 			mandar(ruim);
 			palco.conferirIgual(bom, guardado(), "recusado: " + ruim);

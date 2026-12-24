@@ -129,7 +129,7 @@ O dono aprovou 28 ideias da primeira lista do estudo de comentários de jogadore
 | Rival de topete | `rival/Rivais` | `rival.json` | Rival, RivalPoses |
 | Nome de guerra | `captura/NomeDeGuerra`, `rinha/Facanha` | `facanhas.json`, `idiomas/apelidos.json`; regra `galetocraft:so_nomes_prontos` | Nome, NomeRetratos |
 | Plumas dos Mestres | `mestre/Plumas`, `mestre/LequeDePlumas` | `idiomas/plumas.json` | Plumas |
-| Estandarte do terreiro | `rinha/Estandarte`, `rinha/ArenaTerreiro.hastear`; tela `TelaEstandarte` | `ferramentas/gerar_estandarte.py` (desenhos), `idiomas/estandarte.json` (nomes prontos); regra `galetocraft:so_nomes_prontos` | Estandarte |
+| Estandarte do terreiro | `rinha/Estandarte` (`DESENHOS` são de todos, `PRENDAS` vêm das fitas), `rinha/ArenaTerreiro.hastear`; tela `TelaEstandarte` | `ferramentas/gerar_estandarte.py` (desenhos), `idiomas/estandarte.json` (nomes prontos); regra `galetocraft:so_nomes_prontos` | Estandarte |
 | Choveu, molhou a Rinha | `rinha/ChuvaDoCeu` | rodadas e bônus da Chuva em `campos.json`, `idiomas/rinha.json` | ChuvaNaRinha |
 | Fogueira do Mestre | `mestre/Acampamento` | `acampamento.json` | Fogueira |
 | Galista de passagem | `galista/` | `galistas.json`, `idiomas/galista.json` | Galista |
@@ -315,6 +315,19 @@ A **Pena Mestra** vem uma na primeira vitória sobre cada Mestre. Quem já tinha
 | Penas especiais | `captura/PenaEspecial`, `captura/PenasMestras` | `penas.json`; desenhos em `ferramentas/gerar_penas_especiais.py` | Captura, RetratosPena |
 | O que se vê e se ouve | `client/captura/` (feixe, plumas, braço, marca da última Pena) | sons em `sounds.json`, `registro/ModSons` | Captura |
 | Quirera, Café, Vassoura e Apito | `captura/Quirera*`, `CafeCoado`, `VassouraBlock`, `ApitoItem`; na tela, `client/captura/MatoNaTela` | `penas.json`; desenhos em `ferramentas/arte_do_mato.py` | CoisasDoMato |
+
+## Sistemas que melhoraram (24/12, versão 0.4.0)
+
+Pedido do dono: "conserte e/ou adapte sistemas que já temos e que podem melhorar com certeza".
+
+- **XP no mato:** a vitória vale pelo nível de quem luta, e o trio do Mestre paga os três. A conta está no COMBATE.md (seção XP) e as tabelas no fim do BALANCEAMENTO.md.
+- **Lado do galeto:** o seu luta sempre à esquerda, embaixo do cartão dele (ver "Câmera", na interface da Rinha).
+- **O reduto cresce.** Com 3 iguais soltos vem um por dia; com 6, dois; com 10, um dos dois vem com Sangue melhor (o maior de dois sorteios em cada atributo). A página da espécie e a tela de soltar mostram a conta, um ninho por tamanho. Reduto de mundo antigo conta como 3 soltos. Números em `lacos.json`.
+- **O Mestre espera.** Ele só acampa perto de quem já passou da estreia e tem três galetos no Bando: antes, podia chegar para quem ainda nem tinha com quem treinar. O Mestre que já está acampado continua treinando qualquer um.
+- **O galista não vai embora de mãos vazias.** Com o Galetário completo não há mais segredo para contar: ele deixa quatro punhados de quirera.
+- **Cada fita da escada dá um desenho.** A fita ganhou a sétima cor, a estrelada, no degrau 30 (`desafio/Fita`). Na primeira vez de cada cor vem um desenho novo para o estandarte: escada (5), ferradura (10), viola (15), cata-vento (20), galinheiro (25) e coroa (30). Vale o recorde, então quem já tinha subido recebe tudo na hora. O que falta aparece apagado na página do estandarte, com a fita e o degrau. É enfeite, nunca força.
+- **Cartelas fechadas mudam o carimbo.** Com 5, 10, 25 e 50 cartelas o carimbo fica azul, verde, dourado e de festa (`meta/Tinta`). O rodapé da cartela diz com quantas vem a próxima tinta.
+- **A Noite dos sete dá presente.** Depois do cordel, cada um dos três vencidos mostra na mão o que trouxe, e você fica com um só: algo para a Rinha, algo para o mato ou o boneco de barro de quem o traz. O primeiro clique diz o que é; o segundo leva. Na primeira vitória são um adereço que você não tem, uma Pena Mestra ou o boneco; nas outras, três marmitas, duas penas especiais ou um boneco que falta na sua estante. Quem não escolhe em um minuto e meio, ou vai embora antes, leva o que estava olhando ou o boneco. Código em `mestre/Presentes` e `mestre/BonecoBlock`; os sete bonecos saem do corpo de cada Mestre (`ferramentas/gerar_bonecos.py`) e não têm receita.
 
 ## O que falta
 
@@ -551,7 +564,8 @@ O dono reclamou que a tela de combate tampava quase tudo.
   - painel com mensagens ou detalhes, os botões e o rodapé (Guarda, Pena, ⓘ Ajuda).
 
   As bolinhas do bando ficam na borda esquerda de cada cartão.
-- **Câmera:** no início o galista gira 28° para a direita (`GIRO_CAMERA_GRAUS`), e a luta aparece na parte livre, à esquerda e no centro.
+- **Câmera (mudou em 24/12):** o galista olha para o meio da luta. O seu galeto fica sempre à esquerda, embaixo do cartão dele, e o adversário à direita, no mato como contra os Mestres (resposta do dono: "Trocar de lado"). O estandarte, as plumas, a fita da escada e a sua torcida vieram para a esquerda também. Até a 0.3.0 a câmera girava 28° para a direita, sobra da coluna antiga.
+- **Onde o galeto pousa:** à esquerda do galeto do mato. Com parede, água ou barranco ali, mais perto dele ou mais para trás; à direita, só se não couber em mais nenhum lugar.
 - **HUD escondido:** a barra de itens, a vida, a fome e a XP somem durante a Rinha (o galista fica invencível) e voltam ao fechar, como na tecla F1.
 - **Mirar e Guarda:** o painel cresce para caber a silhueta. Em telas pequenas ele cobre um pouco do cartão SEU GALETO.
 

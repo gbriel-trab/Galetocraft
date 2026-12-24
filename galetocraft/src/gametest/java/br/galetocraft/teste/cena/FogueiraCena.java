@@ -102,7 +102,10 @@ public final class FogueiraCena implements CenaNoJogo {
 
 	private void chegada(Palco palco) {
 		palco.limpar();
+		palco.bando("taturico:12", "axococo:12");
+		palco.conferir(!palco.noServidor(Mestres::pronto), "com dois no Bando, nenhum Mestre vem acampar");
 		palco.bando("taturico:12", "axococo:12", "pirococo:12");
+		palco.conferir(palco.noServidor(Mestres::pronto), "com três, já pode vir");
 		palco.esperar(40);
 		palco.comando("gamerule minecraft:spawn_mobs false");
 		palco.conferir(palco.noServidor(p -> Mestres.chegarPerto(p)) == null, "spawn_mobs desligada: nenhum Mestre chega");
