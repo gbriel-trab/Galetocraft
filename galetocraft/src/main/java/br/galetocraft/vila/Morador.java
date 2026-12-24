@@ -42,7 +42,10 @@ final class Morador extends Rotina {
 		return hora >= TARDINHA && hora < MADRUGADA;
 	}
 
-	/** Quem já está por perto a vê sair pela porta; quem chega de longe já a encontra na rua. */
+	/**
+	 * Quem já está por perto a vê sair pela porta; quem chega de longe já a encontra na rua. Só que a rua pode ficar bem mais perto de
+	 * quem joga do que a casa dela: se ela fosse surgir na frente dele, fica para dali a pouco, e sai pela porta.
+	 */
 	static void chamar(ServerLevel mundo, LugarMemoria casa, int vaga, boolean chegou, int hora) {
 		final List<Povo.Porta> portas = Povo.portas(mundo, casa, vaga);
 		final boolean roca = vaga > 0 && !ehTarde(hora) && mundo.getRandom().nextInt(4) == 0 && casa.lugares("quintal").findAny().isPresent() && casa.lugares("porta").findAny().isPresent();
@@ -55,9 +58,11 @@ final class Morador extends Rotina {
 		if (quem == null || !(quem.rotina instanceof Morador m))
 			return;
 		m.nosFundos = roca;
-		if (chegou || !temPorta)
+		if (chegou || !temPorta) {
 			m.aparecer(mundo);
-		else
+			if (m.alguemVe(mundo) && !Povo.temGente(mundo, casa.getBlockPos(), VISTA))
+				quem.discard();
+		} else
 			m.sair(mundo, p, () -> m.ficar(20));
 	}
 

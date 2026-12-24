@@ -157,6 +157,15 @@ public final class LugarMemoria extends BlockEntity {
 		pessoas[vaga] = quem;
 	}
 
+	/** Quem foi passear longe de casa ainda pode estar na frente de quem joga. */
+	boolean alguemVe(ServerLevel mundo) {
+		if (pessoas != null)
+			for (PovoEntity p : pessoas)
+				if (p != null && !p.isRemoved() && p.rotina.alguemVe(mundo))
+					return true;
+		return false;
+	}
+
 	/** Todos voltam para dentro de uma vez: ninguém está olhando, ou o bloco acabou. */
 	void recolher() {
 		if (pessoas != null)
