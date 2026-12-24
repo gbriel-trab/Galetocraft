@@ -14,6 +14,7 @@ import br.galetocraft.vila.Oficio;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
@@ -71,10 +72,11 @@ final class Feira {
 				continue;
 			f.junto = volta.juntoDe(sino);
 			final RandomSource sorte = RandomSource.create(semente);
+			final Set<String> nomes = new HashSet<>();
 			for (int i = 0; i < cantos.size(); i++) {
 				final Oficio o = vem.get(i);
 				final int corpo = sorte.nextInt(o.corpos);
-				final Parada p = new Parada(mundo, dia, o, corpo, NomesDeGente.de(o, corpo, semente + i), f);
+				final Parada p = new Parada(mundo, dia, o, corpo, nome(o, corpo, semente + i, nomes), f);
 				p.canto = cantos.get(i);
 				p.lugar = p.canto.chao(mundo);
 				p.giro = p.canto.frente().toYRot();
@@ -83,6 +85,16 @@ final class Feira {
 			break;
 		}
 		return f;
+	}
+
+	/** Como esta pessoa se chama, sem repetir o nome de quem já está na feira. */
+	static Component nome(Oficio oficio, int corpo, long semente, Set<String> usados) {
+		Component nome;
+		int volta = 0;
+		do
+			nome = NomesDeGente.de(oficio, corpo, semente + 1009L * volta);
+		while (!usados.add(nome.getString().replaceFirst("^(Seu|Dona) ", "")) && volta++ < 20);
+		return nome;
 	}
 
 	/** Um canto plano para cada um, cada qual puxando para um lado do sino, sem amontoar nem barrar porta. */
