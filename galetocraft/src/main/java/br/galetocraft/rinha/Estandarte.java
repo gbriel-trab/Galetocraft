@@ -1,6 +1,8 @@
 package br.galetocraft.rinha;
 
+import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Predicate;
 
 import br.galetocraft.GaletocraftMod;
@@ -8,6 +10,7 @@ import br.galetocraft.captura.Apelidos;
 import br.galetocraft.captura.Descobertas;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.desafio.Escada;
+import br.galetocraft.desafio.Fita;
 import br.galetocraft.registro.ModRegras;
 import br.galetocraft.texto.Textos;
 import com.mojang.serialization.Codec;
@@ -31,7 +34,7 @@ import net.minecraft.world.entity.player.Player;
  * dele. Quem nunca escolheu tem o de sempre: pano verde, losango dourado, sem nome.
  *
  * @param cor     a lã do pano, pelo nome da tinta do Minecraft ("green")
- * @param desenho um de {@link #DESENHOS}
+ * @param desenho um de {@link #DESENHOS} ou, para quem ganhou a fita dele na escada, de {@link #PRENDAS}
  * @param especie de quem é a silhueta, se o desenho é {@link #GALETO}; senão, vazio
  * @param nome    "#serra" é um dos prontos (cada um lê na sua língua); outro texto foi escrito pelo jogador; vazio = sem nome
  */
@@ -42,6 +45,8 @@ public record Estandarte(String cor, String desenho, String especie, String nome
 	public static final String GALETO = "galeto";
 	/** Os desenhos, na ordem da página (ferramentas/gerar_estandarte.py). */
 	public static final List<String> DESENHOS = List.of("losango", "mandacaru", "sol", "lua", "estrela", "pena", "milho", "ovo", "crista", "chapeu", "pegada", GALETO);
+	/** Os desenhos que a escada do galinheiro dá, um por fita, na ordem delas. */
+	public static final List<String> PRENDAS = Arrays.stream(Fita.values()).map(f -> f.prenda).filter(Objects::nonNull).toList();
 	/** Os nomes prontos ({@code estandarte.nome.<id>}). */
 	public static final List<String> NOMES = List.of("serra", "mandacaru", "sol", "lua", "vento", "riacho", "milharal", "caatinga", "poleiro", "crista", "pluma",
 			"madrugada", "porteira", "palha", "barro", "vovo");
@@ -110,7 +115,7 @@ public record Estandarte(String cor, String desenho, String especie, String nome
 	}
 
 	private boolean existe() {
-		return DESENHOS.contains(desenho) && (!GALETO.equals(desenho) || DadosGaletocraft.get().especie(especie) != null);
+		return (DESENHOS.contains(desenho) || PRENDAS.contains(desenho)) && (!GALETO.equals(desenho) || DadosGaletocraft.get().especie(especie) != null);
 	}
 
 	private static boolean podeEscrever(ServerPlayer jogador) {
@@ -120,7 +125,7 @@ public record Estandarte(String cor, String desenho, String especie, String nome
 	/** O pedido do jogador. O cliente pode mentir: o que não confere não muda nada, e ele volta a ver o que está valendo. */
 	static void escolher(ServerPlayer jogador, Estandarte pedido) {
 		final Descobertas sabe = Descobertas.de(jogador);
-		final Estandarte novo = conferir(pedido, de(jogador).nome, podeEscrever(jogador), e -> sabe.conhecimento(e) == Descobertas.Conhecimento.CAPTURADA);
+		final Estandarte novo = conferir(pedido, de(jogador).nome, podeEscrever(jogador), Escada.de(jogador).recorde(), e -> sabe.conhecimento(e) == Descobertas.Conhecimento.CAPTURADA);
 		if (novo != null)
 			jogador.setAttached(TIPO, novo);
 		else if (!pedido.nome.isEmpty() && !pronto(pedido.nome) && !podeEscrever(jogador))
@@ -136,9 +141,10 @@ public record Estandarte(String cor, String desenho, String especie, String nome
 	 * O pedido limpo e pronto para guardar, ou null se ele pede algo que não existe ou não pode.
 	 *
 	 * @param nomeDeHoje o que já está guardado: escrito antes da regra dos nomes prontos, ele fica, e trocar só o pano ou o desenho vale
+	 * @param recorde    até que degrau da escada ele já chegou: é o que solta os desenhos das fitas
 	 */
-	static Estandarte conferir(Estandarte p, String nomeDeHoje, boolean podeEscrever, Predicate<String> capturada) {
-		if (!CORES.contains(p.cor) || !DESENHOS.contains(p.desenho))
+	static Estandarte conferir(Estandarte p, String nomeDeHoje, boolean podeEscrever, int recorde, Predicate<String> capturada) {
+		if (!CORES.contains(p.cor) || !DESENHOS.contains(p.desenho) && !liberada(p.desenho, recorde))
 			return null;
 		final boolean galeto = GALETO.equals(p.desenho);
 		if (galeto && !capturada.test(p.especie))
@@ -147,6 +153,12 @@ public record Estandarte(String cor, String desenho, String especie, String nome
 		if (pronto(nome) ? !NOMES.contains(nome.substring(1)) : !nome.isEmpty() && !podeEscrever && !nome.equals(nomeDeHoje))
 			return null;
 		return new Estandarte(p.cor, p.desenho, galeto ? p.especie : "", nome);
+	}
+
+	/** O desenho é a prenda de uma fita que quem tem este recorde na escada já ganhou? */
+	public static boolean liberada(String desenho, int recorde) {
+		final Fita fita = Fita.daPrenda(desenho);
+		return fita != null && recorde >= fita.degrau();
 	}
 
 	public static boolean pronto(String nome) {

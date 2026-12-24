@@ -334,7 +334,8 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 		final float t = info.renderState().ageInTicks, bate = preso.asas() * (24 + 20 * (float) Math.sin(t * 1.5f));
 		girar(ossos, "asa_e", 0, -bate);
 		girar(ossos, "asa_d", 0, bate);
-		girar(ossos, "cabeca", preso.asas() * 7 * (float) Math.sin(t * 0.8f), preso.asas() * 8 * (float) Math.sin(t * 1.1f));
+		girar(ossos, "cabeca", preso.asas() * 5 * (float) Math.sin(t * 0.8f), preso.asas() * 7 * (float) Math.sin(t * 1.1f));
+		ossos.ifPresent("cabeca", osso -> osso.setRotY(osso.getRotY() + preso.asas() * 15 * (float) Math.sin(t * 1.3f) * GRAU));
 		girar(ossos, "cauda", preso.asas() * 10 * (float) Math.sin(t * 1.2f), 0);
 	}
 

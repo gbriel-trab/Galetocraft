@@ -106,7 +106,29 @@ class RegrasTest {
 		assertEquals(50.0, Regras.chanceGolpeAdicional(300, 50), 1e-9);
 		assertEquals(175, Regras.xpRinha(d, "Comum", 10, 10, "PvE_selvagem"));
 		assertEquals((long) Math.floor(175 * 2.3), Regras.xpRinha(d, "Mítico", 10, 10, "PvE_selvagem"));
-		assertEquals((long) Math.floor(175 * 0.25), Regras.xpRinha(d, "Comum", 10, 100, "PvE_selvagem"));
+		assertEquals(762, Regras.xpRinha(d, "Comum", 10, 100, "PvE_selvagem"));
+	}
+
+	/** Pagar melhor no mato (24/12): a vitória vale pelo nível de quem luta. Contra quem é bem mais fraco, a metade; nunca menos do que valia. */
+	@Test
+	void aVitoriaValePeloNivelDeQuemLuta() {
+		final int[][] caipira = { { 10, 10, 175 }, { 20, 10, 227 }, { 50, 30, 387 }, { 50, 45, 658 }, { 50, 50, 775 }, { 50, 60, 1202 }, { 80, 50, 612 },
+				{ 100, 50, 762 } };
+		for (int[] x : caipira)
+			assertEquals(x[2], Regras.xpRinha(d, "Comum", x[1], x[0], "PvE_selvagem"), "nível " + x[0] + " contra " + x[1]);
+		for (String raridade : new String[] { "Comum", "Raro", "Épico", "Mítico", "Lendário" })
+			for (int meu = 1; meu <= Regras.NIVEL_MAXIMO; meu++) {
+				long antes = 0;
+				for (int dele = 1; dele <= Regras.NIVEL_MAXIMO; dele++) {
+					final long xp = Regras.xpRinha(d, raridade, dele, meu, "PvE_selvagem"), base = Regras.xpCapturaRepetida(d, raridade, dele, meu);
+					final String quem = raridade + ", " + meu + " contra " + dele;
+					assertTrue(xp >= antes, quem + ": mais forte nunca paga menos");
+					assertTrue(xp >= base, quem + ": nunca menos do que na 0.3.0");
+					if (dele >= meu)
+						assertEquals(base, xp, quem + ": contra iguais e mais fortes nada mudou");
+					antes = xp;
+				}
+			}
 	}
 
 	/**

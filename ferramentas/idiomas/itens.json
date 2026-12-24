@@ -38,7 +38,7 @@
   "item.galetocraft.pimenta_malagueta.dica": ["Na próxima Rinha: o primeiro ataque sai com +25%% de dano.", "In the next Rinha: the first attack deals +25%% damage."],
   "item.galetocraft.rapadura": ["Rapadura", "Rapadura"],
   "item.galetocraft.rapadura.dica": ["Na próxima Rinha: 30 de Fôlego por rodada, em vez de 20.", "In the next Rinha: 30 Breath per round instead of 20."],
-  "item.galetocraft.rapadura.como": ["Rende mais do nível 30 em diante, com golpes caros.", "Pays off from level 30 on, with costly moves."],
+  "item.galetocraft.rapadura.como": ["Rende mais do nível 40 em diante, com golpes caros.", "Pays off from level 40 on, with costly moves."],
 
   "item.galetocraft.guizo": ["Guizo", "Jingle Bell"],
   "item.galetocraft.guizo.dica": ["Os 3 primeiros ataques dele saem na frente.", "Its first 3 attacks go first."],
@@ -88,6 +88,6 @@
   "agrado.tirar": ["Tirar", "Take off"],
   "agrado.volta": ["%s volta para a mochila.", "Back to your backpack: %s."],
   "agrado.ja_leva": ["Já está com ele.", "It already has this one."],
-  "agrado.nada": ["Não leva nada. Com uma marmita ou um adereço na mão, clique no ar para dar.", "Holds nothing. With a lunchbox or a trinket in hand, click in the air to give it."],
+  "agrado.nada": ["Não leva nada. Com uma marmita ou um adereço na mão, clique no ar e escolha alguém do Bando.", "Holds nothing. With a lunchbox or a trinket in hand, click in the air and choose someone from your Flock."],
   "agrado.clique": ["Clique para dar: %s", "Click to give: %s"]
 }

@@ -66,7 +66,10 @@ public class TelaRedutos extends TelaBase {
 			}
 			// a distância vai na linha do nome: junto de um bioma comprido ela saía cortada
 			g.drawString(font, "· " + MeusRedutos.longe(r).getString(), depoisDoNome, ly + 3, Terreiro.SUAVE, true);
-			g.drawString(font, LivroAntigo.caber(font, MeusRedutos.bioma(r.bioma()).getString(), lw - 27 - 84), lx + 27, ly + 13, Terreiro.SUAVE, true);
+			g.drawString(font, LivroAntigo.caber(font, MeusRedutos.bioma(r.bioma()).getString(), lw - 27 - 114), lx + 27, ly + 13, Terreiro.SUAVE, true);
+			MeusRedutos.ninhos(g, r, lx + lw - 86 - 7 - 6 * r.tamanho(), ly + 6);
+			if (Galinheiro.sobre(mx, my, lx, ly, lw - 82, LINHA - 2))
+				Terreiro.dica(g, font, Galinheiro.frase(font, 0xFFF4E0, MeusRedutos.explica(r)), mx, my);
 			segurar.get(i).desenhar(g, font, lx + lw - 80, ly + 2, 78, LINHA - 6, Textos.s("reduto.desfazer"), mx, my, tick, true, 0xFF9E2A22);
 			if (segurar.get(i).dentro(mx, my))
 				Terreiro.dica(g, font, Galinheiro.frase(font, 0xFFF4E0, Textos.t("reduto.desfazer.dica")), mx, my);

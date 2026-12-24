@@ -249,7 +249,7 @@ public final class Arquibancada {
 		for (Amigo a : List.copyOf(amigos)) {
 			mostrar(a, fim.name());
 			if (fim == EventosRinha.Fim.VITORIA && gritaram.contains(a.jogador.getUUID()) && cedo.contains(a.jogador.getUUID()) && vale() && a.jogador.isAlive())
-				XpBando.amigo(a.jogador, rinha.jogador.getGameProfile().name(), PartilhaXp.parte(xpDaVitoria, PartilhaXp.get().amigo()));
+				XpBando.amigo(a.jogador, rinha.jogador.getGameProfile().name(), xpDaVitoria);
 		}
 	}
 

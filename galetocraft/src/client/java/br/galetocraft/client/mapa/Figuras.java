@@ -26,9 +26,11 @@ public final class Figuras implements GuiElementRenderState {
 	/** A linha dos anéis e das setas, na ordem da folha. */
 	public enum Marca { RIVAL, VENCIDO, ENCANTADO, LENDA, DESTAQUE, ESCOLHIDO, EU, PONTA }
 
+	/** Os sinais ao lado do medalhão, na ordem da folha: está mais acima, mais abaixo e, de 2 a 10, quantos são. */
+	public static final int ACIMA = 0, ABAIXO = 1, MUITOS = 10;
 	/** O diâmetro do medalhão, em pixels, de cada folha que existe. */
 	private static final int[] FOLHAS = { 14, 18, 28, 36, 42, 54, 56, 72, 84 };
-	private static final int COLUNAS = 8, LINHAS = 7, VULTOS = 3, MARCAS = 6;
+	private static final int COLUNAS = 8, LINHAS = 9, VULTOS = 3, MARCAS = 6, SINAIS = 7;
 
 	private final Matrix3x2f pose;
 	private final @Nullable ScreenRectangle corte;
@@ -66,6 +68,10 @@ public final class Figuras implements GuiElementRenderState {
 	/** @param giro em radianos, no sentido do relógio */
 	public void marca(Marca m, float x, float y, float tamanho, float giro, int cor) {
 		por(m.ordinal(), MARCAS, x, y, tamanho, giro, cor);
+	}
+
+	public void sinal(int qual, int x, int y, int cor) {
+		por(qual % COLUNAS, SINAIS + qual / COLUNAS, x, y, 1, 0, cor);
 	}
 
 	private void por(int coluna, int linha, float x, float y, float tamanho, float giro, int cor) {

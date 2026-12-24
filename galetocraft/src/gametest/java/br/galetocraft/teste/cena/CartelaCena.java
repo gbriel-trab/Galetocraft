@@ -179,6 +179,7 @@ public final class CartelaCena implements CenaNoJogo {
 		palco.conferirIgual(List.of(premio, premio, premio), ganhos(naCena, ids), "depois da cena, cada um do Bando ganha a XP de uma vitória");
 		palco.conferir(leu("cartela.xp", premio), "o chat conta: " + CHAT);
 		palco.conferirIgual(5, cartela().fechadas(), "mais uma cartela fechada");
+		palco.conferir(leu("cartela.tinta_nova.chat", 5, palco.noServidor(p -> Textos.em(p, "cartela.tinta.azul"))), "a quinta muda a tinta do carimbo: " + CHAT);
 		palco.conferirIgual("0", feitas(), "a nova vem limpa");
 		palco.conferir(cartela().vale() && !cartela().metas().equals(METAS), "com outras metas: " + cartela().metas());
 		palco.esperar(14);
@@ -379,6 +380,11 @@ public final class CartelaCena implements CenaNoJogo {
 			Ponteiro.mover(palco, 1, 1);
 			abrir();
 			palco.foto(String.format(Locale.ROOT, "%s_%d", nome, Integer.bitCount(feitas)));
+		}
+		for (int fechadas : new int[] { 5, 50 }) {
+			por(metas, 0b010_100_011, fechadas);
+			abrir();
+			palco.foto(nome + "_tinta_" + fechadas);
 		}
 		por(metas, 0b010_100_011, 12);
 		// o do meio, com a dica

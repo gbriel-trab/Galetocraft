@@ -28,6 +28,7 @@ import br.galetocraft.mestre.NoiteDosSete;
 import br.galetocraft.meta.Caderneta;
 import br.galetocraft.mundo.Dia;
 import br.galetocraft.registro.ModEntidades;
+import br.galetocraft.registro.ModItens;
 import br.galetocraft.rinha.Desafio;
 import br.galetocraft.rinha.EventosRinha;
 import br.galetocraft.rinha.GerenciadorRinhas;
@@ -58,6 +59,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
@@ -369,6 +371,9 @@ public final class Galistas {
 		return new Fala(Textos.t(chave + (1 + p.getRandom().nextInt(quantas))), null);
 	}
 
+	/** Quanta quirera ele deixa a quem já sabe onde mora todo mundo. */
+	private static final int QUIRERA = 4;
+
 	/** Onde mora um galeto que falta no Galetário. A pista fica guardada lá, com o nome de quem contou. */
 	private static Fala segredo(ServerPlayer p, String quem) {
 		final DadosGaletocraft d = DadosGaletocraft.get();
@@ -376,8 +381,11 @@ public final class Galistas {
 		final boolean unicoLivre = todas.stream().filter(e -> Pistas.morada(e.id()) != null && Pistas.morada(e.id()).unico())
 				.noneMatch(e -> Encontros.jaCapturado(p.level().getServer(), e.id()));
 		final Especie e = Pistas.escolher(todas, Descobertas.de(p), unicoLivre, Pistas.Agora.em(p.level()), p.getRandom());
-		if (e == null)
+		if (e == null) {
+			// o livro está completo: em vez do segredo, um punhado de quirera
+			p.getInventory().placeItemBackInInventory(new ItemStack(ModItens.QUIRERA, QUIRERA));
 			return new Fala(Textos.t("galista.sabe_tudo"), null);
+		}
 		Descobertas.guardarPista(p, e.id(), quem);
 		return new Fala(Pistas.texto(e), Textos.t("galista.guardada", Component.keybind("key.galetocraft.galetario")).withStyle(ChatFormatting.GRAY));
 	}
@@ -393,6 +401,11 @@ public final class Galistas {
 	public static GalistaEntity testeTentar(ServerPlayer p) {
 		ONDE_ESTAVA.putIfAbsent(p.getUUID(), p.position());
 		return podeReceber(p) ? trazer(p) : null;
+	}
+
+	/** Só para o teste automático: o que o vencido conta a este jogador. */
+	public static String testeSegredo(ServerPlayer p) {
+		return segredo(p, "Dona Nenê").frase().getString();
 	}
 
 	/** Só para o teste automático: esquece que já veio um hoje. */

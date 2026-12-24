@@ -22,14 +22,19 @@ import br.galetocraft.jogador.PenaDoJogador;
 import br.galetocraft.registro.ModItens;
 import br.galetocraft.rinha.AcessoRinha;
 import br.galetocraft.rinha.GerenciadorRinhas;
+import br.galetocraft.spawn.AcessoVisitas;
 import br.galetocraft.teste.mixin.GuiAcesso;
 import br.galetocraft.texto.Textos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -168,6 +173,7 @@ public final class CapturaCena implements CenaNoJogo {
 		palco.comando("tp @p 0.5 -60 0.5 0 0");
 		final UUID g = aparece(quem);
 		PenaNoPalco.sorte(palco, pega);
+		palco.fazerNoCliente(mc -> mc.gui.getChat().clearMessages(true));
 		palco.conferir(palco.noServidor(p -> PenaNoPalco.tentar(p, achar(p, g))), nome + ": o feixe prende");
 		palco.conferir(palco.esperarAte(20, () -> mostra(g) == Momento.PRENDEU), nome + ": o cliente mostra o feixe");
 		final Vec3 onde = palco.noServidor(p -> achar(p, g).position());
@@ -208,6 +214,7 @@ public final class CapturaCena implements CenaNoJogo {
 		}
 		palco.conferir(palco.noServidor(p -> Cisma.cismado(achar(p, g), p)), "no terceiro erro ele cisma");
 		palco.conferir(palco.noCliente(mc -> Cisma.cismado((GaloEntity) mc.level.getEntity(g), mc.player)), "e o cliente sabe");
+		palco.conferir(palco.noServidor(p -> Cisma.cismado(salvoELido(p, achar(p, g)), p)), "a cisma é salva com ele: sair e voltar não zera");
 		palco.esperarAte(200, () -> palco.noServidor(p -> !achar(p, g).isAssustado() && achar(p, g).onGround()));
 		RinhaNoPalco.mirar(palco, g, 4);
 		palco.conferir(palco.esperarAte(80, () -> palco.noServidor(p -> deCostas(p, achar(p, g)))), "cismado, ele vira as costas");
@@ -234,6 +241,15 @@ public final class CapturaCena implements CenaNoJogo {
 		palco.conferir(usar(g, true), "e a Pena tenta de novo");
 		palco.conferirIgual(50, chance, "com a chance do começo");
 		palco.conferirIgual(1, noBando("taturico"), "e ele vem");
+	}
+
+	/** Este galeto depois de gravado com o mundo e lido de novo. */
+	private static GaloEntity salvoELido(ServerPlayer p, GaloEntity g) {
+		final TagValueOutput saida = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, p.registryAccess());
+		g.saveWithoutId(saida);
+		final GaloEntity outro = (GaloEntity) g.getType().create(p.level(), EntitySpawnReason.LOAD);
+		outro.load(TagValueInput.create(ProblemReporter.DISCARDING, p.registryAccess(), saida.buildResult()));
+		return outro;
 	}
 
 	private static boolean deCostas(ServerPlayer p, GaloEntity g) {
@@ -437,6 +453,7 @@ public final class CapturaCena implements CenaNoJogo {
 		palco.conferir(usar(g, false), "a Pena tenta");
 		palco.conferirIgual(-1, chance, "sem sorte nenhuma no meio");
 		palco.conferirIgual(1, noBando("quetzalcoco"), "a Lenda vencida vem com certeza");
+		palco.fazerNoServidor(AcessoVisitas::lendaLivre);
 	}
 
 	// ---------------------------------------------------------------- dois jogadores no mesmo galeto

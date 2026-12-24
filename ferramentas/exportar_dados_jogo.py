@@ -128,7 +128,7 @@ def exportar(banco: Path):
     progressao = {
         "_origem": origem,
         "xp_rinha": {
-            "formula": "floor((25 + 15*L) * M_raridade * C_desafio * M_modo); C = max(0.25, min(1.50, 1 + 0.03*(L - P))) (v1260)",
+            "formula": "floor((25 + 15*max(L, P)) * M_raridade * C_desafio * M_modo); C = max(0.50, min(1.50, 1 + 0.03*(L - P))) (v1260, mudada pelo dono em 24/12/2026)",
             "fator_raridade": fat_rar,
             "fator_modalidade": fat_mod,
         },

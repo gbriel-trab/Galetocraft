@@ -163,13 +163,26 @@ public final class Regras {
 	}
 
 	/**
-	 * XP de Rinha vencida por oponente derrotado (v1260): floor((25 + 15·L) · M_raridade · C · M_modo),
-	 * C = max(0,25, min(1,5, 1 + 0,03·(L − P))), P = maior nível dos participantes que entraram em campo.
+	 * XP de Rinha vencida, por oponente derrotado: floor((25 + 15·max(L, P)) · M_raridade · C · M_modo),
+	 * C = max(0,5, min(1,5, 1 + 0,03·(L − P))), P = maior nível dos participantes que entraram em campo. A vitória vale pelo nível do
+	 * galeto do jogador: contra quem é bem mais fraco, a metade; contra quem é mais forte, mais. É o que faz o mato, que para no 50,
+	 * continuar valendo a pena depois dele (pedido do dono, 24/12/2026).
 	 */
 	public static long xpRinha(DadosGaletocraft dados, String raridadeOponente, int nivelOponente, int maiorNivelParticipante,
 			String modalidade) {
-		final double c = Math.max(0.25, Math.min(1.5, 1 + 0.03 * (nivelOponente - maiorNivelParticipante)));
-		return (long) Math.floor((25 + 15 * nivelOponente) * dados.xpRinhaRaridade(raridadeCaptura(raridadeOponente)) * c
-				* dados.xpRinhaModalidade(modalidade));
+		return xp(dados, raridadeOponente, Math.max(nivelOponente, maiorNivelParticipante), nivelOponente - maiorNivelParticipante, 0.5, modalidade);
+	}
+
+	/**
+	 * A base da captura de espécie repetida: a conta que a vitória tinha até a 0.3.0, só pelo nível de quem foi capturado e com desconto
+	 * de até três quartos. Com a conta da vitória, passar a Pena em galeto fraco seria o melhor treino do jogo.
+	 */
+	public static long xpCapturaRepetida(DadosGaletocraft dados, String raridade, int nivel, int maiorNivelDoBando) {
+		return xp(dados, raridade, nivel, nivel - maiorNivelDoBando, 0.25, "PvE_selvagem");
+	}
+
+	private static long xp(DadosGaletocraft dados, String raridade, int nivel, int diferenca, double minimo, String modalidade) {
+		final double c = Math.max(minimo, Math.min(1.5, 1 + 0.03 * diferenca));
+		return (long) Math.floor((25 + 15 * nivel) * dados.xpRinhaRaridade(raridadeCaptura(raridade)) * c * dados.xpRinhaModalidade(modalidade));
 	}
 }

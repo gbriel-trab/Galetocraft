@@ -34,6 +34,7 @@ FITAS = {
     "azul": ("1C4680", "2C66B0", "3F86D8", "82B8F2"),
     "vermelha": ("6E1712", "9C2620", "C8362A", "EC7A62"),
     "dourada": ("8A5A0C", "C98A17", "FFC23D", "FFF0A0"),
+    "estrelada": ("2A1A5E", "46319A", "6A4FD0", "A591F2"),
 }
 FESTA = ("vermelha", "dourada", "verde", "azul")
 
@@ -44,7 +45,9 @@ def cor(nome, t):
 
 
 def da_fita(nome, t, x, y):
-    """A fita de festa é listrada na diagonal com as cores das outras."""
+    """A fita de festa é listrada na diagonal com as cores das outras; a estrelada é a noite, com pontinhos de ouro."""
+    if nome == "estrelada" and t and (x * 5 + y * 3) % 13 == 0:
+        return cor("dourada", 3 if (x + y) % 2 else 2)
     return cor(nome if nome != "de_festa" else FESTA[((x + y) // 3) % len(FESTA)], t)
 
 

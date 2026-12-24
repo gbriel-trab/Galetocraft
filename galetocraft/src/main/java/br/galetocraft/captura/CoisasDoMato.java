@@ -47,6 +47,7 @@ public final class CoisasDoMato {
 		PayloadTypeRegistry.playS2C().register(Milho.TIPO, Milho.CODEC);
 		PayloadTypeRegistry.playS2C().register(Apito.TIPO, Apito.CODEC);
 		QuireraGoal.registrar();
+		ApitoItem.registrar();
 		VassouraBlock.carregar();
 		PenasMestras.registrar();
 	}

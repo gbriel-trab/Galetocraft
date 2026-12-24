@@ -15,6 +15,8 @@ public final class Numeros {
 	public static final int COMPADRE_PODER = n("compadres_poder_ate"), COMPADRE_FOLEGO = n("compadres_folego_ate");
 	/** Quantos redutos cabem por pessoa, quantos iguais soltos fazem um e até que distância um do outro. */
 	public static final int REDUTOS = n("redutos_por_pessoa"), SOLTOS = n("soltos_para_reduto"), RAIO = n("raio_do_reduto");
+	/** Com tantos soltos no reduto vêm dois por dia; com tantos, um deles tem sangue melhor. */
+	public static final int REDUTO_DOIS = n("soltos_para_dois_por_dia"), REDUTO_SANGUE = n("soltos_para_sangue_melhor");
 	/** Troca: até onde se oferece e se aperta a mão; além de {@link #TROCA_CANCELA}, ela se desfaz. */
 	public static final int TROCA_ALCANCE = n("troca_distancia"), TROCA_CANCELA = n("troca_cancela_a");
 	/** Ticks para o outro aceitar a oferta de trocar, e sem ninguém mexer em nada. */

@@ -176,6 +176,8 @@ public final class EscadaCena implements CenaNoJogo {
 		palco.conferir(palco.noServidor(p -> p.getAdvancements().getOrStartProgress(((net.minecraft.server.level.ServerLevel) p.level()).getServer().getAdvancements()
 				.get(br.galetocraft.GaletocraftMod.id("caderneta/escada"))).isDone()), "a caderneta marca a meta da escada");
 		palco.conferir(PlumasCena.LEU.stream().anyMatch(t -> t.contains(palco.noCliente(mc -> br.galetocraft.texto.Textos.s("escada.fita.verde")))), "o chat conta a cor nova: " + PlumasCena.LEU);
+		palco.conferir(PlumasCena.LEU.stream().anyMatch(t -> t.equals(palco.noCliente(mc -> br.galetocraft.texto.Textos.s("escada.prenda", br.galetocraft.texto.Textos.s("estandarte.desenho.escada"))))),
+				"e o desenho de estandarte que veio com ela");
 	}
 
 	// ---------------------------------------------------------------- perder, fugir e sair
@@ -291,7 +293,7 @@ public final class EscadaCena implements CenaNoJogo {
 	private void fitaNoMundo() {
 		palco.comando("tp @p 0.5 -60 1.2 0 22");
 		palco.fazerNoCliente(mc -> mc.options.hideGui = true);
-		for (int r : new int[] { 3, 7, 10, 17, 24, 31 }) {
+		for (int r : new int[] { 3, 7, 10, 17, 24, 27, 31 }) {
 			palco.fazerNoServidor(p -> Escada.testePor(p, r, r));
 			palco.esperar(6);
 			palco.foto("fita_" + r);
@@ -301,7 +303,7 @@ public final class EscadaCena implements CenaNoJogo {
 		palco.foto("fita_de_longe");
 		palco.fazerNoCliente(mc -> mc.options.hideGui = false);
 		palco.comando("tp @p 0.5 -60 0.5 0 12");
-		for (int r : new int[] { 8, 22 }) {
+		for (int r : new int[] { 8, 22, 30 }) {
 			palco.fazerNoServidor(p -> Escada.testePor(p, r, r));
 			palco.conferir(palco.noServidor(p -> Escada.subir(p, ONDE)), "a Rinha abre com recorde " + r);
 			palco.conferir(palco.esperarAte(60, () -> palco.tela().equals("TelaRinha")), "a tela da Rinha também");

@@ -267,6 +267,11 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		this.preso = valor;
 		getNavigation().stop();
 		setDeltaMovement(Vec3.ZERO);
+		if (valor && !isDesmaiado()) { // o canto ou o gesto que ele fazia fica pela metade
+			stopTriggeredAnim(CONTROLADOR_ACAO, null);
+			stopTriggeredAnim(CONTROLADOR_VIDA, null);
+			this.acaoAte = this.tickCount;
+		}
 	}
 
 	@Override

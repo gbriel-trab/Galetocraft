@@ -81,7 +81,7 @@ public final class AvisoDaCartela implements Toast {
 	public void render(GuiGraphics g, Font font, long tempo) {
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, TelaCartela.sprite("papel"), 0, 0, width(), height());
 		if (metas.size() == 1) {
-			TelaCartela.desenho(g, metas.getFirst(), false, MARGEM, (height() - DESENHO) / 2, DESENHO);
+			TelaCartela.desenho(g, metas.getFirst(), null, MARGEM, (height() - DESENHO) / 2, DESENHO);
 			final int x = MARGEM * 2 + DESENHO;
 			int y = linhas.size() > 1 ? 6 : 10;
 			g.drawString(font, titulo(), x, y, LivroAntigo.TINTA_VERMELHA, false);
@@ -91,6 +91,6 @@ public final class AvisoDaCartela implements Toast {
 		}
 		g.drawString(font, titulo(), MARGEM, 6, LivroAntigo.TINTA_VERMELHA, false);
 		for (int i = 0; i < metas.size(); i++)
-			TelaCartela.desenho(g, metas.get(i), false, MARGEM + i * (DESENHO + 3), 18, DESENHO);
+			TelaCartela.desenho(g, metas.get(i), null, MARGEM + i * (DESENHO + 3), 18, DESENHO);
 	}
 }

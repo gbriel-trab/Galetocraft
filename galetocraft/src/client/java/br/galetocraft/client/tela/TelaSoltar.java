@@ -115,7 +115,13 @@ public class TelaSoltar extends TelaBase {
 		}
 		// a conta do reduto: um ninho cheio para cada um que já foi solto aqui, contando com este
 		final int botaoY = y + ALTURA - 14 - (trava == Trava.NENHUMA ? 2 * BOTAO_A + 3 : BOTAO_A);
-		if (trava == Trava.NENHUMA && Mato.formaReduto(especie()) && !MeusRedutos.ehReduto(galeto.especie())) {
+		final br.galetocraft.lacos.LugaresDoMato.Reduto casa = MeusRedutos.ondeEstou(galeto.especie());
+		if (trava == Trava.NENHUMA && casa != null) {
+			final int ry = botaoY - 15;
+			g.drawString(font, MeusRedutos.conta(casa), tx + MeusRedutos.ninhos(g, casa, tx, ry) + 4, ry + 2, Terreiro.SUAVE, true);
+			if (Galinheiro.sobre(mx, my, tx, ry - 1, tw, 13))
+				Terreiro.dica(g, font, List.copyOf(Galinheiro.frase(font, 0xFFF4E0, MeusRedutos.explica(casa))), mx, my);
+		} else if (trava == Trava.NENHUMA && Mato.formaReduto(especie())) {
 			final int ja = Math.min(Numeros.SOLTOS, MeusRedutos.soltosAqui(galeto.especie())), ry = botaoY - 15;
 			for (int i = 0; i < Numeros.SOLTOS; i++)
 				g.blitSprite(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, MeusRedutos.sprite("reduto"), tx + i * 16, ry, 13, 11,

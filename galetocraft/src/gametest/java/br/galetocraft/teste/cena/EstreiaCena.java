@@ -258,6 +258,7 @@ public final class EstreiaCena implements CenaNoJogo {
 		final List<UUID> ids = tres();
 		palco.conferir(esperarLicao("GOLPE"), "lição do golpe");
 		palco.conferir(pendente(), "a estreia ainda vale antes de perder");
+		palco.conferir(!palco.noServidor(br.galetocraft.mestre.Mestres::pronto), "e com ela por fazer nenhum Mestre vem acampar");
 		palco.fazerNoCliente(mc -> ((TelaRinha) mc.screen).acelerarSempre(true));
 		LutaDeTeste.ateOFim(palco, false);
 		palco.esperar(40);

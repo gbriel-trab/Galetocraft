@@ -52,6 +52,7 @@ public final class GalistaCena implements CenaNoJogo {
 		parte("chegada", this::chegadaERecusa);
 		parte("longe", this::deLonge);
 		parte("vitoria", this::vitoriaComPista);
+		parte("livro", this::livroCompleto);
 		parte("derrota", this::derrota);
 		parte("fuga", this::fuga);
 		parte("saidas", this::saidasNoMeio);
@@ -351,6 +352,21 @@ public final class GalistaCena implements CenaNoJogo {
 		mouse(0.5, 0.5);
 		sumirNaEstrada();
 		ninguemSobrou("depois da vitória");
+	}
+
+	/** Quem já pegou todo mundo não tem segredo para ouvir, mas também não fica de mãos vazias. */
+	private void livroCompleto() {
+		palco.fazerNoServidor(p -> {
+			final Map<String, Descobertas.Registro> m = new HashMap<>();
+			final DadosGaletocraft d = DadosGaletocraft.get();
+			for (int i = 1; i <= d.totalEspecies(); i++)
+				m.put(d.especie(i).id(), new Descobertas.Registro(true, List.of(), List.of()));
+			p.setAttached(Descobertas.TIPO, new Descobertas(m, Map.of()));
+			p.getInventory().clearContent();
+		});
+		palco.log("com o livro completo: " + palco.noServidor(Galistas::testeSegredo));
+		palco.conferirIgual(4, palco.noServidor(p -> p.getInventory().countItem(br.galetocraft.registro.ModItens.QUIRERA)), "com o livro completo, ele deixa quirera");
+		palco.comando("clear @p");
 	}
 
 	private void derrota() {

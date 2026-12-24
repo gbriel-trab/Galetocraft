@@ -334,11 +334,20 @@ class CartelaTest {
 		final Path pasta = Path.of("src/main/resources/assets/galetocraft/textures/gui/sprites/cartela");
 		for (MetaDaCartela m : MetaDaCartela.values())
 			assertTrue(Files.exists(pasta.resolve(m.id() + ".png")), "falta o desenho " + m.id());
-		for (String peca : List.of("carimbo", "papel", "tachinha", "pilha"))
+		for (String peca : List.of("carimbo", "carimbo_azul", "carimbo_verde", "carimbo_dourada", "carimbo_de_festa", "papel", "tachinha", "pilha"))
 			assertTrue(Files.exists(pasta.resolve(peca + ".png")), "falta " + peca);
 		try (Stream<Path> l = Files.list(pasta)) {
-			assertEquals(MetaDaCartela.values().length + 4, l.filter(p -> p.toString().endsWith(".png")).count(), "desenho sobrando");
+			assertEquals(MetaDaCartela.values().length + 8, l.filter(p -> p.toString().endsWith(".png")).count(), "desenho sobrando");
 		}
+	}
+
+	@Test
+	void aTintaDoCarimboMudaComAsFechadas() {
+		final int[] fechadas = { 0, 4, 5, 9, 10, 24, 25, 49, 50, 999 };
+		final List<Tinta> tintas = List.of(Tinta.VERMELHA, Tinta.VERMELHA, Tinta.AZUL, Tinta.AZUL, Tinta.VERDE, Tinta.VERDE, Tinta.DOURADA, Tinta.DOURADA, Tinta.DE_FESTA, Tinta.DE_FESTA);
+		assertEquals(tintas, IntStream.of(fechadas).mapToObj(Tinta::de).toList());
+		assertEquals(Tinta.AZUL, Tinta.de(0).proxima());
+		assertNull(Tinta.de(50).proxima());
 	}
 
 	@Test
