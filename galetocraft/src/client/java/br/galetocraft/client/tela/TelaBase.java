@@ -256,7 +256,7 @@ public abstract class TelaBase extends Screen {
 
 	/** Retrato (busto) do galeto: o rosto da espécie no meio da caixa, cortado por ela, olhando para o mouse. */
 	static void retrato(GuiGraphics g, String especie, int x1, int y1, int x2, int y2, int mouseX, int mouseY) {
-		final LivingEntity e = MODELOS.computeIfAbsent("retrato " + especie, chave -> criarModelo(especie));
+		final LivingEntity e = MODELOS.computeIfAbsent(especie + "_retrato", chave -> criarModelo(especie));
 		if (e == null || !(Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(e) instanceof GaloRenderer<?> desenho))
 			return;
 		// ciscando ou descendo da nuvem, o rosto sairia do quadro
