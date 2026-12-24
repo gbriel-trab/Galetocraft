@@ -92,6 +92,10 @@ public abstract class TelaBase extends Screen {
 		return atalho(t -> t.matches(evento)) || toque.tecla(evento) || rolagem.tecla(evento) || super.keyPressed(evento);
 	}
 
+	/** O Minecraft poria o cursor na primeira caixa de uma tela aberta pelo teclado, e as setas ficariam presas nela. A que já abre para escrever pede. */
+	@Override
+	protected void setInitialFocus() {}
+
 	/** Um botão de madeira com o texto no meio. Apagado, ele aparece e não se toca. Devolve se está aceso. */
 	final boolean botao(GuiGraphics g, String nome, int x, int y, int w, int h, String txt, boolean ativo, int mx, int my, Runnable acao) {
 		final boolean aceso = ativo && toque.por(nome, x, y, w, h, mx, my, acao);
@@ -112,6 +116,16 @@ public abstract class TelaBase extends Screen {
 	/** Para o teste automático: quem o teclado escolheu, ou "". */
 	public String testeTeclado() {
 		return toque.escolhida();
+	}
+
+	/** Para o teste automático: o teclado vai direto para esta coisa. */
+	public void testeIr(String nome) {
+		toque.escolher(nome);
+	}
+
+	/** Para o teste automático: onde está a dica, com a moldura {x, y, largura, altura}, ou null. */
+	public int @Nullable [] testeDica() {
+		return Terreiro.ondeADica;
 	}
 
 	@Override
