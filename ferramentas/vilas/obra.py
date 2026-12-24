@@ -1,0 +1,194 @@
+"""Junta as plantas de um estilo com o traçado e escreve os arquivos de mundo: peças (.nbt), conjuntos, construções e etiquetas.
+
+Um conjunto é a lista do que pode entrar num encaixe. Peças da praça e lotes são rígidas (escrevem o próprio chão e o próprio ar); as
+ruas acompanham o terreno, bloco por bloco.
+"""
+import json
+import shutil
+
+from . import barracas, tracado as T
+from .jogo import NOSSOS
+
+NS = "galetocraft:"
+VAZIO = "minecraft:empty"
+# distância de cada tamanho: até onde uma peça pode chegar, contada do meio da praça (o jogo aceita até 116)
+TAMANHOS = dict(sitio=dict(size=2, alcance=64), vila=dict(size=2, alcance=80), cidade=dict(size=3, alcance=104))
+ESPALHA = dict(povoados=dict(spacing=48, separation=20, salt=10387312), cidades=dict(spacing=100, separation=40, salt=77001122))
+PESO = dict(sitio=6, vila=4)
+
+
+class Obra:
+    def __init__(self, modulo):
+        self.m, self.e = modulo, modulo.E
+        self.pecas, self.conjuntos, self.solo = {}, {}, set()
+        self.raiz = NS + "vila/%s/" % self.e.id
+
+    # ---- cadastro
+    def peca(self, nome, p, solta=False, **praca):
+        """solta: a peça acompanha o terreno (rua)."""
+        if any(t in ("capacho", "banca", "ladrilho") for t, *_ in p.marcas):
+            p.lembrar(self.e.id, **praca)
+        self.pecas[nome] = p
+        if solta:
+            self.solo.add(nome)
+        return nome
+
+    def conjunto(self, nome, *pecas):
+        """pecas: nomes, ou pares (nome, peso). Devolve o endereço do conjunto."""
+        self.conjuntos[nome] = [p if isinstance(p, tuple) else (p, 1) for p in pecas]
+        assert self.conjuntos[nome], "conjunto vazio: " + nome
+        return self.raiz + nome
+
+    def casas(self, nome, plantas, cores, canto=None):
+        """Um conjunto de casas. canto: "d" (sobra espaço para o lado de maior x), "e" (para o de menor) ou None (tanto faz)."""
+        pecas = []
+        for k in plantas:
+            for c in cores:
+                for lado in (canto,) if canto else ("d", "e"):
+                    pecas.append(self.casa(k, c % len(self.e.cores), lado))
+        return self.conjunto(nome, *pecas)
+
+    def casa(self, planta, cor, lado="d"):
+        nome = "casa/%s_%d%s" % (planta, cor, lado)
+        if nome not in self.pecas:
+            p = self.m.CASAS[planta](self.e.cores[cor])
+            assert p.tam[0] <= 17 and p.tam[2] <= 21, "a casa %s não cabe no lote: %s" % (planta, p.tam)
+            self.peca(nome, T.lote(p) if lado == "d" else T.lote_espelhado(p))
+        return nome
+
+    def larga(self, planta):
+        return self.m.CASAS[planta](self.e.cores[0]).tam[0]
+
+    # ---- os três tamanhos
+    def tudo(self):
+        e, m = self.e, self.m
+        nomes = list(m.CASAS)
+        g1, g2 = nomes[0::2], nomes[1::2]                                       # vizinhas nunca saem do mesmo grupo
+        estreitas = [n for n in nomes if self.larga(n) <= 13]
+        a1, a2 = [n for n in g1 if n in estreitas] or estreitas, [n for n in g2 if n in estreitas] or estreitas
+        rasas = [n for n in estreitas if m.CASAS[n](e.cores[0]).tam[2] <= 17] or estreitas[-1:]
+        sede = max(nomes, key=self.larga)
+        cores = range(len(e.cores))
+        # o que serve aos três
+        for o in barracas.OFICIOS:
+            self.conjunto("banca/" + o, self.peca("banca/" + o, T.barraca(e, o)))
+        feira = {o: self.raiz + "banca/" + o for o in barracas.OFICIOS}
+        self.conjunto("marco", self.peca("marco", T.lote(m.MARCO(e.cores[0]))))
+        self.conjunto("bosque", *(self.peca("bosque_%d" % i, T.bosque(e, i)) for i in (0, 1)))
+        self.conjunto("benzedeira", *(self.peca("benzedeira_%d" % c, T.lote(m.BENZEDEIRA(e.cores[c]))) for c in (1, 3)))
+        self.conjunto("terreiro", self.peca("terreiro", T.lote(m.TERREIRO(e.cores[0]))))
+        self.conjunto("verde", *(self.peca("verde_" + k, T.lote(f(e.cores[0]))) for k, f in m.VERDES.items()))
+        self.conjunto("porteira", self.peca("porteira", T.porteira(e)))
+        # sítio
+        self.casas("sitio/sede", [sede], cores)
+        self.casas("sitio/casa_a", a1, (0, 2)), self.casas("sitio/casa_b", [n for n in a2 if n != sede] or a1, (1, 3))
+        self.conjunto("sitio/trilha", self.peca("sitio/trilha", T.rua(e, 13, segue=self.raiz + "porteira", semente=3), solta=True))
+        self.conjunto("sitio/praca", self.peca("sitio/praca", T.praca_do_sitio(e, self._conjuntos("sitio", ("sede", "casa_a", "casa_b", "trilha"), feira)), tamanho="sitio"))
+        # vila
+        self.casas("vila/norte_a", a1, (0, 2)), self.casas("vila/norte_b", g2, (1, 3), "e")
+        self.casas("vila/sul_a", a2, (0, 1, 2)), self.casas("vila/sul_b", g1, (3, 1), "d")
+        self.casas("vila/fora", nomes, cores)
+        self.conjunto("vila/sorteada_a", "banca/raizes", "banca/armarinho", "banca/olaria"), self.conjunto("vila/sorteada_b", "banca/barbearia", "banca/cordel", "banca/garimpo")
+        self.conjunto("vila/quintais", *(self.peca("vila/quintais_" + k, T.quintais(e, m.TERREIRO(e.cores[0]), f(e.cores[0]), 39)) for k, f in m.VERDES.items()))
+        self.conjunto("vila/rua_norte", self.peca("vila/rua_norte", T.rua(e, 21, oeste=self.raiz + "vila/fora", segue=self.raiz + "porteira", semente=1), solta=True))
+        self.conjunto("vila/rua_sul", self.peca("vila/rua_sul", T.rua(e, 21, leste=self.raiz + "benzedeira", segue=self.raiz + "porteira", semente=2), solta=True))
+        k = self._conjuntos("vila", ("norte_a", "norte_b", "sul_a", "sul_b", "sorteada_a", "sorteada_b", "quintais", "rua_norte", "rua_sul"), feira)
+        self.conjunto("vila/praca", self.peca("vila/praca", T.praca_da_vila(e, k), tamanho="vila"))
+        # cidade
+        largas = list(m.GRANDES)
+        self.conjunto("cidade/armazem", *(self.peca("cidade/%s_%d" % (largas[0], c), T.lote(m.GRANDES[largas[0]](e.cores[c]))) for c in cores))
+        for lado, cs in (("a", (0, 2)), ("b", (1, 3))):
+            self.conjunto("cidade/geminadas_" + lado, *(self.peca("cidade/%s_%d" % (largas[1], c), T.lote(m.GRANDES[largas[1]](e.cores[c]))) for c in cs))
+        self.casas("cidade/sul", [sede], cores)
+        self.casas("cidade/leste_a", a1, (1, 3)), self.casas("cidade/leste_b", a2, (0, 2))
+        self.casas("cidade/fora_a", g1, (0, 1)), self.casas("cidade/fora_b", g2, (2, 3))
+        fundas = [n for n in estreitas if m.CASAS[n](e.cores[0]).tam[2] <= 20]
+        self.casas("cidade/dentro_o", [n for n in fundas if n not in rasas] or fundas, (2, 3)), self.casas("cidade/dentro_e", rasas, cores)
+        self.conjunto("cidade/pracinha", self.peca("cidade/pracinha", T.lote(m.PRACINHA(e.cores[0]))))
+        self.conjunto("cidade/quintais", *(self.peca("cidade/quintais_" + k, T.quintais(e, m.TERREIRO(e.cores[0]), f(e.cores[0]), 49, saida=self.raiz + "cidade/pracinha")) for k, f in m.VERDES.items()))
+        self.conjunto("cidade/porteira", self.peca("cidade/porteira", T.porteira(e, True)))
+        self.conjunto("cidade/mirante", self.peca("cidade/mirante", T.mirante(e, True)))
+        self.conjunto("cidade/poco", self.peca("cidade/poco", T.fim_do_poco(e, True)))
+        r = lambda n: self.raiz + "cidade/" + n
+        # (braço, lado de fora, fora do segundo trecho, dentro do segundo trecho, fim)
+        for braco, fora, dentro, fim in (("no", "oeste", r("dentro_o"), r("porteira")), ("ne", "leste", r("dentro_e"), r("mirante")),
+                                         ("so", "leste", r("dentro_o"), r("poco")), ("se", "oeste", self.raiz + "benzedeira", r("porteira"))):
+            outro = "leste" if fora == "oeste" else "oeste"
+            s = "no ne so se".split().index(braco)
+            self.conjunto("cidade/rua_%s_2" % braco, self.peca("cidade/rua_%s_2" % braco, T.rua(e, 21, **{fora: r("fora_b"), outro: dentro}, segue=fim, semente=20 + s, calcada=True), solta=True))
+            self.conjunto("cidade/rua_" + braco, self.peca("cidade/rua_" + braco, T.rua(e, 21, **{fora: r("fora_a")}, segue=r("rua_%s_2" % braco), semente=10 + s, calcada=True), solta=True))
+        k = self._conjuntos("cidade", ("armazem", "geminadas_a", "geminadas_b", "sul", "leste_a", "leste_b", "quintais", "rua_no", "rua_ne", "rua_so", "rua_se"), feira)
+        self.conjunto("cidade/praca", self.peca("cidade/praca", T.praca_da_cidade(e, k), tamanho="cidade"))
+        return self
+
+    def _conjuntos(self, tamanho, proprios, feira):
+        comuns = {k: self.raiz + k for k in ("marco", "bosque", "terreiro", "verde", "benzedeira")}
+        return {**comuns, **feira, **{k: self.raiz + tamanho + "/" + k for k in proprios}}
+
+    # ---- arquivos
+    def elemento(self, nome):
+        if nome in self.solo:
+            return dict(element_type="minecraft:legacy_single_pool_element", location=self.raiz + nome, processors=NS + "rua", projection="terrain_matching")
+        return dict(element_type="minecraft:single_pool_element", location=self.raiz + nome, processors=dict(processors=[]), projection="rigid")
+
+    def arquivos(self):
+        """{caminho dentro de data/: dicionário ou bytes}"""
+        r = {}
+        for nome, p in self.pecas.items():
+            r["galetocraft/structure/vila/%s/%s.nbt" % (self.e.id, nome)] = p.bytes()
+        for nome, l in self.conjuntos.items():
+            r["galetocraft/worldgen/template_pool/vila/%s/%s.json" % (self.e.id, nome)] = dict(fallback=VAZIO, elements=[dict(element=self.elemento(n), weight=w) for n, w in l])
+        for t, v in TAMANHOS.items():
+            r["galetocraft/worldgen/structure/%s_%s.json" % (t, self.e.id)] = dict(
+                type="minecraft:jigsaw", biomes="#galetocraft:has_structure/vila_" + self.e.id, step="surface_structures", spawn_overrides={},
+                terrain_adaptation="beard_thin", start_pool=self.raiz + t + "/praca", size=v["size"], start_height=dict(absolute=0),
+                project_start_to_heightmap="WORLD_SURFACE_WG", max_distance_from_center=v["alcance"], use_expansion_hack=False)
+        r["galetocraft/tags/worldgen/biome/has_structure/vila_%s.json" % self.e.id] = dict(values=list(self.m.BIOMAS))
+        return r
+
+
+def gerais(estilos):
+    """O que não é de um estilo só."""
+    def espalha(quem, **mais):
+        return dict(type="minecraft:random_spread", **ESPALHA[quem], **mais)
+
+    regra = lambda b, acha, vira, sorte=None: dict(
+        input_predicate=dict(block=b, predicate_type="minecraft:block_match") if sorte is None else dict(block=b, predicate_type="minecraft:random_block_match", probability=sorte),
+        location_predicate=dict(block=acha, predicate_type="minecraft:block_match") if acha else dict(predicate_type="minecraft:always_true"), output_state=vira)
+    agua = dict(Name="minecraft:water", Properties=dict(level="0"))
+    construcoes = [NS + t + "_" + e for e in estilos for t in TAMANHOS]
+    return {
+        # as nossas vilas tomam o lugar das do jogo; as antigas continuam nos arquivos
+        "minecraft/worldgen/structure_set/villages.json": dict(placement=espalha("povoados", exclusion_zone=dict(chunk_count=10, other_set=NS + "cidades")),
+            structures=[dict(structure=NS + t + "_" + e, weight=w) for e in estilos for t, w in PESO.items()]),
+        "galetocraft/worldgen/structure_set/cidades.json": dict(placement=espalha("cidades"), structures=[dict(structure=NS + "cidade_" + e, weight=1) for e in estilos]),
+        "galetocraft/tags/worldgen/structure/vilas.json": dict(values=construcoes),
+        "minecraft/tags/worldgen/structure/village.json": dict(values=["#galetocraft:vilas"]),
+        # onde a rua passa por cima d'água ela vira ponte, e a beira dela continua água
+        "galetocraft/worldgen/processor_list/rua.json": dict(processors=[dict(processor_type="minecraft:rule", rules=[
+            regra("minecraft:grass_block", "minecraft:water", agua),
+            *(regra("minecraft:" + b, "minecraft:water", dict(Name="minecraft:spruce_planks")) for b in ("dirt_path", "cobblestone", "stone_bricks", "andesite")),
+            regra("minecraft:dirt_path", None, dict(Name="minecraft:grass_block", Properties=dict(snowy="false")), .06)])]),
+        "galetocraft/loot_table/chests/vila/casa.json": BAU,
+    }
+
+
+def _item(nome, peso, de=1, ate=1):
+    return {"type": "minecraft:item", "name": "minecraft:" + nome, "weight": peso, "functions": [{"function": "minecraft:set_count", "count": {"type": "minecraft:uniform", "min": de, "max": ate}}]}
+
+
+# coisas de casa: nada que valha uma viagem
+BAU = {"type": "minecraft:chest", "random_sequence": "galetocraft:chests/vila/casa", "pools": [{"rolls": {"type": "minecraft:uniform", "min": 3, "max": 6}, "bonus_rolls": 0, "entries": [
+    _item("bread", 10, 1, 3), _item("apple", 8, 1, 3), _item("wheat", 8, 1, 4), _item("wheat_seeds", 8, 2, 5), _item("carrot", 6, 1, 3), _item("potato", 6, 1, 3), _item("beetroot_seeds", 5, 1, 3),
+    _item("pumpkin_seeds", 4, 1, 2), _item("melon_seeds", 4, 1, 2), _item("sugar_cane", 4, 1, 3), _item("cookie", 4, 1, 3), _item("string", 5, 1, 3), _item("paper", 4, 1, 2), _item("stick", 4, 1, 4),
+    _item("candle", 3, 1, 2), _item("clay_ball", 3, 1, 4), _item("flower_pot", 2), _item("white_wool", 2, 1, 2), _item("feather", 3, 1, 3), _item("iron_nugget", 2, 1, 4)]}]}
+
+
+def escrever(arquivos, raiz=NOSSOS / "data"):
+    """Troca os arquivos das vilas pelos de agora; peça que saiu do desenho some da pasta."""
+    for velha in ("galetocraft/structure/vila", "galetocraft/worldgen", "galetocraft/tags/worldgen"):
+        shutil.rmtree(raiz / velha, ignore_errors=True)
+    for cam, d in arquivos.items():
+        f = raiz / cam
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_bytes(d if isinstance(d, bytes) else (json.dumps(d, ensure_ascii=False, indent="\t") + "\n").encode())

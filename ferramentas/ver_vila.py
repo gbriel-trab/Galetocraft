@@ -1,11 +1,13 @@
-"""Olha uma peça das vilas sem abrir o Minecraft: maquete, rua e corte por dentro.
+"""Olha as vilas sem abrir o Minecraft: uma peça sozinha (maquete, rua e corte por dentro) ou a vila inteira montada.
 
 Uso: python3 ferramentas/ver_vila.py <estilo> <planta> [cor] [saida.png] [dia|tarde|noite]
+     python3 ferramentas/ver_vila.py <estilo> sitio|vila|cidade [semente] [saida.png] [dia|tarde|noite] [plano|ladeira]
 """
 import importlib
+import math
 import sys
 
-from vilas import desenho as D
+from vilas import desenho as D, montagem
 from vilas.kit import CHAO
 
 
@@ -23,7 +25,27 @@ def olhar(p, saida, hora="dia", larg=560, alto=420, colunas=3):
     D.folha(fotos, colunas).save(saida)
 
 
+TERRENO = dict(plano=lambda x, z: 0, ladeira=lambda x, z: round(x * .16 + 3 * math.sin(z / 17)))
+
+
+def olhar_vila(obra, tamanho, semente, saida, hora="dia", terreno="plano", larg=1200, alto=800):
+    altura = TERRENO[terreno]
+    postas, _ = montagem.montar(obra, tamanho, semente, altura, giro=0)
+    cena = D.Cena({k: v for k, v in montagem.blocos(postas, altura).items() if v[0] != "minecraft:air"}, folga=1)
+    c = postas[0].caixa
+    mx, mz, y = (c[0] + c[3]) / 2, (c[2] + c[5]) / 2, c[1] + 1
+    lado = max(max(p.caixa[3] for p in postas) - min(p.caixa[0] for p in postas), max(p.caixa[5] for p in postas) - min(p.caixa[2] for p in postas))
+    fotos = [cena.pintar(D.aerea((mx, y + 4, mz), g, 35, larg / lado * .78, larg, alto), larg, alto, hora) for g in (40, 220)]
+    for de, para in (((c[0] + 6, y + 1.7, c[2] - 12), (mx, y + 3, mz)), ((mx, y + 1.7, c[5] - 8), (mx + 4, y + 4, c[2])), ((c[0] + 6, y + 1.7, c[5] - 2), (c[3], y + 5, mz)), ((mx, y + 22, c[5] + 26), (mx, y, mz))):
+        fotos.append(cena.pintar(D.olho(de, para, larg, alto), larg, alto, hora))
+    D.folha(fotos, 2).save(saida)
+
+
 if __name__ == "__main__":
-    estilo = importlib.import_module("vilas.estilos." + sys.argv[1])
-    cor = estilo.E.cores[int(sys.argv[3]) if len(sys.argv) > 3 else 0]
-    olhar(getattr(estilo, sys.argv[2])(cor), sys.argv[4] if len(sys.argv) > 4 else "vila.png", sys.argv[5] if len(sys.argv) > 5 else "dia")
+    estilo, planta, n, saida, hora, terreno = (sys.argv[1:] + ["", "", "0", "vila.png", "dia", "plano"][len(sys.argv) - 1:])[:6]
+    if planta in ("sitio", "vila", "cidade"):
+        from gerar_vilas import obra
+        olhar_vila(obra(estilo), planta, int(n), saida, hora, terreno)
+    else:
+        m = importlib.import_module("vilas.estilos." + estilo)
+        olhar(getattr(m, planta)(m.E.cores[int(n)]), saida, hora)

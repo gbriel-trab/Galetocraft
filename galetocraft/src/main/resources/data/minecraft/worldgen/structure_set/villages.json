@@ -1,0 +1,22 @@
+{
+	"placement": {
+		"type": "minecraft:random_spread",
+		"spacing": 48,
+		"separation": 20,
+		"salt": 10387312,
+		"exclusion_zone": {
+			"chunk_count": 10,
+			"other_set": "galetocraft:cidades"
+		}
+	},
+	"structures": [
+		{
+			"structure": "galetocraft:sitio_fazenda",
+			"weight": 6
+		},
+		{
+			"structure": "galetocraft:vila_fazenda",
+			"weight": 4
+		}
+	]
+}

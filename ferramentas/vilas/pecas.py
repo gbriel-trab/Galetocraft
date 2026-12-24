@@ -28,13 +28,19 @@ def horario(lado, vezes=1):
     return GIRO[(GIRO.index(lado) + vezes) % 4] if lado in GIRO else lado
 
 
+def girar(x, z, vezes):
+    """(x, z) girado vezes x 90 graus no sentido do relógio visto de cima."""
+    for _ in range(vezes % 4):
+        x, z = -z, x
+    return x, z
+
+
 def _girar(props, giro, espelho):
     """Os mesmos valores com o desenho espelhado (leste troca com oeste) e depois girado no sentido do relógio."""
     p = dict(props)
     if espelho:
-        for k in ("facing",):
-            if p.get(k) in ("east", "west"):
-                p[k] = OPOSTO[p[k]]
+        if p.get("facing") in ("east", "west"):
+            p["facing"] = OPOSTO[p["facing"]]
         if "hinge" in p:
             p["hinge"] = {"left": "right", "right": "left"}[p["hinge"]]
         if "rotation" in p:
@@ -102,10 +108,7 @@ class _Virado(Pincel):
         self.base, self.o, self.giro, self.espelho = base, (x, y, z), giro % 4, espelho
 
     def _onde(self, x, z):
-        if self.espelho:
-            x = -x
-        for _ in range(self.giro):
-            x, z = -z, x
+        x, z = girar(-x if self.espelho else x, z, self.giro)
         return x + self.o[0], z + self.o[2]
 
     def por(self, x, y, z, bloco, nbt=None):
@@ -158,6 +161,45 @@ class Peca(Pincel):
     def tirar(self, x, y, z):
         """Volta a ser do terreno."""
         self.b.pop((x, y, z), None)
+        return self
+
+    def colar(self, q, x, y, z, giro=0, espelho=False):
+        """Desenha outra peça dentro desta, com o canto de menor x e z em (x, y, z) depois de virada."""
+        larg, _, fundo = q.tam
+        cantos = [girar(-a if espelho else a, b, giro) for a in (0, larg - 1) for b in (0, fundo - 1)]
+        v = self.em(x - min(c[0] for c in cantos), y, z - min(c[1] for c in cantos), giro, espelho)
+        for (a, b, c), (nome, props, extra) in q.b.items():
+            v.por(a, b, c, (nome, props), extra)
+        for tipo, a, b, c, lado in q.marcas:
+            v.marcar(tipo, a, b, c, lado)
+        return self
+
+    def espelhada(self):
+        """Uma cópia com a esquerda no lugar da direita."""
+        return Peca(*self.tam).colar(self, 0, 0, 0, espelho=True).fechar()
+
+    def lembrar(self, estilo, **praca):
+        """Escreve as marcas na memória do capacho, da banca ou do ladrilho mais perto de cada uma.
+
+        Lá dentro a posição é contada a partir do bloco, como se ele olhasse para o norte: o jogo gira a peça, e o bloco sabe quanto.
+        """
+        donos = {(x, y, z): (tipo, lado, []) for tipo, x, y, z, lado in self.marcas if tipo in ("capacho", "banca", "ladrilho")}
+        soltas = [m for m in self.marcas if m[0] not in ("capacho", "banca", "ladrilho")]
+        guardam = [k for k, v in donos.items() if v[0] != "banca"]
+        assert guardam or not soltas, "marca sem dono: %s" % soltas
+        for tipo, x, y, z, lado in soltas:
+            k = min(guardam, key=lambda k: (x - k[0]) ** 2 + 4 * (y - k[1]) ** 2 + (z - k[2]) ** 2)
+            volta = -GIRO.index(donos[k][1])
+            dx, dz = girar(x - k[0], z - k[2], volta)
+            donos[k][2].append(dict(tipo=tipo, x=dx, y=y - k[1], z=dz, **({"lado": horario(lado, volta)} if lado else {})))
+        for (x, y, z), (tipo, lado, marcas) in donos.items():
+            nome, props, extra = self.b[x, y, z]
+            memoria = dict(id="galetocraft:" + tipo, estilo=estilo, **(extra or {}))
+            if marcas:
+                memoria["marcas"] = sorted(marcas, key=lambda m: (m["tipo"], m["y"], m["z"], m["x"]))
+            if tipo == "ladrilho":
+                memoria.update(praca)
+            self.b[x, y, z] = (nome, props, memoria)
         return self
 
     def encaixe(self, x, y, z, frente, nome, alvo, conjunto, topo=None, ordem=0, escolha=0):

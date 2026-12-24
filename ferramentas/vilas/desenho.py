@@ -363,7 +363,9 @@ class Cena:
                         continue
                 P.append((p[0] + x, p[1] + y, p[2] + z)); S.append(s); T.append(t); UV.append(uv); US.append(us); UT.append(ut)
                 TEX.append(tex); OLHA.append(olha); TINTA.append(tinta(nome, tinge)); N.append(n)
-                Q.append((q[0], q[1], q[2], corta is not None))
+                d = LADOS[_lado_de(n)]
+                beira = sum(v * (c - .5) for v, c in zip(d, p)) > .499              # encosta na borda ou passa dela: a luz é a do vizinho
+                Q.append((q[0], q[1], q[2], corta is not None or beira))
         return tuple(np.array(v, np.float64) for v in (P, S, T, UV, US, UT)) + (TEX, OLHA, TINTA, np.array(N), np.array(Q))
 
     def pintar(self, camera, larg, alt, hora="dia", corte=None):
