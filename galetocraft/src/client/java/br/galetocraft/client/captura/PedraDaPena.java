@@ -79,7 +79,8 @@ public final class PedraDaPena {
 	/** O lugar da pedra a partir do meio desta Pena, em blocos. A de Captura muda com o nível de quem a tem. */
 	static Vector3f doMeio(ItemStack pena, @Nullable Entity dono) {
 		final PenaEspecial especial = PenaEspecial.de(pena);
-		final float[] p = PEDRA[especial != null ? 5 + especial.ordinal() : PenaDoJogador.nivel(dono instanceof Player j ? j : Minecraft.getInstance().player) - 1];
+		final int qual = especial != null ? 5 + especial.ordinal() : PenaDoJogador.nivel(dono instanceof Player j ? j : Minecraft.getInstance().player) - 1;
+		final float[] p = PEDRA[Math.clamp(qual, 0, PEDRA.length - 1)];
 		return new Vector3f(p[0] / 16 - 0.5f, p[1] / 16 - 0.5f, 0);
 	}
 
