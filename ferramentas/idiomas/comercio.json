@@ -94,6 +94,7 @@
   "comercio.sem_noticia.mestre": ["Não ouvi falar de outro Mestre por perto. Essa eu não cobro!", "I haven't heard of another Master nearby. No charge for that!"],
   "comercio.sem_noticia.vila": ["Outra vila por perto? Dessa eu não soube. Não cobro!", "Another village nearby? I haven't heard of one. No charge!"],
   "comercio.noticia.mestre_acampado": ["Tem fumaça %2$s daqui, a uns %3$s blocos: é a fogueira de %1$s. Marquei no seu mapa!", "There's smoke %2$s of here, about %3$s blocks away: it's %1$s's campfire. I marked it on your map!"],
+  "comercio.noticia.primeira_vila": ["O vento trouxe cheiro de pastel: %1$s fica %2$s daqui, a uns %3$s blocos. Está no seu mapa!", "The wind smells of fresh pastries: %1$s is %2$s of here, about %3$s blocks away. It's on your map!"],
   "comercio.noticia.outra_vila": ["Conhece %1$s? Fica %2$s daqui, a uns %3$s blocos. Marquei no seu mapa!", "Have you been to %1$s? It's %2$s of here, about %3$s blocks away. I marked it on your map!"],
   "comercio.historia.1": ["%s de verdade? Espere, que a caneta até tremeu!", "A real %s? Hold on, my pen just shook!"],
   "comercio.historia.2": ["Anotei cada pena. %s vai virar verso!", "I wrote down every feather. %s is going to be a verse!"],

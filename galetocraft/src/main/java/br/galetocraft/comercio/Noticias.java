@@ -4,19 +4,26 @@ import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
+import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.comercio.Caderno.Ouvida;
 import br.galetocraft.galista.Pistas;
+import br.galetocraft.jogador.Recados;
 import br.galetocraft.mapa.Lugares;
 import br.galetocraft.mapa.Lugares.Lugar;
 import br.galetocraft.mestre.Mestres;
 import br.galetocraft.mestre.MestresNoMapa;
+import br.galetocraft.meta.Proximo;
 import br.galetocraft.mundo.Dia;
+import br.galetocraft.mundo.Rumo;
+import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.vila.Vila;
 import br.galetocraft.vila.Vilas;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -52,6 +59,26 @@ public final class Noticias {
 		};
 	}
 
+	static void tick(MinecraftServer servidor) {
+		for (ServerPlayer p : servidor.getPlayerList().getPlayers())
+			if ((servidor.getTickCount() + p.getId()) % 200 == 0)
+				primeira(p);
+	}
+
+	/** Quem já tem um trio e nunca viu uma vila fica sabendo da mais perto, uma vez: ela vai para o mapa e para os recados. */
+	private static void primeira(ServerPlayer p) {
+		final ServerLevel mundo = p.level();
+		if (Vilas.achouAlguma(p) || EquipeTreinador.de(p).equipe().size() < Proximo.BANDO_DO_MESTRE || GerenciadorRinhas.emCena(p) || !Vilas.sabeEmVolta(mundo, p.blockPosition()))
+			return;
+		final Caderno c = Caderno.de(p, Dia.hoje(mundo));
+		final Vila v = c.primeiraVila ? null : guia.maisPerto(mundo, p.blockPosition(), LONGE[LONGE.length - 1]);
+		if (v == null)
+			return;
+		c.primeiraVila = true;
+		c.vilas.add(new Ouvida(GlobalPos.of(mundo.dimension(), v.praca()), v.nome()));
+		Recados.avisar(p, Recados.Assunto.VILA, onde("comercio.noticia.primeira_vila", v.nome(), p, v.praca()), ChatFormatting.GOLD, false, v.praca());
+	}
+
 	private static @Nullable Component mestre(ServerPlayer p) {
 		final MestresNoMapa.Fogueira f = MestresNoMapa.contar(p, LONGE[LONGE.length - 1]);
 		return f == null ? null : onde("comercio.noticia.mestre_acampado", Mestres.nome(f.slug()), p, f.onde().pos());
@@ -79,11 +106,9 @@ public final class Noticias {
 		return null;
 	}
 
-	/** "Fulano acampou a nordeste daqui, a uns 120 blocos." O norte do Minecraft é o z que diminui. */
+	/** "Fulano acampou a nordeste daqui, a uns 120 blocos." */
 	private static Component onde(String chave, Component quem, ServerPlayer p, BlockPos la) {
-		final double dx = la.getX() + 0.5 - p.getX(), dz = la.getZ() + 0.5 - p.getZ();
-		final int rumo = Math.floorMod(Math.round((float) (Math.atan2(dx, -dz) / (Math.PI / 4))), 8);
-		return Textos.t(chave, quem, Textos.t("comercio.rumo." + rumo), Math.max(10, Mth.roundToward((int) Math.sqrt(dx * dx + dz * dz), 10)));
+		return Textos.t(chave, quem, Rumo.nome(p.position(), la), Rumo.longe(p.position(), la));
 	}
 
 	/** Para o mapa: as vilas de que ele só ouviu falar. A altura não conta: a praça pode ficar no alto do morro. */
