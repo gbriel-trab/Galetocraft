@@ -108,8 +108,8 @@ final class SimuladorRinha {
 	}
 
 	/**
-	 * A comida que um bom jogador daria agora, ou null: Broa com o Vigor na metade, Caldo se com o Fôlego cheio ele bateria bem
-	 * mais forte, Chá contra o estado ruim. Nunca na hora em que um golpe já derruba.
+	 * A comida que um bom jogador daria agora, ou null: Broa com o Vigor na metade, Caldo se com o Fôlego cheio ele bateria mais
+	 * forte, Chá contra o estado ruim. Nunca na hora em que um golpe já derruba.
 	 */
 	private static ItemDeRinha comeAgora(Rinha r) {
 		final Combatente m = r.meu();
@@ -124,7 +124,7 @@ final class SimuladorRinha {
 					m.energia = Regras.ENERGIA_MAX;
 					final double cheio = Comandante.dano(r, m, r.adv, melhor(r, m, r.adv));
 					m.energia = antes;
-					yield cheio >= agora * 1.5;
+					yield cheio >= agora * 1.1;
 				}
 				default -> m.estado != null;
 			})

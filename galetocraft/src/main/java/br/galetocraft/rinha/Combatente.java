@@ -46,8 +46,9 @@ final class Combatente {
 	// ---- marmita e adereço (Agrados) ----
 	/** O que ele leva para esta Rinha (null = nada, ou aqui não vale). */
 	@Nullable ItemDeRinha agrado;
-	/** A marmita já foi comida; o que o agrado faz uma vez só por Rinha já aconteceu. */
-	boolean comeu, agradoGasto;
+	/** A marmita já foi comida? Quantas vezes o agrado já agiu nesta Rinha. */
+	boolean comeu;
+	int agradoUsos;
 	/** Vigor que veio da comida da mochila: não conta para virada nem para vencer com folga. */
 	int vigorDeComida;
 
@@ -168,7 +169,7 @@ final class Combatente {
 	/** Com {@code semBonus}, os bônus dos golpes não contam (a Lança de Obsidiana atravessa os de defesa). */
 	int atrEfetivo(Atributo a, boolean semBonus) {
 		double v = atr(a);
-		double soma = 0;
+		double soma = Agrados.bonus(this, a);
 		for (Modificador m : mods) {
 			final int p = m.pct.getOrDefault(a, 0);
 			soma += semBonus ? Math.min(0, p) : p;

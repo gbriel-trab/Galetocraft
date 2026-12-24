@@ -25,10 +25,10 @@ import br.galetocraft.texto.Textos.Lingua;
  * Os dois arquivos saem de ferramentas/revisao_combate.py, que escreve o texto do cartão a partir da mesma regra.
  */
 final class MotorSuporte {
-	enum Visual { BUFF, DEBUFF, CURA, PROTECAO, CAMPO, FALHA, ENERGIA, ARMADILHA }
+	enum Visual { BUFF, DEBUFF, CURA, PROTECAO, CAMPO, FALHA, ENERGIA, ARMADILHA, AGRADO }
 
 	/**
-	 * Uma linha da narração, em quem ela acontece e o efeito visual (campo: id do clima ou santuário). A linha começa com
+	 * Uma linha da narração, em quem ela acontece e o efeito visual (campo: id do clima, do santuário ou do agrado). A linha começa com
 	 * maiúscula mesmo quando o nome não começa: em inglês o indomado é "the wild Cocórak".
 	 */
 	record Nota(String texto, Combatente quem, Visual visual, String campo) {

@@ -19,8 +19,8 @@
   "rinha.item.nao.folego": ["O Fôlego já está cheio.", "Breath is already full."],
   "rinha.item.nao.protegido": ["Ele já está protegido.", "It is already protected."],
   "rinha.item.efeito.pena": ["Tenta capturar", "Try to catch it"],
-  "rinha.item.efeito.broa_de_fuba": ["Vigor %1$s%% → %2$s%%", "Vigor %1$s%% → %2$s%%"],
-  "rinha.item.efeito.caldo_de_cana": ["Fôlego %1$s → %2$s", "Breath %1$s → %2$s"],
-  "rinha.item.efeito.cha_de_boldo": ["Protege por %s rodadas", "Protects for %s rounds"],
-  "rinha.item.efeito.cha_de_boldo.estado": ["Tira %s e protege", "Cures %s and protects"]
+  "rinha.item.efeito.vigor": ["Vigor %1$s%% → %2$s%%", "Vigor %1$s%% → %2$s%%"],
+  "rinha.item.efeito.folego": ["Fôlego %1$s → %2$s", "Breath %1$s → %2$s"],
+  "rinha.item.efeito.protege": ["Protege por %s rodadas", "Protects for %s rounds"],
+  "rinha.item.efeito.livra": ["Tira %s", "Cures %s"]
 }

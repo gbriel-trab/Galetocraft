@@ -3,11 +3,14 @@
   "comidas_por_rinha": 2,
   "broa_vigor": 50,
   "caldo_folego": 100,
+  "cha_vigor": 25,
   "cha_rodadas": 3,
   "angu_vigor": 10,
   "pimenta_dano": 25,
   "rapadura_folego": 30,
+  "guizo_ataques": 3,
   "chapeu_dano": -25,
-  "matraca_torcida": 20,
+  "botina_agilidade": 20,
+  "matraca_torcida": 50,
   "racao_tempera": 10
 }

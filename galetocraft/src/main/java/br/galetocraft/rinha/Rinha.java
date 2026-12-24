@@ -176,8 +176,8 @@ final class Rinha {
 	private final java.util.Set<ItemDeRinha> comidas = java.util.EnumSet.noneOf(ItemDeRinha.class);
 	/** Ensaio: a comida que o jogador tem (no jogo, a da mochila). */
 	final java.util.Map<ItemDeRinha, Integer> despensa = new java.util.EnumMap<>(ItemDeRinha.class);
-	/** Uma Matraca por lado: a segunda não faz mais nada. */
-	private boolean matraca;
+	/** A Torcida que a Matraca chamou é emprestada: quem corre da Rinha não a leva para casa. */
+	private int torcidaEmprestada;
 
 	Rinha(ServerPlayer jogador, List<Combatente> meus, Combatente adv, GaloEntity entMeu, GaloEntity entAdv) {
 		this(jogador, meus, List.of(adv), entMeu, entAdv, null);
@@ -454,6 +454,16 @@ final class Rinha {
 		}
 
 		ultimoEvento = null;
+		final ItemDeRinha comida = "item".equals(a.tipo()) ? comida(a.indice()) : null;
+		if ("item".equals(a.tipo()) && (comida == null || comidaBloqueada(comida) != null)) {
+			passoFinal(); // recusa sem gastar a vez: a tela já diz por quê
+			return;
+		}
+		if (comida != null && !comida.gastaVez()) { // bebeu e continua na vez, antes de o outro lado decidir qualquer coisa
+			comer(comida);
+			passoFinal();
+			return;
+		}
 		final int trocaAdv = escolhaAdv != null ? -1 : trocaDoMestre();
 		final Golpe golpeAdv = escolhaAdv != null ? escolhaAdv.apply(this) : escolherGolpeIA();
 		// Mira anatômica: guarda e mira de cada lado (as do selvagem são escolhidas aqui, em segredo)
@@ -470,10 +480,6 @@ final class Rinha {
 		adv.acertadoNaRodada = false;
 		switch (a.tipo()) {
 			case "fugir" -> {
-				if (matraca) { // quem corre não leva para casa a Torcida que a Matraca chamou
-					torcidaMinha.empurrar(-Numeros.MATRACA_TORCIDA);
-					salvarTorcida();
-				}
 				passo(t(desafio == null ? "rinha.fugiu" : desafio.ensina() ? "rinha.deixou_treino" : "rinha.deixou"), null);
 				finalizar(desafio == null ? t("rinha.fim.fugiu") : desafio.fraseDeixou != null ? desafio.fraseDeixou
 						: t("rinha.fim.deixou", desafio.nome), EventosRinha.Fim.FUGA);
@@ -495,11 +501,6 @@ final class Rinha {
 				executar(adv, meu(), golpeAdv, false, false, miraAdv);
 			}
 			case "item" -> {
-				final ItemDeRinha comida = comida(a.indice());
-				if (comida == null || comidaBloqueada(comida) != null) {
-					passoFinal(); // a tela já diz por quê
-					return;
-				}
 				comer(comida);
 				if (trocaAdv >= 0)
 					trocarMestre(trocaAdv);
@@ -545,12 +546,10 @@ final class Rinha {
 				// usa o Embalo assim que a torcida dele enche)
 				final int pm = prioridade(meuGolpe, m) + (embaloPedido && ofensivo(meuGolpe) ? 1 : 0);
 				final int pa = prioridade(golpeAdv, adv) + (torcidaAdv != null && torcidaAdv.acesa() && ofensivo(golpeAdv) ? 1 : 0);
-				final boolean semGuizo = pm != pa ? pm > pa : maisRapido(vm, va);
-				final boolean euPrimeiro = semGuizo || Agrados.guizo(m, turno) && pm + 1 >= pa;
-				if (euPrimeiro && !semGuizo) {
-					m.agradoGasto = true;
-					passo(t("agrado.guizo"), () -> som(entMeu, SoundEvents.NOTE_BLOCK_BELL.value(), 1.6f));
-				}
+				final boolean euPrimeiro = pm != pa ? pm > pa : maisRapido(vm, va);
+				// o Guizo já está na prioridade: ele só toca quando foi por causa dele
+				if (euPrimeiro && ofensivo(meuGolpe) && Agrados.guizo(m) && (pm - 1 < pa || pm - 1 == pa && (vm == va || !maisRapido(vm, va))))
+					Agrados.tocou(m, ctx);
 				if (euPrimeiro) {
 					executar(m, adv, meuGolpe, penaModo == 1, true, miraMinha);
 					// depois de um golpe de troca, o adversário ataca quem entrou
@@ -959,6 +958,7 @@ final class Rinha {
 				som(ent(lado), SoundEvents.AMETHYST_BLOCK_CHIME, 0.8f);
 			};
 			case FALHA -> () -> particulas(ent(lado), ParticleTypes.SMOKE, 8);
+			case AGRADO -> () -> agir(ent(lado), ItemDeRinha.de(n.campo()));
 		};
 		passo(n.texto(), efeito, n.visual() == MotorSuporte.Visual.CAMPO ? ANUNCIO_ATAQUE : RITMO);
 	}
@@ -1658,6 +1658,8 @@ final class Rinha {
 			p--;
 		if (ofensivo(g) && usuario.contamAtaque("fisico".equals(g.categoria())).stream().anyMatch(m -> m.agePrimeiro))
 			p++;
+		if (ofensivo(g) && Agrados.guizo(usuario))
+			p++;
 		if (usuario.mods.stream().anyMatch(m -> m.ageDepois))
 			p -= 2;
 		return p;
@@ -1946,10 +1948,9 @@ final class Rinha {
 		}
 		// a contagem dos efeitos: ataque usado conta mesmo se errar; golpe recebido só conta se acertou
 		atk.gastar(contamAtaque);
-		if (acertou) {
+		if (acertou)
 			def.gastar(contamRecebido);
-			Agrados.acertou(atk, def, ctx);
-		}
+		Agrados.atacou(atk, def, acertou, ctx);
 		if (salvou) {
 			def.protecoes.remove(salva);
 			passo(t("rinha.aguentou", salva.nome, alvo), () -> particulas(ent(!atkMeu), ParticleTypes.END_ROD, 16));
@@ -2190,11 +2191,8 @@ final class Rinha {
 					() -> particulas(ent(alvoMeu), ParticleTypes.END_ROD, 10));
 			return false;
 		}
-		if (Agrados.lenco(alvo)) {
-			passo(t(doEstado("rinha.protegeu.", estado), alvo.agrado.nome(lingua), nomeLado(alvo, alvoMeu)),
-					() -> particulas(ent(alvoMeu), ParticleTypes.END_ROD, 16));
+		if (Agrados.lenco(alvo, doEstado("rinha.protegeu.", estado), ctx))
 			return false;
-		}
 		alvo.estado = estado;
 		alvo.ocorrenciasVeneno = 0;
 		final ParticleOptions p = switch (estado) {
@@ -2235,10 +2233,22 @@ final class Rinha {
 		final Combatente c = meu();
 		if (Agrados.comer(c, ctx) && !ensaio())
 			EquipeTreinador.gravar(jogador, EquipeTreinador.de(jogador).mudar(c.guardado.id(), g -> g.comAgrado(null)));
-		if (c.agrado == ItemDeRinha.MATRACA && !matraca && !torcidaMinha.acesa()) {
-			matraca = c.agradoGasto = true;
-			passo(t("agrado.matraca"), () -> som(entMeu, SoundEvents.NOTE_BLOCK_SNARE.value(), 1.3f));
-			animar(true, Numeros.MATRACA_TORCIDA, ItemDeRinha.MATRACA.nome(lingua));
+		final int chama = Agrados.matraca(c, meus, torcidaMinha.valor(), ctx);
+		if (chama > 0) {
+			torcidaEmprestada = chama;
+			animar(true, chama, ItemDeRinha.MATRACA.nome(lingua));
+		}
+	}
+
+	/** O item agindo no mundo: migalhas dele em volta do galeto e o som que ele faz. */
+	private void agir(GaloEntity quem, ItemDeRinha item) {
+		particulas(quem, new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(item.item())), 24);
+		switch (item) {
+			case GUIZO -> som(quem, SoundEvents.NOTE_BLOCK_BELL.value(), 1.6f);
+			case MATRACA -> som(quem, SoundEvents.NOTE_BLOCK_SNARE.value(), 1.3f);
+			case CALDO_DE_CANA, CHA_DE_BOLDO -> som(quem, SoundEvents.GENERIC_DRINK.value(), 1.2f);
+			case CHAPEU_DE_PALHA, LENCO_NO_PESCOCO, BOTINA -> som(quem, SoundEvents.ARMOR_EQUIP_LEATHER.value(), 1.2f);
+			default -> som(quem, SoundEvents.GENERIC_EAT.value(), 1.2f);
 		}
 	}
 
@@ -2265,42 +2275,61 @@ final class Rinha {
 		return switch (comida) {
 			case BROA_DE_FUBA -> c.hp >= c.hpMax ? "rinha.item.nao.vigor" : c.mods.stream().anyMatch(m -> m.semCura) ? "rinha.item.nao.cura" : null;
 			case CALDO_DE_CANA -> c.energia >= Regras.ENERGIA_MAX ? "rinha.item.nao.folego" : null;
-			default -> c.estado == null && c.imuneA("*") != null ? "rinha.item.nao.protegido" : null;
+			default -> c.estado == null && c.hp >= c.hpMax && c.imuneA("*") != null ? "rinha.item.nao.protegido" : null;
 		};
 	}
 
-	/** O que a comida faria agora, escrito no botão antes de escolher: "Vigor 40% → 90%". */
-	private String efeito(ItemDeRinha comida) {
-		final Combatente c = meu();
-		return switch (comida) {
-			case BROA_DE_FUBA -> t("rinha.item.efeito.broa_de_fuba", porcento(c.hp, c.hpMax),
-					porcento(Math.min(c.hpMax, c.hp + Especiais.curaRecebida(c, broa(c))), c.hpMax));
-			case CALDO_DE_CANA -> t("rinha.item.efeito.caldo_de_cana", c.energia, Math.min(Regras.ENERGIA_MAX, c.energia + Numeros.CALDO_FOLEGO));
-			default -> c.estado == null ? t("rinha.item.efeito.cha_de_boldo", Numeros.CHA_RODADAS)
-					: t("rinha.item.efeito.cha_de_boldo.estado", Nomes.estado(lingua, c.estado));
-		};
+	/** % do Vigor que a comida devolve (0 = nenhum). */
+	private static int vigorDa(ItemDeRinha comida) {
+		return comida == ItemDeRinha.BROA_DE_FUBA ? Numeros.BROA_VIGOR : comida == ItemDeRinha.CHA_DE_BOLDO ? Numeros.CHA_VIGOR : 0;
 	}
 
-	private static int broa(Combatente c) {
-		return (int) Math.ceil(c.hpMax * Numeros.BROA_VIGOR / 100.0 - 1e-9);
+	private static int parte(Combatente c, int porcento) {
+		return (int) Math.ceil(c.hpMax * porcento / 100.0 - 1e-9);
 	}
 
 	private static long porcento(int hp, int hpMax) {
 		return hp <= 0 ? 0 : Math.max(1, Math.round(100.0 * hp / hpMax));
 	}
 
-	/** O menu ITENS: as penas (só contra o do mato) e as comidas. Vazio onde não vale item. */
+	/**
+	 * O menu ITENS, na ordem em que aparece: a Pena de Captura, as comidas e as penas especiais (penas, só contra o do mato).
+	 * Vazio onde não vale item.
+	 */
 	private JsonArray itensJson() {
-		final JsonArray l = new JsonArray();
+		final JsonArray penas = new JsonArray(), l = new JsonArray();
 		if (desafio == null)
 			for (CapturaPena.Opcao p : CapturaPena.opcoesNaRinha(jogador, adv.especie))
-				l.add(itemJson("captura", p.indice(), BuiltInRegistries.ITEM.getKey(p.item()).getPath(), p.quantos(), p.pode() ? null : p.porque(),
-						t("rinha.item.efeito.pena")));
+				(p.indice() == 0 ? l : penas).add(itemJson("captura", p.indice(), BuiltInRegistries.ITEM.getKey(p.item()).getPath(), p.quantos(),
+						p.pode() ? null : p.porque(), t("rinha.item.efeito.pena")));
 		if (Agrados.valem(desafio))
 			for (ItemDeRinha c : ItemDeRinha.values())
 				if (c.uso == ItemDeRinha.Uso.COMIDA)
-					l.add(itemJson("item", c.ordinal(), c.id, quantas(c), comidaBloqueada(c), efeito(c)));
+					l.add(comidaJson(c));
+		l.addAll(penas);
 		return l;
+	}
+
+	/** Uma comida com o que ela faria agora: em palavras ("Vigor 40% → 90%") e em números, para a tela desenhar a barra. */
+	private JsonObject comidaJson(ItemDeRinha comida) {
+		final Combatente c = meu();
+		final List<String> faz = new ArrayList<>();
+		final JsonArray barra = new JsonArray();
+		if (comida == ItemDeRinha.CHA_DE_BOLDO)
+			faz.add(c.estado == null ? t("rinha.item.efeito.protege", Numeros.CHA_RODADAS) : t("rinha.item.efeito.livra", Nomes.estado(lingua, c.estado)));
+		if (vigorDa(comida) > 0) {
+			barra.add(porcento(c.hp, c.hpMax));
+			barra.add(porcento(Math.min(c.hpMax, c.hp + Especiais.curaRecebida(c, parte(c, vigorDa(comida)))), c.hpMax));
+			faz.add(t("rinha.item.efeito.vigor", barra.get(0).getAsLong(), barra.get(1).getAsLong()));
+		} else {
+			barra.add(c.energia);
+			barra.add(Math.min(Regras.ENERGIA_MAX, c.energia + Numeros.CALDO_FOLEGO));
+			faz.add(t("rinha.item.efeito.folego", barra.get(0).getAsInt(), barra.get(1).getAsInt()));
+		}
+		final JsonObject j = itemJson("item", comida.ordinal(), comida.id, quantas(comida), comidaBloqueada(comida), String.join(" · ", faz));
+		j.add(vigorDa(comida) > 0 ? "vigor" : "folego", barra);
+		j.addProperty("livre", !comida.gastaVez());
+		return j;
 	}
 
 	private JsonObject itemJson(String acao, int indice, String id, int quantos, @Nullable String porque, String efeito) {
@@ -2315,7 +2344,7 @@ final class Rinha {
 		return j;
 	}
 
-	/** Dá a comida a quem está em campo: sai da mochila e gasta a vez. */
+	/** Dá a comida a quem está em campo: sai da mochila e faz efeito na hora. */
 	private void comer(ItemDeRinha comida) {
 		final Combatente c = meu();
 		comidas.add(comida);
@@ -2323,26 +2352,23 @@ final class Rinha {
 			despensa.merge(comida, -1, Integer::sum);
 		else if (!jogador.hasInfiniteMaterials())
 			jogador.getInventory().clearOrCountMatchingItems(p -> p.is(comida.item()), 1, jogador.inventoryMenu.getCraftSlots());
-		passo(t("rinha.item.deu", c.nome(), comida.nome(lingua)), () -> {
-			particulas(entMeu, new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(comida.item())), 24);
-			som(entMeu, comida == ItemDeRinha.BROA_DE_FUBA ? SoundEvents.GENERIC_EAT.value() : SoundEvents.GENERIC_DRINK.value(), 1.2f);
-		}, ANUNCIO_EFEITO);
-		switch (comida) {
-			case BROA_DE_FUBA -> {
-				final int cura = c.curar(broa(c));
-				c.vigorDeComida += cura;
-				evento(true, cura, "cura");
-				passo(t("motor.recuperou_vigor", c.nome(), cura), () -> particulas(entMeu, ParticleTypes.HAPPY_VILLAGER, 16));
-			}
-			case CALDO_DE_CANA -> MotorSuporte.ganhar(c, Numeros.CALDO_FOLEGO, ctx);
-			default -> {
-				MotorSuporte.livrar(c, ctx);
-				final Modificador m = new Modificador(comida.id, comida.nome(lingua));
-				m.imuneEstado = "*";
-				m.rodadas = Numeros.CHA_RODADAS;
-				m.recemCriado = true;
-				MotorSuporte.darMod(c, m, ctx);
-			}
+		passo(t("rinha.item.deu", c.nome(), comida.nome(lingua)), () -> agir(entMeu, comida), ANUNCIO_EFEITO);
+		if (comida == ItemDeRinha.CALDO_DE_CANA)
+			MotorSuporte.ganhar(c, Numeros.CALDO_FOLEGO, ctx);
+		if (comida == ItemDeRinha.CHA_DE_BOLDO)
+			MotorSuporte.livrar(c, ctx);
+		final int cura = c.curar(parte(c, vigorDa(comida)));
+		if (cura > 0) {
+			c.vigorDeComida += cura;
+			evento(true, cura, "cura");
+			passo(t("motor.recuperou_vigor", c.nome(), cura), () -> particulas(entMeu, ParticleTypes.HAPPY_VILLAGER, 16));
+		}
+		if (comida == ItemDeRinha.CHA_DE_BOLDO) {
+			final Modificador m = new Modificador(comida.id, comida.nome(lingua));
+			m.imuneEstado = "*";
+			m.rodadas = Numeros.CHA_RODADAS;
+			m.recemCriado = true;
+			MotorSuporte.darMod(c, m, ctx);
 		}
 	}
 
@@ -2548,6 +2574,10 @@ final class Rinha {
 			return;
 		encerrada = true;
 		final EventosRinha.Fim comoAcabou = pedido == EventosRinha.Fim.INTERROMPIDA && decidido != null ? decidido : pedido;
+		if (torcidaEmprestada > 0 && (comoAcabou == EventosRinha.Fim.FUGA || comoAcabou == EventosRinha.Fim.INTERROMPIDA)) {
+			torcidaMinha.empurrar(-torcidaEmprestada);
+			salvarTorcida();
+		}
 		fila.clear();
 		final JsonObject fim = new JsonObject();
 		fim.addProperty("aberta", false);
@@ -3000,11 +3030,11 @@ final class Rinha {
 		return j;
 	}
 
-	/** A marmita ou o adereço ao lado do nome; apagado depois que fez a sua parte. */
+	/** A marmita ou o adereço ao lado do nome, e quantas vezes ainda age (0 = já fez a sua parte e fica apagado). */
 	private static void agradoJson(JsonObject j, Combatente c) {
 		if (c.agrado == null)
 			return;
 		j.addProperty("agrado", c.agrado.id);
-		j.addProperty("agradoGasto", c.agradoGasto);
+		j.addProperty("agradoResta", Agrados.restam(c));
 	}
 }

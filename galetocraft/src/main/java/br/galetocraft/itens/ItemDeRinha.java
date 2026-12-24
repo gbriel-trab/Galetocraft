@@ -42,6 +42,11 @@ public enum ItemDeRinha {
 		return uso != Uso.COMIDA;
 	}
 
+	/** Dar esta comida é a vez dele na rodada? O Caldo de Cana é um gole só: bebe e ainda golpeia. */
+	public boolean gastaVez() {
+		return this != CALDO_DE_CANA;
+	}
+
 	public Item item() {
 		return BuiltInRegistries.ITEM.getValue(GaletocraftMod.id(id));
 	}

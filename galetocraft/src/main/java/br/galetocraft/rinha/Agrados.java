@@ -2,6 +2,7 @@ package br.galetocraft.rinha;
 
 import java.util.List;
 
+import br.galetocraft.dados.Atributo;
 import br.galetocraft.itens.ItemDeRinha;
 import br.galetocraft.itens.Numeros;
 import br.galetocraft.texto.Textos.Lingua;
@@ -22,14 +23,22 @@ final class Agrados {
 		};
 	}
 
-	/** Leva isto e ainda não gastou o que ele faz uma vez só por Rinha? */
-	private static boolean pronto(Combatente c, ItemDeRinha i) {
-		return c.agrado == i && !c.agradoGasto;
+	/** Quantas vezes o que ele leva ainda age nesta Rinha: 0 = já fez a sua parte. Angu, Rapadura e Botina valem até o fim. */
+	static int restam(Combatente c) {
+		return switch (c.agrado) {
+			case GUIZO -> Numeros.GUIZO_ATAQUES - c.agradoUsos;
+			case PIMENTA_MALAGUETA, CHAPEU_DE_PALHA, LENCO_NO_PESCOCO, MATRACA -> 1 - c.agradoUsos;
+			case null, default -> 1;
+		};
 	}
 
-	private static void agiu(Combatente c, String chave, MotorSuporte.Visual visual, MotorSuporte.Contexto ctx, Object... args) {
-		c.agradoGasto = true;
-		ctx.nota(new MotorSuporte.Nota(ctx.t(chave, args), c, visual));
+	private static boolean pronto(Combatente c, ItemDeRinha i) {
+		return c.agrado == i && restam(c) > 0;
+	}
+
+	/** Uma linha na narração, com o item espalhando migalhas em quem o leva. */
+	private static void narrar(Combatente c, MotorSuporte.Contexto ctx, String chave, Object... args) {
+		ctx.nota(new MotorSuporte.Nota(ctx.t(chave, args), c, MotorSuporte.Visual.AGRADO, c.agrado.id));
 	}
 
 	// ------------------------------------------------------------------ marmita
@@ -39,18 +48,17 @@ final class Agrados {
 		if (c.agrado == null || c.agrado.uso != ItemDeRinha.Uso.MARMITA || c.comeu)
 			return false;
 		c.comeu = true;
-		int numero = 0;
-		switch (c.agrado) {
-			case ANGU_REFORCADO -> {
-				numero = Numeros.ANGU_VIGOR;
-				final int mais = Math.round(c.hpMax * numero / 100f);
-				c.hpMax += mais;
-				c.hp += mais;
-			}
-			case PIMENTA_MALAGUETA -> numero = Numeros.PIMENTA_DANO;
-			default -> numero = Numeros.RAPADURA_FOLEGO;
+		final int numero = switch (c.agrado) {
+			case ANGU_REFORCADO -> Numeros.ANGU_VIGOR;
+			case PIMENTA_MALAGUETA -> Numeros.PIMENTA_DANO;
+			default -> Numeros.RAPADURA_FOLEGO;
+		};
+		if (c.agrado == ItemDeRinha.ANGU_REFORCADO) {
+			final int mais = Math.round(c.hpMax * numero / 100f);
+			c.hpMax += mais;
+			c.hp += mais;
 		}
-		ctx.nota(new MotorSuporte.Nota(ctx.t("agrado.comeu." + c.agrado.id, ctx.nome(c), numero), c, MotorSuporte.Visual.CURA));
+		narrar(c, ctx, "agrado.comeu." + c.agrado.id, ctx.nome(c), numero);
 		return true;
 	}
 
@@ -59,7 +67,9 @@ final class Agrados {
 		return c.comeu && c.agrado == ItemDeRinha.RAPADURA ? Numeros.RAPADURA_FOLEGO : normal;
 	}
 
-	/** Pimenta de quem bate e Chapéu de quem leva: a conta de um ataque inteiro. Só se gastam se ele acertar ({@link #acertou}). */
+	// ------------------------------------------------------------------ um ataque inteiro
+
+	/** Pimenta de quem bate e Chapéu de quem leva. Só se gastam se o ataque acertar ({@link #acertou}). */
 	static double fatorDano(Lingua lingua, Combatente atk, Combatente def, List<String> notas) {
 		double f = 1;
 		if (atk.comeu && pronto(atk, ItemDeRinha.PIMENTA_MALAGUETA))
@@ -69,50 +79,70 @@ final class Agrados {
 		return f;
 	}
 
-	static void acertou(Combatente atk, Combatente def, MotorSuporte.Contexto ctx) {
-		if (atk.comeu && pronto(atk, ItemDeRinha.PIMENTA_MALAGUETA))
-			agiu(atk, "agrado.pimenta", MotorSuporte.Visual.BUFF, ctx, ctx.nome(def));
-		if (pronto(def, ItemDeRinha.CHAPEU_DE_PALHA))
-			agiu(def, "agrado.chapeu", MotorSuporte.Visual.PROTECAO, ctx, ctx.nome(def));
+	/** O ataque acabou: o Guizo conta mesmo se errar; a Pimenta e o Chapéu, só se acertou. */
+	static void atacou(Combatente atk, Combatente def, boolean acertou, MotorSuporte.Contexto ctx) {
+		if (guizo(atk))
+			atk.agradoUsos++;
+		if (acertou && atk.comeu && pronto(atk, ItemDeRinha.PIMENTA_MALAGUETA)) {
+			atk.agradoUsos++;
+			narrar(atk, ctx, "agrado.pimenta", ctx.nome(def));
+		}
+		if (acertou && pronto(def, ItemDeRinha.CHAPEU_DE_PALHA)) {
+			def.agradoUsos++;
+			narrar(def, ctx, "agrado.chapeu", ctx.nome(def));
+		}
 	}
 
 	// ------------------------------------------------------------------ adereço
 
-	/** O Guizo põe este galeto na frente nesta rodada? */
-	static boolean guizo(Combatente c, int turno) {
-		if (c.agrado != ItemDeRinha.GUIZO)
-			return false;
-		return switch (MODO_GUIZO) {
-			case 1 -> turno == 1;
-			case 2 -> c.acoesEmCampo == 0;
-			case 3 -> turno <= 3;
-			default -> c.hp <= c.hpMax * MODO_GUIZO / 100.0 && (!UMA_VEZ || !c.agradoGasto);
-		};
+	/** Com o Guizo tocando, este ataque passa na frente. */
+	static boolean guizo(Combatente c) {
+		return pronto(c, ItemDeRinha.GUIZO);
 	}
-	static final int MODO_GUIZO = Integer.getInteger("guizo", 1);
-	static final boolean UMA_VEZ = Boolean.getBoolean("umavez");
 
-	/** O Lenço barra o primeiro estado ruim. A conta de quem já tinha outro estado ou proteção vem antes. */
-	static boolean lenco(Combatente c) {
+	static void tocou(Combatente c, MotorSuporte.Contexto ctx) {
+		narrar(c, ctx, "agrado.guizo");
+	}
+
+	/** O Lenço barra o primeiro estado ruim. Quem já tinha outro estado ou outra proteção não gasta. */
+	static boolean lenco(Combatente c, String protegeu, MotorSuporte.Contexto ctx) {
 		if (!pronto(c, ItemDeRinha.LENCO_NO_PESCOCO))
 			return false;
-		c.agradoGasto = true;
+		c.agradoUsos++;
+		narrar(c, ctx, protegeu, c.agrado.nome(ctx.lingua()), ctx.nome(c));
 		return true;
 	}
 
-	/** A Botina passa por cima da primeira armadilha. */
+	/** % a mais de Agilidade (Botina). */
+	static int bonus(Combatente c, Atributo a) {
+		return a == Atributo.VELOCIDADE && c.agrado == ItemDeRinha.BOTINA ? Numeros.BOTINA_AGILIDADE : 0;
+	}
+
+	/** Quem calça Botina passa por cima de armadilha... */
 	static boolean pulaArmadilha(Combatente c, String armadilha, MotorSuporte.Contexto ctx) {
-		if (!pronto(c, ItemDeRinha.BOTINA))
+		if (c.agrado != ItemDeRinha.BOTINA)
 			return false;
-		agiu(c, "agrado.botina", MotorSuporte.Visual.PROTECAO, ctx, armadilha);
+		narrar(c, ctx, "agrado.botina", armadilha);
 		return true;
 	}
 
-	/** Quem calça Botina nunca fica Preso. */
+	/** ...e nunca fica Preso. */
 	static boolean naoPrende(Combatente c, MotorSuporte.Contexto ctx) {
 		if (c.agrado != ItemDeRinha.BOTINA)
 			return false;
-		ctx.nota(new MotorSuporte.Nota(ctx.t("agrado.botina.preso", ctx.nome(c)), c, MotorSuporte.Visual.PROTECAO));
+		narrar(c, ctx, "agrado.botina.preso", ctx.nome(c));
 		return true;
+	}
+
+	/**
+	 * A Matraca de quem entrou chama a Torcida, se ela está abaixo do ponto. Uma por lado: a primeira que toca gasta as outras.
+	 * Devolve quantos pontos ela pede (0 = não tocou).
+	 */
+	static int matraca(Combatente c, List<Combatente> lado, int torcida, MotorSuporte.Contexto ctx) {
+		if (!pronto(c, ItemDeRinha.MATRACA) || torcida >= Numeros.MATRACA_TORCIDA)
+			return 0;
+		lado.stream().filter(x -> x.agrado == ItemDeRinha.MATRACA).forEach(x -> x.agradoUsos++);
+		narrar(c, ctx, "agrado.matraca");
+		return Numeros.MATRACA_TORCIDA - torcida;
 	}
 }
