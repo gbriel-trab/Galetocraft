@@ -94,6 +94,7 @@ public final class ComercioCena implements CenaNoJogo {
 		palco.limpar();
 		vila++;
 		mochila();
+		palco.fazerNoServidor(p -> Comercio.testeBoasVindas(p, !nome.equals("boasvindas"))); // só essa parte é de quem está chegando: nas outras o presente entraria na conta
 		acao.run();
 	}
 
