@@ -1134,7 +1134,7 @@ def pecas():
             (pasta / f"{nome}.png.mcmeta").write_text(json.dumps({"gui": {"scaling": regra}}) + "\n", encoding="utf-8")
     for cheio in range(5):
         for abre in (False, True):
-            galinha(cheio, abre).save(pasta / f"papo_{cheio}{'_abre' if abre else ''}.png", optimize=True)
+            galinha(cheio, abre).save(pasta / f"papo_{'abre_' if abre else ''}{cheio}.png", optimize=True)
     touca().im.save(SAIDA.parents[1] / "block/touca.png", optimize=True)
 
 

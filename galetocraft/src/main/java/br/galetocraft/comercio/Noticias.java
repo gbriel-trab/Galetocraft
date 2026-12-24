@@ -99,7 +99,8 @@ public final class Noticias {
 	static void lugares(ServerPlayer p, Consumer<Lugar> saida) {
 		final Caderno c = Caderno.de(p, Dia.hoje(p.level()));
 		final long agora = p.level().getGameTime();
-		c.lugares.removeIf(o -> o.ate() > 0 ? agora >= o.ate() : o.onde().isCloseEnough(p.level().dimension(), p.blockPosition(), CHEGOU));
+		c.lugares.removeIf(o -> o.ate() > 0 ? agora >= o.ate()
+				: o.onde().dimension() == p.level().dimension() && o.onde().pos().atY(p.getBlockY()).closerThan(p.blockPosition(), CHEGOU));
 		c.lugares.forEach(o -> saida.accept(new Lugar(o.tipo(), o.onde().dimension(), o.onde().pos(), o.nome())));
 	}
 }

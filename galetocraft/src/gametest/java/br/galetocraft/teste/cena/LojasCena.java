@@ -97,6 +97,8 @@ public final class LojasCena implements CenaNoJogo {
 		if (vila != null)
 			quem.morar(estilo, vila);
 		quem.snapTo(p.getX(), p.getY(), p.getZ() + 3, 180, 0);
+		quem.setYBodyRot(180);
+		quem.setYHeadRot(180);
 		quem.setNoAi(true);
 		p.level().addFreshEntity(quem);
 		return quem;

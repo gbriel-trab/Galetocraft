@@ -335,10 +335,10 @@ public final class ComercioCena implements CenaNoJogo {
 			palco.conferirIgual(tocha.porDia(), tocha.restam(), "e a parte do dia voltou inteira");
 			clicar("vaga:minecraft:torch");
 			palco.conferirIgual(dia, loja().dias(), "comprar carimba");
+			if (dia == 3)
+				palco.conferir(diz("comercio.virou_fregues"), "no terceiro dia ela avisa do desconto: " + loja().fala().getString());
 			clicar("vaga:minecraft:torch");
 			palco.conferirIgual(dia, loja().dias(), "uma vez por dia");
-			if (dia == 3)
-				palco.conferir(diz("comercio.virou_fregues") || loja().fala().getString().isEmpty(), "no terceiro dia ela avisa do desconto");
 			if (dia == 4) {
 				palco.conferir(loja().prateleira().stream().filter(v -> v.motivo() == Motivo.FREGUES).allMatch(v -> v.preco() == Math.round(v.cheio() * 0.9f)), "freguês paga dez por cento a menos");
 				palco.conferir(loja().prateleira().stream().allMatch(v -> v.preco() < v.cheio()), "em tudo o que não tem desconto maior");
@@ -525,7 +525,8 @@ public final class ComercioCena implements CenaNoJogo {
 		palco.conferir(palco.noServidor(p -> p.getHealth() == p.getMaxHealth() && p.getFoodData().getFoodLevel() == 20 && !p.hasEffect(MobEffects.POISON) && p.hasEffect(MobEffects.SPEED)),
 				"cura, mata a fome, tira o que faz mal e deixa o que faz bem");
 		palco.conferirIgual(10, papo(), "sem cobrar");
-		palco.conferir(palco.noServidor(p -> List.of("Taturico", "Axococó").stream().anyMatch(n -> loja().fala().getString().contains(n))), "a palavra boa é para alguém do Bando");
+		final String palavra = loja().fala().getString();
+		palco.conferir(palavra.contains("Taturico") || palavra.contains("Axococó"), "a palavra boa é para alguém do Bando");
 		clicar("bencao");
 		palco.conferirIgual(Fato.POR_HOJE_CHEGA, fato(), "uma vez por dia");
 		palco.comando("effect clear @p");

@@ -127,6 +127,7 @@ public final class TelaLoja extends TelaBase {
 	/** Onde cada coisa foi desenhada, para saber de onde ela sai voando. */
 	private final Map<String, int[]> lugares = new HashMap<>();
 	private List<Component> dica = List.of();
+	private int[] ponta = { 0, 0 };
 	private int x0, y0;
 
 	private TelaLoja(Loja loja) {
@@ -349,6 +350,7 @@ public final class TelaLoja extends TelaBase {
 		super.render(g, mx, my, parcial);
 		dica = List.of();
 		apontado = null;
+		ponta = new int[] { mx, my };
 		toque.comecar();
 		Terreiro.tabua(g, x0, y0, LARGURA, ALTURA, false);
 		for (int canto : new int[] { x0 + 7, x0 + LARGURA - 7 - CENA }) // o varal de coisas do ofício, dos dois lados do nome
@@ -372,7 +374,7 @@ public final class TelaLoja extends TelaBase {
 		noAr(g, parcial);
 		toque.contorno(g);
 		if (!dica.isEmpty())
-			Terreiro.dica(g, font, dica.stream().flatMap(c -> c.getString().isEmpty() ? Stream.of(FormattedCharSequence.EMPTY) : font.split(c, 190).stream()).toList(), mx, my);
+			Terreiro.dica(g, font, dica.stream().flatMap(c -> c.getString().isEmpty() ? Stream.of(FormattedCharSequence.EMPTY) : font.split(c, 190).stream()).toList(), ponta[0], ponta[1]);
 	}
 
 	private String nomeDoOficio() {
@@ -382,8 +384,11 @@ public final class TelaLoja extends TelaBase {
 	/** Mais uma coisa de tocar. Devolve se ela está acesa (mouse ou teclado). */
 	private boolean por(String nome, int x, int y, int w, int h, int mx, int my, Runnable acao) {
 		final boolean acesa = toque.por(nome, x, y, w, h, mx, my, acao);
-		if (acesa)
+		if (acesa) {
 			apontado = nome;
+			if (mx < x || mx >= x + w || my < y || my >= y + h) // escolhida pelo teclado: a dica vai para junto dela
+				ponta = new int[] { x + w / 2, y + h / 2 };
+		}
 		return acesa;
 	}
 
@@ -534,7 +539,7 @@ public final class TelaLoja extends TelaBase {
 		final int tem = Papo.de(minecraft.player), cheio = (int) IntStream.of(PAPO).filter(n -> mostrado >= n).count();
 		final int treme = tick < tremeAte ? tick % 2 * 2 - 1 : 0, pulo = tick < puloAte ? 2 : 0;
 		g.fill(x + 12, y + 55, x + 40, y + 57, 0x60000000);
-		sprite(g, peca("papo_" + cheio + (tick < bicoAte || tick < tremeAte ? "_abre" : "")), x + 3 + treme, y + 10 - pulo, 48, 48);
+		sprite(g, peca((tick < bicoAte || tick < tremeAte ? "papo_abre_" : "papo_") + cheio), x + 3 + treme, y + 10 - pulo, 48, 48);
 		g.drawString(font, Textos.t("comercio.tela.papo"), x + 54, y + 5, OURO, true);
 		sprite(g, GRAO, x + 58 + font.width(Textos.t("comercio.tela.papo")), y + 5, 7, 8);
 		final String n = String.valueOf(mostrado);
@@ -756,22 +761,26 @@ public final class TelaLoja extends TelaBase {
 		g.drawString(font, Textos.t("comercio.tela.historias"), x + 63, y + 6, OURO, true);
 		int ly = y + 18;
 		for (FormattedCharSequence l : font.split(novas == 0 ? Textos.t("comercio.tela.historias.nenhuma") : novas == 1 ? Textos.t("comercio.tela.historias.uma")
-				: Textos.t("comercio.tela.historias.novas", novas), s.pode() ? 118 : 190)) {
+				: Textos.t("comercio.tela.historias.novas", novas), s.pode() ? 106 : 190)) {
 			g.drawString(font, l, x + 63, ly, Terreiro.SUAVE, true);
 			ly += 9;
 		}
 		if (s.pode())
-			servir(g, s, Textos.t("comercio.tela.contar"), x + LADO_L - 74, y + 24, 66, mx, my);
+			servir(g, s, Textos.t("comercio.tela.contar"), x + LADO_L - 92, y + 24, 84, mx, my);
 	}
 
-	/** O botão de um serviço, com o preço (ou o que ela paga) logo em cima. */
+	/** O botão de um serviço, com o preço (ou o que ela paga) ao lado do nome. */
 	private void servir(GuiGraphics g, Servico s, Component texto, int x, int y, int w, int mx, int my) {
 		final boolean acesa = por(s.id(), x, y, w, 17, mx, my, () -> pedir(Acao.SERVICO, s.id(), 0, s.graos()));
-		Terreiro.botao(g, font, x, y, w, 17, texto.getString(), acesa, s.pode());
-		if (s.graos() == 0)
+		if (s.graos() == 0) {
+			Terreiro.botao(g, font, x, y, w, 17, texto.getString(), acesa, s.pode());
 			return;
+		}
 		final String n = (s.graos() < 0 ? "+" : "") + Math.abs(s.graos());
-		precoNaEtiqueta(g, x + (w - font.width(n) - 15) / 2, y - 15, n);
+		final int cor = !s.pode() ? Terreiro.APAGADO : acesa ? Terreiro.TEXTO_SOBRE : Terreiro.TEXTO, tx = x + (w - font.width(texto) - 15 - font.width(n)) / 2;
+		Terreiro.placa(g, x, y, w, 17, acesa, s.pode());
+		g.drawString(font, texto, tx, y + 5, cor, true);
+		graos(g, tx + font.width(texto) + 6, y + 4, n, cor, true);
 	}
 
 	// ---------------------------------------------------------------- quem não tem prateleira
