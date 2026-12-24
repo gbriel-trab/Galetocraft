@@ -120,14 +120,13 @@ public final class Icones {
 		return onde;
 	}
 
-	/** O primeiro canto do medalhão, a partir deste, que cabe no mapa e que nenhum outro galeto cobre; se todos cobrem, o que cabe. */
+	/** O primeiro canto do medalhão, a partir deste, que cabe no mapa e que nenhum outro galeto cobre; null se não há: um sinal pela metade só suja. */
 	private static @Nullable Ponto canto(Alvo a, List<Alvo> todos, int diametro, int escala, int de, @Nullable Ponto ocupado, ToIntFunction<Ponto> opacidade) {
 		final int raio = diametro / 2 * escala;
-		final List<Ponto> cabem = IntStream.range(de, de + CANTOS.length).mapToObj(i -> CANTOS[i % CANTOS.length])
+		return IntStream.range(de, de + CANTOS.length).mapToObj(i -> CANTOS[i % CANTOS.length])
 				.map(c -> new Ponto(a.onde().x() + c[0] * raio, a.onde().y() + c[1] * (raio - escala)))
-				.filter(c -> !c.equals(ocupado) && opacidade.applyAsInt(c) == 255).toList();
-		return cabem.stream().filter(c -> todos.stream().allMatch(b -> b == a || Math.hypot(b.onde().x() - c.x(), b.onde().y() - c.y()) > raio * 1.8)).findFirst()
-				.orElse(cabem.isEmpty() ? null : cabem.getFirst());
+				.filter(c -> !c.equals(ocupado) && opacidade.applyAsInt(c) == 255 && todos.stream().allMatch(b -> b == a || Math.hypot(b.onde().x() - c.x(), b.onde().y() - c.y()) > raio * 1.8))
+				.findFirst().orElse(null);
 	}
 
 	/** Um galeto com os anéis dele: o do Apito pulsa. */
