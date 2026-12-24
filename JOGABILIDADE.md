@@ -463,7 +463,7 @@ A imagem oficial está em `modelos/referencias_jogo/interface_rinha_dono.png`. O
 ### Estado da Rinha (21/11)
 
 **Pronto e testado no jogo:**
-- **Início:** a tecla **R** arremessa o 1º galeto do bando (até 20 blocos) no indomado da mira, com um arco de partículas. O seu galeto surge diante do outro e os dois se encaram.
+- **Início:** a tecla **R** arremessa o 1º galeto do bando (até 20 blocos) no indomado da mira, e ele solta penas da cor dele pelo caminho. O seu galeto surge diante do outro e os dois se encaram.
 - **Jogador travado:** fica parado, sem levar dano e com a câmera virada para o combate até o fim. A interface aparece por cima do mundo. Quem lança no meio de um pulo termina de cair antes de travar.
 - **Sair no meio:** a Rinha é interrompida, sem prêmio e sem castigo. Se o último galeto de um dos lados já tinha caído, o resultado vale mesmo com a conexão caindo. Na Escada, sair no meio conta como perder: desce um degrau.
 - **Painéis do topo:** "SEU GALETO" tem retrato, nome, Nv., elemento, passiva, barras de Vigor, EN e EXP e os 3 ícones do bando. "ADVERSÁRIO" tem Vigor e bando.
@@ -489,7 +489,7 @@ A imagem oficial está em `modelos/referencias_jogo/interface_rinha_dono.png`. O
 ### Rinha modernizada (21/11, pedido do dono: "mais simples e receptivo")
 
 **Interface:**
-- **Cartões:** são arredondados. Os títulos SEU GALETO e ADVERSÁRIO têm cor própria, e o retrato ganha um anel na cor do elemento.
+- **Cartões:** são arredondados. Os títulos SEU GALETO e ADVERSÁRIO têm cor própria, e o retrato ganha um anel na cor do elemento. Desde 24/12 o retrato (nos cartões, na faixa VS e na tela do nome) mostra sempre o rosto: `GaloRenderer.rosto()` acha a cabeça no modelo de cada espécie e escolhe o tamanho do quadro.
 - **Etiquetas:** de elemento, passiva, estado e efeitos ativos. Passar o mouse mostra o que cada uma faz.
 - **Barras:** Vigor e fôlego descem suavemente, com um rastro claro mostrando quanto caiu. O número de dano ou cura flutua na tela e o cartão treme.
 - **Botões grandes:** RINHA, GALETOS, ITENS e FUGIR, cada um com uma explicação curta e atalhos 1–4.
