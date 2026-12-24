@@ -622,11 +622,14 @@ public final class TelaLoja extends TelaBase {
 			lousa(g, x + 4 + (2 * colunas - 1) * w % (colunas * w) + 4, y + 10 + VAGA_A + 1, w - 8);
 	}
 
-	/** No lugar que sobra, a lousa conta o que quer dizer o solzinho. */
+	/** No lugar que sobra, a lousa conta o que quer dizer o solzinho. Cabem três linhas: na estreita, às vezes só a primeira frase. */
 	private void lousa(GuiGraphics g, int x, int y, int w) {
 		sprite(g, LOUSA, x, y, w, 48);
 		sprite(g, HOJE, x + w / 2 - 4, y + 5, 9, 9);
-		linhas(g, Textos.t("comercio.tela.lousa.amanha"), x + w / 2, linhas(g, Textos.t("comercio.tela.lousa"), x + w / 2, y + 16, w - 8, 2, 0xFFF2F6EA, false), w - 8, 2, 0xFFA8BCB0, false);
+		final int abaixo = linhas(g, Textos.t("comercio.tela.lousa"), x + w / 2, y + 16, w - 8, 2, 0xFFF2F6EA, false);
+		final Component amanha = Textos.t("comercio.tela.lousa.amanha");
+		if (abaixo + quebrar(amanha, w - 8).size() * 9 <= y + 43)
+			linhas(g, amanha, x + w / 2, abaixo, w - 8, 2, 0xFFA8BCB0, false);
 	}
 
 	private void vaga(GuiGraphics g, Vaga v, int x, int y, int w, int mx, int my) {
