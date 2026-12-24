@@ -717,7 +717,11 @@ public final class TelaLoja extends TelaBase {
 		lugares.put(id, new int[] { cx, y + 8 });
 		if (acesa)
 			g.fill(x + 1, y - 1, x + w - 1, y + 33, 0x30FFE2A0);
-		item(g, pilha(m.oque()), cx - 8, y - (acesa ? 1 : 0), 1);
+		// quantos ela quer de cada vez fica ao lado, por cima do caixote
+		final String lote = m.oque().quantos() > 1 ? String.valueOf(m.oque().quantos()) : "";
+		final int ix = cx - 8 - (lote.isEmpty() ? 0 : 1 + font.width(lote) / 2);
+		item(g, pilha(m.oque()).copyWithCount(1), ix, y - (acesa ? 1 : 0), 1);
+		g.drawString(font, lote, ix + 17, y + 2, BRANCO, true);
 		sprite(g, CAIXOTE, cx - 14, y + 11, 28, 14);
 		final String preco = String.valueOf(m.preco()), bolsa = String.valueOf(tem);
 		graos(g, cx - (9 + font.width(preco)) / 2, y + 14, preco, BRANCO, true);
