@@ -89,7 +89,7 @@ final class FeiraNoPalco {
 			palco.comando("fill " + x + " -60 6 " + x + " -60 14 minecraft:oak_fence");
 		palco.esperar(5);
 		final List<BlockState> antes = blocos();
-		final int vem = abrir(SINO);
+		final int vem = abrir(palco, SINO);
 		palco.conferir(vem == 3 || vem == 4, "a feira tem três ou quatro feirantes (" + vem + ")");
 		palco.comando("tp @p 0.5 -60 1.5 0 0");
 		palco.conferir(PassagemCena.correrAte(palco, 600, () -> gente(SINO).size() == vem), "todos a caminho (" + gente(SINO).size() + ")");
@@ -109,14 +109,14 @@ final class FeiraNoPalco {
 		palco.esperar(30);
 		palco.foto("feira_3_armando");
 		palco.conferir(PassagemCena.correrAte(palco, 3000, () -> vendendo(vem)), "as " + vem + " barracas armadas " + momentos());
-		conferirCantos(SINO, vem);
+		conferirCantos(palco, SINO, vem);
 		palco.conferirIgual(antes, blocos(), "nenhum bloco mudou de lugar");
 		palco.comando("tp @p 0.5 -60 0.5 0 0");
 		palco.esperar(10);
 		palco.foto("feira_4_de_pe");
-		deCima("feira_5_de_cima", new Vec3(-1, -52.5, -1.5), new Vec3(0.5, -59.5, 11));
+		deCima(palco, "feira_5_de_cima", new Vec3(-1, -52.5, -1.5), new Vec3(0.5, -59.5, 11));
 		PassagemCena.hora(palco, 10500); // fim de tarde dourado, antes da hora de ir
-		deCima("feira_6_a_tarde", new Vec3(-7, -57, 1), new Vec3(1.5, -59, 11));
+		deCima(palco, "feira_6_a_tarde", new Vec3(-7, -57, 1), new Vec3(1.5, -59, 11));
 
 		// comprar na barraca: em quem vende e no balcão
 		final TendaEntity t = palco.noServidor(p -> p.level().getEntitiesOfClass(TendaEntity.class, p.getBoundingBox().inflate(40)).getFirst());
@@ -151,7 +151,7 @@ final class FeiraNoPalco {
 	}
 
 	/** Chama a feira deste sino e anota quanto a escolha dos cantos custou ao servidor. */
-	private int abrir(BlockPos sino) {
+	static int abrir(Palco palco, BlockPos sino) {
 		final double[] ms = { 0 };
 		final int vem = palco.noServidor(p -> {
 			final long antes = System.nanoTime();
@@ -188,7 +188,7 @@ final class FeiraNoPalco {
 	}
 
 	/** Cada barraca num canto plano, em volta do sino, longe das outras, de frente para ele, e um ofício de cada. */
-	private void conferirCantos(BlockPos sino, int quantas) {
+	static void conferirCantos(Palco palco, BlockPos sino, int quantas) {
 		palco.conferirIgual(List.of(), palco.noServidor(p -> {
 			final List<String> erros = new ArrayList<>();
 			final List<TendaEntity> l = p.level().getEntitiesOfClass(TendaEntity.class, new net.minecraft.world.phys.AABB(sino).inflate(16));
@@ -223,7 +223,7 @@ final class FeiraNoPalco {
 		}), "os cantos das barracas");
 	}
 
-	private void deCima(String nome, Vec3 olho, Vec3 alvo) {
+	static void deCima(Palco palco, String nome, Vec3 olho, Vec3 alvo) {
 		palco.fazerNoCliente(mc -> mc.options.hideGui = true);
 		palco.fazerNoServidor(p -> {
 			p.setNoGravity(true);
@@ -263,7 +263,7 @@ final class FeiraNoPalco {
 		final int vem = palco.noServidor(p -> Passagem.testeFeira((ServerLevel) p.level(), SINO));
 		palco.comando("gamerule spawn_mobs false"); // o mascate não entra na foto
 		palco.conferir(PassagemCena.correrAte(palco, 3600, () -> vendendo(vem)), "os " + vem + " armam em volta dele " + momentos());
-		conferirCantos(SINO, vem);
+		conferirCantos(palco, SINO, vem);
 		palco.comando("tp @p 0.5 -60 0.5 0 0");
 		palco.esperar(4);
 		palco.comando("setblock 0 -60 11 minecraft:air");
@@ -297,19 +297,19 @@ final class FeiraNoPalco {
 		palco.comando("tp @p " + (sino.getX() + 44) + " -60 " + sino.getZ() + " -90 0");
 		palco.acordar(48);
 		palco.comando("forceload remove all");
-		final int vem = abrir(sino);
+		final int vem = abrir(palco, sino);
 		palco.conferir(vem >= 2, "cabem " + vem + " barracas em volta do sino");
 		palco.conferir(PassagemCena.correrAte(palco, 200, () -> gente(sino).size() == vem), "de longe e sem ninguém ver, ela já está de pé");
 		palco.conferir(palco.noServidor(p -> p.level().getEntitiesOfClass(TendaEntity.class, new net.minecraft.world.phys.AABB(sino).inflate(16)).size()) == vem, "com as barracas armadas");
-		conferirCantos(sino, vem);
+		conferirCantos(palco, sino, vem);
 		palco.conferir(palco.noServidor(p -> feirantes(p, sino).stream().anyMatch(v -> Passagem.testeMomento(v).equals("CHEGANDO"))), "um espera junto do sino, para tocar quando alguém chegar");
 		palco.comando("tp @p " + (sino.getX() + 12) + " -58 " + (sino.getZ() + 3) + " 90 10");
 		palco.conferir(PassagemCena.correrAte(palco, 900, () -> palco.noServidor(p -> feirantes(p, sino).stream().allMatch(v -> Passagem.testeMomento(v).equals("VENDENDO")))), "ele toca e vai para a barraca dele");
 		PassagemCena.hora(palco, 3000);
 		final Vec3 s = Vec3.atCenterOf(sino);
-		deCima("vila_1", s.add(9, 7, 9), s);
-		deCima("vila_2", s.add(-11, 4, 5), s);
-		deCima("vila_3", s.add(2, 12, -13), s);
+		deCima(palco, "vila_1", s.add(9, 7, 9), s);
+		deCima(palco, "vila_2", s.add(-11, 4, 5), s);
+		deCima(palco, "vila_3", s.add(2, 12, -13), s);
 		palco.semNinguem();
 
 		final VilaCena.Lugar nossa = VilaCena.erguer(palco, "sitio", 2400, 0);

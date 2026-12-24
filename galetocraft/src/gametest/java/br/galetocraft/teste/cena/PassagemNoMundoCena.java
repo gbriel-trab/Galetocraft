@@ -71,6 +71,33 @@ public final class PassagemNoMundoCena implements CenaNoJogo {
 			receber(l, quem);
 			palco.semNinguem();
 		}
+		if (!l.agua())
+			feira(l, aqui);
+	}
+
+	/** Um sino posto em chão torto: a feira só usa os cantos planos, e todos chegam ao deles. */
+	private void feira(Lugar l, BlockPos aqui) {
+		Relogio.comandos(palco, "time set 2000", "tp @p " + aqui.getX() + ".5 " + aqui.getY() + " " + aqui.getZ() + ".5 0 0");
+		palco.fazerNoServidor(Passagem::testeEsquecer);
+		palco.esperar(50);
+		final BlockPos sino = palco.noServidor(p -> Estrada.chao((ServerLevel) p.level(), aqui.getX() + 3, aqui.getZ() + 4));
+		palco.comando("setblock " + sino.getX() + " " + sino.getY() + " " + sino.getZ() + " minecraft:bell[facing=north,attachment=floor]");
+		palco.esperar(5);
+		final int vem = FeiraNoPalco.abrir(palco, sino);
+		if (vem == 0) {
+			palco.log(l.nome() + ": em volta deste sino não há dois cantos planos");
+			return;
+		}
+		palco.conferir(PassagemCena.correrAte(palco, 6000, () -> palco.noServidor(p -> {
+			final List<ViajanteEntity> f = Passagem.testeFeirantes((ServerLevel) p.level(), sino);
+			return f.size() == vem && f.stream().allMatch(v -> Passagem.testeMomento(v).equals("VENDENDO"));
+		})), l.nome() + ": a feira toda armada, com " + vem + " barracas");
+		FeiraNoPalco.conferirCantos(palco, sino, vem);
+		final Vec3 s = Vec3.atCenterOf(sino);
+		FeiraNoPalco.deCima(palco, l.nome() + "_feira_1", s.add(9, 8, 8), s);
+		FeiraNoPalco.deCima(palco, l.nome() + "_feira_2", s.add(-8, 5, 6), s);
+		palco.comando("time set 11050");
+		palco.conferir(PassagemCena.correrAte(palco, 5200, () -> palco.noServidor(p -> PassagemCena.doMundo(p).isEmpty())), l.nome() + ": e todos vão embora");
 	}
 
 	/** Procura em volta de alguns pontos até um deles servir: há rio seco e praia de pedra. */
