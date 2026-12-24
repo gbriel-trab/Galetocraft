@@ -97,11 +97,8 @@ public class PovoRenderer extends GenteRenderer<PovoEntity, PovoRenderer.Estado,
 				rightArm.xRot = -1.05f + Mth.sin(e.ageInTicks * 0.32f) * 0.28f;
 				rightArm.yRot = -0.25f + Mth.sin(e.ageInTicks * 0.21f) * 0.2f;
 			}
-			if (e.acenando) {
-				rightArm.xRot = -2.75f;
-				rightArm.yRot = 0;
-				rightArm.zRot = 0.35f + Mth.sin(e.ageInTicks * 0.45f) * 0.4f;
-			}
+			if (e.acenando)
+				acenar(rightArm, e.ageInTicks);
 		}
 	}
 

@@ -1,5 +1,6 @@
 package br.galetocraft.client.vila.passagem;
 
+import br.galetocraft.client.gente.CorpoDeGente;
 import br.galetocraft.client.vila.PovoRenderer;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.vila.Oficio;
@@ -25,6 +26,8 @@ public final class ViajanteRenderer extends PovoRenderer {
 
 	private static final class Viajante extends Estado {
 		boolean montado, naCanoa, trouxa;
+		/** Sentada de lado para quem fica, ela acena com o braço que se vê. */
+		boolean acenaEsquerdo;
 		final Peca.Estado peca = new Peca.Estado();
 
 		@Override
@@ -40,6 +43,8 @@ public final class ViajanteRenderer extends PovoRenderer {
 				corpo.virar("saia_barra", 0.62f);
 				corpo.virar("avental", -0.70f);
 			}
+			if (acenaEsquerdo)
+				CorpoDeGente.acenar(corpo.leftArm, ageInTicks);
 		}
 
 		private static void pernas(Modelo m, float sobe, float abre, float tomba) {
@@ -106,6 +111,8 @@ public final class ViajanteRenderer extends PovoRenderer {
 			e.bodyRot = Mth.rotLerp(tick, g.yBodyRotO, g.yBodyRot);
 			e.yRot = Mth.clamp(Mth.wrapDegrees(cabeca - e.bodyRot), -OLHA, OLHA);
 		}
+		e.acenaEsquerdo = e.acenando && (e.montado || e.naCanoa) && e.yRot < 0;
+		e.acenando &= !e.acenaEsquerdo;
 		if (e.naCanoa) {
 			e.peca.remada = Mth.frac(e.ageInTicks / ViajanteEntity.REMADA);
 			e.peca.forca = v.remo(tick);

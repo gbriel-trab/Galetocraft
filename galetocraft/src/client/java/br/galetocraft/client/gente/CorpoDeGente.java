@@ -6,6 +6,7 @@ import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
 
 /** O corpo de uma pessoa do mod com as poses de jogador e o que balança nela: capa, lenço, saia, chama. */
@@ -35,6 +36,13 @@ public class CorpoDeGente<E extends HumanoidRenderState> extends HumanoidModel<E
 	protected void levarNasCostas(boolean sim) {
 		for (ModelPart p : costas)
 			p.visible = sim;
+	}
+
+	/** Dá tchau com este braço: para cima e para o lado de fora, sem a mão passar na frente do rosto nem do chapéu. */
+	public static void acenar(ModelPart braco, float idade) {
+		braco.xRot = -2.75f;
+		braco.yRot = 0;
+		braco.zRot = (braco.x < 0 ? -1 : 1) * (0.62f + Mth.sin(idade * 0.45f) * 0.32f);
 	}
 
 	@Override
