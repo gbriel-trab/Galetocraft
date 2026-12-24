@@ -98,8 +98,14 @@ final class Agora {
 			case GALETARIO -> new Passo(qual, faltam == 1 ? Textos.t("agora.galetario.um") : frase(qual, faltam), como(qual), aba(1));
 			case ESCADA -> new Passo(qual, frase(qual, ultima.degrau()), recorde == 0 ? Textos.t("agora.escada.como.primeira") : como(qual, recorde), null);
 			case LENDA -> passo(qual, null);
-			case FESTA -> passo(qual, TelaCartela::new);
+			case FESTA -> festa(Meta.values().length - feitas.size());
 		};
+	}
+
+	/** Já passou por tudo. Se ainda falta meta na Caderneta, o bilhete diz quantas: "fez de tudo" ao lado de 17/20 seria mentira. */
+	static Passo festa(int metas) {
+		return metas == 0 ? passo(Proximo.FESTA, TelaCartela::new)
+				: new Passo(Proximo.FESTA, Textos.conta("agora.festa.metas", metas), Textos.t("agora.festa.metas.como"), null);
 	}
 
 	/** Falta gente no Bando: se há galeto dele no Plantel, é só trazer; se não, capturar. */
