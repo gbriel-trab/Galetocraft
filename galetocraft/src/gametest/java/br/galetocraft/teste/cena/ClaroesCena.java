@@ -15,24 +15,29 @@ import java.util.stream.Stream;
 
 import javax.imageio.ImageIO;
 
+import br.galetocraft.captura.Descobertas;
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.client.tela.TelaRinha;
 import br.galetocraft.dados.Aprendizado;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.galo.Individuo;
+import br.galetocraft.registro.ModItens;
 import br.galetocraft.rinha.AcessoRinha;
 import com.google.gson.JsonArray;
-import net.fabricmc.fabric.api.client.gametest.v1.screenshot.TestScreenshotOptions;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * Mede se os golpes de luz e de raio piscam a tela. A régua é a das páginas da internet (WCAG 2.2, critério 2.3.1): nada pode
  * piscar mais de três vezes em um segundo, a não ser que a parte que pisca seja pequena. Clarão é a luz que sobe e desce (ou
- * desce e sobe) pelo menos um décimo do total. A luta é de noite, quando o contraste é maior, com uma foto por tique.
+ * desce e sobe) pelo menos um décimo do total. A luta é de noite, quando o contraste é maior, com uma foto por tique, do
+ * tamanho da janela: numa foto menor a tela da Rinha não encolhe junto, e um painel só tapa a arena inteira.
  */
 public final class ClaroesCena implements CenaNoJogo {
-	private static final int LARGURA = 320, ALTURA = 180, CELA = 10, COLUNAS = LARGURA / CELA, CELAS = COLUNAS * (ALTURA / CELA);
-	private static final int SEGUNDO = 20, CLAROES = 3;
+	private static final int COLUNAS = 32, LINHAS = 18, CELAS = COLUNAS * LINHAS, SEGUNDO = 20, CLAROES = 3;
+	/** GALETO_QUADROS=1: guarda as fotos, para ver o que piscou. */
+	private static final boolean GUARDA = System.getenv("GALETO_QUADROS") != null;
 	/** Um quarto de 341 × 256 pontos numa tela de 1024 × 768. */
 	private static final double PEQUENA = 0.25 * 341 * 256 / (1024 * 768);
 	private static final double[] LINEAR = new double[256];
@@ -45,7 +50,8 @@ public final class ClaroesCena implements CenaNoJogo {
 	private static final class Medida {
 		final double[] extremo = new double[CELAS];
 		final int[] sentido = new int[CELAS];
-		final List<List<Integer>> viradas = new ArrayList<>();
+		/** Em que tiques a luz de cada pedaço virou de subida para descida, ou o contrário. */
+		final List<List<Long>> viradas = new ArrayList<>();
 		int quadros;
 		double maiorSalto, antes = -1;
 
@@ -54,7 +60,7 @@ public final class ClaroesCena implements CenaNoJogo {
 				viradas.add(new ArrayList<>());
 		}
 
-		void olhar(double[] luz) {
+		void olhar(double[] luz, long tique) {
 			double total = 0;
 			for (int i = 0; i < CELAS; i++) {
 				total += luz[i] / CELAS;
@@ -66,7 +72,7 @@ public final class ClaroesCena implements CenaNoJogo {
 				if (d * sentido[i] > 0)
 					extremo[i] = luz[i];
 				else if (Math.abs(d) >= 0.1 && Math.min(luz[i], extremo[i]) < 0.8) {
-					viradas.get(i).add(quadros);
+					viradas.get(i).add(tique);
 					sentido[i] = d > 0 ? 1 : -1;
 					extremo[i] = luz[i];
 				}
@@ -79,19 +85,9 @@ public final class ClaroesCena implements CenaNoJogo {
 
 		/** A maior parte da tela que piscou mais de tantas vezes dentro de um mesmo segundo. */
 		double area(int maisDe) {
-			int maior = 0;
-			for (int de = 0; de < quadros; de++) {
-				int celas = 0;
-				for (List<Integer> v : viradas) {
-					int n = 0;
-					for (int q : v)
-						if (q >= de && q < de + SEGUNDO)
-							n++;
-					if (n / 2 > maisDe)
-						celas++;
-				}
-				maior = Math.max(maior, celas);
-			}
+			long maior = 0;
+			for (long de : viradas.stream().flatMap(List::stream).distinct().toList())
+				maior = Math.max(maior, viradas.stream().filter(v -> v.stream().filter(t -> t >= de && t < de + SEGUNDO).count() / 2 > maisDe).count());
 			return maior / (double) CELAS;
 		}
 	}
@@ -101,11 +97,18 @@ public final class ClaroesCena implements CenaNoJogo {
 		conferirARegua(palco);
 		palco.limpar();
 		palco.comando("time set midnight");
-		double pior = 0;
-		for (Luta l : lutas())
-			pior = Math.max(pior, lutar(palco, l.especie, l.golpes));
+		calmo(palco, "nenhuma captura", capturas(palco));
+		if (!"captura".equals(System.getenv("GALETO_CLAROES"))) {
+			double pior = 0;
+			for (Luta l : lutas())
+				pior = Math.max(pior, lutar(palco, l.especie, l.golpes));
+			calmo(palco, "nenhum golpe", pior);
+		}
 		palco.comando("time set noon");
-		palco.conferir(pior <= PEQUENA, String.format(Locale.ROOT, "nenhum golpe pisca mais de %d vezes por segundo numa parte grande da tela: %.1f%% (o limite é %.1f%%)", CLAROES, 100 * pior, 100 * PEQUENA));
+	}
+
+	private static void calmo(Palco palco, String quem, double pior) {
+		palco.conferir(pior <= PEQUENA, String.format(Locale.ROOT, "%s pisca mais de %d vezes por segundo numa parte grande da tela: %.1f%% (o limite é %.1f%%)", quem, CLAROES, 100 * pior, 100 * PEQUENA));
 	}
 
 	/** A régua acusa quem pisca de verdade: tela inteira acendendo e apagando cinco vezes por segundo, e aceita duas vezes. */
@@ -115,7 +118,7 @@ public final class ClaroesCena implements CenaNoJogo {
 			for (int q = 0; q < 40; q++) {
 				final double[] luz = new double[CELAS];
 				java.util.Arrays.fill(luz, q / caso[0] % 2 == 0 ? 0.1 : 0.5);
-				m.olhar(luz);
+				m.olhar(luz, q);
 			}
 			palco.conferirIgual(caso[1] == 1, m.area(CLAROES) > PEQUENA, "a régua com a tela mudando a cada " + caso[0] + " tiques");
 		}
@@ -125,7 +128,7 @@ public final class ClaroesCena implements CenaNoJogo {
 
 	/**
 	 * Os golpes que mais brilham. Com GALETO_CLAROES=1/4, a primeira de quatro partes de todos os golpes do mod, cada um uma vez;
-	 * com GALETO_CLAROES=G117,G111, só estes.
+	 * com GALETO_CLAROES=G117,G111, só estes; com GALETO_CLAROES=captura, nenhum: só a captura.
 	 */
 	private static List<Luta> lutas() {
 		final String parte = System.getenv("GALETO_CLAROES");
@@ -183,32 +186,100 @@ public final class ClaroesCena implements CenaNoJogo {
 				continue;
 			}
 			palco.fazerNoCliente(mc -> ((TelaRinha) mc.screen).enviar("golpe", qual));
-			final Medida m = new Medida();
-			for (int q = 0; q < 160; q++) {
-				palco.esperar(1);
-				m.olhar(foto(palco));
-				if (q > 30 && palco.noCliente(mc -> !(mc.screen instanceof TelaRinha t) || !t.aguardando()))
-					break;
-			}
-			palco.log(String.format(Locale.ROOT, "%s, %s: %d quadros; maior salto de luz da tela inteira %.3f; piscou mais de 1 vez por segundo em %.1f%%, mais de 2 em %.1f%%, mais de 3 em %.1f%%",
-					especie, nome, m.quadros, m.maiorSalto, 100 * m.area(1), 100 * m.area(2), 100 * m.area(CLAROES)));
-			pior = Math.max(pior, m.area(CLAROES));
+			pior = Math.max(pior, medir(palco, especie + ", " + nome, 320, true));
 		}
 		palco.conferirIgual(List.of(), faltam, "todos os golpes de " + especie + " foram medidos");
 		return pior;
 	}
 
+	/** Olha a tela por tantos tiques (na Rinha, até a vez voltar) e devolve a parte dela que piscou mais do que pode. */
+	private static double medir(Palco palco, String oQue, int tiques, boolean naRinha) throws IOException {
+		final Medida m = new Medida();
+		final long de = agora(palco);
+		for (long t = de; t < de + tiques; t = agora(palco)) { // tirar a foto já leva um tique
+			m.olhar(foto(palco), t);
+			if (naRinha && t > de + 60 && palco.noCliente(mc -> !(mc.screen instanceof TelaRinha r) || !r.aguardando()))
+				break;
+		}
+		palco.log(String.format(Locale.ROOT, "%s: %d quadros; maior salto de luz da tela inteira %.3f; piscou mais de 1 vez por segundo em %.1f%%, mais de 2 em %.1f%%, mais de 3 em %.1f%%",
+				oQue, m.quadros, m.maiorSalto, 100 * m.area(1), 100 * m.area(2), 100 * m.area(CLAROES)));
+		return m.area(CLAROES);
+	}
+
+	private static long agora(Palco palco) {
+		return palco.noCliente(mc -> mc.level.getGameTime());
+	}
+
+	/**
+	 * A captura, com o maior dos galetos e com o mais claro: ele bate as asas e clareia a cada batida da pedra, e no fim a luz
+	 * estoura. No mato, tão de perto quanto dá para ver ele inteiro; na Rinha, também na acelerada, em que tudo vem mais junto.
+	 */
+	private static double capturas(Palco palco) throws IOException {
+		double pior = 0;
+		for (String quem : List.of("cocorak", "cocorion"))
+			for (boolean pega : new boolean[] { true, false }) {
+				pior = Math.max(pior, noMato(palco, quem, pega));
+				for (boolean acelerada : new boolean[] { false, true })
+					pior = Math.max(pior, naRinha(palco, quem, pega, acelerada));
+			}
+		PenaNoPalco.sorte(palco, null);
+		return pior;
+	}
+
+	/** De noite, com o bando dado, uma Pena na mão e o álbum vazio: a festa é a de espécie nova. */
+	private static void prontoParaCapturar(Palco palco, boolean pega) {
+		palco.limpar();
+		palco.comando("time set midnight");
+		palco.bando("cocorak:60", "taturico:60");
+		palco.fazerNoServidor(p -> {
+			p.removeAttached(Descobertas.TIPO);
+			p.getInventory().clearContent();
+			p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItens.PENA_CAPTURA));
+		});
+		PenaNoPalco.sorte(palco, pega);
+	}
+
+	private static double noMato(Palco palco, String quem, boolean pega) throws IOException {
+		prontoParaCapturar(palco, pega);
+		final UUID g = RinhaNoPalco.indomado(palco, quem + ":30", 0.5, 5.5);
+		RinhaNoPalco.mirar(palco, g, 3);
+		if (!palco.noServidor(p -> PenaNoPalco.tentar(p, RinhaNoPalco.achar(p, g)))) {
+			palco.conferir(false, "a Pena tenta pegar " + quem + " no mato");
+			return 1;
+		}
+		return medir(palco, quem + " no mato, " + (pega ? "pegou" : "escapou"), 80, false);
+	}
+
+	private static double naRinha(Palco palco, String quem, boolean pega, boolean acelerada) throws IOException {
+		prontoParaCapturar(palco, pega);
+		final String nome = quem + " na Rinha" + (acelerada ? " acelerada" : "") + ", " + (pega ? "pegou" : "escapou");
+		if (!LutaDeTeste.contraIndomado(palco, quem + ":30")) {
+			palco.conferir(false, nome + ": a Rinha abre");
+			return 1;
+		}
+		LutaDeTeste.acelerar(palco, acelerada);
+		LutaDeTeste.suaVez(palco);
+		palco.esperar(50); // o cartaz do começo sai da frente
+		palco.fazerNoCliente(mc -> ((TelaRinha) mc.screen).enviar("captura", 0));
+		return medir(palco, nome, 220, true);
+	}
+
 	/** A luz (de 0 a 1) de cada pedaço da tela agora. */
 	private static double[] foto(Palco palco) throws IOException {
-		final Path arquivo = palco.contexto.takeScreenshot(TestScreenshotOptions.of("claroes_quadro").withSize(LARGURA, ALTURA));
+		final Path arquivo = palco.contexto.takeScreenshot("claroes_quadro");
 		final BufferedImage im = ImageIO.read(arquivo.toFile());
-		Files.delete(arquivo);
+		if (!GUARDA)
+			Files.delete(arquivo);
 		final double[] luz = new double[CELAS];
-		for (int y = 0; y < ALTURA; y++)
-			for (int x = 0; x < LARGURA; x++) {
-				final int c = im.getRGB(x, y);
-				luz[y / CELA * COLUNAS + x / CELA] += (0.2126 * LINEAR[c >> 16 & 255] + 0.7152 * LINEAR[c >> 8 & 255] + 0.0722 * LINEAR[c & 255]) / (CELA * CELA);
+		final int[] pontos = new int[CELAS];
+		for (int y = 0; y < im.getHeight(); y++)
+			for (int x = 0; x < im.getWidth(); x++) {
+				final int c = im.getRGB(x, y), cela = y * LINHAS / im.getHeight() * COLUNAS + x * COLUNAS / im.getWidth();
+				luz[cela] += 0.2126 * LINEAR[c >> 16 & 255] + 0.7152 * LINEAR[c >> 8 & 255] + 0.0722 * LINEAR[c & 255];
+				pontos[cela]++;
 			}
+		for (int i = 0; i < CELAS; i++)
+			luz[i] /= pontos[i];
 		return luz;
 	}
 }
