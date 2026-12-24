@@ -31,6 +31,7 @@
   "item.galetocraft.caldo_de_cana": ["Caldo de Cana", "Sugarcane Juice"],
   "item.galetocraft.caldo_de_cana.dica": ["Na Rinha: enche o Fôlego e não gasta a vez.", "In the Rinha: refills Breath without using up the turn."],
   "item.galetocraft.caldo_de_cana.como": ["Use pelo botão ITENS da luta.", "Use it from the ITEMS button in the fight."],
+  "tag.item.galetocraft.folhas_de_cha": ["Folha ou flor de chá", "Tea Leaves and Flowers"],
   "item.galetocraft.cha_de_boldo": ["Chá de Boldo", "Boldo Tea"],
   "item.galetocraft.cha_de_boldo.dica": ["Na Rinha: tira o estado negativo, devolve 25%% do Vigor e protege por 3 rodadas.", "In the Rinha: cures the bad status, restores 25%% of Vigor and protects for 3 rounds."],
   "item.galetocraft.cha_de_boldo.como": ["Use pelo botão ITENS da luta.", "Use it from the ITEMS button in the fight."],
