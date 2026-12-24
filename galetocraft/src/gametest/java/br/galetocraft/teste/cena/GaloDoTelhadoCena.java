@@ -44,6 +44,8 @@ public final class GaloDoTelhadoCena implements CenaNoJogo {
 	@Override
 	public void rodar(Palco palco) {
 		palco.limpar();
+		// quem já tem as sete plumas não procura mais ninguém: a cena de antes pode ter deixado
+		palco.fazerNoServidor(p -> p.setAttached(br.galetocraft.mestre.Plumas.TIPO, List.of()));
 		regras(palco);
 		fotos(palco);
 	}
