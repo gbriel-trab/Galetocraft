@@ -160,7 +160,9 @@ public final class FogueiraCena implements CenaNoJogo {
 		palco.comando("tp @p 0.5 -60 -60.5 0 -8");
 		// longe de todo mundo ele também se levanta, anda por perto e volta a sentar
 		boolean levantou = false, passeou = false;
-		for (int i = 0; i < 48 && !(passeou && i > 14); i++) { // ele fica até 1400 ticks sentado, fora o berrante e a caminhada até o banco
+		// ele fica até 1400 ticks sentado, fora o berrante e a caminhada até o banco. Contam os ticks dele: com a máquina ocupada, o servidor pula vários
+		final int desde = dele(palco, m -> m.tickCount);
+		for (int i = 0; i < 300 && dele(palco, m -> m.tickCount) - desde < 2400 && !(passeou && i > 14); i++) {
 			palco.esperar(50);
 			levantou |= dele(palco, m -> !m.sentado());
 			passeou |= dele(palco, m -> m.campo().assento().distanceTo(m.position()) > 1.5);
