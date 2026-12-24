@@ -591,6 +591,30 @@ public final class PassagemCena implements CenaNoJogo {
 			palco.foto("volta");
 		}
 		palco.conferir(palco.noServidor(p -> !ViajanteEntity.TIPO.canSerialize() && !TendaEntity.TIPO.canSerialize()), "nada disso é salvo no mundo");
+		saiDoMapa("o mascate");
+		outro();
+
+		palco.comando("tp @p 0.5 -60 1.5 0 0");
+		palco.acordar(48);
+		palco.comando("setblock 0 -60 11 minecraft:bell[facing=north,attachment=floor]");
+		palco.esperar(5);
+		FeiraNoPalco.abrir(palco, FeiraNoPalco.SINO);
+		correrAte(3600, () -> MapaCena.noMapa(palco, "mascate"));
+		saiDoMapa("a feira");
+		palco.comando("setblock 0 -60 11 minecraft:air");
+	}
+
+	/** Quem viu e foi para longe os tem no mapa enquanto eles estão lá. Às cinco eles vão embora, mesmo sem ninguém por perto para ver. */
+	private void saiDoMapa(String quem) {
+		palco.conferir(MapaCena.noMapa(palco, "mascate"), quem + " está no mapa de quem viu");
+		palco.comando("tp @p 800.5 -60 0.5 0 0");
+		palco.conferir(palco.esperarComFolga(() -> quantos() == 0), "longe de todos, sai do mundo");
+		palco.esperar(30);
+		palco.conferir(MapaCena.noMapa(palco, "mascate"), "de dia, continua no mapa");
+		hora(palco, 11050);
+		palco.esperar(30);
+		palco.conferir(!MapaCena.noMapa(palco, "mascate"), "depois das cinco, já não: foi embora");
+		hora(palco, 2000);
 	}
 
 	// ---------------------------------------------------------------- ajudas

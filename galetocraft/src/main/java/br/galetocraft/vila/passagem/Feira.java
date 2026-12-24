@@ -191,7 +191,7 @@ final class Feira {
 
 	/** Acabou de vez: todos foram embora. */
 	boolean acabou() {
-		return acabou || !paradas.isEmpty() && paradas.stream().allMatch(p -> p.foi);
+		return acabou || !paradas.isEmpty() && paradas.stream().allMatch(Parada::acabou);
 	}
 
 	void tick() {

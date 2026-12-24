@@ -60,4 +60,9 @@ final class Parada {
 	boolean noMundo() {
 		return pessoa != null && !pessoa.isRemoved();
 	}
+
+	/** Hoje ela não volta mais: pegou a estrada, ou a hora de ir passou sem ninguém por perto para ver. */
+	boolean acabou() {
+		return foi || !noMundo() && Viagem.hora(mundo) >= DadosDaPassagem.get().horaDeIr();
+	}
 }
