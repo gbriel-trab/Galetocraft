@@ -67,6 +67,11 @@ public abstract class TelaBase extends Screen {
 		return toque.meio(nome);
 	}
 
+	/** Para o teste automático: quem o teclado escolheu, ou "". */
+	public String testeTeclado() {
+		return toque.escolhida();
+	}
+
 	@Override
 	public boolean mouseClicked(MouseButtonEvent evento, boolean duplo) {
 		return fechar(GaletocraftClient.TECLA_EQUIPE.matchesMouse(evento) || GaletocraftClient.TECLA_GALETARIO.matchesMouse(evento))

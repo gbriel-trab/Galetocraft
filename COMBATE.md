@@ -1,4 +1,4 @@
-# Guia do combate (revisão de 22/12/2026, com as Rinhas novas de 23/12)
+# Guia do combate (revisão de 22/12/2026, com as Rinhas novas de 23/12 e a comida de 24/12)
 
 Este é o documento em vigor sobre a Rinha: regras, números, golpes e passivas. O `BALANCEAMENTO.md` (29/11) fica só como histórico, menos as contas da XP do Bando e dos compadres, no fim dele.
 
@@ -20,7 +20,7 @@ Este é o documento em vigor sobre a Rinha: regras, números, golpes e passivas.
 
 ## A rodada
 
-1. Trocas e captura acontecem antes dos golpes.
+1. Trocas, captura e comida acontecem antes dos golpes.
 2. Quem tem mais Agilidade age antes e pode acertar 2 vezes (15% a 50% de chance; a segunda com metade do dano). "Age primeiro" passa na frente; "age por último" fica para trás. Todo ataque pode ser esquivado: 5% a 10% de chance, maior para o mais ágil.
 3. Golpe gasta fôlego. Todo galeto entra com 100 e recupera 20 por rodada. A Concentração não gasta nada, dá +40 e tem 50% de chance de tirar o estado negativo.
 4. Dano = poder × ataque ÷ (ataque + 1,5 × defesa) × fator do nível de quem ataca (0,25 no nível 1, 1 no 50, 1,5 no 100), com vantagem de elemento (×2), desvantagem (metade), clima, bônus e estados.
@@ -112,6 +112,61 @@ Com 100, acende o botão EMBALO!. Ligado, o próximo golpe de ataque age primeir
 | #023 Quetzalcocó | Soberania dos Ventos Eternos | Ao entrar em campo pela primeira vez, chama uma Ventania sem fim. Na Ventania, golpes mágicos causam +10% de dano e os de Planta não enfraquecem. |
 | #024 Wukocó | Bastão que Cresce | Cada golpe físico que acerta faz o bastão crescer: +10% de dano físico (até +50%), até sair de campo. |
 <!-- fim PASSIVAS -->
+
+## Comida, marmita e adereço
+
+O que ajuda um galeto na Rinha vem em três jeitos, que não se misturam. Os números ficam em `galetocraft_dados/itens.json` e mudam sozinhos no jogo; as frases, em `idiomas/itens.json`, são escritas à mão: ao mudar um número, mude a frase junto. O que cada um faz está em `rinha/Agrados.java` e, a comida, em `Rinha.comer`.
+
+| Jeito | Quando age | Quantos |
+|---|---|---|
+| **Comida** | no meio da luta, pelo botão ITENS | duas por Rinha, nunca duas iguais |
+| **Marmita** | vai com o galeto; ele come ao entrar em campo na próxima Rinha que vale, e ela acaba | uma por galeto, no lugar do adereço |
+| **Adereço** | fica com o galeto em toda Rinha, até você tirar | um por galeto, no lugar da marmita |
+
+| Item | Jeito | O que faz |
+|---|---|---|
+| Broa de Fubá | comida | devolve 50% do Vigor; gasta a vez |
+| Caldo de Cana | comida | enche o fôlego; **não** gasta a vez |
+| Chá de Boldo | comida | tira o estado negativo, devolve 25% do Vigor e protege de estado por 3 rodadas; gasta a vez |
+| Angu Reforçado | marmita | +10% de Vigor |
+| Pimenta-Malagueta | marmita | o primeiro ataque que acertar causa +25% de dano |
+| Rapadura | marmita | 30 de fôlego por rodada, em vez de 20 |
+| Guizo | adereço | os 3 primeiros ataques agem primeiro |
+| Chapéu de Palha | adereço | o primeiro golpe que acertar nele causa 25% menos dano |
+| Lenço no Pescoço | adereço | barra o primeiro estado negativo |
+| Botina | adereço | +20% de Agilidade; nenhuma armadilha pega nele e ele nunca fica Preso |
+| Matraca | adereço | +50 de Torcida quando ele entra |
+
+**Detalhes que decidem:**
+- **Onde vale:** no mato, contra o rival, contra galista, no treino e na revanche de Mestre, e na estreia. Na escada, no espantalho e na Noite dos sete é só galeto contra galeto: o botão ITENS fica apagado, o adereço não age e a marmita não se gasta.
+- O adversário nunca usa item.
+- Quem come fica exposto: ele come antes e o outro lado golpeia depois. O Caldo é a exceção: bebeu, continua na vez.
+- **Guizo:** só tira dele um ataque de cada vez, mesmo que erre. Suporte não conta. Contra outro "age primeiro", ou contra o Embalo do outro lado, decide a Agilidade.
+- **Pimenta e Chapéu** esperam um golpe que acerte. Pimenta entra por fora dos bônus, como o Embalo.
+- **Lenço** não se gasta quando outra proteção já barrou o estado.
+- **Botina** só pula armadilha ruim: o ninho que cura o seu lado continua valendo.
+- **Matraca:** uma por lado em cada Rinha. Com a Torcida cheia, ela espera. Quem foge devolve os 50.
+- O Vigor que veio de comida não conta para a volta por cima nem para vencer com folga na Cartela.
+- Numa Rinha de três, cada galeto come a marmita dele quando entra. Quem não entrou guarda a sua.
+
+**Quanto cada um pesa.** Pontos de vitória a mais, medidos com o motor do jogo (`ferramentas/simular_rinha.sh itens 400`), sempre no mesmo nível: um contra um no mato e três contra três no treino com Mestre. Nas três colunas de cada lado, níveis 12, 25 e 50. Para comparar: sem nada, o jogador do simulador vence 65%, 58% e 62% no mato e 81%, 65% e 74% contra Mestre.
+
+| Item | Mato 12 | Mato 25 | Mato 50 | Mestre 12 | Mestre 25 | Mestre 50 |
+|---|---|---|---|---|---|---|
+| Broa de Fubá | +8,8 | +3,6 | +3,7 | +5,2 | +3,5 | +2,6 |
+| Caldo de Cana | 0 | +0,4 | +2,5 | 0 | +1,3 | +2,9 |
+| Chá de Boldo | +1,1 | +2,4 | +1,3 | +2,1 | +4,4 | +2,7 |
+| Angu Reforçado | +3,4 | +2,3 | +2,4 | +4,6 | +4,2 | +3,2 |
+| Pimenta-Malagueta | +1,7 | +2,6 | +3,5 | +2,9 | +4,4 | +4,4 |
+| Rapadura | 0 | +0,4 | +1,9 | 0 | +1,0 | +3,3 |
+| Guizo | 0 | +1,8 | +2,4 | +1,5 | +3,8 | +5,3 |
+| Chapéu de Palha | +1,4 | +1,6 | +2,8 | +2,9 | +4,2 | +4,2 |
+| Lenço no Pescoço | +1,2 | +2,0 | +1,3 | +2,4 | +6,1 | +3,7 |
+| Botina | +2,3 | +2,1 | +2,4 | +3,5 | +3,5 | +2,8 |
+| Matraca | +1,7 | +2,4 | +2,9 | +0,6 | +1,8 | +1,8 |
+| Angu, Broa e Chá juntos | +13,5 | +9,2 | +8,0 | +9,8 | +11,7 | +9,3 |
+
+O teto combinado é de 8 pontos para adereço e 10 para marmita: item ajuda, mas não ganha luta sozinho. Caldo e Rapadura só rendem perto do nível 30, quando aparecem os golpes caros.
 
 ## Como o adversário joga
 
@@ -256,6 +311,8 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 
 ## O que ainda falta ou pede decisão
 
+**Pedido pelo dono em 24/12:** refazer os itens. A comida da Rinha, a marmita e o adereço estão na seção deles, acima; os efeitos e os números são proposta, medida com o motor, e esperam o olhar dele.
+
 **Decidido pelo dono em 23/12:** Renacocó com 160 de Vigor.
 
 **Decidido pelo dono em 22/12:** ritmo mais longo (fórmula sem o ×1,2), Renacocó com o Bico Luminar mais tarde, tamanhos de #019 a #024 e nocaute duplo com vitória do jogador.
@@ -264,7 +321,6 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 
 1. **Ficha do Wukocó**, à mão, em [FICHA_WUKOCO.md](FICHA_WUKOCO.md).
 2. **Rinha entre jogadores.** Falta escolher as regras: 3 contra 3, níveis iguais ou como estão, e se vale XP e Têmpera. Aposta não entra no jogo, em Rinha nenhuma.
-3. **Itens, todos.** O dono quer refazer todos os itens mais para a frente (23/12). Até lá nenhum item novo entra, nem os segurados na Rinha.
 
 **Raridade.** No nível 50, um Caipira ganha de 24% a 45% dos duelos; a Lenda, 82%. É o esperado pela soma dos atributos.
 

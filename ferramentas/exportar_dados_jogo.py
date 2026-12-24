@@ -7,7 +7,7 @@ Gera JSON em galetocraft/src/main/resources/galetocraft_dados/ (lidos pelo mod a
   elementos.json  matriz 6x6 + relações do Nexo + eficácia final recebida pelo #023
   progressao.json fator de atributo por nível (1..100, frações exatas) e XP total por nível (T(N))
   golpes.json     30 vínculos por espécie (5 originais + 25 aprendíveis): poder, energia, elemento, categoria, efeito
-  captura.json    fatores da Pena de Captura (v1258), raridades (v1256) e espera após falha (v1259)
+  captura.json    XP que guarda cada nível da Pena de Captura (v1258) e o alcance dela; as regras da captura estão em penas.json, à mão
 
 Só LÊ o banco (abre em modo somente leitura). Nunca altera a fonte de verdade.
 """
@@ -178,25 +178,12 @@ def exportar(banco: Path):
         })
         balanceamento.aplicar(golpes[-1])
 
-    # ---- captura ----
-    pena = [{"nivel": n, "fator_forca": f, "xp_evolucao": xe, "xp_total": xt, "captura_lendarios": bool(l)}
-            for n, f, xe, xt, l in c.execute(
-                "select nivel_pena, fator_forca, xp_evolucao, xp_total, habilita_captura_lendarios "
-                "from v_captura_pena_fatores_vigentes_v1258 order by nivel_pena")]
-    modelo = c.execute("select raridade_fatores_json, raridade_xp_base_json, divisor_dificuldade_nivel, "
-                       "coeficiente_bonus_hp_rinha, incremento_xp_por_nivel_alvo from captura_parametros_modelo_v1256").fetchone()
-    espera = {r[0]: r[1] for r in c.execute("select raridade, espera_segundos from v_current_captura where modalidade='mundo_direto'")}
+    # ---- captura (as regras dela são escritas à mão, em penas.json; do banco vêm só a XP que guarda cada nível da Pena e o alcance) ----
     captura = {
         "_origem": origem,
-        "formula": "forca = R*F (mundo) ou R*F*H*S (rinha); D = 1 + (nivel_alvo-1)/60; P(%) = 100*forca/(forca+D); Lendário exige Pena 5",
-        "pena": pena,
-        "fator_raridade": json.loads(modelo[0]),
-        "xp_base_raridade": json.loads(modelo[1]),
-        "divisor_nivel": modelo[2],
-        "coeficiente_hp_rinha": modelo[3],
-        "xp_por_nivel_alvo": modelo[4],
+        "pena": [{"nivel": n, "xp_total": xt} for n, xt in
+                 c.execute("select nivel_pena, xp_total from v_captura_pena_fatores_vigentes_v1258 order by nivel_pena")],
         "alcance_blocos": 12,
-        "espera_falha_segundos": espera,
     }
 
     SAIDA.mkdir(parents=True, exist_ok=True)

@@ -14,12 +14,14 @@ import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.entidade.Papel;
+import br.galetocraft.itens.ItemDeRinha;
 import br.galetocraft.lacos.LugaresDoMato;
 import br.galetocraft.lacos.LugaresDoMato.Reduto;
 import br.galetocraft.lacos.LugaresDoMato.Solto;
 import br.galetocraft.lacos.Mato;
 import br.galetocraft.lacos.Redutos;
 import br.galetocraft.meta.Caderneta.Meta;
+import br.galetocraft.registro.ModItens;
 import br.galetocraft.spawn.HabitatGaletos;
 import br.galetocraft.spawn.Visitas;
 import net.minecraft.core.BlockPos;
@@ -130,7 +132,10 @@ public final class MatoCena implements CenaNoJogo {
 	/** Segura o botão e acompanha: canta, anda, para, olha para trás, some. */
 	private void despedida() {
 		final List<UUID> ids = palco.bando("taturico:12", "taturico:9", "taturico:7", "taturico:5", "axococo:9");
-		palco.fazerNoServidor(p -> EquipeTreinador.gravar(p, EquipeTreinador.de(p).mudar(ids.get(0), g -> g.comMemoria(g.memoria().comApelido("#teimoso")))));
+		palco.fazerNoServidor(p -> {
+			EquipeTreinador.gravar(p, EquipeTreinador.de(p).mudar(ids.get(0), g -> g.comMemoria(g.memoria().comApelido("#teimoso")).comAgrado(ItemDeRinha.GUIZO)));
+			p.getInventory().clearContent();
+		});
 		palco.esperar(4);
 		abrir(ids.get(0));
 		palco.foto("soltar");
@@ -145,6 +150,7 @@ public final class MatoCena implements CenaNoJogo {
 		palco.conferirIgual("nenhuma", palco.tela(), "solto, a tela fecha para ver a cena");
 		palco.esperar(3);
 		palco.conferirIgual(4, noBando(), "ele saiu do Bando");
+		palco.conferirIgual(1, palco.noServidor(p -> p.getInventory().countItem(ModItens.GUIZO)), "e o Guizo que ele levava ficou com o dono");
 		palco.conferir(palco.noServidor(p -> indo(p) != null && indo(p).distanceTo(p) < 7), "aparece na frente do jogador");
 		palco.esperar(24);
 		palco.foto("canta");

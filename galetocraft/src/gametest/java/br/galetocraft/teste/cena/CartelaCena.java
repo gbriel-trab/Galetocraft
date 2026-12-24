@@ -214,7 +214,6 @@ public final class CartelaCena implements CenaNoJogo {
 		palco.fazerNoServidor(p -> {
 			p.getInventory().clearContent();
 			p.getInventory().add(new ItemStack(ModItens.PENA_CAPTURA));
-			PenaDoJogador.ganhar(p, 1_000_000);
 		});
 		// no mundo: a linha do meio, em pé, só espera a captura
 		palco.bando("pirococo:14", "axococo:8");
@@ -222,13 +221,12 @@ public final class CartelaCena implements CenaNoJogo {
 		palco.comando("tp @p 0.5 -60 0.5 0 15");
 		palco.comando("summon galetocraft:vagalo 0.5 -60 5 {Rotation:[180f,0f],NoAI:1b}");
 		palco.esperar(5);
-		palco.fazerNoServidor(p -> {
-			final GaloEntity alvo = LutaDeTeste.indomados(p).getFirst();
-			alvo.definirIndividuo(Individuo.novo(DadosGaletocraft.get().especie("vagalo"), p.getRandom(), 5));
-			for (int i = 0; i < 400 && alvo.isAlive(); i++)
-				CapturaPena.tentar(p, p.getInventory().getItem(0), alvo);
+		final UUID alvo = palco.noServidor(p -> {
+			final GaloEntity a = LutaDeTeste.indomados(p).getFirst();
+			a.definirIndividuo(Individuo.novo(DadosGaletocraft.get().especie("vagalo"), p.getRandom(), 5));
+			return a.getUUID();
 		});
-		palco.esperar(3);
+		palco.conferir(PenaNoPalco.usar(palco, alvo, true), "a Pena no Vagaló");
 		palco.conferirIgual(1, cartela().fechadas(), "a captura no mundo fecha a linha e o prêmio sai na hora");
 		palco.conferirIgual(3, palco.noServidor(p -> EquipeTreinador.de(p).equipe().size()), "com o novo já no Bando");
 
@@ -238,11 +236,7 @@ public final class CartelaCena implements CenaNoJogo {
 		por(METAS, 0b010_000_010, 0);
 		palco.conferir(LutaDeTeste.contraIndomado(palco, "carangoco:9"), "Rinha para capturar");
 		respirar();
-		for (int i = 0; i < 40 && LutaDeTeste.suaVez(palco); i++) {
-			palco.fazerNoServidor(GerenciadorRinhas::testeEnfraquecerAdversario);
-			palco.fazerNoCliente(mc -> ((TelaRinha) mc.screen).enviar("captura", 0));
-			palco.esperar(2);
-		}
+		palco.conferir(PenaNoPalco.pegarNaRinha(palco), "a Pena pega no meio da Rinha");
 		palco.conferir(palco.esperarAte(60, () -> palco.noServidor(p -> Cartela.de(p).fechadas() == 1)), "capturar na Rinha também fecha");
 		palco.conferirIgual("0", feitas(), "a luta que fechou uma cartela não conta para a outra");
 	}

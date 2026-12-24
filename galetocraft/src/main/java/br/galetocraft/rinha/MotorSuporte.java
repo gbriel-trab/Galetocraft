@@ -25,10 +25,10 @@ import br.galetocraft.texto.Textos.Lingua;
  * Os dois arquivos saem de ferramentas/revisao_combate.py, que escreve o texto do cartão a partir da mesma regra.
  */
 final class MotorSuporte {
-	enum Visual { BUFF, DEBUFF, CURA, PROTECAO, CAMPO, FALHA, ENERGIA, ARMADILHA }
+	enum Visual { BUFF, DEBUFF, CURA, PROTECAO, CAMPO, FALHA, ENERGIA, ARMADILHA, AGRADO }
 
 	/**
-	 * Uma linha da narração, em quem ela acontece e o efeito visual (campo: id do clima ou santuário). A linha começa com
+	 * Uma linha da narração, em quem ela acontece e o efeito visual (campo: id do clima, do santuário ou do agrado). A linha começa com
 	 * maiúscula mesmo quando o nome não começa: em inglês o indomado é "the wild Cocórak".
 	 */
 	record Nota(String texto, Combatente quem, Visual visual, String campo) {
@@ -668,7 +668,7 @@ final class MotorSuporte {
 
 	/** Preso: não troca por vontade própria nem esquiva, pelas próximas N rodadas (não encurta uma prisão maior). */
 	static void prender(Combatente alvo, int rodadas, Contexto ctx) {
-		if (alvo.preso >= rodadas)
+		if (alvo.preso >= rodadas || Agrados.naoPrende(alvo, ctx))
 			return;
 		alvo.preso = rodadas;
 		alvo.presoNovo = true;

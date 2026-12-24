@@ -101,6 +101,11 @@ final class Areas {
 		return dx != 0 ? Math.abs(2 * a.y + a.h - 2 * de.y - de.h) : Math.abs(2 * a.x + a.w - 2 * de.x - de.w);
 	}
 
+	/** Quem o teclado escolheu, ou "". */
+	String escolhida() {
+		return escolhida == null ? "" : escolhida;
+	}
+
 	/** Para o teste automático: o meio de uma área pelo nome, ou null se ela não está na tela. */
 	double @Nullable [] meio(String nome) {
 		final Area a = achar(nome);

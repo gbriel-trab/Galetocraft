@@ -77,7 +77,7 @@ public final class SincroniaCena implements CenaNoJogo {
 		palco.fazerNoServidor(p -> {
 			final var esp = DadosGaletocraft.get().especie("cocorak");
 			Descobertas.capturar(p, esp, br.galetocraft.galo.Individuo.novo(esp, p.getRandom(), 5));
-			PenaDoJogador.ganhar(p, 77);
+			p.setAttached(PenaDoJogador.TIPO, PenaDoJogador.xp(p) + 77);
 			Plumas.vencer(p, "ventania");
 			BandosProntos.atender(p, new BandosProntos.Pedido(true, 1));
 			p.setAttached(Preferencias.TIPO, java.util.Map.of(Preferencias.DIVIDIR_XP, false));

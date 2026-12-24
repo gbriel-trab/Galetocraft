@@ -91,8 +91,8 @@ public final class Regras {
 	public static final double QUEIMADURA_POR_RODADA = 0.10, QUEIMADURA_DANO = 0.25;
 	/** Tontura: 25% de chance de se atrapalhar (golpe falha; ofensivo machuca o usuário com 50% do dano). */
 	public static final double TONTURA_CHANCE = 0.25, TONTURA_AUTODANO = 0.5;
-	/** Paralisia: 25% de chance de perder a ação (sem gastar energia); facilita a captura (S = 1,25). */
-	public static final double PARALISIA_CHANCE = 0.25, PARALISIA_CAPTURA = 1.25;
+	/** Paralisia: 25% de chance de perder a ação (sem gastar energia); facilita a captura, como todo estado ruim. */
+	public static final double PARALISIA_CHANCE = 0.25;
 	/**
 	 * Mira anatômica (regra "mira" V1.5): DESLIGADA em 03/12/2026. Medida em ferramentas/medir_mira.py, ela não decidia
 	 * lutas curtas (a melhor estratégia era sempre o Tronco) e virou um clique a mais por ataque; no lugar entrou a
@@ -112,7 +112,7 @@ public final class Regras {
 		return (int) Math.max(1, Math.ceil(danoBasico * multiplicador - 1e-9));
 	}
 
-	/** Chave de raridade usada nas tabelas de captura ("Lendário Original" conta como "Lendário"). */
+	/** Chave de raridade usada nas tabelas ("Lendário Original" conta como "Lendário"). */
 	public static String raridadeCaptura(String raridade) {
 		if (raridade == null)
 			return "Comum";
@@ -123,35 +123,12 @@ public final class Regras {
 		return "Lendário".equals(raridadeCaptura(raridade));
 	}
 
-	/**
-	 * Chance de captura em % (Pena de Captura v1256/v1258):
-	 * força = R × F (no mundo) ou R × F × H × S (na Rinha); D = 1 + (nível_alvo − 1)/60; P = 100 × força/(força + D).
-	 * Lendário exige Pena nível 5 (senão 0%).
-	 *
-	 * @param fatorHp     H = 1 + 1,5 × (1 − hp/hpMax) na Rinha; use 1 no mundo
-	 * @param fatorStatus S da Rinha (estado negativo do alvo); use 1 no mundo
-	 */
-	public static double chanceCaptura(DadosGaletocraft dados, String raridade, int nivelAlvo, int nivelPena,
-			double fatorHp, double fatorStatus) {
-		if (lendario(raridade) && nivelPena < 5)
-			return 0.0;
-		final double forca = dados.fatorRaridadeCaptura(raridadeCaptura(raridade)) * dados.fatorForcaPena(nivelPena)
-				* fatorHp * fatorStatus;
-		final double d = 1.0 + (limitarNivel(nivelAlvo) - 1) / dados.divisorNivelCaptura();
-		return 100.0 * forca / (forca + d);
-	}
-
-	/** Nível da Pena de Captura (1..5) pela XP acumulada; XP excedente fica guardada (v1222). */
+	/** Nível da Pena de Captura (1..5) guardado como XP: cada nível tem a sua ({@code jogador.PenaDoJogador}). */
 	public static int nivelPena(DadosGaletocraft dados, long xp) {
 		int nivel = 1;
 		while (nivel < 5 && xp >= dados.xpTotalPena(nivel + 1))
 			nivel++;
 		return nivel;
-	}
-
-	/** XP que a Pena ganha numa captura: XP-base da raridade + 2 × nível do capturado (v1256). */
-	public static int xpCaptura(DadosGaletocraft dados, String raridade, int nivelAlvo) {
-		return dados.xpBaseRaridade(raridadeCaptura(raridade)) + dados.xpPorNivelAlvo() * limitarNivel(nivelAlvo);
 	}
 
 	/** Nível correspondente a uma XP total (inverso de T(N), v1260). */
@@ -183,11 +160,6 @@ public final class Regras {
 		if (velAtacante <= velDefensor)
 			return 0;
 		return Math.min(50, Math.max(15, 100.0 * (velAtacante - velDefensor) / (velAtacante + velDefensor)));
-	}
-
-	/** Fator de HP da captura na Rinha: H = 1 + 1,5 × (1 − hp/hpMax). */
-	public static double fatorHpCaptura(int hp, int hpMax) {
-		return 1.0 + 1.5 * (1.0 - hp / (double) Math.max(1, hpMax));
 	}
 
 	/**
