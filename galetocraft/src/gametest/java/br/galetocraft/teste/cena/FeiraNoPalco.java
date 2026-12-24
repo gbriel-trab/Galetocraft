@@ -162,10 +162,13 @@ final class FeiraNoPalco {
 		palco.comando("setblock 0 -60 24 minecraft:oak_fence_gate[facing=south]");
 		palco.comando("setblock 0 -59 24 minecraft:air");
 		palco.comando("setblock 0 -60 11 minecraft:bell[facing=north,attachment=floor]");
-		palco.comando("tp @p 0.5 -60 1.5 180 0"); // de costas para o sino
+		palco.comando("tp @p 0.5 -60 -0.5 0 0"); // de olho no quintal inteiro
 		palco.esperar(5);
 		int vem = abrir(palco, SINO);
 		palco.conferir(vem >= 3, "cabe uma feira no quintal (" + vem + ")");
+		Relogio.acelerar(palco, 1200);
+		palco.conferirIgual(0, gente(SINO).size(), "com alguém de olho no quintal, ninguém surge nele");
+		palco.comando("tp @p 0.5 -60 1.5 180 0"); // de costas para o sino
 		armamSemSurgirAVista(SINO, vem, "murado e tudo, a feira arma");
 		palco.comando("tp @p 0.5 -60 1.5 0 0");
 		palco.esperar(6);

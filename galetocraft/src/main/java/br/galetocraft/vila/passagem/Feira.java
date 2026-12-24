@@ -197,7 +197,7 @@ final class Feira {
 		for (Parada p : paradas) {
 			if (p.foi || p.noMundo() || !mundo.isPositionEntityTicking(p.canto.balcao()))
 				continue;
-			final boolean vista = Estrada.avistado(mundo, p.lugar.add(0, 1.2, 0), Passagem.VISTA) || Estrada.avistado(mundo, Vec3.atCenterOf(p.canto.posto()).add(0, 1, 0), Passagem.VISTA);
+			final boolean vista = avista(p.lugar) || avista(Vec3.atBottomCenterOf(p.canto.posto())) || sineiro && avista(Vec3.atBottomCenterOf(junto));
 			if (!vista && (longe || tentativas > SEM_CAMINHO)) {
 				if (p.canto.mato(mundo) < 0) // construíram ali
 					p.foi = true;
@@ -212,6 +212,11 @@ final class Feira {
 				return; // um de cada vez: chegam em fila, não em bando
 			}
 		}
+	}
+
+	/** Alguém veria uma pessoa surgir aqui? */
+	private boolean avista(Vec3 pe) {
+		return Estrada.avistado(mundo, pe.add(0, 1.4, 0), Passagem.VISTA);
 	}
 
 	private boolean ninguem(double raio) {
