@@ -607,7 +607,7 @@ public class TelaMapa extends TelaBase {
 		else {
 			final Vista v = vista();
 			final int bx = Mth.floor(v.blocoX((x - cx()) * escala())), bz = Mth.floor(v.blocoZ((y - cy()) * escala()));
-			final boolean carregado = minecraft.level.hasChunk(bx >> 4, bz >> 4) && !minecraft.level.dimensionType().hasCeiling();
+			final boolean carregado = Mapa.carregado(minecraft.level, bx, bz) && !minecraft.level.dimensionType().hasCeiling();
 			escolha = new Escolha(null, null, new BlockPos(bx, carregado ? minecraft.level.getHeight(Heightmap.Types.WORLD_SURFACE, bx, bz) : minecraft.player.getBlockY(), bz));
 		}
 	}

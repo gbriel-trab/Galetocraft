@@ -33,6 +33,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.biome.Biome;
 import org.jspecify.annotations.Nullable;
@@ -195,8 +196,15 @@ public final class Mapa {
 		}
 	}
 
-	/** Uma marca nova neste lugar, com o nome do bioma dali. */
+	/** O chão deste bloco está carregado? O {@code hasChunk} do mundo do cliente responde sempre que sim. */
+	public static boolean carregado(Level mundo, int x, int z) {
+		return mundo.getChunkSource().hasChunk(x >> 4, z >> 4);
+	}
+
+	/** Uma marca nova neste lugar, com o nome do bioma dali; longe, onde o jogo não sabe o bioma, sem nome. */
 	public static Nota nota(LocalPlayer eu, BlockPos onde) {
+		if (!carregado(eu.level(), onde.getX(), onde.getZ()))
+			return new Nota(eu.level().dimension(), onde.immutable(), "", 0);
 		final Holder<Biome> bioma = eu.level().getBiome(onde);
 		final String nome = bioma.unwrapKey().map(b -> Component.translatable(Util.makeDescriptionId("biome", b.identifier())).getString()).orElse("");
 		return new Nota(eu.level().dimension(), onde.immutable(), Apelidos.limpar(nome, Notas.NOME), 0);
