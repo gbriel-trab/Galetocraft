@@ -90,6 +90,7 @@ final class FeiraNoPalco {
 		palco.comando("setblock 0 -60 11 minecraft:bell[facing=north,attachment=floor]");
 		for (int x : new int[] { -9, 9 }) // o terreiro tem cerca e uma porta: ninguém arma nelas
 			palco.comando("fill " + x + " -60 6 " + x + " -60 14 minecraft:oak_fence");
+		palco.comando("fill -20 -61 -8 20 -61 30 minecraft:grass_block replace minecraft:dirt"); // o que outra parte deixou pelado voltaria a ter grama no meio da feira
 		palco.comando("fill 4 -61 13 8 -58 17 minecraft:spruce_planks"); // uma casa de telhado reto, bem onde caberia uma barraca
 		palco.esperar(5);
 		final Map<BlockPos, BlockState> antes = blocos();
