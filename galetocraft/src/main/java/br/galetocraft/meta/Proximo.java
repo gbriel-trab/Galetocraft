@@ -57,7 +57,7 @@ public enum Proximo {
 	public static Proximo de(Caminho c) {
 		if (!c.escolheu)
 			return INICIAL;
-		if (!c.venceu)
+		if (!c.venceu && c.bando < BANDO_DO_MESTRE) // quem junta três só capturando já lutou: não fica preso aqui
 			return RINHA;
 		if (c.bando < BANDO_DO_MESTRE)
 			return BANDO;

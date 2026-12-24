@@ -53,6 +53,17 @@ class ProximoTest {
 		assertEquals(Proximo.PLUMAS, a.agora());
 	}
 
+	/** A primeira lição ensina a capturar, e captura acaba a Rinha sem vitória: com três no Bando, o bilhete segue em frente. */
+	@Test
+	void quemSoCapturaNaoFicaPresoNaPrimeiraRinha() {
+		final Alguem a = new Alguem();
+		a.escolheu = true;
+		a.bando = 2;
+		assertEquals(Proximo.RINHA, a.agora());
+		a.bando = 3;
+		assertEquals(Proximo.VILA, a.agora());
+	}
+
 	@Test
 	void umaPlumaNaoDispensaOBando() {
 		final Alguem a = new Alguem();
