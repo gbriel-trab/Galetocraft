@@ -60,7 +60,10 @@ class Movel(Boneco):
             if self._aceso(c):
                 e.update(light_emission=13, shade=False)
             elementos.append(e)
-        return {"parent": "minecraft:block/block", "ambientocclusion": False, "textures": {"particle": "#movel", "movel": textura}, "elements": elementos}
+        return {"parent": "minecraft:block/block", "ambientocclusion": False, "gui_light": "front", "display": {
+            "gui": {"rotation": [22, 208, 0], "translation": [0, -2.6, 0], "scale": [0.5, 0.5, 0.5]}, "ground": {"translation": [0, 2, 0], "scale": [0.3, 0.3, 0.3]},
+            "firstperson_righthand": {"rotation": [0, 200, 0], "translation": [0, 1, 0], "scale": [0.36, 0.36, 0.36]}, "firstperson_lefthand": {"rotation": [0, 160, 0], "translation": [0, 1, 0], "scale": [0.36, 0.36, 0.36]}},
+            "textures": {"particle": "#movel", "movel": textura}, "elements": elementos}
 
     def salvar_bloco(self, pasta, sufixo=""):
         m, t = RECURSOS / "models/block" / pasta, RECURSOS / "textures/block" / pasta
