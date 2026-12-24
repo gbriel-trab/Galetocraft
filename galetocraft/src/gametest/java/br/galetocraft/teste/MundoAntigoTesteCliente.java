@@ -46,6 +46,7 @@ import net.minecraft.world.level.block.entity.ChestBlockEntity;
  * galetos soltos, um Mestre, uma vaca e um zumbi com nome, um burro com baú, uma galinha, um aldeão, um suporte e um barco.
  * <p>GALETO_ANTIGO=/pasta/de/um/mundo GALETO_SAIDA=/outra: abre uma cópia dele, passeia por terreno velho e novo, fecha, abre de
  * novo e deixa o resultado na outra pasta, para comparar o antes e o depois arquivo por arquivo.
+ * GALETO_LUGARES="640,816 -900,0": onde passear (x,z); sem isto, quatro voltas em torno da casa.
  */
 @SuppressWarnings("UnstableApiUsage")
 public class MundoAntigoTesteCliente implements FabricClientGameTest {
@@ -118,9 +119,9 @@ public class MundoAntigoTesteCliente implements FabricClientGameTest {
 				contexto.waitTicks(100);
 				contexto.takeScreenshot("antigo_casa_" + vez);
 				final BlockPos casa = noServidor(p -> p.blockPosition());
-				final int[][] voltas = { { 220, 0 }, { 0, 220 }, { -900, 0 }, { 0, -900 } };
+				final String[] voltas = System.getenv().getOrDefault("GALETO_LUGARES", "220,0 0,220 -900,0 0,-900").split(" ");
 				for (int i = 0; vez == 1 && i < voltas.length; i++) {
-					mundo.getServer().runCommand("tp @p " + (casa.getX() + voltas[i][0]) + " 150 " + (casa.getZ() + voltas[i][1]) + " 0 60");
+					mundo.getServer().runCommand("tp @p " + voltas[i].replace(",", " 150 ") + " 0 60");
 					contexto.waitTicks(40);
 					mundo.getClientWorld().waitForChunksRender();
 					contexto.takeScreenshot("antigo_volta_" + i);
