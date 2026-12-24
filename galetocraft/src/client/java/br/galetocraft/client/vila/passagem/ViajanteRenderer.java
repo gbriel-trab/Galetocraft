@@ -44,7 +44,7 @@ public final class ViajanteRenderer extends PovoRenderer {
 				corpo.virar("avental", -0.70f);
 			}
 			if (acenaEsquerdo)
-				CorpoDeGente.acenar(corpo.leftArm, ageInTicks);
+				CorpoDeGente.acenar(corpo.leftArm, ageInTicks, yRot);
 		}
 
 		private static void pernas(Modelo m, float sobe, float abre, float tomba) {

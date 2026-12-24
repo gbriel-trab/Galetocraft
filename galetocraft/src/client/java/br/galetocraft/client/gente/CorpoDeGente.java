@@ -7,6 +7,8 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.util.Mth;
+import org.joml.Matrix3f;
+import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 
 /** O corpo de uma pessoa do mod com as poses de jogador e o que balança nela: capa, lenço, saia, chama. */
@@ -38,11 +40,16 @@ public class CorpoDeGente<E extends HumanoidRenderState> extends HumanoidModel<E
 			p.visible = sim;
 	}
 
-	/** Dá tchau com este braço: para cima e para o lado de fora, sem a mão passar na frente do rosto nem do chapéu. */
-	public static void acenar(ModelPart braco, float idade) {
-		braco.xRot = -2.75f;
-		braco.yRot = 0;
-		braco.zRot = (braco.x < 0 ? -1 : 1) * (0.62f + Mth.sin(idade * 0.45f) * 0.32f);
+	/**
+	 * Dá tchau com este braço: para cima e para o lado de fora do rosto, esteja ele virado para onde estiver. Assim quem recebe o
+	 * aceno não vê a mão passar na frente do rosto nem do chapéu, nem quando o corpo está de lado, na sela ou na canoa.
+	 *
+	 * @param rosto quantos graus a cabeça está virada em relação ao corpo
+	 */
+	public static void acenar(ModelPart braco, float idade, float rosto) {
+		final float vira = rosto * Mth.DEG_TO_RAD, abre = 0.62f + 0.3f * Math.abs(Mth.sin(vira)) + Mth.sin(idade * 0.45f) * 0.32f;
+		final Vector3f giro = new Matrix3f().rotationY(vira).rotateZ(braco.x < 0 ? -abre : abre).rotateX(-2.75f).getEulerAnglesZYX(new Vector3f());
+		braco.setRotation(giro.x, giro.y, giro.z);
 	}
 
 	@Override

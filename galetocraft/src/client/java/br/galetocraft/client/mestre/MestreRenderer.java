@@ -104,7 +104,7 @@ public class MestreRenderer extends GenteRenderer<MestreEntity, MestreRenderer.E
 				}
 			}
 			if (e.acenando)
-				acenar(rightArm, e.ageInTicks);
+				acenar(rightArm, e.ageInTicks, e.yRot);
 			if (e.oferecendo) {
 				rightArm.xRot = leftArm.xRot = -1.1f + Mth.sin(e.ageInTicks * 0.12f) * 0.04f;
 				rightArm.yRot = -0.22f;
