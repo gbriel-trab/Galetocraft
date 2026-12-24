@@ -387,7 +387,7 @@ public class TelaEstandarte extends TelaDoLivro {
 
 	/** O meio de cada coisa clicável, na ordem em que aparecem: panos, desenhos, os das fitas que ele tem, setas do galeto (se houver), setas do nome e tirar o nome. */
 	public List<int[]> testeAreas() {
-		return toque.todas().entrySet().stream().filter(a -> a.getKey().matches("(pano|desenho|galeto|nome)\\..*")).map(Map.Entry::getValue)
+		return toque.todas().entrySet().stream().filter(a -> List.of("pano", "desenho", "galeto", "nome").contains(a.getKey().split("\\.")[0])).map(Map.Entry::getValue)
 				.map(a -> new int[] { a[0] + a[2] / 2, a[1] + a[3] / 2 }).toList();
 	}
 
