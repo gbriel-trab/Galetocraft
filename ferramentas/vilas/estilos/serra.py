@@ -719,3 +719,123 @@ def casa_da_tecela(c):
     viga(p, e, 5, 10, S + 5, 5, 7)
     p.marcar("ponto", 5, C + 1, 1).marcar("ponto", 3, C + 1, 9).marcar("quintal", 6, C + 1, 13).marcar("porta", 3, F + 1, 6, "west")
     return p.fechar()
+
+
+# ------------------------------------------------------------------ as casas grandes
+def cavalete(p, x, y, z, manta, eixo="z"):
+    """Cavalete de arreio: dois pés, a tora deitada e a manta da sela em cima. Ocupa duas casas no eixo dito."""
+    ex, ez = PASSO["south" if eixo == "z" else "east"]
+    for i in (0, 1):
+        a, b = x + ex * i, z + ez * i
+        p.por(a, y, b, "dark_oak_fence").por(a, y + 1, b, "stripped_dark_oak_log[axis=%s]" % eixo).por(a, y + 2, b, (manta if i else "brown") + "_carpet")
+
+
+def casa_dos_tropeiros(c):
+    """Pouso de tropeiro: embaixo, em arcos de pedra, a forja acesa e a cocheira com os arreios; em cima, o quarto de quem chegou de viagem; atrás, as
+    pedras do garimpo e o caldeirão da comida."""
+    e, C = E, CHAO
+    p = Peca(17, 26, 18)
+    S = C + 6                                                                   # o piso do quarto
+    a, b, d, g = tintas(c)
+    alicerce(p, e, 1, 2, 15, 10)
+    p.encher((2, C, 2), (14, C, 9), LISA).encher((6, C, 3), (9, C, 9), mistura("packed_mud*3|coarse_dirt*2|gravel"))
+    # as paredes de baixo, com a barra de pedra
+    p.encher((15, C + 1, 3), (15, S, 10), e.parede).encher((1, C + 1, 3), (1, S, 10), e.parede).encher((1, C + 1, 10), (15, S, 10), e.parede)
+    p.encher((1, C + 1, 2), (5, S, 2), e.parede).encher((5, C + 1, 3), (5, S, 9), e.parede)
+    for y in (C + 1, C + 2):
+        p.encher((15, y, 3), (15, y, 10), MURO).encher((1, y, 2), (1, y, 10), MURO).encher((1, y, 10), (15, y, 10), MURO)
+    p.encher((1, C + 1, 2), (5, C + 1, 2), MURO)
+    # os dois arcos da frente e o portão do fundo
+    for x0 in (6, 11):
+        p.por(x0, S - 1, 2, "tuff_brick_stairs[facing=west,half=top]").por(x0 + 3, S - 1, 2, "tuff_brick_stairs[facing=east,half=top]")
+        p.encher((x0 + 1, S - 1, 2), (x0 + 2, S - 1, 2), "tuff_brick_slab[type=top]")
+    p.encher((7, C + 1, 10), (8, C + 3, 10), "air")
+    for x in (5, 10):
+        p.encher((x, C + 1, 2), (x, S - 1, 2), SABAO)
+    p.encher((1, S, 2), (15, S, 2), SABAO)
+    for x in (7, 12):
+        p.encher((x, S, 2), (x + 1, S, 2), "chiseled_tuff_bricks")
+    p.encher((10, C + 1, 6), (10, S - 1, 6), e.esteio)
+    # em cima
+    p.encher((2, S, 3), (14, S, 9), e.piso).paredes((1, S + 1, 2), (15, S + 4, 10), e.parede).encher((2, S + 1, 3), (14, S + 4, 9), "air")
+    cunhais(p, 1, 15, 2, 10, C + 1, S + 4)
+    t = Canal(e)
+    t.quatro_aguas(0, 16, 1, 11, S + 5, "btbte")
+    t.por(p, anel(1, 15, 2, 10))
+    cachorros(p, 1, 15, 2, 10, S + 4)
+    sacada(p, b, 7, S + 1, 2, "north", 2)
+    vao(p, d, 12, S + 2, 2, "north", larg=2), vao(p, g, 3, S + 2, 2, "north", k=1)
+    entrada(p, a, 3, C + 1, 2, alto=2)
+    capacho(p, 3, C + 1, 1, gente=2)
+    p.encher((0, C, 0), (16, C, 1), e.pedra)
+    p.por(4, C + 1, 1, a.flores[2]).por(1, C + 1, 1, "potted_fern")
+    for x in (5, 10, 15):
+        lampiao_de_parede(p, x, C + 4, 2)
+    # a chaminé da forja, por fora
+    p.encher((16, 0, 6), (16, C + 5, 8), MURO).encher((16, C + 6, 6), (16, C + 6, 8), "cobblestone_stairs[facing=west]").encher((15, C + 1, 6), (15, S + 7, 8), MURO)
+    p.por(15, S + 8, 6, "cobblestone_stairs[facing=south]").por(15, S + 8, 8, "cobblestone_stairs[facing=north]")
+    chamine(p, e, 15, 7, S + 8, S + 9, "cobblestone")
+    # a forja, de boca para a rua: a mesa de tijolo, a brasa e a coifa
+    p.encher((12, C + 1, 6), (14, C + 1, 8), "bricks").por(13, C + 1, 6, "blast_furnace[facing=north,lit=true]").encher((12, C + 2, 8), (14, S - 1, 8), "bricks")
+    p.encher((12, C + 4, 7), (14, S - 1, 7), "bricks").encher((12, C + 4, 6), (14, C + 4, 6), "brick_stairs[facing=south,half=top]").encher((12, S - 1, 6), (14, S - 1, 6), "brick_stairs[facing=south]")
+    for x in (12, 13, 14):
+        p.por(x, C + 2, 7, "campfire[lit=true,signal_fire=false,facing=north]")
+    p.por(12, C + 2, 6, "heavy_weighted_pressure_plate").por(14, C + 2, 6, "decorated_pot[facing=north]")
+    p.por(11, C + 1, 5, "chipped_anvil[facing=east]").por(14, C + 1, 3, "water_cauldron[level=3]").por(14, C + 1, 4, "smithing_table")
+    p.por(11, C + 1, 9, "barrel[facing=up]").por(11, C + 2, 9, "potted_fern").por(11, C + 1, 8, "grindstone[face=floor,facing=east]")
+    prateleira(p, e, 14, C + 4, 4, "west", "shears", "bucket", "flint_and_steel")
+    # a cocheira: baias, feno, cocho e os arreios
+    for x in (6, 9):
+        p.por(x, C + 1, 9, "hay_block[axis=y]")
+    p.por(6, C + 2, 9, "hay_block[axis=x]").por(6, C + 1, 8, "hay_block[axis=z]").por(9, C + 1, 8, "water_cauldron[level=3]")
+    cavalete(p, 6, C + 1, 4, a.pano), cavalete(p, 9, C + 1, 4, b.pano)
+    for z, coisas in ((5, ("saddle", "lead", "leather")), (7, ("lead", None, "saddle"))):
+        prateleira(p, e, 6, C + 4, z, "east", *coisas)
+    for x, z in ((8, 6), (12, 4)):
+        p.por(x, S - 1, z, e.luz + "[hanging=true]")
+    # lados e fundo
+    vao(p, d, 1, C + 3, 7, "west"), vao(p, a, 1, S + 2, 6, "west", larg=2, k=1), vao(p, b, 15, S + 2, 4, "east", k=2)
+    vao(p, g, 12, S + 2, 10, "south", k=1), vao(p, a, 7, S + 2, 10, "south", larg=2), vao(p, d, 3, S + 2, 10, "south", k=2), vao(p, b, 3, C + 3, 10, "south")
+    for x in (0, 16):
+        p.encher((x, C, 2), (x, C, 10), "moss_block")
+    p.encher((16, C, 6), (16, C, 8), MURO)
+    primavera(p, [(0, z) for z in (2, 3, 4)], C + 1, C + 7, 6)
+    samambaias(p, 0, 2, 0, 10, C + 1, 3, .8), samambaias(p, 16, 2, 16, 10, C + 1, 4, .8)
+    # atrás: o telheiro com o caldeirão na trempe, as pedras do garimpo e a bica
+    arrimo(p, 0, 16, 11, 17, 13)
+    p.encher((1, C, 11), (15, C, 13), REDONDA).encher((7, C, 14), (8, C, 16), REDONDA)
+    k = Canal(e)
+    k.agua(range(10, 17), range(11, 15), C + 4, "btbt", "north")
+    k.por(p)
+    for x in (10, 15):
+        p.encher((x, C + 1, 14), (x, C + 3, 14), e.cerca)
+    p.por(12, C + 1, 12, "campfire[lit=true,signal_fire=false,facing=north]").por(12, C + 2, 12, "cauldron").por(12, C + 3, 12, "iron_chain[axis=y]").por(12, C + 4, 12, "dark_oak_planks")
+    for x, lado in ((10, "east"), (14, "west")):
+        banco(p, x, C + 1, 12, lado, e.madeira)
+    bica(p, 2, C + 1, 16, "north")
+    for x, z, h, pedra in ((4, 15, 2, "cobbled_deepslate"), (5, 15, 1, "tuff"), (4, 16, 1, "andesite"), (5, 16, 2, "granite"), (6, 16, 1, "calcite")):
+        p.encher((x, C + 1, z), (x, C + h, z), pedra).por(x, C + h + 1, z, "stone_slab[type=bottom]" if pedra == "calcite" else pedra + "_slab[type=bottom]")
+    p.por(3, C + 1, 14, "barrel[facing=up]").por(3, C + 2, 14, "stone_pressure_plate")
+    ipe_da_serra(p, 12, C + 1, 16, 1, 5, 2.4, petalas=False)
+    # a escada e o depósito
+    for i in range(6):
+        if i:
+            p.encher((2, C + 1, 3 + i), (2, C + i, 3 + i), e.madeira + "_planks")
+        p.por(2, C + 1 + i, 3 + i, e.madeira + "_stairs[facing=south]")
+    p.encher((2, S, 5), (2, S, 7), "air").encher((3, S + 1, 5), (3, S + 1, 7), e.cerca).por(2, S + 1, 4, e.cerca).por(3, S + 1, 4, e.cerca)
+    p.por(4, C + 1, 9, "barrel[facing=up]").por(4, C + 2, 9, "barrel[facing=north]").por(3, C + 1, 9, "barrel[facing=up]")
+    filtro(p, 4, C + 1, 7)
+    luz(p, 3, S, 4)
+    # o quarto: uma cama de cada cor, os baús de viagem e a mesa do mapa
+    for i, x in enumerate((13, 10, 8, 5)):
+        cama(p, x, S + 1, 8, "south", (a, b, d, g)[i].pano)
+        p.por(x - 1, S + 1, 9, "barrel[facing=up]" if i % 2 else "bookshelf").por(x - 1, S + 2, 9, "candle[candles=2,lit=true]" if i % 2 else "potted_fern")
+    tapete(p, 5, 4, 11, 6, S + 1, a.pano, "white")
+    mesa(p, e, 9, S + 1, 5, "candle[candles=3,lit=true]"), mesa(p, e, 8, S + 1, 5, c.flores[0])
+    for x, lado in ((7, "east"), (10, "west")):
+        assento(p, x, S + 1, 5, lado, e.madeira)
+    bau(p, 14, S + 1, 9, "west"), cavalete(p, 13, S + 1, 4, g.pano)
+    prateleira(p, e, 11, S + 3, 3, "south", "compass", "map", "lead")
+    luz(p, 12, S + 5, 6), luz(p, 5, S + 5, 6)
+    p.marcar("ponto", 8, C + 1, 4).marcar("ponto", 12, C + 1, 3).marcar("ponto", 6, C + 1, 12).marcar("quintal", 8, C + 1, 13)
+    return p.fechar()
