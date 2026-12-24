@@ -10,6 +10,8 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import org.jspecify.annotations.Nullable;
+
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.captura.PenaEspecial;
@@ -113,6 +115,11 @@ final class Presentes {
 			});
 		}
 		return List.copyOf(saem);
+	}
+
+	/** Quem não escolhe leva o que estava olhando. Se não olhou nenhum, o boneco: é o único que não se acha em outro lugar. */
+	static Presente semEscolher(List<Presente> trazem, @Nullable Presente olhado) {
+		return olhado != null ? olhado : trazem.stream().filter(p -> p.tipo() == Tipo.CASA).findFirst().orElseThrow();
 	}
 
 	/** Os adereços que faltam a ele, ou todos se não falta nenhum. */
