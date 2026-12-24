@@ -69,9 +69,9 @@ public final class MeusRedutos {
 		return lugares.juntos(especie, dimensao(), Minecraft.getInstance().player.blockPosition());
 	}
 
-	/** O reduto desta espécie em que o jogador está, ou null. */
+	/** O reduto que recebe um desta espécie solto onde o jogador está, ou null. */
 	static Reduto ondeEstou(String especie) {
-		return de(especie).stream().filter(MeusRedutos::aqui).findFirst().orElse(null);
+		return lugares.daqui(especie, dimensao(), Minecraft.getInstance().player.blockPosition());
 	}
 
 	/** Um ninho para cada tamanho que o reduto já tem, encostados. Devolve a largura. */

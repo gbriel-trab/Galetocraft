@@ -63,6 +63,21 @@ class LugaresDoMatoTest {
 		assertSame(l, l.mais(solto("taturico", "minecraft:overworld", 5, 5)), "no maior, ele só volta para casa");
 	}
 
+	/** Dois redutos da mesma espécie podem ter um pedaço em comum: quem é solto ali vai para o que ainda cresce. */
+	@Test
+	void entreDoisRedutosQuemCresceEOQueAindaPode() {
+		final int longe = Numeros.RAIO + 10, meio = longe / 2;
+		LugaresDoMato l = soltar(soltar(LugaresDoMato.NENHUM, "taturico", 0, 0, 10), "taturico", longe, 0, 3);
+		assertEquals(2, l.redutos().size());
+		assertEquals(3, l.redutos().get(0).tamanho());
+		l = soltar(l, "taturico", meio, 0, 1);
+		assertEquals(java.util.List.of(10, 4), l.redutos().stream().map(Reduto::soltos).toList());
+		assertTrue(l.soltos().isEmpty());
+		l = soltar(l, "taturico", meio, 0, 6);
+		assertEquals(java.util.List.of(10, 10), l.redutos().stream().map(Reduto::soltos).toList());
+		assertSame(l, l.mais(solto("taturico", "minecraft:overworld", meio, 0)), "com os dois no maior, ele só volta para casa");
+	}
+
 	@Test
 	void doisPorDiaComSeisEOPrimeiroTemSangueMelhorComDez() {
 		for (int soltos : new int[] { 3, 6, 10 }) {
