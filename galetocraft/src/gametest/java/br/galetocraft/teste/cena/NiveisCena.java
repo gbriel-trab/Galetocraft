@@ -70,6 +70,8 @@ public final class NiveisCena implements CenaNoJogo {
 	public void rodar(Palco palco) {
 		this.palco = palco;
 		palco.limpar();
+		// os letreiros são comparados letra por letra em português; o inglês é visto à parte
+		final String lingua = palco.lingua("pt_br");
 		nascem();
 		naMira();
 		desconhecida();
@@ -77,6 +79,7 @@ public final class NiveisCena implements CenaNoJogo {
 		naRinha();
 		palco.limpar();
 		conhece();
+		palco.lingua(lingua);
 	}
 
 	private void nascem() {
