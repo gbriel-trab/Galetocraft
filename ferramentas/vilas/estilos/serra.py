@@ -36,12 +36,12 @@ def ipe_da_serra(p, x, y, z, semente=1, alto=5, raio=2.9, barba=.16, petalas=Tru
     s = semente % 4
     dx, dz = tuple(PASSO.values())[s]
     meio = y + alto // 2
-    p.encher((x, y, z), (x, meio, z), "cherry_log[axis=y]")
+    p.encher((x, y, z), (x, meio, z), "cherry_wood[axis=y]")
     if _livre(p, x + dx, meio, z + dz):                                           # o joelho do tronco
         p.por(x + dx, meio, z + dz, "cherry_wood[axis=y]")
     for h in range(meio, y + alto + 1):
         if _livre(p, x + dx, h, z + dz) or h == meio:
-            p.por(x + dx, h, z + dz, "cherry_log[axis=y]")
+            p.por(x + dx, h, z + dz, "cherry_wood[axis=y]")
     galhos = [(-dx * 2 + dz, meio + 1, -dz * 2 + dx, raio * .66), (dz * 2 - dx, meio + 2, -dx * 2 - dz, raio * .7)]
     for a, h, b, _ in galhos:
         for t in (.5, 1):
@@ -1108,4 +1108,58 @@ def torre(c):
         lampiao(p, e, x, C + 1, 2)
     ladrilho(p, 10, C, 1, 1)
     p.marcar("ponto", 10, C + 1, 8).marcar("ponto", 7, C + 1, 14)
+    return p.fechar()
+
+
+# ------------------------------------------------------------------ o terreiro: o casario dos galetos
+def casario_dos_galetos(c):
+    """O terreiro da serra é uma ladeirinha com três casinhas coladas, cada uma de uma cor e um degrau acima da outra, como as da gente: dentro delas tem
+    ninho e luz. O poleiro fica no largo da frente, com a bica, o milho e o ipê."""
+    e, C = E, CHAO
+    p = Peca(15, 17, 15)
+    a, b, d, g = tintas(c)
+    alicerce(p, e, 1, 8, 13, 12)
+    for i, k in enumerate((b, d, g)):                                            # da direita para a esquerda, subindo
+        x0, x1, F = 1 + 4 * i, 5 + 4 * i, C + i
+        m = x0 + 2
+        # o pedaço de ladeira na frente da porta
+        p.encher((x0, C, 6), (x1, F, 7), MURO).encher((x0, F, 6), (x1, F, 7), REDONDA)
+        if i:
+            p.encher((x0, F, 6), (x0, F, 7), "stone_brick_stairs[facing=east]").por(x1, F + 1, 6, "cobblestone_wall")
+        p.encher((x0, C, 8), (x1, F, 12), MURO).encher((x0 + 1, F, 9), (x1 - 1, F, 11), e.piso)
+        p.paredes((x0, F + 1, 8), (x1, F + 3, 12), e.parede).encher((x0 + 1, F + 1, 9), (x1 - 1, F + 5, 11), "air")
+        p.encher((x0 + 1, F + 1, 8), (x1 - 1, F + 1, 8), k.faixa)
+        for x in (x0, x1):
+            for z in (8, 12):
+                p.encher((x, C + 1, z), (x, F + 3, z), SABAO)
+        # a porta deles: um vão com a verga da cor e as folhas abertas
+        p.encher((m, F + 1, 8), (m, F + 2, 8), "air").por(m, F + 3, 8, k.faixa)
+        for lado, x in (("west", m - 1), ("east", m + 1)):
+            p.encher((x, F + 1, 7), (x, F + 2, 7), folha(k.folha, "north", True, "bottom"))
+        vao(p, k, m, F + 2, 12, "south", alt=1, folhas=False, k=i)
+        p.encher((x0 + 1, F + 1, 11), (x1 - 1, F + 1, 11), "hay_block[axis=x]").encher((m, F + 1, 10), (m, F + 1, 11), "moss_carpet")
+        luz(p, m, F + 4, 10)
+        t = Canal(e)
+        t.duas_aguas(x0 - 1, x1 + (i == 2) - (i < 2), 7, 13, F + 4, "bte", "bte")
+        t.pontas.clear()
+        t.oitao(p, (x0, x1) if i == 2 else (x0,), range(8, 13), F + 4)
+        t.por(p, {(x, z) for x in range(x0, x1 + (i == 2)) for z in (8, 12)} | {(x, z) for x in ((x0, x1) if i == 2 else (x0,)) for z in range(8, 13)})
+    # o largo da frente
+    murada(p, [(x, z) for x in range(15) for z in range(15) if (x in (0, 14) or z in (0, 14)) and not (z == 0 and 6 <= x <= 8)], C + 1, 3, [(0, 0), (14, 0), (0, 14), (14, 14)])
+    for x in (6, 8):
+        p.por(x, C + 1, 0, SABAO).por(x, C + 2, 0, e.luz)
+    p.por(7, C + 1, 0, e.portao + "[facing=north,open=true]")
+    for x in range(1, 14):
+        for z in range(1, 6):
+            if abs(x - 7) <= 1 or z in (4, 5) and x < 12 and (x - 6) ** 2 + (z - 4) ** 2 * 5 < 30:
+                p.por(x, C, z, REDONDA)
+    poleiro(p, e, 7, C + 1, 4, "north", 2)
+    p.por(12, C + 1, 5, "water_cauldron[level=3]").por(12, C + 2, 5, "tripwire_hook[facing=north]").por(11, C + 1, 5, "large_fern[half=lower]").por(11, C + 2, 5, "large_fern[half=upper]").por(13, C + 1, 5, "mossy_cobblestone").por(13, C + 2, 5, "potted_fern")
+    p.por(2, C + 1, 3, "composter[level=7]").por(1, C + 1, 3, "hay_block[axis=x]").por(1, C + 2, 3, "potted_dandelion").por(1, C + 1, 4, "hay_block[axis=z]")
+    banco(p, 10, C + 1, 2, "south", e.madeira), banco(p, 11, C + 1, 2, "south", e.madeira)
+    ipe_da_serra(p, 3, C + 1, 13, 3, 6, 2.6)
+    samambaias(p, 9, 5, 10, 5, C + 1, 4, .9), samambaias(p, 1, 13, 13, 13, C + 1, 5, .7)
+    canteiro(p, 9, 1, 13, 1, C + 1, FOLHAGEM + "|pink_tulip*2", 6, .9), canteiro(p, 1, 1, 5, 1, C + 1, FOLHAGEM + "|white_tulip*2", 7, .9)
+    ladrilho(p, 7, C, 2)
+    p.marcar("ponto", 7, C + 1, 3).marcar("ponto", 4, C + 1, 4)
     return p.fechar()
