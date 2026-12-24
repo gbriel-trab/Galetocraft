@@ -1,0 +1,26 @@
+{
+  "agrado.comeu.angu_reforcado": ["%1$s comeu o Angu Reforçado: +%2$s%% de Vigor nesta Rinha!", "%1$s ate the Hearty Angu: +%2$s%% Vigor for this Rinha!"],
+  "agrado.comeu.pimenta_malagueta": ["%1$s mordeu a Pimenta-Malagueta: o primeiro golpe vai arder %2$s%% mais!", "%1$s bit the Malagueta Pepper: the first hit will burn %2$s%% more!"],
+  "agrado.comeu.rapadura": ["%1$s roeu a Rapadura: %2$s de Fôlego por rodada!", "%1$s nibbled the Rapadura: %2$s Breath per round!"],
+  "agrado.pimenta": ["Ardeu! A Pimenta-Malagueta pegou em %s.", "Hot! The Malagueta Pepper got to %s."],
+  "agrado.chapeu": ["O Chapéu de Palha amorteceu o golpe em %s.", "The Straw Hat softened the hit on %s."],
+  "agrado.guizo": ["O Guizo tocou: ele sai na frente!", "The Jingle Bell rang: it goes first!"],
+  "agrado.botina": ["De Botina ele passa por cima: %s nem encostou.", "In its Little Boots, it walks right over: %s didn't even touch it."],
+  "agrado.botina.preso": ["Ninguém segura quem usa Botina: %s não fica Preso.", "Nothing holds those Little Boots: %s can't be Pinned."],
+  "agrado.matraca": ["A Matraca bateu e acordou a Torcida!", "The Rattle clattered and woke up the Crowd!"],
+
+  "rinha.item.deu": ["Você deu %2$s para %1$s.", "You gave %2$s to %1$s."],
+  "rinha.item.nao.aqui": ["Nesta Rinha é só galeto contra galeto: aqui não vale item.", "In this Rinha it's just galeto against galeto: no items here."],
+  "rinha.item.nao.repete": ["Já foi usado nesta Rinha.", "Already used in this Rinha."],
+  "rinha.item.nao.limite": ["Só cabem duas comidas por Rinha.", "Only two snacks fit in one Rinha."],
+  "rinha.item.nao.tem": ["Você não tem nenhum na mochila.", "You have none in your backpack."],
+  "rinha.item.nao.vigor": ["O Vigor já está cheio.", "Vigor is already full."],
+  "rinha.item.nao.cura": ["Agora ele não recupera Vigor.", "It can't recover Vigor right now."],
+  "rinha.item.nao.folego": ["O Fôlego já está cheio.", "Breath is already full."],
+  "rinha.item.nao.protegido": ["Ele já está protegido.", "It is already protected."],
+  "rinha.item.efeito.pena": ["Tenta capturar", "Try to catch it"],
+  "rinha.item.efeito.broa_de_fuba": ["Vigor %1$s%% → %2$s%%", "Vigor %1$s%% → %2$s%%"],
+  "rinha.item.efeito.caldo_de_cana": ["Fôlego %1$s → %2$s", "Breath %1$s → %2$s"],
+  "rinha.item.efeito.cha_de_boldo": ["Protege por %s rodadas", "Protects for %s rounds"],
+  "rinha.item.efeito.cha_de_boldo.estado": ["Tira %s e protege", "Cures %s and protects"]
+}

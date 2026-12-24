@@ -10,8 +10,10 @@ import br.galetocraft.dados.Especie;
 import br.galetocraft.dados.Golpe;
 import br.galetocraft.dados.Regras;
 import br.galetocraft.galo.Individuo;
+import br.galetocraft.itens.ItemDeRinha;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.texto.Textos.Lingua;
+import org.jspecify.annotations.Nullable;
 
 /** Um galeto dentro da Rinha: HP, energia, estado negativo, bônus e redutores temporários. */
 final class Combatente {
@@ -26,7 +28,8 @@ final class Combatente {
 	 * alto que ele já aprendeu pela grade oficial v1261). Espécie sem grade no banco usa os 5 originais.
 	 */
 	final List<Golpe> golpes;
-	final int hpMax;
+	/** Só o Angu Reforçado muda (para mais, ao ser comido). */
+	int hpMax;
 	int hp;
 	int energia = Regras.ENERGIA_MAX;
 	/** Com quanto fôlego ele entra em campo (o mote Meio fôlego muda). */
@@ -39,6 +42,14 @@ final class Combatente {
 	int ocorrenciasVeneno;
 	/** Chama Reencarnada (Pirococó): renasce uma vez por Rinha. */
 	boolean renasceu;
+
+	// ---- marmita e adereço (Agrados) ----
+	/** O que ele leva para esta Rinha (null = nada, ou aqui não vale). */
+	@Nullable ItemDeRinha agrado;
+	/** A marmita já foi comida; o que o agrado faz uma vez só por Rinha já aconteceu. */
+	boolean comeu, agradoGasto;
+	/** Vigor que veio da comida da mochila: não conta para virada nem para vencer com folga. */
+	int vigorDeComida;
 
 	// ---- golpes de suporte e campo ----
 	/** O clima e o santuário da Rinha (o mesmo objeto para todos os combatentes; null fora de uma Rinha). */

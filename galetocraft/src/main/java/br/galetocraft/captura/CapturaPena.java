@@ -1,5 +1,6 @@
 package br.galetocraft.captura;
 
+import java.util.List;
 import java.util.UUID;
 
 import br.galetocraft.dados.DadosGaletocraft;
@@ -8,6 +9,7 @@ import br.galetocraft.dados.Regras;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.galo.Individuo;
 import br.galetocraft.jogador.PenaDoJogador;
+import br.galetocraft.registro.ModItens;
 import br.galetocraft.rinha.EventosRinha;
 import br.galetocraft.rival.Rivais;
 import br.galetocraft.texto.Textos;
@@ -21,6 +23,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
@@ -121,6 +124,21 @@ public final class CapturaPena {
 		jogador.displayClientMessage((depois.foiParaEquipe(guardado)
 				? Textos.t("captura.bando", esp.nome(), ind.sexo().simbolo, ind.nivel(), depois.equipe().size(), EquipeTreinador.VAGAS_EQUIPE)
 				: Textos.t("captura.plantel", esp.nome(), ind.sexo().simbolo, ind.nivel())).withStyle(ChatFormatting.GOLD), true);
+	}
+
+	/**
+	 * Uma pena no menu ITENS da Rinha.
+	 *
+	 * @param indice o da ação "captura": 0 = a Pena de Captura; 1 + a ordem da {@link PenaEspecial} = uma especial
+	 * @param porque a chave do texto que diz por que não dá agora ("" se dá)
+	 */
+	public record Opcao(int indice, Item item, int quantos, boolean pode, String porque) {}
+
+	/** As penas que este jogador tem para tentar o galeto do mato com quem está na Rinha. */
+	public static List<Opcao> opcoesNaRinha(ServerPlayer jogador, Especie dele) {
+		final int quantas = jogador.getInventory().countItem(ModItens.PENA_CAPTURA);
+		final boolean pode = !Regras.lendario(dele.raridade()) || PenaDoJogador.nivel(jogador) >= 5;
+		return quantas == 0 ? List.of() : List.of(new Opcao(0, ModItens.PENA_CAPTURA, quantas, pode, pode ? "" : "rinha.captura.so_nivel_5"));
 	}
 
 	/**

@@ -668,7 +668,7 @@ final class MotorSuporte {
 
 	/** Preso: não troca por vontade própria nem esquiva, pelas próximas N rodadas (não encurta uma prisão maior). */
 	static void prender(Combatente alvo, int rodadas, Contexto ctx) {
-		if (alvo.preso >= rodadas)
+		if (alvo.preso >= rodadas || Agrados.naoPrende(alvo, ctx))
 			return;
 		alvo.preso = rodadas;
 		alvo.presoNovo = true;
