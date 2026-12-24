@@ -268,11 +268,12 @@ A coluna da direita liga e desliga cada tipo de desenho, e a faixa **Por perto**
 | O quê | Tempo |
 |---|---|
 | Desenhar o mapinha | 0,03 ms por quadro (a meta era menos de 1) |
+| Desenhar o mapa grande, só enquanto ele está aberto | 1,4 ms por quadro |
 | Achar os galetos e manter o chão em dia | 0,2 ms por tique |
-| Pintar o chão quando um lugar novo carrega | 0,4 a 0,7 ms por tique; o pior de todos foi 2 ms |
-| Juntar os lugares, no servidor | 0,003 ms por jogador, a cada 2 segundos |
+| Pintar o chão quando um lugar novo carrega | 0,4 a 0,7 ms por tique; o pior de todos foi 2,2 ms |
+| Juntar os lugares, no servidor | 0,002 a 0,004 ms por jogador, a cada 2 segundos |
 
-O quadro inteiro do jogo demora o mesmo com e sem o mapinha. O chão visto ocupa até 14 MB da memória jogando e até 130 MB com o mapa grande aberto bem de longe; no disco, cada quadrado de 256 blocos tem de 3 a 80 KB.
+O quadro inteiro do jogo foi de 37,3 ms sem o mapinha para 38,9 ms com ele. Essa conta foi feita numa máquina sem placa de vídeo, em que o processador faz o papel dela e desenha bem mais devagar; numa placa de verdade ainda não foi medido. O chão visto ocupa até 14 MB da memória jogando e até 130 MB com o mapa grande aberto bem de longe; no disco, cada quadrado de 256 blocos tem de 3 a 80 KB.
 
 **Teste no Minecraft:** `GALETO_MODULO=Mapa`; com biomas de verdade, `GALETO_MUNDO=normal GALETO_MODULO=MapaFotos`; sair do servidor e voltar, `GALETO_DEDICADO=Mapa`.
 
