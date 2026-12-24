@@ -4,5 +4,7 @@ package br.galetocraft.vila;
 public final class Vilas {
 	private Vilas() {}
 
-	public static void registrar() {}
+	public static void registrar() {
+		PovoEntity.registrar();
+	}
 }

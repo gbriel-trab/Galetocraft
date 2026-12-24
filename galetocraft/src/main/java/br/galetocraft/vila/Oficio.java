@@ -1,0 +1,42 @@
+package br.galetocraft.vila;
+
+import java.util.Locale;
+
+import br.galetocraft.texto.Textos;
+import net.minecraft.network.chat.MutableComponent;
+
+/**
+ * O que cada pessoa das vilas faz. Cada ofício tem {@link #corpos} pessoas diferentes, desenhadas em
+ * ferramentas/gente_do_povo.py ({@code assets/galetocraft/gente/povo/<id>_<corpo>.geo.json}).
+ */
+public enum Oficio {
+	BODEGA, QUITUTES, RACAO, FERRARIA, RAIZES, ARMARINHO, OLARIA, BARBEARIA, CORDEL, GARIMPO, BOTEQUIM, MASCATE, REGATAO, BENZEDEIRA,
+	/** Não vende nada: mora ali. */
+	MORADOR(6);
+
+	public final int corpos;
+
+	Oficio() {
+		this(2);
+	}
+
+	Oficio(int corpos) {
+		this.corpos = corpos;
+	}
+
+	public String id() {
+		return name().toLowerCase(Locale.ROOT);
+	}
+
+	/** "Bodega", "Banca de Quitutes"... */
+	public MutableComponent nome() {
+		return Textos.t("oficio." + id());
+	}
+
+	public static Oficio de(String id) {
+		for (Oficio o : values())
+			if (o.id().equals(id))
+				return o;
+		return MORADOR;
+	}
+}
