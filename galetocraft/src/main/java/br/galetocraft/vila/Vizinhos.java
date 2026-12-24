@@ -17,13 +17,14 @@ import net.minecraft.world.level.levelgen.structure.pools.SinglePoolElement;
 
 /**
  * Quem mora numa vila, em fila: cada casa continua a conta da anterior. Assim os vizinhos só repetem o corpo quando os corpos
- * acabam, e nenhum morador tem o nome de outro. A fila depende só da vila: atrás da mesma porta está sempre a mesma pessoa.
+ * acabam, e ninguém ali tem o nome de outro. A fila depende só da vila: atrás da mesma porta está sempre a mesma pessoa.
  */
 final class Vizinhos {
 	/** Quem passeia na praça vem antes das casas, com números negativos: no máximo estes. */
 	private static final int DA_PRACA = 8;
 	/** O nome da peça diz quantos moram nela: vila/fazenda/casa/2/ipe_0d, vila/colonia/casa/1/marco. */
 	private static final Pattern CASA = Pattern.compile("/casa/(\\d+)/");
+	private static final Pattern TRATAMENTO = Pattern.compile("^(Dona|Seu) ");
 
 	private Vizinhos() {}
 
@@ -53,17 +54,29 @@ final class Vizinhos {
 		return (int) Math.floorMod(semente(vila) + (fila < 0 ? -1 - DA_PRACA - fila : fila), (long) Oficio.MORADOR.corpos);
 	}
 
-	/** O primeiro nome do sorteio que ninguém antes dele na fila já tem: onde mora a Dona Luzia não mora outra Luzia. */
+	/** O primeiro nome do sorteio que ninguém antes dele na fila já tem, nem quem vende: onde mora a Dona Luzia não há outra Luzia. */
 	static Component nome(Vila vila, int fila) {
 		final Set<String> usados = new HashSet<>();
+		for (Oficio o : Oficio.DE_BANCA)
+			for (int corpo = 0; corpo < o.corpos; corpo++)
+				usados.add(semTratamento(nome(vila, o, corpo)));
 		for (int i = -DA_PRACA;; i++)
 			for (int vez = 0;; vez++) {
 				final Component nome = NomesDeGente.de(Oficio.MORADOR, corpo(vila, i), semente(vila) + i * 7919L + vez * 104729L);
-				if (!usados.add(nome.getString().replaceFirst("^(Dona|Seu) ", "")) && vez < 50)
+				if (!usados.add(semTratamento(nome)) && vez < 500)
 					continue;
 				if (i >= fila)
 					return nome;
 				break;
 			}
+	}
+
+	/** Quem vende: a vila escolhe um ponto da lista de nomes, e dali em diante cada ofício tem o seu. */
+	static Component nome(Vila vila, Oficio oficio, int corpo) {
+		return NomesDeGente.daLista(oficio, corpo, semente(vila) + oficio.ordinal());
+	}
+
+	private static String semTratamento(Component nome) {
+		return TRATAMENTO.matcher(nome.getString()).replaceFirst("");
 	}
 }

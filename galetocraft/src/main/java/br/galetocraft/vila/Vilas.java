@@ -174,7 +174,7 @@ public final class Vilas {
 			for (Vila v : conhecidas(p, mundo)) {
 				saida.accept(new Lugares.Lugar("vila", mundo.dimension(), v.praca(), v.nome()));
 				LivroDeVilas.de(mundo).pagina(v.praca()).bancas().forEach((onde, oficio) -> saida.accept(new Lugares.Lugar("comerciante", mundo.dimension(), onde,
-						Textos.t("vila.banca", oficio.nome(), LugarMemoria.nome(oficio, onde)))));
+						Textos.t("vila.banca", oficio.nome(), LugarMemoria.nome(v, oficio, onde)))));
 			}
 	}
 }
