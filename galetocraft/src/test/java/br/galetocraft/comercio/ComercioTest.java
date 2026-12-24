@@ -28,10 +28,18 @@ import br.galetocraft.comercio.DadosComercio.Mercadoria;
 import br.galetocraft.comercio.Loja.Motivo;
 import br.galetocraft.comercio.Prateleira.Preco;
 import br.galetocraft.comercio.Prateleira.Vaga;
+import br.galetocraft.registro.ModItens;
 import br.galetocraft.texto.Textos.Lingua;
 import br.galetocraft.vila.Oficio;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.food.FoodConstants;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.TooltipFlag;
 
 /** As regras das lojas: preço, desconto, hora, estoque do dia, o que não se vende e o que cada pessoa diz. */
 class ComercioTest {
@@ -248,6 +256,36 @@ class ComercioTest {
 			assertEquals(caso[1], D.conserto(picareta), caso[0] + " de desgaste");
 		}
 		assertEquals(0, D.conserto(new ItemStack(Items.BREAD)));
+	}
+
+	/** Quem compra precisa saber o que leva: tudo o que é nosso e está à venda diz para que serve, nas duas línguas, na dica do item. */
+	@Test
+	void tudoOQueENossoDizParaQueServe() {
+		final Set<String> nossos = new TreeSet<>();
+		D.bancas().values().forEach(b -> Stream.of(vende(b).map(Mercadoria::oque), b.trocas().stream().map(DadosComercio.Troca::da), b.trocasQueGiram().stream().map(DadosComercio.Troca::da))
+				.flatMap(l -> l).map(Lote::id).filter(id -> id.startsWith("galetocraft:")).forEach(nossos::add));
+		assertTrue(nossos.size() > 25, "achou só " + nossos);
+		final List<String> calados = new ArrayList<>();
+		for (String id : nossos) {
+			// os blocos não são registrados aqui: a linha deles sai sempre, de ModBlocos, e só falta ela estar escrita
+			final Item item = BuiltInRegistries.ITEM.getOptional(Identifier.parse(id)).orElse(null);
+			final String dica = (item == null ? "block." + id.replace(':', '.') : item.getDescriptionId()) + ".dica";
+			final boolean aparece = item == null || new ItemStack(item).getTooltipLines(Item.TooltipContext.EMPTY, null, TooltipFlag.NORMAL).stream()
+					.anyMatch(l -> l.getContents() instanceof TranslatableContents t && t.getKey().equals(dica));
+			if (!aparece || Stream.of(Lingua.values()).anyMatch(l -> l.textos().getOrDefault(dica, "").isBlank()))
+				calados.add(id);
+		}
+		assertEquals(List.of(), calados, "ninguém sabe para que serve");
+	}
+
+	/** O quanto a comida de gente enche está escrito nela, e é o que ela enche mesmo. */
+	@Test
+	void aComidaDeGenteEncheOQueDiz() {
+		for (Item comida : List.of(ModItens.TAPIOCA, ModItens.PAO_DE_QUEIJO, ModItens.CUSCUZ, ModItens.COXINHA_DE_JACA, ModItens.ABARA, ModItens.COCADA)) {
+			final String quanto = comida.components().get(DataComponents.FOOD).nutrition() * 100 / FoodConstants.MAX_FOOD + "%%";
+			for (Lingua l : Lingua.values())
+				assertTrue(l.textos().getOrDefault(comida.getDescriptionId() + ".dica", "").contains(" " + quanto), comida + ", " + l + ": " + quanto);
+		}
 	}
 
 	// ---------------------------------------------------------------- textos

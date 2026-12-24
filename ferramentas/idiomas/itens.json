@@ -66,11 +66,17 @@
   "item.galetocraft.apito_de_taquara.como": ["Descansa 1 minuto depois de cada sopro.", "Rests for 1 minute after each blow."],
 
   "item.galetocraft.tapioca": ["Tapioca", "Tapioca"],
+  "item.galetocraft.tapioca.dica": ["Comida de gente: enche 25%% da barra de fome.", "People food: fills 25%% of the hunger bar."],
   "item.galetocraft.pao_de_queijo": ["Pão de Queijo", "Cheese Bread"],
+  "item.galetocraft.pao_de_queijo.dica": ["Comida de gente: enche 20%% da barra de fome.", "People food: fills 20%% of the hunger bar."],
   "item.galetocraft.cuscuz": ["Cuscuz", "Cuscuz"],
+  "item.galetocraft.cuscuz.dica": ["Comida de gente: enche 30%% da barra de fome.", "People food: fills 30%% of the hunger bar."],
   "item.galetocraft.coxinha_de_jaca": ["Coxinha de Jaca", "Jackfruit Coxinha"],
+  "item.galetocraft.coxinha_de_jaca.dica": ["Comida de gente: enche 35%% da barra de fome.", "People food: fills 35%% of the hunger bar."],
   "item.galetocraft.abara": ["Abará", "Abará"],
+  "item.galetocraft.abara.dica": ["Comida de gente: enche 35%% da barra de fome.", "People food: fills 35%% of the hunger bar."],
   "item.galetocraft.cocada": ["Cocada", "Coconut Candy"],
+  "item.galetocraft.cocada.dica": ["Comida de gente: enche 15%% da barra de fome.", "People food: fills 15%% of the hunger bar."],
   "item.galetocraft.graos": ["Punhado de Grãos", "Handful of Kernels"],
   "item.galetocraft.graos.dica": ["Clique para guardar 10 Grãos no Papo.", "Click to store 10 Kernels in your Crop."],
 
