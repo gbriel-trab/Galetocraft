@@ -40,6 +40,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 import software.bernie.geckolib.constant.DataTickets;
 
@@ -365,8 +367,7 @@ public final class FeixeDaPena {
 				continue;
 			if (c.pegou() && t < SUGA)
 				puxado(ctx, mc, camera, c, pedra, t, parcial);
-			if (c.galeto.level().getEntity(c.jogador) instanceof Player p && PedraDaPena.flutua(p))
-				penaNoAr(ctx, mc, camera, pedra, c.indice == 0 ? new ItemStack(ModItens.PENA_CAPTURA) : new ItemStack(PenaEspecial.values()[c.indice - 1].item()), some(c, t) * (PedraDaPena.primeiraPessoa(p) ? 0.5 : 0.7), t);
+			penaNoAr(ctx, mc, camera, pedra, c.indice == 0 ? new ItemStack(ModItens.PENA_CAPTURA) : new ItemStack(PenaEspecial.values()[c.indice - 1].item()), noAr(c, t), t);
 		}
 		if (tonto != null)
 			marca(ctx, mc, camera, tonto, parcial);
@@ -436,15 +437,34 @@ public final class FeixeDaPena {
 		mc.getEntityRenderDispatcher().submit(estado, camera, onde.x, onde.y, onde.z, ctx.matrices(), ctx.commandQueue());
 	}
 
-	/** Quem está de mão vazia (na Rinha) usa a Pena assim mesmo: ela flutua ao lado dele, com a pedra no começo do feixe. */
+	/** O tamanho da Pena que flutua ao lado de quem está de mão vazia (na Rinha). 0 = a Pena está na mão. */
+	private static double noAr(Cena c, float t) {
+		return c.galeto.level().getEntity(c.jogador) instanceof Player p && PedraDaPena.flutua(p) ? some(c, t) * (PedraDaPena.primeiraPessoa(p) ? 0.5 : 0.7) : 0;
+	}
+
+	/** O jeito dela no ar, a partir do começo do feixe: sobe, desce e balança. */
+	private static Quaternionf balanco(CameraRenderState camera, float t) {
+		return new Quaternionf(camera.orientation).rotateZ((-12 + 4 * Mth.sin(t * 0.16f)) * Mth.DEG_TO_RAD);
+	}
+
+	private static double sobe(float t) {
+		return 0.02 * Math.sin(t * 0.2);
+	}
+
+	/** A pedra da Pena que flutua, trazida para a frente da chapa dela: de dentro, o brilho não se veria. */
+	private static Vec3 pedraNoAr(CameraRenderState camera, Vec3 pedra, double tamanho, float t) {
+		final Vec3 onde = pedra.add(0, sobe(t), 0).add(new Vec3(balanco(camera, t).transform(new Vector3f(PedraDaPena.NO_AR).mul((float) tamanho))));
+		return onde.lerp(camera.pos, Math.min(0.5, 0.2 * tamanho / onde.distanceTo(camera.pos)));
+	}
+
+	/** Quem está de mão vazia usa a Pena assim mesmo: ela flutua ao lado dele, com a pedra no começo do feixe. */
 	private static void penaNoAr(WorldRenderContext ctx, Minecraft mc, CameraRenderState camera, Vec3 pedra, ItemStack pena, double tamanho, float t) {
 		if (tamanho <= 0.02)
 			return;
 		final PoseStack pose = ctx.matrices();
 		pose.pushPose();
-		pose.translate(pedra.x - camera.pos.x, pedra.y - camera.pos.y + 0.02 * Math.sin(t * 0.2), pedra.z - camera.pos.z);
-		pose.mulPose(camera.orientation);
-		pose.mulPose(Axis.ZP.rotationDegrees(-12 + 4 * Mth.sin(t * 0.16f)));
+		pose.translate(pedra.x - camera.pos.x, pedra.y - camera.pos.y + sobe(t), pedra.z - camera.pos.z);
+		pose.mulPose(balanco(camera, t));
 		item(ctx, mc, pose, pena, (float) tamanho);
 		pose.popPose();
 	}
@@ -490,11 +510,18 @@ public final class FeixeDaPena {
 		final float parcial = parcial(mc);
 		for (boolean brilho : new boolean[] { false, true }) {
 			final Luz luz = new Luz(ctx.matrices().last(), ctx.consumers().getBuffer(brilho ? RenderTypes.dragonRays() : RenderTypes.debugQuads()), camera.pos, camera.orientation, brilho);
-			for (Cena c : CENAS)
-				if (brilho)
-					acender(luz, c, pedra(c, camera, parcial), c.centro(parcial), c.idade + parcial);
-				else
-					pintar(luz, c, pedra(c, camera, parcial), c.centro(parcial), c.idade + parcial);
+			for (Cena c : CENAS) {
+				final Vec3 pedra = pedra(c, camera, parcial);
+				final float t = c.idade + parcial;
+				if (!brilho) {
+					pintar(luz, c, pedra, c.centro(parcial), t);
+					continue;
+				}
+				acender(luz, c, pedra, c.centro(parcial), t);
+				final double noAr = pedra == null ? 0 : noAr(c, t);
+				if (noAr > 0)
+					pedraAcesa(luz, c, pedraNoAr(camera, pedra, noAr, t), noAr, t);
+			}
 			if (tonto != null)
 				anelDoTempo(luz, tonto, acima(tonto.galeto, parcial), tonto.idade + parcial, brilho);
 		}
