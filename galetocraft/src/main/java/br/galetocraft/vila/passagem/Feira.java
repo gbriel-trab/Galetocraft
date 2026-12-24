@@ -213,10 +213,8 @@ final class Feira {
 					Feirante.devolver(p, sineiro);
 				sineiro = false;
 			} else {
-				if (Viagem.hora(mundo) < DadosDaPassagem.get().horaMax() + 500) {
-					tentativas++;
+				if (Viagem.hora(mundo) < DadosDaPassagem.get().horaMax() + 500 && (++tentativas <= SEM_CAMINHO || tentativas % 5 == 0))
 					Feirante.chamar(p, sineiro);
-				}
 				return; // um de cada vez: chegam em fila, não em bando
 			}
 		}
