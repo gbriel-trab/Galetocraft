@@ -140,10 +140,10 @@ public final class GalistaCena implements CenaNoJogo {
 			return !veio;
 		}), "não vem para quem dorme");
 		palco.comando("fill -2 -60 -2 2 -57 2 minecraft:stone hollow");
-		palco.esperar(10);
+		luzDoCeu(false);
 		conferirQueNaoVem("no subsolo");
 		palco.comando("fill -2 -60 -2 2 -57 2 minecraft:air");
-		palco.esperar(10);
+		luzDoCeu(true);
 		conferirQueVem("de novo a céu aberto");
 		palco.comando("tp @p 0.5 -60 60.5 0 0");
 		conferirQueNaoVem("para quem está de viagem");
@@ -161,6 +161,13 @@ public final class GalistaCena implements CenaNoJogo {
 		palco.conferir(palco.noServidor(p -> java.util.stream.IntStream.range(0, 12).allMatch(i -> Galistas.testeTentar(p) == null)), "um por dia");
 		palco.fazerNoServidor(Galistas::testeOutroDia);
 		palco.comando("gamerule spawn_mobs true");
+	}
+
+	/** O servidor refaz a luz em outra linha de trabalho: com a máquina cheia, ela chega bem depois do telhado. */
+	private void luzDoCeu(boolean clara) {
+		palco.conferir(palco.esperarAte(600, () -> palco.noServidor(p -> p.level().getBrightness(net.minecraft.world.level.LightLayer.SKY, p.blockPosition()) > 13 == clara)),
+				clara ? "sem o telhado, a luz do céu volta" : "debaixo do telhado, a luz do céu some");
+		palco.esperar(10);
 	}
 
 	private void conferirQueNaoVem(String quando) {
