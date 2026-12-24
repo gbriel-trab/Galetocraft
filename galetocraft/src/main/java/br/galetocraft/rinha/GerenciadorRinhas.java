@@ -344,14 +344,15 @@ public final class GerenciadorRinhas {
 		return v != null && seVe(jogador, olho, v) && seVe(jogador, destino.add(0, 0.9, 0), v) ? new Lugares(v, pes) : null;
 	}
 
-	/** O maior passo do jogador daqui para lá (até tantos blocos), em chão firme e de onde ainda se vê o outro. Aqui mesmo, se não há. */
-	private static Vec3 passo(ServerPlayer jogador, Vec3 aqui, Vec3 rumo, double ate, Vec3 destino) {
+	/** O maior passo do jogador daqui para lá (até tantos blocos), em chão firme e de onde ainda se veem estes galetos. Aqui mesmo, se não há. */
+	private static Vec3 passo(ServerPlayer jogador, Vec3 aqui, Vec3 rumo, double ate, Vec3... galetos) {
 		final ServerLevel mundo = (ServerLevel) jogador.level();
 		if (jogador.isPassenger() || jogador.isInLiquid() || !apoiado(jogador))
 			return aqui;
 		for (double d = ate; d > 0.5; d -= 0.3) {
 			final Vec3 v = chaoFirme(mundo, aqui.add(rumo.scale(d)), DEGRAUS[0], jogador.getDimensions(Pose.STANDING));
-			if (v != null && seVe(jogador, aqui.add(0, jogador.getEyeHeight(), 0), v) && seVe(jogador, v.add(0, jogador.getEyeHeight(), 0), destino)
+			if (v != null && seVe(jogador, aqui.add(0, jogador.getEyeHeight(), 0), v)
+					&& Arrays.stream(galetos).allMatch(g -> seVe(jogador, v.add(0, jogador.getEyeHeight(), 0), g))
 					&& !EntityType.PLAYER.isBlockDangerous(mundo.getBlockState(BlockPos.containing(v))) && !EntityType.PLAYER.isBlockDangerous(mundo.getBlockState(BlockPos.containing(v).below())))
 				return v;
 		}
@@ -532,8 +533,13 @@ public final class GerenciadorRinhas {
 		}
 		mundo.playSound(null, jogador.blockPosition(), SoundEvents.EGG_THROW, SoundSource.PLAYERS, 1.0f, 0.8f);
 		jogador.stopUsingItem();
+		// uns passos mais à direita, o galeto do jogador aparece inteiro entre o cartão e o painel e não tapa o outro
+		final Vec3 daqui = passo(jogador, pj, lado, 3, pMeu, pAdv);
+		if (daqui != pj)
+			jogador.teleportTo(daqui.x, daqui.y, daqui.z);
 		virarCamera(jogador, meu, adv);
 		final Rinha r = new Rinha(jogador, meus, advs, meu, adv, desafio);
+		r.volta = pj;
 		RINHAS.put(jogador.getUUID(), r);
 		br.galetocraft.casa.ColoEMontaria.pularParaArena(meu, saida);
 		PenaDourada.naAbertura(meu, adv);
