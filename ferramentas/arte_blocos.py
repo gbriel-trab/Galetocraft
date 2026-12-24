@@ -746,7 +746,7 @@ def cadeira(slug, contorno, trama, ferro, enfeite=None):
 
 
 # na mão, a frente da cadeira fica virada para quem segura; no inventário, de três quartos
-NA_MAO = {"gui": {"rotation": [22, 205, 0], "translation": [0, -0.9, 0], "scale": [.70, .70, .70]}, "firstperson_righthand": {"rotation": [0, 200, 0], "translation": [0, 1, 0], "scale": [.4, .4, .4]}, "firstperson_lefthand": {"rotation": [0, 160, 0], "translation": [0, 1, 0], "scale": [.4, .4, .4]},
+NA_MAO = {"gui": {"rotation": [22, 205, 0], "translation": [0, -0.9, 0], "scale": [.70, .70, .70]}, "firstperson_righthand": {"rotation": [0, 200, 0], "translation": [1, 1.5, 0], "scale": [.3, .3, .3]}, "firstperson_lefthand": {"rotation": [0, 160, 0], "translation": [1, 1.5, 0], "scale": [.3, .3, .3]},
           "thirdperson_righthand": {"rotation": [75, 225, 0], "translation": [0, 2.5, 0], "scale": [.375, .375, .375]}}
 
 
