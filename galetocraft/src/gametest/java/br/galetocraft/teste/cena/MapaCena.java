@@ -736,6 +736,7 @@ public final class MapaCena implements CenaNoJogo {
 
 	/** No servidor dedicado: anda, sai, entra de novo e o chão visto continua lá, mesmo longe do que está carregado. */
 	private void sairEVoltar() {
+		palco.bando("taturico:12"); // quem entra sem galeto cai na escolha do primeiro
 		ir(0.5, 0.5);
 		palco.conferir(palco.esperarComFolga(() -> palco.noCliente(mc -> Mapa.chaoEmDia() && Mapa.visto(0, 0))), "o chão do começo está no mapa");
 		final int cor = palco.noCliente(mc -> Mapa.cor(3, 3));
