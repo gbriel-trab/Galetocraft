@@ -292,7 +292,7 @@ Pedido do dono: *"Quero que refaça as penas de captura dentro do jogo, deixe el
 **Na Rinha**
 
 - Mais três tentativas, novas em cada Rinha. Cada uma custa a vez. O Vigor baixo e os estados ruins ajudam muito, e a cisma não conta.
-- **Última Pena:** o galeto do mato que perdeu fica tonto por 8 segundos, com a Pena e um anel de tempo por cima dele. Quem venceu tem mais uma tentativa, com 40 a mais, mesmo se ele estava cismado. A Lenda espera 20 segundos, e a Pena a pega com certeza.
+- **Última Pena:** o galeto do mato que perdeu fica tonto por 8 segundos, com a Pena e um anel de tempo por cima dele. Quem venceu tem mais uma tentativa, com 40 a mais, mesmo se ele estava cismado. A Lenda espera 20 segundos, e a Pena a pega com certeza. Nesse tempo nenhuma tela abre sozinha: a tábua do nome de guerra, por exemplo, espera ele sair de cena.
 - Continuam certas a revanche do rival de crista baixa e a estreia do inicial.
 
 **A Pena de Captura** nunca se gasta e sobe um nível a cada 5 espécies diferentes capturadas (5, 10, 15 e 20). Quem já tinha nível maior, do tempo da XP da Pena, fica com ele. **As especiais** só se gastam quando pegam; na hora errada dizem por quê, e não contam tentativa.

@@ -154,6 +154,8 @@ public final class NomeDeGuerra {
 				agendar(jogador, DEPOIS_DA_RINHA);
 				continue;
 			}
+			if (GerenciadorRinhas.emCena(jogador)) // o vencido pode estar tonto, à espera da última Pena: a tábua não sobe na frente dele
+				continue;
 			AGENDA.remove(id);
 			mostrar(jogador);
 		}
