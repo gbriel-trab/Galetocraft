@@ -37,8 +37,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
@@ -46,8 +48,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * A captura com a Pena: o momento (feixe, batidas, resultado), as três tentativas e a cisma, cada pena especial na hora certa e
- * na errada, a última Pena depois da Rinha, a Lenda, dois jogadores no mesmo galeto, a tentativa que se desfaz, a Pena no meio
- * da Rinha e o nível dela. GALETO_CAPTURA=momento,cisma... roda só algumas partes.
+ * na errada, a última Pena depois da Rinha, a Lenda, dois jogadores no mesmo galeto, a tentativa que se desfaz, o muro e a
+ * rédea, a Pena no meio da Rinha e o nível dela. GALETO_CAPTURA=momento,cisma... roda só algumas partes.
  */
 public final class CapturaCena implements CenaNoJogo {
 	private static final String SO = System.getenv().getOrDefault("GALETO_CAPTURA", "");
@@ -69,6 +71,7 @@ public final class CapturaCena implements CenaNoJogo {
 		parte("lenda", this::lenda);
 		parte("dois", this::dois);
 		parte("desfaz", this::desfaz);
+		parte("muro", this::muroERedea);
 		parte("rinha", this::rinha);
 		parte("nivel", this::nivel);
 		parte("dicas", this::dicas);
@@ -591,6 +594,30 @@ public final class CapturaCena implements CenaNoJogo {
 			palco.conferir(palco.noServidor(p -> !p.getCooldowns().isOnCooldown(p.getMainHandItem())), como + ": a Pena já pode ser usada");
 		}
 		palco.comando("gamemode survival @p");
+	}
+
+	/** Um muro mais alto que ele: não dá. Um que esconde o corpo e deixa a cabeça de fora: dá. E a rédea de quem é pego fica no chão. */
+	private void muroERedea() {
+		comeco("cocorak:60");
+		naMao(ModItens.PENA_CAPTURA);
+		final UUID g = aparece("cocorak:5");
+		palco.fazerNoServidor(p -> achar(p, g).setNoAi(true));
+		for (int altura : new int[] { 5, 2 }) {
+			palco.comando("fill -2 -60 3 3 " + (altura - 61) + " 3 stone");
+			palco.esperar(3);
+			palco.foto("7_muro_" + altura);
+			palco.conferirIgual(altura == 2, usar(g, true), "atrás de um muro de " + altura + " blocos");
+			palco.comando("fill -2 -60 3 3 -56 3 air");
+		}
+		palco.conferirIgual(2, noBando("cocorak"), "e ele vem");
+
+		final UUID preso = aparece("taturico:5");
+		palco.fazerNoServidor(p -> achar(p, preso).setLeashedTo(p, true));
+		palco.esperar(5);
+		palco.conferir(usar(preso, true), "a Pena tenta em quem está na rédea");
+		palco.conferirIgual(List.of(1, 1), palco.noServidor(p -> List.of((int) todos(p).stream().filter(t -> t.especie().equals("taturico")).count(),
+				p.getInventory().countItem(Items.LEAD) + p.level().getEntitiesOfClass(ItemEntity.class, p.getBoundingBox().inflate(16), i -> i.getItem().is(Items.LEAD)).size())),
+				"ele vem, e a rédea fica no chão");
 	}
 
 	// ---------------------------------------------------------------- no meio da Rinha

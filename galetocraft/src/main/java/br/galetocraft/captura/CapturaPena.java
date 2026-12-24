@@ -169,7 +169,8 @@ public final class CapturaPena {
 	public static boolean tentar(ServerPlayer jogador, ItemStack pilha, GaloEntity alvo) {
 		if (alvo.dadosEspecie() == null || !alvo.capturavel() || GerenciadorRinhas.emRinha(jogador) || Tentativas.ocupado(jogador, pilha))
 			return false;
-		if (jogador.distanceTo(alvo) > DadosGaletocraft.get().alcanceCaptura() + alvo.getBbWidth() / 2 || !visivel(jogador, alvo.getBoundingBox().getCenter()))
+		if (jogador.distanceTo(alvo) > DadosGaletocraft.get().alcanceCaptura() + alvo.getBbWidth() / 2
+				|| !visivel(jogador, alvo.getBoundingBox().getCenter()) && !visivel(jogador, alvo.getEyePosition())) // só a cabeça de fora também vale
 			return nao(jogador, "captura.fora_de_alcance");
 		if (Rivais.barrarPena(jogador, alvo))
 			return false;
