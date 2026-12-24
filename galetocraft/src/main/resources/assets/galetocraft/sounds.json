@@ -35,6 +35,15 @@
       }
     ]
   },
+  "graos": {
+    "subtitle": "subtitles.galetocraft.graos",
+    "sounds": [
+      {
+        "name": "minecraft:item.crop.plant",
+        "type": "event"
+      }
+    ]
+  },
   "galo_do_telhado.rangido": {
     "subtitle": "subtitles.galetocraft.galo_do_telhado",
     "sounds": [

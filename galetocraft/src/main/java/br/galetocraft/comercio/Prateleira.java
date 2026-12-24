@@ -8,6 +8,7 @@ import br.galetocraft.comercio.DadosComercio.Banca;
 import br.galetocraft.comercio.DadosComercio.Lote;
 import br.galetocraft.comercio.DadosComercio.Mercadoria;
 import br.galetocraft.comercio.DadosComercio.Troca;
+import br.galetocraft.comercio.Loja.Motivo;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.Util;
 
@@ -17,9 +18,6 @@ import net.minecraft.util.Util;
  */
 final class Prateleira {
 	static final int DIAS = 5;
-
-	/** Por que está mais barato. */
-	enum Motivo { NENHUM, TERRA, FREGUES, OFERTA, XEPA }
 
 	/**
 	 * Uma vaga da prateleira.
