@@ -219,12 +219,12 @@ def rocha(p, x, y, z, rx, rz, alto, semente=1):
 
 
 def matacao(p, x, y, z, rx, ry, rz, semente=1):
-    """Uma pedra redonda inteira, com a barriga para baixo. y: a camada do meio."""
-    for a in range(-int(rx + 1), int(rx + 2)):
-        for h in range(-int(ry + 1), int(ry + 2)):
-            for b in range(-int(rz + 1), int(rz + 2)):
-                if (a / rx) ** 2 + (h / ry) ** 2 + (b / rz) ** 2 < 1 + acaso(x + a, y + h, z + b, semente) * .12 and p.dentro(x + a, y + h, z + b):
-                    p.por(x + a, y + h, z + b, ROCHA)
+    """Uma pedra redonda inteira, com a barriga para baixo. y: a altura do meio."""
+    for a in range(int(x - rx), int(x + rx) + 2):
+        for h in range(int(y - ry), int(y + ry) + 2):
+            for b in range(int(z - rz), int(z + rz) + 2):
+                if ((a - x) / rx) ** 2 + ((h - y) / ry) ** 2 + ((b - z) / rz) ** 2 < 1 + acaso(a, h, b, semente) * .12 and p.dentro(a, h, b):
+                    p.por(a, h, b, ROCHA)
 
 
 # ------------------------------------------------------------------ a platibanda
@@ -368,7 +368,7 @@ E = Estilo(
     parede=adobe,
     telha=Telha("brick*4|mud_brick*2|granite*3"),
     cumeeira=Telha("brick*2|mud_brick"),
-    madeira="acacia", esteio="acacia_log",
+    madeira="acacia", esteio="stripped_acacia_log",
     base=PEDRA,
     piso=mistura("terracotta*5|brown_terracotta"),
     ladrilho=CALCADA,
@@ -401,6 +401,12 @@ def empena(p, t, xs, zs, y, pano=adobe):
                 p.por(x, h, z, pano)
 
 
+def caiada(c=None):
+    """A parede que só se vê da sala e da sombra do alpendre: cal, com um barrado da cor da casa. Na casa branca o barrado é azul."""
+    barrado = "smooth_quartz" if c is None else "light_blue_concrete" if c.faixa == "smooth_quartz" else c.faixa
+    return lambda x, y, z: barrado if y == CHAO + 2 else "smooth_quartz"
+
+
 def calcada_alta(p, x0, x1, z0, z1, degraus, y=CHAO + 1):
     """A calçada alta da frente, com os degraus de onde se sobe. degraus: pares (de, até)."""
     p.encher((x0, y, z0), (x1, y, z1), CALCADA)
@@ -414,20 +420,22 @@ def recorte(c, larg, k):
     return d[(k + E.cores.index(c)) % len(d)]
 
 
-def corpo(p, c, x0, x1, z, z1, alto, desenho, frente, fundo, faces=None, piso=None, contorno=None):
+def corpo(p, c, x0, x1, z, z1, alto, desenho, frente, fundo, faces=None, piso=None, contorno=None, atras=None):
     """A casa sem móveis: pedra embaixo, sala vazia, paredes de adobe e as duas águas baixas que a platibanda esconde.
 
     x0 a x1: as paredes de fora; z: a fachada (dois blocos de grossura); z1: a parede de trás. faces: até onde vai a fachada, quando ela é mais larga.
+    atras: do que é a parede de trás; sem dizer, ela é caiada.
     """
     e, F = E, CHAO + 1
     p.encher((x0, 0, z), (x1, F, z1), e.base).encher((x0 + 1, F, z + 2), (x1 - 1, F, z1 - 1), piso or e.piso)
     p.encher((x0 + 1, F + 1, z + 2), (x1 - 1, F + alto, z1 - 1), "air")
     t = Telhado(e)
     t.duas_aguas(x0 - 1, x1 + 1, z + 2, z + 2 + len(frente) + len(fundo), F + alto, frente, fundo)
-    lados = [(x, h) for x in (x0, x1) for h in range(z + 2, z1 + 1)] + [(x, z1) for x in range(x0 + 1, x1)]
+    lados, fundos = [(x, h) for x in (x0, x1) for h in range(z + 2, z1 + 1)], [(x, z1) for x in range(x0 + 1, x1)]
     for x, h in lados:
         empena(p, t, (x,), (h,), F + 1)
-    t.por(p, lados)
+    empena(p, t, range(x0 + 1, x1), (z1,), F + 1, atras or caiada(c))
+    t.por(p, lados + fundos)
     a, b = faces or (x0, x1)
     p.encher((a, 0, z), (b, F, z + 1), e.base)
     topo = fachada(p, c, a, b, z, F + 1, alto, desenho, contorno)
@@ -435,11 +443,11 @@ def corpo(p, c, x0, x1, z, z1, alto, desenho, frente, fundo, faces=None, piso=No
     return t
 
 
-def alpendre(p, x0, x1, z0, z1, xs, F=CHAO + 1):
-    """O alpendre de trás: chão de pedra, postes e a viga em que a telha descansa. O telhado já foi posto com a casa."""
+def alpendre(p, c, x0, x1, z0, z1, xs, F=CHAO + 1):
+    """O alpendre de trás: chão de pedra, colunas caiadas e a viga em que a telha descansa. O telhado já foi posto com a casa."""
     p.encher((x0, 0, z0), (x1, F, z1), E.base).encher((x0, F, z0), (x1, F, z1), E.ladrilho)
     for x in xs:
-        p.encher((x, F + 1, z1), (x, F + 2, z1), E.esteio + "[axis=y]")
+        p.encher((x, F + 1, z1), (x, F + 2, z1), caiada(c))
     p.encher((x0 - 1, F + 3, z1), (x1 + 1, F + 3, z1), E.esteio + "[axis=x]")
 
 
@@ -451,8 +459,9 @@ def ladrilhado(p, x0, z0, x1, z1, y, cor="white"):
 
 
 def telha_de_vidro(p, t, *lugares):
-    """A telha de vidro, que põe um quadrado de sol no meio da sala."""
+    """A telha de vidro, que põe um quadrado de sol no meio da sala. Fica rente ao telhado: na fiada de cima, que tem o bloco inteiro."""
     for x, z in lugares:
+        z = next(h for h in (z, z + 1, z - 1) if t.c[x, h][2] == "t")
         p.por(x, t.c[x, z][1], z, "glass")
 
 
@@ -470,7 +479,7 @@ def casa_da_rendeira(c):
     e, C, F = E, CHAO, CHAO + 1
     p = Peca(13, 21, 21)
     t = corpo(p, c, 1, 11, 4, 12, 6, recorte(c, 11, 0), "bt", "btbtbtb")
-    alpendre(p, 1, 11, 13, 14, (1, 6, 11))
+    alpendre(p, c, 1, 11, 13, 14, (1, 6, 11))
     calcada_alta(p, 1, 11, 1, 3, [(3, 5)])
     porta_da_rua(p, e, c, 4, F + 1, 4, gente=2)
     janela_da_rua(p, e, c, 8, F + 2, 4)
@@ -511,7 +520,7 @@ def casarao(c):
     p = Peca(17, 25, 21)
     f = cal(c)
     t = corpo(p, c, 1, 15, 4, 13, 7, recorte(c, 17, 0), "btb", "btbtbtb", faces=(0, 16))
-    alpendre(p, 1, 15, 14, 15, (1, 6, 10, 15))
+    alpendre(p, c, 1, 15, 14, 15, (1, 6, 10, 15))
     calcada_alta(p, 0, 16, 1, 3, [(6, 10)])
     # as cinco portas dividem as molduras: branco, porta, branco, porta
     p.encher((3, F + 1, 4), (13, F + 4, 4), f.cheio()).encher((3, F + 4, 3), (13, F + 4, 3), f.laje("bottom"))
@@ -560,7 +569,7 @@ def casa_da_doceira(c):
     p = Peca(13, 21, 21)
     f = cal(c)
     t = corpo(p, c, 3, 11, 4, 11, 6, recorte(c, 9, 2), "bt", "btbtbtb")
-    alpendre(p, 3, 11, 12, 13, (3, 7, 11))
+    alpendre(p, c, 3, 11, 12, 13, (3, 7, 11))
     calcada_alta(p, 0, 11, 1, 3, [(4, 6)])
     porta_da_rua(p, e, c, 5, F + 1, 4, gente=2)
     janela_da_rua(p, e, c, 8, F + 2, 4, 2, k=1)
@@ -647,8 +656,8 @@ def armazem(c):
     e, C, F = E, CHAO, CHAO + 1
     p = Peca(17, 28, 18)
     f = cal(c)
-    t = corpo(p, c, 1, 15, 4, 13, 8, RECORTES["algodao"]["algodao"], "btb", "btbtbtb", faces=(0, 16), piso=mistura("packed_mud*4|brown_terracotta"))
-    alpendre(p, 1, 15, 14, 15, (1, 6, 10, 15))
+    t = corpo(p, c, 1, 15, 4, 13, 8, RECORTES["algodao"]["algodao"], "btb", "btbtbtb", faces=(0, 16), piso=mistura("packed_mud*4|brown_terracotta"), atras=adobe)
+    alpendre(p, c, 1, 15, 14, 15, (1, 6, 10, 15))
     calcada_alta(p, 0, 16, 1, 3, [(5, 11)])
     # o portão: três de largura, com a porta de gente no meio
     p.encher((6, F + 1, 4), (10, F + 5, 4), f.cheio()).encher((7, F + 1, 4), (9, F + 4, 4), "air").encher((6, F + 5, 3), (10, F + 5, 3), f.laje("bottom"))
@@ -713,13 +722,15 @@ def geminadas(c):
     p.encher((0, 0, 4), (18, F, 11), e.base).encher((1, F, 6), (17, F, 10), e.piso).encher((1, F + 1, 6), (17, F + 7, 10), "air")
     t = Telhado(e)
     t.duas_aguas(0, 18, 6, 13, F + 6, "bt", "btbtb")
-    lados = [(x, z) for x in (0, 18) for z in range(6, 12)] + [(x, 11) for x in range(1, 18)]
-    for x, z in lados + [(x, z) for x in (6, 12) for z in range(6, 11)]:
-        empena(p, t, (x,), (z,), F + 1)
-    t.por(p, lados)
+    lados = [(x, z) for x in (0, 6, 12, 18) for z in range(6, 12)]
+    for x, z in lados:
+        empena(p, t, (x,), (z,), F + 1, adobe if x in (0, 18) else caiada())
+    for i, cor in enumerate(cores):
+        empena(p, t, range(6 * i + 1, 6 * i + 6), (11,), F + 1, caiada(cor))
+    t.por(p, [q for q in lados if q[0] in (0, 18)] + [(x, 11) for x in range(1, 18)])
     p.encher((0, 0, 12), (18, F, 12), e.base).encher((0, F, 12), (18, F, 12), e.ladrilho).encher((0, F + 3, 12), (18, F + 3, 12), e.esteio + "[axis=x]")
-    for x in (0, 6, 12, 18):
-        p.encher((x, F + 1, 12), (x, F + 2, 12), e.esteio + "[axis=y]")
+    for x, cor in zip((0, 6, 12, 18), (cores[0], cores[0], cores[1], cores[2])):
+        p.encher((x, F + 1, 12), (x, F + 2, 12), caiada(cor))
     calcada_alta(p, 0, 18, 1, 3, [(1, 3), (9, 11), (13, 15)])
     for i, alto in ((0, 6), (2, 6), (1, 7)):
         x, cor = 6 * i, cores[i]
@@ -1172,17 +1183,19 @@ def leito(p, e, comprido, oeste, leste, semente, calcada):
             p.por(x, 0, z, _calcada_da_cidade(x, z) if calcada else e.rua(x, semente, z))
         for x, fora, tem in ((1, 0, oeste), (7, 8, leste)):
             passa = tem and meio - 8 <= z <= meio + 8
+            # o lampião fica na divisa dos lotes, um de cada lado da rua, e nunca na frente de uma porta
+            aceso = z == (3 if (x == 1) == (semente % 2 == 0) else comprido - 4) or not tem and z == meio
             k = (z + (6 if x == 7 else 0) + semente) % 13
             p.por(x, 0, z, CALCADA(x, 0, z))
             if passa:
                 p.por(fora, 0, z, e.pedra)
-            if k == 9 and 0 < z < comprido - 1:
+            if aceso:
                 p.por(x, 1, z, e.pe).encher((x, 2, z), (x, 3, z), e.cerca).por(x, 4, z, e.luz)
             if passa or not 0 < z < comprido - 1:
                 continue
-            if k == 3:                                                          # o fico da rua é podado em coluna: na ladeira a copa larga se soltaria
+            if k == 3 and not aceso:                                              # o fico da rua é podado em coluna: na ladeira a copa larga se soltaria
                 p.por(x, 1, z, "smooth_quartz").encher((x, 2, z), (x, 4, z), "azalea_leaves[persistent=true]")
-            elif k in (6, 12):
+            elif k in (6, 12) and not aceso:
                 p.por(x, 1, z, "smooth_quartz_slab[type=bottom]")
             if acaso(fora, 1, z, semente + 2) < .72:
                 p.por(fora, 0, z, e.canteiro)
@@ -1328,9 +1341,9 @@ def lajedo(e, calcada=False):
         for x in (8, 9, 10):
             p.encher((x, C + 1, z), (x, C + 1 + i, z), ROCHA).por(x, C + 1 + i, z, "granite_stairs[facing=north]").encher((x, C + 2 + i, z), (x, C + 6, z), "air")
     p.encher((8, C + 3, 8), (10, C + 3, 8), ROCHA).encher((8, C + 4, 8), (10, C + 6, 8), "air")
-    # o matacão equilibrado, com um vão embaixo
-    p.encher((3, C + 3, 4), (4, C + 5, 5), ROCHA)
-    matacao(p, 3, C + 7, 4, 3.3, 2.5, 3.1, 6)
+    # o matacão pousado na beira da laje, e um filho dele ao lado
+    p.encher((3, C + 1, 3), (5, C + 3, 5), ROCHA)
+    matacao(p, 3, C + 6, 4, 3.2, 2.5, 3.1, 6), matacao(p, 7, C + 4.4, 2, 1.5, 1.2, 1.4, 3)
     for x in (9, 10, 11):
         banco(p, x, C + 4, 4, "north", e.madeira)
     lampiao(p, e, 12, C + 4, 5), lampiao(p, e, 6, C + 1, 12)
