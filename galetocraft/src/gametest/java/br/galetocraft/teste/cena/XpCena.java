@@ -78,6 +78,8 @@ public final class XpCena implements CenaNoJogo {
 		palco.limpar();
 		quemNaoPaga(palco);
 		palco.limpar();
+		trioPagaOsTres(palco);
+		palco.limpar();
 		cincoGrandes(palco);
 		palco.limpar();
 		terrenoTorto(palco);
@@ -124,6 +126,10 @@ public final class XpCena implements CenaNoJogo {
 
 	private static long vitoriaContra(String especie, int nivel, int maior) {
 		return XpBando.vitoria(DadosGaletocraft.get().especie(especie), nivel, maior);
+	}
+
+	private static long capturaDe(String especie, int nivel, int maior, boolean nova) {
+		return XpBando.captura(DadosGaletocraft.get().especie(especie), nivel, maior, nova);
 	}
 
 	/** Ninguém dentro de ninguém, ninguém na frente da luta, e ninguém que se possa desafiar, capturar ou empurrar. */
@@ -260,7 +266,7 @@ public final class XpCena implements CenaNoJogo {
 			palco.conferir(PenaNoPalco.pegarNaRinha(palco), "a Pena pega no meio da Rinha");
 			palco.esperar(3);
 			final String quando = nova ? "captura de espécie nova na Rinha" : "captura repetida na Rinha";
-			final long cheia = PartilhaXp.parte(vitoriaContra("carangoco", 12, 30), nova ? 1 : 0.25), metade = PartilhaXp.parte(cheia, 0.5);
+			final long cheia = capturaDe("carangoco", 12, 30, nova), metade = PartilhaXp.parte(cheia, 0.5);
 			palco.conferirIgual(List.of(cheia, metade, metade, metade), ganhos(palco, antes, ids), quando);
 			leu(palco, quando, nova ? "xp.lutou_especie_nova" : "xp.lutou_captura", cheia);
 			leu(palco, quando, "xp.assistiu", metade);
@@ -307,8 +313,8 @@ public final class XpCena implements CenaNoJogo {
 		novaLeitura();
 		antes = xps(palco);
 		capturarNoMundo(palco, "carangoco:47");
-		cheia = PartilhaXp.parte(vitoriaContra("carangoco", 47, 50), 0.25);
-		palco.conferirIgual(List.of(cheia, PartilhaXp.parte(cheia, 0.5)), ganhos(palco, antes, ids), "repetida no mundo: um quarto");
+		cheia = capturaDe("carangoco", 47, 50, false);
+		palco.conferirIgual(List.of(cheia, PartilhaXp.parte(cheia, 0.5)), ganhos(palco, antes, ids), "repetida no mundo: um quarto, pelo nível dele");
 		leu(palco, "repetida", "xp.ganhou_captura", nome("vagalo"), cheia);
 		palco.conferirIgual(3, LIDO.size(), "aviso curto: a captura e duas linhas de XP " + LIDO);
 
@@ -317,7 +323,7 @@ public final class XpCena implements CenaNoJogo {
 		novaLeitura();
 		antes = xps(palco);
 		capturarNoMundo(palco, "carangoco:97");
-		metade = PartilhaXp.parte(PartilhaXp.parte(vitoriaContra("carangoco", 97, 100), 0.25), 0.5);
+		metade = PartilhaXp.parte(capturaDe("carangoco", 97, 100, false), 0.5);
 		palco.conferirIgual(List.of(0L, metade), ganhos(palco, antes, ids), "nível 100 não ganha");
 		palco.conferir(LIDO.stream().noneMatch(l -> l.startsWith(nome("vagalo"))), "nem é avisado");
 
@@ -345,7 +351,27 @@ public final class XpCena implements CenaNoJogo {
 		palco.foto("5_xp_dada_chat");
 	}
 
-	// ---------------------------------------------------------------- quem não paga
+	// ---------------------------------------------------------------- o trio, e quem não paga
+
+	/** Quem traz três (Mestre, cadeira, espantalho) paga os três, e não só o último a cair. */
+	private void trioPagaOsTres(Palco palco) {
+		final List<UUID> ids = palco.bando("renacoco:30", "taturico:12", "cocorrego:14", "axococo:8");
+		novaLeitura();
+		final Map<UUID, Long> antes = xps(palco);
+		palco.comando("tp @p 0.5 -60 -4 0 10");
+		palco.esperar(3);
+		palco.conferir(palco.noServidor(p -> GerenciadorRinhas.iniciar(p, new Desafio(Desafio.Tipo.GALISTA, "Tonho da Feira", "Tonho",
+				Stream.of("frankoco:10", "carangoco:12", "taturico:8").map(g -> Palco.galeto(g, p.getRandom())).toList()).em(p.position().add(0, 0, 8)), null)),
+				"a Rinha contra três começa");
+		palco.esperarAte(60, () -> palco.tela().equals("TelaRinha"));
+		LutaDeTeste.suaVez(palco);
+		LutaDeTeste.acelerar(palco, true);
+		LutaDeTeste.ateOFim(palco, true);
+		final long cheia = vitoriaContra("frankoco", 10, 30) + vitoriaContra("carangoco", 12, 30) + vitoriaContra("taturico", 8, 30), metade = PartilhaXp.parte(cheia, 0.5);
+		palco.conferirIgual(List.of(cheia, metade, metade, metade), ganhos(palco, antes, ids), "o trio paga os três: " + cheia);
+		leu(palco, "a linha de quem lutou", "xp.lutou", cheia);
+		nadaSobrou(palco, "trio");
+	}
 
 	private static Desafio galista(ServerPlayer p) {
 		return new Desafio(Desafio.Tipo.GALISTA, "Tonho da Feira", "Tonho", List.of(Palco.galeto("frankoco:10", p.getRandom()))).em(p.position().add(0, 0, 8));

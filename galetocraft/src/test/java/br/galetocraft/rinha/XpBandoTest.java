@@ -56,6 +56,16 @@ class XpBandoTest {
 		assertEquals(21, PartilhaXp.parte(cartao.captura(vitoria, false), cartao.assistiu()), "e o resto do Bando leva a metade disso");
 	}
 
+	/** Um quarto da conta antiga, e não da vitória: sem isso, passar a Pena em galeto fraco renderia mais do que lutar. */
+	@Test
+	void capturaRepetidaValePeloNivelDele() {
+		assertEquals(XpBando.vitoria(CAIPIRA, 10, 100), XpBando.captura(CAIPIRA, 10, 100, true), "espécie nova: a vitória inteira");
+		assertEquals(10, XpBando.captura(CAIPIRA, 10, 100, false));
+		assertEquals(43, XpBando.captura(CAIPIRA, 10, 10, false));
+		assertEquals(PartilhaXp.parte(XpBando.vitoria(CAIPIRA, 50, 50), PartilhaXp.get().capturaRepetida()), XpBando.captura(CAIPIRA, 50, 50, false),
+				"do mesmo nível, as duas contas são uma só");
+	}
+
 	// ---------------------------------------------------------------- quem ganha
 
 	@Test
@@ -111,13 +121,21 @@ class XpBandoTest {
 
 	private static final String REFAZER = "mudou xp_bando.json, niveis_do_mato.json ou a progressão? rode python3 ferramentas/conta_xp.py --gravar";
 
+	/** O que um Caipira deste nível vale para quem tem este nível. */
+	private interface Conta {
+		long xp(int nivel, int maior);
+	}
+
+	private static final Conta VITORIA = (nivel, maior) -> XpBando.vitoria(CAIPIRA, nivel, maior),
+			CAPTURA_REPETIDA = (nivel, maior) -> XpBando.captura(CAIPIRA, nivel, maior, false);
+
 	/** O que um encontro com um Caipira rende em média, pelo sorteio do mato, para quem só enfrenta até tantos níveis acima do seu. */
-	private static double mediaAte(int acima, int maior, double... partes) {
+	private static double mediaAte(Conta conta, int acima, int maior, double... partes) {
 		double soma = 0, peso = 0;
 		for (NiveisDoMato.Faixa f : NiveisDoMato.FAIXAS)
 			for (int nivel = f.de(); nivel <= Math.min(f.ate(), maior + acima); nivel++) {
 				final double cada = f.chance() / (f.ate() - f.de() + 1);
-				long xp = XpBando.vitoria(CAIPIRA, nivel, maior);
+				long xp = conta.xp(nivel, maior);
 				for (double p : partes)
 					xp = PartilhaXp.parte(xp, p);
 				soma += cada * xp;
@@ -127,14 +145,14 @@ class XpBandoTest {
 	}
 
 	private static double media(int maior, double... partes) {
-		return mediaAte(Regras.NIVEL_MAXIMO, maior, partes);
+		return mediaAte(VITORIA, Regras.NIVEL_MAXIMO, maior, partes);
 	}
 
-	private static int encontros(int de, int ate, double... partes) {
+	private static int encontros(Conta conta, int de, int ate, double... partes) {
 		double xp = D.xpTotal(de);
 		int n = 0;
 		for (; xp < D.xpTotal(ate); n++)
-			xp += media(Regras.nivelPorXp(D, (long) xp), partes);
+			xp += mediaAte(conta, Regras.NIVEL_MAXIMO, Regras.nivelPorXp(D, (long) xp), partes);
 		return n;
 	}
 
@@ -162,10 +180,10 @@ class XpBandoTest {
 		for (MatchResult l : linhas) {
 			final int de = Integer.parseInt(l.group(1)), ate = Integer.parseInt(l.group(2));
 			assertEquals(D.xpTotal(ate) - D.xpTotal(de), numero(l.group(3)), REFAZER);
-			assertEquals(encontros(de, ate, p.lutou()), numero(l.group(4)), l.group() + " " + REFAZER);
-			assertEquals(encontros(de, ate, p.assistiu()), numero(l.group(5)), l.group() + " " + REFAZER);
-			assertEquals(encontros(de, ate, p.capturaRepetida(), p.lutou()), numero(l.group(6)), l.group() + " " + REFAZER);
-			assertEquals(encontros(de, ate, p.capturaRepetida(), p.assistiu()), numero(l.group(7)), l.group() + " " + REFAZER);
+			assertEquals(encontros(VITORIA, de, ate, p.lutou()), numero(l.group(4)), l.group() + " " + REFAZER);
+			assertEquals(encontros(VITORIA, de, ate, p.assistiu()), numero(l.group(5)), l.group() + " " + REFAZER);
+			assertEquals(encontros(CAPTURA_REPETIDA, de, ate, p.lutou()), numero(l.group(6)), l.group() + " " + REFAZER);
+			assertEquals(encontros(CAPTURA_REPETIDA, de, ate, p.assistiu()), numero(l.group(7)), l.group() + " " + REFAZER);
 		}
 	}
 
@@ -176,7 +194,7 @@ class XpBandoTest {
 		for (MatchResult l : linhas) {
 			final int de = Integer.parseInt(l.group(1)), ate = Integer.parseInt(l.group(2));
 			assertEquals(vitorias(de, ate, XpBandoTest::media), numero(l.group(3)), l.group() + " " + REFAZER);
-			assertEquals(vitorias(de, ate, n -> mediaAte(5, n)), numero(l.group(4)), l.group() + " " + REFAZER);
+			assertEquals(vitorias(de, ate, n -> mediaAte(VITORIA, 5, n)), numero(l.group(4)), l.group() + " " + REFAZER);
 			assertEquals(vitorias(de, ate, n -> media(n) + XpBando.daCartela(n) / 3.0), numero(l.group(5)), l.group() + " " + REFAZER); // uma cartela a cada 3 lutas
 			assertEquals(vitorias(de, ate, n -> XpBando.vitoria(CAIPIRA, n, n)), numero(l.group(6)), l.group() + " " + REFAZER);
 		}

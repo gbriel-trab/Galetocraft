@@ -2425,7 +2425,8 @@ final class Rinha {
 			final EquipeTreinador.Guardado novo = CapturaPena.guardarDaRinha(jogador, entAdv, lance);
 			entAdv.discard();
 			final StringBuilder resumo = new StringBuilder(t("rinha.captura.resumo", adv.nome()));
-			repartirXp(especieNova ? "xp.lutou_especie_nova" : "xp.lutou_captura", PartilhaXp.get().captura(xpDaVitoria(), especieNova), novo.id(), resumo);
+			repartirXp(especieNova ? "xp.lutou_especie_nova" : "xp.lutou_captura", XpBando.captura(adv.especie, adv.individuo.nivel(), maiorQueLutou(), especieNova),
+					novo.id(), resumo);
 			gravarEquipe();
 			finalizar(resumo.toString(), EventosRinha.Fim.CAPTURA);
 		}, FESTA_DA_PENA);
@@ -2474,10 +2475,15 @@ final class Rinha {
 		br.galetocraft.captura.Descobertas.sincronizarBando(jogador);
 	}
 
-	/** A XP inteira de vencer quem está em campo do lado de lá. */
+	/** A XP inteira da vitória: a de cada um que o outro lado trouxe. O trio de um Mestre vale três. */
 	private long xpDaVitoria() {
-		return XpBando.vitoria(adv.especie, adv.individuo.nivel(),
-				meus.stream().filter(c -> c.entrouEmCampo).mapToInt(c -> c.individuo.nivel()).max().orElse(1));
+		final int maior = maiorQueLutou();
+		return advs.stream().mapToLong(c -> XpBando.vitoria(c.especie, c.individuo.nivel(), maior)).sum();
+	}
+
+	/** O nível do mais forte dos meus que entraram em campo. */
+	private int maiorQueLutou() {
+		return meus.stream().filter(c -> c.entrouEmCampo).mapToInt(c -> c.individuo.nivel()).max().orElse(1);
 	}
 
 	/**
