@@ -49,7 +49,7 @@ final class ArenaTerreiro {
 	 * Onde eles preferem ficar, em graus para o lado do jogador: à vista da câmera e longe da luta (de 80° em diante já é fora
 	 * da tela). No feno, os ângulos são os dos fardos. Ninguém fica atrás do estandarte verde.
 	 */
-	private static final double[] NO_FENO = { 66, 78, 30, 42, 18, 90 }, NO_CHAO = { 74, 95, 32, 11, 113 };
+	private static final double[] NO_FENO = { 66, 78, 30, 42, 18, 54, 90 }, NO_CHAO = { 74, 95, 32, 11, 50, 113 };
 	/** Largura de um fardo e a distância da câmera em que um grandalhão ainda não tapa a luta. */
 	private static final double FARDO = 0.92, LONGE_DA_CAMERA = 5;
 
