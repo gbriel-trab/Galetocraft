@@ -29,5 +29,7 @@ class MarcoTest {
 		assertFalse(em("poleiro", 40, "Seu poleiro").mesmo(em("poleiro", 41, "Seu poleiro")), "dois poleiros têm o mesmo nome");
 		assertFalse(em("vila", 40, "Curral da Lua").mesmo(em("mestre", 40, "Curral da Lua")));
 		assertFalse(em("vila", 40, "Curral da Lua").mesmo(null));
+		final Marco noNether = Marco.de(new Lugar("poleiro", Level.NETHER, new BlockPos(40, 64, 0), Component.literal("Seu poleiro")));
+		assertFalse(em("poleiro", 40, "Seu poleiro").mesmo(noNether), "o mesmo ponto em outra dimensão é outro lugar");
 	}
 }

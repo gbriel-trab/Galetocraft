@@ -251,6 +251,15 @@ class AgradosTest {
 		assertEquals(normal, c.usa(GOLPE));
 	}
 
+	/** COMBATE.md: o Guizo conta o ataque "mesmo que erre", e o Chapéu amortece "o primeiro golpe que acertar nele". */
+	@Test
+	void errarGastaOGuizoEPoupaOChapeu() {
+		final Cena guizo = new Cena("taturico", "axococo", ItemDeRinha.GUIZO), chapeu = new Cena("taturico", "axococo", ItemDeRinha.CHAPEU_DE_PALHA);
+		guizo.dado.valor = chapeu.dado.valor = Cena.SEMPRE;
+		assertEquals(List.of(0, 0), List.of(guizo.uso(GOLPE), chapeu.usa(GOLPE)), "os dois esquivaram");
+		assertEquals(List.of(Numeros.GUIZO_ATAQUES - 1, 1), List.of(Agrados.restam(guizo.eu()), Agrados.restam(chapeu.eu())), "quantas vezes ainda valem");
+	}
+
 	@Test
 	void oLencoBarraOPrimeiroEstado() {
 		final Cena c = new Cena("taturico", "axococo", ItemDeRinha.LENCO_NO_PESCOCO);

@@ -24,5 +24,6 @@ class RumoTest {
 		assertEquals(300, Rumo.longe(daqui, new BlockPos(300, 190, 0)));
 		assertEquals(500, Rumo.longe(daqui, new BlockPos(-300, 0, 400)));
 		assertEquals(10, Rumo.longe(daqui, new BlockPos(1, 64, 0)));
+		assertEquals(10, Rumo.longe(daqui, new BlockPos(0, 190, 0)), "bem embaixo dele");
 	}
 }
