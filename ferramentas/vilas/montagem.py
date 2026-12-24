@@ -4,6 +4,7 @@ O sorteio não é o do Java: a mesma semente dá outra vila no jogo. As regras d
 uma função altura(x, z), a primeira altura livre; o jogo ainda ajeita o morro em volta das peças, e isso aqui não aparece.
 """
 import heapq
+import math
 import itertools
 import random
 from collections import Counter
@@ -199,6 +200,17 @@ def contar(postas):
             r[quem] += sum(n.get(chave, 0) for _, _, n in p.planta.b.values() if n)
         r["casas"] += sum(t == "capacho" for t, *_ in p.planta.marcas)
     return r
+
+
+# ------------------------------------------------------------------ terrenos de prova
+def _beira_do_rio(x, z):
+    """O chão de um morro com um rio que passa de lado a lado."""
+    return round(4 - 14 * math.exp(-((z + 34 + 6 * math.sin(x / 15)) / 7) ** 2) + x * .05)
+
+
+# o primeiro bloco livre do terreno e, onde há água, o do fundo dela
+TERRENO = dict(plano=(lambda x, z: 0, None), ladeira=(lambda x, z: round(x * .16 + 3 * math.sin(z / 17)), None), morro=(lambda x, z: round(x * .3 + 6 * math.sin(z / 11) + 4 * math.cos(x / 9)), None),
+               rio=(lambda x, z: max(0, _beira_do_rio(x, z)), _beira_do_rio))
 
 
 # ------------------------------------------------------------------ dá para andar?

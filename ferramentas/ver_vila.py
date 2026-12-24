@@ -37,18 +37,8 @@ def olhar(p, saida, hora="dia", solo="grass_block", larg=560, alto=420, colunas=
     D.folha(fotos, colunas).save(saida)
 
 
-def _beira_do_rio(x, z):
-    """O chão de um morro com um rio que passa de lado a lado."""
-    return round(4 - 14 * math.exp(-((z + 34 + 6 * math.sin(x / 15)) / 7) ** 2) + x * .05)
-
-
-# o primeiro bloco livre do terreno e, onde há água, o do fundo dela
-TERRENO = dict(plano=(lambda x, z: 0, None), ladeira=(lambda x, z: round(x * .16 + 3 * math.sin(z / 17)), None), morro=(lambda x, z: round(x * .3 + 6 * math.sin(z / 11) + 4 * math.cos(x / 9)), None),
-               rio=(lambda x, z: max(0, _beira_do_rio(x, z)), _beira_do_rio))
-
-
 def olhar_vila(obra, tamanho, semente, saida, hora="dia", terreno="plano", larg=1200, alto=800):
-    altura, fundo = TERRENO[terreno]
+    altura, fundo = montagem.TERRENO[terreno]
     postas, _ = montagem.montar(obra, tamanho, semente, altura, giro=0, mar=0 if fundo else montagem.estrada.SEM_MAR)
     cena = D.Cena(acesa({k: v for k, v in montagem.blocos(postas, altura, "minecraft:" + obra.e.chao, fundo=fundo).items() if v[0] != "minecraft:air"}, hora), folga=1)
     c = postas[0].caixa

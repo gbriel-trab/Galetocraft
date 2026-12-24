@@ -35,6 +35,8 @@ class Obra:
         """solta: a peça sobe e desce com o morro (rua)."""
         if any(t in ("capacho", "banca", "ladrilho") for t, *_ in p.marcas):
             p.lembrar(self.e.id, **praca)
+        fora = () if p.pronta else p.fechar().vaza()                             # um pedaço de peça já foi conferido inteiro
+        assert not fora, "a água de %s escorreria para fora em %s" % (nome, fora[:4])
         self.pecas[nome] = p
         if solta:
             self.solo.add(nome)

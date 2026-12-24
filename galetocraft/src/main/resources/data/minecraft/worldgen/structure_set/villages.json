@@ -33,6 +33,14 @@
 		{
 			"structure": "galetocraft:vila_rio",
 			"weight": 4
+		},
+		{
+			"structure": "galetocraft:sitio_colonia",
+			"weight": 6
+		},
+		{
+			"structure": "galetocraft:vila_colonia",
+			"weight": 4
 		}
 	]
 }

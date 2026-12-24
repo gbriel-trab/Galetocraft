@@ -320,26 +320,28 @@ def casa_da_cantina(c):
     p.encher((1, F, 4), (11, F, 4), "stripped_spruce_log[axis=x]")
     ripado(p, 1, 11, 3, F + 3)
     for x in range(1, 12):
-        if x != 1:
+        if x != 2:
             p.por(x, F + 1, 4, "pale_oak_fence")
     for z in (4, 5):
-        p.por(11, F + 1, z, "pale_oak_fence")
+        p.por(1, F + 1, z, "pale_oak_fence").por(11, F + 1, z, "pale_oak_fence")
     for i in range(4):
-        x = 5 - i
+        x = 6 - i
         p.encher((x, C, 2), (x, C + i, 3), pedra).por(x, C + 1 + i, 3, "cobblestone_stairs[facing=west]")
         p.encher((x, C + 1, 2), (x, C + 1 + i, 2), pedra).por(x, C + 2 + i, 2, "cobblestone_wall")
-    p.encher((1, C, 2), (1, F, 3), pedra).por(1, F + 1, 2, "cobblestone_wall").por(1, F, 3, e.ladrilho)
+    p.encher((1, C, 2), (2, F, 3), pedra).encher((1, F + 1, 2), (2, F + 1, 2), "cobblestone_wall").por(1, F + 1, 3, "cobblestone_wall").por(2, F, 3, e.ladrilho)
     porta(p, 6, F + 1, 6, "north", c.porta)
     capacho(p, 6, F + 1, 5, gente=2)
     for x in (3, 8):
-        janela(p, e, c, x, F + 2, 6, "north", larg=2, alt=2, folhas=False, k=x)
+        janela(p, e, c, x, F + 2, 6, "north", larg=2, alt=2, vaso=False, folhas=False)
+    for i, x in enumerate((5, 7, 10)):                                          # os vasos ficam no parapeito: a varanda é estreita, e é por ela que se chega à porta
+        p.por(x, F + 2, 4, c.flores[i % len(c.flores)])
     for x, lado in ((1, "west"), (11, "east")):
         janela(p, e, c, x, F + 2, 9, lado, larg=2, alt=2, folhas=False, k=x)
         p.por(x, C + 2, 8, "iron_bars").por(x, C + 2, 12, "iron_bars")
     for x in (3, 8):
         janela(p, e, c, x, F + 2, 14, "south", alt=2, k=x)
     p.por(3, F + 3, 4, e.luz + "[hanging=true]").por(9, F + 3, 4, e.luz + "[hanging=true]")
-    banco(p, 9, F + 1, 5, "north", e.madeira), banco(p, 10, F + 1, 5, "north", e.madeira)
+    banco(p, 10, F + 1, 5, "north", e.madeira)
     # a porta do porão, embaixo da varanda, e o que há lá dentro
     p.por(8, C + 1, 6, "spruce_door[facing=south,half=lower,hinge=left]").por(8, C + 2, 6, "spruce_door[facing=south,half=upper,hinge=left]")
     p.por(9, C + 1, 6, "spruce_door[facing=south,half=lower,hinge=right]").por(9, C + 2, 6, "spruce_door[facing=south,half=upper,hinge=right]")
@@ -381,7 +383,7 @@ def casa_da_cantina(c):
     pano_de_parede(p, 4, F + 3, 13, "north", c.pano)
     tapete(p, 4, 8, 7, 10, F + 1, c.pano, "white" if c.pano != "white" else "red")
     viga(p, e, 2, 10, F + 5, 10, 6)
-    p.marcar("ponto", 8, C + 1, 1).marcar("ponto", 14, C + 1, 9).marcar("ponto", 6, C + 1, 8)
+    p.marcar("ponto", 8, C + 1, 1).marcar("ponto", 14, C + 1, 9).marcar("ponto", 9, C + 1, 5)
     return p.fechar()
 
 
@@ -574,7 +576,7 @@ def casa_da_benzedeira(c):
 
 
 def salao(c):
-    """O salão de baile da colônia: empena enorme de madeira à mostra, porta larga, mesas compridas, pista xadrez e o palco da bandinha. Quem cuida dele mora no sótão."""
+    """O salão de baile da colônia: empena enorme de madeira à mostra, porta larga sempre aberta, mesas compridas, pista xadrez e o palco da bandinha. Quem cuida dele mora no sótão."""
     e, C = E, CHAO
     p = Peca(17, 25, 18)
     L = C + 6                                                                   # o chão do sótão, só no fundo
@@ -592,11 +594,14 @@ def salao(c):
     t.beirada(p, beira, CLARA)
     renda(p, t, [(x, 2) for x in range(0, 17)], "north"), renda(p, t, [(x, 16) for x in range(0, 17)], "south")
     # a frente: a porta larga com alpendre, janelas altas, a sacada e a janela redonda
-    porta(p, 8, C + 1, 3, "north", c.porta)
-    capacho(p, 8, C + 1, 2, gente=2)
-    p.encher((7, C + 1, 3), (7, C + 3, 3), e.vidro).encher((9, C + 1, 3), (9, C + 3, 3), e.vidro).por(8, C + 3, 3, e.vidro)
-    for x in (2, 13):
-        janela(p, e, c, x, C + 2, 3, "north", larg=2, alt=2, folhas=False, k=x)
+    p.encher((8, C + 1, 3), (8, C + 2, 3), "air").encher((7, C + 3, 3), (9, C + 3, 3), e.vidro)
+    for x, mao in ((7, "right"), (9, "left")):                                  # as duas folhas abertas: a pista se vê da rua
+        for i, half in enumerate(("lower", "upper")):
+            p.por(x, C + 1 + i, 3, "%s[facing=south,half=%s,hinge=%s,open=true]" % (c.porta, half, mao))
+    janela(p, e, c, 2, C + 2, 3, "north", larg=2, alt=2, folhas=False, k=2)
+    porta(p, 13, C + 1, 3, "north", c.porta)
+    capacho(p, 13, C + 1, 2, gente=2)
+    p.encher((14, C + 2, 3), (14, C + 3, 3), e.vidro).por(13, C + 3, 3, e.vidro)
     p.por(5, C + 2, 3, e.vidro).por(5, C + 3, 3, e.vidro).por(11, C + 2, 3, e.vidro).por(11, C + 3, 3, e.vidro)
     p.encher((5, C + 5, 2), (11, C + 5, 2), e.esteio + "[axis=x]").encher((5, C + 6, 2), (11, C + 6, 2), "pale_oak_fence")
     ripado(p, 5, 11, 2, C + 4)
@@ -648,9 +653,9 @@ def salao(c):
             p.por(x, C + 4, z, e.luz + "[hanging=true]")
         luz(p, 6, C + 5, z), luz(p, 10, C + 5, z)
     # em volta
-    p.encher((5, C, 0), (11, C, 2), e.pedra)
+    p.encher((5, C, 0), (11, C, 2), e.pedra).encher((12, C, 1), (13, C, 2), e.pedra)
     lampiao(p, e, 4, C + 1, 0), lampiao(p, e, 12, C + 1, 0)
-    for x0, x1 in ((0, 3), (13, 16)):
+    for x0, x1 in ((0, 3), (14, 16)):
         hortensia(p, x0, 0, x1, 1, C + 1, x0 + 31)
     canteiro(p, 2, 17, 14, 17, C + 1, "fern*2|" + AZUL, 33, .8)
     pipas(p, 1, C + 1, 17, 2, lado="south"), lenha(p, 15, 17, 16, 17, C + 1, 2, "spruce_log", "z")
@@ -846,7 +851,7 @@ def moinho(c):
         if p.ver(x, C + 1, 18) is None:
             p.por(x, C + 1, 18, e.cerca)
     ladrilho(p, 10, C, 1, 1)
-    p.marcar("ponto", 10, C + 1, 4).marcar("ponto", 14, C + 1, 12).marcar("ponto", 6, C + 1, 15)
+    p.marcar("ponto", 10, C + 1, 4).marcar("ponto", 13, C + 1, 15).marcar("ponto", 6, C + 1, 15)
     return p.fechar()
 
 

@@ -240,10 +240,10 @@ class Peca(Pincel):
         return self
 
     def vaza(self):
-        """Onde a água desta peça escaparia: na beira dela, onde o morro pode estar mais baixo, ou para um lugar vazio de dentro."""
+        """Onde a água parada desta peça escaparia: na beira dela, onde o morro pode estar mais baixo, ou para um lugar vazio de dentro. Água que já corre (a queda da roda d'água) foi posta assim."""
         r = []
         for (x, y, z), (nome, props, _) in self.b.items():
-            if nome == "minecraft:water" or props.get("waterlogged") == "true":
+            if nome == "minecraft:water" and props.get("level", "0") == "0" or props.get("waterlogged") == "true":
                 for d in ((1, 0, 0), (-1, 0, 0), (0, 0, 1), (0, 0, -1), (0, -1, 0)):
                     v = self.b.get((x + d[0], y + d[1], z + d[2]))
                     if v is None or v[0].endswith(_A_AGUA_LEVA):

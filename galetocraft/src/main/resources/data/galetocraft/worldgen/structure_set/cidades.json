@@ -17,6 +17,10 @@
 		{
 			"structure": "galetocraft:cidade_rio",
 			"weight": 1
+		},
+		{
+			"structure": "galetocraft:cidade_colonia",
+			"weight": 1
 		}
 	]
 }
