@@ -568,18 +568,6 @@ def casa_da_benzedeira(c):
 
 
 # ------------------------------------------------------------------ o marco: o farol
-def _roda(r):
-    """As casas de um círculo de raio r em volta de (0, 0)."""
-    n = int(r + 1)
-    return {(x, z) for x in range(-n, n + 1) for z in range(-n, n + 1) if math.hypot(x, z) <= r}
-
-
-def _casca(r):
-    """Só a beira do círculo."""
-    d = _roda(r)
-    return {(x, z) for x, z in d if any((x + a, z + b) not in d for a, b in PASSO.values())}
-
-
 def farol(c):
     """O marco da praia: farol listrado de vermelho e branco, com escada por dentro até a varanda da luz, e a casa do faroleiro."""
     e, C = E, CHAO
@@ -597,24 +585,24 @@ def farol(c):
                     if acaso(x, 1, z, 32) < .3:
                         p.por(x, C + h + 1, z, "andesite_slab[type=bottom]")
     # ---- torre
-    for x, z in _roda(3.6):
+    for x, z in disco(3.6):
         p.encher((cx + x, 0, cz + z), (cx + x, C + 1, cz + z), pedra)
     G = C + 27                                                                  # o piso da varanda da luz
     for y in range(C + 2, G):
         r = 3.3 if y < C + 11 else 2.6
         cor = "red_concrete" if (y - C - 2) // 4 % 2 == 0 else "white_concrete"
-        for x, z in _roda(r):
+        for x, z in disco(r):
             p.por(cx + x, y, cz + z, "air")
-        for x, z in _casca(r):
+        for x, z in aro(r):
             p.por(cx + x, y, cz + z, cor)
         if y == C + 11:                                                         # o degrau onde a torre afina
-            for x, z in _casca(3.3) - _casca(2.6):
+            for x, z in aro(3.3) - aro(2.6):
                 p.por(cx + x, y, cz + z, "smooth_quartz_slab[type=bottom]")
     F = C + 1
-    for x, z in _roda(2.4):
+    for x, z in disco(2.4):
         p.por(cx + x, F, cz + z, e.piso)
     # escada de mão encostada na parede do fundo, com um patamar no meio
-    for x, z in _roda(1.9):
+    for x, z in disco(1.9):
         p.por(cx + x, C + 14, cz + z, "spruce_planks")
     fundo = {y: 2 if y < C + 11 else 1 for y in range(F + 1, G + 1)}
     for y, d in fundo.items():
@@ -632,12 +620,12 @@ def farol(c):
     for y in (C + 9, C + 18):
         luz(p, cx - 1, y, cz - (2 if y < C + 11 else 1))
     # ---- varanda, luz e cúpula
-    for x, z in _casca(3.3):
+    for x, z in aro(3.3):
         lado = ("south" if z < 0 else "north") if abs(z) >= abs(x) else ("east" if x < 0 else "west")
         p.por(cx + x, G - 1, cz + z, "smooth_quartz_stairs[facing=%s,half=top]" % lado)
-    for x, z in _roda(4.3):
+    for x, z in disco(4.3):
         p.por(cx + x, G, cz + z, "smooth_quartz")
-    for x, z in _casca(4.3):
+    for x, z in aro(4.3):
         p.por(cx + x, G + 1, cz + z, e.cerca)
     p.por(cx, G, cz + 1, "ladder[facing=north]").por(cx, G + 1, cz + 1, "spruce_trapdoor[facing=south,half=bottom,open=true]")
     for x in (-2, 2):
@@ -1010,7 +998,7 @@ def pracinha(c):
             q = math.hypot(x - 8, z - 8)
             if 7 <= x <= 9 and z < 5 or q < 7.3:
                 p.por(x, C, z, _calcadao(x - 8, z - 8, q))
-    piso, beira = _roda(3.6), _casca(3.6)
+    piso, beira = disco(3.6), aro(3.6)
     for x, z in piso:
         p.encher((8 + x, 0, 8 + z), (8 + x, C + 1, 8 + z), e.base).por(8 + x, C + 1, 8 + z, e.ladrilho)
     for x, z in beira:
@@ -1018,18 +1006,7 @@ def pracinha(c):
         if {abs(x), abs(z)} == {1, 3}:
             p.encher((8 + x, C + 2, 8 + z), (8 + x, C + 4, 8 + z), "jungle_fence")
     p.por(8, C + 2, 5, "air").por(8, C + 1, 4, DEGRAU)
-    t, y = Telhado(e, PALHA, PALHA), C + 5
-    aneis = ((5.2, "b"), (4.3, "t"), (3.2, "e"), (2.3, "e"), (1.2, "e"))
-    for i, (r, tipo) in enumerate(aneis):
-        dentro = _roda(aneis[i + 1][0]) if i + 1 < len(aneis) else {(0, 0)}
-        for x, z in _roda(r) - dentro:
-            lado = ("north" if z > 0 else "south") if abs(z) >= abs(x) else ("west" if x > 0 else "east")
-            t._quer(8 + x, 8 + z, y, tipo, lado)
-            if i > 1:
-                p.por(8 + x, y - 1, 8 + z, PALHA.cheio())                       # sem isto dá para ver o céu entre um anel e outro
-        y += tipo in "te"
-    t.por(p)
-    p.por(8, y - 1, 8, PALHA.cheio()).por(8, y, 8, PALHA.cheio()).por(8, y + 1, 8, PALHA.laje("bottom"))
+    chapeu(p, e, 8, 8, C + 5, ((5.2, "b"), (4.3, "t"), (3.2, "e"), (2.3, "e"), (1.2, "e")), PALHA)
     p.por(8, C + 5, 8, TRONCO).por(8, C + 4, 8, e.luz + "[hanging=true]")
     for x in (7, 9):
         assento(p, x, C + 2, 10, "north", e.madeira)
