@@ -319,28 +319,29 @@ public final class GerenciadorRinhas {
 			// com as asas ele ocupa o dobro da caixa: só mais para o lado que isto não tapa o outro
 			final double[][] semTapar = Arrays.stream(esquerda).filter(l -> l[1] > corpo.width() + 0.06 * (longe - l[0])).toArray(double[][]::new);
 			final List<Vec3> deOnde = List.of(pes, passo(jogador, pes, new Vec3(tras.z, 0, -tras.x), 1.5, destino));
-			Lugares achado = primeiro(jogador, destino, corpo, semTapar, deOnde.subList(0, 1));
-			if (achado == null)
-				achado = primeiro(jogador, destino, corpo, semTapar, deOnde);
-			if (achado == null)
-				achado = primeiro(jogador, destino, corpo, esquerda, deOnde);
-			if (achado != null)
-				return achado;
+			for (double degrau : DEGRAUS) {
+				for (Vec3 de : deOnde)
+					for (double[] l : semTapar)
+						if (cabe(jogador, de, destino, l, degrau, corpo) instanceof Lugares achado)
+							return achado;
+				for (double[] l : esquerda)
+					for (Vec3 de : deOnde)
+						if (cabe(jogador, de, destino, l, degrau, corpo) instanceof Lugares achado)
+							return achado;
+			}
 		}
-		return primeiro(jogador, destino, corpo, new double[][] { { ATRAS, -lado }, { Math.min(2 * ATRAS, 0.6 * daqui), -lado }, { daqui / 2, 0 } }, List.of(aqui));
+		for (double degrau : DEGRAUS)
+			for (double[] l : new double[][] { { ATRAS, -lado }, { Math.min(2 * ATRAS, 0.6 * daqui), -lado }, { daqui / 2, 0 } })
+				if (cabe(jogador, aqui, destino, l, degrau, corpo) instanceof Lugares achado)
+					return achado;
+		return null;
 	}
 
-	/** O primeiro destes lugares (quanto mais perto de quem lança, quanto para a esquerda) em que o galeto cabe e se vê. */
-	private static @Nullable Lugares primeiro(ServerPlayer jogador, Vec3 destino, EntityDimensions corpo, double[][] lugares, List<Vec3> deOnde) {
-		for (double degrau : DEGRAUS)
-			for (double[] l : lugares)
-				for (Vec3 pes : deOnde) {
-					final Vec3 olho = pes.add(0, jogador.getEyeHeight(), 0);
-					final Vec3 v = chaoFirme((ServerLevel) jogador.level(), pouso(olho, destino, l[0], l[1]), degrau, corpo);
-					if (v != null && seVe(jogador, olho, v) && seVe(jogador, destino.add(0, 0.9, 0), v))
-						return new Lugares(v, pes);
-				}
-		return null;
+	/** Este lugar (quanto mais perto de quem lança, quanto para a esquerda), se o galeto cabe ali e se vê. */
+	private static @Nullable Lugares cabe(ServerPlayer jogador, Vec3 pes, Vec3 destino, double[] lugar, double degrau, EntityDimensions corpo) {
+		final Vec3 olho = pes.add(0, jogador.getEyeHeight(), 0);
+		final Vec3 v = chaoFirme((ServerLevel) jogador.level(), pouso(olho, destino, lugar[0], lugar[1]), degrau, corpo);
+		return v != null && seVe(jogador, olho, v) && seVe(jogador, destino.add(0, 0.9, 0), v) ? new Lugares(v, pes) : null;
 	}
 
 	/** O maior passo do jogador daqui para lá (até tantos blocos), em chão firme e de onde ainda se vê o outro. Aqui mesmo, se não há. */
