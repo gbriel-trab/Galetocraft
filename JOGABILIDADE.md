@@ -245,7 +245,7 @@ As três teclas podem ser trocadas em Opções › Controles.
 | Trouxa vermelha | Onde você caiu | Até você voltar lá |
 | Casinhas, barraca e caixote | Vila, comerciante e mascate | Vêm com as vilas |
 
-De longe, o Mestre, a vila, as suas marcas e o que você está seguindo ficam na beira, mostrando o lado. Numa cidade cheia, as bancas que ficariam uma em cima da outra só aparecem com o mapa mais perto.
+O que está longe espera na beira do mapa, mostrando o lado: o que você está seguindo, os Mestres, a vila mais perto e as suas marcas mais perto, até seis ao todo. Numa cidade cheia, as bancas que ficariam uma em cima da outra só aparecem com o mapa mais perto.
 
 **O mapa grande** guarda todo o chão por onde você passou, em cada mundo e em cada dimensão. Arraste para andar e use a roda para chegar perto ou longe. Com o mouse em cima, tudo diz o nome e a distância; o nível do galeto aparece quando ele está perto o bastante para a mira também mostrar. Clicar abre um cartão:
 

@@ -3,10 +3,11 @@ package br.galetocraft.client.mapa;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.Function;
 import java.util.function.ToIntFunction;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
-import br.galetocraft.GaletocraftMod;
 import br.galetocraft.client.mapa.Figuras.Marca;
 import br.galetocraft.client.mapa.Radar.Grupo;
 import br.galetocraft.client.mapa.Radar.Visto;
@@ -31,8 +32,10 @@ public final class Icones {
 	private static final float CRESCE = 0.9f;
 	/** O anel em volta de um lugar, em pontos: os desenhos têm uns 15. */
 	private static final int ANEL = 18;
-	/** Uma banca a menos disto da vila ou de outra banca, em pontos, só aparece com o mapa mais perto: senão a cidade vira um borrão. */
-	private static final int APERTO = 11;
+	/** A menos disto um do outro, em pontos, dois desenhos se tapam. */
+	private static final int APERTO = 16;
+	/** Quantos lugares, no máximo, esperam na beira de um mapa. */
+	private static final int NA_BEIRA = 6;
 
 	/** Os cantos do medalhão, na ordem em que a setinha os prefere. O número de quantos são começa do terceiro. */
 	private static final int[][] CANTOS = { { 1, -1 }, { -1, -1 }, { 1, 1 }, { -1, 1 } };
@@ -42,14 +45,16 @@ public final class Icones {
 
 	private Icones() {}
 
-	/** Desenha os lugares que o filtro deixa ver. O último da lista fica por cima, e o que a pessoa segue, por cima de todos e com um anel. */
+	/**
+	 * Desenha estes lugares; o que a pessoa segue fica por cima de todos e com um anel. A banca que taparia a vila ou outra banca só
+	 * aparece com o mapa mais perto: senão a cidade vira um borrão.
+	 */
 	public static List<Alvo> lugares(GuiGraphics g, List<Marco> marcos, Vista vista, int escala, ToIntFunction<Ponto> opacidade) {
 		final List<Alvo> onde = new ArrayList<>();
 		for (Marco m : marcos.stream().sorted(Comparator.comparingInt(a -> Rumo.ehEste(a) ? 2 : a.banca() ? 1 : 0)).toList()) {
 			final Ponto p = vista.ponto(m.meio());
 			final int forca = opacidade.applyAsInt(p);
-			if (forca <= 0 || m.banca() && !Rumo.ehEste(m) && onde.stream().anyMatch(a -> (a.marco().banca() || a.marco().tipo().equals("vila"))
-					&& Math.hypot(a.onde().x() - p.x(), a.onde().y() - p.y()) < APERTO * escala))
+			if (forca <= 0 || m.banca() && !Rumo.ehEste(m) && onde.stream().anyMatch(a -> (a.marco().banca() || a.marco().vila()) && tapa(a.onde(), p, escala)))
 				continue;
 			if (Rumo.ehEste(m)) {
 				final Figuras anel = new Figuras(g, ANEL * escala);
@@ -60,6 +65,32 @@ public final class Icones {
 			onde.add(new Alvo(p, null, m));
 		}
 		return onde;
+	}
+
+	/**
+	 * Os lugares que não cabem no mapa e que a pessoa quer achar, cada um no ponto da beira que fica para o lado dele: o que ela
+	 * segue, os Mestres, a vila mais perto e as marcas mais perto.
+	 *
+	 * @param ocupados o que já está na beira
+	 * @param beira    para onde vai o que está neste ponto, ou null se ele cabe no mapa
+	 */
+	public static List<Alvo> naBeira(Vista vista, int escala, List<Ponto> ocupados, Function<Ponto, @Nullable Ponto> beira) {
+		final List<Alvo> onde = new ArrayList<>();
+		for (Marco m : Mapa.marcos().stream().filter(m -> m.vez() < Marco.NAO_ESPERA)
+				.sorted(Comparator.comparingInt(Marco::vez).thenComparingDouble(m -> vista.ponto(m.meio()).longe())).toList()) {
+			final Ponto na = beira.apply(vista.ponto(m.meio()));
+			if (na == null || onde.size() == NA_BEIRA)
+				continue;
+			if (m.vez() > 0 && (m.vila() && onde.stream().anyMatch(a -> a.marco().vila())
+					|| Stream.concat(ocupados.stream(), onde.stream().map(Alvo::onde)).anyMatch(o -> tapa(o, na, escala))))
+				continue;
+			onde.add(new Alvo(na, null, m));
+		}
+		return onde;
+	}
+
+	static boolean tapa(Ponto a, Ponto b, int escala) {
+		return Math.hypot(a.x() - b.x(), a.y() - b.y()) < APERTO * escala;
 	}
 
 	/**
@@ -89,14 +120,13 @@ public final class Icones {
 		return onde;
 	}
 
-	/** O primeiro canto do medalhão, a partir deste, que cabe no mapa e que nenhum outro galeto cobre; se todos cobrem, o que cabe. */
+	/** O primeiro canto do medalhão, a partir deste, que cabe no mapa e que nenhum outro galeto cobre; null se não há: um sinal pela metade só suja. */
 	private static @Nullable Ponto canto(Alvo a, List<Alvo> todos, int diametro, int escala, int de, @Nullable Ponto ocupado, ToIntFunction<Ponto> opacidade) {
 		final int raio = diametro / 2 * escala;
-		final List<Ponto> cabem = IntStream.range(de, de + CANTOS.length).mapToObj(i -> CANTOS[i % CANTOS.length])
+		return IntStream.range(de, de + CANTOS.length).mapToObj(i -> CANTOS[i % CANTOS.length])
 				.map(c -> new Ponto(a.onde().x() + c[0] * raio, a.onde().y() + c[1] * (raio - escala)))
-				.filter(c -> !c.equals(ocupado) && opacidade.applyAsInt(c) == 255).toList();
-		return cabem.stream().filter(c -> todos.stream().allMatch(b -> b == a || Math.hypot(b.onde().x() - c.x(), b.onde().y() - c.y()) > raio * 1.8)).findFirst()
-				.orElse(cabem.isEmpty() ? null : cabem.getFirst());
+				.filter(c -> !c.equals(ocupado) && opacidade.applyAsInt(c) == 255 && todos.stream().allMatch(b -> b == a || Math.hypot(b.onde().x() - c.x(), b.onde().y() - c.y()) > raio * 1.8))
+				.findFirst().orElse(null);
 	}
 
 	/** Um galeto com os anéis dele: o do Apito pulsa. */

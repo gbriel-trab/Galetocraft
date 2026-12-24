@@ -3,6 +3,7 @@ package br.galetocraft.client.tela;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.ToIntFunction;
 
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.client.mapa.Chao;
@@ -49,8 +50,8 @@ public class TelaMapa extends TelaBase {
 	private static final int MEDALHAO = 18, FIGURA = 28, COLUNA = 22, FAIXA = 24, CARTAO = 140;
 	/** O papel do mapa, dentro da tábua. */
 	private static final int X0 = 11, Y0 = 21;
-	/** Do meio de um desenho da beira até o fim do papel. */
-	private static final int BEIRA = 20;
+	/** Do meio de um desenho da beira até o fim do papel; o lado da rosa dos ventos e o maior comprimento da régua. */
+	private static final int BEIRA = 20, ROSA = 33, REGUA = 70;
 	/** Quantas folhas de 256 blocos cabem na tela, no máximo: mais longe que isto pesaria na memória. */
 	private static final int FOLHAS = 200;
 	/** Na primeira vez, a altura do mapa mostra uns tantos blocos: o círculo dos galetos cabe inteiro. */
@@ -204,45 +205,59 @@ public class TelaMapa extends TelaBase {
 		final int escala = escala();
 		final Vista vista = vista();
 		g.enableScissor(X0, Y0, x1(), y1());
-		g.pose().pushMatrix();
-		g.pose().translate(cx(), cy());
-		g.pose().scale(1f / escala);
+		noMeio(g, escala);
 		final float e = (X0 - cx()) * escala, c = (Y0 - cy()) * escala, d = (x1() - cx()) * escala, b = (y1() - cy()) * escala;
 		Chao.desenhar(g, new float[] { e, c, e, b, d, b, d, c }, vista, escala, Mapa.luz());
+		g.pose().popMatrix();
+		// estão impressos no papel: o que aparece no mapa passa por cima
+		sprite(g, "rosa", X0 + 9, Y0 + 9, ROSA, ROSA);
+		regua(g);
+		noMeio(g, escala);
 		final Ponto aqui = vista.ponto(eu.getPosition(parte));
 		if (Mapa.galetosPodem() && Filtro.GALETOS.ligado())
 			ateOnde(g, aqui, (int) (DadosMapa.get().alcance() * zoom.vezes()), escala);
-		final List<Alvo> todos = Icones.lugares(g, Mapa.marcos(), vista, escala, p -> 255);
-		todos.addAll(Icones.galetos(g, Radar.juntar(Mapa.radar().vistos(), zoom.vezes(), MEDALHAO * escala), vista, MEDALHAO, escala, parte, p -> 255));
-		todos.addAll(naBeira(g, vista, escala));
+		final ToIntFunction<Ponto> dentro = p -> Math.abs(p.x()) < d + MEDALHAO / 2 * escala && Math.abs(p.y()) < b + MEDALHAO / 2 * escala ? 255 : 0;
+		final List<Alvo> beira = Icones.naBeira(vista, escala, List.of(), p -> beira(p, escala));
+		final List<Alvo> todos = Icones.lugares(g, Mapa.marcos().stream().filter(m -> beira.stream().noneMatch(a -> a.marco() == m)).toList(), vista, escala, dentro);
+		todos.addAll(Icones.galetos(g, Radar.juntar(Mapa.radar().vistos(), zoom.vezes(), MEDALHAO * escala), vista, MEDALHAO, escala, parte, dentro));
+		final Figuras setas = new Figuras(g, MEDALHAO * escala);
+		for (Alvo a : beira) {
+			// o lado é visto de meio caminho: assim a ponta não treme quando o lugar está quase embaixo do desenho
+			final Ponto na = a.onde(), p = vista.ponto(a.marco().meio()), lado = new Ponto(p.x() - na.x() / 2, p.y() - na.y() / 2), ponta = lado.a(12 * escala);
+			Icones.desenho(g, a.marco().desenho(), na.x(), na.y(), escala, 255);
+			setas.marca(Marca.PONTA, na.x() + ponta.x(), na.y() + ponta.y(), 1, lado.rumo(), -1);
+		}
+		todos.addAll(beira);
 		alvos = todos;
-		final Figuras seta = new Figuras(g, MEDALHAO * escala);
-		seta.marca(Marca.EU, aqui.x(), aqui.y(), 1, (float) Math.toRadians(eu.getViewYRot(parte) + 180), -1);
-		seta.desenhar(g);
+		setas.marca(Marca.EU, aqui.x(), aqui.y(), 1, (float) Math.toRadians(eu.getViewYRot(parte) + 180), -1);
+		setas.desenhar(g);
 		g.pose().popMatrix();
 		g.disableScissor();
 		sprite(g, "quadro", X0 - 2, Y0 - 2, x1() - X0 + 4, y1() - Y0 + 4);
-		sprite(g, "rosa", X0 + 9, Y0 + 9, 33, 33);
-		regua(g);
 	}
 
-	/** O Mestre, a vila e o que a pessoa segue, quando estão fora do papel: na beira, com a ponta para o lado deles. */
-	private List<Alvo> naBeira(GuiGraphics g, Vista vista, int escala) {
+	/** Daqui até o popMatrix, o zero é o meio do papel e 1 é um pixel da tela. */
+	private void noMeio(GuiGraphics g, int escala) {
+		g.pose().pushMatrix();
+		g.pose().translate(cx(), cy());
+		g.pose().scale(1f / escala);
+	}
+
+	/**
+	 * Para onde vai, na beira do papel, o que está neste ponto; null se ele já cabe. Os cantos da esquerda têm dono: o desenho passa ao
+	 * lado da rosa dos ventos e da régua.
+	 */
+	private @Nullable Ponto beira(Ponto p, int escala) {
 		final double l = ((x1() - X0) / 2.0 - BEIRA) * escala, a = ((y1() - Y0) / 2.0 - BEIRA) * escala;
-		final List<Alvo> naBeira = new ArrayList<>();
-		final Figuras pontas = new Figuras(g, MEDALHAO * escala);
-		for (Marco m : Mapa.marcos()) {
-			final Ponto p = vista.ponto(m.meio());
-			final double k = Math.min(l / Math.max(1, Math.abs(p.x())), a / Math.max(1, Math.abs(p.y())));
-			if (k >= 1 || !m.importante() && !Rumo.ehEste(m))
-				continue;
-			final Ponto na = new Ponto((int) (p.x() * k), (int) (p.y() * k)), ponta = na.a(na.longe() + 12 * escala);
-			pontas.marca(Marca.PONTA, ponta.x(), ponta.y(), 1, p.rumo(), -1);
-			Icones.desenho(g, m.desenho(), na.x(), na.y(), escala, 255);
-			naBeira.add(new Alvo(na, null, m));
-		}
-		pontas.desenhar(g);
-		return naBeira;
+		final double k = Math.min(l / Math.max(1, Math.abs(p.x())), a / Math.max(1, Math.abs(p.y())));
+		if (k >= 1)
+			return null;
+		final boolean emCima = p.y() < 0;
+		final int x = (int) (p.x() * k), y = (int) (p.y() * k);
+		final int cantoX = (X0 + 21 + (emCima ? ROSA : REGUA) - cx()) * escala, cantoY = (emCima ? Y0 + 21 + ROSA - cy() : y1() - 32 - cy()) * escala;
+		if (x >= cantoX || (emCima ? y >= cantoY : y <= cantoY))
+			return new Ponto(x, y);
+		return Math.abs(p.x()) * k > l - 1 ? new Ponto(x, cantoY) : new Ponto(cantoX, y);
 	}
 
 	/** O círculo pontilhado em volta do jogador: é até ali que os galetos aparecem. */
@@ -260,7 +275,7 @@ public class TelaMapa extends TelaBase {
 	/** Quanto mede um pedaço do mapa, como nos mapas de papel. */
 	private void regua(GuiGraphics g) {
 		int blocos = 8;
-		while (blocos * 2 * zoom.vezes() / escala() <= 70)
+		while (blocos * 2 * zoom.vezes() / escala() <= REGUA)
 			blocos *= 2;
 		final int l = (int) Math.round(blocos * zoom.vezes() / escala()), x = X0 + 12, y = y1() - 12;
 		final Component texto = Textos.t("mapa.blocos", blocos);
