@@ -20,12 +20,12 @@ import br.galetocraft.jogador.PenaDoJogador;
 import br.galetocraft.jogador.Recados;
 import br.galetocraft.mestre.Plumas;
 import br.galetocraft.registro.ModItens;
-import br.galetocraft.rinha.AcessoRinha;
 import br.galetocraft.rinha.EventosRinha;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.spawn.AcessoVisitas;
 import br.galetocraft.spawn.Encontros;
 import br.galetocraft.teste.Rede;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -43,6 +43,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Sair do servidor dedicado e entrar de novo (GALETO_DEDICADO=Reentrada) com um galeto no braço, montado, no meio da Rinha, na cena do
  * fim, com uma Lenda à espera da última Pena e sentado na arquibancada: nada se perde, nada dobra e nada fica para trás. Quem ficou no servidor continua a vida.
+ * E o servidor que para no meio da Rinha.
  */
 public final class ReentradaCena implements CenaNoJogo {
 	private static final String ZE = "Ze";
@@ -77,6 +78,7 @@ public final class ReentradaCena implements CenaNoJogo {
 		naCenaDoFim();
 		comALendaTonta();
 		naArquibancada();
+		oServidorPara(ids);
 		palco.fazerNoServidor(p -> Compadre.sair(p, ZE));
 		palco.comando("setblock -6 -60 9 air");
 		palco.esperar(5);
@@ -202,15 +204,7 @@ public final class ReentradaCena implements CenaNoJogo {
 		sairComALenda("com a Lenda tonta", 1);
 
 		lutarComALenda();
-		for (int i = 0; i < 10 && LutaDeTeste.suaVez(palco) && !palco.noServidor(AcessoRinha::decidida); i++) {
-			palco.fazerNoServidor(p -> {
-				GerenciadorRinhas.testeEnfraquecerAdversario(p);
-				AcessoRinha.socorrerUltimo(p);
-			});
-			LutaDeTeste.jogar(palco, true);
-			palco.esperarAte(10, () -> palco.noServidor(AcessoRinha::decidida));
-		}
-		palco.conferir(palco.noServidor(p -> AcessoRinha.decidida(p) && !GerenciadorRinhas.emCena(p)), "a Lenda caiu, e as mensagens da vitória ainda estão na tela");
+		palco.conferir(LutaDeTeste.ateDecidir(palco) && !palco.noServidor(GerenciadorRinhas::emCena), "a Lenda caiu, e as mensagens da vitória ainda estão na tela");
 		sairComALenda("com a Rinha da Lenda já vencida", 2);
 		palco.fazerNoServidor(AcessoVisitas::lendaLivre);
 	}
@@ -278,5 +272,22 @@ public final class ReentradaCena implements CenaNoJogo {
 		palco.fazerNoServidor(p -> GerenciadorRinhas.testeAcabar(Compadre.achar(p, ZE), EventosRinha.Fim.FUGA));
 		palco.esperar(10);
 		palco.conferirIgual(0L, palco.noServidor(p -> sobras(p.level())), "e nada da arena dele fica para trás");
+	}
+
+	/** O servidor dedicado que para salva todos e quase nunca avisa a saída de cada um: o que se guarda ao sair se guarda ali também. */
+	private void oServidorPara(List<UUID> ids) {
+		palco.semNinguem();
+		palco.fazerNoServidor(p -> {
+			Compadre.achar(p, ZE).teleportTo(4.5, -60, 3.5);
+			p.teleportTo(0.5, -60, 0.5);
+			ColoEMontaria.pedir(p, ids.get(0));
+		});
+		palco.conferir(LutaDeTeste.contraIndomado(palco, "axococo:12"), "mais uma Rinha, com um galeto no braço");
+		LutaDeTeste.suaVez(palco);
+		palco.conferir(palco.noServidor(p -> Colo.de(p) == null), "durante ela o do braço se esconde");
+		palco.conferirIgual("taturico", palco.noServidor(p -> {
+			ServerLifecycleEvents.SERVER_STOPPING.invoker().onServerStopping(p.level().getServer());
+			return Colo.de(p) == null ? "ninguém" : Colo.de(p).especie();
+		}), "o servidor vai parar no meio dela: quem estava no braço volta para ele antes de o jogador ser salvo");
 	}
 }
