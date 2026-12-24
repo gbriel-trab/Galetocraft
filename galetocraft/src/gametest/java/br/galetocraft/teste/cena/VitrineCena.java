@@ -6,6 +6,7 @@ import br.galetocraft.vila.PovoEntity;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.IntStream;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.Vec3;
 
@@ -189,21 +190,22 @@ public final class VitrineCena implements CenaNoJogo {
 		}
 		final Vitrines.Cenario rua = new Vitrines.Cenario("1800", VitrineCena::rua);
 		Vitrines.montar(palco, rua);
-		final List<List<Oficio>> fotos = List.of(List.of(Oficio.BODEGA, Oficio.QUITUTES, Oficio.BOTEQUIM), List.of(Oficio.RACAO, Oficio.RAIZES, Oficio.BENZEDEIRA),
-				List.of(Oficio.FERRARIA, Oficio.OLARIA, Oficio.GARIMPO), List.of(Oficio.ARMARINHO, Oficio.BARBEARIA, Oficio.CORDEL), List.of(Oficio.MASCATE, Oficio.REGATAO), List.of(Oficio.MORADOR));
+		record Quem(Oficio oficio, int corpo) {}
+		final List<List<Quem>> fotos = new ArrayList<>();
+		for (List<Oficio> f : List.of(List.of(Oficio.BODEGA, Oficio.QUITUTES, Oficio.BOTEQUIM), List.of(Oficio.RACAO, Oficio.RAIZES, Oficio.BENZEDEIRA),
+				List.of(Oficio.FERRARIA, Oficio.OLARIA, Oficio.GARIMPO), List.of(Oficio.ARMARINHO, Oficio.BARBEARIA, Oficio.CORDEL), List.of(Oficio.MASCATE, Oficio.REGATAO)))
+			fotos.add(f.stream().flatMap(o -> IntStream.range(0, o.corpos).mapToObj(c -> new Quem(o, c))).toList());
+		for (int c = 0; c < Oficio.MORADOR.corpos; c += 6) // quem mora é muita gente: seis por foto
+			fotos.add(IntStream.range(c, c + 6).mapToObj(i -> new Quem(Oficio.MORADOR, i)).toList());
 		for (int f = 0; f < fotos.size(); f++) {
 			palco.semNinguem();
 			final List<PovoEntity> gente = new ArrayList<>();
-			final List<Oficio> quem = fotos.get(f);
+			final List<Quem> quem = fotos.get(f);
 			palco.fazerNoServidor(j -> {
-				final int total = quem.stream().mapToInt(o -> o.corpos).sum();
-				int i = 0;
-				for (Oficio o : quem)
-					for (int c = 0; c < o.corpos; c++, i++) {
-						final double x = (total - 1) * 0.65 - i * 1.3;
-						final PovoEntity p = Vitrines.gente((ServerLevel) j.level(), o, c, new Vec3(x, Vitrines.CHAO, 6 + (i % 2) * 0.55), 180 + (float) x * 4);
-						gente.add(p);
-					}
+				for (int i = 0; i < quem.size(); i++) {
+					final double x = (quem.size() - 1) * 0.65 - i * 1.3;
+					gente.add(Vitrines.gente((ServerLevel) j.level(), quem.get(i).oficio, quem.get(i).corpo, new Vec3(x, Vitrines.CHAO, 6 + (i % 2) * 0.55), 180 + (float) x * 4));
+				}
 			});
 			palco.conferir(!gente.isEmpty(), "a foto " + f + " tem gente");
 			Vitrines.olhar(palco, new Vec3(0, Vitrines.CHAO + 1.25, 6), 1.2 + gente.size() * 1.05, 0, 0.25);

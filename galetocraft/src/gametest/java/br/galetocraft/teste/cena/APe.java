@@ -17,7 +17,9 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 
 /** Por onde a gente das vilas anda, numa conta à parte da do Minecraft: serve para dizer onde um caminho acaba e por quê. */
@@ -75,12 +77,15 @@ final class APe {
 
 	private boolean podeSubir(BlockPos chao, Direction d) {
 		final BlockState b = m.getBlockState(chao);
-		return !jeito.soChao || b.getCollisionShape(m, chao).max(Direction.Axis.Y) <= 0.6 || b.is(BlockTags.STAIRS) || b.is(CHAO) && m.getBlockState(chao.relative(d)).is(CHAO);
+		final boolean meio = b.getCollisionShape(m, chao).max(Direction.Axis.Y) <= 0.6;
+		return !jeito.soChao || b.is(BlockTags.STAIRS) || meio && b.is(BlockTags.SLABS) || b.is(CHAO) && (meio || m.getBlockState(chao.relative(d)).is(CHAO));
 	}
 
+	/** Porta, porteira e folha de janela abertas deixam passar: a folha fica encostada na parede. */
 	private boolean livre(BlockPos p) {
 		final BlockState b = m.getBlockState(p);
-		return b.getFluidState().isEmpty() && (b.getBlock() instanceof DoorBlock || b.getBlock() instanceof FenceGateBlock ? b.getValue(DoorBlock.OPEN) : b.getCollisionShape(m, p).max(Direction.Axis.Y) < 0.2);
+		return b.getFluidState().isEmpty() && (b.getBlock() instanceof DoorBlock || b.getBlock() instanceof FenceGateBlock || b.getBlock() instanceof TrapDoorBlock ? b.getValue(BlockStateProperties.OPEN)
+				: b.getCollisionShape(m, p).max(Direction.Axis.Y) < 0.2);
 	}
 
 	private boolean cabe(BlockPos p) {

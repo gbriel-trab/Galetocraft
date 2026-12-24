@@ -146,6 +146,7 @@ class Caixa:
         if 0 <= x < w and 0 <= y < h:
             self.b.px[fx + x, fy + y] = (*rgb(cor), 255) if cor is not None else (0, 0, 0, 0)
             self.b.luz[fx + x, fy + y] = (*rgb(cor), 255) if brilha and cor is not None else (0, 0, 0, 0)
+        return self
 
     def cor(self, lado, x, y):
         fx, fy, w, h = self.face(lado)

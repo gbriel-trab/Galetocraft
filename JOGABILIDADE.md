@@ -438,6 +438,7 @@ No lugar das vilas de aldeão, o mundo novo tem três tamanhos de lugar com gent
 - **Na neve:** o povo varre. A rua, a praça e a roda ficam limpas até na nevasca; o quintal, a cerca viva e as árvores ficam brancos.
 - **O largo:** toda praça tem no meio nove blocos livres, com um ladrilho de galo no centro, para uma Rinha. Quem está passeando vem ver.
 - **A gente:** cada banca tem um dono, e cada casa tem moradores. É sempre a mesma pessoa no mesmo lugar, com o mesmo nome. De dia elas passeiam, trabalham na roça, compram nas bancas e dão bom-dia. No fim da tarde sentam nos bancos. Com chuva ou de noite, entram em casa. As janelas acendem às 18h e apagam uma a uma.
+- **Os vizinhos:** são dezoito pessoas diferentes: o pescador, a lavadeira, o vaqueiro, o vovô da bengala, a professora, o carteiro, a menina dos ovos, o sanfoneiro, a rendeira... Num sítio ou numa vila ninguém é igual a ninguém. Cada um tem as suas prosas: a primeira conversa do dia é da vida dele, e as outras são do que todo mundo comenta.
 - **O largo nunca fica vazio de dia:** sempre há alguém nele, dois a dois, de prosa. Quem passa a menos de seis blocos às vezes ouve o que é (doze conversas, no balão).
 - **As bancas:** abrem e fecham na hora do ofício. Comida abre de madrugada e fecha às 20h; a maioria atende das 7h às 17h; o botequim começa às 18h. Fechada, a banca diz a que horas abre.
 - **O nome:** cada vila tem o seu, escrito na placa da entrada. Na primeira visita uma tábua desce no alto da tela, o achado fica nos Recados, e a vila passa a existir no mapa de quem a achou, com as bancas dela.
@@ -450,9 +451,10 @@ Onde mora cada coisa:
 - **Desenho das casas, praças e ruas:** `ferramentas/vilas/` (um arquivo por estilo em `estilos/`). `ferramentas/gerar_vilas.py` escreve tudo em `data/galetocraft/` e, no fim, confere cada arquivo com `ferramentas/conferir_vilas.py`: um arquivo de mundo errado impediria qualquer mundo de abrir. Para olhar sem abrir o jogo, `ferramentas/ver_vila.py`.
 - **Quanto se acha:** no alto de `ferramentas/vilas/obra.py` (`ESPALHA`).
 - **Horas, distâncias, quanta gente e quantos ficam no largo:** `vilas.json`. A hora das bancas com loja vem de `comercio.json`.
-- **Nomes e falas:** `idiomas/vilas.json`; nomes de gente em `gente.json`.
+- **Nomes e falas:** `idiomas/vilas.json`; nomes de gente em `gente.json`; as prosas de cada vizinho em `idiomas/comercio.json` (`comercio.fala.gente.morador.` e o número do corpo).
+- **Os corpos:** `ferramentas/gente_do_povo.py` desenha quem vende e seis vizinhos, e `ferramentas/gente_dos_vizinhos.py` os outros doze (`python3 gente_do_povo.py morador --ver PASTA` só mostra; sem `--ver`, grava). Vizinho novo entra no fim da lista, com o tratamento em `gente.json`, três prosas e o número em `Oficio`.
 - **Código:** `vila/`. `Povo` diz quem está na rua, `Rotina` (com `Vendedor` e `Morador`) o que cada um faz, `Vilas` em qual vila se está e quais o jogador já achou, `BuscaDeVilas` acha a mais perto sem criar terreno. Na hora de o mundo nascer, `Nivel` e `Calcamento` escrevem a rua no morro (a mesma conta de `ferramentas/vilas/estrada.py`, que desenha e confere), `Clareira` não deixa o mato do Minecraft nascer dentro da vila e `Varrida` cuida da neve.
-- **Cenas:** Vila (`GALETO_VILA=sitio,vila,cidade,custo,muitas` escolhe quais; `custo` compara o trabalho de gerar com o da vila do Minecraft, vinte vezes cada, e `muitas` põe vinte jogadores em vinte vilas), VilaNoMundo com `GALETO_MUNDO=inteiro`, o único mundo de teste que nasce com construções (`GALETO_VILA=ladeira,agua,mata,cidade` escolhe quais) e, com `GALETO_REABRE=1`, o mundo fechado e aberto de novo com a mesma gente. `GALETO_ESTILO=praia` faz tudo com as vilas daquele estilo.
+- **Cenas:** Vila (`GALETO_VILA=sitio,vila,cidade,custo,muitas` escolhe quais; `custo` compara o trabalho de gerar com o da vila do Minecraft, vinte vezes cada, e `muitas` põe vinte jogadores em vinte vilas), VilaNoMundo com `GALETO_MUNDO=inteiro`, o único mundo de teste que nasce com construções (`GALETO_VILA=ladeira,agua,mata,cidade` escolhe quais; `caminhos` visita muitas vilas e conta a quantas portas e bancas se chega a pé) e, com `GALETO_REABRE=1`, o mundo fechado e aberto de novo com a mesma gente. `GALETO_ESTILO=praia` faz tudo com as vilas daquele estilo.
 
 A carne de boi e a de carneiro só vinham do baú do açougueiro das vilas antigas: em terra nova elas não têm mais de onde vir. A bodega e as bancas vendem comida no lugar delas.
 
@@ -492,7 +494,7 @@ Onde mora cada coisa:
 - **Galetário:** faltam as abas Galeria e Linhagem.
 - **Galeto capturado:** já desce do braço, vira montaria e mora no poleiro (23/12), mas ainda não segue o jogador a pé em viagem.
 - **Servidores:** modo Simples/Completo e configuração de servidor.
-- **Mestres:** faltam as estruturas (Altar de Cinzas etc.) e a arte aprovada: cada um já tem aparência própria, mas provisória. A frequência se muda em `acampamento.json`.
+- **Mestres:** faltam as estruturas (Altar de Cinzas etc.) deles. O visual foi refeito um por um na 0.4.0, a pedido do dono, e espera a aprovação dele. A frequência se muda em `acampamento.json`.
 - **Fase 6:** reprodução e ninhos, Herança de Bico e Rinha entre jogadores.
 - **Espécies:** as 24 estão no jogo; ver acima o que ainda é provisório nas #019 a #024.
 - **Aprovadas que esperam os ninhos:** Puxou a quem? (o filhote herda um atributo que você escolhe) e Padrinho de pintinho (ele nasce sabendo um golpe do padrinho). Os cartões estão em `estudos/feedback_jogadores/ESTUDO.md`.

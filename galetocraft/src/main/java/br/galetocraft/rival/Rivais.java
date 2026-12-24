@@ -27,6 +27,7 @@ import br.galetocraft.mapa.Lugares;
 import br.galetocraft.mapa.Lugares.Lugar;
 import br.galetocraft.meta.Caderneta;
 import br.galetocraft.rinha.EventosRinha;
+import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.spawn.NiveisDoMato;
 import br.galetocraft.texto.Textos;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -425,7 +426,11 @@ public final class Rivais {
 	}
 
 	private static void avisar(ServerPlayer jogador, Component texto, ChatFormatting cor, boolean naBarra) {
-		jogador.displayClientMessage(texto.copy().withStyle(cor), naBarra);
+		final Component linha = texto.copy().withStyle(cor);
+		if (naBarra)
+			jogador.displayClientMessage(linha, true);
+		else
+			GerenciadorRinhas.dizer(jogador, linha);
 	}
 
 	private static List<String> apelidos() {

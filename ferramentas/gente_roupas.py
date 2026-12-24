@@ -6,7 +6,7 @@ gente_do_povo.py.
 import math
 import random
 
-from gente import FACES, LADOS, mistura, tom
+from gente import FACES, LADOS, mistura, rosto, tom
 
 CLARA, MORENA, PARDA, CANELA, NEGRA, RETINTA = "#D8A27C", "#BC8258", "#A8683F", "#8F5836", "#704529", "#5E3B25"
 PRETO, CAFE, CASTANHO, RUIVO, GRISALHO, BRANCO, PALHA = "#1C1517", "#33211A", "#5E3B22", "#8E431E", "#9A938A", "#E8E3D6", "#D9B364"
@@ -158,10 +158,11 @@ def tranca(b, c, cor, fita, lado=1, ate=14, z=2, cabelo=True):
 
 
 def bigode(b, cor, pontas=0, y=25):
+    """{@code pontas}: 1 reta, 2 virada para cima, -1 caída."""
     q = b.caixa("head", (-2, y, -5), (4, 1, 1), "bigode").pintar(cor, "cabelo")
     if pontas:
         for s in (-1, 1):
-            b.caixa("head", (2 if s > 0 else -3, y + (pontas > 1), -5), (1, 1, 1), f"bigode{s}").pintar(cor, "cabelo", k=0.08)
+            b.caixa("head", (2 if s > 0 else -3, y + (pontas > 1) - (pontas < 0), -5), (1, 1, 1), f"bigode{s}").pintar(cor, "cabelo", k=0.08)
     return q
 
 
@@ -520,3 +521,14 @@ def toalha(b, cor="#F4F0E4", listra="#4A8EC0", lado=1):
     cortar(q, "baixo", 0, 0, 2, 5), cortar(q, "direita", 0, 1, 5, 7), cortar(q, "esquerda", 0, 1, 5, 7)
     q.linha(-2, listra, ("frente", "tras")), q.linha(-4, listra, ("frente", "tras"))
     return q
+
+
+# ---------------------------------------------------------------- criança
+
+def crianca(b, pele, cab):
+    """Corpo de criança: cabeça grande, tronco e perna curtos. Devolve as caixas."""
+    c = b.corpo(tronco=(6, 8, 4), braco=(3, 8, 3), perna=(3, 7, 3))
+    for x in ("corpo", "bd", "be", "pd", "pe"):
+        c[x].pintar(pele, "pele")
+    rosto(c["cabeca"], pele, sobrancelha=cab, moca=True, bochecha="#D86A5A")
+    return c

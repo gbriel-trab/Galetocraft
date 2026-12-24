@@ -201,8 +201,10 @@ public final class AgoraCena implements CenaNoJogo {
 		});
 		palco.fazerNoCliente(mc -> mc.setScreen(new TelaGaletario(0)));
 		palco.esperar(3);
-		palco.contexto.getInput().pressKey(InputConstants.KEY_TAB);
-		palco.esperar(3);
+		for (int vez = 0; vez < 10 && !palco.noCliente(mc -> ((TelaGaletario) mc.screen).testeTeclado()).equals("agora"); vez++) { // antes dele vem a roda dos elementos, na página da esquerda
+			palco.contexto.getInput().pressKey(InputConstants.KEY_TAB);
+			palco.esperar(2);
+		}
 		palco.conferirIgual("agora", palco.noCliente(mc -> ((TelaGaletario) mc.screen).testeTeclado()), "o Tab chega no bilhete");
 		palco.foto("comeco_teclado");
 		palco.contexto.getInput().pressKey(InputConstants.KEY_RETURN);
