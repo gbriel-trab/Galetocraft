@@ -653,3 +653,144 @@ def geminadas(c):
     vara(p, [(x, z) for x in (0, 6, 12, 18) for z in range(13, 16)] + [(x, 16) for x in range(19) if x not in (1, 3, 5)])
     p.marcar("quintal", 15, C + 1, 14).marcar("ponto", 9, F + 1, 2)
     return p.fechar()
+
+
+# ------------------------------------------------------------------ o marco: a caixa-d'água do galo
+# O galo pintado no tambor, visto de fora: . a cor da casa; B o corpo e S a asa; V crista e barbela; L bico e pé; A e E o rabo; P o olho.
+GALO = """
+..V.V......
+..VVV...AA.
+..BPB..AEEA
+.LBBB.AEAA.
+..VBBBAA...
+...BBSBB...
+...BBBB....
+....L.L....""".split()
+SOL = """
+.L..L..L.
+...LLL...
+L.LLLLL.L
+..LVVVL..
+..LVVVL..
+L.LLLLL.L
+...LLL...
+.L..L..L.""".split()
+TINTA = {"B": "white_concrete", "S": "light_gray_concrete", "V": "red_concrete", "L": "orange_concrete", "A": "cyan_concrete", "E": "blue_concrete", "P": "black_concrete"}
+
+
+def oitavado(r, corte):
+    """Um quadrado de lado 2r + 1 sem os cantos. corte: quanto falta para o canto."""
+    return {(a, b) for a in range(-r, r + 1) for b in range(-r, r + 1) if abs(a) + abs(b) <= 2 * r - corte}
+
+
+def beira(lugares):
+    return {(a, b) for a, b in lugares if any((a + i, b + j) not in lugares for i, j in PASSO.values())}
+
+
+def para_dentro(a, b):
+    """Para que lado sobe a telha de uma roda, em (a, b) contado do meio."""
+    return ("north" if b > 0 else "south") if abs(b) >= abs(a) else ("west" if a > 0 else "east")
+
+
+def caracol(p, x, y, z, degraus, bloco="acacia_slab"):
+    """Escada em caracol de meio em meio bloco, em volta de um pau. y: a camada do primeiro degrau."""
+    volta = ((0, -1), (1, -1), (1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1))
+    for k in range(degraus):
+        a, b = volta[k % 8]
+        p.por(x + a, y + k // 2, z + b, "%s[type=%s]" % (bloco, "top" if k % 2 else "bottom"))
+
+
+def caixa_dagua(c):
+    """A caixa-d'água que se vê de longe: o galo pintado no tambor, o mirante debaixo dele e, no chão, o mercado em roda, na sombra da telha."""
+    e, C, F = E, CHAO, CHAO + 1
+    p = Peca(21, 37, 19)
+    f, cx, cz = cal(c), 10, 10
+    pes = [(a * i, b * j) for a, b in ((5, 2), (2, 5)) for i in (1, -1) for j in (1, -1)]
+    # o chão: pedra clara com um sol de barro
+    for a, b in disco(8.4):
+        d, g = math.hypot(a, b), math.degrees(math.atan2(b, a))
+        p.encher((cx + a, 0, cz + b), (cx + a, F, cz + b), PEDRA).encher((cx + a, F + 1, cz + b), (cx + a, F + 3, cz + b), "air")
+        p.por(cx + a, F, cz + b, "terracotta" if 1.5 < d < 4.6 and abs((g + 22.5) % 45 - 22.5) < 9 else CALCADA)
+    p.encher((7, F, 2), (13, F, 2), DEGRAU).encher((8, C, 0), (12, C, 1), e.pedra)
+    # a saia de telha, em roda, com oito esteios caiados
+    t = Telhado(e)
+    for a, b in disco(8.4) - disco(4.6):
+        i = sum(math.hypot(a, b) <= r for r in (7.5, 6.5, 5.5))
+        t._quer(cx + a, cz + b, F + 4 + i // 2, "bt"[i % 2], para_dentro(a, b))
+    t.por(p)
+    for a, b in ((7, 3), (3, 7)):
+        for i, j in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
+            p.encher((cx + a * i, F + 1, cz + b * j), (cx + a * i, F + 3, cz + b * j), f.cheio()).por(cx + a * i, F + 1, cz + b * j, c.faixa)
+    # os oito pés, o mirante e os arcos debaixo do tambor
+    miolo = oitavado(5, 3)
+    for a, b in miolo:
+        na_beira, no_pe = (a, b) in beira(miolo), (a, b) in pes
+        if max(abs(a), abs(b)) > 1:
+            p.por(cx + a, F + 8, cz + b, f.cheio() if na_beira else "acacia_planks")
+        p.por(cx + a, F + 13, cz + b, f.cheio())
+        if no_pe:
+            p.encher((cx + a, F + 1, cz + b), (cx + a, F + 12, cz + b), f.cheio()).por(cx + a, F + 1, cz + b, c.faixa).por(cx + a, F + 9, cz + b, c.faixa)
+        elif na_beira:
+            p.por(cx + a, F + 9, cz + b, "acacia_fence").por(cx + a, F + 12, cz + b, f.laje("top"))
+    caracol(p, cx, F + 1, cz, 16)
+    p.encher((cx, F + 1, cz), (cx, F + 12, cz), "stripped_acacia_log[axis=y]")
+    # o tambor de oito lados: o galo de frente e de costas, o sol nos outros dois
+    tambor = oitavado(6, 2)
+    for a, b in tambor - miolo:
+        p.por(cx + a, F + 13, cz + b, f.escada(para_dentro(a, b), "top"))
+    for a, b in beira(tambor):
+        p.encher((cx + a, F + 14, cz + b), (cx + a, F + 23, cz + b), f.cheio()).encher((cx + a, F + 15, cz + b), (cx + a, F + 22, cz + b), c.faixa)
+    for j in range(8):
+        for a in range(-5, 6):
+            z = 6 if abs(a) < 5 else 5
+            for x, z, q in ((cx + a, cz - z, GALO[j][5 - a]), (cx + a, cz + z, GALO[j][a + 5])):
+                if q != ".":
+                    p.por(x, F + 22 - j, z, TINTA[q])
+        for b in range(-4, 5):
+            for x in (cx - 6, cx + 6):
+                if SOL[j][b + 4] != ".":
+                    p.por(x, F + 22 - j, cz + b, TINTA[SOL[j][b + 4]])
+    # a coroa em degraus, a telha e o galo de ferro
+    for a, b in oitavado(7, 3) - tambor:
+        p.por(cx + a, F + 23, cz + b, f.escada(para_dentro(a, b), "top"))
+    for a, b in beira(tambor):
+        n = min(abs(a), abs(b))
+        h = (3, 3, 2, 2, 1, 1)[n]
+        p.encher((cx + a, F + 24, cz + b), (cx + a, F + 23 + h, cz + b), f.cheio())
+        if n == 0:
+            p.por(cx + a, F + 24, cz + b, c.faixa)
+        if n == 2:                                                              # a coroa acende de noite
+            luz(p, cx + a, F + 24, cz + b)
+    _, topo = chapeu(p, e, cx, cz, F + 24, ((5.4, "b"), (4.4, "t"), (3.4, "e"), (2.4, "e"), (1.5, "e")))
+    p.por(cx, topo + 2, cz, "galetocraft:galo_do_telhado[half=lower,facing=north,apoio=baixo]", dict(id="galetocraft:galo_do_telhado"))
+    p.por(cx, topo + 3, cz, "galetocraft:galo_do_telhado[half=upper,facing=north,apoio=baixo]")
+    # o mirante: bancos virados para fora e lampião no teto
+    for a, b, lado in ((0, -4, "north"), (0, 4, "south"), (4, 0, "east"), (-4, 0, "west")):
+        p.por(cx + a, F + 9, cz + b, "acacia_stairs[facing=%s]" % OPOSTO[lado])
+    for a, b in ((3, 3), (-3, 3), (3, -3), (-3, -3)):
+        p.por(cx + a, F + 12, cz + b, e.luz + "[hanging=true]")
+    # a feira de baixo, um assunto em cada canto: fruta, louça, chita e rapadura
+    for i, j, monte in ((1, -1, ("composter[level=8]", "melon", "composter[level=7]")), (-1, -1, ("decorated_pot", "barrel[facing=up]", "decorated_pot")),
+                        (1, 1, ("red_wool", "yellow_wool", "light_blue_wool")), (-1, 1, ("hay_block[axis=y]", "barrel[facing=up]", "honeycomb_block"))):
+        for (a, b), coisa in zip(((6, 4), (5, 5), (4, 6)), monte):
+            p.por(cx + a * i, F + 1, cz + b * j, coisa)
+        em_cima = {"melon": "pumpkin", "barrel[facing=up]": "flower_pot" if j < 0 else "honeycomb_block", "yellow_wool": "pink_wool"}[monte[1]]
+        p.por(cx + 5 * i, F + 2, cz + 5 * j, em_cima)
+        luz(p, cx + 4 * i, F + 5, cz + 4 * j)
+    for k, (a, b, lado) in enumerate(((-3, -8, "north"), (3, -8, "north"), (8, 3, "east"), (-8, 3, "west"), (8, -3, "east"))):
+        chita(p, cx + a, F + 3, cz + b, lado, *CHITAS[k])
+    # a torneira, e a fila de potes guardando o lugar de cada um
+    p.por(cx - 8, F + 1, cz - 3, "tripwire_hook[facing=west]").por(cx - 8, C + 1, cz - 3, "water_cauldron[level=3]")
+    for z in (8, 9, 10, 12):
+        p.por(1, C + 1, z, "decorated_pot")
+    # em volta
+    for x in (2, 18):
+        fico(p, x, C + 1, 2, 3)
+    lampiao(p, e, 6, C + 1, 1), lampiao(p, e, 14, C + 1, 1)
+    banco(p, 4, C + 1, 1, "north", "acacia"), banco(p, 16, C + 1, 1, "north", "acacia")
+    mandacaru(p, 19, C + 1, 16, 7, ("north",)), mandacaru(p, 2, C + 1, 17, 6, ("east",), 1)
+    for x, z, b in ((18, 17, "smooth_sandstone"), (19, 18, "sandstone_slab"), (18, 18, "sea_pickle[pickles=4,waterlogged=false]"), (1, 15, "tall_dry_grass"), (3, 18, "smooth_sandstone_slab"), (20, 14, "short_dry_grass"), (0, 18, "sea_pickle[pickles=3,waterlogged=false]"), (20, 4, "tall_dry_grass"), (0, 4, "short_dry_grass")):
+        p.por(x, C + 1, z, b)
+    ladrilho(p, 10, C, 1, 1)
+    p.marcar("ponto", 10, F + 1, 4).marcar("ponto", 16, F + 1, 10).marcar("ponto", 4, F + 1, 10).marcar("ponto", 10, F + 1, 16)
+    return p.fechar()
