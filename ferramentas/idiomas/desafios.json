@@ -55,7 +55,7 @@
   "espantalho.largou.meu": ["Você parou o treino.", "You stopped the training."],
   "espantalho.tela.vale": ["Hoje a vitória dá XP e Têmpera.", "Today a win pays XP and Grit."],
   "espantalho.tela.esporte": ["Você já venceu hoje: agora é por esporte.", "You already won today: now it's just for sport."],
-  "espantalho.tela.dica.vale": ["Só a primeira vitória do dia, em cada espantalho, dá XP e Têmpera. Amanhã vale de novo.", "Only the first win of the day, at each scarecrow, pays XP and Grit. Tomorrow it counts again."],
+  "espantalho.tela.dica.vale": ["Só a primeira vitória do dia contra cada dono dá XP e Têmpera. Amanhã vale de novo.", "Only the first win of the day against each owner pays XP and Grit. Tomorrow it counts again."],
   "espantalho.tela.aceitar": ["Aceitar a Rinha", "Accept the Rinha"],
   "espantalho.tela.agora_nao": ["Agora não", "Not now"],
   "espantalho.tela.trio": ["Galetos", "Galetos"],

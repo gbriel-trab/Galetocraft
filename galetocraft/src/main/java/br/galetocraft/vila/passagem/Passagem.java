@@ -215,7 +215,7 @@ public final class Passagem {
 		final ServerLevel mundo = (ServerLevel) p.level();
 		final DadosDaPassagem d = DadosDaPassagem.get();
 		final int hora = Viagem.hora(mundo);
-		if (hora < d.horaMin() || hora > d.horaMax() || !Estrada.recebe(p) || Estreia.pendente(p))
+		if (hora < d.horaMin() || hora > d.horaMax() || !Estrada.recebe(p) || Estreia.porPerto(p))
 			return false;
 		final long dia = Dia.hoje(mundo), semente = mundo.getSeed();
 		return diaDeVisita(semente, dia, d.dias()) && p.getAttachedOrElse(LEVA, -1L) != leva(dia, d.dias()) && !alguemChegando(mundo, p.position(), d.semOutro());

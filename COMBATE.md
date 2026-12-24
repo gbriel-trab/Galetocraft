@@ -237,7 +237,7 @@ O motor da luta é sempre o mesmo. Muda quem vem, como ele joga e o que a vitór
 | Mestre na cadeira | o trio dele, no nível do mais forte do seu Bando | um dos dois motes da noite, ou nenhum | XP e Têmpera na primeira vitória da noite contra ele |
 | Noite dos sete | 3 dos 7 Mestres, sorteados, um depois do outro | todos no nível 50, dos dois lados, com cópias | a festa, o cordel com o seu nome e um presente, à sua escolha entre os dos três vencidos |
 | Escada do galinheiro | um trio sorteado, no nível do seu Bando: metade a média dos três primeiros, metade o mais forte deles | a cada trecho o jogo escolhe galetos mais raros e joga melhor | a cor da fita e o recorde |
-| Espantalho | a cópia do trio do dono | joga como um Mestre, mesmo com o dono fora | XP e Têmpera na primeira vitória do dia, em cada espantalho |
+| Espantalho | a cópia do trio do dono | joga como um Mestre, mesmo com o dono fora | XP e Têmpera na primeira vitória do dia contra cada dono, tenha ele quantos espantalhos tiver |
 
 **Os dez motes** (cada Mestre oferece dois por noite, iguais para todos; em cinco noites ele passa por todos):
 

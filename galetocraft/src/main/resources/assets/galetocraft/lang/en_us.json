@@ -1050,7 +1050,7 @@
   "galetocraft.espantalho.tela.dica.guardar": "Saves a copy of them as they are now: level, moves and name. Yours stay with you.",
   "galetocraft.espantalho.tela.dica.mudou": "%s is already level %s.",
   "galetocraft.espantalho.tela.dica.treinar": "Fight your own copy. No XP and no Grit.",
-  "galetocraft.espantalho.tela.dica.vale": "Only the first win of the day, at each scarecrow, pays XP and Grit. Tomorrow it counts again.",
+  "galetocraft.espantalho.tela.dica.vale": "Only the first win of the day against each owner pays XP and Grit. Tomorrow it counts again.",
   "galetocraft.espantalho.tela.em_dia": "Up to date",
   "galetocraft.espantalho.tela.escolha": "Who fights for you?",
   "galetocraft.espantalho.tela.esporte": "You already won today: now it's just for sport.",

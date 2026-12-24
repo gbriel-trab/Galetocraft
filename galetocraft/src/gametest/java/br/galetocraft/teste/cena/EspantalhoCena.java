@@ -244,6 +244,20 @@ public final class EspantalhoCena implements CenaNoJogo {
 		palco.conferirIgual(depois, forca(), "mas é por esporte: nem XP nem Têmpera");
 		sairDaCena();
 
+		// a dona quebra o espantalho e põe outro no mesmo dia: a vitória de hoje já foi paga
+		final CompoundTag esteAqui = guardado();
+		palco.fazerNoServidor(p -> {
+			p.level().destroyBlock(ONDE, false);
+			EscadaCena.porNaMao(p, EspantalhoBlock.ESPANTALHO, ONDE);
+		});
+		palco.esperar(3);
+		escolherTres();
+		deOutraPessoa(true);
+		palco.conferir(!palco.noServidor(p -> memoria(p).vale(p)), "outro espantalho da mesma dona não paga a vitória de hoje de novo");
+		palco.fazerNoServidor(p -> Espantalhos.testeDono(p, ONDE, new UUID(8, 8), "Zeca"));
+		palco.conferir(palco.noServidor(p -> memoria(p).vale(p)), "o de outro dono, sim");
+		palco.fazerNoServidor(p -> memoria(p).loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, p.level().registryAccess(), esteAqui)));
+
 		// no outro dia vale de novo
 		palco.comando("time add 24000");
 		palco.esperar(2);

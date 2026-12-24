@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
@@ -38,6 +39,20 @@ class EspantalhoTest {
 		assertEquals(1, f.dias(), "tudo no mesmo dia conta um dia");
 		assertEquals(2, f.depois(9, false).dias());
 		assertTrue(f.depois(7, true).vale(8), "a Rinha que começou por esporte conta no dia em que começou: a de amanhã vale");
+	}
+
+	@Test
+	void cadaDonoPagaUmaVezPorDiaTenhaQuantosEspantalhosTiver() {
+		Map<UUID, Long> pagos = Map.of();
+		assertTrue(Espantalhos.vale(pagos, BIA, 7));
+		pagos = Espantalhos.pagou(pagos, BIA, 7);
+		assertFalse(Espantalhos.vale(pagos, BIA, 7), "outro espantalho da mesma dona, no mesmo dia, é por esporte");
+		assertTrue(Espantalhos.vale(pagos, ZECA, 7), "o do Zeca é outra visita");
+		assertTrue(Espantalhos.vale(pagos, BIA, 8), "amanhã vale de novo");
+		assertFalse(Espantalhos.vale(pagos, BIA, 3), "voltar o relógio do mundo não faz valer outra vez");
+		pagos = Espantalhos.pagou(pagos, ZECA, 9);
+		assertEquals(Map.of(ZECA, 9L), pagos, "quem foi vencido em outro dia sai da conta");
+		assertTrue(Espantalhos.vale(pagos, null, 9), "espantalho sem dono, posto por comando");
 	}
 
 	/** Todas as frases que este papel pode ter, conforme a pessoa. */

@@ -1,8 +1,12 @@
 package br.galetocraft.desafio;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
+
+import com.mojang.serialization.Codec;
 
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.captura.EquipeTreinador;
@@ -15,6 +19,8 @@ import br.galetocraft.rinha.EventosRinha.Fim;
 import br.galetocraft.rinha.EventosRinha.Resultado;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.texto.Textos;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
@@ -31,11 +37,15 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Espantalho desafiante (ideia 26): a cópia de três galetos do dono luta por ele, comandada pelo jogo como um Mestre, mesmo com
- * ele fora. Só o dono muda o trio; quebrar, qualquer um quebra, como todo bloco. A primeira vitória do dia de cada visitante, em
- * cada espantalho, dá XP e Têmpera; as outras são por esporte, e o dono treina de graça.
+ * ele fora. Só o dono muda o trio; quebrar, qualquer um quebra, como todo bloco. A primeira vitória do dia de cada visitante contra
+ * cada dono dá XP e Têmpera; as outras são por esporte, e o dono treina de graça.
  */
 public final class Espantalhos {
 	public static BlockEntityType<EspantalhoMemoria> MEMORIA;
+
+	/** O dia da última vitória paga contra cada dono. Fica com quem visita: pôr outro espantalho, ou o mesmo de novo, não paga duas vezes. */
+	private static final AttachmentType<Map<UUID, Long>> PAGOS = AttachmentRegistry.create(GaletocraftMod.id("espantalhos_pagos"),
+			b -> b.persistent(Codec.unboundedMap(UUIDUtil.STRING_CODEC, Codec.LONG)).initializer(Map::of).copyOnDeath());
 
 	private Espantalhos() {}
 
@@ -95,6 +105,26 @@ public final class Espantalhos {
 		ServerPlayNetworking.registerGlobalReceiver(Lutar.TIPO, (p, ctx) -> lutar(ctx.player(), p.onde()));
 	}
 
+	// ---------------------------------------------------------------- a vitória que vale
+
+	/** Uma vitória deste jogador contra este espantalho, neste dia, dá XP e Têmpera? */
+	static boolean vale(ServerPlayer quem, EspantalhoMemoria e, long dia) {
+		return !e.de(quem.getUUID()) && e.fregues(quem.getUUID()).vale(dia) && vale(quem.getAttachedOrElse(PAGOS, Map.of()), e.dono(), dia);
+	}
+
+	/** Um dia que já passou não volta a valer se o relógio do mundo andar para trás. */
+	static boolean vale(Map<UUID, Long> pagos, UUID dono, long dia) {
+		return dono == null || pagos.getOrDefault(dono, -1L) < dia;
+	}
+
+	/** Venceu este dono neste dia. Os dias que já passaram saem da conta. */
+	static Map<UUID, Long> pagou(Map<UUID, Long> pagos, UUID dono, long dia) {
+		final Map<UUID, Long> m = new HashMap<>(pagos);
+		m.values().removeIf(d -> d < dia);
+		m.merge(dono, dia, Math::max);
+		return Map.copyOf(m);
+	}
+
 	/** O espantalho desta metade de baixo, se o jogador pode mexer nele agora. */
 	private static EspantalhoMemoria deste(ServerPlayer jogador, BlockPos onde) {
 		return !GerenciadorRinhas.emRinha(jogador) && Escada.podeUsar(jogador, onde) && jogador.level().getBlockEntity(onde) instanceof EspantalhoMemoria e ? e : null;
@@ -119,7 +149,7 @@ public final class Espantalhos {
 	private static void mandar(ServerPlayer jogador, BlockPos onde, EspantalhoMemoria e, boolean novos, boolean guardou) {
 		final boolean meu = e.de(jogador.getUUID());
 		final long hoje = Dia.hoje(jogador.level());
-		ServerPlayNetworking.send(jogador, new Abrir(onde, guardou, e.nome(), meu, !meu && e.fregues(jogador.getUUID()).vale(hoje), meu && novos, hoje,
+		ServerPlayNetworking.send(jogador, new Abrir(onde, guardou, e.nome(), meu, vale(jogador, e, hoje), meu && novos, hoje,
 				e.trio().stream().map(Ficha::de).toList(), meu ? e.bilhetes() : List.of()));
 	}
 
@@ -152,7 +182,8 @@ public final class Espantalhos {
 		if (lugar == null)
 			return false;
 		final long hoje = Dia.hoje(jogador.level());
-		final boolean meu = e.de(jogador.getUUID()), vale = !meu && e.fregues(jogador.getUUID()).vale(hoje);
+		final boolean meu = e.de(jogador.getUUID()), vale = vale(jogador, e, hoje);
+		final UUID dono = e.dono();
 		final String titulo = Textos.em(jogador, meu ? "espantalho.titulo.meu" : "espantalho.titulo", e.nome());
 		final Desafio d = new Desafio(Desafio.Tipo.ESPANTALHO, titulo, meu ? Textos.em(jogador, "espantalho.curto") : e.nome(), e.trio())
 				.falando(Textos.em(jogador, meu ? "espantalho.abertura.meu" : vale ? "espantalho.abertura.vale" : "espantalho.abertura", e.nome()))
@@ -160,7 +191,7 @@ public final class Espantalhos {
 				.nofim(Textos.em(jogador, meu ? "espantalho.perdeu.meu" : "espantalho.perdeu", e.nome()),
 						Textos.em(jogador, meu ? "espantalho.largou.meu" : "espantalho.largou", e.nome()))
 				.em(lugar)
-				.aoTerminar(r -> acabou(r, onde, hoje));
+				.aoTerminar(r -> acabou(r, onde, dono, hoje));
 		if (!vale)
 			d.semXp().semTempera();
 		return GerenciadorRinhas.iniciar(jogador, d, null);
@@ -171,8 +202,10 @@ public final class Espantalhos {
 	 *
 	 * @param dia o dia em que a Rinha começou, que é o que decidiu se ela valia: se o dia vira no meio, o prêmio de amanhã continua lá
 	 */
-	private static void acabou(Resultado r, BlockPos onde, long dia) {
+	private static void acabou(Resultado r, BlockPos onde, UUID dono, long dia) {
 		final ServerPlayer p = r.jogador();
+		if (r.venceu() && dono != null && !dono.equals(p.getUUID()))
+			p.setAttached(PAGOS, pagou(p.getAttachedOrElse(PAGOS, Map.of()), dono, dia));
 		if (r.fim() != Fim.INTERROMPIDA && p.level().isLoaded(onde) && p.level().getBlockEntity(onde) instanceof EspantalhoMemoria e && !e.de(p.getUUID()))
 			e.anotar(p.getUUID(), p.getGameProfile().name(), dia, r.venceu());
 	}
