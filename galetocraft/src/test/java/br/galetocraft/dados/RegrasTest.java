@@ -4,7 +4,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 
@@ -129,6 +131,26 @@ class RegrasTest {
 					antes = xp;
 				}
 			}
+	}
+
+	/** A conta feita em decimal, sem ponto flutuante: 760 × 1,15 são 874, e não 873,99… */
+	@Test
+	void aXpNaoPerdeUmPontoNoArredondamento() {
+		assertEquals(874, Regras.xpRinha(d, "Comum", 49, 44, "PvE_selvagem"));
+		final Map<String, String> vale = Map.of("Comum", "1", "Raro", "1.25", "Épico", "1.9", "Mítico", "2.3", "Lendário", "2.8");
+		vale.forEach((raridade, vezes) -> {
+			for (int meu = 1; meu <= Regras.NIVEL_MAXIMO; meu++)
+				for (int dele = 1; dele <= Regras.NIVEL_MAXIMO; dele++) {
+					final BigDecimal ajuste = BigDecimal.ONE.add(new BigDecimal("0.03").multiply(BigDecimal.valueOf(dele - meu)));
+					final String quem = raridade + ", " + meu + " contra " + dele;
+					assertEquals(conta(Math.max(meu, dele), vezes, ajuste.max(new BigDecimal("0.5"))), Regras.xpRinha(d, raridade, dele, meu, "PvE_selvagem"), quem);
+					assertEquals(conta(dele, vezes, ajuste.max(new BigDecimal("0.25"))), Regras.xpCapturaRepetida(d, raridade, dele, meu), quem + ", captura repetida");
+				}
+		});
+	}
+
+	private static long conta(int nivel, String vezes, BigDecimal ajuste) {
+		return BigDecimal.valueOf(25 + 15 * nivel).multiply(new BigDecimal(vezes)).multiply(ajuste.min(new BigDecimal("1.5"))).longValue();
 	}
 
 	/**

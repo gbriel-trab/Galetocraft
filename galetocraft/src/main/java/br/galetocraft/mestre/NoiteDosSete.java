@@ -284,6 +284,11 @@ public final class NoiteDosSete {
 		return emCurso(p).testePresentes();
 	}
 
+	/** Só para o teste automático: acaba agora o tempo de escolher o presente. */
+	public static void testeAcabarAEspera(ServerPlayer p) {
+		emCurso(p).testeAcabarAEspera();
+	}
+
 	/** Só para o teste automático: quantas Noites ele já venceu e os bonecos que levou. */
 	public static void testeLevados(ServerPlayer p, int noites, List<String> bonecos) {
 		Presentes.testePor(p, new Presentes.Levados(noites, bonecos));

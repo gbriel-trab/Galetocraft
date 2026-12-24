@@ -237,7 +237,7 @@ public final class Escada {
 		if (recorde && fita != Fita.de(antes.recorde())) {
 			final MutableComponent nova = Textos.t("escada.fita_nova", Textos.t("escada.fita." + fita.id()).withColor(fita.cor));
 			Recados.avisar(p, Recados.Assunto.ESCADA, nova, ChatFormatting.GOLD, false, onde);
-			p.displayClientMessage(Textos.t("escada.prenda", Textos.t("estandarte.desenho." + fita.prenda).withStyle(ChatFormatting.YELLOW)).withStyle(ChatFormatting.GRAY), false);
+			GerenciadorRinhas.dizer(p, Textos.t("escada.prenda", Textos.t("estandarte.desenho." + fita.prenda).withStyle(ChatFormatting.YELLOW)).withStyle(ChatFormatting.GRAY));
 		}
 		if (!subiu)
 			return;

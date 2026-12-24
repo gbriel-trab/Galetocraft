@@ -14,6 +14,7 @@ import br.galetocraft.desafio.Escada;
 import br.galetocraft.desafio.EscadaBlock;
 import br.galetocraft.rinha.EventosRinha;
 import br.galetocraft.rinha.GerenciadorRinhas;
+import br.galetocraft.texto.Textos;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -175,9 +176,10 @@ public final class EscadaCena implements CenaNoJogo {
 		palco.conferirIgual(5, altura().degrau(), "chegou ao degrau 5");
 		palco.conferir(palco.noServidor(p -> p.getAdvancements().getOrStartProgress(((net.minecraft.server.level.ServerLevel) p.level()).getServer().getAdvancements()
 				.get(br.galetocraft.GaletocraftMod.id("caderneta/escada"))).isDone()), "a caderneta marca a meta da escada");
-		palco.conferir(PlumasCena.LEU.stream().anyMatch(t -> t.contains(palco.noCliente(mc -> br.galetocraft.texto.Textos.s("escada.fita.verde")))), "o chat conta a cor nova: " + PlumasCena.LEU);
-		palco.conferir(PlumasCena.LEU.stream().anyMatch(t -> t.equals(palco.noCliente(mc -> br.galetocraft.texto.Textos.s("escada.prenda", br.galetocraft.texto.Textos.s("estandarte.desenho.escada"))))),
-				"e o desenho de estandarte que veio com ela");
+		sairDaCena();
+		final List<String> corEDesenho = palco.noCliente(mc -> List.of(Textos.s("escada.fita_nova", Textos.s("escada.fita.verde")),
+				Textos.s("escada.prenda", Textos.s("estandarte.desenho.escada"))));
+		palco.conferirIgual(corEDesenho, PlumasCena.LEU.stream().filter(corEDesenho::contains).toList(), "depois da cena, o chat conta a cor nova e o desenho de estandarte que veio com ela");
 	}
 
 	// ---------------------------------------------------------------- perder, fugir e sair

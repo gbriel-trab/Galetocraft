@@ -49,6 +49,8 @@ public class TelaRinha extends TelaBase {
 	/** Primeiro toque em FUGIR: sai de verdade com outro entre um instante e o fim da espera. */
 	private long fugirDesde;
 	private static final long FUGIR_ESPERA = 3000, FUGIR_ANTES = 300;
+	/** A tecla que está embaixo. O computador a repete enquanto ela não solta, e isso não é apertar de novo. */
+	private int embaixo;
 
 	net.minecraft.client.gui.Font fonte() {
 		return font;
@@ -1810,8 +1812,19 @@ public class TelaRinha extends TelaBase {
 	}
 
 	@Override
+	public boolean keyReleased(KeyEvent evento) {
+		if (evento.key() == embaixo)
+			embaixo = 0;
+		return super.keyReleased(evento);
+	}
+
+	@Override
 	public boolean keyPressed(KeyEvent evento) {
 		final int k = evento.key();
+		final boolean repetida = k == embaixo;
+		embaixo = k;
+		if (repetida && (k < 262 || k > 267)) // só as setas e Page Up/Down, que andam na prateleira, valem repetidas
+			return true;
 		if (boasVindas) {
 			if (k == 257 || k == 335 || k == 256 || k == 32) // Enter, Enter do teclado numérico, Esc, Espaço
 				fecharBoasVindas();

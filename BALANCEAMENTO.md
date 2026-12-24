@@ -241,7 +241,7 @@ A captura repetida não usa a conta da vitória porque não custa luta nenhuma: 
 | 30 | 90 | 5 | 23 |
 | 40 | 207 | 5 | 31 |
 | 50 | 381 | 5 | 39 |
-| 75 | 1.034 | 5 | 59 |
+| 75 | 1.033 | 5 | 59 |
 | 100 | 1.943 | 5 | 78 |
 
 ### O mato para no 50

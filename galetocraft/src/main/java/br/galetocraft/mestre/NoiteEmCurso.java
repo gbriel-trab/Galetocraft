@@ -563,7 +563,7 @@ final class NoiteEmCurso {
 		if (t % REPETE_O_AVISO == 40)
 			avisar();
 		if (t >= ESPERA_A_ESCOLHA)
-			levar(oDaCasa(), "noite.presente.tarde");
+			levar(Presentes.semEscolher(presentes, olhado), "noite.presente.tarde");
 		return true;
 	}
 
@@ -576,11 +576,6 @@ final class NoiteEmCurso {
 	private void sortearPresentes() {
 		if (presentes.isEmpty())
 			presentes = Presentes.trazer(jogador, vencidas.stream().map(NoiteCordel.Luta::mestre).toList(), rnd);
-	}
-
-	/** Quem não escolhe leva o boneco: é o único que não se acha em outro lugar. */
-	private Presentes.Presente oDaCasa() {
-		return presentes.stream().filter(p -> p.tipo() == Presentes.Tipo.CASA).findFirst().orElseThrow();
 	}
 
 	/** O primeiro clique num dos três mostra o que é; o segundo, no mesmo, leva. */
@@ -621,6 +616,10 @@ final class NoiteEmCurso {
 			vencidas.add(new NoiteCordel.Luta(sorteados.get(vencidas.size()), EquipeTreinador.de(jogador).equipe(), null));
 		luta = sorteados.size() - 1;
 		ir(Fase.FESTA);
+	}
+
+	void testeAcabarAEspera() {
+		t = ESPERA_A_ESCOLHA - 1;
 	}
 
 	Map<String, UUID> testePresentes() {
@@ -682,7 +681,7 @@ final class NoiteEmCurso {
 			premiar();
 			if (!presenteado) {
 				sortearPresentes();
-				final Presentes.Presente p = olhado != null ? olhado : oDaCasa();
+				final Presentes.Presente p = Presentes.semEscolher(presentes, olhado);
 				darPresente(p);
 				if (!jogador.hasDisconnected())
 					jogador.displayClientMessage(Textos.t("noite.presente.foi", p.nome().copy().withStyle(ChatFormatting.YELLOW)).withStyle(ChatFormatting.GOLD), false);
