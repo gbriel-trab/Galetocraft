@@ -1,12 +1,12 @@
 package br.galetocraft.casa;
 
 import java.util.ArrayList;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
+import java.util.concurrent.CopyOnWriteArraySet;
 import java.util.function.BiPredicate;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
@@ -69,8 +69,11 @@ public final class Moradores {
 	/** De quanto em quanto tempo o poleiro confere com o dono quem mora nele, em ticks. */
 	private static final int CONFERE = 20;
 
-	/** Os poleiros carregados agora. */
-	private static final Set<PoleiroMemoria> POLEIROS = new LinkedHashSet<>();
+	/**
+	 * Os poleiros carregados agora. Mexer num deles, na beira de um pedaço de mundo, espera o pedaço do lado ficar pronto, e com ele pode
+	 * chegar outro poleiro no meio de uma volta por todos: por isso a volta anda por uma cópia.
+	 */
+	private static final Set<PoleiroMemoria> POLEIROS = new CopyOnWriteArraySet<>();
 	/** Os poleiros de cada jogador, com ou sem moradores, para o mapa mostrar os que estão longe. */
 	private static final AttachmentType<List<GlobalPos>> NO_MAPA = AttachmentRegistry.create(GaletocraftMod.id("poleiros_no_mapa"),
 			b -> b.persistent(GlobalPos.CODEC.listOf()).copyOnDeath());
