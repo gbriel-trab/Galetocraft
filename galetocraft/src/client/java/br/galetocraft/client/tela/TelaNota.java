@@ -67,6 +67,7 @@ public class TelaNota extends TelaBase {
 		g.drawString(font, Textos.t("mapa.nota.nome"), x, y + 13, Terreiro.SUAVE, true);
 		g.fill(x, y + 24, x + l, y + 42, 0xFF1A0E07);
 		g.renderOutline(x, y + 24, l, 18, caixa.isFocused() ? Terreiro.DOURADO : Terreiro.APAGADO);
+		toque.por("nome", x, y + 24, l, 18, mx, my, () -> setFocused(caixa));
 		caixa.render(g, mx, my, tick);
 		for (int i = 0; i < Notas.DESENHOS; i++) {
 			final int k = i, dx = x + i * (l - DESENHO) / (Notas.DESENHOS - 1), dy = y + 50;

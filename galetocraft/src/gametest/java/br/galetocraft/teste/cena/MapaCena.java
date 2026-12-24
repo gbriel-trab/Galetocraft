@@ -782,11 +782,12 @@ public final class MapaCena implements CenaNoJogo {
 		palco.conferirIgual("TelaMapa", palco.tela(), "o mapa abre");
 		for (int i = 0; i < 12; i++)
 			palco.contexto.getInput().scroll(-1);
-		for (int i = 0; i < 12; i++)
+		for (int i = 0; i < 3; i++)
 			palco.contexto.getInput().pressKey(InputConstants.KEY_LEFT);
 		palco.conferir(palco.esperarAte(200, () -> palco.noCliente(mc -> Mapa.visto(3, 3))), "o chão do começo, a 600 blocos daqui, veio do disco");
 		palco.conferirIgual(cor, palco.noCliente(mc -> Mapa.cor(3, 3)), "com a mesma cor");
 		palco.esperar(30);
+		palco.fazerNoCliente(mc -> mc.getToastManager().clear());
 		palco.foto("dedicado_voltou");
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
 		palco.fazerNoServidor(p -> List.copyOf(Notas.de(p)).forEach(n -> Notas.atender(p, new Notas.Mexer(n, false))));

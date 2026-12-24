@@ -117,7 +117,12 @@ final class Licoes {
 		final boolean sobe = lugar != Lugar.ACIMA, aoPe = lugar == Lugar.AO_PE;
 		// a ponta balança de leve, para o olho achar
 		final int balanco = (int) Math.round(Math.sin(System.currentTimeMillis() / 220.0) * 1.5);
-		final int x = Math.max(area.x(), Math.min(area.x() + area.w() - w, aoPe ? alvo.x() - 8 - w : meio - w / 2));
+		// em cima dos botões ele cresce para a esquerda, por cima do galeto do jogador: à direita está o adversário, que é quem se quer ver
+		final int x = Math.max(area.x(), Math.min(area.x() + area.w() - w, switch (lugar) {
+			case ACIMA -> meio + PONTA + 8 - w;
+			case EMBAIXO -> meio - w / 2;
+			case AO_PE -> alvo.x() - 8 - w;
+		}));
 		final int y = aoPe ? Math.min(area.y() + area.h() - h, Math.max(area.y(), alvo.y() + 12)) : (sobe ? pe + PONTA + 3 : alvo.y() - h - PONTA - 3) + balanco;
 		contorno(g, alvo);
 		g.fill(x - 1, y - 1, x + w + 1, y + h + 1, TINTA);

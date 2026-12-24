@@ -82,14 +82,31 @@ public abstract class TelaBase extends Screen {
 
 	@Override
 	public boolean keyPressed(KeyEvent evento) {
-		// quem está escrevendo (busca, apelido) escreve: a letra não fecha a tela
-		final boolean escrevendo = getFocused() instanceof EditBox caixa && caixa.canConsumeInput();
-		return !escrevendo && (atalho(t -> t.matches(evento)) || toque.tecla(evento) || rolagem.tecla(evento)) || super.keyPressed(evento);
+		// quem está escrevendo (busca, apelido) escreve: a letra não fecha a tela. O Tab e as setas de subir e descer saem da caixa
+		if (getFocused() instanceof EditBox caixa && caixa.canConsumeInput()) {
+			if (!evento.isCycleFocus() && !evento.isUp() && !evento.isDown())
+				return super.keyPressed(evento);
+			setFocused(null);
+			toque.daqui(caixa.getX(), caixa.getY());
+		}
+		return atalho(t -> t.matches(evento)) || toque.tecla(evento) || rolagem.tecla(evento) || super.keyPressed(evento);
+	}
+
+	/** Um botão de madeira com o texto no meio. Apagado, ele aparece e não se toca. Devolve se está aceso. */
+	final boolean botao(GuiGraphics g, String nome, int x, int y, int w, int h, String txt, boolean ativo, int mx, int my, Runnable acao) {
+		final boolean aceso = ativo && toque.por(nome, x, y, w, h, mx, my, acao);
+		Terreiro.botao(g, font, x, y, w, h, txt, aceso, ativo);
+		return aceso;
 	}
 
 	/** Para o teste automático: o meio de uma área de {@link #toque} pelo nome, ou null. */
 	public double[] testeToque(String nome) {
 		return toque.meio(nome);
+	}
+
+	/** Para o teste automático: tudo o que se toca agora, cada coisa com {x, y, largura, altura}. */
+	public Map<String, int[]> testeToques() {
+		return toque.todas();
 	}
 
 	/** Para o teste automático: quem o teclado escolheu, ou "". */
@@ -99,7 +116,9 @@ public abstract class TelaBase extends Screen {
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent evento, boolean duplo) {
-		return atalho(t -> t.matchesMouse(evento)) || toque.clicar(evento.x(), evento.y(), evento.button()) || super.mouseClicked(evento, duplo);
+		// o clique na caixa de escrever é dela: o cursor vai para onde se clicou
+		final boolean caixa = getChildAt(evento.x(), evento.y()).isPresent();
+		return atalho(t -> t.matchesMouse(evento)) || !caixa && toque.clicar(evento.x(), evento.y(), evento.button()) || super.mouseClicked(evento, duplo);
 	}
 
 	@Override
