@@ -471,6 +471,15 @@ public final class CapturaCena implements CenaNoJogo {
 		palco.conferir(palco.esperarAte(200, () -> palco.noServidor(p -> achar(p, cansa) == null || achar(p, cansa).papel() == Papel.DESPEDIDA)), "e depois vai embora");
 		palco.conferir(palco.esperarAte(20, () -> mostra(cansa) == null), "a marca sai da tela");
 
+		// trinta níveis acima do Bando: nem tonto ele vem, e não adianta mandar cansar quem já caiu
+		palco.semNinguem();
+		final UUID forte = aparece("renacoco:70");
+		palco.conferir(RinhaNoPalco.vencer(palco, forte), "venceu um Encantado bem mais forte");
+		palco.esperarAte(100, () -> mostra(forte) == Momento.TONTO);
+		RinhaNoPalco.mirar(palco, forte, 3);
+		palco.conferir(!usar(forte, true), "forte demais até tonto: a Pena não tenta");
+		conferirAviso("captura.forte.cansado");
+
 		// outro jogador começa a Rinha dele ali do lado: a última Pena de quem venceu continua valendo
 		palco.semNinguem();
 		final UUID meu = aparece("taturico:5");

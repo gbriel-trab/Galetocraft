@@ -155,7 +155,11 @@ public final class CapturaPena {
 		}
 		final int chance = ContaDaPena.chance(esp.raridade(), alvo.individuo().nivel(), EquipeTreinador.de(jogador).maiorNivel(), PenaDoJogador.nivel(jogador),
 				Cisma.erros(alvo, jogador), (luta != null ? luta.cansaco() : tonto ? ContaDaPena.ULTIMA_PENA : 0) + (pena == null ? 0 : pena.soma()));
-		return chance < ContaDaPena.MINIMO ? Previsao.nao(luta == null ? "captura.forte" : "rinha.captura.forte") : new Previsao(chance, null, pena != null);
+		if (chance >= ContaDaPena.MINIMO)
+			return new Previsao(chance, null, pena != null);
+		// a quem já o cansou o quanto dava, não adianta mandar cansar mais
+		final boolean cansado = tonto || luta != null && luta.cansaco() >= ContaDaPena.ULTIMA_PENA;
+		return Previsao.nao(cansado ? "captura.forte.cansado" : luta == null ? "captura.forte" : "rinha.captura.forte");
 	}
 
 	/** A sorte, com esta chance. */
