@@ -44,6 +44,8 @@ import net.minecraft.world.level.block.entity.ChestBlockEntity;
  * GALETO_ANTIGO=1: abre um mundo salvo pela versão de antes das ideias aprovadas ({@code mundo_antigo.zip}, de 22/12/2026) e
  * confere que nada do jogador se perde. O mundo tem 8 galetos (5 no Bando), Pena de nível 3 na mochila e outra num baú, 3
  * galetos soltos, um Mestre, uma vaca e um zumbi com nome, um burro com baú, uma galinha, um aldeão, um suporte e um barco.
+ * <p>GALETO_ANTIGO=/pasta/de/um/mundo GALETO_SAIDA=/outra: abre uma cópia dele, passeia por terreno velho e novo, fecha, abre de
+ * novo e deixa o resultado na outra pasta, para comparar o antes e o depois arquivo por arquivo.
  */
 @SuppressWarnings("UnstableApiUsage")
 public class MundoAntigoTesteCliente implements FabricClientGameTest {
@@ -60,6 +62,10 @@ public class MundoAntigoTesteCliente implements FabricClientGameTest {
 		final TestWorldSave salvo;
 		try (TestSingleplayerContext novo = contexto.worldBuilder().create()) {
 			salvo = novo.getWorldSave();
+		}
+		if (!System.getenv("GALETO_ANTIGO").equals("1")) {
+			passear(salvo, Path.of(System.getenv("GALETO_ANTIGO")));
+			return;
 		}
 		final String equipe = porNoLugar(salvo.getSaveDirectory());
 
@@ -102,14 +108,61 @@ public class MundoAntigoTesteCliente implements FabricClientGameTest {
 			throw new AssertionError(String.join("\n", falhas));
 	}
 
+	private void passear(TestWorldSave salvo, Path antigo) {
+		esvaziar(salvo.getSaveDirectory());
+		copiar(antigo, salvo.getSaveDirectory());
+		for (int vez = 1; vez <= 2; vez++) {
+			mundo = salvo.open();
+			try {
+				TesteLeve.esperarMundo(contexto, mundo);
+				contexto.waitTicks(100);
+				contexto.takeScreenshot("antigo_casa_" + vez);
+				final BlockPos casa = noServidor(p -> p.blockPosition());
+				final int[][] voltas = { { 220, 0 }, { 0, 220 }, { -900, 0 }, { 0, -900 } };
+				for (int i = 0; vez == 1 && i < voltas.length; i++) {
+					mundo.getServer().runCommand("tp @p " + (casa.getX() + voltas[i][0]) + " 150 " + (casa.getZ() + voltas[i][1]) + " 0 60");
+					contexto.waitTicks(40);
+					mundo.getClientWorld().waitForChunksRender();
+					contexto.takeScreenshot("antigo_volta_" + i);
+				}
+				mundo.getServer().runCommand("tp @p " + casa.getX() + " " + casa.getY() + " " + casa.getZ());
+				contexto.waitTicks(40);
+			} finally {
+				mundo.close();
+			}
+		}
+		copiar(salvo.getSaveDirectory(), Path.of(System.getenv("GALETO_SAIDA")));
+		System.out.println("[ANTIGO] passeio terminado");
+	}
+
+	private static void esvaziar(Path pasta) {
+		try (Stream<Path> l = Files.walk(pasta)) {
+			for (Path p : l.sorted(Comparator.reverseOrder()).toList())
+				if (!p.equals(pasta))
+					Files.delete(p);
+		} catch (IOException e) {
+			throw new UncheckedIOException(e);
+		}
+	}
+
+	private static void copiar(Path de, Path para) {
+		try (Stream<Path> l = Files.walk(de)) {
+			for (Path p : l.toList()) {
+				final Path a = para.resolve(de.relativize(p).toString());
+				if (Files.isDirectory(p))
+					Files.createDirectories(a);
+				else if (!p.endsWith("session.lock"))
+					Files.copy(p, a, StandardCopyOption.REPLACE_EXISTING);
+			}
+		} catch (IOException e) {
+			throw new UncheckedIOException(e);
+		}
+	}
+
 	/** Troca o mundo recém-criado pelo antigo. Devolve o Bando e o Plantel que o jogador tinha nele. */
 	private static String porNoLugar(Path pasta) {
 		try (InputStream e = MundoAntigoTesteCliente.class.getResourceAsStream("/mundo_antigo.zip"); ZipInputStream zip = new ZipInputStream(e)) {
-			try (Stream<Path> l = Files.walk(pasta)) {
-				for (Path p : l.sorted(Comparator.reverseOrder()).toList())
-					if (!p.equals(pasta))
-						Files.delete(p);
-			}
+			esvaziar(pasta);
 			String equipe = null;
 			for (ZipEntry z; (z = zip.getNextEntry()) != null;) {
 				if (z.isDirectory())
