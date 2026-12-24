@@ -120,7 +120,7 @@ public final class TelasCena implements CenaNoJogo {
 	// ---------------------------------------------------------------- o jogador que tem de tudo
 
 	private void encher() {
-		palco.comando("setblock -3 -60 2 galetocraft:poleiro");
+		palco.conferir(palco.noServidor(p -> PoleiroCena.por(p, POLEIRO)), "o poleiro é dele");
 		palco.fazerNoServidor(p -> {
 			EquipeTreinador eq = new EquipeTreinador(List.of(), List.of(), true, true);
 			for (int volta = 0; volta < 2; volta++)
