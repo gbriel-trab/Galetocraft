@@ -30,7 +30,7 @@ O banco de design continua com os nomes técnicos. No jogo, o jogador vê estes 
 | 4c. Golpes da Rinha | Tela de golpes (livro): Concentração fixa + 4 escolhidos entre os aprendidos (nível e Mestre). Golpe assinatura só de Mítico para cima; Épico só 1; Comum e Raro compartilham por elemento (banco rev. 3). | **Feita e testada no jogo (21/11).** |
 | 5. Rinha 3v3 | Combate por turnos, 1 ativo por lado e 2 na reserva: Fôlego, Torcida e Embalo (desde 03/12, no lugar da Mira, da Guarda e da Pena de Ritmo), estados, climas, trocas, captura e XP. Interface no terreiro: vida e status nos cantos de cima, faixa de ações no pé, livro de Detalhes (tecla D). | **Feita e testada no jogo (21/11).** |
 | 5b. Mestres Elementais | Os 7 Mestres (acervo oficial v1.1) surgem perto do jogador no bioma do habitat de cada um (classe Instrutor 65% / Veterano 25% / Mestre 10%). Conversar revela o treino das espécies do bando. Treino 3 × 3: o Mestre demonstra o golpe escolhido; golpe de dano precisa acertar o aprendiz, de suporte basta ver; vencendo na mesma batalha, o galeto aprende. Grátis e repetível. `/galetos mestre <id>` traz um Mestre (operador). | **Primeira versão feita e testada no jogo (21/11).** Só surgem os que têm parceiros no jogo: com as 24 espécies, os 7 têm. Provisório: frequência de surgimento, biomas de cada habitat e aparência dos Mestres (sem arte aprovada). Faltam as estruturas (Altar de Cinzas etc.). |
-| 6. Depois | Reprodução e ninhos, Herança de Bico, itens segurados e Rinha entre jogadores. (Climas e santuários já entraram, em 29/11.) | Várias partes ainda pendentes no banco. |
+| 6. Depois | Reprodução e ninhos, Herança de Bico e Rinha entre jogadores. (Já entraram: climas e santuários, em 29/11; itens que o galeto leva para a Rinha, os adereços, em 24/12.) | Várias partes ainda pendentes no banco. |
 
 ## Só galetos aprovados no jogo
 
@@ -230,7 +230,7 @@ As três teclas podem ser trocadas em Opções › Controles.
 | ▲ ou ▼ | Está 8 blocos ou mais acima ou abaixo de você |
 | ×3 | São três quase no mesmo ponto |
 
-**O mapinha** fica no alto, à esquerda, dentro de uma peneira. Quem escolhe um canto da direita continua vendo o placar e as legendas do Minecraft: enquanto eles ocupam aquele canto, o mapinha passa para o outro da direita e, se nem ali couber, para a esquerda. E quem deixa uma linha do F3 sempre na tela (quadros por segundo, coordenadas) vê o mapinha começar embaixo dela. O galo do telhado marca o norte. Ele some com F1, com F3, com qualquer tela aberta e na Rinha. A pena dourada não aparece no mapa: quem quer uma tem de olhar o rastro.
+**O mapinha** fica no alto, à esquerda, dentro de uma peneira. Quem escolhe um canto da direita continua vendo o placar e as legendas do Minecraft: enquanto eles ocupam aquele canto, o mapinha passa para o outro da direita e, se nem ali couber, para a esquerda. E quem deixa uma linha do F3 sempre na tela (quadros por segundo, coordenadas) vê o mapinha começar embaixo dela. O galo do telhado marca o norte. Ele some com F1, com F3, com qualquer tela aberta, na Rinha e enquanto os cartões de uma troca entre amigos estão no ar. A pena dourada não aparece no mapa: quem quer uma tem de olhar o rastro.
 
 **Lugares.** O servidor conta a cada jogador só o que ele já sabe.
 
@@ -393,7 +393,7 @@ Clicar em quem tem um ofício abre a loja: o retrato de quem vende atrás da ban
 | oferta do dia | 30% | uma coisa por loja, por dia |
 | xepa | 50% | só comida, das 15h às 17h |
 
-**A prateleira** tem as coisas de sempre e duas que giram (três no cordel): cada uma volta em até cinco dias. O sorteio sai do mundo, da loja e do dia, então é igual para todo mundo e não precisa ser guardado. Cada pessoa leva por dia 5 vezes o que custa 10 ou 20, 2 vezes o que custa 50 e uma vez o que custa 100 ou 200.
+**A prateleira** tem as coisas de sempre e duas que giram (três no cordel): cada uma volta em até cinco dias, e nenhuma aparece em dois dias seguidos. O sorteio sai do mundo, da loja e do dia, então é igual para todo mundo e não precisa ser guardado. Cada pessoa leva por dia 5 vezes o que custa 10 ou 20, 2 vezes o que custa 50 e uma vez o que custa 100 ou 200.
 
 | Ofício | Horas | O que faz |
 |---|---|---|
