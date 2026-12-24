@@ -863,6 +863,7 @@ public final class VilaCena implements CenaNoJogo {
 		osGaletos = galetos(palco);
 		palco.log(aGente.size() + " pessoas e galetos " + osGaletos);
 		palco.conferir(aGente.size() > 12, "a vila tem gente antes de fechar o mundo");
+		bancasDeAcordo(palco, guardado, 3000);
 	}
 
 	public static void depoisDeAbrir(Palco palco) {
