@@ -27,13 +27,13 @@ import org.jspecify.annotations.Nullable;
  * O que o barbeiro ouviu dizer: onde mora um galeto que falta, que Mestre está acampado por perto e onde fica outra vila. A
  * pista do galeto fica no Galetário; o Mestre e a vila viram um lugar no mapa. Ele não repete o que o jogador já sabe por ele.
  */
-final class Noticias {
+public final class Noticias {
 	/** Onde procurar a vila. O teste troca por outra: o mundo dele é plano e vazio. */
-	interface Guia {
+	public interface Guia {
 		@Nullable Vila maisPerto(ServerLevel mundo, BlockPos daqui, int raio);
 	}
 
-	static Guia guia = Vilas::maisPerto;
+	public static Guia guia = Vilas::maisPerto;
 
 	/** Quão perto o jogador tem de chegar para a vila sair da lista do que ouviu: dali em diante ele a conhece. */
 	private static final int CHEGOU = 48;
