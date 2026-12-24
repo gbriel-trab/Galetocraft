@@ -396,6 +396,18 @@ public final class Passagem {
 		return f == null ? List.of() : f.paradas.stream().filter(Parada::noMundo).map(x -> x.pessoa).toList();
 	}
 
+	/** Só para as fotos: alguém atrás do que vende, tudo armado; ou, sem armar, com a barraca nas costas. Fica parado até ser tirado do mundo. */
+	public static ViajanteEntity testeVitrine(ServerLevel mundo, Oficio quem, int corpo, Vec3 onde, float giro, boolean armada) {
+		final Parada x = new Parada(mundo, Dia.hoje(mundo), quem, corpo, NomesDeGente.de(quem, corpo, corpo), null);
+		final ViajanteEntity v = pessoa(x, armada ? onde.subtract(Vec3.directionFromRotation(0, giro)) : onde, giro);
+		v.setNoAi(true);
+		v.trouxa(!armada);
+		mundo.addFreshEntity(v);
+		if (armada)
+			TendaEntity.armar(mundo, v, onde, giro, true);
+		return v;
+	}
+
 	/** Só para o teste automático: esquece as visitas e as feiras de hoje. */
 	public static void testeEsquecer(ServerPlayer p) {
 		p.removeAttached(LEVA);

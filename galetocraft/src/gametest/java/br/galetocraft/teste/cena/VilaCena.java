@@ -108,7 +108,7 @@ public final class VilaCena implements CenaNoJogo {
 	// ---------------------------------------------------------------- pôr de pé
 
 	/** Põe esta construção no mundo do jeito que ele mesmo põe: primeiro o começo dela, depois as peças. Devolve em quantos milissegundos. */
-	private static double por(Palco palco, String qual, int x, int z) {
+	static double por(Palco palco, String qual, int x, int z) {
 		palco.comando("tp @p " + x + " " + (CHAO + 90) + " " + z);
 		voar(palco);
 		palco.comando("forceload add " + (x - RAIO * 16) + " " + (z - RAIO * 16) + " " + (x + RAIO * 16) + " " + (z + RAIO * 16));
