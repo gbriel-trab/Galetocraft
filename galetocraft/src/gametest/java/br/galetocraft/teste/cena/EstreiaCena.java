@@ -188,7 +188,14 @@ public final class EstreiaCena implements CenaNoJogo {
 		balaoLivre("Pena");
 		palco.foto("5_pena");
 		menu("itens");
+		balaoLivre("Pena no menu");
 		palco.foto("5_pena_menu");
+		// na outra língua, o botão e a frase têm outro tamanho
+		final String lingua = palco.lingua(palco.noCliente(mc -> mc.options.languageCode).equals("en_us") ? "pt_br" : "en_us");
+		palco.esperar(3);
+		balaoLivre("Pena no menu, na outra língua");
+		palco.foto("5_pena_menu_outra_lingua");
+		palco.lingua(lingua);
 		palco.fazerNoServidor(p -> p.setAttached(PenaDoJogador.TIPO, 0L));
 		PenaNoPalco.sorte(palco, false); // cansado, o da estreia vem até sem sorte
 		palco.fazerNoCliente(mc -> ((TelaRinha) mc.screen).enviar("captura", 0));
@@ -204,11 +211,17 @@ public final class EstreiaCena implements CenaNoJogo {
 		palco.conferir(tres().isEmpty(), "e não voltam");
 	}
 
-	/** O balão da lição não tapa o adversário, que agora fica do lado dos botões. */
+	/** O balão da lição não tapa o adversário, que agora fica do lado dos botões, nem o "Já sei jogar". */
 	private void balaoLivre(String qual) {
-		final double[] b = palco.noCliente(mc -> AcessoTelas.balao((TelaRinha) mc.screen)), dele = LadoCena.vultos(palco)[1];
-		palco.conferir(b != null && (b[2] < dele[0] || b[0] > dele[2] || b[3] < dele[1] || b[1] > dele[3]),
-				"o balão não tapa o adversário (" + qual + "): " + Arrays.toString(b) + " e " + Arrays.toString(Arrays.stream(dele).map(Math::rint).toArray()));
+		final double[] b = palco.noCliente(mc -> AcessoTelas.balao((TelaRinha) mc.screen)), dele = LadoCena.vultos(palco)[1],
+				jaSei = palco.noCliente(mc -> AcessoTelas.jaSei((TelaRinha) mc.screen));
+		longe(b, dele, "o balão não tapa o adversário (" + qual + ")");
+		longe(b, jaSei, "nem o botão de quem já sabe (" + qual + ")");
+	}
+
+	private void longe(double[] b, double[] outro, String oQue) {
+		palco.conferir(b != null && (b[2] < outro[0] || b[0] > outro[2] || b[3] < outro[1] || b[1] > outro[3]),
+				oQue + ": " + Arrays.toString(b) + " e " + Arrays.toString(Arrays.stream(outro).map(Math::rint).toArray()));
 	}
 
 	/** Todo texto de lição cabe em duas linhas, nas duas línguas. */

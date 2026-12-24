@@ -102,7 +102,6 @@ public final class VilaCena implements CenaNoJogo {
 		palco.limpar();
 		palco.bando("taturico:20");
 		Relogio.comandos(palco, "gamemode creative @p", "gamerule advance_time false", "time set 2000", "weather clear");
-		desenharLonge(palco, 10);
 		if (quais.contains("sitio"))
 			sitio(palco);
 		if (quais.contains("vila"))
@@ -113,13 +112,16 @@ public final class VilaCena implements CenaNoJogo {
 			custoDeGerar(palco);
 		if (quais.contains("muitas"))
 			muitas(palco);
-		desenharLonge(palco, 4);
 		palco.comando("forceload remove all");
 		palco.limpar();
 	}
 
-	private static void desenharLonge(Palco palco, int pedacos) {
-		palco.fazerNoCliente(mc -> mc.options.renderDistance().set(pedacos));
+	/** Até quantos pedaços de mundo o jogador vê. O servidor só manda os de longe depois de saber. */
+	static void desenharLonge(Palco palco, int pedacos) {
+		palco.fazerNoCliente(mc -> {
+			mc.options.renderDistance().set(pedacos);
+			mc.options.broadcastOptions();
+		});
 		palco.esperar(5);
 	}
 
@@ -421,9 +423,7 @@ public final class VilaCena implements CenaNoJogo {
 	private static void cidade(Palco palco) {
 		final Lugar l = erguer(palco, "cidade", 5000, 0);
 		geral(palco, l);
-		desenharLonge(palco, 14);
 		fotos(palco, l);
-		desenharLonge(palco, 10);
 		peso(palco, l);
 		lotada(palco, l);
 	}
@@ -440,7 +440,7 @@ public final class VilaCena implements CenaNoJogo {
 		palco.conferirIgual(noMundo(palco), gente(palco).size(), l.tamanho + ": toda a gente no mundo tem casa");
 		palco.conferirIgual(List.of(), malPostos(palco, l), l.tamanho + ": ninguém mal posto ao chegar");
 		palco.conferirIgual(List.of(), umNoOutro(palco), l.tamanho + ": ninguém no lugar de outro ao chegar");
-		final List<String> moradores = gente(palco).stream().filter(g -> g.contains(" MORADOR/")).toList(), nomes = moradores.stream().map(g -> g.replaceAll(" MORADOR/.*", "")).toList();
+		final List<String> moradores = gente(palco).stream().filter(g -> g.contains(" MORADOR/")).toList(), nomes = moradores.stream().map(g -> g.replaceAll(" MORADOR/.*|^(Dona|Seu) ", "")).toList();
 		palco.conferirIgual(nomes.size(), Set.copyOf(nomes).size(), l.tamanho + ": não há dois moradores com o mesmo nome");
 		final Map<String, Long> corpos = moradores.stream().collect(Collectors.groupingBy(g -> g.replaceAll(".*/", ""), Collectors.counting()));
 		palco.conferir(corpos.values().stream().mapToLong(x -> x).max().orElse(0) <= moradores.size() / 6 + 2, l.tamanho + ": os corpos se repartem entre os moradores (" + corpos + ")");
@@ -552,6 +552,7 @@ public final class VilaCena implements CenaNoJogo {
 
 	static void fotos(Palco palco, Lugar l) {
 		final String n = l.tamanho;
+		desenharLonge(palco, n.equals("cidade") ? 9 : 7);
 		for (String hora : new String[] { "dia", "tarde", "noite" }) {
 			palco.comando("time set " + (hora.equals("dia") ? 3000 : hora.equals("tarde") ? 12300 : 14500));
 			naPraca(palco, l);
@@ -562,6 +563,7 @@ public final class VilaCena implements CenaNoJogo {
 			aberta(palco, l.ponto(-12, 2.2, -3), n + "_praca_b_" + hora, l.ponto(9, 2.4, 2), l.ponto(8, 2.4, 4), l.ponto(7, 2.4, 0));
 			aberta(palco, l.ponto(0, 2.2, 14), n + "_praca_c_" + hora, l.ponto(0, 2.4, -6), l.ponto(2, 2.4, -7), l.ponto(-2, 2.4, -7));
 		}
+		desenharLonge(palco, 4);
 		int fechada = 0;
 		for (AcessoVilas.Casa c : casas(palco, l).stream().filter(c -> c.oficio() != null).limit(3).toList())
 			banca(palco, c, n + "_noite_banca_" + fechada++);
@@ -587,13 +589,13 @@ public final class VilaCena implements CenaNoJogo {
 		final double tamanho = Math.max(l.caixa.getXSpan(), l.caixa.getZSpan()) - 24; // a caixa de uma construção sobra 12 de cada lado
 		final Vec3 olho = meio.add(fora.scale(tamanho * 0.42)).add(0, tamanho * 0.42, 0);
 		olhar(palco, olho, meio);
-		palco.esperarAte(600, () -> palco.noCliente(mc -> { // de tão alto se vê a vila toda, e um pedaço só é desenhado quando os vizinhos dele já chegaram
+		palco.conferir(palco.esperarAte(600, () -> palco.noCliente(mc -> { // de tão alto se vê a vila toda, e um pedaço só é desenhado quando os vizinhos dele já chegaram
 			for (int x = (l.caixa.minX() + 12 >> 4) - 1; x <= (l.caixa.maxX() - 12 >> 4) + 1; x++)
 				for (int z = (l.caixa.minZ() + 12 >> 4) - 1; z <= (l.caixa.maxZ() - 12 >> 4) + 1; z++)
 					if (!mc.level.getChunkSource().hasChunk(x, z))
 						return false;
 			return true;
-		}));
+		})), l.tamanho + ": de cima se vê a vila inteira");
 		foto(palco, olho, meio, nome);
 	}
 
@@ -867,6 +869,7 @@ public final class VilaCena implements CenaNoJogo {
 		osGaletos = galetos(palco);
 		palco.log(aGente.size() + " pessoas e galetos " + osGaletos);
 		palco.conferir(aGente.size() > 12, "a vila tem gente antes de fechar o mundo");
+		bancasDeAcordo(palco, guardado, 3000);
 	}
 
 	public static void depoisDeAbrir(Palco palco) {
@@ -918,7 +921,6 @@ public final class VilaCena implements CenaNoJogo {
 	/** Vinte jogadores de mentira, um em cada vila, todos acordados: o dia mais cheio de um servidor. */
 	private static void muitas(Palco palco) {
 		final int quantas = 20, passo = 320, x0 = 20000;
-		desenharLonge(palco, 6);
 		palco.comando("time set 3000");
 		final List<BlockPos> campo = IntStream.range(0, quantas).mapToObj(i -> new BlockPos(x0 + i % 5 * passo, CHAO, 5000 + i / 5 * passo)).toList(), pracas = new ArrayList<>();
 		final double vazio = comVinte(palco, campo, () -> palco.log("vinte jogadores no campo: " + noMundo(palco) + " pessoas"));
@@ -936,7 +938,6 @@ public final class VilaCena implements CenaNoJogo {
 		palco.conferir(cheio - vazio <= 5, String.format(Locale.ROOT, "vinte vilas com alguém em cada uma cabem no tick (%.2f ms a mais)", cheio - vazio));
 		Relogio.acelerar(palco, 100);
 		palco.conferirIgual(0, noMundo(palco), "todos foram embora, ninguém das vilas fica");
-		desenharLonge(palco, 10);
 	}
 
 	/** O tick do meio com um jogador de mentira em cada lugar destes; o de verdade fica longe de todos. */

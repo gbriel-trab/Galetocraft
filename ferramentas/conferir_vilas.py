@@ -226,6 +226,8 @@ class Conferidor:
         moram, diz = sum(b.get("nbt", {}).get("gente", 0) for b in d["blocks"]), re.search(r"/casa/(\d+)/", nome)
         if diz and int(diz[1]) != moram:
             self.erro(nome, "o nome da peça diz que moram %s, e ela chama %d: a fila dos vizinhos sai errada" % (diz[1], moram))
+        if not diz and moram > (8 if "/praca" in nome else 0):
+            self.erro(nome, "ela chama %d, e o nome não diz casa/%d: sairiam com o nome e o corpo de quem é da praça" % (moram, moram))
         for (frente, topo), n, q in js:
             if n is None:
                 self.erro(nome, "encaixe sem memória em %s: derruba a geração" % (q,))

@@ -62,7 +62,8 @@ class Obra:
         return self.conjunto(nome, *pecas)
 
     def casa(self, planta, cor, lado="d"):
-        """O nome da peça diz quantos moram nela (casa/2/ipe_0d): é por ele que o jogo sabe onde a casa entra na fila dos vizinhos."""
+        """O nome da peça diz quantos moram nela (casa/2/ipe_0d): é por ele que o jogo sabe onde a casa entra na fila dos vizinhos. Vale para
+        toda peça com gente (o marco com o moleiro é casa/1/marco), menos a praça, que tem lugar guardado no começo da fila."""
         if (planta, cor, lado) not in self.lotes:
             p = self.m.CASAS[planta](self.e.cores[cor])
             assert p.tam[0] <= 17 and p.tam[2] <= 21, "a casa %s não cabe no lote: %s" % (planta, p.tam)
@@ -90,7 +91,8 @@ class Obra:
         for o in barracas.OFICIOS:
             self.conjunto("banca/" + o, self.peca("banca/" + o, T.barraca(e, o)))
         feira = {o: self.raiz + "banca/" + o for o in barracas.OFICIOS}
-        self.conjunto("marco", self.peca("marco", T.lote(m.MARCO(e.cores[0]), e)))
+        marco = T.lote(m.MARCO(e.cores[0]), e)
+        self.conjunto("marco", self.peca("casa/%d/marco" % moram(marco) if moram(marco) else "marco", marco))
         self.conjunto("bosque", *(self.peca("bosque_%d" % i, T.bosque(e, i)) for i in (0, 1)))
         self.conjunto("benzedeira", *(self.peca("benzedeira_%d" % c, T.lote(m.BENZEDEIRA(e.cores[c]), e)) for c in (1, 3)))
         self.conjunto("terreiro", self.peca("terreiro", T.lote(m.TERREIRO(e.cores[0]), e)))

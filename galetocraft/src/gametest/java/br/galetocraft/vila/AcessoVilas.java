@@ -164,6 +164,15 @@ public final class AcessoVilas {
 		return Varrida.varrida(mundo, pe);
 	}
 
+	/** Quantos milissegundos leva a conta da altura de todas as ruas desta vila. */
+	public static double custoDasRuas(ServerLevel m, StructureStart vila) {
+		final long antes = System.nanoTime();
+		for (StructurePiece p : vila.getPieces())
+			if (p instanceof PoolElementStructurePiece q && Nivel.ehRua(q))
+				Nivel.daRua(q.getPosition(), q.getRotation(), q.getElement().getSize(m.getStructureManager(), Rotation.NONE).getZ(), m.getChunkSource().getGenerator(), m, m.getChunkSource().randomState());
+		return (System.nanoTime() - antes) / 1e6;
+	}
+
 	public static int noMaximo() {
 		return DadosDaVila.NO_MAXIMO;
 	}

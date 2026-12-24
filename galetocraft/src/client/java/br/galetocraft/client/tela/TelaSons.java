@@ -203,9 +203,10 @@ public class TelaSons extends TelaBase {
 		else {
 			Terreiro.placa(g, x, y, w, BOTAO_A, sobre, vale || sobre);
 			o.desenho().desenhar(g, x + w / 2, y + BOTAO_A / 2, vale);
-			final boolean teclado = toque.escolhida(nome);
-			if (sobre)
-				Terreiro.dica(g, font, font.split(Textos.t(o.texto()), 190), teclado ? x + w / 2 : mx, teclado ? y + BOTAO_A : my);
+			if (sobre) {
+				Terreiro.linha = new int[] { y, y + BOTAO_A }; // os desenhos são botões estreitos, lado a lado: a dica não cobre os vizinhos
+				Terreiro.dica(g, font, font.split(Textos.t(o.texto()), 190), toque.ponteiroX(mx), toque.ponteiroY(my));
+			}
 		}
 		// um traço dourado embaixo do que está valendo (a cor sozinha não diz)
 		if (vale)
