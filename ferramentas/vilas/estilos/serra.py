@@ -1173,24 +1173,44 @@ def matacoes(*pedras):
     return altura
 
 
-def rocha(p, altura, x0, z0, x1, z1, y, semente=1, musgo=.55, fundo=0):
-    """Pedra do morro, cinza em manchas grandes, com musgo no alto e samambaia nas frestas. Não mexe no que já está posto. y: a primeira camada acima do
-    chão; fundo: até onde a pedra desce."""
+def pedra_bruta(p, x, y, z, semente, limo=0):
+    """Um pedaço de pedra do morro, cinza em manchas grandes. Não mexe no que já está posto. limo: até que altura ela é musgosa."""
+    if p.dentro(x, y, z) and p.ver(x, y, z) is None:
+        k = acaso((x + y) // 3, (y + z) // 2, (z - x) // 3, semente) * .8 + acaso(x, y, z, semente) * .2
+        p.por(x, y, z, "mossy_cobblestone" if y <= limo and k > .6 else "stone" if k < .46 else "andesite" if k < .7 else "tuff")
+
+
+def limo(p, x, y, z, semente, musgo=.55):
+    """O alto de uma pedra: musgo onde a água demora e samambaia nas frestas."""
+    if acaso(x // 2, 6, z // 2, semente) * .7 + acaso(x, 6, z, semente) * .3 < musgo and (p.ver(x, y, z) or ("",))[0] in ("minecraft:stone", "minecraft:andesite", "minecraft:tuff", "minecraft:cobblestone"):
+        p.por(x, y, z, "moss_block")
+        k = acaso(x, 7, z, semente)
+        if p.dentro(x, y + 1, z) and p.ver(x, y + 1, z) is None and k < .6:
+            p.por(x, y + 1, z, "fern" if k < .3 else "short_grass" if k < .4 else "azalea" if k < .46 else "moss_carpet")
+
+
+def rocha(p, altura, x0, z0, x1, z1, y, semente=1, musgo=.55):
+    """Um monte de pedras que nasce do chão. altura(x, z): ver matacoes; y: a primeira camada acima do chão."""
     for x in range(x0, x1 + 1):
         for z in range(z0, z1 + 1):
             h = round(altura(x, z) + acaso(x, 5, z, semente) * .7 - .35)
-            if h < 1:
-                continue
-            for yy in range(fundo, y + h):
-                if p.dentro(x, yy, z) and p.ver(x, yy, z) is None:
-                    k = acaso((x + yy) // 3, (yy + z) // 2, (z - x) // 3, semente) * .8 + acaso(x, yy, z, semente) * .2
-                    p.por(x, yy, z, "stone" if k < .42 else "andesite" if k < .62 else "tuff" if k < .8 else "mossy_cobblestone" if yy < y + 2 else "cobblestone")
-            topo = y + h - 1
-            if acaso(x, 6, z, semente) < musgo and (p.ver(x, topo, z) or ("",))[0] in ("minecraft:stone", "minecraft:andesite", "minecraft:tuff", "minecraft:cobblestone"):
-                p.por(x, topo, z, "moss_block")
-                k = acaso(x, 7, z, semente)
-                if p.dentro(x, topo + 1, z) and p.ver(x, topo + 1, z) is None and k < .6:
-                    p.por(x, topo + 1, z, "fern" if k < .3 else "short_grass" if k < .4 else "azalea" if k < .46 else "moss_carpet")
+            if h > 0:
+                for yy in range(y + h):
+                    pedra_bruta(p, x, yy, z, semente, y + 1)
+                limo(p, x, y + h - 1, z, semente, musgo)
+
+
+def matacao(p, cx, cy, cz, rx, ry, rz, y0, semente=1, musgo=.6):
+    """Uma pedra só, enorme e redonda, pousada em cima do que houver em y0."""
+    for x in range(int(cx - rx - 1), int(cx + rx + 2)):
+        for z in range(int(cz - rz - 1), int(cz + rz + 2)):
+            alto = None
+            for y in range(y0, int(cy + ry + 2)):
+                if ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 + ((z - cz) / rz) ** 2 <= 1 + acaso(x, y, z, semente) * .16 - .08 and p.dentro(x, y, z):
+                    pedra_bruta(p, x, y, z, semente)
+                    alto = y
+            if alto is not None:
+                limo(p, x, alto, z, semente, musgo)
 
 
 def taioba(p, x, y, z, alto=1, lado="north"):
@@ -1315,4 +1335,66 @@ def cafezal(c):
     p.por(7, C, 0, LISA)
     ladrilho(p, 7, C, 1)
     p.marcar("ponto", 7, C + 1, 3).marcar("ponto", 7, A + 1, 11)
+    return p.fechar()
+
+
+# ------------------------------------------------------------------ a benzedeira
+def casa_da_lapa(c):
+    """A casa da benzedeira fica embaixo de uma pedra só, enorme e torta, que é o telhado e a parede dos fundos dela. A chaminé fura a pedra, um ipê
+    nasceu lá em cima e, no canto do alpendre, pinga água o ano inteiro num tacho."""
+    e, C = E, CHAO
+    p = Peca(13, 27, 16)
+    a, b, d, g = tintas(c)
+    F = C + 1
+    ervas = "fern*3|lily_of_the_valley*2|allium*2|azure_bluet*2|oxeye_daisy|cornflower|short_grass"
+    alicerce(p, e, 2, 3, 10, 12)
+    p.encher((2, F, 5), (10, F, 12), MURO).encher((3, F, 6), (9, F, 11), e.piso).encher((2, F, 3), (10, F, 4), LISA)
+    p.encher((3, F + 1, 6), (9, F + 3, 11), "air").paredes((2, F + 1, 5), (10, F + 3, 12), e.parede)
+    p.encher((3, F + 1, 12), (9, F + 3, 12), LISA)
+    for x in (2, 10):
+        p.encher((x, F + 1, 5), (x, F + 3, 5), SABAO)
+        p.encher((x, F + 1, 3), (x, F + 3, 3), "dark_oak_fence")
+    p.encher((2, F + 4, 3), (10, F + 4, 3), "dark_oak_slab[type=bottom]")
+    p.encher((3, F + 1, 3), (9, F + 3, 4), "air")
+    entrada(p, a, 8, F + 1, 5)
+    capacho(p, 8, F + 1, 4, gente=0)
+    banca(p, "benzedeira", 4, F + 1, 3)
+    vao(p, d, 4, F + 2, 5, "north", vaso=False, folhas=False, larg=2, alt=1)
+    vao(p, b, 2, F + 2, 8, "west", alt=1), vao(p, g, 10, F + 2, 8, "east", alt=1)
+    # as pedras: uma em pé nos fundos e a grande deitada por cima de tudo
+    chamine(p, e, 9, 11, F + 1, F + 10, "bricks")
+    ipe_da_serra(p, 3, F + 8, 9, 2, 5, 2.7)
+    rocha(p, matacoes((3.5, 13.8, 4, 2.6, 8), (9.6, 14, 3.6, 2.4, 6)), 0, 12, 12, 15, C + 1, 61)
+    matacao(p, 4.6, F + 6, 8.8, 5.6, 4.6, 6.6, F + 4, 62), matacao(p, 9, F + 5, 10, 4.2, 3.4, 5.4, F + 4, 63)
+    # o alpendre: ervas secando na beirada da pedra, o tacho do pinga-pinga e os vasos
+    for x in range(3, 10):
+        if (p.ver(x, F + 4, 4) or ("minecraft:air",))[0] != "minecraft:air" and x != 8:
+            p.por(x, F + 3, 4, ("hanging_roots", "spore_blossom", "hanging_roots", "pale_hanging_moss[tip=true]")[x % 4])
+    p.por(6, F + 1, 3, "potted_lily_of_the_valley").por(9, F + 1, 3, a.flores[0]).por(6, F + 1, 4, "barrel[facing=up]").por(6, F + 2, 4, "potted_fern")
+    p.encher((7, F, 2), (9, F, 2), "stone_brick_stairs[facing=south]").encher((2, F, 2), (6, F, 2), MURO).por(10, F, 2, MURO)
+    p.por(10, F + 1, 2, e.luz).por(6, F + 1, 2, e.luz)
+    # a horta de remédio, na frente e dos lados
+    p.encher((7, C, 0), (9, C, 1), REDONDA)
+    murada(p, [(0, z) for z in range(1, 13)] + [(12, z) for z in range(1, 13)], C + 1, 7, [(0, 1), (12, 1), (0, 12), (12, 12)])
+    for x in (1, 2, 3, 4, 5, 6, 10, 11):
+        p.por(x, C + 1, 0, "mossy_cobblestone_wall" if x % 3 else "cobblestone_wall")
+    p.por(0, C + 1, 0, SABAO).por(0, C + 2, 0, e.luz).por(12, C + 1, 0, SABAO).por(12, C + 2, 0, e.luz)
+    canteiro(p, 1, 1, 6, 1, C + 1, ervas, 21, .95), canteiro(p, 10, 1, 11, 2, C + 1, ervas, 22, .95), canteiro(p, 1, 2, 1, 11, C + 1, ervas, 23, .85), canteiro(p, 11, 3, 11, 11, C + 1, ervas, 25, .85)
+    for z in range(5, 9):                                                        # onde a pedra passa da parede, pinga
+        if (p.ver(11, F + 4, z) or ("minecraft:air",))[0] in ("minecraft:stone", "minecraft:andesite", "minecraft:tuff"):
+            p.por(11, F + 3, z, "pointed_dripstone[vertical_direction=down,thickness=tip]").por(11, C, z, "stone").por(11, C + 1, z, "water_cauldron[level=3]")
+            break
+    # dentro
+    tapete(p, 4, 7, 7, 9, F + 1, "green", "white")
+    cama(p, 4, F + 1, 10, "west", "white")
+    bau(p, 5, F + 1, 11, "north"), p.por(3, F + 1, 11, "barrel[facing=up]").por(3, F + 2, 11, "candle[candles=3,lit=true]")
+    fogao_a_lenha(p, 8, F + 1, 11, "north", -1)
+    p.por(9, F + 1, 9, "barrel[facing=up]").por(9, F + 2, 9, "brewing_stand[has_bottle_0=true,has_bottle_1=true,has_bottle_2=false]").por(9, F + 1, 7, "composter[level=6]")
+    p.por(3, F + 1, 6, "bookshelf").por(3, F + 2, 6, "potted_allium")
+    mesa(p, e, 6, F + 1, 8, "potted_lily_of_the_valley"), assento(p, 5, F + 1, 8, "east", e.madeira), assento(p, 7, F + 1, 8, "west", e.madeira)
+    prateleira(p, e, 6, F + 3, 11, "north", "allium", "honey_bottle", "fern"), prateleira(p, e, 5, F + 3, 11, "north", "glass_bottle", "lily_of_the_valley", "bowl")
+    luz(p, 6, F + 4, 8)
+    for x, z in ((4, 7), (5, 9), (8, 7), (8, 9)):
+        p.por(x, F + 3, z, "hanging_roots")
+    p.marcar("ponto", 8, C + 1, 0)
     return p.fechar()
