@@ -18,11 +18,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.FormattedCharSequence;
 
@@ -37,11 +35,13 @@ final class PaginaPlumas {
 	private static int tocada = -1;
 
 	private final Font font;
-	/** Canto do estandarte na última vez em que foi desenhado (para o clique). */
+	private final Areas toque;
+	/** Canto do estandarte na última vez em que foi desenhado. */
 	private int ex = -1000, ey = -1000;
 
-	PaginaPlumas(Font font) {
+	PaginaPlumas(Font font, Areas toque) {
 		this.font = font;
+		this.toque = toque;
 	}
 
 	/** O que a página da direita diz de uma pluma: de quem falta, nada que entregue o nome. */
@@ -71,9 +71,14 @@ final class PaginaPlumas {
 	void desenhar(GuiGraphics g, List<String> vencidos, int pe, int meio, int pd, int py, int ph, int mx, int my) {
 		ex = (pe + meio - LARG) / 2;
 		ey = py + 4 + (ph - 22 - ALT) / 2;
-		final int sob = pluma(mx, my);
+		int sob = -1;
 		for (int i = 0; i < Plumas.MESTRES.size(); i++) {
 			final String slug = Plumas.MESTRES.get(i);
+			final int k = i;
+			final int[] p = ponto(i);
+			if (toque.por("pluma" + i, p[0] - 12, p[1] - 12, 24, 24, mx, my, (x, y) -> pluma(x, y) == k, () -> tocar(k)))
+				sob = i;
+			toque.folha();
 			imagem(g, vencidos.contains(slug) ? slug : "palha_" + i, ex, ey, LARG, LEQUE);
 		}
 		if (tocada >= 0)
@@ -124,9 +129,13 @@ final class PaginaPlumas {
 		imagem(g, "lugar_sete", x + (w - LUGAR_L) / 2, y, LUGAR_L, LUGAR_A);
 		bx = x + (w - BOTAO_L) / 2;
 		by = y + LUGAR_A + 4;
-		final boolean pode = s == NoiteDosSete.Situacao.LIVRE, sobre = noBotao(mx, my);
-		Terreiro.botao(g, font, bx, by, BOTAO_L, BOTAO_A, Textos.s("noite.botao"), pode && sobre, pode);
-		if (pode && sobre)
+		final boolean pode = s == NoiteDosSete.Situacao.LIVRE, sobre = pode && toque.por("sete", bx, by, BOTAO_L, BOTAO_A, mx, my, () -> {
+			// a tela fecha: é hora de achar um bom lugar e esperar os sete
+			ClientPlayNetworking.send(new NoiteDosSete.Chamar());
+			Minecraft.getInstance().setScreen(null);
+		});
+		Terreiro.botao(g, font, bx, by, BOTAO_L, BOTAO_A, Textos.s("noite.botao"), sobre, pode);
+		if (sobre)
 			dica.addAll(font.split(Textos.t("noite.botao.dica"), 200));
 	}
 
@@ -142,10 +151,6 @@ final class PaginaPlumas {
 	private static NoiteDosSete.Situacao situacao() {
 		final var jogador = Minecraft.getInstance().player;
 		return jogador == null ? NoiteDosSete.Situacao.FALTA : NoiteDosSete.situacao(jogador);
-	}
-
-	private boolean noBotao(double mx, double my) {
-		return Galinheiro.sobre(mx, my, bx, by, BOTAO_L, BOTAO_A);
 	}
 
 	/** O meio do botão "Chamar os sete" (para o teste automático). */
@@ -179,7 +184,7 @@ final class PaginaPlumas {
 		final int ix = x + (w - LUGAR_L) / 2, iy = y + 42;
 		imagem(g, "lugar_" + slug, ix, iy, LUGAR_L, LUGAR_A);
 		linhas(g, Component.literal(d.pe()), x, iy + LUGAR_A + 5, w, LivroAntigo.TINTA_SUAVE);
-		if (mx >= ix && mx < ix + LUGAR_L && my >= iy && my < iy + LUGAR_A)
+		if (toque.ler("lugar", ix, iy, LUGAR_L, LUGAR_A, mx, my))
 			dica.addAll(font.split(Textos.t("plumas.lugares", String.join(", ", biomas(m.biomas()))), 200));
 	}
 
@@ -227,20 +232,5 @@ final class PaginaPlumas {
 	int[] ponto(int i) {
 		final double a = Math.toRadians((i - 3) * 24);
 		return new int[] { (int) Math.round(ex + NO_X + Math.sin(a) * 64), (int) Math.round(ey + NO_Y - Math.cos(a) * 64) };
-	}
-
-	boolean clicar(double mx, double my) {
-		if (noBotao(mx, my) && situacao() == NoiteDosSete.Situacao.LIVRE) {
-			// a tela fecha: é hora de achar um bom lugar e esperar os sete
-			ClientPlayNetworking.send(new NoiteDosSete.Chamar());
-			Minecraft.getInstance().setScreen(null);
-			return true;
-		}
-		final int i = pluma(mx, my);
-		if (i < 0)
-			return false;
-		tocar(i);
-		Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.BOOK_PAGE_TURN, 1f));
-		return true;
 	}
 }

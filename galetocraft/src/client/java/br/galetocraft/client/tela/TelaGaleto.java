@@ -121,15 +121,17 @@ public class TelaGaleto extends TelaBase {
 		for (String nome : new String[] { "compadres", "mato" }) {
 			final String txt = Textos.s(nome + ".fita");
 			final int ate = x;
-			if (noBando || nome.equals("mato"))
+			final boolean pode = noBando || nome.equals("mato");
+			if (pode)
 				x = LivroAntigo.fita(g, font, toque, nome, ate, y, 12, nome.equals("mato") ? 0xFF6A4526 : LivroAntigo.FITA_DOURADA, txt, false, mx, my,
 						() -> minecraft.setScreen(nome.equals("mato") ? new TelaSoltar(this, atual()) : new TelaCompadres(this, galeto.id())));
 			else {
 				x -= font.width(txt) + 12;
+				toque.ler(nome + ".fora", x, y, ate - x, 20, mx, my);
 				LivroAntigo.fita(g, font, x, y, ate - x, 12, 0xFF6A5A44, txt, false);
 			}
-			if (Galinheiro.sobre(mx, my, x, y, ate - x, 20))
-				dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t(nome + ".fita." + (testeFita(nome) != null ? "dica" : "fora"))));
+			if (toque.acesa(pode ? nome : nome + ".fora", mx, my))
+				dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t(nome + ".fita." + (pode ? "dica" : "fora"))));
 			x -= 4;
 		}
 	}
@@ -168,7 +170,7 @@ public class TelaGaleto extends TelaBase {
 			final int px = x + font.width(esp.nome()) * escNome + 4, py = y + 9 + 2 * escNome;
 			Galinheiro.sprite(g, "pena_dourada", px, py, Galinheiro.PENA, Galinheiro.PENA);
 			peninha = new double[] { px + Galinheiro.PENA / 2.0, py + Galinheiro.PENA / 2.0 };
-			if (Galinheiro.sobre(mx, my, px - 2, py - 2, Galinheiro.PENA + 4, Galinheiro.PENA + 4))
+			if (toque.ler("pena", px - 2, py - 2, Galinheiro.PENA + 4, Galinheiro.PENA + 4, mx, my))
 				dica.addAll(Galinheiro.dicaDaPena(font));
 		}
 
@@ -198,7 +200,7 @@ public class TelaGaleto extends TelaBase {
 		final int yRodape = y + h - 10;
 		g.drawString(font, peso, x, yRodape, TINTA_SUAVE, false);
 		g.drawString(font, alas, x + w - font.width(alas), yRodape, TINTA_SUAVE, false);
-		if (mx >= x && mx < x + w && my >= yRodape - 1 && my < yRodape + 9)
+		if (toque.ler("peso", x, yRodape - 1, w, 10, mx, my))
 			dica.addAll(font.split(Textos.t("ficha.peso.dica"), 200));
 
 		final List<FormattedCharSequence> passiva = font.split(Component.literal("◆ " + (esp.passiva() == null ? "-" : esp.passiva(lingua))), w);
@@ -208,7 +210,7 @@ public class TelaGaleto extends TelaBase {
 			g.drawString(font, l, x, ly, VERMELHA, false);
 			ly += 10;
 		}
-		if (mx >= x && mx < x + w && my >= yPassiva - 1 && my < ly && esp.passivaDescricao() != null) {
+		if (toque.ler("passiva", x, yPassiva - 1, w, ly - yPassiva, mx, my) && esp.passivaDescricao() != null) {
 			dica.addAll(font.split(Component.literal("◆ " + esp.passiva(lingua)), 200));
 			dica.addAll(font.split(Component.literal(esp.passivaDescricao(lingua)), 200));
 		}
@@ -249,12 +251,13 @@ public class TelaGaleto extends TelaBase {
 		final int l = Medalha.LADO, x = direita - l;
 		final InteractionHand mao = maoComAgrado();
 		medalha = new double[] { x + l / 2.0, y + l / 2.0 };
-		if (mao != null)
-			toque.por("dar", x, y, l, l, mx, my, () -> ClientPlayNetworking.send(new Itens.Dar(galeto.id(), mao == InteractionHand.OFF_HAND, 0)));
 		final String leva = Textos.s("agrado.leva", "").trim();
 		final boolean baixinha = i != null && y + l + 14 > placaLevar;
+		final int de = baixinha ? x : x - 3 - font.width(leva);
+		final boolean aqui = mao == null ? toque.ler("leva", de, y, direita - de, l, mx, my)
+				: toque.por("dar", de, y, direita - de, l, mx, my, () -> ClientPlayNetworking.send(new Itens.Dar(galeto.id(), mao == InteractionHand.OFF_HAND, 0)));
 		if (!baixinha)
-			g.drawString(font, leva, x - 3 - font.width(leva), y + 6, TINTA_SUAVE, false);
+			g.drawString(font, leva, de, y + 6, TINTA_SUAVE, false);
 		Medalha.desenhar(g, i, x + l / 2f, y + l / 2f, 1, true);
 		if (i != null) {
 			final String tirar = Textos.s("agrado.tirar");
@@ -267,8 +270,7 @@ public class TelaGaleto extends TelaBase {
 			}
 		} else if (mao != null)
 			g.drawCenteredString(font, "+", x + l / 2, y + 6, COR_BORDA);
-		final int ate = baixinha ? x : x - 3 - font.width(leva);
-		if (!Galinheiro.sobre(mx, my, ate, y, direita - ate, l))
+		if (!aqui)
 			return;
 		dica.clear();
 		if (i == null)
@@ -361,18 +363,17 @@ public class TelaGaleto extends TelaBase {
 			final String sg = String.valueOf(ind.sangue(a)), tp = String.valueOf(ind.tempera(a));
 			g.drawString(font, sg, colSg - font.width(sg), ly, TINTA_SUAVE, false);
 			g.drawString(font, tp, colTp - font.width(tp), ly, TINTA_SUAVE, false);
-			if (my >= ly - 1 && my < ly + 10 && mx >= x && mx < colSg - 24)
+			if (toque.ler("atributo." + a.name(), x, ly - 1, colSg - 24 - x, 10, mx, my))
 				dica.addAll(font.split(Component.literal(a.nome(lingua) + ": " + valor), 200));
 			ly += 10;
 		}
-		if (my >= topoAtr && my < ly) {
-			if (mx >= colSg - 20 && mx < colSg + 2) {
-				dica.addAll(font.split(Textos.t("ficha.sangue", siglaSg).withColor(0xE5534B), 200));
-				dica.addAll(font.split(Textos.t("ficha.sangue.dica"), 200));
-			} else if (mx >= colTp - 20 && mx < colTp + 2) {
-				dica.addAll(font.split(Textos.t("ficha.tempera", siglaTp).withColor(0xD9A05B), 200));
-				dica.addAll(font.split(Textos.t("ficha.tempera.dica", Individuo.TEMPERA_POR_VITORIA, Individuo.TEMPERA_MAXIMA), 200));
-			}
+		if (toque.ler("sangue", colSg - 20, topoAtr - 1, 21, ly - topoAtr + 1, mx, my)) {
+			dica.addAll(font.split(Textos.t("ficha.sangue", siglaSg).withColor(0xE5534B), 200));
+			dica.addAll(font.split(Textos.t("ficha.sangue.dica"), 200));
+		}
+		if (toque.ler("tempera", colTp - 20, topoAtr - 1, 21, ly - topoAtr + 1, mx, my)) {
+			dica.addAll(font.split(Textos.t("ficha.tempera", siglaTp).withColor(0xD9A05B), 200));
+			dica.addAll(font.split(Textos.t("ficha.tempera.dica", Individuo.TEMPERA_POR_VITORIA, Individuo.TEMPERA_MAXIMA), 200));
 		}
 		ly += 3;
 
@@ -390,7 +391,7 @@ public class TelaGaleto extends TelaBase {
 			final int qx = x, qy = ly + i * (qh + 1);
 			if (qy + qh > y + h)
 				break;
-			final boolean sobre = mx >= qx && mx < qx + qw && my >= qy && my < qy + qh;
+			final boolean sobre = toque.ler("golpe" + i, qx, qy, qw, qh, mx, my);
 			final int c = tinta(gp.elemento());
 			g.fill(qx, qy, qx + qw, qy + qh, sobre ? 0x38A0783C : 0x1CA0783C);
 			g.renderOutline(qx, qy, qw, qh, sobre ? c : LivroAntigo.misturar(PERGAMINHO, c, 0.5));

@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.stream.IntStream;
+import java.util.function.BooleanSupplier;
 
 import br.galetocraft.captura.CapturaPena;
 import br.galetocraft.captura.Cisma;
@@ -185,26 +185,41 @@ public final class CapturaCena implements CenaNoJogo {
 		palco.fazerNoCliente(mc -> mc.gui.getChat().clearMessages(true));
 		palco.conferir(palco.noServidor(p -> PenaNoPalco.tentar(p, achar(p, g))), nome + ": o feixe prende");
 		palco.conferir(palco.esperarAte(20, () -> mostra(g) == Momento.PRENDEU), nome + ": o cliente mostra o feixe");
+		if (FILME) {
+			seguido(nome + "_prende", 60, () -> mostra(g) == Momento.PRENDEU);
+			seguido(nome + (pega ? "_pegou" : "_escapou"), 30, () -> true);
+			return;
+		}
 		final Vec3 onde = palco.noServidor(p -> achar(p, g).position());
 		quadros(nome + "_prende", 2, 6, 15, 24);
 		palco.conferirIgual(onde, palco.noServidor(p -> achar(p, g).position()), nome + ": preso, ele não sai do lugar");
-		palco.conferir(palco.esperarAte(40, () -> {
-			if (FILME)
-				palco.foto(nome + "_prende_ate_o_fim");
-			return mostra(g) != Momento.PRENDEU;
-		}), nome + ": sai o resultado");
-		quadros(nome + (pega ? "_pegou" : "_escapou"), 1, 4, 7, 9, 12, FILME ? 30 : 16);
+		palco.conferir(palco.esperarAte(40, () -> mostra(g) != Momento.PRENDEU), nome + ": sai o resultado");
+		quadros(nome + (pega ? "_pegou" : "_escapou"), 1, 4, 7, 9, 12, 16);
 		palco.conferirIgual(pega, palco.noServidor(p -> achar(p, g) == null), nome + ": " + (pega ? "ele foi com o jogador" : "ele ficou no mato"));
 	}
 
-	/** Fotos nestes ticks, contados de agora. */
+	/** Fotos nestes ticks, contados de agora. Tirar uma foto já gasta um tick, ou mais: quem conta é o relógio do jogador. */
 	private void quadros(String nome, int... quando) {
-		int agora = 0;
-		for (int t : FILME ? IntStream.rangeClosed(1, quando[quando.length - 1]).toArray() : quando) {
-			palco.esperar(t - agora);
-			agora = t;
-			palco.foto(nome + "_" + (t < 10 ? "0" : "") + t);
+		final int de = tique();
+		for (int t : quando) {
+			palco.esperar(Math.max(0, de + t - tique()));
+			quadro(nome, t);
 		}
+	}
+
+	/** O filme: uma foto atrás da outra enquanto isto vale. */
+	private void seguido(String nome, int ate, BooleanSupplier enquanto) {
+		final int de = tique();
+		for (int t = 0; t <= ate && enquanto.getAsBoolean(); t = tique() - de)
+			quadro(nome, t);
+	}
+
+	private void quadro(String nome, int t) {
+		palco.foto(nome + "_" + (t < 10 ? "0" : "") + t);
+	}
+
+	private int tique() {
+		return palco.noCliente(mc -> mc.player.tickCount);
 	}
 
 	// ---------------------------------------------------------------- três erros e a cisma

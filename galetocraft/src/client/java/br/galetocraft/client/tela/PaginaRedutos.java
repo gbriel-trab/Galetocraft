@@ -31,7 +31,7 @@ final class PaginaRedutos {
 		g.drawString(font, Textos.s("reduto.fita"), x, y, LivroAntigo.TINTA_VERMELHA, false);
 		final String conta = MeusRedutos.lugares().redutos().size() + "/" + Numeros.REDUTOS;
 		g.drawString(font, conta, x + w - font.width(conta), y, LivroAntigo.TINTA_SUAVE, false);
-		if (Galinheiro.sobre(mx, my, x + w - font.width(conta) - 2, y - 1, font.width(conta) + 4, 10))
+		if (toque.ler("conta", x + w - font.width(conta) - 2, y - 1, font.width(conta) + 4, 10, mx, my))
 			dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("reduto.conta", MeusRedutos.lugares().redutos().size(), Numeros.REDUTOS)));
 		int ly = y + 13;
 		for (int i = 0; i < linhas.size(); i++) {
@@ -41,9 +41,10 @@ final class PaginaRedutos {
 			g.drawString(font, LivroAntigo.caber(font, MeusRedutos.bioma(r.bioma()).getString(), fim - nome - 3), nome, ly + 5, LivroAntigo.TINTA, false);
 			g.drawString(font, MeusRedutos.conta(r), fim, ly + 5, LivroAntigo.TINTA_SUAVE, false);
 			g.drawString(font, LivroAntigo.caber(font, MeusRedutos.longe(r).getString(), w - 78), x + 6, ly + 17, LivroAntigo.TINTA_SUAVE, false);
+			final boolean aqui = toque.ler("reduto" + i, x, ly, w, LINHA - 2, mx, my);
 			if (segurar.get(i).desenhar(g, font, toque, "desfazer" + i, x + w - 66, ly + 13, 63, 13, Textos.s("reduto.desfazer"), mx, my, tick, true, 0xFF9E2A22))
 				dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("reduto.desfazer.dica")));
-			else if (Galinheiro.sobre(mx, my, x, ly, w, LINHA - 2)) {
+			else if (aqui) {
 				dica.addAll(Galinheiro.frase(font, 0xFFF4E0, MeusRedutos.explica(r)));
 				dica.addAll(Galinheiro.frase(font, Galinheiro.DICA_SUAVE, Textos.t("reduto.lugar", r.onde().getX(), r.onde().getZ())));
 			}
@@ -58,7 +59,7 @@ final class PaginaRedutos {
 				g.blitSprite(RenderPipelines.GUI_TEXTURED, MeusRedutos.sprite("reduto"), x + i * 14, ly, 13, 11, i < (int) l[1] ? 0xFFFFFFFF : 0x50FFFFFF);
 			g.drawString(font, LivroAntigo.caber(font, MeusRedutos.bioma(s.bioma()).getString(), w - Numeros.SOLTOS * 14 - 4), x + Numeros.SOLTOS * 14 + 4, ly + 2,
 					LivroAntigo.TINTA_SUAVE, false);
-			if (Galinheiro.sobre(mx, my, x, ly - 1, w, 13)) {
+			if (toque.ler("juntando" + s.onde().getX() + "," + s.onde().getZ(), x, ly - 1, w, 13, mx, my)) {
 				dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("reduto.juntando", l[1], Numeros.SOLTOS)));
 				dica.addAll(Galinheiro.frase(font, Galinheiro.DICA_SUAVE, Textos.t("reduto.lugar", s.onde().getX(), s.onde().getZ())));
 			}

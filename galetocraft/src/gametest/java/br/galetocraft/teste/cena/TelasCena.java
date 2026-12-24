@@ -1,0 +1,504 @@
+package br.galetocraft.teste.cena;
+
+import java.util.ArrayDeque;
+import java.util.Arrays;
+import java.util.Deque;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.Consumer;
+import java.util.function.Function;
+import java.util.function.Predicate;
+import java.util.function.Supplier;
+import java.util.stream.IntStream;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import br.galetocraft.captura.Descobertas;
+import br.galetocraft.captura.EquipeTreinador;
+import br.galetocraft.captura.EquipeTreinador.Guardado;
+import br.galetocraft.casa.Moradores;
+import br.galetocraft.client.tela.*;
+import br.galetocraft.comercio.Comercio;
+import br.galetocraft.dados.DadosGaletocraft;
+import br.galetocraft.dados.Especie;
+import br.galetocraft.desafio.Bilhete;
+import br.galetocraft.desafio.Escada;
+import br.galetocraft.desafio.Espantalhos;
+import br.galetocraft.desafio.Ficha;
+import br.galetocraft.estreia.Estreia;
+import br.galetocraft.galista.Aparencia;
+import br.galetocraft.galista.GalistaEntity;
+import br.galetocraft.galista.Galistas;
+import br.galetocraft.itens.ItemDeRinha;
+import br.galetocraft.jogador.Recados;
+import br.galetocraft.lacos.LugaresDoMato;
+import br.galetocraft.lacos.LugaresDoMato.Reduto;
+import br.galetocraft.lacos.LugaresDoMato.Solto;
+import br.galetocraft.lacos.Redutos;
+import br.galetocraft.lacos.Troca;
+import br.galetocraft.mapa.Notas;
+import br.galetocraft.mestre.Cadeiras;
+import br.galetocraft.mestre.MestreEntity;
+import br.galetocraft.mestre.Mestres;
+import br.galetocraft.mestre.Motes;
+import br.galetocraft.mestre.NoiteDosSete;
+import br.galetocraft.mestre.Plumas;
+import br.galetocraft.registro.ModEntidades;
+import br.galetocraft.registro.ModItens;
+import br.galetocraft.rinha.Facanha;
+import br.galetocraft.rinha.Mote;
+import br.galetocraft.vila.Oficio;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Abre todas as telas do mod (menos a da Rinha), nas duas línguas e na menor janela em que elas cabem, e anda por cada uma sem o
+ * mouse: o Tab para em tudo o que se toca ou se lê, as quatro setas chegam aos mesmos lugares, e nada sai da janela, nem a dica.
+ * Depois, os costumes que valem em todas: a seta na beira de uma lista, a caixa de escrever, o Shift, o Plantel sem mouse.
+ * <p>
+ * GALETO_TELAS=mestre,troca… abre só estas (e "costumes", a segunda parte).
+ */
+public final class TelasCena implements CenaNoJogo {
+	private static final List<String> SO = List.of(System.getenv().getOrDefault("GALETO_TELAS", "").split(","));
+	private static final int[] SETAS = { InputConstants.KEY_DOWN, InputConstants.KEY_UP, InputConstants.KEY_LEFT, InputConstants.KEY_RIGHT };
+	private static final BlockPos POLEIRO = new BlockPos(-3, -60, 2), PERTO = new BlockPos(1, -60, 1);
+	private Palco palco;
+	private String lingua;
+
+	@Override
+	public void rodar(Palco palco) {
+		this.palco = palco;
+		palco.limpar();
+		palco.chegar();
+		palco.acordar(16);
+		encher();
+		for (String l : List.of("pt", "en")) {
+			lingua = l;
+			final String antes = palco.lingua(l.equals("pt") ? "pt_br" : "en_us");
+			gente();
+			doJogador();
+			doLivro();
+			deConversa();
+			palco.lingua(antes);
+		}
+		if (querem("costumes"))
+			costumes();
+		if (querem("orelhas"))
+			orelhas();
+		palco.fazerNoCliente(mc -> mc.setScreen(null));
+		palco.comando("setblock -3 -60 2 air");
+		palco.fazerNoServidor(p -> {
+			p.removeAttached(Descobertas.TIPO);
+			p.removeAttached(Plumas.TIPO);
+			p.setAttached(Moradores.TIPO, Map.of());
+			Redutos.testeGuardar(p, LugaresDoMato.NENHUM);
+			Recados.testeEsquecer(p);
+			p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+		});
+		palco.limpar();
+	}
+
+	private static boolean querem(String nome) {
+		return SO.get(0).isEmpty() || SO.contains(nome);
+	}
+
+	// ---------------------------------------------------------------- o jogador que tem de tudo
+
+	private void encher() {
+		palco.comando("setblock -3 -60 2 galetocraft:poleiro");
+		palco.fazerNoServidor(p -> {
+			EquipeTreinador eq = new EquipeTreinador(List.of(), List.of(), true, true);
+			for (int volta = 0; volta < 2; volta++)
+				for (Especie e : DadosGaletocraft.get().especies())
+					eq = eq.comCapturado(Palco.galeto(e.id() + ":" + (8 + (e.numero() * 7 + volta * 13) % 60), p.getRandom()));
+			final Guardado um = eq.equipe().get(0);
+			eq = eq.mudar(um.id(), g -> g.comMemoria(g.memoria().comApelido("#teimoso")).comAgrado(ItemDeRinha.CHAPEU_DE_PALHA));
+			EquipeTreinador.gravar(p, eq);
+			p.setAttached(Descobertas.TIPO, Descobertas.VAZIA);
+			for (Especie e : DadosGaletocraft.get().especies())
+				if (e.numero() <= 14)
+					Descobertas.capturar(p, e, um.individuo());
+				else if (e.numero() <= 19)
+					Descobertas.encontrar(p, e);
+			p.setAttached(Plumas.TIPO, Plumas.MESTRES.subList(0, 3));
+			for (Guardado g : eq.equipe().subList(0, 2))
+				Moradores.atender(p, new Moradores.Morar(POLEIRO, g.id(), true));
+			Redutos.testeGuardar(p, new LugaresDoMato(List.of(solto("taturico", 0), solto("taturico", 4), solto("taturico", 8), solto("taturico", 900)),
+					List.of(reduto("taturico", 900, "mangrove_swamp"), reduto("taturico", -700, "dark_forest"), reduto("morcegalo", 2000, "dripstone_caves"),
+							reduto("faiscoco", 3000, "forest"), reduto("espinhoco", 4000, "desert"))));
+			for (Recados.Assunto a : Recados.Assunto.values())
+				Recados.guardar(p, a, Component.literal("Um recado de teste sobre " + a.id()), a.ordinal() % 3 == 0 ? new BlockPos(60, -60, a.ordinal()) : null);
+		});
+		palco.esperar(10);
+	}
+
+	private static Solto solto(String especie, int x) {
+		return new Solto(especie, "minecraft:overworld", new BlockPos(x, 70, 0), "minecraft:savanna");
+	}
+
+	private static Reduto reduto(String especie, int x, String bioma) {
+		return new Reduto(especie, "minecraft:overworld", new BlockPos(x, 70, 0), "minecraft:" + bioma, 0);
+	}
+
+	/** Dois Mestres e um galista, parados perto do jogador. */
+	private void gente() {
+		palco.semNinguem();
+		palco.comando("tp @p 0.5 -60 0.5 0 0");
+		palco.fazerNoServidor(p -> {
+			for (String slug : List.of("mare", "terreiro")) {
+				final MestreEntity m = ModEntidades.MESTRE.create(p.level(), EntitySpawnReason.COMMAND);
+				m.definir(slug, 2);
+				m.setNoAi(true);
+				m.snapTo(slug.equals("mare") ? 0.5 : -3.5, -60, 5, 180, 0);
+				p.level().addFreshEntity(m);
+			}
+			GalistaCena.boneco(p, Aparencia.VAQUEIRO, new Vec3(3.5, -60, 5), 180);
+		});
+		palco.esperar(5);
+	}
+
+	private <T extends Entity> int perto(Class<T> quem, Predicate<T> qual) {
+		return palco.noCliente(mc -> mc.level.getEntitiesOfClass(quem, mc.player.getBoundingBox().inflate(9), qual).get(0).getId());
+	}
+
+	private static Guardado meu(Minecraft mc, int i) {
+		return EquipeTreinador.de(mc.player).todos().get(i);
+	}
+
+	private static List<Ficha> trio(Minecraft mc) {
+		return IntStream.of(6, 9, 13).mapToObj(i -> Ficha.de(meu(mc, i))).toList();
+	}
+
+	// ---------------------------------------------------------------- as telas
+
+	private void doJogador() {
+		tela("inicial", TelaInicial::new, t -> ((TelaInicial) t).escolher("cocorrego"));
+		tela("bando", TelaEquipe::new);
+		tela("plantel", () -> new TelaPlantel(null));
+		tela("ficha", mc -> new TelaGaleto(null, meu(mc, 0)));
+		tela("golpes", mc -> new TelaGolpes(null, meu(mc, 0)));
+		tela("compadres", mc -> new TelaCompadres(null, meu(mc, 0).id()));
+		tela("soltar", mc -> new TelaSoltar(null, meu(mc, 7)));
+		tela("redutos", TelaRedutos::new);
+		tela("sons", () -> new TelaSons(null));
+		tela("sons_mapa", () -> new TelaSons(null, true));
+		tela("nome", mc -> new TelaNome(meu(mc, 3), Facanha.VOLTA_POR_CIMA, true));
+		palco.fazerNoServidor(p -> p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ItemDeRinha.GUIZO.item())));
+		palco.esperar(3);
+		tela("adereco", mc -> new TelaAgrado(InteractionHand.MAIN_HAND, mc.player.getMainHandItem()));
+		palco.fazerNoServidor(p -> p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItens.RACAO_DE_TREINO, 3)));
+		palco.esperar(3);
+		tela("racao", mc -> new TelaAgrado(InteractionHand.MAIN_HAND, mc.player.getMainHandItem()));
+		palco.fazerNoServidor(p -> p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY));
+		tela("mapa", TelaMapa::new);
+		tela("nota", () -> new TelaNota(null, new Notas.Nota(Level.OVERWORLD, new BlockPos(10, -60, 10), "Pântano", 2), true));
+	}
+
+	private void doLivro() {
+		tela("livro_comeco", () -> new TelaGaletario(0));
+		tela("livro_especies", () -> new TelaGaletario(1));
+		tela("livro_golpes", () -> new TelaGaletario(2), t -> ((TelaGaletario) t).selecionarGolpe("G067"));
+		tela("livro_plumas", () -> new TelaGaletario(3));
+		plumas(Plumas.MESTRES.size());
+		tela("livro_sete", () -> new TelaGaletario(3));
+		plumas(3);
+		for (int i = 0; i < 3; i++) {
+			final int lista = i;
+			tela("especie" + i, () -> new TelaEspecie(null, DadosGaletocraft.get().especie("taturico")), t -> ((TelaEspecie) t).abrirLista(lista));
+		}
+		tela("caderneta", TelaCaderneta::new);
+		tela("recados", TelaRecados::new);
+		tela("cartela", TelaCartela::new);
+		tela("alas", TelaAlas::new);
+		tela("estandarte", TelaEstandarte::new);
+	}
+
+	private void plumas(int n) {
+		palco.fazerNoServidor(p -> p.setAttached(Plumas.TIPO, List.copyOf(Plumas.MESTRES.subList(0, n))));
+		palco.esperar(3);
+	}
+
+	private void deConversa() {
+		final int mestre = perto(MestreEntity.class, m -> m.slug().equals("mare")), doTerreiro = perto(MestreEntity.class, m -> m.slug().equals("terreiro"));
+		final int galista = perto(GalistaEntity.class, g -> true);
+		tela("mestre", () -> new TelaMestre(new Mestres.Abrir(mestre, "mare", 2, 2)));
+		tela("mestre_golpe", () -> new TelaMestre(new Mestres.Abrir(doTerreiro, "terreiro", 2, 0)),
+				t -> tocar("golpe." + palco.noCliente(mc -> ((TelaMestre) t).primeiroGolpe(meu(mc, 0).id()))));
+		tela("cadeira", mc -> new TelaCadeira(new Cadeiras.Abrir(mestre, "mare", 3, Motes.daNoite(5, "mare", 3).stream().map(Mote::id).toList(), "ELETRICO", false)));
+		tela("noite", () -> new TelaNoite(new NoiteDosSete.Escolher(mestre, 1, List.of("sirenoco", "axococo", "cocorrego"))));
+		tela("galista", () -> new TelaGalista(galista, List.of(new Galistas.Galeto("salambrasa", 11), new Galistas.Galeto("espinhoco", 12))));
+		tela("poleiro", () -> new TelaPoleiro(new Moradores.Abrir(POLEIRO, true, "", List.of())));
+		tela("poleiro_visita", () -> new TelaPoleiro(new Moradores.Abrir(POLEIRO, false, "Bia_do_Terreiro9", List.of(
+				new Moradores.Visto("taturico", 12, false, Component.literal("Taturico")), new Moradores.Visto("vagalo", 31, true, Component.literal("Vagalo"))))));
+		tela("escada", mc -> new TelaEscada(new Escada.Abrir(PERTO, 11, 14, trio(mc), List.of(new Escada.Recorde("Bia_do_Terreiro9", 17), new Escada.Recorde("Tonho", 13),
+				new Escada.Recorde("MariaBonita", 11), new Escada.Recorde("Zeca", 10)))));
+		tela("espantalho", mc -> new TelaEspantalho(espantalho(mc, true)), t -> tocar("aba0"));
+		tela("espantalho_papeis", mc -> new TelaEspantalho(espantalho(mc, true)));
+		tela("espantalho_visita", mc -> new TelaEspantalho(espantalho(mc, false)));
+		tela("convite", TelaConvite.class, () -> mandar(new Estreia.Convite(true, "taturico")));
+		mandar(new Estreia.Convite(false, ""));
+		tela("troca", TelaTroca.class, () -> palco.fazerNoServidor(p -> {
+			final List<Guardado> todos = EquipeTreinador.de(p).todos();
+			ServerPlayNetworking.send(p, new Troca.Estado(Troca.Fase.ESCOLHENDO, p.getId(), "Bia_do_Terreiro9", Optional.of(todos.get(8)), Optional.of(todos.get(22)), true));
+		}));
+		mandar(new Troca.Estado(Troca.Fase.ACABOU, 0, "", Optional.empty(), Optional.empty(), false));
+		tela("loja", TelaLoja.class, () -> palco.fazerNoServidor(p -> Comercio.conversar(p, LojasCena.chamar(p, Oficio.values()[0], 0, "fazenda", null))));
+	}
+
+	private void mandar(CustomPacketPayload pacote) {
+		palco.fazerNoServidor(p -> ServerPlayNetworking.send(p, pacote));
+		palco.esperar(3);
+	}
+
+	private static Espantalhos.Abrir espantalho(Minecraft mc, boolean dele) {
+		return new Espantalhos.Abrir(PERTO, false, dele ? mc.player.getGameProfile().name() : "Bia_do_Terreiro9", dele, true, dele, 40, trio(mc), !dele ? List.of()
+				: IntStream.range(0, Bilhete.CABEM).mapToObj(i -> new Bilhete(new UUID(1, i), i % 2 == 0 ? "MariaBonita" : "Zeca", 20 + i, i % 4, i % 3, i % 5)).toList());
+	}
+
+	// ---------------------------------------------------------------- abrir e passear
+
+	private void tela(String nome, Supplier<Screen> qual) {
+		tela(nome, mc -> qual.get());
+	}
+
+	private void tela(String nome, Supplier<Screen> qual, Consumer<TelaBase> mexe) {
+		tela(nome, mc -> qual.get(), mexe);
+	}
+
+	private void tela(String nome, Function<Minecraft, Screen> qual) {
+		tela(nome, qual, t -> {});
+	}
+
+	private void tela(String nome, Function<Minecraft, Screen> qual, Consumer<TelaBase> mexe) {
+		if (!querem(nome))
+			return;
+		palco.fazerNoCliente(mc -> mc.setScreen(qual.apply(mc)));
+		palco.esperar(1);
+		if (palco.noCliente(mc -> mc.screen instanceof TelaBase))
+			mexe.accept(palco.noCliente(mc -> (TelaBase) mc.screen));
+		passear(nome);
+	}
+
+	private void tela(String nome, Class<? extends TelaBase> tipo, Runnable abre) {
+		if (!querem(nome))
+			return;
+		palco.fazerNoCliente(mc -> mc.setScreen(null));
+		abre.run();
+		palco.esperarAte(300, () -> palco.noCliente(mc -> tipo.isInstance(mc.screen)));
+		passear(nome);
+	}
+
+	private TelaBase aberta(Minecraft mc) {
+		return (TelaBase) mc.screen;
+	}
+
+	/** O Tab dá a volta inteira, as setas chegam a todo lugar, e tudo fica dentro da janela. */
+	private void passear(String nome) {
+		final String onde = lingua + "_" + nome;
+		Ponteiro.mover(palco, 1, 1);
+		palco.esperar(8);
+		palco.conferir(palco.noCliente(mc -> mc.screen instanceof TelaBase), onde + ": a tela abriu e ficou aberta");
+		if (!palco.noCliente(mc -> mc.screen instanceof TelaBase))
+			return;
+		palco.fazerNoCliente(mc -> mc.getToastManager().clear());
+		palco.esperar(1);
+		palco.foto(onde);
+		final int[] janela = Ponteiro.tela(palco);
+		final Set<String> todas = Set.copyOf(palco.noCliente(mc -> aberta(mc).testeToques().keySet()));
+		palco.conferir(!todas.isEmpty(), onde + ": há o que tocar");
+		final Set<String> foi = new LinkedHashSet<>(), fora = new LinkedHashSet<>(), perdidas = new LinkedHashSet<>();
+		String maior = "";
+		int area = 0;
+		for (int i = 0; i < 150; i++) {
+			palco.contexto.getInput().pressKey(InputConstants.KEY_TAB);
+			palco.esperar(1);
+			final String aqui = palco.noCliente(mc -> aberta(mc).testeTeclado());
+			palco.noCliente(mc -> aberta(mc).testeToques()).forEach((n, r) -> {
+				if (sai(r, janela))
+					fora.add(n + Arrays.toString(r));
+			});
+			final int[] dica = palco.noCliente(mc -> aberta(mc).testeDica());
+			if (dica != null && sai(dica, janela))
+				fora.add("a dica de " + aqui + Arrays.toString(dica));
+			final int[] dela = palco.noCliente(mc -> aberta(mc).testeToques().get(aqui));
+			if (dica != null && dela != null && (longe(dica[0], dica[2], dela[0], dela[2]) || longe(dica[1], dica[3], dela[1], dela[3])))
+				perdidas.add(aqui + Arrays.toString(dela) + Arrays.toString(dica));
+			if (dica != null && dica[2] * dica[3] > area) {
+				area = dica[2] * dica[3];
+				maior = aqui;
+			}
+			if (!foi.add(aqui))
+				break;
+		}
+		palco.conferir(fora.isEmpty(), onde + ": nada sai da janela de " + janela[0] + "x" + janela[1] + " " + fora);
+		palco.conferirIgual(Set.of(), perdidas, onde + ": a dica fica junto do que o teclado escolheu");
+		palco.conferirIgual(Set.of(), menos(todas, foi), onde + ": o Tab passa por tudo");
+		final Set<String> dasSetas = palco.noCliente(mc -> pelasSetas(aberta(mc)));
+		palco.conferirIgual(Set.of(), menos(todas, dasSetas), onde + ": as setas chegam a tudo");
+		if (!maior.isEmpty()) {
+			final String esta = maior;
+			palco.fazerNoCliente(mc -> aberta(mc).testeIr(esta));
+			palco.esperar(2);
+			palco.foto(onde + "_dica");
+		}
+		palco.fazerNoCliente(mc -> mc.setScreen(null));
+		palco.esperar(1);
+	}
+
+	private static Set<String> menos(Set<String> de, Set<String> tira) {
+		final Set<String> l = new LinkedHashSet<>(de);
+		l.removeAll(tira);
+		return l;
+	}
+
+	private static boolean sai(int[] r, int[] janela) {
+		return r[0] < 0 || r[1] < 0 || r[0] + r[2] > janela[0] || r[1] + r[3] > janela[1];
+	}
+
+	/** Dois trechos da mesma régua, com um vão grande entre eles? (A dica dos Bandos prontos fica 39 pontos abaixo do primeiro, para não tapar os três.) */
+	private static boolean longe(int a, int la, int b, int lb) {
+		return Math.max(a - (b + lb), b - (a + la)) > 40;
+	}
+
+	/** Por onde as quatro setas passam, saindo da primeira coisa da tela. */
+	private static Set<String> pelasSetas(TelaBase t) {
+		final Set<String> foi = new LinkedHashSet<>(List.of(t.testeToques().keySet().iterator().next()));
+		final Deque<String> falta = new ArrayDeque<>(foi);
+		while (!falta.isEmpty()) {
+			final String de = falta.poll();
+			for (int seta : SETAS) {
+				String para = "";
+				for (int i = 0; i < 99 && para.isEmpty(); i++) { // na beira de uma lista a seta rola; só no fim dela é que sai
+					t.testeIr(de);
+					t.keyPressed(new KeyEvent(seta, 0, 0));
+					para = t.testeTeclado();
+				}
+				if (foi.add(para))
+					falta.add(para);
+			}
+		}
+		return foi;
+	}
+
+	// ---------------------------------------------------------------- os costumes
+
+	/** O teclado vai até ali e aperta Enter. */
+	private void tocar(String nome) {
+		palco.fazerNoCliente(mc -> aberta(mc).testeIr(nome));
+		palco.esperar(1);
+		tecla(InputConstants.KEY_RETURN);
+	}
+
+	private void tecla(int qual) {
+		palco.contexto.getInput().pressKey(qual);
+		palco.esperar(2);
+	}
+
+	private String escolhida() {
+		return palco.noCliente(mc -> aberta(mc).testeTeclado());
+	}
+
+	private void costumes() {
+		lingua = "pt";
+		palco.fazerNoCliente(mc -> mc.setScreen(new TelaPlantel(null)));
+		palco.esperar(3);
+		// na beira de baixo a seta rola a lista, e a escolha passa para quem ficou no lugar
+		final List<Integer> ninhos = palco.noCliente(mc -> aberta(mc).testeToques().keySet().stream().filter(n -> n.matches("ninho\\d+")).map(n -> Integer.parseInt(n.substring(5))).toList());
+		final int colunas = palco.noCliente(mc -> {
+			final Map<String, int[]> l = aberta(mc).testeToques();
+			return (int) ninhos.stream().filter(n -> l.get("ninho" + n)[1] == l.get("ninho" + ninhos.get(0))[1]).count();
+		}), ultimaFila = ninhos.size() - colunas;
+		palco.fazerNoCliente(mc -> aberta(mc).testeIr("ninho" + ultimaFila));
+		palco.esperar(1);
+		tecla(InputConstants.KEY_DOWN);
+		palco.conferirIgual("ninho" + (ultimaFila + colunas), escolhida(), "na beira da lista a seta rola uma fila, e o ninho novo é o escolhido");
+		tecla(InputConstants.KEY_PAGEUP);
+		palco.conferir(palco.noCliente(mc -> aberta(mc).testeToques().containsKey("ninho0")), "Page Up volta ao começo");
+		palco.conferir(escolhida().startsWith("ninho"), "e a escolha continua num ninho, " + escolhida());
+
+		// o Plantel sem mouse: Enter pega, Enter solta, Esc devolve, Shift+Enter abre a ficha
+		final List<Guardado> aVista = palco.noCliente(mc -> List.copyOf(((TelaPlantel) mc.screen).visiveis()));
+		tocar("ninho0");
+		palco.foto("costume_na_mao");
+		tecla(InputConstants.KEY_ESCAPE);
+		palco.conferirIgual("TelaPlantel", palco.tela(), "Esc com alguém na mão só devolve ele");
+		tocar("ninho0");
+		tocar("vaga1");
+		palco.conferir(palco.esperarAte(40, () -> palco.noServidor(p -> EquipeTreinador.de(p).equipe().get(1).id().equals(aVista.get(0).id()))), "Enter no ninho e Enter na vaga: ele entra no Bando");
+		palco.fazerNoCliente(mc -> {
+			aberta(mc).testeIr("vaga1");
+			mc.screen.keyPressed(new KeyEvent(InputConstants.KEY_RETURN, 0, InputConstants.MOD_SHIFT));
+		});
+		palco.esperar(3);
+		palco.conferirIgual("TelaGaleto", palco.tela(), "Shift+Enter faz o mesmo que o botão direito");
+		tecla(InputConstants.KEY_ESCAPE);
+		palco.conferirIgual("TelaPlantel", palco.tela(), "e o Esc volta para o Plantel");
+
+		// a caixa de escrever: o Enter entra nela, as letras são dela, o Tab sai para a coisa seguinte
+		tocar("busca");
+		palco.contexto.getInput().typeChars("tat");
+		palco.esperar(2);
+		palco.conferirIgual("tat", palco.noCliente(mc -> mc.screen.getFocused() instanceof EditBox c ? c.getValue() : null), "o Enter põe o cursor na busca");
+		tecla(InputConstants.KEY_TAB);
+		palco.conferir(palco.noCliente(mc -> mc.screen.getFocused() == null), "o Tab sai da caixa");
+		palco.conferirIgual("limpar", escolhida(), "para a coisa que vem depois dela");
+		tecla(InputConstants.KEY_RETURN);
+		palco.conferirIgual(aVista.size(), palco.noCliente(mc -> ((TelaPlantel) mc.screen).visiveis().size()), "e o Enter no × mostra todos outra vez");
+
+		// o livro: Page Down vira a página dos golpes, e quem aprende abre a espécie
+		palco.fazerNoCliente(mc -> mc.setScreen(new TelaGaletario(2)));
+		palco.fazerNoCliente(mc -> ((TelaGaletario) mc.screen).selecionarGolpe("G067"));
+		palco.esperar(3);
+		final Set<String> pagina = palco.noCliente(mc -> aberta(mc).testeToques().keySet());
+		tecla(InputConstants.KEY_PAGEDOWN);
+		palco.conferir(!pagina.equals(palco.noCliente(mc -> aberta(mc).testeToques().keySet())), "Page Down vira a página da Galolpeteca");
+		final String quem = palco.noCliente(mc -> aberta(mc).testeToques().keySet().stream().filter(n -> n.startsWith("quem.")).findFirst().orElse(""));
+		Ponteiro.clicar(palco, palco.noCliente(mc -> aberta(mc).testeToque(quem)));
+		palco.conferirIgual("TelaEspecie", palco.tela(), "clicar em quem aprende abre a espécie (" + quem + ")");
+		tecla(InputConstants.KEY_ESCAPE);
+		palco.conferirIgual("TelaGaletario", palco.tela(), "e o Esc volta para a Galolpeteca");
+		palco.fazerNoCliente(mc -> mc.setScreen(null));
+	}
+
+	/** Na janela em que sobra lugar ao lado do livro, o nome vai escrito na orelha. */
+	private void orelhas() {
+		for (String l : List.of("pt_br", "en_us")) {
+			final String antes = palco.lingua(l);
+			palco.contexto.getInput().resizeWindow(1920, 1080);
+			palco.fazerNoCliente(mc -> {
+				mc.options.guiScale().set(3);
+				mc.resizeDisplay();
+				mc.setScreen(new TelaRecados());
+			});
+			palco.esperar(6);
+			final int[] janela = Ponteiro.tela(palco), orelha = palco.noCliente(mc -> aberta(mc).testeToques().get("orelha.estandarte"));
+			palco.conferir(orelha[2] > 40 && !sai(orelha, janela), "o nome cabe escrito na orelha em " + janela[0] + "x" + janela[1] + " " + Arrays.toString(orelha));
+			Ponteiro.mover(palco, orelha[0] + 9, orelha[1] + 9);
+			palco.esperar(2);
+			palco.foto("orelhas_escritas_" + l);
+			palco.contexto.getInput().resizeWindow(854, 480);
+			palco.fazerNoCliente(mc -> {
+				mc.options.guiScale().set(0);
+				mc.resizeDisplay();
+				mc.setScreen(null);
+			});
+			palco.esperar(3);
+			palco.lingua(antes);
+		}
+	}
+}

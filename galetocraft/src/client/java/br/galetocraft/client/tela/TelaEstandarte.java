@@ -2,6 +2,7 @@ package br.galetocraft.client.tela;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.captura.Apelidos;
@@ -17,9 +18,7 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -38,9 +37,6 @@ public class TelaEstandarte extends TelaDoLivro {
 	/** Quantos ticks sem escrever até o nome ser guardado, e quanto esperar o servidor antes de voltar ao que está valendo. */
 	private static final int PAROU = 10, RESPOSTA = 40;
 
-	private record Area(int x, int y, int w, int h, Runnable acao) {}
-
-	private final List<Area> areas = new ArrayList<>();
 	private Estandarte seu = Estandarte.PADRAO, mandado = Estandarte.PADRAO;
 	private EditBox caixa;
 	/** O que o servidor contou: se dá para escrever o nome e o recorde na escada do galinheiro. */
@@ -105,7 +101,6 @@ public class TelaEstandarte extends TelaDoLivro {
 		seu = novo;
 		if (outroNome)
 			espelharNome();
-		minecraft.getSoundManager().play(SimpleSoundInstance.forUI(outroNome ? SoundEvents.UI_BUTTON_CLICK.value() : SoundEvents.WOOL_PLACE, 1f));
 		mandar();
 	}
 
@@ -173,7 +168,6 @@ public class TelaEstandarte extends TelaDoLivro {
 
 	@Override
 	protected void paginas(GuiGraphics g, LivroAntigo.Paginas lv, int mx, int my, float tick) {
-		areas.clear();
 		if (minecraft.player == null)
 			return;
 		final String titulo = title.getString();
@@ -189,7 +183,7 @@ public class TelaEstandarte extends TelaDoLivro {
 		for (int i = 0; i < Estandarte.CORES.size(); i++) {
 			final String cor = Estandarte.CORES.get(i);
 			final int px = x + i % POR_LINHA * DESENHO_L, py = y + i / POR_LINHA * (PANO_A + 3);
-			final boolean sobre = area(px, py, PANO_L, PANO_A, mx, my, () -> escolher(seu.comCor(cor)));
+			final boolean sobre = pano("pano." + cor, px, py, PANO_L, PANO_A, mx, my, () -> escolher(seu.comCor(cor)));
 			moldura(g, px, py, PANO_L, PANO_A, cor.equals(seu.cor()), sobre);
 			tecido(g, seu.comCor(cor).pano(), px + 1, py + 1, PANO_L - 2, PANO_A - 2);
 			if (cor.equals(seu.cor())) // um visto, além da moldura: cor não é a única diferença
@@ -210,7 +204,7 @@ public class TelaEstandarte extends TelaDoLivro {
 			if (galeto && deQuem.isEmpty())
 				continue;
 			final int px = x + i % POR_LINHA * DESENHO_L, py = y + i / POR_LINHA * DESENHO_L;
-			final boolean sobre = area(px, py, DESENHO_L - 1, DESENHO_L - 1, mx, my, () -> escolher(seu.comDesenho(desenho, deQuem)));
+			final boolean sobre = pano("desenho." + desenho, px, py, DESENHO_L - 1, DESENHO_L - 1, mx, my, () -> escolher(seu.comDesenho(desenho, deQuem)));
 			moldura(g, px, py, DESENHO_L - 1, DESENHO_L - 1, este, sobre);
 			g.fill(px + 1, py + 1, px + DESENHO_L - 2, py + DESENHO_L - 2, este ? 0xFF6B4226 : sobre ? 0xFF7A5232 : 0xFF8A6A48);
 			figura(g, seu.comDesenho(desenho, deQuem), px + 1, py + 1, FIGURA);
@@ -228,29 +222,32 @@ public class TelaEstandarte extends TelaDoLivro {
 			final Especie e = DadosGaletocraft.get().especie(seu.especie());
 			final String quem = e == null ? "" : e.nome();
 			final int meio = 66;
-			seta(g, x + w - 1 - 2 * SETA - meio, noTitulo - 1, -1, mx, my, () -> virarGaleto(-1));
-			seta(g, x + w - 1 - SETA, noTitulo - 1, 1, mx, my, () -> virarGaleto(1));
+			seta(g, "galeto", x + w - 1 - 2 * SETA - meio, noTitulo - 1, -1, mx, my, () -> virarGaleto(-1));
+			seta(g, "galeto", x + w - 1 - SETA, noTitulo - 1, 1, mx, my, () -> virarGaleto(1));
 			g.drawString(font, quem, x + w - 1 - SETA - meio + (meio - font.width(quem)) / 2, noTitulo + 2, LivroAntigo.TINTA, false);
 		}
 
 		g.drawString(font, Textos.s("estandarte.nome"), x, y, LivroAntigo.TINTA_VERMELHA, false);
 		y += 10;
 		final int cx = x + SETA + 2, cw = w - 1 - 2 * (SETA + 2);
-		seta(g, x, y + 1, -1, mx, my, () -> virarNome(-1));
-		seta(g, x + w - 1 - SETA, y + 1, 1, mx, my, () -> virarNome(1));
+		seta(g, "nome", x, y + 1, -1, mx, my, () -> virarNome(-1));
+		seta(g, "nome", x + w - 1 - SETA, y + 1, 1, mx, my, () -> virarNome(1));
+		final int escrito = seu.nome().isEmpty() ? cw : cw - 13;
+		if (podeEscrever)
+			toque.por("caixa", cx, y, escrito, CAIXA_A, mx, my, () -> setFocused(caixa));
+		else if (toque.ler("caixa", cx, y, escrito, CAIXA_A, mx, my))
+			dica = Textos.t("estandarte.so_prontos");
 		g.fill(cx, y, cx + cw, y + CAIXA_A, 0xFF1A0E07);
 		g.renderOutline(cx, y, cw, CAIXA_A, caixa.isFocused() ? Terreiro.DOURADO : COR_BORDA_FRACA);
 		caixa.setPosition(cx + 4, y + 4);
 		caixa.setWidth(cw - 8 - (seu.nome().isEmpty() ? 0 : 10));
 		caixa.render(g, mx, my, tick);
 		if (!seu.nome().isEmpty()) {
-			final boolean sobre = area(cx + cw - 13, y, 13, CAIXA_A, mx, my, () -> escolher(seu.comNome("")));
+			final boolean sobre = toque.por("nome.tirar", cx + cw - 13, y, 13, CAIXA_A, mx, my, () -> escolher(seu.comNome("")));
 			g.drawString(font, "×", cx + cw - 9, y + 4, sobre ? Terreiro.DOURADO : Terreiro.SUAVE, false);
 			if (sobre)
 				dica = Textos.t("estandarte.tirar");
 		}
-		if (!podeEscrever && mx >= cx && mx < cx + cw - 13 && my >= y && my < y + CAIXA_A)
-			dica = Textos.t("estandarte.so_prontos");
 		if (dica != null)
 			Terreiro.dica(g, font, font.split(dica, 180), mx, my);
 	}
@@ -260,7 +257,7 @@ public class TelaEstandarte extends TelaDoLivro {
 		final Fita fita = Fita.daPrenda(desenho);
 		final int lado = DESENHO_L - 1;
 		final boolean tem = Estandarte.liberada(desenho, recorde), este = desenho.equals(seu.desenho());
-		final boolean sobre = tem ? area(x, y, lado, lado, mx, my, () -> escolher(seu.comDesenho(desenho, ""))) : Galinheiro.sobre(mx, my, x, y, lado, lado);
+		final boolean sobre = tem ? pano("desenho." + desenho, x, y, lado, lado, mx, my, () -> escolher(seu.comDesenho(desenho, ""))) : toque.ler("falta." + desenho, x, y, lado, lado, mx, my);
 		moldura(g, x, y, lado, lado, este, sobre && tem);
 		g.fill(x + 1, y + 1, x + lado - 1, y + lado - 1, este ? 0xFF6B4226 : sobre && tem ? 0xFF7A5232 : tem ? 0xFF8A6A48 : 0xFFB39A78);
 		figura(g, seu.comDesenho(desenho, ""), x + 1, y + 1, FIGURA, tem ? -1 : 0x66503820);
@@ -272,10 +269,11 @@ public class TelaEstandarte extends TelaDoLivro {
 		return tem ? nome : nome.copy().append(CommonComponents.NEW_LINE).append(Textos.t("estandarte.da_fita", fita.degrau()).withStyle(ChatFormatting.GRAY));
 	}
 
-	/** Anota onde clicar e diz se o mouse está em cima. */
-	private boolean area(int x, int y, int w, int h, int mx, int my, Runnable acao) {
-		areas.add(new Area(x, y, w, h, acao));
-		return Galinheiro.sobre(mx, my, x, y, w, h);
+	/** Uma escolha de pano ou de desenho: soa como pano estendido. Devolve se está acesa. */
+	private boolean pano(String nome, int x, int y, int w, int h, int mx, int my, Runnable acao) {
+		final boolean aceso = toque.por(nome, x, y, w, h, mx, my, acao);
+		toque.som(SoundEvents.WOOL_PLACE);
+		return aceso;
 	}
 
 	private void moldura(GuiGraphics g, int x, int y, int w, int h, boolean escolhido, boolean sobre) {
@@ -284,22 +282,11 @@ public class TelaEstandarte extends TelaDoLivro {
 			g.renderOutline(x - 1, y - 1, w + 2, h + 2, 0xFF8A1414);
 	}
 
-	private void seta(GuiGraphics g, int x, int y, int para, int mx, int my, Runnable acao) {
-		final boolean sobre = area(x, y, SETA, SETA, mx, my, acao);
+	private void seta(GuiGraphics g, String oQue, int x, int y, int para, int mx, int my, Runnable acao) {
+		final boolean sobre = toque.por(oQue + (para < 0 ? ".antes" : ".depois"), x, y, SETA, SETA, mx, my, acao);
 		Terreiro.placa(g, x, y, SETA, SETA, sobre, true);
 		for (int i = 0; i < 4; i++) // um triângulo, sem depender da letra
 			g.fill(para < 0 ? x + 5 + i : x + 8 - i, y + 7 - i - 1, para < 0 ? x + 6 + i : x + 9 - i, y + 7 + i, Terreiro.TEXTO);
-	}
-
-	@Override
-	public boolean mouseClicked(MouseButtonEvent evento, boolean duplo) {
-		if (evento.button() == 0)
-			for (Area a : List.copyOf(areas))
-				if (Galinheiro.sobre(evento.x(), evento.y(), a.x(), a.y(), a.w(), a.h())) {
-					a.acao().run();
-					return true;
-				}
-		return super.mouseClicked(evento, duplo);
 	}
 
 	// ------------------------------------------------------------------ a prévia
@@ -400,7 +387,8 @@ public class TelaEstandarte extends TelaDoLivro {
 
 	/** O meio de cada coisa clicável, na ordem em que aparecem: panos, desenhos, os das fitas que ele tem, setas do galeto (se houver), setas do nome e tirar o nome. */
 	public List<int[]> testeAreas() {
-		return areas.stream().map(a -> new int[] { a.x() + a.w() / 2, a.y() + a.h() / 2 }).toList();
+		return toque.todas().entrySet().stream().filter(a -> List.of("pano", "desenho", "galeto", "nome").contains(a.getKey().split("\\.")[0])).map(Map.Entry::getValue)
+				.map(a -> new int[] { a[0] + a[2] / 2, a[1] + a[3] / 2 }).toList();
 	}
 
 	public EditBox testeCaixa() {
