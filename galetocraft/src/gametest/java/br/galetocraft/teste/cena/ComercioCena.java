@@ -10,7 +10,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
-import java.util.stream.Collectors;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -28,7 +27,9 @@ import br.galetocraft.comercio.Noticias;
 import br.galetocraft.comercio.Papo;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.mapa.Lugares;
+import br.galetocraft.mestre.Mestres;
 import br.galetocraft.registro.ModItens;
+import br.galetocraft.texto.Textos;
 import br.galetocraft.vila.Oficio;
 import br.galetocraft.vila.PovoEntity;
 import br.galetocraft.vila.Vila;
@@ -37,11 +38,13 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Grãos e lojas no jogo de verdade: as boas-vindas, comprar (com o mouse, segurando e pelo teclado), vender até o limite, virar
@@ -401,12 +404,24 @@ public final class ComercioCena implements CenaNoJogo {
 		fechar();
 	}
 
+	/** Os lugares deste tipo que o jogador tem no mapa. */
+	private List<Component> lugares(String tipo) {
+		return palco.noServidor(p -> Lugares.de(p).stream().filter(l -> l.tipo().equals(tipo)).map(Lugares.Lugar::nome).toList());
+	}
+
 	private void noticias() {
 		palco.fazerNoServidor(p -> p.setAttached(Descobertas.TIPO, new Descobertas(Map.of(), Map.of())));
 		palco.comando("time add 24000");
-		PlumasCena.trazer(palco, "braseiro");
-		palco.comando("tp @p 60 -60 0"); // a fogueira fica longe: quem está do lado dela não precisa de notícia
+		palco.comando("tp @p 60 -60 0");
 		palco.chegar();
+		palco.fazerNoServidor(p -> { // o Mestre acampa longe: o jogador ouve o berrante, mas não vê quem é
+			final Vec3 aqui = p.position();
+			p.teleportTo(0.5, -60, 3.5);
+			final MinecraftServer s = p.level().getServer();
+			s.getCommands().performPrefixedCommand(s.createCommandSourceStack().withEntity(p).withPosition(p.position()), "galetos mestre braseiro");
+			p.teleportTo(aqui.x, aqui.y, aqui.z);
+		});
+		palco.conferirIgual(List.of(Textos.t("mapa.lugar.mestre.quem")), lugares("mestre"), "ele ouviu o berrante: a fogueira está no mapa, sem nome");
 		papo(20);
 		final var antes = Noticias.guia;
 		final Vila perto = new Vila(new BlockPos(900, 64, 0), "serra", "vila", Component.literal("Alto do Sino"));
@@ -429,18 +444,18 @@ public final class ComercioCena implements CenaNoJogo {
 			clicar("noticia.mestre");
 			palco.conferirIgual(0, papo(), "a terceira também");
 			palco.conferirIgual(Fato.OUVIU_NOTICIA, fato(), "o Mestre acampado: " + loja().fala().getString());
-			palco.conferirIgual(Set.of("vila", "mestre"), palco.noServidor(p -> Lugares.de(p).stream().map(Lugares.Lugar::tipo).filter(Set.of("vila", "mestre")::contains).collect(Collectors.toSet())),
-					"as duas viraram lugar no mapa");
+			palco.conferirIgual(List.of(Textos.t("mapa.lugar.mestre", Mestres.nome("braseiro"))), lugares("mestre"), "e a fogueira ganhou nome no mapa");
+			palco.conferirIgual(List.of(perto.nome()), lugares("vila"), "a vila virou lugar no mapa");
 			papo(30);
+			clicar("noticia.mestre");
+			palco.conferirIgual(Fato.POR_HOJE_CHEGA, fato(), "de Mestre que ele já conhece não há notícia: " + loja().fala().getString());
+			palco.conferirIgual(30, papo(), "e não cobra");
 			clicar("noticia.vila");
 			palco.conferirIgual(Fato.POR_HOJE_CHEGA, fato(), "sem vila nova ele diz que não sabe: " + loja().fala().getString());
-			palco.conferirIgual(30, papo(), "e não cobra");
+			palco.conferirIgual(30, papo(), "nem por essa");
 			palco.comando("tp @p 900 -60 0");
 			palco.chegar();
-			palco.conferir(palco.noServidor(p -> Lugares.de(p).stream().noneMatch(l -> l.tipo().equals("vila"))), "quem chega à vila não precisa mais da notícia");
-			palco.comando("tp @p 0 -60 0");
-			palco.chegar();
-			palco.conferir(palco.noServidor(p -> Lugares.de(p).stream().noneMatch(l -> l.tipo().equals("mestre"))), "nem quem chega à fogueira");
+			palco.conferirIgual(List.of(), lugares("vila"), "quem chega à vila não precisa mais da notícia");
 		} finally {
 			Noticias.guia = antes;
 			fechar();

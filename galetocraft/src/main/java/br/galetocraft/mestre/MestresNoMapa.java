@@ -1,5 +1,6 @@
 package br.galetocraft.mestre;
 
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -21,14 +22,18 @@ import net.minecraft.core.UUIDUtil;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.ChunkPos;
+import org.jspecify.annotations.Nullable;
 
 /**
  * As fogueiras que cada jogador conhece: a do Mestre que ele ouviu chegar e a que encontrou andando. Fica no mapa até o
- * Mestre seguir viagem; o nome dele só aparece depois que o jogador o viu de perto.
+ * Mestre seguir viagem; o nome dele só aparece depois que o jogador o viu de perto ou que alguém contou ({@link #contar}).
  */
-final class MestresNoMapa {
-	/** @param ate o tick do mundo em que ele vai embora */
-	private record Fogueira(GlobalPos onde, String slug, long ate, boolean viu) {
+public final class MestresNoMapa {
+	/**
+	 * @param ate o tick do mundo em que ele vai embora
+	 * @param viu já sabe de quem é
+	 */
+	public record Fogueira(GlobalPos onde, String slug, long ate, boolean viu) {
 		static final Codec<Fogueira> CODEC = RecordCodecBuilder.create(i -> i.group(GlobalPos.CODEC.fieldOf("onde").forGetter(Fogueira::onde),
 				Codec.STRING.fieldOf("mestre").forGetter(Fogueira::slug), Codec.LONG.fieldOf("ate").forGetter(Fogueira::ate),
 				Codec.BOOL.optionalFieldOf("viu", false).forGetter(Fogueira::viu)).apply(i, Fogueira::new));
@@ -57,6 +62,26 @@ final class MestresNoMapa {
 		sabe.put(m.getUUID(), Fogueira.de(m, false));
 		p.setAttached(CONHECIDAS, Map.copyOf(sabe));
 		p.displayClientMessage(Textos.t("mestres.chegou").withStyle(ChatFormatting.GOLD), true);
+	}
+
+	/**
+	 * Alguém conta ao jogador quem está acampado: a fogueira mais perto de que ele ainda não sabe o dono, tenha ouvido o
+	 * berrante ou não. No mapa ela ganha o nome dele. Null se não há novidade até esta distância.
+	 */
+	public static @Nullable Fogueira contar(ServerPlayer p, int longe) {
+		final Map<UUID, Fogueira> sabe = new HashMap<>(p.getAttachedOrElse(CONHECIDAS, Map.of())), todas = new HashMap<>(sabe);
+		for (MestreEntity m : Mestres.NO_MUNDO)
+			if (m.campo() != null && !m.convidado())
+				todas.putIfAbsent(m.getUUID(), Fogueira.de(m, false));
+		final Map.Entry<UUID, Fogueira> qual = todas.entrySet().stream()
+				.filter(e -> !e.getValue().viu() && e.getValue().onde().isCloseEnough(p.level().dimension(), p.blockPosition(), longe) && !foiEmbora(p, e.getKey(), e.getValue()))
+				.min(Comparator.comparingDouble(e -> e.getValue().onde().pos().distSqr(p.blockPosition()))).orElse(null);
+		if (qual == null)
+			return null;
+		final Fogueira f = qual.getValue();
+		sabe.put(qual.getKey(), new Fogueira(f.onde(), f.slug(), f.ate(), true));
+		p.setAttached(CONHECIDAS, Map.copyOf(sabe));
+		return f;
 	}
 
 	private static void juntar(ServerPlayer p, Consumer<Lugar> saida) {

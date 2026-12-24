@@ -370,7 +370,7 @@ Clicar em quem tem um ofício abre a loja: o retrato de quem vende atrás da ban
 | Banca de Raízes | 7h às 17h | chá, pimenta, mel, planta difícil de achar; compra flor e alga |
 | Armarinho | 7h às 17h | adereço, lã, couro, estandarte e a Pena Pintada; compra tinta e bambu |
 | Olaria | 7h às 17h | vaso e azulejo; compra argila e areia |
-| Barbearia | 7h às 18h | **notícias**: onde mora um galeto que falta, o Mestre acampado, a vila mais perto. A primeira do dia é de graça, as outras custam 10. Sem novidade, ele não cobra |
+| Barbearia | 7h às 18h | **notícias**: onde mora um galeto que falta, quem é o Mestre acampado (a fogueira ganha nome no mapa), a vila mais perto. A primeira do dia é de graça, as outras custam 10. Sem novidade, ele não cobra |
 | Banca de Cordel | 10h às 22h | quadros, discos, matraca, apito; **compra histórias** |
 | Garimpo | 7h às 17h | Pena Toca, bússola, luneta, etiqueta; compra esmeralda, ouro, quartzo |
 | Botequim | 18h às 2h | café, petisco e a Pena Sereno, à noite; compra peixe |

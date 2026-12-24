@@ -92,18 +92,17 @@ final class Caderno {
 		}
 	}
 
-	/** Um lugar de que alguém falou. {@code ate}: o tick do mundo em que deixa de valer (0 = até ele chegar lá). */
-	record Ouvido(String tipo, GlobalPos onde, Component nome, long ate) {
-		private static final Codec<Ouvido> CODEC = RecordCodecBuilder.create(i -> i.group(Codec.STRING.fieldOf("tipo").forGetter(Ouvido::tipo),
-				GlobalPos.CODEC.fieldOf("onde").forGetter(Ouvido::onde), ComponentSerialization.CODEC.fieldOf("nome").forGetter(Ouvido::nome),
-				Codec.LONG.optionalFieldOf("ate", 0L).forGetter(Ouvido::ate)).apply(i, Ouvido::new));
+	/** Uma vila de que alguém falou e a que ele ainda não foi. */
+	record Ouvida(GlobalPos onde, Component nome) {
+		private static final Codec<Ouvida> CODEC = RecordCodecBuilder.create(i -> i.group(GlobalPos.CODEC.fieldOf("onde").forGetter(Ouvida::onde),
+				ComponentSerialization.CODEC.fieldOf("nome").forGetter(Ouvida::nome)).apply(i, Ouvida::new));
 	}
 
 	private static final Codec<Caderno> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.BOOL.optionalFieldOf("boas_vindas", false).forGetter(c -> c.boasVindas),
 			Codec.unboundedMap(Codec.STRING, Conta.CODEC).optionalFieldOf("lojas", Map.of()).forGetter(c -> c.lojas),
 			Codec.STRING.listOf().optionalFieldOf("historias", List.of()).forGetter(c -> List.copyOf(c.historias)),
-			Ouvido.CODEC.listOf().optionalFieldOf("lugares", List.of()).forGetter(c -> c.lugares),
+			Ouvida.CODEC.listOf().optionalFieldOf("vilas", List.of()).forGetter(c -> c.vilas),
 			Codec.LONG.optionalFieldOf("dia", -1L).forGetter(c -> c.dia),
 			Codec.INT.optionalFieldOf("noticias", 0).forGetter(c -> c.noticias),
 			Codec.BOOL.optionalFieldOf("bencao", false).forGetter(c -> c.bencao),
@@ -117,18 +116,18 @@ final class Caderno {
 	private final Map<String, Conta> lojas;
 	/** As espécies cuja história o cordelista já ouviu. */
 	final Set<String> historias;
-	final List<Ouvido> lugares;
+	final List<Ouvida> vilas;
 	private long dia;
 	/** Hoje: quantas notícias ouviu, se já recebeu a bênção e o que já lhe disseram. */
 	int noticias;
 	boolean bencao;
 	final Set<String> falas;
 
-	private Caderno(boolean boasVindas, Map<String, Conta> lojas, List<String> historias, List<Ouvido> lugares, long dia, int noticias, boolean bencao, List<String> falas) {
+	private Caderno(boolean boasVindas, Map<String, Conta> lojas, List<String> historias, List<Ouvida> vilas, long dia, int noticias, boolean bencao, List<String> falas) {
 		this.boasVindas = boasVindas;
 		this.lojas = new HashMap<>(lojas);
 		this.historias = new HashSet<>(historias);
-		this.lugares = new ArrayList<>(lugares);
+		this.vilas = new ArrayList<>(vilas);
 		this.dia = dia;
 		this.noticias = noticias;
 		this.bencao = bencao;

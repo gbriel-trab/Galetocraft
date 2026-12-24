@@ -8,6 +8,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -422,7 +423,7 @@ public final class TelaLoja extends TelaBase {
 
 	/** Um texto quebrado em linhas e centrado; o que passar de {@code maximo} linhas fica de fora. Devolve onde a próxima linha começaria. */
 	private int linhas(GuiGraphics g, FormattedText s, int cx, int y, int largura, int maximo, int cor, boolean sombra) {
-		final List<FormattedCharSequence> todas = font.split(s, largura);
+		final List<FormattedCharSequence> todas = quebrar(s, largura);
 		if (todas.size() > maximo)
 			cortados.add(s.getString());
 		for (FormattedCharSequence l : todas.stream().limit(maximo).toList()) {
@@ -430,6 +431,17 @@ public final class TelaLoja extends TelaBase {
 			y += 9;
 		}
 		return y;
+	}
+
+	/** Palavra composta larga demais quebra depois do hífen, nunca no meio de uma sílaba. */
+	private List<FormattedCharSequence> quebrar(FormattedText s, int largura) {
+		final String texto = s.getString();
+		return font.split(texto.indexOf('-') < 0 ? s : FormattedText.of(Stream.of(texto.split(" ")).map(p -> {
+			int corte = p.lastIndexOf('-');
+			while (corte > 0 && font.width(p.substring(0, corte + 1)) > largura)
+				corte = p.lastIndexOf('-', corte - 1);
+			return corte > 0 && font.width(p) > largura ? p.substring(0, corte + 1) + '\n' + p.substring(corte + 1) : p;
+		}).collect(Collectors.joining(" "))), largura);
 	}
 
 	private static Component cor(MutableComponent c, int cor) {
@@ -919,6 +931,6 @@ public final class TelaLoja extends TelaBase {
 	/** Este nome cabe em duas linhas da prateleira, sem partir palavra? */
 	public boolean testeCabe(Lote lote, int largura) {
 		final Component nome = nome(lote);
-		return font.split(nome, largura).size() <= 2 && Stream.of(nome.getString().split(" ")).allMatch(p -> font.width(p) <= largura);
+		return quebrar(nome, largura).size() <= 2 && Stream.of(nome.getString().split(" |(?<=-)")).allMatch(p -> font.width(p) <= largura);
 	}
 }
