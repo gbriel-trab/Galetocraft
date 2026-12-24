@@ -18,13 +18,14 @@ public final class AcessoRinha {
 
 	/**
 	 * Para a luta que a cena precisa vencer não depender da sorte: quando só sobrou um de pé no time do jogador, ele volta a ter
-	 * o Vigor inteiro. (Contra um Mestre no nível 50, os três podiam cair antes de acertar o último golpe.)
+	 * o triplo do Vigor. (Contra um Mestre no nível 50, os três podiam cair antes de acertar o último golpe; e o último, mesmo
+	 * inteiro, às vezes caía num golpe só.)
 	 */
 	public static void socorrerUltimo(ServerPlayer p) {
 		final Rinha r = rinha(p);
 		final List<Combatente> dePe = r == null ? List.of() : r.meus.stream().filter(Combatente::vivo).toList();
 		if (dePe.size() == 1 && r.meus.size() > 1)
-			dePe.get(0).hp = dePe.get(0).hpMax;
+			dePe.get(0).hp = dePe.get(0).hpMax * 3;
 	}
 
 	/** Todos de pé com o Vigor e o fôlego cheios, para a cena mostrar um golpe atrás do outro sem ninguém cair. */
