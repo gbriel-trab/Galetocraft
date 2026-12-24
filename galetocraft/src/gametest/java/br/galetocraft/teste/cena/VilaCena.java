@@ -48,9 +48,11 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
@@ -262,8 +264,10 @@ public final class VilaCena implements CenaNoJogo {
 
 	private static Stream<PovoEntity> malPostas(ServerPlayer p, Lugar l) {
 		return AcessoVilas.acordados((ServerLevel) p.level()).stream().filter(e -> !AcessoVilas.naPorta(e)).filter(e -> {
-			if (AcessoVilas.sentada(e))
-				return !(e.level().getBlockState(e.blockPosition()).getBlock() instanceof StairBlock);
+			if (AcessoVilas.sentada(e)) { // num banco, ou na rede da varanda
+				final BlockState assento = e.level().getBlockState(e.blockPosition());
+				return !(assento.getBlock() instanceof StairBlock || assento.getBlock() instanceof SlabBlock && assento.getValue(SlabBlock.TYPE) == SlabType.BOTTOM);
+			}
 			final AABB corpo = e.getBoundingBox().deflate(0.08, 0.05, 0.08);
 			return !e.level().noBlockCollision(e, corpo) || e.isInWater() || !l.caixa.isInside(e.blockPosition())
 					|| e.level().noBlockCollision(e, e.getBoundingBox().move(0, -0.6, 0));

@@ -159,6 +159,11 @@ public final class AcessoVilas {
 		return n;
 	}
 
+	/** O chão embaixo daqui é calçada da vila, que o povo varre? */
+	public static boolean calcada(ServerLevel mundo, BlockPos pe) {
+		return Varrida.varrida(mundo, pe);
+	}
+
 	public static int noMaximo() {
 		return DadosDaVila.NO_MAXIMO;
 	}

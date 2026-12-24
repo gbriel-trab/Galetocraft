@@ -6,13 +6,15 @@ ruas sobem e descem com o morro, de degrau em degrau (estrada.py).
 import json
 import shutil
 
-from . import barracas, tracado as T
+from . import barracas, montagem, tracado as T
 from .montagem import CHAO_DE_RUA, por_dentro
 from .jogo import NOSSOS
 
 NS = "galetocraft:"
 VAZIO = "minecraft:empty"
 # distância de cada tamanho: até onde uma peça pode chegar, contada do meio da praça (o jogo aceita até 116)
+# o que é do mato: aqui a neve fica
+MATO = {"minecraft:" + b for b in ("grass_block", "dirt", "podzol", "moss_block", "jigsaw")}
 TAMANHOS = dict(sitio=dict(size=3, alcance=64), vila=dict(size=3, alcance=80), cidade=dict(size=4, alcance=104))
 PARTE = NS + "parte"
 ESPALHA = dict(povoados=dict(spacing=48, separation=20, salt=10387312), cidades=dict(spacing=100, separation=40, salt=77001122))
@@ -37,6 +39,8 @@ class Obra:
             p.lembrar(self.e.id, **praca)
         fora = () if p.pronta else p.fechar().vaza()                             # um pedaço de peça já foi conferido inteiro
         assert not fora, "a água de %s escorreria para fora em %s" % (nome, fora[:4])
+        ruins = montagem.sem_assento(p)
+        assert not ruins, "%s: ninguém senta direito em %s" % (nome, ruins)
         self.pecas[nome] = p
         if solta:
             self.solo.add(nome)
@@ -152,6 +156,14 @@ class Obra:
         return {**comuns, **feira, **{k: self.raiz + tamanho + "/" + k for k in proprios}}
 
     # ---- arquivos
+    def calcada(self):
+        """O que se pisa nas ruas e na praça, fora o mato: disto o povo varre a neve (vila/Varrida.java)."""
+        r = {p.estrada["ponte"][0] for p in (self.pecas[n] for n in self.solo)}
+        for nome, p in self.pecas.items():
+            if nome in self.solo or "/praca" in nome:                            # nestas o chão é a primeira camada
+                r |= {b[0] for (x, y, z), b in p.b.items() if y == 0 and montagem._pisa(b) and montagem._livre(p.b.get((x, 1, z)))}
+        return r - MATO
+
     def elemento(self, nome):
         if nome in self.solo:
             p = self.pecas[nome]
@@ -178,8 +190,8 @@ class Obra:
         return r
 
 
-def gerais(estilos):
-    """O que não é de um estilo só."""
+def gerais(estilos, calcada):
+    """O que não é de um estilo só. calcada: os blocos calçados de todos eles."""
     def espalha(quem, **mais):
         return dict(type="minecraft:random_spread", **ESPALHA[quem], **mais)
 
@@ -192,6 +204,7 @@ def gerais(estilos):
         "galetocraft/tags/worldgen/structure/vilas.json": dict(values=construcoes),
         "minecraft/tags/worldgen/structure/village.json": dict(values=["#galetocraft:vilas"]),
         "galetocraft/tags/block/chao_de_rua.json": dict(values=list(CHAO_DE_RUA)),
+        "galetocraft/tags/block/calcada.json": dict(values=sorted(calcada)),
         "galetocraft/loot_table/chests/vila/casa.json": BAU,
     }
 

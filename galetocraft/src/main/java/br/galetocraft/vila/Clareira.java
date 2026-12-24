@@ -1,6 +1,7 @@
 package br.galetocraft.vila;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
@@ -73,18 +74,16 @@ public final class Clareira {
 	}
 
 	private static boolean temVila(WorldGenRegion regiao, int x, int z, BoundingBox dele) {
+		return vilas(regiao, x, z).anyMatch(s -> bate(s.getPieces().stream().map(Clareira::terreno).toList(), dele));
+	}
+
+	/** As vilas que passam por este pedaço do mundo que está nascendo. */
+	static Stream<StructureStart> vilas(WorldGenRegion regiao, int x, int z) {
 		final var registro = regiao.registryAccess().lookupOrThrow(Registries.STRUCTURE);
-		for (var e : regiao.getChunk(x, z).getAllReferences().entrySet()) {
-			if (!registro.wrapAsHolder(e.getKey()).is(Vilas.ETIQUETA))
-				continue;
-			for (long comeco : e.getValue().toLongArray()) {
-				final int cx = ChunkPos.getX(comeco), cz = ChunkPos.getZ(comeco);
-				final StructureStart s = regiao.hasChunk(cx, cz) ? regiao.getChunk(cx, cz, ChunkStatus.STRUCTURE_STARTS).getStartForStructure(e.getKey()) : null;
-				if (s != null && s.isValid() && bate(s.getPieces().stream().map(Clareira::terreno).toList(), dele))
-					return true;
-			}
-		}
-		return false;
+		return regiao.getChunk(x, z).getAllReferences().entrySet().stream().filter(e -> registro.wrapAsHolder(e.getKey()).is(Vilas.ETIQUETA))
+				.flatMap(e -> e.getValue().longStream().mapToObj(ChunkPos::new).filter(c -> regiao.hasChunk(c.x, c.z))
+						.map(c -> regiao.getChunk(c.x, c.z, ChunkStatus.STRUCTURE_STARTS).getStartForStructure(e.getKey())))
+				.filter(s -> s != null && s.isValid());
 	}
 
 	private static BoundingBox terreno(StructurePiece p) {

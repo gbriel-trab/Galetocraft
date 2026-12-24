@@ -36,6 +36,7 @@ import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -51,7 +52,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * GALETO_MUNDO=inteiro: as vilas nascendo com o terreno, em campo, ladeira, mata e beira d'água. O jogo tem de achar a mais perto sem
  * criar terreno, e no lugar em que ele diz tem de haver mesmo a vila. GALETO_VILA=ladeira,agua,mata,cidade escolhe quais visitar.
- * Com GALETO_ESTILO=praia, vai só às daquele estilo (GALETO_VILA=sitio,vila,cidade).
+ * Com GALETO_ESTILO=praia, vai só às daquele estilo (GALETO_VILA=sitio,vila,cidade, ou neve: a mais perto em terra onde neva).
  */
 public final class VilaNoMundoCena implements CenaNoJogo {
 	private static final TagKey<Structure> VILAS = TagKey.create(Registries.STRUCTURE, Identifier.fromNamespaceAndPath("galetocraft", "vilas"));
@@ -68,7 +69,7 @@ public final class VilaNoMundoCena implements CenaNoJogo {
 		final String estilo = System.getenv("GALETO_ESTILO");
 		if (estilo != null) { // só as deste estilo, as mais perto do meio do mundo
 			for (String tamanho : System.getenv().getOrDefault("GALETO_VILA", "sitio,vila,cidade").split(","))
-				visitar(palco, doEstilo(palco, tamanho, estilo), estilo + "_" + tamanho);
+				visitar(palco, tamanho.equals("neve") ? naNeve(palco, estilo) : doEstilo(palco, tamanho, estilo), estilo + "_" + tamanho);
 			palco.conferirIgual(List.of(), reclamacoes(), "o Minecraft não reclama das vilas no registro do jogo");
 			return;
 		}
@@ -102,6 +103,53 @@ public final class VilaNoMundoCena implements CenaNoJogo {
 			palco.log(tamanho + " de " + estilo + " mais perto: " + v.praca().toShortString());
 			return v;
 		});
+	}
+
+	/** A vila deste estilo mais perto do meio do mundo que fica em terra onde neva. */
+	private static Vila naNeve(Palco palco, String estilo) {
+		for (int anel = 0; anel <= 16; anel++)
+			for (int x = -anel; x <= anel; x++)
+				for (int z = -anel; z <= anel; z += Math.abs(x) == anel ? 1 : Math.max(1, 2 * anel)) {
+					final BlockPos daqui = new BlockPos(x * 768, 64, z * 768);
+					final Vila v = palco.noServidor(p -> Vilas.maisPerto((ServerLevel) p.level(), daqui, 900));
+					if (v != null && v.estilo().equals(estilo) && palco.noServidor(p -> neva((ServerLevel) p.level(), v))) {
+						palco.log("na neve: " + v.tamanho() + " em " + v.praca().toShortString());
+						return v;
+					}
+				}
+		throw new AssertionError("não achei " + estilo + " na neve");
+	}
+
+	private static boolean neva(ServerLevel m, Vila v) {
+		final BlockPos c = v.praca();
+		return m.getChunkSource().getGenerator().getBiomeSource().getNoiseBiome(c.getX() >> 2, c.getY() >> 2, c.getZ() >> 2, m.getChunkSource().randomState().sampler()).value().coldEnoughToSnow(c, m.getSeaLevel());
+	}
+
+	/** O povo varre: com o mundo recém-nascido e depois de uma nevasca, a neve está no mato e nos telhados, e a calçada segue limpa. */
+	private static void neve(Palco palco, BlockPos praca, String nome) {
+		for (boolean nevasca : new boolean[] { false, true }) {
+			final int[] n = palco.noServidor(p -> {
+				final ServerLevel m = (ServerLevel) p.level();
+				final int[] r = new int[3]; // na calçada, no resto da vila, colunas de calçada
+				m.setRainLevel(nevasca ? 1 : 0);
+				for (StructurePiece peca : comeco(m, praca).getPieces()) {
+					final BoundingBox b = peca.getBoundingBox();
+					for (BlockPos q : BlockPos.betweenClosed(b.minX(), 0, b.minZ(), b.maxX(), 0, b.maxZ())) {
+						if (nevasca)
+							for (int i = 0; i < 3; i++)
+								m.tickPrecipitation(q);
+						final BlockPos topo = m.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, q);
+						final boolean comNeve = m.getBlockState(topo).is(Blocks.SNOW), calcada = AcessoVilas.calcada(m, topo);
+						r[calcada ? 0 : 1] += comNeve ? 1 : 0;
+						r[2] += calcada ? 1 : 0;
+					}
+				}
+				m.setRainLevel(0);
+				return r;
+			});
+			palco.log(nome + (nevasca ? ": depois da nevasca, " : ": o mundo nasceu com ") + n[1] + " lugares com neve, " + n[0] + " deles na calçada (de " + n[2] + ")");
+			palco.conferir(n[0] == 0 && n[1] > 100 && n[2] > 200, nome + ": a neve fica no mato e nos telhados, e a calçada " + (nevasca ? "segue limpa na nevasca" : "nasce varrida"));
+		}
 	}
 
 	/** Os avisos e erros desta partida que falam do mod. */
@@ -224,6 +272,8 @@ public final class VilaNoMundoCena implements CenaNoJogo {
 		});
 		palco.conferirIgual(0, palco.noServidor(p -> EstruturasCena.marcas((ServerLevel) p.level(), new ChunkPos(c), raio)), nome + ": blocos de montagem esquecidos");
 		asRuas(palco, c, nome);
+		if (palco.noServidor(p -> neva((ServerLevel) p.level(), v)))
+			neve(palco, c, nome);
 		final Set<BlockPos> agua = correndo(palco, l);
 		final int[] mato = mato(palco, c);
 		palco.conferirIgual(0, mato[0], nome + ": lava dentro da vila ou na beira dela");

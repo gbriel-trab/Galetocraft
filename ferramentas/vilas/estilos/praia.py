@@ -271,7 +271,7 @@ def casa_da_rede(c):
     porta(p, 6, F + 1, 6, "north", c.porta)
     capacho(p, 6, F + 1, 5, gente=2)
     janela(p, e, c, 3, F + 2, 6, "north", alt=2)
-    janela(p, e, c, 9, F + 2, 6, "north", alt=2, k=1)
+    janela(p, e, c, 9, F + 2, 6, "north", alt=2, vaso=False)                      # embaixo dela fica o banco
     janela(p, e, c, 1, F + 2, 9, "west", larg=2, alt=1)
     janela(p, e, c, 11, F + 2, 9, "east", larg=2, alt=1, k=1)
     porta(p, 4, F + 1, 13, "south", c.porta)

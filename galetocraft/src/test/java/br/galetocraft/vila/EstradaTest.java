@@ -77,6 +77,15 @@ class EstradaTest {
 		}
 	}
 
+	/** A planta de cada rua, sem os encaixes. */
+	static Map<String, List<StructureBlockInfo>> plantas() throws IOException {
+		if (RUAS.isEmpty())
+			ler();
+		final Map<String, List<StructureBlockInfo>> r = new TreeMap<>();
+		RUAS.forEach((nome, rua) -> r.put(nome, rua.planta()));
+		return r;
+	}
+
 	private record Mundo(IntBinaryOperator morro, boolean lago, Rotation giro, int comprido, Map<BlockPos, BlockState> escrito) implements Estrada.Morro {
 		private int[] naRua(int x, int z) {
 			for (int t = 0; t < comprido; t++)

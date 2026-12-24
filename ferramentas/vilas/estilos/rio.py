@@ -274,9 +274,9 @@ def casa_do_acai(c):
     franja(p, t, {(x, 3) for x in (4, 5, 6, 7, 8)})
     porta(p, 6, F + 1, 7, "north", c.porta)
     capacho(p, 6, F + 1, 6, gente=2)
-    rede(p, 1, 4, F + 1, 4, tecido(c)), p.por(2, F + 1, 4, tecido(c) + "_slab[type=top]").por(3, F + 1, 4, tecido(c) + "_slab[type=bottom]")
+    rede(p, 1, 4, F + 1, 4, tecido(c))
     janela(p, e, c, 3, F + 2, 7, "north", alt=2)
-    janela(p, e, c, 9, F + 2, 7, "north", alt=2, k=1)
+    janela(p, e, c, 9, F + 2, 7, "north", alt=2, vaso=False)                      # embaixo dela fica o banco
     for x, lado in ((1, "west"), (11, "east")):
         janela(p, e, c, x, F + 2, 10, lado, alt=2, k=x)
         p.por(x, F + 6, 9, e.vidro)

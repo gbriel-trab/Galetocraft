@@ -239,6 +239,17 @@ def _pisa(b):
     return b is not None and not _livre(b) and not b[0].endswith(_NAO_PISA)
 
 
+def sem_assento(planta):
+    """Os bancos marcados em que ninguém senta direito: falta o assento (degrau ou laje de baixo, a rede), ou há um vaso na altura do peito."""
+    r = []
+    for tipo, x, y, z, _ in planta.marcas:
+        if tipo == "banco":
+            b = planta.b.get((x, y, z), ("",) * 2)
+            if not (b[0].endswith("_stairs") and b[1].get("half", "bottom") == "bottom" or b[0].endswith("_slab") and b[1].get("type", "bottom") == "bottom") or not _livre(planta.b.get((x, y + 1, z))):
+                r.append((x, y, z))
+    return r
+
+
 def _sobe(b, depois):
     """O mesmo que PassoDeGente faz no jogo: degrau, meio bloco, ou chão que continua lá em cima. Balcão, canteiro e beira de poço, não."""
     n = b[0].split(":")[1]
