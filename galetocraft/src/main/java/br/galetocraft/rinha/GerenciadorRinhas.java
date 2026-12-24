@@ -71,8 +71,10 @@ public final class GerenciadorRinhas {
 		ServerPlayNetworking.registerGlobalReceiver(RedeRinha.Lancar.TIPO, (p, ctx) -> lancar(ctx.player()));
 		ServerPlayNetworking.registerGlobalReceiver(RedeRinha.Acao.TIPO, (p, ctx) -> {
 			final Rinha r = RINHAS.get(ctx.player().getUUID());
-			if (r != null)
-				r.acao(p);
+			if (r == null)
+				return;
+			ctx.player().resetLastActionTime(); // o servidor que tira quem fica parado não conta botão de tela como se mexer
+			r.acao(p);
 		});
 		ServerTickEvents.END_SERVER_TICK.register(s -> new ArrayList<>(RINHAS.values()).forEach(GerenciadorRinhas::vigiar));
 		ServerTickEvents.END_SERVER_TICK.register(s -> {
@@ -86,12 +88,15 @@ public final class GerenciadorRinhas {
 			final Rinha r = RINHAS.get(p.getUUID());
 			if (r != null)
 				r.encerrar(null, EventosRinha.Fim.INTERROMPIDA);
+			if (CENAS.get(p.getUUID()) instanceof CenaFinal c)
+				c.aoSair();
 			encerrarCenas(c -> c.de(p));
 		});
 		ServerLifecycleEvents.SERVER_STOPPING.register(s -> {
 			// antes de o mundo ser gravado: o prêmio de quem já venceu sai, a arena se desmonta e o amigo desce do feno
 			for (Rinha r : List.copyOf(RINHAS.values()))
 				r.encerrar(null, EventosRinha.Fim.INTERROMPIDA);
+			CENAS.values().forEach(CenaFinal::aoSair);
 			encerrarCenas(c -> true);
 		});
 		// peças da arena e galinhas da Torcida que sobraram de uma Rinha interrompida (servidor fechado no meio) vão

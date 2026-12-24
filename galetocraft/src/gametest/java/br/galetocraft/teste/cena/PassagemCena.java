@@ -153,14 +153,29 @@ public final class PassagemCena implements CenaNoJogo {
 			palco.conferir(palco.esperarAte(60, () -> palco.tela().equals("TelaLoja")), "clicar em " + e.getType().toShortString() + " também");
 			fechar();
 		}
+		palco.comando("item replace entity @p weapon.mainhand with minecraft:lead");
+		palco.esperar(4);
+		clicarEm(galo);
+		palco.conferir(palco.noServidor(p -> !galo.isLeashed()), "a coleira que a bodega vende não amarra o galeto dele");
+		palco.conferir(palco.noServidor(p -> !galo.canUsePortal(true)), "e, se há um portal no caminho, ele passa sem sumir lá dentro com a carga");
+		palco.conferir(palco.esperarAte(60, () -> palco.tela().equals("TelaLoja")), "com ela na mão, clicar no galeto ainda é falar com o mascate");
+		fechar();
+		palco.fazerNoServidor(p -> {
+			galo.dropLeash();
+			p.getInventory().clearContent();
+		});
 		palco.fazerNoCliente(mc -> mc.gameMode.attack(mc.player, mc.level.getEntity(ele.getId())));
 		palco.esperar(10);
 		palco.conferir(nele(v -> v.getHealth() == v.getMaxHealth() && !v.isRemoved()), "não leva dano");
 
-		// o fim da tarde
-		emFrente(5.5, 2.5);
+		// o fim da tarde, com a loja esquecida aberta na tela
+		emFrente(2.6, 0);
+		clicarEm(ele);
+		palco.conferir(palco.esperarAte(60, () -> palco.tela().equals("TelaLoja")), "a loja abre mais uma vez");
 		palco.comando("time set 11050");
-		palco.conferir(correrAte(100, () -> momento().equals("GUARDANDO")), "às cinco ele arruma a mala: " + fala());
+		palco.conferir(correrAte(1500, () -> momento().equals("GUARDANDO")), "às cinco ele espera o freguês um pouco e arruma a mala: " + fala());
+		palco.conferir(palco.esperarAte(20, () -> palco.tela().equals("nenhuma")), "e a loja se fecha: ninguém compra de quem já foi embora");
+		emFrente(5.5, 2.5);
 		palco.esperar(34);
 		palco.foto("mascate_8_guardando");
 		palco.conferir(correrAte(500, () -> momento().equals("PARTINDO")) && nele(Entity::isPassenger), "monta de novo");
@@ -580,6 +595,30 @@ public final class PassagemCena implements CenaNoJogo {
 			palco.foto("volta");
 		}
 		palco.conferir(palco.noServidor(p -> !ViajanteEntity.TIPO.canSerialize() && !TendaEntity.TIPO.canSerialize()), "nada disso é salvo no mundo");
+		saiDoMapa("o mascate");
+		outro();
+
+		palco.comando("tp @p 0.5 -60 1.5 0 0");
+		palco.acordar(48);
+		palco.comando("setblock 0 -60 11 minecraft:bell[facing=north,attachment=floor]");
+		palco.esperar(5);
+		FeiraNoPalco.abrir(palco, FeiraNoPalco.SINO);
+		correrAte(3600, () -> MapaCena.noMapa(palco, "mascate"));
+		saiDoMapa("a feira");
+		palco.comando("setblock 0 -60 11 minecraft:air");
+	}
+
+	/** Quem viu e foi para longe os tem no mapa enquanto eles estão lá. Às cinco eles vão embora, mesmo sem ninguém por perto para ver. */
+	private void saiDoMapa(String quem) {
+		palco.conferir(MapaCena.noMapa(palco, "mascate"), quem + " está no mapa de quem viu");
+		palco.comando("tp @p 800.5 -60 0.5 0 0");
+		palco.conferir(palco.esperarComFolga(() -> quantos() == 0), "longe de todos, sai do mundo");
+		palco.esperar(30);
+		palco.conferir(MapaCena.noMapa(palco, "mascate"), "de dia, continua no mapa");
+		hora(palco, 11050);
+		palco.esperar(30);
+		palco.conferir(!MapaCena.noMapa(palco, "mascate"), "depois das cinco, já não: foi embora");
+		hora(palco, 2000);
 	}
 
 	// ---------------------------------------------------------------- ajudas

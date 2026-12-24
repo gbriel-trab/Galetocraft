@@ -2,13 +2,15 @@
 
 Uso: python3 ferramentas/ver_vila.py <estilo> <planta> [cor] [saida.png] [dia|tarde|noite]
      python3 ferramentas/ver_vila.py <estilo> sitio|vila|cidade [semente] [saida.png] [dia|tarde|noite] [plano|ladeira|morro|rio]
+
+No fim pode vir o chão do lugar (sand, red_sand, grass_block…): o estilo que mora em mais de um chão se vê em cada um deles.
 """
 import importlib
 import math
 import sys
 
 from vilas import desenho as D, montagem
-from vilas.kit import CHAO
+from vilas.kit import CHAO, DO_LUGAR
 
 
 def acesa(blocos, hora):
@@ -18,9 +20,20 @@ def acesa(blocos, hora):
     return {k: (v[0], dict(v[1], lit="true")) if "copper_bulb" in v[0] else v[:2] for k, v in blocos.items()}
 
 
-def olhar(p, saida, hora="dia", solo="grass_block", larg=560, alto=420, colunas=3):
+def chao_de(e):
+    return "sand" if e.chao == DO_LUGAR else e.chao
+
+
+def no_chao_de(blocos, e, solo):
+    """O que o jogo faz quando a vila nasce (vila/ChaoDoLugar.java)."""
+    de, para = "minecraft:" + DO_LUGAR, ("minecraft:" + solo, {"snowy": "false"} if solo == "grass_block" else {})
+    return {k: para if v[0] == de else v for k, v in blocos.items()} if e.chao == DO_LUGAR else blocos
+
+
+def olhar(p, e, saida, hora="dia", solo="", larg=560, alto=420, colunas=3):
     p.fechar()
-    b = acesa({k: v[:2] for k, v in p.b.items() if v[0] != "minecraft:air"}, hora)
+    solo = solo or chao_de(e)
+    b = acesa(no_chao_de({k: v[:2] for k, v in p.b.items() if v[0] != "minecraft:air"}, e, solo), hora)
     cena = D.Cena(b, chao=CHAO, folga=4, solo=solo)
     X, Y, Z = p.tam
     meio = (X / 2, CHAO + 3, Z / 2)
@@ -37,10 +50,12 @@ def olhar(p, saida, hora="dia", solo="grass_block", larg=560, alto=420, colunas=
     D.folha(fotos, colunas).save(saida)
 
 
-def olhar_vila(obra, tamanho, semente, saida, hora="dia", terreno="plano", larg=1200, alto=800):
+def olhar_vila(obra, tamanho, semente, saida, hora="dia", terreno="plano", solo="", larg=1200, alto=800):
+    solo = solo or chao_de(obra.e)
     altura, fundo = montagem.TERRENO[terreno]
     postas, _ = montagem.montar(obra, tamanho, semente, altura, giro=0, mar=0 if fundo else montagem.estrada.SEM_MAR)
-    cena = D.Cena(acesa({k: v for k, v in montagem.blocos(postas, altura, "minecraft:" + obra.e.chao, fundo=fundo).items() if v[0] != "minecraft:air"}, hora), folga=1)
+    blocos = {k: v for k, v in montagem.blocos(postas, altura, "minecraft:" + solo, fundo=fundo).items() if v[0] != "minecraft:air"}
+    cena = D.Cena(acesa(no_chao_de(blocos, obra.e, solo), hora), folga=1)
     c = postas[0].caixa
     mx, mz, y = (c[0] + c[3]) / 2, (c[2] + c[5]) / 2, c[1] + 1
     lado = max(max(p.caixa[3] for p in postas) - min(p.caixa[0] for p in postas), max(p.caixa[5] for p in postas) - min(p.caixa[2] for p in postas))
@@ -51,10 +66,10 @@ def olhar_vila(obra, tamanho, semente, saida, hora="dia", terreno="plano", larg=
 
 
 if __name__ == "__main__":
-    estilo, planta, n, saida, hora, terreno = (sys.argv[1:] + ["", "", "0", "vila.png", "dia", "plano"][len(sys.argv) - 1:])[:6]
+    estilo, planta, n, saida, hora, *resto = sys.argv[1:] + ["", "", "0", "vila.png", "dia"][len(sys.argv) - 1:]
     if planta in ("sitio", "vila", "cidade"):
         from gerar_vilas import obra
-        olhar_vila(obra(estilo), planta, int(n), saida, hora, terreno)
+        olhar_vila(obra(estilo), planta, int(n), saida, hora, *resto)
     else:
         m = importlib.import_module("vilas.estilos." + estilo)
-        olhar(getattr(m, planta)(m.E.cores[int(n)]), saida, hora, m.E.chao)
+        olhar(getattr(m, planta)(m.E.cores[int(n)]), m.E, saida, hora, *resto)

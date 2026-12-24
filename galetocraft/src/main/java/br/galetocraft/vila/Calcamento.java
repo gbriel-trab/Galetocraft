@@ -19,6 +19,7 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.VegetationBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.WallSide;
@@ -132,6 +133,7 @@ public final class Calcamento extends StructureProcessor {
 			else
 				emCima++;
 		final boolean calcado = PISTA_DE <= x && x <= PISTA_ATE || piso != null && !solto(piso.state());
+		final Direction sobe = emCima == 0 && calcado && livre == rua[t] ? subida(rua, t) : null;
 		if (molhado || livre - topo >= GROTA) {
 			if (!calcado && emCima < 2)                                               // flor e capim não ficam boiando; o lampião, sim, com uma tábua embaixo
 				return;
@@ -146,11 +148,15 @@ public final class Calcamento extends StructureProcessor {
 			if (piso != null || livre != topo)
 				por(r, aqui.atY(livre - 1), piso != null ? piso.state() : capa);
 		}
+		// o pedaço de mundo ao lado nasce antes e já semeou capim aqui; ele não conta na altura do morro. Na terra ele fica, na pedra e no ar do corte não
+		if (topo - livre <= TUNEL && (livre != topo || emCima > 0 || sobe != null || piso != null && !piso.state().is(BlockTags.DIRT)))
+			for (int y = Math.max(livre, topo); y <= topo + 1; y++)
+				if (morro.em(aqui.atY(y)).getBlock() instanceof VegetationBlock)
+					por(r, aqui.atY(y), Blocks.AIR.defaultBlockState());
 		for (StructureBlockInfo b : planta)
 			if (b.pos().getY() > 0)
 				r.add(new StructureBlockInfo(aqui.atY(livre - 1 + b.pos().getY()), soltarDaDescida(b.state(), rua, t), b.nbt()));
-		final Direction sobe = subida(rua, t);
-		if (sobe != null && emCima == 0 && calcado && livre == rua[t])
+		if (sobe != null)
 			por(r, aqui.atY(livre), degrau.setValue(StairBlock.FACING, sobe));
 	}
 

@@ -80,12 +80,12 @@ public final class ModItens {
 	public static final Item APITO_DE_TAQUARA = novo("apito_de_taquara", ApitoItem::new, new Item.Properties().stacksTo(1));
 
 	// comida de gente
-	public static final Item TAPIOCA = novo("tapioca", Item::new, comida(5, 0.6f));
-	public static final Item PAO_DE_QUEIJO = novo("pao_de_queijo", Item::new, comida(4, 0.8f));
-	public static final Item CUSCUZ = novo("cuscuz", Item::new, comida(6, 0.7f));
-	public static final Item COXINHA_DE_JACA = novo("coxinha_de_jaca", Item::new, comida(7, 0.7f));
-	public static final Item ABARA = novo("abara", Item::new, comida(7, 0.8f));
-	public static final Item COCADA = novo("cocada", Item::new, comida(3, 0.4f));
+	public static final Item TAPIOCA = novo("tapioca", ItemDoTerreiro::new, comida(5, 0.6f));
+	public static final Item PAO_DE_QUEIJO = novo("pao_de_queijo", ItemDoTerreiro::new, comida(4, 0.8f));
+	public static final Item CUSCUZ = novo("cuscuz", ItemDoTerreiro::new, comida(6, 0.7f));
+	public static final Item COXINHA_DE_JACA = novo("coxinha_de_jaca", ItemDoTerreiro::new, comida(7, 0.7f));
+	public static final Item ABARA = novo("abara", ItemDoTerreiro::new, comida(7, 0.8f));
+	public static final Item COCADA = novo("cocada", ItemDoTerreiro::new, comida(3, 0.4f));
 
 	/** Um punhado: dez Grãos, para dar a um amigo ou largar no baú. Clicando, vão para o Papo. */
 	public static final Item GRAOS = novo("graos", GraosItem::new, new Item.Properties());

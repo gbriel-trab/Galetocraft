@@ -25,6 +25,8 @@
   "captura.marca_ultima": ["Última pena!", "Last Feather!"],
   "captura.bando": ["%1$s %2$s Nv. %3$s capturado! (bando %4$s/%5$s)", "%1$s %2$s Lv. %3$s captured! (Flock %4$s/%5$s)"],
   "captura.plantel": ["%1$s %2$s Nv. %3$s capturado! (plantel)", "%1$s %2$s Lv. %3$s captured! (Coop)"],
+  "captura.ao_sair.bando": ["Quando você saiu, a última Pena pegou %s. Está no Bando.", "When you left, the last Feather caught %s. It's in your Flock."],
+  "captura.ao_sair.plantel": ["Quando você saiu, a última Pena pegou %s. Está no Plantel.", "When you left, the last Feather caught %s. It's in the Coop."],
   "captura.pena_subiu": ["A Pena de Captura chegou ao nível %s!", "The Capture Feather reached level %s!"],
 
   "captura.nao_serve.sereno": ["A Pena do Sereno só pega à noite.", "The Dew Feather only works at night."],

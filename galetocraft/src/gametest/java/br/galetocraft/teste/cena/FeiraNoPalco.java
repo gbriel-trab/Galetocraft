@@ -28,7 +28,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** A parte da {@link PassagemCena} que cuida da feira do sino: as barracas, o dia inteiro dela, o sino posto e tirado e uma vila do Minecraft. */
 final class FeiraNoPalco {
-	private static final BlockPos SINO = new BlockPos(0, -60, 11);
+	static final BlockPos SINO = new BlockPos(0, -60, 11);
 
 	private final Palco palco;
 

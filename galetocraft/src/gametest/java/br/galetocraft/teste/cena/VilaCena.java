@@ -69,8 +69,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * As vilas de pé num mundo plano: um sítio, uma vila e uma cidade inteiros, com a gente vivendo o dia. GALETO_VILA=sitio,cidade
- * escolhe quais (custo mede a geração; muitas, vinte vilas com alguém em cada uma); GALETO_ESTILO troca o estilo (fazenda). As fotos
- * são do alto, da rua e de dentro, de dia, à tardinha e de noite.
+ * escolhe quais (custo mede a geração; lotada, só a cidade com o mundo cheio de gente; muitas, vinte vilas com alguém em cada uma);
+ * GALETO_ESTILO troca o estilo (fazenda). As fotos são do alto, da rua e de dentro, de dia, à tardinha e de noite.
  */
 public final class VilaCena implements CenaNoJogo {
 	private static final String ESTILO = System.getenv().getOrDefault("GALETO_ESTILO", "fazenda");
@@ -110,6 +110,11 @@ public final class VilaCena implements CenaNoJogo {
 			vila(palco);
 		if (quais.contains("cidade"))
 			cidade(palco);
+		if (quais.contains("lotada")) {
+			final Lugar l = erguer(palco, "cidade", 5000, 0);
+			naPraca(palco, l);
+			lotada(palco, l);
+		}
 		if (quais.contains("custo"))
 			custoDeGerar(palco);
 		if (quais.contains("muitas"))
@@ -939,6 +944,7 @@ public final class VilaCena implements CenaNoJogo {
 		final String campo = "fill " + x + " " + CHAO + " " + z + " " + (x + 19) + " " + CHAO + " " + (z + 19) + " ";
 		olhar(palco, new Vec3(x - 8, CHAO + 14, z + 10), new Vec3(x + 10, CHAO, z + 10));
 		palco.carregar(x - 40, z - 40, x + 40, z + 40);
+		palco.acordar(48); // a gente só sai de casa em terreno acordado, e o relógio apressado anda mais depressa do que ele
 		Relogio.acelerar(palco, 60);
 		final int antes = noMundo(palco);
 		palco.comando(campo + "galetocraft:capacho");
@@ -949,6 +955,12 @@ public final class VilaCena implements CenaNoJogo {
 		palco.log(String.format(Locale.ROOT, "tick com %d pessoas acordadas: %.2f ms (antes eram %d)", cheio, ms, antes));
 		palco.conferir(ms < 5, String.format(Locale.ROOT, "o mundo com o máximo de gente cabe no tick (%.2f ms)", ms));
 		foto(palco, new Vec3(x - 8, CHAO + 14, z + 10), new Vec3(x + 10, CHAO, z + 10), "cidade_lotada");
+		final BlockPos banca = new BlockPos(x + 24, CHAO, z + 10);
+		palco.comando("setblock " + (x + 24) + " " + CHAO + " " + (z + 10) + " galetocraft:banca");
+		Relogio.acelerar(palco, 60);
+		palco.conferir(palco.noServidor(p -> AcessoVilas.casas((ServerLevel) p.level()).stream().anyMatch(c -> c.onde().equals(banca) && !c.fora().contains(""))), "e mesmo cheio, a banca que chega por último tem quem venda: alguém que passeava dá o lugar");
+		palco.conferirIgual(AcessoVilas.noMaximo(), noMundo(palco), "sem passar do combinado");
+		palco.comando("setblock " + (x + 24) + " " + CHAO + " " + (z + 10) + " air");
 		palco.comando(campo + "air");
 		palco.esperar(10);
 		palco.conferirIgual(0L, palco.noServidor(p -> AcessoVilas.acordados((ServerLevel) p.level()).stream().filter(g -> AcessoVilas.casa(g).getX() >= x).count()), "tirados os capachos, ninguém deles fica para trás");

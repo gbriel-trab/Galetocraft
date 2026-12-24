@@ -37,6 +37,8 @@ class ClareiraTest {
 		assertFalse(bate(Feature.TREE, 17, 70, 9));
 		assertTrue(bate(Feature.BAMBOO, 13, 70, 9));
 		assertFalse(bate(Feature.BAMBOO, 14, 70, 9));
+		assertTrue(bate(Feature.BLOCK_COLUMN, 13, 70, 9), "cacto encostado na casa");
+		assertFalse(bate(Feature.BLOCK_COLUMN, 14, 70, 9));
 	}
 
 	@Test

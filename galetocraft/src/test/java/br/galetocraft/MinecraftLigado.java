@@ -10,6 +10,7 @@ import org.junit.jupiter.api.extension.ExtensionContext;
 import br.galetocraft.registro.ModEntidades;
 import br.galetocraft.registro.ModItens;
 import br.galetocraft.vila.Calcamento;
+import br.galetocraft.vila.ChaoDoLugar;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Holder;
 import net.minecraft.core.MappedRegistry;
@@ -46,6 +47,7 @@ public final class MinecraftLigado implements BeforeAllCallback {
 		ModEntidades.GALOS.size();
 		ModItens.registrar();
 		Calcamento.registrar();
+		ChaoDoLugar.registrar();
 		for (var l : listas)
 			fechada(l, true);
 	}

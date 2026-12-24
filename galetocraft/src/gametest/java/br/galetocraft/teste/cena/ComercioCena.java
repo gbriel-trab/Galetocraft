@@ -11,6 +11,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.stream.Stream;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -20,6 +21,7 @@ import br.galetocraft.client.tela.TelaLoja;
 import br.galetocraft.comercio.Comercio;
 import br.galetocraft.comercio.Comercio.Acao;
 import br.galetocraft.comercio.DadosComercio;
+import br.galetocraft.comercio.DadosComercio.Lote;
 import br.galetocraft.comercio.Loja;
 import br.galetocraft.comercio.Loja.Fato;
 import br.galetocraft.comercio.Loja.Motivo;
@@ -46,6 +48,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -574,9 +577,44 @@ public final class ComercioCena implements CenaNoJogo {
 			palco.conferirIgual(3, tem(v.quer().item()), "e só sai o que foi pedido");
 			palco.conferirIgual(100, papo(), "o Papo não muda");
 			palco.conferirIgual(0, vaga("galetocraft:pena_teimosa").restam(), "uma por dia");
+			final Vaga cheia = vaga("galetocraft:pena_figurinha");
+			palco.fazerNoServidor(p -> {
+				for (int i = 0; i < Inventory.INVENTORY_SIZE; i++)
+					p.getInventory().setItem(i, i == 20 ? new ItemStack(cheia.quer().item(), cheia.quer().quantos()) : new ItemStack(Items.DIRT, 64));
+			});
+			palco.esperar(3);
+			clicar("vaga:galetocraft:pena_figurinha");
+			palco.conferirIgual(1, tem(cheia.oque().item()), "com a mochila cheia, " + cheia.quer() + " abre lugar para a pena");
+			viraODia(o);
 			fechar();
 			mochila();
 		}
+	}
+
+	/** O dia vira com a tela aberta e o que ele pede muda: ninguém paga o que não viu. E quem já trocou em quatro dias continua a abrir a loja dele. */
+	private void viraODia(Oficio o) {
+		final String id = "galetocraft:pena_primeira";
+		boolean mudou = false;
+		int dias = 1; // o de hoje: já trocou
+		for (; dias < 9 && (!mudou || dias < 4); dias++) {
+			final Lote pedia = vaga(id).quer();
+			mochila(DadosComercio.get().banca(o).trocas().stream().filter(t -> t.da().id().equals(id)).flatMap(t -> t.quer().stream())
+					.flatMap(q -> Stream.of(new ItemStack(q.item(), q.quantos()), new ItemStack(q.item(), q.quantos()))).toArray(ItemStack[]::new));
+			palco.esperarAte(40, () -> palco.noServidor(p -> p.level().getServer().getTickCount() % 20 == 1)); // a olhada que ele dá a cada segundo acabou de passar
+			palco.fazerNoServidor(p -> p.level().setDayTime(p.level().getDayTime() + 24000));
+			pedir(Acao.COMPRAR, id, 0, 0);
+			final Vaga agora = vaga(id);
+			if (!agora.quer().equals(pedia)) {
+				mudou = true;
+				palco.conferirIgual(0, tem(agora.oque().item()), "o dia virou com a tela aberta (de " + pedia + " para " + agora.quer() + "): ninguém paga o que não viu");
+				palco.conferirIgual(2 * agora.quer().quantos(), tem(agora.quer().item()), "o que ele pede agora continua na mochila");
+				clicar("vaga:" + id);
+			}
+			palco.conferirIgual(1, tem(agora.oque().item()), "e a troca que ele viu, dá para fazer");
+		}
+		palco.conferir(mudou, "em " + dias + " dias ele mudou de ideia");
+		fechar();
+		palco.conferir(abrir(), "quem já trocou em " + dias + " dias abre a loja como no primeiro");
 	}
 
 	private void bencao() {

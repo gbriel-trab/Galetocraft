@@ -101,6 +101,21 @@ final class LutaDeTeste {
 		}
 	}
 
+	/** Vence e para no instante em que o último cai, com as mensagens da vitória ainda na tela. */
+	static boolean ateDecidir(Palco palco) {
+		for (int rodada = 0; rodada < 60 && suaVez(palco); rodada++) {
+			palco.fazerNoServidor(p -> {
+				GerenciadorRinhas.testeEnfraquecerAdversario(p);
+				AcessoRinha.socorrerUltimo(p);
+			});
+			jogar(palco, true);
+			palco.esperarAte(900, () -> palco.noServidor(AcessoRinha::decidida) || palco.noCliente(mc -> !(mc.screen instanceof TelaRinha t) || !t.aguardando()));
+			if (palco.noServidor(AcessoRinha::decidida))
+				return true;
+		}
+		return false;
+	}
+
 	/** Uma rodada: a troca, se alguém caiu; senão o golpe mais forte (ou, sem atacar, a Concentração). */
 	static void jogar(Palco palco, boolean atacar) {
 		palco.fazerNoCliente(mc -> {

@@ -74,6 +74,15 @@ public final class Estrada {
 
 	// ---------------------------------------------------------------- quem recebe
 
+	/** É a vez de procurar quem venha até este jogador? Cada um tem o tique dele: o caminho até todos no mesmo tique engasgava o servidor. */
+	public static boolean vez(ServerPlayer p, int intervalo) {
+		return vez(p.level().getServer().getTickCount(), p.getId(), intervalo);
+	}
+
+	static boolean vez(int tique, int quem, int intervalo) {
+		return (tique + quem) % intervalo == 0;
+	}
+
 	/** Para onde o jogador vai, em blocos por segundo no plano: zero = está por ali; null = depressa demais para um encontro. */
 	public static @Nullable Vec3 rumo(ServerPlayer p) {
 		final Passo[] passos = PASSOS.get(p.getUUID());

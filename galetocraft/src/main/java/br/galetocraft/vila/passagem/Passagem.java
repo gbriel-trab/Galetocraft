@@ -134,13 +134,12 @@ public final class Passagem {
 		final int t = servidor.getTickCount();
 		if (t % CUIDA == 0)
 			cuidar(servidor);
-		if (t % SINOS == 0)
-			for (ServerPlayer p : List.copyOf(servidor.getPlayerList().getPlayers()))
+		for (ServerPlayer p : List.copyOf(servidor.getPlayerList().getPlayers())) {
+			if (Estrada.vez(p, SINOS))
 				procurarSinos(p);
-		if (t % DadosDaPassagem.get().intervalo() == 0)
-			for (ServerPlayer p : List.copyOf(servidor.getPlayerList().getPlayers()))
-				if (podeReceber(p))
-					trazer(p);
+			if (Estrada.vez(p, DadosDaPassagem.get().intervalo()) && podeReceber(p))
+				trazer(p);
+		}
 	}
 
 	/** Esquece o dia que passou, traz de volta quem ficou sem ninguém por perto e cuida das feiras. */
@@ -315,7 +314,7 @@ public final class Passagem {
 	/** No mapa de quem já o viu, até ele pegar a estrada de novo. A feira é um lugar só: o sino. */
 	private static void noMapa(ServerPlayer p, Consumer<Lugar> saida) {
 		for (Parada x : PARADAS) {
-			if (x.mundo != p.level() || x.foi || x.noMundo() && x.pessoa.viagem != null && x.pessoa.viagem.momento() == Momento.PARTINDO)
+			if (x.mundo != p.level() || x.acabou() || x.noMundo() && x.pessoa.viagem != null && x.pessoa.viagem.momento() == Momento.PARTINDO)
 				continue;
 			if (x.viram.contains(p.getUUID()) || x.noMundo() && x.pessoa.distanceTo(p) <= DadosMapa.get().galistaVisto() && p.hasLineOfSight(x.pessoa) && x.viram.add(p.getUUID()))
 				saida.accept(new Lugar("mascate", p.level().dimension(), x.bloco(), Textos.t("mapa.lugar." + x.oficio.id(), x.nome)));

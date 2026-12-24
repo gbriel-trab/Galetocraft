@@ -1,6 +1,7 @@
 package br.galetocraft.vila;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -9,6 +10,9 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Function;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import br.galetocraft.rinha.GerenciadorRinhas;
@@ -123,9 +127,35 @@ final class Povo {
 		return acordado(mundo, onde.offset(3, 0, 3)) && acordado(mundo, onde.offset(3, 0, -3)) && acordado(mundo, onde.offset(-3, 0, 3)) && acordado(mundo, onde.offset(-3, 0, -3));
 	}
 
+	/** De onde é quem mora aqui: a praça da vila; o que foi posto à mão fora de uma vila conta como um lugar só. */
+	private static BlockPos daVila(LugarMemoria casa) {
+		return casa.vila() == null ? BlockPos.ZERO : casa.vila().praca();
+	}
+
+	/**
+	 * Quem dá lugar a mais um quando o mundo já tem gente demais acordada, porque há jogadores em várias vilas: alguém à toa na mais
+	 * cheia, para onde ninguém está olhando. Quem vende sempre cabe; quem passeia, só até as vilas se igualarem. Null = ninguém sai.
+	 */
+	static <P, V> @Nullable P quemSai(Collection<P> aToa, Function<P, V> vila, V aqui, boolean vende, Predicate<P> aVista) {
+		final Map<V, Long> quantos = aToa.stream().collect(Collectors.groupingBy(vila, Collectors.counting()));
+		final long bastam = vende ? 0 : quantos.getOrDefault(aqui, 0L) + 1;
+		return aToa.stream().filter(p -> quantos.get(vila.apply(p)) > bastam).sorted(Comparator.comparingLong(p -> -quantos.get(vila.apply(p))))
+				.filter(p -> !aVista.test(p)).findFirst().orElse(null);
+	}
+
+	private static boolean darLugar(ServerLevel mundo, LugarMemoria casa) {
+		final PovoEntity quem = quemSai(acordados(mundo).stream().filter(p -> p.rotina instanceof Morador).toList(), p -> daVila(p.rotina.casa), daVila(casa),
+				casa.oficio() != null, p -> Estrada.avistado(mundo, p.getEyePosition(), DadosDaVila.SOMEM));
+		if (quem == null)
+			return false;
+		quem.rotina.fechar();
+		quem.discard();
+		return true;
+	}
+
 	/** Põe no mundo a pessoa desta vaga, ainda sem lugar: quem chama diz onde ela fica. */
 	static @Nullable PovoEntity trazer(ServerLevel mundo, LugarMemoria casa, int vaga, Vec3 onde, float giro) {
-		if (acordados(mundo).size() >= DadosDaVila.NO_MAXIMO)
+		if (acordados(mundo).size() >= DadosDaVila.NO_MAXIMO && !darLugar(mundo, casa))
 			return null;
 		final PovoEntity p = PovoEntity.TIPO.create(mundo, EntitySpawnReason.EVENT);
 		if (p == null)

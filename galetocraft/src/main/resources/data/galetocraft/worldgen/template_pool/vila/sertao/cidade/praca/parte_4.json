@@ -1,0 +1,23 @@
+{
+	"fallback": "minecraft:empty",
+	"elements": [
+		{
+			"element": {
+				"element_type": "minecraft:single_pool_element",
+				"location": "galetocraft:vila/sertao/cidade/praca/parte_4",
+				"processors": {
+					"processors": [
+						{
+							"processor_type": "galetocraft:chao_do_lugar",
+							"no_lugar_de": {
+								"Name": "minecraft:coarse_dirt"
+							}
+						}
+					]
+				},
+				"projection": "rigid"
+			},
+			"weight": 1
+		}
+	]
+}
