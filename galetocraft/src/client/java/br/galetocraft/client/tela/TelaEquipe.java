@@ -272,7 +272,10 @@ public class TelaEquipe extends TelaBase {
 		final int corte = inteiro.indexOf(' ', esp == null ? 0 : esp.nome().length());
 		if (corte < 0)
 			return List.of(LivroAntigo.caber(font, inteiro, NOME_L));
-		return List.of(LivroAntigo.caber(font, inteiro.substring(0, corte), NOME_L),
-				LivroAntigo.caber(font, inteiro.substring(corte + 1), NOME_L));
+		final List<String> l = List.of(inteiro.substring(0, corte), inteiro.substring(corte + 1));
+		if (l.stream().allMatch(s -> font.width(s) <= NOME_L))
+			return l;
+		final List<String> outras = LivroAntigo.emDuas(font, inteiro, NOME_L, NOME_L);
+		return outras != null ? outras : l.stream().map(s -> LivroAntigo.caber(font, s, NOME_L)).toList();
 	}
 }

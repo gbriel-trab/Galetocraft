@@ -61,7 +61,7 @@ public class TelaAlas extends TelaDoLivro {
 				g.fill(x, ly, x + w, ly + alto - 2, escolhida ? 0x38A0783C : 0x1CA0783C);
 			if (escolhida)
 				g.renderOutline(x, ly, w, alto - 2, LivroAntigo.TINTA_VERMELHA);
-			quadro(g, a, ganho, x + 3, meio - 6, 18, 12, 1);
+			quadro(g, a, ganho, x + 3, meio - 6, 18, 12, 2);
 			g.drawString(font, a.nome(), x + 25, meio - 4, LivroAntigo.TINTA, false);
 			// um grão por galeto da turma: cheio = capturado, vazado = falta
 			final int tem = a.capturados(sabe), n = a.turma().size();
@@ -130,12 +130,11 @@ public class TelaAlas extends TelaDoLivro {
 			return;
 		}
 		g.fill(x, y, x + w, y + h, MADEIRA_ESCURA);
-		if (moldura > 1) {
-			g.fill(x + 1, y + 1, x + w - 1, y + h - 1, MADEIRA);
+		g.fill(x + 1, y + 1, x + w - 1, y + h - 1, MADEIRA);
+		if (moldura > 2)
 			g.fill(x + moldura - 1, y + moldura - 1, x + w - moldura + 1, y + h - moldura + 1, FILETE);
-		}
 		g.fill(x + moldura, y + moldura, x + w - moldura, y + h - moldura, PANO);
-		if (moldura > 1) {
+		if (moldura > 2) {
 			final int lado = Math.min(h - 14, 40);
 			g.blitSprite(RenderPipelines.GUI_TEXTURED, GaletocraftMod.id("rinha/corpo_contorno"), x + (w - lado) / 2, y + (h - lado) / 2, lado, lado, 0x70A0783C);
 		}
