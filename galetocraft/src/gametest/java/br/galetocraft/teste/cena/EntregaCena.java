@@ -235,16 +235,17 @@ public final class EntregaCena implements CenaNoJogo {
 		palco.comando("tp @p " + v.praca().getX() + " 160 " + v.praca().getZ());
 		relogio(3);
 		palco.carregar(v.praca().getX() - 112, v.praca().getZ() - 112, v.praca().getX() + 112, v.praca().getZ() + 112);
-		ir(v.praca().south(9));
+		ir(v.praca());
 		palco.chegar();
 		relogio(20);
 		palco.comando("gamemode survival @p");
 		palco.esperarAte(600, () -> palco.noCliente(mc -> mc.levelRenderer.hasRenderedAllSections()));
-		noMapa(v.praca().south(9), "vila");
+		noMapa(v.praca(), "vila");
 	}
 
 	/** O mapinha e o mapa grande daqui, com um galeto de cada duas espécies em volta. */
 	private void noMapa(BlockPos onde, String nome) {
+		palco.carregar(onde.getX() - 96, onde.getZ() - 96, onde.getX() + 96, onde.getZ() + 96); // os galetos nascem até lá
 		final List<Especie> todas = Lists.newArrayList(DadosGaletocraft.get().especies());
 		MapaCena.conhece(palco, todas.stream().map(Especie::id).toArray(String[]::new));
 		int i = 0;
