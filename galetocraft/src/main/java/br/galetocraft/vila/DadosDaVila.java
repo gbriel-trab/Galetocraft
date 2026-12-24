@@ -9,7 +9,9 @@ import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
+import com.google.common.collect.Sets;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -31,9 +33,11 @@ public final class DadosDaVila {
 	}
 
 	static final double APARECEM, SOMEM, OI, MESTRE_LONGE;
-	static final int NO_MAXIMO, OI_DE_NOVO;
+	static final int NO_MAXIMO, OI_DE_NOVO, PROSAS;
+	/** Ticks entre dois cumprimentos ao mesmo jogador, venham de quem vierem. */
+	static final int OI_POR_JOGADOR = 160;
 	private static final Map<Oficio, Horario> HORAS = new EnumMap<>(Oficio.class);
-	private static final Map<String, Integer> NOMES = new HashMap<>(), OIS = new HashMap<>();
+	private static final Map<String, Integer> NOMES = new HashMap<>(), OIS = new HashMap<>(), NO_LARGO = new HashMap<>();
 	private static final Map<String, List<String>> GALETOS = new HashMap<>();
 
 	static {
@@ -46,6 +50,8 @@ public final class DadosDaVila {
 		OI = o.get("oi_a").getAsDouble();
 		OI_DE_NOVO = o.get("oi_de_novo").getAsInt();
 		MESTRE_LONGE = o.get("mestre_longe").getAsDouble();
+		PROSAS = o.get("prosas").getAsInt();
+		o.getAsJsonObject("no_largo").entrySet().forEach(e -> NO_LARGO.put(e.getKey(), e.getValue().getAsInt()));
 		o.getAsJsonObject("nomes").entrySet().forEach(e -> NOMES.put(e.getKey(), e.getValue().getAsInt()));
 		o.getAsJsonObject("oi").entrySet().forEach(e -> OIS.put(e.getKey(), e.getValue().getAsInt()));
 		o.getAsJsonObject("galetos").entrySet().forEach(e -> {
@@ -83,6 +89,11 @@ public final class DadosDaVila {
 		return minutos % 60 == 0 ? Textos.t("vila.hora", minutos / 60) : Textos.t("vila.hora.e", minutos / 60, String.format("%02d", minutos % 60));
 	}
 
+	/** Os estilos que têm nomes de lugar e galetos da terra escritos. */
+	static Set<String> estilos() {
+		return Sets.intersection(NOMES.keySet(), GALETOS.keySet());
+	}
+
 	/** Os galetos da terra de um estilo, os que moram no poleiro da vila. */
 	public static List<String> galetos(String estilo) {
 		return GALETOS.getOrDefault(estilo, GALETOS.get("fazenda"));
@@ -91,6 +102,16 @@ public final class DadosDaVila {
 	/** Um dos cumprimentos de rua desta ocasião ("dia", "tarde", "noite", "chuva" ou "rinha"). */
 	static Component oi(String quando, RandomSource sorte) {
 		return Textos.t("vila.oi." + quando + "." + sorte.nextInt(OIS.get(quando)));
+	}
+
+	/** Uma prosa de rua entre dois moradores: o que um diz (0) e o que o outro responde (1). */
+	static Component prosa(int qual, int vez) {
+		return Textos.t("vila.prosa." + qual + (vez == 0 ? ".a" : ".b"));
+	}
+
+	/** Quantos moradores, no mínimo, ficam no meio do largo de dia numa vila deste tamanho. */
+	static int noLargo(String tamanho) {
+		return NO_LARGO.getOrDefault(tamanho, 0);
 	}
 
 	/** O nome de uma vila sai só do lugar dela e da semente do mundo: é o mesmo para todos, sempre. */

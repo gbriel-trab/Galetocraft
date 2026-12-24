@@ -18,16 +18,16 @@ def acesa(blocos, hora):
     return {k: (v[0], dict(v[1], lit="true")) if "copper_bulb" in v[0] else v[:2] for k, v in blocos.items()}
 
 
-def olhar(p, saida, hora="dia", larg=560, alto=420, colunas=3):
+def olhar(p, saida, hora="dia", solo="grass_block", larg=560, alto=420, colunas=3):
     p.fechar()
     b = acesa({k: v[:2] for k, v in p.b.items() if v[0] != "minecraft:air"}, hora)
-    cena = D.Cena(b, chao=CHAO, folga=4)
+    cena = D.Cena(b, chao=CHAO, folga=4, solo=solo)
     X, Y, Z = p.tam
     meio = (X / 2, CHAO + 3, Z / 2)
     k = min(larg / (X + Z) / .78, alto / ((X + Z) * .4 + Y * .8))
     fotos = [cena.pintar(D.aerea(meio, g, 30, k, larg, alto), larg, alto, hora) for g in (35, -35, 215, 145)]
     fotos.append(cena.pintar(D.olho((X * .75, CHAO + 2.7, -8), (X / 2, CHAO + 3.4, Z / 3), larg, alto), larg, alto, hora))
-    dentro = D.Cena({q: v for q, v in b.items() if q[1] <= CHAO + 4}, chao=CHAO, folga=2)
+    dentro = D.Cena({q: v for q, v in b.items() if q[1] <= CHAO + 4}, chao=CHAO, folga=2, solo=solo)
     fotos.append(dentro.pintar(D.aerea((X / 2, CHAO + 1, Z / 2), 20, 58, k * 1.1, larg, alto), larg, alto, "dia"))
     # de dentro: de quem acabou de passar por cada porta e de quem está no fundo da sala
     for tipo, x, y, z, _ in p.marcas:
@@ -43,7 +43,7 @@ TERRENO = dict(plano=lambda x, z: 0, ladeira=lambda x, z: round(x * .16 + 3 * ma
 def olhar_vila(obra, tamanho, semente, saida, hora="dia", terreno="plano", larg=1200, alto=800):
     altura = TERRENO[terreno]
     postas, _ = montagem.montar(obra, tamanho, semente, altura, giro=0)
-    cena = D.Cena(acesa({k: v for k, v in montagem.blocos(postas, altura).items() if v[0] != "minecraft:air"}, hora), folga=1)
+    cena = D.Cena(acesa({k: v for k, v in montagem.blocos(postas, altura, "minecraft:" + obra.e.chao).items() if v[0] != "minecraft:air"}, hora), folga=1)
     c = postas[0].caixa
     mx, mz, y = (c[0] + c[3]) / 2, (c[2] + c[5]) / 2, c[1] + 1
     lado = max(max(p.caixa[3] for p in postas) - min(p.caixa[0] for p in postas), max(p.caixa[5] for p in postas) - min(p.caixa[2] for p in postas))
@@ -60,4 +60,4 @@ if __name__ == "__main__":
         olhar_vila(obra(estilo), planta, int(n), saida, hora, terreno)
     else:
         m = importlib.import_module("vilas.estilos." + estilo)
-        olhar(getattr(m, planta)(m.E.cores[int(n)]), saida, hora)
+        olhar(getattr(m, planta)(m.E.cores[int(n)]), saida, hora, m.E.chao)

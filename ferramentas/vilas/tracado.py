@@ -23,21 +23,21 @@ def soquete(p, x, y, z, frente, alvo, conjunto, ordem=0):
     p.encaixe(x, y, z, frente, PASSAGEM, alvo, conjunto, ordem=ordem)
 
 
-def lote(p):
+def lote(p, e):
     """Prepara uma planta para ser lote: chão próprio e os dois encaixes da frente.
 
     "lote" fica no meio da frente. "canto" fica a cinco blocos da ponta de menor x: serve onde só um dos lados tem espaço sobrando (a
     planta espelhada tem o canto na outra ponta).
     """
-    assentar(p)
+    assentar(p, e)
     meio = p.tam[0] // 2
     p.encaixe(meio, CHAO + 1, 0, "north", LOTE, LOTE, "minecraft:empty")
     p.encaixe(5, CHAO + 1, 0, "north", CANTO, CANTO, "minecraft:empty")
     return p
 
 
-def lote_espelhado(p):
-    q = assentar(p.espelhada())
+def lote_espelhado(p, e):
+    q = assentar(p.espelhada(), e)
     larg = q.tam[0]
     q.encaixe(larg // 2, CHAO + 1, 0, "north", LOTE, LOTE, "minecraft:empty")
     q.encaixe(larg - 6, CHAO + 1, 0, "north", CANTO, CANTO, "minecraft:empty")
@@ -71,7 +71,7 @@ def sineira(p, e, x, y, z, eixo="x"):
     """O sino da vila num cavalete com telhadinho."""
     v = p.em(x, y, z, 0 if eixo == "x" else 1)
     for d in (-1, 1):
-        v.por(d, 0, 0, "cobblestone_wall").encher((d, 1, 0), (d, 2, 0), e.esteio)
+        v.por(d, 0, 0, e.pe).encher((d, 1, 0), (d, 2, 0), e.esteio)
     v.encher((-2, 3, 0), (2, 3, 0), e.esteio + "[axis=x]").por(0, 2, 0, "bell[attachment=ceiling,facing=north]").marcar("sino", 0, 2, 0)
     for d in range(-2, 3):
         v.por(d, 3, -1, e.telha.escada("south")).por(d, 3, 1, e.telha.escada("north")).por(d, 4, 0, e.cumeeira.laje("bottom"))
@@ -116,13 +116,45 @@ def chafariz(p, e, x, y, z):
     p.por(x, y + 4, z, "galetocraft:galo_do_telhado[half=upper,facing=north,apoio=cheio]")
 
 
+def plantar(p, e, x0, z0, x1, z1, y, plantas, semente=1, cheio=.7):
+    """Um canteiro inteiro no chão das plantas do estilo, mesmo onde não nasceu nada."""
+    if e.canteiro != e.chao:
+        for x in range(x0, x1 + 1):
+            for z in range(z0, z1 + 1):
+                if p.ver(x, y, z) is None:
+                    p.por(x, y - 1, z, e.canteiro)
+    canteiro(p, x0, z0, x1, z1, y, plantas, semente, cheio, e.canteiro)
+
+
 def jardim(p, e, x0, z0, x1, z1, y, semente, cheio=.8):
     """Canteiro de praça: flor no miolo e arbusto nas pontas."""
     for x in (x0, x1):
         for z in (z0, z1):
             if p.ver(x, y, z) is None:
-                p.por(x, y - 1, z, "grass_block").por(x, y, z, "flowering_azalea" if acaso(x, 0, z, semente) < .5 else "azalea")
-    canteiro(p, x0, z0, x1, z1, y, e.jardim, semente, cheio)
+                p.por(x, y - 1, z, e.canteiro).por(x, y, z, sortear(e.moita, acaso(x, 0, z, semente)))
+    plantar(p, e, x0, z0, x1, z1, y, e.jardim, semente, cheio)
+
+
+def canto_dos_galetos(p, e, x, z, lado, quantos):
+    """Três por três na beira do largo: o poleiro no meio, feno e água atrás. Dali os galetos da terra passeiam até a roda, à vista de todos."""
+    fx, fz = {"west": (-1, 0), "east": (1, 0), "south": (0, 1), "north": (0, -1)}[lado]
+    for a in (-1, 0, 1):
+        for b in (-1, 0, 1):
+            p.por(x + a, 0, z + b, e.roda if acaso(x + a, 0, z + b, 7) < .7 else "coarse_dirt")
+    poleiro(p, e, x, 1, z, lado, quantos)
+    p.por(x - fx + fz, 1, z - fz + fx, "hay_block[axis=%s]" % ("z" if fx else "x")).por(x - fx, 1, z - fz, "hay_block[axis=y]")
+    p.por(x - fx + fz, 2, z - fz + fx, "hay_block[axis=%s]" % ("x" if fx else "z")).por(x - fx - fz, 1, z - fz - fx, "water_cauldron[level=3]")
+
+
+def canto_dos_galetos(p, e, x, z, lado, quantos):
+    """Três por três na beira do largo: o poleiro no meio, feno e água atrás. Dali os galetos da terra passeiam até a roda, à vista de todos."""
+    fx, fz = {"west": (-1, 0), "east": (1, 0), "south": (0, 1), "north": (0, -1)}[lado]
+    for a in (-1, 0, 1):
+        for b in (-1, 0, 1):
+            p.por(x + a, 0, z + b, e.roda if acaso(x + a, 0, z + b, 7) < .7 else "coarse_dirt")
+    poleiro(p, e, x, 1, z, lado, quantos)
+    p.por(x - fx + fz, 1, z - fz + fx, "hay_block[axis=%s]" % ("z" if fx else "x")).por(x - fx, 1, z - fz, "hay_block[axis=y]")
+    p.por(x - fx + fz, 2, z - fz + fx, "hay_block[axis=%s]" % ("x" if fx else "z")).por(x - fx - fz, 1, z - fz - fx, "water_cauldron[level=3]")
 
 
 def placa(p, x, y, z, lado):
@@ -139,6 +171,7 @@ class Praca:
         assert larg % 2 and fundo % 2, "a praça precisa de um meio"
         self.cx, self.cz, self.gente = larg // 2, fundo // 2, gente
         self.chao = {}
+        self.p.roda = (self.cx, self.cz, RODA)
 
     def longe(self, x, z):
         return math.hypot(x - self.cx, z - self.cz)
@@ -149,7 +182,7 @@ class Praca:
                 self.chao[x, z] = bloco
 
     def pisar(self, anel=11.8):
-        """Põe o chão: a roda de barro, a beira de pedra, o passeio em volta e, no resto, grama."""
+        """Põe o chão: a roda de barro, a beira de pedra, o passeio em volta e, no resto, o chão do estilo."""
         e = self.e
         for x in range(self.larg):
             for z in range(self.fundo):
@@ -159,7 +192,7 @@ class Praca:
                 elif d <= anel:
                     b = e.pedra
                 else:
-                    b = self.chao.get((x, z), "grass_block")
+                    b = self.chao.get((x, z), e.chao)
                 self.p.por(x, 0, z, b)
         self.meio()
 
@@ -168,7 +201,7 @@ class Praca:
         ladrilho(self.p, self.cx, 0, self.cz, self.gente, grande=True)
         for a, b in ((9, 0), (8, 4), (4, 8)):
             for x, z in ((a, b), (-b, a), (-a, -b), (b, -a)):
-                luz(self.p, self.cx + x, 0, self.cz + z)
+                luz(self.p, self.cx + x, 0, self.cz + z, self.e.bulbo)
 
     def barro(self, d):
         """A roda: barro batido com um risco no meio do caminho e a beira de pedra."""
@@ -208,13 +241,14 @@ def praca_do_sitio(e, pools):
     banco_da_arvore(p, e, 3, 1, 22, 11)
     poco(p, e, 24, 1, 24, abaixo=0)
     sineira(p, e, 19, 1, 25)
-    carro_de_boi(p, e, 7, 1, 25)
+    (e.parado or carro_de_boi)(p, e, 7, 1, 25)
     for x, z in ((10, 24), (16, 24), (5, 4), (21, 4)):
         lampiao(p, e, x, 1, z)
-    for i, (x0, z0, x1, z1) in enumerate(((0, 9, 2, 12), (24, 9, 26, 12), (0, 14, 2, 16), (24, 14, 26, 16), (0, 25, 4, 26), (22, 21, 23, 21))):
+    for i, (x0, z0, x1, z1) in enumerate(((0, 9, 2, 12), (24, 9, 26, 12), (0, 14, 2, 16), (0, 25, 4, 26), (22, 21, 23, 21))):
         jardim(p, e, x0, z0, x1, z1, 1, i)
     for z in (12, 13, 14):
         banco(p, 3, 1, z, "east", e.madeira), banco(p, 23, 1, z, "west", e.madeira)
+    canto_dos_galetos(p, e, 25, 16, "west", 2)
     q.pontos(10.4)
     p = q.pronta()
     vaga(p, 3, 1, "south", pools["bodega"]), vaga(p, 23, 1, "south", pools["quitutes"])
@@ -247,8 +281,9 @@ def praca_da_vila(e, pools):
         lampiao(p, e, x, 1, z)
     for z in (15, 16, 22, 23):
         banco(p, 33, 1, z, "west", e.madeira)
-    for i, (x0, z0, x1, z1) in enumerate(((10, 8, 14, 9), (20, 3, 27, 4), (20, 34, 27, 35), (32, 11, 34, 14), (32, 24, 34, 27), (10, 28, 14, 29), (31, 2, 31, 7), (31, 30, 31, 35), (10, 2, 13, 2))):
+    for i, (x0, z0, x1, z1) in enumerate(((10, 8, 14, 9), (20, 3, 27, 4), (20, 34, 27, 35), (32, 11, 34, 14), (10, 28, 14, 29), (31, 2, 31, 7), (31, 30, 31, 35), (10, 2, 13, 2))):
         jardim(p, e, x0, z0, x1, z1, 1, i)
+    canto_dos_galetos(p, e, 33, 26, "west", 3)
     q.pontos(10.9)
     for z in (4, 13, 25, 34):
         p.marcar("ponto", 6, 1, z)
@@ -277,7 +312,7 @@ def praca_da_cidade(e, pools):
     q.faixa(0, 23, 3, 25, e.pedra)
     verdes = ((11, 3, 20, 12), (36, 3, 45, 12), (11, 36, 20, 45), (36, 36, 45, 45))
     for x0, z0, x1, z1 in verdes:
-        q.faixa(x0, z0, x1, z1, "grass_block")
+        q.faixa(x0, z0, x1, z1, e.canteiro)
     # a beira da roda e a onda da calçada ficam por conta do estilo
     for x in range(57):
         for z in range(49):
@@ -289,14 +324,14 @@ def praca_da_cidade(e, pools):
         for a in range(x0, x1 + 1):
             for b in range(z0, z1 + 1):
                 if (a in (x0, x1) or b in (z0, z1)) and not (a in (x, x + 1) or b in (z, z + 1)):
-                    p.por(a, 1, b, "stone_brick_slab[type=bottom]" if acaso(a, 0, b, 2) < .8 else "mossy_stone_brick_slab[type=bottom]")
+                    p.por(a, 1, b, sortear(e.guia, acaso(a, 0, b, 2)) + "_slab[type=bottom]")
         if k == "p":
             poco(p, e, x, 1, z, abaixo=0)
         else:
             banco_da_arvore(p, e, x, 1, z, x + z, e.arvore if k == "a" else e.sombra)
         for i, (a0, b0, a1, b1) in enumerate(((x0 + 1, z0 + 1, x - 2, z - 2), (x + 3, z0 + 1, x1 - 1, z - 2), (x0 + 1, z + 3, x - 2, z1 - 1), (x + 3, z + 3, x1 - 1, z1 - 1))):
             jardim(p, e, a0, b0, a1, b1, 1, i + x, .75)
-    chafariz(p, e, 28, 1, 6)
+    (e.fonte or chafariz)(p, e, 28, 1, 6)
     sineira(p, e, 28, 1, 43)
     arquibancada(p, e, 24, 26, 1, 40, "north"), arquibancada(p, e, 30, 32, 1, 40, "north")
     for x in (23, 24, 32, 33):
@@ -306,6 +341,7 @@ def praca_da_cidade(e, pools):
     q.lampioes(15.6)
     for x, z in ((10, 1), (22, 1), (34, 1), (46, 1), (10, 47), (22, 47), (34, 47), (46, 47), (10, 15), (10, 33), (47, 15), (47, 33)):
         lampiao(p, e, x, 1, z)
+    canto_dos_galetos(p, e, 13, 17, "east", 3)
     q.pontos(12.5)
     for z in (4, 15, 34, 44):
         p.marcar("ponto", 6, 1, z).marcar("ponto", 52, 1, z)
@@ -323,12 +359,8 @@ def praca_da_cidade(e, pools):
 
 
 # ------------------------------------------------------------------ ruas (seguem o terreno: só blocos soltos, nada que atravesse colunas)
-def rua(e, comprido, oeste=None, leste=None, segue=None, semente=0, calcada=False):
-    """Trecho de rua de nove de largura que sai da praça para o norte: cinco de chão e um canteiro de cada lado.
-
-    oeste e leste: o conjunto que preenche o lote daquele lado, no meio do trecho. segue: o que vem depois.
-    """
-    p = Peca(9, 5, comprido)
+def leito(p, e, comprido, oeste, leste, semente, calcada):
+    """A rua comum: cinco de chão e, de cada lado, um canteiro ou a passagem até o lote."""
     piso = e.pedra if calcada else e.rua
     for z in range(comprido):
         for x in range(2, 7):
@@ -346,11 +378,20 @@ def rua(e, comprido, oeste=None, leste=None, segue=None, semente=0, calcada=Fals
         else:
             for z in range(1, comprido - 1):
                 if z % 7 != 3 and acaso(x, 1, z, semente + 2) < .5:
-                    f = "flowering_azalea" if acaso(x, 2, z, semente) < .2 else "azalea" if acaso(x, 2, z, semente) < .35 else "poppy" if acaso(x, 2, z, semente) < .55 else "oxeye_daisy" if acaso(x, 2, z, semente) < .7 else "short_grass"
-                    p.por(x, 0, z, "grass_block").por(x, 1, z, f)
+                    p.por(x, 0, z, e.canteiro).por(x, 1, z, sortear(e.beira, acaso(x, 2, z, semente)))
         for z in range(3 + (3 if x else 0), comprido, 9):
             onde = dentro if tem else x
-            p.por(onde, 1, z, "cobblestone_wall").encher((onde, 2, z), (onde, 3, z), e.cerca).por(onde, 4, z, e.luz)
+            p.por(onde, 1, z, e.pe).encher((onde, 2, z), (onde, 3, z), e.cerca).por(onde, 4, z, e.luz)
+
+
+def rua(e, comprido, oeste=None, leste=None, segue=None, semente=0, calcada=False):
+    """Trecho de rua de nove de largura que sai da praça para o norte.
+
+    oeste e leste: o conjunto que preenche o lote daquele lado, no meio do trecho. segue: o que vem depois.
+    """
+    p = Peca(9, 5, comprido)
+    meio = comprido // 2
+    (e.leito or leito)(p, e, comprido, oeste, leste, semente, calcada)
     p.fechar()
     p.encaixe(4, 1, comprido - 1, "south", RUA, RUA, "minecraft:empty")
     if segue:
@@ -396,9 +437,9 @@ def porteira(e, calcada=False):
         for j, z in enumerate((3, 11)):
             e.alta(p, x, C + 1, z, i + j)
     for x0, x1 in ((4, 5), (11, 12)):
-        canteiro(p, x0, 3, x1, 5, C + 1, e.jardim, x0, .8)
-        canteiro(p, x0, 10, x1, 13, C + 1, e.jardim, x0 + 1, .7)
-    assentar(p)
+        plantar(p, e, x0, 3, x1, 5, C + 1, e.jardim, x0, .8)
+        plantar(p, e, x0, 10, x1, 13, C + 1, e.jardim, x0 + 1, .7)
+    assentar(p, e)
     return p.encaixe(8, C + 1, 14, "south", RUA, RUA, "minecraft:empty")
 
 
@@ -422,10 +463,10 @@ def fim_do_poco(e, calcada=False):
         banco(p, x, C + 1, z, lado, e.madeira)
     e.sombra(p, 2, C + 1, 2, 8), e.arvore(p, 14, C + 1, 2, 9)
     lampiao(p, e, 4, C + 1, 11), lampiao(p, e, 12, C + 1, 3)
-    canteiro(p, 0, 9, 3, 15, C + 1, e.jardim, 3, .5), canteiro(p, 13, 9, 16, 15, C + 1, e.jardim, 4, .5), canteiro(p, 5, 0, 11, 0, C + 1, e.arbusto, 5, .8)
+    plantar(p, e, 0, 9, 3, 15, C + 1, e.jardim, 3, .5), plantar(p, e, 13, 9, 16, 15, C + 1, e.jardim, 4, .5), plantar(p, e, 5, 0, 11, 0, C + 1, e.arbusto, 5, .8)
     p.marcar("ponto", 8, C + 1, 9).marcar("ponto", 5, C + 1, 4)
     ladrilho(p, 8, C, 11)
-    assentar(p)
+    assentar(p, e)
     return p.encaixe(8, C + 1, 16, "south", RUA, RUA, "minecraft:empty")
 
 
@@ -458,10 +499,10 @@ def mirante(e, calcada=False):
         banco(p, x, C + 3, 2, "north", M)
     e.sombra(p, 2, C + 1, 9, 12), e.arvore(p, 14, C + 1, 9, 14)
     lampiao(p, e, 4, C + 1, 12)
-    canteiro(p, 0, 12, 3, 15, C + 1, e.jardim, 3, .5), canteiro(p, 13, 12, 16, 15, C + 1, e.jardim, 4, .5)
+    plantar(p, e, 0, 12, 3, 15, C + 1, e.jardim, 3, .5), plantar(p, e, 13, 12, 16, 15, C + 1, e.jardim, 4, .5)
     p.marcar("ponto", 8, C + 3, 1).marcar("ponto", 8, C + 1, 9)
     ladrilho(p, 8, C, 12)
-    assentar(p)
+    assentar(p, e)
     return p.encaixe(8, C + 1, 16, "south", RUA, RUA, "minecraft:empty")
 
 
@@ -480,7 +521,7 @@ def bosque(e, semente=0):
     lampiao(p, e, 7, C + 1, 2)
     ladrilho(p, 4, C, 1)
     p.marcar("ponto", 4, C + 1, 2)
-    return lote(p.fechar())
+    return lote(p.fechar(), e)
 
 
 def quintais(e, terreiro, verde, frente, saida=None):
@@ -499,14 +540,14 @@ def quintais(e, terreiro, verde, frente, saida=None):
     p.colar(terreiro, folga, 0, 2, giro=1).colar(verde, m + 3, 0, 2, giro=3)
     for x0, x1 in ((0, m - 2), (m + 2, frente - 1)):
         for x in range(x0, x1 + 1):                                             # sebe atrás das barracas
-            p.por(x, C, 0, "grass_block").por(x, C + 1, 0, ("flowering_azalea_leaves" if acaso(x, 0, 0, 8) < .45 else "azalea_leaves") + "[persistent=true]")
+            p.por(x, C, 0, e.canteiro).por(x, C + 1, 0, sortear(e.sebe, acaso(x, 0, 0, 8)))
     if folga > 5:                                                               # sobra lugar para uma árvore de cada lado
         e.sombra(p, folga // 2, C + 1, 6, 21), e.arvore(p, folga // 2, C + 1, 13, 22)
         e.arvore(p, frente - 1 - folga // 2, C + 1, 6, 23), e.sombra(p, frente - 1 - folga // 2, C + 1, 13, 24)
     for k in (*range(folga), *range(frente - folga, frente)):
         for z in range(2, 17):
             if acaso(k, 0, z, 9) < .5 and p.ver(k, C + 1, z) is None:
-                p.por(k, C + 1, z, "short_grass" if acaso(k, 1, z, 9) < .7 else "poppy")
+                p.por(k, C + 1, z, sortear(e.mato, acaso(k, 1, z, 9)))
     if not saida:
         for x in (m - 1, m, m + 1):
             banco(p, x, C + 1, 17, "north", e.madeira)
@@ -515,7 +556,7 @@ def quintais(e, terreiro, verde, frente, saida=None):
         p.por(m + 2, C + 1, 17, "barrel[facing=up]").por(m + 2, C + 2, 17, "potted_poppy")
     p.marcar("ponto", m, C + 1, 9).marcar("ponto", m, C + 1, 2)
     ladrilho(p, m, C, 1)
-    assentar(p)
+    assentar(p, e)
     if saida:
         soquete(p, m, C + 1, 18, "south", LOTE, saida)
     return p.encaixe(m, C + 1, 0, "north", LOTE, LOTE, "minecraft:empty")

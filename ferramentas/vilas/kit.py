@@ -27,6 +27,11 @@ def _partes(texto):
     return [(n, w / total) for n, w in r]
 
 
+def sortear(texto, k):
+    """'a*2|b' e um número de 0 a 1: qual dos dois sai."""
+    return _tirar(_partes(texto), k)
+
+
 def _tirar(partes, k):
     for n, w in partes:
         k -= w
@@ -110,6 +115,23 @@ class Estilo:
     arvore: object = None                                                        # a mais bonita do lugar: (p, x, y, z, semente)
     sombra: object = None                                                        # copa larga, para banco e quintal
     alta: object = None                                                          # em fila na entrada
+    # onde a terra não é de grama, ou onde a entrada e a rua são de outro jeito
+    chao: object = "grass_block"                                                 # o chão do lote e do largo onde ninguém pôs nada
+    terra: object = "dirt"                                                       # e o que há embaixo dele, no lote
+    canteiro: object = "grass_block"                                             # o chão das plantas de canteiro
+    moita: str = "flowering_azalea|azalea"                                       # nas pontas dos canteiros do largo
+    mato: str = "short_grass*7|poppy*3"                                          # o que nasce sozinho no fundo do lote
+    beira: str = "flowering_azalea*4|azalea*3|poppy*4|oxeye_daisy*3|short_grass*6"      # na beira da rua
+    sebe: str = "flowering_azalea_leaves[persistent=true]*9|azalea_leaves[persistent=true]*11"    # atrás das barracas
+    pe: object = "cobblestone_wall"                                              # o pé dos lampiões e do sino
+    guia: str = "stone_brick*8|mossy_stone_brick*2"                              # laje em volta dos canteiros da cidade
+    bulbo: str = "waxed_copper_bulb"                                             # as doze luzes no chão da roda
+    leito: object = None                                                         # a rua: (p, e, comprido, oeste, leste, semente, calcada)
+    parado: object = None                                                        # o que descansa no largo do sítio, no lugar do carro de boi: (p, e, x, y, z)
+    fonte: object = None                                                         # o que há no jardim da cidade, no lugar do chafariz: (p, e, x, y, z)
+    porteira: object = None                                                      # a entrada: (e, calcada)
+    poco: object = None                                                          # rua que acaba num poço: (e, calcada)
+    mirante: object = None                                                       # rua que acaba num tablado alto: (e, calcada)
 
     @property
     def cerca(self):
@@ -130,14 +152,14 @@ def alicerce(p, e, x0, z0, x1, z1, ate=CHAO):
     p.encher((x0, 0, z0), (x1, ate, z1), e.base)
 
 
-def assentar(p, chao=CHAO):
-    """Terra e grama onde o lote não pôs nada, e ar por cima: em ladeira o quintal fica plano e o morro não entra nele."""
+def assentar(p, e, chao=CHAO):
+    """O chão do estilo onde o lote não pôs nada, e ar por cima: em ladeira o quintal fica plano e o morro não entra nele."""
     larg, alt, fundo = p.tam
     for x in range(larg):
         for z in range(fundo):
             for y in range(chao + 1):
                 if p.ver(x, y, z) is None:
-                    p.por(x, y, z, "grass_block" if y == chao else "dirt")
+                    p.por(x, y, z, e.chao if y == chao else e.terra)
     p.limpar((0, chao + 1, 0), (larg - 1, alt - 1, fundo - 1))
     return p.fechar()
 
@@ -399,7 +421,7 @@ def roca(p, x0, z0, x1, z1, y, plantas, agua=None):
 
 
 def lampiao(p, e, x, y, z, alto=3):
-    p.por(x, y, z, "cobblestone_wall")
+    p.por(x, y, z, e.pe)
     p.encher((x, y + 1, z), (x, y + alto - 1, z), e.cerca).por(x, y + alto, z, e.luz)
 
 
@@ -409,7 +431,7 @@ def lampiao_duplo(p, e, x, y, z, eixo="x"):
     O telhadinho não é enfeite: sem ele o poste com o braço vira uma cruz, e cruzeiro não entra no jogo.
     """
     dx, dz = (1, 0) if eixo == "x" else (0, 1)
-    p.por(x, y, z, "cobblestone_wall").encher((x, y + 1, z), (x, y + 3, z), e.cerca)
+    p.por(x, y, z, e.pe).encher((x, y + 1, z), (x, y + 3, z), e.cerca)
     for d in (-1, 0, 1):
         p.por(x + d * dx, y + 4, z + d * dz, e.capa + "_slab")
         if d:

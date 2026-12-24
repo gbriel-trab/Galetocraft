@@ -17,6 +17,14 @@
 		{
 			"structure": "galetocraft:vila_fazenda",
 			"weight": 4
+		},
+		{
+			"structure": "galetocraft:sitio_praia",
+			"weight": 6
+		},
+		{
+			"structure": "galetocraft:vila_praia",
+			"weight": 4
 		}
 	]
 }

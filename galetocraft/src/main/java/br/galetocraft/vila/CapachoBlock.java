@@ -33,6 +33,15 @@ public final class CapachoBlock extends LugarBlock {
 		return FORMAS.get(estado.getValue(FACING));
 	}
 
+	/**
+	 * Sem colisão. Ele não cobre a célula inteira: quem pisasse fora da beirada ainda estaria na célula dele e abaixo do alto dele, e o
+	 * Minecraft faz pular quem anda assim. Com uma viga na frente da porta, a pessoa pulava para sempre no mesmo lugar.
+	 */
+	@Override
+	protected VoxelShape getCollisionShape(BlockState estado, BlockGetter mundo, BlockPos onde, CollisionContext quem) {
+		return Shapes.empty();
+	}
+
 	@Override
 	protected boolean isPathfindable(BlockState estado, PathComputationType tipo) {
 		return tipo == PathComputationType.LAND;

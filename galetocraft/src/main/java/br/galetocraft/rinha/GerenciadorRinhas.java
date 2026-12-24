@@ -319,38 +319,40 @@ public final class GerenciadorRinhas {
 			// com as asas ele ocupa o dobro da caixa: só mais para o lado que isto não tapa o outro
 			final double[][] semTapar = Arrays.stream(esquerda).filter(l -> l[1] > corpo.width() + 0.06 * (longe - l[0])).toArray(double[][]::new);
 			final List<Vec3> deOnde = List.of(pes, passo(jogador, pes, new Vec3(tras.z, 0, -tras.x), 1.5, destino));
-			Lugares achado = primeiro(jogador, destino, corpo, semTapar, deOnde.subList(0, 1));
-			if (achado == null)
-				achado = primeiro(jogador, destino, corpo, semTapar, deOnde);
-			if (achado == null)
-				achado = primeiro(jogador, destino, corpo, esquerda, deOnde);
-			if (achado != null)
-				return achado;
+			for (double degrau : DEGRAUS) {
+				for (Vec3 de : deOnde)
+					for (double[] l : semTapar)
+						if (cabe(jogador, de, destino, l, degrau, corpo) instanceof Lugares achado)
+							return achado;
+				for (double[] l : esquerda)
+					for (Vec3 de : deOnde)
+						if (cabe(jogador, de, destino, l, degrau, corpo) instanceof Lugares achado)
+							return achado;
+			}
 		}
-		return primeiro(jogador, destino, corpo, new double[][] { { ATRAS, -lado }, { Math.min(2 * ATRAS, 0.6 * daqui), -lado }, { daqui / 2, 0 } }, List.of(aqui));
-	}
-
-	/** O primeiro destes lugares (quanto mais perto de quem lança, quanto para a esquerda) em que o galeto cabe e se vê. */
-	private static @Nullable Lugares primeiro(ServerPlayer jogador, Vec3 destino, EntityDimensions corpo, double[][] lugares, List<Vec3> deOnde) {
 		for (double degrau : DEGRAUS)
-			for (double[] l : lugares)
-				for (Vec3 pes : deOnde) {
-					final Vec3 olho = pes.add(0, jogador.getEyeHeight(), 0);
-					final Vec3 v = chaoFirme((ServerLevel) jogador.level(), pouso(olho, destino, l[0], l[1]), degrau, corpo);
-					if (v != null && seVe(jogador, olho, v) && seVe(jogador, destino.add(0, 0.9, 0), v))
-						return new Lugares(v, pes);
-				}
+			for (double[] l : new double[][] { { ATRAS, -lado }, { Math.min(2 * ATRAS, 0.6 * daqui), -lado }, { daqui / 2, 0 } })
+				if (cabe(jogador, aqui, destino, l, degrau, corpo) instanceof Lugares achado)
+					return achado;
 		return null;
 	}
 
-	/** O maior passo do jogador daqui para lá (até tantos blocos), em chão firme e de onde ainda se vê o outro. Aqui mesmo, se não há. */
-	private static Vec3 passo(ServerPlayer jogador, Vec3 aqui, Vec3 rumo, double ate, Vec3 destino) {
+	/** Este lugar (quanto mais perto de quem lança, quanto para a esquerda), se o galeto cabe ali e se vê. */
+	private static @Nullable Lugares cabe(ServerPlayer jogador, Vec3 pes, Vec3 destino, double[] lugar, double degrau, EntityDimensions corpo) {
+		final Vec3 olho = pes.add(0, jogador.getEyeHeight(), 0);
+		final Vec3 v = chaoFirme((ServerLevel) jogador.level(), pouso(olho, destino, lugar[0], lugar[1]), degrau, corpo);
+		return v != null && seVe(jogador, olho, v) && seVe(jogador, destino.add(0, 0.9, 0), v) ? new Lugares(v, pes) : null;
+	}
+
+	/** O maior passo do jogador daqui para lá (até tantos blocos), em chão firme e de onde ainda se veem estes galetos. Aqui mesmo, se não há. */
+	private static Vec3 passo(ServerPlayer jogador, Vec3 aqui, Vec3 rumo, double ate, Vec3... galetos) {
 		final ServerLevel mundo = (ServerLevel) jogador.level();
 		if (jogador.isPassenger() || jogador.isInLiquid() || !apoiado(jogador))
 			return aqui;
 		for (double d = ate; d > 0.5; d -= 0.3) {
 			final Vec3 v = chaoFirme(mundo, aqui.add(rumo.scale(d)), DEGRAUS[0], jogador.getDimensions(Pose.STANDING));
-			if (v != null && seVe(jogador, aqui.add(0, jogador.getEyeHeight(), 0), v) && seVe(jogador, v.add(0, jogador.getEyeHeight(), 0), destino)
+			if (v != null && seVe(jogador, aqui.add(0, jogador.getEyeHeight(), 0), v)
+					&& Arrays.stream(galetos).allMatch(g -> seVe(jogador, v.add(0, jogador.getEyeHeight(), 0), g))
 					&& !EntityType.PLAYER.isBlockDangerous(mundo.getBlockState(BlockPos.containing(v))) && !EntityType.PLAYER.isBlockDangerous(mundo.getBlockState(BlockPos.containing(v).below())))
 				return v;
 		}
@@ -438,7 +440,7 @@ public final class GerenciadorRinhas {
 	private static final EntityDimensions PEQUENO = EntityDimensions.scalable(0.9f, 1.6f);
 
 	/** O treinador olha para o meio da luta: o galeto dele fica à esquerda e o outro à direita, cada um do lado do seu cartão. */
-	private static void virarCamera(ServerPlayer jogador, GaloEntity meu, GaloEntity alvo) {
+	static void virarCamera(ServerPlayer jogador, GaloEntity meu, GaloEntity alvo) {
 		jogador.lookAt(EntityAnchorArgument.Anchor.EYES, meu.position().lerp(alvo.position(), 0.5).add(0, 0.9, 0));
 	}
 
@@ -531,8 +533,13 @@ public final class GerenciadorRinhas {
 		}
 		mundo.playSound(null, jogador.blockPosition(), SoundEvents.EGG_THROW, SoundSource.PLAYERS, 1.0f, 0.8f);
 		jogador.stopUsingItem();
+		// uns passos mais à direita, o galeto do jogador aparece inteiro entre o cartão e o painel e não tapa o outro
+		final Vec3 daqui = passo(jogador, pj, lado, 3, pMeu, pAdv);
+		if (daqui != pj)
+			jogador.teleportTo(daqui.x, daqui.y, daqui.z);
 		virarCamera(jogador, meu, adv);
 		final Rinha r = new Rinha(jogador, meus, advs, meu, adv, desafio);
+		r.volta = daqui == pj ? null : pj;
 		RINHAS.put(jogador.getUUID(), r);
 		br.galetocraft.casa.ColoEMontaria.pularParaArena(meu, saida);
 		PenaDourada.naAbertura(meu, adv);
