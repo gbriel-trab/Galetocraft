@@ -406,7 +406,7 @@ HABITATS = {
                      "6 elementos.",
         "biomas": ["#minecraft:is_jungle", "#minecraft:is_mountain"], "peso": 1, "chance": 1.0,
         "horario": "qualquer", "ceu_aberto": True, "perto_de_agua": 0, "distancia_minima_mesma_especie": 0,
-        "encontro": {"chance_por_minuto": 0.002, "clima": "tempestade", "unico": True, "exige_elementos": 6}},
+        "encontro": {"chance_por_minuto": 0.1, "clima": "tempestade", "unico": True, "exige_elementos": 6}},
 }
 
 # ================================================================ WUKOCÓ (#024): RASCUNHO, à espera da ficha do dono (FICHA_WUKOCO.md)

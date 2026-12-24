@@ -11,8 +11,11 @@ import com.google.gson.JsonObject;
 
 import br.galetocraft.captura.Apelidos;
 import br.galetocraft.captura.CapturaPena;
+import br.galetocraft.captura.ContaDaPena;
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.captura.NomeDeGuerra;
+import br.galetocraft.captura.Tentativas;
+import br.galetocraft.captura.Tentativas.Momento;
 import br.galetocraft.dados.Atributo;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Elemento;
@@ -462,13 +465,13 @@ final class Rinha {
 					passoFinal(); // galeto dos outros não se captura
 					return;
 				}
-				final String naoDa = capturaBloqueada();
+				final String naoDa = CapturaPena.naoPodeNaRinha(jogador, entAdv, comoVai(), a.indice());
 				if (naoDa != null) {
-					passo(naoDa, null);
-					passoFinal(); // recusa sem gastar a rodada
+					passo(t(naoDa), null);
+					passoFinal(); // recusa sem gastar a rodada nem a tentativa
 					return;
 				}
-				if (tentarCaptura())
+				if (tentarCaptura(a.indice()))
 					return;
 				executar(adv, meu(), golpeAdv, false, false, miraAdv);
 			}
@@ -2180,41 +2183,59 @@ final class Rinha {
 		MotorSuporte.darMod(c, m, ctx);
 	}
 
-	/** Por que a Pena não pode ser usada agora (não gasta a rodada), ou null. */
-	private String capturaBloqueada() {
-		final ItemStack pena = acharPena();
-		if (pena.isEmpty())
-			return t("rinha.captura.sem_pena");
-		return Regras.lendario(adv.especie.raridade()) && PenaDoJogador.nivel(jogador) < 5 ? t("rinha.captura.so_nivel_5") : null;
+	// ---- a Pena no meio da luta: a conta é de captura/CapturaPena ----
+
+	/** Quanto dura cada uma das três pulsadas do rubi antes do resultado, em ticks. */
+	private static final int PULSO = ContaDaPena.SUSPENSE / 3;
+	/** Tentativas com a Pena que esta Rinha já gastou. */
+	private int penasGastas;
+
+	private CapturaPena.Luta comoVai() {
+		return new CapturaPena.Luta(ContaDaPena.naRinha(adv.hp, adv.hpMax, adv.estado != null), penasGastas,
+				br.galetocraft.estreia.Estreia.entregue(entAdv, adv.hp, adv.hpMax));
 	}
 
-	/** Pena de Captura pelo botão ITENS: força = R·F·H·S; gasta a ação do treinador. */
-	private boolean tentarCaptura() {
-		final DadosGaletocraft d = DadosGaletocraft.get();
+	/** Cada pena que o jogador tem e se ela serve agora, para o menu ITENS. Galeto dos outros não se captura: nenhuma. */
+	List<CapturaPena.Opcao> penas() {
+		return desafio != null ? List.of() : CapturaPena.opcoesNaRinha(jogador, entAdv, comoVai());
+	}
+
+	/** A pena deste índice, no lugar da vez: o rubi pulsa três vezes e sai o resultado. */
+	private boolean tentarCaptura(int indice) {
 		PenaDoJogador.recolher(jogador, acharPena());
-		final int nivelPena = PenaDoJogador.nivel(jogador);
-		final double chance = Regras.chanceCaptura(d, adv.especie.raridade(), adv.individuo.nivel(), nivelPena,
-				Regras.fatorHpCaptura(adv.hp, adv.hpMax), "Paralisia".equals(adv.estado) ? Regras.PARALISIA_CAPTURA : 1.0);
-		passo(t("rinha.captura.usou"), () -> particulas(entAdv, new DustParticleOptions(0xE0115F, 1.2f), 20));
-		if (rnd.nextDouble() * 100 >= chance && !br.galetocraft.estreia.Estreia.entregue(entAdv, adv.hp, adv.hpMax)) {
-			passo(t("rinha.captura.escapou", adv.nome()), null);
+		final CapturaPena.Lance lance = CapturaPena.tentarNaRinha(jogador, entAdv, comoVai(), indice);
+		penasGastas = lance.cismou() ? ContaDaPena.TENTATIVAS : penasGastas + 1;
+		passo(t("rinha.captura.usou", CapturaPena.nome(lingua, indice)), () -> Tentativas.mostrar(Momento.PRENDEU, jogador, entAdv, indice,
+				3 * (acelerado || sempreAcelerado ? Math.min(PULSO, RITMO_ACELERADO) : PULSO)), PULSO);
+		passo(null, null, PULSO);
+		passo(null, null, PULSO);
+		if (!lance.pegou()) {
+			final int restam = ContaDaPena.TENTATIVAS - penasGastas;
+			passo(restam == 0 ? t("rinha.captura.escapou.nenhuma", adv.nome()) : restam == 1 ? t("rinha.captura.escapou.uma", adv.nome())
+					: t("rinha.captura.escapou", adv.nome(), restam), () -> {
+				Tentativas.mostrar(Momento.ESCAPOU, jogador, entAdv, indice, 0);
+				entAdv.tocar("sacudir");
+			}, ANUNCIO_ATAQUE);
 			return false;
 		}
 		finalizando = true;
 		// a XP sai no mesmo passo em que ele é guardado: se o jogador sair antes, não há nem uma coisa nem outra
 		passo(t("rinha.captura.pegou", adv.nome()), () -> {
-			CapturaPena.feixeDoRubi(mundo, jogador, entAdv);
 			final boolean especieNova = br.galetocraft.captura.Descobertas.de(jogador).conhecimento(adv.id())
 					!= br.galetocraft.captura.Descobertas.Conhecimento.CAPTURADA;
-			final EquipeTreinador.Guardado novo = CapturaPena.guardar(jogador, adv.especie, adv.individuo, true);
+			Tentativas.mostrar(especieNova ? Momento.PEGOU_NOVA : Momento.PEGOU, jogador, entAdv, indice, 0);
+			final EquipeTreinador.Guardado novo = CapturaPena.guardarDaRinha(jogador, entAdv, lance);
 			entAdv.discard();
 			final StringBuilder resumo = new StringBuilder(t("rinha.captura.resumo", adv.nome()));
 			repartirXp(especieNova ? "xp.lutou_especie_nova" : "xp.lutou_captura", PartilhaXp.get().captura(xpDaVitoria(), especieNova), novo.id(), resumo);
 			gravarEquipe();
 			finalizar(resumo.toString(), EventosRinha.Fim.CAPTURA);
-		});
+		}, FESTA_DA_PENA);
 		return true;
 	}
+
+	/** O galeto encolhe no feixe e as penas estouram: a tela espera isto antes de fechar. */
+	private static final int FESTA_DA_PENA = 30;
 
 	private ItemStack acharPena() {
 		for (int i = 0; i < jogador.getInventory().getContainerSize(); i++) {

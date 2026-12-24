@@ -244,7 +244,6 @@ public final class XpCena implements CenaNoJogo {
 		palco.fazerNoServidor(p -> {
 			p.getInventory().clearContent();
 			p.getInventory().add(new ItemStack(ModItens.PENA_CAPTURA));
-			PenaDoJogador.ganhar(p, 1_000_000);
 			p.setAttached(Descobertas.TIPO, Descobertas.VAZIA);
 		});
 	}
@@ -256,12 +255,10 @@ public final class XpCena implements CenaNoJogo {
 			novaLeitura();
 			final Map<UUID, Long> antes = xps(palco);
 			palco.conferir(LutaDeTeste.contraIndomado(palco, "carangoco:12"), "a Rinha abre");
-			for (int i = 0; i < 40 && LutaDeTeste.suaVez(palco); i++) {
-				LutaDeTeste.acelerar(palco, true);
-				palco.fazerNoServidor(GerenciadorRinhas::testeEnfraquecerAdversario);
-				palco.fazerNoCliente(mc -> ((TelaRinha) mc.screen).enviar("captura", 0));
-				palco.esperar(2);
-			}
+			LutaDeTeste.suaVez(palco);
+			LutaDeTeste.acelerar(palco, true);
+			palco.conferir(PenaNoPalco.pegarNaRinha(palco), "a Pena pega no meio da Rinha");
+			palco.esperar(3);
 			final String quando = nova ? "captura de espécie nova na Rinha" : "captura repetida na Rinha";
 			final long cheia = PartilhaXp.parte(vitoriaContra("carangoco", 12, 30), nova ? 1 : 0.25), metade = PartilhaXp.parte(cheia, 0.5);
 			palco.conferirIgual(List.of(cheia, metade, metade, metade), ganhos(palco, antes, ids), quando);
@@ -276,23 +273,19 @@ public final class XpCena implements CenaNoJogo {
 		}
 	}
 
-	/** Um indomado a cinco blocos e a Pena nele até pegar. */
+	/** Um indomado a cinco blocos e a Pena nele. */
 	private static void capturarNoMundo(Palco palco, String especieENivel) {
 		final String[] g = especieENivel.split(":");
 		palco.comando("kill @e[type=!player]");
 		palco.comando("tp @p 0.5 -60 0.5 0 15");
 		palco.comando(String.format(Locale.ROOT, "summon galetocraft:%s 0.5 -60 5 {Rotation:[180f,0f],NoAI:1b}", g[0]));
 		palco.esperar(5);
-		palco.conferir(palco.noServidor(p -> {
-			final GaloEntity alvo = LutaDeTeste.indomados(p).get(0);
-			alvo.definirIndividuo(Individuo.novo(DadosGaletocraft.get().especie(g[0]), p.getRandom(), Integer.parseInt(g[1])));
-			for (int i = 0; i < 400 && alvo.isAlive(); i++)
-				CapturaPena.tentar(p, p.getInventory().getItem(0), alvo);
-			return !alvo.isAlive();
-		}), "a Pena pega " + especieENivel);
-		palco.esperar(3);
-		final String errou = palco.noServidor(p -> Textos.em(p, "captura.falhou"));
-		LIDO.removeIf(errou::equals); // as tentativas que não pegaram não contam
+		final UUID alvo = palco.noServidor(p -> {
+			final GaloEntity a = LutaDeTeste.indomados(p).get(0);
+			a.definirIndividuo(Individuo.novo(DadosGaletocraft.get().especie(g[0]), p.getRandom(), Integer.parseInt(g[1])));
+			return a.getUUID();
+		});
+		palco.conferir(PenaNoPalco.usar(palco, alvo, true) && palco.noServidor(p -> RinhaNoPalco.achar(p, alvo) == null), "a Pena pega " + especieENivel);
 	}
 
 	private void capturaNoMundo(Palco palco) {

@@ -331,7 +331,7 @@
    "perto_de_agua": 0,
    "distancia_minima_mesma_especie": 0,
    "encontro": {
-    "chance_por_minuto": 0.002,
+    "chance_por_minuto": 0.1,
     "clima": "tempestade",
     "unico": true,
     "exige_elementos": 6

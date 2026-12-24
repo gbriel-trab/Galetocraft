@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import br.galetocraft.captura.CapturaPena;
 import br.galetocraft.dados.Golpe;
 import br.galetocraft.dados.Suportes;
 
@@ -88,6 +89,16 @@ public final class AcessoRinha {
 	/** Quanto o clima e o santuário da Rinha dão a um golpe deste elemento (0,25 = +25%). */
 	public static double bonusDoCampo(ServerPlayer p, br.galetocraft.dados.Elemento golpe) {
 		return rinha(p).campo.bonusDano(golpe);
+	}
+
+	/** As penas que o menu da Rinha mostra agora. */
+	public static List<CapturaPena.Opcao> penas(ServerPlayer p) {
+		return rinha(p).penas();
+	}
+
+	/** Em que turno a Rinha está. */
+	public static int turno(ServerPlayer p) {
+		return rinha(p).turno();
 	}
 
 	@SuppressWarnings("unchecked")

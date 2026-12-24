@@ -18,12 +18,10 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.captura.Apelidos;
-import br.galetocraft.dados.Regras;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.entidade.Papel;
 import br.galetocraft.entidade.Vozes;
 import br.galetocraft.galo.Individuo;
-import br.galetocraft.jogador.PenaDoJogador;
 import br.galetocraft.meta.Caderneta;
 import br.galetocraft.rinha.EventosRinha;
 import br.galetocraft.spawn.NiveisDoMato;
@@ -292,9 +290,7 @@ public final class Rivais {
 		batizar(g, x, COR_VENCIDO);
 		liberar(g.level().getServer(), g.getUUID());
 		Caderneta.marcar(jogador, Caderneta.Meta.REVANCHE);
-		final boolean falta = Regras.lendario(g.dadosEspecie().raridade()) && PenaDoJogador.nivel(jogador) < 5;
-		avisar(jogador, Textos.t((falta ? "rival.lenda_baixou_a_crista." : "rival.baixou_a_crista.") + Apelidos.sexo(g.individuo()), nome(g)),
-				ChatFormatting.GOLD, false);
+		avisar(jogador, Textos.t("rival.baixou_a_crista." + Apelidos.sexo(g.individuo()), nome(g)), ChatFormatting.GOLD, false);
 	}
 
 	/** Chamado a cada tick de um galeto: canta, volta para o lugar dele e, no fim do prazo, vai embora. */
