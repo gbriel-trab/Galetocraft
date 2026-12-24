@@ -74,18 +74,18 @@ def jabuticabeira(p, x, y, z, semente=1, raio=2.5):
     def cabe(*q):
         return _livre(p, *q) and not (p.ver(q[0], q[1] - 1, q[2]) or ("",))[0].endswith("_stairs")
 
-    tora = "stripped_oak_log"
-    ramos = [(0, 0, 4)] + [(a, b, 3) for i, (a, b) in enumerate(PASSO.values()) if i % 2 == semente % 2]
-    for a, b, h in ramos:
-        for k in range(h):
-            if k >= (0 if (a, b) == (0, 0) else 1 if cabe(x + a, y + 1, z + b) else 3) and cabe(x + a, y + k, z + b):
+    tora, lados = "stripped_oak_log", list(PASSO.values())
+    ramos = [(0, 0, 0, 4), (*lados[semente % 4], 1, 3), (*lados[(semente + 1) % 4], 2, 4)]     # os galhos sobem de lados vizinhos, um mais baixo que o outro
+    for a, b, de, ate in ramos:
+        for k in range(de if cabe(x + a, y + 1, z + b) else 3, ate):
+            if cabe(x + a, y + k, z + b):
                 p.por(x + a, y + k, z + b, tora + "[axis=y]")
     bola(p, x, y + 4.2, z, raio, raio * .78, raio, "azalea_leaves[persistent=true]", semente, .25)
-    for a, b, h in ramos:
-        for k in range(h):
-            for lado, (dx, dz) in PASSO.items():
+    for a, b, de, ate in ramos:
+        for k in range(de, ate):
+            for lado, (dx, dz) in PASSO.items():                                 # quase em toda face: com poucas, duas lado a lado parecem dois olhos
                 q = x + a + dx, y + k, z + b + dz
-                if cabe(*q) and (p.ver(x + a, y + k, z + b) or ("",))[0].endswith("_log") and acaso(*q, semente + 4) < .55:
+                if cabe(*q) and (p.ver(x + a, y + k, z + b) or ("",))[0].endswith("_log") and acaso(*q, semente + 4) < .9:
                     p.por(*q, "polished_blackstone_button[face=wall,facing=%s]" % lado)
 
 
@@ -301,6 +301,7 @@ E = Estilo(
     sebe="azalea_leaves[persistent=true]*9|flowering_azalea_leaves[persistent=true]*8",
     pe="stone_brick_wall", guia="tuff_brick*3|stone_brick*3|mossy_stone_brick*2",
     degrau="cobblestone_stairs", degrau_da_cidade="stone_brick_stairs", aterro="cobblestone", arrimo="mossy_cobblestone", ponte="stone_bricks", estaca="stone_bricks",
+    abre=("sitio",),
     arvore=lambda p, x, y, z, s: ipe_da_serra(p, x, y, z, s),
     sombra=lambda p, x, y, z, s: jabuticabeira(p, x, y, z, s),
     alta=lambda p, x, y, z, s: ipe_da_serra(p, x, y, z, s, 6),
@@ -1599,7 +1600,7 @@ def lavadouro(e, calcada=False):
     for x in range(4, 13):                                                       # as pedras de bater roupa, inclinadas para a água
         if x % 3 != 2:
             p.por(x, C + 1, 6, "polished_tuff_stairs[facing=south]")
-    p.por(5, C + 2, 6, "white_carpet").por(11, C + 2, 6, "light_blue_carpet").por(8, C + 2, 6, "decorated_pot").por(3, C + 2, 5, "potted_fern").por(13, C + 2, 5, "potted_fern")
+    p.por(5, C + 2, 6, "white_carpet").por(11, C + 2, 6, "light_blue_carpet").por(8, C + 2, 6, "yellow_carpet").por(3, C + 2, 5, "decorated_pot").por(13, C + 2, 5, "potted_fern")
     for x in (3, 13):
         for z in (1, 7):
             p.encher((x, C + 1, z), (x, C + 4, z), SABAO)
@@ -1650,7 +1651,7 @@ def mirante(e, calcada=False):
     p.por(8, A + 1, 2, "tuff_brick_wall").encher((8, A + 2, 1), (8, A + 2, 2), "waxed_cut_copper").por(8, A + 2, 0, "light_blue_stained_glass").por(8, A + 2, 3, "polished_blackstone_button[face=wall,facing=south]")
     for x, z, lado in ((4, 5, "east"), (4, 6, "east"), (12, 7, "west"), (12, 6, "west"), (6, 9, "north"), (10, 9, "north")):
         banco(p, x, A + 1, z, lado, e.madeira)
-    for x, z in ((11, 3), (12, 3), (11, 4)):
+    for x, z in ((11, 3), (10, 3), (11, 4)):
         p.por(x, A, z, "grass_block")
     ipe_da_serra(p, 11, A + 1, 3, 1, 6, 3.1)
     # o pé do baluarte

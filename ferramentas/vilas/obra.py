@@ -186,7 +186,7 @@ class Obra:
         for t, v in TAMANHOS.items():
             r["galetocraft/worldgen/structure/%s_%s.json" % (t, self.e.id)] = dict(
                 type="minecraft:jigsaw", biomes="#galetocraft:has_structure/vila_" + self.e.id, step="surface_structures", spawn_overrides={},
-                terrain_adaptation="beard_thin", start_pool=self.raiz + t + "/praca", size=v["size"], start_height=dict(absolute=0),
+                terrain_adaptation="beard_box" if t in self.e.abre else "beard_thin", start_pool=self.raiz + t + "/praca", size=v["size"], start_height=dict(absolute=0),
                 project_start_to_heightmap="WORLD_SURFACE_WG", max_distance_from_center=v["alcance"], use_expansion_hack=False)
         r["galetocraft/tags/worldgen/biome/has_structure/vila_%s.json" % self.e.id] = dict(values=list(self.m.BIOMAS))
         return r
