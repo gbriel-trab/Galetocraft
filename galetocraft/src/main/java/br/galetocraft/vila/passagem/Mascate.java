@@ -20,6 +20,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.pathfinder.Path;
+import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -61,6 +62,7 @@ final class Mascate extends Viagem {
 		if (g != null) {
 			g.removeAllGoals(o -> !(o instanceof FloatGoal)); // quem manda nele é o mascate
 			g.setInvulnerable(true);
+			g.setPathfindingMalus(PathType.WATER, -1); // dá a volta no rio: a mercadoria não pode molhar
 			g.getAttribute(Attributes.STEP_HEIGHT).setBaseValue(1.1); // sobe um degrau sem pular: a carga é de lata
 		}
 		return g;
