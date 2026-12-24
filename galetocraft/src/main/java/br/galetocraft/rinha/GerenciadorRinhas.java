@@ -296,20 +296,24 @@ public final class GerenciadorRinhas {
 	}
 
 	/**
-	 * O mesmo, onde ele cabe de pé e à vista: à esquerda; com parede, água ou barranco ali, mais perto do outro ou mais para
-	 * trás; só no fim, à direita. Null se não cabe em lugar nenhum (na água, numa gruta apertada).
+	 * O mesmo, onde ele cabe de pé e à vista. Com parede, água ou barranco à esquerda, mais perto do outro, mais para trás ou, já
+	 * no meio do caminho, um passo só para o lado: de quem lança, continua à esquerda. Se nem isso cabe, à direita; e num túnel,
+	 * na frente do outro. Null se não cabe em lugar nenhum (cercado de água).
 	 */
 	private static Vec3 pouso(ServerPlayer jogador, Vec3 destino, double largura, EntityDimensions corpo) {
 		final ServerLevel mundo = (ServerLevel) jogador.level();
 		final Vec3 olho = jogador.getEyePosition();
-		final double lado = largura / 2 + AO_LADO, atras = Math.min(2 * ATRAS, 0.6 * olho.subtract(destino).horizontalDistance());
-		final double[][] lugares = { { ATRAS, lado }, { ATRAS, 0.7 * lado }, { atras, lado }, { atras, 0.7 * lado }, { ATRAS, -lado }, { atras, -lado } };
-		for (double degrau : DEGRAUS)
-			for (double[] l : lugares) {
-				final Vec3 v = chaoFirme(mundo, pouso(olho, destino, l[0], l[1]), degrau, corpo);
-				if (v != null && seVe(jogador, olho, v) && seVe(jogador, destino.add(0, 0.9, 0), v))
-					return v;
-			}
+		final double longe = olho.subtract(destino).horizontalDistance(), lado = largura / 2 + AO_LADO, atras = Math.min(2 * ATRAS, 0.6 * longe);
+		final double[][][] lugares = {
+				{ { ATRAS, lado }, { ATRAS, 0.7 * lado }, { atras, lado }, { atras, 0.7 * lado }, { longe / 2, 0.6 * lado }, { longe / 2, 0.35 * lado } },
+				{ { ATRAS, -lado }, { atras, -lado }, { longe / 2, 0 } } };
+		for (double[][] deUmLado : lugares)
+			for (double degrau : DEGRAUS)
+				for (double[] l : deUmLado) {
+					final Vec3 v = chaoFirme(mundo, pouso(olho, destino, l[0], l[1]), degrau, corpo);
+					if (v != null && seVe(jogador, olho, v) && seVe(jogador, destino.add(0, 0.9, 0), v))
+						return v;
+				}
 		return null;
 	}
 

@@ -259,6 +259,7 @@ public final class LadoCena implements CenaNoJogo {
 		pouso("degrau", "à esquerda", "fill 2 -60 -8 9 -59 12 minecraft:stone");
 		pouso("corredor", "à esquerda", "fill -6 -60 -8 7 -56 12 minecraft:deepslate", "fill -1 -60 -7 1 -58 11 minecraft:air");
 		pouso("gruta", "à esquerda", "fill -9 -60 -9 9 -54 13 minecraft:deepslate", "fill -4 -60 -7 5 -57 11 minecraft:cave_air");
+		pouso("tunel", "na frente", "fill -6 -60 -8 7 -56 12 minecraft:deepslate", "fill 0 -60 -7 0 -58 11 minecraft:air");
 	}
 
 	/** Monta o lugar, põe o jogador e o indomado de frente um para o outro e olha onde o galeto lançado pousou. */
@@ -281,7 +282,7 @@ public final class LadoCena implements CenaNoJogo {
 		final String veio = palco.noServidor(p -> {
 			final GaloEntity meu = AcessoRinha.emCampo(p)[0];
 			final double[] g = AcessoRinha.naTela(p);
-			return (g[0] < g[1] ? "à esquerda" : "à direita") + (p.level().noCollision(meu, meu.getBoundingBox().deflate(0.05).move(0, 0.06, 0)) ? "" : ", dentro da pedra")
+			return (Math.abs(g[0] - g[1]) < 1 ? "na frente" : g[0] < g[1] ? "à esquerda" : "à direita") + (p.level().noCollision(meu, meu.getBoundingBox().deflate(0.05).move(0, 0.06, 0)) ? "" : ", dentro da pedra")
 					+ (p.hasLineOfSight(meu) ? "" : ", tapado") + (p.level().noCollision(meu, meu.getBoundingBox().move(0, -0.1, 0)) ? ", no ar" : "") + (meu.isInWater() ? ", na água" : "");
 		});
 		palco.log(nome + ": " + palco.noServidor(p -> Arrays.stream(AcessoRinha.emCampo(p)).map(g -> String.format(Locale.ROOT, "%.1f %.1f %.1f", g.getX(), g.getY(), g.getZ())).toList()));
