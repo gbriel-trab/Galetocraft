@@ -16,6 +16,8 @@ import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import br.galetocraft.client.tela.AvisoDaVila;
+import br.galetocraft.client.tela.TelaLoja;
+import br.galetocraft.comercio.Loja;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.mapa.Lugares;
 import br.galetocraft.registro.BlocoDoTerreiro;
@@ -399,6 +401,7 @@ public final class VilaCena implements CenaNoJogo {
 		fotos(palco, l);
 		umDia(palco, l);
 		rinha(palco, l);
+		lojas(palco, l);
 		quebrar(palco, l);
 	}
 
@@ -741,6 +744,48 @@ public final class VilaCena implements CenaNoJogo {
 		palco.comando("gamemode creative @p");
 	}
 
+	/** Com o comércio de verdade: todo balcão abre a loja do ofício dele, com quem atende; clicar na pessoa dá na mesma; de noite é pela janela. */
+	private static void lojas(Palco palco, Lugar l) {
+		palco.comando("gamemode survival @p");
+		for (int hora : new int[] { 3000, 15000 }) {
+			palco.comando("time set " + hora);
+			naPraca(palco, l);
+			Relogio.acelerar(palco, 600);
+			for (AcessoVilas.Casa c : casas(palco, l).stream().filter(c -> c.oficio() != null).toList()) {
+				final BlockPos aqui = c.onde().relative(c.frente());
+				palco.comando("tp @p " + (aqui.getX() + 0.5) + " " + aqui.getY() + " " + (aqui.getZ() + 0.5));
+				palco.chegar();
+				final String nome = c.oficio().id() + (hora == 3000 ? " de dia" : " de noite");
+				final Loja balcao = abrir(palco, () -> clicar(palco, c.onde()));
+				palco.conferir(balcao != null, "vila: o balcão abre a loja: " + nome);
+				if (balcao == null)
+					continue;
+				final boolean aberta = palco.noServidor(p -> p.level().getBlockState(c.onde()).getValue(BancaBlock.ABERTA));
+				palco.conferirIgual(List.of(c.oficio(), aberta), List.of(balcao.quem().oficio(), balcao.aberta()), "vila: a loja certa, aberta ou fechada como o balcão: " + nome);
+				palco.conferir(!balcao.prateleira().isEmpty() || !balcao.servicos().isEmpty(), "vila: tem o que fazer nela: " + nome);
+				if (hora == 3000 && c.oficio() == Oficio.BODEGA)
+					palco.foto("vila_loja_" + c.oficio().id());
+				palco.fazerNoCliente(mc -> mc.setScreen(null));
+				palco.esperar(3);
+				final UUID dono = palco.noServidor(p -> AcessoVilas.acordados((ServerLevel) p.level()).stream().filter(g -> g.oficio() == c.oficio() && AcessoVilas.casa(g).equals(c.onde())).map(PovoEntity::getUUID).findFirst().orElse(null));
+				palco.conferir(!aberta || dono != null, "vila: loja aberta tem gente no balcão: " + nome);
+				if (dono == null || !aberta)
+					continue;
+				final Loja pessoa = abrir(palco, () -> palco.fazerNoServidor(p -> PovoEntity.aoClicar.accept(p, (PovoEntity) ((ServerLevel) p.level()).getEntity(dono))));
+				palco.conferir(pessoa != null && pessoa.quem().nome().getString().equals(balcao.quem().nome().getString()) && pessoa.quem().corpo() == balcao.quem().corpo() && pessoa.dias() == balcao.dias(),
+						"vila: clicar na pessoa abre a mesma loja: " + nome);
+				palco.fazerNoCliente(mc -> mc.setScreen(null));
+				palco.esperar(3);
+			}
+		}
+		palco.comando("gamemode creative @p");
+	}
+
+	private static Loja abrir(Palco palco, Runnable clique) {
+		clique.run();
+		return palco.esperarAte(60, () -> palco.tela().equals("TelaLoja")) ? palco.noCliente(mc -> ((TelaLoja) mc.screen).testeLoja()) : null;
+	}
+
 	/** Clicar numa banca, quebrar uma e pôr outra fora do lugar: a pessoa é sempre a do balcão, e ninguém fica para trás. */
 	private static void quebrar(Palco palco, Lugar l) {
 		palco.comando("time set 3000");
@@ -765,6 +810,7 @@ public final class VilaCena implements CenaNoJogo {
 		clicar(palco, banca.onde());
 		palco.esperar(5);
 		palco.foto("vila_banca_fechada");
+		palco.fazerNoCliente(mc -> mc.setScreen(null));
 		palco.comando("time set 3000");
 		Relogio.acelerar(palco, 1300);
 		// quebrada
