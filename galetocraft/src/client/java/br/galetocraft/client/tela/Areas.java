@@ -74,6 +74,7 @@ final class Areas {
 			mouse();
 		areas.clear();
 		lista = null;
+		Terreiro.ondeADica = null;
 	}
 
 	/** O que vem daqui até {@code lista(null)} são linhas desta lista: na beira dela, a seta do teclado rola em vez de sair. */
@@ -278,6 +279,11 @@ final class Areas {
 	/** Quem o teclado escolheu, ou "". */
 	String escolhida() {
 		return escolhida == null ? "" : escolhida;
+	}
+
+	/** Para o teste automático: o teclado escolhe esta coisa. */
+	void escolher(String nome) {
+		escolhida = nome;
 	}
 
 	/** Para o teste automático: o meio de uma área pelo nome, ou null se ela não está na tela. */

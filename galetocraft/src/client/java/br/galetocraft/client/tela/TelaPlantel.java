@@ -268,8 +268,7 @@ public class TelaPlantel extends TelaBase {
 		if (naMao != null)
 			figura(g, naMao.quem().especie(), mx - FIGURA / 2, my - FIGURA / 2 - 2, FIGURA, INTEIRO);
 		else if (dicaEmbaixo)
-			g.setTooltipForNextFrame(font, dica, Math.min(prontosX - 8, width - 20 - dica.stream().mapToInt(font::width).max().orElse(0)),
-					prontoY(BandosProntos.QUANTOS) + 13, Terreiro.DICA);
+			Terreiro.dicaEm(g, font, dica, Math.min(prontosX - 8, width - 20 - dica.stream().mapToInt(font::width).max().orElse(0)), prontoY(BandosProntos.QUANTOS) + 13);
 		else if (!dica.isEmpty() && voos.isEmpty() && solto == null)
 			Terreiro.dica(g, font, dica, mx, my);
 	}

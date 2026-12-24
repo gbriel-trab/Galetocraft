@@ -10,6 +10,7 @@ import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPosition
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Peças do terreiro (identidade da Rinha, 21/11): tábuas de madeira com pregos, placas de madeira para os botões e
@@ -25,6 +26,8 @@ final class Terreiro {
 	static final Identifier DICA = Identifier.fromNamespaceAndPath(GaletocraftMod.MOD_ID, "terreiro");
 	/** Quanto a moldura da dica passa do texto, de cada lado. */
 	private static final int MOLDURA = 4;
+	/** Para o teste automático: onde ficou a dica deste desenho, com a moldura {x, y, largura, altura}; null = nenhuma. */
+	static int @Nullable [] ondeADica;
 
 	private Terreiro() {}
 
@@ -95,15 +98,31 @@ final class Terreiro {
 	 * e não cuida do alto: com o mouse perto do topo, a dica saía da janela.
 	 */
 	static void dica(GuiGraphics g, Font font, List<? extends FormattedCharSequence> linhas, int mx, int my) {
-		final int sobra = mx + 12 + linhas.stream().mapToInt(font::width).max().orElse(0) + MOLDURA - g.guiWidth();
-		g.setTooltipForNextFrame(font, linhas, sobra > 0 && sobra <= MOLDURA ? mx - sobra : mx, Math.max(my, 12 + MOLDURA), DICA);
+		dicaEm(g, font, linhas, ladoDaDica(g, mx, linhas.stream().mapToInt(font::width).max().orElse(0)), Math.max(my, 12 + MOLDURA));
+	}
+
+	/** A dica num lugar que a tela escolheu, como se o mouse estivesse ali. */
+	static void dicaEm(GuiGraphics g, Font font, List<? extends FormattedCharSequence> linhas, int x, int y) {
+		g.setTooltipForNextFrame(font, linhas, x, y, DICA);
+		anotarDica(g, x, y, linhas.stream().mapToInt(font::width).max().orElse(0), linhas.size() * 10);
+	}
+
+	private static int ladoDaDica(GuiGraphics g, int mx, int largura) {
+		final int sobra = mx + 12 + largura + MOLDURA - g.guiWidth();
+		return sobra > 0 && sobra <= MOLDURA ? mx - sobra : mx;
+	}
+
+	private static void anotarDica(GuiGraphics g, int x, int y, int w, int h) {
+		final var onde = DefaultTooltipPositioner.INSTANCE.positionTooltip(g.guiWidth(), g.guiHeight(), x, y, w, h);
+		ondeADica = new int[] { onde.x() - MOLDURA, onde.y() - MOLDURA, w + 2 * MOLDURA, h + 2 * MOLDURA };
 	}
 
 	/** A mesma dica, com desenho entre as linhas ({@link ClientTooltipComponent}). Quem chama já desenhou todo o resto da tela. */
 	static void dicaComDesenho(GuiGraphics g, Font font, List<ClientTooltipComponent> partes, int mx, int my) {
-		final int sobra = mx + 12 + partes.stream().mapToInt(p -> p.getWidth(font)).max().orElse(0) + MOLDURA - g.guiWidth();
+		final int largura = partes.stream().mapToInt(p -> p.getWidth(font)).max().orElse(0), x = ladoDaDica(g, mx, largura), y = Math.max(my, 12 + MOLDURA);
 		g.nextStratum();
-		g.renderTooltip(font, partes, sobra > 0 && sobra <= MOLDURA ? mx - sobra : mx, Math.max(my, 12 + MOLDURA), DefaultTooltipPositioner.INSTANCE, DICA);
+		g.renderTooltip(font, partes, x, y, DefaultTooltipPositioner.INSTANCE, DICA);
+		anotarDica(g, x, y, largura, partes.stream().mapToInt(p -> p.getHeight(font)).sum());
 	}
 
 	/** Botão de placa com o texto centrado. */

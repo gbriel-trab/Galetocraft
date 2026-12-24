@@ -108,6 +108,16 @@ public abstract class TelaBase extends Screen {
 		return toque.escolhida();
 	}
 
+	/** Para o teste automático: o teclado vai direto para esta coisa. */
+	public void testeIr(String nome) {
+		toque.escolher(nome);
+	}
+
+	/** Para o teste automático: onde está a dica, com a moldura {x, y, largura, altura}, ou null. */
+	public int @Nullable [] testeDica() {
+		return Terreiro.ondeADica;
+	}
+
 	@Override
 	public boolean mouseClicked(MouseButtonEvent evento, boolean duplo) {
 		// o clique na caixa de escrever é dela: o cursor vai para onde se clicou
