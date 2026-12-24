@@ -11,7 +11,6 @@ import br.galetocraft.captura.QuadrosDasAlas.Ala;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.texto.Textos;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -30,21 +29,12 @@ public class TelaAlas extends TelaDoLivro {
 	/** A ala escolhida, lembrada enquanto o jogo está aberto. */
 	private static int lembrada = 0;
 
-	private record Area(int x, int y, int w, int h, Runnable acao) {
-		boolean tem(double mx, double my) {
-			return mx >= x && mx < x + w && my >= y && my < y + h;
-		}
-	}
-
-	private final List<Area> areas = new ArrayList<>();
-
 	public TelaAlas() {
 		super(Textos.t("alas.titulo"), Marcadores.Orelha.ALAS);
 	}
 
 	@Override
 	protected void paginas(GuiGraphics g, LivroAntigo.Paginas lv, int mx, int my, float tick) {
-		areas.clear();
 		final boolean noMundo = minecraft != null && minecraft.player != null;
 		final Descobertas sabe = noMundo ? Descobertas.de(minecraft.player) : Descobertas.VAZIA;
 		final List<String> meus = noMundo ? QuadrosDasAlas.recebidos(minecraft.player) : List.of();
@@ -64,9 +54,9 @@ public class TelaAlas extends TelaDoLivro {
 		for (int i = 0; i < alas.size(); i++) {
 			final Ala a = alas.get(i);
 			final int k = i, ly = y0 + i * alto, meio = ly + (alto - 2) / 2;
-			final Area area = new Area(x, ly, w, alto - 2, () -> lembrada = k);
-			areas.add(area);
-			final boolean escolhida = i == lembrada, sobre = area.tem(mx, my), ganho = meus.contains(a.slug());
+			final boolean escolhida = i == lembrada, ganho = meus.contains(a.slug());
+			final boolean sobre = toque.por("ala" + i, x, ly, w, alto - 2, mx, my, () -> lembrada = k);
+			toque.folha();
 			if (escolhida || sobre)
 				g.fill(x, ly, x + w, ly + alto - 2, escolhida ? 0x38A0783C : 0x1CA0783C);
 			if (escolhida)
@@ -112,12 +102,9 @@ public class TelaAlas extends TelaDoLivro {
 			final int cw = w / 2, cx = x + i % 2 * cw, cy = yTurma + i / 2 * alto, lado = alto - 2;
 			final Conhecimento con = sabe.conhecimento(e.id());
 			final boolean conhecido = con != Conhecimento.DESCONHECIDA, capturado = con == Conhecimento.CAPTURADA;
-			final Area area = new Area(cx, cy, cw - 2, alto - 1, () -> {
-				if (conhecido && minecraft != null)
-					minecraft.setScreen(new TelaEspecie(this, e));
-			});
-			areas.add(area);
-			if (area.tem(mx, my)) {
+			final boolean sobre = conhecido ? toque.por("galeto" + i, cx, cy, cw - 2, alto - 1, mx, my, () -> minecraft.setScreen(new TelaEspecie(this, e)))
+					: toque.ler("galeto" + i, cx, cy, cw - 2, alto - 1, mx, my);
+			if (sobre) {
 				g.fill(cx, cy, cx + cw - 2, cy + alto - 1, 0x28A0783C);
 				dica = new ArrayList<>(font.split(Component.literal(conhecido ? e.nome() : "???"), 200));
 				dica.addAll(font.split(Textos.t(capturado ? "galetario.capturado" : conhecido ? "galetario.encontrado" : "galetario.nao_encontrado")
@@ -161,18 +148,6 @@ public class TelaAlas extends TelaDoLivro {
 
 	private void centro(GuiGraphics g, String s, int cx, int y, int cor) {
 		g.drawString(font, s, cx - font.width(s) / 2, y, cor, false);
-	}
-
-	@Override
-	public boolean mouseClicked(MouseButtonEvent evento, boolean duplo) {
-		if (super.mouseClicked(evento, duplo))
-			return true;
-		for (Area a : List.copyOf(areas))
-			if (a.tem(evento.x(), evento.y())) {
-				a.acao().run();
-				return true;
-			}
-		return false;
 	}
 
 	/** Para as cenas: abre direto nesta ala. */

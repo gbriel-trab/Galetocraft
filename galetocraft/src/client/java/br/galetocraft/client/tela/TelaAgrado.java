@@ -13,7 +13,6 @@ import br.galetocraft.galo.Individuo;
 import br.galetocraft.itens.ItemDeRinha;
 import br.galetocraft.itens.Itens;
 import br.galetocraft.itens.Numeros;
-import br.galetocraft.registro.ModItens;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.texto.Textos.Lingua;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;

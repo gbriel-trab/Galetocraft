@@ -28,17 +28,23 @@ final class Areas {
 		void ate(double mx, double my);
 	}
 
+	/** O que não é um retângulo (uma pluma do leque): diz se este ponto está nela. */
+	interface Forma {
+		boolean tem(double mx, double my);
+	}
+
 	/**
 	 * @param direito o que o botão direito faz, se for outra coisa
 	 * @param puxar   a coisa se arrasta, e o teclado não para nela
 	 * @param segura  o botão que só vale segurando, com o mouse ou com o Enter
 	 * @param som     null = quem aciona cuida do som
 	 * @param lista   a lista em que ela é uma linha
+	 * @param forma   null = o retângulo; senão ele é só onde o teclado mostra a escolha
 	 */
 	private record Area(String nome, int x, int y, int w, int h, @Nullable Runnable acao, @Nullable Runnable direito, @Nullable Puxar puxar,
-			@Nullable Segurar segura, @Nullable SoundEvent som, @Nullable Rolagem lista) {
+			@Nullable Segurar segura, @Nullable SoundEvent som, @Nullable Rolagem lista, @Nullable Forma forma) {
 		boolean dentro(double mx, double my) {
-			return mx >= x && mx < x + w && my >= y && my < y + h;
+			return forma == null ? mx >= x && mx < x + w && my >= y && my < y + h : forma.tem(mx, my);
 		}
 
 		boolean acionar(Runnable qual) {
@@ -82,33 +88,48 @@ final class Areas {
 
 	/** Igual, com outra ação no botão direito do mouse. */
 	boolean por(String nome, int x, int y, int w, int h, int mx, int my, Runnable acao, @Nullable Runnable direito) {
-		return por(new Area(nome, x, y, w, h, acao, direito, null, null, SoundEvents.UI_BUTTON_CLICK.value(), lista), mx, my);
+		return por(new Area(nome, x, y, w, h, acao, direito, null, null, SoundEvents.UI_BUTTON_CLICK.value(), lista, null), mx, my);
+	}
+
+	/** Uma coisa que não é um retângulo: o mouse vale em toda a forma, e o teclado mostra a escolha no retângulo. */
+	boolean por(String nome, int x, int y, int w, int h, int mx, int my, Forma forma, Runnable acao) {
+		return por(new Area(nome, x, y, w, h, acao, null, null, null, SoundEvents.UI_BUTTON_CLICK.value(), lista, forma), mx, my);
 	}
 
 	/** Um botão de segurar. */
 	boolean por(String nome, int x, int y, int w, int h, int mx, int my, Segurar segura) {
-		return por(new Area(nome, x, y, w, h, null, null, null, segura, null, lista), mx, my);
+		return por(new Area(nome, x, y, w, h, null, null, null, segura, null, lista, null), mx, my);
 	}
 
 	/** Uma coisa que só se lê: não faz nada nem barulho, mas o teclado para nela e a dica dela aparece. */
 	boolean ler(String nome, int x, int y, int w, int h, int mx, int my) {
-		return por(new Area(nome, x, y, w, h, () -> {}, null, null, null, null, lista), mx, my);
+		return por(new Area(nome, x, y, w, h, () -> {}, null, null, null, null, lista, null), mx, my);
 	}
 
 	private boolean por(Area a, int mx, int my) {
 		areas.add(a);
+		return acesa(a, mx, my);
+	}
+
+	/** Esta coisa, já posta, está acesa? */
+	boolean acesa(String nome, int mx, int my) {
+		final Area a = achar(nome);
+		return a != null && acesa(a, mx, my);
+	}
+
+	private boolean acesa(Area a, int mx, int my) {
 		return escolhida == null ? a.dentro(mx, my) : a.nome.equals(escolhida);
 	}
 
 	/** Uma coisa que se arrasta: a espiga da rolagem, o galeto que gira. */
 	void puxavel(String nome, int x, int y, int w, int h, Puxar puxar) {
-		areas.add(new Area(nome, x, y, w, h, null, null, puxar, null, null, null));
+		areas.add(new Area(nome, x, y, w, h, null, null, puxar, null, null, null, null));
 	}
 
 	/** O som da última coisa posta, no lugar do clique. */
 	void som(@Nullable SoundEvent som) {
 		final Area a = areas.removeLast();
-		areas.add(new Area(a.nome, a.x, a.y, a.w, a.h, a.acao, a.direito, a.puxar, a.segura, som, a.lista));
+		areas.add(new Area(a.nome, a.x, a.y, a.w, a.h, a.acao, a.direito, a.puxar, a.segura, som, a.lista, a.forma));
 	}
 
 	/** A última coisa posta é papel: soa como folha virando. */
