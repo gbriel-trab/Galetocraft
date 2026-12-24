@@ -2520,7 +2520,7 @@ final class Rinha {
 			aprenderAssistindo(assistiram, assistiu, resumo);
 	}
 
-	/** Os golpes que os do feno aprenderam subindo de nível: o jogador lê no chat, já solto. */
+	/** Os golpes que os do feno aprenderam subindo de nível: o jogador lê no chat depois da cena do fim, para não taparem a dica da última Pena. */
 	private final List<String> aprendidosAssistindo = new ArrayList<>();
 
 	private void subir(Combatente c, long xp, StringBuilder resumo) {
@@ -2632,7 +2632,6 @@ final class Rinha {
 			jogador.displayClientMessage(resumo.withStyle(
 					comoAcabou == EventosRinha.Fim.VITORIA || comoAcabou == EventosRinha.Fim.CAPTURA ? ChatFormatting.GOLD : ChatFormatting.GRAY), false);
 		}
-		aprendidosAssistindo.forEach(a -> jogador.displayClientMessage(Component.literal(a).withStyle(ChatFormatting.YELLOW), false));
 		restaurarPosicao(investindo);
 		if (volta != null && jogador.isAlive() && jogador.level() == mundo && jogador.position().closerThan(posJogador, 1)) {
 			jogador.teleportTo(volta.x, volta.y, volta.z);
@@ -2646,6 +2645,7 @@ final class Rinha {
 			GerenciadorRinhas.comecarCena(jogador, new CenaFinal(this, comoAcabou == EventosRinha.Fim.VITORIA, arena, plateiaMinha, plateiaAdv));
 		else
 			desmontar(comoAcabou);
+		aprendidosAssistindo.forEach(a -> GerenciadorRinhas.dizer(jogador, Component.literal(a).withStyle(ChatFormatting.YELLOW)));
 		avisarFim(comoAcabou);
 	}
 
