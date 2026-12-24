@@ -1,0 +1,373 @@
+package br.galetocraft.vila.passagem;
+
+import java.util.UUID;
+
+import br.galetocraft.casa.ColoFichas;
+import br.galetocraft.dados.DadosGaletocraft;
+import br.galetocraft.dados.Especie;
+import br.galetocraft.entidade.GaloEntity;
+import br.galetocraft.entidade.Papel;
+import br.galetocraft.entidade.Vozes;
+import br.galetocraft.galo.Individuo;
+import br.galetocraft.rinha.GerenciadorRinhas;
+import br.galetocraft.vila.Estrada;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.pathfinder.Path;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * O mascate: vem montado num galeto grande carregado de panelas, apeia perto do jogador, abre a mala e a toalha no chão e vende
+ * até o fim da tarde. Onde não há um canto plano, vende de cima da sela.
+ */
+final class Mascate extends Viagem {
+	private enum Passo { ESTRADA, VAGA, POSTO, SELA }
+
+	private static final int NIVEL_DO_GALETO = 25;
+	/** Até onde ele vai atrás de quem mudou de lugar enquanto ele chegava. */
+	private static final double MUDOU_DE_LUGAR = 18;
+	private static final int MAXIMO_CHEGANDO = 2400, MAXIMO_MANOBRA = 240;
+	/** De onde ele grita pela primeira vez, e de quantos em quantos ticks repete enquanto vem. */
+	private static final double GRITA = 34;
+	private static final int REPETE = 170;
+
+	private final GaloEntity galo;
+	private final double passo = DadosDaPassagem.get().mascate().passo();
+	private Passo onde = Passo.ESTRADA;
+	private int passoDesde, ultimaRota, gritou;
+	private @Nullable UUID jogador;
+	private Vec3 chamado = Vec3.ZERO, destino = Vec3.ZERO, antes = Vec3.ZERO;
+	private double andou;
+	private @Nullable TendaEntity tenda;
+
+	private Mascate(ViajanteEntity eu, Parada parada, GaloEntity galo) {
+		super(eu, parada);
+		this.galo = galo;
+	}
+
+	// ---------------------------------------------------------------- pôr no mundo
+
+	private static @Nullable GaloEntity galeto(ServerLevel mundo) {
+		final Especie especie = DadosGaletocraft.get().especie(DadosDaPassagem.get().mascate().galeto());
+		final GaloEntity g = especie == null || ColoFichas.sela(especie.id()) == null ? null
+				: GaloEntity.criarCopia(mundo, especie.id(), Individuo.novo(especie, mundo.getRandom(), NIVEL_DO_GALETO), Papel.CARGUEIRO);
+		if (g != null) {
+			g.removeAllGoals(o -> !(o instanceof FloatGoal)); // quem manda nele é o mascate
+			g.setInvulnerable(true);
+			g.getAttribute(Attributes.STEP_HEIGHT).setBaseValue(1.1); // sobe um degrau sem pular: a carga é de lata
+		}
+		return g;
+	}
+
+	/** Põe o mascate na estrada até este jogador. Devolve false se de lugar nenhum dá para chegar. */
+	static boolean chamar(Parada parada, ServerPlayer p) {
+		final GaloEntity g = galeto(parada.mundo);
+		final DadosDaPassagem d = DadosDaPassagem.get();
+		final Estrada.Vinda vinda = g == null ? null : Estrada.achar(g, p, d.perto(), d.longe(), Passagem.VISTA);
+		if (vinda == null)
+			return false;
+		final Mascate m = montado(parada, g);
+		m.jogador = p.getUUID();
+		m.chamado = m.destino = vinda.encontro();
+		g.getNavigation().moveTo(vinda.caminho(), Estrada.modificador(g, m.passo));
+		return true;
+	}
+
+	/** Os dois no mundo, onde o galeto está, um em cima do outro. */
+	private static Mascate montado(Parada parada, GaloEntity g) {
+		final ViajanteEntity eu = Passagem.pessoa(parada, g.position(), g.getYRot());
+		final Mascate m = new Mascate(eu, parada, g);
+		eu.viagem = m;
+		parada.mundo.addFreshEntity(g);
+		parada.mundo.addFreshEntity(eu);
+		eu.startRiding(g, true, false);
+		return m;
+	}
+
+	/** Volta a armar onde ele estava: não havia ninguém por perto. */
+	static void devolver(Parada parada) {
+		final GaloEntity g = galeto(parada.mundo);
+		if (g == null)
+			return;
+		final Vec3 lugar = parada.vaga != null ? parada.vaga : parada.lugar;
+		g.snapTo(lugar.x, lugar.y, lugar.z, parada.giro, 0);
+		g.setYBodyRot(parada.giro);
+		g.setYHeadRot(parada.giro);
+		montado(parada, g).jaEsta();
+	}
+
+	@Override
+	void jaEsta() {
+		if (parada.canto != null) {
+			eu.stopRiding();
+			final Vec3 posto = posto();
+			eu.snapTo(posto.x, posto.y, posto.z, parada.giro, 0);
+			virar(parada.giro);
+			eu.noPosto(true);
+			tenda = TendaEntity.armar(mundo, eu, parada.canto.chao(mundo), parada.giro, true);
+		}
+		calar(60);
+		mudar(Momento.VENDENDO);
+	}
+
+	/** Onde ele fica: encostado na toalha, um passo atrás dela. */
+	private Vec3 posto() {
+		return parada.canto.chao(mundo).add(Vec3.atLowerCornerOf(parada.canto.frente().getUnitVec3i()).scale(-1.25));
+	}
+
+	// ---------------------------------------------------------------- chegar
+
+	private @Nullable ServerPlayer alvo() {
+		return jogador != null && mundo.getPlayerByUUID(jogador) instanceof ServerPlayer p && p.isAlive() && !p.isSpectator() ? p : null;
+	}
+
+	private void passar(Passo novo) {
+		onde = novo;
+		passoDesde = eu.tickCount;
+	}
+
+	@Override
+	void chegar() {
+		andando();
+		if (galo.isRemoved() && (onde == Passo.ESTRADA || onde == Passo.VAGA)) { // alguém tirou o galeto do mundo: ele termina a pé
+			escolher();
+			return;
+		}
+		switch (onde) {
+			case ESTRADA -> estrada();
+			case VAGA -> vaga();
+			case POSTO -> {
+				if (encostar(eu, posto(), passo) || eu.tickCount - passoDesde > MAXIMO_MANOBRA) {
+					final Vec3 p = posto();
+					eu.setPos(p.x, eu.getY(), p.z);
+					mudar(Momento.ARMANDO);
+				}
+			}
+			case SELA -> mudar(Momento.ARMANDO);
+		}
+	}
+
+	private void estrada() {
+		final ServerPlayer p = alvo();
+		final ServerPlayer perto = p != null ? p : maisPerto(64);
+		final double longe = perto == null ? 99 : eu.distanceTo(perto);
+		if (longe < GRITA && (gritou == 0 || eu.tickCount - gritou > REPETE)) {
+			if (gritou == 0) // o galeto canta na estrada: dá tempo de olhar para trás
+				Vozes.cantar(mundo, galo, galo.especie(), 1.6f);
+			gritou = eu.tickCount;
+			apregoar();
+		}
+		if (perto != null && longe < GRITA)
+			eu.getLookControl().setLookAt(perto, 20, 30);
+		final double para = DadosDaPassagem.get().mascate().para() + (p != null && GerenciadorRinhas.emRinha(p) ? 6 : 0);
+		if (longe <= para && eu.hasLineOfSight(perto) && !Estrada.pertoDePorta(mundo, galo.blockPosition()) || faz() > MAXIMO_CHEGANDO) {
+			escolher();
+			return;
+		}
+		final boolean parado = galo.getNavigation().isDone();
+		final boolean mudou = p != null && p.position().distanceToSqr(destino) > 9 && p.position().distanceToSqr(chamado) < MUDOU_DE_LUGAR * MUDOU_DE_LUGAR;
+		if (mudou && eu.tickCount - ultimaRota > (parado ? 10 : 40)) {
+			ultimaRota = eu.tickCount;
+			destino = p.position();
+			galo.getNavigation().moveTo(Estrada.caminhoAte(galo, destino), Estrada.modificador(galo, passo));
+		} else if (parado)
+			escolher();
+	}
+
+	/** Chegou: procura onde abrir a toalha e onde deixar o galeto. Sem lugar plano, atende da sela. */
+	private void escolher() {
+		galo.getNavigation().stop();
+		final ServerPlayer p = maisPerto(24);
+		final Vec3 aqui = eu.isPassenger() ? galo.position() : eu.position(), olha = p != null ? p.position() : aqui.add(eu.getLookAngle().scale(8));
+		parada.canto = Canto.achar(mundo, BlockPos.containing(aqui), 0, 6, olha,
+				c -> Vec3.atBottomCenterOf(c.posto()).distanceTo(aqui) * 0.7 + Math.abs(Vec3.atBottomCenterOf(c.balcao()).distanceTo(olha) - 3.5) * 0.6, c -> Passagem.livre(mundo, c));
+		if (parada.canto == null) {
+			if (galo.isRemoved() || !eu.isPassenger()) {
+				sumir(false);
+				return;
+			}
+			parada.lugar = galo.position();
+			parada.giro = galo.getYRot();
+			passar(Passo.SELA);
+			return;
+		}
+		parada.giro = parada.canto.frente().toYRot();
+		parada.lugar = parada.canto.chao(mundo);
+		if (!eu.isPassenger()) {
+			passar(Passo.POSTO);
+			return;
+		}
+		parada.vaga = vagaDoGalo(parada.canto);
+		final Path c = galo.getNavigation().createPath(BlockPos.containing(parada.vaga), 0);
+		galo.getNavigation().moveTo(c, Estrada.modificador(galo, passo));
+		passar(Passo.VAGA);
+	}
+
+	/** Um lugar livre ao lado de onde ele vai ficar, ou atrás: o galeto não tapa a toalha nem o freguês. */
+	private Vec3 vagaDoGalo(Canto canto) {
+		final Direction atras = canto.frente().getOpposite(), lado = canto.frente().getClockWise();
+		Vec3 melhor = galo.position();
+		double menor = Double.POSITIVE_INFINITY;
+		for (int[] v : new int[][] { { 0, 2 }, { 1, 2 }, { 2, 1 }, { 2, 0 }, { 0, 3 }, { 1, 3 }, { -1, 3 } })
+			for (int s = -1; s <= 1; s += 2) {
+				final BlockPos p = canto.posto().relative(atras, v[0]).relative(lado, v[1] * s);
+				final Vec3 pe = Vec3.atBottomCenterOf(p);
+				if (!Canto.piso(mundo, p) || !mundo.noCollision(galo, galo.getDimensions(galo.getPose()).makeBoundingBox(pe).inflate(0.1, 0, 0.1)))
+					continue;
+				final double custo = pe.distanceTo(galo.position()) + v[0] * 0.5;
+				if (custo < menor) {
+					menor = custo;
+					melhor = pe;
+				}
+			}
+		return melhor;
+	}
+
+	/** Leva o galeto até o canto dele e apeia. */
+	private void vaga() {
+		final double falta = galo.position().subtract(parada.vaga).horizontalDistance();
+		if (falta < 0.35 || eu.tickCount - passoDesde > MAXIMO_MANOBRA) {
+			galo.getNavigation().stop();
+			parada.vaga = galo.position();
+			eu.stopRiding();
+			mundo.playSound(null, eu.getX(), eu.getY(), eu.getZ(), SoundEvents.SADDLE_UNEQUIP.value(), eu.getSoundSource(), 0.8f, 0.9f);
+			passar(Passo.POSTO);
+		} else if (falta < 1.6 || galo.getNavigation().isDone())
+			encostar(galo, parada.vaga, passo);
+	}
+
+	// ---------------------------------------------------------------- armar, vender, guardar
+
+	@Override
+	void armar() {
+		if (parada.canto == null) { // da sela
+			if (faz() < 20)
+				return;
+			eu.dizer(uma("passagem.cheguei."));
+			calar(260);
+			mudar(Momento.VENDENDO);
+			return;
+		}
+		final int t = faz();
+		cuidarDoGalo();
+		if (t < 4)
+			virar(parada.giro);
+		else if (tenda == null) {
+			eu.noPosto(true);
+			eu.setYRot(parada.giro);
+			eu.trabalhar(true);
+			tenda = TendaEntity.armar(mundo, eu, parada.canto.chao(mundo), parada.giro, false);
+		} else if (t > TendaEntity.ARMA + 10) {
+			eu.trabalhar(false);
+			eu.dizer(uma("passagem.cheguei."));
+			calar(260);
+			mudar(Momento.VENDENDO);
+		}
+	}
+
+	@Override
+	void enquantoVende(@Nullable ServerPlayer perto) {
+		cuidarDoGalo();
+		if (!eu.isPassenger())
+			voltarAoPosto();
+	}
+
+	/** Alguém o tirou do lugar: ele volta. */
+	private void voltarAoPosto() {
+		if (faz() % 20 == 7 && parada.canto != null && eu.position().subtract(posto()).horizontalDistance() > 0.4)
+			encostar(eu, posto(), passo);
+	}
+
+	/** O galeto fica onde o mascate o deixou, de vez em quando olhando quem está por ali. */
+	private void cuidarDoGalo() {
+		if (galo.isRemoved() || parada.vaga == null || eu.isPassenger() || eu.tickCount % 10 != 3)
+			return;
+		if (galo.position().subtract(parada.vaga).horizontalDistance() > 0.8)
+			encostar(galo, parada.vaga, passo);
+		else if (sorte.nextInt(8) == 0) {
+			final Player p = mundo.getNearestPlayer(galo, 12);
+			galo.getLookControl().setLookAt(p != null && sorte.nextBoolean() ? p.getEyePosition() : galo.getEyePosition().add(sorte.nextGaussian() * 4, -0.5, sorte.nextGaussian() * 4));
+		}
+	}
+
+	@Override
+	void guardar() {
+		final int t = faz();
+		if (tenda != null) {
+			if (t == 20) {
+				eu.trabalhar(true);
+				tenda.guardar();
+			} else if (t > 20 + TendaEntity.GUARDA) {
+				tenda.discard();
+				tenda = null;
+				eu.trabalhar(false);
+				eu.noPosto(false);
+			}
+			return;
+		}
+		if (eu.isPassenger() || galo.isRemoved() || t > MAXIMO_MANOBRA) {
+			if (!eu.isPassenger() && !galo.isRemoved())
+				eu.startRiding(galo, true, false);
+			mudar(Momento.PARTINDO);
+			return;
+		}
+		// vai até o galeto e monta
+		if (eu.position().subtract(galo.position()).horizontalDistance() < 1.5) {
+			eu.getNavigation().stop();
+			eu.startRiding(galo, true, false);
+			mundo.playSound(null, eu.getX(), eu.getY(), eu.getZ(), SoundEvents.SADDLE_UNEQUIP.value(), eu.getSoundSource(), 0.8f, 1.1f);
+			tilintar(1);
+			mudar(Momento.PARTINDO);
+		} else
+			eu.getMoveControl().setWantedPosition(galo.getX(), galo.getY(), galo.getZ(), Estrada.modificador(eu, passo));
+	}
+
+	// ---------------------------------------------------------------- a estrada
+
+	/** As panelas batem umas nas outras a cada passo do galeto. */
+	@Override
+	void andando() {
+		if (galo.isRemoved() || !eu.isPassenger())
+			return;
+		andou += galo.position().subtract(antes).horizontalDistance();
+		antes = galo.position();
+		if (andou > 0.62) {
+			andou = 0;
+			tilintar(0.5f + 0.3f * sorte.nextFloat());
+		}
+	}
+
+	private void tilintar(float volume) {
+		mundo.playSound(null, galo.getX(), galo.getY() + 1.6, galo.getZ(), sorte.nextInt(3) == 0 ? SoundEvents.LANTERN_HIT : SoundEvents.CHAIN_STEP, eu.getSoundSource(),
+				volume * 1.7f, 1.1f + sorte.nextFloat() * 0.6f);
+	}
+
+	@Override
+	void seguir(Player perto, int faz) {
+		final GaloEntity g = eu.isPassenger() ? galo : null;
+		if (!(g == null ? eu : g).getNavigation().isDone())
+			return;
+		final Path c = Estrada.paraLonge(g == null ? eu : g, perto, faz);
+		if (c != null)
+			(g == null ? eu : g).getNavigation().moveTo(c, Estrada.modificador(g == null ? eu : g, passo));
+	}
+
+	@Override
+	void recolher() {
+		if (!galo.isRemoved())
+			Passagem.sobra(galo);
+		if (tenda != null)
+			Passagem.sobra(tenda);
+	}
+
+	GaloEntity galo() {
+		return galo;
+	}
+}

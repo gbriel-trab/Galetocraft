@@ -59,7 +59,7 @@ public class PovoEntity extends GenteEntity {
 		FabricDefaultAttributeRegistry.register(TIPO, criarAtributos());
 	}
 
-	private static AttributeSupplier.Builder criarAtributos() {
+	protected static AttributeSupplier.Builder criarAtributos() {
 		return PathfinderMob.createMobAttributes().add(Attributes.MAX_HEALTH, 20).add(Attributes.MOVEMENT_SPEED, 0.3).add(Attributes.FOLLOW_RANGE, 24);
 	}
 

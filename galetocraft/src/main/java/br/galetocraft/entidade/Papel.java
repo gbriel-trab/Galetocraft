@@ -28,7 +28,9 @@ public enum Papel {
 	/** Cópia de um galeto grande que o jogador está montando (ideia 9). */
 	MONTARIA(false, false),
 	/** Cópia que está ao lado de alguém: os galetos do galista, o que desceu do colo, o que traz a Pena nova. */
-	COMPANHIA(false, false);
+	COMPANHIA(false, false),
+	/** Cópia de um galeto grande que leva o mascate e a carga dele ({@code vila.passagem.Mascate}). */
+	CARGUEIRO(false, false);
 
 	private final boolean desafiavel, capturavel;
 
@@ -54,7 +56,7 @@ public enum Papel {
 
 	/** Cópia de um galeto de alguém: nunca é salva no mundo. */
 	public boolean copia() {
-		return this == EM_CAMPO || this == PLATEIA || this == MORADOR || this == MONTARIA || this == COMPANHIA;
+		return this == EM_CAMPO || this == PLATEIA || this == MORADOR || this == MONTARIA || this == COMPANHIA || this == CARGUEIRO;
 	}
 
 	static Papel de(int i) {

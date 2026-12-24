@@ -1,0 +1,214 @@
+package br.galetocraft.vila.passagem;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+
+import br.galetocraft.comercio.NomesDeGente;
+import br.galetocraft.jogador.Recados;
+import br.galetocraft.texto.Textos;
+import br.galetocraft.vila.Estrada;
+import br.galetocraft.vila.Oficio;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.BellBlock;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * A feira de um sino num dia: quem vem, em que canto arma e o aviso. Tudo sai do lugar do sino e do dia, então quem sai e volta
+ * encontra a mesma feira. Ela não mexe em bloco nenhum e não é salva.
+ */
+final class Feira {
+	/** Quem pode vir vender: todos os ofícios com banca, menos os dois que têm a viagem deles. */
+	static final List<Oficio> OFICIOS = java.util.Arrays.stream(Oficio.values()).filter(o -> o != Oficio.MORADOR && o != Oficio.MASCATE && o != Oficio.REGATAO).toList();
+	/** Com menos que isto não há feira. */
+	private static final int MINIMO = 2;
+	/** De onde se ouve o sino e se vê a feira. */
+	private static final double OUVE = 36;
+	/** Sem ninguém a esta distância e sem ninguém vendo, a feira já aparece armada. */
+	private static final double LONGE = 26;
+	/** Depois de tantas tentativas sem caminho (um quintal murado, uma ilha), quem falta aparece quando ninguém está olhando. */
+	private static final int SEM_CAMINHO = 40;
+
+	final ServerLevel mundo;
+	final BlockPos sino;
+	final long dia;
+	final List<Parada> paradas = new ArrayList<>();
+	private final Set<UUID> avisados = new HashSet<>();
+	private boolean tocou, acabou;
+	private int tentativas;
+
+	private Feira(ServerLevel mundo, BlockPos sino, long dia) {
+		this.mundo = mundo;
+		this.sino = sino.immutable();
+		this.dia = dia;
+	}
+
+	/** Sorteia quem vem e escolhe os cantos planos em volta do sino. Sem lugar para dois, hoje ela não acontece: fica vazia. */
+	static Feira montar(ServerLevel mundo, BlockPos sino, long dia) {
+		final Feira f = new Feira(mundo, sino, dia);
+		final DadosDaPassagem.Feira d = DadosDaPassagem.get().feira();
+		final long semente = Passagem.mistura(mundo.getSeed() ^ sino.asLong(), dia);
+		final RandomSource sorte = RandomSource.create(semente);
+		final List<Oficio> vem = quemVem(semente, d.feirantes());
+		final Vec3 meio = Vec3.atBottomCenterOf(sino);
+		final List<Canto> cantos = new ArrayList<>();
+		for (int i = 0; i < vem.size(); i++) {
+			final double lado = Math.PI * 2 * (i + sorte.nextDouble() * 0.5) / vem.size() + (semente & 7); // cada um puxa para um lado do sino
+			final Vec3 puxa = new Vec3(Math.cos(lado), 0, Math.sin(lado)).scale((d.doSino().de() + d.doSino().ate()) / 2.0);
+			final Canto c = Canto.achar(mundo, base(mundo, sino), d.doSino().de(), d.doSino().ate(), meio, x -> {
+				final Vec3 aqui = Vec3.atBottomCenterOf(x.balcao());
+				return cantos.stream().anyMatch(o -> Vec3.atBottomCenterOf(o.balcao()).distanceTo(aqui) < d.entre()) ? Double.POSITIVE_INFINITY : aqui.distanceTo(meio.add(puxa)) * 0.6;
+			}, x -> Passagem.livre(mundo, x) && !Estrada.pertoDePorta(mundo, x.posto()));
+			if (c != null)
+				cantos.add(c);
+		}
+		if (cantos.size() < MINIMO)
+			return f;
+		for (int i = 0; i < cantos.size(); i++) {
+			final Oficio o = vem.get(i);
+			final int corpo = sorte.nextInt(o.corpos);
+			final Parada p = new Parada(mundo, dia, o, corpo, NomesDeGente.de(o, corpo, semente + i), f);
+			p.canto = cantos.get(i);
+			p.lugar = p.canto.chao(mundo);
+			p.giro = p.canto.frente().toYRot();
+			f.paradas.add(p);
+		}
+		return f;
+	}
+
+	/** Os ofícios desta feira, sem repetir. */
+	static List<Oficio> quemVem(long semente, DadosDaPassagem.Faixa quantos) {
+		final RandomSource sorte = RandomSource.create(semente * 31 + 7);
+		final List<Oficio> resto = new ArrayList<>(OFICIOS), vem = new ArrayList<>();
+		final int n = quantos.de() + sorte.nextInt(quantos.ate() - quantos.de() + 1);
+		while (vem.size() < n && !resto.isEmpty())
+			vem.add(resto.remove(sorte.nextInt(resto.size())));
+		return vem;
+	}
+
+	/** O chão embaixo do sino, para medir o desnível: ele pode estar pendurado. */
+	private static BlockPos base(ServerLevel mundo, BlockPos sino) {
+		BlockPos p = sino;
+		for (int i = 0; i < 6 && !Canto.piso(mundo, p); i++)
+			p = p.below();
+		return Canto.piso(mundo, p) ? p : sino;
+	}
+
+	// ---------------------------------------------------------------- o sino
+
+	/** Ele ainda está lá? Longe demais para ver, conta que sim. */
+	boolean temSino() {
+		return !mundo.isLoaded(sino) || mundo.getBlockState(sino).getBlock() instanceof BellBlock;
+	}
+
+	boolean tocou() {
+		return tocou;
+	}
+
+	/** Há alguém perto o bastante para ouvir? */
+	boolean ouvida() {
+		return !ninguem(OUVE);
+	}
+
+	/** Toca o sino, uma vez por feira. */
+	void tocar() {
+		if (tocou)
+			return;
+		tocou = true;
+		if (mundo.getBlockState(sino).getBlock() instanceof BellBlock b)
+			b.attemptToRing(mundo, sino, null);
+	}
+
+	/** Um bloco livre colado no sino, onde alguém fica de pé para tocá-lo; null = ele está fora do alcance. */
+	@Nullable BlockPos juntoDoSino() {
+		for (int dy = 0; dy >= -3; dy--)
+			for (Direction d : Direction.Plane.HORIZONTAL) {
+				final BlockPos p = sino.relative(d).above(dy);
+				if (Canto.piso(mundo, p))
+					return p;
+			}
+		return null;
+	}
+
+	// ---------------------------------------------------------------- a cada segundo
+
+	boolean vazia() {
+		return paradas.isEmpty();
+	}
+
+	/** Acabou de vez: todos foram embora. */
+	boolean acabou() {
+		return acabou || !paradas.isEmpty() && paradas.stream().allMatch(p -> p.foi);
+	}
+
+	void tick() {
+		if (vazia() || acabou())
+			return;
+		if (!temSino() && paradas.stream().noneMatch(Parada::noMundo)) {
+			acabou = true;
+			return;
+		}
+		if (Viagem.hora(mundo) < DadosDaPassagem.get().horaDeIr() && temSino())
+			chamar();
+		if (!tocou && ouvida() && semSineiro()) // quem ia tocar já está vendendo, ou o sino está alto demais
+			tocar();
+		avisar();
+	}
+
+	/** Traz quem falta: a pé se alguém pode ver, já com a barraca armada se não há ninguém. */
+	private void chamar() {
+		if (ninguem(Passagem.VISTA))
+			return;
+		final boolean longe = ninguem(LONGE);
+		boolean sineiro = !tocou && paradas.stream().noneMatch(Parada::noMundo);
+		for (Parada p : paradas) {
+			if (p.foi || p.noMundo() || !mundo.isPositionEntityTicking(p.canto.balcao()))
+				continue;
+			final boolean vista = Estrada.avistado(mundo, p.lugar.add(0, 1.2, 0), Passagem.VISTA) || Estrada.avistado(mundo, Vec3.atCenterOf(p.canto.posto()).add(0, 1, 0), Passagem.VISTA);
+			if (!vista && (longe || tentativas > SEM_CAMINHO)) {
+				if (p.canto.mato(mundo) < 0) // construíram ali
+					p.foi = true;
+				else
+					Feirante.devolver(p, sineiro);
+				sineiro = false;
+			} else {
+				if (Viagem.hora(mundo) < DadosDaPassagem.get().horaMax() + 500) {
+					tentativas++;
+					Feirante.chamar(p, sineiro);
+				}
+				return; // um de cada vez: chegam em fila, não em bando
+			}
+		}
+	}
+
+	private boolean ninguem(double raio) {
+		return mundo.getNearestPlayer(sino.getX() + 0.5, sino.getY(), sino.getZ() + 0.5, raio, e -> !e.isSpectator()) == null;
+	}
+
+	private boolean semSineiro() {
+		return paradas.stream().noneMatch(p -> p.noMundo() && p.pessoa.viagem != null && p.pessoa.viagem.momento() == Viagem.Momento.CHEGANDO)
+				&& paradas.stream().anyMatch(Parada::noMundo);
+	}
+
+	/** A linha de aviso, uma vez para cada jogador que chega perto com a feira de pé. */
+	private void avisar() {
+		if (!tocou)
+			return;
+		for (ServerPlayer p : mundo.players())
+			if (!p.isSpectator() && p.blockPosition().closerThan(sino, OUVE + 12) && avisados.add(p.getUUID()))
+				Recados.avisar(p, Recados.Assunto.VILA, Textos.t("passagem.feira.aviso"), ChatFormatting.GOLD, true, sino);
+	}
+
+	/** Este jogador sabe desta feira? */
+	boolean avisou(ServerPlayer p) {
+		return avisados.contains(p.getUUID());
+	}
+}

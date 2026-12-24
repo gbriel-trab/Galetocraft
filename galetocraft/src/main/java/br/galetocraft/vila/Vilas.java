@@ -8,6 +8,7 @@ import br.galetocraft.GaletocraftMod;
 import br.galetocraft.jogador.Recados;
 import br.galetocraft.mapa.Lugares;
 import br.galetocraft.texto.Textos;
+import br.galetocraft.vila.passagem.Passagem;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -67,6 +68,7 @@ public final class Vilas {
 	public static void registrar() {
 		PovoEntity.registrar();
 		Estrada.registrar();
+		Passagem.registrar();
 		LugarBlock.registrar();
 		PlacaBlock.registrar();
 		PayloadTypeRegistry.playS2C().register(Achou.TIPO, Achou.CODEC);

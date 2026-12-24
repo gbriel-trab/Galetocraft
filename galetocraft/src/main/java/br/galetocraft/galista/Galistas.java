@@ -31,6 +31,7 @@ import br.galetocraft.rinha.EventosRinha;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.vila.Estrada;
+import br.galetocraft.vila.passagem.Passagem;
 import io.netty.buffer.ByteBuf;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -167,7 +168,14 @@ public final class Galistas {
 				&& !NoiteDosSete.perto(mundo, p.position(), d.raio())
 				// dois contra um não é Rinha justa
 				&& EquipeTreinador.de(p).equipe().size() >= TimeGalista.QUANTOS
-				&& ATIVOS.stream().noneMatch(g -> g.level() == mundo && g.distanceTo(p) < d.raio());
+				&& ATIVOS.stream().noneMatch(g -> g.level() == mundo && g.distanceTo(p) < d.raio())
+				// um de cada vez: o mascate está chegando
+				&& !Passagem.chegando(mundo, p.position(), d.raio());
+	}
+
+	/** Há um galista por ali, chegando ou à espera da resposta? */
+	public static boolean porPerto(ServerLevel mundo, Vec3 onde, double raio) {
+		return ATIVOS.stream().anyMatch(g -> g.level() == mundo && g.momento() != Momento.PARTINDO && g.position().closerThan(onde, raio));
 	}
 
 	/** Sorteia quem vem e com que galetos, acha um lugar de onde dá para chegar a pé e põe todo mundo na estrada. */

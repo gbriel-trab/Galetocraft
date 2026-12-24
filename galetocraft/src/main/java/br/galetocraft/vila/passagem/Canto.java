@@ -1,0 +1,100 @@
+package br.galetocraft.vila.passagem;
+
+import java.util.function.Predicate;
+import java.util.function.ToDoubleFunction;
+
+import br.galetocraft.vila.Estrada;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Um canto plano onde cabe uma barraca ou a toalha do mascate: três blocos por três, no mesmo nível e sem nada em cima. Quem vende
+ * fica no bloco de trás.
+ *
+ * @param balcao o meio dela
+ * @param frente para onde o balcão olha
+ */
+record Canto(BlockPos balcao, Direction frente) {
+	/** Até esta altura é tapete (neve, musgo): ela fica por cima. Mais alto é planta. */
+	private static final double TAPETE = 0.15;
+	/** Quanto o chão pode subir ou descer dali até o meio da procura. */
+	private static final int DESNIVEL = 4;
+
+	/** Onde fica quem vende. */
+	BlockPos posto() {
+		return balcao.relative(frente.getOpposite());
+	}
+
+	/** O chão do meio dela, já por cima da neve. */
+	Vec3 chao(ServerLevel mundo) {
+		return Vec3.atBottomCenterOf(balcao).add(0, Math.max(tapete(mundo, balcao), tapete(mundo, posto())), 0);
+	}
+
+	private static double tapete(ServerLevel mundo, BlockPos p) {
+		final VoxelShape forma = mundo.getBlockState(p).getShape(mundo, p);
+		final double alto = forma.isEmpty() ? 0 : forma.max(Direction.Axis.Y);
+		return alto <= TAPETE ? alto : 0;
+	}
+
+	/** Dá para pisar aqui: chão inteiro embaixo e nada na altura de uma pessoa. */
+	static boolean piso(ServerLevel mundo, BlockPos p) {
+		return mundo.isLoaded(p) && (Estrada.chaoFirme(mundo, p) || mundo.getBlockState(p.below()).is(Blocks.DIRT_PATH) && mundo.getFluidState(p).isEmpty())
+				&& vao(mundo, p) && vao(mundo, p.above());
+	}
+
+	private static boolean vao(ServerLevel mundo, BlockPos p) {
+		final BlockState b = mundo.getBlockState(p);
+		return b.getCollisionShape(mundo, p).isEmpty() && b.getFluidState().isEmpty();
+	}
+
+	/** Quantas plantas ela cobriria, ou -1 se não cabe. */
+	int mato(ServerLevel mundo) {
+		int mato = 0;
+		if (!piso(mundo, balcao))
+			return -1;
+		for (int atras = -1; atras <= 1; atras++)
+			for (int lado = -1; lado <= 1; lado++) {
+				final BlockPos p = balcao.relative(frente, -atras).relative(frente.getClockWise(), lado);
+				if (!piso(mundo, p) || atras >= 0 && !vao(mundo, p.above(2)))
+					return -1;
+				if (atras >= 0 && !mundo.getBlockState(p).isAir() && tapete(mundo, p) == 0)
+					mato++;
+			}
+		return mato;
+	}
+
+	/**
+	 * O melhor canto em volta deste lugar, a céu aberto e virado para {@code olha}.
+	 *
+	 * @param nota  quanto custa ficar ali (menos é melhor); infinito = ali não
+	 * @param serve o que mais o canto precisa ter: conta cara, feita só para quem já é o melhor até agora
+	 */
+	static @Nullable Canto achar(ServerLevel mundo, BlockPos meio, int perto, int longe, Vec3 olha, ToDoubleFunction<Canto> nota, Predicate<Canto> serve) {
+		Canto melhor = null;
+		double menor = Double.POSITIVE_INFINITY;
+		for (int dx = -longe; dx <= longe; dx++)
+			for (int dz = -longe; dz <= longe; dz++) {
+				if (dx * dx + dz * dz > longe * longe || dx * dx + dz * dz < perto * perto || !mundo.isLoaded(meio.offset(dx, 0, dz)))
+					continue;
+				final BlockPos p = Estrada.chao(mundo, meio.getX() + dx, meio.getZ() + dz);
+				if (Math.abs(p.getY() - meio.getY()) > DESNIVEL)
+					continue;
+				final Canto c = new Canto(p, Direction.getApproximateNearest(olha.x - p.getX() - 0.5, 0, olha.z - p.getZ() - 0.5));
+				final double custo = nota.applyAsDouble(c);
+				if (custo >= menor)
+					continue;
+				final int mato = c.mato(mundo);
+				if (mato < 0 || custo + mato >= menor || !serve.test(c))
+					continue;
+				menor = custo + mato;
+				melhor = c;
+			}
+		return melhor;
+	}
+}
