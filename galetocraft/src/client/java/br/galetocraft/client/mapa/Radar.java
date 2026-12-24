@@ -14,6 +14,7 @@ import br.galetocraft.dados.Regras;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.entidade.Papel;
 import br.galetocraft.mapa.DadosMapa;
+import br.galetocraft.rival.Rivais;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
@@ -100,13 +101,18 @@ public final class Radar {
 		porId.values().forEach(v -> v.aqui = false);
 		if (todos || seguido >= 0 || !acesos.isEmpty())
 			for (Entity e : mundo.entitiesForRendering()) {
-				if (!(e instanceof GaloEntity g) || !mostra(g) || !todos && g.getId() != seguido && !acesos.containsKey(g.getId()))
+				if (!(e instanceof GaloEntity g) || !mostra(g, eu) || !todos && g.getId() != seguido && !acesos.containsKey(g.getId()))
 					continue;
 				final double longe = Math.sqrt(Mth.square(g.getX() - eu.getX()) + Mth.square(g.getZ() - eu.getZ()));
 				final Especie especie = g.dadosEspecie();
 				if (longe > alcance || especie == null)
 					continue;
-				final Visto v = porId.computeIfAbsent(g.getId(), id -> new Visto(g, especie));
+				final Visto antes = porId.get(g.getId()), v = antes != null && antes.quem == g ? antes : new Visto(g, especie);
+				if (v != antes) {
+					// quem renasce ali perto recebe de novo os mesmos galetos, com os mesmos números: o desenho passa para o que vale agora
+					v.forca = antes == null ? 0 : antes.forca;
+					porId.put(g.getId(), v);
+				}
 				v.aqui = true;
 				v.longe = longe;
 				v.destaque = acesos.containsKey(g.getId());
@@ -118,9 +124,10 @@ public final class Radar {
 		vistos.sort(Comparator.comparingInt(Visto::peso).thenComparingDouble(Visto::longe));
 	}
 
-	/** Os do mato, à solta: a mesma regra do nível na mira (client/NivelNaMira). Cópia de galeto de alguém não aparece. */
-	private static boolean mostra(GaloEntity g) {
-		return g.isAlive() && g.selvagem() && g.papel() != Papel.DESPEDIDA && !g.emRinha() && !g.isDesmaiado() && !g.isLevantando() && g.nivelVisto() > 0;
+	/** Os do mato, à solta: a mesma regra do nível na mira (client/NivelNaMira). Cópia de galeto de alguém e rival dos outros não aparecem. */
+	private static boolean mostra(GaloEntity g, LocalPlayer eu) {
+		return g.isAlive() && g.selvagem() && g.papel() != Papel.DESPEDIDA && !g.emRinha() && !g.isDesmaiado() && !g.isLevantando() && g.nivelVisto() > 0
+				&& (!g.papel().rival() || Rivais.ehRival(g, eu));
 	}
 
 	private static @Nullable Marca marca(GaloEntity g, Especie especie) {

@@ -216,7 +216,7 @@ O pedido: "um mapa no jogo também, que mostre nele os galetos que tem pelo mund
 
 As três teclas podem ser trocadas em Opções › Controles.
 
-**Os galetos por perto** aparecem no mapinha e no mapa grande, no lugar em que estão, até 128 blocos: os do mato, os do seu reduto, o seu rival e o da estreia. Os seus, os da vila, os de outro jogador e os que estão numa Rinha não aparecem.
+**Os galetos por perto** aparecem no mapinha e no mapa grande, no lugar em que estão, até 128 blocos: os do mato, os do seu reduto, o seu rival e o da estreia. Os seus, os da vila, os de outro jogador, o rival de outro jogador e os que estão numa Rinha não aparecem.
 
 | No mapa | O que quer dizer |
 |---|---|
@@ -230,7 +230,7 @@ As três teclas podem ser trocadas em Opções › Controles.
 | ▲ ou ▼ | Está 8 blocos ou mais acima ou abaixo de você |
 | ×3 | São três quase no mesmo ponto |
 
-**O mapinha** fica no alto, à esquerda, dentro de uma peneira. O galo do telhado marca o norte. Ele some com F1, com F3, com qualquer tela aberta e na Rinha. A pena dourada não aparece no mapa: quem quer uma tem de olhar o rastro.
+**O mapinha** fica no alto, à esquerda, dentro de uma peneira. Quem escolhe um canto da direita continua vendo o placar e as legendas do Minecraft: enquanto eles ocupam aquele canto, o mapinha passa para o outro da direita e, se nem ali couber, para a esquerda. E quem deixa uma linha do F3 sempre na tela (quadros por segundo, coordenadas) vê o mapinha começar embaixo dela. O galo do telhado marca o norte. Ele some com F1, com F3, com qualquer tela aberta e na Rinha. A pena dourada não aparece no mapa: quem quer uma tem de olhar o rastro.
 
 **Lugares.** O servidor conta a cada jogador só o que ele já sabe.
 
@@ -243,7 +243,9 @@ As três teclas podem ser trocadas em Opções › Controles.
 | Ninho | O seu reduto | Sempre |
 | Poleiro | O seu poleiro | Sempre |
 | Trouxa vermelha | Onde você caiu | Até você voltar lá |
-| Casinhas, barraca e caixote | Vila, comerciante e mascate | Vêm com as vilas |
+| Casinhas | Vila | Quando você a acha ou ouve falar dela. A de que só ouviu falar fica no mapa até você chegar lá |
+| Barraca | Comerciante | Vem com a vila, depois que você a acha |
+| Caixote | Mascate, regatão ou feira no sino | Depois que você os vê, a até 40 blocos (a feira, quando o sino toca), até irem embora |
 
 O que está longe espera na beira do mapa, mostrando o lado: o que você está seguindo, os Mestres, a vila mais perto e as suas marcas mais perto, até seis ao todo. Numa cidade cheia, as bancas que ficariam uma em cima da outra só aparecem com o mapa mais perto.
 
@@ -253,7 +255,7 @@ O que está longe espera na beira do mapa, mostrando o lado: o que você está s
 - **Seguir:** o lugar ou o galeto ganha um anel e fica na beira do mapinha, com quantos blocos faltam, até você chegar.
 - **Marcar este lugar:** em qualquer ponto do chão.
 
-A coluna da direita liga e desliga cada tipo de desenho, e a faixa **Por perto**, embaixo, mostra cada espécie que está em volta, da mais perto para a mais longe; se não cabem todas, ficam as raras, e um número diz quantas faltaram. Clicar numa leva o mapa até ela. Dá para usar tudo só com o teclado: Tab, setas e Enter.
+A coluna da direita liga e desliga cada tipo de desenho, e a faixa **Por perto**, embaixo, mostra cada espécie que está em volta, da mais perto para a mais longe; se não cabem todas, ficam as raras, e um número diz quantas faltaram. Clicar numa leva o mapa até ela. Dá para usar tudo só com o teclado: as setas ou W A S D andam pelo mapa com uma mira no meio, o Enter abre o que está na mira, e o Tab passa pelos botões.
 
 **Marcas:** até 50 por jogador, cada uma com nome e um de oito desenhos. A tecla B marca na hora, com o nome do bioma. Só você vê as suas.
 
@@ -437,6 +439,7 @@ No lugar das vilas de aldeão, o mundo novo tem três tamanhos de lugar com gent
 - **Na neve:** o povo varre. A rua, a praça e a roda ficam limpas até na nevasca; o quintal, a cerca viva e as árvores ficam brancos.
 - **O largo:** toda praça tem no meio nove blocos livres, com um ladrilho de galo no centro, para uma Rinha. Quem está passeando vem ver.
 - **A gente:** cada banca tem um dono, e cada casa tem moradores. É sempre a mesma pessoa no mesmo lugar, com o mesmo nome. De dia elas passeiam, trabalham na roça, compram nas bancas e dão bom-dia. No fim da tarde sentam nos bancos. Com chuva ou de noite, entram em casa. As janelas acendem às 18h e apagam uma a uma.
+- **Os vizinhos:** são dezoito pessoas diferentes: o pescador, a lavadeira, o vaqueiro, o vovô da bengala, a professora, o carteiro, a menina dos ovos, o sanfoneiro, a rendeira... Num sítio ou numa vila ninguém é igual a ninguém. Cada um tem as suas prosas: a primeira conversa do dia é da vida dele, e as outras são do que todo mundo comenta.
 - **O largo nunca fica vazio de dia:** sempre há alguém nele, dois a dois, de prosa. Quem passa a menos de seis blocos às vezes ouve o que é (doze conversas, no balão).
 - **As bancas:** abrem e fecham na hora do ofício. Comida abre de madrugada e fecha às 20h; a maioria atende das 7h às 17h; o botequim começa às 18h. Fechada, a banca diz a que horas abre.
 - **O nome:** cada vila tem o seu, escrito na placa da entrada. Na primeira visita uma tábua desce no alto da tela, o achado fica nos Recados, e a vila passa a existir no mapa de quem a achou, com as bancas dela.
@@ -449,11 +452,42 @@ Onde mora cada coisa:
 - **Desenho das casas, praças e ruas:** `ferramentas/vilas/` (um arquivo por estilo em `estilos/`). `ferramentas/gerar_vilas.py` escreve tudo em `data/galetocraft/` e, no fim, confere cada arquivo com `ferramentas/conferir_vilas.py`: um arquivo de mundo errado impediria qualquer mundo de abrir. Para olhar sem abrir o jogo, `ferramentas/ver_vila.py`.
 - **Quanto se acha:** no alto de `ferramentas/vilas/obra.py` (`ESPALHA`).
 - **Horas, distâncias, quanta gente e quantos ficam no largo:** `vilas.json`. A hora das bancas com loja vem de `comercio.json`.
-- **Nomes e falas:** `idiomas/vilas.json`; nomes de gente em `gente.json`.
+- **Nomes e falas:** `idiomas/vilas.json`; nomes de gente em `gente.json`; as prosas de cada vizinho em `idiomas/comercio.json` (`comercio.fala.gente.morador.` e o número do corpo).
+- **Os corpos:** `ferramentas/gente_do_povo.py` desenha quem vende e seis vizinhos, e `ferramentas/gente_dos_vizinhos.py` os outros doze (`python3 gente_do_povo.py morador --ver PASTA` só mostra; sem `--ver`, grava). Vizinho novo entra no fim da lista, com o tratamento em `gente.json`, três prosas e o número em `Oficio`.
 - **Código:** `vila/`. `Povo` diz quem está na rua, `Rotina` (com `Vendedor` e `Morador`) o que cada um faz, `Vilas` em qual vila se está e quais o jogador já achou, `BuscaDeVilas` acha a mais perto sem criar terreno. Na hora de o mundo nascer, `Nivel` e `Calcamento` escrevem a rua no morro (a mesma conta de `ferramentas/vilas/estrada.py`, que desenha e confere), `Clareira` não deixa o mato do Minecraft nascer dentro da vila e `Varrida` cuida da neve.
-- **Cenas:** Vila (`GALETO_VILA=sitio,vila,cidade,custo,muitas` escolhe quais; `custo` compara o trabalho de gerar com o da vila do Minecraft, vinte vezes cada, e `muitas` põe vinte jogadores em vinte vilas), VilaNoMundo com `GALETO_MUNDO=inteiro`, o único mundo de teste que nasce com construções (`GALETO_VILA=ladeira,agua,mata,cidade` escolhe quais) e, com `GALETO_REABRE=1`, o mundo fechado e aberto de novo com a mesma gente. `GALETO_ESTILO=praia` faz tudo com as vilas daquele estilo.
+- **Cenas:** Vila (`GALETO_VILA=sitio,vila,cidade,custo,muitas` escolhe quais; `custo` compara o trabalho de gerar com o da vila do Minecraft, vinte vezes cada, e `muitas` põe vinte jogadores em vinte vilas), VilaNoMundo com `GALETO_MUNDO=inteiro`, o único mundo de teste que nasce com construções (`GALETO_VILA=ladeira,agua,mata,cidade` escolhe quais; `caminhos` visita muitas vilas e conta a quantas portas e bancas se chega a pé) e, com `GALETO_REABRE=1`, o mundo fechado e aberto de novo com a mesma gente. `GALETO_ESTILO=praia` faz tudo com as vilas daquele estilo.
 
 A carne de boi e a de carneiro só vinham do baú do açougueiro das vilas antigas: em terra nova elas não têm mais de onde vir. A bodega e as bancas vendem comida no lugar delas.
+
+## Gente de passagem (24/12, versão 0.4.0)
+
+Quem mora longe de vila também recebe visita.
+
+| Quem | Como chega | O que faz |
+|---|---|---|
+| **Mascate** | por terra, montado num Cabacocó com manta, balaios, panelas e a mala | apeia perto do jogador, abre a mala e a toalha no chão e vende até o fim da tarde, com o galeto esperando logo atrás. Sem um canto plano em que caibam os dois, vende de cima da sela |
+| **Regatão** | por rio, lago ou mar, remando uma canoa de tolda com carranca de galeto | encosta de lado na água mais perto e vende dali mesmo |
+| **Feira no sino** | três ou quatro feirantes a pé, com a barraca enrolada nas costas | armam em volta do sino, cada um com o toldo do ofício dele, e ao entardecer desmontam, um depois do outro |
+
+- **Quando:** um dia em cada três vem o mascate ou o regatão, um dos dois, entre 6h30 e 14h30. Quem tem a vez é sorteado; se o lugar não deixa (não há água, não há caminho), vem o outro. Cada sino tem o dia dele, também um em cada três.
+- **Chegam de verdade:** saem de um lugar que ninguém está vendo, a 32 a 48 blocos, vêm devagar e gritam o pregão de longe ("Olha a panela!"). Quem está de viagem os encontra pela frente. Às 17h arrumam tudo, acenam e pegam a estrada, e só somem quando ninguém está olhando.
+- **O galista também:** antes ele só vinha até quem estava parado por ali. Agora encontra pela frente quem está de viagem, como o mascate.
+- **Um de cada vez:** eles não chegam junto com um galista, com um Mestre nem com a roda da Noite dos sete. Dois jogadores perto um do outro recebem o mesmo.
+- **Comprar:** clicar na pessoa, no galeto carregado, na canoa, na toalha ou no balcão abre a mesma loja. O mascate e o regatão só trocam; os da feira vendem por Grãos, como nas bancas das vilas.
+- **Quem conta:** parado para conversar, o mascate ou o regatão diz que um sino no terreiro chama feira. A ferraria das vilas vende um por 100 Grãos, nos dias em que ele está na prateleira.
+- **O sino:** vale qualquer um, o das vilas vazias do Minecraft em mundo antigo ou um que você pôs no seu terreiro. O primeiro feirante que chega toca, e a linha de aviso diz "Tem feira no sino!". Precisa de lugar plano para pelo menos duas barracas, a 4 a 10 blocos do sino e onde se chegue a pé dele: ninguém arma no telhado nem do outro lado do muro. Num quintal murado, eles aparecem quando você não está olhando; com o sino no alto de uma torre, a feira arma no pé dela e o sino toca pela corda. Tirou o sino, a feira vai embora. As nossas vilas têm bancas, então nelas o sino não chama ninguém.
+- **Não mexem em nada:** toalha, barracas e canoa são desenho. Nenhum bloco muda, e o balcão some com a pessoa.
+- **No mapa:** aparecem depois que você os vê, até irem embora.
+- **Quem sai e volta** no mesmo dia os encontra no mesmo lugar. Fechar o mundo com o mascate por perto pode fazer com que ele já tenha ido quando você voltar.
+
+Onde mora cada coisa:
+
+- **Números** (dias, horas, distâncias, passos, tamanho da feira): `passagem.json`. **Falas e pregões:** `idiomas/passagem.json`.
+- **Código:** `vila/passagem/`. `Passagem` diz quem vem e quando, `Viagem` é o dia de cada um (com `Mascate`, `Regatao` e `Feirante`), `Feira` escolhe quem vem e os cantos, `Canto` acha chão plano, `Aguas` acha o caminho da canoa.
+- **Quem chega a pé e vai embora** (galista, mascate, feirantes) usa `vila/Estrada`: de onde sair sem ser visto, o encontro com quem viaja e como sumir. O que o galista, os Mestres e o povo têm em comum (não levam dano, não são empurrados, não vão embora num barco) fica em `vila/GenteEntity`.
+- **Desenho:** `client/vila/passagem/`. A carga, a toalha, a canoa e as barracas saem de `ferramentas/gente_de_passagem.py`; o balcão é o das bancas das vilas.
+- **Comandos de operador:** `/galetos passagem mascate`, `regatao` ou `feira`.
+- **Cenas:** Passagem (`GALETO_PASSAGEM=mascate,regatao,feira...` escolhe as partes) e, com `GALETO_MUNDO=normal`, PassagemNoMundo.
 
 ## O que falta
 
@@ -461,7 +495,7 @@ A carne de boi e a de carneiro só vinham do baú do açougueiro das vilas antig
 - **Galetário:** faltam as abas Galeria e Linhagem.
 - **Galeto capturado:** já desce do braço, vira montaria e mora no poleiro (23/12), mas ainda não segue o jogador a pé em viagem.
 - **Servidores:** modo Simples/Completo e configuração de servidor.
-- **Mestres:** faltam as estruturas (Altar de Cinzas etc.) e a arte aprovada: cada um já tem aparência própria, mas provisória. A frequência se muda em `acampamento.json`.
+- **Mestres:** faltam as estruturas (Altar de Cinzas etc.) deles. O visual foi refeito um por um na 0.4.0, a pedido do dono, e espera a aprovação dele. A frequência se muda em `acampamento.json`.
 - **Fase 6:** reprodução e ninhos, Herança de Bico e Rinha entre jogadores.
 - **Espécies:** as 24 estão no jogo; ver acima o que ainda é provisório nas #019 a #024.
 - **Aprovadas que esperam os ninhos:** Puxou a quem? (o filhote herda um atributo que você escolhe) e Padrinho de pintinho (ele nasce sabendo um golpe do padrinho). Os cartões estão em `estudos/feedback_jogadores/ESTUDO.md`.

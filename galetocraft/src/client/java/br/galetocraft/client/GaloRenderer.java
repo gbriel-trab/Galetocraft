@@ -23,6 +23,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 import software.bernie.geckolib.animatable.GeoAnimatable;
 import software.bernie.geckolib.cache.model.BakedGeoModel;
@@ -92,6 +93,8 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 	public GaloRenderer(EntityRendererProvider.Context contexto, String especie, float alturaCaixa, float sombra) {
 		super(contexto, new Modelo<>(especie));
 		withRenderLayer(BrilhoParcialGeoLayer::new);
+		if (especie.equals(br.galetocraft.vila.passagem.Passagem.galetoDoMascate()))
+			withRenderLayer(desenho -> new br.galetocraft.client.vila.passagem.CargaDoMascate<>(desenho, contexto));
 		this.alturaCaixa = alturaCaixa;
 		this.shadowRadius = sombra;
 		this.rosto = new Rosto(0.74f * alturaCaixa, 0, 0.4f * alturaCaixa);
@@ -216,7 +219,7 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 		estado.addGeckolibData(RIVAL, animavel instanceof GaloEntity galo && galo.papel().rival());
 		estado.addGeckolibData(NA_MIRA, animavel == NivelNaMira.alvo());
 		estado.addGeckolibData(CRISTA_BAIXA, animavel instanceof GaloEntity galo ? galo.cristaBaixa(partialTick) : 0f);
-		estado.addGeckolibData(MONTARIA, animavel instanceof GaloEntity galo && galo.papel() == br.galetocraft.entidade.Papel.MONTARIA ? galo : null);
+		estado.addGeckolibData(MONTARIA, animavel instanceof GaloEntity galo && galo.montaria() ? galo : null);
 		final FeixeDaPena.Preso preso = animavel instanceof GaloEntity galo ? FeixeDaPena.preso(galo, partialTick) : null;
 		estado.addGeckolibData(PRESO, preso);
 		if (preso != null) {
@@ -263,21 +266,26 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 			super.submitNameTag(estado, pose, fila, camera);
 			return;
 		}
+		letreiro(pose, fila, camera, estado.nameTagAttachment.add(0, 0.1, 0), estado.nameTag, 0xFFFFFF, rival);
+	}
+
+	/** Letras no mundo do mesmo tamanho das da tela, a qualquer distância, com contorno escuro e acesas também à noite. */
+	public static void letreiro(PoseStack pose, SubmitNodeCollector fila, CameraRenderState camera, Vec3 onde, Component texto, int cor, boolean atrasDeBlocos) {
 		// um pontinho da letra = os pontinhos da tela que a interface usa: nem borra de longe nem vira cartaz de perto
-		final Vector3f onde = pose.last().pose().transformPosition((float) estado.nameTagAttachment.x, (float) estado.nameTagAttachment.y, (float) estado.nameTagAttachment.z, new Vector3f());
-		final float longe = Math.max(0.5f, -camera.orientation.transformInverse(onde).z), letra = longe * pontinho();
-		final FormattedCharSequence nome = estado.nameTag.getVisualOrderText();
-		final float x = -getFont().width(nome) / 2f;
+		final Vector3f daCamera = pose.last().pose().transformPosition((float) onde.x, (float) onde.y, (float) onde.z, new Vector3f());
+		final float longe = Math.max(0.5f, -camera.orientation.transformInverse(daCamera).z), letra = longe * pontinho();
+		final FormattedCharSequence linha = texto.getVisualOrderText();
+		final float x = -Minecraft.getInstance().font.width(linha) / 2f;
 		pose.pushPose();
-		pose.translate(estado.nameTagAttachment.x, estado.nameTagAttachment.y + 0.1 + 12 * letra, estado.nameTagAttachment.z);
+		pose.translate(onde.x, onde.y + 12 * letra, onde.z);
 		pose.mulPose(camera.orientation);
 		pose.scale(letra, -letra, letra);
-		if (rival)
-			fila.submitText(pose, x, 0, nome, false, Font.DisplayMode.SEE_THROUGH, LightTexture.FULL_BRIGHT, 0x60FFFFFF, 0, 0);
-		fila.submitText(pose, x, 0, nome, false, Font.DisplayMode.NORMAL, LightTexture.FULL_BRIGHT, 0xFFFFFFFF, 0, 0xFF24140A);
+		if (atrasDeBlocos)
+			fila.submitText(pose, x, 0, linha, false, Font.DisplayMode.SEE_THROUGH, LightTexture.FULL_BRIGHT, 0x60000000 | cor, 0, 0);
+		fila.submitText(pose, x, 0, linha, false, Font.DisplayMode.NORMAL, LightTexture.FULL_BRIGHT, 0xFF000000 | cor, 0, 0xFF24140A);
 		// de novo, um fio à frente: só com o do Minecraft o contorno às vezes engole pedaços das letras
 		pose.translate(0, 0, 0.3f);
-		fila.submitText(pose, x, 0, nome, false, Font.DisplayMode.NORMAL, LightTexture.FULL_BRIGHT, 0xFFFFFFFF, 0, 0);
+		fila.submitText(pose, x, 0, linha, false, Font.DisplayMode.NORMAL, LightTexture.FULL_BRIGHT, 0xFF000000 | cor, 0, 0);
 		pose.popPose();
 	}
 

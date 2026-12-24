@@ -1,5 +1,6 @@
 package br.galetocraft.comercio;
 
+import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
@@ -8,6 +9,7 @@ import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.comercio.Caderno.Ouvida;
 import br.galetocraft.galista.Pistas;
 import br.galetocraft.jogador.Recados;
+import br.galetocraft.mapa.DadosMapa;
 import br.galetocraft.mapa.Lugares;
 import br.galetocraft.mapa.Lugares.Lugar;
 import br.galetocraft.mestre.Mestres;
@@ -42,8 +44,6 @@ public final class Noticias {
 
 	public static Guia guia = Vilas::maisPerto;
 
-	/** Quão perto o jogador tem de chegar para a vila sair da lista do que ouviu: dali em diante ele a conhece. */
-	private static final int CHEGOU = 48;
 	/** A que distância ele olha em volta, em oito rumos, atrás de outra vila. */
 	private static final int[] LONGE = { 400, 900, 1600 };
 
@@ -111,10 +111,15 @@ public final class Noticias {
 		return Textos.t(chave, quem, Rumo.nome(p.position(), la), Rumo.longe(p.position(), la));
 	}
 
-	/** Para o mapa: as vilas de que ele só ouviu falar. A altura não conta: a praça pode ficar no alto do morro. */
+	/**
+	 * Para o mapa: as vilas de que ele só ouviu falar. Uma sai da lista quando ele a acha de verdade, e aí o mapa a mostra por conta das
+	 * {@link Vilas}, ou quando chega ao lugar da praça. A altura não conta: ela pode ficar no alto do morro.
+	 */
 	static void lugares(ServerPlayer p, Consumer<Lugar> saida) {
 		final Caderno c = Caderno.de(p, Dia.hoje(p.level()));
-		c.vilas.removeIf(o -> o.onde().dimension() == p.level().dimension() && o.onde().pos().atY(p.getBlockY()).closerThan(p.blockPosition(), CHEGOU));
+		final List<Vila> achou = c.vilas.isEmpty() ? List.of() : Vilas.conhecidas(p, p.level());
+		c.vilas.removeIf(o -> o.onde().dimension() == p.level().dimension() && (o.onde().pos().atY(p.getBlockY()).closerThan(p.blockPosition(), DadosMapa.get().chegou())
+				|| achou.stream().anyMatch(v -> v.praca().atY(0).equals(o.onde().pos().atY(0)))));
 		c.vilas.forEach(o -> saida.accept(new Lugar("vila", o.onde().dimension(), o.onde().pos(), o.nome())));
 	}
 }

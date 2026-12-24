@@ -54,6 +54,8 @@ public class TelaMapa extends TelaBase {
 	private static final int BEIRA = 20, ROSA = 33, REGUA = 70;
 	/** Quantas folhas de 256 blocos cabem na tela, no máximo: mais longe que isto pesaria na memória. */
 	private static final int FOLHAS = 200;
+	/** De quão longe o mouse pega um desenho, e a mira do teclado também, em pontos: com passos deste tamanho, tudo fica a até 17 pontos dela. */
+	private static final int MOUSE = MEDALHAO / 2 + 1, MIRA = 18, PASSO = 24;
 	/** Na primeira vez, a altura do mapa mostra uns tantos blocos: o círculo dos galetos cabe inteiro. */
 	private static final int COMECO = 290;
 
@@ -76,6 +78,10 @@ public class TelaMapa extends TelaBase {
 	/** O dedo desceu no papel; e quanto já andou, em pontos, desde então (pouco = foi um clique). */
 	private boolean segurando;
 	private double andou;
+	/** A pessoa anda pelo mapa com o teclado: o meio do papel tem uma mira, e o Enter abre o que está nela. */
+	private boolean mira;
+	/** O cartão acabou de abrir pelo teclado: ele continua nos botões do cartão. */
+	private boolean noTeclado;
 	private List<Alvo> alvos = List.of();
 	/** O cartão aberto, {x, y, w, h}: o mouse em cima dele não mexe no mapa. */
 	private int @Nullable [] cartao;
@@ -194,8 +200,14 @@ public class TelaMapa extends TelaBase {
 		cartao = null;
 		if (escolha != null)
 			cartao = desenharCartao(g, eu, escolha, vista().ponto(escolha.onde()), mx, my, true);
+		if (noTeclado && escolha != null)
+			botoes(escolha).stream().findFirst().ifPresent(b -> toque.escolher("cartao." + b.nome()));
+		noTeclado = false;
 		toque.contorno(g);
-		final Alvo sobre = noPapel(mx, my) && !noCartao(mx, my) && !segurando ? embaixo(mx, my) : null;
+		final boolean mirando = mira && escolha == null && toque.escolhida().isEmpty();
+		if (mirando)
+			mira(g);
+		final Alvo sobre = mirando ? embaixo(cx(), cy(), MIRA) : !mira && noPapel(mx, my) && !noCartao(mx, my) && !segurando ? embaixo(mx, my, MOUSE) : null;
 		if (sobre != null && !mesma(sobre))
 			desenharCartao(g, eu, escolha(sobre), sobre.onde(), mx, my, false);
 	}
@@ -234,6 +246,17 @@ public class TelaMapa extends TelaBase {
 		g.pose().popMatrix();
 		g.disableScissor();
 		sprite(g, "quadro", X0 - 2, Y0 - 2, x1() - X0 + 4, y1() - Y0 + 4);
+	}
+
+	/** Uma cruz vazada no meio do papel: é ali que o Enter age. */
+	private void mira(GuiGraphics g) {
+		final int x = cx(), y = cy();
+		for (int d : new int[] { -8, 5 }) {
+			g.fill(x + d - 1, y - 1, x + d + 5, y + 2, 0xFF24140A);
+			g.fill(x + d, y, x + d + 4, y + 1, 0xFFFFF0D8);
+			g.fill(x - 1, y + d - 1, x + 2, y + d + 5, 0xFF24140A);
+			g.fill(x, y + d, x + 1, y + d + 4, 0xFFFFF0D8);
+		}
 	}
 
 	/** Daqui até o popMatrix, o zero é o meio do papel e 1 é um pixel da tela. */
@@ -461,7 +484,8 @@ public class TelaMapa extends TelaBase {
 		final int texto = Math.max(l.size() * 10, e.galeto() != null ? FIGURA + 4 : 14), h = texto + 10 + lista.size() * 18;
 		final int tx = cx() + p.x() / escala(), ty = cy() + p.y() / escala();
 		final int lado = tx + 14 + w <= x1() - 2 ? tx + 14 : tx - 14 - w;
-		final int x = Math.clamp(lado, X0 + 2, x1() - 2 - w), y = Math.clamp(ty - texto / 2 - 5, Y0 + 2, y1() - 2 - h);
+		// Mth, e não Math: numa janela menor do que o cartão, o de Java derruba o jogo
+		final int x = Mth.clamp(lado, X0 + 2, x1() - 2 - w), y = Mth.clamp(ty - texto / 2 - 5, Y0 + 2, y1() - 2 - h);
 		g.nextStratum();
 		Terreiro.tabua(g, x, y, w, h, false);
 		if (e.galeto() != null)
@@ -527,11 +551,11 @@ public class TelaMapa extends TelaBase {
 		return new Escolha(a.grupo() == null ? null : a.grupo().quem(), a.marco(), null);
 	}
 
-	/** A coisa mais perto do mouse, entre as que ele alcança. */
-	private @Nullable Alvo embaixo(double mx, double my) {
+	/** A coisa mais perto do mouse, ou da mira, entre as que ele alcança. */
+	private @Nullable Alvo embaixo(double mx, double my, int alcance) {
 		final double px = (mx - cx()) * escala(), py = (my - cy()) * escala();
 		Alvo melhor = null;
-		double perto = (MEDALHAO / 2.0 + 1) * escala();
+		double perto = alcance * escala();
 		for (Alvo a : alvos) {
 			final double d = Math.hypot(a.onde().x() - px, a.onde().y() - py);
 			if (d <= perto) {
@@ -548,6 +572,7 @@ public class TelaMapa extends TelaBase {
 	public boolean mouseClicked(MouseButtonEvent evento, boolean duplo) {
 		if (super.mouseClicked(evento, duplo))
 			return true;
+		mira = false;
 		segurando = noPapel(evento.x(), evento.y()) && !noCartao(evento.x(), evento.y());
 		andou = 0;
 		return segurando;
@@ -566,13 +591,13 @@ public class TelaMapa extends TelaBase {
 	@Override
 	public boolean mouseReleased(MouseButtonEvent evento) {
 		if (segurando && andou <= 3)
-			clicar(evento.x(), evento.y());
+			clicar(evento.x(), evento.y(), MOUSE);
 		segurando = false;
 		return super.mouseReleased(evento);
 	}
 
-	private void clicar(double x, double y) {
-		final Alvo a = embaixo(x, y);
+	private void clicar(double x, double y, int alcance) {
+		final Alvo a = embaixo(x, y, alcance);
 		if (a != null) {
 			escolha = escolha(a);
 			final double[] la = naTela(escolha.onde().x, escolha.onde().z);
@@ -583,9 +608,15 @@ public class TelaMapa extends TelaBase {
 		else {
 			final Vista v = vista();
 			final int bx = Mth.floor(v.blocoX((x - cx()) * escala())), bz = Mth.floor(v.blocoZ((y - cy()) * escala()));
-			final boolean carregado = minecraft.level.hasChunk(bx >> 4, bz >> 4) && !minecraft.level.dimensionType().hasCeiling();
+			final boolean carregado = Mapa.carregado(minecraft.level, bx, bz) && !minecraft.level.dimensionType().hasCeiling();
 			escolha = new Escolha(null, null, new BlockPos(bx, carregado ? minecraft.level.getHeight(Heightmap.Types.WORLD_SURFACE, bx, bz) : minecraft.player.getBlockY(), bz));
 		}
+	}
+
+	@Override
+	public void mouseMoved(double mx, double my) {
+		super.mouseMoved(mx, my);
+		mira = false;
 	}
 
 	@Override
@@ -599,19 +630,30 @@ public class TelaMapa extends TelaBase {
 	public boolean keyPressed(KeyEvent e) {
 		if (e.isEscape() && escolha != null) {
 			escolha = null;
+			if (mira)
+				toque.mouse(); // de volta ao papel
 			return true;
 		}
-		if (toque.escolhida().isEmpty()) {
-			final int dx = e.isLeft() || e.key() == GLFW.GLFW_KEY_A ? 1 : e.isRight() || e.key() == GLFW.GLFW_KEY_D ? -1 : 0;
-			final int dy = e.isUp() || e.key() == GLFW.GLFW_KEY_W ? 1 : e.isDown() || e.key() == GLFW.GLFW_KEY_S ? -1 : 0;
-			if (dx != 0 || dy != 0) {
-				arrastar(dx * 24, dy * 24);
-				return true;
+		final boolean noPapel = toque.escolhida().isEmpty();
+		final int dx = noPapel && e.isLeft() || e.key() == GLFW.GLFW_KEY_A ? 1 : noPapel && e.isRight() || e.key() == GLFW.GLFW_KEY_D ? -1 : 0;
+		final int dy = noPapel && e.isUp() || e.key() == GLFW.GLFW_KEY_W ? 1 : noPapel && e.isDown() || e.key() == GLFW.GLFW_KEY_S ? -1 : 0;
+		if (dx != 0 || dy != 0) {
+			toque.mouse(); // as letras tiram dos botões quem passou por eles com o Tab
+			mira = true;
+			arrastar(dx * PASSO, dy * PASSO);
+			return true;
+		}
+		if (noPapel && e.key() == GLFW.GLFW_KEY_SPACE) {
+			centrar();
+			return true;
+		}
+		if (noPapel && e.isSelection()) {
+			if (toque.enter()) {
+				mira = noTeclado = true;
+				if (escolha == null)
+					clicar(cx(), cy(), MIRA);
 			}
-			if (e.key() == GLFW.GLFW_KEY_SPACE) {
-				centrar();
-				return true;
-			}
+			return true;
 		}
 		if (e.key() == GLFW.GLFW_KEY_EQUAL || e.key() == GLFW.GLFW_KEY_KP_ADD) {
 			aproximar(1, cx(), cy());

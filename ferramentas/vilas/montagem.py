@@ -258,9 +258,14 @@ def _sobe(b, depois):
     return n.endswith("_stairs") or n.endswith("_slab") and b[1].get("type", "bottom") == "bottom" or n in _CHAO and depois is not None and depois[0].split(":")[1] in _CHAO
 
 
+def _balcao(mundo, x, y, z):
+    """A banca e o que está encostado nela na mesma altura: em cima disso ninguém pisa (PassoDeGente.balcao)."""
+    return any(mundo.get(p, ("",))[0] == "galetocraft:banca" for p in ((x, y, z), (x + 1, y, z), (x - 1, y, z), (x, y, z + 1), (x, y, z - 1)))
+
+
 def alcance(mundo, de):
-    """Onde alguém a pé chega saindo daqui: {(x, y, z)} dos pés. Sobe um bloco se ele é chão, desce até três, precisa de dois de altura, não abre porta."""
-    cabe = lambda x, y, z: _livre(mundo.get((x, y, z))) and _livre(mundo.get((x, y + 1, z))) and _pisa(mundo.get((x, y - 1, z)))
+    """Onde alguém a pé chega saindo daqui: {(x, y, z)} dos pés. Sobe um bloco se ele é chão, desce até três, precisa de dois de altura, não abre porta nem sobe em balcão."""
+    cabe = lambda x, y, z: _livre(mundo.get((x, y, z))) and _livre(mundo.get((x, y + 1, z))) and _pisa(mundo.get((x, y - 1, z))) and not _balcao(mundo, x, y - 1, z)
     visto, fila = {de}, [de]
     while fila:
         x, y, z = fila.pop()

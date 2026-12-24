@@ -2424,8 +2424,13 @@ final class Rinha {
 		passo(t("rinha.captura.pegou", adv.nome()), () -> {
 			final boolean especieNova = br.galetocraft.captura.Descobertas.de(jogador).conhecimento(adv.id())
 					!= br.galetocraft.captura.Descobertas.Conhecimento.CAPTURADA;
-			Tentativas.mostrar(especieNova ? Momento.PEGOU_NOVA : Momento.PEGOU, jogador, entAdv, indice, 0);
 			final EquipeTreinador.Guardado novo = CapturaPena.guardarDaRinha(jogador, entAdv, lance);
+			if (novo == null) { // a pena especial saiu da mochila no meio do suspense: como no mato, o feixe se desfaz
+				Tentativas.mostrar(Momento.DESFEZ, jogador, entAdv, indice, 0);
+				encerrar(null, EventosRinha.Fim.INTERROMPIDA);
+				return;
+			}
+			Tentativas.mostrar(especieNova ? Momento.PEGOU_NOVA : Momento.PEGOU, jogador, entAdv, indice, 0);
 			entAdv.discard();
 			final StringBuilder resumo = new StringBuilder(t("rinha.captura.resumo", adv.nome()));
 			repartirXp(especieNova ? "xp.lutou_especie_nova" : "xp.lutou_captura", XpBando.captura(adv.especie, adv.individuo.nivel(), maiorQueLutou(), especieNova),

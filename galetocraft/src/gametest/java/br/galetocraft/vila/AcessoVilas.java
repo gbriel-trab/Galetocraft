@@ -1,5 +1,7 @@
 package br.galetocraft.vila;
 
+import java.lang.management.ManagementFactory;
+import java.lang.management.ThreadMXBean;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
@@ -178,11 +180,13 @@ public final class AcessoVilas {
 
 	/** Quantos milissegundos leva a conta da altura de todas as ruas desta vila. */
 	public static double custoDasRuas(ServerLevel m, StructureStart vila) {
-		final long antes = System.nanoTime();
+		// o tempo que esta linha trabalhou, e não o do relógio: com a máquina cheia, o relógio conta também a espera pela vez
+		final ThreadMXBean trabalho = ManagementFactory.getThreadMXBean();
+		final long antes = trabalho.getCurrentThreadCpuTime();
 		for (StructurePiece p : vila.getPieces())
 			if (p instanceof PoolElementStructurePiece q && Nivel.ehRua(q))
 				Nivel.daRua(q.getPosition(), q.getRotation(), q.getElement().getSize(m.getStructureManager(), Rotation.NONE).getZ(), m.getChunkSource().getGenerator(), m, m.getChunkSource().randomState());
-		return (System.nanoTime() - antes) / 1e6;
+		return (trabalho.getCurrentThreadCpuTime() - antes) / 1e6;
 	}
 
 	public static int noMaximo() {

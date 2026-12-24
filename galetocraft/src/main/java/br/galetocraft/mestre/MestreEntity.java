@@ -14,6 +14,7 @@ import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.entidade.SeguirViagemGoal;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.texto.Textos;
+import br.galetocraft.vila.GenteEntity;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -25,11 +26,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -58,7 +57,7 @@ import net.minecraft.world.phys.Vec3;
  * <p>
  * O acampamento é desenhado junto com ele ({@link #campo}): não há bloco nem outra entidade que possa ficar para trás.
  */
-public class MestreEntity extends PathfinderMob {
+public class MestreEntity extends GenteEntity {
 	private static final EntityDataAccessor<String> SLUG = SynchedEntityData.defineId(MestreEntity.class, EntityDataSerializers.STRING);
 	private static final EntityDataAccessor<Integer> CLASSE = SynchedEntityData.defineId(MestreEntity.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Optional<BlockPos>> FOGUEIRA = SynchedEntityData.defineId(MestreEntity.class,
@@ -93,7 +92,6 @@ public class MestreEntity extends PathfinderMob {
 
 	public MestreEntity(EntityType<? extends MestreEntity> tipo, Level mundo) {
 		super(tipo, mundo);
-		setPersistenceRequired();
 	}
 
 	public static AttributeSupplier.Builder criarAtributos() {
@@ -798,42 +796,6 @@ public class MestreEntity extends PathfinderMob {
 				Mestres.abrir(sp, this);
 		}
 		return InteractionResult.SUCCESS;
-	}
-
-	/** Ninguém machuca um Mestre; só o vazio e o comando /kill passam. */
-	@Override
-	public boolean hurtServer(ServerLevel mundo, DamageSource fonte, float qtd) {
-		return fonte.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && super.hurtServer(mundo, fonte, qtd);
-	}
-
-	@Override
-	public boolean isPushable() {
-		return false;
-	}
-
-	@Override
-	protected void doPush(Entity outro) {
-	}
-
-	@Override
-	public boolean canBeLeashed() {
-		return false;
-	}
-
-	/** Um barco que encosta não o leva embora do banco nem da cadeira. */
-	@Override
-	protected boolean canRide(Entity montaria) {
-		return false;
-	}
-
-	@Override
-	public boolean canUsePortal(boolean comPassageiros) {
-		return false;
-	}
-
-	@Override
-	public boolean removeWhenFarAway(double distancia) {
-		return false;
 	}
 
 	/** Com o acampamento, dá para ver de mais longe do que só a pessoa. */

@@ -47,6 +47,14 @@ dependencies {
 	testRuntimeOnly "org.junit.platform:junit-platform-launcher"
 }
 
+// Os testes de regras também veem as contas que só o cliente faz (as folhas do mapa no disco, os cantos da tela).
+sourceSets {
+	test {
+		compileClasspath += sourceSets.client.output + sourceSets.client.compileClasspath
+		runtimeClasspath += sourceSets.client.output + sourceSets.client.runtimeClasspath
+	}
+}
+
 test {
 	useJUnitPlatform()
 	testLogging { events "failed"; exceptionFormat "full" }

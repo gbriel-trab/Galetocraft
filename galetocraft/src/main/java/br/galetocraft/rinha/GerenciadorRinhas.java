@@ -29,6 +29,7 @@ import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -59,6 +60,8 @@ public final class GerenciadorRinhas {
 	private static final Map<UUID, Rinha> RINHAS = new HashMap<>();
 	/** A cena do fim da última Rinha de cada jogador, enquanto ela toca. */
 	private static final Map<UUID, CenaFinal> CENAS = new HashMap<>();
+	/** O que se tem a dizer a cada jogador quando a cena dele acabar. */
+	private static final Map<UUID, List<Component>> DEPOIS = new HashMap<>();
 
 	private GerenciadorRinhas() {}
 
@@ -72,7 +75,10 @@ public final class GerenciadorRinhas {
 				r.acao(p);
 		});
 		ServerTickEvents.END_SERVER_TICK.register(s -> new ArrayList<>(RINHAS.values()).forEach(GerenciadorRinhas::vigiar));
-		ServerTickEvents.END_SERVER_TICK.register(s -> CENAS.values().removeIf(c -> !c.tick()));
+		ServerTickEvents.END_SERVER_TICK.register(s -> {
+			CENAS.values().removeIf(c -> !c.tick());
+			DEPOIS.entrySet().removeIf(e -> !CENAS.containsKey(e.getKey()) && dizerTudo(s.getPlayerList().getPlayer(e.getKey()), e.getValue()));
+		});
 		ServerTickEvents.END_SERVER_TICK.register(s -> limparSobras());
 		// LEAVE, e não o DISCONNECT da conexão: aquele roda na linha da rede, com o mundo andando ao mesmo tempo, e pode
 		// chegar depois de o jogador ter sido salvo. Este é do servidor, antes de salvar, e vale também para fechar o mundo.
@@ -159,6 +165,23 @@ public final class GerenciadorRinhas {
 	/** O fim da última Rinha deste jogador ainda está na tela do mundo? */
 	public static boolean emCena(ServerPlayer p) {
 		return CENAS.containsKey(p.getUUID());
+	}
+
+	/**
+	 * Uma linha na conversa, que espera a cena do fim acabar: a primeira vitória contra um Mestre traz pluma, Pena e cadeira
+	 * de uma vez, e tantas linhas juntas tapariam o galeto que comemora.
+	 */
+	public static void dizer(ServerPlayer p, Component linha) {
+		if (emCena(p))
+			DEPOIS.computeIfAbsent(p.getUUID(), id -> new ArrayList<>()).add(linha);
+		else
+			p.displayClientMessage(linha, false);
+	}
+
+	private static boolean dizerTudo(@Nullable ServerPlayer p, List<Component> linhas) {
+		if (p != null)
+			linhas.forEach(l -> p.displayClientMessage(l, false));
+		return true;
 	}
 
 	/** A cena do fim de uma Rinha contra esta pessoa ainda toca? Até ela acabar, o galeto que lutou por ela está na arena. */

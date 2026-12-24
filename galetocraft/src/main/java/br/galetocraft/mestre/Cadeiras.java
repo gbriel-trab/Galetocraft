@@ -182,8 +182,8 @@ public final class Cadeiras {
 		final Component nome = item.getHoverName();
 		jogador.getInventory().placeItemBackInInventory(item);
 		jogador.level().playSound(null, jogador.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.6f, 0.8f);
-		jogador.displayClientMessage(Textos.t("cadeira.ganhou", nome).withStyle(ChatFormatting.GOLD), false);
-		jogador.displayClientMessage(Textos.t("cadeira.ganhou.como").withStyle(ChatFormatting.GRAY), false);
+		GerenciadorRinhas.dizer(jogador, Textos.t("cadeira.ganhou", nome).withStyle(ChatFormatting.GOLD));
+		GerenciadorRinhas.dizer(jogador, Textos.t("cadeira.ganhou.como").withStyle(ChatFormatting.GRAY));
 	}
 
 	/** Acabou de pôr a cadeira: se ninguém vai sentar nela, o jogador já fica sabendo por quê. */

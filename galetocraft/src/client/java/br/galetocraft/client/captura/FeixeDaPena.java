@@ -9,12 +9,14 @@ import br.galetocraft.captura.PenaEspecial;
 import br.galetocraft.captura.Tentativas;
 import br.galetocraft.captura.Tentativas.Momento;
 import br.galetocraft.client.AoSair;
+import br.galetocraft.client.GaloRenderer;
 import br.galetocraft.dados.Elemento;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.mundo.PenaDourada;
 import br.galetocraft.registro.ModItens;
 import br.galetocraft.registro.ModSons;
 import br.galetocraft.rinha.ParticulasRinha;
+import br.galetocraft.texto.Textos;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -309,9 +311,12 @@ public final class FeixeDaPena {
 
 	/** O que muda no desenho de um galeto preso: sai do chão, treme, estica a cada batida, clareia e bate as asas. */
 	public record Preso(double sobe, double treme, float estica, float clareia, float asas, boolean some) {
-		/** A luz do feixe em cima dele, de 0 a 15: de noite, é ela que o mostra. */
+		/**
+		 * A luz do feixe em cima dele, de 0 a 15: de noite, é ela que o mostra. Não sobe com a batida (para isso ele clareia): de
+		 * perto ele enche a tela, e a tela inteira piscava.
+		 */
 		public int luz() {
-			return (int) (9 * this.asas + 12 * this.clareia);
+			return (int) (9 * this.asas);
 		}
 	}
 
@@ -490,7 +495,7 @@ public final class FeixeDaPena {
 		return Math.clamp(g.getBbHeight() * 0.65, 1, 2);
 	}
 
-	/** Em cima de quem está tonto no chão: a Pena, dentro de um anel que se fecha com o tempo. */
+	/** Em cima de quem está tonto no chão: a Pena, dentro de um anel que se fecha com o tempo, e o que ela é. No rodapé, a conversa cobre a frase. */
 	private static void marca(WorldRenderContext ctx, Minecraft mc, CameraRenderState camera, Tonto x, float parcial) {
 		final float t = x.idade + parcial;
 		final Vec3 onde = acima(x.galeto, parcial).subtract(camera.pos);
@@ -501,6 +506,8 @@ public final class FeixeDaPena {
 		pose.mulPose(Axis.ZP.rotationDegrees(5 * Mth.sin(t * 0.12f)));
 		item(ctx, mc, pose, new ItemStack(ModItens.PENA_CAPTURA), mc.player, (float) (0.56 * marcaDe(x.galeto) * Math.min(1, t / 5) * Math.clamp((x.dura - t) / 4, 0.01, 1)));
 		pose.popPose();
+		if (t > 5 && t < x.dura - 4)
+			GaloRenderer.letreiro(pose, ctx.commandQueue(), camera, onde.add(0, 0.55 * marcaDe(x.galeto), 0), Textos.t("captura.marca_ultima"), 0xFFAA00, false);
 	}
 
 	// ---- só luz ----

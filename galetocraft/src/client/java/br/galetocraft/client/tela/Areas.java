@@ -279,12 +279,19 @@ final class Areas {
 		return dx != 0 ? Math.abs(2 * a.y + a.h - 2 * de.y - de.h) : Math.abs(2 * a.x + a.w - 2 * de.x - de.w);
 	}
 
+	/** Para a tela que usa o Enter fora das áreas: ele desceu agora? As repetições não contam, nem para a área que se escolher no meio delas. */
+	boolean enter() {
+		final boolean agora = !enter;
+		enter = true;
+		return agora;
+	}
+
 	/** Quem o teclado escolheu, ou "". */
 	String escolhida() {
 		return escolhida == null ? "" : escolhida;
 	}
 
-	/** Para o teste automático: o teclado escolhe esta coisa. */
+	/** O teclado escolhe esta coisa, que já foi posta neste desenho. */
 	void escolher(String nome) {
 		escolhida = nome;
 	}

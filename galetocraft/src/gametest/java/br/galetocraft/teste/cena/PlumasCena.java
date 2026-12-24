@@ -242,6 +242,7 @@ public final class PlumasCena implements CenaNoJogo {
 	private static void noTreino(Palco palco) {
 		for (String galeto : new String[] { "taturico:20", "cocorak:20" }) {
 			palco.limpar();
+			palco.comando("clear @p"); // quem já tem a cadeira do Mestre na mochila não ganha outra
 			pintadas(palco, "braseiro", "faisca");
 			final UUID aluno = palco.bando(galeto, "axococo:20", "pirococo:20").get(0);
 			trazer(palco, "mare");
@@ -252,7 +253,14 @@ public final class PlumasCena implements CenaNoJogo {
 			palco.conferir(vencer(palco), "venci o treino");
 			palco.conferir(palco.noServidor(p -> Plumas.venceu(p, "mare")), "a vitória no treino pinta a pluma");
 			palco.conferirIgual(List.of("mare primeira"), List.copyOf(VENCEU), "e avisa uma vez");
+			// a pluma, a Pena e a cadeira chegam na hora, e as linhas que falam delas esperam o galeto acabar de comemorar
+			final Object[] pintou = { Textos.t("mestres.do.mare"), 3 };
+			palco.conferir(palco.noServidor(GerenciadorRinhas::emCena) && leu(palco, "plumas.pintou", pintou) == 0, "na cena do fim, a conversa não enche: " + LEU);
 			palco.foto("treino_" + galeto.split(":")[0] + "_venceu");
+			palco.conferir(palco.esperarAte(400, () -> !palco.noServidor(GerenciadorRinhas::emCena)), "a cena do fim acaba");
+			palco.esperar(5);
+			palco.conferirIgual(List.of(1L, 1L), List.of(leu(palco, "plumas.pintou", pintou), leu(palco, "cadeira.ganhou.como")), "e aí os avisos chegam, uma vez cada: " + LEU);
+			palco.foto("treino_" + galeto.split(":")[0] + "_avisos");
 			palco.esperar(200); // a arena pode ficar de pé mais um pouco
 			palco.conferirIgual(null, leque(palco), "depois do treino não sobra leque");
 		}

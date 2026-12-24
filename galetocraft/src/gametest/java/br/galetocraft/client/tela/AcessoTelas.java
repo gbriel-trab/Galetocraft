@@ -11,6 +11,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -28,6 +29,11 @@ public final class AcessoTelas {
 	public static Screen pluma(int qual) {
 		PaginaPlumas.mostrar(qual);
 		return new TelaGaletario(3);
+	}
+
+	/** O mapa grande aberto com este lugar no meio, como o bilhete "Agora" abre. */
+	public static Screen mapa(BlockPos onde) {
+		return new TelaMapa(onde);
 	}
 
 	/** O balão da lição na tela, {esquerda, cabeça, direita, pés}, ou null. */
