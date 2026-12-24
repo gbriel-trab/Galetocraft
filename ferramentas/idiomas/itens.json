@@ -32,7 +32,7 @@
   "item.galetocraft.caldo_de_cana.dica": ["Na Rinha: enche o Fôlego e não gasta a vez.", "In the Rinha: refills Breath without using up the turn."],
   "item.galetocraft.caldo_de_cana.como": ["Use pelo botão ITENS da luta.", "Use it from the ITEMS button in the fight."],
   "item.galetocraft.cha_de_boldo": ["Chá de Boldo", "Boldo Tea"],
-  "item.galetocraft.cha_de_boldo.dica": ["Na Rinha: tira o estado ruim, devolve 25%% do Vigor e protege por 3 rodadas.", "In the Rinha: cures the bad status, restores 25%% of Vigor and protects for 3 rounds."],
+  "item.galetocraft.cha_de_boldo.dica": ["Na Rinha: tira o estado negativo, devolve 25%% do Vigor e protege por 3 rodadas.", "In the Rinha: cures the bad status, restores 25%% of Vigor and protects for 3 rounds."],
   "item.galetocraft.cha_de_boldo.como": ["Use pelo botão ITENS da luta.", "Use it from the ITEMS button in the fight."],
 
   "item.galetocraft.angu_reforcado": ["Angu Reforçado", "Hearty Angu"],
@@ -48,7 +48,7 @@
   "item.galetocraft.chapeu_de_palha": ["Chapéu de Palha", "Straw Hat"],
   "item.galetocraft.chapeu_de_palha.dica": ["O primeiro golpe que ele leva dói 25%% menos.", "The first hit it takes deals 25%% less."],
   "item.galetocraft.lenco_no_pescoco": ["Lenço no Pescoço", "Neckerchief"],
-  "item.galetocraft.lenco_no_pescoco.dica": ["Barra o primeiro estado ruim.", "Blocks the first bad status."],
+  "item.galetocraft.lenco_no_pescoco.dica": ["Barra o primeiro estado negativo.", "Blocks the first bad status."],
   "item.galetocraft.botina": ["Botina", "Little Boots"],
   "item.galetocraft.botina.dica": ["+20%% de Agilidade. Pula armadilha e nunca fica Preso.", "+20%% Agility. Skips traps and can never be Pinned."],
   "item.galetocraft.matraca": ["Matraca", "Rattle"],
@@ -95,7 +95,7 @@
   "agrado.sem_bando": ["O seu Bando ainda está vazio.", "Your Flock is still empty."],
   "agrado.leva": ["Leva: %s", "Holds: %s"],
   "agrado.tirar": ["Tirar", "Take"],
-  "agrado.volta": ["%s volta para a mochila.", "Back to your backpack: %s."],
+  "agrado.volta": ["%s volta para a mochila.", "Back to your bag: %s."],
   "agrado.ja_leva": ["Já está com ele.", "It already has this one."],
   "agrado.nada": ["Não leva nada. Com uma marmita ou um adereço na mão, clique no ar e escolha alguém do Bando.", "Holds nothing. With a lunchbox or a trinket in hand, click in the air and choose someone from your Flock."],
   "agrado.clique": ["Clique para dar: %s", "Click to give: %s"]

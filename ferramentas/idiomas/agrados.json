@@ -13,7 +13,7 @@
   "rinha.item.nao.aqui": ["Nesta Rinha é só galeto contra galeto: aqui não vale item.", "In this Rinha it's just galeto against galeto: no items here."],
   "rinha.item.nao.repete": ["Já foi usado nesta Rinha.", "Already used in this Rinha."],
   "rinha.item.nao.limite": ["Só cabem duas comidas por Rinha.", "Only two snacks fit in one Rinha."],
-  "rinha.item.nao.tem": ["Você não tem nenhum na mochila.", "You have none in your backpack."],
+  "rinha.item.nao.tem": ["Você não tem nenhum na mochila.", "You have none in your bag."],
   "rinha.item.nao.vigor": ["O Vigor já está cheio.", "Vigor is already full."],
   "rinha.item.nao.cura": ["Agora ele não recupera Vigor.", "It can't recover Vigor right now."],
   "rinha.item.nao.folego": ["O Fôlego já está cheio.", "Breath is already full."],

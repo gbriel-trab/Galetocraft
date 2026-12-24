@@ -16,6 +16,7 @@
 
   "mapa.blocos": ["%s blocos", "%s blocks"],
   "mapa.longe": ["a %s blocos", "%s blocks away"],
+  "mapa.longe.um": ["a 1 bloco", "1 block away"],
   "mapa.acima": ["%s blocos acima", "%s blocks above"],
   "mapa.abaixo": ["%s blocos abaixo", "%s blocks below"],
   "mapa.rival": ["O seu rival", "Your rival"],
@@ -24,7 +25,7 @@
   "mapa.aqui": ["Um ponto do mapa", "A spot on the map"],
 
   "mapa.perto": ["Por perto", "Nearby"],
-  "mapa.perto.varios": ["%s por perto, o primeiro a %s blocos", "%s nearby, the closest %s blocks away"],
+  "mapa.perto.varios": ["%1$s por perto, o primeiro %2$s", "%1$s nearby, the closest %2$s"],
   "mapa.perto.ninguem": ["nenhum galeto agora", "no galetos right now"],
   "mapa.perto.filtro": ["os galetos estão escondidos", "galetos are hidden"],
   "mapa.perto.regra": ["este mundo não mostra os galetos", "this world does not show galetos"],

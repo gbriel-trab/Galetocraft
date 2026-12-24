@@ -155,9 +155,10 @@ public final class EscadaCena implements CenaNoJogo {
 		LutaDeTeste.ateOFim(palco, true);
 		palco.esperar(3);
 		palco.conferirIgual(new Altura(1, 1, List.of()), altura(), "venceu: subiu para o degrau 1, que é recorde");
-		palco.conferir(PlumasCena.leu(palco, "escada.recorde", 1) == 1, "o chat conta o recorde");
 		palco.conferirIgual(antes, forcas(), "nem XP nem Têmpera para ninguém");
+		palco.conferir(palco.noServidor(GerenciadorRinhas::emCena) && PlumasCena.leu(palco, "escada.recorde", 1) == 0, "enquanto ele comemora, o chat espera: " + PlumasCena.LEU);
 		sairDaCena();
+		palco.conferirIgual(1L, PlumasCena.leu(palco, "escada.recorde", 1), "e depois da comemoração conta o recorde");
 		palco.conferirIgual(1, palco.noCliente(mc -> mc.level.getBlockEntity(ONDE) instanceof br.galetocraft.desafio.EscadaMemoria e ? e.recorde() : -1), "a fita aparece na escada");
 		palco.conferir(clicar(), "abre de novo");
 		palco.esperar(8);

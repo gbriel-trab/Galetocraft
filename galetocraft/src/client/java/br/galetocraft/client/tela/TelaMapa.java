@@ -417,7 +417,7 @@ public class TelaMapa extends TelaBase {
 			figura(g, x + 12, y + FAIXA / 2, MEDALHAO, v, e.quantos(), -1);
 			if (sobre && (escolha == null || escolha.galeto() != v)) {
 				final List<FormattedCharSequence> l = new ArrayList<>(font.split(nome(v).copy().withColor(OURO), 190));
-				l.addAll(font.split(e.quantos() > 1 ? Textos.t("mapa.perto.varios", e.quantos(), (int) v.longe()) : Textos.t("mapa.longe", (int) v.longe()), 190));
+				l.addAll(font.split(e.quantos() > 1 ? Textos.t("mapa.perto.varios", e.quantos(), Textos.conta("mapa.longe", (int) v.longe())) : Textos.conta("mapa.longe", (int) v.longe()), 190));
 				dica(g, "perto." + v.especie.id(), l, x - 8, y - 14, mx, my);
 			}
 		}
@@ -468,7 +468,7 @@ public class TelaMapa extends TelaBase {
 				l.addAll(font.split(Textos.t("mapa.novo").withColor(BRANCO), largura));
 		} else
 			l.addAll(font.split((e.marco() != null ? e.marco().nome().copy() : Textos.t("mapa.aqui")).withColor(OURO), largura));
-		l.addAll(font.split((e.chao() != null && Mapa.cheio(eu) ? Textos.t("mapa.nota.cheio", DadosMapa.get().notas()) : Textos.t("mapa.longe", longe)).withColor(CINZA), largura));
+		l.addAll(font.split((e.chao() != null && Mapa.cheio(eu) ? Textos.t("mapa.nota.cheio", DadosMapa.get().notas()) : Textos.conta("mapa.longe", longe)).withColor(CINZA), largura));
 		final int sobe = (int) Math.round(onde.y - eu.getY());
 		if (e.galeto() != null && Math.abs(sobe) >= DadosMapa.get().andar())
 			l.addAll(font.split(Textos.t(sobe > 0 ? "mapa.acima" : "mapa.abaixo", Math.abs(sobe)).withColor(CINZA), largura));
@@ -679,6 +679,11 @@ public class TelaMapa extends TelaBase {
 
 	public Zoom zoom() {
 		return zoom;
+	}
+
+	/** O bloco que está no meio do papel, sem a altura. */
+	public List<Integer> meio() {
+		return List.of(Mth.floor(meioX), Mth.floor(meioZ));
 	}
 
 	/** Onde este ponto do mundo está na tela agora, em pontos. */

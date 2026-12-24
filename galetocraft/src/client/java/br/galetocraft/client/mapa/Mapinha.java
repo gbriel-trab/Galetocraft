@@ -6,6 +6,7 @@ import java.util.List;
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.client.Opcoes;
 import br.galetocraft.client.banda.Bandinha;
+import br.galetocraft.client.lacos.TrocaNoAr;
 import br.galetocraft.client.mapa.Figuras.Marca;
 import br.galetocraft.client.mapa.Icones.Alvo;
 import br.galetocraft.client.mapa.Radar.Grupo;
@@ -62,11 +63,11 @@ public final class Mapinha {
 		HudElementRegistry.attachElementAfter(VanillaHudElements.BOSS_BAR, GaletocraftMod.id("mapinha"), Mapinha::desenhar);
 	}
 
-	/** Some com F1, com F3, com qualquer tela aberta, na Rinha e em volta da fogueira da Noite dos sete. */
+	/** Some com F1, com F3, com qualquer tela aberta, na Rinha, em volta da fogueira da Noite dos sete e enquanto os cartões da troca estão no ar: ele cobriria o nome do da esquerda. */
 	public static boolean aparece() {
 		final Minecraft mc = Minecraft.getInstance();
 		return Opcoes.mapinha() && Mapa.pronto() && mc.player != null && mc.screen == null && !mc.options.hideGui
-				&& !mc.debugEntries.isOverlayVisible() && !Bandinha.naRinha() && !NoiteNoTerreiro.naRoda();
+				&& !mc.debugEntries.isOverlayVisible() && !Bandinha.naRinha() && !NoiteNoTerreiro.naRoda() && !TrocaNoAr.noAr();
 	}
 
 	static void mudarDistancia() {

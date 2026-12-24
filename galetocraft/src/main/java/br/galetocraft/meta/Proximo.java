@@ -8,7 +8,7 @@ import br.galetocraft.rinha.GerenciadorRinhas;
 /**
  * "Agora": o próximo passo de quem joga, para ninguém ficar sem saber o que fazer. Lê só o que o jogo já sabe dele, e vale o
  * primeiro da lista que ainda não aconteceu. Achar uma vila e montar o poleiro são convites do começo: quem segue em frente sem
- * eles não fica preso neles. A Lenda vem por último porque num servidor ela pode já ser de outro.
+ * eles não fica preso neles. A Lenda vem por último, e só enquanto não é de ninguém: num servidor ela pode já ser de outro.
  */
 public enum Proximo {
 	/** Escolher o parceiro. */
@@ -49,6 +49,7 @@ public enum Proximo {
 	 * @param faltam  quantas espécies ele ainda não capturou, fora a Lenda
 	 * @param recorde o degrau mais alto dele na escada do galinheiro
 	 * @param ultimo  o degrau da última fita
+	 * @param lenda   a Lenda já tem dono, ele ou outra pessoa deste mundo
 	 */
 	public record Caminho(boolean escolheu, boolean venceu, int bando, boolean vila, boolean poleiro, int plumas, boolean noite, int faltam, int recorde,
 			int ultimo, boolean lenda) {}

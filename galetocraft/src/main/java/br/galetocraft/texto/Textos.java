@@ -84,6 +84,11 @@ public final class Textos {
 		return Component.translatable(PREFIXO + chave, args);
 	}
 
+	/** Uma conta de coisas ("a 12 blocos"). Com uma só, o texto é o da chave com ".um" no fim ("a 1 bloco"). */
+	public static MutableComponent conta(String chave, int quantos) {
+		return quantos == 1 ? t(chave + ".um") : t(chave, quantos);
+	}
+
 	/** Texto pronto na língua do cliente. Só nas telas: no servidor ele sairia sempre em inglês. */
 	public static String s(String chave, Object... args) {
 		return t(chave, args).getString();

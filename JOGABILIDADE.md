@@ -30,7 +30,7 @@ O banco de design continua com os nomes técnicos. No jogo, o jogador vê estes 
 | 4c. Golpes da Rinha | Tela de golpes (livro): Concentração fixa + 4 escolhidos entre os aprendidos (nível e Mestre). Golpe assinatura só de Mítico para cima; Épico só 1; Comum e Raro compartilham por elemento (banco rev. 3). | **Feita e testada no jogo (21/11).** |
 | 5. Rinha 3v3 | Combate por turnos, 1 ativo por lado e 2 na reserva: Fôlego, Torcida e Embalo (desde 03/12, no lugar da Mira, da Guarda e da Pena de Ritmo), estados, climas, trocas, captura e XP. Interface no terreiro: vida e status nos cantos de cima, faixa de ações no pé, livro de Detalhes (tecla D). | **Feita e testada no jogo (21/11).** |
 | 5b. Mestres Elementais | Os 7 Mestres (acervo oficial v1.1) surgem perto do jogador no bioma do habitat de cada um (classe Instrutor 65% / Veterano 25% / Mestre 10%). Conversar revela o treino das espécies do bando. Treino 3 × 3: o Mestre demonstra o golpe escolhido; golpe de dano precisa acertar o aprendiz, de suporte basta ver; vencendo na mesma batalha, o galeto aprende. Grátis e repetível. `/galetos mestre <id>` traz um Mestre (operador). | **Primeira versão feita e testada no jogo (21/11).** Só surgem os que têm parceiros no jogo: com as 24 espécies, os 7 têm. Provisório: frequência de surgimento, biomas de cada habitat e aparência dos Mestres (sem arte aprovada). Faltam as estruturas (Altar de Cinzas etc.). |
-| 6. Depois | Reprodução e ninhos, Herança de Bico, itens segurados e Rinha entre jogadores. (Climas e santuários já entraram, em 29/11.) | Várias partes ainda pendentes no banco. |
+| 6. Depois | Reprodução e ninhos, Herança de Bico e Rinha entre jogadores. (Já entraram: climas e santuários, em 29/11; itens que o galeto leva para a Rinha, os adereços, em 24/12.) | Várias partes ainda pendentes no banco. |
 
 ## Só galetos aprovados no jogo
 
@@ -160,7 +160,7 @@ O dono aprovou 28 ideias da primeira lista do estudo de comentários de jogadore
 
 **Sem os bichos do Minecraft** (pedido do dono: "deixe só os galetos"), estas coisas do jogo original mudam:
 
-- lã, couro, carne, ovos, penas, flechas e pérolas de Ender ficam raros: não vêm mais de bicho, só dos baús e das construções do mundo e um pouco da pesca (couro, penas e pérolas também do balaio do poleiro). A cama passa a ser feita com 3 fardos de feno em cima de 3 tábuas;
+- lã, couro, carne, ovos, penas, flechas e pérolas de Ender ficam raros: não vêm mais de bicho, só dos baús e das construções do mundo e um pouco da pesca (couro, penas e pérolas também do balaio do poleiro; e, desde a versão 0.4.0, lã, couro e penas no armarinho das vilas, e flechas na ferraria). A cama passa a ser feita com 3 fardos de feno em cima de 3 tábuas;
 - varas de blaze só vêm do balaio do poleiro: um Encantado de Fogo com Sangue 150 ou mais traz uma vara ou três pós de blaze por dia (sem esse Sangue, um pó ou creme de magma). É esse o caminho para poções, olho de Ender e o End num mundo novo; pérolas de Ender vêm de um Encantado de Ar com Sangue 150 ou mais, ou do Quetzalcocó;
 - aldeões e trocas: não há mais aldeão. No lugar das vilas dele nascem as vilas do mod, com gente e comércio (ver "Vilas e cidades"). As vilas que já existem num mundo antigo continuam lá, vazias;
 - o dragão: o portal de volta do End abre sozinho;
@@ -174,7 +174,7 @@ Em mundos antigos, os bichos somem ao carregar. Os que tinham nome ou dono ficam
 Três jeitos de ajudar um galeto, sem misturar um com o outro. Números, detalhes e medições estão no [COMBATE.md](COMBATE.md).
 
 - **Comida** (Broa de Fubá, Caldo de Cana, Chá de Boldo): fica na mochila e se usa na luta, pelo botão ITENS. Cabem duas por Rinha, nunca duas iguais.
-- **Marmita** (Angu Reforçado, Pimenta-Malagueta, Rapadura): vai com o galeto. Ele come no começo da próxima Rinha, e ela acaba.
+- **Marmita** (Angu Reforçado, Pimenta-Malagueta, Rapadura): vai com o galeto. Ele come ao entrar em campo na próxima Rinha, e ela acaba.
 - **Adereço** (Guizo, Chapéu de Palha, Lenço no Pescoço, Botina, Matraca): fica com o galeto até você tirar.
 
 Cada galeto leva uma coisa só, marmita ou adereço, salva junto com ele.
@@ -230,7 +230,7 @@ As três teclas podem ser trocadas em Opções › Controles.
 | ▲ ou ▼ | Está 8 blocos ou mais acima ou abaixo de você |
 | ×3 | São três quase no mesmo ponto |
 
-**O mapinha** fica no alto, à esquerda, dentro de uma peneira. Quem escolhe um canto da direita continua vendo o placar e as legendas do Minecraft: enquanto eles ocupam aquele canto, o mapinha passa para o outro da direita e, se nem ali couber, para a esquerda. E quem deixa uma linha do F3 sempre na tela (quadros por segundo, coordenadas) vê o mapinha começar embaixo dela. O galo do telhado marca o norte. Ele some com F1, com F3, com qualquer tela aberta, na Rinha e em volta da fogueira da Noite dos sete, para não tapar a fala de ninguém. A pena dourada não aparece no mapa: quem quer uma tem de olhar o rastro.
+**O mapinha** fica no alto, à esquerda, dentro de uma peneira. Quem escolhe um canto da direita continua vendo o placar e as legendas do Minecraft: enquanto eles ocupam aquele canto, o mapinha passa para o outro da direita e, se nem ali couber, para a esquerda. E quem deixa uma linha do F3 sempre na tela (quadros por segundo, coordenadas) vê o mapinha começar embaixo dela. O galo do telhado marca o norte. Ele some com F1, com F3, com qualquer tela aberta, na Rinha, em volta da fogueira da Noite dos sete e enquanto os cartões de uma troca entre amigos estão no ar, para não tapar ninguém. A pena dourada não aparece no mapa: quem quer uma tem de olhar o rastro.
 
 **Lugares.** O servidor conta a cada jogador só o que ele já sabe.
 
@@ -341,8 +341,8 @@ Pedido do dono: "conserte e/ou adapte sistemas que já temos e que podem melhora
 - **O reduto cresce.** Com 3 iguais soltos vem um por dia; com 6, dois; com 10, um dos dois vem com Sangue melhor (o maior de dois sorteios em cada atributo). A página da espécie e a tela de soltar mostram a conta, um ninho por tamanho. Reduto de mundo antigo conta como 3 soltos. Onde dois da mesma espécie se encontram, o solto vai para o que ainda cresce. Números em `lacos.json`.
 - **O Mestre espera.** Ele só acampa perto de quem tem três galetos no Bando, e nunca enquanto os três da estreia estão ali ou a caminho: antes, podia chegar para quem ainda nem tinha com quem treinar. O Mestre que já está acampado continua treinando qualquer um.
 - **O galista não vai embora de mãos vazias.** Com o Galetário completo não há mais segredo para contar: ele deixa quatro punhados de quirera.
-- **O Galetário diz o que fazer agora.** O bilhete "Agora", no começo do livro e na orelha nova da Caderneta, mostra sempre o próximo passo: escolher o parceiro, vencer a primeira Rinha, juntar três no Bando, achar uma vila, montar o poleiro, encher o Bando, vencer os Mestres, chamar os sete, completar o Galetário, subir a escada e, por último, a Lenda. Ele conta como se faz, e um toque abre a tela que ajuda (com uma fogueira de Mestre acesa, o mapa já aberto nela). Achar a vila e montar o poleiro são convites: quem segue sem eles não fica preso. Na mesma página ficam as cinco metas grandes (galetos, plumas, quadros, cartelas e escada), com quanto falta para a próxima prenda, e as vinte linhas da Caderneta, que antes só apareciam na tela Progressos.
-- **Os avisos grandes ficam guardados.** Mestre acampado, visita na cadeira, reduto que cresceu, Pena que voltou, rival à espera, segredo de galista, fita, quadro, nome de guerra: os vinte últimos estão na orelha dos Recados, com o dia, e o que fala de um lugar abre o mapa nele. O ponto vermelho na orelha é recado novo.
+- **O Galetário diz o que fazer agora.** O bilhete "Agora", no começo do livro e na orelha nova da Caderneta, mostra sempre o próximo passo: escolher o parceiro, vencer a primeira Rinha, juntar três no Bando, achar uma vila, montar o poleiro, encher o Bando, vencer os Mestres, chamar os sete, completar o Galetário, subir a escada e, por último, a Lenda (se ela já é de outra pessoa do servidor, ele não manda procurar). Depois dela, ele diz quantas metas ainda faltam na Caderneta, e só com as vinte é festa. Ele conta como se faz, e um toque abre a tela que ajuda (com uma fogueira de Mestre acesa, o mapa já aberto nela; com galeto esperando no Plantel, o próprio Plantel). Achar a vila e montar o poleiro são convites: quem segue sem eles não fica preso. Na mesma página ficam as cinco metas grandes (galetos, plumas, quadros, cartelas e escada), com quanto falta para a próxima prenda, e as vinte linhas da Caderneta, que antes só apareciam na tela Progressos.
+- **Os avisos grandes ficam guardados.** Mestre acampado, visita na cadeira, reduto que cresceu, Pena que voltou, rival à espera, segredo de galista, fita, quadro, nome de guerra, a Lenda que desceu ou foi embora: os vinte últimos estão na orelha dos Recados, com o dia, e o que fala de um lugar abre o mapa nele. O ponto vermelho na orelha é recado novo.
 - **O diário do Mestre mostra o Mestre.** O retrato é de pé e de frente, sem o acampamento na frente dele, com o time dos dois lados. O do Terreiro luta com qualquer um, então aparecem os 24.
 - **Nada cortado no meio.** No espantalho só aparecem bilhetes inteiros. Texto que não cabe termina em reticências, e a dica diz tudo. Nome de guerra comprido quebra em outro lugar do cartão. A dica nunca passa da beira da janela, e a de uma linha ou de um botão aparece em cima ou embaixo dele, sem tapar o que está escrito.
 - **Os avisos dizem para onde ir.** O berrante conta para que lado o Mestre acampou; a sétima pluma explica como chamar os sete; o primeiro carimbo diz onde fica a cartela; e o fim da primeira Rinha manda abrir o Galetário para ver o próximo passo.
@@ -393,7 +393,7 @@ Clicar em quem tem um ofício abre a loja: o retrato de quem vende atrás da ban
 | oferta do dia | 30% | uma coisa por loja, por dia |
 | xepa | 50% | só comida, das 15h às 17h |
 
-**A prateleira** tem as coisas de sempre e duas que giram (três no cordel): cada uma volta em até cinco dias. O sorteio sai do mundo, da loja e do dia, então é igual para todo mundo e não precisa ser guardado. Cada pessoa leva por dia 5 vezes o que custa 10 ou 20, 2 vezes o que custa 50 e uma vez o que custa 100 ou 200.
+**A prateleira** tem as coisas de sempre e duas que giram (três no cordel): cada uma volta em até cinco dias, e nenhuma aparece em dois dias seguidos. O sorteio sai do mundo, da loja e do dia, então é igual para todo mundo e não precisa ser guardado. Cada pessoa leva por dia 5 vezes o que custa 10 ou 20, 2 vezes o que custa 50 e uma vez o que custa 100 ou 200.
 
 | Ofício | Horas | O que faz |
 |---|---|---|

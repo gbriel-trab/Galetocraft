@@ -9,8 +9,10 @@ import br.galetocraft.dados.Atributo;
 import br.galetocraft.dados.Elemento;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.dados.Nomes;
+import br.galetocraft.dados.Regras;
 import br.galetocraft.galista.Pistas;
 import br.galetocraft.lacos.Mato;
+import br.galetocraft.spawn.Encontros;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.texto.Textos.Lingua;
 import net.minecraft.client.gui.GuiGraphics;
@@ -177,7 +179,8 @@ public class TelaEspecie extends TelaBase {
 			yHabito = yMora;
 			g.drawString(font, LivroAntigo.caber(font, Textos.s("especie.mora", sabeOnde ? Pistas.onde(esp.id()) : "???"), w), x, yMora, TINTA, false);
 			if (toque.ler("mora", x, yMora - 1, w, 10, mx, my))
-				dica.addAll(font.split(sabeOnde ? Pistas.texto(esp) : Textos.t("especie.mora.oculta"), 200));
+				dica.addAll(font.split(!capturada && Regras.lendario(esp.raridade()) && Encontros.temDono(minecraft.player) ? Textos.t("especie.mora.com_dono")
+						: sabeOnde ? Pistas.texto(esp) : Textos.t("especie.mora.oculta"), 200));
 		}
 
 		// ficha da espécie: atributos-base no nível 50, em 3 colunas × 2 linhas

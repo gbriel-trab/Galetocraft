@@ -411,6 +411,9 @@ public final class ComercioCena implements CenaNoJogo {
 		clicar("conserto:0");
 		palco.conferirIgual(Fato.FALTOU_GRAO, fato(), "sem Grãos ela não conserta");
 		palco.conferirIgual(20, palco.noServidor(p -> p.getInventory().getItem(0).getDamageValue()), "e a espada fica como estava");
+		pedir(Acao.CONSERTAR, "", -1, 0);
+		pedir(Acao.CONSERTAR, "", 9999, 0);
+		palco.conferir(papo() == 5 && palco.tela().equals("TelaLoja"), "conserto do que não existe não faz nada, e a conversa continua");
 		fechar();
 	}
 
@@ -687,10 +690,11 @@ public final class ComercioCena implements CenaNoJogo {
 		pedir(Acao.SERVICO, "bencao", 0, 0);
 		pedir(Acao.SERVICO, "historias", 0, -9000);
 		palco.conferir(papo() == 500 && palco.noServidor(p -> p.getInventory().isEmpty()), "pedido inventado não compra, não vende e não paga");
+		final int cafe = vaga("galetocraft:cafe_coado").preco(); // o preço certo: de longe, só a distância pode dizer que não
 		palco.conferirIgual("TelaLoja", palco.tela(), "e a conversa continua");
 		palco.comando("tp @p 0.5 -60 40.5");
 		palco.conferir(palco.esperarAte(40, () -> palco.tela().equals("nenhuma")), "longe demais, a tela fecha sozinha");
-		pedir(Acao.COMPRAR, "galetocraft:cafe_coado", 0, 50);
+		pedir(Acao.COMPRAR, "galetocraft:cafe_coado", 0, cafe);
 		palco.conferirIgual(500, papo(), "e de longe não se compra");
 		palco.conferirIgual("nenhuma", palco.tela(), "nem a tela volta");
 	}
