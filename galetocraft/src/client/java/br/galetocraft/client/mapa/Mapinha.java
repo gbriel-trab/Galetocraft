@@ -11,6 +11,7 @@ import br.galetocraft.client.mapa.Icones.Alvo;
 import br.galetocraft.client.mapa.Radar.Grupo;
 import br.galetocraft.client.mapa.Radar.Visto;
 import br.galetocraft.client.mapa.Vista.Ponto;
+import br.galetocraft.client.mestre.NoiteNoTerreiro;
 import br.galetocraft.mapa.DadosMapa;
 import br.galetocraft.texto.Textos;
 import com.mojang.blaze3d.platform.Window;
@@ -61,11 +62,11 @@ public final class Mapinha {
 		HudElementRegistry.attachElementAfter(VanillaHudElements.BOSS_BAR, GaletocraftMod.id("mapinha"), Mapinha::desenhar);
 	}
 
-	/** Some com F1, com F3, com qualquer tela aberta e na Rinha. */
+	/** Some com F1, com F3, com qualquer tela aberta, na Rinha e em volta da fogueira da Noite dos sete. */
 	public static boolean aparece() {
 		final Minecraft mc = Minecraft.getInstance();
 		return Opcoes.mapinha() && Mapa.pronto() && mc.player != null && mc.screen == null && !mc.options.hideGui
-				&& !mc.debugEntries.isOverlayVisible() && !Bandinha.naRinha();
+				&& !mc.debugEntries.isOverlayVisible() && !Bandinha.naRinha() && !NoiteNoTerreiro.naRoda();
 	}
 
 	static void mudarDistancia() {

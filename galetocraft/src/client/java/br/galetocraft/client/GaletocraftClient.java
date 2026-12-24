@@ -102,6 +102,7 @@ public class GaletocraftClient implements ClientModInitializer {
 		// Cada parte do jogo registra o que é dela (desenhos, telas, pacotes, sons). A ordem não importa.
 		// ---- mundo: visitas, cantos e vozes ----
 		br.galetocraft.client.mundo.PenasDouradas.registrar();
+		br.galetocraft.client.mundo.LuzDaRinha.registrar();
 		br.galetocraft.client.mundo.Cantoria.registrar();
 		br.galetocraft.client.mundo.GaloDoTelhadoRenderer.registrar();
 

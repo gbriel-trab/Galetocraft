@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import br.galetocraft.captura.EquipeTreinador;
+import br.galetocraft.client.mapa.Mapinha;
 import br.galetocraft.client.mestre.NoiteNoTerreiro;
 import br.galetocraft.client.tela.TelaGaletario;
 import br.galetocraft.client.tela.TelaNoite;
@@ -151,6 +152,7 @@ public final class NoiteCena implements CenaNoJogo {
 		palco.foto("roda_1_sentados");
 		palco.esperar(30);
 		palco.foto("roda_2_fogo");
+		palco.conferir(palco.noCliente(mc -> !Mapinha.aparece()), "em volta do fogo o mapinha sai da frente das falas");
 		palco.esperar(24);
 		palco.foto("roda_3_berrante");
 		palco.esperar(42);
@@ -300,6 +302,8 @@ public final class NoiteCena implements CenaNoJogo {
 		palco.foto("adeus_2");
 		palco.comando("effect clear @p");
 		palco.conferir(palco.esperarAte(400, () -> "".equals(fase(palco))), "a noite acaba");
+		palco.esperar(10);
+		palco.conferir(palco.noCliente(mc -> Mapinha.aparece()), "e o mapinha volta");
 		limpo(palco, "depois da festa");
 	}
 

@@ -230,7 +230,7 @@ As três teclas podem ser trocadas em Opções › Controles.
 | ▲ ou ▼ | Está 8 blocos ou mais acima ou abaixo de você |
 | ×3 | São três quase no mesmo ponto |
 
-**O mapinha** fica no alto, à esquerda, dentro de uma peneira. Quem escolhe um canto da direita continua vendo o placar e as legendas do Minecraft: enquanto eles ocupam aquele canto, o mapinha passa para o outro da direita e, se nem ali couber, para a esquerda. E quem deixa uma linha do F3 sempre na tela (quadros por segundo, coordenadas) vê o mapinha começar embaixo dela. O galo do telhado marca o norte. Ele some com F1, com F3, com qualquer tela aberta e na Rinha. A pena dourada não aparece no mapa: quem quer uma tem de olhar o rastro.
+**O mapinha** fica no alto, à esquerda, dentro de uma peneira. Quem escolhe um canto da direita continua vendo o placar e as legendas do Minecraft: enquanto eles ocupam aquele canto, o mapinha passa para o outro da direita e, se nem ali couber, para a esquerda. E quem deixa uma linha do F3 sempre na tela (quadros por segundo, coordenadas) vê o mapinha começar embaixo dela. O galo do telhado marca o norte. Ele some com F1, com F3, com qualquer tela aberta, na Rinha e em volta da fogueira da Noite dos sete, para não tapar a fala de ninguém. A pena dourada não aparece no mapa: quem quer uma tem de olhar o rastro.
 
 **Lugares.** O servidor conta a cada jogador só o que ele já sabe.
 
@@ -728,6 +728,7 @@ O dono reclamou que a tela de combate tampava quase tudo.
 - **Onde o galeto pousa:** à esquerda do galeto do mato. Com parede, água ou barranco ali, mais perto dele, mais para trás ou, no meio do caminho, um passo só para a esquerda (é o que serve num corredor). À direita, só quando nem um passo cabe; num túnel de um bloco, na frente do outro. Nunca dentro da pedra.
 - **Quem lança se ajeita:** de perto demais, o galista recua até o rosto de um galeto alto sair de trás do cartão (até 8,5 blocos do adversário); e, se o galeto dele fosse tapar o outro num lugar apertado, chega um passo para a direita. Só em chão firme e à vista. Com espaço e um galeto baixinho, ele fica onde está.
 - **Nas Rinhas marcadas** (Mestre, galista, escada, espantalho, cadeira, Noite dos sete), o jogador assiste até três blocos mais à direita (quatro, com o Cocórak ou o Quetzalcocó no time), e por isso o galeto dele aparece do rosto aos pés, entre o cartão e o painel, sem tapar o outro; no fim, volta para onde estava. Se ali alguma coisa ficaria na frente (o espantalho ou a escada, para quem clica de perto), ele anda menos e a arena é que vai o resto para a esquerda. A arena abre no chão seco: em cima da água, só quando não há outro lugar.
+- **Luz da arena (24/12):** de noite, na trovoada ou dentro de uma caverna, os lampiões dos estandartes clareiam os galetos e a arena. A luz só existe no jogo de quem vê (`client/mundo/LuzDaRinha`), se apaga quando a arena vai embora e não muda nada no mundo.
 - **HUD escondido:** a barra de itens, a vida, a fome e a XP somem durante a Rinha (o galista fica invencível) e voltam ao fechar, como na tecla F1.
 - **Mirar e Guarda:** o painel cresce para caber a silhueta. Em telas pequenas ele cobre um pouco do cartão SEU GALETO.
 
