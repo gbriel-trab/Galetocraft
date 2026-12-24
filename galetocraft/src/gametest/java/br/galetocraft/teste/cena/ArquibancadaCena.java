@@ -194,8 +194,8 @@ public final class ArquibancadaCena implements CenaNoJogo {
 			palco.esperarAte(60, () -> palco.tela().equals("TelaRinha"));
 			LutaDeTeste.suaVez(palco);
 			palco.esperar(12);
-			palco.conferir(zeSenta(9.5, -3), "Zé clica no feno do lado do adversário e senta");
-			final double longe = palco.noServidor(p -> Compadre.achar(p, ZE).position().distanceTo(new Vec3(9.5, -60, -3)));
+			palco.conferir(zeSenta(-1.5, 4.5), "Zé clica no feno do lado do adversário e senta");
+			final double longe = palco.noServidor(p -> Compadre.achar(p, ZE).position().distanceTo(new Vec3(-1.5, -60, 4.5)));
 			palco.conferir(longe > 5, "mas vai para o lado de quem o chamou, a " + longe + " blocos do clique");
 			final int antes = torcida();
 			ze(z -> Compadre.teclas(z, true, false));

@@ -551,7 +551,8 @@ O dono reclamou que a tela de combate tampava quase tudo.
   - painel com mensagens ou detalhes, os botões e o rodapé (Guarda, Pena, ⓘ Ajuda).
 
   As bolinhas do bando ficam na borda esquerda de cada cartão.
-- **Câmera:** no início o galista gira 28° para a direita (`GIRO_CAMERA_GRAUS`), e a luta aparece na parte livre, à esquerda e no centro.
+- **Câmera (mudou em 24/12):** o galista olha para o meio da luta. O seu galeto fica sempre à esquerda, embaixo do cartão dele, e o adversário à direita, no mato como contra os Mestres (resposta do dono: "Trocar de lado"). O estandarte, as plumas, a fita da escada e a sua torcida vieram para a esquerda também. Até a 0.3.0 a câmera girava 28° para a direita, sobra da coluna antiga.
+- **Onde o galeto pousa:** à esquerda do galeto do mato. Com parede, água ou barranco ali, mais perto dele ou mais para trás; à direita, só se não couber em mais nenhum lugar.
 - **HUD escondido:** a barra de itens, a vida, a fome e a XP somem durante a Rinha (o galista fica invencível) e voltam ao fechar, como na tecla F1.
 - **Mirar e Guarda:** o painel cresce para caber a silhueta. Em telas pequenas ele cobre um pouco do cartão SEU GALETO.
 

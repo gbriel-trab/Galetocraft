@@ -119,6 +119,13 @@ public final class AcessoRinha {
 		return rinha(p).penas();
 	}
 
+	/** Onde o seu galeto e o adversário aparecem na tela, em graus a partir do meio (negativo = à esquerda). */
+	public static double[] naTela(ServerPlayer p) {
+		final Rinha r = rinha(p);
+		return java.util.stream.Stream.of(r.entMeu, r.entAdv).mapToDouble(g -> net.minecraft.util.Mth.wrapDegrees(
+				Math.toDegrees(Math.atan2(p.getX() - g.getX(), g.getZ() - p.getZ())) - p.getYRot())).toArray();
+	}
+
 	/** Em que turno a Rinha está. */
 	public static int turno(ServerPlayer p) {
 		return rinha(p).turno();
