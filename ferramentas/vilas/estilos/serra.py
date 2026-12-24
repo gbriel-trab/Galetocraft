@@ -519,3 +519,114 @@ def sobrado(c):
     viga(p, e, 7, 9, M + 4, 7, 8)
     p.marcar("ponto", 3, C + 1, 1).marcar("ponto", 6, C + 1, 15).marcar("quintal", 5, C + 1, 18).marcar("porta", 8, F + 1, 14, "west")
     return p.fechar()
+
+
+def forno_de_panela(p, x, y, z):
+    """Forno de oleiro, de tijolo, com a boca acesa e fumaça. (x, z) é o meio de um 3 por 3; a boca olha para o norte."""
+    p.encher((x - 1, y, z - 1), (x + 1, y + 1, z + 1), "bricks").por(x, y, z - 1, "blast_furnace[facing=north,lit=true]").por(x, y + 1, z - 1, "brick_stairs[facing=south,half=top]")
+    for lado, (dx, dz) in PASSO.items():
+        p.por(x + dx, y + 2, z + dz, "brick_stairs[facing=%s]" % OPOSTO[lado])
+    for a in (-1, 1):
+        for b in (-1, 1):
+            p.por(x + a, y + 1, z + b, "granite_slab[type=bottom]")
+    chamine(p, E, x, z, y + 2, y + 3, "bricks")
+
+
+def casa_do_oleiro(c):
+    """Casa de pé alto, em degrau: a escada de pedra sobe rente à parede até a porta, o telhado desce em dois tempos e, pela grade do porão, se
+    veem as panelas de barro enfileiradas."""
+    e, C = E, CHAO
+    p = Peca(13, 20, 20)
+    P = C + 3                                                                   # o piso do lado alto
+    a, b, d, g = tintas(c)
+    alicerce(p, e, 5, 4, 11, 12), alicerce(p, e, 1, 5, 4, 11), alicerce(p, e, 2, 2, 8, 3)
+    # o lado alto, em cima do porão
+    p.encher((5, C + 1, 4), (11, P, 12), e.base).encher((6, C, 5), (10, C, 11), e.ladrilho).encher((6, C + 1, 5), (10, C + 2, 11), "air").encher((6, P, 5), (10, P, 11), e.piso)
+    p.paredes((5, P + 1, 4), (11, P + 4, 12), e.parede).encher((6, P + 1, 5), (10, P + 6, 11), "air")
+    cunhais(p, 5, 11, 4, 12, C + 1, P + 4)
+    # o lado baixo: a cozinha
+    p.encher((1, C + 1, 5), (4, C + 1, 11), e.base).encher((2, C + 1, 6), (4, C + 1, 10), e.piso)
+    p.encher((1, C + 2, 5), (4, C + 4, 11), e.parede).encher((2, C + 2, 6), (4, C + 6, 10), "air")
+    for z in (5, 11):
+        p.encher((1, C + 1, z), (1, C + 4, z), SABAO)
+    k = Canal(e)
+    k.agua(range(0, 5), range(4, 13), C + 5, "btbtb", "east")
+    k.oitao(p, range(2, 5), (5, 11), C + 5)
+    k.por(p, {(1, z) for z in range(5, 12)} | {(x, z) for x in range(1, 5) for z in (5, 11)})
+    t = Canal(e)
+    t.duas_aguas(4, 12, 3, 13, P + 5, "btbte", "btbte")
+    t.oitao(p, (5, 11), range(4, 13), P + 5)
+    t.por(p, anel(5, 11, 4, 12))
+    cachorros(p, 5, 11, 4, 12, P + 4, ("north", "south"))
+    p.por(11, P + 6, 8, e.vidro).por(11, P + 7, 8, d.faixa).por(5, P + 6, 8, e.vidro).por(5, P + 7, 8, g.faixa)
+    # a frente: calçada, escada, patamar e a bica embaixo dele
+    p.encher((0, C, 0), (12, C, 2), e.pedra).encher((0, C, 3), (12, C, 4), "moss_block")
+    for i, (x, vaso) in enumerate(((2, "potted_fern"), (3, a.flores[1]), (4, b.flores[0]))):
+        p.encher((x, C + 1, 3), (x, C + 1 + i, 3), MURO).por(x, C + 1 + i, 3, "stone_brick_stairs[facing=east]")
+        p.encher((x, C + 1, 2), (x, C + 1 + i, 2), e.parede).por(x, C + 1, 2, MURO).por(x, C + 1 + i, 2, SABAO).por(x, C + 2 + i, 2, vaso)
+    p.encher((5, C + 1, 2), (8, P, 3), MURO).encher((5, C + 2, 2), (8, C + 2, 2), e.parede).encher((5, P, 3), (7, P, 3), LISA).encher((5, P, 2), (8, P, 2), SABAO)
+    for x in (5, 6, 7):
+        p.por(x, P + 1, 2, "iron_bars")
+    p.encher((8, C + 2, 2), (8, C + 3, 2), e.parede).encher((8, P + 1, 2), (8, P + 1, 3), SABAO).por(8, P + 2, 2, e.luz).por(8, P + 2, 3, g.flores[2])
+    p.encher((6, C + 1, 2), (6, C + 2, 2), "air").por(6, C + 1, 2, "water_cauldron[level=3]").por(6, C + 2, 2, "tripwire_hook[facing=north]")
+    p.por(6, P, 2, "chiseled_tuff_bricks").por(5, C + 1, 1, "potted_fern")
+    p.encher((7, P + 1, 4), (7, P + 4, 4), SABAO).por(6, P + 4, 4, "chiseled_tuff_bricks").por(6, P + 3, 4, e.vidro)
+    porta(p, 6, P + 1, 4, "north", a.porta)
+    capacho(p, 6, P + 1, 3, gente=2)
+    lampiao_de_parede(p, 5, P + 2, 4)
+    # a janela em cima da grade do porão
+    for x in (9, 10):
+        p.encher((x, P + 1, 4), (x, P + 4, 4), b.faixa).encher((x, P + 2, 4), (x, P + 3, 4), e.vidro).encher((x, C + 1, 4), (x, C + 2, 4), "iron_bars")
+        p.por(x, P + 1, 3, folha(b.folha, "north", False, "top")).por(x, P + 2, 3, b.flores[x % 3])
+        p.por(x, C + 1, 3, "pink_petals[facing=%s,flower_amount=4]" % GIRO[x % 4])
+    p.por(11, C + 1, 3, "fern")
+    vao(p, g, 3, C + 4, 5, "north", alt=1)
+    samambaias(p, 1, 4, 4, 4, C + 1, 4, .9)
+    # lados e fundo
+    vao(p, d, 11, P + 2, 6, "east"), vao(p, a, 11, P + 2, 10, "east", k=1), vao(p, g, 8, P + 2, 12, "south", k=2)
+    vao(p, b, 1, C + 3, 7, "west", alt=1, k=1)
+    p.encher((11, C + 2, 8), (11, C + 2, 8), "iron_bars")
+    chamine(p, e, 1, 9, C + 1, C + 7, "tuff_bricks")
+    porta(p, 3, C + 2, 11, "south", d.porta)
+    p.por(3, C + 1, 12, "cobblestone_stairs[facing=north]")
+    # o quintal: o forno das panelas e a horta em degraus
+    for x in (0, 12):
+        p.encher((x, C, 5), (x, C, 12), "moss_block")
+    samambaias(p, 0, 5, 0, 12, C + 1, 6, .8), samambaias(p, 12, 5, 12, 12, C + 1, 7, .8)
+    primavera(p, [(12, z) for z in (11, 12)], C + 1, C + 6, 5)
+    arrimo(p, 0, 12, 13, 19, 9)
+    p.encher((1, C, 13), (11, C, 14), REDONDA).encher((7, C, 15), (11, C, 18), REDONDA)
+    forno_de_panela(p, 9, C + 1, 17)
+    for i, z in enumerate((15, 17)):
+        p.encher((1, C + 1, z), (6, C + 1 + i, 18), MURO)
+        roca(p, 1, z + 1, 5, z + 1, C + 1 + i, ("carrots[age=7]", "wheat[age=7]") if i else ("beetroots[age=3]", "potatoes[age=7]"))
+        p.por(6, C + 2 + i, z, "potted_fern" if i else "moss_carpet").por(1, C + 2 + i, z, d.flores[i])
+        for x in (2, 3, 4, 5):
+            if acaso(x, i, z, 3) < .7:
+                p.por(x, C + 2 + i, z, sortear("moss_carpet*2|pink_petals[facing=north,flower_amount=3]", acaso(x, i, z, 5)))
+    p.encher((1, C + 1, 19), (6, C + 2, 19), MURO)
+    for x, n in ((11, 13), (11, 14), (10, 14)):
+        p.por(x, C + 1, n, "decorated_pot[facing=north]")
+    # dentro: a cozinha baixa, a descida para o porão e a subida para a sala
+    fogao_a_lenha(p, 2, C + 2, 9, "east", 1)
+    p.por(4, C + 1, 6, "air").por(4, C, 6, e.ladrilho).por(3, C + 1, 6, e.madeira + "_stairs[facing=west]").encher((5, C + 1, 6), (5, C + 2, 6), "air")
+    p.por(4, C + 2, 8, e.madeira + "_stairs[facing=east]").por(5, P, 8, e.madeira + "_stairs[facing=east]").encher((5, P + 1, 8), (5, P + 3, 8), "air")
+    p.por(4, C + 2, 10, "crafting_table").por(2, C + 2, 6, "barrel[facing=up]").por(2, C + 3, 6, "potted_fern")
+    # o porão das panelas
+    for x in (9, 10):
+        p.por(x, C + 1, 6, "decorated_pot[facing=north]").por(x, C + 1, 7, "dark_oak_slab[type=top]").por(x, C + 2, 7, "decorated_pot[facing=north]")
+    for z in range(8, 12):
+        p.por(10, C + 1, z, "dark_oak_slab[type=top]").por(10, C + 2, z, "decorated_pot[facing=west]" if z % 2 else "flower_pot")
+    p.por(7, C + 1, 9, "dark_oak_fence").por(7, C + 2, 9, "stone_pressure_plate").por(7, C + 1, 10, "dark_oak_slab[type=bottom]")
+    p.encher((6, C + 1, 11), (7, C + 1, 11), "clay").por(6, C + 2, 11, "clay").por(8, C + 1, 11, "terracotta")
+    luz(p, 9, P, 5), luz(p, 7, P, 8)
+    # a sala com a cama
+    cama(p, 9, P + 1, 10, "south", a.pano), cama(p, 10, P + 1, 10, "south", a.pano)
+    comer(p, 9, P + 1, 7, a.flores[0])
+    tapete(p, 7, 6, 9, 8, P + 1, a.pano, "white")
+    bau(p, 6, P + 1, 11, "north"), filtro(p, 10, P + 1, 5)
+    p.por(7, P + 1, 11, "bookshelf").por(7, P + 2, 11, "candle[candles=3,lit=true]")
+    prateleira(p, e, 6, P + 3, 10, "east", "brick", "flower_pot", "clay_ball")
+    viga(p, e, 6, 10, P + 5, 6, 8), viga(p, e, 6, 10, P + 5, 10, 8)
+    p.marcar("ponto", 10, C + 1, 1).marcar("ponto", 9, C + 1, 14).marcar("quintal", 5, C + 1, 14).marcar("porta", 3, C + 2, 12, "south")
+    return p.fechar()
