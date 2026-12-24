@@ -175,7 +175,7 @@ def gerais(estilos):
         "minecraft/tags/worldgen/structure/village.json": dict(values=["#galetocraft:vilas"]),
         # onde a rua passa por cima d'água ela vira ponte, e a beira dela continua água
         "galetocraft/worldgen/processor_list/rua.json": dict(processors=[dict(processor_type="minecraft:rule", rules=[
-            regra("minecraft:grass_block", "minecraft:water", agua),
+            *(regra("minecraft:" + b, "minecraft:water", agua) for b in ("grass_block", "sand")),
             *(regra("minecraft:" + b, "minecraft:water", dict(Name="minecraft:spruce_planks")) for b in ("dirt_path", "cobblestone", "stone_bricks", "andesite")),
             regra("minecraft:dirt_path", None, dict(Name="minecraft:grass_block", Properties=dict(snowy="false")), .06)])]),
         "galetocraft/loot_table/chests/vila/casa.json": BAU,

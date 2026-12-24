@@ -160,6 +160,7 @@ class Praca:
         assert larg % 2 and fundo % 2, "a praça precisa de um meio"
         self.cx, self.cz, self.gente = larg // 2, fundo // 2, gente
         self.chao = {}
+        self.p.roda = (self.cx, self.cz, RODA)
 
     def longe(self, x, z):
         return math.hypot(x - self.cx, z - self.cz)

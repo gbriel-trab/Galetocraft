@@ -12,7 +12,7 @@ import conferir_vilas
 from vilas import montagem
 from vilas.obra import TAMANHOS, Obra, escrever, gerais
 
-ESTILOS = ("fazenda",)
+ESTILOS = ("fazenda", "praia")
 
 
 def obra(estilo):

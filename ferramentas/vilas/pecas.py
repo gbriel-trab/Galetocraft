@@ -7,6 +7,7 @@ Bloco se escreve como no jogo, "brick_stairs[facing=north,half=top]"; o que não
 canto de escada e baú duplo se ligam sozinhos em fechar(). Posição em que ninguém pôs nada fica como o terreno estiver; ar tem de ser
 posto ("air") para limpar o que houver ali.
 """
+import math
 from functools import cache
 
 from . import jogo, nbt
@@ -62,6 +63,10 @@ class Pincel:
         raise NotImplementedError
 
     def ver(self, x, y, z):
+        raise NotImplementedError
+
+    def na_roda(self, x, z):
+        """Se este lugar é do meio da praça, que fica livre para a Rinha."""
         raise NotImplementedError
 
     def dentro(self, x, y, z):
@@ -127,6 +132,9 @@ class _Virado(Pincel):
         wx, wz = self._onde(x, z)
         return self.base.dentro(wx, y + self.o[1], wz)
 
+    def na_roda(self, x, z):
+        return self.base.na_roda(*self._onde(x, z))
+
     def marcar(self, tipo, x, y, z, lado=None):
         wx, wz = self._onde(x, z)
         self.base.marcar(tipo, wx, y + self.o[1], wz, lado and _girar({"facing": lado}, self.giro, self.espelho)["facing"])
@@ -138,6 +146,7 @@ class Peca(Pincel):
         self.tam = (larg, alt, fundo)
         self.b = {}
         self.marcas = []
+        self.roda = None                                                        # numa praça: (x, z, raio) do meio
 
     def por(self, x, y, z, bloco, nbt=None):
         """bloco: texto, par (nome, props) ou função de (x, y, z), para as misturas."""
@@ -153,6 +162,9 @@ class Peca(Pincel):
 
     def dentro(self, x, y, z):
         return 0 <= x < self.tam[0] and 0 <= y < self.tam[1] and 0 <= z < self.tam[2]
+
+    def na_roda(self, x, z):
+        return self.roda is not None and math.hypot(x - self.roda[0], z - self.roda[1]) <= self.roda[2]
 
     def marcar(self, tipo, x, y, z, lado=None):
         self.marcas.append((tipo, x, y, z, lado))
