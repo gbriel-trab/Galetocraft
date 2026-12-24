@@ -152,14 +152,14 @@ public final class VitrineCena implements CenaNoJogo {
 		});
 		Vitrines.montar(palco, parede);
 		for (int n = 1; n <= 5; n++)
-			palco.comando(Vitrines.mostra("minecraft:feather", "\"minecraft:item_model\":\"galetocraft_teste:pena_" + n + "\"", (3 - n) * 1.25, 1.6, 6, 1.35, 180 + (n - 3) * 9));
+			palco.comando(Vitrines.mostra("minecraft:feather", "\"minecraft:item_model\":\"galetocraft_teste:pena_" + n + "\"", (3 - n) * 1.25, 1.6, 6, 1.35, (n - 3) * 9));
 		Vitrines.olhar(palco, new Vec3(0, Vitrines.CHAO + 1.6, 6), 5.2, 0, 0.2);
 		palco.esperar(30);
 		palco.foto("penas_captura");
 		Vitrines.montar(palco, parede);
 		for (int i = 0; i < ESPECIAIS.length; i++) {
 			final boolean cima = i < 6;
-			palco.comando(Vitrines.mostra("galetocraft:pena_" + ESPECIAIS[i], "", (cima ? 2.5 - i : 2 - (i - 6)) * 1.15, cima ? 2.45 : 1.15, 6, 1.15, 180 + (cima ? i - 2.5 : i - 8) * 6));
+			palco.comando(Vitrines.mostra("galetocraft:pena_" + ESPECIAIS[i], "", (cima ? 2.5 - i : 2 - (i - 6)) * 1.15, cima ? 2.45 : 1.15, 6, 1.15, (cima ? i - 2.5 : i - 8) * 6));
 		}
 		Vitrines.olhar(palco, new Vec3(0, Vitrines.CHAO + 1.8, 6), 5.4, 0, 0.1);
 		palco.esperar(30);

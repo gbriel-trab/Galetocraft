@@ -303,19 +303,19 @@ public final class VitrineIdeiasCena implements CenaNoJogo {
 					p.caixa(-2, -1, -3, 2, -1, 20, "coarse_dirt", "dirt_path", "coarse_dirt");
 					final String[] panos = { "yellow", "red", "light_blue" };
 					for (int i = 0; i < 3; i++) {
-						final int z = 5 + i * 5;
+						final int z = 9 + i * 4;
 						for (int x : new int[] { -3, 3 })
 							p.caixa(x, 0, z, x, 3, z, "stripped_birch_log");
 						p.caixa(-3, 4, z, 3, 4, z, panos[i] + "_wool", "white_wool");
 					}
-					for (int z = 0; z < 20; z += 2) {
+					for (int z = 8; z < 20; z += 2) {
 						p.por(-4, 0, z, "hay_block[axis=z]");
 						p.por(4, 0, z, "hay_block[axis=z]");
 					}
 				}), m -> {
-					montado(m, "cocorrego", Oficio.MORADOR, 5, em(1.1, 0, 6.4), 196);
-					montado(m, "renacoco", Oficio.MORADOR, 4, em(-1.2, 0, 8.2), 190);
-				}, List.of(), em(0.1, 1.5, 7), 6.2, 14, 0.5),
+					montado(m, "cocorrego", Oficio.MORADOR, 5, em(-0.6, 0, 5.2), 186);
+					montado(m, "renacoco", Oficio.MORADOR, 4, em(2.2, 0, 5.9), 200);
+				}, List.of(), em(0.7, 1.45, 5.7), 6.0, 38, 0.6),
 				new Foto("copa", new Vitrines.Cenario("12500", p -> {
 					VitrineCena.rua(p);
 					p.caixa(-1, 0, 7, 1, 1, 8, "smooth_quartz");
