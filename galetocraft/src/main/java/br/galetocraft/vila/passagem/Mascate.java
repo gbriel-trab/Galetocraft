@@ -20,8 +20,10 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.vehicle.DismountHelper;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -41,6 +43,11 @@ final class Mascate extends Viagem {
 	private static final int REPETE = 170;
 	/** Montado, a quantos graus de alguém o galeto fica quando se vira para ele, a quantos ele começa a se virar enquanto vende, e quanto vira por tick. */
 	private static final float DE_LADO = 38, DE_COSTAS = 80, VIRA = 4;
+	/**
+	 * Onde o galeto espera, do mais bonito ao que sobrar: blocos para trás e para o lado de quem vende, e quanto o lugar perde. As
+	 * panelas saem mais de um bloco para cada lado dele: atrás, na diagonal, elas não tapam ninguém.
+	 */
+	private static final double[][] VAGAS = { { 1, 2, 0 }, { 2, 1, 0 }, { 2, 2, 0.5 }, { 1, 3, 1 }, { 2, 0, 1.5 }, { 0, 3, 3 }, { -1, 3, 6 }, { 0, 2, 6 } };
 
 	private final GaloEntity galo;
 	private final double passo = DadosDaPassagem.get().mascate().passo();
@@ -227,18 +234,19 @@ final class Mascate extends Viagem {
 		passar(Passo.VAGA);
 	}
 
-	/** Um lugar livre ao lado de onde ele vai ficar, ou atrás: o galeto não tapa a toalha nem o freguês. */
+	/** Um lugar livre atrás ou ao lado de onde ele vai ficar: nem o galeto nem as panelas tapam a toalha, quem vende ou o freguês. */
 	private Vec3 vagaDoGalo(Canto canto) {
 		final Direction atras = canto.frente().getOpposite(), lado = canto.frente().getClockWise();
 		Vec3 melhor = galo.position();
 		double menor = Double.POSITIVE_INFINITY;
-		for (int[] v : new int[][] { { 0, 2 }, { 1, 2 }, { 2, 1 }, { 2, 0 }, { 0, 3 }, { 1, 3 }, { -1, 3 } })
+		for (double[] v : VAGAS)
 			for (int s = -1; s <= 1; s += 2) {
-				final BlockPos p = canto.posto().relative(atras, v[0]).relative(lado, v[1] * s);
+				final BlockPos p = canto.posto().relative(atras, (int) v[0]).relative(lado, (int) v[1] * s);
 				final Vec3 pe = Vec3.atBottomCenterOf(p);
 				if (!Canto.piso(mundo, p) || !mundo.noCollision(galo, galo.getDimensions(galo.getPose()).makeBoundingBox(pe).inflate(0.1, 0, 0.1)))
 					continue;
-				final double custo = pe.distanceTo(galo.position()) + v[0] * 0.5;
+				final boolean raspa = !mundo.noCollision(galo, AABB.ofSize(pe.add(0, 1.9, 0), 2.4, 1.4, 2.4));
+				final double custo = pe.distanceTo(galo.position()) * 0.5 + v[2] + (raspa ? 2 : 0);
 				if (custo < menor) {
 					menor = custo;
 					melhor = pe;
@@ -247,17 +255,39 @@ final class Mascate extends Viagem {
 		return melhor;
 	}
 
-	/** Leva o galeto até o canto dele e apeia. */
+	/** Leva o galeto até o canto dele, vira-o para a freguesia e apeia. */
 	private void vaga() {
 		final double falta = galo.position().subtract(parada.vaga).horizontalDistance();
 		if (falta < 0.35 || eu.tickCount - passoDesde > MAXIMO_MANOBRA) {
 			galo.getNavigation().stop();
-			parada.vaga = galo.position();
-			eu.stopRiding();
-			mundo.playSound(null, eu.getX(), eu.getY(), eu.getZ(), SoundEvents.SADDLE_UNEQUIP.value(), eu.getSoundSource(), 0.8f, 0.9f);
-			passar(Passo.POSTO);
+			final float torto = torto(parada.canto.chao(mundo).add(Vec3.atLowerCornerOf(parada.canto.frente().getUnitVec3i()).scale(3)));
+			girar(torto);
+			if (Math.abs(torto) <= VIRA) {
+				parada.vaga = galo.position();
+				apear();
+				passar(Passo.POSTO);
+			}
 		} else if (falta < 1.6 || galo.getNavigation().isDone())
 			encostar(galo, parada.vaga, passo);
+	}
+
+	/** Desce para o lado da toalha: do outro, ele teria de atravessar o galeto. */
+	private void apear() {
+		final Vec3 p = galo.position().add(posto().subtract(galo.position()).multiply(1, 0, 1).normalize().scale(1.05));
+		final Vec3 chao = DismountHelper.findSafeDismountLocation(eu.getType(), mundo, BlockPos.containing(p), false);
+		eu.stopRiding();
+		if (chao != null)
+			eu.setPos(chao);
+		mundo.playSound(null, eu.getX(), eu.getY(), eu.getZ(), SoundEvents.SADDLE_UNEQUIP.value(), eu.getSoundSource(), 0.8f, 0.9f);
+	}
+
+	/** Quantos graus o galeto ainda tem de virar para olhar para lá. */
+	private float torto(Vec3 para) {
+		return Mth.wrapDegrees(Estrada.giro(galo.position(), para) - galo.getYRot());
+	}
+
+	private void girar(float graus) {
+		galo.setYRot(Mth.wrapDegrees(galo.getYRot() + Math.clamp(graus, -VIRA, VIRA)));
 	}
 
 	// ---------------------------------------------------------------- armar, vender, guardar
@@ -302,10 +332,10 @@ final class Mascate extends Viagem {
 	private void virarPara(ServerPlayer p, float folga) {
 		if (!eu.isPassenger() || galo.isRemoved())
 			return;
-		final float falta = Mth.wrapDegrees(Estrada.giro(galo.position(), p.position()) - galo.getYRot());
-		virando = Math.abs(falta) > (virando ? DE_LADO + 1 : folga);
+		final float torto = torto(p.position());
+		virando = Math.abs(torto) > (virando ? DE_LADO + 1 : folga);
 		if (virando)
-			galo.setYRot(Mth.wrapDegrees(galo.getYRot() + Math.signum(falta) * Math.min(VIRA, Math.abs(falta) - DE_LADO)));
+			girar(torto - Math.signum(torto) * DE_LADO);
 	}
 
 	@Override

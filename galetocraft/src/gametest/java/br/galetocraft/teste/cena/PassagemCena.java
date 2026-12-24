@@ -25,6 +25,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -106,14 +107,21 @@ public final class PassagemCena implements CenaNoJogo {
 		deLado("mascate_3_montado_frente", 6.5, 14, 0.8, 40);
 		deLado("mascate_3_montado_tras", 6.5, 205, 1.2, 40);
 		palco.conferir(correrAte(1200, () -> nele(v -> !v.isPassenger())), "perto do jogador, ele apeia");
-		palco.conferir(correrAte(400, () -> momento().equals("ARMANDO")), "e vai para o canto dele");
+		final GaloEntity galo = palco.noServidor(p -> cargueiro(p));
+		int dentro = 0;
+		for (int i = 0; i < 400 && !momento().equals("ARMANDO"); i += 2) {
+			dentro += nele(v -> v.getBoundingBox().intersects(galo.getBoundingBox())) ? 1 : 0;
+			Relogio.acelerar(palco, 2);
+		}
+		palco.conferirIgual("ARMANDO", momento(), "e vai para o canto dele");
+		palco.conferirIgual(0, dentro, "sem atravessar o galeto");
 		palco.esperar(46);
 		olhar();
 		palco.foto("mascate_4_armando");
 		palco.conferir(correrAte(300, () -> momento().equals("VENDENDO")), "abre a mala e vende (" + fala() + ")");
 		palco.conferir(distancia() < 9, "para perto (a " + distancia() + ")");
-		final GaloEntity galo = palco.noServidor(p -> cargueiro(p));
-		palco.conferir(galo != null && nele(v -> v.distanceTo(galo) < 6 && !v.getBoundingBox().intersects(galo.getBoundingBox())), "o galeto espera ao lado, sem ninguém dentro de ninguém");
+		palco.conferir(nele(v -> v.distanceTo(galo) < 6 && !v.getBoundingBox().intersects(galo.getBoundingBox())), "o galeto espera ao lado, sem ninguém dentro de ninguém");
+		palco.conferir(nele(v -> aVista(v, galo)), "de quem chega para comprar, as panelas não o tapam");
 		palco.esperar(10);
 		emFrente(3.4, 1.4);
 		palco.esperar(4);
@@ -607,6 +615,15 @@ public final class PassagemCena implements CenaNoJogo {
 		return nele(Passagem::testeMomento);
 	}
 
+	/** De nenhum lugar na frente da toalha o galeto ou a carga dele fica entre quem olha e o mascate. */
+	static boolean aVista(ViajanteEntity v, GaloEntity galo) {
+		final AABB carga = galo.getBoundingBox().inflate(0.6, 0.6, 0.6);
+		for (int g = -45; g <= 45; g += 15)
+			if (carga.clip(v.getEyePosition().add(Vec3.directionFromRotation(0, v.getYRot() + g).scale(5)), v.getEyePosition()).isPresent())
+				return false;
+		return true;
+	}
+
 	private String fala() {
 		return nele(v -> v.fala().getString().isEmpty() ? "" : v.fala().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents t ? t.getKey() : v.fala().getString());
 	}
@@ -633,7 +650,7 @@ public final class PassagemCena implements CenaNoJogo {
 		return palco.noServidor(p -> (int) doMundo(p).stream().filter(ViajanteEntity.class::isInstance).count());
 	}
 
-	private static GaloEntity cargueiro(ServerPlayer p) {
+	static GaloEntity cargueiro(ServerPlayer p) {
 		return doMundo(p).stream().filter(e -> e instanceof GaloEntity g && g.papel() == Papel.CARGUEIRO).map(GaloEntity.class::cast).findFirst().orElse(null);
 	}
 
