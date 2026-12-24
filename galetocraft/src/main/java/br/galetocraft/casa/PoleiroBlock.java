@@ -92,7 +92,7 @@ public final class PoleiroBlock extends BlocoAlto implements EntityBlock {
 	}
 
 	public static void registrar() {
-		POLEIRO = ModBlocos.registrar("poleiro", PoleiroBlock::new, propriedades().mapColor(MapColor.WOOD).sound(SoundType.WOOD));
+		POLEIRO = ModBlocos.registrar("poleiro", PoleiroBlock::new, propriedades().mapColor(MapColor.WOOD).sound(SoundType.WOOD), ModBlocos.comDica("poleiro"));
 		PoleiroMemoria.registrar(POLEIRO);
 		Moradores.registrar();
 		BalaioRegras.carregar();

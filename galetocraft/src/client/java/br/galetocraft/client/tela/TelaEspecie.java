@@ -290,9 +290,8 @@ public class TelaEspecie extends TelaBase {
 					dica.addAll(font.split(Textos.t("especie.assinatura")
 							.withColor(0xFFC23D), 200));
 				else if (mestre) {
-					final Aprendizado.Mestre esp2 = ap.especialista(it.elemento());
-					if (esp2 != null)
-						dica.addAll(font.split(Textos.t("especie.mestre.especialista", esp2.nome(lingua)).withColor(0x9FD0FF), 200));
+					final int classe = Aprendizado.complexidade(it);
+					dica.addAll(font.split(Textos.t(classe == 0 ? "especie.mestre.qualquer" : "mestres.forte." + classe).withColor(0x9FD0FF), 200));
 				} else if (sabeNivel)
 					dica.addAll(font.split(Textos.t("especie.nivel.aprende", it.nivel()).withColor(0xB8F0A0), 200));
 				else

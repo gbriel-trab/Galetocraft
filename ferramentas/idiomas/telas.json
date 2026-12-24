@@ -87,9 +87,9 @@
   "especie.nivel.aprende": ["Aprende sozinho ao chegar no nível %s.", "Learns it on its own at level %s."],
   "especie.nivel.visto": ["Visto em combate. O nível em que ele aprende ainda é um mistério.", "Seen in battle. The level it learns this at is still a mystery."],
   "especie.mestre": ["Treino com Mestre", "Master training"],
-  "especie.mestre.dica": ["Encontre os Mestres Elementais para descobrir o que a espécie aprende em treino. Qualquer um dos 7 Mestres ensina; cada um é especialista no seu elemento.", "Find the Elemental Masters to discover what this species learns in training. Any of the 7 Masters can teach it; each one specializes in their own element."],
+  "especie.mestre.dica": ["Encontre os Mestres Elementais para descobrir o que a espécie aprende em treino. Qualquer um dos 7 ensina; golpe forte pede um Veterano ou um Mestre.", "Find the Elemental Masters to discover what this species learns in training. Any of the 7 can teach it; strong moves take a Veteran or a Master."],
   "especie.mestre.oculto": ["Ainda não descoberto. Os Mestres Elementais revelam o que esta espécie aprende em treino.", "Not discovered yet. The Elemental Masters reveal what this species learns in training."],
-  "especie.mestre.especialista": ["Especialista: %s (qualquer Mestre ensina)", "Specialist: %s (any Master can teach it)"],
+  "especie.mestre.qualquer": ["Qualquer Mestre ensina.", "Any Master can teach it."],
   "especie.assinatura": ["★ Golpe original desta espécie: ela aprende sozinha, sem Mestre.", "★ This species' signature move: it learns it on its own, no Master needed."],
   "especie.sem_grade": ["Ainda sem grade de aprendizado no banco.", "No learning table for this species yet."],
 

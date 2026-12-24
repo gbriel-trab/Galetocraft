@@ -30,7 +30,7 @@
   "rinha.tela.embalo.tecla": ["E", "E"],
   "rinha.tela.embalo.cheia": ["Sua torcida encheu! Ligue e escolha um golpe de ataque: ele age primeiro, causa +50%% de dano e não pode ser esquivado.", "Your crowd is full! Turn it on and pick an attack: it goes first, deals +50%% damage and can't be dodged."],
   "rinha.tela.embalo.vazia": ["Acende quando a torcida enche.", "Lights up when the crowd is full."],
-  "rinha.tela.torcida.pontos": ["Golpe que o bando ainda não usou nesta Rinha: +20. Perder um galeto: +50. Super eficaz, golpe forte, esquiva, estado e nocaute: +10. Ela acompanha você de uma Rinha para outra.", "A move your Flock hasn't used in this Rinha yet: +20. Losing a galeto: +50. Super effective, strong hit, dodge, status and knockout: +10. It follows you from one Rinha to the next."],
+  "rinha.tela.torcida.pontos": ["Golpe que o bando ainda não usou nesta Rinha: +20. Perder um galeto: +50. Super eficaz, golpe forte, esquiva, estado, nocaute e acertar com pouco Vigor: +10. Ela acompanha você de uma Rinha para outra.", "A move your Flock hasn't used in this Rinha yet: +20. Losing a galeto: +50. Super effective, strong hit, dodge, status, knockout and landing a hit on low Vigor: +10. It follows you from one Rinha to the next."],
   "rinha.tela.faltam": ["faltam %s", "%s to go"],
   "rinha.tela.torcida.de": ["Torcida de %1$s %2$s/%3$s", "%1$s's crowd %2$s/%3$s"],
   "rinha.tela.torcida.adversario": ["Torcida do adversário %1$s/%2$s", "The foe's crowd %1$s/%2$s"],
