@@ -51,7 +51,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * GALETO_MUNDO=inteiro: as vilas nascendo com o terreno, em campo, ladeira, mata e beira d'água. O jogo tem de achar a mais perto sem
- * criar terreno, e no lugar em que ele diz tem de haver mesmo a vila. GALETO_VILA=ladeira,agua,mata,cidade escolhe quais visitar.
+ * criar terreno, e no lugar em que ele diz tem de haver mesmo a vila. GALETO_VILA=ladeira,agua,mata,cidade escolhe quais visitar;
+ * caminhos passa por muitas, sem fotos, e conta a quantas portas se chega a pé.
  * Com GALETO_ESTILO=praia, vai só às daquele estilo: sitio, vila e cidade são as mais perto do meio do mundo; neve, a mais perto em terra onde neva.
  */
 public final class VilaNoMundoCena implements CenaNoJogo {
@@ -82,6 +83,10 @@ public final class VilaNoMundoCena implements CenaNoJogo {
 			else {
 				if (todas == null)
 					todas = levantar(palco, estilo);
+				if (qual.equals("caminhos")) {
+					caminhos(palco, todas.keySet());
+					continue;
+				}
 				v = switch (qual) {
 					case "ladeira" -> melhor(todas, "vila", 0);
 					case "agua" -> melhor(todas, "sitio", 1);
@@ -253,6 +258,60 @@ public final class VilaNoMundoCena implements CenaNoJogo {
 				n++;
 			}
 		return new double[] { alto - baixo, agua / (double) n, mata / (double) n };
+	}
+
+	/** Em muitas vilas, quantas portas e bancas se alcançam a pé da praça; e, das outras, quanto se teria de subir de uma vez para chegar lá. */
+	private static void caminhos(Palco palco, Set<Vila> todas) {
+		final long ate = System.nanoTime() + 600_000_000_000L;
+		final int[] soma = new int[3];
+		VilaCena.desenharLonge(palco, 5);
+		for (Vila v : todas.stream().sorted(Comparator.comparingDouble(v -> v.praca().distSqr(BlockPos.ZERO))).toList()) {
+			if (System.nanoTime() > ate)
+				break;
+			final BlockPos c = v.praca();
+			final int raio = v.tamanho().equals("cidade") ? 7 : v.tamanho().equals("vila") ? 5 : 4;
+			palco.comando("tp @p " + c.getX() + " " + (c.getY() + 60) + " " + c.getZ() + " 0 -90"); // de olho no céu, que se desenha depressa
+			palco.servidor.runOnServer(s -> s.getPlayerList().setViewDistance(raio + 1));
+			palco.carregar(c.getX() - raio * 16, c.getZ() - raio * 16, c.getX() + raio * 16, c.getZ() + raio * 16);
+			palco.log(palco.noServidor(p -> {
+				final ServerLevel m = (ServerLevel) p.level();
+				final BoundingBox caixa = comeco(m, c).getBoundingBox(), ande = caixa.inflatedBy(6, 40, 6);
+				final List<BlockPos> alvos = AcessoVilas.casas(m, caixa).stream().filter(k -> k.oficio() != null || k.porta()).map(AcessoVilas.Casa::posto).toList();
+				final List<BlockPos> longe = faltam(m, c, ande, alvos, APe.Jeito.GENTE);
+				final Map<BlockPos, Integer> degrau = new LinkedHashMap<>();
+				for (int sobe : new int[] { 2, 3, 4, 6, 9, 14 })
+					if (degrau.size() < longe.size()) {
+						final List<BlockPos> ainda = faltam(m, c, ande, longe, APe.Jeito.GENTE.sobe(sobe));
+						longe.stream().filter(b -> !ainda.contains(b)).forEach(b -> degrau.putIfAbsent(b, sobe));
+					}
+				soma[0]++;
+				soma[1] += alvos.size();
+				soma[2] += longe.size();
+				return String.format(Locale.ROOT, "caminhos %s de %s em %s: o terreno sobe e desce %s; %d portas e bancas, sem caminho %d %s", v.tamanho(), v.estilo(), c.toShortString(), desnivel(m, c, 48), alvos.size(),
+						longe.size(), longe.stream().map(b -> b.toShortString() + " subindo " + degrau.getOrDefault(b, 99)).toList());
+			}));
+		}
+		palco.servidor.runOnServer(s -> s.getPlayerList().setViewDistance(10));
+		palco.log(soma[0] + " vilas, " + soma[1] + " portas e bancas: " + soma[2] + " sem caminho a pé da praça");
+		palco.conferir(soma[0] >= 10 && soma[2] * 100 <= soma[1], "de cada cem portas e bancas, no máximo uma fica sem caminho a pé: " + soma[2] + " de " + soma[1] + ", em " + soma[0] + " vilas");
+	}
+
+	private static List<BlockPos> faltam(ServerLevel m, BlockPos praca, BoundingBox ate, List<BlockPos> alvos, APe.Jeito jeito) {
+		final var chega = APe.alcance(m, praca, ate, jeito);
+		return alvos.stream().filter(a -> !chega.contains(a)).toList();
+	}
+
+	/** Quanto o terreno sobe e desce da praça até a esta distância dela, antes de a vila ajeitá-lo. */
+	private static String desnivel(ServerLevel m, BlockPos praca, int longe) {
+		final var fonte = m.getChunkSource();
+		int baixo = 999, alto = -999;
+		for (int x = -1; x <= 1; x++)
+			for (int z = -1; z <= 1; z++) {
+				final int y = fonte.getGenerator().getBaseHeight(praca.getX() + x * longe, praca.getZ() + z * longe, Heightmap.Types.WORLD_SURFACE_WG, m, fonte.randomState());
+				baixo = Math.min(baixo, y);
+				alto = Math.max(alto, y);
+			}
+		return "+" + (alto - praca.getY()) + (baixo - praca.getY());
 	}
 
 	private static Vila melhor(Map<Vila, double[]> todas, String tamanho, int por) {

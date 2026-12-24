@@ -193,7 +193,9 @@ public final class VilaCena implements CenaNoJogo {
 		olhar(palco, olho, alvo);
 		palco.fazerNoCliente(mc -> mc.options.hideGui = true);
 		palco.esperar(30);
-		palco.esperarAte(300, () -> palco.noServidor(p -> p.level().getEntitiesOfClass(PovoEntity.class, AABB.ofSize(olho, 2.6, 2, 2.6)).isEmpty())); // alguém passando bem na frente da câmera
+		final AABB perto = AABB.ofSize(olho, 2.6, 2, 2.6); // ninguém passando bem na frente da câmera, nem falando tão perto que o balão tape a vista
+		palco.esperarAte(300, () -> palco.noServidor(p -> p.level().getEntitiesOfClass(PovoEntity.class, perto.inflate(2),
+				e -> e.getBoundingBox().intersects(perto) || !e.fala().getString().isEmpty() && e.getEyePosition().closerThan(olho, 2.9)).isEmpty()));
 		final int[] pronto = {0};
 		palco.esperarAte(300, () -> (pronto[0] = palco.noCliente(mc -> mc.levelRenderer.hasRenderedAllSections()) ? pronto[0] + 1 : 0) >= 8); // um pedaço que acaba de chegar abre a vista para o seguinte
 		palco.foto(nome);

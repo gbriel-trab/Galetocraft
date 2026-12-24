@@ -6,6 +6,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -13,6 +14,7 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -77,9 +79,19 @@ public final class AcessoVilas {
 
 	private AcessoVilas() {}
 
-	/** As casas carregadas deste mundo, sempre na mesma ordem. */
+	/** As casas que já acordaram neste mundo, sempre na mesma ordem. */
 	public static List<Casa> casas(ServerLevel mundo) {
-		return Povo.casas(mundo).sorted(Comparator.comparingLong(c -> c.getBlockPos().asLong())).map(c -> new Casa(c.getBlockPos(), c.frente(), c.oficio(),
+		return casas(Povo.casas(mundo));
+	}
+
+	/** Todas as desta caixa, mesmo as que ainda dormem: basta o terreno estar carregado. */
+	public static List<Casa> casas(ServerLevel mundo, BoundingBox caixa) {
+		return casas(ChunkPos.rangeClosed(new ChunkPos(caixa.minX() >> 4, caixa.minZ() >> 4), new ChunkPos(caixa.maxX() >> 4, caixa.maxZ() >> 4))
+				.flatMap(p -> mundo.getChunk(p.x, p.z).getBlockEntities().values().stream()).filter(b -> b instanceof LugarMemoria && caixa.isInside(b.getBlockPos())).map(b -> (LugarMemoria) b));
+	}
+
+	private static List<Casa> casas(Stream<LugarMemoria> quais) {
+		return quais.sorted(Comparator.comparingLong(c -> c.getBlockPos().asLong())).map(c -> new Casa(c.getBlockPos(), c.frente(), c.oficio(),
 				c.getBlockState().getBlock() instanceof CapachoBlock, c.gente(),
 				IntStream.range(0, c.gente()).mapToObj(i -> c.pessoa(i) == null ? "" : c.nome(i).getString() + "/" + c.corpo(i)).toList(), c.lugares())).toList();
 	}
