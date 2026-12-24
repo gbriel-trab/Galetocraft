@@ -222,11 +222,15 @@ public final class VilaNoMundoCena implements CenaNoJogo {
 		}), "a nossa busca sabe de todas as vilas que o /locate acha");
 	}
 
-	/** As vilas de uma região grande (todas, ou as de um estilo), com o quanto o chão sobe e desce em cada uma, e quanto dela cai em água e em mata. */
+	/**
+	 * As vilas de uma região grande (todas, ou as de um estilo, que são poucas e se procuram mais longe), com o quanto o chão sobe e desce em
+	 * cada uma, e quanto dela cai em água e em mata.
+	 */
 	private static Map<Vila, double[]> levantar(Palco palco, String estilo) {
 		final Map<Vila, double[]> l = new LinkedHashMap<>();
-		for (int x = -4000; x <= 4000; x += 800)
-			for (int z = -4000; z <= 4000; z += 800) {
+		final int longe = estilo == null ? 4000 : 12000;
+		for (int x = -longe; x <= longe; x += 800)
+			for (int z = -longe; z <= longe; z += 800) {
 				final BlockPos daqui = new BlockPos(x, 64, z);
 				palco.fazerNoServidor(p -> {
 					final ServerLevel m = (ServerLevel) p.level();
