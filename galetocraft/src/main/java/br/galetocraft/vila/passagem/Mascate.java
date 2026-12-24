@@ -45,9 +45,9 @@ final class Mascate extends Viagem {
 	private static final float DE_LADO = 38, DE_COSTAS = 80, VIRA = 4;
 	/**
 	 * Onde o galeto espera, do mais bonito ao que sobrar: blocos para trás e para o lado de quem vende, e quanto o lugar perde. As
-	 * panelas saem mais de um bloco para cada lado dele: atrás, na diagonal, elas não tapam ninguém.
+	 * panelas saem mais de um bloco para cada lado dele: atrás e dois blocos para o lado, ninguém tapa ninguém.
 	 */
-	private static final double[][] VAGAS = { { 1, 2, 0 }, { 2, 1, 0 }, { 2, 2, 0.5 }, { 1, 3, 1 }, { 2, 0, 1.5 }, { 0, 3, 3 }, { -1, 3, 6 }, { 0, 2, 6 } };
+	private static final double[][] VAGAS = { { 1, 2, 0 }, { 2, 2, 0 }, { 1, 3, 1 }, { 2, 1, 1.5 }, { 2, 0, 2 }, { 0, 3, 3 }, { -1, 3, 6 }, { 0, 2, 6 } };
 
 	private final GaloEntity galo;
 	private final double passo = DadosDaPassagem.get().mascate().passo();
