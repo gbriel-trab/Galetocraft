@@ -272,7 +272,7 @@ public class TelaPlantel extends TelaBase {
 				figura(g, naMao.quem().especie(), mx - FIGURA / 2 + 2, my - FIGURA / 2, FIGURA, 0x50000000);
 			figura(g, naMao.quem().especie(), mx - FIGURA / 2, my - FIGURA / 2 - (teclado ? 9 + (int) Math.round(1.5 * Math.sin(Util.getMillis() / 160.0)) : 2), FIGURA, INTEIRO);
 		} else if (dicaEmbaixo)
-			Terreiro.dicaEm(g, font, dica, Math.min(prontosX - 8, width - 20 - dica.stream().mapToInt(font::width).max().orElse(0)), prontoY(BandosProntos.QUANTOS) + 13);
+			Terreiro.dicaEm(g, font, dica, Math.min(prontosX - 8, width - 20 - dica.stream().mapToInt(font::width).max().orElse(0)), prontoY(BandosProntos.QUANTOS) + 15);
 		else if (!dica.isEmpty() && voos.isEmpty() && solto == null)
 			Terreiro.dica(g, font, dica, mx, my);
 	}
