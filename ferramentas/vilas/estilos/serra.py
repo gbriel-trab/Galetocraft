@@ -1484,3 +1484,97 @@ def pracinha_do_ipe(c):
     ladrilho(p, 8, C, 2)
     p.marcar("ponto", 8, C + 1, 3).marcar("ponto", 8, C + 1, 10).marcar("ponto", 4, C + 1, 7).marcar("ponto", 12, C + 1, 7)
     return p.fechar()
+
+
+# ------------------------------------------------------------------ a rua e a entrada
+def calcamento(x, z, semente, calcada):
+    """O pé de moleque com a capistrana, a faixa de pedra lisa que corre no meio da rua: de um bloco na vila, de três na cidade."""
+    return LISA(x, 0, z) if x == 4 or calcada and x in (3, 5) else REDONDA(x, semente, z)
+
+
+def leito(p, e, comprido, oeste, leste, semente, calcada):
+    """A ladeira da serra: pedra redonda com a faixa lisa no meio, mureta com musgo e vaso, samambaia atrás dela e lampião de braço por cima da rua."""
+    meio = comprido // 2
+    for z in range(comprido):
+        for x in range(2, 7):
+            if calcada or x not in (2, 6) or acaso(x, 0, z, semente) > .15:
+                p.por(x, 0, z, calcamento(x, z, semente, calcada))
+    for x, fora, dentro, tem in ((1, 0, 2, oeste), (7, 8, 6, leste)):
+        for z in range(comprido):
+            passa = tem and meio - 8 <= z <= meio + 8
+            k = (z + (4 if x == 7 else 0)) % 9
+            if passa:
+                p.por(fora, 0, z, LISA).por(x, 0, z, LISA)
+            elif 0 < z < comprido - 1:
+                q = acaso(x, 1, z, semente)
+                if k in (0, 8):
+                    p.por(x, 0, z, MURO).por(x, 1, z, MURO).por(x, 2, z, "potted_fern" if q < .4 else e.cores[int(q * 37) % 4].flores[int(q * 91) % 3] if q < .75 else "moss_carpet")
+                elif k != 4 and q < .88:
+                    p.por(x, 0, z, MURO).por(x, 1, z, "mossy_cobblestone_wall" if acaso(x, 2, z, semente) < .45 else "cobblestone_wall")
+                if acaso(fora, 1, z, semente + 2) < .8:
+                    p.por(fora, 0, z, e.canteiro)
+                    f = sortear("fern*4|pink_petals*3|short_grass|azalea|lily_of_the_valley", acaso(fora, 2, z, semente))
+                    p.por(fora, 1, z, f + "[facing=%s,flower_amount=3]" % GIRO[z % 4] if f == "pink_petals" else f)
+            if k == 4 and 0 < z < comprido - 1:
+                p.por(x, 0, z, MURO).por(x, 1, z, e.pe).encher((x, 2, z), (x, 4, z), e.cerca).por(dentro, 4, z, e.cerca).por(dentro, 3, z, e.luz + "[hanging=true]")
+
+
+def porteira(e, calcada=False):
+    """A entrada é o aqueduto velho, que traz a água do morro para a vila: a estrada passa no arco do meio, com a placa pendurada, e de um lado a água cai do
+    alto num tanque."""
+    C, T, D = CHAO, 7, CHAO + 9
+    p = Peca(17, 22, 15)
+    a, b, d, g = e.cores
+    for z in range(15):
+        for x in range(6, 11):
+            if calcada or x not in (6, 10) or acaso(x, 0, z, 4) > .2 and z > 1:
+                p.por(x, C, z, calcamento(x - 4, z, 4, calcada))
+    p.encher((0, 0, T - 1), (5, C, T + 1), MURO).encher((11, 0, T - 1), (16, C, T + 1), MURO)
+    p.encher((0, C + 1, T - 1), (16, D, T + 1), e.parede).encher((0, C + 1, T - 1), (16, C + 2, T + 1), MURO)
+    # os arcos: o grande, da estrada, e um menor de cada lado
+    for x0, x1, topo in ((6, 10, C + 7), (1, 3, C + 6), (13, 15, C + 6)):
+        p.encher((x0, C + 1, T - 1), (x1, topo - 1, T + 1), "air")
+        if x1 - x0 > 2:
+            p.encher((x0 + 1, topo, T - 1), (x1 - 1, topo, T + 1), "air")
+        for z in range(T - 1, T + 2):
+            for h in range(1 + (x1 - x0 > 2)):
+                p.por(x0 + h, topo - 1 + h, z, "tuff_brick_stairs[facing=west,half=top]").por(x1 - h, topo - 1 + h, z, "tuff_brick_stairs[facing=east,half=top]")
+        for z in (T - 1, T + 1):                                                 # as pedras da volta
+            for h in range(2 + (x1 - x0 > 2)):
+                for x in (x0 - 1 + h, x1 + 1 - h):
+                    p.por(x, topo - 1 + h, z, SABAO)
+            p.por(x0 - 1, topo - 2, z, "polished_tuff").por(x1 + 1, topo - 2, z, "polished_tuff").encher((x0 + 2, topo + 1, z), (x1 - 2, topo + 1, z), SABAO)
+            p.por((x0 + x1) // 2, topo + (x1 - x0 > 2), z, "chiseled_tuff_bricks")
+    # o rego, lá em cima, com mato nas beiras
+    for x in range(17):
+        for z, lado in ((T - 2, "south"), (T + 2, "north")):
+            p.por(x, D, z, "tuff_brick_stairs[facing=%s,half=top]" % lado)
+        p.por(x, D + 1, T, "water" if 0 < x < 16 else SABAO)
+        for z in (T - 1, T + 1):
+            k = acaso(x, 1, z, 91)
+            p.por(x, D, z, SABAO).por(x, D + 1, z, "moss_block" if k < .3 else SABAO)
+            if k < .55:
+                p.por(x, D + 2, z, "fern" if k < .16 else "azalea" if k < .22 else "short_grass" if k < .3 else "moss_carpet")
+    # a queda e o tanque
+    p.por(2, D + 1, T - 1, "water[level=1]").por(2, D + 2, T - 1, "air").por(2, D, T - 2, "air").por(2, D + 1, T - 2, "water[level=2]").encher((2, C + 2, T - 2), (2, D, T - 2), "water[level=8]")
+    p.encher((0, C, 2), (4, C, T - 2), LISA).encher((0, C + 1, 2), (4, C + 1, T - 2), "polished_tuff").encher((1, C + 1, 3), (3, C + 1, T - 2), "water")
+    p.por(0, C + 2, 2, "potted_fern").por(4, C + 2, 2, e.luz)
+    # a placa e a luz
+    p.por(8, C + 6, T, "air")
+    placa(p, 8, C + 6, T, "north")
+    for x in (5, 11):
+        lampiao_de_parede(p, x, C + 4, T - 1), lampiao_de_parede(p, x, C + 4, T + 1, "south")
+    p.por(14, C + 5, T, e.luz + "[hanging=true]").por(2, C + 5, T, e.luz + "[hanging=true]")
+    primavera(p, [(x, T - 2) for x in (12, 13, 15, 16)], C + 1, C + 6, 92, .75), primavera(p, [(x, T + 2) for x in range(0, 5)], C + 1, C + 6, 93, .75)
+    # o barranco dos lados
+    for x0, x1 in ((0, 4), (12, 16)):
+        for x in range(x0, x1 + 1):
+            for z in (0, 14):
+                if x not in (4, 12):
+                    p.por(x, C, z, MURO).por(x, C + 1, z, "mossy_cobblestone_wall" if acaso(x, 3, z, 94) < .5 else "cobblestone_wall")
+    ipe_da_serra(p, 13, C + 1, 11, 3, 5, 2.7)
+    jabuticabeira(p, 2, C + 1, 11, 2, 2.2)
+    for x0, z0, x1, z1 in ((0, 1, 5, 1), (12, 1, 16, 4), (12, 9, 16, 13), (0, 9, 4, 13)):
+        plantar(p, e, x0, z0, x1, z1, C + 1, FOLHAGEM, x0 + z0, .6)
+    assentar(p, e)
+    return p.encaixe(8, C + 1, 14, "south", RUA, RUA, "minecraft:empty")
