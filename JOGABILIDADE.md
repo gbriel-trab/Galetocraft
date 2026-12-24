@@ -243,7 +243,8 @@ As três teclas podem ser trocadas em Opções › Controles.
 | Ninho | O seu reduto | Sempre |
 | Poleiro | O seu poleiro | Sempre |
 | Trouxa vermelha | Onde você caiu | Até você voltar lá |
-| Casinhas, barraca e caixote | Vila, comerciante e mascate | Vêm com as vilas |
+| Casinhas e barraca | Vila e comerciante | Vêm com as vilas |
+| Caixote | Mascate, regatão ou feira no sino | Depois que você os vê, a até 40 blocos (a feira, quando o sino toca), até irem embora |
 
 O que está longe espera na beira do mapa, mostrando o lado: o que você está seguindo, os Mestres, a vila mais perto e as suas marcas mais perto, até seis ao todo. Numa cidade cheia, as bancas que ficariam uma em cima da outra só aparecem com o mapa mais perto.
 
@@ -449,6 +450,34 @@ Onde mora cada coisa:
 - **Cenas:** Vila (`GALETO_VILA=sitio,vila,cidade` escolhe quais) e, com `GALETO_MUNDO=normal`, VilaNoMundo.
 
 A carne de boi e a de carneiro só vinham do baú do açougueiro das vilas antigas: em terra nova elas não têm mais de onde vir. A bodega e as bancas vendem comida no lugar delas.
+
+## Gente de passagem (24/12, versão 0.4.0)
+
+Quem mora longe de vila também recebe visita.
+
+| Quem | Como chega | O que faz |
+|---|---|---|
+| **Mascate** | por terra, montado num Cabacocó com manta, balaios, panelas e a mala | apeia perto do jogador, abre a mala e a toalha no chão e vende até o fim da tarde. Sem um canto plano por perto, vende de cima da sela |
+| **Regatão** | por rio, lago ou mar, remando uma canoa de tolda com carranca de galeto | encosta de lado na água mais perto e vende dali mesmo |
+| **Feira no sino** | três ou quatro feirantes a pé, com a barraca enrolada nas costas | armam em volta do sino, cada um com o toldo do ofício dele, e desmontam ao entardecer |
+
+- **Quando:** um dia em cada três vem o mascate ou o regatão, um dos dois, entre 6h30 e 14h30. Quem tem a vez é sorteado; se o lugar não deixa (não há água, não há caminho), vem o outro. Cada sino tem o dia dele, também um em cada três.
+- **Chegam de verdade:** saem de um lugar que ninguém está vendo, a 32 a 48 blocos, vêm devagar e gritam o pregão de longe ("Olha a panela!"). Quem está de viagem os encontra pela frente. Às 17h arrumam tudo, acenam e pegam a estrada, e só somem quando ninguém está olhando.
+- **Um de cada vez:** eles não chegam junto com um galista, com um Mestre nem com a roda da Noite dos sete. Dois jogadores perto um do outro recebem o mesmo.
+- **Comprar:** clicar na pessoa, no galeto carregado, na canoa, na toalha ou no balcão abre a mesma loja. O mascate e o regatão só trocam; os da feira vendem por Grãos, como nas bancas das vilas.
+- **O sino:** vale qualquer um, o das vilas vazias do Minecraft em mundo antigo ou um que você pôs no seu terreiro. O primeiro feirante que chega toca, e a linha de aviso diz "Tem feira no sino!". Precisa de lugar plano para pelo menos duas barracas, a 4 a 10 blocos do sino. Tirou o sino, a feira vai embora. As nossas vilas têm bancas, então nelas o sino não chama ninguém.
+- **Não mexem em nada:** toalha, barracas e canoa são desenho. Nenhum bloco muda, e o balcão some com a pessoa.
+- **No mapa:** aparecem depois que você os vê, até irem embora.
+- **Quem sai e volta** no mesmo dia os encontra no mesmo lugar. Fechar o mundo com o mascate por perto pode fazer com que ele já tenha ido quando você voltar.
+
+Onde mora cada coisa:
+
+- **Números** (dias, horas, distâncias, passos, tamanho da feira): `passagem.json`. **Falas e pregões:** `idiomas/passagem.json`.
+- **Código:** `vila/passagem/`. `Passagem` diz quem vem e quando, `Viagem` é o dia de cada um (com `Mascate`, `Regatao` e `Feirante`), `Feira` escolhe quem vem e os cantos, `Canto` acha chão plano, `Aguas` acha o caminho da canoa.
+- **Quem chega a pé e vai embora** (galista, mascate, feirantes) usa `vila/Estrada`: de onde sair sem ser visto, o encontro com quem viaja e como sumir. O que o galista, os Mestres e o povo têm em comum (não levam dano, não são empurrados, não vão embora num barco) fica em `vila/GenteEntity`.
+- **Desenho:** `client/vila/passagem/`. A carga, a toalha, a canoa e as barracas saem de `ferramentas/gente_de_passagem.py`; o balcão é o das bancas das vilas.
+- **Comandos de operador:** `/galetos passagem mascate`, `regatao` ou `feira`.
+- **Cena:** Passagem (`GALETO_PASSAGEM=mascate,regatao,feira...` escolhe as partes).
 
 ## O que falta
 
