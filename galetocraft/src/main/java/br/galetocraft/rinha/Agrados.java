@@ -135,14 +135,14 @@ final class Agrados {
 	}
 
 	/**
-	 * A Matraca de quem entrou chama a Torcida, se ela está abaixo do ponto. Uma por lado: a primeira que toca gasta as outras.
-	 * Devolve quantos pontos ela pede (0 = não tocou).
+	 * A Matraca de quem entrou chama a Torcida, se ela ainda não está cheia. Uma por lado: a primeira que toca gasta as outras.
+	 * Devolve quantos pontos ela põe (0 = não tocou).
 	 */
 	static int matraca(Combatente c, List<Combatente> lado, int torcida, MotorSuporte.Contexto ctx) {
-		if (!pronto(c, ItemDeRinha.MATRACA) || torcida >= Numeros.MATRACA_TORCIDA)
+		if (!pronto(c, ItemDeRinha.MATRACA) || torcida >= Torcida.PONTA)
 			return 0;
 		lado.stream().filter(x -> x.agrado == ItemDeRinha.MATRACA).forEach(x -> x.agradoUsos++);
 		narrar(c, ctx, "agrado.matraca");
-		return Numeros.MATRACA_TORCIDA - torcida;
+		return Math.min(Numeros.MATRACA_TORCIDA, Torcida.PONTA - torcida);
 	}
 }

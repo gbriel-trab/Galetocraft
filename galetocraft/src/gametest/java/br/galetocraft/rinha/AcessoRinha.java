@@ -79,6 +79,29 @@ public final class AcessoRinha {
 		return r.motivo(g, r.meu());
 	}
 
+	/** Quem o jogador tem em campo fica com este tanto de Vigor (%), este Fôlego e este estado (null = nenhum), e a tela fica sabendo. */
+	public static void deixar(ServerPlayer p, int vigor, int folego, String estado) {
+		final Rinha r = rinha(p);
+		final Combatente c = r.meu();
+		c.hp = Math.max(1, c.hpMax * vigor / 100);
+		c.energia = folego;
+		c.estado = estado;
+		contar(p);
+	}
+
+	/** A Torcida do jogador com este tanto, e a tela fica sabendo. */
+	public static void torcida(ServerPlayer p, int valor) {
+		final Torcida t = rinha(p).torcida(true);
+		t.empurrar(-Torcida.PONTA);
+		t.empurrar(valor);
+		contar(p);
+	}
+
+	/** Um pedido que não vale nada: a Rinha só responde como está. */
+	private static void contar(ServerPlayer p) {
+		rinha(p).acao(new RedeRinha.Acao("item", -1, 0, 0, -1));
+	}
+
 	/** Qual do time do jogador está na arena (0 = o primeiro). */
 	public static int ativo(ServerPlayer p) {
 		final Rinha r = rinha(p);

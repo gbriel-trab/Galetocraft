@@ -83,6 +83,8 @@ final class Galinheiro {
 			tempera += ind.tempera(a);
 		}
 		l.addAll(frase(font, DICA_SUAVE, Textos.t("plantel.sangue_tempera", sangue, tempera)));
+		if (g.leva() != null)
+			l.addAll(frase(font, 0xFFC23D, Textos.t("agrado.leva", g.leva().nome(Textos.Lingua.daTela()))));
 		return l;
 	}
 }

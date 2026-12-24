@@ -35,7 +35,8 @@ import static br.galetocraft.client.tela.RinhaSilhueta.*;
  * <ul>
  * <li>cartões "SEU GALETO" e "ADVERSÁRIO": retrato, nome, nível, elementos, passiva, estado, HP/EN/EXP animados
  * e a equipe;</li>
- * <li>RINHA / GALETOS / ITENS / FUGIR em botões grandes com explicação curta (atalhos 1–4);</li>
+ * <li>RINHA / GALETOS / ITENS / FUGIR em botões grandes com explicação curta (atalhos 1–4, também no teclado numérico; E liga
+ * o Embalo e fugir pede dois toques);</li>
  * <li>caixa de mensagens com texto aparecendo aos poucos; passar o mouse num golpe mostra a descrição;</li>
  * <li>Mira anatômica (Guarda e Pena de Ritmo) e o botão Detalhes (D), com a ficha completa e "Como jogar".</li>
  * </ul>
@@ -43,6 +44,11 @@ import static br.galetocraft.client.tela.RinhaSilhueta.*;
 public class TelaRinha extends TelaBase {
 	/** O livro de Detalhes (tecla D), em RinhaDetalhes.java. */
 	private final RinhaDetalhes detalhes = new RinhaDetalhes(this);
+	/** O menu ITENS, em RinhaItens.java. */
+	private final RinhaItens itens = new RinhaItens(this);
+	/** Primeiro toque em FUGIR: sai de verdade com outro entre um instante e o fim da espera. */
+	private long fugirDesde;
+	private static final long FUGIR_ESPERA = 3000, FUGIR_ANTES = 300;
 
 	net.minecraft.client.gui.Font fonte() {
 		return font;
@@ -231,6 +237,7 @@ public class TelaRinha extends TelaBase {
 		golpeEscolhido = -1;
 		golpeTroca = -1;
 		penaModo = 0;
+		fugirDesde = 0;
 	}
 
 	/** Para o teste automático: abre a escolha de quem entra com um golpe de troca. */
@@ -254,7 +261,15 @@ public class TelaRinha extends TelaBase {
 
 	/** Para o teste automático: abrir um submenu ou a janela de Detalhes ("meu", "adv", "ajuda" ou null). */
 	public void abrirMenu(String nome) {
+		if ("itens".equals(nome)) {
+			if (itens.vazio()) {
+				RinhaItens.negar();
+				return;
+			}
+			itens.abrir();
+		}
 		this.menu = nome;
+		fugirDesde = 0;
 	}
 
 	public void abrirDetalhes(String aba) {
@@ -630,10 +645,11 @@ public class TelaRinha extends TelaBase {
 
 		// flâmula com o lado: vermelha para o adversário, verde-capim para o seu
 		final JsonObject treino = estado.has("treino") ? estado.getAsJsonObject("treino") : null;
+		final int medalha = lado.has("agrado") ? Medalha.LADO - 6 : 0; // o que ele leva, na ponta da flâmula
 		final String titulo = adversario && estado.has("desafio") ? estado.getAsJsonObject("desafio").get("nome").getAsString()
-				: nomeNoCartao(lado, Textos.s(adversario ? "detalhes.adversario" : "detalhes.meu"), w - 26);
+				: nomeNoCartao(lado, Textos.s(adversario ? "detalhes.adversario" : "detalhes.meu"), w - 26 - medalha);
 		final int tl = font.width(titulo) + 10;
-		final int tX = adversario ? x + w - tl - 8 : x + 8;
+		final int tX = adversario ? x + w - tl - 8 : x + 8 + medalha;
 		tabua(g, x, y, w, h, adversario);
 		flamula(g, tX, y - 7, tl, 12, adversario ? 0xFF9E2A22 : 0xFF2F6B3A, titulo);
 
@@ -647,6 +663,8 @@ public class TelaRinha extends TelaBase {
 		g.renderOutline(rx + 1, ry + 1, ret - 2, ret - 2, 0x60000000);
 		retrato(g, lado.get("especie").getAsString(), rx + 2, ry + 2, rx + ret - 2, ry + ret - 2,
 				adversario ? -400 : width + 400, ry + 10);
+		if (medalha > 0)
+			itens.medalha(g, font, lado, x - 2, y - 11, mx, my);
 
 		final int tx = adversario ? x + 7 : x + ret + 9;
 		final int tw = w - ret - 16;
@@ -793,7 +811,7 @@ public class TelaRinha extends TelaBase {
 				g.renderOutline(ix - 1, iy - 1, 15, 15, DESTAQUE);
 			if (!adversario && m.has("nome"))
 				dica(g, mx, my, ix, iy, 13, 13, Textos.s("rinha.tela.nome_nivel", m.get("nome").getAsString(), m.get("nivel").getAsInt()),
-						Textos.s("atributo.hp") + " " + m.get("hp").getAsInt() + " / " + m.get("hpMax").getAsInt());
+						Textos.s("atributo.hp") + " " + m.get("hp").getAsInt() + " / " + m.get("hpMax").getAsInt() + RinhaItens.leva(m));
 		}
 	}
 
@@ -844,20 +862,23 @@ public class TelaRinha extends TelaBase {
 		switch (menu) {
 			case "golpes" -> menuGolpes(g, cx0, my0, cw, menuH, mx, my);
 			case "galetos" -> menuGaletos(g, cx0, my0, cw, menuH, mx, my);
-			case "itens" -> menuItens(g, cx0, my0, cw, menuH, mx, my);
+			case "itens" -> alvoPena = itens.desenhar(g, font, cx0, my0, cw, menuH, mx, my);
 			case "mira" -> menuMira(g, cx0, my0, cw, menuH, mx, my);
 			case "guarda" -> menuGuarda(g, cx0, my0, cw, menuH, mx, my);
 			default -> menuPrincipal(g, cx0, my0, cw, menuH, mx, my);
 		}
 		if (aguardando() && aba == null)
 			g.fill(cx0 - 1, my0 - 1, cx0 + cw + 1, my0 + menuH + 1, 0x80140A04);
-		final boolean narracao = !anatomia && !(golpeSobMouse >= 0 && golpeSobMouse < estado.getAsJsonArray("golpes").size());
+		final boolean prateleira = "itens".equals(menu);
+		final boolean narracao = !anatomia && !prateleira && !(golpeSobMouse >= 0 && golpeSobMouse < estado.getAsJsonArray("golpes").size());
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite("livro_pagina"), ix - 2, y + 5, iw + 4, infoH + 4);
 		if (narracao) {
 			mensagens(g, ix + 3, y + 9, iw - 24, infoH - 4);
 			seloTurno(g, ix + iw - 20, y + 3, mx, my);
 			campoAtivo(g, ix + iw - 21, y + 27 + PlaquinhaDoMote.naRinha(this, g, estado, ix + iw - 21, y + 27, mx, my), mx, my);
-		} else if ("mira".equals(menu))
+		} else if (prateleira)
+			itens.ficha(g, font, ix + 5, y + 10, iw - 10, infoH - 6);
+		else if ("mira".equals(menu))
 			infoMira(g, ix + 3, y + 9, iw - 6, infoH - 4, mx, my);
 		else if ("guarda".equals(menu))
 			infoGuarda(g, ix + 3, y + 9, iw - 6, infoH - 4, mx, my);
@@ -954,8 +975,8 @@ public class TelaRinha extends TelaBase {
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, !acesa ? PLACA_OFF : sobre || penaModo == 1 ? PLACA_SOBRE : PLACA, fx, fy, ew, fh);
 		g.drawString(font, txt, fx + 4, fy + 2, !acesa ? APAGADO : penaModo == 1 ? 0xFFFFF0A0 : DESTAQUE, true);
 		if (podeLigar)
-			areas.add(new Area(fx, fy, ew, fh, () -> penaModo = penaModo == 1 ? 0 : 1));
-		dica(g, mx, my, fx, fy, ew, fh, "Embalo",
+			areas.add(new Area(fx, fy, ew, fh, this::embalar));
+		dica(g, mx, my, fx, fy, ew, fh, Textos.s("rinha.tela.tecla", "Embalo", "E"),
 				acesa ? Textos.s("rinha.tela.embalo.cheia")
 						: Textos.s("rinha.tela.embalo.vazia"));
 	}
@@ -1004,9 +1025,10 @@ public class TelaRinha extends TelaBase {
 			final boolean sobre = livre && mx >= ex && mx < ex + ew && my >= ly && my < ly + eh;
 			g.blitSprite(RenderPipelines.GUI_TEXTURED, sobre || penaModo == 1 || pisca ? PLACA_SOBRE : PLACA, ex, ly, ew, eh);
 			g.drawString(font, txt, ex + (ew - font.width(txt)) / 2, ly + 3, penaModo == 1 ? 0xFFFFF0A0 : DESTAQUE, true);
+			g.drawString(font, "E", ex + ew - 10, ly + 3, sobre ? DESTAQUE : 0xFFB89870, false);
 			if (livre)
-				areas.add(new Area(ex, ly, ew, eh, () -> penaModo = penaModo == 1 ? 0 : 1));
-			dica(g, mx, my, ex, ly, ew, eh, "Embalo",
+				areas.add(new Area(ex, ly, ew, eh, this::embalar));
+			dica(g, mx, my, ex, ly, ew, eh, Textos.s("rinha.tela.tecla", "Embalo", "E"),
 					Textos.s("rinha.tela.embalo.cheia"));
 		}
 		// a torcida do Mestre (treino)
@@ -1229,8 +1251,60 @@ public class TelaRinha extends TelaBase {
 			golpeTroca = -1;
 			menu = "galetos";
 		});
-		botaoAcao(g, x, y + bh + 4, bw, bh, Textos.s("rinha.tela.itens"), Textos.s("rinha.tela.pena"), "bolsa", ROXO, 3, mx, my, () -> menu = "itens");
-		botaoAcao(g, x + bw + 4, y + bh + 4, bw, bh, Textos.s("rinha.tela.fugir"), Textos.s("rinha.tela.fugir.dica"), "fugir", VERDE, 4, mx, my, () -> enviar("fugir", 0));
+		if (itens.vazio())
+			semItens(g, x, y + bh + 4, bw, bh, mx, my);
+		else
+			botaoAcao(g, x, y + bh + 4, bw, bh, Textos.s("rinha.tela.itens"), Textos.s("rinha.tela.itens.dica"), "bolsa", ROXO, 3, mx, my, () -> abrirMenu("itens"));
+		if (fugindo())
+			fugirDeNovo(g, x + bw + 4, y + bh + 4, bw, bh, mx, my);
+		else
+			botaoAcao(g, x + bw + 4, y + bh + 4, bw, bh, Textos.s("rinha.tela.fugir"), Textos.s("rinha.tela.fugir.dica"), "fugir", VERDE, 4, mx, my, this::fugir);
+	}
+
+	/** Rinha de galeto contra galeto (escada, espantalho, Noite): o botão ITENS apagado, com o motivo na dica. */
+	private void semItens(GuiGraphics g, int x, int y, int w, int h, int mx, int my) {
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, PLACA_OFF, x, y, w, h);
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(GaletocraftMod.MOD_ID, "rinha/bolsa"), x + 7, y + (h - 16) / 2, 16, 16, 0x70FFFFFF);
+		g.drawString(font, Textos.s("rinha.tela.itens"), x + 27, y + (h - 8) / 2, APAGADO, true);
+		dica(g, mx, my, x, y, w, h, Textos.s("rinha.item.nao.aqui"));
+		areas.add(new Area(x, y, w, h, () -> abrirMenu("itens")));
+	}
+
+	private boolean fugindo() {
+		return System.currentTimeMillis() - fugirDesde < FUGIR_ESPERA;
+	}
+
+	/** Fugir pede dois toques: o primeiro avisa, o segundo sai. Dois cliques colados contam como um só. */
+	private void fugir() {
+		final long agora = System.currentTimeMillis();
+		if (!fugindo())
+			fugirDesde = agora;
+		else if (agora - fugirDesde >= FUGIR_ANTES) {
+			fugirDesde = 0;
+			enviar("fugir", 0);
+		}
+	}
+
+	/** O botão FUGIR esperando o segundo toque, com o tempo se esgotando embaixo. */
+	private void fugirDeNovo(GuiGraphics g, int x, int y, int w, int h, int mx, int my) {
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, PLACA_SOBRE, x, y, w, h);
+		g.fill(x + 2, y + 2, x + w - 2, y + h - 2, 0x70B0281E);
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(GaletocraftMod.MOD_ID, "rinha/fugir"), x + 7, y + (h - 16) / 2, 16, 16);
+		final List<FormattedCharSequence> linhas = quebrar(Textos.s("rinha.tela.fugir.de_novo"), w - 31);
+		for (int i = 0; i < linhas.size(); i++)
+			g.drawString(font, linhas.get(i), x + 27, y + (h - 10 * linhas.size()) / 2 + 1 + 10 * i, 0xFFFFF4C0, true);
+		final double resta = 1 - (System.currentTimeMillis() - fugirDesde) / (double) FUGIR_ESPERA;
+		g.fill(x + 3, y + h - 4, x + 3 + (int) ((w - 6) * resta), y + h - 2, DESTAQUE);
+		dica(g, mx, my, x, y, w, h, Textos.s("rinha.tela.tecla", Textos.s("rinha.tela.fugir.dica"), 4));
+		areas.add(new Area(x, y, w, h, this::fugir));
+	}
+
+	/** Liga ou desliga o golpe embalado (o botão EMBALO ou a tecla E). Sem a torcida cheia, só o som de "agora não". */
+	private void embalar() {
+		if (torcidaAcesa() && !comMira())
+			penaModo = penaModo == 1 ? 0 : 1;
+		else
+			RinhaItens.negar();
 	}
 
 	private void menuGolpes(GuiGraphics g, int x, int y, int w, int h, int mx, int my) {
@@ -1368,7 +1442,7 @@ public class TelaRinha extends TelaBase {
 			dica(g, mx, my, bx, by, bw, bh, Textos.s("rinha.tela.nome_nivel", m.get("nome").getAsString(), m.get("nivel").getAsInt()),
 					ativo ? Textos.s("rinha.tela.em_campo") : !vivo ? Textos.s("rinha.tela.derrotado")
 							: cercado ? Textos.s("rinha.tela.nao_troca", motivoBloqueio)
-							: Textos.s("rinha.tela." + (viaGolpe ? "entra_com" : "gasta_rodada"), m.get("hp").getAsInt(), m.get("hpMax").getAsInt(), nomeGolpe));
+							: Textos.s("rinha.tela." + (viaGolpe ? "entra_com" : "gasta_rodada"), m.get("hp").getAsInt(), m.get("hpMax").getAsInt(), nomeGolpe) + RinhaItens.leva(m));
 			final int k = i;
 			if (pode)
 				areas.add(new Area(bx, by, bw, bh, () -> {
@@ -1378,23 +1452,6 @@ public class TelaRinha extends TelaBase {
 						enviar("troca", k);
 				}));
 		}
-	}
-
-	private void menuItens(GuiGraphics g, int x, int y, int w, int h, int mx, int my) {
-		final int bh = (h - 3) / 2;
-		final boolean tem = estado.get("temPenaCaptura").getAsBoolean() && estado.get("selvagem").getAsBoolean();
-		final boolean s = tem && sobre(mx, my, x, y, w, bh);
-		g.blitSprite(RenderPipelines.GUI_TEXTURED, !tem ? PLACA_OFF : s ? PLACA_SOBRE : PLACA, x, y, w, bh);
-		g.renderItem(new ItemStack(br.galetocraft.registro.ModItens.PENA_CAPTURA), x + 4, y + (bh - 16) / 2);
-		g.drawString(font, tem ? Textos.s("rinha.tela.pena") : Textos.s("rinha.tela.sem_itens"), x + 24, y + (bh - 8) / 2, tem ? TEXTO : APAGADO, true);
-		if (tem) {
-			final String nv = Textos.s("tela.nivel", estado.get("nivelPenaCaptura").getAsInt());
-			g.drawString(font, nv, x + w - font.width(nv) - 5, y + (bh - 8) / 2, 0xFFFFB8D0, true);
-			alvoPena = new Licoes.Alvo(x, y, w, bh);
-			dica(g, mx, my, x, y, w, bh, Textos.s("rinha.tela.pena") + " · " + nv, Textos.s("rinha.tela.pena.dica"));
-			areas.add(new Area(x, y, w, bh, () -> enviar("captura", 0)));
-		}
-		botaoSimples(g, x, y + bh + 3, w, bh, Textos.s("rinha.tela.voltar"), true, mx, my, () -> menu = "principal");
 	}
 
 	// ------------------------------------------------------------------ Mira anatômica: menus
@@ -1710,6 +1767,11 @@ public class TelaRinha extends TelaBase {
 		return true;
 	}
 
+	/** 1 a 9 de cima do teclado ou do teclado numérico: 0 a 8. Outra tecla: −1. */
+	static int numero(int tecla) {
+		return tecla >= 49 && tecla <= 57 ? tecla - 49 : tecla >= 321 && tecla <= 329 ? tecla - 321 : -1;
+	}
+
 	@Override
 	public boolean keyPressed(KeyEvent evento) {
 		final int k = evento.key();
@@ -1733,8 +1795,14 @@ public class TelaRinha extends TelaBase {
 		}
 		if (aba != null || aguardando())
 			return true;
-		if (k >= 49 && k <= 54) { // 1..6
-			final int n = k - 49;
+		if (k == 69) { // E
+			embalar();
+			return true;
+		}
+		if ("itens".equals(menu) && itens.tecla(k))
+			return true;
+		final int n = numero(k);
+		if (n >= 0) {
 			switch (menu) {
 				case "principal" -> {
 					switch (n) {
@@ -1743,8 +1811,8 @@ public class TelaRinha extends TelaBase {
 							golpeTroca = -1;
 							menu = "galetos";
 						}
-						case 2 -> menu = "itens";
-						case 3 -> enviar("fugir", 0);
+						case 2 -> abrirMenu("itens");
+						case 3 -> fugir();
 						default -> {
 						}
 					}

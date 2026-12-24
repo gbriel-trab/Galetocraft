@@ -178,6 +178,8 @@ final class Rinha {
 	final java.util.Map<ItemDeRinha, Integer> despensa = new java.util.EnumMap<>(ItemDeRinha.class);
 	/** A Torcida que a Matraca chamou é emprestada: quem corre da Rinha não a leva para casa. */
 	private int torcidaEmprestada;
+	/** Quantas vezes um agrado do meu lado já agiu: a cada uma, a medalha dele salta na tela. */
+	private int agradoAgiu;
 
 	Rinha(ServerPlayer jogador, List<Combatente> meus, Combatente adv, GaloEntity entMeu, GaloEntity entAdv) {
 		this(jogador, meus, List.of(adv), entMeu, entAdv, null);
@@ -958,7 +960,10 @@ final class Rinha {
 				som(ent(lado), SoundEvents.AMETHYST_BLOCK_CHIME, 0.8f);
 			};
 			case FALHA -> () -> particulas(ent(lado), ParticleTypes.SMOKE, 8);
-			case AGRADO -> () -> agir(ent(lado), ItemDeRinha.de(n.campo()));
+			case AGRADO -> () -> {
+				agradoAgiu++;
+				agir(ent(lado), ItemDeRinha.de(n.campo()));
+			};
 		};
 		passo(n.texto(), efeito, n.visual() == MotorSuporte.Visual.CAMPO ? ANUNCIO_ATAQUE : RITMO);
 	}
@@ -2958,6 +2963,11 @@ final class Rinha {
 			o.addProperty("trocaBloqueada", bloqueio);
 
 		o.add("itens", itensJson());
+		o.addProperty("agradoAgiu", agradoAgiu);
+		if (Agrados.valem(desafio)) {
+			o.addProperty("comidas", comidas.size());
+			o.addProperty("comidasCabem", Numeros.COMIDAS);
+		}
 		final ItemStack pena = acharPena();
 		o.addProperty("temPenaCaptura", !pena.isEmpty());
 		if (!pena.isEmpty())
