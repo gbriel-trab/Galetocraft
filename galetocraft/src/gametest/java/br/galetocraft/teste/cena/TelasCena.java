@@ -370,9 +370,9 @@ public final class TelasCena implements CenaNoJogo {
 		return r[0] < 0 || r[1] < 0 || r[0] + r[2] > janela[0] || r[1] + r[3] > janela[1];
 	}
 
-	/** Dois trechos da mesma régua, com um vão de mais de 24 pontos entre eles? */
+	/** Dois trechos da mesma régua, com um vão grande entre eles? (A dica dos Bandos prontos fica 39 pontos abaixo do primeiro, para não tapar os três.) */
 	private static boolean longe(int a, int la, int b, int lb) {
-		return Math.max(a - (b + lb), b - (a + la)) > 24;
+		return Math.max(a - (b + lb), b - (a + la)) > 40;
 	}
 
 	/** Por onde as quatro setas passam, saindo da primeira coisa da tela. */

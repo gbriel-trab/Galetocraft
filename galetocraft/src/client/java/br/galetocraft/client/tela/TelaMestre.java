@@ -131,7 +131,7 @@ public class TelaMestre extends TelaBase {
 
 	// ---------------------------------------------------------------- página do Mestre
 
-	/** Como o boneco do inventário, mas sem a plaquinha do nome: ela sairia cortada na borda, e o nome já está escrito em cima. */
+	/** De corpo inteiro e de pé no chão da prancha, olhando para o mouse. Sem a plaquinha do nome, que já está escrito em cima. */
 	private void retrato(GuiGraphics g, LivingEntity quem, int x1, int y1, int x2, int y2, int mx, int my) {
 		final EntityRenderState e = minecraft.getEntityRenderDispatcher().getRenderer(quem).createRenderState(quem, 1);
 		e.lightCoords = 15728880;
@@ -142,13 +142,12 @@ public class TelaMestre extends TelaBase {
 			m.paraRetrato();
 		final float lado = (float) Math.atan((((x1 + x2) / 2f) - mx) / 40f), altura = (float) Math.atan((((y1 + y2) / 2f) - my) / 40f);
 		if (e instanceof LivingEntityRenderState v) {
-			v.bodyRot = 180 + lado * 20;
-			v.yRot = lado * 20;
-			v.xRot = -altura * 20;
+			v.bodyRot = 180 + lado * 14;
+			v.yRot = lado * 24;
+			v.xRot = -altura * 14;
 		}
-		final Quaternionf camera = new Quaternionf().rotateX(altura * 20 * Mth.DEG_TO_RAD), pose = new Quaternionf().rotateZ((float) Math.PI).mul(camera);
 		final float alto = e instanceof MestreRenderer.Estado m ? m.alto : e.boundingBoxHeight; // inteiro, com a crista, o chapéu ou a copa
-		g.submitEntityRenderState(e, Math.max(10, (y2 - y1) / (alto + 0.2f)), new Vector3f(0, alto / 2 + 0.02f, 0), pose, camera, x1, y1, x2, y2);
+		g.submitEntityRenderState(e, Math.max(10, (y2 - y1) / (alto + 0.2f)), new Vector3f(0, alto / 2 + 0.02f, 0), new Quaternionf().rotateZ((float) Math.PI), new Quaternionf(), x1, y1, x2, y2);
 	}
 
 	private void paginaMestre(GuiGraphics g, Aprendizado.Mestre m, int x, int y, int w, int h, int mx, int my,
