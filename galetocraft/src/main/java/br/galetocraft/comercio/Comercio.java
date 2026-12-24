@@ -304,10 +304,15 @@ public final class Comercio {
 		}, p.getRandom()));
 	}
 
+	/** O que ele pedia por isto na última prateleira que o jogador viu: a troca não tem preço para conferir, e muda quando o dia vira. */
+	private static Lote pedia(Visita v, String id) {
+		return v.vista.prateleira().stream().filter(x -> x.oque().id().equals(id)).map(Vaga::quer).findFirst().orElse(Lote.NADA);
+	}
+
 	/** Compra ou troca uma vez. */
 	private static void comprar(ServerPlayer p, Visita v, String id, int preco) {
 		final Vaga vaga = montar(p, v, Momento.de(Fato.MUDOU), Component.empty()).prateleira().stream().filter(x -> x.oque().id().equals(id)).findFirst().orElse(null);
-		if (vaga == null || vaga.preco() != preco) {
+		if (vaga == null || vaga.preco() != preco || !vaga.quer().equals(pedia(v, id))) {
 			mudou(p, v);
 			return;
 		}
