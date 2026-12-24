@@ -87,6 +87,7 @@ final class FeiraNoPalco {
 		palco.comando("setblock 0 -60 11 minecraft:bell[facing=north,attachment=floor]");
 		for (int x : new int[] { -9, 9 }) // o terreiro tem cerca e uma porta: ninguém arma nelas
 			palco.comando("fill " + x + " -60 6 " + x + " -60 14 minecraft:oak_fence");
+		palco.comando("fill 4 -60 13 8 -58 17 minecraft:spruce_planks"); // uma casa de telhado reto, bem onde caberia uma barraca
 		palco.esperar(5);
 		final List<BlockState> antes = blocos();
 		final int vem = abrir(palco, SINO);
@@ -110,6 +111,7 @@ final class FeiraNoPalco {
 		palco.foto("feira_3_armando");
 		palco.conferir(PassagemCena.correrAte(palco, 3000, () -> vendendo(vem)), "as " + vem + " barracas armadas " + momentos());
 		conferirCantos(palco, SINO, vem);
+		palco.conferir(palco.noServidor(p -> p.level().getEntitiesOfClass(TendaEntity.class, p.getBoundingBox().inflate(40)).stream().allMatch(t -> t.getBlockY() == -60)), "ninguém arma no telhado");
 		palco.conferirIgual(antes, blocos(), "nenhum bloco mudou de lugar");
 		palco.comando("tp @p 0.5 -60 0.5 0 0");
 		palco.esperar(10);
@@ -147,7 +149,41 @@ final class FeiraNoPalco {
 		palco.fazerNoServidor(p -> Passagem.testeFeira((ServerLevel) p.level(), SINO));
 		Relogio.acelerar(palco, 100);
 		palco.conferirIgual(0, gente(SINO).size(), "no mesmo dia ela não volta");
-		palco.comando("fill -9 -60 6 9 -60 14 minecraft:air");
+		palco.comando("fill -9 -60 6 9 -58 17 minecraft:air");
+	}
+
+	/** Um quintal murado, com a porteira fechada, e um sino no alto de uma torre: a feira acontece assim mesmo, e ninguém vê ninguém surgir. */
+	void quintalETorre() {
+		palco.comando("fill -12 -60 -2 12 -58 24 minecraft:stone_bricks outline");
+		palco.comando("fill -11 -60 -1 11 -58 23 minecraft:air");
+		palco.comando("setblock 0 -60 24 minecraft:oak_fence_gate[facing=south]");
+		palco.comando("setblock 0 -59 24 minecraft:air");
+		palco.comando("setblock 0 -60 11 minecraft:bell[facing=north,attachment=floor]");
+		palco.comando("tp @p 0.5 -60 1.5 180 0"); // de costas para o sino
+		palco.esperar(5);
+		int vem = abrir(palco, SINO);
+		palco.conferir(vem >= 3, "cabe uma feira no quintal (" + vem + ")");
+		palco.conferir(PassagemCena.correrAte(palco, 4800, () -> vendendo(3) || vendendo(4)), "murado e tudo, a feira arma " + momentos());
+		conferirCantos(palco, SINO, vem);
+		palco.semNinguem();
+		palco.fazerNoServidor(Passagem::testeEsquecer);
+		palco.comando("fill -12 -60 -2 12 -58 24 minecraft:air");
+
+		final BlockPos alto = SINO.above(9);
+		palco.comando("fill -1 -60 10 1 -52 12 minecraft:stone_bricks");
+		palco.comando("setblock 0 -51 11 minecraft:bell[facing=north,attachment=floor]");
+		palco.comando("tp @p 0.5 -60 0.5 0 -20");
+		palco.esperar(5);
+		vem = abrir(palco, alto);
+		palco.conferir(vem >= 3, "um sino no alto da torre chama a feira para o pé dela (" + vem + ")");
+		final int todos = vem;
+		palco.conferir(PassagemCena.correrAte(palco, 4800, () -> gente(alto).size() == todos && gente(alto).stream().allMatch(v -> palco.noServidor(p -> Passagem.testeMomento(v)).equals("VENDENDO"))),
+				"todos armam em volta da torre");
+		palco.conferir(palco.noServidor(p -> Lugares.de(p).stream().anyMatch(l -> l.tipo().equals("mascate") && l.onde().equals(alto))), "e o sino toca, mesmo fora do alcance da mão");
+		palco.foto("torre");
+		palco.semNinguem();
+		palco.fazerNoServidor(Passagem::testeEsquecer);
+		palco.comando("fill -1 -60 10 1 -51 12 minecraft:air");
 	}
 
 	/** Chama a feira deste sino e anota quanto a escolha dos cantos custou ao servidor. */

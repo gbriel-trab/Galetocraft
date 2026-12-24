@@ -34,6 +34,8 @@ final class Feira {
 	private static final double OUVE = 36;
 	/** Sem ninguém a esta distância e sem ninguém vendo, a feira já aparece armada. */
 	private static final double LONGE = 26;
+	/** Um sino no alto de uma torre ainda chama a feira para o pé dela, até esta altura. */
+	private static final int TORRE = 20;
 	/** Depois de tantas tentativas sem caminho (um quintal murado, uma ilha), quem falta aparece quando ninguém está olhando. */
 	private static final int SEM_CAMINHO = 40;
 
@@ -59,11 +61,12 @@ final class Feira {
 		final RandomSource sorte = RandomSource.create(semente);
 		final List<Oficio> vem = quemVem(semente, d.feirantes());
 		final Vec3 meio = Vec3.atBottomCenterOf(sino);
+		final Canto.Redondeza volta = new Canto.Redondeza(mundo, base(mundo, sino), d.doSino().ate() + 1);
 		final List<Canto> cantos = new ArrayList<>();
 		for (int i = 0; i < vem.size(); i++) {
 			final double lado = Math.PI * 2 * (i + sorte.nextDouble() * 0.5) / vem.size() + (semente & 7); // cada um puxa para um lado do sino
 			final Vec3 puxa = new Vec3(Math.cos(lado), 0, Math.sin(lado)).scale((d.doSino().de() + d.doSino().ate()) / 2.0);
-			final Canto c = Canto.achar(mundo, base(mundo, sino), d.doSino().de(), d.doSino().ate(), meio, x -> {
+			final Canto c = volta.achar(d.doSino().de(), d.doSino().ate(), meio, x -> {
 				final Vec3 aqui = Vec3.atBottomCenterOf(x.balcao());
 				return cantos.stream().anyMatch(o -> Vec3.atBottomCenterOf(o.balcao()).distanceTo(aqui) < d.entre()) ? Double.POSITIVE_INFINITY : aqui.distanceTo(meio.add(puxa)) * 0.6;
 			}, x -> Passagem.livre(mundo, x) && !Estrada.pertoDePorta(mundo, x.posto()));
@@ -94,12 +97,22 @@ final class Feira {
 		return vem;
 	}
 
-	/** O chão embaixo do sino, para medir o desnível: ele pode estar pendurado. */
+	/** O chão de onde a feira se espalha: o do sino, o que está embaixo dele, se está pendurado, ou o do pé da torre dele. */
 	private static BlockPos base(ServerLevel mundo, BlockPos sino) {
-		BlockPos p = sino;
-		for (int i = 0; i < 6 && !Canto.piso(mundo, p); i++)
-			p = p.below();
-		return Canto.piso(mundo, p) ? p : sino;
+		BlockPos chao = sino;
+		while (chao.getY() > sino.getY() - TORRE && Canto.vao(mundo, chao.below()))
+			chao = chao.below();
+		if (chao != sino && Canto.piso(mundo, chao))
+			return chao;
+		if (Direction.Plane.HORIZONTAL.stream().anyMatch(d -> Canto.piso(mundo, sino.relative(d))))
+			return sino;
+		for (int longe = 1; longe <= 4; longe++)
+			for (Direction d : Direction.Plane.HORIZONTAL) {
+				final BlockPos p = Estrada.chao(mundo, sino.getX() + d.getStepX() * longe, sino.getZ() + d.getStepZ() * longe);
+				if (p.getY() < sino.getY() && p.getY() > sino.getY() - TORRE && Canto.piso(mundo, p))
+					return p;
+			}
+		return sino;
 	}
 
 	// ---------------------------------------------------------------- o sino

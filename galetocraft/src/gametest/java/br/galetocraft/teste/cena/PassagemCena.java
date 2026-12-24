@@ -52,6 +52,7 @@ public final class PassagemCena implements CenaNoJogo {
 		parte("dois", this::doisJogadores);
 		parte("volta", this::sairEVoltar);
 		parte("feira", feira::feira);
+		parte("quintal", feira::quintalETorre);
 		parte("sino", feira::sinoPostoETirado);
 		parte("vila", feira::vilaAntiga);
 		palco.fazerNoServidor(Passagem::testeEsquecer);

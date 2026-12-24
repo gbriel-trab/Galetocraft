@@ -1,5 +1,7 @@
 package br.galetocraft.vila.passagem;
 
+import java.util.ArrayDeque;
+import java.util.Arrays;
 import java.util.function.Predicate;
 import java.util.function.ToDoubleFunction;
 
@@ -7,6 +9,7 @@ import br.galetocraft.vila.Estrada;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -48,7 +51,8 @@ record Canto(BlockPos balcao, Direction frente) {
 				&& vao(mundo, p) && vao(mundo, p.above());
 	}
 
-	private static boolean vao(ServerLevel mundo, BlockPos p) {
+	/** Nada que barre quem passa por este bloco. */
+	static boolean vao(ServerLevel mundo, BlockPos p) {
 		final BlockState b = mundo.getBlockState(p);
 		return b.getCollisionShape(mundo, p).isEmpty() && b.getFluidState().isEmpty();
 	}
@@ -70,31 +74,91 @@ record Canto(BlockPos balcao, Direction frente) {
 	}
 
 	/**
-	 * O melhor canto em volta deste lugar, a céu aberto e virado para {@code olha}.
-	 *
-	 * @param nota  quanto custa ficar ali (menos é melhor); infinito = ali não
-	 * @param serve o que mais o canto precisa ter: conta cara, feita só para quem já é o melhor até agora
+	 * O chão em volta de um lugar, só até onde se vai a pé dele: passa por porta e porteira, mas não pula muro, não nada e não sobe
+	 * em telhado. Assim ninguém arma em cima da casa de quem joga nem do outro lado de um barranco.
 	 */
-	static @Nullable Canto achar(ServerLevel mundo, BlockPos meio, int perto, int longe, Vec3 olha, ToDoubleFunction<Canto> nota, Predicate<Canto> serve) {
-		Canto melhor = null;
-		double menor = Double.POSITIVE_INFINITY;
-		for (int dx = -longe; dx <= longe; dx++)
-			for (int dz = -longe; dz <= longe; dz++) {
-				if (dx * dx + dz * dz > longe * longe || dx * dx + dz * dz < perto * perto || !mundo.isLoaded(meio.offset(dx, 0, dz)))
-					continue;
-				final BlockPos p = Estrada.chao(mundo, meio.getX() + dx, meio.getZ() + dz);
-				if (Math.abs(p.getY() - meio.getY()) > DESNIVEL)
-					continue;
-				final Canto c = new Canto(p, Direction.getApproximateNearest(olha.x - p.getX() - 0.5, 0, olha.z - p.getZ() - 0.5));
-				final double custo = nota.applyAsDouble(c);
-				if (custo >= menor)
-					continue;
-				final int mato = c.mato(mundo);
-				if (mato < 0 || custo + mato >= menor || !serve.test(c))
-					continue;
-				menor = custo + mato;
-				melhor = c;
+	static final class Redondeza {
+		private static final int FORA = Integer.MIN_VALUE;
+		private static final int[] DEGRAUS = { 0, 1, -1 };
+
+		private final ServerLevel mundo;
+		private final BlockPos meio;
+		private final int raio;
+		/** A altura em que se pisa em cada coluna, ou {@link #FORA}. */
+		private final int[] alturas;
+
+		/** @param meio vale mesmo se há alguma coisa nele, como o sino */
+		Redondeza(ServerLevel mundo, BlockPos meio, int raio) {
+			this.mundo = mundo;
+			this.meio = meio;
+			this.raio = raio;
+			this.alturas = new int[(raio * 2 + 1) * (raio * 2 + 1)];
+			Arrays.fill(alturas, FORA);
+			final ArrayDeque<BlockPos> fila = new ArrayDeque<>();
+			fila.add(meio);
+			alturas[indice(meio.getX(), meio.getZ())] = meio.getY();
+			while (!fila.isEmpty()) {
+				final BlockPos p = fila.poll();
+				for (Direction d : Direction.Plane.HORIZONTAL) {
+					final BlockPos lado = p.relative(d);
+					final int i = indice(lado.getX(), lado.getZ());
+					if (i < 0 || alturas[i] != FORA || !mundo.isLoaded(lado))
+						continue;
+					for (int sobe : DEGRAUS) {
+						final BlockPos q = lado.above(sobe);
+						if (Math.abs(q.getY() - meio.getY()) <= DESNIVEL && passagem(q) && passagem(q.above()) && pisa(q.below())) {
+							alturas[i] = q.getY();
+							fila.add(q);
+							break;
+						}
+					}
+				}
 			}
-		return melhor;
+		}
+
+		private int indice(int x, int z) {
+			final int cx = x - meio.getX() + raio, cz = z - meio.getZ() + raio;
+			return cx < 0 || cz < 0 || cx > raio * 2 || cz > raio * 2 ? -1 : cx + cz * (raio * 2 + 1);
+		}
+
+		private boolean passagem(BlockPos p) {
+			final BlockState b = mundo.getBlockState(p);
+			return vao(mundo, p) || b.is(BlockTags.DOORS) || b.is(BlockTags.FENCE_GATES) || tapete(mundo, p) > 0;
+		}
+
+		/** Degrau, laje ou bloco inteiro; cerca não. */
+		private boolean pisa(BlockPos p) {
+			final BlockState b = mundo.getBlockState(p);
+			final VoxelShape forma = b.getCollisionShape(mundo, p);
+			return !forma.isEmpty() && forma.max(Direction.Axis.Y) <= 1 && !b.is(BlockTags.LEAVES);
+		}
+
+		/**
+		 * O melhor canto daqui, a céu aberto e virado para {@code olha}.
+		 *
+		 * @param nota  quanto custa ficar ali (menos é melhor); infinito = ali não
+		 * @param serve o que mais o canto precisa ter: conta cara, feita só para quem já é o melhor até agora
+		 */
+		@Nullable Canto achar(int perto, int longe, Vec3 olha, ToDoubleFunction<Canto> nota, Predicate<Canto> serve) {
+			Canto melhor = null;
+			double menor = Double.POSITIVE_INFINITY;
+			for (int dx = -longe; dx <= longe; dx++)
+				for (int dz = -longe; dz <= longe; dz++) {
+					final int x = meio.getX() + dx, z = meio.getZ() + dz, i = indice(x, z);
+					if (dx * dx + dz * dz > longe * longe || dx * dx + dz * dz < perto * perto || i < 0 || alturas[i] == FORA || Estrada.chao(mundo, x, z).getY() > alturas[i])
+						continue;
+					final BlockPos p = new BlockPos(x, alturas[i], z);
+					final Canto c = new Canto(p, Direction.getApproximateNearest(olha.x - p.getX() - 0.5, 0, olha.z - p.getZ() - 0.5));
+					final double custo = nota.applyAsDouble(c);
+					if (custo >= menor)
+						continue;
+					final int mato = c.mato(mundo);
+					if (mato < 0 || custo + mato >= menor || !serve.test(c))
+						continue;
+					menor = custo + mato;
+					melhor = c;
+				}
+			return melhor;
+		}
 	}
 }

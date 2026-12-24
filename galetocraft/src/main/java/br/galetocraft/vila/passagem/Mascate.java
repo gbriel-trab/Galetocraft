@@ -188,8 +188,8 @@ final class Mascate extends Viagem {
 		galo.getNavigation().stop();
 		final ServerPlayer p = maisPerto(24);
 		final Vec3 aqui = eu.isPassenger() ? galo.position() : eu.position(), olha = p != null ? p.position() : aqui.add(eu.getLookAngle().scale(8));
-		parada.canto = Canto.achar(mundo, BlockPos.containing(aqui), 0, 6, olha,
-				c -> Vec3.atBottomCenterOf(c.posto()).distanceTo(aqui) * 0.7 + Math.abs(Vec3.atBottomCenterOf(c.balcao()).distanceTo(olha) - 3.5) * 0.6, c -> Passagem.livre(mundo, c));
+		parada.canto = new Canto.Redondeza(mundo, BlockPos.containing(aqui), 6).achar(0, 6, olha,
+				c -> Vec3.atBottomCenterOf(c.posto()).distanceTo(aqui) * 0.7 + Math.abs(Vec3.atBottomCenterOf(c.balcao()).distanceTo(olha) - 3.5) * 0.6, c -> Passagem.livre(mundo, c) && !Estrada.pertoDePorta(mundo, c.balcao()));
 		if (parada.canto == null) {
 			if (galo.isRemoved() || !eu.isPassenger()) {
 				sumir(false);
