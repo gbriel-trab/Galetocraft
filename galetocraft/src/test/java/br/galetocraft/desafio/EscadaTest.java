@@ -1,6 +1,7 @@
 package br.galetocraft.desafio;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.HashMap;
@@ -59,8 +60,15 @@ class EscadaTest {
 		assertEquals(Fita.AZUL, Fita.de(10));
 		assertEquals(Fita.VERMELHA, Fita.de(15));
 		assertEquals(Fita.DOURADA, Fita.de(20));
-		assertEquals(Fita.DE_FESTA, Fita.de(25));
-		assertEquals(Fita.DE_FESTA, Fita.de(400));
+		assertEquals(Fita.DE_FESTA, Fita.de(29));
+		assertEquals(Fita.ESTRELADA, Fita.de(30));
+		assertEquals(Fita.ESTRELADA, Fita.de(400));
+		for (Fita f : Fita.values()) {
+			assertEquals(f, Fita.de(f.degrau()), "ela começa no degrau que diz");
+			assertEquals(f != Fita.CRUA, f.prenda != null, "toda cor ganha traz um desenho");
+			for (String arte : new String[] { "textures/gui/sprites/desafio/fita_", "textures/gui/sprites/desafio/fitinha_", "textures/entity/desafio/fita_" })
+				assertNotNull(getClass().getResource("/assets/galetocraft/" + arte + f.id() + ".png"), arte + f.id());
+		}
 	}
 
 	@Test

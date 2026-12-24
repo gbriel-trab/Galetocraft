@@ -1021,7 +1021,8 @@ final class Rinha {
 		}
 		Especiais.contarRodada(c);
 		for (Modificador m : new ArrayList<>(c.mods)) {
-			if (m.rodadas <= 0 || !c.vivo())
+			// sem prazo, o que cura, drena ou dá fôlego vale enquanto ele estiver em campo
+			if (m.rodadas <= 0 && !m.porRodada() || !c.vivo())
 				continue;
 			if (m.recemCriado) {
 				m.recemCriado = false; // a rodada em que nasceu não conta
@@ -1046,7 +1047,7 @@ final class Rinha {
 				perdaDeRodada(c, meuLado, perda, cura > 0 ? t("rinha.perdeu_e_recuperou", m.nome, nomeLado(c, meuLado), perda, nomeLado(dono, !meuLado), cura)
 						: t("rinha.perdeu_por", m.nome, nomeLado(c, meuLado), perda), 0x6BBF3A);
 			}
-			if (--m.rodadas > 0)
+			if (m.rodadas <= 0 || --m.rodadas > 0)
 				continue;
 			c.mods.remove(m);
 			if (m.danoAtrasado > 0 && c.vivo()) {

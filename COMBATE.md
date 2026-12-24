@@ -115,7 +115,7 @@ Com 100, acende o botão EMBALO!. Ligado, o próximo golpe de ataque age primeir
 
 ## Comida, marmita e adereço
 
-O que ajuda um galeto na Rinha vem em três jeitos, que não se misturam. Os números ficam em `galetocraft_dados/itens.json` e mudam sozinhos no jogo; as frases, em `idiomas/itens.json`, são escritas à mão: ao mudar um número, mude a frase junto. O que cada um faz está em `rinha/Agrados.java` e, a comida, em `Rinha.comer`.
+O que ajuda um galeto na Rinha vem em três jeitos, que não se misturam. Os números ficam em `galetocraft_dados/itens.json`, e o jogo lê de lá; as frases, em `idiomas/itens.json`, são escritas à mão: ao mudar um número, mude a frase junto. O que cada um faz está em `rinha/Agrados.java` e, a comida, em `Rinha.comer`.
 
 | Jeito | Quando age | Quantos |
 |---|---|---|
@@ -141,7 +141,7 @@ O que ajuda um galeto na Rinha vem em três jeitos, que não se misturam. Os nú
 - **Onde vale:** no mato, contra o rival, contra galista, no treino e na revanche de Mestre, e na estreia. Na escada, no espantalho e na Noite dos sete é só galeto contra galeto: o botão ITENS fica apagado, o adereço não age e a marmita não se gasta.
 - O adversário nunca usa item.
 - Quem come fica exposto: ele come antes e o outro lado golpeia depois. O Caldo é a exceção: bebeu, continua na vez.
-- **Guizo:** só tira dele um ataque de cada vez, mesmo que erre. Suporte não conta. Contra outro "age primeiro", ou contra o Embalo do outro lado, decide a Agilidade.
+- **Guizo:** cada ataque gasta um dos três toques, mesmo que erre; suporte não gasta. Contra outro "age primeiro", ou contra o Embalo do outro lado, decide a Agilidade.
 - **Pimenta e Chapéu** esperam um golpe que acerte. Pimenta entra por fora dos bônus, como o Embalo.
 - **Lenço** não se gasta quando outra proteção já barrou o estado.
 - **Botina** só pula armadilha ruim: o ninho que cura o seu lado continua valendo.
@@ -159,14 +159,14 @@ O que ajuda um galeto na Rinha vem em três jeitos, que não se misturam. Os nú
 | Angu Reforçado | +3,4 | +2,3 | +2,4 | +4,6 | +4,2 | +3,2 |
 | Pimenta-Malagueta | +1,7 | +2,6 | +3,5 | +2,9 | +4,4 | +4,4 |
 | Rapadura | 0 | +0,4 | +1,9 | 0 | +1,0 | +3,3 |
-| Guizo | 0 | +1,8 | +2,4 | +1,5 | +3,8 | +5,3 |
+| Guizo | −0,1 | +1,8 | +2,4 | +1,5 | +3,8 | +5,3 |
 | Chapéu de Palha | +1,4 | +1,6 | +2,8 | +2,9 | +4,2 | +4,2 |
 | Lenço no Pescoço | +1,2 | +2,0 | +1,3 | +2,4 | +6,1 | +3,7 |
 | Botina | +2,3 | +2,1 | +2,4 | +3,5 | +3,5 | +2,8 |
 | Matraca | +1,7 | +2,4 | +2,9 | +0,6 | +1,8 | +1,8 |
 | Angu, Broa e Chá juntos | +13,5 | +9,2 | +8,0 | +9,8 | +11,7 | +9,3 |
 
-O teto combinado é de 8 pontos para adereço e 10 para marmita: item ajuda, mas não ganha luta sozinho. Caldo e Rapadura só rendem perto do nível 30, quando aparecem os golpes caros.
+O teto combinado é de 8 pontos para adereço e 10 para marmita: item ajuda, mas não ganha luta sozinho. Caldo e Rapadura crescem com o nível, porque dependem de golpe caro: até o 35 mudam pouco; no 40 já dão perto de +1 no mato e de +2 contra Mestre.
 
 ## Como o adversário joga
 

@@ -2,6 +2,7 @@ package br.galetocraft.client.mapa;
 
 import java.util.List;
 
+import br.galetocraft.client.banda.Bandinha;
 import br.galetocraft.client.mundo.PenasDouradas;
 import br.galetocraft.mapa.DadosMapa;
 import br.galetocraft.texto.Textos;
@@ -84,8 +85,11 @@ public final class Rumo {
 		}
 	}
 
+	/** Quem começou uma Rinha com o galeto que seguia já o achou: ali, nada de aviso. */
 	private static void acabar(Minecraft mc, Component aviso, boolean chegou) {
 		parar();
+		if (Bandinha.naRinha())
+			return;
 		mc.gui.setOverlayMessage(aviso.copy().withStyle(chegou ? ChatFormatting.GOLD : ChatFormatting.WHITE), false);
 		if (chegou)
 			mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.EXPERIENCE_ORB_PICKUP, 0.9f, 0.4f));

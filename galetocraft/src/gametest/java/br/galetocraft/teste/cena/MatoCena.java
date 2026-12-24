@@ -21,6 +21,7 @@ import br.galetocraft.lacos.LugaresDoMato.Solto;
 import br.galetocraft.lacos.Mato;
 import br.galetocraft.lacos.Redutos;
 import br.galetocraft.meta.Caderneta.Meta;
+import br.galetocraft.mundo.Dia;
 import br.galetocraft.registro.ModItens;
 import br.galetocraft.spawn.HabitatGaletos;
 import br.galetocraft.spawn.Visitas;
@@ -44,6 +45,7 @@ public final class MatoCena implements CenaNoJogo {
 		despedida();
 		redutoNasce();
 		umPorDia();
+		cresce();
 		paginaDaEspecie();
 		oSexto();
 		donoVaiEmbora();
@@ -201,6 +203,7 @@ public final class MatoCena implements CenaNoJogo {
 		Ponteiro.segurar(palco, 45, botao());
 		palco.esperar(10);
 		palco.conferir(palco.noServidor(p -> Redutos.de(p).redutos().size() == 1 && Redutos.de(p).redutos().get(0).especie().equals("taturico")), "o terceiro igual faz o reduto");
+		palco.conferir(MapaCena.noMapa(palco, "reduto"), "que aparece no mapa");
 		palco.esperar(20);
 		palco.foto("virou_reduto");
 		palco.esperarAte(700, () -> palco.noServidor(p -> indo(p) == null));
@@ -245,6 +248,32 @@ public final class MatoCena implements CenaNoJogo {
 		palco.esperar(210);
 		palco.conferirIgual(0, moradores(), "longe dali ninguém aparece");
 		Relogio.comandos(palco, "gamerule galetocraft:visitas_por_jogador 0", "tp @p 0.5 -60 0.5 0 0", "time set noon");
+		Relogio.semGaletos(palco);
+		palco.esperar(10);
+	}
+
+	/** Quem solta mais no reduto faz ele crescer: com seis soltos, vêm dois por dia. */
+	private void cresce() {
+		final UUID id = palco.bando("taturico:12", "axococo:9").get(0);
+		palco.fazerNoServidor(p -> {
+			final Reduto r = Redutos.de(p).redutos().get(0);
+			Redutos.testeGuardar(p, new LugaresDoMato(List.of(), List.of(new Reduto(r.especie(), r.dimensao(), r.onde(), r.bioma(), Dia.hoje((ServerLevel) p.level()), 1, 5))));
+		});
+		palco.esperar(4);
+		abrir(id);
+		palco.foto("quase_cresce");
+		Ponteiro.segurar(palco, 45, botao());
+		palco.esperar(10);
+		palco.conferir(palco.noServidor(p -> Redutos.de(p).redutos().size() == 1 && Redutos.de(p).redutos().get(0).tamanho() == 2), "com o sexto solto, o reduto cresce");
+		palco.esperar(20);
+		palco.foto("cresceu");
+		palco.esperarAte(700, () -> palco.noServidor(p -> indo(p) == null));
+		Relogio.semGaletos(palco);
+		Relogio.comandos(palco, "gamerule galetocraft:visitas_por_jogador 10", "time set 102000");
+		palco.conferir(palco.esperarAte(500, () -> moradores() == 2), "no dia seguinte vêm dois");
+		palco.esperar(210);
+		palco.conferirIgual(2, moradores(), "e não três");
+		Relogio.comandos(palco, "gamerule galetocraft:visitas_por_jogador 0", "time set noon");
 		Relogio.semGaletos(palco);
 		palco.esperar(10);
 	}

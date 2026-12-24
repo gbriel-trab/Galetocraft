@@ -85,6 +85,11 @@ public final class AcessoVisitas {
 		return Encontros.temEncontro(p);
 	}
 
+	/** Como se ninguém tivesse capturado a Lenda deste mundo: ela pode aparecer de novo nas cenas seguintes. */
+	public static void lendaLivre(ServerPlayer p) {
+		((ServerLevel) p.level()).getServer().overworld().removeAttached(Encontros.CAPTURADOS);
+	}
+
 	/** Chama um encontro raro para perto, como o comando /galetos encontro. Null se não achou lugar. */
 	public static GaloEntity encontro(ServerPlayer p, String especie) {
 		for (Encontros.Regra r : Encontros.regras())

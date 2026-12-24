@@ -57,7 +57,7 @@ public final class Encontros {
 			Elemento.ELETRICO);
 
 	/** Espécies únicas já capturadas neste mundo (guardado no mundo principal). */
-	private static final AttachmentType<List<String>> CAPTURADOS = AttachmentRegistry.create(GaletocraftMod.id("unicos_capturados"),
+	static final AttachmentType<List<String>> CAPTURADOS = AttachmentRegistry.create(GaletocraftMod.id("unicos_capturados"),
 			b -> b.persistent(Codec.STRING.listOf()));
 
 	/** Regra de um encontro: o habitat da espécie mais o que é só do encontro. */

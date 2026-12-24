@@ -1,6 +1,7 @@
 package br.galetocraft.client.tela;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 import br.galetocraft.GaletocraftMod;
@@ -21,11 +22,8 @@ import br.galetocraft.client.mapa.Vista.Ponto;
 import br.galetocraft.client.mapa.Zoom;
 import br.galetocraft.entidade.Papel;
 import br.galetocraft.mapa.DadosMapa;
-import br.galetocraft.mapa.Notas;
-import br.galetocraft.mapa.Notas.Nota;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.texto.Textos;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
@@ -48,7 +46,7 @@ import org.lwjgl.glfw.GLFW;
  */
 public class TelaMapa extends TelaBase {
 	/** Em pontos da tela: o medalhão no mapa, a figura do cartão, a coluna de botões, a faixa de baixo e a largura do cartão. */
-	private static final int MEDALHAO = 18, FIGURA = 28, COLUNA = 22, FAIXA = 24, CARTAO = 132;
+	private static final int MEDALHAO = 18, FIGURA = 28, COLUNA = 22, FAIXA = 24, CARTAO = 140;
 	/** O papel do mapa, dentro da tábua. */
 	private static final int X0 = 11, Y0 = 21;
 	/** Do meio de um desenho da beira até o fim do papel. */
@@ -283,7 +281,7 @@ public class TelaMapa extends TelaBase {
 			if (botao(g, "filtro." + f.nome(), y, liga, mx, my, f::mudar)) {
 				final List<FormattedCharSequence> l = new ArrayList<>(font.split(Textos.t("mapa.filtro." + f.nome()).withColor(OURO), 190));
 				l.addAll(font.split(Textos.t(liga ? "mapa.filtro.aparece" : "mapa.filtro.escondido").withColor(liga ? BRANCO : CINZA), 190));
-				Terreiro.dica(g, font, l, mx, my);
+				dica(g, "filtro." + f.nome(), l, x1(), y + 14, mx, my);
 			}
 			desenhoDoFiltro(g, f, x1() + 4 + COLUNA / 2, y + 10, liga);
 			y += 22;
@@ -295,7 +293,7 @@ public class TelaMapa extends TelaBase {
 			final Runnable acao = List.<Runnable>of(() -> aproximar(1, cx(), cy()), () -> aproximar(-1, cx(), cy()), this::centrar,
 					() -> minecraft.setScreen(new TelaSons(this, true))).get(i);
 			if (botao(g, "mapa." + nome, meio + i * 20, i != 2 || solto, mx, my, acao))
-				Terreiro.dica(g, font, font.split(Textos.t("mapa.botao." + nome), 190), mx, my);
+				dica(g, "mapa." + nome, font.split(Textos.t("mapa.botao." + nome), 190), x1(), meio + i * 20 + 14, mx, my);
 			sprite(g, "botao_" + nome, x1() + 4 + COLUNA / 2 - (i < 2 ? 3 : 4), meio + i * 20 + (i < 2 ? 6 : 5), i < 2 ? 7 : 9, i < 2 ? 7 : 9);
 		}
 	}
@@ -306,11 +304,17 @@ public class TelaMapa extends TelaBase {
 		return sobre;
 	}
 
+	/** A dica do que está aceso: junto do mouse ou, se foi o teclado que escolheu, neste lugar. */
+	private void dica(GuiGraphics g, String nome, List<FormattedCharSequence> linhas, int x, int y, int mx, int my) {
+		final boolean teclado = toque.escolhida(nome);
+		Terreiro.dica(g, font, linhas, teclado ? x : mx, teclado ? y : my);
+	}
+
 	/** O desenho de um filtro, com o meio neste ponto; apagado, se ele esconde. */
 	static void desenhoDoFiltro(GuiGraphics g, Filtro f, int cx, int cy, boolean liga) {
 		final int cor = liga ? 0xFFFFFFFF : 0x60FFFFFF;
 		if (f == Filtro.GALETOS)
-			figura(g, cx, cy, 14, null, true, cor);
+			figura(g, cx, cy, 14, null, 1, cor);
 		else
 			g.blitSprite(RenderPipelines.GUI_TEXTURED, switch (f) {
 				case GENTE -> GaletocraftMod.id("mapa/lugar_mestre");
@@ -320,8 +324,8 @@ public class TelaMapa extends TelaBase {
 			}, cx - 7, cy - 7, 15, 15, cor);
 	}
 
-	/** Um medalhão solto fora do papel, com o meio neste ponto; sem {@code v}, o primeiro galeto do Galetário. */
-	private static void figura(GuiGraphics g, int x, int y, int diametro, @Nullable Visto v, boolean conhecido, int cor) {
+	/** Um medalhão solto fora do papel, com o meio neste ponto e quantos são; sem {@code v}, o primeiro galeto do Galetário. */
+	private static void figura(GuiGraphics g, int x, int y, int diametro, @Nullable Visto v, int quantos, int cor) {
 		final int escala = Minecraft.getInstance().getWindow().getGuiScale();
 		g.pose().pushMatrix();
 		g.pose().translate(x, y);
@@ -329,14 +333,16 @@ public class TelaMapa extends TelaBase {
 		final Figuras f = new Figuras(g, diametro * escala);
 		if (v != null && v.marca != null)
 			f.marca(v.marca, 0, 0, 1, 0, cor);
-		f.galeto(v == null ? 1 : v.especie.numero(), conhecido, 0, 0, cor);
+		f.galeto(v == null ? 1 : v.especie.numero(), v == null || v.conhecido, 0, 0, cor);
+		if (quantos > 1)
+			f.sinal(Math.min(Figuras.MUITOS, quantos), diametro * escala / 2, diametro * escala * 2 / 5, cor);
 		f.desenhar(g);
 		g.pose().popMatrix();
 	}
 
 	// ------------------------------------------------------------------ a faixa "por perto"
 
-	/** Uma figura por espécie, da mais perto para a mais longe: clicar leva o mapa até ela. */
+	/** Uma figura por espécie, da mais perto para a mais longe: clicar leva o mapa até ela. Se não cabem todas, ficam as mais importantes. */
 	private void porPerto(GuiGraphics g, LocalPlayer eu, int mx, int my) {
 		final int y = height - X0 - FAIXA + 1, largura = x1() - X0 + 4;
 		g.fill(X0 - 2, y, X0 - 2 + largura, y + FAIXA, 0xFF24140A);
@@ -344,14 +350,17 @@ public class TelaMapa extends TelaBase {
 		final Component titulo = Textos.t("mapa.perto");
 		g.drawString(font, titulo, X0 + 5, y + 8, Terreiro.SUAVE, true);
 		final int inicio = X0 + 12 + font.width(titulo);
-		final List<Grupo> especies = especies();
-		if (especies.isEmpty()) {
+		final List<Grupo> todas = especies();
+		if (todas.isEmpty()) {
 			final String aviso = !Mapa.galetosPodem() ? "mapa.perto.regra" : !Filtro.GALETOS.ligado() ? "mapa.perto.filtro" : "mapa.perto.ninguem";
 			g.drawString(font, Textos.t(aviso), inicio, y + 8, Terreiro.APAGADO, false);
 			return;
 		}
-		final int cabem = (X0 + largura - 6 - inicio) / 28;
-		for (int i = 0; i < Math.min(cabem, especies.size()); i++) {
+		final int cabem = (X0 + largura - 6 - inicio) / 28, mostra = todas.size() > cabem ? cabem - 1 : todas.size();
+		if (mostra < todas.size())
+			g.drawString(font, "+" + (todas.size() - mostra), inicio + mostra * 28 + 4, y + 8, Terreiro.SUAVE, true);
+		final List<Grupo> especies = todas.stream().limit(mostra).sorted(Comparator.comparingDouble(e -> e.quem().longe())).toList();
+		for (int i = 0; i < mostra; i++) {
 			final Grupo e = especies.get(i);
 			final Visto v = e.quem();
 			final int x = inicio + i * 28;
@@ -361,18 +370,16 @@ public class TelaMapa extends TelaBase {
 			});
 			if (sobre)
 				g.fill(x, y + 1, x + 26, y + FAIXA - 1, 0x40FFF0A0);
-			figura(g, x + 12, y + FAIXA / 2, MEDALHAO, v, v.conhecido, -1);
-			if (e.quantos() > 1)
-				sprite(g, "grupo_" + Math.min(10, e.quantos()), x + 15, y + 14, 11, 9);
-			if (sobre) {
+			figura(g, x + 12, y + FAIXA / 2, MEDALHAO, v, e.quantos(), -1);
+			if (sobre && (escolha == null || escolha.galeto() != v)) {
 				final List<FormattedCharSequence> l = new ArrayList<>(font.split(nome(v).copy().withColor(OURO), 190));
 				l.addAll(font.split(e.quantos() > 1 ? Textos.t("mapa.perto.varios", e.quantos(), (int) v.longe()) : Textos.t("mapa.longe", (int) v.longe()), 190));
-				Terreiro.dica(g, font, l, mx, my);
+				dica(g, "perto." + v.especie.id(), l, x - 8, y - 14, mx, my);
 			}
 		}
 	}
 
-	/** O mais perto de cada espécie e quantos dela há. */
+	/** O mais perto de cada espécie e quantos dela há, das espécies mais importantes para as menos. */
 	private static List<Grupo> especies() {
 		final List<Grupo> l = new ArrayList<>();
 		for (Visto v : Mapa.radar().vistos()) {
@@ -384,7 +391,6 @@ public class TelaMapa extends TelaBase {
 			else
 				l.set(i, new Grupo(v.longe() < l.get(i).quem().longe() ? v : l.get(i).quem(), l.get(i).quantos() + 1));
 		}
-		l.sort((a, b) -> Double.compare(a.quem().longe(), b.quem().longe()));
 		return l;
 	}
 
@@ -418,7 +424,7 @@ public class TelaMapa extends TelaBase {
 				l.addAll(font.split(Textos.t("mapa.novo").withColor(BRANCO), largura));
 		} else
 			l.addAll(font.split((e.marco() != null ? e.marco().nome().copy() : Textos.t("mapa.aqui")).withColor(OURO), largura));
-		l.addAll(font.split(Textos.t("mapa.longe", longe).withColor(CINZA), largura));
+		l.addAll(font.split((e.chao() != null && Mapa.cheio(eu) ? Textos.t("mapa.nota.cheio", DadosMapa.get().notas()) : Textos.t("mapa.longe", longe)).withColor(CINZA), largura));
 		final int sobe = (int) Math.round(onde.y - eu.getY());
 		if (e.galeto() != null && Math.abs(sobe) >= DadosMapa.get().andar())
 			l.addAll(font.split(Textos.t(sobe > 0 ? "mapa.acima" : "mapa.abaixo", Math.abs(sobe)).withColor(CINZA), largura));
@@ -438,7 +444,7 @@ public class TelaMapa extends TelaBase {
 		g.nextStratum();
 		Terreiro.tabua(g, x, y, w, h, false);
 		if (e.galeto() != null)
-			figura(g, x + 6 + figura / 2 - 2, y + 5 + texto / 2, FIGURA, e.galeto(), e.galeto().conhecido, -1);
+			figura(g, x + 6 + figura / 2 - 2, y + 5 + texto / 2, FIGURA, e.galeto(), 1, -1);
 		else if (e.marco() != null)
 			g.blitSprite(RenderPipelines.GUI_TEXTURED, e.marco().desenho(), x + 7, y + 5 + (texto - 15) / 2, 15, 15);
 		for (int i = 0; i < l.size(); i++)
@@ -457,7 +463,8 @@ public class TelaMapa extends TelaBase {
 	private List<Botao> botoes(Escolha e) {
 		final List<Botao> l = new ArrayList<>();
 		if (e.chao() != null) {
-			l.add(new Botao("marcar", () -> marcar(e.chao())));
+			if (!Mapa.cheio(minecraft.player))
+				l.add(new Botao("marcar", () -> minecraft.setScreen(new TelaNota(this, Mapa.nota(minecraft.player, e.chao()), false))));
 			return l;
 		}
 		l.add(new Botao("caminho", () -> {
@@ -476,16 +483,6 @@ public class TelaMapa extends TelaBase {
 		if (e.marco() != null && e.marco().nota() != null)
 			l.add(new Botao("mudar", () -> minecraft.setScreen(new TelaNota(this, e.marco().nota(), true))));
 		return l;
-	}
-
-	/** Marca este ponto do chão e já abre a marca para dar nome e desenho. */
-	private void marcar(BlockPos onde) {
-		if (Notas.de(minecraft.player).size() >= DadosMapa.get().notas()) {
-			escolha = null;
-			minecraft.gui.setOverlayMessage(Textos.t("mapa.nota.cheio", DadosMapa.get().notas()), false);
-			return;
-		}
-		minecraft.setScreen(new TelaNota(this, Mapa.nota(minecraft.player, onde), false));
 	}
 
 	/** O galeto foi embora ou o lugar saiu da lista: o cartão fecha. A marca que mudou de nome continua. */
@@ -631,7 +628,10 @@ public class TelaMapa extends TelaBase {
 
 	/** Onde este ponto do mundo está na tela agora, em pontos. */
 	public double[] naTela(double x, double z) {
-		final Ponto p = vista().ponto(x, z);
+		return naTela(vista().ponto(x, z));
+	}
+
+	public double[] naTela(Ponto p) {
 		return new double[] { cx() + (double) p.x() / escala(), cy() + (double) p.y() / escala() };
 	}
 }

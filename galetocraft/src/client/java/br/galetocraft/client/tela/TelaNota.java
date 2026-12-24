@@ -1,6 +1,5 @@
 package br.galetocraft.client.tela;
 
-import br.galetocraft.captura.Apelidos;
 import br.galetocraft.client.mapa.Marco;
 import br.galetocraft.mapa.Notas;
 import br.galetocraft.mapa.Notas.Nota;
@@ -50,7 +49,7 @@ public class TelaNota extends TelaBase {
 		caixa = new EditBox(font, x0() + MARGEM + 5, y0() + 29, LARGURA - 2 * MARGEM - 10, 10, Textos.t("mapa.nota.nome"));
 		caixa.setBordered(false);
 		caixa.setTextColor(Terreiro.TEXTO);
-		caixa.setMaxLength(Apelidos.TAMANHO);
+		caixa.setMaxLength(Notas.NOME);
 		caixa.setValue(antes);
 		if (abriu)
 			caixa.setHighlightPos(0); // tudo escolhido: escrever já troca o nome do bioma
@@ -89,7 +88,7 @@ public class TelaNota extends TelaBase {
 	}
 
 	private void guardar() {
-		mandar(new Nota(nota.mundo(), nota.onde(), Apelidos.escrito(caixa.getValue()), desenho), true);
+		mandar(new Nota(nota.mundo(), nota.onde(), caixa.getValue(), desenho), true);
 	}
 
 	private void apagar() {

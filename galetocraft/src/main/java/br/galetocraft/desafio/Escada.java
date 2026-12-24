@@ -232,8 +232,10 @@ public final class Escada {
 		final MutableComponent frase = Textos.t(!subiu ? agora.degrau() == 0 ? "escada.desceu_ao_chao" : "escada.desceu" : recorde ? "escada.recorde" : "escada.subiu", agora.degrau());
 		p.displayClientMessage(frase.withStyle(subiu ? ChatFormatting.GOLD : ChatFormatting.GRAY), false);
 		final Fita fita = Fita.de(agora.degrau());
-		if (recorde && fita != Fita.de(antes.recorde()))
+		if (recorde && fita != Fita.de(antes.recorde())) {
 			p.displayClientMessage(Textos.t("escada.fita_nova", Textos.t("escada.fita." + fita.id()).withColor(fita.cor)).withStyle(ChatFormatting.GOLD), false);
+			p.displayClientMessage(Textos.t("escada.prenda", Textos.t("estandarte.desenho." + fita.prenda).withStyle(ChatFormatting.YELLOW)).withStyle(ChatFormatting.GRAY), false);
+		}
 		if (!subiu)
 			return;
 		final ServerLevel mundo = (ServerLevel) p.level();

@@ -6,8 +6,9 @@ pela média da área, com contorno escuro e um pouco mais de cor. O medalhão cr
 
 Saída, em galetocraft/src/main/resources/assets/galetocraft/textures/gui/:
   mapa/galetos_<D>.png     uma folha por diâmetro do medalhão, em pixels da tela: 8 colunas, na ordem do número da espécie.
-                           Linhas 0 a 2: a figura; 3 a 5: a silhueta com "?" de quem nunca foi encontrado; 6: anéis e setas.
-  sprites/mapa/*.png       em pontos da interface: peneira_<lado>, norte, lugar_<tipo>, nota_<0 a 7>, grupo_<n>, acima, abaixo
+                           Linhas 0 a 2: a figura; 3 a 5: a silhueta com "?" de quem nunca foi encontrado; 6: anéis e setas;
+                           7 e 8: os sinais ao lado do medalhão (mais acima, mais abaixo e quantos são).
+  sprites/mapa/*.png       em pontos da interface: peneira_<lado>, norte, lugar_<tipo>, nota_<0 a 7>, botao_<nome>, rosa, quadro
 Uso: python3 ferramentas/gerar_icones_mapa.py [--prova arquivo.png]
 """
 import json
@@ -234,7 +235,7 @@ def aneis(n, d):
 
 def folha(d, ids):
     n = 2 * math.ceil(d * 10 / 14) + 2
-    im = np.zeros((7 * n, COLUNAS * n, 4))
+    im = np.zeros((9 * n, COLUNAS * n, 4))
     base, pergunta = medalhao(n, d), interroga(n, d)
     for i, id_ in enumerate(ids):
         fig, _ = figura(id_, n, d, FOLGA)
@@ -249,6 +250,11 @@ def folha(d, ids):
         im[y:y + n, x:x + n] = vulto
     for i, m in enumerate(aneis(n, d)):
         im[6 * n:7 * n, i * n:(i + 1) * n] = m
+    vezes = d // 14 if d % 14 == 0 else d // 18
+    for i, s in enumerate(sinais()):
+        s = s.resize((s.width * vezes, s.height * vezes), 0)
+        x, y = i % COLUNAS * n + (n - s.width) // 2, (7 + i // COLUNAS) * n + (n - s.height) // 2
+        im[y:y + s.height, x:x + s.width] = np.asarray(s)
     return Image.fromarray(np.clip(np.round(im), 0, 255).astype(np.uint8), "RGBA")
 
 
@@ -600,6 +606,12 @@ def plaquinha(texto):
     return contornar(im, rgba("D2B47C"))
 
 
+def sinais():
+    """Ao lado do medalhão: está mais acima, está mais abaixo e quantos estão juntos (de 2 a 9, e 9+)."""
+    setas = [lugar(letras(d)) for d in (["..o..", ".ooo.", "ooooo"], ["ooooo", ".ooo.", "..o.."])]
+    return setas + [plaquinha(f"x{n}" if n < 10 else "9+") for n in range(2, 11)]
+
+
 def sprites():
     prontos = {f"peneira_{l}": peneira(l) for l in (64, 80, 96)}
     prontos["norte"] = contornar(letras(NORTE), rgba("24140A"))
@@ -607,12 +619,9 @@ def sprites():
     # o reduto já tem o seu desenho na lista de redutos
     prontos["lugar_reduto"] = contornar(Image.open(GUI / "sprites/lacos/reduto.png").convert("RGBA"), rgba("FFF0D8"))
     prontos |= {f"nota_{i}": lugar(letras(d)) for i, d in enumerate(NOTAS)}
-    prontos |= {f"grupo_{n}": plaquinha(f"x{n}" if n < 10 else "9+") for n in range(2, 11)}
     prontos |= {f"botao_{n}": letras(d) for n, d in BOTOES.items()}
     prontos["rosa"] = rosa()
     prontos["quadro"] = quadro()
-    prontos["acima"] = lugar(letras(["..o..", ".ooo.", "ooooo"]))
-    prontos["abaixo"] = lugar(letras(["ooooo", ".ooo.", "..o.."]))
     return prontos
 
 
@@ -624,16 +633,16 @@ def prova(caminho, folhas, soltos):
     for d in (28, 42, 56):
         f = folhas[d]
         n, z = f.width // COLUNAS, 2 if d < 56 else 1
-        for k in range(7):
+        for k in range(9):
             for i in range(COLUNAS):
                 x = (i + (k % 3 if k < 6 else 0) * COLUNAS) * n * z // (1 if d < 56 else 1)
-                yy = y + (0 if k < 3 else n * z if k < 6 else 2 * n * z)
+                yy = y + (0 if k < 3 else n * z if k < 6 else (k - 4) * n * z)
                 if x + n * z > im.width:
                     continue
                 quadro = Image.new("RGBA", (n * z, n * z), (*chaos[i % 6], 255))
                 quadro.alpha_composite(f.crop((i * n, k * n, (i + 1) * n, (k + 1) * n)).resize((n * z, n * z), 0))
                 im.paste(quadro, (x, yy))
-        y += 3 * n * z + 6
+        y += 5 * n * z + 6
     x, alto = 4, 0
     for i, (nome, s) in enumerate(soltos.items()):
         z = 4 if s.width < 40 else 3

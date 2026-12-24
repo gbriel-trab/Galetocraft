@@ -337,8 +337,16 @@ public final class Mestres {
 
 	// ---------------------------------------------------------------- chegada
 
+	/** Com quantos no Bando o treino de um Mestre já é Rinha justa (ele traz três). */
+	private static final int BANDO_DE_TREINO = GerenciadorRinhas.TAMANHO_EQUIPE_RINHA;
+
+	/** Um Mestre só acampa por perto de quem já passou da estreia e tem três galetos para levar ao treino. */
+	public static boolean pronto(ServerPlayer p) {
+		return !br.galetocraft.estreia.Estreia.pendente(p) && EquipeTreinador.de(p).equipe().size() >= BANDO_DE_TREINO;
+	}
+
 	private static void tentarChegar(ServerPlayer p) {
-		if (p.isSpectator() || GerenciadorRinhas.emRinha(p) || p.level().dimension() != Level.OVERWORLD
+		if (!pronto(p) || p.isSpectator() || GerenciadorRinhas.emRinha(p) || p.level().dimension() != Level.OVERWORLD
 				|| NoiteDosSete.perto((ServerLevel) p.level(), p.position(), Cadeiras.VAI_PARA_A_RODA) || p.getRandom().nextDouble() >= Acampamento.chance(!Plumas.todas(p)))
 			return;
 		chegarPerto(p);

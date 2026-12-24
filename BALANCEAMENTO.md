@@ -324,3 +324,55 @@ Conta do cartão 12: um galeto aprende um golpe de outro do Bando, até de um el
 - **Quem mais ganha é quem mais perdia.** No nível 50, Vagaló vai de 30% a 44%, Esporocó de 51% a 67% e Morcegalo de 47% a 60%. A distância entre o melhor e o pior galeto diminui.
 - **No nível 12 todo golpe a mais pesa muito,** porque o galeto ainda sabe poucos: um golpe de Mestre já dá de 8 a 27 pontos a quase todos. O de compadre dá de 8 a 14 pontos a mais que o de Mestre a Cocórrego, Taturico, Vagaló, Morcegalo, Castorocó e Libelocó, e um pouco menos a Cocórak, Salambrasa e Quartzaló.
 - **Fica de olho em Cinzas da Discórdia** (apoio de Fogo, 30 Fôl, Chamusca garantida): é o melhor empréstimo de mais da metade das espécies no nível 12. Isso é força do próprio golpe, que os Mestres já ensinam; se incomodar, o conserto é nele, e não uma exceção aqui.
+
+<!-- captura: gerado por ferramentas/conta_captura.py -->
+## Captura com a Pena (24/12/2026)
+
+Pedido do dono: penas "mais bonitas visualmente e equilibradas na gameplay". Esta seção está em vigor e é gerada por `ferramentas/conta_captura.py --gravar`; os números que se podem mudar estão em `galetocraft_dados/penas.json`. A soma aparece só aqui: no jogo não há porcentagem na mira.
+
+**O que mudou.** Antes a Pena podia ser usada no mesmo galeto quantas vezes o jogador quisesse, sem espera: todo mundo vinha, era só continuar clicando. Agora são 3 tentativas em cada galeto. Cada uma vale alguma coisa, o erro ajuda a próxima, e quem errou as 3 ainda tem a Rinha.
+
+| A soma, de 10 em 10 | Quanto |
+|---|--:|
+| Base, com a Pena no nível 1 | Caipira 50, Raçudo 40, Campeão 20, Encantado 10 |
+| Cada nível da Pena acima do 1 (sobe a cada 5 espécies diferentes capturadas) | +10 |
+| Cada vez que o mesmo galeto já escapou de você hoje | +10 |
+| Pena especial na hora certa (a de Primeira: +50) | +30 |
+| Na Rinha, com o Vigor dele na metade ou menos | +20 |
+| Na Rinha, com o Vigor dele num quarto ou menos (vale só o maior) | +40 |
+| Na Rinha, com qualquer estado ruim nele | +10 |
+| Última Pena: ele perdeu a Rinha e está tonto | +40 |
+| A cada 10 níveis inteiros que ele tem acima do mais forte do seu Bando | −20 |
+
+A soma nunca passa de 90. Com menos de 10, a Pena nem tenta, avisa e não gasta tentativa. Captura certa, sem soma: rival de crista baixa, estreia do inicial, Lenda vencida e Pena Mestra (menos em Lenda).
+
+**O que isso dá,** contra um galeto que não é mais forte que o Bando e sem pena especial:
+
+| Galeto | Pena | Uma Pena | As três no mato | Três na Rinha, com o Vigor num quarto | Cismou, venceu a Rinha e usou a última Pena |
+|---|--:|--:|--:|--:|--:|
+| Caipira | 1 | 50% | 94% | 99% | 99% |
+| Caipira | 3 | 70% | 99% | 99% | 99% |
+| Caipira | 5 | 90% | 99% | 99% | 99% |
+| Raçudo | 1 | 40% | 88% | 99% | 99% |
+| Raçudo | 3 | 60% | 98% | 99% | 99% |
+| Raçudo | 5 | 80% | 99% | 99% | 99% |
+| Campeão | 1 | 20% | 66% | 98% | 97% |
+| Campeão | 3 | 40% | 88% | 99% | 99% |
+| Campeão | 5 | 60% | 98% | 99% | 99% |
+| Encantado | 1 | 10% | 50% | 94% | 90% |
+| Encantado | 3 | 30% | 79% | 99% | 98% |
+| Encantado | 5 | 50% | 94% | 99% | 99% |
+
+**Como ler:** a coluna das três no mato já conta que cada erro ajuda a tentativa seguinte. Com uma Pena especial na hora certa, um Encantado e a Pena no nível 1 passam de 10% para 40% na primeira tentativa.
+
+### De quantas em quantas horas vem a Lenda
+
+O Quetzalcocó aparece com 10% de chance por minuto enquanto troveja, para quem está em selva ou montanha e já tem galetos dos seis elementos. Contado com o relógio do clima do Minecraft: troveja 1,4% do tempo, são 1,6 temporais a cada 10 horas de jogo, de 5 minutos em média, e ele vem em 4 de cada 10.
+
+| Chance por minuto de temporal | Metade das vezes, em até | Média | 9 em cada 10 vezes, em até |
+|---|--:|--:|--:|
+| 0,2% (como era) | 387 h | 540 h | 1249 h |
+| **10% (como ficou)** | **11 h** | **16 h** | **34 h** |
+
+São horas de jogo no lugar certo: quem corre para a montanha quando o tempo fecha gasta menos, e quem está longe perde aquele temporal. A Pena não pega a Lenda no mato. Quem vence a Rinha contra ela tem 20 segundos para usar a Pena, que pega com certeza em qualquer nível. Depois que alguém a captura, ela não aparece mais naquele mundo.
+<!-- fim: captura -->

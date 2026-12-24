@@ -28,6 +28,8 @@ import net.minecraft.world.level.Level;
 public final class Notas {
 	/** Quantos desenhos há: sprites mapa/nota_0 a nota_7. */
 	public static final int DESENHOS = 8;
+	/** Até quantas letras tem o nome: cabe o do maior bioma do jogo. */
+	public static final int NOME = 40;
 
 	/** Uma marca. O lugar visto de cima é a identidade dela: marcar de novo ali troca o nome e o desenho. */
 	public record Nota(ResourceKey<Level> mundo, BlockPos onde, String nome, int desenho) {
@@ -35,7 +37,7 @@ public final class Notas {
 				BlockPos.CODEC.fieldOf("onde").forGetter(Nota::onde), Codec.STRING.optionalFieldOf("nome", "").forGetter(Nota::nome),
 				Codec.INT.optionalFieldOf("desenho", 0).forGetter(Nota::desenho)).apply(i, Nota::new));
 		static final StreamCodec<RegistryFriendlyByteBuf, Nota> REDE = StreamCodec.composite(ResourceKey.streamCodec(Registries.DIMENSION), Nota::mundo,
-				BlockPos.STREAM_CODEC, Nota::onde, ByteBufCodecs.stringUtf8(4 * Apelidos.TAMANHO), Nota::nome, ByteBufCodecs.VAR_INT, Nota::desenho, Nota::new);
+				BlockPos.STREAM_CODEC, Nota::onde, ByteBufCodecs.stringUtf8(4 * NOME), Nota::nome, ByteBufCodecs.VAR_INT, Nota::desenho, Nota::new);
 
 		public boolean mesmoLugar(Nota outra) {
 			return mundo == outra.mundo && onde.getX() == outra.onde.getX() && onde.getZ() == outra.onde.getZ();
@@ -82,7 +84,7 @@ public final class Notas {
 			if (pedida.desenho() < 0 || pedida.desenho() >= DESENHOS || p.level().getServer().getLevel(pedida.mundo()) == null
 					|| !Level.isInSpawnableBounds(pedida.onde()) || i < 0 && l.size() >= DadosMapa.get().notas())
 				return false;
-			final Nota nova = new Nota(pedida.mundo(), pedida.onde().immutable(), Apelidos.limpar(pedida.nome()), pedida.desenho());
+			final Nota nova = new Nota(pedida.mundo(), pedida.onde().immutable(), Apelidos.limpar(pedida.nome(), NOME), pedida.desenho());
 			if (i < 0)
 				l.add(nova);
 			else
