@@ -22,7 +22,7 @@ import net.minecraft.util.FormattedCharSequence;
 public class TelaConvite extends TelaBase {
 	private static final int LARGURA = 228, ALTURA = 66, BOTAO_A = 18;
 
-	/** Convite que chegou com outra tela aberta: espera ela fechar. */
+	/** Convite que espera a hora de abrir ({@link Sossego}). */
 	private static String esperando;
 
 	private final Especie especie;
@@ -42,7 +42,7 @@ public class TelaConvite extends TelaBase {
 			}
 		});
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
-			if (esperando == null || mc.screen != null || mc.player == null || !mc.player.isAlive())
+			if (esperando == null || !Sossego.agora())
 				return;
 			final String quem = esperando;
 			esperando = null;

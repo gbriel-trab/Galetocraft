@@ -33,13 +33,13 @@ public final class MeusRedutos {
 			espera = -1;
 	}
 
-	/** A cada tick: abre a escolha quando a vez dela chega e nenhuma tela está aberta. */
+	/** A cada tick: abre a escolha quando a vez dela chega e o jogador sossega. */
 	public static void tick(Minecraft mc) {
 		if (espera < 0 || mc.player == null)
 			return;
 		if (espera > 0)
 			espera--;
-		else if (mc.screen == null) {
+		else if (Sossego.agora()) {
 			espera = -1;
 			mc.setScreen(new TelaRedutos());
 		}
