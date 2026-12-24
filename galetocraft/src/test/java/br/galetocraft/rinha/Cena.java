@@ -9,6 +9,7 @@ import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.dados.Golpe;
 import br.galetocraft.galo.Individuo;
+import br.galetocraft.itens.ItemDeRinha;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.PositionalRandomFactory;
 
@@ -76,13 +77,18 @@ final class Cena {
 	final List<String> narracao = new ArrayList<>();
 	Rinha rinha;
 
-	/** Um contra um (ou "a+b" para levar reserva). O dono do lado de lá é um Mestre: tem torcida. */
-	Cena(String meuBando, String bandoDele) {
+	/**
+	 * Um contra um (ou "a+b" para levar reserva). O dono do lado de lá é um Mestre: tem torcida. {@code agrados}: o que cada um
+	 * do meu bando leva, na ordem dele (null = nada).
+	 */
+	Cena(String meuBando, String bandoDele, ItemDeRinha... agrados) {
 		SimuladorRinha.ligarRegistros();
 		for (String e : meuBando.split("\\+"))
 			meus.add(galeto(e));
 		for (String e : bandoDele.split("\\+"))
 			deles.add(galeto(e));
+		for (int i = 0; i < agrados.length; i++)
+			meus.get(i).agrado = agrados[i];
 		rinha = new Rinha(meus, deles, dado, 0, true);
 		rinha.narracao = narracao;
 	}

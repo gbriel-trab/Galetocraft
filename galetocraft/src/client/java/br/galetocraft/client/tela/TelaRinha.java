@@ -498,6 +498,24 @@ public class TelaRinha extends TelaBase {
 		return licoes.ligadas() ? licoes.centroDoJaSei() : null;
 	}
 
+	/** O meio do botão ITENS do menu principal, {x, y} (para os testes). */
+	public double[] botaoItens() {
+		return new double[] { alvoItens.x() + alvoItens.w() / 2.0, alvoItens.y() + alvoItens.h() / 2.0 };
+	}
+
+	/** Para os testes: o menu aberto, o item aceso na prateleira e se o golpe desta rodada vai embalado. */
+	public String testeMenu() {
+		return menu;
+	}
+
+	public int testeItem() {
+		return itens.teste();
+	}
+
+	public boolean testeEmbalo() {
+		return penaModo == 1;
+	}
+
 	/** O meio do botão da bandinha, {x, y} (para os testes). */
 	public double[] botaoBandinha() {
 		return bandinhaNaTela;
@@ -1025,7 +1043,7 @@ public class TelaRinha extends TelaBase {
 			final boolean sobre = livre && mx >= ex && mx < ex + ew && my >= ly && my < ly + eh;
 			g.blitSprite(RenderPipelines.GUI_TEXTURED, sobre || penaModo == 1 || pisca ? PLACA_SOBRE : PLACA, ex, ly, ew, eh);
 			g.drawString(font, txt, ex + (ew - font.width(txt)) / 2, ly + 3, penaModo == 1 ? 0xFFFFF0A0 : DESTAQUE, true);
-			g.drawString(font, "E", ex + ew - 10, ly + 3, sobre ? DESTAQUE : 0xFFB89870, false);
+			g.drawString(font, "E", ex + ew - 10, ly + 3, sobre ? DESTAQUE : 0xFFF0D8A8, true);
 			if (livre)
 				areas.add(new Area(ex, ly, ew, eh, this::embalar));
 			dica(g, mx, my, ex, ly, ew, eh, Textos.s("rinha.tela.tecla", "Embalo", "E"),
@@ -1424,6 +1442,7 @@ public class TelaRinha extends TelaBase {
 			final String espM = m.get("especie").getAsString();
 			final int li = Math.min(18, bh - 4);
 			figura(g, espM, bx + 3, by + (bh - li) / 2, li, vivo ? 0xFFFFFFFF : 0xFF7A6A5C);
+			RinhaItens.medalhinha(g, m, bx + 6, by + bh - 7);
 			// nome com a largura toda; ✔/✕ no canto e o nível ao lado da barra
 			final String status = ativo ? "✔" : !vivo ? "✕" : "";
 			final int sw = status.isEmpty() ? 0 : font.width(status) + 4;

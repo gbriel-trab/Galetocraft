@@ -1,6 +1,5 @@
 package br.galetocraft.client.tela;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -142,8 +141,10 @@ public class TelaAgrado extends TelaBase {
 				recebeu = pedido;
 				chegou = agora;
 				pedido = null;
-			} else if (agora - pediu > DEMORA)
+			} else if (agora - pediu > DEMORA) {
+				recusar(pedido);
 				pedido = null;
+			}
 		}
 		if (recebeu != null && agora - chegou == VOO)
 			minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.EXPERIENCE_ORB_PICKUP, 0.9f, 0.5f));
@@ -170,21 +171,28 @@ public class TelaAgrado extends TelaBase {
 	public void render(GuiGraphics g, int mx, int my, float tick) {
 		super.render(g, mx, my, tick);
 		toque.comecar();
-		final List<FormattedCharSequence> dica = new ArrayList<>();
 		final int x = (width - LARGURA) / 2, y = (height - ALTURA) / 2 + 4;
 		Terreiro.tabua(g, x, y, LARGURA, ALTURA, false);
-		Terreiro.faixaTitulo(g, font, x + LARGURA / 2, y - 7, title.getString(), agrado == null ? Terreiro.PANO_VERDE : Terreiro.PANO_DOURADO);
+		final Guardado quem = aluno == null ? null : equipe().achar(aluno);
+		Terreiro.faixaTitulo(g, font, x + LARGURA / 2, y - 7, quem == null ? title.getString() : Textos.s("agrado.titulo.atributo"),
+				agrado == null ? Terreiro.PANO_VERDE : Terreiro.PANO_DOURADO);
 		oQueE(g, x + 10, y + 13, LARGURA - 20);
-		final Guardado g2 = aluno == null ? null : equipe().achar(aluno);
-		if (g2 != null)
-			atributos(g, g2, x + 10, y + 58, mx, my, tick);
+		final int meio = x + LARGURA / 2, pe = y + ALTURA - 16;
+		final Guardado sobre = quem == null ? bando(g, meio, y + 58, mx, my, tick) : null;
+		if (quem != null)
+			atributos(g, quem, x + 10, y + 58, mx, my, tick);
+		if (sobre == null || agrado == null || sobre.leva() == null || festa(sobre, tick))
+			g.drawCenteredString(font, equipe().equipe().isEmpty() ? "" : Textos.s("agrado.rodape." + (quem != null ? "atributo" : tipo(agrado))), meio, pe, Terreiro.SUAVE);
+		else if (sobre.leva() == agrado)
+			g.drawCenteredString(font, Textos.s("agrado.ja_leva"), meio, pe, 0xFFFF9A7A);
 		else
-			bando(g, x + LARGURA / 2, y + 58, mx, my, tick, dica);
-		final Component pe = Textos.t("agrado.rodape." + (aluno != null ? "atributo" : tipo(agrado)));
-		g.drawCenteredString(font, pe, x + LARGURA / 2, y + ALTURA - 16, Terreiro.SUAVE);
+			g.drawCenteredString(font, Textos.s("agrado.volta", sobre.leva().nome(Lingua.daTela())), meio, pe, 0xFFB8F0A0);
 		toque.contorno(g);
-		if (!dica.isEmpty())
-			Terreiro.dica(g, font, dica, mx, my);
+	}
+
+	/** O item ainda está voando para ele, ou ele acabou de receber? */
+	private boolean festa(Guardado g, float tick) {
+		return g.id().equals(recebeu) && agora + tick - chegou < VOO + PULO;
 	}
 
 	/** O item da mão, grande, com o nome e o que ele faz. */
@@ -209,8 +217,10 @@ public class TelaAgrado extends TelaBase {
 		}
 	}
 
-	private void bando(GuiGraphics g, int cx, int y, int mx, int my, float tick, List<FormattedCharSequence> dica) {
+	/** O Bando em fila. Devolve quem está debaixo do mouse. */
+	private @Nullable Guardado bando(GuiGraphics g, int cx, int y, int mx, int my, float tick) {
 		final List<Guardado> bando = equipe().equipe();
+		Guardado sobre = null;
 		if (bando.isEmpty())
 			g.drawCenteredString(font, Textos.s("agrado.sem_bando"), cx, y + 40, Terreiro.TEXTO);
 		int x = cx - (bando.size() * (CARTAO_L + VAO) - VAO) / 2;
@@ -219,15 +229,11 @@ public class TelaAgrado extends TelaBase {
 			final Guardado q = bando.get(i);
 			final boolean aceso = toque.por("galeto" + i, x, y, CARTAO_L, CARTAO_A, mx, my, () -> escolher(lugar));
 			cartao(g, q, i, x + treme(q.id(), tick), y, aceso, mx, my, tick);
-			if (aceso) {
-				dica.addAll(Galinheiro.dica(font, q));
-				if (agrado != null && q.leva() == agrado)
-					dica.addAll(Galinheiro.frase(font, 0xFF9A7A, Textos.t("agrado.ja_leva")));
-				else if (agrado != null && q.leva() != null)
-					dica.addAll(Galinheiro.frase(font, 0xB8F0A0, Textos.t("agrado.volta", q.leva().nome(Lingua.daTela()))));
-			}
+			if (aceso)
+				sobre = q;
 			x += CARTAO_L + VAO;
 		}
+		return sobre;
 	}
 
 	private int treme(UUID quem, float tick) {
@@ -238,7 +244,7 @@ public class TelaAgrado extends TelaBase {
 	/** Um do Bando: o corpo inteiro no nicho da cor do elemento, a medalha do que ele leva no canto, nome e nível. */
 	private void cartao(GuiGraphics g, Guardado q, int i, int x, int y, boolean aceso, int mx, int my, float tick) {
 		final Especie esp = DadosGaletocraft.get().especie(q.especie());
-		final boolean serve = agrado == null || q.leva() != agrado;
+		final boolean serve = agrado == null || q.leva() != agrado || festa(q, tick);
 		Terreiro.placa(g, x, y, CARTAO_L, CARTAO_A, aceso, serve);
 		nicho(g, esp, x + 3, y + 3, CARTAO_L - 6, NICHO);
 		final float t = recebeu != null && recebeu.equals(q.id()) ? agora + tick - chegou - VOO : -1;

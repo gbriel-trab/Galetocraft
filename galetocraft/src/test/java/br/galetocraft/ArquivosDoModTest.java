@@ -9,8 +9,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.stream.Stream;
 
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
@@ -47,6 +50,32 @@ class ArquivosDoModTest {
 		final String[] linguas = f.get("description").getAsString().split("\n\n");
 		assertEquals(2, linguas.length, "a descrição em português e em inglês, uma embaixo da outra");
 		assertTrue(linguas[0].contains("somos contra") && linguas[1].contains("we stand against it"), "o aviso vem nas duas");
+	}
+
+	/** O livro de receitas só mostra a receita que alguma conquista entrega; e o que ela faz precisa ter nome. */
+	@Test
+	void todaReceitaApareceNoLivro() throws IOException {
+		final Path dados = MONTADOS.resolve("data/galetocraft");
+		final JsonObject textos = abrir(MONTADOS.resolve("assets/galetocraft/lang/pt_br.json"));
+		final Set<String> entregues = new TreeSet<>(), receitas = new TreeSet<>();
+		try (Stream<Path> l = Files.walk(dados.resolve("advancement/recipes"))) {
+			for (Path a : l.filter(f -> f.toString().endsWith(".json")).toList()) {
+				final JsonObject c = abrir(a);
+				final String id = c.getAsJsonObject("rewards").getAsJsonArray("recipes").get(0).getAsString();
+				assertEquals(id, c.getAsJsonObject("criteria").getAsJsonObject("tem_a_receita").getAsJsonObject("conditions").get("recipe").getAsString(), a.toString());
+				assertEquals(c.getAsJsonObject("criteria").keySet().stream().sorted().toList(),
+						c.getAsJsonArray("requirements").get(0).getAsJsonArray().asList().stream().map(JsonElement::getAsString).sorted().toList(), a.toString());
+				entregues.add(id);
+			}
+		}
+		try (Stream<Path> l = Files.list(dados.resolve("recipe"))) {
+			for (Path r : l.toList()) {
+				receitas.add("galetocraft:" + r.getFileName().toString().replace(".json", ""));
+				final String faz = abrir(r).getAsJsonObject("result").get("id").getAsString().replace(':', '.');
+				assertTrue(textos.has("item." + faz) || textos.has("block." + faz), faz + " não tem nome");
+			}
+		}
+		assertEquals(receitas, entregues);
 	}
 
 	private static JsonObject abrir(Path a) throws IOException {

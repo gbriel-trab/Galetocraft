@@ -2334,6 +2334,8 @@ final class Rinha {
 		final JsonObject j = itemJson("item", comida.ordinal(), comida.id, quantas(comida), comidaBloqueada(comida), String.join(" · ", faz));
 		j.add(vigorDa(comida) > 0 ? "vigor" : "folego", barra);
 		j.addProperty("livre", !comida.gastaVez());
+		if (comidas.contains(comida))
+			j.addProperty("ja", true);
 		return j;
 	}
 

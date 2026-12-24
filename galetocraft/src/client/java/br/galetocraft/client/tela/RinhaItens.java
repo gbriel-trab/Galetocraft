@@ -26,7 +26,7 @@ import net.minecraft.world.item.ItemStack;
  */
 final class RinhaItens {
 	static final int COLUNAS = 4;
-	private static final int PE = 12, VAO = 3, DESENHO = 32, NICHO = 35;
+	private static final int PE = 12, VAO = 3, DESENHO = 32, NICHO = 34;
 	private static final int RUBI = 0xFFE0115F, VERDE = TelaRinha.VERDE, MILHO = TelaRinha.ENERGIA, FOLHA = 0xFF8FD4B0;
 	private static final long TREME = 280, PISCA = 900;
 
@@ -286,7 +286,7 @@ final class RinhaItens {
 		agiuAntes = agiu;
 		final float t = Math.min(1, (agora - saltou) / 800f);
 		Medalha.clarao(g, cx, cy, t);
-		Medalha.desenhar(g, i, cx, cy, 1 + 0.5f * (float) Math.sin(t * Math.PI), resta > 0);
+		Medalha.desenhar(g, i, cx, cy, 1 + 0.5f * (float) Math.sin(t * Math.PI), resta > 0 || t < 1);
 		if (resta > 1) {
 			final int nx = x + l - font.width(String.valueOf(resta)), ny = y + l - 7;
 			g.fill(nx - 2, ny - 2, nx + font.width(String.valueOf(resta)) + 1, ny + 8, 0xFF1A0E07);
@@ -296,6 +296,12 @@ final class RinhaItens {
 		if (resta != 1)
 			dica.add(resta <= 0 ? Textos.s("rinha.tela.agrado.ja") : Textos.s("rinha.tela.agrado.resta", resta));
 		tela.dica(g, mx, my, x, y, l, l, dica.toArray(String[]::new));
+	}
+
+	/** A medalha pequena de quem leva alguma coisa, no canto da figura dele. */
+	static void medalhinha(GuiGraphics g, JsonObject galeto, int cx, int cy) {
+		if (galeto.has("agrado"))
+			Medalha.desenhar(g, ItemDeRinha.de(galeto.get("agrado").getAsString()), cx, cy, 0.65f, galeto.get("agradoResta").getAsInt() > 0);
 	}
 
 	/** ". Leva: Guizo", para a dica de quem leva alguma coisa. */
@@ -324,10 +330,12 @@ final class RinhaItens {
 		};
 	}
 
-	/** O resultado em poucas letras: "40→90%" de Vigor, "35→100" de Fôlego (já cheio, o que resta a fazer). Das penas, o que elas fazem. */
+	/** O resultado em poucas letras: "40→90%" de Vigor, "35→100" de Fôlego (já cheio ou já usado, isso). Das penas, o que elas fazem. */
 	private static String curto(JsonObject j) {
 		if (!j.has("vigor") && !j.has("folego"))
 			return Textos.s("rinha.tela.capturar");
+		if (j.has("ja"))
+			return Textos.s("rinha.tela.usado");
 		final JsonArray deAte = j.getAsJsonArray(j.has("vigor") ? "vigor" : "folego");
 		if (deAte.get(0).getAsInt() >= 100)
 			return Textos.s(pode(j) ? "rinha.tela.protege" : "rinha.tela.cheio");

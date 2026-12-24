@@ -272,12 +272,15 @@ public class TelaGaleto extends TelaBase {
 			final boolean sobre = Galinheiro.sobre(mx, my, tx, ty, tw, 12);
 			Terreiro.botao(g, font, tx, ty, tw, 12, tirar, sobre, true);
 			areaTirar = new int[] { tx, ty, tw, 12 };
-			if (sobre)
+			if (sobre) {
+				dica.clear(); // aqui o mouse está no botão, e não girando o galeto
 				dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("agrado.volta", i.nome(lingua))));
+			}
 		} else if (mao != null)
 			g.drawCenteredString(font, "+", x + l / 2, y + 6, COR_BORDA);
 		if (!Galinheiro.sobre(mx, my, x - 3 - font.width(leva), y, direita - x + 3 + font.width(leva), l))
 			return;
+		dica.clear();
 		if (i == null)
 			dica.addAll(Galinheiro.frase(font, 0xFFF4E0, mao == null ? Textos.t("agrado.nada") : Textos.t("agrado.clique", minecraft.player.getItemInHand(mao).getHoverName())));
 		else {

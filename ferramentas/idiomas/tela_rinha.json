@@ -68,6 +68,7 @@
   "rinha.tela.capturar": ["Capturar", "Catch"],
   "rinha.tela.protege": ["Protege", "Protects"],
   "rinha.tela.cheio": ["Cheio", "Full"],
+  "rinha.tela.usado": ["Usado", "Used"],
   "rinha.tela.gasta_vez": ["Gasta a vez.", "Uses up your turn."],
   "rinha.tela.nao_gasta_vez": ["Não gasta a vez!", "Doesn't use up your turn!"],
   "rinha.tela.agrado.ja": ["Já fez a sua parte nesta Rinha.", "It already did its part in this Rinha."],

@@ -23,6 +23,7 @@ import br.galetocraft.dados.Especie;
 import br.galetocraft.dados.Golpe;
 import br.galetocraft.dados.Suportes;
 import br.galetocraft.galo.Individuo;
+import br.galetocraft.itens.ItemDeRinha;
 import br.galetocraft.texto.Textos.Lingua;
 import net.minecraft.util.RandomSource;
 
@@ -55,6 +56,7 @@ final class EnsaiosNarrados {
 		passivas();
 		trocas();
 		motor();
+		agrados();
 		fixos();
 	}
 
@@ -429,6 +431,26 @@ final class EnsaiosNarrados {
 
 		armadilhas();
 		mira();
+	}
+
+	/** O que cada marmita e cada adereço diz quando age. */
+	private void agrados() {
+		for (ItemDeRinha i : ItemDeRinha.values())
+			if (i.agrado()) {
+				final SuportesTest.Teste t = contexto();
+				final Combatente eu = t.meus.get(0), ele = t.deles.get(0);
+				eu.agrado = i;
+				Agrados.comer(eu, t);
+				if (Agrados.guizo(eu))
+					Agrados.tocou(eu, t);
+				Agrados.atacou(eu, ele, true, t);
+				Agrados.atacou(ele, eu, true, t);
+				Agrados.lenco(eu, "rinha.protegeu.queimadura", t);
+				Agrados.pulaArmadilha(eu, "Armadilha", t);
+				Agrados.naoPrende(eu, t);
+				Agrados.matraca(eu, t.meus, 0, t);
+				notas("agrado " + i.id, t);
+			}
 	}
 
 	/** Todos os motivos para um golpe não poder ser usado. */
