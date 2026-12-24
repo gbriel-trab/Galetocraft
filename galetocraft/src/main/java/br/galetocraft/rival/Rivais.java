@@ -24,6 +24,8 @@ import br.galetocraft.entidade.Papel;
 import br.galetocraft.entidade.Vozes;
 import br.galetocraft.galo.Individuo;
 import br.galetocraft.jogador.PenaDoJogador;
+import br.galetocraft.mapa.Lugares;
+import br.galetocraft.mapa.Lugares.Lugar;
 import br.galetocraft.meta.Caderneta;
 import br.galetocraft.rinha.EventosRinha;
 import br.galetocraft.spawn.NiveisDoMato;
@@ -38,6 +40,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -108,13 +111,14 @@ public final class Rivais {
 				Prazo.CODEC.fieldOf("prazo").forGetter(Rixa::prazo)).apply(i, Rixa::new));
 	}
 
-	/** Guardado no mundo: o rival que espera a revanche de um jogador. */
-	private record Espera(UUID rival, ResourceKey<Level> mundo, BlockPos lugar, Prazo prazo) {
+	/** Guardado no mundo: o rival que espera a revanche de um jogador. O nome é para o mapa (vazio em mundo antigo). */
+	private record Espera(UUID rival, ResourceKey<Level> mundo, BlockPos lugar, Prazo prazo, Component nome) {
 		static final Codec<Espera> CODEC = RecordCodecBuilder.create(i -> i.group(
 				UUIDUtil.STRING_CODEC.fieldOf("rival").forGetter(Espera::rival),
 				Level.RESOURCE_KEY_CODEC.fieldOf("mundo").forGetter(Espera::mundo),
 				BlockPos.CODEC.fieldOf("lugar").forGetter(Espera::lugar),
-				Prazo.CODEC.fieldOf("prazo").forGetter(Espera::prazo)).apply(i, Espera::new));
+				Prazo.CODEC.fieldOf("prazo").forGetter(Espera::prazo),
+				ComponentSerialization.CODEC.optionalFieldOf("nome", Component.empty()).forGetter(Espera::nome)).apply(i, Espera::new));
 	}
 
 	private static final AttachmentType<Rixa> RIXA = AttachmentRegistry.create(GaletocraftMod.id("rixa"), b -> b.persistent(Rixa.CODEC));
@@ -159,6 +163,12 @@ public final class Rivais {
 				liberar(mundo.getServer(), e.getUUID());
 		});
 		ServerTickEvents.END_SERVER_TICK.register(s -> despachar());
+		Lugares.fonte((p, saida) -> {
+			final Espera e = esperas(p.level().getServer()).get(p.getUUID());
+			if (e != null && !e.prazo().passou(p.level().getServer().overworld()))
+				saida.accept(new Lugar("rival", e.mundo(), e.lugar(),
+						e.nome().getString().isEmpty() ? Textos.t("mapa.lugar.rival.quem") : Textos.t("mapa.lugar.rival", e.nome())));
+		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(s -> {
 			VIVOS.clear();
 			DE_SAIDA.clear();
@@ -268,7 +278,7 @@ public final class Rivais {
 		g.setDormindo(false);
 		batizar(g, x, COR_RIVAL);
 		final Map<UUID, Espera> m = new HashMap<>(esperas(servidor));
-		m.put(x.dono(), new Espera(g.getUUID(), mundo.dimension(), x.lugar(), x.prazo()));
+		m.put(x.dono(), new Espera(g.getUUID(), mundo.dimension(), x.lugar(), x.prazo(), nome(g)));
 		servidor.overworld().setAttached(ESPERAS, Map.copyOf(m));
 		VIVOS.put(g.getUUID(), new Vivo(g));
 

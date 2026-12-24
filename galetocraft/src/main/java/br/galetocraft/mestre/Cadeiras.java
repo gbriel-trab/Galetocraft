@@ -6,6 +6,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Consumer;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -17,6 +18,8 @@ import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Elemento;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.desafio.Roda;
+import br.galetocraft.mapa.Lugares;
+import br.galetocraft.mapa.Lugares.Lugar;
 import br.galetocraft.meta.Caderneta;
 import br.galetocraft.mundo.Dia;
 import br.galetocraft.registro.ModSons;
@@ -126,12 +129,23 @@ public final class Cadeiras {
 			if (!naRevanche)
 				ganhar(jogador, slug);
 		});
+		Lugares.fonte(Cadeiras::noMapa);
 		// o assento não é salvo: quem sai do mundo sentado volta em pé
 		ServerPlayerEvents.LEAVE.register(p -> {
 			if (p.getVehicle() instanceof AssentoEntity)
 				p.stopRiding();
 			CHEGOU.remove(p.getUUID());
 		});
+	}
+
+	/** A cadeira em que um Mestre está esta noite, no mapa do dono dela. */
+	private static void noMapa(ServerPlayer p, Consumer<Lugar> saida) {
+		final ServerLevel mundo = (ServerLevel) p.level();
+		if (noite(mundo))
+			p.getAttachedOrElse(VISITAS, Map.of()).forEach((slug, v) -> {
+				if (v.noite() == qualNoite(mundo) && (!mundo.isLoaded(v.onde()) || mestreEm(mundo, v.onde()) != null))
+					saida.accept(new Lugar("cadeira", mundo.dimension(), v.onde(), Textos.t("mapa.lugar.cadeira", Mestres.nome(slug))));
+			});
 	}
 
 	// ---------------------------------------------------------------- a hora

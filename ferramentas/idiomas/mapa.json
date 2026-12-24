@@ -1,0 +1,12 @@
+{
+  "mapa.titulo": ["Mapa", "Map"],
+  "mapa.lugar.mestre": ["Acampamento: %s", "Camp: %s"],
+  "mapa.lugar.mestre.quem": ["Acampamento de Mestre", "A Master's camp"],
+  "mapa.lugar.cadeira": ["%s está na sua cadeira", "%s is in your chair"],
+  "mapa.lugar.galista": ["Galista de passagem: %s", "Passing Galista: %s"],
+  "mapa.lugar.rival": ["Revanche: %s", "Rematch: %s"],
+  "mapa.lugar.rival.quem": ["O seu rival espera aqui", "Your rival is waiting here"],
+  "mapa.lugar.reduto": ["Reduto de %s", "%s home ground"],
+  "mapa.lugar.poleiro": ["Seu poleiro", "Your perch"],
+  "mapa.lugar.queda": ["Onde você caiu", "Where you fell"]
+}
