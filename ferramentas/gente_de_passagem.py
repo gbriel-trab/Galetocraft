@@ -6,12 +6,13 @@ em 0 e a frente em -z, como em gente.py.
 
 Uso: python ferramentas/gente_de_passagem.py [--ver pasta] [nome ...]
 """
+import json
 import math
 import random
 import sys
 from pathlib import Path
 
-from gente import Boneco, LADOS, mistura, tom
+from gente import Boneco, FACES, LADOS, RECURSOS, mistura, tom
 from gente_do_povo import COURO, JUTA, MADEIRA, PALHA, bolinhas, chita, listras, xadrez
 
 COBRE, FERRO, ALUMINIO, LATAO = "#C46A36", "#46434C", "#B4BEC6", "#D9A63C"
@@ -421,6 +422,176 @@ def saco(b, osso, x, y, z, cor, dentro, w=6, h=6):
     return c, q
 
 
+# ---------------------------------------------------------------- a feira no sino
+
+# o pano do toldo de cada ofício, o mesmo da loja dele (ferramentas/gerar_lojas.py): as duas cores das listras, a barra, a
+# estampa por cima e o que ele traz no caixote e no saco
+TOLDOS = {
+    "bodega": ("#2F7250", "#F2EAD6", "#E8B23A", None, ("#C23A2C", "#E8862C"), "#E6D9B4"),
+    "quitutes": ("#C8321E", "#F2EAD6", "#F2C24A", "chita", ("#F0BC3E", "#8FB04A"), "#EFE3C0"),
+    "racao": ("#2E5E9A", "#F2C24A", "#F6EEDC", None, ("#EFC232", "#F2D46A"), "#E8B23A"),
+    "ferraria": ("#5A3A2A", "#7E5640", "#F2802A", None, ("#6E6A7A", "#9A96A8"), "#2E2A30"),
+    "raizes": ("#5E9A46", "#4A8238", "#F2E27A", None, ("#6E9A3E", "#A85C8A"), "#7A9A4E"),
+    "armarinho": ("#2E8A8A", "#2E8A8A", "#E0506A", "bolinhas", ("#E0608A", "#F0BC3E"), "#F1ECDF"),
+    "olaria": ("#C8643A", "#E0A070", "#F6EEDC", None, ("#B5623A", "#D88A5A"), "#A8583A"),
+    "barbearia": ("#C8402E", "#F6F4EC", "#2E5E9A", None, ("#F1ECDF", "#8ABAD8"), "#DCEAEE"),
+    "cordel": ("#F2B632", "#F2B632", "#C8402E", "bolinhas", ("#F0E2BE", "#D9966A"), "#E8D8B0"),
+    "garimpo": ("#3E5A44", "#34503C", "#D9A63C", None, ("#7AC0C8", "#B07AC8"), "#8A7A5A"),
+    "botequim": ("#F6EEDC", "#F6EEDC", "#C8321E", "xadrez", ("#E8862C", "#8FB04A"), "#3A2118"),
+    "benzedeira": ("#F6F4EE", "#A8CCE0", "#FFFFFF", None, ("#6E9A3E", "#F6F4EE"), "#8FB07A"),
+}
+
+
+def pano_do_toldo(c, oficio, lado, fase=0):
+    """As listras do ofício, no sentido da água que escorre, e a estampa por cima."""
+    a, b, barra, estampa, _, _ = TOLDOS[oficio]
+    W, H = c.medida(lado)
+    sombra = -0.24 if lado == "baixo" else 0.0
+    for x in range(W):
+        for y in range(H):
+            cor = a if (x // 4) % 2 == 0 else b
+            if estampa == "xadrez":
+                n = ((x // 3) % 2) + (((y + fase) // 3) % 2)
+                cor = (a, mistura(a, barra, 0.5), barra)[n]
+            c.ponto(lado, x, y, tom(cor, sombra + 0.05 * math.sin(math.pi * 2 * (x + 1) / 8) - (0.05 if (x * 7 + (y + fase) * 3) % 11 == 0 else 0)))
+    if estampa == "bolinhas":
+        for y in range(H):
+            for x in range(W):
+                if (y + fase) % 5 == 2 and (x + ((y + fase) // 5 % 2) * 3) % 6 == 2:
+                    c.ponto(lado, x, y, tom("#F4EEE0" if oficio == "armarinho" else "#8A4A1E", sombra))
+    if estampa == "chita":
+        for y in range(H):
+            for x in range(W):
+                if (y + fase) % 7 == 3 and (x + ((y + fase) // 7 % 2) * 4) % 8 == 2:
+                    for dx, dy, cor in ((0, 0, "#FFE27A"), (1, 0, b), (-1, 0, b), (0, 1, b), (0, -1, b)):
+                        if 0 <= x + dx < W and 0 <= y + dy < H:
+                            c.ponto(lado, x + dx, y + dy, tom(cor, sombra))
+
+
+def saia_do_toldo(c, oficio, lado, recorte):
+    """A barra que cai do toldo, com o bico recortado."""
+    a, b, barra, _, _, _ = TOLDOS[oficio]
+    W, H = c.medida(lado)
+    for x in range(W):
+        fim = H - 1 - (0 if recorte and x % 4 in (1, 2) else 1)
+        for y in range(H):
+            cor = a if (x // 4) % 2 == 0 else b
+            c.ponto(lado, x, y, None if y > fim else barra if y >= fim - 1 else tom(cor, 0.1 if y == 0 else -0.06 * y))
+
+
+def barraca(oficio="bodega"):
+    """A barraca de feira: varas de bambu, toldo de pano, lampião, caixote e saco. O balcão do ofício (block/banca) fica no meio
+    dela, com o centro em (0, 0, 0), e quem vende fica atrás, em z = 16. Os ossos {@code t_...} são ela mesma enrolada, nas costas
+    de quem chega: não aparecem com ela armada."""
+    b = Boneco("barraca", 256)
+    a, claro, barra, _, frutos, no_saco = TOLDOS[oficio]
+    bambu, no = "#C9A85C", "#9A7A38"
+
+    def vara(osso, origem, tam, **k):
+        c = b.caixa(osso, origem, tam, **k).pintar(bambu, "madeira")
+        maior = max(range(3), key=lambda i: tam[i])
+        for lado in FACES:
+            W, H = c.medida(lado)
+            for i in range(5, H if maior == 1 else W, 9):
+                for j in range(W if maior == 1 else H):
+                    if maior == 1 and lado in LADOS:
+                        c.ponto(lado, j, i, no)
+                    elif maior == 0 and lado not in ("direita", "esquerda"):
+                        c.ponto(lado, i, j, no)
+        return c
+
+    folhas, y, z = [], 40.6, -19.0  # o pano: três folhas que fazem uma barriga leve, da frente (baixa) para trás (alta)
+    for graus, comp in ((3, 14), (9, 15), (17, 17)):
+        folhas.append((graus, comp, y, z))
+        y, z = y + comp * math.sin(math.radians(graus)), z + comp * math.cos(math.radians(graus))
+    alto = round(y - 1)  # onde o pano encosta na travessa de trás
+
+    o = b.osso("a_varas")
+    for s in (-1, 1):
+        vara(o, (s * 15 - 1, 0, -13), (2, 41, 2))
+        vara(o, (s * 15 - 1, 0, 23), (2, alto, 2))
+    o = b.osso("b_travessas", None, (0, 40, 0))
+    vara(o, (-18, 39.6, -12.6), (36, 1, 1)), vara(o, (-18, alto - 1.4, 23.6), (36, 1, 1))
+    for s in (-1, 1):
+        for h, f in ((38.6, -13.5), (alto - 2.4, 22.5)):  # as amarras de corda
+            b.caixa(o, (s * 15 - 1.5, h, f), (3, 2, 3)).pintar(CORDA, "linho")
+
+    fim = 0
+    for i, (graus, comp, y, z) in enumerate(folhas):
+        o = b.osso(f"c_toldo{i}", None, (0, y, z))
+        q = b.caixa(o, (-19, y, z), (38, 1, comp), giro=(graus, 0, 0), pivo=(0, y, z)).pintar(a, "liso")
+        pano_do_toldo(q, oficio, "cima", fim), pano_do_toldo(q, oficio, "baixo", fim)
+        for lado in LADOS:
+            q.pintar(barra, "pano", lado)
+        for s in (-1, 1):
+            p = b.caixa(o, (s * 19 - 0.5, y - 4, z), (1, 4, comp), giro=(graus, 0, 0), pivo=(0, y, z))
+            saia_do_toldo(p, oficio, "direita", True), saia_do_toldo(p, oficio, "esquerda", True)
+        fim += comp
+    o = b.osso("d_saia", None, (0, 41, -19))
+    b.balanca(o, "x", 3, 0.045, 0, 0, 9)
+    p = b.caixa(o, (-19, 34.9, -19.6), (38, 6, 1))
+    saia_do_toldo(p, oficio, "frente", True), saia_do_toldo(p, oficio, "tras", True)
+
+    # o lampião e a réstia pendurados na travessa da frente
+    o = b.osso("e_lampiao", None, (11.5, 39.6, -12))
+    b.balanca(o, "z", 5, 0.05, 0.4, 0, 4), b.balanca(o, "x", 4, 0.043, 1.7, 0, 3)
+    b.caixa(o, (11, 34.6, -12.5), (1, 5, 1)).pintar(FERRO, "metal")
+    b.caixa(o, (9.5, 33.6, -14), (4, 1, 4)).pintar(LATAO, "metal")
+    q = b.caixa(o, (10, 29.6, -13.5), (3, 4, 3)).pintar("#FFD877", "liso", brilha=True)
+    for lado in LADOS:
+        q.coluna(lado, 0, FERRO), q.ponto(lado, 1, 3, "#FFF4C8", brilha=True)
+    b.caixa(o, (9.5, 28.6, -14), (4, 1, 4)).pintar(LATAO, "metal")
+    o = b.osso("f_restia", None, (-11.5, 39.6, -12))
+    b.balanca(o, "z", 4, 0.047, 2.1, 0, 5), b.balanca(o, "x", 3, 0.052, 0.9, 0, 4)
+    b.caixa(o, (-12, 25.6, -12.5), (1, 14, 1)).pintar(CORDA, "linho")
+    for i in range(5):
+        cor = (VERMELHO, "#D8542C", AMARELO, VERDE, VERMELHO)[i]
+        b.caixa(o, (-13 + (i % 2), 25 + i * 2, -13.5 + (i * 2 % 3) * 0.5), (2, 2, 2), giro=(0, 25 * i, 0)).pintar(cor, "liso")
+
+    # o caixote de um lado do balcão e o saco do outro
+    o = b.osso("g_caixote", None, (-13, 0, 1))
+    c = b.caixa(o, (-17, 0, -4), (8, 7, 10)).pintar(TABUA, "madeira")
+    for lado in LADOS:
+        c.linha(3, tom(TABUA, -0.5), (lado,)), c.linha(4, tom(TABUA, 0.12), (lado,))
+    c.pintar("#3A2118", "liso", "cima", x0=1, x1=6, y0=1, y1=8)
+    r = random.Random(3)
+    for i in range(6):
+        x, z = -15.6 + (i % 2) * 3.2, -2.4 + (i // 2) * 3.0
+        b.caixa(o, (x - 1, 5.6, z - 1), (3, 3, 3), giro=(0, r.randint(-25, 25), 0)).pintar(frutos[(i + i // 2) % 2], "liso")
+    o = b.osso("h_saco", None, (13, 0, 3))
+    saco(b, o, 13, 0, 1, JUTA, no_saco, 7, 9)
+    saco(b, o, 13.5, 0, 8.5, tom(JUTA, -0.12), frutos[0], 6, 6)
+
+    # enrolada, nas costas de quem anda
+    o = b.osso("t_trouxa", None, (0, 20, 2))
+    q = b.caixa(o, (-9, 20, 2.4), (18, 6, 6)).pintar(a, "pano")
+    for lado in ("frente", "tras", "cima", "baixo"):
+        pano_do_toldo(q, oficio, lado)
+    for lado in ("direita", "esquerda"):  # a ponta do rolo, em caracol
+        q.desenho(lado, 0, 0, ("aaaaaa", "abbbba", "abaaba", "abaaba", "abbaba", "aaaaaa"), {"a": a, "b": claro if claro != a else barra})
+    for x in (-6, 4):
+        b.caixa(o, (x, 19.7, 2.1), (2, 6, 6), inflar=0.35).pintar(CORDA, "linho")
+    for i, (x, g) in enumerate(((6, 9), (7.4, 11), (6.8, 7), (8.2, 9))):  # as varas de um lado só, saindo por trás do ombro
+        vara(o, (x - 0.5, 4, 3 + i % 3), (1, 32, 1), giro=(0, 0, g))
+    c = b.caixa(o, (-5, 9, 2.2), (10, 9, 6)).pintar(PALHA, "palha")
+    c.linha(0, tom(PALHA, -0.4)), c.linha(4, a), c.linha(5, barra)
+    c.pintar("#3A2118", "liso", "cima", x0=1, x1=8, y0=1, y1=4)
+    for i in range(4):
+        b.caixa(o, (-4 + i * 2, 16.5 + i % 2, 3 + (i * 3) % 4), (2, 2, 2)).pintar(frutos[i % 2], "liso")
+    return b
+
+
+def salvar_barracas():
+    """Um modelo só e uma folha de textura por ofício."""
+    t = RECURSOS / "textures/entity/passagem"
+    for oficio in TOLDOS:
+        b = barraca(oficio)
+        geo = json.dumps(b.geo(), separators=(",", ":")) + "\n"
+        b.img.save(t / f"barraca_{oficio}.png", optimize=True)
+        b.lum.save(t / "barraca_brilho.png", optimize=True)
+        (RECURSOS / "gente/passagem/barraca.geo.json").write_text(geo, encoding="utf-8")
+
+
 PECAS = {f.__name__: f for f in (carga, panelas, canoa)}
 
 
@@ -431,7 +602,11 @@ def main(args):
         ver = Path(args[i + 1])
         ver.mkdir(parents=True, exist_ok=True)
         del args[i:i + 2]
-    for nome in args or PECAS:
+    for nome in args or (*PECAS, "barraca"):
+        if nome == "barraca":
+            salvar_barracas()
+            print(nome, "ok")
+            continue
         b = PECAS[nome]().salvar("passagem")
         if ver:
             b.ver(ver / f"{nome}.png")
