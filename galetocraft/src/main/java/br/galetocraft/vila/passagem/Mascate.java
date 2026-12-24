@@ -44,7 +44,9 @@ final class Mascate extends Viagem {
 	private Passo onde = Passo.ESTRADA;
 	private int passoDesde, ultimaRota, gritou;
 	private @Nullable UUID jogador;
-	private Vec3 chamado = Vec3.ZERO, destino = Vec3.ZERO, antes = Vec3.ZERO;
+	/** De onde e até onde quem o espera pode andar que ele ainda vai atrás: o lugar dele ou, se ele viaja, o pedaço de estrada até o encontro. */
+	private Vec3 daqui = Vec3.ZERO, ateAli = Vec3.ZERO;
+	private Vec3 destino = Vec3.ZERO, antes = Vec3.ZERO;
 	private double andou;
 	private @Nullable TendaEntity tenda;
 
@@ -77,7 +79,8 @@ final class Mascate extends Viagem {
 			return false;
 		final Mascate m = montado(parada, g);
 		m.jogador = p.getUUID();
-		m.chamado = m.destino = vinda.encontro();
+		m.daqui = p.position();
+		m.ateAli = m.destino = vinda.encontro();
 		g.getNavigation().moveTo(vinda.caminho(), Estrada.modificador(g, m.passo));
 		return true;
 	}
@@ -87,6 +90,7 @@ final class Mascate extends Viagem {
 		final ViajanteEntity eu = Passagem.pessoa(parada, g.position(), g.getYRot());
 		final Mascate m = new Mascate(eu, parada, g);
 		eu.viagem = m;
+		parada.pessoa = eu;
 		parada.mundo.addFreshEntity(g);
 		parada.mundo.addFreshEntity(eu);
 		eu.startRiding(g, true, false);
@@ -174,7 +178,7 @@ final class Mascate extends Viagem {
 			return;
 		}
 		final boolean parado = galo.getNavigation().isDone();
-		final boolean mudou = p != null && p.position().distanceToSqr(destino) > 9 && p.position().distanceToSqr(chamado) < MUDOU_DE_LUGAR * MUDOU_DE_LUGAR;
+		final boolean mudou = p != null && p.position().distanceToSqr(destino) > 9 && foraDaEstrada(p.position()) < MUDOU_DE_LUGAR;
 		if (mudou && eu.tickCount - ultimaRota > (parado ? 10 : 40)) {
 			ultimaRota = eu.tickCount;
 			destino = p.position();
@@ -183,12 +187,19 @@ final class Mascate extends Viagem {
 			escolher();
 	}
 
+	/** A quantos blocos isto fica do pedaço de estrada em que ele conta encontrar quem o espera. */
+	private double foraDaEstrada(Vec3 onde) {
+		final Vec3 toda = ateAli.subtract(daqui);
+		final double quanto = toda.lengthSqr() < 1 ? 0 : Math.clamp(onde.subtract(daqui).dot(toda) / toda.lengthSqr(), 0, 1);
+		return onde.distanceTo(daqui.add(toda.scale(quanto)));
+	}
+
 	/** Chegou: procura onde abrir a toalha e onde deixar o galeto. Sem lugar plano, atende da sela. */
 	private void escolher() {
 		galo.getNavigation().stop();
 		final ServerPlayer p = maisPerto(24);
 		final Vec3 aqui = eu.isPassenger() ? galo.position() : eu.position(), olha = p != null ? p.position() : aqui.add(eu.getLookAngle().scale(8));
-		parada.canto = new Canto.Redondeza(mundo, BlockPos.containing(aqui), 6).achar(0, 6, olha,
+		parada.canto = new Canto.Redondeza(mundo, BlockPos.containing(aqui), 6).achar(olha,
 				c -> Vec3.atBottomCenterOf(c.posto()).distanceTo(aqui) * 0.7 + Math.abs(Vec3.atBottomCenterOf(c.balcao()).distanceTo(olha) - 3.5) * 0.6, c -> Passagem.livre(mundo, c) && !Estrada.pertoDePorta(mundo, c.balcao()));
 		if (parada.canto == null) {
 			if (galo.isRemoved() || !eu.isPassenger()) {

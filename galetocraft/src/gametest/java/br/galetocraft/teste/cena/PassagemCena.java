@@ -484,6 +484,7 @@ public final class PassagemCena implements CenaNoJogo {
 		palco.esperar(3);
 		conferirQueNaoVem("com um galista chegando");
 		palco.fazerNoServidor(p -> galista.discard());
+		palco.fazerNoServidor(Galistas::testeOutroDia); // senão ele não viria hoje de qualquer jeito
 		palco.semNinguem();
 		tentar();
 		palco.conferir(ele != null, "sem o galista, vem");

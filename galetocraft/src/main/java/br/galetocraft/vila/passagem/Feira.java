@@ -44,12 +44,14 @@ final class Feira {
 	final long dia;
 	final List<Parada> paradas = new ArrayList<>();
 	private final Set<UUID> avisados = new HashSet<>();
+	/** Onde alguém fica de pé para tocar o sino, ou para puxar a corda dele, se ele está no alto. */
+	private BlockPos junto;
 	private boolean tocou, acabou;
 	private int tentativas;
 
 	private Feira(ServerLevel mundo, BlockPos sino, long dia) {
 		this.mundo = mundo;
-		this.sino = sino.immutable();
+		this.sino = this.junto = sino.immutable();
 		this.dia = dia;
 	}
 
@@ -58,33 +60,46 @@ final class Feira {
 		final Feira f = new Feira(mundo, sino, dia);
 		final DadosDaPassagem.Feira d = DadosDaPassagem.get().feira();
 		final long semente = Passagem.mistura(mundo.getSeed() ^ sino.asLong(), dia);
-		final RandomSource sorte = RandomSource.create(semente);
 		final List<Oficio> vem = quemVem(semente, d.feirantes());
-		final Vec3 meio = Vec3.atBottomCenterOf(sino);
-		final Canto.Redondeza volta = new Canto.Redondeza(mundo, base(mundo, sino), d.doSino().ate() + 1);
+		for (BlockPos base : bases(mundo, sino)) {
+			final Canto.Redondeza volta = new Canto.Redondeza(mundo, base, d.doSino().ate() + 1);
+			final List<Canto> cantos = cantos(mundo, new Vec3(sino.getX() + 0.5, base.getY(), sino.getZ() + 0.5), volta, vem.size(), semente);
+			if (cantos.size() < MINIMO)
+				continue;
+			f.junto = volta.juntoDe(sino);
+			final RandomSource sorte = RandomSource.create(semente);
+			for (int i = 0; i < cantos.size(); i++) {
+				final Oficio o = vem.get(i);
+				final int corpo = sorte.nextInt(o.corpos);
+				final Parada p = new Parada(mundo, dia, o, corpo, NomesDeGente.de(o, corpo, semente + i), f);
+				p.canto = cantos.get(i);
+				p.lugar = p.canto.chao(mundo);
+				p.giro = p.canto.frente().toYRot();
+				f.paradas.add(p);
+			}
+			break;
+		}
+		return f;
+	}
+
+	/** Um canto plano para cada um, cada qual puxando para um lado do sino, sem amontoar nem barrar porta. */
+	private static List<Canto> cantos(ServerLevel mundo, Vec3 meio, Canto.Redondeza volta, int quantos, long semente) {
+		final DadosDaPassagem.Feira d = DadosDaPassagem.get().feira();
+		final RandomSource sorte = RandomSource.create(semente);
 		final List<Canto> cantos = new ArrayList<>();
-		for (int i = 0; i < vem.size(); i++) {
-			final double lado = Math.PI * 2 * (i + sorte.nextDouble() * 0.5) / vem.size() + (semente & 7); // cada um puxa para um lado do sino
-			final Vec3 puxa = new Vec3(Math.cos(lado), 0, Math.sin(lado)).scale((d.doSino().de() + d.doSino().ate()) / 2.0);
-			final Canto c = volta.achar(d.doSino().de(), d.doSino().ate(), meio, x -> {
+		for (int i = 0; i < quantos; i++) {
+			final double lado = Math.PI * 2 * (i + sorte.nextDouble() * 0.5) / quantos + (semente & 7);
+			final Vec3 puxa = meio.add(new Vec3(Math.cos(lado), 0, Math.sin(lado)).scale((d.doSino().de() + d.doSino().ate()) / 2.0));
+			final Canto c = volta.achar(meio, x -> {
 				final Vec3 aqui = Vec3.atBottomCenterOf(x.balcao());
-				return cantos.stream().anyMatch(o -> Vec3.atBottomCenterOf(o.balcao()).distanceTo(aqui) < d.entre()) ? Double.POSITIVE_INFINITY : aqui.distanceTo(meio.add(puxa)) * 0.6;
+				final double doSino = aqui.subtract(meio).horizontalDistance();
+				return doSino < d.doSino().de() || doSino > d.doSino().ate() || cantos.stream().anyMatch(o -> Vec3.atBottomCenterOf(o.balcao()).distanceTo(aqui) < d.entre())
+						? Double.POSITIVE_INFINITY : aqui.distanceTo(puxa) * 0.6;
 			}, x -> Passagem.livre(mundo, x) && !Estrada.pertoDePorta(mundo, x.posto()));
 			if (c != null)
 				cantos.add(c);
 		}
-		if (cantos.size() < MINIMO)
-			return f;
-		for (int i = 0; i < cantos.size(); i++) {
-			final Oficio o = vem.get(i);
-			final int corpo = sorte.nextInt(o.corpos);
-			final Parada p = new Parada(mundo, dia, o, corpo, NomesDeGente.de(o, corpo, semente + i), f);
-			p.canto = cantos.get(i);
-			p.lugar = p.canto.chao(mundo);
-			p.giro = p.canto.frente().toYRot();
-			f.paradas.add(p);
-		}
-		return f;
+		return cantos;
 	}
 
 	/** Os ofícios desta feira, sem repetir. */
@@ -97,22 +112,25 @@ final class Feira {
 		return vem;
 	}
 
-	/** O chão de onde a feira se espalha: o do sino, o que está embaixo dele, se está pendurado, ou o do pé da torre dele. */
-	private static BlockPos base(ServerLevel mundo, BlockPos sino) {
+	/** De que chão a feira pode se espalhar: o do sino; se ele está pendurado, o que está embaixo; e, se está numa torre, o do pé dela. */
+	private static List<BlockPos> bases(ServerLevel mundo, BlockPos sino) {
+		final List<BlockPos> l = new ArrayList<>();
+		if (Direction.Plane.HORIZONTAL.stream().anyMatch(d -> Canto.piso(mundo, sino.relative(d))))
+			l.add(sino);
 		BlockPos chao = sino;
 		while (chao.getY() > sino.getY() - TORRE && Canto.vao(mundo, chao.below()))
 			chao = chao.below();
 		if (chao != sino && Canto.piso(mundo, chao))
-			return chao;
-		if (Direction.Plane.HORIZONTAL.stream().anyMatch(d -> Canto.piso(mundo, sino.relative(d))))
-			return sino;
+			l.add(chao);
 		for (int longe = 1; longe <= 4; longe++)
 			for (Direction d : Direction.Plane.HORIZONTAL) {
 				final BlockPos p = Estrada.chao(mundo, sino.getX() + d.getStepX() * longe, sino.getZ() + d.getStepZ() * longe);
-				if (p.getY() < sino.getY() && p.getY() > sino.getY() - TORRE && Canto.piso(mundo, p))
-					return p;
+				if (p.getY() < sino.getY() && p.getY() > sino.getY() - TORRE && Canto.piso(mundo, p)) {
+					l.add(p);
+					return l;
+				}
 			}
-		return sino;
+		return l;
 	}
 
 	// ---------------------------------------------------------------- o sino
@@ -131,24 +149,18 @@ final class Feira {
 		return !ninguem(OUVE);
 	}
 
-	/** Toca o sino, uma vez por feira. */
+	BlockPos junto() {
+		return junto;
+	}
+
+	/** Toca o sino e avisa quem ouviu, uma vez por feira. */
 	void tocar() {
 		if (tocou)
 			return;
 		tocou = true;
 		if (mundo.getBlockState(sino).getBlock() instanceof BellBlock b)
 			b.attemptToRing(mundo, sino, null);
-	}
-
-	/** Um bloco livre colado no sino, onde alguém fica de pé para tocá-lo; null = ele está fora do alcance. */
-	@Nullable BlockPos juntoDoSino() {
-		for (int dy = 0; dy >= -3; dy--)
-			for (Direction d : Direction.Plane.HORIZONTAL) {
-				final BlockPos p = sino.relative(d).above(dy);
-				if (Canto.piso(mundo, p))
-					return p;
-			}
-		return null;
+		avisar();
 	}
 
 	// ---------------------------------------------------------------- a cada segundo
@@ -171,7 +183,7 @@ final class Feira {
 		}
 		if (Viagem.hora(mundo) < DadosDaPassagem.get().horaDeIr() && temSino())
 			chamar();
-		if (!tocou && ouvida() && semSineiro()) // quem ia tocar já está vendendo, ou o sino está alto demais
+		if (!tocou && ouvida() && semSineiro())
 			tocar();
 		avisar();
 	}
@@ -206,6 +218,7 @@ final class Feira {
 		return mundo.getNearestPlayer(sino.getX() + 0.5, sino.getY(), sino.getZ() + 0.5, raio, e -> !e.isSpectator()) == null;
 	}
 
+	/** Todos já estão nas barracas: quem ia tocar não conseguiu. */
 	private boolean semSineiro() {
 		return paradas.stream().noneMatch(p -> p.noMundo() && p.pessoa.viagem != null && p.pessoa.viagem.momento() == Viagem.Momento.CHEGANDO)
 				&& paradas.stream().anyMatch(Parada::noMundo);

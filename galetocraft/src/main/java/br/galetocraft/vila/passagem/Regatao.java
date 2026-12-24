@@ -82,6 +82,7 @@ final class Regatao extends Viagem {
 		final Regatao r = new Regatao(eu, parada);
 		eu.viagem = r;
 		eu.naCanoa(true);
+		parada.pessoa = eu;
 		parada.mundo.addFreshEntity(eu);
 		return r;
 	}

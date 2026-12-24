@@ -133,31 +133,52 @@ record Canto(BlockPos balcao, Direction frente) {
 			return !forma.isEmpty() && forma.max(Direction.Axis.Y) <= 1 && !b.is(BlockTags.LEAVES);
 		}
 
+		private BlockPos lugar(int i) {
+			return new BlockPos(i % (raio * 2 + 1) + meio.getX() - raio, alturas[i], i / (raio * 2 + 1) + meio.getZ() - raio);
+		}
+
+		/** Onde alguém fica de pé o mais perto possível desta coluna. */
+		BlockPos juntoDe(BlockPos alvo) {
+			BlockPos melhor = meio;
+			double menor = Double.POSITIVE_INFINITY;
+			for (int i = 0; i < alturas.length; i++) {
+				if (alturas[i] == FORA)
+					continue;
+				final BlockPos p = lugar(i);
+				final double longe = Vec3.atBottomCenterOf(p).subtract(Vec3.atBottomCenterOf(alvo)).horizontalDistance();
+				if (longe < menor && piso(mundo, p)) {
+					menor = longe;
+					melhor = p;
+				}
+			}
+			return melhor;
+		}
+
 		/**
 		 * O melhor canto daqui, a céu aberto e virado para {@code olha}.
 		 *
 		 * @param nota  quanto custa ficar ali (menos é melhor); infinito = ali não
 		 * @param serve o que mais o canto precisa ter: conta cara, feita só para quem já é o melhor até agora
 		 */
-		@Nullable Canto achar(int perto, int longe, Vec3 olha, ToDoubleFunction<Canto> nota, Predicate<Canto> serve) {
+		@Nullable Canto achar(Vec3 olha, ToDoubleFunction<Canto> nota, Predicate<Canto> serve) {
 			Canto melhor = null;
 			double menor = Double.POSITIVE_INFINITY;
-			for (int dx = -longe; dx <= longe; dx++)
-				for (int dz = -longe; dz <= longe; dz++) {
-					final int x = meio.getX() + dx, z = meio.getZ() + dz, i = indice(x, z);
-					if (dx * dx + dz * dz > longe * longe || dx * dx + dz * dz < perto * perto || i < 0 || alturas[i] == FORA || Estrada.chao(mundo, x, z).getY() > alturas[i])
-						continue;
-					final BlockPos p = new BlockPos(x, alturas[i], z);
-					final Canto c = new Canto(p, Direction.getApproximateNearest(olha.x - p.getX() - 0.5, 0, olha.z - p.getZ() - 0.5));
-					final double custo = nota.applyAsDouble(c);
-					if (custo >= menor)
-						continue;
-					final int mato = c.mato(mundo);
-					if (mato < 0 || custo + mato >= menor || !serve.test(c))
-						continue;
-					menor = custo + mato;
-					melhor = c;
-				}
+			for (int i = 0; i < alturas.length; i++) {
+				if (alturas[i] == FORA)
+					continue;
+				final BlockPos p = lugar(i);
+				if (Estrada.chao(mundo, p.getX(), p.getZ()).getY() > p.getY()) // há um telhado em cima
+					continue;
+				final Canto c = new Canto(p, Direction.getApproximateNearest(olha.x - p.getX() - 0.5, 0, olha.z - p.getZ() - 0.5));
+				final double custo = nota.applyAsDouble(c);
+				if (custo >= menor)
+					continue;
+				final int mato = c.mato(mundo);
+				if (mato < 0 || custo + mato >= menor || !serve.test(c))
+					continue;
+				menor = custo + mato;
+				melhor = c;
+			}
 			return melhor;
 		}
 	}

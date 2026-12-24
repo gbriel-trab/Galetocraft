@@ -3,7 +3,9 @@ package br.galetocraft.teste.cena;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import br.galetocraft.mapa.Lugares;
@@ -87,9 +89,9 @@ final class FeiraNoPalco {
 		palco.comando("setblock 0 -60 11 minecraft:bell[facing=north,attachment=floor]");
 		for (int x : new int[] { -9, 9 }) // o terreiro tem cerca e uma porta: ninguém arma nelas
 			palco.comando("fill " + x + " -60 6 " + x + " -60 14 minecraft:oak_fence");
-		palco.comando("fill 4 -60 13 8 -58 17 minecraft:spruce_planks"); // uma casa de telhado reto, bem onde caberia uma barraca
+		palco.comando("fill 4 -61 13 8 -58 17 minecraft:spruce_planks"); // uma casa de telhado reto, bem onde caberia uma barraca
 		palco.esperar(5);
-		final List<BlockState> antes = blocos();
+		final Map<BlockPos, BlockState> antes = blocos();
 		final int vem = abrir(palco, SINO);
 		palco.conferir(vem == 3 || vem == 4, "a feira tem três ou quatro feirantes (" + vem + ")");
 		palco.comando("tp @p 0.5 -60 1.5 0 0");
@@ -112,7 +114,7 @@ final class FeiraNoPalco {
 		palco.conferir(PassagemCena.correrAte(palco, 3000, () -> vendendo(vem)), "as " + vem + " barracas armadas " + momentos());
 		conferirCantos(palco, SINO, vem);
 		palco.conferir(palco.noServidor(p -> p.level().getEntitiesOfClass(TendaEntity.class, p.getBoundingBox().inflate(40)).stream().allMatch(t -> t.getBlockY() == -60)), "ninguém arma no telhado");
-		palco.conferirIgual(antes, blocos(), "nenhum bloco mudou de lugar");
+		palco.conferirIgual(List.of(), mudou(antes), "nenhum bloco mudou de lugar");
 		palco.comando("tp @p 0.5 -60 0.5 0 0");
 		palco.esperar(10);
 		palco.foto("feira_4_de_pe");
@@ -145,11 +147,12 @@ final class FeiraNoPalco {
 		palco.comando("tp @p 0.5 -60 0.5 180 0");
 		palco.conferir(PassagemCena.correrAte(palco, 4000, () -> gente(SINO).isEmpty()), "ninguém fica");
 		palco.conferirIgual(List.of(), palco.noServidor(p -> PassagemCena.doMundo(p).stream().map(e -> e.getType().toShortString()).toList()), "nem barraca");
-		palco.conferirIgual(antes, blocos(), "e o terreiro ficou como estava");
+		palco.conferirIgual(List.of(), mudou(antes), "e o terreiro ficou como estava");
 		palco.fazerNoServidor(p -> Passagem.testeFeira((ServerLevel) p.level(), SINO));
 		Relogio.acelerar(palco, 100);
 		palco.conferirIgual(0, gente(SINO).size(), "no mesmo dia ela não volta");
 		palco.comando("fill -9 -60 6 9 -58 17 minecraft:air");
+		palco.comando("fill 4 -61 13 8 -61 17 minecraft:grass_block");
 	}
 
 	/** Um quintal murado, com a porteira fechada, e um sino no alto de uma torre: a feira acontece assim mesmo, e ninguém vê ninguém surgir. */
@@ -163,8 +166,10 @@ final class FeiraNoPalco {
 		palco.esperar(5);
 		int vem = abrir(palco, SINO);
 		palco.conferir(vem >= 3, "cabe uma feira no quintal (" + vem + ")");
-		palco.conferir(PassagemCena.correrAte(palco, 4800, () -> vendendo(3) || vendendo(4)), "murado e tudo, a feira arma " + momentos());
-		conferirCantos(palco, SINO, vem);
+		armamSemSurgirAVista(SINO, vem, "murado e tudo, a feira arma");
+		palco.comando("tp @p 0.5 -60 1.5 0 0");
+		palco.esperar(6);
+		palco.foto("quintal");
 		palco.semNinguem();
 		palco.fazerNoServidor(Passagem::testeEsquecer);
 		palco.comando("fill -12 -60 -2 12 -58 24 minecraft:air");
@@ -176,10 +181,11 @@ final class FeiraNoPalco {
 		palco.esperar(5);
 		vem = abrir(palco, alto);
 		palco.conferir(vem >= 3, "um sino no alto da torre chama a feira para o pé dela (" + vem + ")");
-		final int todos = vem;
-		palco.conferir(PassagemCena.correrAte(palco, 4800, () -> gente(alto).size() == todos && gente(alto).stream().allMatch(v -> palco.noServidor(p -> Passagem.testeMomento(v)).equals("VENDENDO"))),
-				"todos armam em volta da torre");
-		palco.conferir(palco.noServidor(p -> Lugares.de(p).stream().anyMatch(l -> l.tipo().equals("mascate") && l.onde().equals(alto))), "e o sino toca, mesmo fora do alcance da mão");
+		palco.conferir(PassagemCena.correrAte(palco, 3000, () -> palco.noServidor(p -> Lugares.de(p).stream().anyMatch(l -> l.tipo().equals("mascate") && l.onde().equals(alto)))),
+				"alguém puxa a corda do sino, do pé da torre");
+		palco.esperar(3);
+		palco.foto("torre_corda");
+		armamSemSurgirAVista(alto, vem, "todos armam em volta da torre");
 		palco.foto("torre");
 		palco.semNinguem();
 		palco.fazerNoServidor(Passagem::testeEsquecer);
@@ -199,8 +205,28 @@ final class FeiraNoPalco {
 		return vem;
 	}
 
-	private List<BlockState> blocos() {
-		return palco.noServidor(p -> BlockPos.betweenClosedStream(-20, -62, -8, 20, -55, 30).map(b -> p.level().getBlockState(b)).toList());
+	private Map<BlockPos, BlockState> blocos() {
+		return palco.noServidor(p -> BlockPos.betweenClosedStream(-20, -62, -8, 20, -55, 30).map(BlockPos::immutable).collect(Collectors.toMap(b -> b, p.level()::getBlockState)));
+	}
+
+	/** O que está diferente de antes, bloco por bloco. */
+	private List<String> mudou(Map<BlockPos, BlockState> antes) {
+		final Map<BlockPos, BlockState> agora = blocos();
+		return antes.entrySet().stream().filter(e -> agora.get(e.getKey()) != e.getValue()).map(e -> e.getKey().toShortString() + ": " + e.getValue() + " virou " + agora.get(e.getKey())).toList();
+	}
+
+	/** Roda até esta gente toda estar vendendo, e confere que ninguém surgiu à vista do jogador. */
+	private void armamSemSurgirAVista(BlockPos sino, int quantos, String oQue) {
+		final Set<String> avista = new HashSet<>();
+		final boolean todos = PassagemCena.correrAte(palco, 4800, () -> palco.noServidor(p -> {
+			final List<ViajanteEntity> l = feirantes(p, sino);
+			l.stream().filter(v -> v.tickCount <= 8 && p.hasLineOfSight(v) && p.getViewVector(1).dot(v.getEyePosition().subtract(p.getEyePosition()).normalize()) > 0.35)
+					.forEach(v -> avista.add(v.getCustomName().getString()));
+			return l.size() == quantos && l.stream().allMatch(v -> Passagem.testeMomento(v).equals("VENDENDO"));
+		}));
+		palco.conferir(todos, oQue + " " + palco.noServidor(p -> feirantes(p, sino).stream().map(Passagem::testeMomento).toList()));
+		palco.conferirIgual(Set.of(), avista, "sem ninguém surgir à vista");
+		conferirCantos(palco, sino, quantos);
 	}
 
 	private boolean tocando() {

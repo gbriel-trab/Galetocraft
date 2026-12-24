@@ -80,18 +80,17 @@ final class Feirante extends Viagem {
 	/** Já está na feira: quem chega de longe a encontra armada. O primeiro ainda está junto do sino, para tocar quando alguém vier. */
 	static void devolver(Parada parada, boolean noSino) {
 		final Vec3 posto = Vec3.atBottomCenterOf(parada.canto.posto());
-		final BlockPos junto = noSino ? parada.feira.juntoDoSino() : null;
-		final ViajanteEntity eu = Passagem.pessoa(parada, junto == null ? posto : Vec3.atBottomCenterOf(junto), parada.giro);
+		final ViajanteEntity eu = Passagem.pessoa(parada, noSino ? Vec3.atBottomCenterOf(parada.feira.junto()) : posto, parada.giro);
 		final Feirante f = new Feirante(eu, parada);
 		eu.viagem = f;
 		parada.pessoa = eu;
 		parada.mundo.addFreshEntity(eu);
 		f.tenda = TendaEntity.armar(parada.mundo, eu, parada.canto.chao(parada.mundo), parada.giro, true);
 		f.armada = true;
-		if (junto == null)
-			f.jaEsta();
-		else
+		if (noSino)
 			f.onde = Passo.SINO;
+		else
+			f.jaEsta();
 	}
 
 	@Override
@@ -167,10 +166,10 @@ final class Feirante extends Viagem {
 		eu.getNavigation().moveTo(eu.getNavigation().createPath(ate, folga), Estrada.modificador(eu, passo));
 	}
 
-	/** Vai até o sino, espera alguém chegar perto o bastante para ouvir, toca e vai para a barraca. */
+	/** Vai até o sino, espera alguém chegar perto o bastante para ouvir, toca e vai para a barraca. Se ele está numa torre, puxa a corda do pé dela. */
 	private void sino() {
 		final Vec3 meio = Vec3.atCenterOf(feira.sino);
-		final boolean junto = eu.getEyePosition().distanceTo(meio) < ALCANCE || eu.position().subtract(meio).horizontalDistance() < 1.6;
+		final boolean junto = eu.getEyePosition().distanceTo(meio) < ALCANCE || eu.position().distanceTo(Vec3.atBottomCenterOf(feira.junto())) < 0.8;
 		if (tocouEm > 0) {
 			if (eu.tickCount - tocouEm > 50)
 				passar(Passo.POSTO);
@@ -181,7 +180,7 @@ final class Feirante extends Viagem {
 			return;
 		}
 		if (!junto && !demorou(1)) {
-			andarAte(feira.sino, 1);
+			andarAte(feira.junto(), 0);
 			return;
 		}
 		eu.getNavigation().stop();

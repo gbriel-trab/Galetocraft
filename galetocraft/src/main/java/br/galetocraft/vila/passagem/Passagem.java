@@ -191,14 +191,13 @@ public final class Passagem {
 		SOBRAS.add(e);
 	}
 
-	/** Uma pessoa nova para esta parada, ainda fora do mundo. */
+	/** Uma pessoa nova para esta parada, ainda fora do mundo: quem a põe nele diz à {@link Parada}. */
 	static ViajanteEntity pessoa(Parada p, Vec3 onde, float giro) {
 		final ViajanteEntity eu = new ViajanteEntity(ViajanteEntity.TIPO, p.mundo);
 		eu.definir(p.oficio, p.corpo, p.nome);
 		eu.snapTo(onde.x, onde.y, onde.z, giro, 0);
 		eu.setYBodyRot(giro);
 		eu.setYHeadRot(giro);
-		p.pessoa = eu;
 		return eu;
 	}
 
