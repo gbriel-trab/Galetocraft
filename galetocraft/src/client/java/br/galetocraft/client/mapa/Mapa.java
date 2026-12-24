@@ -74,7 +74,10 @@ public final class Mapa {
 		ClientPlayNetworking.registerGlobalReceiver(MapaRede.Conhecidos.TIPO, (c, ctx) -> conhecidos = c);
 		ClientChunkEvents.CHUNK_LOAD.register((m, c) -> VARREDURA.chegou(c.getPos().x, c.getPos().z));
 		ClientTickEvents.END_CLIENT_TICK.register(Mapa::tique);
-		ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> fechar());
+		ClientLifecycleEvents.CLIENT_STOPPING.register(mc -> {
+			fechar();
+			Caderno.esperarDisco();
+		});
 		AoSair.registrar(() -> {
 			fechar();
 			mundo = null;

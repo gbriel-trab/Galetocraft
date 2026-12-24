@@ -5,7 +5,11 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executor;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 import com.mojang.blaze3d.platform.NativeImage;
 
@@ -32,6 +36,8 @@ final class Caderno {
 	/** Quantas texturas inteiras nascem por tique: são as mais pesadas, e o mapa grande pede muitas de uma vez. */
 	private static final int NOVAS = 4;
 	private static final ConsecutiveExecutor DISCO = new ConsecutiveExecutor(Util.ioPool(), "mapa");
+	/** Quantos segundos, no máximo, o jogo que está fechando espera pelo disco. */
+	private static final int ESPERA = 5;
 	/** O disco não aceitou a última folha, e isso já está no registro do jogo: não precisa de um aviso por folha. */
 	private static boolean cheio;
 
@@ -149,6 +155,17 @@ final class Caderno {
 		folhas.values().forEach(Folha::fechar);
 		folhas.clear();
 		fechado = true;
+	}
+
+	/** Espera o disco acabar o que já foi pedido: quando o jogo fecha, o que ainda está na fila se perde. */
+	static void esperarDisco() {
+		final CompletableFuture<Void> fim = new CompletableFuture<>();
+		DISCO.schedule(() -> fim.complete(null));
+		try {
+			fim.get(ESPERA, TimeUnit.SECONDS);
+		} catch (InterruptedException | ExecutionException | TimeoutException e) {
+			GaletocraftMod.LOGGER.warn("Nem todo o chão do mapa chegou ao disco", e);
+		}
 	}
 
 	private Path arquivo(long onde) {
