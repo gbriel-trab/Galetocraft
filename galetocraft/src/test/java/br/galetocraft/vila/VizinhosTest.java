@@ -20,15 +20,15 @@ class VizinhosTest {
 		for (int v = 0; v < 400; v++) {
 			final Vila vila = new Vila(new BlockPos(v * 1601 - 200_000, 60 + v % 60, v * -977), "fazenda", "cidade", Component.empty());
 			final Map<String, String> donos = new HashMap<>();
-			for (Oficio o : Oficio.DE_BANCA)
-				for (int corpo = 0; corpo < o.corpos; corpo++)
-					unico(donos, Vizinhos.nome(vila, o, corpo), o + "/" + corpo, vila);
+			for (Oficio o : Oficio.DE_BANCA) // cada banca tem um dono só, e o corpo dele sai do lugar dela
+				unico(donos, Vizinhos.nome(vila, o, (v >> o.ordinal()) % o.corpos), o.id(), vila);
 			for (int fila = -8; fila < NAS_CASAS; fila++)
 				unico(donos, Vizinhos.nome(vila, fila), "morador " + fila, vila);
 		}
 	}
 
 	private static void unico(Map<String, String> donos, Component nome, String quem, Vila vila) {
-		assertEquals(null, donos.put(nome.getString().replaceFirst("^(Dona|Seu) ", ""), quem), quem + " também se chama " + nome.getString() + " na vila de " + vila.praca().toShortString());
+		final String outro = donos.putIfAbsent(nome.getString().replaceFirst("^(Dona|Seu) ", ""), quem);
+		assertEquals(null, outro, "também se chama " + nome.getString() + " na vila de " + vila.praca().toShortString() + ": " + quem);
 	}
 }

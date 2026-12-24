@@ -24,6 +24,7 @@ final class Vizinhos {
 	private static final int DA_PRACA = 8;
 	/** O nome da peça diz quantos moram nela: vila/fazenda/casa/2/ipe_0d, vila/colonia/casa/1/marco. */
 	private static final Pattern CASA = Pattern.compile("/casa/(\\d+)/");
+	private static final Pattern TRATAMENTO = Pattern.compile("^(Dona|Seu) ");
 
 	private Vizinhos() {}
 
@@ -53,37 +54,29 @@ final class Vizinhos {
 		return (int) Math.floorMod(semente(vila) + (fila < 0 ? -1 - DA_PRACA - fila : fila), (long) Oficio.MORADOR.corpos);
 	}
 
-	/** Onde mora a Dona Luzia não mora outra Luzia, nem na casa ao lado nem atrás de uma banca. */
+	/** O primeiro nome do sorteio que ninguém antes dele na fila já tem, nem quem vende: onde mora a Dona Luzia não há outra Luzia. */
 	static Component nome(Vila vila, int fila) {
 		final Set<String> usados = new HashSet<>();
 		for (Oficio o : Oficio.DE_BANCA)
 			for (int corpo = 0; corpo < o.corpos; corpo++)
-				livre(vila, o, corpo, o.ordinal(), usados);
-		for (int i = -DA_PRACA;; i++) {
-			final Component nome = livre(vila, Oficio.MORADOR, corpo(vila, i), i, usados);
-			if (i >= fila)
-				return nome;
-		}
-	}
-
-	/** Quem vende escolhe o nome antes de quem só mora, um ofício depois do outro. */
-	static Component nome(Vila vila, Oficio oficio, int corpo) {
-		final Set<String> usados = new HashSet<>();
-		for (Oficio o : Oficio.DE_BANCA)
-			for (int c = 0; c < o.corpos; c++) {
-				final Component nome = livre(vila, o, c, o.ordinal(), usados);
-				if (o == oficio && c == corpo)
+				usados.add(semTratamento(nome(vila, o, corpo)));
+		for (int i = -DA_PRACA;; i++)
+			for (int vez = 0;; vez++) {
+				final Component nome = NomesDeGente.de(Oficio.MORADOR, corpo(vila, i), semente(vila) + i * 7919L + vez * 104729L);
+				if (!usados.add(semTratamento(nome)) && vez < 500)
+					continue;
+				if (i >= fila)
 					return nome;
+				break;
 			}
-		return livre(vila, oficio, corpo, oficio.ordinal(), usados);
 	}
 
-	/** O primeiro nome do sorteio que ninguém antes desta pessoa já tem. */
-	private static Component livre(Vila vila, Oficio oficio, int corpo, int vez, Set<String> usados) {
-		for (int i = 0;; i++) {
-			final Component nome = NomesDeGente.de(oficio, corpo, semente(vila) + vez * 7919L + i * 104729L);
-			if (usados.add(nome.getString().replaceFirst("^(Dona|Seu) ", "")) || i == 500)
-				return nome;
-		}
+	/** Quem vende: a vila escolhe um ponto da lista de nomes, e dali em diante cada ofício tem o seu. */
+	static Component nome(Vila vila, Oficio oficio, int corpo) {
+		return NomesDeGente.daLista(oficio, corpo, semente(vila) + oficio.ordinal());
+	}
+
+	private static String semTratamento(Component nome) {
+		return TRATAMENTO.matcher(nome.getString()).replaceFirst("");
 	}
 }

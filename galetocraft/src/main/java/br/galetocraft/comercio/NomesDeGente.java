@@ -43,9 +43,14 @@ public final class NomesDeGente {
 
 	/** O nome desta pessoa. A mesma semente dá sempre o mesmo nome: use, por exemplo, o lugar da casa ou da banca dela. */
 	public static Component de(Oficio oficio, int corpo, long semente) {
+		return daLista(oficio, corpo, RandomSource.create(semente * 31 + oficio.ordinal() * 1009L + corpo).nextInt(MULHERES.size() * HOMENS.size()));
+	}
+
+	/** O nome que está neste lugar da lista, que dá a volta no fim: lugares seguidos dão nomes diferentes. */
+	public static Component daLista(Oficio oficio, int corpo, long lugar) {
 		final String jeito = CORPOS.get(oficio).get(corpo);
 		final List<String> nomes = List.of("dona", "moca", "menina").contains(jeito) ? MULHERES : HOMENS;
-		final String nome = nomes.get(RandomSource.create(semente * 31 + oficio.ordinal() * 1009L + corpo).nextInt(nomes.size()));
+		final String nome = nomes.get((int) Math.floorMod(lugar, (long) nomes.size()));
 		return Component.literal(switch (jeito) {
 			case "dona" -> "Dona " + nome;
 			case "seu" -> "Seu " + nome;

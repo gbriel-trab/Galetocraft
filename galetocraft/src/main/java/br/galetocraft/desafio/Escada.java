@@ -2,11 +2,11 @@ package br.galetocraft.desafio;
 
 import java.util.Comparator;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CopyOnWriteArraySet;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -77,7 +77,8 @@ public final class Escada {
 			b -> b.persistent(Codec.unboundedMap(UUIDUtil.STRING_CODEC, Recorde.CODEC)).initializer(Map::of));
 
 	public static BlockEntityType<EscadaMemoria> MEMORIA;
-	private static final Set<EscadaMemoria> NO_MUNDO = new HashSet<>();
+	/** As escadas carregadas. Avisar uma pode terminar de carregar o pedaço de mundo do lado, com outra dentro: a volta por elas anda por uma cópia. */
+	private static final Set<EscadaMemoria> NO_MUNDO = new CopyOnWriteArraySet<>();
 
 	private Escada() {}
 
