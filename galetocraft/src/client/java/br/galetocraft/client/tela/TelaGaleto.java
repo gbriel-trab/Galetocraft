@@ -243,7 +243,7 @@ public class TelaGaleto extends TelaBase {
 		// no pé da prancha, a placa de levar no braço ou montar (só para quem é do Bando)
 		final int levarL = BotaoLevar.largura(font, atual());
 		placaLevar = levarL == 0 ? null : new int[] { x + (w - levarL) / 2, y2 - BotaoLevar.LADO, levarL, BotaoLevar.LADO };
-		giro.desenhar(g, font, esp.id(), x1, y1, x2, levarL == 0 ? y2 : y2 - BotaoLevar.LADO - 1, 0.94f, mx, my, dica, TINTA_SUAVE);
+		giro.desenhar(g, font, esp.id(), x1, y1, x2, levarL == 0 ? y2 : y2 - BotaoLevar.LADO - 1, y2, 0.94f, mx, my, dica, TINTA_SUAVE);
 		if (placaLevar != null && BotaoLevar.desenhar(g, font, atual(), placaLevar[0], placaLevar[1], levarL, mx, my, dicaLevar = new ArrayList<>())) {
 			dica.clear();
 			dica.addAll(dicaLevar);
