@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "#galetocraft:folhas_de_cha",
+    "#galetocraft:folhas_de_cha",
+    "minecraft:glass_bottle"
+  ],
+  "result": {
+    "id": "galetocraft:cha_de_boldo",
+    "count": 1
+  }
+}

@@ -242,17 +242,41 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 
 	/** Dá para lançar um galeto contra ele agora. */
 	public boolean desafiavel() {
-		return papel().desafiavel() && disponivel();
+		return papel().desafiavel() && disponivel() && !this.preso;
 	}
 
-	/** Dá para tentar capturá-lo com a Pena agora. */
+	/** Dá para tentar capturá-lo com a Pena agora: de pé ou, para quem acabou de vencê-lo, tonto no chão. */
 	public boolean capturavel() {
-		return papel().capturavel() && disponivel();
+		return papel().capturavel() && (disponivel() || papel() == Papel.TONTO && isAlive());
 	}
 
 	/** Vivo, de pé e fora da Rinha. */
 	private boolean disponivel() {
 		return isAlive() && !emRinha() && !isDesmaiado() && !isLevantando();
+	}
+
+	/** Servidor: preso no feixe da Pena de alguém ({@code captura.Tentativas}). */
+	private boolean preso;
+
+	public boolean preso() {
+		return this.preso;
+	}
+
+	/** O feixe da Pena o segura onde ele está, até no ar: não anda, não cai, não apanha, não some e ninguém mais mexe com ele. */
+	public void prender(boolean valor) {
+		this.preso = valor;
+		getNavigation().stop();
+		setDeltaMovement(Vec3.ZERO);
+		if (valor && !isDesmaiado()) { // o canto ou o gesto que ele fazia fica pela metade
+			stopTriggeredAnim(CONTROLADOR_ACAO, null);
+			stopTriggeredAnim(CONTROLADOR_VIDA, null);
+			this.acaoAte = this.tickCount;
+		}
+	}
+
+	@Override
+	protected boolean isImmobile() {
+		return this.preso || super.isImmobile();
 	}
 
 	/** Os clipes de animação da espécie. */
@@ -354,7 +378,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	/** Cópias não somem por estarem longe do jogador: quem as criou é que as apaga. */
 	@Override
 	public boolean requiresCustomPersistence() {
-		return papel().copia() || papel() == Papel.REDUTO || papel() == Papel.ESTREIA || super.requiresCustomPersistence();
+		return papel().copia() || papel() == Papel.REDUTO || papel() == Papel.ESTREIA || this.preso || super.requiresCustomPersistence();
 	}
 
 	/**
@@ -362,7 +386,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	 * Vale para o indomado que perdeu a Rinha, o que foi solto, a visita antiga...
 	 */
 	public void irEmbora() {
-		if (level().isClientSide() || papel() == Papel.DESPEDIDA && this.emboraEm > 0)
+		if (level().isClientSide() || this.preso || papel() == Papel.DESPEDIDA && this.emboraEm > 0)
 			return;
 		definirPapel(Papel.DESPEDIDA);
 		setDormindo(false);
@@ -484,7 +508,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		final String papel = entrada.getStringOr("papel", "");
 		for (Papel p : Papel.values())
 			if (p.name().equals(papel) && !p.copia())
-				definirPapel(p);
+				definirPapel(p == Papel.TONTO ? Papel.DESPEDIDA : p); // a cena do fim não continua: ele só vai embora
 		if (this.individuo != null) {
 			final int nivel = NiveisDoMato.noMundo(dadosEspecie(), this.individuo.nivel(), papel());
 			if (nivel != this.individuo.nivel())
@@ -505,8 +529,10 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		this.goalSelector.addGoal(0, new br.galetocraft.rival.CristaBaixaGoal(this));
 		this.goalSelector.addGoal(0, new br.galetocraft.casa.PoleiroGoal(this));
 		this.goalSelector.addGoal(1, new FugirGoal(this));
+		this.goalSelector.addGoal(1, new br.galetocraft.captura.QuireraGoal(this));
 		this.goalSelector.addGoal(2, new DormirGoal(this));
 		this.goalSelector.addGoal(3, new ChegarGoal(this));
+		this.goalSelector.addGoal(3, new br.galetocraft.captura.CismaGoal(this));
 		if (clipes().tem("voo"))
 			this.goalSelector.addGoal(3, new VoarGoal(this));
 		// quem tem um lugar para guardar (o rival) volta quando sai dele; os outros não têm e este objetivo não faz nada
@@ -835,7 +861,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	/** Quem assiste do feno e quem mora no poleiro: não empurra nem é empurrado. */
 	@Override
 	public boolean isPushable() {
-		return papel() != Papel.PLATEIA && !morador() && super.isPushable();
+		return papel() != Papel.PLATEIA && !morador() && !this.preso && super.isPushable();
 	}
 
 	@Override
@@ -918,6 +944,8 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 			heal(getMaxHealth() * 0.2f);
 			mundo.sendParticles(net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER, getX(), getY(0.6), getZ(), 14, 0.5, 0.6, 0.5, 0);
 		}
+		if (this.tickCount % 100 == 0)
+			br.galetocraft.captura.Cisma.arejar(this);
 		if (this.tickCount % 40 != 0 || !aToa())
 			return;
 		// Renacocó ferido e sossegado: cura-se com a chama (recupera 20% da vida quando ela sobe, a 1,7 s)
@@ -953,8 +981,8 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		return isAssustado() || this.voltaPara != null;
 	}
 
-	/** Um jogador bateu nele fora da Rinha: não se machuca, grita, solta umas penas e corre ({@link FugirGoal}). Bater de novo faz correr de novo. */
-	private void assustar(ServerLevel mundo, Entity quem) {
+	/** Um jogador bateu nele fora da Rinha, ou a Pena dele falhou: não se machuca, grita, solta umas penas e corre ({@link FugirGoal}). De novo, corre de novo. */
+	public void assustar(ServerLevel mundo, Entity quem) {
 		final boolean grita = this.tickCount - this.sustoDesde >= UM_GRITO;
 		this.sustoDesde = this.tickCount;
 		this.assustadoEm = position();
@@ -986,6 +1014,8 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	/** Fora da Rinha, o que vem de um jogador assusta e não tira vida; o resto do mundo machuca como sempre. */
 	@Override
 	public boolean hurtServer(ServerLevel mundo, DamageSource fonte, float dano) {
+		if (this.preso && !fonte.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY))
+			return false;
 		if (selvagem() && fonte.getEntity() instanceof Player quem && !fonte.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
 			if (disponivel())
 				assustar(mundo, quem);
@@ -1032,10 +1062,10 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		}
 	}
 
-	/** Voando, a gravidade não puxa (o {@link VoarGoal} dá o movimento). */
+	/** Voando, a gravidade não puxa (o {@link VoarGoal} dá o movimento). Preso no feixe da Pena, também não. */
 	@Override
 	protected double getDefaultGravity() {
-		return isVoando() ? 0 : super.getDefaultGravity();
+		return isVoando() || this.preso ? 0 : super.getDefaultGravity();
 	}
 
 	/** O rival aparece até onde o nome sobre a cabeça dele alcança (64 blocos), por menor que seja o galeto. */

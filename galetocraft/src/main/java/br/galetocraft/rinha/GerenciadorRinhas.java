@@ -25,16 +25,23 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.vehicle.DismountHelper;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Começo e fim das Rinhas: o treinador arremessa o primeiro galeto da equipe (tecla R) num galeto selvagem
@@ -46,9 +53,6 @@ public final class GerenciadorRinhas {
 	public static final double ALCANCE_ARREMESSO = 20.0;
 	/** Galetos do treinador que entram na Rinha (formato oficial 3v3). */
 	public static final int TAMANHO_EQUIPE_RINHA = 3;
-
-	/** Quanto o treinador gira para a direita no início, para a luta ficar fora da coluna da interface. */
-	public static final double GIRO_CAMERA_GRAUS = 28.0;
 
 	private static final Map<UUID, Rinha> RINHAS = new HashMap<>();
 	/** A cena do fim da última Rinha de cada jogador, enquanto ela toca. */
@@ -160,6 +164,28 @@ public final class GerenciadorRinhas {
 		return CENAS.values().stream().anyMatch(c -> c.com(pessoa));
 	}
 
+	// ---- a última Pena (CenaFinal) ----
+
+	private static @Nullable CenaFinal cenaDe(GaloEntity tonto) {
+		return CENAS.values().stream().filter(c -> c.espera(tonto)).findFirst().orElse(null);
+	}
+
+	/** Foi este jogador que venceu este galeto tonto? Só ele tem a última Pena. */
+	public static boolean ultimaPenaDe(GaloEntity tonto, ServerPlayer jogador) {
+		return cenaDe(tonto) instanceof CenaFinal c && c.de(jogador);
+	}
+
+	/** A última Pena pega este galeto com certeza? */
+	public static boolean ultimaPenaCerta(GaloEntity tonto) {
+		return cenaDe(tonto) instanceof CenaFinal c && c.penaCerta();
+	}
+
+	/** A última Pena já deu o que tinha de dar. */
+	public static void fimDaUltimaPena(GaloEntity tonto, boolean pegou) {
+		if (cenaDe(tonto) instanceof CenaFinal c)
+			c.fimDaUltimaPena(pegou);
+	}
+
 	private static void encerrarCenas(java.util.function.Predicate<CenaFinal> quais) {
 		CENAS.values().removeIf(c -> {
 			if (!quais.test(c))
@@ -200,7 +226,7 @@ public final class GerenciadorRinhas {
 			r.posJogador = p.position();
 			r.pousou = apoiado(p);
 			if (caindo && r.pousou) // lá do alto ele mirava o chão
-				virarCamera(p, r.entMeu, r.entAdv, r.desafio == null ? GIRO_CAMERA_GRAUS : 0);
+				virarCamera(p, r.entMeu, r.entAdv);
 		} else if (p.position().distanceToSqr(r.posJogador) > 0.04)
 			p.teleportTo(r.posJogador.x, r.posJogador.y, r.posJogador.z);
 	}
@@ -251,10 +277,62 @@ public final class GerenciadorRinhas {
 		return true;
 	}
 
-	/** Onde pousa o galeto lançado contra quem está em {@code destino}: ao lado dele, um pouco mais perto de quem lança. */
+	/** Do galeto do mato ao lançado: quanto mais perto de quem lança e, contando a largura do primeiro, quanto para o lado. */
+	private static final double ATRAS = 1.4, AO_LADO = 2.4;
+	/** Desnível em que a luta ainda se vê bem, e o máximo que a arena aceita (ArenaTerreiro.chao). */
+	private static final double[] DEGRAUS = { 1.1, 2.2 };
+
+	/**
+	 * Onde pousa o galeto lançado contra quem está em {@code destino}: à esquerda dele, do lado do cartão na tela (escolha do
+	 * dono, 24/12/2026), e um pouco mais perto de quem lança.
+	 */
 	public static Vec3 pouso(Vec3 deOnde, Vec3 destino, double largura) {
+		return pouso(deOnde, destino, ATRAS, largura / 2 + AO_LADO);
+	}
+
+	private static Vec3 pouso(Vec3 deOnde, Vec3 destino, double atras, double esquerda) {
 		final Vec3 dir = new Vec3(deOnde.x - destino.x, 0, deOnde.z - destino.z).normalize();
-		return destino.add(dir.scale(1.4)).add(new Vec3(-dir.z, 0, dir.x).scale(-(largura / 2 + 2.4)));
+		return destino.add(dir.scale(atras)).add(new Vec3(-dir.z, 0, dir.x).scale(esquerda));
+	}
+
+	/**
+	 * O mesmo, onde ele cabe de pé e à vista: à esquerda; com parede, água ou barranco ali, mais perto do outro ou mais para
+	 * trás; só no fim, à direita. Null se não cabe em lugar nenhum (na água, numa gruta apertada).
+	 */
+	private static Vec3 pouso(ServerPlayer jogador, Vec3 destino, double largura, EntityDimensions corpo) {
+		final ServerLevel mundo = (ServerLevel) jogador.level();
+		final Vec3 olho = jogador.getEyePosition();
+		final double lado = largura / 2 + AO_LADO, atras = Math.min(2 * ATRAS, 0.6 * olho.subtract(destino).horizontalDistance());
+		final double[][] lugares = { { ATRAS, lado }, { ATRAS, 0.7 * lado }, { atras, lado }, { atras, 0.7 * lado }, { ATRAS, -lado }, { atras, -lado } };
+		for (double degrau : DEGRAUS)
+			for (double[] l : lugares) {
+				final Vec3 v = chaoFirme(mundo, pouso(olho, destino, l[0], l[1]), degrau, corpo);
+				if (v != null && seVe(jogador, olho, v) && seVe(jogador, destino.add(0, 0.9, 0), v))
+					return v;
+			}
+		return null;
+	}
+
+	/** O chão mais perto da altura deste ponto, até tantos blocos acima ou abaixo, em que este corpo cabe fora da água. Null se não há. */
+	private static Vec3 chaoFirme(ServerLevel mundo, Vec3 ponto, double degrau, EntityDimensions corpo) {
+		Vec3 melhor = null;
+		for (int dy = 2; dy >= -3; dy--) {
+			final BlockPos pes = BlockPos.containing(ponto.x, ponto.y + dy, ponto.z);
+			final double altura = mundo.getBlockFloorHeight(pes);
+			final Vec3 v = new Vec3(ponto.x, pes.getY() + altura, ponto.z);
+			final double longe = Math.abs(v.y - ponto.y);
+			if (DismountHelper.isBlockFloorValid(altura) && longe <= degrau && (melhor == null || longe < Math.abs(melhor.y - ponto.y))
+					&& mundo.isPositionEntityTicking(pes) && mundo.getWorldBorder().isWithinBounds(pes) && mundo.getFluidState(pes).isEmpty()
+					&& !mundo.getBlockState(pes.below()).is(BlockTags.FENCES) && !mundo.getBlockState(pes.below()).is(BlockTags.WALLS)
+					&& mundo.noCollision(corpo.makeBoundingBox(v).deflate(0.05).move(0, 0.06, 0)))
+				melhor = v;
+		}
+		return melhor;
+	}
+
+	/** Deste ponto se vê quem está de pé ali? */
+	private static boolean seVe(ServerPlayer jogador, Vec3 deOnde, Vec3 pes) {
+		return jogador.level().clip(new ClipContext(deOnde, pes.add(0, 0.9, 0), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, jogador)).getType() == HitResult.Type.MISS;
 	}
 
 	/** O primeiro do Bando voa da mão até ali e a Rinha contra este galeto começa. */
@@ -279,8 +357,11 @@ public final class GerenciadorRinhas {
 		final ServerLevel mundo = (ServerLevel) jogador.level();
 		final Vec3 mao = jogador.getEyePosition().add(jogador.getViewVector(1f).scale(0.5)).subtract(0, 0.3, 0);
 		final Vec3 destino = alvo.position();
-		// o seu galeto fica ao lado do selvagem (um pouco mais perto do treinador), para a câmera ver os dois
-		final Vec3 pouso = pouso(mao, destino, alvo.getBbWidth());
+		Vec3 achado = null;
+		for (EntityDimensions corpo : List.of(BuiltInRegistries.ENTITY_TYPE.getValue(GaletocraftMod.id(meus.get(0).especie.id())).getDimensions(), PEQUENO))
+			if (achado == null)
+				achado = pouso(jogador, destino, alvo.getBbWidth(), corpo);
+		final Vec3 pouso = achado == null ? pouso(mao, destino, alvo.getBbWidth()) : achado;
 		for (int i = 0; i <= 16; i++) {
 			final double t = i / 16.0;
 			final Vec3 p = mao.lerp(pouso.add(0, 0.6, 0), t).add(0, Math.sin(Math.PI * t) * 1.6, 0);
@@ -296,7 +377,7 @@ public final class GerenciadorRinhas {
 		alvo.definirEmRinha(true);
 		olharUmParaOOutro(meu, alvo);
 		jogador.stopUsingItem();
-		virarCamera(jogador, meu, alvo, GIRO_CAMERA_GRAUS);
+		virarCamera(jogador, meu, alvo);
 
 		final Rinha r = new Rinha(jogador, meus, adv, meu, alvo);
 		RINHAS.put(jogador.getUUID(), r);
@@ -306,24 +387,12 @@ public final class GerenciadorRinhas {
 		return true;
 	}
 
-	/** Quanto (graus) do centro à borda esquerda da tela ainda mostra um galeto: 16:9 no campo de visão padrão (51°), com folga. */
-	private static final double MEIA_TELA_GRAUS = 47;
+	/** Um galeto grande numa gruta baixa: ao menos o peito dele cabe. */
+	private static final EntityDimensions PEQUENO = EntityDimensions.scalable(0.9f, 1.6f);
 
-	/** Quantos graus a câmera pode girar para a direita sem cortar este galeto (corpo e cauda) na borda esquerda. */
-	private static double folgaEsquerda(Vec3 olho, double dx, double dz, GaloEntity g) {
-		final double gx = g.getX() - olho.x, gz = g.getZ() - olho.z;
-		final double angulo = Math.toDegrees(Math.atan2(-gx, gz) - Math.atan2(-dx, dz)); // negativo = à esquerda do meio
-		final double corpo = Math.toDegrees(Math.atan2(0.65 * g.getBbHeight(), Math.sqrt(gx * gx + gz * gz)));
-		return MEIA_TELA_GRAUS + net.minecraft.util.Mth.wrapDegrees(angulo) - corpo;
-	}
-
-	/** O treinador olha para o meio da luta, girado {@code giro} graus para a direita (a interface fica embaixo). */
-	private static void virarCamera(ServerPlayer jogador, GaloEntity meu, GaloEntity alvo, double giro) {
-		final Vec3 meio = meu.position().lerp(alvo.position(), 0.5).add(0, 0.9, 0);
-		final Vec3 olho = jogador.getEyePosition();
-		final double dx = meio.x - olho.x, dz = meio.z - olho.z, dist = Math.sqrt(dx * dx + dz * dz);
-		final double yaw = Math.atan2(-dx, dz) + Math.toRadians(Math.max(0, Math.min(giro, Math.min(folgaEsquerda(olho, dx, dz, meu), folgaEsquerda(olho, dx, dz, alvo)))));
-		jogador.lookAt(EntityAnchorArgument.Anchor.EYES, new Vec3(olho.x - Math.sin(yaw) * dist, meio.y, olho.z + Math.cos(yaw) * dist));
+	/** O treinador olha para o meio da luta: o galeto dele fica à esquerda e o outro à direita, cada um do lado do seu cartão. */
+	private static void virarCamera(ServerPlayer jogador, GaloEntity meu, GaloEntity alvo) {
+		jogador.lookAt(EntityAnchorArgument.Anchor.EYES, meu.position().lerp(alvo.position(), 0.5).add(0, 0.9, 0));
 	}
 
 	/** Até 3 galetos desta lista prontos para lutar; com nível fixo, são cópias naquele nível. */
@@ -415,7 +484,7 @@ public final class GerenciadorRinhas {
 		}
 		mundo.playSound(null, jogador.blockPosition(), SoundEvents.EGG_THROW, SoundSource.PLAYERS, 1.0f, 0.8f);
 		jogador.stopUsingItem();
-		virarCamera(jogador, meu, adv, 0);
+		virarCamera(jogador, meu, adv);
 		final Rinha r = new Rinha(jogador, meus, advs, meu, adv, desafio);
 		RINHAS.put(jogador.getUUID(), r);
 		br.galetocraft.casa.ColoEMontaria.pularParaArena(meu, saida);

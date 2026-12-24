@@ -21,8 +21,6 @@
   "rival.ja_baixou.f": ["Ela já baixou a crista: use a Pena!", "It's crestfallen already: use your Feather!"],
   "rival.baixou_a_crista.m": ["%s, baixou a crista. Ele não foge: a sua Pena pega com certeza.", "%s is crestfallen. It won't run: your Feather can't miss."],
   "rival.baixou_a_crista.f": ["%s, baixou a crista. Ela não foge: a sua Pena pega com certeza.", "%s is crestfallen. It won't run: your Feather can't miss."],
-  "rival.lenda_baixou_a_crista.m": ["%s, baixou a crista. Ele espera um dia, mas Lenda só vem com a Pena de nível 5.", "%s is crestfallen. It'll wait one day, but a Legend only comes to a level 5 Feather."],
-  "rival.lenda_baixou_a_crista.f": ["%s, baixou a crista. Ela espera um dia, mas Lenda só vem com a Pena de nível 5.", "%s is crestfallen. It'll wait one day, but a Legend only comes to a level 5 Feather."],
   "rival.entrada.m": ["%s, estufa o peito: é a revanche!", "%s puffs out its chest: time for the rematch!"],
   "rival.entrada.f": ["%s, estufa o peito: é a revanche!", "%s puffs out its chest: time for the rematch!"],
   "rival.cansou": ["%s, cansou de esperar e foi embora.", "%s got tired of waiting and left."],

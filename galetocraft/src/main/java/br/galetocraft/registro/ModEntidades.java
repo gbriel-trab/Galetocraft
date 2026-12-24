@@ -91,8 +91,9 @@ public final class ModEntidades {
 
 	private static EntityType<GaloEntity> galo(String nome, float largura, float altura, boolean imuneAFogo,
 			double vida, double velocidade, double dano) {
+		// o cliente os conhece a até 128 blocos (o jogo já os apaga daí para lá): é o alcance do mapa
 		EntityType.Builder<GaloEntity> builder = EntityType.Builder.of(GaloEntity::new, MobCategory.CREATURE)
-				.sized(largura, altura);
+				.sized(largura, altura).clientTrackingRange(8);
 
 		if (imuneAFogo)
 			builder = builder.fireImmune();

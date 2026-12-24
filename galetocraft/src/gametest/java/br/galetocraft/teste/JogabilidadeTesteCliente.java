@@ -2,6 +2,7 @@ package br.galetocraft.teste;
 
 import java.util.List;
 
+import br.galetocraft.captura.CapturaPena;
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.client.tela.TelaEquipe;
@@ -146,19 +147,16 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 			TesteLeve.esperarMundo(contexto, mundo);
 			contexto.takeScreenshot("jogabilidade_1_pena");
 
-			// 4) Captura de verdade: botão direito mirando no Pirococó (a 7 blocos) até dar certo
-			int tentativas = 0;
-			boolean capturou = false;
-			while (tentativas < 60 && !capturou) {
-				contexto.getInput().pressKey(o -> o.keyUse);
-				tentativas++;
-				contexto.waitTicks(3);
-				capturou = servidor.computeOnServer(s -> EquipeTreinador.de(s.getPlayerList().getPlayers().get(0)).total() > base);
-				if (tentativas == 1)
-					contexto.takeScreenshot("jogabilidade_2_primeira_tentativa");
-			}
-			conferir(capturou, "o Pirococó veio para o Bando depois de " + tentativas + " tentativa(s)");
+			// 4) Captura de verdade: botão direito mirando no Pirococó (a 7 blocos). A sorte é do teste; o resto, do jogo
+			servidor.runOnServer(s -> CapturaPena.sorteDoTeste = chance -> true);
+			nivelDoSelvagem(servidor, 5);
+			contexto.getInput().pressKey(o -> o.keyUse);
+			contexto.waitTicks(16);
+			contexto.takeScreenshot("jogabilidade_2_primeira_tentativa");
+			contexto.waitTicks(30);
+			conferir(servidor.computeOnServer(s -> EquipeTreinador.de(s.getPlayerList().getPlayers().get(0)).total() > base), "o Pirococó veio para o Bando");
 			contexto.takeScreenshot("jogabilidade_3_depois_da_captura");
+			servidor.runOnServer(s -> CapturaPena.sorteDoTeste = null);
 
 			final String estado = servidor.computeOnServer(s -> {
 				final ServerPlayer p = s.getPlayerList().getPlayers().get(0);
@@ -492,13 +490,28 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 		return 400;
 	}
 
-	/** Uma Rinha no mundo de teste: o galeto selvagem aparece na frente do jogador (só no teste). */
+	/** Os galetos do mato por perto ficam deste nível. */
+	private static void nivelDoSelvagem(net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext servidor, int nivel) {
+		servidor.runOnServer(s -> {
+			final ServerPlayer p = s.getPlayerList().getPlayers().get(0);
+			p.level().getEntitiesOfClass(GaloEntity.class, p.getBoundingBox().inflate(20), GaloEntity::selvagem)
+					.forEach(g -> g.definirIndividuo(br.galetocraft.galo.Individuo.novo(g.dadosEspecie(), p.getRandom(), nivel)));
+		});
+	}
+
+	/** Uma Rinha no mundo de teste: o galeto selvagem aparece na frente do jogador (só no teste). Para capturar, a Pena pega na terceira. */
 	private void rinha(ClientGameTestContext contexto, net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext servidor,
 			String especie, boolean capturar, String rotulo) {
 		contexto.waitTicks(20);
 		servidor.runCommand("tp @p 0 -60 -4 0 10");
 		servidor.runCommand("summon galetocraft:" + especie + " 0 -60 4 {Rotation:[180f,0f],NoAI:1b}");
 		contexto.waitTicks(20);
+		final int antes = servidor.computeOnServer(s -> EquipeTreinador.de(s.getPlayerList().getPlayers().get(0)).total());
+		if (capturar) {
+			nivelDoSelvagem(servidor, 3);
+			final int[] usos = { 0 };
+			servidor.runOnServer(s -> CapturaPena.sorteDoTeste = chance -> ++usos[0] == br.galetocraft.captura.ContaDaPena.TENTATIVAS);
+		}
 		contexto.getInput().pressKey(br.galetocraft.client.GaletocraftClient.TECLA_LANCAR);
 		contexto.waitTicks(25);
 		if (tela(contexto) == null) {
@@ -608,6 +621,10 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 		}
 		contexto.waitTicks(10);
 		conferir(tela(contexto) == null, rotulo + ": a Rinha acaba");
+		if (capturar) {
+			servidor.runOnServer(s -> CapturaPena.sorteDoTeste = null);
+			conferirIgual(antes + 1, servidor.computeOnServer(s -> EquipeTreinador.de(s.getPlayerList().getPlayers().get(0)).total()), rotulo + ": capturado na última das três");
+		}
 		contexto.takeScreenshot(rotulo + "_9_fim");
 	}
 }

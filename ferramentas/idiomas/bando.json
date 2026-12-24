@@ -6,10 +6,6 @@
   "bando.nivel": ["Nv. %s", "Lv. %s"],
 
   "pena_item.recebeu": ["Você recebeu a Pena de Captura! Mire num galeto indomado e clique com o botão direito.", "You got the Capture Feather! Aim at a wild galeto and right-click."],
-  "pena_item.nivel": ["Nível %s de 5", "Level %s of 5"],
-  "pena_item.xp": ["%s / %s XP", "%s / %s XP"],
-  "pena_item.lendas": ["Captura Lendas", "Captures Legends"],
-  "pena_item.como": ["Mire num galeto indomado e clique com o botão direito", "Aim at a wild galeto and right-click"],
   "pena_volta.deixou": ["%s deixou outra Pena para você", "%s left you a new Feather"],
   "pena_volta.mochila": ["Uma Pena nova na sua mochila", "A new Feather in your inventory"],
 

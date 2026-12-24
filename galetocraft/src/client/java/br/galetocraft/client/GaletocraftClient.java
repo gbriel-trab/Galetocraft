@@ -106,8 +106,10 @@ public class GaletocraftClient implements ClientModInitializer {
 		br.galetocraft.client.mundo.Cantoria.registrar();
 		br.galetocraft.client.mundo.GaloDoTelhadoRenderer.registrar();
 
-		// ---- mato: o nível de quem está na mira ----
+		// ---- mato: o nível de quem está na mira e o momento da captura ----
 		NivelNaMira.registrar();
+		br.galetocraft.client.captura.FeixeDaPena.registrar();
+		br.galetocraft.client.captura.MatoNaTela.registrar();
 
 		// ---- depois da Rinha: rival, nome de guerra, XP do Bando ----
 		ParticulasDaQueda.registrar();

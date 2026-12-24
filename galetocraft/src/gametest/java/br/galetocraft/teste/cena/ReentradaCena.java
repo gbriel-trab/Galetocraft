@@ -54,7 +54,7 @@ public final class ReentradaCena implements CenaNoJogo {
 			final var esp = DadosGaletocraft.get().especie("cocorak");
 			Descobertas.sincronizarBando(p);
 			Descobertas.capturar(p, esp, br.galetocraft.galo.Individuo.novo(esp, p.getRandom(), 5));
-			PenaDoJogador.ganhar(p, 77);
+			p.setAttached(PenaDoJogador.TIPO, PenaDoJogador.xp(p) + 77);
 			Plumas.vencer(p, "ventania");
 			BandosProntos.atender(p, new BandosProntos.Pedido(true, 1));
 			PoleiroCena.por(p, POLEIRO);

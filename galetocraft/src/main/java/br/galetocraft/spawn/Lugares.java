@@ -1,19 +1,24 @@
 package br.galetocraft.spawn;
 
+import br.galetocraft.GaletocraftMod;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HugeMushroomBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -244,6 +249,30 @@ public final class Lugares {
 
 	/** Quantos blocos de terra por cima fazem um subsolo. */
 	private static final int FUNDO = 6;
+
+	/** O teto de uma caverna: terra, pedra, areia, minério... O que o mundo faz sozinho, e não telha nem tábua. */
+	private static final TagKey<Block> TETO_DE_TOCA = TagKey.create(Registries.BLOCK, GaletocraftMod.id("teto_de_toca"));
+	/** Até que altura procurar o teto. */
+	private static final int TETO_ATE = 64;
+
+	/** Em toca: no Nether, ou com menos luz do céu que isto e terra ou pedra do mundo por cima. Telhado de casa não conta. */
+	public static boolean naToca(ServerLevel mundo, BlockPos pos, int luz) {
+		if (mundo.dimension() == Level.NETHER)
+			return true;
+		if (mundo.getBrightness(LightLayer.SKY, pos) >= luz)
+			return false;
+		for (int i = 1; i <= TETO_ATE; i++) {
+			final BlockState teto = mundo.getBlockState(pos.above(i));
+			if (!teto.getCollisionShape(mundo, pos.above(i)).isEmpty())
+				return teto.is(TETO_DE_TOCA);
+		}
+		return false;
+	}
+
+	/** Sem teto por cima; copa de árvore não conta ({@code canSeeSky} diria que não, e a chuva passa pelas folhas). */
+	public static boolean aCeuAberto(ServerLevel mundo, BlockPos pos) {
+		return mundo.dimensionType().hasSkyLight() && superficie(mundo, pos) <= pos.getY() + 1;
+	}
 
 	private static int superficie(ServerLevel mundo, BlockPos pos) {
 		return mundo.hasChunkAt(pos) ? mundo.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ()) : Integer.MIN_VALUE;

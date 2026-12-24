@@ -118,8 +118,10 @@ public record Descobertas(Map<String, Registro> especies, Map<String, String> pi
 		final Map<String, Registro> m = new HashMap<>(d.especies);
 		m.put(especie, depois);
 		jogador.setAttached(TIPO, new Descobertas(Map.copyOf(m), d.pistas));
-		if (capturada && !base.capturada())
+		if (capturada && !base.capturada()) {
 			QuadrosDasAlas.aoCapturar(jogador);
+			br.galetocraft.jogador.PenaDoJogador.acompanhar(jogador);
+		}
 	}
 
 	/** Um galista contou onde esta espécie mora: o Galetário mostra a pista (galista/Pistas) com o nome de quem contou. */

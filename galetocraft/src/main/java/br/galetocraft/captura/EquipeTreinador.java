@@ -13,12 +13,14 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.galo.Individuo;
+import br.galetocraft.itens.ItemDeRinha;
 import br.galetocraft.meta.Caderneta;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Os Cocorídeos de um treinador (regras v1254/v1255): equipe principal de até 5 e reservas sem limite.
@@ -28,21 +30,43 @@ import net.minecraft.world.entity.player.Player;
 public record EquipeTreinador(List<Guardado> equipe, List<Guardado> reservas, boolean recebeuPena, boolean escolheuInicial) {
 	public static final int VAGAS_EQUIPE = 5;
 
-	/** Um Cocorídeo guardado: espécie + indivíduo (nível, sexo, Sangue) + identidade permanente + o que ele viveu. */
-	public record Guardado(UUID id, String especie, Individuo individuo, Memoria memoria) {
+	/**
+	 * Um Cocorídeo guardado: espécie + indivíduo (nível, sexo, Sangue) + identidade permanente + o que ele viveu + o que ele
+	 * leva ({@link ItemDeRinha#id} da marmita ou do adereço; "" = nada).
+	 */
+	public record Guardado(UUID id, String especie, Individuo individuo, Memoria memoria, String agrado) {
 		public static final Codec<Guardado> CODEC = RecordCodecBuilder.create(i -> i.group(
 				UUIDUtil.CODEC.fieldOf("id").forGetter(Guardado::id),
 				Codec.STRING.fieldOf("especie").forGetter(Guardado::especie),
 				Individuo.CODEC.fieldOf("individuo").forGetter(Guardado::individuo),
-				Memoria.CODEC.optionalFieldOf("memoria", Memoria.NOVA).forGetter(Guardado::memoria))
+				Memoria.CODEC.optionalFieldOf("memoria", Memoria.NOVA).forGetter(Guardado::memoria),
+				Codec.STRING.optionalFieldOf("agrado", "").forGetter(Guardado::agrado))
 				.apply(i, Guardado::new));
+
+		public Guardado(UUID id, String especie, Individuo individuo, Memoria memoria) {
+			this(id, especie, individuo, memoria, "");
+		}
 
 		public Guardado(UUID id, String especie, Individuo individuo) {
 			this(id, especie, individuo, Memoria.NOVA);
 		}
 
 		public Guardado comMemoria(Memoria nova) {
-			return new Guardado(id, especie, individuo, nova);
+			return new Guardado(id, especie, individuo, nova, agrado);
+		}
+
+		public Guardado comIndividuo(Individuo novo) {
+			return new Guardado(id, especie, novo, memoria, agrado);
+		}
+
+		/** Com esta marmita ou este adereço (null = sem nada). */
+		public Guardado comAgrado(@Nullable ItemDeRinha novo) {
+			return new Guardado(id, especie, individuo, memoria, novo == null ? "" : novo.id);
+		}
+
+		/** A marmita ou o adereço que ele leva, ou null. */
+		public @Nullable ItemDeRinha leva() {
+			return ItemDeRinha.de(agrado);
 		}
 
 		/** A estrela é também uma trava: favorito não é solto nem trocado. */

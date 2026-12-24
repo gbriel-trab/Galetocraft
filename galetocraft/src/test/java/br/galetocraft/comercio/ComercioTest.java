@@ -1,0 +1,324 @@
+package br.galetocraft.comercio;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
+
+import org.junit.jupiter.api.Test;
+
+import br.galetocraft.comercio.DadosComercio.Banca;
+import br.galetocraft.comercio.DadosComercio.Lote;
+import br.galetocraft.comercio.DadosComercio.Mercadoria;
+import br.galetocraft.comercio.Loja.Motivo;
+import br.galetocraft.comercio.Prateleira.Preco;
+import br.galetocraft.comercio.Prateleira.Vaga;
+import br.galetocraft.texto.Textos.Lingua;
+import br.galetocraft.vila.Oficio;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+
+/** As regras das lojas: preço, desconto, hora, estoque do dia, o que não se vende e o que cada pessoa diz. */
+class ComercioTest {
+	private static final DadosComercio D = DadosComercio.get();
+
+	static Stream<Mercadoria> vende(Banca b) {
+		return Stream.of(b.sempre().stream(), b.giram().stream(), b.daRegiao().values().stream().flatMap(List::stream)).flatMap(s -> s);
+	}
+
+	private static Mercadoria uma(String id, int preco) {
+		return new Mercadoria(new Lote(id, 1), preco);
+	}
+
+	// ---------------------------------------------------------------- o que se vende
+
+	@Test
+	void todoOficioTemBancaMenosOMorador() {
+		for (Oficio o : Oficio.values())
+			assertEquals(o != Oficio.MORADOR, D.banca(o) != null, o.id());
+	}
+
+	@Test
+	void precoSoEmCincoDegraus() {
+		D.bancas().forEach((o, b) -> vende(b).forEach(m -> assertTrue(Set.of(10, 20, 50, 100, 200).contains(m.preco()), o + " " + m)));
+	}
+
+	@Test
+	void osPrecosDoCombinado() {
+		final Map<String, Integer> preco = new HashMap<>();
+		D.bancas().values().forEach(b -> vende(b).forEach(m -> {
+			final Integer antes = preco.put(m.oque().id(), m.preco());
+			assertTrue(antes == null || antes == m.preco(), "dois preços para " + m.oque().id());
+		}));
+		for (String comida : List.of("broa_de_fuba", "caldo_de_cana", "cha_de_boldo", "quirera"))
+			assertEquals(20, preco.get("galetocraft:" + comida), comida);
+		for (String marmita : List.of("angu_reforcado", "pimenta_malagueta", "rapadura"))
+			assertEquals(50, preco.get("galetocraft:" + marmita), marmita);
+		for (String deGente : List.of("tapioca", "pao_de_queijo", "cuscuz", "coxinha_de_jaca", "abara", "cocada"))
+			assertEquals(10, preco.get("galetocraft:" + deGente), deGente);
+		for (String adereco : List.of("guizo", "matraca", "lenco_no_pescoco", "chapeu_de_palha", "botina"))
+			assertTrue(Set.of(50, 100).contains(preco.get("galetocraft:" + adereco)), adereco);
+		for (String pena : List.of("molhada", "vento", "chumbo", "pintada", "toca", "sereno"))
+			assertEquals(50, preco.get("galetocraft:pena_" + pena), pena);
+		assertEquals(100, preco.get("galetocraft:pena_cafune"));
+	}
+
+	/** Diamante, esmeralda, ovo de galeto e companhia não saem de banca nenhuma, nem na troca. */
+	@Test
+	void ninguemVendeOQueNaoSeVende() {
+		final Pattern nao = Pattern.compile("minecraft:(diamond.*|emerald.*|netherite.*|ancient_debris|elytra|totem_of_undying|(enchanted_)?golden_apple|nether_star|.*egg|"
+				+ "blaze_.*|ender_(pearl|eye)|dragon_.*|beacon|end_crystal)|galetocraft:(pena_captura|pena_mestra|.*_spawn_egg|graos)");
+		final List<String> achou = new ArrayList<>();
+		D.bancas().forEach((o, b) -> Stream.concat(vende(b).map(Mercadoria::oque), Stream.concat(b.trocas().stream(), b.trocasQueGiram().stream()).map(DadosComercio.Troca::da))
+				.filter(l -> nao.matcher(l.id()).matches()).forEach(l -> achou.add(o + ": " + l.id())));
+		assertEquals(List.of(), achou);
+	}
+
+	/** O que o mundo sem bichos perdeu tem de voltar por alguma banca. */
+	@Test
+	void oQueOsBichosDavamVoltaPelasBancas() {
+		final Set<String> tem = new HashSet<>();
+		D.bancas().values().forEach(b -> {
+			vende(b).forEach(m -> tem.add(m.oque().id()));
+			Stream.concat(b.trocas().stream(), b.trocasQueGiram().stream()).forEach(t -> tem.add(t.da().id()));
+		});
+		for (String i : List.of("white_wool", "leather", "feather", "string", "honey_bottle", "honeycomb", "milk_bucket", "black_dye", "ink_sac", "glow_ink_sac", "bone",
+				"bone_meal", "slime_ball", "gunpowder", "lead", "saddle", "name_tag", "cobweb", "carrot", "potato", "beetroot_seeds", "bell", "sponge", "rabbit_foot",
+				"shulker_shell", "turtle_scute", "ochre_froglight", "verdant_froglight", "pearlescent_froglight", "torchflower_seeds", "pitcher_pod", "globe_banner_pattern",
+				"flow_banner_pattern", "experience_bottle", "chainmail_helmet", "chainmail_boots"))
+			assertTrue(tem.contains("minecraft:" + i), i);
+	}
+
+	@Test
+	void nadaApareceDuasVezesNaMesmaPrateleira() {
+		D.bancas().forEach((o, b) -> {
+			final Set<String> ids = new HashSet<>();
+			Stream.concat(b.sempre().stream(), b.giram().stream()).forEach(m -> assertTrue(ids.add(m.oque().id()), o + " " + m.oque().id()));
+			b.daRegiao().values().forEach(l -> l.forEach(m -> assertFalse(ids.contains(m.oque().id()), o + " " + m.oque().id())));
+		});
+	}
+
+	// ---------------------------------------------------------------- desconto
+
+	@Test
+	void descontoNaoSomaEValeOMaior() {
+		final Mercadoria guizo = uma("galetocraft:guizo", 100), broa = uma("galetocraft:broa_de_fuba", 20);
+		assertEquals(new Preco(100, Motivo.NENHUM), Prateleira.preco(D, guizo, "praia", 0, false, true, 3000));
+		assertEquals(new Preco(80, Motivo.TERRA), Prateleira.preco(D, guizo, "serra", 0, false, true, 3000));
+		assertEquals(new Preco(100, Motivo.NENHUM), Prateleira.preco(D, guizo, "", 2, false, true, 3000), "dois dias ainda não fazem um freguês");
+		assertEquals(new Preco(90, Motivo.FREGUES), Prateleira.preco(D, guizo, "", 3, false, true, 3000));
+		assertEquals(new Preco(80, Motivo.TERRA), Prateleira.preco(D, guizo, "serra", 9, false, true, 3000), "10% de freguês não ganha dos 20% da terra");
+		assertEquals(new Preco(80, Motivo.FREGUES), Prateleira.preco(D, guizo, "", 10, false, true, 3000));
+		assertEquals(new Preco(70, Motivo.OFERTA), Prateleira.preco(D, guizo, "serra", 10, true, true, 3000));
+		assertEquals(new Preco(10, Motivo.XEPA), Prateleira.preco(D, broa, "fazenda", 10, true, true, 9000));
+		assertEquals(new Preco(14, Motivo.OFERTA), Prateleira.preco(D, broa, "", 0, true, true, 8999), "a xepa só começa às 15h");
+		assertEquals(new Preco(20, Motivo.NENHUM), Prateleira.preco(D, broa, "", 0, false, true, 11000), "e acaba às 17h");
+		assertEquals(new Preco(100, Motivo.NENHUM), Prateleira.preco(D, guizo, "", 0, false, true, 10000), "guizo não é comida");
+	}
+
+	/** De noite não há oferta nem xepa, mas o freguês e a terra continuam valendo: nunca sai mais caro que o preço de sempre. */
+	@Test
+	void pelaJanelaOPrecoEODeSempre() {
+		final Mercadoria broa = uma("galetocraft:broa_de_fuba", 20);
+		assertEquals(new Preco(20, Motivo.NENHUM), Prateleira.preco(D, broa, "", 0, true, false, 10000));
+		assertEquals(new Preco(16, Motivo.TERRA), Prateleira.preco(D, broa, "fazenda", 0, true, false, 20000));
+	}
+
+	@Test
+	void oQueADaTerraDizExisteEmAlgumaBanca() {
+		final Set<String> vendidas = new HashSet<>();
+		D.bancas().values().forEach(b -> vende(b).forEach(m -> vendidas.add(m.oque().id())));
+		D.terras().forEach((estilo, l) -> l.forEach(id -> assertTrue(vendidas.contains(id), estilo + ": ninguém vende " + id)));
+		assertEquals(Set.of("sertao", "serra", "fazenda", "rio", "colonia", "praia"), D.terras().keySet());
+	}
+
+	// ---------------------------------------------------------------- hora
+
+	@Test
+	void aHoraDeAbrirEFechar() {
+		assertTrue(D.banca(Oficio.BODEGA).aberta(1000));
+		assertFalse(D.banca(Oficio.BODEGA).aberta(999));
+		assertFalse(D.banca(Oficio.BODEGA).aberta(14000));
+		assertTrue(D.banca(Oficio.QUITUTES).aberta(23500), "quem faz pão acorda antes do sol");
+		assertTrue(D.banca(Oficio.QUITUTES).aberta(0));
+		assertFalse(D.banca(Oficio.QUITUTES).aberta(23499));
+		assertTrue(D.banca(Oficio.BOTEQUIM).aberta(19999));
+		assertFalse(D.banca(Oficio.BOTEQUIM).aberta(20000));
+		assertTrue(D.banca(Oficio.MASCATE).aberta(18000), "quem vem da estrada não tem porta");
+	}
+
+	/** O preço da comida cai pela metade com a loja aberta: xepa em loja fechada ninguém veria. */
+	@Test
+	void naXepaQuemVendeComidaEstaAberto() {
+		D.bancas().forEach((o, b) -> {
+			if (vende(b).anyMatch(m -> D.comida().contains(m.oque().id())) && o != Oficio.BOTEQUIM)
+				assertTrue(b.aberta(D.xepaDas()) && b.aberta(D.xepaAs() - 1), o.id());
+		});
+	}
+
+	// ---------------------------------------------------------------- estoque do dia
+
+	private static List<String> ids(List<Vaga> l) {
+		return l.stream().map(v -> v.oque().oque().id()).toList();
+	}
+
+	/** Em cem lojas sorteadas, tudo o que gira volta em até cinco dias. */
+	@Test
+	void oQueGiraVoltaEmCincoDias() {
+		D.bancas().forEach((o, b) -> {
+			final List<String> giram = Stream.concat(b.giram().stream().map(Mercadoria::oque), b.trocasQueGiram().stream().map(DadosComercio.Troca::da)).map(Lote::id).toList();
+			assertTrue(giram.size() <= Prateleira.DIAS * b.gira(), o + ": " + giram.size() + " coisas não voltam em " + Prateleira.DIAS + " dias");
+			for (int loja = 0; loja < 100; loja++) {
+				final long semente = Prateleira.semente(loja * 7717L, loja + ",0:" + o.id());
+				for (long dia = 3; dia < 40; dia += 9) {
+					final Set<String> vistos = new TreeSet<>();
+					for (int i = 0; i < Prateleira.DIAS; i++)
+						vistos.addAll(ids(Prateleira.montar(b, "", semente, dia + i)));
+					assertTrue(vistos.containsAll(giram), o + " loja " + loja);
+				}
+			}
+		});
+	}
+
+	@Test
+	void aPrateleiraTemOTamanhoCertoEEIgualParaTodos() {
+		final Set<List<String>> diferentes = new HashSet<>();
+		D.bancas().forEach((o, b) -> {
+			for (long dia = 1; dia < 30; dia++) {
+				final long semente = Prateleira.semente(99, "10,20:" + o.id());
+				final List<Vaga> hoje = Prateleira.montar(b, "", semente, dia);
+				assertEquals(hoje, Prateleira.montar(b, "", semente, dia), "o mesmo dia dá a mesma prateleira");
+				assertEquals(b.sempre().size() + b.trocas().size() + Math.min(b.gira(), b.giram().size() + b.trocasQueGiram().size()), hoje.size(), o.id());
+				assertEquals(b.sempre().isEmpty() ? 0 : 1, hoje.stream().filter(Vaga::oferta).count(), o + ": uma oferta por dia");
+				assertTrue(hoje.size() <= 8, o + ": a prateleira da tela tem oito vagas");
+				if (o == Oficio.BODEGA)
+					diferentes.add(ids(hoje));
+			}
+			for (String estilo : D.terras().keySet())
+				assertTrue(Prateleira.montar(b, estilo, 5, 1).size() <= 8, o + " em " + estilo);
+		});
+		assertTrue(diferentes.size() >= Prateleira.DIAS, "a prateleira muda com o dia");
+		final Banca b = D.banca(Oficio.BODEGA);
+		assertNotEquals(IntStream.range(0, 9).mapToObj(i -> ids(Prateleira.montar(b, "", Prateleira.semente(1, "0,0:bodega"), i))).toList(),
+				IntStream.range(0, 9).mapToObj(i -> ids(Prateleira.montar(b, "", Prateleira.semente(1, "900,0:bodega"), i))).toList(), "cada vila tem a sua fila");
+	}
+
+	@Test
+	void aPenaDaAguaSoSeVendePertoDaAgua() {
+		final Banca b = D.banca(Oficio.BODEGA);
+		for (String estilo : D.terras().keySet())
+			assertEquals(Set.of("praia", "rio").contains(estilo), ids(Prateleira.montar(b, estilo, 5, 1)).containsAll(List.of("galetocraft:pena_molhada", "galetocraft:pena_vento")),
+					estilo);
+	}
+
+	@Test
+	void mascateERegataoFazemQuatroTrocas() {
+		for (Oficio o : List.of(Oficio.MASCATE, Oficio.REGATAO))
+			for (long dia = 0; dia < 20; dia++) {
+				final List<Vaga> l = Prateleira.montar(D.banca(o), "", 5, dia);
+				assertEquals(4, l.size(), o.id());
+				assertTrue(l.stream().allMatch(v -> v.quer().quantos() > 0 && v.oque().preco() == 0), "aqui não entra Grão");
+				assertTrue(ids(l).containsAll(List.of("galetocraft:pena_teimosa", "galetocraft:pena_figurinha", "galetocraft:pena_primeira")), o.id());
+			}
+	}
+
+	// ---------------------------------------------------------------- conserto
+
+	@Test
+	void consertoCobraPorQuartoDeDesgaste() {
+		final ItemStack picareta = new ItemStack(Items.IRON_PICKAXE); // 250 usos
+		assertEquals(0, D.conserto(picareta), "nova não paga");
+		for (int[] caso : new int[][] { { 1, 10 }, { 62, 10 }, { 63, 20 }, { 125, 20 }, { 126, 30 }, { 249, 40 } }) {
+			picareta.setDamageValue(caso[0]);
+			assertEquals(caso[1], D.conserto(picareta), caso[0] + " de desgaste");
+		}
+		assertEquals(0, D.conserto(new ItemStack(Items.BREAD)));
+	}
+
+	// ---------------------------------------------------------------- textos
+
+	private static boolean tem(String chave) {
+		return Lingua.PT.textos().containsKey("galetocraft." + chave) && Lingua.EN.textos().containsKey("galetocraft." + chave);
+	}
+
+	@Test
+	void cadaOficioTemOQueDizer() {
+		for (Oficio o : Oficio.values()) {
+			assertTrue(Falas.quantas("comercio.fala.oficio." + o.id() + ".") >= 6, o.id());
+			final Banca b = D.banca(o);
+			if (b == null)
+				continue;
+			assertTrue(tem("comercio.estreia." + o.id()), "estreia: " + o.id());
+			assertTrue(b.semHora() || tem("comercio.fechada." + o.id()), "fechada: " + o.id());
+			assertTrue(b.semHora() || tem("comercio.hora." + b.abre()) && tem("comercio.hora." + b.fecha()), "hora: " + o.id());
+			if (!b.sempre().isEmpty() || !b.trocas().isEmpty())
+				assertTrue(Falas.quantas("comercio.obrigado." + o.id() + ".") >= 2, "obrigado: " + o.id());
+		}
+		for (String estilo : D.terras().keySet())
+			assertTrue(Falas.quantas("comercio.fala.terra." + estilo + ".") >= 4, estilo);
+	}
+
+	/** As frases são contadas de 1 em diante: um número pulado calaria as seguintes. */
+	@Test
+	void asFrasesNumeradasNaoPulamNumero() {
+		final Pattern numerada = Pattern.compile("galetocraft\\.(comercio\\..*\\.)(\\d+)");
+		Lingua.PT.textos().keySet().stream().map(numerada::matcher).filter(Matcher::matches).filter(m -> !m.group(1).matches("comercio\\.(hora|rumo)\\."))
+				.forEach(m -> assertTrue(Integer.parseInt(m.group(2)) <= Falas.quantas(m.group(1)), m.group()));
+	}
+
+	/** Todo assunto que o código cita tem frase escrita. */
+	@Test
+	void todoAssuntoDoCodigoTemFrase() throws IOException {
+		final String codigo = Files.readString(Path.of("src/main/java/br/galetocraft/comercio/Falas.java")) + Files.readString(Path.of("src/main/java/br/galetocraft/comercio/Comercio.java"));
+		final Matcher assunto = Pattern.compile("new Assunto\\((?:mundo\\.isThundering\\(\\) \\? )?\"([a-z_]+)\"(?: : \"([a-z_]+)\")?").matcher(codigo);
+		int n = 0;
+		for (; assunto.find(); n++)
+			for (int i = 1; i <= 2; i++)
+				if (assunto.group(i) != null)
+					assertTrue(Falas.quantas("comercio.fala." + assunto.group(i) + ".") >= 2, assunto.group(i));
+		assertTrue(n > 15, "achou só " + n);
+		for (Matcher m = Pattern.compile("\"(comercio\\.[a-z_]+\\.)\"").matcher(codigo); m.find();)
+			if (!Set.of("comercio.fala.", "comercio.fechada.", "comercio.estreia.", "comercio.hora.", "comercio.obrigado.").contains(m.group(1)))
+				assertTrue(Falas.quantas(m.group(1)) >= 2, m.group(1));
+	}
+
+	@Test
+	void todaPessoaTemNome() {
+		final Set<String> nomes = new HashSet<>();
+		for (Oficio o : Oficio.values())
+			for (int corpo = 0; corpo < o.corpos; corpo++)
+				for (long semente = 0; semente < 40; semente++) {
+					final String nome = NomesDeGente.de(o, corpo, semente).getString();
+					assertEquals(nome, NomesDeGente.de(o, corpo, semente).getString());
+					nomes.add(nome);
+				}
+		assertTrue(nomes.size() > 60, "só " + nomes.size() + " nomes diferentes");
+		assertTrue(NomesDeGente.de(Oficio.BENZEDEIRA, 0, 3).getString().startsWith("Dona "));
+		assertTrue(NomesDeGente.de(Oficio.BENZEDEIRA, 1, 3).getString().startsWith("Seu "));
+	}
+
+	/** A Rinha nunca paga nem cobra: nada do combate mexe no Papo. */
+	@Test
+	void aRinhaNaoMexeNoPapo() throws IOException {
+		for (String pasta : List.of("rinha", "galista", "mestre", "desafio", "rival", "dados"))
+			try (Stream<Path> arquivos = Files.walk(Path.of("src/main/java/br/galetocraft", pasta))) {
+				for (Path a : arquivos.filter(a -> a.toString().endsWith(".java")).toList())
+					assertFalse(Files.readString(a).contains("Papo."), a.toString());
+			}
+	}
+}

@@ -248,6 +248,7 @@ public final class CadeiraCena implements CenaNoJogo {
 		palco.conferir(ate(palco, 220, MestreEntity::sentado), "vem andando e senta");
 		final Vec3 onde = dele(palco, MestreEntity::position, Vec3.ZERO);
 		palco.conferir(onde.distanceTo(new Vec3(0.5, -60, -5.5)) < 0.1, "bem no meio da cadeira: " + onde);
+		palco.conferir(MapaCena.noMapa(palco, "cadeira"), "o mapa do dono mostra que há Mestre na cadeira");
 		palco.comando("tp @p 2.2 -60 -2.6 140 12");
 		palco.esperar(12);
 		palco.conferir(palco.noCliente(mc -> mc.level.getEntitiesOfClass(MestreEntity.class, mc.player.getBoundingBox().inflate(20)).stream().anyMatch(m -> m.fala() != null)), "e dá boa noite");

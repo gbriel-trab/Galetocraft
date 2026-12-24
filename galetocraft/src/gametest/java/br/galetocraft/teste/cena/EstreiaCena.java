@@ -20,6 +20,7 @@ import br.galetocraft.rinha.GerenciadorRinhas;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 
@@ -183,8 +184,10 @@ public final class EstreiaCena implements CenaNoJogo {
 		menu("itens");
 		palco.foto("5_pena_menu");
 		palco.fazerNoServidor(p -> p.setAttached(PenaDoJogador.TIPO, 0L));
+		PenaNoPalco.sorte(palco, false); // cansado, o da estreia vem até sem sorte
 		palco.fazerNoCliente(mc -> ((TelaRinha) mc.screen).enviar("captura", 0));
 		palco.conferir(palco.esperarAte(600, () -> palco.noServidor(p -> EquipeTreinador.de(p).total() == 2)), "a Pena pegou na primeira");
+		PenaNoPalco.sorte(palco, null);
 		palco.conferir(palco.esperarAte(600, () -> !palco.tela().equals("TelaRinha")), "a Rinha acabou");
 		palco.esperar(30);
 		palco.foto("6_depois");
@@ -211,16 +214,10 @@ public final class EstreiaCena implements CenaNoJogo {
 
 	/** Usar a Pena num deles fora da Rinha não o captura. */
 	private void penaFora(List<UUID> ids) {
-		palco.fazerNoServidor(p -> {
-			p.setAttached(PenaDoJogador.TIPO, 10_000_000L);
-			p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItens.PENA_CAPTURA));
-			for (int i = 0; i < 40; i++)
-				for (UUID id : ids)
-					br.galetocraft.captura.CapturaPena.tentar(p, p.getMainHandItem(), RinhaNoPalco.achar(p, id));
-			p.setAttached(PenaDoJogador.TIPO, 0L);
-		});
-		palco.esperar(3);
-		palco.conferir(palco.noServidor(p -> ids.stream().allMatch(i -> RinhaNoPalco.achar(p, i) != null) && EquipeTreinador.de(p).total() == 1), "40 penas fora da Rinha não pegam nenhum");
+		palco.fazerNoServidor(p -> p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItens.PENA_CAPTURA)));
+		for (UUID id : ids)
+			palco.conferir(!PenaNoPalco.usar(palco, id, true), "fora da Rinha, a Pena nem tenta");
+		palco.conferir(palco.noServidor(p -> ids.stream().allMatch(i -> RinhaNoPalco.achar(p, i) != null) && EquipeTreinador.de(p).total() == 1), "e os três continuam ali");
 	}
 
 	private void dispensada() {
@@ -248,7 +245,7 @@ public final class EstreiaCena implements CenaNoJogo {
 	private void entrarDeNovo() {
 		palco.fazerNoServidor(p -> {
 			ServerPlayerEvents.LEAVE.invoker().onLeave(p);
-			ServerPlayConnectionEvents.JOIN.invoker().onPlayReady(p.connection, null, p.level().getServer());
+			ServerPlayConnectionEvents.JOIN.invoker().onPlayReady(p.connection, ServerPlayNetworking.getSender(p), p.level().getServer());
 		});
 		palco.esperar(3);
 	}
@@ -262,6 +259,7 @@ public final class EstreiaCena implements CenaNoJogo {
 		final List<UUID> ids = tres();
 		palco.conferir(esperarLicao("GOLPE"), "lição do golpe");
 		palco.conferir(pendente(), "a estreia ainda vale antes de perder");
+		palco.conferir(!palco.noServidor(br.galetocraft.mestre.Mestres::pronto), "e com ela por fazer nenhum Mestre vem acampar");
 		palco.fazerNoCliente(mc -> ((TelaRinha) mc.screen).acelerarSempre(true));
 		LutaDeTeste.ateOFim(palco, false);
 		palco.esperar(40);

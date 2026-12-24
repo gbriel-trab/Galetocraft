@@ -139,13 +139,6 @@
   "rinha.protegeu.paralisia": ["%1$s protegeu %2$s do Choque!", "%1$s protected %2$s from the Shock!"],
   "rinha.recebeu.paralisia": ["%s recebeu Choque!", "%s went into shock!"],
   "rinha.renasceu": ["%1$s! %2$s renasceu das cinzas!", "%1$s! %2$s rose from the ashes!"],
-  "rinha.captura.sem_pena": ["Você não tem a Pena de Captura.", "You don't have the Capture Feather."],
-  "rinha.captura.so_nivel_5": ["Só a Pena de nível 5 captura Lendas.", "Only a level 5 Feather can capture Legends."],
-  "rinha.captura.usou": ["Você usou a Pena de Captura!", "You used the Capture Feather!"],
-  "rinha.captura.escapou": ["Ah, não! O %s escapou da Pena!", "Oh no! The %s broke free from the Feather!"],
-  "rinha.captura.pegou": ["Pegou! %s foi capturado!", "Gotcha! %s was captured!"],
-  "rinha.captura.resumo": ["%s capturado!", "%s captured!"],
-  "rinha.captura.tecla": ["Veja seu bando com a tecla %s.", "Press %s to see your Flock."],
   "rinha.vitoria": ["Vitória!", "Victory!"],
   "rinha.carimbo.vitoria": ["VITÓRIA!", "VICTORY!"],
   "rinha.venceu.no_mato": ["O %s indomado foi derrotado!", "The wild %s was defeated!"],
@@ -159,11 +152,5 @@
   "rinha.tempera.ponto": ["+%1$s em %2$s", "+%1$s %2$s"],
   "rinha.fim.interrompida": ["A Rinha foi interrompida.", "The Rinha was interrupted."],
   "rinha.aviso.bando_vazio": ["Seu bando está vazio. Capture um galeto com a Pena de Captura.", "Your Flock is empty. Capture a galeto with the Capture Feather."],
-  "rinha.aviso.mire": ["Mire num galeto indomado para arremessar o seu.", "Aim at a wild galeto to send out yours."],
-  "captura.fora_de_alcance": ["Fora de alcance ou sem visão livre", "Out of reach or out of sight"],
-  "captura.so_nivel_5": ["Só a Pena de nível 5 captura Lendas", "Only a level 5 Feather can capture Legends"],
-  "captura.falhou": ["A captura falhou", "The capture failed"],
-  "captura.bando": ["%1$s %2$s Nv. %3$s capturado! (bando %4$s/%5$s)", "%1$s %2$s Lv. %3$s captured! (Flock %4$s/%5$s)"],
-  "captura.plantel": ["%1$s %2$s Nv. %3$s capturado! (plantel)", "%1$s %2$s Lv. %3$s captured! (Coop)"],
-  "captura.pena_subiu": ["A Pena de Captura chegou ao nível %s!", "The Capture Feather reached level %s!"]
+  "rinha.aviso.mire": ["Mire num galeto indomado para arremessar o seu.", "Aim at a wild galeto to send out yours."]
 }

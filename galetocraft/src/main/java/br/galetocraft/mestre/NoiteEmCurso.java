@@ -5,7 +5,9 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 import br.galetocraft.GaletocraftMod;
@@ -25,6 +27,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -37,6 +40,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.FireworkExplosion;
 import net.minecraft.world.item.component.Fireworks;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Uma Noite dos sete acontecendo, do berrante ao adeus. Só existe na memória do servidor: se o jogador sai, morre ou vai
@@ -56,6 +60,8 @@ final class NoiteEmCurso {
 		/** A cena do fim da Rinha ainda toca; depois todos voltam para a roda. */
 		VOLTA,
 		FESTA,
+		/** Os três vencidos trazem um presente cada, e o jogador fica com um ({@link Presentes}). */
+		PRESENTES,
 		ADEUS
 	}
 
@@ -66,6 +72,11 @@ final class NoiteEmCurso {
 	private static final int ESPERA_O_NOME = 400;
 	/** Na festa e no adeus: quando o cordel é entregue e quanto dura cada parte. */
 	private static final int ENTREGA = 110, FESTA_ACABA = 300, ADEUS_ACABA = 200, FALA = 90;
+	/**
+	 * Nos presentes: até quando esperam a escolha, de quanto em quanto se repete o aviso e quanto tempo sem clicar separa um clique do
+	 * outro (o botão segurado repete a cada 4 ticks e não pode levar um presente sem querer).
+	 */
+	private static final int ESPERA_A_ESCOLHA = 1800, REPETE_O_AVISO = 200, OUTRO_CLIQUE = 8;
 	/** Vermelho da crista, dourado do bico, verde e creme. */
 	private static final int[] CORES = { 0xE0402A, 0xFFC23D, 0x3FA34A, 0xFFF0D8 };
 
@@ -90,8 +101,12 @@ final class NoiteEmCurso {
 	private GerenciadorRinhas.EmCampo emCampo;
 	private int ultimoComentario;
 	private boolean caiuMeu, caiuDele;
-	/** O cordel já foi entregue. */
-	private boolean premiado;
+	/** O cordel já foi entregue; e o presente, também. */
+	private boolean premiado, presenteado;
+	/** O que os três trazem, o que ele está olhando e quando foi o último clique. */
+	private List<Presentes.Presente> presentes = List.of();
+	private Presentes.@Nullable Presente olhado;
+	private int ultimoClique;
 
 	NoiteEmCurso(ServerPlayer jogador, NoiteLugar lugar) {
 		this.dono = jogador.getUUID();
@@ -141,7 +156,7 @@ final class NoiteEmCurso {
 		final boolean aqui = jogador.isAlive() && !jogador.isRemoved() && jogador.level() == mundo
 				&& perto(mundo, jogador.position(), NoiteRegras.get().longe());
 		if (fase != Fase.ADEUS && (!aqui || sumiuAlguem())) {
-			if (!jogador.hasDisconnected())
+			if (!jogador.hasDisconnected() && !(premiado && !presenteado)) // com o presente por entregar, quem avisa é ele
 				jogador.displayClientMessage(venceuAsTres() && !premiado ? Textos.t("noite.cordel").withStyle(ChatFormatting.GOLD)
 						: Textos.t("noite.desfeita").withStyle(ChatFormatting.GRAY), false);
 			return false;
@@ -158,6 +173,7 @@ final class NoiteEmCurso {
 			case LUTA -> assistir();
 			case VOLTA -> voltar();
 			case FESTA -> festejar();
+			case PRESENTES -> presentear();
 			case ADEUS -> partir();
 		};
 	}
@@ -339,7 +355,9 @@ final class NoiteEmCurso {
 
 	/** Clicar em alguém da roda: o sorteado mostra o trio de novo; os outros só proseiam. */
 	private void clicar(MestreEntity m, ServerPlayer quem) {
-		if (quem.getUUID().equals(dono) && fase == Fase.ESPERA && !GerenciadorRinhas.emRinha(quem))
+		if (quem.getUUID().equals(dono) && fase == Fase.PRESENTES)
+			olhar(m);
+		else if (quem.getUUID().equals(dono) && fase == Fase.ESPERA && !GerenciadorRinhas.emRinha(quem))
 			mostrarTrio();
 		else if (fase == Fase.ESPERA || fase == Fase.LUTA)
 			palpite(m);
@@ -518,8 +536,99 @@ final class NoiteEmCurso {
 			som(SoundEvents.ITEM_PICKUP, jogador.position(), 0.5f, 1.2f);
 		}
 		if (t >= FESTA_ACABA)
-			ir(Fase.ADEUS);
+			ir(Fase.PRESENTES);
 		return true;
+	}
+
+	// ---------------------------------------------------------------- os presentes
+
+	private boolean presentear() {
+		if (presenteado) {
+			if (t >= FALA)
+				ir(Fase.ADEUS);
+			return true;
+		}
+		if (t == 1) {
+			sortearPresentes();
+			for (Presentes.Presente p : presentes) {
+				final MestreEntity m = mestre(p.mestre());
+				m.oferecer(p.pilha());
+				levantar(m, NoiteLugar.ORDEM.indexOf(p.mestre()));
+				m.setGlowingTag(true);
+			}
+			falar(mestres.get(TERREIRO), FALA, "noite.presentes");
+		}
+		if (t % 10 == 0)
+			mestres.forEach(m -> m.getLookControl().setLookAt(jogador));
+		if (t % REPETE_O_AVISO == 40)
+			avisar();
+		if (t >= ESPERA_A_ESCOLHA)
+			levar(oDaCasa(), "noite.presente.tarde");
+		return true;
+	}
+
+	/** Na faixa de baixo: de perto, o balão de quem mostra o presente fica acima do que se vê. */
+	private void avisar() {
+		jogador.displayClientMessage(olhado == null ? Textos.t("noite.presente.clique").withStyle(ChatFormatting.GOLD)
+				: Textos.t("noite.presente.olhando", olhado.nome().copy().withStyle(ChatFormatting.GOLD)), true);
+	}
+
+	private void sortearPresentes() {
+		if (presentes.isEmpty())
+			presentes = Presentes.trazer(jogador, vencidas.stream().map(NoiteCordel.Luta::mestre).toList(), rnd);
+	}
+
+	/** Quem não escolhe leva o boneco: é o único que não se acha em outro lugar. */
+	private Presentes.Presente oDaCasa() {
+		return presentes.stream().filter(p -> p.tipo() == Presentes.Tipo.CASA).findFirst().orElseThrow();
+	}
+
+	/** O primeiro clique num dos três mostra o que é; o segundo, no mesmo, leva. */
+	private void olhar(MestreEntity m) {
+		final Presentes.Presente p = presentes.stream().filter(x -> x.mestre().equals(m.slug())).findFirst().orElse(null);
+		if (p == null || presenteado)
+			return;
+		final boolean outro = t - ultimoClique >= OUTRO_CLIQUE;
+		ultimoClique = t;
+		if (p != olhado) {
+			olhado = p;
+			falar(m, 200, "noite.presente.mostra", p.nome().copy().withStyle(ChatFormatting.GOLD),
+					p.tipo() == Presentes.Tipo.CASA ? Textos.t("noite.presente.boneco") : Component.translatable(p.pilha().getItem().getDescriptionId() + ".dica"));
+			avisar();
+			som(SoundEvents.ITEM_FRAME_ROTATE_ITEM, m.position(), 1, 1.1f);
+		} else if (outro)
+			levar(p, "noite.presente.levou");
+	}
+
+	private void levar(Presentes.Presente p, String fala) {
+		final MestreEntity m = mestre(p.mestre());
+		for (Presentes.Presente x : presentes) {
+			mestre(x.mestre()).oferecer(ItemStack.EMPTY);
+			mestre(x.mestre()).setGlowingTag(false);
+		}
+		falar(m, FALA + 40, fala, p.nome().copy().withStyle(ChatFormatting.GOLD));
+		mundo.sendParticles(ParticleTypes.HAPPY_VILLAGER, jogador.getX(), jogador.getY() + 1.2, jogador.getZ(), 14, 0.5, 0.5, 0.5, 0);
+		som(SoundEvents.ITEM_PICKUP, jogador.position(), 0.8f, 1.1f);
+		som(SoundEvents.PLAYER_LEVELUP, jogador.position(), 0.5f, 1.4f);
+		darPresente(p);
+		t = 0;
+	}
+
+	void testeVencerAsTres() {
+		while (vencidas.size() < sorteados.size())
+			vencidas.add(new NoiteCordel.Luta(sorteados.get(vencidas.size()), EquipeTreinador.de(jogador).equipe(), null));
+		luta = sorteados.size() - 1;
+		ir(Fase.FESTA);
+	}
+
+	Map<String, UUID> testePresentes() {
+		return presentes.stream().collect(Collectors.toMap(Presentes.Presente::item, p -> mestre(p.mestre()).getUUID()));
+	}
+
+	private void darPresente(Presentes.Presente p) {
+		presenteado = true;
+		Presentes.levou(jogador, p);
+		entregar(p.pilha());
 	}
 
 	/** O cordel e a meta da caderneta, uma vez só. */
@@ -528,10 +637,13 @@ final class NoiteEmCurso {
 			return;
 		premiado = true;
 		Caderneta.marcar(jogador, Caderneta.Meta.NOITE);
-		final ItemStack cordel = NoiteCordel.fazer(Textos.Lingua.de(jogador), jogador.getName().getString(), dia, vencidas, rnd);
-		// quem morreu já deixou as coisas no chão: o cordel fica com elas
-		if (!jogador.isAlive() || !jogador.getInventory().add(cordel))
-			jogador.drop(cordel, false);
+		entregar(NoiteCordel.fazer(Textos.Lingua.de(jogador), jogador.getName().getString(), dia, vencidas, rnd));
+	}
+
+	/** Na mochila, ou no chão se ela está cheia. Quem morreu já deixou as coisas no chão: isto fica com elas. */
+	private void entregar(ItemStack item) {
+		if (!jogador.isAlive() || !jogador.getInventory().add(item))
+			jogador.drop(item, false);
 	}
 
 	/** Um foguete de verdade, que sobe atrás da meia-lua e estoura bem acima de todos, na vista do jogador. */
@@ -559,13 +671,21 @@ final class NoiteEmCurso {
 		return t < 100 + ADEUS_ACABA;
 	}
 
-	/** Tira os sete e o cenário do mundo agora (e entrega o cordel, se faltava). Se uma Rinha ainda corre, ela segue até o fim sem plateia. */
+	/** Tira os sete e o cenário do mundo agora (e entrega o cordel e o presente, se faltavam). Se uma Rinha ainda corre, ela segue até o fim sem plateia. */
 	void desfazer() {
 		// venceu as três e saiu, morreu ou foi para casa antes da entrega: o que ele ganhou é dele
 		if (faltaContar())
 			contarVitoria();
-		if (venceuAsTres())
+		if (venceuAsTres()) {
 			premiar();
+			if (!presenteado) {
+				sortearPresentes();
+				final Presentes.Presente p = olhado != null ? olhado : oDaCasa();
+				darPresente(p);
+				if (!jogador.hasDisconnected())
+					jogador.displayClientMessage(Textos.t("noite.presente.foi", p.nome().copy().withStyle(ChatFormatting.YELLOW)).withStyle(ChatFormatting.GOLD), false);
+			}
+		}
 		for (MestreEntity m : mestres)
 			if (!m.isRemoved()) {
 				mundo.sendParticles(ParticleTypes.POOF, m.getX(), m.getY() + 1, m.getZ(), 14, 0.3, 0.6, 0.3, 0.02);

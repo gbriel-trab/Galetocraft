@@ -11,19 +11,25 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
+import java.util.stream.IntStream;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 import br.galetocraft.captura.Descobertas;
 import br.galetocraft.captura.Descobertas.Conhecimento;
+import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
+import br.galetocraft.spawn.Encontros;
 import br.galetocraft.texto.Textos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
+import org.jspecify.annotations.Nullable;
 
 /**
  * O que o galista conta quando perde: onde e quando mora um galeto que falta no Galetário do jogador. Tudo sai de
@@ -87,6 +93,24 @@ public final class Pistas {
 				.thenComparing(e -> d.pistas().containsKey(e.id()))
 				.thenComparingInt(e -> RARIDADES.indexOf(e.raridade()))
 				.thenComparing(e -> !agora.serve(MORADAS.get(e.id())))).orElse(null);
+	}
+
+	/**
+	 * Alguém conta a este jogador onde mora um galeto que falta no Galetário. A pista fica guardada lá, com o nome de quem contou.
+	 *
+	 * @param soNovidade não vale repetir uma pista que ele já tem guardada
+	 * @return null se não falta nenhum
+	 */
+	public static @Nullable Component contar(ServerPlayer p, String quem, boolean soNovidade) {
+		final DadosGaletocraft d = DadosGaletocraft.get();
+		final List<Especie> todas = IntStream.rangeClosed(1, d.totalEspecies()).mapToObj(d::especie).filter(Objects::nonNull).toList();
+		final boolean unicoLivre = todas.stream().filter(e -> morada(e.id()) != null && morada(e.id()).unico())
+				.noneMatch(e -> Encontros.jaCapturado(p.level().getServer(), e.id()));
+		final Especie e = escolher(todas, Descobertas.de(p), unicoLivre, Agora.em(p.level()), p.getRandom());
+		if (e == null || soNovidade && Descobertas.de(p).pistas().containsKey(e.id()))
+			return null;
+		Descobertas.guardarPista(p, e.id(), quem);
+		return texto(e);
 	}
 
 	/** "O Axococó mora no brejo, no manguezal e na beira do rio. Qualquer hora serve." Cada um lê na língua dele. */

@@ -126,6 +126,7 @@ public final class NoiteDosSete {
 
 	public static void registrar() {
 		NoiteRoda.registrar();
+		Presentes.registrar();
 		PayloadTypeRegistry.playC2S().register(Chamar.TIPO, Chamar.CODEC);
 		PayloadTypeRegistry.playC2S().register(Lutar.TIPO, Lutar.CODEC);
 		PayloadTypeRegistry.playS2C().register(Escolher.TIPO, Escolher.CODEC);
@@ -270,6 +271,26 @@ public final class NoiteDosSete {
 		final NoiteEmCurso n = emCurso(p);
 		if (n != null)
 			n.lutar(p, time);
+	}
+
+	/** Só para o teste automático: as três lutas vencidas, direto para a festa. */
+	public static void testeVencerAsTres(ServerPlayer p) {
+		emCurso(p).testeVencerAsTres();
+	}
+
+	/** Só para o teste automático: quem trouxe cada presente, pelo nome do item. */
+	public static Map<String, UUID> testePresentes(ServerPlayer p) {
+		return emCurso(p).testePresentes();
+	}
+
+	/** Só para o teste automático: quantas Noites ele já venceu e os bonecos que levou. */
+	public static void testeLevados(ServerPlayer p, int noites, List<String> bonecos) {
+		Presentes.testePor(p, new Presentes.Levados(noites, bonecos));
+	}
+
+	/** Só para o teste automático: quantas Noites ele já venceu. */
+	public static int testeNoites(ServerPlayer p) {
+		return Presentes.de(p).noites();
 	}
 
 	/** Só para o teste automático: a noite deste jogador acaba agora. */

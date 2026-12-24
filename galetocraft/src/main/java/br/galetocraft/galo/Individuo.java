@@ -142,6 +142,12 @@ public final class Individuo {
 		return ind;
 	}
 
+	/** Sorteia o Sangue mais uma vez e fica com o maior de cada atributo (média de 27 em vez de 20). */
+	public void melhorarSangue(RandomSource rnd) {
+		for (int i = 0; i < sangue.length; i++)
+			sangue[i] = Math.max(sangue[i], SANGUE_MIN + rnd.nextInt(SANGUE_MAX - SANGUE_MIN + 1));
+	}
+
 	/** Sexo pela distribuição da espécie (Cocórion/Cocórvolt só machos; Esporocó/Sirenocó só fêmeas). */
 	static Sexo sortearSexo(Especie especie, RandomSource rnd) {
 		final double p = especie == null ? 0.5 : especie.probabilidadeMacho();

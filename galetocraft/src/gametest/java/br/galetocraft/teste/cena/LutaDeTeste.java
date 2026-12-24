@@ -66,7 +66,24 @@ final class LutaDeTeste {
 	/** Espera a vez do jogador. Devolve false se a tela da Rinha fechou. */
 	static boolean suaVez(Palco palco) {
 		palco.esperarAte(900, () -> palco.noCliente(mc -> !(mc.screen instanceof TelaRinha t) || !t.aguardando()));
-		return palco.tela().equals("TelaRinha");
+		if (!palco.tela().equals("TelaRinha"))
+			return false;
+		final TelaRinha tela = palco.noCliente(mc -> (TelaRinha) mc.screen);
+		if (tela != CONFERIDA.get()) {
+			CONFERIDA = new java.lang.ref.WeakReference<>(tela);
+			doLadoDele(palco);
+		}
+		return true;
+	}
+
+	/** A última Rinha em que o lado foi conferido. */
+	private static java.lang.ref.WeakReference<TelaRinha> CONFERIDA = new java.lang.ref.WeakReference<>(null);
+
+	/** Em toda Rinha o seu galeto aparece à esquerda do outro, do lado do cartão dele, e os dois cabem na tela. */
+	private static void doLadoDele(Palco palco) {
+		final double[] g = palco.noServidor(AcessoRinha::naTela);
+		if (g[0] >= g[1] || g[0] < -45 || g[1] > 45)
+			palco.conferir(false, "o seu galeto à esquerda e o outro à direita, os dois na tela: " + Math.round(g[0]) + "° e " + Math.round(g[1]) + "°");
 	}
 
 	/** Joga até a tela fechar. Para vencer, o adversário fica com 1 de Vigor a cada rodada; para perder, os seus. */

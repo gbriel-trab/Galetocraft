@@ -14,7 +14,9 @@ import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.serialization.Codec;
 
 import br.galetocraft.GaletocraftMod;
+import br.galetocraft.captura.CafeCoado;
 import br.galetocraft.captura.EquipeTreinador;
+import br.galetocraft.captura.VassouraBlock;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Elemento;
 import br.galetocraft.dados.Especie;
@@ -55,7 +57,7 @@ public final class Encontros {
 			Elemento.ELETRICO);
 
 	/** Espécies únicas já capturadas neste mundo (guardado no mundo principal). */
-	private static final AttachmentType<List<String>> CAPTURADOS = AttachmentRegistry.create(GaletocraftMod.id("unicos_capturados"),
+	static final AttachmentType<List<String>> CAPTURADOS = AttachmentRegistry.create(GaletocraftMod.id("unicos_capturados"),
 			b -> b.persistent(Codec.STRING.listOf()));
 
 	/** Regra de um encontro: o habitat da espécie mais o que é só do encontro. */
@@ -139,7 +141,7 @@ public final class Encontros {
 		for (GaloEntity g : todos) {
 			final Especie esp = g.dadosEspecie();
 			final boolean sobra = !vistos.add(g.getType()) || esp != null && jaCapturado(servidor, esp.id());
-			if (g.emRinha() || !sobra && (tempestade || g.papel().rival()))
+			if (g.emRinha() || g.preso() || !sobra && (tempestade || g.papel().rival()))
 				continue;
 			g.discard();
 			if (!sobra)
@@ -154,8 +156,13 @@ public final class Encontros {
 			return;
 		ATIVO.remove(p.getUUID());
 		for (Regra r : REGRAS)
-			if (vale(r, p) && p.getRandom().nextDouble() < r.chance() && Visitas.abrirVaga(p) && gerar(p, r) != null)
+			if (vale(r, p) && p.getRandom().nextDouble() < chance(r, p) && Visitas.abrirVaga(p) && gerar(p, r) != null)
 				return;
+	}
+
+	/** Com Café Coado, os Encantados vêm em dobro também nos encontros. */
+	static double chance(Regra r, ServerPlayer p) {
+		return r.chance() * (Visitas.encantado(r.habitat().id()) ? CafeCoado.vezes(p) : 1);
 	}
 
 	/** O último encontro ainda está por aí. O que virou rival ou ganhou etiqueta de nome já é outra história: não segura os próximos. */
@@ -214,12 +221,12 @@ public final class Encontros {
 			}
 	}
 
-	/** Faz o encontro aparecer a 12–24 blocos do jogador, cantando se for de cantar. Devolve null se não achou lugar. */
+	/** Faz o encontro aparecer a 12–24 blocos do jogador, cantando se for de cantar. Devolve null se não achou lugar, ou se há uma vassoura por perto. */
 	static GaloEntity gerar(ServerPlayer p, Regra r) {
 		final ServerLevel mundo = (ServerLevel) p.level();
 		final Terreno terreno = r.naAgua() ? Terreno.AGUA : mundo.dimensionType().hasCeiling() ? Terreno.NIVEL : Terreno.SUPERFICIE;
 		final BlockPos pos = Lugares.achar(p, new Lugares.Pedido(r.tipo(), 12, 24, terreno, r.habitat().ceuAberto(), 0));
-		final GaloEntity g = pos == null ? null : r.tipo().create(mundo, EntitySpawnReason.EVENT);
+		final GaloEntity g = pos == null || VassouraBlock.espanta(mundo, pos) ? null : r.tipo().create(mundo, EntitySpawnReason.EVENT);
 		if (g == null)
 			return null;
 		g.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, p.getRandom().nextFloat() * 360f, 0);

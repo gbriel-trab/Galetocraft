@@ -102,7 +102,10 @@ public final class FogueiraCena implements CenaNoJogo {
 
 	private void chegada(Palco palco) {
 		palco.limpar();
+		palco.bando("taturico:12", "axococo:12");
+		palco.conferir(!palco.noServidor(Mestres::pronto), "com dois no Bando, nenhum Mestre vem acampar");
 		palco.bando("taturico:12", "axococo:12", "pirococo:12");
+		palco.conferir(palco.noServidor(Mestres::pronto), "com três, já pode vir");
 		palco.esperar(40);
 		palco.comando("gamerule minecraft:spawn_mobs false");
 		palco.conferir(palco.noServidor(p -> Mestres.chegarPerto(p)) == null, "spawn_mobs desligada: nenhum Mestre chega");
@@ -119,6 +122,7 @@ public final class FogueiraCena implements CenaNoJogo {
 		palco.conferir(dele(palco, m -> m.falta() > ESTADIA - 40 && m.falta() <= ESTADIA), "fica três dias: faltam " + dele(palco, MestreEntity::falta) + " ticks");
 		palco.esperar(5);
 		palco.conferirIgual(1L, PlumasCena.leu(palco, "mestres.chegou"), "quem está na região lê um aviso, e um só");
+		palco.conferir(MapaCena.noMapa(palco, "mestre"), "e a fogueira entra no mapa dele");
 		palco.conferir(palco.noServidor(Mestres::chegarPerto) == null, "nenhum outro a menos de 96 blocos");
 		palco.conferirIgual(1, sobras(palco).size(), "a fogueira não é bloco nem outra entidade: no mundo só há ele " + sobras(palco));
 		palco.conferir(ate(palco, 120, m -> !m.tocando() && m.getMainHandItem().isEmpty()), "guarda o berrante e continua sentado");
@@ -156,7 +160,9 @@ public final class FogueiraCena implements CenaNoJogo {
 		palco.comando("tp @p 0.5 -60 -60.5 0 -8");
 		// longe de todo mundo ele também se levanta, anda por perto e volta a sentar
 		boolean levantou = false, passeou = false;
-		for (int i = 0; i < 48 && !(passeou && i > 14); i++) { // ele fica até 1400 ticks sentado, fora o berrante e a caminhada até o banco
+		// ele fica até 1400 ticks sentado, fora o berrante e a caminhada até o banco. Contam os ticks dele: com a máquina ocupada, o servidor pula vários
+		final int desde = dele(palco, m -> m.tickCount);
+		for (int i = 0; i < 300 && dele(palco, m -> m.tickCount) - desde < 2400 && !(passeou && i > 14); i++) {
 			palco.esperar(50);
 			levantou |= dele(palco, m -> !m.sentado());
 			passeou |= dele(palco, m -> m.campo().assento().distanceTo(m.position()) > 1.5);
@@ -304,6 +310,7 @@ public final class FogueiraCena implements CenaNoJogo {
 		palco.conferir(dele(palco, m -> m.isRemoved() || m.position().distanceTo(de) > 3), "sai andando");
 		palco.conferir(ate(palco, 260, MestreEntity::isRemoved), "e some");
 		palco.conferirIgual(List.of(), sobras(palco), "não fica nada para trás");
+		palco.conferir(!MapaCena.noMapa(palco, "mestre"), "nem no mapa");
 		palco.conferir(palco.noServidor(Mestres::chegarPerto) != null, "a vaga abre para outro");
 	}
 

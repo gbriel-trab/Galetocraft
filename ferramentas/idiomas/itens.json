@@ -24,10 +24,13 @@
 
   "item.galetocraft.broa_de_fuba": ["Broa de Fubá", "Cornmeal Bread"],
   "item.galetocraft.broa_de_fuba.dica": ["Na Rinha: devolve 50%% do Vigor.", "In the Rinha: restores 50%% of Vigor."],
+  "item.galetocraft.broa_de_fuba.como": ["Use pelo botão ITENS da luta.", "Use it from the ITEMS button in the fight."],
   "item.galetocraft.caldo_de_cana": ["Caldo de Cana", "Sugarcane Juice"],
-  "item.galetocraft.caldo_de_cana.dica": ["Na Rinha: enche o Fôlego.", "In the Rinha: refills Breath."],
+  "item.galetocraft.caldo_de_cana.dica": ["Na Rinha: enche o Fôlego e não gasta a vez.", "In the Rinha: refills Breath without using up the turn."],
+  "item.galetocraft.caldo_de_cana.como": ["Use pelo botão ITENS da luta.", "Use it from the ITEMS button in the fight."],
   "item.galetocraft.cha_de_boldo": ["Chá de Boldo", "Boldo Tea"],
-  "item.galetocraft.cha_de_boldo.dica": ["Na Rinha: tira o estado ruim e protege por 3 rodadas.", "In the Rinha: cures the bad status and protects for 3 rounds."],
+  "item.galetocraft.cha_de_boldo.dica": ["Na Rinha: tira o estado ruim, devolve 25%% do Vigor e protege por 3 rodadas.", "In the Rinha: cures the bad status, restores 25%% of Vigor and protects for 3 rounds."],
+  "item.galetocraft.cha_de_boldo.como": ["Use pelo botão ITENS da luta.", "Use it from the ITEMS button in the fight."],
 
   "item.galetocraft.angu_reforcado": ["Angu Reforçado", "Hearty Angu"],
   "item.galetocraft.angu_reforcado.dica": ["Na próxima Rinha: +10%% de Vigor.", "In the next Rinha: +10%% Vigor."],
@@ -35,17 +38,18 @@
   "item.galetocraft.pimenta_malagueta.dica": ["Na próxima Rinha: o primeiro ataque sai com +25%% de dano.", "In the next Rinha: the first attack deals +25%% damage."],
   "item.galetocraft.rapadura": ["Rapadura", "Rapadura"],
   "item.galetocraft.rapadura.dica": ["Na próxima Rinha: 30 de Fôlego por rodada, em vez de 20.", "In the next Rinha: 30 Breath per round instead of 20."],
+  "item.galetocraft.rapadura.como": ["Rende mais do nível 40 em diante, com golpes caros.", "Pays off from level 40 on, with costly moves."],
 
   "item.galetocraft.guizo": ["Guizo", "Jingle Bell"],
-  "item.galetocraft.guizo.dica": ["Age primeiro na primeira rodada.", "Acts first in the first round."],
+  "item.galetocraft.guizo.dica": ["Os 3 primeiros ataques dele saem na frente.", "Its first 3 attacks go first."],
   "item.galetocraft.chapeu_de_palha": ["Chapéu de Palha", "Straw Hat"],
   "item.galetocraft.chapeu_de_palha.dica": ["O primeiro golpe que ele leva dói 25%% menos.", "The first hit it takes deals 25%% less."],
   "item.galetocraft.lenco_no_pescoco": ["Lenço no Pescoço", "Neckerchief"],
   "item.galetocraft.lenco_no_pescoco.dica": ["Barra o primeiro estado ruim.", "Blocks the first bad status."],
   "item.galetocraft.botina": ["Botina", "Little Boots"],
-  "item.galetocraft.botina.dica": ["Ignora a primeira armadilha e não fica Preso.", "Ignores the first trap and can't be Trapped."],
+  "item.galetocraft.botina.dica": ["+20%% de Agilidade. Pula armadilha e nunca fica Preso.", "+20%% Agility. Skips traps and can never be Pinned."],
   "item.galetocraft.matraca": ["Matraca", "Rattle"],
-  "item.galetocraft.matraca.dica": ["Começa a Rinha com 20 de Torcida.", "Starts the Rinha with 20 Crowd."],
+  "item.galetocraft.matraca.dica": ["Começa a Rinha com mais 50 de Torcida.", "Starts the Rinha with 50 more Crowd."],
 
   "item.galetocraft.racao_de_treino": ["Ração de Treino", "Training Feed"],
   "item.galetocraft.racao_de_treino.dica": ["+10 de Têmpera no atributo que você escolher.", "+10 Grit in the stat you choose."],
@@ -68,5 +72,22 @@
   "item.galetocraft.graos.dica": ["Clique para guardar 10 Grãos no Papo.", "Click to store 10 Kernels in your Crop."],
 
   "gamerule.galetocraft.mapa_mostra_galetos": ["O mapa mostra os galetos", "The map shows galetos"],
-  "gamerule.galetocraft.mapa_mostra_galetos.description": ["Mostra no mapa de cada jogador os galetos que estão por perto.", "Shows nearby galetos on each player's map."]
+  "gamerule.galetocraft.mapa_mostra_galetos.description": ["Mostra no mapa de cada jogador os galetos que estão por perto.", "Shows nearby galetos on each player's map."],
+
+  "agrado.como": ["Clique no ar para escolher quem do Bando recebe.", "Click in the air to choose who in your Flock gets it."],
+  "agrado.titulo.marmita": ["Quem leva a marmita?", "Who gets the lunchbox?"],
+  "agrado.titulo.adereco": ["Quem vai usar?", "Who will wear it?"],
+  "agrado.titulo.racao": ["Quem vai treinar?", "Who will train?"],
+  "agrado.titulo.atributo": ["O que ele vai treinar?", "What will it train?"],
+  "agrado.rodape.marmita": ["Ele come no começo da próxima Rinha.", "It eats this at the start of the next Rinha."],
+  "agrado.rodape.adereco": ["Fica com ele em toda Rinha, até você tirar.", "It keeps this in every Rinha until you take it off."],
+  "agrado.rodape.racao": ["Depois você escolhe o atributo.", "Next, you choose the stat."],
+  "agrado.rodape.atributo": ["Cada atributo guarda até 100 de Têmpera.", "Each stat holds up to 100 Grit."],
+  "agrado.sem_bando": ["O seu Bando ainda está vazio.", "Your Flock is still empty."],
+  "agrado.leva": ["Leva: %s", "Holds: %s"],
+  "agrado.tirar": ["Tirar", "Take off"],
+  "agrado.volta": ["%s volta para a mochila.", "Back to your backpack: %s."],
+  "agrado.ja_leva": ["Já está com ele.", "It already has this one."],
+  "agrado.nada": ["Não leva nada. Com uma marmita ou um adereço na mão, clique no ar e escolha alguém do Bando.", "Holds nothing. With a lunchbox or a trinket in hand, click in the air and choose someone from your Flock."],
+  "agrado.clique": ["Clique para dar: %s", "Click to give: %s"]
 }

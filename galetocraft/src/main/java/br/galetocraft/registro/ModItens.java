@@ -1,9 +1,14 @@
 package br.galetocraft.registro;
 
 import br.galetocraft.GaletocraftMod;
+import br.galetocraft.captura.ApitoItem;
+import br.galetocraft.captura.CafeCoado;
 import br.galetocraft.captura.PenaCapturaItem;
 import br.galetocraft.captura.PenaEspecial;
 import br.galetocraft.captura.PenaEspecialItem;
+import br.galetocraft.captura.QuireraItem;
+import br.galetocraft.itens.AgradoItem;
+import br.galetocraft.comercio.GraosItem;
 import br.galetocraft.itens.ItemDoTerreiro;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.component.DataComponentType;
@@ -57,22 +62,22 @@ public final class ModItens {
 	public static final Item CHA_DE_BOLDO = novo("cha_de_boldo", ItemDoTerreiro::new, bebida(Consumables.MILK_BUCKET).stacksTo(16));
 
 	// marmitas: o galeto leva uma e come na próxima Rinha
-	public static final Item ANGU_REFORCADO = novo("angu_reforcado", ItemDoTerreiro::new, new Item.Properties().stacksTo(16));
-	public static final Item PIMENTA_MALAGUETA = novo("pimenta_malagueta", ItemDoTerreiro::new, new Item.Properties().stacksTo(16));
-	public static final Item RAPADURA = novo("rapadura", ItemDoTerreiro::new, new Item.Properties().stacksTo(16));
+	public static final Item ANGU_REFORCADO = novo("angu_reforcado", AgradoItem::new, new Item.Properties().stacksTo(16));
+	public static final Item PIMENTA_MALAGUETA = novo("pimenta_malagueta", AgradoItem::new, new Item.Properties().stacksTo(16));
+	public static final Item RAPADURA = novo("rapadura", AgradoItem::new, new Item.Properties().stacksTo(16));
 
 	// adereços: o galeto usa em toda Rinha, e o item volta quando é tirado
-	public static final Item GUIZO = novo("guizo", ItemDoTerreiro::new, new Item.Properties().stacksTo(1));
-	public static final Item CHAPEU_DE_PALHA = novo("chapeu_de_palha", ItemDoTerreiro::new, new Item.Properties().stacksTo(1));
-	public static final Item LENCO_NO_PESCOCO = novo("lenco_no_pescoco", ItemDoTerreiro::new, new Item.Properties().stacksTo(1));
-	public static final Item BOTINA = novo("botina", ItemDoTerreiro::new, new Item.Properties().stacksTo(1));
-	public static final Item MATRACA = novo("matraca", ItemDoTerreiro::new, new Item.Properties().stacksTo(1));
+	public static final Item GUIZO = novo("guizo", AgradoItem::new, new Item.Properties().stacksTo(1));
+	public static final Item CHAPEU_DE_PALHA = novo("chapeu_de_palha", AgradoItem::new, new Item.Properties().stacksTo(1));
+	public static final Item LENCO_NO_PESCOCO = novo("lenco_no_pescoco", AgradoItem::new, new Item.Properties().stacksTo(1));
+	public static final Item BOTINA = novo("botina", AgradoItem::new, new Item.Properties().stacksTo(1));
+	public static final Item MATRACA = novo("matraca", AgradoItem::new, new Item.Properties().stacksTo(1));
 
 	// treino e mato
-	public static final Item RACAO_DE_TREINO = novo("racao_de_treino", ItemDoTerreiro::new, new Item.Properties().stacksTo(16));
-	public static final Item QUIRERA = novo("quirera", ItemDoTerreiro::new, new Item.Properties().stacksTo(16));
-	public static final Item CAFE_COADO = novo("cafe_coado", ItemDoTerreiro::new, new Item.Properties().stacksTo(16));
-	public static final Item APITO_DE_TAQUARA = novo("apito_de_taquara", ItemDoTerreiro::new, new Item.Properties().stacksTo(1));
+	public static final Item RACAO_DE_TREINO = novo("racao_de_treino", AgradoItem::new, new Item.Properties().stacksTo(16));
+	public static final Item QUIRERA = novo("quirera", QuireraItem::new, new Item.Properties().stacksTo(16));
+	public static final Item CAFE_COADO = novo("cafe_coado", CafeCoado::new, new Item.Properties().stacksTo(16));
+	public static final Item APITO_DE_TAQUARA = novo("apito_de_taquara", ApitoItem::new, new Item.Properties().stacksTo(1));
 
 	// comida de gente
 	public static final Item TAPIOCA = novo("tapioca", Item::new, comida(5, 0.6f));
@@ -83,7 +88,7 @@ public final class ModItens {
 	public static final Item COCADA = novo("cocada", Item::new, comida(3, 0.4f));
 
 	/** Um punhado: dez Grãos, para dar a um amigo ou largar no baú. Clicando, vão para o Papo. */
-	public static final Item GRAOS = novo("graos", ItemDoTerreiro::new, new Item.Properties());
+	public static final Item GRAOS = novo("graos", GraosItem::new, new Item.Properties());
 
 	/** Ovos geradores das espécies ("&lt;id&gt;_spawn_egg"), na ordem de {@link ModEntidades#GALOS}. */
 	public static final List<Item> OVOS_GALOS;

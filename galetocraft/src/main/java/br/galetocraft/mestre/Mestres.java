@@ -80,7 +80,7 @@ public final class Mestres {
 	private static final Set<String> MESTRAS = Set.of("mare", "verdejar", "ventania");
 
 	/** Os Mestres carregados agora e os que acabaram de carregar. Olhados só no fim do tick do servidor. */
-	private static final Set<MestreEntity> NO_MUNDO = new LinkedHashSet<>();
+	static final Set<MestreEntity> NO_MUNDO = new LinkedHashSet<>();
 	private static final List<MestreEntity> CARREGARAM = new ArrayList<>();
 
 	private Mestres() {}
@@ -141,6 +141,7 @@ public final class Mestres {
 			if (e instanceof MestreEntity m)
 				NO_MUNDO.remove(m);
 		});
+		MestresNoMapa.registrar();
 		ServerLifecycleEvents.SERVER_STOPPED.register(servidor -> {
 			NO_MUNDO.clear();
 			CARREGARAM.clear();
@@ -336,8 +337,16 @@ public final class Mestres {
 
 	// ---------------------------------------------------------------- chegada
 
+	/** Com quantos no Bando o treino de um Mestre já é Rinha justa (ele traz três). */
+	private static final int BANDO_DE_TREINO = GerenciadorRinhas.TAMANHO_EQUIPE_RINHA;
+
+	/** Um Mestre só acampa por perto de quem já passou da estreia e tem três galetos para levar ao treino. */
+	public static boolean pronto(ServerPlayer p) {
+		return !br.galetocraft.estreia.Estreia.pendente(p) && EquipeTreinador.de(p).equipe().size() >= BANDO_DE_TREINO;
+	}
+
 	private static void tentarChegar(ServerPlayer p) {
-		if (p.isSpectator() || GerenciadorRinhas.emRinha(p) || p.level().dimension() != Level.OVERWORLD
+		if (!pronto(p) || p.isSpectator() || GerenciadorRinhas.emRinha(p) || p.level().dimension() != Level.OVERWORLD
 				|| NoiteDosSete.perto((ServerLevel) p.level(), p.position(), Cadeiras.VAI_PARA_A_RODA) || p.getRandom().nextDouble() >= Acampamento.chance(!Plumas.todas(p)))
 			return;
 		chegarPerto(p);
@@ -414,7 +423,7 @@ public final class Mestres {
 		mundo.playSound(null, e.getX(), e.getEyeY(), e.getZ(), ModSons.BERRANTE, SoundSource.NEUTRAL, VOLUME_BERRANTE, 0.96f + rnd.nextFloat() * 0.08f);
 		for (ServerPlayer p : mundo.players())
 			if (p.distanceToSqr(e) < 96 * 96)
-				p.displayClientMessage(Textos.t("mestres.chegou").withStyle(ChatFormatting.GOLD), true);
+				MestresNoMapa.avisar(p, e);
 		return e;
 	}
 

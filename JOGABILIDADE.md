@@ -24,7 +24,7 @@ O banco de design continua com os nomes técnicos. No jogo, o jogador vê estes 
 |---|---|---|
 | 1. Base de dados | 24 espécies, matriz elemental com tipagem dupla e Nexo, curva de nível 1–100, XP T(N), 720 golpes e fórmulas de dano e captura. Cada galo nasce com nível, sexo e Sangue, que ficam salvos no mundo. | **Feita e testada no jogo (21/11).** Testes de unidade com `gradlew test`. |
 | 2. Surgimento natural | Cada espécie aparece no habitat que combina com o que ela é, sem tabela de elemento por bioma (pedido do dono em 21/11). O habitat leva em conta horário, céu aberto, água por perto, raridade e distância de outro igual. Os dados estão em `galetocraft_dados/habitats.json` (proposta, ajustável). **Desde 23/12 eles chegam de visita** (ver "Visitas", abaixo), não pela lista de animais do bioma. | **Feita e testada no jogo (21/11; visitas em 23/12).** Testes automáticos: `GALETO_MODULO=Visitas gradlew runClientGameTest` e `GALETO_JOGABILIDADE=1 gradlew runClientGameTest`. |
-| 3. Pena de Captura | Clique direito com a pena, de perto ou mirando de até 12 blocos, sem arremesso e com linha de visão livre. Chance P = 100·força/(força + D). Na falha, o galeto não reage e pode receber nova tentativa na hora (sem espera, decisão do dono em 21/11). A pena sobe do nível 1 ao 5 com XP, e o Lenda exige a pena 5. No sucesso aparece o Feixe do Rubi, e o galeto vai para o Bando (5 vagas) ou para o Plantel (sem limite). `/galetos` mostra o bando. Visual oficial (21/11): uma textura por nível (branca, amarela, verde, azul e roxa com laço), da ficha `modelos/referencias_jogo/pena_captura_niveis.png`, geradas por `ferramentas/gerar_pena_captura.py`; a troca é automática pela propriedade `galetocraft:nivel_pena`. | **Feita e testada no jogo (21/11).** |
+| 3. Pena de Captura | Clique direito com a pena, de perto ou mirando de até 12 blocos, sem arremesso e com linha de visão livre. O feixe do rubi prende o galeto por 1,5 segundo e então sai o resultado: três tentativas por galeto, e no terceiro erro ele cisma. A pena sobe do nível 1 ao 5 com as espécies capturadas. No sucesso o galeto vai para o Bando (5 vagas) ou para o Plantel (sem limite). `/galetos` mostra o bando. Há mais 11 penas especiais. Tudo em "Captura e penas", abaixo. | **Refeita em 24/12 (versão 0.4.0).** |
 | 4a. Bando e Plantel | Tecla **G** abre o Bando no terreiro: tábua, faixa de pano e um cartão de pergaminho por galeto (modelo 3D, elementos, nível, XP e a placa **Golpes**). Clicar abre a ficha do galeto (livro antigo). A placa **Plantel** organiza quem anda no bando e quem fica guardado: trocar, levar, guardar e pôr na frente (quem entra primeiro na Rinha), conferido no servidor. | **Feita e testada no jogo (21/11).** |
 | 4b. Galetário | Livro antigo (tecla **H**). **Começo**: roda dos elementos e a lição "em desvantagem, troque!". **Espécies**: por descoberta (desconhecida, encontrada, capturada); a página da espécie mostra ficha, modelo que gira e golpes por nível e com Mestre ("????" até descobrir). **Galolpeteca**: os 278 golpes, filtro por elemento e quem aprende. | **Feita e testada no jogo (21/11).** Faltam Galeria e Linhagem. |
 | 4c. Golpes da Rinha | Tela de golpes (livro): Concentração fixa + 4 escolhidos entre os aprendidos (nível e Mestre). Golpe assinatura só de Mítico para cima; Épico só 1; Comum e Raro compartilham por elemento (banco rev. 3). | **Feita e testada no jogo (21/11).** |
@@ -61,7 +61,7 @@ As duas versões do mod foram juntadas: a que tinha telas, Rinha, Mestres e capt
 
 **Encontros raros** (campo `encontro` do `habitats.json`): Renacocó no Nether, Frankocó na tempestade das montanhas, Sirenocó no mar à noite com chuva, Wukocó nos picos com céu limpo, e o Quetzalcocó, único no mundo, que só desce na tempestade para quem já tem galetos dos 6 elementos. Os quatro primeiros chegam cantando (23/12, ideia 6): cada um tem a sua melodia, ouvida a até 80 blocos, e penas douradas voam por 5 segundos na direção dele, uma vez por encontro. As melodias estão em `mundo/CantoRaro`.
 
-**Vozes** (23/12, ideia 10): as 24 espécies usam a mesma gravação, cada uma no seu tom (`entidade/Vozes`), grossa nos grandes e fina nos pequenos. O volume das vozes, da bandinha e o botão do canto raro ficam na fita ♪ do Galetário, e cada jogador mexe no seu. Com muitos galetos juntos, cada um canta menos vezes: dez fazem tanto barulho quanto um.
+**Vozes** (23/12, ideia 10): as 24 espécies usam a mesma gravação, cada uma no seu tom (`entidade/Vozes`), grossa nos grandes e fina nos pequenos. O volume das vozes, da bandinha e o botão do canto raro ficam nas **Opções do terreiro** (a fita ♪ do Galetário), e cada jogador mexe no seu. Com muitos galetos juntos, cada um canta menos vezes: dez fazem tanto barulho quanto um.
 
 **Aprovado pelo dono em 22/12:** o tamanho de #019 a #024.
 
@@ -102,7 +102,7 @@ O guia completo, com regras, passivas e os 278 golpes, está em [COMBATE.md](COM
 - **Mestres:** o trio não repete galeto, tem um coringa, e o Mestre troca quando está em desvantagem.
 - **Têmpera** por vitória e botão de **Rinha acelerada**.
 - **Renacocó:** o Bico Luminar passou do nível 5 para o 21 e a passiva virou 3 chamas por Rinha.
-- **Ficou para depois, porque depende de escolha do dono:** Rinha entre jogadores e itens segurados.
+- **Ficou para depois, porque depende de escolha do dono:** Rinha entre jogadores. (Os itens que o galeto leva entraram em 24/12: veja "Comida, marmita e adereço".)
 
 ## Ideias aprovadas no jogo (23/12)
 
@@ -120,7 +120,7 @@ O dono aprovou 28 ideias da primeira lista do estudo de comentários de jogadore
 | Canto do galeto raro | `mundo/CantoRaro`, `mundo/PenaDourada` | melodias no próprio `CantoRaro` | Canto |
 | Galeto de pena dourada | `mundo/PenaDourada`; a marca em `galo/Individuo`, sorteada em `GaloEntity.finalizeSpawn` | `pena_dourada.json` (um em cada 100, o passo entre as penas), `idiomas/pena_dourada.json`; desenhos em `ferramentas/gerar_pena_dourada.py` | PenaDourada |
 | Galo do telhado | `mundo/GaloDoTelhado*`, `mundo/BuscaDeLugares`, `mundo/GiroDoGalo`; desenho em `ferramentas/arte_blocos.py` | `galo_do_telhado.json`, `idiomas/galo_do_telhado.json` | GaloDoTelhado; com `GALETO_MUNDO=normal`, GaloNoMundo |
-| Vozes | `entidade/Vozes` | `idiomas/base.json` (tela de sons) | Canto |
+| Vozes | `entidade/Vozes` | `idiomas/base.json` (Opções do terreiro, página Sons) | Canto |
 | Só galetos no mundo | `mundo/SemBichos`, pacote de dados `so_galetos` | — | SemBichos |
 | Sacode a poeira | `rinha/CenaFinal`; clipe de levantar em `<id>_vida.animation.json` | — | CenaFinal, Levantar |
 | XP do Bando e da captura | `rinha/XpBando` | `xp_bando.json` | Xp |
@@ -129,13 +129,13 @@ O dono aprovou 28 ideias da primeira lista do estudo de comentários de jogadore
 | Rival de topete | `rival/Rivais` | `rival.json` | Rival, RivalPoses |
 | Nome de guerra | `captura/NomeDeGuerra`, `rinha/Facanha` | `facanhas.json`, `idiomas/apelidos.json`; regra `galetocraft:so_nomes_prontos` | Nome, NomeRetratos |
 | Plumas dos Mestres | `mestre/Plumas`, `mestre/LequeDePlumas` | `idiomas/plumas.json` | Plumas |
-| Estandarte do terreiro | `rinha/Estandarte`, `rinha/ArenaTerreiro.hastear`; tela `TelaEstandarte` | `ferramentas/gerar_estandarte.py` (desenhos), `idiomas/estandarte.json` (nomes prontos); regra `galetocraft:so_nomes_prontos` | Estandarte |
+| Estandarte do terreiro | `rinha/Estandarte` (`DESENHOS` são de todos, `PRENDAS` vêm das fitas), `rinha/ArenaTerreiro.hastear`; tela `TelaEstandarte` | `ferramentas/gerar_estandarte.py` (desenhos), `idiomas/estandarte.json` (nomes prontos); regra `galetocraft:so_nomes_prontos` | Estandarte |
 | Choveu, molhou a Rinha | `rinha/ChuvaDoCeu` | rodadas e bônus da Chuva em `campos.json`, `idiomas/rinha.json` | ChuvaNaRinha |
 | Fogueira do Mestre | `mestre/Acampamento` | `acampamento.json` | Fogueira |
 | Galista de passagem | `galista/` | `galistas.json`, `idiomas/galista.json` | Galista |
 | Caderneta do galista | progressos em `data/galetocraft/advancement/caderneta` | `ferramentas/gerar_caderneta.py`, `idiomas/caderneta.json` | Caderneta |
 | Cartela do terreiro | `meta/Cartela` (sorteio e linhas), `meta/MetaDaCartela` (as 30 metas e o que conta), `meta/Cartelas` (carimbo, prêmio e festa); tela `TelaCartela`; os fatos da luta em `rinha/Feitos` | `cartela.json`, `idiomas/cartela.json`; desenhos em `ferramentas/gerar_cartela.py` | Cartela |
-| A Pena que volta | `jogador/PenaDoJogador`, `jogador/PenaQueVolta` | — | Pena |
+| A Pena que volta | `jogador/PenaDoJogador`, `jogador/PenaQueVolta` | nível em `penas.json` | Pena |
 | Plantel arrumado | `captura/FiltroPlantel`, `captura/BandosProntos` | — | Plantel, Sincronia |
 | Estreia do inicial | `estreia/`, `rinha/GerenciadorRinhas.estrear`; tela `TelaConvite` | `estreia.json`, `idiomas/festa.json` | Estreia |
 | Poleiro | `casa/Poleiro*`, `casa/Moradores` | `poleiro.json`, `idiomas/poleiro.json` | Poleiro |
@@ -167,6 +167,229 @@ O dono aprovou 28 ideias da primeira lista do estudo de comentários de jogadore
 
 Em mundos antigos, os bichos somem ao carregar. Os que tinham nome ou dono ficam copiados num arquivo na pasta do mundo (`galetocraft_bichos_guardados.txt`), e o que carregavam (o baú do burro, a sela, a coleira, a espada que o zumbi apanhou) fica no chão, no lugar deles, sem prazo para sumir. As galinhas da torcida são do próprio mod e continuam.
 
+## Comida, marmita e adereço (24/12)
+
+Três jeitos de ajudar um galeto, sem misturar um com o outro. Números, detalhes e medições estão no [COMBATE.md](COMBATE.md).
+
+- **Comida** (Broa de Fubá, Caldo de Cana, Chá de Boldo): fica na mochila e se usa na luta, pelo botão ITENS. Cabem duas por Rinha, nunca duas iguais.
+- **Marmita** (Angu Reforçado, Pimenta-Malagueta, Rapadura): vai com o galeto. Ele come no começo da próxima Rinha, e ela acaba.
+- **Adereço** (Guizo, Chapéu de Palha, Lenço no Pescoço, Botina, Matraca): fica com o galeto até você tirar.
+
+Cada galeto leva uma coisa só, marmita ou adereço, salva junto com ele.
+
+**Dar e tirar.** Com o item na mão, um clique no ar abre a escolha: o Bando de corpo inteiro, e um clique (ou as teclas 1 a 5) entrega. O que ele levava volta para a mochila. Se ainda sobra item na mão, a tela continua aberta para dar a outro. Na ficha do galeto, no canto do retrato, a medalha mostra o que ele leva; "Tirar" devolve, e com um item na mão dá para clicar na medalha vazia. Soltar no mato ou trocar com um amigo devolve o item ao dono. Soltar e trocar avisam isso na própria tela. Quem está no Plantel não recebe, mas guarda o que já levava.
+
+**Ração de Treino.** Na mesma tela, com mais uma pergunta: qual atributo ganha +10 de Têmpera. No teto de 100, a ração não se gasta.
+
+**O menu ITENS da Rinha.** Uma prateleira com quatro itens por página, em desenho grande: número da tecla, quantos há na mochila e o resultado embaixo ("40→90%"). No pergaminho ao lado, o que ele faz, a barra de antes e depois e se gasta a vez. O que não serve agora fica apagado, e o pergaminho diz por quê. Setas andam, Enter usa, os números (de cima ou do teclado numérico) usam direto (se o item está em outra página, o primeiro toque só mostra), e PgUp e PgDn trocam de página. A marmita ou o adereço de quem luta aparece numa medalha ao lado de "Seu galeto": ela salta quando age, conta os toques do Guizo e se apaga quando já fez a sua parte.
+
+**Outras teclas da Rinha.** E liga e desliga o Embalo. FUGIR pede dois toques: no primeiro o botão avisa "Aperte de novo para fugir" e espera 3 segundos.
+
+**Receitas**
+
+| Item | Na bancada |
+|---|---|
+| Broa de Fubá | 2 trigos e 1 açúcar |
+| Caldo de Cana | 2 canas e 1 frasco de vidro |
+| Chá de Boldo | 2 folhas ou flores e 1 frasco de vidro |
+| Angu Reforçado | 2 trigos, 1 cenoura e 1 tigela |
+| Rapadura | 4 açúcares, dois em cima e dois embaixo |
+| Quirera (rende 4) | 3 sementes e 1 trigo |
+| Chapéu de Palha | 5 trigos, na forma de um capacete |
+| Guizo | 1 pepita de ferro com 4 pepitas de ouro em volta |
+
+Pimenta-Malagueta, Lenço, Botina, Matraca e Ração de Treino vêm dos comerciantes.
+
+**Onde mora.** Regras fora da luta em `itens/Itens` e na luta em `rinha/Agrados`; telas `client/tela/TelaAgrado`, `RinhaItens` e `Medalha`; números em `itens.json`; textos em `idiomas/itens.json` e `idiomas/agrados.json`; receitas em `data/galetocraft/recipe`; cena Itens.
+
+## O mapa (24/12, pedido do dono)
+
+O pedido: "um mapa no jogo também, que mostre nele os galetos que tem pelo mundo e estão por perto do jogador, apenas um pequeno ícone deles na localização".
+
+| Tecla | O que faz |
+|---|---|
+| **M** | Abre e fecha o mapa grande. Ele também está na orelha **Mapa** do Galetário |
+| **N** | Troca a distância do mapinha: perto, médio, longe. Segurada, esconde o mapinha ou traz de volta |
+| **B** | Marca o lugar onde você está. Em cima de uma marca sua, abre a marca para mudar |
+
+As três teclas podem ser trocadas em Opções › Controles.
+
+**Os galetos por perto** aparecem no mapinha e no mapa grande, no lugar em que estão, até 128 blocos: os do mato, os do seu reduto, o seu rival e o da estreia. Os seus, os da vila, os de outro jogador e os que estão numa Rinha não aparecem.
+
+| No mapa | O que quer dizer |
+|---|---|
+| Figurinha do galeto num medalhão creme | Espécie que você já encontrou |
+| Vulto com "?" | Espécie que você nunca encontrou |
+| Anel dourado com brilhos | Encantado |
+| Sol com raios | Lenda |
+| Anel vermelho com pontas | O seu rival. O de palha é o rival que você já venceu |
+| Anel fino que pulsa | O que o Apito achou. De longe, ele fica na beira do mapinha |
+| Anel branco | O que você está seguindo |
+| ▲ ou ▼ | Está 8 blocos ou mais acima ou abaixo de você |
+| ×3 | São três quase no mesmo ponto |
+
+**O mapinha** fica no alto, à esquerda, dentro de uma peneira. O galo do telhado marca o norte. Ele some com F1, com F3, com qualquer tela aberta e na Rinha. A pena dourada não aparece no mapa: quem quer uma tem de olhar o rastro.
+
+**Lugares.** O servidor conta a cada jogador só o que ele já sabe.
+
+| Desenho | Lugar | Quando entra no mapa |
+|---|---|---|
+| Fogueira | Acampamento de um Mestre | Quem ouviu o berrante ou passou a 32 blocos |
+| Cadeira listrada | Mestre na sua cadeira | Enquanto ele está sentado |
+| Chapéu de palha | Galista de passagem | Depois que você o vê, a até 40 blocos |
+| Cabeça de galo | O seu rival | Depois que ele venceu, até a revanche |
+| Ninho | O seu reduto | Sempre |
+| Poleiro | O seu poleiro | Sempre |
+| Trouxa vermelha | Onde você caiu | Até você voltar lá |
+| Casinhas, barraca e caixote | Vila, comerciante e mascate | Vêm com as vilas |
+
+De longe, o Mestre, a vila, as suas marcas e o que você está seguindo ficam na beira, mostrando o lado. Numa cidade cheia, as bancas que ficariam uma em cima da outra só aparecem com o mapa mais perto.
+
+**O mapa grande** guarda todo o chão por onde você passou, em cada mundo e em cada dimensão. Arraste para andar e use a roda para chegar perto ou longe. Com o mouse em cima, tudo diz o nome e a distância; o nível do galeto aparece quando ele está perto o bastante para a mira também mostrar. Clicar abre um cartão:
+
+- **Mostrar o caminho:** por cinco segundos, penas douradas voam para lá.
+- **Seguir:** o lugar ou o galeto ganha um anel e fica na beira do mapinha, com quantos blocos faltam, até você chegar.
+- **Marcar este lugar:** em qualquer ponto do chão.
+
+A coluna da direita liga e desliga cada tipo de desenho, e a faixa **Por perto**, embaixo, mostra cada espécie que está em volta, da mais perto para a mais longe; se não cabem todas, ficam as raras, e um número diz quantas faltaram. Clicar numa leva o mapa até ela. Dá para usar tudo só com o teclado: Tab, setas e Enter.
+
+**Marcas:** até 50 por jogador, cada uma com nome e um de oito desenhos. A tecla B marca na hora, com o nome do bioma. Só você vê as suas.
+
+**Opções do terreiro** (a fita ♪ do Galetário, que antes só tinha os sons) ganhou a página **Mapa**: ligar o mapinha, escolher o canto, o tamanho, se em cima fica o norte ou a sua frente, as coordenadas e o que aparece. O mapinha muda ali do lado, na hora. Quem já usa outro mod de mapa começa com o nosso mapinha desligado; a tecla M continua valendo.
+
+**Em servidor:** a regra `/gamerule galetocraft:mapa_mostra_galetos false` esconde os galetos do mapa de todo mundo. Os do Apito continuam aparecendo.
+
+**Para ajustar:** os números ficam em `galetocraft_dados/mapa.json` (até onde um galeto aparece, quantas marcas, a que distância um Mestre é notado) e os textos em `ferramentas/idiomas/mapa.json`. As figurinhas saem da arte aprovada dos 24 por `ferramentas/gerar_icones_mapa.py`; nenhuma foi desenhada à mão. Uma parte nova do jogo que queira pôr um lugar no mapa chama `mapa/Lugares.fonte(...)`. O chão visto fica na pasta do jogo, em `galetocraft_mapa/`; apagar essa pasta só faz o mapa começar em branco.
+
+**Quanto pesa** (medido no Minecraft, com 24 galetos de espécies diferentes em volta e o mapinha no tamanho grande; um tique tem 50 ms):
+
+| O quê | Tempo |
+|---|---|
+| Desenhar o mapinha | 0,03 ms por quadro (a meta era menos de 1) |
+| Achar os galetos e manter o chão em dia | 0,2 ms por tique |
+| Pintar o chão quando um lugar novo carrega | 0,4 a 0,7 ms por tique; o pior de todos foi 2 ms |
+| Juntar os lugares, no servidor | 0,003 ms por jogador, a cada 2 segundos |
+
+O quadro inteiro do jogo demora o mesmo com e sem o mapinha. O chão visto ocupa até 14 MB da memória jogando e até 130 MB com o mapa grande aberto bem de longe; no disco, cada quadrado de 256 blocos tem de 3 a 80 KB.
+
+**Teste no Minecraft:** `GALETO_MODULO=Mapa`; com biomas de verdade, `GALETO_MUNDO=normal GALETO_MODULO=MapaFotos`; sair do servidor e voltar, `GALETO_DEDICADO=Mapa`.
+
+## Captura e penas (24/12, versão 0.4.0)
+
+Pedido do dono: *"Quero que refaça as penas de captura dentro do jogo, deixe elas mais bonitas visualmente e equilibradas na gameplay"*. Ficaram de fora, por decisão dele, porcentagem na mira e bônus por agachar, dormir ou semente. A soma inteira, o que ela dá em cada situação e as horas da Lenda estão no [BALANCEAMENTO.md](BALANCEAMENTO.md), em "Captura com a Pena".
+
+**No mato**
+
+- O feixe do rubi prende o galeto por 1,5 segundo. Ele bate as asas, as penas giram em volta e o rubi pulsa três vezes, cada vez mais agudo. Nesse tempo ele não anda, não some e ninguém mais tenta nele.
+- **Pegou:** uma explosão de plumas da cor do elemento dele, e ele corre pelo feixe para dentro do rubi. Espécie nova solta também plumas douradas.
+- **Escapou:** o feixe se parte, ele se sacode e corre. Cada erro ajuda a tentativa seguinte. São três por galeto e por jogador.
+- **No terceiro erro ele cisma:** vira as costas para aquele jogador, a plaquinha da mira ganha a palavra "cismado", e a Pena não tenta mais até o outro amanhecer ou até ele comer Quirera. A Rinha continua valendo, e ele não some por isso.
+- Sair do mundo, morrer ou ir longe demais desfaz a tentativa sem gastar.
+- **Forte demais** (a soma dá menos de 10) nem tenta, e avisa. **Lenda** também não: só depois de vencida.
+
+**Na Rinha**
+
+- Mais três tentativas, novas em cada Rinha. Cada uma custa a vez. O Vigor baixo e os estados ruins ajudam muito, e a cisma não conta.
+- **Última Pena:** o galeto do mato que perdeu fica tonto por 8 segundos, com a Pena e um anel de tempo por cima dele. Quem venceu tem mais uma tentativa, com 40 a mais, mesmo se ele estava cismado. A Lenda espera 20 segundos, e a Pena a pega com certeza.
+- Continuam certas a revanche do rival de crista baixa e a estreia do inicial.
+
+**A Pena de Captura** nunca se gasta e sobe um nível a cada 5 espécies diferentes capturadas (5, 10, 15 e 20). Quem já tinha nível maior, do tempo da XP da Pena, fica com ele. **As especiais** só se gastam quando pegam; na hora errada dizem por quê, e não contam tentativa.
+
+| Pena especial | Quando serve | O que faz |
+|---|---|---|
+| do Sereno | à noite | +30 |
+| de Toca | caverna (debaixo de pedra ou terra, sem luz do céu) ou Nether | +30 |
+| Molhada | ele está na água, ou na chuva a céu aberto | +30 |
+| de Chumbo | galeto de 10 kg ou mais | +30 |
+| Pé de Vento | Agilidade 100 ou mais | +30 |
+| Figurinha | espécie que você já capturou | +30 |
+| Pintada | mesmo elemento do primeiro do seu Bando | +30 |
+| Teimosa | ele já escapou de você | +30 |
+| de Primeira | só na primeira tentativa | +50; se errar, ele cisma na hora |
+| de Cafuné | sempre | não soma nada, mas ele chega com 20 de Têmpera no melhor atributo |
+| Mestra | sempre, menos em Lenda | captura certa |
+
+A **Pena Mestra** vem uma na primeira vitória sobre cada Mestre. Quem já tinha plumas num mundo antigo recebe as que faltam ao entrar, uma vez só.
+
+**Coisas do mato**
+
+- **Quirera:** jogada no chão, chama o galeto do mato mais perto (até 16 blocos). Ele come por 10 segundos, esquece a cisma e a Pena volta a ter três tentativas. Cada galeto come uma vez por dia. Sem ninguém para comer, ela não se gasta.
+- **Café Coado:** 10 minutos de jogo com Encantados em dobro para quem bebeu, nas visitas e nos encontros raros. O tempo aparece na tela e continua de onde parou quando o jogador sai e volta.
+- **Vassoura Atrás da Porta:** bloco de parede, feito com 3 trigos e 2 gravetos. Enquanto está pendurada, nenhuma visita do mato chega a 32 blocos dela, nem os encontros raros. Quem já está por perto fica.
+- **Apito de Taquara:** penas douradas voam para o lado do galeto do mato mais perto, até 64 blocos, e o mapa o destaca por um minuto. Não se gasta, e descansa um minuto.
+
+| O quê | Código | Números e textos | Cena |
+|---|---|---|---|
+| A conta | `captura/ContaDaPena` | `penas.json`, `idiomas/captura.json`; `ferramentas/conta_captura.py` | — |
+| Tentativa, suspense e resultado | `captura/CapturaPena`, `captura/Tentativas` | `penas.json` | Captura |
+| Cisma | `captura/Cisma`, `captura/CismaGoal` | — | Captura |
+| Penas especiais | `captura/PenaEspecial`, `captura/PenasMestras` | `penas.json`; desenhos em `ferramentas/gerar_penas_especiais.py` | Captura, RetratosPena |
+| O que se vê e se ouve | `client/captura/` (feixe, plumas, braço, marca da última Pena) | sons em `sounds.json`, `registro/ModSons` | Captura |
+| Quirera, Café, Vassoura e Apito | `captura/Quirera*`, `CafeCoado`, `VassouraBlock`, `ApitoItem`; na tela, `client/captura/MatoNaTela` | `penas.json`; desenhos em `ferramentas/arte_do_mato.py` | CoisasDoMato |
+
+## Sistemas que melhoraram (24/12, versão 0.4.0)
+
+Pedido do dono: "conserte e/ou adapte sistemas que já temos e que podem melhorar com certeza".
+
+- **XP no mato:** a vitória vale pelo nível de quem luta, e o trio do Mestre paga os três. A conta está no COMBATE.md (seção XP) e as tabelas no fim do BALANCEAMENTO.md.
+- **Lado do galeto:** o seu luta sempre à esquerda, embaixo do cartão dele (ver "Câmera", na interface da Rinha).
+- **O reduto cresce.** Com 3 iguais soltos vem um por dia; com 6, dois; com 10, um dos dois vem com Sangue melhor (o maior de dois sorteios em cada atributo). A página da espécie e a tela de soltar mostram a conta, um ninho por tamanho. Reduto de mundo antigo conta como 3 soltos. Números em `lacos.json`.
+- **O Mestre espera.** Ele só acampa perto de quem já passou da estreia e tem três galetos no Bando: antes, podia chegar para quem ainda nem tinha com quem treinar. O Mestre que já está acampado continua treinando qualquer um.
+- **O galista não vai embora de mãos vazias.** Com o Galetário completo não há mais segredo para contar: ele deixa quatro punhados de quirera.
+- **Cada fita da escada dá um desenho.** A fita ganhou a sétima cor, a estrelada, no degrau 30 (`desafio/Fita`). Na primeira vez de cada cor vem um desenho novo para o estandarte: escada (5), ferradura (10), viola (15), cata-vento (20), galinheiro (25) e coroa (30). Vale o recorde, então quem já tinha subido recebe tudo na hora. O que falta aparece apagado na página do estandarte, com a fita e o degrau. É enfeite, nunca força.
+- **Cartelas fechadas mudam o carimbo.** Com 5, 10, 25 e 50 cartelas o carimbo fica azul, verde, dourado e de festa (`meta/Tinta`). O rodapé da cartela diz com quantas vem a próxima tinta.
+- **A Noite dos sete dá presente.** Depois do cordel, cada um dos três vencidos mostra na mão o que trouxe, e você fica com um só: algo para a Rinha, algo para o mato ou o boneco de barro de quem o traz. O primeiro clique diz o que é; o segundo leva. Na primeira vitória são um adereço que você não tem, uma Pena Mestra ou o boneco; nas outras, três marmitas, duas penas especiais ou um boneco que falta na sua estante. Quem não escolhe em um minuto e meio, ou vai embora antes, leva o que estava olhando ou o boneco. Código em `mestre/Presentes` e `mestre/BonecoBlock`; os sete bonecos saem do corpo de cada Mestre (`ferramentas/gerar_bonecos.py`) e não têm receita.
+
+## Grãos e comércio (24/12, versão 0.4.0)
+
+Clicar em quem tem um ofício abre a loja: o retrato de quem vende atrás da banca, o balão de fala, a prateleira, o que ela compra e o seu Papo. É uma tela só para todos os ofícios (`client/tela/TelaLoja`); o que muda é o cenário, o pano, o varal de coisas no alto, a voz e o modo de falar. Tudo funciona com o mouse e pelo teclado (Tab e setas escolhem, Enter compra), e segurar compra mais.
+
+**A moeda** é o **Grão**, milho dourado guardado no **Papo**. O Papo é um número do jogador: não ocupa a mochila, não se perde ao morrer e só ele vê. O item Punhado de Grãos vale 10: usar guarda um (agachado, a pilha toda), e na loja há "Tirar um punhado", para dar a um amigo. **A Rinha nunca paga nem cobra Grão.** Ganha-se de três jeitos:
+
+- **boas-vindas:** 50 na primeira conversa com qualquer comerciante, uma vez só;
+- **vendendo o que sobra:** cada comerciante gasta até 50 por dia com você. Coisa com nome, encanto ou estampa ele não aceita, para ninguém vender sem querer;
+- **contando histórias** ao cordelista: 25 por espécie capturada, uma vez cada, até cinco por conversa.
+
+**O preço** é sempre 10, 20, 50, 100 ou 200. Ninguém paga multa, só ganha desconto, e vale o maior:
+
+| Desconto | Quanto | Quando |
+|---|---|---|
+| da terra | 20% | a coisa é típica daquela região |
+| freguês | 10% e 20% | depois de 3 e de 10 dias diferentes de negócio na mesma loja (é o cartão de carimbos da tela) |
+| oferta do dia | 30% | uma coisa por loja, por dia |
+| xepa | 50% | só comida, das 15h às 17h |
+
+**A prateleira** tem as coisas de sempre e duas que giram (três no cordel): cada uma volta em até cinco dias. O sorteio sai do mundo, da loja e do dia, então é igual para todo mundo e não precisa ser guardado. Cada pessoa leva por dia 5 vezes o que custa 10 ou 20, 2 vezes o que custa 50 e uma vez o que custa 100 ou 200.
+
+| Ofício | Horas | O que faz |
+|---|---|---|
+| Bodega | 7h às 20h | o de todo dia: café, tocha, balde, pão; compra colheita |
+| Banca de Quitutes | 5h30 às 20h | comida e a Pena Cafuné; compra peixe, cana e cacau |
+| Casa de Ração | 5h30 às 17h | quirera, ração de treino, feno, sementes; compra trigo |
+| Ferraria | 7h às 17h | ferro, malha, guizo, Pena de Chumbo; compra minério e **conserta**: 10 Grãos por quarto de desgaste |
+| Banca de Raízes | 7h às 17h | chá, pimenta, mel, planta difícil de achar; compra flor e alga |
+| Armarinho | 7h às 17h | adereço, lã, couro, estandarte e a Pena Pintada; compra tinta e bambu |
+| Olaria | 7h às 17h | vaso e azulejo; compra argila e areia |
+| Barbearia | 7h às 18h | **notícias**: onde mora um galeto que falta, o Mestre acampado, a vila mais perto. A primeira do dia é de graça, as outras custam 10. Sem novidade, ele não cobra |
+| Banca de Cordel | 10h às 22h | quadros, discos, matraca, apito; **compra histórias** |
+| Garimpo | 7h às 17h | Pena Toca, bússola, luneta, etiqueta; compra esmeralda, ouro, quartzo |
+| Botequim | 18h às 2h | café, petisco e a Pena Sereno, à noite; compra peixe |
+| Mascate e Regatão | quando passam | **só trocam**: a Pena Teimosa, a Figurinha, a de Primeira e uma raridade. O que eles pedem muda todo dia |
+| Benzedeira | 6h às 18h | não cobra: uma vez por dia cura você, mata a fome, tira efeito ruim e deixa uma palavra boa para o Bando |
+
+**Fora de hora** ninguém fica na mão: a pessoa atende pela janela, de touca, pelo preço de sempre (sem oferta nem xepa), e conta a que horas abre.
+
+**Não se vende** diamante, esmeralda, netherita, elytra, totem, maçã encantada, estrela do Nether, ovo, vara ou pó de blaze, pérola do Ender, Pena de Captura, Pena Mestra nem galeto. Quem vende cobra pelo menos o dobro do que alguém paga: `LucroTest` procura lucro com todas as receitas do jogo (bancada, fornalha, cortador de pedra, ferraria) e falha se achar algum.
+
+**Para ajustar:**
+
+- **números, mercadorias e horas:** `galetocraft_dados/comercio.json`, escrito à mão, com a explicação de cada campo no começo. Item que ainda não existe no jogo é pulado, não quebra a loja;
+- **falas e textos da tela:** `ferramentas/idiomas/comercio.json`. A fala sai de três baldes (o que ela repara em você, o dia ou a região, o ofício) e não se repete no mesmo dia. Os nomes de gente estão em `comercio/NomesDeGente`;
+- **desenhos:** `ferramentas/gerar_lojas.py` (cenário, toldo, varal, janela de noite, etiquetas, galinha do Papo);
+- **código:** `comercio/Comercio` decide tudo no servidor; o pacote do cliente é só um pedido, conferido de novo (distância, preço, estoque, Papo). `Comercio.conversar` começa a conversa com uma pessoa, `Comercio.atender` com uma loja sem ninguém à vista.
+
+Testes: regras em `ComercioTest` e `LucroTest`; no Minecraft, `GALETO_MODULO=Comercio` joga tudo e `GALETO_MODULO=Lojas` fotografa cada ofício nas duas línguas e de noite.
+
 ## O que falta
 
 - **Rinha:** todo golpe das 24 espécies funciona por inteiro. Faltam a Rinha entre jogadores e o peso na Rinha (nenhum golpe do jogo depende mais dele).
@@ -174,7 +397,7 @@ Em mundos antigos, os bichos somem ao carregar. Os que tinham nome ou dono ficam
 - **Galeto capturado:** já desce do braço, vira montaria e mora no poleiro (23/12), mas ainda não segue o jogador a pé em viagem.
 - **Servidores:** modo Simples/Completo e configuração de servidor.
 - **Mestres:** faltam as estruturas (Altar de Cinzas etc.) e a arte aprovada: cada um já tem aparência própria, mas provisória. A frequência se muda em `acampamento.json`.
-- **Fase 6:** reprodução e ninhos, Herança de Bico, itens segurados e Rinha entre jogadores.
+- **Fase 6:** reprodução e ninhos, Herança de Bico e Rinha entre jogadores.
 - **Espécies:** as 24 estão no jogo; ver acima o que ainda é provisório nas #019 a #024.
 - **Aprovadas que esperam os ninhos:** Puxou a quem? (o filhote herda um atributo que você escolhe) e Padrinho de pintinho (ele nasce sabendo um golpe do padrinho). Os cartões estão em `estudos/feedback_jogadores/ESTUDO.md`.
 
@@ -199,8 +422,8 @@ Em mundos antigos, os bichos somem ao carregar. Os que tinham nome ou dono ficam
   - Cocórak (29/11): deserto, a céu aberto ("o Colosso das Dunas" da ficha). Ficou sem habitat de 22/11 a 29/11 e por isso não surgia sozinho.
   - Todos são Encantados: aparecem sozinhos, valem peso 1 × 35% no sorteio de 10 das visitas (3 a 4 em cada 100) e não surgem a menos de 128 blocos de outro da mesma espécie.
 - **Como o jogador ganha a Pena:** o banco não diz. Ela é entregue na primeira entrada no mundo e, se for perdida, o primeiro galeto do Bando deixa outra no chão quando o jogador acorda (23/12). Também está na aba de ferramentas do criativo.
-- **Avisos na tela:** a falha mostra uma mensagem para o jogador (o galeto em si não reage, como manda a regra). Também há avisos para alcance e Lenda.
-- **Sem espera após falha:** o dono retirou a espera da v1259 em 21/11. Vale a v1241: dá para tentar de novo na hora.
+- **Avisos na tela:** cada tentativa diz o resultado, quantas ainda restam e, quando a Pena não pode ser usada, o motivo.
+- **Sem espera após falha:** o dono retirou a espera da v1259 em 21/11, e ela não voltou. O que há desde 24/12 é o próprio suspense de 1,5 segundo e um segundo de fôlego depois dele.
 - **Galeto capturado:** ele sai do mundo e fica guardado no jogador. O que aparece no braço, na montaria, no poleiro e na Rinha é uma cópia: nada do que acontece com ela muda o galeto de verdade. Soltar de vez é só no lugar onde a espécie vive (23/12).
 
 ## Fase 5: interface da Rinha (referência do dono, 21/11)
@@ -246,7 +469,7 @@ A imagem oficial está em `modelos/referencias_jogo/interface_rinha_dono.png`. O
   - dano oficial × elemento, esquiva de 5–10% e golpe duplo por agilidade;
   - Concentração (+40 de fôlego e 50% de chance de tirar o estado negativo; não cria mais a Pena de Ritmo);
   - troca obrigatória quando o galeto é derrotado, e derrota quando todos caem;
-  - captura na Rinha (R·F·H, com bônus quando o Vigor do indomado está baixo);
+  - captura na Rinha (desde 24/12, a soma de "Captura e penas": o Vigor baixo e os estados ruins ajudam);
   - XP da vitória pela v1260 para quem entrou em campo, com subida de nível. Desde 23/12 o resto do Bando ganha a metade, e capturar também dá XP ([COMBATE.md](COMBATE.md), seção XP).
 
 **Provisório (o banco não define):**
@@ -402,7 +625,8 @@ O dono reclamou que a tela de combate tampava quase tudo.
   - painel com mensagens ou detalhes, os botões e o rodapé (Guarda, Pena, ⓘ Ajuda).
 
   As bolinhas do bando ficam na borda esquerda de cada cartão.
-- **Câmera:** no início o galista gira 28° para a direita (`GIRO_CAMERA_GRAUS`), e a luta aparece na parte livre, à esquerda e no centro.
+- **Câmera (mudou em 24/12):** o galista olha para o meio da luta. O seu galeto fica sempre à esquerda, embaixo do cartão dele, e o adversário à direita, no mato como contra os Mestres (resposta do dono: "Trocar de lado"). O estandarte, as plumas, a fita da escada e a sua torcida vieram para a esquerda também. Até a 0.3.0 a câmera girava 28° para a direita, sobra da coluna antiga.
+- **Onde o galeto pousa:** à esquerda do galeto do mato. Com parede, água ou barranco ali, mais perto dele ou mais para trás; à direita, só se não couber em mais nenhum lugar.
 - **HUD escondido:** a barra de itens, a vida, a fome e a XP somem durante a Rinha (o galista fica invencível) e voltam ao fechar, como na tecla F1.
 - **Mirar e Guarda:** o painel cresce para caber a silhueta. Em telas pequenas ele cobre um pouco do cartão SEU GALETO.
 

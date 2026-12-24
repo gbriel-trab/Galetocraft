@@ -63,6 +63,7 @@ Vale para todos os textos de `ferramentas/idiomas/`. O português manda; o ingl�
 | cismar, cismado (não aceita mais a Pena até outro dia) | to turn stubborn, stubborn |
 | Marmita (comida para a próxima Rinha) | lunchbox |
 | Adereço (o que o galeto veste) | trinket |
+| mapa; mapinha; marca (do mapa) | map; minimap; mark |
 | Mascate; regatão | road peddler; river trader |
 | Bodega, Ferraria, Olaria, Garimpo... | General Store, Blacksmith, Pottery, Gem Buyer... |
 

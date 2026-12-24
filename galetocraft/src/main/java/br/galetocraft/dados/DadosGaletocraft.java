@@ -34,14 +34,9 @@ public final class DadosGaletocraft {
 	private final int[] fatorNumerador = new int[101];
 	private final int[] fatorDenominador = new int[101];
 	private final long[] xpTotal = new long[101];
-	private final double[] fatorForcaPena = new double[6];
 	private final long[] xpTotalPena = new long[6];
-	private final Map<String, Integer> xpBaseRaridade = new HashMap<>();
-	private int xpPorNivelAlvo = 2;
 	private final Map<String, Double> xpRinhaRaridade = new HashMap<>();
 	private final Map<String, Double> xpRinhaModalidade = new HashMap<>();
-	private final Map<String, Double> fatorRaridadeCaptura = new HashMap<>();
-	private double divisorNivelCaptura = 60.0;
 	private double alcanceCaptura = 12.0;
 
 	public static synchronized DadosGaletocraft get() {
@@ -108,21 +103,9 @@ public final class DadosGaletocraft {
 		return xpTotal[Regras.limitarNivel(nivel)];
 	}
 
-	public double fatorForcaPena(int nivelPena) {
-		return fatorForcaPena[Math.max(1, Math.min(5, nivelPena))];
-	}
-
-	/** XP acumulada para a Pena chegar ao nível (0 / 1000 / 4000 / 11000 / 26000). */
+	/** A XP que guarda cada nível da Pena (0 / 1000 / 4000 / 11000 / 26000), do tempo em que ela subia assim. */
 	public long xpTotalPena(int nivelPena) {
 		return xpTotalPena[Math.max(1, Math.min(5, nivelPena))];
-	}
-
-	public int xpBaseRaridade(String raridade) {
-		return xpBaseRaridade.getOrDefault(raridade, 15);
-	}
-
-	public int xpPorNivelAlvo() {
-		return xpPorNivelAlvo;
 	}
 
 	/** M_raridade da XP de Rinha (v1260). */
@@ -135,14 +118,7 @@ public final class DadosGaletocraft {
 		return xpRinhaModalidade.getOrDefault(modalidade, 1.0);
 	}
 
-	public double fatorRaridadeCaptura(String raridade) {
-		return fatorRaridadeCaptura.getOrDefault(raridade, 1.0);
-	}
-
-	public double divisorNivelCaptura() {
-		return divisorNivelCaptura;
-	}
-
+	/** Até quantos blocos a Pena alcança. */
 	public double alcanceCaptura() {
 		return alcanceCaptura;
 	}
@@ -261,15 +237,8 @@ public final class DadosGaletocraft {
 	private void lerCaptura(JsonObject raiz) {
 		for (JsonElement el : raiz.getAsJsonArray("pena")) {
 			final JsonObject o = el.getAsJsonObject();
-			fatorForcaPena[o.get("nivel").getAsInt()] = o.get("fator_forca").getAsDouble();
 			xpTotalPena[o.get("nivel").getAsInt()] = o.get("xp_total").getAsLong();
 		}
-		for (Map.Entry<String, JsonElement> e : raiz.getAsJsonObject("fator_raridade").entrySet())
-			fatorRaridadeCaptura.put(e.getKey(), e.getValue().getAsDouble());
-		for (Map.Entry<String, JsonElement> e : raiz.getAsJsonObject("xp_base_raridade").entrySet())
-			xpBaseRaridade.put(e.getKey(), e.getValue().getAsInt());
-		xpPorNivelAlvo = raiz.get("xp_por_nivel_alvo").getAsInt();
-		divisorNivelCaptura = raiz.get("divisor_nivel").getAsDouble();
 		alcanceCaptura = raiz.get("alcance_blocos").getAsDouble();
 	}
 }
