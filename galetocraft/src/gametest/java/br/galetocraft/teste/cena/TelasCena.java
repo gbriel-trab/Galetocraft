@@ -19,6 +19,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import br.galetocraft.captura.Descobertas;
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
+import br.galetocraft.captura.QuadrosDasAlas;
 import br.galetocraft.casa.Moradores;
 import br.galetocraft.client.tela.*;
 import br.galetocraft.comercio.Comercio;
@@ -102,8 +103,10 @@ public final class TelasCena implements CenaNoJogo {
 			orelhas();
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
 		palco.comando("setblock -3 -60 2 air");
+		palco.comando("clear @p");
 		palco.fazerNoServidor(p -> {
 			p.removeAttached(Descobertas.TIPO);
+			p.removeAttached(QuadrosDasAlas.TIPO);
 			p.removeAttached(Plumas.TIPO);
 			p.setAttached(Moradores.TIPO, Map.of());
 			Redutos.testeGuardar(p, LugaresDoMato.NENHUM);
@@ -120,7 +123,7 @@ public final class TelasCena implements CenaNoJogo {
 	// ---------------------------------------------------------------- o jogador que tem de tudo
 
 	private void encher() {
-		palco.comando("setblock -3 -60 2 galetocraft:poleiro");
+		palco.conferir(palco.noServidor(p -> PoleiroCena.por(p, POLEIRO)), "o poleiro é dele");
 		palco.fazerNoServidor(p -> {
 			EquipeTreinador eq = new EquipeTreinador(List.of(), List.of(), true, true);
 			for (int volta = 0; volta < 2; volta++)
