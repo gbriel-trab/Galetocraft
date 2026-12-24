@@ -223,6 +223,11 @@ public final class NoiteCena implements CenaNoJogo {
 	}
 
 	static void lutar(Palco palco, int luta, boolean vencer) {
+		lutar(palco, luta, vencer, 3);
+	}
+
+	/** @param meus quantos galetos o jogador escolheu para esta luta */
+	static void lutar(Palco palco, int luta, boolean vencer, int meus) {
 		palco.conferir(palco.esperarAte(200, () -> "TelaRinha".equals(palco.tela())), "a luta " + (luta + 1) + " começa");
 		palco.fazerNoCliente(mc -> {
 			if (mc.screen instanceof TelaRinha t)
@@ -233,7 +238,7 @@ public final class NoiteCena implements CenaNoJogo {
 		palco.foto("luta_" + (luta + 1) + "_a");
 		LutaDeTeste.acelerar(palco, true);
 		if (luta == 0) {
-			palco.conferirIgual(List.of(50, 50, 50, 50), palco.noCliente(mc -> {
+			palco.conferirIgual(java.util.Collections.nCopies(1 + meus, 50), palco.noCliente(mc -> {
 				final var e = ((TelaRinha) mc.screen).estado();
 				final List<Integer> n = new java.util.ArrayList<>(List.of(e.getAsJsonObject("adv").get("nivel").getAsInt()));
 				e.getAsJsonArray("equipe").forEach(x -> n.add(x.getAsJsonObject().get("nivel").getAsInt()));
