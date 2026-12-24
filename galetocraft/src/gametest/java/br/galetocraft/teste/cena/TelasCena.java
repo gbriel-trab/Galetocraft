@@ -324,7 +324,7 @@ public final class TelasCena implements CenaNoJogo {
 		final int[] janela = Ponteiro.tela(palco);
 		final Set<String> todas = Set.copyOf(palco.noCliente(mc -> aberta(mc).testeToques().keySet()));
 		palco.conferir(!todas.isEmpty(), onde + ": há o que tocar");
-		final Set<String> foi = new LinkedHashSet<>(), fora = new LinkedHashSet<>(), perdidas = new LinkedHashSet<>();
+		final Set<String> foi = new LinkedHashSet<>(), fora = new LinkedHashSet<>(), perdidas = new LinkedHashSet<>(), tapadas = new LinkedHashSet<>();
 		String maior = "";
 		int area = 0;
 		for (int i = 0; i < 150; i++) {
@@ -341,6 +341,8 @@ public final class TelasCena implements CenaNoJogo {
 			final int[] dela = palco.noCliente(mc -> aberta(mc).testeToques().get(aqui));
 			if (dica != null && dela != null && (longe(dica[0], dica[2], dela[0], dela[2]) || longe(dica[1], dica[3], dela[1], dela[3])))
 				perdidas.add(aqui + Arrays.toString(dela) + Arrays.toString(dica));
+			if (dica != null && dela != null && dela[2] > 2 * dela[3] && cruza(dica, dela))
+				tapadas.add(aqui + Arrays.toString(dela) + Arrays.toString(dica));
 			if (dica != null && dica[2] * dica[3] > area) {
 				area = dica[2] * dica[3];
 				maior = aqui;
@@ -350,6 +352,7 @@ public final class TelasCena implements CenaNoJogo {
 		}
 		palco.conferir(fora.isEmpty(), onde + ": nada sai da janela de " + janela[0] + "x" + janela[1] + " " + fora);
 		palco.conferirIgual(Set.of(), perdidas, onde + ": a dica fica junto do que o teclado escolheu");
+		palco.conferirIgual(Set.of(), tapadas, onde + ": a dica de uma linha ou de um botão não tapa o que está escrito nele");
 		palco.conferirIgual(Set.of(), menos(todas, foi), onde + ": o Tab passa por tudo");
 		final Set<String> dasSetas = palco.noCliente(mc -> pelasSetas(aberta(mc)));
 		palco.conferirIgual(Set.of(), menos(todas, dasSetas), onde + ": as setas chegam a tudo");
@@ -371,6 +374,10 @@ public final class TelasCena implements CenaNoJogo {
 
 	private static boolean sai(int[] r, int[] janela) {
 		return r[0] < 0 || r[1] < 0 || r[0] + r[2] > janela[0] || r[1] + r[3] > janela[1];
+	}
+
+	private static boolean cruza(int[] a, int[] b) {
+		return a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
 	}
 
 	/** Dois trechos da mesma régua, com um vão grande entre eles? (A dica dos Bandos prontos fica 39 pontos abaixo do primeiro, para não tapar os três.) */
