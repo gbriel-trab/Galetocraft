@@ -539,9 +539,10 @@ public final class VilaNoMundoCena implements CenaNoJogo {
 		for (AcessoVilas.Rua r : ruas)
 			palco.log(nome + ": " + r.nome() + " de " + r.lugar(4, 0).toShortString() + ": " + Arrays.toString(r.passos()));
 		palco.conferirIgual(List.of(), ruins, nome + ": as ruas se andam de ponta a ponta");
-		final double custo = palco.noServidor(p -> AcessoVilas.custoDasRuas((ServerLevel) p.level(), comeco((ServerLevel) p.level(), praca)));
-		palco.log(String.format(Locale.ROOT, "%s: a altura das %d ruas leva %.1f ms", nome, ruas.size(), custo));
-		palco.conferir(custo < 200, nome + ": a conta das ruas não pesa no mundo que nasce");
+		final double custo = palco.noServidor(p -> AcessoVilas.custoDasRuas((ServerLevel) p.level(), comeco((ServerLevel) p.level(), praca), true));
+		final double depois = palco.noServidor(p -> AcessoVilas.custoDasRuas((ServerLevel) p.level(), comeco((ServerLevel) p.level(), praca), false));
+		palco.log(String.format(Locale.ROOT, "%s: a altura das %d ruas leva %.1f ms da primeira vez e %.2f ms em cada uma das outras", nome, ruas.size(), custo, depois));
+		palco.conferir(custo < 200 * ruas.size() && depois < 5, nome + ": a conta das ruas não pesa no mundo que nasce");
 		final AcessoVilas.Rua ingreme = ruas.stream().max(Comparator.comparingInt(AcessoVilas.Rua::degraus)).orElseThrow();
 		if (ingreme.degraus() > 1) {
 			final int fim = ingreme.passos().length - 1;

@@ -909,7 +909,7 @@ def mercado_do_peixe(c):
     p.por(8, F, 15, FUNDO)
     # fora
     for x in (0, 16):
-        p.por(x, C + 1, 0, "flowering_azalea")
+        p.por(x, C, 0, "rooted_dirt").por(x, C + 1, 0, "flowering_azalea")
     p.por(1, C + 1, 1, "barrel[facing=up]").por(2, C + 1, 1, COVO).por(2, C + 2, 1, COVO).por(14, C + 1, 1, "barrel[facing=up]").por(15, C + 1, 1, "barrel[facing=up]").por(15, C + 2, 1, "potted_fern")
     fundos(p, e, 0, 16, 15, 17)
     varal_de_peixe(p, e, 1, C + 1, 16, 5, "north")
@@ -980,7 +980,7 @@ def casinhas_listradas(c):
     tapete(p, 8, 5, 10, 7, S + 1, k1.pano, "white")
     # frente e quintais
     for x in (0, 6, 12, 18):
-        p.por(x, C + 1, 1, "flowering_azalea" if x % 12 else "azalea")
+        p.por(x, C, 1, "rooted_dirt").por(x, C + 1, 1, "flowering_azalea" if x % 12 else "azalea")
     fundos(p, e, 0, 18, 11, 16)
     p.encher((6, C + 1, 12), (6, C + 1, 15), e.cerca).encher((12, C + 1, 12), (12, C + 1, 15), e.cerca)
     varal(p, e, 1, C + 1, 15, 5, (cores[0].pano, "white", cores[0].pano))

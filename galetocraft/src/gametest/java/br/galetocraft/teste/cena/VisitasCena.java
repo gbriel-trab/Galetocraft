@@ -233,7 +233,7 @@ public final class VisitasCena implements CenaNoJogo {
 		olharPara(palco, cantores.get(cantores.size() - 1).galo(), 6);
 		palco.esperar(20);
 		palco.foto("noite");
-		Relogio.comandos(palco, "tp @p 0.5 -60 0.5 0 0", "kill @e[name=Zé]");
+		Relogio.comandos(palco, "tp @p 0.5 -60 0.5 0 0", "kill @e[name=\"Zé\"]");
 	}
 
 	private static void amanhecerComVagasCheias(Palco palco) {

@@ -169,6 +169,9 @@ public final class CantoCena implements CenaNoJogo {
 	}
 
 	private static void longe(Palco palco) {
+		// o jogador voltou de longe há pouco: num pedaço que ainda dorme, quem nasce não é visto por ninguém
+		palco.conferir(palco.esperarComFolga(() -> palco.noServidor(p -> ((net.minecraft.server.level.ServerLevel) p.level()).isPositionEntityTicking(new net.minecraft.core.BlockPos(70, -60, 0)))),
+				"o lugar a 70 blocos acorda");
 		palco.comando("summon galetocraft:frankoco 70 -60 0 {NoAI:1b}");
 		palco.esperar(5);
 		final List<SoundInstance> antes = palco.noCliente(mc -> Cantoria.ultima());

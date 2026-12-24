@@ -617,7 +617,7 @@ def canavial(c):
                 p.por(x, C, z, "grass_block").encher((x, C + 1, z), (x, C + 2 + int(acaso(x, 0, z, 6) * 2.6), z), "sugar_cane")
     p.encher((1, C, 1), (13, C, 2), "dirt_path").por(7, C, 0, "dirt_path")
     # espantalho
-    p.por(7, C + 1, 8, e.cerca).por(7, C + 2, 8, "hay_block[axis=y]").por(6, C + 2, 8, e.cerca).por(8, C + 2, 8, e.cerca).por(7, C + 3, 8, "carved_pumpkin[facing=north]")
+    p.por(7, C + 1, 8, e.cerca).por(7, C + 2, 8, "hay_block[axis=y]").por(6, C + 2, 8, e.cerca).por(8, C + 2, 8, e.cerca).por(8, C + 3, 8, "air").por(7, C + 3, 8, "carved_pumpkin[facing=north]")
     # carro de boi parado, cheio de cana
     p.encher((10, C + 1, 1), (12, C + 1, 1), "spruce_slab[type=top]").encher((10, C + 2, 1), (11, C + 2, 1), "hay_block[axis=x]").por(9, C + 1, 1, e.cerca)
     for x in (10, 12):
@@ -716,7 +716,7 @@ def casas_geminadas(c):
     tapete(p, 8, 5, 10, 7, F + 6, cores[1].pano, "white")
     # vasos na calçada e quintais
     for x in (0, 6, 12, 18):
-        p.por(x, C + 1, 1, "flowering_azalea" if x % 12 else "azalea")
+        p.por(x, C, 1, "rooted_dirt").por(x, C + 1, 1, "flowering_azalea" if x % 12 else "azalea")
     fundos(p, e, 0, 18, 11, 16)
     p.encher((6, C + 1, 12), (6, C + 1, 15), e.cerca).encher((12, C + 1, 12), (12, C + 1, 15), e.cerca)
     varal(p, e, 1, C + 1, 15, 5, (cores[0].pano, "white", cores[0].pano))
@@ -800,7 +800,7 @@ def armazem(c):
     viga(p, e, 2, 14, S + 4, 7, 5, 11)
     # calçada
     p.encher((0, C, 0), (16, C, 0), mistura("polished_andesite*4|stone_bricks"))
-    p.por(0, C + 1, 0, "azalea").por(16, C + 1, 0, "flowering_azalea")
+    p.por(0, C, 0, "rooted_dirt").por(0, C + 1, 0, "azalea").por(16, C, 0, "rooted_dirt").por(16, C + 1, 0, "flowering_azalea")
     p.por(3, F + 1, 3, "barrel[facing=up]").por(2, F + 1, 3, "barrel[facing=up]").por(2, F + 2, 3, "potted_oxeye_daisy").por(13, F + 1, 4, "hay_block[axis=x]").por(14, F + 1, 4, "barrel[facing=up]")
     porta(p, 11, F + 1, 13, "south", c.porta)
     p.por(11, F, 14, FUNDO)

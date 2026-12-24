@@ -234,8 +234,9 @@ class Peca(Pincel):
                         target=alvo, pool=conjunto, final_state=fica, joint=junta, placement_priority=ordem, selection_priority=escolha))
 
     def fechar(self):
-        """Liga cercas, grades, muros e cantos de escada, como o jogo faria se alguém pusesse bloco por bloco."""
+        """Liga cercas, grades, muros e cantos de escada, como o jogo faria se alguém pusesse bloco por bloco, e firma o que pende."""
         if not self.pronta:
+            _firmar(self.b)
             _ligar(self.b)
         return self
 
@@ -358,6 +359,20 @@ def _portao_liga(b, lado):
 
 def _escada(b):
     return b is not None and b[0].endswith("_stairs")
+
+
+def _firmar(b):
+    """O lampião pendurado numa laje de cima ficaria meio bloco solto no ar: ali a laje engrossa. A vitória-régia em água funda ganha o talo até o fundo."""
+    for (x, y, z), (nome, props, _) in list(b.items()):
+        if nome.endswith("lantern") and props.get("hanging") == "true":
+            cima = b.get((x, y + 1, z))
+            if cima and cima[0].endswith("_slab") and cima[1].get("type") == "top":
+                b[x, y + 1, z] = (cima[0], {**cima[1], "type": "double"}, cima[2])
+        elif nome == "minecraft:big_dripleaf":
+            h = y - 1
+            while b.get((x, h, z), ("",))[0] == "minecraft:water":
+                b[x, h, z] = ("minecraft:big_dripleaf_stem", {"facing": props["facing"], "waterlogged": "true"}, None)
+                h -= 1
 
 
 def _ligar(b):

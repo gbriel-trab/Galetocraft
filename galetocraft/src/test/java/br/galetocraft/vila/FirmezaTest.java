@@ -21,9 +21,11 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtUtils;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CakeBlock;
 import net.minecraft.world.level.block.FallingBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import org.junit.jupiter.api.BeforeAll;
@@ -32,12 +34,12 @@ import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * A vila nasce sem ninguém perguntar se cada bloco para em pé: o lampião sem gancho e o cacto encostado na cerca aparecem, e caem quando alguém
- * mexe do lado (o cacto, até quando ele mesmo cresce). Aqui a pergunta é feita antes. No sertão o chão do quintal é o de cada lugar
- * ({@link ChaoDoLugar}), e tudo tem de parar em todos eles. Só o sertão entra: as vilas mais velhas ainda têm um ou outro bloco solto.
+ * mexe do lado (o cacto, até quando ele mesmo cresce). Aqui a pergunta é feita antes, em toda peça de todos os estilos. No sertão o chão
+ * do quintal é o de cada lugar ({@link ChaoDoLugar}), e tudo tem de parar em todos eles.
  */
 @ExtendWith(MinecraftLigado.class)
 class FirmezaTest {
-	private static final Path PLANTAS = Path.of("build/resources/main/data/galetocraft/structure/vila/sertao");
+	private static final Path PLANTAS = Path.of("build/resources/main/data/galetocraft/structure/vila");
 
 	@BeforeAll
 	static void ler() {
@@ -60,6 +62,14 @@ class FirmezaTest {
 		});
 	}
 
+	/**
+	 * O que só cai junto com o que o segura não está solto: o bolo com a mesa de andaime, a fruta com a folha, a torneira com a parede (que pode estar na
+	 * peça vizinha). E a terra batida embaixo de um móvel vira terra, sem ninguém ver.
+	 */
+	private static boolean seguro(BlockState e, BlockState embaixo) {
+		return e.getBlock() instanceof CakeBlock && embaixo.is(Blocks.SCAFFOLDING) || e.is(BlockTags.BUTTONS) || e.is(Blocks.TRIPWIRE_HOOK) || e.is(Blocks.DIRT_PATH);
+	}
+
 	@Test
 	void nadaCaiQuandoAlguemMexeDoLado() throws IOException {
 		final Map<String, Integer> soltos = new TreeMap<>();
@@ -73,7 +83,7 @@ class FirmezaTest {
 					final var q = ((CompoundTag) t).getListOrEmpty("pos");
 					b.put(new BlockPos(q.getIntOr(0, 0), q.getIntOr(1, 0), q.getIntOr(2, 0)), paleta.get(((CompoundTag) t).getIntOr("state", 0)));
 				}
-				for (Block chao : List.of(Blocks.SAND, Blocks.RED_SAND, Blocks.TERRACOTTA, Blocks.GRASS_BLOCK)) {
+				for (Block chao : f.startsWith(PLANTAS.resolve("sertao")) ? List.of(Blocks.SAND, Blocks.RED_SAND, Blocks.TERRACOTTA, Blocks.GRASS_BLOCK) : List.of(Blocks.COARSE_DIRT)) {
 					final LevelReader m = mundo(b, chao);
 					for (BlockPos q : b.keySet()) {
 						// embaixo da peça é o mundo: a camada de baixo de todas não tem o que perguntar
@@ -81,6 +91,8 @@ class FirmezaTest {
 							continue;
 						quantos++;
 						final BlockState e = m.getBlockState(q);
+						if (seguro(e, m.getBlockState(q.below())))
+							continue;
 						if (!e.canSurvive(m, q) || e.getBlock() instanceof FallingBlock && FallingBlock.isFree(m.getBlockState(q.below())))
 							soltos.merge(PLANTAS.relativize(f) + ", com quintal de " + chao + ": " + e.getBlock() + " sobre " + m.getBlockState(q.below()).getBlock() + ", debaixo de " + m.getBlockState(q.above()).getBlock(), 1, Integer::sum);
 					}
