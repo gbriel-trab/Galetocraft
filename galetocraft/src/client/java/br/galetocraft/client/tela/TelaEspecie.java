@@ -200,7 +200,7 @@ public class TelaEspecie extends TelaBase {
 		final int topo = ey + 13, base = yTitAtr - 5;
 		LivroAntigo.prancha(g, x, topo, w, base - topo, TINTA_SUAVE);
 		final int x1 = x + 3, y1 = topo + 3, x2 = x + w - 3, y2 = base - 3;
-		giro.desenhar(g, font, toque, esp.id(), x1, y1, x2, y2, 0.94f, mx, my, dica, TINTA_SUAVE);
+		giro.desenhar(g, font, toque, esp.id(), x1, y1, x2, y2, y2, 0.94f, mx, my, dica, TINTA_SUAVE);
 		final double pm = esp.probabilidadeMacho();
 		if (!capturada)
 			g.drawString(font, "♂ ? ♀ ?", x + 6, topo + 5, LivroAntigo.SEPIA, false);

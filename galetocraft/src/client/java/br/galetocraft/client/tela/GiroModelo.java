@@ -17,16 +17,16 @@ final class GiroModelo {
 	/** Onde o mouse estava no último passo; null = ninguém está arrastando. */
 	private double[] antes;
 
-	/** Desenha o modelo na caixa, o botão ⟲ no canto e a dica ao passar o mouse. */
-	void desenhar(GuiGraphics g, Font font, Areas toque, String especie, int x1, int y1, int x2, int y2, float ocupacao, int mx, int my,
+	/** Desenha o modelo na caixa, o botão ⟲ no canto (com o pé em {@code pe}, que pode ficar abaixo da caixa) e a dica ao passar o mouse. */
+	void desenhar(GuiGraphics g, Font font, Areas toque, String especie, int x1, int y1, int x2, int y2, int pe, float ocupacao, int mx, int my,
 			List<FormattedCharSequence> dica, int corTinta) {
 		if (!toque.puxando("girar"))
 			antes = null;
 		TelaBase.modeloGirado(g, especie, x1, y1, x2, y2, giro, inclinacao, ocupacao);
 		toque.puxavel("girar", x1, y1, x2 - x1, y2 - y1, this::puxar);
-		final boolean sobreBotao = toque.por("de_frente", x2 - 12, y2 - 13, 12, 13, mx, my, () -> definir(0, 0));
+		final boolean sobreBotao = toque.por("de_frente", x2 - 12, pe - 13, 12, 13, mx, my, () -> definir(0, 0));
 		final boolean girado = Math.abs(giro % 360) > 0.5 || Math.abs(inclinacao) > 0.5;
-		g.drawString(font, "⟲", x2 - 10, y2 - 11, sobreBotao ? 0xFF8A1414 : girado ? corTinta : (corTinta & 0x00FFFFFF) | 0x80000000, false);
+		g.drawString(font, "⟲", x2 - 10, pe - 11, sobreBotao ? 0xFF8A1414 : girado ? corTinta : (corTinta & 0x00FFFFFF) | 0x80000000, false);
 		if (sobreBotao)
 			dica.add(Textos.t("tela.de_frente").getVisualOrderText());
 		else if (antes == null && Galinheiro.sobre(mx, my, x1, y1, x2 - x1, y2 - y1))

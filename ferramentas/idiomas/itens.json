@@ -85,7 +85,7 @@
   "agrado.rodape.atributo": ["Cada atributo guarda até 100 de Têmpera.", "Each stat holds up to 100 Grit."],
   "agrado.sem_bando": ["O seu Bando ainda está vazio.", "Your Flock is still empty."],
   "agrado.leva": ["Leva: %s", "Holds: %s"],
-  "agrado.tirar": ["Tirar", "Take off"],
+  "agrado.tirar": ["Tirar", "Take"],
   "agrado.volta": ["%s volta para a mochila.", "Back to your backpack: %s."],
   "agrado.ja_leva": ["Já está com ele.", "It already has this one."],
   "agrado.nada": ["Não leva nada. Com uma marmita ou um adereço na mão, clique no ar e escolha alguém do Bando.", "Holds nothing. With a lunchbox or a trinket in hand, click in the air and choose someone from your Flock."],

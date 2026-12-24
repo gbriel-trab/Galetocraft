@@ -47,6 +47,8 @@ public class TelaGaleto extends TelaBase {
 	private final EquipeTreinador.Guardado galeto;
 	/** Arrastar o modelo 3D gira o galeto. */
 	private final GiroModelo giro = new GiroModelo();
+	/** Onde começa a placa de levar no braço, no pé da prancha. */
+	private int placaLevar;
 
 	public TelaGaleto(Screen pai, EquipeTreinador.Guardado galeto) {
 		super(Component.literal("Galeto"));
@@ -228,17 +230,19 @@ public class TelaGaleto extends TelaBase {
 		final int x1 = x + 3, y1 = topo + 3, x2 = x + w - 3, y2 = base - 3;
 		// no pé da prancha, a placa de levar no braço ou montar (só para quem é do Bando)
 		final int levarL = BotaoLevar.largura(font, atual());
-		giro.desenhar(g, font, toque, esp.id(), x1, y1, x2, levarL == 0 ? y2 : y2 - BotaoLevar.LADO - 1, 0.94f, mx, my, dica, TINTA_SUAVE);
+		placaLevar = levarL == 0 ? Integer.MAX_VALUE : y2 - BotaoLevar.LADO;
+		giro.desenhar(g, font, toque, esp.id(), x1, y1, x2, levarL == 0 ? y2 : placaLevar - 1, y2, 0.94f, mx, my, dica, TINTA_SUAVE);
 		if (levarL > 0)
-			BotaoLevar.desenhar(g, font, toque, "levar", atual(), x + (w - levarL) / 2, y2 - BotaoLevar.LADO, levarL, mx, my, dica);
+			BotaoLevar.desenhar(g, font, toque, "levar", atual(), x + (w - levarL) / 2, placaLevar, levarL, mx, my, dica);
 		final boolean macho = ind.sexo() == Individuo.Sexo.MACHO;
 		g.drawString(font, macho ? "♂ " + Textos.s("sexo.macho") : "♀ " + Textos.s("sexo.femea"), x + 6, topo + 5, macho ? LivroAntigo.TINTA_AZUL : LivroAntigo.TINTA_ROSA, false);
 		agrado(g, x + w - 6, topo + 5, mx, my, dica);
 	}
 
 	/**
-	 * "Leva:" e a medalha da marmita ou do adereço, no canto de cima da prancha; embaixo, a plaquinha "Tirar". Quem não leva
-	 * nada mostra o aro vazio, e a dica conta como dar (ou, com um agrado na mão, é só clicar nele).
+	 * "Leva:" e a medalha da marmita ou do adereço, no canto de cima da prancha; embaixo, a plaquinha "Tirar" (na prancha
+	 * baixinha, que não tem embaixo, ela fica no lugar do "Leva:"). Quem não leva nada mostra o aro vazio, e a dica conta como
+	 * dar (ou, com um agrado na mão, é só clicar nele).
 	 */
 	private void agrado(GuiGraphics g, int direita, int y, int mx, int my, List<FormattedCharSequence> dica) {
 		final ItemDeRinha i = atual().leva();
@@ -248,11 +252,13 @@ public class TelaGaleto extends TelaBase {
 		if (mao != null)
 			toque.por("dar", x, y, l, l, mx, my, () -> ClientPlayNetworking.send(new Itens.Dar(galeto.id(), mao == InteractionHand.OFF_HAND, 0)));
 		final String leva = Textos.s("agrado.leva", "").trim();
-		g.drawString(font, leva, x - 3 - font.width(leva), y + 6, TINTA_SUAVE, false);
+		final boolean baixinha = i != null && y + l + 14 > placaLevar;
+		if (!baixinha)
+			g.drawString(font, leva, x - 3 - font.width(leva), y + 6, TINTA_SUAVE, false);
 		Medalha.desenhar(g, i, x + l / 2f, y + l / 2f, 1, true);
 		if (i != null) {
 			final String tirar = Textos.s("agrado.tirar");
-			final int tw = font.width(tirar) + 8, tx = direita - tw, ty = y + l + 2;
+			final int tw = font.width(tirar) + 8, tx = baixinha ? x - 3 - tw : direita - tw, ty = baixinha ? y + 4 : y + l + 2;
 			final boolean sobre = toque.por("tirar", tx, ty, tw, 12, mx, my, () -> ClientPlayNetworking.send(new Itens.Tirar(galeto.id())));
 			Terreiro.botao(g, font, tx, ty, tw, 12, tirar, sobre, true);
 			if (sobre) {
@@ -261,7 +267,8 @@ public class TelaGaleto extends TelaBase {
 			}
 		} else if (mao != null)
 			g.drawCenteredString(font, "+", x + l / 2, y + 6, COR_BORDA);
-		if (!Galinheiro.sobre(mx, my, x - 3 - font.width(leva), y, direita - x + 3 + font.width(leva), l))
+		final int ate = baixinha ? x : x - 3 - font.width(leva);
+		if (!Galinheiro.sobre(mx, my, ate, y, direita - ate, l))
 			return;
 		dica.clear();
 		if (i == null)
