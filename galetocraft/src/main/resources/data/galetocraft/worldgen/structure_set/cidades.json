@@ -25,6 +25,10 @@
 		{
 			"structure": "galetocraft:cidade_sertao",
 			"weight": 1
+		},
+		{
+			"structure": "galetocraft:cidade_serra",
+			"weight": 1
 		}
 	]
 }

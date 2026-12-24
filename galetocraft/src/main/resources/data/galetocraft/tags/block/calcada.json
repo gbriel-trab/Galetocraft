@@ -20,6 +20,7 @@
 		"minecraft:oak_planks",
 		"minecraft:orange_terracotta",
 		"minecraft:packed_mud",
+		"minecraft:pink_concrete",
 		"minecraft:polished_andesite",
 		"minecraft:polished_blackstone",
 		"minecraft:polished_blackstone_bricks",
@@ -30,12 +31,15 @@
 		"minecraft:smooth_quartz",
 		"minecraft:smooth_sandstone",
 		"minecraft:spruce_planks",
+		"minecraft:stone",
 		"minecraft:stone_bricks",
 		"minecraft:stripped_jungle_log",
 		"minecraft:stripped_mangrove_log",
 		"minecraft:stripped_oak_log",
 		"minecraft:terracotta",
+		"minecraft:tuff_bricks",
 		"minecraft:waxed_copper_bulb",
-		"minecraft:white_terracotta"
+		"minecraft:white_terracotta",
+		"minecraft:yellow_concrete"
 	]
 }

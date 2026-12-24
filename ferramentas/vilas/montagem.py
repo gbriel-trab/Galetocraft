@@ -228,7 +228,9 @@ CHAO_DE_RUA = ("#minecraft:dirt", "minecraft:dirt_path", "#minecraft:sand", "min
                "minecraft:jungle_planks", "minecraft:jungle_log", "minecraft:stripped_jungle_log", "minecraft:mangrove_log", "minecraft:stripped_mangrove_log", "minecraft:stripped_oak_log",
                "minecraft:brown_terracotta", "minecraft:red_terracotta", "minecraft:white_terracotta", "minecraft:packed_mud", "minecraft:mud_bricks",
                # o ziguezague das ruas do sertão, o sol da praça, a terra vermelha em volta e a ponte
-               "#minecraft:terracotta", "minecraft:acacia_planks")
+               "#minecraft:terracotta", "minecraft:acacia_planks",
+               # a faixa lisa, a pedra-sabão e a flor de pedra da serra
+               "minecraft:polished_andesite", "minecraft:tuff_bricks", "minecraft:polished_tuff", "minecraft:pink_concrete", "minecraft:yellow_concrete")
 _CHAO = {b.split(":")[1] for b in CHAO_DE_RUA if b[0] != "#"} | set("dirt grass_block podzol coarse_dirt mycelium rooted_dirt moss_block pale_moss_block mud muddy_mangrove_roots sand red_sand suspicious_sand"
                                                                      " stone granite diorite andesite tuff deepslate stone_bricks mossy_stone_bricks cracked_stone_bricks chiseled_stone_bricks"
                                                                      " terracotta orange_terracotta yellow_terracotta light_gray_terracotta".split())
