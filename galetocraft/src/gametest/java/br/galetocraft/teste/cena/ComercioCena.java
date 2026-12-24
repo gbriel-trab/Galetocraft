@@ -9,6 +9,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.function.Predicate;
 
 import com.google.gson.JsonObject;
@@ -40,7 +41,9 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.item.Item;
@@ -667,6 +670,14 @@ public final class ComercioCena implements CenaNoJogo {
 		palco.conferir(palco.noServidor(p -> !ela.fala().getString().isEmpty()) && palco.tela().equals("nenhuma"), "morador fala no balão, sem tela: "
 				+ palco.noServidor(p -> ela.fala().getString()));
 		foto("morador");
+		// a primeira do dia é da vida dela; a segunda já é a prosa de todo mundo
+		final Function<ServerPlayer, String> chave = p -> ela.fala().getContents() instanceof TranslatableContents t ? t.getKey() : "";
+		final int corpo = palco.noServidor(p -> ela.corpo());
+		palco.fazerNoServidor(Comercio::testeEsquecer);
+		palco.fazerNoServidor(p -> Comercio.conversar(p, ela));
+		palco.conferir(palco.noServidor(chave::apply).startsWith("galetocraft.comercio.fala.gente.morador." + corpo + "."), "a primeira conversa do dia é da vida dela: " + palco.noServidor(chave::apply));
+		palco.fazerNoServidor(p -> Comercio.conversar(p, ela));
+		palco.conferir(!palco.noServidor(chave::apply).contains(".gente."), "a segunda já é outra prosa: " + palco.noServidor(chave::apply));
 	}
 
 	/** Toda fala cabe em três linhas do balão, nas duas línguas. */

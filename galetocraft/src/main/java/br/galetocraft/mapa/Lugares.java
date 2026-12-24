@@ -66,12 +66,13 @@ public final class Lugares {
 		fonte(Lugares::queda);
 	}
 
-	/** Onde ele caiu da última vez, até ele voltar lá. */
+	/** Onde ele caiu da última vez, até ele voltar lá. Ao fundo do vazio ninguém volta: ali basta passar por cima. */
 	private static void queda(ServerPlayer p, Consumer<Lugar> saida) {
 		final GlobalPos onde = p.getLastDeathLocation().orElse(null);
 		if (onde == null || onde.equals(p.getAttached(QUEDA_VISTA)))
 			return;
-		if (p.isAlive() && p.level().dimension() == onde.dimension() && onde.pos().closerThan(p.blockPosition(), DadosMapa.get().chegou()))
+		final BlockPos la = onde.pos().getY() < p.level().getMinY() ? onde.pos().atY(p.getBlockY()) : onde.pos();
+		if (p.isAlive() && p.level().dimension() == onde.dimension() && la.closerThan(p.blockPosition(), DadosMapa.get().chegou()))
 			p.setAttached(QUEDA_VISTA, onde);
 		else
 			saida.accept(new Lugar("queda", onde.dimension(), onde.pos(), Textos.t("mapa.lugar.queda")));

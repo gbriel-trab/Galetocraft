@@ -33,12 +33,14 @@ import br.galetocraft.mapa.Lugares.Lugar;
 import br.galetocraft.mapa.Notas;
 import br.galetocraft.mapa.Notas.Nota;
 import br.galetocraft.mestre.Mestres;
+import br.galetocraft.rinha.EventosRinha;
 import br.galetocraft.teste.Rede;
 import br.galetocraft.texto.Textos;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 
@@ -131,6 +133,12 @@ public final class MapaCena implements CenaNoJogo {
 		palco.fazerNoServidor(p -> oQue.accept(RinhaNoPalco.achar(p, id)));
 	}
 
+	/** Ele venceu o jogador, e agora é o rival dele. */
+	private void rival(UUID id) {
+		noGaleto(id, g -> EventosRinha.TERMINOU.invoker().terminou(new EventosRinha.Resultado((ServerPlayer) g.level().players().getFirst(), null, EventosRinha.Fim.DERROTA,
+				List.of(), List.of(g.dadosEspecie()), g.individuo().nivel(), g, 5)));
+	}
+
 	/** O desenho deste galeto no mapinha agora, ou null. */
 	private @Nullable Alvo noMapinha(UUID id) {
 		return palco.noCliente(mc -> Mapinha.alvos().stream().filter(a -> a.grupo() != null && a.grupo().quem().quem.getUUID().equals(id)).findFirst().orElse(null));
@@ -192,7 +200,7 @@ public final class MapaCena implements CenaNoJogo {
 		final UUID leste = parado(palco, "taturico:12", 24.5, 0.5), norte = parado(palco, "vagalo:9", 0.5, -27.5),
 				novo = parado(palco, "pirococo:30", -26.5, 8.5), lenda = parado(palco, "quetzalcoco:80", 20.5, -22.5),
 				rival = parado(palco, "axococo:20", -20.5, -20.5), alto = parado(palco, "cocorrego:15", 22.5, 24.5);
-		noGaleto(rival, g -> g.definirPapel(Papel.RIVAL));
+		rival(rival);
 		noGaleto(alto, g -> {
 			g.setNoGravity(true);
 			g.setPos(g.getX(), -48, g.getZ());
@@ -275,8 +283,8 @@ public final class MapaCena implements CenaNoJogo {
 		palco.fazerNoCliente(mc -> Opcoes.mapinhaGira(false));
 		ir(0.5, 0.5);
 		palco.semNinguem();
-		palco.esperar(12);
-		palco.conferir(palco.noCliente(mc -> Mapinha.alvos().isEmpty()), "foram embora: o mapinha ficou limpo");
+		// o lugar em que o rival esperava só sai com a lista de lugares, que vem a cada dois segundos
+		palco.conferir(palco.esperarAte(80, () -> palco.noCliente(mc -> Mapinha.alvos().isEmpty())), "foram embora: o mapinha ficou limpo");
 		palco.conferirIgual(3, juntos.size(), "os três do grupo nasceram");
 	}
 
@@ -536,7 +544,7 @@ public final class MapaCena implements CenaNoJogo {
 		parado(palco, "quetzalcoco:80", 60.5, -40.5);
 		parado(palco, "faiscoco:5", -60.5, 30.5);
 		parado(palco, "faiscoco:5", -61.5, 31.5);
-		noGaleto(parado(palco, "axococo:20", -20.5, 40.5), g -> g.definirPapel(Papel.RIVAL));
+		rival(parado(palco, "axococo:20", -20.5, 40.5));
 		palco.fazerNoServidor(p -> {
 			porDeFora("vila", 80, 30, "Vila das Penas");
 			porDeFora("mestre", -80, -40, Textos.t("mapa.lugar.mestre", Mestres.nome("braseiro")));

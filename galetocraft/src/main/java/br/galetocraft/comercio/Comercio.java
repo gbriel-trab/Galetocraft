@@ -145,7 +145,7 @@ public final class Comercio {
 	/** Alguém clicou numa pessoa da vila ou da estrada. */
 	public static void conversar(ServerPlayer p, PovoEntity pessoa) {
 		if (DadosComercio.get().banca(pessoa.oficio()) == null)
-			pessoa.dizer(Falas.naRua(p, caderno(p), pessoa.oficio(), pessoa.estilo()));
+			pessoa.dizer(Falas.naRua(p, caderno(p), pessoa.oficio(), pessoa.corpo(), pessoa.estilo()));
 		else
 			atender(p, pessoa.oficio(), pessoa.corpo(), nome(pessoa), pessoa.blockPosition(), pessoa.estilo(), pessoa.vila(), pessoa);
 	}
@@ -269,6 +269,11 @@ public final class Comercio {
 	private static void mudou(ServerPlayer p, Visita v) {
 		final boolean fechou = v.vista != null && v.vista.aberta() && !aberta(p, v);
 		mostrar(p, v, Momento.de(Fato.MUDOU), fechou ? Falas.fechada(v.quem.oficio(), banca(v).abre()) : Textos.t("comercio.mudou"));
+	}
+
+	/** Esta pessoa está atendendo alguém agora? Quem está de passagem espera a conversa acabar antes de ir embora. */
+	public static boolean ocupada(PovoEntity pessoa) {
+		return VISITAS.values().stream().anyMatch(v -> v.pessoa == pessoa);
 	}
 
 	private static boolean podeFalar(ServerPlayer p, Visita v) {

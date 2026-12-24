@@ -6,6 +6,7 @@ import java.util.Map;
 
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.itens.ItemDoTerreiro;
+import br.galetocraft.rival.Rivais;
 import br.galetocraft.texto.Textos;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
@@ -65,7 +66,8 @@ public final class ApitoItem extends ItemDoTerreiro {
 
 	private static boolean chamar(ServerPlayer jogador) {
 		final GaloEntity g = jogador.level().getEntitiesOfClass(GaloEntity.class, jogador.getBoundingBox().inflate(BLOCOS),
-				x -> x.desafiavel() && x.capturavel() && x.distanceToSqr(jogador) <= BLOCOS * BLOCOS).stream().min(Comparator.comparingDouble(jogador::distanceToSqr)).orElse(null);
+				x -> x.desafiavel() && x.capturavel() && (!x.papel().rival() || Rivais.ehRival(x, jogador)) && x.distanceToSqr(jogador) <= BLOCOS * BLOCOS)
+				.stream().min(Comparator.comparingDouble(jogador::distanceToSqr)).orElse(null);
 		if (g == null) {
 			jogador.displayClientMessage(Textos.t("apito.ninguem").withStyle(ChatFormatting.GRAY), true);
 			return false;

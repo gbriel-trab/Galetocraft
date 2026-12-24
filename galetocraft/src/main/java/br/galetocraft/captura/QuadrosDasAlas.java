@@ -186,7 +186,7 @@ public final class QuadrosDasAlas {
 			Recados.avisar(jogador, Recados.Assunto.ALA, Textos.t(ganhos.size() == 1 ? "alas.ja_tinha" : "alas.ja_tinha.varios", nomes), ChatFormatting.GOLD, false, null);
 		}
 		if (noChao)
-			jogador.displayClientMessage(Textos.t("alas.no_chao").withStyle(ChatFormatting.YELLOW), false);
+			GerenciadorRinhas.dizer(jogador, Textos.t("alas.no_chao").withStyle(ChatFormatting.YELLOW));
 	}
 
 	// ---------------------------------------------------------------- o quadro

@@ -10,6 +10,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import br.galetocraft.GaletocraftMod;
+import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.texto.Textos;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
@@ -106,13 +107,17 @@ public final class Recados {
 	}
 
 	/**
-	 * Mostra o aviso na hora e guarda para reler.
+	 * Mostra o aviso (o da conversa espera a cena do fim da Rinha, se houver uma) e guarda para reler.
 	 *
 	 * @param naFaixa em cima da barra de itens, e não na conversa
 	 * @param onde    o lugar de que ele fala, neste mesmo mundo; null = nenhum
 	 */
 	public static void avisar(ServerPlayer jogador, Assunto assunto, Component texto, ChatFormatting cor, boolean naFaixa, @Nullable BlockPos onde) {
-		jogador.displayClientMessage(texto.copy().withStyle(cor), naFaixa);
+		final Component linha = texto.copy().withStyle(cor);
+		if (naFaixa)
+			jogador.displayClientMessage(linha, true);
+		else
+			GerenciadorRinhas.dizer(jogador, linha);
 		guardar(jogador, assunto, texto, onde);
 	}
 
@@ -122,7 +127,7 @@ public final class Recados {
 		jogador.setAttached(TIPO, com(de(jogador), new Recado(assunto, texto, Math.floorDiv(jogador.level().getDayTime(), DIA),
 				Optional.ofNullable(onde).map(o -> GlobalPos.of(jogador.level().dimension(), o.immutable())), false)));
 		if (primeiro)
-			jogador.displayClientMessage(Textos.t("recados.primeiro", Component.keybind("key.galetocraft.galetario")).withStyle(ChatFormatting.GRAY), false);
+			GerenciadorRinhas.dizer(jogador, Textos.t("recados.primeiro", Component.keybind("key.galetocraft.galetario")).withStyle(ChatFormatting.GRAY));
 	}
 
 	/** Este em cima dos outros; o que passa da conta, o mais velho, vai embora. */

@@ -1,5 +1,6 @@
 package br.galetocraft.teste.cena;
 
+import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -24,6 +25,7 @@ import br.galetocraft.entidade.Papel;
 import br.galetocraft.jogador.PenaDoJogador;
 import br.galetocraft.registro.ModItens;
 import br.galetocraft.rinha.AcessoRinha;
+import br.galetocraft.rinha.EventosRinha;
 import br.galetocraft.rinha.Facanha;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.spawn.AcessoVisitas;
@@ -36,8 +38,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
@@ -45,8 +49,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * A captura com a Pena: o momento (feixe, batidas, resultado), as três tentativas e a cisma, cada pena especial na hora certa e
- * na errada, a última Pena depois da Rinha, a Lenda, dois jogadores no mesmo galeto, a tentativa que se desfaz, a Pena no meio
- * da Rinha e o nível dela. GALETO_CAPTURA=momento,cisma... roda só algumas partes.
+ * na errada, a última Pena depois da Rinha, a Lenda, dois jogadores no mesmo galeto, a tentativa que se desfaz, o muro e a
+ * rédea, a Pena no meio da Rinha e o nível dela. GALETO_CAPTURA=momento,cisma... roda só algumas partes.
  */
 public final class CapturaCena implements CenaNoJogo {
 	private static final String SO = System.getenv().getOrDefault("GALETO_CAPTURA", "");
@@ -68,6 +72,7 @@ public final class CapturaCena implements CenaNoJogo {
 		parte("lenda", this::lenda);
 		parte("dois", this::dois);
 		parte("desfaz", this::desfaz);
+		parte("muro", this::muroERedea);
 		parte("rinha", this::rinha);
 		parte("nivel", this::nivel);
 		parte("dicas", this::dicas);
@@ -424,6 +429,18 @@ public final class CapturaCena implements CenaNoJogo {
 
 	// ---------------------------------------------------------------- a última Pena
 
+	/** Quantos pontos da metade de cima da tela têm a cor do letreiro. */
+	private static int douradas(BufferedImage foto) {
+		int n = 0;
+		for (int y = 0; y < foto.getHeight() / 2; y++)
+			for (int x = 0; x < foto.getWidth(); x++) {
+				final int c = foto.getRGB(x, y);
+				if ((c >> 16 & 255) > 240 && Math.abs((c >> 8 & 255) - 170) < 14 && (c & 255) < 20)
+					n++;
+			}
+		return n;
+	}
+
 	private void ultima() {
 		comeco("cocorion:40");
 		naMao(ModItens.PENA_CAPTURA);
@@ -440,6 +457,14 @@ public final class CapturaCena implements CenaNoJogo {
 		RinhaNoPalco.mirar(palco, g, 3);
 		conferirAviso("captura.ultima_pena");
 		palco.foto("5_ultima_pena");
+		// a conversa cheia cobre o rodapé: a frase tem de se ler também em cima dele
+		palco.fazerNoServidor(p -> {
+			for (int i = 0; i < 6; i++)
+				p.sendSystemMessage(Component.literal("Uma linha bem comprida de conversa, dessas que chegam depois de uma vitória, número " + i));
+		});
+		palco.esperar(5);
+		final int letras = douradas(MapaCena.ler(palco.contexto.takeScreenshot("captura_5_ultima_pena_conversa")));
+		palco.conferir(letras > 80, "com a conversa cheia, \"Última pena!\" se lê em cima dele (" + letras + " pontos)");
 		Olhar.deFora(palco, 70, -10, 5);
 		palco.foto("5_ultima_pena_fora");
 		Olhar.deDentro(palco);
@@ -466,6 +491,37 @@ public final class CapturaCena implements CenaNoJogo {
 		palco.conferir(!palco.esperarAte(ContaDaPena.TONTO - 60, () -> palco.noServidor(p -> achar(p, cansa) == null || achar(p, cansa).papel() != Papel.TONTO)), "ele espera quase 8 segundos");
 		palco.conferir(palco.esperarAte(200, () -> palco.noServidor(p -> achar(p, cansa) == null || achar(p, cansa).papel() == Papel.DESPEDIDA)), "e depois vai embora");
 		palco.conferir(palco.esperarAte(20, () -> mostra(cansa) == null), "a marca sai da tela");
+
+		// trinta níveis acima do Bando: nem tonto ele vem, e não adianta mandar cansar quem já caiu
+		palco.semNinguem();
+		final UUID forte = aparece("renacoco:70");
+		palco.conferir(RinhaNoPalco.vencer(palco, forte), "venceu um Encantado bem mais forte");
+		palco.esperarAte(100, () -> mostra(forte) == Momento.TONTO);
+		RinhaNoPalco.mirar(palco, forte, 3);
+		palco.conferir(!usar(forte, true), "forte demais até tonto: a Pena não tenta");
+		conferirAviso("captura.forte.cansado");
+
+		// outro jogador começa a Rinha dele ali do lado: a última Pena de quem venceu continua valendo
+		palco.semNinguem();
+		final UUID meu = aparece("taturico:5");
+		palco.conferir(RinhaNoPalco.vencer(palco, meu), "venceu a última");
+		palco.esperarAte(100, () -> mostra(meu) == Momento.TONTO);
+		final UUID doZeca = RinhaNoPalco.indomado(palco, "taturico:5", 8.5, 9.5);
+		palco.fazerNoServidor(p -> {
+			final ServerPlayer z = Compadre.entrar(p, "Zeca", 8.5, 4.5, "cocorak:10");
+			z.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, achar(p, doZeca).getBoundingBox().getCenter());
+			GerenciadorRinhas.testeLancar(z);
+		});
+		palco.esperar(10);
+		palco.conferir(palco.noServidor(p -> GerenciadorRinhas.emRinha(Compadre.achar(p, "Zeca"))), "outro jogador começa a Rinha dele a poucos blocos");
+		palco.conferirIgual(Papel.TONTO, palco.noServidor(p -> achar(p, meu).papel()), "e o que eu venci continua tonto, à minha espera");
+		RinhaNoPalco.mirar(palco, meu, 3);
+		palco.conferir(usar(meu, true), "a última Pena tenta");
+		palco.conferirIgual(2, noBando("taturico"), "e ele vem");
+		palco.fazerNoServidor(p -> {
+			GerenciadorRinhas.testeAcabar(Compadre.achar(p, "Zeca"), EventosRinha.Fim.FUGA);
+			Compadre.sair(p, "Zeca");
+		});
 	}
 
 	// ---------------------------------------------------------------- a Lenda
@@ -570,6 +626,30 @@ public final class CapturaCena implements CenaNoJogo {
 		palco.comando("gamemode survival @p");
 	}
 
+	/** Um muro mais alto que ele: não dá. Um que esconde o corpo e deixa a cabeça de fora: dá. E a rédea de quem é pego fica no chão. */
+	private void muroERedea() {
+		comeco("cocorak:60");
+		naMao(ModItens.PENA_CAPTURA);
+		final UUID g = aparece("cocorak:5");
+		palco.fazerNoServidor(p -> achar(p, g).setNoAi(true));
+		for (int altura : new int[] { 5, 2 }) {
+			palco.comando("fill -2 -60 3 3 " + (altura - 61) + " 3 stone");
+			palco.esperar(3);
+			palco.foto("7_muro_" + altura);
+			palco.conferirIgual(altura == 2, usar(g, true), "atrás de um muro de " + altura + " blocos");
+			palco.comando("fill -2 -60 3 3 -56 3 air");
+		}
+		palco.conferirIgual(2, noBando("cocorak"), "e ele vem");
+
+		final UUID preso = aparece("taturico:5");
+		palco.fazerNoServidor(p -> achar(p, preso).setLeashedTo(p, true));
+		palco.esperar(5);
+		palco.conferir(usar(preso, true), "a Pena tenta em quem está na rédea");
+		palco.conferirIgual(List.of(1, 1), palco.noServidor(p -> List.of((int) todos(p).stream().filter(t -> t.especie().equals("taturico")).count(),
+				p.getInventory().countItem(Items.LEAD) + p.level().getEntitiesOfClass(ItemEntity.class, p.getBoundingBox().inflate(16), i -> i.getItem().is(Items.LEAD)).size())),
+				"ele vem, e a rédea fica no chão");
+	}
+
 	// ---------------------------------------------------------------- no meio da Rinha
 
 	private void rinha() {
@@ -615,21 +695,37 @@ public final class CapturaCena implements CenaNoJogo {
 		palco.fazerNoServidor(p -> CapturaPena.sorteDoTeste = null);
 		RinhaNoPalco.ateOFim(palco, 60);
 
+		// a especial que ia pegar saiu da mochila no meio do suspense: não há captura de graça
+		final UUID f = outraRinha();
+		palco.fazerNoCliente(mc -> ((TelaRinha) mc.screen).enviar("captura", chumbo));
+		palco.conferir(palco.esperarAte(80, () -> mostra(f) == Momento.PRENDEU), "o feixe aparece na arena");
+		palco.fazerNoServidor(p -> p.getInventory().clearOrCountMatchingItems(i -> PenaEspecial.de(i) == PenaEspecial.CHUMBO, -1, p.inventoryMenu.getCraftSlots()));
+		palco.conferir(palco.esperarAte(400, () -> palco.noServidor(p -> !GerenciadorRinhas.emRinha(p))), "sem a pena, a Rinha acaba");
+		palco.conferirIgual(0, noBando("carangoco"), "e ele não vem de graça");
+		palco.conferir(palco.noServidor(p -> achar(p, f) != null && achar(p, f).desafiavel()), "continua no mato, solto");
+		palco.fazerNoServidor(p -> p.getInventory().add(new ItemStack(PenaEspecial.CHUMBO.item(), 2)));
+
 		// de novo, agora pega: a especial sai do inventário
-		palco.bando("cocorak:30", "cocorion:30");
-		palco.semNinguem();
-		palco.comando("tp @p 0.5 -60 0.5 0 0");
-		final UUID h = RinhaNoPalco.indomado(palco, "carangoco:30", 0.5, 5.5);
-		palco.conferir(RinhaNoPalco.lancar(palco, h), "outra Rinha");
-		RinhaNoPalco.vez(palco);
-		palco.esperar(50);
-		palco.fazerNoServidor(GerenciadorRinhas::testeEnfraquecerAdversario);
-		PenaNoPalco.sorte(palco, true);
+		final UUID h = outraRinha();
 		palco.fazerNoCliente(mc -> ((TelaRinha) mc.screen).enviar("captura", chumbo));
 		fotosDoFeixe("8_rinha_pegou", h);
 		palco.conferir(palco.esperarAte(400, () -> palco.noServidor(p -> !GerenciadorRinhas.emRinha(p))), "a Rinha acaba");
 		palco.conferirIgual(1, noBando("carangoco"), "ele vem");
 		palco.conferirIgual(1, palco.noServidor(p -> p.getInventory().countItem(PenaEspecial.CHUMBO.item())), "e a pena de Chumbo se gasta");
+	}
+
+	/** Contra um pesado do mato quase caindo, na vez do jogador, com a sorte do lado dele. */
+	private UUID outraRinha() {
+		palco.bando("cocorak:30", "cocorion:30");
+		palco.semNinguem();
+		palco.comando("tp @p 0.5 -60 0.5 0 0");
+		final UUID g = RinhaNoPalco.indomado(palco, "carangoco:30", 0.5, 5.5);
+		palco.conferir(RinhaNoPalco.lancar(palco, g), "outra Rinha");
+		RinhaNoPalco.vez(palco);
+		palco.esperar(50);
+		palco.fazerNoServidor(GerenciadorRinhas::testeEnfraquecerAdversario);
+		PenaNoPalco.sorte(palco, true);
+		return g;
 	}
 
 	private void fotosDoFeixe(String nome, UUID g) {

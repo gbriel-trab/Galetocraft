@@ -77,15 +77,20 @@ public final class Palco {
 	/**
 	 * Espera o terreno, ou a luz dele, com o relógio devagar. O servidor só carrega um lugar e refaz a luz no tempo que sobra de cada
 	 * tique: numa cena acelerada e com a máquina cheia ele fica sempre atrasado, não sobra nada, e nem o lugar nem a luz vêm por mais
-	 * que se espere. Depois o relógio volta ao passo em que estava.
+	 * que se espere. Se nem assim vem, é porque só o desenho de cada tique já leva mais que isso (uma cidade inteira na tela): aí o
+	 * relógio anda mais devagar ainda. Depois ele volta ao passo em que estava.
 	 */
 	public boolean esperarComFolga(BooleanSupplier pronto) {
 		if (pronto.getAsBoolean())
 			return true;
 		final float passo = noServidor(p -> p.level().getServer().tickRateManager().tickrate());
-		fazerNoServidor(p -> p.level().getServer().tickRateManager().setTickRate(Math.min(passo, 10)));
 		try {
-			return esperarAte(2400, pronto);
+			for (int[] calma : new int[][] { { 10, 400 }, { 3, 400 }, { 1, 150 } }) { // tiques por segundo, quantos
+				fazerNoServidor(p -> p.level().getServer().tickRateManager().setTickRate(Math.min(passo, calma[0])));
+				if (esperarAte(calma[1], pronto))
+					return true;
+			}
+			return false;
 		} finally {
 			fazerNoServidor(p -> p.level().getServer().tickRateManager().setTickRate(passo));
 		}
