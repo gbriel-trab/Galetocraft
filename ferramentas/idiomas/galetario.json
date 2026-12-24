@@ -14,7 +14,6 @@
   "galetario.sem_seta.dica": ["Mesmo elemento ou sem seta entre eles: dano normal.", "Same element, or no arrow between them: normal damage."],
   "galetario.desvantagem": ["Em desvantagem?", "At a disadvantage?"],
   "galetario.siga": ["Siga as setas de cada elemento.", "Follow each element's arrows."],
-  "galetario.passe_o_mouse": ["Passe o mouse num elemento para ver os detalhes.", "Hover over an element to see the details."],
   "galetario.troque": ["Troque!", "Switch!"],
   "galetario.troque.dica": ["Se o rival vence o seu elemento, abra GALETOS na Rinha e chame um companheiro que resista a ele.", "If the foe beats your element, open GALETOS in the Rinha and call a partner that resists it."],
   "galetario.capturado": ["Capturado", "Captured"],

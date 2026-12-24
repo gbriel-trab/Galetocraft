@@ -322,7 +322,7 @@
   "comercio.tela.noticia.galeto": ["Galeto à vista", "Galeto sighted"],
   "comercio.tela.noticia.galeto.sobre": ["Onde mora um que falta no seu Galetário", "Where one that's missing from your Galetário lives"],
   "comercio.tela.noticia.mestre": ["Mestre acampado", "Master in camp"],
-  "comercio.tela.noticia.mestre.sobre": ["Em que canto do mapa está a fogueira dele", "Which corner of the map the campfire is in"],
+  "comercio.tela.noticia.mestre.sobre": ["Quem é e para que lado fica a fogueira", "Who it is and which way the campfire is"],
   "comercio.tela.noticia.vila": ["Outra vila", "Another village"],
   "comercio.tela.noticia.vila.sobre": ["Para que lado fica a praça mais perto", "Which way the nearest square is"],
   "comercio.tela.ouvir": ["Ouvir", "Listen"],
@@ -335,5 +335,15 @@
   "comercio.tela.bencao": ["Receber a bênção", "Receive the blessing"],
   "comercio.tela.bencao.sobre": ["Cura você, mata a fome e leva embora o que faz mal. O Bando ganha uma palavra boa.", "Heals you, fills your belly and takes away what ails you. Your Flock gets a kind word."],
   "comercio.tela.bencao.amanha": ["Volte amanhã", "Come back tomorrow"],
-  "comercio.etiqueta.small_flowers": ["Flor pequena", "Small flower"]
+  "comercio.etiqueta.small_flowers": ["Flor pequena", "Small flower"],
+  "comercio.etiqueta.vassoura": ["Vassoura", "Broom"],
+  "comercio.etiqueta.white_glazed_terracotta": ["Azulejo Branco", "White Tiles"],
+  "comercio.etiqueta.yellow_glazed_terracotta": ["Azulejo Amarelo", "Yellow Tiles"],
+  "comercio.etiqueta.light_blue_glazed_terracotta": ["Azulejo Azul-Claro", "Light Blue Tiles"],
+  "comercio.etiqueta.blue_glazed_terracotta": ["Azulejo Azul", "Blue Tiles"],
+  "comercio.etiqueta.orange_glazed_terracotta": ["Azulejo Laranja", "Orange Tiles"],
+  "comercio.etiqueta.red_glazed_terracotta": ["Azulejo Vermelho", "Red Tiles"],
+  "comercio.etiqueta.green_glazed_terracotta": ["Azulejo Verde", "Green Tiles"],
+  "comercio.etiqueta.globe_banner_pattern": ["Figura de Globo", "Globe Banner Pattern"],
+  "comercio.etiqueta.flow_banner_pattern": ["Figura de Espiral", "Flow Banner Pattern"]
 }

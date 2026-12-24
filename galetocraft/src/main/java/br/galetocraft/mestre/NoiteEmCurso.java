@@ -606,8 +606,10 @@ final class NoiteEmCurso {
 			mestre(x.mestre()).oferecer(ItemStack.EMPTY);
 			mestre(x.mestre()).setGlowingTag(false);
 		}
-		falar(m, FALA + 40, fala, p.nome().copy().withStyle(ChatFormatting.GOLD));
-		mundo.sendParticles(ParticleTypes.HAPPY_VILLAGER, jogador.getX(), jogador.getY() + 1.2, jogador.getZ(), 14, 0.5, 0.5, 0.5, 0);
+		final Component nome = p.nome().copy().withStyle(ChatFormatting.GOLD);
+		falar(m, FALA + 40, fala, nome);
+		jogador.displayClientMessage(Textos.t(fala, nome), true); // no lugar do "clique de novo", que ainda estaria na faixa
+		mundo.sendParticles(ParticleTypes.HAPPY_VILLAGER, m.getX(), m.getY() + 1.2, m.getZ(), 14, 0.5, 0.5, 0.5, 0);
 		som(SoundEvents.ITEM_PICKUP, jogador.position(), 0.8f, 1.1f);
 		som(SoundEvents.PLAYER_LEVELUP, jogador.position(), 0.5f, 1.4f);
 		darPresente(p);

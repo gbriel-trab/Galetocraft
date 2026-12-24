@@ -12,6 +12,7 @@ import br.galetocraft.dados.Especie;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.entidade.Papel;
 import br.galetocraft.itens.Itens;
+import br.galetocraft.jogador.Recados;
 import br.galetocraft.meta.Caderneta;
 import br.galetocraft.registro.ModEntidades;
 import br.galetocraft.rinha.GerenciadorRinhas;
@@ -105,7 +106,7 @@ public final class Mato {
 		Itens.devolver(p, g.leva());
 		ColoEMontaria.deixou(p, id);
 		galo.despedirDe(p);
-		p.displayClientMessage(Textos.t("mato.voltou", Apelidos.nome(g)).withStyle(ChatFormatting.GOLD), true);
+		Recados.avisar(p, Recados.Assunto.MATO, Textos.t("mato.voltou", Apelidos.nome(g)), ChatFormatting.GOLD, true, p.blockPosition());
 		Caderneta.marcar(p, Caderneta.Meta.MATO);
 		final Especie esp = DadosGaletocraft.get().especie(g.especie());
 		if (formaReduto(esp))

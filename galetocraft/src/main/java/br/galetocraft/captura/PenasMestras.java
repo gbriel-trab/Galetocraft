@@ -5,6 +5,7 @@ import java.util.List;
 import com.mojang.serialization.Codec;
 
 import br.galetocraft.GaletocraftMod;
+import br.galetocraft.jogador.Recados;
 import br.galetocraft.mestre.Plumas;
 import br.galetocraft.registro.ModItens;
 import br.galetocraft.rinha.EventosRinha;
@@ -41,6 +42,6 @@ final class PenasMestras {
 		final ItemStack penas = new ItemStack(ModItens.PENAS_ESPECIAIS.get(PenaEspecial.MESTRA), faltam);
 		if (!jogador.getInventory().add(penas))
 			jogador.drop(penas, false);
-		jogador.displayClientMessage((faltam == 1 ? Textos.t("pena_mestra.ganhou") : Textos.t("pena_mestra.ganhou.varias", faltam)).withStyle(ChatFormatting.LIGHT_PURPLE), false);
+		Recados.avisar(jogador, Recados.Assunto.PENA, faltam == 1 ? Textos.t("pena_mestra.ganhou") : Textos.t("pena_mestra.ganhou.varias", faltam), ChatFormatting.LIGHT_PURPLE, false, null);
 	}
 }

@@ -230,6 +230,11 @@ public final class Mapa {
 		return marcos;
 	}
 
+	/** Todos os lugares que o servidor contou, de qualquer dimensão, sem olhar os filtros. */
+	public static List<Lugar> lugares() {
+		return conhecidos.lugares();
+	}
+
 	/** A regra do mundo deixa os galetos aparecerem no mapa? */
 	public static boolean galetosPodem() {
 		return conhecidos.galetos();

@@ -12,6 +12,7 @@ import br.galetocraft.captura.PenaEspecial;
 import br.galetocraft.captura.VassouraBlock;
 import br.galetocraft.client.captura.MatoNaTela;
 import br.galetocraft.client.mundo.PenaDouradaParticle;
+import br.galetocraft.client.mundo.PenasDouradas;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.mestre.Plumas;
 import br.galetocraft.registro.ModItens;
@@ -259,11 +260,14 @@ public final class CoisasDoMatoCena implements CenaNoJogo {
 		palco.esperar(4);
 		Olhar.deFora(palco, 140, 0, 3.4f);
 		palco.contexto.getInput().holdKey((Options o) -> o.keyUse);
-		palco.conferir(palco.esperarAte(20, () -> palco.noServidor(p -> p.isUsingItem())), "ele leva o Apito ao bico");
-		palco.esperar(5);
+		palco.conferir(palco.esperarAte(20, () -> palco.noServidor(p -> p.isUsingItem())), "ele leva o Apito à boca");
+		palco.esperar(8);
 		palco.foto("4_apito_de_fora");
-		palco.contexto.getInput().releaseKey((Options o) -> o.keyUse);
 		Olhar.deDentro(palco);
+		palco.esperar(2);
+		palco.foto("4_apito_na_boca");
+		palco.contexto.getInput().releaseKey((Options o) -> o.keyUse);
+		palco.conferir(palco.esperarAte(PenasDouradas.DURACAO + 80, () -> douradas() == 0), "e daqui a pouco as penas param");
 	}
 
 	private int douradas() {

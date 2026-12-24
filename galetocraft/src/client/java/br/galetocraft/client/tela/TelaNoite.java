@@ -64,9 +64,9 @@ public final class TelaNoite extends TelaBase {
 		esperando = convite;
 	}
 
-	/** A cada tick: com a tela livre, mostra a escolha que chegou. */
+	/** A cada tick: quando o jogador sossega, mostra a escolha que chegou. */
 	public static void mostrar(Minecraft mc) {
-		if (esperando == null || mc.screen != null && mc.level != null)
+		if (esperando == null || mc.level != null && !Sossego.agora())
 			return;
 		if (mc.level != null && mc.level.getEntity(esperando.mestre()) != null)
 			mc.setScreen(new TelaNoite(esperando));

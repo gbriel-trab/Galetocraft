@@ -14,6 +14,7 @@ import com.mojang.serialization.Codec;
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
+import br.galetocraft.jogador.Recados;
 import br.galetocraft.registro.ModSons;
 import br.galetocraft.meta.Cartelas;
 import br.galetocraft.rinha.GerenciadorRinhas;
@@ -179,10 +180,10 @@ public final class QuadrosDasAlas {
 			for (float tom : new float[] { 0.85f, 1.2f, 1.55f })
 				jogador.level().playSound(null, jogador.blockPosition(), ModSons.VOZ, SoundSource.PLAYERS, 0.9f, tom);
 			jogador.level().playSound(null, jogador.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.6f, 1.1f);
-			jogador.displayClientMessage(Textos.t(ganhos.size() == 1 ? "alas.ganhou" : "alas.ganhou.varios", nomes).withStyle(ChatFormatting.GOLD), false);
+			Recados.avisar(jogador, Recados.Assunto.ALA, Textos.t(ganhos.size() == 1 ? "alas.ganhou" : "alas.ganhou.varios", nomes), ChatFormatting.GOLD, false, null);
 		} else {
 			jogador.level().playSound(null, jogador.blockPosition(), SoundEvents.PAINTING_PLACE, SoundSource.PLAYERS, 1, 1);
-			jogador.displayClientMessage(Textos.t(ganhos.size() == 1 ? "alas.ja_tinha" : "alas.ja_tinha.varios", nomes).withStyle(ChatFormatting.GOLD), false);
+			Recados.avisar(jogador, Recados.Assunto.ALA, Textos.t(ganhos.size() == 1 ? "alas.ja_tinha" : "alas.ja_tinha.varios", nomes), ChatFormatting.GOLD, false, null);
 		}
 		if (noChao)
 			jogador.displayClientMessage(Textos.t("alas.no_chao").withStyle(ChatFormatting.YELLOW), false);

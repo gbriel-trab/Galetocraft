@@ -190,7 +190,7 @@ public final class PenaQueVolta {
 		v.pena.setUnlimitedLifetime();
 		v.mundo.addFreshEntity(v.pena);
 		v.mundo.playSound(null, bico.x, bico.y, bico.z, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.NEUTRAL, 1, 1.4f);
-		j.displayClientMessage(Textos.t("pena_volta.deixou", Apelidos.nome(v.guardado)).withStyle(ChatFormatting.GOLD), true);
+		Recados.avisar(j, Recados.Assunto.PENA, Textos.t("pena_volta.deixou", Apelidos.nome(v.guardado)), ChatFormatting.GOLD, true, null);
 	}
 
 	private static void sumir(Visita v) {
@@ -235,6 +235,9 @@ public final class PenaQueVolta {
 			}
 		}
 		j.level().playSound(null, j.blockPosition(), SoundEvents.ITEM_PICKUP, SoundSource.PLAYERS, 0.5f, 1.2f);
-		j.displayClientMessage(Textos.t("pena_volta.mochila").withStyle(ChatFormatting.GOLD), true);
+		if (v.pena == null)
+			Recados.avisar(j, Recados.Assunto.PENA, Textos.t("pena_volta.mochila"), ChatFormatting.GOLD, true, null);
+		else // o recado de que um galeto a deixou já está guardado
+			j.displayClientMessage(Textos.t("pena_volta.mochila").withStyle(ChatFormatting.GOLD), true);
 	}
 }

@@ -1,7 +1,6 @@
 package br.galetocraft.client.mapa;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 
 import br.galetocraft.GaletocraftMod;
@@ -37,8 +36,6 @@ public final class Mapinha {
 	private static final int EFEITOS = 52;
 	/** A barra dos chefes, no meio da tela. */
 	private static final int BARRA = 182;
-	/** Duas coisas na beira não ficam mais juntas que isto, em pontos. */
-	private static final int NA_BEIRA = 11;
 	/** Quanto tempo a distância nova fica escrita embaixo, e de quanto em quanto os grupos são refeitos, em tiques. */
 	private static final int AVISO = 40, REFAZER = 10;
 
@@ -177,7 +174,7 @@ public final class Mapinha {
 		return (int) (255 * Math.clamp((some - p.longe()) / (some - cheio), 0, 1));
 	}
 
-	/** O que está longe demais mas a pessoa quer achar: o que ela segue, os do Apito, os Mestres, as vilas e as marcas dela. */
+	/** O que está longe demais mas a pessoa quer achar: o galeto que ela segue, os do Apito e os lugares. */
 	private static void beira(GuiGraphics g, Vista vista, int raio, int escala, float parte, double some, List<Alvo> desenhados) {
 		final Figuras figuras = new Figuras(g, MEDALHAO * escala);
 		final List<Ponto> ocupados = new ArrayList<>();
@@ -186,24 +183,18 @@ public final class Mapinha {
 			if (!v.destaque && !Rumo.ehEste(v) || p.longe() < some)
 				continue;
 			final Ponto na = p.a(raio - 2 * escala);
-			if (!Rumo.ehEste(v) && apertado(na, ocupados, escala))
+			if (!Rumo.ehEste(v) && ocupados.stream().anyMatch(o -> Icones.tapa(o, na, escala)))
 				continue;
 			ocupados.add(na);
 			seta(figuras, p, raio, escala);
 			Icones.galeto(figuras, v, na, parte, v.opacidade(parte));
 			desenhados.add(new Alvo(na, new Grupo(v, 1), null));
 		}
-		final List<Marco> marcos = new ArrayList<>(Mapa.marcos());
-		marcos.sort(Comparator.comparing((Marco m) -> !Rumo.ehEste(m)).thenComparingDouble(m -> vista.ponto(m.meio()).longe()));
-		for (Marco m : marcos) {
-			final Ponto p = vista.ponto(m.meio()), na = p.a(raio);
-			if (p.longe() < some || !m.importante() && m.nota() == null && !Rumo.ehEste(m) || apertado(na, ocupados, escala))
-				continue;
-			ocupados.add(na);
-			if (Rumo.ehEste(m))
-				seta(figuras, p, raio, escala);
-			Icones.desenho(g, m.desenho(), na.x(), na.y(), escala, 255);
-			desenhados.add(new Alvo(na, null, m));
+		for (Alvo a : Icones.naBeira(vista, escala, ocupados, p -> p.longe() < some ? null : p.a(raio))) {
+			if (Rumo.ehEste(a.marco()))
+				seta(figuras, a.onde(), raio, escala);
+			Icones.desenho(g, a.marco().desenho(), a.onde().x(), a.onde().y(), escala, 255);
+			desenhados.add(a);
 		}
 		figuras.desenhar(g);
 	}
@@ -212,10 +203,6 @@ public final class Mapinha {
 	private static void seta(Figuras figuras, Ponto p, int raio, int escala) {
 		final Ponto fora = p.a(raio + 8 * escala);
 		figuras.marca(Marca.PONTA, fora.x(), fora.y(), 1, p.rumo(), -1);
-	}
-
-	private static boolean apertado(Ponto p, List<Ponto> ocupados, int escala) {
-		return ocupados.stream().anyMatch(o -> Math.hypot(o.x() - p.x(), o.y() - p.y()) < NA_BEIRA * escala);
 	}
 
 	/** Embaixo da moldura: a distância que acabou de mudar, quanto falta até o que a pessoa segue ou as coordenadas. */

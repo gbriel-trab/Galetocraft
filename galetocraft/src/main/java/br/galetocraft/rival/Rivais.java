@@ -22,6 +22,7 @@ import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.entidade.Papel;
 import br.galetocraft.entidade.Vozes;
 import br.galetocraft.galo.Individuo;
+import br.galetocraft.jogador.Recados;
 import br.galetocraft.mapa.Lugares;
 import br.galetocraft.mapa.Lugares.Lugar;
 import br.galetocraft.meta.Caderneta;
@@ -282,8 +283,8 @@ public final class Rivais {
 
 		mundo.sendParticles(ParticleTypes.HAPPY_VILLAGER, g.getX(), g.getY(0.7), g.getZ(), 14, g.getBbWidth() / 2, 0.4, g.getBbWidth() / 2, 0);
 		mundo.playSound(null, g.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.NEUTRAL, 0.7f, 0.8f);
-		avisar(jogador, g.individuo().nivel() > nivel ? Textos.t("rival.nasceu", nome(g), g.individuo().nivel(), DIAS)
-				: Textos.t("rival.nasceu_no_teto", nome(g), DIAS), ChatFormatting.GOLD, false);
+		Recados.avisar(jogador, Recados.Assunto.RIVAL, g.individuo().nivel() > nivel ? Textos.t("rival.nasceu", nome(g), g.individuo().nivel(), DIAS)
+				: Textos.t("rival.nasceu_no_teto", nome(g), DIAS), ChatFormatting.GOLD, false, x.lugar());
 		return true;
 	}
 

@@ -14,63 +14,33 @@ import net.minecraft.util.FormattedCharSequence;
 final class GiroModelo {
 	private static final float INCLINACAO_MAX = 35;
 	private float giro, inclinacao;
-	private boolean arrastando;
-	private int x1, y1, x2, y2;
+	/** Onde o mouse estava no último passo; null = ninguém está arrastando. */
+	private double[] antes;
 
-	/** Desenha o modelo na caixa, o botão ⟲ no canto e a dica ao passar o mouse. */
-	void desenhar(GuiGraphics g, Font font, String especie, int x1, int y1, int x2, int y2, float ocupacao, int mx, int my,
+	/** Desenha o modelo na caixa, o botão ⟲ no canto (com o pé em {@code pe}, que pode ficar abaixo da caixa) e a dica ao passar o mouse. */
+	void desenhar(GuiGraphics g, Font font, Areas toque, String especie, int x1, int y1, int x2, int y2, int pe, float ocupacao, int mx, int my,
 			List<FormattedCharSequence> dica, int corTinta) {
-		this.x1 = x1;
-		this.y1 = y1;
-		this.x2 = x2;
-		this.y2 = y2;
+		if (!toque.puxando("girar"))
+			antes = null;
 		TelaBase.modeloGirado(g, especie, x1, y1, x2, y2, giro, inclinacao, ocupacao);
-		final boolean sobreBotao = noBotao(mx, my);
+		toque.puxavel("girar", x1, y1, x2 - x1, y2 - y1, this::puxar);
+		final boolean sobreBotao = toque.por("de_frente", x2 - 12, pe - 13, 12, 13, mx, my, () -> definir(0, 0));
 		final boolean girado = Math.abs(giro % 360) > 0.5 || Math.abs(inclinacao) > 0.5;
-		g.drawString(font, "⟲", x2 - 10, y2 - 11, sobreBotao ? 0xFF8A1414 : girado ? corTinta : (corTinta & 0x00FFFFFF) | 0x80000000, false);
+		g.drawString(font, "⟲", x2 - 10, pe - 11, sobreBotao ? 0xFF8A1414 : girado ? corTinta : (corTinta & 0x00FFFFFF) | 0x80000000, false);
 		if (sobreBotao)
 			dica.add(Textos.t("tela.de_frente").getVisualOrderText());
-		else if (dentro(mx, my) && !arrastando)
+		else if (antes == null && Galinheiro.sobre(mx, my, x1, y1, x2 - x1, y2 - y1))
 			dica.add(Textos.t("tela.girar").getVisualOrderText());
 	}
 
-	private boolean dentro(double x, double y) {
-		return x >= x1 && x < x2 && y >= y1 && y < y2;
-	}
-
-	private boolean noBotao(double x, double y) {
-		return x >= x2 - 12 && x < x2 && y >= y2 - 13 && y < y2;
-	}
-
-	/** Clique: no ⟲ volta de frente; no modelo começa a girar. Devolve true se usou o clique. */
-	boolean clicar(double x, double y) {
-		if (noBotao(x, y)) {
-			giro = 0;
-			inclinacao = 0;
-			return true;
+	private void puxar(double x, double y) {
+		if (antes != null) {
+			giro += (float) (x - antes[0]) * 2.0f;
+			inclinacao = Math.clamp(inclinacao - (float) (y - antes[1]) * 1.2f, -INCLINACAO_MAX, INCLINACAO_MAX);
 		}
-		if (dentro(x, y)) {
-			arrastando = true;
-			return true;
-		}
-		return false;
+		antes = new double[] { x, y };
 	}
 
-	boolean arrastar(double dx, double dy) {
-		if (!arrastando)
-			return false;
-		giro += (float) dx * 2.0f;
-		inclinacao = Math.max(-INCLINACAO_MAX, Math.min(INCLINACAO_MAX, inclinacao - (float) dy * 1.2f));
-		return true;
-	}
-
-	boolean soltar() {
-		final boolean era = arrastando;
-		arrastando = false;
-		return era;
-	}
-
-	/** Para o teste automático. */
 	void definir(float giro, float inclinacao) {
 		this.giro = giro;
 		this.inclinacao = inclinacao;

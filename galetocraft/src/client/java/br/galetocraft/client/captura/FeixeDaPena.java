@@ -2,6 +2,7 @@ package br.galetocraft.client.captura;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.captura.PenaEspecial;
@@ -96,10 +97,12 @@ public final class FeixeDaPena {
 		if (tonto != null && tonto.galeto == g)
 			tonto = null;
 		if (f.momento() == Momento.PRENDEU) {
-			CENAS.removeIf(c -> c.galeto == g || c.jogador == f.jogador());
+			tirar(c -> c.galeto == g || c.jogador == f.jogador());
 			CENAS.add(new Cena(g, f));
+			g.prender(true);
 			return;
 		}
+		solto(g);
 		for (Cena c : CENAS)
 			if (c.galeto == g)
 				c.mudar(f.momento());
@@ -108,10 +111,25 @@ public final class FeixeDaPena {
 	private static void tick(Minecraft mc) {
 		if (mc.level == null || mc.isPaused())
 			return;
-		CENAS.removeIf(c -> c.galeto.level() != mc.level || c.acabou());
+		tirar(c -> c.galeto.level() != mc.level || c.acabou());
 		CENAS.forEach(Cena::tick);
 		if (tonto != null && (tonto.galeto.isRemoved() || tonto.galeto.level() != mc.level || ++tonto.idade > tonto.dura))
 			tonto = null;
+	}
+
+	/** Acabaram estas cenas: quem elas ainda seguravam fica solto. */
+	private static void tirar(Predicate<Cena> quais) {
+		CENAS.removeIf(c -> {
+			final boolean sai = quais.test(c);
+			if (sai)
+				solto(c.galeto);
+			return sai;
+		});
+	}
+
+	private static void solto(GaloEntity g) {
+		if (g.preso())
+			g.prender(false);
 	}
 
 	private static @Nullable Cena de(GaloEntity g) {
@@ -185,7 +203,7 @@ public final class FeixeDaPena {
 			if (this.momento == Momento.PRENDEU)
 				for (int i = 0; i < BATIDAS.length; i++)
 					if (this.idade == Math.round(BATIDAS[i] * this.dura)) {
-						tocar(ModSons.PENA_PULSA, 0.55f + 0.2f * i, SUBINDO[i]);
+						tocar(ModSons.PENA_PULSA, 0.7f + 0.15f * i, SUBINDO[i]);
 						tocar(ModSons.PENA_BATE, 0.5f, 0.8f + 0.1f * i);
 					}
 		}

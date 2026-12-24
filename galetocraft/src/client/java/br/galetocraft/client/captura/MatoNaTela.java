@@ -149,7 +149,9 @@ public final class MatoNaTela {
 			x -= 25;
 			if (e.is(CafeCoado.EFEITO)) {
 				final int s = Mth.ceil(e.getDuration() / mc.level.tickRateManager().tickrate());
-				g.drawCenteredString(mc.font, s / 60 + ":" + (s % 60 < 10 ? "0" : "") + s % 60, x + 12, 26, 0xFFFFF1D0);
+				final String falta = s / 60 + ":" + (s % 60 < 10 ? "0" : "") + s % 60;
+				final int larga = mc.font.width(falta);
+				g.drawString(mc.font, falta, Math.min(x + 12 - larga / 2, g.guiWidth() - larga - 1), 26, 0xFFFFF1D0);
 			}
 		}
 	}

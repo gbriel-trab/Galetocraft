@@ -10,6 +10,7 @@ import com.google.gson.JsonObject;
 
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
+import br.galetocraft.captura.Memoria;
 import br.galetocraft.client.tela.TelaAgrado;
 import br.galetocraft.client.tela.TelaGaleto;
 import br.galetocraft.client.tela.TelaRinha;
@@ -182,6 +183,21 @@ public final class ItensCena implements CenaNoJogo {
 		palco.esperar(3);
 		Ponteiro.mover(palco, palco.noCliente(mc -> ((TelaGaleto) mc.screen).testeMedalha()));
 		palco.foto("ficha_nada");
+		fechar();
+		fichaApertada("ficha_apertada");
+	}
+
+	/** Com nome de guerra, história e primeiro dono, a prancha é a menor que existe: tudo ainda cabe sem encostar. */
+	private void fichaApertada(String foto) {
+		palco.fazerNoServidor(p -> EquipeTreinador.gravar(p, EquipeTreinador.de(p).mudar(ids.get(1), g -> g.comAgrado(ItemDeRinha.BOTINA).comMemoria(
+				new Memoria("#duro_na_queda", true, true, false, "minecraft:old_growth_spruce_taiga", 114, 12, 9, "Maria_do_Terreiro1")))));
+		palco.esperar(3);
+		abrirFicha(1);
+		Ponteiro.mover(palco, new double[] { 2, 2 });
+		palco.foto(foto);
+		Ponteiro.clicar(palco, palco.noCliente(mc -> ((TelaGaleto) mc.screen).testeTirar()));
+		palco.esperar(5);
+		palco.conferir(leva(1) == null && tem(ModItens.BOTINA) == 1, "na prancha mais baixinha, Tirar também devolve");
 		fechar();
 	}
 
@@ -427,6 +443,7 @@ public final class ItensCena implements CenaNoJogo {
 		Ponteiro.mover(palco, palco.noCliente(mc -> ((TelaGaleto) mc.screen).testeTirar()));
 		palco.foto(prefixo + "ficha");
 		fechar();
+		fichaApertada(prefixo + "ficha_apertada");
 	}
 
 	// ---------------------------------------------------------------- ajudas

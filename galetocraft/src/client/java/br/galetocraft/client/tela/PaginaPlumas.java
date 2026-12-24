@@ -59,6 +59,11 @@ final class PaginaPlumas {
 		tocada = i == tocada ? -1 : i;
 	}
 
+	/** Abre a página já nesta pluma (−1 = na apresentação). */
+	static void mostrar(int i) {
+		tocada = i;
+	}
+
 	static int tocada() {
 		return tocada;
 	}

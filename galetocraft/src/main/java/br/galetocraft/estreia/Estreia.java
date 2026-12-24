@@ -345,6 +345,8 @@ public final class Estreia {
 			p.displayClientMessage(Textos.t("estreia.perdeu").withStyle(ChatFormatting.YELLOW), false);
 		} else
 			irEmbora(p);
+		// e agora? O Galetário responde, hoje e sempre
+		p.displayClientMessage(Textos.t("agora.depois_da_estreia", Component.keybind("key.galetocraft.galetario")).withStyle(ChatFormatting.GRAY), false);
 	}
 
 	// ---------------------------------------------------------------- vir e ir
