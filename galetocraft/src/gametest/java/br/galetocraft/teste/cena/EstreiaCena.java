@@ -1,5 +1,6 @@
 package br.galetocraft.teste.cena;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
@@ -8,6 +9,7 @@ import com.google.gson.JsonObject;
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.captura.EscolhaInicial;
 import br.galetocraft.client.GaletocraftClient;
+import br.galetocraft.client.tela.AcessoTelas;
 import br.galetocraft.client.tela.TelaConvite;
 import br.galetocraft.client.tela.TelaRinha;
 import br.galetocraft.entidade.GaloEntity;
@@ -145,8 +147,10 @@ public final class EstreiaCena implements CenaNoJogo {
 		palco.conferir(esperarLicao("GOLPE"), "primeira lição: o golpe");
 		palco.conferir(palco.noServidor(p -> ids.subList(1, 3).stream().allMatch(i -> RinhaNoPalco.achar(p, i) != null && RinhaNoPalco.achar(p, i).isNoAi())), "os outros dois assistem da beira");
 		palco.esperar(3);
+		balaoLivre("golpe");
 		palco.foto("3_golpe");
 		menu("golpes");
+		balaoLivre("menu dos golpes");
 		palco.foto("3_golpe_menu");
 		palco.contexto.getInput().resizeWindow(1920, 1080);
 		palco.esperar(4);
@@ -164,6 +168,7 @@ public final class EstreiaCena implements CenaNoJogo {
 		palco.foto("4_torcida");
 		RinhaNoPalco.vez(palco);
 		palco.conferir(licao().equals("TORCIDA") || licao().equals("PENA"), "a lição da Torcida fica até o jogador agir");
+		balaoLivre("Torcida");
 		palco.foto("4_torcida_vez");
 
 		// Pena
@@ -180,6 +185,7 @@ public final class EstreiaCena implements CenaNoJogo {
 		}
 		palco.conferir(palco.esperarAte(400, () -> licao().equals("PENA")), "terceira lição: a Pena, com ele cansado");
 		palco.esperar(3);
+		balaoLivre("Pena");
 		palco.foto("5_pena");
 		menu("itens");
 		palco.foto("5_pena_menu");
@@ -196,6 +202,13 @@ public final class EstreiaCena implements CenaNoJogo {
 		palco.esperarAte(300, () -> palco.noServidor(p -> !GerenciadorRinhas.emCena(p)));
 		palco.esperar(120);
 		palco.conferir(tres().isEmpty(), "e não voltam");
+	}
+
+	/** O balão da lição não tapa o adversário, que agora fica do lado dos botões. */
+	private void balaoLivre(String qual) {
+		final double[] b = palco.noCliente(mc -> AcessoTelas.balao((TelaRinha) mc.screen)), dele = LadoCena.vultos(palco)[1];
+		palco.conferir(b != null && (b[2] < dele[0] || b[0] > dele[2] || b[3] < dele[1] || b[1] > dele[3]),
+				"o balão não tapa o adversário (" + qual + "): " + Arrays.toString(b) + " e " + Arrays.toString(Arrays.stream(dele).map(Math::rint).toArray()));
 	}
 
 	/** Todo texto de lição cabe em duas linhas, nas duas línguas. */

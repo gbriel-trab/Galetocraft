@@ -8,6 +8,7 @@ import java.util.UUID;
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.captura.EscolhaInicial;
 import br.galetocraft.client.GaletocraftClient;
+import br.galetocraft.client.tela.AcessoTelas;
 import br.galetocraft.client.tela.TelaRinha;
 import br.galetocraft.desafio.Escada;
 import br.galetocraft.desafio.EscadaBlock;
@@ -20,6 +21,7 @@ import br.galetocraft.galista.DadosGalista;
 import br.galetocraft.galista.GalistaEntity;
 import br.galetocraft.galista.Galistas;
 import br.galetocraft.mestre.Cadeiras;
+import br.galetocraft.mestre.NoiteDosSete;
 import br.galetocraft.mestre.Plumas;
 import br.galetocraft.rinha.AcessoRinha;
 import br.galetocraft.rinha.EventosRinha;
@@ -33,7 +35,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * O galeto do jogador sempre à esquerda, do lado do cartão dele (escolha da pessoa dona, 24/12/2026): uma foto de cada tipo de
- * Rinha, com o lugar de cada um medido na tela, e os lugares difíceis de pousar. A da Noite dos sete fica com a NoiteCena.
+ * Rinha, com o lugar de cada um medido na tela, os lugares difíceis de pousar e o rosto de cada espécie nos cartões.
  * GALETO_LADO=mato,treino... roda só algumas partes.
  */
 public final class LadoCena implements CenaNoJogo {
@@ -55,7 +57,9 @@ public final class LadoCena implements CenaNoJogo {
 		parte("escada", this::escada);
 		parte("espantalho", this::espantalho);
 		parte("cadeira", this::cadeira);
+		parte("noite", this::noite);
 		parte("pouso", this::pousos);
+		parte("retratos", this::retratos);
 	}
 
 	private void parte(String nome, Runnable acao) {
@@ -74,7 +78,7 @@ public final class LadoCena implements CenaNoJogo {
 	// ---------------------------------------------------------------- onde cada um aparece
 
 	/** O retângulo que cada um dos dois ocupa na tela, em pontos da interface: {esquerda, cabeça, direita, pés}. O primeiro é o do jogador. */
-	private double[][] vultos() {
+	static double[][] vultos(Palco palco) {
 		final int[] ids = palco.noServidor(p -> Arrays.stream(AcessoRinha.emCampo(p)).mapToInt(GaloEntity::getId).toArray());
 		return palco.noCliente(mc -> Arrays.stream(ids).mapToObj(i -> {
 			final AABB c = mc.level.getEntity(i).getBoundingBox();
@@ -100,11 +104,18 @@ public final class LadoCena implements CenaNoJogo {
 		LutaDeTeste.acelerar(palco, true);
 	}
 
+	/** A faixa VS da abertura cobre a arena por quase dois segundos de relógio. */
+	private void semFaixa() {
+		final long fim = System.currentTimeMillis() + 2000;
+		while (System.currentTimeMillis() < fim)
+			palco.esperar(1);
+	}
+
 	/** Na vez do jogador, o galeto dele está na metade esquerda da tela e o outro na direita, sem um tapar o outro, e nenhum atrás dos botões. */
 	private void conferir(String nome) {
 		LutaDeTeste.suaVez(palco);
-		palco.esperar(4);
-		final double[][] v = vultos();
+		semFaixa();
+		final double[][] v = vultos(palco);
 		final int[] tela = palco.noCliente(mc -> new int[] { mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight() });
 		final String onde = String.format(Locale.ROOT, "%s em %d×%d, meu x %.0f a %.0f y %.0f a %.0f, dele x %.0f a %.0f y %.0f a %.0f", nome, tela[0], tela[1],
 				v[0][0], v[0][2], v[0][1], v[0][3], v[1][0], v[1][2], v[1][1], v[1][3]);
@@ -249,6 +260,33 @@ public final class LadoCena implements CenaNoJogo {
 		conferir("cadeira");
 	}
 
+	private void noite() {
+		NoiteCena.comAsSete(palco);
+		final List<UUID> ids = palco.bando(NoiteCena.BANDO);
+		palco.comando("time set midnight");
+		palco.esperar(3);
+		palco.conferir(palco.noServidor(NoiteDosSete::chamar), "os sete são chamados");
+		palco.conferir(NoiteCena.ateAFase(palco, "RODA", 400) && NoiteCena.ateAFase(palco, "ESPERA", 900), "e vem o desafio");
+		palco.fazerNoServidor(p -> NoiteDosSete.testeLutar(p, ids.subList(0, 3)));
+		abriu("noite");
+		conferir("noite");
+		fugir();
+		palco.fazerNoServidor(NoiteDosSete::testeDesfazer);
+	}
+
+	// ---------------------------------------------------------------- os cartões
+
+	/** O rosto de cada espécie no retrato: todas de uma vez, no tamanho do cartão da Rinha e no da tela do nome. */
+	private void retratos() {
+		palco.conferirIgual(List.of(), palco.noCliente(mc -> AcessoTelas.semRosto()), "toda espécie tem o rosto medido");
+		for (boolean nome : new boolean[] { false, true }) {
+			palco.fazerNoCliente(mc -> mc.setScreen(AcessoTelas.retratos(nome)));
+			palco.esperar(30);
+			palco.foto(nome ? "retratos_nome" : "retratos");
+		}
+		palco.fazerNoCliente(mc -> mc.setScreen(null));
+	}
+
 	// ---------------------------------------------------------------- onde é difícil pousar
 
 	private void pousos() {
@@ -259,6 +297,7 @@ public final class LadoCena implements CenaNoJogo {
 		pouso("degrau", "à esquerda", "fill 2 -60 -8 9 -59 12 minecraft:stone");
 		pouso("corredor", "à esquerda", "fill -6 -60 -8 7 -56 12 minecraft:deepslate", "fill -1 -60 -7 1 -58 11 minecraft:air");
 		pouso("gruta", "à esquerda", "fill -9 -60 -9 9 -54 13 minecraft:deepslate", "fill -4 -60 -7 5 -57 11 minecraft:cave_air");
+		pouso("tunel", "na frente", "fill -6 -60 -8 7 -56 12 minecraft:deepslate", "fill 0 -60 -7 0 -58 11 minecraft:air");
 	}
 
 	/** Monta o lugar, põe o jogador e o indomado de frente um para o outro e olha onde o galeto lançado pousou. */
@@ -266,7 +305,8 @@ public final class LadoCena implements CenaNoJogo {
 		palco.limpar();
 		palco.comando("fill -20 -60 -20 20 -50 20 minecraft:air");
 		palco.comando("fill -20 -61 -20 20 -61 20 minecraft:grass_block");
-		palco.bando("cocorvolt:20", "axococo:12");
+		// num túnel de um bloco, só um pequeno cabe sem as asas entrarem na parede
+		palco.bando("tunel".equals(nome) ? "taturico:20" : "cocorvolt:20", "axococo:12");
 		palco.comando("tp @p 0.5 -60 -4 0 10");
 		for (String c : montar)
 			palco.comando(c);
@@ -281,11 +321,12 @@ public final class LadoCena implements CenaNoJogo {
 		final String veio = palco.noServidor(p -> {
 			final GaloEntity meu = AcessoRinha.emCampo(p)[0];
 			final double[] g = AcessoRinha.naTela(p);
-			return (g[0] < g[1] ? "à esquerda" : "à direita") + (p.level().noCollision(meu, meu.getBoundingBox().deflate(0.05).move(0, 0.06, 0)) ? "" : ", dentro da pedra")
+			return (Math.abs(g[0] - g[1]) < 1 ? "na frente" : g[0] < g[1] ? "à esquerda" : "à direita") + (p.level().noCollision(meu, meu.getBoundingBox().deflate(0.05).move(0, 0.06, 0)) ? "" : ", dentro da pedra")
 					+ (p.hasLineOfSight(meu) ? "" : ", tapado") + (p.level().noCollision(meu, meu.getBoundingBox().move(0, -0.1, 0)) ? ", no ar" : "") + (meu.isInWater() ? ", na água" : "");
 		});
 		palco.log(nome + ": " + palco.noServidor(p -> Arrays.stream(AcessoRinha.emCampo(p)).map(g -> String.format(Locale.ROOT, "%.1f %.1f %.1f", g.getX(), g.getY(), g.getZ())).toList()));
 		palco.conferirIgual(lado, veio, nome + ": onde o seu pousou");
+		semFaixa();
 		palco.foto("pouso_" + nome);
 		fugir();
 		palco.comando("effect clear @p");

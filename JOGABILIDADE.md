@@ -341,6 +341,7 @@ Pedido do dono: "conserte e/ou adapte sistemas que já temos e que podem melhora
 - **O Galetário diz o que fazer agora.** O bilhete "Agora", no começo do livro e na orelha nova da Caderneta, mostra sempre o próximo passo: escolher o parceiro, vencer a primeira Rinha, juntar três no Bando, achar uma vila, montar o poleiro, encher o Bando, vencer os Mestres, chamar os sete, completar o Galetário, subir a escada e, por último, a Lenda. Ele conta como se faz, e um toque abre a tela que ajuda (com uma fogueira de Mestre acesa, o mapa já aberto nela). Achar a vila e montar o poleiro são convites: quem segue sem eles não fica preso. Na mesma página ficam as cinco metas grandes (galetos, plumas, quadros, cartelas e escada), com quanto falta para a próxima prenda, e as vinte linhas da Caderneta, que antes só apareciam na tela Progressos.
 - **Os avisos grandes ficam guardados.** Mestre acampado, visita na cadeira, reduto que cresceu, Pena que voltou, rival à espera, segredo de galista, fita, quadro, nome de guerra: os vinte últimos estão na orelha dos Recados, com o dia, e o que fala de um lugar abre o mapa nele. O ponto vermelho na orelha é recado novo.
 - **Os avisos dizem para onde ir.** O berrante conta para que lado o Mestre acampou; a sétima pluma explica como chamar os sete; o primeiro carimbo diz onde fica a cartela; e o fim da primeira Rinha manda abrir o Galetário para ver o próximo passo.
+- **Os blocos do terreiro se explicam.** Poleiro, escada, espantalho, cadeiras e galo do telhado dizem na dica do item para que servem e como se usam. A página da espécie diz que Mestre ensina cada golpe, a das plumas conta do galo do telhado, e a meta dos compadres diz onde fica a fita.
 - **Cada fita da escada dá um desenho.** A fita ganhou a sétima cor, a estrelada, no degrau 30 (`desafio/Fita`). Na primeira vez de cada cor vem um desenho novo para o estandarte: escada (5), ferradura (10), viola (15), cata-vento (20), galinheiro (25) e coroa (30). Vale o recorde, então quem já tinha subido recebe tudo na hora. O que falta aparece apagado na página do estandarte, com a fita e o degrau. É enfeite, nunca força.
 - **Cartelas fechadas mudam o carimbo.** Com 5, 10, 25 e 50 cartelas o carimbo fica azul, verde, dourado e de festa (`meta/Tinta`). O rodapé da cartela diz com quantas vem a próxima tinta.
 - **A Noite dos sete dá presente.** Depois do cordel, cada um dos três vencidos mostra na mão o que trouxe, e você fica com um só: algo para a Rinha, algo para o mato ou o boneco de barro de quem o traz. O primeiro clique diz o que é; o segundo leva. Na primeira vitória são um adereço que você não tem, uma Pena Mestra ou o boneco; nas outras, três marmitas, duas penas especiais ou um boneco que falta na sua estante. Quem não escolhe em um minuto e meio, ou vai embora antes, leva o que estava olhando ou o boneco. Código em `mestre/Presentes` e `mestre/BonecoBlock`; os sete bonecos saem do corpo de cada Mestre (`ferramentas/gerar_bonecos.py`) e não têm receita.
@@ -463,7 +464,7 @@ A imagem oficial está em `modelos/referencias_jogo/interface_rinha_dono.png`. O
 ### Estado da Rinha (21/11)
 
 **Pronto e testado no jogo:**
-- **Início:** a tecla **R** arremessa o 1º galeto do bando (até 20 blocos) no indomado da mira, com um arco de partículas. O seu galeto surge diante do outro e os dois se encaram.
+- **Início:** a tecla **R** arremessa o 1º galeto do bando (até 20 blocos) no indomado da mira, e ele solta penas da cor dele pelo caminho. O seu galeto surge diante do outro e os dois se encaram.
 - **Jogador travado:** fica parado, sem levar dano e com a câmera virada para o combate até o fim. A interface aparece por cima do mundo. Quem lança no meio de um pulo termina de cair antes de travar.
 - **Sair no meio:** a Rinha é interrompida, sem prêmio e sem castigo. Se o último galeto de um dos lados já tinha caído, o resultado vale mesmo com a conexão caindo. Na Escada, sair no meio conta como perder: desce um degrau.
 - **Painéis do topo:** "SEU GALETO" tem retrato, nome, Nv., elemento, passiva, barras de Vigor, EN e EXP e os 3 ícones do bando. "ADVERSÁRIO" tem Vigor e bando.
@@ -489,7 +490,7 @@ A imagem oficial está em `modelos/referencias_jogo/interface_rinha_dono.png`. O
 ### Rinha modernizada (21/11, pedido do dono: "mais simples e receptivo")
 
 **Interface:**
-- **Cartões:** são arredondados. Os títulos SEU GALETO e ADVERSÁRIO têm cor própria, e o retrato ganha um anel na cor do elemento.
+- **Cartões:** são arredondados. Os títulos SEU GALETO e ADVERSÁRIO têm cor própria, e o retrato ganha um anel na cor do elemento. Desde 24/12 o retrato (nos cartões, na faixa VS e na tela do nome) mostra sempre o rosto: `GaloRenderer.rosto()` acha a cabeça no modelo de cada espécie e escolhe o tamanho do quadro.
 - **Etiquetas:** de elemento, passiva, estado e efeitos ativos. Passar o mouse mostra o que cada uma faz.
 - **Barras:** Vigor e fôlego descem suavemente, com um rastro claro mostrando quanto caiu. O número de dano ou cura flutua na tela e o cartão treme.
 - **Botões grandes:** RINHA, GALETOS, ITENS e FUGIR, cada um com uma explicação curta e atalhos 1–4.
@@ -631,7 +632,7 @@ O dono reclamou que a tela de combate tampava quase tudo.
 
   As bolinhas do bando ficam na borda esquerda de cada cartão.
 - **Câmera (mudou em 24/12):** o galista olha para o meio da luta. O seu galeto fica sempre à esquerda, embaixo do cartão dele, e o adversário à direita, no mato como contra os Mestres (resposta do dono: "Trocar de lado"). O estandarte, as plumas, a fita da escada e a sua torcida vieram para a esquerda também. Até a 0.3.0 a câmera girava 28° para a direita, sobra da coluna antiga.
-- **Onde o galeto pousa:** à esquerda do galeto do mato. Com parede, água ou barranco ali, mais perto dele ou mais para trás; à direita, só se não couber em mais nenhum lugar.
+- **Onde o galeto pousa:** à esquerda do galeto do mato. Com parede, água ou barranco ali, mais perto dele, mais para trás ou, no meio do caminho, um passo só para a esquerda (é o que serve num corredor). À direita, só quando nem um passo cabe; num túnel de um bloco, na frente do outro. Nunca dentro da pedra.
 - **HUD escondido:** a barra de itens, a vida, a fome e a XP somem durante a Rinha (o galista fica invencível) e voltam ao fechar, como na tecla F1.
 - **Mirar e Guarda:** o painel cresce para caber a silhueta. Em telas pequenas ele cobre um pouco do cartão SEU GALETO.
 
