@@ -379,25 +379,30 @@ public final class GerenciadorRinhas {
 		final boolean presa = desafio.tipo == Desafio.Tipo.NOITE; // a arena dela é em volta do fogo
 		final Vec3 aqui = jogador.position(), lado = new Vec3(-dir.z, 0, dir.x), comando = dir.scale(2.4).add(lado.scale(-0.4));
 		final Vec3 pMeu = chao(mundo, aqui.add(dir.scale(2.4)).add(lado.scale(-3.2))), pAdv = chao(mundo, aqui.add(dir.scale(5.4)).add(lado.scale(-3.6)));
-		for (double d = passo; d > -0.1; d -= 0.3) {
-			final Vec3 v = d < 0.5 ? aqui : anda(jogador, aqui, lado, d);
-			if (v == null)
-				continue;
-			final Vec3 resto = lado.scale(v.subtract(aqui).horizontalDistance() - passo);
-			final Vec3 m = presa ? pMeu : chaoFirme(mundo, pMeu.add(resto), DEGRAUS[0], meu), a = presa ? pAdv : chaoFirme(mundo, pAdv.add(resto), DEGRAUS[0], adv);
-			if (m == null || a == null || !aVista(jogador, v, m) || !aVista(jogador, v, a))
-				continue;
-			final Vec3 atras = presa || desafio.npc == null ? chao(mundo, a.add(comando)) : chaoFirme(mundo, a.add(comando), DEGRAUS[1], desafio.npc.getDimensions(Pose.STANDING));
-			if (atras != null)
-				return new Marcada(m, a, atras, v);
-		}
+		for (boolean inteiro : new boolean[] { true, false }) // sem nada na frente dos dois; em chão torto, basta ver o peito
+			for (double d = passo; d > -0.1; d -= 0.3) {
+				final Vec3 v = d < 0.5 ? aqui : anda(jogador, aqui, lado, d);
+				if (v == null)
+					continue;
+				final Vec3 resto = lado.scale(v.subtract(aqui).horizontalDistance() - passo);
+				final Vec3 m = presa ? pMeu : chaoFirme(mundo, pMeu.add(resto), DEGRAUS[0], meu), a = presa ? pAdv : chaoFirme(mundo, pAdv.add(resto), DEGRAUS[0], adv);
+				if (m == null || a == null || !aVista(jogador, v, m, inteiro) || !aVista(jogador, v, a, inteiro))
+					continue;
+				final Vec3 atras = presa || desafio.npc == null ? chao(mundo, a.add(comando)) : chaoFirme(mundo, a.add(comando), DEGRAUS[1], desafio.npc.getDimensions(Pose.STANDING));
+				if (atras != null)
+					return new Marcada(m, a, atras, v);
+			}
 		return new Marcada(pMeu, pAdv, chao(mundo, pAdv.add(comando)), aqui);
 	}
 
-	/** Dali não há nada na frente deste galeto, de uma asa à outra? */
-	private static boolean aVista(ServerPlayer jogador, Vec3 deOnde, Vec3 galeto) {
-		final Vec3 olho = deOnde.add(0, jogador.getEyeHeight(), 0), ate = galeto.subtract(olho).multiply(1, 0, 1).normalize(), asa = new Vec3(-ate.z, 0, ate.x).scale(0.7);
-		return seVe(jogador, olho, galeto) && seVe(jogador, olho, galeto.add(asa)) && seVe(jogador, olho, galeto.subtract(asa));
+	/** Dali se vê este galeto? Inteiro é do pé à crista e de uma asa à outra; senão, só o peito. */
+	private static boolean aVista(ServerPlayer jogador, Vec3 deOnde, Vec3 galeto, boolean inteiro) {
+		final Vec3 olho = deOnde.add(0, jogador.getEyeHeight(), 0), ate = galeto.subtract(olho).multiply(1, 0, 1).normalize(), asa = new Vec3(-ate.z, 0, ate.x);
+		for (double alto = -0.7; inteiro && alto < 0.4; alto += 0.35)
+			for (double l = -0.8; l < 0.9; l += 0.4)
+				if (!seVe(jogador, olho, galeto.add(asa.scale(l)).add(0, alto, 0)))
+					return false;
+		return seVe(jogador, olho, galeto);
 	}
 
 	/** O chão mais perto da altura deste ponto, até tantos blocos acima ou abaixo, em que este corpo cabe fora da água. Null se não há. */
