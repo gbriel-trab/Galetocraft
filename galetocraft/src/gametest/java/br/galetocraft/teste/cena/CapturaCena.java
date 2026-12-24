@@ -184,8 +184,12 @@ public final class CapturaCena implements CenaNoJogo {
 		final Vec3 onde = palco.noServidor(p -> achar(p, g).position());
 		quadros(nome + "_prende", 2, 6, 15, 24);
 		palco.conferirIgual(onde, palco.noServidor(p -> achar(p, g).position()), nome + ": preso, ele não sai do lugar");
-		palco.conferir(palco.esperarAte(40, () -> mostra(g) != Momento.PRENDEU), nome + ": sai o resultado");
-		quadros(nome + (pega ? "_pegou" : "_escapou"), 1, 4, 7, 9, 12, 16);
+		palco.conferir(palco.esperarAte(40, () -> {
+			if (FILME)
+				palco.foto(nome + "_prende_ate_o_fim");
+			return mostra(g) != Momento.PRENDEU;
+		}), nome + ": sai o resultado");
+		quadros(nome + (pega ? "_pegou" : "_escapou"), 1, 4, 7, 9, 12, FILME ? 30 : 16);
 		palco.conferirIgual(pega, palco.noServidor(p -> achar(p, g) == null), nome + ": " + (pega ? "ele foi com o jogador" : "ele ficou no mato"));
 	}
 
