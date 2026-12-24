@@ -24,6 +24,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -239,7 +240,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	public void definirPapel(Papel novo) {
 		entityData.set(PAPEL, (byte) novo.ordinal());
 		if (novo == Papel.CARGUEIRO)
-			this.navigation = br.galetocraft.vila.Estrada.navegacao(this, level());
+			this.navigation = br.galetocraft.vila.Estrada.navegacao(this, level(), true);
 	}
 
 	/** Dá para lançar um galeto contra ele agora. */
@@ -780,6 +781,14 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	@Override
 	protected Vec3 getPassengerAttachmentPoint(Entity quem, EntityDimensions tamanho, float escala) {
 		return montaria() ? Montaria.assento(especie(), getYRot()) : super.getPassengerAttachmentPoint(quem, tamanho, escala);
+	}
+
+	/** Parado com alguém na sela, o Minecraft não vira o corpo de bicho nenhum: o cargueiro vira aos poucos para onde o mandam. */
+	@Override
+	protected void tickHeadTurn(float giro) {
+		super.tickHeadTurn(giro);
+		if (papel() == Papel.CARGUEIRO && isVehicle())
+			this.yBodyRot = Mth.rotLerp(0.3f, this.yBodyRot, getYRot());
 	}
 
 	@Override

@@ -26,7 +26,11 @@ import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.Path;
+import net.minecraft.world.level.pathfinder.PathFinder;
+import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -171,9 +175,21 @@ public final class Estrada {
 
 	// ---------------------------------------------------------------- o caminho
 
-	/** Quem anda por esta estrada vem de longe, devagar, e não entra na casa de ninguém. */
-	public static GroundPathNavigation navegacao(PathfinderMob quem, Level mundo) {
+	/**
+	 * Quem anda por esta estrada vem de longe, devagar, e não entra na casa de ninguém.
+	 *
+	 * @param leva traz alguém nas costas: procura céu aberto
+	 */
+	public static GroundPathNavigation navegacao(PathfinderMob quem, Level mundo, boolean leva) {
 		final GroundPathNavigation n = new GroundPathNavigation(quem, mundo) {
+			@Override
+			protected PathFinder createPathFinder(int maximo) {
+				if (!leva)
+					return super.createPathFinder(maximo);
+				this.nodeEvaluator = new CeuAberto();
+				return new PathFinder(this.nodeEvaluator, maximo);
+			}
+
 			@Override
 			protected void doStuckDetection(Vec3 onde) {
 				// o Minecraft soma o tempo do caminho inteiro contra o limite de um passo só, e largava no meio quem vem de longe e devagar
@@ -185,6 +201,25 @@ public final class Estrada {
 		n.getNodeEvaluator().setCanPassDoors(false); // porta é da casa do jogador: ele espera do lado de fora
 		n.setRequiredPathLength(96);
 		return n;
+	}
+
+	/** Por baixo de galho baixo só se a volta for grande: o chapéu de quem vai montado não some nas folhas. */
+	private static final class CeuAberto extends WalkNodeEvaluator {
+		/** Quantos blocos de volta vale cada bloco de galho. */
+		private static final float GALHO = 2.5f;
+
+		@Override
+		public int getNeighbors(Node[] vizinhos, Node daqui) {
+			final int n = super.getNeighbors(vizinhos, daqui);
+			for (int i = 0; i < n; i++)
+				if (vizinhos[i].costMalus < GALHO && (tapado(vizinhos[i], 2) || tapado(vizinhos[i], 3)))
+					vizinhos[i].costMalus = GALHO;
+			return n;
+		}
+
+		private boolean tapado(Node no, int acima) {
+			return currentContext.getPathTypeFromState(no.x, no.y + acima, no.z) != PathType.OPEN;
+		}
 	}
 
 	/** O caminho até perto de alguém, sem parar em frente a uma porta. null se dali não sai caminho nenhum. */

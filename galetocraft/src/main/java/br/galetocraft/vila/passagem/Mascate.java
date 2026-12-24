@@ -16,6 +16,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.player.Player;
@@ -38,6 +39,8 @@ final class Mascate extends Viagem {
 	/** De onde ele grita pela primeira vez, e de quantos em quantos ticks repete enquanto vem. */
 	private static final double GRITA = 34;
 	private static final int REPETE = 170;
+	/** Montado, a quantos graus de alguém o galeto fica quando se vira para ele, a quantos ele começa a se virar enquanto vende, e quanto vira por tick. */
+	private static final float DE_LADO = 38, DE_COSTAS = 80, VIRA = 4;
 
 	private final GaloEntity galo;
 	private final double passo = DadosDaPassagem.get().mascate().passo();
@@ -48,6 +51,7 @@ final class Mascate extends Viagem {
 	private Vec3 daqui = Vec3.ZERO, ateAli = Vec3.ZERO;
 	private Vec3 destino = Vec3.ZERO, antes = Vec3.ZERO;
 	private double andou;
+	private boolean virando;
 	private @Nullable TendaEntity tenda;
 
 	private Mascate(ViajanteEntity eu, Parada parada, GaloEntity galo) {
@@ -290,6 +294,23 @@ final class Mascate extends Viagem {
 		cuidarDoGalo();
 		if (!eu.isPassenger())
 			voltarAoPosto();
+		else if (perto != null)
+			virarPara(perto, DE_COSTAS);
+	}
+
+	/** Montado, quem se vira para alguém é o galeto: fica meio de lado, e dali se vê quem fala e a carga toda. */
+	private void virarPara(ServerPlayer p, float folga) {
+		if (!eu.isPassenger() || galo.isRemoved())
+			return;
+		final float falta = Mth.wrapDegrees(Estrada.giro(galo.position(), p.position()) - galo.getYRot());
+		virando = Math.abs(falta) > (virando ? DE_LADO + 1 : folga);
+		if (virando)
+			galo.setYRot(Mth.wrapDegrees(galo.getYRot() + Math.signum(falta) * Math.min(VIRA, Math.abs(falta) - DE_LADO)));
+	}
+
+	@Override
+	void despedir(ServerPlayer p) {
+		virarPara(p, DE_LADO + 8);
 	}
 
 	/** Alguém o tirou do lugar: ele volta. */

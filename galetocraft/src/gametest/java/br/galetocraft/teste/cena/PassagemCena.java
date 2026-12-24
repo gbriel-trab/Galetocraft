@@ -14,14 +14,17 @@ import br.galetocraft.galista.DadosGalista;
 import br.galetocraft.galista.GalistaEntity;
 import br.galetocraft.galista.Galistas;
 import br.galetocraft.mapa.Lugares;
+import br.galetocraft.vila.Estrada;
 import br.galetocraft.vila.Oficio;
 import br.galetocraft.vila.passagem.Passagem;
 import br.galetocraft.vila.passagem.TendaEntity;
 import br.galetocraft.vila.passagem.ViajanteEntity;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -150,8 +153,9 @@ public final class PassagemCena implements CenaNoJogo {
 		palco.esperar(34);
 		palco.foto("mascate_8_guardando");
 		palco.conferir(correrAte(500, () -> momento().equals("PARTINDO")) && nele(Entity::isPassenger), "monta de novo");
-		palco.esperar(14);
+		palco.esperar(40);
 		palco.conferir(nele(ViajanteEntity::acenando), "acena: " + fala());
+		palco.conferir(viradoPara() < 45, "com o galeto virado para quem fica (a " + viradoPara() + " graus)");
 		olhar();
 		interfaceLigada(false);
 		palco.foto("mascate_9_acenando");
@@ -185,6 +189,19 @@ public final class PassagemCena implements CenaNoJogo {
 			clicarEm(ele);
 			palco.conferir(palco.esperarAte(60, () -> palco.tela().equals("TelaLoja")), "e a loja abre");
 			fechar();
+			palco.fazerNoServidor(p -> { // o freguês dá a volta: o galeto vira junto
+				for (int g : new int[] { 180, 160, 200, 140, 220 }) {
+					final Vec3 v = ele.position().add(Vec3.directionFromRotation(0, ele.getVehicle().getYRot() + g).scale(3.6));
+					if (p.level().noCollision(p, p.getDimensions(p.getPose()).makeBoundingBox(v.x, -60, v.z))) {
+						p.teleportTo(v.x, -60, v.z);
+						return;
+					}
+				}
+			});
+			palco.esperar(2);
+			final long atras = viradoPara();
+			palco.esperar(60);
+			palco.conferir(atras > 100 && viradoPara() < 45, "o freguês dá a volta e o galeto se vira para ele (de " + atras + " para " + viradoPara() + " graus)");
 			palco.comando("time set 11050");
 			palco.conferir(correrAte(300, () -> momento().equals("PARTINDO")), "no fim da tarde segue viagem");
 			sumirNaEstrada();
@@ -619,6 +636,15 @@ public final class PassagemCena implements CenaNoJogo {
 
 	private static TendaEntity tenda(ServerPlayer p) {
 		return doMundo(p).stream().filter(TendaEntity.class::isInstance).map(TendaEntity.class::cast).findFirst().orElse(null);
+	}
+
+	/** Quantos graus faltam para o galeto dele ficar de frente para o jogador, como o jogador vê. */
+	private long viradoPara() {
+		final int id = palco.noServidor(p -> ele.getVehicle().getId());
+		return palco.noCliente(mc -> {
+			final LivingEntity g = (LivingEntity) mc.level.getEntity(id);
+			return (long) Math.abs(Mth.wrapDegrees(Estrada.giro(g.position(), mc.player.position()) - g.yBodyRot));
+		});
 	}
 
 	private void sumirNaEstrada() {

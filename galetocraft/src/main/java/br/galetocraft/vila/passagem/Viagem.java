@@ -172,8 +172,10 @@ abstract class Viagem {
 				eu.acenar(true);
 				eu.dizer(uma("passagem.adeus."));
 			}
-			if (p != null)
+			if (p != null) {
 				eu.getLookControl().setLookAt(p, 30, 30);
+				despedir(p);
+			}
 			if (p != null || t < 20)
 				return;
 		}
@@ -192,6 +194,9 @@ abstract class Viagem {
 		else
 			seguir(perto, t);
 	}
+
+	/** Enquanto acena para este jogador. */
+	void despedir(ServerPlayer p) {}
 
 	/** A cada tick de estrada, na ida: os sons e o remo. */
 	void andando() {}

@@ -108,7 +108,7 @@ public class GalistaEntity extends GenteEntity {
 
 	@Override
 	protected PathNavigation createNavigation(Level mundo) {
-		return Estrada.navegacao(this, mundo);
+		return Estrada.navegacao(this, mundo, false);
 	}
 
 	@Override
