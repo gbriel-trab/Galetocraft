@@ -70,7 +70,7 @@ public class TelaRinha extends TelaBase {
 	final Licoes licoes = new Licoes();
 	/** Onde os botões que as lições mostram estão desenhados agora. */
 	private Licoes.Alvo alvoRinha, alvoGolpe, alvoItens, alvoPena, alvoTorcida;
-	/** O pergaminho, da última linha da narração para baixo. */
+	/** O pergaminho, da última linha da mensagem inteira para baixo. */
 	private Licoes.Alvo vagoNoPergaminho;
 	private int torcidaNoComeco = -1;
 	/** Opção do jogador: toda Rinha acelerada (fica no computador dele; o servidor é avisado ao abrir a tela). */
@@ -1154,11 +1154,12 @@ public class TelaRinha extends TelaBase {
 				g.drawString(font, l, x, yl, suave, false);
 				yl += linhaA;
 			}
+		final int fim = yl + Math.min(atual.size(), maxLinhas) * linhaA;
+		vagoNoPergaminho = new Licoes.Alvo(x, fim + 2, w + 21, y + h - fim);
 		for (int i = 0; i < Math.min(visiveis.size(), maxLinhas); i++) {
 			g.drawString(font, visiveis.get(i), x, yl, tinta, false);
 			yl += linhaA;
 		}
-		vagoNoPergaminho = new Licoes.Alvo(x, yl + 2, w + 21, y + h - yl);
 		// dica embaixo, se sobrar uma linha
 		if (dicaTopo != null && yl + linhaA <= y + h + 2)
 			g.drawString(font, dicaTopo, x + w - font.width(dicaTopo), y + h - 8, suave, false);
