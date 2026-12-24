@@ -1,5 +1,6 @@
 package br.galetocraft.vila;
 
+import java.lang.ref.WeakReference;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -39,19 +40,29 @@ public final class Clareira {
 	/** O registro da rua só guarda a altura de onde ela sai; daí ela sobe ou desce com o morro. */
 	private static final int LADEIRA = 24;
 
+	/** Os lotes e as ruas em volta de um pedaço de mundo que está nascendo. */
+	private record EmVolta(WeakReference<WorldGenRegion> regiao, List<BoundingBox> pecas) {}
+
+	/** O último pedaço de que cada linha de trabalho cuidou: ele pergunta trezentas vezes, uma para cada veio e cada moita, e a resposta é a mesma. */
+	private static final ThreadLocal<EmVolta> ULTIMO = new ThreadLocal<>();
+
 	private Clareira() {}
 
 	/** Isto que o Minecraft ia pôr aqui cairia numa vila? */
 	public static boolean impede(Feature<?> oQue, WorldGenLevel mundo, BlockPos onde) {
 		final int folga = folga(oQue);
-		if (folga < 0 || !(mundo instanceof WorldGenRegion regiao))
-			return false;
-		final BoundingBox dele = area(oQue, onde, folga);
-		for (int x = dele.minX() >> 4; x <= dele.maxX() >> 4; x++)
-			for (int z = dele.minZ() >> 4; z <= dele.maxZ() >> 4; z++)
-				if (regiao.getCenter().getChessboardDistance(x, z) <= 1 && temVila(regiao, x, z, dele))
-					return true;
-		return false;
+		return folga >= 0 && mundo instanceof WorldGenRegion regiao && bate(emVolta(regiao), area(oQue, onde, folga));
+	}
+
+	private static List<BoundingBox> emVolta(WorldGenRegion regiao) {
+		EmVolta e = ULTIMO.get();
+		if (e == null || e.regiao.get() != regiao) {
+			final ChunkPos meio = regiao.getCenter();
+			e = new EmVolta(new WeakReference<>(regiao), ChunkPos.rangeClosed(meio, 1).flatMap(c -> vilas(regiao, c.x, c.z)).distinct()
+					.flatMap(s -> s.getPieces().stream()).map(Clareira::terreno).toList());
+			ULTIMO.set(e);
+		}
+		return e.pecas;
 	}
 
 	/** A quantos blocos da vila isto ainda atrapalha: a copa passa por cima da cerca, o lago come a beira. -1: não atrapalha. */
@@ -78,10 +89,6 @@ public final class Clareira {
 		return new BoundingBox(onde.getX() - folga, onde.getY(), onde.getZ() - folga, onde.getX() + mais + folga, onde.getY() + FUNDO, onde.getZ() + mais + folga);
 	}
 
-	private static boolean temVila(WorldGenRegion regiao, int x, int z, BoundingBox dele) {
-		return vilas(regiao, x, z).anyMatch(s -> bate(s.getPieces().stream().map(Clareira::terreno).toList(), dele));
-	}
-
 	/** As vilas que passam por este pedaço do mundo que está nascendo. */
 	static Stream<StructureStart> vilas(WorldGenRegion regiao, int x, int z) {
 		final var registro = regiao.registryAccess().lookupOrThrow(Registries.STRUCTURE);
@@ -97,6 +104,9 @@ public final class Clareira {
 
 	/** Conta peça por peça: o mato entre um quintal e outro continua mato. */
 	static boolean bate(List<BoundingBox> pecas, BoundingBox dele) {
-		return pecas.stream().anyMatch(p -> p.intersects(dele));
+		for (BoundingBox p : pecas)
+			if (p.intersects(dele))
+				return true;
+		return false;
 	}
 }
