@@ -125,6 +125,17 @@ def jardim(p, e, x0, z0, x1, z1, y, semente, cheio=.8):
     canteiro(p, x0, z0, x1, z1, y, e.jardim, semente, cheio)
 
 
+def canto_dos_galetos(p, e, x, z, lado, quantos):
+    """Três por três na beira do largo: o poleiro no meio, feno e água atrás. Dali os galetos da terra passeiam até a roda, à vista de todos."""
+    fx, fz = {"west": (-1, 0), "east": (1, 0), "south": (0, 1), "north": (0, -1)}[lado]
+    for a in (-1, 0, 1):
+        for b in (-1, 0, 1):
+            p.por(x + a, 0, z + b, e.roda if acaso(x + a, 0, z + b, 7) < .7 else "coarse_dirt")
+    poleiro(p, e, x, 1, z, lado, quantos)
+    p.por(x - fx + fz, 1, z - fz + fx, "hay_block[axis=%s]" % ("z" if fx else "x")).por(x - fx, 1, z - fz, "hay_block[axis=y]")
+    p.por(x - fx + fz, 2, z - fz + fx, "hay_block[axis=%s]" % ("x" if fx else "z")).por(x - fx - fz, 1, z - fz - fx, "water_cauldron[level=3]")
+
+
 def placa(p, x, y, z, lado):
     """A tábua com o nome da vila, de três blocos de largura."""
     p.por(x, y, z, "galetocraft:placa_da_vila[facing=%s]" % lado, dict(id="galetocraft:placa_da_vila"))
@@ -211,10 +222,11 @@ def praca_do_sitio(e, pools):
     carro_de_boi(p, e, 7, 1, 25)
     for x, z in ((10, 24), (16, 24), (5, 4), (21, 4)):
         lampiao(p, e, x, 1, z)
-    for i, (x0, z0, x1, z1) in enumerate(((0, 9, 2, 12), (24, 9, 26, 12), (0, 14, 2, 16), (24, 14, 26, 16), (0, 25, 4, 26), (22, 21, 23, 21))):
+    for i, (x0, z0, x1, z1) in enumerate(((0, 9, 2, 12), (24, 9, 26, 12), (0, 14, 2, 16), (0, 25, 4, 26), (22, 21, 23, 21))):
         jardim(p, e, x0, z0, x1, z1, 1, i)
     for z in (12, 13, 14):
         banco(p, 3, 1, z, "east", e.madeira), banco(p, 23, 1, z, "west", e.madeira)
+    canto_dos_galetos(p, e, 25, 16, "west", 2)
     q.pontos(10.4)
     p = q.pronta()
     vaga(p, 3, 1, "south", pools["bodega"]), vaga(p, 23, 1, "south", pools["quitutes"])
@@ -247,8 +259,9 @@ def praca_da_vila(e, pools):
         lampiao(p, e, x, 1, z)
     for z in (15, 16, 22, 23):
         banco(p, 33, 1, z, "west", e.madeira)
-    for i, (x0, z0, x1, z1) in enumerate(((10, 8, 14, 9), (20, 3, 27, 4), (20, 34, 27, 35), (32, 11, 34, 14), (32, 24, 34, 27), (10, 28, 14, 29), (31, 2, 31, 7), (31, 30, 31, 35), (10, 2, 13, 2))):
+    for i, (x0, z0, x1, z1) in enumerate(((10, 8, 14, 9), (20, 3, 27, 4), (20, 34, 27, 35), (32, 11, 34, 14), (10, 28, 14, 29), (31, 2, 31, 7), (31, 30, 31, 35), (10, 2, 13, 2))):
         jardim(p, e, x0, z0, x1, z1, 1, i)
+    canto_dos_galetos(p, e, 33, 26, "west", 3)
     q.pontos(10.9)
     for z in (4, 13, 25, 34):
         p.marcar("ponto", 6, 1, z)
@@ -306,6 +319,7 @@ def praca_da_cidade(e, pools):
     q.lampioes(15.6)
     for x, z in ((10, 1), (22, 1), (34, 1), (46, 1), (10, 47), (22, 47), (34, 47), (46, 47), (10, 15), (10, 33), (47, 15), (47, 33)):
         lampiao(p, e, x, 1, z)
+    canto_dos_galetos(p, e, 13, 17, "east", 3)
     q.pontos(12.5)
     for z in (4, 15, 34, 44):
         p.marcar("ponto", 6, 1, z).marcar("ponto", 52, 1, z)

@@ -92,8 +92,10 @@ final class BuscaDeVilas {
 		}
 	}
 
-	/** Os conjuntos de construções que são vilas nossas neste mundo. */
+	/** Os conjuntos de construções que são vilas nossas neste mundo (nenhum, se quem o criou desligou as construções). */
 	private static List<Holder<StructureSet>> conjuntos(ServerLevel mundo) {
+		if (!mundo.getServer().getWorldData().worldGenOptions().generateStructures())
+			return List.of();
 		return mundo.getChunkSource().getGeneratorState().possibleStructureSets().stream().filter(c -> c.value().placement() instanceof RandomSpreadStructurePlacement
 				&& c.value().structures().stream().anyMatch(s -> s.structure().is(Vilas.ETIQUETA))).toList();
 	}

@@ -8,7 +8,6 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -194,27 +193,5 @@ class ConferirVilasTest {
 		} catch (IOException e) {
 			return false;
 		}
-	}
-
-	@Test
-	void todoNomeEFalaExistemNasDuasLinguas() throws IOException {
-		final List<String> faltam = new ArrayList<>();
-		final var dados = com.google.gson.JsonParser.parseString(Files.readString(MONTADOS.resolve("galetocraft_dados/vilas.json"))).getAsJsonObject();
-		final List<String> chaves = new ArrayList<>();
-		dados.getAsJsonObject("nomes").entrySet().forEach(e -> {
-			final String tipo = Set.of("sitio", "vila", "cidade").contains(e.getKey()) ? "nome" : "lugar";
-			for (int i = 0; i < e.getValue().getAsInt(); i++)
-				chaves.add("galetocraft.vila." + tipo + "." + e.getKey() + "." + i);
-		});
-		dados.getAsJsonObject("oi").entrySet().forEach(e -> {
-			for (int i = 0; i < e.getValue().getAsInt(); i++)
-				chaves.add("galetocraft.vila.oi." + e.getKey() + "." + i);
-		});
-		for (String lingua : List.of("pt_br", "en_us")) {
-			final var textos = com.google.gson.JsonParser.parseString(Files.readString(MONTADOS.resolve("assets/galetocraft/lang/" + lingua + ".json"))).getAsJsonObject();
-			chaves.stream().filter(k -> !textos.has(k)).forEach(k -> faltam.add(lingua + " " + k));
-		}
-		assertEquals(List.of(), faltam);
-		assertTrue(chaves.size() > 40);
 	}
 }

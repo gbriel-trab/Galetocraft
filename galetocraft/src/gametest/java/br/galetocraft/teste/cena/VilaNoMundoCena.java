@@ -1,11 +1,16 @@
 package br.galetocraft.teste.cena;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.stream.Stream;
 
 import br.galetocraft.mestre.AcessoMestre;
 import br.galetocraft.vila.AcessoVilas;
@@ -15,9 +20,11 @@ import com.mojang.datafixers.util.Pair;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
+import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
@@ -30,16 +37,16 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * GALETO_MUNDO=normal: as vilas nascendo com o terreno, em campo, ladeira e beira d'água. O jogo tem de achar a mais perto sem criar
- * terreno, e no lugar em que ele diz tem de haver mesmo a vila.
+ * GALETO_MUNDO=inteiro: as vilas nascendo com o terreno, em campo, ladeira, mata e beira d'água. O jogo tem de achar a mais perto sem
+ * criar terreno, e no lugar em que ele diz tem de haver mesmo a vila. GALETO_VILA=ladeira,agua,mata,cidade escolhe quais visitar.
  */
 public final class VilaNoMundoCena implements CenaNoJogo {
 	private static final TagKey<Structure> VILAS = TagKey.create(Registries.STRUCTURE, Identifier.fromNamespaceAndPath("galetocraft", "vilas"));
 
 	@Override
 	public void rodar(Palco palco) {
-		if (palco.noServidor(p -> p.level().getChunkSource().getGenerator().getBiomeSource().possibleBiomes().size() < 2))
-			throw new AssertionError("esta cena pede GALETO_MUNDO=normal");
+		if (!palco.noServidor(p -> p.level().getServer().getWorldData().worldGenOptions().generateStructures()))
+			throw new AssertionError("esta cena pede GALETO_MUNDO=inteiro");
 		Relogio.comandos(palco, "gamemode creative @p", "gamerule advance_time false", "time set 3000", "weather clear", "tp @p 0 200 0");
 		palco.fazerNoServidor(p -> {
 			p.getAbilities().flying = true;
@@ -48,15 +55,27 @@ public final class VilaNoMundoCena implements CenaNoJogo {
 		custo(palco);
 		conferirComOJogo(palco);
 		final Map<Vila, double[]> todas = levantar(palco);
-		final List<String> pedidas = List.of(System.getenv().getOrDefault("GALETO_VILA", "ladeira,agua,cidade").split(","));
+		final List<String> pedidas = List.of(System.getenv().getOrDefault("GALETO_VILA", "ladeira,agua,mata,cidade").split(","));
 		if (pedidas.contains("ladeira"))
 			visitar(palco, melhor(todas, "vila", 0), "ladeira");
 		if (pedidas.contains("agua"))
 			visitar(palco, melhor(todas, "sitio", 1), "agua");
+		if (pedidas.contains("mata"))
+			visitar(palco, melhor(todas, "vila", 2), "mata");
 		if (pedidas.contains("cidade"))
 			visitar(palco, melhor(todas, "cidade", 0), "cidade");
 		if (pedidas.contains("mais"))
 			visitar(palco, melhor(todas, "vila", 1), "mais");
+		palco.conferirIgual(List.of(), reclamacoes(), "o Minecraft não reclama das vilas no registro do jogo");
+	}
+
+	/** Os avisos e erros desta partida que falam do mod. */
+	private static List<String> reclamacoes() {
+		try (Stream<String> l = Files.lines(Path.of("logs/latest.log"))) {
+			return l.filter(t -> (t.contains("/WARN]") || t.contains("/ERROR]")) && t.contains("galetocraft") && !t.contains("Reference map")).limit(20).toList();
+		} catch (IOException e) {
+			throw new UncheckedIOException(e);
+		}
 	}
 
 	/** Quanto custa achar a vila mais perto, a frio e com tudo já sabido. */
@@ -88,12 +107,12 @@ public final class VilaNoMundoCena implements CenaNoJogo {
 				final Vila v = Vilas.maisPerto(m, daqui, 20000);
 				palco.log(String.format(Locale.ROOT, "o /locate de %s: %s em %.0f ms; nós: %s", daqui.toShortString(), dele == null ? "nada" : dele.getSecond().getRegisteredName() + " " + dele.getFirst().toShortString(), ms, v));
 				// ele olha anel por anel e fica com o primeiro que acha em cada conjunto; o nosso nunca pode estar mais longe
-				palco.conferir(dele == null || v != null && plano(daqui, v.praca()) <= plano(daqui, dele.getFirst()) + 70, "a nossa busca acha a vila que o /locate acha, ou uma mais perto");
+				palco.conferir(dele != null && v != null && plano(daqui, v.praca()) <= plano(daqui, dele.getFirst()) + 70, "a nossa busca acha a vila que o /locate acha, ou uma mais perto");
 			});
 		}
 	}
 
-	/** As vilas de uma região grande, com o quanto o chão sobe e desce em cada uma e quanta água há nela. */
+	/** As vilas de uma região grande, com o quanto o chão sobe e desce em cada uma, e quanto dela cai em água e em mata. */
 	private static Map<Vila, double[]> levantar(Palco palco) {
 		final Map<Vila, double[]> l = new LinkedHashMap<>();
 		for (int x = -4000; x <= 4000; x += 800)
@@ -106,15 +125,15 @@ public final class VilaNoMundoCena implements CenaNoJogo {
 						l.put(v, relevo(m, v));
 				});
 			}
-		palco.log(l.size() + " vilas: " + l.entrySet().stream().map(e -> String.format(Locale.ROOT, "%s %s: %.0f de desnível, %.0f%% de água", e.getKey().tamanho(), e.getKey().praca().toShortString(), e.getValue()[0],
-				e.getValue()[1] * 100)).toList());
+		palco.log(l.size() + " vilas: " + l.entrySet().stream().map(e -> String.format(Locale.ROOT, "%s %s: %.0f de desnível, %.0f%% de água, %.0f%% de mata", e.getKey().tamanho(), e.getKey().praca().toShortString(), e.getValue()[0],
+				e.getValue()[1] * 100, e.getValue()[2] * 100)).toList());
 		palco.conferir(l.keySet().stream().map(Vila::tamanho).distinct().count() == 3, "há sítio, vila e cidade nesta região");
 		return l;
 	}
 
 	private static double[] relevo(ServerLevel m, Vila v) {
 		final int raio = v.tamanho().equals("cidade") ? 72 : v.tamanho().equals("vila") ? 48 : 32;
-		int baixo = 999, alto = -999, agua = 0, n = 0;
+		int baixo = 999, alto = -999, agua = 0, mata = 0, n = 0;
 		final var fonte = m.getChunkSource();
 		for (int x = -raio; x <= raio; x += raio / 4)
 			for (int z = -raio; z <= raio; z += raio / 4) {
@@ -124,9 +143,10 @@ public final class VilaNoMundoCena implements CenaNoJogo {
 				baixo = Math.min(baixo, topo);
 				alto = Math.max(alto, topo);
 				agua += topo > fundo ? 1 : 0;
+				mata += fonte.getGenerator().getBiomeSource().getNoiseBiome(px >> 2, topo >> 2, pz >> 2, fonte.randomState().sampler()).is(BiomeTags.IS_FOREST) ? 1 : 0;
 				n++;
 			}
-		return new double[] { alto - baixo, agua / (double) n };
+		return new double[] { alto - baixo, agua / (double) n, mata / (double) n };
 	}
 
 	private static Vila melhor(Map<Vila, double[]> todas, String tamanho, int por) {
@@ -146,9 +166,9 @@ public final class VilaNoMundoCena implements CenaNoJogo {
 		palco.conferirIgual(v, la, nome + ": a vila está mesmo onde a busca disse");
 		if (la == null)
 			return;
-		final VilaCena.Lugar l = palco.noServidor(p -> {
-			final StructureStart s = ((ServerLevel) p.level()).structureManager().startsForStructure(new ChunkPos(c), t -> true).stream().filter(x -> x.getPieces().getFirst() instanceof PoolElementStructurePiece).findFirst()
-					.orElseThrow();
+		final VilaCena.Lugar l = palco.noServidor(p -> { // por baixo dela pode haver outra construção de peças do Minecraft
+			final Registry<Structure> todas = p.level().registryAccess().lookupOrThrow(Registries.STRUCTURE);
+			final StructureStart s = ((ServerLevel) p.level()).structureManager().startsForStructure(new ChunkPos(c), t -> todas.wrapAsHolder(t).is(VILAS)).getFirst();
 			final BoundingBox b = s.getBoundingBox();
 			return new VilaCena.Lugar(v.tamanho(), c, b, ((PoolElementStructurePiece) s.getPieces().getFirst()).getRotation());
 		});
@@ -164,24 +184,35 @@ public final class VilaNoMundoCena implements CenaNoJogo {
 		palco.log(nome + ": água parada " + agua[0] + " e depois " + depois[0] + "; correndo " + agua[1] + " e depois " + depois[1]);
 		palco.conferir(depois[1] <= agua[1] + 12, nome + ": a água não escorre pela vila");
 		final double alto = v.tamanho().equals("cidade") ? 48 : v.tamanho().equals("vila") ? 34 : 26, longe = alto * 1.25;
-		VilaCena.foto(palco, l.ponto(longe * 0.75, alto, longe), l.ponto(0, 0, -4), nome + "_alto_sul");
-		VilaCena.foto(palco, l.ponto(-longe * 0.75, alto, -longe), l.ponto(0, 0, 4), nome + "_alto_norte");
+		VilaCena.foto(palco, doAr(palco, l.ponto(longe * 0.75, alto, longe)), l.ponto(0, 0, -4), nome + "_alto_sul");
+		VilaCena.foto(palco, doAr(palco, l.ponto(-longe * 0.75, alto, -longe)), l.ponto(0, 0, 4), nome + "_alto_norte");
 		VilaCena.entrada(palco, l, nome + "_chegada");
 		VilaCena.daPraca(palco, l, nome + "_praca");
-		VilaCena.foto(palco, l.ponto(longe * 0.9, 12, 0), l.ponto(0, 0, 0), nome + "_lado_leste");
-		VilaCena.foto(palco, l.ponto(-longe * 0.9, 12, 0), l.ponto(0, 0, 0), nome + "_lado_oeste");
+		VilaCena.foto(palco, doAr(palco, l.ponto(longe * 0.9, 12, 0)), l.ponto(0, 0, 0), nome + "_lado_leste");
+		VilaCena.foto(palco, doAr(palco, l.ponto(-longe * 0.9, 12, 0)), l.ponto(0, 0, 0), nome + "_lado_oeste");
 		int i = 0;
 		for (AcessoVilas.Casa casa : VilaCena.casas(palco, l).stream().filter(AcessoVilas.Casa::porta).limit(4).toList())
 			VilaCena.casa(palco, casa, nome + "_casa_" + i++);
 		for (int hora : new int[] { 12600, 14500 }) {
 			palco.comando("time set " + hora);
 			VilaCena.naPraca(palco, l);
-			VilaCena.foto(palco, l.ponto(longe * 0.75, alto * 0.8, longe), l.ponto(0, 0, -4), nome + (hora < 13000 ? "_tarde" : "_noite"));
+			VilaCena.foto(palco, doAr(palco, l.ponto(longe * 0.75, alto * 0.8, longe)), l.ponto(0, 0, -4), nome + (hora < 13000 ? "_tarde" : "_noite"));
 			VilaCena.daPraca(palco, l, nome + "_praca" + (hora < 13000 ? "_tarde" : "_noite"));
 		}
 		palco.comando("time set 3000");
 		if (nome.equals("ladeira"))
 			semMestrePerto(palco, l);
+	}
+
+	/** Na ladeira, o ponto do desenho pode cair dentro do morro ou da copa de uma árvore: a câmera sobe até o ar livre. */
+	private static Vec3 doAr(Palco palco, Vec3 onde) {
+		return palco.noServidor(p -> {
+			int topo = 0;
+			for (int x = -3; x <= 3; x += 3)
+				for (int z = -3; z <= 3; z += 3)
+					topo = Math.max(topo, p.level().getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(onde.x) + x, Mth.floor(onde.z) + z));
+			return new Vec3(onde.x, Math.max(onde.y, topo + 4), onde.z);
+		});
 	}
 
 	/** O Mestre de passagem acampa no mato, longe das bancas: com o jogador parado na praça, nenhum lugar sorteado cai na vila. */
@@ -198,7 +229,7 @@ public final class VilaNoMundoCena implements CenaNoJogo {
 			return d;
 		});
 		palco.log("acampamentos sorteados da praça: " + longe.size() + ", o mais perto de uma banca a " + longe.stream().mapToDouble(x -> x).min().orElse(-1) + " blocos");
-		palco.conferir(!longe.isEmpty() && longe.stream().allMatch(x -> x >= 48), "nenhum Mestre acampa a menos de 48 blocos de uma banca");
+		palco.conferir(!bancas.isEmpty() && !longe.isEmpty() && longe.stream().allMatch(x -> x >= 48), "nenhum Mestre acampa a menos de 48 blocos de uma banca");
 	}
 
 	/** Água parada e água correndo dentro da vila. */

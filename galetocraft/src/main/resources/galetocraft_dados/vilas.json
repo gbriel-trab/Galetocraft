@@ -6,6 +6,8 @@
 		"no_maximo": "quanta gente das vilas pode estar acordada ao mesmo tempo num mundo",
 		"oi_a": "a que distância uma pessoa cumprimenta quem passa",
 		"oi_de_novo": "ticks até a mesma pessoa cumprimentar outra vez",
+		"no_largo": "quantos moradores, no mínimo, ficam no meio do largo de dia, em cada tamanho (à tardinha, metade)",
+		"prosas": "quantas conversas de rua entre dois moradores existem (galetocraft.vila.prosa.<n>.a e .b)",
 		"mestre_longe": "nenhum Mestre acampa a menos disto de uma banca",
 		"horas": "a que horas cada ofício abre e fecha; se galetocraft_dados/comercio.json diz a hora, vale a de lá",
 		"nomes": "quantos nomes de lugar cada estilo tem (galetocraft.vila.lugar.<estilo>.<n>) e quantos jeitos de escrever cada tamanho (galetocraft.vila.nome.<tamanho>.<n>)",
@@ -16,6 +18,12 @@
 	"no_maximo": 120,
 	"oi_a": 6,
 	"oi_de_novo": 1200,
+	"no_largo": {
+		"sitio": 2,
+		"vila": 4,
+		"cidade": 7
+	},
+	"prosas": 12,
 	"mestre_longe": 48,
 	"horas": {
 		"bodega": [1000, 14000],

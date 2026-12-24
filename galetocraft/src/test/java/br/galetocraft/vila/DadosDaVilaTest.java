@@ -5,8 +5,16 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
 import java.util.Set;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.vila.DadosDaVila.Horario;
@@ -66,6 +74,38 @@ class DadosDaVilaTest {
 		for (String g : DadosDaVila.galetos("fazenda"))
 			assertTrue(DadosGaletocraft.get().especie(g) != null, g);
 		assertEquals(DadosDaVila.galetos("fazenda"), DadosDaVila.galetos("lugar_que_nao_existe"), "estilo novo sem lista usa a da fazenda");
+	}
+
+	/** Cada quantidade de vilas.json é a dos textos que existem, nas duas línguas: nem falta um, nem sobra um que ninguém diz. */
+	@Test
+	void asQuantidadesSaoAsDosTextos() {
+		final JsonObject dados = json("/galetocraft_dados/vilas.json");
+		for (String lingua : new String[] { "pt_br", "en_us" }) {
+			final JsonObject textos = json("/assets/galetocraft/lang/" + lingua + ".json");
+			dados.getAsJsonObject("oi").entrySet().forEach(e -> quantos(textos, "vila.oi." + e.getKey() + ".%d", e.getValue().getAsInt()));
+			dados.getAsJsonObject("nomes").entrySet().forEach(e -> quantos(textos, (Set.of("sitio", "vila", "cidade").contains(e.getKey()) ? "vila.nome." : "vila.lugar.") + e.getKey() + ".%d", e.getValue().getAsInt()));
+			quantos(textos, "vila.prosa.%d.a", dados.get("prosas").getAsInt());
+			quantos(textos, "vila.prosa.%d.b", dados.get("prosas").getAsInt());
+		}
+	}
+
+	private static void quantos(JsonObject textos, String chave, int n) {
+		for (int i = 0; i <= n; i++)
+			assertEquals(i < n, textos.has("galetocraft." + String.format(chave, i)), String.format(chave, i) + " de " + n);
+	}
+
+	private static JsonObject json(String onde) {
+		try (Reader r = new InputStreamReader(DadosDaVilaTest.class.getResourceAsStream(onde), StandardCharsets.UTF_8)) {
+			return JsonParser.parseReader(r).getAsJsonObject();
+		} catch (IOException e) {
+			throw new UncheckedIOException(e);
+		}
+	}
+
+	@Test
+	void oLargoPedeGenteEmTodoTamanho() {
+		for (String t : new String[] { "sitio", "vila", "cidade" })
+			assertTrue(DadosDaVila.noLargo(t) >= 2, t);
 	}
 
 	/** A marca é escrita como se o bloco olhasse para o norte, e gira com ele. */
