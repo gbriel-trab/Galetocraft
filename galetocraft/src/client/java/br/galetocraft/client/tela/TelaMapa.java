@@ -216,7 +216,8 @@ public class TelaMapa extends TelaBase {
 		todos.addAll(Icones.galetos(g, Radar.juntar(Mapa.radar().vistos(), zoom.vezes(), MEDALHAO * escala), vista, MEDALHAO, escala, parte, dentro));
 		final Figuras setas = new Figuras(g, MEDALHAO * escala);
 		for (Alvo a : beira) {
-			final Ponto na = a.onde(), p = vista.ponto(a.marco().meio()), lado = new Ponto(p.x() - na.x(), p.y() - na.y()), ponta = lado.a(12 * escala);
+			// o lado é visto de meio caminho: assim a ponta não treme quando o lugar está quase embaixo do desenho
+			final Ponto na = a.onde(), p = vista.ponto(a.marco().meio()), lado = new Ponto(p.x() - na.x() / 2, p.y() - na.y() / 2), ponta = lado.a(12 * escala);
 			Icones.desenho(g, a.marco().desenho(), na.x(), na.y(), escala, 255);
 			setas.marca(Marca.PONTA, na.x() + ponta.x(), na.y() + ponta.y(), 1, lado.rumo(), -1);
 		}
