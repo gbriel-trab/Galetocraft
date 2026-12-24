@@ -24,6 +24,7 @@ import br.galetocraft.entidade.Papel;
 import br.galetocraft.jogador.PenaDoJogador;
 import br.galetocraft.registro.ModItens;
 import br.galetocraft.rinha.AcessoRinha;
+import br.galetocraft.rinha.EventosRinha;
 import br.galetocraft.rinha.Facanha;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.spawn.AcessoVisitas;
@@ -466,6 +467,28 @@ public final class CapturaCena implements CenaNoJogo {
 		palco.conferir(!palco.esperarAte(ContaDaPena.TONTO - 60, () -> palco.noServidor(p -> achar(p, cansa) == null || achar(p, cansa).papel() != Papel.TONTO)), "ele espera quase 8 segundos");
 		palco.conferir(palco.esperarAte(200, () -> palco.noServidor(p -> achar(p, cansa) == null || achar(p, cansa).papel() == Papel.DESPEDIDA)), "e depois vai embora");
 		palco.conferir(palco.esperarAte(20, () -> mostra(cansa) == null), "a marca sai da tela");
+
+		// outro jogador começa a Rinha dele ali do lado: a última Pena de quem venceu continua valendo
+		palco.semNinguem();
+		final UUID meu = aparece("taturico:5");
+		palco.conferir(RinhaNoPalco.vencer(palco, meu), "venceu a última");
+		palco.esperarAte(100, () -> mostra(meu) == Momento.TONTO);
+		final UUID doZeca = RinhaNoPalco.indomado(palco, "taturico:5", 8.5, 9.5);
+		palco.fazerNoServidor(p -> {
+			final ServerPlayer z = Compadre.entrar(p, "Zeca", 8.5, 4.5, "cocorak:10");
+			z.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, achar(p, doZeca).getBoundingBox().getCenter());
+			GerenciadorRinhas.testeLancar(z);
+		});
+		palco.esperar(10);
+		palco.conferir(palco.noServidor(p -> GerenciadorRinhas.emRinha(Compadre.achar(p, "Zeca"))), "outro jogador começa a Rinha dele a poucos blocos");
+		palco.conferirIgual(Papel.TONTO, palco.noServidor(p -> achar(p, meu).papel()), "e o que eu venci continua tonto, à minha espera");
+		RinhaNoPalco.mirar(palco, meu, 3);
+		palco.conferir(usar(meu, true), "a última Pena tenta");
+		palco.conferirIgual(2, noBando("taturico"), "e ele vem");
+		palco.fazerNoServidor(p -> {
+			GerenciadorRinhas.testeAcabar(Compadre.achar(p, "Zeca"), EventosRinha.Fim.FUGA);
+			Compadre.sair(p, "Zeca");
+		});
 	}
 
 	// ---------------------------------------------------------------- a Lenda
