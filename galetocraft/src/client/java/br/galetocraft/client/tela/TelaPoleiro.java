@@ -16,7 +16,6 @@ import br.galetocraft.texto.Textos;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.GlobalPos;
@@ -45,11 +44,7 @@ public class TelaPoleiro extends TelaBase {
 	private final Moradores.Abrir aberto;
 	private int x0, y0, largura, altura, colunas, linhas, vagasX, ninhosX, ninhosY, fila;
 
-	private record Lugar(int x, int y, int w, int h, Guardado quem, boolean ninho) {
-		boolean tem(double mx, double my) {
-			return Galinheiro.sobre(mx, my, x, y, w, h);
-		}
-	}
+	private record Lugar(int x, int y, Guardado quem, boolean ninho) {}
 
 	private record Voo(int x, int y, long inicio) {}
 
@@ -57,7 +52,6 @@ public class TelaPoleiro extends TelaBase {
 	private Map<UUID, GlobalPos> vistas;
 	private final Map<UUID, Voo> voos = new HashMap<>();
 	private long avisoAte;
-	private boolean puxandoMilho;
 	/** O presente de quem está sob o mouse, e depois de que linha da dica ele entra. */
 	private BalaioDica presente;
 	private int presenteEm;
@@ -126,10 +120,12 @@ public class TelaPoleiro extends TelaBase {
 	}
 
 	@Override
-	public void render(GuiGraphics g, int mx, int my, float tick) {
-		super.render(g, mx, my, tick);
+	public void render(GuiGraphics g, int mouseX, int mouseY, float tick) {
+		super.render(g, mouseX, mouseY, tick);
+		toque.comecar();
 		if (minecraft == null || minecraft.player == null)
 			return;
+		final int mx = toque.ponteiroX(mouseX), my = toque.ponteiroY(mouseY);
 		final List<FormattedCharSequence> dica = new ArrayList<>();
 		presente = null;
 		Terreiro.tabua(g, x0, y0, largura, altura, false);
@@ -140,6 +136,7 @@ public class TelaPoleiro extends TelaBase {
 			meu(g, mx, my, dica);
 		else
 			deOutro(g, mx, my, dica);
+		toque.contorno(g);
 		if (presente != null) {
 			final List<ClientTooltipComponent> partes = new ArrayList<>(dica.stream().map(ClientTooltipComponent::create).toList());
 			partes.add(presenteEm, presente);
@@ -161,7 +158,7 @@ public class TelaPoleiro extends TelaBase {
 		for (int i = 0; i < quem.size(); i++) {
 			final Moradores.Visto v = quem.get(i);
 			final int x = inicio + i * CELULA;
-			final boolean sob = Galinheiro.sobre(mx, my, x, cenaY(), CELULA, CENA_A);
+			final boolean sob = toque.ler("morador" + i, x, cenaY(), CELULA, CENA_A, mx, my);
 			figura(g, v.especie(), x + 1, varaY() - FIGURA + (sob ? -1 : 1), FIGURA, INTEIRO);
 			nivel(g, x, v.nivel(), sob);
 			if (sob) {
@@ -182,15 +179,11 @@ public class TelaPoleiro extends TelaBase {
 		arrumar(eq, casas, aqui);
 		titulo(g, title.getString() + "  " + casas.size() + "/" + vagas);
 
-		Lugar sob = null;
-		for (Lugar l : lugares)
-			if (l.tem(mx, my))
-				sob = l;
 		// as vagas: quem mora aqui, quem mora em outro poleiro, as livres e as que um Mestre ainda guarda
 		final int ocupadas = (int) lugares.stream().filter(l -> !l.ninho()).count();
 		for (int i = 0; i < colunas; i++) {
 			final int x = vagasX + i * CELULA;
-			final boolean nela = Galinheiro.sobre(mx, my, x, cenaY(), CELULA, CENA_A);
+			final boolean nela = i < ocupadas ? galeto("vaga" + i, x, cenaY(), CENA_A, lugares.get(i).quem(), mx, my) : toque.ler("vaga" + i, x, cenaY(), CELULA, CENA_A, mx, my);
 			if (i < ocupadas) {
 				vaga(g, lugares.get(i), aqui.equals(casas.get(lugares.get(i).quem().id())), nela, dica);
 			} else if (i < vagas) {
@@ -207,16 +200,25 @@ public class TelaPoleiro extends TelaBase {
 		linha(g, casas.size(), vagas);
 		g.renderOutline(ninhosX - 1, ninhosY - 1, colunas * CELULA + 2, linhas * CELULA + 2, 0xFF1A0E08);
 		final List<Guardado> todos = eq.todos();
+		toque.lista(rolagem);
 		for (int i = 0; i < colunas * linhas; i++) {
 			final int k = fila * colunas + i, x = ninhosX + i % colunas * CELULA, y = ninhosY + i / colunas * CELULA;
 			Galinheiro.sprite(g, "ninho_" + (1 + (k * 7 + k / 5) % 3), x, y, CELULA, CELULA);
 			if (k < todos.size())
-				ninho(g, eq, todos.get(k), casas.get(todos.get(k).id()), aqui, x, y, k < eq.equipe().size(), dica, mx, my);
+				ninho(g, todos.get(k), casas.get(todos.get(k).id()), aqui, x, y, k < eq.equipe().size(), galeto("ninho" + k, x, y, CELULA, todos.get(k), mx, my), dica);
 		}
-		milho(g);
+		toque.lista(null);
+		rolagem.espiga(g, toque, ninhosX + colunas * CELULA + 4, ninhosY, linhas * CELULA);
 		if (todos.isEmpty())
 			recado(g, Textos.s("poleiro.sem_galetos"), ninhosY + (linhas * CELULA - 20) / 2);
 		voar(g);
+	}
+
+	/** Um galeto que se toca: o clique muda ele de casa (com o som das asas) e o botão direito abre a ficha. Devolve se está aceso. */
+	private boolean galeto(String nome, int x, int y, int h, Guardado quem, int mx, int my) {
+		final boolean aceso = toque.por(nome, x, y, CELULA, h, mx, my, () -> mudar(quem), () -> minecraft.setScreen(new TelaGaleto(this, quem)));
+		toque.som(null);
+		return aceso;
 	}
 
 	/** Entre as vagas e os ninhos: o que fazer e como abrir mais uma. */
@@ -267,9 +269,8 @@ public class TelaPoleiro extends TelaBase {
 		g.drawString(font, nv, px + (w - font.width(nv)) / 2 + (nv.length() == 1 ? 1 : 0), y + 2, Terreiro.TEXTO, true);
 	}
 
-	private void ninho(GuiGraphics g, EquipeTreinador eq, Guardado quem, GlobalPos casa, GlobalPos aqui, int x, int y, boolean noBando,
-			List<FormattedCharSequence> dica, int mx, int my) {
-		final boolean sob = Galinheiro.sobre(mx, my, x, y, CELULA, CELULA), daqui = aqui.equals(casa);
+	private void ninho(GuiGraphics g, Guardado quem, GlobalPos casa, GlobalPos aqui, int x, int y, boolean noBando, boolean sob, List<FormattedCharSequence> dica) {
+		final boolean daqui = aqui.equals(casa);
 		if (sob)
 			g.renderOutline(x, y, CELULA, CELULA, Terreiro.DOURADO);
 		figura(g, quem.especie(), x + 1, y + (sob ? 0 : 1), FIGURA, casa == null ? INTEIRO : FANTASMA);
@@ -300,15 +301,15 @@ public class TelaPoleiro extends TelaBase {
 
 	/** Põe cada um no seu lugar. Quem acabou de mudar voa do ninho para a vara, ou de volta. */
 	private void arrumar(EquipeTreinador eq, Map<UUID, GlobalPos> casas, GlobalPos aqui) {
-		fila = Math.clamp(fila, 0, ultimaFila());
+		fila = rolagem.medir((eq.total() + colunas - 1) / colunas, linhas);
 		final List<Lugar> antes = lugares;
 		lugares = new ArrayList<>();
 		final List<Guardado> todos = eq.todos(), moram = new ArrayList<>(todos.stream().filter(q -> aqui.equals(casas.get(q.id()))).toList());
 		moram.addAll(todos.stream().filter(q -> casas.containsKey(q.id()) && !aqui.equals(casas.get(q.id()))).toList());
 		for (int i = 0; i < moram.size() && i < colunas; i++)
-			lugares.add(new Lugar(vagasX + i * CELULA, cenaY(), CELULA, CENA_A, moram.get(i), false));
+			lugares.add(new Lugar(vagasX + i * CELULA, cenaY(), moram.get(i), false));
 		for (int i = 0; i < colunas * linhas && fila * colunas + i < todos.size(); i++)
-			lugares.add(new Lugar(ninhosX + i % colunas * CELULA, ninhosY + i / colunas * CELULA, CELULA, CELULA, todos.get(fila * colunas + i), true));
+			lugares.add(new Lugar(ninhosX + i % colunas * CELULA, ninhosY + i / colunas * CELULA, todos.get(fila * colunas + i), true));
 		if (vistas != null && !vistas.equals(casas))
 			for (Guardado q : todos) {
 				final boolean era = aqui.equals(vistas.get(q.id())), e = aqui.equals(casas.get(q.id()));
@@ -333,35 +334,6 @@ public class TelaPoleiro extends TelaBase {
 		});
 	}
 
-	// ---------------------------------------------------------------- rolagem
-
-	private int ultimaFila() {
-		return Math.max(0, (equipe().total() + colunas - 1) / colunas - linhas);
-	}
-
-	private int milhoA() {
-		return Math.max(26, linhas * linhas * CELULA / (ultimaFila() + linhas));
-	}
-
-	private int milhoX() {
-		return ninhosX + colunas * CELULA + 4;
-	}
-
-	private void milho(GuiGraphics g) {
-		final int x = milhoX(), h = linhas * CELULA;
-		g.fill(x, ninhosY, x + 8, ninhosY + h, 0x70140A04);
-		g.renderOutline(x, ninhosY, 8, h, 0x60000000);
-		if (ultimaFila() > 0)
-			Galinheiro.sprite(g, "milho", x, ninhosY + (h - milhoA()) * fila / ultimaFila(), 8, milhoA());
-	}
-
-	private void puxar(double my) {
-		final double livre = linhas * CELULA - milhoA();
-		fila = Math.clamp(Math.round((my - ninhosY - milhoA() / 2.0) / livre * ultimaFila()), 0, ultimaFila());
-	}
-
-	// ---------------------------------------------------------------- mouse
-
 	/** Traz para este poleiro ou devolve, se dá: é o servidor quem confere e decide. */
 	private void mudar(Guardado quem) {
 		final Map<UUID, GlobalPos> casas = Moradores.de(minecraft.player);
@@ -372,45 +344,5 @@ public class TelaPoleiro extends TelaBase {
 		}
 		ClientPlayNetworking.send(new Moradores.Morar(aberto.onde(), quem.id(), mora));
 		minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.PARROT_FLY, mora ? 1.2f : 0.9f, 0.4f));
-	}
-
-	@Override
-	public boolean mouseClicked(MouseButtonEvent evento, boolean duplo) {
-		if (aberto.meu() && minecraft != null && minecraft.player != null) {
-			if (ultimaFila() > 0 && Galinheiro.sobre(evento.x(), evento.y(), milhoX() - 2, ninhosY, 12, linhas * CELULA)) {
-				puxandoMilho = true;
-				puxar(evento.y());
-				return true;
-			}
-			for (Lugar l : lugares)
-				if (l.tem(evento.x(), evento.y())) {
-					if (evento.button() == 0)
-						mudar(l.quem());
-					else if (evento.button() == 1)
-						minecraft.setScreen(new TelaGaleto(this, l.quem()));
-					return true;
-				}
-		}
-		return super.mouseClicked(evento, duplo);
-	}
-
-	@Override
-	public boolean mouseReleased(MouseButtonEvent evento) {
-		puxandoMilho = false;
-		return super.mouseReleased(evento);
-	}
-
-	@Override
-	public boolean mouseDragged(MouseButtonEvent evento, double dx, double dy) {
-		if (puxandoMilho)
-			puxar(evento.y());
-		return puxandoMilho || super.mouseDragged(evento, dx, dy);
-	}
-
-	@Override
-	public boolean mouseScrolled(double mx, double my, double dx, double dy) {
-		if (aberto.meu())
-			fila = Math.clamp(fila - (int) Math.signum(dy), 0, ultimaFila());
-		return true;
 	}
 }

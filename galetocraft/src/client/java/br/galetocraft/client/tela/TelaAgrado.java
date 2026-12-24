@@ -13,7 +13,6 @@ import br.galetocraft.galo.Individuo;
 import br.galetocraft.itens.ItemDeRinha;
 import br.galetocraft.itens.Itens;
 import br.galetocraft.itens.Numeros;
-import br.galetocraft.registro.ModItens;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.texto.Textos.Lingua;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -232,7 +231,7 @@ public class TelaAgrado extends TelaBase {
 			if (aceso) {
 				sobre = q;
 				if (!q.memoria().apelido().isEmpty()) // no cartão só cabe a espécie
-					Terreiro.dica(g, font, List.of(Apelidos.nome(q).getVisualOrderText()), mx, my);
+					Terreiro.dica(g, font, List.of(Apelidos.nome(q).getVisualOrderText()), toque.ponteiroX(mx), toque.ponteiroY(my));
 			}
 			x += CARTAO_L + VAO;
 		}

@@ -268,11 +268,12 @@ A coluna da direita liga e desliga cada tipo de desenho, e a faixa **Por perto**
 | O quê | Tempo |
 |---|---|
 | Desenhar o mapinha | 0,03 ms por quadro (a meta era menos de 1) |
+| Desenhar o mapa grande, só enquanto ele está aberto | 1,4 ms por quadro |
 | Achar os galetos e manter o chão em dia | 0,2 ms por tique |
-| Pintar o chão quando um lugar novo carrega | 0,4 a 0,7 ms por tique; o pior de todos foi 2 ms |
-| Juntar os lugares, no servidor | 0,003 ms por jogador, a cada 2 segundos |
+| Pintar o chão quando um lugar novo carrega | 0,4 a 0,7 ms por tique; o pior de todos foi 2,2 ms |
+| Juntar os lugares, no servidor | 0,002 a 0,004 ms por jogador, a cada 2 segundos |
 
-O quadro inteiro do jogo demora o mesmo com e sem o mapinha. O chão visto ocupa até 14 MB da memória jogando e até 130 MB com o mapa grande aberto bem de longe; no disco, cada quadrado de 256 blocos tem de 3 a 80 KB.
+O quadro inteiro do jogo foi de 37,3 ms sem o mapinha para 38,9 ms com ele. Essa conta foi feita numa máquina sem placa de vídeo, em que o processador faz o papel dela e desenha bem mais devagar; numa placa de verdade ainda não foi medido. O chão visto ocupa até 14 MB da memória jogando e até 130 MB com o mapa grande aberto bem de longe; no disco, cada quadrado de 256 blocos tem de 3 a 80 KB.
 
 **Teste no Minecraft:** `GALETO_MODULO=Mapa`; com biomas de verdade, `GALETO_MUNDO=normal GALETO_MODULO=MapaFotos`; sair do servidor e voltar, `GALETO_DEDICADO=Mapa`.
 
@@ -345,6 +346,29 @@ Pedido do dono: "conserte e/ou adapte sistemas que já temos e que podem melhora
 - **Cada fita da escada dá um desenho.** A fita ganhou a sétima cor, a estrelada, no degrau 30 (`desafio/Fita`). Na primeira vez de cada cor vem um desenho novo para o estandarte: escada (5), ferradura (10), viola (15), cata-vento (20), galinheiro (25) e coroa (30). Vale o recorde, então quem já tinha subido recebe tudo na hora. O que falta aparece apagado na página do estandarte, com a fita e o degrau. É enfeite, nunca força.
 - **Cartelas fechadas mudam o carimbo.** Com 5, 10, 25 e 50 cartelas o carimbo fica azul, verde, dourado e de festa (`meta/Tinta`). O rodapé da cartela diz com quantas vem a próxima tinta.
 - **A Noite dos sete dá presente.** Depois do cordel, cada um dos três vencidos mostra na mão o que trouxe, e você fica com um só: algo para a Rinha, algo para o mato ou o boneco de barro de quem o traz. O primeiro clique diz o que é; o segundo leva. Na primeira vitória são um adereço que você não tem, uma Pena Mestra ou o boneco; nas outras, três marmitas, duas penas especiais ou um boneco que falta na sua estante. Quem não escolhe em um minuto e meio, ou vai embora antes, leva o que estava olhando ou o boneco. Código em `mestre/Presentes` e `mestre/BonecoBlock`; os sete bonecos saem do corpo de cada Mestre (`ferramentas/gerar_bonecos.py`) e não têm receita.
+
+### Telas sem mouse (24/12)
+
+Toda tela do mod, menos a da Rinha, que tem as teclas dela, funciona também só com o teclado. O mouse continua fazendo tudo o que fazia.
+
+| Tecla | O que faz |
+|---|---|
+| **Tab** e **Shift+Tab** | Vai para a coisa seguinte ou para a anterior. Passa também pelo que só se lê: a dica aparece como se o mouse estivesse ali |
+| **Setas** | Vai para a coisa mais perto naquele lado. Na beira de uma lista comprida, a lista rola |
+| **Enter** ou **espaço** | Aciona. Nos botões de segurar, segure |
+| **Shift+Enter** | Faz o mesmo que o botão direito (abrir a ficha, ver um golpe) |
+| **Page Up** e **Page Down** | Andam uma página da lista, e viram a página da Galolpeteca |
+| **Esc** | Volta. Com um galeto na mão, no Plantel, só devolve ele |
+
+- Quem está escolhido pelo teclado ganha um contorno dourado. O mouse andou, quem manda é ele.
+- **Listas:** a roda do mouse, as setinhas ▲ ▼ que se clicam e a espiga de milho que se puxa.
+- **Caixa de escrever:** as letras são dela e nenhuma tecla fecha a tela. O Tab, a seta para cima e a seta para baixo saem dela para a coisa mais perto.
+- **Plantel sem mouse:** Enter pega o galeto, o galeto acompanha a escolha, e Enter de novo solta.
+- **Som:** clique na madeira, folha virando no livro e pano no estandarte.
+- **Orelhas do Galetário:** quando sobra lugar ao lado do livro, o nome vai escrito nelas; em janela pequena ele fica na dica.
+- **Galolpeteca:** clicar em quem aprende o golpe abre a página da espécie.
+
+Código: `client/tela/Areas` (o que se toca e se lê), `client/tela/Rolagem` (as listas) e `client/tela/TelaBase` (entrega o mouse e as teclas às duas). Tela nova: `toque.comecar()` no começo do desenho; um `toque.por(nome, …)` para cada coisa que se toca e um `toque.ler(nome, …)` para cada coisa que só tem dica; `toque.contorno(g)` no fim, antes da dica. As linhas de uma lista vão entre `toque.lista(rolagem)` e `toque.lista(null)`. Orelha nova: uma linha em `Marcadores.Orelha`, o desenho `galetario/orelha_<nome>` e os textos `orelha.<nome>` e `<nome>.titulo`. Ponha a tela na cena `Telas`: ela confere, nas duas línguas, que o teclado chega a tudo e que nada sai da janela.
 
 ## Grãos e comércio (24/12, versão 0.4.0)
 
@@ -663,6 +687,7 @@ O dono reclamou que a tela de combate tampava quase tudo.
   As bolinhas do bando ficam na borda esquerda de cada cartão.
 - **Câmera (mudou em 24/12):** o galista olha para o meio da luta. O seu galeto fica sempre à esquerda, embaixo do cartão dele, e o adversário à direita, no mato como contra os Mestres (resposta do dono: "Trocar de lado"). O estandarte, as plumas, a fita da escada e a sua torcida vieram para a esquerda também. Até a 0.3.0 a câmera girava 28° para a direita, sobra da coluna antiga.
 - **Onde o galeto pousa:** à esquerda do galeto do mato. Com parede, água ou barranco ali, mais perto dele, mais para trás ou, no meio do caminho, um passo só para a esquerda (é o que serve num corredor). À direita, só quando nem um passo cabe; num túnel de um bloco, na frente do outro. Nunca dentro da pedra.
+- **Quem lança se ajeita:** de perto demais, o galista recua até o rosto de um galeto alto sair de trás do cartão (até 8,5 blocos do adversário); e, se o galeto dele fosse tapar o outro num lugar apertado, chega um passo para a direita. Só em chão firme e à vista. Com espaço e um galeto baixinho, ele fica onde está.
 - **HUD escondido:** a barra de itens, a vida, a fome e a XP somem durante a Rinha (o galista fica invencível) e voltam ao fechar, como na tecla F1.
 - **Mirar e Guarda:** o painel cresce para caber a silhueta. Em telas pequenas ele cobre um pouco do cartão SEU GALETO.
 

@@ -1,11 +1,14 @@
 package br.galetocraft.client.tela;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import br.galetocraft.GaletocraftMod;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.network.chat.FormattedText;
+import net.minecraft.network.chat.Style;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -143,6 +146,16 @@ final class LivroAntigo {
 		while (s.length() > 1 && font.width(s + "…") > largura)
 			s = s.substring(0, s.length() - 1);
 		return s.trim() + "…";
+	}
+
+	/** O texto em até {@code max} linhas. O que não coube vira "…" no fim da última. */
+	static List<String> linhas(Font font, FormattedText texto, int largura, int max) {
+		final List<String> l = new ArrayList<>(font.getSplitter().splitLines(texto, largura, Style.EMPTY).stream().map(FormattedText::getString).toList());
+		if (l.size() <= max)
+			return l;
+		l.subList(max, l.size()).clear();
+		l.set(max - 1, caber(font, l.get(max - 1).replaceFirst("[ .,;:]+$", "") + "…", largura));
+		return l;
 	}
 
 	/** O texto em duas linhas, cortando entre palavras ou depois de um hífen; null se não couber inteiro. */

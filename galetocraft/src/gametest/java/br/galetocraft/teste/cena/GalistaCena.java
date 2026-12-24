@@ -106,7 +106,7 @@ public final class GalistaCena implements CenaNoJogo {
 	}
 
 	/** Um galista parado como estátua, só para a foto. */
-	private static void boneco(ServerPlayer p, Aparencia a, Vec3 onde, float giro) {
+	static void boneco(ServerPlayer p, Aparencia a, Vec3 onde, float giro) {
 		final GalistaEntity g = Galistas.TIPO.create(p.level(), EntitySpawnReason.COMMAND);
 		g.definir(new DadosGalista.Pessoa("Foto", a), List.of());
 		g.setNoAi(true);

@@ -32,7 +32,7 @@ import net.minecraft.util.Util;
  * <p>
  * Mover é pegar e soltar: arraste o galeto, ou clique nele e depois no lugar. No poleiro ele entra no bando (e troca com quem
  * estava na vaga); do poleiro para um ninho ocupado os dois trocam; para um ninho vazio, ou para a placa que aparece, ele é
- * guardado. Shift + clique faz isso de uma vez. O botão direito abre a ficha.
+ * guardado. Shift + clique faz isso de uma vez. O botão direito abre a ficha. Pelo teclado, o Enter pega e o Enter solta.
  */
 public class TelaPlantel extends TelaBase {
 	private static final int CELULA = 34, FIGURA = 32, VAGA = 42, VAGA_A = 57, MARGEM = 12, BARRA = 12;
@@ -53,8 +53,6 @@ public class TelaPlantel extends TelaBase {
 	private Elemento filtro;
 	/** Primeira fileira de ninhos à vista. */
 	private int fila;
-
-	private record Area(int x, int y, int w, int h, Runnable acao) {}
 
 	/** Onde um galeto mora: vaga do bando (0 a 4) ou ninho (−1). Sem ninguém, quem = null. */
 	private record Lugar(int x, int y, int w, int h, int vaga, Guardado quem) {
@@ -77,7 +75,6 @@ public class TelaPlantel extends TelaBase {
 
 	private record Voo(double x, double y, long inicio) {}
 
-	private final List<Area> areas = new ArrayList<>();
 	private List<Lugar> lugares = List.of();
 	/** A equipe que esta tela está mostrando e, dela, quem a busca e o filtro deixam ver. */
 	private EquipeTreinador vista;
@@ -85,11 +82,12 @@ public class TelaPlantel extends TelaBase {
 
 	/** O galeto preso no mouse (o lugar de onde ele saiu). */
 	private Lugar naMao;
+	/** O clique de agora veio com o Shift. */
+	private boolean comShift;
 	/** Solto agora: espera ali a resposta do servidor. */
 	private UUID solto;
 	private Voo soltoEm;
 	private final Map<UUID, Voo> voos = new HashMap<>();
-	private boolean puxandoMilho;
 	/** Bando pronto que já tem gente e espera o segundo clique para ser trocado (−1 = nenhum). */
 	private int certeza = -1;
 	/** Com o mouse nos Bandos prontos, a dica sai embaixo deles, sem tapar quem está em cada um. */
@@ -125,7 +123,7 @@ public class TelaPlantel extends TelaBase {
 		busca.setValue(procurado);
 		busca.setResponder(t -> {
 			procurado = t;
-			fila = 0;
+			rolagem.topo();
 			vista = null;
 		});
 		addWidget(busca);
@@ -203,6 +201,16 @@ public class TelaPlantel extends TelaBase {
 		return null;
 	}
 
+	/** O clique, ou o Enter, num lugar: pega quem está ali ou solta quem está na mão. */
+	private void tocar(Lugar l, int mx, int my) {
+		if (naMao != null)
+			soltar(l, mx, my);
+		else if (comShift)
+			pedir(l.noBando() ? "guardar" : "levar", l.quem().id(), null);
+		else
+			naMao = l;
+	}
+
 	/** Solta quem está no mouse neste lugar (null = fora de tudo: ele volta para onde estava). */
 	private void soltar(Lugar onde, double mx, double my) {
 		final Lugar de = naMao;
@@ -221,49 +229,50 @@ public class TelaPlantel extends TelaBase {
 	// ---------------------------------------------------------------- desenho
 
 	@Override
-	public void render(GuiGraphics g, int mx, int my, float tick) {
-		super.render(g, mx, my, tick);
-		areas.clear();
+	public void render(GuiGraphics g, int mouseX, int mouseY, float tick) {
+		super.render(g, mouseX, mouseY, tick);
+		toque.comecar();
+		final int mx = toque.ponteiroX(mouseX), my = toque.ponteiroY(mouseY);
 		dicaEmbaixo = false;
 		final EquipeTreinador eq = equipe();
 		arrumar(eq);
 		final boolean guardando = naMao != null && naMao.noBando();
-		final Lugar sob = lugarEm(mx, my);
 		final List<FormattedCharSequence> dica = new ArrayList<>();
 
 		Terreiro.tabua(g, x0, y0, largura, altura, false);
 		Terreiro.faixaTitulo(g, font, x0 + largura / 2, y0 - 7, Textos.s("plantel.titulo") + "  " + eq.reservas().size(), Terreiro.PANO_DOURADO);
-		voltar(g, mx, my, dica);
-		prontos(g, eq, mx, my, dica);
 		Galinheiro.sprite(g, "poleiro", poleiroX - 4, topo + 33, POLEIRO_L + 8, 9);
+		for (int i = 0; i < EquipeTreinador.VAGAS_EQUIPE; i++)
+			vaga(g, lugares.get(i), "vaga" + i, mx, my, dica);
+		prontos(g, eq, mx, my, dica);
 		g.fill(ninhosX, y0 + 77, x0 + largura - MARGEM, y0 + 78, 0x70000000);
 		g.fill(ninhosX, y0 + 78, x0 + largura - MARGEM, y0 + 79, 0x28FFE8C8);
-		if (!guardando) {
+		if (!guardando)
 			buscaEFiltros(g, eq, mx, my, tick, dica);
-		} else {
-			final boolean pode = eq.equipe().size() > 1;
-			Terreiro.botao(g, font, ninhosX, linhaY(), largura - 2 * MARGEM, LINHA_A, Textos.s("plantel.guardar"),
-					pode && Galinheiro.sobre(mx, my, ninhosX, linhaY(), largura - 2 * MARGEM, LINHA_A), pode);
-		}
+		else
+			botao(g, "placa", ninhosX, linhaY(), largura - 2 * MARGEM, LINHA_A, Textos.s("plantel.guardar"), eq.equipe().size() > 1, mx, my,
+					() -> soltar(lugares.getLast(), mx, my));
 
 		g.renderOutline(ninhosX - 1, ninhosY - 1, colunas * CELULA + 2, linhas * CELULA + 2, 0xFF1A0E08);
-		for (int i = 0; i < lugares.size(); i++) {
-			final Lugar l = lugares.get(i);
-			if (l.noBando())
-				vaga(g, l, l == sob, mx, my, dica);
-			else if (l.w() == CELULA)
-				ninho(g, l, fila * colunas + i, l == sob, mx, my, dica);
-		}
-		milho(g, mx, my);
+		toque.lista(rolagem);
+		for (int i = 0; i < colunas * linhas; i++)
+			ninho(g, lugares.get(EquipeTreinador.VAGAS_EQUIPE + i), fila * colunas + i, mx, my, dica);
+		toque.lista(null);
+		rolagem.espiga(g, toque, ninhosX + colunas * CELULA + 4, ninhosY, linhas * CELULA);
+		voltar(g, mx, my, dica);
 		if (aparecem.isEmpty())
 			recado(g, Textos.s(eq.reservas().isEmpty() ? "plantel.vazio" : "plantel.ninguem"));
+		toque.contorno(g);
 		voar(g);
 
-		if (naMao != null)
-			figura(g, naMao.quem().especie(), mx - FIGURA / 2, my - FIGURA / 2 - 2, FIGURA, INTEIRO);
-		else if (dicaEmbaixo)
-			g.setTooltipForNextFrame(font, dica, Math.min(prontosX - 8, width - 20 - dica.stream().mapToInt(font::width).max().orElse(0)),
-					prontoY(BandosProntos.QUANTOS) + 13, Terreiro.DICA);
+		if (naMao != null) {
+			// pelo teclado não há ponteiro à vista: ele flutua por cima do lugar escolhido
+			final boolean teclado = !toque.escolhida().isEmpty();
+			if (teclado)
+				figura(g, naMao.quem().especie(), mx - FIGURA / 2 + 2, my - FIGURA / 2, FIGURA, 0x50000000);
+			figura(g, naMao.quem().especie(), mx - FIGURA / 2, my - FIGURA / 2 - (teclado ? 9 + (int) Math.round(1.5 * Math.sin(Util.getMillis() / 160.0)) : 2), FIGURA, INTEIRO);
+		} else if (dicaEmbaixo)
+			Terreiro.dicaEm(g, font, dica, Math.min(prontosX - 8, width - 20 - dica.stream().mapToInt(font::width).max().orElse(0)), prontoY(BandosProntos.QUANTOS) + 13);
 		else if (!dica.isEmpty() && voos.isEmpty() && solto == null)
 			Terreiro.dica(g, font, dica, mx, my);
 	}
@@ -277,7 +286,7 @@ public class TelaPlantel extends TelaBase {
 			if (naMao != null && eq.achar(naMao.quem().id()) == null)
 				naMao = null;
 		}
-		fila = Math.clamp(fila, 0, ultimaFila());
+		fila = rolagem.medir((aparecem.size() + colunas - 1) / colunas, linhas);
 		final List<Lugar> deAntes = lugares;
 		lugares = new ArrayList<>();
 		for (int i = 0; i < EquipeTreinador.VAGAS_EQUIPE; i++)
@@ -336,10 +345,18 @@ public class TelaPlantel extends TelaBase {
 		return alvo || naMao != null && naMao.quem().id().equals(g.id()) || g.id().equals(solto);
 	}
 
+	/** Põe o lugar entre o que se toca: quem mora nele ou, com alguém na mão, qualquer um. Aceso, a estrela dele também aparece. */
+	private boolean aceso(Lugar l, String nome, int mx, int my) {
+		if (l.quem() == null && naMao == null)
+			return false;
+		final Runnable ficha = naMao != null ? () -> naMao = null : () -> minecraft.setScreen(new TelaGaleto(this, l.quem()));
+		return toque.por(nome, l.x(), l.y(), l.w(), l.h(), mx, my, () -> tocar(l, mx, my), ficha) || toque.escolhida("estrela." + nome);
+	}
+
 	/** Vaga do poleiro: o galeto em cima da vara e o nível na plaquinha pendurada. */
-	private void vaga(GuiGraphics g, Lugar l, boolean sob, int mx, int my, List<FormattedCharSequence> dica) {
+	private void vaga(GuiGraphics g, Lugar l, String nome, int mx, int my, List<FormattedCharSequence> dica) {
 		final Guardado quem = l.quem();
-		final boolean alvo = naMao != null && (quem != null || !naMao.noBando());
+		final boolean sob = aceso(l, nome, mx, my), alvo = naMao != null && (quem != null || !naMao.noBando());
 		if (alvo && sob)
 			g.renderOutline(l.x() + 1, l.y(), l.w() - 2, l.h(), Terreiro.DOURADO);
 		if (quem == null) {
@@ -364,7 +381,7 @@ public class TelaPlantel extends TelaBase {
 		}
 		if (!voos.containsKey(quem.id())) // no canto de cima; no primeiro, embaixo do "1º"
 			Galinheiro.pena(g, quem, l.x() + l.w() - Galinheiro.PENA, l.y() + (l.vaga() == 0 ? 11 : 0));
-		estrela(g, quem, l.x() + 1, l.y(), sob, mx, my, dica);
+		estrela(g, quem, "estrela." + nome, l.x() + 1, l.y(), sob, mx, my, dica);
 		if (sob && dica.isEmpty()) {
 			dica.addAll(Galinheiro.dicaComPena(font, quem));
 			if (l.vaga() == 0)
@@ -374,10 +391,10 @@ public class TelaPlantel extends TelaBase {
 	}
 
 	/** Um caixote de ninho do plantel, com o nível no canto (como a quantidade num espaço do inventário). */
-	private void ninho(GuiGraphics g, Lugar l, int k, boolean sob, int mx, int my, List<FormattedCharSequence> dica) {
+	private void ninho(GuiGraphics g, Lugar l, int k, int mx, int my, List<FormattedCharSequence> dica) {
 		Galinheiro.sprite(g, "ninho_" + (1 + (k * 7 + k / 5) % 3), l.x(), l.y(), CELULA, CELULA);
 		final Guardado quem = l.quem();
-		final boolean alvo = sob && (naMao == null ? quem != null : naMao.noBando());
+		final boolean sob = aceso(l, "ninho" + k, mx, my), alvo = sob && (naMao == null || naMao.noBando());
 		if (alvo)
 			g.renderOutline(l.x(), l.y(), CELULA, CELULA, Terreiro.DOURADO);
 		if (quem == null)
@@ -390,30 +407,28 @@ public class TelaPlantel extends TelaBase {
 		g.drawString(font, nv, nx, ny, Terreiro.TEXTO, false);
 		if (!voos.containsKey(quem.id()))
 			Galinheiro.pena(g, quem, l.x() + CELULA - Galinheiro.PENA - 1, l.y() + 1);
-		estrela(g, quem, l.x() + 1, l.y() + 1, sob, mx, my, dica);
+		estrela(g, quem, "estrela.ninho" + k, l.x() + 1, l.y() + 1, sob, mx, my, dica);
 		if (sob && dica.isEmpty()) {
 			dica.addAll(Galinheiro.dicaComPena(font, quem));
 			dica.addAll(Galinheiro.frase(font, Galinheiro.DICA_SUAVE, Textos.t("plantel.ficha")));
 		}
 	}
 
-	/** Cheia = favorito. A vazia só aparece com o mouse no galeto. */
-	private void estrela(GuiGraphics g, Guardado quem, int x, int y, boolean sob, int mx, int my, List<FormattedCharSequence> dica) {
-		final boolean favorito = quem.memoria().favorito(), nela = sob && naMao == null && Galinheiro.sobre(mx, my, x - 1, y - 1, 13, 13);
+	/** Cheia = favorito. A vazia só aparece com o galeto aceso. */
+	private void estrela(GuiGraphics g, Guardado quem, String nome, int x, int y, boolean sob, int mx, int my, List<FormattedCharSequence> dica) {
+		final boolean favorito = quem.memoria().favorito();
+		final boolean nela = sob && naMao == null && toque.por(nome, x - 1, y - 1, 13, 13, mx, my, () -> pedir("favorito", quem.id(), null));
 		if (favorito || sob && naMao == null)
 			Galinheiro.sprite(g, favorito != nela ? "estrela" : "estrela_vazia", x, y - (nela ? 1 : 0), 11, 11);
-		if (sob && naMao == null)
-			areas.add(new Area(x - 1, y - 1, 13, 13, () -> pedir("favorito", quem.id(), null)));
 		if (nela)
 			dica.addAll(Galinheiro.frase(font, 0xFFC23D, Textos.t(favorito ? "plantel.favorito" : "plantel.favoritar")));
 	}
 
 	private void voltar(GuiGraphics g, int mx, int my, List<FormattedCharSequence> dica) {
 		final int x = x0 + 6, y = y0 - 5, w = 21, h = 13;
-		final boolean s = Galinheiro.sobre(mx, my, x, y, w, h);
+		final boolean s = toque.por("voltar", x, y, w, h, mx, my, this::onClose);
 		Terreiro.placa(g, x, y, w, h, s, true);
 		Galinheiro.sprite(g, "voltar", x + 7, y + 3, 7, 7);
-		areas.add(new Area(x, y, w, h, this::onClose));
 		if (s)
 			dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("plantel.voltar")));
 	}
@@ -427,20 +442,22 @@ public class TelaPlantel extends TelaBase {
 		if (procurado.isEmpty() && !busca.isFocused())
 			g.drawString(font, Textos.s("plantel.buscar"), busca.getX(), busca.getY(), LivroAntigo.SEPIA, false);
 		// o papel inteiro é clicável, não só a linha de texto
-		if (!busca.isMouseOver(mx, my))
-			areas.add(new Area(ninhosX, y, BUSCA_L, LINHA_A, () -> setFocused(busca)));
+		toque.por("busca", ninhosX, y, BUSCA_L, LINHA_A, mx, my, () -> setFocused(busca));
 		busca.render(g, mx, my, tick);
 		if (!procurado.isEmpty()) {
 			final int x = ninhosX + BUSCA_L - 12;
-			final boolean s = Galinheiro.sobre(mx, my, x - 1, y + 2, 11, 14);
+			final boolean s = toque.por("limpar", x - 1, y + 2, 11, 14, mx, my, () -> busca.setValue(""));
 			g.drawString(font, "×", x + 2, y + 5, s ? LivroAntigo.TINTA_VERMELHA : LivroAntigo.TINTA_SUAVE, false);
-			areas.add(new Area(x - 1, y + 2, 11, 14, () -> busca.setValue("")));
 		}
 
 		for (int i = 0; i < FILTROS.length; i++) {
 			final int x = filtroX(i);
 			final Elemento e = FILTROS[i];
-			final boolean ativo = e == filtro, s = Galinheiro.sobre(mx, my, x, y, LINHA_A, LINHA_A);
+			final boolean ativo = e == filtro, s = toque.por("filtro" + i, x, y, LINHA_A, LINHA_A, mx, my, () -> {
+				filtro = e;
+				rolagem.topo();
+				vista = null;
+			});
 			Terreiro.placa(g, x, y, LINHA_A, LINHA_A, ativo || s, true);
 			if (e == null)
 				Galinheiro.sprite(g, "tudo", x + 3, y + 3, 12, 12);
@@ -453,17 +470,12 @@ public class TelaPlantel extends TelaBase {
 			if (s)
 				dica.addAll(Galinheiro.frase(font, e == null ? 0xFFF4E0 : e.cor, e == null ? Textos.t("plantel.todos")
 						: net.minecraft.network.chat.Component.literal(e.nome(Textos.Lingua.daTela()))));
-			areas.add(new Area(x, y, LINHA_A, LINHA_A, () -> {
-				filtro = e;
-				fila = 0;
-				vista = null;
-			}));
 		}
 		final boolean filtrando = filtro != null || !procurado.isBlank(), avisando = aviso != null && Util.getMillis() < avisoAte;
 		if (avisando || !eq.reservas().isEmpty()) {
 			final String t = avisando ? Textos.s(aviso)
-					: filtrando ? Textos.s("plantel.quantos", aparecem.size(), eq.reservas().size()) : Textos.s("plantel.arraste");
-			g.drawString(font, t, x0 + largura - MARGEM - font.width(t), y + 5, avisando ? Terreiro.DOURADO : filtrando ? Terreiro.TEXTO : Terreiro.SUAVE, true);
+					: filtrando ? Textos.s("plantel.quantos", aparecem.size(), eq.reservas().size()) : Textos.s(naMao == null ? "plantel.arraste" : "plantel.na_mao");
+			g.drawString(font, t, x0 + largura - MARGEM - font.width(t), y + 5, avisando || naMao != null && !filtrando ? Terreiro.DOURADO : filtrando ? Terreiro.TEXTO : Terreiro.SUAVE, true);
 		}
 	}
 
@@ -478,7 +490,9 @@ public class TelaPlantel extends TelaBase {
 			ids.forEach(id -> quem.add(eq.achar(id)));
 			final boolean alguem = quem.stream().anyMatch(Objects::nonNull);
 			final boolean emUso = alguem && deAgora.equals(quem.stream().filter(Objects::nonNull).map(Guardado::id).toList());
-			final boolean s = naMao == null && Galinheiro.sobre(mx, my, x, y, PRONTO_L, PRONTO_A);
+			final boolean s = naMao == null && (ids.isEmpty() || alguem && !emUso
+					? toque.por("pronto" + i, x, y, PRONTO_L, PRONTO_A, mx, my, () -> ClientPlayNetworking.send(new BandosProntos.Pedido(ids.isEmpty(), n)))
+					: toque.ler("pronto" + i, x, y, PRONTO_L, PRONTO_A, mx, my));
 			Terreiro.placa(g, x, y, PRONTO_L, PRONTO_A, emUso || s && alguem, alguem);
 			g.drawString(font, String.valueOf(i + 1), x + 6, y + 5, alguem ? Terreiro.DOURADO : Terreiro.APAGADO, true);
 			for (int k = 0; k < EquipeTreinador.VAGAS_EQUIPE; k++) {
@@ -490,7 +504,7 @@ public class TelaPlantel extends TelaBase {
 					g.fill(fx, y + 2, fx + 15, y + 16, 0x50140A04);
 					g.renderOutline(fx, y + 2, 15, 14, 0x40000000);
 				}
-				if (s && q != null && Galinheiro.sobre(mx, my, fx - 1, y, 18, PRONTO_A))
+				if (s && q != null && !toque.escolhida("pronto" + i) && Galinheiro.sobre(mx, my, fx - 1, y, 18, PRONTO_A))
 					dica.addAll(Galinheiro.dicaComPena(font, q));
 			}
 			if (emUso)
@@ -500,27 +514,24 @@ public class TelaPlantel extends TelaBase {
 					dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("plantel.pronto", i + 1)));
 				dica.addAll(Galinheiro.frase(font, Galinheiro.DICA_SUAVE, Textos.t(ids.isEmpty() ? "plantel.pronto.vazio"
 						: !alguem ? "plantel.pronto.ninguem" : emUso ? "plantel.pronto.agora" : "plantel.pronto.trocar")));
-				if (ids.isEmpty() || alguem && !emUso)
-					areas.add(new Area(x, y, PRONTO_L, PRONTO_A, () -> ClientPlayNetworking.send(new BandosProntos.Pedido(ids.isEmpty(), n))));
 			}
 
-			final boolean pode = !deAgora.isEmpty() && !deAgora.equals(ids), sb = naMao == null && Galinheiro.sobre(mx, my, bx, y, LINHA_A, PRONTO_A);
+			final boolean pode = !deAgora.isEmpty() && !deAgora.equals(ids);
+			final boolean sb = naMao == null && pode && toque.por("guardar" + i, bx, y, LINHA_A, PRONTO_A, mx, my, () -> {
+				// em cima de um time que ainda tem gente, só no segundo clique
+				if (alguem && certeza != n) {
+					certeza = n;
+					return;
+				}
+				certeza = -1;
+				ClientPlayNetworking.send(new BandosProntos.Pedido(true, n));
+			});
 			naCerteza |= sb && certeza == n;
-			dicaEmbaixo |= s || sb && pode;
-			Terreiro.placa(g, bx, y, LINHA_A, PRONTO_A, pode && sb, pode);
+			dicaEmbaixo |= s || sb;
+			Terreiro.placa(g, bx, y, LINHA_A, PRONTO_A, sb, pode);
 			g.blitSprite(RenderPipelines.GUI_TEXTURED, Galinheiro.sprite(certeza == n && sb ? "certo" : "guardar"), bx + 3, y + 3, 12, 12, pode ? INTEIRO : 0x70FFFFFF);
-			if (sb && pode) {
+			if (sb)
 				dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t(certeza == n ? "plantel.pronto.certeza" : "plantel.pronto.guardar")));
-				areas.add(new Area(bx, y, LINHA_A, PRONTO_A, () -> {
-					// em cima de um time que ainda tem gente, só no segundo clique
-					if (alguem && certeza != n) {
-						certeza = n;
-						return;
-					}
-					certeza = -1;
-					ClientPlayNetworking.send(new BandosProntos.Pedido(true, n));
-				}));
-			}
 		}
 		if (!naCerteza)
 			certeza = -1;
@@ -533,35 +544,6 @@ public class TelaPlantel extends TelaBase {
 		g.drawString(font, texto, x + 10, y + 6, Terreiro.TEXTO, true);
 	}
 
-	// ---------------------------------------------------------------- rolagem
-
-	private int ultimaFila() {
-		return Math.max(0, (aparecem.size() + colunas - 1) / colunas - linhas);
-	}
-
-	private int milhoA() {
-		return Math.max(26, linhas * linhas * CELULA / (ultimaFila() + linhas));
-	}
-
-	/** A espiga que corre no trilho: mais curta quanto mais galetos. */
-	private void milho(GuiGraphics g, int mx, int my) {
-		final int x = ninhosX + colunas * CELULA + 4, h = linhas * CELULA;
-		g.fill(x, ninhosY, x + 8, ninhosY + h, 0x70140A04);
-		g.renderOutline(x, ninhosY, 8, h, 0x60000000);
-		if (ultimaFila() == 0)
-			return;
-		Galinheiro.sprite(g, "milho", x, ninhosY + (h - milhoA()) * fila / ultimaFila(), 8, milhoA());
-		areas.add(new Area(x - 2, ninhosY, 12, h, () -> {
-			puxandoMilho = true;
-			puxar(my);
-		}));
-	}
-
-	private void puxar(double my) {
-		final double livre = linhas * CELULA - milhoA();
-		fila = Math.clamp(Math.round((my - ninhosY - milhoA() / 2.0) / livre * ultimaFila()), 0, ultimaFila());
-	}
-
 	// ---------------------------------------------------------------- mouse e teclado
 
 	@Override
@@ -569,60 +551,28 @@ public class TelaPlantel extends TelaBase {
 		final double mx = evento.x(), my = evento.y();
 		if (!busca.isMouseOver(mx, my))
 			setFocused(null);
-		final Lugar l = lugarEm(mx, my);
 		if (naMao != null) {
 			// botão direito desiste
 			if (evento.button() == 0)
-				soltar(l, mx, my);
+				soltar(lugarEm(mx, my), mx, my);
 			naMao = null;
 			return true;
 		}
-		if (evento.button() == 0) {
-			for (int i = areas.size() - 1; i >= 0; i--) {
-				final Area a = areas.get(i);
-				if (Galinheiro.sobre(mx, my, a.x(), a.y(), a.w(), a.h())) {
-					a.acao().run();
-					return true;
-				}
-			}
-			if (l != null && l.quem() != null) {
-				if (evento.hasShiftDown())
-					pedir(l.noBando() ? "guardar" : "levar", l.quem().id(), null);
-				else
-					naMao = l;
-				return true;
-			}
-		} else if (evento.button() == 1 && l != null && l.quem() != null && minecraft != null) {
-			minecraft.setScreen(new TelaGaleto(this, l.quem()));
-			return true;
-		}
-		return super.mouseClicked(evento, duplo);
+		comShift = evento.hasShiftDown();
+		final boolean foi = super.mouseClicked(evento, duplo);
+		comShift = false;
+		return foi;
 	}
 
 	@Override
 	public boolean mouseReleased(MouseButtonEvent evento) {
-		puxandoMilho = false;
 		if (naMao != null && evento.button() == 0) {
 			final Lugar l = lugarEm(evento.x(), evento.y());
 			// solto onde foi pego: era um clique, e ele fica no mouse até o próximo
 			if (l == null || l.x() != naMao.x() || l.y() != naMao.y())
 				soltar(l, evento.x(), evento.y());
-			return true;
 		}
 		return super.mouseReleased(evento);
-	}
-
-	@Override
-	public boolean mouseDragged(MouseButtonEvent evento, double dx, double dy) {
-		if (puxandoMilho)
-			puxar(evento.y());
-		return puxandoMilho || super.mouseDragged(evento, dx, dy);
-	}
-
-	@Override
-	public boolean mouseScrolled(double mx, double my, double dx, double dy) {
-		fila = Math.clamp(fila - (int) Math.signum(dy), 0, ultimaFila());
-		return true;
 	}
 
 	@Override
@@ -630,6 +580,11 @@ public class TelaPlantel extends TelaBase {
 		// Enter acaba de escrever: as teclas de fechar voltam a valer
 		if (busca.isFocused() && evento.isConfirmation()) {
 			setFocused(null);
+			return true;
+		}
+		// Esc com alguém na mão: ele volta para onde estava
+		if (naMao != null && evento.isEscape()) {
+			naMao = null;
 			return true;
 		}
 		return super.keyPressed(evento);

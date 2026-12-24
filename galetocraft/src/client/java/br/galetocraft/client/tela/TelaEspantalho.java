@@ -46,7 +46,6 @@ public class TelaEspantalho extends TelaBase {
 	/** Quem pode lutar: figura e nível, de seis em seis, com a espiga do lado. */
 	private static final int CELULA_L = 36, CELULA_A = 37, COLUNAS = 6, FILAS = 2, VAGA_L = 72, VAGA_A = 36;
 	/** Quanto os bilhetes sobem de cada vez, em pontos. */
-	private static final int DEGRAU = 8;
 	private static final double LONGE = 8;
 
 	/** A dos bilhetes; {@link #rolagem} é a de quem pode lutar. */
@@ -64,7 +63,6 @@ public class TelaEspantalho extends TelaBase {
 		super(Component.empty());
 		this.dele = dele;
 		this.lendo = dele.novos();
-		papeis.passo(2);
 	}
 
 	public BlockPos onde() {
@@ -371,33 +369,27 @@ public class TelaEspantalho extends TelaBase {
 			return;
 		}
 		final Textos.Lingua lingua = Textos.Lingua.daTela();
-		final List<List<FormattedCharSequence>> textos = new ArrayList<>();
-		int total = 0;
-		for (Bilhete b : dele.bilhetes().reversed()) {
-			textos.add(font.split(Component.literal(b.texto(lingua)), l - 34));
-			total += alturaDo(textos.getLast()) + 3;
-		}
-		final int sobra = Math.max(0, total - 3 - a), primeiro = papeis.medir(Math.ceilDiv(sobra, DEGRAU) + a / DEGRAU, a / DEGRAU);
-		g.enableScissor(cx - 2, cy, cx + l + 2, cy + a);
-		int py = cy - Math.min(sobra, primeiro * DEGRAU);
+		final List<Bilhete> todos = dele.bilhetes().reversed();
+		final List<List<FormattedCharSequence>> textos = todos.stream().map(b -> font.split(Component.literal(b.texto(lingua)), l - 34)).toList();
+		// só papel inteiro: a última página começa no mais novo de onde ainda cabem todos até o fim
+		int cabem = 0;
+		for (int alto = alturaDo(textos.getLast()); alto <= a && ++cabem < textos.size();)
+			alto += 3 + alturaDo(textos.get(textos.size() - 1 - cabem));
+		int py = cy;
 		toque.lista(papeis);
-		for (int i = 0; i < textos.size(); i++) {
-			final Bilhete b = dele.bilhetes().get(dele.bilhetes().size() - 1 - i);
-			final int h = alturaDo(textos.get(i)), folga = i % 2 * 3;
-			if (py + h > cy && py < cy + a) {
-				toque.ler("papel" + i, cx + folga, Math.max(cy, py), l - 12, Math.min(cy + a, py + h) - Math.max(cy, py), mx, my);
-				g.fill(cx + folga + 1, py + 2, cx + folga + l - 11, py + h + 1, 0x50000000);
-				g.blitSprite(RenderPipelines.GUI_TEXTURED, TelaEscada.sprite("papel"), cx + folga, py, l - 12, h);
-				g.drawString(font, b.quando(lingua, dele.hoje()), cx + folga + 14, py + 4, LivroAntigo.TINTA_VERMELHA, false);
-				for (int k = 0; k < textos.get(i).size(); k++)
-					g.drawString(font, textos.get(i).get(k), cx + folga + 14, py + 14 + 10 * k, LivroAntigo.TINTA, false);
-				g.blitSprite(RenderPipelines.GUI_TEXTURED, TelaEscada.sprite("alfinete"), cx + folga + 3, py + 3, 8, 8);
-			}
+		for (int i = papeis.medir(textos.size(), cabem); i < textos.size() && py + alturaDo(textos.get(i)) <= cy + a; i++) {
+			final int h = alturaDo(textos.get(i)), px = cx + i % 2 * 3;
+			toque.ler("papel" + i, px, py, l - 12, h, mx, my);
+			g.fill(px + 1, py + 2, px + l - 11, py + h + 1, 0x50000000);
+			g.blitSprite(RenderPipelines.GUI_TEXTURED, TelaEscada.sprite("papel"), px, py, l - 12, h);
+			g.drawString(font, todos.get(i).quando(lingua, dele.hoje()), px + 14, py + 4, LivroAntigo.TINTA_VERMELHA, false);
+			for (int k = 0; k < textos.get(i).size(); k++)
+				g.drawString(font, textos.get(i).get(k), px + 14, py + 14 + 10 * k, LivroAntigo.TINTA, false);
+			g.blitSprite(RenderPipelines.GUI_TEXTURED, TelaEscada.sprite("alfinete"), px + 3, py + 3, 8, 8);
 			py += h + 3;
 		}
-		g.disableScissor();
 		toque.lista(null);
-		if (sobra > 0)
+		if (papeis.ate() > 0)
 			papeis.espiga(g, toque, cx + l - 8, cy, a);
 	}
 
