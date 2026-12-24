@@ -1,7 +1,7 @@
 # Galetocraft (mod Fabric + GeckoLib)
 
 Galos lendários para o Minecraft **1.21.11**: 24 espécies, do **Pirococó** (#001) ao **Wukocó** (#024), com captura,
-Rinha por turnos, Mestres e Galetário.
+Rinha por turnos, Mestres, Galetário, mapa e vilas com lojas.
 
 ## Versões
 | Item | Versão |
@@ -21,14 +21,14 @@ set JAVA_HOME=C:\Program Files\Eclipse Adoptium\jdk-25.0.5.8-hotspot
 gradlew build
 ```
 
-O arquivo do mod sai em `build/libs/galetocraft-0.3.0.jar`.
+O arquivo do mod sai em `build/libs/galetocraft-0.4.0.jar`.
 
 Para abrir o jogo de teste já com o mod: `gradlew runClient`.
 
 ## Jogar com o mod (instalação normal)
 1. Instale o **Fabric Loader** para a 1.21.11 (https://fabricmc.net/use/installer/).
 2. Coloque na pasta `mods` do Minecraft:
-   - `galetocraft-0.3.0.jar` (deste projeto; se houver um `galetocraft` mais antigo na pasta, apague)
+   - `galetocraft-0.4.0.jar` (deste projeto; se houver um `galetocraft` mais antigo na pasta, apague)
    - **Fabric API** para 1.21.11
    - **GeckoLib** (Fabric) 5.4.5 para 1.21.11
 3. No jogo, os ovos geradores das 24 espécies ficam na aba de ovos geradores do modo criativo. Para testar os encontros
@@ -43,8 +43,13 @@ Para abrir o jogo de teste já com o mod: `gradlew runClient`.
 | Visitas, encontros raros, níveis do mato e canto da manhã | `src/main/java/br/galetocraft/spawn/` |
 | Mestres, fogueira, cadeira na calçada e Noite dos sete | `src/main/java/br/galetocraft/mestre/` |
 | Poleiro, balaio da manhã, arrasta-pé, saudade, galeto no braço e montaria | `src/main/java/br/galetocraft/casa/` |
-| Cartela do terreiro e caderneta | `src/main/java/br/galetocraft/meta/` |
-| Bando, Plantel, captura e quadros das alas | `src/main/java/br/galetocraft/captura/` |
+| Vilas, sítios e cidades: casas, moradores, rotina do dia, placas e bancas | `src/main/java/br/galetocraft/vila/`; as construções saem de `../ferramentas/gerar_vilas.py` |
+| Lojas, Grãos, falas, notícias e histórias | `src/main/java/br/galetocraft/comercio/`; os preços ficam em `galetocraft_dados/comercio.json` |
+| Mapa, mapinha, marcas e lugares | `src/main/java/br/galetocraft/mapa/` e `src/client/java/br/galetocraft/client/mapa/` |
+| Comida, marmita e adereço da Rinha | `src/main/java/br/galetocraft/itens/`; os números ficam em `galetocraft_dados/itens.json` |
+| Recados guardados, preferências e a Pena do jogador | `src/main/java/br/galetocraft/jogador/` |
+| Cartela do terreiro, caderneta e o bilhete "Agora" | `src/main/java/br/galetocraft/meta/` |
+| Bando, Plantel, captura, penas especiais e quadros das alas | `src/main/java/br/galetocraft/captura/`; as chances ficam em `galetocraft_dados/penas.json` |
 | Galo do telhado, canto raro e pena dourada | `src/main/java/br/galetocraft/mundo/` |
 | Escada do galinheiro e espantalho desafiante | `src/main/java/br/galetocraft/desafio/` |
 | Compadres, de volta ao mato e troca entre amigos | `src/main/java/br/galetocraft/lacos/` |
@@ -79,4 +84,6 @@ qualquer escala.
   `GALETO_LINGUA=en_us`, em inglês.
 - `GALETO_DEDICADO=Reentrada,Troca`: essas cenas num servidor dedicado, com o jogador entrando pela rede (junto com `GALETO_MODULO`,
   que pode ficar vazio). O servidor de teste sobe com o contrato do Minecraft aceito (<https://aka.ms/MinecraftEULA>).
+- `GALETO_MUNDO=normal`: o jogo de teste num mundo com relevo e biomas, sem construções; `GALETO_MUNDO=inteiro`: com as vilas
+  nascendo junto (é o que a cena `VilaNoMundo` pede).
 - `GALETO_ANTIGO=1`: abre um mundo salvo pela versão 0.1.0 e confere que nada do jogador se perde.

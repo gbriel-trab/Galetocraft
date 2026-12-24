@@ -100,6 +100,7 @@ final class Caderno {
 
 	private static final Codec<Caderno> CODEC = RecordCodecBuilder.create(i -> i.group(
 			Codec.BOOL.optionalFieldOf("boas_vindas", false).forGetter(c -> c.boasVindas),
+			Codec.BOOL.optionalFieldOf("primeira_vila", false).forGetter(c -> c.primeiraVila),
 			Codec.unboundedMap(Codec.STRING, Conta.CODEC).optionalFieldOf("lojas", Map.of()).forGetter(c -> c.lojas),
 			Codec.STRING.listOf().optionalFieldOf("historias", List.of()).forGetter(c -> List.copyOf(c.historias)),
 			Ouvida.CODEC.listOf().optionalFieldOf("vilas", List.of()).forGetter(c -> c.vilas),
@@ -113,6 +114,8 @@ final class Caderno {
 
 	/** Já ganhou os Grãos de boas-vindas. */
 	boolean boasVindas;
+	/** Já ouviu para que lado fica a primeira vila dele. */
+	boolean primeiraVila;
 	private final Map<String, Conta> lojas;
 	/** As espécies cuja história o cordelista já ouviu. */
 	final Set<String> historias;
@@ -123,8 +126,9 @@ final class Caderno {
 	boolean bencao;
 	final Set<String> falas;
 
-	private Caderno(boolean boasVindas, Map<String, Conta> lojas, List<String> historias, List<Ouvida> vilas, long dia, int noticias, boolean bencao, List<String> falas) {
+	private Caderno(boolean boasVindas, boolean primeiraVila, Map<String, Conta> lojas, List<String> historias, List<Ouvida> vilas, long dia, int noticias, boolean bencao, List<String> falas) {
 		this.boasVindas = boasVindas;
+		this.primeiraVila = primeiraVila;
 		this.lojas = new HashMap<>(lojas);
 		this.historias = new HashSet<>(historias);
 		this.vilas = new ArrayList<>(vilas);
@@ -135,7 +139,7 @@ final class Caderno {
 	}
 
 	Caderno() {
-		this(false, Map.of(), List.of(), List.of(), -1, 0, false, List.of());
+		this(false, false, Map.of(), List.of(), List.of(), -1, 0, false, List.of());
 	}
 
 	static void registrar() {

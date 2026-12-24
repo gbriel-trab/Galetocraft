@@ -45,6 +45,7 @@ public enum Proximo {
 	/**
 	 * O que o jogo sabe de quem joga.
 	 *
+	 * @param vila    já pisou numa vila, ou não sabe de nenhuma: o bilhete não manda procurar o que talvez nem exista neste mundo
 	 * @param faltam  quantas espécies ele ainda não capturou, fora a Lenda
 	 * @param recorde o degrau mais alto dele na escada do galinheiro
 	 * @param ultimo  o degrau da última fita

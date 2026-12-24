@@ -226,6 +226,10 @@ public final class Moradores {
 
 	/** Clicou no poleiro. O que ninguém tomou (posto por comando ou de mundo antigo) fica com o primeiro que mexe. */
 	static void abrir(ServerPlayer jogador, PoleiroMemoria poleiro) {
+		if (poleiro.daVila()) {
+			jogador.displayClientMessage(Textos.t("vila.poleiro"), true);
+			return;
+		}
 		if (poleiro.dono() == null)
 			poleiro.tomarPosse(jogador);
 		final boolean meu = poleiro.ehDe(jogador);
@@ -245,7 +249,9 @@ public final class Moradores {
 				if (g == null)
 					continue;
 				galeto.getLookControl().setLookAt(jogador, 30, 30);
-				if (p.ehDe(jogador) && EquipeTreinador.de(jogador).achar(g.id()) != null)
+				if (p.daVila())
+					jogador.displayClientMessage(Textos.t("vila.galeto", Apelidos.nome(g)), true);
+				else if (p.ehDe(jogador) && EquipeTreinador.de(jogador).achar(g.id()) != null)
 					ServerPlayNetworking.send(jogador, new Ficha(g.id()));
 				else
 					jogador.displayClientMessage(Textos.t("poleiro.de_quem", Apelidos.nome(g), p.nomeDoDono()), true);

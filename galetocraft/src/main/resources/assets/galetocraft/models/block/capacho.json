@@ -1,0 +1,78 @@
+{
+	"parent": "block/block",
+	"textures": {
+		"particle": "galetocraft:block/vila/capacho",
+		"capacho": "galetocraft:block/vila/capacho"
+	},
+	"elements": [
+		{
+			"from": [
+				1,
+				0,
+				3
+			],
+			"to": [
+				15,
+				1,
+				13
+			],
+			"faces": {
+				"up": {
+					"uv": [
+						0,
+						0,
+						14,
+						10
+					],
+					"texture": "#capacho"
+				},
+				"down": {
+					"uv": [
+						0,
+						0,
+						14,
+						10
+					],
+					"texture": "#capacho",
+					"cullface": "down"
+				},
+				"north": {
+					"uv": [
+						0,
+						12,
+						14,
+						13
+					],
+					"texture": "#capacho"
+				},
+				"south": {
+					"uv": [
+						0,
+						12,
+						14,
+						13
+					],
+					"texture": "#capacho"
+				},
+				"east": {
+					"uv": [
+						0,
+						12,
+						10,
+						13
+					],
+					"texture": "#capacho"
+				},
+				"west": {
+					"uv": [
+						0,
+						12,
+						10,
+						13
+					],
+					"texture": "#capacho"
+				}
+			}
+		}
+	]
+}
