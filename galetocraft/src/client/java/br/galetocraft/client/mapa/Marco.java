@@ -43,6 +43,11 @@ public record Marco(String tipo, Identifier desenho, ResourceKey<Level> mundo, B
 		return tipo.equals("mestre") || tipo.equals("vila");
 	}
 
+	/** A banca de um comerciante: uma cidade tem muitas, bem juntas. */
+	boolean banca() {
+		return tipo.equals("comerciante");
+	}
+
 	/** É o mesmo lugar, mesmo que o nome ou o desenho tenham mudado? */
 	public boolean mesmo(@Nullable Marco outro) {
 		return outro != null && tipo.equals(outro.tipo) && mundo == outro.mundo && onde.equals(outro.onde);

@@ -86,6 +86,11 @@ public final class Apelidos {
 	 * letras. Devolve "" se não sobrou nada.
 	 */
 	public static String limpar(String texto) {
+		return limpar(texto, TAMANHO);
+	}
+
+	/** Igual, até este tanto de letras. */
+	public static String limpar(String texto, int tamanho) {
 		if (texto == null)
 			return "";
 		final StringBuilder sb = new StringBuilder();
@@ -99,7 +104,7 @@ public final class Apelidos {
 			}
 		});
 		final String limpo = sb.toString().strip().replaceAll("\\s+", " ");
-		return limpo.codePointCount(0, limpo.length()) <= TAMANHO ? limpo
-				: limpo.substring(0, limpo.offsetByCodePoints(0, TAMANHO)).strip();
+		return limpo.codePointCount(0, limpo.length()) <= tamanho ? limpo
+				: limpo.substring(0, limpo.offsetByCodePoints(0, tamanho)).strip();
 	}
 }

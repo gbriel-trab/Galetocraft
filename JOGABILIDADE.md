@@ -243,7 +243,7 @@ As três teclas podem ser trocadas em Opções › Controles.
 | Trouxa vermelha | Onde você caiu | Até você voltar lá |
 | Casinhas, barraca e caixote | Vila, comerciante e mascate | Vêm com as vilas |
 
-De longe, o Mestre, a vila, as suas marcas e o que você está seguindo ficam na beira, mostrando o lado.
+De longe, o Mestre, a vila, as suas marcas e o que você está seguindo ficam na beira, mostrando o lado. Numa cidade cheia, as bancas que ficariam uma em cima da outra só aparecem com o mapa mais perto.
 
 **O mapa grande** guarda todo o chão por onde você passou, em cada mundo e em cada dimensão. Arraste para andar e use a roda para chegar perto ou longe. Com o mouse em cima, tudo diz o nome e a distância; o nível do galeto aparece quando ele está perto o bastante para a mira também mostrar. Clicar abre um cartão:
 
@@ -251,7 +251,7 @@ De longe, o Mestre, a vila, as suas marcas e o que você está seguindo ficam na
 - **Seguir:** o lugar ou o galeto ganha um anel e fica na beira do mapinha, com quantos blocos faltam, até você chegar.
 - **Marcar este lugar:** em qualquer ponto do chão.
 
-A coluna da direita liga e desliga cada tipo de desenho, e a faixa **Por perto**, embaixo, mostra os galetos do mais importante para o menos. Dá para usar tudo só com o teclado: Tab, setas e Enter.
+A coluna da direita liga e desliga cada tipo de desenho, e a faixa **Por perto**, embaixo, mostra cada espécie que está em volta, da mais perto para a mais longe; se não cabem todas, ficam as raras, e um número diz quantas faltaram. Clicar numa leva o mapa até ela. Dá para usar tudo só com o teclado: Tab, setas e Enter.
 
 **Marcas:** até 50 por jogador, cada uma com nome e um de oito desenhos. A tecla B marca na hora, com o nome do bioma. Só você vê as suas.
 
@@ -260,6 +260,17 @@ A coluna da direita liga e desliga cada tipo de desenho, e a faixa **Por perto**
 **Em servidor:** a regra `/gamerule galetocraft:mapa_mostra_galetos false` esconde os galetos do mapa de todo mundo. Os do Apito continuam aparecendo.
 
 **Para ajustar:** os números ficam em `galetocraft_dados/mapa.json` (até onde um galeto aparece, quantas marcas, a que distância um Mestre é notado) e os textos em `ferramentas/idiomas/mapa.json`. As figurinhas saem da arte aprovada dos 24 por `ferramentas/gerar_icones_mapa.py`; nenhuma foi desenhada à mão. Uma parte nova do jogo que queira pôr um lugar no mapa chama `mapa/Lugares.fonte(...)`. O chão visto fica na pasta do jogo, em `galetocraft_mapa/`; apagar essa pasta só faz o mapa começar em branco.
+
+**Quanto pesa** (medido no Minecraft, com 24 galetos de espécies diferentes em volta e o mapinha no tamanho grande; um tique tem 50 ms):
+
+| O quê | Tempo |
+|---|---|
+| Desenhar o mapinha | 0,03 ms por quadro (a meta era menos de 1) |
+| Achar os galetos e manter o chão em dia | 0,2 ms por tique |
+| Pintar o chão quando um lugar novo carrega | 0,4 a 0,7 ms por tique; o pior de todos foi 2 ms |
+| Juntar os lugares, no servidor | 0,003 ms por jogador, a cada 2 segundos |
+
+O quadro inteiro do jogo demora o mesmo com e sem o mapinha. O chão visto ocupa até 14 MB da memória jogando e até 130 MB com o mapa grande aberto bem de longe; no disco, cada quadrado de 256 blocos tem de 3 a 80 KB.
 
 **Teste no Minecraft:** `GALETO_MODULO=Mapa`; com biomas de verdade, `GALETO_MUNDO=normal GALETO_MODULO=MapaFotos`; sair do servidor e voltar, `GALETO_DEDICADO=Mapa`.
 

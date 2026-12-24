@@ -2,11 +2,15 @@ package br.galetocraft.teste.cena;
 
 import java.lang.management.ManagementFactory;
 import java.lang.management.ThreadMXBean;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import br.galetocraft.client.Opcoes;
+import br.galetocraft.client.mapa.Mapa;
 import br.galetocraft.client.mapa.Mapinha;
+import br.galetocraft.client.tela.TelaMapa;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.mapa.Lugares;
@@ -64,12 +68,12 @@ public final class MapaCusto {
 
 	/** Um galeto de cada espécie em volta, o mapinha grande e longe: o quadro mais cheio que o jogo costuma ter. */
 	static void medir(Palco palco) {
-		int i = 0;
+		final List<String> especies = new ArrayList<>();
 		for (Especie e : DadosGaletocraft.get().especies()) {
-			final double giro = i * 2.4, longe = 8 + 2 * i;
+			final double giro = especies.size() * 2.4, longe = 8 + 2 * especies.size();
 			final var id = RinhaNoPalco.indomado(palco, e.id() + ":12", 0.5 + longe * Math.cos(giro), 0.5 + longe * Math.sin(giro));
 			palco.fazerNoServidor(p -> RinhaNoPalco.achar(p, id).setNoAi(true));
-			i++;
+			especies.add(e.id());
 		}
 		palco.fazerNoCliente(mc -> {
 			mc.setScreen(null);
@@ -93,7 +97,15 @@ public final class MapaCusto {
 		palco.foto("custo_24_galetos");
 		final Cronometro quadro = new Cronometro(), pontos = new Cronometro();
 		final AtomicInteger quantos = new AtomicInteger();
-		palco.conferirIgual(24, palco.noCliente(mc -> br.galetocraft.client.mapa.Mapa.radar().vistos().size()), "os 24 galetos estão no mapinha");
+		palco.conferirIgual(24, palco.noCliente(mc -> Mapa.radar().vistos().size()), "os 24 galetos estão no mapinha");
+		// a faixa de baixo do mapa grande não tem lugar para os 24
+		palco.contexto.getInput().pressKey(Mapa.TECLA_MAPA);
+		palco.esperar(15);
+		final List<String> naFaixa = palco.noCliente(mc -> especies.stream().filter(e -> ((TelaMapa) mc.screen).testeToque("perto." + e) != null).toList());
+		palco.conferir(naFaixa.size() > 8 && naFaixa.size() < 24 && naFaixa.contains("quetzalcoco"), "a faixa mostra as que cabem, e a Lenda está entre elas: " + naFaixa);
+		palco.foto("custo_24_galetos_grande");
+		palco.contexto.getInput().pressKey(Mapa.TECLA_MAPA);
+		palco.esperar(3);
 		palco.fazerNoCliente(mc -> {
 			final GuiRenderState estado = new GuiRenderState();
 			final GuiGraphics g = new GuiGraphics(mc, estado, 0, 0);

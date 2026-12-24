@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import javax.imageio.ImageIO;
 
@@ -406,15 +407,15 @@ public final class MapaCena implements CenaNoJogo {
 		tecla(Mapa.TECLA_MARCAR);
 		palco.conferirIgual("TelaNota", palco.tela(), "B de novo, ali perto, abre a marca");
 		palco.foto("8_abriu_a_marca");
-		palco.contexto.getInput().typeChars("Horta da Vovó"); // o nome já abre escolhido: escrever troca
+		palco.contexto.getInput().typeChars("A horta da Vovó"); // o nome já abre escolhido: escrever troca
 		palco.esperar(2);
 		Ponteiro.clicar(palco, toque("desenho.4"));
 		palco.foto("8_tela_da_marca");
 		Ponteiro.clicar(palco, toque("guardar"));
-		palco.conferir(palco.esperarAte(40, () -> notas().getFirst().nome().equals("Horta da Vovó") && notas().getFirst().desenho() == 4 && notas().size() == 1),
+		palco.conferir(palco.esperarAte(40, () -> notas().getFirst().nome().equals("A horta da Vovó") && notas().getFirst().desenho() == 4 && notas().size() == 1),
 				"guardou o nome e o desenho na mesma marca: " + notas());
 		palco.conferirIgual("nenhuma", palco.tela(), "e voltou ao jogo");
-		palco.conferir(palco.esperarAte(20, () -> palco.noCliente(mc -> Mapa.marcos().stream().anyMatch(m -> m.nome().getString().equals("Horta da Vovó")))), "o mapa mostra o nome novo");
+		palco.conferir(palco.esperarAte(20, () -> palco.noCliente(mc -> Mapa.marcos().stream().anyMatch(m -> m.nome().getString().equals("A horta da Vovó")))), "o mapa mostra o nome novo");
 
 		// 50 e nem uma a mais, nem pedindo direto ao servidor
 		final int cabem = DadosMapa.get().notas();
@@ -467,6 +468,41 @@ public final class MapaCena implements CenaNoJogo {
 		return palco.noCliente(mc -> ((TelaMapa) mc.screen).zoom().vezes());
 	}
 
+	/** Mais de perto, o Mestre e a vila saem do papel e ficam na beira; clicar num deles leva o mapa até lá. */
+	private void naBeiraDoPapel() {
+		for (int i = 0; i < 4; i++) {
+			palco.contexto.getInput().scroll(1);
+			palco.esperar(1);
+		}
+		Ponteiro.mover(palco, 2, 2);
+		palco.esperar(12);
+		final double[] vila = naTela(80.5, 30.5);
+		final int larga = palco.noCliente(mc -> mc.screen.width);
+		palco.conferir(vila[0] > larga && naTela(-79.5, -39.5)[0] < 0, "a vila e o Mestre estão fora do papel");
+		final List<double[]> beira = Stream.of("vila", "mestre").map(t -> palco.noCliente(mc -> {
+			final TelaMapa m = (TelaMapa) mc.screen;
+			return m.alvos().stream().filter(a -> a.marco() != null && a.marco().tipo().equals(t)).findFirst().map(a -> m.naTela(a.onde())).orElse(null);
+		})).toList();
+		palco.conferir(beira.get(0) != null && beira.get(0)[0] > larga * 0.7 && beira.get(0)[0] < larga - 40, "a vila aparece na beira da direita");
+		palco.conferir(beira.get(1) != null && beira.get(1)[0] > 20 && beira.get(1)[0] < larga * 0.3, "e o Mestre na da esquerda");
+		palco.foto("9_na_beira");
+		Ponteiro.clicar(palco, beira.get(0));
+		palco.esperar(3);
+		palco.conferir(Math.abs(naTela(80.5, 30.5)[0] - larga / 2.0) < 20, "clicar no desenho da beira leva o mapa até a vila");
+		palco.conferirIgual(BANCAS.length, bancas(), "de perto, todas as bancas da vila");
+		palco.foto("9_foi_ate_a_vila");
+		palco.contexto.getInput().pressKey(InputConstants.KEY_ESCAPE);
+		palco.contexto.getInput().pressKey(InputConstants.KEY_SPACE);
+		palco.esperar(2);
+	}
+
+	/** Onde ficam as bancas em volta da vila: quatro coladas nela e duas mais longe. */
+	private static final int[][] BANCAS = { { 14, 0 }, { -14, 0 }, { 0, 14 }, { 0, -14 }, { 26, 10 }, { -10, 27 } };
+
+	private int bancas() {
+		return palco.<Integer>noCliente(mc -> (int) ((TelaMapa) mc.screen).alvos().stream().filter(a -> a.marco() != null && a.marco().tipo().equals("comerciante")).count());
+	}
+
 	private void telaGrande() {
 		conhece(palco, "taturico", "vagalo", "axococo", "cocorrego", "faiscoco", "quetzalcoco");
 		ir(0.5, 0.5);
@@ -481,14 +517,17 @@ public final class MapaCena implements CenaNoJogo {
 			porDeFora("vila", 80, 30, "Vila das Penas");
 			porDeFora("mestre", -80, -40, Textos.t("mapa.lugar.mestre", Mestres.nome("braseiro")));
 			porDeFora("poleiro", 5, -20, "Seu poleiro");
-			Notas.atender(p, new Notas.Mexer(new Nota(Level.OVERWORLD, new BlockPos(20, -60, -50), "Horta da Vovó", 4), true));
+			for (int[] b : BANCAS)
+				porDeFora("comerciante", 80 + b[0], 30 + b[1], "Bodega");
+			Notas.atender(p, new Notas.Mexer(new Nota(Level.OVERWORLD, new BlockPos(20, -60, -50), "A horta da Vovó", 4), true));
 		});
-		palco.conferir(palco.esperarAte(200, () -> palco.noCliente(mc -> Mapa.marcos().size() == 4)), "os lugares chegaram");
+		palco.conferir(palco.esperarAte(200, () -> palco.noCliente(mc -> Mapa.marcos().size() == 4 + BANCAS.length)), "os lugares chegaram");
 		tecla(Mapa.TECLA_MAPA);
 		palco.conferirIgual("TelaMapa", palco.tela(), "M abre o mapa");
 		Ponteiro.mover(palco, 2, 2);
 		palco.esperar(30);
 		palco.foto("9_grande");
+		palco.conferirIgual(2, bancas(), "de longe, só as bancas que não ficam em cima da vila");
 
 		// o mouse em cima: nome e, de perto, o nível
 		final double[] ali = naTela(14.5, 0.5);
@@ -507,6 +546,7 @@ public final class MapaCena implements CenaNoJogo {
 		palco.contexto.getInput().scroll(1);
 		palco.esperar(12);
 		palco.foto("9_de_perto");
+		naBeiraDoPapel();
 		for (int i = 0; i < 12; i++)
 			palco.contexto.getInput().scroll(-1);
 		palco.esperar(12);
@@ -696,6 +736,7 @@ public final class MapaCena implements CenaNoJogo {
 
 	/** No servidor dedicado: anda, sai, entra de novo e o chão visto continua lá, mesmo longe do que está carregado. */
 	private void sairEVoltar() {
+		palco.bando("taturico:12"); // quem entra sem galeto cai na escolha do primeiro
 		ir(0.5, 0.5);
 		palco.conferir(palco.esperarComFolga(() -> palco.noCliente(mc -> Mapa.chaoEmDia() && Mapa.visto(0, 0))), "o chão do começo está no mapa");
 		final int cor = palco.noCliente(mc -> Mapa.cor(3, 3));
