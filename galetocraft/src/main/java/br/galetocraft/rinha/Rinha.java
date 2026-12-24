@@ -93,6 +93,8 @@ final class Rinha {
 	final Mote mote;
 	GaloEntity entMeu;
 	Vec3 posJogador;
+	/** Numa Rinha marcada, onde o jogador estava antes de se ajeitar para ver a luta: no fim, volta para lá (null = não saiu do lugar). */
+	@Nullable Vec3 volta;
 	/** O treinador já está de pé (ou boiando): quem lança o galeto no meio de um pulo termina de cair antes de ficar parado. */
 	boolean pousou;
 	private int ativo;
@@ -2627,6 +2629,11 @@ final class Rinha {
 		}
 		aprendidosAssistindo.forEach(a -> jogador.displayClientMessage(Component.literal(a).withStyle(ChatFormatting.YELLOW), false));
 		restaurarPosicao(investindo);
+		if (volta != null && jogador.isAlive() && jogador.level() == mundo && jogador.position().closerThan(posJogador, 1)) {
+			jogador.teleportTo(volta.x, volta.y, volta.z);
+			if (entMeu != null && entAdv != null)
+				GerenciadorRinhas.virarCamera(jogador, entMeu, entAdv);
+		}
 		GerenciadorRinhas.remover(jogador);
 		plateiaMinha.arquibancada.terminou(comoAcabou, xpDaRinha);
 		if ((comoAcabou == EventosRinha.Fim.VITORIA || comoAcabou == EventosRinha.Fim.DERROTA) && jogador.isAlive()
