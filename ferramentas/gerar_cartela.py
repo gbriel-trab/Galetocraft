@@ -549,13 +549,20 @@ CARIMBO = ["...........tt...........",
            "...........tt..........."]
 
 
-def carimbo():
-    """O pé de galinha, em tinta vermelha, com as falhas de um carimbo de verdade."""
+# a tinta e a sombra dela; a vermelha é a de sempre e as outras vêm com 5, 10, 25 e 50 cartelas fechadas (meta/Tinta)
+TINTAS = {"": ((176, 28, 20), (150, 20, 14)), "_azul": ((32, 82, 184), (24, 62, 146)), "_verde": ((42, 124, 38), (30, 98, 28)),
+          "_dourada": ((214, 146, 10), (244, 194, 60))}
+
+
+def carimbo(tinta=""):
+    """O pé de galinha, com as falhas de um carimbo de verdade. O de festa muda de cor de dedo para dedo."""
     im = Image.new("RGBA", (N, N), (0, 0, 0, 0))
     for y, linha in enumerate(CARIMBO):
         for x, ch in enumerate(linha):
             if ch == "t" and (x * 7 + y * 11 + x * y) % 29:
-                im.putpixel((x, y), (176, 28, 20, 255) if (x + y) % 9 else (150, 20, 14, 255))
+                dedo = "_azul" if x < 9 and y < 14 else "_verde" if x > 14 and y < 14 else "" if y < 13 else "_dourada"
+                cheia, sombra = TINTAS[dedo if tinta == "_de_festa" else tinta]
+                im.putpixel((x, y), (cheia if (x + y) % 9 else sombra) + (255,))
     return im
 
 
@@ -616,7 +623,8 @@ def main():
         f(folha)
         feitos[nome] = contorno(folha.im)
         feitos[nome].save(SAIDA / f"{nome}.png")
-    carimbo().save(SAIDA / "carimbo.png")
+    for tinta in (*TINTAS, "_de_festa"):
+        carimbo(tinta).save(SAIDA / f"carimbo{tinta}.png")
     papel().save(SAIDA / "papel.png")
     (SAIDA / "papel.png.mcmeta").write_text('{ "gui": { "scaling": { "type": "nine_slice", "width": 32, "height": 32, "border": 8 } } }\n')
     letras(TACHINHA).save(SAIDA / "tachinha.png")

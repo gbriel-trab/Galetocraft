@@ -27,6 +27,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
@@ -173,9 +174,15 @@ public final class Cartelas {
 		if (!cheia.fechou())
 			return;
 		XpBando.cartela(jogador);
-		trocar(jogador, cheia.fechadas() + 1);
+		final int fechadas = cheia.fechadas() + 1;
+		trocar(jogador, fechadas);
+		final Tinta tinta = Tinta.de(fechadas);
+		final boolean outra = tinta.cartelas == fechadas;
+		final Component nome = Textos.t("cartela.tinta." + tinta.id()).withColor(tinta.cor);
+		if (outra)
+			jogador.displayClientMessage(Textos.t("cartela.tinta_nova.chat", fechadas, nome).withStyle(ChatFormatting.GOLD), false);
 		jogador.connection.send(new ClientboundSetTitlesAnimationPacket(5, 45, 15));
-		jogador.connection.send(new ClientboundSetSubtitleTextPacket(Textos.t("cartela.veio_outra").withStyle(ChatFormatting.WHITE)));
+		jogador.connection.send(new ClientboundSetSubtitleTextPacket((outra ? Textos.t("cartela.tinta_nova", nome) : Textos.t("cartela.veio_outra")).withStyle(ChatFormatting.WHITE)));
 		jogador.connection.send(new ClientboundSetTitleTextPacket(Textos.t("cartela.tres_em_linha").withStyle(ChatFormatting.GOLD)));
 		FESTAS.put(jogador.getUUID(), 0);
 	}

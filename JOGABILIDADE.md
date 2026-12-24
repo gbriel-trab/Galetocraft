@@ -129,7 +129,7 @@ O dono aprovou 28 ideias da primeira lista do estudo de comentários de jogadore
 | Rival de topete | `rival/Rivais` | `rival.json` | Rival, RivalPoses |
 | Nome de guerra | `captura/NomeDeGuerra`, `rinha/Facanha` | `facanhas.json`, `idiomas/apelidos.json`; regra `galetocraft:so_nomes_prontos` | Nome, NomeRetratos |
 | Plumas dos Mestres | `mestre/Plumas`, `mestre/LequeDePlumas` | `idiomas/plumas.json` | Plumas |
-| Estandarte do terreiro | `rinha/Estandarte`, `rinha/ArenaTerreiro.hastear`; tela `TelaEstandarte` | `ferramentas/gerar_estandarte.py` (desenhos), `idiomas/estandarte.json` (nomes prontos); regra `galetocraft:so_nomes_prontos` | Estandarte |
+| Estandarte do terreiro | `rinha/Estandarte` (`DESENHOS` são de todos, `PRENDAS` vêm das fitas), `rinha/ArenaTerreiro.hastear`; tela `TelaEstandarte` | `ferramentas/gerar_estandarte.py` (desenhos), `idiomas/estandarte.json` (nomes prontos); regra `galetocraft:so_nomes_prontos` | Estandarte |
 | Choveu, molhou a Rinha | `rinha/ChuvaDoCeu` | rodadas e bônus da Chuva em `campos.json`, `idiomas/rinha.json` | ChuvaNaRinha |
 | Fogueira do Mestre | `mestre/Acampamento` | `acampamento.json` | Fogueira |
 | Galista de passagem | `galista/` | `galistas.json`, `idiomas/galista.json` | Galista |
@@ -325,6 +325,8 @@ Pedido do dono: "conserte e/ou adapte sistemas que já temos e que podem melhora
 - **O reduto cresce.** Com 3 iguais soltos vem um por dia; com 6, dois; com 10, um dos dois vem com Sangue melhor (o maior de dois sorteios em cada atributo). A página da espécie e a tela de soltar mostram a conta, um ninho por tamanho. Reduto de mundo antigo conta como 3 soltos. Números em `lacos.json`.
 - **O Mestre espera.** Ele só acampa perto de quem já passou da estreia e tem três galetos no Bando: antes, podia chegar para quem ainda nem tinha com quem treinar. O Mestre que já está acampado continua treinando qualquer um.
 - **O galista não vai embora de mãos vazias.** Com o Galetário completo não há mais segredo para contar: ele deixa quatro punhados de quirera.
+- **Cada fita da escada dá um desenho.** A fita ganhou a sétima cor, a estrelada, no degrau 30 (`desafio/Fita`). Na primeira vez de cada cor vem um desenho novo para o estandarte: escada (5), ferradura (10), viola (15), cata-vento (20), galinheiro (25) e coroa (30). Vale o recorde, então quem já tinha subido recebe tudo na hora. O que falta aparece apagado na página do estandarte, com a fita e o degrau. É enfeite, nunca força.
+- **Cartelas fechadas mudam o carimbo.** Com 5, 10, 25 e 50 cartelas o carimbo fica azul, verde, dourado e de festa (`meta/Tinta`). O rodapé da cartela diz com quantas vem a próxima tinta.
 
 ## O que falta
 

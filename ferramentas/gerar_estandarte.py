@@ -4,7 +4,8 @@ Cada desenho é um carimbo de uma cor só (creme, e o losango dourado de sempre)
   textures/item/estandarte/<desenho>.png e galeto_<espécie>.png, 32×32: usados pela arena (peça de exibição) e pela página do livro;
   models/item/estandarte/*.json e items/estandarte.json: qual deles aparece, escolhido pela marca de texto do item.
 A silhueta de cada espécie sai do modelo aprovado (só lê o modelo). Espécie nova: diga em GALETOS de que lado ela se lê melhor e onde
-fica o olho. Desenho novo: uma função aqui, com o nome em DESENHOS, e o mesmo nome em rinha/Estandarte.DESENHOS e nos textos.
+fica o olho. Desenho novo: uma função aqui, com o nome em DESENHOS, e o mesmo nome em rinha/Estandarte.DESENHOS e nos textos (ou em PRENDAS e desafio/Fita, se é a
+escada do galinheiro que dá).
 
 Uso: python3 ferramentas/gerar_estandarte.py [pasta da folha de conferência]
 """
@@ -195,8 +196,94 @@ def pegada():
     return c
 
 
+def escada():
+    """A escada do galinheiro: dois paus tortos e cinco travessas, a de cima mais curta."""
+    c = Carimbo()
+    c.risco([(9, 30.6), (12, 1.6)], 3)
+    c.risco([(23, 30.6), (20, 1.6)], 3)
+    for i, y in enumerate((5.5, 11, 16.5, 22, 27.5)):
+        meia = 6 + i * 0.95
+        c.forma([(16 - meia - 2, y - 1.3), (16 + meia + 2, y - 1.3), (16 + meia + 2, y + 1.3), (16 - meia - 2, y + 1.3)])
+    return c
+
+
+def ferradura():
+    c = Carimbo()
+    c.bola(16, 13.5, 13, 12.5)
+    c.bola(16, 14, 7, 7, 0)
+    c.forma([(3, 13), (10, 13), (11, 26), (13, 26), (13, 31), (5.4, 31)])
+    c.forma([(29, 13), (22, 13), (21, 26), (19, 26), (19, 31), (26.6, 31)])
+    c.forma([(9.2, 14), (22.8, 14), (20.4, 27), (11.6, 27)], 0)
+    for x, y in ((16, 4), (9, 6), (23, 6), (6, 12), (26, 12), (7, 18.6), (25, 18.6), (8.6, 25), (23.4, 25)):  # os cravos
+        c.ponto(round(x - 0.5), round(y - 0.5), 1, 2)
+    return c
+
+
+def viola():
+    """Viola caipira de pé, com a cintura, a boca, o cavalete e as cravelhas dos dois lados."""
+    c = Carimbo()
+    c.bola(16, 24, 8.4, 7.4)
+    c.bola(16, 15.4, 6, 5)
+    c.ponto(14, 3, 4, 14, 255)
+    c.ponto(13, 1, 6, 6, 255)
+    for y in (2, 5):
+        c.ponto(11, y, 2, 1, 255)
+        c.ponto(19, y, 2, 1, 255)
+    c.bola(16, 18.6, 2.5, cor=0)
+    c.ponto(12, 26, 8, 1)
+    for y in range(8, 15, 3):  # os trastes
+        c.ponto(14, y, 4, 1)
+    return c
+
+
+def catavento():
+    """Cata-vento de quintal: quatro pás dobradas em volta do prego, no alto do cabo."""
+    c = Carimbo()
+    c.ponto(15, 14, 2, 18, 255)
+    c.bola(16, 12.4, 3.6, cor=0)
+    for i in range(4):
+        a = i * math.pi / 2
+        def gira(x, y, a=a):
+            return 16 + x * math.cos(a) - y * math.sin(a), 12.4 + x * math.sin(a) + y * math.cos(a)
+        pa = [(0, 0), (0, -12), (8.6, -8.6)]
+        c.forma([gira(x * 1.12, y * 1.12 + (0.6 if (x, y) == (0, 0) else 0)) for x, y in pa], 0)
+        c.forma([gira(x + 0.5, y) for x, y in pa])
+        c.risco([gira(1, -1.6), gira(4.6, -9.2)], 0.9, 0)  # a dobra do papel
+    c.bola(16, 12.4, 1.7, cor=0)
+    return c
+
+
+def galinheiro():
+    """A casinha no alto da escada: telhado de duas águas, porta redonda e a rampa."""
+    c = Carimbo()
+    c.forma([(16, 1), (31, 13.4), (28.4, 16.4), (16, 6.4), (3.6, 16.4), (1, 13.4)])
+    c.forma([(16, 8.6), (26, 16.6), (26, 28), (6, 28), (6, 16.6)])
+    c.bola(16, 18.6, 4, cor=0)
+    c.ponto(12, 19, 8, 9)
+    c.ponto(4, 28, 24, 1, 0)
+    c.ponto(3, 29, 26, 2, 255)
+    for x in (8, 23):
+        c.ponto(x, 20, 1, 3)
+    return c
+
+
+def coroa():
+    c = Carimbo()
+    c.forma([(4, 25), (2.6, 9.6), (9.6, 16), (16, 5), (22.4, 16), (29.4, 9.6), (28, 25)])
+    for x, y, r in ((2.9, 8, 2.3), (16, 3.6, 2.7), (29.1, 8, 2.3)):
+        c.bola(x, y, r)
+    c.ponto(4, 24, 24, 1)
+    c.ponto(4, 25, 24, 5, 255)
+    for x in (8, 15, 22):  # as pedras da faixa
+        c.ponto(x, 26, 2, 2)
+    c.forma([(16, 13.6), (18.6, 17.6), (16, 21.6), (13.4, 17.6)], 0)
+    return c
+
+
 DESENHOS = {"losango": losango, "mandacaru": mandacaru, "sol": sol, "lua": lua, "estrela": estrela, "pena": pena, "milho": milho, "ovo": ovo,
             "crista": crista, "chapeu": chapeu, "pegada": pegada}
+# os que a escada do galinheiro dá, um por fita (desafio/Fita.prenda)
+PRENDAS = {"escada": escada, "ferradura": ferradura, "viola": viola, "catavento": catavento, "galinheiro": galinheiro, "coroa": coroa}
 
 
 def tapar_furos(a):
@@ -255,7 +342,7 @@ def gravar_json(dados, caminho):
 
 
 def main():
-    folha = {n: pintar(f().mascara(), OURO if n == "losango" else CREME) for n, f in DESENHOS.items()}
+    folha = {n: pintar(f().mascara(), OURO if n == "losango" else CREME) for n, f in (DESENHOS | PRENDAS).items()}
     especies = sorted(p.name.removesuffix(".geo.json") for p in (RAIZ / "geckolib/models/entity").glob("*.geo.json"))
     assert set(especies) == set(GALETOS), "GALETOS não tem as mesmas espécies do jogo"
     folha.update({f"galeto_{e}": pintar(galeto(e), CREME) for e in especies})

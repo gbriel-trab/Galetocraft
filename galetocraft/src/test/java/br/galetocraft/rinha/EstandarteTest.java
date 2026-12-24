@@ -1,6 +1,7 @@
 package br.galetocraft.rinha;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -12,6 +13,7 @@ import org.junit.jupiter.api.Test;
 
 import br.galetocraft.captura.Apelidos;
 import br.galetocraft.dados.DadosGaletocraft;
+import br.galetocraft.desafio.Fita;
 import br.galetocraft.texto.Textos;
 
 /** O pedido de estandarte que chega do cliente: o que não existe, não é dele ou não pode é recusado; o resto é limpo e guardado. */
@@ -19,7 +21,7 @@ class EstandarteTest {
 	private static final Estandarte BOM = new Estandarte("blue", "sol", "", "");
 
 	private static Estandarte conferir(Estandarte e) {
-		return Estandarte.conferir(e, "", true, "pirococo"::equals);
+		return Estandarte.conferir(e, "", true, 0, "pirococo"::equals);
 	}
 
 	@Test
@@ -49,30 +51,43 @@ class EstandarteTest {
 		assertEquals("", conferir(new Estandarte("blue", "sol", "wukoco", "")).especie(), "desenho comum não leva espécie");
 	}
 
+	/** Cada fita da escada solta o desenho dela, e ninguém pega um antes da hora. */
+	@Test
+	void desenhoDaFitaSoComORecorde() {
+		assertEquals(Fita.values().length - 1, Estandarte.PRENDAS.size());
+		for (String desenho : Estandarte.PRENDAS) {
+			assertFalse(Estandarte.DESENHOS.contains(desenho), desenho + " não é de todo mundo");
+			final int degrau = Fita.daPrenda(desenho).degrau();
+			assertNull(Estandarte.conferir(BOM.comDesenho(desenho, ""), "", true, degrau - 1, e -> true), desenho);
+			assertEquals(desenho, Estandarte.conferir(BOM.comDesenho(desenho, ""), "", true, degrau, e -> true).desenho());
+		}
+		assertFalse(Estandarte.liberada("bandeirinha", 400));
+	}
+
 	@Test
 	void nomeELimpoESoOsProntosPassamPelaRegra() {
 		assertEquals("Terreiro da Serra", conferir(BOM.comNome("  §Terreiro\n da  Serra ")).nome());
 		assertEquals(Apelidos.TAMANHO, conferir(BOM.comNome("x".repeat(100))).nome().length());
 		assertEquals("", conferir(BOM.comNome("§§ ")).nome());
 		assertNull(conferir(BOM.comNome("#nao_existe")));
-		assertNull(Estandarte.conferir(BOM.comNome("Meu Terreiro"), "", false, e -> true));
-		assertNotNull(Estandarte.conferir(BOM.comNome("#serra"), "", false, e -> true));
-		assertNotNull(Estandarte.conferir(BOM, "", false, e -> true), "sem nome vale sempre");
+		assertNull(Estandarte.conferir(BOM.comNome("Meu Terreiro"), "", false, 0, e -> true));
+		assertNotNull(Estandarte.conferir(BOM.comNome("#serra"), "", false, 0, e -> true));
+		assertNotNull(Estandarte.conferir(BOM, "", false, 0, e -> true), "sem nome vale sempre");
 	}
 
 	/** A regra dos nomes prontos foi ligada depois de ele escrever o nome. */
 	@Test
 	void comARegraLigadaDepoisAindaTrocaPanoEDesenho() {
 		final Estandarte antigo = BOM.comNome("Meu Terreiro");
-		assertEquals(antigo.comCor("brown"), Estandarte.conferir(antigo.comCor("brown"), "Meu Terreiro", false, e -> true));
-		assertEquals(antigo.comDesenho("lua", ""), Estandarte.conferir(antigo.comDesenho("lua", ""), "Meu Terreiro", false, e -> true));
-		assertNull(Estandarte.conferir(antigo.comNome("Outro"), "Meu Terreiro", false, e -> true), "outro nome escrito, não");
+		assertEquals(antigo.comCor("brown"), Estandarte.conferir(antigo.comCor("brown"), "Meu Terreiro", false, 0, e -> true));
+		assertEquals(antigo.comDesenho("lua", ""), Estandarte.conferir(antigo.comDesenho("lua", ""), "Meu Terreiro", false, 0, e -> true));
+		assertNull(Estandarte.conferir(antigo.comNome("Outro"), "Meu Terreiro", false, 0, e -> true), "outro nome escrito, não");
 	}
 
 	@Test
 	void todoDesenhoTemFiguraETodoNomeCabe() {
 		final var especies = Stream.iterate(1, n -> n <= DadosGaletocraft.get().totalEspecies(), n -> n + 1).map(n -> DadosGaletocraft.get().especie(n).id());
-		Stream.concat(Estandarte.DESENHOS.stream().filter(d -> !d.equals(Estandarte.GALETO)), especies.map(e -> "galeto_" + e))
+		Stream.concat(Stream.concat(Estandarte.DESENHOS.stream(), Estandarte.PRENDAS.stream()).filter(d -> !d.equals(Estandarte.GALETO)), especies.map(e -> "galeto_" + e))
 				.forEach(d -> assertNotNull(getClass().getResource("/assets/galetocraft/textures/item/estandarte/" + d + ".png"), d));
 		assertEquals(Estandarte.NOMES.size(), new HashSet<>(Estandarte.NOMES).size());
 		for (String n : Estandarte.NOMES)

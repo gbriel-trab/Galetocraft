@@ -14,6 +14,7 @@ import br.galetocraft.mestre.Plumas;
 import br.galetocraft.rinha.Estandarte;
 import br.galetocraft.texto.Textos;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -22,10 +23,11 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
+import org.jspecify.annotations.Nullable;
 
 /**
  * O estandarte do terreiro no Galetário: à esquerda, ele como fica na arena da Rinha, com as plumas, a fita e o nome; à direita, o
- * pano, o desenho e o nome para escolher. Cada escolha vale na hora: o servidor confere e guarda ({@link Estandarte}).
+ * pano, o desenho e o nome para escolher. A última fileira de desenhos é a das fitas da escada: apagado, o que ainda falta ganhar. Cada escolha vale na hora: o servidor confere e guarda ({@link Estandarte}).
  */
 public class TelaEstandarte extends TelaDoLivro {
 	/** Quantas escolhas por linha, e o tamanho de cada uma. */
@@ -196,8 +198,9 @@ public class TelaEstandarte extends TelaDoLivro {
 		}
 		y += 2 * (PANO_A + 3) + 2;
 
-		g.drawString(font, Textos.s("estandarte.desenho"), x, y, LivroAntigo.TINTA_VERMELHA, false);
-		y += 10;
+		final int noTitulo = y;
+		g.drawString(font, Textos.s("estandarte.desenho"), x, y + 2, LivroAntigo.TINTA_VERMELHA, false);
+		y += SETA;
 		final List<String> galetos = galetos();
 		for (int i = 0; i < Estandarte.DESENHOS.size(); i++) {
 			final String desenho = Estandarte.DESENHOS.get(i);
@@ -213,15 +216,21 @@ public class TelaEstandarte extends TelaDoLivro {
 			if (sobre)
 				dica = Textos.t(galeto ? "estandarte.galeto" : "estandarte.desenho." + desenho);
 		}
-		y += 2 * DESENHO_L + 1;
-		if (seu.desenho().equals(Estandarte.GALETO) && galetos.size() > 1) {
-			seta(g, x, y, -1, mx, my, () -> virarGaleto(-1));
-			seta(g, x + w - 1 - SETA, y, 1, mx, my, () -> virarGaleto(1));
+		y += 2 * DESENHO_L;
+		for (int i = 0; i < Estandarte.PRENDAS.size(); i++) {
+			final Component d = prenda(g, Estandarte.PRENDAS.get(i), x + i * DESENHO_L, y, mx, my);
+			if (d != null)
+				dica = d;
+		}
+		y += DESENHO_L + 4;
+		if (seu.desenho().equals(Estandarte.GALETO) && galetos.size() > 1) { // na linha do título, para sobrar lugar embaixo
 			final Especie e = DadosGaletocraft.get().especie(seu.especie());
 			final String quem = e == null ? "" : e.nome();
-			g.drawString(font, quem, x + (w - font.width(quem)) / 2, y + 3, LivroAntigo.TINTA, false);
+			final int meio = 66;
+			seta(g, x + w - 1 - 2 * SETA - meio, noTitulo - 1, -1, mx, my, () -> virarGaleto(-1));
+			seta(g, x + w - 1 - SETA, noTitulo - 1, 1, mx, my, () -> virarGaleto(1));
+			g.drawString(font, quem, x + w - 1 - SETA - meio + (meio - font.width(quem)) / 2, noTitulo + 2, LivroAntigo.TINTA, false);
 		}
-		y += SETA + 3;
 
 		g.drawString(font, Textos.s("estandarte.nome"), x, y, LivroAntigo.TINTA_VERMELHA, false);
 		y += 10;
@@ -243,6 +252,23 @@ public class TelaEstandarte extends TelaDoLivro {
 			dica = Textos.t("estandarte.so_prontos");
 		if (dica != null)
 			Terreiro.dica(g, font, font.split(dica, 180), mx, my);
+	}
+
+	/** O desenho que vem com uma fita da escada. Quem ainda não chegou lá vê a sombra dele, a fita e, com o mouse, o degrau. */
+	private @Nullable Component prenda(GuiGraphics g, String desenho, int x, int y, int mx, int my) {
+		final Fita fita = Fita.daPrenda(desenho);
+		final int lado = DESENHO_L - 1;
+		final boolean tem = Estandarte.liberada(desenho, recorde), este = desenho.equals(seu.desenho());
+		final boolean sobre = tem ? area(x, y, lado, lado, mx, my, () -> escolher(seu.comDesenho(desenho, ""))) : Galinheiro.sobre(mx, my, x, y, lado, lado);
+		moldura(g, x, y, lado, lado, este, sobre && tem);
+		g.fill(x + 1, y + 1, x + lado - 1, y + lado - 1, este ? 0xFF6B4226 : sobre && tem ? 0xFF7A5232 : tem ? 0xFF8A6A48 : 0xFFB39A78);
+		figura(g, seu.comDesenho(desenho, ""), x + 1, y + 1, FIGURA, tem ? -1 : 0x66503820);
+		if (!tem)
+			g.blitSprite(RenderPipelines.GUI_TEXTURED, GaletocraftMod.id("desafio/fitinha_" + fita.id()), x + lado - 11, y + lado - 9, 10, 8);
+		if (!sobre)
+			return null;
+		final Component nome = Textos.t("estandarte.desenho." + desenho);
+		return tem ? nome : nome.copy().append("\n").append(Textos.t("estandarte.da_fita", fita.degrau()).withStyle(ChatFormatting.GRAY));
 	}
 
 	/** Anota onde clicar e diz se o mouse está em cima. */
@@ -291,8 +317,12 @@ public class TelaEstandarte extends TelaDoLivro {
 	}
 
 	private static void figura(GuiGraphics g, Estandarte e, int x, int y, int lado) {
+		figura(g, e, x, y, lado, -1);
+	}
+
+	private static void figura(GuiGraphics g, Estandarte e, int x, int y, int lado, int cor) {
 		g.blit(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(GaletocraftMod.MOD_ID, "textures/item/estandarte/" + e.figura() + ".png"), x, y, 0, 0,
-				lado, lado, 32, 32, 32, 32);
+				lado, lado, 32, 32, 32, 32, cor);
 	}
 
 	private void leque(GuiGraphics g, String nome, int x, int y) {
@@ -362,7 +392,12 @@ public class TelaEstandarte extends TelaDoLivro {
 		return seu;
 	}
 
-	/** O meio de cada coisa clicável, na ordem em que aparecem: panos, desenhos, setas do galeto (se houver), setas do nome e tirar o nome. */
+	/** O recorde na escada que o servidor contou: é o que solta os desenhos das fitas. */
+	public int testeRecorde() {
+		return recorde;
+	}
+
+	/** O meio de cada coisa clicável, na ordem em que aparecem: panos, desenhos, os das fitas que ele tem, setas do galeto (se houver), setas do nome e tirar o nome. */
 	public List<int[]> testeAreas() {
 		return areas.stream().map(a -> new int[] { a.x() + a.w() / 2, a.y() + a.h() / 2 }).toList();
 	}
