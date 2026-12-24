@@ -60,6 +60,11 @@ public final class LugarMemoria extends BlockEntity {
 		return getBlockState().getBlock() instanceof BancaBlock ? getBlockState().getValue(BancaBlock.OFICIO) : null;
 	}
 
+	/** É o ladrilho grande, do meio da praça? */
+	boolean ehAPraca() {
+		return getBlockState().getBlock() instanceof LadrilhoBlock && getBlockState().getValue(LadrilhoBlock.GRANDE);
+	}
+
 	Direction frente() {
 		return getBlockState().getValue(BlocoDoTerreiro.FACING);
 	}

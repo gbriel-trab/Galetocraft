@@ -181,6 +181,15 @@ public class PovoEntity extends PathfinderMob {
 		return InteractionResult.SUCCESS;
 	}
 
+	/** Sentada ou passando por uma porta, quem a leva é a {@link Rotina}: um pulo que ficou pela metade não a carrega pelo ar. */
+	@Override
+	public void travel(Vec3 vontade) {
+		if (!isNoGravity())
+			super.travel(vontade);
+		else if (!level().isClientSide())
+			getMoveControl().setWait();
+	}
+
 	// ---------------------------------------------------------------- ninguém machuca nem empurra
 
 	@Override

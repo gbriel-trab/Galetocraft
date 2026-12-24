@@ -7,6 +7,7 @@ import math
 import zlib
 from dataclasses import dataclass
 
+from .nbt import Byte
 from .pecas import GIRO, OPOSTO, PASSO, horario
 
 CHAO = 3                                                                         # três camadas de alicerce embaixo da grama
@@ -95,6 +96,7 @@ class Estilo:
     capa: str = "brick"
     vidro: str = "glass_pane"
     luz: str = "lantern"
+    movel: str = ""                                                              # madeira das prateleiras (vazio = a mesma das vigas)
     # o chão e as plantas do traçado (tracado.py)
     rua: object = mistura("dirt_path")                                           # rua de terra, no sítio e na vila
     pedra: object = mistura("cobblestone")                                       # calçada, trilha e pé de muro
@@ -111,6 +113,10 @@ class Estilo:
     @property
     def cerca(self):
         return self.madeira + "_fence"
+
+    @property
+    def prateleira(self):
+        return (self.movel or self.madeira) + "_shelf"
 
     @property
     def portao(self):
@@ -320,6 +326,32 @@ def mesa(p, e, x, y, z, em_cima=None):
     p.por(x, y, z, e.cerca).por(x, y + 1, z, em_cima or e.madeira + "_pressure_plate")
 
 
+def prateleira(p, e, x, y, z, lado, *coisas):
+    """Prateleira de parede com até três coisas à mostra. lado: para onde ela olha; a parede fica atrás."""
+    itens = [dict(Slot=Byte(i), id="minecraft:" + c, count=1) for i, c in enumerate(coisas) if c]
+    p.por(x, y, z, "%s[facing=%s]" % (e.prateleira, lado), dict(id="minecraft:shelf", Items=itens, align_items_to_bottom=True))
+
+
+def pano_de_parede(p, x, y, z, lado, cor, linha="white", desenhos=("flower", "curly_border")):
+    """Pano bordado na parede: o bloco fica em y e o pano desce até o meio de y - 1."""
+    p.por(x, y, z, "%s_wall_banner[facing=%s]" % (cor, lado), dict(id="minecraft:banner", patterns=[dict(pattern="minecraft:" + d, color=linha) for d in desenhos]))
+
+
+def tapete(p, x0, z0, x1, z1, y, beira, meio):
+    """Tapete de duas cores. Não passa por cima do que já está no chão."""
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            if (p.ver(x, y, z) or ("minecraft:air",))[0] == "minecraft:air":
+                p.por(x, y, z, (beira if x in (x0, x1) or z in (z0, z1) else meio) + "_carpet")
+
+
+def viga(p, e, x0, x1, y, z, *luzes):
+    """Viga de fora a fora da sala, com a luz embutida nela: nada pendurado na altura da cabeça."""
+    p.encher((x0, y, z), (x1, y, z), e.esteio + "[axis=x]")
+    for x in luzes:
+        luz(p, x, y, z)
+
+
 # ------------------------------------------------------------------ quintal
 def muro_baixo(p, e, c, pontos, y=CHAO + 1):
     """Muro caiado com capa de telha."""
@@ -363,6 +395,25 @@ def roca(p, x0, z0, x1, z1, y, plantas, agua=None):
 def lampiao(p, e, x, y, z, alto=3):
     p.por(x, y, z, "cobblestone_wall")
     p.encher((x, y + 1, z), (x, y + alto - 1, z), e.cerca).por(x, y + alto, z, e.luz)
+
+
+def lampiao_duplo(p, e, x, y, z, eixo="x"):
+    """O lampião da praça: um poste com braço dos dois lados, um lampião pendurado em cada um e um telhadinho por cima.
+
+    O telhadinho não é enfeite: sem ele o poste com o braço vira uma cruz, e cruzeiro não entra no jogo.
+    """
+    dx, dz = (1, 0) if eixo == "x" else (0, 1)
+    p.por(x, y, z, "cobblestone_wall").encher((x, y + 1, z), (x, y + 3, z), e.cerca)
+    for d in (-1, 0, 1):
+        p.por(x + d * dx, y + 4, z + d * dz, e.capa + "_slab")
+        if d:
+            p.por(x + d * dx, y + 3, z + d * dz, e.cerca).por(x + d * dx, y + 2, z + d * dz, e.luz + "[hanging=true]")
+
+
+def poleiro(p, e, x, y, z, lado, quantos=0):
+    """Poleiro da vila: os galetos da terra do estilo dormem nele. quantos: quantos moram ali."""
+    memoria = dict(id="galetocraft:poleiro", da_vila=quantos, estilo=e.id)
+    p.por(x, y, z, "galetocraft:poleiro[facing=%s,half=lower]" % lado, memoria).por(x, y + 1, z, "galetocraft:poleiro[facing=%s,half=upper]" % lado)
 
 
 # ------------------------------------------------------------------ plantas

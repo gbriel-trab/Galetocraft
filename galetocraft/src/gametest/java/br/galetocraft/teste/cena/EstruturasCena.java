@@ -106,6 +106,11 @@ public final class EstruturasCena implements CenaNoJogo {
 			visitar(palco, "minecraft:overworld", e.getKey(), e.getValue(), new BlockPos(x, -60, 0));
 			x += 400;
 		}
+		// as nossas vêm do registro: um estilo novo de vila entra aqui sozinho
+		for (String e : palco.noServidor(p -> p.level().registryAccess().lookupOrThrow(Registries.STRUCTURE).keySet().stream().filter(k -> k.getNamespace().equals("galetocraft")).map(Identifier::toString).sorted().toList())) {
+			visitar(palco, "minecraft:overworld", e, 8, new BlockPos(x, -60, 0));
+			x += 400;
+		}
 		x = 0;
 		for (Map.Entry<String, Integer> e : NO_NETHER.entrySet()) {
 			visitar(palco, "minecraft:the_nether", e.getKey(), e.getValue(), new BlockPos(x, 60, 0));
@@ -144,7 +149,7 @@ public final class EstruturasCena implements CenaNoJogo {
 		}));
 		final String deu = !carregou ? "o mundo não carregou" : palco.noServidor(p -> {
 			final ServerLevel m = (ServerLevel) p.level();
-			final Holder.Reference<Structure> e = m.registryAccess().lookupOrThrow(Registries.STRUCTURE).getOrThrow(ResourceKey.create(Registries.STRUCTURE, Identifier.withDefaultNamespace(estrutura)));
+			final Holder.Reference<Structure> e = m.registryAccess().lookupOrThrow(Registries.STRUCTURE).getOrThrow(ResourceKey.create(Registries.STRUCTURE, Identifier.parse(estrutura)));
 			if (estrutura.equals("monument")) {
 				monumento(m, e.value(), centro);
 				return "";
@@ -232,7 +237,7 @@ public final class EstruturasCena implements CenaNoJogo {
 	}
 
 	/** A estrutura passa a valer para o jogo: é assim que a fortaleza e a cabana pedem os bichos delas. */
-	private static void registrar(ServerLevel m, Holder.Reference<Structure> e, ChunkPos onde) {
+	static void registrar(ServerLevel m, Holder.Reference<Structure> e, ChunkPos onde) {
 		final var fonte = m.getChunkSource();
 		final StructureStart comeco = e.value().generate(e, m.dimension(), m.registryAccess(), fonte.getGenerator(), fonte.getGenerator().getBiomeSource(), fonte.randomState(), m.getStructureManager(), m.getSeed(), onde,
 				0, m, b -> true);
@@ -261,7 +266,7 @@ public final class EstruturasCena implements CenaNoJogo {
 	}
 
 	/** Pedaços das estruturas que o jogo troca por um bicho ou um baú na hora de montar: nenhum pode sobrar à vista. */
-	private static int marcas(ServerLevel m, ChunkPos centro, int pedacos) {
+	static int marcas(ServerLevel m, ChunkPos centro, int pedacos) {
 		final int[] sobram = {0};
 		for (int cx = -pedacos; cx <= pedacos; cx++)
 			for (int cz = -pedacos; cz <= pedacos; cz++)

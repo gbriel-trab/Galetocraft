@@ -8,6 +8,7 @@ import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -22,8 +23,9 @@ public final class CapachoBlock extends LugarBlock {
 		super(propriedades);
 	}
 
+	/** Não é "sólido" como os outros enfeites: quem procura caminho até aqui tem de parar em cima dele, e não acima. */
 	static Properties jeito() {
-		return daVila(propriedades()).mapColor(MapColor.WOOD).sound(SoundType.WOOL);
+		return daVila(Properties.of()).noOcclusion().pushReaction(PushReaction.BLOCK).mapColor(MapColor.WOOD).sound(SoundType.WOOL);
 	}
 
 	@Override

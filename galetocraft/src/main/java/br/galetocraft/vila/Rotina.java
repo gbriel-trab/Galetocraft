@@ -90,6 +90,11 @@ abstract class Rotina {
 		return voltando;
 	}
 
+	@Override
+	public String toString() {
+		return getClass().getSimpleName() + " " + passo + (voltando ? " para casa" : "") + (destino == null ? "" : " " + destino.toShortString()) + (falhas > 0 ? " falhas " + falhas : "");
+	}
+
 	// ---------------------------------------------------------------- a cada tick
 
 	final void tick(ServerLevel mundo) {

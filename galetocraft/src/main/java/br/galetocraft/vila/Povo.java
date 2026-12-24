@@ -135,6 +135,8 @@ final class Povo {
 
 	static void cuidar(ServerLevel mundo, LugarMemoria casa) {
 		CASAS.add(casa);
+		if (casa.oficio() == null)
+			luzes(mundo, casa, hora(mundo));
 		final boolean chegou = !casa.acordada;
 		if (!temGente(mundo, casa.getBlockPos(), chegou ? DadosDaVila.APARECEM : DadosDaVila.SOMEM)) {
 			if (!chegou)
@@ -172,7 +174,11 @@ final class Povo {
 				Morador.chamar(mundo, casa, vaga, chegou, hora);
 				casa.proxima = mundo.getGameTime() + 100;
 			}
-		final boolean noite = janelaAcesa(casa, hora);
+	}
+
+	/** As luzes não esperam ninguém chegar perto: de longe já se vê a vila acesa. */
+	private static void luzes(ServerLevel mundo, LugarMemoria casa, int hora) {
+		final boolean noite = casa.ehAPraca() ? hora >= SEIS_DA_TARDE - 300 && hora < 23300 : janelaAcesa(casa, hora);
 		for (Marca.Lugar l : casa.lugares())
 			if (l.tipo().equals("luz"))
 				acender(mundo, l.onde(), noite);
@@ -180,7 +186,7 @@ final class Povo {
 				acender(mundo, l.onde(), hora > 23300 - casa.semente(2) % 600 || hora < 14500);
 	}
 
-	/** As janelas acendem às 18h e apagam uma a uma; de manhã cedo, quem levanta acende de novo. */
+	/** As janelas acendem às 18h e apagam uma a uma; de manhã cedo, quem levanta acende de novo. A praça fica acesa a noite toda. */
 	private static boolean janelaAcesa(LugarMemoria casa, int hora) {
 		final int sorte = Math.floorMod((int) (casa.semente(1) >>> 5), 3000);
 		return hora >= SEIS_DA_TARDE - 200 + sorte / 10 && hora < 15000 + sorte || hora > 22400 + sorte / 4;
@@ -204,7 +210,7 @@ final class Povo {
 	}
 
 	private static void olharRinha(ServerLevel mundo, LugarMemoria praca) {
-		if (!praca.getBlockState().hasProperty(LadrilhoBlock.GRANDE) || !praca.getBlockState().getValue(LadrilhoBlock.GRANDE))
+		if (!praca.ehAPraca())
 			return;
 		final Vec3 meio = Vec3.atCenterOf(praca.getBlockPos());
 		praca.rinha = null;

@@ -50,8 +50,8 @@ def caminho(p, x, z0, z1, y=CHAO):
     p.encher((x, y, z0), (x, y, z1), PEDRA)
 
 
-def varanda(p, e, x0, x1, z0, z1, F, postes, vaos=(), alto=2, lados=()):
-    """Piso de ladrilho, postes na beira da frente, viga em cima e guarda-corpo. vaos: os x sem guarda-corpo."""
+def varanda(p, e, x0, x1, z0, z1, F, postes, vaos=(), alto=2, lados=(), luzes=()):
+    """Piso de ladrilho, postes na beira da frente, viga em cima e guarda-corpo. vaos: os x sem guarda-corpo; luzes: os x com lampião na viga."""
     alicerce(p, e, x0, z0, x1, z1)
     p.encher((x0, F, z0), (x1, F, z1), e.ladrilho)
     for x in range(x0, x1 + 1):
@@ -60,6 +60,8 @@ def varanda(p, e, x0, x1, z0, z1, F, postes, vaos=(), alto=2, lados=()):
         elif x not in vaos:
             p.por(x, F + 1, z0, e.cerca)
         p.por(x, F + alto + 1, z0, e.esteio + "[axis=x]")
+    for x in luzes:
+        p.por(x, F + alto, z0, e.luz + "[hanging=true]")
     for x in lados:
         for z in range(z0 + 1, z1 + 1):
             p.por(x, F + 1, z, e.cerca)
@@ -83,7 +85,7 @@ def casa_da_varanda(c):
     p = Peca(13, 16, 20)
     F = C + 1                                                                   # piso da casa, um degrau acima da rua
     alicerce(p, e, 1, 7, 11, 13)
-    varanda(p, e, 1, 11, 4, 6, F, (1, 4, 8, 11), (5, 6, 7), lados=(1, 11))
+    varanda(p, e, 1, 11, 4, 6, F, (1, 4, 8, 11), (5, 6, 7), lados=(1, 11), luzes=(3, 9))
     p.encher((1, F, 7), (11, F, 13), e.base).encher((2, F, 8), (10, F, 12), e.piso)
     p.encher((5, F, 3), (7, F, 3), DEGRAU)
     paredes(p, e, c, 1, 7, 11, 13, F + 1, 4)
@@ -123,9 +125,12 @@ def casa_da_varanda(c):
     cozinha(p, 9, F + 1, 12)
     p.por(10, F + 1, 11, "crafting_table")
     p.por(2, F + 1, 8, "bookshelf").por(2, F + 2, 8, "potted_fern")
-    p.encher((5, F + 1, 9), (7, F + 1, 9), c.pano + "_carpet")
-    p.encher((2, F + 4, 10), (10, F + 4, 10), e.esteio + "[axis=x]")
-    luz(p, 6, F + 3, 10)
+    p.por(7, F + 1, 12, e.madeira + "_slab[type=top]").por(7, F + 2, 12, "potted_red_tulip").por(6, F + 1, 12, "decorated_pot")
+    prateleira(p, e, 6, F + 3, 12, "north", "bread", "bowl", "honey_bottle")
+    prateleira(p, e, 5, F + 3, 12, "north", "flower_pot", "beetroot_soup", "apple")
+    pano_de_parede(p, 3, F + 3, 12, "north", c.pano)
+    tapete(p, 4, 9, 8, 11, F + 1, c.pano, "white")
+    viga(p, e, 2, 10, F + 4, 10, 6)
     p.marcar("ponto", 6, C + 1, 1).marcar("quintal", 3, C + 1, 15).marcar("porta", 4, F + 1, 14, "south")
     return p.fechar()
 
@@ -137,7 +142,7 @@ def casa_do_ipe(c):
     F = C + 1
     alicerce(p, e, 1, 4, 7, 16)
     alicerce(p, e, 7, 10, 15, 16)
-    varanda(p, e, 8, 15, 7, 9, F, (8, 11, 15), (9, 10), lados=(15,))
+    varanda(p, e, 8, 15, 7, 9, F, (8, 11, 15), (9, 10), lados=(15,), luzes=(13,))
     p.encher((1, F, 4), (7, F, 16), e.base).encher((7, F, 10), (15, F, 16), e.base)
     p.encher((2, F, 5), (6, F, 15), e.piso).encher((2, F, 11), (14, F, 15), e.piso)
     p.encher((9, F, 6), (10, F, 6), DEGRAU)
@@ -190,9 +195,17 @@ def casa_do_ipe(c):
     cozinha(p, 13, F + 1, 15)
     p.por(14, F + 1, 14, "crafting_table").por(14, F + 1, 13, "water_cauldron[level=3]")
     p.por(2, F + 1, 15, "bookshelf").por(3, F + 1, 15, "bookshelf").por(2, F + 2, 15, "potted_fern")
-    p.encher((8, F + 4, 11), (8, F + 4, 15), e.esteio + "[axis=z]").encher((2, F + 4, 7), (6, F + 4, 7), e.esteio + "[axis=x]")
-    luz(p, 8, F + 3, 13)
-    luz(p, 4, F + 3, 7)
+    # quem mora aqui costura: tear, lã e pano bordado
+    p.por(8, F + 1, 15, "loom[facing=north]").por(9, F + 1, 15, c.pano + "_wool").por(9, F + 2, 15, "white_carpet").por(7, F + 1, 15, "barrel[facing=up]").por(7, F + 2, 15, "potted_pink_tulip")
+    pano_de_parede(p, 8, F + 3, 15, "north", c.pano)
+    pano_de_parede(p, 9, F + 3, 15, "north", "white", c.pano, ("rhombus", "border"))
+    prateleira(p, e, 12, F + 3, 15, "north", "bread", "bowl", "pumpkin_pie")
+    prateleira(p, e, 13, F + 3, 15, "north", "honey_bottle", "apple", "bowl")
+    prateleira(p, e, 6, F + 3, 7, "west", "book", "flower_pot", "book")
+    tapete(p, 3, 12, 7, 14, F + 1, c.pano, "white")
+    p.encher((8, F + 4, 11), (8, F + 4, 15), e.esteio + "[axis=z]")
+    luz(p, 8, F + 4, 13)
+    viga(p, e, 2, 6, F + 4, 7, 4)
     p.marcar("ponto", 9, C + 1, 2).marcar("quintal", 12, C + 1, 18).marcar("porta", 11, F + 1, 17, "south")
     return p.fechar()
 
@@ -223,7 +236,7 @@ def sobrado(c):
     t.quatro_aguas(0, 12, 4, 13, S + 5, "tbtee")
     t.por(p, [(x, z) for x in range(1, 12) for z in range(5, 13)])
     # alpendre: telhadinho até a parede, postes e dois bancos
-    varanda(p, e, 2, 10, 3, 4, F, (2, 5, 7, 10), (6,))
+    varanda(p, e, 2, 10, 3, 4, F, (2, 5, 7, 10), (6,), luzes=(3, 9))
     a = Telhado(e)
     a.agua(range(1, 12), range(2, 5), F + 3, "tbt", "south")
     a.por(p)
@@ -279,17 +292,26 @@ def sobrado(c):
     roca(p, 8, 16, 11, 18, C, ("beetroots[age=3]", "carrots[age=7]", None, "potatoes[age=7]"), agua=10)
     # dentro
     jantar(p, e, 6, F + 1, 8, "potted_red_tulip")
-    p.encher((5, F + 1, 7), (7, F + 1, 7), c.pano + "_carpet")
+    tapete(p, 4, 7, 8, 9, F + 1, c.pano, "white")
     p.por(2, F + 1, 6, "bookshelf").por(2, F + 2, 6, "bookshelf").por(2, F + 1, 8, "crafting_table")
+    for x in (6, 7, 8):
+        assento(p, x, F + 1, 11, "north", e.madeira)                            # o sofá embaixo do pano bordado
+    p.por(9, F + 1, 11, "barrel[facing=up]").por(9, F + 2, 11, "potted_fern")
+    pano_de_parede(p, 6, F + 3, 11, "north", c.pano)
+    pano_de_parede(p, 8, F + 3, 11, "north", c.pano)
+    prateleira(p, e, 7, F + 3, 11, "north", "book", "clock", "book")
+    prateleira(p, e, 9, F + 3, 9, "west", "flower_pot", "book", "spyglass")
+    prateleira(p, e, 2, F + 2, 13, "east", "bread", "bowl", "honey_bottle")
     p.por(3, F + 1, 14, "smoker[facing=north,lit=true]").por(4, F + 1, 14, "barrel[facing=up]").por(5, F + 1, 14, "water_cauldron[level=3]")
-    luz(p, 6, F + 4, 8)
     cama(p, 3, S + 1, 10, "south", c.pano)
     cama(p, 7, S + 1, 10, "south", "white")
     bau(p, 5, S + 1, 11, "north")
-    p.encher((4, S + 1, 7), (7, S + 1, 8), c.pano + "_carpet")
+    tapete(p, 3, 7, 7, 9, S + 1, c.pano, "white")
     p.por(2, S + 1, 6, "bookshelf").por(2, S + 2, 6, "potted_fern")
-    p.encher((2, S + 4, 8), (10, S + 4, 8), e.esteio + "[axis=x]")
-    luz(p, 6, S + 3, 8)
+    pano_de_parede(p, 5, S + 3, 11, "north", c.pano, desenhos=("rhombus", "border"))
+    prateleira(p, e, 7, S + 3, 11, "north", "book", "flower_pot", "book")
+    luz(p, 6, S, 8)                                                             # no teto de baixo; em cima o tapete a cobre
+    viga(p, e, 2, 10, S + 4, 8, 6)
     p.marcar("ponto", 6, C + 1, 1).marcar("quintal", 10, C + 1, 15).marcar("porta", 8, F + 1, 14, "east")
     return p.fechar()
 
@@ -322,6 +344,7 @@ def casa_do_forno(c):
     capacho(p, 4, F + 1, 4, gente=1)
     p.por(4, F + 6, 5, "iron_bars")
     banco(p, 6, F + 1, 4, "north", e.madeira)
+    p.por(2, F + 1, 4, "barrel[facing=up]").por(2, F + 2, 4, e.luz)
     janela(p, e, c, 1, F + 2, 8, "west", alt=2)
     janela(p, e, c, 1, F + 2, 11, "west", alt=2, k=1)
     janela(p, e, c, 4, F + 2, 13, "south", larg=1, alt=2)
@@ -341,8 +364,13 @@ def casa_do_forno(c):
     bau(p, 2, F + 1, 12, "north")
     jantar(p, e, 3, F + 1, 8, "potted_dandelion")
     p.por(5, F + 1, 12, "smoker[facing=north,lit=true]").por(6, F + 1, 6, "bookshelf").por(6, F + 2, 6, "potted_poppy")
-    p.encher((2, F + 4, 9), (6, F + 4, 9), e.esteio + "[axis=x]")
-    luz(p, 4, F + 3, 9)
+    # quem mora aqui faz pão: o bolo do dia e as prateleiras cheias
+    p.por(6, F + 1, 7, "barrel[facing=up]").por(6, F + 1, 8, "barrel[facing=up]").por(6, F + 2, 8, "cake").por(2, F + 1, 6, "decorated_pot")
+    prateleira(p, e, 6, F + 3, 7, "west", "bread", "honey_bottle", "bread")
+    prateleira(p, e, 6, F + 3, 8, "west", "pumpkin_pie", "cookie", "pumpkin_pie")
+    pano_de_parede(p, 2, F + 3, 6, "south", c.pano)
+    tapete(p, 2, 7, 4, 9, F + 1, c.pano, "white")
+    viga(p, e, 2, 6, F + 4, 9, 4)
     p.marcar("ponto", 4, C + 1, 1).marcar("quintal", 9, C + 1, 11).marcar("porta", 8, F + 1, 10, "east")
     return p.fechar()
 
@@ -354,7 +382,7 @@ def casa_da_benzedeira(c):
     F = C + 1
     ervas = "fern*3|allium*2|azure_bluet|lily_of_the_valley|cornflower"
     alicerce(p, e, 2, 6, 10, 11)
-    varanda(p, e, 2, 10, 3, 5, F, (2, 10), (5, 6, 7, 8, 9), lados=(2, 10))
+    varanda(p, e, 2, 10, 3, 5, F, (2, 10), (5, 6, 7, 8, 9), lados=(2, 10), luzes=(3, 9))
     p.encher((2, F, 6), (10, F, 11), e.base).encher((3, F, 7), (9, F, 10), e.piso)
     paredes(p, e, c, 2, 6, 10, 11, F + 1, 4)
     t = Telhado(e)
@@ -385,8 +413,14 @@ def casa_da_benzedeira(c):
     cozinha(p, 8, F + 1, 10)
     p.por(3, F + 1, 7, "bookshelf").por(3, F + 2, 7, "potted_fern")
     mesa(p, e, 6, F + 1, 8, "potted_lily_of_the_valley")
-    p.encher((3, F + 4, 8), (9, F + 4, 8), e.esteio + "[axis=x]")
-    luz(p, 6, F + 3, 8)
+    # as ervas secam penduradas na viga
+    viga(p, e, 3, 9, F + 4, 8, 6)
+    for x in (4, 5, 8):
+        p.por(x, F + 3, 8, "hanging_roots")
+    prateleira(p, e, 6, F + 3, 10, "north", "allium", "honey_bottle", "fern")
+    prateleira(p, e, 7, F + 3, 10, "north", "glass_bottle", "lily_of_the_valley", "bowl")
+    pano_de_parede(p, 6, F + 3, 7, "south", "white", "green")
+    tapete(p, 5, 7, 7, 9, F + 1, "green", "white")
     p.marcar("ponto", 7, C + 1, 1)
     return p.fechar()
 
@@ -484,8 +518,8 @@ def paiol(c):
     p.encher((14, F + 1, 12), (14, F + 7, 12), "ladder[facing=north]")
     p.encher((11, F + 7, 11), (12, F + 7, 12), "hay_block[axis=x]").por(17, F + 7, 12, "hay_block[axis=z]")
     p.encher((10, F + 5, 7), (18, F + 5, 7), esteio + "[axis=x]")
-    luz(p, 12, F + 4, 7)
-    luz(p, 16, F + 4, 7)
+    luz(p, 12, F + 5, 7)
+    luz(p, 16, F + 5, 7)
     # ---- casa da roda
     alicerce(p, e, 1, 7, 8, 12, C)
     p.encher((2, C + 1, 8), (8, C + 5, 11), "air")
@@ -499,7 +533,7 @@ def paiol(c):
     porta(p, 4, C + 1, 12, "south", c.porta)
     p.por(4, C + 1, 10, "polished_andesite_slab[type=top]").por(4, C + 2, 10, "grindstone[face=floor,facing=north]")
     p.por(2, C + 1, 11, "barrel[facing=up]").por(2, C + 1, 10, "barrel[facing=up]").por(2, C + 2, 11, "barrel[facing=north]")
-    luz(p, 6, C + 5, 10)
+    viga(p, e, 2, 8, C + 5, 10, 6)
     # ---- roda, poço da roda e a bica, que vem da caixa d'água por cima do telhado e cai na frente da roda
     canal = mistura("stone_bricks*2|cobblestone*2|mossy_cobblestone")
     p.encher((0, C - 2, 1), (8, C, 6), canal).encher((1, C - 1, 2), (7, C, 5), "water")
@@ -527,12 +561,6 @@ def paiol(c):
 
 
 # ------------------------------------------------------------------ terreiros sem casa (15 por 15, portão no norte)
-def poleiro(p, x, y, z, lado, quantos=0):
-    """Poleiro da vila: os galetos da terra dormem nele. quantos: quantos moram ali."""
-    memoria = dict(id="galetocraft:poleiro", da_vila=quantos, estilo="fazenda")
-    p.por(x, y, z, "galetocraft:poleiro[facing=%s,half=lower]" % lado, memoria).por(x, y + 1, z, "galetocraft:poleiro[facing=%s,half=upper]" % lado)
-
-
 def terreiro_dos_galetos(c):
     """Cercado com a casinha dos galetos da terra: poleiro, cocho, monte de feno e uma mangueira que dá sombra."""
     e, C = E, CHAO
@@ -558,7 +586,7 @@ def terreiro_dos_galetos(c):
     t = Telhado(e)
     t.duas_aguas(7, 14, 7, 13, C + 5, "btb", "btb")
     t.por(p)
-    poleiro(p, 10, C + 2, 11, "north", 2)
+    poleiro(p, e, 10, C + 2, 11, "north", 2)
     p.por(12, C + 2, 11, "hay_block[axis=x]").por(9, C + 2, 11, "hay_block[axis=z]")
     # cocho, feno e sombra
     p.encher((2, C + 1, 12), (4, C + 1, 12), "water_cauldron[level=3]")
@@ -667,14 +695,25 @@ def casas_geminadas(c):
         bau(p, x0 + 1, F + 1, 9, "north") if i == 0 else p.por(x0 + 1, F + 1, 9, "barrel[facing=up]")
         p.por(x0 + 5, F + 1, 9, "smoker[facing=north,lit=true]").por(x0 + 5, F + 1, 8, "crafting_table")
         jantar(p, e, x0 + 4, F + 1, 5, k.flores[0])
-        luz(p, x0 + 3, F + 4, 6)
+        tapete(p, x0 + 2, 4, x0 + 5, 6, F + 1, k.pano, "white")
+        prateleira(p, e, x0 + 1, F + 3, 6, "east", *(("bread", "bowl", "honey_bottle"), ("book", "clock", "book"), ("flower_pot", "apple", "bowl"))[i])
+        pano_de_parede(p, x0 + 5, F + 3, 7, "west", k.pano)
+        if i == 1:
+            luz(p, x0 + 3, F + 5, 6)
+        else:
+            viga(p, e, x0 + 1, x0 + 5, F + 4, 6, x0 + 3)
+            p.por(x0 + 3, F + 3, 1, e.luz + "[hanging=true]")                   # embaixo do beiral, entre a porta e a janela
     for x, fora in ((8, 7), (10, 11)):
         janela(p, e, cores[1], x, F + 7, 2, "north", alt=2, k=x, folhas=False)
         p.encher((fora, F + 7, 1), (fora, F + 8, 1), folha(cores[1].folha, "north"))
         p.por(x, F + 7, 10, e.vidro)
-    luz(p, 9, F + 8, 6)
+    # o quarto de cima da casa do meio, com a escada de mão
+    viga(p, e, 7, 11, F + 8, 6, 9)
+    p.encher((7, F + 1, 3), (7, F + 5, 3), "ladder[facing=south]")
     p.encher((7, F + 6, 8), (7, F + 6, 9), "bookshelf")
+    cama(p, 11, F + 6, 8, "south", cores[1].pano)
     bau(p, 9, F + 6, 9, "north")
+    tapete(p, 8, 5, 10, 7, F + 6, cores[1].pano, "white")
     # vasos na calçada e quintais
     for x in (0, 6, 12, 18):
         p.por(x, C + 1, 1, "flowering_azalea" if x % 12 else "azalea")
@@ -734,11 +773,14 @@ def armazem(c):
     janela(p, e, c, 12, F + 2, 5, "north", larg=2, alt=2, k=1)
     for x in range(2, 15):
         if x not in (10, 11, 12):
-            p.por(x, F + 1, 12, "barrel[facing=%s]" % ("up" if x % 2 else "north")).por(x, F + 3, 12, "bookshelf" if x % 3 else "barrel[facing=north]").por(x, F + 2, 12, "spruce_shelf[facing=north]")
+            p.por(x, F + 1, 12, "barrel[facing=%s]" % ("up" if x % 2 else "north")).por(x, F + 3, 12, "bookshelf" if x % 3 else "barrel[facing=north]")
+            prateleira(p, e, x, F + 2, 12, "north", *(("bread", "honey_bottle", "bowl"), ("candle", "glass_bottle", "flower_pot"), ("apple", "pumpkin_pie", "cookie"), ("book", "clock", "paper"))[x % 4])
     p.encher((6, F + 1, 9), (12, F + 1, 9), "spruce_slab[type=top]").por(7, F + 2, 9, "potted_red_tulip").por(11, F + 2, 9, "cake")
     p.por(2, F + 1, 7, "hay_block[axis=x]").por(2, F + 1, 8, "hay_block[axis=z]").por(2, F + 2, 7, "hay_block[axis=z]").por(14, F + 1, 7, "decorated_pot").por(14, F + 1, 8, "decorated_pot")
-    luz(p, 5, F + 4, 8)
-    luz(p, 11, F + 4, 8)
+    luz(p, 5, S, 8)
+    luz(p, 11, S, 8)
+    for x in (3, 8, 13):
+        p.por(x, F + 4, 3, e.luz + "[hanging=true]")                            # um lampião no fundo de cada arco
     for i in range(5):
         p.por(3 + i, F + 1 + i, 11, e.madeira + "_stairs[facing=east]")
         if i:
@@ -748,9 +790,14 @@ def armazem(c):
     cama(p, 11, S + 1, 11, "south", "white")
     bau(p, 12, S + 1, 12, "north")
     jantar(p, e, 5, S + 1, 5, "potted_fern")
-    p.encher((9, S + 1, 6), (12, S + 1, 8), c.pano + "_carpet")
-    luz(p, 5, S + 4, 7)
-    luz(p, 11, S + 4, 7)
+    tapete(p, 9, 5, 13, 9, S + 1, c.pano, "white")
+    p.por(14, S + 1, 7, "jukebox").por(14, S + 1, 6, "bookshelf").por(14, S + 1, 8, "bookshelf").por(14, S + 2, 6, "potted_fern").por(14, S + 2, 8, "potted_red_tulip")
+    for x in (10, 11, 12):
+        assento(p, x, S + 1, 4, "south", e.madeira)
+    prateleira(p, e, 14, S + 3, 7, "west", "book", "clock", "book")
+    pano_de_parede(p, 8, S + 3, 12, "north", c.pano)
+    pano_de_parede(p, 4, S + 3, 3, "south", c.pano, desenhos=("rhombus", "border"))
+    viga(p, e, 2, 14, S + 4, 7, 5, 11)
     # calçada
     p.encher((0, C, 0), (16, C, 0), mistura("polished_andesite*4|stone_bricks"))
     p.por(0, C + 1, 0, "azalea").por(16, C + 1, 0, "flowering_azalea")

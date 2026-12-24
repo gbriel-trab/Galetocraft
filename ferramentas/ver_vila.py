@@ -22,6 +22,11 @@ def olhar(p, saida, hora="dia", larg=560, alto=420, colunas=3):
     fotos.append(cena.pintar(D.olho((X * .75, CHAO + 2.7, -8), (X / 2, CHAO + 3.4, Z / 3), larg, alto), larg, alto, hora))
     dentro = D.Cena({q: v for q, v in b.items() if q[1] <= CHAO + 4}, chao=CHAO, folga=2)
     fotos.append(dentro.pintar(D.aerea((X / 2, CHAO + 1, Z / 2), 20, 58, k * 1.1, larg, alto), larg, alto, "dia"))
+    # de dentro: de quem acabou de passar por cada porta e de quem está no fundo da sala
+    for tipo, x, y, z, _ in p.marcas:
+        if tipo == "capacho":
+            for de, para in (((x + .5, y + 1.6, z + 2.2), (x - 1.5, y + .9, z + 7)), ((x + .5, y + 1.6, z + 2.2), (x + 5, y + .9, z + 5)), ((x + .5, y + 1.6, z + 5.4), (x - 3, y + .9, z + 1))):
+                fotos.append(cena.pintar(D.olho(de, para, larg, alto), larg, alto, "dia"))
     D.folha(fotos, colunas).save(saida)
 
 

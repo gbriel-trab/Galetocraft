@@ -161,7 +161,14 @@ class Praca:
                 else:
                     b = self.chao.get((x, z), "grass_block")
                 self.p.por(x, 0, z, b)
+        self.meio()
+
+    def meio(self):
+        """O ladrilho do galo e, na beira da roda, doze luzes no chão como um relógio: de noite elas desenham o terreiro da Rinha."""
         ladrilho(self.p, self.cx, 0, self.cz, self.gente, grande=True)
+        for a, b in ((9, 0), (8, 4), (4, 8)):
+            for x, z in ((a, b), (-b, a), (-a, -b), (b, -a)):
+                luz(self.p, self.cx + x, 0, self.cz + z)
 
     def barro(self, d):
         """A roda: barro batido com um risco no meio do caminho e a beira de pedra."""
@@ -170,7 +177,7 @@ class Praca:
     def lampioes(self, raio, voltas=(45, 135, 225, 315)):
         for g in voltas:
             x, z = round(self.cx + raio * math.sin(math.radians(g))), round(self.cz - raio * math.cos(math.radians(g)))
-            lampiao(self.p, self.e, x, 1, z)
+            lampiao_duplo(self.p, self.e, x, 1, z)
 
     def pontos(self, raio, n=8):
         for i in range(n):
@@ -276,7 +283,7 @@ def praca_da_cidade(e, pools):
         for z in range(49):
             d = q.longe(x, z)
             p.por(x, 0, z, q.barro(d) if d <= RODA + .2 else q.chao[x, z])
-    ladrilho(p, mx, 0, mz, q.gente, grande=True)
+    q.meio()
     for (x0, z0, x1, z1), k in zip(verdes, "aspa"):
         x, z = (x0 + x1) // 2, (z0 + z1) // 2
         for a in range(x0, x1 + 1):
@@ -380,6 +387,8 @@ def porteira(e, calcada=False):
         p.por(x, C + 7, T, e.telha.escada("south")).por(x, C + 7, T + 1, e.telha.escada("north"))
         p.por(x, C + 8, T, e.cumeeira.laje("bottom")).por(x, C + 8, T + 1, e.cumeeira.laje("bottom"))
     placa(p, 8, C + 5, T, "north")
+    for x in (6, 10):
+        p.por(x, C + 5, T + 1, e.luz + "[hanging=true]")
     # muros que abrem para os lados
     for x in (1, 2, 3, 13, 14, 15):
         p.por(x, C + 1, T, e.parede).por(x, C + 2, T, e.capa + "_slab[type=bottom]")
