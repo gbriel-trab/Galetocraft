@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Set;
 
 import br.galetocraft.GaletocraftMod;
+import br.galetocraft.vila.BancaBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
@@ -90,7 +91,12 @@ final class APe {
 
 	private boolean cabe(BlockPos p) {
 		final double chao = m.getBlockState(p.below()).getCollisionShape(m, p.below()).max(Direction.Axis.Y);
-		return chao >= 0.5 && chao <= 1 && livre(p) && livre(p.above()) && (jeito.margem || !naMargem(p));
+		return chao >= 0.5 && chao <= 1 && livre(p) && livre(p.above()) && !balcao(p.below()) && (jeito.margem || !naMargem(p));
+	}
+
+	/** Em cima da banca, e do que está encostado nela na mesma altura, ninguém pisa. */
+	private boolean balcao(BlockPos p) {
+		return m.getBlockState(p).getBlock() instanceof BancaBlock || Direction.Plane.HORIZONTAL.stream().anyMatch(d -> m.getBlockState(p.relative(d)).getBlock() instanceof BancaBlock);
 	}
 
 	private boolean naMargem(BlockPos p) {
