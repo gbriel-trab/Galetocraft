@@ -70,25 +70,21 @@ def ipe_da_serra(p, x, y, z, semente=1, alto=5, raio=2.9, barba=.16, petalas=Tru
 
 
 def jabuticabeira(p, x, y, z, semente=1, raio=2.5):
-    """Jabuticabeira: a fruta preta nasce grudada no tronco claro, de alto a baixo (menos na altura do peito de quem senta no banco dela)."""
+    """Jabuticabeira: a fruta nasce grudada no tronco, de alto a baixo (menos na altura do peito de quem senta no banco dela)."""
     def cabe(*q):
         return _livre(p, *q) and not (p.ver(q[0], q[1] - 1, q[2]) or ("",))[0].endswith("_stairs")
 
-    tora, lados = "stripped_oak_log", list(PASSO.values())
-    ramos = [(0, 0, 0, 4), (*lados[semente % 4], 1, 3), (*lados[(semente + 1) % 4], 2, 4)]     # os galhos sobem de lados vizinhos, um mais baixo que o outro
-    for a, b, de, ate in ramos:
-        for k in range(de if cabe(x + a, y + 1, z + b) else 3, ate):
-            if cabe(x + a, y + k, z + b):
-                p.por(x + a, y + k, z + b, tora + "[axis=y]")
+    lados = list(PASSO.values())
+    (a, b), (c, d) = lados[semente % 4], lados[(semente + 1) % 4]
+    tronco = [q for q in [(x, y + k, z) for k in range(4)] + [(x + a, y + 3, z + b), (x + c, y + 3, z + d), (x + c, y + 4, z + d)] if cabe(*q)]
+    for q in tronco:
+        p.por(*q, "stripped_jungle_log[axis=y]")
     bola(p, x, y + 4.2, z, raio, raio * .78, raio, "azalea_leaves[persistent=true]", semente, .25)
-    # quase toda face tem fruta; no tronco cercado de banco, que só aparece no alto, uma face sim e outra não: duas sozinhas, lado a lado, parecem dois olhos
-    cercado = any((p.ver(x + a, y, z + b) or ("",))[0].endswith("_stairs") for a, b in lados)
-    for a, b, de, ate in ramos:
-        for k in range(de, ate):
-            for lado, (dx, dz) in PASSO.items():
-                q = x + a + dx, y + k, z + b + dz
-                if cabe(*q) and (p.ver(x + a, y + k, z + b) or ("",))[0].endswith("_log") and ((dx != 0) == (k % 2 == 1) if cercado else acaso(*q, semente + 4) < .9):
-                    p.por(*q, "polished_blackstone_button[face=wall,facing=%s]" % lado)
+    for k in range(3):                                                           # em cada altura, só em duas faces opostas: duas frutas lado a lado parecem dois olhos
+        for lado, (dx, dz) in PASSO.items():
+            q = x + dx, y + k, z + dz
+            if (x, y + k, z) in tronco and (dx != 0) == (k % 2 == 1) and cabe(*q):
+                p.por(*q, sortear("polished_blackstone_button*3|crimson_button", acaso(*q, semente)) + "[face=wall,facing=%s]" % lado)
 
 
 # ------------------------------------------------------------------ o telhado de canal
