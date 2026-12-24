@@ -363,8 +363,8 @@ Clicar em quem tem um ofício abre a loja: o retrato de quem vende atrás da ban
 
 | Ofício | Horas | O que faz |
 |---|---|---|
-| Bodega | 7h às 20h | o de todo dia: café, tocha, balde, pão; compra colheita |
-| Banca de Quitutes | 5h30 às 20h | comida e a Pena Cafuné; compra peixe, cana e cacau |
+| Bodega | 7h às 20h | o de todo dia: café, vassoura, tocha, balde, pão; compra colheita |
+| Banca de Quitutes | 5h30 às 20h | comida e a Pena de Cafuné; compra peixe, cana e cacau |
 | Casa de Ração | 5h30 às 17h | quirera, ração de treino, feno, sementes; compra trigo |
 | Ferraria | 7h às 17h | ferro, malha, guizo, Pena de Chumbo; compra minério e **conserta**: 10 Grãos por quarto de desgaste |
 | Banca de Raízes | 7h às 17h | chá, pimenta, mel, planta difícil de achar; compra flor e alga |
@@ -372,8 +372,8 @@ Clicar em quem tem um ofício abre a loja: o retrato de quem vende atrás da ban
 | Olaria | 7h às 17h | vaso e azulejo; compra argila e areia |
 | Barbearia | 7h às 18h | **notícias**: onde mora um galeto que falta, quem é o Mestre acampado (a fogueira ganha nome no mapa), a vila mais perto. A primeira do dia é de graça, as outras custam 10. Sem novidade, ele não cobra |
 | Banca de Cordel | 10h às 22h | quadros, discos, matraca, apito; **compra histórias** |
-| Garimpo | 7h às 17h | Pena Toca, bússola, luneta, etiqueta; compra esmeralda, ouro, quartzo |
-| Botequim | 18h às 2h | café, petisco e a Pena Sereno, à noite; compra peixe |
+| Garimpo | 7h às 17h | Pena de Toca, bússola, luneta, etiqueta; compra esmeralda, ouro, quartzo |
+| Botequim | 18h às 2h | café, petisco e a Pena do Sereno, à noite; compra peixe |
 | Mascate e Regatão | quando passam | **só trocam**: a Pena Teimosa, a Figurinha, a de Primeira e uma raridade. O que eles pedem muda todo dia |
 | Benzedeira | 6h às 18h | não cobra: uma vez por dia cura você, mata a fome, tira efeito ruim e deixa uma palavra boa para o Bando |
 
