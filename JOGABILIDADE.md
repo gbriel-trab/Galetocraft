@@ -384,7 +384,7 @@ Clicar em quem tem um ofício abre a loja: o retrato de quem vende atrás da ban
 **Para ajustar:**
 
 - **números, mercadorias e horas:** `galetocraft_dados/comercio.json`, escrito à mão, com a explicação de cada campo no começo. Item que ainda não existe no jogo é pulado, não quebra a loja;
-- **falas e textos da tela:** `ferramentas/idiomas/comercio.json`. A fala sai de três baldes (o que ela repara em você, o dia ou a região, o ofício) e não se repete no mesmo dia. Os nomes de gente estão em `comercio/NomesDeGente`;
+- **falas e textos da tela:** `ferramentas/idiomas/comercio.json`. A fala sai de três baldes (o que ela repara em você, o dia ou a região, o ofício) e não se repete no mesmo dia. Os nomes de gente estão em `galetocraft_dados/gente.json`;
 - **desenhos:** `ferramentas/gerar_lojas.py` (cenário, toldo, varal, janela de noite, etiquetas, galinha do Papo);
 - **código:** `comercio/Comercio` decide tudo no servidor; o pacote do cliente é só um pedido, conferido de novo (distância, preço, estoque, Papo). `Comercio.conversar` começa a conversa com uma pessoa, `Comercio.atender` com uma loja sem ninguém à vista.
 
