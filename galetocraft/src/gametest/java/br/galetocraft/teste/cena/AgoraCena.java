@@ -93,9 +93,9 @@ public final class AgoraCena implements CenaNoJogo {
 		palco.bando("taturico:12");
 		passo(lingua, "2_bando", Proximo.BANDO, tocar ? TelaGaletario.class : null, 1);
 		palco.bando("taturico:12", "axococo:12", "pirococo:12");
-		passo(lingua, "3_vila", Proximo.VILA, tocar ? TelaMapa.class : null, -9);
+		passo(lingua, "3_sem_vila", Proximo.POLEIRO, null, -9); // ninguém falou de vila: ela pode nem existir neste mundo
 		lugar("vila", 300, 40);
-		passo(lingua, "3_vila_no_mapa", Proximo.VILA, tocar ? TelaMapa.class : null, -9);
+		passo(lingua, "3_vila", Proximo.VILA, tocar ? TelaMapa.class : null, -9);
 		palco.fazerNoServidor(p -> AcessoVilas.achou(p, p.blockPosition().offset(300, 0, 40)));
 		passo(lingua, "4_poleiro", Proximo.POLEIRO, null, -9);
 		marcar(Meta.POLEIRO);

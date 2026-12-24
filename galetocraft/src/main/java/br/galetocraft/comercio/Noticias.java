@@ -71,9 +71,10 @@ public final class Noticias {
 		if (Vilas.achouAlguma(p) || EquipeTreinador.de(p).equipe().size() < Proximo.BANDO_DO_MESTRE || GerenciadorRinhas.emCena(p) || !Vilas.sabeEmVolta(mundo, p.blockPosition()))
 			return;
 		final Caderno c = Caderno.de(p, Dia.hoje(mundo));
-		final Vila v = c.vilas.isEmpty() ? guia.maisPerto(mundo, p.blockPosition(), LONGE[LONGE.length - 1]) : null;
+		final Vila v = c.primeiraVila ? null : guia.maisPerto(mundo, p.blockPosition(), LONGE[LONGE.length - 1]);
 		if (v == null)
 			return;
+		c.primeiraVila = true;
 		c.vilas.add(new Ouvida(GlobalPos.of(mundo.dimension(), v.praca()), v.nome()));
 		Recados.avisar(p, Recados.Assunto.VILA, onde("comercio.noticia.primeira_vila", v.nome(), p, v.praca()), ChatFormatting.GOLD, false, v.praca());
 	}

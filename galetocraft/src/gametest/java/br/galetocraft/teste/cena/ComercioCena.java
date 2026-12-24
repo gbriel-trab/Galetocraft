@@ -434,6 +434,13 @@ public final class ComercioCena implements CenaNoJogo {
 			palco.conferir(l.getFirst().assunto() == Recados.Assunto.VILA && l.getFirst().texto().getString().contains("Curral da Lua") && l.getFirst().onde().isPresent(), "com o nome e o lugar: " + l.getFirst().texto().getString());
 			palco.esperar(230);
 			palco.conferirIgual(1, palco.noServidor(p -> Recados.de(p).size()), "uma vez só");
+			palco.comando("tp @p -700 -60 700"); // passou por perto sem entrar, e foi embora
+			palco.chegar();
+			palco.conferirIgual(List.of(), lugares("vila"), "quem chega perto não precisa mais da notícia");
+			palco.comando("tp @p 0 -60 0");
+			palco.chegar();
+			palco.esperar(230);
+			palco.conferirIgual(1, palco.noServidor(p -> Recados.de(p).size()), "quem passou por ela não ouve tudo de novo");
 			palco.fazerNoServidor(p -> {
 				Comercio.testeEsquecer(p);
 				AcessoVilas.achou(p, perto.praca());

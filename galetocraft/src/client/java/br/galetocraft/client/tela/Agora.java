@@ -79,7 +79,7 @@ final class Agora {
 					faltam++;
 		final Fita ultima = Fita.values()[Fita.values().length - 1];
 		final Proximo qual = Proximo.de(new Proximo.Caminho(feitas.contains(Meta.INICIAL) || bando > 0, feitas.contains(Meta.RINHA) || plumas > 0, bando,
-				Vilas.achouAlguma(eu), feitas.contains(Meta.POLEIRO), plumas, feitas.contains(Meta.NOITE), faltam, recorde,
+				Vilas.achouAlguma(eu) || maisPerto(eu, "vila") == null, feitas.contains(Meta.POLEIRO), plumas, feitas.contains(Meta.NOITE), faltam, recorde,
 				ultima.degrau(), lenda));
 		final Component tecla = Component.keybind("key.galetocraft.lancar");
 		return switch (qual) {
@@ -108,11 +108,10 @@ final class Agora {
 		return new Passo(qual, frase, Textos.t("agora.mestre.como", Textos.t("galo_do_telhado.lugar." + falta)), plumas(Plumas.MESTRES.indexOf(falta)));
 	}
 
-	/** A vila de que ele já ouviu falar, para que lado fica; se ainda não ouviu, é andar. */
+	/** A vila de que ele ouviu falar e a que ainda não foi: para que lado fica. */
 	private static Passo vila(LocalPlayer eu) {
 		final BlockPos praca = maisPerto(eu, "vila");
-		return praca == null ? passo(Proximo.VILA, TelaMapa::new)
-				: new Passo(Proximo.VILA, frase(Proximo.VILA), rumo(eu, "agora.vila.rumo", praca), () -> new TelaMapa(praca));
+		return new Passo(Proximo.VILA, frase(Proximo.VILA), rumo(eu, "agora.vila.como", praca), () -> new TelaMapa(praca));
 	}
 
 	/** O lugar deste tipo mais perto dele, dos que estão no mapa. */
