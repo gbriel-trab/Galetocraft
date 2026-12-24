@@ -295,6 +295,15 @@ public final class LadoCena implements CenaNoJogo {
 		palco.bando("taturico:14", "axococo:12", "cocorvolt:12");
 		palco.conferir(palco.noServidor(p -> EscadaCena.porNaMao(p, EscadaBlock.ESCADA, ONDE)), "a escada entra no chão");
 		noBloco("escada", new Escada.Subir(ONDE));
+		// com um lago à esquerda, a arena abre no seco
+		palco.comando("fill 2 -61 -4 14 -61 14 minecraft:water");
+		palco.comando("tp @p 0.5 -60 0.5 0 10");
+		palco.esperar(5);
+		palco.fazerNoCliente(mc -> ClientPlayNetworking.send(new Escada.Subir(ONDE)));
+		abriu("escada_no_lago");
+		inteiro("escada_no_lago");
+		palco.conferir(palco.noServidor(p -> Arrays.stream(AcessoRinha.emCampo(p)).allMatch(g -> p.level().getFluidState(g.blockPosition().below()).isEmpty())),
+				"escada_no_lago: os dois lutam no chão seco");
 	}
 
 	/** A escada e o espantalho não saem do lugar: de quem clica de longe ou de perto, ficam à direita do adversário, e não na frente dele. */
