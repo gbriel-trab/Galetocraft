@@ -160,7 +160,7 @@ O dono aprovou 28 ideias da primeira lista do estudo de comentários de jogadore
 
 **Sem os bichos do Minecraft** (pedido do dono: "deixe só os galetos"), estas coisas do jogo original mudam:
 
-- lã, couro, carne, ovos, penas, flechas e pérolas de Ender ficam raros: não vêm mais de bicho, só dos baús e das construções do mundo e um pouco da pesca (couro, penas e pérolas também do balaio do poleiro). A cama passa a ser feita com 3 fardos de feno em cima de 3 tábuas;
+- lã, couro, carne, ovos, penas, flechas e pérolas de Ender ficam raros: não vêm mais de bicho, só dos baús e das construções do mundo e um pouco da pesca (couro, penas e pérolas também do balaio do poleiro; e, desde a versão 0.4.0, lã, couro e penas no armarinho das vilas, e flechas na ferraria). A cama passa a ser feita com 3 fardos de feno em cima de 3 tábuas;
 - varas de blaze só vêm do balaio do poleiro: um Encantado de Fogo com Sangue 150 ou mais traz uma vara ou três pós de blaze por dia (sem esse Sangue, um pó ou creme de magma). É esse o caminho para poções, olho de Ender e o End num mundo novo; pérolas de Ender vêm de um Encantado de Ar com Sangue 150 ou mais, ou do Quetzalcocó;
 - aldeões e trocas: não há mais aldeão. No lugar das vilas dele nascem as vilas do mod, com gente e comércio (ver "Vilas e cidades"). As vilas que já existem num mundo antigo continuam lá, vazias;
 - o dragão: o portal de volta do End abre sozinho;
@@ -174,7 +174,7 @@ Em mundos antigos, os bichos somem ao carregar. Os que tinham nome ou dono ficam
 Três jeitos de ajudar um galeto, sem misturar um com o outro. Números, detalhes e medições estão no [COMBATE.md](COMBATE.md).
 
 - **Comida** (Broa de Fubá, Caldo de Cana, Chá de Boldo): fica na mochila e se usa na luta, pelo botão ITENS. Cabem duas por Rinha, nunca duas iguais.
-- **Marmita** (Angu Reforçado, Pimenta-Malagueta, Rapadura): vai com o galeto. Ele come no começo da próxima Rinha, e ela acaba.
+- **Marmita** (Angu Reforçado, Pimenta-Malagueta, Rapadura): vai com o galeto. Ele come ao entrar em campo na próxima Rinha, e ela acaba.
 - **Adereço** (Guizo, Chapéu de Palha, Lenço no Pescoço, Botina, Matraca): fica com o galeto até você tirar.
 
 Cada galeto leva uma coisa só, marmita ou adereço, salva junto com ele.

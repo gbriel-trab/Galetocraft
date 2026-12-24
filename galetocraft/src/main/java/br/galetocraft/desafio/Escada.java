@@ -213,7 +213,7 @@ public final class Escada {
 	private static void acabou(EventosRinha.Resultado r, BlockPos onde) {
 		final ServerPlayer p = r.jogador();
 		if (r.fim() == EventosRinha.Fim.INTERROMPIDA && p.connection.isAcceptingMessages() && p.isAlive() && podeUsar(p, onde)) {
-			p.displayClientMessage(Textos.t("escada.nao_valeu").withStyle(ChatFormatting.GRAY), false);
+			GerenciadorRinhas.dizer(p, Textos.t("escada.nao_valeu").withStyle(ChatFormatting.GRAY));
 			return;
 		}
 		final Altura antes = de(p), agora = antes.depois(r.venceu());
@@ -227,12 +227,12 @@ public final class Escada {
 
 	private static void contar(ServerPlayer p, Altura antes, Altura agora, BlockPos onde) {
 		if (agora.degrau() == antes.degrau()) {
-			p.displayClientMessage(Textos.t("escada.no_chao").withStyle(ChatFormatting.GRAY), false);
+			GerenciadorRinhas.dizer(p, Textos.t("escada.no_chao").withStyle(ChatFormatting.GRAY));
 			return;
 		}
 		final boolean subiu = agora.degrau() > antes.degrau(), recorde = agora.recorde() > antes.recorde();
 		final MutableComponent frase = Textos.t(!subiu ? agora.degrau() == 0 ? "escada.desceu_ao_chao" : "escada.desceu" : recorde ? "escada.recorde" : "escada.subiu", agora.degrau());
-		p.displayClientMessage(frase.withStyle(subiu ? ChatFormatting.GOLD : ChatFormatting.GRAY), false);
+		GerenciadorRinhas.dizer(p, frase.withStyle(subiu ? ChatFormatting.GOLD : ChatFormatting.GRAY));
 		final Fita fita = Fita.de(agora.degrau());
 		if (recorde && fita != Fita.de(antes.recorde())) {
 			final MutableComponent nova = Textos.t("escada.fita_nova", Textos.t("escada.fita." + fita.id()).withColor(fita.cor));

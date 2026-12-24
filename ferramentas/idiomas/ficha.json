@@ -1,10 +1,10 @@
 {
   "ficha.desconhecida": ["Espécie desconhecida: %s", "Unknown species: %s"],
-  "ficha.peso.dica": ["Peso natural e ala da Galeria (a ala decide com quem ele pode cruzar).", "Natural weight and Gallery wing (the wing decides which galetos it can breed with)."],
+  "ficha.peso.dica": ["Peso natural e ala da Galeria. Quem captura a turma toda de uma ala ganha o quadro dela.", "Natural weight and Gallery wing. Capture a wing's whole crew to earn its portrait."],
   "ficha.nivel": ["Nível %s", "Level %s"],
   "ficha.xp_maxima": ["XP máxima", "Max XP"],
   "ficha.sangue": ["Sangue (%s)", "Bloodline (%s)"],
-  "ficha.sangue.dica": ["Genética da linhagem. Vem dos pais, vai de 1 a 40 e passa para os filhotes.", "Family genetics. It comes from the parents, goes from 1 to 40 and is passed on to the chicks."],
+  "ficha.sangue.dica": ["O que ele traz de família: de 1 a 40 em cada atributo. Nasce com ele e não muda.", "What it gets from its family: 1 to 40 in each stat. It's born with it, and it never changes."],
   "ficha.tempera": ["Têmpera (%s)", "Grit (%s)"],
   "ficha.tempera.dica": ["Cada galeto derrotado dá +%1$s no atributo mais alto dele a quem lutou. Vai até %2$s.", "Each defeated galeto gives +%1$s in its highest stat to those who fought. It goes up to %2$s."],
   "ficha.trocar": ["trocar ›", "change ›"]

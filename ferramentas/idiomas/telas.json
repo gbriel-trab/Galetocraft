@@ -75,7 +75,7 @@
   "especie.livro": ["Galetário", "Galetário"],
   "especie.fita_nivel": ["Por nível", "By level"],
   "especie.fita_mestre": ["Com Mestre", "With a Master"],
-  "especie.peso.dica": ["Peso natural e ala da Galeria: %s. A ala decide com quem a espécie pode cruzar.", "Natural weight and Gallery wing: %s. The wing decides which species it can breed with."],
+  "especie.peso.dica": ["Peso natural e ala da Galeria: %s. Quem captura a turma toda de uma ala ganha o quadro dela.", "Natural weight and Gallery wing: %s. Capture a wing's whole crew to earn its portrait."],
   "especie.peso.sem_ala": ["Peso natural. Esta espécie não tem ala na Galeria.", "Natural weight. This species has no wing in the Gallery."],
   "especie.peso.oculto": ["Capture um para descobrir o peso e a ala.", "Capture one to discover its weight and wing."],
   "especie.passiva.oculta": ["Capture um para descobrir a passiva.", "Capture one to discover its passive."],
