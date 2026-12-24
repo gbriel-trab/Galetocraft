@@ -9,6 +9,10 @@
 		{
 			"structure": "galetocraft:cidade_fazenda",
 			"weight": 1
+		},
+		{
+			"structure": "galetocraft:cidade_praia",
+			"weight": 1
 		}
 	]
 }

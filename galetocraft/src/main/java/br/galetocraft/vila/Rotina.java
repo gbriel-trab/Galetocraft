@@ -10,6 +10,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -19,7 +20,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * O dia de uma pessoa da vila: ir devagar de um lugar a outro, sentar, entrar em casa e cumprimentar quem passa. O que ela
+ * O dia de uma pessoa da vila: ir devagar de um lugar a outro, sentar, prosear, entrar em casa e cumprimentar quem passa. O que ela
  * resolve fazer é de {@link Vendedor} e {@link Morador}. Só existe no servidor.
  */
 abstract class Rotina {
@@ -32,8 +33,12 @@ abstract class Rotina {
 	/** Blocos por segundo: gente passeando. */
 	private static final double DEVAGAR = 2.1;
 	/** Desiste de um caminho que não acaba, e de uma casa que não se alcança. */
-	private static final int CAMINHO = 900, CASA = 1200;
+	private static final int CAMINHO = 1200, CASA = 1800;
 	private static final int ACENO = 40, OI = 70;
+	/** De prosa ou na banca, as duas pessoas ficam a menos disto uma da outra. */
+	private static final double JUNTAS = 3.2;
+	/** Quanto dura uma fala com a mão, e quanto uma fala escrita: uma só começa quando o balão da outra já sumiu. */
+	private static final int GESTO = 50, FALA = 106;
 
 	final PovoEntity eu;
 	final LugarMemoria casa;
@@ -58,6 +63,17 @@ abstract class Rotina {
 
 	private @Nullable ServerPlayer conversa;
 	private long conversaAte, proximoOi, aceno;
+	/** olhado: para quem ela olha agora. distracao: quem ela vê passar quando está à toa, trocado de tempos em tempos. */
+	private @Nullable Entity olhado, distracao;
+	private long proximaDistracao;
+
+	/** Com quem ela está, de prosa ou na banca. Quem chegou por último é quem puxa a conversa e marca a vez das duas. */
+	private @Nullable Rotina par;
+	private boolean puxa, minhaVez;
+	private long proximaFala;
+	private int resposta = -1;
+	/** Está sendo posta no lugar em vez de andar até ele: quem chega de longe já encontra a rua com gente. */
+	private boolean aparecendo;
 
 	Rotina(PovoEntity eu, LugarMemoria casa, int vaga) {
 		this.eu = eu;
@@ -93,6 +109,21 @@ abstract class Rotina {
 		return voltando;
 	}
 
+	/** Parada e sem companhia: dá para ir falar com ela. */
+	boolean sozinha() {
+		return par == null && parada() && !voltando;
+	}
+
+	/** Quem já está ao lado dela, de prosa ou na banca; null = ninguém. */
+	@Nullable PovoEntity companhia() {
+		return par != null && parada() && par.parada() && par.eu.closerThan(eu, JUNTAS) ? par.eu : null;
+	}
+
+	/** Quantos caminhos seguidos não a tiraram do lugar. */
+	int falhas() {
+		return falhas;
+	}
+
 	@Override
 	public String toString() {
 		return getClass().getSimpleName() + " " + passo + (voltando ? " para casa" : "") + (destino == null ? "" : " " + destino.toShortString()) + (falhas > 0 ? " falhas " + falhas : "");
@@ -120,6 +151,13 @@ abstract class Rotina {
 			olhar(mundo, agora);
 	}
 
+	/** Põe esta pessoa onde ela estaria a esta hora. */
+	void aparecer(ServerLevel mundo) {
+		aparecendo = true;
+		decidir(mundo, Povo.hora(mundo));
+		aparecendo = false;
+	}
+
 	private void seguir(ServerLevel mundo) {
 		if (passo == Passo.SENTADO)
 			levantar(() -> decidir(mundo, Povo.hora(mundo)));
@@ -137,6 +175,11 @@ abstract class Rotina {
 		ate = eu.level().getGameTime() + ticks;
 	}
 
+	/** Não sai de onde está antes disto. */
+	void esperar(int ticks) {
+		ate = Math.max(ate, eu.level().getGameTime() + ticks);
+	}
+
 	/** Já está neste lugar: é dela enquanto não for para outro. */
 	void parou(BlockPos onde) {
 		destino = lugar = onde;
@@ -148,7 +191,15 @@ abstract class Rotina {
 	}
 
 	void ir(BlockPos onde, Runnable aoChegar) {
+		separar();
 		this.destino = this.lugar = onde;
+		if (aparecendo) {
+			final Vec3 p = meio(onde);
+			eu.snapTo(p.x, p.y, p.z, 0, 0);
+			virar(sorte.nextFloat() * 360);
+			aoChegar.run();
+			return;
+		}
 		this.aoChegar = aoChegar;
 		this.falhas = 0;
 		this.saida = null;
@@ -175,18 +226,25 @@ abstract class Rotina {
 			aoChegar.run();
 			return;
 		}
-		if (eu.getNavigation().isDone() && Povo.podeProcurarCaminho(mundo)) {
+		final boolean noChao = eu.onGround() || eu.isInWater() || agora - desde > 40; // quem acabou de passar pela porta ainda está pousando, e no ar não há caminho
+		if (noChao && eu.getNavigation().isDone() && Povo.podeProcurarCaminho(mundo)) {
 			falhas = saida != null && eu.position().closerThan(saida, 1.5) ? falhas + 1 : 0;
 			saida = eu.position();
 			final Path caminho = falhas < 4 && agora - desde < CAMINHO ? eu.getNavigation().createPath(destino, 0) : null;
-			if (caminho == null || !caminho.canReach() || !eu.getNavigation().moveTo(caminho, modificador()))
+			if (caminho == null || !serve(caminho) || !eu.getNavigation().moveTo(caminho, modificador()))
 				naoDeu(mundo);
 		}
+	}
+
+	/** Chega lá, ou bem mais perto de lá: o Minecraft só procura até 56 passos, e quem está longe de casa volta por partes. */
+	private boolean serve(Path caminho) {
+		return caminho.canReach() || caminho.getDistToTarget() < eu.blockPosition().distManhattan(destino) - 8;
 	}
 
 	/** Não há caminho: tenta outra coisa. */
 	private void naoDeu(ServerLevel mundo) {
 		eu.getNavigation().stop();
+		separar();
 		if (voltando) {
 			portas = portas.isEmpty() ? portas : portas.subList(1, portas.size());
 			ficar(10);
@@ -203,6 +261,12 @@ abstract class Rotina {
 	// ---------------------------------------------------------------- onde não há caminho: assento e porta
 
 	private void puxar(Vec3 ate, float giro, int ticks, Runnable depois) {
+		if (aparecendo) {
+			eu.setPos(ate);
+			virar(giro);
+			depois.run();
+			return;
+		}
 		passo = Passo.PUXANDO;
 		de = eu.position();
 		para = ate;
@@ -311,14 +375,20 @@ abstract class Rotina {
 
 	// ---------------------------------------------------------------- entrar e sair de casa
 
-	private void voltarParaCasa(ServerLevel mundo) {
+	void voltarParaCasa(ServerLevel mundo) {
+		separar();
 		voltando = true;
 		voltandoDesde = mundo.getGameTime();
-		portas = Povo.portas(mundo, casa, vaga);
+		portas = portas(mundo);
 		if (passo == Passo.SENTADO)
 			levantar(() -> tentarPorta(mundo));
 		else
 			tentarPorta(mundo);
+	}
+
+	/** As portas por onde ela pode entrar, a melhor primeiro. */
+	List<Povo.Porta> portas(ServerLevel mundo) {
+		return Povo.portas(mundo, casa, vaga);
 	}
 
 	private void tentarPorta(ServerLevel mundo) {
@@ -335,7 +405,7 @@ abstract class Rotina {
 		if (!alguemVe(mundo) || mundo.getGameTime() - voltandoDesde > 3 * CASA)
 			eu.discard();
 		else {
-			portas = Povo.portas(mundo, casa, vaga);
+			portas = portas(mundo);
 			ficar(200);
 		}
 	}
@@ -382,6 +452,57 @@ abstract class Rotina {
 			folha(mundo, porta, false);
 	}
 
+	// ---------------------------------------------------------------- de prosa
+
+	/** Vai até o lado desta pessoa, que espera por ela, e fica com ela por este tempo. */
+	void irFalar(Rotina com, BlockPos onde, int ticks) {
+		ir(onde, () -> {
+			parou(onde);
+			ficar(ticks);
+			if (par == com) { // ela não cansou de esperar
+				com.esperar(ticks);
+				com.acenar(ACENO);
+			}
+		});
+		com.separar();
+		com.par = this;
+		par = com;
+		puxa = true;
+		com.puxa = false;
+		com.esperar(aparecendo ? ticks : 100 + (int) (onde.distManhattan(eu.blockPosition()) / DEVAGAR * 20));
+	}
+
+	void separar() {
+		if (par == null)
+			return;
+		final Rotina outra = par;
+		par = null;
+		resposta = outra.resposta = -1;
+		eu.gesticular(false);
+		if (outra.par == this)
+			outra.separar();
+	}
+
+	/** Uma fala de cada vez, com a mão. Quando alguém passa perto, às vezes dá para ouvir o que é, e a outra responde. */
+	private void prosear(ServerLevel mundo, long agora, @Nullable ServerPlayer perto) {
+		if (!puxa || agora < proximaFala)
+			return;
+		minhaVez = !minhaVez;
+		if (resposta >= 0) {
+			par.eu.dizer(DadosDaVila.prosa(resposta, 1));
+			resposta = -1;
+			proximaFala = agora + FALA;
+		} else if (perto != null && par instanceof Morador && sorte.nextInt(3) == 0 && Povo.podeOuvir(perto, 2 * FALA)) {
+			minhaVez = true;
+			resposta = sorte.nextInt(DadosDaVila.PROSAS);
+			eu.dizer(DadosDaVila.prosa(resposta, 0));
+			proximaFala = agora + FALA;
+		} else
+			proximaFala = agora + GESTO + sorte.nextInt(GESTO);
+		eu.gesticular(minhaVez);
+		par.eu.gesticular(!minhaVez);
+	}
+
 	// ---------------------------------------------------------------- olhar, acenar e falar
 
 	/** Clicaram nela: para, olha e escuta. */
@@ -404,18 +525,22 @@ abstract class Rotina {
 			return;
 		if (conversa != null && (agora >= conversaAte || conversa.isRemoved() || conversa.level() != mundo || conversa.distanceToSqr(eu) > 144))
 			conversa = null;
-		if (conversa != null) {
-			eu.getLookControl().setLookAt(conversa, 30, 30);
-			return;
-		}
-		if ((agora + eu.getId()) % 5 != 0)
-			return;
+		if (par != null && (par.eu.isRemoved() || par.par != this))
+			separar();
+		if ((agora + eu.getId()) % 5 == 0)
+			reparar(mundo, agora);
+		final Entity quem = conversa != null ? conversa : olhado;
+		if (quem != null && !quem.isRemoved())
+			eu.getLookControl().setLookAt(quem, 30, 30);
+	}
+
+	/** Quem está por perto: a companhia dela, ou alguém que passa e ainda não ganhou um bom-dia. */
+	private void reparar(ServerLevel mundo, long agora) {
 		final ServerPlayer p = perto(mundo);
-		if (p == null)
-			return;
-		if (passo != Passo.ANDANDO)
-			eu.getLookControl().setLookAt(p, 30, 30);
-		if (agora >= proximoOi && !voltando && Povo.cumprimentar(p)) {
+		olhado = !parada() ? null : par != null && par.eu.closerThan(eu, 2 * JUNTAS) ? par.eu : p != null ? p : distracao(agora);
+		if (companhia() != null)
+			prosear(mundo, agora, p);
+		if (p != null && conversa == null && resposta < 0 && agora >= proximoOi && !voltando && Povo.podeOuvir(p, DadosDaVila.OI_POR_JOGADOR)) {
 			proximoOi = agora + DadosDaVila.OI_DE_NOVO + sorte.nextInt(DadosDaVila.OI_DE_NOVO / 2);
 			conversa = p;
 			conversaAte = agora + OI;
@@ -424,6 +549,16 @@ abstract class Rotina {
 			if (quando != null)
 				eu.dizer(DadosDaVila.oi(quando, sorte));
 		}
+	}
+
+	/** Sozinha e parada, ela olha quem passa na frente dela, e às vezes para o nada. */
+	private @Nullable Entity distracao(long agora) {
+		if (agora >= proximaDistracao) {
+			proximaDistracao = agora + 60 + sorte.nextInt(140);
+			final List<PovoEntity> l = Povo.outras(eu).filter(o -> o.closerThan(eu, 12) && Math.abs(Mth.wrapDegrees(giro(eu.position(), o.position()) - eu.yBodyRot)) < 75).toList();
+			distracao = l.isEmpty() || sorte.nextInt(3) == 0 ? null : l.get(sorte.nextInt(l.size()));
+		}
+		return distracao;
 	}
 
 	private @Nullable ServerPlayer perto(ServerLevel mundo) {

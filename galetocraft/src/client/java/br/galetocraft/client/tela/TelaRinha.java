@@ -1074,8 +1074,8 @@ public class TelaRinha extends TelaBase {
 			dica(g, mx, my, x, ay - 2, w, 8, estado.has("desafio") ? Textos.s("rinha.tela.torcida.de", estado.getAsJsonObject("desafio").get("nome").getAsString(), va, ponta)
 					: Textos.s("rinha.tela.torcida.adversario", va, ponta), Textos.s("rinha.tela.torcida.adversario.dica"));
 		}
-		// os ganhos sobem flutuando logo abaixo da tábua
-		flutTorcida.removeIf(fl -> agora - fl.inicio() > 1600);
+		// os ganhos sobem flutuando logo abaixo da tábua, menos com o balão da lição ali
+		flutTorcida.removeIf(fl -> agora - fl.inicio() > 1600 || licoes.atual() == Licoes.Licao.TORCIDA);
 		int linha = 0;
 		for (FlutTorcida fl : flutTorcida) {
 			final long d = agora - fl.inicio();
@@ -1149,7 +1149,8 @@ public class TelaRinha extends TelaBase {
 				: List.of();
 		final List<FormattedCharSequence> visiveis = font.split(Component.literal(mensagemAtual.substring(0, letras)), w);
 		int yl = y;
-		if (atual.size() + anterior.size() <= maxLinhas)
+		// com uma lição na tela, o balão dela precisa de três linhas aqui embaixo
+		if (atual.size() + anterior.size() + (licoes.atual() == null ? 0 : 3) <= maxLinhas)
 			for (FormattedCharSequence l : anterior) {
 				g.drawString(font, l, x, yl, suave, false);
 				yl += linhaA;
