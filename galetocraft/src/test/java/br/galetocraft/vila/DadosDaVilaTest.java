@@ -63,8 +63,9 @@ class DadosDaVilaTest {
 
 	@Test
 	void osGaletosDaTerraExistem() {
-		for (String g : DadosDaVila.galetos("fazenda"))
-			assertTrue(DadosGaletocraft.get().especie(g) != null, g);
+		for (String estilo : DadosDaVila.estilos())
+			for (String g : DadosDaVila.galetos(estilo))
+				assertTrue(DadosGaletocraft.get().especie(g) != null, estilo + ": " + g);
 		assertEquals(DadosDaVila.galetos("fazenda"), DadosDaVila.galetos("lugar_que_nao_existe"), "estilo novo sem lista usa a da fazenda");
 	}
 

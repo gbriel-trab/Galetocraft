@@ -33,7 +33,8 @@
 		"sitio": 3,
 		"vila": 4,
 		"cidade": 2,
-		"fazenda": 18
+		"fazenda": 18,
+		"praia": 18
 	},
 	"oi": {
 		"dia": 8,
@@ -43,6 +44,7 @@
 		"rinha": 5
 	},
 	"galetos": {
-		"fazenda": ["vagalo", "libeloco", "espinhoco"]
+		"fazenda": ["vagalo", "libeloco", "espinhoco"],
+		"praia": ["carangoco", "cocorrego", "morcegalo"]
 	}
 }

@@ -9,7 +9,9 @@ import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
+import com.google.common.collect.Sets;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -81,6 +83,11 @@ public final class DadosDaVila {
 	public static Component hora(int tick) {
 		final int minutos = Math.floorMod(tick * 60 / 1000 + 6 * 60, 24 * 60);
 		return minutos % 60 == 0 ? Textos.t("vila.hora", minutos / 60) : Textos.t("vila.hora.e", minutos / 60, String.format("%02d", minutos % 60));
+	}
+
+	/** Os estilos que têm nomes de lugar e galetos da terra escritos. */
+	static Set<String> estilos() {
+		return Sets.intersection(NOMES.keySet(), GALETOS.keySet());
 	}
 
 	/** Os galetos da terra de um estilo, os que moram no poleiro da vila. */
