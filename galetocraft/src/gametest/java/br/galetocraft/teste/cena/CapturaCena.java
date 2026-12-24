@@ -533,7 +533,10 @@ public final class CapturaCena implements CenaNoJogo {
 		PenaNoPalco.sorte(palco, true);
 		palco.conferir(palco.noServidor(p -> PenaNoPalco.tentar(Compadre.achar(p, "Zeca"), achar(p, g))), "o Zeca puxa");
 		palco.esperarAte(20, () -> mostra(g) == Momento.PRENDEU);
-		quadros("7_o_outro", 6, 15, 24);
+		quadros("7_o_outro", 6, 15);
+		// na Rinha a mão fica vazia: quem está de fora vê a Pena flutuar ao lado dele
+		palco.fazerNoServidor(p -> Compadre.achar(p, "Zeca").setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY));
+		quadros("7_o_outro_de_mao_vazia", 8);
 		palco.conferir(palco.esperarAte(60, () -> palco.noServidor(p -> achar(p, g) == null)), "e leva");
 		palco.foto("7_o_outro_pegou");
 		palco.conferirIgual(List.of(1, 2), palco.noServidor(p -> List.of(todos(p).size(), todos(Compadre.achar(p, "Zeca")).size())), "um galeto só, com quem pegou");
@@ -574,6 +577,7 @@ public final class CapturaCena implements CenaNoJogo {
 		final UUID g = RinhaNoPalco.indomado(palco, "castoroco:30", 0.5, 5.5);
 		palco.conferir(RinhaNoPalco.lancar(palco, g), "a Rinha abriu");
 		RinhaNoPalco.vez(palco);
+		palco.esperar(50); // o cartaz do começo sai da frente das fotos
 		final int chumbo = 1 + PenaEspecial.CHUMBO.ordinal(), sereno = 1 + PenaEspecial.SERENO.ordinal();
 		palco.conferirIgual(List.of("0:1:true:", sereno + ":3:false:captura.nao_serve.sereno", chumbo + ":2:true:"),
 				palco.noServidor(p -> AcessoRinha.penas(p).stream().sorted(java.util.Comparator.comparingInt(CapturaPena.Opcao::indice))
@@ -591,6 +595,8 @@ public final class CapturaCena implements CenaNoJogo {
 			palco.fazerNoCliente(mc -> ((TelaRinha) mc.screen).enviar("captura", indice));
 			if (i == 0)
 				fotosDoFeixe("8_rinha_escapou", g);
+			if (i == 2 && palco.esperarAte(80, () -> mostra(g) == Momento.PRENDEU))
+				quadros("8_rinha_com_o_rubi", 15, 24);
 			palco.esperarAte(60, () -> chance >= 0);
 			palco.conferirIgual(espera[i], chance, "na Rinha, tentativa " + (i + 1) + ": a soma");
 			palco.conferir(RinhaNoPalco.vez(palco), "a luta segue");
@@ -610,6 +616,7 @@ public final class CapturaCena implements CenaNoJogo {
 		final UUID h = RinhaNoPalco.indomado(palco, "carangoco:30", 0.5, 5.5);
 		palco.conferir(RinhaNoPalco.lancar(palco, h), "outra Rinha");
 		RinhaNoPalco.vez(palco);
+		palco.esperar(50);
 		palco.fazerNoServidor(GerenciadorRinhas::testeEnfraquecerAdversario);
 		PenaNoPalco.sorte(palco, true);
 		palco.fazerNoCliente(mc -> ((TelaRinha) mc.screen).enviar("captura", chumbo));

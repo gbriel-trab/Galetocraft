@@ -31,6 +31,8 @@ import org.joml.Vector3f;
 public final class PedraDaPena {
 	/** O lugar da pedra no modelo da Pena, em blocos: em todas ela fica quase no mesmo ponto. */
 	private static final Vector3f PEDRA = new Vector3f(7.25f / 16, 8.6f / 16, 0.5f);
+	/** A mesma pedra na Pena que flutua, a partir do meio dela: ali o modelo aparece de costas, e isto é a frente da pedra. */
+	static final Vector3f NO_AR = new Vector3f(0.5f - PEDRA.x, PEDRA.y - 0.5f, 0.75f / 16);
 	private static final ItemTransforms NA_MAO = jeitoDeSegurar();
 	/** Uma anotação mais velha que isto não vale: a mão deixou de ser desenhada. */
 	private static final long VELHA = 250_000_000L;
