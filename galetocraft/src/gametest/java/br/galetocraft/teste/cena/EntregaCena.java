@@ -12,6 +12,8 @@ import br.galetocraft.galo.Individuo;
 import br.galetocraft.mestre.Plumas;
 import br.galetocraft.registro.ModItens;
 import br.galetocraft.rinha.AcessoRinha;
+import br.galetocraft.vila.Vila;
+import br.galetocraft.vila.Vilas;
 import com.google.common.collect.Lists;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.core.BlockPos;
@@ -29,7 +31,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * GALETO_MODULO=Entrega GALETO_MUNDO=normal: as fotos da página e da entrega, em 1920 × 1080, num mundo de verdade, com relevo,
- * árvore e flor. GALETO_ENTREGA=captura,rinha,mapa escolhe as partes. Só fotografa: quem confere são as outras cenas.
+ * árvore e flor. GALETO_ENTREGA=captura,rinha,mapa escolhe as partes; com GALETO_MUNDO=inteiro há também "vila", o mapa em volta de
+ * uma vila (de GALETO_ESTILO, se vier). Só fotografa: quem confere são as outras cenas.
  */
 public final class EntregaCena implements CenaNoJogo {
 	private static final List<String> PARTES = List.of(System.getenv().getOrDefault("GALETO_ENTREGA", "captura,rinha,mapa").split(","));
@@ -38,19 +41,22 @@ public final class EntregaCena implements CenaNoJogo {
 
 	@Override
 	public void rodar(Palco palco) {
-		if (!"normal".equals(System.getenv("GALETO_MUNDO")))
-			throw new AssertionError("esta cena pede GALETO_MUNDO=normal");
+		if (!List.of("normal", "inteiro").contains(System.getenv().getOrDefault("GALETO_MUNDO", "")))
+			throw new AssertionError("esta cena pede GALETO_MUNDO=normal (ou inteiro, para o mapa com uma vila)");
 		this.palco = palco;
 		palco.contexto.getInput().resizeWindow(1920, 1080);
 		palco.fazerNoCliente(mc -> MapaCena.normal());
 		MapaCena.longe(palco, 8);
-		Relogio.comandos(palco, "time set 2500", "weather clear");
+		Relogio.comandos(palco, "time set 2500", "weather clear", "gamerule fall_damage false");
 		if (PARTES.contains("captura"))
 			captura();
 		if (PARTES.contains("rinha"))
 			rinha();
 		if (PARTES.contains("mapa"))
 			mapa();
+		if (PARTES.contains("vila"))
+			vila();
+		palco.comando("gamerule fall_damage true");
 		palco.semNinguem();
 		MapaCena.longe(palco, 5);
 	}
@@ -90,7 +96,6 @@ public final class EntregaCena implements CenaNoJogo {
 		palco.chegar();
 		relogio(20);
 		palco.comando("gamemode survival @p");
-		palco.fazerNoServidor(p -> p.resetFallDistance());
 		palco.esperarAte(600, () -> palco.noCliente(mc -> mc.levelRenderer.hasRenderedAllSections()));
 		return onde;
 	}
@@ -210,23 +215,52 @@ public final class EntregaCena implements CenaNoJogo {
 	// ---------------------------------------------------------------- o mapa
 
 	private void mapa() {
-		final BlockPos onde = campo(Biomes.CHERRY_GROVE, 5);
+		noMapa(campo(Biomes.CHERRY_GROVE, 5), "mapa");
+	}
+
+	/** O mapa com uma vila dentro (GALETO_MUNDO=inteiro): a primeira que o jogo achar, ou a de GALETO_ESTILO. */
+	private void vila() {
+		final String estilo = System.getenv().getOrDefault("GALETO_ESTILO", "");
+		final Vila v = palco.noServidor(p -> {
+			for (int raio = 0; raio <= 9000; raio += 750)
+				for (double giro = 0; giro < Math.TAU; giro += Math.PI / 6) {
+					final Vila esta = Vilas.maisPerto(p.level(), BlockPos.containing(raio * Math.cos(giro), 64, raio * Math.sin(giro)), 800);
+					if (esta != null && !esta.tamanho().equals("sitio") && (estilo.isEmpty() || esta.estilo().equals(estilo)))
+						return esta;
+				}
+			throw new AssertionError("nenhuma vila " + estilo + " em 9.000 blocos");
+		});
+		palco.log("a vila do mapa: " + v);
+		palco.comando("gamemode spectator @p");
+		palco.comando("tp @p " + v.praca().getX() + " 160 " + v.praca().getZ());
+		relogio(3);
+		palco.carregar(v.praca().getX() - 112, v.praca().getZ() - 112, v.praca().getX() + 112, v.praca().getZ() + 112);
+		ir(v.praca().south(9));
+		palco.chegar();
+		relogio(20);
+		palco.comando("gamemode survival @p");
+		palco.esperarAte(600, () -> palco.noCliente(mc -> mc.levelRenderer.hasRenderedAllSections()));
+		noMapa(v.praca().south(9), "vila");
+	}
+
+	/** O mapinha e o mapa grande daqui, com um galeto de cada duas espécies em volta. */
+	private void noMapa(BlockPos onde, String nome) {
 		final List<Especie> todas = Lists.newArrayList(DadosGaletocraft.get().especies());
 		MapaCena.conhece(palco, todas.stream().map(Especie::id).toArray(String[]::new));
 		int i = 0;
 		for (Especie e : todas) {
 			if (++i % 2 == 0)
 				continue;
-			final double giro = i * 2.4, raio = 14 + 2.6 * i;
+			final double giro = i * 2.4, raio = nome.equals("vila") ? 44 + 1.4 * i : 14 + 2.6 * i;
 			nasce(e.id() + ":12", onde.getX() + (int) (raio * Math.cos(giro)), onde.getZ() + (int) (raio * Math.sin(giro)));
 		}
 		palco.esperarAte(900, () -> palco.noCliente(mc -> Mapa.chaoEmDia()));
 		telaLimpa();
 		palco.esperar(60);
-		palco.foto("mapa_mapinha");
+		palco.foto(nome + "_mapinha");
 		palco.contexto.getInput().pressKey(Mapa.TECLA_MAPA);
 		palco.esperar(40);
-		palco.foto("mapa_grande");
+		palco.foto(nome + "_grande");
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
 	}
 
