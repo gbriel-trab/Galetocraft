@@ -22,6 +22,7 @@ import br.galetocraft.jogador.PenaDoJogador;
 import br.galetocraft.registro.ModItens;
 import br.galetocraft.rinha.AcessoRinha;
 import br.galetocraft.rinha.GerenciadorRinhas;
+import br.galetocraft.spawn.AcessoVisitas;
 import br.galetocraft.teste.mixin.GuiAcesso;
 import br.galetocraft.texto.Textos;
 import net.minecraft.network.chat.Component;
@@ -437,6 +438,7 @@ public final class CapturaCena implements CenaNoJogo {
 		palco.conferir(usar(g, false), "a Pena tenta");
 		palco.conferirIgual(-1, chance, "sem sorte nenhuma no meio");
 		palco.conferirIgual(1, noBando("quetzalcoco"), "a Lenda vencida vem com certeza");
+		palco.fazerNoServidor(AcessoVisitas::lendaLivre);
 	}
 
 	// ---------------------------------------------------------------- dois jogadores no mesmo galeto

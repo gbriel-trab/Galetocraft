@@ -141,6 +141,8 @@ public final class FeixeDaPena {
 	private static final class Cena {
 		final GaloEntity galeto;
 		final int jogador, cor, dura, indice;
+		/** A altura do chão embaixo dele, onde as luzes se apagam; se ele está no ar, nenhuma. */
+		final double chao;
 		Momento momento = Momento.PRENDEU;
 		int idade;
 
@@ -150,6 +152,7 @@ public final class FeixeDaPena {
 			this.indice = Math.clamp(f.pena(), 0, CORES.length - 1);
 			this.cor = CORES[this.indice];
 			this.dura = Math.max(6, f.ticks());
+			this.chao = galeto.level().noCollision(galeto, galeto.getBoundingBox().move(0, -0.1, 0)) ? Double.NEGATIVE_INFINITY : galeto.getY() + 0.02;
 			tocar(ModSons.PENA_PRENDE, 0.7f, 1);
 		}
 
@@ -344,7 +347,7 @@ public final class FeixeDaPena {
 				continue;
 			if (c.pegou() && t < SUGA)
 				puxado(ctx, mc, camera, c, pedra, t, parcial);
-			if (c.galeto.level().getEntity(c.jogador) instanceof Player p && !PedraDaPena.naMao(p))
+			if (c.galeto.level().getEntity(c.jogador) instanceof Player p && PedraDaPena.flutua(p))
 				penaNoAr(ctx, mc, camera, pedra, c.indice == 0 ? new ItemStack(ModItens.PENA_CAPTURA) : new ItemStack(PenaEspecial.values()[c.indice - 1].item()), some(c, t) * (PedraDaPena.primeiraPessoa(p) ? 0.5 : 0.7), t);
 		}
 		if (tonto != null)
@@ -517,12 +520,13 @@ public final class FeixeDaPena {
 				final Vec3[] l = caminho(pedra, centro, s[0], s[1], t, 1 + p + (c.momento == Momento.ESCAPOU ? 6 : 0));
 				luz.fita(l, tudo(l.length, x -> (0.03 + 0.10 * x) * (1 + 0.6 * p)), c.cor, tudo(l.length, x -> 0.72 * vai));
 			}
+		final Luz nele = luz.sobre(c.chao);
 		if (c.momento == Momento.PRENDEU) {
-			luz.bola(centro, c.raio() * 1.25, c.cor, (0.16 + 0.16 * p) * vai);
-			aneis(luz, c, centro, t, 0.6);
+			nele.bola(centro, c.raio() * 1.25, c.cor, (0.16 + 0.16 * p) * vai);
+			aneis(nele, c, centro, t, 0.6);
 		}
 		if (c.pegou() && t < 9)
-			luz.anelEmPe(centro, c.raio() * (0.5 + 1.8 * ease(t / 9)), 0.12 + 0.1 * t / 9, cor(c), 0.6 * (1 - t / 9), 1);
+			nele.anelEmPe(centro, c.raio() * (0.5 + 1.8 * ease(t / 9)), 0.12 + 0.1 * t / 9, cor(c), 0.6 * (1 - t / 9), 1);
 	}
 
 	/** O brilho: o miolo claro, os fios que se enroscam, as gotas de luz que a pedra puxa e os clarões. */
@@ -542,16 +546,17 @@ public final class FeixeDaPena {
 				gotas(luz, c, pedra, centro, t);
 			pedraAcesa(luz, c, pedra, 0.55 + 0.45 * Math.min(1, comprido / 3), t);
 		}
+		final Luz nele = luz.sobre(c.chao);
 		if (c.momento == Momento.PRENDEU) {
-			luz.bola(centro, c.raio() * (1.1 + 0.25 * p), c.cor, (0.14 + 0.34 * p) * vai);
-			aneis(luz, c, centro, t, 0.8);
+			nele.bola(centro, c.raio() * (1.1 + 0.25 * p), c.cor, (0.14 + 0.34 * p) * vai);
+			aneis(nele, c, centro, t, 0.8);
 		} else if (c.pegou() && t < 8) {
 			// a explosão: um clarão, raios e um anel que abre
 			final double k = 1 - t / 8;
-			luz.bola(centro, c.raio() * (0.9 + 1.3 * ease(t / 8)), cor(c), 0.75 * k);
-			luz.bola(centro, c.raio() * 0.7, BRANCO, 0.9 * k * k);
-			luz.estrela(centro, c.raio() * (1.2 + 1.9 * ease(t / 8)), 14, 0.2, c.momento == Momento.PEGOU_NOVA ? OURO : BRANCO, 0.85 * k);
-			luz.anelEmPe(centro, c.raio() * (0.5 + 1.8 * ease(t / 9)), 0.07, BRANCO, 0.8 * k, 1);
+			nele.bola(centro, c.raio() * (0.9 + 1.3 * ease(t / 8)), cor(c), 0.75 * k);
+			nele.bola(centro, c.raio() * 0.7, BRANCO, 0.9 * k * k);
+			nele.estrela(centro, c.raio() * (1.2 + 1.9 * ease(t / 8)), 14, 0.2, c.momento == Momento.PEGOU_NOVA ? OURO : BRANCO, 0.85 * k);
+			nele.anelEmPe(centro, c.raio() * (0.5 + 1.8 * ease(t / 9)), 0.07, BRANCO, 0.8 * k, 1);
 		} else if (c.momento == Momento.ESCAPOU && t < 6 && pedra != null) {
 			luz.estrela(pedra.lerp(centro, 0.55), 0.5 + 0.12 * t, 8, 0.3, c.cor, 1 - t / 6);
 			luz.bola(pedra.lerp(centro, 0.55), 0.35, BRANCO, 0.8 * (1 - t / 6));

@@ -24,7 +24,7 @@ O banco de design continua com os nomes técnicos. No jogo, o jogador vê estes 
 |---|---|---|
 | 1. Base de dados | 24 espécies, matriz elemental com tipagem dupla e Nexo, curva de nível 1–100, XP T(N), 720 golpes e fórmulas de dano e captura. Cada galo nasce com nível, sexo e Sangue, que ficam salvos no mundo. | **Feita e testada no jogo (21/11).** Testes de unidade com `gradlew test`. |
 | 2. Surgimento natural | Cada espécie aparece no habitat que combina com o que ela é, sem tabela de elemento por bioma (pedido do dono em 21/11). O habitat leva em conta horário, céu aberto, água por perto, raridade e distância de outro igual. Os dados estão em `galetocraft_dados/habitats.json` (proposta, ajustável). **Desde 23/12 eles chegam de visita** (ver "Visitas", abaixo), não pela lista de animais do bioma. | **Feita e testada no jogo (21/11; visitas em 23/12).** Testes automáticos: `GALETO_MODULO=Visitas gradlew runClientGameTest` e `GALETO_JOGABILIDADE=1 gradlew runClientGameTest`. |
-| 3. Pena de Captura | Clique direito com a pena, de perto ou mirando de até 12 blocos, sem arremesso e com linha de visão livre. Chance P = 100·força/(força + D). Na falha, o galeto não reage e pode receber nova tentativa na hora (sem espera, decisão do dono em 21/11). A pena sobe do nível 1 ao 5 com XP, e o Lenda exige a pena 5. No sucesso aparece o Feixe do Rubi, e o galeto vai para o Bando (5 vagas) ou para o Plantel (sem limite). `/galetos` mostra o bando. Visual oficial (21/11): uma textura por nível (branca, amarela, verde, azul e roxa com laço), da ficha `modelos/referencias_jogo/pena_captura_niveis.png`, geradas por `ferramentas/gerar_pena_captura.py`; a troca é automática pela propriedade `galetocraft:nivel_pena`. | **Feita e testada no jogo (21/11).** |
+| 3. Pena de Captura | Clique direito com a pena, de perto ou mirando de até 12 blocos, sem arremesso e com linha de visão livre. O feixe do rubi prende o galeto por 1,5 segundo e então sai o resultado: três tentativas por galeto, e no terceiro erro ele cisma. A pena sobe do nível 1 ao 5 com as espécies capturadas. No sucesso o galeto vai para o Bando (5 vagas) ou para o Plantel (sem limite). `/galetos` mostra o bando. Há mais 11 penas especiais. Tudo em "Captura e penas", abaixo. | **Refeita em 24/12 (versão 0.4.0).** |
 | 4a. Bando e Plantel | Tecla **G** abre o Bando no terreiro: tábua, faixa de pano e um cartão de pergaminho por galeto (modelo 3D, elementos, nível, XP e a placa **Golpes**). Clicar abre a ficha do galeto (livro antigo). A placa **Plantel** organiza quem anda no bando e quem fica guardado: trocar, levar, guardar e pôr na frente (quem entra primeiro na Rinha), conferido no servidor. | **Feita e testada no jogo (21/11).** |
 | 4b. Galetário | Livro antigo (tecla **H**). **Começo**: roda dos elementos e a lição "em desvantagem, troque!". **Espécies**: por descoberta (desconhecida, encontrada, capturada); a página da espécie mostra ficha, modelo que gira e golpes por nível e com Mestre ("????" até descobrir). **Galolpeteca**: os 278 golpes, filtro por elemento e quem aprende. | **Feita e testada no jogo (21/11).** Faltam Galeria e Linhagem. |
 | 4c. Golpes da Rinha | Tela de golpes (livro): Concentração fixa + 4 escolhidos entre os aprendidos (nível e Mestre). Golpe assinatura só de Mítico para cima; Épico só 1; Comum e Raro compartilham por elemento (banco rev. 3). | **Feita e testada no jogo (21/11).** |
@@ -135,7 +135,7 @@ O dono aprovou 28 ideias da primeira lista do estudo de comentários de jogadore
 | Galista de passagem | `galista/` | `galistas.json`, `idiomas/galista.json` | Galista |
 | Caderneta do galista | progressos em `data/galetocraft/advancement/caderneta` | `ferramentas/gerar_caderneta.py`, `idiomas/caderneta.json` | Caderneta |
 | Cartela do terreiro | `meta/Cartela` (sorteio e linhas), `meta/MetaDaCartela` (as 30 metas e o que conta), `meta/Cartelas` (carimbo, prêmio e festa); tela `TelaCartela`; os fatos da luta em `rinha/Feitos` | `cartela.json`, `idiomas/cartela.json`; desenhos em `ferramentas/gerar_cartela.py` | Cartela |
-| A Pena que volta | `jogador/PenaDoJogador`, `jogador/PenaQueVolta` | — | Pena |
+| A Pena que volta | `jogador/PenaDoJogador`, `jogador/PenaQueVolta` | nível em `penas.json` | Pena |
 | Plantel arrumado | `captura/FiltroPlantel`, `captura/BandosProntos` | — | Plantel, Sincronia |
 | Estreia do inicial | `estreia/`, `rinha/GerenciadorRinhas.estrear`; tela `TelaConvite` | `estreia.json`, `idiomas/festa.json` | Estreia |
 | Poleiro | `casa/Poleiro*`, `casa/Moradores` | `poleiro.json`, `idiomas/poleiro.json` | Poleiro |
@@ -263,6 +263,59 @@ A coluna da direita liga e desliga cada tipo de desenho, e a faixa **Por perto**
 
 **Teste no Minecraft:** `GALETO_MODULO=Mapa`; com biomas de verdade, `GALETO_MUNDO=normal GALETO_MODULO=MapaFotos`; sair do servidor e voltar, `GALETO_DEDICADO=Mapa`.
 
+## Captura e penas (24/12, versão 0.4.0)
+
+Pedido do dono: *"Quero que refaça as penas de captura dentro do jogo, deixe elas mais bonitas visualmente e equilibradas na gameplay"*. Ficaram de fora, por decisão dele, porcentagem na mira e bônus por agachar, dormir ou semente. A soma inteira, o que ela dá em cada situação e as horas da Lenda estão no [BALANCEAMENTO.md](BALANCEAMENTO.md), em "Captura com a Pena".
+
+**No mato**
+
+- O feixe do rubi prende o galeto por 1,5 segundo. Ele bate as asas, as penas giram em volta e o rubi pulsa três vezes, cada vez mais agudo. Nesse tempo ele não anda, não some e ninguém mais tenta nele.
+- **Pegou:** uma explosão de plumas da cor do elemento dele, e ele corre pelo feixe para dentro do rubi. Espécie nova solta também plumas douradas.
+- **Escapou:** o feixe se parte, ele se sacode e corre. Cada erro ajuda a tentativa seguinte. São três por galeto e por jogador.
+- **No terceiro erro ele cisma:** vira as costas para aquele jogador, a plaquinha da mira ganha a palavra "cismado", e a Pena não tenta mais até o outro amanhecer ou até ele comer Quirera. A Rinha continua valendo, e ele não some por isso.
+- Sair do mundo, morrer ou ir longe demais desfaz a tentativa sem gastar.
+- **Forte demais** (a soma dá menos de 10) nem tenta, e avisa. **Lenda** também não: só depois de vencida.
+
+**Na Rinha**
+
+- Mais três tentativas, novas em cada Rinha. Cada uma custa a vez. O Vigor baixo e os estados ruins ajudam muito, e a cisma não conta.
+- **Última Pena:** o galeto do mato que perdeu fica tonto por 8 segundos, com a Pena e um anel de tempo por cima dele. Quem venceu tem mais uma tentativa, com 40 a mais, mesmo se ele estava cismado. A Lenda espera 20 segundos, e a Pena a pega com certeza.
+- Continuam certas a revanche do rival de crista baixa e a estreia do inicial.
+
+**A Pena de Captura** nunca se gasta e sobe um nível a cada 5 espécies diferentes capturadas (5, 10, 15 e 20). Quem já tinha nível maior, do tempo da XP da Pena, fica com ele. **As especiais** só se gastam quando pegam; na hora errada dizem por quê, e não contam tentativa.
+
+| Pena especial | Quando serve | O que faz |
+|---|---|---|
+| do Sereno | à noite | +30 |
+| de Toca | caverna (debaixo de pedra ou terra, sem luz do céu) ou Nether | +30 |
+| Molhada | ele está na água, ou na chuva a céu aberto | +30 |
+| de Chumbo | galeto de 10 kg ou mais | +30 |
+| Pé de Vento | Agilidade 100 ou mais | +30 |
+| Figurinha | espécie que você já capturou | +30 |
+| Pintada | mesmo elemento do primeiro do seu Bando | +30 |
+| Teimosa | ele já escapou de você | +30 |
+| de Primeira | só na primeira tentativa | +50; se errar, ele cisma na hora |
+| de Cafuné | sempre | não soma nada, mas ele chega com 20 de Têmpera no melhor atributo |
+| Mestra | sempre, menos em Lenda | captura certa |
+
+A **Pena Mestra** vem uma na primeira vitória sobre cada Mestre. Quem já tinha plumas num mundo antigo recebe as que faltam ao entrar, uma vez só.
+
+**Coisas do mato**
+
+- **Quirera:** jogada no chão, chama o galeto do mato mais perto (até 16 blocos). Ele come por 10 segundos, esquece a cisma e a Pena volta a ter três tentativas. Cada galeto come uma vez por dia. Sem ninguém para comer, ela não se gasta.
+- **Café Coado:** 10 minutos de jogo com Encantados em dobro para quem bebeu, nas visitas e nos encontros raros. O tempo aparece na tela e continua de onde parou quando o jogador sai e volta.
+- **Vassoura Atrás da Porta:** bloco de parede, feito com 3 trigos e 2 gravetos. Enquanto está pendurada, nenhuma visita do mato chega a 32 blocos dela, nem os encontros raros. Quem já está por perto fica.
+- **Apito de Taquara:** penas douradas voam para o lado do galeto do mato mais perto, até 64 blocos, e o mapa o destaca por um minuto. Não se gasta, e descansa um minuto.
+
+| O quê | Código | Números e textos | Cena |
+|---|---|---|---|
+| A conta | `captura/ContaDaPena` | `penas.json`, `idiomas/captura.json`; `ferramentas/conta_captura.py` | — |
+| Tentativa, suspense e resultado | `captura/CapturaPena`, `captura/Tentativas` | `penas.json` | Captura |
+| Cisma | `captura/Cisma`, `captura/CismaGoal` | — | Captura |
+| Penas especiais | `captura/PenaEspecial`, `captura/PenasMestras` | `penas.json`; desenhos em `ferramentas/gerar_penas_especiais.py` | Captura, RetratosPena |
+| O que se vê e se ouve | `client/captura/` (feixe, plumas, braço, marca da última Pena) | sons em `sounds.json`, `registro/ModSons` | Captura |
+| Quirera, Café, Vassoura e Apito | `captura/Quirera*`, `CafeCoado`, `VassouraBlock`, `ApitoItem`; na tela, `client/captura/MatoNaTela` | `penas.json`; desenhos em `ferramentas/arte_do_mato.py` | CoisasDoMato |
+
 ## O que falta
 
 - **Rinha:** todo golpe das 24 espécies funciona por inteiro. Faltam a Rinha entre jogadores e o peso na Rinha (nenhum golpe do jogo depende mais dele).
@@ -295,8 +348,8 @@ A coluna da direita liga e desliga cada tipo de desenho, e a faixa **Por perto**
   - Cocórak (29/11): deserto, a céu aberto ("o Colosso das Dunas" da ficha). Ficou sem habitat de 22/11 a 29/11 e por isso não surgia sozinho.
   - Todos são Encantados: aparecem sozinhos, valem peso 1 × 35% no sorteio de 10 das visitas (3 a 4 em cada 100) e não surgem a menos de 128 blocos de outro da mesma espécie.
 - **Como o jogador ganha a Pena:** o banco não diz. Ela é entregue na primeira entrada no mundo e, se for perdida, o primeiro galeto do Bando deixa outra no chão quando o jogador acorda (23/12). Também está na aba de ferramentas do criativo.
-- **Avisos na tela:** a falha mostra uma mensagem para o jogador (o galeto em si não reage, como manda a regra). Também há avisos para alcance e Lenda.
-- **Sem espera após falha:** o dono retirou a espera da v1259 em 21/11. Vale a v1241: dá para tentar de novo na hora.
+- **Avisos na tela:** cada tentativa diz o resultado, quantas ainda restam e, quando a Pena não pode ser usada, o motivo.
+- **Sem espera após falha:** o dono retirou a espera da v1259 em 21/11, e ela não voltou. O que há desde 24/12 é o próprio suspense de 1,5 segundo e um segundo de fôlego depois dele.
 - **Galeto capturado:** ele sai do mundo e fica guardado no jogador. O que aparece no braço, na montaria, no poleiro e na Rinha é uma cópia: nada do que acontece com ela muda o galeto de verdade. Soltar de vez é só no lugar onde a espécie vive (23/12).
 
 ## Fase 5: interface da Rinha (referência do dono, 21/11)
@@ -342,7 +395,7 @@ A imagem oficial está em `modelos/referencias_jogo/interface_rinha_dono.png`. O
   - dano oficial × elemento, esquiva de 5–10% e golpe duplo por agilidade;
   - Concentração (+40 de fôlego e 50% de chance de tirar o estado negativo; não cria mais a Pena de Ritmo);
   - troca obrigatória quando o galeto é derrotado, e derrota quando todos caem;
-  - captura na Rinha (R·F·H, com bônus quando o Vigor do indomado está baixo);
+  - captura na Rinha (desde 24/12, a soma de "Captura e penas": o Vigor baixo e os estados ruins ajudam);
   - XP da vitória pela v1260 para quem entrou em campo, com subida de nível. Desde 23/12 o resto do Bando ganha a metade, e capturar também dá XP ([COMBATE.md](COMBATE.md), seção XP).
 
 **Provisório (o banco não define):**
