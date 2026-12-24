@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.stream.Stream;
 
+import br.galetocraft.captura.Apelidos;
 import br.galetocraft.client.AoSair;
 import br.galetocraft.client.GaletocraftClient;
 import br.galetocraft.client.Opcoes;
@@ -169,12 +170,12 @@ public final class Mapa {
 		mc.gui.setOverlayMessage(Textos.t(Opcoes.mapinha() ? "mapa.apareceu" : "mapa.escondeu", TECLA_MAPINHA.getTranslatedKeyMessage()), false);
 	}
 
-	/** Marca este lugar na hora, com o nome do bioma. Em cima de uma marca, abre a marca para mudar. */
 	/** O mapa já tem todas as marcas que cabem? */
 	public static boolean cheio(LocalPlayer eu) {
 		return Notas.de(eu).size() >= DadosMapa.get().notas();
 	}
 
+	/** Marca este lugar na hora, com o nome do bioma. Em cima de uma marca, abre a marca para mudar. */
 	private static void marcar(Minecraft mc, LocalPlayer eu) {
 		final BlockPos aqui = eu.blockPosition();
 		final Nota perto = Notas.de(eu).stream().filter(n -> n.mundo() == eu.level().dimension() && n.onde().closerThan(aqui, MESMA_MARCA + 1))
@@ -195,7 +196,7 @@ public final class Mapa {
 	public static Nota nota(LocalPlayer eu, BlockPos onde) {
 		final Holder<Biome> bioma = eu.level().getBiome(onde);
 		final String nome = bioma.unwrapKey().map(b -> Component.translatable(Util.makeDescriptionId("biome", b.identifier())).getString()).orElse("");
-		return new Nota(eu.level().dimension(), onde.immutable(), nome, 0);
+		return new Nota(eu.level().dimension(), onde.immutable(), Apelidos.limpar(nome, Notas.NOME), 0);
 	}
 
 	private static void escurecer(ClientLevel m, LocalPlayer eu) {

@@ -226,6 +226,17 @@ A coluna da direita liga e desliga cada tipo de desenho, e a faixa **Por perto**
 
 **Para ajustar:** os números ficam em `galetocraft_dados/mapa.json` (até onde um galeto aparece, quantas marcas, a que distância um Mestre é notado) e os textos em `ferramentas/idiomas/mapa.json`. As figurinhas saem da arte aprovada dos 24 por `ferramentas/gerar_icones_mapa.py`; nenhuma foi desenhada à mão. Uma parte nova do jogo que queira pôr um lugar no mapa chama `mapa/Lugares.fonte(...)`. O chão visto fica na pasta do jogo, em `galetocraft_mapa/`; apagar essa pasta só faz o mapa começar em branco.
 
+**Quanto pesa** (medido no Minecraft, com 24 galetos de espécies diferentes em volta e o mapinha no tamanho grande; um tique tem 50 ms):
+
+| O quê | Tempo |
+|---|---|
+| Desenhar o mapinha | 0,03 ms por quadro (a meta era menos de 1) |
+| Achar os galetos e manter o chão em dia | 0,2 ms por tique |
+| Pintar o chão quando um lugar novo carrega | 0,4 a 0,7 ms por tique; o pior de todos foi 2 ms |
+| Juntar os lugares, no servidor | 0,003 ms por jogador, a cada 2 segundos |
+
+O quadro inteiro do jogo demora o mesmo com e sem o mapinha. O chão visto ocupa até 14 MB da memória jogando e até 130 MB com o mapa grande aberto bem de longe; no disco, cada quadrado de 256 blocos tem de 3 a 80 KB.
+
 **Teste no Minecraft:** `GALETO_MODULO=Mapa`; com biomas de verdade, `GALETO_MUNDO=normal GALETO_MODULO=MapaFotos`; sair do servidor e voltar, `GALETO_DEDICADO=Mapa`.
 
 ## O que falta

@@ -45,7 +45,7 @@ import org.lwjgl.glfw.GLFW;
  */
 public class TelaMapa extends TelaBase {
 	/** Em pontos da tela: o medalhão no mapa, a figura do cartão, a coluna de botões, a faixa de baixo e a largura do cartão. */
-	private static final int MEDALHAO = 18, FIGURA = 28, COLUNA = 22, FAIXA = 24, CARTAO = 132;
+	private static final int MEDALHAO = 18, FIGURA = 28, COLUNA = 22, FAIXA = 24, CARTAO = 140;
 	/** O papel do mapa, dentro da tábua. */
 	private static final int X0 = 11, Y0 = 21;
 	/** Do meio de um desenho da beira até o fim do papel. */
@@ -625,7 +625,10 @@ public class TelaMapa extends TelaBase {
 
 	/** Onde este ponto do mundo está na tela agora, em pontos. */
 	public double[] naTela(double x, double z) {
-		final Ponto p = vista().ponto(x, z);
+		return naTela(vista().ponto(x, z));
+	}
+
+	public double[] naTela(Ponto p) {
 		return new double[] { cx() + (double) p.x() / escala(), cy() + (double) p.y() / escala() };
 	}
 }
