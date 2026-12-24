@@ -100,29 +100,35 @@ final class Licoes {
 		ClientPlayNetworking.send(new Estreia.Resposta(false));
 	}
 
-	/** O balão da lição de agora, apontando para {@code alvo} (null = o alvo não está na tela). */
-	void balao(GuiGraphics g, Font font, int larguraTela, Alvo alvo, String chave, boolean embaixo) {
+	/** De que lado do alvo o balão fica. AO_PE: embaixo e à esquerda, com a ponta comprida subindo até ele. */
+	enum Lugar { ACIMA, EMBAIXO, AO_PE }
+
+	/** O balão da lição de agora, dentro de {@code area} e apontando para {@code alvo} (null = o alvo não está na tela). */
+	void balao(GuiGraphics g, Font font, Alvo area, Alvo alvo, String chave, Lugar lugar) {
 		balao = null;
 		if (alvo == null)
 			return;
-		final List<FormattedCharSequence> linhas = font.split(Textos.t(chave), LARGURA - 2 * MARGEM);
+		final List<FormattedCharSequence> linhas = font.split(Textos.t(chave), Math.min(LARGURA, area.w()) - 2 * MARGEM);
 		int w = 0;
 		for (FormattedCharSequence l : linhas)
 			w = Math.max(w, font.width(l));
 		w += 2 * MARGEM;
-		final int h = linhas.size() * 10 + 2 * MARGEM - 2, meio = alvo.x() + alvo.w() / 2;
+		final int h = linhas.size() * 10 + 2 * MARGEM - 2, meio = alvo.x() + alvo.w() / 2, pe = alvo.y() + alvo.h();
+		final boolean sobe = lugar != Lugar.ACIMA, aoPe = lugar == Lugar.AO_PE;
 		// a ponta balança de leve, para o olho achar
 		final int balanco = (int) Math.round(Math.sin(System.currentTimeMillis() / 220.0) * 1.5);
-		final int x = Math.max(4, Math.min(larguraTela - w - 4, meio - w / 2)), y = embaixo ? alvo.y() + alvo.h() + PONTA + 3 + balanco : alvo.y() - h - PONTA - 3 + balanco;
+		final int x = Math.max(area.x(), Math.min(area.x() + area.w() - w, aoPe ? alvo.x() - 8 - w : meio - w / 2));
+		final int y = aoPe ? Math.min(area.y() + area.h() - h, Math.max(area.y(), alvo.y() + 12)) : (sobe ? pe + PONTA + 3 : alvo.y() - h - PONTA - 3) + balanco;
 		contorno(g, alvo);
 		g.fill(x - 1, y - 1, x + w + 1, y + h + 1, TINTA);
 		g.fill(x, y, x + w, y + h, CREME);
 		g.fill(x, y, x + w, y + 2, Terreiro.DOURADO);
-		for (int i = 0; i <= PONTA; i++) {
-			final int yp = embaixo ? y - 1 - i : y + h + i, l = PONTA - i;
-			g.fill(meio - l - 1, yp, meio + l + 1, yp + 1, TINTA);
+		final int base = aoPe ? x + w - 8 : meio, fim = aoPe ? alvo.x() - 3 : meio, alto = aoPe ? y - Math.min(pe - 5, y - PONTA) : PONTA;
+		for (int i = 0; i <= alto; i++) {
+			final int yp = sobe ? y - 1 - i : y + h + i, l = PONTA * (alto - i) / alto, cx = base + (fim - base) * i / alto;
+			g.fill(cx - l - 1, yp, cx + l + 1, yp + 1, TINTA);
 			if (l > 0)
-				g.fill(meio - l, yp, meio + l, yp + 1, embaixo ? Terreiro.DOURADO : CREME);
+				g.fill(cx - l, yp, cx + l, yp + 1, sobe ? Terreiro.DOURADO : CREME);
 		}
 		int yl = y + MARGEM;
 		for (FormattedCharSequence l : linhas) {
@@ -130,6 +136,11 @@ final class Licoes {
 			yl += 10;
 		}
 		balao = new Alvo(x, y, w, h);
+	}
+
+	/** Onde está o balão agora, ou null (para os testes). */
+	Alvo balao() {
+		return balao;
 	}
 
 	/** Quantas linhas este texto ocupa num balão. */

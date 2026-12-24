@@ -67,9 +67,11 @@ public class TelaRinha extends TelaBase {
 	/** Cartão de boas-vindas da primeira Rinha (aparece uma vez; lembrado em config/galetocraft_boas_vindas.txt). */
 	private boolean boasVindas = !jaViuBoasVindas();
 	/** A Rinha da estreia ensina com balões, um de cada vez, e as boas-vindas não aparecem mais. */
-	private final Licoes licoes = new Licoes();
+	final Licoes licoes = new Licoes();
 	/** Onde os botões que as lições mostram estão desenhados agora. */
 	private Licoes.Alvo alvoRinha, alvoGolpe, alvoItens, alvoPena, alvoTorcida;
+	/** O pergaminho, da última linha da narração para baixo. */
+	private Licoes.Alvo vagoNoPergaminho;
 	private int torcidaNoComeco = -1;
 	/** Opção do jogador: toda Rinha acelerada (fica no computador dele; o servidor é avisado ao abrir a tela). */
 	private boolean sempreAcelerado = java.nio.file.Files.exists(arquivoAcelerado());
@@ -476,10 +478,23 @@ public class TelaRinha extends TelaBase {
 		licoes.botaoJaSei(g, font, (width - Math.min(420, width - 12)) / 2, height - 6 - PAINEL_A - 18, mx, my);
 		if (licoes.atual() == null)
 			return;
+		// os botões da esquerda têm o balão no pergaminho, debaixo da narração, para não tapar o adversário; a Torcida, um estreito entre os dois
+		final Licoes.Alvo tela = new Licoes.Alvo(4, 4, width - 8, height - 8);
 		switch (licoes.atual()) {
-			case GOLPE -> licoes.balao(g, font, width, alvoGolpe != null ? alvoGolpe : alvoRinha, alvoGolpe != null ? "estreia.licao.golpe.2" : "estreia.licao.golpe", false);
-			case TORCIDA -> licoes.balao(g, font, width, alvoTorcida, "estreia.licao.torcida", torcidaNoTopo);
-			case PENA -> licoes.balao(g, font, width, alvoPena != null ? alvoPena : alvoItens, alvoPena != null ? "estreia.licao.pena.2" : "estreia.licao.pena", false);
+			case GOLPE -> {
+				if (alvoGolpe == null)
+					licoes.balao(g, font, vagoNoPergaminho, alvoRinha, "estreia.licao.golpe", Licoes.Lugar.AO_PE);
+				else
+					licoes.balao(g, font, tela, alvoGolpe, "estreia.licao.golpe.2", alvoGolpe.x() > width / 2 && estado.getAsJsonArray("golpes").size() < 3 ? Licoes.Lugar.EMBAIXO : Licoes.Lugar.ACIMA);
+			}
+			case TORCIDA -> licoes.balao(g, font, torcidaNoTopo ? new Licoes.Alvo(width / 2 - 58, 4, 116, height - 8) : tela, alvoTorcida, "estreia.licao.torcida",
+					torcidaNoTopo ? Licoes.Lugar.EMBAIXO : Licoes.Lugar.ACIMA);
+			case PENA -> {
+				if (alvoPena == null)
+					licoes.balao(g, font, vagoNoPergaminho, alvoItens, "estreia.licao.pena", Licoes.Lugar.AO_PE);
+				else
+					licoes.balao(g, font, tela, alvoPena, "estreia.licao.pena.2", Licoes.Lugar.ACIMA);
+			}
 		}
 	}
 
@@ -1143,6 +1158,7 @@ public class TelaRinha extends TelaBase {
 			g.drawString(font, visiveis.get(i), x, yl, tinta, false);
 			yl += linhaA;
 		}
+		vagoNoPergaminho = new Licoes.Alvo(x, yl + 2, w + 21, y + h - yl);
 		// dica embaixo, se sobrar uma linha
 		if (dicaTopo != null && yl + linhaA <= y + h + 2)
 			g.drawString(font, dicaTopo, x + w - font.width(dicaTopo), y + h - 8, suave, false);
