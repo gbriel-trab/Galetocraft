@@ -4,6 +4,8 @@
   "compadres_folego_ate": 35,
   "redutos_por_pessoa": 5,
   "soltos_para_reduto": 3,
+  "soltos_para_dois_por_dia": 6,
+  "soltos_para_sangue_melhor": 10,
   "raio_do_reduto": 48,
   "troca_distancia": 4,
   "troca_cancela_a": 8,

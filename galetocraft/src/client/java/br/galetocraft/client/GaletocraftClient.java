@@ -40,8 +40,7 @@ public class GaletocraftClient implements ClientModInitializer {
 
 	/** Tecla R: arremessa o primeiro galeto da equipe no galeto selvagem da mira e abre a Rinha. */
 	public static final KeyMapping TECLA_LANCAR = KeyBindingHelper.registerKeyBinding(new KeyMapping(
-			"key.galetocraft.lancar", InputConstants.Type.KEYSYM, InputConstants.KEY_R,
-			KeyMapping.Category.register(GaletocraftMod.id("rinha"))));
+			"key.galetocraft.lancar", InputConstants.Type.KEYSYM, InputConstants.KEY_R, CATEGORIA));
 
 	/** Tecla V: leva o primeiro do bando no braço, ou monta nele; de novo, ele volta para o bando. */
 	public static final KeyMapping TECLA_LEVAR = KeyBindingHelper.registerKeyBinding(new KeyMapping(
@@ -106,13 +105,16 @@ public class GaletocraftClient implements ClientModInitializer {
 		br.galetocraft.client.mundo.Cantoria.registrar();
 		br.galetocraft.client.mundo.GaloDoTelhadoRenderer.registrar();
 
-		// ---- mato: o nível de quem está na mira ----
+		// ---- mato: o nível de quem está na mira e o momento da captura ----
 		NivelNaMira.registrar();
+		br.galetocraft.client.captura.FeixeDaPena.registrar();
+		br.galetocraft.client.captura.MatoNaTela.registrar();
 
 		// ---- depois da Rinha: rival, nome de guerra, XP do Bando ----
 		ParticulasDaQueda.registrar();
 		ClientPlayNetworking.registerGlobalReceiver(br.galetocraft.captura.NomeDeGuerra.Gritou.TIPO,
 				(pacote, ctx) -> br.galetocraft.client.tela.TelaNome.ouvir(pacote));
+		ClientTickEvents.END_CLIENT_TICK.register(br.galetocraft.client.tela.Sossego::tique);
 		ClientTickEvents.END_CLIENT_TICK.register(br.galetocraft.client.tela.TelaNome::esperar);
 		br.galetocraft.client.tela.AvisoDaCartela.registrar();
 		AoSair.registrar(() -> br.galetocraft.client.tela.TelaNome.ouvir(null));

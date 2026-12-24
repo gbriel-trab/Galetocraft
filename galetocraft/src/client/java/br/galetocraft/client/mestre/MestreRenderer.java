@@ -21,13 +21,16 @@ import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -41,12 +44,15 @@ public class MestreRenderer extends GenteRenderer<MestreEntity, MestreRenderer.E
 	private static final float DESCE_SENTADO = 0.19f;
 	/** Até onde o fogo ilumina quem está perto, em blocos. */
 	private static final double LUZ_DO_FOGO = 7;
+	/** Onde fica o que ele oferece: entre as mãos estendidas, em blocos. */
+	private static final float NAS_MAOS = 1.22f, NA_FRENTE = 0.85f, TAMANHO = 0.72f;
 
 	public static class Estado extends HumanoidRenderState {
 		public String slug = "terreiro";
 		/** Até onde vai a crista, o chapéu ou a copa dele, de pé, em blocos. */
 		public float alto = 2;
-		boolean sentado, tocando, acenando, aceso;
+		boolean sentado, tocando, acenando, aceso, oferecendo;
+		final ItemStackRenderState presente = new ItemStackRenderState();
 		/** Na estrada, com a cadeira dele nas costas ({@link CadeiraNasCostas}). */
 		boolean comCadeira;
 		Acampamento.Campo campo;
@@ -60,7 +66,7 @@ public class MestreRenderer extends GenteRenderer<MestreEntity, MestreRenderer.E
 
 		/** De pé e calado, sem o acampamento: o retrato das telas. */
 		public void paraRetrato() {
-			sentado = tocando = acenando = aceso = false;
+			sentado = tocando = acenando = aceso = oferecendo = false;
 			campo = null;
 			fala = null;
 		}
@@ -102,6 +108,12 @@ public class MestreRenderer extends GenteRenderer<MestreEntity, MestreRenderer.E
 				rightArm.yRot = 0;
 				rightArm.zRot = 0.35f + Mth.sin(e.ageInTicks * 0.45f) * 0.4f;
 			}
+			if (e.oferecendo) {
+				rightArm.xRot = leftArm.xRot = -1.1f + Mth.sin(e.ageInTicks * 0.12f) * 0.04f;
+				rightArm.yRot = -0.22f;
+				leftArm.yRot = 0.22f;
+				rightArm.zRot = leftArm.zRot = 0;
+			}
 		}
 	}
 
@@ -133,6 +145,11 @@ public class MestreRenderer extends GenteRenderer<MestreEntity, MestreRenderer.E
 		estado.sentado = mestre.sentado();
 		estado.tocando = mestre.tocando();
 		estado.acenando = mestre.acenando();
+		estado.oferecendo = mestre.oferecendo();
+		if (estado.oferecendo) { // na mão ele apareceria de perfil: vai desenhado à parte, de frente
+			itemModelResolver.updateForLiving(estado.presente, mestre.getMainHandItem(), ItemDisplayContext.GUI, mestre);
+			estado.getMainHandItemState().clear();
+		}
 		estado.comCadeira = CadeiraNasCostas.leva(mestre);
 		// com a tela aberta, o balão ficaria aparecendo por trás dela
 		final Component fala = Minecraft.getInstance().screen == null ? mestre.fala() : null;
@@ -141,8 +158,8 @@ public class MestreRenderer extends GenteRenderer<MestreEntity, MestreRenderer.E
 		estado.longe = Math.sqrt(estado.distanceToCameraSq);
 		if (fala != null)
 			estado.nameTag = null; // o nome já está no balão
-		else if (mestre.sentado() && mestre.campo() == null && Minecraft.getInstance().crosshairPickEntity != mestre)
-			estado.nameTag = null; // cadeiras lado a lado: só aparece o nome de quem se olha
+		else if (mestre.campo() == null && Minecraft.getInstance().crosshairPickEntity != mestre)
+			estado.nameTag = null; // nas cadeiras, na roda e na festa eles ficam lado a lado: só aparece o nome de quem se olha
 		estado.campo = mestre.campoAVista();
 		if (estado.campo == null)
 			return;
@@ -163,6 +180,15 @@ public class MestreRenderer extends GenteRenderer<MestreEntity, MestreRenderer.E
 		super.submit(estado, pose, fila, camera);
 		if (estado.fala != null)
 			Balao.desenhar(getFont(), estado.nome, estado.fala, estado.alto - 0.1f - (estado.sentado ? DESCE_SENTADO : 0), estado.longe, pose, fila, camera);
+		if (estado.oferecendo) {
+			final float frente = estado.bodyRot * Mth.DEG_TO_RAD;
+			pose.pushPose();
+			pose.translate(-Mth.sin(frente) * NA_FRENTE, NAS_MAOS + 0.04f * Mth.sin(estado.ageInTicks * 0.12f), Mth.cos(frente) * NA_FRENTE);
+			pose.mulPose(camera.orientation);
+			pose.scale(TAMANHO, TAMANHO, TAMANHO);
+			estado.presente.submit(pose, fila, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0);
+			pose.popPose();
+		}
 		if (estado.campo == null)
 			return;
 		pose.pushPose();

@@ -1,6 +1,7 @@
 {
   "cartela.titulo": ["Cartela do terreiro", "Yard card"],
   "cartela.carimbou": ["Carimbo na cartela", "Stamp on your card"],
+  "cartela.onde": ["Aperte %s: ela é uma orelha do Galetário.", "Press %s: it's a tab in the Galetário."],
   "cartela.carimbou.n": ["%s carimbos na cartela", "%s stamps on your card"],
   "cartela.tres_em_linha": ["Três em linha!", "Three in a row!"],
   "cartela.veio_outra": ["Veio outra cartela.", "Here comes a new card."],
@@ -13,6 +14,14 @@
   "cartela.falta.1": ["Só falta um:", "Just one to go:"],
   "cartela.falta.2": ["Faltam dois:", "Two to go:"],
   "cartela.fechadas": ["Cartelas fechadas", "Cards finished"],
+  "cartela.tinta.falta": ["Com %1$s, carimbo %2$s", "At %1$s, a %2$s stamp"],
+  "cartela.tinta_nova": ["Tinta nova no carimbo: %s!", "New stamp ink: %s!"],
+  "cartela.tinta_nova.chat": ["%1$s cartelas fechadas! Agora o seu carimbo é %2$s.", "%1$s cards finished! Your stamp is now %2$s."],
+  "cartela.tinta.vermelha": ["vermelho", "red"],
+  "cartela.tinta.azul": ["azul", "blue"],
+  "cartela.tinta.verde": ["verde", "green"],
+  "cartela.tinta.dourada": ["dourado", "gold"],
+  "cartela.tinta.de_festa": ["de festa", "festive"],
 
   "cartela.meta.fogo": ["Vença um galeto de Fogo.", "Beat a Fire galeto."],
   "cartela.meta.agua": ["Vença um galeto de Água.", "Beat a Water galeto."],

@@ -1,52 +1,65 @@
 package br.galetocraft.captura;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
+import java.util.function.IntPredicate;
+import java.util.function.Predicate;
 
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.dados.Regras;
 import br.galetocraft.entidade.GaloEntity;
+import br.galetocraft.entidade.Papel;
 import br.galetocraft.galo.Individuo;
 import br.galetocraft.jogador.PenaDoJogador;
+import br.galetocraft.registro.ModItens;
 import br.galetocraft.rinha.EventosRinha;
+import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.rival.Rivais;
 import br.galetocraft.texto.Textos;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.entity.Entity;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
- * Captura direta no mundo com a Pena (regras v1215–v1259 do banco vigente):
+ * Capturar com a Pena, no mato e na Rinha. A Pena de Captura e as especiais ({@link PenaEspecial}) miram e clicam igual, sem
+ * arremesso, até 12 blocos e com a visão livre. Aqui se decide se dá para tentar e com que chance ({@link ContaDaPena}); a
+ * espera do resultado, com o galeto preso no feixe, é de {@link Tentativas}, e a memória dos erros mora nele ({@link Cisma}).
  * <ul>
- * <li>mirar no Cocorídeo selvagem, botão direito, sem arremesso; alcance fixo de 12 blocos; blocos sólidos no
- * caminho impedem a tentativa;</li>
- * <li>resultado calculado na hora: P = 100·força/(força + D), força = R × F, D = 1 + (nível − 1)/60;
- * Lendário só com a Pena nível 5;</li>
- * <li>sucesso: Feixe do Rubi simplificado (só visual) e o galeto é absorvido pelo rubi, indo para a equipe
- * ou para as reservas; a Pena ganha XP = XP-base da raridade + 2 × nível;</li>
- * <li>o rival de topete só atende à Pena do dono da rixa; de crista baixa, depois da revanche, ela pega com certeza
- * (Lenda continua pedindo a Pena 5) e ele leva o apelido com ele ({@link Rivais});</li>
- * <li>falha: o galeto fica no mundo sem reação e pode receber nova tentativa na hora (v1241). A espera da v1259
- * foi retirada por decisão do dono em 21/11/2026.</li>
+ * <li>No mato são 3 tentativas por galeto e por dia. Errou, ele corre; na terceira, cisma e não aceita mais Pena deste
+ * jogador até o outro dia ou até comer Quirera.</li>
+ * <li>Na Rinha são outras 3, cada uma no lugar da vez, e o cansaço dele ajuda ({@link Luta}).</li>
+ * <li>Quem perde a Rinha fica tonto por uns segundos ({@link Papel#TONTO}): é a última Pena, só de quem venceu.</li>
+ * <li>Certeza: o rival que perdeu a revanche ({@link Rivais#entregue}), o da estreia, a Lenda vencida e a Pena Mestra.</li>
  * </ul>
  */
 public final class CapturaPena {
-	private static final int COR_RUBI = 0xE0115F;
+	/** Só nos testes: decide no lugar da sorte, sabendo a chance (null = a sorte mesmo). O que é certo continua certo. */
+	public static @Nullable IntPredicate sorteDoTeste;
 
 	private CapturaPena() {}
+
+	static void registrar() {
+		Cisma.registrar();
+		Tentativas.registrar();
+	}
+
+	// ------------------------------------------------------------------ a mira
 
 	/** O galeto na mira do jogador até o alcance da Pena, se não houver bloco sólido no caminho. */
 	public static GaloEntity alvoNaMira(Player jogador) {
@@ -59,7 +72,7 @@ public final class CapturaPena {
 	}
 
 	/** O galeto que serve ({@code GaloEntity::capturavel}, {@code GaloEntity::desafiavel}...) na mira até o alcance dado. */
-	public static GaloEntity alvoNaMira(Player jogador, double alcance, java.util.function.Predicate<GaloEntity> serve) {
+	public static GaloEntity alvoNaMira(Player jogador, double alcance, Predicate<GaloEntity> serve) {
 		final Vec3 olho = jogador.getEyePosition();
 		final Vec3 fim = olho.add(jogador.getViewVector(1f).scale(alcance));
 		final AABB caixa = jogador.getBoundingBox().expandTowards(fim.subtract(olho)).inflate(1.0);
@@ -76,99 +89,256 @@ public final class CapturaPena {
 				jogador)).getType() == HitResult.Type.MISS;
 	}
 
-	/** Uma tentativa de captura (lado do servidor). */
-	public static void tentar(ServerPlayer jogador, ItemStack pena, GaloEntity alvo) {
-		final DadosGaletocraft d = DadosGaletocraft.get();
+	/** O botão direito com qualquer Pena na mão, mirando de longe. */
+	static InteractionResult usar(Level mundo, Player jogador, InteractionHand mao) {
+		final GaloEntity alvo = alvoNaMira(jogador);
+		if (alvo == null)
+			return InteractionResult.PASS;
+		if (jogador instanceof ServerPlayer sp)
+			tentar(sp, jogador.getItemInHand(mao), alvo);
+		return InteractionResult.SUCCESS;
+	}
+
+	/** O botão direito com qualquer Pena na mão, de perto, direto no galeto. */
+	static InteractionResult usarEm(ItemStack pena, Player jogador, LivingEntity alvo) {
+		if (!(alvo instanceof GaloEntity galo))
+			return InteractionResult.PASS;
+		if (jogador instanceof ServerPlayer sp)
+			tentar(sp, pena, galo);
+		return InteractionResult.SUCCESS;
+	}
+
+	// ------------------------------------------------------------------ dá para tentar?
+
+	/**
+	 * Como vai a Rinha, para a conta da Pena no meio dela.
+	 *
+	 * @param cansaco    o que o Vigor e o estado dele somam ({@link ContaDaPena#naRinha})
+	 * @param tentativas quantas esta Rinha já gastou
+	 * @param certa      ele já se entregou (a estreia)
+	 */
+	public record Luta(int cansaco, int tentativas, boolean certa) {}
+
+	/**
+	 * O que acontece se esta Pena for usada nele agora.
+	 *
+	 * @param chance de 0 a 100 ({@link ContaDaPena#CERTA})
+	 * @param porque por que ela nem tenta (chave do texto), ou null se tenta
+	 * @param gasta  sai do inventário se capturar: a Pena de Captura nunca, a especial só se fez diferença
+	 */
+	record Previsao(int chance, @Nullable String porque, boolean gasta) {
+		static Previsao nao(String porque) {
+			return new Previsao(0, porque, false);
+		}
+	}
+
+	/** @param luta null no mato */
+	static Previsao prever(ServerPlayer jogador, GaloEntity alvo, @Nullable PenaEspecial pena, @Nullable Luta luta) {
 		final Especie esp = alvo.dadosEspecie();
-		if (esp == null || !alvo.capturavel())
-			return;
-
-		// tentativa válida: alcance e linha de visão
-		if (jogador.distanceTo(alvo) > d.alcanceCaptura() + alvo.getBbWidth() / 2
-				|| !visivel(jogador, alvo.getBoundingBox().getCenter())) {
-			aviso(jogador, "captura.fora_de_alcance", ChatFormatting.GRAY);
-			return;
+		final boolean lenda = Regras.lendario(esp.raridade()), tonto = luta == null && alvo.papel() == Papel.TONTO;
+		if (luta != null && luta.tentativas() >= ContaDaPena.TENTATIVAS)
+			return Previsao.nao("rinha.captura.acabaram");
+		if (luta != null ? luta.certa() : tonto ? GerenciadorRinhas.ultimaPenaCerta(alvo) : Rivais.entregue(alvo, jogador))
+			return new Previsao(ContaDaPena.CERTA, null, pena == PenaEspecial.CAFUNE);
+		if (luta == null && !tonto) {
+			if (lenda)
+				return Previsao.nao("captura.lenda");
+			if (Cisma.cismado(alvo, jogador))
+				return Previsao.nao("captura.cismado");
 		}
+		if (pena != null) {
+			final String porque = pena.naoServe(jogador, alvo);
+			if (porque != null)
+				return Previsao.nao(porque);
+			if (pena == PenaEspecial.MESTRA)
+				return new Previsao(ContaDaPena.CERTA, null, true);
+		}
+		final int chance = ContaDaPena.chance(esp.raridade(), alvo.individuo().nivel(), EquipeTreinador.de(jogador).maiorNivel(), PenaDoJogador.nivel(jogador),
+				Cisma.erros(alvo, jogador), (luta != null ? luta.cansaco() : tonto ? ContaDaPena.ULTIMA_PENA : 0) + (pena == null ? 0 : pena.soma()));
+		return chance < ContaDaPena.MINIMO ? Previsao.nao(luta == null ? "captura.forte" : "rinha.captura.forte") : new Previsao(chance, null, pena != null);
+	}
+
+	/** A sorte, com esta chance. */
+	static boolean pegou(ServerPlayer jogador, int chance) {
+		return chance >= ContaDaPena.CERTA || (sorteDoTeste != null ? sorteDoTeste.test(chance) : jogador.getRandom().nextInt(100) < chance);
+	}
+
+	// ------------------------------------------------------------------ no mato
+
+	/** Usou uma Pena neste galeto: se dá para tentar, o feixe o prende e o resultado sai logo depois. Devolve se começou. */
+	public static boolean tentar(ServerPlayer jogador, ItemStack pilha, GaloEntity alvo) {
+		if (alvo.dadosEspecie() == null || !alvo.capturavel() || GerenciadorRinhas.emRinha(jogador) || Tentativas.ocupado(jogador, pilha))
+			return false;
+		if (jogador.distanceTo(alvo) > DadosGaletocraft.get().alcanceCaptura() + alvo.getBbWidth() / 2 || !visivel(jogador, alvo.getBoundingBox().getCenter()))
+			return nao(jogador, "captura.fora_de_alcance");
 		if (Rivais.barrarPena(jogador, alvo))
-			return;
-		PenaDoJogador.recolher(jogador, pena);
-		final int nivelPena = PenaDoJogador.nivel(jogador);
-		if (Regras.lendario(esp.raridade()) && nivelPena < 5) {
-			aviso(jogador, "captura.so_nivel_5", ChatFormatting.LIGHT_PURPLE);
-			return;
-		}
-		final Individuo ind = alvo.individuo();
-		final double chance = Regras.chanceCaptura(d, esp.raridade(), ind.nivel(), nivelPena, 1.0, 1.0);
-		final boolean sucesso = Rivais.entregue(alvo, jogador) || jogador.getRandom().nextDouble() * 100.0 < chance;
+			return false;
+		if (alvo.papel() == Papel.TONTO && !GerenciadorRinhas.ultimaPenaDe(alvo, jogador))
+			return nao(jogador, "captura.nao_venceu");
+		if (alvo.preso())
+			return nao(jogador, "captura.outra_pena");
+		PenaDoJogador.recolher(jogador, pilha);
+		Cisma.arejar(alvo);
+		final PenaEspecial pena = PenaEspecial.de(pilha);
+		final Previsao p = prever(jogador, alvo, pena, null);
+		if (p.porque() != null)
+			return nao(jogador, p.porque());
+		Tentativas.comecar(jogador, alvo, pilha, pena, p);
+		return true;
+	}
 
-		if (!sucesso) {
-			aviso(jogador, "captura.falhou", ChatFormatting.RED);
-			return;
-		}
+	/** Tem com ele alguma Pena, de Captura ou especial? */
+	public static boolean temPena(ServerPlayer jogador) {
+		return jogador.getInventory().contains(p -> p.is(ModItens.PENA_CAPTURA) || PenaEspecial.de(p) != null);
+	}
 
-		feixeDoRubi((ServerLevel) jogador.level(), jogador, alvo);
+	private static boolean nao(ServerPlayer jogador, String porque) {
+		jogador.displayClientMessage(Textos.t(porque).withStyle(ChatFormatting.GRAY), true);
+		return false;
+	}
 
-		final EquipeTreinador.Guardado guardado = guardar(jogador, esp, ind, false);
+	/** O rubi parou de pulsar e ele veio: vai para o Bando ou para o Plantel. */
+	static void pegar(ServerPlayer jogador, GaloEntity alvo, @Nullable PenaEspecial pena, boolean naRinha) {
+		final EquipeTreinador.Guardado novo = guardar(jogador, alvo.dadosEspecie(), alvo.individuo(), pena, naRinha);
 		alvo.discard();
-		final EquipeTreinador depois = EquipeTreinador.de(jogador);
-		if (!guardado.memoria().apelido().isEmpty()) { // era o rival: chega chamado pelo nome inteiro
-			final String sexo = Apelidos.sexo(ind);
-			jogador.displayClientMessage((depois.foiParaEquipe(guardado)
-					? Textos.t("rival.capturado.bando." + sexo, Apelidos.nome(guardado), depois.equipe().size(), EquipeTreinador.VAGAS_EQUIPE)
-					: Textos.t("rival.capturado.plantel." + sexo, Apelidos.nome(guardado))).withStyle(ChatFormatting.GOLD), true);
+		jogador.displayClientMessage(chegou(jogador, novo).withStyle(ChatFormatting.GOLD), true);
+	}
+
+	private static MutableComponent chegou(ServerPlayer jogador, EquipeTreinador.Guardado novo) {
+		final EquipeTreinador eq = EquipeTreinador.de(jogador);
+		final Individuo ind = novo.individuo();
+		if (!novo.memoria().apelido().isEmpty()) // era o rival: chega chamado pelo nome inteiro
+			return eq.foiParaEquipe(novo)
+					? Textos.t("rival.capturado.bando." + Apelidos.sexo(ind), Apelidos.nome(novo), eq.equipe().size(), EquipeTreinador.VAGAS_EQUIPE)
+					: Textos.t("rival.capturado.plantel." + Apelidos.sexo(ind), Apelidos.nome(novo));
+		final String nome = DadosGaletocraft.get().especie(novo.especie()).nome();
+		return eq.foiParaEquipe(novo) ? Textos.t("captura.bando", nome, ind.sexo().simbolo, ind.nivel(), eq.equipe().size(), EquipeTreinador.VAGAS_EQUIPE)
+				: Textos.t("captura.plantel", nome, ind.sexo().simbolo, ind.nivel());
+	}
+
+	/** Ele escapou no mato: conta mais um erro e diz quantas tentativas restam, ou que ele cismou. Da última Pena, ele vai embora. */
+	static void errar(ServerPlayer jogador, GaloEntity alvo, @Nullable PenaEspecial pena) {
+		if (alvo.papel() == Papel.TONTO) {
+			jogador.displayClientMessage(Textos.t("captura.escapou.tonto").withStyle(ChatFormatting.YELLOW), true);
 			return;
 		}
-		jogador.displayClientMessage((depois.foiParaEquipe(guardado)
-				? Textos.t("captura.bando", esp.nome(), ind.sexo().simbolo, ind.nivel(), depois.equipe().size(), EquipeTreinador.VAGAS_EQUIPE)
-				: Textos.t("captura.plantel", esp.nome(), ind.sexo().simbolo, ind.nivel())).withStyle(ChatFormatting.GOLD), true);
+		Cisma.escapar(alvo, jogador, pena == PenaEspecial.PRIMEIRA ? ContaDaPena.TENTATIVAS : 1);
+		final int restam = ContaDaPena.TENTATIVAS - Cisma.gastas(alvo, jogador);
+		jogador.displayClientMessage((restam == 0 ? Textos.t("captura.cismou") : restam == 1 ? Textos.t("captura.escapou.uma") : Textos.t("captura.escapou", restam))
+				.withStyle(restam == 0 ? ChatFormatting.RED : ChatFormatting.YELLOW), true);
+	}
+
+	// ------------------------------------------------------------------ na Rinha
+
+	/**
+	 * Uma pena que o jogador tem, para o menu ITENS da Rinha. A ação da tela é {@code captura} com este índice.
+	 *
+	 * @param indice 0 = a Pena de Captura; 1 + a ordem em {@link PenaEspecial} = a especial
+	 * @param pode   dá para usar agora, no lugar da vez
+	 * @param porque se não dá, a chave do texto que diz o motivo; se dá, ""
+	 */
+	public record Opcao(int indice, Item item, int quantos, boolean pode, String porque) {}
+
+	/** Cada pena que o jogador tem com ele, na ordem do índice, e se ela serve agora neste galeto do mato. */
+	public static List<Opcao> opcoesNaRinha(ServerPlayer jogador, GaloEntity dele, Luta luta) {
+		final List<Opcao> l = new ArrayList<>();
+		for (int i = 0; i <= PenaEspecial.values().length; i++) {
+			final Item item = item(i);
+			final int quantos = jogador.getInventory().countItem(item);
+			if (quantos == 0)
+				continue;
+			final String porque = prever(jogador, dele, especial(i), luta).porque();
+			l.add(new Opcao(i, item, quantos, porque == null, porque == null ? "" : porque));
+		}
+		return l;
+	}
+
+	private static Item item(int indice) {
+		return indice == 0 ? ModItens.PENA_CAPTURA : especial(indice).item();
+	}
+
+	/** O nome da pena deste índice na língua da Rinha ("Pena do Sereno"). */
+	public static String nome(Textos.Lingua lingua, int indice) {
+		return lingua.textos().getOrDefault(item(indice).getDescriptionId(), "");
+	}
+
+	/** A pena especial deste índice, ou null se ele é o da Pena de Captura. */
+	private static @Nullable PenaEspecial especial(int indice) {
+		return indice == 0 ? null : PenaEspecial.values()[indice - 1];
+	}
+
+	/**
+	 * O que deu uma tentativa no meio da Rinha.
+	 *
+	 * @param indice o da pena usada
+	 * @param gasta  pegou, e a pena especial sai do inventário
+	 * @param cismou escapou da Pena de Primeira: não há mais tentativas nesta Rinha
+	 */
+	public record Lance(int indice, boolean pegou, boolean gasta, boolean cismou) {}
+
+	/** Por que a pena deste índice não pode ser usada agora na Rinha (chave do texto), ou null se pode. */
+	public static @Nullable String naoPodeNaRinha(ServerPlayer jogador, GaloEntity dele, Luta luta, int indice) {
+		if (indice < 0 || indice > PenaEspecial.values().length || jogador.getInventory().countItem(item(indice)) == 0)
+			return indice == 0 ? "rinha.captura.sem_pena" : "rinha.captura.sem_essa";
+		return prever(jogador, dele, especial(indice), luta).porque();
+	}
+
+	/**
+	 * Uma tentativa no lugar da vez, já conferida por {@link #naoPodeNaRinha}. Quem mostra o suspense e tira o galeto do mundo é a
+	 * Rinha; se pegou, ela chama {@link #guardarDaRinha} na hora em que ele some.
+	 */
+	public static Lance tentarNaRinha(ServerPlayer jogador, GaloEntity dele, Luta luta, int indice) {
+		final PenaEspecial pena = especial(indice);
+		final Previsao p = prever(jogador, dele, pena, luta);
+		if (pegou(jogador, p.chance()))
+			return new Lance(indice, true, p.gasta(), false);
+		final boolean cismou = pena == PenaEspecial.PRIMEIRA;
+		Cisma.escapar(dele, jogador, cismou ? ContaDaPena.TENTATIVAS : 0);
+		return new Lance(indice, false, false, cismou);
+	}
+
+	/** Capturado no meio da Rinha: a pena especial se gasta, se fez diferença, e ele entra no Bando. */
+	public static EquipeTreinador.Guardado guardarDaRinha(ServerPlayer jogador, GaloEntity dele, Lance lance) {
+		final PenaEspecial pena = especial(lance.indice());
+		if (lance.gasta())
+			gastar(jogador, pena, ItemStack.EMPTY);
+		return guardar(jogador, dele.dadosEspecie(), dele.individuo(), pena, true);
+	}
+
+	// ------------------------------------------------------------------ guardar
+
+	/** Tira uma pena especial do jogador: a da mão que a usou, se ainda está lá. Devolve false se ele não tem mais nenhuma. */
+	static boolean gastar(ServerPlayer jogador, PenaEspecial pena, ItemStack daMao) {
+		if (jogador.hasInfiniteMaterials())
+			return true;
+		if (PenaEspecial.de(daMao) == pena && !daMao.isEmpty()) {
+			daMao.shrink(1);
+			return true;
+		}
+		return jogador.getInventory().clearOrCountMatchingItems(p -> PenaEspecial.de(p) == pena, 1, jogador.inventoryMenu.getCraftSlots()) > 0;
+	}
+
+	/** Como a Pena de Captura, sem nada de especial. */
+	public static EquipeTreinador.Guardado guardar(ServerPlayer jogador, Especie esp, Individuo ind, boolean naRinha) {
+		return guardar(jogador, esp, ind, null, naRinha);
 	}
 
 	/**
 	 * Põe na equipe um galeto que a Pena acabou de pegar (no mundo ou no meio de uma Rinha): anota lugar e dia, revela a
-	 * espécie no Galetário, dá XP à Pena, deixa o rival com o apelido que ele já tinha e avisa o resto do jogo
-	 * ({@link EventosRinha#CAPTUROU}). Devolve como ficou.
+	 * espécie no Galetário (é o que faz a Pena subir de nível), deixa o rival com o apelido que ele já tinha e avisa o resto do
+	 * jogo ({@link EventosRinha#CAPTUROU}). Devolve como ficou.
 	 */
-	public static EquipeTreinador.Guardado guardar(ServerPlayer jogador, Especie esp, Individuo ind, boolean naRinha) {
+	static EquipeTreinador.Guardado guardar(ServerPlayer jogador, Especie esp, Individuo ind, @Nullable PenaEspecial pena, boolean naRinha) {
 		final boolean especieNova = Descobertas.de(jogador).conhecimento(esp.id()) != Descobertas.Conhecimento.CAPTURADA;
+		if (pena == PenaEspecial.CAFUNE)
+			ind.ganharTempera(esp.maiorAtributo(), ContaDaPena.CAFUNE);
 		final String apelido = Rivais.levarApelido(jogador, ind, naRinha);
 		final Memoria memoria = Memoria.deHoje(jogador);
 		final EquipeTreinador.Guardado novo = new EquipeTreinador.Guardado(UUID.randomUUID(), esp.id(), ind,
 				apelido.isEmpty() ? memoria : memoria.comApelido(apelido));
 		EquipeTreinador.gravar(jogador, EquipeTreinador.de(jogador).comCapturado(novo));
 		Descobertas.capturar(jogador, esp, ind);
-		ganharXpPena(jogador, esp, ind.nivel());
 		EventosRinha.CAPTUROU.invoker().capturou(jogador, novo, especieNova, naRinha);
 		return novo;
-	}
-
-	private static void ganharXpPena(ServerPlayer jogador, Especie esp, int nivelAlvo) {
-		final int antes = PenaDoJogador.nivel(jogador);
-		if (antes >= 5)
-			return; // sem nova XP depois do nível 5
-		PenaDoJogador.ganhar(jogador, Regras.xpCaptura(DadosGaletocraft.get(), esp.raridade(), nivelAlvo));
-		final int depois = PenaDoJogador.nivel(jogador);
-		if (depois > antes) {
-			jogador.level().playSound(null, jogador.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.8f, 1.2f);
-			jogador.displayClientMessage(Textos.t("captura.pena_subiu", depois).withStyle(ChatFormatting.LIGHT_PURPLE), false);
-		}
-	}
-
-	/** Feixe do Rubi simplificado: uma linha breve de pó vermelho até o galeto e um brilho no lugar dele. */
-	public static void feixeDoRubi(ServerLevel mundo, Player jogador, Entity alvo) {
-		final Vec3 inicio = jogador.getEyePosition().add(jogador.getViewVector(1f).scale(0.6)).subtract(0, 0.35, 0);
-		final Vec3 fim = alvo.getBoundingBox().getCenter();
-		final int passos = Math.max(6, (int) (inicio.distanceTo(fim) * 4));
-		final DustParticleOptions rubi = new DustParticleOptions(COR_RUBI, 1.2f);
-		for (int i = 0; i <= passos; i++) {
-			final Vec3 p = inicio.lerp(fim, i / (double) passos);
-			mundo.sendParticles(rubi, p.x, p.y, p.z, 1, 0, 0, 0, 0);
-		}
-		mundo.sendParticles(ParticleTypes.END_ROD, fim.x, fim.y, fim.z, 12, alvo.getBbWidth() / 3, alvo.getBbHeight() / 3,
-				alvo.getBbWidth() / 3, 0.02);
-		mundo.playSound(null, alvo.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.0f, 1.4f);
-	}
-
-	private static void aviso(ServerPlayer jogador, String chave, ChatFormatting cor) {
-		jogador.displayClientMessage(Textos.t(chave).withStyle(cor), true);
 	}
 }

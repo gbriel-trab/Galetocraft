@@ -20,11 +20,14 @@ abstract class TelaDoLivro extends TelaBase {
 	}
 
 	@Override
-	public void render(GuiGraphics g, int mx, int my, float tick) {
+	public void render(GuiGraphics g, int mouseX, int mouseY, float tick) {
+		toque.comecar();
+		final int mx = toque.ponteiroX(mouseX), my = toque.ponteiroY(mouseY);
 		final LivroAntigo.Paginas lv = LivroAntigo.desenhar(g, font, width, height, Textos.s("especie.livro"));
 		paginas(g, lv, mx, my, tick);
 		marcadores.desenhar(g, font, lv, this, -1, orelha, TelaGaletario::abrirNaAba, mx, my);
-		super.render(g, mx, my, tick); // botões e caixas de texto, por cima do papel
+		super.render(g, mouseX, mouseY, tick); // botões e caixas de texto, por cima do papel
+		toque.contorno(g);
 	}
 
 	/** O que vai nas duas páginas: a da esquerda vai de {@code lv.pe()} a {@code lv.meio()}; a da direita, daí a {@code lv.pd()}. */

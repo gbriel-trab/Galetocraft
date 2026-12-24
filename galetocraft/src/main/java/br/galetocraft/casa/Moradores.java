@@ -8,6 +8,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.UUID;
 import java.util.function.BiPredicate;
+import java.util.function.Consumer;
 import java.util.stream.Stream;
 
 import com.mojang.serialization.Codec;
@@ -19,6 +20,8 @@ import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.entidade.Papel;
 import br.galetocraft.galo.Individuo;
+import br.galetocraft.mapa.Lugares;
+import br.galetocraft.mapa.Lugares.Lugar;
 import br.galetocraft.mestre.Plumas;
 import br.galetocraft.meta.Caderneta;
 import br.galetocraft.rinha.GerenciadorRinhas;
@@ -68,6 +71,9 @@ public final class Moradores {
 
 	/** Os poleiros carregados agora. */
 	private static final Set<PoleiroMemoria> POLEIROS = new LinkedHashSet<>();
+	/** Os poleiros de cada jogador, com ou sem moradores, para o mapa mostrar os que estão longe. */
+	private static final AttachmentType<List<GlobalPos>> NO_MAPA = AttachmentRegistry.create(GaletocraftMod.id("poleiros_no_mapa"),
+			b -> b.persistent(GlobalPos.CODEC.listOf()).copyOnDeath());
 
 	private Moradores() {}
 
@@ -126,6 +132,7 @@ public final class Moradores {
 				POLEIROS.add(p);
 		});
 		ServerTickEvents.END_SERVER_TICK.register(Moradores::tick);
+		Lugares.fonte(Moradores::noMapa);
 		ServerLifecycleEvents.SERVER_STOPPED.register(s -> POLEIROS.clear());
 		UseEntityCallback.EVENT.register((quem, mundo, mao, alvo, onde) -> alvo instanceof GaloEntity g && g.papel() == Papel.MORADOR && !quem.isSpectator()
 				? clicar(quem, g, mao) : InteractionResult.PASS);
@@ -181,11 +188,7 @@ public final class Moradores {
 	static Map<UUID, GlobalPos> conferir(ServerPlayer jogador) {
 		final Map<UUID, GlobalPos> antes = de(jogador);
 		final EquipeTreinador equipe = EquipeTreinador.de(jogador);
-		return manter(jogador, (id, casa) -> {
-			final ServerLevel mundo = jogador.level().getServer().getLevel(casa.dimension());
-			return equipe.achar(id) != null && mundo != null
-					&& (!mundo.hasChunkAt(casa.pos()) || mundo.getBlockEntity(casa.pos()) instanceof PoleiroMemoria p && p.ehDe(jogador));
-		}, antes);
+		return manter(jogador, (id, casa) -> equipe.achar(id) != null && existe(jogador, casa), antes);
 	}
 
 	/** O poleiro deste lugar acabou: quem morava nele deixa a vaga. */
@@ -201,10 +204,32 @@ public final class Moradores {
 		return depois;
 	}
 
+	/** Os poleiros deste jogador: anota os que vê carregados e esquece os que não existem mais. */
+	private static void noMapa(ServerPlayer jogador, Consumer<Lugar> saida) {
+		final List<GlobalPos> antes = jogador.getAttachedOrElse(NO_MAPA, List.of()), agora = new ArrayList<>(antes);
+		for (PoleiroMemoria p : POLEIROS)
+			if (!p.isRemoved() && p.ehDe(jogador) && !agora.contains(p.lugar()))
+				agora.add(p.lugar());
+		agora.removeIf(onde -> !existe(jogador, onde));
+		if (!agora.equals(antes))
+			jogador.setAttached(NO_MAPA, List.copyOf(agora));
+		agora.forEach(onde -> saida.accept(new Lugar("poleiro", onde.dimension(), onde.pos(), Textos.t("mapa.lugar.poleiro"))));
+	}
+
+	/** Ali ainda há um poleiro dele, ou o lugar está longe demais para saber. */
+	private static boolean existe(ServerPlayer jogador, GlobalPos onde) {
+		final ServerLevel mundo = jogador.level().getServer().getLevel(onde.dimension());
+		return mundo != null && (!mundo.hasChunkAt(onde.pos()) || mundo.getBlockEntity(onde.pos()) instanceof PoleiroMemoria p && p.ehDe(jogador));
+	}
+
 	// ---------------------------------------------------------------- cliques
 
 	/** Clicou no poleiro. O que ninguém tomou (posto por comando ou de mundo antigo) fica com o primeiro que mexe. */
 	static void abrir(ServerPlayer jogador, PoleiroMemoria poleiro) {
+		if (poleiro.daVila()) {
+			jogador.displayClientMessage(Textos.t("vila.poleiro"), true);
+			return;
+		}
 		if (poleiro.dono() == null)
 			poleiro.tomarPosse(jogador);
 		final boolean meu = poleiro.ehDe(jogador);
@@ -224,7 +249,9 @@ public final class Moradores {
 				if (g == null)
 					continue;
 				galeto.getLookControl().setLookAt(jogador, 30, 30);
-				if (p.ehDe(jogador) && EquipeTreinador.de(jogador).achar(g.id()) != null)
+				if (p.daVila())
+					jogador.displayClientMessage(Textos.t("vila.galeto", Apelidos.nome(g)), true);
+				else if (p.ehDe(jogador) && EquipeTreinador.de(jogador).achar(g.id()) != null)
 					ServerPlayNetworking.send(jogador, new Ficha(g.id()));
 				else
 					jogador.displayClientMessage(Textos.t("poleiro.de_quem", Apelidos.nome(g), p.nomeDoDono()), true);

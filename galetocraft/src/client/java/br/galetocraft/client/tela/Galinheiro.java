@@ -59,9 +59,11 @@ final class Galinheiro {
 		return frase(font, 0xFFC23D, Textos.t("pena_dourada.dica", PenaDourada.N.umEm()));
 	}
 
-	/** {@link #dica} e, para quem tem a pena dourada, o que ela quer dizer. */
+	/** {@link #dica}, a marmita ou o adereço que ele leva e, para quem tem a pena dourada, o que ela quer dizer. */
 	static List<FormattedCharSequence> dicaComPena(Font font, EquipeTreinador.Guardado g) {
 		final List<FormattedCharSequence> l = dica(font, g);
+		if (g.leva() != null)
+			l.addAll(frase(font, 0xFFC23D, Textos.t("agrado.leva", g.leva().nome(Textos.Lingua.daTela()))));
 		if (g.individuo().penaDourada())
 			l.addAll(dicaDaPena(font));
 		return l;

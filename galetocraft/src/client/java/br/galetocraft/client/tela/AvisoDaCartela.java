@@ -3,7 +3,9 @@ package br.galetocraft.client.tela;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Stream;
 
+import br.galetocraft.meta.Cartela;
 import br.galetocraft.meta.Cartelas;
 import br.galetocraft.meta.MetaDaCartela;
 import br.galetocraft.texto.Textos;
@@ -15,6 +17,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.toasts.Toast;
 import net.minecraft.client.gui.components.toasts.ToastManager;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 
 /**
@@ -29,13 +32,16 @@ public final class AvisoDaCartela implements Toast {
 
 	private final List<MetaDaCartela> metas;
 	private final List<FormattedCharSequence> linhas;
+	/** No primeiro carimbo da vida dele, onde fica a cartela; depois, nada. */
+	private final List<FormattedCharSequence> onde;
 	private final int largura;
 	private Visibility visivel = Visibility.SHOW;
 
-	private AvisoDaCartela(Font font, List<MetaDaCartela> metas) {
+	private AvisoDaCartela(Font font, List<MetaDaCartela> metas, boolean primeiro) {
 		this.metas = metas;
 		this.linhas = metas.size() == 1 ? font.split(metas.getFirst().frase(), TEXTO) : List.of();
-		final int texto = Math.max(font.width(titulo()), linhas.stream().mapToInt(font::width).max().orElse(0));
+		this.onde = primeiro ? font.split(Textos.t("cartela.onde", Component.keybind("key.galetocraft.galetario")), TEXTO) : List.of();
+		final int texto = Math.max(font.width(titulo()), Stream.concat(linhas.stream(), onde.stream()).mapToInt(font::width).max().orElse(0));
 		this.largura = metas.size() == 1 ? MARGEM * 3 + DESENHO + texto : MARGEM * 2 + Math.max(texto, metas.size() * (DESENHO + 3) - 3);
 	}
 
@@ -49,11 +55,12 @@ public final class AvisoDaCartela implements Toast {
 	private static void mostrar(Minecraft mc) {
 		if (CHEGARAM.isEmpty() || mc.player == null || mc.screen instanceof TelaRinha)
 			return;
-		mc.getToastManager().addToast(new AvisoDaCartela(mc.font, List.copyOf(CHEGARAM)));
+		final Cartela dele = Cartela.de(mc.player);
+		mc.getToastManager().addToast(new AvisoDaCartela(mc.font, List.copyOf(CHEGARAM), dele.fechadas() == 0 && Integer.bitCount(dele.feitas()) <= CHEGARAM.size()));
 		CHEGARAM.clear();
 	}
 
-	private net.minecraft.network.chat.Component titulo() {
+	private Component titulo() {
 		return metas.size() == 1 ? Textos.t("cartela.carimbou") : Textos.t("cartela.carimbou.n", metas.size());
 	}
 
@@ -74,23 +81,32 @@ public final class AvisoDaCartela implements Toast {
 
 	@Override
 	public int height() {
-		return metas.size() == 1 ? Math.max(38, 9 * linhas.size() + 20) : 50;
+		return (metas.size() == 1 ? Math.max(38, 9 * linhas.size() + 20) : 50) + 9 * onde.size();
 	}
 
 	@Override
 	public void render(GuiGraphics g, Font font, long tempo) {
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, TelaCartela.sprite("papel"), 0, 0, width(), height());
 		if (metas.size() == 1) {
-			TelaCartela.desenho(g, metas.getFirst(), false, MARGEM, (height() - DESENHO) / 2, DESENHO);
+			TelaCartela.desenho(g, metas.getFirst(), null, MARGEM, (height() - DESENHO) / 2, DESENHO);
 			final int x = MARGEM * 2 + DESENHO;
-			int y = linhas.size() > 1 ? 6 : 10;
+			int y = linhas.size() + onde.size() > 1 ? 6 : 10;
 			g.drawString(font, titulo(), x, y, LivroAntigo.TINTA_VERMELHA, false);
 			for (FormattedCharSequence l : linhas)
 				g.drawString(font, l, x, y += 9, LivroAntigo.TINTA, false);
+			onde(g, font, x, y + 10);
 			return;
 		}
 		g.drawString(font, titulo(), MARGEM, 6, LivroAntigo.TINTA_VERMELHA, false);
 		for (int i = 0; i < metas.size(); i++)
-			TelaCartela.desenho(g, metas.get(i), false, MARGEM + i * (DESENHO + 3), 18, DESENHO);
+			TelaCartela.desenho(g, metas.get(i), null, MARGEM + i * (DESENHO + 3), 18, DESENHO);
+		onde(g, font, MARGEM, 45);
+	}
+
+	private void onde(GuiGraphics g, Font font, int x, int y) {
+		for (FormattedCharSequence l : onde) {
+			g.drawString(font, l, x, y, LivroAntigo.TINTA_SUAVE, false);
+			y += 9;
+		}
 	}
 }

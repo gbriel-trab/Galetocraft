@@ -274,6 +274,8 @@ class Item:
             for lugar, conteudo in ((f"models/item/{self.nome}.json", {"parent": f"minecraft:item/{mao}", "textures": {"layer0": f"galetocraft:{pasta}/{self.nome}"}}),
                                     (f"items/{self.nome}.json", {"model": {"type": "minecraft:model", "model": f"galetocraft:item/{self.nome}"}})):
                 a = RAIZ / lugar
+                if lugar.startswith("items/") and a.exists():
+                    continue  # pode ter mudado à mão, como a do Apito, que vai à boca
                 a.parent.mkdir(parents=True, exist_ok=True)
                 a.write_text(json.dumps(conteudo, indent=2) + "\n", encoding="utf-8")
         return self

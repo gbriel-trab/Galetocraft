@@ -11,6 +11,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import br.galetocraft.GaletocraftMod;
+import br.galetocraft.jogador.Recados;
 import br.galetocraft.mundo.Dia;
 import br.galetocraft.registro.ModSons;
 import br.galetocraft.rinha.EventosRinha;
@@ -126,6 +127,7 @@ public final class NoiteDosSete {
 
 	public static void registrar() {
 		NoiteRoda.registrar();
+		Presentes.registrar();
 		PayloadTypeRegistry.playC2S().register(Chamar.TIPO, Chamar.CODEC);
 		PayloadTypeRegistry.playC2S().register(Lutar.TIPO, Lutar.CODEC);
 		PayloadTypeRegistry.playS2C().register(Escolher.TIPO, Escolher.CODEC);
@@ -182,7 +184,7 @@ public final class NoiteDosSete {
 		}
 		final long hora = p.level().getDayTime();
 		p.setAttached(TIPO, new Convite(convite(p).ultima(), NoiteRegras.get().noite(hora), Optional.of(GlobalPos.of(p.level().dimension(), p.blockPosition()))));
-		p.displayClientMessage(Textos.t(NoiteRegras.get().escuro(hora) ? "noite.ja_vem" : "noite.combinado").withStyle(ChatFormatting.GOLD), false);
+		Recados.avisar(p, Recados.Assunto.NOITE, Textos.t(NoiteRegras.get().escuro(hora) ? "noite.ja_vem" : "noite.combinado"), ChatFormatting.GOLD, false, p.blockPosition());
 		p.level().playSound(null, p.getX(), p.getEyeY(), p.getZ(), ModSons.BERRANTE, SoundSource.NEUTRAL, 1.2f, 1.0f);
 		return true;
 	}
@@ -224,7 +226,7 @@ public final class NoiteDosSete {
 			// a noite passou (ele dormiu, estava longe): o combinado acabou
 			p.setAttached(TIPO, new Convite(c.ultima(), -1, Optional.empty()));
 			if (noite > c.marcada())
-				p.displayClientMessage(Textos.t("noite.desencontro").withStyle(ChatFormatting.GRAY), false);
+				Recados.avisar(p, Recados.Assunto.NOITE, Textos.t("noite.desencontro"), ChatFormatting.GRAY, false, null);
 			return;
 		}
 		if (!r.escuro(hora) || p.level() != mundo || !p.isAlive() || p.isSpectator() || p.isSleeping() || GerenciadorRinhas.emRinha(p) || GerenciadorRinhas.emCena(p)
@@ -270,6 +272,26 @@ public final class NoiteDosSete {
 		final NoiteEmCurso n = emCurso(p);
 		if (n != null)
 			n.lutar(p, time);
+	}
+
+	/** Só para o teste automático: as três lutas vencidas, direto para a festa. */
+	public static void testeVencerAsTres(ServerPlayer p) {
+		emCurso(p).testeVencerAsTres();
+	}
+
+	/** Só para o teste automático: quem trouxe cada presente, pelo nome do item. */
+	public static Map<String, UUID> testePresentes(ServerPlayer p) {
+		return emCurso(p).testePresentes();
+	}
+
+	/** Só para o teste automático: quantas Noites ele já venceu e os bonecos que levou. */
+	public static void testeLevados(ServerPlayer p, int noites, List<String> bonecos) {
+		Presentes.testePor(p, new Presentes.Levados(noites, bonecos));
+	}
+
+	/** Só para o teste automático: quantas Noites ele já venceu. */
+	public static int testeNoites(ServerPlayer p) {
+		return Presentes.de(p).noites();
 	}
 
 	/** Só para o teste automático: a noite deste jogador acaba agora. */

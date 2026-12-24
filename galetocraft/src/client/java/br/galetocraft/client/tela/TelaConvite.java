@@ -12,7 +12,6 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.util.FormattedCharSequence;
 
 /**
@@ -22,7 +21,7 @@ import net.minecraft.util.FormattedCharSequence;
 public class TelaConvite extends TelaBase {
 	private static final int LARGURA = 228, ALTURA = 66, BOTAO_A = 18;
 
-	/** Convite que chegou com outra tela aberta: espera ela fechar. */
+	/** Convite que espera a hora de abrir ({@link Sossego}). */
 	private static String esperando;
 
 	private final Especie especie;
@@ -42,7 +41,7 @@ public class TelaConvite extends TelaBase {
 			}
 		});
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
-			if (esperando == null || mc.screen != null || mc.player == null || !mc.player.isAlive())
+			if (esperando == null || !Sossego.agora())
 				return;
 			final String quem = esperando;
 			esperando = null;
@@ -73,20 +72,15 @@ public class TelaConvite extends TelaBase {
 		return new double[] { botaoX(i) + larguraBotao() / 2.0, y0() + ALTURA - 8 - BOTAO_A / 2.0 };
 	}
 
-	private int botao(double mx, double my) {
-		for (int i = 0; i < 2; i++)
-			if (mx >= botaoX(i) && mx < botaoX(i) + larguraBotao() && my >= y0() + ALTURA - 8 - BOTAO_A && my < y0() + ALTURA - 8)
-				return i;
-		return -1;
-	}
-
 	/** O mundo continua à vista: é lá que está quem desafia. */
 	@Override
 	public void renderBackground(GuiGraphics g, int mx, int my, float tick) {}
 
 	@Override
-	public void render(GuiGraphics g, int mx, int my, float tick) {
-		super.render(g, mx, my, tick);
+	public void render(GuiGraphics g, int mouseX, int mouseY, float tick) {
+		super.render(g, mouseX, mouseY, tick);
+		toque.comecar();
+		final int mx = toque.ponteiroX(mouseX), my = toque.ponteiroY(mouseY);
 		final int x = x0(), y = y0();
 		Terreiro.tabua(g, x, y, LARGURA, ALTURA, false);
 		Terreiro.faixaTitulo(g, font, x + LARGURA / 2, y - 7, title.getString(), Terreiro.PANO_VERMELHO);
@@ -97,28 +91,20 @@ public class TelaConvite extends TelaBase {
 			g.drawString(font, l, x + 40, yl, Terreiro.TEXTO, true);
 			yl += 10;
 		}
-		final int sobre = botao(mx, my);
-		Terreiro.botao(g, font, botaoX(0), y + ALTURA - 8 - BOTAO_A, larguraBotao(), BOTAO_A, Textos.s("estreia.aceitar"), sobre == 0, true);
-		Terreiro.botao(g, font, botaoX(1), y + ALTURA - 8 - BOTAO_A, larguraBotao(), BOTAO_A, Textos.s("estreia.ja_sei"), sobre == 1, true);
+		botao(g, "aceitar", botaoX(0), y + ALTURA - 8 - BOTAO_A, larguraBotao(), BOTAO_A, Textos.s("estreia.aceitar"), true, mx, my, () -> responder(true));
+		botao(g, "ja_sei", botaoX(1), y + ALTURA - 8 - BOTAO_A, larguraBotao(), BOTAO_A, Textos.s("estreia.ja_sei"), true, mx, my, () -> responder(false));
 		g.fill(botaoX(0) + 2, y + ALTURA - 10, botaoX(0) + larguraBotao() - 2, y + ALTURA - 8, Terreiro.DOURADO);
+		toque.contorno(g);
 	}
 
-	@Override
-	public boolean mouseClicked(MouseButtonEvent evento, boolean duplo) {
-		final int b = botao(evento.x(), evento.y());
-		if (b < 0)
-			return super.mouseClicked(evento, duplo);
-		responder(b == 0);
-		return true;
-	}
-
+	/** Sem ninguém escolhido pelo teclado, o Enter aceita. */
 	@Override
 	public boolean keyPressed(KeyEvent evento) {
-		if (evento.key() == 257 || evento.key() == 335) { // Enter
-			responder(true);
+		if (super.keyPressed(evento))
 			return true;
-		}
-		return super.keyPressed(evento);
+		if (evento.isConfirmation())
+			responder(true);
+		return evento.isConfirmation();
 	}
 
 	private void responder(boolean aceita) {

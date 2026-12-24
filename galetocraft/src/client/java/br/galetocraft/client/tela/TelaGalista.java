@@ -10,7 +10,6 @@ import br.galetocraft.texto.Textos;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import org.joml.Quaternionf;
@@ -61,13 +60,6 @@ public class TelaGalista extends TelaBase {
 		return y0() + 16 + 2 * (FICHA_A + 3) + i * (BOTAO_A + 2);
 	}
 
-	private int botao(double mx, double my) {
-		for (int i = 0; i < 2; i++)
-			if (mx >= fichaX() && mx < fichaX() + FICHA_L && my >= botaoY(i) && my < botaoY(i) + BOTAO_A)
-				return i;
-		return -1;
-	}
-
 	/** O meio do botão i, para o teste automático clicar nele. */
 	public double[] testeBotao(int i) {
 		return new double[] { fichaX() + FICHA_L / 2.0, botaoY(i) + BOTAO_A / 2.0 };
@@ -86,8 +78,10 @@ public class TelaGalista extends TelaBase {
 	}
 
 	@Override
-	public void render(GuiGraphics g, int mx, int my, float tick) {
-		super.render(g, mx, my, tick);
+	public void render(GuiGraphics g, int mouseX, int mouseY, float tick) {
+		super.render(g, mouseX, mouseY, tick);
+		toque.comecar();
+		final int mx = toque.ponteiroX(mouseX), my = toque.ponteiroY(mouseY);
 		final int x = x0(), y = y0(), rx = x + 12, ry = y + 16;
 		Terreiro.tabua(g, x, y, LARGURA, ALTURA, false);
 		Terreiro.plumagem(g, rx, ry, RETRATO_L, RETRATO_A, 0xFF2B5633);
@@ -100,15 +94,14 @@ public class TelaGalista extends TelaBase {
 			final int fx = fichaX(), fy = y + 16 + i * (FICHA_A + 3);
 			g.fill(fx, fy, fx + FICHA_L, fy + FICHA_A, 0x66140A04);
 			g.renderOutline(fx, fy, FICHA_L, FICHA_A, COR_BORDA_FRACA);
-			if (!icone(g, gd.especie(), fx + 2, fy + 2, FICHA_A - 4))
-				modelo(g, gd.especie(), fx + 2, fy + 2, fx + FICHA_A - 2, fy + FICHA_A - 2, mx, my);
+			figura(g, gd.especie(), fx + 2, fy + 2, FICHA_A - 4, 0xFFFFFFFF);
 			final var especie = DadosGaletocraft.get().especie(gd.especie());
 			g.drawString(font, especie == null ? gd.especie() : especie.nome(), fx + FICHA_A + 4, fy + 8, Terreiro.TEXTO, true);
 			g.drawString(font, Textos.t("galista.tela.nivel", gd.nivel()), fx + FICHA_A + 4, fy + 19, Terreiro.SUAVE, true);
 		}
-		final int sobre = botao(mx, my);
-		Terreiro.botao(g, font, fichaX(), botaoY(0), FICHA_L, BOTAO_A, Textos.s("galista.tela.aceitar"), sobre == 0, true);
-		Terreiro.botao(g, font, fichaX(), botaoY(1), FICHA_L, BOTAO_A, Textos.s("galista.tela.agora_nao"), sobre == 1, true);
+		botao(g, "aceitar", fichaX(), botaoY(0), FICHA_L, BOTAO_A, Textos.s("galista.tela.aceitar"), true, mx, my, () -> responder(true));
+		botao(g, "agora_nao", fichaX(), botaoY(1), FICHA_L, BOTAO_A, Textos.s("galista.tela.agora_nao"), true, mx, my, () -> responder(false));
+		toque.contorno(g);
 	}
 
 	/** Ele, do chapéu à cintura, olhando para o mouse. */
@@ -130,14 +123,5 @@ public class TelaGalista extends TelaBase {
 		// o topo do chapéu fica a uns pixels da moldura, para qualquer altura de pessoa
 		final float meio = GalistaRenderer.altura(e.aparencia) * 2.226f - (RETRATO_A / 2f - 6) / ESCALA;
 		g.submitEntityRenderState(e, ESCALA, new Vector3f(0, meio, 0), pose, camera, x, y, x + RETRATO_L, y + RETRATO_A);
-	}
-
-	@Override
-	public boolean mouseClicked(MouseButtonEvent evento, boolean duplo) {
-		final int b = botao(evento.x(), evento.y());
-		if (b < 0)
-			return super.mouseClicked(evento, duplo);
-		responder(b == 0);
-		return true;
 	}
 }

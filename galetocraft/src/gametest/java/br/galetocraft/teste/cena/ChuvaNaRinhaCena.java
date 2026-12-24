@@ -49,7 +49,7 @@ public final class ChuvaNaRinhaCena implements CenaNoJogo {
 
 		preparar(true, "rain");
 		// a luz do céu demora um pouco a voltar para onde o telhado estava
-		palco.conferir(palco.esperarAte(200, () -> palco.noServidor(p -> List.of(-3, -1, 0).stream().allMatch(x -> p.level().isRainingAt(new net.minecraft.core.BlockPos(x, -60, 3))))), "sem telhado, chove de novo ali");
+		palco.conferir(palco.esperarAte(200, () -> palco.noServidor(p -> List.of(3, 1, 0).stream().allMatch(x -> p.level().isRainingAt(new net.minecraft.core.BlockPos(x, -60, 3))))), "sem telhado, chove de novo ali");
 		palco.comando("setblock 0 -54 4 minecraft:oak_leaves[persistent=true]");
 		palco.esperar(5);
 		conferir("com uma folha em cima de um só dos galetos", true, null);

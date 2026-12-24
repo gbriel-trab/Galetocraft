@@ -14,6 +14,7 @@ import br.galetocraft.dados.Especie;
 import br.galetocraft.dados.Golpe;
 import br.galetocraft.dados.Regras;
 import br.galetocraft.galo.Individuo;
+import br.galetocraft.itens.ItemDeRinha;
 
 import net.minecraft.util.RandomSource;
 
@@ -29,7 +30,8 @@ import net.minecraft.util.RandomSource;
  * <li>{@code compadres [n]}: quanto o golpe que um compadre ensina muda a chance de vitória de cada espécie, ao lado do que
  *     ela já consegue sozinha com um Mestre;</li>
  * <li>{@code escada [n]}: a chance de um time razoável vencer o trio de cada degrau da escada do galinheiro;</li>
- * <li>{@code facanhas [n]}: de quantas em quantas vitórias sai cada façanha que vale nome de guerra.</li>
+ * <li>{@code facanhas [n]}: de quantas em quantas vitórias sai cada façanha que vale nome de guerra;</li>
+ * <li>{@code itens [n]}: quantos pontos de vitória cada comida, marmita e adereço dá contra adversário do mesmo nível.</li>
  * </ul>
  */
 final class SimuladorRinha {
@@ -76,6 +78,11 @@ final class SimuladorRinha {
 				r.acao(new RedeRinha.Acao("troca", reserva(r), 0, 0, 0));
 				continue;
 			}
+			final ItemDeRinha come = r.despensa.isEmpty() ? null : comeAgora(r);
+			if (come != null) {
+				r.acao(new RedeRinha.Acao("item", come.ordinal(), 0, 0, -1));
+				continue;
+			}
 			final Combatente m = r.meu();
 			Golpe g = melhor(r, m, r.adv);
 			if (comCura && m.hp <= m.hpMax * 0.35)
@@ -98,6 +105,31 @@ final class SimuladorRinha {
 		}
 		medida[0] += r.turno();
 		return Boolean.TRUE.equals(r.venceu);
+	}
+
+	/**
+	 * A comida que um bom jogador daria agora, ou null: Broa com o Vigor na metade, Caldo se com o Fôlego cheio ele bateria mais
+	 * forte, Chá contra o estado ruim. Nunca na hora em que um golpe já derruba.
+	 */
+	private static ItemDeRinha comeAgora(Rinha r) {
+		final Combatente m = r.meu();
+		final double agora = Comandante.dano(r, m, r.adv, melhor(r, m, r.adv));
+		if (agora >= r.adv.hp)
+			return null;
+		for (ItemDeRinha c : r.despensa.keySet())
+			if (r.comidaBloqueada(c) == null && switch (c) {
+				case BROA_DE_FUBA -> m.hp * 2 <= m.hpMax;
+				case CALDO_DE_CANA -> {
+					final int antes = m.energia;
+					m.energia = Regras.ENERGIA_MAX;
+					final double cheio = Comandante.dano(r, m, r.adv, melhor(r, m, r.adv));
+					m.energia = antes;
+					yield cheio >= agora * 1.1;
+				}
+				default -> m.estado != null;
+			})
+				return c;
+		return null;
 	}
 
 	private static int reserva(Rinha r) {
@@ -357,6 +389,70 @@ final class SimuladorRinha {
 		}
 	}
 
+	/** O que o jogador leva nesta medida: o agrado de cada galeto e a comida da mochila (uma de cada). */
+	private record Cesta(String nome, ItemDeRinha agrado, List<ItemDeRinha> comidas) {
+		Cesta(ItemDeRinha i) {
+			this(i.id, i.agrado() ? i : null, i.agrado() ? List.of() : List.of(i));
+		}
+	}
+
+	/**
+	 * Quanto cada item muda a vitória, um contra um no mato e três contra três com um Mestre, sempre no mesmo nível. A Torcida
+	 * passa de uma Rinha para a outra, como no jogo, e o Embalo sai assim que ela enche. Com {@code so}, só estes itens.
+	 */
+	static void medirItens(int n, List<String> so) {
+		final List<Cesta> cestas = new ArrayList<>(List.of(new Cesta("nada", null, List.of())));
+		for (ItemDeRinha i : ItemDeRinha.values())
+			if (so.isEmpty() || so.contains(i.id))
+				cestas.add(new Cesta(i));
+		if (so.isEmpty())
+			cestas.add(new Cesta("angu, broa e chá", ItemDeRinha.ANGU_REFORCADO, List.of(ItemDeRinha.CHA_DE_BOLDO, ItemDeRinha.BROA_DE_FUBA)));
+		final int[] niveis = Integer.getInteger("nivel") == null ? new int[] { 12, 25, 50 } : new int[] { NIVEL };
+		System.out.println("pontos de vitória a mais   | " + String.join(" | ", IntStream.range(0, niveis.length * 2)
+				.mapToObj(i -> (i < niveis.length ? "mato " : "Mestre ") + niveis[i % niveis.length]).toList()));
+		final double[] base = new double[niveis.length * 2];
+		for (Cesta c : cestas) {
+			final StringBuilder sb = new StringBuilder(String.format(Locale.ROOT, "%-26s", c.nome()));
+			for (int i = 0; i < base.length; i++) {
+				final double v = vitorias(c, i >= niveis.length, niveis[i % niveis.length], n);
+				if (c.nome().equals("nada"))
+					base[i] = v;
+				sb.append(String.format(Locale.ROOT, " | %5.1f (%+5.1f)", v, v - base[i]));
+			}
+			System.out.println(sb);
+		}
+	}
+
+	private static double vitorias(Cesta cesta, boolean mestre, int nivel, int n) {
+		final List<Especie> es = especies();
+		final List<Aprendizado.Mestre> mestres = Aprendizado.get().mestres();
+		final int grupos = mestre ? mestres.size() : es.size(), cada = mestre ? n * es.size() / grupos : n;
+		return 100.0 * IntStream.range(0, grupos).parallel().map(j -> {
+			int venceu = 0, torcida = 0;
+			for (int k = 0; k < cada; k++) {
+				final RandomSource rnd = RandomSource.create(600_011L * j + k);
+				final List<Combatente> meus = new ArrayList<>(), deles = new ArrayList<>();
+				for (int q = 0; q < (mestre ? 3 : 1); q++)
+					meus.add(galeto(es.get(mestre ? rnd.nextInt(es.size()) : k % es.size()), nivel, rnd, null));
+				if (mestre) {
+					final Aprendizado.Mestre m = mestres.get(j);
+					final List<Especie> time = m.parceiros().isEmpty() ? es : m.parceiros().stream().map(DadosGaletocraft.get()::especie).toList();
+					for (Especie e : br.galetocraft.mestre.Mestres.trio(m, time, es, rnd))
+						deles.add(galeto(e, nivel, rnd, null));
+				} else
+					deles.add(galeto(es.get(j), nivel, rnd, null));
+				meus.forEach(c -> c.agrado = cesta.agrado());
+				final Rinha r = new Rinha(meus, deles, rnd, torcida, mestre);
+				cesta.comidas().forEach(c -> r.despensa.put(c, 1));
+				if (mestre)
+					r.comandante = Comandante.MESTRE;
+				venceu += lutar(r, null, new int[1], true) ? 1 : 0;
+				torcida = r.torcida(true).valor();
+			}
+			return venceu;
+		}).sum() / (cada * grupos);
+	}
+
 	static void medirFacanhas(int n) {
 		for (int nivel : new int[] { 12, 25, 50 }) {
 			final Map<Lugar, Facanhas> m = new java.util.EnumMap<>(Lugar.class);
@@ -511,6 +607,7 @@ final class SimuladorRinha {
 			case "escada" -> medirEscada(n);
 			case "facanhas" -> medirFacanhas(n);
 			case "compadres" -> medirCompadres(n);
+			case "itens" -> medirItens(n, List.of(a).subList(Math.min(2, a.length), a.length));
 			default -> throw new IllegalArgumentException(a[0]);
 		}
 	}

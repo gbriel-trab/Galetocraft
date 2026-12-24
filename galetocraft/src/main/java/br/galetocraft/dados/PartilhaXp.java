@@ -31,9 +31,9 @@ public record PartilhaXp(double lutou, double assistiu, double capturaNova, doub
 		return xp <= 0 || fracao <= 0 ? 0 : Math.max(1, (long) Math.floor(xp * fracao + 1e-9));
 	}
 
-	/** O que a captura de um galeto vale, dada a XP de uma vitória contra ele. */
-	public long captura(long vitoria, boolean especieNova) {
-		return parte(vitoria, especieNova ? capturaNova : capturaRepetida);
+	/** O que a captura de um galeto vale, dada a base dela (rinha/XpBando.captura diz qual é). */
+	public long captura(long base, boolean especieNova) {
+		return parte(base, especieNova ? capturaNova : capturaRepetida);
 	}
 
 	private static PartilhaXp ler() {

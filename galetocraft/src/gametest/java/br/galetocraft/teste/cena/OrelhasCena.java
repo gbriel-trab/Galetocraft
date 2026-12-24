@@ -1,9 +1,13 @@
 package br.galetocraft.teste.cena;
 
 import br.galetocraft.client.tela.TelaAlas;
+import br.galetocraft.client.tela.TelaCaderneta;
 import br.galetocraft.client.tela.TelaCartela;
 import br.galetocraft.client.tela.TelaEstandarte;
 import br.galetocraft.client.tela.TelaGaletario;
+import br.galetocraft.client.tela.TelaMapa;
+import br.galetocraft.client.tela.TelaRecados;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.screens.Screen;
 
 /** As orelhas do Galetário: cada uma abre a sua página, as fitas de cima voltam para o livro, em janela pequena e grande. */
@@ -18,11 +22,17 @@ public final class OrelhasCena implements CenaNoJogo {
 			palco.fazerNoCliente(mc -> mc.setScreen(new TelaGaletario(1)));
 			palco.esperar(5);
 			palco.foto("livro_" + janela[0]);
-			abre(palco, 0, TelaCartela.class);
-			abre(palco, 1, TelaAlas.class);
-			abre(palco, 2, TelaEstandarte.class);
+			abre(palco, 0, TelaCaderneta.class);
+			abre(palco, 1, TelaRecados.class);
+			abre(palco, 2, TelaCartela.class);
+			abre(palco, 3, TelaAlas.class);
+			abre(palco, 4, TelaEstandarte.class);
 			palco.foto("pagina_" + janela[0]);
-			abre(palco, 0, TelaCartela.class);
+			abre(palco, 5, TelaMapa.class);
+			palco.contexto.getInput().pressKey(InputConstants.KEY_ESCAPE);
+			palco.esperar(2);
+			palco.conferir(palco.noCliente(mc -> mc.screen instanceof TelaEstandarte), "Esc no mapa volta para a página do livro");
+			abre(palco, 2, TelaCartela.class);
 			// a fita das plumas é a última do alto
 			clicar(palco, livro(palco)[0] + 380 - 24, livro(palco)[1] + 10);
 			palco.conferir(palco.noCliente(mc -> mc.screen instanceof TelaGaletario t && t.testeAba() == 3), "a fita das plumas volta para o livro");

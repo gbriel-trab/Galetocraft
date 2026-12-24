@@ -4,17 +4,20 @@ import java.util.ArrayList;
 import java.util.List;
 
 import br.galetocraft.GaletocraftMod;
+import br.galetocraft.client.captura.FeixeDaPena;
 import br.galetocraft.entidade.GaloEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
@@ -65,6 +68,8 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 	/** Está na mira do jogador: o nome e o nível aparecem em cima dele, sem atravessar parede. */
 	private static final DataTicket<Boolean> NA_MIRA = DataTicket.create("galetocraft_na_mira", Boolean.class);
 	private static final DataTicket<Float> CRISTA_BAIXA = DataTicket.create("galetocraft_crista_baixa", Float.class);
+	/** O feixe de uma Pena o segura. */
+	private static final DataTicket<FeixeDaPena.Preso> PRESO = DataTicket.create("galetocraft_preso", FeixeDaPena.Preso.class);
 	/** A montaria de alguém: o desenho devolve a ela o quanto o passo balança o assento. */
 	private static final DataTicket<GaloEntity> MONTARIA = DataTicket.create("galetocraft_montaria", GaloEntity.class);
 	private static final float GRAU = (float) (Math.PI / 180);
@@ -75,6 +80,7 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 	private BakedGeoModel modeloMedido;
 	private float escala = 1;
 	private double meiaLargura = 1.5;
+	private Rosto rosto;
 	private BakedGeoModel modeloLod;
 	private List<List<String>> ossosLod = List.of();
 
@@ -88,6 +94,15 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 		withRenderLayer(BrilhoParcialGeoLayer::new);
 		this.alturaCaixa = alturaCaixa;
 		this.shadowRadius = sombra;
+		this.rosto = new Rosto(0.74f * alturaCaixa, 0, 0.4f * alturaCaixa);
+	}
+
+	/** Onde olhar para ver o rosto, em blocos: a altura do meio da cabeça, quanto ela avança do eixo do corpo e o lado do quadro. */
+	public record Rosto(float alto, float frente, float quadro) {}
+
+	public Rosto rosto(LivingEntityRenderState estado) {
+		medir(getGeoModel().getBakedModel(getGeoModel().getModelResource(estado)));
+		return this.rosto;
 	}
 
 	/**
@@ -127,16 +142,17 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 	@Override
 	public void scaleModelForRender(RenderPassInfo<LivingEntityRenderState> info, float largura, float altura) {
 		medir(info.model());
-		super.scaleModelForRender(info, largura * this.escala, altura * this.escala);
+		final FeixeDaPena.Preso preso = info.getOrDefaultGeckolibData(PRESO, (FeixeDaPena.Preso) null);
+		final float estica = preso == null ? 1 : preso.estica();
+		super.scaleModelForRender(info, largura * this.escala * (2 - estica), altura * this.escala * estica);
 	}
 
-	/** Mede o modelo (uma vez por modelo carregado): escala para a altura da caixa e quanto ele se abre para os lados. */
+	/** Mede o modelo (uma vez por modelo carregado): escala para a altura da caixa, quanto ele se abre para os lados e o rosto. */
 	private void medir(BakedGeoModel modelo) {
 		if (modelo == this.modeloMedido)
 			return;
 
-		// x mínimo, x máximo, y mínimo, y máximo, z mínimo, z máximo (blocos, pose de montagem)
-		final float[] caixa = {Float.MAX_VALUE, -Float.MAX_VALUE, Float.MAX_VALUE, -Float.MAX_VALUE, Float.MAX_VALUE, -Float.MAX_VALUE};
+		final float[] caixa = caixaVazia(), cabeca = caixaVazia();
 
 		for (GeoBone osso : modelo.topLevelBones()) {
 			medir(osso, caixa);
@@ -147,12 +163,31 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 		if (alturaModelo > 0.01f) {
 			this.escala = this.alturaCaixa / alturaModelo;
 			this.meiaLargura = Math.max(Math.max(-caixa[0], caixa[1]), Math.max(-caixa[4], caixa[5])) * this.escala;
+			// só a cabeça mesmo: a crista, o topete e as orelhas são ossos presos nela e puxariam o quadro para longe dos olhos
+			modelo.getBone("cabeca").ifPresent(osso -> medirCubos(osso, cabeca));
+			final float maior = Math.max(cabeca[1] - cabeca[0], Math.max(cabeca[3] - cabeca[2], cabeca[5] - cabeca[4]));
+			if (maior > 0)
+				this.rosto = new Rosto((cabeca[2] + cabeca[3]) / 2 * this.escala, -(cabeca[4] + cabeca[5]) / 2 * this.escala,
+						Math.clamp(1.4f * maior * this.escala, 0.4f * this.alturaCaixa, 0.72f * this.alturaCaixa));
 		}
 
 		this.modeloMedido = modelo;
 	}
 
+	/** x mínimo, x máximo, y mínimo, y máximo, z mínimo, z máximo (blocos, pose de montagem), ainda sem nada dentro. */
+	private static float[] caixaVazia() {
+		return new float[] {Float.MAX_VALUE, -Float.MAX_VALUE, Float.MAX_VALUE, -Float.MAX_VALUE, Float.MAX_VALUE, -Float.MAX_VALUE};
+	}
+
 	private static void medir(GeoBone osso, float[] caixa) {
+		medirCubos(osso, caixa);
+
+		for (GeoBone filho : osso.children()) {
+			medir(filho, caixa);
+		}
+	}
+
+	private static void medirCubos(GeoBone osso, float[] caixa) {
 		if (osso instanceof CuboidGeoBone cubos) {
 			for (GeoCube cubo : cubos.cubes) {
 				if (cubo.quads() == null)
@@ -173,10 +208,6 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 				}
 			}
 		}
-
-		for (GeoBone filho : osso.children()) {
-			medir(filho, caixa);
-		}
 	}
 
 	@Override
@@ -186,6 +217,21 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 		estado.addGeckolibData(NA_MIRA, animavel == NivelNaMira.alvo());
 		estado.addGeckolibData(CRISTA_BAIXA, animavel instanceof GaloEntity galo ? galo.cristaBaixa(partialTick) : 0f);
 		estado.addGeckolibData(MONTARIA, animavel instanceof GaloEntity galo && galo.papel() == br.galetocraft.entidade.Papel.MONTARIA ? galo : null);
+		final FeixeDaPena.Preso preso = animavel instanceof GaloEntity galo ? FeixeDaPena.preso(galo, partialTick) : null;
+		estado.addGeckolibData(PRESO, preso);
+		if (preso != null) {
+			estado.x += preso.treme();
+			estado.y += preso.sobe();
+			estado.lightCoords = LightTexture.pack(Math.max(LightTexture.block(estado.lightCoords), Math.min(15, preso.luz())), LightTexture.sky(estado.lightCoords));
+			estado.addGeckolibData(DataTickets.PACKED_OVERLAY, OverlayTexture.pack(preso.clareia(), false));
+		}
+	}
+
+	/** Quem a Pena pegou some daqui na hora: o que se vê é o que o feixe puxa. */
+	@Override
+	public boolean shouldRender(T animavel, Frustum vista, double x, double y, double z) {
+		final FeixeDaPena.Preso preso = animavel instanceof GaloEntity galo ? FeixeDaPena.preso(galo, 1) : null;
+		return (preso == null || !preso.some()) && super.shouldRender(animavel, vista, x, y, z);
 	}
 
 	/** Quem está na mira mostra nome e nível, mesmo sem etiqueta; com a interface escondida (F1), nada. */
@@ -253,6 +299,7 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 		olhar(info, ossos);
 		baixarCrista(info.getOrDefaultGeckolibData(CRISTA_BAIXA, 0f), ossos);
 		balancar(info, ossos);
+		debater(info, ossos);
 
 		final int nivel = nivelDeDetalhe(info.renderState().distanceToCameraSq);
 
@@ -301,6 +348,19 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 		if (mc.options.getCameraType().isFirstPerson() && mc.getCameraEntity() != null && mc.getCameraEntity().getVehicle() == galo)
 			for (String parte : sela.some())
 				ossos.ifPresent(parte, osso -> osso.skipRender(true).skipChildrenRender(true));
+	}
+
+	/** Preso no feixe da Pena, ele bate as asas e sacode a cabeça, por cima da animação que estiver tocando. */
+	private static void debater(RenderPassInfo<LivingEntityRenderState> info, BoneSnapshots ossos) {
+		final FeixeDaPena.Preso preso = info.getOrDefaultGeckolibData(PRESO, (FeixeDaPena.Preso) null);
+		if (preso == null || preso.asas() <= 0)
+			return;
+		final float t = info.renderState().ageInTicks, bate = preso.asas() * (24 + 20 * (float) Math.sin(t * 1.5f));
+		girar(ossos, "asa_e", 0, -bate);
+		girar(ossos, "asa_d", 0, bate);
+		girar(ossos, "cabeca", preso.asas() * 5 * (float) Math.sin(t * 0.8f), preso.asas() * 7 * (float) Math.sin(t * 1.1f));
+		ossos.ifPresent("cabeca", osso -> osso.setRotY(osso.getRotY() + preso.asas() * 15 * (float) Math.sin(t * 1.3f) * GRAU));
+		girar(ossos, "cauda", preso.asas() * 10 * (float) Math.sin(t * 1.2f), 0);
 	}
 
 	/** Pose de quem perdeu a revanche, com peso de 0 (nada) a 1: cabeça baixa, crista deitada, cauda e asas caídas. */

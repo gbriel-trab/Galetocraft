@@ -67,7 +67,7 @@ public class MestreEntity extends GenteEntity {
 	private static final EntityDataAccessor<Byte> ESTADO = SynchedEntityData.defineId(MestreEntity.class, EntityDataSerializers.BYTE);
 	/** O que ele está dizendo na cadeira ({@link Prosa}); vazio = calado. */
 	private static final EntityDataAccessor<String> FALA = SynchedEntityData.defineId(MestreEntity.class, EntityDataSerializers.STRING);
-	private static final int SENTADO = 1, APAGADA = 2, RECOLHIDO = 4, TOCANDO = 8, ACENANDO = 16, FORA = 32;
+	private static final int SENTADO = 1, APAGADA = 2, RECOLHIDO = 4, TOCANDO = 8, ACENANDO = 16, FORA = 32, OFERECENDO = 64;
 	/** Até onde ele deixa o acampamento para sentar numa cadeira ou na roda dos sete. */
 	private static final double VAI_ATE = 128;
 
@@ -176,6 +176,17 @@ public class MestreEntity extends GenteEntity {
 	/** Está dando adeus? */
 	public boolean acenando() {
 		return estado(ACENANDO);
+	}
+
+	/** Estende o que segura, com as duas mãos, para quem está na frente ver; vazio = baixa os braços. */
+	void oferecer(ItemStack item) {
+		setItemSlot(EquipmentSlot.MAINHAND, item);
+		setDropChance(EquipmentSlot.MAINHAND, 0);
+		estado(OFERECENDO, !item.isEmpty());
+	}
+
+	public boolean oferecendo() {
+		return estado(OFERECENDO);
 	}
 
 	// ---------------------------------------------------------------- o acampamento

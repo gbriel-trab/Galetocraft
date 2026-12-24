@@ -5,6 +5,8 @@
 	"client": [
 		"AdvancementWidgetMixin",
 		"AvatarRendererMixin",
+		"ClientAdvancementsAcesso",
+		"ItemInHandLayerMixin",
 		"ItemInHandRendererMixin",
 		"PlayerModelMixin",
 		"MinecraftMixin",

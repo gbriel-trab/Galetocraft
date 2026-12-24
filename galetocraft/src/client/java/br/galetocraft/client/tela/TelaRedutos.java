@@ -10,7 +10,6 @@ import br.galetocraft.lacos.Redutos;
 import br.galetocraft.texto.Textos;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.input.MouseButtonEvent;
 
 /**
  * O sexto lugar (ideia 13): um mato novo virou casa, mas os cinco redutos estão ocupados. O jogador segura no que dá a vez,
@@ -20,7 +19,6 @@ public class TelaRedutos extends TelaBase {
 	private static final int LARGURA = 330, LINHA = 25;
 	private final List<Segurar> segurar = new ArrayList<>();
 	private List<Reduto> linhas = List.of();
-	private int[] depois;
 
 	public TelaRedutos() {
 		super(Textos.t("reduto.cheio"));
@@ -37,8 +35,10 @@ public class TelaRedutos extends TelaBase {
 	}
 
 	@Override
-	public void render(GuiGraphics g, int mx, int my, float tick) {
-		super.render(g, mx, my, tick);
+	public void render(GuiGraphics g, int mouseX, int mouseY, float tick) {
+		super.render(g, mouseX, mouseY, tick);
+		toque.comecar();
+		final int mx = toque.ponteiroX(mouseX), my = toque.ponteiroY(mouseY);
 		final Reduto novo = MeusRedutos.lugares().pronto();
 		linhas = new ArrayList<>(MeusRedutos.lugares().redutos());
 		if (novo != null)
@@ -66,32 +66,15 @@ public class TelaRedutos extends TelaBase {
 			}
 			// a distância vai na linha do nome: junto de um bioma comprido ela saía cortada
 			g.drawString(font, "· " + MeusRedutos.longe(r).getString(), depoisDoNome, ly + 3, Terreiro.SUAVE, true);
-			g.drawString(font, LivroAntigo.caber(font, MeusRedutos.bioma(r.bioma()).getString(), lw - 27 - 84), lx + 27, ly + 13, Terreiro.SUAVE, true);
-			segurar.get(i).desenhar(g, font, lx + lw - 80, ly + 2, 78, LINHA - 6, Textos.s("reduto.desfazer"), mx, my, tick, true, 0xFF9E2A22);
-			if (segurar.get(i).dentro(mx, my))
+			g.drawString(font, LivroAntigo.caber(font, MeusRedutos.bioma(r.bioma()).getString(), lw - 27 - 114), lx + 27, ly + 13, Terreiro.SUAVE, true);
+			MeusRedutos.ninhos(g, r, lx + lw - 86 - 7 - 6 * r.tamanho(), ly + 6);
+			if (toque.ler("reduto" + i, lx, ly, lw - 82, LINHA - 2, mx, my))
+				Terreiro.dica(g, font, Galinheiro.frase(font, 0xFFF4E0, MeusRedutos.explica(r)), mx, my);
+			if (segurar.get(i).desenhar(g, font, toque, "desfazer" + i, lx + lw - 80, ly + 2, 78, LINHA - 6, Textos.s("reduto.desfazer"), mx, my, tick, true, 0xFF9E2A22))
 				Terreiro.dica(g, font, Galinheiro.frase(font, 0xFFF4E0, Textos.t("reduto.desfazer.dica")), mx, my);
 		}
-		final int by = y + altura - 28;
-		depois = new int[] { x + LARGURA / 2 - 60, by, 120, 18 };
-		Terreiro.botao(g, font, depois[0], by, 120, 18, Textos.s("reduto.depois"), Galinheiro.sobre(mx, my, depois[0], by, 120, 18), true);
-	}
-
-	@Override
-	public boolean mouseClicked(MouseButtonEvent evento, boolean duplo) {
-		for (int i = 0; i < linhas.size() && i < segurar.size(); i++)
-			if (segurar.get(i).clicar(evento.x(), evento.y()))
-				return true;
-		if (depois != null && Galinheiro.sobre(evento.x(), evento.y(), depois[0], depois[1], depois[2], depois[3])) {
-			onClose();
-			return true;
-		}
-		return super.mouseClicked(evento, duplo);
-	}
-
-	@Override
-	public boolean mouseReleased(MouseButtonEvent evento) {
-		segurar.forEach(Segurar::soltar);
-		return super.mouseReleased(evento);
+		botao(g, "depois", x + LARGURA / 2 - 60, y + altura - 28, 120, 18, Textos.s("reduto.depois"), true, mx, my, this::onClose);
+		toque.contorno(g);
 	}
 
 	/** Para o teste automático: o meio do botão da linha i. */

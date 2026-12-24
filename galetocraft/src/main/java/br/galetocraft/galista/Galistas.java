@@ -1,31 +1,34 @@
 package br.galetocraft.galista;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import java.util.stream.IntStream;
+import java.util.function.Consumer;
 
 import com.mojang.serialization.Codec;
 
 import br.galetocraft.GaletocraftMod;
-import br.galetocraft.captura.Descobertas;
 import br.galetocraft.captura.EquipeTreinador;
-import br.galetocraft.dados.DadosGaletocraft;
-import br.galetocraft.dados.Especie;
 import br.galetocraft.desafio.Roda;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.galista.GalistaEntity.Fala;
 import br.galetocraft.galista.GalistaEntity.Momento;
+import br.galetocraft.jogador.Recados;
+import br.galetocraft.mapa.DadosMapa;
+import br.galetocraft.mapa.Lugares;
+import br.galetocraft.mapa.Lugares.Lugar;
 import br.galetocraft.mestre.NoiteDosSete;
 import br.galetocraft.meta.Caderneta;
 import br.galetocraft.mundo.Dia;
 import br.galetocraft.registro.ModEntidades;
+import br.galetocraft.registro.ModItens;
 import br.galetocraft.rinha.Desafio;
 import br.galetocraft.rinha.EventosRinha;
 import br.galetocraft.rinha.GerenciadorRinhas;
-import br.galetocraft.spawn.Encontros;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.vila.Estrada;
 import io.netty.buffer.ByteBuf;
@@ -49,6 +52,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -75,6 +79,8 @@ public final class Galistas {
 	private static final Set<GalistaEntity> ATIVOS = new HashSet<>();
 	/** Quem um galista já decidiu visitar, mas de onde não havia como chegar sem ser visto: tenta de novo na próxima vez. */
 	private static final Set<UUID> A_VISITAR = new HashSet<>();
+	/** Quem já viu cada um deles: só então ele entra no mapa. */
+	private static final Map<GalistaEntity, Set<UUID>> VISTOS = new HashMap<>();
 	/** Galetos de um galista que sumiu, apagados no fim do tick (fora de qualquer percurso das entidades). */
 	private static final List<GaloEntity> SOBRAS = new ArrayList<>();
 
@@ -140,9 +146,11 @@ public final class Galistas {
 					}
 		});
 		ServerPlayerEvents.LEAVE.register(p -> A_VISITAR.remove(p.getUUID()));
+		Lugares.fonte(Galistas::noMapa);
 		ServerLifecycleEvents.SERVER_STOPPED.register(s -> {
 			ATIVOS.clear();
 			A_VISITAR.clear();
+			VISTOS.clear();
 			SOBRAS.clear();
 		});
 	}
@@ -198,6 +206,18 @@ public final class Galistas {
 	static void sumiu(GalistaEntity g) {
 		SOBRAS.addAll(g.companhia());
 		ATIVOS.remove(g);
+		VISTOS.remove(g);
+	}
+
+	/** No mapa de quem já o viu, até ele pegar a estrada de novo. */
+	private static void noMapa(ServerPlayer p, Consumer<Lugar> saida) {
+		for (GalistaEntity g : ATIVOS) {
+			if (g.level() != p.level() || g.momento() == Momento.PARTINDO)
+				continue;
+			final Set<UUID> viram = VISTOS.computeIfAbsent(g, x -> new HashSet<>());
+			if (viram.contains(p.getUUID()) || g.distanceTo(p) <= DadosMapa.get().galistaVisto() && p.hasLineOfSight(g) && viram.add(p.getUUID()))
+				saida.accept(new Lugar("galista", p.level().dimension(), g.blockPosition(), Textos.t("mapa.lugar.galista", g.nome())));
+		}
 	}
 
 	// ---------------------------------------------------------------- a conversa
@@ -271,17 +291,19 @@ public final class Galistas {
 		return new Fala(Textos.t(chave + (1 + p.getRandom().nextInt(quantas))), null);
 	}
 
+	/** Quanta quirera ele deixa a quem já sabe onde mora todo mundo. */
+	private static final int QUIRERA = 4;
+
 	/** Onde mora um galeto que falta no Galetário. A pista fica guardada lá, com o nome de quem contou. */
 	private static Fala segredo(ServerPlayer p, String quem) {
-		final DadosGaletocraft d = DadosGaletocraft.get();
-		final List<Especie> todas = IntStream.rangeClosed(1, d.totalEspecies()).mapToObj(d::especie).filter(java.util.Objects::nonNull).toList();
-		final boolean unicoLivre = todas.stream().filter(e -> Pistas.morada(e.id()) != null && Pistas.morada(e.id()).unico())
-				.noneMatch(e -> Encontros.jaCapturado(p.level().getServer(), e.id()));
-		final Especie e = Pistas.escolher(todas, Descobertas.de(p), unicoLivre, Pistas.Agora.em(p.level()), p.getRandom());
-		if (e == null)
+		final Component pista = Pistas.contar(p, quem, false);
+		if (pista == null) {
+			// o livro está completo: em vez do segredo, um punhado de quirera
+			p.getInventory().placeItemBackInInventory(new ItemStack(ModItens.QUIRERA, QUIRERA));
 			return new Fala(Textos.t("galista.sabe_tudo"), null);
-		Descobertas.guardarPista(p, e.id(), quem);
-		return new Fala(Pistas.texto(e), Textos.t("galista.guardada", Component.keybind("key.galetocraft.galetario")).withStyle(ChatFormatting.GRAY));
+		}
+		Recados.guardar(p, Recados.Assunto.GALISTA, pista, null);
+		return new Fala(pista, Textos.t("galista.guardada", Component.keybind("key.galetocraft.galetario")).withStyle(ChatFormatting.GRAY));
 	}
 
 	// ---------------------------------------------------------------- testes
@@ -294,6 +316,11 @@ public final class Galistas {
 	/** Só para o teste automático: uma tentativa como as do jogo, sem o sorteio da chance. null = agora ele não vem. */
 	public static GalistaEntity testeTentar(ServerPlayer p) {
 		return podeReceber(p) ? trazer(p) : null;
+	}
+
+	/** Só para o teste automático: o que o vencido conta a este jogador. */
+	public static String testeSegredo(ServerPlayer p) {
+		return segredo(p, "Dona Nenê").frase().getString();
 	}
 
 	/** Só para o teste automático: esquece que já veio um hoje. */

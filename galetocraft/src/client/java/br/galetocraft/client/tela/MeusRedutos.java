@@ -8,6 +8,8 @@ import br.galetocraft.lacos.LugaresDoMato.Reduto;
 import br.galetocraft.lacos.Redutos;
 import br.galetocraft.texto.Textos;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -33,13 +35,13 @@ public final class MeusRedutos {
 			espera = -1;
 	}
 
-	/** A cada tick: abre a escolha quando a vez dela chega e nenhuma tela está aberta. */
+	/** A cada tick: abre a escolha quando a vez dela chega e o jogador sossega. */
 	public static void tick(Minecraft mc) {
 		if (espera < 0 || mc.player == null)
 			return;
 		if (espera > 0)
 			espera--;
-		else if (mc.screen == null) {
+		else if (Sossego.agora()) {
 			espera = -1;
 			mc.setScreen(new TelaRedutos());
 		}
@@ -67,9 +69,26 @@ public final class MeusRedutos {
 		return lugares.juntos(especie, dimensao(), Minecraft.getInstance().player.blockPosition());
 	}
 
-	/** O jogador está num reduto desta espécie. */
-	static boolean ehReduto(String especie) {
-		return de(especie).stream().anyMatch(MeusRedutos::aqui);
+	/** O reduto desta espécie em que o jogador está, ou null. */
+	static Reduto ondeEstou(String especie) {
+		return de(especie).stream().filter(MeusRedutos::aqui).findFirst().orElse(null);
+	}
+
+	/** Um ninho para cada tamanho que o reduto já tem, encostados. Devolve a largura. */
+	static int ninhos(GuiGraphics g, Reduto r, int x, int y) {
+		for (int i = 0; i < r.tamanho(); i++)
+			g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite("reduto"), x + 6 * i, y, 13, 11);
+		return 7 + 6 * r.tamanho();
+	}
+
+	/** Quantos já foram soltos, sobre quantos pedem o próximo tamanho. */
+	static String conta(Reduto r) {
+		return r.proximo() == 0 ? "" + r.soltos() : r.soltos() + "/" + r.proximo();
+	}
+
+	/** O que ele traz agora e o que falta para trazer mais. */
+	static Component explica(Reduto r) {
+		return Textos.t("reduto.tamanho." + r.tamanho(), r.soltos(), r.proximo());
 	}
 
 	/** O jogador está dentro deste reduto. */

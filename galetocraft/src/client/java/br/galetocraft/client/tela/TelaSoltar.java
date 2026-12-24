@@ -8,6 +8,7 @@ import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.galista.Pistas;
+import br.galetocraft.itens.ItemDeRinha;
 import br.galetocraft.lacos.Mato;
 import br.galetocraft.lacos.Mato.Trava;
 import br.galetocraft.lacos.Numeros;
@@ -15,7 +16,6 @@ import br.galetocraft.texto.Textos;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 
@@ -28,7 +28,6 @@ public class TelaSoltar extends TelaBase {
 	private final Screen pai;
 	private final Guardado galeto;
 	private final Segurar segurar = new Segurar(40);
-	private int[] fica;
 
 	public TelaSoltar(Screen pai, Guardado galeto) {
 		super(Textos.t("mato.titulo"));
@@ -77,8 +76,10 @@ public class TelaSoltar extends TelaBase {
 	}
 
 	@Override
-	public void render(GuiGraphics g, int mx, int my, float tick) {
-		super.render(g, mx, my, tick);
+	public void render(GuiGraphics g, int mouseX, int mouseY, float tick) {
+		super.render(g, mouseX, mouseY, tick);
+		toque.comecar();
+		final int mx = toque.ponteiroX(mouseX), my = toque.ponteiroY(mouseY);
 		final int x = (width - LARGURA) / 2, y = (height - ALTURA) / 2;
 		final Trava trava = trava();
 		Terreiro.tabua(g, x, y, LARGURA, ALTURA, false);
@@ -106,41 +107,35 @@ public class TelaSoltar extends TelaBase {
 				ty += 10;
 			}
 		}
+		if (trava == Trava.NENHUMA && galeto.leva() instanceof ItemDeRinha i) {
+			Medalha.desenhar(g, i, x + 25, y + 29, 1, true);
+			final List<FormattedCharSequence> volta = font.split(Textos.t("agrado.volta", i.nome(Textos.Lingua.daTela())), tw);
+			for (int n = 0; n < volta.size() && ty + 12 + 10 * n < y + ALTURA - 14 - 2 * BOTAO_A - 18; n++)
+				g.drawString(font, volta.get(n), tx, ty + 2 + 10 * n, 0xFFB8F0A0, true);
+		}
 		// a conta do reduto: um ninho cheio para cada um que já foi solto aqui, contando com este
 		final int botaoY = y + ALTURA - 14 - (trava == Trava.NENHUMA ? 2 * BOTAO_A + 3 : BOTAO_A);
-		if (trava == Trava.NENHUMA && Mato.formaReduto(especie()) && !MeusRedutos.ehReduto(galeto.especie())) {
+		final br.galetocraft.lacos.LugaresDoMato.Reduto casa = MeusRedutos.ondeEstou(galeto.especie());
+		if (trava == Trava.NENHUMA && casa != null) {
+			final int ry = botaoY - 15;
+			g.drawString(font, MeusRedutos.conta(casa), tx + MeusRedutos.ninhos(g, casa, tx, ry) + 4, ry + 2, Terreiro.SUAVE, true);
+			if (toque.ler("reduto", tx, ry - 1, tw, 13, mx, my))
+				Terreiro.dica(g, font, List.copyOf(Galinheiro.frase(font, 0xFFF4E0, MeusRedutos.explica(casa))), mx, my);
+		} else if (trava == Trava.NENHUMA && Mato.formaReduto(especie())) {
 			final int ja = Math.min(Numeros.SOLTOS, MeusRedutos.soltosAqui(galeto.especie())), ry = botaoY - 15;
 			for (int i = 0; i < Numeros.SOLTOS; i++)
 				g.blitSprite(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, MeusRedutos.sprite("reduto"), tx + i * 16, ry, 13, 11,
 						i < ja ? 0xFFFFFFFF : i == ja ? 0xFFD0D0D0 & (0x60FFFFFF | ((int) (127 + 127 * Math.sin(System.currentTimeMillis() / 250.0)) << 24)) : 0x48FFFFFF);
 			g.drawString(font, ja + "/" + Numeros.SOLTOS, tx + Numeros.SOLTOS * 16 + 3, ry + 2, Terreiro.SUAVE, true);
-			if (Galinheiro.sobre(mx, my, tx, ry - 1, tw, 13))
+			if (toque.ler("reduto", tx, ry - 1, tw, 13, mx, my))
 				Terreiro.dica(g, font, List.copyOf(Galinheiro.frase(font, 0xFFF4E0, Textos.t("mato.conta.dica"))), mx, my);
 		}
 		if (trava == Trava.NENHUMA)
-			segurar.desenhar(g, font, tx, botaoY, tw, BOTAO_A, Textos.s("mato.segure", especie().nome()), mx, my, tick, true, 0xFF9E2A22);
+			segurar.desenhar(g, font, toque, "soltar", tx, botaoY, tw, BOTAO_A, Textos.s("mato.segure", especie().nome()), mx, my, tick, true, 0xFF9E2A22);
 		else
 			segurar.esvaziar();
-		final int fy = y + ALTURA - 14 - BOTAO_A;
-		fica = new int[] { tx, fy, tw, BOTAO_A };
-		Terreiro.botao(g, font, tx, fy, tw, BOTAO_A, Textos.s("mato.fica"), Galinheiro.sobre(mx, my, tx, fy, tw, BOTAO_A), true);
-	}
-
-	@Override
-	public boolean mouseClicked(MouseButtonEvent evento, boolean duplo) {
-		if (trava() == Trava.NENHUMA && segurar.clicar(evento.x(), evento.y()))
-			return true;
-		if (fica != null && Galinheiro.sobre(evento.x(), evento.y(), fica[0], fica[1], fica[2], fica[3])) {
-			onClose();
-			return true;
-		}
-		return super.mouseClicked(evento, duplo);
-	}
-
-	@Override
-	public boolean mouseReleased(MouseButtonEvent evento) {
-		segurar.soltar();
-		return super.mouseReleased(evento);
+		botao(g, "fica", tx, y + ALTURA - 14 - BOTAO_A, tw, BOTAO_A, Textos.s("mato.fica"), true, mx, my, this::onClose);
+		toque.contorno(g);
 	}
 
 	/** Para o teste automático: o meio do botão de segurar. */

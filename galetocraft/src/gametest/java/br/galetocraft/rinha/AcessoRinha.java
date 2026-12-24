@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
+import br.galetocraft.captura.CapturaPena;
+import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.dados.Golpe;
 import br.galetocraft.dados.Suportes;
 
@@ -79,6 +81,29 @@ public final class AcessoRinha {
 		return r.motivo(g, r.meu());
 	}
 
+	/** Quem o jogador tem em campo fica com este tanto de Vigor (%), este Fôlego e este estado (null = nenhum), e a tela fica sabendo. */
+	public static void deixar(ServerPlayer p, int vigor, int folego, String estado) {
+		final Rinha r = rinha(p);
+		final Combatente c = r.meu();
+		c.hp = Math.max(1, c.hpMax * vigor / 100);
+		c.energia = folego;
+		c.estado = estado;
+		contar(p);
+	}
+
+	/** A Torcida do jogador com este tanto, e a tela fica sabendo. */
+	public static void torcida(ServerPlayer p, int valor) {
+		final Torcida t = rinha(p).torcida(true);
+		t.empurrar(-Torcida.PONTA);
+		t.empurrar(valor);
+		contar(p);
+	}
+
+	/** Um pedido que não vale nada: a Rinha só responde como está. */
+	private static void contar(ServerPlayer p) {
+		rinha(p).acao(new RedeRinha.Acao("item", -1, 0, 0, -1));
+	}
+
 	/** Qual do time do jogador está na arena (0 = o primeiro). */
 	public static int ativo(ServerPlayer p) {
 		final Rinha r = rinha(p);
@@ -88,6 +113,29 @@ public final class AcessoRinha {
 	/** Quanto o clima e o santuário da Rinha dão a um golpe deste elemento (0,25 = +25%). */
 	public static double bonusDoCampo(ServerPlayer p, br.galetocraft.dados.Elemento golpe) {
 		return rinha(p).campo.bonusDano(golpe);
+	}
+
+	/** As penas que o menu da Rinha mostra agora. */
+	public static List<CapturaPena.Opcao> penas(ServerPlayer p) {
+		return rinha(p).penas();
+	}
+
+	/** Onde o seu galeto e o adversário aparecem na tela, em graus a partir do meio (negativo = à esquerda). */
+	public static double[] naTela(ServerPlayer p) {
+		final Rinha r = rinha(p);
+		return java.util.stream.Stream.of(r.entMeu, r.entAdv).mapToDouble(g -> net.minecraft.util.Mth.wrapDegrees(
+				Math.toDegrees(Math.atan2(p.getX() - g.getX(), g.getZ() - p.getZ())) - p.getYRot())).toArray();
+	}
+
+	/** Quem está em campo: o seu galeto e o adversário (null = nenhuma Rinha). */
+	public static GaloEntity[] emCampo(ServerPlayer p) {
+		final Rinha r = rinha(p);
+		return r == null ? null : new GaloEntity[] { r.entMeu, r.entAdv };
+	}
+
+	/** Em que turno a Rinha está. */
+	public static int turno(ServerPlayer p) {
+		return rinha(p).turno();
 	}
 
 	@SuppressWarnings("unchecked")

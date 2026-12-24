@@ -92,8 +92,10 @@ public class TelaGaletario extends TelaBase {
 	// ---------------------------------------------------------------- o livro
 
 	@Override
-	public void render(GuiGraphics g, int mx, int my, float tick) {
-		super.render(g, mx, my, tick);
+	public void render(GuiGraphics g, int mouseX, int mouseY, float tick) {
+		super.render(g, mouseX, mouseY, tick);
+		toque.comecar();
+		final int mx = toque.ponteiroX(mouseX), my = toque.ponteiroY(mouseY);
 		areas.clear();
 		final LivroAntigo.Paginas lv = LivroAntigo.desenhar(g, font, width, height, Textos.s("especie.livro"));
 		final int py = lv.py(), ph = lv.ph(), meio = lv.meio(), pe = lv.pe(), pd = lv.pd();
@@ -116,6 +118,7 @@ public class TelaGaletario extends TelaBase {
 			aba = k;
 			abaLembrada = k;
 		}, mx, my);
+		toque.contorno(g);
 	}
 
 	/** Abre o Galetário numa aba, vindo de uma página que é uma tela à parte ({@link TelaDoLivro}). */
@@ -294,10 +297,10 @@ public class TelaGaletario extends TelaBase {
 		}
 	}
 
-	/** Página 2: título, legenda das setas e a lição (com selo de cera). */
+	/** Página 2: o bilhete do próximo passo, a legenda das setas e a lição (com selo de cera). */
 	private void comecoDireita(GuiGraphics g, int x, int y, int w, int h, int mx, int my) {
 		List<FormattedCharSequence> dica = null;
-		int ly = y;
+		int ly = minecraft.player == null ? y : Agora.curto(g, font, toque, Agora.passo(minecraft.player), x, y - 2, w, mx, my) + 7;
 		g.drawString(font, Textos.s("galetario.vantagens"), x, ly, TINTA_VERMELHA, false);
 		ly += 11;
 		for (FormattedCharSequence l : font.split(Textos.t("galetario.siga"), w)) {
@@ -335,15 +338,6 @@ public class TelaGaletario extends TelaBase {
 		// a lição, com selo de cera
 		ornamento(g, x, ly + 1, w);
 		final int sy = Math.max(ly + 8, y + h - 26);
-		// nota: só se couber entre a legenda e o selo
-		final List<FormattedCharSequence> nota = font.split(Textos.t("galetario.passe_o_mouse"), w);
-		if (ly + 8 + nota.size() * 10 <= sy - 3) {
-			int ny = ly + 8;
-			for (FormattedCharSequence l : nota) {
-				pequenoSeq(g, l, x, ny, TINTA_SUAVE);
-				ny += 10;
-			}
-		}
 		final boolean s = mx >= x && mx < x + w && my >= sy - 2 && my < sy + 26;
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite("selo"), x, sy, 22, 22);
 		g.drawString(font, "⇄", x + 7, sy + 7, s ? 0xFFFFE08A : DOURADO, false);

@@ -19,6 +19,13 @@
   "estandarte.desenho.crista": ["Crista", "Comb"],
   "estandarte.desenho.chapeu": ["Chapéu de couro", "Leather hat"],
   "estandarte.desenho.pegada": ["Pé de galeto", "Galeto track"],
+  "estandarte.desenho.escada": ["Escada", "Ladder"],
+  "estandarte.desenho.ferradura": ["Ferradura", "Horseshoe"],
+  "estandarte.desenho.viola": ["Viola", "Country guitar"],
+  "estandarte.desenho.catavento": ["Cata-vento", "Pinwheel"],
+  "estandarte.desenho.galinheiro": ["Galinheiro", "Henhouse"],
+  "estandarte.desenho.coroa": ["Coroa", "Crown"],
+  "estandarte.da_fita": ["Chegue ao degrau %s da escada do galinheiro.", "Reach rung %s on the henhouse ladder."],
 
   "estandarte.nome.serra": ["Terreiro da Serra", "Hilltop Yard"],
   "estandarte.nome.mandacaru": ["Pé de Mandacaru", "Cactus Corner"],

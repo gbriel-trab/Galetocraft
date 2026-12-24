@@ -2,15 +2,22 @@ package br.galetocraft.client.tela;
 
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 import br.galetocraft.texto.Textos;
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.client.GaletocraftClient;
+import br.galetocraft.client.GaloRenderer;
+import br.galetocraft.client.mapa.Mapa;
+import br.galetocraft.entidade.GaloEntity;
 
 import com.mojang.blaze3d.platform.Window;
 
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
@@ -20,12 +27,17 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 
 /** Base das telas do Galetocraft: painel, cores e o modelo 3D de um galeto desenhado na tela. */
 public abstract class TelaBase extends Screen {
@@ -36,30 +48,55 @@ public abstract class TelaBase extends Screen {
 	static final int COR_CARTAO_SOBRE = 0xFF563721;
 	static final int BRANCO = 0xFFFFF4E0, CINZA = 0xFFDCC3A0, CINZA_ESCURO = 0xFF85705C, OURO = 0xFFFFC23D;
 
+	/** A barra de atributo cheia, em toda tela que tem uma: perto do maior que um galeto alcança no nível 100. */
+	static final double ATRIBUTO_CHEIO = 300;
+
 	/** O tamanho da janela, em pontos da interface, em que toda tela do mod cabe. */
 	private static final int CABE_L = 427, CABE_A = 240;
 
 	/** Um modelo por espécie, criado só para desenhar (não existe no mundo). */
 	private static final Map<String, LivingEntity> MODELOS = new HashMap<>();
 
+	/** Uma tecla que abre uma tela do mod: {@code dela} diz se a tela aberta é a dessa tecla. */
+	private record Atalho(KeyMapping tecla, Predicate<TelaBase> dela, Supplier<Screen> abre) {}
+
+	/** As teclas que abrem telas. Numa tela aberta por uma delas, a mesma tecla fecha e as outras trocam de tela. */
+	private static final List<Atalho> ATALHOS = List.of(
+			new Atalho(GaletocraftClient.TECLA_EQUIPE, t -> t instanceof TelaEquipe || t instanceof TelaPlantel, TelaEquipe::new),
+			new Atalho(GaletocraftClient.TECLA_GALETARIO, t -> t instanceof TelaGaletario || t instanceof TelaDoLivro, TelaGaletario::new),
+			new Atalho(Mapa.TECLA_MAPA, t -> t instanceof TelaMapa, TelaMapa::new));
+
 	/** O que se clica e se alcança pelo teclado nesta tela (vazio nas telas que ainda cuidam disso sozinhas). */
 	final Areas toque = new Areas();
+	/** A lista que rola nesta tela, se houver. */
+	final Rolagem rolagem = new Rolagem();
 
-	/** Aberta pela tecla do Bando ou do Galetário, ou saída de uma tela que foi: as mesmas teclas fecham. */
-	private final boolean fechaComTecla;
+	/** O atalho desta tela ou o da tela de onde ela saiu. Sem nenhum (uma conversa, a Rinha), as teclas não mexem nela. */
+	private final @Nullable Atalho atalho;
 
 	protected TelaBase(Component titulo) {
 		super(titulo);
-		fechaComTecla = this instanceof TelaEquipe || this instanceof TelaPlantel || this instanceof TelaGaletario
-				|| !(this instanceof TelaRinha) && Minecraft.getInstance().screen instanceof TelaBase deOnde && deOnde.fechaComTecla;
+		atalho = ATALHOS.stream().filter(a -> a.dela.test(this)).findFirst()
+				.orElse(!(this instanceof TelaRinha) && Minecraft.getInstance().screen instanceof TelaBase deOnde ? deOnde.atalho : null);
 	}
 
 	@Override
 	public boolean keyPressed(KeyEvent evento) {
-		// quem está escrevendo (busca, apelido) escreve: a letra não fecha a tela
-		final boolean escrevendo = getFocused() instanceof EditBox caixa && caixa.canConsumeInput();
-		return !escrevendo && fechar(GaletocraftClient.TECLA_EQUIPE.matches(evento) || GaletocraftClient.TECLA_GALETARIO.matches(evento))
-				|| !escrevendo && toque.tecla(evento) || super.keyPressed(evento);
+		// quem está escrevendo (busca, apelido) escreve: a letra não fecha a tela. O Tab e as setas de subir e descer saem da caixa
+		if (getFocused() instanceof EditBox caixa && caixa.canConsumeInput()) {
+			if (!evento.isCycleFocus() && !evento.isUp() && !evento.isDown())
+				return super.keyPressed(evento);
+			setFocused(null);
+			toque.daqui(caixa.getX(), caixa.getY());
+		}
+		return atalho(t -> t.matches(evento)) || toque.tecla(evento) || rolagem.tecla(evento) || super.keyPressed(evento);
+	}
+
+	/** Um botão de madeira com o texto no meio. Apagado, ele aparece e não se toca. Devolve se está aceso. */
+	final boolean botao(GuiGraphics g, String nome, int x, int y, int w, int h, String txt, boolean ativo, int mx, int my, Runnable acao) {
+		final boolean aceso = ativo && toque.por(nome, x, y, w, h, mx, my, acao);
+		Terreiro.botao(g, font, x, y, w, h, txt, aceso, ativo);
+		return aceso;
 	}
 
 	/** Para o teste automático: o meio de uma área de {@link #toque} pelo nome, ou null. */
@@ -67,16 +104,56 @@ public abstract class TelaBase extends Screen {
 		return toque.meio(nome);
 	}
 
-	@Override
-	public boolean mouseClicked(MouseButtonEvent evento, boolean duplo) {
-		return fechar(GaletocraftClient.TECLA_EQUIPE.matchesMouse(evento) || GaletocraftClient.TECLA_GALETARIO.matchesMouse(evento))
-				|| toque.clicar(evento.x(), evento.y()) || super.mouseClicked(evento, duplo);
+	/** Para o teste automático: tudo o que se toca agora, cada coisa com {x, y, largura, altura}. */
+	public Map<String, int[]> testeToques() {
+		return toque.todas();
 	}
 
-	private boolean fechar(boolean comATecla) {
-		if (comATecla && fechaComTecla)
-			Minecraft.getInstance().setScreen(null);
-		return comATecla && fechaComTecla;
+	/** Para o teste automático: quem o teclado escolheu, ou "". */
+	public String testeTeclado() {
+		return toque.escolhida();
+	}
+
+	@Override
+	public boolean mouseClicked(MouseButtonEvent evento, boolean duplo) {
+		// o clique na caixa de escrever é dela: o cursor vai para onde se clicou
+		final boolean caixa = getChildAt(evento.x(), evento.y()).isPresent();
+		return atalho(t -> t.matchesMouse(evento)) || !caixa && toque.clicar(evento.x(), evento.y(), evento.button()) || super.mouseClicked(evento, duplo);
+	}
+
+	@Override
+	public void mouseMoved(double mx, double my) {
+		toque.mouse();
+	}
+
+	@Override
+	public boolean mouseDragged(MouseButtonEvent evento, double dx, double dy) {
+		return toque.arrastar(evento.x(), evento.y()) || super.mouseDragged(evento, dx, dy);
+	}
+
+	@Override
+	public boolean mouseReleased(MouseButtonEvent evento) {
+		toque.soltar();
+		return super.mouseReleased(evento);
+	}
+
+	@Override
+	public boolean keyReleased(KeyEvent evento) {
+		if (evento.isSelection())
+			toque.soltar();
+		return super.keyReleased(evento);
+	}
+
+	@Override
+	public boolean mouseScrolled(double mx, double my, double dx, double dy) {
+		return rolagem.roda(dy) || super.mouseScrolled(mx, my, dx, dy);
+	}
+
+	private boolean atalho(Predicate<KeyMapping> apertada) {
+		final Atalho qual = atalho == null ? null : ATALHOS.stream().filter(a -> apertada.test(a.tecla)).findFirst().orElse(null);
+		if (qual != null)
+			Minecraft.getInstance().setScreen(qual == atalho ? null : qual.abre.get());
+		return qual != null;
 	}
 
 	/**
@@ -99,6 +176,7 @@ public abstract class TelaBase extends Screen {
 	public void added() {
 		super.added();
 		caberNaJanela();
+		toque.soltar();
 	}
 
 	@Override
@@ -170,40 +248,48 @@ public abstract class TelaBase extends Screen {
 		final LivingEntity e = MODELOS.computeIfAbsent(especie, TelaBase::criarModelo);
 		if (e == null)
 			return;
+		final LivingEntityRenderState estado = estado(e, giro);
+		estado.yRot = estado.xRot = 0;
+		final int escala = (int) Math.max(8, (y2 - y1) * ocupacao / Math.max(1.0f, e.getBbHeight()));
+		desenhar(g, estado, escala, new Vector3f(0, estado.boundingBoxHeight / 2.0f + 0.0625f, 0), inclinacao, x1, y1, x2, y2);
+	}
+
+	/** Retrato (busto) do galeto: o rosto da espécie no meio da caixa, cortado por ela, olhando para o mouse. */
+	static void retrato(GuiGraphics g, String especie, int x1, int y1, int x2, int y2, int mouseX, int mouseY) {
+		final LivingEntity e = MODELOS.computeIfAbsent(especie + ".retrato", chave -> criarModelo(especie));
+		if (e == null || !(Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(e) instanceof GaloRenderer<?> desenho))
+			return;
+		// ciscando ou descendo da nuvem, o rosto sairia do quadro
+		if (e instanceof GaloEntity galo)
+			galo.soDesenho = true;
+		final float giro = 20 * (float) Math.atan(((x1 + x2) / 2.0f - mouseX) / 40), inclinacao = 20 * (float) Math.atan(((y1 + y2) / 2.0f - mouseY) / 40);
+		final LivingEntityRenderState estado = estado(e, giro);
+		estado.yRot = giro;
+		estado.xRot = -inclinacao;
+		final GaloRenderer.Rosto rosto = desenho.rosto(estado);
+		// um pouco acima do meio: no pé do retrato mora o nível
+		final Vector3f centro = new Vector3f(0, rosto.alto() - 0.08f * rosto.quadro(), -rosto.frente()).rotateY(-giro * Mth.DEG_TO_RAD).rotateX(inclinacao * Mth.DEG_TO_RAD);
+		desenhar(g, estado, (y2 - y1) / rosto.quadro(), new Vector3f(centro.x, centro.y, 0), inclinacao, x1, y1, x2, y2);
+	}
+
+	/** O galeto pronto para a tela, como no inventário: claro, sem sombra e com o corpo girado {@code giro} graus (0 = de frente). */
+	private static LivingEntityRenderState estado(LivingEntity e, float giro) {
 		andarRelogio(e);
-		final float altura = Math.max(1.0f, e.getBbHeight());
-		final int escala = (int) Math.max(8, (y2 - y1) * ocupacao / altura);
-		final org.joml.Quaternionf camera = new org.joml.Quaternionf().rotateX(inclinacao * net.minecraft.util.Mth.DEG_TO_RAD);
-		final org.joml.Quaternionf pose = new org.joml.Quaternionf().rotateZ((float) Math.PI).mul(camera);
-		final net.minecraft.client.renderer.entity.state.EntityRenderState estado =
-				Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(e).createRenderState(e, 1.0f);
+		final LivingEntityRenderState estado = (LivingEntityRenderState) Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(e).createRenderState(e, 1.0f);
 		estado.lightCoords = 15728880;
 		estado.shadowPieces.clear();
 		estado.outlineColor = 0;
-		if (estado instanceof net.minecraft.client.renderer.entity.state.LivingEntityRenderState vivo) {
-			vivo.bodyRot = 180.0f + giro;
-			vivo.yRot = 0;
-			vivo.xRot = 0;
-			vivo.boundingBoxWidth /= vivo.scale;
-			vivo.boundingBoxHeight /= vivo.scale;
-			vivo.scale = 1.0f;
-		}
-		final org.joml.Vector3f deslocamento = new org.joml.Vector3f(0, estado.boundingBoxHeight / 2.0f + 0.0625f, 0);
-		g.submitEntityRenderState(estado, escala, deslocamento, pose, camera, x1, y1, x2, y2);
+		estado.bodyRot = 180.0f + giro;
+		estado.boundingBoxWidth /= estado.scale;
+		estado.boundingBoxHeight /= estado.scale;
+		estado.scale = 1.0f;
+		return estado;
 	}
 
-	/** Ajuste do retrato: ampliação (alturas de caixa por altura do galeto) e deslocamento vertical (fração da altura). */
-	public static float RETRATO_ESCALA = 2.6f, RETRATO_Y = 0.24f;
-
-	/** Retrato (busto) do galeto: o modelo ampliado e cortado pela caixa, mostrando cabeça e peito. */
-	static void retrato(GuiGraphics g, String especie, int x1, int y1, int x2, int y2, int mouseX, int mouseY) {
-		final LivingEntity e = MODELOS.computeIfAbsent(especie, TelaBase::criarModelo);
-		if (e == null)
-			return;
-		andarRelogio(e);
-		final float altura = Math.max(1.0f, e.getBbHeight());
-		final int escala = (int) Math.max(8, (y2 - y1) * RETRATO_ESCALA / altura);
-		InventoryScreen.renderEntityInInventoryFollowsMouse(g, x1, y1, x2, y2, escala, altura * RETRATO_Y, mouseX, mouseY, e);
+	/** {@code centro} (em blocos, a partir dos pés) fica no meio da caixa. */
+	private static void desenhar(GuiGraphics g, LivingEntityRenderState estado, float escala, Vector3f centro, float inclinacao, int x1, int y1, int x2, int y2) {
+		final Quaternionf camera = new Quaternionf().rotateX(inclinacao * Mth.DEG_TO_RAD);
+		g.submitEntityRenderState(estado, escala, centro, new Quaternionf().rotateZ((float) Math.PI).mul(camera), camera, x1, y1, x2, y2);
 	}
 
 	/**

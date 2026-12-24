@@ -1,7 +1,7 @@
 {
   "compadres.titulo": ["Compadres de espiga", "Compadres of the Cob"],
   "compadres.fita": ["Compadre", "Compadre"],
-  "compadres.fita.dica": ["Dividir uma espiga com outro do Bando: cada um ensina um golpe ao outro.", "Share an ear of corn with another of the Flock: each one teaches the other a move."],
+  "compadres.fita.dica": ["Dividir uma espiga com outro do Bando: cada um ensina um golpe ao outro. O milho é por conta da casa.", "Share an ear of corn with another of the Flock: each one teaches the other a move. The corn is on the house."],
   "compadres.fita.fora": ["Só quem está no Bando divide a espiga.", "Only galetos in the Flock can share the corn."],
   "compadres.ensina": ["%s ensina", "%s teaches"],
   "compadres.com_quem": ["Com quem vai dividir?", "Who will it share with?"],
@@ -34,7 +34,12 @@
   "mato.conta.dica": ["Três iguais soltos no mesmo mato fazem um reduto: todo dia aparece um deles por ali.", "Three of a kind released in the same area make a home ground: one of them shows up there every day."],
   "mato.voltou": ["%s voltou para o mato", "%s went back to the wild"],
   "mato.virou_reduto": ["Este mato virou reduto de %s! Todo dia um deles aparece por aqui.", "This land is now a home ground for %s! One of them will show up here every day."],
+  "mato.reduto_cresceu.2": ["O reduto de %s cresceu! Agora aparecem dois por dia.", "The %s home ground has grown! Now two of them show up every day."],
+  "mato.reduto_cresceu.3": ["O reduto de %s está cheio! Todo dia, um dos dois vem com Sangue melhor.", "The %s home ground is full! Every day, one of the two comes with a better Bloodline."],
 
+  "reduto.tamanho.1": ["%1$s soltos: vem um por dia. Com %2$s, vêm dois.", "%1$s released: one shows up each day. With %2$s, two do."],
+  "reduto.tamanho.2": ["%1$s soltos: vêm dois por dia. Com %2$s, um deles vem com Sangue melhor.", "%1$s released: two show up each day. With %2$s, one of them has a better Bloodline."],
+  "reduto.tamanho.3": ["%1$s soltos: vêm dois por dia, e um deles com Sangue melhor.", "%1$s released: two show up each day, one of them with a better Bloodline."],
   "reduto.fita": ["Redutos", "Homes"],
   "reduto.titulo": ["Redutos de %s", "%s home grounds"],
   "reduto.nenhum": ["Solte três no mesmo mato, onde a espécie vive, e o lugar vira reduto: todo dia aparece um por ali.", "Release three in the same area, where the species lives, and it becomes a home ground: one shows up there every day."],

@@ -111,7 +111,7 @@ public final class Compadres {
 		else if (!leva.isEmpty() && leva.size() < Individuo.VAGAS_GOLPES)
 			leva.add(golpe);
 		ind.escolherGolpes(leva);
-		return new Guardado(aluno.id(), aluno.especie(), ind, aluno.memoria());
+		return aluno.comIndividuo(ind);
 	}
 
 	/** Quem ensinou o golpe de compadre, como se lê: "Taturico, o Teimoso". "" se ninguém ensinou. */

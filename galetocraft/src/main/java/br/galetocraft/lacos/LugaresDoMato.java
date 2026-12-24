@@ -10,7 +10,7 @@ import net.minecraft.core.BlockPos;
 
 /**
  * Onde uma pessoa já soltou galetos e os redutos que isso formou (ideia 13). Só as contas, sem mundo: três iguais soltos a
- * até {@link Numeros#RAIO} blocos fazem um reduto, e cada pessoa tem até {@link Numeros#REDUTOS}.
+ * até {@link Numeros#RAIO} blocos fazem um reduto, que cresce com os próximos, e cada pessoa tem até {@link Numeros#REDUTOS}.
  *
  * @param soltos  os que ainda não viraram reduto
  * @param redutos os lugares dela
@@ -27,15 +27,54 @@ public record LugaresDoMato(List<Solto> soltos, List<Reduto> redutos) {
 		}
 	}
 
-	/** @param dia o último dia do mundo em que alguém apareceu ali */
-	public record Reduto(String especie, String dimensao, BlockPos onde, String bioma, long dia) {
+	/**
+	 * @param dia    o último dia do mundo em que alguém apareceu ali
+	 * @param vieram quantos já vieram nesse dia
+	 * @param soltos quantos já foram soltos ali, até {@link Numeros#REDUTO_SANGUE}
+	 */
+	public record Reduto(String especie, String dimensao, BlockPos onde, String bioma, long dia, int vieram, int soltos) {
+		/** Em vez de quantos vieram: hoje não vem ninguém. */
+		private static final int NINGUEM = 99;
 		static final Codec<Reduto> CODEC = RecordCodecBuilder.create(i -> i.group(Codec.STRING.fieldOf("especie").forGetter(Reduto::especie),
 				Codec.STRING.fieldOf("dimensao").forGetter(Reduto::dimensao), BlockPos.CODEC.fieldOf("onde").forGetter(Reduto::onde),
-				Codec.STRING.optionalFieldOf("bioma", "").forGetter(Reduto::bioma), Codec.LONG.optionalFieldOf("dia", -1L).forGetter(Reduto::dia))
+				Codec.STRING.optionalFieldOf("bioma", "").forGetter(Reduto::bioma), Codec.LONG.optionalFieldOf("dia", -1L).forGetter(Reduto::dia),
+				Codec.INT.optionalFieldOf("vieram", 1).forGetter(Reduto::vieram), Codec.INT.optionalFieldOf("soltos", Numeros.SOLTOS).forGetter(Reduto::soltos))
 				.apply(i, Reduto::new));
 
-		Reduto noDia(long hoje) {
-			return new Reduto(especie, dimensao, onde, bioma, hoje);
+		public Reduto(String especie, String dimensao, BlockPos onde, String bioma, long dia) {
+			this(especie, dimensao, onde, bioma, dia, 1, Numeros.SOLTOS);
+		}
+
+		/** De 1 a 3: traz um por dia, dois por dia, e dois com um de sangue melhor. */
+		public int tamanho() {
+			return soltos >= Numeros.REDUTO_SANGUE ? 3 : soltos >= Numeros.REDUTO_DOIS ? 2 : 1;
+		}
+
+		/** Quantos soltos fazem o próximo tamanho, ou 0 no maior. */
+		public int proximo() {
+			return switch (tamanho()) {
+				case 1 -> Numeros.REDUTO_DOIS;
+				case 2 -> Numeros.REDUTO_SANGUE;
+				default -> 0;
+			};
+		}
+
+		/** Hoje ainda vem alguém? */
+		boolean falta(long hoje) {
+			return dia != hoje || vieram < Math.min(2, tamanho());
+		}
+
+		/** O próximo a vir hoje é o de sangue melhor? (o primeiro do dia, no reduto maior) */
+		boolean sangueMelhor(long hoje) {
+			return tamanho() == 3 && dia != hoje;
+		}
+
+		private Reduto veio(long hoje) {
+			return new Reduto(especie, dimensao, onde, bioma, hoje, dia == hoje ? vieram + 1 : 1, soltos);
+		}
+
+		private Reduto maisUm() {
+			return new Reduto(especie, dimensao, onde, bioma, dia, vieram, soltos + 1);
 		}
 
 		/** O mesmo lugar (o dia não conta). */
@@ -57,10 +96,18 @@ public record LugaresDoMato(List<Solto> soltos, List<Reduto> redutos) {
 		return x * x + z * z <= (double) Numeros.RAIO * Numeros.RAIO;
 	}
 
-	/** Mais um solto. Onde essa espécie já tem reduto, ele só volta para casa. */
+	/** Mais um solto. Onde essa espécie já tem reduto, ele cresce; no maior, o galeto só volta para casa. */
 	LugaresDoMato mais(Solto s) {
-		if (redutos.stream().anyMatch(r -> s.junto(r.especie(), r.dimensao(), r.onde())))
-			return this;
+		for (int i = 0; i < redutos.size(); i++) {
+			final Reduto r = redutos.get(i);
+			if (!s.junto(r.especie(), r.dimensao(), r.onde()))
+				continue;
+			if (r.proximo() == 0)
+				return this;
+			final List<Reduto> l = new ArrayList<>(redutos);
+			l.set(i, r.maisUm());
+			return new LugaresDoMato(soltos, List.copyOf(l));
+		}
 		final List<Solto> l = new ArrayList<>(soltos);
 		l.add(s);
 		return new LugaresDoMato(List.copyOf(l.size() > LEMBRA ? l.subList(l.size() - LEMBRA, l.size()) : l), redutos);
@@ -70,8 +117,9 @@ public record LugaresDoMato(List<Solto> soltos, List<Reduto> redutos) {
 	public Reduto pronto() {
 		for (int i = soltos.size() - 1; i >= 0; i--) {
 			final Solto s = soltos.get(i);
-			if (soltos.stream().filter(o -> o.junto(s.especie(), s.dimensao(), s.onde())).count() >= Numeros.SOLTOS)
-				return new Reduto(s.especie(), s.dimensao(), s.onde(), s.bioma(), -1);
+			final int juntos = juntos(s.especie(), s.dimensao(), s.onde());
+			if (juntos >= Numeros.SOLTOS)
+				return new Reduto(s.especie(), s.dimensao(), s.onde(), s.bioma(), -1, 0, Math.min(juntos, Numeros.REDUTO_SANGUE));
 		}
 		return null;
 	}
@@ -82,7 +130,7 @@ public record LugaresDoMato(List<Solto> soltos, List<Reduto> redutos) {
 		if (novo == null || redutos.size() >= Numeros.REDUTOS)
 			return this;
 		final List<Reduto> r = new ArrayList<>(redutos);
-		r.add(novo.noDia(hoje));
+		r.add(new Reduto(novo.especie(), novo.dimensao(), novo.onde(), novo.bioma(), hoje, Reduto.NINGUEM, novo.soltos()));
 		return new LugaresDoMato(semOsDe(novo), List.copyOf(r));
 	}
 
@@ -99,7 +147,7 @@ public record LugaresDoMato(List<Solto> soltos, List<Reduto> redutos) {
 	}
 
 	LugaresDoMato veioAlguem(Reduto qual, long hoje) {
-		return new LugaresDoMato(soltos, redutos.stream().map(r -> r.mesmo(qual) ? r.noDia(hoje) : r).toList());
+		return new LugaresDoMato(soltos, redutos.stream().map(r -> r.mesmo(qual) ? r.veio(hoje) : r).toList());
 	}
 
 	/** Quantos dessa espécie já foram soltos em volta deste lugar, sem contar os que já viraram reduto. */

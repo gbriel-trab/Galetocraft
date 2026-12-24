@@ -64,6 +64,7 @@ class RivaisTest {
 		assertFalse(Papel.MATO.rival() || Papel.DESPEDIDA.rival() || Papel.ESTREIA.rival());
 		assertTrue(Papel.RIVAL.desafiavel() && Papel.RIVAL.capturavel(), "antes da revanche dá para lutar e para tentar a Pena");
 		assertTrue(!Papel.RIVAL_VENCIDO.desafiavel() && Papel.RIVAL_VENCIDO.capturavel(), "de crista baixa, só a Pena");
+		assertTrue(!Papel.TONTO.desafiavel() && Papel.TONTO.capturavel(), "tonto no chão, só a última Pena");
 	}
 
 	@Test

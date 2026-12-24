@@ -5,6 +5,7 @@ import br.galetocraft.casa.PoleiroBlock;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.jogador.PenaDoJogador;
 import br.galetocraft.jogador.Preferencias;
+import br.galetocraft.jogador.Recados;
 import br.galetocraft.mestre.Mestres;
 import br.galetocraft.mestre.Plumas;
 import br.galetocraft.meta.Caderneta;
@@ -46,6 +47,7 @@ public class GaletocraftMod implements ModInitializer {
 		// dados salvos do jogador (registrados antes de qualquer mundo carregar)
 		PenaDoJogador.registrar();
 		Preferencias.registrar();
+		Recados.registrar();
 		Plumas.registrar();
 		br.galetocraft.rinha.Estandarte.registrar();
 

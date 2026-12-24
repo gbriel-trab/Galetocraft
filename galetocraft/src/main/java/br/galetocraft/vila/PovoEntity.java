@@ -48,6 +48,8 @@ public class PovoEntity extends GenteEntity {
 	private int falando;
 	private String estilo = "";
 	private @Nullable BlockPos vila;
+	/** O dia dela na vila; null = quem cuida dela é outra parte do jogo. */
+	@Nullable Rotina rotina;
 
 	public PovoEntity(EntityType<? extends PovoEntity> tipo, Level mundo) {
 		super(tipo, mundo);
@@ -162,13 +164,27 @@ public class PovoEntity extends GenteEntity {
 		super.customServerAiStep(mundo);
 		if (falando > 0 && --falando == 0)
 			entityData.set(FALA, Component.empty());
+		if (rotina != null)
+			rotina.tick(mundo);
 	}
 
 	@Override
 	protected InteractionResult mobInteract(Player jogador, InteractionHand mao) {
-		if (mao == InteractionHand.MAIN_HAND && jogador instanceof ServerPlayer s)
+		if (mao == InteractionHand.MAIN_HAND && jogador instanceof ServerPlayer s) {
+			if (rotina != null)
+				rotina.conversar(s);
 			aoClicar.accept(s, this);
+		}
 		return InteractionResult.SUCCESS;
+	}
+
+	/** Sentada ou passando por uma porta, quem a leva é a {@link Rotina}: um pulo que ficou pela metade não a carrega pelo ar. */
+	@Override
+	public void travel(Vec3 vontade) {
+		if (!isNoGravity())
+			super.travel(vontade);
+		else if (!level().isClientSide())
+			getMoveControl().setWait();
 	}
 
 	/** Quem está no criativo também tira do mundo uma pessoa que não quer ali. */

@@ -52,9 +52,22 @@ public final class XpBando {
 		return Regras.xpRinha(DadosGaletocraft.get(), especie.raridade(), nivel, maiorNivel, "PvE_selvagem");
 	}
 
+	/**
+	 * A XP inteira de capturar um galeto: de espécie nova, a de uma vitória contra ele; de espécie repetida, uma parte de uma conta
+	 * menor, que só olha o nível dele ({@link Regras#xpCapturaRepetida}).
+	 */
+	public static long captura(Especie especie, int nivel, int maiorNivel, boolean especieNova) {
+		return PartilhaXp.get().captura(especieNova ? vitoria(especie, nivel, maiorNivel)
+				: Regras.xpCapturaRepetida(DadosGaletocraft.get(), especie.raridade(), nivel, maiorNivel), especieNova);
+	}
+
 	/** A XP que cada um do Bando ganha por uma linha da cartela: a de vencer um Caipira do nível do mais forte. */
 	public static long daCartela(int maiorNivel) {
 		return Regras.xpRinha(DadosGaletocraft.get(), "Comum", maiorNivel, maiorNivel, "PvE_selvagem");
+	}
+
+	private static int maiorNivel(List<EquipeTreinador.Guardado> galetos) {
+		return galetos.stream().mapToInt(g -> g.individuo().nivel()).max().orElse(1);
 	}
 
 	/** Ainda ganha XP? (No nível máximo não há o que ganhar nem o que avisar.) */
@@ -115,8 +128,8 @@ public final class XpBando {
 		if (especie == null || bando.isEmpty())
 			return;
 		final PartilhaXp p = PartilhaXp.get();
-		final int maior = bando.stream().mapToInt(g -> g.individuo().nivel()).max().orElse(1);
-		final long captura = p.captura(vitoria(especie, novo.individuo().nivel(), maior), especieNova);
+		final int maior = maiorNivel(bando);
+		final long captura = captura(especie, novo.individuo().nivel(), maior, especieNova);
 		final long inteira = PartilhaXp.parte(captura, p.lutou()), metade = PartilhaXp.parte(captura, p.assistiu());
 		final EquipeTreinador.Guardado primeiro = bando.get(0);
 		final Avisos avisos = new Avisos();
@@ -127,17 +140,22 @@ public final class XpBando {
 		avisos.gravar(jogador);
 	}
 
-	/** O amigo que assistiu e gritou: o Bando inteiro dele leva esta XP pela vitória de {@code deQuem}. */
-	static void amigo(ServerPlayer jogador, String deQuem, long xp) {
+	/**
+	 * O amigo que assistiu e gritou: o Bando inteiro dele leva a sua parte da vitória de {@code deQuem}, até o que valeria vencer um
+	 * Caipira do nível do mais forte dele. Sem esse teto, um novato subiria seis níveis só por ver um trio de Mestre cair.
+	 */
+	static void amigo(ServerPlayer jogador, String deQuem, long vitoria) {
+		final List<EquipeTreinador.Guardado> bando = EquipeTreinador.de(jogador).equipe();
+		final long xp = Math.min(PartilhaXp.parte(vitoria, PartilhaXp.get().amigo()), daCartela(maiorNivel(bando)));
 		final Avisos avisos = new Avisos();
-		avisos.repartir(Textos.t("arquibancada.xp", deQuem, xp), EquipeTreinador.de(jogador).equipe().stream().filter(g -> sobe(g.individuo())).toList(), xp);
+		avisos.repartir(Textos.t("arquibancada.xp", deQuem, xp), bando.stream().filter(g -> sobe(g.individuo())).toList(), xp);
 		avisos.gravar(jogador);
 	}
 
 	/** Três em linha na cartela do terreiro: o Bando inteiro leva a XP de uma vitória, sem dividir. */
 	public static void cartela(ServerPlayer jogador) {
 		final List<EquipeTreinador.Guardado> bando = EquipeTreinador.de(jogador).equipe();
-		final long xp = daCartela(bando.stream().mapToInt(g -> g.individuo().nivel()).max().orElse(1));
+		final long xp = daCartela(maiorNivel(bando));
 		final Avisos avisos = new Avisos();
 		avisos.repartir(Textos.t("cartela.xp", xp), bando.stream().filter(g -> sobe(g.individuo())).toList(), xp);
 		avisos.gravar(jogador);

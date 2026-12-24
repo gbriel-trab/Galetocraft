@@ -27,13 +27,13 @@ import br.galetocraft.texto.Textos.Lingua;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Antes de cada luta da Noite dos sete: em cima, o trio que o Mestre sorteado trouxe; embaixo, os galetos do jogador (Bando e
@@ -64,9 +64,9 @@ public final class TelaNoite extends TelaBase {
 		esperando = convite;
 	}
 
-	/** A cada tick: com a tela livre, mostra a escolha que chegou. */
+	/** A cada tick: quando o jogador sossega, mostra a escolha que chegou. */
 	public static void mostrar(Minecraft mc) {
-		if (esperando == null || mc.screen != null && mc.level != null)
+		if (esperando == null || mc.level != null && !Sossego.agora())
 			return;
 		if (mc.level != null && mc.level.getEntity(esperando.mestre()) != null)
 			mc.setScreen(new TelaNoite(esperando));
@@ -135,23 +135,6 @@ public final class TelaNoite extends TelaBase {
 		return baixo() + 12;
 	}
 
-	private int filas() {
-		return Math.max(0, (equipe().total() + COLUNAS - 1) / COLUNAS - LINHAS);
-	}
-
-	/** O galeto debaixo do mouse, na grade ou no time (nulo = nenhum). */
-	private Guardado sob(double mx, double my) {
-		final EquipeTreinador eq = equipe();
-		for (int i = 0; i < time.size(); i++)
-			if (Galinheiro.sobre(mx, my, vagaX(i), vagaY(), VAGA, VAGA))
-				return eq.achar(time.get(i));
-		if (!Galinheiro.sobre(mx, my, gradeX(), gradeY(), COLUNAS * CELULA, LINHAS * CELULA))
-			return null;
-		final int k = (fila + (int) (my - gradeY()) / CELULA) * COLUNAS + (int) (mx - gradeX()) / CELULA;
-		final List<Guardado> todos = eq.todos();
-		return k < todos.size() ? todos.get(k) : null;
-	}
-
 	/** Para o teste automático: o meio da vaga i do time, da célula i da grade ou do botão de lutar. */
 	public int[] testeOnde(String parte, int i) {
 		return switch (parte) {
@@ -168,18 +151,16 @@ public final class TelaNoite extends TelaBase {
 	// ---------------------------------------------------------------- desenho
 
 	@Override
-	public void render(GuiGraphics g, int mx, int my, float tick) {
-		super.render(g, mx, my, tick);
+	public void render(GuiGraphics g, int mouseX, int mouseY, float tick) {
+		super.render(g, mouseX, mouseY, tick);
+		toque.comecar();
 		final Lingua l = Lingua.daTela();
-		final int x = x0(), y = y0();
-		final Guardado olhado = sob(mx, my);
+		final int mx = toque.ponteiroX(mouseX), my = toque.ponteiroY(mouseY), x = x0(), y = y0();
 		Terreiro.tabua(g, x, y, LARGURA, ALTURA, false);
 		final Elemento dele = Aprendizado.get().mestre(slug).elementoBase();
 		Terreiro.plumagem(g, x + 14, y + 14, 62, CARTA_A, LivroAntigo.misturar(0xFF2B1B13, 0xFF000000 | (dele == null ? 0x8A5A34 : dele.cor), 0.4));
 		retrato(g, x + 14, y + 14, mx, my, tick);
 		g.renderOutline(x + 13, y + 13, 64, CARTA_A + 2, COR_BORDA_FRACA);
-		for (int i = 0; i < trio.size(); i++)
-			carta(g, l, trio.get(i), cartaX(i), y + 14, olhado);
 		Terreiro.faixaTitulo(g, font, x + LARGURA / 2, y - 8, Textos.s("noite.tela.luta", convite.luta() + 1, NoiteRegras.get().lutas(), Mestres.nome(slug)), Terreiro.PANO_VERMELHO);
 
 		final int b = baixo();
@@ -188,11 +169,12 @@ public final class TelaNoite extends TelaBase {
 		g.drawString(font, Textos.s("noite.tela.seu_time"), x + 14, b + 1, Terreiro.DOURADO, true);
 		final String escolha = Textos.s("noite.tela.escolha");
 		g.drawString(font, escolha, x + LARGURA - 16 - font.width(escolha), b + 1, Terreiro.SUAVE, true);
-		seuTime(g, mx, my);
-		grade(g, mx, my);
+		final Guardado noTime = seuTime(g, mx, my), naGrade = grade(g, mx, my), olhado = noTime == null ? naGrade : noTime;
+		for (int i = 0; i < trio.size(); i++)
+			carta(g, l, trio.get(i), cartaX(i), y + 14, olhado);
 		g.drawCenteredString(font, Textos.s("noite.tela.nivel", NoiteRegras.get().nivel()), vagaX(1) + VAGA / 2, vagaY() + VAGA + 8, Terreiro.SUAVE);
-		final boolean pode = !time.isEmpty();
-		Terreiro.botao(g, font, vagaX(0), botaoY(), 3 * VAGA + 4, 20, Textos.s("noite.tela.lutar"), pode && noBotao(mx, my), pode);
+		botao(g, "lutar", vagaX(0), botaoY(), 3 * VAGA + 4, 20, Textos.s("noite.tela.lutar"), !time.isEmpty(), mx, my, this::lutar);
+		toque.contorno(g);
 		if (olhado != null)
 			Terreiro.dica(g, font, dica(l, olhado), mx, my);
 	}
@@ -217,7 +199,7 @@ public final class TelaNoite extends TelaBase {
 				x, y, x + RETRATO_L, y + CARTA_A);
 	}
 
-	/** Um dos três do Mestre. Com o mouse num galeto seu, a carta diz quem bate forte em quem. */
+	/** Um dos três do Mestre. Com um galeto seu aceso, a carta diz quem bate forte em quem. */
 	private void carta(GuiGraphics g, Lingua l, Especie e, int x, int y, Guardado olhado) {
 		g.fill(x, y, x + CARTA_L, y + CARTA_A, 0x66140A04);
 		g.renderOutline(x, y, CARTA_L, CARTA_A, COR_BORDA_FRACA);
@@ -246,30 +228,51 @@ public final class TelaNoite extends TelaBase {
 		return a.elementos().stream().anyMatch(e -> Regras.multiplicadorElemental(DadosGaletocraft.get(), e, b) > 1);
 	}
 
-	private void seuTime(GuiGraphics g, int mx, int my) {
+	/** Põe na luta ou tira dela. */
+	private void alternar(UUID id) {
+		if (!time.remove(id) && time.size() < GerenciadorRinhas.TAMANHO_EQUIPE_RINHA)
+			time.add(id);
+	}
+
+	private void lutar() {
+		ClientPlayNetworking.send(new NoiteDosSete.Lutar(List.copyOf(time)));
+		onClose();
+	}
+
+	/** As três vagas. Devolve quem está aceso. */
+	private @Nullable Guardado seuTime(GuiGraphics g, int mx, int my) {
 		final EquipeTreinador eq = equipe();
+		Guardado aceso = null;
 		for (int i = 0; i < GerenciadorRinhas.TAMANHO_EQUIPE_RINHA; i++) {
 			final int vx = vagaX(i), vy = vagaY();
 			final Guardado q = i < time.size() ? eq.achar(time.get(i)) : null;
-			final boolean sobre = q != null && Galinheiro.sobre(mx, my, vx, vy, VAGA, VAGA);
+			final boolean sobre = q != null && toque.por("vaga" + i, vx, vy, VAGA, VAGA, mx, my, () -> alternar(q.id()));
+			if (sobre)
+				aceso = q;
 			g.fill(vx, vy, vx + VAGA, vy + VAGA, sobre ? COR_CARTAO_SOBRE : 0x88140A04);
 			g.renderOutline(vx, vy, VAGA, VAGA, q == null ? COR_BORDA_FRACA : COR_BORDA);
 			if (q != null)
 				figura(g, q.especie(), vx + 3, vy + 3, VAGA - 6, 0xFFFFFFFF);
 			g.drawString(font, String.valueOf(i + 1), vx + 3, vy + VAGA - 10, q == null ? Terreiro.APAGADO : Terreiro.DOURADO, true);
 		}
+		return aceso;
 	}
 
-	private void grade(GuiGraphics g, int mx, int my) {
+	/** O Bando e o Plantel. Devolve quem está aceso. */
+	private @Nullable Guardado grade(GuiGraphics g, int mx, int my) {
 		final List<Guardado> todos = equipe().todos();
-		fila = Math.clamp(fila, 0, filas());
+		Guardado aceso = null;
+		fila = rolagem.medir((todos.size() + COLUNAS - 1) / COLUNAS, LINHAS);
 		final int gx = gradeX(), gy = gradeY(), bando = equipe().equipe().size();
 		g.renderOutline(gx - 1, gy - 1, COLUNAS * CELULA + 2, LINHAS * CELULA + 2, 0xFF1A0E08);
+		toque.lista(rolagem);
 		for (int i = 0; i < COLUNAS * LINHAS; i++) {
 			final int k = fila * COLUNAS + i, cx = gx + i % COLUNAS * CELULA, cy = gy + i / COLUNAS * CELULA;
 			final Guardado q = k < todos.size() ? todos.get(k) : null;
 			final int vez = q == null ? -1 : time.indexOf(q.id());
-			final boolean sobre = q != null && Galinheiro.sobre(mx, my, cx, cy, CELULA, CELULA);
+			final boolean sobre = q != null && toque.por("galeto" + k, cx, cy, CELULA, CELULA, mx, my, () -> alternar(q.id()));
+			if (sobre)
+				aceso = q;
 			// os do Bando moram num pano mais claro; o resto é do Plantel
 			g.fill(cx, cy, cx + CELULA - 1, cy + CELULA - 1, sobre ? COR_CARTAO_SOBRE : k < bando ? 0xFF4A3220 : 0x77140A04);
 			if (q == null)
@@ -281,11 +284,10 @@ public final class TelaNoite extends TelaBase {
 				g.drawString(font, String.valueOf(vez + 1), cx + CELULA - 9, cy + CELULA - 11, 0xFFFFF4E0, false);
 			}
 		}
-		if (filas() > 0) {
-			final int alto = LINHAS * CELULA, barra = Math.max(12, alto * LINHAS / (LINHAS + filas())), bx = gx + COLUNAS * CELULA + 3;
-			g.fill(bx, gy, bx + 3, gy + alto, 0xFF1A100A);
-			g.fill(bx, gy + (alto - barra) * fila / filas(), bx + 3, gy + (alto - barra) * fila / filas() + barra, COR_BORDA);
-		}
+		toque.lista(null);
+		if (rolagem.ate() > 0)
+			rolagem.espiga(g, toque, gx + COLUNAS * CELULA + 3, gy, LINHAS * CELULA);
+		return aceso;
 	}
 
 	private List<FormattedCharSequence> dica(Lingua l, Guardado q) {
@@ -303,32 +305,5 @@ public final class TelaNoite extends TelaBase {
 		if (!teme.isEmpty())
 			d.addAll(Galinheiro.frase(font, 0xFF8A6A, Component.literal("▼ ").append(Textos.t("noite.tela.teme", teme))));
 		return d;
-	}
-
-	// ---------------------------------------------------------------- mouse
-
-	private boolean noBotao(double mx, double my) {
-		return Galinheiro.sobre(mx, my, vagaX(0), botaoY(), 3 * VAGA + 4, 20);
-	}
-
-	@Override
-	public boolean mouseClicked(MouseButtonEvent evento, boolean duplo) {
-		if (noBotao(evento.x(), evento.y()) && !time.isEmpty()) {
-			ClientPlayNetworking.send(new NoiteDosSete.Lutar(List.copyOf(time)));
-			onClose();
-			return true;
-		}
-		final Guardado q = sob(evento.x(), evento.y());
-		if (q == null)
-			return super.mouseClicked(evento, duplo);
-		if (!time.remove(q.id()) && time.size() < GerenciadorRinhas.TAMANHO_EQUIPE_RINHA)
-			time.add(q.id());
-		return true;
-	}
-
-	@Override
-	public boolean mouseScrolled(double mx, double my, double sx, double sy) {
-		fila = Math.clamp(fila - (int) Math.signum(sy), 0, filas());
-		return true;
 	}
 }

@@ -12,7 +12,6 @@ import br.galetocraft.dados.Nomes;
 import br.galetocraft.texto.Textos;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -29,10 +28,6 @@ public class TelaInicial extends TelaBase {
 
 	private final List<Especie> iniciais = EscolhaInicial.iniciais();
 	private int escolhido = -1;
-
-	private record Area(int x, int y, int w, int h, Runnable acao) {}
-
-	private final List<Area> areas = new ArrayList<>();
 
 	public TelaInicial() {
 		super(Textos.t("inicial.tela"));
@@ -72,9 +67,10 @@ public class TelaInicial extends TelaBase {
 	}
 
 	@Override
-	public void render(GuiGraphics g, int mx, int my, float tick) {
-		super.render(g, mx, my, tick);
-		areas.clear();
+	public void render(GuiGraphics g, int mouseX, int mouseY, float tick) {
+		super.render(g, mouseX, mouseY, tick);
+		toque.comecar();
+		final int mx = toque.ponteiroX(mouseX), my = toque.ponteiroY(mouseY);
 		final int w = Math.min(width - 20, 340), h = Math.min(height - 20, 236);
 		final int x = (width - w) / 2, y = (height - h) / 2 + 4;
 		Terreiro.tabua(g, x, y, w, h, false);
@@ -86,8 +82,8 @@ public class TelaInicial extends TelaBase {
 		for (int i = 0; i < iniciais.size(); i++) {
 			final Especie e = iniciais.get(i);
 			final boolean pronto = EscolhaInicial.disponivel(e);
-			final int cx = x + 12 + (i % 3) * (cw + esp), cy0 = y + 14 + (i / 3) * (ch + esp);
-			final boolean s = mx >= cx && mx < cx + cw && my >= cy0 && my < cy0 + ch;
+			final int k = i, cx = x + 12 + (i % 3) * (cw + esp), cy0 = y + 14 + (i / 3) * (ch + esp);
+			final boolean s = pronto ? toque.por(e.id(), cx, cy0 - 2, cw, ch + 2, mx, my, () -> escolhido = k) : toque.ler(e.id(), cx, cy0, cw, ch, mx, my);
 			final boolean sel = i == escolhido;
 			if (s)
 				sob = e;
@@ -126,8 +122,6 @@ public class TelaInicial extends TelaBase {
 			g.drawString(font, nome, cx + (cw - font.width(nome)) / 2, cy + ch - 24, el == null ? LivroAntigo.TINTA : LivroAntigo.tinta(el), false);
 			final String pap = LivroAntigo.caber(font, papel(e), cw - 6);
 			g.drawString(font, pap, cx + (cw - font.width(pap)) / 2, cy + ch - 13, LivroAntigo.TINTA_SUAVE, false);
-			final int k = i;
-			areas.add(new Area(cx, cy0 - 2, cw, ch + 2, () -> escolhido = k));
 		}
 
 		// rodapé: o escolhido e a placa de confirmar
@@ -136,16 +130,16 @@ public class TelaInicial extends TelaBase {
 			final Especie e = iniciais.get(escolhido);
 			final String ok = Textos.s("inicial.confirmar");
 			final int bw = font.width(ok) + 28, bx = x + w - bw - 12;
-			final boolean s = mx >= bx && mx < bx + bw && my >= by && my < by + 18;
+			final boolean s = toque.por("confirmar", bx, by, bw, 18, mx, my, this::confirmar);
 			Terreiro.placa(g, bx, by, bw, 18, s, true);
 			g.renderOutline(bx, by, bw, 18, s ? 0xFFFFE08A : DOURADO);
 			g.drawString(font, ok, bx + (bw - font.width(ok)) / 2, by + 5, s ? 0xFFFFF4C0 : DOURADO, true);
-			areas.add(new Area(bx, by, bw, 18, this::confirmar));
 			g.drawString(font, Textos.s("inicial.escolhido", e.nome(), EscolhaInicial.NIVEL_INICIAL), x + 14, by + 5, CREME, true);
 		} else {
 			g.drawString(font, Textos.s("inicial.clique"), x + 14, by + 5, TAN, true);
 		}
 
+		toque.contorno(g);
 		// dica ao passar o mouse: elemento, raridade e passiva
 		if (sob != null) {
 			final Textos.Lingua lingua = Textos.Lingua.daTela();
@@ -162,17 +156,5 @@ public class TelaInicial extends TelaBase {
 			}
 			Terreiro.dica(g, font, l, mx, my);
 		}
-	}
-
-	@Override
-	public boolean mouseClicked(MouseButtonEvent evento, boolean duplo) {
-		for (int i = areas.size() - 1; i >= 0; i--) {
-			final Area a = areas.get(i);
-			if (evento.x() >= a.x() && evento.x() < a.x() + a.w() && evento.y() >= a.y() && evento.y() < a.y() + a.h()) {
-				a.acao().run();
-				return true;
-			}
-		}
-		return super.mouseClicked(evento, duplo);
 	}
 }

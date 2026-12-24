@@ -2,7 +2,7 @@
   "required": true,
   "package": "br.galetocraft.teste.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["AdvancementWidgetAcesso", "CameraTesteMixin", "EsperaDaRedeMixin", "GuiAcesso", "JanelaTesteMixin", "ParticleEngineAcesso", "OuvidoMixin", "SoundEngineAcesso", "SoundManagerAcesso"],
+  "client": ["AdvancementWidgetAcesso", "CameraTesteMixin", "EsperaDaRedeMixin", "GuiAcesso", "JanelaTesteMixin", "MapaRelogioMixin", "ParticleEngineAcesso", "OuvidoMixin", "SoundEngineAcesso", "SoundManagerAcesso"],
   "injectors": {
     "defaultRequire": 1
   }

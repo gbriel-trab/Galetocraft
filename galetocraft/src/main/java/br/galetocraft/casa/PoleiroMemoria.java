@@ -1,5 +1,6 @@
 package br.galetocraft.casa;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -7,13 +8,20 @@ import java.util.UUID;
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.casa.Balaio.Presente;
+import br.galetocraft.dados.DadosGaletocraft;
+import br.galetocraft.dados.Especie;
+import br.galetocraft.galo.Individuo;
 import br.galetocraft.mundo.Dia;
 import br.galetocraft.registro.ModBlocos;
+import br.galetocraft.vila.DadosDaVila;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.util.Util;
 import net.minecraft.world.Containers;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Block;
@@ -34,6 +42,9 @@ public final class PoleiroMemoria extends BlockEntity {
 	private String nomeDoDono = "";
 	private List<Guardado> retratos = List.of();
 	private Balaio.Conta balaio = Balaio.Conta.VAZIA;
+	/** Quantos galetos da terra moram aqui, se o poleiro é de uma vila (0 = é de um jogador). E de que estilo é a vila. */
+	private int daVila;
+	private String estilo = "";
 	/** Os galetos no mundo (só no servidor; nada disto é salvo). */
 	final PoleiroVida vida = new PoleiroVida(this);
 
@@ -62,7 +73,30 @@ public final class PoleiroMemoria extends BlockEntity {
 		return jogador.getUUID().equals(dono);
 	}
 
+	/** Este poleiro nasceu com uma vila: ninguém toma posse dele, e quem mora ali não vai embora com ninguém. */
+	public boolean daVila() {
+		return daVila > 0;
+	}
+
+	/** Os galetos da vila são sempre os mesmos: saem do lugar do poleiro. */
+	private void povoar() {
+		final RandomSource sorte = RandomSource.create(Mth.getSeed(worldPosition));
+		final List<String> especies = new ArrayList<>(DadosDaVila.galetos(estilo));
+		Util.shuffle(especies, sorte);
+		final List<Guardado> l = new ArrayList<>();
+		for (int i = 0; i < daVila; i++) {
+			final Especie e = DadosGaletocraft.get().especie(especies.get(i % especies.size()));
+			l.add(new Guardado(new UUID(sorte.nextLong(), sorte.nextLong()), e.id(), Individuo.novo(e, sorte, sorte.nextIntBetweenInclusive(5, 16))));
+		}
+		retratos = List.copyOf(l);
+		setChanged();
+	}
+
 	void tomarPosse(Player jogador) {
+		if (daVila()) { // levaram o poleiro da vila para casa
+			daVila = 0;
+			retratos = List.of();
+		}
 		dono = jogador.getUUID();
 		nomeDoDono = jogador.getPlainTextName();
 		setChanged();
@@ -99,6 +133,11 @@ public final class PoleiroMemoria extends BlockEntity {
 	void deixarPresentes(ServerLevel mundo) {
 		if (!mundo.isLoaded(worldPosition))
 			return;
+		if (daVila()) {
+			if (retratos.isEmpty())
+				povoar();
+			return; // o que eles acham é da vila
+		}
 		final Balaio.Conta nova = balaio.em(Dia.hoje(mundo), retratos, mundo.getRandom());
 		if (nova != balaio) {
 			balaio = nova;
@@ -148,6 +187,8 @@ public final class PoleiroMemoria extends BlockEntity {
 		nomeDoDono = entrada.getStringOr("nome_do_dono", "");
 		retratos = entrada.read("moradores", Guardado.CODEC.listOf()).orElse(List.of());
 		balaio = entrada.read("balaio", Balaio.Conta.CODEC).orElse(Balaio.Conta.VAZIA);
+		daVila = Mth.clamp(entrada.getIntOr("da_vila", 0), 0, 6);
+		estilo = entrada.getStringOr("estilo", "");
 	}
 
 	@Override
@@ -159,5 +200,9 @@ public final class PoleiroMemoria extends BlockEntity {
 			saida.store("moradores", Guardado.CODEC.listOf(), retratos);
 		if (!balaio.equals(Balaio.Conta.VAZIA))
 			saida.store("balaio", Balaio.Conta.CODEC, balaio);
+		if (daVila()) {
+			saida.putInt("da_vila", daVila);
+			saida.putString("estilo", estilo);
+		}
 	}
 }
