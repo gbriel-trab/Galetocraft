@@ -132,6 +132,11 @@ public final class AcessoRinha {
 				Math.toDegrees(Math.atan2(p.getX() - g.getX(), g.getZ() - p.getZ())) - p.getYRot())).toArray();
 	}
 
+	/** De onde o jogador está, quanto aparece do seu galeto e do adversário, de 0 a 1: o resto está atrás de algum bloco. */
+	public static double[] aparece(ServerPlayer p) {
+		return java.util.Arrays.stream(emCampo(p)).mapToDouble(g -> GerenciadorRinhas.aparece(p, p.position(), g.position(), g.getDimensions(g.getPose()))).toArray();
+	}
+
 	/** Quem está em campo: o seu galeto e o adversário (null = nenhuma Rinha). */
 	public static GaloEntity[] emCampo(ServerPlayer p) {
 		final Rinha r = rinha(p);
