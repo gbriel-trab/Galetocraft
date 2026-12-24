@@ -14,6 +14,7 @@ import br.galetocraft.mestre.Mestres;
 import br.galetocraft.mestre.MestresNoMapa;
 import br.galetocraft.meta.Proximo;
 import br.galetocraft.mundo.Dia;
+import br.galetocraft.mundo.Rumo;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.vila.Vila;
@@ -104,11 +105,9 @@ public final class Noticias {
 		return null;
 	}
 
-	/** "Fulano acampou a nordeste daqui, a uns 120 blocos." O norte do Minecraft é o z que diminui. */
+	/** "Fulano acampou a nordeste daqui, a uns 120 blocos." */
 	private static Component onde(String chave, Component quem, ServerPlayer p, BlockPos la) {
-		final double dx = la.getX() + 0.5 - p.getX(), dz = la.getZ() + 0.5 - p.getZ();
-		final int rumo = Math.floorMod(Math.round((float) (Math.atan2(dx, -dz) / (Math.PI / 4))), 8);
-		return Textos.t(chave, quem, Textos.t("comercio.rumo." + rumo), Math.max(10, Mth.roundToward((int) Math.sqrt(dx * dx + dz * dz), 10)));
+		return Textos.t(chave, quem, Rumo.nome(p.position(), la), Rumo.longe(p.position(), la));
 	}
 
 	/** Para o mapa: as vilas de que ele só ouviu falar. A altura não conta: a praça pode ficar no alto do morro. */

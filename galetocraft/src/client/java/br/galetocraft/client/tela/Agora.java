@@ -37,7 +37,6 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.util.Mth;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -123,7 +122,7 @@ final class Agora {
 	}
 
 	private static Component rumo(LocalPlayer eu, String chave, BlockPos la) {
-		return Textos.t(chave, Rumo.nome(eu.position(), la), Math.max(10, Mth.roundToward((int) Math.sqrt(la.distSqr(eu.blockPosition())), 10)));
+		return Textos.t(chave, Rumo.nome(eu.position(), la), Rumo.longe(eu.position(), la));
 	}
 
 	private static Passo passo(Proximo qual, @Nullable Supplier<Screen> abre) {
