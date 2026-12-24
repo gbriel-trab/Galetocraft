@@ -143,16 +143,17 @@ public class TelaEspecie extends TelaBase {
 		g.drawString(font, peso, x, yRodape, TINTA_SUAVE, false);
 		g.drawString(font, LivroAntigo.caber(font, alas, w - font.width(peso) - 8), x + w - Math.min(font.width(alas), w - font.width(peso) - 8),
 				yRodape, TINTA_SUAVE, false);
-		if (mx >= x && mx < x + w && my >= yRodape - 1 && my < yRodape + 9)
+		if (toque.ler("peso", x, yRodape - 1, w, 10, mx, my))
 			dica.addAll(font.split(!capturada ? Textos.t("especie.peso.oculto") : alas.isEmpty() ? Textos.t("especie.peso.sem_ala")
 					: Textos.t("especie.peso.dica", alas), 200));
 
 		final String passiva = "◆ " + (!capturada ? "???" : esp.passiva() == null ? "-" : esp.passiva(lingua));
 		final int yPassiva = yRodape - 12;
 		g.drawString(font, LivroAntigo.caber(font, passiva, w), x, yPassiva, VERMELHA, false);
-		if (!capturada && mx >= x && mx < x + w && my >= yPassiva - 1 && my < yPassiva + 9)
+		final boolean naPassiva = toque.ler("passiva", x, yPassiva - 1, w, 10, mx, my);
+		if (!capturada && naPassiva)
 			dica.addAll(font.split(Textos.t("especie.passiva.oculta"), 200));
-		if (capturada && mx >= x && mx < x + w && my >= yPassiva - 1 && my < yPassiva + 9 && esp.passivaDescricao() != null) {
+		if (capturada && naPassiva && esp.passivaDescricao() != null) {
 			dica.addAll(font.split(Component.literal(passiva), 200));
 			dica.addAll(font.split(Component.literal(esp.passivaDescricao(lingua)), 200));
 		}
@@ -163,7 +164,7 @@ public class TelaEspecie extends TelaBase {
 			yHabito -= 11;
 			final boolean sabe = desc.conhecimento(esp.id()) != Descobertas.Conhecimento.DESCONHECIDA;
 			g.drawString(font, LivroAntigo.caber(font, Textos.s("especie.briga", sabe ? esp.habito(lingua) : "???"), w), x, yHabito, TINTA, false);
-			if (mx >= x && mx < x + w && my >= yHabito - 1 && my < yHabito + 9) {
+			if (toque.ler("habito", x, yHabito - 1, w, 10, mx, my)) {
 				dica.addAll(font.split(Textos.t("especie.briga.dica"), 200));
 				dica.addAll(font.split(sabe ? Component.literal(esp.habito(lingua)) : Textos.t("especie.briga.oculta"), 200));
 			}
@@ -175,7 +176,7 @@ public class TelaEspecie extends TelaBase {
 		if (!Pistas.onde(esp.id()).getString().isEmpty()) {
 			yHabito = yMora;
 			g.drawString(font, LivroAntigo.caber(font, Textos.s("especie.mora", sabeOnde ? Pistas.onde(esp.id()) : "???"), w), x, yMora, TINTA, false);
-			if (mx >= x && mx < x + w && my >= yMora - 1 && my < yMora + 9)
+			if (toque.ler("mora", x, yMora - 1, w, 10, mx, my))
 				dica.addAll(font.split(sabeOnde ? Pistas.texto(esp) : Textos.t("especie.mora.oculta"), 200));
 		}
 
@@ -193,7 +194,7 @@ public class TelaEspecie extends TelaBase {
 		g.drawString(font, Textos.s("especie.ficha"), x, yTitAtr, VERMELHA, false);
 		final String nv = Textos.s("especie.ficha.nivel");
 		g.drawString(font, nv, x + w - font.width(nv), yTitAtr, TINTA_SUAVE, false);
-		if (mx >= x && mx < x + w && my >= yTitAtr - 1 && my < yAtr + 20)
+		if (toque.ler("ficha", x, yTitAtr - 1, w, yAtr + 21 - yTitAtr, mx, my))
 			dica.addAll(font.split(capturada ? Textos.t("especie.ficha.dica") : Textos.t("especie.ficha.oculta"), 200));
 
 		// prancha com o modelo 3D de frente e a proporção de sexos no canto
@@ -225,7 +226,7 @@ public class TelaEspecie extends TelaBase {
 		final long sabidos = itens.stream().filter(i -> desc.conheceGolpe(esp.id(), i.id())).count();
 		final String n = sabidos + "/" + itens.size();
 		g.drawString(font, n, x + w - font.width(n), y, TINTA_SUAVE, false);
-		if (mx >= x && mx < x + w && my >= y - 1 && my < y + 9)
+		if (toque.ler("lista", x, y - 1, w, 10, mx, my))
 			dica.addAll(font.split(mestre ? Textos.t("especie.mestre.dica") : Textos.t("especie.nivel.dica"), 200));
 		int ly = y + 12;
 		if (itens.isEmpty()) {

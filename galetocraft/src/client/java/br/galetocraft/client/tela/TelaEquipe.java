@@ -144,7 +144,7 @@ public class TelaEquipe extends TelaBase {
 		if (eq.recebeuPena() && minecraft != null && minecraft.player != null
 				&& !minecraft.player.getInventory().contains((ItemStack i) -> i.is(ModItens.PENA_CAPTURA))) {
 			final int nx = x0 + LARGURA - 26, ny = y0 - 5;
-			final boolean s = Galinheiro.sobre(mx, my, nx, ny, 18, 18);
+			final boolean s = toque.ler("sem_pena", nx, ny, 18, 18, mx, my);
 			Terreiro.placa(g, nx, ny, 18, 18, s, false);
 			item(g, new ItemStack(ModItens.PENA_CAPTURA), nx + 3, ny + 3);
 			g.drawString(font, "?", nx + 12, ny + 9, Terreiro.DOURADO, true);
