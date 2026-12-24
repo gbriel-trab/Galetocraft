@@ -255,7 +255,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		return isAlive() && !emRinha() && !isDesmaiado() && !isLevantando();
 	}
 
-	/** Servidor: preso no feixe da Pena de alguém ({@code captura.Tentativas}). */
+	/** Preso no feixe da Pena de alguém: o servidor manda ({@code captura.Tentativas}) e quem vê acompanha ({@code FeixeDaPena}). */
 	private boolean preso;
 
 	public boolean preso() {

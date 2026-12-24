@@ -193,10 +193,22 @@
     "subtitle": "subtitles.galetocraft.pena.prende",
     "sounds": [
       {
-        "name": "minecraft:item.trident.return",
-        "type": "event",
-        "volume": 0.7,
-        "pitch": 1.6
+        "name": "minecraft:item/trident/return1",
+        "volume": 0.55,
+        "pitch": 1.6,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "minecraft:item/trident/return2",
+        "volume": 0.55,
+        "pitch": 1.6,
+        "attenuation_distance": 32
+      },
+      {
+        "name": "minecraft:item/trident/return3",
+        "volume": 0.55,
+        "pitch": 1.6,
+        "attenuation_distance": 32
       }
     ]
   },
@@ -205,7 +217,8 @@
     "sounds": [
       {
         "name": "minecraft:note/bd",
-        "preload": true
+        "preload": true,
+        "attenuation_distance": 32
       }
     ]
   },
@@ -214,7 +227,8 @@
     "sounds": [
       {
         "name": "minecraft:note/icechime",
-        "preload": true
+        "preload": true,
+        "attenuation_distance": 32
       }
     ]
   },
@@ -222,9 +236,9 @@
     "subtitle": "subtitles.galetocraft.pena.pegou",
     "sounds": [
       {
-        "name": "minecraft:entity.chicken.egg",
-        "type": "event",
-        "pitch": 0.8
+        "name": "minecraft:mob/chicken/plop",
+        "pitch": 0.8,
+        "attenuation_distance": 32
       }
     ]
   },
@@ -233,7 +247,8 @@
     "sounds": [
       {
         "name": "minecraft:note/flute",
-        "preload": true
+        "preload": true,
+        "attenuation_distance": 32
       }
     ]
   },
@@ -242,7 +257,8 @@
     "sounds": [
       {
         "name": "minecraft:note/bell",
-        "preload": true
+        "preload": true,
+        "attenuation_distance": 32
       }
     ]
   },
@@ -251,7 +267,8 @@
     "sounds": [
       {
         "name": "minecraft:note/flute",
-        "preload": true
+        "preload": true,
+        "attenuation_distance": 32
       }
     ]
   }

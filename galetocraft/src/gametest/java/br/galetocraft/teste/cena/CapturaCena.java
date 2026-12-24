@@ -3,6 +3,7 @@ package br.galetocraft.teste.cena;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.IntStream;
 
 import br.galetocraft.captura.CapturaPena;
 import br.galetocraft.captura.Cisma;
@@ -45,6 +46,8 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class CapturaCena implements CenaNoJogo {
 	private static final String SO = System.getenv().getOrDefault("GALETO_CAPTURA", "");
+	/** GALETO_FILME=1: foto em todos os ticks, para montar o momento em movimento. */
+	private static final boolean FILME = System.getenv("GALETO_FILME") != null;
 	/** A chance da última tentativa que dependeu da sorte. */
 	private static volatile int chance;
 	private Palco palco;
@@ -189,7 +192,7 @@ public final class CapturaCena implements CenaNoJogo {
 	/** Fotos nestes ticks, contados de agora. */
 	private void quadros(String nome, int... quando) {
 		int agora = 0;
-		for (int t : quando) {
+		for (int t : FILME ? IntStream.rangeClosed(1, quando[quando.length - 1]).toArray() : quando) {
 			palco.esperar(t - agora);
 			agora = t;
 			palco.foto(nome + "_" + (t < 10 ? "0" : "") + t);

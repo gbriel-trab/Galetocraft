@@ -102,7 +102,7 @@ public final class FeixeDaPena {
 			g.prender(true);
 			return;
 		}
-		g.prender(false);
+		solto(g);
 		for (Cena c : CENAS)
 			if (c.galeto == g)
 				c.mudar(f.momento());
@@ -117,14 +117,19 @@ public final class FeixeDaPena {
 			tonto = null;
 	}
 
-	/** Acabaram estas cenas: quem elas seguravam fica solto. */
+	/** Acabaram estas cenas: quem elas ainda seguravam fica solto. */
 	private static void tirar(Predicate<Cena> quais) {
 		CENAS.removeIf(c -> {
 			final boolean sai = quais.test(c);
 			if (sai)
-				c.galeto.prender(false);
+				solto(c.galeto);
 			return sai;
 		});
+	}
+
+	private static void solto(GaloEntity g) {
+		if (g.preso())
+			g.prender(false);
 	}
 
 	private static @Nullable Cena de(GaloEntity g) {
@@ -198,7 +203,7 @@ public final class FeixeDaPena {
 			if (this.momento == Momento.PRENDEU)
 				for (int i = 0; i < BATIDAS.length; i++)
 					if (this.idade == Math.round(BATIDAS[i] * this.dura)) {
-						tocar(ModSons.PENA_PULSA, 0.55f + 0.2f * i, SUBINDO[i]);
+						tocar(ModSons.PENA_PULSA, 0.7f + 0.15f * i, SUBINDO[i]);
 						tocar(ModSons.PENA_BATE, 0.5f, 0.8f + 0.1f * i);
 					}
 		}
