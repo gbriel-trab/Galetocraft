@@ -508,6 +508,7 @@ public final class MapaCena implements CenaNoJogo {
 		palco.contexto.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		palco.contexto.getInput().pressKey(InputConstants.KEY_SPACE);
 		palco.esperar(2);
+		Ponteiro.mover(palco, naTela(0.5, 0.5)); // a roda aproxima e afasta de onde o mouse está
 	}
 
 	/** Onde ficam as bancas em volta da vila: quatro coladas nela e duas mais longe. */
@@ -579,6 +580,8 @@ public final class MapaCena implements CenaNoJogo {
 			palco.contexto.getInput().scroll(1);
 			palco.esperar(1);
 		}
+		palco.contexto.getInput().pressKey(InputConstants.KEY_SPACE);
+		palco.esperar(1);
 
 		// arrastar leva o mapa junto; o espaço volta para o jogador
 		final double[] meio = naTela(0.5, 0.5);
@@ -603,11 +606,13 @@ public final class MapaCena implements CenaNoJogo {
 		palco.conferir(palco.noCliente(mc -> br.galetocraft.client.mapa.Rumo.ehEste(marco("vila"))), "Seguir");
 		Ponteiro.clicar(palco, toque("cartao.parar"));
 		palco.conferir(palco.noCliente(mc -> !br.galetocraft.client.mapa.Rumo.ehEste(marco("vila"))), "Parar de seguir");
-		Ponteiro.clicar(palco, naTela(14.5, 0.5));
-		palco.esperar(1);
+		palco.contexto.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		Ponteiro.clicar(palco, naTela(14.5, 0.5));
 		Ponteiro.mover(palco, 2, 2);
 		palco.foto("9_cartao_galeto");
+		Ponteiro.clicar(palco, toque("cartao.seguir"));
+		palco.conferir(palco.noCliente(mc -> Mapa.radar().vistos().stream().anyMatch(v -> v.quem.getUUID().equals(perto) && br.galetocraft.client.mapa.Rumo.ehEste(v))), "dá para seguir um galeto também");
+		Ponteiro.clicar(palco, toque("cartao.parar"));
 		Ponteiro.clicar(palco, toque("cartao.caminho"));
 		palco.conferirIgual("nenhuma", palco.tela(), "Mostrar o caminho fecha o mapa");
 		palco.esperar(25);
