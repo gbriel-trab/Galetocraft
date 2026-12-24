@@ -195,6 +195,7 @@ public final class LadoCena implements CenaNoJogo {
 
 	private void perto() {
 		perto("cocorak", true);
+		perto("quetzalcoco", true);
 		perto("cocorrego", true);
 		perto("taturico", false);
 	}
