@@ -38,8 +38,8 @@ public final class Mapinha {
 	private static final int MEDALHAO = 14, ARO = 6, FOLGA = 6, FOLGA_NORTE = 10;
 	/** Embaixo do canto da direita ficam os efeitos do Minecraft: duas fileiras de 25 pontos. */
 	private static final int EFEITOS = 52;
-	/** A plaquinha passa isto do pé da moldura; e as legendas do Minecraft, sete de uma vez, chegam a esta altura do chão. */
-	private static final int PLACA = 9, LEGENDAS = 100;
+	/** O galo passa isto do alto da moldura, e a plaquinha, do pé dela; e as legendas do Minecraft, sete de uma vez, chegam a esta altura do chão. */
+	private static final int GALO = 5, PLACA = 9, LEGENDAS = 100;
 	/** A barra dos chefes, no meio da tela. */
 	private static final int BARRA = 182;
 	/** Quanto tempo a distância nova fica escrita embaixo, e de quanto em quanto os grupos são refeitos, em tiques. */
@@ -50,6 +50,8 @@ public final class Mapinha {
 	private static int avisar, tiques, quantos;
 	/** Quantas linhas o placar do Minecraft tem agora; −1 = não há placar na tela. */
 	private static int placar = -1;
+	/** Até onde descem, à esquerda e à direita, as linhas do F3 que ficam na tela com ele fechado. */
+	private static int[] fixas = new int[2];
 	private static float[] redondo = {};
 	private static int raioDoRedondo;
 
@@ -75,6 +77,7 @@ public final class Mapinha {
 	static void tique() {
 		avisar = Math.max(0, avisar - 1);
 		placar = linhasDoPlacar(Minecraft.getInstance());
+		fixas = LinhasFixas.alturas(Minecraft.getInstance());
 		final List<Visto> vistos = Mapa.radar().vistos();
 		if (tiques++ % REFAZER == 0 || vistos.size() != quantos) {
 			quantos = vistos.size();
@@ -103,32 +106,33 @@ public final class Mapinha {
 		final Window janela = Minecraft.getInstance().getWindow();
 		final int altura = janela.getGuiScaledHeight(), lado = lado();
 		final boolean efeitos = !eu.getActiveEffects().isEmpty();
-		final Opcoes.Canto c = livre(Opcoes.mapinhaCanto(), altura, lado, efeitos, placar, Minecraft.getInstance().options.showSubtitles().get());
-		return new int[] { c == Opcoes.Canto.CIMA_ESQUERDA ? FOLGA : janela.getGuiScaledWidth() - lado - FOLGA, topo(c, altura, lado, efeitos) };
+		final Opcoes.Canto c = livre(Opcoes.mapinhaCanto(), altura, lado, efeitos, fixas, placar, Minecraft.getInstance().options.showSubtitles().get());
+		return new int[] { c == Opcoes.Canto.CIMA_ESQUERDA ? FOLGA : janela.getGuiScaledWidth() - lado - FOLGA, topo(c, altura, lado, efeitos, fixas) };
 	}
 
 	/** Onde o mapinha começa, de cima para baixo, em cada canto. */
-	static int topo(Opcoes.Canto canto, int altura, int lado, boolean efeitos) {
-		return switch (canto) {
-			case CIMA_ESQUERDA -> FOLGA_NORTE;
-			case CIMA_DIREITA -> FOLGA_NORTE + (efeitos ? EFEITOS : 0);
-			// embaixo dele ainda cabe a plaquinha
-			case BAIXO_DIREITA -> altura - lado - FOLGA_NORTE - 2;
-		};
+	static int topo(Opcoes.Canto canto, int altura, int lado, boolean efeitos, int[] fixas) {
+		final int noPe = altura - lado - FOLGA_NORTE - 2; // embaixo dele ainda cabe a plaquinha
+		return Math.min(noPe, switch (canto) {
+			case CIMA_ESQUERDA -> Math.max(FOLGA_NORTE, fixas[0] + GALO);
+			case CIMA_DIREITA -> Math.max(FOLGA_NORTE + (efeitos ? EFEITOS : 0), fixas[1] + GALO);
+			case BAIXO_DIREITA -> noPe;
+		});
 	}
 
 	/**
 	 * O canto que a pessoa escolheu, se o placar e as legendas do Minecraft, que moram na direita da tela, não ficariam embaixo dele. Senão, o
 	 * outro da direita; e, se nem esse serve, o da esquerda.
 	 *
+	 * @param fixas  até onde descem as linhas do F3, à esquerda e à direita
 	 * @param linhas quantas tem o placar; −1 = não há placar
 	 */
-	static Opcoes.Canto livre(Opcoes.Canto escolhido, int altura, int lado, boolean efeitos, int linhas, boolean legendas) {
+	static Opcoes.Canto livre(Opcoes.Canto escolhido, int altura, int lado, boolean efeitos, int[] fixas, int linhas, boolean legendas) {
 		// as contas de Gui: 9 pontos por linha, com o título em cima, um pouco acima do meio da tela
 		final int pe = altura / 2 + linhas * 3, titulo = pe - linhas * 9 - 10;
 		final int livre = Math.min(linhas < 0 ? altura : titulo, legendas ? altura - LEGENDAS : altura);
-		final boolean emCima = topo(Opcoes.Canto.CIMA_DIREITA, altura, lado, efeitos) + lado + PLACA <= livre;
-		final boolean embaixo = !legendas && (linhas < 0 || topo(Opcoes.Canto.BAIXO_DIREITA, altura, lado, efeitos) >= pe);
+		final boolean emCima = topo(Opcoes.Canto.CIMA_DIREITA, altura, lado, efeitos, fixas) + lado + PLACA <= livre;
+		final boolean embaixo = !legendas && (linhas < 0 || topo(Opcoes.Canto.BAIXO_DIREITA, altura, lado, efeitos, fixas) >= pe);
 		if (escolhido == Opcoes.Canto.CIMA_ESQUERDA || (escolhido == Opcoes.Canto.CIMA_DIREITA ? emCima : embaixo))
 			return escolhido;
 		return emCima ? Opcoes.Canto.CIMA_DIREITA : embaixo ? Opcoes.Canto.BAIXO_DIREITA : Opcoes.Canto.CIMA_ESQUERDA;
