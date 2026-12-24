@@ -10,9 +10,10 @@ import net.minecraft.world.item.ItemStack;
 import org.jspecify.annotations.Nullable;
 
 /**
- * O que ajuda um galeto na Rinha. São três jeitos, sem misturar: a comida sai da mochila no meio da luta e gasta a vez; a
- * marmita vai com o galeto e é comida quando ele entra na próxima; o adereço fica com ele até ser tirado. Cada galeto leva uma
- * coisa só, marmita ou adereço: é o agrado dele. O que cada um faz está em {@code rinha/Agrados}; os números, em {@link Numeros}.
+ * O que ajuda um galeto na Rinha. São três jeitos, sem misturar: a comida sai da mochila no meio da luta e gasta a vez (menos o
+ * Caldo de Cana); a marmita vai com o galeto e é comida quando ele entra na próxima; o adereço fica com ele até ser tirado. Cada
+ * galeto leva uma coisa só, marmita ou adereço: é o agrado dele. O que cada um faz está em {@code rinha/Agrados}; os números, em
+ * {@link Numeros}.
  */
 public enum ItemDeRinha {
 	BROA_DE_FUBA(Uso.COMIDA),
