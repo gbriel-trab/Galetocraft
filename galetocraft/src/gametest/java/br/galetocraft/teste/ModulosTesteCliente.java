@@ -38,7 +38,7 @@ public class ModulosTesteCliente implements FabricClientGameTest {
 
 	@Override
 	public void runTest(ClientGameTestContext contexto) {
-		final String pedido = System.getenv("GALETO_MODULO");
+		final String pedido = System.getenv("GALETO_MODULO") == null && System.getenv("GALETO_DEDICADO") != null ? "" : System.getenv("GALETO_MODULO");
 		if (pedido == null)
 			return;
 		TesteLeve.preparar(contexto, 854, 480);
