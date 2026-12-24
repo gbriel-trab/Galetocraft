@@ -57,7 +57,8 @@ processResources {
 	inputs.property "version", version
 
 	filesMatching("fabric.mod.json") {
-		expand "version": version
+		// sem isto o "\n" da descrição vira uma quebra de linha de verdade, e o arquivo deixa de ser JSON
+		expand(["version": version]) { escapeBackslash = true }
 	}
 }
 
