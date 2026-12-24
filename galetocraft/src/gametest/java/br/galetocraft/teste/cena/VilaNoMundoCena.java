@@ -40,7 +40,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * GALETO_MUNDO=inteiro: as vilas nascendo com o terreno, em campo, ladeira, mata e beira d'água. O jogo tem de achar a mais perto sem
  * criar terreno, e no lugar em que ele diz tem de haver mesmo a vila. GALETO_VILA=ladeira,agua,mata,cidade escolhe quais visitar.
- * Com GALETO_ESTILO=praia, vai só às daquele estilo (GALETO_VILA=sitio,vila,cidade).
+ * Com GALETO_ESTILO=praia, vai só às daquele estilo: sitio, vila e cidade são as mais perto do meio do mundo.
  */
 public final class VilaNoMundoCena implements CenaNoJogo {
 	private static final TagKey<Structure> VILAS = TagKey.create(Registries.STRUCTURE, Identifier.fromNamespaceAndPath("galetocraft", "vilas"));
@@ -55,26 +55,29 @@ public final class VilaNoMundoCena implements CenaNoJogo {
 			p.onUpdateAbilities();
 		});
 		final String estilo = System.getenv("GALETO_ESTILO");
-		if (estilo != null) { // só as deste estilo, as mais perto do meio do mundo
-			for (String tamanho : System.getenv().getOrDefault("GALETO_VILA", "sitio,vila,cidade").split(","))
-				visitar(palco, doEstilo(palco, tamanho, estilo), estilo + "_" + tamanho);
-			palco.conferirIgual(List.of(), reclamacoes(), "o Minecraft não reclama das vilas no registro do jogo");
-			return;
+		if (estilo == null) {
+			custo(palco);
+			conferirComOJogo(palco);
 		}
-		custo(palco);
-		conferirComOJogo(palco);
-		final Map<Vila, double[]> todas = levantar(palco);
-		final List<String> pedidas = List.of(System.getenv().getOrDefault("GALETO_VILA", "ladeira,agua,mata,cidade").split(","));
-		if (pedidas.contains("ladeira"))
-			visitar(palco, melhor(todas, "vila", 0), "ladeira");
-		if (pedidas.contains("agua"))
-			visitar(palco, melhor(todas, "sitio", 1), "agua");
-		if (pedidas.contains("mata"))
-			visitar(palco, melhor(todas, "vila", 2), "mata");
-		if (pedidas.contains("cidade"))
-			visitar(palco, melhor(todas, "cidade", 0), "cidade");
-		if (pedidas.contains("mais"))
-			visitar(palco, melhor(todas, "vila", 1), "mais");
+		Map<Vila, double[]> todas = null;
+		for (String qual : System.getenv().getOrDefault("GALETO_VILA", estilo == null ? "ladeira,agua,mata,cidade" : "sitio,vila,cidade").split(",")) {
+			final Vila v;
+			if (estilo != null && List.of("sitio", "vila", "cidade").contains(qual))
+				v = doEstilo(palco, qual, estilo);
+			else {
+				if (todas == null)
+					todas = levantar(palco, estilo);
+				v = switch (qual) {
+					case "ladeira" -> melhor(todas, "vila", 0);
+					case "agua" -> melhor(todas, "sitio", 1);
+					case "mata" -> melhor(todas, "vila", 2);
+					case "cidade" -> melhor(todas, "cidade", 0);
+					case "mais" -> melhor(todas, "vila", 1);
+					default -> throw new AssertionError("não conheço o lugar " + qual);
+				};
+			}
+			visitar(palco, v, estilo == null ? qual : estilo + "_" + qual);
+		}
 		palco.conferirIgual(List.of(), reclamacoes(), "o Minecraft não reclama das vilas no registro do jogo");
 	}
 
@@ -135,8 +138,8 @@ public final class VilaNoMundoCena implements CenaNoJogo {
 		}
 	}
 
-	/** As vilas de uma região grande, com o quanto o chão sobe e desce em cada uma, e quanto dela cai em água e em mata. */
-	private static Map<Vila, double[]> levantar(Palco palco) {
+	/** As vilas de uma região grande (todas, ou as de um estilo), com o quanto o chão sobe e desce em cada uma, e quanto dela cai em água e em mata. */
+	private static Map<Vila, double[]> levantar(Palco palco, String estilo) {
 		final Map<Vila, double[]> l = new LinkedHashMap<>();
 		for (int x = -4000; x <= 4000; x += 800)
 			for (int z = -4000; z <= 4000; z += 800) {
@@ -144,13 +147,14 @@ public final class VilaNoMundoCena implements CenaNoJogo {
 				palco.fazerNoServidor(p -> {
 					final ServerLevel m = (ServerLevel) p.level();
 					final Vila v = Vilas.maisPerto(m, daqui, 3000);
-					if (v != null && !l.containsKey(v))
+					if (v != null && !l.containsKey(v) && (estilo == null || v.estilo().equals(estilo)))
 						l.put(v, relevo(m, v));
 				});
 			}
 		palco.log(l.size() + " vilas: " + l.entrySet().stream().map(e -> String.format(Locale.ROOT, "%s %s: %.0f de desnível, %.0f%% de água, %.0f%% de mata", e.getKey().tamanho(), e.getKey().praca().toShortString(), e.getValue()[0],
 				e.getValue()[1] * 100, e.getValue()[2] * 100)).toList());
-		palco.conferir(l.keySet().stream().map(Vila::tamanho).distinct().count() == 3, "há sítio, vila e cidade nesta região");
+		if (estilo == null)
+			palco.conferir(l.keySet().stream().map(Vila::tamanho).distinct().count() == 3, "há sítio, vila e cidade nesta região");
 		return l;
 	}
 
@@ -173,7 +177,7 @@ public final class VilaNoMundoCena implements CenaNoJogo {
 	}
 
 	private static Vila melhor(Map<Vila, double[]> todas, String tamanho, int por) {
-		return todas.entrySet().stream().filter(e -> e.getKey().tamanho().equals(tamanho)).max(Comparator.comparingDouble(e -> e.getValue()[por])).orElseThrow().getKey();
+		return todas.entrySet().stream().filter(e -> e.getKey().tamanho().equals(tamanho)).max(Comparator.comparingDouble(e -> e.getValue()[por])).orElseThrow(() -> new AssertionError("não há " + tamanho + " na região")).getKey();
 	}
 
 	private static void visitar(Palco palco, Vila v, String nome) {
@@ -223,7 +227,7 @@ public final class VilaNoMundoCena implements CenaNoJogo {
 			VilaCena.daPraca(palco, l, nome + "_praca" + (hora < 13000 ? "_tarde" : "_noite"));
 		}
 		palco.comando("time set 3000");
-		if (nome.equals("ladeira"))
+		if (nome.endsWith("ladeira"))
 			semMestrePerto(palco, l);
 	}
 
