@@ -54,8 +54,13 @@ public record Marco(String tipo, Identifier desenho, ResourceKey<Level> mundo, B
 		return tipo.equals("comerciante");
 	}
 
-	/** É o mesmo lugar, mesmo que o nome ou o desenho tenham mudado? */
+	/** Gente que vem pela estrada: o lugar dela muda a cada vez que o servidor conta. */
+	private boolean anda() {
+		return tipo.equals("galista") || tipo.equals("mascate");
+	}
+
+	/** É o mesmo lugar, mesmo que o nome ou o desenho tenham mudado? Quem anda é o mesmo pelo nome, onde quer que esteja. */
 	public boolean mesmo(@Nullable Marco outro) {
-		return outro != null && tipo.equals(outro.tipo) && mundo == outro.mundo && onde.equals(outro.onde);
+		return outro != null && tipo.equals(outro.tipo) && mundo == outro.mundo && (onde.equals(outro.onde) || anda() && nome.equals(outro.nome));
 	}
 }

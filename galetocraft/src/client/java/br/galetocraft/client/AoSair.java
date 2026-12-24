@@ -19,11 +19,16 @@ public final class AoSair {
 	static {
 		ClientPlayConnectionEvents.DISCONNECT.register((conexao, mc) -> saiu = true);
 		ClientTickEvents.START_CLIENT_TICK.register(mc -> {
-			if (!saiu)
-				return;
-			saiu = false;
-			TAREFAS.forEach(Runnable::run);
+			if (saiu)
+				esquecer();
 		});
+		// numa rede de servidores, o jogador passa de um para o outro sem a conexão cair: antes do primeiro aviso do novo, esquece o velho
+		ClientPlayConnectionEvents.INIT.register((conexao, mc) -> esquecer());
+	}
+
+	private static void esquecer() {
+		saiu = false;
+		TAREFAS.forEach(Runnable::run);
 	}
 
 	public static void registrar(Runnable tarefa) {

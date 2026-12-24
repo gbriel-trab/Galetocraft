@@ -36,28 +36,37 @@ public final class Figuras implements GuiElementRenderState {
 	private final @Nullable ScreenRectangle corte;
 	private @Nullable ScreenRectangle limites;
 	private final TextureSetup textura;
-	private final int diametro, lado;
+	private final float lado;
 	private final FloatArrayList pontos = new FloatArrayList();
 	private final IntArrayList cores = new IntArrayList();
 	private float x0 = Float.MAX_VALUE, y0 = Float.MAX_VALUE, x1 = -Float.MAX_VALUE, y1 = -Float.MAX_VALUE;
 
-	/** @param pedido o diâmetro ideal do medalhão, em pixels: vale a folha mais parecida, sem esticar */
+	/** @param pedido o diâmetro ideal do medalhão, em pixels: vale a folha mais parecida, sem esticar enquanto dá */
 	public Figuras(GuiGraphics g, int pedido) {
-		int d = FOLHAS[0];
-		for (int f : FOLHAS)
-			if (Math.abs(f - pedido) < Math.abs(d - pedido))
-				d = f;
+		final int d = folha(pedido);
 		pose = new Matrix3x2f(g.pose());
 		corte = g.scissorStack.peek();
-		diametro = d;
-		lado = 2 * Math.ceilDiv(d * 10, 14) + 2;
+		lado = (2 * Math.ceilDiv(d * 10, 14) + 2) * aumento(pedido);
 		final AbstractTexture folha = Minecraft.getInstance().getTextureManager().getTexture(GaletocraftMod.id("textures/gui/mapa/galetos_" + d + ".png"));
 		textura = TextureSetup.singleTexture(folha.getTextureView(), folha.getSampler());
 	}
 
-	/** O diâmetro do medalhão que está sendo usado, em pixels. */
-	public int diametro() {
-		return diametro;
+	/** A folha mais parecida com este diâmetro. */
+	static int folha(int pedido) {
+		int d = FOLHAS[0];
+		for (int f : FOLHAS)
+			if (Math.abs(f - pedido) < Math.abs(d - pedido))
+				d = f;
+		return d;
+	}
+
+	/**
+	 * Quanto a folha cresce. Até um terço menor do que o pedido, ela fica do tamanho dela: nítida vale mais do que exata. Numa tela 4K nem a
+	 * maior chega lá, e a figura encolheria até o anel de um lugar sumir embaixo do desenho dele.
+	 */
+	static float aumento(int pedido) {
+		final float falta = (float) pedido / folha(pedido);
+		return falta > 1.34f ? falta : 1;
 	}
 
 	/** O galeto deste número, ou só o vulto dele. */

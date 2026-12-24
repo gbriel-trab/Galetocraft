@@ -21,6 +21,10 @@ public final class Rumo {
 	private static @Nullable Marco lugar;
 	/** O galeto seguido, pelo número da entidade; −1 = nenhum. */
 	private static int galeto = -1;
+	/** A que distância ele estava da última vez que apareceu. */
+	private static double estava;
+	/** Até aqui a pessoa vê o que foi feito dele: é onde o feixe da Pena se parte. */
+	private static final int VISTA = 24;
 
 	private Rumo() {}
 
@@ -32,6 +36,7 @@ public final class Rumo {
 	public static void seguir(Radar.Visto v) {
 		lugar = null;
 		galeto = v.quem.getId();
+		estava = v.longe();
 	}
 
 	public static void parar() {
@@ -70,7 +75,11 @@ public final class Rumo {
 	static void tique(Minecraft mc, LocalPlayer eu, List<Marco> marcos, Radar radar) {
 		if (galeto >= 0) {
 			final Radar.Visto v = radar.achar(galeto);
-			if (v == null)
+			if (v != null)
+				estava = v.longe();
+			if (v == null && estava <= VISTA)
+				parar(); // quase sempre foi ela que o pegou: um aviso agora apagaria o da captura
+			else if (v == null)
 				acabar(mc, Textos.t("mapa.rumo.sumiu"), false);
 			else if (v.quem.distanceTo(eu) <= DadosMapa.get().chegou())
 				acabar(mc, Textos.t("mapa.rumo.chegou.galeto"), true);
