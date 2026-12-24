@@ -13,6 +13,15 @@ public final class PalcoDeTeste {
 	public static List<String> rodar(ClientGameTestContext contexto, TestServerContext servidor, String nome, CenaNoJogo cena) {
 		final Palco palco = new Palco(contexto, servidor, nome);
 		palco.limpar();
+		return rodar(palco, cena);
+	}
+
+	/** Sem limpar nada antes: a cena quer o mundo como ele abriu, com o jogador onde ficou. */
+	public static List<String> comoAbriu(ClientGameTestContext contexto, TestServerContext servidor, String nome, CenaNoJogo cena) {
+		return rodar(new Palco(contexto, servidor, nome), cena);
+	}
+
+	private static List<String> rodar(Palco palco, CenaNoJogo cena) {
 		final String lingua = palco.noCliente(mc -> mc.options.languageCode);
 		try {
 			cena.rodar(palco);
