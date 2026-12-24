@@ -142,6 +142,19 @@ class ComercioTest {
 	}
 
 	/** De noite não há oferta nem xepa, mas o freguês e a terra continuam valendo: nunca sai mais caro que o preço de sempre. */
+	/** Troca custa zero: a tela divide pelo preço cheio para escrever o desconto, e o jogo fechava com erro para o freguês do mascate. */
+	@Test
+	void soTemDescontoOQueCustaGraos() {
+		D.bancas().forEach((o, b) -> {
+			for (int dia = 0; dia < 30; dia++)
+				for (Prateleira.Vaga v : Prateleira.montar(b, "", 1, dia))
+					for (int dias = 0; dias <= 30; dias++) {
+						final Preco p = Prateleira.preco(D, v.oque(), "", dias, v.oferta(), true, 9500);
+						assertTrue(p.motivo() == Motivo.NENHUM ? p.graos() == v.oque().preco() : p.graos() < v.oque().preco(), o + ", " + dias + " dias de freguês, " + v.oque() + ": " + p);
+					}
+		});
+	}
+
 	@Test
 	void pelaJanelaOPrecoEODeSempre() {
 		final Mercadoria broa = uma("galetocraft:broa_de_fuba", 20);
