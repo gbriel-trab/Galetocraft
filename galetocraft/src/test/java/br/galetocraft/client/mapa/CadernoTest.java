@@ -52,6 +52,19 @@ class CadernoTest {
 		assertEquals(existe, Files.isRegularFile(arquivo), arquivo.toString());
 	}
 
+	/** De outra altura, uma coluna pode não ter chão para mostrar (o teto do Nether, o vazio do Fim): o que já se viu ali fica. */
+	@Test
+	void oQueNaoSeVeNaoApaga() throws Exception {
+		final Caderno c = new Caderno(pasta, linha::add);
+		guardar(c, 0, 0, cores(0, 0));
+		final int[] furada = cores(1, 0);
+		furada[18] = 0;
+		guardar(c, 0, 0, furada);
+		assertEquals(cores(0, 0)[18], ler(c, 2, 1), "a coluna sem chão guarda a cor de antes");
+		assertEquals(cores(1, 0)[19], ler(c, 3, 1), "e a do lado muda");
+		c.fechar();
+	}
+
 	/** O disco encheu, ou o antivírus segurou o arquivo: a folha continua por gravar, e vai quando der. */
 	@Test
 	void oQueNaoGravouVaiNaProxima() throws Exception {
