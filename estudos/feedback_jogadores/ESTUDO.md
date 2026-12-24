@@ -39,6 +39,19 @@ Na segunda vez, no mesmo dia:
   - o espantalho fica como está;
   - quem apanha fora da Rinha só foge: não se machuca nem some.
 
+Na terceira vez, em 24/12/2026:
+
+- **Quatorze artes aprovadas:** os oito quadros das alas, o balaio, o estandarte, os desenhos da cartela, o galo do telhado, o arrasta-pé e a pena dourada.
+- **Os Mestres não:** "Quero algo mais caprichado e original para cada um". Os sete foram refeitos um por um na 0.4.0 e esperam a aprovação.
+- **Cinco perguntas respondidas:**
+  - o nível do galeto continua aparecendo na mira;
+  - o mato passa a pagar mais XP (feito na 0.4.0);
+  - a vara de blaze continua vindo do balaio;
+  - o galeto do jogador fica sempre à esquerda, embaixo do cartão dele, também contra os do mato (feito na 0.4.0);
+  - depois disso, a vez era de refazer os itens (feito na 0.4.0, junto com as penas de captura, as vilas, o comércio e o mapa que o dono pediu no mesmo dia).
+
+As ideias que vieram depois estão em [ideias_dezembro/ESTUDO.md](../ideias_dezembro/ESTUDO.md).
+
 ## O que os jogadores mais repetem
 
 - **Sobra bicho, falta motivo.** Quem avalia o Cobblemon, o mod de Pokémon para Minecraft, gosta, mas pede metas e um objetivo final. Ideias: 19. Sete plumas no estandarte, 21. Galista de passagem, 23. Noite dos sete Mestres.
@@ -859,4 +872,4 @@ Não são ideias: são coisas do jogo de 22/12 que a leitura ajudou a enxergar. 
 
 ## Próximo passo
 
-Tudo o que o dono aprovou está no jogo, menos duas ideias da gaveta: Puxou a quem? (`puxou`) e Padrinho de pintinho (`padrinho`) esperam os ninhos. As artes desta leva e quatro perguntas de regra esperam a resposta do dono na página de sugestões. O que ainda falta no mod está em `JOGABILIDADE.md`, na parte "O que falta".
+Tudo o que o dono aprovou está no jogo, menos duas ideias da gaveta: Puxou a quem? (`puxou`) e Padrinho de pintinho (`padrinho`) esperam os ninhos. As artes daquela leva e as perguntas de regra foram respondidas em 24/12; as artes da 0.4.0 e as [ideias novas](../ideias_dezembro/ESTUDO.md) esperam a resposta do dono na página de sugestões. O que ainda falta no mod está em `JOGABILIDADE.md`, na parte "O que falta".
