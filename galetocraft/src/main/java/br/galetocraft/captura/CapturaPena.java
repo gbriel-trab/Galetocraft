@@ -298,11 +298,11 @@ public final class CapturaPena {
 		return new Lance(indice, false, false, cismou);
 	}
 
-	/** Capturado no meio da Rinha: a pena especial se gasta, se fez diferença, e ele entra no Bando. */
-	public static EquipeTreinador.Guardado guardarDaRinha(ServerPlayer jogador, GaloEntity dele, Lance lance) {
+	/** Capturado no meio da Rinha: a pena especial se gasta, se fez diferença, e ele entra no Bando. Null se ela já não está com o jogador. */
+	public static EquipeTreinador.@Nullable Guardado guardarDaRinha(ServerPlayer jogador, GaloEntity dele, Lance lance) {
 		final PenaEspecial pena = especial(lance.indice());
-		if (lance.gasta())
-			gastar(jogador, pena, ItemStack.EMPTY);
+		if (lance.gasta() && !gastar(jogador, pena, ItemStack.EMPTY))
+			return null;
 		return guardar(jogador, dele.dadosEspecie(), dele.individuo(), pena, true);
 	}
 

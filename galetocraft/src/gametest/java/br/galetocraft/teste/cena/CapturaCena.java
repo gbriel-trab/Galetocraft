@@ -665,21 +665,37 @@ public final class CapturaCena implements CenaNoJogo {
 		palco.fazerNoServidor(p -> CapturaPena.sorteDoTeste = null);
 		RinhaNoPalco.ateOFim(palco, 60);
 
+		// a especial que ia pegar saiu da mochila no meio do suspense: não há captura de graça
+		final UUID f = outraRinha();
+		palco.fazerNoCliente(mc -> ((TelaRinha) mc.screen).enviar("captura", chumbo));
+		palco.conferir(palco.esperarAte(80, () -> mostra(f) == Momento.PRENDEU), "o feixe aparece na arena");
+		palco.fazerNoServidor(p -> p.getInventory().clearOrCountMatchingItems(i -> PenaEspecial.de(i) == PenaEspecial.CHUMBO, -1, p.inventoryMenu.getCraftSlots()));
+		palco.conferir(palco.esperarAte(400, () -> palco.noServidor(p -> !GerenciadorRinhas.emRinha(p))), "sem a pena, a Rinha acaba");
+		palco.conferirIgual(0, noBando("carangoco"), "e ele não vem de graça");
+		palco.conferir(palco.noServidor(p -> achar(p, f) != null && achar(p, f).desafiavel()), "continua no mato, solto");
+		palco.fazerNoServidor(p -> p.getInventory().add(new ItemStack(PenaEspecial.CHUMBO.item(), 2)));
+
 		// de novo, agora pega: a especial sai do inventário
-		palco.bando("cocorak:30", "cocorion:30");
-		palco.semNinguem();
-		palco.comando("tp @p 0.5 -60 0.5 0 0");
-		final UUID h = RinhaNoPalco.indomado(palco, "carangoco:30", 0.5, 5.5);
-		palco.conferir(RinhaNoPalco.lancar(palco, h), "outra Rinha");
-		RinhaNoPalco.vez(palco);
-		palco.esperar(50);
-		palco.fazerNoServidor(GerenciadorRinhas::testeEnfraquecerAdversario);
-		PenaNoPalco.sorte(palco, true);
+		final UUID h = outraRinha();
 		palco.fazerNoCliente(mc -> ((TelaRinha) mc.screen).enviar("captura", chumbo));
 		fotosDoFeixe("8_rinha_pegou", h);
 		palco.conferir(palco.esperarAte(400, () -> palco.noServidor(p -> !GerenciadorRinhas.emRinha(p))), "a Rinha acaba");
 		palco.conferirIgual(1, noBando("carangoco"), "ele vem");
 		palco.conferirIgual(1, palco.noServidor(p -> p.getInventory().countItem(PenaEspecial.CHUMBO.item())), "e a pena de Chumbo se gasta");
+	}
+
+	/** Contra um pesado do mato quase caindo, na vez do jogador, com a sorte do lado dele. */
+	private UUID outraRinha() {
+		palco.bando("cocorak:30", "cocorion:30");
+		palco.semNinguem();
+		palco.comando("tp @p 0.5 -60 0.5 0 0");
+		final UUID g = RinhaNoPalco.indomado(palco, "carangoco:30", 0.5, 5.5);
+		palco.conferir(RinhaNoPalco.lancar(palco, g), "outra Rinha");
+		RinhaNoPalco.vez(palco);
+		palco.esperar(50);
+		palco.fazerNoServidor(GerenciadorRinhas::testeEnfraquecerAdversario);
+		PenaNoPalco.sorte(palco, true);
+		return g;
 	}
 
 	private void fotosDoFeixe(String nome, UUID g) {
