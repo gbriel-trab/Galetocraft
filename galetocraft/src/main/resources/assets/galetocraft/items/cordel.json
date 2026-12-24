@@ -1,6 +1,6 @@
 {
-	"model": {
-		"type": "minecraft:model",
-		"model": "galetocraft:item/cordel"
-	}
+  "model": {
+    "type": "minecraft:model",
+    "model": "galetocraft:item/cordel"
+  }
 }
