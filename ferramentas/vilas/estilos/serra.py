@@ -945,3 +945,167 @@ def sobradinhos(c):
     ipe_da_serra(p, 15, C + 5, 14, 3, 4, 2.3)
     p.marcar("ponto", 3, C + 1, 1).marcar("ponto", 9, C + 3, 3).marcar("ponto", 15, C + 5, 3)
     return p.fechar()
+
+
+# ------------------------------------------------------------------ o marco: a torre do sino
+def mostrador(p, cx, cy, z, lado):
+    """O relógio: aro de pedra que salta da parede, vidro branco com a luz acesa atrás e ponteiros finos de ferro, marcando três horas."""
+    dz = PASSO[lado][1]
+    for a in range(-3, 4):
+        for b in range(-3, 4):
+            r = math.hypot(a, b)
+            if r <= 2.6:
+                p.por(cx + a, cy + b, z, "white_stained_glass").por(cx + a, cy + b, z - dz, "ochre_froglight[axis=y]")
+            elif r <= 3.45:
+                p.por(cx + a, cy + b, z + dz, "chiseled_tuff_bricks" if not a * b else "polished_tuff")
+    for b in (0, 1, 2):
+        p.por(cx, cy + b, z + dz, "iron_chain[axis=y]")
+    p.por(cx + dz, cy, z + dz, "iron_chain[axis=x]")
+    for a, b in ((-dz * 2, 0), (0, -2), (dz * 2, 0)):
+        p.por(cx + a, cy + b, z + dz, "polished_blackstone_button[face=wall,facing=%s]" % lado)
+
+
+def sino_grande(p, x, y, z):
+    """Campânula de cobre de três por três, com o sino de verdade fazendo de badalo. (x, y, z) é o topo dela."""
+    p.por(x, y, z, "waxed_copper_block")
+    for lado, (dx, dz) in PASSO.items():
+        p.por(x + dx, y, z + dz, "waxed_cut_copper_stairs[facing=%s]" % OPOSTO[lado])
+        p.por(x + dx, y - 1, z + dz, "waxed_cut_copper_stairs[facing=%s,half=top]" % OPOSTO[lado])
+    for a in (-1, 1):
+        for b in (-1, 1):
+            p.por(x + a, y - 1, z + b, "waxed_cut_copper_slab[type=top]")
+    p.por(x, y - 1, z, "bell[attachment=ceiling,facing=north]").marcar("sino", x, y - 1, z)
+
+
+def torre(c):
+    """O marco da serra: a torre do relógio, branca de canto de pedra. Embaixo ela é um arco por onde se passa; uma escada de pedra sobe por fora até a
+    varanda, o relógio fica aceso de noite e, lá no alto, o sino toca debaixo de um telhado de ponta com um galo que gira. Do lado mora o relojoeiro."""
+    e, C = E, CHAO
+    p = Peca(21, 42, 19)
+    a, b, d, g = tintas(c)
+    G, K, T, R = C + 7, C + 17, C + 21, C + 28                                  # varanda, meio do relógio, piso do sino e beiral
+    p.encher((0, C, 0), (20, C, 3), e.pedra)
+    # o pé: um arco que atravessa a torre
+    alicerce(p, e, 6, 4, 14, 12)
+    p.encher((7, C, 4), (13, C, 12), LISA).encher((6, C + 1, 4), (14, G - 2, 12), e.parede).encher((6, C + 1, 4), (14, C + 1, 12), MURO)
+    for x in (6, 14):
+        for z in (4, 12):
+            p.encher((x, C + 1, z), (x, G - 2, z), SABAO)
+    p.encher((6, G - 1, 4), (14, G - 1, 12), SABAO).encher((8, C + 1, 4), (12, C + 4, 12), "air").encher((9, C + 5, 4), (11, C + 5, 12), "air")
+    for z in range(4, 13):
+        for x, dentro, lado in ((8, 9, "west"), (12, 11, "east")):
+            p.por(x, C + 4, z, "tuff_brick_stairs[facing=%s,half=top]" % lado).por(dentro, C + 5, z, "tuff_brick_stairs[facing=%s,half=top]" % lado)
+    for z in (4, 12):
+        p.por(10, G - 1, z, "chiseled_tuff_bricks").por(8, C + 5, z, "polished_tuff").por(12, C + 5, z, "polished_tuff")
+        for x in (7, 13):
+            p.encher((x, C + 1, z), (x, C + 3, z), "polished_tuff")
+    p.por(10, C + 5, 8, e.luz + "[hanging=true]")
+    lampiao_de_parede(p, 7, C + 3, 4), lampiao_de_parede(p, 13, C + 3, 4)
+    # a varanda em volta
+    p.encher((6, G, 4), (14, G, 12), LISA)
+    for x in range(5, 16):
+        for z in range(3, 14):
+            if x in (5, 15) or z in (3, 13):
+                canto = x in (5, 15) and z in (3, 13)
+                p.por(x, G, z, "tuff_brick_stairs[facing=%s,half=top]" % ("south" if z == 3 else "north" if z == 13 else "east" if x == 5 else "west"))
+                p.por(x, G + 1, z, SABAO if canto else "iron_bars")
+                if canto:
+                    p.por(x, G + 2, z, e.luz)
+    for i, (x, z) in enumerate(((7, 3), (13, 3), (15, 6), (15, 10), (7, 13), (13, 13))):
+        p.por(x, G + 2, z, (a, b, d, g)[i % 4].flores[i % 3])
+    # o corpo
+    p.paredes((7, G + 1, 5), (13, T, 11), e.parede).encher((8, G + 1, 6), (12, T - 1, 10), "air").encher((8, T, 6), (12, T, 10), e.piso)
+    for x in (7, 13):
+        for z in (5, 11):
+            p.encher((x, G + 1, z), (x, R - 1, z), SABAO)
+    p.paredes((7, C + 13, 5), (13, C + 13, 11), SABAO).encher((8, C + 13, 6), (12, C + 13, 10), e.piso)
+    entrada(p, a, 10, G + 1, 5)
+    vao(p, b, 7, G + 3, 8, "west"), vao(p, d, 13, G + 3, 8, "east"), vao(p, g, 10, G + 3, 11, "south")
+    mostrador(p, 10, K, 5, "north"), mostrador(p, 10, K, 11, "south")
+    vao(p, g, 7, K, 8, "west", k=1), vao(p, a, 13, K, 8, "east", k=1)
+    # o sino, num andar aberto dos quatro lados
+    for x in range(6, 15):
+        for z in range(4, 13):
+            if x in (6, 14) or z in (4, 12):
+                p.por(x, T, z, "tuff_brick_slab[type=top]")
+    p.paredes((7, T, 5), (13, T, 11), SABAO).paredes((7, R - 1, 5), (13, R - 1, 11), SABAO)
+    p.encher((8, T + 1, 5), (12, R - 2, 11), "air").encher((7, T + 1, 6), (13, R - 2, 10), "air").encher((8, R - 1, 6), (12, R - 1, 10), "dark_oak_planks")
+    for lado, (dx, dz) in PASSO.items():
+        ex, ez = (1, 0) if dz else (0, 1)
+        for i in range(-2, 3):
+            p.por(10 + 3 * dx + ex * i, T + 1, 8 + 3 * dz + ez * i, "iron_bars")
+        for i in (-2, 2):
+            p.por(10 + 3 * dx + ex * i, R - 2, 8 + 3 * dz + ez * i, "tuff_brick_stairs[facing=%s,half=top]" % (("east" if i > 0 else "west") if dz else ("south" if i > 0 else "north")))
+        p.por(10 + 3 * dx, R - 1, 8 + 3 * dz, "chiseled_tuff_bricks")
+    p.por(10, R - 2, 8, "iron_chain[axis=y]")
+    sino_grande(p, 10, R - 3, 8)
+    for x in (8, 12):
+        for z in (6, 10):
+            luz(p, x, R - 1, z)
+    t = Canal(e)
+    topo = t.quatro_aguas(6, 14, 4, 12, R, "beEE")
+    t.pontas.clear()
+    t.por(p, anel(7, 13, 5, 11))
+    cachorros(p, 7, 13, 5, 11, R - 1)
+    p.por(10, topo, 8, SABAO).por(10, topo + 1, 8, "galetocraft:galo_do_telhado[half=lower,facing=north,apoio=cheio]", dict(id="galetocraft:galo_do_telhado"))
+    p.por(10, topo + 2, 8, "galetocraft:galo_do_telhado[half=upper,facing=north,apoio=cheio]")
+    # a escada de pedra, por fora, com a bica debaixo do patamar
+    alicerce(p, e, 3, 4, 5, 13)
+    for i in range(7):
+        z = 12 - i
+        p.encher((3, C + 1, z), (5, C + i, z), MURO) if i else None
+        p.encher((4, C + 1 + i, z), (5, C + 1 + i, z), "stone_brick_stairs[facing=north]").por(3, C + 1 + i, z, SABAO)
+        p.por(3, C + 2 + i, z, ("potted_fern", a.flores[0], "moss_carpet", d.flores[1], "potted_azalea_bush", g.flores[2], "moss_carpet")[i])
+    p.encher((3, C + 1, 4), (5, G - 1, 5), e.parede).encher((3, C + 1, 4), (5, C + 1, 5), MURO).encher((3, G - 1, 4), (5, G - 1, 5), SABAO).encher((3, G, 4), (5, G, 5), LISA)
+    p.encher((3, C + 1, 4), (3, G - 1, 4), SABAO).encher((3, G + 1, 4), (3, G + 1, 5), "iron_bars").encher((3, G + 1, 4), (5, G + 1, 4), "iron_bars").por(3, G + 1, 4, SABAO).por(3, G + 2, 4, e.luz)
+    p.encher((5, G + 1, 5), (5, G + 1, 6), "air").por(5, G, 3, "tuff_brick_stairs[facing=south,half=top]").por(5, G + 1, 3, SABAO)
+    p.encher((4, C + 1, 4), (4, C + 2, 4), "air").por(4, C + 1, 4, "water_cauldron[level=3]").por(4, C + 2, 4, "tripwire_hook[facing=north]").por(4, C + 3, 4, "chiseled_tuff_bricks")
+    # do outro lado, a casinha do relojoeiro
+    alicerce(p, e, 15, 5, 19, 11)
+    p.encher((15, C, 5), (19, C, 11), e.base).encher((15, C, 6), (18, C, 10), e.piso)
+    p.encher((15, C + 1, 5), (19, C + 5, 11), e.parede).encher((15, C + 1, 6), (18, C + 5, 10), "air").encher((15, C + 4, 5), (19, C + 6, 11), "air").encher((15, C + 1, 5), (15, C + 1, 5), e.parede)
+    for z in (5, 11):
+        p.encher((19, C + 1, z), (19, C + 3, z), SABAO)
+        for x, h in ((15, 5), (16, 5), (17, 4), (18, 4)):
+            p.encher((x, C + 1, z), (x, C + h, z), e.parede)
+    k = Canal(e)
+    k.agua(range(15, 21), range(4, 13), C + 4, "btbtbt", "west")
+    k.por(p, {(19, z) for z in range(5, 12)} | {(x, z) for x in range(15, 20) for z in (5, 11)})
+    porta(p, 16, C + 1, 5, "north", b.porta)
+    p.encher((15, C + 1, 5), (15, C + 3, 5), b.faixa).encher((17, C + 1, 5), (17, C + 3, 5), b.faixa).por(16, C + 3, 5, b.faixa)
+    vao(p, d, 18, C + 2, 5, "north", alt=1, folhas=False), vao(p, g, 19, C + 2, 8, "east", alt=1)
+    chamine(p, e, 18, 11, C + 1, C + 7, "tuff_bricks")
+    p.por(17, C + 1, 4, a.flores[1])
+    cama(p, 17, C + 1, 9, "east", b.pano)
+    fogao_a_lenha(p, 17, C + 1, 10, "north", -1)
+    p.por(18, C + 1, 10, "bookshelf").por(18, C + 2, 10, "potted_fern").por(18, C + 1, 7, "barrel[facing=up]")
+    tapete(p, 15, 7, 16, 8, C + 1, b.pano, "white")
+    luz(p, 15, C + 6, 8)
+    # por dentro: a oficina, a máquina do relógio e a subida para o sino
+    for y in range(G + 1, T + 1):
+        p.por(8, y, 7, "ladder[facing=east]")
+    p.por(12, G + 1, 10, "smithing_table").por(11, G + 1, 10, "barrel[facing=up]").por(11, G + 2, 10, "candle[candles=3,lit=true]").por(12, G + 1, 9, "chest[facing=west]", dict(id="minecraft:chest", LootTable="galetocraft:chests/vila/casa"))
+    prateleira(p, e, 11, G + 3, 6, "south", "clock", "spyglass", "clock"), prateleira(p, e, 9, G + 3, 10, "north", "clock", None, "compass")
+    tapete(p, 9, 7, 11, 9, G + 1, a.pano, "white")
+    luz(p, 10, C + 13, 8)
+    for z in (7, 9):
+        p.por(10, K, z, "iron_chain[axis=z]")
+    p.por(10, K, 8, "waxed_cut_copper").por(9, K, 8, "waxed_cut_copper_slab[type=top]").por(11, K, 8, "waxed_cut_copper_slab[type=top]").encher((10, K - 2, 8), (10, K - 1, 8), "iron_chain[axis=y]").por(10, K - 3, 8, "waxed_chiseled_copper")
+    # em volta: o jardim com o ipê, o relógio de sol e a murada
+    arrimo(p, 0, 20, 4, 18, 17)
+    p.encher((4, C, 13), (12, C, 14), REDONDA).encher((9, C, 15), (12, C, 17), REDONDA)
+    for x in (4, 5):
+        p.por(x, C, 13, LISA)
+    ipe_da_serra(p, 16, C + 1, 15, 2, 6, 2.9)
+    for x in (10, 11):
+        banco(p, x, C + 1, 17, "north", e.madeira)
+    for a_ in (-1, 0, 1):
+        for b_ in (-1, 0, 1):
+            p.por(5 + a_, C + 1, 16 + b_, "polished_tuff_slab[type=bottom]" if a_ or b_ else "polished_tuff")
+    p.por(5, C + 2, 16, "iron_bars")
+    samambaias(p, 1, 4, 2, 17, C + 1, 5, .75), samambaias(p, 13, 12, 19, 17, C + 1, 6, .4), samambaias(p, 15, 4, 19, 4, C + 1, 7, .8), samambaias(p, 3, 14, 8, 17, C + 1, 8, .4)
+    for x in (1, 19):
+        lampiao(p, e, x, C + 1, 2)
+    ladrilho(p, 10, C, 1, 1)
+    p.marcar("ponto", 10, C + 1, 8).marcar("ponto", 7, C + 1, 14)
+    return p.fechar()
