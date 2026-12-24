@@ -23,12 +23,15 @@ final class Regatao extends Viagem {
 	private static final double GRITA = 36;
 	private static final int REPETE = 170;
 	private static final int MAXIMO_CHEGANDO = 2400;
+	/** A mais que isto de quem o esperava, ele rema outro trecho atrás dele; e quantas vezes, no máximo. */
+	private static final double MUDOU_DE_LUGAR = 14;
+	private static final int TRECHOS = 2;
 	/** Indo embora, por quantos ticks ele só aceita uma curva do rio que ninguém vê. */
 	private static final int PROCURA_ESCONDERIJO = 300;
 
 	private final double passo = DadosDaPassagem.get().regatao().passo() / 20;
 	private List<Vec3> caminho = List.of();
-	private int ponto, gritou;
+	private int ponto, gritou, trechos;
 	private double velocidade;
 	private @Nullable UUID jogador;
 
@@ -146,11 +149,32 @@ final class Regatao extends Viagem {
 				apregoar();
 			}
 		}
-		if (remar() || faz() > MAXIMO_CHEGANDO) {
+		if (remar() && !maisUmTrecho(p) || faz() > MAXIMO_CHEGANDO) {
 			parada.lugar = eu.position();
 			parada.giro = deLado(p == null ? eu.position().add(eu.getLookAngle()) : p.position());
 			mudar(Momento.ARMANDO);
 		}
+	}
+
+	/** Quem esperava mudou de lugar enquanto ele vinha? Então segue pela água até lá, se ela deixa. */
+	private boolean maisUmTrecho(@Nullable ServerPlayer p) {
+		if (p == null || trechos >= TRECHOS || eu.distanceTo(p) < MUDOU_DE_LUGAR)
+			return false;
+		trechos++;
+		final BlockPos aqui = agua(), encosto = Aguas.encosto(mundo, p.position(), DadosDaPassagem.get().regatao().agua());
+		if (encosto == null || encosto.getY() != aqui.getY() || encosto.closerThan(aqui, 5))
+			return false;
+		final List<Vec3> ate = new Aguas(mundo, encosto).vindo(encosto, aqui::equals, b -> true, sorte);
+		if (ate == null || ate.size() < 2)
+			return false;
+		caminho = ate;
+		ponto = 1;
+		return true;
+	}
+
+	/** O bloco de água debaixo da canoa. */
+	private BlockPos agua() {
+		return BlockPos.containing(eu.getX(), eu.getY() - 0.5, eu.getZ());
 	}
 
 	/** De lado para quem compra, pelo giro mais curto. */
@@ -189,7 +213,7 @@ final class Regatao extends Viagem {
 	void seguir(Player perto, int faz) {
 		if (ponto < caminho.size())
 			return;
-		final BlockPos agua = BlockPos.containing(eu.getX(), eu.getY() - 0.5, eu.getZ());
+		final BlockPos agua = agua();
 		final double jaEsta = eu.distanceTo(perto);
 		// para o mais longe que a água deixa; a cada vez que não dá, aceita um pouco menos
 		final double longe = Math.max(jaEsta + 6, 50 - faz / 40.0);

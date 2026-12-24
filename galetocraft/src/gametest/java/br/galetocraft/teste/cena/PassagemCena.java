@@ -44,6 +44,7 @@ public final class PassagemCena implements CenaNoJogo {
 		parte("mascate", this::mascate);
 		parte("sela", this::daSela);
 		parte("regatao", this::regatao);
+		parte("segue", this::vaiAtras);
 		parte("viagem", this::deViagem);
 		parte("quando", this::quando);
 		parte("dias", this::umDiaEmTres);
@@ -302,6 +303,60 @@ public final class PassagemCena implements CenaNoJogo {
 			p.teleportTo(ele.getX() + 0.6, -60, z - 0.4);
 		});
 		olhar();
+	}
+
+	// ---------------------------------------------------------------- quem não fica parado
+
+	/** Quem muda de lugar enquanto espera ainda é achado; e a canoa não encosta em cima do barco de ninguém. */
+	private void vaiAtras() {
+		chamar(Oficio.MASCATE);
+		if (ele != null) {
+			correrAte(900, () -> distancia() < 26);
+			palco.comando("execute as @p at @s run tp @s ~11 ~ ~-9");
+			palco.conferir(correrAte(2400, () -> momento().equals("VENDENDO")) && distancia() < 12, "o mascate acha quem mudou de lugar (parou a " + distancia() + ")");
+		}
+		outro();
+		rio(true);
+		palco.comando("tp @p 0.5 -60 1.5 0 10");
+		palco.esperar(50);
+		chamar(Oficio.REGATAO);
+		if (ele != null) {
+			correrAte(900, () -> distancia() < 22);
+			palco.fazerNoServidor(p -> {
+				final double x = ele.getX() > 0 ? -26.5 : 26.5; // para o lado de lá
+				double z = -6;
+				while (!p.level().getFluidState(net.minecraft.core.BlockPos.containing(x, -60.5, z)).is(net.minecraft.tags.FluidTags.WATER))
+					z++;
+				p.teleportTo(x, -60, z - 3);
+			});
+			palco.conferir(correrAte(2400, () -> momento().equals("VENDENDO")) && distancia() < 12, "o regatão também (encostou a " + distancia() + ")");
+		}
+		outro();
+		palco.comando("tp @p 0.5 -60 11.5 0 10");
+		palco.comando("summon minecraft:oak_boat 0.5 -60 11.5");
+		palco.comando("ride @p mount @e[type=minecraft:oak_boat,limit=1]");
+		palco.esperar(50);
+		palco.conferir(palco.noServidor(Entity::isPassenger), "o jogador está num barco");
+		chamar(Oficio.REGATAO);
+		if (ele != null) {
+			palco.conferir(correrAte(2400, () -> momento().equals("VENDENDO")) && distancia() > 3 && distancia() < 9, "encosta ao lado do barco dele (a " + distancia() + ")");
+			olhar();
+			palco.esperar(4);
+			palco.foto("segue_barco");
+			clicarEm(ele);
+			palco.conferir(palco.esperarAte(60, () -> palco.tela().equals("TelaLoja")) || distancia() > 5, "de dentro do barco dá para comprar");
+			fechar();
+		}
+		palco.comando("ride @p dismount");
+		palco.semNinguem();
+		rio(false);
+	}
+
+	/** Esquece quem veio e deixa vir outro. */
+	private void outro() {
+		palco.semNinguem();
+		palco.fazerNoServidor(Passagem::testeEsquecer);
+		ele = null;
 	}
 
 	// ---------------------------------------------------------------- quem está de viagem

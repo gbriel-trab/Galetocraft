@@ -31,6 +31,8 @@ final class Aguas {
 	private static final int ANDANDO = 1, PARADA = 2;
 	/** De quantos lugares sorteados ela tenta sair. */
 	private static final int TENTATIVAS = 12;
+	/** Ela não encosta mais perto que isto: quem espera pode estar num barco, bem no meio da água. */
+	private static final double FOLGA = 3.6;
 	/** Do fundo do bloco de água até a superfície. */
 	private static final double SUPERFICIE = 8 / 9.0;
 
@@ -108,7 +110,7 @@ final class Aguas {
 		for (int dx = -raio; dx <= raio; dx++)
 			for (int dz = -raio; dz <= raio; dz++) {
 				final double longe = Math.sqrt(dx * dx + dz * dz);
-				if (longe > raio || longe >= menor)
+				if (longe > raio || longe < FOLGA || longe >= menor)
 					continue;
 				final BlockPos p = superficie(mundo, x0 + dx, z0 + dz);
 				if (p == null || Math.abs(p.getY() + 1 - daqui.y) > 6)

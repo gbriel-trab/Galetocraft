@@ -477,7 +477,7 @@ Onde mora cada coisa:
 - **Quem chega a pé e vai embora** (galista, mascate, feirantes) usa `vila/Estrada`: de onde sair sem ser visto, o encontro com quem viaja e como sumir. O que o galista, os Mestres e o povo têm em comum (não levam dano, não são empurrados, não vão embora num barco) fica em `vila/GenteEntity`.
 - **Desenho:** `client/vila/passagem/`. A carga, a toalha, a canoa e as barracas saem de `ferramentas/gente_de_passagem.py`; o balcão é o das bancas das vilas.
 - **Comandos de operador:** `/galetos passagem mascate`, `regatao` ou `feira`.
-- **Cena:** Passagem (`GALETO_PASSAGEM=mascate,regatao,feira...` escolhe as partes).
+- **Cenas:** Passagem (`GALETO_PASSAGEM=mascate,regatao,feira...` escolhe as partes) e, com `GALETO_MUNDO=normal`, PassagemNoMundo.
 
 ## O que falta
 
