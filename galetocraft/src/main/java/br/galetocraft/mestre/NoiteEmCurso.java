@@ -641,9 +641,9 @@ final class NoiteEmCurso {
 		entregar(NoiteCordel.fazer(Textos.Lingua.de(jogador), jogador.getName().getString(), dia, vencidas, rnd));
 	}
 
-	/** Na mochila, ou no chão se ela está cheia. Quem morreu já deixou as coisas no chão: isto fica com elas. */
+	/** Na mochila, ou no chão se ela está cheia (a do criativo "aceita" o que não cabe e some com ele). Quem morreu já deixou as coisas no chão: isto fica com elas. */
 	private void entregar(ItemStack item) {
-		if (!jogador.isAlive() || !jogador.getInventory().add(item))
+		if (!jogador.isAlive() || jogador.getInventory().getFreeSlot() < 0 || !jogador.getInventory().add(item))
 			jogador.drop(item, false);
 	}
 

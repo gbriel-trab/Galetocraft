@@ -67,6 +67,8 @@ public final class Estreia {
 	private static final int CANTO = 34;
 	/** A esta distância ele ainda desafia; mais longe, os três vão atrás do jogador; e além da última, se perdem dele. */
 	private static final double ALCANCE = 9, LONGE = 32;
+	/** Quanto os três esperam quem deixou o convite para depois, e de quanto em quanto tempo o lembram (tiques). */
+	private static final int PACIENCIA = 6000, LEMBRAR = 1200;
 	private static final double[] DISTANCIAS = { 5, 5.8, 4.4, 6.8, 8 };
 
 	private enum Fase { VINDO, CANTANDO, ESPERANDO, RINHA, GRACA }
@@ -77,8 +79,6 @@ public final class Estreia {
 		Vec3 palco;
 		Fase fase = Fase.VINDO;
 		int desde;
-		/** O convite já se abriu sozinho: se o jogador fechou e saiu andando, não volta a tomar a tela dele. */
-		boolean convidou;
 
 		Grupo(List<GaloEntity> galetos, Vec3 palco, int agora) {
 			this.galetos = galetos;
@@ -99,6 +99,11 @@ public final class Estreia {
 	private static final Map<UUID, Grupo> GRUPOS = new HashMap<>();
 	/** Quando tentar trazer os três para cada jogador (tique do servidor). */
 	private static final Map<UUID, Integer> QUANDO = new HashMap<>();
+	/**
+	 * Quem já viu o convite nesta entrada: {quando ele se abriu, quando a barra o lembrou}. Se o jogador fechou e saiu andando, ele não
+	 * volta a tomar a tela, nem quando os três o perdem de vista e aparecem de novo mais adiante.
+	 */
+	private static final Map<UUID, int[]> CONVIDADOS = new HashMap<>();
 
 	private Estreia() {}
 
@@ -141,10 +146,12 @@ public final class Estreia {
 		ServerPlayerEvents.LEAVE.register(p -> {
 			desfazer(p);
 			QUANDO.remove(p.getUUID());
+			CONVIDADOS.remove(p.getUUID());
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(s -> {
 			GRUPOS.clear();
 			QUANDO.clear();
+			CONVIDADOS.clear();
 		});
 		ServerTickEvents.END_SERVER_TICK.register(Estreia::tick);
 		EventosRinha.TERMINOU.register(Estreia::terminou);
@@ -173,6 +180,7 @@ public final class Estreia {
 	/** Acabou de escolher o inicial: os três já vêm. */
 	public static void comecar(ServerPlayer p) {
 		p.setAttached(PENDENTE, true);
+		CONVIDADOS.remove(p.getUUID());
 		QUANDO.put(p.getUUID(), p.level().getServer().getTickCount() + Elenco.get().esperaEscolha());
 	}
 
@@ -245,7 +253,7 @@ public final class Estreia {
 			final ServerPlayer p = servidor.getPlayerList().getPlayer(id);
 			if (p == null || agora < QUANDO.get(id))
 				continue;
-			if (podeReceber(p) && trazer(p, agora))
+			if (cansaram(id, agora) || podeReceber(p) && trazer(p, agora))
 				QUANDO.remove(id);
 			else
 				QUANDO.put(id, agora + DE_NOVO);
@@ -255,6 +263,17 @@ public final class Estreia {
 			if (p != null)
 				acompanhar(p, GRUPOS.get(id), agora);
 		}
+	}
+
+	/** Deixou o convite para depois há tempo demais? Enquanto os três estão por ali, nenhum Mestre nem viajante vem: eles desistem até a próxima entrada. */
+	private static boolean cansaram(UUID id, int agora) {
+		final int[] convite = CONVIDADOS.get(id);
+		return convite != null && agora - convite[0] > PACIENCIA;
+	}
+
+	/** Para as cenas: como se o convite tivesse se aberto tantos tiques antes. */
+	public static void testeEsperou(ServerPlayer p, int tiques) {
+		CONVIDADOS.get(p.getUUID())[0] -= tiques;
 	}
 
 	private static boolean podeReceber(ServerPlayer p) {
@@ -272,7 +291,13 @@ public final class Estreia {
 				g.galetos.get(1 + (agora - g.desde) / 26 % 2).cantar();
 			return;
 		}
+		if (cansaram(p.getUUID(), agora)) {
+			irEmbora(p);
+			return;
+		}
 		// sumiram do mundo, ou o jogador foi longe demais (morreu, trocou de dimensão): tudo de novo daqui a pouco
+		if (!p.isAlive())
+			CONVIDADOS.remove(p.getUUID());
 		if (!p.isAlive() || g.galetos.stream().anyMatch(x -> !x.isAlive() || x.level() != p.level()) || g.atrevido().distanceTo(p) > LONGE) {
 			desfazer(p);
 			QUANDO.put(p.getUUID(), agora + DE_NOVO);
@@ -305,10 +330,13 @@ public final class Estreia {
 				if (agora - g.desde < CANTO)
 					return;
 				g.passar(Fase.ESPERANDO, agora);
-				if (g.convidou)
-					p.displayClientMessage(Textos.t("estreia.depois", Component.keybind("key.galetocraft.lancar")), true);
-				else
+				final int[] convite = CONVIDADOS.get(p.getUUID());
+				if (convite == null)
 					convidar(p, g);
+				else if (agora - convite[1] > LEMBRAR) {
+					convite[1] = agora;
+					p.displayClientMessage(Textos.t("estreia.depois", Component.keybind("key.galetocraft.lancar")), true);
+				}
 			}
 			default -> {
 				if (agora % 20 == 0 && atrevido.distanceTo(p) > ALCANCE)
@@ -329,7 +357,7 @@ public final class Estreia {
 	}
 
 	private static void convidar(ServerPlayer p, Grupo g) {
-		g.convidou = true;
+		CONVIDADOS.put(p.getUUID(), new int[] { agora(p), agora(p) });
 		if (ServerPlayNetworking.canSend(p, Convite.TIPO))
 			ServerPlayNetworking.send(p, new Convite(true, g.atrevido().especie()));
 	}
