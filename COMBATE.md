@@ -214,7 +214,9 @@ O teto combinado é de 8 pontos para adereço e 10 para marmita: item ajuda, mas
 ## XP
 
 - **Venceu:** quem entrou em campo ganha a XP da vitória. O resto do Bando assistiu e ganha a metade; o jogador pode desligar essa divisão. O Plantel não ganha.
-- **Capturou com a Pena:** espécie nova no Galetário vale uma vitória inteira contra aquele galeto; repetida, 25% dela. A divisão é a mesma, e fora da Rinha o primeiro do Bando conta como quem lutou. O recém-capturado não ganha.
+- **Quanto vale:** `(25 + 15 × o maior dos dois níveis) × raridade × ajuste`. O ajuste é 1 contra alguém do mesmo nível e muda 3% por nível de diferença, de 0,5 (ele é bem mais fraco) a 1,5 (bem mais forte). Assim o mato, que para no 50, continua valendo depois disso (24/12, resposta do dono: "Pagar melhor no mato").
+- **Um trio paga os três.** Cada galeto que o Mestre, o galista ou o espantalho traz conta como uma vitória, como já contava na Têmpera.
+- **Capturou com a Pena:** espécie nova no Galetário vale uma vitória inteira contra aquele galeto; repetida, 25% de uma conta menor, que só olha o nível dele: captura não custa luta. A divisão é a mesma, e fora da Rinha o primeiro do Bando conta como quem lutou. O recém-capturado não ganha.
 - **Não paga ninguém:** Rinha de nível fixo e desafio sem XP. Derrota e fuga também não.
 - **Cartela do terreiro:** três em linha dá a cada um do Bando a XP de vencer um Caipira do nível do mais forte dele, depois da cena final. Só carimba Rinha que dá XP e que vai até o fim. Quem está no nível 100 não ganha.
 - Os números ficam em `galetocraft_dados/xp_bando.json`. Quantas vitórias isso dá por nível está no fim do `BALANCEAMENTO.md`.
@@ -254,7 +256,7 @@ O motor da luta é sempre o mesmo. Muda quem vem, como ele joga e o que a vitór
 
 **Compadres de espiga.** Dois galetos do Bando dividem uma espiga de milho e cada um aprende um golpe do outro. Só passa golpe simples: ataque com poder até 60 ou suporte de até 35 de fôlego. Cada galeto guarda um golpe assim; dividir de novo troca o antigo. A conta do limite está no `BALANCEAMENTO.md`.
 
-**Amigo na arquibancada.** Até três amigos sentam no feno do seu lado. Cada um grita uma vez por Rinha, o que vale +10 na Torcida. Se você vencer, o Bando de quem gritou ganha metade da XP, desde que ele tenha sentado antes da metade da luta. Contra o espantalho de outro jogador, o grito conta. Na Rinha entre jogadores, quando existir, não vai contar.
+**Amigo na arquibancada.** Até três amigos sentam no feno do seu lado. Cada um grita uma vez por Rinha, o que vale +10 na Torcida. Se você vencer, o Bando de quem gritou ganha metade da XP (no máximo a de vencer um Caipira do nível do mais forte dele), desde que ele tenha sentado antes da metade da luta. Contra o espantalho de outro jogador, o grito conta. Na Rinha entre jogadores, quando existir, não vai contar.
 
 ## Rinha acelerada
 
