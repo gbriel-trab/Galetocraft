@@ -1,0 +1,225 @@
+{
+	"_leia": "Grãos e comércio: o que cada ofício vende, compra e a que horas abre. Escrito à mão; o dono pode mudar. Uma mercadoria é a quantidade e o nome do item (\"16 torch\" = 16 tochas do Minecraft; os itens do mod levam galetocraft: na frente) e o preço dela em Grãos. Preço de venda só em 10, 20, 50, 100 ou 200, e sempre pelo menos o dobro do que alguém paga pela mesma coisa. Não vender diamante, esmeralda, netherita, elytra, totem, maçã encantada, estrela do Nether, ovo, vara ou pó de blaze, pérola do Ender, Pena de Captura, Pena Mestra nem galeto. Uma regra de teste confere tudo isso e procura lucro sem trabalho.",
+	"_campos": {
+		"boas_vindas": "Grãos de presente na primeira conversa com qualquer comerciante, uma vez só",
+		"punhado": "quantos Grãos valem o item Punhado de Grãos",
+		"compra_por_dia": "quanto cada comerciante gasta por dia com cada jogador",
+		"historia": "Grãos por espécie nova contada ao cordelista",
+		"historias_por_conversa": "quantas histórias ele ouve de cada vez",
+		"noticia": "preço de cada notícia do barbeiro, depois da primeira do dia, que é de graça",
+		"conserto_por_quarto": "preço do conserto para cada quarto de desgaste da ferramenta",
+		"porcoes_por_dia": "quantas vezes por dia cada jogador compra a mesma coisa, pelo preço cheio dela",
+		"descontos": "em porcentagem; não somam: vale o maior. fregues = depois de quantos dias diferentes de negócio naquela loja",
+		"xepa": "no fim da tarde, a comida pronta sai mais barata. Horas em ticks do dia (0 = 6h, 1000 = 7h, 12000 = 18h)",
+		"da_terra": "o que cada estilo de vila faz e por isso vende mais barato, em qualquer loja dela",
+		"oficios": "abre e fecha em ticks do dia; sempre = todo dia na prateleira; giram = lista de onde saem as coisas do dia; gira = quantas por dia (padrão 2; a lista não pode passar de 5 vezes isso, para tudo voltar em até 5 dias); da_regiao = só nas vilas daquele estilo; compra = o que ele paga (# = qualquer item da etiqueta); trocas = uma coisa por outra, e o que ele pede muda com o dia"
+	},
+	"boas_vindas": 50,
+	"punhado": 10,
+	"compra_por_dia": 50,
+	"historia": 25,
+	"historias_por_conversa": 5,
+	"noticia": 10,
+	"conserto_por_quarto": 10,
+	"porcoes_por_dia": { "10": 5, "20": 5, "50": 2, "100": 1, "200": 1 },
+	"descontos": {
+		"da_terra": 20,
+		"fregues": { "3": 10, "10": 20 },
+		"oferta_do_dia": 30,
+		"xepa": 50
+	},
+	"xepa": {
+		"das": 9000,
+		"as": 11000,
+		"comida": [
+			"galetocraft:broa_de_fuba", "galetocraft:caldo_de_cana", "galetocraft:cha_de_boldo", "galetocraft:angu_reforcado", "galetocraft:rapadura",
+			"galetocraft:pimenta_malagueta", "galetocraft:cafe_coado", "galetocraft:tapioca", "galetocraft:pao_de_queijo", "galetocraft:cuscuz",
+			"galetocraft:coxinha_de_jaca", "galetocraft:abara", "galetocraft:cocada", "bread", "cake"
+		]
+	},
+	"da_terra": {
+		"sertao": [
+			"galetocraft:chapeu_de_palha", "galetocraft:lenco_no_pescoco", "galetocraft:rapadura", "galetocraft:cuscuz", "candle", "flower_pot", "decorated_pot",
+			"white_glazed_terracotta", "yellow_glazed_terracotta", "light_blue_glazed_terracotta", "blue_glazed_terracotta", "orange_glazed_terracotta",
+			"red_glazed_terracotta", "green_glazed_terracotta", "terracotta", "bricks", "brick_stairs"
+		],
+		"serra": [
+			"galetocraft:guizo", "galetocraft:pena_chumbo", "galetocraft:pena_toca", "galetocraft:pao_de_queijo", "torch", "bucket", "arrow", "shield", "shears",
+			"iron_pickaxe", "iron_sword", "lantern", "bell", "chainmail_helmet", "chainmail_chestplate", "chainmail_leggings", "chainmail_boots", "compass",
+			"clock", "spyglass", "minecart"
+		],
+		"fazenda": [
+			"galetocraft:broa_de_fuba", "galetocraft:angu_reforcado", "galetocraft:quirera", "galetocraft:racao_de_treino", "galetocraft:pao_de_queijo",
+			"galetocraft:cafe_coado", "hay_block", "wheat_seeds", "pumpkin_seeds", "melon_seeds", "beetroot_seeds", "bone_meal", "carrot", "potato", "milk_bucket",
+			"bread"
+		],
+		"rio": [
+			"galetocraft:pena_molhada", "galetocraft:tapioca", "galetocraft:cha_de_boldo", "galetocraft:botina", "honey_bottle", "honeycomb", "slime_ball", "leather",
+			"lead", "lily_pad", "glow_berries", "big_dripleaf"
+		],
+		"colonia": [
+			"cake", "bread", "milk_bucket", "white_wool", "red_wool", "light_blue_wool", "white_bed", "feather", "candle", "white_banner",
+			"galetocraft:pao_de_queijo", "galetocraft:racao_de_treino", "galetocraft:cha_de_boldo"
+		],
+		"praia": [
+			"galetocraft:pena_vento", "galetocraft:pena_molhada", "galetocraft:abara", "galetocraft:cocada", "galetocraft:caldo_de_cana", "string", "lead", "bucket",
+			"glow_ink_sac", "ink_sac"
+		]
+	},
+	"oficios": {
+		"bodega": {
+			"abre": 1000,
+			"fecha": 14000,
+			"sempre": { "1 galetocraft:cafe_coado": 50, "1 galetocraft:vassoura": 50, "16 torch": 10 },
+			"da_regiao": {
+				"praia": { "1 galetocraft:pena_molhada": 50, "1 galetocraft:pena_vento": 50 },
+				"rio": { "1 galetocraft:pena_molhada": 50, "1 galetocraft:pena_vento": 50 }
+			},
+			"giram": {
+				"4 string": 10, "2 lead": 20, "4 candle": 20, "1 milk_bucket": 20, "1 writable_book": 20, "1 white_bed": 50, "1 bucket": 20, "8 bread": 20,
+				"1 cake": 50, "1 flint_and_steel": 20
+			},
+			"compra": { "16 wheat": 10, "16 potato": 10, "16 carrot": 10, "16 beetroot": 10, "8 pumpkin": 10, "32 melon_slice": 10 }
+		},
+		"quitutes": {
+			"abre": 23500,
+			"fecha": 14000,
+			"sempre": {
+				"1 galetocraft:broa_de_fuba": 20, "1 galetocraft:caldo_de_cana": 20, "1 galetocraft:coxinha_de_jaca": 10, "1 galetocraft:angu_reforcado": 50,
+				"1 galetocraft:rapadura": 50, "1 galetocraft:pena_cafune": 100
+			},
+			"giram": {
+				"1 galetocraft:tapioca": 10, "1 galetocraft:pao_de_queijo": 10, "1 galetocraft:cuscuz": 10, "1 galetocraft:abara": 10, "1 galetocraft:cocada": 10
+			},
+			"compra": { "8 cod": 20, "8 salmon": 20, "16 sugar_cane": 10, "16 cocoa_beans": 10, "8 brown_mushroom": 10, "16 sweet_berries": 10 }
+		},
+		"racao": {
+			"abre": 23500,
+			"fecha": 11000,
+			"sempre": { "1 galetocraft:quirera": 20, "1 galetocraft:racao_de_treino": 50, "4 hay_block": 50 },
+			"giram": {
+				"16 wheat_seeds": 10, "8 pumpkin_seeds": 10, "8 melon_seeds": 10, "8 beetroot_seeds": 10, "8 bone_meal": 10, "4 bone": 10, "4 carrot": 10,
+				"4 potato": 10
+			},
+			"compra": { "16 wheat": 10, "32 wheat_seeds": 10, "16 beetroot": 10 }
+		},
+		"ferraria": {
+			"abre": 1000,
+			"fecha": 11000,
+			"conserta": true,
+			"sempre": { "1 galetocraft:guizo": 100, "1 galetocraft:pena_chumbo": 50, "16 arrow": 20 },
+			"giram": {
+				"1 shield": 50, "1 shears": 20, "1 iron_pickaxe": 50, "1 iron_sword": 50, "4 lantern": 20, "1 bell": 100, "1 chainmail_helmet": 50,
+				"1 chainmail_chestplate": 100, "1 chainmail_leggings": 100, "1 chainmail_boots": 50
+			},
+			"compra": { "8 raw_iron": 20, "8 iron_ingot": 20, "16 raw_copper": 10, "16 copper_ingot": 10, "16 coal": 10 }
+		},
+		"raizes": {
+			"abre": 1000,
+			"fecha": 11000,
+			"sempre": { "1 galetocraft:cha_de_boldo": 20, "1 galetocraft:pimenta_malagueta": 50, "2 honey_bottle": 20 },
+			"giram": {
+				"2 honeycomb": 20, "2 slime_ball": 20, "1 torchflower_seeds": 50, "1 pitcher_pod": 50, "8 glow_berries": 10, "4 lily_pad": 10, "1 spore_blossom": 20,
+				"8 moss_block": 10, "4 big_dripleaf": 10, "4 nether_wart": 20
+			},
+			"compra": { "8 #small_flowers": 10, "16 kelp": 10, "8 red_mushroom": 10 }
+		},
+		"armarinho": {
+			"abre": 1000,
+			"fecha": 11000,
+			"sempre": {
+				"1 galetocraft:lenco_no_pescoco": 50, "1 galetocraft:chapeu_de_palha": 50, "1 galetocraft:botina": 50, "1 galetocraft:pena_pintada": 50
+			},
+			"giram": {
+				"4 white_wool": 20, "4 red_wool": 20, "4 light_blue_wool": 20, "4 leather": 20, "4 feather": 20, "4 black_dye": 10, "1 bundle": 20,
+				"1 white_banner": 50, "1 globe_banner_pattern": 50, "1 flow_banner_pattern": 50
+			},
+			"compra": { "16 red_dye": 10, "16 yellow_dye": 10, "16 blue_dye": 10, "32 bamboo": 10 }
+		},
+		"olaria": {
+			"abre": 1000,
+			"fecha": 11000,
+			"sempre": { "4 flower_pot": 10, "1 decorated_pot": 20, "8 white_glazed_terracotta": 20 },
+			"giram": {
+				"8 yellow_glazed_terracotta": 20, "8 light_blue_glazed_terracotta": 20, "8 blue_glazed_terracotta": 20, "8 orange_glazed_terracotta": 20,
+				"8 red_glazed_terracotta": 20, "8 green_glazed_terracotta": 20, "16 terracotta": 20, "16 bricks": 50, "16 brick_stairs": 50
+			},
+			"compra": { "32 clay_ball": 20, "32 sand": 10, "32 red_sand": 10 }
+		},
+		"barbearia": {
+			"abre": 1000,
+			"fecha": 12000,
+			"servicos": ["noticia.galeto", "noticia.mestre", "noticia.vila"]
+		},
+		"cordel": {
+			"abre": 4000,
+			"fecha": 16000,
+			"historias": true,
+			"sempre": { "1 galetocraft:matraca": 100, "1 galetocraft:apito_de_taquara": 200, "16 paper": 10 },
+			"gira": 3,
+			"giram": {
+				"1 quadro:galiformes": 200, "1 quadro:hidromorfos": 200, "1 quadro:colossais": 200, "1 quadro:fitomorfos": 200, "1 quadro:arcanos": 200,
+				"1 quadro:couracados": 200, "1 quadro:zoomorfos": 200, "1 quadro:aligeros": 200, "1 music_disc_lava_chicken": 200, "1 music_disc_blocks": 200,
+				"1 music_disc_chirp": 200, "1 music_disc_far": 200, "1 music_disc_mall": 200, "1 music_disc_strad": 200, "1 music_disc_wait": 200
+			}
+		},
+		"garimpo": {
+			"abre": 1000,
+			"fecha": 11000,
+			"sempre": { "1 galetocraft:pena_toca": 50, "1 name_tag": 50, "2 glow_ink_sac": 20 },
+			"giram": {
+				"1 compass": 50, "1 clock": 50, "1 spyglass": 50, "4 ink_sac": 20, "2 gunpowder": 20, "2 experience_bottle": 50, "1 sponge": 50, "4 tinted_glass": 20,
+				"1 minecart": 50, "1 saddle": 50
+			},
+			"compra": {
+				"1 emerald": 25, "4 raw_gold": 20, "4 gold_ingot": 20, "8 quartz": 10, "16 lapis_lazuli": 10, "16 redstone": 10, "8 amethyst_shard": 10
+			}
+		},
+		"botequim": {
+			"abre": 12000,
+			"fecha": 20000,
+			"sempre": { "1 galetocraft:cafe_coado": 50, "1 galetocraft:caldo_de_cana": 20, "1 galetocraft:pao_de_queijo": 10, "1 galetocraft:pena_sereno": 50 },
+			"giram": { "1 galetocraft:broa_de_fuba": 20, "1 galetocraft:cha_de_boldo": 20, "1 galetocraft:cuscuz": 10, "1 galetocraft:tapioca": 10, "1 galetocraft:cocada": 10 },
+			"compra": { "8 cod": 20, "8 salmon": 20, "8 brown_mushroom": 10 }
+		},
+		"mascate": {
+			"abre": 0,
+			"fecha": 24000,
+			"gira": 1,
+			"trocas": {
+				"1 galetocraft:pena_teimosa": ["2 emerald", "16 iron_ingot", "8 gold_ingot"],
+				"1 galetocraft:pena_figurinha": ["64 wheat", "32 amethyst_shard", "2 emerald"],
+				"1 galetocraft:pena_primeira": ["4 emerald", "16 gold_ingot", "32 raw_iron"]
+			},
+			"trocas_que_giram": {
+				"1 shulker_shell": ["4 emerald", "16 gold_ingot"],
+				"1 rabbit_foot": ["8 gold_ingot", "2 emerald"],
+				"1 music_disc_mellohi": ["4 emerald", "32 raw_iron"],
+				"1 music_disc_stal": ["4 emerald", "64 quartz"],
+				"4 cobweb": ["16 lapis_lazuli", "1 emerald"]
+			}
+		},
+		"regatao": {
+			"abre": 0,
+			"fecha": 24000,
+			"gira": 1,
+			"trocas": {
+				"1 galetocraft:pena_teimosa": ["16 salmon", "64 clay_ball", "2 emerald"],
+				"1 galetocraft:pena_figurinha": ["64 kelp", "16 cod", "2 emerald"],
+				"1 galetocraft:pena_primeira": ["4 emerald", "32 salmon", "16 gold_ingot"]
+			},
+			"trocas_que_giram": {
+				"4 pearlescent_froglight": ["8 salmon", "1 emerald"],
+				"4 verdant_froglight": ["8 cod", "1 emerald"],
+				"4 ochre_froglight": ["32 sugar_cane", "1 emerald"],
+				"1 turtle_scute": ["32 kelp", "1 emerald"],
+				"1 music_disc_ward": ["4 emerald", "32 cod"]
+			}
+		},
+		"benzedeira": {
+			"abre": 0,
+			"fecha": 12000,
+			"servicos": ["bencao"]
+		}
+	}
+}

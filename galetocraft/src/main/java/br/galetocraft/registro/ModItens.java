@@ -8,6 +8,7 @@ import br.galetocraft.captura.PenaEspecial;
 import br.galetocraft.captura.PenaEspecialItem;
 import br.galetocraft.captura.QuireraItem;
 import br.galetocraft.itens.AgradoItem;
+import br.galetocraft.comercio.GraosItem;
 import br.galetocraft.itens.ItemDoTerreiro;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.component.DataComponentType;
@@ -87,7 +88,7 @@ public final class ModItens {
 	public static final Item COCADA = novo("cocada", Item::new, comida(3, 0.4f));
 
 	/** Um punhado: dez Grãos, para dar a um amigo ou largar no baú. Clicando, vão para o Papo. */
-	public static final Item GRAOS = novo("graos", ItemDoTerreiro::new, new Item.Properties());
+	public static final Item GRAOS = novo("graos", GraosItem::new, new Item.Properties());
 
 	/** Ovos geradores das espécies ("&lt;id&gt;_spawn_egg"), na ordem de {@link ModEntidades#GALOS}. */
 	public static final List<Item> OVOS_GALOS;

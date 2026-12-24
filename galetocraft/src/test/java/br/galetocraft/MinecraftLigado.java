@@ -1,13 +1,16 @@
 package br.galetocraft;
 
 import java.util.IdentityHashMap;
+import java.util.List;
 
 import org.junit.jupiter.api.extension.BeforeAllCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
 
 import br.galetocraft.registro.ModEntidades;
+import br.galetocraft.registro.ModItens;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.MappedRegistry;
+import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.Bootstrap;
 
@@ -25,20 +28,31 @@ public final class MinecraftLigado implements BeforeAllCallback {
 		ligado = true;
 		SharedConstants.tryDetectVersion();
 		Bootstrap.bootStrap();
-		registrarOsGaletos();
+		registrarOsNossos();
 	}
 
-	/** No jogo, o Fabric deixa o mod registrar antes de o Minecraft fechar a lista de entidades. Aqui ela é aberta e fechada de novo. */
-	private static void registrarOsGaletos() throws ReflectiveOperationException {
-		final var lista = (MappedRegistry<?>) BuiltInRegistries.ENTITY_TYPE;
+	/**
+	 * No jogo, o Fabric deixa o mod registrar antes de o Minecraft fechar as listas. Aqui as que o mod usa são abertas e
+	 * fechadas de novo; carregar a classe já registra tudo o que é dela.
+	 */
+	private static void registrarOsNossos() throws ReflectiveOperationException {
+		final var listas = List.of(BuiltInRegistries.ENTITY_TYPE, BuiltInRegistries.ITEM, BuiltInRegistries.DATA_COMPONENT_TYPE, BuiltInRegistries.MOB_EFFECT);
+		for (var l : listas)
+			fechada(l, false);
+		ModEntidades.GALOS.size();
+		ModItens.registrar();
+		for (var l : listas)
+			fechada(l, true);
+	}
+
+	private static void fechada(Registry<?> lista, boolean sim) throws ReflectiveOperationException {
 		final var fechada = MappedRegistry.class.getDeclaredField("frozen");
 		final var esperando = MappedRegistry.class.getDeclaredField("unregisteredIntrusiveHolders");
 		fechada.setAccessible(true);
 		esperando.setAccessible(true);
-		fechada.setBoolean(lista, false);
-		esperando.set(lista, new IdentityHashMap<>());
-		ModEntidades.GALOS.size(); // carregar a classe já registra todos
-		esperando.set(lista, null);
-		fechada.setBoolean(lista, true);
+		// só as listas de entidades e de itens guardam quem ainda espera o registro
+		if (lista == BuiltInRegistries.ENTITY_TYPE || lista == BuiltInRegistries.ITEM)
+			esperando.set(lista, sim ? null : new IdentityHashMap<>());
+		fechada.setBoolean(lista, sim);
 	}
 }

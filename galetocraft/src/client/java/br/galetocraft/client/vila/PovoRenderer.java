@@ -34,7 +34,11 @@ public class PovoRenderer extends GenteRenderer<PovoEntity, PovoRenderer.Estado,
 		public String quem = "bodega_0";
 		/** Até onde vai o chapéu ou o tabuleiro, de pé, em blocos. */
 		public float alto = 2;
-		boolean sentado, acenando, trabalhando;
+		boolean sentado;
+		/** Os gestos. A tela da loja escolhe o dela: fala com a mão, sem balão. */
+		public boolean acenando, trabalhando, conversando;
+		/** De touca de dormir: o chapéu e o cabelo de cima não aparecem. */
+		public boolean touca;
 		public List<FormattedCharSequence> fala;
 		Component nome;
 		double longe;
@@ -79,7 +83,8 @@ public class PovoRenderer extends GenteRenderer<PovoEntity, PovoRenderer.Estado,
 				leftArm.xRot = -0.9f - Mth.sin(e.ageInTicks * 0.17f) * 0.12f;
 				leftArm.yRot = 0.24f;
 			}
-			if (e.fala != null) { // conversa com a mão
+			hat.visible = !e.touca;
+			if (e.fala != null || e.conversando) { // conversa com a mão
 				rightArm.xRot = -1.05f + Mth.sin(e.ageInTicks * 0.32f) * 0.28f;
 				rightArm.yRot = -0.25f + Mth.sin(e.ageInTicks * 0.21f) * 0.2f;
 			}

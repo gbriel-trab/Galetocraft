@@ -20,6 +20,7 @@ import br.galetocraft.rinha.GerenciadorRinhas;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 
@@ -244,7 +245,7 @@ public final class EstreiaCena implements CenaNoJogo {
 	private void entrarDeNovo() {
 		palco.fazerNoServidor(p -> {
 			ServerPlayerEvents.LEAVE.invoker().onLeave(p);
-			ServerPlayConnectionEvents.JOIN.invoker().onPlayReady(p.connection, null, p.level().getServer());
+			ServerPlayConnectionEvents.JOIN.invoker().onPlayReady(p.connection, ServerPlayNetworking.getSender(p), p.level().getServer());
 		});
 		palco.esperar(3);
 	}

@@ -340,6 +340,56 @@ Pedido do dono: "conserte e/ou adapte sistemas que já temos e que podem melhora
 - **Cartelas fechadas mudam o carimbo.** Com 5, 10, 25 e 50 cartelas o carimbo fica azul, verde, dourado e de festa (`meta/Tinta`). O rodapé da cartela diz com quantas vem a próxima tinta.
 - **A Noite dos sete dá presente.** Depois do cordel, cada um dos três vencidos mostra na mão o que trouxe, e você fica com um só: algo para a Rinha, algo para o mato ou o boneco de barro de quem o traz. O primeiro clique diz o que é; o segundo leva. Na primeira vitória são um adereço que você não tem, uma Pena Mestra ou o boneco; nas outras, três marmitas, duas penas especiais ou um boneco que falta na sua estante. Quem não escolhe em um minuto e meio, ou vai embora antes, leva o que estava olhando ou o boneco. Código em `mestre/Presentes` e `mestre/BonecoBlock`; os sete bonecos saem do corpo de cada Mestre (`ferramentas/gerar_bonecos.py`) e não têm receita.
 
+## Grãos e comércio (24/12, versão 0.4.0)
+
+Clicar em quem tem um ofício abre a loja: o retrato de quem vende atrás da banca, o balão de fala, a prateleira, o que ela compra e o seu Papo. É uma tela só para todos os ofícios (`client/tela/TelaLoja`); o que muda é o cenário, o pano, o varal de coisas no alto, a voz e o modo de falar. Tudo funciona com o mouse e pelo teclado (Tab e setas escolhem, Enter compra), e segurar compra mais.
+
+**A moeda** é o **Grão**, milho dourado guardado no **Papo**. O Papo é um número do jogador: não ocupa a mochila, não se perde ao morrer e só ele vê. O item Punhado de Grãos vale 10: usar guarda um (agachado, a pilha toda), e na loja há "Tirar um punhado", para dar a um amigo. **A Rinha nunca paga nem cobra Grão.** Ganha-se de três jeitos:
+
+- **boas-vindas:** 50 na primeira conversa com qualquer comerciante, uma vez só;
+- **vendendo o que sobra:** cada comerciante gasta até 50 por dia com você. Coisa com nome, encanto ou estampa ele não aceita, para ninguém vender sem querer;
+- **contando histórias** ao cordelista: 25 por espécie capturada, uma vez cada, até cinco por conversa.
+
+**O preço** é sempre 10, 20, 50, 100 ou 200. Ninguém paga multa, só ganha desconto, e vale o maior:
+
+| Desconto | Quanto | Quando |
+|---|---|---|
+| da terra | 20% | a coisa é típica daquela região |
+| freguês | 10% e 20% | depois de 3 e de 10 dias diferentes de negócio na mesma loja (é o cartão de carimbos da tela) |
+| oferta do dia | 30% | uma coisa por loja, por dia |
+| xepa | 50% | só comida, das 15h às 17h |
+
+**A prateleira** tem as coisas de sempre e duas que giram (três no cordel): cada uma volta em até cinco dias. O sorteio sai do mundo, da loja e do dia, então é igual para todo mundo e não precisa ser guardado. Cada pessoa leva por dia 5 vezes o que custa 10 ou 20, 2 vezes o que custa 50 e uma vez o que custa 100 ou 200.
+
+| Ofício | Horas | O que faz |
+|---|---|---|
+| Bodega | 7h às 20h | o de todo dia: café, tocha, balde, pão; compra colheita |
+| Banca de Quitutes | 5h30 às 20h | comida e a Pena Cafuné; compra peixe, cana e cacau |
+| Casa de Ração | 5h30 às 17h | quirera, ração de treino, feno, sementes; compra trigo |
+| Ferraria | 7h às 17h | ferro, malha, guizo, Pena de Chumbo; compra minério e **conserta**: 10 Grãos por quarto de desgaste |
+| Banca de Raízes | 7h às 17h | chá, pimenta, mel, planta difícil de achar; compra flor e alga |
+| Armarinho | 7h às 17h | adereço, lã, couro, estandarte e a Pena Pintada; compra tinta e bambu |
+| Olaria | 7h às 17h | vaso e azulejo; compra argila e areia |
+| Barbearia | 7h às 18h | **notícias**: onde mora um galeto que falta, o Mestre acampado, a vila mais perto. A primeira do dia é de graça, as outras custam 10. Sem novidade, ele não cobra |
+| Banca de Cordel | 10h às 22h | quadros, discos, matraca, apito; **compra histórias** |
+| Garimpo | 7h às 17h | Pena Toca, bússola, luneta, etiqueta; compra esmeralda, ouro, quartzo |
+| Botequim | 18h às 2h | café, petisco e a Pena Sereno, à noite; compra peixe |
+| Mascate e Regatão | quando passam | **só trocam**: a Pena Teimosa, a Figurinha, a de Primeira e uma raridade. O que eles pedem muda todo dia |
+| Benzedeira | 6h às 18h | não cobra: uma vez por dia cura você, mata a fome, tira efeito ruim e deixa uma palavra boa para o Bando |
+
+**Fora de hora** ninguém fica na mão: a pessoa atende pela janela, de touca, pelo preço de sempre (sem oferta nem xepa), e conta a que horas abre.
+
+**Não se vende** diamante, esmeralda, netherita, elytra, totem, maçã encantada, estrela do Nether, ovo, vara ou pó de blaze, pérola do Ender, Pena de Captura, Pena Mestra nem galeto. Quem vende cobra pelo menos o dobro do que alguém paga: `LucroTest` procura lucro com todas as receitas do jogo (bancada, fornalha, cortador de pedra, ferraria) e falha se achar algum.
+
+**Para ajustar:**
+
+- **números, mercadorias e horas:** `galetocraft_dados/comercio.json`, escrito à mão, com a explicação de cada campo no começo. Item que ainda não existe no jogo é pulado, não quebra a loja;
+- **falas e textos da tela:** `ferramentas/idiomas/comercio.json`. A fala sai de três baldes (o que ela repara em você, o dia ou a região, o ofício) e não se repete no mesmo dia. Os nomes de gente estão em `comercio/NomesDeGente`;
+- **desenhos:** `ferramentas/gerar_lojas.py` (cenário, toldo, varal, janela de noite, etiquetas, galinha do Papo);
+- **código:** `comercio/Comercio` decide tudo no servidor; o pacote do cliente é só um pedido, conferido de novo (distância, preço, estoque, Papo). `Comercio.conversar` começa a conversa com uma pessoa, `Comercio.atender` com uma loja sem ninguém à vista.
+
+Testes: regras em `ComercioTest` e `LucroTest`; no Minecraft, `GALETO_MODULO=Comercio` joga tudo e `GALETO_MODULO=Lojas` fotografa cada ofício nas duas línguas e de noite.
+
 ## O que falta
 
 - **Rinha:** todo golpe das 24 espécies funciona por inteiro. Faltam a Rinha entre jogadores e o peso na Rinha (nenhum golpe do jogo depende mais dele).
