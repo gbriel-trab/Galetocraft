@@ -23,11 +23,12 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
 
 /** Desenha o povo das vilas, cada pessoa com o corpo e a roupa do ofício dela (ferramentas/gente_do_povo.py). */
 public class PovoRenderer extends GenteRenderer<PovoEntity, PovoRenderer.Estado, PovoRenderer.Modelo> {
-	/** Quanto o corpo desce para a coxa encostar num assento de 0,45 bloco. */
-	private static final float DESCE_SENTADO = 0.19f;
+	/** A que altura fica o quadril de quem está sentado num assento de 0,45 bloco. */
+	private static final float QUADRIL_SENTADO = 0.56f;
 
 	public static class Estado extends HumanoidRenderState {
 		/** Ofício e corpo: "bodega_0". */
@@ -45,7 +46,7 @@ public class PovoRenderer extends GenteRenderer<PovoEntity, PovoRenderer.Estado,
 
 		/** De pé, parado e calado: o retrato das telas. */
 		public void paraRetrato() {
-			sentado = acenando = trabalhando = false;
+			sentado = acenando = trabalhando = conversando = false;
 			fala = null;
 		}
 	}
@@ -129,6 +130,7 @@ public class PovoRenderer extends GenteRenderer<PovoEntity, PovoRenderer.Estado,
 		estado.sentado = pessoa.sentado();
 		estado.acenando = pessoa.acenando();
 		estado.trabalhando = pessoa.trabalhando();
+		estado.conversando = pessoa.gesticulando();
 		final Component fala = Minecraft.getInstance().screen == null ? pessoa.fala() : Component.empty();
 		estado.fala = fala.getString().isEmpty() ? null : getFont().split(fala, Balao.LARGURA);
 		estado.nome = pessoa.getCustomName();
@@ -145,15 +147,24 @@ public class PovoRenderer extends GenteRenderer<PovoEntity, PovoRenderer.Estado,
 	@Override
 	public void submit(Estado estado, PoseStack pose, SubmitNodeCollector fila, CameraRenderState camera) {
 		super.submit(estado, pose, fila, camera);
-		if (estado.fala != null)
-			Balao.desenhar(getFont(), estado.nome, estado.fala, estado.alto - 0.1f - (estado.sentado ? DESCE_SENTADO : 0), estado.longe, pose, fila, camera);
+		if (estado.fala != null && !dentroDoBalao(estado, camera.pos))
+			Balao.desenhar(getFont(), estado.nome, estado.fala, estado.alto - 0.1f - desce(estado), estado.longe, pose, fila, camera);
+	}
+
+	/** Pulando ao lado de quem fala, os olhos entram no balão e a tela viraria uma letra gigante: nesse instante ele não aparece. */
+	private static boolean dentroDoBalao(Estado e, Vec3 olhos) {
+		return olhos.y > e.y + e.alto && Mth.square(olhos.x - e.x) + Mth.square(olhos.z - e.z) < 2.6;
 	}
 
 	@Override
 	protected void setupRotations(Estado estado, PoseStack pose, float giro, float escala) {
 		super.setupRotations(estado, pose, giro, escala);
-		if (estado.sentado)
-			pose.translate(0, -DESCE_SENTADO, 0);
+		pose.translate(0, -desce(estado), 0);
+	}
+
+	/** Quanto o corpo de quem está sentado desce para a coxa encostar no assento. A criança tem a perna curta: ela sobe. */
+	private float desce(Estado estado) {
+		return estado.sentado ? (24 - corpo(estado).rightLeg.getInitialPose().y()) / 16 - QUADRIL_SENTADO : 0;
 	}
 
 	@Override

@@ -427,26 +427,27 @@ No lugar das vilas de aldeão, o mundo novo tem três tamanhos de lugar com gent
 | Tamanho | O que tem | Quanto se acha |
 |---|---|---|
 | Sítio | 3 casas, 2 bancas, um poleiro com galetos da terra | o mais comum |
-| Vila | 6 casas, 6 bancas e a casa da benzedeira, praça com coreto | quase tão comum |
-| Cidade | umas 22 casas, 11 bancas e a benzedeira, praça grande com chafariz | rara |
+| Vila | 6 casas, 6 bancas e a casa da benzedeira, com o marco do lugar na beira da praça | quase tão comum |
+| Cidade | umas 22 casas, 11 bancas e a benzedeira, praça calçada com chafariz, o marco do lugar e uma pracinha | rara |
 
-- **Onde:** por enquanto só há o estilo **fazenda**, nos campos. Outros estilos virão nos outros lugares do mundo.
+- **Onde:** cada lugar do mundo tem o seu jeito de construir. Prontos até agora: a **fazenda**, nos campos e bosques, com paiol de roda d'água; e a **praia**, na areia, de casa listrada, varanda de palha, passarela de tábua e farol.
 - **O largo:** toda praça tem no meio nove blocos livres, com um ladrilho de galo no centro, para uma Rinha. Quem está passeando vem ver.
-- **A gente:** cada banca tem um dono, e cada casa tem moradores. É sempre a mesma pessoa no mesmo lugar, com o mesmo nome. De dia elas passeiam, trabalham na roça e dão bom-dia. No fim da tarde sentam nos bancos. Com chuva ou de noite, entram em casa. As janelas acendem às 18h e apagam uma a uma.
+- **A gente:** cada banca tem um dono, e cada casa tem moradores. É sempre a mesma pessoa no mesmo lugar, com o mesmo nome. De dia elas passeiam, trabalham na roça, compram nas bancas e dão bom-dia. No fim da tarde sentam nos bancos. Com chuva ou de noite, entram em casa. As janelas acendem às 18h e apagam uma a uma.
+- **O largo nunca fica vazio de dia:** sempre há alguém nele, dois a dois, de prosa. Quem passa a menos de seis blocos às vezes ouve o que é (doze conversas, no balão).
 - **As bancas:** abrem e fecham na hora do ofício. Comida abre de madrugada e fecha às 20h; a maioria atende das 7h às 17h; o botequim começa às 18h. Fechada, a banca diz a que horas abre.
 - **O nome:** cada vila tem o seu, escrito na placa da entrada. Na primeira visita uma tábua desce no alto da tela, o achado fica nos Recados, e a vila passa a existir no mapa de quem a achou, com as bancas dela.
 - **A primeira vila:** quem já tem três galetos no Bando e nunca viu uma vila fica sabendo, uma vez só, para que lado fica a mais perto (até uns 1.600 blocos). Ela entra no mapa, e o bilhete "Agora" diz o rumo.
-- **Os galetos da terra** moram no poleiro da vila. São da vila: não vão embora com ninguém.
+- **Os galetos da terra** moram no poleiro da beira do largo e passeiam por ele. São da vila: não vão embora com ninguém.
 - **Mestres** não acampam a menos de 48 blocos de uma banca.
 
 Onde mora cada coisa:
 
 - **Desenho das casas, praças e ruas:** `ferramentas/vilas/` (um arquivo por estilo em `estilos/`). `ferramentas/gerar_vilas.py` escreve tudo em `data/galetocraft/` e, no fim, confere cada arquivo com `ferramentas/conferir_vilas.py`: um arquivo de mundo errado impediria qualquer mundo de abrir. Para olhar sem abrir o jogo, `ferramentas/ver_vila.py`.
 - **Quanto se acha:** no alto de `ferramentas/vilas/obra.py` (`ESPALHA`).
-- **Horas, distâncias e quanta gente:** `vilas.json`. A hora das bancas com loja vem de `comercio.json`.
+- **Horas, distâncias, quanta gente e quantos ficam no largo:** `vilas.json`. A hora das bancas com loja vem de `comercio.json`.
 - **Nomes e falas:** `idiomas/vilas.json`; nomes de gente em `gente.json`.
 - **Código:** `vila/`. `Povo` diz quem está na rua, `Rotina` (com `Vendedor` e `Morador`) o que cada um faz, `Vilas` em qual vila se está e quais o jogador já achou, `BuscaDeVilas` acha a mais perto sem criar terreno.
-- **Cenas:** Vila (`GALETO_VILA=sitio,vila,cidade` escolhe quais) e, com `GALETO_MUNDO=normal`, VilaNoMundo.
+- **Cenas:** Vila (`GALETO_VILA=sitio,vila,cidade,custo` escolhe quais; `custo` compara com a vila do Minecraft), VilaNoMundo com `GALETO_MUNDO=inteiro`, o único mundo de teste que nasce com construções (`GALETO_VILA=ladeira,agua,mata,cidade` escolhe quais) e, com `GALETO_REABRE=1`, o mundo fechado e aberto de novo com a mesma gente.
 
 A carne de boi e a de carneiro só vinham do baú do açougueiro das vilas antigas: em terra nova elas não têm mais de onde vir. A bodega e as bancas vendem comida no lugar delas.
 

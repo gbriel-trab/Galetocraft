@@ -280,15 +280,15 @@ def tinta(nome, i):
 class Cena:
     """Um monte de blocos: {(x, y, z): (nome, {props})}."""
 
-    def __init__(self, blocos, chao=None, folga=6):
+    def __init__(self, blocos, chao=None, folga=6, solo="grass_block"):
         blocos = {k: v for k, v in blocos.items() if v[0] not in ("minecraft:air", "minecraft:cave_air", "minecraft:structure_void")}
         xs, ys, zs = zip(*blocos)
         self.a = np.array((min(xs) - folga, min(ys) - 1, min(zs) - folga))
         self.b = np.array((max(xs) + folga, max(ys) + 2, max(zs) + folga))
-        if chao is not None:                                                    # grama em volta, na altura do chão
+        if chao is not None:                                                    # o chão do lugar em volta, na altura dita
             for x in range(self.a[0], self.b[0] + 1):
                 for z in range(self.a[2], self.b[2] + 1):
-                    blocos.setdefault((x, chao, z), ("minecraft:grass_block", {"snowy": "false"}))
+                    blocos.setdefault((x, chao, z), ("minecraft:" + solo, {"snowy": "false"} if solo == "grass_block" else {}))
             self.a[1] = min(self.a[1], chao - 1)
         self.blocos = blocos
         t = tuple(self.b - self.a + 3)
