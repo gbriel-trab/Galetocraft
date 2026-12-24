@@ -411,7 +411,8 @@ public final class PenaDouradaCena implements CenaNoJogo {
 		for (int i = 0; i < 700; i++) {
 			palco.esperar(1);
 			final int n = novas().size();
-			final boolean noAr = palco.noServidor(p -> moradores(p).stream().anyMatch(g -> g.individuo().penaDourada() && g.getY() > -59.95));
+			// bem acima do chão: os saltinhos de quem se encara na disputa não contam
+			final boolean noAr = palco.noServidor(p -> moradores(p).stream().anyMatch(g -> g.individuo().penaDourada() && g.getY() > -59.4));
 			if (noAr) {
 				noPulo += n;
 				if (n > 0 && !pulando) {
