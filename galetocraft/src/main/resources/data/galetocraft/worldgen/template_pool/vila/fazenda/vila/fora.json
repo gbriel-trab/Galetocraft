@@ -4,7 +4,7 @@
 		{
 			"element": {
 				"element_type": "minecraft:single_pool_element",
-				"location": "galetocraft:vila/fazenda/casa/varanda_0d",
+				"location": "galetocraft:vila/fazenda/casa/2/varanda_0d",
 				"processors": {
 					"processors": []
 				},
@@ -15,7 +15,7 @@
 		{
 			"element": {
 				"element_type": "minecraft:single_pool_element",
-				"location": "galetocraft:vila/fazenda/casa/varanda_0e",
+				"location": "galetocraft:vila/fazenda/casa/2/varanda_0e",
 				"processors": {
 					"processors": []
 				},
@@ -26,7 +26,7 @@
 		{
 			"element": {
 				"element_type": "minecraft:single_pool_element",
-				"location": "galetocraft:vila/fazenda/casa/varanda_1d",
+				"location": "galetocraft:vila/fazenda/casa/2/varanda_1d",
 				"processors": {
 					"processors": []
 				},
@@ -37,7 +37,7 @@
 		{
 			"element": {
 				"element_type": "minecraft:single_pool_element",
-				"location": "galetocraft:vila/fazenda/casa/varanda_1e",
+				"location": "galetocraft:vila/fazenda/casa/2/varanda_1e",
 				"processors": {
 					"processors": []
 				},
@@ -48,7 +48,7 @@
 		{
 			"element": {
 				"element_type": "minecraft:single_pool_element",
-				"location": "galetocraft:vila/fazenda/casa/varanda_2d",
+				"location": "galetocraft:vila/fazenda/casa/2/varanda_2d",
 				"processors": {
 					"processors": []
 				},
@@ -59,7 +59,7 @@
 		{
 			"element": {
 				"element_type": "minecraft:single_pool_element",
-				"location": "galetocraft:vila/fazenda/casa/varanda_2e",
+				"location": "galetocraft:vila/fazenda/casa/2/varanda_2e",
 				"processors": {
 					"processors": []
 				},
@@ -70,7 +70,7 @@
 		{
 			"element": {
 				"element_type": "minecraft:single_pool_element",
-				"location": "galetocraft:vila/fazenda/casa/varanda_3d",
+				"location": "galetocraft:vila/fazenda/casa/2/varanda_3d",
 				"processors": {
 					"processors": []
 				},
@@ -81,7 +81,7 @@
 		{
 			"element": {
 				"element_type": "minecraft:single_pool_element",
-				"location": "galetocraft:vila/fazenda/casa/varanda_3e",
+				"location": "galetocraft:vila/fazenda/casa/2/varanda_3e",
 				"processors": {
 					"processors": []
 				},
@@ -92,7 +92,7 @@
 		{
 			"element": {
 				"element_type": "minecraft:single_pool_element",
-				"location": "galetocraft:vila/fazenda/casa/ipe_0d",
+				"location": "galetocraft:vila/fazenda/casa/2/ipe_0d",
 				"processors": {
 					"processors": []
 				},
@@ -103,7 +103,7 @@
 		{
 			"element": {
 				"element_type": "minecraft:single_pool_element",
-				"location": "galetocraft:vila/fazenda/casa/ipe_0e",
+				"location": "galetocraft:vila/fazenda/casa/2/ipe_0e",
 				"processors": {
 					"processors": []
 				},
@@ -114,7 +114,7 @@
 		{
 			"element": {
 				"element_type": "minecraft:single_pool_element",
-				"location": "galetocraft:vila/fazenda/casa/ipe_1d",
+				"location": "galetocraft:vila/fazenda/casa/2/ipe_1d",
 				"processors": {
 					"processors": []
 				},
@@ -125,7 +125,7 @@
 		{
 			"element": {
 				"element_type": "minecraft:single_pool_element",
-				"location": "galetocraft:vila/fazenda/casa/ipe_1e",
+				"location": "galetocraft:vila/fazenda/casa/2/ipe_1e",
 				"processors": {
 					"processors": []
 				},
@@ -136,7 +136,7 @@
 		{
 			"element": {
 				"element_type": "minecraft:single_pool_element",
-				"location": "galetocraft:vila/fazenda/casa/ipe_2d",
+				"location": "galetocraft:vila/fazenda/casa/2/ipe_2d",
 				"processors": {
 					"processors": []
 				},
@@ -147,7 +147,7 @@
 		{
 			"element": {
 				"element_type": "minecraft:single_pool_element",
-				"location": "galetocraft:vila/fazenda/casa/ipe_2e",
+				"location": "galetocraft:vila/fazenda/casa/2/ipe_2e",
 				"processors": {
 					"processors": []
 				},
@@ -158,7 +158,7 @@
 		{
 			"element": {
 				"element_type": "minecraft:single_pool_element",
-				"location": "galetocraft:vila/fazenda/casa/ipe_3d",
+				"location": "galetocraft:vila/fazenda/casa/2/ipe_3d",
 				"processors": {
 					"processors": []
 				},
@@ -169,7 +169,7 @@
 		{
 			"element": {
 				"element_type": "minecraft:single_pool_element",
-				"location": "galetocraft:vila/fazenda/casa/ipe_3e",
+				"location": "galetocraft:vila/fazenda/casa/2/ipe_3e",
 				"processors": {
 					"processors": []
 				},
@@ -180,7 +180,7 @@
 		{
 			"element": {
 				"element_type": "minecraft:single_pool_element",
-				"location": "galetocraft:vila/fazenda/casa/sobrado_0d",
+				"location": "galetocraft:vila/fazenda/casa/2/sobrado_0d",
 				"processors": {
 					"processors": []
 				},
@@ -191,7 +191,7 @@
 		{
 			"element": {
 				"element_type": "minecraft:single_pool_element",
-				"location": "galetocraft:vila/fazenda/casa/sobrado_0e",
+				"location": "galetocraft:vila/fazenda/casa/2/sobrado_0e",
 				"processors": {
 					"processors": []
 				},
@@ -202,7 +202,7 @@
 		{
 			"element": {
 				"element_type": "minecraft:single_pool_element",
-				"location": "galetocraft:vila/fazenda/casa/sobrado_1d",
+				"location": "galetocraft:vila/fazenda/casa/2/sobrado_1d",
 				"processors": {
 					"processors": []
 				},
@@ -213,7 +213,7 @@
 		{
 			"element": {
 				"element_type": "minecraft:single_pool_element",
-				"location": "galetocraft:vila/fazenda/casa/sobrado_1e",
+				"location": "galetocraft:vila/fazenda/casa/2/sobrado_1e",
 				"processors": {
 					"processors": []
 				},
@@ -224,7 +224,7 @@
 		{
 			"element": {
 				"element_type": "minecraft:single_pool_element",
-				"location": "galetocraft:vila/fazenda/casa/sobrado_2d",
+				"location": "galetocraft:vila/fazenda/casa/2/sobrado_2d",
 				"processors": {
 					"processors": []
 				},
@@ -235,7 +235,7 @@
 		{
 			"element": {
 				"element_type": "minecraft:single_pool_element",
-				"location": "galetocraft:vila/fazenda/casa/sobrado_2e",
+				"location": "galetocraft:vila/fazenda/casa/2/sobrado_2e",
 				"processors": {
 					"processors": []
 				},
@@ -246,7 +246,7 @@
 		{
 			"element": {
 				"element_type": "minecraft:single_pool_element",
-				"location": "galetocraft:vila/fazenda/casa/sobrado_3d",
+				"location": "galetocraft:vila/fazenda/casa/2/sobrado_3d",
 				"processors": {
 					"processors": []
 				},
@@ -257,7 +257,7 @@
 		{
 			"element": {
 				"element_type": "minecraft:single_pool_element",
-				"location": "galetocraft:vila/fazenda/casa/sobrado_3e",
+				"location": "galetocraft:vila/fazenda/casa/2/sobrado_3e",
 				"processors": {
 					"processors": []
 				},
@@ -268,7 +268,7 @@
 		{
 			"element": {
 				"element_type": "minecraft:single_pool_element",
-				"location": "galetocraft:vila/fazenda/casa/forno_0d",
+				"location": "galetocraft:vila/fazenda/casa/1/forno_0d",
 				"processors": {
 					"processors": []
 				},
@@ -279,7 +279,7 @@
 		{
 			"element": {
 				"element_type": "minecraft:single_pool_element",
-				"location": "galetocraft:vila/fazenda/casa/forno_0e",
+				"location": "galetocraft:vila/fazenda/casa/1/forno_0e",
 				"processors": {
 					"processors": []
 				},
@@ -290,7 +290,7 @@
 		{
 			"element": {
 				"element_type": "minecraft:single_pool_element",
-				"location": "galetocraft:vila/fazenda/casa/forno_1d",
+				"location": "galetocraft:vila/fazenda/casa/1/forno_1d",
 				"processors": {
 					"processors": []
 				},
@@ -301,7 +301,7 @@
 		{
 			"element": {
 				"element_type": "minecraft:single_pool_element",
-				"location": "galetocraft:vila/fazenda/casa/forno_1e",
+				"location": "galetocraft:vila/fazenda/casa/1/forno_1e",
 				"processors": {
 					"processors": []
 				},
@@ -312,7 +312,7 @@
 		{
 			"element": {
 				"element_type": "minecraft:single_pool_element",
-				"location": "galetocraft:vila/fazenda/casa/forno_2d",
+				"location": "galetocraft:vila/fazenda/casa/1/forno_2d",
 				"processors": {
 					"processors": []
 				},
@@ -323,7 +323,7 @@
 		{
 			"element": {
 				"element_type": "minecraft:single_pool_element",
-				"location": "galetocraft:vila/fazenda/casa/forno_2e",
+				"location": "galetocraft:vila/fazenda/casa/1/forno_2e",
 				"processors": {
 					"processors": []
 				},
@@ -334,7 +334,7 @@
 		{
 			"element": {
 				"element_type": "minecraft:single_pool_element",
-				"location": "galetocraft:vila/fazenda/casa/forno_3d",
+				"location": "galetocraft:vila/fazenda/casa/1/forno_3d",
 				"processors": {
 					"processors": []
 				},
@@ -345,7 +345,7 @@
 		{
 			"element": {
 				"element_type": "minecraft:single_pool_element",
-				"location": "galetocraft:vila/fazenda/casa/forno_3e",
+				"location": "galetocraft:vila/fazenda/casa/1/forno_3e",
 				"processors": {
 					"processors": []
 				},

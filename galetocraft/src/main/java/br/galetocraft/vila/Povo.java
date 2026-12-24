@@ -77,7 +77,7 @@ final class Povo {
 
 	/** Alguém já está neste lugar, ou a caminho dele? */
 	static boolean ocupado(PovoEntity quem, BlockPos onde) {
-		return ACORDADOS.stream().anyMatch(p -> p != quem && !p.isRemoved() && p.level() == quem.level() && p.rotina != null && onde.equals(p.rotina.destino()));
+		return ACORDADOS.stream().anyMatch(p -> p != quem && !p.isRemoved() && p.level() == quem.level() && p.rotina != null && onde.equals(p.rotina.lugar()));
 	}
 
 	static boolean podeProcurarCaminho(ServerLevel mundo) {

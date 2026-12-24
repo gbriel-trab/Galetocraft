@@ -108,7 +108,7 @@ public final class EstruturasCena implements CenaNoJogo {
 		}
 		// as nossas vêm do registro: um estilo novo de vila entra aqui sozinho
 		for (String e : palco.noServidor(p -> p.level().registryAccess().lookupOrThrow(Registries.STRUCTURE).keySet().stream().filter(k -> k.getNamespace().equals("galetocraft")).map(Identifier::toString).sorted().toList())) {
-			visitar(palco, "minecraft:overworld", e, 8, new BlockPos(x, -60, 0));
+			visitar(palco, "minecraft:overworld", e, 7, new BlockPos(x, -60, 0));
 			x += 400;
 		}
 		x = 0;

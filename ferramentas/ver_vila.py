@@ -11,9 +11,16 @@ from vilas import desenho as D, montagem
 from vilas.kit import CHAO
 
 
+def acesa(blocos, hora):
+    """De tarde e de noite as luzes marcadas acendem, como no jogo."""
+    if hora == "dia":
+        return blocos
+    return {k: (v[0], dict(v[1], lit="true")) if "copper_bulb" in v[0] else v[:2] for k, v in blocos.items()}
+
+
 def olhar(p, saida, hora="dia", larg=560, alto=420, colunas=3):
     p.fechar()
-    b = {k: v[:2] for k, v in p.b.items() if v[0] != "minecraft:air"}
+    b = acesa({k: v[:2] for k, v in p.b.items() if v[0] != "minecraft:air"}, hora)
     cena = D.Cena(b, chao=CHAO, folga=4)
     X, Y, Z = p.tam
     meio = (X / 2, CHAO + 3, Z / 2)
@@ -36,7 +43,7 @@ TERRENO = dict(plano=lambda x, z: 0, ladeira=lambda x, z: round(x * .16 + 3 * ma
 def olhar_vila(obra, tamanho, semente, saida, hora="dia", terreno="plano", larg=1200, alto=800):
     altura = TERRENO[terreno]
     postas, _ = montagem.montar(obra, tamanho, semente, altura, giro=0)
-    cena = D.Cena({k: v for k, v in montagem.blocos(postas, altura).items() if v[0] != "minecraft:air"}, folga=1)
+    cena = D.Cena(acesa({k: v for k, v in montagem.blocos(postas, altura).items() if v[0] != "minecraft:air"}, hora), folga=1)
     c = postas[0].caixa
     mx, mz, y = (c[0] + c[3]) / 2, (c[2] + c[5]) / 2, c[1] + 1
     lado = max(max(p.caixa[3] for p in postas) - min(p.caixa[0] for p in postas), max(p.caixa[5] for p in postas) - min(p.caixa[2] for p in postas))

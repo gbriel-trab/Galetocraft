@@ -21,7 +21,8 @@ import org.jspecify.annotations.Nullable;
 public final class AvisoDaVila {
 	private static final Identifier LADRILHO = GaletocraftMod.id("textures/block/vila/ladrilho.png");
 	private static final long DESCE = 450, FICA = 5200, SOBE = 500, SEGUNDO_SINO = 380;
-	private static final int ALTURA = 36, MARGEM = 14, FIGURA = 24;
+	/** TOPO: abaixo do primeiro aviso de progresso do Minecraft, que ocupa os 32 pixels de cima à direita. */
+	private static final int TOPO = 42, ALTURA = 36, MARGEM = 14, FIGURA = 24;
 
 	private static Vilas.@Nullable Achou vila;
 	private static long desde;
@@ -72,7 +73,7 @@ public final class AvisoDaVila {
 		final float k = Math.min(2, (g.guiWidth() - 60f - FIGURA - 3 * MARGEM) / font.width(nome));
 		final int larg = Math.max(150, (int) (font.width(nome) * k) + FIGURA + 3 * MARGEM), x = (g.guiWidth() - larg) / 2;
 		final float some = t < DESCE ? 1 - volta(t / (float) DESCE) : t > DESCE + FICA ? Mth.square((t - DESCE - FICA) / (float) SOBE) : 0;
-		final int y = 24 - (int) (some * (ALTURA + 36));
+		final int y = TOPO - (int) (some * (TOPO + ALTURA));
 		Terreiro.tabua(g, x, y, larg, ALTURA, false);
 		g.blit(RenderPipelines.GUI_TEXTURED, LADRILHO, x + MARGEM - 4, y + (ALTURA - FIGURA) / 2, 0, 0, FIGURA, FIGURA, 16, 16, 16, 16);
 		final int meio = x + MARGEM + FIGURA + (larg - MARGEM - FIGURA) / 2 - 2;

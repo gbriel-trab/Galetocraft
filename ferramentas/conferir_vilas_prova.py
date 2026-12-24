@@ -68,6 +68,7 @@ def casos(raiz):
         "bloco digitado errado": peca(casa, lambda d: d["palette"][1].update(Name="minecraft:mud_brick")),
         "propriedade com valor errado": peca(casa, lambda d: [p["Properties"].update(facing="leste") for p in d["palette"] if p["Name"].endswith("_door")]),
         "gente gravada na peça": peca(casa, lambda d: d["entities"].append(dict(pos=[nbt.Duplo(1.5)] * 3, blockPos=[1, 1, 1], nbt=dict(id="minecraft:villager")))),
+        "casa com mais gente do que o nome diz": peca(casa, lambda d: [b["nbt"].update(gente=9) for b in d["blocks"] if b.get("nbt", {}).get("gente")]),
         "tabela de baú errada": peca(casa, lambda d: [b["nbt"].update(LootTable="galetocraft:x") for b in d["blocks"] if "LootTable" in b.get("nbt", {})]),
         "dois blocos no mesmo lugar": peca(casa, lambda d: d["blocks"].append(dict(d["blocks"][0]))),
         "bloco fora da peça": peca(casa, lambda d: d["blocks"][0].update(pos=[0, 0, 99])),

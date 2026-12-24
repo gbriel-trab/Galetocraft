@@ -4,7 +4,7 @@
 		{
 			"element": {
 				"element_type": "minecraft:single_pool_element",
-				"location": "galetocraft:vila/fazenda/casa/varanda_0d",
+				"location": "galetocraft:vila/fazenda/casa/2/varanda_0d",
 				"processors": {
 					"processors": []
 				},
@@ -15,7 +15,7 @@
 		{
 			"element": {
 				"element_type": "minecraft:single_pool_element",
-				"location": "galetocraft:vila/fazenda/casa/varanda_0e",
+				"location": "galetocraft:vila/fazenda/casa/2/varanda_0e",
 				"processors": {
 					"processors": []
 				},
@@ -26,7 +26,7 @@
 		{
 			"element": {
 				"element_type": "minecraft:single_pool_element",
-				"location": "galetocraft:vila/fazenda/casa/varanda_2d",
+				"location": "galetocraft:vila/fazenda/casa/2/varanda_2d",
 				"processors": {
 					"processors": []
 				},
@@ -37,7 +37,7 @@
 		{
 			"element": {
 				"element_type": "minecraft:single_pool_element",
-				"location": "galetocraft:vila/fazenda/casa/varanda_2e",
+				"location": "galetocraft:vila/fazenda/casa/2/varanda_2e",
 				"processors": {
 					"processors": []
 				},
@@ -48,7 +48,7 @@
 		{
 			"element": {
 				"element_type": "minecraft:single_pool_element",
-				"location": "galetocraft:vila/fazenda/casa/sobrado_0d",
+				"location": "galetocraft:vila/fazenda/casa/2/sobrado_0d",
 				"processors": {
 					"processors": []
 				},
@@ -59,7 +59,7 @@
 		{
 			"element": {
 				"element_type": "minecraft:single_pool_element",
-				"location": "galetocraft:vila/fazenda/casa/sobrado_0e",
+				"location": "galetocraft:vila/fazenda/casa/2/sobrado_0e",
 				"processors": {
 					"processors": []
 				},
@@ -70,7 +70,7 @@
 		{
 			"element": {
 				"element_type": "minecraft:single_pool_element",
-				"location": "galetocraft:vila/fazenda/casa/sobrado_2d",
+				"location": "galetocraft:vila/fazenda/casa/2/sobrado_2d",
 				"processors": {
 					"processors": []
 				},
@@ -81,7 +81,7 @@
 		{
 			"element": {
 				"element_type": "minecraft:single_pool_element",
-				"location": "galetocraft:vila/fazenda/casa/sobrado_2e",
+				"location": "galetocraft:vila/fazenda/casa/2/sobrado_2e",
 				"processors": {
 					"processors": []
 				},

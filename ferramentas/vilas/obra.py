@@ -17,10 +17,15 @@ ESPALHA = dict(povoados=dict(spacing=48, separation=20, salt=10387312), cidades=
 PESO = dict(sitio=6, vila=4)
 
 
+def moram(p):
+    """Quantas pessoas esta planta chama."""
+    return sum(n.get("gente", 0) for _, _, n in p.b.values() if n)
+
+
 class Obra:
     def __init__(self, modulo):
         self.m, self.e = modulo, modulo.E
-        self.pecas, self.conjuntos, self.solo = {}, {}, set()
+        self.pecas, self.lotes, self.conjuntos, self.solo = {}, {}, {}, set()
         self.raiz = NS + "vila/%s/" % self.e.id
 
     # ---- cadastro
@@ -49,12 +54,16 @@ class Obra:
         return self.conjunto(nome, *pecas)
 
     def casa(self, planta, cor, lado="d"):
-        nome = "casa/%s_%d%s" % (planta, cor, lado)
-        if nome not in self.pecas:
+        """O nome da peça diz quantos moram nela (casa/2/ipe_0d): é por ele que o jogo sabe onde a casa entra na fila dos vizinhos."""
+        if (planta, cor, lado) not in self.lotes:
             p = self.m.CASAS[planta](self.e.cores[cor])
             assert p.tam[0] <= 17 and p.tam[2] <= 21, "a casa %s não cabe no lote: %s" % (planta, p.tam)
-            self.peca(nome, T.lote(p) if lado == "d" else T.lote_espelhado(p))
-        return nome
+            self.lotes[planta, cor, lado] = self.peca("casa/%d/%s_%d%s" % (moram(p), planta, cor, lado), T.lote(p) if lado == "d" else T.lote_espelhado(p))
+        return self.lotes[planta, cor, lado]
+
+    def grande(self, planta, cor):
+        p = self.m.GRANDES[planta](self.e.cores[cor])
+        return self.peca("casa/%d/%s_%d" % (moram(p), planta, cor), T.lote(p))
 
     def larga(self, planta):
         return self.m.CASAS[planta](self.e.cores[0]).tam[0]
@@ -96,9 +105,9 @@ class Obra:
         self.conjunto("vila/praca", self.peca("vila/praca", T.praca_da_vila(e, k), tamanho="vila"))
         # cidade
         largas = list(m.GRANDES)
-        self.conjunto("cidade/armazem", *(self.peca("cidade/%s_%d" % (largas[0], c), T.lote(m.GRANDES[largas[0]](e.cores[c]))) for c in cores))
+        self.conjunto("cidade/armazem", *(self.grande(largas[0], c) for c in cores))
         for lado, cs in (("a", (0, 2)), ("b", (1, 3))):
-            self.conjunto("cidade/geminadas_" + lado, *(self.peca("cidade/%s_%d" % (largas[1], c), T.lote(m.GRANDES[largas[1]](e.cores[c]))) for c in cs))
+            self.conjunto("cidade/geminadas_" + lado, *(self.grande(largas[1], c) for c in cs))
         self.casas("cidade/sul", [sede], cores)
         self.casas("cidade/leste_a", a1, (1, 3)), self.casas("cidade/leste_b", a2, (0, 2))
         self.casas("cidade/fora_a", g1, (0, 1)), self.casas("cidade/fora_b", g2, (2, 3))

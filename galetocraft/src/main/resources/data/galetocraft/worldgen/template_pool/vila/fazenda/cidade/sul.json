@@ -4,7 +4,7 @@
 		{
 			"element": {
 				"element_type": "minecraft:single_pool_element",
-				"location": "galetocraft:vila/fazenda/casa/ipe_0d",
+				"location": "galetocraft:vila/fazenda/casa/2/ipe_0d",
 				"processors": {
 					"processors": []
 				},
@@ -15,7 +15,7 @@
 		{
 			"element": {
 				"element_type": "minecraft:single_pool_element",
-				"location": "galetocraft:vila/fazenda/casa/ipe_0e",
+				"location": "galetocraft:vila/fazenda/casa/2/ipe_0e",
 				"processors": {
 					"processors": []
 				},
@@ -26,7 +26,7 @@
 		{
 			"element": {
 				"element_type": "minecraft:single_pool_element",
-				"location": "galetocraft:vila/fazenda/casa/ipe_1d",
+				"location": "galetocraft:vila/fazenda/casa/2/ipe_1d",
 				"processors": {
 					"processors": []
 				},
@@ -37,7 +37,7 @@
 		{
 			"element": {
 				"element_type": "minecraft:single_pool_element",
-				"location": "galetocraft:vila/fazenda/casa/ipe_1e",
+				"location": "galetocraft:vila/fazenda/casa/2/ipe_1e",
 				"processors": {
 					"processors": []
 				},
@@ -48,7 +48,7 @@
 		{
 			"element": {
 				"element_type": "minecraft:single_pool_element",
-				"location": "galetocraft:vila/fazenda/casa/ipe_2d",
+				"location": "galetocraft:vila/fazenda/casa/2/ipe_2d",
 				"processors": {
 					"processors": []
 				},
@@ -59,7 +59,7 @@
 		{
 			"element": {
 				"element_type": "minecraft:single_pool_element",
-				"location": "galetocraft:vila/fazenda/casa/ipe_2e",
+				"location": "galetocraft:vila/fazenda/casa/2/ipe_2e",
 				"processors": {
 					"processors": []
 				},
@@ -70,7 +70,7 @@
 		{
 			"element": {
 				"element_type": "minecraft:single_pool_element",
-				"location": "galetocraft:vila/fazenda/casa/ipe_3d",
+				"location": "galetocraft:vila/fazenda/casa/2/ipe_3d",
 				"processors": {
 					"processors": []
 				},
@@ -81,7 +81,7 @@
 		{
 			"element": {
 				"element_type": "minecraft:single_pool_element",
-				"location": "galetocraft:vila/fazenda/casa/ipe_3e",
+				"location": "galetocraft:vila/fazenda/casa/2/ipe_3e",
 				"processors": {
 					"processors": []
 				},

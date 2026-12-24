@@ -5,8 +5,10 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import br.galetocraft.client.tela.AvisoDaVila;
 import br.galetocraft.entidade.GaloEntity;
@@ -56,7 +58,8 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class VilaCena implements CenaNoJogo {
 	private static final String ESTILO = System.getenv().getOrDefault("GALETO_ESTILO", "fazenda");
-	private static final int CHAO = -60;
+	/** RAIO: em pedaços do mundo, o que a maior das vilas alcança. */
+	private static final int CHAO = -60, RAIO = 7;
 
 	/** Uma vila de pé: o meio da praça e para onde o desenho dela foi virado. */
 	record Lugar(String tamanho, BlockPos praca, BoundingBox caixa, net.minecraft.world.level.block.Rotation giro) {
@@ -90,6 +93,8 @@ public final class VilaCena implements CenaNoJogo {
 			vila(palco);
 		if (quais.contains("cidade"))
 			cidade(palco);
+		if (quais.contains("custo"))
+			custoDeErguer(palco);
 		desenharLonge(palco, 4);
 		palco.comando("forceload remove all");
 		palco.limpar();
@@ -102,29 +107,33 @@ public final class VilaCena implements CenaNoJogo {
 
 	// ---------------------------------------------------------------- pôr de pé
 
-	/** Monta a vila do jeito que o mundo monta: primeiro o começo dela, depois as peças. Quem chama fica longe dela, no ar. */
-	static Lugar erguer(Palco palco, String tamanho, int x, int z) {
-		final int raio = 7;
-		palco.comando("gamemode creative @p");
+	/** Põe esta construção no mundo do jeito que ele mesmo põe: primeiro o começo dela, depois as peças. Devolve em quantos milissegundos. */
+	private static double por(Palco palco, String qual, int x, int z) {
 		palco.comando("tp @p " + x + " " + (CHAO + 90) + " " + z);
 		voar(palco);
-		palco.comando("forceload add " + (x - raio * 16) + " " + (z - raio * 16) + " " + (x + raio * 16) + " " + (z + raio * 16));
-		palco.carregar(x - raio * 16, z - raio * 16, x + raio * 16, z + raio * 16);
-		final long antes = System.nanoTime();
-		final String erro = palco.noServidor(p -> {
+		palco.comando("forceload add " + (x - RAIO * 16) + " " + (z - RAIO * 16) + " " + (x + RAIO * 16) + " " + (z + RAIO * 16));
+		palco.carregar(x - RAIO * 16, z - RAIO * 16, x + RAIO * 16, z + RAIO * 16);
+		final double[] ms = new double[1];
+		palco.conferirIgual("", palco.noServidor(p -> {
 			final ServerLevel m = (ServerLevel) p.level();
-			final Holder.Reference<Structure> e = m.registryAccess().lookupOrThrow(Registries.STRUCTURE)
-					.getOrThrow(ResourceKey.create(Registries.STRUCTURE, Identifier.fromNamespaceAndPath("galetocraft", tamanho + "_" + ESTILO)));
+			final Holder.Reference<Structure> e = m.registryAccess().lookupOrThrow(Registries.STRUCTURE).getOrThrow(ResourceKey.create(Registries.STRUCTURE, Identifier.parse(qual)));
 			EstruturasCena.registrar(m, e, new ChunkPos(new BlockPos(x, 0, z)));
+			final long antes = System.nanoTime();
 			try {
 				PlaceCommand.placeStructure(m.getServer().createCommandSourceStack().withLevel(m).withSuppressedOutput(), e, new BlockPos(x, 0, z));
+				ms[0] = (System.nanoTime() - antes) / 1e6;
 				return "";
 			} catch (CommandSyntaxException falha) {
 				return falha.getMessage();
 			}
-		});
-		palco.conferirIgual("", erro, tamanho + ": o mundo aceita");
-		palco.log(tamanho + " de pé em " + (System.nanoTime() - antes) / 1_000_000 + " ms");
+		}), qual + ": o mundo aceita");
+		return ms[0];
+	}
+
+	/** Uma vila de pé, com quem chama longe dela, no ar. */
+	static Lugar erguer(Palco palco, String tamanho, int x, int z) {
+		palco.comando("gamemode creative @p");
+		palco.log(tamanho + " de pé em " + (int) por(palco, "galetocraft:" + tamanho + "_" + ESTILO, x, z) + " ms");
 		final Lugar l = palco.noServidor(p -> {
 			final StructureStart s = ((ServerLevel) p.level()).structureManager().startsForStructure(new ChunkPos(new BlockPos(x, 0, z)), t -> true).getFirst();
 			final BoundingBox b = s.getPieces().getFirst().getBoundingBox();
@@ -133,7 +142,7 @@ public final class VilaCena implements CenaNoJogo {
 		});
 		palco.log(tamanho + ": praça em " + l.praca.toShortString() + ", giro " + l.giro + ", " + l.caixa);
 		palco.conferirIgual(CHAO, l.praca.getY(), tamanho + ": o chão da praça é o chão do mundo");
-		palco.conferirIgual(0, palco.noServidor(p -> EstruturasCena.marcas((ServerLevel) p.level(), new ChunkPos(new BlockPos(x, 0, z)), raio)), tamanho + ": blocos de montagem esquecidos");
+		palco.conferirIgual(0, palco.noServidor(p -> EstruturasCena.marcas((ServerLevel) p.level(), new ChunkPos(new BlockPos(x, 0, z)), RAIO)), tamanho + ": blocos de montagem esquecidos");
 		palco.comando("forceload remove all"); // daqui em diante ela carrega, dorme e volta do disco como no jogo de todo dia
 		return l;
 	}
@@ -183,6 +192,19 @@ public final class VilaCena implements CenaNoJogo {
 				if (e instanceof PovoEntity)
 					n++;
 			return n;
+		});
+	}
+
+	/** Quem está parado dentro de outra pessoa: cada ponto e cada assento é de um só. */
+	static List<String> umNoOutro(Palco palco) {
+		return palco.noServidor(p -> {
+			final List<PovoEntity> parados = AcessoVilas.acordados((ServerLevel) p.level()).stream().filter(AcessoVilas::parada).toList();
+			final List<String> ruins = new ArrayList<>();
+			for (int i = 0; i < parados.size(); i++)
+				for (int j = i + 1; j < parados.size(); j++)
+					if (parados.get(i).position().closerThan(parados.get(j).position(), 0.55))
+						ruins.add(parados.get(i).getName().getString() + " e " + parados.get(j).getName().getString() + ": " + AcessoVilas.faz(parados.get(i)) + "; " + AcessoVilas.faz(parados.get(j)));
+			return ruins;
 		});
 	}
 
@@ -263,9 +285,12 @@ public final class VilaCena implements CenaNoJogo {
 		Relogio.acelerar(palco, 60); // cada casa olha em volta uma vez por segundo
 	}
 
+	/** No meio da vila, com o terreno dela inteiro de pé e acordado: ela dorme no disco quando ninguém está perto. */
 	static void naPraca(Palco palco, Lugar l) {
 		olhar(palco, l.ponto(0, 14, 6), l.ponto(0, 0, 0));
-		Relogio.acelerar(palco, 60);
+		palco.carregar(l.caixa.minX(), l.caixa.minZ(), l.caixa.maxX(), l.caixa.maxZ());
+		palco.acordar(48);
+		Relogio.acelerar(palco, 160); // quem não achou lugar na rua sai pela porta, um de cada vez
 	}
 
 	// ---------------------------------------------------------------- cada tamanho
@@ -292,14 +317,14 @@ public final class VilaCena implements CenaNoJogo {
 		palco.conferir(!placas.isEmpty() && placas.stream().allMatch(n -> n.startsWith(v.nome().getString())), "sítio: a placa da entrada diz o nome (" + placas + ")");
 		geral(palco, l);
 		palco.conferir(palco.noCliente(mc -> AvisoDaVila.mostrando() == null), "sítio: voltar não avisa de novo");
-		fotos(palco, l, 24, 30);
+		fotos(palco, l);
 		galetosDaTerra(palco, l);
 	}
 
 	private static void vila(Palco palco) {
 		final Lugar l = erguer(palco, "vila", 4000, 0);
 		geral(palco, l);
-		fotos(palco, l, 32, 42);
+		fotos(palco, l);
 		umDia(palco, l);
 		rinha(palco, l);
 		quebrar(palco, l);
@@ -308,7 +333,9 @@ public final class VilaCena implements CenaNoJogo {
 	private static void cidade(Palco palco) {
 		final Lugar l = erguer(palco, "cidade", 5000, 0);
 		geral(palco, l);
-		fotos(palco, l, 46, 62);
+		desenharLonge(palco, 12);
+		fotos(palco, l);
+		desenharLonge(palco, 9);
 		peso(palco, l);
 	}
 
@@ -323,6 +350,11 @@ public final class VilaCena implements CenaNoJogo {
 		bancasDeAcordo(palco, l, 2000);
 		palco.conferirIgual(noMundo(palco), gente(palco).size(), l.tamanho + ": toda a gente no mundo tem casa");
 		palco.conferirIgual(List.of(), malPostos(palco, l), l.tamanho + ": ninguém mal posto ao chegar");
+		palco.conferirIgual(List.of(), umNoOutro(palco), l.tamanho + ": ninguém no lugar de outro ao chegar");
+		final List<String> moradores = gente(palco).stream().filter(g -> g.contains(" MORADOR/")).toList(), nomes = moradores.stream().map(g -> g.replaceAll(" MORADOR/.*", "")).toList();
+		palco.conferirIgual(nomes.size(), Set.copyOf(nomes).size(), l.tamanho + ": não há dois moradores com o mesmo nome");
+		final Map<String, Long> corpos = moradores.stream().collect(Collectors.groupingBy(g -> g.replaceAll(".*/", ""), Collectors.counting()));
+		palco.conferir(corpos.values().stream().mapToLong(x -> x).max().orElse(0) <= moradores.size() / 6 + 2, l.tamanho + ": os corpos se repartem entre os moradores (" + corpos + ")");
 		tudoSeAlcanca(palco, l);
 		// ir embora e voltar três vezes: some tudo, volta tudo igual
 		final List<String> quem = gente(palco);
@@ -337,6 +369,7 @@ public final class VilaCena implements CenaNoJogo {
 		for (int i = 0; i < 6; i++) {
 			Relogio.acelerar(palco, 400);
 			palco.conferirIgual(List.of(), malPostos(palco, l), l.tamanho + ": ninguém mal posto depois de " + (i + 1) * 20 + " segundos");
+			palco.conferirIgual(List.of(), umNoOutro(palco), l.tamanho + ": ninguém no lugar de outro depois de " + (i + 1) * 20 + " segundos");
 		}
 		final List<Vec3> depois = palco.noServidor(p -> AcessoVilas.acordados((ServerLevel) p.level()).stream().map(PovoEntity::position).toList());
 		palco.log("o que fazem: " + palco.noServidor(p -> AcessoVilas.acordados((ServerLevel) p.level()).stream().map(e -> e.oficio() + ": " + AcessoVilas.faz(e)).toList()));
@@ -348,18 +381,23 @@ public final class VilaCena implements CenaNoJogo {
 		palco.conferir(andaram >= casas.stream().filter(c -> c.oficio() == null).mapToInt(AcessoVilas.Casa::gente).sum() / 3, l.tamanho + ": quem mora aqui passeia");
 	}
 
-	static void fotos(Palco palco, Lugar l, double alto, double longe) {
+	static void fotos(Palco palco, Lugar l) {
 		final String n = l.tamanho;
 		for (String hora : new String[] { "dia", "tarde", "noite" }) {
 			palco.comando("time set " + (hora.equals("dia") ? 3000 : hora.equals("tarde") ? 12300 : 14500));
 			naPraca(palco, l);
 			Relogio.acelerar(palco, 400); // quem mudou de hora tem de chegar aonde vai
-			foto(palco, l.ponto(longe * 0.75, alto, longe), l.ponto(0, 0, -4), n + "_alto_" + hora);
+			doAlto(palco, l, n + "_alto_" + hora);
 			entrada(palco, l, n + "_chegada_" + hora);
-			foto(palco, l.ponto(-9, 2.4, 9), l.ponto(8, 2.2, -8), n + "_praca_a_" + hora);
-			foto(palco, l.ponto(9, 2.4, 2), l.ponto(-12, 2.2, -3), n + "_praca_b_" + hora);
-			foto(palco, l.ponto(0, 2.4, -6), l.ponto(0, 2.2, 14), n + "_praca_c_" + hora);
+			daPraca(palco, l, n + "_praca_a_" + hora);
+			aberta(palco, l.ponto(-12, 2.2, -3), n + "_praca_b_" + hora, l.ponto(9, 2.4, 2), l.ponto(8, 2.4, 4), l.ponto(7, 2.4, 0));
+			aberta(palco, l.ponto(0, 2.2, 14), n + "_praca_c_" + hora, l.ponto(0, 2.4, -6), l.ponto(2, 2.4, -7), l.ponto(-2, 2.4, -7));
 		}
+		int fechada = 0;
+		for (AcessoVilas.Casa c : casas(palco, l).stream().filter(c -> c.oficio() != null).limit(3).toList())
+			banca(palco, c, n + "_noite_banca_" + fechada++);
+		for (AcessoVilas.Casa c : casas(palco, l).stream().filter(AcessoVilas.Casa::porta).limit(2).toList())
+			deFrente(palco, c, n + "_noite_casa_" + fechada++);
 		palco.comando("time set 3000");
 		naPraca(palco, l);
 		Relogio.acelerar(palco, 500);
@@ -367,10 +405,49 @@ public final class VilaCena implements CenaNoJogo {
 		for (AcessoVilas.Casa c : casas(palco, l).stream().filter(AcessoVilas.Casa::porta).limit(8).toList())
 			casa(palco, c, n + "_casa_" + i++);
 		i = 0;
-		for (AcessoVilas.Casa c : casas(palco, l).stream().filter(c -> c.oficio() != null).limit(12).toList()) {
-			final Vec3 b = Vec3.atBottomCenterOf(c.onde()), frente = Vec3.atLowerCornerOf(c.frente().getUnitVec3i()), lado = Vec3.atLowerCornerOf(c.frente().getClockWise().getUnitVec3i());
-			foto(palco, b.add(frente.scale(3.6)).add(lado.scale(1.4)).add(0, 2.1, 0), b.add(0, 1.4, 0), n + "_banca_" + i++ + "_" + c.oficio().id());
-		}
+		for (AcessoVilas.Casa c : casas(palco, l).stream().filter(c -> c.oficio() != null).limit(12).toList())
+			banca(palco, c, n + "_banca_" + i++ + "_" + c.oficio().id());
+	}
+
+	/** De um canto do céu, com a vila inteira no quadro. */
+	static void doAlto(Palco palco, Lugar l, String nome) {
+		final Vec3 meio = Vec3.atCenterOf(l.caixa.getCenter()).with(net.minecraft.core.Direction.Axis.Y, l.praca.getY()), fora = l.ponto(0.55, 0, 0.83).subtract(l.ponto(0, 0, 0));
+		final double tamanho = Math.max(l.caixa.getXSpan(), l.caixa.getZSpan()) - 24; // a caixa de uma construção sobra 12 de cada lado
+		foto(palco, meio.add(fora.scale(tamanho * 0.5)).add(0, tamanho * 0.46, 0), meio, nome);
+	}
+
+	/** De quem acabou de entrar no largo. */
+	static void daPraca(Palco palco, Lugar l, String nome) {
+		aberta(palco, l.ponto(8, 2.2, -8), nome, l.ponto(-9, 2.4, 9), l.ponto(-7, 2.4, 9), l.ponto(-9, 2.4, 7), l.ponto(-6, 2.4, 6));
+	}
+
+	private static void banca(Palco palco, AcessoVilas.Casa c, String nome) {
+		final Vec3 b = Vec3.atBottomCenterOf(c.onde()), frente = Vec3.atLowerCornerOf(c.frente().getUnitVec3i()), lado = Vec3.atLowerCornerOf(c.frente().getClockWise().getUnitVec3i());
+		foto(palco, b.add(frente.scale(3.6)).add(lado.scale(1.4)).add(0, 2.1, 0), b.add(0, 1.4, 0), nome);
+	}
+
+	/** Uma foto do primeiro destes lugares que não tenha um poste, uma parede ou alguém na cara: conta o quanto se vê para os lados do alvo. */
+	private static void aberta(Palco palco, Vec3 alvo, String nome, Vec3... daqui) {
+		final Vec3 olho = palco.noServidor(p -> {
+			Vec3 melhor = daqui[0];
+			double mais = -1;
+			for (Vec3 de : daqui) {
+				if (!p.level().noBlockCollision(null, AABB.ofSize(de, 0.7, 0.7, 0.7)) || !p.level().getEntitiesOfClass(PovoEntity.class, AABB.ofSize(de, 4, 4, 4)).isEmpty())
+					continue;
+				final Vec3 d = alvo.subtract(de);
+				final float giro = (float) Math.toDegrees(Math.atan2(-d.x, d.z)), queda = (float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance()));
+				double visto = 0;
+				for (int i = -3; i <= 3; i++)
+					for (int j = -1; j <= 1; j++)
+						visto += Math.sqrt(p.level().clip(new ClipContext(de, de.add(Vec3.directionFromRotation(queda + j * 14, giro + i * 14).scale(16)), ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, p)).getLocation().distanceTo(de));
+				if (visto > mais + 4) {
+					melhor = de;
+					mais = visto;
+				}
+			}
+			return melhor;
+		});
+		foto(palco, olho, alvo, nome);
 	}
 
 	/** De fora da entrada, olhando para dentro: a placa diz onde ela é e para que lado se chega. */
@@ -395,8 +472,16 @@ public final class VilaCena implements CenaNoJogo {
 		return r;
 	}
 
-	/** De frente para a casa, de quem acabou de passar pela porta e do fundo da sala. */
+	/** De frente para a casa e, de quem acabou de passar pela porta, os dois lados da sala. */
 	static void casa(Palco palco, AcessoVilas.Casa c, String nome) {
+		deFrente(palco, c, nome);
+		final Vec3 porta = Vec3.atBottomCenterOf(c.onde()).add(0, 1.7, 0), frente = Vec3.atLowerCornerOf(c.frente().getUnitVec3i()), lado = Vec3.atLowerCornerOf(c.frente().getClockWise().getUnitVec3i());
+		final Vec3[] daqui = { porta.subtract(frente.scale(2.1)), porta.subtract(frente.scale(2.1)).add(lado), porta.subtract(frente.scale(2.1)).subtract(lado), porta.subtract(frente.scale(3)) };
+		aberta(palco, porta.subtract(frente.scale(6)).add(lado.scale(-1.8)).add(0, -0.7, 0), nome + "_dentro", daqui);
+		aberta(palco, porta.subtract(frente.scale(5)).add(lado.scale(4)).add(0, -0.7, 0), nome + "_dentro_b", daqui);
+	}
+
+	static void deFrente(Palco palco, AcessoVilas.Casa c, String nome) {
 		final Vec3 porta = Vec3.atBottomCenterOf(c.onde()), frente = Vec3.atLowerCornerOf(c.frente().getUnitVec3i()), lado = Vec3.atLowerCornerOf(c.frente().getClockWise().getUnitVec3i());
 		final Vec3 alvo = porta.add(0, 1.9, 0);
 		final Vec3 olho = palco.noServidor(p -> {
@@ -414,8 +499,6 @@ public final class VilaCena implements CenaNoJogo {
 			return melhor == null ? porta.add(frente.scale(9)).add(0, 6, 0) : melhor;
 		});
 		foto(palco, olho, alvo, nome);
-		foto(palco, porta.subtract(frente.scale(2.1)).add(0, 1.7, 0), porta.subtract(frente.scale(6)).add(lado.scale(-1.8)).add(0, 1, 0), nome + "_dentro");
-		foto(palco, porta.subtract(frente.scale(2.1)).add(0, 1.7, 0), porta.subtract(frente.scale(5)).add(lado.scale(4)).add(0, 1, 0), nome + "_dentro_b");
 	}
 
 	private static void galetosDaTerra(Palco palco, Lugar l) {
@@ -480,6 +563,7 @@ public final class VilaCena implements CenaNoJogo {
 		palco.log("em volta da Rinha: " + perto);
 		palco.conferir(perto.stream().filter(t -> Double.parseDouble(t.split(" ")[0]) < 24).count() >= 3, "vila: quem passeia vem ver a Rinha");
 		palco.conferir(perto.stream().noneMatch(t -> Double.parseDouble(t.split(" ")[0]) < 8), "vila: ninguém no lugar da arena");
+		palco.conferirIgual(List.of(), umNoOutro(palco), "vila: a plateia não senta um no colo do outro");
 		palco.foto("vila_rinha");
 		RinhaNoPalco.ateOFim(palco, 40);
 		palco.esperarAte(200, () -> palco.tela().equals("nenhuma"));
@@ -504,7 +588,7 @@ public final class VilaCena implements CenaNoJogo {
 		clicar(palco, banca.onde());
 		BancaBlock.atendimento = deAntes;
 		palco.log("cliques na bodega: " + pedidos);
-		final String quem = pedidos.isEmpty() ? "" : pedidos.getFirst().replaceAll("^bodega (.*) true .*$", "$1");
+		final String quem = pedidos.isEmpty() ? "" : pedidos.getFirst().replaceAll("^bodega (.*?) true .*$", "$1");
 		palco.conferirIgual(List.of("bodega " + quem + " true " + ESTILO + " true " + quem, "bodega " + quem + " true " + ESTILO + " true ninguém"), pedidos, "vila: a banca diz ao comércio quem atende, de dia e de noite");
 		clicar(palco, banca.onde());
 		palco.esperar(5);
@@ -574,7 +658,23 @@ public final class VilaCena implements CenaNoJogo {
 		Relogio.acelerar(palco, 100);
 		final double vazia = tickDoMeio(palco);
 		palco.log(String.format(Locale.ROOT, "tick da cidade: %.2f ms com %d pessoas, %.2f ms longe dela", cheia, gente, vazia));
-		palco.conferir(cheia - vazia < 3, String.format(Locale.ROOT, "cidade: a gente toda pesa pouco (%.2f ms por tick)", cheia - vazia));
+		palco.conferir(cheia - vazia < 1, String.format(Locale.ROOT, "cidade: a gente toda pesa pouco (%.2f ms por tick)", cheia - vazia));
+	}
+
+	/** A maior das nossas custa ao mundo no máximo o dobro da vila que ele gerava antes, as duas postas do mesmo jeito. */
+	private static void custoDeErguer(Palco palco) {
+		final double[][] ms = new double[2][3];
+		for (int vez = -1; vez < 3; vez++) // a primeira volta só esquenta a máquina
+			for (int i = 0; i < 2; i++) {
+				final double t = por(palco, i == 0 ? "minecraft:village_plains" : "galetocraft:cidade_" + ESTILO, 8000 + vez * 400, i * 400);
+				palco.comando("forceload remove all");
+				if (vez >= 0)
+					ms[i][vez] = t;
+			}
+		palco.log("vila do Minecraft em " + Arrays.toString(ms[0]) + " ms; a nossa cidade em " + Arrays.toString(ms[1]) + " ms");
+		Arrays.sort(ms[0]);
+		Arrays.sort(ms[1]);
+		palco.conferir(ms[1][1] <= 2 * ms[0][1], String.format(Locale.ROOT, "erguer a cidade custa no máximo o dobro de uma vila do Minecraft (%.0f ms e %.0f ms)", ms[1][1], ms[0][1]));
 	}
 
 	static double tickDoMeio(Palco palco) {

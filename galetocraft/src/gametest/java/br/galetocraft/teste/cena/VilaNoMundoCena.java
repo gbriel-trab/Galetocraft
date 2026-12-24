@@ -159,6 +159,7 @@ public final class VilaNoMundoCena implements CenaNoJogo {
 		VilaCena.tudoSeAlcanca(palco, l);
 		Relogio.acelerar(palco, 600);
 		palco.conferirIgual(List.of(), VilaCena.malPostos(palco, l), nome + ": ninguém mal posto meio minuto depois");
+		palco.conferirIgual(List.of(), VilaCena.umNoOutro(palco), nome + ": ninguém no lugar de outro");
 		final int[] depois = agua(palco, l);
 		palco.log(nome + ": água parada " + agua[0] + " e depois " + depois[0] + "; correndo " + agua[1] + " e depois " + depois[1]);
 		palco.conferir(depois[1] <= agua[1] + 12, nome + ": a água não escorre pela vila");
@@ -166,7 +167,7 @@ public final class VilaNoMundoCena implements CenaNoJogo {
 		VilaCena.foto(palco, l.ponto(longe * 0.75, alto, longe), l.ponto(0, 0, -4), nome + "_alto_sul");
 		VilaCena.foto(palco, l.ponto(-longe * 0.75, alto, -longe), l.ponto(0, 0, 4), nome + "_alto_norte");
 		VilaCena.entrada(palco, l, nome + "_chegada");
-		VilaCena.foto(palco, l.ponto(-9, 2.4, 9), l.ponto(8, 2.2, -8), nome + "_praca");
+		VilaCena.daPraca(palco, l, nome + "_praca");
 		VilaCena.foto(palco, l.ponto(longe * 0.9, 12, 0), l.ponto(0, 0, 0), nome + "_lado_leste");
 		VilaCena.foto(palco, l.ponto(-longe * 0.9, 12, 0), l.ponto(0, 0, 0), nome + "_lado_oeste");
 		int i = 0;
@@ -176,7 +177,7 @@ public final class VilaNoMundoCena implements CenaNoJogo {
 			palco.comando("time set " + hora);
 			VilaCena.naPraca(palco, l);
 			VilaCena.foto(palco, l.ponto(longe * 0.75, alto * 0.8, longe), l.ponto(0, 0, -4), nome + (hora < 13000 ? "_tarde" : "_noite"));
-			VilaCena.foto(palco, l.ponto(-9, 2.4, 9), l.ponto(8, 2.2, -8), nome + "_praca" + (hora < 13000 ? "_tarde" : "_noite"));
+			VilaCena.daPraca(palco, l, nome + "_praca" + (hora < 13000 ? "_tarde" : "_noite"));
 		}
 		palco.comando("time set 3000");
 		if (nome.equals("ladeira"))

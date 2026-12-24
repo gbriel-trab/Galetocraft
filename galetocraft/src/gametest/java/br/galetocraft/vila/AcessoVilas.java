@@ -45,6 +45,11 @@ public final class AcessoVilas {
 		return p.rotina == null ? "" : p.rotina.toString();
 	}
 
+	/** Está num ponto ou num assento, e não andando nem passando por uma porta? */
+	public static boolean parada(PovoEntity p) {
+		return p.rotina != null && p.rotina.parada();
+	}
+
 	public static boolean sentada(PovoEntity p) {
 		return p.rotina != null && p.rotina.parada() && p.sentado();
 	}

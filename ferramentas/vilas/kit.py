@@ -97,6 +97,7 @@ class Estilo:
     vidro: str = "glass_pane"
     luz: str = "lantern"
     movel: str = ""                                                              # madeira das prateleiras (vazio = a mesma das vigas)
+    mesa: str = "scaffolding[distance=0,bottom=false]"                           # o andaime tem tampo e quatro pés: é a mesa que mais parece mesa
     # o chão e as plantas do traçado (tracado.py)
     rua: object = mistura("dirt_path")                                           # rua de terra, no sítio e na vila
     pedra: object = mistura("cobblestone")                                       # calçada, trilha e pé de muro
@@ -273,9 +274,12 @@ def chamine(p, e, x, z, y0, y1, corpo="bricks", boca="dark_oak_trapdoor"):
 
 
 # ------------------------------------------------------------------ gente
-def capacho(p, x, y, z, lado="north", gente=1):
-    """O capacho de uma porta: é ele que chama quem mora ali. A porta fica logo atrás; as marcas da casa vão na memória dele."""
-    p.por(x, y, z, "galetocraft:capacho[facing=%s]" % lado, dict(gente=gente))
+def capacho(p, x, y, z, lado="north", gente=1, porta=0):
+    """O capacho de uma porta: é ele que chama quem mora ali. A porta fica logo atrás; as marcas da casa vão na memória dele.
+
+    porta: em casa de várias portas, 0, 1, 2... para os vizinhos de parede não saírem com o mesmo corpo.
+    """
+    p.por(x, y, z, "galetocraft:capacho[facing=%s]" % lado, dict(gente=gente, porta=porta))
     p.marcar("capacho", x, y, z, lado)
 
 
@@ -323,7 +327,9 @@ def assento(p, x, y, z, lado, bloco):
 
 
 def mesa(p, e, x, y, z, em_cima=None):
-    p.por(x, y, z, e.cerca).por(x, y + 1, z, em_cima or e.madeira + "_pressure_plate")
+    p.por(x, y, z, e.mesa)
+    if em_cima:
+        p.por(x, y + 1, z, em_cima)
 
 
 def prateleira(p, e, x, y, z, lado, *coisas):

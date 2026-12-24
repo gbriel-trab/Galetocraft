@@ -42,9 +42,12 @@ abstract class Rotina {
 
 	private Passo passo = Passo.PARADO;
 	private long desde, ate;
-	private @Nullable BlockPos destino;
+	/** destino: a célula para onde anda. lugar: o que é dela agora, o ponto em que vai ficar ou o assento, e ninguém mais escolhe. */
+	private @Nullable BlockPos destino, lugar;
 	private @Nullable Runnable aoChegar;
+	/** Caminhos seguidos que não a tiraram do lugar, e de onde saiu o último. */
 	private int falhas;
+	private @Nullable Vec3 saida;
 	private boolean voltando;
 	private long voltandoDesde;
 	private List<Povo.Porta> portas = List.of();
@@ -77,9 +80,9 @@ abstract class Rotina {
 	/** Os cumprimentos desta hora ("dia", "tarde", "noite", "chuva", "rinha"), ou null se ela só acena. */
 	abstract @Nullable String oi(ServerLevel mundo, int hora);
 
-	/** Onde a pessoa está, ou para onde vai. */
-	@Nullable BlockPos destino() {
-		return destino;
+	/** O ponto ou o assento em que ela está, ou para onde vai. */
+	@Nullable BlockPos lugar() {
+		return lugar;
 	}
 
 	boolean parada() {
@@ -136,7 +139,7 @@ abstract class Rotina {
 
 	/** Já está neste lugar: é dela enquanto não for para outro. */
 	void parou(BlockPos onde) {
-		destino = onde;
+		destino = lugar = onde;
 	}
 
 	/** Acaba a pausa: ela decide de novo já. */
@@ -145,9 +148,10 @@ abstract class Rotina {
 	}
 
 	void ir(BlockPos onde, Runnable aoChegar) {
-		this.destino = onde;
+		this.destino = this.lugar = onde;
 		this.aoChegar = aoChegar;
 		this.falhas = 0;
+		this.saida = null;
 		this.passo = Passo.ANDANDO;
 		this.desde = eu.level().getGameTime();
 		eu.getNavigation().stop();
@@ -160,7 +164,7 @@ abstract class Rotina {
 	private void andar(ServerLevel mundo, long agora) {
 		if (agora < conversaAte) {
 			eu.getNavigation().stop();
-			falhas = 0;
+			saida = null;
 			return;
 		}
 		final Vec3 falta = meio(destino).subtract(eu.position());
@@ -172,12 +176,11 @@ abstract class Rotina {
 			return;
 		}
 		if (eu.getNavigation().isDone() && Povo.podeProcurarCaminho(mundo)) {
-			final Path caminho = falhas < 3 && agora - desde < CAMINHO ? eu.getNavigation().createPath(destino, 0) : null;
-			if (caminho == null || !caminho.canReach() || !eu.getNavigation().moveTo(caminho, modificador())) {
+			falhas = saida != null && eu.position().closerThan(saida, 1.5) ? falhas + 1 : 0;
+			saida = eu.position();
+			final Path caminho = falhas < 4 && agora - desde < CAMINHO ? eu.getNavigation().createPath(destino, 0) : null;
+			if (caminho == null || !caminho.canReach() || !eu.getNavigation().moveTo(caminho, modificador()))
 				naoDeu(mundo);
-				return;
-			}
-			falhas++;
 		}
 	}
 
@@ -188,7 +191,7 @@ abstract class Rotina {
 			portas = portas.isEmpty() ? portas : portas.subList(1, portas.size());
 			ficar(10);
 		} else {
-			destino = eu.blockPosition();
+			destino = lugar = eu.blockPosition();
 			ficar(60 + sorte.nextInt(60));
 		}
 	}
@@ -248,15 +251,13 @@ abstract class Rotina {
 			ficar(40);
 			return;
 		}
-		ir(pe, () -> {
-			destino = banco.onde();
-			puxar(assento(banco), banco.lado().toYRot(), 8, () -> sentar(banco, ticks));
-		});
+		ir(pe, () -> puxar(assento(banco), banco.lado().toYRot(), 8, () -> sentar(banco, ticks)));
+		lugar = banco.onde();
 	}
 
 	/** Já está no assento. */
 	void sentar(Marca.Lugar banco, int ticks) {
-		destino = banco.onde();
+		destino = lugar = banco.onde();
 		eu.setNoGravity(true);
 		virar(banco.lado().toYRot());
 		eu.sentar(true);
@@ -345,7 +346,7 @@ abstract class Rotina {
 
 	private void entrar(ServerLevel mundo, Povo.Porta p) {
 		porta = p;
-		destino = p.batente();
+		destino = lugar = p.batente();
 		folha(mundo, p, true);
 		puxar(dentro(p), p.dentro().toYRot(), 16, () -> {
 			folha(mundo, p, false);
@@ -356,7 +357,7 @@ abstract class Rotina {
 	/** Começa o dia do lado de dentro da porta e sai por ela. */
 	void sair(ServerLevel mundo, Povo.Porta p, Runnable depois) {
 		porta = p;
-		destino = p.fora();
+		destino = lugar = p.fora();
 		folha(mundo, p, true);
 		puxar(meio(p.fora()), p.dentro().getOpposite().toYRot(), 16, () -> {
 			folha(mundo, p, false);

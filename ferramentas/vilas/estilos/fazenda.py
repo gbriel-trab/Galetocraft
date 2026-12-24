@@ -688,7 +688,7 @@ def casas_geminadas(c):
         porta(p, d, F + 1, 2, "north", k.porta)
         p.por(d, F, 1, "stone_brick_stairs[facing=south]")
         janela(p, e, k, j, F + 2, 2, "north", alt=2, k=i)
-        capacho(p, d, C + 1, 0, gente=1)
+        capacho(p, d, C + 1, 0, gente=1, porta=i)
         porta(p, x0 + 3, F + 1, 10, "south", k.porta)
         p.por(x0 + 3, F, 11, FUNDO)
         cama(p, x0 + 2, F + 1, 8, "south", k.pano)

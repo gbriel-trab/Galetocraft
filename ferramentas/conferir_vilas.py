@@ -6,6 +6,7 @@ no fim, e ConferirVilasTest repete a parte dos JSON com o leitor do próprio jog
 Uso: python3 ferramentas/conferir_vilas.py [pasta data]
 """
 import json
+import re
 import sys
 from collections import Counter, defaultdict
 from functools import cache
@@ -210,6 +211,9 @@ class Conferidor:
                 self.erro(nome, "tabela de baú que não existe: " + tabela)
         if d.get("entities"):
             self.erro(nome, "tem entidade gravada: gente e galeto quem chama é o bloco")
+        moram, diz = sum(b.get("nbt", {}).get("gente", 0) for b in d["blocks"]), re.search(r"/casa/(\d+)/", nome)
+        if diz and int(diz[1]) != moram:
+            self.erro(nome, "o nome da peça diz que moram %s, e ela chama %d: a fila dos vizinhos sai errada" % (diz[1], moram))
         for (frente, topo), n, q in js:
             if n is None:
                 self.erro(nome, "encaixe sem memória em %s: derruba a geração" % (q,))

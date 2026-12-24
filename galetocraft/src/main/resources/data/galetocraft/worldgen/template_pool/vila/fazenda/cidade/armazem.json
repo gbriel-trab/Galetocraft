@@ -4,7 +4,7 @@
 		{
 			"element": {
 				"element_type": "minecraft:single_pool_element",
-				"location": "galetocraft:vila/fazenda/cidade/armazem_0",
+				"location": "galetocraft:vila/fazenda/casa/2/armazem_0",
 				"processors": {
 					"processors": []
 				},
@@ -15,7 +15,7 @@
 		{
 			"element": {
 				"element_type": "minecraft:single_pool_element",
-				"location": "galetocraft:vila/fazenda/cidade/armazem_1",
+				"location": "galetocraft:vila/fazenda/casa/2/armazem_1",
 				"processors": {
 					"processors": []
 				},
@@ -26,7 +26,7 @@
 		{
 			"element": {
 				"element_type": "minecraft:single_pool_element",
-				"location": "galetocraft:vila/fazenda/cidade/armazem_2",
+				"location": "galetocraft:vila/fazenda/casa/2/armazem_2",
 				"processors": {
 					"processors": []
 				},
@@ -37,7 +37,7 @@
 		{
 			"element": {
 				"element_type": "minecraft:single_pool_element",
-				"location": "galetocraft:vila/fazenda/cidade/armazem_3",
+				"location": "galetocraft:vila/fazenda/casa/2/armazem_3",
 				"processors": {
 					"processors": []
 				},

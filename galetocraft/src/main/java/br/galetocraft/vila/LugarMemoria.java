@@ -27,7 +27,7 @@ public final class LugarMemoria extends BlockEntity {
 	static BlockEntityType<LugarMemoria> TIPO;
 
 	private String estilo = "", tamanho = "";
-	private int gente = -1;
+	private int gente = -1, porta;
 	private List<Marca> marcas = List.of();
 
 	// ---- só enquanto o mundo está aberto
@@ -36,6 +36,8 @@ public final class LugarMemoria extends BlockEntity {
 	private @Nullable List<Marca.Lugar> lugares;
 	private @Nullable Vila vila;
 	private boolean procurouVila;
+	/** Onde esta casa começa na fila de quem mora na vila (null = ainda não contou). */
+	private @Nullable Integer fila;
 	/** Alguém está perto: a casa está funcionando. */
 	boolean acordada;
 	/** Quando a próxima pessoa pode sair pela porta: um de cada vez. */
@@ -116,7 +118,7 @@ public final class LugarMemoria extends BlockEntity {
 	}
 
 	int corpo(int vaga) {
-		return corpo(oficio() == null ? Oficio.MORADOR : oficio(), getBlockPos(), vaga);
+		return ehVizinho() ? Vizinhos.corpo(vila, fila + porta + vaga) : corpo(oficio() == null ? Oficio.MORADOR : oficio(), getBlockPos(), vaga);
 	}
 
 	private static int corpo(Oficio oficio, BlockPos casa, int vaga) {
@@ -124,11 +126,21 @@ public final class LugarMemoria extends BlockEntity {
 	}
 
 	Component nome(int vaga) {
-		return nome(oficio() == null ? Oficio.MORADOR : oficio(), getBlockPos(), vaga);
+		return ehVizinho() ? Vizinhos.nome(vila, fila + porta + vaga) : NomesDeGente.de(oficio() == null ? Oficio.MORADOR : oficio(), corpo(vaga), semente(vaga));
 	}
 
-	static Component nome(Oficio oficio, BlockPos casa, int vaga) {
-		return NomesDeGente.de(oficio, corpo(oficio, casa, vaga), semente(casa, vaga));
+	/** Mora numa vila? Então o corpo e o nome saem da fila dela. Quem vende, e quem mora num capacho posto à mão, saem do lugar do bloco. */
+	private boolean ehVizinho() {
+		if (oficio() != null || vila() == null)
+			return false;
+		if (fila == null)
+			fila = Vizinhos.fila((ServerLevel) level, getBlockPos());
+		return true;
+	}
+
+	/** O nome de quem vende numa banca que pode nem estar carregada. */
+	static Component nome(Oficio oficio, BlockPos banca) {
+		return NomesDeGente.de(oficio, corpo(oficio, banca, 0), semente(banca, 0));
 	}
 
 	/** Quem está fora de casa nesta vaga agora (null = ninguém). */
@@ -201,6 +213,7 @@ public final class LugarMemoria extends BlockEntity {
 		estilo = entrada.getStringOr("estilo", "");
 		tamanho = entrada.getStringOr("tamanho", "");
 		gente = Math.min(8, entrada.getIntOr("gente", -1));
+		porta = entrada.getIntOr("porta", 0);
 		marcas = entrada.read("marcas", Marca.CODEC.listOf()).orElse(List.of());
 		lugares = null;
 	}
@@ -214,6 +227,8 @@ public final class LugarMemoria extends BlockEntity {
 			saida.putString("tamanho", tamanho);
 		if (gente >= 0)
 			saida.putInt("gente", gente);
+		if (porta != 0)
+			saida.putInt("porta", porta);
 		if (!marcas.isEmpty())
 			saida.store("marcas", Marca.CODEC.listOf(), marcas);
 	}

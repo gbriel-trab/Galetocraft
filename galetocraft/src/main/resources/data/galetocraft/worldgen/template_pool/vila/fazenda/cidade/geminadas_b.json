@@ -4,7 +4,7 @@
 		{
 			"element": {
 				"element_type": "minecraft:single_pool_element",
-				"location": "galetocraft:vila/fazenda/cidade/geminadas_1",
+				"location": "galetocraft:vila/fazenda/casa/3/geminadas_1",
 				"processors": {
 					"processors": []
 				},
@@ -15,7 +15,7 @@
 		{
 			"element": {
 				"element_type": "minecraft:single_pool_element",
-				"location": "galetocraft:vila/fazenda/cidade/geminadas_3",
+				"location": "galetocraft:vila/fazenda/casa/3/geminadas_3",
 				"processors": {
 					"processors": []
 				},

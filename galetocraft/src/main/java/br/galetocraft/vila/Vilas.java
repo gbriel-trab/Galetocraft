@@ -90,11 +90,21 @@ public final class Vilas {
 
 	/** A vila em que este lugar está (o terreno dela inteiro, em qualquer altura), ou null. O lugar tem de estar carregado. */
 	public static @Nullable Vila daqui(ServerLevel mundo, BlockPos onde) {
+		final StructureStart s = comeco(mundo, onde);
+		if (s == null)
+			return null;
+		final BoundingBox praca = s.getPieces().getFirst().getBoundingBox();
+		return vila(mundo, mundo.registryAccess().lookupOrThrow(Registries.STRUCTURE).wrapAsHolder(s.getStructure()),
+				new BlockPos((praca.minX() + praca.maxX()) / 2, praca.minY() + 1, (praca.minZ() + praca.maxZ()) / 2));
+	}
+
+	/** O começo da vila deste lugar: é ele que lembra as peças, na ordem em que o mundo as pôs. */
+	static @Nullable StructureStart comeco(ServerLevel mundo, BlockPos onde) {
 		final Registry<Structure> registro = mundo.registryAccess().lookupOrThrow(Registries.STRUCTURE);
 		for (StructureStart s : mundo.structureManager().startsForStructure(new ChunkPos(onde), e -> registro.wrapAsHolder(e).is(ETIQUETA))) {
-			final BoundingBox tudo = s.getBoundingBox(), praca = s.getPieces().getFirst().getBoundingBox();
+			final BoundingBox tudo = s.getBoundingBox();
 			if (onde.getX() >= tudo.minX() && onde.getX() <= tudo.maxX() && onde.getZ() >= tudo.minZ() && onde.getZ() <= tudo.maxZ())
-				return vila(mundo, registro.wrapAsHolder(s.getStructure()), new BlockPos((praca.minX() + praca.maxX()) / 2, praca.minY() + 1, (praca.minZ() + praca.maxZ()) / 2));
+				return s;
 		}
 		return null;
 	}
@@ -149,7 +159,7 @@ public final class Vilas {
 			for (Vila v : conhecidas(p, mundo)) {
 				saida.accept(new Lugares.Lugar("vila", mundo.dimension(), v.praca(), v.nome()));
 				LivroDeVilas.de(mundo).pagina(v.praca()).bancas().forEach((onde, oficio) -> saida.accept(new Lugares.Lugar("comerciante", mundo.dimension(), onde,
-						Textos.t("vila.banca", oficio.nome(), LugarMemoria.nome(oficio, onde, 0)))));
+						Textos.t("vila.banca", oficio.nome(), LugarMemoria.nome(oficio, onde)))));
 			}
 	}
 }

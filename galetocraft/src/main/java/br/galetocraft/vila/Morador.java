@@ -48,7 +48,7 @@ final class Morador extends Rotina {
 		portas.forEach(p -> opcoes.add(new Marca.Lugar("ponto", p.fora(), null)));
 		for (Marca.Lugar l : opcoes) {
 			final boolean banco = l.tipo().equals("banco");
-			if (!banco && !livre(mundo, l.onde()) || Povo.acordados(mundo).stream().anyMatch(o -> o.rotina != null && l.onde().equals(o.rotina.destino())))
+			if (!banco && !livre(mundo, l.onde()) || Povo.acordados(mundo).stream().anyMatch(o -> o.rotina != null && l.onde().equals(o.rotina.lugar())))
 				continue;
 			final PovoEntity quem = Povo.trazer(mundo, casa, vaga, banco ? assento(l) : Vec3.atBottomCenterOf(l.onde()), banco ? l.lado().toYRot() : mundo.getRandom().nextFloat() * 360);
 			if (quem != null && quem.rotina instanceof Morador m) {
@@ -84,7 +84,7 @@ final class Morador extends Rotina {
 		assistindo = false;
 		final boolean tarde = hora >= TARDINHA && hora < 22000;
 		if (sorte.nextFloat() < (tarde ? 0.7f : 0.2f)) {
-			final Marca.Lugar banco = escolher(bancos(mundo).stream().filter(b -> !b.onde().equals(destino())), tarde ? 24 : PERTO);
+			final Marca.Lugar banco = escolher(bancos(mundo).stream().filter(b -> !b.onde().equals(lugar())), tarde ? 24 : PERTO);
 			if (banco != null) {
 				sentarEm(mundo, banco, (tarde ? 700 : 400) + sorte.nextInt(600));
 				return;
