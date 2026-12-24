@@ -5,11 +5,13 @@
 	},
 	"mulheres": [
 		"Cida", "Lourdes", "Neusa", "Marlene", "Ivone", "Nair", "Dirce", "Tereza", "Janete", "Luzia", "Jussara", "Raquel", "Tainá", "Iara", "Dandara", "Solange",
-		"Vera", "Rosa", "Zefa", "Francisca", "Sônia", "Elza", "Marli", "Jurema", "Odete", "Vanda", "Celina", "Rita", "Antônia", "Benedita"
+		"Vera", "Rosa", "Zefa", "Francisca", "Sônia", "Elza", "Marli", "Jurema", "Odete", "Vanda", "Celina", "Rita", "Antônia", "Benedita",
+		"Conceição", "Socorro", "Ivete", "Zilda", "Quitéria", "Nilza"
 	],
 	"homens": [
 		"Tião", "Bento", "Chico", "Damião", "Raimundo", "Osvaldo", "Nelson", "Geraldo", "Jair", "Severino", "Anselmo", "Moacir", "Ubiratan", "Valdir", "Otávio",
-		"Zeca", "Joaquim", "Manoel", "Cícero", "Ademir", "Expedito", "Lauro", "Genival", "Dorival", "Waldemar", "Jorge", "Tomé", "Inácio", "Benê", "Aluísio"
+		"Zeca", "Joaquim", "Manoel", "Cícero", "Ademir", "Expedito", "Lauro", "Genival", "Dorival", "Waldemar", "Jorge", "Tomé", "Inácio", "Benê", "Aluísio",
+		"Sebastião", "Amaro", "Firmino", "Nivaldo", "Edmilson", "Adelino"
 	],
 	"corpos": {
 		"bodega": ["seu", "moca"],

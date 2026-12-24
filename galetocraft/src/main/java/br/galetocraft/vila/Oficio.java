@@ -1,5 +1,7 @@
 package br.galetocraft.vila;
 
+import java.util.Arrays;
+import java.util.List;
 import java.util.Locale;
 
 import br.galetocraft.texto.Textos;
@@ -14,6 +16,9 @@ public enum Oficio implements StringRepresentable {
 	BODEGA, QUITUTES, RACAO, FERRARIA, RAIZES, ARMARINHO, OLARIA, BARBEARIA, CORDEL, GARIMPO, BOTEQUIM, MASCATE, REGATAO, BENZEDEIRA,
 	/** Não vende nada: mora ali. */
 	MORADOR(18);
+
+	/** Quem tem banca nas vilas: o mascate e o regatão só passam por elas. */
+	public static final List<Oficio> DE_BANCA = Arrays.stream(values()).filter(o -> o != MORADOR && o != MASCATE && o != REGATAO).toList();
 
 	public final int corpos;
 

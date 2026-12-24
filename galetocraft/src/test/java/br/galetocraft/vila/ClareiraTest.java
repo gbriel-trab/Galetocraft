@@ -41,9 +41,19 @@ class ClareiraTest {
 		assertFalse(bate(Feature.BLOCK_COLUMN, 14, 70, 9));
 	}
 
+	/** O veio troca pedra e andesito pelo que ele traz, e nasce depois da vila: sem isto há carvão no calçamento da praça e na parede das casas. */
+	@Test
+	void oMinerioNaoEntraNaPedraDasCasas() {
+		assertTrue(bate(Feature.ORE, 6, 70, 9));
+		assertTrue(bate(Feature.ORE, 24, 70, 9), "o veio de granito vai longe");
+		assertFalse(bate(Feature.ORE, 25, 70, 9));
+		assertTrue(bate(Feature.ORE, 6, 60, 9), "nem logo embaixo do chão");
+		assertFalse(bate(Feature.ORE, 6, 50, 9), "lá no fundo há minério como em qualquer lugar");
+	}
+
 	@Test
 	void florCapimENeveContinuam() {
-		for (Feature<?> f : List.of(Feature.RANDOM_PATCH, Feature.FLOWER, Feature.FREEZE_TOP_LAYER, Feature.ORE, Feature.SIMPLE_BLOCK))
+		for (Feature<?> f : List.of(Feature.RANDOM_PATCH, Feature.FLOWER, Feature.FREEZE_TOP_LAYER, Feature.SIMPLE_BLOCK))
 			assertEquals(-1, Clareira.folga(f));
 	}
 }

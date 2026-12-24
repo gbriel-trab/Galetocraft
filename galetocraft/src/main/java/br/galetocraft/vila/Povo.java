@@ -185,7 +185,7 @@ final class Povo {
 		return mundo.isRaining() && mundo.getBiome(onde).value().getPrecipitationAt(onde, mundo.getSeaLevel()) != Biome.Precipitation.NONE;
 	}
 
-	private static boolean temGente(ServerLevel mundo, BlockPos onde, double longe) {
+	static boolean temGente(ServerLevel mundo, BlockPos onde, double longe) {
 		return mundo.players().stream().anyMatch(p -> !p.isSpectator() && p.distanceToSqr(Vec3.atCenterOf(onde)) < longe * longe);
 	}
 
@@ -195,7 +195,7 @@ final class Povo {
 			luzes(mundo, casa, hora(mundo));
 		final boolean chegou = !casa.acordada;
 		if (!temGente(mundo, casa.getBlockPos(), chegou ? DadosDaVila.APARECEM : DadosDaVila.SOMEM)) {
-			if (!chegou)
+			if (!chegou && !casa.alguemVe(mundo))
 				casa.recolher();
 			return;
 		}

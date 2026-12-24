@@ -17,7 +17,7 @@ import net.minecraft.world.level.levelgen.structure.pools.SinglePoolElement;
 
 /**
  * Quem mora numa vila, em fila: cada casa continua a conta da anterior. Assim os vizinhos só repetem o corpo quando os corpos
- * acabam, e nenhum morador tem o nome de outro. A fila depende só da vila: atrás da mesma porta está sempre a mesma pessoa.
+ * acabam, e ninguém ali tem o nome de outro. A fila depende só da vila: atrás da mesma porta está sempre a mesma pessoa.
  */
 final class Vizinhos {
 	/** Quem passeia na praça vem antes das casas, com números negativos: no máximo estes. */
@@ -53,17 +53,37 @@ final class Vizinhos {
 		return (int) Math.floorMod(semente(vila) + (fila < 0 ? -1 - DA_PRACA - fila : fila), (long) Oficio.MORADOR.corpos);
 	}
 
-	/** O primeiro nome do sorteio que ninguém antes dele na fila já tem: onde mora a Dona Luzia não mora outra Luzia. */
+	/** Onde mora a Dona Luzia não mora outra Luzia, nem na casa ao lado nem atrás de uma banca. */
 	static Component nome(Vila vila, int fila) {
 		final Set<String> usados = new HashSet<>();
-		for (int i = -DA_PRACA;; i++)
-			for (int vez = 0;; vez++) {
-				final Component nome = NomesDeGente.de(Oficio.MORADOR, corpo(vila, i), semente(vila) + i * 7919L + vez * 104729L);
-				if (!usados.add(nome.getString().replaceFirst("^(Dona|Seu) ", "")) && vez < 50)
-					continue;
-				if (i >= fila)
+		for (Oficio o : Oficio.DE_BANCA)
+			for (int corpo = 0; corpo < o.corpos; corpo++)
+				livre(vila, o, corpo, o.ordinal(), usados);
+		for (int i = -DA_PRACA;; i++) {
+			final Component nome = livre(vila, Oficio.MORADOR, corpo(vila, i), i, usados);
+			if (i >= fila)
+				return nome;
+		}
+	}
+
+	/** Quem vende escolhe o nome antes de quem só mora, um ofício depois do outro. */
+	static Component nome(Vila vila, Oficio oficio, int corpo) {
+		final Set<String> usados = new HashSet<>();
+		for (Oficio o : Oficio.DE_BANCA)
+			for (int c = 0; c < o.corpos; c++) {
+				final Component nome = livre(vila, o, c, o.ordinal(), usados);
+				if (o == oficio && c == corpo)
 					return nome;
-				break;
 			}
+		return livre(vila, oficio, corpo, oficio.ordinal(), usados);
+	}
+
+	/** O primeiro nome do sorteio que ninguém antes desta pessoa já tem. */
+	private static Component livre(Vila vila, Oficio oficio, int corpo, int vez, Set<String> usados) {
+		for (int i = 0;; i++) {
+			final Component nome = NomesDeGente.de(oficio, corpo, semente(vila) + vez * 7919L + i * 104729L);
+			if (usados.add(nome.getString().replaceFirst("^(Dona|Seu) ", "")) || i == 500)
+				return nome;
+		}
 	}
 }

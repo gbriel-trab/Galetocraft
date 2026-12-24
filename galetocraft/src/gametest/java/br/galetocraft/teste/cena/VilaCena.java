@@ -266,6 +266,49 @@ public final class VilaCena implements CenaNoJogo {
 		return saltos;
 	}
 
+	/** Uma pessoa como estava na última olhada. */
+	private record Visto(Vec3 olho, boolean naPorta, String quem) {}
+
+	/** Cruza a vila de ponta a ponta, voando baixo por cima da praça: devolve quem surgiu do nada, ou sumiu, perto de quem joga e na vista dele. */
+	private static List<String> cruzar(Palco palco, Lugar l) {
+		palco.comando("forceload add " + l.caixa.minX() + " " + l.caixa.minZ() + " " + l.caixa.maxX() + " " + l.caixa.maxZ());
+		final Map<Integer, Visto> antes = new HashMap<>();
+		final List<String> doNada = new ArrayList<>();
+		final int[] passaram = new int[1];
+		for (int x = l.caixa.minX() - 84; x <= l.caixa.maxX() + 84; x += 2) {
+			final double aqui = x;
+			palco.fazerNoServidor(p -> p.teleportTo((ServerLevel) p.level(), aqui, CHAO + 6, l.praca.getZ() + 0.5, Set.of(), -90, 10, true));
+			Relogio.acelerar(palco, 8);
+			palco.fazerNoServidor(p -> {
+				final Map<Integer, Visto> agora = new HashMap<>();
+				for (PovoEntity e : AcessoVilas.acordados((ServerLevel) p.level()))
+					agora.put(e.getId(), new Visto(e.getEyePosition(), AcessoVilas.naPorta(e), e.getName().getString() + ", " + AcessoVilas.faz(e) + ", em " + e.position()));
+				agora.forEach((id, v) -> {
+					if (!antes.containsKey(id)) {
+						passaram[0]++;
+						if (deCaraPara(p, v))
+							doNada.add("surgiu " + v.quem);
+					}
+				});
+				antes.forEach((id, v) -> {
+					if (!agora.containsKey(id) && deCaraPara(p, v))
+						doNada.add("sumiu " + v.quem);
+				});
+				antes.clear();
+				antes.putAll(agora);
+			});
+		}
+		palco.comando("forceload remove all");
+		palco.log(l.tamanho + ": cruzada de ponta a ponta, " + passaram[0] + " pessoas foram chamadas no caminho; do nada: " + doNada);
+		palco.conferir(passaram[0] > 0, l.tamanho + ": quem a cruza acorda a gente dela");
+		return doNada;
+	}
+
+	private static boolean deCaraPara(ServerPlayer p, Visto v) {
+		return !v.naPorta && v.olho.closerThan(p.getEyePosition(), 46)
+				&& p.level().clip(new ClipContext(p.getEyePosition(), v.olho, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p)).getType() == HitResult.Type.MISS;
+	}
+
 	private static List<String> emCimaDeBanca(ServerLevel m) {
 		return AcessoVilas.casas(m).stream().filter(c -> c.oficio() != null && c.oficio() != Oficio.BENZEDEIRA)
 				.flatMap(c -> m.getEntitiesOfClass(PovoEntity.class, new AABB(c.posto()).inflate(2, 1, 2), e -> e.getY() > c.posto().getY() + 0.4).stream()
@@ -462,6 +505,7 @@ public final class VilaCena implements CenaNoJogo {
 	private static void cidade(Palco palco) {
 		final Lugar l = erguer(palco, "cidade", 5000, 0);
 		geral(palco, l);
+		palco.conferirIgual(List.of(), cruzar(palco, l), "cidade: quem a cruza de ponta a ponta não vê ninguém surgir nem sumir do nada");
 		fotos(palco, l);
 		peso(palco, l);
 		lotada(palco, l);
