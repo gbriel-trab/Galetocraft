@@ -2,5 +2,6 @@
   "bando.primeiro": ["O primeiro do Bando: é ele que você lança com %s.", "First of the Flock: the one you throw with %s."],
 
   "especie.mora": ["Mora: %s", "Lives: %s"],
-  "especie.mora.oculta": ["Capture um para descobrir, ou vença um galista de passagem: ele conta.", "Capture one to find out, or beat a passing galista: they'll tell you."]
+  "especie.mora.oculta": ["Capture um para descobrir, ou vença um galista de passagem: ele conta.", "Capture one to find out, or beat a passing galista: they'll tell you."],
+  "especie.mora.com_dono": ["Só existe um, e neste mundo ele já tem dono.", "There's only one, and in this world it already has an owner."]
 }

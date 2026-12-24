@@ -21,24 +21,29 @@ import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Elemento;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.entidade.GaloEntity;
+import br.galetocraft.jogador.Recados;
 import br.galetocraft.mundo.CantoRaro;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.spawn.Lugares.Terreno;
 import br.galetocraft.texto.Textos;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.player.Player;
 
 /**
  * Encontros raros: as espécies que não chegam de visita (campo "encontro" do habitats.json). A cada minuto, para cada jogador
@@ -59,6 +64,9 @@ public final class Encontros {
 	/** Espécies únicas já capturadas neste mundo (guardado no mundo principal). */
 	static final AttachmentType<List<String>> CAPTURADOS = AttachmentRegistry.create(GaletocraftMod.id("unicos_capturados"),
 			b -> b.persistent(Codec.STRING.listOf()));
+	/** A Lenda deste mundo já tem dono: cada jogador leva isto para as telas dele, que param de mandar procurar. */
+	private static final AttachmentType<Boolean> TEM_DONO = AttachmentRegistry.create(GaletocraftMod.id("lenda_tem_dono"),
+			b -> b.copyOnDeath().syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.targetOnly()));
 
 	/** Regra de um encontro: o habitat da espécie mais o que é só do encontro. */
 	record Regra(EntityType<GaloEntity> tipo, HabitatGaletos.Habitat habitat, double chance, String clima, boolean naAgua, boolean unico,
@@ -92,6 +100,7 @@ public final class Encontros {
 		});
 		ServerEntityEvents.ENTITY_UNLOAD.register((e, mundo) -> UNICOS.remove(e));
 		ServerTickEvents.END_SERVER_TICK.register(Encontros::tick);
+		ServerPlayConnectionEvents.JOIN.register((conexao, envio, servidor) -> contarDono(conexao.getPlayer()));
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(s -> {
 			ATIVO.clear();
 			UNICOS.clear();
@@ -214,11 +223,23 @@ public final class Encontros {
 	public static void aoCapturar(ServerPlayer jogador, String especie) {
 		for (Regra r : REGRAS)
 			if (r.unico() && r.habitat().id().equals(especie)) {
-				final ServerLevel principal = ((ServerLevel) jogador.level()).getServer().overworld();
-				final Set<String> l = new java.util.TreeSet<>(principal.getAttachedOrElse(CAPTURADOS, List.of()));
+				final MinecraftServer servidor = ((ServerLevel) jogador.level()).getServer();
+				final Set<String> l = new java.util.TreeSet<>(servidor.overworld().getAttachedOrElse(CAPTURADOS, List.of()));
 				l.add(especie);
-				principal.setAttached(CAPTURADOS, List.copyOf(l));
+				servidor.overworld().setAttached(CAPTURADOS, List.copyOf(l));
+				servidor.getPlayerList().getPlayers().forEach(Encontros::contarDono);
 			}
+	}
+
+	/** Conta a este jogador se a Lenda ainda está livre. */
+	static void contarDono(ServerPlayer p) {
+		final MinecraftServer servidor = ((ServerLevel) p.level()).getServer();
+		p.setAttached(TEM_DONO, REGRAS.stream().anyMatch(r -> r.unico() && jaCapturado(servidor, r.habitat().id())) ? true : null);
+	}
+
+	/** A Lenda deste mundo já é de alguém, e por isso não aparece mais? O cliente também sabe. */
+	public static boolean temDono(Player p) {
+		return p.hasAttached(TEM_DONO);
 	}
 
 	/** Faz o encontro aparecer a 12–24 blocos do jogador, cantando se for de cantar. Devolve null se não achou lugar, ou se há uma vassoura por perto. */
@@ -248,7 +269,8 @@ public final class Encontros {
 		return g;
 	}
 
+	/** Todo mundo fica sabendo, e quem não viu a conversa acha nos recados. */
 	private static void avisar(MinecraftServer s, MutableComponent texto, ChatFormatting cor) {
-		s.getPlayerList().broadcastSystemMessage(texto.withStyle(cor), false);
+		s.getPlayerList().getPlayers().forEach(p -> Recados.avisar(p, Recados.Assunto.AVISO, texto, cor, false, null));
 	}
 }

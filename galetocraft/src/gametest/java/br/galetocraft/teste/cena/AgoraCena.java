@@ -13,6 +13,7 @@ import br.galetocraft.client.tela.TelaCartela;
 import br.galetocraft.client.tela.TelaGaletario;
 import br.galetocraft.client.tela.TelaInicial;
 import br.galetocraft.client.tela.TelaMapa;
+import br.galetocraft.client.tela.TelaPlantel;
 import br.galetocraft.client.tela.TelaRecados;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
@@ -23,16 +24,21 @@ import br.galetocraft.jogador.Recados.Assunto;
 import br.galetocraft.jogador.Recados.Recado;
 import br.galetocraft.mapa.Lugares;
 import br.galetocraft.mapa.Lugares.Lugar;
+import br.galetocraft.mestre.Mestres;
 import br.galetocraft.mestre.Plumas;
 import br.galetocraft.meta.Caderneta;
 import br.galetocraft.meta.Caderneta.Meta;
 import br.galetocraft.meta.Proximo;
+import br.galetocraft.spawn.AcessoVisitas;
 import br.galetocraft.texto.Textos;
 import com.mojang.blaze3d.platform.InputConstants;
 import br.galetocraft.vila.AcessoVilas;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.Level;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -76,6 +82,7 @@ public final class AgoraCena implements CenaNoJogo {
 			p.removeAttached(Descobertas.TIPO);
 			Escada.testePor(p, 0, 0);
 			AcessoVilas.achou(p, null);
+			AcessoVisitas.lendaLivre(p);
 		});
 		palco.comando("advancement revoke @p everything");
 		palco.esperar(3);
@@ -92,12 +99,20 @@ public final class AgoraCena implements CenaNoJogo {
 		marcar(Meta.RINHA);
 		palco.bando("taturico:12");
 		passo(lingua, "2_bando", Proximo.BANDO, tocar ? TelaGaletario.class : null, 1);
+		palco.fazerNoServidor(p -> { // tem outro, mas no Plantel: em vez de capturar, é só trazer
+			final EquipeTreinador eq = EquipeTreinador.de(p);
+			EquipeTreinador.gravar(p, new EquipeTreinador(eq.equipe(), List.of(Palco.galeto("axococo:12", p.getRandom())), true, true));
+		});
+		palco.esperarAte(60, () -> palco.noCliente(mc -> !EquipeTreinador.de(mc.player).reservas().isEmpty()));
+		passo(lingua, "2_bando_no_plantel", Proximo.BANDO, tocar ? TelaPlantel.class : null, -9);
 		palco.bando("taturico:12", "axococo:12", "pirococo:12");
 		passo(lingua, "3_sem_vila", Proximo.POLEIRO, null, -9); // ninguém falou de vila: ela pode nem existir neste mundo
 		lugar("vila", 300, 40);
 		passo(lingua, "3_vila", Proximo.VILA, tocar ? TelaMapa.class : null, -9);
 		palco.fazerNoServidor(p -> AcessoVilas.achou(p, p.blockPosition().offset(300, 0, 40)));
 		passo(lingua, "4_poleiro", Proximo.POLEIRO, null, -9);
+		lugar("poleiro", 24, -9); // montou e não escolheu ninguém: não é para montar outro
+		passo(lingua, "4_poleiro_vazio", Proximo.POLEIRO, tocar ? TelaMapa.class : null, -9);
 		marcar(Meta.POLEIRO);
 		passo(lingua, "5_bando_cheio", Proximo.BANDO, tocar ? TelaGaletario.class : null, 1);
 		palco.bando("taturico:12", "axococo:12", "pirococo:12", "cocorrego:12", "esporoco:12");
@@ -108,6 +123,11 @@ public final class AgoraCena implements CenaNoJogo {
 		passo(lingua, "7_fogueira", Proximo.MESTRE, tocar ? TelaMapa.class : null, -9);
 		plumas(6);
 		passo(lingua, "8_plumas", Proximo.PLUMAS, tocar ? TelaMapa.class : null, -9);
+		DE_FORA.removeIf(l -> l.tipo().equals("mestre")); // só sobrou a fogueira de quem ele acabou de vencer
+		lugar("mestre", 12, -30, Textos.t("mapa.lugar.mestre", Mestres.nome(Plumas.MESTRES.getFirst())));
+		passo(lingua, "8_fogueira_de_quem_perdeu", Proximo.PLUMAS, tocar ? TelaGaletario.class : null, 3);
+		if (tocar)
+			palco.conferirIgual(6, TelaGaletario.testePlumaTocada(), "e a página abre no lugar do Mestre que falta");
 		plumas(7);
 		passo(lingua, "9_noite", Proximo.NOITE, tocar ? TelaGaletario.class : null, 3);
 		if (tocar)
@@ -120,6 +140,10 @@ public final class AgoraCena implements CenaNoJogo {
 		passo(lingua, "12_escada", Proximo.ESCADA, null, -9);
 		palco.fazerNoServidor(p -> Escada.testePor(p, 30, 30));
 		passo(lingua, "13_lenda", Proximo.LENDA, null, -9);
+		palco.fazerNoServidor(AcessoVisitas::lendaDeOutro);
+		passo(lingua, "13_lenda_de_outro", Proximo.FESTA, tocar ? TelaCartela.class : null, -9);
+		palco.fazerNoServidor(AcessoVisitas::lendaLivre);
+		passo(lingua, "13_lenda_livre", Proximo.LENDA, null, -9);
 		sabe(true);
 		passo(lingua, "14_festa", Proximo.FESTA, tocar ? TelaCartela.class : null, -9);
 		palco.fazerNoServidor(p -> List.of(Meta.values()).forEach(m -> Caderneta.marcar(p, m)));
@@ -172,8 +196,13 @@ public final class AgoraCena implements CenaNoJogo {
 	}
 
 	private void lugar(String tipo, int dx, int dz) {
-		palco.fazerNoServidor(p -> DE_FORA.add(new Lugar(tipo, p.level().dimension(), p.blockPosition().offset(dx, 0, dz), Component.literal("Lugar de teste"))));
-		palco.conferir(palco.esperarAte(200, () -> palco.noCliente(mc -> br.galetocraft.client.mapa.Mapa.lugares().stream().anyMatch(l -> l.tipo().equals(tipo)))), "o mapa fica sabendo: " + tipo);
+		lugar(tipo, dx, dz, Component.literal("Lugar de teste"));
+	}
+
+	private void lugar(String tipo, int dx, int dz, Component nome) {
+		palco.fazerNoServidor(p -> DE_FORA.add(new Lugar(tipo, p.level().dimension(), p.blockPosition().offset(dx, 0, dz), nome)));
+		palco.conferir(palco.esperarAte(200, () -> palco.noCliente(mc -> br.galetocraft.client.mapa.Mapa.lugares().stream().filter(l -> l.tipo().equals(tipo)).map(l -> l.nome().getString()).toList()
+				.equals(List.of(nome.getString())))), "o mapa fica sabendo: " + tipo);
 	}
 
 	/** Todos capturados, com ou sem a Lenda. */
@@ -287,11 +316,25 @@ public final class AgoraCena implements CenaNoJogo {
 			tela();
 			palco.foto("recados_en");
 		});
+		deOutraDimensao();
 		for (int i = 0; i < 30; i++)
 			palco.fazerNoServidor(p -> Recados.guardar(p, Assunto.AVISO, Component.literal("a"), null));
 		palco.conferirIgual(20, palco.noServidor(p -> dele(p).size()), "ficam os vinte mais novos");
 		palco.fazerNoServidor(Recados::testeEsquecer);
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
+	}
+
+	/** O recado de um lugar do Nether: daqui o mapa não chega lá, então ele não se toca, e a dica conta por quê. */
+	private void deOutraDimensao() {
+		palco.fazerNoServidor(p -> Recados.guardarEm(p, Assunto.REDUTO, Component.literal("Lá embaixo"), GlobalPos.of(Level.NETHER, new BlockPos(8, 70, 8))));
+		palco.esperar(5);
+		tela();
+		final double[] onde = palco.noCliente(mc -> ((TelaRecados) mc.screen).testeToque("recado_0"));
+		palco.conferirIgual(null, palco.noCliente(mc -> ((TelaRecados) mc.screen).testeDica()), "sem apontar para nada, nenhuma dica");
+		Ponteiro.clicar(palco, onde);
+		palco.esperar(3);
+		palco.foto("recados_outra_dimensao");
+		palco.conferir(palco.noCliente(mc -> mc.screen instanceof TelaRecados t && t.testeDica() != null), "o recado de outra dimensão não abre o mapa, e a dica conta que foi lá: " + palco.tela());
 	}
 
 	private void tela() {

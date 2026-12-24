@@ -1,10 +1,12 @@
 package br.galetocraft.client.tela;
 
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 import br.galetocraft.GaletocraftMod;
@@ -19,10 +21,12 @@ import br.galetocraft.dados.Regras;
 import br.galetocraft.desafio.Escada;
 import br.galetocraft.desafio.Fita;
 import br.galetocraft.mapa.Lugares.Lugar;
+import br.galetocraft.mestre.Mestres;
 import br.galetocraft.mestre.Plumas;
 import br.galetocraft.meta.Caderneta.Meta;
 import br.galetocraft.meta.Proximo;
 import br.galetocraft.mundo.Rumo;
+import br.galetocraft.spawn.Encontros;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.vila.Vilas;
 import net.minecraft.advancements.AdvancementHolder;
@@ -68,13 +72,14 @@ final class Agora {
 	static Passo passo(LocalPlayer eu) {
 		final Set<Meta> feitas = feitas(eu);
 		final Descobertas sabe = Descobertas.de(eu);
-		final int bando = EquipeTreinador.de(eu).equipe().size(), plumas = Plumas.de(eu).size(), recorde = Escada.de(eu).recorde();
+		final EquipeTreinador time = EquipeTreinador.de(eu);
+		final int bando = time.equipe().size(), plumas = Plumas.de(eu).size(), recorde = Escada.de(eu).recorde();
 		int faltam = 0;
 		boolean lenda = true;
 		for (Especie e : DadosGaletocraft.get().especies())
 			if (sabe.conhecimento(e.id()) != Conhecimento.CAPTURADA)
 				if (Regras.lendario(e.raridade()))
-					lenda = false;
+					lenda = Encontros.temDono(eu); // a que já é de outra pessoa não volta: procurar seria à toa
 				else
 					faltam++;
 		final Fita ultima = Fita.values()[Fita.values().length - 1];
@@ -85,10 +90,9 @@ final class Agora {
 		return switch (qual) {
 			case INICIAL -> passo(qual, TelaInicial::new);
 			case RINHA -> new Passo(qual, frase(qual), como(qual, tecla), null);
-			case BANDO -> new Passo(qual, frase(qual, bando < Proximo.BANDO_DO_MESTRE ? Proximo.BANDO_DO_MESTRE : Proximo.BANDO_CHEIO),
-					bando < Proximo.BANDO_DO_MESTRE ? como(qual, Proximo.BANDO_DO_MESTRE) : Textos.t("agora.bando.como.cheio"), aba(1));
+			case BANDO -> bando(bando < Proximo.BANDO_DO_MESTRE ? Proximo.BANDO_DO_MESTRE : Proximo.BANDO_CHEIO, !time.reservas().isEmpty());
 			case VILA -> vila(eu);
-			case POLEIRO -> passo(qual, null);
+			case POLEIRO -> poleiro(eu);
 			case MESTRE, PLUMAS -> mestre(eu, qual, Plumas.MESTRES.size() - plumas);
 			case NOITE -> passo(qual, plumas(-1));
 			case GALETARIO -> new Passo(qual, faltam == 1 ? Textos.t("agora.galetario.um") : frase(qual, faltam), como(qual), aba(1));
@@ -98,14 +102,35 @@ final class Agora {
 		};
 	}
 
+	/** Falta gente no Bando: se há galeto dele no Plantel, é só trazer; se não, capturar. */
+	private static Passo bando(int pede, boolean noPlantel) {
+		final Component frase = frase(Proximo.BANDO, pede);
+		if (noPlantel)
+			return new Passo(Proximo.BANDO, frase, Textos.t("agora.bando.como.plantel"), () -> new TelaPlantel(Minecraft.getInstance().screen));
+		return new Passo(Proximo.BANDO, frase, pede == Proximo.BANDO_DO_MESTRE ? como(Proximo.BANDO, pede) : Textos.t("agora.bando.como.cheio"), aba(1));
+	}
+
+	/** Quem já montou um poleiro e não escolheu ninguém só precisa escolher. */
+	private static Passo poleiro(LocalPlayer eu) {
+		if (Mapa.lugares().stream().noneMatch(l -> l.tipo().equals("poleiro")))
+			return passo(Proximo.POLEIRO, null);
+		final BlockPos perto = maisPerto(eu, "poleiro");
+		return new Passo(Proximo.POLEIRO, Textos.t("agora.poleiro.vazio"), Textos.t("agora.poleiro.vazio.como"), perto == null ? null : () -> new TelaMapa(perto));
+	}
+
 	/** Falta pluma: se há uma fogueira de Mestre no mapa dele, é para lá; se não, a gravura de um lugar onde um dos que faltam acampa. */
 	private static Passo mestre(LocalPlayer eu, Proximo qual, int faltam) {
 		final Component frase = qual == Proximo.MESTRE ? frase(qual) : faltam == 1 ? Textos.t("agora.plumas.uma") : frase(qual, faltam);
-		final BlockPos fogueira = maisPerto(eu, "mestre");
+		final BlockPos fogueira = maisPerto(eu, l -> fogueiraQueServe(l, Plumas.de(eu)));
 		if (fogueira != null)
 			return new Passo(qual, frase, rumo(eu, "agora.mestre.fogueira", fogueira), () -> new TelaMapa(fogueira));
 		final String falta = Plumas.MESTRES.stream().filter(s -> !Plumas.de(eu).contains(s)).findFirst().orElseThrow();
 		return new Passo(qual, frase, Textos.t("agora.mestre.como", Textos.t("galo_do_telhado.lugar." + falta)), plumas(Plumas.MESTRES.indexOf(falta)));
+	}
+
+	/** A fogueira de um Mestre que ele já venceu fica acesa mais uns dias, mas dali não vem pluma. A de quem ele ainda não viu, quem sabe. */
+	static boolean fogueiraQueServe(Lugar l, Collection<String> plumas) {
+		return l.tipo().equals("mestre") && plumas.stream().noneMatch(s -> l.nome().equals(Textos.t("mapa.lugar.mestre", Mestres.nome(s))));
 	}
 
 	/** A vila de que ele ouviu falar e a que ainda não foi: para que lado fica. */
@@ -116,7 +141,11 @@ final class Agora {
 
 	/** O lugar deste tipo mais perto dele, dos que estão no mapa. */
 	private static @Nullable BlockPos maisPerto(LocalPlayer eu, String tipo) {
-		return Mapa.lugares().stream().filter(l -> l.tipo().equals(tipo) && l.mundo() == eu.level().dimension()).map(Lugar::onde)
+		return maisPerto(eu, l -> l.tipo().equals(tipo));
+	}
+
+	private static @Nullable BlockPos maisPerto(LocalPlayer eu, Predicate<Lugar> qual) {
+		return Mapa.lugares().stream().filter(l -> l.mundo() == eu.level().dimension() && qual.test(l)).map(Lugar::onde)
 				.min(Comparator.comparingDouble(eu.blockPosition()::distSqr)).orElse(null);
 	}
 
