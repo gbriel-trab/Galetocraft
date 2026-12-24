@@ -97,7 +97,9 @@ public final class PassagemCena implements CenaNoJogo {
 		olhar();
 		palco.esperar(3);
 		palco.foto("mascate_2_perto");
-		deLado("mascate_3_montado", 4.6, 65, 38);
+		deLado("mascate_3_montado", 6.5, 65, 0.3, 40);
+		deLado("mascate_3_montado_frente", 6.5, 14, 0.8, 40);
+		deLado("mascate_3_montado_tras", 6.5, 205, 1.2, 40);
 		palco.conferir(correrAte(1200, () -> nele(v -> !v.isPassenger())), "perto do jogador, ele apeia");
 		palco.conferir(correrAte(400, () -> momento().equals("ARMANDO")), "e vai para o canto dele");
 		palco.esperar(46);
@@ -149,6 +151,7 @@ public final class PassagemCena implements CenaNoJogo {
 		palco.esperar(14);
 		palco.conferir(nele(ViajanteEntity::acenando), "acena: " + fala());
 		olhar();
+		interfaceLigada(false);
 		palco.foto("mascate_9_acenando");
 		clicarEm(ele);
 		palco.esperar(6);
@@ -258,6 +261,7 @@ public final class PassagemCena implements CenaNoJogo {
 		palco.conferir(correrAte(300, () -> momento().equals("PARTINDO")), "no fim da tarde ele solta a canoa");
 		palco.esperar(16);
 		olhar();
+		interfaceLigada(false);
 		palco.foto("regatao_7_acenando");
 		palco.conferir(correrAte(900, () -> distancia() > 12), "rema para longe");
 		olhar();
@@ -334,11 +338,11 @@ public final class PassagemCena implements CenaNoJogo {
 		conferirQueNaoVem("com spawn_mobs desligado");
 		palco.comando("gamerule spawn_mobs true");
 		conferirQueVem("de manhã, a céu aberto");
-		palco.comando("time add 11000");
+		hora(palco, 10800);
 		conferirQueNaoVem("no fim da tarde");
-		palco.comando("time add 4000");
+		hora(palco, 17000);
 		conferirQueNaoVem("de noite");
-		palco.comando("time add -15000");
+		hora(palco, 2000);
 		palco.comando("gamemode spectator @p");
 		conferirQueNaoVem("para espectador");
 		palco.comando("gamemode creative @p");
@@ -507,6 +511,11 @@ public final class PassagemCena implements CenaNoJogo {
 		return correrAte(palco, limite, condicao);
 	}
 
+	/** Leva o relógio a esta hora (em ticks) do mesmo dia. */
+	static void hora(Palco palco, int hora) {
+		palco.comando("time set " + palco.noServidor(p -> p.level().getDayTime() / 24000 * 24000 + hora));
+	}
+
 	static boolean correrAte(Palco palco, int limite, BooleanSupplier condicao) {
 		for (int i = 0; i < limite && !condicao.getAsBoolean(); i += 8)
 			Relogio.acelerar(palco, 8);
@@ -577,26 +586,34 @@ public final class PassagemCena implements CenaNoJogo {
 		palco.esperar(3);
 	}
 
-	/** Uma foto dele de lado, de perto, e o jogador volta para onde estava. */
-	private void deLado(String nome, double longe, double graus, int campo) {
-		final Vec3 antes = palco.noServidor(Entity::position);
+	/**
+	 * Uma foto dele de perto, a tantos graus da frente dele, e o jogador volta para onde estava. Quem fotografa é espectador: ele não
+	 * chega "perto do freguês" por causa da foto.
+	 */
+	private void deLado(String nome, double longe, double graus, double alto, int campo) {
 		interfaceLigada(false);
 		campoDeVisao(campo);
+		fotografar(palco, ele, nome, longe, graus, alto);
+		interfaceLigada(true);
+		campoDeVisao(70);
+		palco.esperar(2);
+	}
+
+	/** A câmera a esta distância, a tantos graus da frente dele e tanto acima do meio dele. */
+	static void fotografar(Palco palco, Entity quem, String nome, double longe, double graus, double alto) {
+		final Vec3 antes = palco.noServidor(Entity::position);
 		palco.fazerNoServidor(p -> {
-			p.setNoGravity(true);
-			final Vec3 d = Vec3.directionFromRotation(0, ele.getYRot() + (float) graus).scale(longe);
-			p.teleportTo(ele.getX() + d.x, ele.getY() - 1.6, ele.getZ() + d.z);
-			p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, ele.position().add(0, -0.3, 0));
+			p.setGameMode(net.minecraft.world.level.GameType.SPECTATOR);
+			final Vec3 meio = quem.position().add(0, quem.isPassenger() ? 0.1 : 1, 0), d = Vec3.directionFromRotation(0, quem.getYRot() + (float) graus).scale(longe);
+			p.teleportTo(meio.x + d.x, meio.y + alto - p.getEyeHeight(), meio.z + d.z);
+			p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, meio);
 		});
 		palco.esperar(3);
 		palco.foto(nome);
 		palco.fazerNoServidor(p -> {
-			p.setNoGravity(false);
 			p.teleportTo(antes.x, antes.y, antes.z);
+			p.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
 		});
-		interfaceLigada(true);
-		campoDeVisao(70);
-		palco.esperar(2);
 	}
 
 	/** Põe o jogador a esta distância dele, na linha em que já estava, olhando para ele. */

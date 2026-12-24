@@ -9,13 +9,11 @@ import br.galetocraft.vila.Oficio;
 import br.galetocraft.vila.passagem.Passagem;
 import br.galetocraft.vila.passagem.ViajanteEntity;
 import com.mojang.datafixers.util.Pair;
-import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -112,14 +110,14 @@ public final class PassagemNoMundoCena implements CenaNoJogo {
 		PassagemCena.olhar(palco, ele);
 		palco.esperar(4);
 		palco.foto(nome + "_2_perto");
-		deLado(nome + "_3_de_lado");
+		foto(nome + "_3_de_lado", 60, 6, 0.6);
 		final boolean chegou = PassagemCena.correrAte(palco, 2400, () -> ele.isRemoved() || Passagem.testeMomento(ele).equals("VENDENDO")) && !ele.isRemoved();
 		palco.log(nome + ": surgiu a " + longe + (chegou ? " e vende a " + distancia() : " e não chegou: " + Passagem.testeMomento(ele) + " a " + distancia()));
 		if (!chegou)
 			return;
 		palco.conferir(distancia() < (quem == Oficio.REGATAO ? 22 : 14), nome + ": chega perto (" + distancia() + ")");
 		chegaram++;
-		deFrente(nome + "_4_vendendo", quem == Oficio.REGATAO ? 90 : 0, quem == Oficio.REGATAO ? 5 : 4.2);
+		foto(nome + "_4_vendendo", quem == Oficio.REGATAO ? 75 : 25, quem == Oficio.REGATAO ? 5.5 : 5, 0.9);
 		palco.comando("time set 11050");
 		palco.conferir(PassagemCena.correrAte(palco, 900, () -> Passagem.testeMomento(ele).equals("PARTINDO")), nome + ": às cinco se apronta");
 		palco.esperar(14);
@@ -165,36 +163,18 @@ public final class PassagemNoMundoCena implements CenaNoJogo {
 
 	// ---------------------------------------------------------------- as fotos
 
-	/** De lado, um pouco à frente dele, e o jogador volta para onde estava. */
-	private void deLado(String nome) {
-		foto(nome, 62, 5.2, 0.6);
-	}
-
-	private void deFrente(String nome, double graus, double longe) {
-		foto(nome, graus, longe, 0.9);
-	}
-
 	private void foto(String nome, double graus, double longe, double alto) {
-		final Vec3 antes = palco.noServidor(Entity::position);
 		palco.fazerNoCliente(mc -> mc.options.hideGui = true);
-		palco.fazerNoServidor(p -> {
-			p.setNoGravity(true);
-			// do lado em que há menos coisa na frente
-			Vec3 melhor = null;
-			for (int s : new int[] { 1, -1 }) {
-				final Vec3 olho = ele.position().add(Vec3.directionFromRotation(0, ele.getYRot() + (float) graus * s).scale(longe)).add(0, 1.2 + alto, 0);
-				if (melhor == null || p.level().getBlockState(BlockPos.containing(melhor)).isSolid())
-					melhor = olho;
-			}
-			p.teleportTo(melhor.x, melhor.y - p.getEyeHeight(), melhor.z);
-			p.lookAt(EntityAnchorArgument.Anchor.EYES, ele.position().add(0, ele.isPassenger() ? 0.3 : 0.8, 0));
+		// do lado em que não há nada na frente
+		final double lado = palco.noServidor(p -> {
+			final Vec3 meio = ele.getEyePosition();
+			for (int s : new int[] { 1, -1 })
+				if (Estrada.chao((ServerLevel) p.level(), BlockPos.containing(meio.add(Vec3.directionFromRotation(0, ele.getYRot() + (float) graus * s).scale(longe))).getX(),
+						BlockPos.containing(meio.add(Vec3.directionFromRotation(0, ele.getYRot() + (float) graus * s).scale(longe))).getZ()).getY() < meio.y + alto)
+					return graus * s;
+			return graus;
 		});
-		palco.esperar(4);
-		palco.foto(nome);
-		palco.fazerNoServidor(p -> {
-			p.setNoGravity(false);
-			p.teleportTo(antes.x, antes.y, antes.z);
-		});
+		PassagemCena.fotografar(palco, ele, nome, longe, lado, alto);
 		palco.fazerNoCliente(mc -> mc.options.hideGui = false);
 		palco.esperar(3);
 	}

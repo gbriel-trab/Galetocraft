@@ -56,11 +56,11 @@ final class FeiraNoPalco {
 				palco.comando("tp @p 1.5 -60 14.5 168 4");
 				palco.esperar(6);
 				palco.foto("barracas_tras");
-				palco.comando("time add 14000"); // o lampião de cada uma aceso
+				PassagemCena.hora(palco, 16000); // o lampião de cada uma aceso
 				palco.comando("tp @p 0.5 -60 0.5 0 0");
 				palco.esperar(10);
 				palco.foto("barracas_noite");
-				palco.comando("time add -14000");
+				PassagemCena.hora(palco, 2000);
 			}
 			palco.semNinguem();
 		}
@@ -115,8 +115,7 @@ final class FeiraNoPalco {
 		palco.esperar(10);
 		palco.foto("feira_4_de_pe");
 		deCima("feira_5_de_cima", new Vec3(-1, -52.5, -1.5), new Vec3(0.5, -59.5, 11));
-		palco.comando("time add 9500"); // fim de tarde dourado, antes da hora de ir
-		palco.comando("time add -1000");
+		PassagemCena.hora(palco, 10500); // fim de tarde dourado, antes da hora de ir
 		deCima("feira_6_a_tarde", new Vec3(-7, -57, 1), new Vec3(1.5, -59, 11));
 
 		// comprar na barraca: em quem vende e no balcão
@@ -134,7 +133,7 @@ final class FeiraNoPalco {
 
 		// o entardecer
 		palco.comando("tp @p 0.5 -60 0.5 0 0");
-		palco.comando("time set 11050");
+		PassagemCena.hora(palco, 11050);
 		palco.conferir(PassagemCena.correrAte(palco, 200, () -> momentos().stream().anyMatch(m -> m.equals("GUARDANDO"))), "ao entardecer eles desmontam");
 		palco.esperar(55);
 		palco.foto("feira_9_desmontando");
@@ -293,7 +292,7 @@ final class FeiraNoPalco {
 		palco.conferir(palco.noServidor(p -> feirantes(p, sino).stream().anyMatch(v -> Passagem.testeMomento(v).equals("CHEGANDO"))), "um espera junto do sino, para tocar quando alguém chegar");
 		palco.comando("tp @p " + (sino.getX() + 12) + " -58 " + (sino.getZ() + 3) + " 90 10");
 		palco.conferir(PassagemCena.correrAte(palco, 900, () -> palco.noServidor(p -> feirantes(p, sino).stream().allMatch(v -> Passagem.testeMomento(v).equals("VENDENDO")))), "ele toca e vai para a barraca dele");
-		palco.comando("time set 3000");
+		PassagemCena.hora(palco, 3000);
 		final Vec3 s = Vec3.atCenterOf(sino);
 		deCima("vila_1", s.add(9, 7, 9), s);
 		deCima("vila_2", s.add(-11, 4, 5), s);
