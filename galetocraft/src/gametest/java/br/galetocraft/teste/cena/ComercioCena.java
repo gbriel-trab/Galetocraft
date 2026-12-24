@@ -623,11 +623,12 @@ public final class ComercioCena implements CenaNoJogo {
 	/** O Papo não se perde ao morrer. */
 	private void morte() {
 		papo(123);
-		palco.comando("gamerule doImmediateRespawn true");
 		palco.comando("kill @p");
-		palco.conferir(palco.esperarComFolga(() -> palco.noServidor(p -> p.isAlive() && p.tickCount > 5)), "voltou");
+		palco.conferir(palco.esperarAte(60, () -> palco.noServidor(p -> p.isDeadOrDying())), "caiu");
+		palco.fazerNoCliente(mc -> mc.player.respawn());
+		palco.conferir(palco.esperarComFolga(() -> palco.noServidor(p -> p.isAlive())), "voltou");
+		palco.chegar();
 		palco.conferirIgual(123, papo(), "quem cai na aventura volta com o Papo como estava");
-		palco.comando("gamerule doImmediateRespawn false");
-		palco.esperar(5);
+		palco.conferir(palco.noCliente(mc -> Papo.de(mc.player) == 123), "e a tela dele também sabe");
 	}
 }

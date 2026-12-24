@@ -1,13 +1,16 @@
 package br.galetocraft.teste.cena;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.stream.Stream;
 
 import br.galetocraft.client.tela.TelaLoja;
 import br.galetocraft.comercio.Comercio;
 import br.galetocraft.comercio.DadosComercio;
 import br.galetocraft.comercio.DadosComercio.Banca;
+import br.galetocraft.comercio.DadosComercio.Lote;
 import br.galetocraft.comercio.NomesDeGente;
 import br.galetocraft.comercio.Papo;
 import br.galetocraft.vila.Oficio;
@@ -47,8 +50,12 @@ public final class LojasCena implements CenaNoJogo {
 		});
 		if (querem("dia"))
 			Ponteiro.telaGrande(palco, () -> todas(palco, "pt", false));
-		if (querem("ingles"))
-			Ponteiro.emIngles(palco, x -> todas(palco, "en", false));
+		nomesCabem(palco, "português");
+		Ponteiro.emIngles(palco, x -> {
+			nomesCabem(palco, "inglês");
+			if (querem("ingles"))
+				todas(palco, "en", false);
+		});
 		if (querem("noite"))
 			todas(palco, "noite", true);
 		palco.limpar();
@@ -85,9 +92,28 @@ public final class LojasCena implements CenaNoJogo {
 			Ponteiro.mover(palco, tela[0] * 0.62, tela[1] * 0.17);
 			palco.esperar(2);
 			palco.foto(jeito + "_" + String.format(Locale.ROOT, "%02d", o.ordinal()) + "_" + o.id());
+			palco.conferirIgual(List.of(), palco.noCliente(mc -> ((TelaLoja) mc.screen).testeCortados()), "nenhum texto cortado: " + jeito + ", " + o.id());
 			palco.fazerNoCliente(mc -> mc.setScreen(null));
 			palco.semNinguem();
 		}
+	}
+
+	/** Todo nome que um dia pode aparecer numa prateleira cabe em duas linhas: são dias demais para olhar foto por foto. */
+	private static void nomesCabem(Palco palco, String lingua) {
+		palco.conferirIgual(List.of(), palco.noCliente(mc -> {
+			final List<String> compridos = new ArrayList<>();
+			for (Oficio o : Oficio.values()) {
+				final Banca b = DadosComercio.get().banca(o);
+				if (b == null)
+					continue;
+				final Stream<Lote> trocados = Stream.concat(b.trocas().stream(), b.trocasQueGiram().stream()).flatMap(t -> Stream.concat(Stream.of(t.da()), t.quer().stream()));
+				final int naRegiao = b.daRegiao().values().stream().mapToInt(List::size).max().orElse(0), largura = b.sempre().size() + naRegiao + b.gira() <= 6 ? 82 : 60;
+				final Stream<Lote> vendidos = Stream.of(b.sempre().stream(), b.giram().stream(), b.daRegiao().values().stream().flatMap(List::stream)).flatMap(s -> s).map(DadosComercio.Mercadoria::oque);
+				trocados.map(l -> l.pilha(mc.level.registryAccess()).getHoverName()).filter(n -> mc.font.split(n, 64).size() > 2).forEach(n -> compridos.add(o.id() + ": " + n.getString()));
+				vendidos.map(l -> l.pilha(mc.level.registryAccess()).getHoverName()).filter(n -> mc.font.split(n, largura).size() > 2).forEach(n -> compridos.add(o.id() + ": " + n.getString()));
+			}
+			return compridos;
+		}), "todo nome cabe na prateleira em " + lingua);
 	}
 
 	/** Põe alguém deste ofício a três passos do jogador. Sem vila = de passagem. */

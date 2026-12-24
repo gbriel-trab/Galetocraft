@@ -6,6 +6,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -128,6 +130,8 @@ public final class TelaLoja extends TelaBase {
 	private final Map<String, int[]> lugares = new HashMap<>();
 	private List<Component> dica = List.of();
 	private int[] ponta = { 0, 0 };
+	/** O que não coube inteiro: numa tela certa, fica vazio. */
+	private final Set<String> cortados = new TreeSet<>();
 	private int x0, y0;
 
 	private TelaLoja(Loja loja) {
@@ -412,7 +416,10 @@ public final class TelaLoja extends TelaBase {
 
 	/** Um texto quebrado em linhas e centrado; o que passar de {@code maximo} linhas fica de fora. Devolve onde a próxima linha começaria. */
 	private int linhas(GuiGraphics g, FormattedText s, int cx, int y, int largura, int maximo, int cor, boolean sombra) {
-		for (FormattedCharSequence l : font.split(s, largura).stream().limit(maximo).toList()) {
+		final List<FormattedCharSequence> todas = font.split(s, largura);
+		if (todas.size() > maximo)
+			cortados.add(s.getString());
+		for (FormattedCharSequence l : todas.stream().limit(maximo).toList()) {
 			meio(g, l, cx, y, cor, sombra);
 			y += 9;
 		}
@@ -874,6 +881,10 @@ public final class TelaLoja extends TelaBase {
 		acenaAte = trabalhaAte = 0;
 		voos.clear();
 		mostrado = Papo.de(minecraft.player);
+	}
+
+	public List<String> testeCortados() {
+		return List.copyOf(cortados);
 	}
 
 	/** Em quantas linhas esta fala sai no balão. */

@@ -144,7 +144,7 @@ public final class Comercio {
 		if (DadosComercio.get().banca(pessoa.oficio()) == null)
 			pessoa.dizer(Falas.naRua(p, caderno(p), pessoa.oficio(), pessoa.estilo()));
 		else
-			atender(p, new Quem(pessoa.oficio(), pessoa.corpo(), nome(pessoa), pessoa.blockPosition()), pessoa.estilo(), pessoa.vila(), pessoa);
+			atender(p, pessoa.oficio(), pessoa.corpo(), nome(pessoa), pessoa.blockPosition(), pessoa.estilo(), pessoa.vila(), pessoa);
 	}
 
 	private static Component nome(PovoEntity pessoa) {
@@ -155,14 +155,15 @@ public final class Comercio {
 	 * Abre a loja para este jogador. Serve também para quem já se recolheu: a banca fechada chama a pessoa à janela sem que
 	 * ela precise estar no mundo.
 	 *
+	 * @param onde   onde ela está, ou a banca dela: longe dali a conversa acaba
 	 * @param estilo o estilo da vila; vazio = de passagem
 	 * @param vila   o meio da praça: com o ofício, é o nome da loja no caderno (null = de passagem, sempre aberta)
 	 * @param pessoa quem se despede no mundo quando a tela fecha, se estiver por ali
 	 */
-	public static void atender(ServerPlayer p, Quem quem, String estilo, @Nullable BlockPos vila, @Nullable PovoEntity pessoa) {
-		if (!p.isAlive() || p.isSpectator() || GerenciadorRinhas.emRinha(p) || !p.blockPosition().closerThan(quem.onde(), ALCANCE))
+	public static void atender(ServerPlayer p, Oficio oficio, int corpo, Component nome, BlockPos onde, String estilo, @Nullable BlockPos vila, @Nullable PovoEntity pessoa) {
+		if (!p.isAlive() || p.isSpectator() || GerenciadorRinhas.emRinha(p) || !p.blockPosition().closerThan(onde, ALCANCE))
 			return;
-		final Visita v = new Visita(quem, estilo, vila, p.level().dimension(), pessoa);
+		final Visita v = new Visita(new Quem(oficio, corpo, nome, onde), estilo, vila, p.level().dimension(), pessoa);
 		final Caderno c = caderno(p);
 		final long longe = c.loja(v.loja).visitar(Dia.hoje(p.level()));
 		int graos = 0;
