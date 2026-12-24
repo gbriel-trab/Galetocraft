@@ -1,9 +1,14 @@
 package br.galetocraft.client.vila;
 
 import br.galetocraft.client.tela.AvisoDaVila;
+import br.galetocraft.client.vila.passagem.Peca;
+import br.galetocraft.client.vila.passagem.TendaRenderer;
+import br.galetocraft.client.vila.passagem.ViajanteRenderer;
 import br.galetocraft.vila.PlacaBlock;
 import br.galetocraft.vila.PovoEntity;
 import br.galetocraft.vila.Vilas;
+import br.galetocraft.vila.passagem.TendaEntity;
+import br.galetocraft.vila.passagem.ViajanteEntity;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockRenderLayerMap;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
@@ -15,7 +20,10 @@ public final class VilasCliente {
 
 	public static void registrar() {
 		PovoRenderer.registrarCorpos();
+		Peca.registrar();
 		EntityRenderers.register(PovoEntity.TIPO, PovoRenderer::new);
+		EntityRenderers.<PovoEntity>register(ViajanteEntity.TIPO, ViajanteRenderer::new);
+		EntityRenderers.register(TendaEntity.TIPO, TendaRenderer::new);
 		BlockRenderLayerMap.putBlocks(ChunkSectionLayer.CUTOUT, Vilas.blocos());
 		PlacaRenderer.registrar();
 		AvisoDaVila.registrar();

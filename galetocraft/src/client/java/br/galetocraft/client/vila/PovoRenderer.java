@@ -23,6 +23,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
 
 /** Desenha o povo das vilas, cada pessoa com o corpo e a roupa do ofício dela (ferramentas/gente_do_povo.py). */
 public class PovoRenderer extends GenteRenderer<PovoEntity, PovoRenderer.Estado, PovoRenderer.Modelo> {
@@ -40,8 +41,15 @@ public class PovoRenderer extends GenteRenderer<PovoEntity, PovoRenderer.Estado,
 		/** De touca de dormir: o chapéu e o cabelo de cima não aparecem. */
 		public boolean touca;
 		public List<FormattedCharSequence> fala;
+		/** O que ela leva às costas fica de fora: está sentada, montada ou já arrumou tudo. */
+		public boolean semCarga;
+		/** Onde o corpo está, a partir do lugar da pessoa no mundo: o balão vai junto. */
+		public Vec3 desvio = Vec3.ZERO;
 		Component nome;
 		double longe;
+
+		/** O jeito de quem não está de pé no chão (montado, remando): vem antes dos gestos, que são por cima dele. */
+		protected void ajeitar(Modelo corpo) {}
 
 		/** De pé, parado e calado: o retrato das telas. */
 		public void paraRetrato() {
@@ -56,7 +64,7 @@ public class PovoRenderer extends GenteRenderer<PovoEntity, PovoRenderer.Estado,
 			super(contexto, corpo);
 		}
 
-		private void virar(String osso, float quanto) {
+		public void virar(String osso, float quanto) {
 			final ModelPart p = osso(osso);
 			if (p != null)
 				p.xRot += quanto;
@@ -65,7 +73,8 @@ public class PovoRenderer extends GenteRenderer<PovoEntity, PovoRenderer.Estado,
 		@Override
 		public void setupAnim(Estado e) {
 			super.setupAnim(e);
-			levarNasCostas(!e.sentado);
+			levarNasCostas(!e.sentado && !e.semCarga);
+			e.ajeitar(this);
 			if (e.sentado) {
 				rightLeg.xRot = leftLeg.xRot = -0.98f;
 				rightLeg.yRot = 0.16f;
@@ -145,8 +154,12 @@ public class PovoRenderer extends GenteRenderer<PovoEntity, PovoRenderer.Estado,
 	@Override
 	public void submit(Estado estado, PoseStack pose, SubmitNodeCollector fila, CameraRenderState camera) {
 		super.submit(estado, pose, fila, camera);
-		if (estado.fala != null)
-			Balao.desenhar(getFont(), estado.nome, estado.fala, estado.alto - 0.1f - (estado.sentado ? DESCE_SENTADO : 0), estado.longe, pose, fila, camera);
+		if (estado.fala == null)
+			return;
+		pose.pushPose();
+		pose.translate(estado.desvio);
+		Balao.desenhar(getFont(), estado.nome, estado.fala, estado.alto - 0.1f - (estado.sentado ? DESCE_SENTADO : 0), estado.longe, pose, fila, camera);
+		pose.popPose();
 	}
 
 	@Override

@@ -92,6 +92,8 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 	public GaloRenderer(EntityRendererProvider.Context contexto, String especie, float alturaCaixa, float sombra) {
 		super(contexto, new Modelo<>(especie));
 		withRenderLayer(BrilhoParcialGeoLayer::new);
+		if (especie.equals(br.galetocraft.vila.passagem.Passagem.galetoDoMascate()))
+			withRenderLayer(desenho -> new br.galetocraft.client.vila.passagem.CargaDoMascate<>(desenho, contexto));
 		this.alturaCaixa = alturaCaixa;
 		this.shadowRadius = sombra;
 		this.rosto = new Rosto(0.74f * alturaCaixa, 0, 0.4f * alturaCaixa);
@@ -216,7 +218,7 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 		estado.addGeckolibData(RIVAL, animavel instanceof GaloEntity galo && galo.papel().rival());
 		estado.addGeckolibData(NA_MIRA, animavel == NivelNaMira.alvo());
 		estado.addGeckolibData(CRISTA_BAIXA, animavel instanceof GaloEntity galo ? galo.cristaBaixa(partialTick) : 0f);
-		estado.addGeckolibData(MONTARIA, animavel instanceof GaloEntity galo && galo.papel() == br.galetocraft.entidade.Papel.MONTARIA ? galo : null);
+		estado.addGeckolibData(MONTARIA, animavel instanceof GaloEntity galo && galo.montaria() ? galo : null);
 		final FeixeDaPena.Preso preso = animavel instanceof GaloEntity galo ? FeixeDaPena.preso(galo, partialTick) : null;
 		estado.addGeckolibData(PRESO, preso);
 		if (preso != null) {
