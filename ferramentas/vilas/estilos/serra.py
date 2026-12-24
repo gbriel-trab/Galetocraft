@@ -1,0 +1,521 @@
+"""Serra do casario: casa branca de pé de pedra, cada porta e cada janela de uma cor, telhado comprido de ponta virada, sacada de ferro e
+lampião na parede.
+
+O chão sobe e desce, e isso é a graça dela: escadinha, muro de arrimo com musgo, rua de pedra redonda com uma faixa lisa no meio, água de
+bica, samambaia e ipê.
+"""
+from ..kit import *
+from ..pecas import OPOSTO, Peca
+from ..tracado import RUA, placa, plantar
+
+REDONDA = mistura("cobblestone*6|mossy_cobblestone*2|andesite*2|stone*2")         # a pedra da rua, o pé de moleque
+MURO = mistura("cobblestone*5|mossy_cobblestone*3|stone*2|andesite")              # pé de casa e arrimo
+LISA = mistura("stone_bricks*4|polished_andesite*2|andesite")                     # calçada e faixa do meio da rua
+SABAO = "tuff_bricks"                                                             # a pedra-sabão dos cantos e das molduras
+FOLHAGEM = "fern*5|short_grass*2|pink_petals*2|azure_bluet|lily_of_the_valley"
+IPE = "cherry_leaves[persistent=true]"
+
+
+# ------------------------------------------------------------------ as plantas do lugar
+def _livre(p, x, y, z):
+    return p.dentro(x, y, z) and not p.na_roda(x, z) and p.ver(x, y, z) is None
+
+
+def nuvem(p, cx, cy, cz, r, alto, folha, semente, falha=.3):
+    """Um tufo de copa achatado, de barriga reta."""
+    for x in range(int(cx - r - 1), int(cx + r + 2)):
+        for z in range(int(cz - r - 1), int(cz + r + 2)):
+            for h in range(alto + 1):
+                d = math.hypot(x - cx, z - cz) / (r * (1 - .55 * (h / (alto + .5)) ** 1.6))
+                if d <= 1 and (d < .7 or acaso(x, cy + h, z, semente) > falha) and _livre(p, x, cy + h, z):
+                    p.por(x, cy + h, z, folha)
+
+
+def ipe_da_serra(p, x, y, z, semente=1, alto=5, raio=2.9, barba=.16, petalas=True):
+    """Ipê-rosa de beira de barranco: tronco torto, a copa em nuvens de alturas diferentes, barba-de-velho pendurada e o chão coberto de flor."""
+    s = semente % 4
+    dx, dz = tuple(PASSO.values())[s]
+    meio = y + alto // 2
+    p.encher((x, y, z), (x, meio, z), "cherry_log[axis=y]")
+    if _livre(p, x + dx, meio, z + dz):                                           # o joelho do tronco
+        p.por(x + dx, meio, z + dz, "cherry_wood[axis=y]")
+    for h in range(meio, y + alto + 1):
+        if _livre(p, x + dx, h, z + dz) or h == meio:
+            p.por(x + dx, h, z + dz, "cherry_log[axis=y]")
+    galhos = [(-dx * 2 + dz, meio + 1, -dz * 2 + dx, raio * .66), (dz * 2 - dx, meio + 2, -dx * 2 - dz, raio * .7)]
+    for a, h, b, _ in galhos:
+        for t in (.5, 1):
+            q = x + round(a * t), h, z + round(b * t)
+            if _livre(p, *q):
+                p.por(*q, "cherry_log[axis=%s]" % ("x" if abs(a) > abs(b) else "z"))
+    nuvem(p, x + dx, y + alto, z + dz, raio, 2, IPE, semente)
+    for a, h, b, r in galhos:
+        nuvem(p, x + a, h + 1, z + b, r, 1, IPE, semente + 1)
+    n = int(raio + 3)
+    for a in range(-n, n + 1):
+        for b in range(-n, n + 1):
+            q = x + a, z + b
+            folhas = [h for h in range(y + 2, y + alto + 2) if (p.ver(q[0], h, q[1]) or ("",))[0] == "minecraft:cherry_leaves"] if p.dentro(q[0], y, q[1]) else ()
+            if folhas and acaso(q[0], 1, q[1], semente + 3) < barba and _livre(p, q[0], folhas[0] - 1, q[1]):
+                fundo = folhas[0] - 2 if folhas[0] - 2 > y + 1 and acaso(q[0], 2, q[1], semente) < .5 and _livre(p, q[0], folhas[0] - 2, q[1]) else folhas[0] - 1
+                for h in range(fundo, folhas[0]):
+                    p.por(q[0], h, q[1], "pale_hanging_moss[tip=%s]" % str(h == fundo).lower())
+            k = acaso(q[0], 0, q[1], semente + 9)
+            if petalas and math.hypot(a, b) <= raio + 1 and k < .5 and _livre(p, q[0], y, q[1]) and p.gramado(q[0], y - 1, q[1]):
+                p.por(q[0], y, q[1], "pink_petals[facing=%s,flower_amount=%d]" % (GIRO[int(k * 97) % 4], 1 + int(k * 61) % 4))
+
+
+def jabuticabeira(p, x, y, z, semente=1, raio=2.5):
+    """Jabuticabeira: a fruta preta nasce grudada no tronco claro, de alto a baixo."""
+    tora = "stripped_oak_log"
+    ramos = [(0, 0, 4)] + [(a, b, 3) for i, (a, b) in enumerate(PASSO.values()) if i % 2 == semente % 2]
+    for a, b, h in ramos:
+        for k in range(h):
+            if k >= (a or b) * a + b * b and _livre(p, x + a, y + k, z + b):
+                p.por(x + a, y + k, z + b, tora + "[axis=y]")
+    bola(p, x, y + 4.2, z, raio, raio * .78, raio, "azalea_leaves[persistent=true]", semente, .25)
+    for a, b, h in ramos:
+        for k in range(h):
+            for lado, (dx, dz) in PASSO.items():
+                q = x + a + dx, y + k, z + b + dz
+                if _livre(p, *q) and (p.ver(x + a, y + k, z + b) or ("",))[0].endswith("_log") and acaso(*q, semente + 4) < .55:
+                    p.por(*q, "polished_blackstone_button[face=wall,facing=%s]" % lado)
+
+
+# ------------------------------------------------------------------ o telhado de canal
+class Canal(Telhado):
+    """Telha de canal: as fileiras descem da cumeeira ao beiral, uma clara e uma escura, o espigão é de outra cor e as pontas do beiral viram para cima."""
+    FILEIRAS = "brick*7|granite", "mangrove*3|brick*2|granite"
+    ESPIGAO = "granite*3|polished_granite"
+
+    def __init__(self, e, telha=None, cumeeira=None):
+        super().__init__(e, telha, cumeeira)
+        self.quinas, self.pontas = set(), set()
+
+    def quatro_aguas(self, x0, x1, z0, z1, y, perfil):
+        for i in range(len(perfil)):
+            if x0 + i <= x1 - i and z0 + i <= z1 - i:
+                self.quinas |= {(a, b) for a in (x0 + i, x1 - i) for b in (z0 + i, z1 - i)}
+        self.pontas |= {(a, b, y) for a in (x0, x1) for b in (z0, z1)}
+        return super().quatro_aguas(x0, x1, z0, z1, y, perfil)
+
+    def duas_aguas(self, x0, x1, z0, z1, y, frente, fundo, eixo="x"):
+        topo = super().duas_aguas(x0, x1, z0, z1, y, frente, fundo, eixo)
+        self.pontas |= {(a, b, self.c[a, b][1]) for a in (x0, x1) for b in (z0, z1) if self.c[a, b][2] == "b"}
+        return topo
+
+    def _nome(self, x, y, z, lado):
+        k = acaso(x, y, z, 7)
+        if lado is None or (x, z) in self.quinas:
+            return sortear(self.ESPIGAO, k)
+        return sortear(self.FILEIRAS[(x if lado in ("south", "north") else z) % 2], k)
+
+    def por(self, p, cheias=()):
+        cheias = set(cheias)
+        for (x, z), (_, y, tipo, lado) in self.c.items():
+            n = self._nome(x, y, z, lado)
+            cheio = n + "_planks" if n in MADEIRAS else CHEIO.get(n, n)
+            if tipo == "c":
+                p.por(x, y, z, cheio).por(x, y + 1, z, n + "_slab[type=bottom]")
+            elif tipo in "eE":
+                if tipo == "E":
+                    p.por(x, y, z, cheio)
+                p.por(x, y + (tipo == "E"), z, "%s_stairs[facing=%s]" % (n, lado))
+            else:
+                alto = tipo == "t" or (x, z, y) in self.pontas
+                p.por(x, y, z, "%s_slab[type=%s]" % (n, "double" if tipo == "t" and (x, z) in cheias else "top" if alto else "bottom"))
+        return self
+
+
+def anel(x0, x1, z0, z1):
+    """Os lugares em cima das quatro paredes: ali a telha fecha a fresta."""
+    return {(x, z) for x in range(x0, x1 + 1) for z in range(z0, z1 + 1) if x in (x0, x1) or z in (z0, z1)}
+
+
+def cachorros(p, x0, x1, z0, z1, y, lados=GIRO, madeira="dark_oak"):
+    """As pontas dos caibros aparecendo embaixo do beiral, uma sim, uma não. As paredes vão de (x0, z0) a (x1, z1); y é a última fileira delas."""
+    for lado in lados:
+        dx, dz = PASSO[lado]
+        for i in range(0, (x1 - x0 if dz else z1 - z0) + 1, 2):
+            x, z = (x0 + i, (z0 if dz < 0 else z1) + dz) if dz else ((x0 if dx < 0 else x1) + dx, z0 + i)
+            if (p.ver(x, y, z) or ("minecraft:air",))[0] == "minecraft:air":
+                p.por(x, y, z, "%s_stairs[facing=%s,half=top]" % (madeira, OPOSTO[lado]))
+
+
+# ------------------------------------------------------------------ partes das casas
+def cunhais(p, x0, x1, z0, z1, y0, y1, bloco=SABAO):
+    """Os quatro cantos de pedra, com uma pedra lavrada na ponta."""
+    for x in (x0, x1):
+        for z in (z0, z1):
+            p.encher((x, y0, z), (x, y1, z), bloco).por(x, y1, z, "chiseled_tuff_bricks")
+
+
+def tintas(c):
+    """As quatro cores da serra, a da casa primeiro: cada porta e cada janela usa uma."""
+    i = E.cores.index(c)
+    return [E.cores[(i + k) % len(E.cores)] for k in range(len(E.cores))]
+
+
+def vao(p, c, x, y, z, lado, larg=1, alt=2, vaso=True, folhas=True, k=0):
+    """Janela com a verga da cor dela."""
+    janela(p, E, c, x, y, z, lado, larg, alt, vaso, folhas, k)
+    ex, ez = (1, 0) if PASSO[lado][1] else (0, 1)
+    for i in range(larg):
+        p.por(x + ex * i, y + alt, z + ez * i, c.faixa)
+
+
+def entrada(p, c, x, y, z, lado="north", alto=1, mao="left"):
+    """Porta no meio de uma moldura larga da cor dela, com um vidro por cima. alto: quantos blocos a moldura passa da porta."""
+    ex, ez = (1, 0) if PASSO[lado][1] else (0, 1)
+    for i in (-1, 1):
+        p.encher((x + i * ex, y, z + i * ez), (x + i * ex, y + 1 + alto, z + i * ez), c.faixa)
+    porta(p, x, y, z, lado, c.porta, mao)
+    p.encher((x, y + 2, z), (x, y + 1 + alto, z), c.faixa)
+    if alto > 1:
+        p.por(x, y + 2, z, E.vidro)
+
+
+def sacada(p, c, x, y, z, lado="north", larg=1):
+    """Porta que dá para uma sacadinha de ferro. (x, z) é a porta (a de menor x ou z, se forem duas); y, onde se pisa."""
+    dx, dz = PASSO[lado]
+    ex, ez = (1, 0) if dz else (0, 1)
+    for i in range(larg):
+        a, b = x + ex * i, z + ez * i
+        porta(p, a, y, b, lado, c.porta, "left" if i == 0 else "right")
+        p.por(a, y + 2, b, E.vidro).por(a, y + 3, b, c.faixa)
+    for i in range(-1, larg + 1):
+        a, b = x + ex * i + dx, z + ez * i + dz
+        p.por(a, y - 1, b, "dark_oak_stairs[facing=%s,half=top]" % OPOSTO[lado] if i in (-1, larg) else "dark_oak_slab[type=top]").por(a, y, b, "iron_bars")
+
+
+def lampiao_de_parede(p, x, y, z, lado="north"):
+    """Braço de ferro na parede com o lampião pendurado. (x, z) é a parede e y a altura da luz."""
+    dx, dz = PASSO[lado]
+    p.por(x + dx, y + 1, z + dz, "iron_bars").por(x + dx, y, z + dz, E.luz + "[hanging=true]")
+
+
+def fogao_a_lenha(p, x, y, z, lado="north", passo=1):
+    """Fogão caiado: a boca acesa no meio, a chapa em cima e a panela do lado. (x, z) é a boca; passo diz para que lado ele cresce."""
+    ex, ez = (1, 0) if PASSO[lado][1] else (0, 1)
+    p.por(x, y, z, "smoker[facing=%s,lit=true]" % lado).por(x, y + 1, z, "heavy_weighted_pressure_plate")
+    p.por(x + ex * passo, y, z + ez * passo, "white_concrete").por(x + ex * passo, y + 1, z + ez * passo, "decorated_pot")
+
+
+def filtro(p, x, y, z):
+    """O filtro de barro: a água fresca da casa."""
+    p.por(x, y, z, "terracotta").por(x, y + 1, z, "decorated_pot")
+
+
+def bica(p, x, y, z, lado):
+    """Bica de quintal: a torneira na pedra, o tacho cheio embaixo e samambaia dos lados. (x, z) é o tacho; a parede de pedra fica atrás dele."""
+    dx, dz = PASSO[lado]
+    ex, ez = (1, 0) if dz else (0, 1)
+    for i, h in ((-1, 0), (0, 1), (1, 0)):
+        p.encher((x - dx + ex * i, y, z - dz + ez * i), (x - dx + ex * i, y + h, z - dz + ez * i), MURO)
+    p.por(x - dx, y + 2, z - dz, "cobblestone_slab[type=bottom]")
+    for i, planta in ((-1, "potted_fern"), (1, "moss_carpet")):
+        p.por(x - dx + ex * i, y + 1, z - dz + ez * i, planta)
+    p.por(x, y, z, "water_cauldron[level=3]").por(x, y + 1, z, "tripwire_hook[facing=%s]" % lado)
+
+
+def piano(p, x, y, z, lado):
+    """Piano de parede, de duas casas: o corpo escuro, as teclas brancas na prateleira da frente e o banquinho. (x, z) é o corpo, de menor x ou z."""
+    dx, dz = PASSO[lado]
+    ex, ez = (1, 0) if dz else (0, 1)
+    for i in (0, 1):
+        a, b = x + ex * i, z + ez * i
+        p.encher((a, y, b), (a, y + 1, b), "dark_oak_planks").por(a, y + 2, b, "dark_oak_slab[type=bottom]" if i else "candle[candles=3,lit=true]")
+        p.por(a + dx, y, b + dz, "dark_oak_stairs[facing=%s,half=top]" % OPOSTO[lado]).por(a + dx, y + 1, b + dz, "white_carpet")
+    p.por(x + dx * 2, y, z + dz * 2, "dark_oak_slab[type=bottom]")
+
+
+def comer(p, x, y, z, flor):
+    mesa(p, E, x, y, z, flor)
+    assento(p, x - 1, y, z, "east", E.madeira)
+    assento(p, x + 1, y, z, "west", E.madeira)
+
+
+# ------------------------------------------------------------------ o terreno
+def arrimo(p, x0, x1, z0, z1, semente=1, frente=False, y=CHAO + 1):
+    """O muro de pedra que segura o lote, dos dois lados e atrás. Visto de baixo é ele que aparece; em cima vai uma mureta com musgo, samambaia e vaso."""
+    beira = [(x0, z) for z in range(z0, z1)] + [(x, z1) for x in range(x0, x1 + 1)] + [(x1, z) for z in range(z1 - 1, z0 - 1, -1)]
+    for i, (x, z) in enumerate(beira):
+        p.encher((x, 0, z), (x, y - 1, z), MURO)
+        k = acaso(x, y, z, semente)
+        if (x, z) in ((x0, z0), (x1, z0), (x0, z1), (x1, z1)) or i % 5 == 0:
+            p.por(x, y, z, MURO).por(x, y + 1, z, "potted_fern" if k < .3 else "moss_carpet" if k < .6 else "cobblestone_slab[type=bottom]")
+        else:
+            p.por(x, y, z, "mossy_cobblestone_wall" if k < .4 else "cobblestone_wall")
+
+
+def primavera(p, pontos, y0, y1, semente=1, cheio=.7):
+    """Trepadeira florida encostada na parede branca. pontos: os lugares (x, z) do lado de fora; ela rareia para cima."""
+    for i, (x, z) in enumerate(pontos):
+        for y in range(y0, y1 + 1):
+            k = acaso(x, y, z, semente)
+            if k < cheio * (1.25 - .6 * (y - y0) / max(1, y1 - y0)) and (p.ver(x, y, z) or ("minecraft:air",))[0] == "minecraft:air":
+                p.por(x, y, z, "flowering_azalea_leaves[persistent=true]" if k < cheio * .8 else "azalea_leaves[persistent=true]")
+
+
+def samambaias(p, x0, z0, x1, z1, y, semente=1, cheio=.75):
+    canteiro(p, x0, z0, x1, z1, y, FOLHAGEM, semente, cheio)
+
+
+E = Estilo(
+    id="serra",
+    cores=[Cor("blue_concrete", "warped_door", "warped_trapdoor", ("potted_red_tulip", "potted_oxeye_daisy", "potted_poppy"), "blue"),
+           Cor("red_concrete", "mangrove_door", "mangrove_trapdoor", ("potted_white_tulip", "potted_azure_bluet", "potted_pink_tulip"), "red"),
+           Cor("dark_prismarine", "waxed_oxidized_copper_door", "waxed_oxidized_copper_trapdoor", ("potted_orange_tulip", "potted_pink_tulip", "potted_dandelion"), "green"),
+           Cor("yellow_terracotta", "birch_door", "birch_trapdoor", ("potted_red_tulip", "potted_allium", "potted_cornflower"), "yellow")],
+    parede="white_concrete",
+    telha=Telha("brick*5|mangrove*2|granite"),
+    cumeeira=Telha("granite*3|polished_granite"),
+    madeira="dark_oak", esteio="stripped_dark_oak_log",
+    base=MURO,
+    piso=mistura("spruce_planks*4|dark_oak_planks"),
+    ladrilho=mistura("tuff_bricks*3|polished_tuff|stone_bricks"),
+    capa="tuff_brick",
+    rua=REDONDA, pedra=LISA,
+    roda=mistura("packed_mud"), risco=mistura("tuff_bricks"),
+    aro=mistura("stone_bricks*3|tuff_bricks*2|mossy_stone_bricks"),
+    praca=lambda x, z, d: REDONDA(x, 0, z),
+    terra=MURO,
+    jardim=FOLHAGEM + "|pink_tulip|cornflower",
+    arbusto="azalea|flowering_azalea|large_fern",
+    moita="flowering_azalea|azalea|large_fern",
+    mato="fern*5|short_grass*4|large_fern*2|pink_petals*2",
+    beira="fern*5|short_grass*3|pink_petals*3|azalea|lily_of_the_valley",
+    mureta="cobblestone*3|mossy_cobblestone*2|stone_bricks",
+    sebe="azalea_leaves[persistent=true]*9|flowering_azalea_leaves[persistent=true]*8",
+    pe="stone_brick_wall", guia="tuff_brick*3|stone_brick*3|mossy_stone_brick*2",
+    degrau="cobblestone_stairs", degrau_da_cidade="stone_brick_stairs", aterro="cobblestone", arrimo="mossy_cobblestone", ponte="stone_bricks", estaca="stone_bricks",
+    arvore=lambda p, x, y, z, s: ipe_da_serra(p, x, y, z, s),
+    sombra=lambda p, x, y, z, s: jabuticabeira(p, x, y, z, s),
+    alta=lambda p, x, y, z, s: ipe_da_serra(p, x, y, z, s, 6),
+)
+
+
+# ------------------------------------------------------------------ casas (13 a 17 de frente, até 21 de fundo)
+def casa_do_arco(c):
+    """Sobradinho estreito com um arco de pedra embaixo: da rua se vê, do outro lado dele, o pátio com o ipê."""
+    e, C = E, CHAO
+    p = Peca(13, 24, 20)
+    F, S = C + 1, C + 6
+    a, b, d, g = tintas(c)
+    alicerce(p, e, 1, 3, 11, 9), alicerce(p, e, 5, 10, 11, 13)
+    p.encher((4, F, 3), (11, F, 9), e.base).encher((5, F, 10), (11, F, 13), e.base).encher((5, F, 4), (10, F, 8), e.piso).encher((6, F, 9), (10, F, 12), e.piso)
+    # embaixo: a sala de um lado e, do outro, a passagem
+    p.paredes((4, F + 1, 3), (11, S, 9), e.parede).encher((5, F + 1, 4), (10, S - 1, 8), "air")
+    p.encher((1, F, 3), (1, F, 9), e.base).encher((1, F + 1, 3), (1, S, 9), e.parede)
+    p.encher((2, C, 3), (3, C, 9), REDONDA).encher((2, C + 1, 3), (3, S - 1, 9), "air")
+    p.encher((1, S, 3), (11, S, 9), e.parede).encher((2, S, 4), (10, S, 8), e.piso)
+    p.paredes((1, S + 1, 3), (11, S + 4, 9), e.parede).encher((2, S + 1, 4), (10, S + 4, 8), "air")
+    cunhais(p, 1, 11, 3, 9, C + 1, S + 4)
+    for z in (3, 9):
+        p.encher((4, C + 1, z), (4, S - 1, z), SABAO).encher((2, S, z), (3, S, z), "chiseled_tuff_bricks")
+        p.por(2, S - 1, z, "tuff_brick_stairs[facing=west,half=top]").por(3, S - 1, z, "tuff_brick_stairs[facing=east,half=top]")
+    p.por(3, S - 1, 6, e.luz + "[hanging=true]")
+    # a cozinha baixa, nos fundos
+    p.encher((6, F + 1, 10), (10, F + 3, 12), "air")
+    for x in (5, 11):
+        p.encher((x, F + 1, 10), (x, F + 2, 13), e.parede)
+    p.encher((5, F + 1, 13), (11, F + 2, 13), e.parede).encher((8, F + 1, 9), (9, F + 3, 9), "air")
+    k = Canal(e)
+    k.agua(range(4, 13), range(10, 15), F + 3, "btbtb", "north")
+    k.por(p, {(x, 13) for x in range(5, 12)} | {(x, z) for x in (5, 11) for z in range(10, 14)})
+    k.oitao(p, (5, 11), range(10, 13), F + 3)
+    chamine(p, e, 10, 12, F + 1, F + 6, "tuff_bricks")
+    t = Canal(e)
+    t.quatro_aguas(0, 12, 2, 10, S + 5, "btee")
+    t.por(p, anel(1, 11, 3, 9))
+    cachorros(p, 1, 11, 3, 9, S + 4)
+    # a frente: porta e janela embaixo, janela, janela e sacada em cima, cada uma de uma cor
+    p.encher((0, C, 0), (12, C, 2), e.pedra)
+    p.encher((8, F, 2), (10, F, 2), SABAO).encher((8, F, 1), (10, F, 1), "tuff_brick_stairs[facing=south]")
+    entrada(p, a, 9, F + 1, 3)
+    capacho(p, 9, F + 1, 2, gente=2)
+    p.por(10, F + 1, 2, a.flores[0]).por(8, F + 1, 2, "potted_fern")
+    vao(p, b, 6, F + 2, 3, "north", folhas=False)
+    vao(p, d, 3, S + 2, 3, "north")
+    vao(p, g, 6, S + 2, 3, "north", folhas=False, k=1)
+    sacada(p, b, 9, S + 1, 3)
+    lampiao_de_parede(p, 4, F + 3, 3)
+    # lados e fundo
+    vao(p, g, 11, F + 2, 6, "east"), vao(p, d, 11, S + 2, 6, "east", k=1), vao(p, b, 1, S + 2, 6, "west", k=2)
+    p.encher((1, C + 2, 6), (1, C + 3, 6), "iron_bars")
+    vao(p, g, 3, S + 2, 9, "south"), vao(p, a, 8, S + 2, 9, "south", k=2)
+    porta(p, 5, F + 1, 11, "west", a.porta)
+    p.por(4, F, 11, "cobblestone_stairs[facing=east]")
+    janela(p, e, b, 8, F + 2, 13, "south", folhas=False, vaso=False)
+    # o pátio
+    p.encher((1, C, 10), (4, C, 14), REDONDA)
+    for x in (0, 12):
+        p.encher((x, C, 3), (x, C, 9), "moss_block")
+    primavera(p, [(0, z) for z in range(3, 6)], C + 1, C + 6, 3)
+    samambaias(p, 0, 3, 0, 9, C + 1, 3, .8), samambaias(p, 12, 3, 12, 9, C + 1, 4, .8)
+    arrimo(p, 0, 12, 10, 19, 5)
+    ipe_da_serra(p, 3, C + 1, 16, 2, 5, 2.6)
+    banco(p, 1, C + 1, 11, "east", e.madeira), banco(p, 1, C + 1, 12, "east", e.madeira)
+    p.encher((7, C, 15), (10, C + 1, 18), MURO)                                  # a horta, num canteiro alto de pedra
+    roca(p, 8, 16, 9, 17, C + 1, ("beetroots[age=3]", "carrots[age=7]"))
+    p.por(10, C + 2, 15, "potted_azalea_bush").por(7, C + 2, 18, "potted_fern")
+    # dentro
+    for i in range(5):
+        if i:
+            p.encher((5, F + 1, 4 + i), (5, F + i, 4 + i), e.madeira + "_planks")
+        p.por(5, F + 1 + i, 4 + i, e.madeira + "_stairs[facing=south]")
+    p.encher((5, S, 5), (5, S, 7), "air")
+    for x in (4, 6):
+        p.encher((x, S + 1, 5), (x, S + 1, 7), e.cerca)
+    comer(p, 8, F + 1, 6, a.flores[0])
+    filtro(p, 10, F + 1, 4)
+    tapete(p, 7, 5, 9, 7, F + 1, a.pano, "white")
+    fogao_a_lenha(p, 10, F + 1, 11, "west", -1)
+    p.por(6, F + 1, 12, "water_cauldron[level=3]").por(7, F + 1, 12, "crafting_table")
+    prateleira(p, e, 8, F + 3, 4, "south", "bread", "bowl", "honey_bottle")
+    luz(p, 8, S, 6)
+    cama(p, 2, S + 1, 7, "south", a.pano), cama(p, 3, S + 1, 7, "south", "white")
+    bau(p, 2, S + 1, 4, "south")
+    p.por(4, S + 1, 4, "bookshelf").por(4, S + 2, 4, "potted_fern")
+    tapete(p, 7, 5, 10, 7, S + 1, a.pano, "white")
+    p.por(10, S + 1, 8, "loom[facing=north]").por(7, S + 1, 8, "bookshelf").por(7, S + 2, 8, "candle[candles=3,lit=true]")
+    pano_de_parede(p, 9, S + 3, 8, "north", a.pano)
+    viga(p, e, 2, 10, S + 4, 6, 6)
+    p.marcar("ponto", 6, C + 1, 1).marcar("ponto", 3, C + 1, 12).marcar("quintal", 5, C + 1, 15).marcar("porta", 4, F + 1, 11, "west")
+    return p.fechar()
+
+
+def sobrado(c):
+    """A sede: sala embaixo, quartos em cima, sacada de ferro de fora a fora com uma porta de cada cor e, no alto do telhado, a camarinha, um quartinho só de janelas."""
+    e, C = E, CHAO
+    p = Peca(17, 28, 21)
+    F, S, T = C + 1, C + 6, C + 11                                              # os dois pisos e a beira do telhado
+    cores = tintas(c)
+    alicerce(p, e, 1, 4, 15, 12), alicerce(p, e, 9, 13, 15, 16)
+    p.encher((1, F, 4), (15, F, 12), e.base).encher((2, F, 5), (14, F, 11), e.piso).encher((9, F, 13), (15, F, 16), e.base).encher((10, F, 13), (14, F, 15), e.piso)
+    p.paredes((1, F + 1, 4), (15, T, 12), e.parede).encher((2, F + 1, 5), (14, S - 1, 11), "air")
+    p.encher((2, S, 5), (14, S, 11), e.piso).encher((2, S + 1, 5), (14, S + 4, 11), "air").encher((2, T, 5), (14, T, 11), e.piso)
+    cunhais(p, 1, 15, 4, 12, F, S + 4)
+    p.encher((1, C, 4), (15, C, 4), e.base)
+    # telhado comprido: na frente ele cobre a sacada
+    t = Canal(e)
+    t.quatro_aguas(0, 16, 2, 13, T, "btbtee")
+    t.por(p, anel(1, 15, 3, 12))
+    t.oitao(p, range(1, 16), (4, 12), T)
+    cachorros(p, 1, 15, 4, 12, S + 4)
+    # a camarinha
+    M = T + 1
+    p.encher((6, M, 5), (10, M, 9), e.piso).paredes((6, M, 5), (10, M + 4, 9), e.parede).encher((7, M + 1, 6), (9, M + 5, 8), "air")
+    for x in (6, 10):
+        for z in (5, 9):
+            p.encher((x, M, z), (x, M + 4, z), SABAO)
+    for i, (x, z, lado) in enumerate(((8, 5, "north"), (10, 7, "east"), (8, 9, "south"), (6, 7, "west"))):
+        k = cores[i]
+        dx, dz = PASSO[lado]
+        for j in (-1, 1):
+            p.encher((x + (j if dz else 0), M + 2, z + (j if dx else 0)), (x + (j if dz else 0), M + 3, z + (j if dx else 0)), k.faixa)
+        p.encher((x, M + 2, z), (x, M + 3, z), e.vidro)
+        p.por(x + dx, M + 2, z + dz, k.flores[0]) if dz < 0 else None
+    q = Canal(e)
+    q.quatro_aguas(5, 11, 4, 10, M + 5, "bteb")
+    q.pontas.clear()
+    q.por(p, anel(6, 10, 5, 9))
+    cachorros(p, 6, 10, 5, 9, M + 4)
+    # a sacada corrida, em cima de mãos-francesas
+    for x in (2, 5, 8, 11, 14):
+        p.por(x, S - 1, 3, "dark_oak_stairs[facing=south,half=top]")
+    p.encher((2, S, 2), (14, S, 3), "dark_oak_slab[type=top]").encher((2, S + 1, 2), (14, S + 1, 2), "iron_bars").por(2, S + 1, 3, "iron_bars").por(14, S + 1, 3, "iron_bars")
+    for i, x in enumerate((2, 5, 8, 11, 14)):
+        p.por(x, S + 2, 2, cores[i % 4].flores[i % 3])
+    # quatro vãos embaixo e quatro em cima, um de cada cor
+    for i, x in enumerate((12, 9, 6, 3)):
+        k, j = cores[i], cores[(i + 2) % 4]
+        for d, mao in ((0, "right"), (1, "left")):                               # a porta da sacada
+            porta(p, x + d, S + 1, 4, "north", k.porta, mao)
+            p.por(x + d, S + 3, 4, e.vidro).por(x + d, S + 4, 4, k.faixa)
+        if x == 9:                                                              # a porta da rua, com a moldura de pedra
+            p.encher((8, F + 1, 4), (11, F + 4, 4), SABAO).por(9, F + 4, 4, "chiseled_tuff_bricks").por(10, F + 4, 4, "chiseled_tuff_bricks")
+            for d, mao in ((0, "right"), (1, "left")):
+                porta(p, x + d, F + 1, 4, "north", c.porta, mao)
+                p.por(x + d, F + 3, 4, e.vidro)
+        else:
+            p.encher((x, F + 1, 4), (x + 1, F + 4, 4), j.faixa).encher((x, F + 2, 4), (x + 1, F + 3, 4), e.vidro)
+            for d in (0, 1):
+                p.por(x + d, F + 1, 3, folha(j.folha, "north", False, "top")).por(x + d, F + 2, 3, j.flores[(i + d) % 3])
+    p.encher((0, C, 0), (16, C, 3), e.pedra).encher((8, F, 3), (11, F, 3), SABAO).encher((8, F, 2), (11, F, 2), "tuff_brick_stairs[facing=south]")
+    capacho(p, 9, F + 1, 3, gente=2)
+    for x in (5, 8, 11):
+        lampiao_de_parede(p, x, F + 3, 4)
+    # lados e fundo
+    for x, lado in ((1, "west"), (15, "east")):
+        for i, z in enumerate((6, 10)):
+            vao(p, cores[(i + 1) % 4], x, F + 2, z, lado, k=z)
+            vao(p, cores[(i + 3) % 4], x, S + 2, z, lado, k=z + 1)
+    for i, x in enumerate((3, 7, 11)):
+        vao(p, cores[i], x, S + 2, 12, "south", k=x)
+    vao(p, cores[2], 6, F + 2, 12, "south", k=1)
+    # a cozinha
+    p.encher((10, F + 1, 13), (14, F + 3, 15), "air")
+    for x in (9, 15):
+        p.encher((x, F + 1, 13), (x, F + 2, 16), e.parede)
+    p.encher((9, F + 1, 16), (15, F + 2, 16), e.parede).encher((11, F + 1, 12), (12, F + 3, 12), "air").encher((11, F, 12), (12, F, 12), e.piso)
+    a = Canal(e)
+    a.agua(range(8, 17), range(13, 18), F + 3, "btbtb", "north")
+    a.por(p, {(x, 16) for x in range(9, 16)} | {(x, z) for x in (9, 15) for z in range(13, 17)})
+    a.oitao(p, (9, 15), range(13, 16), F + 3)
+    chamine(p, e, 14, 15, F + 1, F + 7, "tuff_bricks")
+    porta(p, 9, F + 1, 14, "west", cores[3].porta)
+    p.por(8, F, 14, "cobblestone_stairs[facing=east]")
+    janela(p, e, cores[1], 11, F + 2, 16, "south", larg=2, alt=1, folhas=False, k=1)
+    # quintal: a jabuticabeira, a bica e a horta
+    for x in (0, 16):
+        p.encher((x, C, 4), (x, C, 12), "moss_block")
+    primavera(p, [(16, z) for z in (4, 5)] + [(0, z) for z in (11, 12)], C + 1, C + 7, 5)
+    samambaias(p, 0, 4, 0, 12, C + 1, 6, .8), samambaias(p, 16, 4, 16, 12, C + 1, 7, .8)
+    arrimo(p, 0, 16, 13, 20, 8)
+    p.encher((6, C, 13), (7, C, 19), REDONDA).encher((3, C, 13), (5, C, 13), REDONDA)
+    jabuticabeira(p, 3, C + 1, 16, 1)
+    bica(p, 6, C + 1, 19, "north")
+    p.encher((9, C + 1, 18), (15, C + 1, 19), MURO)
+    roca(p, 10, 18, 14, 19, C + 1, ("carrots[age=7]", "beetroots[age=3]", "potatoes[age=7]"))
+    p.por(9, C + 2, 18, "potted_fern").por(15, C + 2, 19, "potted_azalea_bush")
+    banco(p, 4, C + 1, 13, "south", e.madeira), banco(p, 3, C + 1, 13, "south", e.madeira)
+    # embaixo: a sala, com a escada de lado no fundo e a estante debaixo dela
+    for i in range(5):
+        x = 9 - i
+        if i:
+            p.encher((x, F + 1, 11), (x, F + i, 11), "bookshelf" if i < 4 else e.madeira + "_planks")
+        p.por(x, F + 1 + i, 11, e.madeira + "_stairs[facing=west]")
+    p.encher((6, S, 11), (8, S, 11), "air")
+    tapete(p, 3, 6, 7, 9, F + 1, c.pano, "white")
+    for z in (7, 8):                                                             # sofá e mesinha
+        assento(p, 2, F + 1, z, "east", e.madeira)
+    mesa(p, e, 5, F + 1, 7, c.flores[1])
+    # o piano da sala
+    piano(p, 3, F + 1, 11, "north")
+    comer(p, 13, F + 1, 8, c.flores[0])
+    p.por(14, F + 1, 11, "barrel[facing=up]").por(14, F + 2, 11, "potted_fern")
+    prateleira(p, e, 13, F + 3, 11, "north", "bread", "bowl", "honey_bottle")
+    filtro(p, 14, F + 1, 5)
+    luz(p, 5, S, 7), luz(p, 12, S, 8)
+    # a cozinha
+    fogao_a_lenha(p, 14, F + 1, 14, "west", -1)
+    p.por(10, F + 1, 15, "crafting_table").por(11, F + 1, 15, "water_cauldron[level=3]").por(13, F + 1, 15, "barrel[facing=up]")
+    # em cima: dois quartos e a subida da camarinha
+    p.encher((8, S + 1, 5), (8, S + 4, 8), e.parede)
+    for x in (6, 7, 8):
+        p.por(x, S + 1, 10, e.cerca)
+    p.por(9, S + 1, 10, e.cerca).por(9, S + 1, 11, e.cerca)
+    cama(p, 13, S + 1, 8, "south", c.pano), cama(p, 12, S + 1, 8, "south", c.pano)
+    cama(p, 3, S + 1, 7, "south", cores[1].pano), cama(p, 5, S + 1, 7, "south", cores[3].pano)
+    bau(p, 14, S + 1, 11, "north")
+    p.por(4, S + 1, 8, "bookshelf").por(4, S + 2, 8, "potted_fern").por(14, S + 1, 9, "bookshelf").por(14, S + 2, 9, "candle[candles=2,lit=true]")
+    p.por(11, S + 1, 9, "loom[facing=west]")
+    tapete(p, 10, 5, 13, 7, S + 1, c.pano, "white"), tapete(p, 3, 5, 6, 6, S + 1, cores[1].pano, "white")
+    luz(p, 5, T, 7), luz(p, 12, T, 7)
+    for y in range(S + 1, M + 1):
+        p.por(9, y, 8, "ladder[facing=east]")
+    p.por(7, M + 1, 8, "bookshelf").por(7, M + 2, 8, "potted_fern").por(7, M + 1, 6, "lectern[facing=east]").por(9, M + 1, 6, e.madeira + "_stairs[facing=north]")
+    viga(p, e, 7, 9, M + 4, 7, 8)
+    p.marcar("ponto", 3, C + 1, 1).marcar("ponto", 6, C + 1, 15).marcar("quintal", 5, C + 1, 18).marcar("porta", 8, F + 1, 14, "west")
+    return p.fechar()
