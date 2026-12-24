@@ -451,10 +451,10 @@ public final class FeixeDaPena {
 		return 0.02 * Math.sin(t * 0.2);
 	}
 
-	/** A pedra da Pena que flutua, trazida para a frente da chapa dela: de dentro, o brilho não se veria. */
+	/** A pedra da Pena que flutua, um pouco mais perto de quem olha: o brilho fica todo na frente da Pena. */
 	private static Vec3 pedraNoAr(CameraRenderState camera, Vec3 pedra, double tamanho, float t) {
 		final Vec3 onde = pedra.add(0, sobe(t), 0).add(new Vec3(balanco(camera, t).transform(new Vector3f(PedraDaPena.NO_AR).mul((float) tamanho))));
-		return onde.lerp(camera.pos, Math.min(0.5, 0.2 * tamanho / onde.distanceTo(camera.pos)));
+		return onde.lerp(camera.pos, Math.min(0.5, 0.15 * tamanho / onde.distanceTo(camera.pos)));
 	}
 
 	/** Quem está de mão vazia usa a Pena assim mesmo: ela flutua ao lado dele, com a pedra no começo do feixe. */
