@@ -4,6 +4,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
+import java.util.stream.IntStream;
 
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.captura.EscolhaInicial;
@@ -32,6 +33,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.AABB;
@@ -292,9 +294,23 @@ public final class LadoCena implements CenaNoJogo {
 	private void escada() {
 		palco.bando("taturico:14", "axococo:12", "cocorvolt:12");
 		palco.conferir(palco.noServidor(p -> EscadaCena.porNaMao(p, EscadaBlock.ESCADA, ONDE)), "a escada entra no chão");
-		palco.fazerNoCliente(mc -> ClientPlayNetworking.send(new Escada.Subir(ONDE)));
-		abriu("escada");
-		inteiro("escada");
+		noBloco("escada", new Escada.Subir(ONDE));
+	}
+
+	/** A escada e o espantalho não saem do lugar: de quem clica de longe ou de perto, ficam à direita do adversário, e não na frente dele. */
+	private void noBloco(String nome, CustomPacketPayload desafiar) {
+		for (double longe : new double[] { 3, 2.4, 2 }) {
+			final String qual = nome + (longe == 3 ? "" : longe == 2 ? "_de_perto" : "_no_meio");
+			palco.comando("tp @p 0.5 -60 " + (ONDE.getZ() + 0.5 - longe) + " 0 10");
+			palco.esperar(5);
+			palco.fazerNoCliente(mc -> ClientPlayNetworking.send(desafiar));
+			abriu(qual);
+			inteiro(qual);
+			final double dele = vultos(palco)[1][2], bloco = palco.noCliente(mc -> IntStream.range(0, 4)
+					.mapToDouble(k -> naTela(mc, Vec3.atLowerCornerOf(ONDE).add(k & 1, 0.5, k >> 1))[0]).min().orElseThrow());
+			palco.conferir(dele < bloco + 6, String.format(Locale.ROOT, "%s: nada na frente do adversário, que acaba em x %.0f; o bloco começa em %.0f", qual, dele, bloco));
+			fugir();
+		}
 	}
 
 	private void espantalho() {
@@ -303,9 +319,7 @@ public final class LadoCena implements CenaNoJogo {
 		palco.fazerNoCliente(mc -> ClientPlayNetworking.send(new Espantalhos.Escolher(ONDE, ids)));
 		palco.esperar(5);
 		palco.fazerNoServidor(p -> Espantalhos.testeDono(p, ONDE, new UUID(7, 7), "Bia"));
-		palco.fazerNoCliente(mc -> ClientPlayNetworking.send(new Espantalhos.Lutar(ONDE)));
-		abriu("espantalho");
-		inteiro("espantalho");
+		noBloco("espantalho", new Espantalhos.Lutar(ONDE));
 	}
 
 	private void cadeira() {
