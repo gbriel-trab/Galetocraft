@@ -15,12 +15,12 @@ import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 
 /**
- * O povo varre: nem a neve com que o mundo nasce, nem a nevasca, assenta na rua, na praça e na roda de uma vila. No telhado, na cerca e no
- * quintal ela fica. O que é calçada sai das próprias plantas (etiqueta galetocraft:calcada, escrita por ferramentas/vilas/obra.py).
+ * O povo varre: nem a neve com que o mundo nasce, nem a nevasca, assenta na rua, na praça e na roda de uma vila. No quintal, na sebe e na
+ * copa das árvores ela fica. O que é calçada sai das próprias plantas (etiqueta galetocraft:calcada, escrita por ferramentas/vilas/obra.py).
  */
 public final class Varrida {
 	private static final TagKey<Block> CALCADA = TagKey.create(Registries.BLOCK, GaletocraftMod.id("calcada"));
-	/** O chão é a primeira camada da praça e a quarta dos lotes; muito acima disto, tábua e pedra já são telhado. */
+	/** O chão é a primeira camada da praça e a quarta dos lotes; muito acima disto, tábua e pedra são sótão, muro e chaminé. */
 	private static final int ALTO = 5;
 
 	private Varrida() {}

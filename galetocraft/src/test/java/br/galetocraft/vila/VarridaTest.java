@@ -56,11 +56,11 @@ class VarridaTest {
 	}
 
 	@Test
-	void oTelhadoFicaComNeve() {
+	void soSeVarreOChao() {
 		final BoundingBox casa = new BoundingBox(0, 67, 0, 12, 86, 18); // o chão do lote é a quarta camada: 70
 		assertTrue(Varrida.noChao(casa, false, new BlockPos(6, 71, 1)), "o caminho até a porta");
 		assertTrue(Varrida.noChao(casa, false, new BlockPos(6, 72, 5)), "a varanda, um degrau acima");
-		assertFalse(Varrida.noChao(casa, false, new BlockPos(6, 80, 9)), "o telhado");
+		assertFalse(Varrida.noChao(casa, false, new BlockPos(6, 80, 9)), "o alto da casa");
 		assertFalse(Varrida.noChao(casa, false, new BlockPos(13, 71, 1)), "o vizinho");
 		assertTrue(Varrida.noChao(casa, true, new BlockPos(6, 94, 9)), "a rua sobe com o morro");
 	}

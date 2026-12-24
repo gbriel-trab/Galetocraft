@@ -130,7 +130,7 @@ public final class VilaNoMundoCena implements CenaNoJogo {
 		return m.getChunkSource().getGenerator().getBiomeSource().getNoiseBiome(c.getX() >> 2, c.getY() >> 2, c.getZ() >> 2, m.getChunkSource().randomState().sampler()).value().coldEnoughToSnow(c, m.getSeaLevel());
 	}
 
-	/** O povo varre: com o mundo recém-nascido e depois de uma nevasca, a neve está no mato e nos telhados, e a calçada segue limpa. */
+	/** O povo varre: com o mundo recém-nascido e depois de uma nevasca, a neve está nos quintais e nas copas, e a calçada segue limpa. */
 	private static void neve(Palco palco, BlockPos praca, String nome) {
 		for (boolean nevasca : new boolean[] { false, true }) {
 			final int[] n = palco.noServidor(p -> {
@@ -153,7 +153,7 @@ public final class VilaNoMundoCena implements CenaNoJogo {
 				return r;
 			});
 			palco.log(nome + (nevasca ? ": depois da nevasca, " : ": o mundo nasceu com ") + n[1] + " lugares com neve, " + n[0] + " deles na calçada (de " + n[2] + ")");
-			palco.conferir(n[0] == 0 && n[1] > 100 && n[2] > 200, nome + ": a neve fica no mato e nos telhados, e a calçada " + (nevasca ? "segue limpa na nevasca" : "nasce varrida"));
+			palco.conferir(n[0] == 0 && n[1] > 100 && n[2] > 200, nome + ": a neve fica nos quintais e nas copas, e a calçada " + (nevasca ? "segue limpa na nevasca" : "nasce varrida"));
 		}
 	}
 
