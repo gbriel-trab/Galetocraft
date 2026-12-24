@@ -37,6 +37,7 @@
   "noite.presentes": ["E tem presente! Cada um que você venceu trouxe o seu. Escolha um só.", "And there are gifts! Everyone you beat brought one. Pick just one."],
   "noite.presente.clique": ["Clique em um dos três para ver o presente. Outro clique, e ele é seu.", "Click one of the three to see the gift. Click again and it's yours."],
   "noite.presente.mostra": ["%1$s! %2$s Quer este? Clique de novo.", "%1$s! %2$s Want this one? Click again."],
+  "noite.presente.olhando": ["%s. Clique de novo para levar.", "%s. Click again to take it."],
   "noite.presente.boneco": ["Sou eu, de barro, para enfeitar a sua casa.", "It's me, in clay, to brighten up your home."],
   "noite.presente.levou": ["%s! Boa escolha.", "%s! Good pick."],
   "noite.presente.tarde": ["Na dúvida, leve este: %s.", "If you can't decide, take this one: %s."],

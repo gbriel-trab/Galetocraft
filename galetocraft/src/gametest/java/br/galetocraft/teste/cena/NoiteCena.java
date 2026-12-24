@@ -20,6 +20,7 @@ import br.galetocraft.texto.Textos;
 import br.galetocraft.texto.Textos.Lingua;
 import net.minecraft.client.gui.screens.inventory.BookViewScreen;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.projectile.FireworkRocketEntity;
 import net.minecraft.world.item.ItemStack;
@@ -308,6 +309,8 @@ public final class NoiteCena implements CenaNoJogo {
 	/** Os três vencidos trazem um presente cada: o primeiro clique mostra, o segundo leva, e só um é dele. */
 	private static void presentes(Palco palco) {
 		palco.conferir(ateAFase(palco, "PRESENTES", 320), "depois do cordel, os presentes");
+		// de mãos vazias: fica só o cordel, e o que chegar daqui em diante é presente
+		palco.fazerNoServidor(p -> p.getInventory().clearOrCountMatchingItems(i -> !i.is(Items.WRITTEN_BOOK), -1, p.inventoryMenu.getCraftSlots()));
 		palco.comando("tp @p ~ ~ ~ 0 2");
 		palco.esperar(45);
 		palco.foto("presentes_1");
@@ -322,6 +325,8 @@ public final class NoiteCena implements CenaNoJogo {
 			clicarNele(palco, trazem.get(item));
 			palco.esperar(12);
 			palco.foto("presentes_2_" + item);
+			final Component nome = palco.noServidor(p -> ((MestreEntity) p.level().getEntity(trazem.get(item))).getMainHandItem().getHoverName());
+			palco.conferirIgual(1L, PlumasCena.leu(palco, "noite.presente.olhando", nome), "o nome do presente aparece embaixo: " + nome.getString());
 		}
 		palco.conferirIgual("PRESENTES", fase(palco), "olhar os três não leva nenhum");
 		palco.conferir(palco.noServidor(p -> p.getInventory().countItem(br.galetocraft.registro.ModItens.PENAS_ESPECIAIS.get(br.galetocraft.captura.PenaEspecial.MESTRA)) == 0), "nada foi para a mochila ainda");

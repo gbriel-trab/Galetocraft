@@ -2208,6 +2208,7 @@
   "galetocraft.noite.presente.foi": "O seu presente da Noite dos sete: %s.",
   "galetocraft.noite.presente.levou": "%s! Boa escolha.",
   "galetocraft.noite.presente.mostra": "%1$s! %2$s Quer este? Clique de novo.",
+  "galetocraft.noite.presente.olhando": "%s. Clique de novo para levar.",
   "galetocraft.noite.presente.tarde": "Na dúvida, leve este: %s.",
   "galetocraft.noite.presentes": "E tem presente! Cada um que você venceu trouxe o seu. Escolha um só.",
   "galetocraft.noite.regra": "%1$s de nós lutam, no sorteio. Todo mundo no nível %2$s: vence quem sabe mais.",

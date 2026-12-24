@@ -552,7 +552,7 @@ final class NoiteEmCurso {
 			sortearPresentes();
 			for (Presentes.Presente p : presentes) {
 				final MestreEntity m = mestre(p.mestre());
-				segurar(m, p.pilha());
+				m.oferecer(p.pilha());
 				levantar(m, NoiteLugar.ORDEM.indexOf(p.mestre()));
 				m.setGlowingTag(true);
 			}
@@ -561,10 +561,16 @@ final class NoiteEmCurso {
 		if (t % 10 == 0)
 			mestres.forEach(m -> m.getLookControl().setLookAt(jogador));
 		if (t % REPETE_O_AVISO == 40)
-			jogador.displayClientMessage(Textos.t("noite.presente.clique").withStyle(ChatFormatting.GOLD), true);
+			avisar();
 		if (t >= ESPERA_A_ESCOLHA)
 			levar(oDaCasa(), "noite.presente.tarde");
 		return true;
+	}
+
+	/** Na faixa de baixo: de perto, o balão de quem mostra o presente fica acima do que se vê. */
+	private void avisar() {
+		jogador.displayClientMessage(olhado == null ? Textos.t("noite.presente.clique").withStyle(ChatFormatting.GOLD)
+				: Textos.t("noite.presente.olhando", olhado.nome().copy().withStyle(ChatFormatting.GOLD)), true);
 	}
 
 	private void sortearPresentes() {
@@ -575,11 +581,6 @@ final class NoiteEmCurso {
 	/** Quem não escolhe leva o boneco: é o único que não se acha em outro lugar. */
 	private Presentes.Presente oDaCasa() {
 		return presentes.stream().filter(p -> p.tipo() == Presentes.Tipo.CASA).findFirst().orElseThrow();
-	}
-
-	private static void segurar(MestreEntity m, ItemStack item) {
-		m.setItemSlot(EquipmentSlot.MAINHAND, item);
-		m.setDropChance(EquipmentSlot.MAINHAND, 0);
 	}
 
 	/** O primeiro clique num dos três mostra o que é; o segundo, no mesmo, leva. */
@@ -593,6 +594,7 @@ final class NoiteEmCurso {
 			olhado = p;
 			falar(m, 200, "noite.presente.mostra", p.nome().copy().withStyle(ChatFormatting.GOLD),
 					p.tipo() == Presentes.Tipo.CASA ? Textos.t("noite.presente.boneco") : Component.translatable(p.pilha().getItem().getDescriptionId() + ".dica"));
+			avisar();
 			som(SoundEvents.ITEM_FRAME_ROTATE_ITEM, m.position(), 1, 1.1f);
 		} else if (outro)
 			levar(p, "noite.presente.levou");
@@ -601,7 +603,7 @@ final class NoiteEmCurso {
 	private void levar(Presentes.Presente p, String fala) {
 		final MestreEntity m = mestre(p.mestre());
 		for (Presentes.Presente x : presentes) {
-			segurar(mestre(x.mestre()), ItemStack.EMPTY);
+			mestre(x.mestre()).oferecer(ItemStack.EMPTY);
 			mestre(x.mestre()).setGlowingTag(false);
 		}
 		falar(m, FALA + 40, fala, p.nome().copy().withStyle(ChatFormatting.GOLD));
