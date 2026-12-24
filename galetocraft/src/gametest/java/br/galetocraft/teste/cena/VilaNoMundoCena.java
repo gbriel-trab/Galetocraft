@@ -6,10 +6,13 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
 import java.util.stream.Stream;
 
 import br.galetocraft.GaletocraftMod;
@@ -217,7 +220,8 @@ public final class VilaNoMundoCena implements CenaNoJogo {
 			return new VilaCena.Lugar(v.tamanho(), c, s.getBoundingBox(), ((PoolElementStructurePiece) s.getPieces().getFirst()).getRotation());
 		});
 		palco.conferirIgual(0, palco.noServidor(p -> EstruturasCena.marcas((ServerLevel) p.level(), new ChunkPos(c), raio)), nome + ": blocos de montagem esquecidos");
-		final int[] agua = agua(palco, l), mato = mato(palco, c);
+		final Agua agua = agua(palco, l);
+		final int[] mato = mato(palco, c);
 		palco.conferirIgual(0, mato[0], nome + ": lava dentro da vila ou na beira dela");
 		palco.log(nome + ": " + mato[1] + " folhas de árvores do Minecraft por cima da vila");
 		palco.conferir(mato[1] <= 120, nome + ": nenhuma árvore do Minecraft nasceu dentro da vila");
@@ -227,9 +231,12 @@ public final class VilaNoMundoCena implements CenaNoJogo {
 		Relogio.acelerar(palco, 600);
 		palco.conferirIgual(List.of(), VilaCena.malPostos(palco, l), nome + ": ninguém mal posto meio minuto depois");
 		palco.conferirIgual(List.of(), VilaCena.umNoOutro(palco), nome + ": ninguém no lugar de outro");
-		final int[] depois = agua(palco, l);
-		palco.log(nome + ": água parada " + agua[0] + " e depois " + depois[0] + "; correndo " + agua[1] + " e depois " + depois[1]);
-		palco.conferir(depois[1] <= agua[1] + 12, nome + ": a água não escorre pela vila");
+		final Agua depois = agua(palco, l);
+		palco.log(nome + ": água parada " + agua.parada + " e depois " + depois.parada + "; correndo " + agua.correndo.size() + " e depois " + depois.correndo.size());
+		final List<BlockPos> novas = depois.correndo.stream().filter(b -> !agua.correndo.contains(b)).toList();
+		if (novas.size() > 12)
+			palco.log(nome + ": água nova em " + porPeca(palco, c, novas));
+		palco.conferir(novas.size() <= 12, nome + ": a água não escorre pela vila");
 		final double alto = v.tamanho().equals("cidade") ? 48 : v.tamanho().equals("vila") ? 34 : 26, longe = alto * 1.25;
 		VilaCena.foto(palco, doAr(palco, l.ponto(longe * 0.75, alto, longe)), l.ponto(0, 0, -4), nome + "_alto_sul");
 		VilaCena.foto(palco, doAr(palco, l.ponto(-longe * 0.75, alto, -longe)), l.ponto(0, 0, 4), nome + "_alto_norte");
@@ -304,16 +311,44 @@ public final class VilaNoMundoCena implements CenaNoJogo {
 		return m.structureManager().startsForStructure(new ChunkPos(praca), t -> todas.wrapAsHolder(t).is(VILAS)).getFirst();
 	}
 
+	private record Agua(int parada, Set<BlockPos> correndo) {}
+
 	/** Água parada e água correndo dentro da vila. */
-	private static int[] agua(Palco palco, VilaCena.Lugar l) {
+	private static Agua agua(Palco palco, VilaCena.Lugar l) {
 		return palco.noServidor(p -> {
-			final int[] n = new int[2];
+			int parada = 0;
+			final Set<BlockPos> correndo = new HashSet<>();
 			for (BlockPos b : BlockPos.betweenClosed(l.caixa().minX(), l.caixa().minY(), l.caixa().minZ(), l.caixa().maxX(), l.praca().getY() + 12, l.caixa().maxZ())) {
 				final FluidState f = p.level().getFluidState(b);
-				if (!f.isEmpty())
-					n[f.isSource() ? 0 : 1]++;
+				if (f.isSource())
+					parada++;
+				else if (!f.isEmpty())
+					correndo.add(b.immutable());
 			}
-			return n;
+			return new Agua(parada, correndo);
+		});
+	}
+
+	/** De que peça cada bloco está dentro (ou mais perto), com alguns lugares para ir olhar. */
+	private static String porPeca(Palco palco, BlockPos praca, List<BlockPos> onde) {
+		return palco.noServidor(p -> {
+			final Map<String, List<BlockPos>> m = new TreeMap<>();
+			for (BlockPos b : onde) {
+				String nome = "";
+				double perto = Double.MAX_VALUE;
+				for (StructurePiece peca : comeco((ServerLevel) p.level(), praca).getPieces()) {
+					final BoundingBox x = peca.getBoundingBox();
+					final double d = x.isInside(b) ? 0 : x.getCenter().distSqr(b);
+					if (d < perto) {
+						perto = d;
+						nome = (d == 0 ? "" : "perto de ") + ((PoolElementStructurePiece) peca).getElement();
+					}
+				}
+				m.computeIfAbsent(nome, k -> new ArrayList<>()).add(b);
+			}
+			final StringBuilder s = new StringBuilder();
+			m.forEach((nome, l) -> s.append("\n    ").append(l.size()).append(" em ").append(nome).append(": ").append(l.stream().sorted(Comparator.comparingInt(b -> -b.getY())).limit(4).map(BlockPos::toShortString).toList()));
+			return s.toString();
 		});
 	}
 }
