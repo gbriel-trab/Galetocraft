@@ -290,6 +290,7 @@ public final class GalistaCena implements CenaNoJogo {
 
 	/** Do mais longe que ele surge e com os galetos mais lentos: o caminho mais demorado que há. */
 	private void deLonge() {
+		palco.acordar(new BlockPos(0, -60, -47)); // o jogo só escolhe lugar já acordado; aqui o lugar é fixo
 		ele = palco.noServidor(p -> Galistas.testeChegar(p, new DadosGalista.Pessoa("Seu Zuza", Aparencia.VAQUEIRO), time("salambrasa:11", "espinhoco:11"), new Vec3(0.5, -60, -46.5)));
 		palco.conferir(ele != null && palco.esperarAte(1200, () -> momento() == Momento.ESPERANDO), "de longe e devagar, ele chega");
 		palco.conferir(distancia() < 5.6, "e não para no meio da estrada (parou a " + distancia() + ")");
