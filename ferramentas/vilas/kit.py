@@ -1,0 +1,450 @@
+"""As partes de que uma casa é feita: parede, porta, janela, telhado, varanda, chaminé, muro, horta. Servem para qualquer estilo.
+
+O estilo (estilos/<nome>.py) diz os materiais; cada planta junta as partes. A altura CHAO é a do bloco de grama: embaixo dela vai o
+alicerce, que só aparece em ladeira, e a rua fica na mesma altura.
+"""
+import zlib
+from dataclasses import dataclass, field
+
+from .pecas import GIRO, OPOSTO, PASSO, horario
+
+CHAO = 3                                                                         # três camadas de alicerce embaixo da grama
+
+
+def acaso(x, y, z, semente=0):
+    """Um número de 0 a 1 que só depende do lugar: a mesma planta sai sempre igual."""
+    return (zlib.crc32(b"%d,%d,%d,%d" % (x, y, z, semente)) & 0xffffff) / 0x1000000
+
+
+def _partes(texto):
+    r = []
+    for p in texto.split("|"):
+        nome, _, peso = p.partition("*")
+        r.append((nome, float(peso or 1)))
+    total = sum(w for _, w in r)
+    return [(n, w / total) for n, w in r]
+
+
+def _tirar(partes, k):
+    for n, w in partes:
+        k -= w
+        if k < 0:
+            return n
+    return partes[-1][0]
+
+
+def mistura(texto, semente=0):
+    """'calcite*4|white_concrete': um bloco para cada lugar, sorteado pela posição."""
+    partes = _partes(texto)
+    if len(partes) == 1:
+        return texto
+    return lambda x, y, z: _tirar(partes, acaso(x, y, z, semente))
+
+
+CHEIO = dict(brick="bricks", stone_brick="stone_bricks", mossy_stone_brick="mossy_stone_bricks", mud_brick="mud_bricks", resin_brick="resin_bricks",
+             deepslate_tile="deepslate_tiles", deepslate_brick="deepslate_bricks", quartz="quartz_block", tuff_brick="tuff_bricks", purpur="purpur_block")
+MADEIRAS = ("oak", "spruce", "birch", "jungle", "acacia", "dark_oak", "mangrove", "cherry", "pale_oak", "bamboo", "crimson", "warped")
+
+
+class Telha:
+    """Uma mistura de famílias que têm escada e laje: 'brick*4|granite*3'."""
+
+    def __init__(self, texto, semente=7):
+        self.partes, self.semente = _partes(texto), semente
+
+    def _f(self, x, y, z):
+        return _tirar(self.partes, acaso(x, y, z, self.semente))
+
+    def escada(self, lado, half="bottom"):
+        return lambda x, y, z: "%s_stairs[facing=%s,half=%s]" % (self._f(x, y, z), lado, half)
+
+    def laje(self, tipo="bottom"):
+        return lambda x, y, z: "%s_slab[type=%s]" % (self._f(x, y, z), tipo)
+
+    def cheio(self):
+        def f(x, y, z):
+            n = self._f(x, y, z)
+            return n + "_planks" if n in MADEIRAS else CHEIO.get(n, n)
+        return f
+
+
+@dataclass
+class Cor:
+    """A cor de uma casa: a faixa de baixo, a porta, a folha da janela e as flores."""
+    faixa: str
+    porta: str
+    folha: str
+    flores: tuple = ("potted_poppy", "potted_dandelion", "potted_oxeye_daisy")
+    pano: str = "white"
+
+
+@dataclass
+class Estilo:
+    id: str
+    cores: list
+    parede: object
+    telha: Telha
+    cumeeira: Telha
+    madeira: str                                                                 # a das cercas, vigas e móveis
+    esteio: str                                                                  # tora dos postes da varanda e das vigas
+    base: object                                                                 # alicerce e pé de chaminé
+    piso: object                                                                 # de dentro de casa
+    ladrilho: object                                                             # da varanda
+    muro: str = "smooth_quartz"
+    capa: str = "brick"
+    vidro: str = "glass_pane"
+    luz: str = "lantern"
+    extra: dict = field(default_factory=dict)
+
+    @property
+    def cerca(self):
+        return self.madeira + "_fence"
+
+    @property
+    def portao(self):
+        return self.madeira + "_fence_gate"
+
+
+# ------------------------------------------------------------------ parede, porta e janela
+def alicerce(p, e, x0, z0, x1, z1, ate=CHAO):
+    """Pedra embaixo da casa inteira: em ladeira ela aparece como um pé de pedra, e nunca fica um vão."""
+    p.encher((x0, 0, z0), (x1, ate, z1), e.base)
+
+
+def paredes(p, e, c, x0, z0, x1, z1, y, alto, faixa=1):
+    """As quatro paredes, com a faixa de cor embaixo; por dentro fica ar."""
+    p.encher((x0 + 1, y, z0 + 1), (x1 - 1, y + alto - 1, z1 - 1), "air")
+    p.paredes((x0, y, z0), (x1, y + alto - 1, z1), e.parede)
+    if faixa:
+        p.paredes((x0, y, z0), (x1, y + faixa - 1, z1), c.faixa)
+
+
+def porta(p, x, y, z, lado, bloco, mao="left"):
+    """lado: para onde a casa olha ali (a fachada é north)."""
+    for i, half in enumerate(("lower", "upper")):
+        p.por(x, y + i, z, "%s[facing=%s,half=%s,hinge=%s,open=false]" % (bloco, OPOSTO[lado], half, mao))
+
+
+def folha(bloco, lado, aberta=True, half="bottom"):
+    return "%s[facing=%s,open=%s,half=%s]" % (bloco, lado, str(aberta).lower(), half)
+
+
+def janela(p, e, c, x, y, z, lado, larg=1, alt=1, vaso=True, folhas=True, k=0):
+    """Vão de vidro com folhas abertas dos dois lados e, embaixo, uma tábua com vasos de flor. (x, y, z) é a ponta de menor x e z."""
+    dx, dz = PASSO[lado]
+    ex, ez = (1, 0) if dz else (0, 1)
+    for i in range(larg):
+        for j in range(alt):
+            p.por(x + ex * i, y + j, z + ez * i, e.vidro)
+        if vaso:
+            fx, fz = x + ex * i + dx, z + ez * i + dz
+            p.por(fx, y - 1, fz, folha(c.folha, lado, False, "top"))
+            p.por(fx, y, fz, c.flores[(k + i) % len(c.flores)])
+    for i in (-1, larg) if folhas else ():
+        for j in range(alt):
+            p.por(x + ex * i + dx, y + j, z + ez * i + dz, folha(c.folha, lado))
+
+
+# ------------------------------------------------------------------ telhado
+class Telhado:
+    """Junta as águas antes de pôr a telha: onde duas se cruzam, vale a mais alta, e o rincão se ajeita sozinho.
+
+    O perfil de uma água vai da beira para a cumeeira: b = laje de baixo, t = laje de cima (juntas, sobem meio bloco por passo, o
+    beiral que se abre das casas antigas), e = escada (sobe um bloco por passo).
+    """
+
+    def __init__(self, e, telha=None, cumeeira=None):
+        self.e, self.telha, self.cume = e, telha or e.telha, cumeeira or e.cumeeira
+        self.c = {}
+
+    def _quer(self, x, z, y, tipo, lado):
+        alto = 2 * y + {"b": 1, "t": 2, "e": 1.5, "c": 3, "p": 2}[tipo]
+        if (x, z) not in self.c or alto > self.c[x, z][0]:
+            self.c[x, z] = (alto, y, tipo, lado)
+
+    def agua(self, xs, zs, y, perfil, lado):
+        """Uma água só (varanda, puxado). lado: para onde ela sobe. O perfil corre em z se sobe para o sul ou o norte, senão em x."""
+        deitada = lado in ("south", "north")
+        passos = list(zs if deitada else xs)
+        if lado in ("north", "west"):
+            passos.reverse()
+        assert len(passos) == len(perfil), "perfil de %d para %d passos" % (len(perfil), len(passos))
+        for q, c in zip(passos, perfil):
+            for o in (xs if deitada else zs):
+                self._quer(o if deitada else q, q if deitada else o, y, c, lado)
+            y += c in "te"
+        return y
+
+    def duas_aguas(self, x0, x1, z0, z1, y, frente, fundo, eixo="x"):
+        """Cumeeira no eixo dito. y: altura da beira da frente (norte, ou oeste se a cumeeira corre em z). Devolve a altura da cumeeira."""
+        n = len(frente)
+        if eixo == "x":
+            assert n + len(fundo) + 1 == z1 - z0 + 1, "o perfil não fecha: %d + %d + 1 != %d" % (n, len(fundo), z1 - z0 + 1)
+            topo = self.agua(range(x0, x1 + 1), range(z0, z0 + n), y, frente, "south")
+            self.agua(range(x0, x1 + 1), range(z1 - len(fundo) + 1, z1 + 1), topo - sum(c in "te" for c in fundo), fundo, "north")
+            cume = [(x, z0 + n) for x in range(x0, x1 + 1)]
+        else:
+            assert n + len(fundo) + 1 == x1 - x0 + 1, "o perfil não fecha: %d + %d + 1 != %d" % (n, len(fundo), x1 - x0 + 1)
+            topo = self.agua(range(x0, x0 + n), range(z0, z1 + 1), y, frente, "east")
+            self.agua(range(x1 - len(fundo) + 1, x1 + 1), range(z0, z1 + 1), topo - sum(c in "te" for c in fundo), fundo, "west")
+            cume = [(x0 + n, z) for z in range(z0, z1 + 1)]
+        for x, z in cume:
+            self._quer(x, z, topo - 1, "c", None)
+        return topo
+
+    def quatro_aguas(self, x0, x1, z0, z1, y, perfil):
+        """Anéis que sobem para dentro; o que sobra no meio é a cumeeira. Devolve a altura dela."""
+        for c in perfil:
+            for x in range(x0, x1 + 1):
+                for z in range(z0, z1 + 1):
+                    if x in (x0, x1) or z in (z0, z1):
+                        self._quer(x, z, y, c, "south" if z == z0 else "north" if z == z1 else "east" if x == x0 else "west")
+            y += c in "te"
+            x0, z0, x1, z1 = x0 + 1, z0 + 1, x1 - 1, z1 - 1
+            if x0 > x1 or z0 > z1:
+                return y
+        for x in range(x0, x1 + 1):
+            for z in range(z0, z1 + 1):
+                self._quer(x, z, y - 1, "c", None)
+        return y
+
+    def altura(self, x, z):
+        """O bloco mais alto que uma parede pode ter ali sem furar a telha."""
+        return self.c[x, z][1] - 1
+
+    def oitao(self, p, xs, zs, y, parede=None):
+        """Sobe paredes de y até a telha."""
+        for x in xs:
+            for z in zs:
+                for yy in range(y, self.altura(x, z) + 1):
+                    p.por(x, yy, z, parede or self.e.parede)
+
+    def por(self, p, cheias=()):
+        """Põe as telhas. cheias: lugares em cima de parede, onde a laje de cima vira bloco inteiro para não sobrar fresta."""
+        cheias = set(cheias)
+        for (x, z), (_, y, tipo, lado) in self.c.items():
+            if tipo == "c":
+                p.por(x, y, z, self.telha.cheio()).por(x, y + 1, z, self.cume.laje("bottom"))
+            elif tipo == "e":
+                p.por(x, y, z, self.telha.escada(lado))
+            else:
+                p.por(x, y, z, self.telha.laje("bottom" if tipo == "b" else "double" if (x, z) in cheias else "top"))
+        return self
+
+
+def chamine(p, e, x, z, y0, y1, corpo="bricks", boca="dark_oak_trapdoor"):
+    """Chaminé com fumaça de verdade: a fogueira fica escondida na boca."""
+    p.encher((x, y0, z), (x, y1, z), corpo)
+    p.por(x, y1 + 1, z, "campfire[lit=true,signal_fire=false]")
+    p.marcar("fogo", x, y1 + 1, z)
+    for lado in GIRO:
+        d = PASSO[lado]
+        p.por(x + d[0], y1 + 1, z + d[1], folha(boca, lado))
+
+
+# ------------------------------------------------------------------ gente
+def capacho(p, x, y, z, lado="north"):
+    """O capacho de uma porta: é ele que chama quem mora ali. A porta fica logo atrás; as marcas da casa vão na memória dele."""
+    p.por(x, y, z, "galetocraft:capacho[facing=%s]" % lado)
+    p.marcar("capacho", x, y, z, lado)
+
+
+def banca(p, oficio, x, y, z, lado="north"):
+    """O balcão de quem vende: a pessoa fica atrás dele, olhando para o lado dito."""
+    p.por(x, y, z, "galetocraft:banca[facing=%s,oficio=%s]" % (lado, oficio))
+    p.marcar("banca", x, y, z, lado)
+
+
+def luz(p, x, y, z, bloco="waxed_copper_bulb"):
+    """Luz de dentro de casa: acende às seis da tarde e apaga quando a casa vai dormir."""
+    p.por(x, y, z, bloco + "[lit=false]")
+    p.marcar("luz", x, y, z)
+
+
+def banco(p, x, y, z, lado, bloco):
+    """Assento de meio bloco, onde alguém senta à tardinha. lado: para onde olha quem senta."""
+    p.por(x, y, z, "%s_stairs[facing=%s]" % (bloco, OPOSTO[lado]))
+    p.marcar("banco", x, y, z, lado)
+
+
+# ------------------------------------------------------------------ dentro
+def cama(p, x, y, z, lado, cor):
+    """(x, z) é o pé; a cabeceira fica para o lado dito."""
+    d = PASSO[lado]
+    p.por(x, y, z, "%s_bed[facing=%s,part=foot]" % (cor, lado)).por(x + d[0], y, z + d[1], "%s_bed[facing=%s,part=head]" % (cor, lado))
+
+
+def bau(p, x, y, z, lado, tabela="galetocraft:chests/vila/casa"):
+    p.por(x, y, z, "chest[facing=%s]" % lado, dict(id="minecraft:chest", LootTable=tabela))
+
+
+def mesa(p, e, x, y, z, em_cima=None):
+    p.por(x, y, z, e.cerca).por(x, y + 1, z, em_cima or e.madeira + "_pressure_plate")
+
+
+# ------------------------------------------------------------------ quintal
+def muro_baixo(p, e, c, pontos, y=CHAO + 1):
+    """Muro caiado com capa de telha."""
+    for x, z in pontos:
+        p.por(x, y, z, e.parede).por(x, y + 1, z, e.capa + "_slab[type=bottom]")
+
+
+def mureta(p, e, x0, x1, z, portoes=(), y=CHAO + 1, passo=4):
+    """Frente de casa: pilares caiados com capa de telha e cerca baixa entre eles. portoes: os x por onde se entra."""
+    pilares = {x0, x1} | {x + d for x in portoes for d in (-1, 1) if x + d not in portoes}
+    livres = [x for x in range(x0, x1 + 1) if x not in portoes]
+    for x in livres:
+        if x in pilares:
+            p.por(x, y, z, e.parede).por(x, y + 1, z, e.capa + "_slab[type=bottom]")
+        else:
+            p.por(x, y, z, e.cerca)
+
+
+def fundos(p, e, x0, x1, z0, z1, y=CHAO + 1):
+    """Cerca dos dois lados e atrás."""
+    for z in range(z0, z1 + 1):
+        p.por(x0, y, z, e.cerca).por(x1, y, z, e.cerca)
+    for x in range(x0, x1 + 1):
+        p.por(x, y, z1, e.cerca)
+
+
+def roca(p, x0, z0, x1, z1, y, plantas, agua=None):
+    """Canteiros de terra molhada, cada fileira com uma planta."""
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            if agua is not None and x == agua:
+                p.por(x, y, z, "water")
+                continue
+            p.por(x, y, z, "farmland[moisture=7]")
+            planta = plantas[(x - x0) % len(plantas)]
+            if planta:
+                p.por(x, y + 1, z, planta)
+
+
+def lampiao(p, e, x, y, z, alto=3):
+    p.por(x, y, z, e.muro_do_poste if hasattr(e, "muro_do_poste") else "cobblestone_wall")
+    p.encher((x, y + 1, z), (x, y + alto - 1, z), e.cerca).por(x, y + alto, z, e.luz)
+
+
+# ------------------------------------------------------------------ plantas
+def bola(p, cx, cy, cz, rx, ry, rz, bloco, semente=0, falha=.35):
+    """Copa de árvore: um ovo de folhas com a beira irregular. Não tira nada que já esteja no lugar."""
+    for x in range(int(cx - rx - 1), int(cx + rx + 2)):
+        for y in range(int(cy - ry - 1), int(cy + ry + 2)):
+            for z in range(int(cz - rz - 1), int(cz + rz + 2)):
+                d = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 + ((z - cz) / rz) ** 2
+                if d <= 1 and (d < .62 or acaso(x, y, z, semente) > falha) and p.ver(x, y, z) is None:
+                    p.por(x, y, z, bloco)
+
+
+def ipe(p, x, y, z, alto=5, tronco="cherry_log", copa="cherry_leaves[persistent=true]", semente=3, petalas=True, raio=3.2):
+    """Ipê-rosa: tronco fino que abre em galhos, copa redonda e um tapete de pétalas no chão."""
+    p.encher((x, y, z), (x, y + alto - 1, z), tronco + "[axis=y]")
+    for i, (dx, dz) in enumerate(((1, 0), (-1, 0), (0, 1), (0, -1))):
+        if acaso(x + dx, y, z + dz, semente) < .75:
+            h = y + alto - 2 + i % 2
+            p.por(x + dx, h, z + dz, "%s[axis=%s]" % (tronco, "x" if dx else "z"))
+    bola(p, x, y + alto + .4, z, raio, raio * .72, raio, copa, semente)
+    bola(p, x + 1.4, y + alto + 1.6, z - .6, raio * .62, raio * .55, raio * .62, copa, semente + 1)
+    if petalas:
+        for dx in range(-3, 4):
+            for dz in range(-3, 4):
+                a = acaso(x + dx, 0, z + dz, semente + 9)
+                if dx * dx + dz * dz <= 10 and a < .55 and p.dentro(x + dx, y, z + dz) and p.ver(x + dx, y, z + dz) is None and p.gramado(x + dx, y - 1, z + dz):
+                    p.por(x + dx, y, z + dz, "pink_petals[facing=%s,flower_amount=%d]" % (GIRO[int(a * 97) % 4], 1 + int(a * 61) % 4))
+
+
+def fruteira(p, x, y, z, alto=4, tronco="oak_log", copa="oak_leaves[persistent=true]", raio=2.6, semente=5):
+    """Pé de fruta de quintal: copa cheia e baixa."""
+    p.encher((x, y, z), (x, y + alto - 1, z), tronco + "[axis=y]")
+    bola(p, x, y + alto + .2, z, raio, raio * .8, raio, copa, semente, .3)
+
+
+def palmeira(p, x, y, z, alto=8, tronco="jungle_log", copa="jungle_leaves[persistent=true]"):
+    """Palmeira de porteira: tronco comprido e um leque de folhas que caem nas pontas."""
+    p.encher((x, y, z), (x, y + alto - 1, z), tronco + "[axis=y]")
+    t = y + alto
+    p.por(x, t, z, copa).por(x, t + 1, z, copa)
+    for dx, dz in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        for n, h in ((1, 0), (2, 0), (3, -1), (3, -2)):
+            p.por(x + dx * n, t + h, z + dz * n, copa)
+    for dx in (-1, 1):
+        for dz in (-1, 1):
+            p.por(x + dx, t, z + dz, copa).por(x + 2 * dx, t - 1, z + 2 * dz, copa)
+
+
+def canteiro(p, x0, z0, x1, z1, y, flores, semente=1, cheio=.7, chao="grass_block"):
+    """Flores soltas na grama."""
+    flores = _partes(flores)
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            if p.ver(x, y, z) is None and acaso(x, y, z, semente) < cheio:
+                p.por(x, y - 1, z, chao)
+                f = _tirar(flores, acaso(x, y, z, semente + 1))
+                if f in ("rose_bush", "peony", "lilac", "sunflower", "tall_grass", "large_fern"):
+                    p.por(x, y, z, f + "[half=lower]").por(x, y + 1, z, f + "[half=upper]")
+                elif f in ("pink_petals", "wildflowers"):
+                    p.por(x, y, z, "%s[facing=%s,flower_amount=%d]" % (f, GIRO[int(acaso(x, y, z, 77) * 4)], 2 + int(acaso(x, y, z, 78) * 3)))
+                else:
+                    p.por(x, y, z, f)
+
+
+# ------------------------------------------------------------------ coisas de quintal
+def cercado(p, e, x0, z0, x1, z1, y, portoes=(), bloco=None):
+    """Cerca em volta, com portão onde for dito (x, z, lado)."""
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            if x in (x0, x1) or z in (z0, z1):
+                p.por(x, y, z, bloco or e.cerca)
+    for x, z, lado in portoes:
+        p.por(x, y, z, "%s[facing=%s]" % (e.portao, lado))
+
+
+def varal(p, e, x, y, z, comprido, panos, eixo="x"):
+    """Roupa no varal: panos de cor pendurados num fio entre dois postes."""
+    dx, dz = (1, 0) if eixo == "x" else (0, 1)
+    lado = "north" if eixo == "x" else "west"
+    d = PASSO[lado]
+    for i in range(comprido):
+        a, b = x + dx * i, z + dz * i
+        if i in (0, comprido - 1):
+            p.encher((a, y, b), (a, y + 1, b), e.cerca)
+        p.por(a, y + 2, b, e.cerca)
+        if 0 < i < comprido - 1 and panos[(i - 1) % len(panos)]:
+            p.por(a + d[0], y + 2, b + d[1], "%s_wall_banner[facing=%s]" % (panos[(i - 1) % len(panos)], lado))
+
+
+def lenha(p, x0, z0, x1, z1, y, alto=2, tora="oak_log", eixo="x"):
+    p.encher((x0, y, z0), (x1, y + alto - 1, z1), "%s[axis=%s]" % (tora, eixo))
+
+
+def poco(p, e, x, y, z, corpo=None, telha=None):
+    """Poço de 3 por 3 com telhadinho e balde na corrente. (x, z) é o meio e y o primeiro ar acima do chão."""
+    corpo = corpo or mistura("cobblestone*3|mossy_cobblestone|stone_bricks")
+    for dx in (-1, 0, 1):
+        for dz in (-1, 0, 1):
+            for h in (-3, -2, -1):
+                p.por(x + dx, y + h, z + dz, corpo) if dx or dz else p.por(x, y + h, z, "water" if h > -3 else "cobblestone")
+            if dx or dz:
+                p.por(x + dx, y, z + dz, corpo if dx and dz else "cobblestone_wall" if False else corpo)
+    p.por(x, y, z, "air")
+    for dx in (-1, 1):
+        p.encher((x + dx, y + 1, z), (x + dx, y + 2, z), e.cerca)
+    p.por(x, y + 2, z, "iron_chain[axis=y]").por(x, y + 1, z, "cauldron")
+    t = telha or e.telha
+    for dx in (-1, 0, 1):
+        p.por(x + dx, y + 3, z - 1, t.escada("south")).por(x + dx, y + 3, z + 1, t.escada("north")).por(x + dx, y + 3, z, e.esteio + "[axis=x]")
+        p.por(x + dx, y + 4, z, t.laje("bottom"))
+
+
+def forno(p, x, y, z, lado):
+    """Forno de barro em cúpula, com a boca acesa. (x, z) é o meio de um 3 por 3."""
+    barro = mistura("mud_bricks*3|packed_mud*2")
+    v = p.em(x, y, z, GIRO.index(lado))
+    for dx in (-1, 0, 1):
+        for dz in (-1, 0, 1):
+            v.por(dx, 0, dz, barro)
+    v.por(0, 1, 1, "mud_brick_stairs[facing=north]").por(-1, 1, 0, "mud_brick_stairs[facing=east]").por(1, 1, 0, "mud_brick_stairs[facing=west]")
+    v.por(-1, 1, 1, "mud_brick_slab[type=bottom]").por(1, 1, 1, "mud_brick_slab[type=bottom]")
+    v.por(0, 1, 0, "campfire[lit=true,signal_fire=false,facing=north]").por(0, 1, -1, "mud_brick_slab[type=bottom]")
+    v.por(0, 0, -1, "smoker[facing=north,lit=true]")
