@@ -273,6 +273,20 @@ class ComercioTest {
 			assertTrue(Falas.quantas("comercio.fala.terra." + estilo + ".") >= 4, estilo);
 	}
 
+	/** Cada morador tem o que contar da própria vida, e ninguém conta a história do outro. */
+	@Test
+	void cadaMoradorTemASuaProsa() {
+		final Set<String> ditas = new HashSet<>();
+		for (int corpo = 0; corpo < Oficio.MORADOR.corpos; corpo++) {
+			final String chave = "comercio.fala.gente.morador." + corpo + ".";
+			assertTrue(Falas.quantas(chave) >= 3, chave);
+			for (int i = 1; i <= Falas.quantas(chave); i++)
+				for (Lingua l : Lingua.values())
+					assertTrue(ditas.add(l.textos().get("galetocraft." + chave + i)), chave + i);
+		}
+		assertEquals(0, Falas.quantas("comercio.fala.gente.morador." + Oficio.MORADOR.corpos + "."), "prosa de quem não existe");
+	}
+
 	/** As frases são contadas de 1 em diante: um número pulado calaria as seguintes. */
 	@Test
 	void asFrasesNumeradasNaoPulamNumero() {

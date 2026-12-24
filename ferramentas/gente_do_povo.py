@@ -12,6 +12,7 @@ import sys
 from pathlib import Path
 
 from gente import Boneco, FACES, LADOS, mistura, rosto, tom
+from gente_dos_vizinhos import VIZINHOS
 from gente_roupas import *
 
 PRATA = "#7E766C"  # sobrancelha de quem tem o cabelo branco: branca, ela some no branco do olho
@@ -870,17 +871,8 @@ def regatao(v):
     return b
 
 
-def crianca(b, pele, cab):
-    """Corpo de criança: cabeça grande, tronco e perna curtos. Devolve as caixas."""
-    c = b.corpo(tronco=(6, 8, 4), braco=(3, 8, 3), perna=(3, 7, 3))
-    for x in ("corpo", "bd", "be", "pd", "pe"):
-        c[x].pintar(pele, "pele")
-    rosto(c["cabeca"], pele, sobrancelha=cab, moca=True, bochecha="#D86A5A")
-    return c
-
-
 def morador(v):
-    """Quem mora: pescador, lavadeira, vaqueiro, vovó, criança da pipa e lavrador."""
+    """Quem mora: pescador, lavadeira, vaqueiro, vovó, criança da pipa, lavrador e os doze de gente_dos_vizinhos.py."""
     b = Boneco(f"morador_{v}")
     if v == 0:  # pescador, a tarrafa no ombro
         c = b.corpo()
@@ -1002,7 +994,7 @@ def morador(v):
             q = b.caixa(r, (-1.5, 8 - 3 * i, 3), (3, 3, 0), f"rabiola{i}")
             q.desenho("frente", 0, 0, [".k.", "aka", ".k."], {"k": "#F6F0E2", "a": ("#F2B632", "#2E8AB0", "#4E9A4E")[i]})
             b.balanca(r, "z", 6, 0.08, i * 0.8, passo=8, vento=8)
-    else:  # lavrador, a enxada no ombro
+    elif v == 5:  # lavrador, a enxada no ombro
         c = b.corpo()
         pele = RETINTA
         rosto(c["cabeca"], pele, sobrancelha=PRETO, bochecha="#9A4030")
@@ -1026,6 +1018,8 @@ def morador(v):
         q = b.caixa(o, (-3, 24, -0.6), (6, 5, 1), "enxada_ferro", giro=(14, 0, 0)).pintar("#8E9AA8", "metal").linha(-1, "#D8E0E8")
         # pé de milho no bolso
         b.caixa("body", (2, 12, -3.2), (2, 4, 1), "espiga").pintar("#F2C63A", "palha").linha(-1, "#6EA04A").linha(-2, "#6EA04A")
+    else:
+        VIZINHOS[v - 6](b)
     return b
 
 
@@ -1040,7 +1034,7 @@ if __name__ == "__main__":
         pasta = Path(a[i + 1])
         del a[i:i + 2]
     for nome in a or POVO:
-        for v in range(6 if nome == "morador" else 2):
+        for v in range(6 + len(VIZINHOS) if nome == "morador" else 2):
             b = POVO[nome](v)
             if pasta:
                 b.ver(pasta / f"{nome}_{v}.png")

@@ -13,7 +13,7 @@ import net.minecraft.util.StringRepresentable;
 public enum Oficio implements StringRepresentable {
 	BODEGA, QUITUTES, RACAO, FERRARIA, RAIZES, ARMARINHO, OLARIA, BARBEARIA, CORDEL, GARIMPO, BOTEQUIM, MASCATE, REGATAO, BENZEDEIRA,
 	/** Não vende nada: mora ali. */
-	MORADOR(6);
+	MORADOR(18);
 
 	public final int corpos;
 
