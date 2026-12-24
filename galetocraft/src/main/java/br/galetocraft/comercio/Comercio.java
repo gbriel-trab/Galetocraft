@@ -5,8 +5,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.function.Predicate;
-import java.util.stream.IntStream;
 import java.util.stream.StreamSupport;
 
 import br.galetocraft.GaletocraftMod;
@@ -49,7 +47,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -67,9 +64,6 @@ public final class Comercio {
 	public static final SoundEvent NO_PAPO = ModSons.registrar("graos");
 	/** Distância para negociar, em blocos. */
 	public static final double ALCANCE = 8;
-
-	/** De onde sai o que se vende: a mochila, a barra e a mão esquerda; o que está vestido não conta. */
-	private static final int[] LUGARES = IntStream.concat(IntStream.range(0, Inventory.INVENTORY_SIZE), IntStream.of(Inventory.SLOT_OFFHAND)).toArray();
 
 	/** As conversas abertas agora. */
 	private static final Map<UUID, Visita> VISITAS = new HashMap<>();
@@ -322,16 +316,16 @@ public final class Comercio {
 			naoDeu(p, v, Fato.POR_HOJE_CHEGA, id);
 			return;
 		}
-		if (vaga.troca() ? quantos(p, vaga.quer()) < vaga.quer().quantos() : Papo.de(p) < preco) {
+		if (vaga.troca() ? Mochila.quantos(p, vaga.quer()) < vaga.quer().quantos() : Papo.de(p) < preco) {
 			naoDeu(p, v, vaga.troca() ? Fato.FALTOU_COISA : Fato.FALTOU_GRAO, id);
 			return;
 		}
-		if (!cabe(p.getInventory(), pilha)) {
+		if (!Mochila.cabe(p.getInventory(), pilha, vaga.quer())) {
 			naoDeu(p, v, Fato.FALTOU_LUGAR, id);
 			return;
 		}
 		if (vaga.troca())
-			tirar(p, vaga.quer());
+			Mochila.tirar(p, vaga.quer());
 		else
 			Papo.tirar(p, preco);
 		p.getInventory().add(pilha);
@@ -344,7 +338,7 @@ public final class Comercio {
 		if (m == null)
 			return;
 		final Caderno.Conta conta = caderno(p).loja(v.loja);
-		if (quantos(p, m.oque()) < m.oque().quantos()) {
+		if (Mochila.quantos(p, m.oque()) < m.oque().quantos()) {
 			naoDeu(p, v, Fato.FALTOU_COISA, id);
 			return;
 		}
@@ -352,7 +346,7 @@ public final class Comercio {
 			mostrar(p, v, new Momento(Fato.POR_HOJE_CHEGA, id, 0), Falas.uma("comercio.nao_compra_mais.", p.getRandom()));
 			return;
 		}
-		tirar(p, m.oque());
+		Mochila.tirar(p, m.oque());
 		conta.vendeu(m.preco());
 		Papo.guardar(p, m.preco());
 		negocio(p, v, new Momento(Fato.VENDEU, id, m.preco()));
@@ -448,7 +442,7 @@ public final class Comercio {
 		final int vale = DadosComercio.get().punhado();
 		if (Papo.de(p) < vale)
 			naoDeu(p, v, Fato.FALTOU_GRAO, "");
-		else if (!cabe(p.getInventory(), graos))
+		else if (!Mochila.cabe(p.getInventory(), graos, Lote.NADA))
 			naoDeu(p, v, Fato.FALTOU_LUGAR, "");
 		else {
 			Papo.tirar(p, vale);
@@ -471,35 +465,7 @@ public final class Comercio {
 		mostrar(p, v, momento, fala);
 	}
 
-	// ---------------------------------------------------------------- a mochila
-
-	/** O que serve de mercadoria: do jeito que veio do mundo. Coisa com nome, encanto ou estampa ninguém vende sem querer. */
-	public static Predicate<ItemStack> serve(Lote lote) {
-		return pilha -> lote.serve(pilha) && pilha.getComponentsPatch().isEmpty();
-	}
-
-	/** Quantas dessas coisas ele tem na mochila e nas mãos. */
-	public static int quantos(Player p, Lote lote) {
-		final Predicate<ItemStack> serve = serve(lote);
-		int n = 0;
-		for (int i : LUGARES)
-			if (serve.test(p.getInventory().getItem(i)))
-				n += p.getInventory().getItem(i).getCount();
-		return n;
-	}
-
-	private static void tirar(ServerPlayer p, Lote lote) {
-		final Predicate<ItemStack> serve = serve(lote);
-		int falta = lote.quantos();
-		for (int i : LUGARES) {
-			final ItemStack pilha = p.getInventory().getItem(i);
-			if (falta > 0 && serve.test(pilha)) {
-				final int leva = Math.min(falta, pilha.getCount());
-				pilha.shrink(leva);
-				falta -= leva;
-			}
-		}
-	}
+	// ---------------------------------------------------------------- os testes
 
 	/** Para o teste: nenhum comerciante conhece este jogador ainda. */
 	public static void testeEsquecer(ServerPlayer p) {
@@ -509,13 +475,5 @@ public final class Comercio {
 	/** Para o teste: ele já ganhou os Grãos de boas-vindas, ou ainda não. */
 	public static void testeBoasVindas(ServerPlayer p, boolean ganhou) {
 		caderno(p).boasVindas = ganhou;
-	}
-
-	/** Cabe inteira na mochila? */
-	static boolean cabe(Inventory mochila, ItemStack pilha) {
-		int cabem = 0;
-		for (ItemStack aqui : mochila.getNonEquipmentItems())
-			cabem += aqui.isEmpty() ? pilha.getMaxStackSize() : ItemStack.isSameItemSameComponents(aqui, pilha) ? aqui.getMaxStackSize() - aqui.getCount() : 0;
-		return cabem >= pilha.getCount();
 	}
 }

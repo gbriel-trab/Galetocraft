@@ -35,6 +35,8 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.EntityEquipment;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.food.FoodConstants;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -286,6 +288,31 @@ class ComercioTest {
 			for (Lingua l : Lingua.values())
 				assertTrue(l.textos().getOrDefault(comida.getDescriptionId() + ".dica", "").contains(" " + quanto), comida + ", " + l + ": " + quanto);
 		}
+	}
+
+	// ---------------------------------------------------------------- a mochila
+
+	/** Uma mochila com as 36 vagas cheias de terra, menos a primeira. */
+	private static Inventory cheiaMenosUma(ItemStack primeira) {
+		final Inventory m = new Inventory(null, new EntityEquipment());
+		for (int i = 0; i < Inventory.INVENTORY_SIZE; i++)
+			m.setItem(i, i == 0 ? primeira : new ItemStack(Items.DIRT, 64));
+		return m;
+	}
+
+	/** Numa troca, o que o jogador entrega abre lugar para o que ele leva. */
+	@Test
+	void naTrocaOQueSaiAbreLugarParaOQueEntra() {
+		final Lote trigo = new Lote("minecraft:wheat", 64);
+		final ItemStack pena = new ItemStack(ModItens.GUIZO);
+		assertTrue(Mochila.cabe(cheiaMenosUma(ItemStack.EMPTY), pena, Lote.NADA), "com uma vaga livre");
+		assertFalse(Mochila.cabe(cheiaMenosUma(new ItemStack(Items.WHEAT, 64)), pena, Lote.NADA), "na compra nada sai: não cabe");
+		assertTrue(Mochila.cabe(cheiaMenosUma(new ItemStack(Items.WHEAT, 64)), pena, trigo), "o trigo sai inteiro e deixa a vaga");
+		assertFalse(Mochila.cabe(cheiaMenosUma(new ItemStack(Items.WHEAT, 64)), pena, new Lote("minecraft:wheat", 63)), "sobrou um trigo: a vaga continua ocupada");
+		final Inventory duas = cheiaMenosUma(new ItemStack(Items.WHEAT, 40));
+		duas.setItem(9, new ItemStack(Items.WHEAT, 40));
+		assertTrue(Mochila.cabe(duas, pena, trigo), "a primeira pilha sai inteira, da segunda sobra");
+		assertTrue(Mochila.cabe(cheiaMenosUma(new ItemStack(ModItens.GRAOS, 63)), new ItemStack(ModItens.GRAOS), Lote.NADA), "ainda cabe um numa pilha igual");
 	}
 
 	// ---------------------------------------------------------------- textos
