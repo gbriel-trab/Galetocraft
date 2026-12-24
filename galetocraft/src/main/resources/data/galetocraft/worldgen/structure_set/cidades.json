@@ -13,6 +13,10 @@
 		{
 			"structure": "galetocraft:cidade_praia",
 			"weight": 1
+		},
+		{
+			"structure": "galetocraft:cidade_rio",
+			"weight": 1
 		}
 	]
 }

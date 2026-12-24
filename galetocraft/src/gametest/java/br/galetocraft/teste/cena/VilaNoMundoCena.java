@@ -12,6 +12,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Stream;
 
+import br.galetocraft.GaletocraftMod;
 import br.galetocraft.mestre.AcessoMestre;
 import br.galetocraft.vila.AcessoVilas;
 import br.galetocraft.vila.Vila;
@@ -26,13 +27,17 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BiomeTags;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
 import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
@@ -63,6 +68,7 @@ public final class VilaNoMundoCena implements CenaNoJogo {
 		}
 		custo(palco);
 		conferirComOJogo(palco);
+		nenhumaEsquecida(palco);
 		final Map<Vila, double[]> todas = levantar(palco);
 		final List<String> pedidas = List.of(System.getenv().getOrDefault("GALETO_VILA", "ladeira,agua,mata,cidade").split(","));
 		if (pedidas.contains("ladeira"))
@@ -135,6 +141,23 @@ public final class VilaNoMundoCena implements CenaNoJogo {
 		}
 	}
 
+	/** Cada tipo de vila que o /locate acha, a nossa busca também sabe, e no mesmo lugar: as de faixa estreita, como a praia, são as fáceis de perder. */
+	private static void nenhumaEsquecida(Palco palco) {
+		palco.conferirIgual(List.of(), palco.noServidor(p -> {
+			final ServerLevel m = (ServerLevel) p.level();
+			final List<String> faltam = new ArrayList<>();
+			for (Holder<Structure> qual : m.registryAccess().lookupOrThrow(Registries.STRUCTURE).getOrThrow(VILAS))
+				for (BlockPos daqui : List.of(BlockPos.ZERO, new BlockPos(9000, 64, -7000))) {
+					final Pair<BlockPos, Holder<Structure>> dele = m.getChunkSource().getGenerator().findNearestMapStructure(m, HolderSet.direct(qual), daqui, 8, false);
+					final Vila v = dele == null ? null : Vilas.maisPerto(m, dele.getFirst(), 60);
+					palco.log(qual.getRegisteredName() + " perto de " + daqui.toShortString() + ": " + (dele == null ? "nenhuma" : dele.getFirst().toShortString()) + "; nós: " + v);
+					if (dele != null && (v == null || !qual.is(GaletocraftMod.id(v.tamanho() + "_" + v.estilo()))))
+						faltam.add(qual.getRegisteredName() + " em " + dele.getFirst().toShortString());
+				}
+			return faltam;
+		}), "a nossa busca sabe de todas as vilas que o /locate acha");
+	}
+
 	/** As vilas de uma região grande, com o quanto o chão sobe e desce em cada uma, e quanto dela cai em água e em mata. */
 	private static Map<Vila, double[]> levantar(Palco palco) {
 		final Map<Vila, double[]> l = new LinkedHashMap<>();
@@ -189,14 +212,15 @@ public final class VilaNoMundoCena implements CenaNoJogo {
 		palco.conferirIgual(v, la, nome + ": a vila está mesmo onde a busca disse");
 		if (la == null)
 			return;
-		final VilaCena.Lugar l = palco.noServidor(p -> { // por baixo dela pode haver outra construção de peças do Minecraft
-			final Registry<Structure> todas = p.level().registryAccess().lookupOrThrow(Registries.STRUCTURE);
-			final StructureStart s = ((ServerLevel) p.level()).structureManager().startsForStructure(new ChunkPos(c), t -> todas.wrapAsHolder(t).is(VILAS)).getFirst();
-			final BoundingBox b = s.getBoundingBox();
-			return new VilaCena.Lugar(v.tamanho(), c, b, ((PoolElementStructurePiece) s.getPieces().getFirst()).getRotation());
+		final VilaCena.Lugar l = palco.noServidor(p -> {
+			final StructureStart s = comeco((ServerLevel) p.level(), c);
+			return new VilaCena.Lugar(v.tamanho(), c, s.getBoundingBox(), ((PoolElementStructurePiece) s.getPieces().getFirst()).getRotation());
 		});
 		palco.conferirIgual(0, palco.noServidor(p -> EstruturasCena.marcas((ServerLevel) p.level(), new ChunkPos(c), raio)), nome + ": blocos de montagem esquecidos");
-		final int[] agua = agua(palco, l);
+		final int[] agua = agua(palco, l), mato = mato(palco, c);
+		palco.conferirIgual(0, mato[0], nome + ": lava dentro da vila ou na beira dela");
+		palco.log(nome + ": " + mato[1] + " folhas de árvores do Minecraft por cima da vila");
+		palco.conferir(mato[1] <= 120, nome + ": nenhuma árvore do Minecraft nasceu dentro da vila");
 		VilaCena.naPraca(palco, l);
 		palco.conferirIgual(List.of(), VilaCena.malPostos(palco, l), nome + ": ninguém mal posto ao chegar");
 		VilaCena.tudoSeAlcanca(palco, l);
@@ -253,6 +277,31 @@ public final class VilaNoMundoCena implements CenaNoJogo {
 		});
 		palco.log("acampamentos sorteados da praça: " + longe.size() + ", o mais perto de uma banca a " + longe.stream().mapToDouble(x -> x).min().orElse(-1) + " blocos");
 		palco.conferir(!bancas.isEmpty() && !longe.isEmpty() && longe.stream().allMatch(x -> x >= 48), "nenhum Mestre acampa a menos de 48 blocos de uma banca");
+	}
+
+	/** A lava e as folhas que não são das nossas peças. As nossas não secam; as das árvores que o Minecraft planta, sim. */
+	private static int[] mato(Palco palco, BlockPos praca) {
+		return palco.noServidor(p -> {
+			final ServerLevel m = (ServerLevel) p.level();
+			final int[] n = new int[2];
+			for (StructurePiece peca : comeco(m, praca).getPieces()) {
+				final BoundingBox b = peca.getBoundingBox();
+				for (BlockPos q : BlockPos.betweenClosed(b.minX() - 2, b.minY(), b.minZ() - 2, b.maxX() + 2, b.maxY(), b.maxZ() + 2)) {
+					final BlockState e = m.getBlockState(q);
+					if (e.getFluidState().is(FluidTags.LAVA))
+						n[0]++;
+					if (e.getBlock() instanceof LeavesBlock && !e.getValue(LeavesBlock.PERSISTENT) && b.isInside(q))
+						n[1]++;
+				}
+			}
+			return n;
+		});
+	}
+
+	/** A vila que nasceu com a praça aqui. Por baixo dela pode haver outra construção de peças do Minecraft. */
+	private static StructureStart comeco(ServerLevel m, BlockPos praca) {
+		final Registry<Structure> todas = m.registryAccess().lookupOrThrow(Registries.STRUCTURE);
+		return m.structureManager().startsForStructure(new ChunkPos(praca), t -> todas.wrapAsHolder(t).is(VILAS)).getFirst();
 	}
 
 	/** Água parada e água correndo dentro da vila. */

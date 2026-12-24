@@ -1,0 +1,47 @@
+package br.galetocraft.vila;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.List;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import org.junit.jupiter.api.Test;
+
+/** O que o Minecraft não pode plantar nem cavar no terreno de uma vila. */
+class ClareiraTest {
+	/** Uma casa de 13 por 19, com o chão em 70. */
+	private static final List<BoundingBox> CASA = List.of(new BoundingBox(0, 67, 0, 12, 86, 18));
+
+	private static boolean bate(Feature<?> oQue, int x, int y, int z) {
+		return Clareira.bate(CASA, Clareira.area(oQue, new BlockPos(x, y, z), Clareira.folga(oQue)));
+	}
+
+	@Test
+	void aPocaDeLavaNaoEncostaNaVila() {
+		assertTrue(bate(Feature.LAKE, 5, 71, 5));
+		assertTrue(bate(Feature.LAKE, -18, 71, 5), "o lago cresce para o lado da casa");
+		assertFalse(bate(Feature.LAKE, -19, 71, 5));
+		assertTrue(bate(Feature.LAKE, 15, 71, 5));
+		assertFalse(bate(Feature.LAKE, 16, 71, 5));
+		assertFalse(bate(Feature.LAKE, 5, 40, 5), "lá no fundo ele não incomoda ninguém");
+	}
+
+	@Test
+	void aArvoreFicaForaDaCerca() {
+		assertTrue(bate(Feature.TREE, 6, 70, 9));
+		assertTrue(bate(Feature.TREE, 16, 70, 9), "a copa passaria por cima da cerca");
+		assertFalse(bate(Feature.TREE, 17, 70, 9));
+		assertTrue(bate(Feature.BAMBOO, 13, 70, 9));
+		assertFalse(bate(Feature.BAMBOO, 14, 70, 9));
+	}
+
+	@Test
+	void florCapimENeveContinuam() {
+		for (Feature<?> f : List.of(Feature.RANDOM_PATCH, Feature.FLOWER, Feature.FREEZE_TOP_LAYER, Feature.ORE, Feature.SIMPLE_BLOCK))
+			assertEquals(-1, Clareira.folga(f));
+	}
+}

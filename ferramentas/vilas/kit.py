@@ -18,6 +18,18 @@ def acaso(x, y, z, semente=0):
     return (zlib.crc32(b"%d,%d,%d,%d" % (x, y, z, semente)) & 0xffffff) / 0x1000000
 
 
+def disco(r):
+    """Os lugares (x, z) de um círculo de raio r em volta do zero."""
+    n = int(r + 1)
+    return {(x, z) for x in range(-n, n + 1) for z in range(-n, n + 1) if math.hypot(x, z) <= r}
+
+
+def aro(r):
+    """Só a beira do círculo."""
+    d = disco(r)
+    return {(x, z) for x, z in d if any((x + a, z + b) not in d for a, b in PASSO.values())}
+
+
 def _partes(texto):
     r = []
     for p in texto.split("|"):
@@ -122,6 +134,7 @@ class Estilo:
     moita: str = "flowering_azalea|azalea"                                       # nas pontas dos canteiros do largo
     mato: str = "short_grass*7|poppy*3"                                          # o que nasce sozinho no fundo do lote
     beira: str = "flowering_azalea*4|azalea*3|poppy*4|oxeye_daisy*3|short_grass*6"      # na beira da rua
+    mureta: str = "cobblestone*3|mossy_cobblestone|stone_bricks"  # do poço
     sebe: str = "flowering_azalea_leaves[persistent=true]*9|azalea_leaves[persistent=true]*11"    # atrás das barracas
     pe: object = "cobblestone_wall"                                              # o pé dos lampiões e do sino
     guia: str = "stone_brick*8|mossy_stone_brick*2"                              # laje em volta dos canteiros da cidade
@@ -283,6 +296,29 @@ class Telhado:
             else:
                 p.por(x, y, z, self.telha.laje("bottom" if tipo == "b" else "double" if (x, z) in cheias else "top"))
         return self
+
+
+def chapeu(p, e, cx, cz, y, aneis, telha=None):
+    """Telhado redondo, em anéis (raio, tipo) de fora para dentro. b e t: como nas águas; e: sobe um bloco; E: sobe dois. Devolve (telhado, altura da ponta)."""
+    t = Telhado(e, telha)
+    cheio = t.telha.cheio()
+    for i, (r, tipo) in enumerate(aneis):
+        dentro = disco(aneis[i + 1][0]) if i + 1 < len(aneis) else {(0, 0)}
+        for x, z in disco(r) - dentro:
+            lado = ("north" if z > 0 else "south") if abs(z) >= abs(x) else ("west" if x > 0 else "east")
+            if tipo == "E":
+                p.por(cx + x, y, cz + z, cheio)
+            t._quer(cx + x, cz + z, y + (tipo == "E"), tipo.lower(), lado)
+            if i > 1:
+                p.por(cx + x, y - 1, cz + z, cheio)                             # sem isto dá para ver o céu entre um anel e outro
+        y += dict(b=0, t=1, e=1, E=2)[tipo]
+    t.por(p)
+    for (x, z), (_, h, _, _) in t.c.items():                                    # no canto em que um anel fica fino, a palha desce até o de fora
+        for yy in range(min(t.c[x + a, z + b][1] for a, b in PASSO.values() if (x + a, z + b) in t.c) + 1, h):
+            if p.ver(x, yy, z) is None:
+                p.por(x, yy, z, cheio)
+    p.encher((cx, y - 1, cz), (cx, y, cz), cheio).por(cx, y + 1, cz, t.telha.laje("bottom"))
+    return t, y
 
 
 def chamine(p, e, x, z, y0, y1, corpo="bricks", boca="dark_oak_trapdoor"):
@@ -497,7 +533,7 @@ def canteiro(p, x0, z0, x1, z1, y, flores, semente=1, cheio=.7, chao="grass_bloc
             if p.ver(x, y, z) is None and acaso(x, y, z, semente) < cheio:
                 p.por(x, y - 1, z, chao)
                 f = _tirar(flores, acaso(x, y, z, semente + 1))
-                if f in ("rose_bush", "peony", "lilac", "sunflower", "tall_grass", "large_fern"):
+                if f in ("rose_bush", "peony", "lilac", "sunflower", "tall_grass", "large_fern", "pitcher_plant"):
                     p.por(x, y, z, f + "[half=lower]").por(x, y + 1, z, f + "[half=upper]")
                 elif f in ("pink_petals", "wildflowers"):
                     p.por(x, y, z, "%s[facing=%s,flower_amount=%d]" % (f, GIRO[int(acaso(x, y, z, 77) * 4)], 2 + int(acaso(x, y, z, 78) * 3)))
@@ -539,11 +575,11 @@ def poco(p, e, x, y, z, corpo=None, telha=None, abaixo=2):
 
     abaixo: quantas camadas a peça tem embaixo do chão. Na praça não há nenhuma, e a água fica dentro da mureta.
     """
-    corpo = corpo or mistura("cobblestone*3|mossy_cobblestone|stone_bricks")
+    corpo = corpo or mistura(e.mureta)
     for dx in (-1, 0, 1):
         for dz in (-1, 0, 1):
             for h in range(-1 - abaixo, 0):
-                p.por(x + dx, y + h, z + dz, corpo) if dx or dz else p.por(x, y + h, z, "water" if h > -1 - abaixo else "cobblestone")
+                p.por(x + dx, y + h, z + dz, corpo) if dx or dz else p.por(x, y + h, z, "water" if h > -1 - abaixo else corpo)
             if dx or dz:
                 p.por(x + dx, y, z + dz, corpo)
     p.por(x, y, z, "air" if abaixo else "water")

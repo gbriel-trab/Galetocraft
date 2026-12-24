@@ -430,7 +430,7 @@ No lugar das vilas de aldeão, o mundo novo tem três tamanhos de lugar com gent
 | Vila | 6 casas, 6 bancas e a casa da benzedeira, com o marco do lugar na beira da praça | quase tão comum |
 | Cidade | umas 22 casas, 11 bancas e a benzedeira, praça calçada com chafariz, o marco do lugar e uma pracinha | rara |
 
-- **Onde:** cada lugar do mundo tem o seu jeito de construir. Prontos até agora: a **fazenda**, nos campos e bosques, com paiol de roda d'água; e a **praia**, na areia, de casa listrada, varanda de palha, passarela de tábua e farol.
+- **Onde:** cada lugar do mundo tem o seu jeito de construir. Prontos até agora: a **fazenda**, nos campos e bosques, com paiol de roda d'água; a **praia**, na areia, de casa listrada, varanda de palha, passarela de tábua e farol; e a **beira do rio**, na selva, no pântano e no mangue, de casa pintada em cima de estacas, rua de toras deitadas e porto com um vapor de roda.
 - **O largo:** toda praça tem no meio nove blocos livres, com um ladrilho de galo no centro, para uma Rinha. Quem está passeando vem ver.
 - **A gente:** cada banca tem um dono, e cada casa tem moradores. É sempre a mesma pessoa no mesmo lugar, com o mesmo nome. De dia elas passeiam, trabalham na roça, compram nas bancas e dão bom-dia. No fim da tarde sentam nos bancos. Com chuva ou de noite, entram em casa. As janelas acendem às 18h e apagam uma a uma.
 - **O largo nunca fica vazio de dia:** sempre há alguém nele, dois a dois, de prosa. Quem passa a menos de seis blocos às vezes ouve o que é (doze conversas, no balão).
