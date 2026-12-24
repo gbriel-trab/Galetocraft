@@ -11,6 +11,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import br.galetocraft.GaletocraftMod;
+import br.galetocraft.jogador.Recados;
 import br.galetocraft.mundo.Dia;
 import br.galetocraft.registro.ModSons;
 import br.galetocraft.rinha.EventosRinha;
@@ -183,7 +184,7 @@ public final class NoiteDosSete {
 		}
 		final long hora = p.level().getDayTime();
 		p.setAttached(TIPO, new Convite(convite(p).ultima(), NoiteRegras.get().noite(hora), Optional.of(GlobalPos.of(p.level().dimension(), p.blockPosition()))));
-		p.displayClientMessage(Textos.t(NoiteRegras.get().escuro(hora) ? "noite.ja_vem" : "noite.combinado").withStyle(ChatFormatting.GOLD), false);
+		Recados.avisar(p, Recados.Assunto.NOITE, Textos.t(NoiteRegras.get().escuro(hora) ? "noite.ja_vem" : "noite.combinado"), ChatFormatting.GOLD, false, p.blockPosition());
 		p.level().playSound(null, p.getX(), p.getEyeY(), p.getZ(), ModSons.BERRANTE, SoundSource.NEUTRAL, 1.2f, 1.0f);
 		return true;
 	}
@@ -225,7 +226,7 @@ public final class NoiteDosSete {
 			// a noite passou (ele dormiu, estava longe): o combinado acabou
 			p.setAttached(TIPO, new Convite(c.ultima(), -1, Optional.empty()));
 			if (noite > c.marcada())
-				p.displayClientMessage(Textos.t("noite.desencontro").withStyle(ChatFormatting.GRAY), false);
+				Recados.avisar(p, Recados.Assunto.NOITE, Textos.t("noite.desencontro"), ChatFormatting.GRAY, false, null);
 			return;
 		}
 		if (!r.escuro(hora) || p.level() != mundo || !p.isAlive() || p.isSpectator() || p.isSleeping() || GerenciadorRinhas.emRinha(p) || GerenciadorRinhas.emCena(p)

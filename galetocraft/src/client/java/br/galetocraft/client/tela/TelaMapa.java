@@ -83,6 +83,12 @@ public class TelaMapa extends TelaBase {
 		super(Textos.t("mapa.titulo"));
 	}
 
+	/** Abre com este lugar no meio. */
+	TelaMapa(BlockPos onde) {
+		this();
+		irAte(Vec3.atBottomCenterOf(onde));
+	}
+
 	// ------------------------------------------------------------------ onde fica cada coisa
 
 	private int x1() {
@@ -525,10 +531,6 @@ public class TelaMapa extends TelaBase {
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent evento, boolean duplo) {
-		if (Mapa.TECLA_MAPA.matchesMouse(evento)) {
-			minecraft.setScreen(null);
-			return true;
-		}
 		if (super.mouseClicked(evento, duplo))
 			return true;
 		segurando = noPapel(evento.x(), evento.y()) && !noCartao(evento.x(), evento.y());
@@ -580,10 +582,6 @@ public class TelaMapa extends TelaBase {
 
 	@Override
 	public boolean keyPressed(KeyEvent e) {
-		if (Mapa.TECLA_MAPA.matches(e)) {
-			minecraft.setScreen(null);
-			return true;
-		}
 		if (e.isEscape() && escolha != null) {
 			escolha = null;
 			return true;

@@ -11,6 +11,7 @@ import br.galetocraft.GaletocraftMod;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.entidade.Papel;
+import br.galetocraft.jogador.Recados;
 import br.galetocraft.lacos.LugaresDoMato.Reduto;
 import br.galetocraft.lacos.LugaresDoMato.Solto;
 import br.galetocraft.mapa.Lugares;
@@ -123,7 +124,7 @@ public final class Redutos {
 		guardarEAvisar(p, antes, anotado);
 		for (Reduto r : anotado.redutos())
 			if (antes.redutos().stream().anyMatch(a -> a.mesmo(r) && a.tamanho() < r.tamanho()))
-				p.displayClientMessage(Textos.t("mato.reduto_cresceu." + r.tamanho(), DadosGaletocraft.get().especie(r.especie()).nome()).withStyle(ChatFormatting.GOLD), false);
+				Recados.avisar(p, Recados.Assunto.REDUTO, Textos.t("mato.reduto_cresceu." + r.tamanho(), DadosGaletocraft.get().especie(r.especie()).nome()), ChatFormatting.GOLD, false, r.onde());
 	}
 
 	static void desfazer(ServerPlayer p, Reduto qual) {
@@ -141,7 +142,7 @@ public final class Redutos {
 		guardar(p.level().getServer(), p.getUUID(), depois);
 		final boolean cheio = pronto != null && depois == anotado;
 		if (pronto != null && !cheio)
-			p.displayClientMessage(Textos.t("mato.virou_reduto", DadosGaletocraft.get().especie(pronto.especie()).nome()).withStyle(ChatFormatting.GOLD), false);
+			Recados.avisar(p, Recados.Assunto.REDUTO, Textos.t("mato.virou_reduto", DadosGaletocraft.get().especie(pronto.especie()).nome()), ChatFormatting.GOLD, false, pronto.onde());
 		mandar(p, cheio);
 	}
 

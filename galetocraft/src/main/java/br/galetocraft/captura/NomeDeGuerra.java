@@ -10,6 +10,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import br.galetocraft.GaletocraftMod;
+import br.galetocraft.jogador.Recados;
 import br.galetocraft.meta.Caderneta;
 import br.galetocraft.registro.ModRegras;
 import br.galetocraft.rinha.EventosRinha;
@@ -204,8 +205,7 @@ public final class NomeDeGuerra {
 	private static void batizar(ServerPlayer jogador, EquipeTreinador.Guardado g, String apelido) {
 		lembrar(jogador, g.id(), g.memoria().comApelido(apelido));
 		Caderneta.marcar(jogador, Caderneta.Meta.APELIDO);
-		jogador.displayClientMessage(Textos.t("nome.pegou", Apelidos.nome(EquipeTreinador.de(jogador).achar(g.id())))
-				.withStyle(ChatFormatting.GOLD), false);
+		Recados.avisar(jogador, Recados.Assunto.NOME, Textos.t("nome.pegou", Apelidos.nome(EquipeTreinador.de(jogador).achar(g.id()))), ChatFormatting.GOLD, false, null);
 	}
 
 	private static void lembrar(ServerPlayer jogador, UUID galeto, Memoria nova) {

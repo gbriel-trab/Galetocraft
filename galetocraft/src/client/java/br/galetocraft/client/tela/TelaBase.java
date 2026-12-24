@@ -11,6 +11,7 @@ import java.util.stream.Collectors;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.client.GaletocraftClient;
+import br.galetocraft.client.mapa.Mapa;
 
 import com.mojang.blaze3d.platform.Window;
 
@@ -56,7 +57,8 @@ public abstract class TelaBase extends Screen {
 	/** As teclas que abrem telas. Numa tela aberta por uma delas, a mesma tecla fecha e as outras trocam de tela. */
 	private static final List<Atalho> ATALHOS = List.of(
 			new Atalho(GaletocraftClient.TECLA_EQUIPE, t -> t instanceof TelaEquipe || t instanceof TelaPlantel, TelaEquipe::new),
-			new Atalho(GaletocraftClient.TECLA_GALETARIO, t -> t instanceof TelaGaletario || t instanceof TelaDoLivro, TelaGaletario::new));
+			new Atalho(GaletocraftClient.TECLA_GALETARIO, t -> t instanceof TelaGaletario || t instanceof TelaDoLivro, TelaGaletario::new),
+			new Atalho(Mapa.TECLA_MAPA, t -> t instanceof TelaMapa, TelaMapa::new));
 
 	/** O que se clica e se alcança pelo teclado nesta tela (vazio nas telas que ainda cuidam disso sozinhas). */
 	final Areas toque = new Areas();

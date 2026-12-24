@@ -9,9 +9,11 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import br.galetocraft.GaletocraftMod;
+import br.galetocraft.jogador.Recados;
 import br.galetocraft.mapa.DadosMapa;
 import br.galetocraft.mapa.Lugares;
 import br.galetocraft.mapa.Lugares.Lugar;
+import br.galetocraft.mundo.Rumo;
 import br.galetocraft.texto.Textos;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -54,9 +56,10 @@ final class MestresNoMapa {
 	/** Ele ouviu o berrante: a fogueira entra no mapa. */
 	static void avisar(ServerPlayer p, MestreEntity m) {
 		final Map<UUID, Fogueira> sabe = new HashMap<>(p.getAttachedOrElse(CONHECIDAS, Map.of()));
-		sabe.put(m.getUUID(), Fogueira.de(m, false));
+		final Fogueira f = Fogueira.de(m, false);
+		sabe.put(m.getUUID(), f);
 		p.setAttached(CONHECIDAS, Map.copyOf(sabe));
-		p.displayClientMessage(Textos.t("mestres.chegou").withStyle(ChatFormatting.GOLD), true);
+		Recados.avisar(p, Recados.Assunto.MESTRE, Textos.t("mestres.chegou", Rumo.nome(p.position(), f.onde().pos())), ChatFormatting.GOLD, true, f.onde().pos());
 	}
 
 	private static void juntar(ServerPlayer p, Consumer<Lugar> saida) {

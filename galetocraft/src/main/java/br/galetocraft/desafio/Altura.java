@@ -6,6 +6,9 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import br.galetocraft.captura.EquipeTreinador.Guardado;
+import io.netty.buffer.ByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 
 /**
  * Até onde a fita de um jogador subiu na escada do galinheiro. Vale em qualquer escada do mundo.
@@ -22,6 +25,10 @@ public record Altura(int degrau, int recorde, List<Guardado> proximo) {
 			Codec.INT.optionalFieldOf("recorde", 0).forGetter(Altura::recorde),
 			Guardado.CODEC.listOf().optionalFieldOf("proximo", List.of()).forGetter(Altura::proximo))
 			.apply(i, Altura::new));
+
+	/** Para o cliente: os números, sem o trio. */
+	static final StreamCodec<ByteBuf, Altura> REDE = StreamCodec.composite(ByteBufCodecs.VAR_INT, Altura::degrau, ByteBufCodecs.VAR_INT, Altura::recorde,
+			(degrau, recorde) -> new Altura(degrau, recorde, List.of()));
 
 	/** Venceu, sobe um; perdeu, desce um, nunca abaixo do chão. O trio de antes já foi: outro vem guardar o próximo degrau. */
 	public Altura depois(boolean venceu) {
