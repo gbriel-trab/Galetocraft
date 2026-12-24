@@ -16,8 +16,8 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * O que se toca numa tela. A cada desenho a tela diz de novo onde está cada coisa ({@link #comecar}, {@link #por}); daqui saem
- * o clique com som, o Tab e as setas que andam de uma para outra, o Enter e o espaço que acionam, e o contorno dourado em
- * quem foi escolhido pelo teclado. {@link TelaBase} já entrega o mouse e as teclas.
+ * o clique com som, o Tab e as setas que andam de uma para outra, o Enter e o espaço que acionam (com Shift, valem o botão
+ * direito), e o contorno dourado em quem foi escolhido pelo teclado. {@link TelaBase} já entrega o mouse e as teclas.
  * <p>
  * Quem anda pelo teclado vê os mesmos brilhos e as mesmas dicas de quem usa o mouse: a tela desenha com o ponteiro em
  * {@link #ponteiroX} e {@link #ponteiroY}.
@@ -82,6 +82,11 @@ final class Areas {
 		return por(new Area(nome, x, y, w, h, null, null, null, segura, null), mx, my);
 	}
 
+	/** Uma coisa que só se lê: não faz nada nem barulho, mas o teclado para nela e a dica dela aparece. */
+	boolean ler(String nome, int x, int y, int w, int h, int mx, int my) {
+		return por(new Area(nome, x, y, w, h, () -> {}, null, null, null, null), mx, my);
+	}
+
 	private boolean por(Area a, int mx, int my) {
 		areas.add(a);
 		return escolhida == null ? a.dentro(mx, my) : a.nome.equals(escolhida);
@@ -132,6 +137,11 @@ final class Areas {
 	void mouse() {
 		escolhida = null;
 		ponto = null;
+	}
+
+	/** O teclado parte do que está neste ponto: quem sai da caixa de escrever segue para a coisa seguinte. */
+	void daqui(double mx, double my) {
+		areas.reversed().stream().filter(a -> a.dentro(mx, my)).findFirst().ifPresent(a -> escolhida = a.nome);
 	}
 
 	/** A de cima é a que vale (a última desenhada). */
@@ -188,7 +198,9 @@ final class Areas {
 		if (e.isSelection()) {
 			final boolean repetida = enter;
 			enter = aqui != null;
-			return aqui != null && (repetida || apertar(aqui, aqui.x + aqui.w / 2.0, aqui.y + aqui.h / 2.0));
+			if (aqui == null || repetida)
+				return aqui != null;
+			return e.hasShiftDown() && aqui.direito != null ? aqui.acionar(aqui.direito) : apertar(aqui, aqui.x + aqui.w / 2.0, aqui.y + aqui.h / 2.0);
 		}
 		final Area vai;
 		if (e.isCycleFocus()) {
