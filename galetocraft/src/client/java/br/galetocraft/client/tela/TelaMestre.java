@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.UUID;
 
 import br.galetocraft.captura.EquipeTreinador;
+import br.galetocraft.client.mestre.MestreRenderer;
 import br.galetocraft.dados.Aprendizado;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Elemento;
@@ -139,7 +140,7 @@ public class TelaMestre extends TelaBase {
 	// ---------------------------------------------------------------- página do Mestre
 
 	/** Como o boneco do inventário, mas sem a plaquinha do nome: ela sairia cortada na borda, e o nome já está escrito em cima. */
-	private void retrato(GuiGraphics g, LivingEntity quem, int x1, int y1, int x2, int y2, int escala, int mx, int my) {
+	private void retrato(GuiGraphics g, LivingEntity quem, int x1, int y1, int x2, int y2, int mx, int my) {
 		final EntityRenderState e = minecraft.getEntityRenderDispatcher().getRenderer(quem).createRenderState(quem, 1);
 		e.lightCoords = 15728880;
 		e.shadowPieces.clear();
@@ -152,7 +153,8 @@ public class TelaMestre extends TelaBase {
 			v.xRot = -altura * 20;
 		}
 		final Quaternionf camera = new Quaternionf().rotateX(altura * 20 * Mth.DEG_TO_RAD), pose = new Quaternionf().rotateZ((float) Math.PI).mul(camera);
-		g.submitEntityRenderState(e, escala, new Vector3f(0, e.boundingBoxHeight / 2 + 0.0625f, 0), pose, camera, x1, y1, x2, y2);
+		final float alto = e instanceof MestreRenderer.Estado m ? m.alto : e.boundingBoxHeight; // inteiro, com a crista, o chapéu ou a copa
+		g.submitEntityRenderState(e, Math.max(10, (y2 - y1) / (alto + 0.2f)), new Vector3f(0, alto / 2 + 0.02f, 0), pose, camera, x1, y1, x2, y2);
 	}
 
 	private void paginaMestre(GuiGraphics g, Aprendizado.Mestre m, int x, int y, int w, int h, int mx, int my,
@@ -182,12 +184,14 @@ public class TelaMestre extends TelaBase {
 		LivroAntigo.prancha(g, x, ly, w, ph, TINTA_SUAVE);
 		final Entity ent = minecraft == null || minecraft.level == null ? null : minecraft.level.getEntity(entidade);
 		if (ent instanceof LivingEntity vivo) {
-			final int escala = (int) Math.max(10, (ph - 8) * 0.42);
-			retrato(g, vivo, x + 3, ly + 3, x + w - 3, ly + ph - 3, escala, mx, my);
+			retrato(g, vivo, x + 3, ly + 3, x + w - 3, ly + ph - 3, mx, my);
 		}
 		if (dias >= 0) {
 			final String fica = dias == 0 ? Textos.s("mestres.fica_hoje") : dias == 1 ? Textos.s("mestres.fica_um") : Textos.s("mestres.fica", dias);
-			g.drawString(font, fica, x + w - 4 - font.width(fica), ly + 4, SEPIA, false);
+			final int fx = x + w - 4 - font.width(fica), fy = ly + ph - 13;
+			g.nextStratum(); // por cima do retrato: copa, crista e cadeira não cobrem o aviso
+			g.fill(fx - 3, fy - 2, x + w - 1, fy + 10, PERGAMINHO);
+			g.drawString(font, fica, fx, fy, SEPIA, false);
 		}
 		// galetos que ele leva, no canto da prancha
 		int ix = x + 5;

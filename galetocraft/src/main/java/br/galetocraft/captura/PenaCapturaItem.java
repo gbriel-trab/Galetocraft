@@ -62,11 +62,6 @@ public class PenaCapturaItem extends Item {
 	}
 
 	@Override
-	public boolean isFoil(ItemStack pena) {
-		return PenaDoJogador.nivel(quemOlha.get()) >= 5;
-	}
-
-	@Override
 	public void appendHoverText(ItemStack pena, TooltipContext contexto, TooltipDisplay exibicao,
 			Consumer<Component> linhas, TooltipFlag flag) {
 		final DadosGaletocraft d = DadosGaletocraft.get();

@@ -1,21 +1,25 @@
 package br.galetocraft.client.mestre;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.client.Balao;
+import br.galetocraft.client.gente.CorpoDeGente;
+import br.galetocraft.client.gente.GenteRenderer;
+import br.galetocraft.client.gente.ModeloDeGente;
+import br.galetocraft.dados.Aprendizado;
 import br.galetocraft.mestre.Acampamento;
 import br.galetocraft.mestre.MestreEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.core.BlockPos;
@@ -29,10 +33,10 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Desenha o Mestre Elemental com o modelo humano do jogo e a aparência de cada um (textures/entity/mestre/&lt;id&gt;.png), e
+ * Desenha o Mestre Elemental, cada um com o corpo e a roupa dele (ferramentas/gente_mestres.py), e
  * junto com ele o acampamento ({@link AcampamentoDesenho}).
  */
-public class MestreRenderer extends HumanoidMobRenderer<MestreEntity, MestreRenderer.Estado, MestreRenderer.Modelo> {
+public class MestreRenderer extends GenteRenderer<MestreEntity, MestreRenderer.Estado, MestreRenderer.Modelo> {
 	/** Quanto o corpo desce para a coxa encostar num assento de 0,45 bloco. */
 	private static final float DESCE_SENTADO = 0.19f;
 	/** Até onde o fogo ilumina quem está perto, em blocos. */
@@ -40,6 +44,8 @@ public class MestreRenderer extends HumanoidMobRenderer<MestreEntity, MestreRend
 
 	public static class Estado extends HumanoidRenderState {
 		public String slug = "terreiro";
+		/** Até onde vai a crista, o chapéu ou a copa dele, de pé, em blocos. */
+		public float alto = 2;
 		boolean sentado, tocando, acenando, aceso;
 		/** Na estrada, com a cadeira dele nas costas ({@link CadeiraNasCostas}). */
 		boolean comCadeira;
@@ -60,20 +66,29 @@ public class MestreRenderer extends HumanoidMobRenderer<MestreEntity, MestreRend
 		}
 	}
 
-	/** O corpo humano do jogo, com o jeito de sentar num tronco baixo e de dar adeus. */
-	public static class Modelo extends HumanoidModel<Estado> {
-		Modelo(ModelPart raiz) {
-			super(raiz);
+	/** O corpo do Mestre, com o jeito de sentar num tronco baixo e de dar adeus. */
+	public static class Modelo extends CorpoDeGente<Estado> {
+		Modelo(EntityRendererProvider.Context contexto, ModeloDeGente corpo) {
+			super(contexto, corpo);
+		}
+
+		private void virar(String osso, float quanto) {
+			final ModelPart p = osso(osso);
+			if (p != null)
+				p.xRot += quanto;
 		}
 
 		@Override
 		public void setupAnim(Estado e) {
 			super.setupAnim(e);
+			levarNasCostas(!e.comCadeira && !(e.sentado && e.campo == null)); // a cadeira, nas costas ou atrás dele, ocupa o lugar
 			if (e.sentado) {
 				rightLeg.xRot = leftLeg.xRot = -0.98f;
 				rightLeg.yRot = 0.16f;
 				leftLeg.yRot = -0.16f;
 				rightLeg.zRot = leftLeg.zRot = 0;
+				virar("saia", -0.82f); // a saia vai com as coxas e a barra cai do joelho
+				virar("saia_barra", 0.62f);
 				if (!e.tocando)
 					rightArm.xRot = -0.62f + Mth.sin(e.ageInTicks * 0.05f) * 0.03f;
 				leftArm.xRot = -0.62f - Mth.sin(e.ageInTicks * 0.05f) * 0.03f;
@@ -90,8 +105,18 @@ public class MestreRenderer extends HumanoidMobRenderer<MestreEntity, MestreRend
 		}
 	}
 
+	private static final Map<String, ModeloDeGente> CORPOS = new HashMap<>();
+	private final Map<String, Modelo> corpos = new HashMap<>();
+
+	/** Cada Mestre tem o corpo dele. */
+	public static void registrarCorpos() {
+		for (Aprendizado.Mestre m : Aprendizado.get().mestres())
+			CORPOS.put(m.slug(), ModeloDeGente.registrar("mestre", m.slug()));
+	}
+
 	public MestreRenderer(EntityRendererProvider.Context contexto) {
-		super(contexto, new Modelo(contexto.bakeLayer(ModelLayers.PLAYER)), 0.5f);
+		super(contexto, new Modelo(contexto, CORPOS.get("terreiro")), 0.5f);
+		CORPOS.forEach((slug, corpo) -> corpos.put(slug, new Modelo(contexto, corpo)));
 		addLayer(new CadeiraNasCostas(this));
 	}
 
@@ -104,6 +129,7 @@ public class MestreRenderer extends HumanoidMobRenderer<MestreEntity, MestreRend
 	public void extractRenderState(MestreEntity mestre, Estado estado, float tick) {
 		super.extractRenderState(mestre, estado, tick);
 		estado.slug = mestre.slug();
+		estado.alto = Math.max(1.9f, corpo(estado).alto());
 		estado.sentado = mestre.sentado();
 		estado.tocando = mestre.tocando();
 		estado.acenando = mestre.acenando();
@@ -128,10 +154,15 @@ public class MestreRenderer extends HumanoidMobRenderer<MestreEntity, MestreRend
 	}
 
 	@Override
+	protected Modelo corpo(Estado estado) {
+		return corpos.getOrDefault(estado.slug, model);
+	}
+
+	@Override
 	public void submit(Estado estado, PoseStack pose, SubmitNodeCollector fila, CameraRenderState camera) {
 		super.submit(estado, pose, fila, camera);
 		if (estado.fala != null)
-			Balao.desenhar(getFont(), estado.nome, estado.fala, estado.boundingBoxHeight - (estado.sentado ? DESCE_SENTADO : 0), estado.longe, pose, fila, camera);
+			Balao.desenhar(getFont(), estado.nome, estado.fala, estado.alto - 0.1f - (estado.sentado ? DESCE_SENTADO : 0), estado.longe, pose, fila, camera);
 		if (estado.campo == null)
 			return;
 		pose.pushPose();
@@ -148,8 +179,8 @@ public class MestreRenderer extends HumanoidMobRenderer<MestreEntity, MestreRend
 	}
 
 	@Override
-	protected HumanoidModel.ArmPose getArmPose(MestreEntity mestre, HumanoidArm braco) {
-		return mestre.tocando() && braco == mestre.getMainArm() ? HumanoidModel.ArmPose.TOOT_HORN : super.getArmPose(mestre, braco);
+	protected HumanoidModel.ArmPose pose(MestreEntity mestre, HumanoidArm braco) {
+		return mestre.tocando() && braco == mestre.getMainArm() ? HumanoidModel.ArmPose.TOOT_HORN : super.pose(mestre, braco);
 	}
 
 	/** O fogo ilumina quem senta em volta dele. */

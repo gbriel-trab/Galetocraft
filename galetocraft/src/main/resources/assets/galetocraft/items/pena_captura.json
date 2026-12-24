@@ -1,13 +1,89 @@
 {
   "model": {
-    "type": "minecraft:range_dispatch",
-    "property": "galetocraft:nivel_pena",
-    "entries": [
-      { "threshold": 2, "model": { "type": "minecraft:model", "model": "galetocraft:item/pena_captura_2" } },
-      { "threshold": 3, "model": { "type": "minecraft:model", "model": "galetocraft:item/pena_captura_3" } },
-      { "threshold": 4, "model": { "type": "minecraft:model", "model": "galetocraft:item/pena_captura_4" } },
-      { "threshold": 5, "model": { "type": "minecraft:model", "model": "galetocraft:item/pena_captura_5" } }
+    "type": "minecraft:select",
+    "property": "minecraft:display_context",
+    "cases": [
+      {
+        "when": [
+          "gui"
+        ],
+        "model": {
+          "type": "minecraft:range_dispatch",
+          "property": "galetocraft:nivel_pena",
+          "entries": [
+            {
+              "threshold": 2,
+              "model": {
+                "type": "minecraft:model",
+                "model": "galetocraft:item/pena_captura_2"
+              }
+            },
+            {
+              "threshold": 3,
+              "model": {
+                "type": "minecraft:model",
+                "model": "galetocraft:item/pena_captura_3"
+              }
+            },
+            {
+              "threshold": 4,
+              "model": {
+                "type": "minecraft:model",
+                "model": "galetocraft:item/pena_captura_4"
+              }
+            },
+            {
+              "threshold": 5,
+              "model": {
+                "type": "minecraft:model",
+                "model": "galetocraft:item/pena_captura_5"
+              }
+            }
+          ],
+          "fallback": {
+            "type": "minecraft:model",
+            "model": "galetocraft:item/pena_captura_1"
+          }
+        }
+      }
     ],
-    "fallback": { "type": "minecraft:model", "model": "galetocraft:item/pena_captura_1" }
+    "fallback": {
+      "type": "minecraft:range_dispatch",
+      "property": "galetocraft:nivel_pena",
+      "entries": [
+        {
+          "threshold": 2,
+          "model": {
+            "type": "minecraft:model",
+            "model": "galetocraft:item/pena_captura_2_na_mao"
+          }
+        },
+        {
+          "threshold": 3,
+          "model": {
+            "type": "minecraft:model",
+            "model": "galetocraft:item/pena_captura_3_na_mao"
+          }
+        },
+        {
+          "threshold": 4,
+          "model": {
+            "type": "minecraft:model",
+            "model": "galetocraft:item/pena_captura_4_na_mao"
+          }
+        },
+        {
+          "threshold": 5,
+          "model": {
+            "type": "minecraft:model",
+            "model": "galetocraft:item/pena_captura_5_na_mao"
+          }
+        }
+      ],
+      "fallback": {
+        "type": "minecraft:model",
+        "model": "galetocraft:item/pena_captura_1_na_mao"
+      }
+    }
   }
 }

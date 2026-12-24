@@ -88,6 +88,7 @@ public class GaletocraftClient implements ClientModInitializer {
 		net.minecraft.client.renderer.item.properties.numeric.RangeSelectItemModelProperties.ID_MAPPER
 				.put(GaletocraftMod.id("nivel_pena"), NivelPenaProperty.MAP_CODEC);
 
+		br.galetocraft.client.mestre.MestreRenderer.registrarCorpos();
 		EntityRenderers.register(ModEntidades.MESTRE, br.galetocraft.client.mestre.MestreRenderer::new);
 		EntityRenderers.register(ModEntidades.GALINHA_TORCIDA, GalinhaTorcidaRenderer::new);
 		// conversa com um Mestre Elemental: abre a tela de treino

@@ -10,6 +10,7 @@ import org.joml.Vector3f;
 
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
+import br.galetocraft.client.mestre.MestreRenderer;
 import br.galetocraft.dados.Aprendizado;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Elemento;
@@ -210,8 +211,9 @@ public final class TelaNoite extends TelaBase {
 		e.bodyRot = 180 + lado * 12 - 14;
 		e.yRot = Mth.clamp(lado * 24 + 8, -40, 40);
 		e.xRot = -altura * 14;
-		// o chapéu fica a uns pixels da moldura
-		g.submitEntityRenderState(e, RETRATO_ESCALA, new Vector3f(0, 2.02f - (CARTA_A / 2f - 6) / RETRATO_ESCALA, 0), new Quaternionf().rotateZ((float) Math.PI), new Quaternionf(),
+		// a crista, o chapéu ou a copa fica a uns pixels da moldura
+		final float alto = e instanceof MestreRenderer.Estado m ? m.alto : 2;
+		g.submitEntityRenderState(e, RETRATO_ESCALA, new Vector3f(0, alto - (CARTA_A / 2f - 4) / RETRATO_ESCALA, 0), new Quaternionf().rotateZ((float) Math.PI), new Quaternionf(),
 				x, y, x + RETRATO_L, y + CARTA_A);
 	}
 
