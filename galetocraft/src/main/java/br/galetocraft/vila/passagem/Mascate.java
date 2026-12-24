@@ -384,13 +384,8 @@ final class Mascate extends Viagem {
 	}
 
 	@Override
-	void seguir(Player perto, int faz) {
-		final GaloEntity g = eu.isPassenger() ? galo : null;
-		if (!(g == null ? eu : g).getNavigation().isDone())
-			return;
-		final Path c = Estrada.paraLonge(g == null ? eu : g, perto, faz);
-		if (c != null)
-			(g == null ? eu : g).getNavigation().moveTo(c, Estrada.modificador(g == null ? eu : g, passo));
+	boolean seguir(Player perto, int perdida) {
+		return Estrada.seguir(eu.isPassenger() ? galo : eu, perto, perdida, passo);
 	}
 
 	@Override

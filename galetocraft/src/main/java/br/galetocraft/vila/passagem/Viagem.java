@@ -26,7 +26,7 @@ abstract class Viagem {
 	private static final double SOME = Passagem.VISTA, SOME_ESCONDIDO = 28;
 	/** Ticks acenando antes de dar as costas, e depois de quantos quem está escondido pode sumir mesmo de perto. */
 	private static final int ACENA = 70, ESCONDIDO_DE_PERTO = 1200;
-	/** Se em quatro minutos não achou para onde ir, procura caminho só de vez em quando: espera olharem para outro lado. */
+	/** Depois de quatro minutos sem achar para onde ir, procura caminho só de vez em quando: espera olharem para outro lado. */
 	private static final int SEM_SAIDA = 4800;
 	/** Quanto quem vende espera o freguês acabar a conversa depois da hora de ir. */
 	private static final int ESPERA_A_CONVERSA = 1200;
@@ -39,6 +39,8 @@ abstract class Viagem {
 	final RandomSource sorte;
 	private Momento momento = Momento.CHEGANDO;
 	private int desde, pregaoEm, esperou;
+	/** Há quantos ticks ela não acha por onde ir embora. */
+	private int perdida;
 	private boolean aconselhou;
 
 	Viagem(ViajanteEntity eu, Parada parada) {
@@ -86,8 +88,13 @@ abstract class Viagem {
 	/** O dia dela acabou: guarda tudo e se apronta. */
 	abstract void guardar();
 
-	/** Mais um pedaço de caminho para longe deste jogador. */
-	abstract void seguir(Player perto, int faz);
+	/**
+	 * Mais um pedaço de caminho para longe deste jogador, se o de antes acabou.
+	 *
+	 * @param perdida há quantos ticks ela não acha nenhum: quanto mais, menos exigente
+	 * @return false = desta vez também não achou
+	 */
+	abstract boolean seguir(Player perto, int perdida);
 
 	/** Põe a pessoa já vendendo, no lugar que {@link Parada} lembra: ninguém estava por perto para vê-la chegar. */
 	abstract void jaEsta();
@@ -211,8 +218,8 @@ abstract class Viagem {
 		final Player perto = mundo.getNearestPlayer(eu.getX(), eu.getY(), eu.getZ(), SOME, e -> !e.isSpectator());
 		if (perto == null || !Estrada.avistado(mundo, eu.getEyePosition(), SOME) && (eu.distanceTo(perto) > SOME_ESCONDIDO || t > ESCONDIDO_DE_PERTO))
 			sumir();
-		else if (t < SEM_SAIDA || t % 200 == 5)
-			seguir(perto, t);
+		else if (perdida < SEM_SAIDA || t % 200 == 5)
+			perdida = seguir(perto, perdida) ? 0 : perdida + 10;
 	}
 
 	/** Enquanto acena para este jogador. */

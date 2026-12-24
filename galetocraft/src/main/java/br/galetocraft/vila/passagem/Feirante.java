@@ -259,12 +259,8 @@ final class Feirante extends Viagem {
 	}
 
 	@Override
-	void seguir(Player perto, int faz) {
-		if (!eu.getNavigation().isDone())
-			return;
-		final Path c = Estrada.paraLonge(eu, perto, faz);
-		if (c != null)
-			eu.getNavigation().moveTo(c, Estrada.modificador(eu, passo));
+	boolean seguir(Player perto, int perdida) {
+		return Estrada.seguir(eu, perto, perdida, passo);
 	}
 
 	@Override

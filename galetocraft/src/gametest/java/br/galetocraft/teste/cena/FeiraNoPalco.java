@@ -377,8 +377,11 @@ final class FeiraNoPalco {
 		palco.comando("gamemode survival @p");
 		// quem chega de longe a encontra armada
 		palco.comando("tp @p " + (sino.getX() + 44) + " -60 " + sino.getZ() + " -90 0");
-		palco.acordar(48);
 		palco.comando("forceload remove all");
+		palco.esperar(1);
+		// sem o carregamento forçado, o terreno em volta do jogador adormece e acorda de novo: com a máquina cheia isso demora
+		palco.log("ao tirar o carregamento forçado, o sino está no terreno vivo: " + palco.noServidor(p -> ((ServerLevel) p.level()).isPositionEntityTicking(sino)));
+		palco.acordar(48);
 		final int vem = abrir(palco, sino);
 		palco.conferir(vem >= 2, "cabem " + vem + " barracas em volta do sino");
 		palco.conferir(PassagemCena.correrAte(palco, 200, () -> gente(sino).size() == vem), "de longe e sem ninguém ver, ela já está de pé");
@@ -386,7 +389,7 @@ final class FeiraNoPalco {
 		conferirCantos(palco, sino, vem);
 		palco.conferir(palco.noServidor(p -> feirantes(p, sino).stream().anyMatch(v -> Passagem.testeMomento(v).equals("CHEGANDO"))), "um espera junto do sino, para tocar quando alguém chegar");
 		palco.comando("tp @p " + (sino.getX() + 12) + " -58 " + (sino.getZ() + 3) + " 90 10");
-		palco.conferir(PassagemCena.correrAte(palco, 900, () -> palco.noServidor(p -> feirantes(p, sino).stream().allMatch(v -> Passagem.testeMomento(v).equals("VENDENDO")))), "ele toca e vai para a barraca dele");
+		palco.conferir(PassagemCena.correrAte(palco, 900, () -> palco.noServidor(p -> feirantes(p, sino).stream().filter(v -> Passagem.testeMomento(v).equals("VENDENDO")).count()) == vem), "ele toca e vai para a barraca dele");
 		PassagemCena.hora(palco, 3000);
 		final Vec3 s = Vec3.atCenterOf(sino);
 		deCima(palco, "vila_1", s.add(9, 7, 9), s);

@@ -27,7 +27,7 @@ final class Regatao extends Viagem {
 	private static final double MUDOU_DE_LUGAR = 14;
 	private static final int TRECHOS = 2;
 	/** Indo embora, por quantos ticks ele só aceita uma curva do rio que ninguém vê. */
-	private static final int PROCURA_ESCONDERIJO = 300;
+	private static final int PROCURA_ESCONDERIJO = 100;
 
 	private final double passo = DadosDaPassagem.get().regatao().passo() / 20;
 	private List<Vec3> caminho = List.of();
@@ -211,19 +211,20 @@ final class Regatao extends Viagem {
 	}
 
 	@Override
-	void seguir(Player perto, int faz) {
+	boolean seguir(Player perto, int perdida) {
 		if (ponto < caminho.size())
-			return;
+			return true;
 		final BlockPos agua = agua();
 		final double jaEsta = eu.distanceTo(perto);
 		// para o mais longe que a água deixa; a cada vez que não dá, aceita um pouco menos
-		final double longe = Math.max(jaEsta + 6, 50 - faz / 40.0);
+		final double longe = Math.max(jaEsta + 6, 50 - perdida / 5.0);
 		final List<Vec3> ida = new Aguas(mundo, agua).vindo(agua, b -> serve(perto, b, longe, Aguas.RAIO * 2),
-				b -> faz < PROCURA_ESCONDERIJO ? escondido(parada, b) : mundo.isPositionEntityTicking(b), sorte);
-		if (ida != null && ida.size() > 1) {
-			caminho = ida.reversed();
-			ponto = 1;
-		}
+				b -> perdida < PROCURA_ESCONDERIJO ? escondido(parada, b) : mundo.isPositionEntityTicking(b), sorte);
+		if (ida == null || ida.size() < 2)
+			return false;
+		caminho = ida.reversed();
+		ponto = 1;
+		return true;
 	}
 
 	@Override

@@ -248,10 +248,23 @@ public final class Estrada {
 	}
 
 	/**
+	 * Anda mais um pedaço para longe deste jogador, se o de antes acabou.
+	 *
+	 * @param perdido há quantos ticks não acha caminho nenhum
+	 * @return false = desta vez também não achou
+	 */
+	public static boolean seguir(PathfinderMob quem, Player perto, int perdido, double passo) {
+		if (!quem.getNavigation().isDone())
+			return true;
+		final Path c = paraLonge(quem, perto, perdido);
+		return c != null && quem.getNavigation().moveTo(c, modificador(quem, passo));
+	}
+
+	/**
 	 * Um pedaço de caminho para longe deste jogador: para o lado oposto a ele, abrindo o leque a cada tentativa que não dá.
 	 * Um rumo por vez, para não pesar; null = este não serviu.
 	 *
-	 * @param faz há quantos ticks ela tenta ir embora
+	 * @param faz há quantos ticks ela tenta
 	 */
 	public static @Nullable Path paraLonge(PathfinderMob quem, Player perto, int faz) {
 		final ServerLevel mundo = (ServerLevel) quem.level();
