@@ -157,8 +157,8 @@ public final class PassagemNoMundoCena implements CenaNoJogo {
 		palco.log(nome + ": surgiu a " + longe + (chegou ? " e vende a " + distancia() : " e não chegou: " + Passagem.testeMomento(ele) + " a " + distancia()));
 		if (!chegou)
 			return;
-		if (quem == Oficio.MASCATE && !palco.noServidor(p -> ele.isPassenger() || PassagemCena.aVista(ele, PassagemCena.cargueiro(p))))
-			palco.log(nome + ": aqui não coube, e o galeto o tapa de algum lado");
+		if (quem == Oficio.MASCATE)
+			palco.conferir(palco.noServidor(p -> ele.isPassenger() || PassagemCena.aVista(ele, PassagemCena.cargueiro(p))), nome + ": ninguém fica atrás das panelas" + (ele.isPassenger() ? " (vende da sela)" : ""));
 		palco.conferir(distancia() < (quem == Oficio.REGATAO ? 22 : 14), nome + ": chega perto (" + distancia() + ")");
 		chegaram++;
 		foto(nome + "_4_vendendo", quem == Oficio.REGATAO ? 75 : 25, quem == Oficio.REGATAO ? 5.5 : 5, 0.9);
