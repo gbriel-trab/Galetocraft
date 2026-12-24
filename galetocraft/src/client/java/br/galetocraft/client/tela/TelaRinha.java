@@ -994,7 +994,7 @@ public class TelaRinha extends TelaBase {
 		g.drawString(font, txt, fx + 4, fy + 2, !acesa ? APAGADO : penaModo == 1 ? 0xFFFFF0A0 : DESTAQUE, true);
 		if (podeLigar)
 			areas.add(new Area(fx, fy, ew, fh, this::embalar));
-		dica(g, mx, my, fx, fy, ew, fh, Textos.s("rinha.tela.tecla", "Embalo", "E"),
+		dica(g, mx, my, fx, fy, ew, fh, Textos.s("rinha.tela.tecla", "Embalo", Textos.s("rinha.tela.embalo.tecla")),
 				acesa ? Textos.s("rinha.tela.embalo.cheia")
 						: Textos.s("rinha.tela.embalo.vazia"));
 	}
@@ -1043,10 +1043,10 @@ public class TelaRinha extends TelaBase {
 			final boolean sobre = livre && mx >= ex && mx < ex + ew && my >= ly && my < ly + eh;
 			g.blitSprite(RenderPipelines.GUI_TEXTURED, sobre || penaModo == 1 || pisca ? PLACA_SOBRE : PLACA, ex, ly, ew, eh);
 			g.drawString(font, txt, ex + (ew - font.width(txt)) / 2, ly + 3, penaModo == 1 ? 0xFFFFF0A0 : DESTAQUE, true);
-			g.drawString(font, "E", ex + ew - 10, ly + 3, sobre ? DESTAQUE : 0xFFF0D8A8, true);
+			g.drawString(font, Textos.s("rinha.tela.embalo.tecla"), ex + ew - 10, ly + 3, sobre ? DESTAQUE : 0xFFF0D8A8, true);
 			if (livre)
 				areas.add(new Area(ex, ly, ew, eh, this::embalar));
-			dica(g, mx, my, ex, ly, ew, eh, Textos.s("rinha.tela.tecla", "Embalo", "E"),
+			dica(g, mx, my, ex, ly, ew, eh, Textos.s("rinha.tela.tecla", "Embalo", Textos.s("rinha.tela.embalo.tecla")),
 					Textos.s("rinha.tela.embalo.cheia"));
 		}
 		// a torcida do Mestre (treino)

@@ -72,7 +72,8 @@ class ArquivosDoModTest {
 			for (Path r : l.toList()) {
 				receitas.add("galetocraft:" + r.getFileName().toString().replace(".json", ""));
 				final String faz = abrir(r).getAsJsonObject("result").get("id").getAsString().replace(':', '.');
-				assertTrue(textos.has("item." + faz) || textos.has("block." + faz), faz + " não tem nome");
+				if (faz.startsWith("galetocraft.")) // o que é do Minecraft (a cama de feno) tem o nome nos textos dele
+					assertTrue(textos.has("item." + faz) || textos.has("block." + faz), faz + " não tem nome");
 			}
 		}
 		assertEquals(receitas, entregues);
