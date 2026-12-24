@@ -44,7 +44,8 @@
 		"fazenda": 18,
 		"praia": 18,
 		"rio": 18,
-		"colonia": 18
+		"colonia": 18,
+		"sertao": 18
 	},
 	"oi": {
 		"dia": 8,
@@ -57,6 +58,7 @@
 		"fazenda": ["vagalo", "libeloco", "espinhoco"],
 		"praia": ["carangoco", "cocorrego", "morcegalo"],
 		"rio": ["axococo", "libeloco", "carangoco"],
-		"colonia": ["castoroco", "espinhoco", "esporoco"]
+		"colonia": ["castoroco", "espinhoco", "esporoco"],
+		"sertao": ["taturico", "faiscoco", "salambrasa"]
 	}
 }

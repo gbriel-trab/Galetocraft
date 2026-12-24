@@ -11,6 +11,9 @@
 		"galetocraft:cidade_rio",
 		"galetocraft:sitio_colonia",
 		"galetocraft:vila_colonia",
-		"galetocraft:cidade_colonia"
+		"galetocraft:cidade_colonia",
+		"galetocraft:sitio_sertao",
+		"galetocraft:vila_sertao",
+		"galetocraft:cidade_sertao"
 	]
 }

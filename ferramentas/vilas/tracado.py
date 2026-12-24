@@ -521,7 +521,7 @@ def quintais(e, terreiro, verde, frente, saida=None):
     num banco embaixo de uma árvore.
     """
     C = CHAO
-    p = Peca(frente, 14, 19)
+    p = Peca(frente, max([14] + [y + 1 for q in (terreiro, verde) for _, y, _ in q.b]), 19)
     m = frente // 2
     for z in range(19):
         for x in range(m - 1, m + 2):

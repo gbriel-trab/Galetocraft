@@ -66,6 +66,7 @@ def casos(raiz):
         "rua de outro comprimento": js(rua, lambda d: processador(d, 1).update(comprido=13)),
         "degrau que não é escada": js(rua, lambda d: processador(d, 1)["degrau"].update(Name="minecraft:cobblestone")),
         "ponte de um bloco que não existe": js(rua, lambda d: processador(d, 1)["ponte"].update(Name="minecraft:tabua")),
+        "chão do lugar sem dizer no lugar de quê": js(W + "template_pool/vila/sertao/marco.json", lambda d: processador(d, 0).pop("no_lugar_de")),
         "exclusão de um conjunto que não existe": js(VILAS, lambda d: d["placement"]["exclusion_zone"].update(other_set="galetocraft:cidadez")),
         "exclusão dos dois lados": js(W + "structure_set/cidades.json", lambda d: d["placement"].update(exclusion_zone=dict(other_set="minecraft:villages", chunk_count=10))),
         "etiqueta de vila que não existe": js("galetocraft/tags/worldgen/structure/vilas.json", lambda d: d["values"].append("galetocraft:vila_lua")),

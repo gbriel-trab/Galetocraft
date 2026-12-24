@@ -12,6 +12,7 @@ import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.levelgen.feature.AbstractHugeMushroomFeature;
 import net.minecraft.world.level.levelgen.feature.BambooFeature;
 import net.minecraft.world.level.levelgen.feature.BlockBlobFeature;
+import net.minecraft.world.level.levelgen.feature.BlockColumnFeature;
 import net.minecraft.world.level.levelgen.feature.DesertWellFeature;
 import net.minecraft.world.level.levelgen.feature.FallenTreeFeature;
 import net.minecraft.world.level.levelgen.feature.Feature;
@@ -26,7 +27,7 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
 
 /**
  * O terreno de uma vila é uma clareira: enquanto o mundo nasce, o Minecraft não põe nela nem poça de lava, nem árvore no meio da rua,
- * nem bambu na varanda. Muda que alguém planta depois cresce como em qualquer lugar.
+ * nem bambu na varanda, nem cacto na frente da porta. Muda que alguém planta depois cresce como em qualquer lugar.
  */
 public final class Clareira {
 	/** O lago ocupa um quadrado de 16 blocos, a partir do canto. */
@@ -62,6 +63,7 @@ public final class Clareira {
 			case BlockBlobFeature f -> 3;
 			case DesertWellFeature f -> 3;
 			case BambooFeature f -> 1;
+			case BlockColumnFeature f -> 1; // o cacto do mato, que nasceria na frente da porta, e a cana
 			case VinesFeature f -> 0;
 			default -> -1;
 		};

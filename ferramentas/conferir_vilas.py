@@ -134,6 +134,8 @@ class Conferidor:
                     b = p.get(k, {}).get("Name", "")
                     if ident(b) not in jogo.blocos() or k == "degrau" and not b.endswith("_stairs"):
                         self.erro(nome, "bloco que não serve de %s: %s" % (k, b))
+            if p.get("processor_type") == "galetocraft:chao_do_lugar" and ident(p.get("no_lugar_de", {}).get("Name", "")) not in jogo.blocos():
+                self.erro(nome, "o chão do lugar diz no lugar de que bloco ele entra")
             for r in p.get("rules", []) if ident(p.get("processor_type", "")) == "minecraft:rule" else []:
                 for k in ("input_predicate", "location_predicate", "output_state"):
                     if k not in r:

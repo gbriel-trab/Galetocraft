@@ -53,8 +53,8 @@ def _enfeite(p, oficio):
     m = MERCADORIAS[oficio]
     for h, b in enumerate(m.get("poste", ())):
         p.por(0, h, 0, b)
-    for x, b in zip((1, 3), m.get("pendura", ())):
-        p.por(x, 2, 0 if "sign" in b else 1, b)
+    for x, b in zip((1, 3), m.get("pendura", ())):                              # na beira do toldo, que é a laje de baixo: na de cima a raiz não segura
+        p.por(x, 2, 0, b)
 
 
 def _balcao(p, oficio):

@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.function.IntBinaryOperator;
+import java.util.function.IntFunction;
 import java.util.stream.Stream;
 
 import com.google.gson.JsonArray;
@@ -29,9 +30,11 @@ import net.minecraft.nbt.NbtUtils;
 import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CrossCollisionBlock;
+import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate.StructureBlockInfo;
 import org.junit.jupiter.api.BeforeAll;
@@ -171,6 +174,38 @@ class CalcamentoTest {
 				final BlockState embaixo = m.agora(onde.below());
 				assertTrue(!embaixo.isAir() || b.is(net.minecraft.tags.BlockTags.PLANKS) || b.is(net.minecraft.tags.BlockTags.LOGS), nome + ", " + morro + ": " + b + " solto em " + onde.subtract(CANTO));
 			});
+		}));
+	}
+
+	/** O pedaço de mundo ao lado nasce antes e semeia capim onde a rua vai passar: ele fica na terra, mas não em pé na pedra nem solto no ar do corte. */
+	@Test
+	void oMatoDoVizinhoSaiDaRua() {
+		final BlockState pe = Blocks.TALL_GRASS.defaultBlockState(), ponta = pe.setValue(DoublePlantBlock.HALF, DoubleBlockHalf.UPPER);
+		RUAS.forEach((nome, rua) -> MORROS.keySet().stream().filter(morro -> !morro.equals("lago")).forEach(morro -> {
+			final Mundo m = new Mundo(MORROS.get(morro), false, Rotation.NONE, rua.comprido, new HashMap<>());
+			final Calcamento.Morro comMato = new Calcamento.Morro() {
+				/** Como no jogo, a altura do morro não conta o que o vizinho plantou. */
+				@Override
+				public int topo(int x, int z) {
+					return m.topo(x, z);
+				}
+
+				@Override
+				public BlockState em(BlockPos b) {
+					final int acima = b.getY() - topo(b.getX(), b.getZ());
+					return acima == 0 ? pe : acima == 1 ? ponta : m.em(b);
+				}
+			};
+			for (StructureBlockInfo b : rua.estrada.escrever(rua.planta, altura(rua, m.morro), CANTO, Rotation.NONE, null, comMato))
+				m.escrito.put(b.pos(), b.state());
+			for (int t = 0; t < rua.comprido; t++)
+				for (int x = 0; x < Nivel.LARGURA; x++) {
+					final BlockPos p = Nivel.lugar(CANTO, Rotation.NONE, rua.comprido, x, t), capim = p.atY(m.topo(p.getX(), p.getZ()));
+					final IntFunction<BlockState> agora = y -> m.escrito.getOrDefault(capim.above(y), comMato.em(capim.above(y)));
+					final String onde = nome + ", " + morro + ", coluna " + x + ", passo " + t + ": capim em cima de ";
+					assertTrue(agora.apply(0) != pe || agora.apply(-1).is(net.minecraft.tags.BlockTags.DIRT), onde + agora.apply(-1));
+					assertTrue(agora.apply(1) != ponta || agora.apply(0) == pe, onde + agora.apply(0));
+				}
 		}));
 	}
 

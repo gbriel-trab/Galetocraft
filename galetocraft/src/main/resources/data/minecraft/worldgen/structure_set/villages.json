@@ -41,6 +41,14 @@
 		{
 			"structure": "galetocraft:vila_colonia",
 			"weight": 4
+		},
+		{
+			"structure": "galetocraft:sitio_sertao",
+			"weight": 6
+		},
+		{
+			"structure": "galetocraft:vila_sertao",
+			"weight": 4
 		}
 	]
 }
