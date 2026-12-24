@@ -145,6 +145,13 @@ class Estilo:
     porteira: object = None                                                      # a entrada: (e, calcada)
     poco: object = None                                                          # rua que acaba num poço: (e, calcada)
     mirante: object = None                                                       # rua que acaba num tablado alto: (e, calcada)
+    # a rua no morro (estrada.py)
+    degrau: str = "cobblestone_stairs"                                           # onde ela sobe
+    degrau_da_cidade: str = "stone_brick_stairs"
+    aterro: str = "dirt"                                                         # o que a segura onde o morro desce
+    arrimo: str = "cobblestone"                                                  # a beira do aterro
+    ponte: str = "spruce_planks"                                                 # por cima d'água ou de uma grota
+    estaca: str = "stripped_spruce_log"                                          # e o que segura a ponte
 
     @property
     def cerca(self):

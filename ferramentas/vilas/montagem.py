@@ -8,7 +8,8 @@ import itertools
 import random
 from collections import Counter
 
-from .pecas import GIRO, OPOSTO, PASSO, estado, girar
+from . import estrada
+from .pecas import GIRO, OPOSTO, PASSO, _girar, estado, girar
 
 VAZIO = "minecraft:empty"
 SOBE = {"up": 1, "down": -1}
@@ -27,6 +28,12 @@ class Peca:
 
     def __init__(self, nome, planta, rigida, pos, giro, prof, caixa):
         self.nome, self.planta, self.rigida, self.pos, self.giro, self.prof, self.caixa = nome, planta, rigida, pos, giro, prof, caixa
+        self.rua = None                                                         # a altura de cada passo, se ela é rua
+
+    def livre(self, encaixe):
+        """O primeiro bloco livre nesta saída da peça: é nele que a de lá se apoia."""
+        x, y, z = encaixe["pos"]
+        return y if self.rua is None else self.rua[estrada.passo(self.pos, self.giro, self.planta.tam[2], x, z)]
 
 
 def _encaixes(planta):
@@ -84,8 +91,8 @@ class _Livre:
         return all(c[i] >= l[i] and c[i + 3] <= l[i + 3] for i in range(3)) and not any(all(c[i] <= p[i + 3] and c[i + 3] >= p[i] for i in range(3)) for p in self.postas)
 
 
-def montar(obra, tamanho, semente=0, altura=lambda x, z: 0, giro=None):
-    """Devolve (peças postas, encaixes que ficaram vazios)."""
+def montar(obra, tamanho, semente=0, altura=lambda x, z: 0, giro=None, mar=estrada.SEM_MAR):
+    """Devolve (peças postas, encaixes que ficaram vazios). altura: o primeiro bloco livre do terreno, ou da água onde há; mar: o dela."""
     from .obra import TAMANHOS
     sorte = random.Random(semente)
     fundo, alcance = TAMANHOS[tamanho]["size"], TAMANHOS[tamanho]["alcance"]
@@ -125,15 +132,14 @@ def montar(obra, tamanho, semente=0, altura=lambda x, z: 0, giro=None):
                 for b in _virados(nova, (0, 0, 0), g, sorte):
                     if not _casam(a, b):
                         continue
-                    if p.rigida and rigida:
-                        base = p.caixa[1] + a["pos"][1] - p.caixa[1] - b["pos"][1] + d[1]
-                    else:
-                        base = altura(a["pos"][0], a["pos"][2]) - b["pos"][1]
+                    base = p.livre(a) - b["pos"][1] + d[1]
                     pos = (q[0] - b["pos"][0], base, q[2] - b["pos"][2])
                     c = _caixa(nova, pos, g)
                     if espaco.cabe(c):
                         espaco.postas.append(c)
                         posta = Peca(n, nova, rigida, pos, g, p.prof + 1, c)
+                        if not rigida:
+                            posta.rua = estrada.da_rua(pos, g, nova.tam[2], altura, mar)
                         postas.append(posta)
                         if posta.prof <= fundo:
                             heapq.heappush(fila, (-a["ordem"], next(vez), posta, espaco))
@@ -147,35 +153,40 @@ def montar(obra, tamanho, semente=0, altura=lambda x, z: 0, giro=None):
     return postas, vazios
 
 
-def blocos(postas, altura=lambda x, z: 0, chao="minecraft:grass_block", folga=8, morro=True):
-    """O que se veria no mundo: {(x, y, z): (nome, props)}, com o terreno em volta."""
-    from .pecas import _girar
+def blocos(postas, altura=lambda x, z: 0, chao="minecraft:grass_block", folga=8, morro=True, fundo=None):
+    """O que se veria no mundo: {(x, y, z): (nome, props)}, com o terreno em volta. fundo: o primeiro bloco livre embaixo d'água, onde há água."""
+    fundo = fundo or altura
     mundo = {}
+
+    def em(x, y, z):
+        return ("minecraft:air", {}) if y >= altura(x, z) else ("minecraft:water", {"level": "0"}) if y >= fundo(x, z) else (chao, {"snowy": "false"} if chao.endswith("grass_block") else {}) if y == fundo(x, z) - 1 else ("minecraft:dirt", {})
+
     xs = [p.caixa[i] for p in postas for i in (0, 3)]
     zs = [p.caixa[i] for p in postas for i in (2, 5)]
     if morro:
         for x in range(min(xs) - folga, max(xs) + folga + 1):
             for z in range(min(zs) - folga, max(zs) + folga + 1):
-                h = altura(x, z)
-                mundo[x, h - 1, z] = (chao, {"snowy": "false"} if chao.endswith("grass_block") else {})
-                for y in range(h - 5, h - 1):
-                    mundo[x, y, z] = ("minecraft:dirt", {})
+                for y in range(fundo(x, z) - 5, altura(x, z)):
+                    mundo[x, y, z] = em(x, y, z)
     for p in postas:
+        if not p.rigida:
+            for onde, (nome, props) in estrada.escrever(p.planta, p.rua, p.pos, p.giro, altura, em, p.planta.estrada).items():
+                mundo[onde] = nome, _no_mundo(props, p.giro)
+            continue
         for (x, y, z), (nome, props, n) in p.planta.b.items():
             if nome == "minecraft:jigsaw":
                 if n["final_state"] == "minecraft:structure_void":
                     continue
                 nome, props = estado(n["final_state"])
             dx, dz = girar(x, z, p.giro)
-            wx, wz = dx + p.pos[0], dz + p.pos[2]
-            if p.rigida:
-                wy = y + p.pos[1]
-            elif nome == "minecraft:air":
-                continue
-            else:
-                wy = altura(wx, wz) - 1 + y
-            mundo[wx, wy, wz] = (nome, _girar(props, p.giro, False))
+            mundo[dx + p.pos[0], y + p.pos[1], dz + p.pos[2]] = nome, _no_mundo(props, p.giro)
     return mundo
+
+
+def _no_mundo(props, giro):
+    """O bloco virado junto com a peça, com os braços das cercas e dos muros também."""
+    p = _girar(props, giro, False)
+    return {**p, **{_vira(l, giro): props[l] for l in GIRO if l in props}} if giro else p
 
 
 def contar(postas):
@@ -247,9 +258,9 @@ def lugares(postas):
             yield p, tipo, (dx + p.pos[0], y + p.pos[1], dz + p.pos[2]), lado and _vira(lado, p.giro)
 
 
-def presos(postas):
+def presos(postas, altura=lambda x, z: 0):
     """Capacho, banca, ponto ou banco aonde ninguém chega a pé vindo da praça ou de uma porta dos fundos."""
-    mundo = blocos(postas)
+    mundo = blocos(postas, altura)
     c = postas[0].caixa
     meio = (c[0] + c[3]) // 2, c[1] + 1, (c[2] + c[5]) // 2
     chega, ruins = alcance(mundo, meio), []

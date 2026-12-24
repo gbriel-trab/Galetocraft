@@ -19,6 +19,7 @@ import net.minecraft.world.level.levelgen.feature.SpringFeature;
 import net.minecraft.world.level.levelgen.feature.TreeFeature;
 import net.minecraft.world.level.levelgen.feature.VinesFeature;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 
@@ -31,6 +32,8 @@ public final class Clareira {
 	private static final int LAGO = 15;
 	/** Até onde abaixo do chão da vila isto ainda importa: um lago a mais que isto fica escondido na pedra. */
 	private static final int FUNDO = 12;
+	/** O registro da rua só guarda a altura de onde ela sai; daí ela sobe ou desce com o morro. */
+	private static final int LADEIRA = 24;
 
 	private Clareira() {}
 
@@ -77,11 +80,15 @@ public final class Clareira {
 			for (long comeco : e.getValue().toLongArray()) {
 				final int cx = ChunkPos.getX(comeco), cz = ChunkPos.getZ(comeco);
 				final StructureStart s = regiao.hasChunk(cx, cz) ? regiao.getChunk(cx, cz, ChunkStatus.STRUCTURE_STARTS).getStartForStructure(e.getKey()) : null;
-				if (s != null && s.isValid() && bate(s.getPieces().stream().map(StructurePiece::getBoundingBox).toList(), dele))
+				if (s != null && s.isValid() && bate(s.getPieces().stream().map(Clareira::terreno).toList(), dele))
 					return true;
 			}
 		}
 		return false;
+	}
+
+	private static BoundingBox terreno(StructurePiece p) {
+		return p instanceof PoolElementStructurePiece q && Nivel.ehRua(q) ? p.getBoundingBox().inflatedBy(0, LADEIRA, 0) : p.getBoundingBox();
 	}
 
 	/** Conta peça por peça: o mato entre um quintal e outro continua mato. */

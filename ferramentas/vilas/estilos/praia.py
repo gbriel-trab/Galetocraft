@@ -191,6 +191,7 @@ E = Estilo(
     mato="short_dry_grass*6|tall_dry_grass*2|dead_bush",
     beira="short_grass*4|pink_petals*3|azalea",
     pe="stripped_spruce_log", guia="birch",
+    degrau="spruce_stairs", degrau_da_cidade="smooth_quartz_stairs", aterro="sandstone", arrimo="cut_sandstone",
     arvore=lambda p, x, y, z, s: coqueiro(p, x, y, z, 8, s),
     sombra=lambda p, x, y, z, s: amendoeira(p, x, y, z, 5, s),
     alta=lambda p, x, y, z, s: coqueiro(p, x, y, z, 8 + s % 2, s),

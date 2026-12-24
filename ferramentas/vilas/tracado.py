@@ -10,7 +10,7 @@ A praça e as ruas têm o chão na camada 0. Lotes e entradas têm alicerce, e o
 """
 from . import barracas
 from .kit import *
-from .pecas import Peca
+from .pecas import Peca, estado
 
 NS = "galetocraft:"
 RUA, LOTE, CANTO, BARRACA, PASSAGEM = NS + "rua", NS + "lote", NS + "canto", NS + "barraca", NS + "passagem"
@@ -347,7 +347,7 @@ def praca_da_cidade(e, pools):
     return p
 
 
-# ------------------------------------------------------------------ ruas (seguem o terreno: só blocos soltos, nada que atravesse colunas)
+# ------------------------------------------------------------------ ruas (sobem o morro passo a passo, em estrada.py: nada pode depender do passo do lado)
 def leito(p, e, comprido, oeste, leste, semente, calcada):
     """A rua comum: cinco de chão e, de cada lado, um canteiro ou a passagem até o lote."""
     piso = e.pedra if calcada else e.rua
@@ -382,6 +382,7 @@ def rua(e, comprido, oeste=None, leste=None, segue=None, semente=0, calcada=Fals
     meio = comprido // 2
     (e.leito or leito)(p, e, comprido, oeste, leste, semente, calcada)
     p.fechar()
+    p.estrada = {k: estado(v) for k, v in dict(degrau=e.degrau_da_cidade if calcada else e.degrau, aterro=e.aterro, arrimo=e.arrimo, ponte=e.ponte, estaca=e.estaca).items()}
     p.encaixe(4, 1, comprido - 1, "south", RUA, RUA, "minecraft:empty")
     if segue:
         soquete(p, 4, 1, 0, "north", RUA, segue)

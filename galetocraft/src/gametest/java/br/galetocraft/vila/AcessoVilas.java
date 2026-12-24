@@ -1,5 +1,6 @@
 package br.galetocraft.vila;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
@@ -12,8 +13,12 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
+import net.minecraft.world.level.levelgen.structure.StructurePiece;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
 import org.jspecify.annotations.Nullable;
 
 /** Abre às cenas de teste (que ficam em outro pacote) o que as vilas guardam para si. */
@@ -23,6 +28,51 @@ public final class AcessoVilas {
 		public BlockPos posto() {
 			return oficio == null ? onde : onde.relative(frente.getOpposite());
 		}
+	}
+
+	/** Uma rua no mundo: o primeiro bloco livre em cima dela em cada passo, contado da praça. */
+	public record Rua(String nome, BlockPos canto, Rotation giro, int[] passos) {
+		/** O lugar dos pés no passo t, na coluna x (a pista vai de 2 a 6). */
+		public BlockPos lugar(int x, int t) {
+			return Nivel.lugar(canto, giro, passos.length, x, t).atY(passos[t]);
+		}
+
+		public int degraus() {
+			int n = 0;
+			for (int t = 1; t < passos.length; t++)
+				n += Math.abs(passos[t] - passos[t - 1]);
+			return n;
+		}
+	}
+
+	/** As peças de uma vila, com as ruas na altura em que elas passam de verdade. */
+	public record Terreno(List<Rua> ruas, List<PoolElementStructurePiece> casas) {
+		/** De que peça é este lugar, ou nulo. */
+		public @Nullable String peca(BlockPos b) {
+			for (PoolElementStructurePiece p : casas)
+				if (p.getBoundingBox().isInside(b))
+					return p.getElement().toString();
+			for (Rua r : ruas) {
+				final int t = Nivel.passo(r.canto, r.giro, r.passos.length, b.getX(), b.getZ());
+				if (t >= 0 && t < r.passos.length && Math.abs(b.getY() - r.passos[t]) <= 2 && Math.abs(b.getX() - r.lugar(4, t).getX()) <= 4 && Math.abs(b.getZ() - r.lugar(4, t).getZ()) <= 4)
+					return r.nome;
+			}
+			return null;
+		}
+	}
+
+	public static Terreno terreno(ServerLevel m, StructureStart vila) {
+		final List<Rua> ruas = new ArrayList<>();
+		final List<PoolElementStructurePiece> casas = new ArrayList<>();
+		for (StructurePiece p : vila.getPieces()) {
+			final PoolElementStructurePiece q = (PoolElementStructurePiece) p;
+			if (Nivel.ehRua(q))
+				ruas.add(new Rua(q.getElement().toString(), q.getPosition(), q.getRotation(), Nivel.daRua(q.getPosition(), q.getRotation(), q.getElement().getSize(m.getStructureManager(), Rotation.NONE).getZ(),
+						m.getChunkSource().getGenerator(), m, m.getChunkSource().randomState())));
+			else
+				casas.add(q);
+		}
+		return new Terreno(ruas, casas);
 	}
 
 	private AcessoVilas() {}

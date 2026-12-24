@@ -246,6 +246,7 @@ E = Estilo(
     mureta="mud_bricks*3|packed_mud*2",
     sebe="jungle_leaves[persistent=true]*9|azalea_leaves[persistent=true]*5|flowering_azalea_leaves[persistent=true]*3",
     pe=ESTACA, guia="mangrove*3|jungle*2",
+    degrau="jungle_stairs", degrau_da_cidade="mud_brick_stairs", aterro="packed_mud", arrimo="mud_bricks", ponte="jungle_planks", estaca=ESTACA,
     arvore=lambda p, x, y, z, s: acai(p, x, y, z, 9, s),
     sombra=lambda p, x, y, z, s: ingazeiro(p, x, y, z, 5, s),
     alta=lambda p, x, y, z, s: acai(p, x, y, z, 9 + s % 2, s),

@@ -1,7 +1,7 @@
 """Junta as plantas de um estilo com o traçado e escreve os arquivos de mundo: peças (.nbt), conjuntos, construções e etiquetas.
 
 Um conjunto é a lista do que pode entrar num encaixe. Peças da praça e lotes são rígidas (escrevem o próprio chão e o próprio ar); as
-ruas acompanham o terreno, bloco por bloco.
+ruas sobem e descem com o morro, de degrau em degrau (estrada.py).
 """
 import json
 import shutil
@@ -32,7 +32,7 @@ class Obra:
 
     # ---- cadastro
     def peca(self, nome, p, solta=False, **praca):
-        """solta: a peça acompanha o terreno (rua)."""
+        """solta: a peça sobe e desce com o morro (rua)."""
         if any(t in ("capacho", "banca", "ladrilho") for t, *_ in p.marcas):
             p.lembrar(self.e.id, **praca)
         self.pecas[nome] = p
@@ -152,7 +152,12 @@ class Obra:
     # ---- arquivos
     def elemento(self, nome):
         if nome in self.solo:
-            return dict(element_type="minecraft:legacy_single_pool_element", location=self.raiz + nome, processors=NS + "rua", projection="terrain_matching")
+            p = self.pecas[nome]
+            capim = dict(input_predicate=dict(block="minecraft:dirt_path", predicate_type="minecraft:random_block_match", probability=.06),
+                location_predicate=dict(predicate_type="minecraft:always_true"), output_state=dict(Name="minecraft:grass_block", Properties=dict(snowy="false")))
+            estrada = dict(processor_type=NS + "estrada", comprido=p.tam[2], **{k: dict(Name=n, **(dict(Properties=v) if v else {})) for k, (n, v) in p.estrada.items()})
+            return dict(element_type="minecraft:legacy_single_pool_element", location=self.raiz + nome, processors=dict(processors=[dict(processor_type="minecraft:rule", rules=[capim]), estrada]),
+                projection="terrain_matching")
         return dict(element_type="minecraft:single_pool_element", location=self.raiz + nome, processors=dict(processors=[]), projection="rigid")
 
     def arquivos(self):
@@ -176,10 +181,6 @@ def gerais(estilos):
     def espalha(quem, **mais):
         return dict(type="minecraft:random_spread", **ESPALHA[quem], **mais)
 
-    regra = lambda b, acha, vira, sorte=None: dict(
-        input_predicate=dict(block=b, predicate_type="minecraft:block_match") if sorte is None else dict(block=b, predicate_type="minecraft:random_block_match", probability=sorte),
-        location_predicate=dict(block=acha, predicate_type="minecraft:block_match") if acha else dict(predicate_type="minecraft:always_true"), output_state=vira)
-    agua = dict(Name="minecraft:water", Properties=dict(level="0"))
     construcoes = [NS + t + "_" + e for e in estilos for t in TAMANHOS]
     return {
         # as nossas vilas tomam o lugar das do jogo; as antigas continuam nos arquivos
@@ -189,11 +190,6 @@ def gerais(estilos):
         "galetocraft/tags/worldgen/structure/vilas.json": dict(values=construcoes),
         "minecraft/tags/worldgen/structure/village.json": dict(values=["#galetocraft:vilas"]),
         "galetocraft/tags/block/chao_de_rua.json": dict(values=list(CHAO_DE_RUA)),
-        # onde a rua passa por cima d'água ela vira ponte, e a beira dela continua água
-        "galetocraft/worldgen/processor_list/rua.json": dict(processors=[dict(processor_type="minecraft:rule", rules=[
-            *(regra("minecraft:" + b, "minecraft:water", agua) for b in ("grass_block", "sand")),
-            *(regra("minecraft:" + b, "minecraft:water", dict(Name="minecraft:spruce_planks")) for b in ("dirt_path", "cobblestone", "stone_bricks", "andesite")),
-            regra("minecraft:dirt_path", None, dict(Name="minecraft:grass_block", Properties=dict(snowy="false")), .06)])]),
         "galetocraft/loot_table/chests/vila/casa.json": BAU,
     }
 

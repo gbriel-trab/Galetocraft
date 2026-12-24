@@ -5,6 +5,7 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -22,6 +23,7 @@ import br.galetocraft.vila.Vila;
 import br.galetocraft.vila.Vilas;
 import com.mojang.datafixers.util.Pair;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
@@ -35,6 +37,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -220,7 +223,8 @@ public final class VilaNoMundoCena implements CenaNoJogo {
 			return new VilaCena.Lugar(v.tamanho(), c, s.getBoundingBox(), ((PoolElementStructurePiece) s.getPieces().getFirst()).getRotation());
 		});
 		palco.conferirIgual(0, palco.noServidor(p -> EstruturasCena.marcas((ServerLevel) p.level(), new ChunkPos(c), raio)), nome + ": blocos de montagem esquecidos");
-		final Agua agua = agua(palco, l);
+		asRuas(palco, c, nome);
+		final Set<BlockPos> agua = correndo(palco, l);
 		final int[] mato = mato(palco, c);
 		palco.conferirIgual(0, mato[0], nome + ": lava dentro da vila ou na beira dela");
 		palco.log(nome + ": " + mato[1] + " folhas de árvores do Minecraft por cima da vila");
@@ -231,12 +235,7 @@ public final class VilaNoMundoCena implements CenaNoJogo {
 		Relogio.acelerar(palco, 600);
 		palco.conferirIgual(List.of(), VilaCena.malPostos(palco, l), nome + ": ninguém mal posto meio minuto depois");
 		palco.conferirIgual(List.of(), VilaCena.umNoOutro(palco), nome + ": ninguém no lugar de outro");
-		final Agua depois = agua(palco, l);
-		palco.log(nome + ": água parada " + agua.parada + " e depois " + depois.parada + "; correndo " + agua.correndo.size() + " e depois " + depois.correndo.size());
-		final List<BlockPos> novas = depois.correndo.stream().filter(b -> !agua.correndo.contains(b)).toList();
-		if (novas.size() > 12)
-			palco.log(nome + ": água nova em " + porPeca(palco, c, novas));
-		palco.conferir(novas.size() <= 12, nome + ": a água não escorre pela vila");
+		aguaNova(palco, l, agua, nome);
 		final double alto = v.tamanho().equals("cidade") ? 48 : v.tamanho().equals("vila") ? 34 : 26, longe = alto * 1.25;
 		VilaCena.foto(palco, doAr(palco, l.ponto(longe * 0.75, alto, longe)), l.ponto(0, 0, -4), nome + "_alto_sul");
 		VilaCena.foto(palco, doAr(palco, l.ponto(-longe * 0.75, alto, -longe)), l.ponto(0, 0, 4), nome + "_alto_norte");
@@ -311,44 +310,77 @@ public final class VilaNoMundoCena implements CenaNoJogo {
 		return m.structureManager().startsForStructure(new ChunkPos(praca), t -> todas.wrapAsHolder(t).is(VILAS)).getFirst();
 	}
 
-	private record Agua(int parada, Set<BlockPos> correndo) {}
-
-	/** Água parada e água correndo dentro da vila. */
-	private static Agua agua(Palco palco, VilaCena.Lugar l) {
+	/** A água que corre na caixa da vila e um pouco em volta. */
+	private static Set<BlockPos> correndo(Palco palco, VilaCena.Lugar l) {
 		return palco.noServidor(p -> {
-			int parada = 0;
-			final Set<BlockPos> correndo = new HashSet<>();
-			for (BlockPos b : BlockPos.betweenClosed(l.caixa().minX(), l.caixa().minY(), l.caixa().minZ(), l.caixa().maxX(), l.praca().getY() + 12, l.caixa().maxZ())) {
+			final Set<BlockPos> r = new HashSet<>();
+			for (BlockPos b : BlockPos.betweenClosed(l.caixa().minX(), l.caixa().minY() - 12, l.caixa().minZ(), l.caixa().maxX(), l.praca().getY() + 24, l.caixa().maxZ())) {
 				final FluidState f = p.level().getFluidState(b);
-				if (f.isSource())
-					parada++;
-				else if (!f.isEmpty())
-					correndo.add(b.immutable());
+				if (!f.isEmpty() && !f.isSource())
+					r.add(b.immutable());
 			}
-			return new Agua(parada, correndo);
+			return r;
 		});
 	}
 
-	/** De que peça cada bloco está dentro (ou mais perto), com alguns lugares para ir olhar. */
-	private static String porPeca(Palco palco, BlockPos praca, List<BlockPos> onde) {
-		return palco.noServidor(p -> {
-			final Map<String, List<BlockPos>> m = new TreeMap<>();
-			for (BlockPos b : onde) {
-				String nome = "";
-				double perto = Double.MAX_VALUE;
-				for (StructurePiece peca : comeco((ServerLevel) p.level(), praca).getPieces()) {
-					final BoundingBox x = peca.getBoundingBox();
-					final double d = x.isInside(b) ? 0 : x.getCenter().distSqr(b);
-					if (d < perto) {
-						perto = d;
-						nome = (d == 0 ? "" : "perto de ") + ((PoolElementStructurePiece) peca).getElement();
-					}
+	/** Uma cachoeira do mato ao lado é do mundo; água nova numa casa, na praça ou na rua é vazamento, e o registro diz de que nascente ela saiu. */
+	private static void aguaNova(Palco palco, VilaCena.Lugar l, Set<BlockPos> antes, String nome) {
+		final Map<String, List<BlockPos>> onde = new TreeMap<>();
+		final List<BlockPos> fora = new ArrayList<>();
+		final Set<BlockPos> depois = correndo(palco, l);
+		palco.fazerNoServidor(p -> {
+			final AcessoVilas.Terreno vila = AcessoVilas.terreno((ServerLevel) p.level(), comeco((ServerLevel) p.level(), l.praca()));
+			for (BlockPos b : depois)
+				if (!antes.contains(b)) {
+					final String peca = vila.peca(b);
+					if (peca == null)
+						fora.add(b);
+					else
+						onde.computeIfAbsent(peca, k -> new ArrayList<>()).add(b);
 				}
-				m.computeIfAbsent(nome, k -> new ArrayList<>()).add(b);
-			}
-			final StringBuilder s = new StringBuilder();
-			m.forEach((nome, l) -> s.append("\n    ").append(l.size()).append(" em ").append(nome).append(": ").append(l.stream().sorted(Comparator.comparingInt(b -> -b.getY())).limit(4).map(BlockPos::toShortString).toList()));
-			return s.toString();
+			for (List<BlockPos> novas : List.copyOf(onde.values()))
+				for (BlockPos b : novas)
+					for (Direction d : Direction.values())
+						if (d != Direction.DOWN && p.level().getFluidState(b.relative(d)).isSource())
+							onde.computeIfAbsent("(nascente em " + (vila.peca(b.relative(d)) == null ? "lugar do mato" : vila.peca(b.relative(d))) + ")", k -> new ArrayList<>()).add(b.relative(d));
 		});
+		palco.log(nome + ": água correndo antes " + antes.size() + ", depois " + depois.size() + ", nova fora das peças " + fora.size());
+		onde.forEach((peca, b) -> palco.log("    água nova: " + b.size() + " em " + peca + ": " + b.stream().limit(5).map(BlockPos::toShortString).toList()));
+		palco.conferir(onde.entrySet().stream().filter(e -> !e.getKey().startsWith("(")).mapToInt(e -> e.getValue().size()).sum() <= 12, nome + ": a água não escorre pela vila");
+		if (fora.size() > 40) {
+			final BlockPos b = fora.stream().max(Comparator.comparingInt(BlockPos::getY)).orElseThrow();
+			VilaCena.foto(palco, doAr(palco, b.getCenter().add(12, 9, 12)), b.getCenter(), nome + "_agua_do_mato");
+		}
+	}
+
+	/** Cada rua está na altura que a conta deu, de ponta a ponta: chão firme embaixo, dois blocos livres em cima e um degrau onde ela sobe. */
+	private static void asRuas(Palco palco, BlockPos praca, String nome) {
+		final List<String> ruins = new ArrayList<>();
+		final List<AcessoVilas.Rua> ruas = palco.noServidor(p -> {
+			final ServerLevel m = (ServerLevel) p.level();
+			final List<AcessoVilas.Rua> l = AcessoVilas.terreno(m, comeco(m, praca)).ruas();
+			for (AcessoVilas.Rua r : l)
+				for (int t = 0; t < r.passos().length; t++)
+					for (int x = 3; x <= 5; x++) {
+						final BlockPos pe = r.lugar(x, t);
+						final boolean degrau = m.getBlockState(pe).getBlock() instanceof StairBlock, sobe = t > 0 && r.passos()[t - 1] > r.passos()[t] || t + 1 < r.passos().length && r.passos()[t + 1] > r.passos()[t];
+						if (m.getBlockState(pe.below()).getCollisionShape(m, pe.below()).isEmpty() && !m.getFluidState(pe).isEmpty())
+							continue; // por cima d'água ela passa na altura da água
+						if (m.getBlockState(pe.below()).getCollisionShape(m, pe.below()).isEmpty() || !degrau && !m.getBlockState(pe).getCollisionShape(m, pe).isEmpty() || !m.getBlockState(pe.above()).getCollisionShape(m, pe.above()).isEmpty())
+							ruins.add(r.nome() + " passo " + t + " em " + pe.toShortString() + ": " + m.getBlockState(pe.below()) + " / " + m.getBlockState(pe));
+						else if (degrau && !sobe)
+							ruins.add(r.nome() + " passo " + t + " em " + pe.toShortString() + ": degrau à toa");
+					}
+			return l;
+		});
+		for (AcessoVilas.Rua r : ruas)
+			palco.log(nome + ": " + r.nome() + " de " + r.lugar(4, 0).toShortString() + ": " + Arrays.toString(r.passos()));
+		palco.conferirIgual(List.of(), ruins, nome + ": as ruas se andam de ponta a ponta");
+		final AcessoVilas.Rua ingreme = ruas.stream().max(Comparator.comparingInt(AcessoVilas.Rua::degraus)).orElseThrow();
+		if (ingreme.degraus() > 1) {
+			final int fim = ingreme.passos().length - 1;
+			VilaCena.foto(palco, doAr(palco, ingreme.lugar(4, fim).getCenter().add(0, 6, 0).add(ingreme.lugar(4, fim).getCenter().subtract(ingreme.lugar(4, fim / 2).getCenter()).normalize().scale(7))), ingreme.lugar(4, fim / 2).getCenter(), nome + "_ladeira_de_baixo");
+			VilaCena.foto(palco, doAr(palco, ingreme.lugar(16, fim / 2).getCenter().add(0, 9, 0)), ingreme.lugar(4, fim / 2).getCenter(), nome + "_ladeira_de_lado");
+		}
 	}
 }
