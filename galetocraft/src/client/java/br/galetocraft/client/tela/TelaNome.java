@@ -131,6 +131,7 @@ public class TelaNome extends TelaBase {
 		caixa.visible = sim;
 		caixa.setFocused(sim);
 		setFocused(sim ? caixa : null);
+		toque.mouse();
 	}
 
 	@Override

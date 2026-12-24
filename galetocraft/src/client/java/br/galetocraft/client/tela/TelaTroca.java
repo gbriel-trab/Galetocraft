@@ -21,7 +21,6 @@ import br.galetocraft.lacos.Troca;
 import br.galetocraft.texto.Textos;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.util.FormattedCharSequence;
 
 /**
@@ -31,11 +30,6 @@ import net.minecraft.util.FormattedCharSequence;
  */
 public class TelaTroca extends TelaBase {
 	private static final int LARGURA = 404, ALTURA = 226, CELULA = 26, COLUNAS = 5, FILAS = 6;
-	private int fila;
-
-	private record Area(String nome, int x, int y, int w, int h, Runnable acao) {}
-
-	private final List<Area> areas = new ArrayList<>();
 
 	public TelaTroca() {
 		super(Textos.t("troca.titulo"));
@@ -53,9 +47,10 @@ public class TelaTroca extends TelaBase {
 	}
 
 	@Override
-	public void render(GuiGraphics g, int mx, int my, float tick) {
-		super.render(g, mx, my, tick);
-		areas.clear();
+	public void render(GuiGraphics g, int mouseX, int mouseY, float tick) {
+		super.render(g, mouseX, mouseY, tick);
+		toque.comecar();
+		final int mx = toque.ponteiroX(mouseX), my = toque.ponteiroY(mouseY);
 		final Troca.Estado e = TrocaNoAr.estado();
 		if (e == null)
 			return;
@@ -70,8 +65,8 @@ public class TelaTroca extends TelaBase {
 		g.drawString(font, Textos.s("troca.voce_da"), meuX, y + 14, Terreiro.DOURADO, true);
 		g.drawString(font, LivroAntigo.caber(font, Textos.s("troca.recebe", e.nome()), CartaoDaTroca.L), deleX, y + 14, Terreiro.DOURADO, true);
 		final boolean fechado = e.minha().isPresent() && e.dele().isPresent();
-		cartao(g, meuX, topo, e.minha().orElse(null), fechado, mx, my, dica);
-		cartao(g, deleX, topo, e.dele().orElse(null), fechado, mx, my, dica);
+		cartao(g, "minha", meuX, topo, e.minha().orElse(null), fechado, mx, my, dica);
+		cartao(g, "dele", deleX, topo, e.dele().orElse(null), fechado, mx, my, dica);
 
 		final int by = y + ALTURA - 26, cy = topo + CartaoDaTroca.A + 3, cw = 2 * CartaoDaTroca.L + 6;
 		final int melhor = eq.maiorNivel();
@@ -91,32 +86,29 @@ public class TelaTroca extends TelaBase {
 		botao(g, "desistir", meuX, by, 100, Textos.s("troca.desistir"), true, mx, my, () -> ClientPlayNetworking.send(new Troca.Desistir()));
 		botao(g, "fechar", meuX + 106, by, cw - 106, Textos.s(fechado ? "troca.mostrar" : e.minha().isEmpty() ? "troca.escolha" : "troca.espere", e.nome()), fechado,
 				mx, my, this::onClose);
+		toque.contorno(g);
 		if (!dica.isEmpty())
 			Terreiro.dica(g, font, dica, mx, my);
 	}
 
 	private void botao(GuiGraphics g, String nome, int x, int y, int w, String txt, boolean ativo, int mx, int my, Runnable acao) {
-		Terreiro.botao(g, font, x, y, w, 19, LivroAntigo.caber(font, txt, w - 8), ativo && Galinheiro.sobre(mx, my, x, y, w, 19), ativo);
-		if (ativo)
-			areas.add(new Area(nome, x, y, w, 19, acao));
+		botao(g, nome, x, y, w, 19, LivroAntigo.caber(font, txt, w - 8), ativo, mx, my, acao);
 	}
 
 	private void meus(GuiGraphics g, EquipeTreinador eq, UUID oferta, int x, int y, int mx, int my, List<FormattedCharSequence> dica) {
 		final List<Guardado> todos = Stream.concat(eq.equipe().stream(), eq.reservas().stream()).toList();
-		final int filas = (todos.size() + COLUNAS - 1) / COLUNAS;
-		fila = Math.clamp(fila, 0, Math.max(0, filas - FILAS));
+		final int primeiro = COLUNAS * rolagem.medir((todos.size() + COLUNAS - 1) / COLUNAS, FILAS);
 		g.drawString(font, Textos.s("troca.seus"), x, y - 11, Terreiro.DOURADO, true);
-		if (fila > 0)
-			g.drawString(font, "▲", x + COLUNAS * CELULA - 14, y - 11, Terreiro.SUAVE, true);
-		if (fila + FILAS < filas)
-			g.drawString(font, "▼", x + COLUNAS * CELULA - 7, y - 11, Terreiro.SUAVE, true);
+		rolagem.setasNaMadeira(g, font, toque, x + COLUNAS * CELULA, y - 11, mx, my);
 		g.fill(x, y, x + COLUNAS * CELULA, y + FILAS * CELULA, 0x66140A04);
 		g.renderOutline(x - 1, y - 1, COLUNAS * CELULA + 2, FILAS * CELULA + 2, COR_BORDA_FRACA);
-		for (int i = 0; i < COLUNAS * FILAS && fila * COLUNAS + i < todos.size(); i++) {
-			final Guardado q = todos.get(fila * COLUNAS + i);
+		for (int i = 0; i < COLUNAS * FILAS && primeiro + i < todos.size(); i++) {
+			final Guardado q = todos.get(primeiro + i);
 			final int cx = x + i % COLUNAS * CELULA, cy = y + i / COLUNAS * CELULA;
 			final Troca.Trava trava = Troca.trava(eq, q);
-			final boolean pode = trava == Troca.Trava.NENHUMA, este = q.id().equals(oferta), sobre = Galinheiro.sobre(mx, my, cx, cy, CELULA, CELULA);
+			final boolean pode = trava == Troca.Trava.NENHUMA, este = q.id().equals(oferta);
+			final boolean sobre = pode ? toque.por("meu" + (primeiro + i), cx, cy, CELULA, CELULA, mx, my, () -> oferecer(este ? null : q.id()))
+					: toque.ler("travado" + (primeiro + i), cx, cy, CELULA, CELULA, mx, my);
 			if (este || sobre)
 				g.fill(cx + 1, cy + 1, cx + CELULA - 1, cy + CELULA - 1, este ? 0xFF6E4A1C : 0x50FFE0A0);
 			figura(g, q.especie(), cx + 2, cy + 2, CELULA - 4, pode ? 0xFFFFFFFF : 0x60FFFFFF);
@@ -127,7 +119,6 @@ public class TelaTroca extends TelaBase {
 			else {
 				final String nv = String.valueOf(q.individuo().nivel());
 				g.drawString(font, nv, cx + CELULA - 2 - font.width(nv), cy + CELULA - 9, Terreiro.TEXTO, true);
-				areas.add(new Area("meu" + (fila * COLUNAS + i), cx, cy, CELULA, CELULA, () -> oferecer(este ? null : q.id())));
 			}
 			Galinheiro.pena(g, q, cx + 1, cy + 1);
 			if (sobre) {
@@ -143,43 +134,27 @@ public class TelaTroca extends TelaBase {
 		ClientPlayNetworking.send(new Troca.Oferecer(Optional.ofNullable(id)));
 	}
 
-	/** O cartão, com a dica do golpe embaixo do mouse. */
-	private void cartao(GuiGraphics g, int x, int y, Guardado q, boolean fechado, int mx, int my, List<FormattedCharSequence> dica) {
+	/** O cartão; o nome e cada golpe dele têm dica. */
+	private void cartao(GuiGraphics g, String nome, int x, int y, Guardado q, boolean fechado, int mx, int my, List<FormattedCharSequence> dica) {
 		CartaoDaTroca.desenhar(Pincel.naTela(g, font), font, x, y, q, fechado);
-		if (q == null || !Galinheiro.sobre(mx, my, x, y, CartaoDaTroca.L, CartaoDaTroca.A))
+		if (q == null)
 			return;
-		final int linha = (my - y - 84) / 11;
-		final var esp = DadosGaletocraft.get().especie(q.especie());
-		final List<Golpe> golpes = esp == null ? List.of() : Aprendizado.get().equipados(esp.numero(), q.individuo());
-		if (my >= y + 84 && linha < golpes.size() && linha < 5) {
-			final Aprendizado.Item i = Aprendizado.get().item(golpes.get(linha).id());
-			if (i != null)
-				dica.addAll(DicaGolpe.linhas(font, i));
-		} else if (my < y + 26) {
+		if (toque.ler(nome, x, y, CartaoDaTroca.L, 26, mx, my)) {
 			dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Apelidos.nome(q)));
 			if (q.individuo().penaDourada())
 				dica.addAll(Galinheiro.dicaDaPena(font));
 		}
-	}
-
-	@Override
-	public boolean mouseClicked(MouseButtonEvent evento, boolean duplo) {
-		for (Area a : List.copyOf(areas))
-			if (Galinheiro.sobre(evento.x(), evento.y(), a.x(), a.y(), a.w(), a.h())) {
-				a.acao().run();
-				return true;
-			}
-		return super.mouseClicked(evento, duplo);
-	}
-
-	@Override
-	public boolean mouseScrolled(double mx, double my, double sx, double sy) {
-		fila -= (int) Math.signum(sy);
-		return true;
+		final var esp = DadosGaletocraft.get().especie(q.especie());
+		final List<Golpe> golpes = esp == null ? List.of() : Aprendizado.get().equipados(esp.numero(), q.individuo());
+		for (int i = 0; i < Math.min(5, golpes.size()); i++) {
+			final Aprendizado.Item item = Aprendizado.get().item(golpes.get(i).id());
+			if (item != null && toque.ler(nome + ".golpe" + i, x, y + 84 + i * 11, CartaoDaTroca.L, 11, mx, my))
+				dica.addAll(DicaGolpe.linhas(font, item));
+		}
 	}
 
 	/** Para o teste automático: o meio de "meu0", "meu1"…, "desistir" ou "fechar" (null se não está aceso). */
 	public double[] testeLugar(String nome) {
-		return areas.stream().filter(a -> a.nome().equals(nome)).findFirst().map(a -> new double[] { a.x() + a.w() / 2.0, a.y() + a.h() / 2.0 }).orElse(null);
+		return toque.meio(nome);
 	}
 }

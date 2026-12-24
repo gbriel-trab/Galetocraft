@@ -16,7 +16,7 @@ import br.galetocraft.texto.Textos.Lingua;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.sounds.SoundEvents;
@@ -38,13 +38,11 @@ public class TelaCompadres extends TelaBase {
 	private UUID outro;
 	/** O golpe que cada lado ensina: [0] o da esquerda, [1] o da direita. */
 	private final String[] ensina = { "", "" };
-	private final int[] rolagem = { 0, 0 };
+	private final Rolagem[] listas = { new Rolagem("0"), new Rolagem("1") };
 	private final Segurar segurar = new Segurar(24);
 	private int agora, mandou = -1, partiu = -1;
-
-	private record Area(int x, int y, int w, int h, Runnable acao) {}
-
-	private final List<Area> areas = new ArrayList<>();
+	/** Onde está o ponteiro, para o Page Down rolar a lista desse lado. */
+	private int ponteiro;
 
 	public TelaCompadres(Screen pai, UUID galeto) {
 		super(Textos.t("compadres.titulo"));
@@ -73,7 +71,8 @@ public class TelaCompadres extends TelaBase {
 			return;
 		outro = quem;
 		ensina[0] = ensina[1] = "";
-		rolagem[0] = rolagem[1] = 0;
+		listas[0].topo();
+		listas[1].topo();
 		segurar.esvaziar();
 	}
 
@@ -126,9 +125,11 @@ public class TelaCompadres extends TelaBase {
 	// ---------------------------------------------------------------- desenho
 
 	@Override
-	public void render(GuiGraphics g, int mx, int my, float tick) {
-		super.render(g, mx, my, tick);
-		areas.clear();
+	public void render(GuiGraphics g, int mouseX, int mouseY, float tick) {
+		super.render(g, mouseX, mouseY, tick);
+		toque.comecar();
+		final int mx = toque.ponteiroX(mouseX), my = toque.ponteiroY(mouseY);
+		ponteiro = mx;
 		final EquipeTreinador eq = equipe();
 		final Guardado a = eq.achar(eu);
 		if (a == null)
@@ -173,13 +174,11 @@ public class TelaCompadres extends TelaBase {
 
 		final int by = y + ALTURA - 27, bw = 200, bx = x + (LARGURA - bw) / 2;
 		if (partiu >= 0 || b == null) {
-			if (partiu < 0 || agora - partiu >= COME) {
-				Terreiro.botao(g, font, bx + 40, by, bw - 80, 19, Textos.s("tela.voltar"), Galinheiro.sobre(mx, my, bx + 40, by, bw - 80, 19), true);
-				areas.add(new Area(bx + 40, by, bw - 80, 19, this::onClose));
-			}
-		} else {
-			segurar.desenhar(g, font, bx, by, bw, 19, Textos.s(pode() || mandou >= 0 ? "compadres.segure" : "compadres.escolha"), mx, my, tick, pode(), 0xFFB87A1C);
-		}
+			if (partiu < 0 || agora - partiu >= COME)
+				botao(g, "voltar", bx + 40, by, bw - 80, 19, Textos.s("tela.voltar"), true, mx, my, this::onClose);
+		} else
+			segurar.desenhar(g, font, toque, "dividir", bx, by, bw, 19, Textos.s(pode() || mandou >= 0 ? "compadres.segure" : "compadres.escolha"), mx, my, tick, pode(), 0xFFB87A1C);
+		toque.contorno(g);
 		if (!dica.isEmpty())
 			Terreiro.dica(g, font, dica, mx, my);
 	}
@@ -230,7 +229,7 @@ public class TelaCompadres extends TelaBase {
 	private void quemDivide(GuiGraphics g, List<Guardado> outros, int cx, int y, int mx, int my, List<FormattedCharSequence> dica) {
 		int x = cx - outros.size() * (LADO + 2) / 2;
 		for (Guardado o : outros) {
-			final boolean ele = o.id().equals(outro), sobre = Galinheiro.sobre(mx, my, x, y, LADO, LADO);
+			final boolean ele = o.id().equals(outro), sobre = toque.por("outro." + o.id(), x, y, LADO, LADO, mx, my, () -> escolher(o.id()));
 			g.fill(x, y, x + LADO, y + LADO, ele ? 0xFF5A3A22 : 0xC0201008);
 			figura(g, o.especie(), x + 1, y + 1, LADO - 2, ele || sobre || outro == null ? 0xFFFFFFFF : 0xB0FFFFFF);
 			g.renderOutline(x, y, LADO, LADO, ele ? COR_BORDA : sobre ? BRANCO : COR_BORDA_FRACA);
@@ -238,7 +237,6 @@ public class TelaCompadres extends TelaBase {
 				g.fill(x + 4, y + LADO + 1, x + LADO - 4, y + LADO + 3, COR_BORDA);
 			if (sobre)
 				dica.addAll(Galinheiro.dica(font, o));
-			areas.add(new Area(x, y, LADO, LADO, () -> escolher(o.id())));
 			x += LADO + 2;
 		}
 	}
@@ -247,28 +245,25 @@ public class TelaCompadres extends TelaBase {
 	private void lista(GuiGraphics g, int lado, Guardado professor, Guardado aluno, int x, int y, int mx, int my, List<FormattedCharSequence> dica) {
 		final Lingua l = Lingua.daTela();
 		final List<Aprendizado.Item> itens = Aprendizado.paraLer(Compadres.ensina(professor, aluno), l);
-		g.drawString(font, Textos.s("compadres.ensina", especie(professor).nome()), x, y, Terreiro.DOURADO, true);
-		if (Galinheiro.sobre(mx, my, x, y - 1, COLUNA - 14, 11))
+		g.drawString(font, LivroAntigo.caber(font, Textos.s("compadres.ensina", especie(professor).nome()), COLUNA - 28), x, y, Terreiro.DOURADO, true);
+		if (toque.ler("ensina" + lado, x, y - 1, COLUNA - 28, 11, mx, my))
 			dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("compadres.fora.dica")));
 		final int ly = y + 11;
 		g.fill(x, ly, x + COLUNA, ly + LINHAS * LINHA + 2, 0x66140A04);
 		g.renderOutline(x, ly, COLUNA, LINHAS * LINHA + 2, COR_BORDA_FRACA);
 		if (itens.isEmpty())
 			g.drawCenteredString(font, Textos.s("compadres.nada"), x + COLUNA / 2, ly + 28, Terreiro.SUAVE);
-		rolagem[lado] = Math.clamp(rolagem[lado], 0, Math.max(0, itens.size() - LINHAS));
-		for (int i = 0; i < LINHAS && rolagem[lado] + i < itens.size(); i++) {
-			final Aprendizado.Item item = itens.get(rolagem[lado] + i);
+		final int primeiro = listas[lado].medir(itens.size(), LINHAS);
+		listas[lado].setasNaMadeira(g, font, toque, x + COLUNA, y, mx, my);
+		for (int i = 0; i < LINHAS && primeiro + i < itens.size(); i++) {
+			final Aprendizado.Item item = itens.get(primeiro + i);
 			final int iy = ly + 1 + i * LINHA;
-			final boolean sobre = Galinheiro.sobre(mx, my, x + 1, iy, COLUNA - 2, LINHA), este = item.id().equals(ensina[lado]);
+			final boolean sobre = toque.por("golpe" + lado + "." + item.id(), x + 1, iy, COLUNA - 2, LINHA, mx, my, () -> ensinar(lado, item.id())),
+					este = item.id().equals(ensina[lado]);
 			golpe(g, item, x + 1, iy, COLUNA - 2, este, sobre);
 			if (sobre)
 				dica.addAll(DicaGolpe.linhas(font, item));
-			areas.add(new Area(x + 1, iy, COLUNA - 2, LINHA, () -> ensinar(lado, item.id())));
 		}
-		if (rolagem[lado] > 0)
-			g.drawString(font, "▲", x + COLUNA - 14, y, Terreiro.SUAVE, true);
-		if (rolagem[lado] + LINHAS < itens.size())
-			g.drawString(font, "▼", x + COLUNA - 7, y, Terreiro.SUAVE, true);
 		// o que o aluno perde
 		final String antigo = aluno.individuo().golpeDeCompadre();
 		final int ay = ly + LINHAS * LINHA + 4;
@@ -276,7 +271,7 @@ public class TelaCompadres extends TelaBase {
 			final String nome = Aprendizado.get().item(antigo).nome(l);
 			g.blitSprite(RenderPipelines.GUI_TEXTURED, MeusRedutos.sprite("compadre"), x, ay - 1, 9, 9);
 			g.drawString(font, LivroAntigo.caber(font, "! " + Textos.s("compadres.esquece", especie(aluno).nome(), nome), COLUNA - 12), x + 12, ay, 0xFFFF9A7A, true);
-			if (Galinheiro.sobre(mx, my, x, ay - 1, COLUNA, 10)) {
+			if (toque.ler("esquece" + lado, x, ay - 1, COLUNA, 10, mx, my)) {
 				dica.addAll(Galinheiro.frase(font, 0xFF9A7A, Textos.t("compadres.esquece", Apelidos.nome(aluno), nome)));
 				dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("compadres.esquece.dica")));
 			}
@@ -305,34 +300,24 @@ public class TelaCompadres extends TelaBase {
 		g.fill(x, y + 14, x + COLUNA, y + 14 + LINHA + 6, 0x66140A04);
 		g.renderOutline(x, y + 14, COLUNA, LINHA + 6, COR_BORDA);
 		golpe(g, item, x + 2, y + 17, COLUNA - 4, false, false);
-		if (Galinheiro.sobre(mx, my, x, y + 14, COLUNA, LINHA + 6))
+		if (toque.ler("aprendeu." + quem.id(), x, y + 14, COLUNA, LINHA + 6, mx, my))
 			dica.addAll(DicaGolpe.linhas(font, item));
 	}
 
-	// ---------------------------------------------------------------- mouse
+	// ---------------------------------------------------------------- as duas listas
 
-	@Override
-	public boolean mouseClicked(MouseButtonEvent evento, boolean duplo) {
-		if (segurar.clicar(evento.x(), evento.y()))
-			return true;
-		for (Area a : List.copyOf(areas))
-			if (Galinheiro.sobre(evento.x(), evento.y(), a.x(), a.y(), a.w(), a.h())) {
-				a.acao().run();
-				return true;
-			}
-		return super.mouseClicked(evento, duplo);
-	}
-
-	@Override
-	public boolean mouseReleased(MouseButtonEvent evento) {
-		segurar.soltar();
-		return super.mouseReleased(evento);
+	private Rolagem desteLado(double x) {
+		return listas[x < width / 2.0 ? 0 : 1];
 	}
 
 	@Override
 	public boolean mouseScrolled(double mx, double my, double sx, double sy) {
-		rolagem[mx < width / 2.0 ? 0 : 1] -= (int) Math.signum(sy);
-		return true;
+		return desteLado(mx).roda(sy);
+	}
+
+	@Override
+	public boolean keyPressed(KeyEvent evento) {
+		return desteLado(ponteiro).tecla(evento) || super.keyPressed(evento);
 	}
 
 	/** Para o teste automático: o meio do botão de segurar. */

@@ -57,13 +57,17 @@ final class Areas {
 	/** O Enter está embaixo: enquanto ele não solta, as repetições dele não contam. */
 	private boolean enter;
 
-	/** No começo de cada desenho. */
+	/** No começo de cada desenho. Se a escolhida sumiu (a lista rolou, a página virou), fica a mais perto de onde ela estava. */
 	void comecar() {
-		final Area a = achar(escolhida);
+		Area a = achar(escolhida);
+		if (a == null && ponto != null)
+			a = areas.stream().filter(b -> b.puxar == null).min(Comparator.comparingDouble(b -> Math.hypot(b.x + b.w / 2 - ponto[0], b.y + b.h / 2 - ponto[1]))).orElse(null);
 		if (a == null)
 			mouse();
-		else
+		else {
+			escolhida = a.nome;
 			ponto = new int[] { a.x + a.w / 2, a.y + a.h / 2 };
+		}
 		areas.clear();
 	}
 
