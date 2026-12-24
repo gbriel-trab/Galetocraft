@@ -254,8 +254,9 @@ public class TelaGaleto extends TelaBase {
 	}
 
 	/**
-	 * "Leva:" e a medalha da marmita ou do adereço, no canto de cima da prancha; embaixo, a plaquinha "Tirar". Quem não leva
-	 * nada mostra o aro vazio, e a dica conta como dar (ou, com um agrado na mão, é só clicar nele).
+	 * "Leva:" e a medalha da marmita ou do adereço, no canto de cima da prancha; embaixo, a plaquinha "Tirar" (na prancha
+	 * baixinha, que não tem embaixo, ela fica no lugar do "Leva:"). Quem não leva nada mostra o aro vazio, e a dica conta como
+	 * dar (ou, com um agrado na mão, é só clicar nele).
 	 */
 	private void agrado(GuiGraphics g, int direita, int y, int mx, int my, List<FormattedCharSequence> dica) {
 		final ItemDeRinha i = atual().leva();
@@ -264,11 +265,13 @@ public class TelaGaleto extends TelaBase {
 		areaMedalha = new int[] { x, y, l, l };
 		areaTirar = null;
 		final String leva = Textos.s("agrado.leva", "").trim();
-		g.drawString(font, leva, x - 3 - font.width(leva), y + 6, TINTA_SUAVE, false);
+		final boolean baixinha = i != null && placaLevar != null && y + l + 14 > placaLevar[1];
+		if (!baixinha)
+			g.drawString(font, leva, x - 3 - font.width(leva), y + 6, TINTA_SUAVE, false);
 		Medalha.desenhar(g, i, x + l / 2f, y + l / 2f, 1, true);
 		if (i != null) {
 			final String tirar = Textos.s("agrado.tirar");
-			final int tw = font.width(tirar) + 8, tx = direita - tw, ty = y + l + 2;
+			final int tw = font.width(tirar) + 8, tx = baixinha ? x - 3 - tw : direita - tw, ty = baixinha ? y + 4 : y + l + 2;
 			final boolean sobre = Galinheiro.sobre(mx, my, tx, ty, tw, 12);
 			Terreiro.botao(g, font, tx, ty, tw, 12, tirar, sobre, true);
 			areaTirar = new int[] { tx, ty, tw, 12 };
@@ -278,7 +281,8 @@ public class TelaGaleto extends TelaBase {
 			}
 		} else if (mao != null)
 			g.drawCenteredString(font, "+", x + l / 2, y + 6, COR_BORDA);
-		if (!Galinheiro.sobre(mx, my, x - 3 - font.width(leva), y, direita - x + 3 + font.width(leva), l))
+		final int ate = baixinha ? x : x - 3 - font.width(leva);
+		if (!Galinheiro.sobre(mx, my, ate, y, direita - ate, l))
 			return;
 		dica.clear();
 		if (i == null)

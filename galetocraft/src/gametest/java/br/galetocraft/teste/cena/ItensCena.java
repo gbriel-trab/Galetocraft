@@ -195,6 +195,9 @@ public final class ItensCena implements CenaNoJogo {
 		abrirFicha(1);
 		Ponteiro.mover(palco, new double[] { 2, 2 });
 		palco.foto(foto);
+		Ponteiro.clicar(palco, palco.noCliente(mc -> ((TelaGaleto) mc.screen).testeTirar()));
+		palco.esperar(5);
+		palco.conferir(leva(1) == null && tem(ModItens.BOTINA) == 1, "na prancha mais baixinha, Tirar também devolve");
 		fechar();
 	}
 
