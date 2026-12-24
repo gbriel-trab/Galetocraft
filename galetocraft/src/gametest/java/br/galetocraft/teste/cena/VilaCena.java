@@ -43,6 +43,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.commands.PlaceCommand;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -60,6 +61,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -193,7 +195,9 @@ public final class VilaCena implements CenaNoJogo {
 		olhar(palco, olho, alvo);
 		palco.fazerNoCliente(mc -> mc.options.hideGui = true);
 		palco.esperar(30);
-		palco.esperarAte(300, () -> palco.noServidor(p -> p.level().getEntitiesOfClass(PovoEntity.class, AABB.ofSize(olho, 2.6, 2, 2.6)).isEmpty())); // alguém passando bem na frente da câmera
+		final AABB perto = AABB.ofSize(olho, 2.6, 2, 2.6); // ninguém passando bem na frente da câmera, nem falando tão perto que o balão tape a vista
+		palco.esperarAte(300, () -> palco.noServidor(p -> p.level().getEntitiesOfClass(PovoEntity.class, perto.inflate(2),
+				e -> e.getBoundingBox().intersects(perto) || !e.fala().getString().isEmpty() && e.getEyePosition().closerThan(olho, 2.9)).isEmpty()));
 		final int[] pronto = {0};
 		palco.esperarAte(300, () -> (pronto[0] = palco.noCliente(mc -> mc.levelRenderer.hasRenderedAllSections()) ? pronto[0] + 1 : 0) >= 8); // um pedaço que acaba de chegar abre a vista para o seguinte
 		palco.foto(nome);
@@ -259,8 +263,38 @@ public final class VilaCena implements CenaNoJogo {
 
 	private static List<String> emCimaDeBanca(ServerLevel m) {
 		return AcessoVilas.casas(m).stream().filter(c -> c.oficio() != null && c.oficio() != Oficio.BENZEDEIRA)
-				.flatMap(c -> m.getEntitiesOfClass(PovoEntity.class, new AABB(c.posto()).inflate(2, 0, 2), e -> e.getY() > c.posto().getY() + 0.4).stream()
+				.flatMap(c -> m.getEntitiesOfClass(PovoEntity.class, new AABB(c.posto()).inflate(2, 1, 2), e -> e.getY() > c.posto().getY() + 0.4).stream()
 						.map(e -> e.getName().getString() + " (" + e.oficio() + ") em cima da banca " + c.oficio() + ", em " + e.position() + ": " + AcessoVilas.faz(e))).toList();
+	}
+
+	/** Da frente de cada banca não há caminho para cima dela, nem para cima do que fica do lado (o cortador de pedra do garimpo já serviu de escada). */
+	private static void balcoesSemEscada(Palco palco, Lugar l) {
+		final int[] andam = { 0 };
+		final List<String> sobem = palco.noServidor(p -> {
+			final ServerLevel m = (ServerLevel) p.level();
+			final List<String> r = new ArrayList<>();
+			for (AcessoVilas.Casa c : AcessoVilas.casas(m)) {
+				if (c.oficio() == null)
+					continue;
+				final PovoEntity e = Vitrines.gente(m, Oficio.MORADOR, 0, Vec3.atBottomCenterOf(c.onde().relative(c.frente())), 0);
+				e.setOnGround(true);
+				final Path naRua = e.getNavigation().createPath(c.onde().relative(c.frente(), 3), 0);
+				if (naRua != null && naRua.canReach())
+					andam[0]++;
+				for (BlockPos balcao : List.of(c.onde(), c.onde().relative(c.frente().getClockWise()), c.onde().relative(c.frente().getCounterClockWise()))) {
+					final BlockState b = m.getBlockState(balcao);
+					if (b.getCollisionShape(m, balcao).isEmpty() || b.is(BlockTags.SLABS) || b.is(BlockTags.STAIRS))
+						continue;
+					final Path caminho = e.getNavigation().createPath(balcao.above(), 0);
+					if (caminho != null && caminho.canReach())
+						r.add(c.oficio() + " em " + c.onde().toShortString() + ", por cima de " + b.getBlock().getDescriptionId());
+				}
+				e.discard();
+			}
+			return r;
+		});
+		palco.conferir(andam[0] > 0, l.tamanho + ": da frente das bancas se anda na rua (" + andam[0] + ")");
+		palco.conferirIgual(List.of(), sobem, l.tamanho + ": da rua ninguém sobe em balcão");
 	}
 
 	/** Quem está enfiado num bloco, na água, no ar, fora da vila ou sentado onde não há banco, e continua assim meio segundo depois: quem sobe um degrau sai do chão por um instante. */
@@ -443,9 +477,11 @@ public final class VilaCena implements CenaNoJogo {
 		final List<String> moradores = gente(palco).stream().filter(g -> g.contains(" MORADOR/")).toList(), nomes = moradores.stream().map(g -> g.replaceAll(" MORADOR/.*|^(Dona|Seu) ", "")).toList();
 		palco.conferirIgual(nomes.size(), Set.copyOf(nomes).size(), l.tamanho + ": não há dois moradores com o mesmo nome");
 		final Map<String, Long> corpos = moradores.stream().collect(Collectors.groupingBy(g -> g.replaceAll(".*/", ""), Collectors.counting()));
-		palco.conferir(corpos.values().stream().mapToLong(x -> x).max().orElse(0) <= moradores.size() / 6 + 2, l.tamanho + ": os corpos se repartem entre os moradores (" + corpos + ")");
+		palco.conferir(corpos.values().stream().mapToLong(x -> x).max().orElse(0) <= (moradores.size() + Oficio.MORADOR.corpos - 1) / Oficio.MORADOR.corpos + (moradores.size() > Oficio.MORADOR.corpos ? 1 : 0),
+				l.tamanho + ": ninguém é igual a ninguém enquanto há corpos (" + corpos + ")");
 		int prosas = vida(palco, l, "ao chegar");
 		tudoSeAlcanca(palco, l);
+		balcoesSemEscada(palco, l);
 		// ir embora e voltar três vezes: some tudo, volta tudo igual
 		final List<String> quem = gente(palco);
 		for (int vez = 1; vez <= 3; vez++) {

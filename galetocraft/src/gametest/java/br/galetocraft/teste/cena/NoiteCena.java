@@ -198,10 +198,7 @@ public final class NoiteCena implements CenaNoJogo {
 			for (int i : new int[] { 4, 0, 1 })
 				clicar(palco, palco.noCliente(mc -> ((TelaNoite) mc.screen).testeOnde("galeto", i)));
 			palco.conferirIgual(List.of(ids.get(4), ids.get(0), ids.get(1)), palco.noCliente(mc -> ((TelaNoite) mc.screen).testeTime()), "entram na ordem do clique");
-			palco.contexto.getInput().resizeWindow(1920, 1080);
-			palco.esperar(6);
-			palco.foto("escolha_1080");
-			palco.contexto.getInput().resizeWindow(854, 480);
+			Ponteiro.telaGrande(palco, () -> palco.foto("escolha_1080"));
 			palco.esperar(5);
 			// fechar e clicar no Mestre mostra de novo
 			palco.fazerNoCliente(mc -> mc.screen.onClose());
@@ -406,6 +403,10 @@ public final class NoiteCena implements CenaNoJogo {
 		palco.foto("bonecos_2_perto");
 		olharDe(palco, 2.5, -60, 11.8, 0, 14);
 		palco.foto("bonecos_3_perto");
+		palco.fazerNoCliente(mc -> mc.options.hideGui = true);
+		olharDe(palco, 0.5, -60, 11.1, 0, 12);
+		palco.foto("bonecos_4_todos");
+		palco.fazerNoCliente(mc -> mc.options.hideGui = false);
 		palco.fazerNoServidor(p -> p.gameMode.destroyBlock(new net.minecraft.core.BlockPos(0, -59, 14)));
 		palco.esperar(5);
 		palco.conferirIgual(1, palco.noServidor(p -> p.level().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, p.getBoundingBox().inflate(8),

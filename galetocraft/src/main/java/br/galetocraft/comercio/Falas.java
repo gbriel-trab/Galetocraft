@@ -95,8 +95,11 @@ final class Falas {
 				: uma("comercio.bencao.", p.getRandom(), Apelidos.nome(bando.get(p.getRandom().nextInt(bando.size()))));
 	}
 
-	/** Quem não vende nada só conversa. */
-	static Component naRua(ServerPlayer p, Caderno c, Oficio o, String estilo) {
+	/** Quem não vende nada só conversa. A primeira do dia é da vida de quem fala (o pescador, a rendeira...); depois, a de todo mundo. */
+	static Component naRua(ServerPlayer p, Caderno c, Oficio o, int corpo, String estilo) {
+		final String dela = "gente." + o.id() + "." + corpo;
+		if (!NOVIDADES.containsKey(p.getUUID()) && quantas(FALA + dela + ".") > 0 && c.falas.add(dela))
+			return uma(FALA + dela + ".", p.getRandom());
 		return conversar(p, c, new Cena(o, estilo, true, 0, null, false, false, 1));
 	}
 

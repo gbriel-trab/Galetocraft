@@ -48,8 +48,9 @@ final class Vizinhos {
 		return Mth.getSeed(vila.praca()) >>> 5;
 	}
 
+	/** Quem mora nas casas gasta os corpos do começo para o fim, e quem passeia na praça, do fim para o começo: eles só se repetem quando a vila tem mais gente do que há corpos. */
 	static int corpo(Vila vila, int fila) {
-		return (int) Math.floorMod(semente(vila) + fila, (long) Oficio.MORADOR.corpos);
+		return (int) Math.floorMod(semente(vila) + (fila < 0 ? -1 - DA_PRACA - fila : fila), (long) Oficio.MORADOR.corpos);
 	}
 
 	/** O primeiro nome do sorteio que ninguém antes dele na fila já tem: onde mora a Dona Luzia não mora outra Luzia. */

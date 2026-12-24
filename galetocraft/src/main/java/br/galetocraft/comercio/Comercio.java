@@ -145,7 +145,7 @@ public final class Comercio {
 	/** Alguém clicou numa pessoa da vila ou da estrada. */
 	public static void conversar(ServerPlayer p, PovoEntity pessoa) {
 		if (DadosComercio.get().banca(pessoa.oficio()) == null)
-			pessoa.dizer(Falas.naRua(p, caderno(p), pessoa.oficio(), pessoa.estilo()));
+			pessoa.dizer(Falas.naRua(p, caderno(p), pessoa.oficio(), pessoa.corpo(), pessoa.estilo()));
 		else
 			atender(p, pessoa.oficio(), pessoa.corpo(), nome(pessoa), pessoa.blockPosition(), pessoa.estilo(), pessoa.vila(), pessoa);
 	}
