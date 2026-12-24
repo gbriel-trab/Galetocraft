@@ -41,10 +41,10 @@
 								"Name": "minecraft:mossy_cobblestone"
 							},
 							"ponte": {
-								"Name": "minecraft:stone_bricks"
+								"Name": "minecraft:spruce_planks"
 							},
 							"estaca": {
-								"Name": "minecraft:stone_bricks"
+								"Name": "minecraft:stripped_dark_oak_log"
 							}
 						}
 					]

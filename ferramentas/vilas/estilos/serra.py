@@ -81,11 +81,13 @@ def jabuticabeira(p, x, y, z, semente=1, raio=2.5):
             if cabe(x + a, y + k, z + b):
                 p.por(x + a, y + k, z + b, tora + "[axis=y]")
     bola(p, x, y + 4.2, z, raio, raio * .78, raio, "azalea_leaves[persistent=true]", semente, .25)
+    # quase toda face tem fruta; no tronco cercado de banco, que só aparece no alto, uma face sim e outra não: duas sozinhas, lado a lado, parecem dois olhos
+    cercado = any((p.ver(x + a, y, z + b) or ("",))[0].endswith("_stairs") for a, b in lados)
     for a, b, de, ate in ramos:
         for k in range(de, ate):
-            for lado, (dx, dz) in PASSO.items():                                 # quase em toda face: com poucas, duas lado a lado parecem dois olhos
+            for lado, (dx, dz) in PASSO.items():
                 q = x + a + dx, y + k, z + b + dz
-                if cabe(*q) and (p.ver(x + a, y + k, z + b) or ("",))[0].endswith("_log") and acaso(*q, semente + 4) < .9:
+                if cabe(*q) and (p.ver(x + a, y + k, z + b) or ("",))[0].endswith("_log") and ((dx != 0) == (k % 2 == 1) if cercado else acaso(*q, semente + 4) < .9):
                     p.por(*q, "polished_blackstone_button[face=wall,facing=%s]" % lado)
 
 
@@ -300,7 +302,7 @@ E = Estilo(
     mureta="cobblestone*3|mossy_cobblestone*2|stone_bricks",
     sebe="azalea_leaves[persistent=true]*9|flowering_azalea_leaves[persistent=true]*8",
     pe="stone_brick_wall", guia="tuff_brick*3|stone_brick*3|mossy_stone_brick*2",
-    degrau="cobblestone_stairs", degrau_da_cidade="stone_brick_stairs", aterro="cobblestone", arrimo="mossy_cobblestone", ponte="stone_bricks", estaca="stone_bricks",
+    degrau="cobblestone_stairs", degrau_da_cidade="stone_brick_stairs", aterro="cobblestone", arrimo="mossy_cobblestone", estaca="stripped_dark_oak_log",
     abre=("sitio",),
     arvore=lambda p, x, y, z, s: ipe_da_serra(p, x, y, z, s),
     sombra=lambda p, x, y, z, s: jabuticabeira(p, x, y, z, s),
