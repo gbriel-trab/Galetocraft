@@ -20,6 +20,7 @@ public final class SeteCasosCena implements CenaNoJogo {
 		morte(palco);
 		fugaEQueda(palco);
 		presenteNaPressa(palco);
+		presenteNoTempo(palco);
 	}
 
 	private static void pedidosQueNaoValem(Palco palco) {
@@ -155,5 +156,24 @@ public final class SeteCasosCena implements CenaNoJogo {
 		palco.comando("tp @p 0.5 -60 0.5");
 		palco.esperar(5);
 		NoiteCena.limpo(palco, "presente na pressa");
+	}
+
+	/** Acabou o tempo de escolher com ele olhando um dos três: leva esse, e não o boneco. */
+	private static void presenteNoTempo(Palco palco) {
+		ateAEscolha(palco);
+		palco.fazerNoCliente(mc -> mc.screen.onClose());
+		palco.fazerNoServidor(NoiteDosSete::testeVencerAsTres);
+		palco.conferir(NoiteCena.ateAFase(palco, "PRESENTES", 400), "vencidas as três de novo, vêm os presentes");
+		palco.esperar(10);
+		final var trazem = palco.noServidor(NoiteDosSete::testePresentes);
+		final String olhado = trazem.keySet().stream().filter(i -> !i.startsWith("boneco_")).findFirst().orElseThrow();
+		palco.fazerNoServidor(p -> p.level().getEntity(trazem.get(olhado)).interact(p, net.minecraft.world.InteractionHand.MAIN_HAND));
+		palco.esperar(5);
+		palco.fazerNoServidor(NoiteDosSete::testeAcabarAEspera);
+		palco.conferir(NoiteCena.ateAFase(palco, "ADEUS", 200), "passou o tempo de escolher, eles se despedem");
+		palco.conferirIgual(List.of(olhado), palco.noServidor(p -> trazem.keySet().stream().filter(i -> p.getInventory().contains(
+				s -> net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(s.getItem()).getPath().equals(i))).toList()), "e ele fica com o que estava olhando");
+		palco.fazerNoServidor(NoiteDosSete::testeDesfazer);
+		NoiteCena.limpo(palco, "presente no tempo");
 	}
 }

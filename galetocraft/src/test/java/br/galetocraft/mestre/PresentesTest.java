@@ -64,6 +64,14 @@ class PresentesTest {
 	}
 
 	@Test
+	void quemNaoEscolheLevaOQueOlhavaOuOBoneco() {
+		final List<Presente> l = Presentes.sortear(TRES, Levados.NENHUM, Set.of(), RND);
+		assertEquals(Tipo.CASA, Presentes.semEscolher(l, null).tipo());
+		for (Presente p : l)
+			assertEquals(p, Presentes.semEscolher(l, p));
+	}
+
+	@Test
 	void depoisMarmitasEPenasEspeciais() {
 		final Set<String> marmitas = new HashSet<>(), penas = new HashSet<>();
 		for (int vez = 0; vez < 400; vez++) {

@@ -183,6 +183,6 @@ public final class Regras {
 
 	private static long xp(DadosGaletocraft dados, String raridade, int nivel, int diferenca, double minimo, String modalidade) {
 		final double c = Math.max(minimo, Math.min(1.5, 1 + 0.03 * diferenca));
-		return (long) Math.floor((25 + 15 * nivel) * dados.xpRinhaRaridade(raridadeCaptura(raridade)) * c * dados.xpRinhaModalidade(modalidade));
+		return (long) Math.floor((25 + 15 * nivel) * dados.xpRinhaRaridade(raridadeCaptura(raridade)) * c * dados.xpRinhaModalidade(modalidade) + 1e-9);
 	}
 }

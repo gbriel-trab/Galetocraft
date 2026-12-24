@@ -345,8 +345,8 @@ public final class Estreia {
 			p.displayClientMessage(Textos.t("estreia.perdeu").withStyle(ChatFormatting.YELLOW), false);
 		} else
 			irEmbora(p);
-		// e agora? O Galetário responde, hoje e sempre
-		p.displayClientMessage(Textos.t("agora.depois_da_estreia", Component.keybind("key.galetocraft.galetario")).withStyle(ChatFormatting.GRAY), false);
+		// e agora? O Galetário responde, hoje e sempre. Só depois da cena do fim: nela, o que há para fazer é lançar a última Pena
+		GerenciadorRinhas.dizer(p, Textos.t("agora.depois_da_estreia", Component.keybind("key.galetocraft.galetario")).withStyle(ChatFormatting.GRAY));
 	}
 
 	// ---------------------------------------------------------------- vir e ir
