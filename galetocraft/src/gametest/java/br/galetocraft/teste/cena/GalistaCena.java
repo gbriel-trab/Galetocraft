@@ -234,6 +234,7 @@ public final class GalistaCena implements CenaNoJogo {
 		palco.comando("gamerule spawn_mobs true");
 		palco.esperar(2);
 		palco.conferirIgual(null, palco.noServidor(Galistas::testeTentar), "com um por perto, não vem outro");
+		palco.conferir(MapaCena.noMapa(palco, "galista"), "depois de visto, ele está no mapa");
 		palco.comando("gamerule spawn_mobs false");
 
 		// bater não faz nada, e ele não vai atrás de quem se afasta

@@ -81,7 +81,6 @@
   "mundo.bichos_guardados": ["Este mundo tinha bichos do Minecraft com nome ou dono. Eles não existem mais no jogo; a cópia deles ficou no arquivo %s, na pasta do mundo, e o que carregavam ficou no chão.", "This world had Minecraft mobs with a name or an owner. They no longer exist in the game; a copy of them is in the file %s, in the world folder, and what they carried is on the ground."],
   "apelido.completo.m": ["%s, o %s", "%s the %s"],
   "apelido.completo.f": ["%s, a %s", "%s the %s"],
-  "sons.titulo": ["Sons do terreiro", "Yard sounds"],
   "sons.vozes": ["Vozes dos galetos", "Galeto voices"],
   "sons.banda": ["Bandinha da Torcida", "Crowd band"],
   "sons.canto_raro": ["Galeto raro chega cantando", "Rare galetos sing when they arrive"],

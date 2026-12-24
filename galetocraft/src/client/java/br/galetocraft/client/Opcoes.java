@@ -3,6 +3,7 @@ package br.galetocraft.client;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -14,7 +15,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.resources.Identifier;
 
 /**
- * Escolhas de som que ficam no computador do jogador (config/galetocraft_opcoes.json). O volume vale para todo som do mod
+ * Escolhas de som e de mapa que ficam no computador do jogador (config/galetocraft_opcoes.json). O volume vale para todo som do mod
  * (namespace "galetocraft"), pelo nome dele em sounds.json:
  * <ul>
  * <li>{@code banda.*}: a bandinha da Torcida ({@link #musica});</li>
@@ -29,6 +30,11 @@ public final class Opcoes {
 	private static final float[] VOLUME = {0, 0.35f, 0.65f, 1};
 	public static final int NIVEIS = VOLUME.length;
 
+	/** Os tamanhos do mapinha, em pontos da tela: há uma moldura desenhada para cada um. */
+	private static final int[] LADOS = {64, 80, 96};
+	/** Os outros mods de mapa mais usados. */
+	private static final List<String> MAPAS = List.of("xaerominimap", "xaerominimapfair", "journeymap", "voxelmap");
+
 	private static final Path ARQUIVO = FabricLoader.getInstance().getConfigDir().resolve("galetocraft_opcoes.json");
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
@@ -39,20 +45,37 @@ public final class Opcoes {
 	/** Renacocó, Frankocó, Sirenocó e Wukocó avisam quando chegam. */
 	private boolean cantoRaro = true;
 
+	/** O mapinha aparece no canto da tela? Quem já joga com outro mod de mapa começa com ele desligado, para não ter dois. */
+	private boolean mapinha = MAPAS.stream().noneMatch(FabricLoader.getInstance()::isModLoaded);
+	/** Em que canto ele fica, de que tamanho (índice de {@link #LADOS}), a que distância (0 perto a 2 longe). */
+	private Canto mapinhaCanto = Canto.CIMA_ESQUERDA;
+	private int mapinhaTamanho = 1, mapinhaDistancia = 1;
+	/** O mapinha vira com o jogador em vez de deixar o norte em cima; e mostra as coordenadas embaixo. */
+	private boolean mapinhaGira, mapinhaCoordenadas;
+	/** O que aparece nos dois mapas: um bit por {@link br.galetocraft.client.mapa.Filtro}. */
+	private int mapaMostra = -1;
+
 	private Opcoes() {}
+
+	/** Os cantos do mapinha. Embaixo, à esquerda, mora a conversa. */
+	public enum Canto { CIMA_ESQUERDA, CIMA_DIREITA, BAIXO_DIREITA }
 
 	private static Opcoes de() {
 		if (atual == null) {
 			try {
 				atual = Files.exists(ARQUIVO) ? GSON.fromJson(Files.readString(ARQUIVO), Opcoes.class) : null;
 			} catch (IOException | JsonParseException e) {
-				GaletocraftMod.LOGGER.warn("Opções de som ilegíveis em {}: voltam ao normal", ARQUIVO, e);
+				GaletocraftMod.LOGGER.warn("Opções ilegíveis em {}: voltam ao normal", ARQUIVO, e);
 			}
 			if (atual == null)
 				atual = new Opcoes();
 			atual.vozes = Math.clamp(atual.vozes, 0, NIVEIS - 1);
 			atual.musica = Math.clamp(atual.musica, 0, NIVEIS - 1);
 			atual.musicaAntes = Math.clamp(atual.musicaAntes, 1, NIVEIS - 1);
+			atual.mapinhaTamanho = Math.clamp(atual.mapinhaTamanho, 0, LADOS.length - 1);
+			atual.mapinhaDistancia = Math.clamp(atual.mapinhaDistancia, 0, 2);
+			if (atual.mapinhaCanto == null)
+				atual.mapinhaCanto = Canto.CIMA_ESQUERDA;
 		}
 		return atual;
 	}
@@ -61,7 +84,7 @@ public final class Opcoes {
 		try {
 			Files.writeString(ARQUIVO, GSON.toJson(de()));
 		} catch (IOException e) {
-			GaletocraftMod.LOGGER.warn("Não deu para salvar as opções de som em {}", ARQUIVO, e);
+			GaletocraftMod.LOGGER.warn("Não deu para salvar as opções em {}", ARQUIVO, e);
 		}
 	}
 
@@ -98,6 +121,77 @@ public final class Opcoes {
 
 	public static void cantoRaro(boolean liga) {
 		de().cantoRaro = liga;
+		salvar();
+	}
+
+	public static boolean mapinha() {
+		return de().mapinha;
+	}
+
+	public static void mapinha(boolean liga) {
+		de().mapinha = liga;
+		salvar();
+	}
+
+	public static Canto mapinhaCanto() {
+		return de().mapinhaCanto;
+	}
+
+	public static void mapinhaCanto(Canto canto) {
+		de().mapinhaCanto = canto;
+		salvar();
+	}
+
+	/** O lado da moldura, em pontos da tela. */
+	public static int mapinhaLado() {
+		return LADOS[de().mapinhaTamanho];
+	}
+
+	/** 0 = pequeno, 1 = médio, 2 = grande. */
+	public static int mapinhaTamanho() {
+		return de().mapinhaTamanho;
+	}
+
+	public static void mapinhaTamanho(int qual) {
+		de().mapinhaTamanho = Math.clamp(qual, 0, LADOS.length - 1);
+		salvar();
+	}
+
+	/** 0 = perto, 1 = médio, 2 = longe. */
+	public static int mapinhaDistancia() {
+		return de().mapinhaDistancia;
+	}
+
+	/** A distância seguinte, dando a volta. */
+	public static void mudarDistancia() {
+		de().mapinhaDistancia = (de().mapinhaDistancia + 1) % 3;
+		salvar();
+	}
+
+	public static boolean mapinhaGira() {
+		return de().mapinhaGira;
+	}
+
+	public static void mapinhaGira(boolean liga) {
+		de().mapinhaGira = liga;
+		salvar();
+	}
+
+	public static boolean mapinhaCoordenadas() {
+		return de().mapinhaCoordenadas;
+	}
+
+	public static void mapinhaCoordenadas(boolean liga) {
+		de().mapinhaCoordenadas = liga;
+		salvar();
+	}
+
+	public static int mapaMostra() {
+		return de().mapaMostra;
+	}
+
+	public static void mapaMostra(int filtros) {
+		de().mapaMostra = filtros;
 		salvar();
 	}
 

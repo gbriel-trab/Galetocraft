@@ -61,7 +61,7 @@ As duas versões do mod foram juntadas: a que tinha telas, Rinha, Mestres e capt
 
 **Encontros raros** (campo `encontro` do `habitats.json`): Renacocó no Nether, Frankocó na tempestade das montanhas, Sirenocó no mar à noite com chuva, Wukocó nos picos com céu limpo, e o Quetzalcocó, único no mundo, que só desce na tempestade para quem já tem galetos dos 6 elementos. Os quatro primeiros chegam cantando (23/12, ideia 6): cada um tem a sua melodia, ouvida a até 80 blocos, e penas douradas voam por 5 segundos na direção dele, uma vez por encontro. As melodias estão em `mundo/CantoRaro`.
 
-**Vozes** (23/12, ideia 10): as 24 espécies usam a mesma gravação, cada uma no seu tom (`entidade/Vozes`), grossa nos grandes e fina nos pequenos. O volume das vozes, da bandinha e o botão do canto raro ficam na fita ♪ do Galetário, e cada jogador mexe no seu. Com muitos galetos juntos, cada um canta menos vezes: dez fazem tanto barulho quanto um.
+**Vozes** (23/12, ideia 10): as 24 espécies usam a mesma gravação, cada uma no seu tom (`entidade/Vozes`), grossa nos grandes e fina nos pequenos. O volume das vozes, da bandinha e o botão do canto raro ficam nas **Opções do terreiro** (a fita ♪ do Galetário), e cada jogador mexe no seu. Com muitos galetos juntos, cada um canta menos vezes: dez fazem tanto barulho quanto um.
 
 **Aprovado pelo dono em 22/12:** o tamanho de #019 a #024.
 
@@ -120,7 +120,7 @@ O dono aprovou 28 ideias da primeira lista do estudo de comentários de jogadore
 | Canto do galeto raro | `mundo/CantoRaro`, `mundo/PenaDourada` | melodias no próprio `CantoRaro` | Canto |
 | Galeto de pena dourada | `mundo/PenaDourada`; a marca em `galo/Individuo`, sorteada em `GaloEntity.finalizeSpawn` | `pena_dourada.json` (um em cada 100, o passo entre as penas), `idiomas/pena_dourada.json`; desenhos em `ferramentas/gerar_pena_dourada.py` | PenaDourada |
 | Galo do telhado | `mundo/GaloDoTelhado*`, `mundo/BuscaDeLugares`, `mundo/GiroDoGalo`; desenho em `ferramentas/arte_blocos.py` | `galo_do_telhado.json`, `idiomas/galo_do_telhado.json` | GaloDoTelhado; com `GALETO_MUNDO=normal`, GaloNoMundo |
-| Vozes | `entidade/Vozes` | `idiomas/base.json` (tela de sons) | Canto |
+| Vozes | `entidade/Vozes` | `idiomas/base.json` (Opções do terreiro, página Sons) | Canto |
 | Só galetos no mundo | `mundo/SemBichos`, pacote de dados `so_galetos` | — | SemBichos |
 | Sacode a poeira | `rinha/CenaFinal`; clipe de levantar em `<id>_vida.animation.json` | — | CenaFinal, Levantar |
 | XP do Bando e da captura | `rinha/XpBando` | `xp_bando.json` | Xp |
@@ -201,6 +201,67 @@ Cada galeto leva uma coisa só, marmita ou adereço, salva junto com ele.
 Pimenta-Malagueta, Lenço, Botina, Matraca e Ração de Treino vêm dos comerciantes.
 
 **Onde mora.** Regras fora da luta em `itens/Itens` e na luta em `rinha/Agrados`; telas `client/tela/TelaAgrado`, `RinhaItens` e `Medalha`; números em `itens.json`; textos em `idiomas/itens.json` e `idiomas/agrados.json`; receitas em `data/galetocraft/recipe`; cena Itens.
+
+## O mapa (24/12, pedido do dono)
+
+O pedido: "um mapa no jogo também, que mostre nele os galetos que tem pelo mundo e estão por perto do jogador, apenas um pequeno ícone deles na localização".
+
+| Tecla | O que faz |
+|---|---|
+| **M** | Abre e fecha o mapa grande. Ele também está na orelha **Mapa** do Galetário |
+| **N** | Troca a distância do mapinha: perto, médio, longe. Segurada, esconde o mapinha ou traz de volta |
+| **B** | Marca o lugar onde você está. Em cima de uma marca sua, abre a marca para mudar |
+
+As três teclas podem ser trocadas em Opções › Controles.
+
+**Os galetos por perto** aparecem no mapinha e no mapa grande, no lugar em que estão, até 128 blocos: os do mato, os do seu reduto, o seu rival e o da estreia. Os seus, os da vila, os de outro jogador e os que estão numa Rinha não aparecem.
+
+| No mapa | O que quer dizer |
+|---|---|
+| Figurinha do galeto num medalhão creme | Espécie que você já encontrou |
+| Vulto com "?" | Espécie que você nunca encontrou |
+| Anel dourado com brilhos | Encantado |
+| Sol com raios | Lenda |
+| Anel vermelho com pontas | O seu rival. O de palha é o rival que você já venceu |
+| Anel fino que pulsa | O que o Apito achou. De longe, ele fica na beira do mapinha |
+| Anel branco | O que você está seguindo |
+| ▲ ou ▼ | Está 8 blocos ou mais acima ou abaixo de você |
+| ×3 | São três quase no mesmo ponto |
+
+**O mapinha** fica no alto, à esquerda, dentro de uma peneira. O galo do telhado marca o norte. Ele some com F1, com F3, com qualquer tela aberta e na Rinha. A pena dourada não aparece no mapa: quem quer uma tem de olhar o rastro.
+
+**Lugares.** O servidor conta a cada jogador só o que ele já sabe.
+
+| Desenho | Lugar | Quando entra no mapa |
+|---|---|---|
+| Fogueira | Acampamento de um Mestre | Quem ouviu o berrante ou passou a 32 blocos |
+| Cadeira listrada | Mestre na sua cadeira | Enquanto ele está sentado |
+| Chapéu de palha | Galista de passagem | Depois que você o vê, a até 40 blocos |
+| Cabeça de galo | O seu rival | Depois que ele venceu, até a revanche |
+| Ninho | O seu reduto | Sempre |
+| Poleiro | O seu poleiro | Sempre |
+| Trouxa vermelha | Onde você caiu | Até você voltar lá |
+| Casinhas, barraca e caixote | Vila, comerciante e mascate | Vêm com as vilas |
+
+De longe, o Mestre, a vila, as suas marcas e o que você está seguindo ficam na beira, mostrando o lado.
+
+**O mapa grande** guarda todo o chão por onde você passou, em cada mundo e em cada dimensão. Arraste para andar e use a roda para chegar perto ou longe. Com o mouse em cima, tudo diz o nome e a distância; o nível do galeto aparece quando ele está perto o bastante para a mira também mostrar. Clicar abre um cartão:
+
+- **Mostrar o caminho:** por cinco segundos, penas douradas voam para lá.
+- **Seguir:** o lugar ou o galeto ganha um anel e fica na beira do mapinha, com quantos blocos faltam, até você chegar.
+- **Marcar este lugar:** em qualquer ponto do chão.
+
+A coluna da direita liga e desliga cada tipo de desenho, e a faixa **Por perto**, embaixo, mostra os galetos do mais importante para o menos. Dá para usar tudo só com o teclado: Tab, setas e Enter.
+
+**Marcas:** até 50 por jogador, cada uma com nome e um de oito desenhos. A tecla B marca na hora, com o nome do bioma. Só você vê as suas.
+
+**Opções do terreiro** (a fita ♪ do Galetário, que antes só tinha os sons) ganhou a página **Mapa**: ligar o mapinha, escolher o canto, o tamanho, se em cima fica o norte ou a sua frente, as coordenadas e o que aparece. O mapinha muda ali do lado, na hora. Quem já usa outro mod de mapa começa com o nosso mapinha desligado; a tecla M continua valendo.
+
+**Em servidor:** a regra `/gamerule galetocraft:mapa_mostra_galetos false` esconde os galetos do mapa de todo mundo. Os do Apito continuam aparecendo.
+
+**Para ajustar:** os números ficam em `galetocraft_dados/mapa.json` (até onde um galeto aparece, quantas marcas, a que distância um Mestre é notado) e os textos em `ferramentas/idiomas/mapa.json`. As figurinhas saem da arte aprovada dos 24 por `ferramentas/gerar_icones_mapa.py`; nenhuma foi desenhada à mão. Uma parte nova do jogo que queira pôr um lugar no mapa chama `mapa/Lugares.fonte(...)`. O chão visto fica na pasta do jogo, em `galetocraft_mapa/`; apagar essa pasta só faz o mapa começar em branco.
+
+**Teste no Minecraft:** `GALETO_MODULO=Mapa`; com biomas de verdade, `GALETO_MUNDO=normal GALETO_MODULO=MapaFotos`; sair do servidor e voltar, `GALETO_DEDICADO=Mapa`.
 
 ## O que falta
 
