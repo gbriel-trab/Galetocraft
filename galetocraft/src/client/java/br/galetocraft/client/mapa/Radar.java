@@ -106,7 +106,12 @@ public final class Radar {
 				final Especie especie = g.dadosEspecie();
 				if (longe > alcance || especie == null)
 					continue;
-				final Visto v = porId.computeIfAbsent(g.getId(), id -> new Visto(g, especie));
+				final Visto antes = porId.get(g.getId()), v = antes != null && antes.quem == g ? antes : new Visto(g, especie);
+				if (v != antes) {
+					// quem renasce ali perto recebe de novo os mesmos galetos, com os mesmos números: o desenho passa para o que vale agora
+					v.forca = antes == null ? 0 : antes.forca;
+					porId.put(g.getId(), v);
+				}
 				v.aqui = true;
 				v.longe = longe;
 				v.destaque = acesos.containsKey(g.getId());
