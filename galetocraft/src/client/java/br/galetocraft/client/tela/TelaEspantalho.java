@@ -20,7 +20,7 @@ import br.galetocraft.texto.Textos;
 import com.mojang.math.Transformation;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.entity.state.BlockDisplayEntityRenderState;
 import net.minecraft.core.BlockPos;
@@ -43,23 +43,28 @@ import org.joml.Vector3f;
 public class TelaEspantalho extends TelaBase {
 	private static final int ALTURA = 206, MARGEM = 10, RETRATO_L = 92, BOTAO_A = 20;
 	private static final int COLUNA_DONO = 226, COLUNA_VISITA = 150;
-	/** Quem pode lutar: figura e nível, de seis em seis, com a barra do lado. */
+	/** Quem pode lutar: figura e nível, de seis em seis, com a espiga do lado. */
 	private static final int CELULA_L = 36, CELULA_A = 37, COLUNAS = 6, FILAS = 2, VAGA_L = 72, VAGA_A = 36;
+	/** Quanto os bilhetes sobem de cada vez, em pontos. */
+	private static final int DEGRAU = 8;
 	private static final double LONGE = 8;
 
+	/** A dos bilhetes; {@link #rolagem} é a de quem pode lutar. */
+	private final Rolagem papeis = new Rolagem("papeis");
 	private Espantalhos.Abrir dele;
 	private boolean lendo;
 	/** Os escolhidos, na ordem de entrar (null = os que já estão lá, sem mexer). */
 	private List<UUID> escolha;
-	private int fila, rolagem;
+	private int fila;
 	private long salvoAte;
-	private int mouseX = -1, mouseY = -1;
+	private int antesX = -1, antesY = -1;
 	private boolean andou;
 
 	public TelaEspantalho(Espantalhos.Abrir dele) {
 		super(Component.empty());
 		this.dele = dele;
 		this.lendo = dele.novos();
+		papeis.passo(2);
 	}
 
 	public BlockPos onde() {
@@ -111,10 +116,6 @@ public class TelaEspantalho extends TelaBase {
 
 	private int celulasY() {
 		return y0() + 92;
-	}
-
-	private static boolean sobre(int[] c, double mx, double my) {
-		return Galinheiro.sobre(mx, my, c[0], c[1], c[2], c[3]);
 	}
 
 	/** O meio de um lugar da tela, para o teste automático clicar: "botao", "aba", "vaga" ou "galeto". */
@@ -169,21 +170,9 @@ public class TelaEspantalho extends TelaBase {
 		return marcados().equals(dele.trio().stream().map(Ficha::id).toList());
 	}
 
-	private int ultimaFila() {
-		return Math.max(0, (meus().size() + COLUNAS - 1) / COLUNAS - FILAS);
-	}
-
 	private int[] celulaEm(int i) {
 		final int k = i - fila * COLUNAS;
 		return new int[] { colunaX() + (k % COLUNAS) * CELULA_L, celulasY() + Math.floorDiv(k, COLUNAS) * CELULA_A, CELULA_L - 1, CELULA_A - 1 };
-	}
-
-	private Guardado galetoEm(double mx, double my) {
-		final List<Guardado> l = meus();
-		for (int i = fila * COLUNAS; i < Math.min(l.size(), (fila + FILAS) * COLUNAS); i++)
-			if (sobre(celulaEm(i), mx, my))
-				return l.get(i);
-		return null;
 	}
 
 	// ---------------------------------------------------------------- cliques
@@ -199,88 +188,60 @@ public class TelaEspantalho extends TelaBase {
 		onClose();
 	}
 
-	@Override
-	public boolean mouseClicked(MouseButtonEvent evento, boolean duplo) {
-		final double mx = evento.x(), my = evento.y();
-		if (!dele.meu()) {
-			if (sobre(botaoEm(0), mx, my))
-				lutar();
-			else if (sobre(botaoEm(1), mx, my))
-				onClose();
-			else
-				return super.mouseClicked(evento, duplo);
-			return true;
-		}
-		for (int i = 0; i < 2; i++)
-			if (sobre(abaEm(i), mx, my)) {
-				lendo = i == 1;
-				return true;
-			}
-		if (lendo)
-			return super.mouseClicked(evento, duplo);
-		if (sobre(botaoEm(0), mx, my) && !marcados().isEmpty())
-			ClientPlayNetworking.send(new Espantalhos.Escolher(dele.onde(), List.copyOf(marcados())));
-		else if (sobre(botaoEm(1), mx, my) && !dele.trio().isEmpty())
-			lutar();
-		else if (galetoEm(mx, my) != null)
-			marcar(galetoEm(mx, my).id());
-		else {
-			for (int i = 0; i < 3; i++)
-				if (sobre(vagaEm(i), mx, my)) {
-					tirar(i);
-					return true;
-				}
-			return super.mouseClicked(evento, duplo);
-		}
-		return true;
+	private void guardar() {
+		ClientPlayNetworking.send(new Espantalhos.Escolher(dele.onde(), List.copyOf(marcados())));
 	}
 
 	@Override
 	public boolean mouseScrolled(double mx, double my, double dx, double dy) {
-		if (lendo)
-			rolagem = Math.max(0, rolagem - (int) (Math.signum(dy) * 16));
-		else
-			fila = Math.clamp(fila - (int) Math.signum(dy), 0, ultimaFila());
-		return true;
+		return lendo ? papeis.roda(dy) : super.mouseScrolled(mx, my, dx, dy);
+	}
+
+	@Override
+	public boolean keyPressed(KeyEvent evento) {
+		return lendo && papeis.tecla(evento) || super.keyPressed(evento);
 	}
 
 	// ---------------------------------------------------------------- desenho
 
 	@Override
-	public void render(GuiGraphics g, int mx, int my, float tick) {
-		super.render(g, mx, my, tick);
-		andou |= mouseX >= 0 && (mx != mouseX || my != mouseY);
-		mouseX = mx;
-		mouseY = my;
+	public void render(GuiGraphics g, int mouseX, int mouseY, float tick) {
+		super.render(g, mouseX, mouseY, tick);
+		toque.comecar();
+		final int mx = toque.ponteiroX(mouseX), my = toque.ponteiroY(mouseY);
+		andou |= antesX >= 0 && (mx != antesX || my != antesY);
+		antesX = mx;
+		antesY = my;
 		final int x = x0(), y = y0(), rx = x + MARGEM, ry = y + 13, ra = ALTURA - 25;
 		Terreiro.tabua(g, x, y, largura(), ALTURA, false);
 		Terreiro.plumagem(g, rx, ry, RETRATO_L, ra, 0xFF33563B);
 		espantalho(g, rx, ry, rx + RETRATO_L, ry + ra, mx, !dele.bilhetes().isEmpty() && dele.novos());
 		g.renderOutline(rx - 1, ry - 1, RETRATO_L + 2, ra + 2, COR_BORDA_FRACA);
 		Terreiro.faixaTitulo(g, font, x + largura() / 2, y - 7, dele.meu() ? Textos.s("espantalho.titulo.meu") : Textos.s("espantalho.titulo", dele.dono()), Terreiro.PANO_VERMELHO);
-		if (!dele.meu()) {
+		if (dele.meu()) {
+			aba(g, 0, Textos.s("espantalho.tela.trio"), mx, my);
+			aba(g, 1, Textos.s("espantalho.tela.bilhetes") + (dele.bilhetes().isEmpty() ? "" : " (" + dele.bilhetes().size() + ")"), mx, my);
+			if (lendo)
+				bilhetes(g, mx, my);
+			else
+				escolher(g, mx, my);
+		} else
 			visita(g, mx, my);
-			return;
-		}
-		aba(g, 0, Textos.s("espantalho.tela.trio"), mx, my);
-		aba(g, 1, Textos.s("espantalho.tela.bilhetes") + (dele.bilhetes().isEmpty() ? "" : " (" + dele.bilhetes().size() + ")"), mx, my);
-		if (lendo)
-			bilhetes(g);
-		else
-			escolher(g, mx, my);
+		toque.contorno(g);
 	}
 
 	private void aba(GuiGraphics g, int i, String texto, int mx, int my) {
 		final int[] c = abaEm(i);
-		final boolean aberta = lendo == (i == 1);
-		Terreiro.botao(g, font, c[0], c[1], c[2], c[3], texto, aberta || sobre(c, mx, my), true);
+		final boolean aberta = lendo == (i == 1), sobre = toque.por("aba" + i, c[0], c[1], c[2], c[3], mx, my, () -> lendo = i == 1);
+		Terreiro.botao(g, font, c[0], c[1], c[2], c[3], texto, aberta || sobre, true);
 		if (aberta)
 			g.fill(c[0] + 6, c[1] + c[3], c[0] + c[2] - 6, c[1] + c[3] + 1, Terreiro.DOURADO);
 	}
 
-	private void botao(GuiGraphics g, int i, String texto, boolean ativo, int mx, int my) {
+	/** Um botão do pé. Apagado, ele ainda conta o que faz. */
+	private boolean botao(GuiGraphics g, int i, String texto, boolean ativo, int mx, int my, Runnable acao) {
 		final int[] c = botaoEm(i);
-		Terreiro.botao(g, font, c[0], c[1], c[2], c[3], texto, ativo && sobre(c, mx, my), ativo);
+		return botao(g, "botao" + i, c[0], c[1], c[2], c[3], texto, ativo, mx, my, acao) || !ativo && toque.ler("botao" + i, c[0], c[1], c[2], c[3], mx, my);
 	}
 
 	private void dica(GuiGraphics g, int mx, int my, Component linha) {
@@ -314,10 +275,10 @@ public class TelaEspantalho extends TelaBase {
 			g.drawString(font, linha, cx + 2, cy + 1, dele.vale() ? Terreiro.DOURADO : Terreiro.SUAVE, true);
 			cy += 10;
 		}
-		if (Galinheiro.sobre(mx, my, cx, y0() + 14 + 3 * 35, coluna(), 20))
+		if (toque.ler("vale", cx, y0() + 14 + 3 * 35, coluna(), 20, mx, my))
 			dica(g, mx, my, Textos.t("espantalho.tela.dica.vale"));
-		botao(g, 0, Textos.s("espantalho.tela.aceitar"), true, mx, my);
-		botao(g, 1, Textos.s("espantalho.tela.agora_nao"), true, mx, my);
+		botao(g, 0, Textos.s("espantalho.tela.aceitar"), true, mx, my, this::lutar);
+		botao(g, 1, Textos.s("espantalho.tela.agora_nao"), true, mx, my, this::onClose);
 	}
 
 	private String apelido(Ficha f) {
@@ -336,10 +297,10 @@ public class TelaEspantalho extends TelaBase {
 	private void escolher(GuiGraphics g, int mx, int my) {
 		final int cx = colunaX();
 		final List<UUID> marcados = marcados();
-		final Guardado noMouse = galetoEm(mx, my);
 		g.drawString(font, Textos.s("espantalho.tela.escolha"), cx, y0() + 35, Terreiro.SUAVE, true);
 		boolean cresceu = false;
 		for (int i = 0; i < 3; i++) {
+			final int vaga = i;
 			final int[] v = vagaEm(i);
 			// a cópia guardada mostra o nível de quando foi feita; a escolha nova, o de agora
 			final Guardado agora = i < marcados.size() ? meu(marcados.get(i)) : null;
@@ -359,7 +320,7 @@ public class TelaEspantalho extends TelaBase {
 				final String mais = "+" + (vivo.individuo().nivel() - copia.nivel());
 				g.drawString(font, mais, v[0] + v[2] - 3 - font.width(mais), v[1] + 20, Terreiro.DOURADO, true);
 			}
-			if (sobre(v, mx, my)) {
+			if (toque.por("vaga" + i, v[0], v[1], v[2], v[3], mx, my, () -> tirar(vaga))) {
 				if (vivo != null && vivo.individuo().nivel() > copia.nivel())
 					dica(g, mx, my, Textos.t("espantalho.tela.dica.mudou", Apelidos.nome(vivo), vivo.individuo().nivel()));
 				else if (vivo != null)
@@ -368,12 +329,14 @@ public class TelaEspantalho extends TelaBase {
 		}
 
 		final List<Guardado> l = meus();
-		fila = Math.min(fila, ultimaFila());
+		fila = rolagem.medir((l.size() + COLUNAS - 1) / COLUNAS, FILAS);
+		toque.lista(rolagem);
 		for (int i = fila * COLUNAS; i < Math.min(l.size(), (fila + FILAS) * COLUNAS); i++) {
 			final int[] c = celulaEm(i);
 			final Guardado q = l.get(i);
 			final int vez = marcados.indexOf(q.id());
-			g.fill(c[0], c[1], c[0] + c[2], c[1] + c[3], vez >= 0 ? 0x88A8741A : q == noMouse ? 0x66FFC23D : 0x44140A04);
+			final boolean sobre = toque.por("galeto" + i, c[0], c[1], c[2], c[3], mx, my, () -> marcar(q.id()));
+			g.fill(c[0], c[1], c[0] + c[2], c[1] + c[3], vez >= 0 ? 0x88A8741A : sobre ? 0x66FFC23D : 0x44140A04);
 			g.renderOutline(c[0], c[1], c[2], c[3], vez >= 0 ? COR_BORDA : COR_BORDA_FRACA);
 			figura(g, q.especie(), c[0] + 5, c[1] + 1, 25, 0xFFFFFFFF);
 			final String nivel = Integer.toString(q.individuo().nivel());
@@ -382,26 +345,22 @@ public class TelaEspantalho extends TelaBase {
 				g.fill(c[0] + 1, c[1] + 1, c[0] + 9, c[1] + 11, 0xFF9E2A22);
 				g.drawString(font, Integer.toString(vez + 1), c[0] + 3, c[1] + 2, Terreiro.TEXTO, true);
 			}
+			if (sobre)
+				dica(g, mx, my, Galinheiro.dica(font, q));
 		}
-		if (noMouse != null)
-			dica(g, mx, my, Galinheiro.dica(font, noMouse));
-		if (ultimaFila() > 0) {
-			final int bx = cx + COLUNAS * CELULA_L + 3, h = FILAS * CELULA_A - 1, a = Math.max(16, h * FILAS / (ultimaFila() + FILAS));
-			g.fill(bx + 1, celulasY(), bx + 7, celulasY() + h, 0x66140A04);
-			Galinheiro.sprite(g, "milho", bx, celulasY() + (h - a) * fila / ultimaFila(), 8, a);
-		}
+		toque.lista(null);
+		if (rolagem.ate() > 0)
+			rolagem.espiga(g, toque, cx + COLUNAS * CELULA_L + 2, celulasY(), FILAS * CELULA_A - 1);
 
 		final boolean salvo = Util.getMillis() < salvoAte && !cresceu && mesmos();
-		botao(g, 0, Textos.s(salvo ? "espantalho.tela.em_dia" : mesmos() ? "espantalho.tela.atualizar" : "espantalho.tela.guardar"), !marcados.isEmpty(), mx, my);
-		botao(g, 1, Textos.s("espantalho.tela.treinar"), !dele.trio().isEmpty(), mx, my);
-		if (sobre(botaoEm(0), mx, my))
+		if (botao(g, 0, Textos.s(salvo ? "espantalho.tela.em_dia" : mesmos() ? "espantalho.tela.atualizar" : "espantalho.tela.guardar"), !marcados.isEmpty(), mx, my, this::guardar))
 			dica(g, mx, my, Textos.t("espantalho.tela.dica.guardar"));
-		else if (sobre(botaoEm(1), mx, my))
+		if (botao(g, 1, Textos.s("espantalho.tela.treinar"), !dele.trio().isEmpty(), mx, my, this::lutar))
 			dica(g, mx, my, Textos.t("espantalho.tela.dica.treinar"));
 	}
 
 	/** Os papéis do chapéu, do mais novo para o mais velho. */
-	private void bilhetes(GuiGraphics g) {
+	private void bilhetes(GuiGraphics g, int mx, int my) {
 		final int cx = colunaX(), cy = y0() + 36, l = coluna(), a = ALTURA - 36 - MARGEM - 2;
 		if (dele.bilhetes().isEmpty()) {
 			int ly = cy + a / 2 - 14;
@@ -418,13 +377,15 @@ public class TelaEspantalho extends TelaBase {
 			textos.add(font.split(Component.literal(b.texto(lingua)), l - 34));
 			total += alturaDo(textos.getLast()) + 3;
 		}
-		rolagem = Math.clamp(rolagem, 0, Math.max(0, total - 3 - a));
+		final int sobra = Math.max(0, total - 3 - a), primeiro = papeis.medir(Math.ceilDiv(sobra, DEGRAU) + a / DEGRAU, a / DEGRAU);
 		g.enableScissor(cx - 2, cy, cx + l + 2, cy + a);
-		int py = cy - rolagem;
+		int py = cy - Math.min(sobra, primeiro * DEGRAU);
+		toque.lista(papeis);
 		for (int i = 0; i < textos.size(); i++) {
 			final Bilhete b = dele.bilhetes().get(dele.bilhetes().size() - 1 - i);
 			final int h = alturaDo(textos.get(i)), folga = i % 2 * 3;
 			if (py + h > cy && py < cy + a) {
+				toque.ler("papel" + i, cx + folga, Math.max(cy, py), l - 12, Math.min(cy + a, py + h) - Math.max(cy, py), mx, my);
 				g.fill(cx + folga + 1, py + 2, cx + folga + l - 11, py + h + 1, 0x50000000);
 				g.blitSprite(RenderPipelines.GUI_TEXTURED, TelaEscada.sprite("papel"), cx + folga, py, l - 12, h);
 				g.drawString(font, b.quando(lingua, dele.hoje()), cx + folga + 14, py + 4, LivroAntigo.TINTA_VERMELHA, false);
@@ -435,11 +396,9 @@ public class TelaEspantalho extends TelaBase {
 			py += h + 3;
 		}
 		g.disableScissor();
-		if (total - 3 > a) {
-			final int h = Math.max(16, a * a / total);
-			g.fill(cx + l - 6, cy, cx + l, cy + a, 0x66140A04);
-			Galinheiro.sprite(g, "milho", cx + l - 7, cy + (a - h) * rolagem / (total - 3 - a), 8, h);
-		}
+		toque.lista(null);
+		if (sobra > 0)
+			papeis.espiga(g, toque, cx + l - 8, cy, a);
 	}
 
 	private static int alturaDo(List<FormattedCharSequence> linhas) {

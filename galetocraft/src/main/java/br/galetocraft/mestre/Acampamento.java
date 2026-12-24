@@ -12,6 +12,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
+import br.galetocraft.vila.Vilas;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -165,7 +166,7 @@ public final class Acampamento {
 	}
 
 	/**
-	 * O melhor canto para acampar perto daqui: chão de terra, areia ou pedra (nunca o telhado de alguém), de preferência sem
+	 * O melhor canto para acampar perto daqui: chão de terra, areia ou pedra (nunca o telhado de alguém nem perto do comércio de uma vila), de preferência sem
 	 * mato alto no lugar da fogueira e com espaço para todas as peças. Só olha pedaços de mundo já carregados.
 	 */
 	static Campo procurar(ServerLevel mundo, int x, int z, int raio, RandomSource rnd) {
@@ -176,7 +177,7 @@ public final class Acampamento {
 			if (!mundo.hasChunksAt(cx - 3, cz - 3, cx + 3, cz + 3))
 				continue;
 			final BlockPos fogo = new BlockPos(cx, mundo.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, cx, cz), cz);
-			if (!mundo.getBlockState(fogo.below()).is(BlockTags.OVERWORLD_CARVER_REPLACEABLES))
+			if (!mundo.getBlockState(fogo.below()).is(BlockTags.OVERWORLD_CARVER_REPLACEABLES) || Vilas.temBancaPerto(mundo, fogo))
 				continue;
 			final Campo c = montar(mundo, fogo, rnd.nextInt(4));
 			if (c == null)

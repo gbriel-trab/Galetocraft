@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import br.galetocraft.captura.CapturaPena;
+import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.dados.Golpe;
 import br.galetocraft.dados.Suportes;
 
@@ -124,6 +125,12 @@ public final class AcessoRinha {
 		final Rinha r = rinha(p);
 		return java.util.stream.Stream.of(r.entMeu, r.entAdv).mapToDouble(g -> net.minecraft.util.Mth.wrapDegrees(
 				Math.toDegrees(Math.atan2(p.getX() - g.getX(), g.getZ() - p.getZ())) - p.getYRot())).toArray();
+	}
+
+	/** Quem está em campo: o seu galeto e o adversário (null = nenhuma Rinha). */
+	public static GaloEntity[] emCampo(ServerPlayer p) {
+		final Rinha r = rinha(p);
+		return r == null ? null : new GaloEntity[] { r.entMeu, r.entAdv };
 	}
 
 	/** Em que turno a Rinha está. */

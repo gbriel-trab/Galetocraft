@@ -2,6 +2,7 @@ package br.galetocraft.teste.cena;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.stream.IntStream;
 
@@ -11,6 +12,7 @@ import br.galetocraft.captura.ContaDaPena;
 import br.galetocraft.captura.Descobertas;
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
+import br.galetocraft.captura.NomeDeGuerra;
 import br.galetocraft.captura.PenaEspecial;
 import br.galetocraft.captura.Tentativas.Momento;
 import br.galetocraft.client.captura.FeixeDaPena;
@@ -22,10 +24,12 @@ import br.galetocraft.entidade.Papel;
 import br.galetocraft.jogador.PenaDoJogador;
 import br.galetocraft.registro.ModItens;
 import br.galetocraft.rinha.AcessoRinha;
+import br.galetocraft.rinha.Facanha;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.spawn.AcessoVisitas;
 import br.galetocraft.teste.mixin.GuiAcesso;
 import br.galetocraft.texto.Textos;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -455,13 +459,28 @@ public final class CapturaCena implements CenaNoJogo {
 		palco.conferir(!usar(g, true), "nem a Mestra");
 		naMao(ModItens.PENA_CAPTURA);
 		palco.conferirIgual(1, palco.noServidor(PenaDoJogador::nivel), "com a Pena no nível 1");
+		// nesta Rinha a Torcida gritou um nome de guerra: a tábua dele não pode subir na frente da última Pena
+		final UUID meu = palco.noServidor(p -> {
+			final UUID id = EquipeTreinador.de(p).equipe().get(0).id();
+			NomeDeGuerra.vitoria(p, Map.of(id, Facanha.TEIMOSO));
+			return id;
+		});
 		palco.conferir(RinhaNoPalco.vencer(palco, g), "venceu a Lenda");
 		palco.conferir(palco.esperarAte(100, () -> mostra(g) == Momento.TONTO), "ela fica tonta");
 		RinhaNoPalco.mirar(palco, g, 4);
 		palco.foto("6_lenda_tonta");
+		palco.esperar(ContaDaPena.TONTO);
+		palco.conferirIgual("nenhuma", palco.tela(), "8 segundos depois, a tábua do nome de guerra ainda não subiu");
+		palco.conferirIgual(Papel.TONTO, palco.noServidor(p -> achar(p, g).papel()), "e a Lenda continua ali");
 		palco.conferir(usar(g, false), "a Pena tenta");
 		palco.conferirIgual(-1, chance, "sem sorte nenhuma no meio");
 		palco.conferirIgual(1, noBando("quetzalcoco"), "a Lenda vencida vem com certeza");
+		palco.conferir(palco.esperarAte(200, () -> palco.tela().equals("TelaNome")), "a cena acabou: agora a tábua sobe");
+		palco.fazerNoCliente(mc -> {
+			ClientPlayNetworking.send(new NomeDeGuerra.Resposta(meu, NomeDeGuerra.Escolha.RECUSAR.ordinal(), ""));
+			mc.setScreen(null);
+		});
+		palco.esperar(3);
 		palco.fazerNoServidor(AcessoVisitas::lendaLivre);
 	}
 

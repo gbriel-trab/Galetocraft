@@ -51,7 +51,8 @@ public final class EspantalhoBlock extends BlocoAlto implements EntityBlock {
 	}
 
 	public static void registrar() {
-		ESPANTALHO = ModBlocos.registrar("espantalho", EspantalhoBlock::new, propriedades().mapColor(MapColor.COLOR_YELLOW).sound(SoundType.GRASS));
+		ESPANTALHO = ModBlocos.registrar("espantalho", EspantalhoBlock::new, propriedades().mapColor(MapColor.COLOR_YELLOW).sound(SoundType.GRASS),
+				ModBlocos.comDica("espantalho"));
 	}
 
 	@Override
