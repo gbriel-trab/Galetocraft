@@ -937,6 +937,14 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		return !morador() && super.canBeLeashed();
 	}
 
+	/** Quem some de vez (capturado ou de volta ao mato) deixa cair o laço em que estava: o Minecraft só faz isso com quem morre. */
+	@Override
+	public void remove(Entity.RemovalReason porque) {
+		if (porque == Entity.RemovalReason.DISCARDED && !level().isClientSide())
+			dropLeash();
+		super.remove(porque);
+	}
+
 	@Override
 	public void playAmbientSound() {
 		if (this.preso)

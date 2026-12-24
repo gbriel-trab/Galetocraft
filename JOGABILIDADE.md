@@ -216,7 +216,7 @@ O pedido: "um mapa no jogo também, que mostre nele os galetos que tem pelo mund
 
 As três teclas podem ser trocadas em Opções › Controles.
 
-**Os galetos por perto** aparecem no mapinha e no mapa grande, no lugar em que estão, até 128 blocos: os do mato, os do seu reduto, o seu rival e o da estreia. Os seus, os da vila, os de outro jogador e os que estão numa Rinha não aparecem.
+**Os galetos por perto** aparecem no mapinha e no mapa grande, no lugar em que estão, até 128 blocos: os do mato, os do seu reduto, o seu rival e o da estreia. Os seus, os da vila, os de outro jogador, o rival de outro jogador e os que estão numa Rinha não aparecem.
 
 | No mapa | O que quer dizer |
 |---|---|
@@ -230,7 +230,7 @@ As três teclas podem ser trocadas em Opções › Controles.
 | ▲ ou ▼ | Está 8 blocos ou mais acima ou abaixo de você |
 | ×3 | São três quase no mesmo ponto |
 
-**O mapinha** fica no alto, à esquerda, dentro de uma peneira. O galo do telhado marca o norte. Ele some com F1, com F3, com qualquer tela aberta e na Rinha. A pena dourada não aparece no mapa: quem quer uma tem de olhar o rastro.
+**O mapinha** fica no alto, à esquerda, dentro de uma peneira. Quem escolhe um canto da direita continua vendo o placar e as legendas do Minecraft: enquanto eles ocupam aquele canto, o mapinha passa para o outro da direita e, se nem ali couber, para a esquerda. E quem deixa uma linha do F3 sempre na tela (quadros por segundo, coordenadas) vê o mapinha começar embaixo dela. O galo do telhado marca o norte. Ele some com F1, com F3, com qualquer tela aberta e na Rinha. A pena dourada não aparece no mapa: quem quer uma tem de olhar o rastro.
 
 **Lugares.** O servidor conta a cada jogador só o que ele já sabe.
 
@@ -243,7 +243,8 @@ As três teclas podem ser trocadas em Opções › Controles.
 | Ninho | O seu reduto | Sempre |
 | Poleiro | O seu poleiro | Sempre |
 | Trouxa vermelha | Onde você caiu | Até você voltar lá |
-| Casinhas e barraca | Vila e comerciante | Vêm com as vilas |
+| Casinhas | Vila | Quando você a acha ou ouve falar dela. A de que só ouviu falar fica no mapa até você chegar lá |
+| Barraca | Comerciante | Vem com a vila, depois que você a acha |
 | Caixote | Mascate, regatão ou feira no sino | Depois que você os vê, a até 40 blocos (a feira, quando o sino toca), até irem embora |
 
 O que está longe espera na beira do mapa, mostrando o lado: o que você está seguindo, os Mestres, a vila mais perto e as suas marcas mais perto, até seis ao todo. Numa cidade cheia, as bancas que ficariam uma em cima da outra só aparecem com o mapa mais perto.
@@ -254,7 +255,7 @@ O que está longe espera na beira do mapa, mostrando o lado: o que você está s
 - **Seguir:** o lugar ou o galeto ganha um anel e fica na beira do mapinha, com quantos blocos faltam, até você chegar.
 - **Marcar este lugar:** em qualquer ponto do chão.
 
-A coluna da direita liga e desliga cada tipo de desenho, e a faixa **Por perto**, embaixo, mostra cada espécie que está em volta, da mais perto para a mais longe; se não cabem todas, ficam as raras, e um número diz quantas faltaram. Clicar numa leva o mapa até ela. Dá para usar tudo só com o teclado: Tab, setas e Enter.
+A coluna da direita liga e desliga cada tipo de desenho, e a faixa **Por perto**, embaixo, mostra cada espécie que está em volta, da mais perto para a mais longe; se não cabem todas, ficam as raras, e um número diz quantas faltaram. Clicar numa leva o mapa até ela. Dá para usar tudo só com o teclado: as setas ou W A S D andam pelo mapa com uma mira no meio, o Enter abre o que está na mira, e o Tab passa pelos botões.
 
 **Marcas:** até 50 por jogador, cada uma com nome e um de oito desenhos. A tecla B marca na hora, com o nome do bioma. Só você vê as suas.
 

@@ -31,6 +31,7 @@ import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.spawn.NiveisDoMato;
 import br.galetocraft.texto.Textos;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -41,6 +42,7 @@ import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.ComponentSerialization;
+import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -121,7 +123,9 @@ public final class Rivais {
 				ComponentSerialization.CODEC.optionalFieldOf("nome", Component.empty()).forGetter(Espera::nome)).apply(i, Espera::new));
 	}
 
-	private static final AttachmentType<Rixa> RIXA = AttachmentRegistry.create(GaletocraftMod.id("rixa"), b -> b.persistent(Rixa.CODEC));
+	/** O computador do dono da rixa também sabe dela: no mapa, o rival é só o dele. */
+	private static final AttachmentType<Rixa> RIXA = AttachmentRegistry.create(GaletocraftMod.id("rixa"),
+			b -> b.persistent(Rixa.CODEC).syncWith(ByteBufCodecs.fromCodec(Rixa.CODEC), Rivais::ehDono));
 	/** No mundo principal: jogador → o rival que o espera. */
 	private static final AttachmentType<Map<UUID, Espera>> ESPERAS = AttachmentRegistry.create(GaletocraftMod.id("rivais"),
 			b -> b.persistent(Codec.unboundedMap(UUIDUtil.STRING_CODEC, Espera.CODEC)));
@@ -181,6 +185,11 @@ public final class Rivais {
 	public static boolean ehRival(GaloEntity galeto, Player jogador) {
 		if (galeto == null || jogador == null || !galeto.papel().rival())
 			return false;
+		final Rixa x = galeto.getAttached(RIXA);
+		return x != null && x.dono().equals(jogador.getUUID());
+	}
+
+	private static boolean ehDono(AttachmentTarget galeto, ServerPlayer jogador) {
 		final Rixa x = galeto.getAttached(RIXA);
 		return x != null && x.dono().equals(jogador.getUUID());
 	}

@@ -5,11 +5,14 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.QuartPos;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ColorResolver;
+import net.minecraft.world.level.biome.BiomeManager;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -41,6 +44,13 @@ final class Tinta implements BlockAndTintGetter {
 	private final int[] altura = new int[L * L];
 	private final boolean[] agua = new boolean[L * L];
 	private ClientLevel mundo;
+	private BiomeManager biomas;
+
+	/** Os biomas deste pedaço e de mais nenhum: o vizinho que ainda não chegou diz "planícies", e a beira ficaria manchada. */
+	static BiomeManager.NoiseBiomeSource soDele(ChunkPos onde, BiomeManager.NoiseBiomeSource pedaco) {
+		final int x0 = QuartPos.fromSection(onde.x), z0 = QuartPos.fromSection(onde.z);
+		return (x, y, z) -> pedaco.getNoiseBiome(Mth.clamp(x, x0, x0 + 3), y, Mth.clamp(z, z0, z0 + 3));
+	}
 
 	/**
 	 * Enche as 256 cores do pedaço (z * 16 + x); 0 = nada ali. Sem um dos vizinhos, a beira daquele lado sai plana e o pedaço
@@ -50,6 +60,7 @@ final class Tinta implements BlockAndTintGetter {
 	 */
 	void pintar(ClientLevel mundo, LevelChunk c, @Nullable LevelChunk norte, @Nullable LevelChunk oeste, int teto, int[] saida) {
 		this.mundo = mundo;
+		biomas = mundo.getBiomeManager().withDifferentSource(soDele(c.getPos(), c));
 		final int x0 = c.getPos().getMinBlockX(), z0 = c.getPos().getMinBlockZ(), nada = mundo.getMinY() - 1;
 		for (int z = 0; z < 16; z++)
 			for (int x = 0; x < 16; x++) {
@@ -75,6 +86,7 @@ final class Tinta implements BlockAndTintGetter {
 				saida[k] = misturar(cor, PAPEL, NO_PAPEL);
 			}
 		this.mundo = null;
+		biomas = null;
 	}
 
 	/** A coluna do pedaço ao lado, para a sombra e o traço da beira; sem ele, copia a de dentro. */
@@ -132,7 +144,7 @@ final class Tinta implements BlockAndTintGetter {
 
 	@Override
 	public int getBlockTint(BlockPos onde, ColorResolver qual) {
-		return qual.getColor(mundo.getBiome(onde).value(), onde.getX(), onde.getZ());
+		return qual.getColor(biomas.getBiome(onde).value(), onde.getX(), onde.getZ());
 	}
 
 	@Override

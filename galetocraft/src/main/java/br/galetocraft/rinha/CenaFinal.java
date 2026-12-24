@@ -147,9 +147,9 @@ final class CenaFinal {
 		Tentativas.mostrar(Momento.TONTO, jogador, caido, 0, 0);
 	}
 
-	/** Fica no caminho da arena que outra Rinha vai montar ali? */
+	/** Fica no caminho da arena que outra Rinha vai montar ali? Quem ainda tem a última Pena para usar não perde a vez por isso. */
 	boolean perto(ServerLevel onde, Vec3 lugar) {
-		return onde == mundo && arena.centro().distanceToSqr(lugar) < PERTO * PERTO;
+		return tontoAte == 0 && onde == mundo && arena.centro().distanceToSqr(lugar) < PERTO * PERTO;
 	}
 
 	/** Um tick. Devolve false quando a cena acabou. */
