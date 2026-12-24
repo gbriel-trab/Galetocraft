@@ -13,6 +13,7 @@ import com.mojang.authlib.GameProfile;
 
 import br.galetocraft.entidade.AcessoGaleto;
 import br.galetocraft.entidade.GaloEntity;
+import br.galetocraft.entidade.Papel;
 import br.galetocraft.rinha.Desafio;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.rinha.RedeRinha;
@@ -62,10 +63,14 @@ public final class VisitasCena implements CenaNoJogo {
 			final List<GaloEntity> perto = Visitas.doJogador(p);
 			maior = Math.max(maior, perto.size());
 			maiorDePassagem = Math.max(maiorDePassagem, (int) perto.stream().filter(g -> g.getTags().contains(Visitas.MARCA_DE_PASSAGEM)).count());
-			for (GaloEntity g : Palco.galetos(p))
+			for (GaloEntity g : Palco.galetos(p)) {
+				// parado de propósito pela cena, quem é mandado embora nunca sumiria, e a espécie dele não viria de novo
+				if (g.papel() == Papel.DESPEDIDA && g.isNoAi())
+					g.setNoAi(false);
 				if (g.getTags().contains(Visitas.MARCA) && JA_VI.add(g.getUUID()))
 					CHEGADAS.add(new Chegou(s.getTickCount(), p.level().getDayTime() % 24000, g, g.position().distanceTo(p.position()), AcessoVisitas.visto((ServerLevel) p.level(), g.blockPosition()),
 							AcessoVisitas.pertoDeOutroIgual((ServerLevel) p.level(), g), AcessoGaleto.cantando(g), g.getTags().contains(Visitas.MARCA_DE_PASSAGEM), new double[] { 999 }));
+			}
 			for (Chegou c : CHEGADAS)
 				if (AcessoGaleto.chegando(c.galo()))
 					c.menor()[0] = Math.min(c.menor()[0], c.galo().distanceTo(p));
@@ -263,7 +268,7 @@ public final class VisitasCena implements CenaNoJogo {
 		palco.log("amanhecer com teto 3: " + lista() + "; no máximo " + maior + " em volta");
 		palco.conferirIgual(3, (int) CHEGADAS.stream().filter(Chegou::cantando).count(), "com as vagas cheias, três ainda chegam cantando");
 		palco.conferir(maior <= 3, "o teto não é ultrapassado nem por um tick");
-		palco.conferir(palco.noServidor(p -> Visitas.doJogador(p).stream().noneMatch(g -> antigos.contains(g.getUUID()))), "os antigos foram embora: cara nova todo dia");
+		palco.conferir(palco.noServidor(p -> Palco.galetos(p).stream().noneMatch(g -> antigos.contains(g.getUUID()))), "os antigos foram embora: cara nova todo dia");
 		olharPara(palco, CHEGADAS.get(0).galo(), 6);
 		palco.esperar(20);
 		palco.foto("amanhecer");
