@@ -10,7 +10,8 @@
 		"PaintingMixin",
 		"PersistentEntitySectionManagerMixin",
 		"ServerPlayerGameModeMixin",
-		"TrialSpawnerStateDataMixin"
+		"TrialSpawnerStateDataMixin",
+		"WorldGenRegionMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

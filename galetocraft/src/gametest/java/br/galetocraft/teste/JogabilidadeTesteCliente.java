@@ -147,16 +147,10 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 			TesteLeve.esperarMundo(contexto, mundo);
 			contexto.takeScreenshot("jogabilidade_1_pena");
 
-			// 4) Captura de verdade: botão direito mirando no Pirococó (a 7 blocos). A sorte é do teste; o resto, do jogo
-			servidor.runOnServer(s -> CapturaPena.sorteDoTeste = chance -> true);
-			nivelDoSelvagem(servidor, 5);
-			contexto.getInput().pressKey(o -> o.keyUse);
-			contexto.waitTicks(16);
-			contexto.takeScreenshot("jogabilidade_2_primeira_tentativa");
-			contexto.waitTicks(30);
+			// 4) Captura de verdade: botão direito mirando no Pirococó (a 7 blocos)
+			usarPena(contexto, servidor, "jogabilidade_2_primeira_tentativa");
 			conferir(servidor.computeOnServer(s -> EquipeTreinador.de(s.getPlayerList().getPlayers().get(0)).total() > base), "o Pirococó veio para o Bando");
 			contexto.takeScreenshot("jogabilidade_3_depois_da_captura");
-			servidor.runOnServer(s -> CapturaPena.sorteDoTeste = null);
 
 			final String estado = servidor.computeOnServer(s -> {
 				final ServerPlayer p = s.getPlayerList().getPlayers().get(0);
@@ -175,25 +169,15 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 			// 6) Cocórrego e Esporocó também capturáveis (mais 2)
 			servidor.runCommand("summon galetocraft:cocorrego 0 -60 4 {Rotation:[180f,0f],NoAI:1b}");
 			contexto.waitTicks(10);
-			int t2 = 0;
-			while (t2 < 60 && servidor.computeOnServer(s -> EquipeTreinador.de(s.getPlayerList().getPlayers().get(0)).total()) < base + 2) {
-				contexto.getInput().pressKey(o -> o.keyUse);
-				t2++;
-				contexto.waitTicks(3);
-			}
-			conferirIgual(base + 2, servidor.computeOnServer(s -> EquipeTreinador.de(s.getPlayerList().getPlayers().get(0)).total()), "o Cocórrego também, em " + t2 + " tentativa(s)");
+			usarPena(contexto, servidor, "jogabilidade_4_cocorrego");
+			conferirIgual(base + 2, servidor.computeOnServer(s -> EquipeTreinador.de(s.getPlayerList().getPlayers().get(0)).total()), "o Cocórrego também");
 			conferirIgual(24, ModEntidades.GALOS.size(), "espécies no jogo");
 
 			// 7) Esporocó e a tela da Equipe (tecla G) com a ficha de cada galeto
 			servidor.runCommand("summon galetocraft:esporoco 0 -60 3 {Rotation:[180f,0f],NoAI:1b}");
 			contexto.waitTicks(10);
-			int t3 = 0;
-			while (t3 < 60 && servidor.computeOnServer(s -> EquipeTreinador.de(s.getPlayerList().getPlayers().get(0)).total()) < base + 3) {
-				contexto.getInput().pressKey(o -> o.keyUse);
-				t3++;
-				contexto.waitTicks(3);
-			}
-			conferirIgual(base + 3, servidor.computeOnServer(s -> EquipeTreinador.de(s.getPlayerList().getPlayers().get(0)).total()), "e o Esporocó, em " + t3 + " tentativa(s)");
+			usarPena(contexto, servidor, "jogabilidade_4_esporoco");
+			conferirIgual(base + 3, servidor.computeOnServer(s -> EquipeTreinador.de(s.getPlayerList().getPlayers().get(0)).total()), "e o Esporocó");
 			contexto.waitTicks(10);
 			contexto.getInput().pressKey(br.galetocraft.client.GaletocraftClient.TECLA_EQUIPE);
 			contexto.waitTicks(10);
@@ -488,6 +472,17 @@ public class JogabilidadeTesteCliente implements FabricClientGameTest {
 			c.waitTick();
 		}
 		return 400;
+	}
+
+	/** Botão direito com a Pena no galeto do mato que está na frente. A sorte é do teste; o resto, do jogo. */
+	private static void usarPena(ClientGameTestContext contexto, net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext servidor, String foto) {
+		servidor.runOnServer(s -> CapturaPena.sorteDoTeste = chance -> true);
+		nivelDoSelvagem(servidor, 5);
+		contexto.getInput().pressKey(o -> o.keyUse);
+		contexto.waitTicks(16);
+		contexto.takeScreenshot(foto);
+		contexto.waitTicks(40);
+		servidor.runOnServer(s -> CapturaPena.sorteDoTeste = null);
 	}
 
 	/** Os galetos do mato por perto ficam deste nível. */

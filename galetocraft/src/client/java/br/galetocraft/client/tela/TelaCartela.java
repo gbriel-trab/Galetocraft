@@ -73,7 +73,7 @@ public class TelaCartela extends TelaDoLivro {
 
 		for (int casa = 0; casa < Cartela.CASAS; casa++) {
 			final int cx = x + MARGEM + casa % Cartela.LADO * (CASA + VAO), cy = y + TITULO + casa / Cartela.LADO * (CASA + VAO);
-			final boolean sobre = mx >= cx && mx < cx + CASA && my >= cy && my < cy + CASA, daLinha = (linha >> casa & 1) == 1;
+			final boolean sobre = toque.ler("casa" + casa, cx, cy, CASA, CASA, mx, my), daLinha = (linha >> casa & 1) == 1;
 			g.fill(cx, cy, cx + CASA, cy + CASA, daLinha ? OURO : LivroAntigo.SEPIA_CLARA);
 			final int borda = daLinha ? 2 : 1;
 			g.fill(cx + borda, cy + borda, cx + CASA - borda, cy + CASA - borda, sobre ? CASA_SOBRE : CASA_PAPEL);
@@ -103,7 +103,7 @@ public class TelaCartela extends TelaDoLivro {
 		}
 		// o "?" guarda o que conta e o que não conta
 		final int qx = x + w - 11, qy = y - 2;
-		final boolean sobre = mx >= qx - 2 && mx < qx + 13 && my >= qy - 2 && my < qy + 13;
+		final boolean sobre = toque.ler("conta", qx - 2, qy - 2, 15, 15, mx, my);
 		g.fill(qx, qy, qx + 11, qy + 11, sobre ? LivroAntigo.FITA_VERMELHA : LivroAntigo.SEPIA);
 		g.drawString(font, "?", qx + 3, qy + 2, 0xFFFFF0D8, false);
 		if (sobre)

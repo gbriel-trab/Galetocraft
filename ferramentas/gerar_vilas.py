@@ -12,7 +12,7 @@ import conferir_vilas
 from vilas import montagem
 from vilas.obra import TAMANHOS, Obra, escrever, gerais
 
-ESTILOS = ("fazenda",)
+ESTILOS = ("fazenda", "praia")
 
 
 def obra(estilo):
@@ -32,8 +32,10 @@ def main():
                 if presos:
                     sys.exit("%s de %s, semente %d: ninguém chega a pé a %s" % (t, estilo, semente, presos))
             c = montagem.contar(postas)
+            if not 2 <= c["galetos"] <= 6:
+                sys.exit("%s de %s: %d galetos da terra (o combinado é de 2 a 6)" % (t, estilo, c["galetos"]))
             xs, zs = [p.caixa[i] for p in postas for i in (0, 3)], [p.caixa[i] for p in postas for i in (2, 5)]
-            print("%-7s %-8s %3d peças, %2d portas, %2d bancas, %2d moradores, %d por %d blocos" % (t, estilo, c["peças"], c["casas"], c["banca"], c["gente"], max(xs) - min(xs) + 1, max(zs) - min(zs) + 1))
+            print("%-7s %-8s %3d peças, %2d portas, %2d bancas, %2d moradores, %d galetos, %d por %d blocos" % (t, estilo, c["peças"], c["casas"], c["banca"], c["gente"], c["galetos"], max(xs) - min(xs) + 1, max(zs) - min(zs) + 1))
         arquivos.update(o.arquivos())
     escrever(arquivos)
     nbt = [v for k, v in arquivos.items() if k.endswith(".nbt")]

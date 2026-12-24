@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Stream;
@@ -33,16 +34,17 @@ final class Povo {
 	static final int DIA = 24000, SEIS_DA_TARDE = 12000;
 	/** O sino da praça: 7h, meio-dia e 18h. */
 	private static final int[] SINO = { 1000, 6000, SEIS_DA_TARDE };
+	/** O meio do largo, onde a gente se junta para prosear: de qualquer beira se vê quem está nele. */
+	static final double LARGO = 8;
 	/** Uma Rinha interessa à praça até esta distância do meio dela. */
 	private static final double RINHA_NA_PRACA = 16;
-	/** Ticks entre dois cumprimentos ao mesmo jogador, venham de quem vierem: uma rua inteira não fala em coro. */
-	private static final int OI_POR_JOGADOR = 160;
 	/** Até onde se procura a porta de casa de quem trabalha ou passeia na praça. */
 	private static final double PORTA_PERTO = 56;
 
 	private static final Set<PovoEntity> ACORDADOS = new HashSet<>();
 	private static final Set<LugarMemoria> CASAS = new HashSet<>();
-	private static final Map<UUID, Long> OIS = new HashMap<>();
+	/** Até quando cada jogador já tem uma fala para ouvir. */
+	private static final Map<UUID, Long> OUVINDO = new HashMap<>();
 	/** O último tick em que alguém procurou caminho: um por tick, para uma cidade inteira não pensar ao mesmo tempo. */
 	private static long caminho = -1;
 
@@ -52,10 +54,10 @@ final class Povo {
 		ServerLifecycleEvents.SERVER_STOPPED.register(s -> {
 			ACORDADOS.clear();
 			CASAS.clear();
-			OIS.clear();
+			OUVINDO.clear();
 			caminho = -1;
 		});
-		ServerPlayerEvents.LEAVE.register(p -> OIS.remove(p.getUUID()));
+		ServerPlayerEvents.LEAVE.register(p -> OUVINDO.remove(p.getUUID()));
 	}
 
 	// ---------------------------------------------------------------- quem existe
@@ -77,7 +79,7 @@ final class Povo {
 
 	/** Alguém já está neste lugar, ou a caminho dele? */
 	static boolean ocupado(PovoEntity quem, BlockPos onde) {
-		return ACORDADOS.stream().anyMatch(p -> p != quem && !p.isRemoved() && p.level() == quem.level() && p.rotina != null && onde.equals(p.rotina.lugar()));
+		return outras(quem).anyMatch(p -> onde.equals(p.rotina.lugar()));
 	}
 
 	static boolean podeProcurarCaminho(ServerLevel mundo) {
@@ -87,14 +89,28 @@ final class Povo {
 		return true;
 	}
 
-	/** Este jogador pode ser cumprimentado agora? Se pode, já conta. */
-	static boolean cumprimentar(ServerPlayer p) {
-		final long agora = p.level().getGameTime();
-		final Long antes = OIS.get(p.getUUID());
-		if (antes != null && agora - antes < OI_POR_JOGADOR && agora >= antes)
+	/** Este jogador pode ouvir uma fala deste tamanho agora? Se pode, já conta: uma rua inteira não fala em coro. */
+	static boolean podeOuvir(ServerPlayer p, int ticks) {
+		final long agora = p.level().getGameTime(), ate = OUVINDO.getOrDefault(p.getUUID(), 0L);
+		if (agora < ate && ate - agora < DIA)
 			return false;
-		OIS.put(p.getUUID(), agora);
+		OUVINDO.put(p.getUUID(), agora + ticks);
 		return true;
+	}
+
+	/** Quantas pessoas, fora esta, estão no meio do largo ou (se não é só quem já chegou) a caminho dele. */
+	static long noLargo(PovoEntity quem, BlockPos meio, boolean soQuemChegou) {
+		return outras(quem).filter(p -> p.rotina.lugar() != null && p.rotina.lugar().closerThan(meio, LARGO) && (!soQuemChegou || p.position().closerThan(Vec3.atBottomCenterOf(meio), LARGO + 3))).count();
+	}
+
+	/** A que distância daqui fica a pessoa mais perto, ou o lugar para onde ela vai. */
+	static double folga(PovoEntity quem, BlockPos daqui) {
+		return Math.sqrt(outras(quem).map(p -> p.rotina.lugar()).filter(Objects::nonNull).mapToDouble(l -> l.distSqr(daqui)).min().orElse(10000));
+	}
+
+	/** As outras pessoas acordadas neste mundo que têm uma rotina. */
+	static Stream<PovoEntity> outras(PovoEntity quem) {
+		return ACORDADOS.stream().filter(p -> p != quem && !p.isRemoved() && p.level() == quem.level() && p.rotina != null);
 	}
 
 	/** Põe no mundo a pessoa desta vaga, ainda sem lugar: quem chama diz onde ela fica. */

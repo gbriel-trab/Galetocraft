@@ -347,6 +347,29 @@ Pedido do dono: "conserte e/ou adapte sistemas que já temos e que podem melhora
 - **Cartelas fechadas mudam o carimbo.** Com 5, 10, 25 e 50 cartelas o carimbo fica azul, verde, dourado e de festa (`meta/Tinta`). O rodapé da cartela diz com quantas vem a próxima tinta.
 - **A Noite dos sete dá presente.** Depois do cordel, cada um dos três vencidos mostra na mão o que trouxe, e você fica com um só: algo para a Rinha, algo para o mato ou o boneco de barro de quem o traz. O primeiro clique diz o que é; o segundo leva. Na primeira vitória são um adereço que você não tem, uma Pena Mestra ou o boneco; nas outras, três marmitas, duas penas especiais ou um boneco que falta na sua estante. Quem não escolhe em um minuto e meio, ou vai embora antes, leva o que estava olhando ou o boneco. Código em `mestre/Presentes` e `mestre/BonecoBlock`; os sete bonecos saem do corpo de cada Mestre (`ferramentas/gerar_bonecos.py`) e não têm receita.
 
+### Telas sem mouse (24/12)
+
+Toda tela do mod, menos a da Rinha, que tem as teclas dela, funciona também só com o teclado. O mouse continua fazendo tudo o que fazia.
+
+| Tecla | O que faz |
+|---|---|
+| **Tab** e **Shift+Tab** | Vai para a coisa seguinte ou para a anterior. Passa também pelo que só se lê: a dica aparece como se o mouse estivesse ali |
+| **Setas** | Vai para a coisa mais perto naquele lado. Na beira de uma lista comprida, a lista rola |
+| **Enter** ou **espaço** | Aciona. Nos botões de segurar, segure |
+| **Shift+Enter** | Faz o mesmo que o botão direito (abrir a ficha, ver um golpe) |
+| **Page Up** e **Page Down** | Andam uma página da lista, e viram a página da Galolpeteca |
+| **Esc** | Volta. Com um galeto na mão, no Plantel, só devolve ele |
+
+- Quem está escolhido pelo teclado ganha um contorno dourado. O mouse andou, quem manda é ele.
+- **Listas:** a roda do mouse, as setinhas ▲ ▼ que se clicam e a espiga de milho que se puxa.
+- **Caixa de escrever:** as letras são dela e nenhuma tecla fecha a tela. O Tab, a seta para cima e a seta para baixo saem dela para a coisa mais perto.
+- **Plantel sem mouse:** Enter pega o galeto, o galeto acompanha a escolha, e Enter de novo solta.
+- **Som:** clique na madeira, folha virando no livro e pano no estandarte.
+- **Orelhas do Galetário:** quando sobra lugar ao lado do livro, o nome vai escrito nelas; em janela pequena ele fica na dica.
+- **Galolpeteca:** clicar em quem aprende o golpe abre a página da espécie.
+
+Código: `client/tela/Areas` (o que se toca e se lê), `client/tela/Rolagem` (as listas) e `client/tela/TelaBase` (entrega o mouse e as teclas às duas). Tela nova: `toque.comecar()` no começo do desenho; um `toque.por(nome, …)` para cada coisa que se toca e um `toque.ler(nome, …)` para cada coisa que só tem dica; `toque.contorno(g)` no fim, antes da dica. As linhas de uma lista vão entre `toque.lista(rolagem)` e `toque.lista(null)`. Orelha nova: uma linha em `Marcadores.Orelha`, o desenho `galetario/orelha_<nome>` e os textos `orelha.<nome>` e `<nome>.titulo`. Ponha a tela na cena `Telas`: ela confere, nas duas línguas, que o teclado chega a tudo e que nada sai da janela.
+
 ## Grãos e comércio (24/12, versão 0.4.0)
 
 Clicar em quem tem um ofício abre a loja: o retrato de quem vende atrás da banca, o balão de fala, a prateleira, o que ela compra e o seu Papo. É uma tela só para todos os ofícios (`client/tela/TelaLoja`); o que muda é o cenário, o pano, o varal de coisas no alto, a voz e o modo de falar. Tudo funciona com o mouse e pelo teclado (Tab e setas escolhem, Enter compra), e segurar compra mais.
@@ -404,26 +427,27 @@ No lugar das vilas de aldeão, o mundo novo tem três tamanhos de lugar com gent
 | Tamanho | O que tem | Quanto se acha |
 |---|---|---|
 | Sítio | 3 casas, 2 bancas, um poleiro com galetos da terra | o mais comum |
-| Vila | 6 casas, 6 bancas e a casa da benzedeira, praça com coreto | quase tão comum |
-| Cidade | umas 22 casas, 11 bancas e a benzedeira, praça grande com chafariz | rara |
+| Vila | 6 casas, 6 bancas e a casa da benzedeira, com o marco do lugar na beira da praça | quase tão comum |
+| Cidade | umas 22 casas, 11 bancas e a benzedeira, praça calçada com chafariz, o marco do lugar e uma pracinha | rara |
 
-- **Onde:** por enquanto só há o estilo **fazenda**, nos campos. Outros estilos virão nos outros lugares do mundo.
+- **Onde:** cada lugar do mundo tem o seu jeito de construir. Prontos até agora: a **fazenda**, nos campos e bosques, com paiol de roda d'água; e a **praia**, na areia, de casa listrada, varanda de palha, passarela de tábua e farol.
 - **O largo:** toda praça tem no meio nove blocos livres, com um ladrilho de galo no centro, para uma Rinha. Quem está passeando vem ver.
-- **A gente:** cada banca tem um dono, e cada casa tem moradores. É sempre a mesma pessoa no mesmo lugar, com o mesmo nome. De dia elas passeiam, trabalham na roça e dão bom-dia. No fim da tarde sentam nos bancos. Com chuva ou de noite, entram em casa. As janelas acendem às 18h e apagam uma a uma.
+- **A gente:** cada banca tem um dono, e cada casa tem moradores. É sempre a mesma pessoa no mesmo lugar, com o mesmo nome. De dia elas passeiam, trabalham na roça, compram nas bancas e dão bom-dia. No fim da tarde sentam nos bancos. Com chuva ou de noite, entram em casa. As janelas acendem às 18h e apagam uma a uma.
+- **O largo nunca fica vazio de dia:** sempre há alguém nele, dois a dois, de prosa. Quem passa a menos de seis blocos às vezes ouve o que é (doze conversas, no balão).
 - **As bancas:** abrem e fecham na hora do ofício. Comida abre de madrugada e fecha às 20h; a maioria atende das 7h às 17h; o botequim começa às 18h. Fechada, a banca diz a que horas abre.
 - **O nome:** cada vila tem o seu, escrito na placa da entrada. Na primeira visita uma tábua desce no alto da tela, o achado fica nos Recados, e a vila passa a existir no mapa de quem a achou, com as bancas dela.
 - **A primeira vila:** quem já tem três galetos no Bando e nunca viu uma vila fica sabendo, uma vez só, para que lado fica a mais perto (até uns 1.600 blocos). Ela entra no mapa, e o bilhete "Agora" diz o rumo.
-- **Os galetos da terra** moram no poleiro da vila. São da vila: não vão embora com ninguém.
+- **Os galetos da terra** moram no poleiro da beira do largo e passeiam por ele. São da vila: não vão embora com ninguém.
 - **Mestres** não acampam a menos de 48 blocos de uma banca.
 
 Onde mora cada coisa:
 
 - **Desenho das casas, praças e ruas:** `ferramentas/vilas/` (um arquivo por estilo em `estilos/`). `ferramentas/gerar_vilas.py` escreve tudo em `data/galetocraft/` e, no fim, confere cada arquivo com `ferramentas/conferir_vilas.py`: um arquivo de mundo errado impediria qualquer mundo de abrir. Para olhar sem abrir o jogo, `ferramentas/ver_vila.py`.
 - **Quanto se acha:** no alto de `ferramentas/vilas/obra.py` (`ESPALHA`).
-- **Horas, distâncias e quanta gente:** `vilas.json`. A hora das bancas com loja vem de `comercio.json`.
+- **Horas, distâncias, quanta gente e quantos ficam no largo:** `vilas.json`. A hora das bancas com loja vem de `comercio.json`.
 - **Nomes e falas:** `idiomas/vilas.json`; nomes de gente em `gente.json`.
 - **Código:** `vila/`. `Povo` diz quem está na rua, `Rotina` (com `Vendedor` e `Morador`) o que cada um faz, `Vilas` em qual vila se está e quais o jogador já achou, `BuscaDeVilas` acha a mais perto sem criar terreno.
-- **Cenas:** Vila (`GALETO_VILA=sitio,vila,cidade` escolhe quais) e, com `GALETO_MUNDO=normal`, VilaNoMundo.
+- **Cenas:** Vila (`GALETO_VILA=sitio,vila,cidade,custo` escolhe quais; `custo` compara com a vila do Minecraft), VilaNoMundo com `GALETO_MUNDO=inteiro`, o único mundo de teste que nasce com construções (`GALETO_VILA=ladeira,agua,mata,cidade` escolhe quais) e, com `GALETO_REABRE=1`, o mundo fechado e aberto de novo com a mesma gente.
 
 A carne de boi e a de carneiro só vinham do baú do açougueiro das vilas antigas: em terra nova elas não têm mais de onde vir. A bodega e as bancas vendem comida no lugar delas.
 
@@ -664,6 +688,7 @@ O dono reclamou que a tela de combate tampava quase tudo.
   As bolinhas do bando ficam na borda esquerda de cada cartão.
 - **Câmera (mudou em 24/12):** o galista olha para o meio da luta. O seu galeto fica sempre à esquerda, embaixo do cartão dele, e o adversário à direita, no mato como contra os Mestres (resposta do dono: "Trocar de lado"). O estandarte, as plumas, a fita da escada e a sua torcida vieram para a esquerda também. Até a 0.3.0 a câmera girava 28° para a direita, sobra da coluna antiga.
 - **Onde o galeto pousa:** à esquerda do galeto do mato. Com parede, água ou barranco ali, mais perto dele, mais para trás ou, no meio do caminho, um passo só para a esquerda (é o que serve num corredor). À direita, só quando nem um passo cabe; num túnel de um bloco, na frente do outro. Nunca dentro da pedra.
+- **Quem lança se ajeita:** de perto demais, o galista recua até o rosto de um galeto alto sair de trás do cartão (até 8,5 blocos do adversário); e, se o galeto dele fosse tapar o outro num lugar apertado, chega um passo para a direita. Só em chão firme e à vista. Com espaço e um galeto baixinho, ele fica onde está.
 - **HUD escondido:** a barra de itens, a vida, a fome e a XP somem durante a Rinha (o galista fica invencível) e voltam ao fechar, como na tecla F1.
 - **Mirar e Guarda:** o painel cresce para caber a silhueta. Em telas pequenas ele cobre um pouco do cartão SEU GALETO.
 
