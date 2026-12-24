@@ -1,6 +1,7 @@
 package br.galetocraft.client.tela;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 import br.galetocraft.GaletocraftMod;
@@ -341,7 +342,7 @@ public class TelaMapa extends TelaBase {
 
 	// ------------------------------------------------------------------ a faixa "por perto"
 
-	/** Uma figura por espécie, da mais perto para a mais longe: clicar leva o mapa até ela. */
+	/** Uma figura por espécie, da mais perto para a mais longe: clicar leva o mapa até ela. Se não cabem todas, ficam as mais importantes. */
 	private void porPerto(GuiGraphics g, LocalPlayer eu, int mx, int my) {
 		final int y = height - X0 - FAIXA + 1, largura = x1() - X0 + 4;
 		g.fill(X0 - 2, y, X0 - 2 + largura, y + FAIXA, 0xFF24140A);
@@ -349,14 +350,17 @@ public class TelaMapa extends TelaBase {
 		final Component titulo = Textos.t("mapa.perto");
 		g.drawString(font, titulo, X0 + 5, y + 8, Terreiro.SUAVE, true);
 		final int inicio = X0 + 12 + font.width(titulo);
-		final List<Grupo> especies = especies();
-		if (especies.isEmpty()) {
+		final List<Grupo> todas = especies();
+		if (todas.isEmpty()) {
 			final String aviso = !Mapa.galetosPodem() ? "mapa.perto.regra" : !Filtro.GALETOS.ligado() ? "mapa.perto.filtro" : "mapa.perto.ninguem";
 			g.drawString(font, Textos.t(aviso), inicio, y + 8, Terreiro.APAGADO, false);
 			return;
 		}
-		final int cabem = (X0 + largura - 6 - inicio) / 28;
-		for (int i = 0; i < Math.min(cabem, especies.size()); i++) {
+		final int cabem = (X0 + largura - 6 - inicio) / 28, mostra = todas.size() > cabem ? cabem - 1 : todas.size();
+		if (mostra < todas.size())
+			g.drawString(font, "+" + (todas.size() - mostra), inicio + mostra * 28 + 4, y + 8, Terreiro.SUAVE, true);
+		final List<Grupo> especies = todas.stream().limit(mostra).sorted(Comparator.comparingDouble(e -> e.quem().longe())).toList();
+		for (int i = 0; i < mostra; i++) {
 			final Grupo e = especies.get(i);
 			final Visto v = e.quem();
 			final int x = inicio + i * 28;
@@ -375,7 +379,7 @@ public class TelaMapa extends TelaBase {
 		}
 	}
 
-	/** O mais perto de cada espécie e quantos dela há. */
+	/** O mais perto de cada espécie e quantos dela há, das espécies mais importantes para as menos. */
 	private static List<Grupo> especies() {
 		final List<Grupo> l = new ArrayList<>();
 		for (Visto v : Mapa.radar().vistos()) {
@@ -387,7 +391,6 @@ public class TelaMapa extends TelaBase {
 			else
 				l.set(i, new Grupo(v.longe() < l.get(i).quem().longe() ? v : l.get(i).quem(), l.get(i).quantos() + 1));
 		}
-		l.sort((a, b) -> Double.compare(a.quem().longe(), b.quem().longe()));
 		return l;
 	}
 
