@@ -44,6 +44,13 @@ final class Rolagem {
 		this.linha = Math.clamp(linha, 0, ate());
 	}
 
+	/** Anda estas linhas; false = já estava na ponta. */
+	boolean anda(int linhas) {
+		final int antes = linha;
+		ir(linha + linhas);
+		return linha != antes;
+	}
+
 	/** Antes de saber o tamanho da lista nova. */
 	void topo() {
 		linha = 0;
