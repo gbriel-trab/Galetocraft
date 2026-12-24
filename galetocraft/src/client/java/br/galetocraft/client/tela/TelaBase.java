@@ -42,6 +42,9 @@ public abstract class TelaBase extends Screen {
 	/** Um modelo por espécie, criado só para desenhar (não existe no mundo). */
 	private static final Map<String, LivingEntity> MODELOS = new HashMap<>();
 
+	/** O que se clica e se alcança pelo teclado nesta tela (vazio nas telas que ainda cuidam disso sozinhas). */
+	final Areas toque = new Areas();
+
 	/** Aberta pela tecla do Bando ou do Galetário, ou saída de uma tela que foi: as mesmas teclas fecham. */
 	private final boolean fechaComTecla;
 
@@ -56,13 +59,18 @@ public abstract class TelaBase extends Screen {
 		// quem está escrevendo (busca, apelido) escreve: a letra não fecha a tela
 		final boolean escrevendo = getFocused() instanceof EditBox caixa && caixa.canConsumeInput();
 		return !escrevendo && fechar(GaletocraftClient.TECLA_EQUIPE.matches(evento) || GaletocraftClient.TECLA_GALETARIO.matches(evento))
-				|| super.keyPressed(evento);
+				|| !escrevendo && toque.tecla(evento) || super.keyPressed(evento);
+	}
+
+	/** Para o teste automático: o meio de uma área de {@link #toque} pelo nome, ou null. */
+	public double[] testeToque(String nome) {
+		return toque.meio(nome);
 	}
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent evento, boolean duplo) {
 		return fechar(GaletocraftClient.TECLA_EQUIPE.matchesMouse(evento) || GaletocraftClient.TECLA_GALETARIO.matchesMouse(evento))
-				|| super.mouseClicked(evento, duplo);
+				|| toque.clicar(evento.x(), evento.y()) || super.mouseClicked(evento, duplo);
 	}
 
 	private boolean fechar(boolean comATecla) {

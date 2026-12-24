@@ -4,6 +4,7 @@ import java.util.function.BiConsumer;
 
 import br.galetocraft.registro.ModEntidades;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -23,13 +24,13 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
- * Gente das vilas: quem vende e quem mora. Não leva dano, não é empurrada e não some do nada. Quem ela é (ofício, corpo e
- * nome) é definido uma vez; o que ela faz durante o dia fica em {@link Vilas}, e o que ela vende, no pacote comercio.
+ * Gente das vilas e da estrada: quem vende e quem mora. Não leva dano, não é empurrada e não é gravada com o mundo: quem
+ * lembra dela é a banca ou a porta que a chamou. O que ela faz durante o dia fica em {@link Vilas}, e o que ela vende, no
+ * pacote comercio.
  */
 public class PovoEntity extends PathfinderMob {
 	private static final EntityDataAccessor<String> OFICIO = SynchedEntityData.defineId(PovoEntity.class, EntityDataSerializers.STRING);
@@ -41,12 +42,14 @@ public class PovoEntity extends PathfinderMob {
 	private static final int TICKS_FALA = 100;
 
 	public static final EntityType<PovoEntity> TIPO = ModEntidades.registrar("povo",
-			EntityType.Builder.<PovoEntity>of(PovoEntity::new, MobCategory.MISC).sized(0.6f, 1.95f).clientTrackingRange(10));
+			EntityType.Builder.<PovoEntity>of(PovoEntity::new, MobCategory.MISC).sized(0.6f, 1.95f).fireImmune().noSave().noLootTable().clientTrackingRange(6));
 
 	/** O que acontece quando alguém clica numa pessoa: quem cuida é o comércio. */
 	public static BiConsumer<ServerPlayer, PovoEntity> aoClicar = (jogador, pessoa) -> {};
 
 	private int falando;
+	private String estilo = "";
+	private @Nullable BlockPos vila;
 
 	public PovoEntity(EntityType<? extends PovoEntity> tipo, Level mundo) {
 		super(tipo, mundo);
@@ -86,6 +89,22 @@ public class PovoEntity extends PathfinderMob {
 		entityData.set(OFICIO, oficio.id());
 		entityData.set(CORPO, Math.floorMod(corpo, oficio.corpos));
 		setCustomName(nome);
+	}
+
+	/** A que vila ela pertence: o estilo ("sertao", "serra", "fazenda", "rio", "colonia", "praia") e o meio da praça. */
+	public void morar(String estilo, BlockPos vila) {
+		this.estilo = estilo;
+		this.vila = vila.immutable();
+	}
+
+	/** O estilo da vila dela; vazio = de passagem. Só no servidor. */
+	public String estilo() {
+		return estilo;
+	}
+
+	/** O meio da praça da vila dela; null = de passagem. Só no servidor. */
+	public @Nullable BlockPos vila() {
+		return vila;
 	}
 
 	// ---------------------------------------------------------------- pose e fala
@@ -181,23 +200,5 @@ public class PovoEntity extends PathfinderMob {
 			yHeadRot = yBodyRot + Mth.clamp(Mth.wrapDegrees(yHeadRot - yBodyRot), -70, 70);
 		else
 			super.tickHeadTurn(giro);
-	}
-
-	// ---------------------------------------------------------------- salvo com o mundo
-
-	@Override
-	protected void addAdditionalSaveData(ValueOutput s) {
-		super.addAdditionalSaveData(s);
-		s.putString("oficio", oficio().id());
-		s.putInt("corpo", corpo());
-		s.putBoolean("sentado", sentado());
-	}
-
-	@Override
-	protected void readAdditionalSaveData(ValueInput e) {
-		super.readAdditionalSaveData(e);
-		entityData.set(OFICIO, e.getStringOr("oficio", Oficio.MORADOR.id()));
-		entityData.set(CORPO, e.getIntOr("corpo", 0));
-		estado(SENTADO, e.getBooleanOr("sentado", false));
 	}
 }
