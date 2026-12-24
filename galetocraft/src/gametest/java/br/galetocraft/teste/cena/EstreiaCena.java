@@ -348,7 +348,16 @@ public final class EstreiaCena implements CenaNoJogo {
 		palco.conferir(convite(40), "tocar num deles traz o convite de volta");
 		palco.contexto.getInput().pressKey(256);
 		palco.comando("tp @p 80.5 -60 0.5 0 0");
-		palco.conferir(convite(700), "foi longe: eles aparecem por lá");
+		palco.conferir(palco.esperarAte(700, () -> palco.noServidor(p -> Estreia.doJogador(p).size() == 3 && Estreia.doJogador(p).get(0).distanceTo(p) < 9.5)), "foi longe: eles aparecem por lá");
+		palco.conferir(!palco.esperarAte(200, () -> palco.tela().equals("TelaConvite")), "e nem assim o convite volta a tomar a tela sozinho");
+		// quem deixa para depois não fica sem Mestre nem mascate o dia inteiro: cinco minutos, e os três vão embora até a próxima entrada
+		palco.conferir(palco.noServidor(Estreia::porPerto), "enquanto esperam, eles seguram os Mestres e o mascate");
+		final List<UUID> cansados = tres();
+		palco.fazerNoServidor(p -> Estreia.testeEsperou(p, 6000));
+		foraTodos(cansados, "cansaram de esperar");
+		palco.conferir(pendente() && palco.noServidor(p -> !Estreia.porPerto(p)), "a estreia continua por fazer, e não segura mais ninguém");
+		entrarDeNovo();
+		palco.conferir(convite(600), "e na próxima entrada eles convidam de novo");
 		// morrer com o convite aberto
 		palco.fazerNoServidor(p -> p.kill((net.minecraft.server.level.ServerLevel) p.level()));
 		palco.esperar(5);
