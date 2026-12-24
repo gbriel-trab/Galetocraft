@@ -243,7 +243,8 @@ As três teclas podem ser trocadas em Opções › Controles.
 | Ninho | O seu reduto | Sempre |
 | Poleiro | O seu poleiro | Sempre |
 | Trouxa vermelha | Onde você caiu | Até você voltar lá |
-| Casinhas, barraca e caixote | Vila, comerciante e mascate | Vêm com as vilas |
+| Casinhas | Vila | Quando você a acha ou ouve falar dela. A de que só ouviu falar fica no mapa até você chegar lá |
+| Barraca e caixote | Comerciante e mascate | Vêm com as vilas |
 
 O que está longe espera na beira do mapa, mostrando o lado: o que você está seguindo, os Mestres, a vila mais perto e as suas marcas mais perto, até seis ao todo. Numa cidade cheia, as bancas que ficariam uma em cima da outra só aparecem com o mapa mais perto.
 
