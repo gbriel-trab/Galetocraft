@@ -153,6 +153,17 @@ public final class PassagemCena implements CenaNoJogo {
 			palco.conferir(palco.esperarAte(60, () -> palco.tela().equals("TelaLoja")), "clicar em " + e.getType().toShortString() + " também");
 			fechar();
 		}
+		palco.comando("item replace entity @p weapon.mainhand with minecraft:lead");
+		palco.esperar(4);
+		clicarEm(galo);
+		palco.conferir(palco.noServidor(p -> !galo.isLeashed()), "a coleira que a bodega vende não amarra o galeto dele");
+		palco.conferir(palco.noServidor(p -> !galo.canUsePortal(true)), "e, se há um portal no caminho, ele passa sem sumir lá dentro com a carga");
+		palco.conferir(palco.esperarAte(60, () -> palco.tela().equals("TelaLoja")), "com ela na mão, clicar no galeto ainda é falar com o mascate");
+		fechar();
+		palco.fazerNoServidor(p -> {
+			galo.dropLeash();
+			p.getInventory().clearContent();
+		});
 		palco.fazerNoCliente(mc -> mc.gameMode.attack(mc.player, mc.level.getEntity(ele.getId())));
 		palco.esperar(10);
 		palco.conferir(nele(v -> v.getHealth() == v.getMaxHealth() && !v.isRemoved()), "não leva dano");

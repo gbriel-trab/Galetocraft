@@ -921,7 +921,10 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		return level().noCollision(this, new AABB(c.minX + 1e-7 + x, c.minY - 1.1, c.minZ + 1e-7 + z, c.maxX - 1e-7 + x, c.minY, c.maxZ - 1e-7 + z));
 	}
 
-	/** Barco e carrinho só levam galeto do mato: as cópias ficam, e o morador também não passa por portal nem aceita laço. */
+	/**
+	 * Barco e carrinho só levam galeto do mato: as cópias ficam. E os que ficam firmes também não passam por portal nem aceitam laço:
+	 * o do mascate sumiria lá dentro com a carga, ou não seguiria viagem.
+	 */
 	@Override
 	protected boolean canRide(Entity em) {
 		return !temporario() && super.canRide(em);
@@ -929,12 +932,12 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 
 	@Override
 	public boolean canUsePortal(boolean comPassageiros) {
-		return !morador() && super.canUsePortal(comPassageiros);
+		return !firme() && super.canUsePortal(comPassageiros);
 	}
 
 	@Override
 	public boolean canBeLeashed() {
-		return !morador() && super.canBeLeashed();
+		return !firme() && super.canBeLeashed();
 	}
 
 	/** Quem some de vez (capturado ou de volta ao mato) deixa cair o laço em que estava: o Minecraft só faz isso com quem morre. */
