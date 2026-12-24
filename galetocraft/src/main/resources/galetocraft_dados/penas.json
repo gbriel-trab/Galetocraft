@@ -1,0 +1,42 @@
+{
+ "_aviso": "As regras da captura com a Pena (captura/ContaDaPena). Escrito à mão: ajustável pelo dono. A chance é uma soma simples, de 10 em 10, e não aparece em número no jogo.",
+ "_campos": {
+  "base": "chance por raridade, com a Pena no nível 1",
+  "por_nivel_da_pena": "o que cada nível da Pena acima do 1 soma",
+  "especies_por_nivel": "quantas espécies diferentes capturadas fazem a Pena subir um nível",
+  "fosso": "galeto bem mais forte que o Bando: tira tanto a cada tantos níveis inteiros acima do mais forte do jogador",
+  "por_erro": "cada vez que o mesmo galeto já escapou do jogador hoje",
+  "minimo": "se a soma der menos que isto, a Pena nem tenta",
+  "teto": "a soma nunca passa disto (captura certa é outra coisa)",
+  "tentativas": "no mato, por galeto e por dia; na Rinha, em cada uma",
+  "suspense_ticks": "quanto a Pena segura o galeto antes do resultado (20 = 1 segundo)",
+  "folego_ticks": "quanto o jogador espera depois de um resultado para tentar de novo",
+  "na_rinha": "com o Vigor na metade ou num quarto (vale só o maior) e com qualquer estado ruim",
+  "ultima_pena": "o galeto do mato que perdeu a Rinha fica tonto por estes segundos e a Pena ganha uma tentativa a mais",
+  "especiais": "o que a pena especial soma na hora certa e a hora de cada uma"
+ },
+ "base": { "Comum": 50, "Raro": 40, "Épico": 20, "Mítico": 10, "outras": 10 },
+ "por_nivel_da_pena": 10,
+ "especies_por_nivel": 5,
+ "fosso": { "a_cada_niveis": 10, "tira": 20 },
+ "por_erro": 10,
+ "minimo": 10,
+ "teto": 90,
+ "tentativas": 3,
+ "suspense_ticks": 30,
+ "folego_ticks": 20,
+ "na_rinha": { "vigor_na_metade": 20, "vigor_num_quarto": 40, "estado_ruim": 10 },
+ "ultima_pena": { "soma": 40, "segundos": 8 },
+ "especiais": {
+  "soma": 30,
+  "soma_de_primeira": 50,
+  "toca_luz_do_ceu": 3,
+  "chumbo_kg": 10,
+  "vento_agilidade": 100,
+  "cafune_tempera": 20
+ },
+ "quirera": { "blocos": 16, "segundos": 10 },
+ "cafe_coado": { "minutos": 10, "vezes": 2 },
+ "vassoura": { "blocos": 32 },
+ "apito": { "blocos": 64, "descanso_segundos": 60, "no_mapa_segundos": 60 }
+}
