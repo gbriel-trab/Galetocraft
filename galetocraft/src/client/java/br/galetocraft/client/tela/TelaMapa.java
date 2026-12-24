@@ -681,6 +681,11 @@ public class TelaMapa extends TelaBase {
 		return zoom;
 	}
 
+	/** O bloco que está no meio do papel, sem a altura. */
+	public List<Integer> meio() {
+		return List.of(Mth.floor(meioX), Mth.floor(meioZ));
+	}
+
 	/** Onde este ponto do mundo está na tela agora, em pontos. */
 	public double[] naTela(double x, double z) {
 		return naTela(vista().ponto(x, z));

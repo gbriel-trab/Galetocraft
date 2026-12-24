@@ -141,12 +141,18 @@ public final class AgoraCena implements CenaNoJogo {
 		palco.fazerNoServidor(p -> Escada.testePor(p, 30, 30));
 		passo(lingua, "13_lenda", Proximo.LENDA, null, -9);
 		palco.fazerNoServidor(AcessoVisitas::lendaDeOutro);
-		passo(lingua, "13_lenda_de_outro", Proximo.FESTA, tocar ? TelaCartela.class : null, -9);
+		passo(lingua, "13_lenda_de_outro", Proximo.FESTA, null, -9);
 		palco.fazerNoServidor(AcessoVisitas::lendaLivre);
 		passo(lingua, "13_lenda_livre", Proximo.LENDA, null, -9);
 		sabe(true);
-		passo(lingua, "14_festa", Proximo.FESTA, tocar ? TelaCartela.class : null, -9);
-		palco.fazerNoServidor(p -> List.of(Meta.values()).forEach(m -> Caderneta.marcar(p, m)));
+		palco.fazerNoServidor(p -> List.of(Meta.values()).stream().filter(m -> m != Meta.REVANCHE).forEach(m -> Caderneta.marcar(p, m)));
+		palco.esperar(5);
+		passo(lingua, "14_falta_uma_meta", Proximo.FESTA, null, -9);
+		palco.conferir(palco.noCliente(mc -> ((TelaCaderneta) mc.screen).testeToque("agora")) == null, "ainda não é festa: o que falta está na própria página");
+		marcar(Meta.REVANCHE);
+		palco.esperar(5);
+		if (tocar)
+			passo(lingua, "14_festa", Proximo.FESTA, TelaCartela.class, -9);
 		passo(lingua, "15_tudo", Proximo.FESTA, null, -9);
 		for (Meta m : Meta.values()) {
 			Ponteiro.mover(palco, palco.noCliente(mc -> ((TelaCaderneta) mc.screen).testeToque(m.id())));
@@ -175,6 +181,8 @@ public final class AgoraCena implements CenaNoJogo {
 		Ponteiro.clicar(palco, onde);
 		palco.conferir(palco.noCliente(mc -> abre.isInstance(mc.screen) && (!(mc.screen instanceof TelaGaletario t) || t.testeAba() == aba)),
 				nome + ": o toque abre " + abre.getSimpleName() + ", e abriu " + palco.tela());
+		if (abre == TelaMapa.class)
+			palco.conferirIgual(noChao(DE_FORA.getLast().onde()), noMeio(), nome + ": e o mapa abre no lugar de que o bilhete fala");
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
 	}
 
@@ -185,6 +193,15 @@ public final class AgoraCena implements CenaNoJogo {
 		if (qual.length > 0)
 			palco.esperarAte(60, () -> palco.noCliente(mc -> mc.screen instanceof TelaCaderneta t && t.testeAgora() == qual[0]));
 		palco.esperar(3);
+	}
+
+	/** O bloco do meio do mapa aberto, e onde fica um lugar, sem a altura. */
+	private List<Integer> noMeio() {
+		return palco.noCliente(mc -> mc.screen instanceof TelaMapa m ? m.meio() : List.of());
+	}
+
+	private static List<Integer> noChao(BlockPos p) {
+		return List.of(p.getX(), p.getZ());
 	}
 
 	private void marcar(Meta m) {
@@ -304,6 +321,7 @@ public final class AgoraCena implements CenaNoJogo {
 		palco.foto("recados_apontado");
 		Ponteiro.clicar(palco, onde);
 		palco.conferir(palco.noCliente(mc -> mc.screen instanceof TelaMapa), "o toque abre o mapa, e abriu " + palco.tela());
+		palco.conferirIgual(noChao(palco.noServidor(p -> dele(p).get(qual).onde().orElseThrow().pos())), noMeio(), "e abre no lugar de que o recado fala");
 		palco.esperar(5);
 		palco.foto("recados_no_mapa");
 		palco.contexto.getInput().pressKey(InputConstants.KEY_ESCAPE);
