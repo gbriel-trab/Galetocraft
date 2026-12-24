@@ -216,7 +216,7 @@ O pedido: "um mapa no jogo também, que mostre nele os galetos que tem pelo mund
 
 As três teclas podem ser trocadas em Opções › Controles.
 
-**Os galetos por perto** aparecem no mapinha e no mapa grande, no lugar em que estão, até 128 blocos: os do mato, os do seu reduto, o seu rival e o da estreia. Os seus, os da vila, os de outro jogador e os que estão numa Rinha não aparecem.
+**Os galetos por perto** aparecem no mapinha e no mapa grande, no lugar em que estão, até 128 blocos: os do mato, os do seu reduto, o seu rival e o da estreia. Os seus, os da vila, os de outro jogador, o rival de outro jogador e os que estão numa Rinha não aparecem.
 
 | No mapa | O que quer dizer |
 |---|---|
