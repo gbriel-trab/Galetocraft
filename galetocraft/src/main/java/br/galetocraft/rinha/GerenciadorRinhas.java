@@ -376,10 +376,11 @@ public final class GerenciadorRinhas {
 	 */
 	private static Marcada marcar(ServerPlayer jogador, Desafio desafio, Vec3 dir, double passo, EntityDimensions meu, EntityDimensions adv) {
 		final ServerLevel mundo = (ServerLevel) jogador.level();
-		final boolean presa = desafio.tipo == Desafio.Tipo.NOITE; // a arena dela é em volta do fogo
 		final Vec3 aqui = jogador.position(), lado = new Vec3(-dir.z, 0, dir.x), comando = dir.scale(2.4).add(lado.scale(-0.4));
 		final Vec3 pMeu = chao(mundo, aqui.add(dir.scale(2.4)).add(lado.scale(-3.2))), pAdv = chao(mundo, aqui.add(dir.scale(5.4)).add(lado.scale(-3.6)));
-		for (boolean inteiro : new boolean[] { true, false }) // sem nada na frente dos dois; em chão torto, basta ver o peito
+		// primeiro, sem nada na frente dos dois; em chão torto, basta ver o peito; por fim, sem chão bom à esquerda, a arena não anda
+		for (int vez = 0; vez < 3; vez++) {
+			final boolean inteiro = vez == 0, presa = vez == 2 || desafio.tipo == Desafio.Tipo.NOITE; // a da Noite é em volta do fogo
 			for (double d = passo; d > -0.1; d -= 0.3) {
 				final Vec3 v = d < 0.5 ? aqui : anda(jogador, aqui, lado, d);
 				if (v == null)
@@ -392,6 +393,7 @@ public final class GerenciadorRinhas {
 				if (atras != null)
 					return new Marcada(m, a, atras, v);
 			}
+		}
 		return new Marcada(pMeu, pAdv, chao(mundo, pAdv.add(comando)), aqui);
 	}
 
