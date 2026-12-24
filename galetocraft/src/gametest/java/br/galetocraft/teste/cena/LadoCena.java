@@ -405,6 +405,15 @@ public final class LadoCena implements CenaNoJogo {
 		pouso("corredor", "à esquerda", "fill -6 -60 -8 7 -56 12 minecraft:deepslate", "fill -1 -60 -7 1 -58 11 minecraft:air");
 		pouso("gruta", "à esquerda", "fill -9 -60 -9 9 -54 13 minecraft:deepslate", "fill -4 -60 -7 5 -57 11 minecraft:cave_air");
 		pouso("tunel", "na frente", "fill -6 -60 -8 7 -56 12 minecraft:deepslate", "fill 0 -60 -7 0 -58 11 minecraft:air");
+		// com uma árvore por perto: ele pousa noutro lugar, ou quem lança dá uns passos para o lado (sem isto, sumia meio galeto)
+		pouso("arvore", "à esquerda", tronco(2, -2));
+		pouso("arvore_do_lado", "à esquerda", tronco(1, -4));
+		pouso("arvore_na_frente", "à esquerda", tronco(2, -1));
+		pouso("mata", "à esquerda", tronco(1, -2), tronco(4, 1), tronco(-2, 1), tronco(-4, -3), tronco(6, -3), tronco(-3, 6), tronco(3, 7));
+	}
+
+	private static String tronco(int x, int z) {
+		return "fill " + x + " -60 " + z + " " + x + " -54 " + z + " minecraft:oak_log";
 	}
 
 	/** Monta o lugar, põe o jogador e o indomado de frente um para o outro e olha onde o galeto lançado pousou. */
@@ -433,6 +442,12 @@ public final class LadoCena implements CenaNoJogo {
 		});
 		palco.log(nome + ": " + palco.noServidor(p -> Arrays.stream(AcessoRinha.emCampo(p)).map(g -> String.format(Locale.ROOT, "%.1f %.1f %.1f", g.getX(), g.getY(), g.getZ())).toList()));
 		palco.conferirIgual(lado, veio, nome + ": onde o seu pousou");
+		final double[] vistos = palco.noServidor(AcessoRinha::aparece);
+		final String conta = String.format(Locale.ROOT, "%s: nada na frente dos dois (do seu aparecem %.0f%%, do outro %.0f%%)", nome, 100 * vistos[0], 100 * vistos[1]);
+		if ("tunel".equals(nome) || "corredor".equals(nome)) // ali as asas passam da parede
+			palco.log(conta);
+		else
+			palco.conferir(vistos[0] >= 0.9 && vistos[1] >= 0.9, conta);
 		semFaixa();
 		final double[][] v = vultos(palco);
 		if ("à esquerda".equals(lado))
