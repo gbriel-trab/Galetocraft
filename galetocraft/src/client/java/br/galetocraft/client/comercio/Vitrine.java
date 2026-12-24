@@ -37,6 +37,8 @@ public record Vitrine(PovoRenderer.Estado quem, @Nullable Oficio banca, float ba
 	public static final float DE_CIMA = 9;
 	/** Do meio da pessoa até a beira de lá da banca. */
 	private static final float BANCA = -1.32f;
+	/** O varal de ervas da banca de raízes fica na altura dos olhos: no retrato ela desce, e o rosto aparece. */
+	private static final float RAIZES_DESCE = 0.5f;
 	private static final int CLARO = 15728880;
 
 	private static final Map<Oficio, ExtraModelKey<BlockStateModel>> BANCAS = new EnumMap<>(Oficio.class);
@@ -94,7 +96,7 @@ public record Vitrine(PovoRenderer.Estado quem, @Nullable Oficio banca, float ba
 			mc.getEntityRenderDispatcher().submit(v.quem, new CameraRenderState(), 0, 0, 0, pose, fila);
 			if (v.banca != null) {
 				pose.pushPose();
-				pose.translate(-0.5f, 0, BANCA);
+				pose.translate(-0.5f, v.banca == Oficio.RAIZES ? -RAIZES_DESCE : 0, BANCA);
 				modelo(BANCAS.get(v.banca), pose, fila);
 				pose.popPose();
 			}
