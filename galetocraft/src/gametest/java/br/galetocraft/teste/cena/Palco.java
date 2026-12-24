@@ -13,6 +13,7 @@ import br.galetocraft.galo.Individuo;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
@@ -120,6 +121,12 @@ public final class Palco {
 			return true;
 		})))
 			throw new AssertionError("o lugar onde o jogador está não carregou");
+	}
+
+	/** Espera este lugar, ao alcance do jogador, voltar à vida: quem é posto num terreno que o servidor ainda não acordou não anda. */
+	public void acordar(BlockPos onde) {
+		if (!esperarComFolga(() -> noServidor(p -> ((ServerLevel) p.level()).isPositionEntityTicking(onde))))
+			throw new AssertionError("o terreno de " + onde.toShortString() + " não acordou");
 	}
 
 	/** Troca a língua do jogo, como na tela de idiomas (o servidor também fica sabendo). Devolve a que era, para a cena pôr de volta. */
