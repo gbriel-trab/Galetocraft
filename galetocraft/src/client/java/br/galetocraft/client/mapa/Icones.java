@@ -1,10 +1,10 @@
 package br.galetocraft.client.mapa;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.function.ToIntFunction;
 import java.util.stream.IntStream;
-import java.util.stream.Stream;
 
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.client.mapa.Figuras.Marca;
@@ -31,6 +31,8 @@ public final class Icones {
 	private static final float CRESCE = 0.9f;
 	/** O anel em volta de um lugar, em pontos: os desenhos têm uns 15. */
 	private static final int ANEL = 18;
+	/** Uma banca a menos disto da vila ou de outra banca, em pontos, só aparece com o mapa mais perto: senão a cidade vira um borrão. */
+	private static final int APERTO = 11;
 
 	/** Os cantos do medalhão, na ordem em que a setinha os prefere. O número de quantos são começa do terceiro. */
 	private static final int[][] CANTOS = { { 1, -1 }, { -1, -1 }, { 1, 1 }, { -1, 1 } };
@@ -43,10 +45,11 @@ public final class Icones {
 	/** Desenha os lugares que o filtro deixa ver. O último da lista fica por cima, e o que a pessoa segue, por cima de todos e com um anel. */
 	public static List<Alvo> lugares(GuiGraphics g, List<Marco> marcos, Vista vista, int escala, ToIntFunction<Ponto> opacidade) {
 		final List<Alvo> onde = new ArrayList<>();
-		for (Marco m : Stream.concat(marcos.stream().filter(a -> !Rumo.ehEste(a)), marcos.stream().filter(Rumo::ehEste)).toList()) {
+		for (Marco m : marcos.stream().sorted(Comparator.comparingInt(a -> Rumo.ehEste(a) ? 2 : a.banca() ? 1 : 0)).toList()) {
 			final Ponto p = vista.ponto(m.meio());
 			final int forca = opacidade.applyAsInt(p);
-			if (forca <= 0)
+			if (forca <= 0 || m.banca() && !Rumo.ehEste(m) && onde.stream().anyMatch(a -> (a.marco().banca() || a.marco().tipo().equals("vila"))
+					&& Math.hypot(a.onde().x() - p.x(), a.onde().y() - p.y()) < APERTO * escala))
 				continue;
 			if (Rumo.ehEste(m)) {
 				final Figuras anel = new Figuras(g, ANEL * escala);

@@ -489,10 +489,18 @@ public final class MapaCena implements CenaNoJogo {
 		Ponteiro.clicar(palco, beira.get(0));
 		palco.esperar(3);
 		palco.conferir(Math.abs(naTela(80.5, 30.5)[0] - larga / 2.0) < 20, "clicar no desenho da beira leva o mapa até a vila");
+		palco.conferirIgual(BANCAS.length, bancas(), "de perto, todas as bancas da vila");
 		palco.foto("9_foi_ate_a_vila");
 		palco.contexto.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		palco.contexto.getInput().pressKey(InputConstants.KEY_SPACE);
 		palco.esperar(2);
+	}
+
+	/** Onde ficam as bancas em volta da vila: quatro coladas nela e duas mais longe. */
+	private static final int[][] BANCAS = { { 14, 0 }, { -14, 0 }, { 0, 14 }, { 0, -14 }, { 26, 10 }, { -10, 27 } };
+
+	private int bancas() {
+		return palco.<Integer>noCliente(mc -> (int) ((TelaMapa) mc.screen).alvos().stream().filter(a -> a.marco() != null && a.marco().tipo().equals("comerciante")).count());
 	}
 
 	private void telaGrande() {
@@ -509,14 +517,17 @@ public final class MapaCena implements CenaNoJogo {
 			porDeFora("vila", 80, 30, "Vila das Penas");
 			porDeFora("mestre", -80, -40, Textos.t("mapa.lugar.mestre", Mestres.nome("braseiro")));
 			porDeFora("poleiro", 5, -20, "Seu poleiro");
+			for (int[] b : BANCAS)
+				porDeFora("comerciante", 80 + b[0], 30 + b[1], "Bodega");
 			Notas.atender(p, new Notas.Mexer(new Nota(Level.OVERWORLD, new BlockPos(20, -60, -50), "A horta da Vovó", 4), true));
 		});
-		palco.conferir(palco.esperarAte(200, () -> palco.noCliente(mc -> Mapa.marcos().size() == 4)), "os lugares chegaram");
+		palco.conferir(palco.esperarAte(200, () -> palco.noCliente(mc -> Mapa.marcos().size() == 4 + BANCAS.length)), "os lugares chegaram");
 		tecla(Mapa.TECLA_MAPA);
 		palco.conferirIgual("TelaMapa", palco.tela(), "M abre o mapa");
 		Ponteiro.mover(palco, 2, 2);
 		palco.esperar(30);
 		palco.foto("9_grande");
+		palco.conferirIgual(2, bancas(), "de longe, só as bancas que não ficam em cima da vila");
 
 		// o mouse em cima: nome e, de perto, o nível
 		final double[] ali = naTela(14.5, 0.5);
