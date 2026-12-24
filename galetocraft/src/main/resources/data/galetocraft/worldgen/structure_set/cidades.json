@@ -21,6 +21,10 @@
 		{
 			"structure": "galetocraft:cidade_colonia",
 			"weight": 1
+		},
+		{
+			"structure": "galetocraft:cidade_serra",
+			"weight": 1
 		}
 	]
 }

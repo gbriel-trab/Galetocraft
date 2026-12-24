@@ -70,19 +70,22 @@ def ipe_da_serra(p, x, y, z, semente=1, alto=5, raio=2.9, barba=.16, petalas=Tru
 
 
 def jabuticabeira(p, x, y, z, semente=1, raio=2.5):
-    """Jabuticabeira: a fruta preta nasce grudada no tronco claro, de alto a baixo."""
+    """Jabuticabeira: a fruta preta nasce grudada no tronco claro, de alto a baixo (menos na altura do peito de quem senta no banco dela)."""
+    def cabe(*q):
+        return _livre(p, *q) and not (p.ver(q[0], q[1] - 1, q[2]) or ("",))[0].endswith("_stairs")
+
     tora = "stripped_oak_log"
     ramos = [(0, 0, 4)] + [(a, b, 3) for i, (a, b) in enumerate(PASSO.values()) if i % 2 == semente % 2]
     for a, b, h in ramos:
         for k in range(h):
-            if k >= (a or b) * a + b * b and _livre(p, x + a, y + k, z + b):
+            if k >= (0 if (a, b) == (0, 0) else 1 if cabe(x + a, y + 1, z + b) else 3) and cabe(x + a, y + k, z + b):
                 p.por(x + a, y + k, z + b, tora + "[axis=y]")
     bola(p, x, y + 4.2, z, raio, raio * .78, raio, "azalea_leaves[persistent=true]", semente, .25)
     for a, b, h in ramos:
         for k in range(h):
             for lado, (dx, dz) in PASSO.items():
                 q = x + a + dx, y + k, z + b + dz
-                if _livre(p, *q) and (p.ver(x + a, y + k, z + b) or ("",))[0].endswith("_log") and acaso(*q, semente + 4) < .55:
+                if cabe(*q) and (p.ver(x + a, y + k, z + b) or ("",))[0].endswith("_log") and acaso(*q, semente + 4) < .55:
                     p.por(*q, "polished_blackstone_button[face=wall,facing=%s]" % lado)
 
 
@@ -582,7 +585,7 @@ def casa_do_oleiro(c):
     p.encher((7, P + 1, 4), (7, P + 4, 4), SABAO).por(6, P + 4, 4, "chiseled_tuff_bricks").por(6, P + 3, 4, e.vidro)
     porta(p, 6, P + 1, 4, "north", a.porta)
     capacho(p, 6, P + 1, 3, gente=2)
-    lampiao_de_parede(p, 5, P + 2, 4)
+    lampiao_de_parede(p, 5, P + 3, 4)
     # a janela em cima da grade do porão
     for x in (9, 10):
         p.encher((x, P + 1, 4), (x, P + 4, 4), b.faixa).encher((x, P + 2, 4), (x, P + 3, 4), e.vidro).encher((x, C + 1, 4), (x, C + 2, 4), "iron_bars")
@@ -1244,6 +1247,8 @@ def jardim_da_bica(c):
     # o caminho de pedra e a pontinha
     for x, z in ((7, 0), (7, 1), (7, 2), (7, 3), (6, 3), (8, 3), (5, 3), (4, 3), (3, 3), (9, 3), (10, 3), (10, 4), (11, 4), (11, 5), (4, 4), (4, 5)):
         p.por(x, C, z, REDONDA if (x, z) != (7, 0) else LISA).por(x, C + 1, z, "air")
+    for x, z in ((3, 5), (3, 6)):                                                # duas lajes por cima do corguinho, para chegar no banco
+        p.por(x, C, z, "stone_brick_slab[type=top,waterlogged=true]")
     murada(p, [(x, z) for x in range(15) for z in range(15) if (x in (0, 14) or z in (0, 14)) and (x, z) != (7, 0)], C + 1, 5, [(0, 0), (14, 0), (0, 14), (14, 14), (6, 0), (8, 0)])
     # o monjolo: a colher enche, a viga vira e o pilão desce
     for z in (7, 9):
@@ -1251,7 +1256,7 @@ def jardim_da_bica(c):
     p.encher((10, C + 3, 8), (13, C + 3, 8), "stripped_spruce_log[axis=x]").por(9, C + 3, 8, "spruce_stairs[facing=east]")
     p.por(13, C + 2, 8, "spruce_fence").por(13, C + 1, 8, "composter[level=7]").por(12, C + 1, 9, "barrel[facing=up]").por(12, C + 2, 9, "potted_fern").por(13, C + 1, 10, "hay_block[axis=x]")
     # um ipê em cima da pedra, e a beira do poço
-    ipe_da_serra(p, 11, C + 3, 12, 1, 6, 2.6)
+    ipe_da_serra(p, 11, C + 3, 12, 1, 5, 2.6)
     for x, z, h in ((3, 8, 1), (10, 5, 0), (12, 6, 1)):
         taioba(p, x, C + 1, z, h, "north")
     for x, z in ((4, 9), (10, 6), (6, 4), (1, 6)):
@@ -1557,7 +1562,7 @@ def porteira(e, calcada=False):
     # a queda e o tanque
     p.por(2, D + 1, T - 1, "water[level=1]").por(2, D + 2, T - 1, "air").por(2, D, T - 2, "air").por(2, D + 1, T - 2, "water[level=2]").encher((2, C + 2, T - 2), (2, D, T - 2), "water[level=8]")
     p.encher((0, C, 2), (4, C, T - 2), LISA).encher((0, C + 1, 2), (4, C + 1, T - 2), "polished_tuff").encher((1, C + 1, 3), (3, C + 1, T - 2), "water")
-    p.por(0, C + 2, 2, "potted_fern").por(4, C + 2, 2, e.luz)
+    p.encher((1, C + 1, T - 1), (3, C + 1, T - 1), "polished_tuff").por(0, C + 2, 2, "potted_fern").por(4, C + 2, 2, e.luz)
     # a placa e a luz
     p.por(8, C + 6, T, "air")
     placa(p, 8, C + 6, T, "north")
