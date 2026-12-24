@@ -26,6 +26,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.scores.DisplaySlot;
+import net.minecraft.world.scores.Objective;
+import net.minecraft.world.scores.PlayerTeam;
+import net.minecraft.world.scores.Scoreboard;
 import org.jspecify.annotations.Nullable;
 
 /** O mapinha redondo no canto da tela: o chão em volta, os galetos por perto e os lugares, numa peneira com o galo do telhado. */
@@ -34,6 +38,8 @@ public final class Mapinha {
 	private static final int MEDALHAO = 14, ARO = 6, FOLGA = 6, FOLGA_NORTE = 10;
 	/** Embaixo do canto da direita ficam os efeitos do Minecraft: duas fileiras de 25 pontos. */
 	private static final int EFEITOS = 52;
+	/** A plaquinha passa isto do pé da moldura; e as legendas do Minecraft, sete de uma vez, chegam a esta altura do chão. */
+	private static final int PLACA = 9, LEGENDAS = 100;
 	/** A barra dos chefes, no meio da tela. */
 	private static final int BARRA = 182;
 	/** Quanto tempo a distância nova fica escrita embaixo, e de quanto em quanto os grupos são refeitos, em tiques. */
@@ -42,6 +48,8 @@ public final class Mapinha {
 	private static List<Grupo> grupos = List.of();
 	private static List<Alvo> alvos = List.of();
 	private static int avisar, tiques, quantos;
+	/** Quantas linhas o placar do Minecraft tem agora; −1 = não há placar na tela. */
+	private static int placar = -1;
 	private static float[] redondo = {};
 	private static int raioDoRedondo;
 
@@ -66,6 +74,7 @@ public final class Mapinha {
 
 	static void tique() {
 		avisar = Math.max(0, avisar - 1);
+		placar = linhasDoPlacar(Minecraft.getInstance());
 		final List<Visto> vistos = Mapa.radar().vistos();
 		if (tiques++ % REFAZER == 0 || vistos.size() != quantos) {
 			quantos = vistos.size();
@@ -92,13 +101,46 @@ public final class Mapinha {
 	/** O canto de cima, à esquerda, da moldura: {x, y}, em pontos da tela. */
 	private static int[] canto(LocalPlayer eu) {
 		final Window janela = Minecraft.getInstance().getWindow();
-		final int direita = janela.getGuiScaledWidth() - lado() - FOLGA;
-		return switch (Opcoes.mapinhaCanto()) {
-			case CIMA_ESQUERDA -> new int[] { FOLGA, FOLGA_NORTE };
-			case CIMA_DIREITA -> new int[] { direita, FOLGA_NORTE + (eu.getActiveEffects().isEmpty() ? 0 : EFEITOS) };
+		final int altura = janela.getGuiScaledHeight(), lado = lado();
+		final boolean efeitos = !eu.getActiveEffects().isEmpty();
+		final Opcoes.Canto c = livre(Opcoes.mapinhaCanto(), altura, lado, efeitos, placar, Minecraft.getInstance().options.showSubtitles().get());
+		return new int[] { c == Opcoes.Canto.CIMA_ESQUERDA ? FOLGA : janela.getGuiScaledWidth() - lado - FOLGA, topo(c, altura, lado, efeitos) };
+	}
+
+	/** Onde o mapinha começa, de cima para baixo, em cada canto. */
+	static int topo(Opcoes.Canto canto, int altura, int lado, boolean efeitos) {
+		return switch (canto) {
+			case CIMA_ESQUERDA -> FOLGA_NORTE;
+			case CIMA_DIREITA -> FOLGA_NORTE + (efeitos ? EFEITOS : 0);
 			// embaixo dele ainda cabe a plaquinha
-			case BAIXO_DIREITA -> new int[] { direita, janela.getGuiScaledHeight() - lado() - FOLGA_NORTE - 2 };
+			case BAIXO_DIREITA -> altura - lado - FOLGA_NORTE - 2;
 		};
+	}
+
+	/**
+	 * O canto que a pessoa escolheu, se o placar e as legendas do Minecraft, que moram na direita da tela, não ficariam embaixo dele. Senão, o
+	 * outro da direita; e, se nem esse serve, o da esquerda.
+	 *
+	 * @param linhas quantas tem o placar; −1 = não há placar
+	 */
+	static Opcoes.Canto livre(Opcoes.Canto escolhido, int altura, int lado, boolean efeitos, int linhas, boolean legendas) {
+		// as contas de Gui: 9 pontos por linha, com o título em cima, um pouco acima do meio da tela
+		final int pe = altura / 2 + linhas * 3, titulo = pe - linhas * 9 - 10;
+		final int livre = Math.min(linhas < 0 ? altura : titulo, legendas ? altura - LEGENDAS : altura);
+		final boolean emCima = topo(Opcoes.Canto.CIMA_DIREITA, altura, lado, efeitos) + lado + PLACA <= livre;
+		final boolean embaixo = !legendas && (linhas < 0 || topo(Opcoes.Canto.BAIXO_DIREITA, altura, lado, efeitos) >= pe);
+		if (escolhido == Opcoes.Canto.CIMA_ESQUERDA || (escolhido == Opcoes.Canto.CIMA_DIREITA ? emCima : embaixo))
+			return escolhido;
+		return emCima ? Opcoes.Canto.CIMA_DIREITA : embaixo ? Opcoes.Canto.BAIXO_DIREITA : Opcoes.Canto.CIMA_ESQUERDA;
+	}
+
+	/** O placar que Gui desenharia agora: o da cor do time da pessoa ou o de todos. */
+	private static int linhasDoPlacar(Minecraft mc) {
+		final Scoreboard quadro = mc.level.getScoreboard();
+		final PlayerTeam time = quadro.getPlayersTeam(mc.player.getScoreboardName());
+		final DisplaySlot daCor = time == null ? null : DisplaySlot.teamColorToSlot(time.getColor());
+		final Objective doTime = daCor == null ? null : quadro.getDisplayObjective(daCor), qual = doTime != null ? doTime : quadro.getDisplayObjective(DisplaySlot.SIDEBAR);
+		return qual == null ? -1 : (int) quadro.listPlayerScores(qual).stream().filter(l -> !l.isHidden()).limit(15).count();
 	}
 
 	/** O meio dele na tela, {x, y}, em pontos. */
@@ -212,7 +254,7 @@ public final class Mapinha {
 			return;
 		final Font fonte = Minecraft.getInstance().font;
 		final int larga = fonte.width(texto) + 8, px = Math.clamp(x + (lado - larga) / 2, 2, g.guiWidth() - larga - 2);
-		g.fill(px, y - 3, px + larga, y + 9, 0xFF24140A);
+		g.fill(px, y - 3, px + larga, y + PLACA, 0xFF24140A);
 		g.fill(px + 1, y - 2, px + larga - 1, y + 8, 0xFF5B3820);
 		g.fill(px + 1, y - 2, px + larga - 1, y - 1, 0xFF7A4E2C);
 		g.drawString(fonte, texto, px + 4, y - 1, 0xFFFFF0D8, false);

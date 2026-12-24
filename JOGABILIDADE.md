@@ -230,7 +230,7 @@ As três teclas podem ser trocadas em Opções › Controles.
 | ▲ ou ▼ | Está 8 blocos ou mais acima ou abaixo de você |
 | ×3 | São três quase no mesmo ponto |
 
-**O mapinha** fica no alto, à esquerda, dentro de uma peneira. O galo do telhado marca o norte. Ele some com F1, com F3, com qualquer tela aberta e na Rinha. A pena dourada não aparece no mapa: quem quer uma tem de olhar o rastro.
+**O mapinha** fica no alto, à esquerda, dentro de uma peneira. Quem escolhe um canto da direita continua vendo o placar e as legendas do Minecraft: enquanto eles ocupam aquele canto, o mapinha passa para o outro da direita e, se nem ali couber, para a esquerda. O galo do telhado marca o norte. Ele some com F1, com F3, com qualquer tela aberta e na Rinha. A pena dourada não aparece no mapa: quem quer uma tem de olhar o rastro.
 
 **Lugares.** O servidor conta a cada jogador só o que ele já sabe.
 
