@@ -552,7 +552,7 @@ final class NoiteEmCurso {
 			sortearPresentes();
 			for (Presentes.Presente p : presentes) {
 				final MestreEntity m = mestre(p.mestre());
-				segurar(m, p.pilha());
+				m.oferecer(p.pilha());
 				levantar(m, NoiteLugar.ORDEM.indexOf(p.mestre()));
 				m.setGlowingTag(true);
 			}
@@ -583,11 +583,6 @@ final class NoiteEmCurso {
 		return presentes.stream().filter(p -> p.tipo() == Presentes.Tipo.CASA).findFirst().orElseThrow();
 	}
 
-	private static void segurar(MestreEntity m, ItemStack item) {
-		m.setItemSlot(EquipmentSlot.MAINHAND, item);
-		m.setDropChance(EquipmentSlot.MAINHAND, 0);
-	}
-
 	/** O primeiro clique num dos três mostra o que é; o segundo, no mesmo, leva. */
 	private void olhar(MestreEntity m) {
 		final Presentes.Presente p = presentes.stream().filter(x -> x.mestre().equals(m.slug())).findFirst().orElse(null);
@@ -608,7 +603,7 @@ final class NoiteEmCurso {
 	private void levar(Presentes.Presente p, String fala) {
 		final MestreEntity m = mestre(p.mestre());
 		for (Presentes.Presente x : presentes) {
-			segurar(mestre(x.mestre()), ItemStack.EMPTY);
+			mestre(x.mestre()).oferecer(ItemStack.EMPTY);
 			mestre(x.mestre()).setGlowingTag(false);
 		}
 		falar(m, FALA + 40, fala, p.nome().copy().withStyle(ChatFormatting.GOLD));
