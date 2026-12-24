@@ -77,7 +77,8 @@ final class APe {
 
 	private boolean podeSubir(BlockPos chao, Direction d) {
 		final BlockState b = m.getBlockState(chao);
-		return !jeito.soChao || b.getCollisionShape(m, chao).max(Direction.Axis.Y) <= 0.6 || b.is(BlockTags.STAIRS) || b.is(CHAO) && m.getBlockState(chao.relative(d)).is(CHAO);
+		final boolean meio = b.getCollisionShape(m, chao).max(Direction.Axis.Y) <= 0.6;
+		return !jeito.soChao || b.is(BlockTags.STAIRS) || meio && b.is(BlockTags.SLABS) || b.is(CHAO) && (meio || m.getBlockState(chao.relative(d)).is(CHAO));
 	}
 
 	/** Porta, porteira e folha de janela abertas deixam passar: a folha fica encostada na parede. */
