@@ -198,7 +198,8 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 		if (preso != null) {
 			estado.x += preso.treme();
 			estado.y += preso.sobe();
-			estado.addGeckolibData(DataTickets.PACKED_OVERLAY, OverlayTexture.pack(OverlayTexture.u(preso.clareia()), false));
+			estado.lightCoords = LightTexture.pack(Math.max(LightTexture.block(estado.lightCoords), Math.min(15, preso.luz())), LightTexture.sky(estado.lightCoords));
+			estado.addGeckolibData(DataTickets.PACKED_OVERLAY, OverlayTexture.pack(preso.clareia(), false));
 		}
 	}
 

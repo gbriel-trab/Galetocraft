@@ -9,6 +9,7 @@ import java.util.UUID;
 
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.captura.CafeCoado;
+import br.galetocraft.captura.ContaDaPena;
 import br.galetocraft.captura.QuireraGoal;
 import br.galetocraft.captura.VassouraBlock;
 import br.galetocraft.dados.DadosGaletocraft;
@@ -358,7 +359,7 @@ public final class Visitas {
 			frequencias[m] = casa.get(m).habitat().frequencia();
 			encantado[m] = encantado(casa.get(m).habitat().id());
 		}
-		final int i = sortear(CafeCoado.emDobro(frequencias, encantado, SORTEIO_CHEIO, encantados), dado);
+		final int i = sortear(ContaDaPena.comMaisEncantados(frequencias, encantado, SORTEIO_CHEIO, encantados), dado);
 		if (i >= 0)
 			return new Escolhido(casa.get(i), false);
 		if (subsolo || agua || !cabeDePassagem)

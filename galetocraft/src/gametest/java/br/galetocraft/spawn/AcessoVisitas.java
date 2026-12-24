@@ -46,6 +46,18 @@ public final class AcessoVisitas {
 		return m;
 	}
 
+	/** Que parte do sorteio de uma chegada neste ponto é desta espécie (0 a 1), com os Encantados valendo tantas vezes. */
+	public static double fatia(ServerLevel mundo, BlockPos pos, String especie, int encantados) {
+		final int vezes = 3000;
+		int deu = 0;
+		for (int i = 0; i < vezes; i++) {
+			final Visitas.Escolhido e = Visitas.escolher(mundo, pos, false, false, (i + 0.5) / vezes, encantados, mundo.getRandom());
+			if (e != null && e.quem().habitat().id().equals(especie))
+				deu++;
+		}
+		return (double) deu / vezes;
+	}
+
 	/** As espécies que apareceriam de passagem neste ponto agora. */
 	public static Map<String, Integer> quemPassaria(ServerLevel mundo, BlockPos pos, int vezes) {
 		final Map<String, Integer> m = new TreeMap<>();

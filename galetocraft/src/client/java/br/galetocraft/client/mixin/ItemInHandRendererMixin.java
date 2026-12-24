@@ -1,6 +1,7 @@
 package br.galetocraft.client.mixin;
 
 import br.galetocraft.client.captura.BracoDaPena;
+import br.galetocraft.client.captura.FeixeDaPena;
 import br.galetocraft.client.casa.GaletoNoColo;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.player.LocalPlayer;
@@ -20,6 +21,11 @@ abstract class ItemInHandRendererMixin {
 	@Inject(method = "renderHandsWithItems", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/feature/FeatureRenderDispatcher;renderAllFeatures()V"))
 	private void galetocraft$colo(float parcial, PoseStack pose, SubmitNodeCollector fila, LocalPlayer jogador, int luz, CallbackInfo ci) {
 		GaletoNoColo.primeiraPessoa(jogador, parcial, pose, fila, luz);
+	}
+
+	@Inject(method = "renderHandsWithItems", at = @At("TAIL"))
+	private void galetocraft$rubi(float parcial, PoseStack pose, SubmitNodeCollector fila, LocalPlayer jogador, int luz, CallbackInfo ci) {
+		FeixeDaPena.pedraNaMinhaMao(jogador);
 	}
 
 	@Inject(method = "renderItem", at = @At("HEAD"))

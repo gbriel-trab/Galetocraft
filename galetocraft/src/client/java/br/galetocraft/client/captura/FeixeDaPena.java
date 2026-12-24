@@ -283,7 +283,12 @@ public final class FeixeDaPena {
 	// ------------------------------------------------------------------ o galeto preso
 
 	/** O que muda no desenho de um galeto preso: sai do chão, treme, estica a cada batida, clareia e bate as asas. */
-	public record Preso(double sobe, double treme, float estica, float clareia, float asas, boolean some) {}
+	public record Preso(double sobe, double treme, float estica, float clareia, float asas, boolean some) {
+		/** A luz do feixe em cima dele, de 0 a 15: de noite, é ela que o mostra. */
+		public int luz() {
+			return (int) (9 * this.asas + 12 * this.clareia);
+		}
+	}
 
 	/** Null = ninguém o prende. */
 	public static @Nullable Preso preso(GaloEntity g, float parcial) {
@@ -405,7 +410,7 @@ public final class FeixeDaPena {
 		estado.shadowPieces.clear();
 		estado.lightCoords = LightTexture.FULL_BRIGHT;
 		estado.addGeckolibData(DataTickets.PACKED_LIGHT, LightTexture.FULL_BRIGHT);
-		estado.addGeckolibData(DataTickets.PACKED_OVERLAY, OverlayTexture.pack(OverlayTexture.u((float) Math.min(0.85, 0.3 + u)), false));
+		estado.addGeckolibData(DataTickets.PACKED_OVERLAY, OverlayTexture.pack((float) Math.min(0.85, 0.3 + u), false));
 		final Vec3 onde = c.centro(parcial).lerp(pedra, anda).subtract(0, c.galeto.getBbHeight() * 0.5 * tamanho, 0).subtract(camera.pos);
 		mc.getEntityRenderDispatcher().submit(estado, camera, onde.x, onde.y, onde.z, ctx.matrices(), ctx.commandQueue());
 	}
@@ -433,7 +438,12 @@ public final class FeixeDaPena {
 	// ---- a última Pena ----
 
 	private static Vec3 acima(GaloEntity g, float parcial) {
-		return g.getPosition(parcial).add(0, Math.max(g.getBbHeight() * 0.75, 0.7) + 0.65, 0);
+		return g.getPosition(parcial).add(0, Math.max(g.getBbHeight() * 0.75, 0.7) + 0.65 * marcaDe(g), 0);
+	}
+
+	/** A marca cresce com ele: em cima de um bem grande, a de sempre sumiria. */
+	private static double marcaDe(GaloEntity g) {
+		return Math.clamp(g.getBbHeight() * 0.65, 1, 2);
 	}
 
 	/** Em cima de quem está tonto no chão: a Pena, dentro de um anel que se fecha com o tempo. */
@@ -445,7 +455,7 @@ public final class FeixeDaPena {
 		pose.translate(onde.x, onde.y + 0.05 * Math.sin(t * 0.15), onde.z);
 		pose.mulPose(camera.orientation);
 		pose.mulPose(Axis.ZP.rotationDegrees(5 * Mth.sin(t * 0.12f)));
-		item(ctx, mc, pose, new ItemStack(ModItens.PENA_CAPTURA), (float) (0.56 * Math.min(1, t / 5) * Math.clamp((x.dura - t) / 4, 0.01, 1)));
+		item(ctx, mc, pose, new ItemStack(ModItens.PENA_CAPTURA), (float) (0.56 * marcaDe(x.galeto) * Math.min(1, t / 5) * Math.clamp((x.dura - t) / 4, 0.01, 1)));
 		pose.popPose();
 	}
 
@@ -530,13 +540,7 @@ public final class FeixeDaPena {
 			}
 			if (c.momento == Momento.PRENDEU)
 				gotas(luz, c, pedra, centro, t);
-			// a pedra: acesa o tempo todo, com um clarão a cada batida e um maior quando ele chega
-			final double chega = c.pegou() && t >= SUGA - 1 ? Math.exp(-(t - SUGA + 1) / 4) : 0;
-			final double perto = 0.55 + 0.45 * Math.min(1, comprido / 3), b = Math.max(p, chega * 1.5);
-			luz.bola(pedra, (0.10 + 0.13 * b) * perto, c.cor, (0.5 + 0.5 * Math.min(1, b)) * vai);
-			luz.bola(pedra, (0.035 + 0.06 * b) * perto, BRANCO, 0.9 * vai);
-			if (b > 0.05)
-				luz.estrela(pedra, (0.12 + 0.3 * b) * perto, 8, t * 0.05, BRANCO, Math.min(1, b) * vai);
+			pedraAcesa(luz, c, pedra, 0.55 + 0.45 * Math.min(1, comprido / 3), t);
 		}
 		if (c.momento == Momento.PRENDEU) {
 			luz.bola(centro, c.raio() * (1.1 + 0.25 * p), c.cor, (0.14 + 0.34 * p) * vai);
@@ -552,6 +556,29 @@ public final class FeixeDaPena {
 			luz.estrela(pedra.lerp(centro, 0.55), 0.5 + 0.12 * t, 8, 0.3, c.cor, 1 - t / 6);
 			luz.bola(pedra.lerp(centro, 0.55), 0.35, BRANCO, 0.8 * (1 - t / 6));
 		}
+	}
+
+	/** A pedra: acesa o tempo todo, com um clarão a cada batida e um maior quando ele chega. */
+	private static void pedraAcesa(Luz luz, Cena c, Vec3 pedra, double tamanho, float t) {
+		final double vai = some(c, t), chega = c.pegou() && t >= SUGA - 1 ? Math.exp(-(t - SUGA + 1) / 4) : 0, b = Math.max(c.pulso(t), chega * 1.5);
+		luz.bola(pedra, (0.10 + 0.13 * b) * tamanho, c.cor, (0.5 + 0.5 * Math.min(1, b)) * vai);
+		luz.bola(pedra, (0.035 + 0.06 * b) * tamanho, BRANCO, 0.9 * vai);
+		if (b > 0.05)
+			luz.estrela(pedra, (0.12 + 0.3 * b) * tamanho, 8, t * 0.05, BRANCO, Math.min(1, b) * vai);
+	}
+
+	/** Em primeira pessoa a mão é desenhada por cima do mundo: a pedra acende de novo, agora na frente da Pena. */
+	public static void pedraNaMinhaMao(Player eu) {
+		final Vec3 pedra = PedraDaPena.minha();
+		if (pedra == null)
+			return;
+		final Minecraft mc = Minecraft.getInstance();
+		final var tintas = mc.renderBuffers().bufferSource();
+		for (Cena c : CENAS)
+			if (c.jogador == eu.getId())
+				pedraAcesa(new Luz(new PoseStack().last(), tintas.getBuffer(RenderTypes.dragonRays()), Vec3.ZERO, mc.gameRenderer.getMainCamera().rotation(), true),
+						c, pedra.scale(0.85), 0.6, c.idade + parcial(mc));
+		tintas.endBatch(RenderTypes.dragonRays());
 	}
 
 	private static double ease(double t) {
@@ -593,15 +620,15 @@ public final class FeixeDaPena {
 	}
 
 	private static void anelDoTempo(Luz luz, Tonto x, Vec3 onde, float t, boolean brilho) {
-		final double quanto = Math.clamp(1 - t / x.dura, 0, 1), vai = Math.min(1, t / 5);
+		final double quanto = Math.clamp(1 - t / x.dura, 0, 1), vai = Math.min(1, t / 5) * marcaDe(x.galeto);
 		// nos três últimos segundos ele pisca
 		final double pisca = x.dura - t < 60 ? 0.55 + 0.45 * Math.cos(t * 0.6) : 1;
 		if (!brilho) {
-			luz.anelEmPe(onde, 0.46 * vai, 0.05, 0x1A0610, 0.55, 1);
-			luz.anelEmPe(onde, 0.46 * vai, 0.05, CORES[0], 0.95 * pisca, quanto);
+			luz.anelEmPe(onde, 0.46 * vai, 0.05 * vai, 0x1A0610, 0.55, 1);
+			luz.anelEmPe(onde, 0.46 * vai, 0.05 * vai, CORES[0], 0.95 * pisca, quanto);
 			return;
 		}
 		luz.bola(onde, 0.6 * vai, CORES[0], 0.16 + 0.06 * Math.sin(t * 0.3));
-		luz.anelEmPe(onde, 0.46 * vai, 0.03, BRANCO, 0.75 * pisca, quanto);
+		luz.anelEmPe(onde, 0.46 * vai, 0.03 * vai, BRANCO, 0.75 * pisca, quanto);
 	}
 }

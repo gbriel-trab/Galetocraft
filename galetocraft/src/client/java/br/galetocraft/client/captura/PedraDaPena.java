@@ -90,6 +90,11 @@ public final class PedraDaPena {
 					.add(pedra(pose, braco == HumanoidArm.LEFT ? ItemDisplayContext.THIRD_PERSON_LEFT_HAND : ItemDisplayContext.THIRD_PERSON_RIGHT_HAND)), System.nanoTime()));
 	}
 
+	/** A pedra da minha mão, a partir da câmera. Null = não estou vendo a minha Pena. */
+	static Vec3 minha() {
+		return meu != null && meu.vale() ? meu.onde() : null;
+	}
+
 	/** Este jogador segura uma Pena, e a mão dele está à vista? */
 	static boolean naMao(Player jogador) {
 		final Lugar l = primeiraPessoa(jogador) ? meu : DE_FORA.get(jogador.getId());
@@ -105,7 +110,7 @@ public final class PedraDaPena {
 	static Vec3 onde(Player jogador, CameraRenderState camera, float parcial) {
 		if (primeiraPessoa(jogador)) {
 			// a mão e o mundo têm lentes diferentes: o mesmo ponto da tela, na lente do mundo
-			final Vector3f v = naMao(jogador) ? camera.orientation.transformInverse(meu.onde().toVector3f()) : new Vector3f(0.52f, -0.16f, -0.86f);
+			final Vector3f v = naMao(jogador) ? camera.orientation.transformInverse(meu.onde().toVector3f()) : new Vector3f(0.6f, 0.02f, -0.86f);
 			final Minecraft mc = Minecraft.getInstance();
 			final double lente = mc.options.fov().get() * mc.player.getFieldOfViewModifier(true, mc.options.fovEffectScale().get().floatValue());
 			final float k = (float) (Math.tan(Math.toRadians(lente) / 2) / Math.tan(Math.toRadians(LENTE_DA_MAO) / 2));

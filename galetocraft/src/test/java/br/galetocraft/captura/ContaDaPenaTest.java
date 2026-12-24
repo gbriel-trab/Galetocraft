@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Map;
+import java.util.stream.DoubleStream;
 
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Regras;
@@ -80,6 +81,36 @@ class ContaDaPenaTest {
 		final Map<Integer, Integer> nivel = Map.of(0, 1, 4, 1, 5, 2, 9, 2, 10, 3, 15, 4, 19, 4, 20, 5, 24, 5);
 		nivel.forEach((especies, n) -> assertEquals(n, ContaDaPena.nivelDaPena(especies), especies + " espécies"));
 		assertTrue(DadosGaletocraft.get().totalEspecies() >= 4 * ContaDaPena.ESPECIES_POR_NIVEL, "dá para chegar ao nível 5");
+	}
+
+	/** Com o Café Coado o Encantado vem no dobro das vezes, e os outros não perdem mais que o lugar dele. */
+	@Test
+	void oCafeDobraOsEncantadosEmQualquerLugar() {
+		// o Encantado mora quase sozinho: 1 em 30 vira 1 em 15, e o lugar sai de quem está de passagem
+		umCafe(new double[] { 1, 2 }, 30, 1 / 30.0);
+		// a casa enche o sorteio: 1 em 10 vira 1 em 5, e o lugar sai dos outros moradores
+		umCafe(new double[] { 3, 20, 7 }, 10, 0.1);
+		// mais da metade já é dele: não passa de tudo
+		assertEquals(1, fatia(ContaDaPena.comMaisEncantados(new double[] { 8, 2 }, new boolean[] { true, false }, 10, 2), 10));
+		assertEquals(1, fatia(ContaDaPena.comMaisEncantados(new double[] { 12, 0 }, new boolean[] { true, false }, 10, 2), 10));
+		// sem café, ou sem Encantado ali, nada muda
+		final double[] iguais = { 1, 2 };
+		assertEquals(iguais, ContaDaPena.comMaisEncantados(iguais, new boolean[] { true, false }, 30, 1));
+		assertEquals(iguais, ContaDaPena.comMaisEncantados(iguais, new boolean[2], 30, 2));
+	}
+
+	/** O primeiro é o Encantado, e era esta a parte dele no sorteio. */
+	private static void umCafe(double[] frequencias, double cheio, double antes) {
+		final boolean[] encantado = new boolean[frequencias.length];
+		encantado[0] = true;
+		assertEquals(antes, fatia(frequencias, cheio), 1e-9);
+		final double[] depois = ContaDaPena.comMaisEncantados(frequencias, encantado, cheio, 2);
+		assertEquals(2 * antes, fatia(depois, cheio), 1e-9);
+		assertEquals(Math.max(cheio, DoubleStream.of(frequencias).sum()), Math.max(cheio, DoubleStream.of(depois).sum()), 1e-9, "o sorteio continua do mesmo tamanho");
+	}
+
+	private static double fatia(double[] frequencias, double cheio) {
+		return frequencias[0] / Math.max(cheio, DoubleStream.of(frequencias).sum());
 	}
 
 	/** O que muda a chance anda de 10 em 10, para caber na cabeça de quem joga. */
