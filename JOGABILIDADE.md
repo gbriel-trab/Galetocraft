@@ -451,7 +451,7 @@ Onde mora cada coisa:
 - **Horas, distâncias, quanta gente e quantos ficam no largo:** `vilas.json`. A hora das bancas com loja vem de `comercio.json`.
 - **Nomes e falas:** `idiomas/vilas.json`; nomes de gente em `gente.json`.
 - **Código:** `vila/`. `Povo` diz quem está na rua, `Rotina` (com `Vendedor` e `Morador`) o que cada um faz, `Vilas` em qual vila se está e quais o jogador já achou, `BuscaDeVilas` acha a mais perto sem criar terreno. Na hora de o mundo nascer, `Nivel` e `Calcamento` escrevem a rua no morro (a mesma conta de `ferramentas/vilas/estrada.py`, que desenha e confere), `Clareira` não deixa o mato do Minecraft nascer dentro da vila e `Varrida` cuida da neve.
-- **Cenas:** Vila (`GALETO_VILA=sitio,vila,cidade,custo,muitas` escolhe quais; `custo` compara o trabalho de gerar com o da vila do Minecraft, vinte vezes cada, e `muitas` põe vinte jogadores em vinte vilas), VilaNoMundo com `GALETO_MUNDO=inteiro`, o único mundo de teste que nasce com construções (`GALETO_VILA=ladeira,agua,mata,cidade` escolhe quais) e, com `GALETO_REABRE=1`, o mundo fechado e aberto de novo com a mesma gente. `GALETO_ESTILO=praia` faz tudo com as vilas daquele estilo.
+- **Cenas:** Vila (`GALETO_VILA=sitio,vila,cidade,custo,muitas` escolhe quais; `custo` compara o trabalho de gerar com o da vila do Minecraft, vinte vezes cada, e `muitas` põe vinte jogadores em vinte vilas), VilaNoMundo com `GALETO_MUNDO=inteiro`, o único mundo de teste que nasce com construções (`GALETO_VILA=ladeira,agua,mata,cidade` escolhe quais; `caminhos` visita muitas vilas e conta a quantas portas e bancas se chega a pé) e, com `GALETO_REABRE=1`, o mundo fechado e aberto de novo com a mesma gente. `GALETO_ESTILO=praia` faz tudo com as vilas daquele estilo.
 
 A carne de boi e a de carneiro só vinham do baú do açougueiro das vilas antigas: em terra nova elas não têm mais de onde vir. A bodega e as bancas vendem comida no lugar delas.
 
@@ -461,7 +461,7 @@ A carne de boi e a de carneiro só vinham do baú do açougueiro das vilas antig
 - **Galetário:** faltam as abas Galeria e Linhagem.
 - **Galeto capturado:** já desce do braço, vira montaria e mora no poleiro (23/12), mas ainda não segue o jogador a pé em viagem.
 - **Servidores:** modo Simples/Completo e configuração de servidor.
-- **Mestres:** faltam as estruturas (Altar de Cinzas etc.) e a arte aprovada: cada um já tem aparência própria, mas provisória. A frequência se muda em `acampamento.json`.
+- **Mestres:** faltam as estruturas (Altar de Cinzas etc.) deles. O visual foi refeito um por um na 0.4.0, a pedido do dono, e espera a aprovação dele. A frequência se muda em `acampamento.json`.
 - **Fase 6:** reprodução e ninhos, Herança de Bico e Rinha entre jogadores.
 - **Espécies:** as 24 estão no jogo; ver acima o que ainda é provisório nas #019 a #024.
 - **Aprovadas que esperam os ninhos:** Puxou a quem? (o filhote herda um atributo que você escolhe) e Padrinho de pintinho (ele nasce sabendo um golpe do padrinho). Os cartões estão em `estudos/feedback_jogadores/ESTUDO.md`.
