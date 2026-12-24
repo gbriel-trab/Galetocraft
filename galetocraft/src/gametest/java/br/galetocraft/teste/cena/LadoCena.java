@@ -21,12 +21,14 @@ import br.galetocraft.galista.DadosGalista;
 import br.galetocraft.galista.GalistaEntity;
 import br.galetocraft.galista.Galistas;
 import br.galetocraft.mestre.Cadeiras;
+import br.galetocraft.mestre.MestreEntity;
 import br.galetocraft.mestre.NoiteDosSete;
 import br.galetocraft.mestre.Plumas;
 import br.galetocraft.rinha.AcessoRinha;
 import br.galetocraft.rinha.EventosRinha;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.client.Minecraft;
 import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -90,15 +92,20 @@ public final class LadoCena implements CenaNoJogo {
 			final AABB c = mc.level.getEntity(i).getBoundingBox();
 			final double[] r = { 1e9, 1e9, -1e9, -1e9 };
 			for (int k = 0; k < 8; k++) {
-				final Vec3 v = mc.gameRenderer.projectPointToScreen(new Vec3((k & 1) == 0 ? c.minX : c.maxX, (k & 2) == 0 ? c.minY : c.maxY, (k & 4) == 0 ? c.minZ : c.maxZ));
-				final double x = (v.x + 1) / 2 * mc.getWindow().getGuiScaledWidth(), y = (1 - v.y) / 2 * mc.getWindow().getGuiScaledHeight();
-				r[0] = Math.min(r[0], x);
-				r[1] = Math.min(r[1], y);
-				r[2] = Math.max(r[2], x);
-				r[3] = Math.max(r[3], y);
+				final double[] v = naTela(mc, new Vec3((k & 1) == 0 ? c.minX : c.maxX, (k & 2) == 0 ? c.minY : c.maxY, (k & 4) == 0 ? c.minZ : c.maxZ));
+				r[0] = Math.min(r[0], v[0]);
+				r[1] = Math.min(r[1], v[1]);
+				r[2] = Math.max(r[2], v[0]);
+				r[3] = Math.max(r[3], v[1]);
 			}
 			return r;
 		}).toArray(double[][]::new));
+	}
+
+	/** Um ponto do mundo em pontos da interface: {x, y}. */
+	private static double[] naTela(Minecraft mc, Vec3 ponto) {
+		final Vec3 v = mc.gameRenderer.projectPointToScreen(ponto);
+		return new double[] { (v.x + 1) / 2 * mc.getWindow().getGuiScaledWidth(), (1 - v.y) / 2 * mc.getWindow().getGuiScaledHeight() };
 	}
 
 	private void abriu(String nome) {
@@ -135,7 +142,7 @@ public final class LadoCena implements CenaNoJogo {
 		final int id = palco.noServidor(p -> AcessoRinha.emCampo(p)[0].getId());
 		return palco.noCliente(mc -> {
 			final Entity e = mc.level.getEntity(id);
-			return (1 - mc.gameRenderer.projectPointToScreen(e.position().add(0, fracao * e.getBbHeight(), 0)).y) / 2 * mc.getWindow().getGuiScaledHeight();
+			return naTela(mc, e.position().add(0, fracao * e.getBbHeight(), 0))[1];
 		});
 	}
 
@@ -276,7 +283,9 @@ public final class LadoCena implements CenaNoJogo {
 		inteiro(nome);
 		final double longe = palco.noServidor(p -> p.position().distanceTo(antes));
 		fugir();
-		palco.conferir(longe > 0.5 && palco.noServidor(p -> p.position().distanceTo(antes)) < 0.1, String.format(Locale.ROOT, "%s: o jogador deu %.1f para o lado e no fim voltou", nome, longe));
+		final double passo = primeiro.startsWith("cocorak") || primeiro.startsWith("quetzalcoco") ? 4.2 : 3; // os dois mais altos pedem um passo a mais
+		palco.conferir(Math.abs(longe - passo) < 0.1 && palco.noServidor(p -> p.position().distanceTo(antes)) < 0.1,
+				String.format(Locale.ROOT, "%s: o jogador deu %.1f para o lado e no fim voltou", nome, longe));
 	}
 
 	private void escada() {
@@ -327,6 +336,10 @@ public final class LadoCena implements CenaNoJogo {
 		palco.fazerNoServidor(p -> NoiteDosSete.testeLutar(p, ids.subList(0, 3)));
 		abriu("noite");
 		inteiro("noite");
+		palco.conferirIgual(List.of(), palco.noCliente(mc -> mc.level.getEntitiesOfClass(MestreEntity.class, mc.player.getBoundingBox().inflate(40)).stream().filter(m -> {
+			final double[] cabeca = naTela(mc, m.position().add(0, 1.5, 0));
+			return cabeca[0] < 0 || cabeca[0] > mc.getWindow().getGuiScaledWidth() || cabeca[1] < CARTAO || cabeca[1] > PAINEL;
+		}).map(MestreEntity::slug).toList()), "a cabeça de cada um dos sete Mestres aparece entre os cartões e o painel");
 		fugir();
 		palco.fazerNoServidor(NoiteDosSete::testeDesfazer);
 	}

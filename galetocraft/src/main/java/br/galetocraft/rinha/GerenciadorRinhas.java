@@ -344,6 +344,10 @@ public final class GerenciadorRinhas {
 		return v != null && seVe(jogador, olho, v) && seVe(jogador, destino.add(0, 0.9, 0), v) ? new Lugares(v, pes) : null;
 	}
 
+	private static EntityDimensions corpo(Combatente c) {
+		return BuiltInRegistries.ENTITY_TYPE.getValue(GaletocraftMod.id(c.especie.id())).getDimensions();
+	}
+
 	/** O maior passo do jogador daqui para lá (até tantos blocos), em chão firme e de onde ainda se veem estes galetos. Aqui mesmo, se não há. */
 	private static Vec3 passo(ServerPlayer jogador, Vec3 aqui, Vec3 rumo, double ate, Vec3... galetos) {
 		final ServerLevel mundo = (ServerLevel) jogador.level();
@@ -402,7 +406,7 @@ public final class GerenciadorRinhas {
 		final ServerLevel mundo = (ServerLevel) jogador.level();
 		final Vec3 destino = alvo.position();
 		Lugares achado = null;
-		for (EntityDimensions corpo : List.of(BuiltInRegistries.ENTITY_TYPE.getValue(GaletocraftMod.id(meus.get(0).especie.id())).getDimensions(), PEQUENO))
+		for (EntityDimensions corpo : List.of(corpo(meus.get(0)), PEQUENO))
 			if (achado == null)
 				achado = pouso(jogador, alvo, corpo);
 		final Vec3 pouso = achado == null ? pouso(jogador.getEyePosition(), destino, alvo.getBbWidth()) : achado.galeto();
@@ -533,8 +537,8 @@ public final class GerenciadorRinhas {
 		}
 		mundo.playSound(null, jogador.blockPosition(), SoundEvents.EGG_THROW, SoundSource.PLAYERS, 1.0f, 0.8f);
 		jogador.stopUsingItem();
-		// uns passos mais à direita, o galeto do jogador aparece inteiro entre o cartão e o painel e não tapa o outro
-		final Vec3 daqui = passo(jogador, pj, lado, 3, pMeu, pAdv);
+		// uns passos mais à direita, o galeto do jogador aparece inteiro entre o cartão e o painel e não tapa o outro; com um dos muito altos no time, mais um
+		final Vec3 daqui = passo(jogador, pj, lado, meus.stream().anyMatch(c -> corpo(c).height() > 3) ? 4.2 : 3, pMeu, pAdv);
 		if (daqui != pj)
 			jogador.teleportTo(daqui.x, daqui.y, daqui.z);
 		virarCamera(jogador, meu, adv);
