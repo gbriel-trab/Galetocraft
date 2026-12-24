@@ -478,7 +478,7 @@ public class TelaRinha extends TelaBase {
 		licoes.botaoJaSei(g, font, (width - Math.min(420, width - 12)) / 2, height - 6 - PAINEL_A - 18, mx, my);
 		if (licoes.atual() == null)
 			return;
-		// os botões da esquerda têm o balão no pergaminho, debaixo da narração, para não tapar o adversário; a Torcida, um estreito entre os dois
+		// os botões da esquerda têm o balão no pergaminho, debaixo da narração; o da Torcida vai para a esquerda: nenhum tapa o adversário
 		final Licoes.Alvo tela = new Licoes.Alvo(4, 4, width - 8, height - 8);
 		switch (licoes.atual()) {
 			case GOLPE -> {
@@ -487,7 +487,7 @@ public class TelaRinha extends TelaBase {
 				else
 					licoes.balao(g, font, tela, alvoGolpe, "estreia.licao.golpe.2", alvoGolpe.x() > width / 2 && estado.getAsJsonArray("golpes").size() < 3 ? Licoes.Lugar.EMBAIXO : Licoes.Lugar.ACIMA);
 			}
-			case TORCIDA -> licoes.balao(g, font, torcidaNoTopo ? new Licoes.Alvo(width / 2 - 58, 4, 116, height - 8) : tela, alvoTorcida, "estreia.licao.torcida",
+			case TORCIDA -> licoes.balao(g, font, torcidaNoTopo ? new Licoes.Alvo(4, 4, width / 2 + 9, height - 8) : tela, alvoTorcida, "estreia.licao.torcida",
 					torcidaNoTopo ? Licoes.Lugar.EMBAIXO : Licoes.Lugar.ACIMA);
 			case PENA -> {
 				if (alvoPena == null)

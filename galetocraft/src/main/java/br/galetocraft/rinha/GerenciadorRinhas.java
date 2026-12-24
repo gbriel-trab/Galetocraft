@@ -1,6 +1,7 @@
 package br.galetocraft.rinha;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -37,6 +38,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.vehicle.DismountHelper;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
@@ -295,27 +297,64 @@ public final class GerenciadorRinhas {
 		return destino.add(dir.scale(atras)).add(new Vec3(-dir.z, 0, dir.x).scale(esquerda));
 	}
 
+	/** Onde pousa o galeto lançado e onde fica quem lançou. */
+	private record Lugares(Vec3 galeto, Vec3 jogador) {}
+
 	/**
-	 * O mesmo, onde ele cabe de pé e à vista. Com parede, água ou barranco à esquerda, mais perto do outro, mais para trás ou, já
-	 * no meio do caminho, um passo só para o lado: de quem lança, continua à esquerda. Se nem isso cabe, à direita; e num túnel,
-	 * na frente do outro. Null se não cabe em lugar nenhum (cercado de água).
+	 * O mesmo, onde ele cabe de pé e à vista. Com parede, água ou barranco à esquerda, mais perto do outro, mais para trás ou a
+	 * meio caminho, um passo só para o lado: de quem lança, continua à esquerda. Se nem isso cabe, à direita; e num túnel, na
+	 * frente do outro. Null se não cabe em lugar nenhum (cercado de água).
+	 * <p>
+	 * Quem lança se ajeita para ver os dois: de perto demais, recua até o rosto de um galeto alto sair de trás do cartão; e, se o
+	 * galeto dele taparia o outro, chega um passo para a direita.
 	 */
-	private static Vec3 pouso(ServerPlayer jogador, Vec3 destino, double largura, EntityDimensions corpo) {
-		final ServerLevel mundo = (ServerLevel) jogador.level();
-		final Vec3 olho = jogador.getEyePosition();
-		final double longe = olho.subtract(destino).horizontalDistance(), lado = largura / 2 + AO_LADO, atras = Math.min(2 * ATRAS, 0.6 * longe);
-		final double[][][] lugares = {
-				{ { ATRAS, lado }, { ATRAS, 0.7 * lado }, { atras, lado }, { atras, 0.7 * lado }, { longe / 2, 0.6 * lado }, { longe / 2, 0.35 * lado },
-						{ longe / 2, 0.25 * lado } },
-				{ { ATRAS, -lado }, { atras, -lado }, { longe / 2, 0 } } };
-		for (double[][] deUmLado : lugares)
-			for (double degrau : DEGRAUS)
-				for (double[] l : deUmLado) {
-					final Vec3 v = chaoFirme(mundo, pouso(olho, destino, l[0], l[1]), degrau, corpo);
+	private static @Nullable Lugares pouso(ServerPlayer jogador, GaloEntity alvo, EntityDimensions corpo) {
+		final Vec3 destino = alvo.position(), aqui = jogador.position(), tras = aqui.subtract(destino).multiply(1, 0, 1).normalize();
+		final double lado = alvo.getBbWidth() / 2 + AO_LADO, olho = jogador.getEyeHeight(), daqui = aqui.subtract(destino).horizontalDistance();
+		final double boa = Math.min(8.5, 5 * Math.max(0.9 * corpo.height() - olho + ATRAS / 5, 0.9 * alvo.getBbHeight() - olho));
+		for (Vec3 pes : List.of(passo(jogador, aqui, tras, boa - daqui, destino), aqui)) {
+			final double longe = pes.subtract(destino).horizontalDistance(), atras = Math.min(2 * ATRAS, 0.6 * longe);
+			final double[][] esquerda = { { ATRAS, lado }, { ATRAS, 0.7 * lado }, { atras, lado }, { atras, 0.7 * lado }, { longe / 2, 0.6 * lado },
+					{ longe / 2, 0.5 * lado }, { longe / 2, 0.35 * lado }, { longe / 2, 0.25 * lado } };
+			// com as asas ele ocupa o dobro da caixa: só mais para o lado que isto não tapa o outro
+			final double[][] semTapar = Arrays.stream(esquerda).filter(l -> l[1] > corpo.width() + 0.06 * (longe - l[0])).toArray(double[][]::new);
+			final List<Vec3> deOnde = List.of(pes, passo(jogador, pes, new Vec3(tras.z, 0, -tras.x), 1.5, destino));
+			Lugares achado = primeiro(jogador, destino, corpo, semTapar, deOnde.subList(0, 1));
+			if (achado == null)
+				achado = primeiro(jogador, destino, corpo, semTapar, deOnde);
+			if (achado == null)
+				achado = primeiro(jogador, destino, corpo, esquerda, deOnde);
+			if (achado != null)
+				return achado;
+		}
+		return primeiro(jogador, destino, corpo, new double[][] { { ATRAS, -lado }, { Math.min(2 * ATRAS, 0.6 * daqui), -lado }, { daqui / 2, 0 } }, List.of(aqui));
+	}
+
+	/** O primeiro destes lugares (quanto mais perto de quem lança, quanto para a esquerda) em que o galeto cabe e se vê. */
+	private static @Nullable Lugares primeiro(ServerPlayer jogador, Vec3 destino, EntityDimensions corpo, double[][] lugares, List<Vec3> deOnde) {
+		for (double degrau : DEGRAUS)
+			for (double[] l : lugares)
+				for (Vec3 pes : deOnde) {
+					final Vec3 olho = pes.add(0, jogador.getEyeHeight(), 0);
+					final Vec3 v = chaoFirme((ServerLevel) jogador.level(), pouso(olho, destino, l[0], l[1]), degrau, corpo);
 					if (v != null && seVe(jogador, olho, v) && seVe(jogador, destino.add(0, 0.9, 0), v))
-						return v;
+						return new Lugares(v, pes);
 				}
 		return null;
+	}
+
+	/** O maior passo do jogador daqui para lá (até tantos blocos), em chão firme e de onde ainda se vê o outro. Aqui mesmo, se não há. */
+	private static Vec3 passo(ServerPlayer jogador, Vec3 aqui, Vec3 rumo, double ate, Vec3 destino) {
+		final ServerLevel mundo = (ServerLevel) jogador.level();
+		if (jogador.isPassenger() || jogador.isInLiquid() || !apoiado(jogador))
+			return aqui;
+		for (double d = ate; d > 0.5; d -= 0.3) {
+			final Vec3 v = chaoFirme(mundo, aqui.add(rumo.scale(d)), DEGRAUS[0], jogador.getDimensions(Pose.STANDING));
+			if (v != null && seVe(jogador, aqui.add(0, jogador.getEyeHeight(), 0), v) && seVe(jogador, v.add(0, jogador.getEyeHeight(), 0), destino)
+					&& !EntityType.PLAYER.isBlockDangerous(mundo.getBlockState(BlockPos.containing(v))) && !EntityType.PLAYER.isBlockDangerous(mundo.getBlockState(BlockPos.containing(v).below())))
+				return v;
+		}
+		return aqui;
 	}
 
 	/** O chão mais perto da altura deste ponto, até tantos blocos acima ou abaixo, em que este corpo cabe fora da água. Null se não há. */
@@ -359,13 +398,15 @@ public final class GerenciadorRinhas {
 		final Vec3 saida = br.galetocraft.casa.ColoEMontaria.antesDaRinha(jogador, meus.get(0).guardado);
 		Arquibancada.levantar(jogador);
 		final ServerLevel mundo = (ServerLevel) jogador.level();
-		final Vec3 mao = jogador.getEyePosition().add(jogador.getViewVector(1f).scale(0.5)).subtract(0, 0.3, 0);
 		final Vec3 destino = alvo.position();
-		Vec3 achado = null;
+		Lugares achado = null;
 		for (EntityDimensions corpo : List.of(BuiltInRegistries.ENTITY_TYPE.getValue(GaletocraftMod.id(meus.get(0).especie.id())).getDimensions(), PEQUENO))
 			if (achado == null)
-				achado = pouso(jogador, destino, alvo.getBbWidth(), corpo);
-		final Vec3 pouso = achado == null ? pouso(mao, destino, alvo.getBbWidth()) : achado;
+				achado = pouso(jogador, alvo, corpo);
+		final Vec3 pouso = achado == null ? pouso(jogador.getEyePosition(), destino, alvo.getBbWidth()) : achado.galeto();
+		if (achado != null && !achado.jogador().equals(jogador.position()))
+			jogador.teleportTo(achado.jogador().x, achado.jogador().y, achado.jogador().z);
+		final Vec3 mao = jogador.getEyePosition().add(jogador.getViewVector(1f).scale(0.5)).subtract(0, 0.3, 0);
 		mundo.playSound(null, jogador.blockPosition(), SoundEvents.EGG_THROW, SoundSource.PLAYERS, 1.0f, 0.8f);
 
 		final GaloEntity meu = criarEntidade(mundo, meus.get(0), saida == null ? pouso : saida, destino);
