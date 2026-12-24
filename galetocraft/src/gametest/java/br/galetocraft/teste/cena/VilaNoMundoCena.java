@@ -14,6 +14,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
+import java.util.function.BiPredicate;
 import java.util.stream.Stream;
 
 import br.galetocraft.GaletocraftMod;
@@ -27,18 +29,23 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BiomeTags;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.AzaleaBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.VegetationBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -53,7 +60,8 @@ import net.minecraft.world.phys.Vec3;
  * GALETO_MUNDO=inteiro: as vilas nascendo com o terreno, em campo, ladeira, mata e beira d'água. O jogo tem de achar a mais perto sem
  * criar terreno, e no lugar em que ele diz tem de haver mesmo a vila. GALETO_VILA=ladeira,agua,mata,cidade escolhe quais visitar;
  * caminhos passa por muitas, sem fotos, e conta a quantas portas se chega a pé.
- * Com GALETO_ESTILO=praia, vai só às daquele estilo: sitio, vila e cidade são as mais perto do meio do mundo; neve, a mais perto em terra onde neva.
+ * Com GALETO_ESTILO=praia, vai só às daquele estilo: sitio, vila e cidade são as mais perto do meio do mundo; neve, a mais perto
+ * em terra onde neva; e o nome de um bioma (desert, badlands), a mais perto que tem a praça nele.
  */
 public final class VilaNoMundoCena implements CenaNoJogo {
 	private static final TagKey<Structure> VILAS = TagKey.create(Registries.STRUCTURE, Identifier.fromNamespaceAndPath("galetocraft", "vilas"));
@@ -79,7 +87,9 @@ public final class VilaNoMundoCena implements CenaNoJogo {
 			if (estilo != null && List.of("sitio", "vila", "cidade").contains(qual))
 				v = doEstilo(palco, qual, estilo);
 			else if (estilo != null && qual.equals("neve"))
-				v = naNeve(palco, estilo);
+				v = emTerra(palco, estilo, "na neve", VilaNoMundoCena::neva);
+			else if (estilo != null && palco.noServidor(p -> p.level().registryAccess().lookupOrThrow(Registries.BIOME).containsKey(Identifier.withDefaultNamespace(qual))))
+				v = emTerra(palco, estilo, "em " + qual, (m, ela) -> bioma(m, ela).is(Identifier.withDefaultNamespace(qual)));
 			else {
 				if (todas == null)
 					todas = levantar(palco, estilo);
@@ -115,24 +125,57 @@ public final class VilaNoMundoCena implements CenaNoJogo {
 		});
 	}
 
-	/** A vila deste estilo mais perto do meio do mundo que fica em terra onde neva. */
-	private static Vila naNeve(Palco palco, String estilo) {
+	/** A vila deste estilo mais perto do meio do mundo que fica numa terra que serve. */
+	private static Vila emTerra(Palco palco, String estilo, String onde, BiPredicate<ServerLevel, Vila> serve) {
 		for (int anel = 0; anel <= 16; anel++)
 			for (int x = -anel; x <= anel; x++)
 				for (int z = -anel; z <= anel; z += Math.abs(x) == anel ? 1 : Math.max(1, 2 * anel)) {
 					final BlockPos daqui = new BlockPos(x * 768, 64, z * 768);
 					final Vila v = palco.noServidor(p -> Vilas.maisPerto((ServerLevel) p.level(), daqui, 900));
-					if (v != null && v.estilo().equals(estilo) && palco.noServidor(p -> neva((ServerLevel) p.level(), v))) {
-						palco.log("na neve: " + v.tamanho() + " em " + v.praca().toShortString());
+					if (v != null && v.estilo().equals(estilo) && palco.noServidor(p -> serve.test((ServerLevel) p.level(), v))) {
+						palco.log(onde + ": " + v.tamanho() + " em " + v.praca().toShortString());
 						return v;
 					}
 				}
-		throw new AssertionError("não achei " + estilo + " na neve");
+		throw new AssertionError("não achei " + estilo + " " + onde);
+	}
+
+	private static Holder<Biome> bioma(ServerLevel m, Vila v) {
+		final BlockPos c = v.praca();
+		return m.getChunkSource().getGenerator().getBiomeSource().getNoiseBiome(c.getX() >> 2, c.getY() >> 2, c.getZ() >> 2, m.getChunkSource().randomState().sampler());
 	}
 
 	private static boolean neva(ServerLevel m, Vila v) {
-		final BlockPos c = v.praca();
-		return m.getChunkSource().getGenerator().getBiomeSource().getNoiseBiome(c.getX() >> 2, c.getY() >> 2, c.getZ() >> 2, m.getChunkSource().randomState().sampler()).value().coldEnoughToSnow(c, m.getSeaLevel());
+		return bioma(m, v).value().coldEnoughToSnow(v.praca(), m.getSeaLevel());
+	}
+
+	/**
+	 * O capim que o mundo semeia ao nascer, e a flor que a vila traz, estão onde pegam: nada em pé na pedra da rua. (A azaleia não conta: há vila
+	 * que a põe em vaso de pedra, e o mundo não a semeia por cima da terra.) E de que é o chão de fora da calçada, para o registro.
+	 */
+	private static void oMato(Palco palco, BlockPos praca, String nome) {
+		final Map<String, Integer> chao = new TreeMap<>();
+		palco.conferirIgual(List.of(), palco.noServidor(p -> {
+			final ServerLevel m = (ServerLevel) p.level();
+			final Set<String> r = new TreeSet<>();
+			for (StructurePiece peca : comeco(m, praca).getPieces()) {
+				final BoundingBox b = peca.getBoundingBox();
+				for (BlockPos q : BlockPos.betweenClosed(b.minX(), 0, b.minZ(), b.maxX(), 0, b.maxZ())) {
+					final BlockPos topo = m.getHeightmapPos(Heightmap.Types.WORLD_SURFACE, q);
+					for (int y = topo.getY(); y >= Math.max(b.minY(), topo.getY() - 40); y--) {
+						final BlockState e = m.getBlockState(topo.atY(y));
+						if (e.getBlock() instanceof VegetationBlock && !(e.getBlock() instanceof AzaleaBlock) && !e.canSurvive(m, topo.atY(y)))
+							r.add(e.getBlock().getDescriptionId() + " sobre " + m.getBlockState(topo.atY(y - 1)).getBlock().getDescriptionId() + " em " + topo.atY(y).toShortString());
+						if (e.is(BlockTags.DIRT) || e.is(BlockTags.SAND) || e.is(BlockTags.TERRACOTTA)) {
+							chao.merge(BuiltInRegistries.BLOCK.getKey(e.getBlock()).getPath(), 1, Integer::sum);
+							break;
+						}
+					}
+				}
+			}
+			return r.stream().limit(8).toList();
+		}), nome + ": nenhuma planta em pé onde não pega");
+		palco.log(nome + ": o chão de fora da calçada é " + chao);
 	}
 
 	/** O povo varre: com o mundo recém-nascido e depois de uma nevasca, a neve está nos quintais e nas copas, e a calçada segue limpa. */
@@ -337,6 +380,7 @@ public final class VilaNoMundoCena implements CenaNoJogo {
 		});
 		palco.conferirIgual(0, palco.noServidor(p -> EstruturasCena.marcas((ServerLevel) p.level(), new ChunkPos(c), raio)), nome + ": blocos de montagem esquecidos");
 		asRuas(palco, c, nome);
+		oMato(palco, c, nome);
 		if (palco.noServidor(p -> neva((ServerLevel) p.level(), v)))
 			neve(palco, c, nome);
 		final Set<BlockPos> agua = correndo(palco, l);
