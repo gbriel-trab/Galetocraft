@@ -74,7 +74,7 @@ final class Areas {
 			mouse();
 		areas.clear();
 		lista = null;
-		Terreiro.ondeADica = null;
+		Terreiro.ondeADica = Terreiro.linha = null;
 	}
 
 	/** O que vem daqui até {@code lista(null)} são linhas desta lista: na beira dela, a seta do teclado rola em vez de sair. */
@@ -109,7 +109,10 @@ final class Areas {
 
 	private boolean por(Area a, int mx, int my) {
 		areas.add(a);
-		return acesa(a, mx, my);
+		final boolean acesa = acesa(a, mx, my);
+		if (acesa)
+			Terreiro.linha = a.w > 2 * a.h ? new int[] { a.y, a.y + a.h } : null;
+		return acesa;
 	}
 
 	/** Esta coisa, já posta, está acesa? */

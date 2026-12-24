@@ -28,6 +28,8 @@ final class Terreiro {
 	private static final int MOLDURA = 4;
 	/** Para o teste automático: onde ficou a dica deste desenho, com a moldura {x, y, largura, altura}; null = nenhuma. */
 	static int @Nullable [] ondeADica;
+	/** O alto e o pé da linha ou do botão aceso neste desenho: a dica não tapa o que está escrito ali. */
+	static int @Nullable [] linha;
 
 	private Terreiro() {}
 
@@ -95,10 +97,18 @@ final class Terreiro {
 
 	/**
 	 * A dica ao lado do mouse, inteira dentro da janela. O jogo só cuida do texto na borda direita (a moldura passava dela)
-	 * e não cuida do alto: com o mouse perto do topo, a dica saía da janela.
+	 * e não cuida do alto: com o mouse perto do topo, a dica saía da janela. A de uma linha ou de um botão fica fora dele.
 	 */
 	static void dica(GuiGraphics g, Font font, List<? extends FormattedCharSequence> linhas, int mx, int my) {
-		dicaEm(g, font, linhas, ladoDaDica(g, mx, linhas.stream().mapToInt(font::width).max().orElse(0)), my);
+		dicaEm(g, font, linhas, ladoDaDica(g, mx, linhas.stream().mapToInt(font::width).max().orElse(0)), foraDaLinha(g, my, linhas.size() * 10));
+	}
+
+	/** Em cima da linha acesa ou, sem lugar, embaixo. Quem pede a dica fora da linha já escolheu o lugar. */
+	private static int foraDaLinha(GuiGraphics g, int my, int altura) {
+		if (linha == null || my < linha[0] || my >= linha[1])
+			return my;
+		final int cima = linha[0] + 11 - altura - MOLDURA, baixo = linha[1] + 13 + MOLDURA;
+		return cima >= 12 + MOLDURA ? cima : baixo - 12 + altura + MOLDURA <= g.guiHeight() ? baixo : my;
 	}
 
 	/** A dica num lugar que a tela escolheu, como se o mouse estivesse ali. */
@@ -126,7 +136,7 @@ final class Terreiro {
 	/** A mesma dica, com desenho entre as linhas ({@link ClientTooltipComponent}). Quem chama já desenhou todo o resto da tela. */
 	static void dicaComDesenho(GuiGraphics g, Font font, List<ClientTooltipComponent> partes, int mx, int my) {
 		final int largura = partes.stream().mapToInt(p -> p.getWidth(font)).max().orElse(0), h = partes.stream().mapToInt(p -> p.getHeight(font)).sum();
-		final int x = ladoDaDica(g, mx, largura), y = alturaDaDica(g, my, h);
+		final int x = ladoDaDica(g, mx, largura), y = alturaDaDica(g, foraDaLinha(g, my, h), h);
 		g.nextStratum();
 		g.renderTooltip(font, partes, x, y, DefaultTooltipPositioner.INSTANCE, DICA);
 		anotarDica(g, x, y, largura, h);
