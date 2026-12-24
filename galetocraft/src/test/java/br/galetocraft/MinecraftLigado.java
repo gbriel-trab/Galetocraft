@@ -32,11 +32,11 @@ public final class MinecraftLigado implements BeforeAllCallback {
 	}
 
 	/**
-	 * No jogo, o Fabric deixa o mod registrar antes de o Minecraft fechar as listas. Aqui as de entidades e itens são abertas e
+	 * No jogo, o Fabric deixa o mod registrar antes de o Minecraft fechar as listas. Aqui as que o mod usa são abertas e
 	 * fechadas de novo; carregar a classe já registra tudo o que é dela.
 	 */
 	private static void registrarOsNossos() throws ReflectiveOperationException {
-		final var listas = List.of(BuiltInRegistries.ENTITY_TYPE, BuiltInRegistries.ITEM, BuiltInRegistries.DATA_COMPONENT_TYPE);
+		final var listas = List.of(BuiltInRegistries.ENTITY_TYPE, BuiltInRegistries.ITEM, BuiltInRegistries.DATA_COMPONENT_TYPE, BuiltInRegistries.MOB_EFFECT);
 		for (var l : listas)
 			fechada(l, false);
 		ModEntidades.GALOS.size();
@@ -51,7 +51,7 @@ public final class MinecraftLigado implements BeforeAllCallback {
 		fechada.setAccessible(true);
 		esperando.setAccessible(true);
 		// só as listas de entidades e de itens guardam quem ainda espera o registro
-		if (lista != BuiltInRegistries.DATA_COMPONENT_TYPE)
+		if (lista == BuiltInRegistries.ENTITY_TYPE || lista == BuiltInRegistries.ITEM)
 			esperando.set(lista, sim ? null : new IdentityHashMap<>());
 		fechada.setBoolean(lista, sim);
 	}
