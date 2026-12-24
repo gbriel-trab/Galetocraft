@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+import com.mojang.authlib.GameProfile;
+
 import br.galetocraft.captura.CafeCoado;
 import br.galetocraft.captura.Cisma;
 import br.galetocraft.captura.PenaEspecial;
@@ -18,12 +20,15 @@ import br.galetocraft.spawn.Visitas;
 import br.galetocraft.teste.mixin.GuiAcesso;
 import br.galetocraft.teste.mixin.ParticleEngineAcesso;
 import br.galetocraft.texto.Textos;
+import net.fabricmc.fabric.api.entity.FakePlayer;
+import net.minecraft.client.Options;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
@@ -33,8 +38,6 @@ import net.minecraft.world.item.ItemStack;
  */
 public final class CoisasDoMatoCena implements CenaNoJogo {
 	private static final String SO = System.getenv().getOrDefault("GALETO_MATO", "");
-	/** O relógio das olhadas que a cena dá no lugar do servidor. */
-	private static int agora;
 	private Palco palco;
 
 	@Override
@@ -202,20 +205,32 @@ public final class CoisasDoMatoCena implements CenaNoJogo {
 		palco.comando("fill -3 -60 5 3 -57 6 air");
 	}
 
-	/** De 40 visitas, quantas chegaram a menos de 32 blocos daqui. */
+	/** De 40 visitas a quem está aqui, quantas chegaram a menos de 32 blocos deste lugar. */
 	private long perto(BlockPos onde) {
-		return palco.noServidor(p -> {
+		Relogio.comandos(palco, "gamerule galetocraft:visitas_por_jogador 10", "gamerule spawn_mobs true");
+		final long perto = palco.noServidor(p -> {
+			final ServerLevel m = (ServerLevel) p.level();
+			int agora = m.getServer().getTickCount();
+			// alguém de mentira no mesmo lugar: o relógio adiantado fica com ele, não com o jogador de verdade
+			final String nome = "Vizinho" + agora;
+			final FakePlayer f = FakePlayer.get(m, new GameProfile(UUID.nameUUIDFromBytes(nome.getBytes()), nome));
+			f.snapTo(p.getX(), p.getY(), p.getZ(), 0, 0);
+			m.addNewPlayer(f);
 			final List<BlockPos> vieram = new ArrayList<>();
 			for (int i = 0; vieram.size() < 40 && i < 400; i++) {
-				AcessoVisitas.olhar(p, agora += 1300);
-				for (GaloEntity g : Visitas.doJogador(p)) {
+				AcessoVisitas.olhar(f, agora += 1300);
+				for (GaloEntity g : Visitas.doJogador(f)) {
 					vieram.add(g.blockPosition());
 					g.discard();
 				}
 			}
+			m.removePlayerImmediately(f, Entity.RemovalReason.DISCARDED);
 			palco.conferirIgual(40, vieram.size(), "vieram 40 visitas");
 			return vieram.stream().filter(b -> b.closerThan(onde, 32)).count();
 		});
+		palco.comando("gamerule spawn_mobs false");
+		Relogio.semGaletos(palco);
+		return perto;
 	}
 
 	// ---------------------------------------------------------------- apito
@@ -233,14 +248,22 @@ public final class CoisasDoMatoCena implements CenaNoJogo {
 		conferirAviso("apito.respondeu");
 		palco.conferir(palco.esperarAte(40, () -> douradas() > 3), "penas douradas saem voando");
 		palco.foto("4_apito");
-		Olhar.deFora(palco, 150, -8, 4);
-		palco.foto("4_apito_de_fora");
-		Olhar.deDentro(palco);
 		palco.esperar(30);
 		palco.conferir(palco.noServidor(p -> p.getCooldowns().isOnCooldown(p.getMainHandItem())), "e ele descansa");
 		palco.conferir(palco.noServidor(p -> p.getCooldowns().getCooldownPercent(p.getMainHandItem(), 0) > 0.9f), "um minuto inteiro");
 		palco.conferirIgual(1, quantos(), "o Apito não se gasta");
 		palco.conferir(palco.noServidor(p -> RinhaNoPalco.achar(p, longe) != null), "o galeto continua lá");
+
+		// de novo, para ver de fora quem apita
+		palco.fazerNoServidor(p -> p.getCooldowns().removeCooldown(p.getCooldowns().getCooldownGroup(p.getMainHandItem())));
+		palco.esperar(4);
+		Olhar.deFora(palco, 140, 0, 3.4f);
+		palco.contexto.getInput().holdKey((Options o) -> o.keyUse);
+		palco.conferir(palco.esperarAte(20, () -> palco.noServidor(p -> p.isUsingItem())), "ele leva o Apito ao bico");
+		palco.esperar(5);
+		palco.foto("4_apito_de_fora");
+		palco.contexto.getInput().releaseKey((Options o) -> o.keyUse);
+		Olhar.deDentro(palco);
 	}
 
 	private int douradas() {
