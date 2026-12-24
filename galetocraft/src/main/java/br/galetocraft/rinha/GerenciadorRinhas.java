@@ -387,7 +387,7 @@ public final class GerenciadorRinhas {
 					continue;
 				final Vec3 resto = lado.scale(v.subtract(aqui).horizontalDistance() - passo);
 				final Vec3 m = presa ? pMeu : chaoFirme(mundo, pMeu.add(resto), DEGRAUS[0], meu), a = presa ? pAdv : chaoFirme(mundo, pAdv.add(resto), DEGRAUS[0], adv);
-				if (m == null || a == null || !aVista(jogador, v, m, inteiro) || !aVista(jogador, v, a, inteiro))
+				if (m == null || a == null || !aVista(jogador, v, m, meu, inteiro) || !aVista(jogador, v, a, adv, inteiro))
 					continue;
 				final Vec3 atras = presa || desafio.npc == null ? chao(mundo, a.add(comando)) : chaoFirme(mundo, a.add(comando), DEGRAUS[1], desafio.npc.getDimensions(Pose.STANDING));
 				if (atras != null)
@@ -397,12 +397,13 @@ public final class GerenciadorRinhas {
 		return new Marcada(pMeu, pAdv, chao(mundo, pAdv.add(comando)), aqui);
 	}
 
-	/** Dali se vê este galeto? Inteiro é do pé à crista e de uma asa à outra; senão, só o peito. */
-	private static boolean aVista(ServerPlayer jogador, Vec3 deOnde, Vec3 galeto, boolean inteiro) {
-		final Vec3 olho = deOnde.add(0, jogador.getEyeHeight(), 0), ate = galeto.subtract(olho).multiply(1, 0, 1).normalize(), asa = new Vec3(-ate.z, 0, ate.x);
-		for (double alto = -0.7; inteiro && alto < 0.4; alto += 0.35)
-			for (double l = -0.8; l < 0.9; l += 0.4)
-				if (!seVe(jogador, olho, galeto.add(asa.scale(l)).add(0, alto, 0)))
+	/** Dali se vê este galeto? Inteiro é do pé à crista e de uma asa à outra (elas passam um pouco da caixa); senão, só o peito. */
+	private static boolean aVista(ServerPlayer jogador, Vec3 deOnde, Vec3 galeto, EntityDimensions corpo, boolean inteiro) {
+		final Vec3 olho = deOnde.add(0, jogador.getEyeHeight(), 0), ate = galeto.subtract(olho).multiply(1, 0, 1).normalize();
+		final Vec3 asa = new Vec3(-ate.z, 0, ate.x).scale(0.8 * corpo.width());
+		for (double alto = 0.2; inteiro && alto < 0.95 * corpo.height(); alto += 0.35)
+			for (double l = -1; l <= 1; l += 0.5)
+				if (!seVe(jogador, olho, galeto.add(asa.scale(l)).add(0, alto - 0.9, 0)))
 					return false;
 		return seVe(jogador, olho, galeto);
 	}

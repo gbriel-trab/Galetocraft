@@ -36,7 +36,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -146,6 +148,18 @@ public final class LadoCena implements CenaNoJogo {
 			final Entity e = mc.level.getEntity(id);
 			return naTela(mc, e.position().add(0, fracao * e.getBbHeight(), 0))[1];
 		});
+	}
+
+	/** Do olho do jogador, nenhum bloco tapa um pedaço de um dos dois. */
+	private void livre(String nome) {
+		final int[] ids = palco.noServidor(p -> Arrays.stream(AcessoRinha.emCampo(p)).mapToInt(GaloEntity::getId).toArray());
+		final int[] tapados = palco.noCliente(mc -> Arrays.stream(ids).map(id -> {
+			final Entity g = mc.level.getEntity(id);
+			final Vec3 olho = mc.player.getEyePosition(), ate = g.position().subtract(olho).multiply(1, 0, 1).normalize(), asa = new Vec3(-ate.z, 0, ate.x).scale(g.getBbWidth() / 2);
+			return (int) IntStream.range(0, 81).filter(k -> mc.level.clip(new ClipContext(olho, g.position().add(asa.scale(k % 9 / 4.0 - 1)).add(0, g.getBbHeight() * (0.1 + 0.1 * (k / 9)), 0),
+					ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, mc.player)).getType() != HitResult.Type.MISS).count();
+		}).toArray());
+		palco.conferir(Arrays.stream(tapados).sum() == 0, nome + ": nenhum bloco na frente dos dois (pontos tapados de 81: " + Arrays.toString(tapados) + ")");
 	}
 
 	/** Contra gente há sempre lugar para o jogador se ajeitar: o galeto dele aparece do rosto aos pés, entre o cartão e o painel. */
@@ -302,6 +316,7 @@ public final class LadoCena implements CenaNoJogo {
 		palco.fazerNoCliente(mc -> ClientPlayNetworking.send(new Escada.Subir(ONDE)));
 		abriu("escada_no_lago");
 		inteiro("escada_no_lago");
+		livre("escada_no_lago");
 		palco.conferir(palco.noServidor(p -> Arrays.stream(AcessoRinha.emCampo(p)).allMatch(g -> p.level().getFluidState(g.blockPosition().below()).isEmpty())),
 				"escada_no_lago: os dois lutam no chão seco");
 	}
@@ -315,9 +330,7 @@ public final class LadoCena implements CenaNoJogo {
 			palco.fazerNoCliente(mc -> ClientPlayNetworking.send(desafiar));
 			abriu(qual);
 			inteiro(qual);
-			final double dele = vultos(palco)[1][2], bloco = palco.noCliente(mc -> IntStream.range(0, 4)
-					.mapToDouble(k -> naTela(mc, Vec3.atLowerCornerOf(ONDE).add(k & 1, 0.5, k >> 1))[0]).min().orElseThrow());
-			palco.conferir(dele < bloco + 6, String.format(Locale.ROOT, "%s: nada na frente do adversário, que acaba em x %.0f; o bloco começa em %.0f", qual, dele, bloco));
+			livre(qual);
 			fugir();
 		}
 	}
