@@ -316,6 +316,16 @@ A **Pena Mestra** vem uma na primeira vitória sobre cada Mestre. Quem já tinha
 | O que se vê e se ouve | `client/captura/` (feixe, plumas, braço, marca da última Pena) | sons em `sounds.json`, `registro/ModSons` | Captura |
 | Quirera, Café, Vassoura e Apito | `captura/Quirera*`, `CafeCoado`, `VassouraBlock`, `ApitoItem`; na tela, `client/captura/MatoNaTela` | `penas.json`; desenhos em `ferramentas/arte_do_mato.py` | CoisasDoMato |
 
+## Sistemas que melhoraram (24/12, versão 0.4.0)
+
+Pedido do dono: "conserte e/ou adapte sistemas que já temos e que podem melhorar com certeza".
+
+- **XP no mato:** a vitória vale pelo nível de quem luta, e o trio do Mestre paga os três. A conta está no COMBATE.md (seção XP) e as tabelas no fim do BALANCEAMENTO.md.
+- **Lado do galeto:** o seu luta sempre à esquerda, embaixo do cartão dele (ver "Câmera", na interface da Rinha).
+- **O reduto cresce.** Com 3 iguais soltos vem um por dia; com 6, dois; com 10, um dos dois vem com Sangue melhor (o maior de dois sorteios em cada atributo). A página da espécie e a tela de soltar mostram a conta, um ninho por tamanho. Reduto de mundo antigo conta como 3 soltos. Números em `lacos.json`.
+- **O Mestre espera.** Ele só acampa perto de quem já passou da estreia e tem três galetos no Bando: antes, podia chegar para quem ainda nem tinha com quem treinar. O Mestre que já está acampado continua treinando qualquer um.
+- **O galista não vai embora de mãos vazias.** Com o Galetário completo não há mais segredo para contar: ele deixa quatro punhados de quirera.
+
 ## O que falta
 
 - **Rinha:** todo golpe das 24 espécies funciona por inteiro. Faltam a Rinha entre jogadores e o peso na Rinha (nenhum golpe do jogo depende mais dele).

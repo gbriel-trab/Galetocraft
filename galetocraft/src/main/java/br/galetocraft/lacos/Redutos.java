@@ -40,7 +40,7 @@ import net.minecraft.server.level.ServerPlayer;
 
 /**
  * Os redutos (ideia 13): o mato onde alguém soltou três galetos iguais. Todo dia, quando há gente por ali, um daquela espécie
- * aparece e fica até o dia virar. As contas são de {@link LugaresDoMato}; aqui elas moram no mundo, com o dono, e chegam à
+ * aparece e fica até o dia virar. Quem solta mais ali faz o reduto crescer: dois por dia, e depois um deles com sangue melhor. As contas são de {@link LugaresDoMato}; aqui elas moram no mundo, com o dono, e chegam à
  * tela dele. Com a regra das visitas em zero, o reduto também não traz ninguém.
  */
 public final class Redutos {
@@ -121,6 +121,9 @@ public final class Redutos {
 		final String bioma = mundo.getBiome(onde).unwrapKey().map(k -> k.identifier().toString()).orElse("");
 		final LugaresDoMato antes = de(p), anotado = antes.mais(new Solto(especie, dimensao(mundo), onde.immutable(), bioma));
 		guardarEAvisar(p, antes, anotado);
+		for (Reduto r : anotado.redutos())
+			if (antes.redutos().stream().anyMatch(a -> a.mesmo(r) && a.tamanho() < r.tamanho()))
+				p.displayClientMessage(Textos.t("mato.reduto_cresceu." + r.tamanho(), DadosGaletocraft.get().especie(r.especie()).nome()).withStyle(ChatFormatting.GOLD), false);
 	}
 
 	static void desfazer(ServerPlayer p, Reduto qual) {
@@ -160,8 +163,10 @@ public final class Redutos {
 			return;
 		for (Map.Entry<UUID, LugaresDoMato> dono : todos(mundo.getServer()).entrySet())
 			for (Reduto r : dono.getValue().redutos())
-				if (r.dia() != hoje && r.dimensao().equals(aqui) && LugaresDoMato.perto(r.onde(), p.blockPosition())
-						&& Visitas.trazerMorador(p, r.especie(), r.onde(), Numeros.RAIO) != null) {
+				if (r.falta(hoje) && r.dimensao().equals(aqui) && LugaresDoMato.perto(r.onde(), p.blockPosition())
+						&& Visitas.trazerMorador(p, r.especie(), r.onde(), Numeros.RAIO) instanceof GaloEntity g) {
+					if (r.sangueMelhor(hoje))
+						g.individuo().melhorarSangue(g.getRandom());
 					// um por olhada: o mapa mudou, os outros ficam para a próxima
 					guardar(mundo.getServer(), dono.getKey(), dono.getValue().veioAlguem(r, hoje));
 					return;
