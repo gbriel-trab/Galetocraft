@@ -144,6 +144,8 @@ public final class TrocaCena implements CenaNoJogo {
 	}
 
 	private void escolher() {
+		palco.fazerNoServidor(p -> EquipeTreinador.gravar(p, EquipeTreinador.de(p).mudar(meus.get(0), g -> g.comAgrado(ItemDeRinha.PIMENTA_MALAGUETA))));
+		palco.esperar(3);
 		lugar("meu0");
 		palco.esperar(3);
 		palco.conferir(palco.noCliente(mc -> TrocaNoAr.estado().minha().isPresent()), "clicar num galeto oferece");
