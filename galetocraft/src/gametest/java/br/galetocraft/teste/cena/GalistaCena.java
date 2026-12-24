@@ -304,6 +304,7 @@ public final class GalistaCena implements CenaNoJogo {
 	/** Quem está de viagem encontra o galista pela frente: ele sai de trás do que tapa a estrada e vem ao encontro. */
 	private void deViagem() {
 		palco.comando("fill -26 -60 60 26 -53 60 minecraft:stone");
+		palco.fazerNoServidor(Galistas::testeOutroDia);
 		palco.contexto.getInput().holdKey(o -> o.keyUp);
 		palco.esperar(50);
 		palco.comando("gamerule spawn_mobs true");
