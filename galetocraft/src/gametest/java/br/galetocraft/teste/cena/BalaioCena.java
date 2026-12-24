@@ -130,6 +130,9 @@ public final class BalaioCena implements CenaNoJogo {
 	private void tocar(Vec3 olho, Vec3 alvo) {
 		semGenteNaFrente();
 		olhar(olho, alvo);
+		// no servidor dedicado o jogador ainda vê por uns instantes, na frente do balaio, quem já foi tirado dali: clicaria nele
+		for (int i = 0; i < 5 && !palco.esperarAte(20, () -> palco.noCliente(mc -> !(mc.hitResult instanceof net.minecraft.world.phys.EntityHitResult))); i++)
+			semGenteNaFrente();
 		palco.contexto.getInput().pressKey(o -> o.keyUse);
 		palco.esperar(8);
 	}
