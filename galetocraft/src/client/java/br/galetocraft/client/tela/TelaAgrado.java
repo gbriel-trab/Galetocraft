@@ -231,7 +231,7 @@ public class TelaAgrado extends TelaBase {
 			if (aceso) {
 				sobre = q;
 				if (!q.memoria().apelido().isEmpty()) // no cartão só cabe a espécie
-					Terreiro.dica(g, font, List.of(Apelidos.nome(q).getVisualOrderText()), mx, my);
+					Terreiro.dica(g, font, List.of(Apelidos.nome(q).getVisualOrderText()), toque.ponteiroX(mx), toque.ponteiroY(my));
 			}
 			x += CARTAO_L + VAO;
 		}

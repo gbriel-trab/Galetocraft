@@ -138,6 +138,8 @@ public class TelaMestre extends TelaBase {
 		e.shadowPieces.clear();
 		e.outlineColor = 0;
 		e.nameTag = null;
+		if (e instanceof MestreRenderer.Estado m)
+			m.paraRetrato();
 		final float lado = (float) Math.atan((((x1 + x2) / 2f) - mx) / 40f), altura = (float) Math.atan((((y1 + y2) / 2f) - my) / 40f);
 		if (e instanceof LivingEntityRenderState v) {
 			v.bodyRot = 180 + lado * 20;
@@ -171,35 +173,33 @@ public class TelaMestre extends TelaBase {
 		g.drawString(font, LivroAntigo.caber(font, m.titulo(l), w), x, ly, SEPIA, false);
 		ly += 12;
 
-		// retrato: o próprio Mestre do mundo, numa prancha
-		final int ph = Math.min(78, h - (ly - y) - 52);
+		// retrato: o próprio Mestre do mundo, de corpo inteiro, com o time dele dos dois lados
+		final List<FormattedCharSequence> fala = font.split(Component.literal("“" + m.fala(l) + "”"), w);
+		final int ph = Math.min(78, h - (ly - y) - (dias < 0 ? 5 : 17) - 10 * fala.size());
 		LivroAntigo.prancha(g, x, ly, w, ph, TINTA_SUAVE);
+		g.fill(x + 8, ly + ph - 7, x + w - 8, ly + ph - 6, LivroAntigo.misturar(PERGAMINHO, SEPIA, 0.6));
 		final Entity ent = minecraft == null || minecraft.level == null ? null : minecraft.level.getEntity(entidade);
 		if (ent instanceof LivingEntity vivo) {
 			retrato(g, vivo, x + 3, ly + 3, x + w - 3, ly + ph - 3, mx, my);
 		}
-		if (dias >= 0) {
-			final String fica = dias == 0 ? Textos.s("mestres.fica_hoje") : dias == 1 ? Textos.s("mestres.fica_um") : Textos.s("mestres.fica", dias);
-			final int fx = x + w - 4 - font.width(fica), fy = ly + ph - 13;
-			g.nextStratum(); // por cima do retrato: copa, crista e cadeira não cobrem o aviso
-			g.fill(fx - 3, fy - 2, x + w - 1, fy + 10, PERGAMINHO);
-			g.drawString(font, fica, fx, fy, SEPIA, false);
-		}
-		// galetos que ele leva, no canto da prancha
-		int ix = x + 5;
-		for (Especie e : Mestres.especiesDoTime(m)) {
-			if (ix + 18 > x + w - 4)
-				break;
-			figura(g, e.id(), ix, ly + ph - 21, 16, 0xFFFFFFFF);
-			if (toque.ler("parceiro." + e.id(), ix, ly + ph - 21, 16, 16, mx, my))
+		final List<Especie> time = Mestres.especiesDoTime(m);
+		final boolean todos = time.size() > 4; // o do Terreiro luta com qualquer um
+		final int lado = todos ? 13 : 26, fila = todos ? 4 : 2;
+		for (int i = 0; i < time.size(); i++) {
+			final Especie e = time.get(i);
+			final int longe = 26 + i / 2 % fila * lado, ix = x + w / 2 + (i % 2 == 0 ? -longe - lado : longe), iy = ly + ph - 6 - (i / 2 / fila + 1) * lado;
+			figura(g, e.id(), ix, iy, lado, 0xFFFFFFFF);
+			if (toque.ler("parceiro." + e.id(), ix, iy, lado, lado, mx, my))
 				dica.addAll(font.split(Textos.t("mestres.parceiro", e.nome()), 200));
-			ix += 18;
 		}
 		ly += ph + 5;
+		if (dias >= 0) {
+			final String fica = dias == 0 ? Textos.s("mestres.fica_hoje") : dias == 1 ? Textos.s("mestres.fica_um") : Textos.s("mestres.fica", dias);
+			g.drawString(font, fica, x + (w - font.width(fica)) / 2, ly - 1, SEPIA, false);
+			ly += 12;
+		}
 		// a fala dele, a tinta
-		for (FormattedCharSequence f : font.split(Component.literal("“" + m.fala(l) + "”"), w)) {
-			if (ly + 8 > y + h)
-				break;
+		for (FormattedCharSequence f : fala) {
 			g.drawString(font, f, x, ly, TINTA_SUAVE, false);
 			ly += 10;
 		}
@@ -300,12 +300,8 @@ public class TelaMestre extends TelaBase {
 		} else
 			g.drawString(font, LivroAntigo.caber(font, Textos.s("mestres.escolha"), w), x, py + 5, SEPIA, false);
 		final String tr = Textos.s("mestres.treinar");
-		final int tw = font.width(tr) + 16, tx = x + w - tw, ty = y + h - 16;
-		final boolean pode = golpe != null && !jaSabe(sel, golpe);
-		final boolean sT = pode && toque.por("treinar", tx, ty, tw, 14, mx, my, this::comecar);
-		g.fill(tx, ty, tx + tw, ty + 14, pode ? (sT ? 0xFFB8342A : LivroAntigo.FITA_VERMELHA) : 0x40A0783C);
-		g.renderOutline(tx, ty, tw, 14, pode ? 0xFF5A1410 : LivroAntigo.misturar(PERGAMINHO, SEPIA, 0.5));
-		g.drawString(font, tr, tx + 8, ty + 3, pode ? 0xFFFFF0D8 : LivroAntigo.SEPIA_CLARA, false);
+		final int tw = font.width(tr) + 24;
+		botao(g, "treinar", x + w - tw, y + h - 16, tw, 16, tr, golpe != null && !jaSabe(sel, golpe), mx, my, this::comecar);
 	}
 
 	private static boolean jaSabe(EquipeTreinador.Guardado g, String id) {

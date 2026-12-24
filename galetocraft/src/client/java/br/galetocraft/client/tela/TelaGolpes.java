@@ -205,14 +205,13 @@ public class TelaGolpes extends TelaBase {
 			nomeCortado |= !cabe.equals(quem);
 			ly += 11;
 		}
-		final List<FormattedCharSequence> linhas = font.split(Component.literal(i.descricao(lingua)), w);
-		final int cabem = (y + h - ly + 2) / 10;
-		for (FormattedCharSequence l : linhas.subList(0, Math.min(cabem, linhas.size()))) {
+		final List<String> linhas = LivroAntigo.linhas(font, Component.literal(i.descricao(lingua)), w, Math.max(1, (y + h - ly + 2) / 10));
+		for (String l : linhas) {
 			g.drawString(font, l, x, ly, TINTA, false);
 			ly += 10;
 		}
 		// nome ou texto que não coube inteiro na página: o golpe todo na dica
-		if (nomeCortado || linhas.size() > cabem) {
+		if (nomeCortado || !linhas.isEmpty() && linhas.getLast().endsWith("…")) {
 			final List<FormattedCharSequence> dica = new ArrayList<>();
 			dica.addAll(font.split(Component.literal(i.nome(lingua)).withColor(i.elemento() == null || i.elemento() == Elemento.NEUTRO
 					? 0xFFF4E0 : i.elemento().cor), 200));
@@ -237,7 +236,6 @@ public class TelaGolpes extends TelaBase {
 
 	/** Uma vaga: quadro a tinta com o ícone do elemento, nome, categoria e custo. Vazia, mostra "— vaga livre —". */
 	private void vaga(GuiGraphics g, Aprendizado.Item i, int x, int y, int w, int h, int mx, int my, int k, String id, boolean compadre) {
-		final boolean s = Galinheiro.sobre(mx, my, x, y, w, h), fixa = k == 0;
 		if (i == null) {
 			g.fill(x, y, x + w, y + h, 0x10A0783C);
 			tracejado(g, x, y, w, h, LivroAntigo.misturar(PERGAMINHO, SEPIA, 0.55));
@@ -245,6 +243,7 @@ public class TelaGolpes extends TelaBase {
 			g.drawString(font, t, x + (w - font.width(t)) / 2, y + (h - 8) / 2, LivroAntigo.SEPIA_CLARA, false);
 			return;
 		}
+		final boolean fixa = k == 0, s = fixa ? toque.ler("vaga0", x, y, w, h, mx, my) : toque.por("vaga" + k, x, y, w, h, mx, my, () -> alternar(id));
 		if (s)
 			sobMouse = i;
 		final int c = LivroAntigo.tinta(i.elemento());
@@ -265,8 +264,6 @@ public class TelaGolpes extends TelaBase {
 		g.drawString(font, LivroAntigo.caber(font, sub, w - 12), x + 6, y + 12, fixa ? SEPIA : s ? VERMELHA : SEPIA, false);
 		if (compadre)
 			g.blitSprite(RenderPipelines.GUI_TEXTURED, MeusRedutos.sprite("compadre"), x + w - 13, y + 12, 9, 9);
-		if (!fixa && id != null)
-			toque.por("vaga" + k, x, y, w, h, mx, my, () -> alternar(id));
 	}
 
 	private void paginaDireita(GuiGraphics g, Especie esp, Individuo ind, List<Aprendizado.Item> sabe, int x, int y, int w, int h,

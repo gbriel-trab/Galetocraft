@@ -15,7 +15,6 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.FormattedText;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.ItemStack;
 
@@ -96,19 +95,17 @@ public class TelaRecados extends TelaDoLivro {
 			ponto(g, x + 11, y - 2);
 
 		final int tx = x + 21, largura = w - 21;
-		final List<FormattedText> linhas = font.getSplitter().splitLines(r.texto(), largura, r.texto().getStyle());
-		for (int i = 0; i < Math.min(2, linhas.size()); i++) {
-			final String l = linhas.get(i).getString();
-			g.drawString(font, i == 1 && linhas.size() > 2 ? LivroAntigo.caber(font, l + "…", largura) : l, tx, y + 9 * i, LivroAntigo.TINTA, false);
-		}
+		final List<String> linhas = LivroAntigo.linhas(font, r.texto(), largura, 2);
+		for (int i = 0; i < linhas.size(); i++)
+			g.drawString(font, linhas.get(i), tx, y + 9 * i, LivroAntigo.TINTA, false);
 		final long passados = Math.floorDiv(eu.level().getDayTime(), DIA) - r.dia();
 		final Component dia = passados == 0 ? Textos.t("recados.hoje") : passados == 1 ? Textos.t("recados.ontem") : Textos.t("recados.dia", r.dia() + 1);
-		g.drawString(font, aqui ? Textos.t("recados.no_mapa", dia) : dia, tx, y + 9 * Math.min(2, linhas.size()), acesa && aqui ? LivroAntigo.TINTA_VERMELHA : LivroAntigo.SEPIA, false);
+		g.drawString(font, aqui ? Textos.t("recados.no_mapa", dia) : dia, tx, y + 9 * linhas.size(), acesa && aqui ? LivroAntigo.TINTA_VERMELHA : LivroAntigo.SEPIA, false);
 		if (acesa) {
 			final List<FormattedCharSequence> dica = new ArrayList<>(font.split(r.texto(), 200));
 			if (onde != null)
 				dica.addAll(font.split(Textos.t(aqui ? "recados.ver" : "recados.outro_mundo").withColor(0xDCC3A0), 200));
-			if (aqui || linhas.size() > 2)
+			if (aqui || linhas.getLast().endsWith("…"))
 				Terreiro.dica(g, font, dica, mx, my);
 		}
 	}

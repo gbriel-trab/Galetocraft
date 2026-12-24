@@ -1,7 +1,6 @@
 package br.galetocraft.teste.cena;
 
 import java.util.ArrayDeque;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Deque;
 import java.util.LinkedHashSet;
@@ -12,6 +11,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import java.util.stream.IntStream;
 
@@ -155,23 +155,25 @@ public final class TelasCena implements CenaNoJogo {
 		return new Reduto(especie, "minecraft:overworld", new BlockPos(x, 70, 0), "minecraft:" + bioma, 0);
 	}
 
-	/** O Mestre e o galista, parados perto do jogador. */
+	/** Dois Mestres e um galista, parados perto do jogador. */
 	private void gente() {
 		palco.semNinguem();
 		palco.comando("tp @p 0.5 -60 0.5 0 0");
 		palco.fazerNoServidor(p -> {
-			final MestreEntity m = ModEntidades.MESTRE.create(p.level(), EntitySpawnReason.COMMAND);
-			m.definir("mare", 2);
-			m.setNoAi(true);
-			m.snapTo(0.5, -60, 5, 180, 0);
-			p.level().addFreshEntity(m);
+			for (String slug : List.of("mare", "terreiro")) {
+				final MestreEntity m = ModEntidades.MESTRE.create(p.level(), EntitySpawnReason.COMMAND);
+				m.definir(slug, 2);
+				m.setNoAi(true);
+				m.snapTo(slug.equals("mare") ? 0.5 : -3.5, -60, 5, 180, 0);
+				p.level().addFreshEntity(m);
+			}
 			GalistaCena.boneco(p, Aparencia.VAQUEIRO, new Vec3(3.5, -60, 5), 180);
 		});
 		palco.esperar(5);
 	}
 
-	private <T extends Entity> int perto(Class<T> quem) {
-		return palco.noCliente(mc -> mc.level.getEntitiesOfClass(quem, mc.player.getBoundingBox().inflate(9)).get(0).getId());
+	private <T extends Entity> int perto(Class<T> quem, Predicate<T> qual) {
+		return palco.noCliente(mc -> mc.level.getEntitiesOfClass(quem, mc.player.getBoundingBox().inflate(9), qual).get(0).getId());
 	}
 
 	private static Guardado meu(Minecraft mc, int i) {
@@ -232,8 +234,11 @@ public final class TelasCena implements CenaNoJogo {
 	}
 
 	private void deConversa() {
-		final int mestre = perto(MestreEntity.class), galista = perto(GalistaEntity.class);
+		final int mestre = perto(MestreEntity.class, m -> m.slug().equals("mare")), doTerreiro = perto(MestreEntity.class, m -> m.slug().equals("terreiro"));
+		final int galista = perto(GalistaEntity.class, g -> true);
 		tela("mestre", () -> new TelaMestre(new Mestres.Abrir(mestre, "mare", 2, 2)));
+		tela("mestre_golpe", () -> new TelaMestre(new Mestres.Abrir(doTerreiro, "terreiro", 2, 0)),
+				t -> tocar("golpe." + palco.noCliente(mc -> ((TelaMestre) t).primeiroGolpe(meu(mc, 0).id()))));
 		tela("cadeira", mc -> new TelaCadeira(new Cadeiras.Abrir(mestre, "mare", 3, Motes.daNoite(5, "mare", 3).stream().map(Mote::id).toList(), "ELETRICO", false)));
 		tela("noite", () -> new TelaNoite(new NoiteDosSete.Escolher(mestre, 1, List.of("sirenoco", "axococo", "cocorrego"))));
 		tela("galista", () -> new TelaGalista(galista, List.of(new Galistas.Galeto("salambrasa", 11), new Galistas.Galeto("espinhoco", 12))));
@@ -316,7 +321,7 @@ public final class TelasCena implements CenaNoJogo {
 		final int[] janela = Ponteiro.tela(palco);
 		final Set<String> todas = Set.copyOf(palco.noCliente(mc -> aberta(mc).testeToques().keySet()));
 		palco.conferir(!todas.isEmpty(), onde + ": há o que tocar");
-		final Set<String> foi = new LinkedHashSet<>(), fora = new LinkedHashSet<>();
+		final Set<String> foi = new LinkedHashSet<>(), fora = new LinkedHashSet<>(), perdidas = new LinkedHashSet<>();
 		String maior = "";
 		int area = 0;
 		for (int i = 0; i < 150; i++) {
@@ -330,6 +335,9 @@ public final class TelasCena implements CenaNoJogo {
 			final int[] dica = palco.noCliente(mc -> aberta(mc).testeDica());
 			if (dica != null && sai(dica, janela))
 				fora.add("a dica de " + aqui + Arrays.toString(dica));
+			final int[] dela = palco.noCliente(mc -> aberta(mc).testeToques().get(aqui));
+			if (dica != null && dela != null && (longe(dica[0], dica[2], dela[0], dela[2]) || longe(dica[1], dica[3], dela[1], dela[3])))
+				perdidas.add(aqui + Arrays.toString(dela) + Arrays.toString(dica));
 			if (dica != null && dica[2] * dica[3] > area) {
 				area = dica[2] * dica[3];
 				maior = aqui;
@@ -338,6 +346,7 @@ public final class TelasCena implements CenaNoJogo {
 				break;
 		}
 		palco.conferir(fora.isEmpty(), onde + ": nada sai da janela de " + janela[0] + "x" + janela[1] + " " + fora);
+		palco.conferirIgual(Set.of(), perdidas, onde + ": a dica fica junto do que o teclado escolheu");
 		palco.conferirIgual(Set.of(), menos(todas, foi), onde + ": o Tab passa por tudo");
 		final Set<String> dasSetas = palco.noCliente(mc -> pelasSetas(aberta(mc)));
 		palco.conferirIgual(Set.of(), menos(todas, dasSetas), onde + ": as setas chegam a tudo");
@@ -359,6 +368,11 @@ public final class TelasCena implements CenaNoJogo {
 
 	private static boolean sai(int[] r, int[] janela) {
 		return r[0] < 0 || r[1] < 0 || r[0] + r[2] > janela[0] || r[1] + r[3] > janela[1];
+	}
+
+	/** Dois trechos da mesma régua, com um vão de mais de 24 pontos entre eles? */
+	private static boolean longe(int a, int la, int b, int lb) {
+		return Math.max(a - (b + lb), b - (a + la)) > 24;
 	}
 
 	/** Por onde as quatro setas passam, saindo da primeira coisa da tela. */
