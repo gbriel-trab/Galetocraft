@@ -82,7 +82,7 @@ public final class ModEntidades {
 	/** Mestre Elemental (NPC de treino; o mesmo tipo para os 7, que mudam pelo id salvo). */
 	public static final EntityType<br.galetocraft.mestre.MestreEntity> MESTRE = registrar("mestre",
 			EntityType.Builder.<br.galetocraft.mestre.MestreEntity>of(br.galetocraft.mestre.MestreEntity::new, MobCategory.MISC)
-					.sized(0.6f, 1.95f).clientTrackingRange(10));
+					.sized(0.6f, 1.95f).fireImmune().clientTrackingRange(10));
 
 	/** Galinha da Torcida do Terreiro: colorida e de tamanho sorteado, só existe durante a Rinha (não é salva). */
 	public static final EntityType<br.galetocraft.rinha.GalinhaTorcida> GALINHA_TORCIDA = registrar("galinha_torcida",

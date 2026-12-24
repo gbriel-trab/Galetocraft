@@ -15,6 +15,7 @@ import br.galetocraft.entidade.Papel;
 import br.galetocraft.entidade.Vozes;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.texto.Textos;
+import br.galetocraft.vila.GenteEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -26,11 +27,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.PathfinderMob;
@@ -51,7 +50,7 @@ import net.minecraft.world.phys.Vec3;
  * corre atrás de ninguém, não leva dano, não empurra e não é salvo no mundo: quando some, os dois galetos somem junto.
  * Aqui mora o que ele faz com o corpo; quando ele vem e o que a Rinha muda ficam em {@link Galistas}.
  */
-public class GalistaEntity extends PathfinderMob {
+public class GalistaEntity extends GenteEntity {
 	/** O que ele está fazendo agora. */
 	public enum Momento { CHEGANDO, ESPERANDO, RINHA, CONVERSA, BEBENDO, PARTINDO }
 
@@ -101,7 +100,6 @@ public class GalistaEntity extends PathfinderMob {
 
 	public GalistaEntity(EntityType<? extends GalistaEntity> tipo, Level mundo) {
 		super(tipo, mundo);
-		setPersistenceRequired(); // não some por estar longe (salvo ele nunca é: o tipo é noSave)
 		setPathfindingMalus(PathType.WATER, -1); // dá a volta no rio em vez de nadar
 	}
 
@@ -559,50 +557,10 @@ public class GalistaEntity extends PathfinderMob {
 			Galistas.sumiu(this);
 	}
 
-	// ---------------------------------------------------------------- gente não é bicho
-
 	@Override
 	public InteractionResult interact(Player quem, InteractionHand mao) {
 		if (quem instanceof ServerPlayer p && mao == InteractionHand.MAIN_HAND)
 			Galistas.clicar(p, this);
 		return InteractionResult.SUCCESS;
-	}
-
-	@Override
-	public boolean hurtServer(ServerLevel mundo, DamageSource fonte, float quanto) {
-		return fonte.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && super.hurtServer(mundo, fonte, quanto); // só o vazio e o /kill
-	}
-
-	@Override
-	public boolean causeFallDamage(double altura, float vezes, DamageSource fonte) {
-		return false;
-	}
-
-	@Override
-	public boolean isPushable() {
-		return false;
-	}
-
-	@Override
-	protected void doPush(Entity outro) {}
-
-	@Override
-	public boolean canBeLeashed() {
-		return false;
-	}
-
-	@Override
-	protected boolean canRide(Entity montaria) {
-		return false;
-	}
-
-	@Override
-	public boolean canUsePortal(boolean comPassageiros) {
-		return false;
-	}
-
-	@Override
-	public boolean removeWhenFarAway(double distancia) {
-		return false;
 	}
 }

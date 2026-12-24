@@ -15,8 +15,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.damagesource.DamageTypes;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.PathfinderMob;
@@ -32,7 +30,7 @@ import org.jspecify.annotations.Nullable;
  * lembra dela é a banca ou a porta que a chamou. O que ela faz durante o dia fica em {@link Vilas}, e o que ela vende, no
  * pacote comercio.
  */
-public class PovoEntity extends PathfinderMob {
+public class PovoEntity extends GenteEntity {
 	private static final EntityDataAccessor<String> OFICIO = SynchedEntityData.defineId(PovoEntity.class, EntityDataSerializers.STRING);
 	private static final EntityDataAccessor<Integer> CORPO = SynchedEntityData.defineId(PovoEntity.class, EntityDataSerializers.INT);
 	private static final EntityDataAccessor<Byte> ESTADO = SynchedEntityData.defineId(PovoEntity.class, EntityDataSerializers.BYTE);
@@ -53,7 +51,6 @@ public class PovoEntity extends PathfinderMob {
 
 	public PovoEntity(EntityType<? extends PovoEntity> tipo, Level mundo) {
 		super(tipo, mundo);
-		setPersistenceRequired();
 	}
 
 	public static void registrar() {
@@ -174,24 +171,10 @@ public class PovoEntity extends PathfinderMob {
 		return InteractionResult.SUCCESS;
 	}
 
-	// ---------------------------------------------------------------- ninguém machuca nem empurra
-
+	/** Quem está no criativo também tira do mundo uma pessoa que não quer ali. */
 	@Override
-	public boolean hurtServer(ServerLevel mundo, DamageSource fonte, float dano) {
-		return (fonte.is(DamageTypes.GENERIC_KILL) || fonte.is(DamageTypes.FELL_OUT_OF_WORLD) || fonte.isCreativePlayer()) && super.hurtServer(mundo, fonte, dano);
-	}
-
-	@Override
-	public boolean isPushable() {
-		return false;
-	}
-
-	@Override
-	protected void doPush(Entity outro) {}
-
-	@Override
-	public boolean canBeLeashed() {
-		return false;
+	protected boolean atinge(DamageSource fonte) {
+		return super.atinge(fonte) || fonte.isCreativePlayer();
 	}
 
 	@Override
