@@ -253,6 +253,7 @@ public class TelaMestre extends TelaBase {
 		final int cabe = Math.max(1, (fimLista - ly) / LINHA), primeiro = rolagem.medir(lista.size(), cabe);
 		final int lw = rolagem.ate() > 0 ? w - 10 : w; // as setinhas têm a coluna delas
 		rolagem.setas(g, font, toque, x + w - 6, ly + 1, ly + (cabe - 1) * LINHA + 1, mx, my);
+		toque.lista(rolagem);
 		for (int k = primeiro; k < Math.min(lista.size(), primeiro + cabe); k++) {
 			final Aprendizado.Item i = lista.get(k);
 			final boolean sabe = sel.individuo().golpesDeMestre().contains(i.id()), ensina = ensina(i), e = i.id().equals(golpe);
@@ -279,6 +280,7 @@ public class TelaMestre extends TelaBase {
 			}
 			ly += LINHA;
 		}
+		toque.lista(null);
 
 		// pé: o golpe escolhido (ou sob o mouse) e a fita de treinar
 		final Aprendizado.Item mostrar = sobMouse != null ? sobMouse : lista.stream().filter(i -> i.id().equals(golpe)).findFirst().orElse(null);

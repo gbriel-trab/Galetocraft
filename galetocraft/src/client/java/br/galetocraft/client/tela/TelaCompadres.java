@@ -255,6 +255,7 @@ public class TelaCompadres extends TelaBase {
 			g.drawCenteredString(font, Textos.s("compadres.nada"), x + COLUNA / 2, ly + 28, Terreiro.SUAVE);
 		final int primeiro = listas[lado].medir(itens.size(), LINHAS);
 		listas[lado].setasNaMadeira(g, font, toque, x + COLUNA, y, mx, my);
+		toque.lista(listas[lado]);
 		for (int i = 0; i < LINHAS && primeiro + i < itens.size(); i++) {
 			final Aprendizado.Item item = itens.get(primeiro + i);
 			final int iy = ly + 1 + i * LINHA;
@@ -264,6 +265,7 @@ public class TelaCompadres extends TelaBase {
 			if (sobre)
 				dica.addAll(DicaGolpe.linhas(font, item));
 		}
+		toque.lista(null);
 		// o que o aluno perde
 		final String antigo = aluno.individuo().golpeDeCompadre();
 		final int ay = ly + LINHAS * LINHA + 4;

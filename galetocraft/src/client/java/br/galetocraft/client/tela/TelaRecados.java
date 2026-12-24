@@ -68,10 +68,12 @@ public class TelaRecados extends TelaDoLivro {
 			return;
 		}
 		final int primeiro = rolagem.medir(todos.size(), POR_PAGINA * 2);
+		toque.lista(rolagem);
 		for (int i = primeiro; i < Math.min(todos.size(), primeiro + POR_PAGINA * 2); i++) {
 			final int casa = i - primeiro;
 			recado(g, eu, i, todos.get(i), casa < POR_PAGINA ? x : direita, y + casa % POR_PAGINA * ALTURA, casa < POR_PAGINA ? w : lv.pd() - direita - 14, mx, my);
 		}
+		toque.lista(null);
 		rolagem.setas(g, font, toque, lv.pd() - 11, y, y + POR_PAGINA * ALTURA - 12, mx, my);
 	}
 
@@ -79,7 +81,7 @@ public class TelaRecados extends TelaDoLivro {
 		final GlobalPos onde = r.onde().orElse(null);
 		final boolean aqui = onde != null && onde.dimension() == eu.level().dimension();
 		final boolean acesa = aqui ? toque.por("recado_" + qual, x - 2, y - 2, w + 4, ALTURA - 1, mx, my, () -> minecraft.setScreen(new TelaMapa(onde.pos())))
-				: mx >= x - 2 && mx < x + w + 2 && my >= y - 2 && my < y + ALTURA - 3;
+				: toque.ler("recado_" + qual, x - 2, y - 2, w + 4, ALTURA - 1, mx, my);
 		if (aqui)
 			toque.folha();
 		if (acesa)

@@ -102,6 +102,7 @@ public class TelaTroca extends TelaBase {
 		rolagem.setasNaMadeira(g, font, toque, x + COLUNAS * CELULA, y - 11, mx, my);
 		g.fill(x, y, x + COLUNAS * CELULA, y + FILAS * CELULA, 0x66140A04);
 		g.renderOutline(x - 1, y - 1, COLUNAS * CELULA + 2, FILAS * CELULA + 2, COR_BORDA_FRACA);
+		toque.lista(rolagem);
 		for (int i = 0; i < COLUNAS * FILAS && primeiro + i < todos.size(); i++) {
 			final Guardado q = todos.get(primeiro + i);
 			final int cx = x + i % COLUNAS * CELULA, cy = y + i / COLUNAS * CELULA;
@@ -127,6 +128,7 @@ public class TelaTroca extends TelaBase {
 					dica.addAll(Galinheiro.frase(font, 0xFF9A7A, Textos.t("troca.trava." + trava.name().toLowerCase(java.util.Locale.ROOT))));
 			}
 		}
+		toque.lista(null);
 	}
 
 	/** Oferece um galeto (null = tira a oferta). Também usada pelo teste. */

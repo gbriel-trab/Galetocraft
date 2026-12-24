@@ -33,9 +33,10 @@ final class Areas {
 	 * @param puxar   a coisa se arrasta, e o teclado não para nela
 	 * @param segura  o botão que só vale segurando, com o mouse ou com o Enter
 	 * @param som     null = quem aciona cuida do som
+	 * @param lista   a lista em que ela é uma linha
 	 */
 	private record Area(String nome, int x, int y, int w, int h, @Nullable Runnable acao, @Nullable Runnable direito, @Nullable Puxar puxar,
-			@Nullable Segurar segura, @Nullable SoundEvent som) {
+			@Nullable Segurar segura, @Nullable SoundEvent som, @Nullable Rolagem lista) {
 		boolean dentro(double mx, double my) {
 			return mx >= x && mx < x + w && my >= y && my < y + h;
 		}
@@ -51,24 +52,27 @@ final class Areas {
 	private final List<Area> areas = new ArrayList<>();
 	/** O nome de quem o teclado escolheu; null enquanto a pessoa usa o mouse. */
 	private @Nullable String escolhida;
-	/** O meio da escolhida, como estava no desenho anterior. */
+	/** O meio da escolhida, como estava no desenho anterior. Sem escolhida (a lista acabou de rolar), ela vai ser quem estiver ali. */
 	private int @Nullable [] ponto;
+	private @Nullable Rolagem lista;
 	private @Nullable Area puxada;
 	/** O Enter está embaixo: enquanto ele não solta, as repetições dele não contam. */
 	private boolean enter;
 
-	/** No começo de cada desenho. Se a escolhida sumiu (a lista rolou, a página virou), fica a mais perto de onde ela estava. */
+	/** No começo de cada desenho. */
 	void comecar() {
-		Area a = achar(escolhida);
-		if (a == null && ponto != null)
-			a = areas.stream().filter(b -> b.puxar == null).min(Comparator.comparingDouble(b -> Math.hypot(b.x + b.w / 2 - ponto[0], b.y + b.h / 2 - ponto[1]))).orElse(null);
-		if (a == null)
-			mouse();
-		else {
-			escolhida = a.nome;
+		final Area a = achar(escolhida);
+		if (a != null)
 			ponto = new int[] { a.x + a.w / 2, a.y + a.h / 2 };
-		}
+		else if (escolhida != null)
+			mouse();
 		areas.clear();
+		lista = null;
+	}
+
+	/** O que vem daqui até {@code lista(null)} são linhas desta lista: na beira dela, a seta do teclado rola em vez de sair. */
+	void lista(@Nullable Rolagem qual) {
+		lista = qual;
 	}
 
 	/** Mais uma coisa de tocar. O nome não muda de um desenho para o outro. Devolve se ela está acesa agora (mouse ou teclado). */
@@ -78,17 +82,17 @@ final class Areas {
 
 	/** Igual, com outra ação no botão direito do mouse. */
 	boolean por(String nome, int x, int y, int w, int h, int mx, int my, Runnable acao, @Nullable Runnable direito) {
-		return por(new Area(nome, x, y, w, h, acao, direito, null, null, SoundEvents.UI_BUTTON_CLICK.value()), mx, my);
+		return por(new Area(nome, x, y, w, h, acao, direito, null, null, SoundEvents.UI_BUTTON_CLICK.value(), lista), mx, my);
 	}
 
 	/** Um botão de segurar. */
 	boolean por(String nome, int x, int y, int w, int h, int mx, int my, Segurar segura) {
-		return por(new Area(nome, x, y, w, h, null, null, null, segura, null), mx, my);
+		return por(new Area(nome, x, y, w, h, null, null, null, segura, null, lista), mx, my);
 	}
 
 	/** Uma coisa que só se lê: não faz nada nem barulho, mas o teclado para nela e a dica dela aparece. */
 	boolean ler(String nome, int x, int y, int w, int h, int mx, int my) {
-		return por(new Area(nome, x, y, w, h, () -> {}, null, null, null, null), mx, my);
+		return por(new Area(nome, x, y, w, h, () -> {}, null, null, null, null, lista), mx, my);
 	}
 
 	private boolean por(Area a, int mx, int my) {
@@ -98,13 +102,13 @@ final class Areas {
 
 	/** Uma coisa que se arrasta: a espiga da rolagem, o galeto que gira. */
 	void puxavel(String nome, int x, int y, int w, int h, Puxar puxar) {
-		areas.add(new Area(nome, x, y, w, h, null, null, puxar, null, null));
+		areas.add(new Area(nome, x, y, w, h, null, null, puxar, null, null, null));
 	}
 
 	/** O som da última coisa posta, no lugar do clique. */
 	void som(@Nullable SoundEvent som) {
 		final Area a = areas.removeLast();
-		areas.add(new Area(a.nome, a.x, a.y, a.w, a.h, a.acao, a.direito, a.puxar, a.segura, som));
+		areas.add(new Area(a.nome, a.x, a.y, a.w, a.h, a.acao, a.direito, a.puxar, a.segura, som, a.lista));
 	}
 
 	/** A última coisa posta é papel: soa como folha virando. */
@@ -121,11 +125,23 @@ final class Areas {
 		return ponto == null ? my : ponto[1];
 	}
 
-	/** O contorno de quem está escolhido pelo teclado: chame depois de desenhar tudo e antes da dica. */
+	/**
+	 * O contorno de quem está escolhido pelo teclado: chame depois de desenhar tudo e antes da dica. Se a escolhida sumiu (a
+	 * lista rolou, a página virou), passa a ser a mais perto de onde ela estava.
+	 */
 	void contorno(GuiGraphics g) {
+		final Area a = aqui();
+		if (a == null)
+			return;
+		escolhida = a.nome;
+		g.renderOutline(a.x - 1, a.y - 1, a.w + 2, a.h + 2, TelaBase.OURO);
+	}
+
+	/** A escolhida ou, se ela sumiu, a mais perto de onde ela estava. */
+	private @Nullable Area aqui() {
 		final Area a = achar(escolhida);
-		if (a != null)
-			g.renderOutline(a.x - 1, a.y - 1, a.w + 2, a.h + 2, TelaBase.OURO);
+		return a != null || ponto == null ? a
+				: areas.stream().filter(b -> b.puxar == null).min(Comparator.comparingDouble(b -> Math.hypot(b.x + b.w / 2 - ponto[0], b.y + b.h / 2 - ponto[1]))).orElse(null);
 	}
 
 	/** Esta coisa está escolhida pelo teclado? (para mostrar a dica dela sem o mouse) */
@@ -198,21 +214,27 @@ final class Areas {
 		final List<Area> anda = areas.stream().filter(a -> a.puxar == null).toList();
 		if (anda.isEmpty())
 			return false;
-		final Area aqui = achar(escolhida);
 		if (e.isSelection()) {
+			final Area a = achar(escolhida);
 			final boolean repetida = enter;
-			enter = aqui != null;
-			if (aqui == null || repetida)
-				return aqui != null;
-			return e.hasShiftDown() && aqui.direito != null ? aqui.acionar(aqui.direito) : apertar(aqui, aqui.x + aqui.w / 2.0, aqui.y + aqui.h / 2.0);
+			enter = a != null;
+			if (a == null || repetida)
+				return a != null;
+			return e.hasShiftDown() && a.direito != null ? a.acionar(a.direito) : apertar(a, a.x + a.w / 2.0, a.y + a.h / 2.0);
 		}
+		final Area aqui = aqui();
 		final Area vai;
 		if (e.isCycleFocus()) {
 			final int passo = e.hasShiftDown() ? -1 : 1;
 			vai = anda.get(aqui == null ? passo > 0 ? 0 : anda.size() - 1 : Math.floorMod(anda.indexOf(aqui) + passo, anda.size()));
-		} else if (e.isUp() || e.isDown() || e.isLeft() || e.isRight())
-			vai = aqui == null ? anda.getFirst() : vizinha(anda, aqui, e.isRight() ? 1 : e.isLeft() ? -1 : 0, e.isDown() ? 1 : e.isUp() ? -1 : 0);
-		else
+		} else if (e.isUp() || e.isDown() || e.isLeft() || e.isRight()) {
+			final int desce = e.isDown() ? 1 : e.isUp() ? -1 : 0;
+			if (desce != 0 && aqui != null && aqui.lista != null && anda.stream().noneMatch(a -> a.lista == aqui.lista && desce * (a.y - aqui.y) > 0) && aqui.lista.anda(desce)) {
+				escolhida = null; // quem ficar no lugar dela, no próximo desenho
+				return true;
+			}
+			vai = aqui == null ? anda.getFirst() : vizinha(anda, aqui, e.isRight() ? 1 : e.isLeft() ? -1 : 0, desce);
+		} else
 			return false;
 		if (vai != null)
 			escolhida = vai.nome;
