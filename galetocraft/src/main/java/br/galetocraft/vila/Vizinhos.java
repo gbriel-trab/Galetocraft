@@ -22,7 +22,7 @@ import net.minecraft.world.level.levelgen.structure.pools.SinglePoolElement;
 final class Vizinhos {
 	/** Quem passeia na praça vem antes das casas, com números negativos: no máximo estes. */
 	private static final int DA_PRACA = 8;
-	/** O nome da peça diz quantos moram nela: vila/fazenda/casa/2/ipe_0d. */
+	/** O nome da peça diz quantos moram nela: vila/fazenda/casa/2/ipe_0d, vila/colonia/casa/1/marco. */
 	private static final Pattern CASA = Pattern.compile("/casa/(\\d+)/");
 
 	private Vizinhos() {}
@@ -52,13 +52,13 @@ final class Vizinhos {
 		return (int) Math.floorMod(semente(vila) + fila, (long) Oficio.MORADOR.corpos);
 	}
 
-	/** O primeiro nome do sorteio que ninguém antes dele na fila já tem. */
+	/** O primeiro nome do sorteio que ninguém antes dele na fila já tem: onde mora a Dona Luzia não mora outra Luzia. */
 	static Component nome(Vila vila, int fila) {
 		final Set<String> usados = new HashSet<>();
 		for (int i = -DA_PRACA;; i++)
 			for (int vez = 0;; vez++) {
 				final Component nome = NomesDeGente.de(Oficio.MORADOR, corpo(vila, i), semente(vila) + i * 7919L + vez * 104729L);
-				if (!usados.add(nome.getString()) && vez < 50)
+				if (!usados.add(nome.getString().replaceFirst("^(Dona|Seu) ", "")) && vez < 50)
 					continue;
 				if (i >= fila)
 					return nome;

@@ -4,7 +4,7 @@
 		{
 			"element": {
 				"element_type": "minecraft:single_pool_element",
-				"location": "galetocraft:vila/rio/marco",
+				"location": "galetocraft:vila/rio/casa/1/marco",
 				"processors": {
 					"processors": []
 				},

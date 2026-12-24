@@ -352,7 +352,7 @@ abstract class Rotina {
 
 	/** Cabe uma pessoa de pé aqui, com chão embaixo? */
 	static boolean livre(ServerLevel mundo, BlockPos p) {
-		return mundo.isLoaded(p) && mundo.getBlockState(p).getCollisionShape(mundo, p).max(Direction.Axis.Y) < 0.2 && mundo.getFluidState(p).isEmpty()
+		return Povo.acordado(mundo, p) && mundo.getBlockState(p).getCollisionShape(mundo, p).max(Direction.Axis.Y) < 0.2 && mundo.getFluidState(p).isEmpty()
 				&& mundo.getBlockState(p.above()).getCollisionShape(mundo, p.above()).isEmpty() && mundo.getBlockState(p.below()).getCollisionShape(mundo, p.below()).max(Direction.Axis.Y) >= 0.5;
 	}
 

@@ -17,7 +17,7 @@ final class Vendedor extends Rotina {
 	static void chamar(ServerLevel mundo, LugarMemoria banca, boolean chegou) {
 		final BlockPos posto = BancaBlock.posto(banca.getBlockPos(), banca.getBlockState());
 		final var portas = Povo.portas(mundo, banca, 0);
-		final boolean direto = chegou || portas.isEmpty() || !mundo.isLoaded(portas.getFirst().batente());
+		final boolean direto = chegou || portas.isEmpty() || !Povo.acordado(mundo, portas.getFirst().batente());
 		final Vec3 onde = direto ? Vec3.atBottomCenterOf(posto) : dentro(portas.getFirst());
 		final PovoEntity p = Povo.trazer(mundo, banca, 0, onde, banca.frente().toYRot());
 		if (p == null)

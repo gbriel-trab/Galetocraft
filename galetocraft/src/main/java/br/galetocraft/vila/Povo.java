@@ -113,6 +113,16 @@ final class Povo {
 		return ACORDADOS.stream().filter(p -> p != quem && !p.isRemoved() && p.level() == quem.level() && p.rotina != null);
 	}
 
+	/** Dá para pôr gente aqui? Num pedaço de mundo que ainda está chegando, ou indo embora, ela sumiria com ele ou ficaria parada no ar. */
+	static boolean acordado(ServerLevel mundo, BlockPos onde) {
+		return mundo.isPositionEntityTicking(onde);
+	}
+
+	/** O pedaço em que este bloco está, e o do lado quando ele fica na beira: a porta e o balcão são a um ou dois passos dele. */
+	private static boolean acordadoEmVolta(ServerLevel mundo, BlockPos onde) {
+		return acordado(mundo, onde.offset(3, 0, 3)) && acordado(mundo, onde.offset(3, 0, -3)) && acordado(mundo, onde.offset(-3, 0, 3)) && acordado(mundo, onde.offset(-3, 0, -3));
+	}
+
 	/** Põe no mundo a pessoa desta vaga, ainda sem lugar: quem chama diz onde ela fica. */
 	static @Nullable PovoEntity trazer(ServerLevel mundo, LugarMemoria casa, int vaga, Vec3 onde, float giro) {
 		if (acordados(mundo).size() >= DadosDaVila.NO_MAXIMO)
@@ -159,6 +169,8 @@ final class Povo {
 				casa.recolher();
 			return;
 		}
+		if (chegou && !acordadoEmVolta(mundo, casa.getBlockPos()))
+			return;
 		casa.acordada = true;
 		final int hora = hora(mundo);
 		if (chegou && casa.oficio() != null && casa.vila() != null)
