@@ -5,6 +5,7 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.concurrent.Executor;
 
 import com.mojang.blaze3d.platform.NativeImage;
 
@@ -12,7 +13,6 @@ import br.galetocraft.GaletocraftMod;
 import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
-import net.minecraft.client.Minecraft;
 import net.minecraft.util.Util;
 import net.minecraft.util.thread.ConsecutiveExecutor;
 import net.minecraft.world.level.ChunkPos;
@@ -32,14 +32,19 @@ final class Caderno {
 	/** Quantas texturas inteiras nascem por tique: são as mais pesadas, e o mapa grande pede muitas de uma vez. */
 	private static final int NOVAS = 4;
 	private static final ConsecutiveExecutor DISCO = new ConsecutiveExecutor(Util.ioPool(), "mapa");
+	/** O disco não aceitou a última folha, e isso já está no registro do jogo: não precisa de um aviso por folha. */
+	private static boolean cheio;
 
 	private final Path pasta;
+	/** Onde o que veio do disco volta para o jogo: a linha do cliente. */
+	private final Executor linha;
 	/** Da menos usada para a mais usada. */
 	private final Long2ObjectLinkedOpenHashMap<Folha> folhas = new Long2ObjectLinkedOpenHashMap<>();
 	private boolean fechado;
 
-	Caderno(Path pasta) {
+	Caderno(Path pasta, Executor linha) {
 		this.pasta = pasta;
+		this.linha = linha;
 	}
 
 	/** Guarda as cores deste pedaço do mundo. Falso enquanto a folha dele ainda vem do disco: tente de novo depois. */
@@ -68,7 +73,7 @@ final class Caderno {
 		final Path arquivo = arquivo(onde);
 		DISCO.schedule(() -> {
 			final NativeImage lida = ler(arquivo);
-			Minecraft.getInstance().execute(() -> {
+			linha.execute(() -> {
 				if (!fechado)
 					f.receber(lida);
 				else if (lida != null)
@@ -133,7 +138,10 @@ final class Caderno {
 		f.suja = false;
 		final NativeImage copia = f.copia();
 		final Path arquivo = arquivo(onde);
-		DISCO.schedule(() -> gravar(copia, arquivo));
+		DISCO.schedule(() -> {
+			if (!gravar(copia, arquivo))
+				linha.execute(() -> f.suja = true); // fica para a próxima vez
+		});
 	}
 
 	void fechar() {
@@ -161,15 +169,19 @@ final class Caderno {
 		return null;
 	}
 
-	/** Primeiro num arquivo ao lado: se a luz acabar no meio, a folha antiga continua inteira. */
-	private static void gravar(NativeImage copia, Path arquivo) {
+	/** Primeiro num arquivo ao lado: se a luz acabar no meio, a folha antiga continua inteira. Devolve se deu certo. */
+	private static boolean gravar(NativeImage copia, Path arquivo) {
 		try (copia) {
 			Files.createDirectories(arquivo.getParent());
 			final Path novo = arquivo.resolveSibling(arquivo.getFileName() + ".novo");
 			copia.writeToFile(novo);
 			Files.move(novo, arquivo, StandardCopyOption.REPLACE_EXISTING);
+			cheio = false;
 		} catch (IOException e) {
-			GaletocraftMod.LOGGER.warn("Não deu para guardar a folha do mapa {}", arquivo, e);
+			if (!cheio)
+				GaletocraftMod.LOGGER.warn("Não deu para guardar a folha do mapa {}: tento de novo daqui a pouco", arquivo, e);
+			cheio = true;
 		}
+		return !cheio;
 	}
 }

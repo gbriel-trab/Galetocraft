@@ -121,7 +121,7 @@ public final class Mapa {
 	private static void abrir(Minecraft mc, ClientLevel m) {
 		fechar();
 		nivel = m;
-		caderno = new Caderno(mc.gameDirectory.toPath().resolve("galetocraft_mapa").resolve(mundo.toString()).resolve(m.dimension().identifier().toDebugFileName()));
+		caderno = new Caderno(mc.gameDirectory.toPath().resolve("galetocraft_mapa").resolve(mundo.toString()).resolve(m.dimension().identifier().toDebugFileName()), mc);
 		VARREDURA.recomecar(mc);
 	}
 
