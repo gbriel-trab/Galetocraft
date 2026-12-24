@@ -1,6 +1,6 @@
 """Desenho dos blocos do terreiro: poleiro, sete cadeiras de macarrão, escada do galinheiro, espantalho e galo do telhado.
 
-Tudo o que se vê desses blocos sai daqui: texturas, modelos, blockstates, modelos de item e ícones. O dono aprovou
+Tudo o que se vê desses blocos sai daqui: texturas, modelos, blockstates e modelos de item. O dono aprovou
 estes desenhos em 23/12/2026. Para mudar uma cor, mexa em CORES, rode o script e abra o jogo de novo.
 
 Como funciona
@@ -253,14 +253,14 @@ class Modelo:
         """Placa de palha: clara dos dois lados, como as plantas do jogo."""
         self.placa(centro, larg, alt, tela, m, deitada, shade=False)
 
-    def json(self, andar=None):
-        """O modelo do bloco. andar 0 ou 1: só as caixas daquela metade, contadas a partir do chão dela."""
+    def json(self, andar=None, encolhe=1.0):
+        """O modelo do bloco. andar 0 ou 1: só as caixas daquela metade, contadas a partir do chão dela. encolhe: a peça toda menor, em volta do pé."""
         elementos, usadas = [], set()
         for centro, tam, faces, m, folha, mais in self.caixas:
             if andar is not None and (centro[1] >= 16) != (andar == 1):
                 continue
-            c = (centro[0], centro[1] - 16 * (andar or 0), centro[2])
-            de, ate = [a - t / 2 for a, t in zip(c, tam)], [a + t / 2 for a, t in zip(c, tam)]
+            c = (8 + (centro[0] - 8) * encolhe, (centro[1] - 16 * (andar or 0)) * encolhe, 8 + (centro[2] - 8) * encolhe)
+            de, ate = [a - t * encolhe / 2 for a, t in zip(c, tam)], [a + t * encolhe / 2 for a, t in zip(c, tam)]
             assert min(de) >= -16 and max(ate) <= 32, f"peça fora do limite do Minecraft: {de} {ate}"
             e = {"from": [arred(v) for v in de], "to": [arred(v) for v in ate], **mais}
             if m is not None:
@@ -310,21 +310,40 @@ def variantes(nome, modelos):
     gravar_json({"variants": v}, ATIVOS / f"blockstates/{nome}.json")
 
 
+def somar_modelo(modelo, outro, prefixo):
+    """Põe as caixas de outro no modelo, com as texturas dele sob o prefixo."""
+    for e in outro["elements"]:
+        for face in e["faces"].values():
+            face["texture"] = face["texture"].replace("#", f"#{prefixo}_")
+    modelo["elements"] += outro["elements"]
+    modelo["textures"].update({f"{prefixo}_{k}": v for k, v in outro["textures"].items() if k != "particle"})
+
+
+def item_inteiro(nome, m, gui, mao=(0, 200, 0), tam=0.30, junto=()):
+    """O móvel de dois andares inteiro na mão e no inventário: as mesmas caixas, na metade do tamanho, num modelo só.
+
+    gui: (ângulos, deslocamento, escala) no inventário. junto: {prefixo: outro Modelo} que entra no mesmo desenho.
+    """
+    modelo = m.json(encolhe=0.5)
+    for prefixo, outro in dict(junto).items():
+        somar_modelo(modelo, outro.json(encolhe=0.5), prefixo)
+    angulo, lugar, escala = gui
+    cena = lambda r, t, e: {"rotation": list(r), "translation": list(t), "scale": [e] * 3}
+    modelo = {"parent": "minecraft:block/block", "gui_light": "front", "display": {
+        "gui": cena(angulo, lugar, escala), "fixed": cena((0, 180, 0), (0, 0, 0), 1.0), "ground": cena((0, 0, 0), (0, 3, 0), 0.6), "head": cena((0, 180, 0), (0, 12, 0), 1.0),
+        "firstperson_righthand": cena(mao, (0, 3, 0), tam * 1.7), "firstperson_lefthand": cena(mao, (0, 3, 0), tam * 1.7),
+        "thirdperson_righthand": cena((70, 0, 0), (0, 2.5, 1), tam * 1.8), "thirdperson_lefthand": cena((70, 0, 0), (0, 2.5, 1), tam * 1.8)}, **modelo}
+    gravar_json(modelo, ATIVOS / f"models/item/{nome}.json")
+    gravar_json({"model": {"type": "minecraft:model", "model": f"galetocraft:item/{nome}"}}, ATIVOS / f"items/{nome}.json")
+    (ATIVOS / f"textures/item/{nome}.png").unlink(missing_ok=True)
+
+
 def gravar_alto(nome, m):
-    """Bloco de dois andares: um modelo por metade e um desenho plano para a mão e o inventário."""
+    """Bloco de dois andares: um modelo por metade. O item é o móvel inteiro (item_inteiro)."""
     gravar_json(m.json(0), ATIVOS / f"models/block/{nome}_lower.json")
     gravar_json(m.json(1), ATIVOS / f"models/block/{nome}_upper.json")
     variantes(nome, {f"half={h}": f"{nome}_{h}" for h in ("lower", "upper")})
     gravar_folhas(m)
-    gravar_json({"model": {"type": "minecraft:model", "model": f"galetocraft:item/{nome}"}}, ATIVOS / f"items/{nome}.json")
-
-
-def gravar_icone(nome, desenho, legenda):
-    """Ícone de 16 x 16 desenhado à mão, com o modelo de item plano."""
-    linhas = desenho.strip("\n").split("\n")
-    assert len(linhas) == 16 and all(len(l) == 16 for l in linhas), f"ícone de {nome}: {[len(l) for l in linhas]}"
-    gravar(Tela(16, 16).mapa(0, 0, desenho, legenda).imagem(), ATIVOS / f"textures/item/{nome}.png")
-    gravar_json({"parent": "minecraft:item/generated", "textures": {"layer0": f"galetocraft:item/{nome}"}}, ATIVOS / f"models/item/{nome}.json")
 
 
 # ------------------------------------------------------------------ peças de madeira
@@ -536,13 +555,11 @@ def gravar_poleiro(m):
     for nome, cheio in (("poleiro_lower", False), ("poleiro_lower_cheio", True)):
         b = Modelo(*folhas, m.particula)
         balaio(b, cheio)
-        junto, so_dele = m.json(0), b.json(0)
-        for e in so_dele["elements"]:
-            for face in e["faces"].values():
-                face["texture"] = face["texture"].replace("#", "#balaio_")
-        junto["elements"] += so_dele["elements"]
-        junto["textures"].update({f"balaio_{k}": v for k, v in so_dele["textures"].items() if k != "particle"})
+        junto = m.json(0)
+        somar_modelo(junto, b.json(0), "balaio")
         gravar_json(junto, ATIVOS / f"models/block/{nome}.json")
+        if not cheio:
+            item_inteiro("poleiro", m, ((16, 205, 0), (0, 0.2, 0), 0.86), junto={"balaio": b})
     gravar_folhas(b)
     variantes("poleiro", {"half=lower,cheio=false": "poleiro_lower", "half=lower,cheio=true": "poleiro_lower_cheio", "half=upper": "poleiro_upper"})
 
@@ -607,7 +624,6 @@ def poleiro():
 .....""", {"m": ("milho", 2), "n": ("milho", 1), "M": ("milho", 3)})
     m.caixa((.5, .4, 1), (5.5, 2.4, 6), f)
     gravar_poleiro(m)
-    gravar_icone("poleiro", ICONE_POLEIRO, LETRAS)
     gravar(Tela(16, 16).material("fibra", "madeira", deitado=True).imagem(), ATIVOS / "textures/block/poleiro_vara.png")
 
 
@@ -726,127 +742,12 @@ def cadeira(slug, contorno, trama, ferro, enfeite=None):
     gravar_json({"parent": "minecraft:block/block", "display": NA_MAO, **m.json()}, ATIVOS / f"models/block/{nome}.json")
     variantes(nome, {"": nome})
     gravar_folhas(m)
-    icone_da_cadeira(nome, slug, ferro)
+    gravar_json({"model": {"type": "minecraft:model", "model": f"galetocraft:block/{nome}"}}, ATIVOS / f"items/{nome}.json")
 
 
-# na mão, a frente da cadeira fica virada para quem segura
-NA_MAO = {"firstperson_righthand": {"rotation": [0, 200, 0], "translation": [0, 1, 0], "scale": [.4, .4, .4]}, "firstperson_lefthand": {"rotation": [0, 160, 0], "translation": [0, 1, 0], "scale": [.4, .4, .4]},
+# na mão, a frente da cadeira fica virada para quem segura; no inventário, de três quartos
+NA_MAO = {"gui": {"rotation": [22, 205, 0], "translation": [0, -0.9, 0], "scale": [.70, .70, .70]}, "firstperson_righthand": {"rotation": [0, 200, 0], "translation": [0, 1, 0], "scale": [.4, .4, .4]}, "firstperson_lefthand": {"rotation": [0, 160, 0], "translation": [0, 1, 0], "scale": [.4, .4, .4]},
           "thirdperson_righthand": {"rotation": [75, 225, 0], "translation": [0, 2.5, 0], "scale": [.375, .375, .375]}}
-
-
-def icone_da_cadeira(nome, slug, ferro):
-    """No inventário, um desenho plano: a cadeira de frente, com o encosto de cada uma. Na mão e no chão, a cadeira de verdade."""
-    encosto, assento = ENCOSTOS[slug]
-    desenho = ICONE_CADEIRA.strip("\n").split("\n")
-    for y, l in enumerate(encosto.strip("\n").split("\n")):
-        desenho[y] = "".join(b if b != "." else a for a, b in zip(desenho[y], "..." + l + "..."))
-    for k, y in enumerate((10, 11)):
-        desenho[y] = desenho[y].replace("s" * len(assento[k]), assento[k])
-    pal, t = ferro
-    legenda = {**{str(k): (slug, k) for k in range(6)}, "F": (pal, t + 1), "f": (pal, t), "x": (pal, t - 1), "r": ("vermelho", 2), "v": ("vermelho", 3), "d": ("vermelho", 1)}
-    gravar_icone(nome, "\n".join(desenho), legenda)
-    gravar_json({"model": {"type": "minecraft:select", "property": "minecraft:display_context", "cases": [{"when": ["gui"], "model": {"type": "minecraft:model", "model": f"galetocraft:item/{nome}"}}],
-                           "fallback": {"type": "minecraft:model", "model": f"galetocraft:block/{nome}"}}}, ATIVOS / f"items/{nome}.json")
-
-
-# a cadeira de frente (o encosto, de 10 de largura, entra por cima; s = fio do assento)
-ICONE_CADEIRA = """
-................
-................
-................
-................
-................
-................
-................
-.FFF........FFf.
-.F.f........f.f.
-.F.fFFFFFFFFf.f.
-.F.FssssssssF.f.
-.FFssssssssssFf.
-.FFFFFFFFFFFFFf.
-.F............f.
-.F............f.
-.x............x.
-"""
-ENCOSTOS = {
-    "braseiro": ("""
-....Ff....
-...F33f...
-F..F33f..f
-Ff.F33f.ff
-F2fF44fF2f
-F2.3443.2f
-F2.3443.2f
-F2.3553.2f
-F2.3553.2f
-""", ("2.3443.2", "2.35.53.2.")),
-    "mare": ("""
-....FF....
-.FF.11.Ff.
-F44F11F44f
-F22222222f
-F..4444..f
-F11111111f
-F44.11.44f
-F22222222f
-F..4444..f
-""", ("22422422", "1144114411")),
-    "verdejar": ("""
-....Ff....
-...F33f...
-..F3ff3f..
-.F32ff23f.
-F32.ff.23f
-F2.3ff3.2f
-F.32ff23.f
-F32.ff.23f
-F2.3ff3.2f
-""", ("34323343", "4343223434")),
-    "cascalho": ("""
-..FFFFFf..
-.F332233f.
-F33223322f
-F22332233f
-F33223322f
-F22332233f
-F33223322f
-F22332233f
-F33223322f
-""", ("33223322", "2233223322")),
-    "ventania": ("""
-...FFFf...
-.FF4444ff.
-.F4.11.4f.
-F4.1..1.4f
-F4.1.44.4f
-F4.1....4f
-.F4.111.f.
-.FF4444ff.
-...F..f...
-""", ("44.11.44", "4.114411.4")),
-    "faisca": ("""
-F..F..F..f
-FF.FF.FF.f
-F4FF4FF4Ff
-F24422442f
-F42244224f
-F.4..4..4f
-F24422442f
-F42244224f
-F.4..4..4f
-""", ("24422442", "4422442244")),
-    "terreiro": ("""
-...vrr....
-..vrrrrd..
-..FFFFFf..
-.F444444f.
-F41111114f
-F11444411f
-F44111144f
-F11444411f
-F44111144f
-""", ("44444444", "1111111111")),
-}
 
 
 def fios(contorno, trama, alt, escuro):
@@ -1038,7 +939,7 @@ def escada():
     casinha(m)
     m.palha((8, .3, 9), 16, 14, Tela(16, 16).mapa(0, 0, CAMA_DE_PALHA, PALHA).recorte(0, 1, 16, 14), deitada=True)
     gravar_alto("escada_galinheiro", m)
-    gravar_icone("escada_galinheiro", ICONE_ESCADA, LETRAS)
+    item_inteiro("escada_galinheiro", m, ((16, 208, 0), (0, -0.6, 0), 0.88))
 
 
 def parede(larg, alt, sombra=0):
@@ -1232,12 +1133,12 @@ def espantalho():
         tubo(m, [(8 + 3.9 * l, 17.6, 4.4), (8 + 2.6 * l, 21, 5.6)], ("corda", 3), g=.7)
     palha_no_pe(m, (20, 110, 200, 290), dist=3.4)
     gravar_alto("espantalho", m)
+    item_inteiro("espantalho", m, ((8, 196, 0), (0, -1.2, 0), 0.84))
     bilhete(m)
     gravar_json(m.json(1), ATIVOS / "models/block/espantalho_upper_bilhete.json")
     gravar_folhas(m)
     variantes("espantalho", {"bilhete=false,half=lower": "espantalho_lower", "bilhete=true,half=lower": "espantalho_lower", "bilhete=false,half=upper": "espantalho_upper",
                              "bilhete=true,half=upper": "espantalho_upper_bilhete"})
-    gravar_icone("espantalho", ICONE_ESPANTALHO, LETRAS)
     gravar(Tela(16, 16).material("feixe", "palha").imagem(), ATIVOS / "textures/block/espantalho_palha.png")
 
 
@@ -1475,26 +1376,6 @@ def galo_que_gira(m):
     chapa(m, GALO_DE_CHAPA, 8, 15, -1.5)
 
 
-ICONE_GALO = """
-...v.v....222...
-...rvr...24bc2..
-..24442.24b22b2.
-ee25042.2b2.2b2.
-.e2444222b2..22.
-..r24454442.....
-..d245665442....
-...24455542.....
-....222222......
-.....g..g.......
-..2...bc...2.2..
-.23333cC33332.2.
-..2...bb...2.2..
-......32........
-......32........
-....233332......
-"""
-
-
 def galo_do_telhado():
     nome = "galo_do_telhado"
     macico, recorte = Folha(nome, 64, ("ferro", 3)), Folha(nome + "_recorte", 16)
@@ -1510,22 +1391,21 @@ def galo_do_telhado():
     # a rosa dos ventos não vira com quem põe: o norte dela é o norte do mundo
     gravar_json({"variants": {**{f"half=lower,apoio={a}": {"model": f"galetocraft:block/{nome}_{a}"} for a in ("cheio", "baixo", "degrau")},
                               "half=upper": {"model": f"galetocraft:block/{nome}_vazio"}}}, ATIVOS / f"blockstates/{nome}.json")
-    # na mão e no chão, o cata-vento inteiro; no inventário, um desenho plano
+    # na mão, no chão e no inventário, o cata-vento inteiro
     m = Modelo(macico, recorte, f"galetocraft:block/{nome}")
     pe_do_galo(m, "cheio")
     galo_que_gira(m)
-    gravar_json({"parent": "minecraft:block/block", "display": GALO_NA_MAO, **m.json()}, ATIVOS / f"models/item/{nome}_na_mao.json")
+    gravar_json({"parent": "minecraft:block/block", "gui_light": "front", "display": GALO_NA_MAO, **m.json()}, ATIVOS / f"models/item/{nome}.json")
     gravar(macico.im, ATIVOS / f"textures/block/{nome}.png")
-    gravar_icone(nome, ICONE_GALO, CHAPA)
-    gravar_json({"model": {"type": "minecraft:select", "property": "minecraft:display_context", "cases": [{"when": ["gui", "fixed"], "model": {"type": "minecraft:model", "model": f"galetocraft:item/{nome}"}}],
-                           "fallback": {"type": "minecraft:model", "model": f"galetocraft:item/{nome}_na_mao"}}}, ATIVOS / f"items/{nome}.json")
+    gravar_json({"model": {"type": "minecraft:model", "model": f"galetocraft:item/{nome}"}}, ATIVOS / f"items/{nome}.json")
 
 
-GALO_NA_MAO = {"firstperson_righthand": {"rotation": [0, 65, 0], "translation": [0, 0, 0], "scale": [.28, .28, .28]}, "firstperson_lefthand": {"rotation": [0, 65, 0], "translation": [0, 0, 0], "scale": [.28, .28, .28]},
+GALO_NA_MAO = {"gui": {"rotation": [8, 78, 0], "translation": [0, -5.2, 0], "scale": [.44, .44, .44]}, "fixed": {"rotation": [0, 90, 0], "translation": [0, -6, 0], "scale": [.5, .5, .5]},
+               "firstperson_righthand": {"rotation": [0, 65, 0], "translation": [0, 0, 0], "scale": [.28, .28, .28]}, "firstperson_lefthand": {"rotation": [0, 65, 0], "translation": [0, 0, 0], "scale": [.28, .28, .28]},
                "thirdperson_righthand": {"rotation": [75, 0, 0], "translation": [0, 1, 0], "scale": [.34, .34, .34]}, "ground": {"translation": [0, 1, 0], "scale": [.3, .3, .3]}}
 
 
-# ------------------------------------------------------------------ ícones dos blocos altos (16 x 16, à mão)
+# ------------------------------------------------------------------ letras dos desenhos à mão
 LETRAS = {str(k): ("madeira", k) for k in range(8)}
 LETRAS.update({"o": ("palha", 1), "q": ("palha", 2), "p": ("palha", 3), "P": ("palha", 4), "l": ("palha", 5),
                "n": ("corda", 1), "N": ("corda", 3), "v": ("vermelho", 3), "r": ("vermelho", 2), "d": ("vermelho", 1), "c": ("creme", 2), "b": ("creme", 1), "x": ("creme", 0),
@@ -1534,60 +1414,6 @@ LETRAS.update({"o": ("palha", 1), "q": ("palha", 2), "p": ("palha", 3), "P": ("p
                "S": ("estopa", 3), "s": ("estopa", 2), "i": ("estopa", 1), "B": ("botao", 0), "m": ("botao", 1), "h": ("bochecha", 1),
                "C": ("camisa", 3), "a": ("camisa", 2), "A": ("camisa", 1), "J": ("chapeu", 4), "j": ("chapeu", 3), "H": ("chapeu", 2), "I": ("chapeu", 1), "f": ("fita", 2), "F": ("fita", 0),
                "Y": ("pena", 3), "X": ("pena", 2), "V": ("pena", 1)})
-ICONE_POLEIRO = """
-................
-..vvc566665cvv..
-..rrb455554brr..
-..ddx233332xdd..
-......2432......
-.......43.......
-.56656NnN.......
-.34434nNn2......
-.......43.......
-.......43.......
-.......NnN56565.
-.......nNn34343.
-.......43.......
-....p..43.P.l...
-..l.PpP43pPlp...
-..pPqpqoqPqpqp..
-"""
-ICONE_ESCADA = """
-.......TT.......
-.....TTttTT.....
-...TTtTuuTtTT...
-.TTtTuuWWuuTtTT.
-.uuuuyWWWWyuuuu.
-...wWWzzzzWWy...
-...wWWzEezWWy...
-...kKPpegGpKk...
-..56666666665...
-.....443443.....
-...6777777765...
-.....434443.....
-...6777777765...
-.....443434.....
-..667777777655..
-.....434443.....
-"""
-ICONE_ESPANTALHO = """
-...........YX...
-.....JJjjH.XV...
-.....jjHjHYV....
-.....ffffFV.....
-..JjjjjjjjjHHI..
-.....SSSSSi.....
-.....SBSSBi.....
-.....hSSSSh.....
-.....smSSmi.....
-.p...ssmmsi...p.
-pPlaCCCNNCCaAPlP
-.pPAaC4554CaApPq
-.p..A.7665.A..p.
-.....a5554a.....
-.....qPpPqo.....
-......q43o......
-"""
 
 
 def main():
