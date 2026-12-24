@@ -95,8 +95,10 @@ public final class MatoNaTela {
 		p.idade = 0;
 	}
 
+	/** Comidos um a um; se ninguém vem, somem nos últimos dois segundos. */
 	private static int sobram(Punhado p) {
-		return p.comendo ? Mth.ceil(p.graos.size() * (1 - (float) p.idade / QuireraGoal.COME)) : p.graos.size();
+		final float parte = p.comendo ? 1 - (float) p.idade / QuireraGoal.COME : Math.min(1, (QuireraGoal.ESPERA - p.idade) / 40f);
+		return Mth.ceil(p.graos.size() * parte);
 	}
 
 	private static void desenhar(WorldRenderContext ctx) {
