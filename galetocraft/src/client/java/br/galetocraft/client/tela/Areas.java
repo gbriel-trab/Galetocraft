@@ -51,11 +51,6 @@ final class Areas {
 		return nome.equals(escolhida);
 	}
 
-	/** A pessoa está escolhendo pelo teclado (e não pelo mouse)? */
-	boolean peloTeclado() {
-		return escolhida != null;
-	}
-
 	private @Nullable Area achar(@Nullable String nome) {
 		return areas.stream().filter(a -> a.nome.equals(nome)).findFirst().orElse(null);
 	}
@@ -104,6 +99,11 @@ final class Areas {
 
 	private static int lado(Area de, Area a, int dx) {
 		return dx != 0 ? Math.abs(2 * a.y + a.h - 2 * de.y - de.h) : Math.abs(2 * a.x + a.w - 2 * de.x - de.w);
+	}
+
+	/** Quem o teclado escolheu, ou "". */
+	String escolhida() {
+		return escolhida == null ? "" : escolhida;
 	}
 
 	/** Para o teste automático: o meio de uma área pelo nome, ou null se ela não está na tela. */

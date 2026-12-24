@@ -38,9 +38,9 @@ public record Marco(String tipo, Identifier desenho, ResourceKey<Level> mundo, B
 		return Vec3.atBottomCenterOf(onde);
 	}
 
-	/** De longe, aparece na beira do mapinha mostrando o lado. */
-	boolean naBeira() {
-		return tipo.equals("mestre") || tipo.equals("vila") || nota != null;
+	/** Vale a viagem: de longe, aparece na beira dos mapas, mostrando o lado. */
+	public boolean importante() {
+		return tipo.equals("mestre") || tipo.equals("vila");
 	}
 
 	/** É o mesmo lugar, mesmo que o nome ou o desenho tenham mudado? */

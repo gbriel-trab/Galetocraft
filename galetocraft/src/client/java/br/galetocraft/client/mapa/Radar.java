@@ -89,15 +89,18 @@ public final class Radar {
 		vistos = List.of();
 	}
 
-	/** @param todos a regra do mundo e o filtro deixam ver os galetos; sem isso, só os do Apito */
-	void tique(ClientLevel mundo, LocalPlayer eu, boolean todos) {
+	/**
+	 * @param todos   a regra do mundo e o filtro deixam ver os galetos; sem isso, só os do Apito
+	 * @param seguido este aparece mesmo com o filtro desligado; −1 = nenhum
+	 */
+	void tique(ClientLevel mundo, LocalPlayer eu, boolean todos, int seguido) {
 		acesos.values().removeIf(ate -> mundo.getGameTime() >= ate);
 		final Descobertas sabe = Descobertas.de(eu);
 		final double alcance = DadosMapa.get().alcance();
 		porId.values().forEach(v -> v.aqui = false);
-		if (todos || !acesos.isEmpty())
+		if (todos || seguido >= 0 || !acesos.isEmpty())
 			for (Entity e : mundo.entitiesForRendering()) {
-				if (!(e instanceof GaloEntity g) || !mostra(g) || !todos && !acesos.containsKey(g.getId()))
+				if (!(e instanceof GaloEntity g) || !mostra(g) || !todos && g.getId() != seguido && !acesos.containsKey(g.getId()))
 					continue;
 				final double longe = Math.sqrt(Mth.square(g.getX() - eu.getX()) + Mth.square(g.getZ() - eu.getZ()));
 				final Especie especie = g.dadosEspecie();

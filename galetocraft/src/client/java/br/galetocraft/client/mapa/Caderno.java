@@ -50,10 +50,10 @@ final class Caderno {
 		return !f.lendo;
 	}
 
-	/** O jogador já viu esta coluna do mundo? (falso também se a folha não está na memória) */
-	boolean visto(int x, int z) {
+	/** A cor desta coluna do mundo; 0 = nunca vista, ou a folha dela não está na memória. */
+	int cor(int x, int z) {
 		final Folha f = folhas.get(ChunkPos.asLong(x >> 8, z >> 8));
-		return f != null && f.visto(x & 255, z & 255);
+		return f == null ? 0 : f.cor(x & 255, z & 255);
 	}
 
 	/** Esta folha, que vem do disco se é a primeira vez que alguém pede. */

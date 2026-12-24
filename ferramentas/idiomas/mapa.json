@@ -16,8 +16,8 @@
 
   "mapa.blocos": ["%s blocos", "%s blocks"],
   "mapa.longe": ["a %s blocos", "%s blocks away"],
-  "mapa.acima": ["%s blocos acima de você", "%s blocks above you"],
-  "mapa.abaixo": ["%s blocos abaixo de você", "%s blocks below you"],
+  "mapa.acima": ["%s blocos acima", "%s blocks above"],
+  "mapa.abaixo": ["%s blocos abaixo", "%s blocks below"],
   "mapa.rival": ["O galeto do seu rival", "Your rival's galeto"],
   "mapa.rival.vencido": ["O rival que você já venceu", "The rival you already beat"],
   "mapa.novo": ["Você nunca encontrou este", "You have never met this one"],

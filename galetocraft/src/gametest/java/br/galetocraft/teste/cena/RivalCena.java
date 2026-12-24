@@ -72,6 +72,7 @@ public final class RivalCena implements CenaNoJogo {
 		palco.conferir(RinhaNoPalco.ateOFim(palco, 20) >= 0, "a Rinha acaba");
 		palco.esperar(5);
 		palco.conferirIgual(Papel.RIVAL, papel(id), "perdeu: o indomado virou rival");
+		palco.conferir(MapaCena.noMapa(palco, "rival"), "o lugar da revanche entra no mapa");
 		palco.conferirIgual(31, nivel(id), "o rival subiu um nível");
 		palco.conferir(palco.noServidor(p -> {
 			final GaloEntity g = g(p, id);
@@ -160,6 +161,7 @@ public final class RivalCena implements CenaNoJogo {
 		palco.fazerNoServidor(br.galetocraft.rinha.GerenciadorRinhas::testeEnfraquecerAdversario);
 		palco.conferir(RinhaNoPalco.ateOFim(palco, 20) >= 0, "a revanche vencida acaba");
 		palco.conferirIgual(Papel.RIVAL_VENCIDO, papel(id), "venceu: o rival baixou a crista e ficou");
+		palco.conferir(!MapaCena.noMapa(palco, "rival"), "não há mais revanche a marcar no mapa");
 		palco.conferir(Ponteiro.feita(palco, br.galetocraft.meta.Caderneta.Meta.REVANCHE), "a caderneta marca a revanche");
 		palco.foto("3_vencido_na_hora");
 		palco.conferir(palco.noServidor(p -> Rivais.ehRival(g(p, id), p) && Rivais.entregue(g(p, id), p) && !g(p, id).desafiavel()), "entregue à Pena, sem mais luta");

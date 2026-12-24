@@ -46,8 +46,8 @@ final class Folha {
 		return tinta == null;
 	}
 
-	boolean visto(int px, int pz) {
-		return tinta != null && tinta.getPixel(px, pz) != 0;
+	int cor(int px, int pz) {
+		return tinta == null ? 0 : tinta.getPixel(px, pz);
 	}
 
 	/** Guarda as 256 cores do pedaço (px, pz) da folha, de 0 a 15; cor 0 não apaga o que já se viu ali. */

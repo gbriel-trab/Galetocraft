@@ -45,12 +45,15 @@ public class TelaNota extends TelaBase {
 
 	@Override
 	protected void init() {
-		final String antes = caixa == null ? nota.nome() : caixa.getValue();
+		final boolean abriu = caixa == null;
+		final String antes = abriu ? nota.nome() : caixa.getValue();
 		caixa = new EditBox(font, x0() + MARGEM + 5, y0() + 29, LARGURA - 2 * MARGEM - 10, 10, Textos.t("mapa.nota.nome"));
 		caixa.setBordered(false);
 		caixa.setTextColor(Terreiro.TEXTO);
 		caixa.setMaxLength(Apelidos.TAMANHO);
 		caixa.setValue(antes);
+		if (abriu)
+			caixa.setHighlightPos(0); // tudo escolhido: escrever já troca o nome do bioma
 		addWidget(caixa);
 		setInitialFocus(caixa);
 	}

@@ -50,6 +50,10 @@ public final class Rumo {
 		return lugar;
 	}
 
+	static int galeto() {
+		return galeto;
+	}
+
 	/** Por cinco segundos, penas douradas voam para lá. */
 	public static void mostrarCaminho(Vec3 onde) {
 		PenasDouradas.apontar(onde.add(0, 1, 0));

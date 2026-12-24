@@ -14,6 +14,7 @@ import br.galetocraft.client.mapa.Radar.Visto;
 import br.galetocraft.client.mapa.Vista.Ponto;
 import br.galetocraft.mapa.DadosMapa;
 import br.galetocraft.texto.Textos;
+import com.mojang.blaze3d.platform.Window;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.DeltaTracker;
@@ -91,6 +92,24 @@ public final class Mapinha {
 		return Math.min(Opcoes.mapinhaLado(), cabe >= 96 ? 96 : cabe >= 80 ? 80 : 64);
 	}
 
+	/** O canto de cima, à esquerda, da moldura: {x, y}, em pontos da tela. */
+	private static int[] canto(LocalPlayer eu) {
+		final Window janela = Minecraft.getInstance().getWindow();
+		final int direita = janela.getGuiScaledWidth() - lado() - FOLGA;
+		return switch (Opcoes.mapinhaCanto()) {
+			case CIMA_ESQUERDA -> new int[] { FOLGA, FOLGA_NORTE };
+			case CIMA_DIREITA -> new int[] { direita, FOLGA_NORTE + (eu.getActiveEffects().isEmpty() ? 0 : EFEITOS) };
+			// embaixo dele ainda cabe a plaquinha
+			case BAIXO_DIREITA -> new int[] { direita, janela.getGuiScaledHeight() - lado() - FOLGA_NORTE - 2 };
+		};
+	}
+
+	/** O meio dele na tela, {x, y}, em pontos. */
+	public static int[] meio() {
+		final int[] c = canto(Minecraft.getInstance().player);
+		return new int[] { c[0] + lado() / 2, c[1] + lado() / 2 };
+	}
+
 	/** Do meio até a moldura, em pixels da tela. */
 	private static int raio() {
 		return (lado() / 2 - ARO) * escala();
@@ -123,11 +142,7 @@ public final class Mapinha {
 	}
 
 	private static void desenhar(GuiGraphics g, LocalPlayer eu, float parte) {
-		final int escala = escala(), lado = lado(), raio = raio();
-		final Opcoes.Canto canto = Opcoes.mapinhaCanto();
-		final int x = canto == Opcoes.Canto.CIMA_ESQUERDA ? FOLGA : g.guiWidth() - lado - FOLGA;
-		final int y = canto == Opcoes.Canto.BAIXO_DIREITA ? g.guiHeight() - lado - FOLGA_NORTE - 8
-				: canto == Opcoes.Canto.CIMA_DIREITA && !eu.getActiveEffects().isEmpty() ? EFEITOS + FOLGA_NORTE : FOLGA_NORTE;
+		final int escala = escala(), lado = lado(), raio = raio(), x = canto(eu)[0], y = canto(eu)[1];
 		final Vec3 aqui = eu.getPosition(parte);
 		final float rumo = (float) Math.toRadians(eu.getViewYRot(parte) + 180);
 		final Vista vista = Vista.de(aqui.x, aqui.z, zoom(), Opcoes.mapinhaGira() ? -rumo : 0);
@@ -182,7 +197,7 @@ public final class Mapinha {
 		marcos.sort(Comparator.comparing((Marco m) -> !Rumo.ehEste(m)).thenComparingDouble(m -> vista.ponto(m.meio()).longe()));
 		for (Marco m : marcos) {
 			final Ponto p = vista.ponto(m.meio()), na = p.a(raio);
-			if (p.longe() < some || !m.naBeira() && !Rumo.ehEste(m) || apertado(na, ocupados, escala))
+			if (p.longe() < some || !m.importante() && m.nota() == null && !Rumo.ehEste(m) || apertado(na, ocupados, escala))
 				continue;
 			ocupados.add(na);
 			if (Rumo.ehEste(m))

@@ -51,6 +51,8 @@ public class TelaMapa extends TelaBase {
 	private static final int MEDALHAO = 18, FIGURA = 28, COLUNA = 22, FAIXA = 24, CARTAO = 132;
 	/** O papel do mapa, dentro da tábua. */
 	private static final int X0 = 11, Y0 = 21;
+	/** Do meio de um desenho da beira até o fim do papel. */
+	private static final int BEIRA = 20;
 	/** Quantas folhas de 256 blocos cabem na tela, no máximo: mais longe que isto pesaria na memória. */
 	private static final int FOLHAS = 200;
 	/** Na primeira vez, a altura do mapa mostra uns tantos blocos: o círculo dos galetos cabe inteiro. */
@@ -186,11 +188,11 @@ public class TelaMapa extends TelaBase {
 		conferirEscolha();
 		cartao = null;
 		if (escolha != null)
-			cartao = desenharCartao(g, eu, escolha, mx, my, true);
+			cartao = desenharCartao(g, eu, escolha, vista().ponto(escolha.onde()), mx, my, true);
 		toque.contorno(g);
 		final Alvo sobre = noPapel(mx, my) && !noCartao(mx, my) && !segurando ? embaixo(mx, my) : null;
 		if (sobre != null && !mesma(sobre))
-			desenharCartao(g, eu, escolha(sobre), mx, my, false);
+			desenharCartao(g, eu, escolha(sobre), sobre.onde(), mx, my, false);
 	}
 
 	/** O chão, os lugares, os galetos e o jogador, dentro da beira do papel. */
@@ -208,6 +210,7 @@ public class TelaMapa extends TelaBase {
 			ateOnde(g, aqui, (int) (DadosMapa.get().alcance() * zoom.vezes()), escala);
 		final List<Alvo> todos = Icones.lugares(g, Mapa.marcos(), vista, escala, p -> 255);
 		todos.addAll(Icones.galetos(g, Radar.juntar(Mapa.radar().vistos(), zoom.vezes(), MEDALHAO * escala), vista, MEDALHAO, escala, parte, p -> 255));
+		todos.addAll(naBeira(g, vista, escala));
 		alvos = todos;
 		final Figuras seta = new Figuras(g, MEDALHAO * escala);
 		seta.marca(Marca.EU, aqui.x(), aqui.y(), 1, (float) Math.toRadians(eu.getViewYRot(parte) + 180), -1);
@@ -217,6 +220,25 @@ public class TelaMapa extends TelaBase {
 		sprite(g, "quadro", X0 - 2, Y0 - 2, x1() - X0 + 4, y1() - Y0 + 4);
 		sprite(g, "rosa", X0 + 9, Y0 + 9, 33, 33);
 		regua(g);
+	}
+
+	/** O Mestre, a vila e o que a pessoa segue, quando estão fora do papel: na beira, com a ponta para o lado deles. */
+	private List<Alvo> naBeira(GuiGraphics g, Vista vista, int escala) {
+		final double l = ((x1() - X0) / 2.0 - BEIRA) * escala, a = ((y1() - Y0) / 2.0 - BEIRA) * escala;
+		final List<Alvo> naBeira = new ArrayList<>();
+		final Figuras pontas = new Figuras(g, MEDALHAO * escala);
+		for (Marco m : Mapa.marcos()) {
+			final Ponto p = vista.ponto(m.meio());
+			final double k = Math.min(l / Math.max(1, Math.abs(p.x())), a / Math.max(1, Math.abs(p.y())));
+			if (k >= 1 || !m.importante() && !Rumo.ehEste(m))
+				continue;
+			final Ponto na = new Ponto((int) (p.x() * k), (int) (p.y() * k)), ponta = na.a(na.longe() + 12 * escala);
+			pontas.marca(Marca.PONTA, ponta.x(), ponta.y(), 1, p.rumo(), -1);
+			Icones.desenho(g, m.desenho(), na.x(), na.y(), escala, 255);
+			naBeira.add(new Alvo(na, null, m));
+		}
+		pontas.desenhar(g);
+		return naBeira;
 	}
 
 	/** O círculo pontilhado em volta do jogador: é até ali que os galetos aparecem. */
@@ -333,7 +355,10 @@ public class TelaMapa extends TelaBase {
 			final Grupo e = especies.get(i);
 			final Visto v = e.quem();
 			final int x = inicio + i * 28;
-			final boolean sobre = toque.por("perto." + v.especie.id(), x, y + 1, 26, FAIXA - 2, mx, my, () -> irAte(v));
+			final boolean sobre = toque.por("perto." + v.especie.id(), x, y + 1, 26, FAIXA - 2, mx, my, () -> {
+				irAte(v.onde(1));
+				escolha = new Escolha(v, null, null);
+			});
 			if (sobre)
 				g.fill(x, y + 1, x + 26, y + FAIXA - 1, 0x40FFF0A0);
 			figura(g, x + 12, y + FAIXA / 2, MEDALHAO, v, v.conhecido, -1);
@@ -363,12 +388,10 @@ public class TelaMapa extends TelaBase {
 		return l;
 	}
 
-	private void irAte(Visto v) {
-		final Vec3 p = v.onde(1);
-		meioX = p.x;
-		meioZ = p.z;
+	private void irAte(Vec3 onde) {
+		meioX = onde.x;
+		meioZ = onde.z;
 		solto = true;
-		escolha = new Escolha(v, null, null);
 	}
 
 	// ------------------------------------------------------------------ o cartão
@@ -403,13 +426,12 @@ public class TelaMapa extends TelaBase {
 	}
 
 	/** Desenha o cartão ao lado da coisa, sem sair do papel. Com {@code botoes}, é o que a pessoa abriu. Devolve {x, y, w, h}. */
-	private int[] desenharCartao(GuiGraphics g, LocalPlayer eu, Escolha e, int mx, int my, boolean botoes) {
+	private int[] desenharCartao(GuiGraphics g, LocalPlayer eu, Escolha e, Ponto p, int mx, int my, boolean botoes) {
 		final int figura = e.chao() != null ? 0 : e.galeto() != null ? FIGURA + 8 : 22;
 		final List<FormattedCharSequence> l = linhas(eu, e, CARTAO - 12 - figura);
 		final List<Botao> lista = botoes ? botoes(e) : List.of();
 		final int w = botoes ? CARTAO : Math.min(CARTAO, 12 + figura + l.stream().mapToInt(font::width).max().orElse(0));
 		final int texto = Math.max(l.size() * 10, e.galeto() != null ? FIGURA + 4 : 14), h = texto + 10 + lista.size() * 18;
-		final Ponto p = vista().ponto(e.onde());
 		final int tx = cx() + p.x() / escala(), ty = cy() + p.y() / escala();
 		final int lado = tx + 14 + w <= x1() - 2 ? tx + 14 : tx - 14 - w;
 		final int x = Math.clamp(lado, X0 + 2, x1() - 2 - w), y = Math.clamp(ty - texto / 2 - 5, Y0 + 2, y1() - 2 - h);
@@ -537,9 +559,12 @@ public class TelaMapa extends TelaBase {
 
 	private void clicar(double x, double y) {
 		final Alvo a = embaixo(x, y);
-		if (a != null)
+		if (a != null) {
 			escolha = escolha(a);
-		else if (escolha != null)
+			final double[] la = naTela(escolha.onde().x, escolha.onde().z);
+			if (!noPapel(la[0], la[1]))
+				irAte(escolha.onde());
+		} else if (escolha != null)
 			escolha = null;
 		else {
 			final Vista v = vista();
@@ -566,7 +591,7 @@ public class TelaMapa extends TelaBase {
 			escolha = null;
 			return true;
 		}
-		if (!toque.peloTeclado()) {
+		if (toque.escolhida().isEmpty()) {
 			final int dx = e.isLeft() || e.key() == GLFW.GLFW_KEY_A ? 1 : e.isRight() || e.key() == GLFW.GLFW_KEY_D ? -1 : 0;
 			final int dy = e.isUp() || e.key() == GLFW.GLFW_KEY_W ? 1 : e.isDown() || e.key() == GLFW.GLFW_KEY_S ? -1 : 0;
 			if (dx != 0 || dy != 0) {

@@ -46,6 +46,8 @@ public final class Mapa {
 	public static final KeyMapping TECLA_MARCAR = tecla("marcar", InputConstants.KEY_B);
 	/** Quantos tiques é "segurar"; de quanto em quanto o chão vai para o disco; a que distância B muda a marca que já existe. */
 	private static final int SEGURAR = 10, SALVAR = 1200, MESMA_MARCA = 4;
+	/** Até onde o rival anda em volta do lugar em que espera, em blocos. */
+	private static final int ESPERA = 24;
 
 	private static final Varredura VARREDURA = new Varredura();
 	private static final Radar RADAR = new Radar();
@@ -102,12 +104,17 @@ public final class Mapa {
 		caderno.tique(mc.screen instanceof TelaMapa);
 		if (++tiques % SALVAR == 0)
 			caderno.salvar();
-		RADAR.tique(m, eu, conhecidos.galetos() && Filtro.GALETOS.ligado());
+		RADAR.tique(m, eu, conhecidos.galetos() && Filtro.GALETOS.ligado(), conhecidos.galetos() ? Rumo.galeto() : -1);
 		marcos = Stream.concat(conhecidos.lugares().stream().map(Marco::de), Notas.de(eu).stream().map(Marco::de))
-				.filter(a -> a.mundo() == m.dimension() && Filtro.de(a.tipo()).ligado()).toList();
+				.filter(a -> a.mundo() == m.dimension() && (Rumo.ehEste(a) || Filtro.de(a.tipo()).ligado() && !rivalAVista(a))).toList();
 		Rumo.tique(mc, eu, marcos, RADAR);
 		Mapinha.tique();
 		escurecer(m, eu);
+	}
+
+	/** O próprio rival já aparece ali, com o anel vermelho: o lugar dele não precisa aparecer também. */
+	private static boolean rivalAVista(Marco a) {
+		return a.tipo().equals("rival") && RADAR.vistos().stream().anyMatch(v -> v.marca == Figuras.Marca.RIVAL && a.onde().closerToCenterThan(v.onde(1), ESPERA));
 	}
 
 	private static void abrir(Minecraft mc, ClientLevel m) {
@@ -211,7 +218,7 @@ public final class Mapa {
 		return RADAR;
 	}
 
-	/** Os lugares e as marcas desta dimensão que os filtros deixam ver. */
+	/** Os lugares e as marcas desta dimensão que os filtros deixam ver, e o que a pessoa segue. */
 	public static List<Marco> marcos() {
 		return marcos;
 	}
@@ -228,6 +235,11 @@ public final class Mapa {
 
 	/** O jogador já viu esta coluna do mundo? */
 	public static boolean visto(int x, int z) {
-		return caderno != null && caderno.visto(x, z);
+		return cor(x, z) != 0;
+	}
+
+	/** A cor desta coluna do mundo no mapa; 0 = nunca vista, ou a folha dela não está na memória. */
+	public static int cor(int x, int z) {
+		return caderno == null ? 0 : caderno.cor(x, z);
 	}
 }

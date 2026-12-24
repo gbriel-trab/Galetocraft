@@ -28,14 +28,26 @@ public final class Icones {
 	/** De quanto em quanto o anel do Apito cresce e some, em tiques, e até que tamanho. */
 	private static final int PULSO = 24;
 	private static final float CRESCE = 0.9f;
+	/** O anel em volta de um lugar, em pontos: os desenhos têm uns 15. */
+	private static final int ANEL = 18;
+
+	/** Os cantos do medalhão, na ordem em que a setinha os prefere. O número de quantos são começa do terceiro. */
+	private static final int[][] CANTOS = { { 1, -1 }, { -1, -1 }, { 1, 1 }, { -1, 1 } };
 
 	/** Uma coisa desenhada: onde ficou o meio dela, em pixels a partir do meio do mapa, e o que é (um dos dois). */
 	public record Alvo(Ponto onde, @Nullable Grupo grupo, @Nullable Marco marco) {}
 
 	private Icones() {}
 
-	/** Desenha os lugares que o filtro deixa ver. O último da lista fica por cima. */
+	/** Desenha os lugares que o filtro deixa ver, com um anel em volta do que a pessoa segue. O último da lista fica por cima. */
 	public static List<Alvo> lugares(GuiGraphics g, List<Marco> marcos, Vista vista, int escala, ToIntFunction<Ponto> opacidade) {
+		final Marco rumo = Rumo.lugar();
+		if (rumo != null && marcos.stream().anyMatch(Rumo::ehEste)) {
+			final Ponto p = vista.ponto(rumo.meio());
+			final Figuras anel = new Figuras(g, ANEL * escala);
+			anel.marca(Marca.ESCOLHIDO, p.x(), p.y(), 1, 0, ARGB.white(opacidade.applyAsInt(p)));
+			anel.desenhar(g);
+		}
 		final List<Alvo> onde = new ArrayList<>();
 		for (Marco m : marcos) {
 			final Ponto p = vista.ponto(m.meio());
@@ -72,14 +84,34 @@ public final class Icones {
 		final int longe = diametro / 2 * escala;
 		for (Alvo a : onde) {
 			final Visto v = a.grupo().quem();
-			final int forca = opacidade.applyAsInt(a.onde()) * v.opacidade(parte) / 255, x = a.onde().x(), y = a.onde().y();
-			if (a.grupo().quantos() > 1)
-				desenho(g, GaletocraftMod.id("mapa/grupo_" + Math.min(10, a.grupo().quantos())), x + longe, y + longe - escala, escala, forca);
+			final int forca = opacidade.applyAsInt(a.onde()) * v.opacidade(parte) / 255;
 			final double sobe = v.quem.getY() - meuAndar;
-			if (Math.abs(sobe) >= andar)
-				desenho(g, sobe > 0 ? ACIMA : ABAIXO, x + longe, y - longe + escala, escala, forca);
+			int ocupado = -1;
+			if (Math.abs(sobe) >= andar) {
+				ocupado = canto(a.onde(), longe, escala, 0, -1, opacidade);
+				noCanto(g, sobe > 0 ? ACIMA : ABAIXO, a.onde(), longe, escala, ocupado, forca);
+			}
+			if (a.grupo().quantos() > 1)
+				noCanto(g, GaletocraftMod.id("mapa/grupo_" + Math.min(10, a.grupo().quantos())), a.onde(), longe, escala, canto(a.onde(), longe, escala, 2, ocupado, opacidade), forca);
 		}
 		return onde;
+	}
+
+	/** O primeiro canto livre, a partir deste, que não passa da beira do mapa. */
+	private static int canto(Ponto p, int longe, int escala, int de, int ocupado, ToIntFunction<Ponto> opacidade) {
+		for (int i = de; i < de + CANTOS.length; i++)
+			if (i % CANTOS.length != ocupado && opacidade.applyAsInt(noCanto(p, longe, escala, i % CANTOS.length)) == 255)
+				return i % CANTOS.length;
+		return de;
+	}
+
+	private static Ponto noCanto(Ponto p, int longe, int escala, int canto) {
+		return new Ponto(p.x() + CANTOS[canto][0] * longe, p.y() + CANTOS[canto][1] * (longe - escala));
+	}
+
+	private static void noCanto(GuiGraphics g, Identifier qual, Ponto p, int longe, int escala, int canto, int forca) {
+		final Ponto onde = noCanto(p, longe, escala, canto);
+		desenho(g, qual, onde.x(), onde.y(), escala, forca);
 	}
 
 	/** Um galeto com os anéis dele: o do Apito pulsa. */
@@ -98,7 +130,7 @@ public final class Icones {
 	}
 
 	/** Um sprite do mapa no tamanho dele, com o meio neste ponto. */
-	static void desenho(GuiGraphics g, Identifier qual, int x, int y, int escala, int forca) {
+	public static void desenho(GuiGraphics g, Identifier qual, int x, int y, int escala, int forca) {
 		final SpriteContents c = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.GUI).getSprite(qual).contents();
 		final int l = c.width() * escala, a = c.height() * escala;
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, qual, x - l / 2, y - a / 2, l, a, ARGB.white(forca));

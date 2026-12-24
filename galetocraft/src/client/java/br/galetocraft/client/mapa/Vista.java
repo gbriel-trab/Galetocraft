@@ -47,12 +47,12 @@ public record Vista(double x, double z, Zoom zoom, float giro) {
 		}
 
 		/** O rumo deste ponto visto do meio: em radianos, 0 em cima, no sentido do relógio. */
-		float rumo() {
+		public float rumo() {
 			return (float) Math.atan2(x, -y);
 		}
 
 		/** Neste mesmo rumo, a esta distância do meio. */
-		Ponto a(double raio) {
+		public Ponto a(double raio) {
 			final double l = Math.max(1, longe());
 			return new Ponto((int) Math.rint(x * raio / l), (int) Math.rint(y * raio / l));
 		}
