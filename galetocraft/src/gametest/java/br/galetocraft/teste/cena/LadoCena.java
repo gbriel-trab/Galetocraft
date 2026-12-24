@@ -27,9 +27,11 @@ import br.galetocraft.rinha.AcessoRinha;
 import br.galetocraft.rinha.EventosRinha;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -50,6 +52,7 @@ public final class LadoCena implements CenaNoJogo {
 		PlumasCena.ouvir();
 		parte("mato", this::mato);
 		parte("grandes", this::grandes);
+		parte("perto", this::perto);
 		parte("rival", this::rival);
 		parte("estreia", this::estreia);
 		parte("treino", this::treino);
@@ -162,6 +165,34 @@ public final class LadoCena implements CenaNoJogo {
 		palco.bando("wukoco:50", "cocorrego:50", "renacoco:50", "sirenoco:50", "castoroco:50");
 		palco.conferir(LutaDeTeste.contraIndomado(palco, "quartzalo:50"), "entre grandes a Rinha abre");
 		conferir("grandes");
+	}
+
+	private void perto() {
+		perto("cocorak", true);
+		perto("cocorrego", true);
+		perto("taturico", false);
+	}
+
+	/** Lançado a quatro blocos, o rosto de um galeto alto ficaria atrás do cartão: quem lança recua. Com um baixinho, fica onde está. */
+	private void perto(String especie, boolean recua) {
+		palco.limpar();
+		palco.bando(especie + ":20", "axococo:12");
+		palco.comando("tp @p 0.5 -60 0 0 10");
+		palco.comando("summon galetocraft:quartzalo 0.5 -60 4 {Rotation:[180f,0f],NoAI:1b}");
+		palco.esperar(10);
+		palco.fazerNoServidor(p -> p.lookAt(EntityAnchorArgument.Anchor.EYES, LutaDeTeste.indomados(p).getFirst().getEyePosition()));
+		palco.esperar(4);
+		palco.conferir(LutaDeTeste.lancar(palco), especie + " de perto: a Rinha abre");
+		conferir("perto_" + especie);
+		final int id = palco.noServidor(p -> AcessoRinha.emCampo(p)[0].getId());
+		final double rosto = palco.noCliente(mc -> {
+			final Entity e = mc.level.getEntity(id);
+			return (1 - mc.gameRenderer.projectPointToScreen(e.position().add(0, 0.9 * e.getBbHeight(), 0)).y) / 2 * mc.getWindow().getGuiScaledHeight();
+		});
+		palco.conferir(rosto > 62, String.format(Locale.ROOT, "%s: o rosto aparece embaixo do cartão (y %.0f)", especie, rosto));
+		final double recuou = 0.5 - palco.noServidor(p -> p.getZ());
+		palco.conferir(recua ? recuou > 1 && recuou < 5 : recuou == 0, String.format(Locale.ROOT, "%s: quem lançou recuou %.1f", especie, recuou));
+		fugir();
 	}
 
 	private void rival() {
@@ -327,6 +358,9 @@ public final class LadoCena implements CenaNoJogo {
 		palco.log(nome + ": " + palco.noServidor(p -> Arrays.stream(AcessoRinha.emCampo(p)).map(g -> String.format(Locale.ROOT, "%.1f %.1f %.1f", g.getX(), g.getY(), g.getZ())).toList()));
 		palco.conferirIgual(lado, veio, nome + ": onde o seu pousou");
 		semFaixa();
+		final double[][] v = vultos(palco);
+		if ("à esquerda".equals(lado))
+			palco.conferir(v[0][2] < v[1][0], String.format(Locale.ROOT, "%s: o seu não tapa o outro (acaba em x %.0f, o outro começa em %.0f)", nome, v[0][2], v[1][0]));
 		palco.foto("pouso_" + nome);
 		fugir();
 		palco.comando("effect clear @p");

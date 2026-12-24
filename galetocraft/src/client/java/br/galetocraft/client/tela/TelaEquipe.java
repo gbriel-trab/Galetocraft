@@ -144,7 +144,7 @@ public class TelaEquipe extends TelaBase {
 		if (eq.recebeuPena() && minecraft != null && minecraft.player != null
 				&& !minecraft.player.getInventory().contains((ItemStack i) -> i.is(ModItens.PENA_CAPTURA))) {
 			final int nx = x0 + LARGURA - 26, ny = y0 - 5;
-			final boolean s = Galinheiro.sobre(mx, my, nx, ny, 18, 18);
+			final boolean s = toque.ler("sem_pena", nx, ny, 18, 18, mx, my);
 			Terreiro.placa(g, nx, ny, 18, 18, s, false);
 			item(g, new ItemStack(ModItens.PENA_CAPTURA), nx + 3, ny + 3);
 			g.drawString(font, "?", nx + 12, ny + 9, Terreiro.DOURADO, true);
@@ -272,7 +272,10 @@ public class TelaEquipe extends TelaBase {
 		final int corte = inteiro.indexOf(' ', esp == null ? 0 : esp.nome().length());
 		if (corte < 0)
 			return List.of(LivroAntigo.caber(font, inteiro, NOME_L));
-		return List.of(LivroAntigo.caber(font, inteiro.substring(0, corte), NOME_L),
-				LivroAntigo.caber(font, inteiro.substring(corte + 1), NOME_L));
+		final List<String> l = List.of(inteiro.substring(0, corte), inteiro.substring(corte + 1));
+		if (l.stream().allMatch(s -> font.width(s) <= NOME_L))
+			return l;
+		final List<String> outras = LivroAntigo.emDuas(font, inteiro, NOME_L, NOME_L);
+		return outras != null ? outras : l.stream().map(s -> LivroAntigo.caber(font, s, NOME_L)).toList();
 	}
 }

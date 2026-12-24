@@ -207,8 +207,12 @@ public class TelaEscada extends TelaBase {
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite("fita_" + Fita.de(Math.round(onde)).id()), ex + ESCADA_L - 26 + pulo, fy - pulo / 2, 21, 17);
 		g.disableScissor();
 		g.renderOutline(x - 1, y - 1, CENA_L + 2, CENA_A + 2, COR_BORDA_FRACA);
-		if (Galinheiro.sobre(mx, my, x, y + CASA_A, CENA_L, CENA_A - CASA_A))
-			quemEsta(g, mx, my, (pe - my + PASSO - 1) / PASSO);
+		// quem já chegou num degrau: o nome sai na dica
+		for (int n = Math.max(1, (int) desce); topo(pe, n) > y + CASA_A - 6; n++) {
+			final List<Component> quem = quemEsta(n);
+			if (!quem.isEmpty() && toque.ler("degrau" + n, x, topo(pe, n), CENA_L, Math.min(PASSO, baixo - topo(pe, n)), mx, my))
+				dica(g, mx, my, quem.toArray(Component[]::new));
+		}
 	}
 
 	private static int topo(int pe, int n) {
@@ -219,13 +223,12 @@ public class TelaEscada extends TelaBase {
 		return minecraft.player != null && r.nome().equals(minecraft.player.getGameProfile().name());
 	}
 
-	/** Com o mouse num degrau marcado, o nome de quem chegou até ali. */
-	private void quemEsta(GuiGraphics g, int mx, int my, int degrau) {
+	/** O nome de quem chegou até este degrau. */
+	private List<Component> quemEsta(int degrau) {
 		final List<Component> l = new ArrayList<>();
 		if (degrau > 0 && degrau == escada.degrau())
 			l.add(Textos.t("escada.tela.sua_fita"));
 		escada.amigos().stream().filter(r -> r.degrau() == degrau).forEach(r -> l.add(Component.literal(r.nome()).append(" · ").append(Textos.t("escada.tela.recorde", r.degrau()))));
-		if (!l.isEmpty())
-			dica(g, mx, my, l.toArray(Component[]::new));
+		return l;
 	}
 }

@@ -5,6 +5,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.captura.EscolhaInicial;
@@ -17,7 +18,7 @@ import br.galetocraft.texto.Textos.Lingua;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -49,11 +50,6 @@ public class TelaGaletario extends TelaBase {
 	private static int abaLembrada = 0;
 	private int aba;
 	private final Lingua lingua = Lingua.daTela();
-
-	private record Area(int x, int y, int w, int h, Runnable acao) {}
-
-	private final List<Area> areas = new ArrayList<>();
-	private final Marcadores marcadores = new Marcadores();
 
 	public TelaGaletario() {
 		this(abaLembrada);
@@ -96,7 +92,6 @@ public class TelaGaletario extends TelaBase {
 		super.render(g, mouseX, mouseY, tick);
 		toque.comecar();
 		final int mx = toque.ponteiroX(mouseX), my = toque.ponteiroY(mouseY);
-		areas.clear();
 		final LivroAntigo.Paginas lv = LivroAntigo.desenhar(g, font, width, height, Textos.s("especie.livro"));
 		final int py = lv.py(), ph = lv.ph(), meio = lv.meio(), pe = lv.pe(), pd = lv.pd();
 
@@ -114,7 +109,7 @@ public class TelaGaletario extends TelaBase {
 		LivroAntigo.numeroPagina(g, font, (meio + pd) / 2, py + ph - 11, String.valueOf(pag + 1));
 
 		// as fitas (abas) penduradas na faixa de couro do topo e as orelhas da beira
-		marcadores.desenhar(g, font, lv, this, aba, null, k -> {
+		Marcadores.desenhar(g, font, toque, lv, this, aba, null, k -> {
 			aba = k;
 			abaLembrada = k;
 		}, mx, my);
@@ -250,7 +245,7 @@ public class TelaGaletario extends TelaBase {
 		}
 		int sob = -1;
 		for (int i = 0; i < 6; i++)
-			if (dist(mx, my, pos[i][0], pos[i][1]) <= R_ELEM)
+			if (toque.ler("elemento" + i, Math.round(pos[i][0]) - R_ELEM, Math.round(pos[i][1]) - R_ELEM, 2 * R_ELEM, 2 * R_ELEM + 1, mx, my))
 				sob = i;
 
 		// setas a tinta; com o mouse num elemento, só as dele ficam fortes
@@ -331,14 +326,14 @@ public class TelaGaletario extends TelaBase {
 				ty += 10;
 			}
 			ly = Math.max(ly + 18, ty + 5);
-			if (mx >= x && mx < x + w && my >= top && my < ly)
+			if (toque.ler("legenda" + i, x, top, w, ly - top, mx, my))
 				dica = font.split(Component.literal(dicas[i]), 210);
 		}
 
 		// a lição, com selo de cera
 		ornamento(g, x, ly + 1, w);
 		final int sy = Math.max(ly + 8, y + h - 26);
-		final boolean s = mx >= x && mx < x + w && my >= sy - 2 && my < sy + 26;
+		final boolean s = toque.ler("troque", x, sy - 2, w, 26, mx, my);
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite("selo"), x, sy, 22, 22);
 		g.drawString(font, "⇄", x + 7, sy + 7, s ? 0xFFFFE08A : DOURADO, false);
 		g.drawString(font, Textos.s("galetario.desvantagem"), x + 28, sy + 2, TINTA, false);
@@ -375,7 +370,10 @@ public class TelaGaletario extends TelaBase {
 			final br.galetocraft.captura.Descobertas.Conhecimento con = desc.conhecimento(e.id());
 			final boolean capturada = con == br.galetocraft.captura.Descobertas.Conhecimento.CAPTURADA;
 			final boolean conhecida = con != br.galetocraft.captura.Descobertas.Conhecimento.DESCONHECIDA, noJogo = EscolhaInicial.disponivel(e);
-			final boolean s = mx >= cx && mx < cx + cw && my >= cy && my < cy + ch;
+			final boolean s = conhecida ? toque.por("especie" + n, cx, cy, cw, ch, mx, my, () -> minecraft.setScreen(new TelaEspecie(this, e)))
+					: toque.ler("especie" + n, cx, cy, cw, ch, mx, my);
+			if (conhecida)
+				toque.folha();
 
 			// prancha: moldura fina a tinta com fundo levemente mais escuro
 			g.fill(cx, cy, cx + cw, cy + ch, conhecida && s ? 0x30A0783C : 0x18A0783C);
@@ -412,10 +410,6 @@ public class TelaGaletario extends TelaBase {
 					dica.addAll(font.split(Textos.t(capturada ? "galetario.capturado" : "galetario.encontrado")
 							.withColor(capturada ? 0xFFC23D : 0xDCC3A0), 200));
 					dica.addAll(font.split(Textos.t("galetario.ver_especie").withColor(0xDCC3A0), 200));
-					areas.add(new Area(cx, cy, cw, ch, () -> {
-						if (minecraft != null)
-							minecraft.setScreen(new TelaEspecie(this, e));
-					}));
 				} else
 					dica.addAll(font.split(Textos.t(noJogo ? "galetario.nao_encontrado" : "galetario.em_breve"), 200));
 				dica.addAll(DicaPista.linhas(font, desc, e));
@@ -444,7 +438,7 @@ public class TelaGaletario extends TelaBase {
 
 	private Galolpeteca galolpeteca() {
 		if (galolpeteca == null)
-			galolpeteca = new Galolpeteca(font);
+			galolpeteca = new Galolpeteca(font, toque);
 		return galolpeteca;
 	}
 
@@ -452,7 +446,7 @@ public class TelaGaletario extends TelaBase {
 
 	private PaginaPlumas plumas() {
 		if (plumas == null)
-			plumas = new PaginaPlumas(font);
+			plumas = new PaginaPlumas(font, toque);
 		return plumas;
 	}
 
@@ -492,32 +486,17 @@ public class TelaGaletario extends TelaBase {
 
 	@Override
 	public boolean mouseScrolled(double mx, double my, double sx, double sy) {
-		if (aba == 2) {
-			galolpeteca().rolar(sy);
-			return true;
-		}
-		return super.mouseScrolled(mx, my, sx, sy);
+		if (aba != 2)
+			return super.mouseScrolled(mx, my, sx, sy);
+		Galolpeteca.virar(-(int) Math.signum(sy));
+		return true;
 	}
 
 	@Override
-	public boolean mouseClicked(MouseButtonEvent evento, boolean duplo) {
-		if (aba == 3 && plumas != null && plumas.clicar(evento.x(), evento.y()))
-			return true;
-		if (aba == 2 && galolpeteca != null)
-			for (Galolpeteca.Area a : galolpeteca.areas)
-				if (evento.x() >= a.x() && evento.x() < a.x() + a.w() && evento.y() >= a.y() && evento.y() < a.y() + a.h()) {
-					a.acao().run();
-					return true;
-				}
-		if (marcadores.clicar(evento.x(), evento.y()))
-			return true;
-		for (int i = areas.size() - 1; i >= 0; i--) {
-			final Area a = areas.get(i);
-			if (evento.x() >= a.x() && evento.x() < a.x() + a.w() && evento.y() >= a.y() && evento.y() < a.y() + a.h()) {
-				a.acao().run();
-				return true;
-			}
-		}
-		return super.mouseClicked(evento, duplo);
+	public boolean keyPressed(KeyEvent evento) {
+		if (aba != 2 || evento.key() != InputConstants.KEY_PAGEUP && evento.key() != InputConstants.KEY_PAGEDOWN)
+			return super.keyPressed(evento);
+		Galolpeteca.virar(evento.key() == InputConstants.KEY_PAGEDOWN ? 1 : -1);
+		return true;
 	}
 }

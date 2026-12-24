@@ -1,4 +1,11 @@
 {
+  "plantel.na_mao": ["Escolha o lugar novo", "Pick its new spot"],
+  "orelha.caderneta": ["Caderneta", "Notebook"],
+  "orelha.recados": ["Recados", "Messages"],
+  "orelha.cartela": ["Cartela", "Yard card"],
+  "orelha.alas": ["Quadros", "Portraits"],
+  "orelha.estandarte": ["Estandarte", "Banner"],
+  "orelha.mapa": ["Mapa", "Map"],
   "tela.voltar": ["‹ Voltar", "‹ Back"],
   "tela.fechar": ["Fechar ✕", "Close ✕"],
   "tela.golpes": ["Golpes", "Moves"],
