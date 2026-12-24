@@ -137,14 +137,13 @@ public final class Galistas {
 				for (GalistaEntity g : List.copyOf(ATIVOS))
 					if (!((ServerLevel) g.level()).isPositionEntityTicking(g.blockPosition()))
 						g.sumir(false);
-			if (servidor.getTickCount() % DadosGalista.get().intervalo() == 0)
-				for (ServerPlayer p : List.copyOf(servidor.getPlayerList().getPlayers()))
-					if (podeReceber(p) && (A_VISITAR.contains(p.getUUID()) || p.getRandom().nextDouble() < DadosGalista.get().chance())) {
-						if (trazer(p) == null)
-							A_VISITAR.add(p.getUUID());
-						else
-							A_VISITAR.remove(p.getUUID());
-					}
+			for (ServerPlayer p : List.copyOf(servidor.getPlayerList().getPlayers()))
+				if (Estrada.vez(p, DadosGalista.get().intervalo()) && podeReceber(p) && (A_VISITAR.contains(p.getUUID()) || p.getRandom().nextDouble() < DadosGalista.get().chance())) {
+					if (trazer(p) == null)
+						A_VISITAR.add(p.getUUID());
+					else
+						A_VISITAR.remove(p.getUUID());
+				}
 		});
 		ServerPlayerEvents.LEAVE.register(p -> A_VISITAR.remove(p.getUUID()));
 		Lugares.fonte(Galistas::noMapa);
