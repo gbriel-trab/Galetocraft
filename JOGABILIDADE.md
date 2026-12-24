@@ -465,7 +465,7 @@ Quem mora longe de vila também recebe visita.
 
 | Quem | Como chega | O que faz |
 |---|---|---|
-| **Mascate** | por terra, montado num Cabacocó com manta, balaios, panelas e a mala | apeia perto do jogador, abre a mala e a toalha no chão e vende até o fim da tarde. Sem um canto plano por perto, vende de cima da sela |
+| **Mascate** | por terra, montado num Cabacocó com manta, balaios, panelas e a mala | apeia perto do jogador, abre a mala e a toalha no chão e vende até o fim da tarde, com o galeto esperando logo atrás. Sem um canto plano em que caibam os dois, vende de cima da sela |
 | **Regatão** | por rio, lago ou mar, remando uma canoa de tolda com carranca de galeto | encosta de lado na água mais perto e vende dali mesmo |
 | **Feira no sino** | três ou quatro feirantes a pé, com a barraca enrolada nas costas | armam em volta do sino, cada um com o toldo do ofício dele, e ao entardecer desmontam, um depois do outro |
 
