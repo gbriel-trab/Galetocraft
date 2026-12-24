@@ -212,13 +212,15 @@ public final class ClaroesCena implements CenaNoJogo {
 
 	/**
 	 * A captura, com o maior dos galetos e com o mais claro: ele bate as asas e clareia a cada batida da pedra, e no fim a luz
-	 * estoura. No mato, tão de perto quanto dá para ver ele inteiro; na Rinha, também na acelerada, em que tudo vem mais junto.
+	 * estoura. No mato, tão de perto quanto dá para ver ele inteiro, e quase encostado, quando ele enche a tela; na Rinha,
+	 * também na acelerada, em que tudo vem mais junto.
 	 */
 	private static double capturas(Palco palco) throws IOException {
 		double pior = 0;
 		for (String quem : List.of("cocorak", "cocorion"))
 			for (boolean pega : new boolean[] { true, false }) {
-				pior = Math.max(pior, noMato(palco, quem, pega));
+				for (double longe : new double[] { 3, 1.6 })
+					pior = Math.max(pior, noMato(palco, quem, pega, longe));
 				for (boolean acelerada : new boolean[] { false, true })
 					pior = Math.max(pior, naRinha(palco, quem, pega, acelerada));
 			}
@@ -239,15 +241,15 @@ public final class ClaroesCena implements CenaNoJogo {
 		PenaNoPalco.sorte(palco, pega);
 	}
 
-	private static double noMato(Palco palco, String quem, boolean pega) throws IOException {
+	private static double noMato(Palco palco, String quem, boolean pega, double longe) throws IOException {
 		prontoParaCapturar(palco, pega);
 		final UUID g = RinhaNoPalco.indomado(palco, quem + ":30", 0.5, 5.5);
-		RinhaNoPalco.mirar(palco, g, 3);
+		RinhaNoPalco.mirar(palco, g, longe);
 		if (!palco.noServidor(p -> PenaNoPalco.tentar(p, RinhaNoPalco.achar(p, g)))) {
 			palco.conferir(false, "a Pena tenta pegar " + quem + " no mato");
 			return 1;
 		}
-		return medir(palco, quem + " no mato, " + (pega ? "pegou" : "escapou"), 80, false);
+		return medir(palco, quem + " no mato, a " + longe + " blocos, " + (pega ? "pegou" : "escapou"), 80, false);
 	}
 
 	private static double naRinha(Palco palco, String quem, boolean pega, boolean acelerada) throws IOException {

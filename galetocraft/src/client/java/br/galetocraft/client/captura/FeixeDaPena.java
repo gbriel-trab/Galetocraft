@@ -309,9 +309,12 @@ public final class FeixeDaPena {
 
 	/** O que muda no desenho de um galeto preso: sai do chão, treme, estica a cada batida, clareia e bate as asas. */
 	public record Preso(double sobe, double treme, float estica, float clareia, float asas, boolean some) {
-		/** A luz do feixe em cima dele, de 0 a 15: de noite, é ela que o mostra. */
+		/**
+		 * A luz do feixe em cima dele, de 0 a 15: de noite, é ela que o mostra. Não sobe com a batida (para isso ele clareia): de
+		 * perto ele enche a tela, e a tela inteira piscava.
+		 */
 		public int luz() {
-			return (int) (9 * this.asas + 12 * this.clareia);
+			return (int) (9 * this.asas);
 		}
 	}
 
