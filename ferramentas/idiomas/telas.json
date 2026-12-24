@@ -94,7 +94,6 @@
   "especie.sem_grade": ["Ainda sem grade de aprendizado no banco.", "No learning table for this species yet."],
 
   "vagas.sem_especie": ["Espécie desconhecida.", "Unknown species."],
-  "vagas.guardar": ["Guardar ✔", "Save ✔"],
   "vagas.pe_aprendidos": ["Aprendidos", "Learned"],
   "vagas.leva": ["Leva para a Rinha", "Moves for the Rinha"],
   "vagas.aprendidos": ["Golpes aprendidos", "Learned moves"],
@@ -103,7 +102,7 @@
   "vagas.fixa": ["Fixa: recupera fôlego", "Built-in: recovers breath"],
   "vagas.tirar": ["Clique para tirar", "Click to remove"],
   "vagas.cheias": ["As 4 vagas estão cheias. Clique numa vaga para tirar um golpe.", "All 4 slots are full. Click a slot to remove a move."],
-  "vagas.passe_o_mouse": ["Passe o mouse num golpe para ler sobre ele.", "Hover over a move to read about it."],
+  "vagas.passe_o_mouse": ["Passe o mouse num golpe para ler sobre ele. A escolha se guarda sozinha.", "Hover over a move to read about it. Your choice saves itself."],
 
   "detalhes.livro": ["Rinha", "Rinha"],
   "detalhes.meu": ["Seu galeto", "Your galeto"],

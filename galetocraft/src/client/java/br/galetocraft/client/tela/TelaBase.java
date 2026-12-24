@@ -2,7 +2,10 @@ package br.galetocraft.client.tela;
 
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 import br.galetocraft.texto.Textos;
@@ -11,6 +14,7 @@ import br.galetocraft.client.GaletocraftClient;
 
 import com.mojang.blaze3d.platform.Window;
 
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
@@ -26,6 +30,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import org.jspecify.annotations.Nullable;
 
 /** Base das telas do Galetocraft: painel, cores e o modelo 3D de um galeto desenhado na tela. */
 public abstract class TelaBase extends Screen {
@@ -36,30 +41,42 @@ public abstract class TelaBase extends Screen {
 	static final int COR_CARTAO_SOBRE = 0xFF563721;
 	static final int BRANCO = 0xFFFFF4E0, CINZA = 0xFFDCC3A0, CINZA_ESCURO = 0xFF85705C, OURO = 0xFFFFC23D;
 
+	/** A barra de atributo cheia, em toda tela que tem uma: perto do maior que um galeto alcança no nível 100. */
+	static final double ATRIBUTO_CHEIO = 300;
+
 	/** O tamanho da janela, em pontos da interface, em que toda tela do mod cabe. */
 	private static final int CABE_L = 427, CABE_A = 240;
 
 	/** Um modelo por espécie, criado só para desenhar (não existe no mundo). */
 	private static final Map<String, LivingEntity> MODELOS = new HashMap<>();
 
+	/** Uma tecla que abre uma tela do mod: {@code dela} diz se a tela aberta é a dessa tecla. */
+	private record Atalho(KeyMapping tecla, Predicate<TelaBase> dela, Supplier<Screen> abre) {}
+
+	/** As teclas que abrem telas. Numa tela aberta por uma delas, a mesma tecla fecha e as outras trocam de tela. */
+	private static final List<Atalho> ATALHOS = List.of(
+			new Atalho(GaletocraftClient.TECLA_EQUIPE, t -> t instanceof TelaEquipe || t instanceof TelaPlantel, TelaEquipe::new),
+			new Atalho(GaletocraftClient.TECLA_GALETARIO, t -> t instanceof TelaGaletario || t instanceof TelaDoLivro, TelaGaletario::new));
+
 	/** O que se clica e se alcança pelo teclado nesta tela (vazio nas telas que ainda cuidam disso sozinhas). */
 	final Areas toque = new Areas();
+	/** A lista que rola nesta tela, se houver. */
+	final Rolagem rolagem = new Rolagem();
 
-	/** Aberta pela tecla do Bando ou do Galetário, ou saída de uma tela que foi: as mesmas teclas fecham. */
-	private final boolean fechaComTecla;
+	/** O atalho desta tela ou o da tela de onde ela saiu. Sem nenhum (uma conversa, a Rinha), as teclas não mexem nela. */
+	private final @Nullable Atalho atalho;
 
 	protected TelaBase(Component titulo) {
 		super(titulo);
-		fechaComTecla = this instanceof TelaEquipe || this instanceof TelaPlantel || this instanceof TelaGaletario
-				|| !(this instanceof TelaRinha) && Minecraft.getInstance().screen instanceof TelaBase deOnde && deOnde.fechaComTecla;
+		atalho = ATALHOS.stream().filter(a -> a.dela.test(this)).findFirst()
+				.orElse(!(this instanceof TelaRinha) && Minecraft.getInstance().screen instanceof TelaBase deOnde ? deOnde.atalho : null);
 	}
 
 	@Override
 	public boolean keyPressed(KeyEvent evento) {
 		// quem está escrevendo (busca, apelido) escreve: a letra não fecha a tela
 		final boolean escrevendo = getFocused() instanceof EditBox caixa && caixa.canConsumeInput();
-		return !escrevendo && fechar(GaletocraftClient.TECLA_EQUIPE.matches(evento) || GaletocraftClient.TECLA_GALETARIO.matches(evento))
-				|| !escrevendo && toque.tecla(evento) || super.keyPressed(evento);
+		return !escrevendo && (atalho(t -> t.matches(evento)) || toque.tecla(evento) || rolagem.tecla(evento)) || super.keyPressed(evento);
 	}
 
 	/** Para o teste automático: o meio de uma área de {@link #toque} pelo nome, ou null. */
@@ -69,14 +86,42 @@ public abstract class TelaBase extends Screen {
 
 	@Override
 	public boolean mouseClicked(MouseButtonEvent evento, boolean duplo) {
-		return fechar(GaletocraftClient.TECLA_EQUIPE.matchesMouse(evento) || GaletocraftClient.TECLA_GALETARIO.matchesMouse(evento))
-				|| toque.clicar(evento.x(), evento.y()) || super.mouseClicked(evento, duplo);
+		return atalho(t -> t.matchesMouse(evento)) || toque.clicar(evento.x(), evento.y(), evento.button()) || super.mouseClicked(evento, duplo);
 	}
 
-	private boolean fechar(boolean comATecla) {
-		if (comATecla && fechaComTecla)
-			Minecraft.getInstance().setScreen(null);
-		return comATecla && fechaComTecla;
+	@Override
+	public void mouseMoved(double mx, double my) {
+		toque.mouse();
+	}
+
+	@Override
+	public boolean mouseDragged(MouseButtonEvent evento, double dx, double dy) {
+		return toque.arrastar(evento.x(), evento.y()) || super.mouseDragged(evento, dx, dy);
+	}
+
+	@Override
+	public boolean mouseReleased(MouseButtonEvent evento) {
+		toque.soltar();
+		return super.mouseReleased(evento);
+	}
+
+	@Override
+	public boolean keyReleased(KeyEvent evento) {
+		if (evento.isSelection())
+			toque.soltar();
+		return super.keyReleased(evento);
+	}
+
+	@Override
+	public boolean mouseScrolled(double mx, double my, double dx, double dy) {
+		return rolagem.roda(dy) || super.mouseScrolled(mx, my, dx, dy);
+	}
+
+	private boolean atalho(Predicate<KeyMapping> apertada) {
+		final Atalho qual = atalho == null ? null : ATALHOS.stream().filter(a -> apertada.test(a.tecla)).findFirst().orElse(null);
+		if (qual != null)
+			Minecraft.getInstance().setScreen(qual == atalho ? null : qual.abre.get());
+		return qual != null;
 	}
 
 	/**
@@ -99,6 +144,7 @@ public abstract class TelaBase extends Screen {
 	public void added() {
 		super.added();
 		caberNaJanela();
+		toque.soltar();
 	}
 
 	@Override

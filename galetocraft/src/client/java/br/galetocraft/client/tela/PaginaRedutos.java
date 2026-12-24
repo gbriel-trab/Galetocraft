@@ -24,7 +24,7 @@ final class PaginaRedutos {
 	private final List<Segurar> segurar = new ArrayList<>();
 	private List<Reduto> linhas = List.of();
 
-	void desenhar(GuiGraphics g, Font font, Especie esp, int x, int y, int w, int h, int mx, int my, float tick, List<FormattedCharSequence> dica) {
+	void desenhar(GuiGraphics g, Font font, Areas toque, Especie esp, int x, int y, int w, int h, int mx, int my, float tick, List<FormattedCharSequence> dica) {
 		linhas = MeusRedutos.de(esp.id());
 		while (segurar.size() < linhas.size())
 			segurar.add(new Segurar(25));
@@ -40,8 +40,7 @@ final class PaginaRedutos {
 			g.blitSprite(RenderPipelines.GUI_TEXTURED, MeusRedutos.sprite("reduto"), x + 5, ly + 4, 13, 11);
 			g.drawString(font, LivroAntigo.caber(font, MeusRedutos.bioma(r.bioma()).getString(), w - 26), x + 22, ly + 5, LivroAntigo.TINTA, false);
 			g.drawString(font, LivroAntigo.caber(font, MeusRedutos.longe(r).getString(), w - 78), x + 6, ly + 17, LivroAntigo.TINTA_SUAVE, false);
-			segurar.get(i).desenhar(g, font, x + w - 66, ly + 13, 63, 13, Textos.s("reduto.desfazer"), mx, my, tick, true, 0xFF9E2A22);
-			if (segurar.get(i).dentro(mx, my))
+			if (segurar.get(i).desenhar(g, font, toque, "desfazer" + i, x + w - 66, ly + 13, 63, 13, Textos.s("reduto.desfazer"), mx, my, tick, true, 0xFF9E2A22))
 				dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("reduto.desfazer.dica")));
 			else if (Galinheiro.sobre(mx, my, x, ly, w, LINHA - 2))
 				dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("reduto.lugar", r.onde().getX(), r.onde().getZ())));
@@ -91,20 +90,5 @@ final class PaginaRedutos {
 				ClientPlayNetworking.send(new Redutos.Desfazer(linhas.get(i)));
 				segurar.get(i).esvaziar();
 			}
-	}
-
-	boolean clicar(double mx, double my) {
-		for (int i = 0; i < linhas.size() && i < segurar.size(); i++)
-			if (segurar.get(i).clicar(mx, my))
-				return true;
-		return false;
-	}
-
-	void soltar() {
-		segurar.forEach(Segurar::soltar);
-	}
-
-	double[] testeBotao(int i) {
-		return new double[] { segurar.get(i).meioX(), segurar.get(i).meioY() };
 	}
 }

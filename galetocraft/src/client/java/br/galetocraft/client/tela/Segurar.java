@@ -40,6 +40,13 @@ final class Segurar {
 				true);
 	}
 
+	/** A mesma, numa tela com {@link Areas}: o mouse e o teclado chegam por ela. Devolve se ela está acesa. */
+	boolean desenhar(GuiGraphics g, Font font, Areas toque, String nome, int x, int y, int w, int h, String texto, int mx, int my, float tick, boolean ligado,
+			int cor) {
+		desenhar(g, font, x, y, w, h, texto, mx, my, tick, ligado, cor);
+		return ligado && toque.por(nome, x, y, w, h, mx, my, this);
+	}
+
 	/** Quanto já encheu, de 0 a 1. */
 	float quanto(float tick) {
 		return Math.clamp((cheio + (apertado ? tick : 0)) / dura, 0f, 1f);

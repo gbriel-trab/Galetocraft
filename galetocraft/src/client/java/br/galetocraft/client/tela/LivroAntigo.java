@@ -75,6 +75,21 @@ final class LivroAntigo {
 		g.drawString(font, txt, x + (w - font.width(txt)) / 2, y + comp - 10, ativa ? 0xFFFFF0C8 : 0xFFE6CFA8, true);
 	}
 
+	/**
+	 * Uma fita de tocar, com a beira direita em {@code ate}: desce um pouco quando acende e mais quando é a da página aberta.
+	 * Devolve onde ela começa.
+	 *
+	 * @param folga quanto a fita é mais larga que o texto
+	 */
+	static int fita(GuiGraphics g, Font font, Areas toque, String nome, int ate, int y, int folga, int cor, String txt, boolean ativa, int mx, int my,
+			Runnable acao) {
+		final int w = font.width(txt) + folga, x = ate - w;
+		final boolean acesa = toque.por(nome, x, y, w, 20, mx, my, acao);
+		toque.folha();
+		fita(g, font, x, y, w, ativa ? 17 : acesa ? 15 : 13, cor, txt, ativa || acesa);
+		return x;
+	}
+
 	/** Filete de enfeite da página: dois traços de tinta e uma pena de escrever deitada no meio (07/12). */
 	static void ornamento(GuiGraphics g, int x, int y, int w) {
 		final int c = x + w / 2;
