@@ -20,6 +20,7 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
@@ -268,7 +269,7 @@ public class TelaEstandarte extends TelaDoLivro {
 		if (!sobre)
 			return null;
 		final Component nome = Textos.t("estandarte.desenho." + desenho);
-		return tem ? nome : nome.copy().append("\n").append(Textos.t("estandarte.da_fita", fita.degrau()).withStyle(ChatFormatting.GRAY));
+		return tem ? nome : nome.copy().append(CommonComponents.NEW_LINE).append(Textos.t("estandarte.da_fita", fita.degrau()).withStyle(ChatFormatting.GRAY));
 	}
 
 	/** Anota onde clicar e diz se o mouse está em cima. */
