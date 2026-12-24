@@ -108,8 +108,7 @@ public final class MapaCusto {
 		palco.contexto.getInput().pressKey(Mapa.TECLA_MAPA);
 		palco.esperar(3);
 		palco.conferir(quadro(palco, "mapinha", (mc, g) -> Mapinha.desenhar(g, mc.getDeltaTracker())) < 1, "um quadro do mapinha com 24 galetos gasta menos de 1 ms");
-		final double sem = quadros(palco, false), com = quadros(palco, true);
-		palco.log(String.format(Locale.ROOT, "o quadro inteiro do jogo (com a placa de vídeo imitada pelo processador): %.2f ms sem o mapinha, %.2f ms com ele", sem, com));
+		quadros(palco);
 		palco.semNinguem();
 	}
 
@@ -140,16 +139,17 @@ public final class MapaCusto {
 		return montar.media() + mandar.media();
 	}
 
-	/** Quanto dura o quadro do jogo, em milissegundos, com ou sem o mapinha. */
-	private static double quadros(Palco palco, boolean mapinha) {
-		palco.fazerNoCliente(mc -> Opcoes.mapinha(mapinha));
-		palco.esperar(20);
-		double soma = 0;
-		for (int i = 0; i < 100; i++) {
-			palco.esperar(1);
-			soma += palco.noCliente(mc -> mc.getFrameTimeNs() / 1e6);
+	/** Quanto dura o quadro inteiro do jogo sem e com o mapinha. Alternados, para a máquina cheia pesar igual nos dois; vale o do meio. */
+	private static void quadros(Palco palco) {
+		final List<Double> sem = new ArrayList<>(), com = new ArrayList<>();
+		for (int i = 0; i < 120; i++) {
+			final boolean liga = i % 2 == 1;
+			palco.fazerNoCliente(mc -> Opcoes.mapinha(liga));
+			palco.esperar(3);
+			(liga ? com : sem).add(palco.noCliente(mc -> mc.getFrameTimeNs() / 1e6));
 		}
-		return soma / 100;
+		palco.log(String.format(Locale.ROOT, "o quadro inteiro do jogo (com a placa de vídeo imitada pelo processador): %.2f ms sem o mapinha, %.2f ms com ele",
+				sem.stream().sorted().skip(30).findFirst().orElseThrow(), com.stream().sorted().skip(30).findFirst().orElseThrow()));
 	}
 
 	/** Recebe os pontos como o jogo receberia, e só conta. */

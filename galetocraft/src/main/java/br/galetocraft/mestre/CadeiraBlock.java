@@ -68,7 +68,8 @@ public final class CadeiraBlock extends BlocoDoTerreiro implements EntityBlock {
 
 	public static void registrar() {
 		for (String mestre : Plumas.MESTRES)
-			CADEIRAS.put(mestre, ModBlocos.registrar("cadeira_" + mestre, p -> new CadeiraBlock(mestre, p), propriedades().mapColor(MapColor.METAL).sound(SoundType.LANTERN)));
+			CADEIRAS.put(mestre, ModBlocos.registrar("cadeira_" + mestre, p -> new CadeiraBlock(mestre, p), propriedades().mapColor(MapColor.METAL).sound(SoundType.LANTERN),
+					ModBlocos.comDica("cadeira")));
 		MEMORIA = ModBlocos.memoria("cadeira", CadeiraMemoria::new, CADEIRAS.values().toArray(Block[]::new));
 	}
 

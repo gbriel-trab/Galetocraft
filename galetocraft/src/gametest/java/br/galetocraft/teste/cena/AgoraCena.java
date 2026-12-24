@@ -29,6 +29,7 @@ import br.galetocraft.meta.Caderneta.Meta;
 import br.galetocraft.meta.Proximo;
 import br.galetocraft.texto.Textos;
 import com.mojang.blaze3d.platform.InputConstants;
+import br.galetocraft.vila.AcessoVilas;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -74,6 +75,7 @@ public final class AgoraCena implements CenaNoJogo {
 			p.removeAttached(Plumas.TIPO);
 			p.removeAttached(Descobertas.TIPO);
 			Escada.testePor(p, 0, 0);
+			AcessoVilas.achou(p, null);
 		});
 		palco.comando("advancement revoke @p everything");
 		palco.esperar(3);
@@ -91,8 +93,10 @@ public final class AgoraCena implements CenaNoJogo {
 		palco.bando("taturico:12");
 		passo(lingua, "2_bando", Proximo.BANDO, tocar ? TelaGaletario.class : null, 1);
 		palco.bando("taturico:12", "axococo:12", "pirococo:12");
-		passo(lingua, "3_vila", Proximo.VILA, tocar ? TelaMapa.class : null, -9);
+		passo(lingua, "3_sem_vila", Proximo.POLEIRO, null, -9); // ninguém falou de vila: ela pode nem existir neste mundo
 		lugar("vila", 300, 40);
+		passo(lingua, "3_vila", Proximo.VILA, tocar ? TelaMapa.class : null, -9);
+		palco.fazerNoServidor(p -> AcessoVilas.achou(p, p.blockPosition().offset(300, 0, 40)));
 		passo(lingua, "4_poleiro", Proximo.POLEIRO, null, -9);
 		marcar(Meta.POLEIRO);
 		passo(lingua, "5_bando_cheio", Proximo.BANDO, tocar ? TelaGaletario.class : null, 1);
@@ -249,8 +253,8 @@ public final class AgoraCena implements CenaNoJogo {
 		palco.conferirIgual(todos, palco.noCliente(mc -> ((TelaRecados) mc.screen).testeNovos()), "todos aparecem como novos");
 		palco.conferirIgual(0, palco.noServidor(Recados::novos), "abrir a página é ler");
 		palco.foto("recados_pt");
-		palco.contexto.getInput().scroll(-1);
-		palco.contexto.getInput().scroll(-1);
+		for (int i = 0; i < 12; i++) // até o mais velho
+			palco.contexto.getInput().scroll(-1);
 		palco.esperar(3);
 		palco.foto("recados_pt_mais_velhos");
 

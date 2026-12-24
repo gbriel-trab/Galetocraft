@@ -65,7 +65,7 @@ public final class GaletoNoColo {
 		Boneco(GaloEntity galeto) {
 			this.galeto = galeto;
 			galeto.definirPapel(Papel.COMPANHIA);
-			galeto.noBraco = true;
+			galeto.soDesenho = true;
 		}
 
 		void tick(RandomSource rnd) {

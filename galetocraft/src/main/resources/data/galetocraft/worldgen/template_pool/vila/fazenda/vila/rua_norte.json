@@ -1,0 +1,14 @@
+{
+	"fallback": "minecraft:empty",
+	"elements": [
+		{
+			"element": {
+				"element_type": "minecraft:legacy_single_pool_element",
+				"location": "galetocraft:vila/fazenda/vila/rua_norte",
+				"processors": "galetocraft:rua",
+				"projection": "terrain_matching"
+			},
+			"weight": 1
+		}
+	]
+}

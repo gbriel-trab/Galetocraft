@@ -9,13 +9,17 @@ import br.galetocraft.GaletocraftMod;
 import br.galetocraft.texto.Textos;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -44,6 +48,17 @@ public final class ModBlocos {
 				doItem.useBlockDescriptionPrefix().setId(ResourceKey.create(Registries.ITEM, GaletocraftMod.id(nome)))));
 		TODOS.add(bloco);
 		return bloco;
+	}
+
+	/**
+	 * O item que diz para que o bloco serve, como os outros itens do mod: {@code block.galetocraft.<nome>.dica} (o que faz) e
+	 * {@code block.galetocraft.<nome>.como} (como se usa).
+	 */
+	public static Item.Properties comDica(String nome) {
+		final String chave = "block." + GaletocraftMod.MOD_ID + "." + nome;
+		return new Item.Properties().component(DataComponents.LORE, new ItemLore(List.of(
+				Component.translatable(chave + ".dica").withStyle(s -> s.withItalic(false).withColor(ChatFormatting.GOLD)),
+				Component.translatable(chave + ".como").withStyle(s -> s.withItalic(false).withColor(ChatFormatting.GRAY)))));
 	}
 
 	/** Registra a memória de um bloco (BlockEntity). */

@@ -1,5 +1,7 @@
 {
   "block.galetocraft.galo_do_telhado": ["Galo do telhado", "Weathercock"],
+  "block.galetocraft.galo_do_telhado.dica": ["Aponta onde acampa um Mestre que falta vencer.", "Points to where a Master you haven't beaten camps."],
+  "block.galetocraft.galo_do_telhado.como": ["Clique para ler o rumo.", "Click it to read the bearing."],
   "subtitles.galetocraft.galo_do_telhado": ["Galo do telhado range", "Weathercock creaks"],
   "galo_do_telhado.aponta": ["Aponta para %s", "It points to %s"],
   "galo_do_telhado.aqui": ["É por aqui mesmo: %s", "It's right around here: %s"],

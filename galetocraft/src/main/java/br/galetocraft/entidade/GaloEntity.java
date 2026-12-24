@@ -748,8 +748,8 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	public float balanco;
 	/** Cliente: blocos por segundo no chão, sem o teto da animação de andar. */
 	private float ritmo;
-	/** Cliente: está debaixo do braço de alguém (é só um desenho: não cisca). */
-	public boolean noBraco;
+	/** Cliente: é só um desenho (debaixo do braço de alguém, num retrato): não cisca nem pousa a nuvem. */
+	public boolean soDesenho;
 
 	/** Um dos grandes, com o jogador nas costas ou à espera dele. */
 	private boolean montaria() {
@@ -1214,7 +1214,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		final double agora = teste.renderState().getAnimatableAge();
 		if (this.paradoDesde < 0 || this.paradoDesde > agora)
 			this.paradoDesde = agora;
-		final boolean noChao = lacos.solo() != null && agora - this.paradoDesde < 80 + (getId() % 5) * 20;
+		final boolean noChao = lacos.solo() != null && !this.soDesenho && agora - this.paradoDesde < 80 + (getId() % 5) * 20;
 		mania(teste, agora, noChao);
 		return noChao ? lacos.solo() : lacos.parado();
 	}
@@ -1243,8 +1243,8 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 			teste.manager().tryTriggerAnimation(CONTROLADOR_ACAO, APRESENTACAO);
 		else {
 			String mania = MANIAS[getRandom().nextInt(MANIAS.length)];
-			if (!ficha.tem(mania) || this.noBraco && mania.equals("ciscar"))
-				mania = "olhar"; // quem flutua ou está no braço não cisca
+			if (!ficha.tem(mania) || this.soDesenho && mania.equals("ciscar"))
+				mania = "olhar"; // quem flutua ou é só um desenho não cisca
 			teste.manager().tryTriggerAnimation(CONTROLADOR_VIDA, mania);
 		}
 		this.proximaMania = agora + 160 + getRandom().nextInt(440);

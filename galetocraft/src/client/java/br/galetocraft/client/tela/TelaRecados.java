@@ -65,6 +65,11 @@ public class TelaRecados extends TelaDoLivro {
 			g.drawString(font, title, x, ly, LivroAntigo.TINTA_VERMELHA, false);
 			for (FormattedCharSequence l : font.split(Textos.t("recados.vazio"), w))
 				g.drawString(font, l, x, ly += 11, LivroAntigo.TINTA_SUAVE, false);
+			g.pose().pushMatrix(); // na outra página, a carta que ainda não chegou
+			g.pose().translate((lv.meio() + lv.pd()) / 2f, lv.py() + lv.ph() / 2f);
+			g.pose().scale(5, 5);
+			TelaCaderneta.desenho(g, "gui/sprites/galetario/orelha_recados", -8, -8, 0x50FFFFFF);
+			g.pose().popMatrix();
 			return;
 		}
 		final int primeiro = rolagem.medir(todos.size(), POR_PAGINA * 2);
@@ -88,7 +93,7 @@ public class TelaRecados extends TelaDoLivro {
 			g.fill(x - 2, y - 2, x + w + 2, y + ALTURA - 3, 0x30A0783C);
 		desenho(g, r.assunto(), x + 8, y + 9);
 		if (qual < novos)
-			ponto(g, x + 14, y - 1);
+			ponto(g, x + 11, y - 2);
 
 		final int tx = x + 21, largura = w - 21;
 		final List<FormattedText> linhas = font.getSplitter().splitLines(r.texto(), largura, r.texto().getStyle());
@@ -98,7 +103,7 @@ public class TelaRecados extends TelaDoLivro {
 		}
 		final long passados = Math.floorDiv(eu.level().getDayTime(), DIA) - r.dia();
 		final Component dia = passados == 0 ? Textos.t("recados.hoje") : passados == 1 ? Textos.t("recados.ontem") : Textos.t("recados.dia", r.dia() + 1);
-		g.drawString(font, aqui ? Textos.t("recados.no_mapa", dia) : dia, tx, y + 18, acesa && aqui ? LivroAntigo.TINTA_VERMELHA : LivroAntigo.SEPIA, false);
+		g.drawString(font, aqui ? Textos.t("recados.no_mapa", dia) : dia, tx, y + 9 * Math.min(2, linhas.size()), acesa && aqui ? LivroAntigo.TINTA_VERMELHA : LivroAntigo.SEPIA, false);
 		if (acesa) {
 			final List<FormattedCharSequence> dica = new ArrayList<>(font.split(r.texto(), 200));
 			if (onde != null)
