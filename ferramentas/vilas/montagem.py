@@ -227,10 +227,11 @@ CHAO_DE_RUA = ("#minecraft:dirt", "minecraft:dirt_path", "#minecraft:sand", "min
                # a estiva da beira do rio, as tábuas e o barro pintado da cidade
                "minecraft:jungle_planks", "minecraft:jungle_log", "minecraft:stripped_jungle_log", "minecraft:mangrove_log", "minecraft:stripped_mangrove_log", "minecraft:stripped_oak_log",
                "minecraft:brown_terracotta", "minecraft:red_terracotta", "minecraft:white_terracotta", "minecraft:packed_mud", "minecraft:mud_bricks",
-               # o ziguezague das ruas do sertão, o sol da praça e a ponte
-               "minecraft:terracotta", "minecraft:orange_terracotta", "minecraft:acacia_planks")
+               # o ziguezague das ruas do sertão, o sol da praça, a terra vermelha em volta e a ponte
+               "#minecraft:terracotta", "minecraft:acacia_planks")
 _CHAO = {b.split(":")[1] for b in CHAO_DE_RUA if b[0] != "#"} | set("dirt grass_block podzol coarse_dirt mycelium rooted_dirt moss_block pale_moss_block mud muddy_mangrove_roots sand red_sand suspicious_sand"
-                                                                     " stone granite diorite andesite tuff deepslate stone_bricks mossy_stone_bricks cracked_stone_bricks chiseled_stone_bricks".split())
+                                                                     " stone granite diorite andesite tuff deepslate stone_bricks mossy_stone_bricks cracked_stone_bricks chiseled_stone_bricks"
+                                                                     " terracotta orange_terracotta yellow_terracotta light_gray_terracotta".split())
 _NAO_PISA = ("_fence", "_fence_gate", "_wall", "water", "lava", "campfire", "cactus", "_door", "_trapdoor", "_pane", "_bars", "dripleaf", "lily_pad", "azalea")
 
 

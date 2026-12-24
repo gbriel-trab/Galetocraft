@@ -12,6 +12,7 @@ CALCADA = mistura("smooth_sandstone*4|cut_sandstone")
 VARA = mistura("spruce_fence*4|oak_fence*3|jungle_fence*2")
 DEGRAU = "smooth_sandstone_stairs[facing=south]"
 FUNDO = "smooth_sandstone_stairs[facing=north]"
+
 # as roscas vermelhas são macambira e as azuladas, agave: as duas aguentam a seca
 FLORES = "crimson_roots*3|warped_roots*3|cactus_flower*3|orange_tulip*2|torchflower*2|red_tulip|tall_dry_grass|short_dry_grass*2"
 ROCHA = mistura("granite*5|dripstone_block*2|packed_mud*2")
@@ -28,9 +29,9 @@ def juazeiro(p, x, y, z, alto=4, semente=1, raio=3.2):
     """A sombra do sertão: tronco cinzento e curto, copa redonda, larga e baixa, verde o ano inteiro."""
     folha_ = mistura("azalea_leaves[persistent=true]*7|birch_leaves[persistent=true]*2|spruce_leaves[persistent=true]*2", semente)
     p.encher((x, y, z), (x, y + alto, z), "acacia_log[axis=y]")
-    for i, (a, b) in enumerate(PASSO.values()):                                 # os galhos, que abrem cedo
+    for a, b in PASSO.values():                                                 # os galhos abrem cedo, cada um na sua altura
         if acaso(x + a, y, z + b, semente) < .8:
-            p.por(x + a, y + alto - 1 - i % 2, z + b, "acacia_log[axis=%s]" % ("x" if a else "z"))
+            p.por(x + a, y + alto - (1 if a + b > 0 else 2), z + b, "acacia_wood[axis=%s]" % ("x" if a else "z"))
     copa = {}
     for a in range(-int(raio + 1), int(raio + 2)):
         for b in range(-int(raio + 1), int(raio + 2)):
@@ -46,12 +47,26 @@ def juazeiro(p, x, y, z, alto=4, semente=1, raio=3.2):
 
 
 def umbuzeiro(p, x, y, z, semente=1):
-    """Pé de umbu: baixo, de galho torto, copa que quase encosta no chão e fruta amarela caída em volta."""
-    p.encher((x, y, z), (x, y + 3, z), "stripped_spruce_wood[axis=y]").por(x + 1, y + 3, z, "stripped_spruce_wood[axis=x]").por(x - 1, y + 2, z, "stripped_spruce_wood[axis=x]")
-    bola(p, x, y + 5, z, 3.1, 1.7, 2.7, mistura("azalea_leaves[persistent=true]*9|birch_leaves[persistent=true]*4", semente), semente, .3)
+    """Pé de umbu: tronco curto, copa larga e baixa como um guarda-sol, que quase esconde quem senta embaixo, e fruta amarela caída em volta."""
+    p.encher((x, y, z), (x, y + 4, z), "spruce_log[axis=y]")
+    folha_ = mistura("azalea_leaves[persistent=true]*9|birch_leaves[persistent=true]*4", semente)
+    bola(p, x, y + 4.4, z, 3.5, 1.7, 3.2, folha_, semente, .25)
     for i, (a, b) in enumerate(((1, 1), (-2, 0), (0, 2), (2, -1), (-1, -2))):
         if p.dentro(x + a, y, z + b) and p.ver(x + a, y, z + b) is None and p.ver(x + a, y - 1, z + b) is None:
             p.por(x + a, y, z + b, "sea_pickle[pickles=%d,waterlogged=false]" % (1 + i % 2))
+
+
+def cajueiro(p, x, y, z, semente=1):
+    """Cajueiro: dois troncos deitados, cada um para um lado, copa larga e o caju maduro pendurado, que de noite parece luz acesa."""
+    pau = "acacia_wood[axis=y]"
+    for a, h, b in ((0, 0, 0), (0, 1, 0), (1, 1, 0), (1, 2, 0), (2, 2, 0), (2, 3, 0), (-1, 1, 0), (-2, 1, 0), (-2, 2, 0), (-3, 2, 1), (-3, 3, 1), (0, 2, 1), (0, 3, 1), (0, 3, 2)):
+        p.por(x + a, y + h, z + b, pau)
+    galhos = [(3, 0), (-1, 1), (2, 1), (0, -2), (-2, -1), (1, 3)]
+    for a, b in galhos:                                                         # galhos finos, de onde o fruto pende
+        if p.dentro(x + a, y, z + b):
+            p.por(x + a, y + 3, z + b, pau).por(x + a, y + 2, z + b, "cave_vines[age=25,berries=true]")
+    folha_ = mistura("azalea_leaves[persistent=true]*9|birch_leaves[persistent=true]*3", semente)
+    bola(p, x, y + 4, z, 4, 1.6, 3.4, folha_, semente, .2)
 
 
 def primavera(p, x0, x1, z0, z1, y, semente=2):
@@ -94,6 +109,14 @@ def fico(p, x, y, z, alto=3, raio=1, camadas=2):
         for a, b in ((a, b) for a in range(-raio, raio + 1) for b in range(-raio, raio + 1)):
             if p.dentro(x + a, y + alto + h, z + b) and p.ver(x + a, y + alto + h, z + b) is None:
                 p.por(x + a, y + alto + h, z + b, "azalea_leaves[persistent=true]")
+
+
+def plantio(p, x0, z0, x1, z1, plantas=FLORES, semente=1, cheio=.6, y=CHAO + 1):
+    """Planta só onde o chão ainda está nu: caminho, água e pedra ficam como estão."""
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            if p.ver(x, y, z) is None and p.ver(x, y - 1, z) is None:
+                plantar(p, E, x, z, x, z, y, plantas, semente, cheio)
 
 
 # ------------------------------------------------------------------ coisas de quintal
@@ -175,17 +198,46 @@ def quintal(p, x0, x1, z0, z1, y=CHAO + 1, semente=1):
     vara(p, [(x, z) for z in range(z0, z1) for x in (x0, x1)] + [(x, z1) for x in range(x0, x1 + 1)], y, semente)
 
 
+def cerca_de_vara(p, x0, z0, x1, z1, portoes=(), y=CHAO + 1, semente=1):
+    """Vara fincada em volta. portoes: os x da frente por onde se entra."""
+    vara(p, [(x, z) for x in range(x0, x1 + 1) for z in range(z0, z1 + 1) if (x in (x0, x1) or z in (z0, z1)) and (x not in portoes or z != z0)], y, semente)
+
+
+def rocha(p, x, y, z, rx, rz, alto, semente=1):
+    """Um matacão redondo, de meio em meio bloco. y: a primeira camada acima do chão."""
+    for a in range(-int(rx + 1), int(rx + 2)):
+        for b in range(-int(rz + 1), int(rz + 2)):
+            d = math.hypot(a / rx, b / rz)
+            if d > 1 or not p.dentro(x + a, y, z + b):
+                continue
+            h = alto * math.sqrt(1 - d * d * .92) + acaso(x + a, y, z + b, semente) * .4 - .2
+            n = int(h + .34)
+            for k in range(n):
+                p.por(x + a, y + k, z + b, ROCHA)
+            if h - n > .1 and n:
+                p.por(x + a, y + n, z + b, "granite_slab[type=bottom]")
+
+
+def matacao(p, x, y, z, rx, ry, rz, semente=1):
+    """Uma pedra redonda inteira, com a barriga para baixo. y: a camada do meio."""
+    for a in range(-int(rx + 1), int(rx + 2)):
+        for h in range(-int(ry + 1), int(ry + 2)):
+            for b in range(-int(rz + 1), int(rz + 2)):
+                if (a / rx) ** 2 + (h / ry) ** 2 + (b / rz) ** 2 < 1 + acaso(x + a, y + h, z + b, semente) * .12 and p.dentro(x + a, y + h, z + b):
+                    p.por(x + a, y + h, z + b, ROCHA)
+
+
 # ------------------------------------------------------------------ a platibanda
 # Vista da rua, de cima para baixo: # branco inteiro; _ e ^ meio bloco, embaixo e em cima; / \ 7 F bloco sem um canto (o de cima à
 # esquerda, o de cima à direita, o de baixo à esquerda, o de baixo à direita); : a cor da casa, um passo para dentro; . nada.
 # (v: a folha verde do algodão.)
 # Quase todas estão pela metade, da ponta até a coluna do meio: o outro lado é o espelho. Só a voluta é torta de propósito.
 _RECORTES = {
-    7: dict(degraus="..## ..#: ###: #:#: #:#:", losango="..._ ../# _/F: #:/# #:7#", onda=".._# ./F: /F:_ #:/# #/##", cobogo="..._ ._/# _/#: ##:# #:#:"),
+    7: dict(degraus="..## ..#: ###: #:#: #:#:", losango="..._ ../# _/F: #:/# #:7#", onda=".._# ./F: /F:_ #:/# #:##", cobogo="..._ ._/# _/#: ##:# #:#:"),
     9: dict(leque="...__ ./#7# /#::# #7\\:# #:7\\# #::7#",
             degraus="...## ...#: .###: .#::: ##:## #::#: #:##:",
             losango="...._ .../# ../F: __#:: #:7\\: #::7# #:::^",
-            onda="...._ .._/# ./F:: _F::: #:_/# #/###",
+            onda="...._ .._/# ./F:: _F::: #:_/# #:###",
             voluta="...._##_. .../F::7\\ ../F::#:# _/F:::7#F #:_#_:__#"),
     11: dict(leque="...._# .._#:# ./#::# /:7\\:# #::7\\# ##::7#",
              degraus="....## ....#: ..###: ..#::: ###:## #:::#: #:#:#:",
@@ -217,8 +269,11 @@ def cal(c):
     return Telha("warped") if c.faixa == "smooth_quartz" else CAL
 
 
-def platibanda(p, c, x0, y, z, desenho, contorno=None):
-    """O alto da fachada. (x0, y, z): o canto de baixo, de menor x; o branco fica em z e a cor atrás dele."""
+def platibanda(p, c, x0, y, z, desenho, contorno=None, ribalta=False):
+    """O alto da fachada. (x0, y, z): o canto de baixo, de menor x; o branco fica em z e a cor atrás dele.
+
+    ribalta: de noite, duas luzes embutidas na cornija acendem o recorte de baixo para cima; da rua não se vê a lâmpada.
+    """
     f, larg, alto = contorno or cal(c), len(desenho[0]), len(desenho)
     forma = {"#": f.cheio(), "_": f.laje("bottom"), "^": f.laje("top"), "/": f.escada("west"), "\\": f.escada("east"), "7": f.escada("west", "top"), "F": f.escada("east", "top"), "v": "moss_block"}
     for j, linha in enumerate(desenho):
@@ -231,6 +286,12 @@ def platibanda(p, c, x0, y, z, desenho, contorno=None):
                 p.por(x, h, z + 1, c.faixa)
             if q in forma:
                 p.por(x, h, z, forma[q])
+    if ribalta:
+        vao = [i for i, q in enumerate(desenho[-1]) if q == ":"]
+        livre = lambda i: next((h for h, linha in enumerate(reversed(desenho)) if linha[i] != ":"), alto)
+        um = min((i for i in vao if i <= larg // 2), key=lambda i: (-livre(i), abs(i - larg / 4)))
+        for i in {um, min(vao, key=lambda i: abs(i - (larg - 1 - um)))}:
+            luz(p, x0 + larg - 1 - i, y - 1, z)
 
 
 def fachada(p, c, x0, x1, z, y, alto, desenho, contorno=None):
@@ -240,7 +301,7 @@ def fachada(p, c, x0, x1, z, y, alto, desenho, contorno=None):
     for x in (x0, x1):
         p.encher((x, y + 1, z), (x, y + alto, z), f.cheio())
     p.encher((x0, y + alto, z), (x1, y + alto, z), f.cheio()).encher((x0, y + alto, z - 1), (x1, y + alto, z - 1), f.escada("south", "top"))
-    platibanda(p, c, x0, y + alto + 1, z, desenho, contorno)
+    platibanda(p, c, x0, y + alto + 1, z, desenho, contorno, True)
     return y + alto + 1
 
 
@@ -252,13 +313,23 @@ def gigantes(p, xs, z, y, desenho, x0):
         p.encher((x, y - 1, z), (x, y + alto - 2, z), "bricks").por(x, y + alto - 1, z, "brick_stairs[facing=north]")
 
 
-def porta_da_rua(p, e, c, x, y, z, **capa):
-    """Porta no fundo da parede grossa, com moldura branca, bandeira de vidro e pingadeira. O capacho fica no vão."""
+def onda(p, c, x0, z0, x1, z1, y=CHAO + 1):
+    """Mureta de jardim da cor da casa, com capa branca e um pilarzinho a cada quatro blocos. Vai reta de um ponto ao outro."""
+    f, em_x = cal(c), z0 == z1
+    for i in range(max(x1 - x0, z1 - z0) + 1):
+        x, z = (x0 + i, z0) if em_x else (x0, z0 + i)
+        p.por(x, y - 1, z, PEDRA).por(x, y, z, c.faixa).por(x, y + 1, z, f.laje("bottom"))
+
+
+def porta_da_rua(p, e, c, x, y, z, luzes=(1,), **capa):
+    """Porta no fundo da parede grossa, com moldura branca, bandeira de vidro e lampião na pingadeira. O capacho fica no vão."""
     f = cal(c)
     p.encher((x - 1, y, z), (x + 1, y + 3, z), f.cheio()).encher((x, y, z), (x, y + 2, z), "air")
     p.encher((x - 1, y + 3, z - 1), (x + 1, y + 3, z - 1), f.laje("bottom"))
     porta(p, x, y, z + 1, "north", c.porta)
     p.por(x, y + 2, z + 1, e.vidro)
+    for d in luzes:
+        p.por(x + d, y + 2, z - 1, e.luz + "[hanging=true]")
     if capa:
         capacho(p, x, y, z, **capa)
 
@@ -275,6 +346,7 @@ def janela_da_rua(p, e, c, x, y, z, larg=1, folhas=True, vaso=True, k=0):
         p.por(a, y, z - 1, folha(c.folha, "north")).por(a, y + 1, z - 1, folha(c.folha, "north"))
 
 
+# ------------------------------------------------------------------ o estilo
 def _sol(x, z, d):
     """O calçamento da praça da cidade: um sol de barro que sai da roda e abre em raios, compridos e curtos, pela pedra clara."""
     g = math.degrees(math.atan2(z, x)) % 360
@@ -305,7 +377,7 @@ E = Estilo(
     pedra=CALCADA,
     roda=mistura("packed_mud"), risco=mistura("smooth_sandstone"), aro=mistura("cut_sandstone"),
     praca=_sol,
-    chao="coarse_dirt", terra="packed_mud", canteiro="rooted_dirt",
+    chao=DO_LUGAR, terra="packed_mud", canteiro="rooted_dirt",
     jardim=FLORES,
     arbusto="azalea|flowering_azalea*2",
     moita="flowering_azalea*2|azalea|cactus_flower",
@@ -533,7 +605,7 @@ def casa_do_rabequeiro(c):
     p = Peca(13, 20, 17)
     t = corpo(p, c, 1, 11, 3, 10, 5, recorte(c, 11, 3), "bt", "btbtb")
     calcada_alta(p, 1, 11, 1, 2, [(5, 7)])
-    porta_da_rua(p, e, c, 6, F + 1, 3, gente=2)
+    porta_da_rua(p, e, c, 6, F + 1, 3, (-1, 1), gente=2)
     janela_da_rua(p, e, c, 3, F + 2, 3), janela_da_rua(p, e, c, 9, F + 2, 3, k=1)
     toldo(p, 1, 11, F + 5, 2, (TOLDO[c.faixa], "smooth_quartz"))
     banco(p, 2, F + 1, 2, "north", "acacia"), banco(p, 4, F + 1, 2, "north", "acacia"), pote(p, 11, F + 1, 2, False), pote(p, 1, F + 1, 2, False)
@@ -575,7 +647,7 @@ def armazem(c):
     e, C, F = E, CHAO, CHAO + 1
     p = Peca(17, 28, 18)
     f = cal(c)
-    t = corpo(p, c, 1, 15, 4, 13, 8, RECORTES["algodao"]["algodao"], "btb", "btbtbtb", faces=(0, 16), piso=mistura("packed_mud*3|coarse_dirt"))
+    t = corpo(p, c, 1, 15, 4, 13, 8, RECORTES["algodao"]["algodao"], "btb", "btbtbtb", faces=(0, 16), piso=mistura("packed_mud*4|brown_terracotta"))
     alpendre(p, 1, 15, 14, 15, (1, 6, 10, 15))
     calcada_alta(p, 0, 16, 1, 3, [(5, 11)])
     # o portão: três de largura, com a porta de gente no meio
@@ -660,7 +732,7 @@ def geminadas(c):
         p.encher((a, F + 1, 4), (a, F + 3, 4), "air").por(a, F + 3, 5, e.vidro)
         porta(p, a, F + 1, 5, "north", cor.porta), capacho(p, a, F + 1, 4, gente=1, porta=i)
         janela_da_rua(p, e, cor, b, F + 2, 4, k=i)
-        p.encher((x + 1, F + 4, 3), (x + 5, F + 4, 3), f.laje("bottom"))
+        p.encher((x + 1, F + 4, 3), (x + 5, F + 4, 3), f.laje("bottom")).por(a + (a - b) // 2, F + 3, 3, e.luz + "[hanging=true]")
         porta(p, a, F + 1, 11, "south", cor.porta), janela(p, e, cor, b, F + 2, 11, "south", k=i)
         p.encher((a - 1, F, 13), (a + 1, F, 13), FUNDO)
         # dentro
@@ -697,6 +769,7 @@ GALO = """
 ...BBSBB...
 ...BBBB....
 ....L.L....""".split()
+
 SOL = """
 .L..L..L.
 ...LLL...
@@ -827,18 +900,7 @@ def caixa_dagua(c):
     return p.fechar()
 
 
-# ------------------------------------------------------------------ o terreiro, os verdes e a pracinha
-def cerca_de_vara(p, x0, z0, x1, z1, portoes=(), y=CHAO + 1, semente=1):
-    """Vara fincada em volta. portoes: os x da frente por onde se entra."""
-    vara(p, [(x, z) for x in range(x0, x1 + 1) for z in range(z0, z1 + 1) if (x in (x0, x1) or z in (z0, z1)) and (x not in portoes or z != z0)], y, semente)
-
-
-def pedras(p, *lugares):
-    """Bloco por bloco, em cima do chão: (x, z, bloco)."""
-    for x, z, b in lugares:
-        p.por(x, CHAO + 1, z, b)
-
-
+# ------------------------------------------------------------------ o terreiro, os verdes, a benzedeira e a pracinha
 def terreiro_dos_galetos(c):
     """A casa dos galetos tem cara de galo: dois olhos redondos, o bico em cima da entrada e a crista no lugar da platibanda."""
     e, C = E, CHAO
@@ -867,9 +929,12 @@ def terreiro_dos_galetos(c):
     for x in (4, 10):
         for a, b in disco(1.5):
             p.por(x + a, C + 6 + b, 8, "white_concrete")
-        p.por(x, C + 6, 8, "black_concrete").encher((x - 1, C + 8, 7), (x + 1, C + 8, 7), "red_nether_brick_stairs[facing=south,half=top]")
+        p.por(x, C + 6, 8, "black_concrete").encher((x - 1, C + 8, 7), (x + 1, C + 8, 7), "red_nether_brick_slab[type=bottom]")
+        ponta = 2 if x == 4 else 12
+        p.por(ponta, C + 8, 7, "red_nether_brick_slab[type=bottom]").por(ponta, C + 7, 7, e.luz + "[hanging=true]")
     p.encher((6, C + 1, 8), (8, C + 3, 9), "air")
     p.encher((6, C + 5, 7), (8, C + 5, 7), "orange_concrete").por(7, C + 5, 6, "orange_concrete").por(7, C + 4, 7, "orange_concrete").por(7, C + 6, 7, "cut_copper_stairs[facing=south]")
+    p.por(7, C + 3, 7, e.luz + "[hanging=true]")                                # ele segura o lampião no bico
     for x in (6, 8):
         p.encher((x, C + 3, 7), (x, C + 4, 7), "red_concrete")
     for a, h in enumerate((5, 4, 1, 4, 3)):                                     # a crista, de três gomos
@@ -974,48 +1039,20 @@ def pomar(c):
     return p.fechar()
 
 
-def rocha(p, x, y, z, rx, rz, alto, semente=1):
-    """Um matacão redondo, de meio em meio bloco. y: a primeira camada acima do chão."""
-    for a in range(-int(rx + 1), int(rx + 2)):
-        for b in range(-int(rz + 1), int(rz + 2)):
-            d = math.hypot(a / rx, b / rz)
-            if d > 1 or not p.dentro(x + a, y, z + b):
-                continue
-            h = alto * math.sqrt(1 - d * d * .92) + acaso(x + a, y, z + b, semente) * .4 - .2
-            n = int(h + .34)
-            for k in range(n):
-                p.por(x + a, y + k, z + b, ROCHA)
-            if h - n > .1 and n:
-                p.por(x + a, y + n, z + b, "granite_slab[type=bottom]")
+class Liso:
+    """Contorno de concreto, que não tem laje nem degrau: esses ficam de quartzo branco."""
 
+    def __init__(self, bloco):
+        self.bloco = bloco
 
-def onda(p, c, x0, z0, x1, z1, y=CHAO + 1):
-    """Mureta de jardim da cor da casa, com capa branca e um pilarzinho a cada quatro blocos. Vai reta de um ponto ao outro."""
-    f, em_x = cal(c), z0 == z1
-    for i in range(max(x1 - x0, z1 - z0) + 1):
-        x, z = (x0 + i, z0) if em_x else (x0, z0 + i)
-        p.por(x, y - 1, z, PEDRA).por(x, y, z, c.faixa).por(x, y + 1, z, f.laje("bottom"))
+    def cheio(self):
+        return self.bloco
 
+    def escada(self, lado, half="bottom"):
+        return CAL.escada(lado, half)
 
-def cajueiro(p, x, y, z, semente=1):
-    """Cajueiro: dois troncos deitados, cada um para um lado, copa larga e o caju maduro pendurado, que de noite parece luz acesa."""
-    pau = "acacia_wood[axis=y]"
-    for a, h, b in ((0, 0, 0), (0, 1, 0), (1, 1, 0), (1, 2, 0), (2, 2, 0), (2, 3, 0), (-1, 1, 0), (-2, 1, 0), (-2, 2, 0), (-3, 2, 1), (-3, 3, 1), (0, 2, 1), (0, 3, 1), (0, 3, 2)):
-        p.por(x + a, y + h, z + b, pau)
-    galhos = [(3, 0), (-1, 1), (2, 1), (0, -2), (-2, -1), (1, 3)]
-    for a, b in galhos:                                                         # galhos finos, de onde o fruto pende
-        if p.dentro(x + a, y, z + b):
-            p.por(x + a, y + 3, z + b, pau).por(x + a, y + 2, z + b, "cave_vines[age=25,berries=true]")
-    folha_ = mistura("azalea_leaves[persistent=true]*9|birch_leaves[persistent=true]*3", semente)
-    bola(p, x, y + 4, z, 4, 1.6, 3.4, folha_, semente, .2)
-
-
-def plantio(p, x0, z0, x1, z1, plantas=FLORES, semente=1, cheio=.6, y=CHAO + 1):
-    """Planta só onde o chão ainda está nu: caminho, água e pedra ficam como estão."""
-    for x in range(x0, x1 + 1):
-        for z in range(z0, z1 + 1):
-            if p.ver(x, y, z) is None and p.ver(x, y - 1, z) is None:
-                plantar(p, E, x, z, x, z, y, plantas, semente, cheio)
+    def laje(self, tipo="bottom"):
+        return CAL.laje(tipo)
 
 
 def casa_da_benzedeira(c):
@@ -1083,22 +1120,6 @@ def casa_da_benzedeira(c):
     return p.fechar()
 
 
-class Liso:
-    """Contorno de concreto, que não tem laje nem degrau: esses ficam de quartzo branco."""
-
-    def __init__(self, bloco):
-        self.bloco = bloco
-
-    def cheio(self):
-        return self.bloco
-
-    def escada(self, lado, half="bottom"):
-        return CAL.escada(lado, half)
-
-    def laje(self, tipo="bottom"):
-        return CAL.laje(tipo)
-
-
 def pracinha(c):
     """A pracinha do relógio de sol: uma vela de alvenaria com o sol pintado e, no chão, as horas, cada pedra de uma cor. O ladrilho da entrada é o meio-dia."""
     e, C = E, CHAO
@@ -1136,9 +1157,7 @@ def pracinha(c):
     return p.fechar()
 
 
-# ------------------------------------------------------------------ as ruas, a entrada e o que descansa na praça
-
-
+# ------------------------------------------------------------------ as ruas, a entrada e o que descansa no largo
 def _calcada_da_cidade(x, z):
     """O piso das ruas da cidade: pedra clara com um ziguezague de barro no meio."""
     k = z % 8
@@ -1161,11 +1180,8 @@ def leito(p, e, comprido, oeste, leste, semente, calcada):
                 p.por(x, 1, z, e.pe).encher((x, 2, z), (x, 3, z), e.cerca).por(x, 4, z, e.luz)
             if passa or not 0 < z < comprido - 1:
                 continue
-            if k == 3 and 1 < z < comprido - 2:                                 # o fico: tronco caiado e copa em cubo
-                p.por(x, 1, z, "smooth_quartz").por(x, 2, z, "acacia_log[axis=y]")
-                for a in (-1, 0, 1):
-                    for b in (-1, 0, 1):
-                        p.por(x + a, 3, z + b, "azalea_leaves[persistent=true]").por(x + a, 4, z + b, "azalea_leaves[persistent=true]")
+            if k == 3:                                                          # o fico da rua é podado em coluna: na ladeira a copa larga se soltaria
+                p.por(x, 1, z, "smooth_quartz").encher((x, 2, z), (x, 4, z), "azalea_leaves[persistent=true]")
             elif k in (6, 12):
                 p.por(x, 1, z, "smooth_quartz_slab[type=bottom]")
             if acaso(fora, 1, z, semente + 2) < .72:
@@ -1240,6 +1256,14 @@ def fonte_do_mandacaru(p, e, x, y, z):
     for s, sai, ate in ((-1, 3, 7), (1, 5, 8)):
         p.por(x + 2 * s, y + sai, z, verde).encher((x + 3 * s, y + sai, z), (x + 3 * s, y + ate, z), verde).por(x + 3 * s, y + ate + 1, z, "cactus_flower")
     p.por(x, y + 11, z, "cactus_flower")
+
+
+def poste(p, e, x, y, z, eixo="x"):
+    """O lampião do largo é um mandacaru de ferro pintado: cada braço sobe a uma altura e acaba numa luz."""
+    dx, dz = (1, 0) if eixo == "x" else (0, 1)
+    p.por(x, y, z, e.pe).encher((x, y + 1, z), (x, y + 4, z), "warped_fence").por(x, y + 5, z, e.luz)
+    for d, sai, ate in ((-1, 2, 2), (1, 3, 3)):
+        p.encher((x + d * dx, y + sai, z + d * dz), (x + d * dx, y + ate, z + d * dz), "warped_fence").por(x + d * dx, y + ate + 1, z + d * dz, e.luz)
 
 
 def _redondo(p, e, calcada, raio=5.4):
@@ -1320,18 +1344,8 @@ def lajedo(e, calcada=False):
     return p.encaixe(8, C + 1, 16, "south", RUA, RUA, "minecraft:empty")
 
 
-def matacao(p, x, y, z, rx, ry, rz, semente=1):
-    """Uma pedra redonda inteira, com a barriga para baixo. y: a camada do meio."""
-    for a in range(-int(rx + 1), int(rx + 2)):
-        for h in range(-int(ry + 1), int(ry + 2)):
-            for b in range(-int(rz + 1), int(rz + 2)):
-                if (a / rx) ** 2 + (h / ry) ** 2 + (b / rz) ** 2 < 1 + acaso(x + a, y + h, z + b, semente) * .12 and p.dentro(x + a, y + h, z + b):
-                    p.por(x + a, y + h, z + b, ROCHA)
-
-
 # ------------------------------------------------------------------ o que o traçado usa
-E.leito, E.porteira, E.parado, E.fonte, E.poco, E.mirante = leito, porteira, tinturaria, fonte_do_mandacaru, cacimba, lajedo
-
+E.leito, E.porteira, E.parado, E.fonte, E.poco, E.mirante, E.poste = leito, porteira, tinturaria, fonte_do_mandacaru, cacimba, lajedo, poste
 BIOMAS = ("minecraft:desert", "minecraft:savanna", "minecraft:savanna_plateau", "minecraft:badlands", "minecraft:wooded_badlands")
 CASAS = dict(rendeira=casa_da_rendeira, casarao=casarao, doceira=casa_da_doceira, rabequeiro=casa_do_rabequeiro)
 GRANDES = dict(armazem=armazem, geminadas=geminadas)

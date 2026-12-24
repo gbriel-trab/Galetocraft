@@ -7,8 +7,9 @@ import json
 import shutil
 
 from . import barracas, montagem, tracado as T
-from .montagem import CHAO_DE_RUA, por_dentro
 from .jogo import NOSSOS
+from .kit import DO_LUGAR
+from .montagem import CHAO_DE_RUA, por_dentro
 
 NS = "galetocraft:"
 VAZIO = "minecraft:empty"
@@ -31,6 +32,7 @@ class Obra:
         self.m, self.e = modulo, modulo.E
         self.pecas, self.lotes, self.conjuntos, self.solo = {}, {}, {}, set()
         self.raiz = NS + "vila/%s/" % self.e.id
+        self.do_lugar = self.e.chao == DO_LUGAR
 
     # ---- cadastro
     def peca(self, nome, p, solta=False, **praca):
@@ -164,7 +166,7 @@ class Obra:
         for nome, p in self.pecas.items():
             if nome in self.solo or "/praca" in nome:                            # nestas o chão é a primeira camada
                 r |= {b[0] for (x, y, z), b in p.b.items() if y == 0 and montagem._pisa(b) and montagem._livre(p.b.get((x, 1, z)))}
-        return r - MATO
+        return r - MATO - ({"minecraft:" + DO_LUGAR} if self.do_lugar else set())
 
     def elemento(self, nome):
         if nome in self.solo:
@@ -174,7 +176,8 @@ class Obra:
             estrada = dict(processor_type=NS + "calcamento", comprido=p.tam[2], **{k: dict(Name=n, **(dict(Properties=v) if v else {})) for k, (n, v) in p.estrada.items()})
             return dict(element_type="minecraft:legacy_single_pool_element", location=self.raiz + nome, processors=dict(processors=[dict(processor_type="minecraft:rule", rules=[capim]), estrada]),
                 projection="terrain_matching")
-        return dict(element_type="minecraft:single_pool_element", location=self.raiz + nome, processors=dict(processors=[]), projection="rigid")
+        chao = [dict(processor_type=NS + "chao_do_lugar", no_lugar_de=dict(Name="minecraft:" + DO_LUGAR))] if self.do_lugar else []
+        return dict(element_type="minecraft:single_pool_element", location=self.raiz + nome, processors=dict(processors=chao), projection="rigid")
 
     def arquivos(self):
         """{caminho dentro de data/: dicionário ou bytes}"""

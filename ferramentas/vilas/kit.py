@@ -11,6 +11,8 @@ from .nbt import Byte
 from .pecas import GIRO, OPOSTO, PASSO, horario
 
 CHAO = 3                                                                         # três camadas de alicerce embaixo da grama
+# E.chao = DO_LUGAR: no jogo entra aqui o que já cobria a terra (capim, areia, barro: vila/ChaoDoLugar.java). Quem usa não põe este bloco em mais nada
+DO_LUGAR = "coarse_dirt"
 
 
 def acaso(x, y, z, semente=0):
@@ -128,7 +130,7 @@ class Estilo:
     sombra: object = None                                                        # copa larga, para banco e quintal
     alta: object = None                                                          # em fila na entrada
     # onde a terra não é de grama, ou onde a entrada e a rua são de outro jeito
-    chao: object = "grass_block"                                                 # o chão do lote e do largo onde ninguém pôs nada
+    chao: object = "grass_block"                                                 # o chão do lote e do largo onde ninguém pôs nada (DO_LUGAR: o que já estava lá)
     terra: object = "dirt"                                                       # e o que há embaixo dele, no lote
     canteiro: object = "grass_block"                                             # o chão das plantas de canteiro
     moita: str = "flowering_azalea|azalea"                                       # nas pontas dos canteiros do largo
@@ -142,6 +144,7 @@ class Estilo:
     leito: object = None                                                         # a rua: (p, e, comprido, oeste, leste, semente, calcada)
     parado: object = None                                                        # o que descansa no largo do sítio, no lugar do carro de boi: (p, e, x, y, z)
     fonte: object = None                                                         # o que há no jardim da cidade, no lugar do chafariz: (p, e, x, y, z)
+    poste: object = None                                                         # o lampião de dois braços da praça: (p, e, x, y, z, eixo)
     porteira: object = None                                                      # a entrada: (e, calcada)
     poco: object = None                                                          # rua que acaba num poço: (e, calcada)
     mirante: object = None                                                       # rua que acaba num tablado alto: (e, calcada)
@@ -483,6 +486,8 @@ def lampiao_duplo(p, e, x, y, z, eixo="x"):
 
     O telhadinho não é enfeite: sem ele o poste com o braço vira uma cruz, e cruzeiro não entra no jogo.
     """
+    if e.poste:
+        return e.poste(p, e, x, y, z, eixo)
     dx, dz = (1, 0) if eixo == "x" else (0, 1)
     p.por(x, y, z, e.pe).encher((x, y + 1, z), (x, y + 3, z), e.cerca)
     for d in (-1, 0, 1):
