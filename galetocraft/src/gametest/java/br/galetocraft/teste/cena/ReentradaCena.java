@@ -204,7 +204,9 @@ public final class ReentradaCena implements CenaNoJogo {
 		sairComALenda("com a Lenda tonta", 1);
 
 		lutarComALenda();
+		final long mexeu = palco.noServidor(ServerPlayer::getLastActionTime);
 		palco.conferir(LutaDeTeste.ateDecidir(palco) && !palco.noServidor(GerenciadorRinhas::emCena), "a Lenda caiu, e as mensagens da vitória ainda estão na tela");
+		palco.conferir(palco.noServidor(ServerPlayer::getLastActionTime) > mexeu, "e quem escolhe golpes não conta como parado para o servidor (player-idle-timeout)");
 		sairComALenda("com a Rinha da Lenda já vencida", 2);
 		palco.fazerNoServidor(AcessoVisitas::lendaLivre);
 	}

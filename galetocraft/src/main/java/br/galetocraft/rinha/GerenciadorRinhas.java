@@ -71,8 +71,10 @@ public final class GerenciadorRinhas {
 		ServerPlayNetworking.registerGlobalReceiver(RedeRinha.Lancar.TIPO, (p, ctx) -> lancar(ctx.player()));
 		ServerPlayNetworking.registerGlobalReceiver(RedeRinha.Acao.TIPO, (p, ctx) -> {
 			final Rinha r = RINHAS.get(ctx.player().getUUID());
-			if (r != null)
-				r.acao(p);
+			if (r == null)
+				return;
+			ctx.player().resetLastActionTime(); // o servidor que tira quem fica parado não conta botão de tela como se mexer
+			r.acao(p);
 		});
 		ServerTickEvents.END_SERVER_TICK.register(s -> new ArrayList<>(RINHAS.values()).forEach(GerenciadorRinhas::vigiar));
 		ServerTickEvents.END_SERVER_TICK.register(s -> {
