@@ -72,7 +72,7 @@ public final class SeteCasosCena implements CenaNoJogo {
 		});
 		palco.conferirIgual("ESPERA", NoiteCena.fase(palco), "time vazio, de outro ou repetido não vale");
 		palco.fazerNoServidor(p -> NoiteDosSete.testeLutar(p, List.of(ids.get(0))));
-		NoiteCena.lutar(palco, 0, false);
+		NoiteCena.lutar(palco, 0, false, 1);
 		palco.conferir(NoiteCena.ateAFase(palco, "ADEUS", 200), "perdeu uma, eles se despedem");
 		palco.foto("respeito");
 		palco.conferir(palco.noServidor(p -> !p.getInventory().contains(s -> s.is(Items.WRITTEN_BOOK))), "sem cordel desta vez");
