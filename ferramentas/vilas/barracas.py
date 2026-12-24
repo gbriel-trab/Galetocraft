@@ -46,7 +46,7 @@ def _mercadoria(p, oficio, fundo=3):
         for h, b in enumerate(m[k]):
             if b:
                 p.por(x, h, fundo, b)
-    p.por(0, 0, 2, m["l"]).por(4, 0, 2, m["r"])
+    p.por(0, 0, 2, m["l"]).por(4, 0, 1, m["r"])                                 # em (4, 0, 2) fica a passagem de quem vende: ninguém pula o balcão
 
 
 def _enfeite(p, oficio):

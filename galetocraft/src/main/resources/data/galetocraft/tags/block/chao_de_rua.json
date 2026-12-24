@@ -1,0 +1,23 @@
+{
+	"values": [
+		"#minecraft:dirt",
+		"minecraft:dirt_path",
+		"#minecraft:sand",
+		"minecraft:gravel",
+		"minecraft:clay",
+		"#minecraft:base_stone_overworld",
+		"minecraft:sandstone",
+		"minecraft:red_sandstone",
+		"minecraft:cobblestone",
+		"minecraft:mossy_cobblestone",
+		"#minecraft:stone_bricks",
+		"#minecraft:stairs",
+		"minecraft:spruce_planks",
+		"minecraft:oak_planks",
+		"minecraft:smooth_sandstone",
+		"minecraft:cut_sandstone",
+		"minecraft:smooth_quartz",
+		"minecraft:polished_blackstone",
+		"minecraft:polished_blackstone_bricks"
+	]
+}

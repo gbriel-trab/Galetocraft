@@ -29,6 +29,7 @@ import net.minecraft.world.level.levelgen.presets.WorldPresets;
 /**
  * GALETO_MODULO=SemBichos,Visitas...: abre um mundo plano e roda as cenas pedidas (br.galetocraft.teste.cena), uma depois da outra.
  * GALETO_MUNDO=normal: no lugar do plano, um mundo com biomas e relevo (sempre a mesma semente), para as cenas que pedem isso.
+ * GALETO_MUNDO=inteiro: o mesmo, com as construções também, que o mundo de teste não tem.
  */
 @SuppressWarnings("UnstableApiUsage")
 public class ModulosTesteCliente implements FabricClientGameTest {
@@ -56,9 +57,11 @@ public class ModulosTesteCliente implements FabricClientGameTest {
 	}
 
 	private static void tipoDeMundo(WorldCreationUiState criador) {
-		if ("normal".equals(System.getenv("GALETO_MUNDO")))
+		final String mundo = System.getenv().getOrDefault("GALETO_MUNDO", "plano");
+		if (!mundo.equals("plano"))
 			criador.setWorldType(new WorldCreationUiState.WorldTypeEntry(
 					criador.getSettings().worldgenLoadContext().lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.NORMAL)));
+		criador.setGenerateStructures(mundo.equals("inteiro"));
 	}
 
 	/**

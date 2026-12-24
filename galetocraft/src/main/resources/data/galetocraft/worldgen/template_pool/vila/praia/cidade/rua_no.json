@@ -1,0 +1,14 @@
+{
+	"fallback": "minecraft:empty",
+	"elements": [
+		{
+			"element": {
+				"element_type": "minecraft:legacy_single_pool_element",
+				"location": "galetocraft:vila/praia/cidade/rua_no",
+				"processors": "galetocraft:rua",
+				"projection": "terrain_matching"
+			},
+			"weight": 1
+		}
+	]
+}

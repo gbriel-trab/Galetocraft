@@ -2,6 +2,7 @@ package br.galetocraft.client.tela;
 
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.client.AoSair;
+import br.galetocraft.client.mapa.Mapinha;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.vila.Vilas;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -69,8 +70,9 @@ public final class AvisoDaVila {
 		}
 		final Font font = mc.font;
 		final String nome = vila.nome().getString(), tamanho = Textos.s("vila.tamanho." + vila.tamanho());
-		// o nome no maior tamanho que cabe
-		final float k = Math.min(2, (g.guiWidth() - 60f - FIGURA - 3 * MARGEM) / font.width(nome));
+		// o nome no maior tamanho que cabe sem encostar no mapinha
+		final int beira = Mapinha.aparece() ? Mapinha.lado() + 12 : 30;
+		final float k = Math.clamp((g.guiWidth() - 2f * beira - FIGURA - 3 * MARGEM) / font.width(nome), 1, 2);
 		final int larg = Math.max(150, (int) (font.width(nome) * k) + FIGURA + 3 * MARGEM), x = (g.guiWidth() - larg) / 2;
 		final float some = t < DESCE ? 1 - volta(t / (float) DESCE) : t > DESCE + FICA ? Mth.square((t - DESCE - FICA) / (float) SOBE) : 0;
 		final int y = TOPO - (int) (some * (TOPO + ALTURA));
