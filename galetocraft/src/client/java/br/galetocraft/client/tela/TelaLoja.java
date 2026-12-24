@@ -480,11 +480,10 @@ public final class TelaLoja extends TelaBase {
 	}
 
 	/** O quadro já pintado, de pé na tábua: a gente escolhe pelo retrato. */
-	private void quadro(GuiGraphics g, PaintingVariant v, int cx, int base) {
-		final int w = 28, h = w * v.height() / v.width();
-		g.fill(cx - w / 2 - 2, base - h - 4, cx + w / 2 + 2, base, 0xFF3A2012);
-		g.fill(cx - w / 2 - 1, base - h - 3, cx + w / 2 + 1, base - 1, 0xFFD8A048);
-		g.blitSprite(RenderPipelines.GUI_TEXTURED, minecraft.getAtlasManager().getAtlasOrThrow(AtlasIds.PAINTINGS).getSprite(v.assetId()), cx - w / 2, base - h - 2, w, h);
+	private void quadro(GuiGraphics g, PaintingVariant v, int x, int base) {
+		final int h = 24 * v.height() / v.width();
+		g.fill(x - 1, base - h - 2, x + 25, base, 0xFFD8A048);
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, minecraft.getAtlasManager().getAtlasOrThrow(AtlasIds.PAINTINGS).getSprite(v.assetId()), x, base - h - 1, 24, h);
 	}
 
 	/** O grão e o número, a partir da esquerda. */
@@ -648,7 +647,7 @@ public final class TelaLoja extends TelaBase {
 		if (quadro == null)
 			item(g, oque, ix, iy, 1.5f);
 		else
-			quadro(g, quadro.value(), ix + 12, iy + 24);
+			quadro(g, quadro.value(), ix, iy + 24);
 		if (v.troca()) {
 			item(g, pilha(v.quer()), cx - w / 4 - 12, y + 1, 1.5f);
 			sprite(g, TROCAR, cx - 7, y + 9, 13, 10);
