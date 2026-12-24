@@ -162,7 +162,7 @@ O dono aprovou 28 ideias da primeira lista do estudo de comentários de jogadore
 
 - lã, couro, carne, ovos, penas, flechas e pérolas de Ender ficam raros: não vêm mais de bicho, só dos baús e das construções do mundo e um pouco da pesca (couro, penas e pérolas também do balaio do poleiro). A cama passa a ser feita com 3 fardos de feno em cima de 3 tábuas;
 - varas de blaze só vêm do balaio do poleiro: um Encantado de Fogo com Sangue 150 ou mais traz uma vara ou três pós de blaze por dia (sem esse Sangue, um pó ou creme de magma). É esse o caminho para poções, olho de Ender e o End num mundo novo; pérolas de Ender vêm de um Encantado de Ar com Sangue 150 ou mais, ou do Quetzalcocó;
-- aldeões e trocas: as vilas ficam vazias;
+- aldeões e trocas: não há mais aldeão. No lugar das vilas dele nascem as vilas do mod, com gente e comércio (ver "Vilas e cidades"). As vilas que já existem num mundo antigo continuam lá, vazias;
 - o dragão: o portal de volta do End abre sozinho;
 - 82 metas do Minecraft que pediam bichos ficam escondidas na tela Progressos;
 - as colmeias ficam sem abelha e sem mel. Na Câmara do Desafio os geradores ficam apagados, mas os baús e os potes continuam cheios. Na Cidade Ancestral a tela ainda escurece, mas o Sentinela não vem.
@@ -292,7 +292,7 @@ Pedido do dono: *"Quero que refaça as penas de captura dentro do jogo, deixe el
 **Na Rinha**
 
 - Mais três tentativas, novas em cada Rinha. Cada uma custa a vez. O Vigor baixo e os estados ruins ajudam muito, e a cisma não conta.
-- **Última Pena:** o galeto do mato que perdeu fica tonto por 8 segundos, com a Pena e um anel de tempo por cima dele. Quem venceu tem mais uma tentativa, com 40 a mais, mesmo se ele estava cismado. A Lenda espera 20 segundos, e a Pena a pega com certeza.
+- **Última Pena:** o galeto do mato que perdeu fica tonto por 8 segundos, com a Pena e um anel de tempo por cima dele. Quem venceu tem mais uma tentativa, com 40 a mais, mesmo se ele estava cismado. A Lenda espera 20 segundos, e a Pena a pega com certeza. Nesse tempo nenhuma tela abre sozinha: a tábua do nome de guerra, por exemplo, espera ele sair de cena.
 - Continuam certas a revanche do rival de crista baixa e a estreia do inicial.
 
 **A Pena de Captura** nunca se gasta e sobe um nível a cada 5 espécies diferentes capturadas (5, 10, 15 e 20). Quem já tinha nível maior, do tempo da XP da Pena, fica com ele. **As especiais** só se gastam quando pegam; na hora errada dizem por quê, e não contam tentativa.
@@ -341,6 +341,7 @@ Pedido do dono: "conserte e/ou adapte sistemas que já temos e que podem melhora
 - **O Galetário diz o que fazer agora.** O bilhete "Agora", no começo do livro e na orelha nova da Caderneta, mostra sempre o próximo passo: escolher o parceiro, vencer a primeira Rinha, juntar três no Bando, achar uma vila, montar o poleiro, encher o Bando, vencer os Mestres, chamar os sete, completar o Galetário, subir a escada e, por último, a Lenda. Ele conta como se faz, e um toque abre a tela que ajuda (com uma fogueira de Mestre acesa, o mapa já aberto nela). Achar a vila e montar o poleiro são convites: quem segue sem eles não fica preso. Na mesma página ficam as cinco metas grandes (galetos, plumas, quadros, cartelas e escada), com quanto falta para a próxima prenda, e as vinte linhas da Caderneta, que antes só apareciam na tela Progressos.
 - **Os avisos grandes ficam guardados.** Mestre acampado, visita na cadeira, reduto que cresceu, Pena que voltou, rival à espera, segredo de galista, fita, quadro, nome de guerra: os vinte últimos estão na orelha dos Recados, com o dia, e o que fala de um lugar abre o mapa nele. O ponto vermelho na orelha é recado novo.
 - **Os avisos dizem para onde ir.** O berrante conta para que lado o Mestre acampou; a sétima pluma explica como chamar os sete; o primeiro carimbo diz onde fica a cartela; e o fim da primeira Rinha manda abrir o Galetário para ver o próximo passo.
+- **Os blocos do terreiro se explicam.** Poleiro, escada, espantalho, cadeiras e galo do telhado dizem na dica do item para que servem e como se usam. A página da espécie diz que Mestre ensina cada golpe, a das plumas conta do galo do telhado, e a meta dos compadres diz onde fica a fita.
 - **Cada fita da escada dá um desenho.** A fita ganhou a sétima cor, a estrelada, no degrau 30 (`desafio/Fita`). Na primeira vez de cada cor vem um desenho novo para o estandarte: escada (5), ferradura (10), viola (15), cata-vento (20), galinheiro (25) e coroa (30). Vale o recorde, então quem já tinha subido recebe tudo na hora. O que falta aparece apagado na página do estandarte, com a fita e o degrau. É enfeite, nunca força.
 - **Cartelas fechadas mudam o carimbo.** Com 5, 10, 25 e 50 cartelas o carimbo fica azul, verde, dourado e de festa (`meta/Tinta`). O rodapé da cartela diz com quantas vem a próxima tinta.
 - **A Noite dos sete dá presente.** Depois do cordel, cada um dos três vencidos mostra na mão o que trouxe, e você fica com um só: algo para a Rinha, algo para o mato ou o boneco de barro de quem o traz. O primeiro clique diz o que é; o segundo leva. Na primeira vitória são um adereço que você não tem, uma Pena Mestra ou o boneco; nas outras, três marmitas, duas penas especiais ou um boneco que falta na sua estante. Quem não escolhe em um minuto e meio, ou vai embora antes, leva o que estava olhando ou o boneco. Código em `mestre/Presentes` e `mestre/BonecoBlock`; os sete bonecos saem do corpo de cada Mestre (`ferramentas/gerar_bonecos.py`) e não têm receita.
@@ -394,6 +395,36 @@ Clicar em quem tem um ofício abre a loja: o retrato de quem vende atrás da ban
 - **código:** `comercio/Comercio` decide tudo no servidor; o pacote do cliente é só um pedido, conferido de novo (distância, preço, estoque, Papo). `Comercio.conversar` começa a conversa com uma pessoa, `Comercio.atender` com uma loja sem ninguém à vista.
 
 Testes: regras em `ComercioTest` e `LucroTest`; no Minecraft, `GALETO_MODULO=Comercio` joga tudo e `GALETO_MODULO=Lojas` fotografa cada ofício nas duas línguas e de noite.
+
+## Vilas e cidades (24/12, pedido do dono: "um mundo mais vivo, adicione vilas/cidades com comerciantes")
+
+No lugar das vilas de aldeão, o mundo novo tem três tamanhos de lugar com gente:
+
+| Tamanho | O que tem | Quanto se acha |
+|---|---|---|
+| Sítio | 3 casas, 2 bancas, um poleiro com galetos da terra | o mais comum |
+| Vila | 6 casas, 6 bancas e a casa da benzedeira, praça com coreto | quase tão comum |
+| Cidade | umas 22 casas, 11 bancas e a benzedeira, praça grande com chafariz | rara |
+
+- **Onde:** por enquanto só há o estilo **fazenda**, nos campos. Outros estilos virão nos outros lugares do mundo.
+- **O largo:** toda praça tem no meio nove blocos livres, com um ladrilho de galo no centro, para uma Rinha. Quem está passeando vem ver.
+- **A gente:** cada banca tem um dono, e cada casa tem moradores. É sempre a mesma pessoa no mesmo lugar, com o mesmo nome. De dia elas passeiam, trabalham na roça e dão bom-dia. No fim da tarde sentam nos bancos. Com chuva ou de noite, entram em casa. As janelas acendem às 18h e apagam uma a uma.
+- **As bancas:** abrem e fecham na hora do ofício. Comida abre de madrugada e fecha às 20h; a maioria atende das 7h às 17h; o botequim começa às 18h. Fechada, a banca diz a que horas abre.
+- **O nome:** cada vila tem o seu, escrito na placa da entrada. Na primeira visita uma tábua desce no alto da tela, o achado fica nos Recados, e a vila passa a existir no mapa de quem a achou, com as bancas dela.
+- **A primeira vila:** quem já tem três galetos no Bando e nunca viu uma vila fica sabendo, uma vez só, para que lado fica a mais perto (até uns 1.600 blocos). Ela entra no mapa, e o bilhete "Agora" diz o rumo.
+- **Os galetos da terra** moram no poleiro da vila. São da vila: não vão embora com ninguém.
+- **Mestres** não acampam a menos de 48 blocos de uma banca.
+
+Onde mora cada coisa:
+
+- **Desenho das casas, praças e ruas:** `ferramentas/vilas/` (um arquivo por estilo em `estilos/`). `ferramentas/gerar_vilas.py` escreve tudo em `data/galetocraft/` e, no fim, confere cada arquivo com `ferramentas/conferir_vilas.py`: um arquivo de mundo errado impediria qualquer mundo de abrir. Para olhar sem abrir o jogo, `ferramentas/ver_vila.py`.
+- **Quanto se acha:** no alto de `ferramentas/vilas/obra.py` (`ESPALHA`).
+- **Horas, distâncias e quanta gente:** `vilas.json`. A hora das bancas com loja vem de `comercio.json`.
+- **Nomes e falas:** `idiomas/vilas.json`; nomes de gente em `gente.json`.
+- **Código:** `vila/`. `Povo` diz quem está na rua, `Rotina` (com `Vendedor` e `Morador`) o que cada um faz, `Vilas` em qual vila se está e quais o jogador já achou, `BuscaDeVilas` acha a mais perto sem criar terreno.
+- **Cenas:** Vila (`GALETO_VILA=sitio,vila,cidade` escolhe quais) e, com `GALETO_MUNDO=normal`, VilaNoMundo.
+
+A carne de boi e a de carneiro só vinham do baú do açougueiro das vilas antigas: em terra nova elas não têm mais de onde vir. A bodega e as bancas vendem comida no lugar delas.
 
 ## O que falta
 
@@ -463,7 +494,7 @@ A imagem oficial está em `modelos/referencias_jogo/interface_rinha_dono.png`. O
 ### Estado da Rinha (21/11)
 
 **Pronto e testado no jogo:**
-- **Início:** a tecla **R** arremessa o 1º galeto do bando (até 20 blocos) no indomado da mira, com um arco de partículas. O seu galeto surge diante do outro e os dois se encaram.
+- **Início:** a tecla **R** arremessa o 1º galeto do bando (até 20 blocos) no indomado da mira, e ele solta penas da cor dele pelo caminho. O seu galeto surge diante do outro e os dois se encaram.
 - **Jogador travado:** fica parado, sem levar dano e com a câmera virada para o combate até o fim. A interface aparece por cima do mundo. Quem lança no meio de um pulo termina de cair antes de travar.
 - **Sair no meio:** a Rinha é interrompida, sem prêmio e sem castigo. Se o último galeto de um dos lados já tinha caído, o resultado vale mesmo com a conexão caindo. Na Escada, sair no meio conta como perder: desce um degrau.
 - **Painéis do topo:** "SEU GALETO" tem retrato, nome, Nv., elemento, passiva, barras de Vigor, EN e EXP e os 3 ícones do bando. "ADVERSÁRIO" tem Vigor e bando.
@@ -489,7 +520,7 @@ A imagem oficial está em `modelos/referencias_jogo/interface_rinha_dono.png`. O
 ### Rinha modernizada (21/11, pedido do dono: "mais simples e receptivo")
 
 **Interface:**
-- **Cartões:** são arredondados. Os títulos SEU GALETO e ADVERSÁRIO têm cor própria, e o retrato ganha um anel na cor do elemento.
+- **Cartões:** são arredondados. Os títulos SEU GALETO e ADVERSÁRIO têm cor própria, e o retrato ganha um anel na cor do elemento. Desde 24/12 o retrato (nos cartões, na faixa VS e na tela do nome) mostra sempre o rosto: `GaloRenderer.rosto()` acha a cabeça no modelo de cada espécie e escolhe o tamanho do quadro.
 - **Etiquetas:** de elemento, passiva, estado e efeitos ativos. Passar o mouse mostra o que cada uma faz.
 - **Barras:** Vigor e fôlego descem suavemente, com um rastro claro mostrando quanto caiu. O número de dano ou cura flutua na tela e o cartão treme.
 - **Botões grandes:** RINHA, GALETOS, ITENS e FUGIR, cada um com uma explicação curta e atalhos 1–4.
@@ -631,7 +662,7 @@ O dono reclamou que a tela de combate tampava quase tudo.
 
   As bolinhas do bando ficam na borda esquerda de cada cartão.
 - **Câmera (mudou em 24/12):** o galista olha para o meio da luta. O seu galeto fica sempre à esquerda, embaixo do cartão dele, e o adversário à direita, no mato como contra os Mestres (resposta do dono: "Trocar de lado"). O estandarte, as plumas, a fita da escada e a sua torcida vieram para a esquerda também. Até a 0.3.0 a câmera girava 28° para a direita, sobra da coluna antiga.
-- **Onde o galeto pousa:** à esquerda do galeto do mato. Com parede, água ou barranco ali, mais perto dele ou mais para trás; à direita, só se não couber em mais nenhum lugar.
+- **Onde o galeto pousa:** à esquerda do galeto do mato. Com parede, água ou barranco ali, mais perto dele, mais para trás ou, no meio do caminho, um passo só para a esquerda (é o que serve num corredor). À direita, só quando nem um passo cabe; num túnel de um bloco, na frente do outro. Nunca dentro da pedra.
 - **HUD escondido:** a barra de itens, a vida, a fome e a XP somem durante a Rinha (o galista fica invencível) e voltam ao fechar, como na tecla F1.
 - **Mirar e Guarda:** o painel cresce para caber a silhueta. Em telas pequenas ele cobre um pouco do cartão SEU GALETO.
 

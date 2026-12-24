@@ -296,20 +296,25 @@ public final class GerenciadorRinhas {
 	}
 
 	/**
-	 * O mesmo, onde ele cabe de pé e à vista: à esquerda; com parede, água ou barranco ali, mais perto do outro ou mais para
-	 * trás; só no fim, à direita. Null se não cabe em lugar nenhum (na água, numa gruta apertada).
+	 * O mesmo, onde ele cabe de pé e à vista. Com parede, água ou barranco à esquerda, mais perto do outro, mais para trás ou, já
+	 * no meio do caminho, um passo só para o lado: de quem lança, continua à esquerda. Se nem isso cabe, à direita; e num túnel,
+	 * na frente do outro. Null se não cabe em lugar nenhum (cercado de água).
 	 */
 	private static Vec3 pouso(ServerPlayer jogador, Vec3 destino, double largura, EntityDimensions corpo) {
 		final ServerLevel mundo = (ServerLevel) jogador.level();
 		final Vec3 olho = jogador.getEyePosition();
-		final double lado = largura / 2 + AO_LADO, atras = Math.min(2 * ATRAS, 0.6 * olho.subtract(destino).horizontalDistance());
-		final double[][] lugares = { { ATRAS, lado }, { ATRAS, 0.7 * lado }, { atras, lado }, { atras, 0.7 * lado }, { ATRAS, -lado }, { atras, -lado } };
-		for (double degrau : DEGRAUS)
-			for (double[] l : lugares) {
-				final Vec3 v = chaoFirme(mundo, pouso(olho, destino, l[0], l[1]), degrau, corpo);
-				if (v != null && seVe(jogador, olho, v) && seVe(jogador, destino.add(0, 0.9, 0), v))
-					return v;
-			}
+		final double longe = olho.subtract(destino).horizontalDistance(), lado = largura / 2 + AO_LADO, atras = Math.min(2 * ATRAS, 0.6 * longe);
+		final double[][][] lugares = {
+				{ { ATRAS, lado }, { ATRAS, 0.7 * lado }, { atras, lado }, { atras, 0.7 * lado }, { longe / 2, 0.6 * lado }, { longe / 2, 0.35 * lado },
+						{ longe / 2, 0.25 * lado } },
+				{ { ATRAS, -lado }, { atras, -lado }, { longe / 2, 0 } } };
+		for (double[][] deUmLado : lugares)
+			for (double degrau : DEGRAUS)
+				for (double[] l : deUmLado) {
+					final Vec3 v = chaoFirme(mundo, pouso(olho, destino, l[0], l[1]), degrau, corpo);
+					if (v != null && seVe(jogador, olho, v) && seVe(jogador, destino.add(0, 0.9, 0), v))
+						return v;
+				}
 		return null;
 	}
 
@@ -353,7 +358,6 @@ public final class GerenciadorRinhas {
 
 		final Vec3 saida = br.galetocraft.casa.ColoEMontaria.antesDaRinha(jogador, meus.get(0).guardado);
 		Arquibancada.levantar(jogador);
-		// arremesso: arco de partículas da mão até o selvagem
 		final ServerLevel mundo = (ServerLevel) jogador.level();
 		final Vec3 mao = jogador.getEyePosition().add(jogador.getViewVector(1f).scale(0.5)).subtract(0, 0.3, 0);
 		final Vec3 destino = alvo.position();
@@ -362,17 +366,19 @@ public final class GerenciadorRinhas {
 			if (achado == null)
 				achado = pouso(jogador, destino, alvo.getBbWidth(), corpo);
 		final Vec3 pouso = achado == null ? pouso(mao, destino, alvo.getBbWidth()) : achado;
-		for (int i = 0; i <= 16; i++) {
-			final double t = i / 16.0;
-			final Vec3 p = mao.lerp(pouso.add(0, 0.6, 0), t).add(0, Math.sin(Math.PI * t) * 1.6, 0);
-			mundo.sendParticles(ParticleTypes.END_ROD, p.x, p.y, p.z, 1, 0, 0, 0, 0);
-		}
 		mundo.playSound(null, jogador.blockPosition(), SoundEvents.EGG_THROW, SoundSource.PLAYERS, 1.0f, 0.8f);
 
 		final GaloEntity meu = criarEntidade(mundo, meus.get(0), saida == null ? pouso : saida, destino);
 		if (meu == null)
 			return false;
 		meu.setPos(pouso);
+		// arremesso: as penas que ele solta no caminho, da frente da mão (coladas na vista, tapariam a luta) até onde pousou
+		final List<Integer> cores = meu.clipes().penas();
+		for (int i = 4; i <= 16; i++) {
+			final double t = i / 16.0;
+			final Vec3 p = mao.lerp(pouso.add(0, 0.6, 0), t).add(0, Math.sin(Math.PI * t) * 1.6, 0);
+			mundo.sendParticles(ParticulasRinha.pena(cores.get(i % cores.size())), p.x, p.y, p.z, 1, 0.05, 0.05, 0.05, 0.02);
+		}
 		encerrarCenas(c -> c.de(jogador) || c.perto(mundo, destino));
 		alvo.definirEmRinha(true);
 		olharUmParaOOutro(meu, alvo);

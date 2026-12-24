@@ -80,6 +80,7 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 	private BakedGeoModel modeloMedido;
 	private float escala = 1;
 	private double meiaLargura = 1.5;
+	private Rosto rosto;
 	private BakedGeoModel modeloLod;
 	private List<List<String>> ossosLod = List.of();
 
@@ -93,6 +94,15 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 		withRenderLayer(BrilhoParcialGeoLayer::new);
 		this.alturaCaixa = alturaCaixa;
 		this.shadowRadius = sombra;
+		this.rosto = new Rosto(0.74f * alturaCaixa, 0, 0.4f * alturaCaixa);
+	}
+
+	/** Onde olhar para ver o rosto, em blocos: a altura do meio da cabeça, quanto ela avança do eixo do corpo e o lado do quadro. */
+	public record Rosto(float alto, float frente, float quadro) {}
+
+	public Rosto rosto(LivingEntityRenderState estado) {
+		medir(getGeoModel().getBakedModel(getGeoModel().getModelResource(estado)));
+		return this.rosto;
 	}
 
 	/**
@@ -137,13 +147,12 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 		super.scaleModelForRender(info, largura * this.escala * (2 - estica), altura * this.escala * estica);
 	}
 
-	/** Mede o modelo (uma vez por modelo carregado): escala para a altura da caixa e quanto ele se abre para os lados. */
+	/** Mede o modelo (uma vez por modelo carregado): escala para a altura da caixa, quanto ele se abre para os lados e o rosto. */
 	private void medir(BakedGeoModel modelo) {
 		if (modelo == this.modeloMedido)
 			return;
 
-		// x mínimo, x máximo, y mínimo, y máximo, z mínimo, z máximo (blocos, pose de montagem)
-		final float[] caixa = {Float.MAX_VALUE, -Float.MAX_VALUE, Float.MAX_VALUE, -Float.MAX_VALUE, Float.MAX_VALUE, -Float.MAX_VALUE};
+		final float[] caixa = caixaVazia(), cabeca = caixaVazia();
 
 		for (GeoBone osso : modelo.topLevelBones()) {
 			medir(osso, caixa);
@@ -154,12 +163,31 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 		if (alturaModelo > 0.01f) {
 			this.escala = this.alturaCaixa / alturaModelo;
 			this.meiaLargura = Math.max(Math.max(-caixa[0], caixa[1]), Math.max(-caixa[4], caixa[5])) * this.escala;
+			// só a cabeça mesmo: a crista, o topete e as orelhas são ossos presos nela e puxariam o quadro para longe dos olhos
+			modelo.getBone("cabeca").ifPresent(osso -> medirCubos(osso, cabeca));
+			final float maior = Math.max(cabeca[1] - cabeca[0], Math.max(cabeca[3] - cabeca[2], cabeca[5] - cabeca[4]));
+			if (maior > 0)
+				this.rosto = new Rosto((cabeca[2] + cabeca[3]) / 2 * this.escala, -(cabeca[4] + cabeca[5]) / 2 * this.escala,
+						Math.clamp(1.4f * maior * this.escala, 0.4f * this.alturaCaixa, 0.72f * this.alturaCaixa));
 		}
 
 		this.modeloMedido = modelo;
 	}
 
+	/** x mínimo, x máximo, y mínimo, y máximo, z mínimo, z máximo (blocos, pose de montagem), ainda sem nada dentro. */
+	private static float[] caixaVazia() {
+		return new float[] {Float.MAX_VALUE, -Float.MAX_VALUE, Float.MAX_VALUE, -Float.MAX_VALUE, Float.MAX_VALUE, -Float.MAX_VALUE};
+	}
+
 	private static void medir(GeoBone osso, float[] caixa) {
+		medirCubos(osso, caixa);
+
+		for (GeoBone filho : osso.children()) {
+			medir(filho, caixa);
+		}
+	}
+
+	private static void medirCubos(GeoBone osso, float[] caixa) {
 		if (osso instanceof CuboidGeoBone cubos) {
 			for (GeoCube cubo : cubos.cubes) {
 				if (cubo.quads() == null)
@@ -179,10 +207,6 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 					}
 				}
 			}
-		}
-
-		for (GeoBone filho : osso.children()) {
-			medir(filho, caixa);
 		}
 	}
 

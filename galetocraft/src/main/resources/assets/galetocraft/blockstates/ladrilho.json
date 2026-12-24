@@ -1,0 +1,34 @@
+{
+	"variants": {
+		"facing=north,grande=false": {
+			"model": "galetocraft:block/ladrilho"
+		},
+		"facing=east,grande=false": {
+			"model": "galetocraft:block/ladrilho",
+			"y": 90
+		},
+		"facing=south,grande=false": {
+			"model": "galetocraft:block/ladrilho",
+			"y": 180
+		},
+		"facing=west,grande=false": {
+			"model": "galetocraft:block/ladrilho",
+			"y": 270
+		},
+		"facing=north,grande=true": {
+			"model": "galetocraft:block/ladrilho_grande"
+		},
+		"facing=east,grande=true": {
+			"model": "galetocraft:block/ladrilho_grande",
+			"y": 90
+		},
+		"facing=south,grande=true": {
+			"model": "galetocraft:block/ladrilho_grande",
+			"y": 180
+		},
+		"facing=west,grande=true": {
+			"model": "galetocraft:block/ladrilho_grande",
+			"y": 270
+		}
+	}
+}
