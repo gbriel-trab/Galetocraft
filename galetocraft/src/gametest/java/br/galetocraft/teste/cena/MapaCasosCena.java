@@ -75,6 +75,7 @@ public final class MapaCasosCena implements CenaNoJogo {
 		palco.bando("taturico:12");
 		MapaCena.conhece(palco, "taturico", "vagalo", "axococo");
 		parte("renascer", this::renascer);
+		parte("onde caiu", this::ondeCaiu);
 		parte("rivais", this::rivais);
 		parte("pegar quem seguia", this::pegarQuemSeguia);
 		parte("galista", this::galista);
@@ -202,6 +203,27 @@ public final class MapaCasosCena implements CenaNoJogo {
 		palco.esperar(15);
 		palco.conferir(alvo(meu) != null && alvo(meu).grupo().quem().marca == Marca.VENCIDO, "vencida a revanche, o anel dele é de palha");
 		foto("2_vencido");
+	}
+
+	/** O lugar da queda fica no mapa até ele voltar lá. Do fundo do vazio ninguém volta: passar por cima já vale. */
+	private void ondeCaiu() {
+		cair(-40.5, -20);
+		ir(-40.5, 40.5);
+		palco.esperar(90);
+		palco.conferir(palco.noCliente(mc -> marco("queda") != null), "quem caiu 40 blocos acima dali ainda não voltou ao lugar: ele continua no mapa");
+		cair(40.5, -140);
+		palco.conferir(palco.esperarAte(120, () -> palco.noCliente(mc -> marco("queda") != null && marco("queda").onde().getX() == 40)), "quem caiu no vazio também tem o lugar no mapa");
+		ir(40.5, 40.5);
+		palco.conferir(palco.esperarAte(120, () -> palco.noCliente(mc -> marco("queda") == null)), "e ele sai quando o jogador passa por cima");
+	}
+
+	private void cair(double x, double y) {
+		palco.comando("tp @p " + x + " " + y + " 40.5");
+		palco.comando("kill @p");
+		palco.conferir(palco.esperarAte(100, () -> palco.noCliente(mc -> mc.screen instanceof DeathScreen)), "ele caiu em " + x + ", " + y);
+		palco.fazerNoCliente(mc -> mc.player.respawn());
+		palco.esperarAte(200, () -> palco.noCliente(mc -> mc.player.isAlive() && mc.screen == null));
+		palco.esperar(5);
 	}
 
 	/** Quem pega o galeto que seguia lê que ele veio, e não que o que ele seguia "não está mais lá". */
