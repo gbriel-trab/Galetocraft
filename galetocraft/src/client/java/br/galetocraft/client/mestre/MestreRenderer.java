@@ -141,8 +141,8 @@ public class MestreRenderer extends GenteRenderer<MestreEntity, MestreRenderer.E
 		estado.longe = Math.sqrt(estado.distanceToCameraSq);
 		if (fala != null)
 			estado.nameTag = null; // o nome já está no balão
-		else if (mestre.sentado() && mestre.campo() == null && Minecraft.getInstance().crosshairPickEntity != mestre)
-			estado.nameTag = null; // cadeiras lado a lado: só aparece o nome de quem se olha
+		else if (mestre.campo() == null && Minecraft.getInstance().crosshairPickEntity != mestre)
+			estado.nameTag = null; // nas cadeiras, na roda e na festa eles ficam lado a lado: só aparece o nome de quem se olha
 		estado.campo = mestre.campoAVista();
 		if (estado.campo == null)
 			return;
