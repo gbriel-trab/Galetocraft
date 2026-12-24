@@ -101,6 +101,11 @@ public final class PedraDaPena {
 		return l != null && l.vale();
 	}
 
+	/** A mão dele não mostra Pena nenhuma (na Rinha a mão some): ela flutua ao lado. */
+	static boolean flutua(Player jogador) {
+		return primeiraPessoa(jogador) ? Minecraft.getInstance().options.hideGui || !ehPena(jogador.getMainHandItem()) && !ehPena(jogador.getOffhandItem()) : !naMao(jogador);
+	}
+
 	static boolean primeiraPessoa(Player jogador) {
 		final Minecraft mc = Minecraft.getInstance();
 		return jogador == mc.player && mc.options.getCameraType().isFirstPerson();

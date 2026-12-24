@@ -110,7 +110,7 @@ public final class CoisasDoMatoCena implements CenaNoJogo {
 		naMao(ModItens.QUIRERA, 3);
 		olhar(0.5, 0.5, 0, 38);
 		botaoDireito();
-		conferirAviso("quirera.vem", "Taturicó");
+		conferirAviso("quirera.vem", "Taturico");
 		palco.conferirIgual(2, quantos(), "um punhado por vez");
 		palco.conferir(palco.esperarAte(20, () -> graos() > 20), "os grãos aparecem no chão");
 		final int todos = graos();
@@ -125,7 +125,7 @@ public final class CoisasDoMatoCena implements CenaNoJogo {
 		palco.conferir(palco.noServidor(p -> Cisma.cismado(RinhaNoPalco.achar(p, g), p)), "enquanto come, ainda está cismado");
 		palco.conferir(palco.esperarAte(300, () -> palco.noServidor(p -> !Cisma.cismado(RinhaNoPalco.achar(p, g), p))), "comeu: a cisma passou");
 		palco.esperar(2);
-		conferirAviso("quirera.comeu", "Taturicó", 3);
+		conferirAviso("quirera.comeu", "Taturico", 3);
 		palco.foto("1_quirera_contente");
 		palco.conferirIgual(0, palco.noServidor(p -> Cisma.gastas(RinhaNoPalco.achar(p, g), p)), "as três tentativas voltaram");
 		palco.conferirIgual(0, graos(), "e não sobrou grão");
@@ -162,11 +162,11 @@ public final class CoisasDoMatoCena implements CenaNoJogo {
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
 
 		// no deserto, onde o Cocórak mora: de 1 em 30 para 1 em 15, contado em todos os pontos do sorteio
-		Relogio.bioma(palco, "minecraft:desert", 40);
+		Relogio.bioma(palco, "desert", 40);
 		final double sem = palco.noServidor(p -> AcessoVisitas.fatia((ServerLevel) p.level(), p.blockPosition(), "cocorak", 1));
 		final double com = palco.noServidor(p -> AcessoVisitas.fatia((ServerLevel) p.level(), p.blockPosition(), "cocorak", 2));
 		palco.conferir(sem > 0 && Math.abs(com / sem - 2) < 0.05, "no lugar dele, o Encantado vem em dobro: " + sem + " e " + com);
-		Relogio.bioma(palco, "minecraft:plains", 40);
+		Relogio.bioma(palco, "plains", 40);
 		palco.fazerNoServidor(ServerPlayer::removeAllEffects);
 	}
 
