@@ -390,6 +390,8 @@
   "galetocraft.campo.santuario_raizes": "Sanctuary of Roots",
   "galetocraft.campo.tempestade_areia": "Sandstorm",
   "galetocraft.campo.ventania": "Gale",
+  "galetocraft.captura.ao_sair.bando": "When you left, the last Feather caught %s. It's in your Flock.",
+  "galetocraft.captura.ao_sair.plantel": "When you left, the last Feather caught %s. It's in the Coop.",
   "galetocraft.captura.bando": "%1$s %2$s Lv. %3$s captured! (Flock %4$s/%5$s)",
   "galetocraft.captura.cismado": "It's being stubborn with you. Try tomorrow, or with Cracked Corn.",
   "galetocraft.captura.cismou": "Now it's stubborn! Try tomorrow, or with Cracked Corn. A Rinha still works.",

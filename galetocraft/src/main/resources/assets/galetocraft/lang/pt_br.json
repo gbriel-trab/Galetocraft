@@ -390,6 +390,8 @@
   "galetocraft.campo.santuario_raizes": "Santuário das Raízes",
   "galetocraft.campo.tempestade_areia": "Tempestade de Areia",
   "galetocraft.campo.ventania": "Ventania",
+  "galetocraft.captura.ao_sair.bando": "Quando você saiu, a última Pena pegou %s. Está no Bando.",
+  "galetocraft.captura.ao_sair.plantel": "Quando você saiu, a última Pena pegou %s. Está no Plantel.",
   "galetocraft.captura.bando": "%1$s %2$s Nv. %3$s capturado! (bando %4$s/%5$s)",
   "galetocraft.captura.cismado": "Ele está cismado com você. Só amanhã, ou com Quirera.",
   "galetocraft.captura.cismou": "Ele cismou! Só amanhã, ou com Quirera. A Rinha ainda vale.",

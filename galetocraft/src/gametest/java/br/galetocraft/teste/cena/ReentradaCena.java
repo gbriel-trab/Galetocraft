@@ -3,6 +3,7 @@ package br.galetocraft.teste.cena;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 
 import com.mojang.serialization.JsonOps;
 
@@ -16,9 +17,14 @@ import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.entidade.Papel;
 import br.galetocraft.jogador.PenaDoJogador;
+import br.galetocraft.jogador.Recados;
 import br.galetocraft.mestre.Plumas;
+import br.galetocraft.registro.ModItens;
+import br.galetocraft.rinha.AcessoRinha;
 import br.galetocraft.rinha.EventosRinha;
 import br.galetocraft.rinha.GerenciadorRinhas;
+import br.galetocraft.spawn.AcessoVisitas;
+import br.galetocraft.spawn.Encontros;
 import br.galetocraft.teste.Rede;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.minecraft.core.BlockPos;
@@ -30,12 +36,13 @@ import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Interaction;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
  * Sair do servidor dedicado e entrar de novo (GALETO_DEDICADO=Reentrada) com um galeto no braço, montado, no meio da Rinha, na cena do
- * fim e sentado na arquibancada: nada se perde, nada dobra e nada fica para trás. Quem ficou no servidor continua a vida.
+ * fim, com uma Lenda à espera da última Pena e sentado na arquibancada: nada se perde, nada dobra e nada fica para trás. Quem ficou no servidor continua a vida.
  */
 public final class ReentradaCena implements CenaNoJogo {
 	private static final String ZE = "Ze";
@@ -68,6 +75,7 @@ public final class ReentradaCena implements CenaNoJogo {
 		montado(ids);
 		naRinha(ids);
 		naCenaDoFim();
+		comALendaTonta();
 		naArquibancada();
 		palco.fazerNoServidor(p -> Compadre.sair(p, ZE));
 		palco.comando("setblock -6 -60 9 air");
@@ -177,6 +185,69 @@ public final class ReentradaCena implements CenaNoJogo {
 			palco.conferirIgual(0, doPapel(m, Papel.MATO).size(), "o vencido foi embora ou está indo");
 			palco.conferir(doPapel(m, Papel.DESPEDIDA).stream().noneMatch(g -> g.isDesmaiado() || g.emRinha() || g.isInvulnerable()), "e ninguém ficou caído nem preso");
 		});
+	}
+
+	/** A última Pena pega a Lenda com certeza: quem sai do mundo antes de usá-la, com a Pena na mochila, leva a Lenda junto. */
+	private void comALendaTonta() {
+		lutarComALenda();
+		palco.fazerNoServidor(p -> GerenciadorRinhas.testeAcabar(p, EventosRinha.Fim.VITORIA));
+		palco.conferir(palco.esperarAte(40, () -> palco.noServidor(p -> doPapel(p.level(), Papel.TONTO).size() == 1)), "a Lenda vencida fica tonta");
+		palco.comando("clear @p");
+		sairEEntrar("com a Lenda tonta, mas sem a Pena", m -> palco.conferir(lendas(m).stream().allMatch(g -> g.papel() == Papel.DESPEDIDA), "ela vai embora"));
+		palco.conferirIgual(0L, palco.noServidor(ReentradaCena::lendasDele), "e não vem comigo");
+
+		lutarComALenda();
+		palco.fazerNoServidor(p -> GerenciadorRinhas.testeAcabar(p, EventosRinha.Fim.VITORIA));
+		palco.conferir(palco.esperarAte(40, () -> palco.noServidor(p -> doPapel(p.level(), Papel.TONTO).size() == 1)), "outra Lenda tonta, com a Pena na mochila");
+		sairComALenda("com a Lenda tonta", 1);
+
+		lutarComALenda();
+		for (int i = 0; i < 10 && LutaDeTeste.suaVez(palco) && !palco.noServidor(AcessoRinha::decidida); i++) {
+			palco.fazerNoServidor(p -> {
+				GerenciadorRinhas.testeEnfraquecerAdversario(p);
+				AcessoRinha.socorrerUltimo(p);
+			});
+			LutaDeTeste.jogar(palco, true);
+			palco.esperarAte(10, () -> palco.noServidor(AcessoRinha::decidida));
+		}
+		palco.conferir(palco.noServidor(p -> AcessoRinha.decidida(p) && !GerenciadorRinhas.emCena(p)), "a Lenda caiu, e as mensagens da vitória ainda estão na tela");
+		sairComALenda("com a Rinha da Lenda já vencida", 2);
+		palco.fazerNoServidor(AcessoVisitas::lendaLivre);
+	}
+
+	private void lutarComALenda() {
+		palco.semNinguem();
+		palco.comando("clear @p");
+		palco.fazerNoServidor(p -> p.getInventory().add(new ItemStack(ModItens.PENA_CAPTURA)));
+		palco.conferir(LutaDeTeste.contraIndomado(palco, "quetzalcoco:5"), "Rinha contra a Lenda");
+		LutaDeTeste.suaVez(palco);
+	}
+
+	/** Ela não fica no mundo, vem uma só, o recado conta, e sair de novo não a dobra nem a perde. */
+	private void sairComALenda(String quando, long minhas) {
+		palco.fazerNoServidor(AcessoVisitas::lendaLivre);
+		Rede.sair();
+		palco.esperar(12);
+		palco.servidor.runOnServer(s -> {
+			palco.conferirIgual(0L, sobras(s.overworld()), quando + ": a arena se desmonta");
+			palco.conferirIgual(0, lendas(s.overworld()).size(), quando + ": ela não ficou no mundo");
+			palco.conferir(Encontros.jaCapturado(s, "quetzalcoco"), quando + ": e o mundo sabe que ela tem dono");
+		});
+		Rede.entrar();
+		palco.esperar(25);
+		palco.conferirIgual(minhas, palco.noServidor(ReentradaCena::lendasDele), quando + ": a Lenda veio comigo, uma só");
+		palco.conferir(palco.noCliente(mc -> Recados.de(mc.player).stream().limit(3).anyMatch(r -> !r.lido() && r.assunto() == Recados.Assunto.PENA && r.texto().getString().contains("Quetzalcocó"))),
+				quando + ": um recado conta");
+		sairEEntrar(quando + ", saindo outra vez", m -> palco.conferirIgual(0, lendas(m).size(), "nenhuma Lenda no mundo"));
+	}
+
+	private static List<GaloEntity> lendas(ServerLevel m) {
+		return todos(m).stream().filter(GaloEntity.class::isInstance).map(GaloEntity.class::cast).filter(g -> g.dadosEspecie() != null && g.dadosEspecie().id().equals("quetzalcoco")).toList();
+	}
+
+	private static long lendasDele(ServerPlayer p) {
+		final EquipeTreinador eq = EquipeTreinador.de(p);
+		return Stream.of(eq.equipe(), eq.reservas()).flatMap(List::stream).filter(g -> g.especie().equals("quetzalcoco")).count();
 	}
 
 	private void naArquibancada() {

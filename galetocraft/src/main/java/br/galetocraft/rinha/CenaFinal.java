@@ -54,6 +54,7 @@ final class CenaFinal {
 	private final boolean grande;
 	/** A última Pena o pega com certeza: é Lenda, ou é o da estreia. */
 	private final boolean penaCerta;
+	private final boolean lenda;
 
 	private int tick;
 	/** Até que tick ele fica tonto à espera da última Pena (0 = não espera, ou não espera mais). */
@@ -83,7 +84,8 @@ final class CenaFinal {
 			caido.desmaiar(true);
 		caido.descansar();
 		// daqui em diante ninguém mais luta com ele (o rival decide o que faz no evento TERMINOU)
-		final boolean vaiEmbora = indomado(caido) && caido.papel() != Papel.RIVAL, lenda = Regras.lendario(r.adv.especie.raridade());
+		final boolean vaiEmbora = indomado(caido) && caido.papel() != Papel.RIVAL;
+		this.lenda = Regras.lendario(r.adv.especie.raridade());
 		this.penaCerta = vaiEmbora && (lenda || caido.papel() == Papel.ESTREIA);
 		if (vaiEmbora && CapturaPena.temPena(jogador)) {
 			tontoAte = lenda ? ContaDaPena.TONTA_LENDA : ContaDaPena.TONTO;
@@ -145,6 +147,15 @@ final class CenaFinal {
 		if (caido.papel() == Papel.TONTO)
 			caido.definirPapel(Papel.DESPEDIDA);
 		Tentativas.mostrar(Momento.TONTO, jogador, caido, 0, 0);
+	}
+
+	/** Quem a venceu está saindo do mundo com a Lenda tonta à espera da última Pena, que é certa: se ele tem uma, ela vai com ele. */
+	void aoSair() {
+		if (!lenda || tontoAte == 0 || !jogador.isAlive() || jogador.level() != mundo || !caido.isAlive() || !CapturaPena.temPena(jogador))
+			return;
+		naoEsperaMais();
+		saiu = true;
+		CapturaPena.pegarAoSair(jogador, caido);
 	}
 
 	/** Fica no caminho da arena que outra Rinha vai montar ali? Quem ainda tem a última Pena para usar não perde a vez por isso. */
