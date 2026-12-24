@@ -45,7 +45,7 @@
   "cartela.meta.noite": ["Vença de noite.", "Win at night."],
   "cartela.meta.chuva": ["Lute na Chuva, do céu ou de um golpe.", "Fight in the Rain, whether it falls from the sky or from a move."],
   "cartela.meta.embalo": ["Encha a Torcida e use o Embalo.", "Fill the Crowd and use the Embalo."],
-  "cartela.meta.estado": ["Deixe o adversário com Chamusca, Tontura ou outro estado ruim.", "Give your foe Scorch, Dizziness, or another bad status."],
+  "cartela.meta.estado": ["Deixe o adversário com Chamusca, Tontura ou outro estado negativo.", "Give your foe Scorch, Dizziness, or another bad status."],
   "cartela.meta.ultimo_de_pe": ["Vença com só um dos seus ainda de pé.", "Win with only one of yours still standing."],
   "cartela.meta.mais_forte": ["Vença um galeto de nível maior que o seu.", "Beat a galeto of a higher level than yours."],
   "cartela.meta.pesado": ["Vença um galeto mais pesado que o seu.", "Beat a galeto heavier than yours."],

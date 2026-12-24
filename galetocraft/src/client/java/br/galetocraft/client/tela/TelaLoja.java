@@ -590,7 +590,7 @@ public final class TelaLoja extends TelaBase {
 		if (acesa)
 			dica = List.of(Textos.t("comercio.tela.punhado"), cor(Textos.t("comercio.tela.punhado.dica", vale), CINZA));
 		else if (mx >= x && mx < x + CENA && my >= y && my < y + 61)
-			dica = List.of(Textos.t("comercio.tela.graos", tem), cor(Textos.t("comercio.tela.papo.dica"), CINZA));
+			dica = List.of(Textos.conta("comercio.tela.graos", tem), cor(Textos.t("comercio.tela.papo.dica"), CINZA));
 	}
 
 	// ---------------------------------------------------------------- à direita: o balão, a prateleira e a faixa de baixo
@@ -694,14 +694,14 @@ public final class TelaLoja extends TelaBase {
 			l.add(cor(por(v.quer()), OURO));
 			l.add(cor(Textos.t("comercio.tela.tem", Comercio.quantos(minecraft.player, v.quer())), CINZA));
 		} else {
-			l.add(cor(Textos.t("comercio.tela.graos", v.preco()), OURO));
+			l.add(cor(Textos.conta("comercio.tela.graos", v.preco()), OURO));
 			if (v.motivo() != Motivo.NENHUM) {
 				l.add(cor(Textos.t("comercio.tela.motivo." + v.motivo().name().toLowerCase(Locale.ROOT), 100 - v.preco() * 100 / v.cheio()), PODE));
 				l.add(cor(Textos.t("comercio.tela.cheio", v.cheio()), CINZA));
 			}
 			final int falta = v.preco() - Papo.de(minecraft.player);
 			if (falta > 0)
-				l.add(cor(Textos.t("comercio.tela.faltam", falta), 0xFFF0A878));
+				l.add(cor(Textos.conta("comercio.tela.faltam", falta), 0xFFF0A878));
 		}
 		if (v.hoje())
 			l.add(cor(Textos.t("comercio.tela.hoje"), CINZA));
@@ -763,7 +763,7 @@ public final class TelaLoja extends TelaBase {
 		sprite(g, MOCHILA, bx, y + 25, 7, 8);
 		g.drawString(font, bolsa, bx + 9, y + 25, da ? PODE : Terreiro.APAGADO, true);
 		if (acesa) {
-			dica = new ArrayList<>(List.of(Component.literal(m.oque().quantos() + " × ").append(nome(m.oque())), cor(Textos.t("comercio.tela.graos", m.preco()), OURO),
+			dica = new ArrayList<>(List.of(Component.literal(m.oque().quantos() + " × ").append(nome(m.oque())), cor(Textos.conta("comercio.tela.graos", m.preco()), OURO),
 					cor(Textos.t("comercio.tela.tem", tem), da ? PODE : CINZA)));
 			dica.add(cor(m.preco() > loja.aindaCompra() ? Textos.t("comercio.tela.amanha_compro") : Textos.t("comercio.tela.ainda", loja.aindaCompra()), CINZA));
 			dica.add(cor(Textos.t("comercio.tela.vende_um"), CINZA_ESCURO));

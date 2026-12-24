@@ -167,5 +167,5 @@
   "dica.trocar.texto": ["Toque em %s (tecla 2). Trocar gasta a rodada; quem entra começa com 100 de fôlego.", "Click %s (key 2). Switching uses up the round; whoever comes in starts with 100 breath."],
   "dica.capturar": ["Itens e fugir", "Items and running"],
   "dica.capturar.frase": ["Penas, comida e a saída", "Catch, feed or leave"],
-  "dica.capturar.texto": ["%s (tecla 3): a Pena só vale contra indomado, e pega melhor quem está com pouco Vigor ou com um estado ruim. A comida ajuda o seu galeto: duas por Rinha, nunca iguais. %s (tecla 4): dois toques e você sai da luta.", "%s (key 3): the Feather only works on wild galetos, and best on one that is low on Vigor or has a bad status. Food helps your galeto: two per Rinha, never the same one. %s (key 4): two presses and you leave the fight."]
+  "dica.capturar.texto": ["%s (tecla 3): a Pena só vale contra indomado, e pega melhor quem está com pouco Vigor ou com um estado negativo. A comida ajuda o seu galeto: duas por Rinha, nunca iguais. %s (tecla 4): dois toques e você sai da luta.", "%s (key 3): the Feather only works on wild galetos, and best on one that is low on Vigor or has a bad status. Food helps your galeto: two per Rinha, never the same one. %s (key 4): two presses and you leave the fight."]
 }
