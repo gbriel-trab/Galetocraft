@@ -501,6 +501,11 @@ public final class Comercio {
 		Caderno.esquecer(p);
 	}
 
+	/** Para o teste: ele já ganhou os Grãos de boas-vindas, ou ainda não. */
+	public static void testeBoasVindas(ServerPlayer p, boolean ganhou) {
+		caderno(p).boasVindas = ganhou;
+	}
+
 	/** Cabe inteira na mochila? */
 	static boolean cabe(Inventory mochila, ItemStack pilha) {
 		int cabem = 0;
