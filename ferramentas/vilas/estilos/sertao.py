@@ -4,7 +4,7 @@ Dos lados e atrás a casa é de adobe. A sombra vem do alpendre dos fundos e do 
 """
 from ..kit import *
 from ..pecas import OPOSTO, Peca
-from ..tracado import RUA, placa, plantar
+from ..tracado import RUA, banco_da_arvore, placa, plantar
 
 CAL = Telha("smooth_quartz")                                                     # o branco dos contornos
 PEDRA = mistura("cut_sandstone*3|smooth_sandstone*3|sandstone*2")
@@ -1097,3 +1097,40 @@ class Liso:
 
     def laje(self, tipo="bottom"):
         return CAL.laje(tipo)
+
+
+def pracinha(c):
+    """A pracinha do relógio de sol: uma vela de alvenaria com o sol pintado e, no chão, as horas, cada pedra de uma cor. O ladrilho da entrada é o meio-dia."""
+    e, C = E, CHAO
+    p = Peca(17, 18, 17)
+    f, cx, cz = CAL, 8, 9
+    for a, b in disco(7.6):
+        x, z, d = cx + a, cz + b, math.hypot(a, b)
+        if p.dentro(x, C, z):
+            p.por(x, C, z, "terracotta" if 5 < d < 6 else CALCADA)
+    p.encher((7, C, 0), (9, C, 2), CALCADA)
+    # a vela: um triângulo de pé, da cor da casa, contornado de branco e com o sol em relevo
+    x0, x1 = 2, 13
+    p.encher((x0 - 1, C + 1, cz), (x1 + 1, C + 1, cz + 1), "cut_sandstone")
+    for x in range(x0, x1):
+        h = C + x
+        p.encher((x, C + 2, cz), (x, h, cz), c.faixa).por(x, max(h - 1, C + 2), cz, f.cheio()).por(x, h, cz, f.escada("east"))
+    p.encher((x0 + 1, C + 2, cz), (x1, C + 2, cz), f.cheio()).encher((x1, C + 2, cz), (x1, C + 13, cz), f.cheio()).encher((x0 + 2, C + 2, cz + 1), (x1, C + 2, cz + 1), f.escada("north"))
+    for a, b in disco(2.3):
+        p.por(10 + a, C + 5 + b, cz, f.cheio() if (a, b) in aro(2.3) else "orange_concrete")
+    p.por(10, C + 5, cz, "red_concrete")
+    # as horas
+    for k, (x, z) in enumerate(((1, 9), (2, 6), (4, 4), (6, 3), (10, 3), (12, 4), (14, 6), (15, 9))):
+        p.por(x, C + 1, z, E.cores[k % 4].faixa).por(x, C + 2, z, "decorated_pot" if k % 2 else "potted_cactus")
+        luz(p, x + (cx - x) // 4 if abs(x - cx) > 3 else x, C, z + 1, e.bulbo)
+    # atrás, a sombra do juazeiro com o banco em roda
+    banco_da_arvore(p, e, 8, C + 1, 14, 5, e.arvore)
+    for x, lado in ((1, "east"), (15, "west")):
+        banco(p, x, C + 1, 12, lado, "acacia"), banco(p, x, C + 1, 13, lado, "acacia")
+        lampiao(p, e, x, C + 1, 15)
+    fico(p, 2, C + 1, 2, 3), fico(p, 14, C + 1, 2, 3)
+    lampiao(p, e, 5, C + 1, 0), lampiao(p, e, 11, C + 1, 0)
+    plantio(p, 0, 0, 4, 3, FLORES, 31, .7), plantio(p, 12, 0, 16, 3, FLORES, 32, .7), plantio(p, 0, 15, 4, 16, FLORES, 33, .7), plantio(p, 12, 15, 16, 16, FLORES, 34, .7)
+    ladrilho(p, 8, C, 2)
+    p.marcar("ponto", 8, C + 1, 4).marcar("ponto", 3, C + 1, 11).marcar("ponto", 13, C + 1, 11)
+    return p.fechar()
