@@ -89,7 +89,7 @@ final class Feitos {
 			n.perdeuVigor |= c.hp < (n.vigor < 0 ? c.hpMax : n.vigor);
 			n.vigor = c.hp;
 			n.quaseCaiu |= c.vivo() && c.hp <= c.hpMax * VIRADA_DE;
-			n.virou |= n.quaseCaiu && c.hp >= c.hpMax * VIRADA_ATE;
+			n.virou |= n.quaseCaiu && c.hp - c.vigorDeComida >= c.hpMax * VIRADA_ATE; // com Broa não é virada
 		}
 	}
 
@@ -163,7 +163,7 @@ final class Feitos {
 		final EnumSet<Fato> l = EnumSet.copyOf(fatos);
 		if (r.meus.size() > 1 && r.meus.stream().filter(Combatente::vivo).count() == 1)
 			l.add(Fato.ULTIMO_DE_PE);
-		if (r.meu().hp > r.meu().hpMax * CartelaRegras.N.vigor())
+		if (r.meu().hp - r.meu().vigorDeComida > r.meu().hpMax * CartelaRegras.N.vigor())
 			l.add(Fato.FOLGADO);
 		final int meu = r.meus.stream().filter(c -> c.entrouEmCampo).mapToInt(c -> conta(c).nivel).max().orElse(0);
 		if (r.advs.stream().anyMatch(c -> c.individuo.nivel() > meu))

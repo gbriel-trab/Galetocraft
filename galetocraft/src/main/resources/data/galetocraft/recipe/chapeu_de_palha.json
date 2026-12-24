@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "T": "minecraft:wheat"
+  },
+  "pattern": [
+    "TTT",
+    "T T"
+  ],
+  "result": {
+    "id": "galetocraft:chapeu_de_palha",
+    "count": 1
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "tem_a_receita": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "galetocraft:quirera"
+      }
+    },
+    "tem_semente": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:wheat_seeds"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "tem_a_receita",
+      "tem_semente"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "galetocraft:quirera"
+    ]
+  }
+}

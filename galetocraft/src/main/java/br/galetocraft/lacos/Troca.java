@@ -17,6 +17,8 @@ import br.galetocraft.captura.SincroniaEquipe;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.entidade.Vozes;
+import br.galetocraft.itens.ItemDeRinha;
+import br.galetocraft.itens.Itens;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.texto.Textos;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
@@ -388,8 +390,12 @@ public final class Troca {
 		}
 		CONVERSAS.remove(a.getUUID());
 		CONVERSAS.remove(b.getUUID());
+		// o que cada um levava é do dono, e não vai junto
+		final ItemDeRinha deA = EquipeTreinador.de(a).achar(c.um.oferta).leva(), deB = EquipeTreinador.de(b).achar(c.outro.oferta).leva();
 		EquipeTreinador.gravar(a, f.um());
 		EquipeTreinador.gravar(b, f.outro());
+		Itens.devolver(a, deA);
+		Itens.devolver(b, deB);
 		ColoEMontaria.deixou(a, c.um.oferta);
 		ColoEMontaria.deixou(b, c.outro.oferta);
 		gravarOsDois(a.level().getServer());

@@ -102,7 +102,7 @@ O guia completo, com regras, passivas e os 278 golpes, está em [COMBATE.md](COM
 - **Mestres:** o trio não repete galeto, tem um coringa, e o Mestre troca quando está em desvantagem.
 - **Têmpera** por vitória e botão de **Rinha acelerada**.
 - **Renacocó:** o Bico Luminar passou do nível 5 para o 21 e a passiva virou 3 chamas por Rinha.
-- **Ficou para depois, porque depende de escolha do dono:** Rinha entre jogadores e itens segurados.
+- **Ficou para depois, porque depende de escolha do dono:** Rinha entre jogadores. (Os itens que o galeto leva entraram em 24/12: veja "Comida, marmita e adereço".)
 
 ## Ideias aprovadas no jogo (23/12)
 
@@ -167,6 +167,41 @@ O dono aprovou 28 ideias da primeira lista do estudo de comentários de jogadore
 
 Em mundos antigos, os bichos somem ao carregar. Os que tinham nome ou dono ficam copiados num arquivo na pasta do mundo (`galetocraft_bichos_guardados.txt`), e o que carregavam (o baú do burro, a sela, a coleira, a espada que o zumbi apanhou) fica no chão, no lugar deles, sem prazo para sumir. As galinhas da torcida são do próprio mod e continuam.
 
+## Comida, marmita e adereço (24/12)
+
+Três jeitos de ajudar um galeto, sem misturar um com o outro. Números, detalhes e medições estão no [COMBATE.md](COMBATE.md).
+
+- **Comida** (Broa de Fubá, Caldo de Cana, Chá de Boldo): fica na mochila e se usa na luta, pelo botão ITENS. Cabem duas por Rinha, nunca duas iguais.
+- **Marmita** (Angu Reforçado, Pimenta-Malagueta, Rapadura): vai com o galeto. Ele come no começo da próxima Rinha, e ela acaba.
+- **Adereço** (Guizo, Chapéu de Palha, Lenço no Pescoço, Botina, Matraca): fica com o galeto até você tirar.
+
+Cada galeto leva uma coisa só, marmita ou adereço, salva junto com ele.
+
+**Dar e tirar.** Com o item na mão, um clique no ar abre a escolha: o Bando de corpo inteiro, e um clique (ou as teclas 1 a 5) entrega. O que ele levava volta para a mochila. Se ainda sobra item na mão, a tela continua aberta para dar a outro. Na ficha do galeto, no canto do retrato, a medalha mostra o que ele leva; "Tirar" devolve, e com um item na mão dá para clicar na medalha vazia. Soltar no mato ou trocar com um amigo devolve o item ao dono. Quem está no Plantel não recebe, mas guarda o que já levava.
+
+**Ração de Treino.** Na mesma tela, com mais uma pergunta: qual atributo ganha +10 de Têmpera. No teto de 100, a ração não se gasta.
+
+**O menu ITENS da Rinha.** Uma prateleira com quatro itens por página, em desenho grande: número da tecla, quantos há na mochila e o resultado embaixo ("40→90%"). No pergaminho ao lado, o que ele faz, a barra de antes e depois e se gasta a vez. O que não serve agora fica apagado, e o pergaminho diz por quê. Setas andam, Enter usa, os números (de cima ou do teclado numérico) usam direto, e PgUp e PgDn trocam de página. A marmita ou o adereço de quem luta aparece numa medalha ao lado de "Seu galeto": ela salta quando age, conta os toques do Guizo e se apaga quando já fez a sua parte.
+
+**Outras teclas da Rinha.** E liga e desliga o Embalo. FUGIR pede dois toques: no primeiro o botão avisa "Aperte de novo para fugir" e espera 3 segundos.
+
+**Receitas**
+
+| Item | Na bancada |
+|---|---|
+| Broa de Fubá | 2 trigos e 1 açúcar |
+| Caldo de Cana | 2 canas e 1 frasco de vidro |
+| Chá de Boldo | 2 folhas ou flores e 1 frasco de vidro |
+| Angu Reforçado | 2 trigos, 1 cenoura e 1 tigela |
+| Rapadura | 4 açúcares, dois em cima e dois embaixo |
+| Quirera (rende 4) | 3 sementes e 1 trigo |
+| Chapéu de Palha | 5 trigos, na forma de um capacete |
+| Guizo | 1 pepita de ferro com 4 pepitas de ouro em volta |
+
+Pimenta-Malagueta, Lenço, Botina, Matraca e Ração de Treino vêm dos comerciantes.
+
+**Onde mora.** Regras fora da luta em `itens/Itens` e na luta em `rinha/Agrados`; telas `client/tela/TelaAgrado`, `RinhaItens` e `Medalha`; números em `itens.json`; textos em `idiomas/itens.json` e `idiomas/agrados.json`; receitas em `data/galetocraft/recipe`; cena Itens.
+
 ## O que falta
 
 - **Rinha:** todo golpe das 24 espécies funciona por inteiro. Faltam a Rinha entre jogadores e o peso na Rinha (nenhum golpe do jogo depende mais dele).
@@ -174,7 +209,7 @@ Em mundos antigos, os bichos somem ao carregar. Os que tinham nome ou dono ficam
 - **Galeto capturado:** já desce do braço, vira montaria e mora no poleiro (23/12), mas ainda não segue o jogador a pé em viagem.
 - **Servidores:** modo Simples/Completo e configuração de servidor.
 - **Mestres:** faltam as estruturas (Altar de Cinzas etc.) e a arte aprovada: cada um já tem aparência própria, mas provisória. A frequência se muda em `acampamento.json`.
-- **Fase 6:** reprodução e ninhos, Herança de Bico, itens segurados e Rinha entre jogadores.
+- **Fase 6:** reprodução e ninhos, Herança de Bico e Rinha entre jogadores.
 - **Espécies:** as 24 estão no jogo; ver acima o que ainda é provisório nas #019 a #024.
 - **Aprovadas que esperam os ninhos:** Puxou a quem? (o filhote herda um atributo que você escolhe) e Padrinho de pintinho (ele nasce sabendo um golpe do padrinho). Os cartões estão em `estudos/feedback_jogadores/ESTUDO.md`.
 

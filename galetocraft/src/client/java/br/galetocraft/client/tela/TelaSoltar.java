@@ -8,6 +8,7 @@ import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.galista.Pistas;
+import br.galetocraft.itens.ItemDeRinha;
 import br.galetocraft.lacos.Mato;
 import br.galetocraft.lacos.Mato.Trava;
 import br.galetocraft.lacos.Numeros;
@@ -105,6 +106,12 @@ public class TelaSoltar extends TelaBase {
 				g.drawString(font, l, tx, ty, 0xFFF0A07A, true);
 				ty += 10;
 			}
+		}
+		if (trava == Trava.NENHUMA && galeto.leva() instanceof ItemDeRinha i) {
+			Medalha.desenhar(g, i, x + 25, y + 29, 1, true);
+			final List<FormattedCharSequence> volta = font.split(Textos.t("agrado.volta", i.nome(Textos.Lingua.daTela())), tw);
+			for (int n = 0; n < volta.size() && ty + 12 + 10 * n < y + ALTURA - 14 - 2 * BOTAO_A - 18; n++)
+				g.drawString(font, volta.get(n), tx, ty + 2 + 10 * n, 0xFFB8F0A0, true);
 		}
 		// a conta do reduto: um ninho cheio para cada um que já foi solto aqui, contando com este
 		final int botaoY = y + ALTURA - 14 - (trava == Trava.NENHUMA ? 2 * BOTAO_A + 3 : BOTAO_A);

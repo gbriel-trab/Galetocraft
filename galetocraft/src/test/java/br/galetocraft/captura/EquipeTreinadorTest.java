@@ -23,6 +23,7 @@ import org.junit.jupiter.api.Test;
 import br.galetocraft.dados.Atributo;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.galo.Individuo;
+import br.galetocraft.itens.ItemDeRinha;
 import net.minecraft.util.RandomSource;
 
 /** A equipe salva no jogador: mundo antigo continua abrindo, e cada mudança mexe só no que devia. */
@@ -52,6 +53,24 @@ class EquipeTreinadorTest {
 		assertEquals(Memoria.NOVA, g.memoria());
 		assertEquals("", g.individuo().golpeDeCompadre());
 		assertEquals(5, g.individuo().nivel());
+	}
+
+	/** Mundo de antes dos agrados, mundo com um item que este jogo não conhece, e a ida e volta de sempre. */
+	@Test
+	void oAgradoVaiEVoltaDoArquivo() {
+		final EquipeTreinador antes = equipe(2);
+		final UUID id = antes.equipe().get(1).id();
+		assertNull(antes.achar(id).leva());
+		assertFalse(gravar(antes).toString().contains("agrado"), "quem não leva nada não ocupa lugar no arquivo");
+		final EquipeTreinador comGuizo = antes.mudar(id, g -> g.comAgrado(ItemDeRinha.GUIZO));
+		final JsonObject salvo = gravar(comGuizo).getAsJsonObject();
+		assertEquals(ItemDeRinha.GUIZO, EquipeTreinador.CODEC.parse(JsonOps.INSTANCE, salvo).getOrThrow().achar(id).leva());
+		assertNull(EquipeTreinador.CODEC.parse(JsonOps.INSTANCE, salvo).getOrThrow().equipe().get(0).leva());
+		salvo.getAsJsonArray("equipe").get(1).getAsJsonObject().addProperty("agrado", "relogio_de_bolso");
+		assertNull(EquipeTreinador.CODEC.parse(JsonOps.INSTANCE, salvo).getOrThrow().achar(id).leva());
+		// treinar, ganhar nome de guerra ou mudar de lugar não tira o que ele leva
+		final EquipeTreinador mexida = comGuizo.mudar(id, g -> g.comMemoria(g.memoria().comApelido("#teimoso")).comIndividuo(g.individuo().copia()));
+		assertEquals(ItemDeRinha.GUIZO, mexida.achar(id).leva());
 	}
 
 	@Test
