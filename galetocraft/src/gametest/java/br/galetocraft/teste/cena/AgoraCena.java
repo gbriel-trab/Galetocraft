@@ -266,7 +266,7 @@ public final class AgoraCena implements CenaNoJogo {
 			final List<Component> textos = new ArrayList<>(List.of(Textos.t("mestres.chegou", Textos.t("comercio.rumo.1")), Textos.t("mato.reduto_cresceu.3", "Taturico"),
 					Textos.t("plumas.pintou", Textos.t("mestres.do.braseiro"), 3), Textos.t("plumas.todas", Component.keybind("key.galetocraft.galetario")),
 					Textos.t("pena_volta.deixou", "Taturico"), Textos.t("alas.ganhou", "Arcanos"), Textos.t("mato.voltou", "Pirocoó"), Textos.t("captura.pena_subiu", 3),
-					Textos.t("nome.pegou", "Taturico"), Textos.t("cadeira.chegou", Textos.t("mestres.do.mare"))));
+					Textos.t("nome.pegou", "Taturico"), Textos.t("cadeira.chegou", Mestres.nome("mare"))));
 			final List<Assunto> assuntos = List.of(Assunto.MESTRE, Assunto.REDUTO, Assunto.PLUMA, Assunto.NOITE, Assunto.PENA, Assunto.ALA, Assunto.MATO, Assunto.PENA, Assunto.NOME, Assunto.CADEIRA);
 			for (int i = 0; i < textos.size(); i++)
 				Recados.guardar(p, assuntos.get(i), textos.get(i), i % 3 == 0 ? p.blockPosition().offset(60 + i, 0, -40) : null);

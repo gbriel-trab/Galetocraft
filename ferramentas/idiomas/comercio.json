@@ -357,7 +357,7 @@
   "comercio.tela.motivo.terra": ["Feito nesta terra: %s%% a menos", "Made around here: %s%% off"],
   "comercio.tela.motivo.fregues": ["Você é freguês: %s%% a menos", "You're a regular: %s%% off"],
   "comercio.tela.motivo.xepa": ["Hora da xepa: %s%% a menos", "Last call: %s%% off"],
-  "comercio.tela.hoje": ["Só hoje. Amanhã tem outra coisa no lugar.", "Today only. Tomorrow there's something else here."],
+  "comercio.tela.hoje": ["Só hoje. Amanhã já muda.", "Today only. It changes tomorrow."],
   "comercio.tela.lousa": ["Só hoje!", "Today only!"],
   "comercio.tela.lousa.amanha": ["Amanhã muda.", "Changes tomorrow."],
   "comercio.tela.restam": ["Hoje dá para levar mais %s.", "You can take %s more today."],

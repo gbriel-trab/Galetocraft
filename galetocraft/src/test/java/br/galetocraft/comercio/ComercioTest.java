@@ -195,6 +195,21 @@ class ComercioTest {
 		});
 	}
 
+	/** A lousa diz "Só hoje! Amanhã muda.": o que ela aponta não pode estar na prateleira de novo no dia seguinte. */
+	@Test
+	void oQueESoDeHojeNaoEstaLaAmanha() {
+		D.bancas().forEach((o, b) -> {
+			for (int loja = 0; loja < 20; loja++) {
+				final long semente = Prateleira.semente(loja * 7717L, loja + ",0:" + o.id());
+				for (long dia = 0; dia < 40; dia++) {
+					final List<String> amanha = ids(Prateleira.montar(b, "", semente, dia + 1));
+					for (Vaga v : Prateleira.montar(b, "", semente, dia))
+						assertTrue(!v.hoje() || !amanha.contains(v.oque().oque().id()), o + ", dia " + dia + ": " + v.oque().oque().id());
+				}
+			}
+		});
+	}
+
 	@Test
 	void aPrateleiraTemOTamanhoCertoEEIgualParaTodos() {
 		final Set<List<String>> diferentes = new HashSet<>();
