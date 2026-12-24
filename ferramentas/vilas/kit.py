@@ -216,15 +216,16 @@ class Telhado:
     """Junta as águas antes de pôr a telha: onde duas se cruzam, vale a mais alta, e o rincão se ajeita sozinho.
 
     O perfil de uma água vai da beira para a cumeeira: b = laje de baixo, t = laje de cima (juntas, sobem meio bloco por passo, o
-    beiral que se abre das casas antigas), e = escada (sobe um bloco por passo).
+    beiral que se abre das casas antigas), e = escada (sobe um bloco por passo), E = bloco com escada em cima (sobe dois).
     """
+    SOBE = dict(b=0, t=1, e=1, E=2)
 
     def __init__(self, e, telha=None, cumeeira=None):
         self.e, self.telha, self.cume = e, telha or e.telha, cumeeira or e.cumeeira
         self.c = {}
 
     def _quer(self, x, z, y, tipo, lado):
-        alto = 2 * y + {"b": 1, "t": 2, "e": 1.5, "c": 3, "p": 2}[tipo]
+        alto = 2 * y + {"b": 1, "t": 2, "e": 1.5, "E": 3.5, "c": 3, "p": 2}[tipo]
         if (x, z) not in self.c or alto > self.c[x, z][0]:
             self.c[x, z] = (alto, y, tipo, lado)
 
@@ -238,7 +239,7 @@ class Telhado:
         for q, c in zip(passos, perfil):
             for o in (xs if deitada else zs):
                 self._quer(o if deitada else q, q if deitada else o, y, c, lado)
-            y += c in "te"
+            y += self.SOBE[c]
         return y
 
     def duas_aguas(self, x0, x1, z0, z1, y, frente, fundo, eixo="x"):
@@ -247,12 +248,12 @@ class Telhado:
         if eixo == "x":
             assert n + len(fundo) + 1 == z1 - z0 + 1, "o perfil não fecha: %d + %d + 1 != %d" % (n, len(fundo), z1 - z0 + 1)
             topo = self.agua(range(x0, x1 + 1), range(z0, z0 + n), y, frente, "south")
-            self.agua(range(x0, x1 + 1), range(z1 - len(fundo) + 1, z1 + 1), topo - sum(c in "te" for c in fundo), fundo, "north")
+            self.agua(range(x0, x1 + 1), range(z1 - len(fundo) + 1, z1 + 1), topo - sum(self.SOBE[c] for c in fundo), fundo, "north")
             cume = [(x, z0 + n) for x in range(x0, x1 + 1)]
         else:
             assert n + len(fundo) + 1 == x1 - x0 + 1, "o perfil não fecha: %d + %d + 1 != %d" % (n, len(fundo), x1 - x0 + 1)
             topo = self.agua(range(x0, x0 + n), range(z0, z1 + 1), y, frente, "east")
-            self.agua(range(x1 - len(fundo) + 1, x1 + 1), range(z0, z1 + 1), topo - sum(c in "te" for c in fundo), fundo, "west")
+            self.agua(range(x1 - len(fundo) + 1, x1 + 1), range(z0, z1 + 1), topo - sum(self.SOBE[c] for c in fundo), fundo, "west")
             cume = [(x0 + n, z) for z in range(z0, z1 + 1)]
         for x, z in cume:
             self._quer(x, z, topo - 1, "c", None)
@@ -265,7 +266,7 @@ class Telhado:
                 for z in range(z0, z1 + 1):
                     if x in (x0, x1) or z in (z0, z1):
                         self._quer(x, z, y, c, "south" if z == z0 else "north" if z == z1 else "east" if x == x0 else "west")
-            y += c in "te"
+            y += self.SOBE[c]
             x0, z0, x1, z1 = x0 + 1, z0 + 1, x1 - 1, z1 - 1
             if x0 > x1 or z0 > z1:
                 return y
@@ -291,10 +292,19 @@ class Telhado:
         for (x, z), (_, y, tipo, lado) in self.c.items():
             if tipo == "c":
                 p.por(x, y, z, self.telha.cheio()).por(x, y + 1, z, self.cume.laje("bottom"))
-            elif tipo == "e":
-                p.por(x, y, z, self.telha.escada(lado))
+            elif tipo in "eE":
+                if tipo == "E":
+                    p.por(x, y, z, self.telha.cheio())
+                p.por(x, y + (tipo == "E"), z, self.telha.escada(lado))
             else:
                 p.por(x, y, z, self.telha.laje("bottom" if tipo == "b" else "double" if (x, z) in cheias else "top"))
+        return self
+
+    def beirada(self, p, lugares, telha):
+        """Põe de novo as telhas destes lugares, de outra madeira: a tábua clara que contorna o telhado."""
+        t = Telhado(self.e, telha, telha)
+        t.c = {q: v for q, v in self.c.items() if q in set(lugares)}
+        t.por(p)
         return self
 
 
