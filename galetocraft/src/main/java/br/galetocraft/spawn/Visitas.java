@@ -8,6 +8,11 @@ import java.util.Map;
 import java.util.UUID;
 
 import br.galetocraft.GaletocraftMod;
+import br.galetocraft.captura.CafeCoado;
+import br.galetocraft.captura.QuireraGoal;
+import br.galetocraft.captura.VassouraBlock;
+import br.galetocraft.dados.DadosGaletocraft;
+import br.galetocraft.dados.Especie;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.entidade.Papel;
 import br.galetocraft.registro.ModRegras;
@@ -293,7 +298,7 @@ public final class Visitas {
 		final List<GaloEntity> podem = perto.stream()
 				.filter(g -> g.getTags().contains(MARCA) && (!soDePassagem || g.getTags().contains(MARCA_DE_PASSAGEM)))
 				.filter(g -> chegouHa == Integer.MAX_VALUE || g.tickCount > chegouHa)
-				.filter(g -> !g.emRinha() && !g.preso() && !g.isAssustado() && !g.isPassenger() && !g.isVehicle() && !g.isLeashed())
+				.filter(g -> !g.emRinha() && !g.preso() && !QuireraGoal.comendo(g) && !g.isAssustado() && !g.isPassenger() && !g.isVehicle() && !g.isLeashed())
 				.sorted(Comparator.comparingInt((GaloEntity g) -> g.tickCount).reversed()).toList();
 		GaloEntity vai = podem.stream().filter(g -> g.level().getNearestPlayer(g, DE_OLHO) == null).findFirst().orElse(null);
 		if (vai == null && valeEscondido)
@@ -319,10 +324,10 @@ public final class Visitas {
 			// caverna estreita não tem 24 blocos de vão: lá vale mais perto
 			final BlockPos pos = Lugares.ponto(p, terreno, subsolo ? Math.min(de, 12) : de, ate, rumo);
 			final boolean visto = pos != null && Lugares.visto(mundo, pos);
-			if (pos == null || visto && i < Lugares.ESCONDIDAS)
+			if (pos == null || visto && i < Lugares.ESCONDIDAS || VassouraBlock.espanta(mundo, pos))
 				continue;
 			if (quem == null) {
-				quem = escolher(mundo, pos, subsolo, dePassagem(perto) < DE_PASSAGEM_MAX, dado, p.getRandom());
+				quem = escolher(mundo, pos, subsolo, dePassagem(perto) < DE_PASSAGEM_MAX, dado, CafeCoado.vezes(p), p.getRandom());
 				if (quem == null)
 					return Chegada.NINGUEM;
 			} else if (!serve(quem, mundo, pos))
@@ -336,14 +341,24 @@ public final class Visitas {
 		return Chegada.SEM_LUGAR;
 	}
 
-	/** Quem chega neste ponto: um morador dali ou, no que faltar para encher o sorteio, alguém de passagem. Null = ninguém. */
-	static Escolhido escolher(ServerLevel mundo, BlockPos pos, boolean subsolo, boolean cabeDePassagem, double dado, RandomSource rnd) {
+	/**
+	 * Quem chega neste ponto: um morador dali ou, no que faltar para encher o sorteio, alguém de passagem. Null = ninguém.
+	 *
+	 * @param encantados quantas vezes os Encantados valem agora ({@link CafeCoado})
+	 */
+	static Escolhido escolher(ServerLevel mundo, BlockPos pos, boolean subsolo, boolean cabeDePassagem, double dado, int encantados, RandomSource rnd) {
 		final boolean agua = Lugares.naAguaRasa(mundo, pos);
 		final List<Morador> casa = new ArrayList<>(), passando = new ArrayList<>();
 		for (Morador m : HabitatGaletos.moradores())
 			if ((!subsolo || m.habitat().caverna()) && (!agua || m.habitat().agua()) && HabitatGaletos.mora(m.habitat(), m.tipo(), mundo, pos))
 				casa.add(m);
-		final int i = sortear(casa.stream().mapToDouble(m -> m.habitat().frequencia()).toArray(), dado);
+		final double[] frequencias = new double[casa.size()];
+		final boolean[] encantado = new boolean[casa.size()];
+		for (int m = 0; m < frequencias.length; m++) {
+			frequencias[m] = casa.get(m).habitat().frequencia();
+			encantado[m] = encantado(casa.get(m).habitat().id());
+		}
+		final int i = sortear(CafeCoado.emDobro(frequencias, encantado, SORTEIO_CHEIO, encantados), dado);
 		if (i >= 0)
 			return new Escolhido(casa.get(i), false);
 		if (subsolo || agua || !cabeDePassagem)
@@ -352,6 +367,12 @@ public final class Visitas {
 			if (passa(m, mundo, pos))
 				passando.add(m);
 		return passando.isEmpty() ? null : new Escolhido(passando.get(rnd.nextInt(passando.size())), true);
+	}
+
+	/** Esta espécie é dos Encantados. */
+	static boolean encantado(String especie) {
+		final Especie e = DadosGaletocraft.get().especie(especie);
+		return e != null && "Mítico".equals(e.raridade());
 	}
 
 	/** Este Caipira pode passar por aqui agora. */
@@ -451,7 +472,7 @@ public final class Visitas {
 
 	/**
 	 * Para onde a visita anda ao chegar: um pouco na direção do jogador, sem encostar nele. Null se já está perto ou se o
-	 * caminho daria numa Rinha.
+	 * caminho daria numa Rinha ou perto de uma vassoura.
 	 */
 	private static Vec3 caminho(ServerLevel mundo, ServerPlayer p, GaloEntity g, boolean cantando) {
 		final Vec3 falta = p.position().subtract(g.position()).multiply(1, 0, 1);
@@ -459,6 +480,6 @@ public final class Visitas {
 		if (anda < 2)
 			return null;
 		final Vec3 ate = g.position().add(falta.scale(anda / longe)).offsetRandom(g.getRandom(), 3);
-		return Lugares.pertoDeRinha(mundo, ate) ? null : new Vec3(ate.x, g.getY(), ate.z);
+		return Lugares.pertoDeRinha(mundo, ate) || VassouraBlock.espanta(mundo, BlockPos.containing(ate)) ? null : new Vec3(ate.x, g.getY(), ate.z);
 	}
 }

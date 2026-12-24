@@ -1,9 +1,12 @@
 package br.galetocraft.registro;
 
 import br.galetocraft.GaletocraftMod;
+import br.galetocraft.captura.ApitoItem;
+import br.galetocraft.captura.CafeCoado;
 import br.galetocraft.captura.PenaCapturaItem;
 import br.galetocraft.captura.PenaEspecial;
 import br.galetocraft.captura.PenaEspecialItem;
+import br.galetocraft.captura.QuireraItem;
 import br.galetocraft.itens.ItemDoTerreiro;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.component.DataComponentType;
@@ -70,9 +73,9 @@ public final class ModItens {
 
 	// treino e mato
 	public static final Item RACAO_DE_TREINO = novo("racao_de_treino", ItemDoTerreiro::new, new Item.Properties().stacksTo(16));
-	public static final Item QUIRERA = novo("quirera", ItemDoTerreiro::new, new Item.Properties().stacksTo(16));
-	public static final Item CAFE_COADO = novo("cafe_coado", ItemDoTerreiro::new, new Item.Properties().stacksTo(16));
-	public static final Item APITO_DE_TAQUARA = novo("apito_de_taquara", ItemDoTerreiro::new, new Item.Properties().stacksTo(1));
+	public static final Item QUIRERA = novo("quirera", QuireraItem::new, new Item.Properties().stacksTo(16));
+	public static final Item CAFE_COADO = novo("cafe_coado", CafeCoado::new, new Item.Properties().stacksTo(16));
+	public static final Item APITO_DE_TAQUARA = novo("apito_de_taquara", ApitoItem::new, new Item.Properties().stacksTo(1));
 
 	// comida de gente
 	public static final Item TAPIOCA = novo("tapioca", Item::new, comida(5, 0.6f));

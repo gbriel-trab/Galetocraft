@@ -3,6 +3,11 @@
   "pena_item.nivel": ["Nível %s", "Level %s"],
   "pena_item.como": ["Mire num galeto do mato e clique com o botão direito.", "Aim at a wild galeto and right-click."],
 
+  "subtitles.galetocraft.pena.prende": ["A Pena puxa um galeto", "The Feather pulls a galeto"],
+  "subtitles.galetocraft.pena.pulsa": ["O rubi pulsa", "The ruby pulses"],
+  "subtitles.galetocraft.pena.pegou": ["Galeto capturado", "Galeto captured"],
+  "subtitles.galetocraft.pena.escapou": ["Um galeto escapa", "A galeto gets away"],
+
   "mira.cismado": ["%s · cismado", "%s · stubborn"],
 
   "captura.fora_de_alcance": ["Longe demais ou com algo no meio.", "Too far, or something is in the way."],
@@ -30,6 +35,22 @@
   "captura.nao_serve.teimosa": ["A Pena Teimosa só pega galeto que já escapou de você.", "The Stubborn Feather only works on a galeto that already got away from you."],
   "captura.nao_serve.primeira": ["A Pena de Primeira só vale na primeira tentativa.", "The First-Try Feather only works on the first try."],
   "captura.nao_serve.mestra": ["A Pena Mestra não pega Lenda.", "The Master Feather can't catch Legends."],
+
+  "pena_mestra.ganhou": ["O Mestre deixou uma Pena Mestra para você!", "The Master left you a Master Feather!"],
+  "pena_mestra.ganhou.varias": ["Pelas suas plumas, você ganhou %s Penas Mestras!", "For your plumes, you got %s Master Feathers!"],
+
+  "quirera.vem": ["O %s vem comer!", "The %s is coming to eat!"],
+  "quirera.comeu": ["O %1$s comeu! A Pena tem %2$s tentativas de novo.", "The %1$s ate! The Feather has %2$s tries again."],
+  "quirera.ninguem": ["Nenhum galeto por perto para comer.", "No galeto around to eat it."],
+  "quirera.ja_comeram": ["Os galetos daqui já comeram hoje.", "The galetos around here already ate today."],
+  "quirera.no_chao": ["Jogue no chão seco.", "Throw it on dry ground."],
+  "efeito.cafe_coado": ["Café Coado", "Fresh Coffee"],
+  "apito.ninguem": ["Só o vento respondeu.", "Only the wind answered."],
+  "apito.respondeu": ["Um galeto respondeu!", "A galeto answered!"],
+  "block.galetocraft.vassoura": ["Vassoura Atrás da Porta", "Broom Behind the Door"],
+  "block.galetocraft.vassoura.dica": ["Nenhuma visita do mato chega a 32 blocos dela.", "No wild visitor comes within 32 blocks of it."],
+  "block.galetocraft.vassoura.como": ["Pendure na parede. Quem já está por perto fica.", "Hang it on a wall. Those already around will stay."],
+  "vassoura.posta": ["Nenhuma visita do mato chega a %s blocos daqui.", "No wild visitor comes within %s blocks of here."],
 
   "rinha.captura.sem_pena": ["Você não tem a Pena de Captura.", "You don't have the Capture Feather."],
   "rinha.captura.sem_essa": ["Você não tem mais essa pena.", "You don't have that feather anymore."],

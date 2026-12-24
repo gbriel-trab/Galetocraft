@@ -524,6 +524,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		this.goalSelector.addGoal(0, new br.galetocraft.rival.CristaBaixaGoal(this));
 		this.goalSelector.addGoal(0, new br.galetocraft.casa.PoleiroGoal(this));
 		this.goalSelector.addGoal(1, new FugirGoal(this));
+		this.goalSelector.addGoal(1, new br.galetocraft.captura.QuireraGoal(this));
 		this.goalSelector.addGoal(2, new DormirGoal(this));
 		this.goalSelector.addGoal(3, new ChegarGoal(this));
 		this.goalSelector.addGoal(3, new br.galetocraft.captura.CismaGoal(this));

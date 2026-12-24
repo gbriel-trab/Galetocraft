@@ -188,5 +188,71 @@
         "preload": true
       }
     ]
+  },
+  "pena.prende": {
+    "subtitle": "subtitles.galetocraft.pena.prende",
+    "sounds": [
+      {
+        "name": "minecraft:item.trident.return",
+        "type": "event",
+        "volume": 0.7,
+        "pitch": 1.6
+      }
+    ]
+  },
+  "pena.bate": {
+    "subtitle": "subtitles.galetocraft.pena.pulsa",
+    "sounds": [
+      {
+        "name": "minecraft:note/bd",
+        "preload": true
+      }
+    ]
+  },
+  "pena.pulsa": {
+    "subtitle": "subtitles.galetocraft.pena.pulsa",
+    "sounds": [
+      {
+        "name": "minecraft:note/icechime",
+        "preload": true
+      }
+    ]
+  },
+  "pena.estoura": {
+    "subtitle": "subtitles.galetocraft.pena.pegou",
+    "sounds": [
+      {
+        "name": "minecraft:entity.chicken.egg",
+        "type": "event",
+        "pitch": 0.8
+      }
+    ]
+  },
+  "pena.alegria": {
+    "subtitle": "subtitles.galetocraft.pena.pegou",
+    "sounds": [
+      {
+        "name": "minecraft:note/flute",
+        "preload": true
+      }
+    ]
+  },
+  "pena.brinde": {
+    "subtitle": "subtitles.galetocraft.pena.pegou",
+    "sounds": [
+      {
+        "name": "minecraft:note/bell",
+        "preload": true
+      }
+    ]
+  },
+  "pena.escapou": {
+    "subtitle": "subtitles.galetocraft.pena.escapou",
+    "sounds": [
+      {
+        "name": "minecraft:note/flute",
+        "preload": true
+      }
+    ]
   }
 }

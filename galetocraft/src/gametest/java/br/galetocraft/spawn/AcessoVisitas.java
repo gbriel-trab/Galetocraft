@@ -40,7 +40,7 @@ public final class AcessoVisitas {
 	public static Map<String, Integer> quemViria(ServerLevel mundo, BlockPos pos, boolean subsolo, int vezes) {
 		final Map<String, Integer> m = new TreeMap<>();
 		for (int i = 0; i < vezes; i++) {
-			final Visitas.Escolhido e = Visitas.escolher(mundo, pos, subsolo, true, mundo.getRandom().nextDouble(), mundo.getRandom());
+			final Visitas.Escolhido e = Visitas.escolher(mundo, pos, subsolo, true, mundo.getRandom().nextDouble(), 1, mundo.getRandom());
 			m.merge(e == null ? "ninguém" : e.dePassagem() ? "de passagem" : e.quem().habitat().id(), 1, Integer::sum);
 		}
 		return m;
@@ -50,7 +50,7 @@ public final class AcessoVisitas {
 	public static Map<String, Integer> quemPassaria(ServerLevel mundo, BlockPos pos, int vezes) {
 		final Map<String, Integer> m = new TreeMap<>();
 		for (int i = 0; i < vezes; i++) {
-			final Visitas.Escolhido e = Visitas.escolher(mundo, pos, false, true, mundo.getRandom().nextDouble(), mundo.getRandom());
+			final Visitas.Escolhido e = Visitas.escolher(mundo, pos, false, true, mundo.getRandom().nextDouble(), 1, mundo.getRandom());
 			if (e != null && e.dePassagem())
 				m.merge(e.quem().habitat().id(), 1, Integer::sum);
 		}

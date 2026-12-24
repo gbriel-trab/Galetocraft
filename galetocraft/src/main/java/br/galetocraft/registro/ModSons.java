@@ -25,6 +25,10 @@ public final class ModSons {
 	public static final SoundEvent ZABUMBA = registrar("banda.zabumba"), CAIXA = registrar("banda.caixa"), TRIANGULO = registrar("banda.triangulo"),
 			TRIANGULO_ABAFADO = registrar("banda.triangulo.abafado"), PIFANO = registrar("banda.pifano");
 
+	/** A captura (client/captura/FeixeDaPena): o feixe prende, a pedra bate e soa, e o que toca quando ele vem ou escapa. */
+	public static final SoundEvent PENA_PRENDE = registrar("pena.prende"), PENA_BATE = registrar("pena.bate"), PENA_PULSA = registrar("pena.pulsa"),
+			PENA_ESTOURA = registrar("pena.estoura"), PENA_ALEGRIA = registrar("pena.alegria"), PENA_BRINDE = registrar("pena.brinde"), PENA_ESCAPOU = registrar("pena.escapou");
+
 	private ModSons() {}
 
 	/** Registra um som; o nome tem de estar em assets/galetocraft/sounds.json. */
