@@ -38,10 +38,13 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.core.Holder;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.data.AtlasIds;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FormattedText;
 import net.minecraft.network.chat.MutableComponent;
@@ -51,6 +54,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.decoration.painting.PaintingVariant;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -445,8 +449,10 @@ public final class TelaLoja extends TelaBase {
 		return Identifier.parse(lote.id().substring(1));
 	}
 
+	/** O nome que vai na prateleira: o do item, ou um mais curto quando o dele não cabe. */
 	private Component nome(Lote lote) {
-		return lote.id().startsWith("#") ? Textos.t("comercio.etiqueta." + etiqueta(lote).getPath()) : pilha(lote).getHoverName();
+		final String apelido = "comercio.etiqueta." + lote.id().substring(lote.id().indexOf(':') + 1);
+		return I18n.exists("galetocraft." + apelido) ? Textos.t(apelido) : pilha(lote).getHoverName();
 	}
 
 	private void item(GuiGraphics g, ItemStack oque, int x, int y, float escala) {
@@ -459,6 +465,14 @@ public final class TelaLoja extends TelaBase {
 			final String n = String.valueOf(oque.getCount());
 			g.drawString(font, n, x + (int) (16 * escala) + 1 - font.width(n), y + (int) (16 * escala) - 7, BRANCO, true);
 		}
+	}
+
+	/** O quadro já pintado, de pé na tábua: a gente escolhe pelo retrato. */
+	private void quadro(GuiGraphics g, PaintingVariant v, int cx, int base) {
+		final int w = 28, h = w * v.height() / v.width();
+		g.fill(cx - w / 2 - 2, base - h - 4, cx + w / 2 + 2, base, 0xFF3A2012);
+		g.fill(cx - w / 2 - 1, base - h - 3, cx + w / 2 + 1, base - 1, 0xFFD8A048);
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, minecraft.getAtlasManager().getAtlasOrThrow(AtlasIds.PAINTINGS).getSprite(v.assetId()), cx - w / 2, base - h - 2, w, h);
 	}
 
 	/** O grão e o número, a partir da esquerda. */
@@ -618,7 +632,11 @@ public final class TelaLoja extends TelaBase {
 		lugares.put(id, new int[] { ix + 12, y + 13 });
 		if (acesa)
 			g.fillGradient(x + 2, y, x + w - 2, y + 25, 0x00FFE2A0, 0x50FFE2A0);
-		item(g, oque, ix, iy, 1.5f);
+		final Holder<PaintingVariant> quadro = oque.get(DataComponents.PAINTING_VARIANT);
+		if (quadro == null)
+			item(g, oque, ix, iy, 1.5f);
+		else
+			quadro(g, quadro.value(), ix + 12, iy + 24);
 		if (v.troca()) {
 			item(g, pilha(v.quer()), cx - w / 4 - 12, y + 1, 1.5f);
 			sprite(g, TROCAR, cx - 7, y + 9, 13, 10);
@@ -640,9 +658,9 @@ public final class TelaLoja extends TelaBase {
 		final int cor = !tem ? Terreiro.APAGADO : acesa ? Terreiro.TEXTO_SOBRE : Terreiro.TEXTO;
 		if (v.troca()) { // o que ele quer à esquerda, o que ele dá à direita, cada um com o seu nome
 			linhas(g, nome(v.quer()), cx - w / 4, y + 35, w / 2, 2, !tem ? Terreiro.APAGADO : Comercio.quantos(minecraft.player, v.quer()) >= v.quer().quantos() ? PODE : Terreiro.SUAVE, true);
-			linhas(g, oque.getHoverName(), cx + w / 4, y + 35, w / 2, 2, cor, true);
+			linhas(g, nome(v.oque()), cx + w / 4, y + 35, w / 2, 2, cor, true);
 		} else
-			linhas(g, oque.getHoverName(), cx, y + 35, w - 4, 2, cor, true);
+			linhas(g, nome(v.oque()), cx, y + 35, w - 4, 2, cor, true);
 		if (acesa)
 			dica = dicaDaVaga(v, oque);
 	}
@@ -896,5 +914,11 @@ public final class TelaLoja extends TelaBase {
 	/** Em quantas linhas esta fala sai no balão. */
 	public int testeLinhas(Component oque) {
 		return font.split(oque, LADO_L - 14).size();
+	}
+
+	/** Este nome cabe em duas linhas da prateleira, sem partir palavra? */
+	public boolean testeCabe(Lote lote, int largura) {
+		final Component nome = nome(lote);
+		return font.split(nome, largura).size() <= 2 && Stream.of(nome.getString().split(" ")).allMatch(p -> font.width(p) <= largura);
 	}
 }

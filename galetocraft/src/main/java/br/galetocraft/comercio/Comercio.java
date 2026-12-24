@@ -493,6 +493,11 @@ public final class Comercio {
 		}
 	}
 
+	/** Para o teste: nenhum comerciante conhece este jogador ainda. */
+	public static void testeEsquecer(ServerPlayer p) {
+		Caderno.esquecer(p);
+	}
+
 	/** Cabe inteira na mochila? */
 	static boolean cabe(Inventory mochila, ItemStack pilha) {
 		int cabem = 0;

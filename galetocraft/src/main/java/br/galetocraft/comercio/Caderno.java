@@ -143,6 +143,10 @@ final class Caderno {
 		GaletocraftMod.LOGGER.debug("Caderno da feira: {}", TIPO);
 	}
 
+	static void esquecer(ServerPlayer jogador) {
+		jogador.removeAttached(TIPO);
+	}
+
 	/** O caderno deste jogador, já na página de hoje. */
 	static Caderno de(ServerPlayer jogador, long hoje) {
 		final Caderno c = jogador.getAttachedOrCreate(TIPO);

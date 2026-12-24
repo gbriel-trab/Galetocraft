@@ -59,6 +59,7 @@ public final class ComercioCena implements CenaNoJogo {
 	@Override
 	public void rodar(Palco palco) {
 		this.palco = palco;
+		palco.fazerNoServidor(Comercio::testeEsquecer);
 		parte("boasvindas", this::boasVindas);
 		parte("compra", this::compra);
 		parte("teclado", this::teclado);
