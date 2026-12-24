@@ -28,6 +28,9 @@ def main():
                 postas, vazios = montagem.montar(o, t, semente)
                 if vazios:
                     sys.exit("%s de %s, semente %d: ficou encaixe vazio: %s" % (t, estilo, semente, vazios))
+                presos = montagem.presos(postas) if semente < 4 else ()
+                if presos:
+                    sys.exit("%s de %s, semente %d: ninguém chega a pé a %s" % (t, estilo, semente, presos))
             c = montagem.contar(postas)
             xs, zs = [p.caixa[i] for p in postas for i in (0, 3)], [p.caixa[i] for p in postas for i in (2, 5)]
             print("%-7s %-8s %3d peças, %2d portas, %2d bancas, %2d moradores, %d por %d blocos" % (t, estilo, c["peças"], c["casas"], c["banca"], c["gente"], max(xs) - min(xs) + 1, max(zs) - min(zs) + 1))

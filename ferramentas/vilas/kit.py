@@ -434,7 +434,7 @@ def cercado(p, e, x0, z0, x1, z1, y, portoes=(), bloco=None):
             if x in (x0, x1) or z in (z0, z1):
                 p.por(x, y, z, bloco or e.cerca)
     for x, z, lado in portoes:
-        p.por(x, y, z, "%s[facing=%s]" % (e.portao, lado))
+        p.por(x, y, z, "%s[facing=%s,open=true]" % (e.portao, lado))
 
 
 def varal(p, e, x, y, z, comprido, panos, eixo="x"):

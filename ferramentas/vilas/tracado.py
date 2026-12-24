@@ -72,7 +72,7 @@ def sineira(p, e, x, y, z, eixo="x"):
     v = p.em(x, y, z, 0 if eixo == "x" else 1)
     for d in (-1, 1):
         v.por(d, 0, 0, "cobblestone_wall").encher((d, 1, 0), (d, 2, 0), e.esteio)
-    v.encher((-2, 3, 0), (2, 3, 0), e.esteio + "[axis=x]").por(0, 2, 0, "bell[attachment=ceiling,facing=north]")
+    v.encher((-2, 3, 0), (2, 3, 0), e.esteio + "[axis=x]").por(0, 2, 0, "bell[attachment=ceiling,facing=north]").marcar("sino", 0, 2, 0)
     for d in range(-2, 3):
         v.por(d, 3, -1, e.telha.escada("south")).por(d, 3, 1, e.telha.escada("north")).por(d, 4, 0, e.cumeeira.laje("bottom"))
 
@@ -175,7 +175,9 @@ class Praca:
     def pontos(self, raio, n=8):
         for i in range(n):
             a = 2 * math.pi * i / n
-            self.p.marcar("ponto", round(self.cx + raio * math.sin(a)), 1, round(self.cz - raio * math.cos(a)))
+            x, z = round(self.cx + raio * math.sin(a)), round(self.cz - raio * math.cos(a))
+            if self.p.ver(x, 1, z) is None:                                     # onde há banco ou canteiro, ninguém fica de pé
+                self.p.marcar("ponto", x, 1, z)
 
     def pronta(self):
         p = self.p

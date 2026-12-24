@@ -50,6 +50,8 @@ public class PovoEntity extends PathfinderMob {
 	private int falando;
 	private String estilo = "";
 	private @Nullable BlockPos vila;
+	/** O dia dela na vila; null = quem cuida dela é outra parte do jogo. */
+	@Nullable Rotina rotina;
 
 	public PovoEntity(EntityType<? extends PovoEntity> tipo, Level mundo) {
 		super(tipo, mundo);
@@ -165,12 +167,17 @@ public class PovoEntity extends PathfinderMob {
 		super.customServerAiStep(mundo);
 		if (falando > 0 && --falando == 0)
 			entityData.set(FALA, Component.empty());
+		if (rotina != null)
+			rotina.tick(mundo);
 	}
 
 	@Override
 	protected InteractionResult mobInteract(Player jogador, InteractionHand mao) {
-		if (mao == InteractionHand.MAIN_HAND && jogador instanceof ServerPlayer s)
+		if (mao == InteractionHand.MAIN_HAND && jogador instanceof ServerPlayer s) {
+			if (rotina != null)
+				rotina.conversar(s);
 			aoClicar.accept(s, this);
+		}
 		return InteractionResult.SUCCESS;
 	}
 

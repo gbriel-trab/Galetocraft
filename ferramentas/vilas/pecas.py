@@ -194,7 +194,7 @@ class Peca(Pincel):
             donos[k][2].append(dict(tipo=tipo, x=dx, y=y - k[1], z=dz, **({"lado": horario(lado, volta)} if lado else {})))
         for (x, y, z), (tipo, lado, marcas) in donos.items():
             nome, props, extra = self.b[x, y, z]
-            memoria = dict(id="galetocraft:" + tipo, estilo=estilo, **(extra or {}))
+            memoria = dict(id="galetocraft:lugar_da_vila", estilo=estilo, **(extra or {}))
             if marcas:
                 memoria["marcas"] = sorted(marcas, key=lambda m: (m["tipo"], m["y"], m["z"], m["x"]))
             if tipo == "ladrilho":

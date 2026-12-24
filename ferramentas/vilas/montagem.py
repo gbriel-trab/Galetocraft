@@ -167,3 +167,61 @@ def contar(postas):
         r["gente"] += sum(n.get("gente", 0) for _, _, n in p.planta.b.values() if n)
         r["casas"] += sum(t == "capacho" for t, *_ in p.planta.marcas)
     return r
+
+
+# ------------------------------------------------------------------ dá para andar?
+_FIM_LIVRE = ("air", "_carpet", "short_grass", "tall_grass", "_pressure_plate", "_button", "_sapling", "_wall_sign", "_wall_banner", "_banner", "torch", "poppy", "dandelion", "daisy", "tulip",
+              "cornflower", "allium", "bluet", "orchid", "lilac", "peony", "rose_bush", "sunflower", "wheat", "carrots", "potatoes", "beetroots", "petals", "wildflowers", "leaf_litter", "bush",
+              "firefly_bush", "fern", "vine", "vines", "vines_plant", "sugar_cane", "lily_of_the_valley", "tripwire", "ladder", "capacho", "_stem", "structure_void")
+_NAO_PISA = ("_fence", "_fence_gate", "_wall", "water", "lava", "campfire", "cactus", "_door", "_trapdoor", "_pane", "_bars")
+
+
+def _livre(b):
+    return b is None or b[0].endswith(_FIM_LIVRE) or b[0].endswith(("_trapdoor", "_fence_gate")) and b[1].get("open") == "true"
+
+
+def _pisa(b):
+    return b is not None and not _livre(b) and not b[0].endswith(_NAO_PISA)
+
+
+def alcance(mundo, de):
+    """Onde alguém a pé chega saindo daqui: {(x, y, z)} dos pés. Sobe e desce um bloco, precisa de dois de altura, não abre porta."""
+    cabe = lambda x, y, z: _livre(mundo.get((x, y, z))) and _livre(mundo.get((x, y + 1, z))) and _pisa(mundo.get((x, y - 1, z)))
+    visto, fila = {de}, [de]
+    while fila:
+        x, y, z = fila.pop()
+        for dx, dz in PASSO.values():
+            for dy in (0, 1, -1, -2, -3):
+                q = x + dx, y + dy, z + dz
+                if q in visto or not cabe(*q) or dy == 1 and not _livre(mundo.get((x, y + 2, z))) or dy < 0 and not all(_livre(mundo.get((x + dx, y + k, z + dz))) for k in range(dy, 2)):
+                    continue
+                visto.add(q)
+                fila.append(q)
+                break
+    return visto
+
+
+def lugares(postas):
+    """As marcas de todas as peças, no mundo: (peça, tipo, (x, y, z), lado)."""
+    for p in postas:
+        for tipo, x, y, z, lado in p.planta.marcas:
+            dx, dz = girar(x, z, p.giro)
+            yield p, tipo, (dx + p.pos[0], y + p.pos[1], dz + p.pos[2]), lado and _vira(lado, p.giro)
+
+
+def presos(postas):
+    """Capacho, banca, ponto ou banco aonde ninguém chega a pé vindo da praça ou de uma porta dos fundos."""
+    mundo = blocos(postas)
+    c = postas[0].caixa
+    meio = (c[0] + c[3]) // 2, c[1] + 1, (c[2] + c[5]) // 2
+    chega, ruins = alcance(mundo, meio), []
+    marcas = list(lugares(postas))
+    for _, tipo, onde, _ in marcas:                                             # o quintal se alcança pela porta dos fundos
+        if tipo == "porta":
+            chega |= alcance(mundo, onde)
+    for p, tipo, (x, y, z), lado in marcas:
+        d = PASSO.get(lado, (0, 0))
+        onde = {"capacho": [(x, y, z)], "ponto": [(x, y, z)], "quintal": [(x, y, z)], "banca": [(x - d[0], y, z - d[1])], "banco": [(x + a, y, z + b) for a, b in PASSO.values()]}.get(tipo)
+        if onde and p.rigida and chega.isdisjoint(onde):
+            ruins.append((p.nome, tipo, (x, y, z), lado))
+    return ruins

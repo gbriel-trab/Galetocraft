@@ -1,0 +1,249 @@
+package br.galetocraft.vila;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.stream.Stream;
+
+import br.galetocraft.rinha.GerenciadorRinhas;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.block.BellBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Quem está acordado nas vilas. Cada banca, capacho e ladrilho olha em volta uma vez por segundo: com alguém por perto, traz a
+ * gente dela na hora certa; sem ninguém, recolhe todo mundo. Aqui também acendem as janelas, abrem as bancas e toca o sino.
+ */
+final class Povo {
+	static final int DIA = 24000, SEIS_DA_TARDE = 12000;
+	/** O sino da praça: 7h, meio-dia e 18h. */
+	private static final int[] SINO = { 1000, 6000, SEIS_DA_TARDE };
+	/** Uma Rinha interessa à praça até esta distância do meio dela. */
+	private static final double RINHA_NA_PRACA = 16;
+	/** Ticks entre dois cumprimentos ao mesmo jogador, venham de quem vierem: uma rua inteira não fala em coro. */
+	private static final int OI_POR_JOGADOR = 160;
+	/** Até onde se procura a porta de casa de quem trabalha ou passeia na praça. */
+	private static final double PORTA_PERTO = 56;
+
+	private static final Set<PovoEntity> ACORDADOS = new HashSet<>();
+	private static final Set<LugarMemoria> CASAS = new HashSet<>();
+	private static final Map<UUID, Long> OIS = new HashMap<>();
+	/** O último tick em que alguém procurou caminho: um por tick, para uma cidade inteira não pensar ao mesmo tempo. */
+	private static long caminho = -1;
+
+	private Povo() {}
+
+	static void registrar() {
+		ServerLifecycleEvents.SERVER_STOPPED.register(s -> {
+			ACORDADOS.clear();
+			CASAS.clear();
+			OIS.clear();
+			caminho = -1;
+		});
+		ServerPlayerEvents.LEAVE.register(p -> OIS.remove(p.getUUID()));
+	}
+
+	// ---------------------------------------------------------------- quem existe
+
+	/** As bancas, capachos e ladrilhos carregados deste mundo. */
+	static Stream<LugarMemoria> casas(ServerLevel mundo) {
+		return CASAS.stream().filter(c -> c.getLevel() == mundo && !c.isRemoved());
+	}
+
+	static void fechou(LugarMemoria casa) {
+		CASAS.remove(casa);
+	}
+
+	/** Quem está acordado neste mundo agora. */
+	static List<PovoEntity> acordados(ServerLevel mundo) {
+		ACORDADOS.removeIf(PovoEntity::isRemoved);
+		return ACORDADOS.stream().filter(p -> p.level() == mundo).toList();
+	}
+
+	/** Alguém já está neste lugar, ou a caminho dele? */
+	static boolean ocupado(PovoEntity quem, BlockPos onde) {
+		return ACORDADOS.stream().anyMatch(p -> p != quem && !p.isRemoved() && p.level() == quem.level() && p.rotina != null && onde.equals(p.rotina.destino()));
+	}
+
+	static boolean podeProcurarCaminho(ServerLevel mundo) {
+		if (caminho == mundo.getGameTime())
+			return false;
+		caminho = mundo.getGameTime();
+		return true;
+	}
+
+	/** Este jogador pode ser cumprimentado agora? Se pode, já conta. */
+	static boolean cumprimentar(ServerPlayer p) {
+		final long agora = p.level().getGameTime();
+		final Long antes = OIS.get(p.getUUID());
+		if (antes != null && agora - antes < OI_POR_JOGADOR && agora >= antes)
+			return false;
+		OIS.put(p.getUUID(), agora);
+		return true;
+	}
+
+	/** Põe no mundo a pessoa desta vaga, ainda sem lugar: quem chama diz onde ela fica. */
+	static @Nullable PovoEntity trazer(ServerLevel mundo, LugarMemoria casa, int vaga, Vec3 onde, float giro) {
+		if (acordados(mundo).size() >= DadosDaVila.NO_MAXIMO)
+			return null;
+		final PovoEntity p = PovoEntity.TIPO.create(mundo, EntitySpawnReason.EVENT);
+		if (p == null)
+			return null;
+		final Oficio oficio = casa.oficio();
+		p.definir(oficio == null ? Oficio.MORADOR : oficio, casa.corpo(vaga), casa.nome(vaga));
+		if (casa.vila() != null)
+			p.morar(casa.vila().estilo(), casa.vila().praca());
+		p.rotina = oficio == null ? new Morador(p, casa, vaga) : new Vendedor(p, casa, vaga);
+		p.snapTo(onde.x, onde.y, onde.z, giro, 0);
+		p.setYBodyRot(giro);
+		p.setYHeadRot(giro);
+		if (!mundo.addFreshEntity(p))
+			return null;
+		ACORDADOS.add(p);
+		casa.saiu(vaga, p);
+		return p;
+	}
+
+	// ---------------------------------------------------------------- uma vez por segundo, cada casa na sua hora
+
+	static int hora(ServerLevel mundo) {
+		return mundo.dimensionType().hasFixedTime() ? DIA / 4 : (int) Math.floorMod(mundo.getDayTime(), (long) DIA);
+	}
+
+	static boolean chove(ServerLevel mundo, BlockPos onde) {
+		return mundo.isRaining() && mundo.getBiome(onde).value().getPrecipitationAt(onde, mundo.getSeaLevel()) != Biome.Precipitation.NONE;
+	}
+
+	private static boolean temGente(ServerLevel mundo, BlockPos onde, double longe) {
+		return mundo.players().stream().anyMatch(p -> !p.isSpectator() && p.distanceToSqr(Vec3.atCenterOf(onde)) < longe * longe);
+	}
+
+	static void cuidar(ServerLevel mundo, LugarMemoria casa) {
+		CASAS.add(casa);
+		final boolean chegou = !casa.acordada;
+		if (!temGente(mundo, casa.getBlockPos(), chegou ? DadosDaVila.APARECEM : DadosDaVila.SOMEM)) {
+			if (!chegou)
+				casa.recolher();
+			return;
+		}
+		casa.acordada = true;
+		final int hora = hora(mundo);
+		if (chegou && casa.oficio() != null && casa.vila() != null)
+			LivroDeVilas.de(mundo).anotar(casa.vila(), casa.getBlockPos(), casa.oficio());
+		olharRinha(mundo, casa);
+		if (casa.oficio() != null)
+			cuidarDaBanca(mundo, casa, chegou, hora);
+		else
+			cuidarDaCasa(mundo, casa, chegou, hora);
+		tocarSino(mundo, casa, hora);
+		casa.relogio = hora;
+	}
+
+	private static void cuidarDaBanca(ServerLevel mundo, LugarMemoria banca, boolean chegou, int hora) {
+		if (banca.pessoa(0) == null && DadosDaVila.horario(banca.oficio()).aberto(hora))
+			Vendedor.chamar(mundo, banca, chegou);
+		abrir(mundo, banca, banca.pessoa(0) != null && banca.pessoa(0).rotina instanceof Vendedor v && v.noBalcao());
+	}
+
+	static void abrir(ServerLevel mundo, LugarMemoria banca, boolean aberta) {
+		final BlockState estado = banca.getBlockState();
+		if (estado.getValue(BancaBlock.ABERTA) != aberta)
+			mundo.setBlock(banca.getBlockPos(), estado.setValue(BancaBlock.ABERTA, aberta), Block.UPDATE_ALL);
+	}
+
+	private static void cuidarDaCasa(ServerLevel mundo, LugarMemoria casa, boolean chegou, int hora) {
+		for (int vaga = 0; vaga < casa.gente(); vaga++)
+			if (casa.pessoa(vaga) == null && Morador.saiDeCasa(mundo, casa, vaga, hora) && (chegou || mundo.getGameTime() >= casa.proxima)) {
+				Morador.chamar(mundo, casa, vaga, chegou, hora);
+				casa.proxima = mundo.getGameTime() + 100;
+			}
+		final boolean noite = janelaAcesa(casa, hora);
+		for (Marca.Lugar l : casa.lugares())
+			if (l.tipo().equals("luz"))
+				acender(mundo, l.onde(), noite);
+			else if (l.tipo().equals("fogo")) // o fogão acende com o dia e apaga depois do jantar
+				acender(mundo, l.onde(), hora > 23300 - casa.semente(2) % 600 || hora < 14500);
+	}
+
+	/** As janelas acendem às 18h e apagam uma a uma; de manhã cedo, quem levanta acende de novo. */
+	private static boolean janelaAcesa(LugarMemoria casa, int hora) {
+		final int sorte = Math.floorMod((int) (casa.semente(1) >>> 5), 3000);
+		return hora >= SEIS_DA_TARDE - 200 + sorte / 10 && hora < 15000 + sorte || hora > 22400 + sorte / 4;
+	}
+
+	private static void acender(ServerLevel mundo, BlockPos onde, boolean sim) {
+		if (!mundo.isLoaded(onde))
+			return;
+		final BlockState estado = mundo.getBlockState(onde);
+		if (estado.hasProperty(BlockStateProperties.LIT) && estado.getValue(BlockStateProperties.LIT) != sim)
+			mundo.setBlock(onde, estado.setValue(BlockStateProperties.LIT, sim), Block.UPDATE_ALL);
+	}
+
+	private static void tocarSino(ServerLevel mundo, LugarMemoria praca, int hora) {
+		for (int h : SINO)
+			if (praca.relogio >= 0 && praca.relogio < h && hora >= h && hora < h + 100)
+				praca.lugares("sino").forEach(l -> {
+					if (mundo.isLoaded(l.onde()) && mundo.getBlockState(l.onde()).getBlock() instanceof BellBlock sino)
+						sino.attemptToRing(mundo, l.onde(), null);
+				});
+	}
+
+	private static void olharRinha(ServerLevel mundo, LugarMemoria praca) {
+		if (!praca.getBlockState().hasProperty(LadrilhoBlock.GRANDE) || !praca.getBlockState().getValue(LadrilhoBlock.GRANDE))
+			return;
+		final Vec3 meio = Vec3.atCenterOf(praca.getBlockPos());
+		praca.rinha = null;
+		for (ServerPlayer p : mundo.players()) {
+			final GerenciadorRinhas.EmCampo r = GerenciadorRinhas.emCampo(p);
+			if (r != null && r.meu().position().add(r.dele().position()).scale(0.5).closerThan(meio, RINHA_NA_PRACA))
+				praca.rinha = r.meu().position().add(r.dele().position()).scale(0.5);
+		}
+	}
+
+	// ---------------------------------------------------------------- portas
+
+	/** Uma porta por onde alguém entra e sai: a célula de fora e para onde fica o lado de dentro. */
+	record Porta(BlockPos fora, net.minecraft.core.Direction dentro) {
+		BlockPos batente() {
+			return fora.relative(dentro);
+		}
+	}
+
+	private static Porta porta(LugarMemoria capacho) {
+		return new Porta(capacho.getBlockPos(), capacho.frente().getOpposite());
+	}
+
+	/**
+	 * As portas de casa desta pessoa, a melhor primeiro. Quem mora tem a da frente e a dos fundos; quem vende e quem passeia na
+	 * praça mora numa das três casas mais perto, sempre na mesma.
+	 */
+	static List<Porta> portas(ServerLevel mundo, LugarMemoria casa, int vaga) {
+		final List<Porta> l = new ArrayList<>();
+		if (casa.getBlockState().getBlock() instanceof CapachoBlock) {
+			l.add(porta(casa));
+			casa.lugares("porta").forEach(p -> l.add(new Porta(p.onde(), p.lado().getOpposite())));
+			return l;
+		}
+		final Vec3 aqui = Vec3.atCenterOf(casa.getBlockPos());
+		casas(mundo).filter(c -> c.getBlockState().getBlock() instanceof CapachoBlock && Vec3.atCenterOf(c.getBlockPos()).closerThan(aqui, PORTA_PERTO))
+				.sorted(Comparator.comparingDouble(c -> c.getBlockPos().distSqr(casa.getBlockPos()))).limit(3).forEach(c -> l.add(porta(c)));
+		if (l.size() > 1 && casa.oficio() != Oficio.BENZEDEIRA) // ela mora na casa em que atende
+			java.util.Collections.rotate(l, (int) Math.floorMod(casa.semente(vaga) >>> 7, (long) l.size()));
+		return l;
+	}
+}

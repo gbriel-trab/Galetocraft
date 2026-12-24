@@ -1,0 +1,48 @@
+{
+	"_leia": "As vilas do mod. Escrito à mão; o dono pode mudar. Distâncias em blocos; horas em ticks do dia (0 = 6h da manhã, 1000 = uma hora, 12000 = 18h).",
+	"_campos": {
+		"aparecem_a": "a gente e os galetos de uma casa aparecem quando alguém chega a esta distância dela",
+		"somem_a": "e somem quando todo mundo passa desta",
+		"no_maximo": "quanta gente das vilas pode estar acordada ao mesmo tempo num mundo",
+		"oi_a": "a que distância uma pessoa cumprimenta quem passa",
+		"oi_de_novo": "ticks até a mesma pessoa cumprimentar outra vez",
+		"mestre_longe": "nenhum Mestre acampa a menos disto de uma banca",
+		"horas": "a que horas cada ofício abre e fecha; se galetocraft_dados/comercio.json diz a hora, vale a de lá",
+		"nomes": "quantos nomes de lugar cada estilo tem (galetocraft.vila.lugar.<estilo>.<n>) e quantos jeitos de escrever cada tamanho (galetocraft.vila.nome.<tamanho>.<n>)",
+		"galetos": "quem são os galetos da terra de cada estilo, os que moram no poleiro da vila"
+	},
+	"aparecem_a": 64,
+	"somem_a": 80,
+	"no_maximo": 120,
+	"oi_a": 6,
+	"oi_de_novo": 1200,
+	"mestre_longe": 48,
+	"horas": {
+		"bodega": [1000, 14000],
+		"quitutes": [23500, 14000],
+		"racao": [23500, 11000],
+		"barbearia": [1000, 12000],
+		"cordel": [4000, 16000],
+		"botequim": [12000, 20000],
+		"mascate": [0, 24000],
+		"regatao": [0, 24000],
+		"benzedeira": [0, 12000],
+		"outros": [1000, 11000]
+	},
+	"nomes": {
+		"sitio": 4,
+		"vila": 4,
+		"cidade": 2,
+		"fazenda": 18
+	},
+	"oi": {
+		"dia": 8,
+		"tarde": 5,
+		"noite": 3,
+		"chuva": 3,
+		"rinha": 5
+	},
+	"galetos": {
+		"fazenda": ["vagalo", "libeloco", "espinhoco"]
+	}
+}

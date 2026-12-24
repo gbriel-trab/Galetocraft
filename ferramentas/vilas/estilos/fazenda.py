@@ -126,7 +126,7 @@ def casa_da_varanda(c):
     p.encher((5, F + 1, 9), (7, F + 1, 9), c.pano + "_carpet")
     p.encher((2, F + 4, 10), (10, F + 4, 10), e.esteio + "[axis=x]")
     luz(p, 6, F + 3, 10)
-    p.marcar("ponto", 6, C + 1, 1).marcar("ponto", 3, C + 1, 15)
+    p.marcar("ponto", 6, C + 1, 1).marcar("quintal", 3, C + 1, 15).marcar("porta", 4, F + 1, 14, "south")
     return p.fechar()
 
 
@@ -193,7 +193,7 @@ def casa_do_ipe(c):
     p.encher((8, F + 4, 11), (8, F + 4, 15), e.esteio + "[axis=z]").encher((2, F + 4, 7), (6, F + 4, 7), e.esteio + "[axis=x]")
     luz(p, 8, F + 3, 13)
     luz(p, 4, F + 3, 7)
-    p.marcar("ponto", 9, C + 1, 2).marcar("ponto", 12, C + 1, 18)
+    p.marcar("ponto", 9, C + 1, 2).marcar("quintal", 12, C + 1, 18).marcar("porta", 11, F + 1, 17, "south")
     return p.fechar()
 
 
@@ -290,7 +290,7 @@ def sobrado(c):
     p.por(2, S + 1, 6, "bookshelf").por(2, S + 2, 6, "potted_fern")
     p.encher((2, S + 4, 8), (10, S + 4, 8), e.esteio + "[axis=x]")
     luz(p, 6, S + 3, 8)
-    p.marcar("ponto", 6, C + 1, 1).marcar("ponto", 10, C + 1, 15)
+    p.marcar("ponto", 6, C + 1, 1).marcar("quintal", 10, C + 1, 15).marcar("porta", 8, F + 1, 14, "east")
     return p.fechar()
 
 
@@ -343,7 +343,7 @@ def casa_do_forno(c):
     p.por(5, F + 1, 12, "smoker[facing=north,lit=true]").por(6, F + 1, 6, "bookshelf").por(6, F + 2, 6, "potted_poppy")
     p.encher((2, F + 4, 9), (6, F + 4, 9), e.esteio + "[axis=x]")
     luz(p, 4, F + 3, 9)
-    p.marcar("ponto", 4, C + 1, 1).marcar("ponto", 9, C + 1, 11)
+    p.marcar("ponto", 4, C + 1, 1).marcar("quintal", 9, C + 1, 11).marcar("porta", 8, F + 1, 10, "east")
     return p.fechar()
 
 
@@ -529,7 +529,7 @@ def paiol(c):
 # ------------------------------------------------------------------ terreiros sem casa (15 por 15, portão no norte)
 def poleiro(p, x, y, z, lado, quantos=0):
     """Poleiro da vila: os galetos da terra dormem nele. quantos: quantos moram ali."""
-    memoria = dict(id="galetocraft:poleiro", da_vila=quantos)
+    memoria = dict(id="galetocraft:poleiro", da_vila=quantos, estilo="fazenda")
     p.por(x, y, z, "galetocraft:poleiro[facing=%s,half=lower]" % lado, memoria).por(x, y + 1, z, "galetocraft:poleiro[facing=%s,half=upper]" % lado)
 
 

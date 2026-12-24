@@ -1,0 +1,215 @@
+package br.galetocraft.vila;
+
+import java.util.List;
+import java.util.stream.Stream;
+
+import br.galetocraft.comercio.NomesDeGente;
+import br.galetocraft.registro.BlocoDoTerreiro;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * O que uma banca, um capacho ou um ladrilho lembra: o estilo da vila, quantas pessoas ele chama e os lugares que elas conhecem.
+ * As pessoas em si nunca são salvas: enquanto há alguém por perto, {@link Povo} as traz, sempre com o mesmo corpo e o mesmo nome.
+ */
+public final class LugarMemoria extends BlockEntity {
+	static BlockEntityType<LugarMemoria> TIPO;
+
+	private String estilo = "", tamanho = "";
+	private int gente = -1;
+	private List<Marca> marcas = List.of();
+
+	// ---- só enquanto o mundo está aberto
+	/** Quem saiu desta casa e está no mundo, cada um na sua vaga (null = está em casa). */
+	private PovoEntity @Nullable [] pessoas;
+	private @Nullable List<Marca.Lugar> lugares;
+	private @Nullable Vila vila;
+	private boolean procurouVila;
+	/** Alguém está perto: a casa está funcionando. */
+	boolean acordada;
+	/** Quando a próxima pessoa pode sair pela porta: um de cada vez. */
+	long proxima;
+	/** A última hora do dia em que olhou o relógio (para o sino), −1 = ainda não olhou. */
+	int relogio = -1;
+	/** Se este é o ladrilho da praça e há Rinha nela: o meio da arena. */
+	@Nullable Vec3 rinha;
+
+	public LugarMemoria(BlockPos onde, BlockState estado) {
+		super(TIPO, onde, estado);
+	}
+
+	void tick(ServerLevel mundo) {
+		if (Math.floorMod(mundo.getGameTime() + getBlockPos().hashCode(), 20L) == 0)
+			Povo.cuidar(mundo, this);
+	}
+
+	// ---------------------------------------------------------------- o que é
+
+	@Nullable Oficio oficio() {
+		return getBlockState().getBlock() instanceof BancaBlock ? getBlockState().getValue(BancaBlock.OFICIO) : null;
+	}
+
+	Direction frente() {
+		return getBlockState().getValue(BlocoDoTerreiro.FACING);
+	}
+
+	String estilo() {
+		return estilo;
+	}
+
+	/** Os lugares que a gente daqui conhece, já no mundo. */
+	List<Marca.Lugar> lugares() {
+		if (lugares == null)
+			lugares = marcas.stream().map(m -> m.noMundo(getBlockPos(), frente())).toList();
+		return lugares;
+	}
+
+	Stream<Marca.Lugar> lugares(String tipo) {
+		return lugares().stream().filter(l -> l.tipo().equals(tipo));
+	}
+
+	/** A vila em que este bloco está, ou null se alguém o pôs fora de uma. */
+	@Nullable Vila vila() {
+		if (!procurouVila && level instanceof ServerLevel mundo) {
+			vila = Vilas.daqui(mundo, getBlockPos());
+			procurouVila = true;
+		}
+		return vila;
+	}
+
+	/** O ladrilho do meio da praça da vila, se já está carregado. */
+	@Nullable LugarMemoria praca() {
+		return vila() != null && level.isLoaded(vila.praca()) && level.getBlockEntity(vila.praca().below()) instanceof LugarMemoria m ? m : null;
+	}
+
+	// ---------------------------------------------------------------- quem é cada um
+
+	/** Quantas pessoas este bloco chama: uma por banca; nos outros, o que o gerador escreveu (um capacho posto à mão chama uma). */
+	int gente() {
+		return oficio() != null ? 1 : gente >= 0 ? gente : getBlockState().getBlock() instanceof CapachoBlock ? 1 : 0;
+	}
+
+	/** O que decide o corpo, o nome e os hábitos da pessoa desta vaga: só o lugar da casa dela. */
+	long semente(int vaga) {
+		return semente(getBlockPos(), vaga);
+	}
+
+	private static long semente(BlockPos casa, int vaga) {
+		final long s = Mth.getSeed(casa) * 31 + vaga * 7919L;
+		return s ^ s >>> 17;
+	}
+
+	int corpo(int vaga) {
+		return corpo(oficio() == null ? Oficio.MORADOR : oficio(), getBlockPos(), vaga);
+	}
+
+	private static int corpo(Oficio oficio, BlockPos casa, int vaga) {
+		return (int) Math.floorMod(semente(casa, vaga) >>> 3, (long) oficio.corpos);
+	}
+
+	Component nome(int vaga) {
+		return nome(oficio() == null ? Oficio.MORADOR : oficio(), getBlockPos(), vaga);
+	}
+
+	static Component nome(Oficio oficio, BlockPos casa, int vaga) {
+		return NomesDeGente.de(oficio, corpo(oficio, casa, vaga), semente(casa, vaga));
+	}
+
+	/** Quem está fora de casa nesta vaga agora (null = ninguém). */
+	@Nullable PovoEntity pessoa(int vaga) {
+		if (pessoas == null || pessoas.length != gente())
+			return null;
+		final PovoEntity p = pessoas[vaga];
+		return p == null || p.isRemoved() ? null : p;
+	}
+
+	void saiu(int vaga, PovoEntity quem) {
+		if (pessoas == null || pessoas.length != gente()) {
+			recolher();
+			pessoas = new PovoEntity[gente()];
+		}
+		pessoas[vaga] = quem;
+	}
+
+	/** Todos voltam para dentro de uma vez: ninguém está olhando, ou o bloco acabou. */
+	void recolher() {
+		if (pessoas != null)
+			for (PovoEntity p : pessoas)
+				if (p != null) {
+					if (!isRemoved() && p.rotina != null)
+						p.rotina.fechar();
+					p.discard();
+				}
+		pessoas = null;
+		acordada = false;
+	}
+
+	void atender(ServerPlayer jogador) {
+		final Oficio oficio = oficio();
+		final Vila onde = vila();
+		final PovoEntity pessoa = pessoa(0);
+		if (oficio != null)
+			BancaBlock.atendimento.atender(jogador, oficio, corpo(0), nome(0), getBlockPos(), onde == null ? "" : onde.estilo(), onde == null ? null : onde.praca(),
+					pessoa != null && getBlockState().getValue(BancaBlock.ABERTA) ? pessoa : null);
+	}
+
+	// ---------------------------------------------------------------- o bloco sai do mundo
+
+	@Override
+	public void setRemoved() {
+		super.setRemoved();
+		if (level instanceof ServerLevel) {
+			recolher();
+			Povo.fechou(this);
+		}
+	}
+
+	@Override
+	public void preRemoveSideEffects(BlockPos onde, BlockState estado) {
+		super.preRemoveSideEffects(onde, estado);
+		if (level instanceof ServerLevel mundo && vila() != null)
+			LivroDeVilas.de(mundo).tirar(vila.praca(), onde);
+	}
+
+	@Override
+	public void setBlockState(BlockState estado) {
+		super.setBlockState(estado);
+		lugares = null;
+	}
+
+	// ---------------------------------------------------------------- memória
+
+	@Override
+	protected void loadAdditional(ValueInput entrada) {
+		super.loadAdditional(entrada);
+		estilo = entrada.getStringOr("estilo", "");
+		tamanho = entrada.getStringOr("tamanho", "");
+		gente = Math.min(8, entrada.getIntOr("gente", -1));
+		marcas = entrada.read("marcas", Marca.CODEC.listOf()).orElse(List.of());
+		lugares = null;
+	}
+
+	@Override
+	protected void saveAdditional(ValueOutput saida) {
+		super.saveAdditional(saida);
+		if (!estilo.isEmpty())
+			saida.putString("estilo", estilo);
+		if (!tamanho.isEmpty())
+			saida.putString("tamanho", tamanho);
+		if (gente >= 0)
+			saida.putInt("gente", gente);
+		if (!marcas.isEmpty())
+			saida.store("marcas", Marca.CODEC.listOf(), marcas);
+	}
+}
