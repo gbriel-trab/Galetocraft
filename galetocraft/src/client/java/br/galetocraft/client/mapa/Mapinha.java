@@ -238,6 +238,6 @@ public final class Mapinha {
 		if (falta >= 0)
 			return Textos.t("mapa.blocos", falta);
 		final BlockPos p = eu.blockPosition();
-		return Opcoes.mapinhaCoordenadas() ? Component.literal(p.getX() + " " + p.getY() + " " + p.getZ()) : null;
+		return Opcoes.mapinhaCoordenadas() && !eu.isReducedDebugInfo() ? Component.literal(p.getX() + " " + p.getY() + " " + p.getZ()) : null;
 	}
 }
