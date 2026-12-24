@@ -260,7 +260,6 @@ public final class LadoCena implements CenaNoJogo {
 	private void altos() {
 		for (String e : new String[] { "cocorak", "quetzalcoco", "wukoco", "cocorvolt" }) {
 			galista("galista_" + e, e + ":14");
-			fugir();
 			palco.limpar();
 			palco.comando("tp @p 0.5 -60 -4 0 10");
 		}
@@ -268,12 +267,16 @@ public final class LadoCena implements CenaNoJogo {
 
 	private void galista(String nome, String primeiro) {
 		palco.bando(primeiro, "axococo:12", "cocorvolt:12");
+		final Vec3 antes = palco.noServidor(p -> p.position());
 		final GalistaEntity ele = palco.noServidor(p -> Galistas.testeChegar(p, new DadosGalista.Pessoa("Dona Nenê", Aparencia.values()[1]),
 				List.of(Palco.galeto("espinhoco:13", RandomSource.create(1)), Palco.galeto("vagalo:12", RandomSource.create(2))), p.position().add(0, 0, 11)));
 		palco.conferir(ele != null && palco.esperarAte(600, () -> palco.noServidor(p -> ele.momento() == GalistaEntity.Momento.ESPERANDO)), "a galista chega");
 		palco.fazerNoCliente(mc -> ClientPlayNetworking.send(new Galistas.Responder(ele.getId(), true)));
 		abriu(nome);
 		inteiro(nome);
+		final double longe = palco.noServidor(p -> p.position().distanceTo(antes));
+		fugir();
+		palco.conferir(longe > 0.5 && palco.noServidor(p -> p.position().distanceTo(antes)) < 0.1, String.format(Locale.ROOT, "%s: o jogador deu %.1f para o lado e no fim voltou", nome, longe));
 	}
 
 	private void escada() {

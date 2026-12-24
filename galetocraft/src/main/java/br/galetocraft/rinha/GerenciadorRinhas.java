@@ -440,7 +440,7 @@ public final class GerenciadorRinhas {
 	private static final EntityDimensions PEQUENO = EntityDimensions.scalable(0.9f, 1.6f);
 
 	/** O treinador olha para o meio da luta: o galeto dele fica à esquerda e o outro à direita, cada um do lado do seu cartão. */
-	private static void virarCamera(ServerPlayer jogador, GaloEntity meu, GaloEntity alvo) {
+	static void virarCamera(ServerPlayer jogador, GaloEntity meu, GaloEntity alvo) {
 		jogador.lookAt(EntityAnchorArgument.Anchor.EYES, meu.position().lerp(alvo.position(), 0.5).add(0, 0.9, 0));
 	}
 
@@ -539,7 +539,7 @@ public final class GerenciadorRinhas {
 			jogador.teleportTo(daqui.x, daqui.y, daqui.z);
 		virarCamera(jogador, meu, adv);
 		final Rinha r = new Rinha(jogador, meus, advs, meu, adv, desafio);
-		r.volta = pj;
+		r.volta = daqui == pj ? null : pj;
 		RINHAS.put(jogador.getUUID(), r);
 		br.galetocraft.casa.ColoEMontaria.pularParaArena(meu, saida);
 		PenaDourada.naAbertura(meu, adv);
