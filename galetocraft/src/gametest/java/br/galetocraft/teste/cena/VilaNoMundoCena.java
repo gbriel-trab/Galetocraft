@@ -183,7 +183,7 @@ public final class VilaNoMundoCena implements CenaNoJogo {
 	private static void visitar(Palco palco, Vila v, String nome) {
 		final BlockPos c = v.praca();
 		final int raio = v.tamanho().equals("cidade") ? 7 : 5;
-		palco.fazerNoCliente(mc -> mc.options.renderDistance().set(raio + 3));
+		VilaCena.desenharLonge(palco, raio + 2);
 		palco.comando("tp @p " + c.getX() + " " + (c.getY() + 60) + " " + c.getZ());
 		final long antes = System.nanoTime();
 		palco.carregar(c.getX() - raio * 16, c.getZ() - raio * 16, c.getX() + raio * 16, c.getZ() + raio * 16);
@@ -218,8 +218,8 @@ public final class VilaNoMundoCena implements CenaNoJogo {
 		VilaCena.foto(palco, doAr(palco, l.ponto(longe * 0.9, 12, 0)), l.ponto(0, 0, 0), nome + "_lado_leste");
 		VilaCena.foto(palco, doAr(palco, l.ponto(-longe * 0.9, 12, 0)), l.ponto(0, 0, 0), nome + "_lado_oeste");
 		int i = 0;
-		for (AcessoVilas.Casa casa : VilaCena.casas(palco, l).stream().filter(AcessoVilas.Casa::porta).limit(4).toList())
-			VilaCena.casa(palco, casa, nome + "_casa_" + i++);
+		for (AcessoVilas.Casa casa : VilaCena.casas(palco, l).stream().filter(AcessoVilas.Casa::porta).limit(6).toList())
+			VilaCena.deFrente(palco, casa, nome + "_casa_" + i++);
 		for (int hora : new int[] { 12600, 14500 }) {
 			palco.comando("time set " + hora);
 			VilaCena.naPraca(palco, l);
