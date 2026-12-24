@@ -2,6 +2,9 @@ package br.galetocraft.registro;
 
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.captura.PenaCapturaItem;
+import br.galetocraft.captura.PenaEspecial;
+import br.galetocraft.captura.PenaEspecialItem;
+import br.galetocraft.itens.ItemDoTerreiro;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -9,15 +12,20 @@ import net.minecraft.world.item.Rarity;
 import br.galetocraft.entidade.GaloEntity;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Function;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.item.component.Consumable;
+import net.minecraft.world.item.component.Consumables;
 
 /** Registro dos itens do Galetocraft. */
 public final class ModItens {
@@ -30,6 +38,53 @@ public final class ModItens {
 	public static final Item PENA_CAPTURA = registrar("pena_captura", PenaCapturaItem::new,
 			new Item.Properties().stacksTo(1).rarity(Rarity.RARE).component(PENA_XP, 0L));
 
+	/** Todos os itens do mod, menos blocos e ovos, na ordem da aba do criativo. */
+	private static final List<Item> TODOS = new ArrayList<>(List.of(PENA_CAPTURA));
+
+	/** As onze penas especiais ({@link PenaEspecial}), que se gastam quando capturam. */
+	public static final Map<PenaEspecial, Item> PENAS_ESPECIAIS = new EnumMap<>(PenaEspecial.class);
+
+	static {
+		for (PenaEspecial p : PenaEspecial.values())
+			PENAS_ESPECIAIS.put(p, novo(p.id, i -> new PenaEspecialItem(p, i), new Item.Properties().stacksTo(16)
+					.rarity(p == PenaEspecial.MESTRA ? Rarity.EPIC : Rarity.UNCOMMON)));
+	}
+
+	// na Rinha, uma por vez (também se come fora dela)
+	public static final Item BROA_DE_FUBA = novo("broa_de_fuba", ItemDoTerreiro::new, comida(5, 0.6f).stacksTo(16));
+	public static final Item CALDO_DE_CANA = novo("caldo_de_cana", ItemDoTerreiro::new, bebida(Consumables.DEFAULT_DRINK).stacksTo(16));
+	/** Fora da Rinha limpa os efeitos do corpo, como o leite: num mundo sem vaca, é quem faz esse serviço. */
+	public static final Item CHA_DE_BOLDO = novo("cha_de_boldo", ItemDoTerreiro::new, bebida(Consumables.MILK_BUCKET).stacksTo(16));
+
+	// marmitas: o galeto leva uma e come na próxima Rinha
+	public static final Item ANGU_REFORCADO = novo("angu_reforcado", ItemDoTerreiro::new, new Item.Properties().stacksTo(16));
+	public static final Item PIMENTA_MALAGUETA = novo("pimenta_malagueta", ItemDoTerreiro::new, new Item.Properties().stacksTo(16));
+	public static final Item RAPADURA = novo("rapadura", ItemDoTerreiro::new, new Item.Properties().stacksTo(16));
+
+	// adereços: o galeto usa em toda Rinha, e o item volta quando é tirado
+	public static final Item GUIZO = novo("guizo", ItemDoTerreiro::new, new Item.Properties().stacksTo(1));
+	public static final Item CHAPEU_DE_PALHA = novo("chapeu_de_palha", ItemDoTerreiro::new, new Item.Properties().stacksTo(1));
+	public static final Item LENCO_NO_PESCOCO = novo("lenco_no_pescoco", ItemDoTerreiro::new, new Item.Properties().stacksTo(1));
+	public static final Item BOTINA = novo("botina", ItemDoTerreiro::new, new Item.Properties().stacksTo(1));
+	public static final Item MATRACA = novo("matraca", ItemDoTerreiro::new, new Item.Properties().stacksTo(1));
+
+	// treino e mato
+	public static final Item RACAO_DE_TREINO = novo("racao_de_treino", ItemDoTerreiro::new, new Item.Properties().stacksTo(16));
+	public static final Item QUIRERA = novo("quirera", ItemDoTerreiro::new, new Item.Properties().stacksTo(16));
+	public static final Item CAFE_COADO = novo("cafe_coado", ItemDoTerreiro::new, new Item.Properties().stacksTo(16));
+	public static final Item APITO_DE_TAQUARA = novo("apito_de_taquara", ItemDoTerreiro::new, new Item.Properties().stacksTo(1));
+
+	// comida de gente
+	public static final Item TAPIOCA = novo("tapioca", Item::new, comida(5, 0.6f));
+	public static final Item PAO_DE_QUEIJO = novo("pao_de_queijo", Item::new, comida(4, 0.8f));
+	public static final Item CUSCUZ = novo("cuscuz", Item::new, comida(6, 0.7f));
+	public static final Item COXINHA_DE_JACA = novo("coxinha_de_jaca", Item::new, comida(7, 0.7f));
+	public static final Item ABARA = novo("abara", Item::new, comida(7, 0.8f));
+	public static final Item COCADA = novo("cocada", Item::new, comida(3, 0.4f));
+
+	/** Um punhado: dez Grãos, para dar a um amigo ou largar no baú. Clicando, vão para o Papo. */
+	public static final Item GRAOS = novo("graos", ItemDoTerreiro::new, new Item.Properties());
+
 	/** Ovos geradores das espécies ("&lt;id&gt;_spawn_egg"), na ordem de {@link ModEntidades#GALOS}. */
 	public static final List<Item> OVOS_GALOS;
 
@@ -41,6 +96,26 @@ public final class ModItens {
 		}
 
 		OVOS_GALOS = Collections.unmodifiableList(ovos);
+	}
+
+	private static Item.Properties comida(int fome, float sustento) {
+		return new Item.Properties().food(new FoodProperties.Builder().nutrition(fome).saturationModifier(sustento).build());
+	}
+
+	private static Item.Properties bebida(Consumable jeito) {
+		return new Item.Properties().food(new FoodProperties.Builder().nutrition(3).saturationModifier(0.3f).alwaysEdible().build(), jeito);
+	}
+
+	/** Item que aparece na aba do mod, nesta ordem. */
+	public static <T extends Item> T novo(String nome, Function<Item.Properties, T> fabrica, Item.Properties propriedades) {
+		final T item = registrar(nome, fabrica, propriedades);
+		TODOS.add(item);
+		return item;
+	}
+
+	/** Todos os itens do mod, menos blocos e ovos, na ordem da aba. */
+	public static List<Item> todos() {
+		return Collections.unmodifiableList(TODOS);
 	}
 
 	private static <T extends Item> T registrar(String nome, Function<Item.Properties, T> fabrica, Item.Properties propriedades) {

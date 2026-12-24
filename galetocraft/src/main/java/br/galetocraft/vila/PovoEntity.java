@@ -1,0 +1,203 @@
+package br.galetocraft.vila;
+
+import java.util.function.BiConsumer;
+
+import br.galetocraft.registro.ModEntidades;
+import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Gente das vilas: quem vende e quem mora. Não leva dano, não é empurrada e não some do nada. Quem ela é (ofício, corpo e
+ * nome) é definido uma vez; o que ela faz durante o dia fica em {@link Vilas}, e o que ela vende, no pacote comercio.
+ */
+public class PovoEntity extends PathfinderMob {
+	private static final EntityDataAccessor<String> OFICIO = SynchedEntityData.defineId(PovoEntity.class, EntityDataSerializers.STRING);
+	private static final EntityDataAccessor<Integer> CORPO = SynchedEntityData.defineId(PovoEntity.class, EntityDataSerializers.INT);
+	private static final EntityDataAccessor<Byte> ESTADO = SynchedEntityData.defineId(PovoEntity.class, EntityDataSerializers.BYTE);
+	/** O que ela está dizendo (vazio = calada). Vai pronto, na língua de cada um: é um Component. */
+	private static final EntityDataAccessor<Component> FALA = SynchedEntityData.defineId(PovoEntity.class, EntityDataSerializers.COMPONENT);
+	private static final int SENTADO = 1, ACENANDO = 2, TRABALHANDO = 4;
+	private static final int TICKS_FALA = 100;
+
+	public static final EntityType<PovoEntity> TIPO = ModEntidades.registrar("povo",
+			EntityType.Builder.<PovoEntity>of(PovoEntity::new, MobCategory.MISC).sized(0.6f, 1.95f).clientTrackingRange(10));
+
+	/** O que acontece quando alguém clica numa pessoa: quem cuida é o comércio. */
+	public static BiConsumer<ServerPlayer, PovoEntity> aoClicar = (jogador, pessoa) -> {};
+
+	private int falando;
+
+	public PovoEntity(EntityType<? extends PovoEntity> tipo, Level mundo) {
+		super(tipo, mundo);
+		setPersistenceRequired();
+	}
+
+	public static void registrar() {
+		FabricDefaultAttributeRegistry.register(TIPO, criarAtributos());
+	}
+
+	private static AttributeSupplier.Builder criarAtributos() {
+		return PathfinderMob.createMobAttributes().add(Attributes.MAX_HEALTH, 20).add(Attributes.MOVEMENT_SPEED, 0.3).add(Attributes.FOLLOW_RANGE, 24);
+	}
+
+	@Override
+	protected void defineSynchedData(SynchedEntityData.Builder b) {
+		super.defineSynchedData(b);
+		b.define(OFICIO, Oficio.MORADOR.id());
+		b.define(CORPO, 0);
+		b.define(ESTADO, (byte) 0);
+		b.define(FALA, Component.empty());
+	}
+
+	// ---------------------------------------------------------------- quem é
+
+	public Oficio oficio() {
+		return Oficio.de(entityData.get(OFICIO));
+	}
+
+	/** Qual dos corpos do ofício (0 em diante). */
+	public int corpo() {
+		return entityData.get(CORPO);
+	}
+
+	/** Define quem ela é. O nome é nome de gente ("Dona Zefa") e aparece quando se olha para ela. */
+	public void definir(Oficio oficio, int corpo, Component nome) {
+		entityData.set(OFICIO, oficio.id());
+		entityData.set(CORPO, Math.floorMod(corpo, oficio.corpos));
+		setCustomName(nome);
+	}
+
+	// ---------------------------------------------------------------- pose e fala
+
+	private boolean estado(int marca) {
+		return (entityData.get(ESTADO) & marca) != 0;
+	}
+
+	private void estado(int marca, boolean sim) {
+		final int e = entityData.get(ESTADO);
+		entityData.set(ESTADO, (byte) (sim ? e | marca : e & ~marca));
+	}
+
+	/** Sentada num assento de 0,45 bloco (degrau, banco, cadeira): ponha-a no chão, no lugar do assento, já virada para a frente. */
+	public void sentar(boolean sim) {
+		if (sim) {
+			getNavigation().stop();
+			setDeltaMovement(Vec3.ZERO);
+			yBodyRot = getYRot();
+		}
+		estado(SENTADO, sim);
+	}
+
+	public boolean sentado() {
+		return estado(SENTADO);
+	}
+
+	public void acenar(boolean sim) {
+		estado(ACENANDO, sim);
+	}
+
+	public boolean acenando() {
+		return estado(ACENANDO);
+	}
+
+	/** Mexendo as mãos no balcão. */
+	public void trabalhar(boolean sim) {
+		estado(TRABALHANDO, sim);
+	}
+
+	public boolean trabalhando() {
+		return estado(TRABALHANDO);
+	}
+
+	/** Diz algo num balão por cima da cabeça, por cinco segundos. */
+	public void dizer(Component o) {
+		entityData.set(FALA, o);
+		falando = TICKS_FALA;
+	}
+
+	/** O que ela está dizendo agora (vazio = calada). */
+	public Component fala() {
+		return entityData.get(FALA);
+	}
+
+	@Override
+	protected void customServerAiStep(ServerLevel mundo) {
+		super.customServerAiStep(mundo);
+		if (falando > 0 && --falando == 0)
+			entityData.set(FALA, Component.empty());
+	}
+
+	@Override
+	protected InteractionResult mobInteract(Player jogador, InteractionHand mao) {
+		if (mao == InteractionHand.MAIN_HAND && jogador instanceof ServerPlayer s)
+			aoClicar.accept(s, this);
+		return InteractionResult.SUCCESS;
+	}
+
+	// ---------------------------------------------------------------- ninguém machuca nem empurra
+
+	@Override
+	public boolean hurtServer(ServerLevel mundo, DamageSource fonte, float dano) {
+		return (fonte.is(DamageTypes.GENERIC_KILL) || fonte.is(DamageTypes.FELL_OUT_OF_WORLD) || fonte.isCreativePlayer()) && super.hurtServer(mundo, fonte, dano);
+	}
+
+	@Override
+	public boolean isPushable() {
+		return false;
+	}
+
+	@Override
+	protected void doPush(Entity outro) {}
+
+	@Override
+	public boolean canBeLeashed() {
+		return false;
+	}
+
+	@Override
+	protected void tickHeadTurn(float giro) {
+		if (sentado()) // só a cabeça acompanha quem chega
+			yHeadRot = yBodyRot + Mth.clamp(Mth.wrapDegrees(yHeadRot - yBodyRot), -70, 70);
+		else
+			super.tickHeadTurn(giro);
+	}
+
+	// ---------------------------------------------------------------- salvo com o mundo
+
+	@Override
+	protected void addAdditionalSaveData(ValueOutput s) {
+		super.addAdditionalSaveData(s);
+		s.putString("oficio", oficio().id());
+		s.putInt("corpo", corpo());
+		s.putBoolean("sentado", sentado());
+	}
+
+	@Override
+	protected void readAdditionalSaveData(ValueInput e) {
+		super.readAdditionalSaveData(e);
+		entityData.set(OFICIO, e.getStringOr("oficio", Oficio.MORADOR.id()));
+		entityData.set(CORPO, e.getIntOr("corpo", 0));
+		estado(SENTADO, e.getBooleanOr("sentado", false));
+	}
+}

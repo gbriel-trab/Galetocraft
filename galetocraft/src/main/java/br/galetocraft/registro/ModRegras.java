@@ -14,6 +14,10 @@ public final class ModRegras {
 	public static final GameRule<Boolean> SO_NOMES_PRONTOS = GameRuleBuilder.forBoolean(false)
 			.category(GameRuleCategory.PLAYER).buildAndRegister(GaletocraftMod.id("so_nomes_prontos"));
 
+	/** O mapa de cada jogador mostra os galetos por perto? Um servidor pode desligar (leva 4). */
+	public static final GameRule<Boolean> MAPA_MOSTRA_GALETOS = GameRuleBuilder.forBoolean(true)
+			.category(GameRuleCategory.PLAYER).buildAndRegister(GaletocraftMod.id("mapa_mostra_galetos"));
+
 	private ModRegras() {}
 
 	public static void registrar() {}

@@ -58,6 +58,13 @@ Vale para todos os textos de `ferramentas/idiomas/`. O português manda; o ingl�
 | ala; quadro da ala; turma (de uma ala) | wing; wing portrait; crew |
 | cordel; verso; mote | cordel; verse; motto |
 | Cartela do terreiro; carimbo; três em linha | Yard card; stamp; three in a row |
+| Grão, Grãos (a moeda); Papo (onde ela fica) | Kernel, Kernels; Crop |
+| Pena especial (Sereno, Toca, Chumbo...) | special feather (Dew, Burrow, Lead...) |
+| cismar, cismado (não aceita mais a Pena até outro dia) | to turn stubborn, stubborn |
+| Marmita (comida para a próxima Rinha) | lunchbox |
+| Adereço (o que o galeto veste) | trinket |
+| Mascate; regatão | road peddler; river trader |
+| Bodega, Ferraria, Olaria, Garimpo... | General Store, Blacksmith, Pottery, Gem Buyer... |
 
 **Jeito de escrever**
 

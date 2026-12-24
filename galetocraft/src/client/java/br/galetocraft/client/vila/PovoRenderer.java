@@ -1,0 +1,158 @@
+package br.galetocraft.client.vila;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+
+import br.galetocraft.GaletocraftMod;
+import br.galetocraft.client.Balao;
+import br.galetocraft.client.gente.CorpoDeGente;
+import br.galetocraft.client.gente.GenteRenderer;
+import br.galetocraft.client.gente.ModeloDeGente;
+import br.galetocraft.vila.Oficio;
+import br.galetocraft.vila.PovoEntity;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.Mth;
+
+/** Desenha o povo das vilas, cada pessoa com o corpo e a roupa do ofício dela (ferramentas/gente_do_povo.py). */
+public class PovoRenderer extends GenteRenderer<PovoEntity, PovoRenderer.Estado, PovoRenderer.Modelo> {
+	/** Quanto o corpo desce para a coxa encostar num assento de 0,45 bloco. */
+	private static final float DESCE_SENTADO = 0.19f;
+
+	public static class Estado extends HumanoidRenderState {
+		/** Ofício e corpo: "bodega_0". */
+		public String quem = "bodega_0";
+		/** Até onde vai o chapéu ou o tabuleiro, de pé, em blocos. */
+		public float alto = 2;
+		boolean sentado, acenando, trabalhando;
+		public List<FormattedCharSequence> fala;
+		Component nome;
+		double longe;
+
+		/** De pé, parado e calado: o retrato das telas. */
+		public void paraRetrato() {
+			sentado = acenando = trabalhando = false;
+			fala = null;
+		}
+	}
+
+	/** O corpo de uma pessoa da vila, com o jeito de sentar, acenar e trabalhar no balcão. */
+	public static class Modelo extends CorpoDeGente<Estado> {
+		Modelo(EntityRendererProvider.Context contexto, ModeloDeGente corpo) {
+			super(contexto, corpo);
+		}
+
+		private void virar(String osso, float quanto) {
+			final ModelPart p = osso(osso);
+			if (p != null)
+				p.xRot += quanto;
+		}
+
+		@Override
+		public void setupAnim(Estado e) {
+			super.setupAnim(e);
+			levarNasCostas(!e.sentado);
+			if (e.sentado) {
+				rightLeg.xRot = leftLeg.xRot = -0.98f;
+				rightLeg.yRot = 0.16f;
+				leftLeg.yRot = -0.16f;
+				rightLeg.zRot = leftLeg.zRot = 0;
+				virar("saia", -0.82f);
+				virar("saia_barra", 0.62f);
+				virar("avental", -0.70f);
+				rightArm.xRot = -0.62f + Mth.sin(e.ageInTicks * 0.05f) * 0.03f;
+				leftArm.xRot = -0.62f - Mth.sin(e.ageInTicks * 0.05f) * 0.03f;
+			}
+			if (e.trabalhando) {
+				rightArm.xRot = -0.95f + Mth.sin(e.ageInTicks * 0.22f) * 0.22f;
+				rightArm.yRot = -0.22f + Mth.cos(e.ageInTicks * 0.22f) * 0.16f;
+				leftArm.xRot = -0.9f - Mth.sin(e.ageInTicks * 0.17f) * 0.12f;
+				leftArm.yRot = 0.24f;
+			}
+			if (e.fala != null) { // conversa com a mão
+				rightArm.xRot = -1.05f + Mth.sin(e.ageInTicks * 0.32f) * 0.28f;
+				rightArm.yRot = -0.25f + Mth.sin(e.ageInTicks * 0.21f) * 0.2f;
+			}
+			if (e.acenando) {
+				rightArm.xRot = -2.75f;
+				rightArm.yRot = 0;
+				rightArm.zRot = 0.35f + Mth.sin(e.ageInTicks * 0.45f) * 0.4f;
+			}
+		}
+	}
+
+	private static final Map<String, ModeloDeGente> CORPOS = new HashMap<>();
+	private final Map<String, Modelo> corpos = new HashMap<>();
+
+	public static void registrarCorpos() {
+		for (Oficio o : Oficio.values())
+			for (int i = 0; i < o.corpos; i++) {
+				final String quem = o.id() + "_" + i;
+				if (PovoRenderer.class.getResource("/assets/galetocraft/gente/povo/" + quem + ".geo.json") != null)
+					CORPOS.put(quem, ModeloDeGente.registrar("povo", quem));
+				else
+					GaletocraftMod.LOGGER.error("Falta o corpo de {}", quem);
+			}
+	}
+
+	public PovoRenderer(EntityRendererProvider.Context contexto) {
+		super(contexto, new Modelo(contexto, CORPOS.get("bodega_0")), 0.5f);
+		CORPOS.forEach((quem, corpo) -> corpos.put(quem, new Modelo(contexto, corpo)));
+	}
+
+	@Override
+	public Estado createRenderState() {
+		return new Estado();
+	}
+
+	@Override
+	public void extractRenderState(PovoEntity pessoa, Estado estado, float tick) {
+		super.extractRenderState(pessoa, estado, tick);
+		final String quem = pessoa.oficio().id() + "_" + pessoa.corpo();
+		estado.quem = corpos.containsKey(quem) ? quem : "bodega_0";
+		estado.alto = Math.max(1.9f, corpo(estado).alto());
+		estado.sentado = pessoa.sentado();
+		estado.acenando = pessoa.acenando();
+		estado.trabalhando = pessoa.trabalhando();
+		final Component fala = Minecraft.getInstance().screen == null ? pessoa.fala() : Component.empty();
+		estado.fala = fala.getString().isEmpty() ? null : getFont().split(fala, Balao.LARGURA);
+		estado.nome = pessoa.getCustomName();
+		estado.longe = Math.sqrt(estado.distanceToCameraSq);
+		if (estado.fala != null)
+			estado.nameTag = null; // o nome já está no balão
+	}
+
+	@Override
+	protected Modelo corpo(Estado estado) {
+		return corpos.getOrDefault(estado.quem, model);
+	}
+
+	@Override
+	public void submit(Estado estado, PoseStack pose, SubmitNodeCollector fila, CameraRenderState camera) {
+		super.submit(estado, pose, fila, camera);
+		if (estado.fala != null)
+			Balao.desenhar(getFont(), estado.nome, estado.fala, estado.alto - 0.1f - (estado.sentado ? DESCE_SENTADO : 0), estado.longe, pose, fila, camera);
+	}
+
+	@Override
+	protected void setupRotations(Estado estado, PoseStack pose, float giro, float escala) {
+		super.setupRotations(estado, pose, giro, escala);
+		if (estado.sentado)
+			pose.translate(0, -DESCE_SENTADO, 0);
+	}
+
+	@Override
+	public Identifier getTextureLocation(Estado estado) {
+		return GaletocraftMod.id("textures/entity/povo/" + estado.quem + ".png");
+	}
+}

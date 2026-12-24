@@ -299,8 +299,8 @@ public class TelaCadeira extends TelaBase {
 		e.yRot = Mth.clamp(lado * 24 + 8, -40, 40);
 		e.xRot = -altura * 14;
 		final Quaternionf camera = new Quaternionf(), pose = new Quaternionf().rotateZ((float) Math.PI);
-		// o alto da cabeça fica a uns pixels da moldura
-		final float meio = 1.9f - (RETRATO_A / 2f - 8) / ESCALA;
+		// o alto da crista ou do chapéu fica a uns pixels da moldura
+		final float meio = e.alto - (RETRATO_A / 2f - 5) / ESCALA;
 		g.submitEntityRenderState(e, ESCALA, new Vector3f(0, meio, 0), pose, camera, x, y, x + RETRATO_L, y + RETRATO_A);
 	}
 
