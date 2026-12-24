@@ -15,6 +15,7 @@ import br.galetocraft.entidade.Papel;
 import br.galetocraft.entidade.Vozes;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.texto.Textos;
+import br.galetocraft.vila.Estrada;
 import br.galetocraft.vila.GenteEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -26,7 +27,6 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -36,11 +36,9 @@ import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
-import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.Vec3;
@@ -110,18 +108,7 @@ public class GalistaEntity extends GenteEntity {
 
 	@Override
 	protected PathNavigation createNavigation(Level mundo) {
-		final GroundPathNavigation n = new GroundPathNavigation(this, mundo) {
-			@Override
-			protected void doStuckDetection(Vec3 onde) {
-				// o Minecraft soma o tempo do caminho inteiro contra o limite de um passo só, e largava no meio quem vem de longe e devagar
-				if (!isDone() && !path.getNextNodePos().equals(timeoutCachedNode))
-					timeoutTimer = 0;
-				super.doStuckDetection(onde);
-			}
-		};
-		n.getNodeEvaluator().setCanPassDoors(false); // porta é da casa do jogador: ele espera do lado de fora
-		n.setRequiredPathLength(96);
-		return n;
+		return Estrada.navegacao(this, mundo);
 	}
 
 	@Override
@@ -259,31 +246,11 @@ public class GalistaEntity extends GenteEntity {
 	}
 
 	/** Alguém o chamou: vem andando até onde este jogador está. */
-	void vir(ServerPlayer p, Path caminho) {
+	void vir(ServerPlayer p, Estrada.Vinda vinda) {
 		jogador = p.getUUID();
-		chamado = destino = p.position();
+		chamado = destino = vinda.encontro();
 		mudar(Momento.CHEGANDO);
-		getNavigation().moveTo(caminho, modificador(this, passo));
-	}
-
-	/** O caminho até perto de alguém, sem parar em frente a uma porta. null se dali não sai caminho nenhum. */
-	Path caminhoAte(Vec3 onde) {
-		final Path c = getNavigation().createPath(BlockPos.containing(onde), 4);
-		if (c == null)
-			return null;
-		int fim = c.getNodeCount();
-		for (int i = 0; i < 4 && fim > 1 && pertoDePorta(c.getNodePos(fim - 1)); i++)
-			fim--;
-		if (fim < c.getNodeCount())
-			c.truncateNodes(fim);
-		return c;
-	}
-
-	private boolean pertoDePorta(BlockPos aqui) {
-		for (BlockPos b : BlockPos.betweenClosed(aqui.offset(-2, -1, -2), aqui.offset(2, 1, 2)))
-			if (level().getBlockState(b).is(BlockTags.DOORS) || level().getBlockState(b).is(BlockTags.FENCE_GATES))
-				return true;
-		return false;
+		getNavigation().moveTo(vinda.caminho(), Estrada.modificador(this, passo));
 	}
 
 	@Override
@@ -322,7 +289,7 @@ public class GalistaEntity extends GenteEntity {
 			cantou = true; // o galeto dele canta na estrada: dá tempo de olhar para trás
 			companhia().stream().findFirst().ifPresent(g -> Vozes.cantar((ServerLevel) level(), g, g.especie(), 1.6f));
 		}
-		if (GerenciadorRinhas.emRinha(p) && longe < FORA_DA_RODA || longe <= PARA && hasLineOfSight(p) && !pertoDePorta(blockPosition()) || tickCount - desde > MAXIMO_CHEGANDO) {
+		if (GerenciadorRinhas.emRinha(p) && longe < FORA_DA_RODA || longe <= PARA && hasLineOfSight(p) && !Estrada.pertoDePorta(level(), blockPosition()) || tickCount - desde > MAXIMO_CHEGANDO) {
 			parar();
 			return;
 		}
@@ -331,7 +298,7 @@ public class GalistaEntity extends GenteEntity {
 		if (mudouDeLugar && tickCount - ultimaRota > (parado ? 10 : 40)) {
 			ultimaRota = tickCount;
 			destino = p.position();
-			getNavigation().moveTo(caminhoAte(destino), modificador(this, passo));
+			getNavigation().moveTo(Estrada.caminhoAte(this, destino), Estrada.modificador(this, passo));
 		} else if (parado)
 			parar();
 	}
@@ -447,21 +414,14 @@ public class GalistaEntity extends GenteEntity {
 		if (t % 10 != 5)
 			return;
 		final Player perto = mundo.getNearestPlayer(getX(), getY(), getZ(), SOME, e -> !e.isSpectator());
-		if (perto == null || distanceTo(perto) > SOME_ESCONDIDO && !Galistas.avistado(mundo, getEyePosition(), SOME)) {
+		if (perto == null || distanceTo(perto) > SOME_ESCONDIDO && !Estrada.avistado(mundo, getEyePosition(), SOME)) {
 			sumir(false);
 		} else if (t > MAXIMO_PARTINDO) {
 			sumir(true);
 		} else if (getNavigation().isDone()) {
-			// um rumo por vez: para o lado oposto ao jogador, abrindo o leque a cada tentativa que não dá
-			final Vec3 foge = position().subtract(perto.position());
-			final double leque = Math.PI * Math.min(1.8, 0.5 + t / 100.0);
-			final double rumo = Math.atan2(foge.z, foge.x) + (getRandom().nextDouble() - 0.5) * leque, quanto = 24 + getRandom().nextDouble() * 20;
-			final int x = Mth.floor(getX() + Math.cos(rumo) * quanto), z = Mth.floor(getZ() + Math.sin(rumo) * quanto);
-			if (!mundo.isPositionEntityTicking(new BlockPos(x, getBlockY(), z)))
-				return;
-			final Path c = getNavigation().createPath(new BlockPos(x, mundo.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z), z), 2);
-			if (c != null && c.getEndNode() != null && Vec3.atBottomCenterOf(c.getEndNode().asBlockPos()).distanceTo(perto.position()) > distanceTo(perto) + 4)
-				getNavigation().moveTo(c, modificador(this, passo));
+			final Path c = Estrada.paraLonge(this, perto, t);
+			if (c != null)
+				getNavigation().moveTo(c, Estrada.modificador(this, passo));
 		}
 	}
 
@@ -475,11 +435,6 @@ public class GalistaEntity extends GenteEntity {
 	}
 
 	// ---------------------------------------------------------------- os dois galetos
-
-	/** O modificador que faz um bicho andar a esta velocidade (blocos por segundo): ver {@link GaloEntity#K_VELOCIDADE}. */
-	private static double modificador(PathfinderMob quem, double velocidade) {
-		return Math.sqrt(velocidade / GaloEntity.K_VELOCIDADE) / quem.getAttributeValue(Attributes.MOVEMENT_SPEED);
-	}
 
 	/** Põe no mundo as cópias dos dois galetos, atrás dele. */
 	void chamarCompanhia() {
@@ -544,9 +499,9 @@ public class GalistaEntity extends GenteEntity {
 					g.getLookControl().setLookAt(p, 30, 30);
 			} else if (longe < 2.5 && Math.abs(g.getY() - getY()) < 0.6) {
 				g.getNavigation().stop();
-				g.getMoveControl().setWantedPosition(vaga.x, vaga.y, vaga.z, modificador(g, velocidade));
+				g.getMoveControl().setWantedPosition(vaga.x, vaga.y, vaga.z, Estrada.modificador(g, velocidade));
 			} else if ((tickCount + i * 5) % 10 == 0)
-				g.getNavigation().moveTo(vaga.x, vaga.y, vaga.z, modificador(g, velocidade));
+				g.getNavigation().moveTo(vaga.x, vaga.y, vaga.z, Estrada.modificador(g, velocidade));
 		}
 	}
 

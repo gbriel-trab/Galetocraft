@@ -10,6 +10,7 @@ public final class Vilas {
 
 	public static void registrar() {
 		PovoEntity.registrar();
+		Estrada.registrar();
 	}
 
 	/** A vila mais perto deste lugar, até {@code raio} blocos, sem gerar terreno; null se não há nenhuma. */

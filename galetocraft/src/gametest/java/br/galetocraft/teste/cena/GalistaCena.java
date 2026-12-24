@@ -33,8 +33,8 @@ import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * Galista de passagem (ideia 21) no jogo de verdade: as quatro aparências, quando ele vem e quando não vem, a chegada a pé, o
- * desafio, a recusa, a Rinha ganha (com a pista no Galetário), perdida e largada no meio, e o mundo limpo no fim de tudo.
+ * Galista de passagem (ideia 21) no jogo de verdade: as quatro aparências, quando ele vem e quando não vem, a chegada a pé até
+ * quem está parado e até quem viaja, o desafio, a recusa, a Rinha ganha (com a pista no Galetário), perdida e largada no meio, e o mundo limpo no fim de tudo.
  * GALETO_GALISTA=aparencias,chegada... roda só algumas partes.
  */
 public final class GalistaCena implements CenaNoJogo {
@@ -51,6 +51,7 @@ public final class GalistaCena implements CenaNoJogo {
 		parte("quando", this::quandoNaoVem);
 		parte("chegada", this::chegadaERecusa);
 		parte("longe", this::deLonge);
+		parte("viagem", this::deViagem);
 		parte("vitoria", this::vitoriaComPista);
 		parte("derrota", this::derrota);
 		parte("fuga", this::fuga);
@@ -68,6 +69,7 @@ public final class GalistaCena implements CenaNoJogo {
 		palco.comando("time set 2000");
 		palco.bando("taturico:12", "axococo:11", "espinhoco:10");
 		ele = null;
+		palco.esperar(40); // quem acabou de saltar para outro lugar não recebe visita
 		acao.run();
 	}
 
@@ -147,7 +149,7 @@ public final class GalistaCena implements CenaNoJogo {
 		luzDoCeu(true);
 		conferirQueVem("de novo a céu aberto");
 		palco.comando("tp @p 0.5 -60 60.5 0 0");
-		conferirQueNaoVem("para quem está de viagem");
+		conferirQueNaoVem("para quem acabou de saltar para outro lugar");
 		palco.comando("gamerule spawn_mobs false");
 	}
 
@@ -295,6 +297,34 @@ public final class GalistaCena implements CenaNoJogo {
 		palco.conferir(ele != null && palco.esperarAte(1200, () -> momento() == Momento.ESPERANDO), "de longe e devagar, ele chega");
 		palco.conferir(distancia() < 5.6, "e não para no meio da estrada (parou a " + distancia() + ")");
 		tirarTodos();
+	}
+
+	/** Quem está de viagem encontra o galista pela frente: ele sai de trás do que tapa a estrada e vem ao encontro. */
+	private void deViagem() {
+		palco.comando("fill -26 -60 60 26 -53 60 minecraft:stone");
+		palco.contexto.getInput().holdKey(o -> o.keyUp);
+		palco.esperar(50);
+		palco.comando("gamerule spawn_mobs true");
+		for (int i = 0; i < 6 && ele == null; i++)
+			ele = palco.noServidor(Galistas::testeTentar);
+		palco.comando("gamerule spawn_mobs false");
+		palco.conferir(ele != null, "vem para quem está de viagem");
+		if (ele != null) {
+			final Vec3 de = palco.noServidor(p -> ele.position().subtract(p.position()));
+			palco.conferir(de.z > 0 && Math.abs(de.x) < de.z, "surge pela frente (a " + Math.round(de.x) + " para o lado e " + Math.round(de.z) + " adiante)");
+			palco.conferir(!naVista(), "e fora da vista");
+			palco.esperarAte(200, () -> palco.noServidor(p -> p.getZ() > 36));
+		}
+		palco.contexto.getInput().releaseKey(o -> o.keyUp);
+		if (ele != null) {
+			palco.conferir(palco.esperarAte(1200, () -> momento() == Momento.ESPERANDO), "os dois se encontram na estrada");
+			palco.conferir(distancia() < 5.6, "ele para ao lado de quem viaja (a " + distancia() + ")");
+			olhar();
+			palco.esperar(12);
+			palco.foto("na_estrada");
+		}
+		tirarTodos();
+		palco.comando("fill -26 -60 60 26 -53 60 minecraft:air");
 	}
 
 	// ---------------------------------------------------------------- a Rinha
