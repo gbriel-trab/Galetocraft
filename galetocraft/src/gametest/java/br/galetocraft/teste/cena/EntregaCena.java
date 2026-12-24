@@ -67,7 +67,7 @@ public final class EntregaCena implements CenaNoJogo {
 			final Pair<BlockPos, Holder<Biome>> dele = p.level().findClosestBiome3d(b -> b.is(bioma), BlockPos.ZERO.atY(80), 6400, 32, 64);
 			return dele == null ? BlockPos.ZERO : dele.getFirst();
 		});
-		palco.comando("gamemode creative @p");
+		palco.comando("gamemode spectator @p"); // quem espera o mundo nascer não pode estar caindo: pousaria morto
 		palco.comando("tp @p " + perto.getX() + " 160 " + perto.getZ());
 		relogio(3); // gerar mundo de verdade pede todo o tempo que sobra do tique: com o relógio bem devagar, sobra
 		palco.carregar(perto.getX() - 80, perto.getZ() - 80, perto.getX() + 80, perto.getZ() + 80);
@@ -86,10 +86,11 @@ public final class EntregaCena implements CenaNoJogo {
 		});
 		palco.log(bioma.identifier() + ": " + onde.toShortString());
 		palco.semNinguem();
-		palco.comando("gamemode survival @p");
 		ir(onde);
 		palco.chegar();
 		relogio(20);
+		palco.comando("gamemode survival @p");
+		palco.fazerNoServidor(p -> p.resetFallDistance());
 		palco.esperarAte(600, () -> palco.noCliente(mc -> mc.levelRenderer.hasRenderedAllSections()));
 		return onde;
 	}
