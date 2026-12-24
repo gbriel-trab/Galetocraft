@@ -257,7 +257,7 @@ public final class Mapinha {
 		if (texto == null)
 			return;
 		final Font fonte = Minecraft.getInstance().font;
-		final int larga = fonte.width(texto) + 8, px = Math.clamp(x + (lado - larga) / 2, 2, g.guiWidth() - larga - 2);
+		final int larga = fonte.width(texto) + 8, px = Mth.clamp(x + (lado - larga) / 2, 2, g.guiWidth() - larga - 2);
 		g.fill(px, y - 3, px + larga, y + PLACA, 0xFF24140A);
 		g.fill(px + 1, y - 2, px + larga - 1, y + 8, 0xFF5B3820);
 		g.fill(px + 1, y - 2, px + larga - 1, y - 1, 0xFF7A4E2C);

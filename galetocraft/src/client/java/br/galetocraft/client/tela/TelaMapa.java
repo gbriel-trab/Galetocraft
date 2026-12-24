@@ -484,7 +484,8 @@ public class TelaMapa extends TelaBase {
 		final int texto = Math.max(l.size() * 10, e.galeto() != null ? FIGURA + 4 : 14), h = texto + 10 + lista.size() * 18;
 		final int tx = cx() + p.x() / escala(), ty = cy() + p.y() / escala();
 		final int lado = tx + 14 + w <= x1() - 2 ? tx + 14 : tx - 14 - w;
-		final int x = Math.clamp(lado, X0 + 2, x1() - 2 - w), y = Math.clamp(ty - texto / 2 - 5, Y0 + 2, y1() - 2 - h);
+		// Mth, e não Math: numa janela menor do que o cartão, o de Java derruba o jogo
+		final int x = Mth.clamp(lado, X0 + 2, x1() - 2 - w), y = Mth.clamp(ty - texto / 2 - 5, Y0 + 2, y1() - 2 - h);
 		g.nextStratum();
 		Terreiro.tabua(g, x, y, w, h, false);
 		if (e.galeto() != null)

@@ -83,12 +83,14 @@ public final class MapaCasosCena implements CenaNoJogo {
 		parte("linhas do F3", this::linhasDoF3);
 		parte("teclado", this::teclado);
 		parte("marca longe", this::marcaLonge);
+		parte("inglês", this::ingles);
 		parte("escalas", this::escalas);
 		parte("recarregar", this::recarregar);
 		parte("fechar o jogo", this::fecharOJogo);
 		palco.fazerNoCliente(mc -> MapaCena.normal());
 		MapaCena.longe(palco, longe);
 		parte("outro servidor", this::outroServidor);
+		parte("janela pequena", this::janelaPequena);
 		palco.lingua(lingua);
 	}
 
@@ -420,7 +422,7 @@ public final class MapaCasosCena implements CenaNoJogo {
 		tecla(InputConstants.KEY_D);
 		palco.conferir(naTela(0.5, 0.5)[0] < parado[0] - 10, "depois do Tab, W A S D ainda andam pelo mapa");
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
-		palco.fazerNoServidor(p -> List.copyOf(Notas.de(p)).forEach(n -> Notas.atender(p, new Notas.Mexer(n, false))));
+		semMarcas();
 	}
 
 	/** No chão que não está carregado, a marca nova fica na altura de quem a pôs, e não inventa o bioma dali. */
@@ -438,6 +440,75 @@ public final class MapaCasosCena implements CenaNoJogo {
 		final Nota nova = palco.noServidor(p -> Notas.de(p).getLast());
 		palco.conferir(Math.abs(nova.onde().getX() - 3000) <= 2 && Math.abs(nova.onde().getZ() - 3000) <= 2 && nova.onde().getY() == -60, "ela fica na altura do jogador, e não no fundo do mundo: " + nova.onde());
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
+		semMarcas();
+	}
+
+	/** Quem encolhe a janela até ela ficar menor do que o cartão continua jogando. */
+	private void janelaPequena() {
+		ir(0.5, 0.5);
+		palco.fazerNoServidor(p -> Notas.atender(p, new Notas.Mexer(new Nota(Level.OVERWORLD, new BlockPos(20, -60, -10), "Horta", 4), true)));
+		palco.conferir(palco.esperarAte(100, () -> palco.noCliente(mc -> marco("nota") != null)), "há uma marca perto dali");
+		palco.contexto.getInput().pressKey(Mapa.TECLA_MAPA);
+		palco.esperar(3);
+		Ponteiro.clicar(palco, naTela(20.5, -9.5));
+		palco.conferir(cartao("mudar"), "o cartão dela abre");
+		final int[] antes = palco.noCliente(mc -> new int[] { mc.getWindow().getScreenWidth(), mc.getWindow().getScreenHeight() });
+		for (int[] t : new int[][] { { 500, 150 }, { 180, 400 }, { 90, 60 } }) {
+			palco.contexto.getInput().resizeWindow(t[0], t[1]);
+			palco.esperar(4);
+			palco.conferirIgual("TelaMapa", palco.tela(), "numa janela de " + t[0] + " por " + t[1] + " o mapa continua aberto");
+		}
+		palco.fazerNoCliente(mc -> mc.setScreen(null));
+		palco.fazerNoCliente(mc -> Opcoes.mapinhaCoordenadas(true));
+		palco.esperar(4);
+		palco.conferirIgual("nenhuma", palco.tela(), "e o mapinha com as coordenadas também cabe na mais estreita");
+		palco.contexto.getInput().resizeWindow(antes[0], antes[1]);
+		palco.esperar(4);
+		palco.fazerNoCliente(mc -> MapaCena.normal());
+		semMarcas();
+	}
+
+	/** Em inglês, na tela pequena: fotos do mapinha, do mapa, dos cartões, das opções e da marca, para olhar. */
+	private void ingles() {
+		ir(0.5, 0.5);
+		MapaCena.conhece(palco, "taturico", "quetzalcoco");
+		MapaCena.parado(palco, "taturico:12", 20.5, 12.5);
+		MapaCena.parado(palco, "quetzalcoco:80", -30.5, 20.5);
+		palco.fazerNoServidor(p -> Notas.atender(p, new Notas.Mexer(new Nota(Level.OVERWORLD, new BlockPos(20, -60, -10), "Wooded Badlands Plateau of the Old King", 4), true)));
+		palco.conferir(palco.esperarAte(100, () -> palco.noCliente(mc -> marco("nota") != null)), "há uma marca de nome comprido");
+		Ponteiro.emIngles(palco, q -> {
+			palco.fazerNoCliente(mc -> {
+				MapaCena.normal();
+				Opcoes.mapinhaCoordenadas(true);
+				Rumo.seguir(marco("nota"));
+			});
+			palco.esperar(12);
+			foto("9_ingles_mapinha");
+			palco.contexto.getInput().pressKey(Mapa.TECLA_MAPA);
+			palco.esperar(12);
+			Ponteiro.clicar(palco, naTela(20.5, -9.5));
+			Ponteiro.mover(palco, 2, 2);
+			palco.conferir(cartao("mudar"), "o cartão da marca");
+			foto("9_ingles_marca");
+			tecla(InputConstants.KEY_ESCAPE);
+			Ponteiro.clicar(palco, naTela(20.5, 12.5));
+			Ponteiro.mover(palco, 2, 2);
+			palco.conferir(cartao("seguir"), "o cartão do galeto");
+			foto("9_ingles_galeto");
+			tecla(InputConstants.KEY_ESCAPE);
+			Ponteiro.clicar(palco, naTela(60.5, 40.5));
+			palco.conferir(cartao("marcar"), "o cartão do chão");
+			foto("9_ingles_chao");
+			Ponteiro.clicar(palco, palco.noCliente(mc -> ((TelaMapa) mc.screen).testeToque("cartao.marcar")));
+			palco.conferirIgual("TelaNota", palco.tela(), "a marca nova");
+			foto("9_ingles_nova");
+			palco.fazerNoCliente(mc -> mc.setScreen(null));
+		});
+		palco.fazerNoCliente(mc -> MapaCena.normal());
+		semMarcas();
+	}
+
+	private void semMarcas() {
 		palco.fazerNoServidor(p -> List.copyOf(Notas.de(p)).forEach(n -> Notas.atender(p, new Notas.Mexer(n, false))));
 	}
 
