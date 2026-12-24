@@ -166,8 +166,8 @@ public final class NoiteCena implements CenaNoJogo {
 		palco.foto("roda_6_de_lado");
 		palco.comando("gamemode survival @p");
 		olharDe(palco, 0.5, -60, 0.5, 0, 4);
-		palco.conferir(palco.noServidor(p -> net.minecraft.core.BlockPos.betweenClosedStream(-20, -60, -20, 20, -50, 20).allMatch(b -> p.level().getBlockState(b).isAir())),
-				"nenhum bloco de verdade foi posto no mundo");
+		palco.conferirIgual("", palco.noServidor(p -> net.minecraft.core.BlockPos.betweenClosedStream(-20, -60, -20, 20, -50, 20)
+				.filter(b -> !p.level().getBlockState(b).isAir()).limit(3).map(b -> b.toShortString() + " " + p.level().getBlockState(b)).collect(java.util.stream.Collectors.joining("; "))), "nenhum bloco de verdade foi posto no mundo");
 		palco.conferir(palco.noCliente(mc -> !NoiteNoTerreiro.testeLuzes().isEmpty()), "mas o jogador vê a luz do fogo");
 		palco.conferir(ateAFase(palco, "SORTEIO", 400), "o Mestre Terreiro explica e vem o sorteio");
 		palco.esperar(30);

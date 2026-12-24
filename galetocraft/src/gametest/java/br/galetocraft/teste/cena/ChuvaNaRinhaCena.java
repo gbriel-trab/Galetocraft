@@ -79,7 +79,7 @@ public final class ChuvaNaRinhaCena implements CenaNoJogo {
 		palco.comando("weather clear");
 		palco.comando("time set noon");
 		// a neve que caiu no chão da cena não fica para a próxima
-		palco.comando("fill -16 -60 -16 16 -58 20 minecraft:air replace minecraft:snow");
+		palco.comando("fill -24 -60 -24 24 -58 28 minecraft:air replace minecraft:snow"); // o bioma muda de quatro em quatro blocos, e a beira dele é torta
 	}
 
 	/** O bando de quem já lutou (ou não) e o céu pedido. */
