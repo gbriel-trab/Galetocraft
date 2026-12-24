@@ -27,7 +27,7 @@ import net.minecraft.world.phys.Vec3;
  */
 final class Feira {
 	/** Quem pode vir vender: todos os ofícios com banca, menos os dois que têm a viagem deles. */
-	static final List<Oficio> OFICIOS = java.util.Arrays.stream(Oficio.values()).filter(o -> o != Oficio.MORADOR && o != Oficio.MASCATE && o != Oficio.REGATAO).toList();
+	static final List<Oficio> OFICIOS = Oficio.DE_BANCA;
 	/** Com menos que isto não há feira. */
 	private static final int MINIMO = 2;
 	/** De onde se ouve o sino e se vê a feira. */
