@@ -1,6 +1,7 @@
 {
   "cartela.titulo": ["Cartela do terreiro", "Yard card"],
   "cartela.carimbou": ["Carimbo na cartela", "Stamp on your card"],
+  "cartela.onde": ["Aperte %s: ela é uma orelha do Galetário.", "Press %s: it's a tab in the Galetário."],
   "cartela.carimbou.n": ["%s carimbos na cartela", "%s stamps on your card"],
   "cartela.tres_em_linha": ["Três em linha!", "Three in a row!"],
   "cartela.veio_outra": ["Veio outra cartela.", "Here comes a new card."],

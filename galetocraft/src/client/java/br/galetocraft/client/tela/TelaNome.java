@@ -15,7 +15,6 @@ import br.galetocraft.texto.Textos;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.input.KeyEvent;
@@ -30,17 +29,14 @@ import net.minecraft.util.FormattedCharSequence;
  * A Torcida gritou um nome de guerra: uma tábua no pé da tela com o retrato do galeto, o nome, o que ele fez e as três
  * respostas (aceitar, escrever outro, agora não). O mundo continua à vista e nada para.
  * <p>
- * Abre sozinha, então espera a hora: sem outra tela aberta e com o jogador parado. Esc fecha sem responder, e o nome volta
+ * Abre sozinha, então espera a hora ({@link Sossego}). Esc fecha sem responder, e o nome volta
  * depois da próxima Rinha ou quando o jogador entrar de novo (quem guarda isso é o servidor, {@link NomeDeGuerra}).
  */
 public class TelaNome extends TelaBase {
 	private static final int LARGURA = 270, ALTURA = 98, RETRATO = 60, BOTAO_A = 18, MARGEM = 8, LINHAS = 2;
-	/** Quantos ticks o jogador fica parado, sem outra tela, antes de a tábua subir. */
-	private static final int PARADO = 10;
 
 	/** O nome que chegou do servidor e espera a hora de aparecer. */
 	private static NomeDeGuerra.Gritou gritado;
-	private static int parado;
 
 	/** Uma placa do pé da tábua: a chave do texto, o que explica com o mouse em cima (ou null) e o que faz (null = apagada). */
 	private record Placa(String chave, Component dica, Runnable acao) {}
@@ -70,10 +66,9 @@ public class TelaNome extends TelaBase {
 	/** Chegou um nome do servidor (ou null: saiu do mundo). */
 	public static void ouvir(NomeDeGuerra.Gritou novo) {
 		gritado = novo;
-		parado = 0;
 	}
 
-	/** A cada tick: abre a tábua quando o jogador está parado e sem outra tela. */
+	/** A cada tick: abre a tábua quando o jogador sossega. */
 	public static void esperar(Minecraft mc) {
 		if (gritado == null)
 			return;
@@ -81,19 +76,13 @@ public class TelaNome extends TelaBase {
 			gritado = null;
 			return;
 		}
-		parado = mc.screen == null && mc.player.isAlive() && !mexendo(mc.options) ? parado + 1 : 0;
-		if (parado < PARADO)
+		if (!Sossego.agora())
 			return;
 		final EquipeTreinador.Guardado g = mc.player.getAttachedOrElse(EquipeTreinador.TIPO, EquipeTreinador.VAZIA).achar(gritado.galeto());
 		final Facanha f = Facanha.de(gritado.facanha());
 		if (g != null && f != null)
 			mc.setScreen(new TelaNome(g, f, gritado.podeEscrever()));
 		gritado = null;
-	}
-
-	private static boolean mexendo(Options o) {
-		return o.keyUp.isDown() || o.keyDown.isDown() || o.keyLeft.isDown() || o.keyRight.isDown() || o.keyJump.isDown()
-				|| o.keyAttack.isDown() || o.keyUse.isDown();
 	}
 
 	// ------------------------------------------------------------------ a tábua

@@ -17,6 +17,7 @@ import br.galetocraft.desafio.Roda;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.galista.GalistaEntity.Fala;
 import br.galetocraft.galista.GalistaEntity.Momento;
+import br.galetocraft.jogador.Recados;
 import br.galetocraft.mapa.DadosMapa;
 import br.galetocraft.mapa.Lugares;
 import br.galetocraft.mapa.Lugares.Lugar;
@@ -377,6 +378,7 @@ public final class Galistas {
 			p.getInventory().placeItemBackInInventory(new ItemStack(ModItens.QUIRERA, QUIRERA));
 			return new Fala(Textos.t("galista.sabe_tudo"), null);
 		}
+		Recados.guardar(p, Recados.Assunto.GALISTA, pista, null);
 		return new Fala(pista, Textos.t("galista.guardada", Component.keybind("key.galetocraft.galetario")).withStyle(ChatFormatting.GRAY));
 	}
 

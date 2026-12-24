@@ -4,10 +4,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+import br.galetocraft.jogador.Recados;
 import br.galetocraft.mestre.MestreEntity;
 import br.galetocraft.mestre.Mestres;
 import br.galetocraft.mestre.Plumas;
+import br.galetocraft.mundo.Rumo;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -121,7 +124,10 @@ public final class FogueiraCena implements CenaNoJogo {
 		palco.conferir(dele(palco, m -> m.tocando() && m.sentado() && m.fogoAceso() && m.campo() != null), "chega tocando o berrante, sentado, com a fogueira acesa");
 		palco.conferir(dele(palco, m -> m.falta() > ESTADIA - 40 && m.falta() <= ESTADIA), "fica três dias: faltam " + dele(palco, MestreEntity::falta) + " ticks");
 		palco.esperar(5);
-		palco.conferirIgual(1L, PlumasCena.leu(palco, "mestres.chegou"), "quem está na região lê um aviso, e um só");
+		final Component rumo = palco.noServidor(p -> Rumo.nome(p.position(), ele.campo().fogueira()));
+		palco.conferirIgual(1L, PlumasCena.leu(palco, "mestres.chegou", rumo), "quem está na região lê um aviso, e um só, com o lado: " + rumo.getString());
+		palco.conferir(palco.noServidor(p -> Recados.de(p).getFirst()) instanceof Recados.Recado r && r.assunto() == Recados.Assunto.MESTRE
+				&& r.onde().orElseThrow().pos().equals(ele.campo().fogueira()), "o aviso fica nos recados, com o lugar da fogueira");
 		palco.conferir(MapaCena.noMapa(palco, "mestre"), "e a fogueira entra no mapa dele");
 		palco.conferir(palco.noServidor(Mestres::chegarPerto) == null, "nenhum outro a menos de 96 blocos");
 		palco.conferirIgual(1, sobras(palco).size(), "a fogueira não é bloco nem outra entidade: no mundo só há ele " + sobras(palco));

@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.BiConsumer;
 
 import br.galetocraft.client.Opcoes;
 import br.galetocraft.client.mapa.Mapa;
@@ -16,6 +17,7 @@ import br.galetocraft.dados.Especie;
 import br.galetocraft.mapa.Lugares;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.render.state.GuiRenderState;
 
@@ -95,8 +97,6 @@ public final class MapaCusto {
 			palco.log("no servidor, a cada 2 segundos, juntar os lugares de um jogador: " + lugares);
 		});
 		palco.foto("custo_24_galetos");
-		final Cronometro quadro = new Cronometro(), pontos = new Cronometro();
-		final AtomicInteger quantos = new AtomicInteger();
 		palco.conferirIgual(24, palco.noCliente(mc -> Mapa.radar().vistos().size()), "os 24 galetos estão no mapinha");
 		// a faixa de baixo do mapa grande não tem lugar para os 24
 		palco.contexto.getInput().pressKey(Mapa.TECLA_MAPA);
@@ -104,32 +104,40 @@ public final class MapaCusto {
 		final List<String> naFaixa = palco.noCliente(mc -> especies.stream().filter(e -> ((TelaMapa) mc.screen).testeToque("perto." + e) != null).toList());
 		palco.conferir(naFaixa.size() > 8 && naFaixa.size() < 24 && naFaixa.contains("quetzalcoco"), "a faixa mostra as que cabem, e a Lenda está entre elas: " + naFaixa);
 		palco.foto("custo_24_galetos_grande");
+		palco.conferir(quadro(palco, "mapa grande", (mc, g) -> mc.screen.render(g, 0, 0, 0)) < 2, "um quadro do mapa grande com 24 galetos gasta menos de 2 ms");
 		palco.contexto.getInput().pressKey(Mapa.TECLA_MAPA);
 		palco.esperar(3);
-		palco.fazerNoCliente(mc -> {
-			final GuiRenderState estado = new GuiRenderState();
-			final GuiGraphics g = new GuiGraphics(mc, estado, 0, 0);
-			final VertexConsumer conta = new Conta(quantos);
-			for (int k = 0; k < 6000; k++) {
-				if (k == 3000) { // até aqui foi só para o Java esquentar
-					quadro.zerar();
-					pontos.zerar();
-					quantos.set(0);
-				}
-				estado.reset();
-				quadro.comeca();
-				Mapinha.desenhar(g, mc.getDeltaTracker());
-				quadro.acaba();
-				pontos.comeca();
-				estado.forEachElement(e -> e.buildVertices(conta), GuiRenderState.TraverseRange.ALL);
-				pontos.acaba();
-			}
-		});
-		palco.log("um quadro do mapinha com 24 galetos: montar " + quadro + "; mandar os pontos " + pontos + "; " + quantos.get() / 3000 + " pontos por quadro");
-		palco.conferir(quadro.media() + pontos.media() < 1, "um quadro do mapinha com 24 galetos gasta menos de 1 ms");
+		palco.conferir(quadro(palco, "mapinha", (mc, g) -> Mapinha.desenhar(g, mc.getDeltaTracker())) < 1, "um quadro do mapinha com 24 galetos gasta menos de 1 ms");
 		final double sem = quadros(palco, false), com = quadros(palco, true);
 		palco.log(String.format(Locale.ROOT, "o quadro inteiro do jogo (com a placa de vídeo imitada pelo processador): %.2f ms sem o mapinha, %.2f ms com ele", sem, com));
 		palco.semNinguem();
+	}
+
+	/** Monta este desenho muitas vezes, como o jogo faz a cada quadro, e conta os pontos que ele manda. Devolve a média, em milissegundos. */
+	private static double quadro(Palco palco, String qual, BiConsumer<Minecraft, GuiGraphics> desenho) {
+		final Cronometro montar = new Cronometro(), mandar = new Cronometro();
+		final AtomicInteger pontos = new AtomicInteger();
+		palco.fazerNoCliente(mc -> {
+			final GuiRenderState estado = new GuiRenderState();
+			final GuiGraphics g = new GuiGraphics(mc, estado, 0, 0);
+			final VertexConsumer conta = new Conta(pontos);
+			for (int k = 0; k < 6000; k++) {
+				if (k == 3000) { // até aqui foi só para o Java esquentar
+					montar.zerar();
+					mandar.zerar();
+					pontos.set(0);
+				}
+				estado.reset();
+				montar.comeca();
+				desenho.accept(mc, g);
+				montar.acaba();
+				mandar.comeca();
+				estado.forEachElement(e -> e.buildVertices(conta), GuiRenderState.TraverseRange.ALL);
+				mandar.acaba();
+			}
+		});
+		palco.log("um quadro do " + qual + " com 24 galetos: montar " + montar + "; mandar os pontos " + mandar + "; " + pontos.get() / 3000 + " pontos por quadro");
+		return montar.media() + mandar.media();
 	}
 
 	/** Quanto dura o quadro do jogo, em milissegundos, com ou sem o mapinha. */

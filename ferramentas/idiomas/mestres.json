@@ -16,7 +16,7 @@
   "mestres.casa.faisca": ["Posto de Condutância", "Lightning Post"],
   "mestres.casa.terreiro": ["Dojo de Campo", "Field Dojo"],
 
-  "mestres.chegou": ["Um berrante ao longe: tem Mestre acampado. Siga a fumaça!", "A horn in the distance: a Master set up camp. Follow the smoke!"],
+  "mestres.chegou": ["Um berrante %s: tem Mestre acampado. Siga a fumaça!", "A horn to the %s: a Master set up camp. Follow the smoke!"],
   "mestres.adeus": ["%s apagou a fogueira e segue viagem. Até a próxima!", "%s put out the campfire and moves on. See you down the road!"],
   "mestres.de_saida": ["%s já está de saída.", "%s is already leaving."],
   "mestres.ocupado": ["%s está no meio de um treino.", "%s is in the middle of a training."],

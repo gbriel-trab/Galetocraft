@@ -229,8 +229,11 @@ public class TelaAgrado extends TelaBase {
 			final Guardado q = bando.get(i);
 			final boolean aceso = toque.por("galeto" + i, x, y, CARTAO_L, CARTAO_A, mx, my, () -> escolher(lugar));
 			cartao(g, q, i, x + treme(q.id(), tick), y, aceso, mx, my, tick);
-			if (aceso)
+			if (aceso) {
 				sobre = q;
+				if (!q.memoria().apelido().isEmpty()) // no cartão só cabe a espécie
+					Terreiro.dica(g, font, List.of(Apelidos.nome(q).getVisualOrderText()), mx, my);
+			}
 			x += CARTAO_L + VAO;
 		}
 		return sobre;

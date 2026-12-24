@@ -3,6 +3,7 @@ package br.galetocraft.teste.cena;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.stream.IntStream;
 
 import br.galetocraft.captura.CapturaPena;
 import br.galetocraft.captura.Cisma;
@@ -25,6 +26,7 @@ import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.spawn.AcessoVisitas;
 import br.galetocraft.teste.mixin.GuiAcesso;
 import br.galetocraft.texto.Textos;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
@@ -44,6 +46,8 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class CapturaCena implements CenaNoJogo {
 	private static final String SO = System.getenv().getOrDefault("GALETO_CAPTURA", "");
+	/** GALETO_FILME=1: foto em todos os ticks, para montar o momento em movimento. */
+	private static final boolean FILME = System.getenv("GALETO_FILME") != null;
 	/** A chance da última tentativa que dependeu da sorte. */
 	private static volatile int chance;
 	private Palco palco;
@@ -61,6 +65,7 @@ public final class CapturaCena implements CenaNoJogo {
 		parte("desfaz", this::desfaz);
 		parte("rinha", this::rinha);
 		parte("nivel", this::nivel);
+		parte("dicas", this::dicas);
 		palco.limpar();
 	}
 
@@ -179,15 +184,19 @@ public final class CapturaCena implements CenaNoJogo {
 		final Vec3 onde = palco.noServidor(p -> achar(p, g).position());
 		quadros(nome + "_prende", 2, 6, 15, 24);
 		palco.conferirIgual(onde, palco.noServidor(p -> achar(p, g).position()), nome + ": preso, ele não sai do lugar");
-		palco.conferir(palco.esperarAte(40, () -> mostra(g) != Momento.PRENDEU), nome + ": sai o resultado");
-		quadros(nome + (pega ? "_pegou" : "_escapou"), 1, 4, 7, 9, 12, 16);
+		palco.conferir(palco.esperarAte(40, () -> {
+			if (FILME)
+				palco.foto(nome + "_prende_ate_o_fim");
+			return mostra(g) != Momento.PRENDEU;
+		}), nome + ": sai o resultado");
+		quadros(nome + (pega ? "_pegou" : "_escapou"), 1, 4, 7, 9, 12, FILME ? 30 : 16);
 		palco.conferirIgual(pega, palco.noServidor(p -> achar(p, g) == null), nome + ": " + (pega ? "ele foi com o jogador" : "ele ficou no mato"));
 	}
 
 	/** Fotos nestes ticks, contados de agora. */
 	private void quadros(String nome, int... quando) {
 		int agora = 0;
-		for (int t : quando) {
+		for (int t : FILME ? IntStream.rangeClosed(1, quando[quando.length - 1]).toArray() : quando) {
 			palco.esperar(t - agora);
 			agora = t;
 			palco.foto(nome + "_" + (t < 10 ? "0" : "") + t);
@@ -603,5 +612,37 @@ public final class CapturaCena implements CenaNoJogo {
 		usar(aparece("taturico:5"), true);
 		palco.conferirIgual(60, chance, "a Pena no nível 2 soma 10");
 		palco.conferirIgual(5, palco.noServidor(p -> Descobertas.de(p).capturadas()), "espécie repetida não conta");
+	}
+
+	// ---------------------------------------------------------------- as dicas, na mochila
+
+	private void dicas() {
+		palco.fazerNoServidor(p -> {
+			p.getInventory().clearContent();
+			p.getInventory().setItem(0, new ItemStack(ModItens.PENA_CAPTURA));
+			for (PenaEspecial e : PenaEspecial.values())
+				p.getInventory().setItem(9 + e.ordinal(), new ItemStack(e.item()));
+		});
+		palco.esperar(3);
+		fotosDasDicas("");
+		Ponteiro.emIngles(palco, x -> fotosDasDicas("_en"));
+	}
+
+	private void fotosDasDicas(String lingua) {
+		final int larga = palco.noCliente(mc -> mc.player.getInventory().getNonEquipmentItems().stream().filter(i -> !i.isEmpty())
+				.flatMap(i -> i.getTooltipLines(Item.TooltipContext.of(mc.level), mc.player, TooltipFlag.NORMAL).stream()).mapToInt(mc.font::width).max().orElse(0));
+		palco.conferir(larga > 0 && larga <= 411, "a dica mais comprida cabe na tela menor: " + larga);
+		palco.fazerNoCliente(mc -> mc.setScreen(new InventoryScreen(mc.player)));
+		palco.esperar(2);
+		final int[] tela = Ponteiro.tela(palco);
+		final int x = (tela[0] - 176) / 2 + 16, y = (tela[1] - 166) / 2 + 92;
+		Ponteiro.mover(palco, x, y + 58);
+		palco.foto("9_dica_da_pena" + lingua);
+		for (PenaEspecial e : List.of(PenaEspecial.PRIMEIRA, PenaEspecial.CAFUNE, PenaEspecial.MESTRA)) {
+			Ponteiro.mover(palco, x + e.ordinal() % 9 * 18, y + e.ordinal() / 9 * 18);
+			palco.foto("9_dica_" + e.name().toLowerCase(java.util.Locale.ROOT) + lingua);
+		}
+		palco.fazerNoCliente(mc -> mc.setScreen(null));
+		palco.esperar(2);
 	}
 }

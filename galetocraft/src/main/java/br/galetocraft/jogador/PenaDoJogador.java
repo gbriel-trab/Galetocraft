@@ -56,7 +56,7 @@ public final class PenaDoJogador {
 			return;
 		jogador.setAttached(TIPO, DadosGaletocraft.get().xpTotalPena(merece));
 		jogador.level().playSound(null, jogador.blockPosition(), SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.8f, 1.2f);
-		jogador.displayClientMessage(Textos.t("captura.pena_subiu", merece).withStyle(ChatFormatting.LIGHT_PURPLE), false);
+		Recados.avisar(jogador, Recados.Assunto.PENA, Textos.t("captura.pena_subiu", merece), ChatFormatting.LIGHT_PURPLE, false, null);
 	}
 
 	/**

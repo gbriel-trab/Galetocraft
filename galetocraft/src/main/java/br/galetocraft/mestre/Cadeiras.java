@@ -18,6 +18,7 @@ import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Elemento;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.desafio.Roda;
+import br.galetocraft.jogador.Recados;
 import br.galetocraft.mapa.Lugares;
 import br.galetocraft.mapa.Lugares.Lugar;
 import br.galetocraft.meta.Caderneta;
@@ -291,7 +292,7 @@ public final class Cadeiras {
 		mundo.sendParticles(ParticleTypes.CLOUD, m.getX(), m.getY() + 1, m.getZ(), 14, 0.35, 0.7, 0.35, 0.02);
 		mundo.playSound(null, m.getX(), m.getEyeY(), m.getZ(), ModSons.BERRANTE, SoundSource.NEUTRAL, Mote.numeros().volumeDoBerrante(),
 				0.98f + mundo.getRandom().nextFloat() * 0.06f);
-		dono.displayClientMessage(Textos.t("cadeira.chegou", Mestres.nome(slug)).withStyle(ChatFormatting.GOLD), true);
+		Recados.avisar(dono, Recados.Assunto.CADEIRA, Textos.t("cadeira.chegou", Mestres.nome(slug)), ChatFormatting.GOLD, true, c.getBlockPos());
 		return m;
 	}
 

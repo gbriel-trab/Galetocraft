@@ -133,7 +133,9 @@ O dono aprovou 28 ideias da primeira lista do estudo de comentários de jogadore
 | Choveu, molhou a Rinha | `rinha/ChuvaDoCeu` | rodadas e bônus da Chuva em `campos.json`, `idiomas/rinha.json` | ChuvaNaRinha |
 | Fogueira do Mestre | `mestre/Acampamento` | `acampamento.json` | Fogueira |
 | Galista de passagem | `galista/` | `galistas.json`, `idiomas/galista.json` | Galista |
-| Caderneta do galista | progressos em `data/galetocraft/advancement/caderneta` | `ferramentas/gerar_caderneta.py`, `idiomas/caderneta.json` | Caderneta |
+| Caderneta do galista | progressos em `data/galetocraft/advancement/caderneta`; no Galetário, `client/tela/TelaCaderneta` | `ferramentas/gerar_caderneta.py`, `idiomas/caderneta.json` | Caderneta, Agora |
+| O bilhete "Agora" (o próximo passo) | `meta/Proximo` (a ordem dos passos), `client/tela/Agora` (o que ele diz e a tela que abre) | `idiomas/agora.json` | Agora |
+| Recados | `jogador/Recados` (quem avisa chama `Recados.avisar`); tela `client/tela/TelaRecados` | `idiomas/agora.json` | Agora |
 | Cartela do terreiro | `meta/Cartela` (sorteio e linhas), `meta/MetaDaCartela` (as 30 metas e o que conta), `meta/Cartelas` (carimbo, prêmio e festa); tela `TelaCartela`; os fatos da luta em `rinha/Feitos` | `cartela.json`, `idiomas/cartela.json`; desenhos em `ferramentas/gerar_cartela.py` | Cartela |
 | A Pena que volta | `jogador/PenaDoJogador`, `jogador/PenaQueVolta` | nível em `penas.json` | Pena |
 | Plantel arrumado | `captura/FiltroPlantel`, `captura/BandosProntos` | — | Plantel, Sincronia |
@@ -243,7 +245,7 @@ As três teclas podem ser trocadas em Opções › Controles.
 | Trouxa vermelha | Onde você caiu | Até você voltar lá |
 | Casinhas, barraca e caixote | Vila, comerciante e mascate | Vêm com as vilas |
 
-De longe, o Mestre, a vila, as suas marcas e o que você está seguindo ficam na beira, mostrando o lado. Numa cidade cheia, as bancas que ficariam uma em cima da outra só aparecem com o mapa mais perto.
+O que está longe espera na beira do mapa, mostrando o lado: o que você está seguindo, os Mestres, a vila mais perto e as suas marcas mais perto, até seis ao todo. Numa cidade cheia, as bancas que ficariam uma em cima da outra só aparecem com o mapa mais perto.
 
 **O mapa grande** guarda todo o chão por onde você passou, em cada mundo e em cada dimensão. Arraste para andar e use a roda para chegar perto ou longe. Com o mouse em cima, tudo diz o nome e a distância; o nível do galeto aparece quando ele está perto o bastante para a mira também mostrar. Clicar abre um cartão:
 
@@ -336,6 +338,9 @@ Pedido do dono: "conserte e/ou adapte sistemas que já temos e que podem melhora
 - **O reduto cresce.** Com 3 iguais soltos vem um por dia; com 6, dois; com 10, um dos dois vem com Sangue melhor (o maior de dois sorteios em cada atributo). A página da espécie e a tela de soltar mostram a conta, um ninho por tamanho. Reduto de mundo antigo conta como 3 soltos. Números em `lacos.json`.
 - **O Mestre espera.** Ele só acampa perto de quem já passou da estreia e tem três galetos no Bando: antes, podia chegar para quem ainda nem tinha com quem treinar. O Mestre que já está acampado continua treinando qualquer um.
 - **O galista não vai embora de mãos vazias.** Com o Galetário completo não há mais segredo para contar: ele deixa quatro punhados de quirera.
+- **O Galetário diz o que fazer agora.** O bilhete "Agora", no começo do livro e na orelha nova da Caderneta, mostra sempre o próximo passo: escolher o parceiro, vencer a primeira Rinha, juntar três no Bando, achar uma vila, montar o poleiro, encher o Bando, vencer os Mestres, chamar os sete, completar o Galetário, subir a escada e, por último, a Lenda. Ele conta como se faz, e um toque abre a tela que ajuda (com uma fogueira de Mestre acesa, o mapa já aberto nela). Achar a vila e montar o poleiro são convites: quem segue sem eles não fica preso. Na mesma página ficam as cinco metas grandes (galetos, plumas, quadros, cartelas e escada), com quanto falta para a próxima prenda, e as vinte linhas da Caderneta, que antes só apareciam na tela Progressos.
+- **Os avisos grandes ficam guardados.** Mestre acampado, visita na cadeira, reduto que cresceu, Pena que voltou, rival à espera, segredo de galista, fita, quadro, nome de guerra: os vinte últimos estão na orelha dos Recados, com o dia, e o que fala de um lugar abre o mapa nele. O ponto vermelho na orelha é recado novo.
+- **Os avisos dizem para onde ir.** O berrante conta para que lado o Mestre acampou; a sétima pluma explica como chamar os sete; o primeiro carimbo diz onde fica a cartela; e o fim da primeira Rinha manda abrir o Galetário para ver o próximo passo.
 - **Cada fita da escada dá um desenho.** A fita ganhou a sétima cor, a estrelada, no degrau 30 (`desafio/Fita`). Na primeira vez de cada cor vem um desenho novo para o estandarte: escada (5), ferradura (10), viola (15), cata-vento (20), galinheiro (25) e coroa (30). Vale o recorde, então quem já tinha subido recebe tudo na hora. O que falta aparece apagado na página do estandarte, com a fita e o degrau. É enfeite, nunca força.
 - **Cartelas fechadas mudam o carimbo.** Com 5, 10, 25 e 50 cartelas o carimbo fica azul, verde, dourado e de festa (`meta/Tinta`). O rodapé da cartela diz com quantas vem a próxima tinta.
 - **A Noite dos sete dá presente.** Depois do cordel, cada um dos três vencidos mostra na mão o que trouxe, e você fica com um só: algo para a Rinha, algo para o mato ou o boneco de barro de quem o traz. O primeiro clique diz o que é; o segundo leva. Na primeira vitória são um adereço que você não tem, uma Pena Mestra ou o boneco; nas outras, três marmitas, duas penas especiais ou um boneco que falta na sua estante. Quem não escolhe em um minuto e meio, ou vai embora antes, leva o que estava olhando ou o boneco. Código em `mestre/Presentes` e `mestre/BonecoBlock`; os sete bonecos saem do corpo de cada Mestre (`ferramentas/gerar_bonecos.py`) e não têm receita.
@@ -363,17 +368,17 @@ Clicar em quem tem um ofício abre a loja: o retrato de quem vende atrás da ban
 
 | Ofício | Horas | O que faz |
 |---|---|---|
-| Bodega | 7h às 20h | o de todo dia: café, tocha, balde, pão; compra colheita |
-| Banca de Quitutes | 5h30 às 20h | comida e a Pena Cafuné; compra peixe, cana e cacau |
+| Bodega | 7h às 20h | o de todo dia: café, vassoura, tocha, balde, pão; compra colheita |
+| Banca de Quitutes | 5h30 às 20h | comida e a Pena de Cafuné; compra peixe, cana e cacau |
 | Casa de Ração | 5h30 às 17h | quirera, ração de treino, feno, sementes; compra trigo |
 | Ferraria | 7h às 17h | ferro, malha, guizo, Pena de Chumbo; compra minério e **conserta**: 10 Grãos por quarto de desgaste |
 | Banca de Raízes | 7h às 17h | chá, pimenta, mel, planta difícil de achar; compra flor e alga |
 | Armarinho | 7h às 17h | adereço, lã, couro, estandarte e a Pena Pintada; compra tinta e bambu |
 | Olaria | 7h às 17h | vaso e azulejo; compra argila e areia |
-| Barbearia | 7h às 18h | **notícias**: onde mora um galeto que falta, o Mestre acampado, a vila mais perto. A primeira do dia é de graça, as outras custam 10. Sem novidade, ele não cobra |
+| Barbearia | 7h às 18h | **notícias**: onde mora um galeto que falta, quem é o Mestre acampado (a fogueira ganha nome no mapa), a vila mais perto. A primeira do dia é de graça, as outras custam 10. Sem novidade, ele não cobra |
 | Banca de Cordel | 10h às 22h | quadros, discos, matraca, apito; **compra histórias** |
-| Garimpo | 7h às 17h | Pena Toca, bússola, luneta, etiqueta; compra esmeralda, ouro, quartzo |
-| Botequim | 18h às 2h | café, petisco e a Pena Sereno, à noite; compra peixe |
+| Garimpo | 7h às 17h | Pena de Toca, bússola, luneta, etiqueta; compra esmeralda, ouro, quartzo |
+| Botequim | 18h às 2h | café, petisco e a Pena do Sereno, à noite; compra peixe |
 | Mascate e Regatão | quando passam | **só trocam**: a Pena Teimosa, a Figurinha, a de Primeira e uma raridade. O que eles pedem muda todo dia |
 | Benzedeira | 6h às 18h | não cobra: uma vez por dia cura você, mata a fome, tira efeito ruim e deixa uma palavra boa para o Bando |
 
@@ -384,7 +389,7 @@ Clicar em quem tem um ofício abre a loja: o retrato de quem vende atrás da ban
 **Para ajustar:**
 
 - **números, mercadorias e horas:** `galetocraft_dados/comercio.json`, escrito à mão, com a explicação de cada campo no começo. Item que ainda não existe no jogo é pulado, não quebra a loja;
-- **falas e textos da tela:** `ferramentas/idiomas/comercio.json`. A fala sai de três baldes (o que ela repara em você, o dia ou a região, o ofício) e não se repete no mesmo dia. Os nomes de gente estão em `comercio/NomesDeGente`;
+- **falas e textos da tela:** `ferramentas/idiomas/comercio.json`. A fala sai de três baldes (o que ela repara em você, o dia ou a região, o ofício) e não se repete no mesmo dia. Os nomes de gente estão em `galetocraft_dados/gente.json`;
 - **desenhos:** `ferramentas/gerar_lojas.py` (cenário, toldo, varal, janela de noite, etiquetas, galinha do Papo);
 - **código:** `comercio/Comercio` decide tudo no servidor; o pacote do cliente é só um pedido, conferido de novo (distância, preço, estoque, Papo). `Comercio.conversar` começa a conversa com uma pessoa, `Comercio.atender` com uma loja sem ninguém à vista.
 

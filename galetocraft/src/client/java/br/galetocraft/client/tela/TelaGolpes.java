@@ -19,7 +19,6 @@ import br.galetocraft.texto.Textos.Lingua;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
@@ -28,7 +27,7 @@ import net.minecraft.util.FormattedCharSequence;
  * Golpes que o galeto leva para a Rinha (pedido do dono, 21/11), numa página dupla do livro antigo. À esquerda,
  * as 5 vagas: a Concentração (fixa) e mais 4 escolhidas, com o detalhe do golpe sob o mouse. À direita, os golpes
  * que ele já aprendeu subindo de nível e os próximos como "????". Clique num aprendido para levar; clique numa vaga
- * para tirar. A fita "Guardar" manda a escolha ao servidor, que confere tudo.
+ * para tirar. Ao fechar, a escolha vai sozinha ao servidor, que confere tudo.
  */
 public class TelaGolpes extends TelaBase {
 	private static final int TINTA = LivroAntigo.TINTA, TINTA_SUAVE = LivroAntigo.TINTA_SUAVE, VERMELHA = LivroAntigo.TINTA_VERMELHA,
@@ -43,15 +42,10 @@ public class TelaGolpes extends TelaBase {
 	private final List<String> escolha = new ArrayList<>();
 	private List<String> salvo = List.of();
 	private boolean carregado;
-	private int rolagem;
 	/** Golpe sob o mouse (para o detalhe na página da esquerda) e aviso de vagas cheias. */
 	private Aprendizado.Item sobMouse;
 	private boolean nomeCortado;
 	private long avisoCheioAte;
-
-	private record Area(int x, int y, int w, int h, Runnable acao) {}
-
-	private final List<Area> areas = new ArrayList<>();
 
 	public TelaGolpes(Screen pai, EquipeTreinador.Guardado galeto) {
 		super(Textos.t("tela.golpes"));
@@ -89,8 +83,11 @@ public class TelaGolpes extends TelaBase {
 		return l;
 	}
 
-	private boolean mudou() {
-		return !escolha.equals(salvo);
+	@Override
+	public void removed() {
+		super.removed();
+		if (carregado && !escolha.equals(salvo) && minecraft.getConnection() != null)
+			guardar();
 	}
 
 	// ---------------------------------------------------------------- ações (também usadas pelo teste)
@@ -123,9 +120,10 @@ public class TelaGolpes extends TelaBase {
 	// ---------------------------------------------------------------- desenho
 
 	@Override
-	public void render(GuiGraphics g, int mx, int my, float tick) {
-		super.render(g, mx, my, tick);
-		areas.clear();
+	public void render(GuiGraphics g, int mouseX, int mouseY, float tick) {
+		super.render(g, mouseX, mouseY, tick);
+		toque.comecar();
+		final int mx = toque.ponteiroX(mouseX), my = toque.ponteiroY(mouseY);
 		sobMouse = null;
 		nomeCortado = false;
 		final EquipeTreinador.Guardado gal = galeto();
@@ -142,25 +140,14 @@ public class TelaGolpes extends TelaBase {
 			carregado = true;
 		}
 
-		// fitas: Guardar (verde, só acende com mudança) e Voltar
-		final String voltar = Textos.s("tela.voltar"), guardar = Textos.s("vagas.guardar");
-		final int fwV = font.width(voltar) + 12, fxV = lv.pd() - 6 - fwV;
-		final boolean sV = mx >= fxV && mx < fxV + fwV && my >= lv.y() + 2 && my < lv.y() + 22;
-		LivroAntigo.fita(g, font, fxV, lv.y() + 2, fwV, sV ? 17 : 15, LivroAntigo.FITA_VERMELHA, voltar, sV);
-		areas.add(new Area(fxV, lv.y() + 2, fwV, 20, this::onClose));
-		final int fwG = font.width(guardar) + 12, fxG = fxV - 4 - fwG;
-		final boolean pode = mudou();
-		final boolean sG = pode && mx >= fxG && mx < fxG + fwG && my >= lv.y() + 2 && my < lv.y() + 22;
-		LivroAntigo.fita(g, font, fxG, lv.y() + 2, fwG, sG ? 17 : pode ? 15 : 12, pode ? LivroAntigo.FITA_VERDE : 0xFF6A5A44, guardar, sG);
-		if (pode)
-			areas.add(new Area(fxG, lv.y() + 2, fwG, 20, this::guardar));
-
 		final List<Aprendizado.Item> sabe = Aprendizado.paraLer(Aprendizado.get().sabe(esp.numero(), ind), lingua);
 		paginaDireita(g, esp, ind, sabe, lv.meio() + 8, lv.py() + 7, lv.pd() - lv.meio() - 16, lv.ph() - 22, mx, my);
 		paginaEsquerda(g, esp, ind, sabe, lv.pe() + 8, lv.py() + 7, lv.meio() - lv.pe() - 16, lv.ph() - 22, mx, my);
 		LivroAntigo.numeroPagina(g, font, (lv.pe() + lv.meio()) / 2, lv.py() + lv.ph() - 11,
 				fatos(esp.nome(), Textos.s("tela.nivel", ind.nivel())));
 		LivroAntigo.numeroPagina(g, font, (lv.meio() + lv.pd()) / 2, lv.py() + lv.ph() - 11, Textos.s("vagas.pe_aprendidos"));
+		LivroAntigo.fita(g, font, toque, "voltar", lv.pd() - 6, lv.y() + 2, 12, LivroAntigo.FITA_VERMELHA, Textos.s("tela.voltar"), false, mx, my, this::onClose);
+		toque.contorno(g);
 	}
 
 	private Aprendizado.Item item(List<Aprendizado.Item> sabe, String id) {
@@ -178,12 +165,12 @@ public class TelaGolpes extends TelaBase {
 		int vy = y + 12;
 		final int vh = 22;
 		// vaga 0: a Concentração, fixa
-		vaga(g, item(sabe, "concentracao"), x, vy, w, vh, mx, my, true, null, false);
+		vaga(g, item(sabe, "concentracao"), x, vy, w, vh, mx, my, 0, null, false);
 		vy += vh + 2;
 		for (int k = 0; k < Individuo.VAGAS_GOLPES; k++) {
 			final String id = k < escolha.size() ? escolha.get(k) : null;
 			final Aprendizado.Item leva = id == null ? null : item(sabe, id);
-			vaga(g, leva, x, vy, w, vh, mx, my, false, id, leva != null && deCompadre(ind, leva));
+			vaga(g, leva, x, vy, w, vh, mx, my, k + 1, id, leva != null && deCompadre(ind, leva));
 			vy += vh + 2;
 		}
 
@@ -249,9 +236,8 @@ public class TelaGolpes extends TelaBase {
 	}
 
 	/** Uma vaga: quadro a tinta com o ícone do elemento, nome, categoria e custo. Vazia, mostra "— vaga livre —". */
-	private void vaga(GuiGraphics g, Aprendizado.Item i, int x, int y, int w, int h, int mx, int my, boolean fixa, String id,
-			boolean compadre) {
-		final boolean s = mx >= x && mx < x + w && my >= y && my < y + h;
+	private void vaga(GuiGraphics g, Aprendizado.Item i, int x, int y, int w, int h, int mx, int my, int k, String id, boolean compadre) {
+		final boolean s = Galinheiro.sobre(mx, my, x, y, w, h), fixa = k == 0;
 		if (i == null) {
 			g.fill(x, y, x + w, y + h, 0x10A0783C);
 			tracejado(g, x, y, w, h, LivroAntigo.misturar(PERGAMINHO, SEPIA, 0.55));
@@ -280,7 +266,7 @@ public class TelaGolpes extends TelaBase {
 		if (compadre)
 			g.blitSprite(RenderPipelines.GUI_TEXTURED, MeusRedutos.sprite("compadre"), x + w - 13, y + 12, 9, 9);
 		if (!fixa && id != null)
-			areas.add(new Area(x, y, w, h, () -> alternar(id)));
+			toque.por("vaga" + k, x, y, w, h, mx, my, () -> alternar(id));
 	}
 
 	private void paginaDireita(GuiGraphics g, Especie esp, Individuo ind, List<Aprendizado.Item> sabe, int x, int y, int w, int h,
@@ -290,14 +276,13 @@ public class TelaGolpes extends TelaBase {
 		final List<Aprendizado.Item> proximos = Aprendizado.get().porNivel(esp.numero()).stream().filter(i -> i.nivel() > ind.nivel())
 				.limit(2).toList();
 		final int topo = y + 12, cabe = (h - 12) / LINHA;
-		final int total = lista.size() + proximos.size();
-		rolagem = Math.max(0, Math.min(rolagem, total - cabe));
+		final int total = lista.size() + proximos.size(), primeira = rolagem.medir(total, cabe);
 		int ly = topo;
-		for (int k = rolagem; k < total && ly + LINHA <= y + h; k++) {
+		for (int k = primeira; k < Math.min(total, primeira + cabe); k++) {
 			if (k < lista.size()) {
 				final Aprendizado.Item i = lista.get(k);
 				final boolean leva = escolha.contains(i.id());
-				final boolean s = mx >= x && mx < x + w && my >= ly && my < ly + LINHA;
+				final boolean s = toque.por("golpe" + (k - primeira), x - 2, ly - 1, w + 4, LINHA, mx, my, () -> alternar(i.id()));
 				if (s) {
 					sobMouse = i;
 					g.fill(x - 2, ly - 1, x + w + 2, ly + LINHA - 1, 0x30A0783C);
@@ -316,7 +301,6 @@ public class TelaGolpes extends TelaBase {
 				g.drawString(font, nome(i, x + w - 12 - nx, s), nx, ly + 1, leva ? c : s ? c : TINTA, false);
 				if (!marca.isEmpty())
 					g.drawString(font, marca, x + w - font.width(marca), ly + 1, leva ? LivroAntigo.TINTA_VERDE : VERMELHA, false);
-				areas.add(new Area(x - 2, ly - 1, w + 4, LINHA, () -> alternar(i.id())));
 			} else {
 				final Aprendizado.Item i = proximos.get(k - lista.size());
 				g.drawString(font, Textos.s("tela.nivel", i.nivel()), x, ly + 1, LivroAntigo.SEPIA_CLARA, false);
@@ -324,10 +308,7 @@ public class TelaGolpes extends TelaBase {
 			}
 			ly += LINHA;
 		}
-		if (rolagem > 0)
-			g.drawString(font, "▲", x + w - 6, y, SEPIA, false);
-		if (rolagem + cabe < total)
-			g.drawString(font, "▼", x + w - 6, y + h - 8, SEPIA, false);
+		rolagem.setas(g, font, toque, x + w - 6, y, y + h - 7, mx, my);
 	}
 
 	private void tracejado(GuiGraphics g, int x, int y, int w, int h, int cor) {
@@ -339,23 +320,5 @@ public class TelaGolpes extends TelaBase {
 			g.fill(x, y + k, x + 1, y + Math.min(h, k + 2), cor);
 			g.fill(x + w - 1, y + k, x + w, y + Math.min(h, k + 2), cor);
 		}
-	}
-
-	@Override
-	public boolean mouseClicked(MouseButtonEvent evento, boolean duplo) {
-		for (int i = areas.size() - 1; i >= 0; i--) {
-			final Area a = areas.get(i);
-			if (evento.x() >= a.x() && evento.x() < a.x() + a.w() && evento.y() >= a.y() && evento.y() < a.y() + a.h()) {
-				a.acao().run();
-				return true;
-			}
-		}
-		return super.mouseClicked(evento, duplo);
-	}
-
-	@Override
-	public boolean mouseScrolled(double mx, double my, double sx, double sy) {
-		rolagem -= (int) Math.signum(sy);
-		return true;
 	}
 }

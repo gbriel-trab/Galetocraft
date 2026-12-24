@@ -100,8 +100,7 @@ public class TelaGalista extends TelaBase {
 			final int fx = fichaX(), fy = y + 16 + i * (FICHA_A + 3);
 			g.fill(fx, fy, fx + FICHA_L, fy + FICHA_A, 0x66140A04);
 			g.renderOutline(fx, fy, FICHA_L, FICHA_A, COR_BORDA_FRACA);
-			if (!icone(g, gd.especie(), fx + 2, fy + 2, FICHA_A - 4))
-				modelo(g, gd.especie(), fx + 2, fy + 2, fx + FICHA_A - 2, fy + FICHA_A - 2, mx, my);
+			figura(g, gd.especie(), fx + 2, fy + 2, FICHA_A - 4, 0xFFFFFFFF);
 			final var especie = DadosGaletocraft.get().especie(gd.especie());
 			g.drawString(font, especie == null ? gd.especie() : especie.nome(), fx + FICHA_A + 4, fy + 8, Terreiro.TEXTO, true);
 			g.drawString(font, Textos.t("galista.tela.nivel", gd.nivel()), fx + FICHA_A + 4, fy + 19, Terreiro.SUAVE, true);

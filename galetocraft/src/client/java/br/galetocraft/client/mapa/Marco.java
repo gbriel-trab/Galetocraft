@@ -18,6 +18,8 @@ import org.jspecify.annotations.Nullable;
  * @param nota a marca, ou null se é um lugar do jogo
  */
 public record Marco(String tipo, Identifier desenho, ResourceKey<Level> mundo, BlockPos onde, Component nome, @Nullable Nota nota) {
+	static final int NAO_ESPERA = 4;
+
 	static Marco de(Lugar l) {
 		return new Marco(l.tipo(), desenho("lugar_" + l.tipo()), l.mundo(), l.onde(), l.nome(), null);
 	}
@@ -38,9 +40,13 @@ public record Marco(String tipo, Identifier desenho, ResourceKey<Level> mundo, B
 		return Vec3.atBottomCenterOf(onde);
 	}
 
-	/** Vale a viagem: de longe, aparece na beira dos mapas, mostrando o lado. */
-	public boolean importante() {
-		return tipo.equals("mestre") || tipo.equals("vila");
+	/** A vez dele na beira dos mapas, quando está longe: 0 é o primeiro da fila, e {@link #NAO_ESPERA} nem entra nela. */
+	int vez() {
+		return Rumo.ehEste(this) ? 0 : tipo.equals("mestre") ? 1 : vila() ? 2 : nota != null ? 3 : NAO_ESPERA;
+	}
+
+	boolean vila() {
+		return tipo.equals("vila");
 	}
 
 	/** A banca de um comerciante: uma cidade tem muitas, bem juntas. */

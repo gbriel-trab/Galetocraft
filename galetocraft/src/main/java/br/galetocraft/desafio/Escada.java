@@ -15,6 +15,7 @@ import br.galetocraft.GaletocraftMod;
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.galo.Individuo;
+import br.galetocraft.jogador.Recados;
 import br.galetocraft.meta.Caderneta;
 import br.galetocraft.registro.BlocoDoTerreiro;
 import br.galetocraft.registro.ModBlocos;
@@ -23,6 +24,7 @@ import br.galetocraft.rinha.EventosRinha;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.texto.Textos;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
+import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerBlockEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -67,9 +69,9 @@ public final class Escada {
 				ByteBufCodecs.VAR_INT, Recorde::degrau, Recorde::new);
 	}
 
-	/** A fita de cada jogador (não vai para o cliente: a tela recebe o que precisa ao abrir). */
+	/** A fita de cada jogador. O cliente dele sabe em que degrau ela está; o trio do próximo, só ao abrir a escada. */
 	private static final AttachmentType<Altura> ALTURA = AttachmentRegistry.create(GaletocraftMod.id("escada"),
-			b -> b.persistent(Altura.CODEC).initializer(() -> Altura.CHAO).copyOnDeath());
+			b -> b.persistent(Altura.CODEC).initializer(() -> Altura.CHAO).copyOnDeath().syncWith(Altura.REDE, AttachmentSyncPredicate.targetOnly()));
 	/** Os recordes de todos, guardados no mundo. */
 	private static final AttachmentType<Map<UUID, Recorde>> RECORDES = AttachmentRegistry.create(GaletocraftMod.id("escada_recordes"),
 			b -> b.persistent(Codec.unboundedMap(UUIDUtil.STRING_CODEC, Recorde.CODEC)).initializer(Map::of));
@@ -233,7 +235,8 @@ public final class Escada {
 		p.displayClientMessage(frase.withStyle(subiu ? ChatFormatting.GOLD : ChatFormatting.GRAY), false);
 		final Fita fita = Fita.de(agora.degrau());
 		if (recorde && fita != Fita.de(antes.recorde())) {
-			p.displayClientMessage(Textos.t("escada.fita_nova", Textos.t("escada.fita." + fita.id()).withColor(fita.cor)).withStyle(ChatFormatting.GOLD), false);
+			final MutableComponent nova = Textos.t("escada.fita_nova", Textos.t("escada.fita." + fita.id()).withColor(fita.cor));
+			Recados.avisar(p, Recados.Assunto.ESCADA, nova, ChatFormatting.GOLD, false, onde);
 			p.displayClientMessage(Textos.t("escada.prenda", Textos.t("estandarte.desenho." + fita.prenda).withStyle(ChatFormatting.YELLOW)).withStyle(ChatFormatting.GRAY), false);
 		}
 		if (!subiu)

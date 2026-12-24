@@ -8,6 +8,7 @@ import java.util.function.Supplier;
 
 import br.galetocraft.captura.Descobertas;
 import br.galetocraft.dados.DadosGaletocraft;
+import br.galetocraft.jogador.Recados;
 import br.galetocraft.mestre.Plumas;
 import br.galetocraft.texto.Textos;
 import net.minecraft.client.Minecraft;
@@ -29,7 +30,7 @@ final class Marcadores {
 
 	/** As orelhas, de cima para baixo. O desenho de cada uma é {@code galetario/orelha_<nome>} (16×16), e a dica, {@code <nome>.titulo}. */
 	enum Orelha {
-		CARTELA(TelaCartela::new), ALAS(TelaAlas::new), ESTANDARTE(TelaEstandarte::new), MAPA(TelaMapa::new);
+		CADERNETA(TelaCaderneta::new), RECADOS(TelaRecados::new), CARTELA(TelaCartela::new), ALAS(TelaAlas::new), ESTANDARTE(TelaEstandarte::new), MAPA(TelaMapa::new);
 
 		private final Supplier<Screen> abre;
 
@@ -82,6 +83,8 @@ final class Marcadores {
 			});
 			final boolean sobre = a.tem(mx, my);
 			orelha(g, a, ativa || sobre ? 0 : 2, ativa ? LivroAntigo.PERGAMINHO : LivroAntigo.misturar(LivroAntigo.PERGAMINHO, LivroAntigo.SEPIA, sobre ? 0.12 : 0.3), o.nome());
+			if (o == Orelha.RECADOS && !ativa && mc.player != null && Recados.novos(mc.player) > 0)
+				TelaRecados.ponto(g, a.x() + a.w() - 5, a.y() - 2);
 			if (sobre && !ativa)
 				Terreiro.dica(g, font, font.split(Textos.t(o.nome() + ".titulo"), 210), mx, my);
 		}
