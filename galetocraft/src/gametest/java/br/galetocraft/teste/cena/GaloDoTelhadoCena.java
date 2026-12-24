@@ -1,6 +1,5 @@
 package br.galetocraft.teste.cena;
 
-import java.lang.reflect.Field;
 import java.util.List;
 import java.util.Locale;
 
@@ -9,8 +8,8 @@ import br.galetocraft.mundo.GaloDoTelhado;
 import br.galetocraft.mundo.GaloDoTelhadoBlock;
 import br.galetocraft.mundo.GaloDoTelhadoMemoria;
 import br.galetocraft.registro.BlocoAlto;
+import br.galetocraft.teste.mixin.GuiAcesso;
 import net.fabricmc.fabric.api.client.itemgroup.v1.FabricCreativeInventoryScreen;
-import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.core.BlockPos;
@@ -73,14 +72,8 @@ public final class GaloDoTelhadoCena implements CenaNoJogo {
 	/** O que está escrito em cima da barra. */
 	static String aviso(Palco palco) {
 		return palco.noCliente(mc -> {
-			try {
-				final Field f = Gui.class.getDeclaredField("overlayMessageString");
-				f.setAccessible(true);
-				final Component c = (Component) f.get(mc.gui);
-				return c == null ? "" : c.getString();
-			} catch (ReflectiveOperationException e) {
-				throw new AssertionError(e);
-			}
+			final Component c = ((GuiAcesso) mc.gui).galetocraft$aviso();
+			return c == null ? "" : c.getString();
 		});
 	}
 

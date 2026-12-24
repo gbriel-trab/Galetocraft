@@ -75,11 +75,11 @@ public final class Palco {
 	}
 
 	/**
-	 * Espera o terreno com o relógio devagar. O servidor só carrega um lugar no tempo que sobra de cada tique: numa cena acelerada e
-	 * com a máquina cheia ele fica sempre atrasado, não sobra nada, e o lugar não vem por mais que se espere. Depois o relógio volta
-	 * ao passo em que estava.
+	 * Espera o terreno, ou a luz dele, com o relógio devagar. O servidor só carrega um lugar e refaz a luz no tempo que sobra de cada
+	 * tique: numa cena acelerada e com a máquina cheia ele fica sempre atrasado, não sobra nada, e nem o lugar nem a luz vêm por mais
+	 * que se espere. Depois o relógio volta ao passo em que estava.
 	 */
-	private boolean esperarTerreno(BooleanSupplier pronto) {
+	public boolean esperarComFolga(BooleanSupplier pronto) {
 		if (pronto.getAsBoolean())
 			return true;
 		final float passo = noServidor(p -> p.level().getServer().tickRateManager().tickrate());
@@ -96,7 +96,7 @@ public final class Palco {
 	 * montar um cenário antes disso não monta nada ("That position is not loaded").
 	 */
 	public void carregar(int deX, int deZ, int ateX, int ateZ) {
-		final boolean pronto = esperarTerreno(() -> noServidor(p -> {
+		final boolean pronto = esperarComFolga(() -> noServidor(p -> {
 			for (int x = deX >> 4; x <= ateX >> 4; x++)
 				for (int z = deZ >> 4; z <= ateZ >> 4; z++)
 					if (((ServerLevel) p.level()).getChunkSource().getChunkNow(x, z) == null)
@@ -112,7 +112,7 @@ public final class Palco {
 	 * ali (nem quem acabou de nascer).
 	 */
 	public void chegar() {
-		if (!esperarTerreno(() -> noServidor(p -> {
+		if (!esperarComFolga(() -> noServidor(p -> {
 			for (int x = -16; x <= 16; x += 16)
 				for (int z = -16; z <= 16; z += 16)
 					if (!((ServerLevel) p.level()).isPositionEntityTicking(p.blockPosition().offset(x, 0, z)))

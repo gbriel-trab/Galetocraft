@@ -163,9 +163,9 @@ public final class GalistaCena implements CenaNoJogo {
 		palco.comando("gamerule spawn_mobs true");
 	}
 
-	/** O servidor refaz a luz em outra linha de trabalho: com a máquina cheia, ela chega bem depois do telhado. */
+	/** Com a máquina cheia, a luz só chega bem depois do telhado. */
 	private void luzDoCeu(boolean clara) {
-		palco.conferir(palco.esperarAte(600, () -> palco.noServidor(p -> p.level().getBrightness(net.minecraft.world.level.LightLayer.SKY, p.blockPosition()) > 13 == clara)),
+		palco.conferir(palco.esperarComFolga(() -> palco.noServidor(p -> p.level().getBrightness(net.minecraft.world.level.LightLayer.SKY, p.blockPosition()) > 13 == clara)),
 				clara ? "sem o telhado, a luz do céu volta" : "debaixo do telhado, a luz do céu some");
 		palco.esperar(10);
 	}

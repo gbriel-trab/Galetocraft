@@ -29,9 +29,9 @@ import br.galetocraft.registro.ModItens;
 import br.galetocraft.rinha.EventosRinha;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.teste.Rede;
+import br.galetocraft.teste.mixin.ParticleEngineAcesso;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
-import net.minecraft.client.particle.ParticleEngine;
 import net.minecraft.client.particle.ParticleGroup;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -89,18 +89,11 @@ public final class PenaDouradaCena implements CenaNoJogo {
 
 	// ---------------------------------------------------------------- contar as penas que o jogador vê
 
-	@SuppressWarnings("unchecked")
 	private static Collection<Object> todas(Minecraft mc) {
-		try {
-			final var campo = ParticleEngine.class.getDeclaredField("particles");
-			campo.setAccessible(true);
-			final List<Object> l = new ArrayList<>();
-			for (ParticleGroup<?> g : ((Map<Object, ParticleGroup<?>>) campo.get(mc.particleEngine)).values())
-				g.getAll().stream().filter(PenaDouradaParticle.class::isInstance).forEach(l::add);
-			return l;
-		} catch (ReflectiveOperationException e) {
-			throw new AssertionError(e);
-		}
+		final List<Object> l = new ArrayList<>();
+		for (ParticleGroup<?> g : ((ParticleEngineAcesso) mc.particleEngine).galetocraft$noAr().values())
+			g.getAll().stream().filter(PenaDouradaParticle.class::isInstance).forEach(l::add);
+		return l;
 	}
 
 	/** Onde estão as penas que apareceram desde a última pergunta. */
