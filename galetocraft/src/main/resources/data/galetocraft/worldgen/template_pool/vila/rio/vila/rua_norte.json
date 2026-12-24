@@ -29,7 +29,7 @@
 							]
 						},
 						{
-							"processor_type": "galetocraft:estrada",
+							"processor_type": "galetocraft:calcamento",
 							"comprido": 21,
 							"degrau": {
 								"Name": "minecraft:jungle_stairs"

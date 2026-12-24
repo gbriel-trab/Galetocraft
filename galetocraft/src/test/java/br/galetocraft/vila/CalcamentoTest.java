@@ -38,11 +38,11 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 /** As ruas de verdade, de todos os estilos, escritas em morro, barranco, grota e lago: em todas dá para ir de uma ponta à outra. */
-class EstradaTest {
+class CalcamentoTest {
 	private static final Path DADOS = Path.of("build/resources/main/data/galetocraft");
 	private static final BlockPos CANTO = new BlockPos(100, 69, -300);
 
-	private record Rua(Estrada estrada, int comprido, List<StructureBlockInfo> planta) {}
+	private record Rua(Calcamento estrada, int comprido, List<StructureBlockInfo> planta) {}
 
 	private static final Map<String, Rua> RUAS = new TreeMap<>();
 
@@ -60,7 +60,7 @@ class EstradaTest {
 					if (!peca.get("projection").getAsString().equals("terrain_matching"))
 						continue;
 					final JsonArray p = peca.getAsJsonObject("processors").getAsJsonArray("processors");
-					final Estrada estrada = Estrada.CODEC.codec().parse(JsonOps.INSTANCE, p.get(p.size() - 1)).getOrThrow();
+					final Calcamento estrada = Calcamento.CODEC.codec().parse(JsonOps.INSTANCE, p.get(p.size() - 1)).getOrThrow();
 					final String onde = peca.get("location").getAsString().substring("galetocraft:".length());
 					final CompoundTag planta = NbtIo.readCompressed(DADOS.resolve("structure/" + onde + ".nbt"), NbtAccounter.unlimitedHeap());
 					final var paleta = planta.getListOrEmpty("palette").stream().map(t -> NbtUtils.readBlockState(BuiltInRegistries.BLOCK, (CompoundTag) t)).toList();
@@ -86,7 +86,7 @@ class EstradaTest {
 		return r;
 	}
 
-	private record Mundo(IntBinaryOperator morro, boolean lago, Rotation giro, int comprido, Map<BlockPos, BlockState> escrito) implements Estrada.Morro {
+	private record Mundo(IntBinaryOperator morro, boolean lago, Rotation giro, int comprido, Map<BlockPos, BlockState> escrito) implements Calcamento.Morro {
 		private int[] naRua(int x, int z) {
 			for (int t = 0; t < comprido; t++)
 				for (int c = 0; c < Nivel.LARGURA; c++) {
@@ -203,7 +203,7 @@ class EstradaTest {
 			cerca.add(new StructureBlockInfo(new BlockPos(1, 1, z), Blocks.SPRUCE_FENCE.defaultBlockState().setValue(CrossCollisionBlock.NORTH, true).setValue(CrossCollisionBlock.SOUTH, true), null));
 		}
 		final BlockState b = Blocks.STONE.defaultBlockState();
-		final Estrada e = new Estrada(3, Blocks.STONE_STAIRS.defaultBlockState(), b, b, b, b);
+		final Calcamento e = new Calcamento(3, Blocks.STONE_STAIRS.defaultBlockState(), b, b, b, b);
 		final Mundo m = new Mundo((x, t) -> 70 - t, false, Rotation.NONE, 3, new HashMap<>());
 		for (StructureBlockInfo i : e.escrever(cerca, new int[] { 70, 69, 69 }, CANTO, Rotation.NONE, null, m))
 			m.escrito.put(i.pos(), i.state());

@@ -1,4 +1,4 @@
-"""A altura de uma rua no morro, e como ela é escrita nele: a mesma conta de vila/Nivel.java e vila/Estrada.java, para desenhar e conferir.
+"""A altura de uma rua no morro, e como ela é escrita nele: a mesma conta de vila/Nivel.java e vila/Calcamento.java, para desenhar e conferir.
 
 De lado a lado a rua é plana; ao longo dela, sobe ou desce um bloco de cada vez. Onde o morro é íngreme demais ela entra nele, ou é aterrada,
 e por cima d'água vira ponte. As casas nascem na altura em que ela passa na porta delas.

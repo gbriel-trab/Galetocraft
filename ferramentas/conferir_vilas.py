@@ -127,7 +127,7 @@ class Conferidor:
         for p in l:
             if "processor_type" not in p:
                 self.erro(nome, 'processador sem "processor_type"')
-            if p.get("processor_type") == "galetocraft:estrada":
+            if p.get("processor_type") == "galetocraft:calcamento":
                 if not inteiro(p.get("comprido"), 1, 48):
                     self.erro(nome, "a estrada diz o comprido da rua")
                 for k in ("degrau", "aterro", "arrimo", "ponte", "estaca"):
@@ -161,7 +161,7 @@ class Conferidor:
             for k in ("location", "processors", "projection"):
                 if k not in e:
                     self.erro(nome, 'elemento sem "%s"' % k)
-            rua = [p for p in (e.get("processors") or {}).get("processors", ()) if p.get("processor_type") == "galetocraft:estrada"] if isinstance(e.get("processors"), dict) else []
+            rua = [p for p in (e.get("processors") or {}).get("processors", ()) if p.get("processor_type") == "galetocraft:calcamento"] if isinstance(e.get("processors"), dict) else []
             if (e.get("projection") == "terrain_matching") != bool(rua):
                 self.erro(nome, "peça que sobe o morro tem o processador da estrada, e só ela")
             elif rua and self.existe("structure", e.get("location"), ".nbt") and self.planta(e["location"])[0]["size"] != [9, 5, rua[0].get("comprido")]:

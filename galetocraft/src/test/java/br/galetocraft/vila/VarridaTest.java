@@ -35,7 +35,7 @@ class VarridaTest {
 	@Test
 	void aRuaDeTodoEstiloEVarrida() throws IOException {
 		final Set<String> varrido = calcada(), faltam = new TreeSet<>();
-		final var ruas = EstradaTest.plantas();
+		final var ruas = CalcamentoTest.plantas();
 		for (var rua : ruas.entrySet())
 			for (StructureBlockInfo b : rua.getValue()) {
 				final BlockPos p = b.pos();

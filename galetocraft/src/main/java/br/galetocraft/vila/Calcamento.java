@@ -33,15 +33,15 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
  * Escreve uma rua de vila no morro, na altura que {@link Nivel} deu: corta o barranco que está na frente, aterra o que falta embaixo, põe
  * um degrau onde ela sobe e vira ponte por cima d'água ou de uma grota. O desenho da rua continua o mesmo; aqui só muda a altura dele.
  */
-public final class Estrada extends StructureProcessor {
-	public static final MapCodec<Estrada> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+public final class Calcamento extends StructureProcessor {
+	public static final MapCodec<Calcamento> CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
 			Codec.intRange(1, 48).fieldOf("comprido").forGetter(e -> e.comprido),
 			BlockState.CODEC.fieldOf("degrau").forGetter(e -> e.degrau),
 			BlockState.CODEC.fieldOf("aterro").forGetter(e -> e.aterro),
 			BlockState.CODEC.fieldOf("arrimo").forGetter(e -> e.arrimo),
 			BlockState.CODEC.fieldOf("ponte").forGetter(e -> e.ponte),
-			BlockState.CODEC.fieldOf("estaca").forGetter(e -> e.estaca)).apply(i, Estrada::new));
-	private static final StructureProcessorType<Estrada> TIPO = () -> CODEC;
+			BlockState.CODEC.fieldOf("estaca").forGetter(e -> e.estaca)).apply(i, Calcamento::new));
+	private static final StructureProcessorType<Calcamento> TIPO = () -> CODEC;
 
 	/** Vão maior que isto não se aterra: a rua passa por cima dele em tábuas. */
 	private static final int GROTA = 7;
@@ -54,7 +54,7 @@ public final class Estrada extends StructureProcessor {
 	private final int comprido;
 	private final BlockState degrau, aterro, arrimo, ponte, estaca;
 
-	Estrada(int comprido, BlockState degrau, BlockState aterro, BlockState arrimo, BlockState ponte, BlockState estaca) {
+	Calcamento(int comprido, BlockState degrau, BlockState aterro, BlockState arrimo, BlockState ponte, BlockState estaca) {
 		this.comprido = comprido;
 		this.degrau = degrau;
 		this.aterro = aterro;
@@ -64,7 +64,7 @@ public final class Estrada extends StructureProcessor {
 	}
 
 	public static void registrar() {
-		Registry.register(BuiltInRegistries.STRUCTURE_PROCESSOR, GaletocraftMod.id("estrada"), TIPO);
+		Registry.register(BuiltInRegistries.STRUCTURE_PROCESSOR, GaletocraftMod.id("calcamento"), TIPO);
 	}
 
 	@Override

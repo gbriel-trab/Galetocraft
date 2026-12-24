@@ -169,7 +169,7 @@ class Obra:
             p = self.pecas[nome]
             capim = dict(input_predicate=dict(block="minecraft:dirt_path", predicate_type="minecraft:random_block_match", probability=.06),
                 location_predicate=dict(predicate_type="minecraft:always_true"), output_state=dict(Name="minecraft:grass_block", Properties=dict(snowy="false")))
-            estrada = dict(processor_type=NS + "estrada", comprido=p.tam[2], **{k: dict(Name=n, **(dict(Properties=v) if v else {})) for k, (n, v) in p.estrada.items()})
+            estrada = dict(processor_type=NS + "calcamento", comprido=p.tam[2], **{k: dict(Name=n, **(dict(Properties=v) if v else {})) for k, (n, v) in p.estrada.items()})
             return dict(element_type="minecraft:legacy_single_pool_element", location=self.raiz + nome, processors=dict(processors=[dict(processor_type="minecraft:rule", rules=[capim]), estrada]),
                 projection="terrain_matching")
         return dict(element_type="minecraft:single_pool_element", location=self.raiz + nome, processors=dict(processors=[]), projection="rigid")
