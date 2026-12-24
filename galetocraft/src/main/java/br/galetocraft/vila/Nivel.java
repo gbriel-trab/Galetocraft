@@ -1,6 +1,10 @@
 package br.galetocraft.vila;
 
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.OptionalInt;
+import java.util.WeakHashMap;
 
 import org.jspecify.annotations.Nullable;
 
@@ -39,6 +43,16 @@ public final class Nivel {
 	private static final double TEIMA = .75, VOLTA = 1.6;
 	/** De quantos em quantos passos o morro fica sabendo que ali passa uma rua, e se ajeita. */
 	private static final int AVISO = 4;
+	/** Quantas ruas de cada mundo ficam na lembrança: a maior cidade tem oito. */
+	private static final int LEMBRADAS = 256;
+
+	private record Rua(BlockPos canto, Rotation giro, int comprido) {}
+
+	/**
+	 * As últimas ruas medidas. Cada pedaço de mundo por onde a rua passa pergunta a altura dela de novo, e a conta consulta o desenho do
+	 * terreno em todos os passos: sem a lembrança, a mesma rua seria medida até oito vezes enquanto a cidade nasce.
+	 */
+	private static final Map<RandomState, Map<Rua, int[]>> MEDIDAS = Collections.synchronizedMap(new WeakHashMap<>());
 
 	private Nivel() {}
 
@@ -93,8 +107,26 @@ public final class Nivel {
 		return comprido - 1 - StructureTemplate.transform(new BlockPos(x - canto.getX(), 0, z - canto.getZ()), Mirror.NONE, volta, BlockPos.ZERO).getZ();
 	}
 
-	/** A altura da rua que começa neste canto. */
+	/** A altura da rua que começa neste canto. Quem recebe só lê. */
 	static int[] daRua(BlockPos canto, Rotation giro, int comprido, ChunkGenerator terreno, LevelHeightAccessor alturas, RandomState sorte) {
+		final Map<Rua, int[]> deste = MEDIDAS.computeIfAbsent(sorte, s -> Collections.synchronizedMap(new LinkedHashMap<>(16, .75F, true) {
+			@Override
+			protected boolean removeEldestEntry(Map.Entry<Rua, int[]> antiga) {
+				return size() > LEMBRADAS;
+			}
+		}));
+		final Rua esta = new Rua(canto.immutable(), giro, comprido);
+		int[] passos = deste.get(esta);
+		if (passos == null) {
+			// a conta fica fora da tranca: dois pedaços de mundo que nascem juntos no máximo a fazem duas vezes, e dá o mesmo
+			passos = contar(esta.canto, giro, comprido, terreno, alturas, sorte);
+			deste.put(esta, passos);
+		}
+		return passos;
+	}
+
+	/** A conta de verdade, sem a lembrança. */
+	static int[] contar(BlockPos canto, Rotation giro, int comprido, ChunkGenerator terreno, LevelHeightAccessor alturas, RandomState sorte) {
 		final int[] chao = new int[comprido + ADIANTE];
 		for (int t = 0; t < chao.length; t++) {
 			final BlockPos p = lugar(canto, giro, comprido, LARGURA / 2, t);

@@ -125,7 +125,9 @@ public final class PlantelCena implements CenaNoJogo {
 		abrirPlantel();
 		clicar("voltar", 0);
 		palco.conferirIgual("TelaEquipe", palco.tela(), "a seta volta ao Bando");
-		fecha(GaletocraftClient.TECLA_GALETARIO, "H também fecha o Bando");
+		teclado.pressKey(GaletocraftClient.TECLA_GALETARIO);
+		palco.conferirIgual("TelaGaletario", palco.tela(), "H no Bando vai para o Galetário");
+		fecha(GaletocraftClient.TECLA_GALETARIO, "e H de novo fecha");
 
 		// a tecla que o jogador escolheu, no teclado ou no mouse
 		for (InputConstants.Key nova : List.of(InputConstants.Type.KEYSYM.getOrCreate(InputConstants.KEY_K), InputConstants.Type.MOUSE.getOrCreate(4))) {

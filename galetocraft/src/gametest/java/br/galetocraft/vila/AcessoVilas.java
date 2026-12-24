@@ -178,14 +178,19 @@ public final class AcessoVilas {
 		return Varrida.varrida(mundo, pe);
 	}
 
-	/** Quantos milissegundos leva a conta da altura de todas as ruas desta vila. */
-	public static double custoDasRuas(ServerLevel m, StructureStart vila) {
+	/** Quantos milissegundos leva a conta da altura de todas as ruas desta vila: a primeira vez, ou as seguintes. */
+	public static double custoDasRuas(ServerLevel m, StructureStart vila, boolean primeira) {
 		// o tempo que esta linha trabalhou, e não o do relógio: com a máquina cheia, o relógio conta também a espera pela vez
 		final ThreadMXBean trabalho = ManagementFactory.getThreadMXBean();
 		final long antes = trabalho.getCurrentThreadCpuTime();
 		for (StructurePiece p : vila.getPieces())
-			if (p instanceof PoolElementStructurePiece q && Nivel.ehRua(q))
-				Nivel.daRua(q.getPosition(), q.getRotation(), q.getElement().getSize(m.getStructureManager(), Rotation.NONE).getZ(), m.getChunkSource().getGenerator(), m, m.getChunkSource().randomState());
+			if (p instanceof PoolElementStructurePiece q && Nivel.ehRua(q)) {
+				final int comprido = q.getElement().getSize(m.getStructureManager(), Rotation.NONE).getZ();
+				if (primeira)
+					Nivel.contar(q.getPosition(), q.getRotation(), comprido, m.getChunkSource().getGenerator(), m, m.getChunkSource().randomState());
+				else
+					Nivel.daRua(q.getPosition(), q.getRotation(), comprido, m.getChunkSource().getGenerator(), m, m.getChunkSource().randomState());
+			}
 		return (trabalho.getCurrentThreadCpuTime() - antes) / 1e6;
 	}
 

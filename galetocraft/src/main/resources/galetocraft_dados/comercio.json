@@ -169,7 +169,7 @@
 			"sempre": { "1 galetocraft:pena_toca": 50, "1 name_tag": 50, "2 glow_ink_sac": 20 },
 			"giram": {
 				"1 compass": 50, "1 clock": 50, "1 spyglass": 50, "4 ink_sac": 20, "2 gunpowder": 20, "2 experience_bottle": 50, "1 sponge": 50, "4 tinted_glass": 20,
-				"1 minecart": 50, "1 saddle": 50
+				"1 minecart": 50, "16 rail": 20
 			},
 			"compra": {
 				"1 emerald": 25, "4 raw_gold": 20, "4 gold_ingot": 20, "8 quartz": 10, "16 lapis_lazuli": 10, "16 redstone": 10, "8 amethyst_shard": 10

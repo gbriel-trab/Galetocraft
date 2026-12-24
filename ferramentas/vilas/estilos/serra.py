@@ -591,7 +591,7 @@ def casa_do_oleiro(c):
     for x in (9, 10):
         p.encher((x, P + 1, 4), (x, P + 4, 4), b.faixa).encher((x, P + 2, 4), (x, P + 3, 4), e.vidro).encher((x, C + 1, 4), (x, C + 2, 4), "iron_bars")
         p.por(x, P + 1, 3, folha(b.folha, "north", False, "top")).por(x, P + 2, 3, b.flores[x % 3])
-        p.por(x, C + 1, 3, "pink_petals[facing=%s,flower_amount=4]" % GIRO[x % 4])
+        p.por(x, C, 3, "moss_block").por(x, C + 1, 3, "pink_petals[facing=%s,flower_amount=4]" % GIRO[x % 4])
     p.por(11, C + 1, 3, "fern")
     vao(p, g, 3, C + 4, 5, "north", alt=1)
     samambaias(p, 1, 4, 4, 4, C + 1, 4, .9)
@@ -616,7 +616,10 @@ def casa_do_oleiro(c):
         p.por(6, C + 2 + i, z, "potted_fern" if i else "moss_carpet").por(1, C + 2 + i, z, d.flores[i])
         for x in (2, 3, 4, 5):
             if acaso(x, i, z, 3) < .7:
-                p.por(x, C + 2 + i, z, sortear("moss_carpet*2|pink_petals[facing=north,flower_amount=3]", acaso(x, i, z, 5)))
+                flor = sortear("moss_carpet*2|pink_petals[facing=north,flower_amount=3]", acaso(x, i, z, 5))
+                p.por(x, C + 2 + i, z, flor)
+                if flor[0] == "p":                                               # a flor pega no musgo do muro
+                    p.por(x, C + 1 + i, z, "moss_block")
     p.encher((1, C + 1, 19), (6, C + 2, 19), MURO)
     for x, n in ((11, 13), (11, 14), (10, 14)):
         p.por(x, C + 1, n, "decorated_pot[facing=north]")
@@ -1273,8 +1276,8 @@ def jardim_da_bica(c):
     p.por(6, C + 1, 6, "lily_pad").por(8, C + 1, 7, "lily_pad").por(5, C + 1, 8, "lily_pad")
     banco(p, 12, C + 1, 3, "south", e.madeira), banco(p, 13, C + 1, 3, "south", e.madeira), banco(p, 2, C + 1, 8, "north", e.madeira)
     lampiao(p, e, 2, C + 1, 1), lampiao(p, e, 13, C + 1, 5)
-    for q in ((8, C + 1, 9), (6, C + 1, 9), (9, C + 1, 4)):                       # luz rente à água: de noite a queda brilha
-        p.por(*q, e.luz)
+    for x, z in ((8, 9), (6, 9), (9, 4)):                                        # luz rente à água, cada uma na sua pedra: de noite a queda brilha
+        p.por(x, C, z, "mossy_cobblestone").por(x, C + 1, z, e.luz)
     samambaias(p, 1, 1, 13, 9, C + 1, 43, .55)
     ladrilho(p, 7, C, 1)
     p.marcar("ponto", 7, C + 1, 3).marcar("ponto", 11, C + 1, 4)

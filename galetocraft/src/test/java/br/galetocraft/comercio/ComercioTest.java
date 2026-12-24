@@ -108,7 +108,7 @@ class ComercioTest {
 			Stream.concat(b.trocas().stream(), b.trocasQueGiram().stream()).forEach(t -> tem.add(t.da().id()));
 		});
 		for (String i : List.of("white_wool", "leather", "feather", "string", "honey_bottle", "honeycomb", "milk_bucket", "black_dye", "ink_sac", "glow_ink_sac", "bone",
-				"bone_meal", "slime_ball", "gunpowder", "lead", "saddle", "name_tag", "cobweb", "carrot", "potato", "beetroot_seeds", "bell", "sponge", "rabbit_foot",
+				"bone_meal", "slime_ball", "gunpowder", "lead", "name_tag", "cobweb", "carrot", "potato", "beetroot_seeds", "bell", "sponge", "rabbit_foot",
 				"shulker_shell", "turtle_scute", "ochre_froglight", "verdant_froglight", "pearlescent_froglight", "torchflower_seeds", "pitcher_pod", "globe_banner_pattern",
 				"flow_banner_pattern", "experience_bottle", "chainmail_helmet", "chainmail_boots"))
 			assertTrue(tem.contains("minecraft:" + i), i);

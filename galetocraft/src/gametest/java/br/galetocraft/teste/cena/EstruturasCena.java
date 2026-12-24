@@ -84,6 +84,9 @@ public final class EstruturasCena implements CenaNoJogo {
 				// do próprio Minecraft, com ou sem o mod (na geração de verdade, não)
 				if (texto.contains("Can't keep up") || texto.startsWith("Trying to mark a block for PostProcessing"))
 					return;
+				// de tempos em tempos o jogo busca a chave dos servidores da Mojang, e uma máquina de teste sem internet não os alcança
+				if (texto.startsWith("Failed to request yggdrasil public key"))
+					return;
 				AVISOS.merge(e.getLoggerName().replaceAll(".*\\.", "") + ": " + texto.replaceAll("-?\\d+", "#"), 1, Integer::sum);
 				if (e.getThrown() != null)
 					EXCECOES.add(texto + " | " + e.getThrown());

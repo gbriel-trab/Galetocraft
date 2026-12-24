@@ -935,8 +935,8 @@ def labirinto(c):
                     p.por(x, C + h, z, sortear(sebe, acaso(x, h, z, 12)))
     for x, z in ((0, 0), (14, 0), (0, 14), (14, 14), (6, 0), (8, 0), (4, 4), (10, 4), (4, 10), (10, 10)):    # bolas podadas nos cantos
         p.por(x, C + 3, z, "flowering_azalea_leaves[persistent=true]")
-    for x, z in ((4, 0), (10, 0), (0, 7), (14, 7), (4, 14), (10, 14)):
-        p.por(x, C + 3, z, e.luz)
+    for x, z in ((4, 0), (10, 0), (0, 7), (14, 7), (4, 14), (10, 14)):          # um esteio no meio da sebe segura cada lampião
+        p.encher((x, C + 1, z), (x, C + 2, z), e.esteio + "[axis=y]").por(x, C + 3, z, e.luz)
     # o galo do meio, de perfil para quem entra
     verde, crista = "azalea_leaves[persistent=true]", "flowering_azalea_leaves[persistent=true]"
     p.encher((6, C, 6), (8, C, 8), "stone_bricks").por(7, C + 1, 7, "mossy_cobblestone").por(8, C + 1, 7, "mossy_cobblestone").por(7, C + 2, 7, "spruce_fence").por(8, C + 2, 7, "spruce_fence")

@@ -904,6 +904,9 @@ def terreiro_dos_galetos(c):
         p.por(cx + 3, C + 1, cz + d, e.cerca)
     poleiro(p, e, cx, C + 1, cz + 1, "north", 2)
     p.por(cx + 1, C + 1, cz + 2, "hay_block[axis=x]").por(cx - 1, C + 1, cz + 2, "hay_block[axis=z]").por(cx, C + 4, cz, e.luz + "[hanging=true]")
+    for x in range(cx - 2, cx + 3):                                             # a vara que segura o lampião, por dentro da palha
+        if p.ver(x, C + 5, cz) in (None, "air"):
+            p.por(x, C + 5, cz, e.esteio + "[axis=x]")
     franja(p, t, {(x, z) for x, z in t.c if z < cz - 2 and abs(x - cx) < 4})
     lago = {(x, z) for x in range(1, 6) for z in range(7, 13) if math.hypot(x - 3, (z - 9.5) * .8) < 2.4}
     agua(p, lago)
