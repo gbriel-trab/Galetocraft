@@ -41,6 +41,8 @@ import net.minecraft.world.phys.Vec3;
  * GALETO_LADO=mato,treino... roda só algumas partes.
  */
 public final class LadoCena implements CenaNoJogo {
+	/** Onde acaba o cartão e onde começa o painel de baixo, na tela menor (427×240). */
+	private static final int CARTAO = 62, PAINEL = 144;
 	private static final List<String> SO = Arrays.asList(System.getenv().getOrDefault("GALETO_LADO", "").split(","));
 	private static final BlockPos ONDE = new BlockPos(0, -60, 3);
 
@@ -56,7 +58,8 @@ public final class LadoCena implements CenaNoJogo {
 		parte("rival", this::rival);
 		parte("estreia", this::estreia);
 		parte("treino", this::treino);
-		parte("galista", this::galista);
+		parte("galista", () -> galista("galista", "taturico:14"));
+		parte("altos", this::altos);
 		parte("escada", this::escada);
 		parte("espantalho", this::espantalho);
 		parte("cadeira", this::cadeira);
@@ -127,6 +130,22 @@ public final class LadoCena implements CenaNoJogo {
 		palco.foto(nome);
 	}
 
+	/** A altura na tela de um ponto do galeto do jogador: 0 = os pés, 1 = o alto da caixa. */
+	private double naAltura(double fracao) {
+		final int id = palco.noServidor(p -> AcessoRinha.emCampo(p)[0].getId());
+		return palco.noCliente(mc -> {
+			final Entity e = mc.level.getEntity(id);
+			return (1 - mc.gameRenderer.projectPointToScreen(e.position().add(0, fracao * e.getBbHeight(), 0)).y) / 2 * mc.getWindow().getGuiScaledHeight();
+		});
+	}
+
+	/** Contra gente há sempre lugar para o jogador se ajeitar: o galeto dele aparece do rosto aos pés, entre o cartão e o painel. */
+	private void inteiro(String nome) {
+		conferir(nome);
+		final double rosto = naAltura(0.9), pes = naAltura(0);
+		palco.conferir(rosto > CARTAO && pes < PAINEL + 6, String.format(Locale.ROOT, "%s: o seu aparece inteiro (rosto em y %.0f, pés em %.0f)", nome, rosto, pes));
+	}
+
 	private void fugir() {
 		palco.fazerNoServidor(p -> GerenciadorRinhas.testeAcabar(p, EventosRinha.Fim.FUGA));
 		palco.esperarAte(100, () -> !"TelaRinha".equals(palco.tela()));
@@ -184,12 +203,7 @@ public final class LadoCena implements CenaNoJogo {
 		palco.esperar(4);
 		palco.conferir(LutaDeTeste.lancar(palco), especie + " de perto: a Rinha abre");
 		conferir("perto_" + especie);
-		final int id = palco.noServidor(p -> AcessoRinha.emCampo(p)[0].getId());
-		final double rosto = palco.noCliente(mc -> {
-			final Entity e = mc.level.getEntity(id);
-			return (1 - mc.gameRenderer.projectPointToScreen(e.position().add(0, 0.9 * e.getBbHeight(), 0)).y) / 2 * mc.getWindow().getGuiScaledHeight();
-		});
-		palco.conferir(rosto > 62, String.format(Locale.ROOT, "%s: o rosto aparece embaixo do cartão (y %.0f)", especie, rosto));
+		palco.conferir(naAltura(0.9) > CARTAO, String.format(Locale.ROOT, "%s: o rosto aparece embaixo do cartão (y %.0f)", especie, naAltura(0.9)));
 		final double recuou = 0.5 - palco.noServidor(p -> p.getZ());
 		palco.conferir(recua ? recuou > 1 && recuou < 5 : recuou == 0, String.format(Locale.ROOT, "%s: quem lançou recuou %.1f", especie, recuou));
 		fugir();
@@ -230,7 +244,7 @@ public final class LadoCena implements CenaNoJogo {
 		final UUID aluno = palco.bando("taturico:20", "axococo:20", "pirococo:20", "cocorvolt:18", "espinhoco:18").get(0);
 		PlumasCena.trazer(palco, "mare");
 		PlumasCena.treinar(palco, aluno, "mare");
-		conferir("treino");
+		inteiro("treino");
 		palco.contexto.getInput().resizeWindow(1920, 1080);
 		palco.esperar(6);
 		conferir("treino_1080");
@@ -243,14 +257,26 @@ public final class LadoCena implements CenaNoJogo {
 		}
 	}
 
-	private void galista() {
-		palco.bando("taturico:14", "axococo:12", "cocorvolt:12");
+	private void altos() {
+		for (String e : new String[] { "cocorak", "quetzalcoco", "wukoco", "cocorvolt" }) {
+			galista("galista_" + e, e + ":14");
+			palco.limpar();
+			palco.comando("tp @p 0.5 -60 -4 0 10");
+		}
+	}
+
+	private void galista(String nome, String primeiro) {
+		palco.bando(primeiro, "axococo:12", "cocorvolt:12");
+		final Vec3 antes = palco.noServidor(p -> p.position());
 		final GalistaEntity ele = palco.noServidor(p -> Galistas.testeChegar(p, new DadosGalista.Pessoa("Dona Nenê", Aparencia.values()[1]),
 				List.of(Palco.galeto("espinhoco:13", RandomSource.create(1)), Palco.galeto("vagalo:12", RandomSource.create(2))), p.position().add(0, 0, 11)));
 		palco.conferir(ele != null && palco.esperarAte(600, () -> palco.noServidor(p -> ele.momento() == GalistaEntity.Momento.ESPERANDO)), "a galista chega");
 		palco.fazerNoCliente(mc -> ClientPlayNetworking.send(new Galistas.Responder(ele.getId(), true)));
-		abriu("galista");
-		conferir("galista");
+		abriu(nome);
+		inteiro(nome);
+		final double longe = palco.noServidor(p -> p.position().distanceTo(antes));
+		fugir();
+		palco.conferir(longe > 0.5 && palco.noServidor(p -> p.position().distanceTo(antes)) < 0.1, String.format(Locale.ROOT, "%s: o jogador deu %.1f para o lado e no fim voltou", nome, longe));
 	}
 
 	private void escada() {
@@ -258,7 +284,7 @@ public final class LadoCena implements CenaNoJogo {
 		palco.conferir(palco.noServidor(p -> EscadaCena.porNaMao(p, EscadaBlock.ESCADA, ONDE)), "a escada entra no chão");
 		palco.fazerNoCliente(mc -> ClientPlayNetworking.send(new Escada.Subir(ONDE)));
 		abriu("escada");
-		conferir("escada");
+		inteiro("escada");
 	}
 
 	private void espantalho() {
@@ -269,7 +295,7 @@ public final class LadoCena implements CenaNoJogo {
 		palco.fazerNoServidor(p -> Espantalhos.testeDono(p, ONDE, new UUID(7, 7), "Bia"));
 		palco.fazerNoCliente(mc -> ClientPlayNetworking.send(new Espantalhos.Lutar(ONDE)));
 		abriu("espantalho");
-		conferir("espantalho");
+		inteiro("espantalho");
 	}
 
 	private void cadeira() {
@@ -288,7 +314,7 @@ public final class LadoCena implements CenaNoJogo {
 		CadeiraCena.mouse(palco, 2, true);
 		CadeiraCena.mouse(palco, 20, true);
 		abriu("cadeira");
-		conferir("cadeira");
+		inteiro("cadeira");
 	}
 
 	private void noite() {
@@ -300,7 +326,7 @@ public final class LadoCena implements CenaNoJogo {
 		palco.conferir(NoiteCena.ateAFase(palco, "RODA", 400) && NoiteCena.ateAFase(palco, "ESPERA", 900), "e vem o desafio");
 		palco.fazerNoServidor(p -> NoiteDosSete.testeLutar(p, ids.subList(0, 3)));
 		abriu("noite");
-		conferir("noite");
+		inteiro("noite");
 		fugir();
 		palco.fazerNoServidor(NoiteDosSete::testeDesfazer);
 	}
@@ -360,7 +386,7 @@ public final class LadoCena implements CenaNoJogo {
 		semFaixa();
 		final double[][] v = vultos(palco);
 		if ("à esquerda".equals(lado))
-			palco.conferir(v[0][2] < v[1][0], String.format(Locale.ROOT, "%s: o seu não tapa o outro (acaba em x %.0f, o outro começa em %.0f)", nome, v[0][2], v[1][0]));
+			palco.conferir(v[0][2] < v[1][0] && v[1][3] < PAINEL, String.format(Locale.ROOT, "%s: o outro aparece inteiro (o seu acaba em x %.0f; ele, de x %.0f, com os pés em y %.0f)", nome, v[0][2], v[1][0], v[1][3]));
 		palco.foto("pouso_" + nome);
 		fugir();
 		palco.comando("effect clear @p");

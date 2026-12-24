@@ -238,11 +238,15 @@ public final class EstruturasCena implements CenaNoJogo {
 
 	/** A estrutura passa a valer para o jogo: é assim que a fortaleza e a cabana pedem os bichos delas. */
 	static void registrar(ServerLevel m, Holder.Reference<Structure> e, ChunkPos onde) {
-		final var fonte = m.getChunkSource();
-		final StructureStart comeco = e.value().generate(e, m.dimension(), m.registryAccess(), fonte.getGenerator(), fonte.getGenerator().getBiomeSource(), fonte.randomState(), m.getStructureManager(), m.getSeed(), onde,
-				0, m, b -> true);
+		final StructureStart comeco = comeco(m, e, onde);
 		if (comeco.isValid())
 			registrar(m, e.value(), comeco, onde);
+	}
+
+	/** As peças que o jogo escolheria para esta construção aqui, ainda fora do mundo. */
+	static StructureStart comeco(ServerLevel m, Holder.Reference<Structure> e, ChunkPos onde) {
+		final var fonte = m.getChunkSource();
+		return e.value().generate(e, m.dimension(), m.registryAccess(), fonte.getGenerator(), fonte.getGenerator().getBiomeSource(), fonte.randomState(), m.getStructureManager(), m.getSeed(), onde, 0, m, b -> true);
 	}
 
 	private static void registrar(ServerLevel m, Structure tipo, StructureStart comeco, ChunkPos onde) {

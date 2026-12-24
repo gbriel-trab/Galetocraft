@@ -2,6 +2,9 @@
 	"values": [
 		"galetocraft:sitio_fazenda",
 		"galetocraft:vila_fazenda",
-		"galetocraft:cidade_fazenda"
+		"galetocraft:cidade_fazenda",
+		"galetocraft:sitio_praia",
+		"galetocraft:vila_praia",
+		"galetocraft:cidade_praia"
 	]
 }

@@ -2,6 +2,9 @@ package br.galetocraft.teste.cena;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -9,8 +12,12 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 import br.galetocraft.client.tela.AvisoDaVila;
+import br.galetocraft.client.tela.TelaLoja;
+import br.galetocraft.comercio.Loja;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.mapa.Lugares;
 import br.galetocraft.registro.BlocoDoTerreiro;
@@ -24,17 +31,20 @@ import br.galetocraft.vila.PovoEntity;
 import br.galetocraft.vila.Vila;
 import br.galetocraft.vila.Vilas;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.commands.PlaceCommand;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ClipContext;
@@ -50,14 +60,18 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
  * As vilas de pé num mundo plano: um sítio, uma vila e uma cidade inteiros, com a gente vivendo o dia. GALETO_VILA=sitio,cidade
- * escolhe quais; GALETO_ESTILO troca o estilo (fazenda). As fotos são do alto, da rua e de dentro, de dia, à tardinha e de noite.
+ * escolhe quais (custo mede a geração; muitas, vinte vilas com alguém em cada uma); GALETO_ESTILO troca o estilo (fazenda). As fotos
+ * são do alto, da rua e de dentro, de dia, à tardinha e de noite.
  */
 public final class VilaCena implements CenaNoJogo {
 	private static final String ESTILO = System.getenv().getOrDefault("GALETO_ESTILO", "fazenda");
+	/** Quantos moradores se veem, no mínimo, de qualquer beira do largo durante o dia. */
+	private static final Map<String, Integer> A_VISTA = Map.of("sitio", 1, "vila", 3, "cidade", 6);
 	/** RAIO: em pedaços do mundo, o que a maior das vilas alcança. */
 	private static final int CHAO = -60, RAIO = 7;
 
@@ -86,7 +100,7 @@ public final class VilaCena implements CenaNoJogo {
 		palco.limpar();
 		palco.bando("taturico:20");
 		Relogio.comandos(palco, "gamemode creative @p", "gamerule advance_time false", "time set 2000", "weather clear");
-		desenharLonge(palco, 9);
+		desenharLonge(palco, 10);
 		if (quais.contains("sitio"))
 			sitio(palco);
 		if (quais.contains("vila"))
@@ -94,7 +108,9 @@ public final class VilaCena implements CenaNoJogo {
 		if (quais.contains("cidade"))
 			cidade(palco);
 		if (quais.contains("custo"))
-			custoDeErguer(palco);
+			custoDeGerar(palco);
+		if (quais.contains("muitas"))
+			muitas(palco);
 		desenharLonge(palco, 4);
 		palco.comando("forceload remove all");
 		palco.limpar();
@@ -134,17 +150,21 @@ public final class VilaCena implements CenaNoJogo {
 	static Lugar erguer(Palco palco, String tamanho, int x, int z) {
 		palco.comando("gamemode creative @p");
 		palco.log(tamanho + " de pé em " + (int) por(palco, "galetocraft:" + tamanho + "_" + ESTILO, x, z) + " ms");
-		final Lugar l = palco.noServidor(p -> {
-			final StructureStart s = ((ServerLevel) p.level()).structureManager().startsForStructure(new ChunkPos(new BlockPos(x, 0, z)), t -> true).getFirst();
-			final BoundingBox b = s.getPieces().getFirst().getBoundingBox();
-			return new Lugar(tamanho, new BlockPos((b.minX() + b.maxX()) / 2, b.minY() + 1, (b.minZ() + b.maxZ()) / 2), s.getBoundingBox(),
-					((PoolElementStructurePiece) s.getPieces().getFirst()).getRotation());
-		});
+		final Lugar l = lugar(palco, tamanho, x, z);
 		palco.log(tamanho + ": praça em " + l.praca.toShortString() + ", giro " + l.giro + ", " + l.caixa);
 		palco.conferirIgual(CHAO, l.praca.getY(), tamanho + ": o chão da praça é o chão do mundo");
 		palco.conferirIgual(0, palco.noServidor(p -> EstruturasCena.marcas((ServerLevel) p.level(), new ChunkPos(new BlockPos(x, 0, z)), RAIO)), tamanho + ": blocos de montagem esquecidos");
 		palco.comando("forceload remove all"); // daqui em diante ela carrega, dorme e volta do disco como no jogo de todo dia
 		return l;
+	}
+
+	private static Lugar lugar(Palco palco, String tamanho, int x, int z) {
+		return palco.noServidor(p -> {
+			final StructureStart s = ((ServerLevel) p.level()).structureManager().startsForStructure(new ChunkPos(new BlockPos(x, 0, z)), t -> true).getFirst();
+			final BoundingBox b = s.getPieces().getFirst().getBoundingBox();
+			return new Lugar(tamanho, new BlockPos((b.minX() + b.maxX()) / 2, b.minY() + 1, (b.minZ() + b.maxZ()) / 2), s.getBoundingBox(),
+					((PoolElementStructurePiece) s.getPieces().getFirst()).getRotation());
+		});
 	}
 
 	private static void voar(Palco palco) {
@@ -169,7 +189,9 @@ public final class VilaCena implements CenaNoJogo {
 		olhar(palco, olho, alvo);
 		palco.fazerNoCliente(mc -> mc.options.hideGui = true);
 		palco.esperar(30);
-		palco.esperarAte(200, () -> palco.noCliente(mc -> mc.levelRenderer.hasRenderedAllSections()));
+		palco.esperarAte(300, () -> palco.noServidor(p -> p.level().getEntitiesOfClass(PovoEntity.class, AABB.ofSize(olho, 2.6, 2, 2.6)).isEmpty())); // alguém passando bem na frente da câmera
+		final int[] pronto = {0};
+		palco.esperarAte(300, () -> (pronto[0] = palco.noCliente(mc -> mc.levelRenderer.hasRenderedAllSections()) ? pronto[0] + 1 : 0) >= 8); // um pedaço que acaba de chegar abre a vista para o seguinte
 		palco.foto(nome);
 		palco.fazerNoCliente(mc -> mc.options.hideGui = false);
 	}
@@ -208,15 +230,53 @@ public final class VilaCena implements CenaNoJogo {
 		});
 	}
 
-	/** Quem está enfiado num bloco, na água, no ar, fora da vila ou sentado onde não há banco. */
+	/** Quem tenta andar e não sai do lugar. */
+	static List<String> emperrados(Palco palco) {
+		return palco.noServidor(p -> AcessoVilas.acordados((ServerLevel) p.level()).stream().filter(AcessoVilas::emperrada).map(e -> e.getName().getString() + " (" + e.oficio() + ") em " + e.position() + ": " + AcessoVilas.faz(e)).toList());
+	}
+
+	/** O tempo passa de um em um segundo, e ninguém pode sumir de um lugar e aparecer em outro, nem pular um balcão: devolve quem fez isso. */
+	private static List<String> semSaltos(Palco palco, int ticks) {
+		final Map<UUID, Vec3> antes = new HashMap<>();
+		final List<String> saltos = new ArrayList<>();
+		for (int i = 0; i < ticks; i += 20) {
+			Relogio.acelerar(palco, 20);
+			palco.fazerNoServidor(p -> {
+				for (PovoEntity e : AcessoVilas.acordados((ServerLevel) p.level())) {
+					final Vec3 a = antes.put(e.getUUID(), e.position());
+					if (a != null && !a.closerThan(e.position(), 5))
+						saltos.add(e.getName().getString() + " (" + e.oficio() + ") de " + a + " para " + e.position() + ": " + AcessoVilas.faz(e));
+				}
+				saltos.addAll(emCimaDeBanca((ServerLevel) p.level()));
+			});
+		}
+		return saltos;
+	}
+
+	private static List<String> emCimaDeBanca(ServerLevel m) {
+		return AcessoVilas.casas(m).stream().filter(c -> c.oficio() != null && c.oficio() != Oficio.BENZEDEIRA)
+				.flatMap(c -> m.getEntitiesOfClass(PovoEntity.class, new AABB(c.posto()).inflate(2, 0, 2), e -> e.getY() > c.posto().getY() + 0.4).stream()
+						.map(e -> e.getName().getString() + " (" + e.oficio() + ") em cima da banca " + c.oficio() + ", em " + e.position() + ": " + AcessoVilas.faz(e))).toList();
+	}
+
+	/** Quem está enfiado num bloco, na água, no ar, fora da vila ou sentado onde não há banco, e continua assim meio segundo depois: quem sobe um degrau sai do chão por um instante. */
 	static List<String> malPostos(Palco palco, Lugar l) {
-		return palco.noServidor(p -> AcessoVilas.acordados((ServerLevel) p.level()).stream().filter(e -> !AcessoVilas.naPorta(e)).filter(e -> {
+		final Set<UUID> antes = palco.noServidor(p -> malPostas(p, l).map(PovoEntity::getUUID).collect(Collectors.toSet()));
+		if (antes.isEmpty())
+			return List.of();
+		palco.esperar(10);
+		return palco.noServidor(p -> malPostas(p, l).filter(e -> antes.contains(e.getUUID()))
+				.map(e -> e.getName().getString() + " (" + e.oficio() + ") em " + e.position() + (AcessoVilas.sentada(e) ? " sentada" : "") + ": " + AcessoVilas.faz(e)).toList());
+	}
+
+	private static Stream<PovoEntity> malPostas(ServerPlayer p, Lugar l) {
+		return AcessoVilas.acordados((ServerLevel) p.level()).stream().filter(e -> !AcessoVilas.naPorta(e)).filter(e -> {
 			if (AcessoVilas.sentada(e))
 				return !(e.level().getBlockState(e.blockPosition()).getBlock() instanceof StairBlock);
 			final AABB corpo = e.getBoundingBox().deflate(0.08, 0.05, 0.08);
 			return !e.level().noBlockCollision(e, corpo) || e.isInWater() || !l.caixa.isInside(e.blockPosition())
 					|| e.level().noBlockCollision(e, e.getBoundingBox().move(0, -0.6, 0));
-		}).map(e -> e.getName().getString() + " (" + e.oficio() + ") em " + e.position() + (AcessoVilas.sentada(e) ? " sentada" : "") + ": " + AcessoVilas.faz(e)).toList());
+		});
 	}
 
 	static void bancasDeAcordo(Palco palco, Lugar l, int hora) {
@@ -249,7 +309,7 @@ public final class VilaCena implements CenaNoJogo {
 			for (boolean andou = true; andou && !faltam.isEmpty();) {
 				andou = false;
 				for (BlockPos f : List.copyOf(faltam))
-					for (BlockPos de : chegou.stream().filter(b -> b.closerThan(f, 50)).sorted(java.util.Comparator.comparingDouble(b -> b.distSqr(f))).limit(4).toList()) {
+					for (BlockPos de : chegou.stream().filter(b -> b.closerThan(f, 50)).sorted(Comparator.comparingDouble(b -> b.distSqr(f))).limit(4).toList()) {
 						e.snapTo(Vec3.atBottomCenterOf(de));
 						e.setOnGround(true);
 						final var caminho = e.getNavigation().createPath(f, 0);
@@ -285,12 +345,35 @@ public final class VilaCena implements CenaNoJogo {
 		Relogio.acelerar(palco, 60); // cada casa olha em volta uma vez por segundo
 	}
 
-	/** No meio da vila, com o terreno dela inteiro de pé e acordado: ela dorme no disco quando ninguém está perto. */
+	/** No meio da vila, com o terreno dela inteiro de pé e acordado: ela dorme no disco quando ninguém está perto. De olho no céu, que se desenha depressa. */
 	static void naPraca(Palco palco, Lugar l) {
-		olhar(palco, l.ponto(0, 14, 6), l.ponto(0, 0, 0));
-		palco.carregar(l.caixa.minX(), l.caixa.minZ(), l.caixa.maxX(), l.caixa.maxZ());
-		palco.acordar(48);
+		olhar(palco, l.ponto(0, 14, 6), l.ponto(0, 99, 5));
+		inteira(palco, l);
 		Relogio.acelerar(palco, 160); // quem não achou lugar na rua sai pela porta, um de cada vez
+	}
+
+	/**
+	 * Espera acordar a vila em volta de quem chegou, até onde o servidor do teste mexe com gente (5 pedaços). Ele traz o terreno aos
+	 * poucos, entre um tick e outro, e o que o forceload segurava ainda some e volta do disco.
+	 */
+	private static void inteira(Palco palco, Lugar l) {
+		int seguidas = 0;
+		List<ChunkPos> dormem = List.of();
+		for (int i = 0; i < 1200 && seguidas < 4; i++) {
+			palco.esperar(5);
+			dormem = palco.noServidor(p -> {
+				final List<ChunkPos> d = new ArrayList<>();
+				final ChunkPos aqui = p.chunkPosition();
+				for (int x = Math.max(l.caixa.minX() >> 4, aqui.x - 4); x <= Math.min(l.caixa.maxX() >> 4, aqui.x + 4); x++)
+					for (int z = Math.max(l.caixa.minZ() >> 4, aqui.z - 4); z <= Math.min(l.caixa.maxZ() >> 4, aqui.z + 4); z++)
+						if (!((ServerLevel) p.level()).isPositionEntityTicking(new BlockPos(x << 4, 0, z << 4)))
+							d.add(new ChunkPos(x, z));
+				return d;
+			});
+			seguidas = dormem.isEmpty() ? seguidas + 1 : 0;
+		}
+		if (seguidas < 4)
+			throw new AssertionError(l.tamanho + ": o terreno da vila não acordou inteiro; faltam " + dormem);
 	}
 
 	// ---------------------------------------------------------------- cada tamanho
@@ -327,16 +410,18 @@ public final class VilaCena implements CenaNoJogo {
 		fotos(palco, l);
 		umDia(palco, l);
 		rinha(palco, l);
+		lojas(palco, l);
 		quebrar(palco, l);
 	}
 
 	private static void cidade(Palco palco) {
 		final Lugar l = erguer(palco, "cidade", 5000, 0);
 		geral(palco, l);
-		desenharLonge(palco, 12);
+		desenharLonge(palco, 14);
 		fotos(palco, l);
-		desenharLonge(palco, 9);
+		desenharLonge(palco, 10);
 		peso(palco, l);
+		lotada(palco, l);
 	}
 
 	static void geral(Palco palco, Lugar l) {
@@ -355,6 +440,7 @@ public final class VilaCena implements CenaNoJogo {
 		palco.conferirIgual(nomes.size(), Set.copyOf(nomes).size(), l.tamanho + ": não há dois moradores com o mesmo nome");
 		final Map<String, Long> corpos = moradores.stream().collect(Collectors.groupingBy(g -> g.replaceAll(".*/", ""), Collectors.counting()));
 		palco.conferir(corpos.values().stream().mapToLong(x -> x).max().orElse(0) <= moradores.size() / 6 + 2, l.tamanho + ": os corpos se repartem entre os moradores (" + corpos + ")");
+		int prosas = vida(palco, l, "ao chegar");
 		tudoSeAlcanca(palco, l);
 		// ir embora e voltar três vezes: some tudo, volta tudo igual
 		final List<String> quem = gente(palco);
@@ -362,6 +448,9 @@ public final class VilaCena implements CenaNoJogo {
 			longe(palco, l);
 			palco.conferirIgual(0, noMundo(palco), l.tamanho + ": sem ninguém por perto não fica ninguém (" + vez + ")");
 			naPraca(palco, l);
+			final List<String> falta = palco.noServidor(p -> AcessoVilas.faltam((ServerLevel) p.level()));
+			if (!falta.isEmpty())
+				palco.log("faltam: " + falta);
 			palco.conferirIgual(quem, gente(palco), l.tamanho + ": volta a mesma gente (" + vez + ")");
 		}
 		// dois minutos de vida
@@ -370,7 +459,11 @@ public final class VilaCena implements CenaNoJogo {
 			Relogio.acelerar(palco, 400);
 			palco.conferirIgual(List.of(), malPostos(palco, l), l.tamanho + ": ninguém mal posto depois de " + (i + 1) * 20 + " segundos");
 			palco.conferirIgual(List.of(), umNoOutro(palco), l.tamanho + ": ninguém no lugar de outro depois de " + (i + 1) * 20 + " segundos");
+			palco.conferirIgual(List.of(), emperrados(palco), l.tamanho + ": ninguém emperrado depois de " + (i + 1) * 20 + " segundos");
+			palco.conferirIgual(List.of(), palco.noServidor(p -> emCimaDeBanca((ServerLevel) p.level())), l.tamanho + ": ninguém em cima de banca depois de " + (i + 1) * 20 + " segundos");
+			prosas += vida(palco, l, "depois de " + (i + 1) * 20 + " segundos");
 		}
+		palco.conferir(prosas >= 4, l.tamanho + ": durante o dia há gente de prosa na rua (" + prosas + " conversas em 7 olhadas)");
 		final List<Vec3> depois = palco.noServidor(p -> AcessoVilas.acordados((ServerLevel) p.level()).stream().map(PovoEntity::position).toList());
 		palco.log("o que fazem: " + palco.noServidor(p -> AcessoVilas.acordados((ServerLevel) p.level()).stream().map(e -> e.oficio() + ": " + AcessoVilas.faz(e)).toList()));
 		int andaram = 0;
@@ -379,6 +472,78 @@ public final class VilaCena implements CenaNoJogo {
 				andaram++;
 		palco.log(andaram + " de " + depois.size() + " em outro lugar depois de dois minutos");
 		palco.conferir(andaram >= casas.stream().filter(c -> c.oficio() == null).mapToInt(AcessoVilas.Casa::gente).sum() / 3, l.tamanho + ": quem mora aqui passeia");
+	}
+
+	/** O largo está vivo: de qualquer beira dele se vê gente, e os galetos da terra andam por ali. Devolve quantas conversas há na rua. */
+	private static int vida(Palco palco, Lugar l, String quando) {
+		final List<Integer> aVista = palco.noServidor(p -> IntStream.range(0, 8).map(i -> {
+			final double giro = i * Math.PI / 4;
+			final Vec3 olho = l.ponto(Math.cos(giro) * 10.5, 1.62, Math.sin(giro) * 10.5), rumo = l.ponto(0, 1.62, 0).subtract(olho).normalize();
+			return (int) AcessoVilas.acordados((ServerLevel) p.level()).stream().filter(e -> e.oficio() == Oficio.MORADOR).map(e -> e.getEyePosition()).filter(e -> {
+				final Vec3 ate = e.subtract(olho);
+				return ate.length() < 48 && ate.multiply(1, 0, 1).normalize().dot(rumo) > Math.cos(Math.toRadians(50)) // o que cabe na tela
+						&& p.level().clip(new ClipContext(olho, e, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, p)).getType() == HitResult.Type.MISS;
+			}).count();
+		}).boxed().toList());
+		final List<String> galetos = palco.noServidor(p -> Palco.galetos(p).stream().filter(g -> g.position().closerThan(Vec3.atBottomCenterOf(l.praca), 26))
+				.map(g -> String.format(Locale.ROOT, "%s a %.0f", g.especie(), g.position().distanceTo(Vec3.atBottomCenterOf(l.praca)))).toList());
+		final List<String> pares = palco.noServidor(p -> AcessoVilas.acordados((ServerLevel) p.level()).stream().filter(e -> AcessoVilas.companhia(e) != null && e.getId() < AcessoVilas.companhia(e).getId())
+				.map(e -> e.oficio().id() + " e " + AcessoVilas.companhia(e).oficio().id()).sorted().toList());
+		palco.log(l.tamanho + " " + quando + ": moradores à vista de cada beira " + aVista + ", galetos " + galetos + ", de prosa " + pares);
+		palco.conferir(Collections.min(aVista) >= A_VISTA.get(l.tamanho), l.tamanho + ": de toda beira do largo se vê gente " + quando + " (" + aVista + ")");
+		palco.conferir(galetos.size() >= 2, l.tamanho + ": os galetos da terra estão no largo " + quando + " (" + galetos + ")");
+		return pares.size();
+	}
+
+	/** Nada na frente do rosto nem dos ombros dela. */
+	private static boolean vistoInteiro(ServerPlayer p, Vec3 de, PovoEntity quem) {
+		final Vec3 lado = quem.getEyePosition().subtract(de).multiply(1, 0, 1).normalize().yRot((float) Math.PI / 2).scale(0.35);
+		return Stream.of(new Vec3(0, 0.1, 0), new Vec3(0, -0.6, 0).add(lado), new Vec3(0, -0.6, 0).subtract(lado))
+				.allMatch(d -> p.level().clip(new ClipContext(de, quem.getEyePosition().add(d), ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, p)).getType() == HitResult.Type.MISS);
+	}
+
+	/** Duas pessoas de prosa (ou alguém comprando), vistas por quem passa perto: a foto sai quando uma delas fala. */
+	private static void prosa(Palco palco, Lugar l, boolean naBanca, String nome) {
+		for (int vez = 0; vez < 30; vez++) {
+			final Vec3[] vista = palco.noServidor(p -> {
+				for (double folga : new double[] { 2.8, 1.2 }) // melhor sem poste de barraca encostado na câmera
+					for (PovoEntity e : AcessoVilas.acordados((ServerLevel) p.level())) {
+						final PovoEntity o = AcessoVilas.companhia(e);
+						if (o == null || e.oficio() != Oficio.MORADOR || naBanca == (o.oficio() == Oficio.MORADOR))
+							continue;
+						final Vec3 meio = e.getEyePosition().add(o.getEyePosition()).scale(0.5), lado = o.position().subtract(e.position()).multiply(1, 0, 1).normalize().yRot((float) Math.PI / 2);
+						for (double longe : new double[] { 4.2, 3.6, 3 })
+							for (int giro : new int[] { 0, 180, 25, -25, 155, -155, 50, -50, 130, -130 }) {
+								final Vec3 de = meio.add(lado.yRot((float) Math.toRadians(giro)).scale(longe)).add(0, 0.25, 0);
+								if (p.level().noBlockCollision(null, AABB.ofSize(de, folga, 1, folga)) && Stream.of(e, o).allMatch(quem -> vistoInteiro(p, de, quem))
+										&& p.level().getEntitiesOfClass(PovoEntity.class, new AABB(de, meio).inflate(0.6), x -> x != e && x != o).isEmpty())
+									return new Vec3[] { de, meio.add(0, 0.2, 0), e.position() };
+							}
+					}
+				return null;
+			});
+			if (vista == null) {
+				Relogio.acelerar(palco, 200);
+				continue;
+			}
+			olhar(palco, vista[0], vista[1]);
+			for (int i = 0; i < 60; i++) {
+				Relogio.acelerar(palco, 10);
+				final int fala = palco.noServidor(p -> {
+					final List<PovoEntity> ali = p.level().getEntitiesOfClass(PovoEntity.class, AABB.ofSize(vista[2], 1, 2, 1), e -> AcessoVilas.companhia(e) != null);
+					if (ali.isEmpty())
+						return -1; // acabou a conversa
+					return Stream.of(ali.getFirst(), AcessoVilas.companhia(ali.getFirst())).anyMatch(e -> e.fala().getContents() instanceof TranslatableContents t && t.getKey().contains("vila.prosa.")) ? 1 : 0;
+				});
+				if (fala < 0)
+					break;
+				if (fala == 1 || naBanca && i >= 6) {
+					foto(palco, vista[0], vista[1], nome);
+					return;
+				}
+			}
+		}
+		palco.conferir(false, l.tamanho + ": " + (naBanca ? "ninguém comprou nada em toda a tarde" : "ninguém disse nada de prosa em toda a tarde"));
 	}
 
 	static void fotos(Palco palco, Lugar l) {
@@ -401,6 +566,9 @@ public final class VilaCena implements CenaNoJogo {
 		palco.comando("time set 3000");
 		naPraca(palco, l);
 		Relogio.acelerar(palco, 500);
+		prosa(palco, l, false, n + "_prosa");
+		if (!n.equals("sitio"))
+			prosa(palco, l, true, n + "_freguesia");
 		int i = 0;
 		for (AcessoVilas.Casa c : casas(palco, l).stream().filter(AcessoVilas.Casa::porta).limit(8).toList())
 			casa(palco, c, n + "_casa_" + i++);
@@ -413,7 +581,16 @@ public final class VilaCena implements CenaNoJogo {
 	static void doAlto(Palco palco, Lugar l, String nome) {
 		final Vec3 meio = Vec3.atCenterOf(l.caixa.getCenter()).with(net.minecraft.core.Direction.Axis.Y, l.praca.getY()), fora = l.ponto(0.55, 0, 0.83).subtract(l.ponto(0, 0, 0));
 		final double tamanho = Math.max(l.caixa.getXSpan(), l.caixa.getZSpan()) - 24; // a caixa de uma construção sobra 12 de cada lado
-		foto(palco, meio.add(fora.scale(tamanho * 0.5)).add(0, tamanho * 0.46, 0), meio, nome);
+		final Vec3 olho = meio.add(fora.scale(tamanho * 0.42)).add(0, tamanho * 0.42, 0);
+		olhar(palco, olho, meio);
+		palco.esperarAte(600, () -> palco.noCliente(mc -> { // de tão alto se vê a vila toda, e um pedaço só é desenhado quando os vizinhos dele já chegaram
+			for (int x = (l.caixa.minX() + 12 >> 4) - 1; x <= (l.caixa.maxX() - 12 >> 4) + 1; x++)
+				for (int z = (l.caixa.minZ() + 12 >> 4) - 1; z <= (l.caixa.maxZ() - 12 >> 4) + 1; z++)
+					if (!mc.level.getChunkSource().hasChunk(x, z))
+						return false;
+			return true;
+		}));
+		foto(palco, olho, meio, nome);
 	}
 
 	/** De quem acabou de entrar no largo. */
@@ -422,8 +599,13 @@ public final class VilaCena implements CenaNoJogo {
 	}
 
 	private static void banca(Palco palco, AcessoVilas.Casa c, String nome) {
-		final Vec3 b = Vec3.atBottomCenterOf(c.onde()), frente = Vec3.atLowerCornerOf(c.frente().getUnitVec3i()), lado = Vec3.atLowerCornerOf(c.frente().getClockWise().getUnitVec3i());
-		foto(palco, b.add(frente.scale(3.6)).add(lado.scale(1.4)).add(0, 2.1, 0), b.add(0, 1.4, 0), nome);
+		foto(palco, freguesDe(c), Vec3.atBottomCenterOf(c.onde()).add(0, 1.4, 0), nome);
+	}
+
+	/** Os olhos de quem chega para comprar nesta banca. */
+	private static Vec3 freguesDe(AcessoVilas.Casa c) {
+		final Vec3 frente = Vec3.atLowerCornerOf(c.frente().getUnitVec3i()), lado = Vec3.atLowerCornerOf(c.frente().getClockWise().getUnitVec3i());
+		return Vec3.atBottomCenterOf(c.onde()).add(frente.scale(3.6)).add(lado.scale(1.4)).add(0, 2.1, 0);
 	}
 
 	/** Uma foto do primeiro destes lugares que não tenha um poste, uma parede ou alguém na cara: conta o quanto se vê para os lados do alvo. */
@@ -437,7 +619,7 @@ public final class VilaCena implements CenaNoJogo {
 				final Vec3 d = alvo.subtract(de);
 				final float giro = (float) Math.toDegrees(Math.atan2(-d.x, d.z)), queda = (float) -Math.toDegrees(Math.atan2(d.y, d.horizontalDistance()));
 				double visto = 0;
-				for (int i = -3; i <= 3; i++)
+				for (int i = -4; i <= 4; i++)
 					for (int j = -1; j <= 1; j++)
 						visto += Math.sqrt(p.level().clip(new ClipContext(de, de.add(Vec3.directionFromRotation(queda + j * 14, giro + i * 14).scale(16)), ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, p)).getLocation().distanceTo(de));
 				if (visto > mais + 4) {
@@ -453,7 +635,7 @@ public final class VilaCena implements CenaNoJogo {
 	/** De fora da entrada, olhando para dentro: a placa diz onde ela é e para que lado se chega. */
 	static void entrada(Palco palco, Lugar l, String nome) {
 		final Vec3[] vista = palco.noServidor(p -> {
-			final BlockEntity placa = placas(p.level(), l).stream().min(java.util.Comparator.comparingDouble(b -> b.getBlockPos().distSqr(l.praca))).orElse(null);
+			final BlockEntity placa = placas(p.level(), l).stream().min(Comparator.comparingDouble(b -> b.getBlockPos().distSqr(l.praca))).orElse(null);
 			if (placa == null)
 				return new Vec3[] { l.ponto(0, 3.2, 20), l.ponto(0, 2.6, 0) };
 			final Vec3 meio = Vec3.atCenterOf(placa.getBlockPos()), fora = Vec3.atLowerCornerOf(placa.getBlockState().getValue(BlocoDoTerreiro.FACING).getUnitVec3i());
@@ -520,7 +702,7 @@ public final class VilaCena implements CenaNoJogo {
 		palco.conferir(sentados >= 1, "vila: à tardinha tem gente sentada");
 		int[] luzes = palco.noServidor(p -> AcessoVilas.luzes((ServerLevel) p.level(), l.caixa));
 		palco.conferir(luzes[0] == luzes[1] && luzes[1] > 0, "vila: às 18h30 as janelas estão acesas (" + Arrays.toString(luzes) + ")");
-		foto(palco, l.ponto(-9, 2.4, 9), l.ponto(8, 2.2, -8), "vila_18h30");
+		daPraca(palco, l, "vila_18h30");
 		Relogio.acelerar(palco, 5000); // 17500
 		luzes = palco.noServidor(p -> AcessoVilas.luzes((ServerLevel) p.level(), l.caixa));
 		palco.log("23h30: " + gente(palco) + ", luzes " + Arrays.toString(luzes) + " " + palco.noServidor(p -> AcessoVilas.acordados((ServerLevel) p.level()).stream().map(AcessoVilas::faz).toList()));
@@ -530,7 +712,8 @@ public final class VilaCena implements CenaNoJogo {
 		luzes = palco.noServidor(p -> AcessoVilas.luzes((ServerLevel) p.level(), l.caixa));
 		palco.conferirIgual(0, luzes[0], "vila: às 3h todas as janelas estão apagadas");
 		palco.conferirIgual(0, noMundo(palco), "vila: às 3h não há ninguém na rua");
-		Relogio.acelerar(palco, 5600); // 2600
+		palco.conferirIgual(List.of(), semSaltos(palco, 5600), "vila: de manhã todo mundo sai de casa e chega andando"); // 2600
+		palco.conferirIgual(List.of(), emperrados(palco), "vila: ninguém emperrado na porta de manhã");
 		palco.log("8h30: " + gente(palco));
 		bancasDeAcordo(palco, l, palco.noServidor(p -> (int) (p.level().getDayTime() % 24000)));
 		palco.conferirIgual(List.of(), malPostos(palco, l), "vila: ninguém mal posto de manhã");
@@ -539,7 +722,7 @@ public final class VilaCena implements CenaNoJogo {
 		final long moradores = gente(palco).stream().filter(g -> g.toLowerCase(Locale.ROOT).contains("morador")).count();
 		palco.comando("weather rain");
 		palco.esperar(120);
-		foto(palco, l.ponto(-9, 2.4, 9), l.ponto(8, 2.2, -8), "vila_chuva");
+		daPraca(palco, l, "vila_chuva");
 		Relogio.acelerar(palco, 1300);
 		final long naChuva = gente(palco).stream().filter(g -> g.toLowerCase(Locale.ROOT).contains("morador")).count();
 		palco.log("moradores: " + moradores + " no sol, " + naChuva + " na chuva; " + palco.noServidor(p -> AcessoVilas.acordados((ServerLevel) p.level()).stream().map(e -> e.oficio() + " " + AcessoVilas.faz(e)).toList()));
@@ -564,11 +747,54 @@ public final class VilaCena implements CenaNoJogo {
 		palco.conferir(perto.stream().filter(t -> Double.parseDouble(t.split(" ")[0]) < 24).count() >= 3, "vila: quem passeia vem ver a Rinha");
 		palco.conferir(perto.stream().noneMatch(t -> Double.parseDouble(t.split(" ")[0]) < 8), "vila: ninguém no lugar da arena");
 		palco.conferirIgual(List.of(), umNoOutro(palco), "vila: a plateia não senta um no colo do outro");
+		palco.conferirIgual(List.of(), emperrados(palco), "vila: ninguém fica emperrado no caminho da Rinha");
 		palco.foto("vila_rinha");
 		RinhaNoPalco.ateOFim(palco, 40);
 		palco.esperarAte(200, () -> palco.tela().equals("nenhuma"));
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
 		palco.comando("gamemode creative @p");
+	}
+
+	/** Com o comércio de verdade: todo balcão abre a loja do ofício dele, com quem atende; clicar na pessoa dá na mesma; de noite é pela janela. */
+	private static void lojas(Palco palco, Lugar l) {
+		palco.comando("gamemode survival @p");
+		for (int hora : new int[] { 3000, 15000 }) {
+			palco.comando("time set " + hora);
+			naPraca(palco, l);
+			Relogio.acelerar(palco, 600);
+			for (AcessoVilas.Casa c : casas(palco, l).stream().filter(c -> c.oficio() != null).toList()) {
+				final BlockPos aqui = c.onde().relative(c.frente());
+				palco.comando("tp @p " + (aqui.getX() + 0.5) + " " + aqui.getY() + " " + (aqui.getZ() + 0.5));
+				palco.chegar();
+				final String nome = c.oficio().id() + (hora == 3000 ? " de dia" : " de noite");
+				final Loja balcao = abrir(palco, () -> clicar(palco, c.onde()));
+				palco.conferir(balcao != null, "vila: o balcão abre a loja: " + nome);
+				if (balcao == null)
+					continue;
+				final boolean aberta = palco.noServidor(p -> p.level().getBlockState(c.onde()).getValue(BancaBlock.ABERTA));
+				palco.conferirIgual(List.of(c.oficio(), aberta), List.of(balcao.quem().oficio(), balcao.aberta()), "vila: a loja certa, aberta ou fechada como o balcão: " + nome);
+				palco.conferir(!balcao.prateleira().isEmpty() || !balcao.servicos().isEmpty(), "vila: tem o que fazer nela: " + nome);
+				if (hora == 3000 && c.oficio() == Oficio.BODEGA)
+					palco.foto("vila_loja_" + c.oficio().id());
+				palco.fazerNoCliente(mc -> mc.setScreen(null));
+				palco.esperar(3);
+				final UUID dono = palco.noServidor(p -> AcessoVilas.acordados((ServerLevel) p.level()).stream().filter(g -> g.oficio() == c.oficio() && AcessoVilas.casa(g).equals(c.onde())).map(PovoEntity::getUUID).findFirst().orElse(null));
+				palco.conferir(!aberta || dono != null, "vila: loja aberta tem gente no balcão: " + nome);
+				if (dono == null || !aberta)
+					continue;
+				final Loja pessoa = abrir(palco, () -> palco.fazerNoServidor(p -> PovoEntity.aoClicar.accept(p, (PovoEntity) ((ServerLevel) p.level()).getEntity(dono))));
+				palco.conferir(pessoa != null && pessoa.quem().nome().getString().equals(balcao.quem().nome().getString()) && pessoa.quem().corpo() == balcao.quem().corpo() && pessoa.dias() == balcao.dias(),
+						"vila: clicar na pessoa abre a mesma loja: " + nome);
+				palco.fazerNoCliente(mc -> mc.setScreen(null));
+				palco.esperar(3);
+			}
+		}
+		palco.comando("gamemode creative @p");
+	}
+
+	private static Loja abrir(Palco palco, Runnable clique) {
+		clique.run();
+		return palco.esperarAte(60, () -> palco.tela().equals("TelaLoja")) ? palco.noCliente(mc -> ((TelaLoja) mc.screen).testeLoja()) : null;
 	}
 
 	/** Clicar numa banca, quebrar uma e pôr outra fora do lugar: a pessoa é sempre a do balcão, e ninguém fica para trás. */
@@ -590,9 +816,12 @@ public final class VilaCena implements CenaNoJogo {
 		palco.log("cliques na bodega: " + pedidos);
 		final String quem = pedidos.isEmpty() ? "" : pedidos.getFirst().replaceAll("^bodega (.*?) true .*$", "$1");
 		palco.conferirIgual(List.of("bodega " + quem + " true " + ESTILO + " true " + quem, "bodega " + quem + " true " + ESTILO + " true ninguém"), pedidos, "vila: a banca diz ao comércio quem atende, de dia e de noite");
+		olhar(palco, freguesDe(banca), Vec3.atBottomCenterOf(banca.onde()).add(0, 1.4, 0));
+		palco.esperar(20);
 		clicar(palco, banca.onde());
 		palco.esperar(5);
 		palco.foto("vila_banca_fechada");
+		palco.fazerNoCliente(mc -> mc.setScreen(null));
 		palco.comando("time set 3000");
 		Relogio.acelerar(palco, 1300);
 		// quebrada
@@ -661,20 +890,80 @@ public final class VilaCena implements CenaNoJogo {
 		palco.conferir(cheia - vazia < 1, String.format(Locale.ROOT, "cidade: a gente toda pesa pouco (%.2f ms por tick)", cheia - vazia));
 	}
 
-	/** A maior das nossas custa ao mundo no máximo o dobro da vila que ele gerava antes, as duas postas do mesmo jeito. */
-	private static void custoDeErguer(Palco palco) {
-		final double[][] ms = new double[2][3];
-		for (int vez = -1; vez < 3; vez++) // a primeira volta só esquenta a máquina
+	/** Um campo com centenas de capachos: o mundo nunca acorda mais gente do que o combinado, e esse pior caso também cabe no tick. */
+	private static void lotada(Palco palco, Lugar l) {
+		final int x = l.caixa.maxX() + 6, z = l.praca.getZ() - 10;
+		final String campo = "fill " + x + " " + CHAO + " " + z + " " + (x + 19) + " " + CHAO + " " + (z + 19) + " ";
+		olhar(palco, new Vec3(x - 8, CHAO + 14, z + 10), new Vec3(x + 10, CHAO, z + 10));
+		palco.carregar(x - 40, z - 40, x + 40, z + 40);
+		Relogio.acelerar(palco, 60);
+		final int antes = noMundo(palco);
+		palco.comando(campo + "galetocraft:capacho");
+		Relogio.acelerar(palco, 300);
+		final int cheio = noMundo(palco);
+		palco.conferirIgual(AcessoVilas.noMaximo(), cheio, "com 400 casas a mais, o mundo acorda só o combinado");
+		final double ms = tickDoMeio(palco);
+		palco.log(String.format(Locale.ROOT, "tick com %d pessoas acordadas: %.2f ms (antes eram %d)", cheio, ms, antes));
+		palco.conferir(ms < 5, String.format(Locale.ROOT, "o mundo com o máximo de gente cabe no tick (%.2f ms)", ms));
+		foto(palco, new Vec3(x - 8, CHAO + 14, z + 10), new Vec3(x + 10, CHAO, z + 10), "cidade_lotada");
+		palco.comando(campo + "air");
+		palco.esperar(10);
+		palco.conferirIgual(0L, palco.noServidor(p -> AcessoVilas.acordados((ServerLevel) p.level()).stream().filter(g -> AcessoVilas.casa(g).getX() >= x).count()), "tirados os capachos, ninguém deles fica para trás");
+	}
+
+	/** Vinte jogadores de mentira, um em cada vila, todos acordados: o dia mais cheio de um servidor. */
+	private static void muitas(Palco palco) {
+		final int quantas = 20, passo = 320, x0 = 20000;
+		desenharLonge(palco, 6);
+		palco.comando("time set 3000");
+		final List<BlockPos> campo = IntStream.range(0, quantas).mapToObj(i -> new BlockPos(x0 + i % 5 * passo, CHAO, 5000 + i / 5 * passo)).toList(), pracas = new ArrayList<>();
+		final double vazio = comVinte(palco, campo, () -> palco.log("vinte jogadores no campo: " + noMundo(palco) + " pessoas"));
+		for (int i = 0; i < quantas; i++) {
+			por(palco, "galetocraft:vila_" + ESTILO, x0 + i % 5 * passo, i / 5 * passo);
+			pracas.add(lugar(palco, "vila", x0 + i % 5 * passo, i / 5 * passo).praca);
+			palco.comando("forceload remove all");
+		}
+		final double cheio = comVinte(palco, pracas, () -> {
+			final int gente = noMundo(palco);
+			palco.log("vinte jogadores em vinte vilas: " + gente + " pessoas e " + palco.noServidor(p -> Palco.galetos(p).size()) + " galetos acordados");
+			palco.conferir(gente > 60 && gente <= AcessoVilas.noMaximo(), "vinte vilas acordam muita gente, e nunca mais que o combinado: " + gente);
+		});
+		palco.log(String.format(Locale.ROOT, "tick com vinte jogadores: %.2f ms no campo, %.2f ms nas vilas", vazio, cheio));
+		palco.conferir(cheio - vazio <= 5, String.format(Locale.ROOT, "vinte vilas com alguém em cada uma cabem no tick (%.2f ms a mais)", cheio - vazio));
+		Relogio.acelerar(palco, 100);
+		palco.conferirIgual(0, noMundo(palco), "todos foram embora, ninguém das vilas fica");
+		desenharLonge(palco, 10);
+	}
+
+	/** O tick do meio com um jogador de mentira em cada lugar destes; o de verdade fica longe de todos. */
+	private static double comVinte(Palco palco, List<BlockPos> onde, Runnable antesDeMedir) {
+		palco.comando("tp @p 20000 " + (CHAO + 90) + " 2500");
+		voar(palco);
+		final List<FakePlayer> eles = palco.noServidor(p -> IntStream.range(0, onde.size())
+				.mapToObj(i -> PesoCena.gente((ServerLevel) p.level(), 100 + i, onde.get(i).getX() + 0.5, onde.get(i).getY(), onde.get(i).getZ() + 0.5)).toList());
+		onde.forEach(o -> palco.carregar(o.getX() - 64, o.getZ() - 64, o.getX() + 64, o.getZ() + 64));
+		palco.esperar(100);
+		Relogio.acelerar(palco, 400);
+		antesDeMedir.run();
+		final double ms = tickDoMeio(palco);
+		palco.fazerNoServidor(p -> eles.forEach(f -> ((ServerLevel) p.level()).removePlayerImmediately(f, Entity.RemovalReason.DISCARDED)));
+		return ms;
+	}
+
+	/** Gerar a maior das nossas custa ao mundo no máximo o dobro da vila que ele gerava antes: vinte de cada, uma depois da outra. */
+	private static void custoDeGerar(Palco palco) {
+		final String[] quais = { "minecraft:village_plains", "galetocraft:cidade_" + ESTILO };
+		final CustoDeGerar[] custos = { new CustoDeGerar(), new CustoDeGerar() };
+		for (int vez = 0; vez < 20; vez++)
 			for (int i = 0; i < 2; i++) {
-				final double t = por(palco, i == 0 ? "minecraft:village_plains" : "galetocraft:cidade_" + ESTILO, 8000 + vez * 400, i * 400);
-				palco.comando("forceload remove all");
-				if (vez >= 0)
-					ms[i][vez] = t;
+				final ChunkPos onde = new ChunkPos(600 + vez * 3, 600);
+				final CustoDeGerar custo = custos[i];
+				final ResourceKey<Structure> qual = ResourceKey.create(Registries.STRUCTURE, Identifier.parse(quais[i]));
+				palco.fazerNoServidor(p -> custo.gerar((ServerLevel) p.level(), p.level().registryAccess().lookupOrThrow(Registries.STRUCTURE).getOrThrow(qual), onde));
 			}
-		palco.log("vila do Minecraft em " + Arrays.toString(ms[0]) + " ms; a nossa cidade em " + Arrays.toString(ms[1]) + " ms");
-		Arrays.sort(ms[0]);
-		Arrays.sort(ms[1]);
-		palco.conferir(ms[1][1] <= 2 * ms[0][1], String.format(Locale.ROOT, "erguer a cidade custa no máximo o dobro de uma vila do Minecraft (%.0f ms e %.0f ms)", ms[1][1], ms[0][1]));
+		for (int i = 0; i < 2; i++)
+			palco.log("gerar " + quais[i] + ": " + custos[i]);
+		palco.conferir(custos[1].total() <= 2 * custos[0].total(), String.format(Locale.ROOT, "gerar a cidade custa no máximo o dobro de uma vila do Minecraft (%.0f ms e %.0f ms)", custos[1].total(), custos[0].total()));
 	}
 
 	static double tickDoMeio(Palco palco) {

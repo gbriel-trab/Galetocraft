@@ -20,6 +20,7 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -36,7 +37,7 @@ public class PovoEntity extends GenteEntity {
 	private static final EntityDataAccessor<Byte> ESTADO = SynchedEntityData.defineId(PovoEntity.class, EntityDataSerializers.BYTE);
 	/** O que ela está dizendo (vazio = calada). Vai pronto, na língua de cada um: é um Component. */
 	private static final EntityDataAccessor<Component> FALA = SynchedEntityData.defineId(PovoEntity.class, EntityDataSerializers.COMPONENT);
-	private static final int SENTADO = 1, ACENANDO = 2, TRABALHANDO = 4;
+	private static final int SENTADO = 1, ACENANDO = 2, TRABALHANDO = 4, GESTICULANDO = 8;
 	private static final int TICKS_FALA = 100;
 
 	public static final EntityType<PovoEntity> TIPO = ModEntidades.registrar("povo",
@@ -61,6 +62,11 @@ public class PovoEntity extends GenteEntity {
 
 	protected static AttributeSupplier.Builder criarAtributos() {
 		return PathfinderMob.createMobAttributes().add(Attributes.MAX_HEALTH, 20).add(Attributes.MOVEMENT_SPEED, 0.3).add(Attributes.FOLLOW_RANGE, 24);
+	}
+
+	@Override
+	protected PathNavigation createNavigation(Level mundo) {
+		return PassoDeGente.navegacao(this, mundo);
 	}
 
 	@Override
@@ -146,6 +152,15 @@ public class PovoEntity extends GenteEntity {
 
 	public boolean trabalhando() {
 		return estado(TRABALHANDO);
+	}
+
+	/** De prosa: fala com a mão, mesmo sem balão. */
+	public void gesticular(boolean sim) {
+		estado(GESTICULANDO, sim);
+	}
+
+	public boolean gesticulando() {
+		return estado(GESTICULANDO);
 	}
 
 	/** Diz algo num balão por cima da cabeça, por cinco segundos. */

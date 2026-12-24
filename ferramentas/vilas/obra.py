@@ -7,12 +7,14 @@ import json
 import shutil
 
 from . import barracas, tracado as T
+from .montagem import CHAO_DE_RUA, por_dentro
 from .jogo import NOSSOS
 
 NS = "galetocraft:"
 VAZIO = "minecraft:empty"
 # distância de cada tamanho: até onde uma peça pode chegar, contada do meio da praça (o jogo aceita até 116)
-TAMANHOS = dict(sitio=dict(size=2, alcance=64), vila=dict(size=2, alcance=80), cidade=dict(size=3, alcance=104))
+TAMANHOS = dict(sitio=dict(size=3, alcance=64), vila=dict(size=3, alcance=80), cidade=dict(size=4, alcance=104))
+PARTE = NS + "parte"
 ESPALHA = dict(povoados=dict(spacing=48, separation=20, salt=10387312), cidades=dict(spacing=100, separation=40, salt=77001122))
 PESO = dict(sitio=6, vila=4)
 
@@ -58,12 +60,12 @@ class Obra:
         if (planta, cor, lado) not in self.lotes:
             p = self.m.CASAS[planta](self.e.cores[cor])
             assert p.tam[0] <= 17 and p.tam[2] <= 21, "a casa %s não cabe no lote: %s" % (planta, p.tam)
-            self.lotes[planta, cor, lado] = self.peca("casa/%d/%s_%d%s" % (moram(p), planta, cor, lado), T.lote(p) if lado == "d" else T.lote_espelhado(p))
+            self.lotes[planta, cor, lado] = self.peca("casa/%d/%s_%d%s" % (moram(p), planta, cor, lado), (T.lote if lado == "d" else T.lote_espelhado)(p, self.e))
         return self.lotes[planta, cor, lado]
 
     def grande(self, planta, cor):
         p = self.m.GRANDES[planta](self.e.cores[cor])
-        return self.peca("casa/%d/%s_%d" % (moram(p), planta, cor), T.lote(p))
+        return self.peca("casa/%d/%s_%d" % (moram(p), planta, cor), T.lote(p, self.e))
 
     def larga(self, planta):
         return self.m.CASAS[planta](self.e.cores[0]).tam[0]
@@ -82,12 +84,12 @@ class Obra:
         for o in barracas.OFICIOS:
             self.conjunto("banca/" + o, self.peca("banca/" + o, T.barraca(e, o)))
         feira = {o: self.raiz + "banca/" + o for o in barracas.OFICIOS}
-        self.conjunto("marco", self.peca("marco", T.lote(m.MARCO(e.cores[0]))))
+        self.conjunto("marco", self.peca("marco", T.lote(m.MARCO(e.cores[0]), e)))
         self.conjunto("bosque", *(self.peca("bosque_%d" % i, T.bosque(e, i)) for i in (0, 1)))
-        self.conjunto("benzedeira", *(self.peca("benzedeira_%d" % c, T.lote(m.BENZEDEIRA(e.cores[c]))) for c in (1, 3)))
-        self.conjunto("terreiro", self.peca("terreiro", T.lote(m.TERREIRO(e.cores[0]))))
-        self.conjunto("verde", *(self.peca("verde_" + k, T.lote(f(e.cores[0]))) for k, f in m.VERDES.items()))
-        self.conjunto("porteira", self.peca("porteira", T.porteira(e)))
+        self.conjunto("benzedeira", *(self.peca("benzedeira_%d" % c, T.lote(m.BENZEDEIRA(e.cores[c]), e)) for c in (1, 3)))
+        self.conjunto("terreiro", self.peca("terreiro", T.lote(m.TERREIRO(e.cores[0]), e)))
+        self.conjunto("verde", *(self.peca("verde_" + k, T.lote(f(e.cores[0]), e)) for k, f in m.VERDES.items()))
+        self.conjunto("porteira", self.peca("porteira", (e.porteira or T.porteira)(e)))
         # sítio
         self.casas("sitio/sede", [sede], cores)
         self.casas("sitio/casa_a", a1, (0, 2)), self.casas("sitio/casa_b", [n for n in a2 if n != sede] or a1, (1, 3))
@@ -113,11 +115,11 @@ class Obra:
         self.casas("cidade/fora_a", g1, (0, 1)), self.casas("cidade/fora_b", g2, (2, 3))
         fundas = [n for n in estreitas if m.CASAS[n](e.cores[0]).tam[2] <= 20]
         self.casas("cidade/dentro_o", [n for n in fundas if n not in rasas] or fundas, (2, 3)), self.casas("cidade/dentro_e", rasas, cores)
-        self.conjunto("cidade/pracinha", self.peca("cidade/pracinha", T.lote(m.PRACINHA(e.cores[0]))))
+        self.conjunto("cidade/pracinha", self.peca("cidade/pracinha", T.lote(m.PRACINHA(e.cores[0]), e)))
         self.conjunto("cidade/quintais", *(self.peca("cidade/quintais_" + k, T.quintais(e, m.TERREIRO(e.cores[0]), f(e.cores[0]), 49, saida=self.raiz + "cidade/pracinha")) for k, f in m.VERDES.items()))
-        self.conjunto("cidade/porteira", self.peca("cidade/porteira", T.porteira(e, True)))
-        self.conjunto("cidade/mirante", self.peca("cidade/mirante", T.mirante(e, True)))
-        self.conjunto("cidade/poco", self.peca("cidade/poco", T.fim_do_poco(e, True)))
+        self.conjunto("cidade/porteira", self.peca("cidade/porteira", (e.porteira or T.porteira)(e, True)))
+        self.conjunto("cidade/mirante", self.peca("cidade/mirante", (e.mirante or T.mirante)(e, True)))
+        self.conjunto("cidade/poco", self.peca("cidade/poco", (e.poco or T.fim_do_poco)(e, True)))
         r = lambda n: self.raiz + "cidade/" + n
         # (braço, lado de fora, fora do segundo trecho, dentro do segundo trecho, fim)
         for braco, fora, dentro, fim in (("no", "oeste", r("dentro_o"), r("porteira")), ("ne", "leste", r("dentro_e"), r("mirante")),
@@ -128,6 +130,19 @@ class Obra:
             self.conjunto("cidade/rua_" + braco, self.peca("cidade/rua_" + braco, T.rua(e, 21, **{fora: r("fora_a")}, segue=r("rua_%s_2" % braco), semente=10 + s, calcada=True), solta=True))
         k = self._conjuntos("cidade", ("armazem", "geminadas_a", "geminadas_b", "sul", "leste_a", "leste_b", "quintais", "rua_no", "rua_ne", "rua_so", "rua_se"), feira)
         self.conjunto("cidade/praca", self.peca("cidade/praca", T.praca_da_cidade(e, k), tamanho="cidade"))
+        return self.aliviar()
+
+    def aliviar(self):
+        """O jogo passa por todo bloco de cada peça, uma vez por pedaço de mundo que ela toca: sai o ar que sobra, e a peça larga se reparte."""
+        for nome, p in list(self.pecas.items()):
+            if nome in self.solo or nome.startswith("banca/"):
+                continue
+            p.podar(0 if nome.endswith("/praca") else T.CHAO)
+            if max(p.tam[0], p.tam[2]) > 24:
+                for i, (aqui, q, la) in enumerate(p.repartir(20, por_dentro(self, nome))):
+                    parte = "%s/parte_%d" % (nome, i)
+                    p.encaixe(*aqui, "up", VAZIO, PARTE, self.conjunto(parte, self.peca(parte, q)), topo="north")
+                    q.encaixe(*la, "down", PARTE, VAZIO, VAZIO, topo="north")
         return self
 
     def _conjuntos(self, tamanho, proprios, feira):
@@ -173,9 +188,10 @@ def gerais(estilos):
         "galetocraft/worldgen/structure_set/cidades.json": dict(placement=espalha("cidades"), structures=[dict(structure=NS + "cidade_" + e, weight=1) for e in estilos]),
         "galetocraft/tags/worldgen/structure/vilas.json": dict(values=construcoes),
         "minecraft/tags/worldgen/structure/village.json": dict(values=["#galetocraft:vilas"]),
+        "galetocraft/tags/block/chao_de_rua.json": dict(values=list(CHAO_DE_RUA)),
         # onde a rua passa por cima d'água ela vira ponte, e a beira dela continua água
         "galetocraft/worldgen/processor_list/rua.json": dict(processors=[dict(processor_type="minecraft:rule", rules=[
-            regra("minecraft:grass_block", "minecraft:water", agua),
+            *(regra("minecraft:" + b, "minecraft:water", agua) for b in ("grass_block", "sand")),
             *(regra("minecraft:" + b, "minecraft:water", dict(Name="minecraft:spruce_planks")) for b in ("dirt_path", "cobblestone", "stone_bricks", "andesite")),
             regra("minecraft:dirt_path", None, dict(Name="minecraft:grass_block", Properties=dict(snowy="false")), .06)])]),
         "galetocraft/loot_table/chests/vila/casa.json": BAU,
