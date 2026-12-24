@@ -175,9 +175,10 @@ def quintal(p, x0, x1, z0, z1, y=CHAO + 1, semente=1):
 # ------------------------------------------------------------------ a platibanda
 # Vista da rua, de cima para baixo: # branco inteiro; _ e ^ meio bloco, embaixo e em cima; / \ 7 F bloco sem um canto (o de cima à
 # esquerda, o de cima à direita, o de baixo à esquerda, o de baixo à direita); : a cor da casa, um passo para dentro; . nada.
+# (v: a folha verde do algodão.)
 # Quase todas estão pela metade, da ponta até a coluna do meio: o outro lado é o espelho. Só a voluta é torta de propósito.
 _RECORTES = {
-    7: dict(degraus="..## ..#: ###: #:#: #:#:", losango="..._ ../# _/F: #7\\: #:7#", onda=".._# ./F: /F:_ #:/# #/##", leque=".._# ./#: /F:# #7\\# #:7#"),
+    7: dict(degraus="..## ..#: ###: #:#: #:#:", losango="..._ ../# _/F: #:/# #:7#", onda=".._# ./F: /F:_ #:/# #/##", cobogo="..._ ._/# _/#: ##:# #:#:"),
     9: dict(leque="...__ ./#7# /#::# #7\\:# #:7\\# #::7#",
             degraus="...## ...#: .###: .#::: ##:## #::#: #:##:",
             losango="...._ .../# ../F: __#:: #:7\\: #::7# #:::^",
@@ -191,6 +192,7 @@ _RECORTES = {
     17: dict(leque=".......__ ...../### ..../F::# .../F\\::# ../F:7\\:# #_#::::7# #:#::/### #:#::####",
              degraus="......### ......#:: ...####:# ...#::::# ####:#### #::::#:## #:####:## #:#:##:##",
              onda=".......__ ....../F: ...../F:: /#\\_/F::: F:7#F::_# #::::_/## ##_:/####"),
+    "algodao": dict(algodao="......___ ..../#### .../F:::: ../F::_## ..#:/#7## _.#:##:## #_#:##:7# #:#:7#\\:# #:#::7vvv #:#::::vv"),
 }
 
 
@@ -214,7 +216,7 @@ def cal(c):
 def platibanda(p, c, x0, y, z, desenho):
     """O alto da fachada. (x0, y, z): o canto de baixo, de menor x; o branco fica em z e a cor atrás dele."""
     f, larg, alto = cal(c), len(desenho[0]), len(desenho)
-    forma = {"#": f.cheio(), "_": f.laje("bottom"), "^": f.laje("top"), "/": f.escada("west"), "\\": f.escada("east"), "7": f.escada("west", "top"), "F": f.escada("east", "top")}
+    forma = {"#": f.cheio(), "_": f.laje("bottom"), "^": f.laje("top"), "/": f.escada("west"), "\\": f.escada("east"), "7": f.escada("west", "top"), "F": f.escada("east", "top"), "v": "moss_block"}
     for j, linha in enumerate(desenho):
         assert len(linha) == larg, "linha torta no desenho: " + linha
         for i, q in enumerate(linha):
@@ -526,4 +528,128 @@ def casa_do_rabequeiro(c):
     mesa(p, e, 9, F + 1, 5, "candle[candles=3,lit=true]"), assento(p, 10, F + 1, 5, "west", "acacia"), assento(p, 8, F + 1, 5, "east", "acacia"), chita(p, 10, F + 3, 6, "west", *CHITAS[(E.cores.index(c) + 5) % 7])
     chamine(p, e, 2, 10, F + 4, F + 7, "smooth_quartz", "spruce_trapdoor")
     p.marcar("porta", 6, F + 1, 11, "south").marcar("quintal", 7, C + 1, 13).marcar("ponto", 6, F + 1, 2)
+    return p.fechar()
+
+
+# ------------------------------------------------------------------ prédios da cidade
+def fardos(p, x, y, z, pilha, cor="white_wool"):
+    """Fardos empilhados. pilha: quantos em cada coluna, a partir de x."""
+    for i, n in enumerate(pilha):
+        if n:
+            p.encher((x + i, y, z), (x + i, y + n - 1, z), cor)
+
+
+def armazem(c):
+    """O armazém de algodão e couro: portão largo, guincho com um fardo pendurado e o algodão aberto no alto da fachada."""
+    e, C, F = E, CHAO, CHAO + 1
+    p = Peca(17, 28, 18)
+    f = cal(c)
+    t = corpo(p, c, 1, 15, 4, 13, 8, RECORTES["algodao"]["algodao"], "btb", "btbtbtb", faces=(0, 16), piso=mistura("packed_mud*3|coarse_dirt"))
+    alpendre(p, 1, 15, 14, 15, (1, 6, 10, 15))
+    calcada_alta(p, 0, 16, 1, 3, [(5, 11)])
+    # o portão: três de largura, com a porta de gente no meio
+    p.encher((6, F + 1, 4), (10, F + 5, 4), f.cheio()).encher((7, F + 1, 4), (9, F + 4, 4), "air").encher((6, F + 5, 3), (10, F + 5, 3), f.laje("bottom"))
+    p.por(7, F + 4, 4, f.escada("west", "top")).por(9, F + 4, 4, f.escada("east", "top"))
+    p.encher((7, F + 1, 5), (9, F + 2, 5), "acacia_planks").encher((7, F + 3, 5), (9, F + 4, 5), e.vidro)
+    for x in (7, 9):
+        for y in (F + 1, F + 2):
+            p.por(x, y, 4, folha(c.folha, "north"))
+    porta(p, 8, F + 1, 5, "north", c.porta)
+    capacho(p, 8, F + 1, 4, gente=2)
+    # janela alta, com grade de ferro
+    for x in (3, 12):
+        p.encher((x, F + 4, 4), (x + 1, F + 5, 4), "iron_bars").encher((x, F + 4, 5), (x + 1, F + 5, 5), e.vidro)
+        p.encher((x - 1, F + 3, 3), (x + 2, F + 3, 3), f.laje("top")).encher((x - 1, F + 6, 3), (x + 2, F + 6, 3), f.laje("bottom"))
+        p.encher((x - 1, F + 4, 4), (x - 1, F + 5, 4), f.cheio()).encher((x + 2, F + 4, 4), (x + 2, F + 5, 4), f.cheio())
+    # o guincho e a carga na calçada
+    p.encher((8, F + 8, 2), (8, F + 8, 4), "stripped_acacia_log[axis=z]").por(8, F + 7, 2, "iron_chain[axis=y]").por(8, F + 6, 2, "white_wool")
+    for x in (6, 10):
+        p.por(x, F + 4, 3, e.luz + "[hanging=true]")
+    fardos(p, 13, F + 1, 3, (1, 2, 2)), fardos(p, 14, F + 1, 2, (1, 1)), fardos(p, 1, F + 1, 3, (2, 1), "brown_wool"), p.por(1, F + 1, 2, "brown_wool").por(3, F + 1, 3, "barrel[facing=up]")
+    banco(p, 4, F + 1, 3, "north", "acacia"), banco(p, 12, F + 1, 3, "north", "acacia")
+    # fundos: couro estirado na vara e a palha
+    porta(p, 8, F + 1, 13, "south", c.porta)
+    p.encher((7, F, 16), (9, F, 16), FUNDO)
+    for x, lado in ((1, "west"), (15, "east")):
+        janela(p, e, c, x, F + 3, 8, lado, vaso=False), janela(p, e, c, x, F + 3, 11, lado, vaso=False)
+    for x in (3, 12):
+        p.encher((x, F + 1, 14), (x + 1, F + 1, 14), "brown_wool").por(x, F + 2, 14, "brown_carpet").por(x + 1, F + 2, 14, "orange_carpet")
+    couros(p, 2, C + 1, 17, 5), couros(p, 10, C + 1, 17, 5)
+    pote(p, 7, F + 1, 14), p.por(9, F + 1, 14, "hay_block[axis=y]")
+    # dentro: fardo até o teto dos dois lados, a balança no meio e o canto de quem cuida
+    telha_de_vidro(p, t, (5, 10), (11, 10))
+    viga(p, e, 2, 14, F + 5, 9, 4, 8, 12)
+    fardos(p, 11, F + 1, 12, (2, 3, 3, 4)), fardos(p, 12, F + 1, 11, (1, 2, 3)), fardos(p, 13, F + 1, 10, (1, 2)), fardos(p, 14, F + 1, 9, (1,))
+    fardos(p, 13, F + 1, 7, (2, 3), "brown_wool"), fardos(p, 14, F + 1, 6, (2,), "brown_wool")
+    p.por(12, F + 1, 7, "brown_wool").por(12, F + 2, 7, "brown_carpet")
+    p.por(10, F + 1, 7, "barrel[facing=up]").por(10, F + 2, 7, "heavy_weighted_pressure_plate").por(10, F + 1, 8, "white_wool").por(10, F + 2, 8, "white_carpet")
+    p.encher((4, F + 1, 7), (5, F + 1, 7), e.mesa).por(4, F + 2, 7, "candle[candles=3,lit=true]").por(5, F + 2, 7, "potted_cactus"), assento(p, 4, F + 1, 8, "north", "acacia"), assento(p, 5, F + 1, 8, "north", "acacia")
+    p.por(6, F + 1, 7, "lectern[facing=south]")
+    chita(p, 2, F + 3, 7, "east", "brown", ("bricks", "orange"), ("border", "black")), chita(p, 2, F + 3, 9, "east", "orange", ("gradient", "brown"), ("border", "brown"))
+    cama(p, 2, F + 1, 11, "south", c.pano), cama(p, 3, F + 1, 11, "south", c.pano), bau(p, 5, F + 1, 12, "north"), prateleira(p, e, 5, F + 3, 12, "north", "leather", "string", "white_wool"), prateleira(p, e, 3, F + 3, 12, "north", "bread", "bowl", "apple")
+    p.marcar("porta", 8, F + 1, 14, "south").marcar("quintal", 8, C + 1, 17).marcar("ponto", 6, F + 1, 2)
+    return p.fechar()
+
+
+def couros(p, x, y, z, comprido):
+    """Couro estirado para secar numa trave, um claro e um escuro."""
+    for i in (0, comprido - 1):
+        p.encher((x + i, y, z), (x + i, y + 1, z), "acacia_fence")
+    for i in range(comprido):
+        p.por(x + i, y + 2, z, "acacia_fence")
+        if 0 < i < comprido - 1:
+            p.por(x + i, y + 2, z - 1, "%s_wall_banner[facing=north]" % ("brown", "orange", "brown")[i % 3])
+
+
+def geminadas(c):
+    """Três casinhas de parede e meia, cada uma de uma cor, de uma altura e com um recorte."""
+    e, C, F = E, CHAO, CHAO + 1
+    p = Peca(19, 21, 17)
+    k = E.cores.index(c)
+    cores = [E.cores[(k + d) % 5] for d in (0, 2, 4)]
+    p.encher((0, 0, 4), (18, F, 11), e.base).encher((1, F, 6), (17, F, 10), e.piso).encher((1, F + 1, 6), (17, F + 7, 10), "air")
+    t = Telhado(e)
+    t.duas_aguas(0, 18, 6, 13, F + 6, "bt", "btbtb")
+    lados = [(x, z) for x in (0, 18) for z in range(6, 12)] + [(x, 11) for x in range(1, 18)]
+    for x, z in lados + [(x, z) for x in (6, 12) for z in range(6, 11)]:
+        empena(p, t, (x,), (z,), F + 1)
+    t.por(p, lados)
+    p.encher((0, 0, 12), (18, F, 12), e.base).encher((0, F, 12), (18, F, 12), e.ladrilho).encher((0, F + 3, 12), (18, F + 3, 12), e.esteio + "[axis=x]")
+    for x in (0, 6, 12, 18):
+        p.encher((x, F + 1, 12), (x, F + 2, 12), e.esteio + "[axis=y]")
+    calcada_alta(p, 0, 18, 1, 3, [(1, 3), (9, 11), (13, 15)])
+    for i, alto in ((0, 6), (2, 6), (1, 7)):
+        x, cor = 6 * i, cores[i]
+        d = list(RECORTES[7].values())[(k + i) % 4]
+        topo = fachada(p, cor, x, x + 6, 4, F + 1, alto, d)
+        gigantes(p, [x + 3], 6, topo, d, x)
+    for i, cor in enumerate(cores):
+        x, f = 6 * i, cal(cor)
+        a, b = (x + 2, x + 4) if i != 1 else (x + 4, x + 2)                      # a porta e a janela; a do meio é o contrário das outras
+        p.encher((a, F + 1, 4), (a, F + 3, 4), "air").por(a, F + 3, 5, e.vidro)
+        porta(p, a, F + 1, 5, "north", cor.porta), capacho(p, a, F + 1, 4, gente=1, porta=i)
+        janela_da_rua(p, e, cor, b, F + 2, 4, k=i)
+        p.encher((x + 1, F + 4, 3), (x + 5, F + 4, 3), f.laje("bottom"))
+        porta(p, a, F + 1, 11, "south", cor.porta), janela(p, e, cor, b, F + 2, 11, "south", k=i)
+        p.encher((a - 1, F, 13), (a + 1, F, 13), FUNDO)
+        # dentro
+        cama(p, b, F + 1, 9, "south", cor.pano), bau(p, b + (1 if i != 1 else -1), F + 1, 10, "north")
+        ladrilhado(p, x + 2, 7, x + 3, 8, F, ("white", "orange", "light_blue")[i])
+        mesa(p, e, b, F + 1, 6, ("potted_cactus", "cake", "candle[candles=3,lit=true]")[i])
+        canto = x + 5 if i != 1 else x + 1
+        p.por(canto, F + 1, 7, "smoker[facing=%s]" % ("west" if i != 1 else "east")).por(canto, F + 1, 8, "barrel[facing=up]").por(canto, F + 1, 6, "decorated_pot")
+        prateleira(p, e, canto, F + 3, 8, "west" if i != 1 else "east", *(("bread", "bowl", "apple"), ("honey_bottle", "cookie", "sugar"), ("book", "string", "feather"))[i])
+        viga(p, e, x + 1, x + 5, F + 4, 8, x + 3)
+        p.marcar("porta", a, F + 1, 12, "south")
+    for x in (6, 12):
+        fico(p, x, F + 1, 1, 3)
+    banco(p, 0, F + 1, 3, "north", "acacia"), banco(p, 18, F + 1, 3, "north", "acacia")
+    # quintal: uma fileira de palma, a cisterna de todos e o varal
+    for z in (14, 16):
+        for x in range(1, 6, 2):
+            palma(p, x, C + 1, z, 1 + (x + z) % 4 // 3, x != 3)
+    cisterna(p, 9, C + 1, 15, 1.6)
+    varal_de_chita(p, 13, C + 1, 15, 5, k)
+    vara(p, [(x, z) for x in (0, 6, 12, 18) for z in range(13, 16)] + [(x, 16) for x in range(19) if x not in (1, 3, 5)])
+    p.marcar("quintal", 15, C + 1, 14).marcar("ponto", 9, F + 1, 2)
     return p.fechar()
