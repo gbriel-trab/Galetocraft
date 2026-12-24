@@ -14,6 +14,7 @@ import org.junit.jupiter.api.Test;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 
 import br.galetocraft.dados.Atributo;
 import br.galetocraft.dados.Campos;
@@ -1119,5 +1120,25 @@ class SuportesTest {
 		assertEquals(30, c.eu().energia); // 50 − 40 do Elo + 20 da rodada
 		c.fimDaRodada();
 		assertTrue(c.ele().hp < c.ele().hpMax);
+	}
+
+	/** Um golpe que cure, drene ou dê fôlego sem dizer por quantas rodadas vale até quem o recebeu sair de campo. */
+	@Test
+	void efeitoPorRodadaSemPrazoValeEnquantoEleEstiverEmCampo() {
+		final Cena c = new Cena("cocorrego", "taturico");
+		final Combatente eu = c.eu();
+		for (String efeito : List.of("{cura_rodada:0.1}", "{folego_rodada:10}"))
+			eu.mods.add(MotorSuporte.criarMod(JsonParser.parseString(efeito).getAsJsonObject(), "TESTE", "Reza Comprida"));
+		c.ele().mods.add(MotorSuporte.criarMod(JsonParser.parseString("{dreno_rodada:0.05}").getAsJsonObject(), "TESTE", "Reza Comprida"));
+		eu.hp = eu.hpMax / 4;
+		eu.energia = 0;
+		for (int i = 1; i <= 4; i++) {
+			c.fimDaRodada();
+			assertEquals(eu.hpMax / 4 + i * Cena.pct(eu, 10), eu.hp, "cura, rodada " + i);
+			assertEquals(c.ele().hpMax - i * Cena.pct(c.ele(), 5), c.ele().hp, "dreno, rodada " + i);
+			assertTrue(eu.energia >= 10 * i, "fôlego, rodada " + i);
+		}
+		assertEquals(2, eu.mods.size());
+		assertFalse(c.narrou("acabou"));
 	}
 }
