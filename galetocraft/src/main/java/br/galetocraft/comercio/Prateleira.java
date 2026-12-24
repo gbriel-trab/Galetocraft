@@ -74,6 +74,8 @@ final class Prateleira {
 	 * @param aberta com a loja fechada não há oferta nem xepa
 	 */
 	static Preco preco(DadosComercio d, Mercadoria m, String estilo, int dias, boolean oferta, boolean aberta, long hora) {
+		if (m.preco() == 0) // na troca não corre Grão: não há de que dar desconto, nem ao freguês
+			return new Preco(0, Motivo.NENHUM);
 		int desconto = 0;
 		Motivo motivo = Motivo.NENHUM;
 		if (d.terras().getOrDefault(estilo, Set.of()).contains(m.oque().id())) {

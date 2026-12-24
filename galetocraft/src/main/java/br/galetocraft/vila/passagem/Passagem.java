@@ -315,7 +315,7 @@ public final class Passagem {
 	/** No mapa de quem já o viu, até ele pegar a estrada de novo. A feira é um lugar só: o sino. */
 	private static void noMapa(ServerPlayer p, Consumer<Lugar> saida) {
 		for (Parada x : PARADAS) {
-			if (x.mundo != p.level() || x.foi || x.noMundo() && x.pessoa.viagem != null && x.pessoa.viagem.momento() == Momento.PARTINDO)
+			if (x.mundo != p.level() || x.acabou() || x.noMundo() && x.pessoa.viagem != null && x.pessoa.viagem.momento() == Momento.PARTINDO)
 				continue;
 			if (x.viram.contains(p.getUUID()) || x.noMundo() && x.pessoa.distanceTo(p) <= DadosMapa.get().galistaVisto() && p.hasLineOfSight(x.pessoa) && x.viram.add(p.getUUID()))
 				saida.accept(new Lugar("mascate", p.level().dimension(), x.bloco(), Textos.t("mapa.lugar." + x.oficio.id(), x.nome)));

@@ -28,6 +28,7 @@ import br.galetocraft.comercio.Loja.Momento;
 import br.galetocraft.comercio.Loja.Motivo;
 import br.galetocraft.comercio.Loja.Servico;
 import br.galetocraft.comercio.Loja.Vaga;
+import br.galetocraft.comercio.Mochila;
 import br.galetocraft.comercio.Papo;
 import br.galetocraft.registro.ModItens;
 import br.galetocraft.texto.Textos;
@@ -671,7 +672,7 @@ public final class TelaLoja extends TelaBase {
 				g.fill(ix + 13 - v.porDia() * 2 + i * 4, y + 30, ix + 15 - v.porDia() * 2 + i * 4, y + 32, i < v.restam() ? 0xFFFFE9B0 : 0xFF6E4424);
 		final int cor = !tem ? Terreiro.APAGADO : acesa ? Terreiro.TEXTO_SOBRE : Terreiro.TEXTO;
 		if (v.troca()) { // o que ele quer à esquerda, o que ele dá à direita, cada um com o seu nome
-			linhas(g, nome(v.quer()), cx - w / 4, y + 35, w / 2, 2, !tem ? Terreiro.APAGADO : Comercio.quantos(minecraft.player, v.quer()) >= v.quer().quantos() ? PODE : Terreiro.SUAVE, true);
+			linhas(g, nome(v.quer()), cx - w / 4, y + 35, w / 2, 2, !tem ? Terreiro.APAGADO : Mochila.quantos(minecraft.player, v.quer()) >= v.quer().quantos() ? PODE : Terreiro.SUAVE, true);
 			linhas(g, nome(v.oque()), cx + w / 4, y + 35, w / 2, 2, cor, true);
 		} else
 			linhas(g, nome(v.oque()), cx, y + 35, w - 4, 2, cor, true);
@@ -692,7 +693,7 @@ public final class TelaLoja extends TelaBase {
 		}
 		if (v.troca()) {
 			l.add(cor(por(v.quer()), OURO));
-			l.add(cor(Textos.t("comercio.tela.tem", Comercio.quantos(minecraft.player, v.quer())), CINZA));
+			l.add(cor(Textos.t("comercio.tela.tem", Mochila.quantos(minecraft.player, v.quer())), CINZA));
 		} else {
 			l.add(cor(Textos.t("comercio.tela.graos", v.preco()), OURO));
 			if (v.motivo() != Motivo.NENHUM) {
@@ -743,7 +744,7 @@ public final class TelaLoja extends TelaBase {
 
 	private void compra(GuiGraphics g, Mercadoria m, int x, int y, int w, int mx, int my) {
 		final String id = m.oque().id(), nome = "compra:" + id;
-		final int tem = Comercio.quantos(minecraft.player, m.oque()), cx = x + w / 2;
+		final int tem = Mochila.quantos(minecraft.player, m.oque()), cx = x + w / 2;
 		final boolean da = tem >= m.oque().quantos() && m.preco() <= loja.aindaCompra();
 		final boolean acesa = por(nome, x, y, w, 33, mx, my, () -> segurar(nome, () -> pedir(Acao.VENDER, id, 0, 0)));
 		lugares.put(id, new int[] { cx, y + 8 });

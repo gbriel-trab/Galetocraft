@@ -28,10 +28,20 @@ import br.galetocraft.comercio.DadosComercio.Mercadoria;
 import br.galetocraft.comercio.Loja.Motivo;
 import br.galetocraft.comercio.Prateleira.Preco;
 import br.galetocraft.comercio.Prateleira.Vaga;
+import br.galetocraft.registro.ModItens;
 import br.galetocraft.texto.Textos.Lingua;
 import br.galetocraft.vila.Oficio;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.EntityEquipment;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.food.FoodConstants;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.TooltipFlag;
 
 /** As regras das lojas: preço, desconto, hora, estoque do dia, o que não se vende e o que cada pessoa diz. */
 class ComercioTest {
@@ -132,6 +142,19 @@ class ComercioTest {
 	}
 
 	/** De noite não há oferta nem xepa, mas o freguês e a terra continuam valendo: nunca sai mais caro que o preço de sempre. */
+	/** Troca custa zero: a tela divide pelo preço cheio para escrever o desconto, e o jogo fechava com erro para o freguês do mascate. */
+	@Test
+	void soTemDescontoOQueCustaGraos() {
+		D.bancas().forEach((o, b) -> {
+			for (int dia = 0; dia < 30; dia++)
+				for (Prateleira.Vaga v : Prateleira.montar(b, "", 1, dia))
+					for (int dias = 0; dias <= 30; dias++) {
+						final Preco p = Prateleira.preco(D, v.oque(), "", dias, v.oferta(), true, 9500);
+						assertTrue(p.motivo() == Motivo.NENHUM ? p.graos() == v.oque().preco() : p.graos() < v.oque().preco(), o + ", " + dias + " dias de freguês, " + v.oque() + ": " + p);
+					}
+		});
+	}
+
 	@Test
 	void pelaJanelaOPrecoEODeSempre() {
 		final Mercadoria broa = uma("galetocraft:broa_de_fuba", 20);
@@ -248,6 +271,61 @@ class ComercioTest {
 			assertEquals(caso[1], D.conserto(picareta), caso[0] + " de desgaste");
 		}
 		assertEquals(0, D.conserto(new ItemStack(Items.BREAD)));
+	}
+
+	/** Quem compra precisa saber o que leva: tudo o que é nosso e está à venda diz para que serve, nas duas línguas, na dica do item. */
+	@Test
+	void tudoOQueENossoDizParaQueServe() {
+		final Set<String> nossos = new TreeSet<>();
+		D.bancas().values().forEach(b -> Stream.of(vende(b).map(Mercadoria::oque), b.trocas().stream().map(DadosComercio.Troca::da), b.trocasQueGiram().stream().map(DadosComercio.Troca::da))
+				.flatMap(l -> l).map(Lote::id).filter(id -> id.startsWith("galetocraft:")).forEach(nossos::add));
+		assertTrue(nossos.size() > 25, "achou só " + nossos);
+		final List<String> calados = new ArrayList<>();
+		for (String id : nossos) {
+			// os blocos não são registrados aqui: a linha deles sai sempre, de ModBlocos, e só falta ela estar escrita
+			final Item item = BuiltInRegistries.ITEM.getOptional(Identifier.parse(id)).orElse(null);
+			final String dica = (item == null ? "block." + id.replace(':', '.') : item.getDescriptionId()) + ".dica";
+			final boolean aparece = item == null || new ItemStack(item).getTooltipLines(Item.TooltipContext.EMPTY, null, TooltipFlag.NORMAL).stream()
+					.anyMatch(l -> l.getContents() instanceof TranslatableContents t && t.getKey().equals(dica));
+			if (!aparece || Stream.of(Lingua.values()).anyMatch(l -> l.textos().getOrDefault(dica, "").isBlank()))
+				calados.add(id);
+		}
+		assertEquals(List.of(), calados, "ninguém sabe para que serve");
+	}
+
+	/** O quanto a comida de gente enche está escrito nela, e é o que ela enche mesmo. */
+	@Test
+	void aComidaDeGenteEncheOQueDiz() {
+		for (Item comida : List.of(ModItens.TAPIOCA, ModItens.PAO_DE_QUEIJO, ModItens.CUSCUZ, ModItens.COXINHA_DE_JACA, ModItens.ABARA, ModItens.COCADA)) {
+			final String quanto = comida.components().get(DataComponents.FOOD).nutrition() * 100 / FoodConstants.MAX_FOOD + "%%";
+			for (Lingua l : Lingua.values())
+				assertTrue(l.textos().getOrDefault(comida.getDescriptionId() + ".dica", "").contains(" " + quanto), comida + ", " + l + ": " + quanto);
+		}
+	}
+
+	// ---------------------------------------------------------------- a mochila
+
+	/** Uma mochila com as 36 vagas cheias de terra, menos a primeira. */
+	private static Inventory cheiaMenosUma(ItemStack primeira) {
+		final Inventory m = new Inventory(null, new EntityEquipment());
+		for (int i = 0; i < Inventory.INVENTORY_SIZE; i++)
+			m.setItem(i, i == 0 ? primeira : new ItemStack(Items.DIRT, 64));
+		return m;
+	}
+
+	/** Numa troca, o que o jogador entrega abre lugar para o que ele leva. */
+	@Test
+	void naTrocaOQueSaiAbreLugarParaOQueEntra() {
+		final Lote trigo = new Lote("minecraft:wheat", 64);
+		final ItemStack pena = new ItemStack(ModItens.GUIZO);
+		assertTrue(Mochila.cabe(cheiaMenosUma(ItemStack.EMPTY), pena, Lote.NADA), "com uma vaga livre");
+		assertFalse(Mochila.cabe(cheiaMenosUma(new ItemStack(Items.WHEAT, 64)), pena, Lote.NADA), "na compra nada sai: não cabe");
+		assertTrue(Mochila.cabe(cheiaMenosUma(new ItemStack(Items.WHEAT, 64)), pena, trigo), "o trigo sai inteiro e deixa a vaga");
+		assertFalse(Mochila.cabe(cheiaMenosUma(new ItemStack(Items.WHEAT, 64)), pena, new Lote("minecraft:wheat", 63)), "sobrou um trigo: a vaga continua ocupada");
+		final Inventory duas = cheiaMenosUma(new ItemStack(Items.WHEAT, 40));
+		duas.setItem(9, new ItemStack(Items.WHEAT, 40));
+		assertTrue(Mochila.cabe(duas, pena, trigo), "a primeira pilha sai inteira, da segunda sobra");
+		assertTrue(Mochila.cabe(cheiaMenosUma(new ItemStack(ModItens.GRAOS, 63)), new ItemStack(ModItens.GRAOS), Lote.NADA), "ainda cabe um numa pilha igual");
 	}
 
 	// ---------------------------------------------------------------- textos
