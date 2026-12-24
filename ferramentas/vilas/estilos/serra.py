@@ -6,7 +6,7 @@ bica, samambaia e ipê.
 """
 from ..kit import *
 from ..pecas import OPOSTO, Peca
-from ..tracado import RUA, placa, plantar
+from ..tracado import RUA, fim_de_rua, placa, plantar
 
 REDONDA = mistura("cobblestone*6|mossy_cobblestone*2|andesite*2|stone*2")         # a pedra da rua, o pé de moleque
 MURO = mistura("cobblestone*5|mossy_cobblestone*3|stone*2|andesite")              # pé de casa e arrimo
@@ -65,7 +65,7 @@ def ipe_da_serra(p, x, y, z, semente=1, alto=5, raio=2.9, barba=.16, petalas=Tru
                 for h in range(fundo, folhas[0]):
                     p.por(q[0], h, q[1], "pale_hanging_moss[tip=%s]" % str(h == fundo).lower())
             k = acaso(q[0], 0, q[1], semente + 9)
-            if petalas and math.hypot(a, b) <= raio + 1 and k < .5 and _livre(p, q[0], y, q[1]) and p.gramado(q[0], y - 1, q[1]):
+            if petalas and math.hypot(a, b) <= raio + 1 and k < .5 and _livre(p, q[0], y, q[1]) and p.gramado(q[0], y - 1, q[1]) and (y <= CHAO + 1 or p.ver(q[0], y - 1, q[1])):
                 p.por(q[0], y, q[1], "pink_petals[facing=%s,flower_amount=%d]" % (GIRO[int(k * 97) % 4], 1 + int(k * 61) % 4))
 
 
@@ -288,7 +288,6 @@ E = Estilo(
     rua=REDONDA, pedra=LISA,
     roda=mistura("packed_mud"), risco=mistura("tuff_bricks"),
     aro=mistura("stone_bricks*3|tuff_bricks*2|mossy_stone_bricks"),
-    praca=lambda x, z, d: REDONDA(x, 0, z),
     terra=MURO,
     jardim=FOLHAGEM + "|pink_tulip|cornflower",
     arbusto="azalea|flowering_azalea|large_fern",
@@ -1578,3 +1577,159 @@ def porteira(e, calcada=False):
         plantar(p, e, x0, z0, x1, z1, C + 1, FOLHAGEM, x0 + z0, .6)
     assentar(p, e)
     return p.encaixe(8, C + 1, 14, "south", RUA, RUA, "minecraft:empty")
+
+
+# ------------------------------------------------------------------ onde a rua da cidade acaba
+def lavadouro(e, calcada=False):
+    """Rua que acaba na bica das lavadeiras: um telhado comprido em cima do tanque, a água caindo da parede, as pedras de bater roupa e o varal cheio."""
+    C = CHAO
+    p = Peca(17, 17, 17)
+    a, b, d, g = e.cores
+    fim_de_rua(p, e, e.pedra if calcada else e.rua)
+    p.encher((2, C, 0), (14, C, 8), LISA)
+    p.encher((3, C + 1, 1), (13, C + 4, 2), e.parede).encher((3, C + 1, 1), (13, C + 1, 2), SABAO)
+    for x, c in zip((5, 8, 11), (a, b, g)):
+        p.encher((x - 1, C + 2, 2), (x + 1, C + 3, 2), c.faixa).por(x, C + 3, 2, "water").por(x, C + 3, 3, "water[level=1]").por(x, C + 2, 3, "water[level=8]")
+    p.encher((3, C + 1, 3), (13, C + 1, 6), "polished_tuff").encher((4, C + 1, 3), (12, C + 1, 5), "water")
+    for x in range(4, 13):                                                       # as pedras de bater roupa, inclinadas para a água
+        if x % 3 != 2:
+            p.por(x, C + 1, 6, "polished_tuff_stairs[facing=south]")
+    p.por(5, C + 2, 6, "white_carpet").por(11, C + 2, 6, "light_blue_carpet").por(8, C + 2, 6, "decorated_pot").por(3, C + 2, 5, "potted_fern").por(13, C + 2, 5, "potted_fern")
+    for x in (3, 13):
+        for z in (1, 7):
+            p.encher((x, C + 1, z), (x, C + 4, z), SABAO)
+        p.encher((x, C + 4, 2), (x, C + 4, 6), e.esteio + "[axis=z]")
+    p.encher((4, C + 4, 7), (12, C + 4, 7), e.esteio + "[axis=x]")
+    t = Canal(e)
+    t.duas_aguas(2, 14, 0, 8, C + 5, "btbt", "btbt")
+    t.pontas.clear()
+    t.oitao(p, (3, 13), range(1, 8), C + 5)
+    t.por(p, {(x, z) for x in range(3, 14) for z in (1, 7)} | {(x, z) for x in (3, 13) for z in range(1, 8)})
+    for x in (6, 10):
+        p.por(x, C + 3, 7, e.luz + "[hanging=true]")
+    primavera(p, [(x, 0) for x in range(3, 14)], C + 1, C + 4, 83, .8)
+    # o largo: varal, cesto, banco e árvore
+    varal(p, e, 2, C + 1, 10, 5, ("white", "blue", "white"), "z"), varal(p, e, 14, C + 1, 9, 5, ("red", "white", "yellow"), "z")
+    p.por(4, C + 1, 9, "barrel[facing=up]").por(4, C + 2, 9, "white_carpet").por(12, C + 1, 9, "composter[level=0]").por(12, C + 2, 9, "light_blue_carpet")
+    banco(p, 4, C + 1, 11, "east", e.madeira), banco(p, 12, C + 1, 11, "west", e.madeira)
+    ipe_da_serra(p, 14, C + 1, 15, 3, 5, 2.6), jabuticabeira(p, 2, C + 1, 15, 1, 2.2)
+    lampiao(p, e, 5, C + 1, 13), lampiao(p, e, 11, C + 1, 13)
+    plantar(p, e, 0, 0, 1, 14, C + 1, FOLHAGEM, 3, .6), plantar(p, e, 15, 0, 16, 13, C + 1, FOLHAGEM, 4, .6), plantar(p, e, 3, 14, 5, 16, C + 1, FOLHAGEM, 5, .7), plantar(p, e, 11, 14, 12, 16, C + 1, FOLHAGEM, 6, .7)
+    p.marcar("ponto", 7, C + 1, 8).marcar("ponto", 10, C + 1, 8).marcar("ponto", 8, C + 1, 10)
+    ladrilho(p, 8, C, 12)
+    assentar(p, e)
+    return p.encaixe(8, C + 1, 16, "south", RUA, RUA, "minecraft:empty")
+
+
+def mirante(e, calcada=False):
+    """Rua que acaba no mirante: um baluarte redondo de pedra com parapeito, uma luneta de cobre para olhar o vale e um ipê debruçado."""
+    C, A = CHAO, CHAO + 3
+    p = Peca(17, 21, 17)
+    fim_de_rua(p, e, e.pedra if calcada else e.rua)
+    chao, beira = disco(5.6), aro(5.6)
+    for x, z in chao:
+        p.encher((8 + x, 0, 6 + z), (8 + x, A - 1, 6 + z), MURO).por(8 + x, A, 6 + z, SABAO if 3.4 < math.hypot(x, z) < 4.4 else REDONDA)
+    for x, z in beira:
+        k = acaso(x, 1, z, 81)
+        if not (abs(x) < 2 and z > 0):
+            canto = (x + z) % 4 == 0
+            p.por(8 + x, A, 6 + z, SABAO).por(8 + x, A + 1, 6 + z, SABAO)
+            if canto:
+                p.por(8 + x, A + 2, 6 + z, e.luz if k < .5 else "potted_fern" if k < .75 else e.cores[int(k * 40) % 4].flores[0])
+    # a escada, em três degraus largos
+    for i in range(3):
+        p.encher((7, C + 1, 13 - i), (9, C + 1 + i, 13 - i), MURO).encher((7, C + 1 + i, 13 - i), (9, C + 1 + i, 13 - i), "stone_brick_stairs[facing=north]").encher((7, C + 2 + i, 13 - i), (9, C + 3 + i, 13 - i), "air")
+        for x in (6, 10):
+            p.encher((x, C + 1, 13 - i), (x, C + 1 + i, 13 - i), MURO).por(x, C + 2 + i, 13 - i, "potted_fern" if i == 0 else "cobblestone_wall")
+    # a luneta, no pé de pedra: o canudo de cobre, a lente na ponta e a ocular
+    p.por(8, A + 1, 2, "tuff_brick_wall").encher((8, A + 2, 1), (8, A + 2, 2), "waxed_cut_copper").por(8, A + 2, 0, "light_blue_stained_glass").por(8, A + 2, 3, "polished_blackstone_button[face=wall,facing=south]")
+    for x, z, lado in ((4, 5, "east"), (4, 6, "east"), (12, 7, "west"), (12, 6, "west"), (6, 9, "north"), (10, 9, "north")):
+        banco(p, x, A + 1, z, lado, e.madeira)
+    for x, z in ((11, 3), (12, 3), (11, 4)):
+        p.por(x, A, z, "grass_block")
+    ipe_da_serra(p, 11, A + 1, 3, 1, 6, 3.1)
+    # o pé do baluarte
+    primavera(p, [(8 + x, 6 + z) for x, z in aro(6.5) if z > 1 and abs(x) > 3], C + 1, C + 3, 82, .6)
+    jabuticabeira(p, 2, C + 1, 14, 2, 2.2)
+    lampiao(p, e, 5, C + 1, 14), lampiao(p, e, 11, C + 1, 14)
+    plantar(p, e, 0, 9, 4, 16, C + 1, FOLHAGEM, 3, .6), plantar(p, e, 12, 9, 16, 16, C + 1, FOLHAGEM, 4, .6), plantar(p, e, 0, 0, 3, 3, C + 1, FOLHAGEM, 5, .5), plantar(p, e, 13, 0, 16, 3, C + 1, FOLHAGEM, 6, .5)
+    p.marcar("ponto", 8, A + 1, 6).marcar("ponto", 6, A + 1, 4).marcar("ponto", 8, C + 1, 14)
+    ladrilho(p, 8, C, 15)
+    assentar(p, e)
+    return p.encaixe(8, C + 1, 16, "south", RUA, RUA, "minecraft:empty")
+
+
+# ------------------------------------------------------------------ o que descansa no largo e o que enfeita a cidade
+def vagonete(p, e, x, y, z):
+    """O vagonete do garimpo, parado no fim do trilho com a caçamba cheia de pedra. (x, z) é o meio dele; o trilho segue até x + 3."""
+    p.encher((x - 1, y, z), (x + 1, y, z), "polished_blackstone")
+    for d, lado in ((-1, "north"), (1, "south")):
+        for a in (-1, 1):
+            p.por(x + a, y, z + d, "grindstone[face=floor,facing=east]")
+        for a in (-1, 0, 1):
+            p.por(x + a, y + 1, z + d, "dark_oak_stairs[facing=%s,half=top]" % OPOSTO[lado])
+    p.encher((x - 1, y + 1, z), (x + 1, y + 1, z), "dark_oak_planks")
+    monte = ("andesite_slab", "calcite", "tuff_slab"), ("cobblestone_slab", "cobblestone", "andesite_slab"), ("tuff_slab", "andesite", "granite_slab")
+    for a in (-1, 0, 1):
+        for b in (-1, 0, 1):
+            p.por(x + a, y + 2, z + b, monte[a + 1][b + 1] + ("[type=bottom]" if "slab" in monte[a + 1][b + 1] else ""))
+    p.encher((x + 2, y - 1, z), (x + 3, y - 1, z), "gravel").encher((x + 2, y, z), (x + 3, y, z), "rail[shape=east_west]")
+
+
+def bule(p, e, x, y, z):
+    """O bule de café esmaltado, gigante, servindo numa caneca: a água cai do bico na caneca, no meio de um tanque, e um vapor sobe da boca."""
+    def esmalte(a, b, c):
+        return "white_concrete" if acaso(a, b, c, 97) < .07 else "light_blue_concrete"
+
+    for a in range(-5, 6):
+        for b in range(-4, 5):
+            r = (a / 4.9) ** 2 + (b / 3.4) ** 2
+            if r <= 1:
+                p.por(x + a, y - 1, z + b, "ochre_froglight[axis=y]" if r < .5 and (a + b) % 3 == 0 else LISA).por(x + a, y, z + b, "water" if r < .62 else "polished_tuff")
+    bx, cx, aba = x + 2, x - 3, "blue_concrete"
+    for h, r in ((0, 2.3), (1, 2.3), (2, 2.3), (3, 2.3), (4, 1.5), (5, 1.5), (6, 1.5), (7, 1.5)):
+        for a, b in disco(r):
+            p.por(bx + a, y + h, z + b, aba if h in (0, 7) else esmalte)
+    p.por(bx, y + 7, z, "campfire[lit=true,signal_fire=false,facing=north]")
+    # o bico, que sobe em degrau, e a asa
+    for a, h in ((-3, 1), (-3, 2), (-3, 3), (-4, 3), (-4, 4)):
+        p.encher((bx + a, y + h, z), (bx + a, y + h, z), esmalte)
+    p.encher((bx - 4, y + 5, z - 1), (bx - 4, y + 5, z + 1), aba).por(bx - 3, y + 5, z, aba).por(bx - 3, y + 4, z, esmalte)
+    p.por(bx - 4, y + 5, z, "water").por(cx, y + 5, z, "water[level=1]").encher((cx, y + 2, z), (cx, y + 4, z), "water[level=8]")
+    for a, h in ((2, 6), (3, 6), (4, 5), (4, 4), (4, 3), (3, 2)):
+        p.por(bx + a, y + h, z, aba)
+    # a caneca, com a beira e a asa azuis
+    for a in (-1, 0, 1):
+        for b in (-1, 0, 1):
+            p.por(cx + a, y, z + b, "white_concrete").por(cx + a, y + 1, z + b, "white_concrete" if a or b else "water")
+            if a or b:
+                p.por(cx + a, y + 2, z + b, "blue_carpet")
+    p.por(cx, y + 1, z - 2, "smooth_quartz_stairs[facing=north,half=top]").por(cx, y, z - 2, "smooth_quartz_stairs[facing=north]")
+
+
+def praca(x, z, d):
+    """O calçamento da cidade: pé de moleque e, em volta da roda, uma guirlanda de flor de ipê feita de pedra rosa."""
+    if d < 11:
+        return LISA(x, 0, z)
+    for i in range(12):
+        a = math.radians(30 * i + 15)
+        fx, fz = x - round(14.4 * math.sin(a)), z - round(14.4 * math.cos(a))
+        if max(abs(fx), abs(fz)) <= 2:
+            if fx == fz == 0:
+                return "yellow_concrete"
+            if abs(fx) + abs(fz) in (2, 3) and fx and fz:
+                return "pink_concrete"
+    return SABAO if 13.8 < d < 15 else REDONDA(x, 0, z)
+
+
+# ------------------------------------------------------------------ o que o traçado usa
+E.praca, E.leito, E.porteira, E.parado, E.fonte, E.poco, E.mirante = praca, leito, porteira, vagonete, bule, lavadouro, mirante
+
+BIOMAS = ("minecraft:meadow", "minecraft:cherry_grove", "minecraft:windswept_hills", "minecraft:windswept_forest")
+CASAS = dict(arco=casa_do_arco, sobrado=sobrado, oleiro=casa_do_oleiro, tecela=casa_da_tecela)
+GRANDES = dict(tropeiros=casa_dos_tropeiros, sobradinhos=sobradinhos)
+MARCO = torre
+TERREIRO = casario_dos_galetos
+VERDES = dict(bica=jardim_da_bica, cafezal=cafezal)
+BENZEDEIRA = casa_da_lapa
+PRACINHA = pracinha_do_ipe
