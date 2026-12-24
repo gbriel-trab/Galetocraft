@@ -1163,3 +1163,156 @@ def casario_dos_galetos(c):
     ladrilho(p, 7, C, 2)
     p.marcar("ponto", 7, C + 1, 3).marcar("ponto", 4, C + 1, 4)
     return p.fechar()
+
+
+# ------------------------------------------------------------------ a pedra do morro
+def matacoes(*pedras):
+    """Altura (contada do chão) de um monte de pedras roliças; cada uma é (x, z, raio em x, raio em z, altura)."""
+    def altura(x, z):
+        return max((h * max(0, 1 - abs((x - cx) / rx) ** 3 - abs((z - cz) / rz) ** 3) ** .5 for cx, cz, rx, rz, h in pedras), default=0)
+    return altura
+
+
+def rocha(p, altura, x0, z0, x1, z1, y, semente=1, musgo=.55, fundo=0):
+    """Pedra do morro, cinza em manchas grandes, com musgo no alto e samambaia nas frestas. Não mexe no que já está posto. y: a primeira camada acima do
+    chão; fundo: até onde a pedra desce."""
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            h = round(altura(x, z) + acaso(x, 5, z, semente) * .7 - .35)
+            if h < 1:
+                continue
+            for yy in range(fundo, y + h):
+                if p.dentro(x, yy, z) and p.ver(x, yy, z) is None:
+                    k = acaso((x + yy) // 3, (yy + z) // 2, (z - x) // 3, semente) * .8 + acaso(x, yy, z, semente) * .2
+                    p.por(x, yy, z, "stone" if k < .42 else "andesite" if k < .62 else "tuff" if k < .8 else "mossy_cobblestone" if yy < y + 2 else "cobblestone")
+            topo = y + h - 1
+            if acaso(x, 6, z, semente) < musgo and (p.ver(x, topo, z) or ("",))[0] in ("minecraft:stone", "minecraft:andesite", "minecraft:tuff", "minecraft:cobblestone"):
+                p.por(x, topo, z, "moss_block")
+                k = acaso(x, 7, z, semente)
+                if p.dentro(x, topo + 1, z) and p.ver(x, topo + 1, z) is None and k < .6:
+                    p.por(x, topo + 1, z, "fern" if k < .3 else "short_grass" if k < .4 else "azalea" if k < .46 else "moss_carpet")
+
+
+def taioba(p, x, y, z, alto=1, lado="north"):
+    """Folhona de beira d'água."""
+    for h in range(alto):
+        p.por(x, y + h, z, "big_dripleaf_stem[facing=%s]" % lado)
+    p.por(x, y + alto, z, "big_dripleaf[facing=%s,tilt=none]" % lado)
+
+
+def jardim_da_bica(c):
+    """O jardim da bica: a água sai de uma calha de pedra no meio dos matacões, cai num poço raso e segue num corguinho entre samambaia e taioba. Do lado
+    do poço, o monjolo, que soca o milho sozinho."""
+    e, C = E, CHAO
+    p = Peca(15, 19, 15)
+    poco = {(x, z) for x in range(4, 11) for z in range(5, 10) if ((x - 7) / 2.8) ** 2 + ((z - 7.3) / 2.3) ** 2 <= 1}
+    corgo = {(4, 6), (3, 6), (3, 5), (2, 5), (2, 4), (1, 4), (1, 3)}
+    for x in range(1, 14):
+        for z in range(1, 14):
+            p.por(x, C, z, "moss_block" if acaso(x // 2, 0, z // 2, 41) < .5 else "grass_block")
+    for x, z in poco | corgo:
+        p.por(x, C - 1, z, "stone").por(x, C, z, "water").por(x, C + 1, z, "air")
+    # a calha e a queda
+    p.por(7, C + 4, 11, "stone").encher((7, C + 3, 10), (7, C + 3, 10), "chiseled_tuff_bricks").por(7, C + 4, 10, "water").por(7, C + 4, 9, "water[level=1]").encher((7, C + 1, 9), (7, C + 3, 9), "water[level=8]")
+    for x in (6, 8):
+        p.por(x, C + 4, 10, SABAO).por(x, C + 3, 10, SABAO).por(x, C + 5, 10, "tuff_brick_slab[type=bottom]")
+    p.por(7, C + 5, 10, "tuff_brick_slab[type=bottom]")
+    rocha(p, matacoes((4.6, 12, 3.6, 2.9, 7), (10.2, 12.4, 3.6, 2.6, 5), (7.5, 12.6, 2.4, 2.4, 6), (1.6, 12.6, 1.8, 1.8, 3)), 1, 9, 13, 13, C + 1, 42)
+    # o caminho de pedra e a pontinha
+    for x, z in ((7, 0), (7, 1), (7, 2), (7, 3), (6, 3), (8, 3), (5, 3), (4, 3), (3, 3), (9, 3), (10, 3), (10, 4), (11, 4), (11, 5), (4, 4), (4, 5)):
+        p.por(x, C, z, REDONDA if (x, z) != (7, 0) else LISA).por(x, C + 1, z, "air")
+    murada(p, [(x, z) for x in range(15) for z in range(15) if (x in (0, 14) or z in (0, 14)) and (x, z) != (7, 0)], C + 1, 5, [(0, 0), (14, 0), (0, 14), (14, 14), (6, 0), (8, 0)])
+    # o monjolo: a colher enche, a viga vira e o pilão desce
+    for z in (7, 9):
+        p.encher((11, C + 1, z), (11, C + 3, z), "dark_oak_fence")
+    p.encher((10, C + 3, 8), (13, C + 3, 8), "stripped_spruce_log[axis=x]").por(9, C + 3, 8, "spruce_stairs[facing=east]")
+    p.por(13, C + 2, 8, "spruce_fence").por(13, C + 1, 8, "composter[level=7]").por(12, C + 1, 9, "barrel[facing=up]").por(12, C + 2, 9, "potted_fern").por(13, C + 1, 10, "hay_block[axis=x]")
+    # um ipê em cima da pedra, e a beira do poço
+    ipe_da_serra(p, 11, C + 3, 12, 1, 6, 2.6)
+    for x, z, h in ((3, 8, 1), (10, 5, 0), (12, 6, 1)):
+        taioba(p, x, C + 1, z, h, "north")
+    for x, z in ((4, 9), (10, 6), (6, 4), (1, 6)):
+        p.por(x, C + 1, z, "mossy_cobblestone_slab[type=bottom]")
+    p.por(6, C + 1, 6, "lily_pad").por(8, C + 1, 7, "lily_pad").por(5, C + 1, 8, "lily_pad")
+    banco(p, 12, C + 1, 3, "south", e.madeira), banco(p, 13, C + 1, 3, "south", e.madeira), banco(p, 2, C + 1, 8, "north", e.madeira)
+    lampiao(p, e, 2, C + 1, 1), lampiao(p, e, 13, C + 1, 5)
+    for q in ((8, C + 1, 9), (6, C + 1, 9), (9, C + 1, 4)):                       # luz rente à água: de noite a queda brilha
+        p.por(*q, e.luz)
+    samambaias(p, 1, 1, 13, 9, C + 1, 43, .55)
+    ladrilho(p, 7, C, 1)
+    p.marcar("ponto", 7, C + 1, 3).marcar("ponto", 11, C + 1, 4)
+    return p.fechar()
+
+
+def pe_de_cafe(p, x, y, z, semente=1):
+    """Um pé de café: moita escura com a fruta vermelha grudada."""
+    p.por(x, y, z, "azalea_leaves[persistent=true]")
+    for lado, (dx, dz) in PASSO.items():
+        if acaso(x + dx, y, z + dz, semente) < .5 and p.dentro(x + dx, y, z + dz) and p.ver(x + dx, y, z + dz) is None:
+            p.por(x + dx, y, z + dz, "mangrove_button[face=wall,facing=%s]" % lado)
+
+
+def cafezal(c):
+    """O cafezal em curva de nível: três degraus de pedra que abraçam o morro, com os pés de café em fila, e lá em cima um banco para ver a vila. Embaixo,
+    o terreiro de tijolo onde o café seca, riscado de rodo."""
+    e, C = E, CHAO
+    p = Peca(15, 17, 15)
+    a, b, d, g = tintas(c)
+
+    def degrau(x, z):
+        r = math.hypot((x - 7) * .92, z - 15.5)
+        return 3 if r < 4.4 else 2 if r < 7 else 1 if r < 9.6 else 0
+    for x in range(1, 14):
+        for z in range(1, 14):
+            k = degrau(x, z)
+            beira = k and min(degrau(x + i, z + j) for i, j in PASSO.values()) < k
+            p.encher((x, C, z), (x, C + k, z), MURO)
+            if not k:
+                continue
+            if x == 7:
+                p.por(x, C + k, z, "stone_brick_stairs[facing=south]" if beira else REDONDA).por(x, C + k + 1, z, "air")
+            elif not beira:
+                p.por(x, C + k, z, "podzol" if acaso(x, 1, z, 51) < .4 else "coarse_dirt")
+            else:
+                p.por(x, C + k, z, "mossy_cobblestone" if acaso(x, 2, z, 51) < .4 else "cobblestone")
+    # a tulha lá do alto, com um alpendre e o banco de olhar a vila
+    A = C + 3
+    p.encher((4, A, 11), (10, A, 13), LISA).encher((4, A + 1, 11), (10, A + 7, 13), "air")
+    p.encher((4, A + 1, 12), (10, A + 3, 13), e.parede).encher((4, A + 1, 12), (10, A + 1, 13), b.faixa).encher((5, A + 1, 12), (9, A + 1, 12), b.faixa)
+    for x in (4, 10):
+        p.encher((x, A + 1, 13), (x, A + 3, 13), SABAO).encher((x, A + 1, 11), (x, A + 3, 11), e.esteio + "[axis=y]")
+    entrada(p, g, 7, A + 1, 12)
+    vao(p, d, 7, A + 2, 13, "south", alt=1)
+    p.por(7, A + 1, 13, "barrel[facing=north]")
+    t = Canal(e)
+    t.duas_aguas(3, 11, 10, 14, A + 4, "be", "be")
+    t.pontas.clear()
+    t.oitao(p, (4, 10), range(11, 14), A + 4), t.oitao(p, range(5, 10), (12,), A + 4)
+    t.por(p, {(x, z) for x in range(4, 11) for z in (11, 13)} | {(x, z) for x in (4, 10) for z in range(11, 14)})
+    p.por(7, A + 3, 11, e.luz + "[hanging=true]")
+    banco(p, 5, A + 1, 11, "north", e.madeira), banco(p, 9, A + 1, 11, "north", e.madeira)
+    ipe_da_serra(p, 12, C + 2, 9, 2, 5, 2.4)
+    # as fileiras de café
+    for x in range(1, 14):
+        for z in range(1, 14):
+            k = degrau(x, z)
+            if k and x != 7 and (p.ver(x, C + k, z) or ("",))[0] in ("minecraft:podzol", "minecraft:coarse_dirt") and p.ver(x, C + k + 1, z) is None:
+                if acaso(x, 3, z, 53) < .86:
+                    pe_de_cafe(p, x, C + k + 1, z, 52)
+                else:
+                    p.por(x, C + k + 1, z, "composter[level=7]" if acaso(x, 4, z, 53) < .5 else "fern")
+    # o terreiro de secar, riscado de rodo
+    for x in range(1, 14):
+        for z in range(1, 6):
+            if not degrau(x, z) and x != 7:
+                p.por(x, C, z, "bricks")
+                if x in (3, 5, 9, 11) and 1 < z < 5:
+                    p.por(x, C + 1, z, "red_carpet" if x == 11 else "brown_carpet")
+    p.por(13, C + 1, 1, "composter[level=7]").por(12, C + 1, 1, "barrel[facing=up]").por(12, C + 2, 1, "red_carpet").por(1, C + 1, 1, "hay_block[axis=x]").por(2, C + 1, 1, "composter[level=7]")
+    murada(p, [(x, z) for x in range(15) for z in range(15) if (x in (0, 14) or z in (0, 14)) and (x, z) != (7, 0)], C + 1, 6, [(0, 0), (14, 0), (0, 14), (14, 14)])
+    for x in (6, 8):
+        p.por(x, C + 1, 0, SABAO).por(x, C + 2, 0, e.luz)
+    p.por(7, C, 0, LISA)
+    ladrilho(p, 7, C, 1)
+    p.marcar("ponto", 7, C + 1, 3).marcar("ponto", 7, A + 1, 11)
+    return p.fechar()
