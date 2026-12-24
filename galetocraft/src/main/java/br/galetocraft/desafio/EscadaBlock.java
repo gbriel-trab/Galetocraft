@@ -46,7 +46,8 @@ public final class EscadaBlock extends BlocoAlto implements EntityBlock {
 	}
 
 	public static void registrar() {
-		ESCADA = ModBlocos.registrar("escada_galinheiro", EscadaBlock::new, propriedades().mapColor(MapColor.WOOD).sound(SoundType.WOOD));
+		ESCADA = ModBlocos.registrar("escada_galinheiro", EscadaBlock::new, propriedades().mapColor(MapColor.WOOD).sound(SoundType.WOOD),
+				ModBlocos.comDica("escada_galinheiro"));
 	}
 
 	@Override

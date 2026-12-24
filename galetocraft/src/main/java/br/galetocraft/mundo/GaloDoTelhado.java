@@ -44,7 +44,8 @@ public final class GaloDoTelhado {
 	private GaloDoTelhado() {}
 
 	public static void registrar() {
-		BLOCO = ModBlocos.registrar("galo_do_telhado", GaloDoTelhadoBlock::new, GaloDoTelhadoBlock.doMetal().mapColor(MapColor.METAL).sound(SoundType.LANTERN));
+		BLOCO = ModBlocos.registrar("galo_do_telhado", GaloDoTelhadoBlock::new, GaloDoTelhadoBlock.doMetal().mapColor(MapColor.METAL).sound(SoundType.LANTERN),
+				ModBlocos.comDica("galo_do_telhado"));
 		MEMORIA = ModBlocos.memoria("galo_do_telhado", GaloDoTelhadoMemoria::new, BLOCO);
 		RANGIDO = ModSons.registrar("galo_do_telhado.rangido");
 		ServerTickEvents.END_SERVER_TICK.register(s -> procurarUmPouco(System.nanoTime() + (long) (GaloDoTelhadoRegras.N.milissegundosPorTick() * 1e6)));

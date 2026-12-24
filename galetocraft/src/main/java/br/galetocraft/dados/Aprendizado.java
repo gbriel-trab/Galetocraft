@@ -21,8 +21,8 @@ import br.galetocraft.texto.Textos.Lingua;
 /**
  * Como cada espécie aprende os golpes (grade oficial v1261 do banco, exportada por
  * {@code ferramentas/exportar_aprendizado.py}): por nível (com o nível de cada golpe) ou em treino com um Mestre
- * Elemental. Pela regra oficial, qualquer um dos 7 Mestres ensina qualquer golpe compartilhado; a especialidade do
- * Mestre é identidade (usada aqui só para indicar o especialista). Hereditários não entram no treino.
+ * Elemental. Pela regra oficial, qualquer um dos 7 Mestres ensina qualquer golpe compartilhado: o que decide é a classe
+ * dele ({@link #complexidade}). Hereditários não entram no treino.
  */
 public final class Aprendizado {
 	/** Um golpe da grade de uma espécie. {@code nivel} = 0 nos golpes de Mestre. */
@@ -350,16 +350,5 @@ public final class Aprendizado {
 
 	public List<Mestre> mestres() {
 		return mestres;
-	}
-
-	/** O Mestre especialista no elemento do golpe (Neutro/sem elemento → Mestre Terreiro). */
-	public Mestre especialista(Elemento e) {
-		for (Mestre m : mestres)
-			if (e != null && e != Elemento.NEUTRO && m.elemento().startsWith(e.nome))
-				return m;
-		for (Mestre m : mestres)
-			if (m.elemento().startsWith("Neutro"))
-				return m;
-		return null;
 	}
 }

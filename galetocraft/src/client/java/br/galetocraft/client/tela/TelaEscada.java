@@ -13,7 +13,6 @@ import br.galetocraft.GaletocraftMod;
 import br.galetocraft.texto.Textos;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -40,7 +39,7 @@ public class TelaEscada extends TelaBase {
 	private final Escada.Abrir escada;
 	private final int de;
 	private final long abriu = Util.getMillis();
-	private int mouseX = -1, mouseY = -1;
+	private int antesX = -1, antesY = -1;
 	private boolean andou;
 
 	public TelaEscada(Escada.Abrir escada) {
@@ -75,10 +74,6 @@ public class TelaEscada extends TelaBase {
 		return y0() + ALTURA - MARGEM - 2 - BOTAO_A;
 	}
 
-	private boolean noBotao(double mx, double my) {
-		return Galinheiro.sobre(mx, my, colunaX(), botaoY(), COLUNA_L, BOTAO_A);
-	}
-
 	/** O meio do botão Subir, para o teste automático clicar nele. */
 	public double[] testeBotao() {
 		return new double[] { colunaX() + COLUNA_L / 2.0, botaoY() + BOTAO_A / 2.0 };
@@ -90,23 +85,21 @@ public class TelaEscada extends TelaBase {
 			onClose();
 	}
 
-	@Override
-	public boolean mouseClicked(MouseButtonEvent evento, boolean duplo) {
-		if (!noBotao(evento.x(), evento.y()))
-			return super.mouseClicked(evento, duplo);
+	private void subir() {
 		ClientPlayNetworking.send(new Escada.Subir(escada.onde()));
 		onClose();
-		return true;
 	}
 
 	// ---------------------------------------------------------------- desenho
 
 	@Override
-	public void render(GuiGraphics g, int mx, int my, float tick) {
-		super.render(g, mx, my, tick);
-		andou |= mouseX >= 0 && (mx != mouseX || my != mouseY);
-		mouseX = mx;
-		mouseY = my;
+	public void render(GuiGraphics g, int mouseX, int mouseY, float tick) {
+		super.render(g, mouseX, mouseY, tick);
+		toque.comecar();
+		final int mx = toque.ponteiroX(mouseX), my = toque.ponteiroY(mouseY);
+		andou |= antesX >= 0 && (mx != antesX || my != antesY);
+		antesX = mx;
+		antesY = my;
 		final int x = x0(), y = y0();
 		Terreiro.tabua(g, x, y, LARGURA, ALTURA, false);
 		cena(g, x + MARGEM, y + 12, mx, my);
@@ -121,7 +114,7 @@ public class TelaEscada extends TelaBase {
 		final int rx = cx + COLUNA_L - font.width(recorde);
 		g.drawString(font, recorde, rx, cy + 5, Terreiro.DOURADO, true);
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite("ovo"), rx - 13, cy + 3, 10, 11);
-		if (Galinheiro.sobre(mx, my, cx, cy, COLUNA_L, 17))
+		if (toque.ler("fita", cx, cy, COLUNA_L, 17, mx, my))
 			dica(g, mx, my, Textos.t("escada.tela.dica.cores"));
 
 		cy += 21;
@@ -129,15 +122,14 @@ public class TelaEscada extends TelaBase {
 		cy += 11;
 		for (int i = 0; i < escada.proximo().size(); i++)
 			guarda(g, escada.proximo().get(i), cx + i * (FICHA_L + 4), cy);
-		if (Galinheiro.sobre(mx, my, cx, cy, COLUNA_L, FICHA_A))
+		if (toque.ler("guarda", cx, cy, COLUNA_L, FICHA_A, mx, my))
 			dica(g, mx, my, Textos.t("escada.tela.dica.trio"));
 
 		cy += FICHA_A + 6;
 		amigos(g, cx, cy);
-		final boolean sobre = noBotao(mx, my);
-		Terreiro.botao(g, font, cx, botaoY(), COLUNA_L, BOTAO_A, Textos.s("escada.tela.subir"), sobre, true);
-		if (sobre)
+		if (botao(g, "subir", cx, botaoY(), COLUNA_L, BOTAO_A, Textos.s("escada.tela.subir"), true, mx, my, this::subir))
 			dica(g, mx, my, Textos.t("escada.tela.dica.subir"), Textos.t("escada.tela.dica.premio"));
+		toque.contorno(g);
 	}
 
 	private void dica(GuiGraphics g, int mx, int my, Component... linhas) {

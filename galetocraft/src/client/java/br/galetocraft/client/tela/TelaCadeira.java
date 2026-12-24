@@ -22,7 +22,6 @@ import br.galetocraft.rinha.Mote;
 import br.galetocraft.texto.Textos;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 
@@ -121,8 +120,6 @@ public class TelaCadeira extends TelaBase {
 	}
 
 	private void lutar() {
-		if (vao.isEmpty())
-			return;
 		ClientPlayNetworking.send(new Cadeiras.Lutar(pacote.entidade(), pacote.noite(), mote == null ? "" : mote.id(), List.copyOf(vao)));
 		onClose();
 	}
@@ -158,22 +155,7 @@ public class TelaCadeira extends TelaBase {
 		return x0() + LARGURA - 12 - BOTAO_L;
 	}
 
-	/** O que está debaixo do mouse: 0 a 2 = folhas, 10 a 14 = Bando, 20 = o botão, -1 = nada. */
-	private int alvo(double mx, double my) {
-		for (int i = 0; i < 3; i++)
-			if (dentro(mx, my, folhaX(), folhaY(i), FOLHA_L, i < 2 ? FOLHA_A : SEM_A))
-				return i;
-		for (int i = 0; i < bando().size(); i++)
-			if (dentro(mx, my, vagaX(i), vagaY(), VAGA, VAGA))
-				return 10 + i;
-		return dentro(mx, my, botaoX(), vagaY() - 2, BOTAO_L, BOTAO_A) ? 20 : -1;
-	}
-
-	private static boolean dentro(double mx, double my, int x, int y, int w, int h) {
-		return mx >= x && mx < x + w && my >= y && my < y + h;
-	}
-
-	/** Para o teste automático: o meio de cada alvo, com os números de {@link #alvo}. */
+	/** Para o teste automático: um ponto de cada coisa que se clica: 0 a 2 = folhas, 10 a 14 = Bando, 20 = o botão. */
 	public double[] testeOnde(int a) {
 		return a == 20 ? new double[] { botaoX() + BOTAO_L / 2.0, vagaY() + 8 } : a >= 10 ? new double[] { vagaX(a - 10) + VAGA / 2.0, vagaY() + VAGA / 2.0 }
 				: new double[] { folhaX() + FOLHA_L / 2.0, folhaY(a) + 9 };
@@ -191,19 +173,25 @@ public class TelaCadeira extends TelaBase {
 	// ---------------------------------------------------------------- desenho
 
 	@Override
-	public void render(GuiGraphics g, int mx, int my, float tick) {
-		super.render(g, mx, my, tick);
-		final int x = x0(), y = y0(), sobre = alvo(mx, my);
+	public void render(GuiGraphics g, int mouseX, int mouseY, float tick) {
+		super.render(g, mouseX, mouseY, tick);
+		toque.comecar();
+		final int mx = toque.ponteiroX(mouseX), my = toque.ponteiroY(mouseY), x = x0(), y = y0();
 		final List<String> dica = new ArrayList<>();
 		Terreiro.tabua(g, x, y, LARGURA, ALTURA, false);
 		Terreiro.plumagem(g, x + 12, y + 14, RETRATO_L, RETRATO_A, 0xFF1F3A2A);
 		retrato(g, x + 12, y + 14, mx, my, tick);
 		g.renderOutline(x + 11, y + 13, RETRATO_L + 2, RETRATO_A + 2, COR_BORDA_FRACA);
 		Terreiro.faixaTitulo(g, font, x + LARGURA / 2, y - 7, title.getString() + " · " + Textos.s("cadeira.tela"), Terreiro.PANO_VERMELHO);
-		for (int i = 0; i < 2; i++)
-			folha(g, motes.get(i), folhaX(), folhaY(i), sobre == i);
-		semMote(g, folhaX(), folhaY(2), sobre == 2);
-		if (sobre == 2)
+		for (int i = 0; i < 2; i++) {
+			final Mote m = motes.get(i);
+			final boolean sobre = toque.por("mote" + i, folhaX(), folhaY(i), FOLHA_L, FOLHA_A, mx, my, () -> escolher(m));
+			toque.folha();
+			folha(g, m, folhaX(), folhaY(i), sobre);
+		}
+		final boolean semMote = toque.por("sem_mote", folhaX(), folhaY(2), FOLHA_L, SEM_A, mx, my, () -> escolher(null));
+		semMote(g, folhaX(), folhaY(2), semMote);
+		if (semMote)
 			dica.add(Textos.s("cadeira.tela.sem_mote.regra"));
 
 		// quem vai
@@ -212,10 +200,9 @@ public class TelaCadeira extends TelaBase {
 		g.drawString(font, quem, x + 12, vagaY() - 12, Terreiro.TEXTO, true);
 		g.drawString(font, Textos.s("cadeira.tela.quantos", vao.size(), max), x + 18 + font.width(quem), vagaY() - 12, Terreiro.DOURADO, true);
 		for (int i = 0; i < bando().size(); i++)
-			vaga(g, bando().get(i), vagaX(i), vagaY(), sobre == 10 + i, dica);
-		final boolean pode = !vao.isEmpty();
-		Terreiro.botao(g, font, botaoX(), vagaY() - 2, BOTAO_L, BOTAO_A, Textos.s("cadeira.tela.lutar"), sobre == 20, pode);
-		if (sobre == 20 && !pode)
+			vaga(g, bando().get(i), i, mx, my, dica);
+		botao(g, "lutar", botaoX(), vagaY() - 2, BOTAO_L, BOTAO_A, Textos.s("cadeira.tela.lutar"), !vao.isEmpty(), mx, my, this::lutar);
+		if (vao.isEmpty() && toque.ler("lutar", botaoX(), vagaY() - 2, BOTAO_L, BOTAO_A, mx, my))
 			dica.add(Textos.s("cadeira.tela.escolha"));
 		final boolean ninguem = bando().stream().noneMatch(b -> barra(b, mote) == null);
 		int ly = vagaY() + BOTAO_A + 1;
@@ -223,6 +210,7 @@ public class TelaCadeira extends TelaBase {
 			g.drawString(font, l, x + LARGURA - 12 - font.width(l), ly, ninguem ? 0xFFFF9A7A : Terreiro.SUAVE, true);
 			ly += 9;
 		}
+		toque.contorno(g);
 		if (!dica.isEmpty()) {
 			final List<FormattedCharSequence> l = new ArrayList<>();
 			dica.forEach(d -> l.addAll(font.split(net.minecraft.network.chat.Component.literal(d), 190)));
@@ -262,15 +250,17 @@ public class TelaCadeira extends TelaBase {
 			g.renderOutline(x - 1, y - 1, FOLHA_L + 2, SEM_A + 2, Terreiro.DOURADO);
 	}
 
-	private void vaga(GuiGraphics g, EquipeTreinador.Guardado gd, int x, int y, boolean sobre, List<String> dica) {
+	private void vaga(GuiGraphics g, EquipeTreinador.Guardado gd, int i, int mx, int my, List<String> dica) {
 		final String motivo = barra(gd, mote);
-		final int ordem = vao.indexOf(gd.id());
+		final int ordem = vao.indexOf(gd.id()), x = vagaX(i), y = vagaY();
+		final boolean muda = ordem >= 0 || motivo == null && vao.size() < Mote.quantos(mote);
+		final boolean sobre = muda ? toque.por("galeto" + i, x, y, VAGA, VAGA, mx, my, () -> alternar(gd)) : toque.ler("galeto" + i, x, y, VAGA, VAGA, mx, my);
 		g.fill(x, y, x + VAGA, y + VAGA, ordem >= 0 ? 0x90704A1C : sobre && motivo == null ? 0x80563721 : 0x66140A04);
 		figura(g, gd.especie(), x + 3, y + 3, VAGA - 6, motivo != null ? 0xFF5A4C44 : ordem >= 0 || sobre ? 0xFFFFFFFF : 0xFFB8A898);
 		g.renderOutline(x, y, VAGA, VAGA, ordem >= 0 ? Terreiro.DOURADO : COR_BORDA_FRACA);
 		if (motivo != null) { // riscado: não entra neste mote
-			for (int i = 4; i < VAGA - 4; i++)
-				g.fill(x + i - 1, y + VAGA - 1 - i, x + i + 2, y + VAGA - i, 0xFFC23A2B);
+			for (int k = 4; k < VAGA - 4; k++)
+				g.fill(x + k - 1, y + VAGA - 1 - k, x + k + 2, y + VAGA - k, 0xFFC23A2B);
 		} else if (ordem >= 0) {
 			g.fill(x + VAGA - 11, y + VAGA - 12, x + VAGA - 1, y + VAGA - 1, Terreiro.PANO_VERMELHO);
 			g.drawString(font, String.valueOf(ordem + 1), x + VAGA - 8, y + VAGA - 10, 0xFFFFF0D8, false);
@@ -302,19 +292,5 @@ public class TelaCadeira extends TelaBase {
 		// o alto da crista ou do chapéu fica a uns pixels da moldura
 		final float meio = e.alto - (RETRATO_A / 2f - 5) / ESCALA;
 		g.submitEntityRenderState(e, ESCALA, new Vector3f(0, meio, 0), pose, camera, x, y, x + RETRATO_L, y + RETRATO_A);
-	}
-
-	@Override
-	public boolean mouseClicked(MouseButtonEvent evento, boolean duplo) {
-		final int a = alvo(evento.x(), evento.y());
-		if (a < 0)
-			return super.mouseClicked(evento, duplo);
-		if (a < 3)
-			escolher(a < 2 ? motes.get(a) : null);
-		else if (a < 20)
-			alternar(bando().get(a - 10));
-		else
-			lutar();
-		return true;
 	}
 }

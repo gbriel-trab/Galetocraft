@@ -239,9 +239,9 @@ public class TelaEspecie extends TelaBase {
 		final int colNivel = mestre ? 0 : font.width("50") + 6;
 		// rolagem quando a lista não cabe na página (a roda do mouse desce e sobe)
 		final int cabe = Math.max(1, (y + h - ly - 9) / linha + 1), primeira = rolagem.medir(itens.size(), cabe); // linhas cujo texto cabe inteiro
-		rolagem.setas(g, font, toque, x + w - 6, y + 10, y + h - 8, mx, my);
+		toque.lista(rolagem);
 		for (Aprendizado.Item it : itens.subList(primeira, Math.min(itens.size(), primeira + cabe))) {
-			final boolean sobre = mx >= x && mx < x + w && my >= ly - 1 && my < ly + linha - 1;
+			final boolean sobre = toque.ler("golpe." + it.id(), x, ly - 1, w, linha, mx, my);
 			final boolean sabe = desc.conheceGolpe(esp.id(), it.id()), sabeNivel = desc.conheceNivel(esp.id(), it.id());
 			if (!sabe) {
 				// ainda não descoberto
@@ -279,9 +279,8 @@ public class TelaEspecie extends TelaBase {
 					dica.addAll(font.split(Textos.t("especie.assinatura")
 							.withColor(0xFFC23D), 200));
 				else if (mestre) {
-					final Aprendizado.Mestre esp2 = ap.especialista(it.elemento());
-					if (esp2 != null)
-						dica.addAll(font.split(Textos.t("especie.mestre.especialista", esp2.nome(lingua)).withColor(0x9FD0FF), 200));
+					final int classe = Aprendizado.complexidade(it);
+					dica.addAll(font.split(Textos.t(classe == 0 ? "especie.mestre.qualquer" : "mestres.forte." + classe).withColor(0x9FD0FF), 200));
 				} else if (sabeNivel)
 					dica.addAll(font.split(Textos.t("especie.nivel.aprende", it.nivel()).withColor(0xB8F0A0), 200));
 				else
@@ -289,6 +288,8 @@ public class TelaEspecie extends TelaBase {
 			}
 			ly += linha;
 		}
+		toque.lista(null);
+		rolagem.setas(g, font, toque, x + w - 6, y + 10, y + h - 8, mx, my);
 	}
 
 	@Override

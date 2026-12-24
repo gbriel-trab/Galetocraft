@@ -163,8 +163,8 @@ final class Agora {
 		ly += 2;
 		for (FormattedCharSequence l : como)
 			g.drawString(font, l, x + DENTRO, ly += 10, LivroAntigo.TINTA_SUAVE, false);
-		if (acesa && como.isEmpty())
-			Terreiro.dica(g, font, font.split(p.como, 200), mx, my);
+		if (acesa && como.isEmpty()) // embaixo do bilhete, para não tapar a frase
+			Terreiro.dica(g, font, font.split(p.como, 200), mx, y + h + 18);
 		return y + h;
 	}
 }

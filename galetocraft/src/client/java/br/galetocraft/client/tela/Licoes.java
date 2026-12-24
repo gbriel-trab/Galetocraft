@@ -113,7 +113,9 @@ final class Licoes {
 		final int h = linhas.size() * 10 + 2 * MARGEM - 2, meio = alvo.x() + alvo.w() / 2;
 		// a ponta balança de leve, para o olho achar
 		final int balanco = (int) Math.round(Math.sin(System.currentTimeMillis() / 220.0) * 1.5);
-		final int x = Math.max(4, Math.min(larguraTela - w - 4, meio - w / 2)), y = embaixo ? alvo.y() + alvo.h() + PONTA + 3 + balanco : alvo.y() - h - PONTA - 3 + balanco;
+		// em cima dos botões ele cresce para a esquerda, por cima do galeto do jogador: à direita está o adversário, que é quem se quer ver
+		final int x = Math.max(4, Math.min(larguraTela - w - 4, embaixo ? meio - w / 2 : meio + PONTA + 8 - w));
+		final int y = embaixo ? alvo.y() + alvo.h() + PONTA + 3 + balanco : alvo.y() - h - PONTA - 3 + balanco;
 		contorno(g, alvo);
 		g.fill(x - 1, y - 1, x + w + 1, y + h + 1, TINTA);
 		g.fill(x, y, x + w, y + h, CREME);

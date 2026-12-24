@@ -278,6 +278,7 @@ public class TelaGolpes extends TelaBase {
 		final int topo = y + 12, cabe = (h - 12) / LINHA;
 		final int total = lista.size() + proximos.size(), primeira = rolagem.medir(total, cabe);
 		int ly = topo;
+		toque.lista(rolagem);
 		for (int k = primeira; k < Math.min(total, primeira + cabe); k++) {
 			if (k < lista.size()) {
 				final Aprendizado.Item i = lista.get(k);
@@ -308,6 +309,7 @@ public class TelaGolpes extends TelaBase {
 			}
 			ly += LINHA;
 		}
+		toque.lista(null);
 		rolagem.setas(g, font, toque, x + w - 6, y, y + h - 7, mx, my);
 	}
 

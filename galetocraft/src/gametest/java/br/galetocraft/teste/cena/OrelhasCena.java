@@ -5,7 +5,9 @@ import br.galetocraft.client.tela.TelaCaderneta;
 import br.galetocraft.client.tela.TelaCartela;
 import br.galetocraft.client.tela.TelaEstandarte;
 import br.galetocraft.client.tela.TelaGaletario;
+import br.galetocraft.client.tela.TelaMapa;
 import br.galetocraft.client.tela.TelaRecados;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.screens.Screen;
 
 /** As orelhas do Galetário: cada uma abre a sua página, as fitas de cima voltam para o livro, em janela pequena e grande. */
@@ -26,6 +28,10 @@ public final class OrelhasCena implements CenaNoJogo {
 			abre(palco, 3, TelaAlas.class);
 			abre(palco, 4, TelaEstandarte.class);
 			palco.foto("pagina_" + janela[0]);
+			abre(palco, 5, TelaMapa.class);
+			palco.contexto.getInput().pressKey(InputConstants.KEY_ESCAPE);
+			palco.esperar(2);
+			palco.conferir(palco.noCliente(mc -> mc.screen instanceof TelaEstandarte), "Esc no mapa volta para a página do livro");
 			abre(palco, 2, TelaCartela.class);
 			// a fita das plumas é a última do alto
 			clicar(palco, livro(palco)[0] + 380 - 24, livro(palco)[1] + 10);

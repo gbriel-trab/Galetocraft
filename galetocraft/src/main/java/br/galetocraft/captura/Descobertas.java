@@ -29,8 +29,8 @@ import net.minecraft.world.entity.player.Player;
  * <li><b>Captura</b>: tudo da espécie (ficha, passiva, peso, ala) e os golpes que aquele galeto já sabe (os de
  * nível até o nível dele, com o nível).</li>
  * <li><b>Subir de nível</b> um galeto do bando revela os golpes de nível que ele aprende.</li>
- * <li><b>Mestres Elementais</b> revelam o que a espécie aprende em treino ({@link #aprenderComMestre}; os Mestres
- * ainda não estão no jogo, então esses golpes seguem como "????").</li>
+ * <li><b>Mestres Elementais</b> revelam o que a espécie aprende em treino ({@link #aprenderComMestre}); até lá, esses
+ * golpes aparecem como "????".</li>
  * </ul>
  * Fica salvo no jogador (continua ao morrer) e é enviado só para ele.
  *

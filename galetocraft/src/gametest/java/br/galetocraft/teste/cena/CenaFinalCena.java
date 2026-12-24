@@ -85,6 +85,7 @@ public final class CenaFinalCena implements CenaNoJogo {
 	// ---- as cenas ----
 
 	private void vitoriaNoMato(Palco palco) {
+		palco.comando("clear @p"); // com uma Pena na mochila, o vencido esperaria tonto pela última Pena: isso é da cena Captura
 		palco.bando("pirococo:20", "taturico:12", "cocorrego:14");
 		palco.conferir(LutaDeTeste.contraIndomado(palco, "carangoco:12"), "a Rinha abre pela tecla R");
 		LutaDeTeste.suaVez(palco);
