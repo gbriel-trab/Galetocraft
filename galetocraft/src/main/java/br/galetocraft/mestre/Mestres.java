@@ -341,9 +341,9 @@ public final class Mestres {
 	/** Com quantos no Bando o treino de um Mestre já é Rinha justa (ele traz três). */
 	private static final int BANDO_DE_TREINO = GerenciadorRinhas.TAMANHO_EQUIPE_RINHA;
 
-	/** Um Mestre só acampa por perto de quem já passou da estreia e tem três galetos para levar ao treino. */
+	/** Um Mestre só acampa por perto de quem tem três galetos para levar ao treino, e espera os três da estreia irem embora. */
 	public static boolean pronto(ServerPlayer p) {
-		return !br.galetocraft.estreia.Estreia.pendente(p) && EquipeTreinador.de(p).equipe().size() >= BANDO_DE_TREINO;
+		return !br.galetocraft.estreia.Estreia.porPerto(p) && EquipeTreinador.de(p).equipe().size() >= BANDO_DE_TREINO;
 	}
 
 	private static void tentarChegar(ServerPlayer p) {

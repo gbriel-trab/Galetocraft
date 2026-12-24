@@ -58,6 +58,10 @@ public final class EspantalhoMemoria extends BlockEntity {
 		return quem.equals(dono);
 	}
 
+	UUID dono() {
+		return dono;
+	}
+
 	/** O nome do dono, para a placa ("" se ele ainda não tem dono). */
 	public String nome() {
 		return nome;
@@ -109,7 +113,7 @@ public final class EspantalhoMemoria extends BlockEntity {
 
 	/** Só para o teste automático: a próxima vitória deste jogador dá XP e Têmpera? */
 	public boolean vale(ServerPlayer quem) {
-		return fregues(quem.getUUID()).vale(Dia.hoje(quem.level()));
+		return Espantalhos.vale(quem, this, Dia.hoje(quem.level()));
 	}
 
 	void testeDono(UUID outro, String comoSeChama) {

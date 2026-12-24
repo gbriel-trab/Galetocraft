@@ -324,6 +324,7 @@ public final class EstreiaCena implements CenaNoJogo {
 		palco.esperarAte(200, () -> !palco.tela().equals("TelaRinha"));
 		foraTodos(ids, "fugiu");
 		palco.conferir(pendente(), "fugir deixa a estreia para a próxima entrada");
+		palco.conferir(palco.noServidor(p -> !Estreia.porPerto(p)), "e até lá ela não segura os Mestres nem o mascate");
 		palco.esperar(100);
 		palco.conferir(tres().isEmpty(), "nesta entrada eles não insistem");
 		entrarDeNovo();

@@ -165,6 +165,11 @@ public final class Estreia {
 		return Boolean.TRUE.equals(p.getAttached(PENDENTE));
 	}
 
+	/** Os três estão com este jogador, ou a caminho? Quem fugiu deles só os vê na próxima entrada, e até lá os Mestres e os viajantes podem vir. */
+	public static boolean porPerto(ServerPlayer p) {
+		return GRUPOS.containsKey(p.getUUID()) || QUANDO.containsKey(p.getUUID());
+	}
+
 	/** Acabou de escolher o inicial: os três já vêm. */
 	public static void comecar(ServerPlayer p) {
 		p.setAttached(PENDENTE, true);
