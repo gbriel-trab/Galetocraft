@@ -38,13 +38,13 @@ LUTAS_POR_CARTELA = 3
 def vitoria(nivel_indomado, maior, fator=1.0):
     """Regras.xpRinha: floor((25 + 15·o maior dos dois níveis) · raridade · C), com C entre 0,5 e 1,5 conforme a diferença de nível."""
     c = max(0.5, min(1.5, 1 + 0.03 * (nivel_indomado - maior)))
-    return math.floor((25 + 15 * max(nivel_indomado, maior)) * fator * c)
+    return math.floor((25 + 15 * max(nivel_indomado, maior)) * fator * c + 1e-9)
 
 
 def repetida(nivel_indomado, maior):
     """XpBando.captura de espécie repetida: uma parte da conta que só olha o nível dele (Regras.xpCapturaRepetida, C a partir de 0,25)."""
     c = max(0.25, min(1.5, 1 + 0.03 * (nivel_indomado - maior)))
-    return parte(math.floor((25 + 15 * nivel_indomado) * c), PARTES["captura_repetida"])
+    return parte(math.floor((25 + 15 * nivel_indomado) * c + 1e-9), PARTES["captura_repetida"])
 
 
 def parte(xp, *fracoes):
