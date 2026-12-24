@@ -170,13 +170,19 @@ public final class Mapa {
 	}
 
 	/** Marca este lugar na hora, com o nome do bioma. Em cima de uma marca, abre a marca para mudar. */
+	/** O mapa já tem todas as marcas que cabem? */
+	public static boolean cheio(LocalPlayer eu) {
+		return Notas.de(eu).size() >= DadosMapa.get().notas();
+	}
+
 	private static void marcar(Minecraft mc, LocalPlayer eu) {
 		final BlockPos aqui = eu.blockPosition();
 		final Nota perto = Notas.de(eu).stream().filter(n -> n.mundo() == eu.level().dimension() && n.onde().closerThan(aqui, MESMA_MARCA + 1))
 				.min(Comparator.comparingDouble(n -> n.onde().distSqr(aqui))).orElse(null);
-		if (perto != null)
+		if (perto != null) {
+			mc.gui.setOverlayMessage(Component.empty(), false);
 			mc.setScreen(new TelaNota(null, perto, true));
-		else if (Notas.de(eu).size() >= DadosMapa.get().notas())
+		} else if (cheio(eu))
 			mc.gui.setOverlayMessage(Textos.t("mapa.nota.cheio", DadosMapa.get().notas()), false);
 		else {
 			final Nota nova = nota(eu, aqui);

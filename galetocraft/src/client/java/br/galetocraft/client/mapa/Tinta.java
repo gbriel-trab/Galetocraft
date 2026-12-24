@@ -26,6 +26,8 @@ import org.jspecify.annotations.Nullable;
 final class Tinta implements BlockAndTintGetter {
 	static final int PAPEL = 0xFFE4CF9E;
 	private static final int TRACO = 0xFF54351C;
+	/** A média da textura da lava; a do mapa de papel é um vermelho puro, da cor da seta e do rival. */
+	private static final int LAVA = 0xFFD45A12;
 	/** Quanto do papel aparece por baixo da tinta, e quanto o traço da beira da água cobre. */
 	private static final float NO_PAPEL = 0.2f, FORCA_TRACO = 0.42f;
 	/** Quanto a textura escurece a cor do bioma (medido nas do jogo: grama 0,58, folha 0,56 com furos, água 0,69). */
@@ -109,6 +111,8 @@ final class Tinta implements BlockAndTintGetter {
 				fundo++;
 			return vezes(getBlockTint(p, BiomeColors.WATER_COLOR_RESOLVER), AGUA * (1.22f - 0.05f * fundo));
 		}
+		if (s.getFluidState().is(FluidTags.LAVA))
+			return LAVA;
 		final int tinta = Minecraft.getInstance().getBlockColors().getColor(s, this, p, 0);
 		return tinta == -1 ? 0xFF000000 | cor.col : vezes(tinta, s.is(BlockTags.LEAVES) ? FOLHA : GRAMA);
 	}
