@@ -6,6 +6,8 @@ import java.util.List;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
+import org.jspecify.annotations.Nullable;
+
 import net.minecraft.core.BlockPos;
 
 /**
@@ -98,19 +100,18 @@ public record LugaresDoMato(List<Solto> soltos, List<Reduto> redutos) {
 
 	/** Mais um solto. Onde essa espécie já tem reduto, ele cresce; no maior, o galeto só volta para casa. */
 	LugaresDoMato mais(Solto s) {
-		for (int i = 0; i < redutos.size(); i++) {
-			final Reduto r = redutos.get(i);
-			if (!s.junto(r.especie(), r.dimensao(), r.onde()))
-				continue;
-			if (r.proximo() == 0)
-				return this;
-			final List<Reduto> l = new ArrayList<>(redutos);
-			l.set(i, r.maisUm());
-			return new LugaresDoMato(soltos, List.copyOf(l));
-		}
+		final Reduto casa = daqui(s.especie(), s.dimensao(), s.onde());
+		if (casa != null)
+			return casa.proximo() == 0 ? this : new LugaresDoMato(soltos, redutos.stream().map(r -> r.mesmo(casa) ? r.maisUm() : r).toList());
 		final List<Solto> l = new ArrayList<>(soltos);
 		l.add(s);
 		return new LugaresDoMato(List.copyOf(l.size() > LEMBRA ? l.subList(l.size() - LEMBRA, l.size()) : l), redutos);
+	}
+
+	/** O reduto desta espécie que recebe quem é solto aqui. Dois podem alcançar o mesmo lugar: vai para o que ainda cresce. */
+	public @Nullable Reduto daqui(String especie, String dimensao, BlockPos onde) {
+		final List<Reduto> perto = redutos.stream().filter(r -> r.especie().equals(especie) && r.dimensao().equals(dimensao) && perto(r.onde(), onde)).toList();
+		return perto.stream().filter(r -> r.proximo() > 0).findFirst().orElse(perto.isEmpty() ? null : perto.getFirst());
 	}
 
 	/** O lugar que já juntou bichos bastantes e ainda não é reduto (o mais recente), ou null. Com os cinco cheios, ele espera. */

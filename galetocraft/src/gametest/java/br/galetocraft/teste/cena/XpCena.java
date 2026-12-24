@@ -14,6 +14,7 @@ import br.galetocraft.captura.CapturaPena;
 import br.galetocraft.captura.Descobertas;
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.client.tela.TelaRinha;
+import br.galetocraft.dados.Aprendizado;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.PartilhaXp;
 import br.galetocraft.dados.Regras;
@@ -371,7 +372,12 @@ public final class XpCena implements CenaNoJogo {
 		final long cheia = vitoriaContra("frankoco", 10, 30) + vitoriaContra("carangoco", 12, 30) + vitoriaContra("taturico", 8, 30), metade = PartilhaXp.parte(cheia, 0.5);
 		palco.conferirIgual(List.of(cheia, metade, metade, metade), ganhos(palco, antes, ids), "o trio paga os três: " + cheia);
 		leu(palco, "a linha de quem lutou", "xp.lutou", cheia);
+		final List<String> golpes = palco.noServidor(p -> Aprendizado.get().porNivel(DadosGaletocraft.get().especie("axococo").numero()).stream()
+				.filter(g -> g.nivel() > 8 && g.nivel() <= EquipeTreinador.de(p).achar(ids.get(3)).individuo().nivel())
+				.map(g -> Textos.em(p, "xp.aprendeu", nome("axococo"), g.nome(Textos.Lingua.de(p)))).toList());
+		palco.conferirIgual(List.of(), LIDO.stream().filter(golpes::contains).toList(), "o golpe novo de quem assistiu espera a cena do fim: " + golpes);
 		nadaSobrou(palco, "trio");
+		palco.conferir(!golpes.isEmpty() && LIDO.containsAll(golpes), "e chega ao chat depois dela");
 	}
 
 	private static Desafio galista(ServerPlayer p) {

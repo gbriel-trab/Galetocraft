@@ -25,6 +25,7 @@ import br.galetocraft.rinha.AcessoRinha;
 import br.galetocraft.rinha.Desafio;
 import br.galetocraft.rinha.EventosRinha;
 import br.galetocraft.rinha.GerenciadorRinhas;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -295,6 +296,13 @@ public final class ItensCena implements CenaNoJogo {
 		tecla(UM + 3);
 		palco.foto("fugir_1");
 		palco.conferirIgual("TelaRinha", palco.tela(), "um toque só não foge");
+		palco.esperar(70);
+		palco.contexto.getInput().holdKey(UM + 3);
+		palco.esperar(12);
+		palco.fazerNoCliente(mc -> mc.screen.keyPressed(new KeyEvent(UM + 3, 0, 0))); // o computador repete a tecla que está embaixo
+		palco.esperar(4);
+		palco.contexto.getInput().releaseKey(UM + 3);
+		palco.conferir(palco.noServidor(GerenciadorRinhas::emRinha) && palco.noCliente(mc -> !rinha().aguardando()), "segurar a tecla não vale por dois toques");
 		palco.esperar(70);
 		tecla(UM + 3);
 		palco.esperar(4);
