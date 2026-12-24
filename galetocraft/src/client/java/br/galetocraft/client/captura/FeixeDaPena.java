@@ -2,6 +2,7 @@ package br.galetocraft.client.captura;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.captura.PenaEspecial;
@@ -96,10 +97,12 @@ public final class FeixeDaPena {
 		if (tonto != null && tonto.galeto == g)
 			tonto = null;
 		if (f.momento() == Momento.PRENDEU) {
-			CENAS.removeIf(c -> c.galeto == g || c.jogador == f.jogador());
+			tirar(c -> c.galeto == g || c.jogador == f.jogador());
 			CENAS.add(new Cena(g, f));
+			g.prender(true);
 			return;
 		}
+		g.prender(false);
 		for (Cena c : CENAS)
 			if (c.galeto == g)
 				c.mudar(f.momento());
@@ -108,10 +111,20 @@ public final class FeixeDaPena {
 	private static void tick(Minecraft mc) {
 		if (mc.level == null || mc.isPaused())
 			return;
-		CENAS.removeIf(c -> c.galeto.level() != mc.level || c.acabou());
+		tirar(c -> c.galeto.level() != mc.level || c.acabou());
 		CENAS.forEach(Cena::tick);
 		if (tonto != null && (tonto.galeto.isRemoved() || tonto.galeto.level() != mc.level || ++tonto.idade > tonto.dura))
 			tonto = null;
+	}
+
+	/** Acabaram estas cenas: quem elas seguravam fica solto. */
+	private static void tirar(Predicate<Cena> quais) {
+		CENAS.removeIf(c -> {
+			final boolean sai = quais.test(c);
+			if (sai)
+				c.galeto.prender(false);
+			return sai;
+		});
 	}
 
 	private static @Nullable Cena de(GaloEntity g) {

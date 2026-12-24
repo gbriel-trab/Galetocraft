@@ -1,0 +1,25 @@
+{
+  "parent": "galetocraft:item/apito_de_taquara",
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [-137.8, -14.6, -156.9],
+      "translation": [-0.59, -0.86, 0.41],
+      "scale": [0.62, 0.62, 0.62]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [42.2, 14.6, -23.1],
+      "translation": [-0.59, -0.86, 0.41],
+      "scale": [0.62, 0.62, 0.62]
+    },
+    "firstperson_righthand": {
+      "rotation": [106.5, -13.5, 40.7],
+      "translation": [-7.96, 3.69, -0.27],
+      "scale": [0.62, 0.62, 0.62]
+    },
+    "firstperson_lefthand": {
+      "rotation": [-73.5, 13.5, 139.3],
+      "translation": [-7.96, 3.69, -0.27],
+      "scale": [0.62, 0.62, 0.62]
+    }
+  }
+}

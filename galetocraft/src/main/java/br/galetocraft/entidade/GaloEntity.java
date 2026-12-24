@@ -911,6 +911,8 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 
 	@Override
 	public void playAmbientSound() {
+		if (this.preso)
+			return;
 		super.playAmbientSound();
 		// metade das vezes o som vem com o canto inteiro (só parado, acordado e sossegado)
 		if (!level().isClientSide() && aToa() && getRandom().nextBoolean() && !acionar(CANTO, 1))
@@ -919,7 +921,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 
 	/** Acordado, parado no chão, sem susto e fora da Rinha (o rival de crista baixa não está à toa: está quieto). */
 	private boolean aToa() {
-		return !emRinha() && danca() == SEM_DANCA && papel() != Papel.RIVAL_VENCIDO && !isDormindo() && !isDesmaiado() && !isLevantando() && !isAssustado() && getNavigation().isDone() && paradoNoLugar();
+		return !this.preso && !emRinha() && danca() == SEM_DANCA && papel() != Papel.RIVAL_VENCIDO && !isDormindo() && !isDesmaiado() && !isLevantando() && !isAssustado() && getNavigation().isDone() && paradoNoLugar();
 	}
 
 	@Override
@@ -1222,7 +1224,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	 * Quem tem a apresentação aprovada a mostra uma em cada cinco vezes; o Wukocó, ainda no chão, gira o bastão.
 	 */
 	private void mania(AnimationTest<GaloEntity> teste, double agora, boolean noChao) {
-		if (papel() == Papel.RIVAL_VENCIDO)
+		if (papel() == Papel.RIVAL_VENCIDO || this.preso)
 			return;
 		if (this.proximaMania < 0 || this.proximaMania > agora + 700) {
 			this.proximaMania = agora + (noChao && getRandom().nextInt(3) == 0 ? 30 : 160 + getRandom().nextInt(440));

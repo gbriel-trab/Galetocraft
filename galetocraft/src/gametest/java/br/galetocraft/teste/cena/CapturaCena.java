@@ -25,6 +25,7 @@ import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.spawn.AcessoVisitas;
 import br.galetocraft.teste.mixin.GuiAcesso;
 import br.galetocraft.texto.Textos;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
@@ -61,6 +62,7 @@ public final class CapturaCena implements CenaNoJogo {
 		parte("desfaz", this::desfaz);
 		parte("rinha", this::rinha);
 		parte("nivel", this::nivel);
+		parte("dicas", this::dicas);
 		palco.limpar();
 	}
 
@@ -603,5 +605,37 @@ public final class CapturaCena implements CenaNoJogo {
 		usar(aparece("taturico:5"), true);
 		palco.conferirIgual(60, chance, "a Pena no nível 2 soma 10");
 		palco.conferirIgual(5, palco.noServidor(p -> Descobertas.de(p).capturadas()), "espécie repetida não conta");
+	}
+
+	// ---------------------------------------------------------------- as dicas, na mochila
+
+	private void dicas() {
+		palco.fazerNoServidor(p -> {
+			p.getInventory().clearContent();
+			p.getInventory().setItem(0, new ItemStack(ModItens.PENA_CAPTURA));
+			for (PenaEspecial e : PenaEspecial.values())
+				p.getInventory().setItem(9 + e.ordinal(), new ItemStack(e.item()));
+		});
+		palco.esperar(3);
+		fotosDasDicas("");
+		Ponteiro.emIngles(palco, x -> fotosDasDicas("_en"));
+	}
+
+	private void fotosDasDicas(String lingua) {
+		final int larga = palco.noCliente(mc -> mc.player.getInventory().getNonEquipmentItems().stream().filter(i -> !i.isEmpty())
+				.flatMap(i -> i.getTooltipLines(Item.TooltipContext.of(mc.level), mc.player, TooltipFlag.NORMAL).stream()).mapToInt(mc.font::width).max().orElse(0));
+		palco.conferir(larga > 0 && larga <= 411, "a dica mais comprida cabe na tela menor: " + larga);
+		palco.fazerNoCliente(mc -> mc.setScreen(new InventoryScreen(mc.player)));
+		palco.esperar(2);
+		final int[] tela = Ponteiro.tela(palco);
+		final int x = (tela[0] - 176) / 2 + 16, y = (tela[1] - 166) / 2 + 92;
+		Ponteiro.mover(palco, x, y + 58);
+		palco.foto("9_dica_da_pena" + lingua);
+		for (PenaEspecial e : List.of(PenaEspecial.PRIMEIRA, PenaEspecial.CAFUNE, PenaEspecial.MESTRA)) {
+			Ponteiro.mover(palco, x + e.ordinal() % 9 * 18, y + e.ordinal() / 9 * 18);
+			palco.foto("9_dica_" + e.name().toLowerCase(java.util.Locale.ROOT) + lingua);
+		}
+		palco.fazerNoCliente(mc -> mc.setScreen(null));
+		palco.esperar(2);
 	}
 }
