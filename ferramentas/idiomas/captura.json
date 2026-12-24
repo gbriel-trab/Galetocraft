@@ -22,6 +22,7 @@
   "captura.escapou.tonto": ["Escapou por uma pena! Ele vai embora.", "Got away by a feather! It's leaving."],
   "captura.cismou": ["Ele cismou! Só amanhã, ou com Quirera. A Rinha ainda vale.", "Now it's stubborn! Try tomorrow, or with Cracked Corn. A Rinha still works."],
   "captura.ultima_pena": ["Última pena! Ele está tonto.", "Last Feather! It's seeing stars."],
+  "captura.marca_ultima": ["Última pena!", "Last Feather!"],
   "captura.bando": ["%1$s %2$s Nv. %3$s capturado! (bando %4$s/%5$s)", "%1$s %2$s Lv. %3$s captured! (Flock %4$s/%5$s)"],
   "captura.plantel": ["%1$s %2$s Nv. %3$s capturado! (plantel)", "%1$s %2$s Lv. %3$s captured! (Coop)"],
   "captura.pena_subiu": ["A Pena de Captura chegou ao nível %s!", "The Capture Feather reached level %s!"],

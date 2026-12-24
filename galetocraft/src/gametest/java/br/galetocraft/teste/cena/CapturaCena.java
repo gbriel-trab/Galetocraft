@@ -1,5 +1,6 @@
 package br.galetocraft.teste.cena;
 
+import java.awt.image.BufferedImage;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -428,6 +429,18 @@ public final class CapturaCena implements CenaNoJogo {
 
 	// ---------------------------------------------------------------- a última Pena
 
+	/** Quantos pontos da metade de cima da tela têm a cor do letreiro. */
+	private static int douradas(BufferedImage foto) {
+		int n = 0;
+		for (int y = 0; y < foto.getHeight() / 2; y++)
+			for (int x = 0; x < foto.getWidth(); x++) {
+				final int c = foto.getRGB(x, y);
+				if ((c >> 16 & 255) > 240 && Math.abs((c >> 8 & 255) - 170) < 14 && (c & 255) < 20)
+					n++;
+			}
+		return n;
+	}
+
 	private void ultima() {
 		comeco("cocorion:40");
 		naMao(ModItens.PENA_CAPTURA);
@@ -444,6 +457,14 @@ public final class CapturaCena implements CenaNoJogo {
 		RinhaNoPalco.mirar(palco, g, 3);
 		conferirAviso("captura.ultima_pena");
 		palco.foto("5_ultima_pena");
+		// a conversa cheia cobre o rodapé: a frase tem de se ler também em cima dele
+		palco.fazerNoServidor(p -> {
+			for (int i = 0; i < 6; i++)
+				p.sendSystemMessage(Component.literal("Uma linha bem comprida de conversa, dessas que chegam depois de uma vitória, número " + i));
+		});
+		palco.esperar(5);
+		final int letras = douradas(MapaCena.ler(palco.contexto.takeScreenshot("captura_5_ultima_pena_conversa")));
+		palco.conferir(letras > 80, "com a conversa cheia, \"Última pena!\" se lê em cima dele (" + letras + " pontos)");
 		Olhar.deFora(palco, 70, -10, 5);
 		palco.foto("5_ultima_pena_fora");
 		Olhar.deDentro(palco);
