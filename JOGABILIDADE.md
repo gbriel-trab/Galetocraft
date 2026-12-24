@@ -327,6 +327,7 @@ Pedido do dono: "conserte e/ou adapte sistemas que já temos e que podem melhora
 - **O galista não vai embora de mãos vazias.** Com o Galetário completo não há mais segredo para contar: ele deixa quatro punhados de quirera.
 - **Cada fita da escada dá um desenho.** A fita ganhou a sétima cor, a estrelada, no degrau 30 (`desafio/Fita`). Na primeira vez de cada cor vem um desenho novo para o estandarte: escada (5), ferradura (10), viola (15), cata-vento (20), galinheiro (25) e coroa (30). Vale o recorde, então quem já tinha subido recebe tudo na hora. O que falta aparece apagado na página do estandarte, com a fita e o degrau. É enfeite, nunca força.
 - **Cartelas fechadas mudam o carimbo.** Com 5, 10, 25 e 50 cartelas o carimbo fica azul, verde, dourado e de festa (`meta/Tinta`). O rodapé da cartela diz com quantas vem a próxima tinta.
+- **A Noite dos sete dá presente.** Depois do cordel, cada um dos três vencidos mostra na mão o que trouxe, e você fica com um só: algo para a Rinha, algo para o mato ou o boneco de barro de quem o traz. O primeiro clique diz o que é; o segundo leva. Na primeira vitória são um adereço que você não tem, uma Pena Mestra ou o boneco; nas outras, três marmitas, duas penas especiais ou um boneco que falta na sua estante. Quem não escolhe em um minuto e meio, ou vai embora antes, leva o que estava olhando ou o boneco. Código em `mestre/Presentes` e `mestre/BonecoBlock`; os sete bonecos saem do corpo de cada Mestre (`ferramentas/gerar_bonecos.py`) e não têm receita.
 
 ## O que falta
 

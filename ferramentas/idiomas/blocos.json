@@ -8,5 +8,12 @@
   "block.galetocraft.cadeira_cascalho": ["Cadeira de macarrão do Mestre Cascalho", "Master Gravel's string chair"],
   "block.galetocraft.cadeira_ventania": ["Cadeira de macarrão da Mestra Ventania", "Master Gale's string chair"],
   "block.galetocraft.cadeira_faisca": ["Cadeira de macarrão do Mestre Faísca", "Master Spark's string chair"],
-  "block.galetocraft.cadeira_terreiro": ["Cadeira de macarrão do Mestre Terreiro", "Master Yard's string chair"]
+  "block.galetocraft.cadeira_terreiro": ["Cadeira de macarrão do Mestre Terreiro", "Master Yard's string chair"],
+  "block.galetocraft.boneco_braseiro": ["Boneco de barro do Mestre Braseiro", "Clay figure of Master Ember"],
+  "block.galetocraft.boneco_mare": ["Boneca de barro da Mestra Maré", "Clay figure of Master Tide"],
+  "block.galetocraft.boneco_verdejar": ["Boneca de barro da Mestra Verdejar", "Clay figure of Master Verdant"],
+  "block.galetocraft.boneco_cascalho": ["Boneco de barro do Mestre Cascalho", "Clay figure of Master Gravel"],
+  "block.galetocraft.boneco_ventania": ["Boneca de barro da Mestra Ventania", "Clay figure of Master Gale"],
+  "block.galetocraft.boneco_faisca": ["Boneco de barro do Mestre Faísca", "Clay figure of Master Spark"],
+  "block.galetocraft.boneco_terreiro": ["Boneco de barro do Mestre Terreiro", "Clay figure of Master Yard"]
 }

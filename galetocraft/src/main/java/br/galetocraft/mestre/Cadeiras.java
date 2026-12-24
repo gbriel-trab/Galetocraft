@@ -121,6 +121,7 @@ public final class Cadeiras {
 
 	public static void registrar() {
 		CadeiraBlock.registrar();
+		BonecoBlock.registrar();
 		GaletocraftMod.LOGGER.debug("Assento da cadeira: {}", AssentoEntity.TIPO);
 		PayloadTypeRegistry.playS2C().register(Abrir.TIPO, Abrir.CODEC);
 		PayloadTypeRegistry.playC2S().register(Lutar.TIPO, Lutar.CODEC);
