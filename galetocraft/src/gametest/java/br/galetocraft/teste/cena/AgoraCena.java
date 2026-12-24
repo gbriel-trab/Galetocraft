@@ -249,8 +249,8 @@ public final class AgoraCena implements CenaNoJogo {
 		palco.conferirIgual(todos, palco.noCliente(mc -> ((TelaRecados) mc.screen).testeNovos()), "todos aparecem como novos");
 		palco.conferirIgual(0, palco.noServidor(Recados::novos), "abrir a página é ler");
 		palco.foto("recados_pt");
-		palco.contexto.getInput().scroll(-1);
-		palco.contexto.getInput().scroll(-1);
+		for (int i = 0; i < 12; i++) // até o mais velho
+			palco.contexto.getInput().scroll(-1);
 		palco.esperar(3);
 		palco.foto("recados_pt_mais_velhos");
 
