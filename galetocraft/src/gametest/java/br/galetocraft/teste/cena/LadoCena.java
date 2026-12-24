@@ -21,6 +21,7 @@ import br.galetocraft.galista.DadosGalista;
 import br.galetocraft.galista.GalistaEntity;
 import br.galetocraft.galista.Galistas;
 import br.galetocraft.mestre.Cadeiras;
+import br.galetocraft.mestre.NoiteDosSete;
 import br.galetocraft.mestre.Plumas;
 import br.galetocraft.rinha.AcessoRinha;
 import br.galetocraft.rinha.EventosRinha;
@@ -34,7 +35,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * O galeto do jogador sempre à esquerda, do lado do cartão dele (escolha da pessoa dona, 24/12/2026): uma foto de cada tipo de
- * Rinha, com o lugar de cada um medido na tela, e os lugares difíceis de pousar. A da Noite dos sete fica com a NoiteCena.
+ * Rinha, com o lugar de cada um medido na tela, os lugares difíceis de pousar e o rosto de cada espécie nos cartões.
  * GALETO_LADO=mato,treino... roda só algumas partes.
  */
 public final class LadoCena implements CenaNoJogo {
@@ -56,6 +57,7 @@ public final class LadoCena implements CenaNoJogo {
 		parte("escada", this::escada);
 		parte("espantalho", this::espantalho);
 		parte("cadeira", this::cadeira);
+		parte("noite", this::noite);
 		parte("pouso", this::pousos);
 		parte("retratos", this::retratos);
 	}
@@ -256,6 +258,20 @@ public final class LadoCena implements CenaNoJogo {
 		CadeiraCena.mouse(palco, 20, true);
 		abriu("cadeira");
 		conferir("cadeira");
+	}
+
+	private void noite() {
+		NoiteCena.comAsSete(palco);
+		final List<UUID> ids = palco.bando(NoiteCena.BANDO);
+		palco.comando("time set midnight");
+		palco.esperar(3);
+		palco.conferir(palco.noServidor(NoiteDosSete::chamar), "os sete são chamados");
+		palco.conferir(NoiteCena.ateAFase(palco, "RODA", 400) && NoiteCena.ateAFase(palco, "ESPERA", 900), "e vem o desafio");
+		palco.fazerNoServidor(p -> NoiteDosSete.testeLutar(p, ids.subList(0, 3)));
+		abriu("noite");
+		conferir("noite");
+		fugir();
+		palco.fazerNoServidor(NoiteDosSete::testeDesfazer);
 	}
 
 	// ---------------------------------------------------------------- os cartões
