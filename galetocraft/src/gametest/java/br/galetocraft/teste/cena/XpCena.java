@@ -68,6 +68,7 @@ public final class XpCena implements CenaNoJogo {
 	@Override
 	public void rodar(Palco palco) {
 		ouvir();
+		palco.comando("clear @p"); // com uma Pena na mochila, o vencido esperaria tonto pela última Pena: isso é da cena Captura
 		vitoria(palco);
 		palco.limpar();
 		preferenciaDesligada(palco);

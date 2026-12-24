@@ -62,6 +62,7 @@ public final class CartelaCena implements CenaNoJogo {
 				return;
 			}
 			palco.limpar();
+			palco.comando("clear @p"); // com uma Pena na mochila, o vencido esperaria tonto pela última Pena: isso é da cena Captura
 			umaLinhaInteira();
 			palco.limpar();
 			emendarOutraRinha();
