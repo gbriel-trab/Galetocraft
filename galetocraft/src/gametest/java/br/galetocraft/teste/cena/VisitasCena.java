@@ -205,7 +205,10 @@ public final class VisitasCena implements CenaNoJogo {
 		// os da tarde ficam longe e fora da vista: de perto e à vista eles não dariam lugar a quem vem cantar
 		palco.fazerNoServidor(p -> {
 			int i = 0;
-			for (GaloEntity g : Visitas.doJogador(p)) {
+			// quem passeou para além de 64 blocos não conta agora, mas contaria se voltasse no meio da noite
+			final List<GaloEntity> daTarde = Visitas.doJogador(p);
+			Palco.galetos(p).stream().filter(g -> g != deNome && !daTarde.contains(g)).forEach(Entity::discard);
+			for (GaloEntity g : daTarde) {
 				g.snapTo(-8 + 16 * i++, -60, -27);
 				g.setNoAi(true);
 			}
