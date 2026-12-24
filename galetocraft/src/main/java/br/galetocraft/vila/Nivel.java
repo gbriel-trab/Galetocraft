@@ -144,6 +144,21 @@ public final class Nivel {
 		return peca.getElement().getProjection() == StructureTemplatePool.Projection.TERRAIN_MATCHING && nossa(peca.getElement());
 	}
 
+	/** Esta peça é a praça ou um lote de vila nossa, que fica inteiro numa altura só? */
+	static boolean ehLote(PoolElementStructurePiece peca) {
+		return peca.getElement().getProjection() == StructureTemplatePool.Projection.RIGID && nossa(peca.getElement());
+	}
+
+	/** A altura do bloco em que se pisa num lote: a primeira camada da praça, a quarta dos outros, que trazem três de alicerce. */
+	static int chao(PoolElementStructurePiece lote) {
+		return lote.getBoundingBox().minY() + (planta(lote).contains("/praca") ? 0 : 3);
+	}
+
+	/** O caminho da planta de uma peça nossa: vila/praia/casa/2/barco_0d. */
+	static String planta(PoolElementStructurePiece peca) {
+		return ((SinglePoolElementAcesso) peca.getElement()).galetocraft$planta().left().orElseThrow().getPath();
+	}
+
 	/** A altura da rua que esta peça é (e o morro em volta já se ajeita a ela), ou nulo se ela não é rua nossa. */
 	public static int @Nullable [] medir(PoolElementStructurePiece peca, StructureTemplateManager plantas, ChunkGenerator terreno, LevelHeightAccessor alturas, RandomState sorte) {
 		if (!ehRua(peca))

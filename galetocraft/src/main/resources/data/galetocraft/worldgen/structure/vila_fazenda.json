@@ -3,7 +3,7 @@
 	"biomes": "#galetocraft:has_structure/vila_fazenda",
 	"step": "surface_structures",
 	"spawn_overrides": {},
-	"terrain_adaptation": "beard_thin",
+	"terrain_adaptation": "beard_box",
 	"start_pool": "galetocraft:vila/fazenda/vila/praca",
 	"size": 3,
 	"start_height": {
