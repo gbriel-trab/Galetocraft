@@ -30,6 +30,8 @@ abstract class Viagem {
 	private static final int SEM_SAIDA = 4800;
 	/** Quanto quem vende espera o freguês acabar a conversa depois da hora de ir. */
 	private static final int ESPERA_A_CONVERSA = 1200;
+	/** Quem está a menos que isto está de prosa, e não ouvindo pregão. */
+	private static final double PROSA = 9;
 
 	final ViajanteEntity eu;
 	final Parada parada;
@@ -37,6 +39,7 @@ abstract class Viagem {
 	final RandomSource sorte;
 	private Momento momento = Momento.CHEGANDO;
 	private int desde, pregaoEm, esperou;
+	private boolean aconselhou;
 
 	Viagem(ViajanteEntity eu, Parada parada) {
 		this.eu = eu;
@@ -114,8 +117,12 @@ abstract class Viagem {
 			eu.getLookControl().setLookAt(perto, 20, 30);
 		if (faz() % 160 == 20)
 			eu.trabalhar(!ocupada && !eu.trabalhando() && sorte.nextInt(3) > 0);
-		if (perto != null && !ocupada && eu.tickCount >= pregaoEm)
-			apregoar();
+		if (perto != null && !ocupada && eu.tickCount >= pregaoEm) {
+			if (!aconselhou && parada.feira == null && eu.distanceTo(perto) < PROSA)
+				aconselhar();
+			else
+				apregoar();
+		}
 		enquantoVende(perto);
 		if (faz() % 20 != 0 || !acabou() && fica())
 			return;
@@ -140,6 +147,13 @@ abstract class Viagem {
 		final DadosDaPassagem.Faixa f = DadosDaPassagem.get().pregao();
 		pregaoEm = eu.tickCount + f.de() + sorte.nextInt(f.ate() - f.de() + 1);
 		eu.dizer(Textos.t("passagem.pregao." + parada.oficio.id() + "." + (1 + sorte.nextInt(PREGOES))));
+	}
+
+	/** Uma vez por visita, conta a quem parou para olhar como se chama uma feira. */
+	private void aconselhar() {
+		aconselhou = true;
+		calar(DadosDaPassagem.get().pregao().de());
+		eu.dizer(Textos.t("passagem.conselho." + parada.oficio.id()));
 	}
 
 	/** O próximo pregão só daqui a estes ticks. */

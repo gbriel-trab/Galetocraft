@@ -125,6 +125,9 @@ public final class PassagemCena implements CenaNoJogo {
 		interfaceLigada(true);
 		campoDeVisao(70);
 		palco.conferir(MapaCena.noMapa(palco, "mascate"), "depois de visto, ele está no mapa");
+		palco.conferir(correrAte(500, () -> fala().endsWith("passagem.conselho.mascate")), "de prosa, ele conta como se chama uma feira");
+		palco.esperar(3);
+		palco.foto("mascate_conselho");
 
 		// a conversa: nele, na toalha e no galeto
 		emFrente(2.6, 0);

@@ -298,7 +298,7 @@ public final class Passagem {
 	private static @Nullable Feira abrirFeira(ServerLevel mundo, BlockPos sino, long dia) {
 		final GlobalPos onde = GlobalPos.of(mundo.dimension(), sino);
 		final Feira antes = FEIRAS.get(onde);
-		if (antes != null && antes.dia == dia)
+		if (antes != null && antes.dia == dia && !antes.olharDeNovo())
 			return antes;
 		if (!mundo.isPositionEntityTicking(sino) || Vilas.daqui(mundo, sino) != null || NoiteDosSete.perto(mundo, Vec3.atCenterOf(sino), 48)
 				|| FEIRAS.values().stream().anyMatch(f -> f.mundo == mundo && f.dia == dia && !f.vazia() && f.sino.closerThan(sino, 64)))

@@ -36,12 +36,15 @@ final class Feira {
 	private static final double LONGE = 26;
 	/** Um sino no alto de uma torre ainda chama a feira para o pé dela, até esta altura. */
 	private static final int TORRE = 20;
+	/** Sem lugar para as barracas, ela olha o terreiro outra vez dali a tantos ticks: podem ter aberto espaço. */
+	private static final int OLHA_DE_NOVO = 1200;
 	/** Depois de tantas tentativas sem caminho (um quintal murado, uma ilha), quem falta aparece quando ninguém está olhando. */
 	private static final int SEM_CAMINHO = 14;
 
 	final ServerLevel mundo;
 	final BlockPos sino;
 	final long dia;
+	private final long nasceu;
 	final List<Parada> paradas = new ArrayList<>();
 	private final Set<UUID> avisados = new HashSet<>();
 	/** Onde alguém fica de pé para tocar o sino, ou para puxar a corda dele, se ele está no alto. */
@@ -53,6 +56,7 @@ final class Feira {
 		this.mundo = mundo;
 		this.sino = this.junto = sino.immutable();
 		this.dia = dia;
+		this.nasceu = mundo.getGameTime();
 	}
 
 	/** Sorteia quem vem e escolhe os cantos planos em volta do sino. Sem lugar para dois, hoje ela não acontece: fica vazia. */
@@ -167,6 +171,11 @@ final class Feira {
 
 	boolean vazia() {
 		return paradas.isEmpty();
+	}
+
+	/** Não coube ninguém, e já faz tempo que ela olhou. */
+	boolean olharDeNovo() {
+		return vazia() && mundo.getGameTime() - nasceu > OLHA_DE_NOVO;
 	}
 
 	/** Acabou de vez: todos foram embora. */

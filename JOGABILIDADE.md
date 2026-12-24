@@ -469,6 +469,7 @@ Quem mora longe de vila também recebe visita.
 - **O galista também:** antes ele só vinha até quem estava parado por ali. Agora encontra pela frente quem está de viagem, como o mascate.
 - **Um de cada vez:** eles não chegam junto com um galista, com um Mestre nem com a roda da Noite dos sete. Dois jogadores perto um do outro recebem o mesmo.
 - **Comprar:** clicar na pessoa, no galeto carregado, na canoa, na toalha ou no balcão abre a mesma loja. O mascate e o regatão só trocam; os da feira vendem por Grãos, como nas bancas das vilas.
+- **Quem conta:** parado para conversar, o mascate ou o regatão diz que um sino no terreiro chama feira. A ferraria das vilas vende um por 100 Grãos, nos dias em que ele está na prateleira.
 - **O sino:** vale qualquer um, o das vilas vazias do Minecraft em mundo antigo ou um que você pôs no seu terreiro. O primeiro feirante que chega toca, e a linha de aviso diz "Tem feira no sino!". Precisa de lugar plano para pelo menos duas barracas, a 4 a 10 blocos do sino e onde se chegue a pé dele: ninguém arma no telhado nem do outro lado do muro. Num quintal murado, eles aparecem quando você não está olhando; com o sino no alto de uma torre, a feira arma no pé dela e o sino toca pela corda. Tirou o sino, a feira vai embora. As nossas vilas têm bancas, então nelas o sino não chama ninguém.
 - **Não mexem em nada:** toalha, barracas e canoa são desenho. Nenhum bloco muda, e o balcão some com a pessoa.
 - **No mapa:** aparecem depois que você os vê, até irem embora.

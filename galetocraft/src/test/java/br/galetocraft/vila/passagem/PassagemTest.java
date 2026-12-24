@@ -98,7 +98,7 @@ class PassagemTest {
 			for (String o : List.of("calma", "sem_sino"))
 				for (int i = 1; i <= Viagem.FRASES; i++)
 					tem(l, "passagem." + o + "." + i);
-			for (String o : List.of("passagem.ja_guardei", "passagem.feira.aviso", "passagem.comando.sem_caminho", "passagem.comando.sem_sino", "mapa.lugar.mascate", "mapa.lugar.regatao", "mapa.lugar.feira"))
+			for (String o : List.of("passagem.conselho.mascate", "passagem.conselho.regatao", "passagem.ja_guardei", "passagem.feira.aviso", "passagem.comando.sem_caminho", "passagem.comando.sem_sino", "mapa.lugar.mascate", "mapa.lugar.regatao", "mapa.lugar.feira"))
 				tem(l, o);
 		}
 		assertEquals("Tem feira no sino!", pt.get("galetocraft.passagem.feira.aviso").getAsString());
