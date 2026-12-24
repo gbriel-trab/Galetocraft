@@ -167,11 +167,13 @@ def varal_de_chita(p, x, y, z, comprido, k=0, eixo="x"):
             chita(p, a + d[0], y + 2, b + d[1], lado, *CHITAS[(k + i) % len(CHITAS)])
 
 
-def latada(p, x0, z0, x1, z1, y, postes=None):
-    """A latada: forquilhas fincadas no chão e galho seco por cima. É a sombra de quem não tem árvore. y: o primeiro ar acima do chão."""
+def latada(p, x0, z0, x1, z1, y, postes=None, luz=None):
+    """A latada: forquilhas fincadas no chão e galho seco por cima. É a sombra de quem não tem árvore. y: o primeiro ar acima do chão. luz: (x, z)."""
     for x, z in postes or ((x0, z0), (x1, z0), (x0, z1), (x1, z1)):
         p.encher((x, y, z), (x, y + 2, z), "acacia_fence")
     p.encher((x0, y + 3, z0), (x1, y + 3, z1), mistura("mangrove_roots*3|pale_oak_leaves[persistent=true]", 5))
+    if luz:                                                                     # pendurado no galho grosso: na folha o lampião cai
+        p.por(luz[0], y + 3, luz[1], "mangrove_roots").por(luz[0], y + 2, luz[1], E.luz + "[hanging=true]")
 
 
 TOLDO = {"yellow_concrete": "warped", "light_blue_concrete": "bamboo", "stripped_cherry_wood": "mangrove", "lime_concrete": "mangrove", "smooth_quartz": "warped"}
@@ -443,12 +445,15 @@ def corpo(p, c, x0, x1, z, z1, alto, desenho, frente, fundo, faces=None, piso=No
     return t
 
 
-def alpendre(p, c, x0, x1, z0, z1, xs, F=CHAO + 1):
-    """O alpendre de trás: chão de pedra, colunas caiadas e a viga em que a telha descansa. O telhado já foi posto com a casa."""
+def alpendre(p, c, t, x0, x1, z0, z1, xs, luzes, F=CHAO + 1):
+    """O alpendre de trás: chão de pedra, colunas caiadas e a viga em que a telha descansa, com lampião pendurado. O telhado já foi posto com a casa."""
+    viga = t.c[xs[1], z1][1] - 1
     p.encher((x0, 0, z0), (x1, F, z1), E.base).encher((x0, F, z0), (x1, F, z1), E.ladrilho)
     for x in xs:
-        p.encher((x, F + 1, z1), (x, F + 2, z1), caiada(c))
-    p.encher((x0 - 1, F + 3, z1), (x1 + 1, F + 3, z1), E.esteio + "[axis=x]")
+        p.encher((x, F + 1, z1), (x, viga - 1, z1), caiada(c))
+    p.encher((x0 - 1, viga, z1), (x1 + 1, viga, z1), E.esteio + "[axis=x]")
+    for x in luzes:
+        p.por(x, viga - 1, z1, E.luz + "[hanging=true]")
 
 
 def ladrilhado(p, x0, z0, x1, z1, y, cor="white"):
@@ -456,6 +461,11 @@ def ladrilhado(p, x0, z0, x1, z1, y, cor="white"):
     for x in range(x0, x1 + 1):
         for z in range(z0, z1 + 1):
             p.por(x, y, z, "%s_glazed_terracotta[facing=%s]" % (cor, ("north", "east", "west", "south")[(x - x0) % 2 + 2 * ((z - z0) % 2)]))
+
+
+def bolo(p, x, y, z, tampo="bamboo_mosaic_slab"):
+    """Bolo numa mesa de tampo cheio: no andaime, que é a mesa das vilas, ele não para em pé."""
+    p.por(x, y, z, tampo + "[type=top]").por(x, y + 1, z, "cake")
 
 
 def telha_de_vidro(p, t, *lugares):
@@ -479,7 +489,7 @@ def casa_da_rendeira(c):
     e, C, F = E, CHAO, CHAO + 1
     p = Peca(13, 21, 21)
     t = corpo(p, c, 1, 11, 4, 12, 6, recorte(c, 11, 0), "bt", "btbtbtb")
-    alpendre(p, c, 1, 11, 13, 14, (1, 6, 11))
+    alpendre(p, c, t, 1, 11, 13, 14, (1, 6, 11), (9,))
     calcada_alta(p, 1, 11, 1, 3, [(3, 5)])
     porta_da_rua(p, e, c, 4, F + 1, 4, gente=2)
     janela_da_rua(p, e, c, 8, F + 2, 4)
@@ -520,7 +530,7 @@ def casarao(c):
     p = Peca(17, 25, 21)
     f = cal(c)
     t = corpo(p, c, 1, 15, 4, 13, 7, recorte(c, 17, 0), "btb", "btbtbtb", faces=(0, 16))
-    alpendre(p, c, 1, 15, 14, 15, (1, 6, 10, 15))
+    alpendre(p, c, t, 1, 15, 14, 15, (1, 6, 10, 15), (8,))
     calcada_alta(p, 0, 16, 1, 3, [(6, 10)])
     # as cinco portas dividem as molduras: branco, porta, branco, porta
     p.encher((3, F + 1, 4), (13, F + 4, 4), f.cheio()).encher((3, F + 4, 3), (13, F + 4, 3), f.laje("bottom"))
@@ -550,7 +560,8 @@ def casarao(c):
     telha_de_vidro(p, t, (4, 10), (12, 10))
     viga(p, e, 2, 14, F + 5, 9, 4, 8, 12)
     ladrilhado(p, 5, 7, 12, 10, F, "yellow" if c.faixa != "yellow_concrete" else "light_blue")
-    p.encher((10, F + 1, 8), (12, F + 1, 8), e.mesa).por(11, F + 2, 8, "cake").por(10, F + 2, 8, "potted_cactus").por(12, F + 2, 8, "candle[candles=3,lit=true]")
+    p.encher((10, F + 1, 8), (12, F + 1, 8), e.mesa), bolo(p, 11, F + 1, 8)
+    p.por(10, F + 2, 8, "potted_cactus").por(12, F + 2, 8, "candle[candles=3,lit=true]")
     for x in (10, 11, 12):
         assento(p, x, F + 1, 9, "north", "acacia"), assento(p, x, F + 1, 7, "south", "acacia")
     p.por(2, F + 1, 8, "jukebox")
@@ -569,7 +580,7 @@ def casa_da_doceira(c):
     p = Peca(13, 21, 21)
     f = cal(c)
     t = corpo(p, c, 3, 11, 4, 11, 6, recorte(c, 9, 2), "bt", "btbtbtb")
-    alpendre(p, c, 3, 11, 12, 13, (3, 7, 11))
+    alpendre(p, c, t, 3, 11, 12, 13, (3, 7, 11), ())
     calcada_alta(p, 0, 11, 1, 3, [(4, 6)])
     porta_da_rua(p, e, c, 5, F + 1, 4, gente=2)
     janela_da_rua(p, e, c, 8, F + 2, 4, 2, k=1)
@@ -596,7 +607,7 @@ def casa_da_doceira(c):
     telha_de_vidro(p, t, (7, 9))
     viga(p, e, 4, 10, F + 4, 8, 5, 9)
     ladrilhado(p, 5, 7, 8, 8, F, "orange")
-    p.encher((7, F + 1, 7), (8, F + 1, 7), e.mesa).por(7, F + 2, 7, "cake").por(8, F + 2, 7, "honey_block")
+    bolo(p, 7, F + 1, 7, "smooth_quartz_slab"), bolo(p, 8, F + 1, 7, "smooth_quartz_slab"), p.por(8, F + 2, 7, "cake[bites=3]")      # um inteiro e um já cortado
     assento(p, 7, F + 1, 8, "north", "acacia"), assento(p, 8, F + 1, 8, "north", "acacia")
     for z, coisas in ((7, ("honey_bottle", "sugar", "honey_bottle")), (9, ("sweet_berries", "pumpkin_pie", "cookie"))):
         prateleira(p, e, 4, F + 3, z, "east", *coisas)
@@ -623,10 +634,12 @@ def casa_do_rabequeiro(c):
     porta(p, 6, F + 1, 10, "south", c.porta)
     p.encher((5, F, 11), (7, F, 11), FUNDO)
     janela(p, e, c, 3, F + 2, 10, "south", k=2), janela(p, e, c, 9, F + 2, 10, "south", k=1)
-    latada(p, 1, 12, 4, 13, C + 1, ((1, 13), (4, 13)))
+    latada(p, 1, 12, 5, 13, C + 1, ((1, 13), (5, 13)), (3, 12))
     p.por(2, C + 1, 11, "crafting_table").por(3, C + 1, 11, "stripped_acacia_log[axis=x]").por(1, C + 1, 11, "barrel[facing=up]").por(3, C + 2, 11, "acacia_trapdoor[facing=north,half=bottom,open=false]")
-    for x in range(1, 12, 2):
-        palma(p, x, C + 1, 15, 1 + (x % 4 == 3), x % 4 == 1)
+    for x, alto, flor in ((2, 1, True), (4, 2, True), (6, 1, False), (8, 1, True)):        # a de x = 8 é baixa: por cima dela passa o braço do mandacaru
+        palma(p, x, C + 1, 14, alto, flor)
+    for x, b in ((1, "tall_dry_grass"), (3, "short_dry_grass"), (6, "cactus_flower"), (8, "short_dry_grass"), (10, "tall_dry_grass")):
+        p.por(x, C + 1, 15, b)
     mandacaru(p, 10, C + 1, 13, 7, ("west",))
     quintal(p, 0, 12, 5, 16)
     # dentro
@@ -639,7 +652,7 @@ def casa_do_rabequeiro(c):
     cama(p, 9, F + 1, 8, "south", c.pano), cama(p, 10, F + 1, 8, "south", c.pano), bau(p, 8, F + 1, 9, "north"), prateleira(p, e, 8, F + 3, 9, "north", "book", "feather", "paper")
     mesa(p, e, 9, F + 1, 5, "candle[candles=3,lit=true]"), assento(p, 10, F + 1, 5, "west", "acacia"), assento(p, 8, F + 1, 5, "east", "acacia"), chita(p, 10, F + 3, 6, "west", *CHITAS[(E.cores.index(c) + 5) % 7])
     chamine(p, e, 2, 10, F + 4, F + 7, "smooth_quartz", "spruce_trapdoor")
-    p.marcar("porta", 6, F + 1, 11, "south").marcar("quintal", 7, C + 1, 13).marcar("ponto", 6, F + 1, 2)
+    p.marcar("porta", 6, F + 1, 11, "south").marcar("quintal", 7, C + 1, 12).marcar("ponto", 6, F + 1, 2)
     return p.fechar()
 
 
@@ -657,7 +670,7 @@ def armazem(c):
     p = Peca(17, 28, 18)
     f = cal(c)
     t = corpo(p, c, 1, 15, 4, 13, 8, RECORTES["algodao"]["algodao"], "btb", "btbtbtb", faces=(0, 16), piso=mistura("packed_mud*4|brown_terracotta"), atras=adobe)
-    alpendre(p, c, 1, 15, 14, 15, (1, 6, 10, 15))
+    alpendre(p, c, t, 1, 15, 14, 15, (1, 6, 10, 15), (3, 8, 13))
     calcada_alta(p, 0, 16, 1, 3, [(5, 11)])
     # o portão: três de largura, com a porta de gente no meio
     p.encher((6, F + 1, 4), (10, F + 5, 4), f.cheio()).encher((7, F + 1, 4), (9, F + 4, 4), "air").encher((6, F + 5, 3), (10, F + 5, 3), f.laje("bottom"))
@@ -728,9 +741,11 @@ def geminadas(c):
     for i, cor in enumerate(cores):
         empena(p, t, range(6 * i + 1, 6 * i + 6), (11,), F + 1, caiada(cor))
     t.por(p, [q for q in lados if q[0] in (0, 18)] + [(x, 11) for x in range(1, 18)])
-    p.encher((0, 0, 12), (18, F, 12), e.base).encher((0, F, 12), (18, F, 12), e.ladrilho).encher((0, F + 3, 12), (18, F + 3, 12), e.esteio + "[axis=x]")
+    p.encher((0, 0, 12), (18, F, 12), e.base).encher((0, F, 12), (18, F, 12), e.ladrilho).encher((0, F + 4, 12), (18, F + 4, 12), e.esteio + "[axis=x]")
     for x, cor in zip((0, 6, 12, 18), (cores[0], cores[0], cores[1], cores[2])):
-        p.encher((x, F + 1, 12), (x, F + 2, 12), caiada(cor))
+        p.encher((x, F + 1, 12), (x, F + 3, 12), caiada(cor))
+    for x in (3, 9, 15):
+        p.por(x, F + 3, 12, e.luz + "[hanging=true]")
     calcada_alta(p, 0, 18, 1, 3, [(1, 3), (9, 11), (13, 15)])
     for i, alto in ((0, 6), (2, 6), (1, 7)):
         x, cor = 6 * i, cores[i]
@@ -749,7 +764,9 @@ def geminadas(c):
         # dentro
         cama(p, b, F + 1, 9, "south", cor.pano), bau(p, b + (1 if i != 1 else -1), F + 1, 10, "north")
         ladrilhado(p, x + 2, 7, x + 3, 8, F, ("white", "orange", "light_blue")[i])
-        mesa(p, e, b, F + 1, 6, ("potted_cactus", "cake", "candle[candles=3,lit=true]")[i])
+        mesa(p, e, b, F + 1, 6, ("potted_cactus", None, "candle[candles=3,lit=true]")[i])
+        if i == 1:
+            bolo(p, b, F + 1, 6)
         canto = x + 5 if i != 1 else x + 1
         p.por(canto, F + 1, 7, "smoker[facing=%s]" % ("west" if i != 1 else "east")).por(canto, F + 1, 8, "barrel[facing=up]").por(canto, F + 1, 6, "decorated_pot")
         prateleira(p, e, canto, F + 3, 8, "west" if i != 1 else "east", *(("bread", "bowl", "apple"), ("honey_bottle", "cookie", "sugar"), ("book", "string", "feather"))[i])
@@ -759,12 +776,10 @@ def geminadas(c):
         fico(p, x, F + 1, 1, 3)
     banco(p, 0, F + 1, 3, "north", "acacia"), banco(p, 18, F + 1, 3, "north", "acacia")
     # quintal: uma fileira de palma, a cisterna de todos e o varal
-    for z in (14, 16):
-        for x in range(1, 6, 2):
-            palma(p, x, C + 1, z, 1 + (x + z) % 4 // 3, x != 3)
+    palma(p, 2, C + 1, 15, 2), palma(p, 4, C + 1, 15, 3), p.por(5, C + 1, 14, "cactus_flower").por(1, C + 1, 14, "tall_dry_grass").por(3, C + 1, 15, "short_dry_grass").por(1, C + 1, 15, "cactus_flower")
     cisterna(p, 9, C + 1, 15, 1.6)
     varal_de_chita(p, 13, C + 1, 15, 5, k)
-    vara(p, [(x, z) for x in (0, 6, 12, 18) for z in range(13, 16)] + [(x, 16) for x in range(19) if x not in (1, 3, 5)])
+    vara(p, [(x, z) for x in (0, 6, 12, 18) for z in range(13, 16)] + [(x, 16) for x in range(19) if x not in (2, 4)])
     p.marcar("quintal", 15, C + 1, 14).marcar("ponto", 9, F + 1, 2)
     return p.fechar()
 
@@ -961,8 +976,8 @@ def terreiro_dos_galetos(c):
     poleiro(p, e, 12, C + 1, 4, "west", 1)
     p.por(12, C + 1, 6, "hay_block[axis=x]").por(11, C + 1, 6, "water_cauldron[level=3]").por(13, C + 1, 3, "hay_block[axis=y]").por(12, C + 1, 2, "decorated_pot").por(11, C + 1, 2, "composter[level=7]")
     mandacaru(p, 3, C + 1, 4, 4, ("south",), 1)
-    palma(p, 1, C + 1, 2), palma(p, 1, C + 1, 6, 2), palma(p, 4, C + 1, 1)
-    for x, z, b in ((2, 3, "smooth_sandstone_slab"), (4, 4, "smooth_sandstone"), (5, 7, "short_dry_grass"), (2, 1, "tall_dry_grass"), (1, 4, "short_dry_grass"), (9, 7, "decorated_pot"), (1, 13, "tall_dry_grass"), (13, 12, "short_dry_grass"), (13, 8, "tall_dry_grass")):
+    palma(p, 2, C + 1, 2, 2), palma(p, 2, C + 1, 6), palma(p, 4, C + 1, 2)
+    for x, z, b in ((2, 4, "smooth_sandstone_slab"), (4, 4, "smooth_sandstone"), (5, 7, "short_dry_grass"), (2, 1, "tall_dry_grass"), (1, 4, "short_dry_grass"), (9, 7, "decorated_pot"), (1, 13, "tall_dry_grass"), (13, 12, "short_dry_grass"), (13, 8, "tall_dry_grass")):
         p.por(x, C + 1, z, b)
     ladrilho(p, 7, C, 2)
     p.marcar("ponto", 7, C + 1, 3).marcar("ponto", 7, C + 1, 6)
@@ -1020,7 +1035,7 @@ def pomar(c):
     p.por(9, C, 10, "sea_pickle[pickles=3,waterlogged=true]").por(11, C, 8, "sea_pickle[pickles=4,waterlogged=true]").por(10, C + 1, 11, "lily_pad").por(12, C + 1, 10, "lily_pad").por(11, C + 1, 10, "lily_pad")
     for x, z in sorted(volta):                                                  # a taboa da beira
         if z > 10 and acaso(x, 1, z, 6) < .7 and p.ver(x, C + 1, z) is None:
-            p.por(x, C, z, "clay").encher((x, C + 1, z), (x, C + 1 + int(acaso(x, 2, z, 6) * 3), z), "sugar_cane[age=0]")
+            p.por(x, C, z, "mud").encher((x, C + 1, z), (x, C + 1 + int(acaso(x, 2, z, 6) * 3), z), "sugar_cane[age=0]")
     # as pedras onde a roupa quara
     rocha(p, 12, C + 1, 5, 1.9, 1.5, 1.7, 3), rocha(p, 9, C + 1, 5, 1.2, 1.1, 1.2, 4)
     for x, z, cor in ((12, 5, "red"), (11, 5, "yellow"), (12, 4, "light_blue"), (13, 5, "white"), (9, 5, "pink")):
@@ -1108,7 +1123,7 @@ def casa_da_benzedeira(c):
     plantio(p, 0, 0, 7, 1, ervas, 21, 1), plantio(p, 11, 0, 12, 1, ervas, 22, 1), plantio(p, 12, 2, 12, 10, ervas, 23, .8)
     # fundos: o canteiro suspenso em girau, a água e a palma
     porta(p, 9, F + 1, 11, "south", b.porta)
-    p.encher((8, F, 12), (10, F, 12), FUNDO)
+    p.encher((8, F, 12), (10, F, 12), FUNDO).por(9, F + 3, 13, e.luz + "[hanging=true]")
     janela(p, e, b, 4, F + 2, 11, "south"), janela(p, e, b, 11, F + 2, 8, "east", k=1)
     for x in range(1, 6):
         if x in (1, 5):
