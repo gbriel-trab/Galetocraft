@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 import javax.imageio.ImageIO;
 
@@ -370,6 +369,23 @@ public final class MapaCena implements CenaNoJogo {
 				"a vila e o Mestre, longe, estão na beira");
 		palco.esperar(30);
 		palco.foto("7_lugares");
+		// muita coisa longe: a beira não vira um colar
+		palco.fazerNoServidor(p -> {
+			for (int i = 0; i < 12; i++)
+				porDeFora("vila", (int) (900 * Math.cos(i)), (int) (900 * Math.sin(i)), "Vila " + i);
+			for (int i = 0; i < 20; i++)
+				Notas.atender(p, new Notas.Mexer(new Nota(Level.OVERWORLD, new BlockPos((int) (500 * Math.cos(i + 0.5)), -60, (int) (500 * Math.sin(i + 0.5))), "Longe " + i, i % 8), true));
+		});
+		palco.conferir(palco.esperarAte(200, () -> palco.noCliente(mc -> Mapa.marcos().stream().filter(m -> m.tipo().equals("vila")).count() == 13)), "o mapa conhece 13 vilas");
+		palco.esperar(3);
+		final List<Marco> beira = palco.noCliente(mc -> Mapinha.alvos().stream().filter(a -> a.marco() != null && Math.abs(a.onde().longe() - raio) < 2).map(a -> a.marco()).toList());
+		palco.conferir(beira.size() == 6 && beira.stream().anyMatch(m -> m.tipo().equals("mestre")), "na beira cabem seis, e o Mestre é um deles: " + beira.stream().map(Marco::tipo).toList());
+		palco.conferirIgual(List.of("Vila das Penas"), beira.stream().filter(m -> m.tipo().equals("vila")).map(m -> m.nome().getString()).toList(), "das vilas, só a mais perto");
+		palco.foto("7_muitos_na_beira");
+		palco.fazerNoServidor(p -> {
+			DE_FORA.removeIf(l -> l.nome().getString().startsWith("Vila ") && !l.nome().getString().equals("Vila das Penas"));
+			List.copyOf(Notas.de(p)).forEach(n -> Notas.atender(p, new Notas.Mexer(n, false)));
+		});
 		ir(28.5, -28.5);
 		palco.conferir(palco.esperarAte(200, () -> !noMapa(palco, "queda")), "voltou aonde caiu: a marca some");
 		ir(0.5, 0.5);
@@ -479,14 +495,12 @@ public final class MapaCena implements CenaNoJogo {
 		final double[] vila = naTela(80.5, 30.5);
 		final int larga = palco.noCliente(mc -> mc.screen.width);
 		palco.conferir(vila[0] > larga && naTela(-79.5, -39.5)[0] < 0, "a vila e o Mestre estão fora do papel");
-		final List<double[]> beira = Stream.of("vila", "mestre").map(t -> palco.noCliente(mc -> {
-			final TelaMapa m = (TelaMapa) mc.screen;
-			return m.alvos().stream().filter(a -> a.marco() != null && a.marco().tipo().equals(t)).findFirst().map(a -> m.naTela(a.onde())).orElse(null);
-		})).toList();
-		palco.conferir(beira.get(0) != null && beira.get(0)[0] > larga * 0.7 && beira.get(0)[0] < larga - 40, "a vila aparece na beira da direita");
-		palco.conferir(beira.get(1) != null && beira.get(1)[0] > 20 && beira.get(1)[0] < larga * 0.3, "e o Mestre na da esquerda");
+		final double[] naDireita = lugarNaTela("vila"), naEsquerda = lugarNaTela("mestre");
+		palco.conferir(naDireita[0] > larga * 0.7 && naDireita[0] < larga - 40, "a vila aparece na beira da direita: " + naDireita[0]);
+		palco.conferir(naEsquerda[0] > 20 && naEsquerda[0] < larga * 0.3, "e o Mestre na da esquerda: " + naEsquerda[0]);
+		palco.conferir(Math.hypot(naEsquerda[0] - 36, naEsquerda[1] - 46) > 24, "sem tapar a rosa dos ventos: " + naEsquerda[1]);
 		palco.foto("9_na_beira");
-		Ponteiro.clicar(palco, beira.get(0));
+		Ponteiro.clicar(palco, naDireita);
 		palco.esperar(3);
 		palco.conferir(Math.abs(naTela(80.5, 30.5)[0] - larga / 2.0) < 20, "clicar no desenho da beira leva o mapa até a vila");
 		palco.conferirIgual(BANCAS.length, bancas(), "de perto, todas as bancas da vila");
@@ -497,7 +511,16 @@ public final class MapaCena implements CenaNoJogo {
 	}
 
 	/** Onde ficam as bancas em volta da vila: quatro coladas nela e duas mais longe. */
-	private static final int[][] BANCAS = { { 14, 0 }, { -14, 0 }, { 0, 14 }, { 0, -14 }, { 26, 10 }, { -10, 27 } };
+	private static final int[][] BANCAS = { { 14, 0 }, { -14, 0 }, { 0, 14 }, { 0, -14 }, { 34, 10 }, { -36, 8 } };
+
+	/** Onde está, na tela, o único lugar deste tipo que o mapa grande mostra. */
+	private double[] lugarNaTela(String tipo) {
+		return palco.noCliente(mc -> {
+			final TelaMapa m = (TelaMapa) mc.screen;
+			final var alvos = m.alvos().stream().filter(a -> a.marco() != null && a.marco().tipo().equals(tipo)).toList();
+			return alvos.size() == 1 ? m.naTela(alvos.getFirst().onde()) : new double[] { -alvos.size(), 0 };
+		});
+	}
 
 	private int bancas() {
 		return palco.<Integer>noCliente(mc -> (int) ((TelaMapa) mc.screen).alvos().stream().filter(a -> a.marco() != null && a.marco().tipo().equals("comerciante")).count());
