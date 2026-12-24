@@ -41,7 +41,7 @@
   "noite.presente.boneco": ["Sou eu, de barro, para enfeitar a sua casa.", "It's me, in clay, to brighten up your home."],
   "noite.presente.levou": ["%s! Boa escolha.", "%s! Good pick."],
   "noite.presente.tarde": ["Na dúvida, leve este: %s.", "If you can't decide, take this one: %s."],
-  "noite.presente.foi": ["O seu presente da Noite dos sete: %s.", "Your gift from the Night of Seven: %s."],
+  "noite.presente.foi": ["O seu presente da Noite dos sete: %s.", "Your gift from the Night of the Seven: %s."],
 
   "noite.caiu_seu.1": ["Opa, %s caiu! Quem entra agora?", "Whoa, %s is down! Who's next?"],
   "noite.caiu_seu.2": ["%s lutou bonito. Aplauso!", "%s fought beautifully. Give it a hand!"],

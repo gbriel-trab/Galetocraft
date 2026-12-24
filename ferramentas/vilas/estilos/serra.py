@@ -299,7 +299,6 @@ E = Estilo(
     sebe="azalea_leaves[persistent=true]*9|flowering_azalea_leaves[persistent=true]*8",
     pe="stone_brick_wall", guia="tuff_brick*3|stone_brick*3|mossy_stone_brick*2",
     degrau="cobblestone_stairs", degrau_da_cidade="stone_brick_stairs", aterro="cobblestone", arrimo="mossy_cobblestone", estaca="stripped_dark_oak_log",
-    abre=("sitio",),
     arvore=lambda p, x, y, z, s: ipe_da_serra(p, x, y, z, s),
     sombra=lambda p, x, y, z, s: jabuticabeira(p, x, y, z, s),
     alta=lambda p, x, y, z, s: ipe_da_serra(p, x, y, z, s, 6),

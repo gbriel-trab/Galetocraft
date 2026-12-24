@@ -1,6 +1,6 @@
 # Guia do combate (revisão de 22/12/2026, com as Rinhas novas de 23/12 e a comida de 24/12)
 
-Este é o documento em vigor sobre a Rinha: regras, números, golpes e passivas. O `BALANCEAMENTO.md` (29/11) fica só como histórico, menos as contas da XP do Bando e dos compadres, no fim dele.
+Este é o documento em vigor sobre a Rinha: regras, números, golpes e passivas. O `BALANCEAMENTO.md` (29/11) fica só como histórico, menos as contas da XP do Bando, dos compadres e da captura, no fim dele.
 
 **Onde se mexe:** os 278 golpes, os hábitos e os climas ficam em `ferramentas/revisao_golpes.py`. Das 24 passivas, dos estados e de alguns golpes originais (de #019 a #024), lá fica só o texto: o número está no código (`Passivas.java`, `Especiais.java` e `Rinha.java`, na pasta `rinha/`, e `dados/Regras.java`). Depois de mudar, rode nesta ordem: `python3 ferramentas/revisao_combate.py` (gera os dados do jogo), `python3 ferramentas/textos_dados.py` (leva os textos novos para `ferramentas/idiomas` e lista o que falta em inglês; escreva o inglês lá), `python3 ferramentas/idiomas.py` (põe os textos no jogo) e `python3 ferramentas/revisao_combate.py --guia` (atualiza as listas deste arquivo). Sem o segundo e o terceiro, o cartão continua com o texto antigo. Na maioria dos golpes, o texto do cartão nasce da mesma regra que o motor executa. Em uns 60 golpes, nas passivas, nos hábitos e nos estados, a frase é escrita à mão: ao mudar um número, mude a frase junto.
 
@@ -47,7 +47,9 @@ Este é o documento em vigor sobre a Rinha: regras, números, golpes e passivas.
 | Envenenamento | perde 10% do Vigor por rodada; a cada 2 rodadas piora: 20%, depois 30% |
 | Afogamento | em vez de recuperar 20 de fôlego por rodada, perde 20 |
 | Tontura | 25% de chance de o golpe falhar; se for um ataque, ele perde Vigor |
-| Choque | 25% de chance de perder a vez e 25% menos Agilidade; facilita a captura |
+| Choque | 25% de chance de perder a vez e 25% menos Agilidade |
+
+Qualquer um deles facilita a captura do indomado, todos na mesma medida (+10 na conta da Pena).
 
 ## Climas e santuários (5 rodadas)
 
@@ -223,7 +225,7 @@ O teto combinado é de 8 pontos para adereço e 10 para marmita: item ajuda, mas
 
 ## Depois da Rinha
 
-Na vitória e na derrota, a tela fecha na hora e o jogador já sai andando. A arena fica de pé por uns 7 segundos: quem caiu vê estrelas, levanta e sacode as penas. O indomado corre para o mato e não luta mais nem pode ser capturado; o seu volta para o Bando; o do adversário volta para o dono. Quem venceu canta, e a arquibancada festeja. Captura, fuga e Rinha interrompida acabam direto, sem cena.
+Na vitória e na derrota, a tela fecha na hora e o jogador já sai andando. A arena fica de pé por uns 7 segundos: quem caiu vê estrelas, levanta e sacode as penas. Se quem venceu tem uma Pena, o indomado fica tonto por 8 segundos (a Lenda, por 20) e a Pena tem uma última tentativa; depois ele corre para o mato e não luta mais nem pode ser capturado. O seu volta para o Bando; o do adversário volta para o dono. Quem venceu canta, e a arquibancada festeja. Captura, fuga e Rinha interrompida acabam direto, sem cena.
 
 ## Rinhas com regra própria (23/12)
 
@@ -236,7 +238,7 @@ O motor da luta é sempre o mesmo. Muda quem vem, como ele joga e o que a vitór
 | Galista de passagem | 2 galetos, na média de nível dos 3 primeiros do seu Bando | — | XP, Têmpera e um segredo |
 | Mestre na cadeira | o trio dele, no nível do mais forte do seu Bando | um dos dois motes da noite, ou nenhum | XP e Têmpera na primeira vitória da noite contra ele |
 | Noite dos sete | 3 dos 7 Mestres, sorteados, um depois do outro | todos no nível 50, dos dois lados, com cópias | a festa, o cordel com o seu nome e um presente, à sua escolha entre os dos três vencidos |
-| Escada do galinheiro | um trio sorteado, no nível do seu Bando: metade a média dos três primeiros, metade o mais forte deles | a cada trecho o jogo escolhe galetos mais raros e joga melhor | a cor da fita e o recorde |
+| Escada do galinheiro | um trio sorteado, no nível do seu Bando: metade a média dos três primeiros, metade o mais forte deles | a cada trecho o jogo escolhe galetos mais raros e joga melhor | o recorde e a cor da fita; na primeira vez de cada cor, um desenho para o estandarte |
 | Espantalho | a cópia do trio do dono | joga como um Mestre, mesmo com o dono fora | XP e Têmpera na primeira vitória do dia contra cada dono, tenha ele quantos espantalhos tiver |
 
 **Os dez motes** (cada Mestre oferece dois por noite, iguais para todos; em cinco noites ele passa por todos):

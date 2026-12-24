@@ -8,7 +8,7 @@
   "estado.tontura": ["Tontura", "Dizziness"],
   "estado.tontura.texto": ["25%% de chance de o golpe falhar. Se for um ataque, ele perde Vigor.", "25%% chance for its move to fail. If it's an attack, it loses Vigor."],
   "estado.paralisia": ["Choque", "Shock"],
-  "estado.paralisia.texto": ["25%% de chance de perder a vez e 25%% menos Agilidade. Facilita a captura.", "25%% chance to lose its turn and 25%% less Agility. Makes it easier to capture."],
+  "estado.paralisia.texto": ["25%% de chance de perder a vez e 25%% menos Agilidade.", "25%% chance to lose its turn and 25%% less Agility."],
   "campo.chuva": ["Chuva", "Rain"],
   "campo.ensolarado": ["Ensolarado", "Sunny"],
   "campo.santuario_raios": ["Santuário dos Raios", "Sanctuary of Lightning"],

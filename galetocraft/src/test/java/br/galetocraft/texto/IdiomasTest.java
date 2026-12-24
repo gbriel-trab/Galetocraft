@@ -36,6 +36,9 @@ class IdiomasTest {
 	/** Chamada de texto no código com a chave escrita ali: Textos.t("rival.chegou"...), s("..."), em(alguém, "..."). */
 	private static final Pattern CHAMADA = Pattern.compile("Textos\\s*\\.\\s*(?:(?:t|s)\\(\\s*|em\\(\\s*[^\"]*?,\\s*)\"([a-z0-9_.]+)\"\\s*([,)])");
 
+	/** Uma conta de coisas: a chave e, com uma só, a chave com ".um". */
+	private static final Pattern CONTA = Pattern.compile("Textos\\s*\\.\\s*conta\\(\\s*\"([a-z0-9_.]+)\"");
+
 	private static TreeSet<Integer> lacunas(String texto) {
 		final TreeSet<Integer> l = new TreeSet<>();
 		int n = 0;
@@ -68,7 +71,7 @@ class IdiomasTest {
 		try (Stream<Path> arquivos = Files.list(Path.of("../ferramentas/idiomas"))) {
 			for (Path a : arquivos.filter(a -> a.toString().endsWith(".json")).toList())
 				JsonParser.parseString(Files.readString(a)).getAsJsonObject().entrySet().forEach(e -> {
-					final String k = e.getKey().matches("(block|item|entity|key|gamerule|itemGroup|subtitles|stat|container)\\..*") ? e.getKey() : "galetocraft." + e.getKey();
+					final String k = e.getKey().matches("(block|item|entity|key|gamerule|itemGroup|subtitles|stat|container|tag)\\..*") ? e.getKey() : "galetocraft." + e.getKey();
 					final JsonArray par = e.getValue().getAsJsonArray();
 					pt.put(k, par.get(0).getAsString());
 					en.put(k, par.get(1).getAsString());
@@ -83,12 +86,22 @@ class IdiomasTest {
 		final List<String> faltam = new ArrayList<>();
 		for (String raiz : List.of("src/main/java", "src/client/java"))
 			try (Stream<Path> arquivos = Files.walk(Path.of(raiz))) {
-				for (Path a : arquivos.filter(a -> a.toString().endsWith(".java")).toList())
-					for (Matcher m = CHAMADA.matcher(Files.readString(a)); m.find();)
-						if (!m.group(1).endsWith(".") && !Lingua.PT.textos().containsKey("galetocraft." + m.group(1)))
-							faltam.add(a.getFileName() + ": " + m.group(1));
+				for (Path a : arquivos.filter(a -> a.toString().endsWith(".java")).toList()) {
+					final String codigo = Files.readString(a);
+					final List<String> chaves = new ArrayList<>(CHAMADA.matcher(codigo).results().map(m -> m.group(1)).toList());
+					CONTA.matcher(codigo).results().forEach(m -> chaves.addAll(List.of(m.group(1), m.group(1) + ".um")));
+					chaves.stream().filter(k -> !k.endsWith(".") && !Lingua.PT.textos().containsKey("galetocraft." + k)).forEach(k -> faltam.add(a.getFileName() + ": " + k));
+				}
 			}
 		assertTrue(faltam.isEmpty(), "textos sem tradução: " + faltam);
+	}
+
+	/** "a 1 bloco" e "Falta 1 Grão", e não "a 1 blocos" e "Faltam 1 Grãos". */
+	@Test
+	void comUmaCoisaSoOTextoFicaNoSingular() {
+		assertEquals(Textos.t("mapa.longe.um"), Textos.conta("mapa.longe", 1));
+		assertEquals(Textos.t("mapa.longe", 2), Textos.conta("mapa.longe", 2));
+		assertEquals(Textos.t("mapa.longe", 0), Textos.conta("mapa.longe", 0));
 	}
 
 	/** Golpes, passivas, hábitos, estados, climas, elementos, raridades e Mestres: o português é o dos dados, e o inglês existe. */

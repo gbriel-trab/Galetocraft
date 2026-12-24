@@ -2,11 +2,11 @@ package br.galetocraft.desafio;
 
 import java.util.Comparator;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CopyOnWriteArraySet;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -77,7 +77,8 @@ public final class Escada {
 			b -> b.persistent(Codec.unboundedMap(UUIDUtil.STRING_CODEC, Recorde.CODEC)).initializer(Map::of));
 
 	public static BlockEntityType<EscadaMemoria> MEMORIA;
-	private static final Set<EscadaMemoria> NO_MUNDO = new HashSet<>();
+	/** As escadas carregadas. Avisar uma pode terminar de carregar o pedaço de mundo do lado, com outra dentro: a volta por elas anda por uma cópia. */
+	private static final Set<EscadaMemoria> NO_MUNDO = new CopyOnWriteArraySet<>();
 
 	private Escada() {}
 
@@ -213,7 +214,7 @@ public final class Escada {
 	private static void acabou(EventosRinha.Resultado r, BlockPos onde) {
 		final ServerPlayer p = r.jogador();
 		if (r.fim() == EventosRinha.Fim.INTERROMPIDA && p.connection.isAcceptingMessages() && p.isAlive() && podeUsar(p, onde)) {
-			p.displayClientMessage(Textos.t("escada.nao_valeu").withStyle(ChatFormatting.GRAY), false);
+			GerenciadorRinhas.dizer(p, Textos.t("escada.nao_valeu").withStyle(ChatFormatting.GRAY));
 			return;
 		}
 		final Altura antes = de(p), agora = antes.depois(r.venceu());
@@ -227,12 +228,12 @@ public final class Escada {
 
 	private static void contar(ServerPlayer p, Altura antes, Altura agora, BlockPos onde) {
 		if (agora.degrau() == antes.degrau()) {
-			p.displayClientMessage(Textos.t("escada.no_chao").withStyle(ChatFormatting.GRAY), false);
+			GerenciadorRinhas.dizer(p, Textos.t("escada.no_chao").withStyle(ChatFormatting.GRAY));
 			return;
 		}
 		final boolean subiu = agora.degrau() > antes.degrau(), recorde = agora.recorde() > antes.recorde();
 		final MutableComponent frase = Textos.t(!subiu ? agora.degrau() == 0 ? "escada.desceu_ao_chao" : "escada.desceu" : recorde ? "escada.recorde" : "escada.subiu", agora.degrau());
-		p.displayClientMessage(frase.withStyle(subiu ? ChatFormatting.GOLD : ChatFormatting.GRAY), false);
+		GerenciadorRinhas.dizer(p, frase.withStyle(subiu ? ChatFormatting.GOLD : ChatFormatting.GRAY));
 		final Fita fita = Fita.de(agora.degrau());
 		if (recorde && fita != Fita.de(antes.recorde())) {
 			final MutableComponent nova = Textos.t("escada.fita_nova", Textos.t("escada.fita." + fita.id()).withColor(fita.cor));

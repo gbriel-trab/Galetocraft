@@ -12,6 +12,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.Path;
@@ -35,6 +36,8 @@ abstract class Rotina {
 	/** Desiste de um caminho que não acaba, e de uma casa que não se alcança. */
 	private static final int CAMINHO = 1200, CASA = 1800;
 	private static final int ACENO = 40, OI = 70;
+	/** Até aqui ninguém surge nem some na frente de quem joga. */
+	static final double VISTA = 48;
 	/** De prosa ou na banca, as duas pessoas ficam a menos disto uma da outra. */
 	private static final double JUNTAS = 3.2;
 	/** Quanto dura uma fala com a mão, e quanto uma fala escrita: uma só começa quando o balão da outra já sumiu. */
@@ -415,8 +418,10 @@ abstract class Rotina {
 		}
 	}
 
+	/** O rosto dela, ou o corpo que sobra de trás de um vaso ou de um vidro. */
 	boolean alguemVe(ServerLevel mundo) {
-		return mundo.players().stream().anyMatch(p -> !p.isSpectator() && p.distanceToSqr(eu) < 48 * 48 && p.hasLineOfSight(eu));
+		return mundo.players().stream().anyMatch(p -> !p.isSpectator() && p.distanceToSqr(eu) < VISTA * VISTA
+				&& (p.hasLineOfSight(eu) || p.hasLineOfSight(eu, ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, eu.getY(0.4))));
 	}
 
 	private void entrar(ServerLevel mundo, Povo.Porta p) {

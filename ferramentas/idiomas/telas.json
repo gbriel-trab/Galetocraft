@@ -75,7 +75,7 @@
   "especie.livro": ["Galetário", "Galetário"],
   "especie.fita_nivel": ["Por nível", "By level"],
   "especie.fita_mestre": ["Com Mestre", "With a Master"],
-  "especie.peso.dica": ["Peso natural e ala da Galeria: %s. A ala decide com quem a espécie pode cruzar.", "Natural weight and Gallery wing: %s. The wing decides which species it can breed with."],
+  "especie.peso.dica": ["Peso natural e ala da Galeria: %s. Quem captura a turma toda de uma ala ganha o quadro dela.", "Natural weight and Gallery wing: %s. Capture a wing's whole crew to earn its portrait."],
   "especie.peso.sem_ala": ["Peso natural. Esta espécie não tem ala na Galeria.", "Natural weight. This species has no wing in the Gallery."],
   "especie.peso.oculto": ["Capture um para descobrir o peso e a ala.", "Capture one to discover its weight and wing."],
   "especie.passiva.oculta": ["Capture um para descobrir a passiva.", "Capture one to discover its passive."],
@@ -167,5 +167,5 @@
   "dica.trocar.texto": ["Toque em %s (tecla 2). Trocar gasta a rodada; quem entra começa com 100 de fôlego.", "Click %s (key 2). Switching uses up the round; whoever comes in starts with 100 breath."],
   "dica.capturar": ["Itens e fugir", "Items and running"],
   "dica.capturar.frase": ["Penas, comida e a saída", "Catch, feed or leave"],
-  "dica.capturar.texto": ["%s (tecla 3): a Pena só vale contra indomado, e pega melhor quem está com pouco Vigor ou com um estado ruim. A comida ajuda o seu galeto: duas por Rinha, nunca iguais. %s (tecla 4): dois toques e você sai da luta.", "%s (key 3): the Feather only works on wild galetos, and best on one that is low on Vigor or has a bad status. Food helps your galeto: two per Rinha, never the same one. %s (key 4): two presses and you leave the fight."]
+  "dica.capturar.texto": ["%s (tecla 3): a Pena só vale contra indomado, e pega melhor quem está com pouco Vigor ou com um estado negativo. A comida ajuda o seu galeto: duas por Rinha, nunca iguais. %s (tecla 4): dois toques e você sai da luta.", "%s (key 3): the Feather only works on wild galetos, and best on one that is low on Vigor or has a bad status. Snacks help your galeto: two per Rinha, never the same one. %s (key 4): two presses and you leave the fight."]
 }

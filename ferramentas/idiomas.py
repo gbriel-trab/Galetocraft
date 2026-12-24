@@ -5,7 +5,7 @@ Os textos moram em ferramentas/idiomas/*.json, um arquivo por parte do jogo, com
     {"rival.chegou": ["O %s quer revanche!", "%s wants a rematch!"]}
 
 - Chave sem prefixo ganha "galetocraft." na frente (no código: Textos.t("rival.chegou", nome)). As chaves do próprio
-  Minecraft (block., item., entity., key., gamerule., itemGroup., subtitles., stat.) ficam como estão.
+  Minecraft (block., item., entity., key., gamerule., itemGroup., subtitles., stat., container., tag.) ficam como estão.
 - As duas línguas precisam ter as mesmas lacunas (%s, %1$s...). Para escrever o sinal de porcentagem, use %%.
 - Rinha, Galista e Embalo ficam em português em qualquer língua.
 
@@ -22,7 +22,7 @@ from pathlib import Path
 RAIZ = Path(__file__).resolve().parents[1]
 TEXTOS = RAIZ / "ferramentas/idiomas"
 SAIDA = RAIZ / "galetocraft/src/main/resources/assets/galetocraft/lang"
-DO_JOGO = ("block.", "item.", "entity.", "key.", "gamerule.", "itemGroup.", "subtitles.", "stat.", "container.")
+DO_JOGO = ("block.", "item.", "entity.", "key.", "gamerule.", "itemGroup.", "subtitles.", "stat.", "container.", "tag.")
 LACUNA = re.compile(r"%(?:(\d+)\$)?s")
 PORCENTO_SOLTO = re.compile(r"%(?!(?:\d+\$)?s|%)")
 

@@ -39,6 +39,11 @@ public final class TrocaNoAr {
 		return estado != null && estado.fase() == Fase.ESCOLHENDO ? estado : null;
 	}
 
+	/** Há cartões no ar agora? */
+	public static boolean noAr() {
+		return estado != null;
+	}
+
 	public static void receber(Troca.Estado novo) {
 		final Minecraft mc = Minecraft.getInstance();
 		idade = 0;

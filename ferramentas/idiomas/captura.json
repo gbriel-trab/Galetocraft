@@ -43,8 +43,8 @@
   "pena_mestra.ganhou": ["O Mestre deixou uma Pena Mestra para você!", "The Master left you a Master Feather!"],
   "pena_mestra.ganhou.varias": ["Pelas suas plumas, você ganhou %s Penas Mestras!", "For your plumes, you got %s Master Feathers!"],
 
-  "quirera.vem": ["O %s vem comer!", "The %s is coming to eat!"],
-  "quirera.comeu": ["O %1$s comeu! A Pena tem %2$s tentativas de novo.", "The %1$s ate! The Feather has %2$s tries again."],
+  "quirera.vem": ["%s vem comer!", "The %s is coming to eat!"],
+  "quirera.comeu": ["%1$s comeu! A Pena tem %2$s tentativas de novo.", "The %1$s ate! The Feather has %2$s tries again."],
   "quirera.ninguem": ["Nenhum galeto por perto para comer.", "No galeto around to eat it."],
   "quirera.ja_comeram": ["Os galetos daqui já comeram hoje.", "The galetos around here already ate today."],
   "quirera.no_chao": ["Jogue no chão seco.", "Throw it on dry ground."],
@@ -61,9 +61,9 @@
   "rinha.captura.acabaram": ["Acabaram as tentativas nesta Rinha.", "No more tries in this Rinha."],
   "rinha.captura.forte": ["Forte demais para a Pena. Canse ele primeiro.", "Too strong for the Feather. Tire it out first."],
   "rinha.captura.usou": ["Você usou a %s!", "You used the %s!"],
-  "rinha.captura.escapou": ["O %1$s escapou por uma pena! Ainda restam %2$s.", "The %1$s got away by a feather! %2$s tries left."],
-  "rinha.captura.escapou.uma": ["O %s escapou por uma pena! Ainda resta 1.", "The %s got away by a feather! 1 try left."],
-  "rinha.captura.escapou.nenhuma": ["O %s escapou por uma pena! Era a última.", "The %s got away by a feather! That was the last one."],
+  "rinha.captura.escapou": ["%1$s escapou por uma pena! Ainda restam %2$s.", "The %1$s got away by a feather! %2$s tries left."],
+  "rinha.captura.escapou.uma": ["%s escapou por uma pena! Ainda resta 1.", "The %s got away by a feather! 1 try left."],
+  "rinha.captura.escapou.nenhuma": ["%s escapou por uma pena! Era a última.", "The %s got away by a feather! That was the last one."],
   "rinha.captura.pegou": ["Pegou! %s foi capturado!", "Gotcha! %s was captured!"],
   "rinha.captura.resumo": ["%s capturado!", "%s captured!"],
   "rinha.captura.tecla": ["Veja seu bando com a tecla %s.", "Press %s to see your Flock."]

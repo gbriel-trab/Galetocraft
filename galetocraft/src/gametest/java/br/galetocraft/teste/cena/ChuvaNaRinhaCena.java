@@ -4,7 +4,9 @@ import java.util.List;
 import java.util.function.Supplier;
 
 import br.galetocraft.captura.EquipeTreinador;
+import br.galetocraft.client.mundo.LuzDaRinha;
 import br.galetocraft.client.tela.TelaRinha;
+import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.rinha.AcessoRinha;
 import br.galetocraft.rinha.Desafio;
 import br.galetocraft.rinha.EventosRinha;
@@ -12,7 +14,11 @@ import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.rinha.Mote;
 import br.galetocraft.texto.Textos;
 import com.google.gson.JsonObject;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -30,14 +36,19 @@ public final class ChuvaNaRinhaCena implements CenaNoJogo {
 		palco.carregar(-16, -16, 16, 20);
 
 		preparar(true, "clear");
-		conferir("céu limpo", false, null);
+		conferir("céu limpo", false, () -> {
+			palco.conferirIgual(0, LuzDaRinha.testeLuzes().size(), "de dia, os lampiões não mudam nada");
+			return null;
+		});
 
 		preparar(true, "rain");
 		conferir("chovendo ao ar livre", true, this::contagem);
 
 		preparar(true, "thunder");
 		palco.comando("time set midnight");
-		conferir("tempestade, de noite", true, () -> "tempestade");
+		conferir("tempestade, de noite", true, this::lampioes);
+		palco.conferir(palco.esperarAte(200, () -> palco.noCliente(mc -> LuzDaRinha.testeLuzes().isEmpty() && semLuz(mc.level))), "a arena vai embora, e a luz vai junto");
+		noEscuro();
 
 		preparar(false, "rain");
 		conferir("primeira Rinha da vida", false, null);
@@ -49,7 +60,7 @@ public final class ChuvaNaRinhaCena implements CenaNoJogo {
 
 		preparar(true, "rain");
 		// a luz do céu demora um pouco a voltar para onde o telhado estava
-		palco.conferir(palco.esperarAte(200, () -> palco.noServidor(p -> List.of(3, 1, 0).stream().allMatch(x -> p.level().isRainingAt(new net.minecraft.core.BlockPos(x, -60, 3))))), "sem telhado, chove de novo ali");
+		palco.conferir(palco.esperarAte(200, () -> palco.noServidor(p -> List.of(3, 1, 0).stream().allMatch(x -> p.level().isRainingAt(new BlockPos(x, -60, 3))))), "sem telhado, chove de novo ali");
 		palco.comando("setblock 0 -54 4 minecraft:oak_leaves[persistent=true]");
 		palco.esperar(5);
 		conferir("com uma folha em cima de um só dos galetos", true, null);
@@ -67,6 +78,8 @@ public final class ChuvaNaRinhaCena implements CenaNoJogo {
 		comMote(Mote.CHUVA);
 		palco.comando("weather clear");
 		palco.comando("time set noon");
+		// a neve que caiu no chão da cena não fica para a próxima
+		palco.comando("fill -24 -60 -24 24 -58 28 minecraft:air replace minecraft:snow"); // o bioma muda de quatro em quatro blocos, e a beira dele é torta
 	}
 
 	/** O bando de quem já lutou (ou não) e o céu pedido. */
@@ -113,6 +126,36 @@ public final class ChuvaNaRinhaCena implements CenaNoJogo {
 		palco.fazerNoServidor(p -> GerenciadorRinhas.testeAcabar(p, EventosRinha.Fim.FUGA));
 		palco.esperarAte(200, () -> palco.tela().equals("nenhuma"));
 		palco.conferirIgual(chovia, palco.noServidor(p -> p.level().isRaining()), caso + ": o tempo do mundo é o mesmo");
+	}
+
+	private static boolean semLuz(Level mundo) {
+		return BlockPos.betweenClosedStream(-20, -61, -20, 20, -48, 24).noneMatch(b -> mundo.getBlockState(b).is(Blocks.LIGHT));
+	}
+
+	/** De noite, os lampiões dos estandartes clareiam os dois galetos, e só no jogo de quem vê. */
+	private String lampioes() {
+		palco.esperar(10);
+		palco.conferirIgual(4, LuzDaRinha.testeLuzes().size(), "uma luz em cima de cada galeto e uma em cada lampião");
+		palco.conferir(palco.noCliente(mc -> mc.level.getEntitiesOfClass(GaloEntity.class, mc.player.getBoundingBox().inflate(30), GaloEntity::emRinha).stream()
+				.allMatch(g -> mc.level.getBrightness(LightLayer.BLOCK, g.blockPosition()) >= 10)), "dá para ver os dois");
+		palco.conferir(palco.noServidor(p -> semLuz(p.level())), "nenhuma luz de verdade no mundo");
+		return "tempestade";
+	}
+
+	/** Dentro de uma caverna de teto baixo, ao meio-dia, também. */
+	private void noEscuro() {
+		preparar(true, "clear");
+		palco.comando("time set noon");
+		palco.comando("fill -10 -60 -8 10 -55 14 minecraft:stone hollow");
+		palco.comando("fill -9 -60 -7 9 -60 13 minecraft:air");
+		palco.esperar(20);
+		conferir("numa caverna", false, () -> {
+			palco.esperar(10);
+			palco.conferirIgual(2, LuzDaRinha.testeLuzes().size(), "na caverna não cabe a arena, mas há uma luz em cima de cada galeto");
+			return "caverna";
+		});
+		palco.comando("fill -10 -60 -8 10 -55 14 minecraft:air");
+		palco.conferir(palco.esperarAte(200, () -> palco.noCliente(mc -> semLuz(mc.level))), "e depois ela se apaga");
 	}
 
 	/** Cinco rodadas seguidas: o golpe de Água leva o bônus, e a conta desce de 5 a 0. */

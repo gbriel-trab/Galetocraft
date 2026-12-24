@@ -13,6 +13,7 @@ import java.util.stream.Collectors;
 import com.mojang.serialization.MapCodec;
 
 import br.galetocraft.GaletocraftMod;
+import br.galetocraft.jogador.Recados;
 import br.galetocraft.texto.Textos;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
@@ -124,7 +125,7 @@ public final class SemBichos {
 			if (!avisar || avisado || servidor.getPlayerList().getPlayers().isEmpty())
 				return;
 			avisado = true;
-			servidor.getPlayerList().broadcastSystemMessage(Textos.t("mundo.bichos_guardados", ARQUIVO).withStyle(ChatFormatting.GRAY), false);
+			servidor.getPlayerList().getPlayers().forEach(p -> Recados.avisar(p, Recados.Assunto.AVISO, Textos.t("mundo.bichos_guardados", ARQUIVO), ChatFormatting.GRAY, false, null));
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(s -> { // o próximo mundo aberto tem os bichos dele
 			avisar = avisado = false;

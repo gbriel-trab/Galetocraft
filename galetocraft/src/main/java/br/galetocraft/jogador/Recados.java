@@ -123,9 +123,13 @@ public final class Recados {
 
 	/** Só guarda: quem chama já mostrou. Quem recebe o primeiro da vida fica sabendo onde eles moram. */
 	public static void guardar(ServerPlayer jogador, Assunto assunto, Component texto, @Nullable BlockPos onde) {
+		guardarEm(jogador, assunto, texto, onde == null ? null : GlobalPos.of(jogador.level().dimension(), onde.immutable()));
+	}
+
+	/** O mesmo, com o lugar em qualquer mundo, e não só neste em que ele está. */
+	public static void guardarEm(ServerPlayer jogador, Assunto assunto, Component texto, @Nullable GlobalPos onde) {
 		final boolean primeiro = !jogador.hasAttached(TIPO);
-		jogador.setAttached(TIPO, com(de(jogador), new Recado(assunto, texto, Math.floorDiv(jogador.level().getDayTime(), DIA),
-				Optional.ofNullable(onde).map(o -> GlobalPos.of(jogador.level().dimension(), o.immutable())), false)));
+		jogador.setAttached(TIPO, com(de(jogador), new Recado(assunto, texto, Math.floorDiv(jogador.level().getDayTime(), DIA), Optional.ofNullable(onde), false)));
 		if (primeiro)
 			GerenciadorRinhas.dizer(jogador, Textos.t("recados.primeiro", Component.keybind("key.galetocraft.galetario")).withStyle(ChatFormatting.GRAY));
 	}

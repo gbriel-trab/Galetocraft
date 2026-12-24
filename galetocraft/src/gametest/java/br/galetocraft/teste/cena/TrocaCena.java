@@ -16,6 +16,7 @@ import br.galetocraft.captura.Descobertas;
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.client.lacos.TrocaNoAr;
+import br.galetocraft.client.mapa.Mapinha;
 import br.galetocraft.client.tela.TelaTroca;
 import br.galetocraft.itens.ItemDeRinha;
 import br.galetocraft.lacos.Troca;
@@ -175,6 +176,7 @@ public final class TrocaCena implements CenaNoJogo {
 		});
 		palco.esperar(45);
 		palco.foto("no_ar");
+		palco.conferir(palco.noCliente(mc -> !Mapinha.aparece()), "o mapinha sai da frente dos cartões");
 		// um só não basta
 		palco.fazerNoServidor(p -> zeca(p).setShiftKeyDown(true));
 		palco.esperar(30);
@@ -209,6 +211,7 @@ public final class TrocaCena implements CenaNoJogo {
 		palco.conferirIgual("Zeca", palco.noServidor(p -> EquipeTreinador.de(p).achar(dele.get(0)).memoria().primeiroDono()), "guarda o primeiro dono");
 		palco.conferir(palco.noServidor(p -> Descobertas.de(p).conhecimento("pirococo") == Descobertas.Conhecimento.CAPTURADA), "vale como capturado no Galetário");
 		palco.esperar(80);
+		palco.conferir(palco.noCliente(mc -> Mapinha.aparece()), "e volta quando eles somem");
 		palco.fazerNoCliente(mc -> mc.setScreen(new br.galetocraft.client.tela.TelaGaleto(null, mc.player.getAttachedOrElse(EquipeTreinador.TIPO, EquipeTreinador.VAZIA).achar(dele.get(0)))));
 		palco.esperar(4);
 		palco.foto("ficha");

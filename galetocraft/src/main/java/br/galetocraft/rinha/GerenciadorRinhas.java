@@ -311,6 +311,10 @@ public final class GerenciadorRinhas {
 	private static final double ATRAS = 1.4, AO_LADO = 2.4;
 	/** Desnível em que a luta ainda se vê bem, e o máximo que a arena aceita (ArenaTerreiro.chao). */
 	private static final double[] DEGRAUS = { 1.1, 2.2 };
+	/** No mato, os passos que quem lança pode dar para uma árvore sair da frente (menos que zero = para a esquerda). */
+	private static final double[] DESVIOS = { 0, 0.8, 1.5, -0.8, -1.5, 2.2, 3, -2.2, -3 };
+	/** Quanto de um galeto tem de aparecer para ele não estar atrás de nada (um pé no barranco ainda passa), e o mínimo do outro. */
+	private static final double INTEIRO = 0.9, PEDACO = 0.6;
 
 	/**
 	 * Onde pousa o galeto lançado contra quem está em {@code destino}: à esquerda dele, do lado do cartão na tela (escolha do
@@ -333,8 +337,8 @@ public final class GerenciadorRinhas {
 	 * meio caminho, um passo só para o lado: de quem lança, continua à esquerda. Se nem isso cabe, à direita; e num túnel, na
 	 * frente do outro. Null se não cabe em lugar nenhum (cercado de água).
 	 * <p>
-	 * Quem lança se ajeita para ver os dois: de perto demais, recua até o rosto de um galeto alto sair de trás do cartão; e, se o
-	 * galeto dele taparia o outro, chega um passo para a direita.
+	 * Quem lança se ajeita para ver os dois: de perto demais, recua até o rosto de um galeto alto sair de trás do cartão; com uma
+	 * árvore na frente de um deles, dá uns passos para o lado; e, se o galeto dele taparia o outro, chega um passo para a direita.
 	 */
 	private static @Nullable Lugares pouso(ServerPlayer jogador, GaloEntity alvo, EntityDimensions corpo) {
 		final Vec3 destino = alvo.position(), aqui = jogador.position(), tras = aqui.subtract(destino).multiply(1, 0, 1).normalize();
@@ -346,7 +350,10 @@ public final class GerenciadorRinhas {
 					{ longe / 2, 0.5 * lado }, { longe / 2, 0.35 * lado }, { longe / 2, 0.25 * lado } };
 			// com as asas ele ocupa o dobro da caixa: só mais para o lado que isto não tapa o outro
 			final double[][] semTapar = Arrays.stream(esquerda).filter(l -> l[1] > corpo.width() + 0.06 * (longe - l[0])).toArray(double[][]::new);
-			final List<Vec3> deOnde = List.of(pes, passo(jogador, pes, new Vec3(tras.z, 0, -tras.x), 1.5, destino));
+			final Vec3 direita = new Vec3(tras.z, 0, -tras.x);
+			if (semNadaNaFrente(jogador, alvo, pes, direita, semTapar, corpo) instanceof Lugares achado)
+				return achado;
+			final List<Vec3> deOnde = List.of(pes, passo(jogador, pes, direita, 1.5, destino));
 			for (double degrau : DEGRAUS) {
 				for (Vec3 de : deOnde)
 					for (double[] l : semTapar)
@@ -363,6 +370,32 @@ public final class GerenciadorRinhas {
 				if (cabe(jogador, aqui, destino, l, degrau, corpo) instanceof Lugares achado)
 					return achado;
 		return null;
+	}
+
+	/**
+	 * O primeiro destes lugares de onde os dois aparecem inteiros, nem que quem lança precise dar uns passos para o lado. No mato
+	 * fechado, onde não há nenhum, o de onde se vê mais. Null se o galeto não cabe em nenhum, ou se de lá mal se veria o outro.
+	 */
+	private static @Nullable Lugares semNadaNaFrente(ServerPlayer jogador, GaloEntity alvo, Vec3 pes, Vec3 direita, double[][] lugares, EntityDimensions corpo) {
+		Lugares melhor = null;
+		double visto = 0;
+		for (double desvio : DESVIOS) {
+			final Vec3 de = desvio == 0 ? pes : anda(jogador, pes, direita.scale(Math.signum(desvio)), Math.abs(desvio));
+			final double dele = de == null ? 0 : aparece(jogador, de, alvo.position(), alvo.getDimensions(alvo.getPose()));
+			if (dele < PEDACO)
+				continue;
+			for (double[] l : lugares)
+				if (cabe(jogador, de, alvo.position(), l, DEGRAUS[0], corpo) instanceof Lugares achado) {
+					final double quanto = Math.min(dele, aparece(jogador, de, achado.galeto(), corpo));
+					if (quanto >= INTEIRO)
+						return achado;
+					if (quanto > visto) {
+						visto = quanto;
+						melhor = achado;
+					}
+				}
+		}
+		return melhor;
 	}
 
 	/** Este lugar (quanto mais perto de quem lança, quanto para a esquerda), se o galeto cabe ali e se vê. */
@@ -425,15 +458,23 @@ public final class GerenciadorRinhas {
 		return new Marcada(pMeu, pAdv, chao(mundo, pAdv.add(comando)), aqui);
 	}
 
-	/** Dali se vê este galeto? Inteiro é do pé à crista e de uma asa à outra (elas passam um pouco da caixa); senão, só o peito. */
+	/** Dali se vê este galeto? Inteiro, ou só o peito. */
 	private static boolean aVista(ServerPlayer jogador, Vec3 deOnde, Vec3 galeto, EntityDimensions corpo, boolean inteiro) {
+		return seVe(jogador, deOnde.add(0, jogador.getEyeHeight(), 0), galeto) && (!inteiro || aparece(jogador, deOnde, galeto, corpo) == 1);
+	}
+
+	/** Quanto deste galeto se vê dali, de 0 a 1: do pé à crista e de uma asa à outra (elas passam um pouco da caixa). */
+	static double aparece(ServerPlayer jogador, Vec3 deOnde, Vec3 galeto, EntityDimensions corpo) {
 		final Vec3 olho = deOnde.add(0, jogador.getEyeHeight(), 0), ate = galeto.subtract(olho).multiply(1, 0, 1).normalize();
 		final Vec3 asa = new Vec3(-ate.z, 0, ate.x).scale(0.8 * corpo.width());
-		for (double alto = 0.2; inteiro && alto < 0.95 * corpo.height(); alto += 0.35)
-			for (double l = -1; l <= 1; l += 0.5)
-				if (!seVe(jogador, olho, galeto.add(asa.scale(l)).add(0, alto - 0.9, 0)))
-					return false;
-		return seVe(jogador, olho, galeto);
+		int pontos = 0, vistos = 0;
+		for (double alto = 0.2; alto < 0.95 * corpo.height(); alto += 0.35)
+			for (double l = -1; l <= 1; l += 0.5) {
+				pontos++;
+				if (seVe(jogador, olho, galeto.add(asa.scale(l)).add(0, alto - 0.9, 0)))
+					vistos++;
+			}
+		return pontos == 0 ? 1 : (double) vistos / pontos;
 	}
 
 	/** O chão mais perto da altura deste ponto, até tantos blocos acima ou abaixo, em que este corpo cabe fora da água. Null se não há. */

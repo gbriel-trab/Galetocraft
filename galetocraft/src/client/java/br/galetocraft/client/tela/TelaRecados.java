@@ -105,7 +105,7 @@ public class TelaRecados extends TelaDoLivro {
 			final List<FormattedCharSequence> dica = new ArrayList<>(font.split(r.texto(), 200));
 			if (onde != null)
 				dica.addAll(font.split(Textos.t(aqui ? "recados.ver" : "recados.outro_mundo").withColor(0xDCC3A0), 200));
-			if (aqui || linhas.getLast().endsWith("…"))
+			if (onde != null || linhas.getLast().endsWith("…"))
 				Terreiro.dica(g, font, dica, mx, my);
 		}
 	}

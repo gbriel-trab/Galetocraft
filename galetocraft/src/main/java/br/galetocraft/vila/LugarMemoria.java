@@ -126,10 +126,12 @@ public final class LugarMemoria extends BlockEntity {
 	}
 
 	Component nome(int vaga) {
-		return ehVizinho() ? Vizinhos.nome(vila, fila + porta + vaga) : NomesDeGente.de(oficio() == null ? Oficio.MORADOR : oficio(), corpo(vaga), semente(vaga));
+		if (ehVizinho())
+			return Vizinhos.nome(vila, fila + porta + vaga);
+		return vila() == null ? NomesDeGente.de(oficio() == null ? Oficio.MORADOR : oficio(), corpo(vaga), semente(vaga)) : nome(vila, oficio(), getBlockPos());
 	}
 
-	/** Mora numa vila? Então o corpo e o nome saem da fila dela. Quem vende, e quem mora num capacho posto à mão, saem do lugar do bloco. */
+	/** Mora numa vila? Então o corpo e o nome saem da fila dela. Quem mora num capacho posto à mão sai do lugar do bloco. */
 	private boolean ehVizinho() {
 		if (oficio() != null || vila() == null)
 			return false;
@@ -138,9 +140,9 @@ public final class LugarMemoria extends BlockEntity {
 		return true;
 	}
 
-	/** O nome de quem vende numa banca que pode nem estar carregada. */
-	static Component nome(Oficio oficio, BlockPos banca) {
-		return NomesDeGente.de(oficio, corpo(oficio, banca, 0), semente(banca, 0));
+	/** O nome de quem vende numa banca de vila que pode nem estar carregada. */
+	static Component nome(Vila vila, Oficio oficio, BlockPos banca) {
+		return Vizinhos.nome(vila, oficio, corpo(oficio, banca, 0));
 	}
 
 	/** Quem está fora de casa nesta vaga agora (null = ninguém). */
@@ -155,6 +157,15 @@ public final class LugarMemoria extends BlockEntity {
 		if (pessoas == null || pessoas.length != gente())
 			pessoas = new PovoEntity[gente()];
 		pessoas[vaga] = quem;
+	}
+
+	/** Quem foi passear longe de casa ainda pode estar na frente de quem joga. */
+	boolean alguemVe(ServerLevel mundo) {
+		if (pessoas != null)
+			for (PovoEntity p : pessoas)
+				if (p != null && !p.isRemoved() && p.rotina.alguemVe(mundo))
+					return true;
+		return false;
 	}
 
 	/** Todos voltam para dentro de uma vez: ninguém está olhando, ou o bloco acabou. */

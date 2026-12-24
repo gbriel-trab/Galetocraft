@@ -56,12 +56,12 @@ final class Prateleira {
 		return new Vaga(new Mercadoria(t.da(), 0), t.quer().get(sorte.nextInt(t.quer().size())), hoje, false);
 	}
 
-	/** As {@code quantas} deste dia: a lista embaralhada uma vez por loja, em fatias, uma fatia por dia. */
+	/** As {@code quantas} deste dia: a lista embaralhada uma vez por loja, e cada dia começa onde o anterior parou. O que saiu hoje não volta amanhã. */
 	private static <T> List<T> deHoje(List<T> todas, int quantas, long semente, long dia) {
 		if (todas.size() <= quantas)
 			return todas;
 		final List<T> fila = Util.toShuffledList(todas.stream(), RandomSource.create(semente));
-		final int fatias = Math.ceilDiv(fila.size(), quantas), de = (int) Math.floorMod(dia, (long) fatias) * quantas;
+		final int de = (int) Math.floorMod(dia * quantas, (long) fila.size());
 		final List<T> l = new ArrayList<>();
 		for (int i = 0; i < quantas; i++)
 			l.add(fila.get((de + i) % fila.size()));

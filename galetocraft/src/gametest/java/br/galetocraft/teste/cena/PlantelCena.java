@@ -523,15 +523,16 @@ public final class PlantelCena implements CenaNoJogo {
 		palco.esperar(3);
 	}
 
-	/** Quanto a tela trabalha em cada quadro (milésimos), sem contar a placa de vídeo. */
+	/** Quanto a tela trabalha em cada quadro (milésimos), sem contar a placa de vídeo nem a vez que a máquina cheia dá a outro programa. */
 	private double quadro() {
+		final java.lang.management.ThreadMXBean trabalho = java.lang.management.ManagementFactory.getThreadMXBean();
 		return palco.noCliente(mc -> {
 			double melhor = Double.MAX_VALUE;
 			for (int volta = 0; volta < 10; volta++) {
-				final long antes = System.nanoTime();
+				final long antes = trabalho.getCurrentThreadCpuTime();
 				for (int i = 0; i < 40; i++)
 					mc.screen.render(new GuiGraphics(mc, new GuiRenderState(), 200, 180), 200, 180, 0);
-				melhor = Math.min(melhor, (System.nanoTime() - antes) / 40 / 1e6);
+				melhor = Math.min(melhor, (trabalho.getCurrentThreadCpuTime() - antes) / 40 / 1e6);
 			}
 			return melhor;
 		});

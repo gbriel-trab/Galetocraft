@@ -155,7 +155,6 @@ class Estilo:
     arrimo: str = "cobblestone"                                                  # a beira do aterro
     ponte: str = "spruce_planks"                                                 # por cima d'água ou de uma grota
     estaca: str = "stripped_spruce_log"                                          # e o que segura a ponte
-    abre: tuple = ()                                                             # os tamanhos em que o morro é cortado até a altura dos telhados, para o barranco não virar teto
 
     @property
     def cerca(self):
