@@ -30,8 +30,8 @@ class Peca:
 
 
 def _encaixes(planta):
-    if not hasattr(planta, "_encaixes"):
-        planta._encaixes = []
+    if getattr(planta, "_de", None) is not planta.b:                            # peça repartida troca de blocos: conta de novo
+        planta._de, planta._encaixes = planta.b, []
         for (x, y, z), (nome, props, n) in planta.b.items():
             if nome == "minecraft:jigsaw":
                 frente, topo = props["orientation"].split("_")
@@ -53,6 +53,26 @@ def _virados(planta, pos, giro, sorte):
 def _caixa(planta, pos, giro):
     x, z = girar(planta.tam[0] - 1, planta.tam[2] - 1, giro)
     return (min(0, x) + pos[0], pos[1], min(0, z) + pos[2], max(0, x) + pos[0], pos[1] + planta.tam[1] - 1, max(0, z) + pos[2])
+
+
+def _casam(a, b):
+    return b["frente"] == OPOSTO[a["frente"]] and a["alvo"] == b["nome"] and (a["junta"] == "rollable" or a["topo"] == b["topo"])
+
+
+def por_dentro(obra, nome):
+    """O chão (x0, z0, x1, z1) de tudo que pode entrar pelos encaixes de dentro desta peça: as barracas da praça."""
+    p, r = obra.pecas[nome], set()
+    for a in _encaixes(p):
+        q = tuple(u + v for u, v in zip(a["pos"], _dir(a["frente"])))
+        if a["pool"] == VAZIO or not all(0 <= q[i] < p.tam[i] for i in range(3)):
+            continue
+        for n, _ in obra.conjuntos[a["pool"][len(obra.raiz):]]:
+            for g in range(4):
+                for b in _virados(obra.pecas[n], (0, 0, 0), g, random):
+                    if _casam(a, b):
+                        c = _caixa(obra.pecas[n], (q[0] - b["pos"][0], 0, q[2] - b["pos"][2]), g)
+                        r.add((c[0], c[2], c[3], c[5]))
+    return r
 
 
 class _Livre:
@@ -103,7 +123,7 @@ def montar(obra, tamanho, semente=0, altura=lambda x, z: 0, giro=None):
             rigida = n not in obra.solo
             for g in sorte.sample(range(4), 4):
                 for b in _virados(nova, (0, 0, 0), g, sorte):
-                    if b["frente"] != OPOSTO[a["frente"]] or a["alvo"] != b["nome"] or a["junta"] != "rollable" and a["topo"] != b["topo"]:
+                    if not _casam(a, b):
                         continue
                     if p.rigida and rigida:
                         base = p.caixa[1] + a["pos"][1] - p.caixa[1] - b["pos"][1] + d[1]
@@ -174,6 +194,13 @@ def contar(postas):
 _FIM_LIVRE = ("air", "_carpet", "short_grass", "tall_grass", "_pressure_plate", "_button", "_sapling", "_wall_sign", "_wall_banner", "_banner", "torch", "poppy", "dandelion", "daisy", "tulip",
               "cornflower", "allium", "bluet", "orchid", "lilac", "peony", "rose_bush", "sunflower", "wheat", "carrots", "potatoes", "beetroots", "petals", "wildflowers", "leaf_litter", "bush",
               "firefly_bush", "fern", "vine", "vines", "vines_plant", "sugar_cane", "lily_of_the_valley", "tripwire", "ladder", "capacho", "_stem", "structure_void")
+# em que o povo sobe um bloco inteiro: chão do mundo, calçada e degrau (vira a etiqueta chao_de_rua, que o jogo lê). O resto ele contorna
+CHAO_DE_RUA = ("#minecraft:dirt", "minecraft:dirt_path", "#minecraft:sand", "minecraft:gravel", "minecraft:clay", "#minecraft:base_stone_overworld", "minecraft:sandstone", "minecraft:red_sandstone",
+               "minecraft:cobblestone", "minecraft:mossy_cobblestone", "#minecraft:stone_bricks", "#minecraft:stairs",
+               # a passarela e o calçadão da praia
+               "minecraft:spruce_planks", "minecraft:oak_planks", "minecraft:smooth_sandstone", "minecraft:cut_sandstone", "minecraft:smooth_quartz", "minecraft:polished_blackstone", "minecraft:polished_blackstone_bricks")
+_CHAO = {b.split(":")[1] for b in CHAO_DE_RUA if b[0] != "#"} | set("dirt grass_block podzol coarse_dirt mycelium rooted_dirt moss_block pale_moss_block mud muddy_mangrove_roots sand red_sand suspicious_sand"
+                                                                     " stone granite diorite andesite tuff deepslate stone_bricks mossy_stone_bricks cracked_stone_bricks chiseled_stone_bricks".split())
 _NAO_PISA = ("_fence", "_fence_gate", "_wall", "water", "lava", "campfire", "cactus", "_door", "_trapdoor", "_pane", "_bars")
 
 
@@ -185,8 +212,14 @@ def _pisa(b):
     return b is not None and not _livre(b) and not b[0].endswith(_NAO_PISA)
 
 
+def _sobe(b, depois):
+    """O mesmo que PassoDeGente faz no jogo: degrau, meio bloco, ou chão que continua lá em cima. Balcão, canteiro e beira de poço, não."""
+    n = b[0].split(":")[1]
+    return n.endswith("_stairs") or n.endswith("_slab") and b[1].get("type", "bottom") == "bottom" or n in _CHAO and depois is not None and depois[0].split(":")[1] in _CHAO
+
+
 def alcance(mundo, de):
-    """Onde alguém a pé chega saindo daqui: {(x, y, z)} dos pés. Sobe e desce um bloco, precisa de dois de altura, não abre porta."""
+    """Onde alguém a pé chega saindo daqui: {(x, y, z)} dos pés. Sobe um bloco se ele é chão, desce até três, precisa de dois de altura, não abre porta."""
     cabe = lambda x, y, z: _livre(mundo.get((x, y, z))) and _livre(mundo.get((x, y + 1, z))) and _pisa(mundo.get((x, y - 1, z)))
     visto, fila = {de}, [de]
     while fila:
@@ -194,7 +227,7 @@ def alcance(mundo, de):
         for dx, dz in PASSO.values():
             for dy in (0, 1, -1, -2, -3):
                 q = x + dx, y + dy, z + dz
-                if q in visto or not cabe(*q) or dy == 1 and not _livre(mundo.get((x, y + 2, z))) or dy < 0 and not all(_livre(mundo.get((x + dx, y + k, z + dz))) for k in range(dy, 2)):
+                if q in visto or not cabe(*q) or dy == 1 and not (_livre(mundo.get((x, y + 2, z))) and _sobe(mundo[q[0], y, q[2]], mundo.get((q[0] + dx, y, q[2] + dz)))) or dy < 0 and not all(_livre(mundo.get((x + dx, y + k, z + dz))) for k in range(dy, 2)):
                     continue
                 visto.add(q)
                 fila.append(q)

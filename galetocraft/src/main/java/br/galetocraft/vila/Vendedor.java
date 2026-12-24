@@ -47,6 +47,7 @@ final class Vendedor extends Rotina {
 
 	private void assumir() {
 		noBalcao = true;
+		parou(posto());
 		virar(frente());
 		if (eu.level() instanceof ServerLevel mundo)
 			Povo.abrir(mundo, casa, true);

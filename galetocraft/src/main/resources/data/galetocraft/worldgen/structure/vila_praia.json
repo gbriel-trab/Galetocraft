@@ -5,7 +5,7 @@
 	"spawn_overrides": {},
 	"terrain_adaptation": "beard_thin",
 	"start_pool": "galetocraft:vila/praia/vila/praca",
-	"size": 2,
+	"size": 3,
 	"start_height": {
 		"absolute": 0
 	},

@@ -147,6 +147,7 @@ class Peca(Pincel):
         self.b = {}
         self.marcas = []
         self.roda = None                                                        # numa praça: (x, z, raio) do meio
+        self.pronta = False                                                     # já ligada: um pedaço de peça não sabe quem é o vizinho da beira
 
     def por(self, x, y, z, bloco, nbt=None):
         """bloco: texto, par (nome, props) ou função de (x, y, z), para as misturas."""
@@ -229,8 +230,48 @@ class Peca(Pincel):
 
     def fechar(self):
         """Liga cercas, grades, muros e cantos de escada, como o jogo faria se alguém pusesse bloco por bloco."""
-        _ligar(self.b)
+        if not self.pronta:
+            _ligar(self.b)
         return self
+
+    def podar(self, chao):
+        """Tira o ar que ninguém usa, em cima de telhado e de copa: o jogo passa por todo bloco da peça, até pelos de ar."""
+        topo = {}
+        for (x, y, z), (nome, *_) in self.b.items():
+            if nome != "minecraft:air":
+                topo[x, z] = max(y, topo.get((x, z), -1))
+        self.b = {(x, y, z): b for (x, y, z), b in self.b.items() if b[0] != "minecraft:air" or not chao + 5 <= topo.get((x, z), -1) < y}
+        return self
+
+    def repartir(self, lado, ocupados=()):
+        """Uma peça larga vira uma moldura quase vazia, com os encaixes da beira e o ladrilho, e pedaços de até lado por lado dentro dela.
+
+        O jogo relê a peça inteira em cada pedaço de mundo (16 por 16) que ela toca, e a praça da cidade toca vinte: repartida, cada
+        parte é lida umas quatro vezes. ocupados: caixas (x0, z0, x1, z1) que não podem ficar entre dois pedaços. Devolve, de cada
+        pedaço, (onde ele se encaixa aqui, a peça dele, onde fica o encaixe nela).
+        """
+        self.fechar()
+        cortes = [_cortes(self.tam[i], lado, [(o[j], o[j + 2]) for o in ocupados]) for i, j in ((0, 0), (2, 1))]
+        fora = {"north": (0, -1), "south": (0, 1), "west": (-1, 0), "east": (1, 0)}
+        def da_beira(k):
+            nome, props, extra = self.b[k]
+            if nome != "minecraft:jigsaw":
+                return nome == "galetocraft:ladrilho" and extra is not None
+            dx, dz = fora.get(props["orientation"].split("_")[0], (0, 0))
+            return (dx or dz) and not self.dentro(k[0] + dx, k[1], k[2] + dz)
+        moldura = {k: b for k, b in self.b.items() if da_beira(k)}
+        partes = []
+        for x0, x1 in cortes[0]:
+            for z0, z1 in cortes[1]:
+                q = Peca(x1 - x0 + 1, self.tam[1], z1 - z0 + 1)
+                q.b = {(x - x0, y, z - z0): b for (x, y, z), b in self.b.items() if x0 <= x <= x1 and z0 <= z <= z1 and (x, y, z) not in moldura}
+                meio = (q.tam[0] - 1) / 2, (q.tam[2] - 1) / 2
+                liso = lambda x, z: all(q.b.get((x, y, z), ("",) * 3)[2] is None for y in (0, 1)) and (x, 0, z) in q.b and (x, 1, z) in q.b
+                a, c = min((k for k in ((x, z) for x in range(q.tam[0]) for z in range(q.tam[2])) if liso(*k)), key=lambda k: abs(k[0] - meio[0]) + abs(k[1] - meio[1]))
+                q.pronta, moldura[x0 + a, 0, z0 + c] = True, q.b.pop((a, 0, c))
+                partes.append(((x0 + a, 0, z0 + c), q, (a, 1, c)))
+        self.b, self.pronta = moldura, True
+        return partes
 
     def bytes(self):
         self.fechar()
@@ -242,6 +283,18 @@ class Peca(Pincel):
                 paleta.append(dict(Name=nome, **({"Properties": dict(sorted(props.items()))} if props else {})))
             blocos.append(dict(pos=[x, y, z], state=indice[chave], **({"nbt": extra} if extra else {})))
         return nbt.escrever(dict(DataVersion=DADOS, size=list(self.tam), palette=paleta, blocks=blocos, entities=[]))
+
+
+def _cortes(tam, lado, ocupados):
+    """Reparte 0..tam-1 em trechos parecidos de até lado blocos, sem cortar nenhum dos trechos ocupados."""
+    n, r, de = -(-tam // lado), [], 0
+    for i in range(1, n):
+        bons = [c for c in range(de + 1, tam) if all(not a < c <= b for a, b in ocupados)]    # c: o primeiro bloco do trecho seguinte
+        assert bons, "não há por onde cortar"
+        c = min(bons, key=lambda c: abs(c - tam * i / n))
+        r.append((de, c - 1))
+        de = c
+    return r + [(de, tam - 1)]
 
 
 # ------------------------------------------------------------------ o que se liga em quê

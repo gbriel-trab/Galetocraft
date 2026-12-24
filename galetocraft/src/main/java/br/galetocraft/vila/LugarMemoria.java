@@ -32,7 +32,7 @@ public final class LugarMemoria extends BlockEntity {
 
 	// ---- só enquanto o mundo está aberto
 	/** Quem saiu desta casa e está no mundo, cada um na sua vaga (null = está em casa). */
-	private PovoEntity @Nullable [] pessoas;
+	PovoEntity @Nullable [] pessoas;
 	private @Nullable List<Marca.Lugar> lugares;
 	private @Nullable Vila vila;
 	private boolean procurouVila;
@@ -152,10 +152,8 @@ public final class LugarMemoria extends BlockEntity {
 	}
 
 	void saiu(int vaga, PovoEntity quem) {
-		if (pessoas == null || pessoas.length != gente()) {
-			recolher();
+		if (pessoas == null || pessoas.length != gente())
 			pessoas = new PovoEntity[gente()];
-		}
 		pessoas[vaga] = quem;
 	}
 

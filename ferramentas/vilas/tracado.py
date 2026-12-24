@@ -146,6 +146,17 @@ def canto_dos_galetos(p, e, x, z, lado, quantos):
     p.por(x - fx + fz, 2, z - fz + fx, "hay_block[axis=%s]" % ("x" if fx else "z")).por(x - fx - fz, 1, z - fz - fx, "water_cauldron[level=3]")
 
 
+def canto_dos_galetos(p, e, x, z, lado, quantos):
+    """Três por três na beira do largo: o poleiro no meio, feno e água atrás. Dali os galetos da terra passeiam até a roda, à vista de todos."""
+    fx, fz = {"west": (-1, 0), "east": (1, 0), "south": (0, 1), "north": (0, -1)}[lado]
+    for a in (-1, 0, 1):
+        for b in (-1, 0, 1):
+            p.por(x + a, 0, z + b, e.roda if acaso(x + a, 0, z + b, 7) < .7 else "coarse_dirt")
+    poleiro(p, e, x, 1, z, lado, quantos)
+    p.por(x - fx + fz, 1, z - fz + fx, "hay_block[axis=%s]" % ("z" if fx else "x")).por(x - fx, 1, z - fz, "hay_block[axis=y]")
+    p.por(x - fx + fz, 2, z - fz + fx, "hay_block[axis=%s]" % ("x" if fx else "z")).por(x - fx - fz, 1, z - fz - fx, "water_cauldron[level=3]")
+
+
 def placa(p, x, y, z, lado):
     """A tábua com o nome da vila, de três blocos de largura."""
     p.por(x, y, z, "galetocraft:placa_da_vila[facing=%s]" % lado, dict(id="galetocraft:placa_da_vila"))

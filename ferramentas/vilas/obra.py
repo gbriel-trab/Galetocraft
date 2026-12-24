@@ -7,12 +7,14 @@ import json
 import shutil
 
 from . import barracas, tracado as T
+from .montagem import CHAO_DE_RUA, por_dentro
 from .jogo import NOSSOS
 
 NS = "galetocraft:"
 VAZIO = "minecraft:empty"
 # distância de cada tamanho: até onde uma peça pode chegar, contada do meio da praça (o jogo aceita até 116)
-TAMANHOS = dict(sitio=dict(size=2, alcance=64), vila=dict(size=2, alcance=80), cidade=dict(size=3, alcance=104))
+TAMANHOS = dict(sitio=dict(size=3, alcance=64), vila=dict(size=3, alcance=80), cidade=dict(size=4, alcance=104))
+PARTE = NS + "parte"
 ESPALHA = dict(povoados=dict(spacing=48, separation=20, salt=10387312), cidades=dict(spacing=100, separation=40, salt=77001122))
 PESO = dict(sitio=6, vila=4)
 
@@ -128,6 +130,19 @@ class Obra:
             self.conjunto("cidade/rua_" + braco, self.peca("cidade/rua_" + braco, T.rua(e, 21, **{fora: r("fora_a")}, segue=r("rua_%s_2" % braco), semente=10 + s, calcada=True), solta=True))
         k = self._conjuntos("cidade", ("armazem", "geminadas_a", "geminadas_b", "sul", "leste_a", "leste_b", "quintais", "rua_no", "rua_ne", "rua_so", "rua_se"), feira)
         self.conjunto("cidade/praca", self.peca("cidade/praca", T.praca_da_cidade(e, k), tamanho="cidade"))
+        return self.aliviar()
+
+    def aliviar(self):
+        """O jogo passa por todo bloco de cada peça, uma vez por pedaço de mundo que ela toca: sai o ar que sobra, e a peça larga se reparte."""
+        for nome, p in list(self.pecas.items()):
+            if nome in self.solo or nome.startswith("banca/"):
+                continue
+            p.podar(0 if nome.endswith("/praca") else T.CHAO)
+            if max(p.tam[0], p.tam[2]) > 24:
+                for i, (aqui, q, la) in enumerate(p.repartir(20, por_dentro(self, nome))):
+                    parte = "%s/parte_%d" % (nome, i)
+                    p.encaixe(*aqui, "up", VAZIO, PARTE, self.conjunto(parte, self.peca(parte, q)), topo="north")
+                    q.encaixe(*la, "down", PARTE, VAZIO, VAZIO, topo="north")
         return self
 
     def _conjuntos(self, tamanho, proprios, feira):
@@ -173,6 +188,7 @@ def gerais(estilos):
         "galetocraft/worldgen/structure_set/cidades.json": dict(placement=espalha("cidades"), structures=[dict(structure=NS + "cidade_" + e, weight=1) for e in estilos]),
         "galetocraft/tags/worldgen/structure/vilas.json": dict(values=construcoes),
         "minecraft/tags/worldgen/structure/village.json": dict(values=["#galetocraft:vilas"]),
+        "galetocraft/tags/block/chao_de_rua.json": dict(values=list(CHAO_DE_RUA)),
         # onde a rua passa por cima d'água ela vira ponte, e a beira dela continua água
         "galetocraft/worldgen/processor_list/rua.json": dict(processors=[dict(processor_type="minecraft:rule", rules=[
             *(regra("minecraft:" + b, "minecraft:water", agua) for b in ("grass_block", "sand")),
