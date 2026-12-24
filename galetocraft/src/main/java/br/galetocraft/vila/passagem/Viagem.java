@@ -21,7 +21,7 @@ abstract class Viagem {
 	enum Momento { CHEGANDO, ARMANDO, VENDENDO, GUARDANDO, PARTINDO }
 
 	/** Quantas frases há de cada tipo, em ferramentas/idiomas/passagem.json. */
-	static final int PREGOES = 4, FRASES = 3;
+	static final int PREGOES = 4, FRASES = 4;
 	/** Some a esta distância de todos; ou bem antes, se ninguém está vendo. */
 	private static final double SOME = Passagem.VISTA, SOME_ESCONDIDO = 28;
 	/** Ticks acenando antes de dar as costas, e depois de quantos quem está escondido pode sumir mesmo de perto. */
@@ -103,6 +103,16 @@ abstract class Viagem {
 		return true;
 	}
 
+	/** Quantos ticks ela ainda enrola antes de guardar tudo. */
+	int demora() {
+		return 0;
+	}
+
+	/** Qual das frases de um assunto ela diz agora. */
+	int qual() {
+		return 1 + sorte.nextInt(FRASES);
+	}
+
 	/** O que ela diz quando vai embora antes da hora. */
 	Component tchau() {
 		return uma("passagem.vou.");
@@ -126,7 +136,8 @@ abstract class Viagem {
 		enquantoVende(perto);
 		if (faz() % 20 != 0 || !acabou() && fica())
 			return;
-		if (ocupada && (esperou += 20) < ESPERA_A_CONVERSA)
+		esperou += 20;
+		if (esperou < (ocupada ? ESPERA_A_CONVERSA : demora()))
 			return;
 		eu.trabalhar(false);
 		eu.dizer(tchau());
@@ -163,7 +174,7 @@ abstract class Viagem {
 
 	/** Uma das frases deste assunto e deste ofício; na feira, do assunto só. */
 	final Component uma(String assunto) {
-		return Textos.t(assunto + (parada.feira != null ? "feira" : parada.oficio.id()) + "." + (1 + sorte.nextInt(FRASES)));
+		return Textos.t(assunto + (parada.feira != null ? "feira" : parada.oficio.id()) + "." + qual());
 	}
 
 	/** Um clique nela: abre a loja se já dá para vender. */
@@ -171,7 +182,7 @@ abstract class Viagem {
 		if (momento == Momento.VENDENDO)
 			return true;
 		if (eu.fala().getString().isEmpty())
-			eu.dizer(Textos.t(momento == Momento.CHEGANDO || momento == Momento.ARMANDO ? "passagem.calma." + (1 + sorte.nextInt(FRASES)) : "passagem.ja_guardei"));
+			eu.dizer(Textos.t(momento == Momento.CHEGANDO || momento == Momento.ARMANDO ? "passagem.calma." + qual() : "passagem.ja_guardei"));
 		return false;
 	}
 

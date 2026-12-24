@@ -1,6 +1,7 @@
 package br.galetocraft.teste.cena;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -138,8 +139,7 @@ final class FeiraNoPalco {
 		// o entardecer
 		palco.comando("tp @p 0.5 -60 0.5 0 0");
 		PassagemCena.hora(palco, 11050);
-		palco.conferir(PassagemCena.correrAte(palco, 200, () -> momentos().stream().anyMatch(m -> m.equals("GUARDANDO"))), "ao entardecer eles desmontam");
-		palco.esperar(55);
+		desmontam(vem, "ao entardecer eles desmontam");
 		palco.foto("feira_9_desmontando");
 		palco.conferir(PassagemCena.correrAte(palco, 400, () -> !momentos().isEmpty() && momentos().stream().allMatch(m -> m.equals("PARTINDO"))), "e pegam a estrada " + momentos());
 		palco.esperar(8);
@@ -248,6 +248,24 @@ final class FeiraNoPalco {
 		return palco.noServidor(p -> feirantes(p, SINO).stream().map(Passagem::testeMomento).toList());
 	}
 
+	/** Um começa, os outros vão atrás, e ninguém diz a frase do vizinho. */
+	private void desmontam(int quantos, String oQue) {
+		final Map<Integer, Integer> quando = new HashMap<>();
+		final Set<String> frases = new HashSet<>();
+		for (int t = 0; t < 240 && quando.size() < quantos; t++) {
+			final int agora = t;
+			palco.fazerNoServidor(p -> {
+				for (ViajanteEntity v : feirantes(p, SINO))
+					if (Passagem.testeMomento(v).equals("GUARDANDO") && quando.putIfAbsent(v.getId(), agora) == null)
+						frases.add(v.fala().getString());
+			});
+			palco.esperar(1);
+		}
+		palco.conferirIgual(quantos, quando.size(), oQue);
+		palco.conferirIgual(quantos, new HashSet<>(quando.values()).size(), "um depois do outro " + quando.values().stream().sorted().toList());
+		palco.conferirIgual(quantos, frases.size(), "cada um com a sua frase " + frases);
+	}
+
 	private boolean vendendo(int quantos) {
 		return momentos().equals(java.util.Collections.nCopies(quantos, "VENDENDO"));
 	}
@@ -332,8 +350,7 @@ final class FeiraNoPalco {
 		palco.comando("tp @p 0.5 -60 0.5 0 0");
 		palco.esperar(4);
 		palco.comando("setblock 0 -60 11 minecraft:air");
-		palco.conferir(palco.esperarAte(60, () -> momentos().stream().allMatch(m -> m.equals("GUARDANDO"))), "tirou o sino: eles arrumam tudo");
-		palco.esperar(12);
+		desmontam(vem, "tirou o sino: eles arrumam tudo");
 		palco.foto("sino_tirado");
 		palco.comando("tp @p 0.5 -60 0.5 180 0");
 		palco.conferir(PassagemCena.correrAte(palco, 4000, () -> gente(SINO).isEmpty()), "e vão embora");

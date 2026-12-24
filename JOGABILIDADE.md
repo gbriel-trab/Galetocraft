@@ -462,7 +462,7 @@ Quem mora longe de vila também recebe visita.
 |---|---|---|
 | **Mascate** | por terra, montado num Cabacocó com manta, balaios, panelas e a mala | apeia perto do jogador, abre a mala e a toalha no chão e vende até o fim da tarde. Sem um canto plano por perto, vende de cima da sela |
 | **Regatão** | por rio, lago ou mar, remando uma canoa de tolda com carranca de galeto | encosta de lado na água mais perto e vende dali mesmo |
-| **Feira no sino** | três ou quatro feirantes a pé, com a barraca enrolada nas costas | armam em volta do sino, cada um com o toldo do ofício dele, e desmontam ao entardecer |
+| **Feira no sino** | três ou quatro feirantes a pé, com a barraca enrolada nas costas | armam em volta do sino, cada um com o toldo do ofício dele, e ao entardecer desmontam, um depois do outro |
 
 - **Quando:** um dia em cada três vem o mascate ou o regatão, um dos dois, entre 6h30 e 14h30. Quem tem a vez é sorteado; se o lugar não deixa (não há água, não há caminho), vem o outro. Cada sino tem o dia dele, também um em cada três.
 - **Chegam de verdade:** saem de um lugar que ninguém está vendo, a 32 a 48 blocos, vêm devagar e gritam o pregão de longe ("Olha a panela!"). Quem está de viagem os encontra pela frente. Às 17h arrumam tudo, acenam e pegam a estrada, e só somem quando ninguém está olhando.

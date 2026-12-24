@@ -121,9 +121,21 @@ final class Feirante extends Viagem {
 		return feira.temSino();
 	}
 
+	/** Um começa a desmontar, e os outros vão atrás. */
+	@Override
+	int demora() {
+		return 40 * feira.paradas.indexOf(parada);
+	}
+
+	/** Cada um tem a sua frase: ninguém fala igual ao vizinho. */
+	@Override
+	int qual() {
+		return 1 + (int) Math.floorMod(parada.dia + feira.paradas.indexOf(parada), (long) FRASES);
+	}
+
 	@Override
 	Component tchau() {
-		return fica() ? super.tchau() : Textos.t("passagem.sem_sino." + (1 + sorte.nextInt(FRASES)));
+		return fica() ? super.tchau() : Textos.t("passagem.sem_sino." + qual());
 	}
 
 	@Override
