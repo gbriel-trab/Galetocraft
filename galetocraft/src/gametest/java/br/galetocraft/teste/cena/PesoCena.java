@@ -62,7 +62,7 @@ public final class PesoCena implements CenaNoJogo {
 		});
 	}
 
-	private static FakePlayer gente(ServerLevel m, int i, double x, double y, double z) {
+	static FakePlayer gente(ServerLevel m, int i, double x, double y, double z) {
 		final FakePlayer f = FakePlayer.get(m, new GameProfile(UUID.nameUUIDFromBytes(("peso" + m.dimension().identifier() + i).getBytes()), "Peso" + i));
 		f.snapTo(x, y, z, 0, 0);
 		m.addNewPlayer(f);

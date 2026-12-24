@@ -31,6 +31,7 @@ import br.galetocraft.vila.PovoEntity;
 import br.galetocraft.vila.Vila;
 import br.galetocraft.vila.Vilas;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -43,6 +44,7 @@ import net.minecraft.server.commands.PlaceCommand;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ClipContext;
@@ -63,7 +65,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * As vilas de pé num mundo plano: um sítio, uma vila e uma cidade inteiros, com a gente vivendo o dia. GALETO_VILA=sitio,cidade
- * escolhe quais; GALETO_ESTILO troca o estilo (fazenda). As fotos são do alto, da rua e de dentro, de dia, à tardinha e de noite.
+ * escolhe quais (custo mede a geração; muitas, vinte vilas com alguém em cada uma); GALETO_ESTILO troca o estilo (fazenda). As fotos
+ * são do alto, da rua e de dentro, de dia, à tardinha e de noite.
  */
 public final class VilaCena implements CenaNoJogo {
 	private static final String ESTILO = System.getenv().getOrDefault("GALETO_ESTILO", "fazenda");
@@ -106,6 +109,8 @@ public final class VilaCena implements CenaNoJogo {
 			cidade(palco);
 		if (quais.contains("custo"))
 			custoDeGerar(palco);
+		if (quais.contains("muitas"))
+			muitas(palco);
 		desenharLonge(palco, 4);
 		palco.comando("forceload remove all");
 		palco.limpar();
@@ -145,17 +150,21 @@ public final class VilaCena implements CenaNoJogo {
 	static Lugar erguer(Palco palco, String tamanho, int x, int z) {
 		palco.comando("gamemode creative @p");
 		palco.log(tamanho + " de pé em " + (int) por(palco, "galetocraft:" + tamanho + "_" + ESTILO, x, z) + " ms");
-		final Lugar l = palco.noServidor(p -> {
-			final StructureStart s = ((ServerLevel) p.level()).structureManager().startsForStructure(new ChunkPos(new BlockPos(x, 0, z)), t -> true).getFirst();
-			final BoundingBox b = s.getPieces().getFirst().getBoundingBox();
-			return new Lugar(tamanho, new BlockPos((b.minX() + b.maxX()) / 2, b.minY() + 1, (b.minZ() + b.maxZ()) / 2), s.getBoundingBox(),
-					((PoolElementStructurePiece) s.getPieces().getFirst()).getRotation());
-		});
+		final Lugar l = lugar(palco, tamanho, x, z);
 		palco.log(tamanho + ": praça em " + l.praca.toShortString() + ", giro " + l.giro + ", " + l.caixa);
 		palco.conferirIgual(CHAO, l.praca.getY(), tamanho + ": o chão da praça é o chão do mundo");
 		palco.conferirIgual(0, palco.noServidor(p -> EstruturasCena.marcas((ServerLevel) p.level(), new ChunkPos(new BlockPos(x, 0, z)), RAIO)), tamanho + ": blocos de montagem esquecidos");
 		palco.comando("forceload remove all"); // daqui em diante ela carrega, dorme e volta do disco como no jogo de todo dia
 		return l;
+	}
+
+	private static Lugar lugar(Palco palco, String tamanho, int x, int z) {
+		return palco.noServidor(p -> {
+			final StructureStart s = ((ServerLevel) p.level()).structureManager().startsForStructure(new ChunkPos(new BlockPos(x, 0, z)), t -> true).getFirst();
+			final BoundingBox b = s.getPieces().getFirst().getBoundingBox();
+			return new Lugar(tamanho, new BlockPos((b.minX() + b.maxX()) / 2, b.minY() + 1, (b.minZ() + b.maxZ()) / 2), s.getBoundingBox(),
+					((PoolElementStructurePiece) s.getPieces().getFirst()).getRotation());
+		});
 	}
 
 	private static void voar(Palco palco) {
@@ -900,6 +909,45 @@ public final class VilaCena implements CenaNoJogo {
 		palco.comando(campo + "air");
 		palco.esperar(10);
 		palco.conferirIgual(0L, palco.noServidor(p -> AcessoVilas.acordados((ServerLevel) p.level()).stream().filter(g -> AcessoVilas.casa(g).getX() >= x).count()), "tirados os capachos, ninguém deles fica para trás");
+	}
+
+	/** Vinte jogadores de mentira, um em cada vila, todos acordados: o dia mais cheio de um servidor. */
+	private static void muitas(Palco palco) {
+		final int quantas = 20, passo = 320, x0 = 20000;
+		desenharLonge(palco, 6);
+		palco.comando("time set 3000");
+		final List<BlockPos> campo = IntStream.range(0, quantas).mapToObj(i -> new BlockPos(x0 + i % 5 * passo, CHAO, 5000 + i / 5 * passo)).toList(), pracas = new ArrayList<>();
+		final double vazio = comVinte(palco, campo, () -> palco.log("vinte jogadores no campo: " + noMundo(palco) + " pessoas"));
+		for (int i = 0; i < quantas; i++) {
+			por(palco, "galetocraft:vila_" + ESTILO, x0 + i % 5 * passo, i / 5 * passo);
+			pracas.add(lugar(palco, "vila", x0 + i % 5 * passo, i / 5 * passo).praca);
+			palco.comando("forceload remove all");
+		}
+		final double cheio = comVinte(palco, pracas, () -> {
+			final int gente = noMundo(palco);
+			palco.log("vinte jogadores em vinte vilas: " + gente + " pessoas e " + palco.noServidor(p -> Palco.galetos(p).size()) + " galetos acordados");
+			palco.conferir(gente > 60 && gente <= AcessoVilas.noMaximo(), "vinte vilas acordam muita gente, e nunca mais que o combinado: " + gente);
+		});
+		palco.log(String.format(Locale.ROOT, "tick com vinte jogadores: %.2f ms no campo, %.2f ms nas vilas", vazio, cheio));
+		palco.conferir(cheio - vazio <= 5, String.format(Locale.ROOT, "vinte vilas com alguém em cada uma cabem no tick (%.2f ms a mais)", cheio - vazio));
+		Relogio.acelerar(palco, 100);
+		palco.conferirIgual(0, noMundo(palco), "todos foram embora, ninguém das vilas fica");
+		desenharLonge(palco, 10);
+	}
+
+	/** O tick do meio com um jogador de mentira em cada lugar destes; o de verdade fica longe de todos. */
+	private static double comVinte(Palco palco, List<BlockPos> onde, Runnable antesDeMedir) {
+		palco.comando("tp @p 20000 " + (CHAO + 90) + " 2500");
+		voar(palco);
+		final List<FakePlayer> eles = palco.noServidor(p -> IntStream.range(0, onde.size())
+				.mapToObj(i -> PesoCena.gente((ServerLevel) p.level(), 100 + i, onde.get(i).getX() + 0.5, onde.get(i).getY(), onde.get(i).getZ() + 0.5)).toList());
+		onde.forEach(o -> palco.carregar(o.getX() - 64, o.getZ() - 64, o.getX() + 64, o.getZ() + 64));
+		palco.esperar(100);
+		Relogio.acelerar(palco, 400);
+		antesDeMedir.run();
+		final double ms = tickDoMeio(palco);
+		palco.fazerNoServidor(p -> eles.forEach(f -> ((ServerLevel) p.level()).removePlayerImmediately(f, Entity.RemovalReason.DISCARDED)));
+		return ms;
 	}
 
 	/** Gerar a maior das nossas custa ao mundo no máximo o dobro da vila que ele gerava antes: vinte de cada, uma depois da outra. */
