@@ -16,16 +16,21 @@ import net.minecraft.core.SectionPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Climate;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureCheckResult;
 import net.minecraft.world.level.levelgen.structure.StructureSet;
 import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement;
+import net.minecraft.world.level.levelgen.structure.pools.StructurePoolElement;
+import net.minecraft.world.level.levelgen.structure.structures.JigsawStructure;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -159,15 +164,21 @@ final class BuscaDeVilas {
 				.map(p -> Vilas.vila(mundo, qual, p.position())).orElse(null);
 	}
 
-	/** Uma olhada barata no clima em volta do pedaço, para não calcular a altura do terreno onde nenhum canto serve. */
+	/**
+	 * Uma olhada barata no clima, para não calcular a altura do terreno onde a vila não pode nascer: o jogo pergunta pelo bioma no meio
+	 * da praça, e a praça só tem quatro lugares para cair, um para cada giro. Lá no alto do céu o clima é sempre o do chão, nunca o de
+	 * uma caverna.
+	 */
 	private static boolean biomaPode(ServerLevel mundo, Holder<Structure> qual, ChunkPos pedaco) {
 		final var fonte = mundo.getChunkSource();
 		final Climate.Sampler clima = fonte.randomState().sampler();
-		final int alto = mundo.getSeaLevel() + 64 >> 2;
-		for (int x = -1; x <= 1; x++)
-			for (int z = -1; z <= 1; z++)
-				if (qual.value().biomes().contains(fonte.getGenerator().getBiomeSource().getNoiseBiome(pedaco.getMiddleBlockX() + x * 20 >> 2, alto, pedaco.getMiddleBlockZ() + z * 20 >> 2, clima)))
-					return true;
+		final StructurePoolElement praca = ((JigsawStructure) qual.value()).getStartPool().value().getRandomTemplate(RandomSource.create(0));
+		for (Rotation giro : Rotation.values()) {
+			final BoundingBox chao = praca.getBoundingBox(mundo.getStructureManager(), pedaco.getWorldPosition(), giro);
+			// a mesma conta de JigsawPlacement.addPieces, com o mesmo arredondamento
+			if (qual.value().biomes().contains(fonte.getGenerator().getBiomeSource().getNoiseBiome((chao.minX() + chao.maxX()) / 2 >> 2, mundo.getMaxY() >> 2, (chao.minZ() + chao.maxZ()) / 2 >> 2, clima)))
+				return true;
+		}
 		return false;
 	}
 }

@@ -56,11 +56,21 @@ class ConferirVilasTest {
 	private static final Path MONTADOS = Path.of("build/resources/main");
 	private static final TagKey<Structure> VILAS = TagKey.create(Registries.STRUCTURE, Identifier.fromNamespaceAndPath("galetocraft", "vilas"));
 
+	/** As etiquetas de bloco do Minecraft e do mod, que no jogo chegam com o mundo. */
+	static void ligarEtiquetas() {
+		try (CloseableResourceManager arquivos = arquivos()) {
+			TagLoader.loadTagsForExistingRegistries(arquivos, RegistryLayer.createRegistryAccess().getLayer(RegistryLayer.STATIC)).forEach(Registry.PendingTags::apply);
+		}
+	}
+
+	private static CloseableResourceManager arquivos() {
+		final PackLocationInfo nosso = new PackLocationInfo("galetocraft", Component.literal("galetocraft"), PackSource.BUILT_IN, Optional.empty());
+		return new MultiPackResourceManager(PackType.SERVER_DATA, List.of(ServerPacksSource.createVanillaPackSource(), new PathPackResources(nosso, MONTADOS)));
+	}
+
 	/** O mesmo caminho de WorldLoader: as etiquetas prontas, e por cima delas todos os registros do mundo. */
 	private static RegistryAccess.Frozen comoOJogoLe() {
-		final PackLocationInfo nosso = new PackLocationInfo("galetocraft", Component.literal("galetocraft"), PackSource.BUILT_IN, Optional.empty());
-		try (CloseableResourceManager arquivos = new MultiPackResourceManager(PackType.SERVER_DATA,
-				List.of(ServerPacksSource.createVanillaPackSource(), new PathPackResources(nosso, MONTADOS)))) {
+		try (CloseableResourceManager arquivos = arquivos()) {
 			final LayeredRegistryAccess<RegistryLayer> camadas = RegistryLayer.createRegistryAccess();
 			final List<Registry.PendingTags<?>> etiquetas = TagLoader.loadTagsForExistingRegistries(arquivos, camadas.getLayer(RegistryLayer.STATIC));
 			return RegistryDataLoader.load(arquivos, TagLoader.buildUpdatedLookups(camadas.getAccessForLoading(RegistryLayer.WORLDGEN), etiquetas), RegistryDataLoader.WORLDGEN_REGISTRIES);
@@ -188,7 +198,7 @@ class ConferirVilasTest {
 		assertEquals(0, p.waitFor(), saida);
 	}
 
-	private static boolean temPython() throws InterruptedException {
+	static boolean temPython() throws InterruptedException {
 		try {
 			return new ProcessBuilder("python3", "--version").redirectErrorStream(true).start().waitFor() == 0;
 		} catch (IOException e) {

@@ -5,6 +5,12 @@
 		"galetocraft:cidade_fazenda",
 		"galetocraft:sitio_praia",
 		"galetocraft:vila_praia",
-		"galetocraft:cidade_praia"
+		"galetocraft:cidade_praia",
+		"galetocraft:sitio_rio",
+		"galetocraft:vila_rio",
+		"galetocraft:cidade_rio",
+		"galetocraft:sitio_colonia",
+		"galetocraft:vila_colonia",
+		"galetocraft:cidade_colonia"
 	]
 }
