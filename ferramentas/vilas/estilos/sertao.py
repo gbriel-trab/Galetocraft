@@ -47,8 +47,8 @@ def juazeiro(p, x, y, z, alto=4, semente=1, raio=3.2):
 
 def umbuzeiro(p, x, y, z, semente=1):
     """Pé de umbu: baixo, de galho torto, copa que quase encosta no chão e fruta amarela caída em volta."""
-    p.encher((x, y, z), (x, y + 2, z), "stripped_spruce_wood[axis=y]").por(x + 1, y + 2, z, "stripped_spruce_wood[axis=x]").por(x - 1, y + 1, z, "stripped_spruce_wood[axis=x]")
-    bola(p, x, y + 4, z, 3.1, 1.7, 2.7, mistura("azalea_leaves[persistent=true]*9|birch_leaves[persistent=true]*4", semente), semente, .3)
+    p.encher((x, y, z), (x, y + 3, z), "stripped_spruce_wood[axis=y]").por(x + 1, y + 3, z, "stripped_spruce_wood[axis=x]").por(x - 1, y + 2, z, "stripped_spruce_wood[axis=x]")
+    bola(p, x, y + 5, z, 3.1, 1.7, 2.7, mistura("azalea_leaves[persistent=true]*9|birch_leaves[persistent=true]*4", semente), semente, .3)
     for i, (a, b) in enumerate(((1, 1), (-2, 0), (0, 2), (2, -1), (-1, -2))):
         if p.dentro(x + a, y, z + b) and p.ver(x + a, y, z + b) is None and p.ver(x + a, y - 1, z + b) is None:
             p.por(x + a, y, z + b, "sea_pickle[pickles=%d,waterlogged=false]" % (1 + i % 2))
@@ -301,7 +301,7 @@ E = Estilo(
     piso=mistura("terracotta*5|brown_terracotta"),
     ladrilho=CALCADA,
     capa="mud_brick", movel="acacia",
-    rua=mistura("packed_mud*7|rooted_dirt|smooth_sandstone"),
+    rua=mistura("packed_mud*11|rooted_dirt"),
     pedra=CALCADA,
     roda=mistura("packed_mud"), risco=mistura("smooth_sandstone"), aro=mistura("cut_sandstone"),
     praca=_sol,
@@ -1134,3 +1134,209 @@ def pracinha(c):
     ladrilho(p, 8, C, 2)
     p.marcar("ponto", 8, C + 1, 4).marcar("ponto", 3, C + 1, 11).marcar("ponto", 13, C + 1, 11)
     return p.fechar()
+
+
+# ------------------------------------------------------------------ as ruas, a entrada e o que descansa na praça
+
+
+def _calcada_da_cidade(x, z):
+    """O piso das ruas da cidade: pedra clara com um ziguezague de barro no meio."""
+    k = z % 8
+    return "terracotta" if x - 4 == (k if k < 3 else 4 - k if k < 7 else -1) - 1 and k != 7 or k == 7 and x == 3 else CALCADA(x, 7, z)
+
+
+def leito(p, e, comprido, oeste, leste, semente, calcada):
+    """A rua larga do sertão: terra batida entre dois meios-fios de pedra clara, com fico podado, pedra caiada e planta de seca nas beiras."""
+    meio = comprido // 2
+    for z in range(comprido):
+        for x in range(2, 7):
+            p.por(x, 0, z, _calcada_da_cidade(x, z) if calcada else e.rua(x, semente, z))
+        for x, fora, tem in ((1, 0, oeste), (7, 8, leste)):
+            passa = tem and meio - 8 <= z <= meio + 8
+            k = (z + (6 if x == 7 else 0) + semente) % 13
+            p.por(x, 0, z, CALCADA(x, 0, z))
+            if passa:
+                p.por(fora, 0, z, e.pedra)
+            if k == 9 and 0 < z < comprido - 1:
+                p.por(x, 1, z, e.pe).encher((x, 2, z), (x, 3, z), e.cerca).por(x, 4, z, e.luz)
+            if passa or not 0 < z < comprido - 1:
+                continue
+            if k == 3 and 1 < z < comprido - 2:                                 # o fico: tronco caiado e copa em cubo
+                p.por(x, 1, z, "smooth_quartz").por(x, 2, z, "acacia_log[axis=y]")
+                for a in (-1, 0, 1):
+                    for b in (-1, 0, 1):
+                        p.por(x + a, 3, z + b, "azalea_leaves[persistent=true]").por(x + a, 4, z + b, "azalea_leaves[persistent=true]")
+            elif k in (6, 12):
+                p.por(x, 1, z, "smooth_quartz_slab[type=bottom]")
+            if acaso(fora, 1, z, semente + 2) < .72:
+                p.por(fora, 0, z, e.canteiro)
+                if p.ver(fora, 1, z) is None:
+                    p.por(fora, 1, z, sortear(e.beira, acaso(fora, 2, z, semente)))
+
+
+def porteira(e, calcada=False):
+    """A entrada é uma platibanda sozinha no meio do caminho: dois pilares largos, o arco e, no alto, o leque de sol, igual dos dois lados."""
+    C, T, c, f = CHAO, 7, e.cores[0], CAL
+    p = Peca(17, 21, 15)
+    for z in range(15):
+        for x in range(5, 12):
+            p.por(x, C, z, CALCADA(x, 0, z) if x in (5, 11) else _calcada_da_cidade(x - 4, z) if calcada else e.rua(x, 0, z))
+    p.encher((2, 0, T - 1), (14, C, T + 1), PEDRA).encher((6, C, T - 1), (10, C, T + 1), CALCADA)
+    # os pilares e a verga
+    for x0 in (3, 11):
+        p.encher((x0, C + 1, T - 1), (x0 + 2, C + 6, T + 1), c.faixa).encher((x0, C + 1, T - 1), (x0 + 2, C + 1, T + 1), "cut_sandstone")
+        for z in (T - 1, T + 1):
+            for x in (x0, x0 + 2):
+                p.encher((x, C + 2, z), (x, C + 6, z), f.cheio())
+            p.encher((x0 + 1, C + 2, z), (x0 + 1, C + 5, z), "air")
+            p.por(x0 + 1, C + 2, z, "potted_cactus" if z < T else "potted_red_tulip")
+    p.encher((6, C + 6, T - 1), (10, C + 6, T + 1), c.faixa)
+    for z, d, lado in ((T - 1, -1, "south"), (T + 1, 1, "north")):
+        p.encher((3, C + 6, z), (13, C + 6, z), f.cheio()).encher((3, C + 6, z + d), (13, C + 6, z + d), f.escada(lado, "top"))
+        p.por(6, C + 5, z, f.escada("west", "top")).por(10, C + 5, z, f.escada("east", "top"))
+    # a platibanda, com a mesma cara dos dois lados
+    desenho = RECORTES[11]["leque"]
+    platibanda(p, c, 3, C + 7, T - 1, desenho, f)
+    for x in range(3, 14):
+        for h in range(C + 7, C + 7 + len(desenho)):
+            b = p.ver(x, h, T - 1)
+            if b is not None:
+                p.por(x, h, T + 1, b[:2])
+    placa(p, 8, C + 5, T, "north")
+    for x in (6, 10):
+        p.por(x, C + 5, T, e.luz + "[hanging=true]")
+    # as muretas para os lados, com pote na ponta
+    onda(p, c, 0, T, 2, T), onda(p, c, 14, T, 16, T)
+    for x in (0, 16):
+        p.encher((x, C + 1, T), (x, C + 2, T), f.cheio()).por(x, C + 3, T, e.luz)
+    e.alta(p, 2, C + 1, 11, 1), e.alta(p, 14, C + 1, 3, 1)
+    for x, z, alto in ((3, 3, 2), (1, 4, 1), (1, 2, 3), (13, 11, 2), (15, 10, 1), (15, 12, 3)):
+        palma(p, x, C + 1, z, alto)
+    for x in (4, 12):
+        p.por(x, C + 1, 1, "smooth_quartz_slab[type=bottom]").por(x, C + 1, 13, "smooth_quartz_slab[type=bottom]")
+    for x0, z0, x1, z1 in ((0, 1, 4, 5), (12, 1, 16, 5), (0, 9, 4, 13), (12, 9, 16, 13)):
+        plantio(p, x0, z0, x1, z1, FLORES, x0 + z0, .4)
+    assentar(p, e)
+    return p.encaixe(8, C + 1, 14, "south", RUA, RUA, "minecraft:empty")
+
+
+def tinturaria(p, e, x, y, z):
+    """No largo do sítio, a chita que acabou de ser tingida seca no varal, com as tinas do lado."""
+    varal_de_chita(p, x - 1, y, z, 5, 1)
+    p.por(x - 1, y, z + 1, "water_cauldron[level=3]").por(x, y, z + 1, "composter[level=7]").por(x + 1, y, z + 1, "decorated_pot").por(x + 2, y, z + 1, "composter").por(x + 2, y + 1, z + 1, "yellow_carpet")
+
+
+def fonte_do_mandacaru(p, e, x, y, z):
+    """A fonte da cidade: um mandacaru de azulejo, em gomos, com flor na ponta de cada braço, no meio de uma bacia de água parada."""
+    verde = lambda a, b, c: "prismarine_bricks" if (b - y) % 4 == 2 else "dark_prismarine"
+    for a, b in disco(3.4):
+        p.por(x + a, y - 1, z + b, PEDRA)
+        p.por(x + a, y, z + b, ("yellow_concrete", "smooth_quartz")[(a + b) % 2] if (a, b) in aro(3.4) else "water[level=0]")
+    for a, b in ((2, 1), (-2, -1), (1, -2), (-1, 2)):
+        p.por(x + a, y, z + b, "sea_pickle[pickles=4,waterlogged=true]")
+    p.encher((x, y, z), (x, y + 10, z), verde)
+    for a, b in PASSO.values():                                                 # os gomos do tronco
+        p.encher((x + a, y, z + b), (x + a, y + 9, z + b), verde).por(x + a, y + 10, z + b, "cactus_flower")
+    for s, sai, ate in ((-1, 3, 7), (1, 5, 8)):
+        p.por(x + 2 * s, y + sai, z, verde).encher((x + 3 * s, y + sai, z), (x + 3 * s, y + ate, z), verde).por(x + 3 * s, y + ate + 1, z, "cactus_flower")
+    p.por(x, y + 11, z, "cactus_flower")
+
+
+def _redondo(p, e, calcada, raio=5.4):
+    """O largo em que a rua acaba: chão da rua no meio e pedra clara em volta."""
+    for x in range(17):
+        for z in range(17):
+            d = math.hypot(x - 8, z - 7)
+            if d < raio + 1.2 or abs(x - 8) <= 3 and z > 7:
+                miolo = d < raio or abs(x - 8) <= 2 and z > 7
+                p.por(x, CHAO, z, (_calcada_da_cidade(x - 4, z) if calcada else e.rua(x, 0, z)) if miolo else CALCADA(x, 0, z))
+
+
+def cacimba(e, calcada=False):
+    """A rua desce até a água: uma cacimba redonda em degraus, com a fila de potes esperando a vez e o juazeiro fazendo sombra."""
+    C = CHAO
+    p = Peca(17, 14, 17)
+    _redondo(p, e, calcada)
+    cx, cz = 8, 7
+    for a, b in disco(4.6):
+        x, z, d = cx + a, cz + b, math.hypot(a, b)
+        lado = OPOSTO[para_dentro(a, b)]                                        # o lado alto do degrau fica para fora
+        p.encher((x, 0, z), (x, C, z), PEDRA)
+        if d > 3.6:
+            p.por(x, C, z, "smooth_sandstone_stairs[facing=%s]" % lado)
+        elif d > 2.4:
+            p.por(x, C, z, "air").por(x, C - 1, z, "smooth_sandstone_stairs[facing=%s]" % lado)
+        else:
+            p.por(x, C, z, "air").por(x, C - 1, z, "air").por(x, C - 2, z, "water[level=0]" if d < 1.5 else CALCADA(x, 0, z)).por(x, 0, z, "clay")
+    p.por(cx + 1, C - 2, cz, "sea_pickle[pickles=3,waterlogged=true]")
+    # o girau do balde: duas forquilhas, a trave e o balde na corrente
+    for x in (cx - 5, cx + 5):
+        p.encher((x, C + 1, cz), (x, C + 3, cz), "acacia_log[axis=y]")
+    p.encher((cx - 5, C + 4, cz), (cx + 5, C + 4, cz), "stripped_acacia_log[axis=x]").encher((cx, C + 1, cz), (cx, C + 3, cz), "iron_chain[axis=y]").por(cx, C, cz, "cauldron")
+    p.por(cx - 3, C + 3, cz, e.luz + "[hanging=true]").por(cx + 3, C + 3, cz, e.luz + "[hanging=true]")
+    # a fila de potes, do degrau até a rua
+    for x, z in ((3, 9), (3, 10), (4, 11), (4, 12), (4, 13), (4, 15)):
+        p.por(x, C + 1, z, "decorated_pot")
+    p.por(4, C + 1, 14, "barrel[facing=up]").por(4, C + 2, 14, "decorated_pot")
+    juazeiro(p, 13, C + 1, 13, 4, 9)
+    banco(p, 12, C + 1, 11, "north", e.madeira), banco(p, 13, C + 1, 11, "north", e.madeira)
+    mandacaru(p, 2, C + 1, 2, 7, ("south", "east"), 1), mandacaru(p, 14, C + 1, 1, 6, ("west",), 0)
+    for x0, z0, x1, z1 in ((0, 0, 4, 4), (12, 0, 16, 4), (0, 12, 3, 16), (12, 14, 16, 16)):
+        plantio(p, x0, z0, x1, z1, FLORES, x0 + z0 + 3, .5)
+    p.marcar("ponto", 8, C + 1, 13).marcar("ponto", 8, C + 1, 1)
+    ladrilho(p, 8, C, 14)
+    assentar(p, e)
+    return p.encaixe(8, C + 1, 16, "south", RUA, RUA, "minecraft:empty")
+
+
+def lajedo(e, calcada=False):
+    """No fim da rua, o lajedo: sobe-se pela pedra até um banco, ao lado do matacão que o tempo equilibrou lá em cima."""
+    C = CHAO
+    p = Peca(17, 19, 17)
+    _redondo(p, e, calcada)
+    rocha(p, 8, C + 1, 5, 7.8, 5.4, 3.5, 3), rocha(p, 14, C + 1, 8, 2.4, 2.6, 2, 8)
+    # o alto da pedra, plano, e os degraus cavados
+    for x in range(6, 14):
+        for z in range(2, 9):
+            if math.hypot((x - 9.5) / 1.3, z - 5) < 3.2:
+                p.encher((x, C + 1, z), (x, C + 3, z), ROCHA).encher((x, C + 4, z), (x, C + 6, z), "air")
+    for i, z in enumerate((11, 10, 9)):
+        for x in (8, 9, 10):
+            p.encher((x, C + 1, z), (x, C + 1 + i, z), ROCHA).por(x, C + 1 + i, z, "granite_stairs[facing=north]").encher((x, C + 2 + i, z), (x, C + 6, z), "air")
+    p.encher((8, C + 3, 8), (10, C + 3, 8), ROCHA).encher((8, C + 4, 8), (10, C + 6, 8), "air")
+    # o matacão equilibrado, com um vão embaixo
+    p.encher((3, C + 3, 4), (4, C + 5, 5), ROCHA)
+    matacao(p, 3, C + 7, 4, 3.3, 2.5, 3.1, 6)
+    for x in (9, 10, 11):
+        banco(p, x, C + 4, 4, "north", e.madeira)
+    lampiao(p, e, 12, C + 4, 5), lampiao(p, e, 6, C + 1, 12)
+    p.por(7, C + 4, 6, "cactus_flower").por(12, C + 4, 7, "decorated_pot")
+    mandacaru(p, 14, C + 1, 13, 7, ("east", "north"), 1), palma(p, 2, C + 1, 12, 2), palma(p, 1, C + 1, 14, 1), palma(p, 4, C + 1, 14, 3)
+    for x0, z0, x1, z1 in ((0, 10, 5, 16), (12, 11, 16, 16), (0, 0, 16, 1)):
+        plantio(p, x0, z0, x1, z1, FLORES, x0 + z0 + 5, .4)
+    p.marcar("ponto", 10, C + 4, 3).marcar("ponto", 8, C + 1, 13)
+    ladrilho(p, 8, C, 14)
+    assentar(p, e)
+    return p.encaixe(8, C + 1, 16, "south", RUA, RUA, "minecraft:empty")
+
+
+def matacao(p, x, y, z, rx, ry, rz, semente=1):
+    """Uma pedra redonda inteira, com a barriga para baixo. y: a camada do meio."""
+    for a in range(-int(rx + 1), int(rx + 2)):
+        for h in range(-int(ry + 1), int(ry + 2)):
+            for b in range(-int(rz + 1), int(rz + 2)):
+                if (a / rx) ** 2 + (h / ry) ** 2 + (b / rz) ** 2 < 1 + acaso(x + a, y + h, z + b, semente) * .12 and p.dentro(x + a, y + h, z + b):
+                    p.por(x + a, y + h, z + b, ROCHA)
+
+
+# ------------------------------------------------------------------ o que o traçado usa
+E.leito, E.porteira, E.parado, E.fonte, E.poco, E.mirante = leito, porteira, tinturaria, fonte_do_mandacaru, cacimba, lajedo
+
+BIOMAS = ("minecraft:desert", "minecraft:savanna", "minecraft:savanna_plateau", "minecraft:badlands", "minecraft:wooded_badlands")
+CASAS = dict(rendeira=casa_da_rendeira, casarao=casarao, doceira=casa_da_doceira, rabequeiro=casa_do_rabequeiro)
+GRANDES = dict(armazem=armazem, geminadas=geminadas)
+MARCO = caixa_dagua
+TERREIRO = terreiro_dos_galetos
+VERDES = dict(cactos=jardim_de_cactos, pomar=pomar)
+BENZEDEIRA = casa_da_benzedeira
+PRACINHA = pracinha

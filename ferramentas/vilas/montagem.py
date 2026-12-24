@@ -217,7 +217,8 @@ TERRENO = dict(plano=(lambda x, z: 0, None), ladeira=(lambda x, z: round(x * .16
 _FIM_LIVRE = ("air", "_carpet", "short_grass", "tall_grass", "_pressure_plate", "_button", "_sapling", "_wall_sign", "_wall_banner", "_banner", "torch", "poppy", "dandelion", "daisy", "tulip",
               "cornflower", "allium", "bluet", "orchid", "lilac", "peony", "rose_bush", "sunflower", "wheat", "carrots", "potatoes", "beetroots", "petals", "wildflowers", "leaf_litter", "bush",
               "firefly_bush", "fern", "vine", "vines", "vines_plant", "sugar_cane", "lily_of_the_valley", "tripwire", "ladder", "capacho", "_stem", "structure_void", "hanging_roots", "torchflower",
-              "mangrove_propagule", "pitcher_plant", "small_dripleaf")
+              "mangrove_propagule", "pitcher_plant", "small_dripleaf",
+              "dry_grass", "cactus_flower", "crimson_roots", "warped_roots")
 # em que o povo sobe um bloco inteiro: chão do mundo, calçada e degrau (vira a etiqueta chao_de_rua, que o jogo lê). O resto ele contorna
 CHAO_DE_RUA = ("#minecraft:dirt", "minecraft:dirt_path", "#minecraft:sand", "minecraft:gravel", "minecraft:clay", "#minecraft:base_stone_overworld", "minecraft:sandstone", "minecraft:red_sandstone",
                "minecraft:cobblestone", "minecraft:mossy_cobblestone", "#minecraft:stone_bricks", "#minecraft:stairs",
@@ -225,7 +226,9 @@ CHAO_DE_RUA = ("#minecraft:dirt", "minecraft:dirt_path", "#minecraft:sand", "min
                "minecraft:spruce_planks", "minecraft:oak_planks", "minecraft:smooth_sandstone", "minecraft:cut_sandstone", "minecraft:smooth_quartz", "minecraft:polished_blackstone", "minecraft:polished_blackstone_bricks",
                # a estiva da beira do rio, as tábuas e o barro pintado da cidade
                "minecraft:jungle_planks", "minecraft:jungle_log", "minecraft:stripped_jungle_log", "minecraft:mangrove_log", "minecraft:stripped_mangrove_log", "minecraft:stripped_oak_log",
-               "minecraft:brown_terracotta", "minecraft:red_terracotta", "minecraft:white_terracotta", "minecraft:packed_mud", "minecraft:mud_bricks")
+               "minecraft:brown_terracotta", "minecraft:red_terracotta", "minecraft:white_terracotta", "minecraft:packed_mud", "minecraft:mud_bricks",
+               # o ziguezague das ruas do sertão, o sol da praça e a ponte
+               "minecraft:terracotta", "minecraft:orange_terracotta", "minecraft:acacia_planks")
 _CHAO = {b.split(":")[1] for b in CHAO_DE_RUA if b[0] != "#"} | set("dirt grass_block podzol coarse_dirt mycelium rooted_dirt moss_block pale_moss_block mud muddy_mangrove_roots sand red_sand suspicious_sand"
                                                                      " stone granite diorite andesite tuff deepslate stone_bricks mossy_stone_bricks cracked_stone_bricks chiseled_stone_bricks".split())
 _NAO_PISA = ("_fence", "_fence_gate", "_wall", "water", "lava", "campfire", "cactus", "_door", "_trapdoor", "_pane", "_bars", "dripleaf", "lily_pad", "azalea")
