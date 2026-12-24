@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 import br.galetocraft.captura.Descobertas;
+import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.client.tela.TelaCaderneta;
 import br.galetocraft.client.tela.TelaCartela;
 import br.galetocraft.client.tela.TelaGaletario;
@@ -68,13 +69,13 @@ public final class AgoraCena implements CenaNoJogo {
 	private void limpo() {
 		DE_FORA.clear();
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
-		palco.comando("advancement revoke @p everything");
-		palco.bando();
 		palco.fazerNoServidor(p -> {
+			EquipeTreinador.gravar(p, EquipeTreinador.VAZIA);
 			p.removeAttached(Plumas.TIPO);
 			p.removeAttached(Descobertas.TIPO);
 			Escada.testePor(p, 0, 0);
 		});
+		palco.comando("advancement revoke @p everything");
 		palco.esperar(3);
 	}
 
@@ -119,6 +120,12 @@ public final class AgoraCena implements CenaNoJogo {
 		passo(lingua, "14_festa", Proximo.FESTA, tocar ? TelaCartela.class : null, -9);
 		palco.fazerNoServidor(p -> List.of(Meta.values()).forEach(m -> Caderneta.marcar(p, m)));
 		passo(lingua, "15_tudo", Proximo.FESTA, null, -9);
+		for (Meta m : Meta.values()) {
+			Ponteiro.mover(palco, palco.noCliente(mc -> ((TelaCaderneta) mc.screen).testeToque(m.id())));
+			palco.esperar(1);
+			final int sobra = palco.noCliente(mc -> ((TelaCaderneta) mc.screen).testeSobra()[1]);
+			palco.conferir(sobra >= 0, lingua + ": o texto de " + m.id() + " cabe na página (sobram " + sobra + " pontos)");
+		}
 	}
 
 	/**
@@ -128,6 +135,8 @@ public final class AgoraCena implements CenaNoJogo {
 	private void passo(String lingua, String nome, Proximo qual, @Nullable Class<? extends Screen> abre, int aba) {
 		abrir(qual);
 		palco.conferirIgual(qual, palco.noCliente(mc -> ((TelaCaderneta) mc.screen).testeAgora()), lingua + " " + nome + ": o bilhete diz o próximo passo");
+		palco.fazerNoCliente(mc -> mc.getToastManager().clear());
+		palco.esperar(1);
 		final int[] sobra = palco.noCliente(mc -> ((TelaCaderneta) mc.screen).testeSobra());
 		palco.conferir(sobra[0] >= 0 && sobra[1] >= 0, lingua + " " + nome + ": as duas páginas cabem (sobram " + sobra[0] + " e " + sobra[1] + " pontos)");
 		palco.foto(lingua + "_" + nome);

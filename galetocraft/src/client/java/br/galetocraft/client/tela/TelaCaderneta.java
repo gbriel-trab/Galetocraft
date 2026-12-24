@@ -33,7 +33,7 @@ import org.jspecify.annotations.Nullable;
  */
 public class TelaCaderneta extends TelaDoLivro {
 	/** O desenho é a casa de 16 pontos com três de cada lado; as metas vão em quatro fileiras de cinco. */
-	private static final int DESENHO = 16, CASA = 22, COLUNAS = 5, FILEIRA = 24, LINHA = 20;
+	private static final int DESENHO = 16, CASA = 22, COLUNAS = 5, FILEIRA = 23, LINHA = 20;
 	private static final int APAGADO = 0x48FFFFFF, PAPEL = 0x90F0DFB6;
 
 	/**
@@ -120,7 +120,7 @@ public class TelaCaderneta extends TelaDoLivro {
 		LivroAntigo.ornamento(g, x, y + 11, w);
 
 		Meta olha = tocada;
-		final int gy = y + 17, vao = (w - COLUNAS * CASA) / (COLUNAS - 1);
+		final int gy = y + 16, vao = (w - COLUNAS * CASA) / (COLUNAS - 1);
 		for (int i = 0; i < todas.length; i++) {
 			final Meta m = todas[i];
 			final int cx = x + (w - COLUNAS * CASA - (COLUNAS - 1) * vao) / 2 + i % COLUNAS * (CASA + vao), cy = gy + i / COLUNAS * FILEIRA;
@@ -137,7 +137,7 @@ public class TelaCaderneta extends TelaDoLivro {
 		final String qual = "caderneta." + (olha == null ? "completa" : olha.id());
 		g.drawString(font, Textos.s(qual + ".titulo"), x, ly, olha == null || feitas.contains(olha) ? LivroAntigo.TINTA_VERDE : LivroAntigo.TINTA, false);
 		ly = linhas(g, Textos.t(qual + ".verso").withStyle(ChatFormatting.ITALIC), x, ly + 11, w, LivroAntigo.TINTA_VERMELHA);
-		return linhas(g, Textos.t(qual + ".como"), x, ly + 1, w, LivroAntigo.TINTA_SUAVE);
+		return linhas(g, Textos.t(qual + ".como"), x, ly + 1, w, LivroAntigo.TINTA_SUAVE) - 2;
 	}
 
 	private static void casa(GuiGraphics g, Meta m, boolean feita, boolean olhada, int x, int y) {
