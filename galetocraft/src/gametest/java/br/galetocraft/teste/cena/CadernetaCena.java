@@ -10,6 +10,7 @@ import br.galetocraft.rinha.AcessoRinha;
 import br.galetocraft.rinha.EventosRinha;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.rinha.Torcida;
+import br.galetocraft.teste.mixin.AdvancementWidgetAcesso;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementNode;
 import net.minecraft.advancements.DisplayInfo;
@@ -131,26 +132,18 @@ public final class CadernetaCena implements CenaNoJogo {
 			return false;
 		final DisplayInfo d = no.advancement().display().orElseThrow();
 		final AdvancementWidget caixa = new AdvancementWidget(null, mc, no, d);
-		try {
-			final var campo = AdvancementWidget.class.getDeclaredField("description");
-			campo.setAccessible(true);
-			final List<?> linhas = (List<?>) campo.get(caixa);
-			final var largura = AdvancementWidget.class.getDeclaredField("width");
-			largura.setAccessible(true);
-			final String[] verso = d.getDescription().getSiblings().getFirst().getString().split("\n");
-			for (int i = 0; i < verso.length; i++) {
-				final StringBuilder sb = new StringBuilder();
-				((FormattedCharSequence) linhas.get(i)).accept((onde, estilo, letra) -> {
-					sb.appendCodePoint(letra);
-					return true;
-				});
-				if (!sb.toString().equals(verso[i]))
-					return false;
-			}
-			return verso.length == 2 && largura.getInt(caixa) <= 234;
-		} catch (ReflectiveOperationException e) {
-			throw new IllegalStateException(e);
+		final List<FormattedCharSequence> linhas = ((AdvancementWidgetAcesso) caixa).galetocraft$linhas();
+		final String[] verso = d.getDescription().getSiblings().getFirst().getString().split("\n");
+		for (int i = 0; i < verso.length; i++) {
+			final StringBuilder sb = new StringBuilder();
+			linhas.get(i).accept((onde, estilo, letra) -> {
+				sb.appendCodePoint(letra);
+				return true;
+			});
+			if (!sb.toString().equals(verso[i]))
+				return false;
 		}
+		return verso.length == 2 && ((AdvancementWidgetAcesso) caixa).galetocraft$largura() <= 234;
 	}
 
 	private static void abrir(Palco palco) {
