@@ -72,6 +72,7 @@ public final class RivalCena implements CenaNoJogo {
 		palco.conferir(RinhaNoPalco.ateOFim(palco, 20) >= 0, "a Rinha acaba");
 		palco.esperar(5);
 		palco.conferirIgual(Papel.RIVAL, papel(id), "perdeu: o indomado virou rival");
+		palco.conferir(MapaCena.noMapa(palco, "rival"), "o lugar da revanche entra no mapa");
 		palco.conferirIgual(31, nivel(id), "o rival subiu um nível");
 		palco.conferir(palco.noServidor(p -> {
 			final GaloEntity g = g(p, id);
@@ -160,6 +161,7 @@ public final class RivalCena implements CenaNoJogo {
 		palco.fazerNoServidor(br.galetocraft.rinha.GerenciadorRinhas::testeEnfraquecerAdversario);
 		palco.conferir(RinhaNoPalco.ateOFim(palco, 20) >= 0, "a revanche vencida acaba");
 		palco.conferirIgual(Papel.RIVAL_VENCIDO, papel(id), "venceu: o rival baixou a crista e ficou");
+		palco.conferir(!MapaCena.noMapa(palco, "rival"), "não há mais revanche a marcar no mapa");
 		palco.conferir(Ponteiro.feita(palco, br.galetocraft.meta.Caderneta.Meta.REVANCHE), "a caderneta marca a revanche");
 		palco.foto("3_vencido_na_hora");
 		palco.conferir(palco.noServidor(p -> Rivais.ehRival(g(p, id), p) && Rivais.entregue(g(p, id), p) && !g(p, id).desafiavel()), "entregue à Pena, sem mais luta");
@@ -203,8 +205,12 @@ public final class RivalCena implements CenaNoJogo {
 		});
 		RinhaNoPalco.mirar(palco, id, 3.5);
 		palco.esperar(3);
+		PenaNoPalco.sorte(palco, false); // com ele de crista baixa, nem a sorte ruim atrapalha
 		palco.contexto.getInput().pressKey(o -> o.keyUse);
-		palco.esperar(4);
+		palco.esperar(20);
+		palco.foto("4_na_pena");
+		PenaNoPalco.resultado(palco);
+		PenaNoPalco.sorte(palco, null);
 		palco.foto("4_capturado");
 		palco.conferir(palco.noServidor(p -> g(p, id) == null), "a Pena pegou na primeira");
 		final EquipeTreinador.Guardado novo = palco.noServidor(p -> EquipeTreinador.de(p).equipe().stream().filter(x -> x.especie().equals("taturico")).findFirst().orElse(null));
@@ -229,12 +235,10 @@ public final class RivalCena implements CenaNoJogo {
 		palco.fazerNoServidor(p -> {
 			p.setAttached(PenaDoJogador.TIPO, 10_000_000L);
 			p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItens.PENA_CAPTURA));
-			for (int i = 0; i < 60; i++)
-				CapturaPena.tentar(p, p.getMainHandItem(), g(p, id));
 		});
-		palco.esperar(3);
+		palco.conferir(!PenaNoPalco.usar(palco, id, true), "a Pena nem tenta o rival dos outros");
 		palco.foto("5_de_zeca_pena");
-		palco.conferirIgual(Papel.RIVAL, papel(id), "nem 60 penas de nível 5 pegam o rival dos outros");
+		palco.conferirIgual(Papel.RIVAL, papel(id), "e ele continua lá");
 		// a minha rixa é outra: posso ter o meu rival ao mesmo tempo
 		final UUID meu = RinhaNoPalco.indomado(palco, "vagalo:20", 6.5, 3.5);
 		acabou(meu, EventosRinha.Fim.DERROTA);
@@ -244,14 +248,9 @@ public final class RivalCena implements CenaNoJogo {
 		palco.esperar(3);
 		palco.conferirIgual(Papel.RIVAL_VENCIDO, papel(id), "Zeca venceu a revanche");
 		palco.conferir(palco.noServidor(p -> !Rivais.entregue(g(p, id), p) && Rivais.barrarPena(p, g(p, id)) && Rivais.barrarRinha(p, g(p, id))), "só a Pena de Zeca pega");
-		// a Pena antes da revanche tem a chance normal: a de nível 5 num comum fraco pega logo, e resolve a rixa
-		palco.fazerNoServidor(p -> {
-			for (int i = 0; i < 200 && g(p, meu) != null && g(p, meu).isAlive(); i++) {
-				p.teleportTo(g(p, meu).getX(), g(p, meu).getY(), g(p, meu).getZ() - 3);
-				CapturaPena.tentar(p, p.getMainHandItem(), g(p, meu));
-			}
-		});
-		palco.esperar(5);
+		// a Pena antes da revanche tem a chance normal; pegou, a rixa está resolvida
+		palco.fazerNoServidor(p -> p.teleportTo(g(p, meu).getX(), g(p, meu).getY(), g(p, meu).getZ() - 3));
+		palco.conferir(PenaNoPalco.usar(palco, meu, true), "a Pena tenta o meu rival, mesmo antes da revanche");
 		palco.conferir(palco.noServidor(p -> g(p, meu) == null && EquipeTreinador.de(p).equipe().stream().anyMatch(x -> x.especie().equals("vagalo")
 				&& !x.memoria().apelido().isEmpty())), "capturado antes da revanche, também leva o apelido");
 		final UUID depois = RinhaNoPalco.indomado(palco, "taturico:20", 3.5, 3.5);
@@ -265,7 +264,7 @@ public final class RivalCena implements CenaNoJogo {
 		palco.conferirIgual(Papel.RIVAL, papel(mais), "morto o rival, a rixa acabou");
 	}
 
-	/** Lenda de crista baixa ainda pede a Pena 5; ela fica cravada no 80, e no teto do mato o rival não sobe. */
+	/** Lenda no mato a Pena não pega; de crista baixa, vem com certeza, até com a Pena 1. Ela fica cravada no 80, e no teto do mato o rival não sobe. */
 	private void lenda() {
 		palco.limpar();
 		palco.esperar(30);
@@ -276,24 +275,19 @@ public final class RivalCena implements CenaNoJogo {
 		RinhaNoPalco.mirar(palco, id, 7);
 		palco.esperar(20);
 		palco.foto("6_lenda_rival");
+		palco.fazerNoServidor(p -> {
+			p.setAttached(PenaDoJogador.TIPO, 10_000_000L);
+			p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItens.PENA_CAPTURA));
+		});
+		palco.conferir(!PenaNoPalco.usar(palco, id, true) && papel(id) == Papel.RIVAL, "no mato, nem a Pena 5 tenta a Lenda");
 		palco.fazerNoServidor(p -> p.setAttached(PenaDoJogador.TIPO, 0L));
 		acabou(id, EventosRinha.Fim.VITORIA);
 		RinhaNoPalco.mirar(palco, id, 6);
 		palco.esperar(30);
 		palco.foto("6_lenda_vencida");
-		palco.fazerNoServidor(p -> {
-			p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItens.PENA_CAPTURA));
-			for (int i = 0; i < 20; i++)
-				CapturaPena.tentar(p, p.getMainHandItem(), g(p, id));
-		});
-		palco.conferirIgual(Papel.RIVAL_VENCIDO, papel(id), "Lenda não vem com a Pena 1");
-		palco.fazerNoServidor(p -> {
-			p.setAttached(PenaDoJogador.TIPO, 10_000_000L);
-			CapturaPena.tentar(p, p.getMainHandItem(), g(p, id));
-		});
-		palco.esperar(3);
+		palco.conferir(PenaNoPalco.usar(palco, id, false), "de crista baixa, a Pena 1 já tenta");
 		palco.conferir(palco.noServidor(p -> g(p, id) == null && EquipeTreinador.de(p).equipe().stream().anyMatch(x -> x.especie().equals("quetzalcoco"))),
-				"com a Pena 5, vem na primeira");
+				"e a Lenda vem na primeira, mesmo sem sorte");
 	}
 
 	/** Três dias à espera e um dia de crista baixa, com o lugar carregado e descarregado. */

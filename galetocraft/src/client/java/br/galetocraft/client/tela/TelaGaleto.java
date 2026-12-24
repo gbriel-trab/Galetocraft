@@ -14,8 +14,11 @@ import br.galetocraft.dados.Golpe;
 import br.galetocraft.dados.Nomes;
 import br.galetocraft.dados.Regras;
 import br.galetocraft.galo.Individuo;
+import br.galetocraft.itens.ItemDeRinha;
+import br.galetocraft.itens.Itens;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.texto.Textos.Lingua;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -23,6 +26,8 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.world.InteractionHand;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Ficha completa de um galeto capturado, como uma página dupla do livro antigo do Galetário (pedido do dono,
@@ -245,6 +250,66 @@ public class TelaGaleto extends TelaBase {
 		}
 		final boolean macho = ind.sexo() == Individuo.Sexo.MACHO;
 		g.drawString(font, macho ? "♂ " + Textos.s("sexo.macho") : "♀ " + Textos.s("sexo.femea"), x + 6, topo + 5, macho ? LivroAntigo.TINTA_AZUL : LivroAntigo.TINTA_ROSA, false);
+		agrado(g, x + w - 6, topo + 5, mx, my, dica);
+	}
+
+	/**
+	 * "Leva:" e a medalha da marmita ou do adereço, no canto de cima da prancha; embaixo, a plaquinha "Tirar". Quem não leva
+	 * nada mostra o aro vazio, e a dica conta como dar (ou, com um agrado na mão, é só clicar nele).
+	 */
+	private void agrado(GuiGraphics g, int direita, int y, int mx, int my, List<FormattedCharSequence> dica) {
+		final ItemDeRinha i = atual().leva();
+		final int l = Medalha.LADO, x = direita - l;
+		final InteractionHand mao = maoComAgrado();
+		areaMedalha = new int[] { x, y, l, l };
+		areaTirar = null;
+		final String leva = Textos.s("agrado.leva", "").trim();
+		g.drawString(font, leva, x - 3 - font.width(leva), y + 6, TINTA_SUAVE, false);
+		Medalha.desenhar(g, i, x + l / 2f, y + l / 2f, 1, true);
+		if (i != null) {
+			final String tirar = Textos.s("agrado.tirar");
+			final int tw = font.width(tirar) + 8, tx = direita - tw, ty = y + l + 2;
+			final boolean sobre = Galinheiro.sobre(mx, my, tx, ty, tw, 12);
+			Terreiro.botao(g, font, tx, ty, tw, 12, tirar, sobre, true);
+			areaTirar = new int[] { tx, ty, tw, 12 };
+			if (sobre) {
+				dica.clear(); // aqui o mouse está no botão, e não girando o galeto
+				dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Textos.t("agrado.volta", i.nome(lingua))));
+			}
+		} else if (mao != null)
+			g.drawCenteredString(font, "+", x + l / 2, y + 6, COR_BORDA);
+		if (!Galinheiro.sobre(mx, my, x - 3 - font.width(leva), y, direita - x + 3 + font.width(leva), l))
+			return;
+		dica.clear();
+		if (i == null)
+			dica.addAll(Galinheiro.frase(font, 0xFFF4E0, mao == null ? Textos.t("agrado.nada") : Textos.t("agrado.clique", minecraft.player.getItemInHand(mao).getHoverName())));
+		else {
+			dica.addAll(Galinheiro.frase(font, 0xFFC23D, Textos.t("agrado.leva", i.nome(lingua))));
+			dica.addAll(Galinheiro.frase(font, 0xFFF4E0, Component.translatable(i.item().getDescriptionId() + ".dica")));
+		}
+	}
+
+	/** A mão que segura uma marmita ou um adereço, se ele é do Bando e está sem nada; senão, null. */
+	private @Nullable InteractionHand maoComAgrado() {
+		if (minecraft == null || minecraft.player == null || atual().leva() != null || minecraft.player
+				.getAttachedOrElse(EquipeTreinador.TIPO, EquipeTreinador.VAZIA).equipe().stream().noneMatch(q -> q.id().equals(galeto.id())))
+			return null;
+		for (InteractionHand m : InteractionHand.values())
+			if (ItemDeRinha.de(minecraft.player.getItemInHand(m)) instanceof ItemDeRinha i && i.agrado())
+				return m;
+		return null;
+	}
+
+	private int[] areaMedalha, areaTirar;
+
+	/** Para o teste automático: o meio da plaquinha "Tirar", ou null se ele não leva nada. */
+	public double[] testeTirar() {
+		return areaTirar == null ? null : new double[] { areaTirar[0] + areaTirar[2] / 2.0, areaTirar[1] + 6 };
+	}
+
+	/** Para o teste automático: o meio da medalha. */
+	public double[] testeMedalha() {
+		return new double[] { areaMedalha[0] + 10, areaMedalha[1] + 10 };
 	}
 
 	/**
@@ -375,6 +440,14 @@ public class TelaGaleto extends TelaBase {
 	public boolean mouseClicked(MouseButtonEvent evento, boolean duplo) {
 		if (dentro(placaLevar, evento)) {
 			BotaoLevar.apertar(atual());
+			return true;
+		}
+		if (dentro(areaTirar, evento)) {
+			ClientPlayNetworking.send(new Itens.Tirar(galeto.id()));
+			return true;
+		}
+		if (dentro(areaMedalha, evento) && maoComAgrado() instanceof InteractionHand mao) {
+			ClientPlayNetworking.send(new Itens.Dar(galeto.id(), mao == InteractionHand.OFF_HAND, 0));
 			return true;
 		}
 		if (giro.clicar(evento.x(), evento.y()))

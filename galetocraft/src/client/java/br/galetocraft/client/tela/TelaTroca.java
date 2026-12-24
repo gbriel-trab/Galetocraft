@@ -15,6 +15,7 @@ import br.galetocraft.client.lacos.TrocaNoAr;
 import br.galetocraft.dados.Aprendizado;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Golpe;
+import br.galetocraft.itens.ItemDeRinha;
 import br.galetocraft.lacos.Numeros;
 import br.galetocraft.lacos.Troca;
 import br.galetocraft.texto.Textos;
@@ -78,6 +79,14 @@ public class TelaTroca extends TelaBase {
 			final List<FormattedCharSequence> aviso = font.split(Textos.t("troca.forte"), cw);
 			for (int i = 0; i < Math.min(2, aviso.size()); i++)
 				g.drawString(font, aviso.get(i), meuX, cy + i * 9, 0xFFFFB07A, true);
+		}
+		// o que ele leva não vai na troca
+		if (e.minha().isPresent() && eq.achar(e.minha().get().id()) instanceof Guardado meu && meu.leva() instanceof ItemDeRinha i) {
+			final int meio = (topo + FILAS * CELULA + y + ALTURA) / 2;
+			final List<FormattedCharSequence> volta = font.split(Textos.t("agrado.volta", i.nome(Textos.Lingua.daTela())), meuX - gx - 30);
+			Medalha.desenhar(g, i, gx + 11, meio, 1, true);
+			for (int n = 0; n < volta.size(); n++)
+				g.drawString(font, volta.get(n), gx + 25, meio + 1 - 5 * volta.size() + 10 * n, 0xFFB8F0A0, true);
 		}
 		botao(g, "desistir", meuX, by, 100, Textos.s("troca.desistir"), true, mx, my, () -> ClientPlayNetworking.send(new Troca.Desistir()));
 		botao(g, "fechar", meuX + 106, by, cw - 106, Textos.s(fechado ? "troca.mostrar" : e.minha().isEmpty() ? "troca.escolha" : "troca.espere", e.nome()), fechado,

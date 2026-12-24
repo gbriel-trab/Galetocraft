@@ -130,7 +130,8 @@ def coque(b, c, cor, enfeite=None, alto=28):
     curto(b, c, cor)
     b.caixa("hat", (-2, alto, 4), (4, 4, 3), "coque").pintar(cor, "cabelo", k=0.04)
     if enfeite:
-        b.caixa("hat", (-3, alto + 1, 4), (6, 1, 1), "enfeite").pintar(enfeite, "liso")
+        # uma fita em volta do coque: um palito atravessado parecia dois olhos na nuca
+        b.caixa("hat", (-2, alto, 4), (4, 4, 1), "enfeite", inflar=0.5).pintar(enfeite, "pano")
     return b
 
 

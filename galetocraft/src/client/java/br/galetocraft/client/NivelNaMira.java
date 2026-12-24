@@ -1,6 +1,7 @@
 package br.galetocraft.client;
 
 import br.galetocraft.captura.CapturaPena;
+import br.galetocraft.captura.Cisma;
 import br.galetocraft.captura.Descobertas;
 import br.galetocraft.captura.Descobertas.Conhecimento;
 import br.galetocraft.dados.Especie;
@@ -17,7 +18,7 @@ import net.minecraft.network.chat.Component;
  * jogador precisa vê-lo antes de comprar a briga. O desenho é do {@link GaloRenderer}.
  */
 public final class NivelNaMira {
-	private static final int COR_NOME = 0xFFF4DC, COR_NIVEL = 0xFFC23D;
+	private static final int COR_NOME = 0xFFF4DC, COR_NIVEL = 0xFFC23D, COR_CISMA = 0xFF8A6B;
 	private static GaloEntity alvo;
 
 	private NivelNaMira() {}
@@ -50,10 +51,13 @@ public final class NivelNaMira {
 		return comNivel(g.hasCustomName() ? g.getCustomName() : conhece ? g.getType().getDescription() : Textos.t("mira.desconhecida"), g);
 	}
 
-	/** O nome com o nível ao lado (o do rival já fica à vista de longe). */
+	/** O nome com o nível ao lado (o do rival já fica à vista de longe) e, se ele não aceita mais Pena de quem olha, "cismado". */
 	static Component comNivel(Component nome, GaloEntity g) {
 		if (g.nivelVisto() <= 0 || g.emRinha())
 			return nome;
-		return Textos.t("mira.nivel", nome.getStyle().getColor() != null ? nome : nome.copy().withColor(COR_NOME), Component.literal(String.valueOf(g.nivelVisto())).withColor(COR_NIVEL)).withColor(COR_NIVEL);
+		final Component comNivel = Textos.t("mira.nivel", nome.getStyle().getColor() != null ? nome : nome.copy().withColor(COR_NOME), Component.literal(String.valueOf(g.nivelVisto())).withColor(COR_NIVEL)).withColor(COR_NIVEL);
+		final Minecraft mc = Minecraft.getInstance();
+		final boolean cismado = mc.player != null && g.papel() != Papel.RIVAL_VENCIDO && g.papel() != Papel.TONTO && Cisma.cismado(g, mc.player);
+		return cismado ? Textos.t("mira.cismado", comNivel).withColor(COR_CISMA) : comNivel;
 	}
 }

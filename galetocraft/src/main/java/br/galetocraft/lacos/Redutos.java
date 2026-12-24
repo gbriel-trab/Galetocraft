@@ -13,6 +13,8 @@ import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.entidade.Papel;
 import br.galetocraft.lacos.LugaresDoMato.Reduto;
 import br.galetocraft.lacos.LugaresDoMato.Solto;
+import br.galetocraft.mapa.Lugares;
+import br.galetocraft.mapa.Lugares.Lugar;
 import br.galetocraft.mundo.Dia;
 import br.galetocraft.spawn.Visitas;
 import br.galetocraft.texto.Textos;
@@ -25,10 +27,13 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -77,6 +82,9 @@ public final class Redutos {
 		ServerPlayNetworking.registerGlobalReceiver(Desfazer.TIPO, (d, ctx) -> desfazer(ctx.player(), d.reduto()));
 		ServerPlayConnectionEvents.JOIN.register((conexao, envio, servidor) -> mandar(conexao.getPlayer(), false));
 		ServerTickEvents.END_SERVER_TICK.register(Redutos::tick);
+		Lugares.fonte((p, saida) -> de(p).redutos().forEach(r -> saida.accept(new Lugar("reduto",
+				ResourceKey.create(Registries.DIMENSION, Identifier.parse(r.dimensao())), r.onde(),
+				Textos.t("mapa.lugar.reduto", DadosGaletocraft.get().especie(r.especie()).nome())))));
 	}
 
 	// ---------------------------------------------------------------- guardar

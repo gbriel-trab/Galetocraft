@@ -9,6 +9,7 @@
 #   ferramentas/simular_rinha.sh escada [n]     um time razoável contra o trio de cada degrau da escada do galinheiro
 #   ferramentas/simular_rinha.sh facanhas [n]   em quantas vitórias cada façanha do nome de guerra acontece
 #   ferramentas/simular_rinha.sh compadres [n]  quanto o golpe de um compadre muda a chance de cada espécie
+#   ferramentas/simular_rinha.sh itens [n] [id] pontos de vitória que cada comida, marmita e adereço dá (n = 300 leva uns 5 minutos)
 # NIVEL=12 muda o nível (padrão 50); CLASSE=0 ou 1 limita a força do golpe de compadre no modo compadres. n = lutas por par (30 a 40 já dá resultado estável em cerca de 1 minuto).
 # Precisa do Java 25 no JAVA_HOME, como o resto do projeto.
 set -e

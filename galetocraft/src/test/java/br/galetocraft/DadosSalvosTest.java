@@ -26,9 +26,10 @@ class DadosSalvosTest {
 		final Map<String, String> fontes = new TreeMap<>();
 		try (Stream<Path> l = Files.walk(Path.of("src/main/java"))) {
 			for (Path p : l.filter(f -> f.toString().endsWith(".java")).toList())
-				fontes.put(p.getFileName().toString().replace(".java", ""), Files.readString(p));
+				fontes.put(p.toString(), Files.readString(p)); // o caminho inteiro: há classes de mesmo nome em pastas diferentes
 		}
-		final List<String> comDados = fontes.entrySet().stream().filter(e -> e.getValue().contains("AttachmentRegistry.create(")).map(Map.Entry::getKey).toList();
+		final List<String> comDados = fontes.entrySet().stream().filter(e -> e.getValue().contains("AttachmentRegistry.create("))
+				.map(e -> Path.of(e.getKey()).getFileName().toString().replace(".java", "")).toList();
 		assertTrue(comDados.size() > 15, "achou só " + comDados);
 		// no mod inteiro, o que roda ao ligar o jogo mora em métodos com estes nomes
 		final String aoLigar = fontes.values().stream().flatMap(DadosSalvosTest::corposDoComeco).collect(Collectors.joining("\n"));

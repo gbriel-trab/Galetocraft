@@ -46,7 +46,7 @@ public final class RetratosItensCena implements CenaNoJogo {
 			mc.options.guiScale().set(antes);
 			mc.resizeDisplay();
 		});
-		for (String nome : List.of("poleiro", "escada_galinheiro", "espantalho", "galo_do_telhado", "cadeira_mare", "cordel")) {
+		for (String nome : List.of("poleiro", "escada_galinheiro", "espantalho", "galo_do_telhado", "cadeira_mare")) {
 			palco.fazerNoServidor(p -> p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(BuiltInRegistries.ITEM.getValue(GaletocraftMod.id(nome)))));
 			palco.comando("tp @p 0.5 -60 0.5 0 8");
 			palco.esperar(20);

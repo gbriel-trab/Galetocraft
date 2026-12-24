@@ -1,0 +1,45 @@
+package br.galetocraft.client.mapa;
+
+import java.util.List;
+import java.util.Locale;
+
+import br.galetocraft.client.Opcoes;
+
+/** O que a pessoa escolhe ver, no mapinha e no mapa grande. A ordem é a dos bits guardados em {@link Opcoes}: não mude. */
+public enum Filtro {
+	/** Os galetos por perto e o lugar onde o rival espera. */
+	GALETOS("rival"),
+	/** Mestres e gente de passagem. */
+	GENTE("mestre", "cadeira", "galista", "mascate"),
+	VILAS("vila", "comerciante"),
+	/** O que é da pessoa: poleiros e redutos. */
+	CASA("poleiro", "reduto"),
+	/** As marcas que ela pôs e onde caiu. */
+	MARCAS("nota", "queda");
+
+	private final List<String> tipos;
+
+	Filtro(String... tipos) {
+		this.tipos = List.of(tipos);
+	}
+
+	/** O filtro que cuida deste tipo de lugar; tipo que o mapa ainda não conhece vai com a gente de passagem. */
+	static Filtro de(String tipo) {
+		for (Filtro f : values())
+			if (f.tipos.contains(tipo))
+				return f;
+		return GENTE;
+	}
+
+	public boolean ligado() {
+		return (Opcoes.mapaMostra() >> ordinal() & 1) == 1;
+	}
+
+	public void mudar() {
+		Opcoes.mapaMostra(Opcoes.mapaMostra() ^ 1 << ordinal());
+	}
+
+	public String nome() {
+		return name().toLowerCase(Locale.ROOT);
+	}
+}

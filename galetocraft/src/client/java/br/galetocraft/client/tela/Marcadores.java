@@ -29,7 +29,7 @@ final class Marcadores {
 
 	/** As orelhas, de cima para baixo. O desenho de cada uma é {@code galetario/orelha_<nome>} (16×16), e a dica, {@code <nome>.titulo}. */
 	enum Orelha {
-		CARTELA(TelaCartela::new), ALAS(TelaAlas::new), ESTANDARTE(TelaEstandarte::new);
+		CARTELA(TelaCartela::new), ALAS(TelaAlas::new), ESTANDARTE(TelaEstandarte::new), MAPA(TelaMapa::new);
 
 		private final Supplier<Screen> abre;
 
@@ -72,7 +72,7 @@ final class Marcadores {
 		final Area sons = area(fx, y + 2, 16, 20, () -> mc.setScreen(new TelaSons(tela)));
 		LivroAntigo.fita(g, font, fx, y + 2, 16, sons.tem(mx, my) ? 15 : 13, Terreiro.PANO_MARROM, "♪", false);
 		if (sons.tem(mx, my))
-			Terreiro.dica(g, font, font.split(Textos.t("sons.titulo"), 210), mx, my);
+			Terreiro.dica(g, font, font.split(Textos.t("opcoes.titulo"), 210), mx, my);
 
 		for (Orelha o : Orelha.values()) {
 			final boolean ativa = o == orelha;

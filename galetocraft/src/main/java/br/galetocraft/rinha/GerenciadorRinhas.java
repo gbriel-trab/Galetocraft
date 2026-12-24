@@ -35,6 +35,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Começo e fim das Rinhas: o treinador arremessa o primeiro galeto da equipe (tecla R) num galeto selvagem
@@ -158,6 +159,28 @@ public final class GerenciadorRinhas {
 	/** A cena do fim de uma Rinha contra esta pessoa ainda toca? Até ela acabar, o galeto que lutou por ela está na arena. */
 	public static boolean emCenaCom(net.minecraft.world.entity.Entity pessoa) {
 		return CENAS.values().stream().anyMatch(c -> c.com(pessoa));
+	}
+
+	// ---- a última Pena (CenaFinal) ----
+
+	private static @Nullable CenaFinal cenaDe(GaloEntity tonto) {
+		return CENAS.values().stream().filter(c -> c.espera(tonto)).findFirst().orElse(null);
+	}
+
+	/** Foi este jogador que venceu este galeto tonto? Só ele tem a última Pena. */
+	public static boolean ultimaPenaDe(GaloEntity tonto, ServerPlayer jogador) {
+		return cenaDe(tonto) instanceof CenaFinal c && c.de(jogador);
+	}
+
+	/** A última Pena pega este galeto com certeza? */
+	public static boolean ultimaPenaCerta(GaloEntity tonto) {
+		return cenaDe(tonto) instanceof CenaFinal c && c.penaCerta();
+	}
+
+	/** A última Pena já deu o que tinha de dar. */
+	public static void fimDaUltimaPena(GaloEntity tonto, boolean pegou) {
+		if (cenaDe(tonto) instanceof CenaFinal c)
+			c.fimDaUltimaPena(pegou);
 	}
 
 	private static void encerrarCenas(java.util.function.Predicate<CenaFinal> quais) {

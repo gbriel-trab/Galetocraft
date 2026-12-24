@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Consumer;
 
 import com.mojang.serialization.Codec;
 
@@ -16,6 +17,9 @@ import br.galetocraft.desafio.Roda;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.galista.GalistaEntity.Fala;
 import br.galetocraft.galista.GalistaEntity.Momento;
+import br.galetocraft.mapa.DadosMapa;
+import br.galetocraft.mapa.Lugares;
+import br.galetocraft.mapa.Lugares.Lugar;
 import br.galetocraft.mestre.NoiteDosSete;
 import br.galetocraft.meta.Caderneta;
 import br.galetocraft.mundo.Dia;
@@ -83,6 +87,8 @@ public final class Galistas {
 	private static final Set<GalistaEntity> ATIVOS = new HashSet<>();
 	/** Onde cada jogador estava na tentativa anterior: quem está de viagem não recebe visita. */
 	private static final Map<UUID, Vec3> ONDE_ESTAVA = new HashMap<>();
+	/** Quem já viu cada um deles: só então ele entra no mapa. */
+	private static final Map<GalistaEntity, Set<UUID>> VISTOS = new HashMap<>();
 	/** Galetos de um galista que sumiu, apagados no fim do tick (fora de qualquer percurso das entidades). */
 	private static final List<GaloEntity> SOBRAS = new ArrayList<>();
 
@@ -148,8 +154,10 @@ public final class Galistas {
 						trazer(p);
 		});
 		ServerPlayerEvents.LEAVE.register(p -> ONDE_ESTAVA.remove(p.getUUID()));
+		Lugares.fonte(Galistas::noMapa);
 		ServerLifecycleEvents.SERVER_STOPPED.register(s -> {
 			ATIVOS.clear();
+			VISTOS.clear();
 			ONDE_ESTAVA.clear();
 			SOBRAS.clear();
 		});
@@ -271,6 +279,18 @@ public final class Galistas {
 	static void sumiu(GalistaEntity g) {
 		SOBRAS.addAll(g.companhia());
 		ATIVOS.remove(g);
+		VISTOS.remove(g);
+	}
+
+	/** No mapa de quem já o viu, até ele pegar a estrada de novo. */
+	private static void noMapa(ServerPlayer p, Consumer<Lugar> saida) {
+		for (GalistaEntity g : ATIVOS) {
+			if (g.level() != p.level() || g.momento() == Momento.PARTINDO)
+				continue;
+			final Set<UUID> viram = VISTOS.computeIfAbsent(g, x -> new HashSet<>());
+			if (viram.contains(p.getUUID()) || g.distanceTo(p) <= DadosMapa.get().galistaVisto() && p.hasLineOfSight(g) && viram.add(p.getUUID()))
+				saida.accept(new Lugar("galista", p.level().dimension(), g.blockPosition(), Textos.t("mapa.lugar.galista", g.nome())));
+		}
 	}
 
 	// ---------------------------------------------------------------- a conversa

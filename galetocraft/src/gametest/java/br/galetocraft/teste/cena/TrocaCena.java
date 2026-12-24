@@ -17,7 +17,9 @@ import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.client.lacos.TrocaNoAr;
 import br.galetocraft.client.tela.TelaTroca;
+import br.galetocraft.itens.ItemDeRinha;
 import br.galetocraft.lacos.Troca;
+import br.galetocraft.registro.ModItens;
 import br.galetocraft.rinha.Desafio;
 import br.galetocraft.rinha.EventosRinha;
 import br.galetocraft.rinha.GerenciadorRinhas;
@@ -142,6 +144,8 @@ public final class TrocaCena implements CenaNoJogo {
 	}
 
 	private void escolher() {
+		palco.fazerNoServidor(p -> EquipeTreinador.gravar(p, EquipeTreinador.de(p).mudar(meus.get(0), g -> g.comAgrado(ItemDeRinha.PIMENTA_MALAGUETA))));
+		palco.esperar(3);
 		lugar("meu0");
 		palco.esperar(3);
 		palco.conferir(palco.noCliente(mc -> TrocaNoAr.estado().minha().isPresent()), "clicar num galeto oferece");
@@ -163,6 +167,12 @@ public final class TrocaCena implements CenaNoJogo {
 		final var tecla = palco.contexto.getInput();
 		lugar("fechar");
 		palco.conferirIgual("nenhuma", palco.tela(), "fechar negócio sai da tela");
+		// mexer no que cada um leva não derruba a oferta; e, na hora do aperto de mão, isso não vai junto
+		palco.fazerNoServidor(p -> {
+			EquipeTreinador.gravar(p, EquipeTreinador.de(p).mudar(meus.get(1), g -> g.comAgrado(ItemDeRinha.GUIZO)));
+			EquipeTreinador.gravar(zeca(p), EquipeTreinador.de(zeca(p)).mudar(dele.get(0), g -> g.comAgrado(ItemDeRinha.MATRACA)));
+			p.getInventory().clearContent();
+		});
 		palco.esperar(45);
 		palco.foto("no_ar");
 		// um só não basta
@@ -185,6 +195,9 @@ public final class TrocaCena implements CenaNoJogo {
 		palco.conferir(!trocando() && palco.noServidor(p -> EquipeTreinador.de(p).achar(dele.get(0)) != null && EquipeTreinador.de(p).achar(meus.get(1)) == null
 				&& EquipeTreinador.de(zeca(p)).achar(meus.get(1)) != null && EquipeTreinador.de(zeca(p)).achar(dele.get(0)) == null), "os dois juntos: trocou");
 		inteiros("trocou");
+		palco.conferir(palco.noServidor(p -> EquipeTreinador.de(p).achar(dele.get(0)).leva() == null && EquipeTreinador.de(zeca(p)).achar(meus.get(1)).leva() == null
+				&& p.getInventory().countItem(ModItens.GUIZO) == 1 && p.getInventory().countItem(ModItens.MATRACA) == 0 && zeca(p).getInventory().countItem(ModItens.MATRACA) == 1),
+				"o Guizo e a Matraca que eles levavam ficaram cada um com o seu dono");
 		palco.conferir(palco.noServidor(p -> {
 			// cada um volta do seu arquivo (o dono do mundo, do level.dat): se o computador cair agora, ele já tem o galeto novo, e só ele
 			final String salvo = doArquivoDoMundo(p);
