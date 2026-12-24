@@ -230,8 +230,7 @@ public class TelaMestre extends TelaBase {
 				sel = gd;
 			g.fill(ax, ay, ax + 22, ay + 22, e ? 0x40A0783C : s ? 0x28A0783C : 0x10A0783C);
 			g.renderOutline(ax, ay, 22, 22, e ? TINTA : LivroAntigo.misturar(PERGAMINHO, SEPIA, 0.5));
-			if (!icone(g, gd.especie(), ax + 2, ay + 2, 18))
-				modelo(g, gd.especie(), ax + 1, ay + 1, ax + 21, ay + 21, mx, my);
+			figura(g, gd.especie(), ax + 2, ay + 2, 18, 0xFFFFFFFF);
 			final Especie esp = DadosGaletocraft.get().especie(gd.especie());
 			if (s && esp != null)
 				dica.addAll(font.split(Textos.t("mestres.galeto", esp.nome(), gd.individuo().sexo().simbolo, gd.individuo().nivel()), 200));

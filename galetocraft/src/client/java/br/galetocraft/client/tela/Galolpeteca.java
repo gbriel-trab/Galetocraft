@@ -285,8 +285,7 @@ final class Galolpeteca {
 			final int iy = qy - 4;
 			g.fill(ix, iy, ix + 18, iy + 18, 0x20A0783C);
 			g.renderOutline(ix, iy, 18, 18, LivroAntigo.misturar(PERGAMINHO, SEPIA, 0.5));
-			if (!TelaBase.icone(g, esp, ix + 1, iy + 1, 16))
-				g.drawString(font, "?", ix + 6, iy + 5, TINTA_SUAVE, false);
+			TelaBase.figura(g, esp, ix + 1, iy + 1, 16, 0xFFFFFFFF);
 			if (mx >= ix && mx < ix + 18 && my >= iy && my < iy + 18) {
 				final Especie es = DadosGaletocraft.get().especie(e.especie());
 				dica.addAll(font.split(Component.literal(es == null ? esp : es.nome()), 200));
