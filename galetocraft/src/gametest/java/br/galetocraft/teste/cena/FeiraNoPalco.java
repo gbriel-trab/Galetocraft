@@ -89,7 +89,7 @@ final class FeiraNoPalco {
 			palco.comando("fill " + x + " -60 6 " + x + " -60 14 minecraft:oak_fence");
 		palco.esperar(5);
 		final List<BlockState> antes = blocos();
-		final int vem = palco.noServidor(p -> Passagem.testeFeira((ServerLevel) p.level(), SINO));
+		final int vem = abrir(SINO);
 		palco.conferir(vem == 3 || vem == 4, "a feira tem três ou quatro feirantes (" + vem + ")");
 		palco.comando("tp @p 0.5 -60 1.5 0 0");
 		palco.conferir(PassagemCena.correrAte(palco, 600, () -> gente(SINO).size() == vem), "todos a caminho (" + gente(SINO).size() + ")");
@@ -148,6 +148,19 @@ final class FeiraNoPalco {
 		Relogio.acelerar(palco, 100);
 		palco.conferirIgual(0, gente(SINO).size(), "no mesmo dia ela não volta");
 		palco.comando("fill -9 -60 6 9 -60 14 minecraft:air");
+	}
+
+	/** Chama a feira deste sino e anota quanto a escolha dos cantos custou ao servidor. */
+	private int abrir(BlockPos sino) {
+		final double[] ms = { 0 };
+		final int vem = palco.noServidor(p -> {
+			final long antes = System.nanoTime();
+			final int n = Passagem.testeFeira((ServerLevel) p.level(), sino);
+			ms[0] = (System.nanoTime() - antes) / 1e6;
+			return n;
+		});
+		palco.log("escolher " + vem + " cantos levou " + Math.round(ms[0] * 10) / 10.0 + " ms do servidor");
+		return vem;
 	}
 
 	private List<BlockState> blocos() {
@@ -284,7 +297,7 @@ final class FeiraNoPalco {
 		palco.comando("tp @p " + (sino.getX() + 44) + " -60 " + sino.getZ() + " -90 0");
 		palco.acordar(48);
 		palco.comando("forceload remove all");
-		final int vem = palco.noServidor(p -> Passagem.testeFeira((ServerLevel) p.level(), sino));
+		final int vem = abrir(sino);
 		palco.conferir(vem >= 2, "cabem " + vem + " barracas em volta do sino");
 		palco.conferir(PassagemCena.correrAte(palco, 200, () -> gente(sino).size() == vem), "de longe e sem ninguém ver, ela já está de pé");
 		palco.conferir(palco.noServidor(p -> p.level().getEntitiesOfClass(TendaEntity.class, new net.minecraft.world.phys.AABB(sino).inflate(16)).size()) == vem, "com as barracas armadas");
