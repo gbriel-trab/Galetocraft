@@ -37,7 +37,7 @@ final class Feira {
 	/** Um sino no alto de uma torre ainda chama a feira para o pé dela, até esta altura. */
 	private static final int TORRE = 20;
 	/** Depois de tantas tentativas sem caminho (um quintal murado, uma ilha), quem falta aparece quando ninguém está olhando. */
-	private static final int SEM_CAMINHO = 40;
+	private static final int SEM_CAMINHO = 14;
 
 	final ServerLevel mundo;
 	final BlockPos sino;

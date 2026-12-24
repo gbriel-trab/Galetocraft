@@ -4,7 +4,6 @@ import br.galetocraft.comercio.Comercio;
 import br.galetocraft.mundo.Dia;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.vila.Estrada;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -27,8 +26,8 @@ abstract class Viagem {
 	private static final double SOME = Passagem.VISTA, SOME_ESCONDIDO = 28;
 	/** Ticks acenando antes de dar as costas, e depois de quantos quem está escondido pode sumir mesmo de perto. */
 	private static final int ACENA = 70, ESCONDIDO_DE_PERTO = 1200;
-	/** Se em quatro minutos não achou para onde ir, some numa fumacinha. */
-	private static final int DESISTE = 4800;
+	/** Se em quatro minutos não achou para onde ir, procura caminho só de vez em quando: espera olharem para outro lado. */
+	private static final int SEM_SAIDA = 4800;
 	/** Quanto quem vende espera o freguês acabar a conversa depois da hora de ir. */
 	private static final int ESPERA_A_CONVERSA = 1200;
 
@@ -185,13 +184,9 @@ abstract class Viagem {
 		if (t % 10 != 5)
 			return;
 		final Player perto = mundo.getNearestPlayer(eu.getX(), eu.getY(), eu.getZ(), SOME, e -> !e.isSpectator());
-		if (perto == null)
-			sumir(false);
-		else if (!Estrada.avistado(mundo, eu.getEyePosition(), SOME) && (eu.distanceTo(perto) > SOME_ESCONDIDO || t > ESCONDIDO_DE_PERTO))
-			sumir(false);
-		else if (t > DESISTE)
-			sumir(true);
-		else
+		if (perto == null || !Estrada.avistado(mundo, eu.getEyePosition(), SOME) && (eu.distanceTo(perto) > SOME_ESCONDIDO || t > ESCONDIDO_DE_PERTO))
+			sumir();
+		else if (t < SEM_SAIDA || t % 200 == 5)
 			seguir(perto, t);
 	}
 
@@ -201,16 +196,10 @@ abstract class Viagem {
 	/** A cada tick de estrada, na ida: os sons e o remo. */
 	void andando() {}
 
-	/** Sai do mundo de vez, com o que é dela. Fumaça só se alguém pode estar olhando. */
-	final void sumir(boolean fumaca) {
-		if (fumaca)
-			fumaca(eu.position());
+	/** Sai do mundo de vez, com o que é dela. */
+	final void sumir() {
 		parada.foi = true;
 		eu.discard();
-	}
-
-	final void fumaca(Vec3 onde) {
-		mundo.sendParticles(ParticleTypes.POOF, onde.x, onde.y + 1, onde.z, 16, 0.3, 0.6, 0.3, 0.02);
 	}
 
 	/**

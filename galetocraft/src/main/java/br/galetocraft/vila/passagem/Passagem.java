@@ -171,7 +171,7 @@ public final class Passagem {
 		if (p.lugar != null && !v.acabou() && (v.momento() == Momento.CHEGANDO || v.momento() == Momento.ARMANDO))
 			p.pessoa.discard();
 		else
-			v.sumir(false);
+			v.sumir();
 	}
 
 	private static boolean daParaVoltar(Parada p) {

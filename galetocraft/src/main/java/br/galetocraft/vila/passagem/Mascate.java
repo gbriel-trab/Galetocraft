@@ -207,7 +207,7 @@ final class Mascate extends Viagem {
 				c -> Vec3.atBottomCenterOf(c.posto()).distanceTo(aqui) * 0.7 + Math.abs(Vec3.atBottomCenterOf(c.balcao()).distanceTo(olha) - 3.5) * 0.6, c -> Passagem.livre(mundo, c) && !Estrada.pertoDePorta(mundo, c.balcao()));
 		if (parada.canto == null) {
 			if (galo.isRemoved() || !eu.isPassenger()) {
-				sumir(false);
+				mudar(Momento.PARTINDO);
 				return;
 			}
 			parada.lugar = galo.position();

@@ -18,7 +18,7 @@ import org.jspecify.annotations.Nullable;
 final class Feirante extends Viagem {
 	private enum Passo { SINO, POSTO, ENCOSTANDO }
 
-	/** Depois disto sem chegar, ele aparece no canto dele quando ninguém está vendo; e depois do dobro, de qualquer jeito. */
+	/** Depois disto sem chegar, ele aparece no canto dele quando ninguém está vendo; e depois do triplo desiste e vai embora. */
 	private static final int DEMOROU = 700;
 	/** Até onde o braço dele alcança o sino. */
 	private static final double ALCANCE = 2.6;
@@ -70,8 +70,9 @@ final class Feirante extends Viagem {
 			if (!Canto.piso(mundo, p) || Estrada.avistado(mundo, pe.add(0, 1.6, 0), Passagem.VISTA) || mundo.getNearestPlayer(pe.x, pe.y, pe.z, 12, e -> !e.isSpectator()) != null)
 				continue;
 			caminhos++;
-			final Path c = Estrada.daqui(eu, pe, posto);
-			if (c != null && c.getEndNode() != null && Vec3.atBottomCenterOf(c.getEndNode().asBlockPos()).distanceTo(posto) < 5)
+			Estrada.pousar(eu, pe, posto);
+			final Path c = eu.getNavigation().createPath(parada.canto.posto(), 0);
+			if (c != null && c.canReach()) // até o canto mesmo, e não até o lado de fora do muro
 				return c;
 		}
 		return null;
@@ -128,7 +129,8 @@ final class Feirante extends Viagem {
 	@Override
 	void chegar() {
 		if (faz() % 20 == 0 && (acabou() || !fica())) { // a feira acabou antes de ele chegar
-			eu.dizer(tchau());
+			if (tenda != null || !fica())
+				eu.dizer(tchau());
 			mudar(tenda == null ? Momento.PARTINDO : Momento.GUARDANDO);
 			return;
 		}
@@ -145,13 +147,14 @@ final class Feirante extends Viagem {
 					mudar(Momento.ARMANDO);
 			}
 		}
-		if (onde != Passo.SINO && (demorou(1) && !Estrada.avistado(mundo, eu.getEyePosition(), 48) && !Estrada.avistado(mundo, Vec3.atCenterOf(parada.canto.posto()), 48) || demorou(2))) {
-			if (Estrada.avistado(mundo, eu.getEyePosition(), 48))
-				fumaca(eu.position());
-			final Vec3 p = Vec3.atBottomCenterOf(parada.canto.posto());
+		if (onde == Passo.SINO || momento() != Momento.CHEGANDO || !demorou(1))
+			return;
+		final Vec3 p = Vec3.atBottomCenterOf(parada.canto.posto());
+		if (!Estrada.avistado(mundo, eu.getEyePosition(), Passagem.VISTA) && !Estrada.avistado(mundo, p.add(0, 1.4, 0), Passagem.VISTA)) {
 			eu.snapTo(p.x, p.y, p.z, parada.giro, 0);
 			mudar(Momento.ARMANDO);
-		}
+		} else if (demorou(3))
+			mudar(Momento.PARTINDO);
 	}
 
 	private boolean demorou(int vezes) {

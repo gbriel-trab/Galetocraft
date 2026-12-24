@@ -149,13 +149,18 @@ public final class Estrada {
 		return melhor;
 	}
 
-	/** Põe a pessoa neste lugar, virada para o destino, e faz o caminho até lá. */
+	/** Põe a pessoa neste lugar, virada para o destino, e faz o caminho até perto dele. */
 	public static @Nullable Path daqui(PathfinderMob quem, Vec3 de, Vec3 ate) {
+		pousar(quem, de, ate);
+		return caminhoAte(quem, ate);
+	}
+
+	/** Põe a pessoa neste lugar, virada para o destino e pronta para fazer caminho. */
+	public static void pousar(PathfinderMob quem, Vec3 de, Vec3 ate) {
 		quem.snapTo(de.x, de.y, de.z, giro(de, ate), 0);
 		quem.setYBodyRot(quem.getYRot());
 		quem.setYHeadRot(quem.getYRot());
 		quem.setOnGround(true); // só quem está no chão sabe fazer caminho
-		return caminhoAte(quem, ate);
 	}
 
 	/** Para onde alguém em {@code de} se vira para olhar {@code ate}, em graus. */
