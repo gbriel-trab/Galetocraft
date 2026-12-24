@@ -1,10 +1,12 @@
 package br.galetocraft.comercio;
 
 import java.util.Comparator;
+import java.util.List;
 import java.util.function.Consumer;
 
 import br.galetocraft.comercio.Caderno.Ouvido;
 import br.galetocraft.galista.Pistas;
+import br.galetocraft.mapa.Lugares;
 import br.galetocraft.mapa.Lugares.Lugar;
 import br.galetocraft.mestre.MestreEntity;
 import br.galetocraft.mestre.Mestres;
@@ -25,7 +27,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * O que o barbeiro ouviu dizer: onde mora um galeto que falta, que Mestre está acampado por perto e onde fica outra vila. A
- * pista do galeto fica no Galetário; o Mestre e a vila viram um lugar no mapa. Ele não repete o que o jogador já sabe por ele.
+ * pista do galeto fica no Galetário; o Mestre e a vila viram um lugar no mapa. Ele não conta o que o jogador já tem no mapa.
  */
 public final class Noticias {
 	/** Onde procurar a vila. O teste troca por outra: o mundo dele é plano e vazio. */
@@ -35,7 +37,7 @@ public final class Noticias {
 
 	public static Guia guia = Vilas::maisPerto;
 
-	/** Quão perto o jogador tem de chegar para a vila sair da lista do que ouviu: dali em diante ele a conhece. */
+	/** Quão perto o jogador tem de chegar para o lugar sair da lista do que ouviu: dali em diante ele o conhece. */
 	private static final int CHEGOU = 48;
 	/** A que distância ele olha em volta, em oito rumos, atrás de outra vila. */
 	private static final int[] LONGE = { 400, 900, 1600 };
@@ -53,8 +55,9 @@ public final class Noticias {
 	}
 
 	private static @Nullable Component mestre(ServerPlayer p, Caderno c) {
+		final List<Lugar> sabe = Lugares.de(p);
 		final MestreEntity m = p.level().getEntities(EntityTypeTest.forClass(MestreEntity.class),
-				x -> x.campo() != null && x.falta() > 0 && !x.convidado() && !x.indoEmbora() && !sabe(c, x.level().dimension(), x.campo().fogueira())).stream()
+				x -> x.campo() != null && x.falta() > 0 && !x.convidado() && !x.indoEmbora() && !tem(sabe, "mestre", x.level().dimension(), x.campo().fogueira())).stream()
 				.min(Comparator.comparingDouble(p::distanceToSqr)).orElse(null);
 		if (m == null)
 			return null;
@@ -67,12 +70,13 @@ public final class Noticias {
 		final ServerLevel mundo = p.level();
 		final BlockPos daqui = p.blockPosition();
 		final Vila aqui = guia.maisPerto(mundo, daqui, LONGE[0] / 2);
+		final List<Lugar> sabe = Lugares.de(p);
 		for (int longe : LONGE) {
 			Vila perto = null;
 			for (int i = 0; i < 8; i++) {
 				final double rumo = i * Math.PI / 4;
 				final Vila v = guia.maisPerto(mundo, daqui.offset(Mth.floor(Math.cos(rumo) * longe), 0, Mth.floor(Math.sin(rumo) * longe)), longe / 2);
-				if (v != null && (aqui == null || !v.praca().equals(aqui.praca())) && !sabe(c, mundo.dimension(), v.praca())
+				if (v != null && (aqui == null || !v.praca().equals(aqui.praca())) && !tem(sabe, "vila", mundo.dimension(), v.praca())
 						&& (perto == null || v.praca().distSqr(daqui) < perto.praca().distSqr(daqui)))
 					perto = v;
 			}
@@ -84,8 +88,8 @@ public final class Noticias {
 		return null;
 	}
 
-	private static boolean sabe(Caderno c, ResourceKey<Level> mundo, BlockPos onde) {
-		return c.lugares.stream().anyMatch(o -> o.onde().dimension() == mundo && o.onde().pos().equals(onde));
+	private static boolean tem(List<Lugar> mapa, String tipo, ResourceKey<Level> mundo, BlockPos onde) {
+		return mapa.stream().anyMatch(l -> l.tipo().equals(tipo) && l.mundo() == mundo && l.onde().equals(onde));
 	}
 
 	/** "Fulano acampou a nordeste daqui, a uns 120 blocos." O norte do Minecraft é o z que diminui. */
@@ -99,8 +103,8 @@ public final class Noticias {
 	static void lugares(ServerPlayer p, Consumer<Lugar> saida) {
 		final Caderno c = Caderno.de(p, Dia.hoje(p.level()));
 		final long agora = p.level().getGameTime();
-		c.lugares.removeIf(o -> o.ate() > 0 ? agora >= o.ate()
-				: o.onde().dimension() == p.level().dimension() && o.onde().pos().atY(p.getBlockY()).closerThan(p.blockPosition(), CHEGOU));
+		c.lugares.removeIf(o -> o.ate() > 0 && agora >= o.ate()
+				|| o.onde().dimension() == p.level().dimension() && o.onde().pos().atY(p.getBlockY()).closerThan(p.blockPosition(), CHEGOU));
 		c.lugares.forEach(o -> saida.accept(new Lugar(o.tipo(), o.onde().dimension(), o.onde().pos(), o.nome())));
 	}
 }

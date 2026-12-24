@@ -404,6 +404,8 @@ public final class ComercioCena implements CenaNoJogo {
 		palco.fazerNoServidor(p -> p.setAttached(Descobertas.TIPO, new Descobertas(Map.of(), Map.of())));
 		palco.comando("time add 24000");
 		PlumasCena.trazer(palco, "braseiro");
+		palco.comando("tp @p 60 -60 0"); // a fogueira fica longe: quem está do lado dela não precisa de notícia
+		palco.chegar();
 		papo(20);
 		final var antes = Noticias.guia;
 		final Vila perto = new Vila(new BlockPos(900, 64, 0), "serra", "vila", Component.literal("Alto do Sino"));
@@ -435,6 +437,9 @@ public final class ComercioCena implements CenaNoJogo {
 			palco.comando("tp @p 900 -60 0");
 			palco.chegar();
 			palco.conferir(palco.noServidor(p -> Lugares.de(p).stream().noneMatch(l -> l.tipo().equals("vila"))), "quem chega à vila não precisa mais da notícia");
+			palco.comando("tp @p 0 -60 0");
+			palco.chegar();
+			palco.conferir(palco.noServidor(p -> Lugares.de(p).stream().noneMatch(l -> l.tipo().equals("mestre"))), "nem quem chega à fogueira");
 		} finally {
 			Noticias.guia = antes;
 			fechar();

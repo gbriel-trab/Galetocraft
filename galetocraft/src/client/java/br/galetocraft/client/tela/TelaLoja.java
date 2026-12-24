@@ -67,8 +67,8 @@ public final class TelaLoja extends TelaBase {
 	/** A coluna da direita, contada da beira da tábua, e as partes dela. */
 	private static final int LADO = 142, LADO_L = 266, BALAO_Y = 17, BALAO_A = 36, ESTANTE_Y = 56, ESTANTE_A = 122, FAIXA_Y = 181, FAIXA_A = 47;
 	private static final int VAGA_A = 54;
-	/** Ticks até repetir o que se segura. */
-	private static final int SEGURAR = 8;
+	/** Ticks até começar a repetir o que se segura, e entre uma vez e outra: dá para ouvir cada compra e parar a tempo. */
+	private static final int SEGURAR = 9, RITMO = 5;
 	private static final int TINTA = 0xFF3A2420, TINTA_FRACA = 0xFF7A5A48, TINTA_VERMELHA = 0xFF9E2A22, PODE = 0xFFC4E08A;
 	/** Com quantos Grãos a galinha vai ficando de papo cheio. */
 	private static final int[] PAPO = { 10, 50, 200, 500 };
@@ -124,7 +124,7 @@ public final class TelaLoja extends TelaBase {
 	/** O que está apertado agora (se repete enquanto a pessoa segura) e o que está aceso pelo mouse ou pelo teclado. */
 	private @Nullable String segurado, apontado;
 	private Runnable repetir = () -> {};
-	private int seguraDesde;
+	private int repeteEm;
 	private final List<Voo> voos = new ArrayList<>();
 	/** Onde cada coisa foi desenhada, para saber de onde ela sai voando. */
 	private final Map<String, int[]> lugares = new HashMap<>();
@@ -262,8 +262,10 @@ public final class TelaLoja extends TelaBase {
 		}
 		tick++;
 		pessoa.tickCount++;
-		if (segurado != null && tick >= seguraDesde + SEGURAR && tick >= espera)
+		if (segurado != null && tick >= repeteEm && tick >= espera) {
+			repeteEm = tick + RITMO;
 			repetir.run();
+		}
 		final int falta = Papo.de(minecraft.player) - mostrado;
 		if (tick >= segura && falta != 0)
 			mostrado += Integer.signum(falta) * Math.ceilDiv(Math.abs(falta), 5);
@@ -305,7 +307,7 @@ public final class TelaLoja extends TelaBase {
 			return;
 		segurado = nome;
 		repetir = oque;
-		seguraDesde = tick;
+		repeteEm = tick + SEGURAR;
 		oque.run();
 	}
 
