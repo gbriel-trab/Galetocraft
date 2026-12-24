@@ -71,7 +71,7 @@ class IdiomasTest {
 		try (Stream<Path> arquivos = Files.list(Path.of("../ferramentas/idiomas"))) {
 			for (Path a : arquivos.filter(a -> a.toString().endsWith(".json")).toList())
 				JsonParser.parseString(Files.readString(a)).getAsJsonObject().entrySet().forEach(e -> {
-					final String k = e.getKey().matches("(block|item|entity|key|gamerule|itemGroup|subtitles|stat|container)\\..*") ? e.getKey() : "galetocraft." + e.getKey();
+					final String k = e.getKey().matches("(block|item|entity|key|gamerule|itemGroup|subtitles|stat|container|tag)\\..*") ? e.getKey() : "galetocraft." + e.getKey();
 					final JsonArray par = e.getValue().getAsJsonArray();
 					pt.put(k, par.get(0).getAsString());
 					en.put(k, par.get(1).getAsString());
