@@ -36,11 +36,11 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 import software.bernie.geckolib.constant.DataTickets;
@@ -160,7 +160,8 @@ public final class FeixeDaPena {
 
 	private static final class Cena {
 		final GaloEntity galeto;
-		final int jogador, cor, dura, indice;
+		final int jogador, cor, dura;
+		final ItemStack pena;
 		/** A altura do chão embaixo dele, onde as luzes se apagam; se ele está no ar, nenhuma. */
 		final double chao;
 		Momento momento = Momento.PRENDEU;
@@ -169,8 +170,9 @@ public final class FeixeDaPena {
 		Cena(GaloEntity galeto, Tentativas.Feixe f) {
 			this.galeto = galeto;
 			this.jogador = f.jogador();
-			this.indice = Math.clamp(f.pena(), 0, CORES.length - 1);
-			this.cor = CORES[this.indice];
+			final int indice = Math.clamp(f.pena(), 0, CORES.length - 1);
+			this.pena = new ItemStack(indice == 0 ? ModItens.PENA_CAPTURA : PenaEspecial.values()[indice - 1].item());
+			this.cor = CORES[indice];
 			this.dura = Math.max(6, f.ticks());
 			this.chao = galeto.level().noCollision(galeto, galeto.getBoundingBox().move(0, -0.1, 0)) ? Double.NEGATIVE_INFINITY : galeto.getY() + 0.02;
 			tocar(ModSons.PENA_PRENDE, 0.7f, 1);
@@ -367,7 +369,7 @@ public final class FeixeDaPena {
 				continue;
 			if (c.pegou() && t < SUGA)
 				puxado(ctx, mc, camera, c, pedra, t, parcial);
-			penaNoAr(ctx, mc, camera, pedra, c.indice == 0 ? new ItemStack(ModItens.PENA_CAPTURA) : new ItemStack(PenaEspecial.values()[c.indice - 1].item()), noAr(c, t), t);
+			penaNoAr(ctx, mc, camera, c, pedra, t);
 		}
 		if (tonto != null)
 			marca(ctx, mc, camera, tonto, parcial);
@@ -442,36 +444,37 @@ public final class FeixeDaPena {
 		return c.galeto.level().getEntity(c.jogador) instanceof Player p && PedraDaPena.flutua(p) ? some(c, t) * (PedraDaPena.primeiraPessoa(p) ? 0.5 : 0.7) : 0;
 	}
 
-	/** O jeito dela no ar, a partir do começo do feixe: sobe, desce e balança. */
-	private static Quaternionf balanco(CameraRenderState camera, float t) {
-		return new Quaternionf(camera.orientation).rotateZ((-12 + 4 * Mth.sin(t * 0.16f)) * Mth.DEG_TO_RAD);
-	}
-
+	/** Ela sobe e desce no ar, devagar. */
 	private static double sobe(float t) {
 		return 0.02 * Math.sin(t * 0.2);
 	}
 
-	/** A pedra da Pena que flutua, um pouco mais perto de quem olha: o brilho fica todo na frente da Pena. */
-	private static Vec3 pedraNoAr(CameraRenderState camera, Vec3 pedra, double tamanho, float t) {
-		final Vec3 onde = pedra.add(0, sobe(t), 0).add(new Vec3(balanco(camera, t).transform(new Vector3f(PedraDaPena.NO_AR).mul((float) tamanho))));
+	/** A frente da pedra da Pena que flutua, mais um pouco para perto de quem olha: o brilho fica todo na frente da Pena. */
+	private static Vec3 naFrente(CameraRenderState camera, Vec3 pedra, double tamanho, float t) {
+		final Vec3 onde = pedra.add(0, sobe(t), 0).add(new Vec3(camera.orientation.transform(new Vector3f(0, 0, 0.047f * (float) tamanho))));
 		return onde.lerp(camera.pos, Math.min(0.5, 0.15 * tamanho / onde.distanceTo(camera.pos)));
 	}
 
-	/** Quem está de mão vazia usa a Pena assim mesmo: ela flutua ao lado dele, com a pedra no começo do feixe. */
-	private static void penaNoAr(WorldRenderContext ctx, Minecraft mc, CameraRenderState camera, Vec3 pedra, ItemStack pena, double tamanho, float t) {
+	/** Quem está de mão vazia usa a Pena assim mesmo: ela flutua ao lado dele e balança em volta da pedra, que é o começo do feixe. */
+	private static void penaNoAr(WorldRenderContext ctx, Minecraft mc, CameraRenderState camera, Cena c, Vec3 pedra, float t) {
+		final double tamanho = noAr(c, t);
 		if (tamanho <= 0.02)
 			return;
+		final Entity dono = mc.level.getEntity(c.jogador);
+		final Vector3f doMeio = PedraDaPena.doMeio(c.pena, dono).mul((float) tamanho);
 		final PoseStack pose = ctx.matrices();
 		pose.pushPose();
 		pose.translate(pedra.x - camera.pos.x, pedra.y - camera.pos.y + sobe(t), pedra.z - camera.pos.z);
-		pose.mulPose(balanco(camera, t));
-		item(ctx, mc, pose, pena, (float) tamanho);
+		pose.mulPose(camera.orientation);
+		pose.mulPose(Axis.ZP.rotationDegrees(-12 + 4 * Mth.sin(t * 0.16f)));
+		pose.translate(doMeio.x, -doMeio.y, 0); // ali o modelo aparece de costas: a esquerda dele é a direita
+		item(ctx, mc, pose, c.pena, dono, (float) tamanho);
 		pose.popPose();
 	}
 
-	private static void item(WorldRenderContext ctx, Minecraft mc, PoseStack pose, ItemStack pena, float tamanho) {
+	private static void item(WorldRenderContext ctx, Minecraft mc, PoseStack pose, ItemStack pena, @Nullable Entity dono, float tamanho) {
 		final ItemStackRenderState estado = new ItemStackRenderState();
-		mc.getItemModelResolver().updateForTopItem(estado, pena, ItemDisplayContext.FIXED, mc.level, mc.player, 0);
+		mc.getItemModelResolver().updateForTopItem(estado, pena, ItemDisplayContext.FIXED, mc.level, dono instanceof Player p ? p : mc.player, 0);
 		pose.scale(tamanho, tamanho, tamanho);
 		estado.submit(pose, ctx.commandQueue(), LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, 0);
 	}
@@ -496,7 +499,7 @@ public final class FeixeDaPena {
 		pose.translate(onde.x, onde.y + 0.05 * Math.sin(t * 0.15), onde.z);
 		pose.mulPose(camera.orientation);
 		pose.mulPose(Axis.ZP.rotationDegrees(5 * Mth.sin(t * 0.12f)));
-		item(ctx, mc, pose, new ItemStack(ModItens.PENA_CAPTURA), (float) (0.56 * marcaDe(x.galeto) * Math.min(1, t / 5) * Math.clamp((x.dura - t) / 4, 0.01, 1)));
+		item(ctx, mc, pose, new ItemStack(ModItens.PENA_CAPTURA), mc.player, (float) (0.56 * marcaDe(x.galeto) * Math.min(1, t / 5) * Math.clamp((x.dura - t) / 4, 0.01, 1)));
 		pose.popPose();
 	}
 
@@ -520,7 +523,7 @@ public final class FeixeDaPena {
 				acender(luz, c, pedra, c.centro(parcial), t);
 				final double noAr = pedra == null ? 0 : noAr(c, t);
 				if (noAr > 0)
-					pedraAcesa(luz, c, pedraNoAr(camera, pedra, noAr, t), noAr, t);
+					pedraAcesa(luz, c, naFrente(camera, pedra, noAr, t), noAr, t);
 			}
 			if (tonto != null)
 				anelDoTempo(luz, tonto, acima(tonto.galeto, parcial), tonto.idade + parcial, brilho);

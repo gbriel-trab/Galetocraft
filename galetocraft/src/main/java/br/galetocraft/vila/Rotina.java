@@ -51,7 +51,7 @@ abstract class Rotina {
 	private @Nullable BlockPos destino, lugar;
 	private @Nullable Runnable aoChegar;
 	/** Caminhos seguidos que não a tiraram do lugar, e de onde saiu o último. */
-	private int falhas;
+	private int falhas, ajeita;
 	private @Nullable Vec3 saida;
 	private boolean voltando;
 	private long voltandoDesde;
@@ -202,6 +202,7 @@ abstract class Rotina {
 		}
 		this.aoChegar = aoChegar;
 		this.falhas = 0;
+		this.ajeita = 0;
 		this.saida = null;
 		this.passo = Passo.ANDANDO;
 		this.desde = eu.level().getGameTime();
@@ -221,6 +222,10 @@ abstract class Rotina {
 		final Vec3 falta = meio(destino).subtract(eu.position());
 		if (falta.horizontalDistance() < 0.7 && Math.abs(falta.y) < 1.2) {
 			eu.getNavigation().stop();
+			if (falta.horizontalDistance() > 0.2 && ajeita++ < 12) { // vai até o meio do lugar: assim dois vizinhos nunca ficam um dentro do outro
+				eu.getMoveControl().setWantedPosition(destino.getX() + 0.5, eu.getY(), destino.getZ() + 0.5, modificador());
+				return;
+			}
 			passo = Passo.PARADO;
 			ate = agora;
 			aoChegar.run();

@@ -56,6 +56,11 @@ def _girar(props, giro, espelho):
     return p
 
 
+# o que não segura água: ela entra no lugar do bloco e segue
+_A_AGUA_LEVA = ("air", "structure_void", "_carpet", "_grass", "fern", "torch", "_button", "_pressure_plate", "poppy", "dandelion", "_daisy", "_tulip", "cornflower", "allium", "bluet", "orchid", "lilac", "peony",
+                "rose_bush", "sunflower", "torchflower", "petals", "wildflowers", "leaf_litter", "_bush", "vine", "vines", "_sapling", "hanging_roots", "lily_pad", "potted_poppy")
+
+
 class Pincel:
     """Quem põe blocos. O mesmo desenho serve direto na Peca ou num canto dela, virado e espelhado, com {@link em}."""
 
@@ -233,6 +238,18 @@ class Peca(Pincel):
         if not self.pronta:
             _ligar(self.b)
         return self
+
+    def vaza(self):
+        """Onde a água parada desta peça escaparia: na beira dela, onde o morro pode estar mais baixo, ou para um lugar vazio de dentro. Água que já corre (a queda da roda d'água) foi posta assim."""
+        r = []
+        for (x, y, z), (nome, props, _) in self.b.items():
+            if nome == "minecraft:water" and props.get("level", "0") == "0" or props.get("waterlogged") == "true":
+                for d in ((1, 0, 0), (-1, 0, 0), (0, 0, 1), (0, 0, -1), (0, -1, 0)):
+                    v = self.b.get((x + d[0], y + d[1], z + d[2]))
+                    if v is None or v[0].endswith(_A_AGUA_LEVA):
+                        r.append((x, y, z))
+                        break
+        return sorted(r)
 
     def podar(self, chao):
         """Tira o ar que ninguém usa, em cima de telhado e de copa: o jogo passa por todo bloco da peça, até pelos de ar."""

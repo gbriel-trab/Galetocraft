@@ -18,6 +18,18 @@ def acaso(x, y, z, semente=0):
     return (zlib.crc32(b"%d,%d,%d,%d" % (x, y, z, semente)) & 0xffffff) / 0x1000000
 
 
+def disco(r):
+    """Os lugares (x, z) de um círculo de raio r em volta do zero."""
+    n = int(r + 1)
+    return {(x, z) for x in range(-n, n + 1) for z in range(-n, n + 1) if math.hypot(x, z) <= r}
+
+
+def aro(r):
+    """Só a beira do círculo."""
+    d = disco(r)
+    return {(x, z) for x, z in d if any((x + a, z + b) not in d for a, b in PASSO.values())}
+
+
 def _partes(texto):
     r = []
     for p in texto.split("|"):
@@ -122,6 +134,7 @@ class Estilo:
     moita: str = "flowering_azalea|azalea"                                       # nas pontas dos canteiros do largo
     mato: str = "short_grass*7|poppy*3"                                          # o que nasce sozinho no fundo do lote
     beira: str = "flowering_azalea*4|azalea*3|poppy*4|oxeye_daisy*3|short_grass*6"      # na beira da rua
+    mureta: str = "cobblestone*3|mossy_cobblestone|stone_bricks"  # do poço
     sebe: str = "flowering_azalea_leaves[persistent=true]*9|azalea_leaves[persistent=true]*11"    # atrás das barracas
     pe: object = "cobblestone_wall"                                              # o pé dos lampiões e do sino
     guia: str = "stone_brick*8|mossy_stone_brick*2"                              # laje em volta dos canteiros da cidade
@@ -132,6 +145,13 @@ class Estilo:
     porteira: object = None                                                      # a entrada: (e, calcada)
     poco: object = None                                                          # rua que acaba num poço: (e, calcada)
     mirante: object = None                                                       # rua que acaba num tablado alto: (e, calcada)
+    # a rua no morro (estrada.py)
+    degrau: str = "cobblestone_stairs"                                           # onde ela sobe
+    degrau_da_cidade: str = "stone_brick_stairs"
+    aterro: str = "dirt"                                                         # o que a segura onde o morro desce
+    arrimo: str = "cobblestone"                                                  # a beira do aterro
+    ponte: str = "spruce_planks"                                                 # por cima d'água ou de uma grota
+    estaca: str = "stripped_spruce_log"                                          # e o que segura a ponte
 
     @property
     def cerca(self):
@@ -203,15 +223,16 @@ class Telhado:
     """Junta as águas antes de pôr a telha: onde duas se cruzam, vale a mais alta, e o rincão se ajeita sozinho.
 
     O perfil de uma água vai da beira para a cumeeira: b = laje de baixo, t = laje de cima (juntas, sobem meio bloco por passo, o
-    beiral que se abre das casas antigas), e = escada (sobe um bloco por passo).
+    beiral que se abre das casas antigas), e = escada (sobe um bloco por passo), E = bloco com escada em cima (sobe dois).
     """
+    SOBE = dict(b=0, t=1, e=1, E=2)
 
     def __init__(self, e, telha=None, cumeeira=None):
         self.e, self.telha, self.cume = e, telha or e.telha, cumeeira or e.cumeeira
         self.c = {}
 
     def _quer(self, x, z, y, tipo, lado):
-        alto = 2 * y + {"b": 1, "t": 2, "e": 1.5, "c": 3, "p": 2}[tipo]
+        alto = 2 * y + {"b": 1, "t": 2, "e": 1.5, "E": 3.5, "c": 3, "p": 2}[tipo]
         if (x, z) not in self.c or alto > self.c[x, z][0]:
             self.c[x, z] = (alto, y, tipo, lado)
 
@@ -225,7 +246,7 @@ class Telhado:
         for q, c in zip(passos, perfil):
             for o in (xs if deitada else zs):
                 self._quer(o if deitada else q, q if deitada else o, y, c, lado)
-            y += c in "te"
+            y += self.SOBE[c]
         return y
 
     def duas_aguas(self, x0, x1, z0, z1, y, frente, fundo, eixo="x"):
@@ -234,12 +255,12 @@ class Telhado:
         if eixo == "x":
             assert n + len(fundo) + 1 == z1 - z0 + 1, "o perfil não fecha: %d + %d + 1 != %d" % (n, len(fundo), z1 - z0 + 1)
             topo = self.agua(range(x0, x1 + 1), range(z0, z0 + n), y, frente, "south")
-            self.agua(range(x0, x1 + 1), range(z1 - len(fundo) + 1, z1 + 1), topo - sum(c in "te" for c in fundo), fundo, "north")
+            self.agua(range(x0, x1 + 1), range(z1 - len(fundo) + 1, z1 + 1), topo - sum(self.SOBE[c] for c in fundo), fundo, "north")
             cume = [(x, z0 + n) for x in range(x0, x1 + 1)]
         else:
             assert n + len(fundo) + 1 == x1 - x0 + 1, "o perfil não fecha: %d + %d + 1 != %d" % (n, len(fundo), x1 - x0 + 1)
             topo = self.agua(range(x0, x0 + n), range(z0, z1 + 1), y, frente, "east")
-            self.agua(range(x1 - len(fundo) + 1, x1 + 1), range(z0, z1 + 1), topo - sum(c in "te" for c in fundo), fundo, "west")
+            self.agua(range(x1 - len(fundo) + 1, x1 + 1), range(z0, z1 + 1), topo - sum(self.SOBE[c] for c in fundo), fundo, "west")
             cume = [(x0 + n, z) for z in range(z0, z1 + 1)]
         for x, z in cume:
             self._quer(x, z, topo - 1, "c", None)
@@ -252,7 +273,7 @@ class Telhado:
                 for z in range(z0, z1 + 1):
                     if x in (x0, x1) or z in (z0, z1):
                         self._quer(x, z, y, c, "south" if z == z0 else "north" if z == z1 else "east" if x == x0 else "west")
-            y += c in "te"
+            y += self.SOBE[c]
             x0, z0, x1, z1 = x0 + 1, z0 + 1, x1 - 1, z1 - 1
             if x0 > x1 or z0 > z1:
                 return y
@@ -278,11 +299,43 @@ class Telhado:
         for (x, z), (_, y, tipo, lado) in self.c.items():
             if tipo == "c":
                 p.por(x, y, z, self.telha.cheio()).por(x, y + 1, z, self.cume.laje("bottom"))
-            elif tipo == "e":
-                p.por(x, y, z, self.telha.escada(lado))
+            elif tipo in "eE":
+                if tipo == "E":
+                    p.por(x, y, z, self.telha.cheio())
+                p.por(x, y + (tipo == "E"), z, self.telha.escada(lado))
             else:
                 p.por(x, y, z, self.telha.laje("bottom" if tipo == "b" else "double" if (x, z) in cheias else "top"))
         return self
+
+    def beirada(self, p, lugares, telha):
+        """Põe de novo as telhas destes lugares, de outra madeira: a tábua clara que contorna o telhado."""
+        t = Telhado(self.e, telha, telha)
+        t.c = {q: v for q, v in self.c.items() if q in set(lugares)}
+        t.por(p)
+        return self
+
+
+def chapeu(p, e, cx, cz, y, aneis, telha=None):
+    """Telhado redondo, em anéis (raio, tipo) de fora para dentro. b e t: como nas águas; e: sobe um bloco; E: sobe dois. Devolve (telhado, altura da ponta)."""
+    t = Telhado(e, telha)
+    cheio = t.telha.cheio()
+    for i, (r, tipo) in enumerate(aneis):
+        dentro = disco(aneis[i + 1][0]) if i + 1 < len(aneis) else {(0, 0)}
+        for x, z in disco(r) - dentro:
+            lado = ("north" if z > 0 else "south") if abs(z) >= abs(x) else ("west" if x > 0 else "east")
+            if tipo == "E":
+                p.por(cx + x, y, cz + z, cheio)
+            t._quer(cx + x, cz + z, y + (tipo == "E"), tipo.lower(), lado)
+            if i > 1:
+                p.por(cx + x, y - 1, cz + z, cheio)                             # sem isto dá para ver o céu entre um anel e outro
+        y += dict(b=0, t=1, e=1, E=2)[tipo]
+    t.por(p)
+    for (x, z), (_, h, _, _) in t.c.items():                                    # no canto em que um anel fica fino, a palha desce até o de fora
+        for yy in range(min(t.c[x + a, z + b][1] for a, b in PASSO.values() if (x + a, z + b) in t.c) + 1, h):
+            if p.ver(x, yy, z) is None:
+                p.por(x, yy, z, cheio)
+    p.encher((cx, y - 1, cz), (cx, y, cz), cheio).por(cx, y + 1, cz, t.telha.laje("bottom"))
+    return t, y
 
 
 def chamine(p, e, x, z, y0, y1, corpo="bricks", boca="dark_oak_trapdoor"):
@@ -497,7 +550,7 @@ def canteiro(p, x0, z0, x1, z1, y, flores, semente=1, cheio=.7, chao="grass_bloc
             if p.ver(x, y, z) is None and acaso(x, y, z, semente) < cheio:
                 p.por(x, y - 1, z, chao)
                 f = _tirar(flores, acaso(x, y, z, semente + 1))
-                if f in ("rose_bush", "peony", "lilac", "sunflower", "tall_grass", "large_fern"):
+                if f in ("rose_bush", "peony", "lilac", "sunflower", "tall_grass", "large_fern", "pitcher_plant"):
                     p.por(x, y, z, f + "[half=lower]").por(x, y + 1, z, f + "[half=upper]")
                 elif f in ("pink_petals", "wildflowers"):
                     p.por(x, y, z, "%s[facing=%s,flower_amount=%d]" % (f, GIRO[int(acaso(x, y, z, 77) * 4)], 2 + int(acaso(x, y, z, 78) * 3)))
@@ -539,11 +592,11 @@ def poco(p, e, x, y, z, corpo=None, telha=None, abaixo=2):
 
     abaixo: quantas camadas a peça tem embaixo do chão. Na praça não há nenhuma, e a água fica dentro da mureta.
     """
-    corpo = corpo or mistura("cobblestone*3|mossy_cobblestone|stone_bricks")
+    corpo = corpo or mistura(e.mureta)
     for dx in (-1, 0, 1):
         for dz in (-1, 0, 1):
             for h in range(-1 - abaixo, 0):
-                p.por(x + dx, y + h, z + dz, corpo) if dx or dz else p.por(x, y + h, z, "water" if h > -1 - abaixo else "cobblestone")
+                p.por(x + dx, y + h, z + dz, corpo) if dx or dz else p.por(x, y + h, z, "water" if h > -1 - abaixo else corpo)
             if dx or dz:
                 p.por(x + dx, y, z + dz, corpo)
     p.por(x, y, z, "air" if abaixo else "water")

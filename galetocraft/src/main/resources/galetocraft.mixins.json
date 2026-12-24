@@ -4,12 +4,16 @@
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [
 		"BeehiveBlockEntityMixin",
+		"BiomeMixin",
+		"ConfiguredFeatureMixin",
 		"EndDragonFightMixin",
 		"EntityTypeMixin",
+		"JigsawPlacementPlacerMixin",
 		"NaturalSpawnerMixin",
 		"PaintingMixin",
 		"PersistentEntitySectionManagerMixin",
 		"ServerPlayerGameModeMixin",
+		"SinglePoolElementAcesso",
 		"TrialSpawnerStateDataMixin",
 		"WorldGenRegionMixin"
 	],

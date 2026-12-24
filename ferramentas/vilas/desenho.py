@@ -21,7 +21,7 @@ CORES = dict(white=(233, 236, 236), orange=(240, 118, 19), magenta=(189, 68, 179
              purple=(121, 42, 172), blue=(53, 57, 157), brown=(114, 71, 40), green=(84, 109, 27), red=(160, 39, 34), black=(20, 21, 25))
 MADEIRA = dict(oak=(162, 130, 78), spruce=(114, 84, 48), birch=(192, 175, 121), jungle=(160, 115, 80), acacia=(168, 90, 50), dark_oak=(66, 43, 20),
                mangrove=(117, 54, 48), cherry=(226, 178, 172), pale_oak=(227, 217, 216), bamboo=(193, 173, 80), crimson=(101, 48, 70), warped=(43, 104, 99))
-BRILHA = {"lantern": 15, "copper_lantern": 15, "soul_lantern": 10, "torch": 14, "wall_torch": 14, "glowstone": 15, "sea_lantern": 15, "shroomlight": 15,
+BRILHA = {"lantern": 15, "copper_lantern": 15, "waxed_copper_lantern": 15, "soul_lantern": 10, "torch": 14, "wall_torch": 14, "glowstone": 15, "sea_lantern": 15, "shroomlight": 15,
           "jack_o_lantern": 15, "end_rod": 14, "lava": 15, "ochre_froglight": 15, "verdant_froglight": 15, "pearlescent_froglight": 15, "copper_torch": 14,
           "copper_wall_torch": 14, "firefly_bush": 2, "glow_lichen": 7}
 

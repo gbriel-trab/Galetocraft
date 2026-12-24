@@ -44,7 +44,8 @@ def pondo(**k):
 
 def casos(raiz):
     casa = next(p for p in sorted((raiz / P / "casa").rglob("*.nbt")) if any("LootTable" in b.get("nbt", {}) for b in nbt.ler(p.read_bytes())["blocks"])).relative_to(raiz).as_posix()
-    praca = P + "vila/praca.nbt"
+    praca, rua = P + "vila/praca.nbt", W + "template_pool/vila/fazenda/vila/rua_norte.json"
+    processador = lambda d, i: d["elements"][0]["element"]["processors"]["processors"][i]
     conjunto = next(p for p in sorted((raiz / W / "template_pool").rglob("*.json")) if len(json.loads(p.read_text())["elements"]) > 1).relative_to(raiz).as_posix()
     return {
         "distância grande demais para terreno ajeitado": js(W + "structure/cidade_fazenda.json", lambda d: d.update(max_distance_from_center=117)),
@@ -60,7 +61,11 @@ def casos(raiz):
         "peça que não existe": js(conjunto, lambda d: d["elements"][0]["element"].update(location="galetocraft:x")),
         "processador que não existe": js(conjunto, lambda d: d["elements"][0]["element"].update(processors="galetocraft:x")),
         "projeção errada": js(conjunto, lambda d: d["elements"][0]["element"].update(projection="plana")),
-        "regra com bloco que não existe": js(W + "processor_list/rua.json", lambda d: d["processors"][0]["rules"][0]["output_state"].update(Name="minecraft:barro")),
+        "regra com bloco que não existe": js(rua, lambda d: processador(d, 0)["rules"][0]["output_state"].update(Name="minecraft:barro")),
+        "rua sem a estrada": js(rua, lambda d: d["elements"][0]["element"]["processors"]["processors"].pop()),
+        "rua de outro comprimento": js(rua, lambda d: processador(d, 1).update(comprido=13)),
+        "degrau que não é escada": js(rua, lambda d: processador(d, 1)["degrau"].update(Name="minecraft:cobblestone")),
+        "ponte de um bloco que não existe": js(rua, lambda d: processador(d, 1)["ponte"].update(Name="minecraft:tabua")),
         "exclusão de um conjunto que não existe": js(VILAS, lambda d: d["placement"]["exclusion_zone"].update(other_set="galetocraft:cidadez")),
         "exclusão dos dois lados": js(W + "structure_set/cidades.json", lambda d: d["placement"].update(exclusion_zone=dict(other_set="minecraft:villages", chunk_count=10))),
         "etiqueta de vila que não existe": js("galetocraft/tags/worldgen/structure/vilas.json", lambda d: d["values"].append("galetocraft:vila_lua")),

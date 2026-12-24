@@ -1,7 +1,7 @@
 """Olha as vilas sem abrir o Minecraft: uma peça sozinha (maquete, rua e corte por dentro) ou a vila inteira montada.
 
 Uso: python3 ferramentas/ver_vila.py <estilo> <planta> [cor] [saida.png] [dia|tarde|noite]
-     python3 ferramentas/ver_vila.py <estilo> sitio|vila|cidade [semente] [saida.png] [dia|tarde|noite] [plano|ladeira]
+     python3 ferramentas/ver_vila.py <estilo> sitio|vila|cidade [semente] [saida.png] [dia|tarde|noite] [plano|ladeira|morro|rio]
 """
 import importlib
 import math
@@ -37,13 +37,10 @@ def olhar(p, saida, hora="dia", solo="grass_block", larg=560, alto=420, colunas=
     D.folha(fotos, colunas).save(saida)
 
 
-TERRENO = dict(plano=lambda x, z: 0, ladeira=lambda x, z: round(x * .16 + 3 * math.sin(z / 17)))
-
-
 def olhar_vila(obra, tamanho, semente, saida, hora="dia", terreno="plano", larg=1200, alto=800):
-    altura = TERRENO[terreno]
-    postas, _ = montagem.montar(obra, tamanho, semente, altura, giro=0)
-    cena = D.Cena(acesa({k: v for k, v in montagem.blocos(postas, altura, "minecraft:" + obra.e.chao).items() if v[0] != "minecraft:air"}, hora), folga=1)
+    altura, fundo = montagem.TERRENO[terreno]
+    postas, _ = montagem.montar(obra, tamanho, semente, altura, giro=0, mar=0 if fundo else montagem.estrada.SEM_MAR)
+    cena = D.Cena(acesa({k: v for k, v in montagem.blocos(postas, altura, "minecraft:" + obra.e.chao, fundo=fundo).items() if v[0] != "minecraft:air"}, hora), folga=1)
     c = postas[0].caixa
     mx, mz, y = (c[0] + c[3]) / 2, (c[2] + c[5]) / 2, c[1] + 1
     lado = max(max(p.caixa[3] for p in postas) - min(p.caixa[0] for p in postas), max(p.caixa[5] for p in postas) - min(p.caixa[2] for p in postas))

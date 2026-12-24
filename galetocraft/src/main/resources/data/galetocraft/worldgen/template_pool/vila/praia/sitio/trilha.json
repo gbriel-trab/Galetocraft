@@ -5,7 +5,50 @@
 			"element": {
 				"element_type": "minecraft:legacy_single_pool_element",
 				"location": "galetocraft:vila/praia/sitio/trilha",
-				"processors": "galetocraft:rua",
+				"processors": {
+					"processors": [
+						{
+							"processor_type": "minecraft:rule",
+							"rules": [
+								{
+									"input_predicate": {
+										"block": "minecraft:dirt_path",
+										"predicate_type": "minecraft:random_block_match",
+										"probability": 0.06
+									},
+									"location_predicate": {
+										"predicate_type": "minecraft:always_true"
+									},
+									"output_state": {
+										"Name": "minecraft:grass_block",
+										"Properties": {
+											"snowy": "false"
+										}
+									}
+								}
+							]
+						},
+						{
+							"processor_type": "galetocraft:estrada",
+							"comprido": 13,
+							"degrau": {
+								"Name": "minecraft:spruce_stairs"
+							},
+							"aterro": {
+								"Name": "minecraft:sandstone"
+							},
+							"arrimo": {
+								"Name": "minecraft:cut_sandstone"
+							},
+							"ponte": {
+								"Name": "minecraft:spruce_planks"
+							},
+							"estaca": {
+								"Name": "minecraft:stripped_spruce_log"
+							}
+						}
+					]
+				},
 				"projection": "terrain_matching"
 			},
 			"weight": 1
