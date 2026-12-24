@@ -40,7 +40,8 @@ final class PenasMestras {
 			return;
 		jogador.setAttached(PAGAS, List.copyOf(venceu));
 		final ItemStack penas = new ItemStack(ModItens.PENAS_ESPECIAIS.get(PenaEspecial.MESTRA), faltam);
-		if (!jogador.getInventory().add(penas))
+		// caído, o que entra na mochila se perde ao renascer; e a mochila cheia do criativo "aceita" o que não cabe e some com ele
+		if (!jogador.isAlive() || jogador.getInventory().getFreeSlot() < 0 || !jogador.getInventory().add(penas))
 			jogador.drop(penas, false);
 		Recados.avisar(jogador, Recados.Assunto.PENA, faltam == 1 ? Textos.t("pena_mestra.ganhou") : Textos.t("pena_mestra.ganhou.varias", faltam), ChatFormatting.LIGHT_PURPLE, false, null);
 	}

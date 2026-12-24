@@ -30,8 +30,10 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 /**
  * O que se usa no mato: a Quirera que faz perder a cisma, o Café Coado, a Vassoura Atrás da Porta, o Apito de Taquara e a Pena
@@ -288,6 +290,17 @@ public final class CoisasDoMatoCena implements CenaNoJogo {
 		palco.conferirIgual(3, palco.noServidor(CoisasDoMatoCena::mestras), "vencer o mesmo Mestre outra vez não dá outra");
 		palco.fazerNoServidor(p -> Plumas.vencer(p, "cascalho"));
 		palco.conferirIgual(4, palco.noServidor(CoisasDoMatoCena::mestras), "um Mestre novo dá mais uma");
+
+		// no criativo, a mochila cheia "aceita" o que não cabe e some com ele
+		palco.comando("gamemode creative @p");
+		palco.fazerNoServidor(p -> {
+			for (int i = 0; i < 36; i++)
+				p.getInventory().setItem(i, new ItemStack(Items.DIRT, 64));
+			Plumas.vencer(p, "ventania");
+		});
+		palco.conferirIgual(1, palco.noServidor(p -> p.level().getEntitiesOfClass(ItemEntity.class, p.getBoundingBox().inflate(4), i -> i.getItem().is(PenaEspecial.MESTRA.item())).size()),
+				"no criativo, com a mochila cheia, ela cai aos pés dele");
+		palco.comando("gamemode survival @p");
 	}
 
 	private static int mestras(ServerPlayer p) {
