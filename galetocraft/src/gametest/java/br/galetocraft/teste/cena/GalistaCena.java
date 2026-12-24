@@ -64,6 +64,7 @@ public final class GalistaCena implements CenaNoJogo {
 			return;
 		palco.log("---- " + nome);
 		palco.limpar();
+		palco.acordar(48); // é de até onde ele vem
 		palco.comando("time set 2000");
 		palco.bando("taturico:12", "axococo:11", "espinhoco:10");
 		ele = null;
@@ -214,7 +215,7 @@ public final class GalistaCena implements CenaNoJogo {
 		final Vec3 antes = nele(GalistaEntity::position);
 		palco.esperar(40);
 		final double passo = nele(g -> g.position().distanceTo(antes)) / 2;
-		palco.conferir(passo > 0.9 && passo < 2.4, "vem andando, sem correr (" + passo + " blocos por segundo)");
+		palco.conferir(passo > 0.9 && passo < 2.4, "vem andando, sem correr (" + passo + " blocos por segundo" + (nele(GalistaEntity::isRemoved) ? "; sumiu do mundo" : "") + ")");
 		palco.conferir(atras() < 4, "os galetos vêm com ele (o mais longe a " + atras() + " blocos)");
 		for (int perto : new int[] { 16, 9 }) {
 			palco.esperarAte(900, () -> distancia() < perto);
@@ -290,7 +291,6 @@ public final class GalistaCena implements CenaNoJogo {
 
 	/** Do mais longe que ele surge e com os galetos mais lentos: o caminho mais demorado que há. */
 	private void deLonge() {
-		palco.acordar(new BlockPos(0, -60, -47)); // o jogo só escolhe lugar já acordado; aqui o lugar é fixo
 		ele = palco.noServidor(p -> Galistas.testeChegar(p, new DadosGalista.Pessoa("Seu Zuza", Aparencia.VAQUEIRO), time("salambrasa:11", "espinhoco:11"), new Vec3(0.5, -60, -46.5)));
 		palco.conferir(ele != null && palco.esperarAte(1200, () -> momento() == Momento.ESPERANDO), "de longe e devagar, ele chega");
 		palco.conferir(distancia() < 5.6, "e não para no meio da estrada (parou a " + distancia() + ")");

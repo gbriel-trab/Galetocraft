@@ -13,7 +13,6 @@ import br.galetocraft.galo.Individuo;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestServerContext;
 import net.minecraft.client.Minecraft;
-import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
@@ -113,20 +112,22 @@ public final class Palco {
 	 * ali (nem quem acabou de nascer).
 	 */
 	public void chegar() {
+		acordar(16);
+	}
+
+	/**
+	 * O mesmo, até esta distância do jogador. Para quem vem andando de longe: num pedaço da estrada que o servidor ainda não acordou
+	 * ninguém anda, e o galista, por regra do jogo, segue viagem na hora.
+	 */
+	public void acordar(int raio) {
 		if (!esperarComFolga(() -> noServidor(p -> {
-			for (int x = -16; x <= 16; x += 16)
-				for (int z = -16; z <= 16; z += 16)
+			for (int x = -raio; x <= raio; x += 16)
+				for (int z = -raio; z <= raio; z += 16)
 					if (!((ServerLevel) p.level()).isPositionEntityTicking(p.blockPosition().offset(x, 0, z)))
 						return false;
 			return true;
 		})))
-			throw new AssertionError("o lugar onde o jogador está não carregou");
-	}
-
-	/** Espera este lugar, ao alcance do jogador, voltar à vida: quem é posto num terreno que o servidor ainda não acordou não anda. */
-	public void acordar(BlockPos onde) {
-		if (!esperarComFolga(() -> noServidor(p -> ((ServerLevel) p.level()).isPositionEntityTicking(onde))))
-			throw new AssertionError("o terreno de " + onde.toShortString() + " não acordou");
+			throw new AssertionError("o terreno até " + raio + " blocos do jogador não carregou");
 	}
 
 	/** Troca a língua do jogo, como na tela de idiomas (o servidor também fica sabendo). Devolve a que era, para a cena pôr de volta. */
