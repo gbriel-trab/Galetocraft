@@ -88,7 +88,7 @@
   "espantalho.bilhete.perdeu.3": ["%s perdeu e saiu assobiando.", "%s lost and walked off whistling."],
   "espantalho.bilhete.perdeu_varias.1": ["%s tentou %s e perdeu.", "%s tried %s and lost."],
   "espantalho.bilhete.perdeu_varias.2": ["%s perdeu %s e prometeu voltar.", "%s lost %s and swore to be back."],
-  "espantalho.bilhete.perdeu_varias.3": ["%s tentou %s. Até a palha riu.", "%s tried %s. Even the straw laughed."],
+  "espantalho.bilhete.perdeu_varias.3": ["%s tentou %s. Ainda tem palha voando.", "%s tried %s. There's still straw flying."],
   "espantalho.bilhete.venceu.1": ["%s chegou, lutou e venceu.", "%s came, fought and won."],
   "espantalho.bilhete.venceu.2": ["%s venceu de primeira.", "%s won on the first try."],
   "espantalho.bilhete.venceu.3": ["%s venceu e ainda ajeitou meu chapéu.", "%s won and even fixed my hat."],
