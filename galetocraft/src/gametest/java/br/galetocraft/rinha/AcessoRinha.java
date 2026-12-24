@@ -30,6 +30,11 @@ public final class AcessoRinha {
 			dePe.get(0).hp = dePe.get(0).hpMax * 3;
 	}
 
+	/** O último já caiu, e só faltam as mensagens do fim? */
+	public static boolean decidida(ServerPlayer p) {
+		return rinha(p) != null && rinha(p).finalizando();
+	}
+
 	/** Todos de pé com o Vigor e o fôlego cheios, para a cena mostrar um golpe atrás do outro sem ninguém cair. */
 	public static void descansarTodos(ServerPlayer p) {
 		final Rinha r = rinha(p);

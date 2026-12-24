@@ -134,13 +134,12 @@ public final class Passagem {
 		final int t = servidor.getTickCount();
 		if (t % CUIDA == 0)
 			cuidar(servidor);
-		if (t % SINOS == 0)
-			for (ServerPlayer p : List.copyOf(servidor.getPlayerList().getPlayers()))
+		for (ServerPlayer p : List.copyOf(servidor.getPlayerList().getPlayers())) {
+			if (Estrada.vez(p, SINOS))
 				procurarSinos(p);
-		if (t % DadosDaPassagem.get().intervalo() == 0)
-			for (ServerPlayer p : List.copyOf(servidor.getPlayerList().getPlayers()))
-				if (podeReceber(p))
-					trazer(p);
+			if (Estrada.vez(p, DadosDaPassagem.get().intervalo()) && podeReceber(p))
+				trazer(p);
+		}
 	}
 
 	/** Esquece o dia que passou, traz de volta quem ficou sem ninguém por perto e cuida das feiras. */

@@ -132,15 +132,9 @@ public final class ColoEMontaria {
 			if (c != null)
 				FORA.put(h.getPlayer().getUUID(), new Fora(c.galeto(), c.especie(), Lugar.BRACO));
 		});
-		// saiu no meio da Rinha, com o do braço escondido: a anotação volta antes de o jogador ser salvo
-		ServerPlayerEvents.LEAVE.register(p -> {
-			final Fora f = FORA.remove(p.getUUID());
-			if (f == null)
-				return;
-			apagar(f);
-			if (f.lugar == Lugar.BRACO && f.esperando && p.isAlive())
-				p.setAttached(Colo.TIPO, new Colo(f.galeto, f.especie));
-		});
+		ServerPlayerEvents.LEAVE.register(ColoEMontaria::sair);
+		// o servidor dedicado que para salva todo mundo e quase nunca avisa a saída de cada um
+		ServerLifecycleEvents.SERVER_STOPPING.register(s -> List.copyOf(s.getPlayerList().getPlayers()).forEach(ColoEMontaria::sair));
 		ServerTickEvents.END_SERVER_TICK.register(s -> {
 			if (!FORA.isEmpty())
 				new ArrayList<>(FORA.entrySet()).forEach(e -> {
@@ -153,6 +147,16 @@ public final class ColoEMontaria {
 			FORA.clear();
 			PULOS.clear();
 		});
+	}
+
+	/** Saiu do mundo. No meio da Rinha, com o do braço escondido, a anotação volta antes de o jogador ser salvo. */
+	private static void sair(ServerPlayer p) {
+		final Fora f = FORA.remove(p.getUUID());
+		if (f == null)
+			return;
+		apagar(f);
+		if (f.lugar == Lugar.BRACO && f.esperando && p.isAlive())
+			p.setAttached(Colo.TIPO, new Colo(f.galeto, f.especie));
 	}
 
 	// ---- o que o jogador pede ----

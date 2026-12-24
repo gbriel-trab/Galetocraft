@@ -13,6 +13,7 @@ import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.entidade.Papel;
 import br.galetocraft.galo.Individuo;
 import br.galetocraft.jogador.PenaDoJogador;
+import br.galetocraft.jogador.Recados;
 import br.galetocraft.registro.ModItens;
 import br.galetocraft.rinha.EventosRinha;
 import br.galetocraft.rinha.GerenciadorRinhas;
@@ -207,6 +208,14 @@ public final class CapturaPena {
 		final EquipeTreinador.Guardado novo = guardar(jogador, alvo.dadosEspecie(), alvo.individuo(), pena, naRinha);
 		alvo.discard();
 		jogador.displayClientMessage(chegou(jogador, novo).withStyle(ChatFormatting.GOLD), true);
+	}
+
+	/** A última Pena que era certa, na hora em que o jogador sai do mundo: ele vem sem festa, e um recado conta na volta. */
+	public static void pegarAoSair(ServerPlayer jogador, GaloEntity alvo) {
+		final EquipeTreinador.Guardado novo = guardar(jogador, alvo.dadosEspecie(), alvo.individuo(), true);
+		alvo.discard();
+		Recados.guardar(jogador, Recados.Assunto.PENA, Textos.t(EquipeTreinador.de(jogador).foiParaEquipe(novo) ? "captura.ao_sair.bando" : "captura.ao_sair.plantel",
+				alvo.dadosEspecie().nome()), null);
 	}
 
 	private static MutableComponent chegou(ServerPlayer jogador, EquipeTreinador.Guardado novo) {

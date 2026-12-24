@@ -168,10 +168,14 @@ public final class PassagemCena implements CenaNoJogo {
 		palco.esperar(10);
 		palco.conferir(nele(v -> v.getHealth() == v.getMaxHealth() && !v.isRemoved()), "não leva dano");
 
-		// o fim da tarde
-		emFrente(5.5, 2.5);
+		// o fim da tarde, com a loja esquecida aberta na tela
+		emFrente(2.6, 0);
+		clicarEm(ele);
+		palco.conferir(palco.esperarAte(60, () -> palco.tela().equals("TelaLoja")), "a loja abre mais uma vez");
 		palco.comando("time set 11050");
-		palco.conferir(correrAte(100, () -> momento().equals("GUARDANDO")), "às cinco ele arruma a mala: " + fala());
+		palco.conferir(correrAte(1500, () -> momento().equals("GUARDANDO")), "às cinco ele espera o freguês um pouco e arruma a mala: " + fala());
+		palco.conferir(palco.esperarAte(20, () -> palco.tela().equals("nenhuma")), "e a loja se fecha: ninguém compra de quem já foi embora");
+		emFrente(5.5, 2.5);
 		palco.esperar(34);
 		palco.foto("mascate_8_guardando");
 		palco.conferir(correrAte(500, () -> momento().equals("PARTINDO")) && nele(Entity::isPassenger), "monta de novo");
