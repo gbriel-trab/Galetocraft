@@ -341,6 +341,8 @@ Pedido do dono: "conserte e/ou adapte sistemas que já temos e que podem melhora
 - **O galista não vai embora de mãos vazias.** Com o Galetário completo não há mais segredo para contar: ele deixa quatro punhados de quirera.
 - **O Galetário diz o que fazer agora.** O bilhete "Agora", no começo do livro e na orelha nova da Caderneta, mostra sempre o próximo passo: escolher o parceiro, vencer a primeira Rinha, juntar três no Bando, achar uma vila, montar o poleiro, encher o Bando, vencer os Mestres, chamar os sete, completar o Galetário, subir a escada e, por último, a Lenda. Ele conta como se faz, e um toque abre a tela que ajuda (com uma fogueira de Mestre acesa, o mapa já aberto nela). Achar a vila e montar o poleiro são convites: quem segue sem eles não fica preso. Na mesma página ficam as cinco metas grandes (galetos, plumas, quadros, cartelas e escada), com quanto falta para a próxima prenda, e as vinte linhas da Caderneta, que antes só apareciam na tela Progressos.
 - **Os avisos grandes ficam guardados.** Mestre acampado, visita na cadeira, reduto que cresceu, Pena que voltou, rival à espera, segredo de galista, fita, quadro, nome de guerra: os vinte últimos estão na orelha dos Recados, com o dia, e o que fala de um lugar abre o mapa nele. O ponto vermelho na orelha é recado novo.
+- **O diário do Mestre mostra o Mestre.** O retrato é de pé e de frente, sem o acampamento na frente dele, com o time dos dois lados. O do Terreiro luta com qualquer um, então aparecem os 24.
+- **Nada cortado no meio.** No espantalho só aparecem bilhetes inteiros. Texto que não cabe termina em reticências, e a dica diz tudo. Nome de guerra comprido quebra em outro lugar do cartão. A dica nunca passa da beira da janela.
 - **Os avisos dizem para onde ir.** O berrante conta para que lado o Mestre acampou; a sétima pluma explica como chamar os sete; o primeiro carimbo diz onde fica a cartela; e o fim da primeira Rinha manda abrir o Galetário para ver o próximo passo.
 - **Os blocos do terreiro se explicam.** Poleiro, escada, espantalho, cadeiras e galo do telhado dizem na dica do item para que servem e como se usam. A página da espécie diz que Mestre ensina cada golpe, a das plumas conta do galo do telhado, e a meta dos compadres diz onde fica a fita.
 - **Cada fita da escada dá um desenho.** A fita ganhou a sétima cor, a estrelada, no degrau 30 (`desafio/Fita`). Na primeira vez de cada cor vem um desenho novo para o estandarte: escada (5), ferradura (10), viola (15), cata-vento (20), galinheiro (25) e coroa (30). Vale o recorde, então quem já tinha subido recebe tudo na hora. O que falta aparece apagado na página do estandarte, com a fita e o degrau. É enfeite, nunca força.
@@ -362,8 +364,8 @@ Toda tela do mod, menos a da Rinha, que tem as teclas dela, funciona também só
 
 - Quem está escolhido pelo teclado ganha um contorno dourado. O mouse andou, quem manda é ele.
 - **Listas:** a roda do mouse, as setinhas ▲ ▼ que se clicam e a espiga de milho que se puxa.
-- **Caixa de escrever:** as letras são dela e nenhuma tecla fecha a tela. O Tab, a seta para cima e a seta para baixo saem dela para a coisa mais perto.
-- **Plantel sem mouse:** Enter pega o galeto, o galeto acompanha a escolha, e Enter de novo solta.
+- **Caixa de escrever:** as letras são dela e nenhuma tecla fecha a tela. O Tab, a seta para cima e a seta para baixo saem dela para a coisa mais perto. O cursor só entra nela quando a pessoa pede (Enter ou clique), ou numa tela que já abre para escrever.
+- **Plantel sem mouse:** Enter pega o galeto, ele flutua em cima do lugar escolhido, e Enter de novo solta.
 - **Som:** clique na madeira, folha virando no livro e pano no estandarte.
 - **Orelhas do Galetário:** quando sobra lugar ao lado do livro, o nome vai escrito nelas; em janela pequena ele fica na dica.
 - **Galolpeteca:** clicar em quem aprende o golpe abre a página da espécie.
