@@ -70,6 +70,7 @@ public final class Vilas {
 		PlacaBlock.registrar();
 		PayloadTypeRegistry.playS2C().register(Achou.TIPO, Achou.CODEC);
 		Povo.registrar();
+		Calcamento.registrar();
 		BuscaDeVilas.registrar();
 		Lugares.fonte(Vilas::lugares);
 		ServerTickEvents.END_WORLD_TICK.register(mundo -> {

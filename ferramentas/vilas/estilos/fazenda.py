@@ -264,7 +264,7 @@ def sobrado(c):
     janela(p, e, c, 5, F + 2, 15, "south", larg=1, alt=1, folhas=False)
     # janelas
     for x in (3, 9):
-        janela(p, e, c, x, F + 2, 5, "north", alt=2, k=x)
+        janela(p, e, c, x, F + 2, 5, "north", alt=2, vaso=False)
     for x in (3, 6, 9):
         janela(p, e, c, x, S + 2, 5, "north", alt=2, k=x + 1)
         janela(p, e, c, x, S + 2, 12, "south", alt=2, k=x)

@@ -1,18 +1,20 @@
 """Junta as plantas de um estilo com o traçado e escreve os arquivos de mundo: peças (.nbt), conjuntos, construções e etiquetas.
 
 Um conjunto é a lista do que pode entrar num encaixe. Peças da praça e lotes são rígidas (escrevem o próprio chão e o próprio ar); as
-ruas acompanham o terreno, bloco por bloco.
+ruas sobem e descem com o morro, de degrau em degrau (estrada.py).
 """
 import json
 import shutil
 
-from . import barracas, tracado as T
+from . import barracas, montagem, tracado as T
 from .montagem import CHAO_DE_RUA, por_dentro
 from .jogo import NOSSOS
 
 NS = "galetocraft:"
 VAZIO = "minecraft:empty"
 # distância de cada tamanho: até onde uma peça pode chegar, contada do meio da praça (o jogo aceita até 116)
+# o que é do mato: aqui a neve fica
+MATO = {"minecraft:" + b for b in ("grass_block", "dirt", "podzol", "moss_block", "jigsaw")}
 TAMANHOS = dict(sitio=dict(size=3, alcance=64), vila=dict(size=3, alcance=80), cidade=dict(size=4, alcance=104))
 PARTE = NS + "parte"
 ESPALHA = dict(povoados=dict(spacing=48, separation=20, salt=10387312), cidades=dict(spacing=100, separation=40, salt=77001122))
@@ -32,9 +34,13 @@ class Obra:
 
     # ---- cadastro
     def peca(self, nome, p, solta=False, **praca):
-        """solta: a peça acompanha o terreno (rua)."""
+        """solta: a peça sobe e desce com o morro (rua)."""
         if any(t in ("capacho", "banca", "ladrilho") for t, *_ in p.marcas):
             p.lembrar(self.e.id, **praca)
+        fora = () if p.pronta else p.fechar().vaza()                             # um pedaço de peça já foi conferido inteiro
+        assert not fora, "a água de %s escorreria para fora em %s" % (nome, fora[:4])
+        ruins = montagem.sem_assento(p)
+        assert not ruins, "%s: ninguém senta direito em %s" % (nome, ruins)
         self.pecas[nome] = p
         if solta:
             self.solo.add(nome)
@@ -150,9 +156,22 @@ class Obra:
         return {**comuns, **feira, **{k: self.raiz + tamanho + "/" + k for k in proprios}}
 
     # ---- arquivos
+    def calcada(self):
+        """O que se pisa nas ruas e na praça, fora o mato: disto o povo varre a neve (vila/Varrida.java)."""
+        r = {p.estrada["ponte"][0] for p in (self.pecas[n] for n in self.solo)}
+        for nome, p in self.pecas.items():
+            if nome in self.solo or "/praca" in nome:                            # nestas o chão é a primeira camada
+                r |= {b[0] for (x, y, z), b in p.b.items() if y == 0 and montagem._pisa(b) and montagem._livre(p.b.get((x, 1, z)))}
+        return r - MATO
+
     def elemento(self, nome):
         if nome in self.solo:
-            return dict(element_type="minecraft:legacy_single_pool_element", location=self.raiz + nome, processors=NS + "rua", projection="terrain_matching")
+            p = self.pecas[nome]
+            capim = dict(input_predicate=dict(block="minecraft:dirt_path", predicate_type="minecraft:random_block_match", probability=.06),
+                location_predicate=dict(predicate_type="minecraft:always_true"), output_state=dict(Name="minecraft:grass_block", Properties=dict(snowy="false")))
+            estrada = dict(processor_type=NS + "calcamento", comprido=p.tam[2], **{k: dict(Name=n, **(dict(Properties=v) if v else {})) for k, (n, v) in p.estrada.items()})
+            return dict(element_type="minecraft:legacy_single_pool_element", location=self.raiz + nome, processors=dict(processors=[dict(processor_type="minecraft:rule", rules=[capim]), estrada]),
+                projection="terrain_matching")
         return dict(element_type="minecraft:single_pool_element", location=self.raiz + nome, processors=dict(processors=[]), projection="rigid")
 
     def arquivos(self):
@@ -171,15 +190,11 @@ class Obra:
         return r
 
 
-def gerais(estilos):
-    """O que não é de um estilo só."""
+def gerais(estilos, calcada):
+    """O que não é de um estilo só. calcada: os blocos calçados de todos eles."""
     def espalha(quem, **mais):
         return dict(type="minecraft:random_spread", **ESPALHA[quem], **mais)
 
-    regra = lambda b, acha, vira, sorte=None: dict(
-        input_predicate=dict(block=b, predicate_type="minecraft:block_match") if sorte is None else dict(block=b, predicate_type="minecraft:random_block_match", probability=sorte),
-        location_predicate=dict(block=acha, predicate_type="minecraft:block_match") if acha else dict(predicate_type="minecraft:always_true"), output_state=vira)
-    agua = dict(Name="minecraft:water", Properties=dict(level="0"))
     construcoes = [NS + t + "_" + e for e in estilos for t in TAMANHOS]
     return {
         # as nossas vilas tomam o lugar das do jogo; as antigas continuam nos arquivos
@@ -189,11 +204,7 @@ def gerais(estilos):
         "galetocraft/tags/worldgen/structure/vilas.json": dict(values=construcoes),
         "minecraft/tags/worldgen/structure/village.json": dict(values=["#galetocraft:vilas"]),
         "galetocraft/tags/block/chao_de_rua.json": dict(values=list(CHAO_DE_RUA)),
-        # onde a rua passa por cima d'água ela vira ponte, e a beira dela continua água
-        "galetocraft/worldgen/processor_list/rua.json": dict(processors=[dict(processor_type="minecraft:rule", rules=[
-            *(regra("minecraft:" + b, "minecraft:water", agua) for b in ("grass_block", "sand")),
-            *(regra("minecraft:" + b, "minecraft:water", dict(Name="minecraft:spruce_planks")) for b in ("dirt_path", "cobblestone", "stone_bricks", "andesite")),
-            regra("minecraft:dirt_path", None, dict(Name="minecraft:grass_block", Properties=dict(snowy="false")), .06)])]),
+        "galetocraft/tags/block/calcada.json": dict(values=sorted(calcada)),
         "galetocraft/loot_table/chests/vila/casa.json": BAU,
     }
 

@@ -18,6 +18,17 @@
 		"minecraft:cut_sandstone",
 		"minecraft:smooth_quartz",
 		"minecraft:polished_blackstone",
-		"minecraft:polished_blackstone_bricks"
+		"minecraft:polished_blackstone_bricks",
+		"minecraft:jungle_planks",
+		"minecraft:jungle_log",
+		"minecraft:stripped_jungle_log",
+		"minecraft:mangrove_log",
+		"minecraft:stripped_mangrove_log",
+		"minecraft:stripped_oak_log",
+		"minecraft:brown_terracotta",
+		"minecraft:red_terracotta",
+		"minecraft:white_terracotta",
+		"minecraft:packed_mud",
+		"minecraft:mud_bricks"
 	]
 }
