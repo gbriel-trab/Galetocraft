@@ -162,7 +162,7 @@ O dono aprovou 28 ideias da primeira lista do estudo de comentários de jogadore
 
 - lã, couro, carne, ovos, penas, flechas e pérolas de Ender ficam raros: não vêm mais de bicho, só dos baús e das construções do mundo e um pouco da pesca (couro, penas e pérolas também do balaio do poleiro). A cama passa a ser feita com 3 fardos de feno em cima de 3 tábuas;
 - varas de blaze só vêm do balaio do poleiro: um Encantado de Fogo com Sangue 150 ou mais traz uma vara ou três pós de blaze por dia (sem esse Sangue, um pó ou creme de magma). É esse o caminho para poções, olho de Ender e o End num mundo novo; pérolas de Ender vêm de um Encantado de Ar com Sangue 150 ou mais, ou do Quetzalcocó;
-- aldeões e trocas: as vilas ficam vazias;
+- aldeões e trocas: não há mais aldeão. No lugar das vilas dele nascem as vilas do mod, com gente e comércio (ver "Vilas e cidades"). As vilas que já existem num mundo antigo continuam lá, vazias;
 - o dragão: o portal de volta do End abre sozinho;
 - 82 metas do Minecraft que pediam bichos ficam escondidas na tela Progressos;
 - as colmeias ficam sem abelha e sem mel. Na Câmara do Desafio os geradores ficam apagados, mas os baús e os potes continuam cheios. Na Cidade Ancestral a tela ainda escurece, mas o Sentinela não vem.
@@ -394,6 +394,35 @@ Clicar em quem tem um ofício abre a loja: o retrato de quem vende atrás da ban
 - **código:** `comercio/Comercio` decide tudo no servidor; o pacote do cliente é só um pedido, conferido de novo (distância, preço, estoque, Papo). `Comercio.conversar` começa a conversa com uma pessoa, `Comercio.atender` com uma loja sem ninguém à vista.
 
 Testes: regras em `ComercioTest` e `LucroTest`; no Minecraft, `GALETO_MODULO=Comercio` joga tudo e `GALETO_MODULO=Lojas` fotografa cada ofício nas duas línguas e de noite.
+
+## Vilas e cidades (24/12, pedido do dono: "um mundo mais vivo, adicione vilas/cidades com comerciantes")
+
+No lugar das vilas de aldeão, o mundo novo tem três tamanhos de lugar com gente:
+
+| Tamanho | O que tem | Quanto se acha |
+|---|---|---|
+| Sítio | 3 casas, 2 bancas, um poleiro com galetos da terra | o mais comum |
+| Vila | 6 casas, 6 bancas e a casa da benzedeira, praça com coreto | quase tão comum |
+| Cidade | umas 22 casas, 11 bancas e a benzedeira, praça grande com chafariz | rara |
+
+- **Onde:** por enquanto só há o estilo **fazenda**, nos campos. Outros estilos virão nos outros lugares do mundo.
+- **O largo:** toda praça tem no meio nove blocos livres, com um ladrilho de galo no centro, para uma Rinha. Quem está passeando vem ver.
+- **A gente:** cada banca tem um dono, e cada casa tem moradores. É sempre a mesma pessoa no mesmo lugar, com o mesmo nome. De dia elas passeiam, trabalham na roça e dão bom-dia. No fim da tarde sentam nos bancos. Com chuva ou de noite, entram em casa. As janelas acendem às 18h e apagam uma a uma.
+- **As bancas:** abrem e fecham na hora do ofício. Comida abre de madrugada e fecha às 20h; a maioria atende das 7h às 17h; o botequim começa às 18h. Fechada, a banca diz a que horas abre.
+- **O nome:** cada vila tem o seu, escrito na placa da entrada. Na primeira visita uma tábua desce no alto da tela, e a vila passa a existir no mapa de quem a achou, com as bancas dela.
+- **Os galetos da terra** moram no poleiro da vila. São da vila: não vão embora com ninguém.
+- **Mestres** não acampam a menos de 48 blocos de uma banca.
+
+Onde mora cada coisa:
+
+- **Desenho das casas, praças e ruas:** `ferramentas/vilas/` (um arquivo por estilo em `estilos/`). `ferramentas/gerar_vilas.py` escreve tudo em `data/galetocraft/` e, no fim, confere cada arquivo com `ferramentas/conferir_vilas.py`: um arquivo de mundo errado impediria qualquer mundo de abrir. Para olhar sem abrir o jogo, `ferramentas/ver_vila.py`.
+- **Quanto se acha:** no alto de `ferramentas/vilas/obra.py` (`ESPALHA`).
+- **Horas, distâncias e quanta gente:** `vilas.json`. A hora das bancas com loja vem de `comercio.json`.
+- **Nomes e falas:** `idiomas/vilas.json`; nomes de gente em `gente.json`.
+- **Código:** `vila/`. `Povo` diz quem está na rua, `Rotina` (com `Vendedor` e `Morador`) o que cada um faz, `Vilas` em qual vila se está e quais o jogador já achou, `BuscaDeVilas` acha a mais perto sem criar terreno.
+- **Cenas:** Vila (`GALETO_VILA=sitio,vila,cidade` escolhe quais) e, com `GALETO_MUNDO=normal`, VilaNoMundo.
+
+A carne de boi e a de carneiro só vinham do baú do açougueiro das vilas antigas: em terra nova elas não têm mais de onde vir. A bodega e as bancas vendem comida no lugar delas.
 
 ## O que falta
 

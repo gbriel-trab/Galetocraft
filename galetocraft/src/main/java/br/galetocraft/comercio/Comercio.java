@@ -28,6 +28,7 @@ import br.galetocraft.registro.ModItens;
 import br.galetocraft.registro.ModSons;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.texto.Textos;
+import br.galetocraft.vila.BancaBlock;
 import br.galetocraft.vila.Oficio;
 import br.galetocraft.vila.PovoEntity;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
@@ -131,8 +132,10 @@ public final class Comercio {
 		PayloadTypeRegistry.playC2S().register(Pedir.TIPO, Pedir.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Pedir.TIPO, (p, ctx) -> pedir(ctx.player(), p));
 		PovoEntity.aoClicar = Comercio::conversar;
+		BancaBlock.atendimento = Comercio::atender;
 		Lugares.fonte(Noticias::lugares);
 		ServerTickEvents.END_SERVER_TICK.register(Comercio::tick);
+		ServerTickEvents.END_SERVER_TICK.register(Noticias::tick);
 		ServerPlayerEvents.LEAVE.register(p -> VISITAS.remove(p.getUUID()));
 		ServerLifecycleEvents.SERVER_STOPPED.register(s -> VISITAS.clear());
 	}

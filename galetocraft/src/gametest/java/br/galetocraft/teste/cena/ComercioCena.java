@@ -26,10 +26,12 @@ import br.galetocraft.comercio.Loja.Vaga;
 import br.galetocraft.comercio.Noticias;
 import br.galetocraft.comercio.Papo;
 import br.galetocraft.dados.DadosGaletocraft;
+import br.galetocraft.jogador.Recados;
 import br.galetocraft.mapa.Lugares;
 import br.galetocraft.mestre.Mestres;
 import br.galetocraft.registro.ModItens;
 import br.galetocraft.texto.Textos;
+import br.galetocraft.vila.AcessoVilas;
 import br.galetocraft.vila.Oficio;
 import br.galetocraft.vila.PovoEntity;
 import br.galetocraft.vila.Vila;
@@ -70,6 +72,7 @@ public final class ComercioCena implements CenaNoJogo {
 		parte("dias", this::dias);
 		parte("janela", this::xepaEJanela);
 		parte("conserto", this::conserto);
+		parte("primeira", this::primeira);
 		parte("noticias", this::noticias);
 		parte("historias", this::historias);
 		parte("trocas", this::trocas);
@@ -407,6 +410,44 @@ public final class ComercioCena implements CenaNoJogo {
 	/** Os lugares deste tipo que o jogador tem no mapa. */
 	private List<Component> lugares(String tipo) {
 		return palco.noServidor(p -> Lugares.de(p).stream().filter(l -> l.tipo().equals(tipo)).map(Lugares.Lugar::nome).toList());
+	}
+
+	/** Quem tem um trio e nunca viu uma vila fica sabendo da mais perto, uma vez só. */
+	private void primeira() {
+		final var antes = Noticias.guia;
+		final Vila perto = new Vila(new BlockPos(-700, 64, 700), "fazenda", "vila", Component.literal("Curral da Lua"));
+		Noticias.guia = (mundo, daqui, raio) -> perto;
+		try {
+			palco.fazerNoServidor(p -> {
+				Comercio.testeEsquecer(p);
+				Recados.testeEsquecer(p);
+				AcessoVilas.achou(p, null);
+			});
+			palco.bando("taturico:12", "axococo:11");
+			palco.esperar(230);
+			palco.conferirIgual(List.of(), lugares("vila"), "com dois no Bando ninguém fala de vila");
+			palco.bando("taturico:12", "axococo:11", "pirococo:10");
+			palco.conferir(palco.esperarAte(230, () -> !lugares("vila").isEmpty()), "com o trio formado ele ouve falar da vila mais perto");
+			palco.conferirIgual(List.of(perto.nome()), lugares("vila"), "ela está no mapa");
+			final List<Recados.Recado> l = palco.noServidor(Recados::de);
+			palco.conferirIgual(1, l.size(), "e nos recados");
+			palco.conferir(l.getFirst().assunto() == Recados.Assunto.VILA && l.getFirst().texto().getString().contains("Curral da Lua") && l.getFirst().onde().isPresent(), "com o nome e o lugar: " + l.getFirst().texto().getString());
+			palco.esperar(230);
+			palco.conferirIgual(1, palco.noServidor(p -> Recados.de(p).size()), "uma vez só");
+			palco.fazerNoServidor(p -> {
+				Comercio.testeEsquecer(p);
+				AcessoVilas.achou(p, perto.praca());
+			});
+			palco.esperar(230);
+			palco.conferirIgual(1, palco.noServidor(p -> Recados.de(p).size()), "quem já viu uma vila não ouve nada");
+		} finally {
+			Noticias.guia = antes;
+			palco.fazerNoServidor(p -> {
+				Comercio.testeEsquecer(p);
+				Recados.testeEsquecer(p);
+				AcessoVilas.achou(p, null);
+			});
+		}
 	}
 
 	private void noticias() {

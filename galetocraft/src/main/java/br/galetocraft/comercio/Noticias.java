@@ -4,19 +4,25 @@ import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
+import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.comercio.Caderno.Ouvida;
 import br.galetocraft.galista.Pistas;
+import br.galetocraft.jogador.Recados;
 import br.galetocraft.mapa.Lugares;
 import br.galetocraft.mapa.Lugares.Lugar;
 import br.galetocraft.mestre.Mestres;
 import br.galetocraft.mestre.MestresNoMapa;
+import br.galetocraft.meta.Proximo;
 import br.galetocraft.mundo.Dia;
+import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.vila.Vila;
 import br.galetocraft.vila.Vilas;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -50,6 +56,25 @@ public final class Noticias {
 			case "noticia.vila" -> vila(p, c);
 			default -> null;
 		};
+	}
+
+	static void tick(MinecraftServer servidor) {
+		for (ServerPlayer p : servidor.getPlayerList().getPlayers())
+			if ((servidor.getTickCount() + p.getId()) % 200 == 0)
+				primeira(p);
+	}
+
+	/** Quem já tem um trio e nunca viu uma vila fica sabendo da mais perto, uma vez: ela vai para o mapa e para os recados. */
+	private static void primeira(ServerPlayer p) {
+		final ServerLevel mundo = p.level();
+		if (Vilas.achouAlguma(p) || EquipeTreinador.de(p).equipe().size() < Proximo.BANDO_DO_MESTRE || GerenciadorRinhas.emCena(p) || !Vilas.sabeEmVolta(mundo, p.blockPosition()))
+			return;
+		final Caderno c = Caderno.de(p, Dia.hoje(mundo));
+		final Vila v = c.vilas.isEmpty() ? guia.maisPerto(mundo, p.blockPosition(), LONGE[LONGE.length - 1]) : null;
+		if (v == null)
+			return;
+		c.vilas.add(new Ouvida(GlobalPos.of(mundo.dimension(), v.praca()), v.nome()));
+		Recados.avisar(p, Recados.Assunto.VILA, onde("comercio.noticia.primeira_vila", v.nome(), p, v.praca()), ChatFormatting.GOLD, false, v.praca());
 	}
 
 	private static @Nullable Component mestre(ServerPlayer p) {

@@ -4,12 +4,13 @@ import java.util.Locale;
 
 import br.galetocraft.texto.Textos;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.util.StringRepresentable;
 
 /**
  * O que cada pessoa das vilas faz. Cada ofício tem {@link #corpos} pessoas diferentes, desenhadas em
  * ferramentas/gente_do_povo.py ({@code assets/galetocraft/gente/povo/<id>_<corpo>.geo.json}).
  */
-public enum Oficio {
+public enum Oficio implements StringRepresentable {
 	BODEGA, QUITUTES, RACAO, FERRARIA, RAIZES, ARMARINHO, OLARIA, BARBEARIA, CORDEL, GARIMPO, BOTEQUIM, MASCATE, REGATAO, BENZEDEIRA,
 	/** Não vende nada: mora ali. */
 	MORADOR(6);
@@ -26,6 +27,11 @@ public enum Oficio {
 
 	public String id() {
 		return name().toLowerCase(Locale.ROOT);
+	}
+
+	@Override
+	public String getSerializedName() {
+		return id();
 	}
 
 	/** "Bodega", "Banca de Quitutes"... */

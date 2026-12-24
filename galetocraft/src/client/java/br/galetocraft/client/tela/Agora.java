@@ -24,6 +24,7 @@ import br.galetocraft.meta.Caderneta.Meta;
 import br.galetocraft.meta.Proximo;
 import br.galetocraft.mundo.Rumo;
 import br.galetocraft.texto.Textos;
+import br.galetocraft.vila.Vilas;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.client.Minecraft;
@@ -79,7 +80,7 @@ final class Agora {
 					faltam++;
 		final Fita ultima = Fita.values()[Fita.values().length - 1];
 		final Proximo qual = Proximo.de(new Proximo.Caminho(feitas.contains(Meta.INICIAL) || bando > 0, feitas.contains(Meta.RINHA) || plumas > 0, bando,
-				Mapa.lugares().stream().anyMatch(l -> l.tipo().equals("vila")), feitas.contains(Meta.POLEIRO), plumas, feitas.contains(Meta.NOITE), faltam, recorde,
+				Vilas.achouAlguma(eu), feitas.contains(Meta.POLEIRO), plumas, feitas.contains(Meta.NOITE), faltam, recorde,
 				ultima.degrau(), lenda));
 		final Component tecla = Component.keybind("key.galetocraft.lancar");
 		return switch (qual) {
@@ -87,7 +88,7 @@ final class Agora {
 			case RINHA -> new Passo(qual, frase(qual), como(qual, tecla), null);
 			case BANDO -> new Passo(qual, frase(qual, bando < Proximo.BANDO_DO_MESTRE ? Proximo.BANDO_DO_MESTRE : Proximo.BANDO_CHEIO),
 					bando < Proximo.BANDO_DO_MESTRE ? como(qual, Proximo.BANDO_DO_MESTRE) : Textos.t("agora.bando.como.cheio"), aba(1));
-			case VILA -> passo(qual, TelaMapa::new);
+			case VILA -> vila(eu);
 			case POLEIRO -> passo(qual, null);
 			case MESTRE, PLUMAS -> mestre(eu, qual, Plumas.MESTRES.size() - plumas);
 			case NOITE -> passo(qual, plumas(-1));
@@ -101,15 +102,28 @@ final class Agora {
 	/** Falta pluma: se há uma fogueira de Mestre no mapa dele, é para lá; se não, a gravura de um lugar onde um dos que faltam acampa. */
 	private static Passo mestre(LocalPlayer eu, Proximo qual, int faltam) {
 		final Component frase = qual == Proximo.MESTRE ? frase(qual) : faltam == 1 ? Textos.t("agora.plumas.uma") : frase(qual, faltam);
-		final BlockPos fogueira = Mapa.lugares().stream().filter(l -> l.tipo().equals("mestre") && l.mundo() == eu.level().dimension()).map(Lugar::onde)
-				.min(Comparator.comparingDouble(eu.blockPosition()::distSqr)).orElse(null);
-		if (fogueira != null) {
-			final double longe = Math.sqrt(fogueira.distSqr(eu.blockPosition()));
-			return new Passo(qual, frase, Textos.t("agora.mestre.fogueira", Rumo.nome(eu.position(), fogueira), Math.max(10, Mth.roundToward((int) longe, 10))),
-					() -> new TelaMapa(fogueira));
-		}
+		final BlockPos fogueira = maisPerto(eu, "mestre");
+		if (fogueira != null)
+			return new Passo(qual, frase, rumo(eu, "agora.mestre.fogueira", fogueira), () -> new TelaMapa(fogueira));
 		final String falta = Plumas.MESTRES.stream().filter(s -> !Plumas.de(eu).contains(s)).findFirst().orElseThrow();
 		return new Passo(qual, frase, Textos.t("agora.mestre.como", Textos.t("galo_do_telhado.lugar." + falta)), plumas(Plumas.MESTRES.indexOf(falta)));
+	}
+
+	/** A vila de que ele já ouviu falar, para que lado fica; se ainda não ouviu, é andar. */
+	private static Passo vila(LocalPlayer eu) {
+		final BlockPos praca = maisPerto(eu, "vila");
+		return praca == null ? passo(Proximo.VILA, TelaMapa::new)
+				: new Passo(Proximo.VILA, frase(Proximo.VILA), rumo(eu, "agora.vila.rumo", praca), () -> new TelaMapa(praca));
+	}
+
+	/** O lugar deste tipo mais perto dele, dos que estão no mapa. */
+	private static @Nullable BlockPos maisPerto(LocalPlayer eu, String tipo) {
+		return Mapa.lugares().stream().filter(l -> l.tipo().equals(tipo) && l.mundo() == eu.level().dimension()).map(Lugar::onde)
+				.min(Comparator.comparingDouble(eu.blockPosition()::distSqr)).orElse(null);
+	}
+
+	private static Component rumo(LocalPlayer eu, String chave, BlockPos la) {
+		return Textos.t(chave, Rumo.nome(eu.position(), la), Math.max(10, Mth.roundToward((int) Math.sqrt(la.distSqr(eu.blockPosition())), 10)));
 	}
 
 	private static Passo passo(Proximo qual, @Nullable Supplier<Screen> abre) {
