@@ -311,7 +311,7 @@ public final class FogueiraCena implements CenaNoJogo {
 	private void ausente(Palco palco, long pula) {
 		palco.comando("tp @p 1200.5 -60 1200.5 0 0");
 		// o Minecraft só carrega e descarrega um lugar quando sobra tempo no tique: com o relógio três vezes mais depressa quase nunca sobra
-		palco.comando("tick rate 20");
+		palco.comando("tick rate 10");
 		palco.conferir(ate(palco, 1200, m -> m.getRemovalReason() == Entity.RemovalReason.UNLOADED_TO_CHUNK), "o lugar descarregou");
 		palco.fazerNoServidor(p -> ((net.minecraft.world.level.storage.ServerLevelData) p.level().getLevelData()).setGameTime(p.level().getGameTime() + pula));
 		palco.esperar(5);

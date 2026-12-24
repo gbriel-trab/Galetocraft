@@ -74,15 +74,29 @@ public final class Palco {
 		return condicao.getAsBoolean();
 	}
 
-	/** Quantos ticks o mundo tem para carregar um lugar: numa cena acelerada (60 ticks por segundo) e com a máquina cheia, passa de 1200. */
-	private static final int DEMORA = 6000;
+	/**
+	 * Espera o terreno com o relógio devagar. O servidor só carrega um lugar no tempo que sobra de cada tique: numa cena acelerada e
+	 * com a máquina cheia ele fica sempre atrasado, não sobra nada, e o lugar não vem por mais que se espere. Depois o relógio volta
+	 * ao passo em que estava.
+	 */
+	private boolean esperarTerreno(BooleanSupplier pronto) {
+		if (pronto.getAsBoolean())
+			return true;
+		final float passo = noServidor(p -> p.level().getServer().tickRateManager().tickrate());
+		fazerNoServidor(p -> p.level().getServer().tickRateManager().setTickRate(Math.min(passo, 10)));
+		try {
+			return esperarAte(2400, pronto);
+		} finally {
+			fazerNoServidor(p -> p.level().getServer().tickRateManager().setTickRate(passo));
+		}
+	}
 
 	/**
 	 * Espera o terreno deste retângulo carregar. Com a máquina cheia, ele demora depois de um teleporte ou de um forceload, e
 	 * montar um cenário antes disso não monta nada ("That position is not loaded").
 	 */
 	public void carregar(int deX, int deZ, int ateX, int ateZ) {
-		final boolean pronto = esperarAte(DEMORA, () -> noServidor(p -> {
+		final boolean pronto = esperarTerreno(() -> noServidor(p -> {
 			for (int x = deX >> 4; x <= ateX >> 4; x++)
 				for (int z = deZ >> 4; z <= ateZ >> 4; z++)
 					if (((ServerLevel) p.level()).getChunkSource().getChunkNow(x, z) == null)
@@ -98,7 +112,7 @@ public final class Palco {
 	 * ali (nem quem acabou de nascer).
 	 */
 	public void chegar() {
-		if (!esperarAte(DEMORA, () -> noServidor(p -> {
+		if (!esperarTerreno(() -> noServidor(p -> {
 			for (int x = -16; x <= 16; x += 16)
 				for (int z = -16; z <= 16; z += 16)
 					if (!((ServerLevel) p.level()).isPositionEntityTicking(p.blockPosition().offset(x, 0, z)))
