@@ -159,6 +159,24 @@ def matraca():
     return i
 
 
+def laco_do_ninho():
+    """O laço do ninho onde ele nasceu: pano tingido, barra de palha trançada e uma pena da mãe no nó."""
+    i = Item("laco_do_ninho")
+    i.placa([(13.4, 16), (17, 17.6), (13.4, 30), (10.8, 27), (7, 28.6)], "#237A74", "pano", chanfro=1.2)
+    i.placa([(18.6, 16), (15, 17.6), (18.6, 30), (21.2, 27), (25, 28.6)], "#2B8D85", "pano", chanfro=1.2)
+    i.placa([(15.4, 12.2), (5.4, 4.6), (1.8, 7.6), (1.6, 17.4), (5.2, 21), (15.4, 17)], "#34A399", "pano", chanfro=2.6)
+    i.placa([(16.6, 12.2), (26.6, 4.6), (30.2, 7.6), (30.4, 17.4), (26.8, 21), (16.6, 17)], "#3DB3A7", "pano", chanfro=2.6)
+    i.bola(6.4, 12.8, 2.9, 4.4, "#1C625E", "pano", borda=False), i.bola(25.6, 12.8, 2.9, 4.4, "#1F6C67", "pano", borda=False)
+    for lado in (-1, 1):  # a barra de palha
+        x = 16 + lado * 11.6
+        i.cano([(16 + lado * 3, 11.6), (x, 5.8), (x + lado * 2.4, 8.6), (x + lado * 2.4, 17.2), (x, 19.8), (16 + lado * 3, 17.6)], 0.85, "#E9C876", "palha")
+    i.cano([(16.6, 12), (19.4, 6.4), (23.4, 1.6)], lambda s: 1.9 * np.sin(np.clip(s * 1.05 + 0.12, 0, 1) * math.pi) + 0.2, "#D9562F", "pena")
+    i.bola(16, 14.6, 3.7, 3.9, PALHA, "palha")
+    for y in (12, 14, 16):
+        i.linha(13, y + 1, 18, y, "#A9812F")
+    return i
+
+
 # ---------------------------------------------------------------- do mato
 
 def quirera():

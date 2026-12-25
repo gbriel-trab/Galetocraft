@@ -1,11 +1,14 @@
 package br.galetocraft.rinha;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.entidade.GaloEntity;
+import br.galetocraft.itens.ItemDeRinha;
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.EventFactory;
 import net.minecraft.server.level.ServerPlayer;
@@ -42,6 +45,11 @@ public final class EventosRinha {
 		MAIS_FORTE
 	}
 
+	/** O Vigor com que cada galeto do jogador saiu de campo e o que eles comeram ({@link Desafio#continuando}). */
+	public record Sobra(Map<UUID, Integer> vigor, Set<ItemDeRinha> comidas) {
+		public static final Sobra NADA = new Sobra(Map.of(), Set.of());
+	}
+
 	/**
 	 * Uma Rinha que acabou.
 	 *
@@ -53,12 +61,18 @@ public final class EventosRinha {
 	 *                    ele perdeu, está desmaiado na {@link CenaFinal} e vai correr para o mato, a não ser que seja o rival
 	 * @param rodadas     em que rodada ela acabou
 	 * @param fatos       o que aconteceu nela
+	 * @param sobra       como ficaram os galetos do jogador, para quem marca várias lutas seguidas
 	 */
 	public record Resultado(ServerPlayer jogador, Desafio desafio, Fim fim, List<EquipeTreinador.Guardado> lutaram,
-			List<Especie> adversarios, int nivelAdv, GaloEntity indomado, int rodadas, Set<Fato> fatos) {
+			List<Especie> adversarios, int nivelAdv, GaloEntity indomado, int rodadas, Set<Fato> fatos, Sobra sobra) {
 		public Resultado(ServerPlayer jogador, Desafio desafio, Fim fim, List<EquipeTreinador.Guardado> lutaram, List<Especie> adversarios, int nivelAdv,
 				GaloEntity indomado, int rodadas) {
 			this(jogador, desafio, fim, lutaram, adversarios, nivelAdv, indomado, rodadas, Set.of());
+		}
+
+		public Resultado(ServerPlayer jogador, Desafio desafio, Fim fim, List<EquipeTreinador.Guardado> lutaram, List<Especie> adversarios, int nivelAdv,
+				GaloEntity indomado, int rodadas, Set<Fato> fatos) {
+			this(jogador, desafio, fim, lutaram, adversarios, nivelAdv, indomado, rodadas, fatos, Sobra.NADA);
 		}
 
 		public boolean fez(Fato fato) {

@@ -75,7 +75,7 @@ public final class Itens {
 		if (pilha.is(ModItens.RACAO_DE_TREINO))
 			return treinar(p, eq, g, pilha, d.atributo());
 		final ItemDeRinha novo = ItemDeRinha.de(pilha), antes = g.leva();
-		if (novo == null || !novo.agrado() || novo == antes)
+		if (novo == null || !novo.agrado() || novo == antes || !novo.serve(g))
 			return false;
 		EquipeTreinador.gravar(p, eq.mudar(g.id(), q -> q.comAgrado(novo)));
 		pilha.consume(1, p);

@@ -15,6 +15,7 @@ import br.galetocraft.dados.Golpe;
 import br.galetocraft.dados.Regras;
 import br.galetocraft.galo.Individuo;
 import br.galetocraft.itens.ItemDeRinha;
+import br.galetocraft.texto.Textos;
 
 import net.minecraft.util.RandomSource;
 
@@ -31,7 +32,8 @@ import net.minecraft.util.RandomSource;
  *     ela já consegue sozinha com um Mestre;</li>
  * <li>{@code escada [n]}: a chance de um time razoável vencer o trio de cada degrau da escada do galinheiro;</li>
  * <li>{@code facanhas [n]}: de quantas em quantas vitórias sai cada façanha que vale nome de guerra;</li>
- * <li>{@code itens [n]}: quantos pontos de vitória cada comida, marmita e adereço dá contra adversário do mesmo nível.</li>
+ * <li>{@code itens [n]}: quantos pontos de vitória cada comida, marmita e adereço dá contra adversário do mesmo nível;</li>
+ * <li>{@code chefes [n]}: a Lenda, os Donos, a casa e os donos das ruínas, com um bando comum e com um escolhido.</li>
  * </ul>
  */
 final class SimuladorRinha {
@@ -62,18 +64,26 @@ final class SimuladorRinha {
 	/** O jogador do ensaio também se cura quando está mal (a medida das façanhas; as de equilíbrio só atacam). */
 	private static final ThreadLocal<Boolean> CURA = ThreadLocal.withInitial(() -> false);
 
+	/** Contra a casa: o jogador do ensaio olha a janela, e não bate com a porta fechada? */
+	private static final ThreadLocal<Boolean> LE_A_JANELA = ThreadLocal.withInitial(() -> true);
+
 	/** O jogador do ensaio às vezes dá um golpe qualquer em vez do melhor: a sorte dele (null = nunca, nas medidas de equilíbrio). */
 	private static final ThreadLocal<RandomSource> DESCUIDO = new ThreadLocal<>();
 	private static final double CHANCE_DE_DESCUIDO = 0.3;
 
 	/** Com {@code ia}, o adversário escolhe com a IA do jogo. */
 	static boolean lutar(Rinha r, Golpe primeiro, int[] medida, boolean ia) {
+		return lutar(r, primeiro, medida, ia, 60);
+	}
+
+	/** Passou de {@code limite} rodadas, conta como derrota. */
+	static boolean lutar(Rinha r, Golpe primeiro, int[] medida, boolean ia, int limite) {
 		if (!ia)
 			r.escolhaAdv = x -> melhor(x, x.adv, x.meu());
 		Golpe abre = primeiro;
 		int espera = 0;
 		final boolean comCura = CURA.get();
-		while (r.venceu == null && r.turno() < 60) {
+		while (r.venceu == null && r.turno() < limite) {
 			if (r.trocaObrigatoria()) {
 				r.acao(new RedeRinha.Acao("troca", reserva(r), 0, 0, 0));
 				continue;
@@ -89,6 +99,9 @@ final class SimuladorRinha {
 				for (Golpe c : m.golpes)
 					if (Rinha.curaQuemUsa(c) && m.podeUsar(c) && r.motivo(c, m) == null && !c.id().equals(m.ultimoGolpe))
 						g = c;
+			if (r.chefe instanceof Chefes.Casa && LE_A_JANELA.get() && !r.chefe.age())
+				g = m.golpes.stream().filter(c -> m.hp <= m.hpMax * 0.7 && Rinha.curaQuemUsa(c) && m.podeUsar(c) && r.motivo(c, m) == null && !c.id().equals(m.ultimoGolpe)).findFirst()
+						.orElseGet(() -> m.golpes.stream().filter(Combatente::concentracao).findFirst().orElseThrow());
 			if (DESCUIDO.get() != null && DESCUIDO.get().nextDouble() < CHANCE_DE_DESCUIDO) {
 				final List<Golpe> da = m.golpes.stream().filter(x -> Rinha.ofensivo(x) && m.podeUsar(x) && r.motivo(x, m) == null).toList();
 				if (!da.isEmpty())
@@ -140,7 +153,7 @@ final class SimuladorRinha {
 		return melhor;
 	}
 
-	private static List<Especie> especies() {
+	static List<Especie> especies() {
 		final List<Especie> l = new ArrayList<>();
 		for (int i = 1; i <= DadosGaletocraft.get().totalEspecies(); i++)
 			l.add(DadosGaletocraft.get().especie(i));
@@ -259,6 +272,7 @@ final class SimuladorRinha {
 						tenho.sort(Comparator.comparingDouble(e -> -vantagem(e, deles)));
 					final List<Combatente> meus = new ArrayList<>(tenho.subList(0, 3).stream().map(e -> galeto(e, regras.nivel(), rnd, null)).toList());
 					final Rinha r = new Rinha(meus, new ArrayList<>(deles), RandomSource.create(k), 0, true);
+					r.comandante = Comandante.DA_NOITE;
 					ganhou[modo] += lutar(r, null, medida, true) ? 1 : 0;
 				}
 			}
@@ -269,6 +283,70 @@ final class SimuladorRinha {
 			return String.format(Locale.ROOT, "%-10s %-39s | %5.1f | %5.1f | %4.1f", t.getKey(), String.join(" ", t.getValue()), 100.0 * ganhou[0] / n, 100.0 * ganhou[1] / n, medida[0] / 2.0 / n);
 		}).forEachOrdered(System.out::println);
 		System.out.printf(Locale.ROOT, "média %.1f | %.1f     três seguidas, mais ou menos: %.1f | %.1f%n", soma[0], soma[1], Math.pow(soma[0] / 100, 3) * 100, Math.pow(soma[1] / 100, 3) * 100);
+	}
+
+	/** Um chefe para medir: quem ele é, em que nível, com que ajudante, sob que mote, e em que níveis o jogador chega. */
+	private record Medido(String nome, String especie, int nivel, String ajudante, Mote mote, java.util.function.Supplier<Chefe> chefe, int... meus) {}
+
+	/**
+	 * Os chefes contra três do jogador: um bando comum (dois Caipiras e um mais raro) e os três melhores de {@code PLANTEL} para
+	 * aquele chefe. O jogador do ensaio só ataca com o melhor golpe: quem troca, protege e se cura na hora certa vence mais.
+	 */
+	static void medirChefes(int n, List<String> so) {
+		final List<Medido> todos = new ArrayList<>(List.of(
+				new Medido("lenda", "quetzalcoco", 80, null, null, Chefes.Lenda::new, 60, 70, 80, 90, 100),
+				new Medido("dono vagalo", "vagalo", 50, "faiscoco", Mote.TORCIDA, () -> Chefes.dono("Dono", 4), 40, 50, 60),
+				new Medido("dono espinhoco", "espinhoco", 60, "esporoco", Mote.SEM_TROCA, () -> Chefes.dono("Dono", 3), 50, 60, 70),
+				new Medido("dono taturico", "taturico", 70, "cocorak", Mote.DEVAGAR, () -> Chefes.dono("Dono", 3), 60, 70, 80),
+				new Medido("dono morcegalo", "morcegalo", 80, "cocorion", Mote.SEM_REPETIR, () -> Chefes.dono("Dono", 3), 70, 80, 90),
+				new Medido("dono salambrasa", "salambrasa", 90, "pirococo", Mote.MEIO_FOLEGO, () -> Chefes.dono("Dono", 3), 80, 90, 100),
+				new Medido("dono axococo", "axococo", 100, "carangoco", Mote.CHUVA, () -> Chefes.dono("Dono", 1.5), 90, 100),
+				new Medido("casa", "cabacoco", NIVEL, null, null, Chefes::casa, NIVEL),
+				new Medido("casa sem ler", "cabacoco", NIVEL, null, null, Chefes::casa, NIVEL)));
+		System.out.println("chefe              nível dele e do bando | bando comum | escolhido | e com comida | rodadas");
+		todos.stream().filter(m -> so.isEmpty() || so.stream().anyMatch(m.nome()::startsWith)).forEach(m -> {
+			for (int nivel : m.meus()) {
+				final double[] v = new double[3], rodadas = new double[1];
+				for (int modo = 0; modo < 3; modo++) {
+					final int como = modo;
+					final int[][] lutas = IntStream.range(0, n).parallel().mapToObj(k -> {
+						LE_A_JANELA.set(!m.nome().endsWith("sem ler"));
+						final RandomSource rnd = RandomSource.create(77_003L * k + 5);
+						final List<Combatente> deles = new ArrayList<>(List.of(galeto(DadosGaletocraft.get().especie(m.especie()), m.nivel(), rnd, null)));
+						if (m.ajudante() != null)
+							deles.add(galeto(DadosGaletocraft.get().especie(m.ajudante()), m.nivel(), rnd, null));
+						final List<Combatente> meus = new ArrayList<>(bandoContra(deles, como > 0, rnd).stream().map(e -> galeto(e, nivel, rnd, null)).toList());
+						final Rinha r = new Rinha(meus, deles, rnd, 0, m.mote() != null, Textos.Lingua.PT, m.mote(), m.chefe().get());
+						if (m.mote() != null)
+							r.comandante = new Comandante(0.3, 0, 0);
+						if (como == 2)
+							for (ItemDeRinha c : List.of(ItemDeRinha.BROA_DE_FUBA, ItemDeRinha.CALDO_DE_CANA, ItemDeRinha.CHA_DE_BOLDO))
+								r.despensa.put(c, 1);
+						final int[] medida = new int[1];
+						return new int[] { lutar(r, null, medida, true, 300) ? 1 : 0, medida[0] };
+					}).toArray(int[][]::new);
+					for (int[] l : lutas) {
+						v[modo] += 100.0 * l[0] / n;
+						rodadas[0] += l[1] / 3.0 / n;
+					}
+				}
+				System.out.printf(Locale.ROOT, "%-18s %3d contra %3d       | %5.1f       | %5.1f     | %5.1f        | %4.1f%n", m.nome(), m.nivel(), nivel, v[0], v[1], v[2], rodadas[0]);
+			}
+		});
+	}
+
+	/** Dois Caipiras e um mais raro ou, se {@code escolhido}, os três melhores contra estes, de um Plantel com a mesma mistura. */
+	private static List<Especie> bandoContra(List<Combatente> deles, boolean escolhido, RandomSource rnd) {
+		final List<Especie> caipiras = especies().stream().filter(e -> "Comum".equals(e.raridade())).toList();
+		final List<Especie> raros = especies().stream().filter(e -> !"Comum".equals(e.raridade()) && !Regras.lendario(e.raridade())).toList();
+		final List<Especie> tenho = new ArrayList<>();
+		for (int q = 0; q < (escolhido ? PLANTEL : 3); q++) {
+			final List<Especie> de = q % 3 == 0 ? raros : caipiras;
+			tenho.add(de.get(rnd.nextInt(de.size())));
+		}
+		if (escolhido)
+			tenho.sort(Comparator.comparingDouble(e -> -vantagem(e, deles.subList(0, 1))));
+		return tenho.subList(0, 3);
 	}
 
 	/** Quantos galetos tem para escolher quem se preparou. */
@@ -420,6 +498,31 @@ final class SimuladorRinha {
 				sb.append(String.format(Locale.ROOT, " | %5.1f (%+5.1f)", v, v - base[i]));
 			}
 			System.out.println(sb);
+		}
+	}
+
+	/** Um Caipira contra cada uma das outras espécies (menos a Lenda), no mesmo nível, com e sem o Laço do Ninho: vitórias em 100. */
+	static void medirLaco(int n) {
+		final List<Especie> caipiras = especies().stream().filter(e -> Regras.caipira(e.raridade())).toList();
+		final List<Especie> outros = especies().stream().filter(e -> !Regras.lendario(e.raridade())).toList();
+		for (int nivel : Integer.getInteger("nivel") == null ? new int[] { 12, 25, 50, 80 } : new int[] { NIVEL }) {
+			final double[] v = new double[2];
+			for (int modo = 0; modo < 2; modo++) {
+				final ItemDeRinha leva = modo == 0 ? null : ItemDeRinha.LACO_DO_NINHO;
+				v[modo] = 100.0 * IntStream.range(0, caipiras.size() * outros.size()).parallel().map(i -> {
+					int venceu = 0;
+					for (int k = 0; k < n; k++) {
+						final RandomSource rnd = RandomSource.create(31_013L * i + k);
+						if (caipiras.get(i / outros.size()).id().equals(outros.get(i % outros.size()).id()))
+							continue; // contra ele mesmo não conta
+						final Combatente c = galeto(caipiras.get(i / outros.size()), nivel, rnd, null);
+						c.agrado = leva;
+						venceu += lutar(new Rinha(new ArrayList<>(List.of(c)), new ArrayList<>(List.of(galeto(outros.get(i % outros.size()), nivel, rnd, null))), rnd, 0, false), null, new int[1]) ? 1 : 0;
+					}
+					return venceu;
+				}).sum() / (caipiras.size() * (outros.size() - 1) * n);
+			}
+			System.out.printf(Locale.ROOT, "nível %3d: Caipira contra os outros %5.1f | com o Laço %5.1f%n", nivel, v[0], v[1]);
 		}
 	}
 
@@ -607,6 +710,8 @@ final class SimuladorRinha {
 			case "escada" -> medirEscada(n);
 			case "facanhas" -> medirFacanhas(n);
 			case "compadres" -> medirCompadres(n);
+			case "laco" -> medirLaco(n);
+			case "chefes" -> medirChefes(n, List.of(a).subList(Math.min(2, a.length), a.length));
 			case "itens" -> medirItens(n, List.of(a).subList(Math.min(2, a.length), a.length));
 			default -> throw new IllegalArgumentException(a[0]);
 		}

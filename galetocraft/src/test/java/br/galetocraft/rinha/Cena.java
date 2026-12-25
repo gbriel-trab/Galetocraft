@@ -10,6 +10,7 @@ import br.galetocraft.dados.Especie;
 import br.galetocraft.dados.Golpe;
 import br.galetocraft.galo.Individuo;
 import br.galetocraft.itens.ItemDeRinha;
+import br.galetocraft.texto.Textos;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.levelgen.PositionalRandomFactory;
 
@@ -82,6 +83,11 @@ final class Cena {
 	 * do meu bando leva, na ordem dele (null = nada).
 	 */
 	Cena(String meuBando, String bandoDele, ItemDeRinha... agrados) {
+		this(meuBando, bandoDele, null, agrados);
+	}
+
+	/** Contra um chefe: o primeiro do bando dele. */
+	Cena(String meuBando, String bandoDele, Chefe chefe, ItemDeRinha... agrados) {
 		SimuladorRinha.ligarRegistros();
 		for (String e : meuBando.split("\\+"))
 			meus.add(galeto(e));
@@ -89,7 +95,7 @@ final class Cena {
 			deles.add(galeto(e));
 		for (int i = 0; i < agrados.length; i++)
 			meus.get(i).agrado = agrados[i];
-		rinha = new Rinha(meus, deles, dado, 0, true);
+		rinha = new Rinha(meus, deles, dado, 0, true, Textos.Lingua.PT, null, chefe);
 		rinha.narracao = narracao;
 	}
 

@@ -31,6 +31,13 @@ final class Combatente {
 	/** Só o Angu Reforçado muda (para mais, ao ser comido). */
 	int hpMax;
 	int hp;
+	/** Quantos galetos vale o Vigor dele: 1, ou mais num {@link Chefe}. */
+	double vezes = 1;
+	/** O risco da barra em que o Vigor de um chefe para: nenhum golpe passa dele (0 = não há risco). */
+	int risco;
+	/** Quantas vezes maior ele é desenhado, e o nome que ele tem no lugar do da espécie (null = o dela). */
+	float tamanho = 1;
+	@Nullable String nomeProprio;
 	int energia = Regras.ENERGIA_MAX;
 	/** Com quanto fôlego ele entra em campo (o mote Meio fôlego muda). */
 	int folegoAoEntrar = Regras.ENERGIA_MAX;
@@ -154,6 +161,34 @@ final class Combatente {
 	Combatente comApelido(String nome) {
 		this.apelido = nome;
 		return this;
+	}
+
+	/** O Vigor dele passa a valer tantos galetos, e fica cheio. */
+	Combatente comVigorDe(double galetos) {
+		final double um = vigorDeUm();
+		vezes = galetos;
+		hpMax = hp = (int) Math.round(um * galetos);
+		return this;
+	}
+
+	/** O Vigor de um galeto só. É dele que saem as contas em porcentagem: com o Vigor inteiro de um chefe, um golpe só resolveria. */
+	double vigorDeUm() {
+		return hpMax / vezes;
+	}
+
+	/** Quanto disto ele perde de verdade: o Vigor não desce de zero, nem o de um chefe passa do risco. */
+	int aguenta(int perda) {
+		return Math.max(0, Math.min(hp - risco, perda));
+	}
+
+	/** O mesmo quando é ele que paga (um golpe caro, um tranco): por conta própria ninguém cai. */
+	int podePagar(int preco) {
+		return Math.max(0, Math.min(hp - Math.max(1, risco), preco));
+	}
+
+	/** O Vigor chegou no risco: a luta vai mudar, e nada mais o fere até lá. */
+	boolean noRisco() {
+		return risco > 0 && hp <= risco;
 	}
 
 	/** Atributo base pelo nível, sem modificadores. */
@@ -420,7 +455,7 @@ final class Combatente {
 	}
 
 	String nome() {
-		return especie.nome();
+		return nomeProprio != null ? nomeProprio : especie.nome();
 	}
 
 	String id() {
@@ -429,7 +464,7 @@ final class Combatente {
 
 	/** Com o nome de guerra ("Taturico, o Teimoso"), se ele tem um. */
 	String nomeCompleto(br.galetocraft.texto.Textos.Lingua lingua) {
-		return br.galetocraft.captura.Apelidos.nome(lingua, id(), individuo, apelido);
+		return nomeProprio != null ? nomeProprio : br.galetocraft.captura.Apelidos.nome(lingua, id(), individuo, apelido);
 	}
 
 	/** Efeitos ativos para mostrar na tela ("Véu de Maré: recebe −25% de dano mágico · até sair de campo"...). */

@@ -315,9 +315,10 @@ class AgradosTest {
 	@Test
 	void ondeOsAgradosValem() {
 		assertTrue(Agrados.valem(null), "no mato e contra o rival");
-		assertEquals(List.of(Desafio.Tipo.TREINO, Desafio.Tipo.GALISTA, Desafio.Tipo.REVANCHE),
+		assertEquals(List.of(Desafio.Tipo.TREINO, Desafio.Tipo.GALISTA, Desafio.Tipo.REVANCHE, Desafio.Tipo.DONO, Desafio.Tipo.MUTIRAO, Desafio.Tipo.INSONE,
+				Desafio.Tipo.RUINA, Desafio.Tipo.APRENDIZ),
 				Arrays.stream(Desafio.Tipo.values()).filter(t -> Agrados.valem(new Desafio(t, "Zeca", "Zeca", List.of(guardado(null))))).toList(),
-				"escada, espantalho e Noite são só galeto contra galeto");
+				"escada, espantalho, Noite, Copa e o velho do Fim são só galeto contra galeto");
 	}
 
 	/** O que o galeto do outro lado leva fica guardado: só a Rinha entrega o agrado, e só a quem é do jogador. */
@@ -342,5 +343,16 @@ class AgradosTest {
 				assertNotNull(textos.get("item.galetocraft." + i.id + ".dica"), i.id);
 				assertFalse(i.nome(l).equals(i.id));
 			}
+	}
+
+	@Test
+	void oLacoSoAjudaCaipira() {
+		for (String quem : List.of("taturico", "faiscoco")) { // um Caipira e um Raçudo
+			final Combatente sem = new Cena(quem, "castoroco").eu(), com = new Cena(quem, "castoroco", ItemDeRinha.LACO_DO_NINHO).eu();
+			for (Atributo a : Atributo.values()) {
+				final boolean ajuda = quem.equals("taturico") && a != Atributo.HP && a != Atributo.VELOCIDADE;
+				assertEquals(sem.atrEfetivo(a) * (ajuda ? 1.3 : 1), com.atrEfetivo(a), 1, quem + " " + a);
+			}
+		}
 	}
 }

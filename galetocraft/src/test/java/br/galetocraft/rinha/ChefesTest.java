@@ -1,0 +1,287 @@
+package br.galetocraft.rinha;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.IntStream;
+
+import org.junit.jupiter.api.Test;
+
+import br.galetocraft.dados.Golpe;
+import br.galetocraft.dados.Regras;
+import br.galetocraft.texto.Textos.Lingua;
+import net.minecraft.util.RandomSource;
+
+/** Os chefes no motor de verdade: Vigor de vários, riscos na barra, rodada livre, ajudante, porta fechada e o Vigor dividido. */
+class ChefesTest {
+	private static final String FORTES = "cocorak+pirococo+cocorvolt";
+
+	private static RedeRinha.Acao golpe(Combatente c) {
+		return new RedeRinha.Acao("golpe", c.golpes.indexOf(c.golpes.stream().filter(g -> Rinha.ofensivo(g) && c.podeUsar(g)).findFirst().orElseGet(() -> c.golpes.getLast())), 0, 0, -1);
+	}
+
+	/** O golpe de mais dano que este galeto tem contra o adversário de agora. */
+	private static Golpe forte(Rinha r) {
+		return Comandante.melhor(r, r.meu(), r.adv);
+	}
+
+	private static void bater(Cena c) {
+		c.eu().energia = 100;
+		c.rinha.executar(c.eu(), c.ele(), forte(c.rinha), false, true, 0);
+	}
+
+	// ------------------------------------------------------------------ o Vigor
+
+	@Test
+	void umGaletoComumNaoMudaNada() {
+		final Combatente c = Cena.galeto("taturico");
+		assertEquals(c.hpMax, c.vigorDeUm());
+		assertEquals(c.hp, c.aguenta(c.hp + 50));
+		assertEquals(c.hp - 1, c.podePagar(c.hp + 50));
+		assertFalse(c.noRisco());
+		assertNull(new Cena("taturico", "vagalo").rinha.chefe);
+	}
+
+	@Test
+	void oVigorCresceEAsContasEmPorcentagemNao() {
+		final Combatente comum = Cena.galeto("vagalo");
+		final Cena c = new Cena(FORTES, "vagalo+taturico", Chefes.dono("Hotaru", 4));
+		assertEquals(4 * comum.hpMax, c.ele().hpMax);
+		assertEquals(c.ele().hpMax, c.ele().hp);
+		assertEquals(comum.hpMax, c.ele().vigorDeUm());
+		assertEquals("Hotaru", c.ele().nome());
+		c.ele().estado = "Queimadura";
+		c.fimDaRodada();
+		assertEquals(4 * comum.hpMax - (int) Math.ceil(comum.hpMax * Regras.QUEIMADURA_POR_RODADA - 1e-9), c.ele().hp, "a Chamusca conta um galeto só");
+	}
+
+	@Test
+	void nenhumGolpePassaDeUmRisco() {
+		final Cena c = new Cena(FORTES, "vagalo+taturico", Chefes.dono("Hotaru", 4));
+		final int risco = c.ele().hpMax / 2;
+		c.ele().hp = risco + 3;
+		bater(c);
+		assertEquals(risco, c.ele().hp, "o golpe para no risco");
+		bater(c);
+		assertEquals(risco, c.ele().hp, "e nem outro golpe na mesma rodada passa");
+		c.ele().estado = "Queimadura";
+		assertEquals(0, c.ele().aguenta(40), "nem a Chamusca");
+	}
+
+	// ------------------------------------------------------------------ os Donos
+
+	@Test
+	void naMetadeEleChamaAjudaEVoltaQuandoOAjudanteCai() {
+		final Cena c = new Cena(FORTES, "vagalo+taturico", Chefes.dono("Hotaru", 4));
+		final Combatente dono = c.ele();
+		assertTrue(c.rinha.chefe.aviso(c.rinha).texto().contains("metade"));
+		dono.hp = dono.hpMax / 2 + 1;
+		bater(c);
+		assertSame(dono, c.ele());
+		c.fimDaRodada();
+		assertEquals("taturico", c.ele().id(), "o ajudante entrou");
+		assertTrue(c.narrou("chama ajuda"));
+		assertTrue(c.rinha.chefe.aviso(c.rinha).texto().contains("Hotaru volta"));
+		final int guardou = dono.hp;
+		c.ele().hp = 1;
+		bater(c);
+		c.fimDaRodada();
+		assertSame(dono, c.ele(), "caiu o ajudante, o dono volta");
+		assertEquals(guardou, dono.hp);
+		assertTrue(c.narrou("Hotaru volta"));
+		assertEquals(0, dono.risco, "agora ele cai");
+		assertNull(c.rinha.chefe.aviso(c.rinha));
+		dono.hp = 1;
+		bater(c);
+		assertFalse(dono.vivo());
+		c.fimDaRodada();
+		assertEquals(Boolean.TRUE, c.rinha.venceu);
+	}
+
+	@Test
+	void seOJogadorFicaSemNinguemNaoHaAjudante() {
+		final Cena c = new Cena("cocorak", "vagalo+taturico", Chefes.dono("Hotaru", 4));
+		c.ele().hp = c.ele().hpMax / 2 + 1;
+		bater(c);
+		c.eu().hp = 0;
+		c.fimDaRodada();
+		assertEquals(Boolean.FALSE, c.rinha.venceu);
+		assertFalse(c.narrou("chama ajuda"));
+	}
+
+	// ------------------------------------------------------------------ a Lenda
+
+	@Test
+	void aLendaCantaTresVezesEEntreUmCantoEOutroHaUmaRodadaLivre() {
+		final Cena c = new Cena("salambrasa+faiscoco", "quetzalcoco", new Chefes.Lenda()); // sem Cocórak: a Fúria dele gasta o próprio Vigor
+		final Combatente lenda = c.ele();
+		assertEquals("ventania", c.rinha.campo.clima);
+		assertEquals((int) Math.ceil(lenda.hpMax * 2 / 3.0 - 1e-9), lenda.risco);
+		c.rinha.escolhaAdv = r -> r.adv.golpes.stream().filter(Combatente::concentracao).findFirst().orElseThrow();
+
+		// primeiro risco: o canto da raiz
+		lenda.hp = lenda.risco + 1;
+		int turno = c.rinha.turno();
+		c.rinha.acao(golpe(c.eu()));
+		assertEquals(turno + 1, c.rinha.turno());
+		assertEquals("santuario_raizes", c.rinha.campo.santuario);
+		assertTrue(c.narrou("canta para a terra"));
+		assertFalse(c.rinha.chefe.age(), "ela canta: a próxima rodada é livre");
+		assertEquals((int) Math.ceil(lenda.hpMax / 3.0 - 1e-9), lenda.risco);
+		c.narracao.clear();
+		final int meu = c.eu().hp;
+		c.rinha.acao(golpe(c.eu()));
+		assertTrue(c.narrou("canta e não ataca"));
+		assertEquals(meu, c.eu().hp, "na rodada livre ela não bate");
+		assertTrue(c.rinha.chefe.age(), "e depois volta a agir");
+		c.narracao.clear();
+		c.rinha.acao(golpe(c.eu()));
+		assertFalse(c.narrou("canta e não ataca"), "a rodada livre é uma só");
+
+		// segundo risco: o canto do nexo
+		assertEquals(0, lenda.ascensao);
+		lenda.hp = lenda.risco + 1;
+		c.rinha.acao(golpe(c.eu()));
+		assertTrue(c.narrou("canta para o nexo"));
+		assertTrue(lenda.ascensao > 0);
+		assertEquals(0, lenda.risco, "sem mais riscos: agora ela cai");
+	}
+
+	@Test
+	void oCampoDaLendaFicaAteOutroEntrarNoLugar() {
+		final Cena c = new Cena(FORTES, "quetzalcoco", new Chefes.Lenda());
+		for (int i = 0; i < 12; i++)
+			c.fimDaRodada();
+		assertEquals("ventania", c.rinha.campo.clima, "a Ventania dela não passa");
+		c.rinha.chamarCampo("santuario_raizes");
+		for (int i = 0; i < 12; i++)
+			c.fimDaRodada();
+		assertEquals("santuario_raizes", c.rinha.campo.santuario, "nem o Santuário");
+		c.rinha.campo.invocar("chuva");
+		assertEquals("chuva", c.rinha.campo.clima, "mas dá para trocar: é assim que ela enfraquece");
+	}
+
+	// ------------------------------------------------------------------ a casa
+
+	@Test
+	void comAPortaFechadaNinguemEntraEElaNaoAtaca() {
+		final Cena c = new Cena(FORTES, "cabacoco", Chefes.casa());
+		assertFalse(c.rinha.chefe.aviso(c.rinha).cuidado());
+		bater(c);
+		assertTrue(c.ele().hp < c.ele().hpMax, "porta aberta: o golpe entra");
+		c.fimDaRodada();
+		assertTrue(c.rinha.chefe.aviso(c.rinha).cuidado());
+		final int dela = c.ele().hp, meu = c.eu().hp;
+		bater(c);
+		assertEquals(dela, c.ele().hp, "porta fechada: o golpe não entra");
+		assertEquals(meu - (int) Math.ceil(c.eu().hpMax * 0.1 - 1e-9), c.eu().hp, "e quem bateu leva a portada");
+		assertFalse(c.rinha.chefe.age());
+		c.eu().hp = 1;
+		bater(c);
+		assertEquals(1, c.eu().hp, "a portada não derruba ninguém");
+		c.fimDaRodada();
+		assertTrue(c.rinha.chefe.age());
+	}
+
+	// ------------------------------------------------------------------ o Vigor de todos
+
+	/** O poço mais simples: um número. */
+	static final class Pote implements Chefe.Poco {
+		double resta, inteiro;
+
+		Pote(double galetos) {
+			resta = inteiro = galetos;
+		}
+
+		@Override
+		public double resta() {
+			return resta;
+		}
+
+		@Override
+		public double inteiro() {
+			return inteiro;
+		}
+
+		@Override
+		public void tirar(double galetos) {
+			resta = Math.clamp(resta - galetos, 0, inteiro);
+		}
+	}
+
+	@Test
+	void duasRinhasTiramDoMesmoVigor() {
+		final Pote pote = new Pote(4);
+		final Cena a = new Cena(FORTES, "frankoco", Chefes.deTodos("Teimoso", 1.5f, pote, p -> {}));
+		final Cena b = new Cena("cocorrego+sirenoco", "frankoco", Chefes.deTodos("Teimoso", 1.5f, pote, p -> {}));
+		assertEquals(4 * Cena.galeto("frankoco").hpMax, a.ele().hpMax);
+		assertFalse(b.rinha.chefe.mudouLaFora());
+		a.rinha.acao(golpe(a.eu()));
+		final double falta = 4 - pote.resta;
+		assertTrue(falta > 0);
+		assertEquals(falta, (a.ele().hpMax - a.ele().hp) / a.ele().vigorDeUm(), 1e-6);
+		assertTrue(b.rinha.chefe.mudouLaFora());
+		assertTrue(b.rinha.chefe.abrir());
+		assertEquals(a.ele().hp, b.ele().hp, "a barra desceu aqui também");
+		// quem derruba, derruba para todos
+		pote.resta = 0.001;
+		a.rinha.acao(golpe(a.eu()));
+		assertEquals(Boolean.TRUE, a.rinha.venceu);
+		assertEquals(0, pote.resta, 1e-9);
+		b.rinha.acao(golpe(b.eu()));
+		assertEquals(Boolean.TRUE, b.rinha.venceu, "a outra Rinha também venceu");
+	}
+
+	@Test
+	void chegaMaisGenteEOVigorCresce() {
+		final Pote pote = new Pote(2);
+		final Cena a = new Cena(FORTES, "frankoco", Chefes.deTodos("Teimoso", 1.5f, pote, p -> {}));
+		a.rinha.acao(golpe(a.eu()));
+		final double falta = 2 - pote.resta;
+		pote.inteiro += 2;
+		pote.resta += 2;
+		assertTrue(a.rinha.chefe.abrir());
+		assertEquals(4 * a.ele().vigorDeUm(), a.ele().hpMax, 0.5);
+		assertEquals(4 - falta, a.ele().hp / a.ele().vigorDeUm(), 0.02);
+	}
+
+	// ------------------------------------------------------------------ em massa
+
+	/** Centenas de Rinhas contra cada chefe, com três e com cinco de cada lado: todas acabam, e nada sai do lugar. */
+	@Test
+	void todasAsLutasAcabam() {
+		SimuladorRinha.ligarRegistros();
+		final var especies = SimuladorRinha.especies();
+		IntStream.range(0, 240).parallel().forEach(k -> {
+			final RandomSource rnd = RandomSource.create(9000 + k);
+			final List<Combatente> meus = new ArrayList<>(), deles = new ArrayList<>();
+			final int quantos = k % 2 == 0 ? 3 : 5;
+			for (int i = 0; i < quantos; i++)
+				meus.add(SimuladorRinha.galeto(especies.get(rnd.nextInt(especies.size())), 80, rnd, null));
+			final Chefe chefe = switch (k % 6) {
+				case 0, 1 -> new Chefes.Lenda();
+				case 2 -> Chefes.casa();
+				case 3 -> Chefes.daRuina(3);
+				default -> Chefes.dono("Dono", 3);
+			};
+			deles.add(SimuladorRinha.galeto(chefe instanceof Chefes.Lenda ? br.galetocraft.dados.DadosGaletocraft.get().especie("quetzalcoco") : especies.get(rnd.nextInt(especies.size())), 80, rnd, null));
+			for (int i = 1; i < quantos && !(chefe instanceof Chefes.Lenda); i++)
+				deles.add(SimuladorRinha.galeto(especies.get(rnd.nextInt(especies.size())), 80, rnd, null));
+			final Rinha r = new Rinha(meus, deles, rnd, 0, true, Lingua.PT, null, chefe);
+			r.comandante = Comandante.MESTRE;
+			r.narracao = new ArrayList<>();
+			SimuladorRinha.lutar(r, null, new int[1], true, 400);
+			assertNotEquals(null, r.venceu, "a luta " + k + " não acabou: " + r.narracao.subList(Math.max(0, r.narracao.size() - 12), r.narracao.size()));
+			for (List<Combatente> l : List.of(meus, deles))
+				for (Combatente c : l)
+					assertTrue(c.hp >= 0 && c.hp <= c.hpMax, c.id() + " com " + c.hp + " de " + c.hpMax);
+			assertTrue(r.narracao.stream().noneMatch(n -> n.contains("chefe.") || n.matches(".*%(\\d\\$)?s.*")), "sobrou texto sem traduzir");
+		});
+	}
+}

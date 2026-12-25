@@ -1,0 +1,31 @@
+{
+  "chefe.parado": ["%s está parado nesta rodada.", "%s holds still this round."],
+  "chefe.chama": ["%s se cansou e chama ajuda!", "%s is worn out and calls for help!"],
+  "chefe.ajudante": ["%s entra no lugar dele!", "%s steps in!"],
+  "chefe.volta": ["%s volta para a briga!", "%s is back in the fight!"],
+
+  "rinha.tela.riscos": ["Nenhum golpe passa de um risco da barra. Ali a luta muda.", "No move goes past a mark on the bar. There the fight changes."],
+
+  "chefe.dono.metade": ["Na metade ele chama ajuda", "Calls for help at half"],
+  "chefe.dono.espera": ["%s volta quando este cair", "%s returns when this one falls"],
+
+  "chefe.lenda.carimbo.1": ["CANTO DO VENTO", "SONG OF WIND"],
+  "chefe.lenda.carimbo.2": ["CANTO DA RAIZ", "SONG OF ROOTS"],
+  "chefe.lenda.carimbo.3": ["CANTO DO NEXO", "SONG OF THE NEXUS"],
+  "chefe.lenda.canto.1": ["%s abre as asas e canta para o vento!", "%s spreads its wings and sings to the wind!"],
+  "chefe.lenda.canto.2": ["%s canta para a terra, e raízes tomam a arena!", "%s sings to the earth, and roots take the ring!"],
+  "chefe.lenda.canto.3": ["%s canta para o nexo: o céu se abre!", "%s sings to the nexus: the sky splits open!"],
+  "chefe.lenda.canta": ["%s canta e não ataca.", "%s sings and does not attack."],
+  "chefe.lenda.aviso.1": ["Canto do vento", "Song of wind"],
+  "chefe.lenda.aviso.2": ["Canto da raiz: ele se cura", "Song of roots: it heals"],
+  "chefe.lenda.aviso.3": ["Canto do nexo: mais forte!", "Song of the nexus: stronger!"],
+  "chefe.lenda.aviso.canta": ["Ele canta: rodada livre", "It sings: free round"],
+
+  "chefe.casa.levanta": ["A cabana se levanta: ela tem pés, bico e cara de poucos amigos!", "The cabin gets up: it has feet, a beak and a grumpy face!"],
+  "chefe.casa.abriu": ["A janela acende: porta aberta!", "The window lights up: the door is open!"],
+  "chefe.casa.fechou": ["A janela apaga: porta fechada!", "The window goes dark: the door is shut!"],
+  "chefe.casa.portada": ["%1$s bateu na porta fechada e perdeu %2$s de Vigor!", "%1$s hit the closed door and lost %2$s Vigor!"],
+  "chefe.casa.quieta": ["A casa fica quieta, de porta fechada.", "The house keeps quiet behind its closed door."],
+  "chefe.casa.aviso.aberta": ["Porta aberta: pode bater", "Door open: strike now"],
+  "chefe.casa.aviso.fechada": ["Porta fechada: não bata", "Door shut: do not strike"]
+}

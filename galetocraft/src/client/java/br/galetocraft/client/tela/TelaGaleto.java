@@ -287,7 +287,7 @@ public class TelaGaleto extends TelaBase {
 				.getAttachedOrElse(EquipeTreinador.TIPO, EquipeTreinador.VAZIA).equipe().stream().noneMatch(q -> q.id().equals(galeto.id())))
 			return null;
 		for (InteractionHand m : InteractionHand.values())
-			if (ItemDeRinha.de(minecraft.player.getItemInHand(m)) instanceof ItemDeRinha i && i.agrado())
+			if (ItemDeRinha.de(minecraft.player.getItemInHand(m)) instanceof ItemDeRinha i && i.agrado() && i.serve(galeto))
 				return m;
 		return null;
 	}

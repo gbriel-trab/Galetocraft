@@ -1,5 +1,5 @@
 {
-  "_sobre": "Comida, marmita e adereço (pacote itens/ e rinha/Agrados). Escrito à mão. Depois de mudar um número, meça com ferramentas/simular_rinha.sh itens (nenhum adereço deve passar de 8 pontos de vitória, nem uma marmita de 10) e acerte o texto do item em ferramentas/idiomas/itens.json: ele diz o mesmo número.",
+  "_sobre": "Comida, marmita e adereço (pacote itens/ e rinha/Agrados). Escrito à mão. Depois de mudar um número, meça com ferramentas/simular_rinha.sh itens (nenhum adereço deve passar de 8 pontos de vitória, nem uma marmita de 10; a exceção combinada com o dono é o Laço do Ninho, só dos Caipiras, medido com o modo laco: de perto de 34 para 44 vitórias em 100) e acerte o texto do item em ferramentas/idiomas/itens.json: ele diz o mesmo número.",
   "comidas_por_rinha": 2,
   "broa_vigor": 50,
   "caldo_folego": 100,
@@ -12,5 +12,6 @@
   "chapeu_dano": -25,
   "botina_agilidade": 20,
   "matraca_torcida": 50,
+  "laco_forca": 30,
   "racao_tempera": 10
 }

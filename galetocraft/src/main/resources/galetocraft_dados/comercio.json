@@ -128,7 +128,8 @@
 			"abre": 1000,
 			"fecha": 11000,
 			"sempre": {
-				"1 galetocraft:lenco_no_pescoco": 50, "1 galetocraft:chapeu_de_palha": 50, "1 galetocraft:botina": 50, "1 galetocraft:pena_pintada": 50
+				"1 galetocraft:lenco_no_pescoco": 50, "1 galetocraft:chapeu_de_palha": 50, "1 galetocraft:botina": 50, "1 galetocraft:pena_pintada": 50,
+				"1 galetocraft:laco_do_ninho": 100
 			},
 			"giram": {
 				"4 white_wool": 20, "4 red_wool": 20, "4 light_blue_wool": 20, "4 leather": 20, "4 feather": 20, "4 black_dye": 10, "1 bundle": 20,

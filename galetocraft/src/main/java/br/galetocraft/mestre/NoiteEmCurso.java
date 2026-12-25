@@ -379,7 +379,7 @@ final class NoiteEmCurso {
 		p.teleportTo(la.x, NoiteLugar.chao(mundo, la.x, la.z), la.z);
 		noPalanque(true);
 		final Desafio d = new Desafio(Desafio.Tipo.NOITE, dados.nome(l), dados.curto(l), trio)
-				.noNivel(NoiteRegras.get().nivel())
+				.noNivel(NoiteRegras.get().nivel()).comandadoPor(br.galetocraft.rinha.Comandante.DA_NOITE)
 				.falando(Textos.em(l, "noite.luta", luta + 1, NoiteRegras.get().lutas(), dados.nome(l), NoiteRegras.get().nivel()))
 				.nofim(Textos.em(l, "noite.perdeu", dados.nome(l)), Textos.em(l, "noite.deixou"))
 				.com(m).em(lugar.rumoDaLuta());
