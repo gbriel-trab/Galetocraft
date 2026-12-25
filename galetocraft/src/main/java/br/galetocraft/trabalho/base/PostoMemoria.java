@@ -78,8 +78,6 @@ public abstract class PostoMemoria extends BlockEntity {
 	private final Map<UUID, Double> feitos = new HashMap<>();
 	/** O poleiro que escalou a turma, se foi um: sem ele não há mais turma. */
 	private @Nullable BlockPos base;
-	/** Até que tick do jogo este posto anda duas vezes mais depressa. */
-	private long pressaAte;
 	private int esperou;
 	/** O que quem está por perto já sabe daqui: por que parou e quantos serviços saem por tick. No cliente, é o que o servidor contou. */
 	private @Nullable Parado visto;
@@ -191,13 +189,6 @@ public abstract class PostoMemoria extends BlockEntity {
 		setChanged();
 	}
 
-	/** Por este tempo, em ticks, cada serviço leva a metade. */
-	public final void apressar(ServerLevel mundo, int ticks) {
-		acertar(mundo);
-		pressaAte = Math.max(pressaAte, mundo.getGameTime() + ticks);
-		contado = false;
-	}
-
 	/** A turma ou o que há aqui mudou: quem tem desenho ou tela para atualizar faz aqui. */
 	protected void mudou() {
 		contado = false;
@@ -233,6 +224,13 @@ public abstract class PostoMemoria extends BlockEntity {
 		return true;
 	}
 
+	/** Conta como se estes ticks a mais já tivessem passado: é a pressa que um galeto de Energia dá. */
+	public final void adiantar(int ticks) {
+		if (conta > 0)
+			conta -= ticks;
+		contado = false;
+	}
+
 	/** Faz os serviços do tempo que passou. False se ainda espera o mundo em volta chegar. */
 	private boolean acertar(ServerLevel mundo) {
 		final long agora = mundo.getGameTime(), passou = conta == 0 ? 0 : Math.max(0, agora - conta);
@@ -252,7 +250,7 @@ public abstract class PostoMemoria extends BlockEntity {
 		double soma = 0;
 		for (double r : ritmos)
 			soma += r;
-		andamento += (passou + Math.clamp(pressaAte - (agora - passou), 0, passou)) * soma / ticksPorServico();
+		andamento += passou * soma / ticksPorServico();
 		final int quer = (int) Math.min(DE_UMA_VEZ, Math.floor(andamento));
 		if (quer < 1)
 			return true;
@@ -284,7 +282,7 @@ public abstract class PostoMemoria extends BlockEntity {
 	/** Quem está por perto fica sabendo quando muda quem trabalha aqui, a que velocidade, ou por que parou. */
 	private void contar(ServerLevel mundo) {
 		final Parado p = parado(mundo);
-		final double v = p != null ? 0 : ritmo(mundo) / ticksPorServico() * (mundo.getGameTime() < pressaAte ? 2 : 1);
+		final double v = p != null ? 0 : ritmo(mundo) / ticksPorServico();
 		if (contado && p == visto && v == velocidade)
 			return;
 		contado = true;
