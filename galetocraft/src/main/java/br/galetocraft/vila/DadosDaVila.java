@@ -10,6 +10,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import com.google.common.collect.Sets;
 import com.google.gson.JsonArray;
@@ -89,24 +90,32 @@ public final class DadosDaVila {
 		return minutos % 60 == 0 ? Textos.t("vila.hora", minutos / 60) : Textos.t("vila.hora.e", minutos / 60, String.format("%02d", minutos % 60));
 	}
 
-	/** Os estilos que têm nomes de lugar e galetos da terra escritos. */
+	/** Os estilos que têm nomes de lugar e galetos da terra escritos: os seis de sempre e os dos povos do mundo. */
 	static Set<String> estilos() {
-		return Sets.intersection(NOMES.keySet(), GALETOS.keySet());
+		return Sets.union(Sets.intersection(NOMES.keySet(), GALETOS.keySet()), Povos.todos().stream().map(PovoDoMundo::id).collect(Collectors.toSet()));
 	}
 
 	/** Os galetos da terra de um estilo, os que moram no poleiro da vila. */
 	public static List<String> galetos(String estilo) {
-		return GALETOS.getOrDefault(estilo, GALETOS.get("fazenda"));
+		final PovoDoMundo povo = Povos.de(estilo);
+		return povo != null ? povo.galetos() : GALETOS.getOrDefault(estilo, GALETOS.get("fazenda"));
 	}
 
-	/** Um dos cumprimentos de rua desta ocasião ("dia", "tarde", "noite", "chuva" ou "rinha"). */
-	static Component oi(String quando, RandomSource sorte) {
-		return Textos.t("vila.oi." + quando + "." + sorte.nextInt(OIS.get(quando)));
+	/**
+	 * Um dos cumprimentos de rua desta ocasião ("dia", "tarde", "noite", "chuva" ou "rinha"). Quem é de um povo do mundo cumprimenta na língua
+	 * dele, a qualquer hora; a chuva e a Rinha são assunto de todos.
+	 */
+	static Component oi(String povo, String quando, RandomSource sorte) {
+		final String dele = "povo." + povo + ".oi.";
+		final int quantos = Set.of("dia", "tarde", "noite").contains(quando) ? Textos.quantos(dele + "%d", 1) : 0;
+		return Textos.t(quantos > 0 ? dele + (1 + sorte.nextInt(quantos)) : "vila.oi." + quando + "." + sorte.nextInt(OIS.get(quando)));
 	}
 
-	/** Uma prosa de rua entre dois moradores: o que um diz (0) e o que o outro responde (1). */
-	static Component prosa(int qual, int vez) {
-		return Textos.t("vila.prosa." + qual + (vez == 0 ? ".a" : ".b"));
+	/** Uma prosa de rua entre dois moradores: o que um diz termina em ".a", e o que o outro responde, em ".b". Na vila de um povo do mundo, quase sempre é da vida dali. */
+	static String prosa(String estilo, RandomSource sorte) {
+		final String dali = "povo." + estilo + ".prosa.";
+		final int quantas = Textos.quantos(dali + "%d.a", 1);
+		return quantas > 0 && sorte.nextInt(4) > 0 ? dali + (1 + sorte.nextInt(quantas)) : "vila.prosa." + sorte.nextInt(PROSAS);
 	}
 
 	/** Quantos moradores, no mínimo, ficam no meio do largo de dia numa vila deste tamanho. */
@@ -117,8 +126,12 @@ public final class DadosDaVila {
 	/** O nome de uma vila sai só do lugar dela e da semente do mundo: é o mesmo para todos, sempre. */
 	public static Component nome(String estilo, String tamanho, BlockPos praca, long semente) {
 		final RandomSource sorte = RandomSource.create(Mth.getSeed(praca.getX(), 0, praca.getZ()) ^ semente);
-		final String terra = NOMES.containsKey(estilo) ? estilo : "fazenda";
+		final String doPovo = "vila.nome." + estilo + "." + tamanho + ".", lugarDoPovo = "vila.lugar." + estilo + ".";
+		final int moldes = Textos.quantos(doPovo + "%d", 0);
 		sorte.nextInt();
+		if (moldes > 0)
+			return Textos.t(doPovo + sorte.nextInt(moldes), Textos.t(lugarDoPovo + sorte.nextInt(Math.max(1, Textos.quantos(lugarDoPovo + "%d", 0)))));
+		final String terra = NOMES.containsKey(estilo) ? estilo : "fazenda";
 		return Textos.t("vila.nome." + tamanho + "." + sorte.nextInt(NOMES.getOrDefault(tamanho, 1)), Textos.t("vila.lugar." + terra + "." + sorte.nextInt(NOMES.get(terra))));
 	}
 }

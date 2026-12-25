@@ -189,8 +189,9 @@ public final class Vilas {
 		for (ServerLevel mundo : p.level().getServer().getAllLevels())
 			for (Vila v : conhecidas(p, mundo)) {
 				saida.accept(new Lugares.Lugar("vila", mundo.dimension(), v.praca(), v.nome()));
+				final Vizinhos gente = new Vizinhos(v);
 				LivroDeVilas.de(mundo).pagina(v.praca()).bancas().forEach((onde, oficio) -> saida.accept(new Lugares.Lugar("comerciante", mundo.dimension(), onde,
-						Textos.t("vila.banca", oficio.nome(), LugarMemoria.nome(v, oficio, onde)))));
+						Textos.t("vila.banca", oficio.nome(v.estilo()), LugarMemoria.vendedor(gente, oficio, onde).nome()))));
 			}
 	}
 }

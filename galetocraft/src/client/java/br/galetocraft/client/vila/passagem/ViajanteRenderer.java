@@ -73,7 +73,7 @@ public final class ViajanteRenderer extends PovoRenderer {
 		@Override
 		public void submit(PoseStack pose, SubmitNodeCollector fila, int luz, Estado e, float giro, float inclina) {
 			if (e instanceof Viajante v && v.trouxa)
-				barraca.noCorpo(v.peca, "barraca_" + e.quem.substring(0, e.quem.lastIndexOf('_')), null, pose, fila, luz, e.outlineColor);
+				barraca.noCorpo(v.peca, "barraca_" + e.oficio.id(), null, pose, fila, luz, e.outlineColor);
 		}
 	}
 

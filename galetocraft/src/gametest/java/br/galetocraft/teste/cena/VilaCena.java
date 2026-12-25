@@ -917,7 +917,7 @@ public final class VilaCena implements CenaNoJogo {
 		final BlockState estado = palco.noServidor(p -> p.level().getBlockState(banca.onde()));
 		final List<String> pedidos = new ArrayList<>();
 		final BancaBlock.Atendimento deAntes = BancaBlock.atendimento;
-		BancaBlock.atendimento = (jogador, oficio, corpo, nome, onde, estilo, vila, pessoa) -> pedidos.add(oficio.id() + " " + nome.getString() + " " + onde.equals(banca.onde()) + " " + estilo + " "
+		BancaBlock.atendimento = (jogador, quem, onde, estilo, vila, pessoa) -> pedidos.add(quem.oficio().id() + " " + quem.nome().getString() + " " + onde.equals(banca.onde()) + " " + estilo + " "
 				+ l.praca.equals(vila) + " " + (pessoa == null ? "ninguém" : pessoa.getName().getString()));
 		clicar(palco, banca.onde());
 		palco.comando("time set 15000");
@@ -925,8 +925,8 @@ public final class VilaCena implements CenaNoJogo {
 		clicar(palco, banca.onde());
 		BancaBlock.atendimento = deAntes;
 		palco.log("cliques na bodega: " + pedidos);
-		final String quem = pedidos.isEmpty() ? "" : pedidos.getFirst().replaceAll("^bodega (.*?) true .*$", "$1");
-		palco.conferirIgual(List.of("bodega " + quem + " true " + ESTILO + " true " + quem, "bodega " + quem + " true " + ESTILO + " true ninguém"), pedidos, "vila: a banca diz ao comércio quem atende, de dia e de noite");
+		final String nome = pedidos.isEmpty() ? "" : pedidos.getFirst().replaceAll("^bodega (.*?) true .*$", "$1");
+		palco.conferirIgual(List.of("bodega " + nome + " true " + ESTILO + " true " + nome, "bodega " + nome + " true " + ESTILO + " true ninguém"), pedidos, "vila: a banca diz ao comércio quem atende, de dia e de noite");
 		olhar(palco, freguesDe(banca), Vec3.atBottomCenterOf(banca.onde()).add(0, 1.4, 0));
 		palco.esperar(20);
 		clicar(palco, banca.onde());

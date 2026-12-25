@@ -95,7 +95,12 @@ public final class AcessoVilas {
 	private static List<Casa> casas(Stream<LugarMemoria> quais) {
 		return quais.sorted(Comparator.comparingLong(c -> c.getBlockPos().asLong())).map(c -> new Casa(c.getBlockPos(), c.frente(), c.oficio(),
 				c.getBlockState().getBlock() instanceof CapachoBlock, c.gente(),
-				IntStream.range(0, c.gente()).mapToObj(i -> c.pessoa(i) == null ? "" : c.nome(i).getString() + "/" + c.corpo(i)).toList(), c.lugares())).toList();
+				IntStream.range(0, c.gente()).mapToObj(i -> c.pessoa(i) == null ? "" : retrato(c.quem(i))).toList(), c.lugares())).toList();
+	}
+
+	/** Uma pessoa numa linha: "Dona Cida/morador_3" ou "Sarnai/estepe/estepe_1". */
+	private static String retrato(Pessoa p) {
+		return p.nome().getString() + "/" + (p.cara().isEmpty() ? p.oficio().id() + "_" + p.corpo() : p.cara());
 	}
 
 	/** Como se o jogador tivesse pisado numa vila com a praça aqui (null = nunca viu nenhuma). */
@@ -145,7 +150,7 @@ public final class AcessoVilas {
 	/** Quem devia estar na rua a esta hora e não está, com o que a casa diz: para o registro contar por que falta alguém. */
 	public static List<String> faltam(ServerLevel mundo) {
 		return Povo.casas(mundo).filter(c -> c.oficio() == null).flatMap(c -> IntStream.range(0, c.gente()).filter(i -> c.pessoa(i) == null && Morador.saiDeCasa(mundo, c, i, Povo.hora(mundo)))
-				.mapToObj(i -> c.nome(i).getString() + " (vaga " + i + " de " + c.getBlockPos().toShortString() + ", acordada " + c.acordada + ", pode sair em " + (c.proxima - mundo.getGameTime()) + ", mais perto a "
+				.mapToObj(i -> c.quem(i).nome().getString() + " (vaga " + i + " de " + c.getBlockPos().toShortString() + ", acordada " + c.acordada + ", pode sair em " + (c.proxima - mundo.getGameTime()) + ", mais perto a "
 						+ Math.round(mundo.players().stream().mapToDouble(p -> Math.sqrt(p.distanceToSqr(c.getBlockPos().getCenter()))).min().orElse(-1)) + ", " + sumiu(c.pessoas == null ? null : c.pessoas[i]) + ")")).toList();
 	}
 

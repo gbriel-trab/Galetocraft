@@ -44,12 +44,12 @@ public final class Alicerce {
 	/** Depois de postas as peças de uma construção neste pedaço de mundo. Só as nossas vilas ganham alicerce. */
 	public static void descer(WorldGenLevel mundo, BoundingBox pedaco, List<StructurePiece> pecas) {
 		final List<Lote> lotes = new ArrayList<>(), ruas = new ArrayList<>();
-		boolean praia = false;
+		boolean areia = false;
 		for (StructurePiece s : pecas)
 			if (s instanceof PoolElementStructurePiece p && s.getBoundingBox().inflatedBy(OMBRO).intersects(pedaco))
 				if (Nivel.ehLote(p)) {
 					lotes.add(new Lote(p.getBoundingBox(), Nivel.chao(p)));
-					praia |= Nivel.planta(p).startsWith("vila/praia/");
+					areia |= Povos.naAreia(Nivel.planta(p).split("/")[1]);
 				} else if (Nivel.ehRua(p))
 					ruas.add(new Lote(p.getBoundingBox(), 0));
 		if (lotes.isEmpty())
@@ -62,12 +62,12 @@ public final class Alicerce {
 						mato = false;
 						final BlockPos pe = new BlockPos(x, l.terreno.minY(), z);
 						if (!vazio(mundo.getBlockState(pe)))
-							encher(mundo, pe.below(), false, praia);
+							encher(mundo, pe.below(), false, areia);
 					}
 				for (Lote r : ruas)
 					mato &= r.longe(x, z) > 0;
 				if (mato)
-					encher(mundo, new BlockPos(x, ombro(lotes, x, z), z), true, praia);
+					encher(mundo, new BlockPos(x, ombro(lotes, x, z), z), true, areia);
 			}
 	}
 
@@ -89,18 +89,18 @@ public final class Alicerce {
 		return Math.sin(x * .37 + 2 * Math.sin(z * .23)) + Math.cos(z * .41 + 2 * Math.sin(x * .19));
 	}
 
-	private static void encher(WorldGenLevel mundo, BlockPos de, boolean mato, boolean praia) {
+	private static void encher(WorldGenLevel mundo, BlockPos de, boolean mato, boolean areia) {
 		if (mundo.isOutsideBuildHeight(de))
 			return;
-		final List<BlockState> falta = coluna(n -> mundo.getBlockState(de.below(n)), mato && mundo.getFluidState(de.above()).isEmpty(), () -> solo(mundo, de, praia));
+		final List<BlockState> falta = coluna(n -> mundo.getBlockState(de.below(n)), mato && mundo.getFluidState(de.above()).isEmpty(), () -> solo(mundo, de, areia));
 		for (int n = 0; n < falta.size(); n++)
 			mundo.setBlock(de.below(n), falta.get(n), Block.UPDATE_CLIENTS);
 	}
 
 	/** O chão do lugar, para quando embaixo só há pedra, ou o cascalho do fundo de um rio. */
-	private static BlockState solo(WorldGenLevel mundo, BlockPos onde, boolean praia) {
+	private static BlockState solo(WorldGenLevel mundo, BlockPos onde, boolean areia) {
 		final Holder<Biome> bioma = mundo.getBiome(onde);
-		return (bioma.is(BiomeTags.IS_BADLANDS) ? Blocks.RED_SAND : praia || bioma.is(Biomes.DESERT) ? Blocks.SAND : Blocks.GRASS_BLOCK).defaultBlockState();
+		return (bioma.is(BiomeTags.IS_BADLANDS) ? Blocks.RED_SAND : areia || bioma.is(Biomes.DESERT) ? Blocks.SAND : Blocks.GRASS_BLOCK).defaultBlockState();
 	}
 
 	/**

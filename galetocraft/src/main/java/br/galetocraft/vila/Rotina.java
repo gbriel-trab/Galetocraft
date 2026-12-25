@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.stream.Stream;
 
 import br.galetocraft.entidade.GaloEntity;
+import br.galetocraft.texto.Textos;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -76,7 +77,8 @@ abstract class Rotina {
 	private @Nullable Rotina par;
 	private boolean puxa, minhaVez;
 	private long proximaFala;
-	private int resposta = -1;
+	/** A prosa que a outra ainda vai responder. */
+	private @Nullable String prosa;
 	/** Está sendo posta no lugar em vez de andar até ele: quem chega de longe já encontra a rua com gente. */
 	private boolean aparecendo;
 
@@ -489,7 +491,7 @@ abstract class Rotina {
 			return;
 		final Rotina outra = par;
 		par = null;
-		resposta = outra.resposta = -1;
+		prosa = outra.prosa = null;
 		eu.gesticular(false);
 		if (outra.par == this)
 			outra.separar();
@@ -500,14 +502,14 @@ abstract class Rotina {
 		if (!puxa || agora < proximaFala)
 			return;
 		minhaVez = !minhaVez;
-		if (resposta >= 0) {
-			par.eu.dizer(DadosDaVila.prosa(resposta, 1));
-			resposta = -1;
+		if (prosa != null) {
+			par.eu.dizer(Textos.t(prosa + ".b"));
+			prosa = null;
 			proximaFala = agora + FALA;
 		} else if (perto != null && par instanceof Morador && sorte.nextInt(3) == 0 && Povo.podeOuvir(perto.getUUID(), agora, 2 * FALA)) {
 			minhaVez = true;
-			resposta = sorte.nextInt(DadosDaVila.PROSAS);
-			eu.dizer(DadosDaVila.prosa(resposta, 0));
+			prosa = DadosDaVila.prosa(eu.estilo(), sorte);
+			eu.dizer(Textos.t(prosa + ".a"));
 			proximaFala = agora + FALA;
 		} else
 			proximaFala = agora + GESTO + sorte.nextInt(GESTO);
@@ -552,7 +554,7 @@ abstract class Rotina {
 		olhado = !parada() ? null : par != null && par.eu.closerThan(eu, 2 * JUNTAS) ? par.eu : p != null ? p : distracao(agora);
 		if (companhia() != null)
 			prosear(mundo, agora, p);
-		if (p == null || conversa != null || resposta >= 0 || agora < proximoOi || voltando)
+		if (p == null || conversa != null || prosa != null || agora < proximoOi || voltando)
 			return;
 		final String quando = companhia() != null ? null : oi(mundo, Povo.hora(mundo)); // nulo: só acena, como quem vende e quem está de prosa
 		if (!Povo.podeCumprimentar(p.getUUID(), agora, quando != null))
@@ -562,7 +564,7 @@ abstract class Rotina {
 		conversaAte = agora + OI;
 		acenar(ACENO);
 		if (quando != null)
-			eu.dizer(DadosDaVila.oi(quando, sorte));
+			eu.dizer(DadosDaVila.oi(eu.povo(), quando, sorte));
 	}
 
 	/** Sozinha e parada, ela olha quem passa na frente dela, e às vezes para o nada. */

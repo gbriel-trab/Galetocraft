@@ -40,6 +40,7 @@ import net.minecraft.world.item.ItemStack;
  */
 class LucroTest {
 	private static final DadosComercio D = DadosComercio.get();
+	private static final List<DadosComercio.Banca> BANCAS = ComercioTest.TODAS.stream().map(ComercioTest.Uma::banca).toList();
 
 	/** Uma receita: de cada ingrediente, os itens que servem. */
 	private record Receita(String nome, String faz, int quantos, List<Set<String>> pede) {}
@@ -197,13 +198,13 @@ class LucroTest {
 
 	@Test
 	void ninguemLucraSoComprandoETransformando() throws IOException, URISyntaxException {
-		assertEquals(List.of(), daLucro(D.bancas().values(), RECEITAS, true, 1.000001), "com o maior desconto que existe");
+		assertEquals(List.of(), daLucro(BANCAS, RECEITAS, true, 1.000001), "com o maior desconto que existe");
 	}
 
 	/** "Quem vende cobra pelo menos o dobro do que alguém paga", mesmo passando pela bancada. */
 	@Test
 	void vendeSePeloDobroDoQueSePaga() throws IOException, URISyntaxException {
-		assertEquals(List.of(), daLucro(D.bancas().values(), RECEITAS, false, 2), "a preço de tabela");
+		assertEquals(List.of(), daLucro(BANCAS, RECEITAS, false, 2), "a preço de tabela");
 	}
 
 	/** A regra pega mesmo: com fardo de feno barato ou trigo caro demais, ela reclama. */
@@ -211,7 +212,7 @@ class LucroTest {
 	void aRegraDoLucroFunciona() throws IOException, URISyntaxException {
 		final DadosComercio.Banca feno = new DadosComercio.Banca(0, 24000, false, false, List.of(),
 				List.of(new Mercadoria(new Lote("minecraft:hay_block", 4), 20)), Map.of(), 2, List.of(),
-				List.of(new Mercadoria(new Lote("minecraft:wheat", 16), 10)), List.of(), List.of());
+				List.of(new Mercadoria(new Lote("minecraft:wheat", 16), 10)), List.of(), List.of(), List.of());
 		// 4 fardos = 36 trigos por 14 Grãos (30% de desconto): vendendo, 22 Grãos
 		assertEquals(1, daLucro(List.of(feno), RECEITAS, true, 1).size());
 		assertEquals(List.of(), daLucro(List.of(feno), List.of(), true, 1), "sem a receita não há caminho");

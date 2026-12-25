@@ -34,6 +34,8 @@ import org.jspecify.annotations.Nullable;
 public class PovoEntity extends GenteEntity {
 	private static final EntityDataAccessor<String> OFICIO = SynchedEntityData.defineId(PovoEntity.class, EntityDataSerializers.STRING);
 	private static final EntityDataAccessor<Integer> CORPO = SynchedEntityData.defineId(PovoEntity.class, EntityDataSerializers.INT);
+	/** {@link Pessoa#cara} */
+	private static final EntityDataAccessor<String> CARA = SynchedEntityData.defineId(PovoEntity.class, EntityDataSerializers.STRING);
 	private static final EntityDataAccessor<Byte> ESTADO = SynchedEntityData.defineId(PovoEntity.class, EntityDataSerializers.BYTE);
 	/** O que ela está dizendo (vazio = calada). Vai pronto, na língua de cada um: é um Component. */
 	private static final EntityDataAccessor<Component> FALA = SynchedEntityData.defineId(PovoEntity.class, EntityDataSerializers.COMPONENT);
@@ -74,6 +76,7 @@ public class PovoEntity extends GenteEntity {
 		super.defineSynchedData(b);
 		b.define(OFICIO, Oficio.MORADOR.id());
 		b.define(CORPO, 0);
+		b.define(CARA, "");
 		b.define(ESTADO, (byte) 0);
 		b.define(FALA, Component.empty());
 	}
@@ -89,14 +92,30 @@ public class PovoEntity extends GenteEntity {
 		return entityData.get(CORPO);
 	}
 
-	/** Define quem ela é. O nome é nome de gente ("Dona Zefa") e aparece quando se olha para ela. */
-	public void definir(Oficio oficio, int corpo, Component nome) {
-		entityData.set(OFICIO, oficio.id());
-		entityData.set(CORPO, Math.floorMod(corpo, oficio.corpos));
-		setCustomName(nome);
+	/** {@link Pessoa#cara} */
+	public String cara() {
+		return entityData.get(CARA);
 	}
 
-	/** A que vila ela pertence: o estilo ("sertao", "serra", "fazenda", "rio", "colonia", "praia") e o meio da praça. */
+	/** De que povo do mundo ela é; vazio = a gente de sempre. */
+	public String povo() {
+		return Pessoa.povo(cara());
+	}
+
+	/** Define quem ela é. O nome é nome de gente ("Dona Zefa") e aparece quando se olha para ela. */
+	public void definir(Pessoa quem) {
+		entityData.set(OFICIO, quem.oficio().id());
+		entityData.set(CORPO, Math.floorMod(quem.corpo(), quem.oficio().corpos));
+		entityData.set(CARA, quem.cara());
+		setCustomName(quem.nome());
+	}
+
+	/** Alguém da gente de sempre. */
+	public void definir(Oficio oficio, int corpo, Component nome) {
+		definir(new Pessoa(oficio, corpo, "", nome));
+	}
+
+	/** A que vila ela pertence: o estilo dela e o meio da praça. */
 	public void morar(String estilo, BlockPos vila) {
 		this.estilo = estilo;
 		this.vila = vila.immutable();
