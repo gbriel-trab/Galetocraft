@@ -19,6 +19,7 @@ Uso (na raiz do repositório):
                        aditivos; quem flutua (Libelocó e Wukocó) não cisca. O 'levantar' começa na pose em que o 'desmaio'
                        termina e acaba na pose neutra
      dancar, dancar_par   o arrasta-pé, em laço, para quem abre e para o par (ferramentas/animacao/danca.py)
+     trabalho_<talento>   os dez gestos do trabalho, aditivos, com o golpe na metade (ferramentas/animacao/trabalho.py)
 3. Escreve galetocraft_dados/animacoes.json: a duração de cada clipe, a velocidade de chão natural do andar e do correr
    (o GaloEntity acelera ou freia o passo por ela, para o pé não patinar), o anel em que as estrelas do fim da Rinha giram
    em volta da cabeça de quem caiu, as cores das penas que ele solta quando se sacode e o espaço que ele pede para dançar.
@@ -37,6 +38,7 @@ from rig import Rig
 from galo import Gerador
 from gerar import ASSETS, perfil
 from danca import dancar
+from trabalho import trabalhar
 
 APROVADOS = RAIZ / "modelos/aprovados"
 DADOS = RAIZ / "galetocraft/src/main/resources/galetocraft_dados"
@@ -481,6 +483,9 @@ def integrar(m, altura):
         saida.append(a)
     danca, espaco = dancar(rig, anims, altura)
     saida += danca
+    for a, fechados in trabalhar(id_, rig, anims, altura):
+        if fechados: olhos(a, olho, {0: 0, **{t: f for de, ate in fechados for t, f in ((de, 1), (ate, 0))}, a.duracao: 0}, aditiva=True)
+        saida.append(a)
     estilo.salvar(ASSETS / f"geckolib/animations/entity/{id_}_vida.animation.json", id_, saida)
     if not (ASSETS / f"textures/item/{id_}_spawn_egg.png").exists():
         item_ovo(id_, ASSETS / f"textures/entity/{id_}.png")

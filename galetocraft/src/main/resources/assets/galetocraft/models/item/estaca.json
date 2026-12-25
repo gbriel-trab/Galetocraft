@@ -1,3 +1,22 @@
 {
-  "parent": "galetocraft:block/trabalho/estaca"
+  "parent": "galetocraft:block/trabalho/estaca",
+  "display": {
+    "gui": {
+      "rotation": [
+        24,
+        212,
+        0
+      ],
+      "translation": [
+        0,
+        -2.2,
+        0
+      ],
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    }
+  }
 }

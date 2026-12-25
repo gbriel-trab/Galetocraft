@@ -147,6 +147,7 @@ public class GaletocraftClient implements ClientModInitializer {
 		br.galetocraft.client.casa.GaletoNoColo.registrar();
 
 		// ---- a base: postos ----
+		br.galetocraft.trabalho.base.PostosDaBase.todos().forEach(b -> BlockRenderLayerMap.putBlock(b, ChunkSectionLayer.CUTOUT));
 		MenuScreens.register(br.galetocraft.trabalho.base.PostoMenu.tipo(), br.galetocraft.client.tela.TelaPosto::new);
 		ClientPlayNetworking.registerGlobalReceiver(br.galetocraft.trabalho.base.BaseNaTela.Estado.TIPO, (pacote, ctx) -> {
 			if (ctx.client().screen instanceof br.galetocraft.client.tela.TelaTurma tela)

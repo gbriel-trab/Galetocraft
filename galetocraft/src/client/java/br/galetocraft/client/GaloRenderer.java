@@ -5,6 +5,7 @@ import java.util.List;
 
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.client.captura.FeixeDaPena;
+import br.galetocraft.client.trabalho.CargaNaCabeca;
 import br.galetocraft.entidade.GaloEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
@@ -68,6 +69,8 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 	private static final DataTicket<Boolean> RIVAL = DataTicket.create("galetocraft_rival", Boolean.class);
 	/** Está na mira do jogador: o nome e o nível aparecem em cima dele, sem atravessar parede. */
 	private static final DataTicket<Boolean> NA_MIRA = DataTicket.create("galetocraft_na_mira", Boolean.class);
+	/** Quanto o gesto de trabalho manda na cabeça: enquanto bica, ele não vira o pescoço para olhar. */
+	private static final DataTicket<Float> ATENTO = DataTicket.create("galetocraft_atento", Float.class);
 	private static final DataTicket<Float> CRISTA_BAIXA = DataTicket.create("galetocraft_crista_baixa", Float.class);
 	/** O feixe de uma Pena o segura. */
 	private static final DataTicket<FeixeDaPena.Preso> PRESO = DataTicket.create("galetocraft_preso", FeixeDaPena.Preso.class);
@@ -93,6 +96,7 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 	public GaloRenderer(EntityRendererProvider.Context contexto, String especie, float alturaCaixa, float sombra) {
 		super(contexto, new Modelo<>(especie));
 		withRenderLayer(BrilhoParcialGeoLayer::new);
+		withRenderLayer(desenho -> new CargaNaCabeca<>(desenho, alturaCaixa, () -> this.escala));
 		if (especie.equals(br.galetocraft.vila.passagem.Passagem.galetoDoMascate()))
 			withRenderLayer(desenho -> new br.galetocraft.client.vila.passagem.CargaDoMascate<>(desenho, contexto));
 		this.alturaCaixa = alturaCaixa;
@@ -218,6 +222,7 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 		estado.addGeckolibData(DORMINDO, animavel instanceof GaloEntity galo && (galo.isDormindo() || galo.isDesmaiado() || galo.isLevantando()));
 		estado.addGeckolibData(RIVAL, animavel instanceof GaloEntity galo && galo.papel().rival());
 		estado.addGeckolibData(NA_MIRA, animavel == NivelNaMira.alvo());
+		estado.addGeckolibData(ATENTO, animavel instanceof GaloEntity galo ? galo.atento(estado.getAnimatableAge()) : 0f);
 		estado.addGeckolibData(CRISTA_BAIXA, animavel instanceof GaloEntity galo ? galo.cristaBaixa(partialTick) : 0f);
 		estado.addGeckolibData(MONTARIA, animavel instanceof GaloEntity galo && galo.montaria() ? galo : null);
 		final FeixeDaPena.Preso preso = animavel instanceof GaloEntity galo ? FeixeDaPena.preso(galo, partialTick) : null;
@@ -328,8 +333,9 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 		if (info.getOrDefaultGeckolibData(DORMINDO, false) || info.getOrDefaultGeckolibData(DataTickets.IS_DEAD_OR_DYING, false))
 			return;
 
-		final float cima = Math.clamp(info.getOrDefaultGeckolibData(DataTickets.ENTITY_PITCH, 0f), -OLHAR_CIMA, OLHAR_BAIXO) * GRAU;
-		final float lado = Math.clamp(info.getOrDefaultGeckolibData(DataTickets.ENTITY_YAW, 0f), -OLHAR_LADO, OLHAR_LADO) * GRAU;
+		final float olha = (1 - 0.85f * info.getOrDefaultGeckolibData(ATENTO, 0f)) * GRAU;
+		final float cima = Math.clamp(info.getOrDefaultGeckolibData(DataTickets.ENTITY_PITCH, 0f), -OLHAR_CIMA, OLHAR_BAIXO) * olha;
+		final float lado = Math.clamp(info.getOrDefaultGeckolibData(DataTickets.ENTITY_YAW, 0f), -OLHAR_LADO, OLHAR_LADO) * olha;
 
 		ossos.ifPresent("pescoco", osso -> {
 			osso.setRotX(osso.getRotX() - cima * OLHAR_PESCOCO);

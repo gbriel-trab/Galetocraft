@@ -22,6 +22,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 import br.galetocraft.entidade.GaloEntity;
+import br.galetocraft.trabalho.Talento;
 import org.junit.jupiter.api.Test;
 
 /** Os clipes que o fim da Rinha emenda um no outro (ideia 14), nas 24 espécies. */
@@ -130,5 +131,47 @@ class AnimacoesTest {
 			}
 			assertTrue(f.danca().frente() > 0.3 && f.danca().roda() >= f.danca().frente() * 0.9 && f.danca().lado() > 0.5, e.id());
 		}
+	}
+
+	/** Os dez gestos do trabalho, nas 24: curtos, começam e acabam na pose neutra (somam por cima de qualquer pose) e batem na metade. */
+	@Test
+	void asVinteEQuatroTemOsDezGestosDoTrabalho() throws IOException {
+		for (Especie e : DadosGaletocraft.get().especies()) {
+			final JsonObject clipes = clipes(e.id());
+			for (Talento t : Talento.values()) {
+				final String nome = "trabalho_" + t.id(), onde = e.id() + " " + nome;
+				final JsonObject clipe = clipes.getAsJsonObject("animation." + e.id() + "." + nome);
+				assertNotNull(clipe, onde);
+				assertTrue(!clipe.has("loop") || !clipe.get("loop").getAsBoolean(), onde + ": um golpe só");
+				final int ticks = Animacoes.de(e.id()).ticks(nome);
+				assertTrue(ticks >= 16 && ticks <= 24 && ticks % 2 == 0, onde + ": " + ticks + " ticks");
+				assertEquals(ticks, clipe.get("animation_length").getAsDouble() * 20, 1e-6, onde);
+				final JsonObject ossos = clipe.getAsJsonObject("bones");
+				assertTrue(ossos.size() >= 6, onde + ": o corpo todo entra no gesto");
+				for (String peca : ossos.keySet())
+					for (String canal : List.of("rotation", "position", "scale")) {
+						final double[] a = pose(clipe, peca, canal, false), b = pose(clipe, peca, canal, true);
+						// o giro leva o repouso do osso somado; por isso ele é comparado com ele mesmo
+						assertArrayEquals(a, b, 0.15, onde + " " + peca + " " + canal + ": acaba onde começou");
+						if (canal.equals("position"))
+							assertArrayEquals(new double[3], a, 0.05, onde + " " + peca + ": começa no lugar");
+						if (canal.equals("scale"))
+							assertArrayEquals(new double[] { 1, 1, 1 }, a, 0.02, onde + " " + peca + ": começa do tamanho dele");
+					}
+				if (t == Talento.MINA || t == Talento.PESCA)
+					assertEquals(ticks / 40.0, maisBaixo(ossos.getAsJsonObject("corpo").getAsJsonObject("rotation")), 0.051, onde + ": a bicada cai na metade");
+			}
+		}
+	}
+
+	/** A hora da chave em que o osso está mais inclinado para a frente. */
+	private static double maisBaixo(JsonObject chaves) {
+		double hora = 0, maior = -999;
+		for (var c : chaves.asMap().entrySet())
+			if (c.getValue().isJsonArray() && c.getValue().getAsJsonArray().get(0).getAsDouble() > maior) {
+				maior = c.getValue().getAsJsonArray().get(0).getAsDouble();
+				hora = Double.parseDouble(c.getKey());
+			}
+		return hora;
 	}
 }
