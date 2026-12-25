@@ -240,7 +240,8 @@ public final class ItensCena implements CenaNoJogo {
 		palco.conferir(!pode("broa_de_fuba") && !pode("caldo_de_cana"), "inteiro, ele não precisa de Broa nem de Caldo");
 		servidor(p -> AcessoRinha.deixar(p, 40, 35, "Queimadura"));
 		final JsonArray vigor = item("broa_de_fuba").getAsJsonArray("vigor");
-		palco.conferirIgual(50, vigor.get(1).getAsInt() - vigor.get(0).getAsInt(), "a Broa devolve metade do Vigor");
+		// cada ponta da barra é arredondada sozinha, e o Vigor cheio muda com o Sangue sorteado: até 1 ponto de diferença (a conta exata está em AgradosTest)
+		palco.conferir(Math.abs(vigor.get(1).getAsInt() - vigor.get(0).getAsInt() - 50) <= 1, "a Broa devolve metade do Vigor: " + vigor);
 		palco.conferirIgual("Vigor " + vigor.get(0) + "% → " + vigor.get(1) + "%", item("broa_de_fuba").get("efeito").getAsString(), "e diz o resultado antes");
 		abrir("itens");
 		palco.foto("menu");
