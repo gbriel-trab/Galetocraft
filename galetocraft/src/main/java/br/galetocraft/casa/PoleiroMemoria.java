@@ -20,12 +20,16 @@ import br.galetocraft.trabalho.base.Turma;
 import br.galetocraft.vila.DadosDaVila;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.Util;
 import net.minecraft.world.Containers;
@@ -34,6 +38,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
@@ -109,8 +114,30 @@ public final class PoleiroMemoria extends BlockEntity {
 	public void base(Base nova) {
 		if (nova.equals(base))
 			return;
+		final boolean subiu = nova.nivel() != base.nivel();
 		base = nova;
 		setChanged();
+		if (subiu)
+			contar();
+	}
+
+	/** De quem é e até onde a base alcança: é tudo o que o cliente sabe de um poleiro. */
+	private void contar() {
+		if (level instanceof ServerLevel mundo)
+			mundo.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+	}
+
+	@Override
+	public CompoundTag getUpdateTag(HolderLookup.Provider registros) {
+		final TagValueOutput saida = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registros);
+		saida.storeNullable("dono", UUIDUtil.CODEC, dono);
+		saida.store("base", Base.CODEC, Base.NOVA.noNivel(base.nivel()));
+		return saida.buildResult();
+	}
+
+	@Override
+	public ClientboundBlockEntityDataPacket getUpdatePacket() {
+		return ClientboundBlockEntityDataPacket.create(this);
 	}
 
 	public Turma turma() {
@@ -146,6 +173,7 @@ public final class PoleiroMemoria extends BlockEntity {
 		dono = jogador.getUUID();
 		nomeDoDono = jogador.getPlainTextName();
 		setChanged();
+		contar();
 	}
 
 	GlobalPos lugar() {

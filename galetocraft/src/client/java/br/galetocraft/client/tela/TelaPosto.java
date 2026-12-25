@@ -39,7 +39,8 @@ import org.jspecify.annotations.Nullable;
  */
 public final class TelaPosto extends AbstractContainerScreen<PostoMenu> implements TelaDaCasa {
 	/** O quadro de quem trabalha aqui, o interruptor, a barrinha e a faixa do recado, a partir do canto da tela. */
-	private static final int QUADRO = 42, QUADRO_X = 9, QUADRO_Y = 16, LADO_X = 57, CHAVE_L = 20, CHAVE_A = 11, BARRA_Y = 64, FAIXA_Y = 88, FAIXA_A = 20;
+	private static final int QUADRO = 42, QUADRO_X = 9, QUADRO_Y = 16, LADO_X = 57, BARRA_Y = 64, FAIXA_Y = 88, FAIXA_A = 20;
+	static final int CHAVE_L = 20, CHAVE_A = 11;
 	/** O que ele serve em volta: o canto, e quantos desenhos cabem por fila. */
 	private static final int SERVE_X = 82, SERVE_Y = 18, POR_FILA = 4;
 	private static final int FUNDO = 0xFF1A0E08, SOMBRA = 0x70140A04;

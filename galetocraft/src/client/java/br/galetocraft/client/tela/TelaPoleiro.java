@@ -35,8 +35,8 @@ import net.minecraft.world.phys.Vec3;
  */
 public class TelaPoleiro extends TelaBase {
 	private static final int CELULA = 34, FIGURA = 32, MARGEM = 12, BARRA = 12, CENA_A = 60;
-	/** Altura de tudo o que não é ninho. */
-	private static final int FIXO = 106;
+	/** Altura das abas, na tela do dono, e de tudo o que não é ninho nela. */
+	private static final int ABAS = 18, FIXO = 106 + ABAS;
 	private static final int VOO = 240, INTEIRO = 0xFFFFFFFF, FANTASMA = 0x58FFFFFF;
 	/** Mais longe que isto a tela fecha (o servidor aceita até 8 blocos). */
 	private static final double LONGE = 7.5;
@@ -68,9 +68,9 @@ public class TelaPoleiro extends TelaBase {
 	@Override
 	protected void init() {
 		colunas = vagasNaTela();
-		linhas = aberto.meu() ? Math.clamp((height - 12 - FIXO) / CELULA, 2, 5) : 0;
+		linhas = aberto.meu() ? linhas(height) : 0;
 		largura = colunas * CELULA + 2 * MARGEM + (aberto.meu() ? BARRA : 0);
-		altura = aberto.meu() ? FIXO + linhas * CELULA : CENA_A + 26;
+		altura = aberto.meu() ? altura(height) : CENA_A + 26;
 		x0 = (width - largura) / 2;
 		y0 = (height - altura) / 2 + 4;
 		ninhosX = x0 + MARGEM;
@@ -78,8 +78,17 @@ public class TelaPoleiro extends TelaBase {
 		vagasX = x0 + (largura - colunas * CELULA) / 2;
 	}
 
+	private static int linhas(int janela) {
+		return Math.clamp((janela - 12 - FIXO) / CELULA, 2, 5);
+	}
+
+	/** A altura da tábua do dono numa janela desta altura: a mesma nas duas abas. */
+	static int altura(int janela) {
+		return FIXO + linhas(janela) * CELULA;
+	}
+
 	private int cenaY() {
-		return y0 + 14;
+		return y0 + 14 + (aberto.meu() ? ABAS : 0);
 	}
 
 	/** O pé de quem está na vara. */
@@ -178,6 +187,7 @@ public class TelaPoleiro extends TelaBase {
 		final GlobalPos aqui = aqui();
 		arrumar(eq, casas, aqui);
 		titulo(g, title.getString() + "  " + casas.size() + "/" + vagas);
+		TelaTurma.abas(g, toque, font, x0 + largura / 2, y0, false, mx, my, () -> minecraft.setScreen(new TelaTurma(aberto)));
 
 		// as vagas: quem mora aqui, quem mora em outro poleiro, as livres e as que um Mestre ainda guarda
 		final int ocupadas = (int) lugares.stream().filter(l -> !l.ninho()).count();

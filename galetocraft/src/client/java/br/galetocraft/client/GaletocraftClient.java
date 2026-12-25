@@ -148,6 +148,11 @@ public class GaletocraftClient implements ClientModInitializer {
 
 		// ---- a base: postos ----
 		MenuScreens.register(br.galetocraft.trabalho.base.PostoMenu.tipo(), br.galetocraft.client.tela.TelaPosto::new);
+		ClientPlayNetworking.registerGlobalReceiver(br.galetocraft.trabalho.base.BaseNaTela.Estado.TIPO, (pacote, ctx) -> {
+			if (ctx.client().screen instanceof br.galetocraft.client.tela.TelaTurma tela)
+				tela.receber(pacote);
+		});
+		br.galetocraft.client.casa.BaseNoMundo.registrar();
 
 		// ---- desafios: cadeira, Noite dos sete, escada e espantalho ----
 		br.galetocraft.client.tela.TelaEstandarte.ouvir();

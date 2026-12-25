@@ -46,6 +46,11 @@ public record Base(int nivel, int servicos, Set<Talento> trabalhos, int obras, S
 			Codec.LONG.optionalFieldOf("comeu", 0L).forGetter(Base::comeu),
 			Codec.unboundedMap(UUIDUtil.STRING_CODEC, BlockPos.CODEC).optionalFieldOf("fixos", Map.of()).forGetter(Base::fixos)).apply(i, Base::new));
 
+	/** A mesma base, neste nível. */
+	public Base noNivel(int qual) {
+		return new Base(qual, servicos, trabalhos, obras, feitas, comeu, fixos);
+	}
+
 	public int raio() {
 		return BaseRegras.raio(nivel);
 	}

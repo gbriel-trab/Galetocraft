@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 
 import com.mojang.serialization.Codec;
@@ -344,6 +345,11 @@ public abstract class PostoMemoria extends BlockEntity implements Ponto {
 	/** Quantos segundos faltam para o próximo serviço, arredondando para cima (0 = parado). */
 	public final int faltam() {
 		return velocidade <= 0 ? 0 : (int) Math.ceil((1 - barra(0)) / velocidade / 20);
+	}
+
+	/** Este posto na lista da aba Base. */
+	final BaseNaTela.Linha linha(List<UUID> presos) {
+		return new BaseNaTela.Linha(worldPosition, getBlockState().getBlock().asItem(), talento().id(), turma, Optional.ofNullable(visto), ligado, barra(0), velocidade, presos);
 	}
 
 	@Override

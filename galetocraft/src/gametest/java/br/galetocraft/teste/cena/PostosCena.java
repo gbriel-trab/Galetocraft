@@ -159,6 +159,7 @@ public final class PostosCena implements CenaNoJogo {
 
 	private void montar() {
 		palco.comando("gamemode creative @p");
+		palco.comando("tp @p 0.5 -60 9.5 180 0");
 		palco.comando("gamerule advance_time false");
 		palco.fazerNoServidor(p -> {
 			p.setAttached(Plumas.TIPO, Plumas.MESTRES);

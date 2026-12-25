@@ -109,6 +109,7 @@ public final class Turma {
 	/** Só carregar a classe já registra o que ela salva: sem isto antes de o mundo abrir, o que estava salvo se perde. */
 	public static void registrar() {
 		GaletocraftMod.LOGGER.debug("Base: {} {} {}", NIVEL, ONDE, GUARDADAS);
+		BaseNaTela.registrar();
 	}
 
 	/** O nível da melhor base que este jogador já teve. */
@@ -329,10 +330,10 @@ public final class Turma {
 
 	// ---------------------------------------------------------------- o cocho
 
-	/** Uma vez por dia, cada morador come uma porção, se há para todos no mesmo cocho. */
+	/** Uma vez por dia, já de manhã, cada morador come uma porção, se há para todos no mesmo cocho. */
 	private void comer(ServerLevel mundo, long hoje) {
 		final int bocas = casa.retratos().size();
-		if (bocas > 0 && casa.base().comeu() != hoje)
+		if (bocas > 0 && casa.base().comeu() != hoje && (PoleiroRegras.hora(mundo) == PoleiroRegras.Hora.DIA || mundo.dimensionType().hasFixedTime()))
 			cochos.stream().filter(c -> c.comer(bocas)).findFirst().ifPresent(c -> {
 				casa.base(casa.base().comComida(hoje));
 				casa.servir(c.getBlockPos(), mundo.getGameTime());
@@ -534,6 +535,17 @@ public final class Turma {
 	}
 
 	// ---------------------------------------------------------------- para o corpo de cada um e para as telas
+
+	/** O que a aba Base mostra agora. */
+	BaseNaTela.Estado estado(ServerLevel mundo) {
+		final Map<UUID, String> livres = new HashMap<>();
+		carregam.keySet().forEach(id -> livres.put(id, Talento.CARGA.id()));
+		cuidam.keySet().forEach(id -> livres.put(id, Talento.CUIDADO.id()));
+		return new BaseNaTela.Estado(casa.getBlockPos(), casa.base().nivel(),
+				BaseRegras.metas(casa.base().nivel()).stream().map(m -> new BaseNaTela.Alvo(conta(mundo, m.conta()), m.ou() == null ? 0 : conta(mundo, m.ou().conta()), cumprida(mundo, m))).toList(),
+				postos.stream().filter(p -> !p.isRemoved()).map(p -> p.linha(casa.base().fixos().entrySet().stream().filter(e -> e.getValue().equals(p.getBlockPos())).map(Map.Entry::getKey).toList()))
+						.toList(), livres);
+	}
 
 	/** O posto deste morador agora (null = nenhum). */
 	public @Nullable PostoMemoria postoDe(UUID galeto) {
