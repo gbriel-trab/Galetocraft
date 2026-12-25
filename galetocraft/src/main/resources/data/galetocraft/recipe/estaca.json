@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "minecraft:wheat",
+    "G": "minecraft:stick",
+    "F": "minecraft:stone_hoe",
+    "T": "#minecraft:logs"
+  },
+  "pattern": [
+    " P ",
+    "GFG",
+    " T "
+  ],
+  "result": {
+    "id": "galetocraft:estaca",
+    "count": 1
+  }
+}

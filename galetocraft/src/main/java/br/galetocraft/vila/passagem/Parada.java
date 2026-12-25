@@ -5,8 +5,8 @@ import java.util.Set;
 import java.util.UUID;
 
 import br.galetocraft.vila.Oficio;
+import br.galetocraft.vila.Pessoa;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -18,9 +18,8 @@ import org.jspecify.annotations.Nullable;
 final class Parada {
 	final ServerLevel mundo;
 	final long dia;
+	final Pessoa quem;
 	final Oficio oficio;
-	final int corpo;
-	final Component nome;
 	/** A feira de que ela faz parte; null = veio até um jogador. */
 	final @Nullable Feira feira;
 	/** Quem já a viu: só eles a têm no mapa. */
@@ -37,12 +36,11 @@ final class Parada {
 	/** Já guardou tudo e foi embora: hoje não volta. */
 	boolean foi;
 
-	Parada(ServerLevel mundo, long dia, Oficio oficio, int corpo, Component nome, @Nullable Feira feira) {
+	Parada(ServerLevel mundo, long dia, Pessoa quem, @Nullable Feira feira) {
 		this.mundo = mundo;
 		this.dia = dia;
-		this.oficio = oficio;
-		this.corpo = corpo;
-		this.nome = nome;
+		this.quem = quem;
+		this.oficio = quem.oficio();
 		this.feira = feira;
 	}
 

@@ -200,7 +200,7 @@ final class Passivas {
 		// Espinheiro Territorial: golpe físico fere quem bateu e deixa mais um espinho para quem entrar por troca
 		if (e(def, "espinhoco") && !magico(g)) {
 			final String passiva = def.especie.passiva(ctx.lingua());
-			final int perda = Math.min(atk.hp, (int) Math.ceil(atk.hpMax * ESPINHO_EM_QUEM_BATE - 1e-9));
+			final int perda = atk.aguenta((int) Math.ceil(atk.vigorDeUm() * ESPINHO_EM_QUEM_BATE - 1e-9));
 			if (perda > 0) {
 				atk.hp -= perda;
 				ctx.nota(new MotorSuporte.Nota(ctx.t("motor.passiva.espetou", passiva, ctx.nome(atk), perda), atk, MotorSuporte.Visual.ARMADILHA));

@@ -6,10 +6,11 @@ ruas sobem e descem com o morro, de degrau em degrau (estrada.py).
 import json
 import shutil
 
-from . import barracas, montagem, tracado as T
+from . import barracas, lida, montagem, tracado as T
 from .jogo import NOSSOS
-from .kit import DO_LUGAR
-from .montagem import CHAO_DE_RUA, por_dentro
+from .kit import CHAO, DO_LUGAR
+from .montagem import CHAO_DE_RUA, de_dentro, por_dentro
+from .pecas import Peca
 
 NS = "galetocraft:"
 VAZIO = "minecraft:empty"
@@ -19,7 +20,8 @@ MATO = {"minecraft:" + b for b in ("grass_block", "dirt", "podzol", "moss_block"
 TAMANHOS = dict(sitio=dict(size=3, alcance=64), vila=dict(size=3, alcance=80), cidade=dict(size=4, alcance=104))
 PARTE = NS + "parte"
 ESPALHA = dict(povoados=dict(spacing=48, separation=20, salt=10387312), cidades=dict(spacing=100, separation=40, salt=77001122))
-PESO = dict(sitio=6, vila=4)
+PESO = dict(sitio=3, vila=2, cidade=1)                                           # dos seis primeiros estilos; o de um povo está no arquivo de dados dele
+DADOS = NOSSOS / "galetocraft_dados"
 
 
 def moram(p):
@@ -30,7 +32,7 @@ def moram(p):
 class Obra:
     def __init__(self, modulo):
         self.m, self.e = modulo, modulo.E
-        self.pecas, self.lotes, self.conjuntos, self.solo = {}, {}, {}, set()
+        self.pecas, self.lotes, self.conjuntos, self.solo, self.erros = {}, {}, {}, set(), []
         self.raiz = NS + "vila/%s/" % self.e.id
         self.do_lugar = self.e.chao == DO_LUGAR
 
@@ -38,11 +40,19 @@ class Obra:
     def peca(self, nome, p, solta=False, **praca):
         """solta: a peça sobe e desce com o morro (rua)."""
         if any(t in ("capacho", "banca", "ladrilho") for t, *_ in p.marcas):
-            p.lembrar(self.e.id, **praca)
-        fora = () if p.pronta else p.fechar().vaza()                             # um pedaço de peça já foi conferido inteiro
-        assert not fora, "a água de %s escorreria para fora em %s" % (nome, fora[:4])
-        ruins = montagem.sem_assento(p)
-        assert not ruins, "%s: ninguém senta direito em %s" % (nome, ruins)
+            lida.marcar(p, de_dentro(self, p)).lembrar(self.e.id, **praca)
+        try:                                                                    # tudo o que está errado sai de uma vez só
+            fora = () if p.pronta else p.fechar().vaza()                         # um pedaço de peça já foi conferido inteiro
+            if fora:
+                self.erros.append("a água de %s escorreria para fora em %s" % (nome, fora[:4]))
+            caem = p.sem_apoio()
+            if caem:
+                self.erros.append("%s: cai ou se solta quando alguém mexe do lado: %s" % (nome, caem[:4]))
+            ruins = montagem.sem_assento(p)
+            if ruins:
+                self.erros.append("%s: ninguém senta direito em %s" % (nome, ruins))
+        except AssertionError as e:
+            self.erros.append("%s: %s" % (nome, e))
         self.pecas[nome] = p
         if solta:
             self.solo.add(nome)
@@ -159,6 +169,24 @@ class Obra:
         comuns = {k: self.raiz + k for k in ("marco", "bosque", "terreiro", "verde", "benzedeira")}
         return {**comuns, **feira, **{k: self.raiz + tamanho + "/" + k for k in proprios}}
 
+    def plantas(self):
+        """As casas soltas que um galeto levanta na base de alguém: {nome: peça}. Só o que se vê: sem alicerce, sem ar e sem nada que chame gente.
+
+        A camada 0 é a do chão, a que troca a grama: ali só há bloco onde a casa pisa.
+        """
+        r = {}
+        for nome, f in getattr(self.m, "PLANTAS", {}).items():
+            p = f(self.e.cores[0]).fechar()
+            b = {k: v for k, v in p.b.items() if k[1] >= CHAO and v[0] != "minecraft:air"}
+            chama = [k for k, v in b.items() if v[0].split(":")[1] in ("capacho", "ladrilho", "banca", "poleiro", "waxed_copper_bulb") or "LootTable" in (v[2] or {})]
+            assert not chama, "a planta %s chama gente ou guarda coisa em %s" % (nome, chama[:4])
+            assert 150 <= len(b) <= 400, "a planta %s tem %d blocos (o combinado é de 150 a 400)" % (nome, len(b))
+            de = [min(k[i] for k in b) for i in (0, 2)]
+            r[nome] = q = Peca(max(k[0] for k in b) - de[0] + 1, max(k[1] for k in b) - CHAO + 1, max(k[2] for k in b) - de[1] + 1)
+            q.b, q.pronta = {(x - de[0], y - CHAO, z - de[1]): v for (x, y, z), v in b.items()}, True
+            assert not q.sem_apoio(), "a planta %s tem coisa que cai: %s" % (nome, q.sem_apoio()[:4])
+        return r
+
     # ---- arquivos
     def calcada(self):
         """O que se pisa nas ruas e na praça, fora o mato: disto o povo varre a neve (vila/Varrida.java)."""
@@ -184,6 +212,8 @@ class Obra:
         r = {}
         for nome, p in self.pecas.items():
             r["galetocraft/structure/vila/%s/%s.nbt" % (self.e.id, nome)] = p.bytes()
+        for nome, p in self.plantas().items():
+            r["galetocraft/structure/planta/%s/%s.nbt" % (self.e.id, nome)] = p.bytes()
         for nome, l in self.conjuntos.items():
             r["galetocraft/worldgen/template_pool/vila/%s/%s.json" % (self.e.id, nome)] = dict(fallback=VAZIO, elements=[dict(element=self.elemento(n), weight=w) for n, w in l])
         for t, v in TAMANHOS.items():
@@ -196,8 +226,14 @@ class Obra:
         return r
 
 
-def gerais(estilos, calcada):
-    """O que não é de um estilo só. calcada: os blocos calçados de todos eles."""
+def peso(estilo):
+    """De quantas em quantas vezes sai uma vila deste estilo, entre os que moram no mesmo bioma."""
+    f = DADOS / "povos" / (estilo + ".json")
+    return json.loads(f.read_text(encoding="utf-8"))["peso"] if f.is_file() else PESO
+
+
+def gerais(estilos, calcada, tambem_rua=()):
+    """O que não é de um estilo só. calcada: os blocos calçados de todos eles; tambem_rua: os de rua e degrau que algum deles pôs a mais."""
     def espalha(quem, **mais):
         return dict(type="minecraft:random_spread", **ESPALHA[quem], **mais)
 
@@ -205,11 +241,11 @@ def gerais(estilos, calcada):
     return {
         # as nossas vilas tomam o lugar das do jogo; as antigas continuam nos arquivos
         "minecraft/worldgen/structure_set/villages.json": dict(placement=espalha("povoados", exclusion_zone=dict(chunk_count=10, other_set=NS + "cidades")),
-            structures=[dict(structure=NS + t + "_" + e, weight=w) for e in estilos for t, w in PESO.items()]),
-        "galetocraft/worldgen/structure_set/cidades.json": dict(placement=espalha("cidades"), structures=[dict(structure=NS + "cidade_" + e, weight=1) for e in estilos]),
+            structures=[dict(structure=NS + t + "_" + e, weight=peso(e)[t]) for e in estilos for t in ("sitio", "vila")]),
+        "galetocraft/worldgen/structure_set/cidades.json": dict(placement=espalha("cidades"), structures=[dict(structure=NS + "cidade_" + e, weight=peso(e)["cidade"]) for e in estilos]),
         "galetocraft/tags/worldgen/structure/vilas.json": dict(values=construcoes),
         "minecraft/tags/worldgen/structure/village.json": dict(values=["#galetocraft:vilas"]),
-        "galetocraft/tags/block/chao_de_rua.json": dict(values=list(CHAO_DE_RUA)),
+        "galetocraft/tags/block/chao_de_rua.json": dict(values=[*CHAO_DE_RUA, *sorted(set(tambem_rua) - set(CHAO_DE_RUA))]),
         "galetocraft/tags/block/calcada.json": dict(values=sorted(calcada)),
         "galetocraft/loot_table/chests/vila/casa.json": BAU,
     }
@@ -226,10 +262,17 @@ BAU = {"type": "minecraft:chest", "random_sequence": "galetocraft:chests/vila/ca
     _item("candle", 3, 1, 2), _item("clay_ball", 3, 1, 4), _item("flower_pot", 2), _item("white_wool", 2, 1, 2), _item("feather", 3, 1, 3), _item("iron_nugget", 2, 1, 4)]}]}
 
 
-def escrever(arquivos, raiz=NOSSOS / "data"):
-    """Troca os arquivos das vilas pelos de agora; peça que saiu do desenho some da pasta."""
-    for velha in ("galetocraft/structure/vila", "galetocraft/worldgen", "galetocraft/tags/worldgen"):
-        shutil.rmtree(raiz / velha, ignore_errors=True)
+def escrever(arquivos, feitos, estilos, raiz=NOSSOS / "data"):
+    """Troca os arquivos das vilas feitas agora; peça que saiu do desenho some da pasta, e a do estilo que não existe mais também.
+
+    O resto da pasta é de outros (construção que não é vila, planta solta de quem faz obra): ninguém mexe.
+    """
+    nossa = raiz / "galetocraft"
+    for e in {*feitos, *(p.name for p in (nossa / "structure/vila").glob("*") if p.name not in estilos)}:
+        for pasta in ("structure/vila/", "structure/planta/", "worldgen/template_pool/vila/"):
+            shutil.rmtree(nossa / (pasta + e), ignore_errors=True)
+        for f in [*(nossa / "worldgen/structure" / ("%s_%s.json" % (t, e)) for t in TAMANHOS), nossa / "tags/worldgen/biome/has_structure" / ("vila_%s.json" % e)]:
+            f.unlink(missing_ok=True)
     for cam, d in arquivos.items():
         f = raiz / cam
         f.parent.mkdir(parents=True, exist_ok=True)

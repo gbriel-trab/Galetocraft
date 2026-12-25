@@ -14,8 +14,12 @@ import br.galetocraft.comercio.DadosComercio.Banca;
 import br.galetocraft.comercio.DadosComercio.Lote;
 import br.galetocraft.comercio.NomesDeGente;
 import br.galetocraft.comercio.Papo;
+import br.galetocraft.vila.AcessoVilas;
 import br.galetocraft.vila.Oficio;
+import br.galetocraft.vila.Pessoa;
+import br.galetocraft.vila.PovoDoMundo;
 import br.galetocraft.vila.PovoEntity;
+import br.galetocraft.vila.Povos;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -26,12 +30,14 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * A loja de cada ofício em foto: de dia, em português na janela grande e em inglês na pequena, e de noite, pela janela.
- * GALETO_LOJA=bodega,cordel só essas; GALETO_LOJA_FOTOS=dia,ingles,noite só esses jeitos.
+ * GALETO_LOJA=bodega,cordel só essas; GALETO_LOJA_FOTOS=dia,ingles,noite só esses jeitos. Com GALETO_POVO=estepe são as lojas das vilas
+ * desse povo, com alguém dali atendendo.
  */
 public final class LojasCena implements CenaNoJogo {
 	private static final List<String> SO = pedido("GALETO_LOJA"), FOTOS = pedido("GALETO_LOJA_FOTOS");
 	/** O estilo de vila em que cada uma mostra mais coisa. */
 	private static final List<String> ESTILOS = List.of("praia", "fazenda", "serra", "rio", "colonia", "sertao");
+	private static final @Nullable PovoDoMundo POVO = Povos.de(System.getenv().getOrDefault("GALETO_POVO", ""));
 
 	private static List<String> pedido(String nome) {
 		return Arrays.stream(System.getenv().getOrDefault(nome, "").split(",")).filter(s -> !s.isEmpty()).toList();
@@ -72,12 +78,16 @@ public final class LojasCena implements CenaNoJogo {
 
 	private void todas(Palco palco, String jeito, boolean noite) {
 		for (Oficio o : Oficio.values()) {
-			final Banca b = DadosComercio.get().banca(o);
+			final int corpo = noite || jeito.equals("en") ? 1 : 0;
+			if (o == Oficio.MORADOR)
+				continue;
+			final Pessoa quem = POVO == null ? deSempre(o, corpo) : dali(POVO, o, corpo);
+			final String estilo = POVO == null ? ESTILOS.get(o.ordinal() % ESTILOS.size()) : POVO.id();
+			final Banca b = DadosComercio.get().banca(o, estilo, quem.povo());
 			if (b == null || !SO.isEmpty() && !SO.contains(o.id()) || noite && b.semHora() && o != Oficio.MASCATE && o != Oficio.REGATAO)
 				continue;
 			palco.comando("time set " + (noite ? o == Oficio.BOTEQUIM ? 22000 : 21000 : o == Oficio.BOTEQUIM ? 13000 : o == Oficio.CORDEL ? 8000 : 9500));
-			palco.fazerNoServidor(p -> Comercio.conversar(p, chamar(p, o, noite ? 1 : jeito.equals("en") ? 1 : 0, ESTILOS.get(o.ordinal() % ESTILOS.size()),
-					b.trocas().isEmpty() ? new BlockPos(9000 + o.ordinal(), 64, 0) : null)));
+			palco.fazerNoServidor(p -> Comercio.conversar(p, chamar(p, quem, estilo, b.trocas().isEmpty() ? new BlockPos(9000 + o.ordinal(), 64, 0) : null)));
 			if (!palco.esperarAte(100, () -> palco.tela().equals("TelaLoja"))) {
 				palco.conferir(false, "a loja abre: " + o.id());
 				continue;
@@ -111,10 +121,24 @@ public final class LojasCena implements CenaNoJogo {
 				"todo nome cabe na prateleira: " + jeito + ", " + o.id());
 	}
 
-	/** Põe alguém deste ofício a três passos do jogador. Sem vila = de passagem. */
+	/** Põe alguém deste ofício, da gente de sempre, a três passos do jogador. Sem vila = de passagem. */
 	static PovoEntity chamar(ServerPlayer p, Oficio o, int corpo, String estilo, @Nullable BlockPos vila) {
+		return chamar(p, deSempre(o, corpo), estilo, vila);
+	}
+
+	private static Pessoa deSempre(Oficio o, int corpo) {
+		return new Pessoa(o, corpo, "", NomesDeGente.de(o, corpo, 7L * o.ordinal() + corpo));
+	}
+
+	/** Alguém deste povo com este ofício: a cada um cabe um corpo diferente. */
+	static Pessoa dali(PovoDoMundo povo, Oficio o, int corpo) {
+		final List<Pessoa> l = AcessoVilas.gente(povo, o);
+		return l.get((o.ordinal() + corpo) % l.size());
+	}
+
+	static PovoEntity chamar(ServerPlayer p, Pessoa pessoa, String estilo, @Nullable BlockPos vila) {
 		final PovoEntity quem = PovoEntity.TIPO.create((ServerLevel) p.level(), EntitySpawnReason.COMMAND);
-		quem.definir(o, corpo, NomesDeGente.de(o, corpo, 7L * o.ordinal() + corpo));
+		quem.definir(pessoa);
 		if (vila != null)
 			quem.morar(estilo, vila);
 		quem.snapTo(p.getX(), p.getY(), p.getZ() + 3, 180, 0);

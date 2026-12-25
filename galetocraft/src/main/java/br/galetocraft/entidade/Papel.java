@@ -30,7 +30,9 @@ public enum Papel {
 	/** Cópia que está ao lado de alguém: os galetos do galista, o que desceu do colo, o que traz a Pena nova. */
 	COMPANHIA(false, false),
 	/** Cópia de um galeto grande que leva o mascate e a carga dele ({@code vila.passagem.Mascate}). */
-	CARGUEIRO(false, false);
+	CARGUEIRO(false, false),
+	/** Chefe com lugar no mundo: o Dono de um pedaço, a casa que anda... Quem ele é diz o que acontece ({@code chefe.ChefeNoMundo}). Não é salvo. */
+	CHEFE(true, false);
 
 	private final boolean desafiavel, capturavel;
 

@@ -5,7 +5,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.IntStream;
 
 import br.galetocraft.captura.Apelidos;
@@ -18,8 +17,8 @@ import br.galetocraft.mestre.Mestres;
 import br.galetocraft.mestre.Plumas;
 import br.galetocraft.rinha.EventosRinha;
 import br.galetocraft.texto.Textos;
-import br.galetocraft.texto.Textos.Lingua;
 import br.galetocraft.vila.Oficio;
+import br.galetocraft.vila.Pessoa;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -34,7 +33,11 @@ import org.jspecify.annotations.Nullable;
  */
 final class Falas {
 	/** O que há em volta para comentar. {@code oferta}: o nome do que está em oferta hoje. {@code dias}: de negócio nesta loja. */
-	record Cena(Oficio oficio, String estilo, boolean aberta, int abre, @Nullable Component oferta, boolean xepa, boolean compra, int dias) {}
+	record Cena(Pessoa quem, String estilo, boolean aberta, int abre, @Nullable Component oferta, boolean xepa, boolean compra, int dias) {
+		Oficio oficio() {
+			return quem.oficio();
+		}
+	}
 
 	private record Assunto(String chave, Object... args) {}
 
@@ -43,8 +46,6 @@ final class Falas {
 	/** Até onde se vê a fumaça da fogueira de um Mestre. */
 	private static final double FUMACA = 250;
 
-	/** Quantas frases há com cada chave. */
-	private static final Map<String, Integer> QUANTAS = new ConcurrentHashMap<>();
 	/** A última façanha de cada jogador que ainda não virou conversa. */
 	private static final Map<UUID, Assunto> NOVIDADES = new HashMap<>();
 
@@ -66,7 +67,7 @@ final class Falas {
 
 	/** Quantas frases existem com esta chave: ela termina em 1, 2, 3... */
 	static int quantas(String chave) {
-		return QUANTAS.computeIfAbsent(chave, k -> (int) IntStream.iterate(1, i -> i + 1).takeWhile(i -> Lingua.PT.textos().containsKey("galetocraft." + k + i)).count());
+		return Textos.quantos(chave + "%d", 1);
 	}
 
 	/** Uma das frases com esta chave. */
@@ -96,11 +97,11 @@ final class Falas {
 	}
 
 	/** Quem não vende nada só conversa. A primeira do dia é da vida de quem fala (o pescador, a rendeira...); depois, a de todo mundo. */
-	static Component naRua(ServerPlayer p, Caderno c, Oficio o, int corpo, String estilo) {
-		final String dela = "gente." + o.id() + "." + corpo;
-		if (!NOVIDADES.containsKey(p.getUUID()) && quantas(FALA + dela + ".") > 0 && c.falas.add(dela))
+	static Component naRua(ServerPlayer p, Caderno c, Pessoa quem, String estilo) {
+		final String dela = "gente." + quem.oficio().id() + "." + quem.corpo();
+		if (quem.povo().isEmpty() && !NOVIDADES.containsKey(p.getUUID()) && quantas(FALA + dela + ".") > 0 && c.falas.add(dela))
 			return uma(FALA + dela + ".", p.getRandom());
-		return conversar(p, c, new Cena(o, estilo, true, 0, null, false, false, 1));
+		return conversar(p, c, new Cena(quem, estilo, true, 0, null, false, false, 1));
 	}
 
 	/** O que ela diz a quem acabou de chegar. {@code longe}: há quantos dias ele não vinha a esta loja. */
@@ -118,6 +119,9 @@ final class Falas {
 		// quem nunca fez negócio aqui primeiro ouve o que esta loja faz
 		if (cena.dias() == 0 && c.falas.add("estreia." + cena.oficio().id()))
 			return Textos.t("comercio.estreia." + cena.oficio().id());
+		final Component oi = oi(c, cena.quem(), sorte);
+		if (oi != null)
+			return oi;
 		final Assunto novidade = NOVIDADES.remove(p.getUUID());
 		if (novidade != null && c.falas.add(novidade.chave))
 			return uma(FALA + novidade.chave + ".", sorte, novidade.args);
@@ -130,12 +134,27 @@ final class Falas {
 			final Component fala = switch ((camada + i) % 3) {
 				case 0 -> assunto(c, sobreVoce(p, cena), sorte);
 				case 1 -> doDia(p, c, cena, sorte);
-				default -> frase(c, "oficio." + cena.oficio().id() + ".", sorte);
+				default -> frase(c, FALA, doOficio(cena), sorte);
 			};
 			if (fala != null)
 				return fala;
 		}
 		return uma(FALA + "acabou.", sorte);
+	}
+
+	/** Quem é de um povo do mundo cumprimenta na língua dele, uma vez por dia. */
+	private static @Nullable Component oi(Caderno c, Pessoa quem, RandomSource sorte) {
+		final String dele = "povo." + quem.povo() + ".oi.";
+		if (quem.povo().isEmpty() || quantas(dele) == 0 || !c.falas.add("oi." + quem.nome().getString()))
+			return null;
+		final Component nova = frase(c, "", dele, sorte);
+		return nova == null ? uma(dele, sorte) : nova;
+	}
+
+	/** O que se diz deste ofício: na terra de um povo que tem as suas frases para ele, são essas. */
+	private static String doOficio(Cena cena) {
+		final String todos = "oficio." + cena.oficio().id() + ".", dali = todos + cena.estilo() + ".";
+		return quantas(FALA + dali) > 0 ? dali : todos;
 	}
 
 	/** Um destes assuntos, se algum ainda não saiu hoje. */
@@ -149,13 +168,13 @@ final class Falas {
 	}
 
 	/** Uma frase desta lista que ainda não saiu hoje. */
-	private static @Nullable Component frase(Caderno c, String lista, RandomSource sorte) {
-		final List<Integer> novas = IntStream.rangeClosed(1, quantas(FALA + lista)).filter(i -> !c.falas.contains(lista + i)).boxed().toList();
+	private static @Nullable Component frase(Caderno c, String de, String lista, RandomSource sorte) {
+		final List<Integer> novas = IntStream.rangeClosed(1, quantas(de + lista)).filter(i -> !c.falas.contains(lista + i)).boxed().toList();
 		if (novas.isEmpty())
 			return null;
 		final String qual = lista + novas.get(sorte.nextInt(novas.size()));
 		c.falas.add(qual);
-		return Textos.t(FALA + qual);
+		return Textos.t(de + qual);
 	}
 
 	private static List<Assunto> sobreVoce(ServerPlayer p, Cena cena) {
@@ -198,8 +217,8 @@ final class Falas {
 	/** O tempo e a hora, ou a terra onde ela mora. */
 	private static @Nullable Component doDia(ServerPlayer p, Caderno c, Cena cena, RandomSource sorte) {
 		final String terra = "terra." + cena.estilo() + ".";
-		final Component daTerra = sorte.nextBoolean() ? frase(c, terra, sorte) : null, doTempo = daTerra == null ? assunto(c, sobreODia(p, cena), sorte) : daTerra;
-		return doTempo == null ? frase(c, terra, sorte) : doTempo;
+		final Component daTerra = sorte.nextBoolean() ? frase(c, FALA, terra, sorte) : null, doTempo = daTerra == null ? assunto(c, sobreODia(p, cena), sorte) : daTerra;
+		return doTempo == null ? frase(c, FALA, terra, sorte) : doTempo;
 	}
 
 	private static List<Assunto> sobreODia(ServerPlayer p, Cena cena) {

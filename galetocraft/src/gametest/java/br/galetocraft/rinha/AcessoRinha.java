@@ -45,6 +45,30 @@ public final class AcessoRinha {
 			});
 	}
 
+	/** Os do jogador, de pé ou caídos, inteiros de novo. */
+	public static void descansarSeus(ServerPlayer p) {
+		rinha(p).meus.forEach(c -> {
+			c.hp = c.hpMax;
+			c.energia = 100;
+		});
+	}
+
+	/** O chefe fica com o Vigor um pouco acima do próximo risco dele: qualquer golpe o encosta lá. */
+	public static void pertoDoRisco(ServerPlayer p) {
+		final Combatente c = rinha(p).adv;
+		if (c.risco > 0)
+			c.hp = Math.min(c.hp, c.risco + 1);
+	}
+
+	/** O Vigor do adversário em campo, e quanto ele tem inteiro. */
+	public static int vigorDele(ServerPlayer p) {
+		return rinha(p).adv.hp;
+	}
+
+	public static int vigorInteiroDele(ServerPlayer p) {
+		return rinha(p).adv.hpMax;
+	}
+
 	/** O adversário com cinco vezes o Vigor nesta rodada: nem o golpe mais forte acaba com a luta antes de a cena ver os outros. */
 	public static void adversarioAguenta(ServerPlayer p) {
 		if (rinha(p) != null)

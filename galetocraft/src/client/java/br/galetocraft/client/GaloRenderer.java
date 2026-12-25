@@ -138,7 +138,7 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 
 	@Override
 	protected AABB getBoundingBoxForCulling(T entidade) {
-		final double folga = Math.max(0.3, this.meiaLargura - entidade.getBbWidth() / 2 + 0.2);
+		final double folga = Math.max(0.3, this.meiaLargura * entidade.getScale() - entidade.getBbWidth() / 2 + 0.2);
 		return super.getBoundingBoxForCulling(entidade).inflate(folga, 0.1, folga);
 	}
 

@@ -50,6 +50,7 @@ public class GaletocraftMod implements ModInitializer {
 		Recados.registrar();
 		Plumas.registrar();
 		br.galetocraft.rinha.Estandarte.registrar();
+		br.galetocraft.rinha.Trofeus.registrar();
 
 		// dados do banco vigente (espécies, golpes, regras) e o habitat de cada espécie
 		DadosGaletocraft.get();
@@ -96,6 +97,9 @@ public class GaletocraftMod implements ModInitializer {
 
 		// ---- trabalho: os postos da base ----
 		br.galetocraft.trabalho.base.Postos.registrar();
+		br.galetocraft.trabalho.base.PostosDaBase.registrar();
+		br.galetocraft.trabalho.base.Turma.registrar();
+		br.galetocraft.trabalho.companheiro.Companheiro.registrar();
 
 		// ---- desafios: cadeira, Noite dos sete, escada e espantalho ----
 		br.galetocraft.mestre.Cadeiras.registrar();

@@ -41,7 +41,13 @@ public enum Oficio implements StringRepresentable {
 
 	/** "Bodega", "Banca de Quitutes"... */
 	public MutableComponent nome() {
-		return Textos.t("oficio." + id());
+		return nome("");
+	}
+
+	/** Como esta banca se chama na terra de um povo ("Tenda da Trouxinha"); se lá ela não tem outro nome, o de sempre. */
+	public MutableComponent nome(String povo) {
+		final String dali = "oficio." + id() + "." + povo;
+		return Textos.t(Textos.tem(dali) ? dali : "oficio." + id());
 	}
 
 	public static Oficio de(String id) {

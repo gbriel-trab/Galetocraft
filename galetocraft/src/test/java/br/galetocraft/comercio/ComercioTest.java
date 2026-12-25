@@ -6,11 +6,16 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.Reader;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -19,6 +24,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
+
+import com.google.gson.JsonParser;
 
 import org.junit.jupiter.api.Test;
 
@@ -31,21 +38,71 @@ import br.galetocraft.comercio.Prateleira.Vaga;
 import br.galetocraft.registro.ModItens;
 import br.galetocraft.texto.Textos.Lingua;
 import br.galetocraft.vila.Oficio;
+import br.galetocraft.vila.PovoDoMundo;
+import br.galetocraft.vila.Povos;
+import br.galetocraft.vila.PovosDeMentira;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityEquipment;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.food.FoodConstants;
+import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
 
 /** As regras das lojas: preço, desconto, hora, estoque do dia, o que não se vende e o que cada pessoa diz. */
 class ComercioTest {
 	private static final DadosComercio D = DadosComercio.get();
+	private static final PovoDoMundo POVO = PovosDeMentira.povos(1).getFirst();
+	/** O comércio como ele fica com o {@link PovosDeMentira povo de mentira}: as regras dos povos valem mesmo sem haver um de verdade. */
+	private static final DadosComercio MENTIRA = comUmPovoDeMentira();
+
+	private static DadosComercio comUmPovoDeMentira() {
+		try (Reader r = new InputStreamReader(ComercioTest.class.getResourceAsStream("/galetocraft_dados/comercio.json"), StandardCharsets.UTF_8)) {
+			return DadosComercio.ler(JsonParser.parseReader(r).getAsJsonObject(), List.of(POVO));
+		} catch (IOException e) {
+			throw new UncheckedIOException(e);
+		}
+	}
+
+	/**
+	 * Uma loja.
+	 *
+	 * @param terra de quem é a terra em volta: um dos seis estilos, um povo do mundo ou "" (na estrada)
+	 * @param povo  de onde é quem vende; "" = a gente de sempre
+	 */
+	record Uma(Oficio oficio, String terra, String povo, Banca banca) {
+		@Override
+		public String toString() {
+			return oficio.id() + (terra.isEmpty() ? "" : " em " + terra) + (povo.isEmpty() ? "" : " com alguém de " + povo);
+		}
+	}
+
+	/** Todas as lojas diferentes que pode haver no mundo. */
+	static final List<Uma> LOJAS = lojas(D);
+	/** E também as do povo de mentira. */
+	static final List<Uma> TODAS = Stream.concat(LOJAS.stream(), lojas(MENTIRA).stream()).toList();
+
+	private static List<Uma> lojas(DadosComercio d) {
+		final Map<Banca, Uma> l = new LinkedHashMap<>();
+		for (Oficio o : d.bancas().keySet())
+			for (String terra : com("", d.terras().keySet()))
+				for (String povo : com("", d.pratos().keySet()))
+					if (o != Oficio.QUITUTES || !d.pratos().containsKey(terra) || terra.equals(povo)) // na terra de um povo, quem cozinha é sempre dele
+						l.putIfAbsent(d.banca(o, terra, povo), new Uma(o, terra, povo, d.banca(o, terra, povo)));
+		return List.copyOf(l.values());
+	}
+
+	private static List<String> com(String um, Set<String> outros) {
+		return Stream.concat(Stream.of(um), outros.stream().sorted()).toList();
+	}
 
 	static Stream<Mercadoria> vende(Banca b) {
 		return Stream.of(b.sempre().stream(), b.giram().stream(), b.daRegiao().values().stream().flatMap(List::stream)).flatMap(s -> s);
@@ -65,23 +122,24 @@ class ComercioTest {
 
 	@Test
 	void precoSoEmCincoDegraus() {
-		D.bancas().forEach((o, b) -> vende(b).forEach(m -> assertTrue(Set.of(10, 20, 50, 100, 200).contains(m.preco()), o + " " + m)));
+		TODAS.forEach(l -> vende(l.banca()).forEach(m -> assertTrue(Set.of(10, 20, 50, 100, 200).contains(m.preco()), l + ": " + m)));
 	}
 
 	@Test
 	void osPrecosDoCombinado() {
 		final Map<String, Integer> preco = new HashMap<>();
-		D.bancas().values().forEach(b -> vende(b).forEach(m -> {
-			final Integer antes = preco.put(m.oque().id(), m.preco());
-			assertTrue(antes == null || antes == m.preco(), "dois preços para " + m.oque().id());
+		final Map<String, Mercadoria> como = new HashMap<>();
+		TODAS.forEach(l -> vende(l.banca()).forEach(m -> {
+			preco.put(m.oque().id(), m.preco());
+			assertEquals(m, como.computeIfAbsent(m.oque().id(), k -> m), "a mesma coisa sai pelo mesmo tanto e preço em toda loja");
 		}));
 		for (String comida : List.of("broa_de_fuba", "caldo_de_cana", "cha_de_boldo", "quirera"))
 			assertEquals(20, preco.get("galetocraft:" + comida), comida);
 		for (String marmita : List.of("angu_reforcado", "pimenta_malagueta", "rapadura"))
 			assertEquals(50, preco.get("galetocraft:" + marmita), marmita);
-		for (String deGente : List.of("tapioca", "pao_de_queijo", "cuscuz", "coxinha_de_jaca", "abara", "cocada"))
+		for (String deGente : List.of("tapioca", "pao_de_queijo", "cuscuz", "coxinha_de_jaca", "abara", "cocada", "prato_de_mentira"))
 			assertEquals(10, preco.get("galetocraft:" + deGente), deGente);
-		for (String adereco : List.of("guizo", "matraca", "lenco_no_pescoco", "chapeu_de_palha", "botina"))
+		for (String adereco : List.of("guizo", "matraca", "lenco_no_pescoco", "chapeu_de_palha", "botina", "laco_do_ninho"))
 			assertTrue(Set.of(50, 100).contains(preco.get("galetocraft:" + adereco)), adereco);
 		for (String pena : List.of("molhada", "vento", "chumbo", "pintada", "toca", "sereno"))
 			assertEquals(50, preco.get("galetocraft:pena_" + pena), pena);
@@ -94,8 +152,8 @@ class ComercioTest {
 		final Pattern nao = Pattern.compile("minecraft:(diamond.*|emerald.*|netherite.*|ancient_debris|elytra|totem_of_undying|(enchanted_)?golden_apple|nether_star|.*egg|"
 				+ "blaze_.*|ender_(pearl|eye)|dragon_.*|beacon|end_crystal)|galetocraft:(pena_captura|pena_mestra|.*_spawn_egg|graos)");
 		final List<String> achou = new ArrayList<>();
-		D.bancas().forEach((o, b) -> Stream.concat(vende(b).map(Mercadoria::oque), Stream.concat(b.trocas().stream(), b.trocasQueGiram().stream()).map(DadosComercio.Troca::da))
-				.filter(l -> nao.matcher(l.id()).matches()).forEach(l -> achou.add(o + ": " + l.id())));
+		TODAS.forEach(l -> Stream.concat(vende(l.banca()).map(Mercadoria::oque), Stream.concat(l.banca().trocas().stream(), l.banca().trocasQueGiram().stream()).map(DadosComercio.Troca::da))
+				.filter(x -> nao.matcher(x.id()).matches()).forEach(x -> achou.add(l + ": " + x.id())));
 		assertEquals(List.of(), achou);
 	}
 
@@ -116,10 +174,10 @@ class ComercioTest {
 
 	@Test
 	void nadaApareceDuasVezesNaMesmaPrateleira() {
-		D.bancas().forEach((o, b) -> {
+		TODAS.forEach(l -> {
 			final Set<String> ids = new HashSet<>();
-			Stream.concat(b.sempre().stream(), b.giram().stream()).forEach(m -> assertTrue(ids.add(m.oque().id()), o + " " + m.oque().id()));
-			b.daRegiao().values().forEach(l -> l.forEach(m -> assertFalse(ids.contains(m.oque().id()), o + " " + m.oque().id())));
+			Stream.of(l.banca().sempre(), l.banca().giram(), l.banca().daRegiao().getOrDefault(l.terra(), List.of())).flatMap(List::stream)
+					.forEach(m -> assertTrue(ids.add(m.oque().id()), l + ": " + m.oque().id()));
 		});
 	}
 
@@ -145,12 +203,12 @@ class ComercioTest {
 	/** Troca custa zero: a tela divide pelo preço cheio para escrever o desconto, e o jogo fechava com erro para o freguês do mascate. */
 	@Test
 	void soTemDescontoOQueCustaGraos() {
-		D.bancas().forEach((o, b) -> {
+		TODAS.forEach(l -> {
 			for (int dia = 0; dia < 30; dia++)
-				for (Prateleira.Vaga v : Prateleira.montar(b, "", 1, dia))
+				for (Prateleira.Vaga v : Prateleira.montar(l.banca(), "", 1, dia))
 					for (int dias = 0; dias <= 30; dias++) {
 						final Preco p = Prateleira.preco(D, v.oque(), "", dias, v.oferta(), true, 9500);
-						assertTrue(p.motivo() == Motivo.NENHUM ? p.graos() == v.oque().preco() : p.graos() < v.oque().preco(), o + ", " + dias + " dias de freguês, " + v.oque() + ": " + p);
+						assertTrue(p.motivo() == Motivo.NENHUM ? p.graos() == v.oque().preco() : p.graos() < v.oque().preco(), l + ", " + dias + " dias de freguês, " + v.oque() + ": " + p);
 					}
 		});
 	}
@@ -163,11 +221,19 @@ class ComercioTest {
 	}
 
 	@Test
-	void oQueADaTerraDizExisteEmAlgumaBanca() {
-		final Set<String> vendidas = new HashSet<>();
-		D.bancas().values().forEach(b -> vende(b).forEach(m -> vendidas.add(m.oque().id())));
-		D.terras().forEach((estilo, l) -> l.forEach(id -> assertTrue(vendidas.contains(id), estilo + ": ninguém vende " + id)));
-		assertEquals(Set.of("sertao", "serra", "fazenda", "rio", "colonia", "praia"), D.terras().keySet());
+	void oQueADaTerraDizSeVendeAli() {
+		for (DadosComercio d : List.of(D, MENTIRA))
+			d.terras().forEach((terra, l) -> {
+				final Set<String> vendidas = new HashSet<>();
+				for (Oficio o : Oficio.DE_BANCA) {
+					final Banca b = d.banca(o, terra, d.pratos().containsKey(terra) ? terra : "");
+					Stream.of(b.sempre(), b.giram(), b.daRegiao().getOrDefault(terra, List.of())).flatMap(List::stream).forEach(m -> vendidas.add(m.oque().id()));
+				}
+				l.forEach(id -> assertTrue(vendidas.contains(id), "em " + terra + " ninguém vende " + id));
+			});
+		final Set<String> todas = new HashSet<>(Set.of("sertao", "serra", "fazenda", "rio", "colonia", "praia"));
+		Povos.todos().forEach(p -> todas.add(p.id()));
+		assertEquals(todas, D.terras().keySet());
 	}
 
 	// ---------------------------------------------------------------- hora
@@ -188,9 +254,9 @@ class ComercioTest {
 	/** O preço da comida cai pela metade com a loja aberta: xepa em loja fechada ninguém veria. */
 	@Test
 	void naXepaQuemVendeComidaEstaAberto() {
-		D.bancas().forEach((o, b) -> {
-			if (vende(b).anyMatch(m -> D.comida().contains(m.oque().id())) && o != Oficio.BOTEQUIM)
-				assertTrue(b.aberta(D.xepaDas()) && b.aberta(D.xepaAs() - 1), o.id());
+		TODAS.forEach(l -> {
+			if (vende(l.banca()).anyMatch(m -> MENTIRA.comida().contains(m.oque().id()) || D.comida().contains(m.oque().id())) && l.oficio() != Oficio.BOTEQUIM)
+				assertTrue(l.banca().aberta(D.xepaDas()) && l.banca().aberta(D.xepaAs() - 1), l.toString());
 		});
 	}
 
@@ -203,16 +269,17 @@ class ComercioTest {
 	/** Em cem lojas sorteadas, tudo o que gira volta em até cinco dias. */
 	@Test
 	void oQueGiraVoltaEmCincoDias() {
-		D.bancas().forEach((o, b) -> {
+		TODAS.forEach(l -> {
+			final Banca b = l.banca();
 			final List<String> giram = Stream.concat(b.giram().stream().map(Mercadoria::oque), b.trocasQueGiram().stream().map(DadosComercio.Troca::da)).map(Lote::id).toList();
-			assertTrue(giram.size() <= Prateleira.DIAS * b.gira(), o + ": " + giram.size() + " coisas não voltam em " + Prateleira.DIAS + " dias");
+			assertTrue(giram.size() <= Prateleira.DIAS * b.gira(), l + ": " + giram.size() + " coisas não voltam em " + Prateleira.DIAS + " dias");
 			for (int loja = 0; loja < 100; loja++) {
-				final long semente = Prateleira.semente(loja * 7717L, loja + ",0:" + o.id());
+				final long semente = Prateleira.semente(loja * 7717L, loja + ",0:" + l.oficio().id());
 				for (long dia = 3; dia < 40; dia += 9) {
 					final Set<String> vistos = new TreeSet<>();
 					for (int i = 0; i < Prateleira.DIAS; i++)
 						vistos.addAll(ids(Prateleira.montar(b, "", semente, dia + i)));
-					assertTrue(vistos.containsAll(giram), o + " loja " + loja);
+					assertTrue(vistos.containsAll(giram), l + ", loja " + loja);
 				}
 			}
 		});
@@ -221,13 +288,13 @@ class ComercioTest {
 	/** A lousa diz "Só hoje! Amanhã muda.": o que ela aponta não pode estar na prateleira de novo no dia seguinte. */
 	@Test
 	void oQueESoDeHojeNaoEstaLaAmanha() {
-		D.bancas().forEach((o, b) -> {
+		TODAS.forEach(l -> {
 			for (int loja = 0; loja < 20; loja++) {
-				final long semente = Prateleira.semente(loja * 7717L, loja + ",0:" + o.id());
+				final long semente = Prateleira.semente(loja * 7717L, loja + ",0:" + l.oficio().id());
 				for (long dia = 0; dia < 40; dia++) {
-					final List<String> amanha = ids(Prateleira.montar(b, "", semente, dia + 1));
-					for (Vaga v : Prateleira.montar(b, "", semente, dia))
-						assertTrue(!v.hoje() || !amanha.contains(v.oque().oque().id()), o + ", dia " + dia + ": " + v.oque().oque().id());
+					final List<String> amanha = ids(Prateleira.montar(l.banca(), "", semente, dia + 1));
+					for (Vaga v : Prateleira.montar(l.banca(), "", semente, dia))
+						assertTrue(!v.hoje() || !amanha.contains(v.oque().oque().id()), l + ", dia " + dia + ": " + v.oque().oque().id());
 				}
 			}
 		});
@@ -236,19 +303,19 @@ class ComercioTest {
 	@Test
 	void aPrateleiraTemOTamanhoCertoEEIgualParaTodos() {
 		final Set<List<String>> diferentes = new HashSet<>();
-		D.bancas().forEach((o, b) -> {
+		TODAS.forEach(l -> {
+			final Banca b = l.banca();
 			for (long dia = 1; dia < 30; dia++) {
-				final long semente = Prateleira.semente(99, "10,20:" + o.id());
+				final long semente = Prateleira.semente(99, "10,20:" + l.oficio().id());
 				final List<Vaga> hoje = Prateleira.montar(b, "", semente, dia);
 				assertEquals(hoje, Prateleira.montar(b, "", semente, dia), "o mesmo dia dá a mesma prateleira");
-				assertEquals(b.sempre().size() + b.trocas().size() + Math.min(b.gira(), b.giram().size() + b.trocasQueGiram().size()), hoje.size(), o.id());
-				assertEquals(b.sempre().isEmpty() ? 0 : 1, hoje.stream().filter(Vaga::oferta).count(), o + ": uma oferta por dia");
-				assertTrue(hoje.size() <= 8, o + ": a prateleira da tela tem oito vagas");
-				if (o == Oficio.BODEGA)
+				assertEquals(b.sempre().size() + b.trocas().size() + Math.min(b.gira(), b.giram().size() + b.trocasQueGiram().size()), hoje.size(), l.toString());
+				assertEquals(b.sempre().isEmpty() ? 0 : 1, hoje.stream().filter(Vaga::oferta).count(), l + ": uma oferta por dia");
+				if (l.oficio() == Oficio.BODEGA && l.terra().isEmpty())
 					diferentes.add(ids(hoje));
 			}
-			for (String estilo : D.terras().keySet())
-				assertTrue(Prateleira.montar(b, estilo, 5, 1).size() <= 8, o + " em " + estilo);
+			for (String estilo : l.terra().isEmpty() ? D.terras().keySet() : Set.of(l.terra()))
+				assertTrue(Prateleira.montar(b, estilo, 5, 1).size() <= DadosComercio.LUGARES, l + ", em " + estilo + ": a prateleira da tela tem oito vagas");
 		});
 		assertTrue(diferentes.size() >= Prateleira.DIAS, "a prateleira muda com o dia");
 		final Banca b = D.banca(Oficio.BODEGA);
@@ -259,20 +326,57 @@ class ComercioTest {
 	@Test
 	void aPenaDaAguaSoSeVendePertoDaAgua() {
 		final Banca b = D.banca(Oficio.BODEGA);
-		for (String estilo : D.terras().keySet())
+		for (String estilo : List.of("sertao", "serra", "fazenda", "rio", "colonia", "praia"))
 			assertEquals(Set.of("praia", "rio").contains(estilo), ids(Prateleira.montar(b, estilo, 5, 1)).containsAll(List.of("galetocraft:pena_molhada", "galetocraft:pena_vento")),
 					estilo);
 	}
 
+	/** Três são as penas dele. A quarta gira, ou é o prato da terra dele. */
 	@Test
 	void mascateERegataoFazemQuatroTrocas() {
-		for (Oficio o : List.of(Oficio.MASCATE, Oficio.REGATAO))
-			for (long dia = 0; dia < 20; dia++) {
-				final List<Vaga> l = Prateleira.montar(D.banca(o), "", 5, dia);
-				assertEquals(4, l.size(), o.id());
-				assertTrue(l.stream().allMatch(v -> v.quer().quantos() > 0 && v.oque().preco() == 0), "aqui não entra Grão");
-				assertTrue(ids(l).containsAll(List.of("galetocraft:pena_teimosa", "galetocraft:pena_figurinha", "galetocraft:pena_primeira")), o.id());
-			}
+		for (Uma u : TODAS)
+			if (u.oficio() == Oficio.MASCATE || u.oficio() == Oficio.REGATAO)
+				for (long dia = 0; dia < 20; dia++) {
+					final List<Vaga> l = Prateleira.montar(u.banca(), "", 5, dia);
+					assertEquals(4, l.size(), u.toString());
+					assertTrue(l.stream().allMatch(v -> v.quer().quantos() > 0 && v.oque().preco() == 0), "aqui não entra Grão");
+					assertTrue(ids(l).containsAll(List.of("galetocraft:pena_teimosa", "galetocraft:pena_figurinha", "galetocraft:pena_primeira")), u.toString());
+					assertEquals(!u.povo().isEmpty(), l.stream().anyMatch(v -> v.oque().oque().item().components().has(DataComponents.FOOD)), u + ": traz o prato da terra dele");
+				}
+	}
+
+	/** O prato de um povo está nas vilas dele, com quem cozinha longe de lá e com quem veio de lá pela estrada. E em mais lugar nenhum. */
+	@Test
+	void oPratoVemComOPovoDele() {
+		final Set<String> onde = new TreeSet<>();
+		for (Uma u : lojas(MENTIRA))
+			if (Stream.concat(vende(u.banca()).map(Mercadoria::oque), u.banca().trocas().stream().map(DadosComercio.Troca::da)).anyMatch(l -> l.id().equals("galetocraft:prato_de_mentira")))
+				onde.add(u.toString());
+		final String dele = POVO.id();
+		assertEquals(new TreeSet<>(Set.of("quitutes com alguém de " + dele, "quitutes em " + dele + " com alguém de " + dele, "botequim em " + dele, "mascate com alguém de " + dele,
+				"regatao com alguém de " + dele)), onde);
+		assertEquals(new Preco(8, Motivo.TERRA), Prateleira.preco(MENTIRA, MENTIRA.pratos().get(dele), dele, 0, false, true, 3000), "na terra dele sai mais barato");
+		assertEquals(new Preco(5, Motivo.XEPA), Prateleira.preco(MENTIRA, MENTIRA.pratos().get(dele), "praia", 0, false, true, 9500), "é comida: entra na xepa");
+	}
+
+	/** O que o arquivo de um povo diz de uma banca é o que ela tem sempre; o que ele não diz fica como nas outras. */
+	@Test
+	void aBancaDeUmPovoEADoArquivoDele() {
+		assertEquals(List.of("galetocraft:quirera", "galetocraft:racao_de_treino", "minecraft:hay_block", "galetocraft:broa_de_fuba", "galetocraft:rapadura", "minecraft:bamboo"), MENTIRA.banca(Oficio.RACAO, POVO.id(), "").sempre().stream().map(m -> m.oque().id()).toList());
+		assertEquals(new Mercadoria(new Lote("minecraft:bamboo", 8), 10), MENTIRA.banca(Oficio.RACAO, POVO.id(), "").sempre().getLast(), "só ele vende: o preço está no arquivo dele");
+		assertEquals(D.banca(Oficio.OLARIA), MENTIRA.banca(Oficio.OLARIA, POVO.id(), POVO.id()));
+		assertEquals(D.banca(Oficio.RACAO), MENTIRA.banca(Oficio.RACAO, "praia", POVO.id()), "longe da terra dele, quem vende ração vende a mesma de todos");
+	}
+
+	/** Come-se até de barriga cheia, e o efeito é o do arquivo, sem fumaça em volta. */
+	@Test
+	void oPratoFazOQueOArquivoDiz() {
+		final Item prato = BuiltInRegistries.ITEM.getValue(Identifier.parse("galetocraft:prato_de_mentira"));
+		final FoodProperties comida = prato.components().get(DataComponents.FOOD);
+		assertEquals(POVO.prato().fome(), comida.nutrition());
+		assertTrue(comida.canAlwaysEat());
+		final List<MobEffectInstance> efeitos = ((ApplyStatusEffectsConsumeEffect) prato.components().get(DataComponents.CONSUMABLE).onConsumeEffects().getFirst()).effects();
+		assertEquals(List.of(new MobEffectInstance(MobEffects.RESISTANCE, POVO.prato().segundos() * 20, 0, false, false, true)), efeitos);
 	}
 
 	// ---------------------------------------------------------------- conserto
@@ -292,7 +396,7 @@ class ComercioTest {
 	@Test
 	void tudoOQueENossoDizParaQueServe() {
 		final Set<String> nossos = new TreeSet<>();
-		D.bancas().values().forEach(b -> Stream.of(vende(b).map(Mercadoria::oque), b.trocas().stream().map(DadosComercio.Troca::da), b.trocasQueGiram().stream().map(DadosComercio.Troca::da))
+		LOJAS.stream().map(Uma::banca).forEach(b -> Stream.of(vende(b).map(Mercadoria::oque), b.trocas().stream().map(DadosComercio.Troca::da), b.trocasQueGiram().stream().map(DadosComercio.Troca::da))
 				.flatMap(l -> l).map(Lote::id).filter(id -> id.startsWith("galetocraft:")).forEach(nossos::add));
 		assertTrue(nossos.size() > 25, "achou só " + nossos);
 		final List<String> calados = new ArrayList<>();

@@ -22,7 +22,6 @@ import br.galetocraft.captura.Descobertas;
 import br.galetocraft.captura.Descobertas.Conhecimento;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
-import br.galetocraft.spawn.Encontros;
 import br.galetocraft.texto.Textos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -77,17 +76,16 @@ public final class Pistas {
 	 * De quem ele conta: primeiro um galeto que o jogador nunca encontrou, depois um que ele não capturou. Entre esses, quem
 	 * ainda não tem pista guardada, o mais fácil (Caipira antes de Encantado) e, empatando, quem dá para achar na hora e no
 	 * tempo de agora. A raridade vem antes da hora porque o galista só chega de dia: ao contrário, um Caipira da noite
-	 * ficaria para sempre no fim da fila, atrás de todo Encantado. O único do mundo, só quando não falta mais ninguém.
+	 * ficaria para sempre no fim da fila, atrás de todo Encantado. A Lenda, só quando não falta mais ninguém.
 	 *
-	 * @param unicoLivre o galeto único ainda não foi capturado neste mundo
 	 * @return null se não falta nenhum
 	 */
-	static Especie escolher(Collection<Especie> todas, Descobertas d, boolean unicoLivre, Agora agora, RandomSource rnd) {
+	static Especie escolher(Collection<Especie> todas, Descobertas d, Agora agora, RandomSource rnd) {
 		final List<Especie> faltam = new ArrayList<>(todas.stream()
 				.filter(e -> MORADAS.containsKey(e.id()) && d.conhecimento(e.id()) != Conhecimento.CAPTURADA).toList());
 		for (int i = faltam.size() - 1; i > 0; i--)
 			Collections.swap(faltam, i, rnd.nextInt(i + 1));
-		return faltam.stream().filter(e -> unicoLivre || !MORADAS.get(e.id()).unico()).min(Comparator
+		return faltam.stream().min(Comparator
 				.comparing((Especie e) -> MORADAS.get(e.id()).unico())
 				.thenComparing(e -> d.conhecimento(e.id()) != Conhecimento.DESCONHECIDA)
 				.thenComparing(e -> d.pistas().containsKey(e.id()))
@@ -104,9 +102,7 @@ public final class Pistas {
 	public static @Nullable Component contar(ServerPlayer p, String quem, boolean soNovidade) {
 		final DadosGaletocraft d = DadosGaletocraft.get();
 		final List<Especie> todas = IntStream.rangeClosed(1, d.totalEspecies()).mapToObj(d::especie).filter(Objects::nonNull).toList();
-		final boolean unicoLivre = todas.stream().filter(e -> morada(e.id()) != null && morada(e.id()).unico())
-				.noneMatch(e -> Encontros.jaCapturado(p.level().getServer(), e.id()));
-		final Especie e = escolher(todas, Descobertas.de(p), unicoLivre, Agora.em(p.level()), p.getRandom());
+		final Especie e = escolher(todas, Descobertas.de(p), Agora.em(p.level()), p.getRandom());
 		if (e == null || soNovidade && Descobertas.de(p).pistas().containsKey(e.id()))
 			return null;
 		Descobertas.guardarPista(p, e.id(), quem);

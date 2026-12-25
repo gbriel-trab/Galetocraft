@@ -170,8 +170,12 @@ public final class VilaCena implements CenaNoJogo {
 
 	/** Uma vila de pé, com quem chama longe dela, no ar. */
 	static Lugar erguer(Palco palco, String tamanho, int x, int z) {
+		return erguer(palco, tamanho, ESTILO, x, z);
+	}
+
+	static Lugar erguer(Palco palco, String tamanho, String estilo, int x, int z) {
 		palco.comando("gamemode creative @p");
-		palco.log(tamanho + " de pé em " + (int) por(palco, "galetocraft:" + tamanho + "_" + ESTILO, x, z) + " ms");
+		palco.log(tamanho + " de pé em " + (int) por(palco, "galetocraft:" + tamanho + "_" + estilo, x, z) + " ms");
 		final Lugar l = lugar(palco, tamanho, x, z);
 		palco.log(tamanho + ": praça em " + l.praca.toShortString() + ", giro " + l.giro + ", " + l.caixa);
 		palco.conferirIgual(CHAO, l.praca.getY(), tamanho + ": o chão da praça é o chão do mundo");
@@ -227,7 +231,8 @@ public final class VilaCena implements CenaNoJogo {
 	}
 
 	static List<String> gente(Palco palco) {
-		return palco.noServidor(p -> AcessoVilas.acordados((ServerLevel) p.level()).stream().map(e -> e.getName().getString() + " " + e.oficio() + "/" + e.corpo()).sorted().toList());
+		return palco.noServidor(p -> AcessoVilas.acordados((ServerLevel) p.level()).stream()
+				.map(e -> e.getName().getString() + " " + e.oficio() + "/" + (e.cara().isEmpty() ? e.corpo() : e.cara())).sorted().toList());
 	}
 
 	/** Toda a gente do povo que está no mundo, com ou sem dono: tem de ser a mesma que as casas dizem ter chamado. */
@@ -603,7 +608,7 @@ public final class VilaCena implements CenaNoJogo {
 	}
 
 	/** Nada na frente do rosto nem dos ombros dela. */
-	private static boolean vistoInteiro(ServerPlayer p, Vec3 de, PovoEntity quem) {
+	static boolean vistoInteiro(ServerPlayer p, Vec3 de, PovoEntity quem) {
 		final Vec3 lado = quem.getEyePosition().subtract(de).multiply(1, 0, 1).normalize().yRot((float) Math.PI / 2).scale(0.35);
 		return Stream.of(new Vec3(0, 0.1, 0), new Vec3(0, -0.6, 0).add(lado), new Vec3(0, -0.6, 0).subtract(lado))
 				.allMatch(d -> p.level().clip(new ClipContext(de, quem.getEyePosition().add(d), ClipContext.Block.VISUAL, ClipContext.Fluid.NONE, p)).getType() == HitResult.Type.MISS);
@@ -640,7 +645,7 @@ public final class VilaCena implements CenaNoJogo {
 					final List<PovoEntity> ali = p.level().getEntitiesOfClass(PovoEntity.class, AABB.ofSize(vista[2], 1, 2, 1), e -> AcessoVilas.companhia(e) != null);
 					if (ali.isEmpty())
 						return -1; // acabou a conversa
-					return Stream.of(ali.getFirst(), AcessoVilas.companhia(ali.getFirst())).anyMatch(e -> e.fala().getContents() instanceof TranslatableContents t && t.getKey().contains("vila.prosa.")) ? 1 : 0;
+					return Stream.of(ali.getFirst(), AcessoVilas.companhia(ali.getFirst())).anyMatch(e -> e.fala().getContents() instanceof TranslatableContents t && t.getKey().contains(".prosa.")) ? 1 : 0;
 				});
 				if (fala < 0)
 					break;
@@ -917,7 +922,7 @@ public final class VilaCena implements CenaNoJogo {
 		final BlockState estado = palco.noServidor(p -> p.level().getBlockState(banca.onde()));
 		final List<String> pedidos = new ArrayList<>();
 		final BancaBlock.Atendimento deAntes = BancaBlock.atendimento;
-		BancaBlock.atendimento = (jogador, oficio, corpo, nome, onde, estilo, vila, pessoa) -> pedidos.add(oficio.id() + " " + nome.getString() + " " + onde.equals(banca.onde()) + " " + estilo + " "
+		BancaBlock.atendimento = (jogador, quem, onde, estilo, vila, pessoa) -> pedidos.add(quem.oficio().id() + " " + quem.nome().getString() + " " + onde.equals(banca.onde()) + " " + estilo + " "
 				+ l.praca.equals(vila) + " " + (pessoa == null ? "ninguém" : pessoa.getName().getString()));
 		clicar(palco, banca.onde());
 		palco.comando("time set 15000");
@@ -925,8 +930,8 @@ public final class VilaCena implements CenaNoJogo {
 		clicar(palco, banca.onde());
 		BancaBlock.atendimento = deAntes;
 		palco.log("cliques na bodega: " + pedidos);
-		final String quem = pedidos.isEmpty() ? "" : pedidos.getFirst().replaceAll("^bodega (.*?) true .*$", "$1");
-		palco.conferirIgual(List.of("bodega " + quem + " true " + ESTILO + " true " + quem, "bodega " + quem + " true " + ESTILO + " true ninguém"), pedidos, "vila: a banca diz ao comércio quem atende, de dia e de noite");
+		final String nome = pedidos.isEmpty() ? "" : pedidos.getFirst().replaceAll("^bodega (.*?) true .*$", "$1");
+		palco.conferirIgual(List.of("bodega " + nome + " true " + ESTILO + " true " + nome, "bodega " + nome + " true " + ESTILO + " true ninguém"), pedidos, "vila: a banca diz ao comércio quem atende, de dia e de noite");
 		olhar(palco, freguesDe(banca), Vec3.atBottomCenterOf(banca.onde()).add(0, 1.4, 0));
 		palco.esperar(20);
 		clicar(palco, banca.onde());

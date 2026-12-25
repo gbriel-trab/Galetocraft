@@ -12,14 +12,24 @@ import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.galo.Individuo;
 import br.galetocraft.mundo.Dia;
+import br.galetocraft.mundo.PenaDourada;
 import br.galetocraft.registro.ModBlocos;
+import br.galetocraft.trabalho.Talentos;
+import br.galetocraft.trabalho.base.Base;
+import br.galetocraft.trabalho.base.Turma;
 import br.galetocraft.vila.DadosDaVila;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.core.HolderLookup;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.Util;
 import net.minecraft.world.Containers;
@@ -28,8 +38,10 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * O que o poleiro (a metade de baixo) lembra: de quem ele é, o que há no balaio e o retrato de quem mora ali, para os moradores
@@ -45,6 +57,9 @@ public final class PoleiroMemoria extends BlockEntity {
 	/** Quantos galetos da terra moram aqui, se o poleiro é de uma vila (0 = é de um jogador). E de que estilo é a vila. */
 	private int daVila;
 	private String estilo = "";
+	/** O que a base em volta já conquistou, e quem trabalha em quê ({@link Turma}). */
+	private Base base = Base.NOVA;
+	private final Turma turma = new Turma(this);
 	/** Os galetos no mundo (só no servidor; nada disto é salvo). */
 	final PoleiroVida vida = new PoleiroVida(this);
 
@@ -92,6 +107,64 @@ public final class PoleiroMemoria extends BlockEntity {
 		setChanged();
 	}
 
+	public Base base() {
+		return base;
+	}
+
+	public void base(Base nova) {
+		if (nova.equals(base))
+			return;
+		final boolean subiu = nova.nivel() != base.nivel();
+		base = nova;
+		setChanged();
+		if (subiu)
+			contar();
+	}
+
+	/** De quem é e até onde a base alcança: é tudo o que o cliente sabe de um poleiro. */
+	private void contar() {
+		if (level instanceof ServerLevel mundo)
+			mundo.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+	}
+
+	@Override
+	public CompoundTag getUpdateTag(HolderLookup.Provider registros) {
+		final TagValueOutput saida = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registros);
+		saida.storeNullable("dono", UUIDUtil.CODEC, dono);
+		saida.store("base", Base.CODEC, Base.NOVA.noNivel(base.nivel()));
+		return saida.buildResult();
+	}
+
+	@Override
+	public ClientboundBlockEntityDataPacket getUpdatePacket() {
+		return ClientboundBlockEntityDataPacket.create(this);
+	}
+
+	public Turma turma() {
+		return turma;
+	}
+
+	/** A base subiu de nível: todos cantam debaixo de uma chuva de penas douradas. */
+	public void festejar(ServerLevel mundo) {
+		for (int i = 0; i < 6; i++)
+			PenaDourada.soltar(mundo, Vec3.atBottomCenterOf(worldPosition).add(Math.cos(i) * 1.6, 2.4 + i * 0.2, Math.sin(i) * 1.6), 6);
+		mundo.playSound(null, worldPosition, SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 0.7f, 0.9f);
+		vida.corpos().stream().filter(c -> !c.isDormindo()).forEach(c -> {
+			c.cantar();
+			PenaDourada.soltar(mundo, c.position().add(0, c.getBbHeight(), 0), 3);
+		});
+	}
+
+	/** O cocho foi servido: quem está à vista come junto antes de voltar ao trabalho. */
+	public void servir(BlockPos cocho, long agora) {
+		vida.lida().servir(cocho, agora);
+	}
+
+	/** O teatro do trabalho, para quem quiser dar o que fazer aos moradores (a vila). */
+	public Lida lida() {
+		return vida.lida();
+	}
+
 	void tomarPosse(Player jogador) {
 		if (daVila()) { // levaram o poleiro da vila para casa
 			daVila = 0;
@@ -100,6 +173,7 @@ public final class PoleiroMemoria extends BlockEntity {
 		dono = jogador.getUUID();
 		nomeDoDono = jogador.getPlainTextName();
 		setChanged();
+		contar();
 	}
 
 	GlobalPos lugar() {
@@ -121,10 +195,10 @@ public final class PoleiroMemoria extends BlockEntity {
 		setChanged();
 	}
 
-	/** O retrato ainda serve? O que se vê de um morador é a espécie, o nível e o apelido. */
+	/** O retrato ainda serve? O que se vê de um morador é a espécie, o nível, o apelido e o que ele sabe fazer. */
 	private static boolean igual(Guardado r, Guardado g) {
 		return r.id().equals(g.id()) && r.especie().equals(g.especie()) && r.individuo().nivel() == g.individuo().nivel()
-				&& r.memoria().apelido().equals(g.memoria().apelido());
+				&& r.memoria().apelido().equals(g.memoria().apelido()) && Talentos.de(r).equals(Talentos.de(g));
 	}
 
 	// ---------------------------------------------------------------- o balaio
@@ -173,8 +247,10 @@ public final class PoleiroMemoria extends BlockEntity {
 	@Override
 	public void preRemoveSideEffects(BlockPos onde, BlockState estado) {
 		super.preRemoveSideEffects(onde, estado);
-		if (level instanceof ServerLevel mundo)
+		if (level instanceof ServerLevel mundo) {
+			turma.guardar(mundo);
 			balaio.presentes().forEach(p -> Containers.dropItemStack(mundo, onde.getX(), onde.getY(), onde.getZ(), p.item().copy()));
+		}
 		balaio = Balaio.Conta.VAZIA;
 		if (level instanceof ServerLevel mundo && dono != null && mundo.getServer().getPlayerList().getPlayer(dono) instanceof ServerPlayer p)
 			Moradores.despejar(p, lugar());
@@ -189,6 +265,7 @@ public final class PoleiroMemoria extends BlockEntity {
 		balaio = entrada.read("balaio", Balaio.Conta.CODEC).orElse(Balaio.Conta.VAZIA);
 		daVila = Mth.clamp(entrada.getIntOr("da_vila", 0), 0, 6);
 		estilo = entrada.getStringOr("estilo", "");
+		base = entrada.read("base", Base.CODEC).orElse(Base.NOVA);
 	}
 
 	@Override
@@ -200,6 +277,8 @@ public final class PoleiroMemoria extends BlockEntity {
 			saida.store("moradores", Guardado.CODEC.listOf(), retratos);
 		if (!balaio.equals(Balaio.Conta.VAZIA))
 			saida.store("balaio", Balaio.Conta.CODEC, balaio);
+		if (!base.equals(Base.NOVA))
+			saida.store("base", Base.CODEC, base);
 		if (daVila()) {
 			saida.putInt("da_vila", daVila);
 			saida.putString("estilo", estilo);

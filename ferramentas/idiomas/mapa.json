@@ -21,6 +21,7 @@
   "mapa.abaixo": ["%s blocos abaixo", "%s blocks below"],
   "mapa.rival": ["O seu rival", "Your rival"],
   "mapa.rival.vencido": ["O rival que você já venceu", "The rival you already beat"],
+  "mapa.chefe": ["Chefe", "Boss"],
   "mapa.novo": ["Você nunca encontrou este", "You have never met this one"],
   "mapa.aqui": ["Um ponto do mapa", "A spot on the map"],
 

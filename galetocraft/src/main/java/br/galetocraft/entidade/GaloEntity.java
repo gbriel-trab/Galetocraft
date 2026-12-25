@@ -2,6 +2,7 @@ package br.galetocraft.entidade;
 
 import java.util.Arrays;
 import java.util.EnumSet;
+import java.util.Objects;
 import java.util.stream.Stream;
 
 import org.jspecify.annotations.Nullable;
@@ -28,6 +29,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
+import net.minecraft.world.Container;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -35,6 +37,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.ContainerUser;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -57,6 +60,8 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Portal;
+import net.minecraft.world.level.block.entity.ContainerOpenersCounter;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -98,7 +103,7 @@ import software.bernie.geckolib.util.GeckoLibUtil;
  * </ol>
  * O olhar (cabeça e pescoço seguindo o alvo) é somado depois de tudo, no desenho (GaloRenderer).
  */
-public class GaloEntity extends PathfinderMob implements GeoEntity {
+public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUser {
 	private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 	private Individuo individuo;
 	/** Está numa Rinha agora (parado, invulnerável, não pode ser capturado no mundo). */
@@ -113,6 +118,8 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	/** O que ele está fazendo no mundo ({@link Papel}), sincronizado. */
 	private static final EntityDataAccessor<Byte> PAPEL = SynchedEntityData.defineId(GaloEntity.class, EntityDataSerializers.BYTE);
 
+	/** Quem é este chefe ("dono:vagalo"); vazio em quem não é um. */
+	private static final EntityDataAccessor<String> CHEFE = SynchedEntityData.defineId(GaloEntity.class, EntityDataSerializers.STRING);
 	/** O nível dele, para o cliente mostrar a quem mira nele (0 = ainda não chegou). Acompanha o indivíduo a cada tick. */
 	private static final EntityDataAccessor<Integer> NIVEL = SynchedEntityData.defineId(GaloEntity.class, EntityDataSerializers.INT);
 	/** O arrasta-pé, sincronizado: {@link #SEM_DANCA}, {@link #DANCA_ABRE} (quem abre o passo) ou {@link #DANCA_PAR} (o espelho dele). */
@@ -120,6 +127,9 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	public static final byte SEM_DANCA = 0, DANCA_ABRE = 1, DANCA_PAR = 2;
 	/** O que ele leva em cima da cabeça enquanto trabalha, sincronizado (vazio = nada). */
 	private static final EntityDataAccessor<ItemStack> CARGA = SynchedEntityData.defineId(GaloEntity.class, EntityDataSerializers.ITEM_STACK);
+	/** O companheiro que ajuda alguém, sincronizado: 0 = não é um; {@link #AJUDA} = anda ao lado da pessoa; {@link #COM_PRESSA} = e está correndo. */
+	private static final EntityDataAccessor<Byte> AO_LADO = SynchedEntityData.defineId(GaloEntity.class, EntityDataSerializers.BYTE);
+	private static final byte AJUDA = 1, COM_PRESSA = 2;
 	/** Uma volta da dança (6 s), igual em todas as espécies, e a passagem macia de um clipe para o outro, em ticks. */
 	public static final int COMPASSO = 120, PASSAGEM = 6;
 
@@ -162,9 +172,11 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		dados.define(EM_RINHA, false);
 		dados.define(SITUACAO, NORMAL);
 		dados.define(PAPEL, (byte) Papel.MATO.ordinal());
+		dados.define(CHEFE, "");
 		dados.define(NIVEL, 0);
 		dados.define(DANCA, SEM_DANCA);
 		dados.define(CARGA, ItemStack.EMPTY);
+		dados.define(AO_LADO, (byte) 0);
 	}
 
 	public static AttributeSupplier.Builder criarAtributos(double vida, double velocidade, double dano) {
@@ -219,6 +231,24 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		return this.guiado;
 	}
 
+	/** Anda ao lado de alguém para ajudar (servidor): não empurra ninguém, não estraga a roça e deixa a ferramenta passar por ele. */
+	public void ajudar(boolean correndo) {
+		entityData.set(AO_LADO, correndo ? (byte) (AJUDA | COM_PRESSA) : AJUDA);
+	}
+
+	public boolean ajudante() {
+		return entityData.get(AO_LADO) != 0;
+	}
+
+	/** Cliente: a mão de quem joga aqui está livre para pegar o companheiro? Com uma ferramenta nela, a mira passa por ele. */
+	public static java.util.function.BooleanSupplier maoLivre = () -> true;
+
+	/** O companheiro nunca fica no caminho: nem da ferramenta de quem trabalha ao lado, nem de uma flecha. */
+	@Override
+	public boolean isPickable() {
+		return super.isPickable() && (!ajudante() || level().isClientSide() && maoLivre.getAsBoolean());
+	}
+
 	/** Entra na dança ou sai dela (servidor). Quem abre e o par têm clipes espelhados; os dois seguem o relógio do mundo. */
 	public void dancar(byte qual) {
 		entityData.set(DANCA, qual);
@@ -248,6 +278,15 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		entityData.set(PAPEL, (byte) novo.ordinal());
 		if (novo == Papel.CARGUEIRO)
 			this.navigation = br.galetocraft.vila.Estrada.navegacao(this, level(), true);
+	}
+
+	/** Que chefe ele é, para {@code chefe.ChefesNoMundo}; vazio se não é nenhum. */
+	public String chefe() {
+		return entityData.get(CHEFE);
+	}
+
+	public void definirChefe(String quem) {
+		entityData.set(CHEFE, quem);
 	}
 
 	/** Dá para lançar um galeto contra ele agora. */
@@ -332,6 +371,8 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 			this.situacaoDesde = this.tickCount;
 		if (PAPEL.equals(dado))
 			refreshDimensions(); // a montaria conta com a altura de quem está em cima
+		if (AO_LADO.equals(dado))
+			this.blocksBuilding = !ajudante(); // dá para pôr um bloco onde ele está: ele é que sai
 	}
 
 	/** Dorme ou acorda agora (o objetivo de dormir faz isso sozinho à noite). */
@@ -396,7 +437,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	/** Cópias não somem por estarem longe do jogador: quem as criou é que as apaga. */
 	@Override
 	public boolean requiresCustomPersistence() {
-		return papel().copia() || papel() == Papel.REDUTO || papel() == Papel.ESTREIA || this.preso || super.requiresCustomPersistence();
+		return temporario() || papel() == Papel.REDUTO || this.preso || super.requiresCustomPersistence();
 	}
 
 	/**
@@ -475,7 +516,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 
 	/** Só existe enquanto quem o criou cuida dele: não é salvo, não embarca e não muda de dimensão (viraria um segundo galeto). */
 	private boolean temporario() {
-		return papel().copia() || papel() == Papel.ESTREIA;
+		return papel().copia() || papel() == Papel.ESTREIA || papel() == Papel.CHEFE;
 	}
 
 	@Override
@@ -557,10 +598,10 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		// quem tem um lugar para guardar (o rival) volta quando sai dele; os outros não têm e este objetivo não faz nada
 		this.goalSelector.addGoal(4, new net.minecraft.world.entity.ai.goal.MoveTowardsRestrictionGoal(this, modPasseio()));
 		this.goalSelector.addGoal(4, new WaterAvoidingRandomStrollGoal(this, modPasseio()) {
-			/** Passeando à toa, ninguém escolhe ir para o meio de uma Rinha. */
+			/** Passeando à toa, ninguém escolhe ir para o meio de uma Rinha. O chefe sem quintal nem sai do lugar. */
 			@Override
 			protected @Nullable Vec3 getPosition() {
-				final Vec3 para = super.getPosition();
+				final Vec3 para = papel() == Papel.CHEFE && getHomeRadius() <= 1 ? null : super.getPosition();
 				return para != null && level() instanceof ServerLevel mundo && Lugares.pertoDeRinha(mundo, para) ? null : para;
 			}
 		});
@@ -653,6 +694,31 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	/** O que ele leva em cima da cabeça (vazio = nada). */
 	public ItemStack levando() {
 		return entityData.get(CARGA);
+	}
+
+	/** Servidor: o baú que ele tem aberto agora (null = nenhum). Se ele some, o baú fecha sozinho. */
+	private @Nullable BlockPos bau;
+
+	/** Abre a tampa deste baú (e fecha a do outro, se havia); null só fecha. Nada muda de lugar aqui. */
+	public void abrir(@Nullable BlockPos qual) {
+		if (Objects.equals(qual, this.bau))
+			return;
+		final BlockPos era = this.bau;
+		this.bau = qual;
+		if (era != null && level().getBlockEntity(era) instanceof Container c)
+			c.stopOpen(this);
+		if (qual != null && level().getBlockEntity(qual) instanceof Container c)
+			c.startOpen(this);
+	}
+
+	@Override
+	public boolean hasContainerOpen(ContainerOpenersCounter conta, BlockPos onde) {
+		return onde.equals(this.bau);
+	}
+
+	@Override
+	public double getContainerInteractionRange() {
+		return 4;
 	}
 
 	/**
@@ -892,6 +958,11 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 				br.galetocraft.vila.passagem.Passagem.clicouNoCargueiro(p, this);
 			return InteractionResult.SUCCESS;
 		}
+		if (papel() == Papel.CHEFE) {
+			if (mao == InteractionHand.MAIN_HAND && jogador instanceof ServerPlayer p && !p.isSpectator())
+				br.galetocraft.chefe.ChefesNoMundo.tocar(p, this);
+			return InteractionResult.SUCCESS;
+		}
 		if (mao == InteractionHand.MAIN_HAND && (montaria() || papel() == Papel.COMPANHIA) && jogador instanceof ServerPlayer p && ColoEMontaria.clicouNoGaleto(p, this))
 			return InteractionResult.SUCCESS_SERVER;
 		return super.mobInteract(jogador, mao);
@@ -912,20 +983,40 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		return teste.setAndContinue(corre ? lacos.correndo() : lacos.andando());
 	}
 
-	/** Quem assiste do feno, quem mora no poleiro e quem leva a carga do mascate: não empurra nem é empurrado. */
+	/** Quem assiste do feno, quem mora no poleiro, quem leva a carga do mascate, quem ajuda alguém e o chefe no lugar dele: não empurra nem é empurrado. */
 	@Override
 	public boolean isPushable() {
 		return !firme() && !this.preso && super.isPushable();
 	}
 
+	/** Nem explosão nem correnteza tiram o chefe do lugar. */
+	@Override
+	public void push(double x, double y, double z) {
+		if (papel() != Papel.CHEFE)
+			super.push(x, y, z);
+	}
+
+	@Override
+	public boolean isPushedByFluid() {
+		return papel() != Papel.CHEFE && super.isPushedByFluid();
+	}
+
 	private boolean firme() {
-		return papel() == Papel.PLATEIA || papel() == Papel.CARGUEIRO || morador();
+		return papel() == Papel.PLATEIA || papel() == Papel.CARGUEIRO || papel() == Papel.CHEFE || morador() || ajudante();
 	}
 
 	@Override
 	protected void pushEntities() {
 		if (!firme())
 			super.pushEntities();
+	}
+
+	/** Cópia de galeto não pisoteia a terra arada de ninguém quando pula (a montaria leva o peso de quem está em cima). */
+	@Override
+	protected void checkFallDamage(double queda, boolean noChao, BlockState chao, BlockPos onde) {
+		if (papel().copia() && papel() != Papel.MONTARIA)
+			resetFallDistance();
+		super.checkFallDamage(queda, noChao, chao, onde);
 	}
 
 	/** O morador só desce um degrau de cada vez: não pula em buraco e sempre sabe voltar. */
@@ -1088,7 +1179,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		if (this.preso && !fonte.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY))
 			return false;
 		if (selvagem() && fonte.getEntity() instanceof Player quem && !fonte.is(net.minecraft.tags.DamageTypeTags.BYPASSES_INVULNERABILITY)) {
-			if (disponivel())
+			if (disponivel() && papel() != Papel.CHEFE) // chefe nem pisca
 				assustar(mundo, quem);
 			return false;
 		}
@@ -1110,7 +1201,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	/** Poção ruim jogada por um jogador assusta como uma pancada. */
 	@Override
 	public boolean addEffect(MobEffectInstance efeito, @Nullable Entity quem) {
-		if (quem instanceof Player && efeito.getEffect().value().getCategory() == MobEffectCategory.HARMFUL && selvagem() && disponivel()
+		if (quem instanceof Player && efeito.getEffect().value().getCategory() == MobEffectCategory.HARMFUL && selvagem() && papel() != Papel.CHEFE && disponivel()
 				&& level() instanceof ServerLevel mundo)
 			assustar(mundo, quem);
 		return super.addEffect(efeito, quem);
@@ -1247,7 +1338,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		this.paradoDesde = -1;
 		final double velocidade = passada * 5.0;
 		// quem foi solto pelo dono vai embora andando; quem perdeu a Rinha, correndo
-		final boolean corre = isAggressive() || isAssustado() || papel() == Papel.DESPEDIDA && !isShiftKeyDown();
+		final boolean corre = isAggressive() || isAssustado() || papel() == Papel.DESPEDIDA && !isShiftKeyDown() || (entityData.get(AO_LADO) & COM_PRESSA) != 0;
 		final double natural = corre ? ficha.correr() : ficha.andar();
 		if (natural > 0)
 			teste.setControllerSpeed((float) Math.clamp(velocidade / natural, 0.5, corre ? CORRER_MAX : ANDAR_MAX));
@@ -1403,7 +1494,8 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		private boolean podeDormir() {
 			final Level mundo = this.galo.level();
 			// o rival passa a noite acordado, à espera; o morador dorme quando o poleiro manda
-			return !this.galo.morador() && this.galo.papel() != Papel.DESPEDIDA && !this.galo.papel().rival() && this.galo.chegada == null && mundo.dimensionType().hasSkyLight() && (this.noturno ? mundo.isBrightOutside() : mundo.isDarkOutside())
+			return !this.galo.morador() && this.galo.papel() != Papel.DESPEDIDA && !this.galo.papel().rival()
+					&& (this.galo.papel() != Papel.CHEFE || br.galetocraft.chefe.ChefesNoMundo.dorme(this.galo)) && this.galo.chegada == null && mundo.dimensionType().hasSkyLight() && (this.noturno ? mundo.isBrightOutside() : mundo.isDarkOutside())
 					&& !this.galo.isAssustado() && this.galo.onGround() && !this.galo.isInWater();
 		}
 

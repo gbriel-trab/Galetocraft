@@ -61,6 +61,12 @@ _A_AGUA_LEVA = ("air", "structure_void", "_carpet", "_grass", "fern", "torch", "
                 "rose_bush", "sunflower", "torchflower", "petals", "wildflowers", "leaf_litter", "_bush", "vine", "vines", "_sapling", "hanging_roots", "lily_pad", "potted_poppy")
 
 
+# as plantas que só ficam em pé na terra, e o que serve de terra para elas
+_SO_NA_TERRA = {"short_grass", "tall_grass", "fern", "large_fern", "bush", "poppy", "dandelion", "oxeye_daisy", "cornflower", "allium", "azure_bluet", "blue_orchid", "lily_of_the_valley", "lilac", "peony",
+                "rose_bush", "sunflower", "torchflower", "red_tulip", "orange_tulip", "white_tulip", "pink_tulip", "pink_petals", "wildflowers", "firefly_bush"}
+_E_TERRA = ("grass_block", "dirt", "podzol", "mycelium", "moss_block", "farmland", "mud", "muddy_mangrove_roots", "clay")
+
+
 class Pincel:
     """Quem põe blocos. O mesmo desenho serve direto na Peca ou num canto dela, virado e espelhado, com {@link em}."""
 
@@ -250,6 +256,23 @@ class Peca(Pincel):
                     if v is None or v[0].endswith(_A_AGUA_LEVA):
                         r.append((x, y, z))
                         break
+        return sorted(r)
+
+    def sem_apoio(self):
+        """O que cai assim que alguém mexe num bloco do lado: o lampião pendurado em folha, no ar ou em alçapão erguido, e a planta em cima do que não é terra."""
+        r = []
+        for (x, y, z), (nome, props, _) in self.b.items():
+            curto = nome.replace("minecraft:", "")
+            if curto.endswith("lantern") and curto != "jack_o_lantern" and curto != "sea_lantern":
+                segura = self.b.get((x, y + 1, z)) if props.get("hanging") == "true" else self.b.get((x, y - 1, z), ("minecraft:stone", {}, None))
+                if segura is None or segura[0].endswith(("air", "leaves", "water")) or props.get("hanging") == "true" and (
+                        segura[0].endswith("_trapdoor") and (segura[1].get("open") == "true" or segura[1].get("half") == "top")
+                        or segura[0].endswith("_stairs") and segura[1].get("half") == "top"):
+                    r.append((curto, x, y, z))
+            elif curto in _SO_NA_TERRA and props.get("half") != "upper":
+                chao = self.b.get((x, y - 1, z))
+                if chao is not None and not chao[0].endswith(_E_TERRA):
+                    r.append((curto, x, y, z))
         return sorted(r)
 
     def podar(self, chao):

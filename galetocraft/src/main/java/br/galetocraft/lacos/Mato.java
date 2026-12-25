@@ -45,7 +45,7 @@ public final class Mato {
 	public enum Trava {
 		/** Pode. */
 		NENHUMA,
-		/** É único no mundo. */
+		/** A Lenda não volta para o mato. */
 		LENDA,
 		/** Tem a estrela. */
 		FAVORITO,

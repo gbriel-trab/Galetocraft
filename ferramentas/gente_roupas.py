@@ -9,7 +9,10 @@ import random
 from gente import FACES, LADOS, mistura, rosto, tom
 
 CLARA, MORENA, PARDA, CANELA, NEGRA, RETINTA = "#D8A27C", "#BC8258", "#A8683F", "#8F5836", "#704529", "#5E3B25"
+PORCELANA, ROSADA, AREIA, DOURADA, OLIVA, COBRE, AMBAR, EBANO, NOITE = "#F1CDB4", "#E7B596", "#E6BC94", "#D9AE78", "#BE9468", "#A9693F", "#8A5A34", "#4A2E20", "#38231A"
 PRETO, CAFE, CASTANHO, RUIVO, GRISALHO, BRANCO, PALHA = "#1C1517", "#33211A", "#5E3B22", "#8E431E", "#9A938A", "#E8E3D6", "#D9B364"
+LOIRO, MEL, ACOBREADO = "#D8B25A", "#A8793A", "#A8482A"
+OLHO_PRETO, OLHO_MEL, OLHO_VERDE, OLHO_AZUL, OLHO_CINZA, CILIO = "#1E1512", "#8A5A22", "#4C7A4A", "#3E6E9E", "#6A7680", "#3A2416"
 COURO, MADEIRA, JUTA = "#7A4A2A", "#9A6238", "#C9AA74"
 
 
@@ -525,10 +528,10 @@ def toalha(b, cor="#F4F0E4", listra="#4A8EC0", lado=1):
 
 # ---------------------------------------------------------------- criança
 
-def crianca(b, pele, cab):
+def crianca(b, pele, cab, olho=CILIO):
     """Corpo de criança: cabeça grande, tronco e perna curtos. Devolve as caixas."""
     c = b.corpo(tronco=(6, 8, 4), braco=(3, 8, 3), perna=(3, 7, 3))
     for x in ("corpo", "bd", "be", "pd", "pe"):
         c[x].pintar(pele, "pele")
-    rosto(c["cabeca"], pele, sobrancelha=cab, moca=True, bochecha="#D86A5A")
+    rosto(c["cabeca"], pele, olho=olho, cilio=CILIO, sobrancelha=cab, moca=True, bochecha="#D86A5A")
     return c

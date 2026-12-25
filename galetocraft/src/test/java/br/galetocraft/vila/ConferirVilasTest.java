@@ -9,8 +9,10 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -23,6 +25,7 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.network.chat.Component;
@@ -52,12 +55,12 @@ import org.junit.jupiter.api.Test;
  * Os arquivos de mundo das vilas, lidos pelo próprio jogo. Um JSON errado aqui impede qualquer mundo de abrir, e um bloco com o
  * nome errado vira ar sem avisar: por isso eles são conferidos antes de alguém abrir o jogo.
  */
-class ConferirVilasTest {
+public class ConferirVilasTest {
 	private static final Path MONTADOS = Path.of("build/resources/main");
 	private static final TagKey<Structure> VILAS = TagKey.create(Registries.STRUCTURE, Identifier.fromNamespaceAndPath("galetocraft", "vilas"));
 
 	/** As etiquetas de bloco do Minecraft e do mod, que no jogo chegam com o mundo. */
-	static void ligarEtiquetas() {
+	public static void ligarEtiquetas() {
 		try (CloseableResourceManager arquivos = arquivos()) {
 			TagLoader.loadTagsForExistingRegistries(arquivos, RegistryLayer.createRegistryAccess().getLayer(RegistryLayer.STATIC)).forEach(Registry.PendingTags::apply);
 		}
@@ -141,6 +144,19 @@ class ConferirVilasTest {
 		}
 		assertEquals(Set.of(), ruins);
 		assertTrue(quantas >= 80, "só " + quantas + " peças: a pasta é outra?");
+	}
+
+	/** A busca da vila mais perto olha o clima no meio da praça uma vez só para todos os povos: a praça de um tamanho mede o mesmo em todos. */
+	@Test
+	void aPracaDeUmTamanhoMedeOMesmoEmTodoPovo() throws IOException {
+		final Map<String, Set<String>> medidas = new TreeMap<>();
+		try (Stream<Path> arquivos = Files.walk(MONTADOS.resolve("data/galetocraft/structure/vila"))) {
+			for (Path a : arquivos.filter(f -> f.endsWith("praca.nbt")).toList()) {
+				final ListTag medida = NbtIo.readCompressed(a, NbtAccounter.unlimitedHeap()).getListOrEmpty("size");
+				medidas.computeIfAbsent(a.getParent().getFileName().toString(), t -> new TreeSet<>()).add(medida.getIntOr(0, 0) + " por " + medida.getIntOr(2, 0));
+			}
+		}
+		assertEquals(Map.of("sitio", Set.of("27 por 27"), "vila", Set.of("39 por 39"), "cidade", Set.of("57 por 49")), medidas);
 	}
 
 	/** O que está escrito dentro dos blocos: item de prateleira, desenho de pano e tabela de baú com nome errado somem sem avisar. */

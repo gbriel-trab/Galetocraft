@@ -335,7 +335,7 @@ public class TelaMapa extends TelaBase {
 		for (int i = 0; i < 4; i++) {
 			final String nome = List.of("mais", "menos", "centro", "opcoes").get(i);
 			final Runnable acao = List.<Runnable>of(() -> aproximar(1, cx(), cy()), () -> aproximar(-1, cx(), cy()), this::centrar,
-					() -> minecraft.setScreen(new TelaSons(this, true))).get(i);
+					() -> minecraft.setScreen(new TelaSons(this, TelaSons.Parte.MAPA))).get(i);
 			if (botao(g, "mapa." + nome, meio + i * 20, i != 2 || solto, mx, my, acao))
 				dica(g, "mapa." + nome, font.split(Textos.t("mapa.botao." + nome), 190), x1(), meio + i * 20 + 14, mx, my);
 			sprite(g, "botao_" + nome, x1() + 4 + COLUNA / 2 - (i < 2 ? 3 : 4), meio + i * 20 + (i < 2 ? 6 : 5), i < 2 ? 7 : 9, i < 2 ? 7 : 9);
@@ -447,7 +447,8 @@ public class TelaMapa extends TelaBase {
 	// ------------------------------------------------------------------ o cartão
 
 	private static Component nome(Visto v) {
-		return v.quem.hasCustomName() ? v.quem.getCustomName() : v.conhecido ? v.quem.getType().getDescription() : Textos.t("mira.desconhecida");
+		final Component chefe = br.galetocraft.chefe.ChefesNoMundo.nome(v.quem);
+		return chefe != null ? chefe : v.quem.hasCustomName() ? v.quem.getCustomName() : v.conhecido ? v.quem.getType().getDescription() : Textos.t("mira.desconhecida");
 	}
 
 	/** O que há para dizer de uma coisa do mapa, linha a linha: o nome em dourado e os fatos embaixo. */
@@ -461,7 +462,7 @@ public class TelaMapa extends TelaBase {
 			// de perto, o nível: o mesmo alcance da mira
 			final String nivel = v.quem.distanceTo(eu) <= GerenciadorRinhas.ALCANCE_ARREMESSO ? Textos.s("tela.nivel", v.quem.nivelVisto()) : "";
 			final String quem = v.quem.papel() == Papel.RIVAL ? Textos.s("mapa.rival")
-					: v.quem.papel() == Papel.RIVAL_VENCIDO ? Textos.s("mapa.rival.vencido") : v.marca == null ? "" : Textos.s(v.marca == Marca.LENDA ? "raridade.lendario" : "raridade.mitico");
+					: v.quem.papel() == Papel.RIVAL_VENCIDO ? Textos.s("mapa.rival.vencido") : v.marca == Marca.CHEFE ? Textos.s("mapa.chefe") : v.marca == null ? "" : Textos.s(v.marca == Marca.LENDA ? "raridade.lendario" : "raridade.mitico");
 			if (!nivel.isEmpty() || !quem.isEmpty())
 				l.addAll(font.split(Component.literal(fatos(nivel, quem)).withColor(BRANCO), largura));
 			if (!v.conhecido)

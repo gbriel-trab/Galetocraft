@@ -23,27 +23,24 @@ import br.galetocraft.dados.Especie;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.jogador.Recados;
 import br.galetocraft.mundo.CantoRaro;
+import br.galetocraft.mundo.Rumo;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.spawn.Lugares.Terreno;
 import br.galetocraft.texto.Textos;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
-import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.player.Player;
 
 /**
  * Encontros raros: as espécies que não chegam de visita (campo "encontro" do habitats.json). A cada minuto, para cada jogador
@@ -51,22 +48,22 @@ import net.minecraft.world.entity.player.Player;
  * encontro ativo por jogador. Valem as mesmas regras das visitas: teto do mundo (0 = ninguém), surgimento de criaturas ligado
  * e longe de Rinha ({@link Visitas#recebe}). Quem é de cantar avisa que chegou ({@link CantoRaro}).
  * <p>
- * O Quetzalcocó (item H, 18/11/2026) é único no mundo: só na tempestade, só para quem tem galetos dos 6 elementos,
- * com aviso para todos; vai embora quando a tempestade passa e, capturado, não volta mais.
+ * A Lenda (pedido de 25/12/2026) é uma aparição raríssima, e não tem limite de quantidade: só na tempestade, só para quem tem
+ * galetos dos 6 elementos, uma de cada vez no mundo e uma por tempestade, com aviso para todos. Ela espera pelo menos
+ * {@link #ESPERA}, mesmo que o céu limpe antes, e só aceita a Pena depois de vencida.
  */
 public final class Encontros {
 	private static final int INTERVALO = 1200;
-	/** Marca do encontro único no mundo (sobrevive a fechar e abrir o jogo). */
+	/** O menor tempo que a Lenda fica, em ticks: cinco minutos. Um amigo que dorme e acaba com a tempestade não a manda embora na hora. */
+	static final int ESPERA = 6000;
+	/** Marca da Lenda que desceu (sobrevive a fechar e abrir o jogo). */
 	private static final String MARCA_UNICO = "galetocraft_encontro_unico";
 	private static final Set<Elemento> SEIS = EnumSet.of(Elemento.FOGO, Elemento.AGUA, Elemento.PLANTA, Elemento.TERRA, Elemento.AR,
 			Elemento.ELETRICO);
 
-	/** Espécies únicas já capturadas neste mundo (guardado no mundo principal). */
-	static final AttachmentType<List<String>> CAPTURADOS = AttachmentRegistry.create(GaletocraftMod.id("unicos_capturados"),
+	/** Até a 0.4.0 a Lenda capturada não voltava mais. Ninguém lê isto: fica para o mundo daquele tempo abrir sem reclamar. */
+	private static final AttachmentType<List<String>> CAPTURADOS = AttachmentRegistry.create(GaletocraftMod.id("unicos_capturados"),
 			b -> b.persistent(Codec.STRING.listOf()));
-	/** A Lenda deste mundo já tem dono: cada jogador leva isto para as telas dele, que param de mandar procurar. */
-	private static final AttachmentType<Boolean> TEM_DONO = AttachmentRegistry.create(GaletocraftMod.id("lenda_tem_dono"),
-			b -> b.copyOnDeath().syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.targetOnly()));
 
 	/** Regra de um encontro: o habitat da espécie mais o que é só do encontro. */
 	record Regra(EntityType<GaloEntity> tipo, HabitatGaletos.Habitat habitat, double chance, String clima, boolean naAgua, boolean unico,
@@ -75,9 +72,9 @@ public final class Encontros {
 	private static final List<Regra> REGRAS = new ArrayList<>();
 	/** Jogador → o encontro que ele tem agora. */
 	private static final Map<UUID, UUID> ATIVO = new HashMap<>();
-	/** Os encontros únicos carregados agora (some quando a tempestade passa). */
-	private static final Set<GaloEntity> UNICOS = new HashSet<>();
-	/** Já apareceu um único nesta tempestade. */
+	/** As Lendas carregadas agora, e a hora do mundo até a qual cada uma espera (quem voltou de um mundo fechado espera de novo). */
+	private static final Map<GaloEntity, Long> UNICOS = new HashMap<>();
+	/** Já desceu uma nesta tempestade. */
 	private static boolean unicoNestaTempestade;
 
 	private Encontros() {}
@@ -96,11 +93,10 @@ public final class Encontros {
 		GaletocraftMod.LOGGER.debug("Encontros raros: {} espécies ({})", REGRAS.size(), CAPTURADOS.identifier());
 		ServerEntityEvents.ENTITY_LOAD.register((e, mundo) -> {
 			if (e instanceof GaloEntity g && g.getTags().contains(MARCA_UNICO))
-				UNICOS.add(g);
+				UNICOS.put(g, mundo.getGameTime() + ESPERA);
 		});
 		ServerEntityEvents.ENTITY_UNLOAD.register((e, mundo) -> UNICOS.remove(e));
 		ServerTickEvents.END_SERVER_TICK.register(Encontros::tick);
-		ServerPlayConnectionEvents.JOIN.register((conexao, envio, servidor) -> contarDono(conexao.getPlayer()));
 		net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents.SERVER_STOPPED.register(s -> {
 			ATIVO.clear();
 			UNICOS.clear();
@@ -136,21 +132,21 @@ public final class Encontros {
 	}
 
 	/**
-	 * A tempestade passou, ou a espécie já tem dono: o encontro único vai embora. Nunca no meio de uma Rinha, e quem virou rival
-	 * espera a revanche ({@link br.galetocraft.rival.Rivais} cuida do prazo). Um que ficou num pedaço descarregado pode voltar
-	 * com outro já no mundo: dos repetidos fica um só.
+	 * A tempestade passou e ela já esperou o que tinha de esperar: a Lenda vai embora. Nunca no meio de uma Rinha, e a que virou
+	 * rival no tempo da 0.4.0 espera a revanche ({@link br.galetocraft.rival.Rivais} cuida do prazo). Uma que ficou num pedaço
+	 * descarregado pode voltar com outra já no mundo: das repetidas fica uma só.
 	 */
 	private static void despedidas(MinecraftServer servidor) {
 		final boolean tempestade = servidor.overworld().isThundering();
 		if (!tempestade)
 			unicoNestaTempestade = false;
 		final Set<EntityType<?>> vistos = new HashSet<>();
-		final List<GaloEntity> todos = UNICOS.stream().filter(g -> !g.isRemoved()).sorted(java.util.Comparator
+		final List<GaloEntity> todos = UNICOS.keySet().stream().filter(g -> !g.isRemoved()).sorted(java.util.Comparator
 				.<GaloEntity>comparingInt(g -> g.emRinha() ? 0 : g.papel().rival() ? 1 : 2).thenComparingInt(g -> g.level().getNearestPlayer(g, 128) != null ? 0 : 1)).toList();
 		for (GaloEntity g : todos) {
 			final Especie esp = g.dadosEspecie();
-			final boolean sobra = !vistos.add(g.getType()) || esp != null && jaCapturado(servidor, esp.id());
-			if (g.emRinha() || g.preso() || !sobra && (tempestade || g.papel().rival()))
+			final boolean sobra = !vistos.add(g.getType());
+			if (g.emRinha() || g.preso() || !sobra && (tempestade || g.papel().rival() || g.level().getGameTime() < UNICOS.get(g)))
 				continue;
 			g.discard();
 			if (!sobra)
@@ -199,8 +195,7 @@ public final class Encontros {
 			case "limpo" -> !mundo.isRaining();
 			default -> true;
 		};
-		if (!clima || r.unico() && (unicoNestaTempestade || jaCapturado(mundo.getServer(), r.habitat().id())
-				|| UNICOS.stream().anyMatch(g -> g.getType() == r.tipo() && g.isAlive())))
+		if (!clima || r.unico() && (unicoNestaTempestade || UNICOS.keySet().stream().anyMatch(g -> g.getType() == r.tipo() && g.isAlive())))
 			return false;
 		return r.exigeElementos() <= 0 || elementosDoBando(p) >= r.exigeElementos();
 	}
@@ -217,35 +212,6 @@ public final class Encontros {
 			}
 		tem.retainAll(SEIS);
 		return tem.size();
-	}
-
-	/** A espécie única já foi capturada por alguém neste mundo (não volta mais). */
-	public static boolean jaCapturado(MinecraftServer s, String especie) {
-		final List<String> l = s.overworld().getAttached(CAPTURADOS);
-		return l != null && l.contains(especie);
-	}
-
-	/** Captura de uma espécie única: ela nunca mais aparece neste mundo. */
-	public static void aoCapturar(ServerPlayer jogador, String especie) {
-		for (Regra r : REGRAS)
-			if (r.unico() && r.habitat().id().equals(especie)) {
-				final MinecraftServer servidor = ((ServerLevel) jogador.level()).getServer();
-				final Set<String> l = new java.util.TreeSet<>(servidor.overworld().getAttachedOrElse(CAPTURADOS, List.of()));
-				l.add(especie);
-				servidor.overworld().setAttached(CAPTURADOS, List.copyOf(l));
-				servidor.getPlayerList().getPlayers().forEach(Encontros::contarDono);
-			}
-	}
-
-	/** Conta a este jogador se a Lenda ainda está livre. */
-	static void contarDono(ServerPlayer p) {
-		final MinecraftServer servidor = ((ServerLevel) p.level()).getServer();
-		p.setAttached(TEM_DONO, REGRAS.stream().anyMatch(r -> r.unico() && jaCapturado(servidor, r.habitat().id())) ? true : null);
-	}
-
-	/** A Lenda deste mundo já é de alguém, e por isso não aparece mais? O cliente também sabe. */
-	public static boolean temDono(Player p) {
-		return p.hasAttached(TEM_DONO);
 	}
 
 	/** Faz o encontro aparecer perto do jogador, haja vaga ou não. Devolve null se não achou lugar, ou se há uma vassoura por perto. */
@@ -278,13 +244,26 @@ public final class Encontros {
 			return null;
 		if (r.unico()) {
 			unicoNestaTempestade = true;
-			avisar(mundo.getServer(), Textos.t("encontro.desceu", g.dadosEspecie().nome()), ChatFormatting.LIGHT_PURPLE);
+			desceu(g);
 		}
 		if (CantoRaro.avisar(g))
 			g.chegar(null, true);
 		ATIVO.put(p.getUUID(), g.getUUID());
 		GaletocraftMod.LOGGER.info("Encontro raro: {} perto de {}", r.habitat().id(), p.getName().getString());
 		return g;
+	}
+
+	/** A Lenda desceu: todos ficam sabendo na conversa, e quem está no mesmo mundo, também para que lado. */
+	private static void desceu(GaloEntity g) {
+		final String nome = g.dadosEspecie().nome();
+		for (ServerPlayer p : ((ServerLevel) g.level()).getServer().getPlayerList().getPlayers())
+			Recados.avisar(p, Recados.Assunto.AVISO, p.level() == g.level() ? Textos.t("encontro.desceu.rumo", nome, Rumo.nome(p.position(), g.blockPosition()))
+					: Textos.t("encontro.desceu", nome), ChatFormatting.LIGHT_PURPLE, false, null);
+	}
+
+	/** Só para o teste automático: como se ela já tivesse esperado os cinco minutos. */
+	static void testeEsperou() {
+		UNICOS.replaceAll((g, ate) -> 0L);
 	}
 
 	/** Todo mundo fica sabendo, e quem não viu a conversa acha nos recados. */

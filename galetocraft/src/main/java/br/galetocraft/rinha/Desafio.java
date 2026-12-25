@@ -2,11 +2,15 @@ package br.galetocraft.rinha;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 import java.util.function.Consumer;
 
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.dados.Elemento;
 import br.galetocraft.dados.Golpe;
+import br.galetocraft.itens.ItemDeRinha;
 import br.galetocraft.texto.Textos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
@@ -37,13 +41,33 @@ public final class Desafio {
 		/** Escada do galinheiro (ideia 25). */
 		ESCADA,
 		/** Espantalho de outro jogador (ideia 26). */
-		ESPANTALHO
+		ESPANTALHO,
+		/** Dono do Pedaço: um Caipira que manda num canto do mundo. */
+		DONO,
+		/** O teimoso da estrada, que várias pessoas enfrentam juntas, e o galo que não dorme. */
+		MUTIRAO, INSONE,
+		/** Um dos cinco moradores de uma ruína. */
+		RUINA,
+		/** O velho do Fim do mundo. */
+		FIM,
+		/** Uma luta da Copa dos espantalhos. */
+		COPA,
+		/** O aprendiz de galista de uma vila. */
+		APRENDIZ;
+
+		/** Vale comer, e levar marmita e adereço? Onde se prova só o galeto contra o galeto, não. */
+		public boolean comAgrados() {
+			return switch (this) {
+				case TREINO, GALISTA, REVANCHE, DONO, MUTIRAO, INSONE, RUINA, APRENDIZ -> true;
+				case NOITE, ESCADA, ESPANTALHO, FIM, COPA -> false;
+			};
+		}
 	}
 
 	public final Tipo tipo;
 	/** Nome do adversário, inteiro ("Mestre Braseiro") e curto ("Braseiro"), na língua do jogador. */
 	public final String nome, curto;
-	/** Os galetos dele, na ordem em que entram (1 a 3). */
+	/** Os galetos dele, na ordem em que entram ({@link #cabem} no máximo). */
 	public final List<EquipeTreinador.Guardado> galetos;
 
 	final List<String> abertura = new ArrayList<>();
@@ -56,6 +80,13 @@ public final class Desafio {
 	/** A regra da noite, igual para os dois lados (null = a Rinha de sempre), e o elemento dela, se ela pede um. */
 	Mote mote;
 	Elemento elementoDoMote;
+	/** Quantos galetos cada lado leva, no máximo. */
+	int cabem = GerenciadorRinhas.TAMANHO_EQUIPE_RINHA;
+	/** O primeiro galeto dele luta como chefe (null = não). */
+	Chefe chefe;
+	/** O Vigor com que cada galeto do jogador entra (quem não está aqui entra inteiro) e o que ele já comeu nas lutas de antes. */
+	Map<UUID, Integer> vigor = Map.of();
+	Set<ItemDeRinha> jaComeu = Set.of();
 	/** O adversário no mundo (vai para trás do galeto dele) ou o lugar dele, se ele não é uma pessoa. */
 	Entity npc;
 	Vec3 lugar;
@@ -132,6 +163,25 @@ public final class Desafio {
 	public Desafio comMote(Mote mote, Elemento elemento) {
 		this.mote = mote;
 		this.elementoDoMote = elemento;
+		return this;
+	}
+
+	/** Até tantos galetos de cada lado (sem isto, 3). */
+	public Desafio comAte(int galetos) {
+		this.cabem = galetos;
+		return this;
+	}
+
+	/** O primeiro galeto dele luta como este chefe; os outros são os ajudantes. */
+	public Desafio comChefe(Chefe chefe) {
+		this.chefe = chefe;
+		return this;
+	}
+
+	/** Lutas seguidas: cada galeto entra com o Vigor que sobrou da anterior, e o que já foi comido não se come de novo. */
+	public Desafio continuando(EventosRinha.Sobra daUltima) {
+		this.vigor = Map.copyOf(daUltima.vigor());
+		this.jaComeu = Set.copyOf(daUltima.comidas());
 		return this;
 	}
 

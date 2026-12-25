@@ -124,6 +124,13 @@
 				}
 			},
 			{
+				"when": "lenda",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/lenda"
+				}
+			},
+			{
 				"when": "galeto_axococo",
 				"model": {
 					"type": "minecraft:model",

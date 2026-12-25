@@ -10,6 +10,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
 
@@ -17,6 +19,8 @@ import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.galo.Individuo;
+import br.galetocraft.vila.DadosDaVila;
+import br.galetocraft.vila.PovosDeMentira;
 import net.minecraft.util.RandomSource;
 
 /** Quem é o galista e que galetos ele traz: dois, no nível do jogador, quase sempre Caipiras e Raçudos. */
@@ -96,5 +100,18 @@ class TimeGalistaTest {
 		assertTrue(d.horaMin() >= 0 && d.horaMin() < d.horaMax() && d.horaMax() <= 9500, "de manhã até o meio da tarde");
 		for (Aparencia a : Aparencia.values())
 			assertTrue(getClass().getResource("/assets/galetocraft/textures/entity/galista/" + a.id() + ".png") != null, a.id());
+	}
+
+	@Test
+	void metadeDosGalistasVemDeUmPovoDoMundo() {
+		final DadosGalista d = DadosGalista.get();
+		final List<DadosGalista.Pessoa> vieram = Stream.generate(() -> d.quemVem(PovosDeMentira.povos(3), RND)).limit(2000).toList();
+		final List<DadosGalista.Pessoa> doMundo = vieram.stream().filter(p -> !p.cara().isEmpty()).toList();
+		assertEquals(200 * DadosDaVila.deFora("estrada"), doMundo.size(), 100);
+		assertEquals(Set.of("mentiraa", "mentirab", "mentirac"), doMundo.stream().map(p -> p.cara().split("/")[0]).collect(Collectors.toSet()));
+		assertTrue(doMundo.stream().noneMatch(p -> p.cara().endsWith("_8") || p.cara().endsWith("_9")), "criança não viaja sozinha");
+		assertTrue(doMundo.stream().allMatch(p -> p.nome().startsWith("El")), "o nome é da terra dele");
+		assertEquals(Set.copyOf(d.gente()), vieram.stream().filter(p -> p.cara().isEmpty()).collect(Collectors.toSet()), "na outra metade, os doze de sempre");
+		assertTrue(Stream.generate(() -> d.quemVem(List.of(), RND)).limit(100).allMatch(d.gente()::contains), "sem povo nenhum, só eles");
 	}
 }

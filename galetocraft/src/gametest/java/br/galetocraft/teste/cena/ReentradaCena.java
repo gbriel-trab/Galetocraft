@@ -22,8 +22,6 @@ import br.galetocraft.mestre.Plumas;
 import br.galetocraft.registro.ModItens;
 import br.galetocraft.rinha.EventosRinha;
 import br.galetocraft.rinha.GerenciadorRinhas;
-import br.galetocraft.spawn.AcessoVisitas;
-import br.galetocraft.spawn.Encontros;
 import br.galetocraft.teste.Rede;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
@@ -208,7 +206,6 @@ public final class ReentradaCena implements CenaNoJogo {
 		palco.conferir(LutaDeTeste.ateDecidir(palco) && !palco.noServidor(GerenciadorRinhas::emCena), "a Lenda caiu, e as mensagens da vitória ainda estão na tela");
 		palco.conferir(palco.noServidor(ServerPlayer::getLastActionTime) > mexeu, "e quem escolhe golpes não conta como parado para o servidor (player-idle-timeout)");
 		sairComALenda("com a Rinha da Lenda já vencida", 2);
-		palco.fazerNoServidor(AcessoVisitas::lendaLivre);
 	}
 
 	private void lutarComALenda() {
@@ -221,13 +218,11 @@ public final class ReentradaCena implements CenaNoJogo {
 
 	/** Ela não fica no mundo, vem uma só, o recado conta, e sair de novo não a dobra nem a perde. */
 	private void sairComALenda(String quando, long minhas) {
-		palco.fazerNoServidor(AcessoVisitas::lendaLivre);
 		Rede.sair();
 		palco.esperar(12);
 		palco.servidor.runOnServer(s -> {
 			palco.conferirIgual(0L, sobras(s.overworld()), quando + ": a arena se desmonta");
 			palco.conferirIgual(0, lendas(s.overworld()).size(), quando + ": ela não ficou no mundo");
-			palco.conferir(Encontros.jaCapturado(s, "quetzalcoco"), quando + ": e o mundo sabe que ela tem dono");
 		});
 		Rede.entrar();
 		palco.esperar(25);

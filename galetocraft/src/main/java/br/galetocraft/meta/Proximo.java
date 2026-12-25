@@ -15,6 +15,8 @@ public enum Proximo {
 	INICIAL,
 	/** Vencer a primeira Rinha. */
 	RINHA,
+	/** Pedir ajuda a um galeto pela primeira vez. */
+	AJUDA,
 	/** Encher o Bando. */
 	BANDO,
 	/** Achar uma vila. */
@@ -31,7 +33,7 @@ public enum Proximo {
 	GALETARIO,
 	/** O alto da escada do galinheiro. */
 	ESCADA,
-	/** O galeto que é único no mundo. */
+	/** O galeto que quase ninguém viu. */
 	LENDA,
 	/** Fez de tudo. */
 	FESTA;
@@ -45,13 +47,14 @@ public enum Proximo {
 	/**
 	 * O que o jogo sabe de quem joga.
 	 *
+	 * @param ajuda   já usou a tecla da ajuda, ou não a quer
 	 * @param vila    já pisou numa vila, ou não sabe de nenhuma: o bilhete não manda procurar o que talvez nem exista neste mundo
 	 * @param faltam  quantas espécies ele ainda não capturou, fora a Lenda
 	 * @param recorde o degrau mais alto dele na escada do galinheiro
 	 * @param ultimo  o degrau da última fita
-	 * @param lenda   a Lenda já tem dono, ele ou outra pessoa deste mundo
+	 * @param lenda   já capturou a Lenda
 	 */
-	public record Caminho(boolean escolheu, boolean venceu, int bando, boolean vila, boolean poleiro, int plumas, boolean noite, int faltam, int recorde,
+	public record Caminho(boolean escolheu, boolean venceu, boolean ajuda, int bando, boolean vila, boolean poleiro, int plumas, boolean noite, int faltam, int recorde,
 			int ultimo, boolean lenda) {}
 
 	public static Proximo de(Caminho c) {
@@ -59,6 +62,8 @@ public enum Proximo {
 			return INICIAL;
 		if (!c.venceu && c.bando < BANDO_DO_MESTRE) // quem junta três só capturando já lutou: não fica preso aqui
 			return RINHA;
+		if (!c.ajuda)
+			return AJUDA;
 		if (c.bando < BANDO_DO_MESTRE)
 			return BANDO;
 		if (!c.vila && c.plumas < SEM_VILA)

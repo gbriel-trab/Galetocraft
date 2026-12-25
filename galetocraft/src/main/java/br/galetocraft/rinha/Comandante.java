@@ -16,10 +16,17 @@ import br.galetocraft.dados.Suportes;
  * @param suporte   chance de lembrar de um golpe de suporte que ainda não está valendo
  * @param trocas    quantas vezes, por Rinha, ele tira de campo um galeto em desvantagem de elemento
  * @param esperteza chance de fazer a conta e dar o golpe de mais dano (ou o mais barato que já derruba)
+ * @param naoPerdoa se um golpe dele já derruba, é esse que ele dá, sempre
  */
-public record Comandante(double suporte, int trocas, double esperteza) {
+public record Comandante(double suporte, int trocas, double esperteza, boolean naoPerdoa) {
 	/** O jeito dos Mestres, de quem lança o desafio e do espantalho. */
 	public static final Comandante MESTRE = new Comandante(0.3, Rinha.TROCAS_DO_MESTRE, 0);
+	/** Na Noite dos sete, a prova final, o Mestre não deixa passar. */
+	public static final Comandante DA_NOITE = new Comandante(0.3, Rinha.TROCAS_DO_MESTRE, 0, true);
+
+	public Comandante(double suporte, int trocas, double esperteza) {
+		this(suporte, trocas, esperteza, false);
+	}
 
 	/** Dano esperado do golpe agora, com as regras que mais pesam (condições, clima, acertos, bônus). */
 	static double dano(Rinha r, Combatente atk, Combatente def, Golpe g) {

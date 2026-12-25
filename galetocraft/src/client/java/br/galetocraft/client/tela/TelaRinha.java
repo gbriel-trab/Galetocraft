@@ -798,7 +798,9 @@ public class TelaRinha extends TelaBase {
 		final int hpMax = Math.max(1, lado.get("hpMax").getAsInt()), hp = lado.get("hp").getAsInt();
 		final double visto = adversario ? hpAdvVisto : hpMeuVisto, rastro = adversario ? rastroAdv : rastroMeu;
 		final String hpTxt = adversario ? Math.round(100.0 * hp / hpMax) + "%" : hp + "/" + hpMax;
-		trilho(g, tx, cy, tw, br.galetocraft.dados.Atributo.HP.sigla(lingua), hpTxt, visto / hpMax, Math.max(0, rastro) / hpMax, corHp(visto / hpMax));
+		final int[] barra = trilho(g, tx, cy, tw, br.galetocraft.dados.Atributo.HP.sigla(lingua), hpTxt, visto / hpMax, Math.max(0, rastro) / hpMax, corHp(visto / hpMax));
+		if (lado.has("chefe"))
+			doChefe(g, lado.getAsJsonObject("chefe"), barra, cy, x, y + h, w, mx, my);
 		dica(g, mx, my, tx, cy - 1, tw, 10, Textos.s("atributo.hp"), adversario ? Textos.s("rinha.tela.vigor.adversario") : Textos.s("rinha.tela.vigor.meu", hp, hpMax));
 		cy += 10;
 
@@ -843,7 +845,8 @@ public class TelaRinha extends TelaBase {
 		// bando: a figura de cada galeto pendurada ao lado do cartão
 		final int n = equipe.size();
 		for (int i = 0; i < n; i++) {
-			final int ix = adversario ? x - 16 : x + w + 3, iy = y + 1 + i * 15;
+			final int coluna = i / 3 * 16; // bando de cinco (o velho do Fim): os dois últimos numa segunda coluna
+			final int ix = adversario ? x - 16 - coluna : x + w + 3 + coluna, iy = y + 1 + i % 3 * 15;
 			g.blitSprite(RenderPipelines.GUI_TEXTURED, PLACA, ix - 1, iy - 1, 15, 15);
 			if (i >= equipe.size())
 				continue;
@@ -872,8 +875,30 @@ public class TelaRinha extends TelaBase {
 		g.drawString(font, txt, x + 5, y + 2, 0xFFFFF0D8, true);
 	}
 
-	/** Barra num trilho de madeira com ponteiras de latão: sigla, trilho e valor na mesma linha. */
-	private void trilho(GuiGraphics g, int x, int y, int w, String sigla, String valor, double fracao, double rastro, int cor) {
+	/** O que é só de chefe: os riscos que nenhum golpe passa, na barra, e a plaquinha com o que vale agora, pendurada no cartão. */
+	private void doChefe(GuiGraphics g, JsonObject chefe, int[] barra, int yBarra, int x, int y, int w, int mx, int my) {
+		for (JsonElement r : chefe.getAsJsonArray("riscos")) {
+			final int rx = barra[0] + (int) Math.round(barra[1] * r.getAsDouble());
+			g.fill(rx - 1, yBarra, rx + 2, yBarra + 9, 0xFF1A0E07);
+			g.fill(rx, yBarra, rx + 1, yBarra + 9, 0xFFFFE9A8);
+		}
+		if (!chefe.has("aviso"))
+			return;
+		final boolean cuidado = chefe.get("cuidado").getAsBoolean();
+		final String txt = LivroAntigo.caber(font, chefe.get("aviso").getAsString(), w - 14);
+		final int pw = font.width(txt) + 12, px = x + (w - pw) / 2, py = y + 4;
+		for (int cx : new int[] {px + 6, px + pw - 8})
+			g.fill(cx, y, cx + 2, py, 0xFF6B4A24);
+		g.fill(px - 1, py - 1, px + pw + 1, py + 13, 0xFF1A0E07);
+		g.fill(px, py, px + pw, py + 12, cuidado ? 0xFF9E2A22 : 0xFF2F6B3A);
+		g.fill(px, py, px + pw, py + 1, 0x50FFFFFF);
+		g.drawString(font, txt, px + 6, py + 2, 0xFFFFF0D8, true);
+		if (!chefe.getAsJsonArray("riscos").isEmpty())
+			dica(g, mx, my, px, py, pw, 12, chefe.get("aviso").getAsString(), Textos.s("rinha.tela.riscos"));
+	}
+
+	/** Barra num trilho de madeira com ponteiras de latão: sigla, trilho e valor na mesma linha. Devolve onde a barra começa e quanto ela mede. */
+	private int[] trilho(GuiGraphics g, int x, int y, int w, String sigla, String valor, double fracao, double rastro, int cor) {
 		g.drawString(font, sigla, x, y, SUAVE, true);
 		final int vw = font.width(valor);
 		g.drawString(font, valor, x + w - vw, y, TEXTO, true);
@@ -887,6 +912,7 @@ public class TelaRinha extends TelaBase {
 		final int f = (int) (dentro * Math.max(0, Math.min(1, fracao)));
 		g.fill(bx + 2, by + 2, bx + 2 + f, by + 5, cor);
 		g.fill(bx + 2, by + 2, bx + 2 + f, by + 3, 0x50FFFFFF);
+		return new int[] {bx + 2, dentro};
 	}
 
 	// ------------------------------------------------------------------ painel de baixo
@@ -1452,8 +1478,8 @@ public class TelaRinha extends TelaBase {
 		final boolean viaGolpe = golpeTroca >= 0 && !obrigatoria;
 		final boolean cercado = !obrigatoria && estado.has("trocaBloqueada");
 		final String motivoBloqueio = cercado ? estado.get("trocaBloqueada").getAsString() : "";
-		final int bw = (w - 3) / 2, bh = (h - 3) / 2;
-		for (int i = 0; i < 4; i++) {
+		final int linhas = equipe.size() > 3 ? 3 : 2, bw = (w - 3) / 2, bh = (h - 3 * (linhas - 1)) / linhas;
+		for (int i = 0; i < 2 * linhas; i++) {
 			final int bx = x + (i % 2) * (bw + 3), by = y + (i / 2) * (bh + 3);
 			if (i >= equipe.size()) {
 				if (!obrigatoria)

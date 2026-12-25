@@ -2,7 +2,6 @@ package br.galetocraft.vila;
 
 import br.galetocraft.texto.Textos;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -39,14 +38,14 @@ public final class BancaBlock extends LugarBlock {
 		 * @param vila   o meio da praça; null = fora de uma vila
 		 * @param pessoa quem está no balcão; null = já se recolheu, e atende pela janela
 		 */
-		void atender(ServerPlayer jogador, Oficio oficio, int corpo, Component nome, BlockPos banca, String estilo, @Nullable BlockPos vila, @Nullable PovoEntity pessoa);
+		void atender(ServerPlayer jogador, Pessoa quem, BlockPos banca, String estilo, @Nullable BlockPos vila, @Nullable PovoEntity pessoa);
 	}
 
-	public static Atendimento atendimento = (jogador, oficio, corpo, nome, banca, estilo, vila, pessoa) -> {
+	public static Atendimento atendimento = (jogador, quem, banca, estilo, vila, pessoa) -> {
 		if (pessoa != null)
 			PovoEntity.aoClicar.accept(jogador, pessoa);
 		else
-			jogador.displayClientMessage(Textos.t("vila.banca.fechada", oficio.nome(), DadosDaVila.hora(DadosDaVila.horario(oficio).abre())), true);
+			jogador.displayClientMessage(Textos.t("vila.banca.fechada", quem.oficio().nome(estilo), DadosDaVila.hora(DadosDaVila.horario(quem.oficio()).abre())), true);
 	};
 
 	BancaBlock(Properties propriedades) {

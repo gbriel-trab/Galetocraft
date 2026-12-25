@@ -18,6 +18,7 @@ import br.galetocraft.estreia.Elenco;
 import br.galetocraft.estreia.Estreia;
 import br.galetocraft.mundo.PenaDourada;
 import br.galetocraft.rival.Rivais;
+import br.galetocraft.dados.Regras;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.vila.passagem.TendaEntity;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -41,6 +42,8 @@ import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.vehicle.DismountHelper;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
@@ -285,9 +288,23 @@ public final class GerenciadorRinhas {
 			aviso(jogador, "rinha.aviso.mire");
 			return;
 		}
-		if (Rivais.barrarRinha(jogador, alvo) || Estreia.lancarContra(jogador, alvo))
+		if (Rivais.barrarRinha(jogador, alvo) || Estreia.lancarContra(jogador, alvo) || br.galetocraft.chefe.ChefesNoMundo.lancarContra(jogador, alvo) || lendaSemPena(jogador, alvo))
 			return;
 		desafiar(jogador, alvo);
+	}
+
+	/** Quem já foi avisado de que está sem Pena diante de uma Lenda, e a hora do mundo até a qual isso vale. */
+	private static final Map<UUID, Long> SEM_PENA = new HashMap<>();
+	private static final int LEMBRA_DO_AVISO = 600;
+
+	/** Vencer uma Lenda sem ter Pena é ficar sem ela: o primeiro lançamento avisa, e o segundo vale. */
+	private static boolean lendaSemPena(ServerPlayer jogador, GaloEntity alvo) {
+		final long agora = jogador.level().getGameTime();
+		if (!Regras.lendario(alvo.dadosEspecie().raridade()) || CapturaPena.temPena(jogador) || SEM_PENA.getOrDefault(jogador.getUUID(), 0L) > agora)
+			return false;
+		SEM_PENA.put(jogador.getUUID(), agora + LEMBRA_DO_AVISO);
+		jogador.sendSystemMessage(Textos.t("captura.lenda.sem_pena").withStyle(ChatFormatting.GOLD));
+		return true;
 	}
 
 	/**
@@ -408,7 +425,7 @@ public final class GerenciadorRinhas {
 	}
 
 	private static EntityDimensions corpo(Combatente c) {
-		return BuiltInRegistries.ENTITY_TYPE.getValue(GaletocraftMod.id(c.especie.id())).getDimensions();
+		return BuiltInRegistries.ENTITY_TYPE.getValue(GaletocraftMod.id(c.especie.id())).getDimensions().scale(c.tamanho);
 	}
 
 	/** O maior passo do jogador daqui para lá (até tantos blocos) de onde ainda se vê o outro. Aqui mesmo, se não há. */
@@ -513,7 +530,7 @@ public final class GerenciadorRinhas {
 			return false;
 
 		// até 3 galetos da equipe, na ordem dela (HP cheio: o banco ainda não define cura entre Rinhas)
-		final List<Combatente> meus = combatentes(equipe.equipe(), 0);
+		final List<Combatente> meus = combatentes(equipe.equipe(), 0, TAMANHO_EQUIPE_RINHA);
 		if (meus.isEmpty())
 			return false;
 		alvo.pousar();
@@ -552,7 +569,7 @@ public final class GerenciadorRinhas {
 		jogador.stopUsingItem();
 		virarCamera(jogador, meu, alvo);
 
-		final Rinha r = new Rinha(jogador, meus, adv, meu, alvo);
+		final Rinha r = new Rinha(jogador, meus, adv, meu, alvo, Chefes.doMato(alvo));
 		RINHAS.put(jogador.getUUID(), r);
 		br.galetocraft.casa.ColoEMontaria.pularParaArena(meu, saida);
 		PenaDourada.naAbertura(meu, alvo);
@@ -568,12 +585,12 @@ public final class GerenciadorRinhas {
 		jogador.lookAt(EntityAnchorArgument.Anchor.EYES, meu.position().lerp(alvo.position(), 0.5).add(0, 0.9, 0));
 	}
 
-	/** Até 3 galetos desta lista prontos para lutar; com nível fixo, são cópias naquele nível. */
-	private static List<Combatente> combatentes(List<EquipeTreinador.Guardado> galetos, int nivelFixo) {
+	/** Os primeiros galetos desta lista, até quantos couberem, prontos para lutar; com nível fixo, são cópias naquele nível. */
+	private static List<Combatente> combatentes(List<EquipeTreinador.Guardado> galetos, int nivelFixo, int cabem) {
 		final List<Combatente> l = new ArrayList<>();
 		for (EquipeTreinador.Guardado g : galetos) {
 			final Especie e = DadosGaletocraft.get().especie(g.especie());
-			if (e == null || l.size() >= TAMANHO_EQUIPE_RINHA)
+			if (e == null || l.size() >= cabem)
 				continue;
 			l.add(new Combatente(e, noNivel(g.individuo(), nivelFixo), g));
 		}
@@ -611,19 +628,23 @@ public final class GerenciadorRinhas {
 			for (EquipeTreinador.Guardado g : equipe.equipe())
 				if (vao.stream().noneMatch(v -> v.id().equals(g.id())))
 					vao.add(g);
-		final List<Combatente> meus = combatentes(vao, desafio.nivelFixo);
+		vao.removeIf(g -> desafio.vigor.getOrDefault(g.id(), 1) <= 0); // já caiu numa luta de antes
+		final List<Combatente> meus = combatentes(vao, desafio.nivelFixo, desafio.cabem);
 		if (meus.isEmpty())
 			return false;
+		meus.forEach(c -> c.hp = Math.min(c.hpMax, desafio.vigor.getOrDefault(c.guardado.id(), c.hpMax)));
 		desafio.aprendiz = meus.get(0);
 		final Vec3 posMestre = desafio.lugar;
 		final List<Combatente> advs = new ArrayList<>();
 		for (EquipeTreinador.Guardado g : desafio.galetos) {
 			final Especie e = DadosGaletocraft.get().especie(g.especie());
-			if (e != null && advs.size() < TAMANHO_EQUIPE_RINHA)
+			if (e != null && advs.size() < desafio.cabem)
 				advs.add(new Combatente(e, noNivel(g.individuo(), desafio.nivelFixo), null, desafio.golpe).comApelido(g.memoria().apelido()));
 		}
 		if (advs.isEmpty())
 			return false;
+		if (desafio.chefe != null)
+			advs.get(0).tamanho = desafio.chefe.tamanho;
 
 		Arquibancada.levantar(jogador);
 		final ServerLevel mundo = (ServerLevel) jogador.level();
@@ -632,7 +653,8 @@ public final class GerenciadorRinhas {
 		Vec3 dir = new Vec3(posMestre.x - pj.x, 0, posMestre.z - pj.z);
 		dir = dir.lengthSqr() < 0.01 ? jogador.getViewVector(1f).multiply(1, 0, 1).normalize() : dir.normalize();
 		// com um dos muito altos no time, um passo a mais
-		final Marcada onde = marcar(jogador, desafio, dir, meus.stream().anyMatch(c -> corpo(c).height() > 3) ? 4.2 : 3, corpo(meus.get(0)), corpo(advs.get(0)));
+		final boolean alto = meus.stream().anyMatch(c -> corpo(c).height() > 3) || desafio.chefe != null && corpo(advs.get(0)).height() > 3;
+		final Marcada onde = marcar(jogador, desafio, dir, alto ? 4.2 : 3, corpo(meus.get(0)), corpo(advs.get(0)));
 		final Vec3 pMeu = onde.meu(), pAdv = onde.adv();
 		final GaloEntity meu = criarEntidade(mundo, meus.get(0), saida == null ? pMeu : saida, pAdv);
 		final GaloEntity adv = criarEntidade(mundo, advs.get(0), pAdv, pMeu);
@@ -735,6 +757,8 @@ public final class GerenciadorRinhas {
 		if (!(e instanceof GaloEntity g))
 			return null;
 		g.tornarDoTreinador(c.individuo);
+		if (c.tamanho != 1 && g.getAttribute(Attributes.SCALE) instanceof AttributeInstance escala)
+			escala.setBaseValue(c.tamanho);
 		g.snapTo(pos.x, pos.y, pos.z, 0, 0);
 		g.definirEmRinha(true);
 		mundo.addFreshEntity(g);

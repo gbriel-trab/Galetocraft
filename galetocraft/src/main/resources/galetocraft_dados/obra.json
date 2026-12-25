@@ -1,0 +1,81 @@
+{
+	"_leia": "A obra do Castorocó (Prancheta de Obra). Escrito à mão; o dono pode mudar. São sete materiais: madeira, pedra, barro, vidro, pano, metal e luz. Não ponha preço maior que o custo: quem quebra a casa não pode sair ganhando (uma regra de teste confere).",
+	"_construtores": "Quantos galetos constroem ao mesmo tempo na mesma prancheta.",
+	"construtores": 3,
+	"_segundos_por_bloco": "Quanto um galeto de ritmo 1 leva em cada bloco. Um Castorocó novo põe 3 no mesmo tempo.",
+	"segundos_por_bloco": 1,
+	"_por_servico": "No tempo de um bloco, quantos blocos do mato ele tira, quantos do alicerce ele põe e quantos ele desfaz.",
+	"por_servico": { "limpar": 5, "alicerce": 3, "desfazer": 3 },
+	"_longe": "Até quantos blocos da prancheta fica o meio da obra.",
+	"longe": 32,
+	"_fundo": "Até quantos blocos o alicerce desce para achar chão.",
+	"fundo": 6,
+	"_baus": "Até quantos blocos da prancheta os baús contam, e quantos para cima e para baixo.",
+	"baus": { "raio": 16, "altura": 8 },
+	"_vale": "Quanto vale cada coisa que está nos baús. Número com até uma casa depois da vírgula. Um # na frente é um grupo do Minecraft. O que está escrito antes é gasto antes.",
+	"vale": {
+		"madeira": { "#planks": 1, "#logs": 4, "#bamboo_blocks": 2, "stick": 0.5 },
+		"pedra": {
+			"cobblestone": 1, "mossy_cobblestone": 1, "stone": 1, "cobbled_deepslate": 1, "deepslate": 1, "andesite": 1, "diorite": 1, "granite": 1,
+			"tuff": 1, "calcite": 1, "blackstone": 1, "basalt": 1, "sandstone": 1, "red_sandstone": 1
+		},
+		"barro": { "clay_ball": 1, "clay": 4, "brick": 1, "bricks": 1, "terracotta": 1, "mud": 1, "packed_mud": 1 },
+		"vidro": { "sand": 1, "red_sand": 1, "glass": 1 },
+		"pano": { "#wool": 1, "hay_block": 1, "wheat": 0.1, "string": 0.2, "feather": 0.2 },
+		"metal": { "copper_ingot": 1, "iron_ingot": 1, "copper_nugget": 0.1, "iron_nugget": 0.1 },
+		"luz": { "torch": 1, "coal": 1, "charcoal": 1, "glowstone_dust": 1, "glow_berries": 0.5 }
+	},
+	"_troco": "Quando sobra um pedaço de material (a tora valia quatro e só três fizeram falta), ele volta como estas coisas, da maior para a menor.",
+	"troco": {
+		"madeira": { "oak_planks": 1, "stick": 0.5 }, "pedra": { "cobblestone": 1 }, "barro": { "clay_ball": 1 }, "vidro": { "sand": 1, "glass_pane": 0.5 },
+		"pano": { "white_wool": 1, "string": 0.2, "wheat": 0.1 }, "metal": { "copper_ingot": 1, "copper_nugget": 0.1 }, "luz": { "torch": 1, "glow_berries": 0.5 }
+	},
+	"_custa": "Quanto custa cada bloco de uma planta: primeiro o nome certo, depois a primeira família que servir, de cima para baixo (* é qualquer coisa). O que não está em lugar nenhum é adivinhado pelo som do bloco. Vazio é de graça.",
+	"custa": {
+		"bookshelf": "madeira 6, pano 3", "chiseled_bookshelf": "madeira 6", "lectern": "madeira 8, pano 1",
+		"chest": "madeira 8", "barrel": "madeira 7", "crafting_table": "madeira 4", "composter": "madeira 4",
+		"cartography_table": "madeira 4", "fletching_table": "madeira 4", "smithing_table": "madeira 4, metal 2",
+		"note_block": "madeira 8", "loom": "madeira 2, pano 1", "beehive": "madeira 6, pano 3",
+		"scaffolding": "madeira 1", "ladder": "madeira 1", "mangrove_roots": "madeira 1", "grindstone": "madeira 2, pedra 2",
+		"stonecutter": "pedra 3, metal 1", "furnace": "pedra 8", "smoker": "pedra 8, madeira 4", "blast_furnace": "pedra 8, metal 5",
+		"campfire": "madeira 4, luz 2", "soul_campfire": "madeira 4, luz 2", "jack_o_lantern": "pano 1, luz 1",
+		"cauldron": "metal 7", "water_cauldron": "metal 7", "hopper": "metal 5, madeira 8", "bell": "metal 5",
+		"copper_block": "metal 9", "waxed_copper_block": "metal 9", "lightning_rod": "metal 3",
+		"iron_door": "metal 2", "iron_trapdoor": "metal 4", "heavy_weighted_pressure_plate": "metal 2", "tripwire_hook": "metal 1",
+		"galetocraft:galo_do_telhado": "metal 4, madeira 1", "galetocraft:poleiro": "madeira 10, pano 0.2",
+		"clay": "barro 4", "decorated_pot": "barro 4", "flower_pot": "barro 1", "gravel": "pedra 1",
+		"quartz_block": "pedra 2", "smooth_quartz": "pedra 2", "quartz_bricks": "pedra 2", "quartz_pillar": "pedra 2", "chiseled_quartz_block": "pedra 2",
+		"glowstone": "luz 4", "sea_lantern": "luz 4", "shroomlight": "luz 4", "redstone_lamp": "luz 4, metal 1", "end_rod": "luz 1", "sea_pickle": "luz 1",
+		"hay_block": "pano 1", "cake": "pano 1", "melon": "pano 1", "pumpkin": "pano 1", "carved_pumpkin": "pano 1", "honeycomb_block": "pano 1",
+		"honey_block": "vidro 4", "slime_block": "vidro 4", "cobweb": "pano 1", "sponge": "pano 1",
+		"mud": "barro 1", "tripwire": "pano 1", "soul_sand": "", "soul_soil": "", "farmland": "", "dirt_path": "", "water": "", "snow": "", "snow_block": "", "lily_pad": "", "netherrack": "", "end_stone": "", "moss_block": "", "moss_carpet": "",
+		"pale_moss_block": "", "pale_moss_carpet": "", "hanging_roots": "", "azalea": "", "flowering_azalea": "", "big_dripleaf_stem": ""
+	},
+	"familias": {
+		"#leaves": "", "#flowers": "pano 0.2", "#saplings": "", "#crops": "pano 0.1", "cocoa": "pano 0.2", "#dirt": "", "#corals": "", "*_coral": "", "*_coral_fan": "", "*_coral_wall_fan": "",
+		"*_coral_block": "pedra 1",
+		"#bamboo_blocks": "madeira 2", "#logs": "madeira 4", "#wooden_doors": "madeira 2", "#wooden_shelves": "madeira 2",
+		"#planks": "madeira 1", "#wooden_stairs": "madeira 1", "#wooden_slabs": "madeira 1", "#wooden_fences": "madeira 1", "#fence_gates": "madeira 1",
+		"#wooden_trapdoors": "madeira 1", "#wooden_buttons": "madeira 1", "#wooden_pressure_plates": "madeira 1", "#all_signs": "madeira 1", "bamboo_*": "madeira 1",
+		"#beds": "madeira 3, pano 3", "#banners": "pano 3", "#wool_carpets": "pano 0.5", "#wool": "pano 1",
+		"#candles": "luz 1", "*candle_cake": "pano 1, luz 1", "*torch": "luz 1", "*_froglight": "luz 4", "*lantern": "metal 1, luz 1", "*copper_bulb": "metal 1, luz 1",
+		"*glass_pane": "vidro 0.5", "*glass": "vidro 1", "*ice": "vidro 1", "*amethyst*": "vidro 1", "*sand": "vidro 1",
+		"*copper_door": "metal 2", "*copper*": "metal 1", "*_bars": "metal 1", "*chain": "metal 1", "*anvil": "metal 31",
+		"potted_*": "barro 1", "*glazed_terracotta": "barro 1", "*terracotta": "barro 1", "*mud*": "barro 1", "brick*": "barro 1", "*concrete*": "pedra 1",
+		"*vine*": "", "*_roots": "", "*_grass": "", "*fern": "", "*_moss": "", "*bush*": "", "*dripleaf*": "", "cactus*": "", "sugar_cane": "pano 0.1", "*kelp*": "pano 0.1", "*mushroom*": "pano 0.2", "*petals*": "",
+		"#walls": "pedra 1", "#stairs": "pedra 1", "#slabs": "pedra 1"
+	},
+	"_troca": "O que nunca entra numa planta aprendida, e o que fica no lugar: tesouro, bloco que chama gente e coisa que o jogo não deixa fazer. Vazio é nada.",
+	"troca": {
+		"jukebox": "note_block", "chipped_anvil": "smithing_table", "damaged_anvil": "smithing_table", "anvil": "smithing_table",
+		"iron_block": "smooth_stone", "gold_block": "yellow_terracotta", "raw_gold_block": "yellow_terracotta", "gilded_blackstone": "blackstone", "light_weighted_pressure_plate": "stone_pressure_plate",
+		"diamond_block": "light_blue_terracotta", "emerald_block": "green_terracotta", "lapis_block": "blue_terracotta", "redstone_block": "red_terracotta",
+		"netherite_block": "black_terracotta", "ancient_debris": "brown_terracotta", "enchanting_table": "", "ender_chest": "chest", "trapped_chest": "chest",
+		"beacon": "sea_lantern", "conduit": "sea_lantern", "lodestone": "chiseled_stone_bricks", "respawn_anchor": "", "spawner": "", "trial_spawner": "", "vault": "",
+		"dragon_egg": "", "dragon_head": "", "dragon_wall_head": "", "wither_skeleton_skull": "", "wither_skeleton_wall_skull": "", "end_portal_frame": "",
+		"suspicious_sand": "sand", "suspicious_gravel": "gravel", "heavy_core": "", "sculk_shrieker": "", "sculk_catalyst": "", "tnt": "red_terracotta",
+		"galetocraft:capacho": "", "galetocraft:banca": "", "galetocraft:ladrilho": "", "galetocraft:placa_da_vila": ""
+	},
+	"_troca_na_vila": "E o que fica de fora só quando a casa é de uma vila: o poleiro é dos galetos de lá.",
+	"troca_na_vila": { "galetocraft:poleiro": "" }
+}

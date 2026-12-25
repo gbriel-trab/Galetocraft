@@ -18,6 +18,10 @@ import br.galetocraft.meta.Caderneta;
 import br.galetocraft.mundo.PenaDourada;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.texto.Textos;
+import br.galetocraft.trabalho.companheiro.Alforje;
+import br.galetocraft.trabalho.companheiro.AoLado;
+import br.galetocraft.trabalho.companheiro.Companheiro;
+import br.galetocraft.trabalho.companheiro.Dupla;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -47,8 +51,9 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Um galeto do Bando pelo mundo com o jogador (cartão 9): os pequenos vão debaixo do braço ({@link Colo}) e podem descer e
- * passear por perto; os grandes viram montaria ({@link Montaria}). Um de cada vez. É sempre uma cópia: o de verdade continua no
- * Bando, na frente da fila. Tudo aqui é do servidor.
+ * passear por perto; os grandes viram montaria ({@link Montaria}); e qualquer um anda ao lado, para ajudar ({@link Companheiro}).
+ * Um de cada vez. É sempre uma cópia: o de verdade continua no Bando, na frente da fila se vai no braço ou de montaria. Tudo aqui
+ * é do servidor.
  */
 public final class ColoEMontaria {
 	/** Longe assim do dono, ele volta para o Bando. */
@@ -65,15 +70,17 @@ public final class ColoEMontaria {
 	private static final int TICKS_PULO = 11;
 	private static final double ALTURA_PULO = 1.1;
 
-	private enum Lugar { BRACO, CHAO, MONTARIA }
+	private enum Lugar { BRACO, CHAO, MONTARIA, AO_LADO }
 
 	/** O galeto que está fora com um jogador. */
 	private static final class Fora {
 		final UUID galeto;
 		final String especie;
 		Lugar lugar;
-		/** A cópia no mundo (null no braço ou enquanto espera uma Rinha acabar). */
+		/** A cópia no mundo (null no braço, enquanto espera uma Rinha acabar ou, ao lado, enquanto não há chão para ela). */
 		GaloEntity corpo;
+		/** Os passos de quem anda ao lado. */
+		final AoLado passos = new AoLado();
 		/** Tick do servidor em que o jogador sobe na montaria (0 = já subiu ou desistiu) e em que ela ficou sozinha. */
 		int sobeEm, sozinhaDesde;
 		int cantaEm;
@@ -127,11 +134,14 @@ public final class ColoEMontaria {
 		PayloadTypeRegistry.playC2S().register(Pedido.TIPO, Pedido.CODEC);
 		PayloadTypeRegistry.playS2C().register(Cantou.TIPO, Cantou.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Pedido.TIPO, (p, ctx) -> pedir(ctx.player(), p.galeto().orElse(null)));
-		// quem saiu do mundo com um galeto no braço volta com ele
+		// quem saiu do mundo com um galeto no braço ou ao lado volta com ele
 		ServerPlayConnectionEvents.JOIN.register((h, envio, s) -> {
 			final Colo c = Colo.de(h.getPlayer());
+			final Dupla d = h.getPlayer().getAttached(Dupla.TIPO);
 			if (c != null)
 				FORA.put(h.getPlayer().getUUID(), new Fora(c.galeto(), c.especie(), Lugar.BRACO));
+			else if (d != null)
+				FORA.put(h.getPlayer().getUUID(), new Fora(d.galeto(), d.especie(), Lugar.AO_LADO));
 		});
 		ServerPlayerEvents.LEAVE.register(ColoEMontaria::sair);
 		// o servidor dedicado que para salva todo mundo e quase nunca avisa a saída de cada um
@@ -168,6 +178,35 @@ public final class ColoEMontaria {
 		return f == null ? null : f.galeto;
 	}
 
+	/** O galeto do Bando que está fora com este jogador (null = nenhum). */
+	public static EquipeTreinador.Guardado guardadoFora(ServerPlayer jogador) {
+		final Fora f = FORA.get(jogador.getUUID());
+		return f == null ? null : doBando(EquipeTreinador.de(jogador), f.galeto);
+	}
+
+	/** A cópia que está no mundo com este jogador (null = nenhuma, ou ele vai no braço). */
+	public static GaloEntity corpo(ServerPlayer jogador) {
+		final Fora f = FORA.get(jogador.getUUID());
+		return f == null || f.corpo == null || f.corpo.isRemoved() ? null : f.corpo;
+	}
+
+	/** Os passos do galeto que anda ao lado deste jogador (null = não há um ao lado). */
+	public static AoLado aoLado(ServerPlayer jogador) {
+		final Fora f = FORA.get(jogador.getUUID());
+		return f == null || f.lugar != Lugar.AO_LADO ? null : f.passos;
+	}
+
+	public static boolean noBraco(ServerPlayer jogador) {
+		final Fora f = FORA.get(jogador.getUUID());
+		return f != null && f.lugar == Lugar.BRACO && !f.esperando;
+	}
+
+	/** Está agora nas costas do galeto dele? */
+	public static boolean montado(ServerPlayer jogador) {
+		final Fora f = FORA.get(jogador.getUUID());
+		return f != null && f.corpo != null && jogador.getVehicle() == f.corpo;
+	}
+
 	/** Está agora com um galeto debaixo do braço ou montado nele (passeando por perto não conta). */
 	public static boolean levando(ServerPlayer jogador) {
 		final Fora f = FORA.get(jogador.getUUID());
@@ -202,8 +241,8 @@ public final class ColoEMontaria {
 		if (f != null && f.esperando)
 			return;
 		if (f != null && (qual == null || qual.equals(f.galeto))) {
-			if (f.lugar == Lugar.CHAO)
-				pegar(jogador, f.galeto);
+			if (f.lugar == Lugar.CHAO || f.lugar == Lugar.AO_LADO)
+				levar(jogador, f.galeto, f.especie);
 			else if (f.lugar == Lugar.MONTARIA && f.sobeEm == 0 && f.corpo != null && jogador.getVehicle() != f.corpo)
 				montar(jogador, f.galeto);
 			else
@@ -219,10 +258,40 @@ public final class ColoEMontaria {
 		final EquipeTreinador.Guardado g = doBando(equipe, id);
 		if (g == null)
 			return;
-		if (ColoFichas.sela(g.especie()) != null)
+		levar(jogador, id, g.especie());
+	}
+
+	/** Pequeno, debaixo do braço; grande, de montaria. */
+	private static void levar(ServerPlayer jogador, UUID id, String especie) {
+		if (ColoFichas.sela(especie) != null)
 			montar(jogador, id);
 		else
 			pegar(jogador, id);
+	}
+
+	/**
+	 * Este galeto do Bando sai para andar ao lado do jogador. Quem está no braço pula para o chão; quem o leva nas costas continua
+	 * levando. A ordem do Bando não muda: quem entra primeiro na Rinha é o mesmo de antes.
+	 */
+	public static void porAoLado(ServerPlayer jogador, EquipeTreinador.Guardado g) {
+		final Fora antes = FORA.get(jogador.getUUID());
+		final boolean ele = antes != null && antes.galeto.equals(g.id());
+		if (ele && (antes.lugar == Lugar.AO_LADO || montado(jogador)))
+			return;
+		final Vec3 doBraco = ele && antes.lugar == Lugar.BRACO ? Colo.lugar(jogador, g.especie()) : null;
+		final Fora f = new Fora(g, Lugar.AO_LADO);
+		if (ele && antes.lugar == Lugar.CHAO && !antes.esperando) { // já está no mundo: é o mesmo corpo
+			f.corpo = antes.corpo;
+			f.passos.assumir(f.corpo);
+		} else if (doBraco != null)
+			jogador.removeAttached(Colo.TIPO);
+		else
+			recolher(jogador);
+		FORA.put(jogador.getUUID(), f);
+		jogador.setAttached(Dupla.TIPO, new Dupla(f.galeto, f.especie));
+		if (f.corpo == null)
+			f.corpo = f.passos.aparecer(jogador, g);
+		pularParaArena(f.corpo, doBraco);
 	}
 
 	private static EquipeTreinador.Guardado doBando(EquipeTreinador equipe, UUID id) {
@@ -326,13 +395,15 @@ public final class ColoEMontaria {
 		return true;
 	}
 
-	/** Clicou num galeto de companhia ou de montaria: se é o dele, pega de volta ou sobe de novo. */
+	/** Clicou num galeto de companhia ou de montaria: se é o dele, pega de volta ou sobe de novo; agachado, abre o alforje de quem carrega um. */
 	public static boolean clicouNoGaleto(ServerPlayer jogador, GaloEntity galeto) {
 		final Fora f = FORA.get(jogador.getUUID());
 		if (f == null || f.corpo != galeto || GerenciadorRinhas.emRinha(jogador))
 			return false;
-		if (f.lugar == Lugar.CHAO)
-			pegar(jogador, f.galeto);
+		if (jogador.isShiftKeyDown() && Alforje.abrir(jogador))
+			return true;
+		if (f.lugar == Lugar.CHAO || f.lugar == Lugar.AO_LADO)
+			levar(jogador, f.galeto, f.especie);
 		else if (f.sobeEm == 0)
 			subir(jogador, f);
 		return true;
@@ -377,6 +448,11 @@ public final class ColoEMontaria {
 			if (agora >= f.cantaEm)
 				cantar(jogador, f, agora);
 			soltarPena(jogador, f);
+			return true;
+		}
+		if (f.lugar == Lugar.AO_LADO) {
+			if (PULOS.stream().noneMatch(p -> p.quem() == f.corpo)) // ainda no pulo do braço para o chão
+				f.corpo = f.passos.viver(jogador, f.corpo, doBando(EquipeTreinador.de(jogador), f.galeto), agora);
 			return true;
 		}
 		if (f.corpo.isRemoved())
@@ -445,7 +521,7 @@ public final class ColoEMontaria {
 		final Fora f = FORA.get(jogador.getUUID());
 		if (f == null || f.esperando)
 			return null;
-		final Vec3 onde = f.lugar == Lugar.BRACO ? Colo.lugar(jogador, f.especie) : f.corpo.position();
+		final Vec3 onde = f.lugar == Lugar.BRACO ? Colo.lugar(jogador, f.especie) : f.corpo == null ? jogador.position() : f.corpo.position();
 		final boolean eEle = primeiro != null && primeiro.id().equals(f.galeto);
 		esconder(jogador, f, !eEle);
 		return eEle && onde.distanceToSqr(jogador.position()) < LONGE * LONGE ? onde : null;
@@ -494,6 +570,8 @@ public final class ColoEMontaria {
 				return true;
 			f.lugar = Lugar.BRACO;
 		}
+		if (f.lugar == Lugar.AO_LADO) // ele aparece onde houver chão
+			return true;
 		jogador.setAttached(Colo.TIPO, new Colo(f.galeto, f.especie));
 		nuvem(jogador.level(), Colo.lugar(jogador, f.especie), 0.6f);
 		return true;
@@ -504,10 +582,13 @@ public final class ColoEMontaria {
 	private static void guardar(ServerPlayer jogador, Fora f) {
 		if (f.lugar == Lugar.BRACO && !f.esperando && jogador.isAlive())
 			nuvem(jogador.level(), Colo.lugar(jogador, f.especie), 0.6f);
+		else if (f.corpo != null && !f.corpo.isRemoved() && f.lugar == Lugar.AO_LADO)
+			AoLado.penas(f.corpo);
 		else if (f.corpo != null && !f.corpo.isRemoved())
 			nuvem((ServerLevel) f.corpo.level(), f.corpo.position(), f.corpo.getBbHeight());
 		apagar(f);
 		jogador.removeAttached(Colo.TIPO);
+		jogador.removeAttached(Dupla.TIPO);
 	}
 
 	private static void apagar(Fora f) {

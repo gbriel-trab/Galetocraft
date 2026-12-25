@@ -249,7 +249,7 @@ public final class FilaDeCantos {
 	/** Está mesmo por ali e pode cantar: os do mato e os moradores do poleiro, inteiros e sossegados (quem dança não para para cantar). */
 	private static boolean serve(GaloEntity g) {
 		final Papel papel = g.papel();
-		return g.isAlive() && !g.isRemoved() && (papel == Papel.MATO || papel == Papel.REDUTO || papel == Papel.RIVAL || papel == Papel.MORADOR)
+		return g.isAlive() && !g.isRemoved() && (papel == Papel.MATO || papel == Papel.REDUTO || papel == Papel.RIVAL || papel == Papel.MORADOR || br.galetocraft.chefe.ChefesNoMundo.canta(g))
 				&& !g.emRinha() && !g.isDesmaiado() && !g.isLevantando() && !g.isAssustado() && g.danca() == GaloEntity.SEM_DANCA
 				&& (g.chegou() || !CantoRaro.tem(g.especie())); // o raro que está chegando já toca a melodia dele
 	}

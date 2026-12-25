@@ -3,7 +3,6 @@ package br.galetocraft.trabalho;
 import java.util.ArrayList;
 import java.util.List;
 
-import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceKey;
@@ -14,6 +13,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.AttachedStemBlock;
 import net.minecraft.world.level.block.BambooStalkBlock;
 import net.minecraft.world.level.block.Block;
@@ -42,7 +42,7 @@ public final class Roca {
 	private Roca() {}
 
 	/** Está no ponto de colher: planta de idade cheia, fruta na moita ou no cipó, abóbora ou melancia no pé, cana, cacto e bambu acima do primeiro gomo. */
-	public static boolean madura(ServerLevel mundo, BlockPos p) {
+	public static boolean madura(BlockGetter mundo, BlockPos p) {
 		final BlockState s = mundo.getBlockState(p);
 		return switch (s.getBlock()) {
 			case CropBlock c -> c.isMaxAge(s);
@@ -57,12 +57,12 @@ public final class Roca {
 	}
 
 	/** É o gomo logo acima do pé: tirando deste para cima, a planta cresce de novo. */
-	private static boolean segundoGomo(ServerLevel mundo, BlockPos p, BlockState s) {
+	private static boolean segundoGomo(BlockGetter mundo, BlockPos p, BlockState s) {
 		return mundo.getBlockState(p.below()).is(s.getBlock()) && !mundo.getBlockState(p.below(2)).is(s.getBlock());
 	}
 
 	/** Há um pé de abóbora ou de melancia segurando esta fruta. */
-	private static boolean noPe(ServerLevel mundo, BlockPos p) {
+	private static boolean noPe(BlockGetter mundo, BlockPos p) {
 		for (Direction d : Direction.Plane.HORIZONTAL) {
 			final BlockState s = mundo.getBlockState(p.relative(d));
 			if (s.getBlock() instanceof AttachedStemBlock && s.getValue(AttachedStemBlock.FACING) == d.getOpposite())
@@ -99,10 +99,8 @@ public final class Roca {
 			return daMoita(mundo, p, s, s.setValue(SweetBerryBushBlock.AGE, 1), BuiltInLootTables.HARVEST_SWEET_BERRY_BUSH, quem);
 		if (CaveVines.hasGlowBerries(s))
 			return daMoita(mundo, p, s, s.setValue(CaveVines.BERRIES, false), BuiltInLootTables.HARVEST_CAVE_VINE, quem);
-		if (!PlayerBlockBreakEvents.BEFORE.invoker().beforeBlockBreak(mundo, quem, p, s, null)) {
-			PlayerBlockBreakEvents.CANCELED.invoker().onBlockBreakCanceled(mundo, quem, p, s, null);
+		if (!Maos.deixam(mundo, quem, p, s, null))
 			return null;
-		}
 		final List<ItemStack> deu = new ArrayList<>(Block.getDrops(s, mundo, p, null, quem, ferramenta));
 		final BlockState muda = switch (b) {
 			case CropBlock c -> c.getStateForAge(0);
@@ -118,7 +116,7 @@ public final class Roca {
 		deu.removeIf(ItemStack::isEmpty);
 		mundo.levelEvent(null, LevelEvent.PARTICLES_DESTROY_BLOCK, p, Block.getId(s));
 		mundo.setBlock(p, muda, Block.UPDATE_ALL);
-		PlayerBlockBreakEvents.AFTER.invoker().afterBlockBreak(mundo, quem, p, s, null);
+		Maos.quebrou(mundo, quem, p, s, null);
 		return deu;
 	}
 
@@ -153,11 +151,16 @@ public final class Roca {
 				&& mundo.setBlock(terra, s.setValue(FarmBlock.MOISTURE, FarmBlock.MAX_MOISTURE), Block.UPDATE_CLIENTS);
 	}
 
-	/** É planta que cresce sozinha, e por isso cresce mais depressa com ajuda. */
-	public static boolean cresce(BlockState s) {
-		return s.isRandomlyTicking() && (s.getBlock() instanceof CropBlock || s.getBlock() instanceof StemBlock || s.getBlock() instanceof NetherWartBlock
+	/** É planta de roça ou de pomar, crescida ou não. */
+	public static boolean planta(BlockState s) {
+		return s.getBlock() instanceof CropBlock || s.getBlock() instanceof StemBlock || s.getBlock() instanceof NetherWartBlock
 				|| s.getBlock() instanceof CocoaBlock || s.getBlock() instanceof SweetBerryBushBlock || s.getBlock() instanceof SugarCaneBlock || s.getBlock() instanceof CactusBlock
-				|| s.getBlock() instanceof BambooStalkBlock || s.getBlock() instanceof SaplingBlock || s.getBlock() instanceof CaveVines);
+				|| s.getBlock() instanceof BambooStalkBlock || s.getBlock() instanceof SaplingBlock || s.getBlock() instanceof CaveVines;
+	}
+
+	/** É planta que ainda cresce sozinha, e por isso cresce mais depressa com ajuda. */
+	public static boolean cresce(BlockState s) {
+		return s.isRandomlyTicking() && planta(s);
 	}
 
 	/** Dá a esta planta mais uma vez de crescer, como as que o jogo já dá de tempos em tempos. */

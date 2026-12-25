@@ -83,6 +83,35 @@ def por_dentro(obra, nome):
     return r
 
 
+def de_dentro(obra, p):
+    """Os blocos das barracas que se encaixam sempre no mesmo lugar desta praça, na posição delas; a vaga em que se sorteia o ofício fica de fora."""
+    r = {}
+    for a in _encaixes(p):
+        q = tuple(u + v for u, v in zip(a["pos"], _dir(a["frente"])))
+        if a["frente"] not in SOBE or a["pool"] == VAZIO or not p.dentro(*q) or len(obra.conjuntos[a["pool"][len(obra.raiz):]]) > 1:
+            continue
+        nova = obra.pecas[obra.conjuntos[a["pool"][len(obra.raiz):]][0][0]]
+        for g in range(4):
+            for b in _virados(nova, (0, 0, 0), g, random.Random(0)):
+                if _casam(a, b):
+                    r.update({(x + q[0], y + q[1], z + q[2]): v for (x, y, z), v in blocos([Peca(None, nova, True, tuple(-i for i in b["pos"]), g, 0, None)], morro=None).items()})
+    return r
+
+
+def servicos(postas, raio=20):
+    """Os trabalhos que há nesta vila: (todos eles, os que ficam a até raio blocos do poleiro mais bem servido)."""
+    onde, poleiros = [], []
+    for p in postas:
+        for (x, y, z), (nome, props, n) in p.planta.b.items():
+            dx, dz = girar(x, z, p.giro)
+            if nome == "galetocraft:poleiro" and n and n.get("da_vila"):
+                poleiros.append((dx + p.pos[0], dz + p.pos[2]))
+    for _, tipo, (x, _, z), _ in lugares(postas):
+        if tipo.startswith("lida_"):
+            onde.append((tipo[5:], x, z))
+    return {t for t, *_ in onde}, max(({t for t, x, z in onde if math.hypot(x - a, z - b) <= raio} for a, b in poleiros), key=len, default=set())
+
+
 class _Livre:
     def __init__(self, limite):
         self.limite, self.postas = limite, []
@@ -162,9 +191,9 @@ def blocos(postas, altura=lambda x, z: 0, chao="minecraft:grass_block", folga=8,
     def em(x, y, z):
         return ("minecraft:air", {}) if y >= altura(x, z) else ("minecraft:water", {"level": "0"}) if y >= fundo(x, z) else (chao, {"snowy": "false"} if chao.endswith("grass_block") else {}) if y == fundo(x, z) - 1 else ("minecraft:dirt", {})
 
-    xs = [p.caixa[i] for p in postas for i in (0, 3)]
-    zs = [p.caixa[i] for p in postas for i in (2, 5)]
     if morro:
+        xs = [p.caixa[i] for p in postas for i in (0, 3)]
+        zs = [p.caixa[i] for p in postas for i in (2, 5)]
         for x in range(min(xs) - folga, max(xs) + folga + 1):
             for z in range(min(zs) - folga, max(zs) + folga + 1):
                 for y in range(fundo(x, z) - 5, altura(x, z)):
@@ -231,7 +260,7 @@ CHAO_DE_RUA = ("#minecraft:dirt", "minecraft:dirt_path", "#minecraft:sand", "min
                "#minecraft:terracotta", "minecraft:acacia_planks",
                # a faixa lisa, a pedra-sabão e a flor de pedra da serra
                "minecraft:polished_andesite", "minecraft:tuff_bricks", "minecraft:polished_tuff", "minecraft:pink_concrete", "minecraft:yellow_concrete")
-_CHAO = {b.split(":")[1] for b in CHAO_DE_RUA if b[0] != "#"} | set("dirt grass_block podzol coarse_dirt mycelium rooted_dirt moss_block pale_moss_block mud muddy_mangrove_roots sand red_sand suspicious_sand"
+CHAO = {b.split(":")[1] for b in CHAO_DE_RUA if b[0] != "#"} | set("dirt grass_block podzol coarse_dirt mycelium rooted_dirt moss_block pale_moss_block mud muddy_mangrove_roots sand red_sand suspicious_sand"
                                                                      " stone granite diorite andesite tuff deepslate stone_bricks mossy_stone_bricks cracked_stone_bricks chiseled_stone_bricks"
                                                                      " terracotta orange_terracotta yellow_terracotta light_gray_terracotta".split())
 _NAO_PISA = ("_fence", "_fence_gate", "_wall", "water", "lava", "campfire", "cactus", "_door", "_trapdoor", "_pane", "_bars", "dripleaf", "lily_pad", "azalea")
@@ -259,7 +288,7 @@ def sem_assento(planta):
 def _sobe(b, depois):
     """O mesmo que PassoDeGente faz no jogo: degrau, meio bloco, ou chão que continua lá em cima. Balcão, canteiro e beira de poço, não."""
     n = b[0].split(":")[1]
-    return n.endswith("_stairs") or n.endswith("_slab") and b[1].get("type", "bottom") == "bottom" or n in _CHAO and depois is not None and depois[0].split(":")[1] in _CHAO
+    return n.endswith("_stairs") or n.endswith("_slab") and b[1].get("type", "bottom") == "bottom" or n in CHAO and depois is not None and depois[0].split(":")[1] in CHAO
 
 
 def _balcao(mundo, x, y, z):
@@ -302,9 +331,10 @@ def presos(postas, altura=lambda x, z: 0):
     for _, tipo, onde, _ in marcas:                                             # o quintal se alcança pela porta dos fundos
         if tipo == "porta":
             chega |= alcance(mundo, onde)
-    for p, tipo, (x, y, z), lado in marcas:
+    for p, tipo, (x, y, z), lado in marcas:                                     # devolve (peça, tipo, onde é no mundo, onde é na peça)
         d = PASSO.get(lado, (0, 0))
         onde = {"capacho": [(x, y, z)], "ponto": [(x, y, z)], "quintal": [(x, y, z)], "banca": [(x - d[0], y, z - d[1])], "banco": [(x + a, y, z + b) for a, b in PASSO.values()]}.get(tipo)
         if onde and p.rigida and chega.isdisjoint(onde):
-            ruins.append((p.nome, tipo, (x, y, z), lado))
+            dx, dz = girar(x - p.pos[0], z - p.pos[2], -p.giro % 4)
+            ruins.append((p.nome, tipo, (x, y, z), (dx, y - p.pos[1], dz)))
     return ruins

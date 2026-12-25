@@ -1,5 +1,5 @@
 {
-  "_sobre": "Galista de passagem (ideia 21). Arquivo escrito à mão: pode mudar os números e a gente à vontade. Tempos em ticks (20 = 1 segundo). O dia do jogo tem 24000 ticks e começa às 6 da manhã: 500 = 6h30, 9000 = 15h.",
+  "_sobre": "Galista de passagem (ideia 21). Arquivo escrito à mão: pode mudar os números e a gente à vontade. Tempos em ticks (20 = 1 segundo). O dia do jogo tem 24000 ticks e começa às 6 da manhã: 500 = 6h30, 9000 = 15h. Metade das vezes vem um destes doze (gente); na outra, alguém de um dos povos do mundo (galetocraft_dados/povos), com a roupa e o nome da terra dele. Esse tanto está em vilas.json (de_fora, estrada).",
   "hora_de_chegar": [500, 9000],
   "tenta_a_cada": 200,
   "chance_por_tentativa": 0.03,

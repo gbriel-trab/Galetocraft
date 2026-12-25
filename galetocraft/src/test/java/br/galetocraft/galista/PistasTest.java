@@ -50,7 +50,7 @@ class PistasTest {
 	}
 
 	private static String escolhida(Descobertas d, Pistas.Agora agora) {
-		final Especie e = Pistas.escolher(TODAS, d, true, agora, RND);
+		final Especie e = Pistas.escolher(TODAS, d, agora, RND);
 		return e == null ? null : e.id();
 	}
 
@@ -86,9 +86,7 @@ class PistasTest {
 	@Test
 	void oQuetzalcocoSoQuandoNaoFaltaMaisNinguem() {
 		assertEquals(List.of("cocorak"), saem(sabe(todasMenos("quetzalcoco", "cocorak"), List.of("cocorak"), "cocorak"), DIA), "até um já visto e com pista vem antes");
-		final Descobertas soFaltaEle = sabe(todasMenos("quetzalcoco"), List.of());
-		assertEquals(List.of("quetzalcoco"), saem(soFaltaEle, DIA));
-		assertNull(Pistas.escolher(TODAS, soFaltaEle, false, DIA, RND), "outro jogador já capturou o único: não há o que contar");
+		assertEquals(List.of("quetzalcoco"), saem(sabe(todasMenos("quetzalcoco"), List.of()), DIA));
 	}
 
 	@Test
@@ -113,7 +111,7 @@ class PistasTest {
 		assertEquals("faiscoco", ordem.get(11), "o Raçudo, depois dos onze Caipiras");
 		assertEquals("Épico", DadosGaletocraft.get().especie(ordem.get(12)).raridade());
 		assertEquals("Mítico", DadosGaletocraft.get().especie(ordem.get(22)).raridade());
-		assertFalse(ordem.contains("quetzalcoco"), "o único do mundo fica de fora enquanto faltar outro");
+		assertFalse(ordem.contains("quetzalcoco"), "a Lenda fica de fora enquanto faltar outro");
 	}
 
 	@Test

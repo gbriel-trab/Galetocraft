@@ -26,6 +26,8 @@ import br.galetocraft.mestre.Plumas;
 import br.galetocraft.meta.Caderneta;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.texto.Textos;
+import br.galetocraft.trabalho.base.BaseRegras;
+import br.galetocraft.trabalho.base.Turma;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -140,7 +142,7 @@ public final class Moradores {
 		UseEntityCallback.EVENT.register((quem, mundo, mao, alvo, onde) -> alvo instanceof GaloEntity g && g.papel() == Papel.MORADOR && !quem.isSpectator()
 				? clicar(quem, g, mao) : InteractionResult.PASS);
 		// são cópias: nada as fere (o comando /kill ainda tira do mundo)
-		ServerLivingEntityEvents.ALLOW_DAMAGE.register((e, fonte, dano) -> !(e instanceof GaloEntity g) || g.papel() != Papel.MORADOR
+		ServerLivingEntityEvents.ALLOW_DAMAGE.register((e, fonte, dano) -> !(e instanceof GaloEntity g) || g.papel() != Papel.MORADOR && !g.ajudante()
 				|| fonte.is(DamageTypeTags.BYPASSES_INVULNERABILITY));
 	}
 
@@ -151,18 +153,23 @@ public final class Moradores {
 		return jogador.getAttachedOrElse(TIPO, Map.of());
 	}
 
-	/** Quantos galetos ele pode ter morando nos poleiros: cada Mestre vencido abre mais uma vaga. */
+	/** Quantos galetos ele pode ter morando nos poleiros: cada Mestre vencido e cada nível da base abrem mais uma vaga. */
 	public static int vagas(Player jogador) {
-		return PoleiroRegras.vagas(Plumas.quantas(jogador));
+		return PoleiroRegras.vagas(Plumas.quantas(jogador) + BaseRegras.vagas(Turma.nivel(jogador)));
 	}
 
 	private static void gravar(ServerPlayer jogador, Map<UUID, GlobalPos> casas) {
 		jogador.setAttached(TIPO, Map.copyOf(casas));
 	}
 
+	/** Os poleiros carregados neste mundo. */
+	public static Stream<PoleiroMemoria> poleiros(ServerLevel mundo) {
+		return POLEIROS.stream().filter(p -> !p.isRemoved() && p.getLevel() == mundo);
+	}
+
 	/** O terreiro de cada poleiro carregado neste mundo. */
 	static Stream<PoleiroVida> terreiros(ServerLevel mundo) {
-		return POLEIROS.stream().filter(p -> !p.isRemoved() && p.getLevel() == mundo).map(p -> p.vida);
+		return poleiros(mundo).map(p -> p.vida);
 	}
 
 	/** Atende o pedido, se ele vale: poleiro dele e ao alcance, galeto dele, vaga livre e fora de Rinha. */
@@ -170,16 +177,20 @@ public final class Moradores {
 		if (!jogador.isAlive() || GerenciadorRinhas.emRinha(jogador) || !jogador.blockPosition().closerThan(pedido.onde(), ALCANCE)
 				|| !(jogador.level().getBlockEntity(pedido.onde()) instanceof PoleiroMemoria poleiro) || !poleiro.ehDe(jogador))
 			return false;
+		return mudar(jogador, poleiro, pedido.galeto(), pedido.mora());
+	}
+
+	/** Traz este galeto dele para este poleiro dele, ou o devolve. False = não há vaga, ou nada mudou. */
+	public static boolean mudar(ServerPlayer jogador, PoleiroMemoria poleiro, UUID galeto, boolean mora) {
 		final Map<UUID, GlobalPos> casas = new TreeMap<>(conferir(jogador));
 		final GlobalPos aqui = poleiro.lugar();
-		if (pedido.mora()) {
+		if (mora) {
 			// quem já mora em outro poleiro só muda de casa: não gasta vaga nova
-			if (EquipeTreinador.de(jogador).achar(pedido.galeto()) == null || aqui.equals(casas.get(pedido.galeto()))
-					|| !casas.containsKey(pedido.galeto()) && casas.size() >= vagas(jogador))
+			if (EquipeTreinador.de(jogador).achar(galeto) == null || aqui.equals(casas.get(galeto)) || !casas.containsKey(galeto) && casas.size() >= vagas(jogador))
 				return false;
-			casas.put(pedido.galeto(), aqui);
+			casas.put(galeto, aqui);
 			Caderneta.marcar(jogador, Caderneta.Meta.POLEIRO);
-		} else if (!casas.remove(pedido.galeto(), aqui)) {
+		} else if (!casas.remove(galeto, aqui)) {
 			return false;
 		}
 		gravar(jogador, casas);
@@ -281,8 +292,10 @@ public final class Moradores {
 		for (PoleiroMemoria poleiro : new ArrayList<>(POLEIROS))
 			if (poleiro.isRemoved()) {
 				poleiro.vida.recolher();
+				poleiro.turma().anotar((ServerLevel) poleiro.getLevel());
 				POLEIROS.remove(poleiro);
 			} else {
+				poleiro.turma().tick((ServerLevel) poleiro.getLevel());
 				poleiro.vida.tick((ServerLevel) poleiro.getLevel());
 			}
 	}

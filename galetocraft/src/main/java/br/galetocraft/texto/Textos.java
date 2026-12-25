@@ -8,6 +8,8 @@ import java.util.HashMap;
 import java.util.IllegalFormatException;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.IntStream;
 
 import com.google.gson.JsonParser;
 
@@ -29,6 +31,7 @@ import net.minecraft.server.level.ServerPlayer;
  */
 public final class Textos {
 	private static final String PREFIXO = "galetocraft.";
+	private static final Map<String, Integer> QUANTOS = new ConcurrentHashMap<>();
 
 	private Textos() {}
 
@@ -87,6 +90,19 @@ public final class Textos {
 	/** Uma conta de coisas ("a 12 blocos"). Com uma só, o texto é o da chave com ".um" no fim ("a 1 bloco"). */
 	public static MutableComponent conta(String chave, int quantos) {
 		return quantos == 1 ? t(chave + ".um") : t(chave, quantos);
+	}
+
+	public static boolean tem(String chave) {
+		return Lingua.PT.textos().containsKey(PREFIXO + chave);
+	}
+
+	/**
+	 * Quantos textos há de um tipo, numerados a partir de {@code de}: escrever mais um basta para ele entrar no sorteio.
+	 *
+	 * @param molde a chave com %d no lugar do número ("vila.oi.dia.%d")
+	 */
+	public static int quantos(String molde, int de) {
+		return QUANTOS.computeIfAbsent(molde, m -> (int) IntStream.iterate(de, i -> i + 1).takeWhile(i -> tem(m.formatted(i))).count());
 	}
 
 	/** Texto pronto na língua do cliente. Só nas telas: no servidor ele sairia sempre em inglês. */

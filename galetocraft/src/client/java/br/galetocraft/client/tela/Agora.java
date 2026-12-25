@@ -10,11 +10,13 @@ import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 import br.galetocraft.GaletocraftMod;
+import br.galetocraft.captura.Apelidos;
 import br.galetocraft.captura.Descobertas;
 import br.galetocraft.captura.Descobertas.Conhecimento;
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.client.mapa.Mapa;
 import br.galetocraft.client.mixin.ClientAdvancementsAcesso;
+import br.galetocraft.client.trabalho.Ajuda;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.dados.Regras;
@@ -26,8 +28,8 @@ import br.galetocraft.mestre.Plumas;
 import br.galetocraft.meta.Caderneta.Meta;
 import br.galetocraft.meta.Proximo;
 import br.galetocraft.mundo.Rumo;
-import br.galetocraft.spawn.Encontros;
 import br.galetocraft.texto.Textos;
+import br.galetocraft.trabalho.companheiro.Dupla;
 import br.galetocraft.vila.Vilas;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.AdvancementProgress;
@@ -79,17 +81,19 @@ final class Agora {
 		for (Especie e : DadosGaletocraft.get().especies())
 			if (sabe.conhecimento(e.id()) != Conhecimento.CAPTURADA)
 				if (Regras.lendario(e.raridade()))
-					lenda = Encontros.temDono(eu); // a que já é de outra pessoa não volta: procurar seria à toa
+					lenda = false;
 				else
 					faltam++;
 		final Fita ultima = Fita.values()[Fita.values().length - 1];
-		final Proximo qual = Proximo.de(new Proximo.Caminho(feitas.contains(Meta.INICIAL) || bando > 0, feitas.contains(Meta.RINHA) || plumas > 0, bando,
+		final Dupla.Convite convite = Ajuda.TECLA.isUnbound() ? null : Dupla.Convite.de(eu);
+		final Proximo qual = Proximo.de(new Proximo.Caminho(feitas.contains(Meta.INICIAL) || bando > 0, feitas.contains(Meta.RINHA) || plumas > 0, convite == null, bando,
 				Vilas.achouAlguma(eu) || maisPerto(eu, "vila") == null, feitas.contains(Meta.POLEIRO), plumas, feitas.contains(Meta.NOITE), faltam, recorde,
 				ultima.degrau(), lenda));
 		final Component tecla = Component.keybind("key.galetocraft.lancar");
 		return switch (qual) {
 			case INICIAL -> passo(qual, TelaInicial::new);
 			case RINHA -> new Passo(qual, frase(qual), como(qual, tecla), null);
+			case AJUDA -> new Passo(qual, convite.frase(), como(qual, Apelidos.nome(convite.quem())), null);
 			case BANDO -> bando(bando < Proximo.BANDO_DO_MESTRE ? Proximo.BANDO_DO_MESTRE : Proximo.BANDO_CHEIO, !time.reservas().isEmpty());
 			case VILA -> vila(eu);
 			case POLEIRO -> poleiro(eu);

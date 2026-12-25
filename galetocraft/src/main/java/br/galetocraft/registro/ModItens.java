@@ -72,6 +72,7 @@ public final class ModItens {
 	public static final Item LENCO_NO_PESCOCO = novo("lenco_no_pescoco", AgradoItem::new, new Item.Properties().stacksTo(1));
 	public static final Item BOTINA = novo("botina", AgradoItem::new, new Item.Properties().stacksTo(1));
 	public static final Item MATRACA = novo("matraca", AgradoItem::new, new Item.Properties().stacksTo(1));
+	public static final Item LACO_DO_NINHO = novo("laco_do_ninho", AgradoItem::new, new Item.Properties().stacksTo(1));
 
 	// treino e mato
 	public static final Item RACAO_DE_TREINO = novo("racao_de_treino", AgradoItem::new, new Item.Properties().stacksTo(16));

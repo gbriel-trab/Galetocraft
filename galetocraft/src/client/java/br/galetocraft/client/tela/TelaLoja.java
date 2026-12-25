@@ -120,6 +120,8 @@ public final class TelaLoja extends TelaBase {
 	/** Só existe nesta tela: é o corpo de quem aparece no retrato. */
 	private PovoEntity pessoa;
 	private Identifier folha;
+	/** A parede das casas do povo, na terra dele; null = a da folha, com as coisas do ofício ou a estrada de quem viaja. */
+	private @Nullable Identifier parede;
 	/** O que ela disse por último; {@code falaDesde} = em que tick começou. */
 	private Component fala = Component.empty();
 	private int tick, falaDesde, acenaAte, trabalhaAte, bicoAte, puloAte, tremeAte, carimbouEm = -100, benzeuEm = -100;
@@ -162,8 +164,10 @@ public final class TelaLoja extends TelaBase {
 		loja = nova;
 		jeito = Jeito.de(oficio());
 		folha = GaletocraftMod.id("textures/gui/loja/" + oficio().id() + ".png");
+		final Identifier doPovo = GaletocraftMod.id("textures/gui/loja/povos/" + nova.quem().terra() + ".png");
+		parede = Oficio.DE_BANCA.contains(oficio()) && Minecraft.getInstance().getResourceManager().getResource(doPovo).isPresent() ? doPovo : null;
 		pessoa = new PovoEntity(PovoEntity.TIPO, Minecraft.getInstance().level);
-		pessoa.definir(oficio(), nova.quem().corpo(), nova.quem().nome());
+		pessoa.definir(nova.quem().pessoa());
 	}
 
 	private void chegou(Loja nova) {
@@ -187,7 +191,7 @@ public final class TelaLoja extends TelaBase {
 	}
 
 	private Banca banca() {
-		return DadosComercio.get().banca(oficio());
+		return loja.quem().banca();
 	}
 
 	// ---------------------------------------------------------------- o que acontece
@@ -390,7 +394,8 @@ public final class TelaLoja extends TelaBase {
 	}
 
 	private String nomeDoOficio() {
-		return oficio() == Oficio.BENZEDEIRA && loja.quem().corpo() == 1 ? Textos.s("oficio.benzedor") : oficio().nome().getString();
+		final String terra = loja.quem().terra();
+		return oficio() == Oficio.BENZEDEIRA && loja.quem().corpo() == 1 && !Textos.tem("oficio.benzedeira." + terra) ? Textos.s("oficio.benzedor") : oficio().nome(terra).getString();
 	}
 
 	/** Mais uma coisa de tocar. Devolve se ela está acesa (mouse ou teclado). */
@@ -504,7 +509,10 @@ public final class TelaLoja extends TelaBase {
 		final boolean janela = !loja.aberta(), noite = janela || banca().semHora() && minecraft.level.isDarkOutside();
 		g.fill(x - 2, y - 2, x + CENA + 2, y + CENA + 2, 0xFF22120A);
 		g.renderOutline(x - 2, y - 2, CENA + 4, CENA + 4, COR_BORDA_FRACA);
-		pedaco(g, x, y, noite ? CENA : 0, 0, CENA, CENA);
+		if (parede == null)
+			pedaco(g, x, y, noite ? CENA : 0, 0, CENA, CENA);
+		else
+			g.blit(RenderPipelines.GUI_TEXTURED, parede, x, y, noite ? CENA : 0, 0, CENA, CENA, 2 * CENA, CENA);
 		if (minecraft.getEntityRenderDispatcher().getRenderer(pessoa).createRenderState(pessoa, parcial) instanceof PovoRenderer.Estado e) {
 			final float lado = (float) Math.atan((x + CENA / 2f - mx) / 90f), altura = (float) Math.atan((y + 44 - my) / 90f);
 			e.paraRetrato();

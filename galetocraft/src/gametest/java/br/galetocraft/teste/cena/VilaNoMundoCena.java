@@ -58,7 +58,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * GALETO_MUNDO=inteiro: as vilas nascendo com o terreno, em campo, ladeira, mata e beira d'água. O jogo tem de achar a mais perto sem
- * criar terreno, e no lugar em que ele diz tem de haver mesmo a vila. GALETO_VILA=ladeira,agua,mata,cidade escolhe quais visitar;
+ * criar terreno, e no lugar em que ele diz tem de haver mesmo a vila. GALETO_VILA=ladeira,agua,mata,cidade escolhe quais visitar (custo só mede a busca);
  * caminhos passa por muitas, sem fotos, e conta a quantas portas se chega a pé.
  * Com GALETO_ESTILO=praia, vai só às daquele estilo: sitio, vila e cidade são as mais perto do meio do mundo; neve, a mais perto
  * em terra onde neva; e o nome de um bioma (desert, badlands), a mais perto que tem a praça nele.
@@ -78,6 +78,8 @@ public final class VilaNoMundoCena implements CenaNoJogo {
 		final String estilo = System.getenv("GALETO_ESTILO");
 		if (estilo == null) {
 			custo(palco);
+			if ("custo".equals(System.getenv("GALETO_VILA")))
+				return;
 			conferirComOJogo(palco);
 			nenhumaEsquecida(palco);
 		}
@@ -218,10 +220,14 @@ public final class VilaNoMundoCena implements CenaNoJogo {
 	private static void custo(Palco palco) {
 		for (int[] l : new int[][] { { 0, 0 }, { 9000, 2000 }, { -7000, 12000 } }) {
 			final BlockPos daqui = new BlockPos(l[0], 64, l[1]);
-			final long[] frio = palco.noServidor(p -> AcessoVilas.medir((ServerLevel) p.level(), daqui, 6000, 1)), quente = palco.noServidor(p -> AcessoVilas.medir((ServerLevel) p.level(), daqui, 6000, 200));
+			final long relogio = System.nanoTime();
+			final long[] frio = palco.noServidor(p -> AcessoVilas.medir((ServerLevel) p.level(), daqui, 6000, 1));
+			final double esperou = (System.nanoTime() - relogio) / 1e6;
+			final long[] quente = palco.noServidor(p -> AcessoVilas.medir((ServerLevel) p.level(), daqui, 6000, 200));
 			final Vila v = palco.noServidor(p -> Vilas.maisPerto((ServerLevel) p.level(), daqui, 6000));
-			palco.log(String.format(Locale.ROOT, "de %s: %s; a frio %.1f ms, depois %.3f ms", daqui.toShortString(), v == null ? "nenhuma" : v.nome().getString() + " (" + v.tamanho() + ") a " + Math.round(plano(daqui, v.praca())),
-					frio[0] / 1e6, quente[100] / 1e6));
+			palco.log(String.format(Locale.ROOT, "de %s: %s; a frio %.1f ms de trabalho (%.1f no relógio), depois %.3f ms", daqui.toShortString(),
+					v == null ? "nenhuma" : v.nome().getString() + " (" + v.tamanho() + ") a " + Math.round(plano(daqui, v.praca())), frio[0] / 1e6, esperou, quente[100] / 1e6));
+			palco.conferir(frio[0] < 250_000_000, "a primeira vez não trava o jogo: menos de 250 ms (" + frio[0] / 1_000_000 + ")");
 			palco.conferir(quente[100] < 1_000_000, "com tudo sabido, achar a vila custa menos de 1 ms");
 		}
 	}

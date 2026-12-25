@@ -2,6 +2,7 @@ package br.galetocraft.vila.passagem;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -24,6 +25,8 @@ import br.galetocraft.mundo.Dia;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.vila.Estrada;
 import br.galetocraft.vila.Oficio;
+import br.galetocraft.vila.Pessoa;
+import br.galetocraft.vila.Povos;
 import br.galetocraft.vila.Vilas;
 import br.galetocraft.vila.passagem.Viagem.Momento;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -193,7 +196,7 @@ public final class Passagem {
 	/** Uma pessoa nova para esta parada, ainda fora do mundo: quem a põe nele diz à {@link Parada}. */
 	static ViajanteEntity pessoa(Parada p, Vec3 onde, float giro) {
 		final ViajanteEntity eu = new ViajanteEntity(ViajanteEntity.TIPO, p.mundo);
-		eu.definir(p.oficio, p.corpo, p.nome);
+		eu.definir(p.quem);
 		eu.snapTo(onde.x, onde.y, onde.z, giro, 0);
 		eu.setYBodyRot(giro);
 		eu.setYHeadRot(giro);
@@ -270,7 +273,7 @@ public final class Passagem {
 		final ServerLevel mundo = (ServerLevel) p.level();
 		final long dia = Dia.hoje(mundo), semente = mistura(mundo.getSeed(), leva(dia, DadosDaPassagem.get().dias()));
 		final int corpo = Math.floorMod((int) (semente >>> 8), quem.corpos);
-		final Parada x = new Parada(mundo, dia, quem, corpo, NomesDeGente.de(quem, corpo, semente), null);
+		final Parada x = new Parada(mundo, dia, Povos.sorteada(quem, corpo, semente, new HashSet<>()), null);
 		if (!(quem == Oficio.REGATAO ? Regatao.chamar(x, p) : Mascate.chamar(x, p)))
 			return null;
 		PARADAS.add(x);
@@ -317,7 +320,7 @@ public final class Passagem {
 			if (x.mundo != p.level() || x.acabou() || x.noMundo() && x.pessoa.viagem != null && x.pessoa.viagem.momento() == Momento.PARTINDO)
 				continue;
 			if (x.viram.contains(p.getUUID()) || x.noMundo() && x.pessoa.distanceTo(p) <= DadosMapa.get().galistaVisto() && p.hasLineOfSight(x.pessoa) && x.viram.add(p.getUUID()))
-				saida.accept(new Lugar("mascate", p.level().dimension(), x.bloco(), Textos.t("mapa.lugar." + x.oficio.id(), x.nome)));
+				saida.accept(new Lugar("mascate", p.level().dimension(), x.bloco(), Textos.t("mapa.lugar." + x.oficio.id(), x.quem.nome())));
 		}
 		for (Feira f : FEIRAS.values())
 			if (f.mundo == p.level() && !f.vazia() && !f.acabou() && f.avisou(p))
@@ -396,7 +399,11 @@ public final class Passagem {
 
 	/** Só para as fotos: alguém atrás do que vende, tudo armado; ou, sem armar, com a barraca nas costas. Fica parado até ser tirado do mundo. */
 	public static ViajanteEntity testeVitrine(ServerLevel mundo, Oficio quem, int corpo, Vec3 onde, float giro, boolean armada) {
-		final Parada x = new Parada(mundo, Dia.hoje(mundo), quem, corpo, NomesDeGente.de(quem, corpo, corpo), null);
+		return testeVitrine(mundo, new Pessoa(quem, corpo, "", NomesDeGente.de(quem, corpo, corpo)), onde, giro, armada);
+	}
+
+	public static ViajanteEntity testeVitrine(ServerLevel mundo, Pessoa quem, Vec3 onde, float giro, boolean armada) {
+		final Parada x = new Parada(mundo, Dia.hoje(mundo), quem, null);
 		final ViajanteEntity v = pessoa(x, armada ? onde.subtract(Vec3.directionFromRotation(0, giro)) : onde, giro);
 		v.setNoAi(true);
 		v.trouxa(!armada);

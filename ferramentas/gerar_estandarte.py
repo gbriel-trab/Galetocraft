@@ -7,8 +7,13 @@ A silhueta de cada espécie sai do modelo aprovado (só lê o modelo). Espécie 
 fica o olho. Desenho novo: uma função aqui, com o nome em DESENHOS, e o mesmo nome em rinha/Estandarte.DESENHOS e nos textos (ou em PRENDAS e desafio/Fita, se é a
 escada do galinheiro que dá).
 
+Troféu (desenho que só tem quem venceu um chefe, um concurso...): uma função num arquivo de ferramentas/estandartes/, na lista TROFEUS dele,
+e os textos estandarte.desenho.<id> e estandarte.como.<id>. A ordem na página é a dos arquivos em ORDEM_DOS_TROFEUS; o jogo lê a lista de
+galetocraft_dados/trofeus.json, que sai daqui.
+
 Uso: python3 ferramentas/gerar_estandarte.py [pasta da folha de conferência]
 """
+import importlib
 import json
 import math
 import sys
@@ -21,6 +26,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import gerar_retratos
 
 RAIZ = Path(__file__).resolve().parents[1] / "galetocraft/src/main/resources/assets/galetocraft"
+DADOS = Path(__file__).resolve().parents[1] / "galetocraft/src/main/resources/galetocraft_dados/trofeus.json"
+# os arquivos de troféus na ordem da página; os que não estão aqui vêm depois, pelo nome
+ORDEM_DOS_TROFEUS = ["donos", "lenda", "casa", "ruinas", "mutirao", "fim", "copa", "povos"]
 LADO, K = 32, 8  # o desenho nasce K vezes maior e é reduzido sem meio-tom
 CREME, OURO, TINTA = (255, 241, 207), (255, 200, 66), (52, 29, 12)
 
@@ -341,8 +349,22 @@ def gravar_json(dados, caminho):
     caminho.write_text(json.dumps(dados, ensure_ascii=False, indent="\t") + "\n", encoding="utf-8")
 
 
+def trofeus():
+    """Os desenhos de ferramentas/estandartes/, na ordem da página."""
+    nomes = [p.stem for p in (Path(__file__).resolve().parent / "estandartes").glob("*.py") if not p.stem.startswith("_")]
+    nomes.sort(key=lambda n: (ORDEM_DOS_TROFEUS.index(n) if n in ORDEM_DOS_TROFEUS else len(ORDEM_DOS_TROFEUS), n))
+    todos = {}
+    for n in nomes:
+        for id_, f in importlib.import_module(f"estandartes.{n}").TROFEUS.items():
+            assert id_ not in todos and id_ not in DESENHOS and id_ not in PRENDAS, f"dois desenhos com o nome {id_}"
+            todos[id_] = f
+    return todos
+
+
 def main():
-    folha = {n: pintar(f().mascara(), OURO if n == "losango" else CREME) for n, f in (DESENHOS | PRENDAS).items()}
+    dados = trofeus()
+    folha = {n: pintar(f().mascara(), OURO if n == "losango" else CREME) for n, f in (DESENHOS | PRENDAS | dados).items()}
+    gravar_json({"_leia": "Escrito por ferramentas/gerar_estandarte.py: não mexa à mão.", "trofeus": list(dados)}, DADOS)
     especies = sorted(p.name.removesuffix(".geo.json") for p in (RAIZ / "geckolib/models/entity").glob("*.geo.json"))
     assert set(especies) == set(GALETOS), "GALETOS não tem as mesmas espécies do jogo"
     folha.update({f"galeto_{e}": pintar(galeto(e), CREME) for e in especies})
@@ -369,4 +391,5 @@ def conferir(folha, pasta):
 
 
 if __name__ == "__main__":
+    sys.modules["gerar_estandarte"] = sys.modules["__main__"]  # os arquivos de estandartes/ importam daqui
     main()

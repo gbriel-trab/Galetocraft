@@ -12,51 +12,59 @@
 	"structures": [
 		{
 			"structure": "galetocraft:sitio_fazenda",
-			"weight": 6
+			"weight": 3
 		},
 		{
 			"structure": "galetocraft:vila_fazenda",
-			"weight": 4
+			"weight": 2
 		},
 		{
 			"structure": "galetocraft:sitio_praia",
-			"weight": 6
+			"weight": 3
 		},
 		{
 			"structure": "galetocraft:vila_praia",
-			"weight": 4
+			"weight": 2
 		},
 		{
 			"structure": "galetocraft:sitio_rio",
-			"weight": 6
+			"weight": 3
 		},
 		{
 			"structure": "galetocraft:vila_rio",
-			"weight": 4
+			"weight": 2
 		},
 		{
 			"structure": "galetocraft:sitio_colonia",
-			"weight": 6
+			"weight": 3
 		},
 		{
 			"structure": "galetocraft:vila_colonia",
-			"weight": 4
+			"weight": 2
 		},
 		{
 			"structure": "galetocraft:sitio_sertao",
-			"weight": 6
+			"weight": 3
 		},
 		{
 			"structure": "galetocraft:vila_sertao",
-			"weight": 4
+			"weight": 2
 		},
 		{
 			"structure": "galetocraft:sitio_serra",
-			"weight": 6
+			"weight": 3
 		},
 		{
 			"structure": "galetocraft:vila_serra",
-			"weight": 4
+			"weight": 2
+		},
+		{
+			"structure": "galetocraft:sitio_estepe",
+			"weight": 12
+		},
+		{
+			"structure": "galetocraft:vila_estepe",
+			"weight": 8
 		}
 	]
 }

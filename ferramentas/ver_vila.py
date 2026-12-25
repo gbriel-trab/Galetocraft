@@ -2,6 +2,11 @@
 
 Uso: python3 ferramentas/ver_vila.py <estilo> <planta> [cor] [saida.png] [dia|tarde|noite]
      python3 ferramentas/ver_vila.py <estilo> sitio|vila|cidade [semente] [saida.png] [dia|tarde|noite] [plano|ladeira|morro|rio]
+     python3 ferramentas/ver_vila.py <estilo> folha [saida.png] [dia|tarde|noite] [peça ...]     (todas as peças do estilo numa folha, ou só as ditas)
+     python3 ferramentas/ver_vila.py formas [saida.png]                  (as formas prontas de vilas/formas.py)
+
+Na folha, uma peça é uma função do arquivo do estilo (com :1, :2 ou :3, a segunda, a terceira ou a quarta cor), "banca:quitutes", "porteira", "poco", "mirante",
+"fonte", "parado", "poste", ou "arvore", "sombra" e "alta" (com :semente).
 
 No fim pode vir o chão do lugar (sand, red_sand, grass_block…): o estilo que mora em mais de um chão se vê em cada um deles.
 """
@@ -9,8 +14,9 @@ import importlib
 import math
 import sys
 
-from vilas import desenho as D, montagem
-from vilas.kit import CHAO, DO_LUGAR
+from vilas import barracas, desenho as D, formas, montagem, tracado
+from vilas.kit import CHAO, DO_LUGAR, lampiao_duplo
+from vilas.pecas import Peca
 
 
 def acesa(blocos, hora):
@@ -65,7 +71,59 @@ def olhar_vila(obra, tamanho, semente, saida, hora="dia", terreno="plano", solo=
     D.folha(fotos, 2).save(saida)
 
 
+def peca_de(m, nome):
+    """Uma peça pelo nome: (peça, altura do chão dela)."""
+    e, (nome, _, qual) = m.E, nome.partition(":")
+    if nome == "banca":
+        return tracado.barraca(e, qual), -1
+    if nome in ("porteira", "poco", "mirante"):
+        return (getattr(e, nome) or getattr(tracado, dict(poco="fim_do_poco").get(nome, nome)))(e), CHAO
+    if nome in ("fonte", "parado", "poste", "arvore", "sombra", "alta"):
+        p = Peca(15, 24, 15)
+        if nome in ("fonte", "parado"):
+            (getattr(e, nome) or dict(fonte=tracado.chafariz, parado=tracado.carro_de_boi)[nome])(p, e, 7, CHAO + 1, 7)
+        elif nome == "poste":
+            (e.poste or lampiao_duplo)(p, e, 7, CHAO + 1, 7, "x")
+        else:
+            getattr(e, nome)(p, 7, CHAO + 1, 7, int(qual or 0))
+        return p, CHAO
+    f = getattr(m, "PLANTAS", {}).get(nome) or getattr(m, nome)
+    return f(e.cores[int(qual or 0)]), CHAO
+
+
+def olhar_folha(m, saida, hora="dia", *quais, larg=400, alto=300):
+    """Uma linha por peça: de frente, de trás e de quem está na rua."""
+    todas = [f.__name__ for f in (*m.CASAS.values(), *m.GRANDES.values(), m.MARCO, m.TERREIRO, *m.VERDES.values(), m.BENZEDEIRA, m.PRACINHA)]
+    fotos, solo = [], chao_de(m.E)
+    for nome in quais or [*todas, *getattr(m, "PLANTAS", {}), "porteira", "poco", "mirante", "fonte", *("banca:" + o for o in barracas.OFICIOS)]:
+        p, chao = peca_de(m, nome)
+        p.fechar()
+        b = acesa(no_chao_de({k: v[:2] for k, v in p.b.items() if v[0] != "minecraft:air"}, m.E, solo), hora)
+        X, _, Z = p.tam
+        cena, y = D.Cena(b, chao=chao, folga=2, solo=solo), max(k[1] for k in b) - chao
+        k = min(larg / (X + Z) / .74, alto / ((X + Z) * .36 + y * .88))
+        fotos += [cena.pintar(D.aerea((X / 2, chao + y * .45, Z / 2), g, 28, k, larg, alto), larg, alto, hora) for g in (35, 215)]
+        fotos.append(cena.pintar(D.olho((X * .8, chao + 2.7, -max(4, X * .55)), (X / 2, chao + 1 + y * .42, Z / 2), larg, alto), larg, alto, hora))
+    D.folha(fotos, 6 if len(fotos) > 9 else 3).save(saida)
+
+
+def olhar_formas(saida, larg=460, alto=340):
+    fotos = []
+    for p in formas.amostras().values():
+        X, Y, Z = p.tam
+        cena = D.Cena({k: v[:2] for k, v in p.b.items() if v[0] != "minecraft:air"}, chao=CHAO, folga=2)
+        k = min(larg / (X + Z) / .75, alto / ((X + Z) * .36 + (max(y for _, y, _ in p.b) - CHAO) * .9))
+        fotos.append(cena.pintar(D.aerea((X / 2, CHAO + (max(y for _, y, _ in p.b) - CHAO) * .42, Z / 2), 30, 28, k, larg, alto), larg, alto, "dia"))
+    D.folha(fotos, 4).save(saida)
+
+
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["formas"]:
+        olhar_formas(*sys.argv[2:3] or ["formas.png"])
+        sys.exit()
+    if sys.argv[2:3] == ["folha"]:
+        olhar_folha(importlib.import_module("vilas.estilos." + sys.argv[1]), *(sys.argv[3:] or ["folha.png"]))
+        sys.exit()
     estilo, planta, n, saida, hora, *resto = sys.argv[1:] + ["", "", "0", "vila.png", "dia"][len(sys.argv) - 1:]
     if planta in ("sitio", "vila", "cidade"):
         from gerar_vilas import obra

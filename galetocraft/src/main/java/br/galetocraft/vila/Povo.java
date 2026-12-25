@@ -181,7 +181,7 @@ final class Povo {
 		if (p == null)
 			return null;
 		final Oficio oficio = casa.oficio();
-		p.definir(oficio == null ? Oficio.MORADOR : oficio, casa.corpo(vaga), casa.nome(vaga));
+		p.definir(casa.quem(vaga));
 		if (casa.vila() != null)
 			p.morar(casa.vila().estilo(), casa.vila().praca());
 		p.rotina = oficio == null ? new Morador(p, casa, vaga) : new Vendedor(p, casa, vaga);

@@ -18,6 +18,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.captura.Apelidos;
+import br.galetocraft.dados.Regras;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.entidade.Papel;
 import br.galetocraft.entidade.Vozes;
@@ -266,10 +267,10 @@ public final class Rivais {
 
 	/**
 	 * O indomado que venceu vira rival, se o jogador ainda não tem um à espera. Só o indomado comum: o da estreia e o que
-	 * mora num reduto têm o que fazer ali.
+	 * mora num reduto têm o que fazer ali, e a Lenda não guarda rixa de ninguém (dá para tentar de novo enquanto ela estiver lá).
 	 */
 	static boolean nascer(ServerPlayer jogador, GaloEntity g) {
-		if (g.papel() != Papel.MATO || !g.isAlive() || esperando(jogador) != null)
+		if (g.papel() != Papel.MATO || !g.isAlive() || Regras.lendario(g.dadosEspecie().raridade()) || esperando(jogador) != null)
 			return false;
 		final ServerLevel mundo = (ServerLevel) g.level();
 		final MinecraftServer servidor = mundo.getServer();

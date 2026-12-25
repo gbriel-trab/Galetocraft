@@ -58,8 +58,8 @@ class PresentesTest {
 			assertEquals(1, doTipo(l, Tipo.MATO).quantos());
 			saiu.add(i.id);
 		}
-		assertEquals(Set.of("chapeu_de_palha", "lenco_no_pescoco", "botina"), saiu, "só os que ele não tem");
-		final Set<String> todos = Set.of("guizo", "matraca", "chapeu_de_palha", "lenco_no_pescoco", "botina");
+		assertEquals(Set.of("chapeu_de_palha", "lenco_no_pescoco", "botina", "laco_do_ninho"), saiu, "só os que ele não tem");
+		final Set<String> todos = Set.of("guizo", "matraca", "chapeu_de_palha", "lenco_no_pescoco", "botina", "laco_do_ninho");
 		assertTrue(todos.contains(doTipo(Presentes.sortear(TRES, Levados.NENHUM, todos, RND), Tipo.RINHA).item()), "tem todos: vem um repetido");
 	}
 

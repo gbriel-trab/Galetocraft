@@ -202,7 +202,8 @@ public final class TelasCena implements CenaNoJogo {
 		tela("soltar", mc -> new TelaSoltar(null, meu(mc, 7)));
 		tela("redutos", TelaRedutos::new);
 		tela("sons", () -> new TelaSons(null));
-		tela("sons_mapa", () -> new TelaSons(null, true));
+		tela("sons_mapa", () -> new TelaSons(null, TelaSons.Parte.MAPA));
+		tela("sons_ajuda", () -> new TelaSons(null, TelaSons.Parte.AJUDA));
 		tela("nome", mc -> new TelaNome(meu(mc, 3), Facanha.VOLTA_POR_CIMA, true));
 		palco.fazerNoServidor(p -> p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ItemDeRinha.GUIZO.item())));
 		palco.esperar(3);

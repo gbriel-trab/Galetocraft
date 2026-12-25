@@ -29,8 +29,8 @@ import br.galetocraft.mestre.Plumas;
 import br.galetocraft.meta.Caderneta;
 import br.galetocraft.meta.Caderneta.Meta;
 import br.galetocraft.meta.Proximo;
-import br.galetocraft.spawn.AcessoVisitas;
 import br.galetocraft.texto.Textos;
+import br.galetocraft.trabalho.companheiro.Dupla;
 import com.mojang.blaze3d.platform.InputConstants;
 import br.galetocraft.vila.AcessoVilas;
 import net.minecraft.client.gui.screens.Screen;
@@ -80,9 +80,9 @@ public final class AgoraCena implements CenaNoJogo {
 			EquipeTreinador.gravar(p, EquipeTreinador.VAZIA);
 			p.removeAttached(Plumas.TIPO);
 			p.removeAttached(Descobertas.TIPO);
+			p.removeAttached(Dupla.PEDIDOS);
 			Escada.testePor(p, 0, 0);
 			AcessoVilas.achou(p, null);
-			AcessoVisitas.lendaLivre(p);
 		});
 		palco.comando("advancement revoke @p everything");
 		palco.esperar(3);
@@ -98,6 +98,9 @@ public final class AgoraCena implements CenaNoJogo {
 		passo(lingua, "1_rinha", Proximo.RINHA, null, -9);
 		marcar(Meta.RINHA);
 		palco.bando("taturico:12");
+		passo(lingua, "1_ajuda", Proximo.AJUDA, null, -9);
+		palco.fazerNoServidor(p -> p.setAttached(Dupla.PEDIDOS, Map.of("mina", 1))); // apertou a tecla uma vez: já sabe
+		palco.esperarAte(60, () -> palco.noCliente(mc -> Dupla.jaPediu(mc.player)));
 		passo(lingua, "2_bando", Proximo.BANDO, tocar ? TelaGaletario.class : null, 1);
 		palco.fazerNoServidor(p -> { // tem outro, mas no Plantel: em vez de capturar, é só trazer
 			final EquipeTreinador eq = EquipeTreinador.de(p);
@@ -140,10 +143,6 @@ public final class AgoraCena implements CenaNoJogo {
 		passo(lingua, "12_escada", Proximo.ESCADA, null, -9);
 		palco.fazerNoServidor(p -> Escada.testePor(p, 30, 30));
 		passo(lingua, "13_lenda", Proximo.LENDA, null, -9);
-		palco.fazerNoServidor(AcessoVisitas::lendaDeOutro);
-		passo(lingua, "13_lenda_de_outro", Proximo.FESTA, null, -9);
-		palco.fazerNoServidor(AcessoVisitas::lendaLivre);
-		passo(lingua, "13_lenda_livre", Proximo.LENDA, null, -9);
 		sabe(true);
 		palco.fazerNoServidor(p -> List.of(Meta.values()).stream().filter(m -> m != Meta.REVANCHE).forEach(m -> Caderneta.marcar(p, m)));
 		palco.esperar(5);

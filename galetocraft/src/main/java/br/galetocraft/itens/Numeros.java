@@ -20,6 +20,8 @@ public final class Numeros {
 	/** Guizo: ataques que saem na frente. Chapéu: % no primeiro golpe que ele leva. Botina: % de Agilidade. Matraca: a Torcida sobe até aqui. */
 	public static final int GUIZO_ATAQUES = n("guizo_ataques"), CHAPEU_DANO = n("chapeu_dano"), BOTINA_AGILIDADE = n("botina_agilidade"),
 			MATRACA_TORCIDA = n("matraca_torcida");
+	/** Laço do Ninho: % de ataque e defesa, dos dois tipos. */
+	public static final int LACO_FORCA = n("laco_forca");
 	/** Ração de Treino: Têmpera no atributo escolhido. */
 	public static final int RACAO_TEMPERA = n("racao_tempera");
 

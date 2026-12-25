@@ -1,0 +1,38 @@
+{
+	"_leia": "O povo da estepe (Mongólia): quem mora, como se chama, o que come e o que vende. Escrito à mão; o dono pode mudar. Os textos estão em ferramentas/idiomas/povo_estepe.json; as casas, em ferramentas/vilas/estilos/estepe.py; a roupa, em ferramentas/povos/estepe.py.",
+	"_campos": {
+		"galetos": "as espécies que moram no poleiro das vilas deste povo; os comuns primeiro",
+		"da_terra": "o que qualquer loja das vilas dele vende mais barato, por ser feito ali",
+		"areia": "true se a vila nasce na areia: o barranco embaixo das casas é de areia, e não de terra",
+		"peso": "de quantas em quantas vezes uma construção sorteada é deste povo (os seis primeiros povos têm 3, 2 e 1)",
+		"gente": "os corpos, na ordem do desenho. Idades: crianca, moca ou moco, adulta ou adulto, velha ou velho",
+		"mulheres": "só nomes comuns de gente de lá, conferidos; nada de rei, santo nem personagem",
+		"prato": "a comida de gente que só se acha com este povo: fome em meias coxas, e um efeito pequeno por tantos segundos",
+		"bancas": "o que a loja daquele ofício tem sempre aqui, no lugar do que tem nas outras vilas; a quantidade e o preço são os de comercio.json (o prato custa 10 Grãos)"
+	},
+	"galetos": ["castoroco", "morcegalo", "libeloco", "quartzalo", "faiscoco"],
+	"da_terra": ["galetocraft:buuz", "galetocraft:cha_de_boldo", "galetocraft:pena_vento", "galetocraft:botina", "galetocraft:quirera", "galetocraft:racao_de_treino", "minecraft:milk_bucket", "minecraft:white_wool", "minecraft:red_wool", "minecraft:light_blue_wool", "minecraft:white_bed", "minecraft:leather", "minecraft:lead", "minecraft:hay_block", "minecraft:arrow"],
+	"areia": false,
+	"peso": {"sitio": 12, "vila": 8, "cidade": 4},
+	"gente": [
+		{"corpo": "estepe_0", "mulher": true, "idade": "moca"},
+		{"corpo": "estepe_1", "mulher": false, "idade": "adulto"},
+		{"corpo": "estepe_2", "mulher": true, "idade": "adulta"},
+		{"corpo": "estepe_3", "mulher": false, "idade": "moco"},
+		{"corpo": "estepe_4", "mulher": true, "idade": "velha"},
+		{"corpo": "estepe_5", "mulher": false, "idade": "velho"},
+		{"corpo": "estepe_6", "mulher": true, "idade": "adulta"},
+		{"corpo": "estepe_7", "mulher": false, "idade": "adulto"},
+		{"corpo": "estepe_8", "mulher": true, "idade": "crianca"},
+		{"corpo": "estepe_9", "mulher": false, "idade": "crianca"}
+	],
+	"mulheres": ["Sarnai", "Tsetseg", "Solongo", "Nomin", "Uyanga", "Saran", "Odval", "Oyuun", "Gerel", "Tuya", "Altantsetseg", "Narantsetseg", "Battsetseg", "Urantsetseg", "Mönkhtsetseg", "Tsetsegmaa", "Bayarmaa", "Bolormaa", "Enkhtuya", "Bolortuya", "Ariuntuya", "Narangerel", "Sarangerel", "Oyuunchimeg", "Erdenechimeg", "Odonchimeg", "Batchimeg", "Khongorzul", "Mönkhzul", "Möngöntuul"],
+	"homens": ["Bold", "Sükh", "Tulga", "Zorig", "Bayar", "Orgil", "Otgon", "Erdene", "Chuluun", "Amgalan", "Batbold", "Ganbold", "Enkhbold", "Batbayar", "Enkhbayar", "Otgonbayar", "Tüvshinbayar", "Batzorig", "Ganzorig", "Ganbaatar", "Tömörbaatar", "Chuluunbaatar", "Bat-Erdene", "Gan-Erdene", "Battulga", "Gansükh", "Mönkhbat", "Batsaikhan", "Bayarsaikhan", "Batchuluun"],
+	"prato": {"id": "buuz", "fome": 6, "sustento": 0.7, "efeito": "minecraft:resistance", "segundos": 60},
+	"bancas": {
+		"quitutes": ["galetocraft:buuz", "galetocraft:cha_de_boldo", "minecraft:bread", "minecraft:milk_bucket", "galetocraft:pena_cafune"],
+		"botequim": ["galetocraft:cha_de_boldo", "galetocraft:buuz", "galetocraft:caldo_de_cana", "galetocraft:pena_sereno"],
+		"racao": ["galetocraft:quirera", "galetocraft:racao_de_treino", "minecraft:hay_block", "galetocraft:broa_de_fuba", "galetocraft:angu_reforcado", "galetocraft:rapadura"],
+		"armarinho": ["galetocraft:botina", "galetocraft:lenco_no_pescoco", "galetocraft:pena_vento", "galetocraft:pena_pintada"]
+	}
+}

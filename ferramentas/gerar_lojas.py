@@ -729,10 +729,14 @@ def benzedeira():
     return t
 
 
-def janela(pano, parede, moldura, tabuas=False, semente=1):
-    """A mesma casa de noite, vista da rua: a janela aberta, com a luz de dentro. O vão da janela é VAO."""
+def janela(pano, parede, moldura, tabuas=False, semente=1, folha=None, dentro=None):
+    """A mesma casa de noite, vista da rua: a janela aberta, com a luz de dentro. O vão da janela é VAO.
+
+    A casa de outro povo muda o que quiser: {@code parede} é uma cor, ou uma função (tela) que pinta a de fora; {@code folha(t, x, y, w, h, lado)}
+    desenha cada folha aberta (lado: -1 a da esquerda, 1 a da direita); {@code dentro(t, x, y, w, h)}, o que se vê no fundo, no lugar da prateleira.
+    """
     t = Tela()
-    (tabuado(t, parede, 0, L, 10) if tabuas else reboco(t, parede, semente=semente, forca=0.04))
+    parede(t) if callable(parede) else (tabuado(t, parede, 0, L, 10) if tabuas else reboco(t, parede, semente=semente, forca=0.04))
     t.sombra(0, 0, L, L, lambda x, y: int(min(205, 120 + max(0, math.hypot((x - 64) * 1.05, y - 72) - 40) * 1.7)), (22, 26, 66))
     x, y, w, h = VAO
     # a luz que sai da janela
@@ -742,13 +746,20 @@ def janela(pano, parede, moldura, tabuas=False, semente=1):
         for i in range(w):
             k = math.hypot(i - w / 2, j - h * 0.35) / w
             t.ponto(x + i, y + j, tuple(round(a + (b - a) * min(1, k)) for a, b in zip(rgb("#FFDF9A"), rgb("#B8683A"))))
-    tabuinha(t, x + 1, y + 24, w - 2, "#8A5230")
-    r = random.Random(semente)
-    for i in range(6):
-        c = r.choice((pano, "#C8402E", "#E8A23A", "#4E8A6A", "#5A7AA8"))
-        (pote if i % 2 else lata)(t, x + 3 + i * 11, y + 14 + i % 2, 8, 10 - i % 2, c)
+    if dentro:
+        dentro(t, x, y, w, h)
+    else:
+        tabuinha(t, x + 1, y + 24, w - 2, "#8A5230")
+        r = random.Random(semente)
+        for i in range(6):
+            c = r.choice((pano, "#C8402E", "#E8A23A", "#4E8A6A", "#5A7AA8"))
+            (pote if i % 2 else lata)(t, x + 3 + i * 11, y + 14 + i % 2, 8, 10 - i % 2, c)
     # as folhas da janela, abertas para fora, no pano da casa
     for px in (x - 25, x + w + 6):
+        if folha:
+            folha(t, px, y - 4, 19, h + 8, -1 if px < x else 1)
+            t.sombra(px, y - 4, 19, h + 8, 46, (20, 16, 50))
+            continue
         t.caixa(px, y - 4, 19, h + 8, pano)
         t.sombra(px, y - 4, 19, h + 8, 46, (20, 16, 50))
         for j in range(y, y + h - 2, 5):
@@ -1149,8 +1160,9 @@ def loja(nome):
 
 
 def salvar(im, nome):
-    SAIDA.mkdir(parents=True, exist_ok=True)
-    im.save(SAIDA / f"{nome}.png", optimize=True)
+    a = SAIDA / f"{nome}.png"
+    a.parent.mkdir(parents=True, exist_ok=True)
+    im.save(a, optimize=True)
 
 
 if __name__ == "__main__":

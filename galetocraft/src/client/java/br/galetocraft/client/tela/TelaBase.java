@@ -40,7 +40,7 @@ import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 
 /** Base das telas do Galetocraft: painel, cores e o modelo 3D de um galeto desenhado na tela. */
-public abstract class TelaBase extends Screen {
+public abstract class TelaBase extends Screen implements TelaDaCasa {
 	// paleta "Terreiro" (a mesma da Rinha): madeira, creme, dourado do bico e vermelho da crista
 	static final int COR_FUNDO = 0xEE2B1B13;
 	static final int COR_BORDA = 0xFFFFC23D;      // dourado do bico
@@ -103,27 +103,27 @@ public abstract class TelaBase extends Screen {
 		return aceso;
 	}
 
-	/** Para o teste automático: o meio de uma área de {@link #toque} pelo nome, ou null. */
+	@Override
 	public double[] testeToque(String nome) {
 		return toque.meio(nome);
 	}
 
-	/** Para o teste automático: tudo o que se toca agora, cada coisa com {x, y, largura, altura}. */
+	@Override
 	public Map<String, int[]> testeToques() {
 		return toque.todas();
 	}
 
-	/** Para o teste automático: quem o teclado escolheu, ou "". */
+	@Override
 	public String testeTeclado() {
 		return toque.escolhida();
 	}
 
-	/** Para o teste automático: o teclado vai direto para esta coisa. */
+	@Override
 	public void testeIr(String nome) {
 		toque.escolher(nome);
 	}
 
-	/** Para o teste automático: onde está a dica, com a moldura {x, y, largura, altura}, ou null. */
+	@Override
 	public int @Nullable [] testeDica() {
 		return Terreiro.ondeADica;
 	}
@@ -174,16 +174,22 @@ public abstract class TelaBase extends Screen {
 	 * Em janela de 16:10 ou quase quadrada, o Minecraft aumenta a interface até sobrar menos do que as telas do mod pedem, e
 	 * as mais largas saíam cortadas dos lados. Enquanto uma delas está aberta a interface diminui até caber; ao fechar, volta.
 	 */
-	private void caberNaJanela() {
-		final Window janela = minecraft.getWindow();
+	static void caberNaJanela() {
+		final Window janela = Minecraft.getInstance().getWindow();
 		int escala = escalaDoJogador();
 		while (escala > 1 && (Math.ceilDiv(janela.getWidth(), escala) < CABE_L || Math.ceilDiv(janela.getHeight(), escala) < CABE_A))
 			escala--;
 		janela.setGuiScale(escala);
 	}
 
-	private int escalaDoJogador() {
-		return minecraft.getWindow().calculateScale(minecraft.options.guiScale().get(), minecraft.isEnforceUnicode());
+	private static int escalaDoJogador() {
+		final Minecraft mc = Minecraft.getInstance();
+		return mc.getWindow().calculateScale(mc.options.guiScale().get(), mc.isEnforceUnicode());
+	}
+
+	/** A tela fechou: a interface volta ao tamanho que o jogador escolheu. */
+	static void largarAJanela() {
+		Minecraft.getInstance().getWindow().setGuiScale(escalaDoJogador());
 	}
 
 	@Override
@@ -203,7 +209,7 @@ public abstract class TelaBase extends Screen {
 	@Override
 	public void removed() {
 		super.removed();
-		minecraft.getWindow().setGuiScale(escalaDoJogador());
+		largarAJanela();
 	}
 
 	@Override

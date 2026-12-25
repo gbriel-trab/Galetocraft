@@ -163,7 +163,7 @@ def espora(raio, ang, quantas, de, ate, larga):
 
 
 def aneis(n, d):
-    """A linha das marcas: rival, rival vencido, Encantado, Lenda, destaque, escolhido, eu e ponta de fora do mapa."""
+    """A linha das marcas: rival, rival vencido, Encantado, Lenda, destaque, escolhido, eu e ponta de fora do mapa. E, à parte, chefe."""
     p = d / 14                       # um ponto do mapinha
     raio, ang = polar(n)
     r = d / 2
@@ -230,6 +230,22 @@ def aneis(n, d):
     por(m, FIO, media(poligono(ponta(.75)), n))
     por(m, (255, 202, 74), media(poligono(ponta(0)), n))
     feitos.append(m)
+    # chefe: anel vermelho e uma coroa de ouro em cima (a fileira das marcas está cheia: este vai para a última casa da folha)
+    m = anel((198, 38, 34), (255, 138, 112), grosso=1.3)
+    fio = np.zeros_like(raio, bool)
+    ouro = np.zeros_like(raio, bool)
+    for graus, alto in ((0, 2.9), (-31, 2.5), (31, 2.5)):              # zero é para cima
+        a = np.abs((ang - math.radians(graus) + math.pi) % (2 * math.pi) - math.pi) * raio
+        t = (raio - r) / (alto * p)
+        ouro |= (t >= -.2) & (t <= 1) & (a <= 2.1 * p * (1 - t))
+        fio |= (t >= -.4) & (t <= 1.3) & (a <= 2.1 * p * (1 - t) + .8 * p)
+    faixa = np.abs((ang + math.pi) % (2 * math.pi) - math.pi) <= math.radians(45)
+    ouro |= faixa & (raio <= r + 1.1 * p) & (raio >= r - .9 * p)
+    fio |= faixa & (raio <= r + 1.5 * p) & (raio >= r - 1.4 * p)
+    por(m, FIO, media(fio, n))
+    por(m, (255, 194, 61), media(ouro, n))
+    por(m, (255, 240, 168), media(ouro & (raio > r + .3 * p) & (np.cos(ang + .5) > .9), n))
+    feitos.append(m)
     return feitos
 
 
@@ -249,7 +265,8 @@ def folha(d, ids):
         y += 3 * n
         im[y:y + n, x:x + n] = vulto
     for i, m in enumerate(aneis(n, d)):
-        im[6 * n:7 * n, i * n:(i + 1) * n] = m
+        linha, coluna = (6, i) if i < COLUNAS else (8, COLUNAS - 1)
+        im[linha * n:(linha + 1) * n, coluna * n:(coluna + 1) * n] = m
     vezes = d // 14 if d % 14 == 0 else d // 18
     for i, s in enumerate(sinais()):
         s = s.resize((s.width * vezes, s.height * vezes), 0)
@@ -300,6 +317,19 @@ LUGARES = {
                 "tyyytttttttT",
                 ".TttttttTTT.",
                 "...TTTTT...."],
+    # quem manda ali: a coroa e a cara de poucos amigos
+    "chefe": ["o....o....o",
+              "oo..oyo..oo",
+              "oyo.oyo.oyo",
+              "oyyoyyyoyyO",
+              "ooroorooroO",
+              "OOOOOOOOOOO",
+              ".rrrrrrrrR.",
+              ".rkkrrrkkR.",
+              ".rrwkrkwrR.",
+              "..rrryorR..",
+              "...RroOR...",
+              "....RRR...."],
     # quem ficou de revanche
     "rival": [".r..r..r..",
               ".rr.rr.rr.",

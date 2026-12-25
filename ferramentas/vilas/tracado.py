@@ -95,17 +95,18 @@ def carro_de_boi(p, e, x, y, z, giro=0):
     v.por(2, 0, 0, e.cerca).por(3, 0, 0, e.cerca)
 
 
-def chafariz(p, e, x, y, z):
-    """Tanque redondo com um galo de ferro em cima do pilar."""
+def tanque(p, x, y, z, pedra):
+    """Um tanque redondo de sete de lado a lado, com a água na altura da beira."""
     for dx in range(-3, 4):
         for dz in range(-3, 4):
             d = math.hypot(dx, dz)
-            if d < 2.4:
-                p.por(x + dx, y - 1, z + dz, "polished_andesite").por(x + dx, y, z + dz, "water")
-            elif d < 3.4:
-                p.por(x + dx, y - 1, z + dz, "polished_andesite").por(x + dx, y, z + dz, "polished_andesite")
-    for dx, dz in ((3, 1), (-3, 1), (1, 3), (1, -3), (3, -1), (-3, -1), (-1, 3), (-1, -3), (3, 0), (-3, 0), (0, 3), (0, -3)):
-        p.por(x + dx, y, z + dz, "polished_andesite")
+            if d < 3.4:
+                p.por(x + dx, y - 1, z + dz, pedra).por(x + dx, y, z + dz, "water" if d < 2.4 else pedra)
+
+
+def chafariz(p, e, x, y, z):
+    """Tanque redondo com um galo de ferro em cima do pilar."""
+    tanque(p, x, y, z, "polished_andesite")
     p.por(x, y, z, "polished_andesite").por(x, y + 1, z, "chiseled_stone_bricks").por(x, y + 2, z, "polished_andesite_slab[type=bottom]")
     p.por(x, y + 1, z - 1, "stone_brick_stairs[facing=south,half=top]").por(x, y + 1, z + 1, "stone_brick_stairs[facing=north,half=top]")
     p.por(x - 1, y + 1, z, "stone_brick_stairs[facing=east,half=top]").por(x + 1, y + 1, z, "stone_brick_stairs[facing=west,half=top]")
@@ -394,16 +395,27 @@ def rua(e, comprido, oeste=None, leste=None, segue=None, semente=0, calcada=Fals
 
 
 # ------------------------------------------------------------------ onde a rua começa e onde ela acaba
-def porteira(e, calcada=False):
-    """A entrada: dois pilares caiados, trave com telhadinho, a placa com o nome e uma fila de árvores altas."""
-    C = CHAO
-    p = Peca(17, 16, 15)
+def chao_da_entrada(e, calcada=False, alt=18):
+    """Uma peça de entrada só com a rua, que vai sumindo no mato. Todo estilo começa a porteira dele por aqui e acaba em saida_da_entrada."""
+    p = Peca(17, alt, 15)
     piso = e.pedra if calcada else e.rua
     for z in range(15):
         for x in range(6, 11):
             if x in (6, 10) and (acaso(x, 0, z, 4) < .2 or z < 3) or z < 2 and acaso(x, 0, z, 6) < .45:
                 continue
-            p.por(x, C, z, piso)
+            p.por(x, CHAO, z, piso)
+    return p
+
+
+def saida_da_entrada(p, e):
+    assentar(p, e)
+    return p.encaixe(8, CHAO + 1, 14, "south", RUA, RUA, "minecraft:empty")
+
+
+def porteira(e, calcada=False):
+    """A entrada: dois pilares caiados, trave com telhadinho, a placa com o nome e uma fila de árvores altas."""
+    C = CHAO
+    p = chao_da_entrada(e, calcada, 16)
     T = 7                                                                       # a linha da porteira
     alicerce(p, e, 1, T, 15, T + 1, C - 1)
     for x in (4, 11):
@@ -429,8 +441,7 @@ def porteira(e, calcada=False):
     for x0, x1 in ((4, 5), (11, 12)):
         plantar(p, e, x0, 3, x1, 5, C + 1, e.jardim, x0, .8)
         plantar(p, e, x0, 10, x1, 13, C + 1, e.jardim, x0 + 1, .7)
-    assentar(p, e)
-    return p.encaixe(8, C + 1, 14, "south", RUA, RUA, "minecraft:empty")
+    return saida_da_entrada(p, e)
 
 
 def fim_de_rua(p, e, piso):

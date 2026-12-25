@@ -7,10 +7,12 @@ import java.util.Map;
 import org.junit.jupiter.api.extension.BeforeAllCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
 
+import br.galetocraft.comercio.Pratos;
 import br.galetocraft.registro.ModEntidades;
 import br.galetocraft.registro.ModItens;
 import br.galetocraft.vila.Calcamento;
 import br.galetocraft.vila.ChaoDoLugar;
+import br.galetocraft.vila.PovosDeMentira;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.Holder;
 import net.minecraft.core.MappedRegistry;
@@ -46,6 +48,8 @@ public final class MinecraftLigado implements BeforeAllCallback {
 			fechada(l, false);
 		ModEntidades.GALOS.size();
 		ModItens.registrar();
+		Pratos.registrar();
+		PovosDeMentira.registrarPrato();
 		Calcamento.registrar();
 		ChaoDoLugar.registrar();
 		for (var l : listas)
