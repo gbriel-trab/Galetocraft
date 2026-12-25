@@ -61,6 +61,8 @@ public final class Turma {
 	private static final int PACIENCIA = 200;
 	/** O que caiu há menos tempo que isto pode ter acabado de sair da mão de alguém; e quanto quem carrega espera quando não há nada. */
 	private static final int NO_CHAO = 200, NADA_A_LEVAR = 40;
+	/** Quanto o que está no chão espera que o corpo de quem vem buscar chegue até ele. */
+	private static final int ESPERA_CORPO = 200;
 	/** A base só cresce com o dono por perto, para ele ver a festa. */
 	private static final double FESTA = 48;
 
@@ -97,7 +99,8 @@ public final class Turma {
 	private Map<UUID, Livre> carregam = Map.of(), cuidam = Map.of();
 	/** O que cada um fez desde a última vez que o dono foi avisado. */
 	private final Map<UUID, Map<Talento, Integer>> feitos = new HashMap<>();
-	private boolean pressa;
+	/** Refazer a escala já, sem esperar a vez. */
+	private boolean pressa = true;
 
 	public Turma(PoleiroMemoria casa) {
 		this.casa = casa;
@@ -152,7 +155,7 @@ public final class Turma {
 		if (casa.dono() == null || casa.daVila())
 			return;
 		final long agora = mundo.getGameTime(), vez = agora + casa.getBlockPos().hashCode();
-		if (vez % ESCALA == 0 || pressa) {
+		if ((vez % ESCALA == 0 || pressa) && inteira(mundo)) {
 			pressa = false;
 			escalar(mundo, agora);
 		}
@@ -162,6 +165,13 @@ public final class Turma {
 		}
 		if (vez % ANOTA == 0)
 			anotar(mundo);
+	}
+
+	/** A base inteira está carregada? Com um pedaço fechado ninguém muda de lugar: o posto de lá ainda conta com quem trabalha nele. */
+	private boolean inteira(ServerLevel mundo) {
+		final BlockPos aqui = casa.getBlockPos();
+		final int raio = casa.base().raio();
+		return mundo.hasChunksAt(aqui.offset(-raio, 0, -raio), aqui.offset(raio, 0, raio));
 	}
 
 	/** Os postos deste dono ao alcance; o que também está ao alcance de outro poleiro dele é do mais perto. */
@@ -322,10 +332,11 @@ public final class Turma {
 	/** Uma vez por dia, cada morador come uma porção, se há para todos no mesmo cocho. */
 	private void comer(ServerLevel mundo, long hoje) {
 		final int bocas = casa.retratos().size();
-		if (bocas > 0 && casa.base().comeu() != hoje && cochos.stream().anyMatch(c -> c.comer(bocas))) {
-			casa.base(casa.base().comComida(hoje));
-			casa.comeram();
-		}
+		if (bocas > 0 && casa.base().comeu() != hoje)
+			cochos.stream().filter(c -> c.comer(bocas)).findFirst().ifPresent(c -> {
+				casa.base(casa.base().comComida(hoje));
+				casa.servir(c.getBlockPos(), mundo.getGameTime());
+			});
 		cochos.forEach(c -> c.contar(mundo, bocas, casa.base().comeu() == hoje));
 	}
 
@@ -333,7 +344,7 @@ public final class Turma {
 
 	private void carregar(ServerLevel mundo, long agora) {
 		for (Livre l : carregam.values()) {
-			if (l.viagem != null && agora >= l.viagem.chega) {
+			if (l.viagem != null && agora >= l.viagem.chega && !(l.viagem.solto != null && agora < l.viagem.saiu + ESPERA_CORPO && casa.lida().aCaminho(l.viagem))) {
 				if (entregar(mundo, l.viagem) > 0)
 					fez(l.quem.id(), Talento.CARGA, 1);
 				l.viagem = null;

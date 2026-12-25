@@ -128,9 +128,14 @@ public final class PoleiroMemoria extends BlockEntity {
 		});
 	}
 
-	/** Comeram no cocho: quem está à vista cisca, satisfeito. */
-	public void comeram() {
-		vida.corpos().stream().filter(c -> !c.isDormindo()).forEach(c -> c.tocar("ciscar"));
+	/** O cocho foi servido: quem está à vista come junto antes de voltar ao trabalho. */
+	public void servir(BlockPos cocho, long agora) {
+		vida.lida().servir(cocho, agora);
+	}
+
+	/** O teatro do trabalho, para quem quiser dar o que fazer aos moradores (a vila). */
+	public Lida lida() {
+		return vida.lida();
 	}
 
 	void tomarPosse(Player jogador) {
