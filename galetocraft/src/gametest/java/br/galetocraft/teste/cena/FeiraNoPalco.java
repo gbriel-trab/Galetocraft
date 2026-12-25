@@ -218,6 +218,9 @@ final class FeiraNoPalco {
 		final Vec3[] agora = palco.noServidor(p -> new Vec3[] { p.position(), AcessoRinha.emCampo(p)[0].position() });
 		palco.log("com ela, o jogador fica em " + agora[0] + " e o galeto dele em " + agora[1]);
 		palco.conferir(v[0] >= 0.9 && v[1] >= 0.9, "e a barraca não tapa nenhum dos dois (aparecem " + v[0] + " e " + v[1] + ")");
+		// sem usar a medida do próprio jogo: um raio de um ponto ao outro, contra a caixa da barraca
+		palco.conferir(palco.noServidor(p -> p.level().getEntitiesOfClass(TendaEntity.class, p.getBoundingBox().inflate(8)).stream().noneMatch(t -> Stream.of(AcessoRinha.emCampo(p))
+				.anyMatch(g -> t.getBoundingBox().expandTowards(0, 1.2, 0).clip(p.getEyePosition(), g.getBoundingBox().getCenter()).isPresent()))), "nem fica entre ele e um dos galetos");
 		palco.esperar(40); // passa o cartaz da entrada
 		palco.foto("rinha_barraca_na_frente");
 		palco.fazerNoServidor(br.galetocraft.rinha.GerenciadorRinhas::testeEnfraquecerAdversario);
