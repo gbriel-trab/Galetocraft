@@ -371,6 +371,11 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 			this.situacaoDesde = this.tickCount;
 		if (PAPEL.equals(dado))
 			refreshDimensions(); // a montaria conta com a altura de quem está em cima
+		if (CARGA.equals(dado) && level().isClientSide()) {
+			this.cargaDeAntes = this.cargaVista;
+			this.cargaVista = levando();
+			this.cargaDesde = this.tickCount > 0 ? this.tickCount : -100; // quem já chega carregado não faz a cena
+		}
 		if (AO_LADO.equals(dado))
 			this.blocksBuilding = !ajudante(); // dá para pôr um bloco onde ele está: ele é que sai
 	}
@@ -694,6 +699,20 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 	/** O que ele leva em cima da cabeça (vazio = nada). */
 	public ItemStack levando() {
 		return entityData.get(CARGA);
+	}
+
+	/** Cliente: o que ele tinha na cabeça antes da última troca, e quando ela foi: o item pula do bico para o alto e, ao guardar, cai para a frente. */
+	private ItemStack cargaDeAntes = ItemStack.EMPTY, cargaVista = ItemStack.EMPTY;
+	private int cargaDesde = -100;
+
+	/** O que ele acabou de tirar da cabeça (vazio = nada). */
+	public ItemStack levavaAntes() {
+		return this.cargaDeAntes;
+	}
+
+	/** Há quantos ticks a carga mudou. */
+	public float cargaHa(float parcial) {
+		return this.tickCount + parcial - this.cargaDesde;
 	}
 
 	/** Servidor: o baú que ele tem aberto agora (null = nenhum). Se ele some, o baú fecha sozinho. */
@@ -1374,9 +1393,33 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		final double agora = teste.renderState().getAnimatableAge();
 		if (this.paradoDesde < 0 || this.paradoDesde > agora)
 			this.paradoDesde = agora;
+		if (noGesto(teste)) {
+			// no meio de um serviço os pés ficam no chão, e nenhuma mania de corpo inteiro passa por cima do gesto
+			this.paradoDesde = agora;
+			this.proximaMania = -1;
+			this.gestoAte = agora;
+			final AnimationController<GaloEntity> acao = teste.manager().getAnimationControllers().get(CONTROLADOR_ACAO);
+			if (acao != null && (acao.isTriggeredAnimation(APRESENTACAO) || acao.isTriggeredAnimation(BASTAO)))
+				teste.manager().stopTriggeredAnimation(CONTROLADOR_ACAO);
+		}
 		final boolean noChao = lacos.solo() != null && !this.soDesenho && agora - this.paradoDesde < 80 + (getId() % 5) * 20;
 		mania(teste, agora, noChao);
 		return noChao ? lacos.solo() : lacos.parado();
+	}
+
+	/** Cliente: a última hora em que foi visto no meio de um gesto de trabalho. */
+	private double gestoAte = -100;
+
+	/** Quanto o gesto de trabalho manda na cabeça agora (0 a 1): enquanto bica, ele não vira o pescoço para olhar. */
+	public float atento(double agora) {
+		return (float) Math.clamp(1 - (agora - this.gestoAte) / 5, 0, 1);
+	}
+
+	private static boolean noGesto(AnimationTest<GaloEntity> teste) {
+		final AnimationController<GaloEntity> vida = teste.manager().getAnimationControllers().get(CONTROLADOR_VIDA);
+		if (vida == null || !vida.isPlayingTriggeredAnimation() || vida.getCurrentRawAnimation() == null)
+			return false;
+		return vida.getCurrentRawAnimation().getAnimationStages().getFirst().animationName().contains(".trabalho_");
 	}
 
 	/**

@@ -1,3 +1,22 @@
 {
-  "parent": "galetocraft:block/trabalho/toco_1"
+  "parent": "galetocraft:block/trabalho/toco_3",
+  "display": {
+    "gui": {
+      "rotation": [
+        24,
+        212,
+        0
+      ],
+      "translation": [
+        0,
+        -2.2,
+        0
+      ],
+      "scale": [
+        0.52,
+        0.52,
+        0.52
+      ]
+    }
+  }
 }

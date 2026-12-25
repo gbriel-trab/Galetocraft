@@ -1,3 +1,22 @@
 {
-  "parent": "galetocraft:block/trabalho/fole"
+  "parent": "galetocraft:block/trabalho/fole_aceso",
+  "display": {
+    "gui": {
+      "rotation": [
+        24,
+        212,
+        0
+      ],
+      "translation": [
+        0,
+        -2.2,
+        0
+      ],
+      "scale": [
+        0.54,
+        0.54,
+        0.54
+      ]
+    }
+  }
 }

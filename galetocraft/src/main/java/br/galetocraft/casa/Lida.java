@@ -586,7 +586,7 @@ public final class Lida implements Folia {
 				o.corpo.abrir(v.bau());
 			if (t == 6)
 				o.corpo.trabalhar(Talento.CARGA);
-			if (t == 16)
+			if (t == 12) // debruçado no baú: é aí que a carga escorrega da cabeça
 				o.corpo.levar(ItemStack.EMPTY);
 			return t < 24;
 		}
