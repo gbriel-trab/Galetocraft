@@ -227,7 +227,12 @@ public final class CompanheiroCena implements CenaNoJogo {
 	}
 
 	private int trigo(int idade) {
-		return blocos(palco, -4, -60, 4, 4, -60, 12, s -> s.is(Blocks.WHEAT) && s.getValue(CropBlock.AGE) == idade);
+		return trigo(idade, idade);
+	}
+
+	/** Os pés de trigo entre estas idades: o que acabou de ser plantado pode já ter crescido um pouco. */
+	private int trigo(int de, int ate) {
+		return blocos(palco, -4, -60, 4, 4, -60, 12, s -> s.is(Blocks.WHEAT) && s.getValue(CropBlock.AGE) >= de && s.getValue(CropBlock.AGE) <= ate);
 	}
 
 	private void roca() {
@@ -241,7 +246,7 @@ public final class CompanheiroCena implements CenaNoJogo {
 		palco.foto("roca_2_colhe");
 		acabar(palco, 300);
 		palco.conferirIgual(15, tem(palco, Items.WHEAT), "colheu tudo num raio de 2"); // na mira está a primeira fileira: três para dentro, cinco de largura
-		palco.conferirIgual(15, trigo(0), "e tudo ficou replantado");
+		palco.conferirIgual(80, trigo(0, 7), "e tudo ficou replantado");
 		palco.conferirIgual(65, trigo(7), "o resto da roça ele não tocou");
 
 		// sozinho: a pessoa colhe uns pés com a mão, e ele colhe em volta e replanta os dela
@@ -251,9 +256,9 @@ public final class CompanheiroCena implements CenaNoJogo {
 		em(palco, 2.5, 2.5, new Vec3(2.5, -59.6, 4.5));
 		quebrar(2, -60, 4);
 		acabar(palco, 300);
-		palco.esperarAte(100, () -> faz(palco).isEmpty() && trigo(0) + trigo(7) == 80);
-		palco.conferirIgual(80, trigo(0) + trigo(7), "colhi uns pés e ele replantou todos, sem deixar cova vazia");
-		palco.conferir(trigo(0) >= 15, "e colheu os outros em volta: " + trigo(0));
+		palco.esperarAte(100, () -> faz(palco).isEmpty() && trigo(0, 7) == 80);
+		palco.conferirIgual(80, trigo(0, 7), "colhi uns pés e ele replantou todos, sem deixar cova vazia");
+		palco.conferir(trigo(0, 6) >= 15, "e colheu os outros em volta: " + trigo(0, 6));
 
 		// terra vazia: a semente sai da mochila
 		campo(7, "air");
@@ -597,7 +602,7 @@ public final class CompanheiroCena implements CenaNoJogo {
 		pedir(palco);
 		palco.esperar(10);
 		palco.comando("item replace entity @p weapon.mainhand with stone_pickaxe");
-		em(palco, 0.5, 0.5, new Vec3(0.5, -58.5, 4));
+		em(palco, 0.5, 0.5, new Vec3(0.5, -59.5, 4)); // a pedra de baixo: a de cima se vê por cima dele
 		palco.fazerNoServidor(p -> ele(p).snapTo(0.5, -60, 2.2, 180, 0));
 		palco.conferir(palco.esperarAte(40, () -> palco.noServidor(p -> Math.abs(ele(p).getX() - 0.5) > 0.8)), "entre mim e a pedra ele sai de lado");
 		// trabalhando, a tecla em nada o chama de volta

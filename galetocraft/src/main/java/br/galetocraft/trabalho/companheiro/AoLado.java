@@ -37,6 +37,9 @@ public final class AoLado {
 	private static final double ANDANDO = 4.9, CORRENDO = 6.4, ATRASADO = 8;
 	/** De quanto em quanto tempo o escondido procura chão para voltar, e o que se encolheu, espaço para crescer. */
 	private static final int PROCURA = 10, CRESCE = 40;
+	/** A pessoa parou há este tanto de ticks: ele chega mais perto do que faria com ela andando. */
+	private static final int PARADA = 15;
+	private static final double FOLGA = 1.5;
 	/** Cabe em qualquer corredor de 1 por 2: quem é maior se encolhe até isto quando não há outro jeito. */
 	private static final float LARGO = 0.85f, ALTO = 1.85f;
 	/** A que distância do serviço ele fica, além da metade do corpo. */
@@ -108,7 +111,7 @@ public final class AoLado {
 		final double meia = c.getBbWidth() / 2, longe = plano(c.position(), quem.position()), altura = Math.abs(c.getY() - quem.getY());
 		if (longe > PULA || altura > PULA || c.isInWall())
 			return pular(quem, c, g, comEla(quem, c));
-		if (!andando && (longe > LONGE + meia || altura > 3 && longe > PERTO + meia))
+		if (!andando && (longe > (agora - paradoDesde > PARADA ? PERTO + FOLGA : LONGE) + meia || altura > 3 && longe > PERTO + meia))
 			andar(c);
 		else if (andando && longe < PERTO + meia + 0.4 && altura <= 3)
 			parar(c);

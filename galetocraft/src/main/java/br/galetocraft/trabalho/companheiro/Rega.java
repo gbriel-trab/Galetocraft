@@ -35,6 +35,8 @@ import org.jspecify.annotations.Nullable;
 final class Rega implements Ordem {
 	/** Uma planta ganha, em média, uma chance de crescer a cada tantos segundos, pelo jogo. */
 	private static final double CHANCE_DO_JOGO = 4096 / 3.0 / 20;
+	/** A planta mais lenta cresce uma vez em cada dez: com tantas tentativas, nenhuma fica para trás. */
+	private static final int TENTA = 200;
 
 	@Override
 	public Talento talento() {
@@ -76,7 +78,7 @@ final class Rega implements Ordem {
 		final BlockState antes = mundo.getBlockState(p);
 		if (!Roca.cresce(antes))
 			return false;
-		for (int i = 0; i < 40 && mundo.getBlockState(p) == antes; i++)
+		for (int i = 0; i < TENTA && mundo.getBlockState(p) == antes; i++)
 			Roca.ajudarACrescer(mundo, p);
 		mundo.levelEvent(null, LevelEvent.PARTICLES_AND_SOUND_PLANT_GROWTH, p, 5);
 		return mundo.getBlockState(p) != antes;
