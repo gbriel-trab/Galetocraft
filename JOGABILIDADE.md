@@ -492,11 +492,60 @@ Onde mora cada coisa:
 - **Comandos de operador:** `/galetos passagem mascate`, `regatao` ou `feira`.
 - **Cenas:** Passagem (`GALETO_PASSAGEM=mascate,regatao,feira...` escolhe as partes) e, com `GALETO_MUNDO=normal`, PassagemNoMundo.
 
+## Galetos que trabalham (25/12, versão 0.5.0, pedido do dono: "galetos ajudarem na criação de base, mineração e tudo mais")
+
+Toda espécie sabe de um a três trabalhos, de nível 1 a 4: obra, lenha, mina, plantio, rega, fogo, energia, carga, pesca e cuidado. O nível do galeto apressa o trabalho, e quem faz 300 serviços do mesmo tipo sobe um nível nele, uma vez só. Nada disso mexe na ficha de Rinha. A tabela é `talentos.json`; aparece na ficha do galeto, na página da espécie e no filtro do Plantel.
+
+### O companheiro (tecla Z)
+
+- **Z olhando para alguma coisa** chama do Bando quem sabe fazer aquilo: árvore, veio, corredor na pedra, roça, água, fornalha, baú, muro para completar, casa para medir. Ao lado da mira, uma plaquinha diz a tecla, o trabalho e quem iria.
+- **Ele também começa sozinho** quando a pessoa começa: cortou a primeira tora, ele derruba o resto; colheu a primeira planta, ele colhe em volta. Isso se desliga em Opções do terreiro, Ajuda.
+- **Z sem mirar em nada** manda ele de volta; segurar também. Um quadradinho ao lado da barra de itens mostra quem está fora e quanto falta.
+- **Por perto, sem pedir nada:** quem é de carga puxa o que caiu no chão e leva um alforje; quem é de fogo ou energia clareia o escuro; quem é de mina fareja veio debaixo da terra; quem é de cuidado cura quem parou de apanhar.
+- **Cuidados dele:** não encosta em bloco com lava ao lado, não quebra parede de toras nem copa posta à mão, e só mexe onde a pessoa pode mexer.
+
+### A base em volta do poleiro
+
+Cada poleiro com moradores é o meio de uma base. Quem mora nele assume sozinho o posto em que é melhor; o dono pode prender um galeto num posto (toque no galeto e no posto, na aba **Base** do poleiro).
+
+| Posto | Trabalho | O que faz |
+|---|---|---|
+| Pedreira | mina | a pedra brota nela, igual ao bloco de amostra; 4 em cada 100 trazem minério |
+| Toco do Lenhador | lenha | uma árvore atrás da outra: a muda vira tora |
+| Estaca da Roça | plantio | semeia, colhe e replanta em volta |
+| Bica de Bambu | rega | molha a roça e faz crescer mais depressa |
+| Fole | fogo | mantém até 4 fornalhas acesas sem carvão |
+| Dínamo | energia | apressa os postos a até 12 blocos e acende as lâmpadas à noite |
+| Pesqueiro | pesca | peixe o dia inteiro |
+| Prancheta de Obra | obra | levanta casas (a parte seguinte) |
+
+- **Carga e cuidado** não têm posto: quem é de carga leva o que os postos fazem até os baús, e quem é de cuidado cura quem está na base e deixa todos 10% mais rápidos.
+- **O Cocho** alimenta todos de manhã: a base rende 25% mais naquele dia.
+- **De noite** só trabalha quem vara a noite. **Longe da base** a conta anda: ao voltar, o que foi feito está nos baús.
+- **Cinco níveis**, cada um com três metas. O alcance vai de 12 a 32 blocos, e o ritmo ganha até 20%.
+
+### A obra
+
+1. A **Prancheta de Obra** abre o livro de plantas: 8 casas para começar e todas as casas das vilas do mundo, um povo por página. As que faltam aparecem em sombra.
+2. **Aprender uma planta** é olhar para uma casa de vila e apertar Z: o construtor do Bando a mede com risquinhos de giz. Sem construtor, agachar e clicar nela com a prancheta na mão faz o mesmo. A planta fica na cor em que a pessoa a viu; na prancheta dá para trocar a cor.
+3. **Encaixar no terreno:** a casa aparece meio transparente para onde se olha. R vira (ou Shift com a roda do mouse), um clique constrói, Shift com clique desiste. Se algo atrapalha ela fica vermelha e diz o que é. Chão torto ganha alicerce de pedra.
+4. **A turma levanta bloco por bloco**, com o material dos baús: madeira, pedra, barro, vidro, pano, metal e luz. Quem não tem base chama o companheiro. Faltou material, a tela diz quanto, e dá para entregar da mochila.
+5. **Desfazer** tira só o que os galetos puseram e devolve o material. Baú com coisa dentro e bloco que alguém pôs ficam.
+
+Até três constroem ao mesmo tempo, a obra fica a até 32 blocos da prancheta, e ninguém constrói na base de outra pessoa.
+
+### Onde mora cada coisa
+
+- **Números:** `talentos.json`, `companheiro.json`, `base.json` e `obra.json`, todos escritos à mão e explicados neles mesmos.
+- **Textos:** `ferramentas/idiomas/` em `trabalho.json`, `companheiro.json`, `postos.json` e `obra.json` (os nomes das casas de vila moram aqui também).
+- **Código:** `trabalho/` (talentos e mãos), `trabalho/companheiro/` (cada ordem é um arquivo), `trabalho/base/` (cada posto é um arquivo), `trabalho/obra/` (`Canteiro` é a conta da obra, `Vistoria` diz se a casa cabe) e, no jogo de quem vê, `client/trabalho/` e `client/obra/`.
+- **Plantas do começo:** desenhadas em `ferramentas/gerar_plantas.py`. As das vilas são lidas das próprias peças: vila nova já traz as plantas dela.
+- **Cenas:** Companheiro (`GALETO_PARTE=lenha,mina,roca...`), Postos (`GALETO_POSTOS=dia,noite,longe...`) e Obra (`GALETO_OBRA=telas,encaixe,levantar,falta,volta,morro,ajuda,aprender,custo`).
+
 ## O que falta
 
 - **Rinha:** todo golpe das 24 espécies funciona por inteiro. Faltam a Rinha entre jogadores e o peso na Rinha (nenhum golpe do jogo depende mais dele).
 - **Galetário:** faltam as abas Galeria e Linhagem.
-- **Galeto capturado:** já desce do braço, vira montaria e mora no poleiro (23/12), mas ainda não segue o jogador a pé em viagem.
 - **Servidores:** modo Simples/Completo e configuração de servidor.
 - **Mestres:** faltam as estruturas (Altar de Cinzas etc.) deles. O visual foi refeito um por um na 0.4.0, a pedido do dono, e espera a aprovação dele. A frequência se muda em `acampamento.json`.
 - **Fase 6:** reprodução e ninhos, Herança de Bico e Rinha entre jogadores.

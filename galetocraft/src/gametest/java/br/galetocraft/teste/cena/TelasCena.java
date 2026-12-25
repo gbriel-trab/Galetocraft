@@ -23,6 +23,7 @@ import br.galetocraft.captura.QuadrosDasAlas;
 import br.galetocraft.casa.Moradores;
 import br.galetocraft.client.mapa.Mapa;
 import br.galetocraft.client.tela.*;
+import br.galetocraft.client.tela.TelaPrancheta;
 import br.galetocraft.comercio.Comercio;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
@@ -52,6 +53,11 @@ import br.galetocraft.registro.ModEntidades;
 import br.galetocraft.registro.ModItens;
 import br.galetocraft.rinha.Facanha;
 import br.galetocraft.rinha.Mote;
+import br.galetocraft.trabalho.base.PostosDaBase;
+import br.galetocraft.trabalho.obra.Encaixe;
+import br.galetocraft.trabalho.obra.Livro;
+import br.galetocraft.trabalho.obra.ObraNaTela;
+import br.galetocraft.trabalho.obra.Plantas;
 import br.galetocraft.vila.Oficio;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.client.Minecraft;
@@ -59,6 +65,7 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.InteractionHand;
@@ -66,6 +73,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -78,7 +87,7 @@ import net.minecraft.world.phys.Vec3;
 public final class TelasCena implements CenaNoJogo {
 	private static final List<String> SO = List.of(System.getenv().getOrDefault("GALETO_TELAS", "").split(","));
 	private static final int[] SETAS = { InputConstants.KEY_DOWN, InputConstants.KEY_UP, InputConstants.KEY_LEFT, InputConstants.KEY_RIGHT };
-	private static final BlockPos POLEIRO = new BlockPos(-3, -60, 2), PERTO = new BlockPos(1, -60, 1);
+	private static final BlockPos POLEIRO = new BlockPos(-3, -60, 2), PERTO = new BlockPos(1, -60, 1), PRANCHETA = new BlockPos(2, -60, 2);
 	private Palco palco;
 	private String lingua;
 
@@ -95,6 +104,7 @@ public final class TelasCena implements CenaNoJogo {
 			gente();
 			doJogador();
 			doLivro();
+			daPrancheta();
 			deConversa();
 			palco.lingua(antes);
 		}
@@ -233,6 +243,30 @@ public final class TelasCena implements CenaNoJogo {
 		tela("cartela", TelaCartela::new);
 		tela("alas", TelaAlas::new);
 		tela("estandarte", TelaEstandarte::new);
+	}
+
+	/** O Livro de Plantas, a prancheta sem obra e a prancheta com uma casa pela metade. */
+	private void daPrancheta() {
+		tela("plantas", () -> TelaPrancheta.livro());
+		palco.comando("tp @p 0.5 -60 0.5 0 0");
+		palco.fazerNoServidor(p -> {
+			final ItemStack item = new ItemStack(PostosDaBase.PRANCHETA);
+			p.setItemInHand(InteractionHand.MAIN_HAND, item);
+			p.gameMode.useItemOn(p, p.level(), item, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atBottomCenterOf(PRANCHETA), Direction.UP, PRANCHETA.below(), false));
+			p.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+			Livro.aprender(p, new Plantas.Qual("praia/rede", "0d"));
+		});
+		tela("prancheta", TelaPrancheta.class, this::abrirPrancheta);
+		palco.fazerNoServidor(p -> ObraNaTela.atender(p, new ObraNaTela.Pedido(PRANCHETA, ObraNaTela.Acao.COMECAR,
+				Optional.of(ObraNaTela.Lugar.de(new Encaixe(Plantas.ler("base/abrigo", ""), new BlockPos(8, -61, 8), Rotation.NONE))))));
+		palco.esperar(12);
+		tela("prancheta_obra", TelaPrancheta.class, this::abrirPrancheta);
+		palco.comando("setblock " + PRANCHETA.getX() + " -60 " + PRANCHETA.getZ() + " air");
+		palco.fazerNoServidor(Livro::testeEsquecer);
+	}
+
+	private void abrirPrancheta() {
+		palco.fazerNoServidor(p -> p.gameMode.useItemOn(p, p.level(), ItemStack.EMPTY, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(PRANCHETA), Direction.NORTH, PRANCHETA, false)));
 	}
 
 	private void plumas(int n) {

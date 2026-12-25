@@ -8,15 +8,19 @@ import java.util.Map;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
+import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.casa.PoleiroMemoria;
 import br.galetocraft.client.AoSair;
 import br.galetocraft.client.Balao;
 import br.galetocraft.client.lacos.Pincel;
 import br.galetocraft.client.tela.TelaBase;
+import br.galetocraft.client.trabalho.Ajuda;
+import br.galetocraft.texto.Textos;
 import br.galetocraft.trabalho.base.Cocho;
 import br.galetocraft.trabalho.base.Parado;
 import br.galetocraft.trabalho.base.PostoBlock;
 import br.galetocraft.trabalho.base.PostoMemoria;
+import br.galetocraft.trabalho.obra.Prancheta;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
@@ -25,6 +29,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
@@ -167,10 +172,15 @@ public final class BaseNoMundo {
 		pose.pushPose();
 		final float k = emCima(pose, camera, p, 0.25);
 		if (porque != null) {
-			Balao.naPonta(mc.font, p.getBlockState().getBlock().getName(), mc.font.split(porque.frase(), Balao.LARGURA), k * 1.1f, false, 0, pose, ctx.commandQueue(), camera);
+			// uma obra não precisa de base: qualquer construtor do Bando serve
+			final Component frase = porque == Parado.SEM_GENTE && p instanceof Prancheta ? Textos.t("obra.sem_gente", Ajuda.TECLA.getTranslatedKeyMessage()) : porque.frase();
+			Balao.naPonta(mc.font, p.getBlockState().getBlock().getName(), mc.font.split(frase, Balao.LARGURA), k * 1.1f, false, 0, pose, ctx.commandQueue(), camera);
 			pose.popPose();
 			return;
 		}
+		final Prancheta.Vista obra = p instanceof Prancheta o ? o.vista() : null;
+		final Guardado fora = p.turma().isEmpty() ? Ajuda.fora(mc.player) : null;
+		final String quem = !p.turma().isEmpty() ? p.turma().getFirst().especie() : fora != null ? fora.especie() : "";
 		pose.mulPose(camera.orientation);
 		pose.scale(k, -k, k);
 		final Pincel t = Pincel.noAr(pose, ctx.commandQueue());
@@ -178,10 +188,10 @@ public final class BaseNoMundo {
 		t.quadro(x - 1, y - 1, w + 2, h + 2, BEIRA);
 		t.quadro(x, y, w, h, MADEIRA);
 		t.figura(textura(p.talento().id()), x + 5, y + 5, 16, 16);
-		if (!p.turma().isEmpty())
-			t.figura(TelaBase.figuraId(p.turma().getFirst().especie()), x + 28, y + 1, 24, 24);
+		if (!quem.isEmpty())
+			t.figura(TelaBase.figuraId(quem), x + 28, y + 1, 24, 24);
 		t.quadro(x + 4, y + h - 7, w - 8, 4, 0xFF1A100A);
-		t.quadro(x + 4, y + h - 7, (int) Math.round((w - 8) * p.barra(parcial)), 4, 0xFF000000 | OURO);
+		t.quadro(x + 4, y + h - 7, (int) Math.round((w - 8) * (obra != null ? obra.prontas() / (double) obra.total() : p.barra(parcial))), 4, 0xFF000000 | OURO);
 		pose.popPose();
 	}
 

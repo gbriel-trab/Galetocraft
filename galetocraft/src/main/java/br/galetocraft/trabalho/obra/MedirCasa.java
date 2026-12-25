@@ -38,28 +38,19 @@ final class MedirCasa implements Ordem {
 	private static final class Medir implements Tarefa {
 		private final Medicao.Mira casa;
 		private final BoundingBox caixa;
-		private final Vec3 de, ate;
+		private final Medicao.Parede parede;
 		private int t;
 
 		/** Ele vai de uma ponta à outra da parede para onde a pessoa olha. */
 		Medir(Medicao.Mira casa, BoundingBox caixa, BlockPos alvo, Direction olha) {
 			this.casa = casa;
 			this.caixa = caixa;
-			final double y = alvo.getY() + 0.5;
-			if (olha.getAxis() == Direction.Axis.X) {
-				final double x = olha.getStepX() > 0 ? caixa.minX() - 0.5 : caixa.maxX() + 1.5;
-				de = new Vec3(x, y, Math.max(caixa.minZ(), alvo.getZ() - 5));
-				ate = new Vec3(x, y, Math.min(caixa.maxZ() + 1, alvo.getZ() + 6));
-			} else {
-				final double z = olha.getStepZ() > 0 ? caixa.minZ() - 0.5 : caixa.maxZ() + 1.5;
-				de = new Vec3(Math.max(caixa.minX(), alvo.getX() - 5), y, z);
-				ate = new Vec3(Math.min(caixa.maxX() + 1, alvo.getX() + 6), y, z);
-			}
+			this.parede = new Medicao.Parede(caixa, alvo, olha);
 		}
 
 		@Override
 		public boolean andar(ServerPlayer quem, double ritmo) {
-			Medicao.riscar(quem.level(), caixa, t / (double) MEDE, (t + 1) / (double) MEDE);
+			Medicao.riscar(quem.level(), caixa, parede, t / (double) MEDE, (t + 1) / (double) MEDE);
 			if (t % 8 == 0)
 				quem.level().playSound(null, foco().x, foco().y, foco().z, SoundEvents.VILLAGER_WORK_CARTOGRAPHER, SoundSource.NEUTRAL, 0.5f, 1.2f);
 			if (++t < MEDE)
@@ -70,7 +61,7 @@ final class MedirCasa implements Ordem {
 
 		@Override
 		public Vec3 foco() {
-			return de.lerp(ate, t / (double) MEDE);
+			return parede.onde(t / (double) MEDE);
 		}
 
 		@Override

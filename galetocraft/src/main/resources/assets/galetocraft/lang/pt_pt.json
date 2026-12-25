@@ -2606,6 +2606,7 @@
   "galetocraft.obra.pronta": "%s: obra pronta!",
   "galetocraft.obra.quem_constroi": "Quem constrói",
   "galetocraft.obra.sem_base": "Sem base aqui: mire na obra e aperte %s.",
+  "galetocraft.obra.sem_gente": "Ninguém construindo. Aperte %s aqui para chamar quem sabe.",
   "galetocraft.obra.tamanho": "%s×%s, %s de altura",
   "galetocraft.obra.tecla.shift": "Shift",
   "galetocraft.obra.tem": "Nos baús há %s",

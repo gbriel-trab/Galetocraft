@@ -23,6 +23,7 @@ import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -38,6 +39,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -92,8 +94,11 @@ public final class Medicao {
 		UseBlockCallback.EVENT.register((quem, mundo, mao, onde) -> {
 			if (!quem.isSecondaryUseActive() || quem.isSpectator() || !ehPrancheta(quem.getItemInHand(mao)) || !mira(quem).dentro(onde.getBlockPos()))
 				return InteractionResult.PASS;
-			if (quem instanceof ServerPlayer p)
-				copiar(p, mira(p));
+			if (quem instanceof ServerPlayer p) {
+				final Mira casa = mira(p);
+				if (copiar(p, casa))
+					riscar(p.level(), casa.caixa().orElseThrow(), new Parede(casa.caixa().get(), onde.getBlockPos(), p.getDirection()), 0, 1);
+			}
 			return InteractionResult.SUCCESS;
 		});
 	}
@@ -131,21 +136,51 @@ public final class Medicao {
 		return q == null || Plantas.folha(q.id()) == null ? Mira.NADA : new Mira(Optional.of(p.caixa()), q.id(), q.variante(), Livro.tem(quem, q.id()));
 	}
 
-	/** A planta desta casa entra no livro, com os risquinhos de giz em volta dela. */
-	static void copiar(ServerPlayer quem, Mira casa) {
+	/** A planta desta casa entra no livro. False = já estava lá, ou não há casa. */
+	static boolean copiar(ServerPlayer quem, Mira casa) {
 		if (casa.caixa().isEmpty())
-			return;
+			return false;
 		if (!Livro.aprender(quem, new Plantas.Qual(casa.planta(), casa.variante()))) {
 			quem.displayClientMessage(Textos.t("obra.ja_conhece", Plantas.nome(casa.planta())).withStyle(ChatFormatting.GRAY), true);
-			return;
+			return false;
 		}
-		riscar(quem.level(), casa.caixa().get(), 0, 1);
 		quem.level().playSound(null, quem.blockPosition(), SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT, SoundSource.PLAYERS, 0.8f, 1);
 		olhar(quem);
+		return true;
 	}
 
-	/** Risca de giz um trecho das arestas da casa, de {@code de} até {@code ate} (0 a 1): o chão primeiro, depois os cantos, depois o telhado. */
-	static void riscar(ServerLevel mundo, BoundingBox c, double de, double ate) {
+	/** O trecho da parede para que a pessoa olha, de uma ponta à outra, à altura do bloco na mira e um passo para fora dela. */
+	record Parede(Vec3 de, Vec3 ate, Direction olha) {
+		private static final int PARA_CADA_LADO = 4;
+
+		Parede(BoundingBox c, BlockPos alvo, Direction olha) {
+			this(ponta(c, alvo, olha, -PARA_CADA_LADO), ponta(c, alvo, olha, PARA_CADA_LADO), olha);
+		}
+
+		private static Vec3 ponta(BoundingBox c, BlockPos alvo, Direction olha, int passos) {
+			final BlockPos p = alvo.relative(olha.getClockWise(), passos);
+			return Vec3.atCenterOf(new BlockPos(Math.clamp(p.getX(), c.minX(), c.maxX()), p.getY(), Math.clamp(p.getZ(), c.minZ(), c.maxZ()))).relative(olha.getOpposite(), 1.4);
+		}
+
+		/** Onde está quem mede, de 0 a 1. */
+		Vec3 onde(double t) {
+			return de.lerp(ate, t);
+		}
+	}
+
+	/**
+	 * Risca de giz um trecho da casa, de {@code de} até {@code ate} (0 a 1): na parede para que se olha, uma régua com um tracinho em cada
+	 * bloco; em volta do terreno, o chão primeiro, depois os cantos, depois o telhado.
+	 */
+	static void riscar(ServerLevel mundo, BoundingBox c, Parede parede, double de, double ate) {
+		final double comprida = parede.de.distanceTo(parede.ate);
+		for (double t = de; t < ate; t += 0.012) {
+			final Vec3 p = parede.onde(t).relative(parede.olha, 0.82);
+			mundo.sendParticles(GIZ, p.x, p.y, p.z, 1, 0, 0, 0, 0);
+			if (Math.abs(t * comprida - Math.round(t * comprida)) < 0.05)
+				for (int i = 1; i <= 4; i++)
+					mundo.sendParticles(GIZ, p.x, p.y + i * 0.12, p.z, 1, 0, 0, 0, 0);
+		}
 		final double[][] cantos = { { c.minX(), c.minZ() }, { c.maxX() + 1, c.minZ() }, { c.maxX() + 1, c.maxZ() + 1 }, { c.minX(), c.maxZ() + 1 } };
 		final double chao = Math.min(c.minY() + 4.05, c.maxY()), alto = c.maxY() + 1;
 		for (double t = de; t < ate; t += 0.004) {

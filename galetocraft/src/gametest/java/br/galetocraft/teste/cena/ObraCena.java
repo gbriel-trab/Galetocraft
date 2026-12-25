@@ -545,6 +545,9 @@ public final class ObraCena implements CenaNoJogo {
 		if (casa == null)
 			return;
 		palco.conferir(palco.esperarAte(300, () -> vista().prontas() > 6), "sem base, o construtor do Bando sai e constrói: " + como());
+		olhar(v(5.5, -57.9, 5.8), v(5.5, -59.4, 3.5));
+		palco.esperar(12);
+		palco.conferirIgual(null, palco.noCliente(mc -> ((Prancheta) mc.level.getBlockEntity(PRANCHETA)).porQueParou()), "e a placa da prancheta não se queixa de falta de gente");
 		palco.foto("companheiro");
 		voar();
 		olhar(casa.meio().add(8, 4, 8), casa.meio());
@@ -575,7 +578,7 @@ public final class ObraCena implements CenaNoJogo {
 				for (Direction d : Direction.Plane.HORIZONTAL) {
 					final BlockPos pe = q.relative(d, 3).below();
 					final boolean livre = java.util.stream.IntStream.range(1, 4).allMatch(i -> p.level().getBlockState(q.relative(d, i)).isAir() && p.level().getBlockState(q.relative(d, i).below()).isAir());
-					if (livre && p.level().getBlockState(pe.below()).isSolidRender()) {
+					if (livre && p.level().canSeeSky(pe) && p.level().getBlockState(pe.below()).isSolidRender()) {
 						ja.add(qual.id());
 						l.add(new Vista(Vec3.atBottomCenterOf(pe).add(0, 1.62, 0), Vec3.atCenterOf(q), qual.id()));
 						break;
@@ -601,7 +604,7 @@ public final class ObraCena implements CenaNoJogo {
 		final Vista um = casas.get(0);
 		olhar(um.olho, um.alvo);
 		palco.conferir(palco.esperarAte(60, () -> palco.noCliente(mc -> Medicao.mira(mc.player).planta().equals(um.planta))), "o cliente sabe que casa é: " + palco.noCliente(mc -> Medicao.mira(mc.player)));
-		palco.esperar(5);
+		palco.esperar(20);
 		palco.foto("medir_dica");
 		palco.contexto.getInput().pressKey(Ajuda.TECLA);
 		palco.esperar(45);
@@ -617,12 +620,13 @@ public final class ObraCena implements CenaNoJogo {
 		olhar(dois.olho, dois.alvo);
 		palco.fazerNoServidor(p -> p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(PostosDaBase.PRANCHETA)));
 		palco.conferir(palco.esperarAte(60, () -> palco.noCliente(mc -> Medicao.mira(mc.player).planta().equals(dois.planta))), "com a prancheta na mão, a casa também aparece na mira");
-		palco.esperar(5);
+		palco.esperar(20);
 		palco.foto("copiar_dica");
 		palco.contexto.getInput().holdKey(o -> o.keyShift);
 		palco.esperar(3);
 		palco.contexto.getInput().pressMouse(1);
 		palco.esperar(5);
+		palco.foto("copiar_giz");
 		palco.contexto.getInput().releaseKey(o -> o.keyShift);
 		palco.conferir(palco.noServidor(p -> Livro.tem(p, dois.planta)), "agachar e clicar com a prancheta copia: " + dois.planta);
 		palco.conferirIgual(1, palco.noServidor(p -> p.getInventory().countItem(PostosDaBase.PRANCHETA.asItem())), "e a prancheta continua na mão, sem ser posta na parede da casa");

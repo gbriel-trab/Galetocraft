@@ -129,6 +129,7 @@
   "obra.nova": ["Nova planta", "New plan"],
   "obra.quem_constroi": ["Quem constrói", "Who can build"],
   "obra.ninguem_constroi": ["Procure um Castorocó: ele constrói!", "Find a Castorocó: it can build!"],
+  "obra.sem_gente": ["Ninguém construindo. Aperte %s aqui para chamar quem sabe.", "Nobody is building. Press %s here to call someone who can."],
   "obra.sem_base": ["Sem base aqui: mire na obra e aperte %s.", "No base here: aim at the site and press %s."],
   "obra.do_dono": ["Esta obra é de %s", "This site is %s's"],
 

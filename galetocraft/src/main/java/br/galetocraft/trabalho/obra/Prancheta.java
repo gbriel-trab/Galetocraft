@@ -296,6 +296,12 @@ public final class Prancheta extends PostoDaBase implements Caixa {
 		return servir(mundo, quantos);
 	}
 
+	/** Há um companheiro com a mão na massa? */
+	@Override
+	protected boolean ajudado(ServerLevel mundo) {
+		return ajudante != null && !ajudante.isRemoved() && mundo.getGameTime() - ajudou < AJUDA;
+	}
+
 	/** Alguém ainda pode ajudar aqui, agora ou daqui a pouco? */
 	boolean temObra() {
 		return obra != null && obra.fase().emObra() && ligado();
@@ -334,7 +340,7 @@ public final class Prancheta extends PostoDaBase implements Caixa {
 		final List<GaloEntity> l = new ArrayList<>();
 		if (base() != null && mundo.isLoaded(base()) && mundo.getBlockEntity(base()) instanceof PoleiroMemoria p)
 			l.addAll(p.lida().quemEsta(this));
-		if (ajudante != null && !ajudante.isRemoved() && mundo.getGameTime() - ajudou < AJUDA)
+		if (ajudado(mundo))
 			l.add(ajudante);
 		return l;
 	}

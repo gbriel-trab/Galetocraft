@@ -2606,6 +2606,7 @@
   "galetocraft.obra.pronta": "%s: all built!",
   "galetocraft.obra.quem_constroi": "Who can build",
   "galetocraft.obra.sem_base": "No base here: aim at the site and press %s.",
+  "galetocraft.obra.sem_gente": "Nobody is building. Press %s here to call someone who can.",
   "galetocraft.obra.tamanho": "%s×%s, %s tall",
   "galetocraft.obra.tecla.shift": "Shift",
   "galetocraft.obra.tem": "The chests hold %s",
