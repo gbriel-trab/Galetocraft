@@ -394,7 +394,8 @@ public final class TelaLoja extends TelaBase {
 	}
 
 	private String nomeDoOficio() {
-		return oficio() == Oficio.BENZEDEIRA && loja.quem().corpo() == 1 ? Textos.s("oficio.benzedor") : oficio().nome(loja.quem().terra()).getString();
+		final String terra = loja.quem().terra();
+		return oficio() == Oficio.BENZEDEIRA && loja.quem().corpo() == 1 && !Textos.tem("oficio.benzedeira." + terra) ? Textos.s("oficio.benzedor") : oficio().nome(terra).getString();
 	}
 
 	/** Mais uma coisa de tocar. Devolve se ela está acesa (mouse ou teclado). */

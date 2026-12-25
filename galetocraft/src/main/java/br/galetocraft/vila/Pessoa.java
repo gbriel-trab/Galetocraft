@@ -14,7 +14,7 @@ public record Pessoa(Oficio oficio, int corpo, String cara, Component nome) {
 		return povo(cara);
 	}
 
-	static String povo(String cara) {
+	public static String povo(String cara) {
 		return cara.substring(0, Math.max(0, cara.indexOf('/')));
 	}
 }

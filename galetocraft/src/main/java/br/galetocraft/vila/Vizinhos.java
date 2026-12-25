@@ -30,6 +30,7 @@ import org.jspecify.annotations.Nullable;
  * <li>Na vila de um povo do mundo, 7 em cada 10 são dali e 3 vieram de outro lugar.</li>
  * <li>Nas dos seis estilos de sempre, metade é a gente de sempre e metade veio do mundo todo.</li>
  * </ul>
+ * Esses números estão em vilas.json ("de_fora").
  */
 final class Vizinhos {
 	/** Quem passeia na praça vem antes das casas, com números negativos: no máximo estes. */
@@ -44,6 +45,9 @@ final class Vizinhos {
 
 	private static final List<Carta> DE_SEMPRE = IntStream.range(0, Oficio.MORADOR.corpos).mapToObj(i -> new Carta("morador_" + i, null, null, i)).toList();
 
+	/** As vilas já contadas: o mapa pergunta a toda hora por todas as que alguém conhece, e a conta de cada uma dá sempre no mesmo. */
+	private static final Map<Vila, Vizinhos> CONTADAS = new HashMap<>();
+
 	private final long semente;
 	private final boolean deUmPovo;
 	private final int fase, naPraca;
@@ -56,8 +60,10 @@ final class Vizinhos {
 	private final Map<Oficio, Pessoa> vendedores = new EnumMap<>(Oficio.class);
 	private final List<Pessoa> moradores = new ArrayList<>();
 
-	Vizinhos(Vila vila) {
-		this(vila, Povos.todos());
+	static Vizinhos de(Vila vila) {
+		if (CONTADAS.size() > 500)
+			CONTADAS.clear();
+		return CONTADAS.computeIfAbsent(vila, v -> new Vizinhos(v, Povos.todos()));
 	}
 
 	Vizinhos(Vila vila, List<PovoDoMundo> povos) {
@@ -101,8 +107,10 @@ final class Vizinhos {
 		return l;
 	}
 
+	/** Os de fora ficam espalhados: em cada dez seguidos há sempre o mesmo tanto. */
 	private boolean veioDeFora(int i) {
-		return deUmPovo ? (i * 3 + fase) % 10 < 3 : (i + fase) % 2 == 0;
+		final int emDez = DadosDaVila.deFora(deUmPovo ? "vila_de_um_povo" : "vila_de_sempre");
+		return (i * emDez + fase) % 10 < emDez;
 	}
 
 	/** O corpo menos usado, a partir deste da lista; null = não há nenhum. */

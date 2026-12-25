@@ -123,10 +123,10 @@ public final class LugarMemoria extends BlockEntity {
 			return Povos.sorteada(oficio, corpo(oficio, getBlockPos(), vaga), semente(vaga), new HashSet<>());
 		}
 		if (oficio() != null)
-			return vendedor(new Vizinhos(vila), oficio(), getBlockPos());
+			return vendedor(Vizinhos.de(vila), oficio(), getBlockPos());
 		if (fila == null)
 			fila = Vizinhos.fila((ServerLevel) level, getBlockPos());
-		return new Vizinhos(vila).morador(fila + porta + vaga);
+		return Vizinhos.de(vila).morador(fila + porta + vaga);
 	}
 
 	private static int corpo(Oficio oficio, BlockPos casa, int vaga) {

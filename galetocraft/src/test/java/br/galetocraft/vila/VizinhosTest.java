@@ -67,24 +67,27 @@ class VizinhosTest {
 				}
 	}
 
+	/** Os números de vilas.json: na vila de um povo, 3 em 10 vieram de outro lugar. */
 	@Test
-	void naVilaDeUmPovoSeteEmDezSaoDali() {
+	void naVilaDeUmPovoAMaiorParteEDali() {
+		final double devia = DadosDaVila.deFora("vila_de_um_povo") / 10.0;
 		double soma = 0;
 		for (int v = 0; v < 300; v++) {
 			final List<Pessoa> l = todos(new Vizinhos(vila(v, DELES, "cidade"), QUINZE), v);
-			final double dali = l.stream().filter(p -> p.povo().equals(DELES)).count() / (double) l.size();
-			assertTrue(dali > 0.6 && dali < 0.8, "vila " + v + ": " + dali);
-			soma += dali;
+			final double deFora = l.stream().filter(p -> !p.povo().equals(DELES)).count() / (double) l.size();
+			assertEquals(devia, deFora, 0.1, "vila " + v);
+			soma += deFora;
 		}
-		assertEquals(0.71, soma / 300, 0.02, "7 em 10, e quem cozinha é sempre dali");
+		assertEquals(devia, soma / 300, 0.03, "e quem cozinha é sempre dali");
 	}
 
+	/** Nas vilas de sempre, metade. */
 	@Test
 	void nasVilasDeSempreMetadeVeioDoMundo() {
 		for (int v = 0; v < 300; v++) {
 			final List<Pessoa> l = todos(new Vizinhos(vila(v, "fazenda", "cidade"), QUINZE), v);
 			final long doMundo = l.stream().filter(p -> !p.cara().isEmpty()).count();
-			assertTrue(Math.abs(doMundo - l.size() / 2.0) <= 3, "vila " + v + ": " + doMundo + " de " + l.size() + "; os 18 moradores de sempre acabam antes, e no lugar vem mais alguém do mundo");
+			assertEquals(l.size() * DadosDaVila.deFora("vila_de_sempre") / 10.0, doMundo, 3, "vila " + v + ", de " + l.size() + "; os 18 moradores de sempre acabam antes, e no lugar vem mais alguém do mundo");
 			assertTrue(l.stream().map(Pessoa::povo).distinct().count() > 10, "de muitos lugares");
 		}
 	}
@@ -178,7 +181,7 @@ class VizinhosTest {
 				doMundo += p.cara().isEmpty() ? 0 : 1;
 			}
 		}
-		assertEquals(2000, doMundo, 150);
+		assertEquals(400 * DadosDaVila.deFora("estrada"), doMundo, 150);
 	}
 
 	/** O respeito é o de cada povo: "Dona" e "Seu" são só da gente de sempre. */

@@ -77,7 +77,8 @@ class PovosTest {
 				"falta src/main/resources/assets/galetocraft/textures/entity/povos/mentiraa_9.png", "falta src/main/resources/data/galetocraft/worldgen/structure/sitio_mentiraa.json",
 				"PT: falta o texto povo.mentiraa", "EN: 0 cumprimentos, e são pelo menos 8", "PT: a dica do prato não diz \"30%%\"", "o comércio não leu as bancas dele"))
 			assertTrue(faltas.contains("mentiraa: " + falta), falta + "\n" + String.join("\n", faltas));
-		assertTrue(faltas.stream().noneMatch(f -> f.contains("corpos") || f.contains("nome") || f.contains("galeto do poleiro") || f.contains("efeito")), "o que está certo passa: " + faltas);
+		for (String certo : List.of("só tem letras", "4 mulheres", "corpos iguais", "a idade", "30 nomes", "na placa", "o poleiro", "não existe", "efeito", "enche"))
+			assertTrue(faltas.stream().noneMatch(f -> f.contains(certo)), certo + " está certo nele, e passa:\n" + String.join("\n", faltas));
 	}
 
 	@Test

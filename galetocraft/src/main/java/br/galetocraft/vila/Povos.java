@@ -80,14 +80,19 @@ public final class Povos {
 	}
 
 	static Pessoa sorteada(List<PovoDoMundo> povos, Oficio oficio, int corpo, long semente, Set<String> usados) {
-		final RandomSource sorte = RandomSource.create(HashCommon.murmurHash3(semente)); // sementes seguidas começariam o sorteio quase iguais
-		if (!povos.isEmpty() && sorte.nextBoolean())
+		final Pessoa deLonge = deLonge(povos, oficio, RandomSource.create(HashCommon.murmurHash3(semente)), usados); // sementes seguidas começariam o sorteio quase iguais
+		return deLonge != null ? deLonge : new Pessoa(oficio, corpo, "", NomesDeGente.novo(oficio, corpo, semente, usados));
+	}
+
+	/** Quem anda pelo mundo, metade das vezes ("de_fora" de vilas.json): um adulto de um destes povos. null = desta vez é a gente de sempre, ou ainda não há povo nenhum. */
+	public static @Nullable Pessoa deLonge(List<PovoDoMundo> povos, Oficio oficio, RandomSource sorte, Set<String> usados) {
+		if (!povos.isEmpty() && sorte.nextInt(10) < DadosDaVila.deFora("estrada"))
 			for (int vez = 0; vez < 20; vez++) {
 				final PovoDoMundo povo = povos.get(sorte.nextInt(povos.size()));
 				final PovoDoMundo.Corpo c = povo.gente().get(sorte.nextInt(povo.gente().size()));
 				if (!c.crianca() && usados.add(c.cara()))
 					return povo.pessoa(oficio, c, sorte.nextInt(), usados);
 			}
-		return new Pessoa(oficio, corpo, "", NomesDeGente.novo(oficio, corpo, semente, usados));
+		return null;
 	}
 }

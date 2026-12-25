@@ -26,6 +26,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Desenha o povo das vilas. A gente de sempre tem o corpo e a roupa do ofício dela (ferramentas/gente_do_povo.py); a dos povos do mundo, a
@@ -110,6 +111,8 @@ public class PovoRenderer extends GenteRenderer<PovoEntity, PovoRenderer.Estado,
 	}
 
 	private static final Map<String, ModeloDeGente> CORPOS = new HashMap<>();
+	private final EntityRendererProvider.Context contexto;
+	/** Só os de quem já apareceu: com quinze povos são duzentos. */
 	private final Map<String, Modelo> corpos = new HashMap<>();
 
 	public static void registrarCorpos() {
@@ -131,14 +134,23 @@ public class PovoRenderer extends GenteRenderer<PovoEntity, PovoRenderer.Estado,
 		return "povo/" + oficio.id() + "_" + corpo;
 	}
 
-	/** @param cara {@link br.galetocraft.vila.Pessoa#cara} */
-	private static String doMundo(String cara) {
+	/**
+	 * O desenho de alguém de um povo do mundo, em gente/ e em textures/entity/: "povos/estepe_3".
+	 *
+	 * @param cara {@link br.galetocraft.vila.Pessoa#cara}
+	 */
+	public static String doMundo(String cara) {
 		return "povos/" + cara.substring(cara.indexOf('/') + 1);
+	}
+
+	/** O corpo que tem este desenho; null = não existe. */
+	public static @Nullable ModeloDeGente modelo(String quem) {
+		return CORPOS.get(quem);
 	}
 
 	public PovoRenderer(EntityRendererProvider.Context contexto) {
 		super(contexto, new Modelo(contexto, CORPOS.get(PADRAO)), 0.5f);
-		CORPOS.forEach((quem, corpo) -> corpos.put(quem, new Modelo(contexto, corpo)));
+		this.contexto = contexto;
 	}
 
 	@Override
@@ -150,7 +162,7 @@ public class PovoRenderer extends GenteRenderer<PovoEntity, PovoRenderer.Estado,
 	public void extractRenderState(PovoEntity pessoa, Estado estado, float tick) {
 		super.extractRenderState(pessoa, estado, tick);
 		final String dela = deSempre(pessoa.oficio(), pessoa.corpo()), doPovo = doMundo(pessoa.cara());
-		estado.quem = corpos.containsKey(doPovo) ? doPovo : corpos.containsKey(dela) ? dela : PADRAO;
+		estado.quem = CORPOS.containsKey(doPovo) ? doPovo : CORPOS.containsKey(dela) ? dela : PADRAO;
 		estado.oficio = pessoa.oficio();
 		estado.alto = Math.max(1.9f, corpo(estado).alto());
 		estado.sentado = pessoa.sentado();
@@ -167,7 +179,7 @@ public class PovoRenderer extends GenteRenderer<PovoEntity, PovoRenderer.Estado,
 
 	@Override
 	protected Modelo corpo(Estado estado) {
-		return corpos.getOrDefault(estado.quem, model);
+		return corpos.computeIfAbsent(estado.quem, quem -> new Modelo(contexto, CORPOS.get(quem)));
 	}
 
 	@Override

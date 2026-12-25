@@ -5,6 +5,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
@@ -19,6 +22,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.chunk.ChunkGeneratorStructureState;
@@ -141,13 +145,15 @@ final class BuscaDeVilas {
 		final List<StructureSet.StructureSelectionEntry> restam = new ArrayList<>(conjunto.structures());
 		final WorldgenRandom sorte = new WorldgenRandom(new LegacyRandomSource(0));
 		sorte.setLargeFeatureSeed(estado.getLevelSeed(), pedaco.x, pedaco.z);
+		final Map<String, Set<Holder<Biome>>> climas = new HashMap<>();
 		int peso = restam.stream().mapToInt(StructureSet.StructureSelectionEntry::weight).sum();
 		while (!restam.isEmpty()) {
 			int n = restam.size() == 1 && conjunto.structures().size() == 1 ? 0 : sorte.nextInt(peso), i = 0;
 			while ((n -= restam.get(i).weight()) >= 0)
 				i++;
 			final Holder<Structure> qual = restam.get(i).structure();
-			final Vila v = nasceria(mundo, qual, lugar, pedaco);
+			final boolean podeSer = climas.computeIfAbsent(Vilas.tamanhoEEstilo(qual)[0], t -> climas(mundo, qual, pedaco)).stream().anyMatch(qual.value().biomes()::contains);
+			final Vila v = podeSer ? nasceria(mundo, qual, lugar, pedaco) : null;
 			if (v != null)
 				return v;
 			peso -= restam.remove(i).weight();
@@ -156,7 +162,7 @@ final class BuscaDeVilas {
 	}
 
 	private static @Nullable Vila nasceria(ServerLevel mundo, Holder<Structure> qual, RandomSpreadStructurePlacement lugar, ChunkPos pedaco) {
-		if (!biomaPode(mundo, qual, pedaco) || mundo.structureManager().checkStructurePresence(pedaco, qual.value(), lugar, false) == StructureCheckResult.START_NOT_PRESENT)
+		if (mundo.structureManager().checkStructurePresence(pedaco, qual.value(), lugar, false) == StructureCheckResult.START_NOT_PRESENT)
 			return null;
 		final var fonte = mundo.getChunkSource();
 		return qual.value().findValidGenerationPoint(new Structure.GenerationContext(mundo.registryAccess(), fonte.getGenerator(), fonte.getGenerator().getBiomeSource(),
@@ -167,18 +173,16 @@ final class BuscaDeVilas {
 	/**
 	 * Uma olhada barata no clima, para não calcular a altura do terreno onde a vila não pode nascer: o jogo pergunta pelo bioma no meio
 	 * da praça, e a praça só tem quatro lugares para cair, um para cada giro. Lá no alto do céu o clima é sempre o do chão, nunca o de
-	 * uma caverna.
+	 * uma caverna. As praças de um tamanho têm todas a mesma medida: esta conta vale para todos os povos de uma vez.
 	 */
-	private static boolean biomaPode(ServerLevel mundo, Holder<Structure> qual, ChunkPos pedaco) {
+	private static Set<Holder<Biome>> climas(ServerLevel mundo, Holder<Structure> qual, ChunkPos pedaco) {
 		final var fonte = mundo.getChunkSource();
 		final Climate.Sampler clima = fonte.randomState().sampler();
 		final StructurePoolElement praca = ((JigsawStructure) qual.value()).getStartPool().value().getRandomTemplate(RandomSource.create(0));
-		for (Rotation giro : Rotation.values()) {
+		return Stream.of(Rotation.values()).map(giro -> {
 			final BoundingBox chao = praca.getBoundingBox(mundo.getStructureManager(), pedaco.getWorldPosition(), giro);
 			// a mesma conta de JigsawPlacement.addPieces, com o mesmo arredondamento
-			if (qual.value().biomes().contains(fonte.getGenerator().getBiomeSource().getNoiseBiome((chao.minX() + chao.maxX()) / 2 >> 2, mundo.getMaxY() >> 2, (chao.minZ() + chao.maxZ()) / 2 >> 2, clima)))
-				return true;
-		}
-		return false;
+			return fonte.getGenerator().getBiomeSource().getNoiseBiome((chao.minX() + chao.maxX()) / 2 >> 2, mundo.getMaxY() >> 2, (chao.minZ() + chao.maxZ()) / 2 >> 2, clima);
+		}).collect(Collectors.toSet());
 	}
 }

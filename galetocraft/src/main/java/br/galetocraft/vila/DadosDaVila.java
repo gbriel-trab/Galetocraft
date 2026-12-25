@@ -38,7 +38,7 @@ public final class DadosDaVila {
 	/** Ticks entre dois cumprimentos ao mesmo jogador, venham de quem vierem. */
 	static final int OI_POR_JOGADOR = 160;
 	private static final Map<Oficio, Horario> HORAS = new EnumMap<>(Oficio.class);
-	private static final Map<String, Integer> NOMES = new HashMap<>(), OIS = new HashMap<>(), NO_LARGO = new HashMap<>();
+	private static final Map<String, Integer> NOMES = new HashMap<>(), OIS = new HashMap<>(), NO_LARGO = new HashMap<>(), DE_FORA = new HashMap<>();
 	private static final Map<String, List<String>> GALETOS = new HashMap<>();
 
 	static {
@@ -53,6 +53,7 @@ public final class DadosDaVila {
 		MESTRE_LONGE = o.get("mestre_longe").getAsDouble();
 		PROSAS = o.get("prosas").getAsInt();
 		o.getAsJsonObject("no_largo").entrySet().forEach(e -> NO_LARGO.put(e.getKey(), e.getValue().getAsInt()));
+		o.getAsJsonObject("de_fora").entrySet().forEach(e -> DE_FORA.put(e.getKey(), e.getValue().getAsInt()));
 		o.getAsJsonObject("nomes").entrySet().forEach(e -> NOMES.put(e.getKey(), e.getValue().getAsInt()));
 		o.getAsJsonObject("oi").entrySet().forEach(e -> OIS.put(e.getKey(), e.getValue().getAsInt()));
 		o.getAsJsonObject("galetos").entrySet().forEach(e -> {
@@ -93,6 +94,11 @@ public final class DadosDaVila {
 	/** Os estilos que têm nomes de lugar e galetos da terra escritos: os seis de sempre e os dos povos do mundo. */
 	static Set<String> estilos() {
 		return Sets.union(Sets.intersection(NOMES.keySet(), GALETOS.keySet()), Povos.todos().stream().map(PovoDoMundo::id).collect(Collectors.toSet()));
+	}
+
+	/** De cada 10 pessoas, quantas vieram de outro lugar: na "vila_de_um_povo", na "vila_de_sempre" ou na "estrada". */
+	public static int deFora(String onde) {
+		return DE_FORA.get(onde);
 	}
 
 	/** Os galetos da terra de um estilo, os que moram no poleiro da vila. */
