@@ -318,5 +318,9 @@ public final class GaloDoTelhadoCena implements CenaNoJogo {
 		final float volta = bico(palco, casa);
 		palco.conferir(Math.abs(Mth.wrapDegrees(volta - 101.3f)) < 6, "voltou já apontado: " + volta);
 		palco.limpar();
+		// a casa fica onde a cena seguinte põe o jogador: de dentro dela ele não veria ninguém em volta
+		palco.comando("fill -4 -60 -4 4 -50 4 air");
+		palco.comando("fill 30 -60 30 36 -57 30 air");
+		palco.conferir(palco.noServidor(p -> p.level().getBlockState(new BlockPos(3, -59, 3)).isAir() && p.level().getBlockState(casa).isAir()), "a casa das fotos foi desmontada");
 	}
 }
