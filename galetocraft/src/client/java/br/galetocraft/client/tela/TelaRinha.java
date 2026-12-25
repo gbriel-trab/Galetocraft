@@ -613,6 +613,12 @@ public class TelaRinha extends TelaBase {
 		return LivroAntigo.caber(font, font.width(completo) <= largura ? completo : lado.get("apelido").getAsString(), largura);
 	}
 
+	/** Quem desafia, na flâmula do cartão; se o nome não couber inteiro ("Espantalho de MariaBonitaDaRua"), o nome curto. */
+	private String nomeDoDesafio(JsonObject desafio, int largura) {
+		final String nome = desafio.get("nome").getAsString();
+		return LivroAntigo.caber(font, font.width(nome) <= largura ? nome : desafio.get("curto").getAsString(), largura);
+	}
+
 	/**
 	 * Carimbo de impacto ("SUPER EFICAZ!", "NOCAUTE!", "EMBALO!", "VITÓRIA!"): um papel creme carimbado torto sobre a
 	 * luta, com a palavra em tinta escura e a cor do momento deslocada por baixo (xilogravura de cordel em duas cores),
@@ -681,8 +687,9 @@ public class TelaRinha extends TelaBase {
 		// flâmula com o lado: vermelha para o adversário, verde-capim para o seu
 		final JsonObject treino = estado.has("treino") ? estado.getAsJsonObject("treino") : null;
 		final int medalha = lado.has("agrado") ? Medalha.LADO - 6 : 0; // o que ele leva, na ponta da flâmula
-		final String titulo = adversario && estado.has("desafio") ? estado.getAsJsonObject("desafio").get("nome").getAsString()
-				: nomeNoCartao(lado, Textos.s(adversario ? "detalhes.adversario" : "detalhes.meu"), w - 26 - medalha);
+		final int pano = w - 26 - medalha;
+		final String titulo = adversario && estado.has("desafio") ? nomeDoDesafio(estado.getAsJsonObject("desafio"), pano)
+				: nomeNoCartao(lado, Textos.s(adversario ? "detalhes.adversario" : "detalhes.meu"), pano);
 		final int tl = font.width(titulo) + 10;
 		final int tX = adversario ? x + w - tl - 8 : x + 8 + medalha;
 		tabua(g, x, y, w, h, adversario);
@@ -706,7 +713,7 @@ public class TelaRinha extends TelaBase {
 		int cy = y + 5;
 
 		// nome, sexo e nível (no pé do retrato, quando a linha não comporta o nome e ele)
-		final String nome = lado.get("nome").getAsString();
+		final String nome = LivroAntigo.caber(font, lado.get("nome").getAsString(), tw + 3);
 		g.drawString(font, nome, tx, cy, TEXTO, true);
 		final String sexo = lado.has("sexo") ? lado.get("sexo").getAsString() : "";
 		final int corSexo = "♂".equals(sexo) ? 0xFF8FD4FF : 0xFFFFA0E0;
@@ -736,8 +743,14 @@ public class TelaRinha extends TelaBase {
 			dica(g, mx, my, ex, cy, 12, 12, e.nome(lingua));
 			ex += 14;
 		}
+		// a etiqueta do estado para antes do retrato: na linha apertada usa o nome curto e, se preciso, fica com o lugar da passiva
+		final JsonArray efeitos = lado.getAsJsonArray("efeitos");
+		final String doenca = lado.get("estado").getAsString(), inteiro = Nomes.estado(lingua, doenca);
+		final int cabe = tx + tw + 3 - ex - (sexoCabe ? 0 : font.width(sexo) + 4) - 6;
+		final String est = inteiro.isEmpty() || font.width(inteiro) <= cabe - 13 - (efeitos.isEmpty() ? 0 : 11) ? inteiro
+				: LivroAntigo.caber(font, Nomes.estadoCurto(lingua, doenca), cabe);
 		final String passiva = lado.get("passiva").getAsString();
-		if (!passiva.isEmpty()) {
+		if (!passiva.isEmpty() && (est.isEmpty() || font.width(est) <= cabe - 13)) {
 			g.drawString(font, "◆", ex + 2, cy + 2, 0xFFFFD54A, true);
 			dica(g, mx, my, ex, cy, 12, 12, "◆ " + passiva, lado.get("passivaDescricao").getAsString());
 			ex += 13;
@@ -746,12 +759,11 @@ public class TelaRinha extends TelaBase {
 			g.drawString(font, sexo, ex + 1, cy + 2, corSexo, true);
 			ex += font.width(sexo) + 4;
 		}
-		final String est = Nomes.estado(lingua, lado.get("estado").getAsString());
 		if (!est.isEmpty()) {
 			final int sw = font.width(est) + 6;
 			g.fill(ex, cy, ex + sw, cy + 12, 0xC08A1A14);
 			g.drawString(font, est, ex + 3, cy + 2, 0xFFFFD8C8, false);
-			dica(g, mx, my, ex, cy, sw, 12, est, lado.get("estadoDescricao").getAsString());
+			dica(g, mx, my, ex, cy, sw, 12, inteiro, lado.get("estadoDescricao").getAsString());
 			ex += sw + 2;
 		}
 		final JsonArray pr = lado.getAsJsonArray("pressao");
@@ -772,8 +784,7 @@ public class TelaRinha extends TelaBase {
 							: Textos.s("rinha.tela.pressao.dica", pr.get(i).getAsInt(), r.textoRuptura(lingua)));
 			ex += 14;
 		}
-		final JsonArray efeitos = lado.getAsJsonArray("efeitos");
-		if (!efeitos.isEmpty() && ex + 12 <= tx + tw) {
+		if (!efeitos.isEmpty() && ex + 12 <= tx + tw + 3) {
 			g.drawString(font, "✦", ex + 2, cy + 2, DESTAQUE, true);
 			final List<String> ls = new ArrayList<>();
 			ls.add(Textos.s("rinha.tela.efeitos"));

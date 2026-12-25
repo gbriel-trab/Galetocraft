@@ -66,6 +66,11 @@ public final class Nomes {
 		return e == null ? "" : Textos.dado(l, "estado." + e.toLowerCase(Locale.ROOT), estado(e));
 	}
 
+	/** O mesmo nome na etiqueta do cartão da Rinha, onde a linha é curta: Envenenamento vira Veneno. */
+	public static String estadoCurto(Lingua l, String e) {
+		return Textos.dado(l, "rinha.tela.estado." + e.toLowerCase(Locale.ROOT), estado(l, e));
+	}
+
 	/** O que o estado negativo faz, na língua de quem lê. */
 	public static String estadoTexto(Lingua l, String e) {
 		return e == null ? "" : Textos.dado(l, "estado." + e.toLowerCase(Locale.ROOT) + ".texto", DadosGaletocraft.get().descricaoEstado(e));
