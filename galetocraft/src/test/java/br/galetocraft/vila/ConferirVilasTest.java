@@ -159,6 +159,29 @@ public class ConferirVilasTest {
 		assertEquals(Map.of("sitio", Set.of("27 por 27"), "vila", Set.of("39 por 39"), "cidade", Set.of("57 por 49")), medidas);
 	}
 
+	/** Numa casa de várias portas, cada porta tem a sua gente: se duas contam a mesma pessoa, ela mora na vila duas vezes. */
+	@Test
+	void ninguemMoraEmDuasPortas() throws IOException {
+		final Set<String> ruins = new TreeSet<>();
+		int portas = 0;
+		try (Stream<Path> arquivos = Files.walk(MONTADOS.resolve("data/galetocraft/structure/vila"))) {
+			for (Path a : arquivos.filter(f -> f.toString().endsWith(".nbt")).toList()) {
+				final Set<Integer> moram = new TreeSet<>();
+				for (var t : NbtIo.readCompressed(a, NbtAccounter.unlimitedHeap()).getListOrEmpty("blocks")) {
+					final CompoundTag memoria = ((CompoundTag) t).getCompoundOrEmpty("nbt");
+					if (!memoria.getStringOr("id", "").equals("galetocraft:lugar_da_vila"))
+						continue;
+					portas++;
+					for (int i = 0; i < Math.max(0, memoria.getIntOr("gente", 0)); i++)
+						if (!moram.add(memoria.getIntOr("porta", 0) + i))
+							ruins.add(MONTADOS.relativize(a) + ": pessoa " + (memoria.getIntOr("porta", 0) + i));
+				}
+			}
+		}
+		assertEquals(Set.of(), ruins);
+		assertTrue(portas > 300, "só " + portas + " portas: o nome do campo mudou?");
+	}
+
 	/** O que está escrito dentro dos blocos: item de prateleira, desenho de pano e tabela de baú com nome errado somem sem avisar. */
 	@Test
 	void aMemoriaDosBlocosExiste() throws IOException {

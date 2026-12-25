@@ -249,7 +249,19 @@ class Peca(Pincel):
         if not self.pronta:
             _firmar(self.b)
             _ligar(self.b)
+            self._contar_moradores()
         return self
+
+    def _contar_moradores(self):
+        """Em casa de várias portas, cada uma começa a contar onde a de antes acabou: senão a mesma pessoa mora em duas."""
+        portas = sorted((m.get("porta", 0), x, z, y) for (x, y, z), (nome, _, m) in self.b.items()
+                        if nome in ("galetocraft:capacho", "galetocraft:ladrilho") and m and m.get("gente", 0) > 0)
+        n = 0
+        for porta, x, z, y in portas:
+            m = self.b[x, y, z][2]
+            if porta < n:
+                m["porta"] = porta = n
+            n = porta + m["gente"]
 
     def vaza(self):
         """Onde a água parada desta peça escaparia: na beira dela, onde o morro pode estar mais baixo, ou para um lugar vazio de dentro. Água que já corre (a queda da roda d'água) foi posta assim."""
