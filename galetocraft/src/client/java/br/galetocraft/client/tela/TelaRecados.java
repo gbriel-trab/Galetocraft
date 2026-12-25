@@ -5,6 +5,7 @@ import java.util.List;
 
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.client.mapa.Icones;
+import br.galetocraft.casa.PoleiroBlock;
 import br.galetocraft.jogador.Recados;
 import br.galetocraft.jogador.Recados.Assunto;
 import br.galetocraft.jogador.Recados.Recado;
@@ -122,6 +123,7 @@ public class TelaRecados extends TelaDoLivro {
 		switch (a) {
 			case MESTRE, CADEIRA, GALISTA, RIVAL, REDUTO, VILA -> Icones.desenho(g, GaletocraftMod.id("mapa/lugar_" + a.id()), x, y, 1, 255);
 			case PENA -> g.renderItem(new ItemStack(ModItens.PENA_CAPTURA), x - 8, y - 8);
+			case BASE -> g.renderItem(new ItemStack(PoleiroBlock.POLEIRO), x - 8, y - 8);
 			case ALA -> TelaCaderneta.desenho(g, "gui/sprites/galetario/orelha_alas", x - 8, y - 8, -1);
 			case CARTELA -> TelaCaderneta.desenho(g, "gui/sprites/galetario/orelha_cartela", x - 8, y - 8, -1);
 			case AVISO -> TelaCaderneta.desenho(g, "gui/sprites/galetario/orelha_recados", x - 8, y - 8, -1);

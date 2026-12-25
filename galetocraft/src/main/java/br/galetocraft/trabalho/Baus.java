@@ -79,6 +79,21 @@ public final class Baus {
 		return resto;
 	}
 
+	/** Para que baú esta pilha iria primeiro ({@link #guardar}), ou null se não cabe nem um em nenhum. */
+	public static @Nullable BlockPos ondeCabe(ServerLevel mundo, List<BlockPos> baus, ItemStack oque) {
+		for (int volta = 0; volta < 2; volta++)
+			for (BlockPos p : baus) {
+				final Container c = dentro(mundo, p);
+				if (c == null || volta == 0 && !tem(c, oque))
+					continue;
+				for (int i = 0; i < c.getContainerSize(); i++)
+					if (c.canPlaceItem(i, oque) && (c.getItem(i).isEmpty() || ItemStack.isSameItemSameComponents(c.getItem(i), oque)
+							&& c.getItem(i).getCount() < Math.min(c.getMaxStackSize(oque), oque.getMaxStackSize())))
+						return p;
+			}
+		return null;
+	}
+
 	private static boolean tem(Container c, ItemStack igual) {
 		return c.hasAnyMatching(i -> ItemStack.isSameItemSameComponents(i, igual));
 	}
