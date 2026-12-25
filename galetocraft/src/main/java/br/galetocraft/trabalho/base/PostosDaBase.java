@@ -6,6 +6,7 @@ import java.util.Map;
 
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.registro.ModBlocos;
+import br.galetocraft.trabalho.obra.Prancheta;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType;
 import net.minecraft.core.Registry;
@@ -22,13 +23,13 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** Os postos da base e o cocho: blocos, memórias e a tela que eles dividem. A prancheta da Obra tem a classe dela. */
+/** Os postos da base e o cocho: blocos, memórias e a tela que quase todos dividem (a da prancheta é outra). */
 public final class PostosDaBase {
 	/** O que o cocho aceita, e as pedras que a pedreira sabe fazer brotar. */
 	public static final TagKey<Item> COMIDA = TagKey.create(Registries.ITEM, GaletocraftMod.id("comida_de_galeto")),
 			PEDRAS = TagKey.create(Registries.ITEM, GaletocraftMod.id("amostra_da_pedreira"));
 
-	public static PostoBlock PEDREIRA, TOCO, ESTACA, BICA, FOLE, DINAMO, PESQUEIRO, COCHO;
+	public static PostoBlock PEDREIRA, TOCO, ESTACA, BICA, FOLE, DINAMO, PESQUEIRO, COCHO, PRANCHETA;
 
 	private static final Map<String, BlockEntityType<?>> MEMORIAS = new HashMap<>();
 
@@ -44,6 +45,7 @@ public final class PostosDaBase {
 				PostoBlock.madeira(SoundType.COPPER).mapColor(MapColor.COLOR_ORANGE).lightLevel(s -> s.getValue(PostoBlock.ACESO) ? 7 : 0));
 		PESQUEIRO = posto("pesqueiro", PostoBlock::new, Pesqueiro::new, forma(1, 0, 1, 15, 10, 15), PostoBlock.madeira(SoundType.WOOD));
 		COCHO = posto("cocho", PostoBlock.ComFase::new, Cocho::new, forma(0, 0, 3, 16, 9, 13), PostoBlock.madeira(SoundType.WOOD));
+		PRANCHETA = posto("prancheta", PostoBlock::new, Prancheta::new, forma(1, 0, 2, 15, 15, 14), PostoBlock.madeira(SoundType.WOOD));
 		PostoMenu.tipo = Registry.register(BuiltInRegistries.MENU, GaletocraftMod.id("posto"), new ExtendedScreenHandlerType<>(PostoMenu::new, PostoMenu.Abertura.CODEC));
 	}
 
@@ -64,7 +66,7 @@ public final class PostosDaBase {
 		return Shapes.box(x1 / 16, y1 / 16, z1 / 16, x2 / 16, y2 / 16, z2 / 16);
 	}
 
-	static BlockEntityType<?> memoria(String nome) {
+	public static BlockEntityType<?> memoria(String nome) {
 		return MEMORIAS.get(nome);
 	}
 
@@ -73,8 +75,8 @@ public final class PostosDaBase {
 		return BuiltInRegistries.BLOCK.getKey(posto.getBlockState().getBlock()).getPath();
 	}
 
-	/** Os oito blocos, na ordem em que aparecem para o jogador. */
+	/** Todos os blocos, na ordem em que aparecem para o jogador. */
 	public static List<Block> todos() {
-		return List.of(PEDREIRA, TOCO, ESTACA, BICA, FOLE, DINAMO, PESQUEIRO, COCHO);
+		return List.of(PEDREIRA, TOCO, ESTACA, BICA, FOLE, DINAMO, PESQUEIRO, COCHO, PRANCHETA);
 	}
 }

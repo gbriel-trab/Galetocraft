@@ -137,6 +137,11 @@ public final class Lida implements Folia {
 		return !gente.isEmpty();
 	}
 
+	/** Os corpos que já estão trabalhando neste lugar. */
+	public List<GaloEntity> quemEsta(Ponto onde) {
+		return gente.stream().filter(o -> o.chegou && o.afazer instanceof NoPonto p && p.ponto == onde).map(o -> o.corpo).toList();
+	}
+
 	/** Alguém ainda vai a caminho desta carga? O que está no chão espera por ele. */
 	public boolean aCaminho(Viagem v) {
 		return gente.stream().anyMatch(o -> o.afazer instanceof Buscar b && b.v == v);

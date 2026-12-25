@@ -5,6 +5,7 @@ Saída: galetocraft/src/main/resources/assets/galetocraft/textures/gui/sprites/t
   ponto.png       a bolinha cheia do nível (5 x 5), ponto_vazio.png e ponto_aprendido.png (o que ele ganhou trabalhando)
   lua.png         vara a noite trabalhando (9 x 9)
   parado/<motivo>.png   por que um posto está parado (br.galetocraft.trabalho.base.Parado)
+E em sprites/obra/<material>.png, os sete materiais da obra (br.galetocraft.trabalho.obra.Material): cada um tem um contorno que é só dele.
 Uso: python3 ferramentas/gerar_sprites_trabalho.py [--prova arquivo.png]
 """
 import sys
@@ -17,6 +18,7 @@ CORES = {
     "k": "#2a160c", "w": "#9a6238", "W": "#c98c52", "d": "#6d4224", "m": "#c9ced2", "M": "#f2f4f0", "n": "#8b9298", "g": "#5fa83a", "G": "#93cf58", "v": "#3c7a2a",
     "a": "#3f8fc8", "A": "#8fd0ee", "B": "#dff4fb", "f": "#e8662a", "F": "#f79a2c", "y": "#ffd23d", "Y": "#fff0a8", "r": "#c8352b", "R": "#ef6a55", "s": "#d9b364",
     "S": "#f2dc9c", "t": "#a87f3c", "p": "#5f9fb4", "P": "#a9d6dc", "o": "#d88a3a", "c": "#faeed0", "l": "#e9dcb4", "z": "#7a5230",
+    "e": "#b4562f", "E": "#de8455",
 }
 DESENHOS = {
     "obra": """
@@ -328,6 +330,127 @@ kkkkkkkkkkkk....
 ......kkkkk.....
 ................""",
 }
+OBRA = {
+    "madeira": """
+......kkkk......
+.....kwWWwk.....
+....kwSSSSwk....
+....kwSttSwk....
+....kwSttSwk....
+....kwSSSSwk....
+.....kwwwwk.....
+..kkkkkkkkkkkk..
+.kwWWwk..kwWWwk.
+kwSSSSwkkwSSSSwk
+kwSttSwkkwSttSwk
+kwSttSwkkwSttSwk
+kwSSSSwkkwSSSSwk
+.kwwwwk..kwwwwk.
+..kkkk....kkkk..
+................""",
+    "pedra": """
+.......kk.......
+.....kkMMkk.....
+...kkMMMMMMkk...
+.kkMMMMmMMMMMkk.
+kmkkMMMMMMmMkknk
+kmmmkkMMMMkknnnk
+kmnmmmkkkknnnnnk
+kmmmmmmkknnnkknk
+kmmmmnmknnnnnnnk
+knkmmmmknknnnnnk
+kmmmmmmknnnnnnnk
+kmmnkmmknnnnnnnk
+.kkmmmmknnnknkk.
+...kkmmknnnkk...
+.....kkknkk.....
+.......kk.......""",
+    "barro": """
+................
+................
+..kkkkkkkkkkkk..
+..kEEEekEEEEek..
+..kEeeekEeeeek..
+..kkkkkkkkkkkk..
+.kkkkkkkkkkkkkk.
+.kEEekEEEEekEEk.
+.keeekEeeeekeek.
+.kkkkkkkkkkkkkk.
+kkkkkkkkkkkkkkkk
+kEEEEekEEEEekEEk
+kEeeeekEeeeekeek
+kkkkkkkkkkkkkkkk
+................
+................""",
+    "vidro": """
+................
+.kkkkkkkkkkkkkk.
+.kBBAAAAkAAAAAk.
+.kBAAAAAkAAAABk.
+.kAAAAABkAAABAk.
+.kAAAABAkAABAAk.
+.kAAABAAkABAAAk.
+.kkkkkkkkkkkkkk.
+.kAAABAAkAAAABk.
+.kAABAAAkAAABAk.
+.kABAAAAkAABAAk.
+.kBAAAAAkAAAAAk.
+.kAAAAAAkAAAAAk.
+.kkkkkkkkkkkkkk.
+................
+................""",
+    "pano": """
+................
+................
+....kkkkkkkkkk..
+...krRRRRRRRRrk.
+..krRkkkrrrrrrrk
+..kRkcckRrrrrrrk
+..kRkckkRrrrrrrk
+..krRkkRrrrrrrrk
+...krRRrrrrrrrk.
+....kkrrrrrrrrk.
+.....krccrrccrk.
+.....krrrrrrrrk.
+.....kccrccrcck.
+.....krrrrrrrrk.
+......kkkkkkkk..
+................""",
+    "metal": """
+................
+................
+................
+....kkkkkkkkkk..
+...kMMMMMMMMmnk.
+..kMMmmmmmmmnnk.
+.kkkkkkkkkkkknk.
+.kMMMmmmmmmmknnk
+.kMmmmmmmmmnknnk
+kMmmmmmmmmmnnknk
+kmmmmmmmmmnnnkk.
+knnnnnnnnnnnnk..
+.kkkkkkkkkkkk...
+................
+................
+................""",
+    "luz": """
+......kkkk......
+.....k....k.....
+.....k....k.....
+....kkkkkkkk....
+...knnnnnnnnk...
+...kkkkkkkkkk...
+...kyYYYYYYyk...
+...kyYYFFYYyk...
+...kyYFFFFYyk...
+...kyYFffFYyk...
+...kyYYffYYyk...
+...kyyYYYYyyk...
+...kkkkkkkkkk...
+..knnnnnnnnnnk..
+..kkkkkkkkkkkk..
+................""",
+}
 PONTO = """
 .kkk.
 kyYyk
@@ -374,6 +497,7 @@ def main():
     SAIDA.mkdir(parents=True, exist_ok=True)
     feitos = {n: pintar(m) for n, m in DESENHOS.items()}
     feitos.update({"parado/" + n: pintar(m) for n, m in PARADOS.items()})
+    feitos.update({"../obra/" + n: pintar(m) for n, m in OBRA.items()})
     for n, im in feitos.items():
         assert im.size == (16, 16), (n, im.size)
     feitos.update(ponto=pintar(PONTO), ponto_vazio=pintar(VAZIO), ponto_aprendido=pintar(APRENDIDO), lua=pintar(LUA))

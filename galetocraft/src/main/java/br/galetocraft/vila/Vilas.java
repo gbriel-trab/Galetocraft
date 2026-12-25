@@ -34,7 +34,9 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
+import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
 import net.minecraft.world.level.levelgen.structure.Structure;
+import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -127,6 +129,20 @@ public final class Vilas {
 			if (onde.getX() >= tudo.minX() && onde.getX() <= tudo.maxX() && onde.getZ() >= tudo.minZ() && onde.getZ() <= tudo.maxZ())
 				return s;
 		}
+		return null;
+	}
+
+	/** Uma casa, a praça ou um pedaço de rua de vila nossa: o caminho da planta dela ("vila/praia/casa/2/barco_0d") e onde está. */
+	public record Peca(String caminho, BoundingBox caixa) {}
+
+	/** A peça de vila em que este bloco está, ou null. O lugar tem de estar carregado. */
+	public static @Nullable Peca peca(ServerLevel mundo, BlockPos onde) {
+		final StructureStart s = comeco(mundo, onde);
+		if (s == null)
+			return null;
+		for (StructurePiece p : s.getPieces())
+			if (p.getBoundingBox().isInside(onde) && p instanceof PoolElementStructurePiece nossa && Nivel.ehLote(nossa))
+				return new Peca(Nivel.planta(nossa), nossa.getBoundingBox());
 		return null;
 	}
 

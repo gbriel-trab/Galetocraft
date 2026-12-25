@@ -158,7 +158,11 @@ public class PostoBlock extends BlocoDoTerreiro implements EntityBlock {
 		else if (tela instanceof Cocho c && c.dono() == null)
 			c.tomarPosse(jogador);
 		// com um galeto no braço, o clique apresenta o posto a ele
-		if (!(ColoEMontaria.noBraco(jogador) && tela instanceof PostoMemoria posto && Turma.apresentar(jogador, posto, ColoEMontaria.quemEstaFora(jogador))))
+		if (ColoEMontaria.noBraco(jogador) && tela instanceof PostoMemoria posto && Turma.apresentar(jogador, posto, ColoEMontaria.quemEstaFora(jogador)))
+			return InteractionResult.SUCCESS;
+		if (tela instanceof PostoDaBase posto)
+			posto.abrir(jogador);
+		else
 			jogador.openMenu(tela);
 		return InteractionResult.SUCCESS;
 	}

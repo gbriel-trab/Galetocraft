@@ -240,7 +240,7 @@ public final class TelaTurma extends TelaBase {
 		}
 		final List<Block> blocos = PostosDaBase.todos();
 		for (int i = 0; i < blocos.size(); i++)
-			g.renderItem(new ItemStack(blocos.get(i)), x + i * 24, linha + 6);
+			g.renderItem(new ItemStack(blocos.get(i)), x + i * (w / blocos.size()), linha + 6);
 	}
 
 	private void posto(GuiGraphics g, Linha p, int i, @Nullable Guardado mao, int x, int y, int w, int mx, int my) {

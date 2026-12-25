@@ -166,12 +166,17 @@ public final class PoleiroMemoria extends BlockEntity {
 	}
 
 	void tomarPosse(Player jogador) {
+		tomarPosse(jogador.getUUID(), jogador.getPlainTextName());
+	}
+
+	/** Quem pôs o poleiro é o dono dele, mesmo se quem o pôs foi a obra dessa pessoa. */
+	public void tomarPosse(UUID quem, String nome) {
 		if (daVila()) { // levaram o poleiro da vila para casa
 			daVila = 0;
 			retratos = List.of();
 		}
-		dono = jogador.getUUID();
-		nomeDoDono = jogador.getPlainTextName();
+		dono = quem;
+		nomeDoDono = nome;
 		setChanged();
 		contar();
 	}

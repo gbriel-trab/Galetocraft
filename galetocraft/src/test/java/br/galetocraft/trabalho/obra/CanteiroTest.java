@@ -65,12 +65,12 @@ class CanteiroTest {
 	}
 
 	private static void ateOFim(Canteiro c, TerrenoDeMentira t) {
-		for (int i = 0; i < 20000 && c.fase() != Canteiro.Fase.PRONTA; i++) {
+		for (int i = 0; i < 20000 && c.fase() != Fase.PRONTA; i++) {
 			assertNull(c.impede(t), c.casa().planta().id() + " parou: faltam " + Arrays.toString(c.falta()));
 			c.servir(t, 5);
 			t.passar(false);
 		}
-		assertEquals(Canteiro.Fase.PRONTA, c.fase(), c.casa().planta().id());
+		assertEquals(Fase.PRONTA, c.fase(), c.casa().planta().id());
 	}
 
 	private static void igualAPlanta(Encaixe casa, TerrenoDeMentira t) {
@@ -119,7 +119,7 @@ class CanteiroTest {
 			t.encher(custo(casa.planta()));
 			final int[] antes = t.estoque();
 			Canteiro c = new Canteiro(casa, false);
-			for (int i = 0; i < 20000 && c.fase() != Canteiro.Fase.PRONTA; i++) {
+			for (int i = 0; i < 20000 && c.fase() != Fase.PRONTA; i++) {
 				c.servir(t, 1 + sorte.nextInt(5));
 				t.passar(false);
 				if (sorte.nextInt(12) == 0)
@@ -177,7 +177,7 @@ class CanteiroTest {
 			if (sorte.nextInt(3) == 0)
 				ateOFim(c, t);
 			else
-				for (int i = sorte.nextInt(400); i > 0 && c.fase() != Canteiro.Fase.PRONTA; i--)
+				for (int i = sorte.nextInt(400); i > 0 && c.fase() != Fase.PRONTA; i--)
 					c.servir(t, 3);
 			c.desfazer();
 			for (int i = 0; i < 20000 && !c.desfeita(t); i++) {
@@ -228,10 +228,10 @@ class CanteiroTest {
 			final int[] quebrado = new int[7];
 			final Map<BlockPos, BlockState> dela = new HashMap<>();
 			Canteiro c = new Canteiro(casa, false);
-			while (c.fase() == Canteiro.Fase.LIMPAR)
+			while (c.fase() == Fase.LIMPAR)
 				c.servir(t, 1);
 			final List<Planta.Passo> passos = casa.planta().passos();
-			for (int i = 0; i < 20000 && c.fase() != Canteiro.Fase.PRONTA; i++) {
+			for (int i = 0; i < 20000 && c.fase() != Fase.PRONTA; i++) {
 				c.servir(t, 1 + sorte.nextInt(4));
 				t.passar(false);
 				if (i < 400) {
@@ -270,7 +270,7 @@ class CanteiroTest {
 					c = reabrir(c, t);
 			}
 			final String nome = casa.planta().id();
-			assertEquals(Canteiro.Fase.PRONTA, c.fase(), nome);
+			assertEquals(Fase.PRONTA, c.fase(), nome);
 			dela.forEach((p, s) -> assertEquals(s, t.getBlockState(p), nome + ": mexeu no que era dela"));
 			final int[] sobrou = t.tudo(), dePe = new int[7];
 			for (Planta.Passo passo : passos) {

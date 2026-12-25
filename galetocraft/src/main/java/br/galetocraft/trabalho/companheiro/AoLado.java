@@ -151,7 +151,8 @@ public final class AoLado {
 		}
 		if (posto == null || c.position().distanceToSqr(posto.onde) < 0.8) {
 			parar(c);
-			virar(c, foco);
+			final Vec3 olhar = Companheiro.olhar(quem);
+			virar(c, olhar == null ? foco : olhar);
 			return c;
 		}
 		if (!andando)

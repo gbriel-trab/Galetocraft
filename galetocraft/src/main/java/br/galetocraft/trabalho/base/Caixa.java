@@ -12,7 +12,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import org.jspecify.annotations.Nullable;
 
 /** Um bloco com nove espaços dentro. O funil de baixo tira o que sobra; o de cima e os dos lados põem o que serve ali. */
-interface Caixa extends WorldlyContainer {
+public interface Caixa extends WorldlyContainer {
 	int ESPACOS = 9;
 
 	SimpleContainer caixa();
