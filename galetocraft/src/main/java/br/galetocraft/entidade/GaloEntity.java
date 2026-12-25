@@ -401,6 +401,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 			return;
 		definirPapel(Papel.DESPEDIDA);
 		setDormindo(false);
+		clearHome(); // quem tinha lugar marcado (o atrevido da estreia) não daria um passo
 		getNavigation().stop();
 		this.emboraEm = this.tickCount + TICKS_DESPEDIDA;
 	}

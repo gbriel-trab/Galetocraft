@@ -56,7 +56,7 @@
   "block.galetocraft.vassoura.como": ["Pendure na parede. Quem já está por perto fica.", "Hang it on a wall. Those already around will stay."],
   "vassoura.posta": ["Nenhuma visita do mato chega a %s blocos daqui.", "No wild visitor comes within %s blocks of here."],
 
-  "rinha.captura.sem_pena": ["Você não tem a Pena de Captura.", "You don't have the Capture Feather."],
+  "rinha.captura.sem_pena": ["Sem a Pena. Durma: de manhã vem outra.", "No Feather. Sleep and a new one comes."],
   "rinha.captura.sem_essa": ["Você não tem mais essa pena.", "You don't have that feather anymore."],
   "rinha.captura.acabaram": ["Acabaram as tentativas nesta Rinha.", "No more tries in this Rinha."],
   "rinha.captura.forte": ["Forte demais para a Pena. Canse ele primeiro.", "Too strong for the Feather. Tire it out first."],

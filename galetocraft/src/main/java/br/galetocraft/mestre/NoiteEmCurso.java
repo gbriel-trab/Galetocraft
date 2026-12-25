@@ -161,8 +161,8 @@ final class NoiteEmCurso {
 						: Textos.t("noite.desfeita").withStyle(ChatFormatting.GRAY), false);
 			return false;
 		}
-		// no meio da roda ele pode aceitar outra Rinha (um indomado que passou): os sete esperam
-		if (fase != Fase.LUTA && fase != Fase.VOLTA && fase != Fase.ADEUS && GerenciadorRinhas.emRinha(jogador))
+		// no meio da roda ele pode aceitar outra Rinha (um indomado que passou): os sete esperam por ela e pela última Pena
+		if (fase != Fase.LUTA && fase != Fase.VOLTA && fase != Fase.ADEUS && (GerenciadorRinhas.emRinha(jogador) || GerenciadorRinhas.emCena(jogador)))
 			return true;
 		t++;
 		return switch (fase) {

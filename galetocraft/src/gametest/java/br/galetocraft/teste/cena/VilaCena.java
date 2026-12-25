@@ -66,6 +66,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import org.lwjgl.opengl.GL11;
 
 /**
  * As vilas de pé num mundo plano: um sítio, uma vila e uma cidade inteiros, com a gente vivendo o dia. GALETO_VILA=sitio,cidade
@@ -508,6 +509,7 @@ public final class VilaCena implements CenaNoJogo {
 		palco.conferirIgual(List.of(), cruzar(palco, l), "cidade: quem a cruza de ponta a ponta não vê ninguém surgir nem sumir do nada");
 		fotos(palco, l);
 		peso(palco, l);
+		quadro(palco, l);
 		lotada(palco, l);
 	}
 
@@ -1061,6 +1063,37 @@ public final class VilaCena implements CenaNoJogo {
 		for (int i = 0; i < 2; i++)
 			palco.log("gerar " + quais[i] + ": " + custos[i]);
 		palco.conferir(custos[1].total() <= 2 * custos[0].total(), String.format(Locale.ROOT, "gerar a cidade custa no máximo o dobro de uma vila do Minecraft (%.0f ms e %.0f ms)", custos[1].total(), custos[0].total()));
+	}
+
+	/**
+	 * Quanto a gente da cidade pesa em cada quadro de quem joga: o mesmo olhar para o largo de dia, com todo mundo na rua, e de noite,
+	 * com quase todos em casa. Conta só o trabalho de montar o quadro: a placa de vídeo daqui é imitada pelo processador.
+	 */
+	private static void quadro(Palco palco, Lugar l) {
+		final double[] ms = new double[2];
+		final int[] horas = { 3000, 18000 }, vistos = new int[2];
+		for (int i = 0; i < 2; i++) {
+			palco.comando("time set " + horas[i]);
+			naPraca(palco, l);
+			Relogio.acelerar(palco, 600); // de noite, cada um tem a sua hora de entrar
+			olhar(palco, l.ponto(0, 2.2, 14), l.ponto(0, 2.4, -6));
+			palco.esperar(40);
+			vistos[i] = noMundo(palco);
+			ms[i] = palco.noCliente(mc -> {
+				final long[] t = new long[80];
+				for (int q = 0; q < t.length; q++) {
+					GL11.glFinish();
+					final long antes = System.nanoTime();
+					mc.gameRenderer.render(mc.getDeltaTracker(), true);
+					t[q] = System.nanoTime() - antes;
+				}
+				Arrays.sort(t);
+				return t[t.length / 2] / 1e6;
+			});
+		}
+		palco.comando("time set 3000");
+		palco.log(String.format(Locale.ROOT, "montar um quadro no largo: %.2f ms de dia com %d pessoas, %.2f ms de noite com %d", ms[0], vistos[0], ms[1], vistos[1]));
+		palco.conferir(ms[0] - ms[1] < 5, String.format(Locale.ROOT, "%s: a gente toda pesa pouco no quadro (%.2f ms)", l.tamanho, ms[0] - ms[1]));
 	}
 
 	static double tickDoMeio(Palco palco) {

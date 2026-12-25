@@ -1,0 +1,110 @@
+package br.galetocraft.texto;
+
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.TreeSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
+import javax.imageio.ImageIO;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+
+import org.junit.jupiter.api.Test;
+
+import br.galetocraft.texto.Textos.Lingua;
+
+/**
+ * O que o Minecraft escreve numa linha só, sem quebrar: a dica de um item e o aviso em cima da barra. Passou da janela, a ponta some.
+ * A medida é a da letra do próprio jogo, sem abri-lo.
+ */
+class LinhaSoTest {
+	/** A interface mais estreita que o Minecraft escolhe sozinho numa tela comum: 1280x720 e 2560x1440. */
+	private static final int JANELA = 427;
+	private static final Pattern DICA = Pattern.compile("(?:item|block)\\.galetocraft\\..+\\.(?:dica|como)|galetocraft\\.(?:agrado|pena_item)\\.como");
+	/** Um comando que escreve em cima da barra (na conversa, que quebra a linha, o último argumento é false). */
+	private static final Pattern AVISO = Pattern.compile("(?:displayClientMessage\\([^;]*, true\\)|setOverlayMessage\\([^;]*|Recados\\.avisar\\([^;]*, true, [^;]*);");
+	private static final Pattern CHAVE = Pattern.compile("\"([a-z0-9_]+(?:\\.[a-z0-9_]+)+)\"");
+	/** Um nome com as 16 letras que o Minecraft deixa um jogador ter. */
+	private static final String NOME = "MariaBonitaDaRua";
+
+	private static final Map<Integer, Integer> LETRAS = letras();
+
+	@Test
+	void aDicaDoItemCabeNaJanela() {
+		final TreeSet<String> longas = new TreeSet<>();
+		for (Lingua l : Lingua.values())
+			l.textos().forEach((chave, texto) -> {
+				if (DICA.matcher(chave).matches() && largura(texto) > JANELA - 2 * 4) // o quadro da dica encosta a 4 pontos da beira
+					longas.add(l + " " + chave + " mede " + largura(texto));
+			});
+		assertTrue(longas.isEmpty(), "" + longas);
+	}
+
+	@Test
+	void oAvisoEmCimaDaBarraCabeNaJanela() throws IOException {
+		final TreeSet<String> avisos = new TreeSet<>(), longos = new TreeSet<>();
+		for (String raiz : List.of("src/main/java", "src/client/java"))
+			try (Stream<Path> arquivos = Files.walk(Path.of(raiz))) {
+				for (Path a : arquivos.filter(a -> a.toString().endsWith(".java")).toList())
+					AVISO.matcher(Files.readString(a)).results().forEach(m -> CHAVE.matcher(m.group()).results().forEach(k -> avisos.add("galetocraft." + k.group(1))));
+			}
+		for (Lingua l : Lingua.values())
+			for (String chave : avisos) {
+				final String texto = l.textos().get(chave);
+				if (texto != null && largura(texto.replaceAll("%(?:\\d\\$)?s", Matcher.quoteReplacement(NOME))) > JANELA)
+					longos.add(l + " " + chave + ": " + texto);
+			}
+		assertTrue(avisos.size() > 40, "achou os avisos: " + avisos);
+		assertTrue(longos.isEmpty(), "" + longos);
+	}
+
+	private static int largura(String texto) {
+		return texto.replace("%%", "%").codePoints().map(c -> Objects.requireNonNull(LETRAS.get(c), () -> "a letra " + Character.toString(c))).sum();
+	}
+
+	/** Quanto anda cada letra, como o jogo conta: a última coluna pintada do desenho dela, mais uma de espaço. */
+	private static Map<Integer, Integer> letras() {
+		final Map<Integer, Integer> l = new HashMap<>(Map.of((int) ' ', 4));
+		try (InputStreamReader fonte = new InputStreamReader(LinhaSoTest.class.getResourceAsStream("/assets/minecraft/font/include/default.json"), StandardCharsets.UTF_8)) {
+			for (JsonElement e : JsonParser.parseReader(fonte).getAsJsonObject().getAsJsonArray("providers")) {
+				final JsonObject p = e.getAsJsonObject();
+				final JsonArray fileiras = p.getAsJsonArray("chars");
+				final BufferedImage folha = ImageIO.read(LinhaSoTest.class.getResource("/assets/minecraft/textures/" + p.get("file").getAsString().split(":")[1]));
+				final int alto = folha.getHeight() / fileiras.size(), largo = folha.getWidth() / fileiras.get(0).getAsString().length();
+				final float escala = (p.has("height") ? p.get("height").getAsInt() : 8) / (float) alto;
+				for (int f = 0; f < fileiras.size(); f++) {
+					final int[] cs = fileiras.get(f).getAsString().codePoints().toArray();
+					for (int c = 0; c < cs.length; c++) {
+						final int x = c * largo, y = f * alto;
+						int w = largo;
+						while (w > 0 && !pintada(folha, x + w - 1, y, alto))
+							w--;
+						l.putIfAbsent(cs[c], (int) (0.5 + w * escala) + 1);
+					}
+				}
+			}
+		} catch (IOException e) {
+			throw new AssertionError(e);
+		}
+		return l;
+	}
+
+	private static boolean pintada(BufferedImage folha, int x, int y, int alto) {
+		return IntStream.range(y, y + alto).anyMatch(i -> folha.getRGB(x, i) >>> 24 != 0);
+	}
+}
