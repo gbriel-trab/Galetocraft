@@ -36,8 +36,13 @@ MERCADORIAS = {
 OFICIOS = tuple(MERCADORIAS)
 
 
-def _mercadoria(p, oficio, fundo=3):
-    m = MERCADORIAS[oficio]
+def mercadorias(e, oficio):
+    return {**MERCADORIAS[oficio], **e.mercadorias.get(oficio, {})}
+
+
+def mercadoria(p, e, oficio, fundo=3):
+    """O que está à venda, no lugar de sempre."""
+    m = mercadorias(e, oficio)
     for x, k in ((1, "c1"), (3, "c3")):
         p.por(x, 0, 1, m[k])
         if m["t" + k[1]]:
@@ -49,15 +54,17 @@ def _mercadoria(p, oficio, fundo=3):
     p.por(0, 0, 1, m["l"]).por(4, 0, 1, m["r"])                                 # atrás deles, em z = 2, passa quem vende: dos dois lados, porque na ladeira o morro pode tapar um
 
 
-def _enfeite(p, oficio):
-    m = MERCADORIAS[oficio]
+def enfeite(p, e, oficio):
+    """O que pende da beira do toldo e o poste da barbearia."""
+    m = mercadorias(e, oficio)
     for h, b in enumerate(m.get("poste", ())):
         p.por(0, h, 0, b)
     for x, b in zip((1, 3), m.get("pendura", ())):                              # na beira do toldo, que é a laje de baixo: na de cima a raiz não segura
         p.por(x, 2, 0, b)
 
 
-def _balcao(p, oficio):
+def balcao(p, oficio):
+    """O balcão e o lugar de quem vende. Vem por último: é ele que garante o lugar livre."""
     banca(p, oficio, 2, 0, 1)
     p.por(*VENDEDOR, "air").por(2, 1, 2, "air").por(2, 1, 1, "air")
 
@@ -65,15 +72,15 @@ def _balcao(p, oficio):
 def toldo(e, oficio, cor, claro="smooth_quartz"):
     """Barraca de pano listrado, que cai para a frente. cor: a família da lista escura (mangrove, warped, bamboo...)."""
     p = Peca(5, 5, 4)
-    _mercadoria(p, oficio)
+    mercadoria(p, e, oficio)
     for x in (0, 4):
         p.encher((x, 0, 0), (x, 2, 0), e.cerca).encher((x, 0, 3), (x, 3, 3), e.cerca).por(x, 3, 2, e.cerca)
     for x in range(5):
         f = Telha(cor if x % 2 == 0 else claro)
         p.por(x, 3, 0, f.laje("bottom")).por(x, 3, 1, f.laje("top")).por(x, 4, 2, f.laje("bottom")).por(x, 4, 3, f.laje("bottom"))
     p.encher((1, 3, 3), (3, 3, 3), e.cerca).por(2, 3, 2, e.luz + "[hanging=true]")
-    _enfeite(p, oficio)
-    _balcao(p, oficio)
+    enfeite(p, e, oficio)
+    balcao(p, oficio)
     return p.fechar()
 
 
@@ -81,7 +88,7 @@ def quiosque(e, oficio, telha=None):
     """Quiosque de esteio grosso, com telhadinho de duas águas."""
     p = Peca(5, 5, 4)
     telha = telha or e.telha
-    _mercadoria(p, oficio)
+    mercadoria(p, e, oficio)
     for x in (0, 4):
         for z in (0, 3):
             p.encher((x, 0, z), (x, 2, z), e.esteio)
@@ -90,8 +97,8 @@ def quiosque(e, oficio, telha=None):
         p.por(x, 3, 1, telha.escada("south")).por(x, 3, 2, telha.escada("north"))
         p.por(x, 4, 1, e.cumeeira.laje("bottom")).por(x, 4, 2, e.cumeeira.laje("bottom"))
     p.por(2, 2, 2, e.luz + "[hanging=true]")
-    _enfeite(p, oficio)
-    _balcao(p, oficio)
+    enfeite(p, e, oficio)
+    balcao(p, oficio)
     return p.fechar()
 
 
@@ -99,5 +106,8 @@ PANO = dict(bodega="mangrove", quitutes="bamboo", racao="acacia", raizes="waxed_
 
 
 def barraca(e, oficio):
-    """A barraca de um ofício: pano para quem vende coisa miúda, telha para quem trabalha com fogo, água ou pedra."""
-    return toldo(e, oficio, PANO[oficio]) if oficio in PANO else quiosque(e, oficio)
+    """A barraca de um ofício: pano para quem vende coisa miúda, telha para quem trabalha com fogo, água ou pedra; ou a deste povo."""
+    if e.barraca:
+        return e.barraca(e, oficio)
+    pano = e.pano.get(oficio, PANO.get(oficio))
+    return quiosque(e, oficio) if pano is None else toldo(e, oficio, *((pano,) if isinstance(pano, str) else pano))

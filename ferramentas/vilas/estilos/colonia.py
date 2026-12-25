@@ -3,6 +3,7 @@
 As ruas são de terra e cascalho entre muros baixos de pedra e canteiros azuis. Onde neva, a vila varre a rua (Varrida, no jogo).
 """
 from ..kit import *
+from ..moveis_da_casa import comer
 from ..pecas import OPOSTO, Peca
 from ..tracado import RUA, placa, plantar
 
@@ -140,12 +141,6 @@ def frente(p, e, x0, x1, z, portoes):
             p.por(x, CHAO + 1, z, "cobblestone").por(x, CHAO + 2, z, "cobblestone_slab[type=bottom]" if x in (x0, x1) else e.luz)
         else:
             p.por(x, CHAO + 1, z, "pale_oak_fence")
-
-
-def comer(p, e, x, y, z, flor):
-    mesa(p, e, x, y, z, flor)
-    assento(p, x - 1, y, z, "east", e.madeira)
-    assento(p, x + 1, y, z, "west", e.madeira)
 
 
 def fogao(p, x, y, z, lado="north", passo=1):

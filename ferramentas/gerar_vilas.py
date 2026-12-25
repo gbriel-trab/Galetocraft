@@ -1,32 +1,52 @@
 """Escreve as vilas do mod: peças, conjuntos, construções e etiquetas de mundo. No fim, roda o conferidor.
 
-Uso: python3 ferramentas/gerar_vilas.py            (escreve em galetocraft/src/main/resources/data)
+Uso: python3 ferramentas/gerar_vilas.py                   (todos os estilos, em galetocraft/src/main/resources/data)
+     python3 ferramentas/gerar_vilas.py estepe            (só este, e o que é de todos)
 
-Para um estilo novo:
-1. escreva vilas/estilos/<nome>.py com um E (os materiais: vilas/kit.py diz o que é cada campo, e o que tem valor já escrito é o da
-   fazenda) e os mesmos nomes do fim de fazenda.py (CASAS, GRANDES, MARCO, TERREIRO, VERDES, BENZEDEIRA, PRACINHA e BIOMAS). O traçado
-   das praças e das ruas (vilas/tracado.py) e as bancas (vilas/barracas.py) servem a todos;
-2. ponha o nome em ESTILOS, aqui embaixo;
-3. em galetocraft_dados/vilas.json, diga em "nomes" quantos nomes de lugar ele tem e em "galetos" quem são os da terra; escreva os nomes em
-   ferramentas/idiomas/vilas.json (vila.lugar.<nome>.<n>) e rode idiomas.py. Cada nome tem de soar bem depois de "Sítio", "Vila" e "Cidade";
-4. se a rua ou a escada for de um bloco que não está em CHAO_DE_RUA (vilas/montagem.py), acrescente lá: a gente só sobe um bloco inteiro em
-   chão de rua, e contorna o resto;
-5. rode isto: cada tamanho é montado 60 vezes, e a vila que sair com encaixe vazio ou banco sem caminho é recusada. Para olhar sem abrir o
-   jogo, ver_vila.py.
+Os estilos são os arquivos de vilas/estilos. Um povo novo é um estilo e mais três arquivos: o roteiro está em vilas/POVO_NOVO.md. Cada
+tamanho é montado 60 vezes, e a vila que sair com encaixe vazio, banco sem caminho ou pouco serviço para os galetos é recusada. Para olhar
+sem abrir o jogo, ver_vila.py.
 """
 import importlib
+import json
 import multiprocessing
 import sys
+from pathlib import Path
 
 import conferir_vilas
 from vilas import montagem
-from vilas.obra import TAMANHOS, Obra, escrever, gerais
+from vilas.jogo import NOSSOS
+from vilas.obra import DADOS, TAMANHOS, Obra, escrever, gerais
 
-ESTILOS = ("fazenda", "praia", "rio", "colonia", "sertao", "serra")
+AQUI = Path(__file__).resolve().parent
+DE_HOJE = ("fazenda", "praia", "rio", "colonia", "sertao", "serra")              # os primeiros, na ordem em que nasceram
+ESTILOS = (*DE_HOJE, *sorted({f.stem for f in (AQUI / "vilas/estilos").glob("*.py")} - {"__init__", *DE_HOJE}))
+SERVICOS = dict(sitio=4, vila=5, cidade=6)                                       # trabalhos diferentes que toda vila oferece aos galetos dela
+
+
+def modulo(estilo):
+    return importlib.import_module("vilas.estilos." + estilo)
+
+
+def tambem_rua():
+    """O que algum estilo pôs na rua fora da lista de todos (E.tambem_rua): a etiqueta do jogo é uma só."""
+    return {b for e in ESTILOS for b in modulo(e).E.tambem_rua}
 
 
 def obra(estilo):
-    return Obra(importlib.import_module("vilas.estilos." + estilo)).tudo()
+    montagem.CHAO |= {b.split(":")[1] for b in tambem_rua()}
+    return Obra(modulo(estilo)).tudo()
+
+
+def povos():
+    """Os povos inteiros, com vila, gente, dados e textos: o índice que o jogo lê. Povo pela metade fica de fora."""
+    r, assets = [], NOSSOS / "assets/galetocraft"
+    for i in ESTILOS:
+        dados = DADOS / "povos" / (i + ".json")
+        if (AQUI / "povos" / (i + ".py")).is_file() and (AQUI / "idiomas" / ("povo_%s.json" % i)).is_file() and dados.is_file() and all(
+                (assets / "gente/povos" / (g["corpo"] + ".geo.json")).is_file() and (assets / "textures/entity/povos" / (g["corpo"] + ".png")).is_file() for g in json.loads(dados.read_text(encoding="utf-8"))["gente"]):
+            r.append(i)
+    return r
 
 
 def provar(estilo):
@@ -37,10 +57,15 @@ def provar(estilo):
         return {}, set(), resumo, "%s de %s, semente %d: %s" % (t, estilo, semente, o_que)
 
     for t in TAMANHOS:                                                          # toda vila tem de sair inteira
+        trabalhos = []
         for semente in range(60):
             postas, vazios = montagem.montar(o, t, semente)
             if vazios:
                 return erro(t, semente, "ficou encaixe vazio: %s" % vazios)
+            todos, perto = montagem.servicos(postas)
+            trabalhos.append(todos)
+            if len(perto) < 4 or len(todos) < SERVICOS[t]:
+                return erro(t, semente, "pouco serviço para os galetos: perto do poleiro só há %s; na vila, %s" % (sorted(perto), sorted(todos)))
             for terreno in ("plano", ("ladeira", "morro", "rio")[semente % 3]) if semente < 4 else ():
                 altura, fundo = montagem.TERRENO[terreno]
                 presos = montagem.presos(montagem.montar(o, t, semente, altura, mar=0 if fundo else montagem.estrada.SEM_MAR)[0], altura)
@@ -51,25 +76,32 @@ def provar(estilo):
             return erro(t, semente, "%d galetos da terra (o combinado é de 2 a 6)" % c["galetos"])
         xs, zs = [p.caixa[i] for p in postas for i in (0, 3)], [p.caixa[i] for p in postas for i in (2, 5)]
         resumo.append("%-7s %-8s %3d peças, %2d portas, %2d bancas, %2d moradores, %d galetos, %d por %d blocos" % (t, estilo, c["peças"], c["casas"], c["banca"], c["gente"], c["galetos"], max(xs) - min(xs) + 1, max(zs) - min(zs) + 1))
+        resumo[-1] += ", de %d a %d serviços (%s)" % (min(map(len, trabalhos)), max(map(len, trabalhos)), " ".join(sorted(set.intersection(*trabalhos))))
     return o.arquivos(), o.calcada(), resumo, None
 
 
-def main():
-    arquivos, calcada, erros = {}, set(), []
+def main(*quais):
+    quais, arquivos, calcada, erros = quais or ESTILOS, {}, set(), []
+    assert set(quais) <= set(ESTILOS), "estilo que não existe; há %s" % ", ".join(ESTILOS)
     with multiprocessing.Pool() as varios:                                      # cada estilo num processador
-        for feitos, dele, resumo, erro in varios.imap(provar, ESTILOS):
+        for feitos, dele, resumo, erro in varios.imap(provar, quais):
             print("\n".join(resumo), flush=True)
             arquivos.update(feitos)
             calcada |= dele
             erros += [erro] if erro else []
     if erros:
         sys.exit("\n".join(erros))
-    arquivos.update(gerais(ESTILOS, calcada))
-    escrever(arquivos)
+    antes = NOSSOS / "data/galetocraft/tags/block/calcada.json"
+    if set(quais) != set(ESTILOS) and antes.is_file():                          # o que os outros calçam continua como estava
+        calcada |= set(json.loads(antes.read_text(encoding="utf-8"))["values"])
+    arquivos.update(gerais(ESTILOS, calcada, tambem_rua()))
+    escrever(arquivos, quais, ESTILOS)
+    (DADOS / "povos.json").write_text(json.dumps(dict(_leia="Os povos do mundo que o jogo conhece. Quem escreve este arquivo é ferramentas/gerar_vilas.py: não mexa nele à mão.", povos=povos()),
+        ensure_ascii=False, indent="\t") + "\n", encoding="utf-8")
     nbt = [v for k, v in arquivos.items() if k.endswith(".nbt")]
-    print("%d peças, %d KB; %d arquivos ao todo" % (len(nbt), sum(map(len, nbt)) // 1024, len(arquivos)))
+    print("%d peças, %d KB; %d arquivos ao todo; povos: %s" % (len(nbt), sum(map(len, nbt)) // 1024, len(arquivos), ", ".join(povos()) or "nenhum"))
     sys.exit(conferir_vilas.main())
 
 
 if __name__ == "__main__":
-    main()
+    main(*sys.argv[1:])

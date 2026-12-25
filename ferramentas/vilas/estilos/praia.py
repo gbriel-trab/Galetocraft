@@ -3,6 +3,7 @@
 As ruas são passarelas de tábua: na areia ficam no chão, e na água viram trapiche.
 """
 from ..kit import *
+from ..moveis_da_casa import comer
 from ..pecas import Peca
 from ..tracado import RUA, placa, plantar
 
@@ -239,12 +240,6 @@ def alpendre(p, e, x0, x1, z0, z1, F, postes, vaos=(), luzes=(), alto=2, poste=T
         p.por(x, F + alto, z0, e.luz + "[hanging=true]")
 
 
-def almoco(p, e, x, y, z, flor):
-    mesa(p, e, x, y, z, flor)
-    assento(p, x - 1, y, z, "east", e.madeira)
-    assento(p, x + 1, y, z, "west", e.madeira)
-
-
 def tecido(c):
     """A madeira que mais lembra a cor da casa: serve de rede e de canoa."""
     return {"light_blue": "warped", "yellow": "bamboo", "pink": "cherry", "cyan": "mangrove"}[c.pano]
@@ -295,7 +290,7 @@ def casa_da_rede(c):
     # dentro
     cama(p, 3, F + 1, 11, "south", c.pano)
     bau(p, 2, F + 1, 12, "north")
-    almoco(p, e, 6, F + 1, 9, "potted_red_tulip")
+    comer(p, e, 6, F + 1, 9, "potted_red_tulip")
     p.por(9, F + 1, 12, "smoker[facing=north,lit=true]").por(8, F + 1, 12, "barrel[facing=up]").por(10, F + 1, 11, "crafting_table").por(10, F + 1, 10, "water_cauldron[level=3]")
     p.por(2, F + 1, 7, "bookshelf").por(2, F + 2, 7, "potted_fern").por(6, F + 1, 12, "decorated_pot")
     prateleira(p, e, 6, F + 3, 12, "north", "cod", "bowl", "honey_bottle")
@@ -357,7 +352,7 @@ def casa_do_defumador(c):
     # dentro
     cama(p, 3, F + 1, 11, "south", c.pano)
     bau(p, 2, F + 1, 12, "north")
-    almoco(p, e, 4, F + 1, 7, "potted_dandelion")
+    comer(p, e, 4, F + 1, 7, "potted_dandelion")
     p.por(5, F + 1, 12, "smoker[facing=north,lit=true]").por(6, F + 1, 12, "barrel[facing=up]").por(6, F + 1, 11, "crafting_table")
     p.por(6, F + 1, 5, "bookshelf").por(6, F + 2, 5, "potted_cornflower")
     prateleira(p, e, 6, F + 3, 7, "west", "cod", "bread", "salmon")
@@ -433,7 +428,7 @@ def casa_do_jangadeiro(c):
     cama(p, 3, F + 1, 12, "south", c.pano)
     cama(p, 5, F + 1, 12, "south", "white")
     bau(p, 4, F + 1, 13, "north")
-    almoco(p, e, 5, F + 1, 8, "potted_orange_tulip")
+    comer(p, e, 5, F + 1, 8, "potted_orange_tulip")
     p.por(8, F + 1, 13, "smoker[facing=west,lit=true]").por(8, F + 1, 12, "barrel[facing=up]").por(8, F + 1, 6, "crafting_table").por(8, F + 1, 7, "water_cauldron[level=3]")
     p.por(2, F + 1, 6, "bookshelf").por(2, F + 2, 6, "potted_fern").por(2, F + 1, 9, "loom[facing=east]").por(2, F + 1, 10, "white_wool")
     prateleira(p, e, 8, F + 3, 12, "west", "cod", "bowl", "salmon")
@@ -500,7 +495,7 @@ def sobrado_do_mirante(c):
     coqueiro(p, 10, C + 1, 16, 9, 4, "west")
     p.por(1, C + 1, 14, "barrel[facing=up]").por(2, C + 1, 14, "water_cauldron[level=3]")
     # dentro
-    almoco(p, e, 5, F + 1, 8, "potted_poppy")
+    comer(p, e, 5, F + 1, 8, "potted_poppy")
     tapete(p, 3, 7, 7, 9, F + 1, c.pano, "white")
     for x in (2, 3):
         assento(p, x, F + 1, 5, "south", e.madeira)
@@ -673,7 +668,7 @@ def farol(c):
     janela(p, e, v, 4, H + 2, 13, "south", alt=2, k=1)
     cama(p, 3, H + 1, 11, "south", "red")
     bau(p, 2, H + 1, 12, "north")
-    almoco(p, e, 5, H + 1, 9, "potted_red_tulip")
+    comer(p, e, 5, H + 1, 9, "potted_red_tulip")
     p.por(7, H + 1, 12, "smoker[facing=north,lit=true]").por(6, H + 1, 12, "barrel[facing=up]").por(7, H + 1, 8, "bookshelf").por(7, H + 2, 8, "potted_fern").por(7, H + 1, 11, "cartography_table")
     prateleira(p, e, 6, H + 3, 12, "north", "spyglass", "cod", "bowl")
     viga(p, e, 2, 7, H + 5, 10, 5)
@@ -896,7 +891,7 @@ def mercado_do_peixe(c):
     cama(p, 3, F + 1, 12, "south", c.pano)
     cama(p, 5, F + 1, 12, "south", "white")
     bau(p, 4, F + 1, 13, "north")
-    almoco(p, e, 11, F + 1, 11, "potted_dandelion")
+    comer(p, e, 11, F + 1, 11, "potted_dandelion")
     p.por(14, F + 1, 13, "smoker[facing=north,lit=true]").por(13, F + 1, 13, "barrel[facing=up]").por(12, F + 1, 13, "water_cauldron[level=3]").por(2, F + 1, 11, "bookshelf").por(2, F + 2, 11, "potted_fern").por(14, F + 1, 11, "crafting_table")
     prateleira(p, e, 13, F + 3, 13, "north", "cod", "bowl", "honey_bottle")
     luz(p, 4, F + 5, 12), luz(p, 11, F + 5, 12)
@@ -954,7 +949,7 @@ def casinhas_listradas(c):
         cama(p, x0 + 2, F + 1, 8, "south", k.pano)
         bau(p, x0 + 1, F + 1, 9, "north") if i == 0 else p.por(x0 + 1, F + 1, 9, "barrel[facing=up]")
         p.por(x0 + 5, F + 1, 9, "smoker[facing=north,lit=true]").por(x0 + 5, F + 1, 8, "crafting_table")
-        almoco(p, e, x0 + 4, F + 1, 5, k.flores[0])
+        comer(p, e, x0 + 4, F + 1, 5, k.flores[0])
         tapete(p, x0 + 2, 4, x0 + 5, 6, F + 1, k.pano, "white")
         prateleira(p, e, x0 + 1, F + 3, 6, "east", *(("cod", "bowl", "honey_bottle"), ("nautilus_shell", "spyglass", "nautilus_shell"), ("salmon", "bread", "bowl"))[i])
         pano_de_parede(p, x0 + 5, F + 3, 7, "west", k.pano)

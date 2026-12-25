@@ -5,7 +5,7 @@ alicerce, que só aparece em ladeira, e a rua fica na mesma altura.
 """
 import math
 import zlib
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from .nbt import Byte
 from .pecas import GIRO, OPOSTO, PASSO, horario
@@ -155,6 +155,11 @@ class Estilo:
     arrimo: str = "cobblestone"                                                  # a beira do aterro
     ponte: str = "spruce_planks"                                                 # por cima d'água ou de uma grota
     estaca: str = "stripped_spruce_log"                                          # e o que segura a ponte
+    tambem_rua: tuple = ()                                                       # blocos de rua ou degrau que faltam em CHAO_DE_RUA (montagem.py)
+    # as bancas (barracas.py)
+    mercadorias: dict = field(default_factory=dict)                              # {ofício: só o que muda em MERCADORIAS}
+    pano: dict = field(default_factory=dict)                                     # {ofício: a madeira da lista escura do toldo, ou o par (escura, clara)}
+    barraca: object = None                                                       # a armação deste povo, no lugar do toldo e do quiosque: (e, ofício) -> Peca
 
     @property
     def cerca(self):
@@ -388,6 +393,11 @@ def banco(p, x, y, z, lado, bloco):
     p.marcar("banco", x, y, z, lado)
 
 
+def servico(p, talento, x, y, z):
+    """Um bloco em que um galeto trabalha, quando não dá para adivinhar pelo que ele é: lenha, mina, obra, pesca (lida.py acha de onde se alcança)."""
+    p.marcar("servico_" + talento, x, y, z)
+
+
 # ------------------------------------------------------------------ dentro
 def cama(p, x, y, z, lado, cor):
     """(x, z) é o pé; a cabeceira fica para o lado dito."""
@@ -590,6 +600,25 @@ def varal(p, e, x, y, z, comprido, panos, eixo="x"):
 
 def lenha(p, x0, z0, x1, z1, y, alto=2, tora="oak_log", eixo="x"):
     p.encher((x0, y, z0), (x1, y + alto - 1, z1), "%s[axis=%s]" % (tora, eixo))
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            servico(p, "lenha", x, y, z)
+
+
+def cantaria(p, x, y, z, pedra="stone_bricks", bruta="cobblestone", giro=0):
+    """Um canto de cortar pedra: a serra no meio, a pilha pronta de um lado e a pedra bruta do outro. (x, z) é onde fica quem trabalha; a pedra, atrás."""
+    v = p.em(x, y, z, giro)
+    v.por(0, 0, 1, "stonecutter[facing=north]").encher((-1, 0, 1), (-1, 1, 1), pedra).por(1, 0, 1, bruta)
+    servico(v, "mina", -1, 0, 1), servico(v, "mina", 1, 0, 1)
+
+
+def conserto(p, e, x, y, z, larg=4, alto=3, parede=None, giro=0):
+    """Um pedaço de parede que ainda está subindo, com o andaime na frente da ponta mais baixa. (x, z) é a ponta alta; quem trabalha fica no norte dela."""
+    v = p.em(x, y, z, giro)
+    for i in range(larg):
+        v.encher((i, 0, 0), (i, max(1, alto - max(0, i - larg + alto)) - 1, 0), parede or e.parede)
+        servico(v, "obra", i, 0, 0)
+    v.encher((larg - 1, 0, -1), (larg - 1, 1, -1), "scaffolding[distance=0,bottom=false]")
 
 
 def poco(p, e, x, y, z, corpo=None, telha=None, abaixo=2):
