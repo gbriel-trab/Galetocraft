@@ -1,11 +1,13 @@
 package br.galetocraft.vila;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 import org.jspecify.annotations.Nullable;
@@ -61,6 +63,27 @@ class PovoTest {
 			}
 			assertTrue(mais - menos <= 1, cidades + " cidades: a rua de uma não é mais cheia que a da outra (de " + menos + " a " + mais + ")");
 		}
+	}
+
+	/** No largo cheio sempre há mais um para dar bom-dia: sem a brecha entre eles, ninguém ouvia conversa nenhuma. */
+	@Test
+	void entreUmBomDiaEOutroSeOuveConversa() {
+		final UUID jogador = new UUID(1, 2);
+		assertTrue(Povo.podeCumprimentar(jogador, 1000, true));
+		assertFalse(Povo.podeOuvir(jogador, 1000 + Rotina.FALA - 1, 2 * Rotina.FALA), "uma fala de cada vez");
+		assertFalse(Povo.podeCumprimentar(jogador, 1000 + Rotina.FALA, true), "o próximo bom-dia espera mais um pouco");
+		assertTrue(Povo.podeOuvir(jogador, 1000 + Rotina.FALA, 2 * Rotina.FALA), "e quem está de prosa aproveita");
+		assertFalse(Povo.podeCumprimentar(jogador, 1000 + DadosDaVila.OI_POR_JOGADOR, true), "ninguém fala por cima dos dois");
+		assertTrue(Povo.podeCumprimentar(jogador, 1000 + 3 * Rotina.FALA, true));
+	}
+
+	@Test
+	void quemSoAcenaNaoCalaNinguem() {
+		final UUID jogador = new UUID(3, 4);
+		assertTrue(Povo.podeCumprimentar(jogador, 1000, false));
+		assertTrue(Povo.podeOuvir(jogador, 1000, 2 * Rotina.FALA));
+		assertFalse(Povo.podeCumprimentar(jogador, 1001, false), "a praça inteira não acena de uma vez");
+		assertTrue(Povo.podeCumprimentar(jogador, 1000 + DadosDaVila.OI_POR_JOGADOR, false), "acenar não atrapalha quem conversa");
 	}
 
 	@Test
