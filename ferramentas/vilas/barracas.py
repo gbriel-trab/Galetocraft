@@ -8,7 +8,7 @@ from .pecas import Peca
 
 VENDEDOR = (2, 0, 2)
 # o que fica nos lugares da barraca: c1 e c3 são os balcões dos lados, t1 e t3 o que vai em cima deles, f0..f4 a fileira do fundo
-# (em pé, de baixo para cima), l e r o que fica encostado do lado de fora
+# (em pé, de baixo para cima), l e r o que fica encostado do lado de fora. "=isto,aquilo,isto" é uma prateleira com três coisas à mostra
 MERCADORIAS = {
     "bodega": dict(c1="barrel[facing=up]", c3="barrel[facing=north]", t1="potted_fern", t3="candle[candles=3,lit=false]", f1=("barrel[facing=north]", "spruce_shelf[facing=north]"),
                    f2=("composter[level=7]",), f3=("barrel[facing=up]", "barrel[facing=north]"), l="decorated_pot", r="barrel[facing=up]"),
@@ -43,14 +43,12 @@ def mercadorias(e, oficio):
 def mercadoria(p, e, oficio, fundo=3):
     """O que está à venda, no lugar de sempre."""
     m = mercadorias(e, oficio)
-    for x, k in ((1, "c1"), (3, "c3")):
-        p.por(x, 0, 1, m[k])
-        if m["t" + k[1]]:
-            p.por(x, 1, 1, m["t" + k[1]])
-    for x, k in ((1, "f1"), (2, "f2"), (3, "f3")):
-        for h, b in enumerate(m[k]):
-            if b:
-                p.por(x, h, fundo, b)
+    for x, z, pilha in ((1, 1, (m["c1"], m["t1"])), (3, 1, (m["c3"], m["t3"])), (1, fundo, m["f1"]), (2, fundo, m["f2"]), (3, fundo, m["f3"])):
+        for h, b in enumerate(pilha):
+            if b.startswith("="):
+                prateleira(p, e, x, h, z, "north", *b[1:].split(","))
+            elif b:
+                p.por(x, h, z, b)
     p.por(0, 0, 1, m["l"]).por(4, 0, 1, m["r"])                                 # atrás deles, em z = 2, passa quem vende: dos dois lados, porque na ladeira o morro pode tapar um
 
 

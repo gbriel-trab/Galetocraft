@@ -422,7 +422,7 @@ def mesa(p, e, x, y, z, em_cima=None):
 
 def prateleira(p, e, x, y, z, lado, *coisas):
     """Prateleira de parede com até três coisas à mostra. lado: para onde ela olha; a parede fica atrás."""
-    itens = [dict(Slot=Byte(i), id="minecraft:" + c, count=1) for i, c in enumerate(coisas) if c]
+    itens = [dict(Slot=Byte(i), id=c if ":" in c else "minecraft:" + c, count=1) for i, c in enumerate(coisas) if c]
     p.por(x, y, z, "%s[facing=%s]" % (e.prateleira, lado), dict(id="minecraft:shelf", Items=itens, align_items_to_bottom=True))
 
 
