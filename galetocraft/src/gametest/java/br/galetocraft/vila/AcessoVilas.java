@@ -226,12 +226,14 @@ public final class AcessoVilas {
 		return DadosDaVila.NO_MAXIMO;
 	}
 
+	/** Quanto a busca trabalha, da vez mais rápida à mais demorada: não é o tempo do relógio, que com a máquina cheia conta também a espera pela vez. */
 	public static long[] medir(ServerLevel mundo, BlockPos daqui, int raio, int vezes) {
+		final ThreadMXBean trabalho = ManagementFactory.getThreadMXBean();
 		final long[] t = new long[vezes];
 		for (int i = 0; i < vezes; i++) {
-			final long antes = System.nanoTime();
+			final long antes = trabalho.getCurrentThreadCpuTime();
 			Vilas.maisPerto(mundo, daqui, raio);
-			t[i] = System.nanoTime() - antes;
+			t[i] = trabalho.getCurrentThreadCpuTime() - antes;
 		}
 		Arrays.sort(t);
 		return t;
