@@ -3,6 +3,7 @@
 O que todo estilo oferece ao traçado está no fim do arquivo: CASAS, GRANDES, MARCO, TERREIRO, VERDES, BENZEDEIRA e PRACINHA.
 """
 from ..kit import *
+from ..moveis_da_casa import comer
 from ..pecas import Peca
 
 PEDRA = mistura("cobblestone*2|stone_bricks|andesite")
@@ -72,12 +73,6 @@ def cozinha(p, x, y, z, lado="north", passo=1):
     p.por(x, y, z, "smoker[facing=%s,lit=true]" % lado).por(x - passo, y, z, "barrel[facing=up]")
 
 
-def jantar(p, e, x, y, z, flor):
-    mesa(p, e, x, y, z, flor)
-    assento(p, x - 1, y, z, "east", e.madeira)
-    assento(p, x + 1, y, z, "west", e.madeira)
-
-
 # ------------------------------------------------------------------ casas (13 a 17 de frente, até 21 de fundo)
 def casa_da_varanda(c):
     """Onze de frente, varanda de ponta a ponta, horta e varal no quintal."""
@@ -121,7 +116,7 @@ def casa_da_varanda(c):
     # dentro
     cama(p, 3, F + 1, 11, "south", c.pano)
     bau(p, 2, F + 1, 12, "north")
-    jantar(p, e, 6, F + 1, 10, "potted_poppy")
+    comer(p, e, 6, F + 1, 10, "potted_poppy")
     cozinha(p, 9, F + 1, 12)
     p.por(10, F + 1, 11, "crafting_table")
     p.por(2, F + 1, 8, "bookshelf").por(2, F + 2, 8, "potted_fern")
@@ -191,7 +186,7 @@ def casa_do_ipe(c):
     p.por(4, F + 1, 5, e.madeira + "_slab[type=top]").por(4, F + 2, 5, "potted_blue_orchid")
     bau(p, 2, F + 1, 8, "east")
     p.encher((3, F + 1, 8), (5, F + 1, 9), c.pano + "_carpet")
-    jantar(p, e, 5, F + 1, 13, "potted_allium")
+    comer(p, e, 5, F + 1, 13, "potted_allium")
     cozinha(p, 13, F + 1, 15)
     p.por(14, F + 1, 14, "crafting_table").por(14, F + 1, 13, "water_cauldron[level=3]")
     p.por(2, F + 1, 15, "bookshelf").por(3, F + 1, 15, "bookshelf").por(2, F + 2, 15, "potted_fern")
@@ -291,7 +286,7 @@ def sobrado(c):
     p.por(9, C + 1, 13, "barrel[facing=up]").por(10, C + 1, 13, "water_cauldron[level=3]")
     roca(p, 8, 16, 11, 18, C, ("beetroots[age=3]", "carrots[age=7]", None, "potatoes[age=7]"), agua=10)
     # dentro
-    jantar(p, e, 6, F + 1, 8, "potted_red_tulip")
+    comer(p, e, 6, F + 1, 8, "potted_red_tulip")
     tapete(p, 4, 7, 8, 9, F + 1, c.pano, "white")
     p.por(2, F + 1, 6, "bookshelf").por(2, F + 2, 6, "bookshelf").por(2, F + 1, 8, "crafting_table")
     for x in (6, 7, 8):
@@ -362,7 +357,7 @@ def casa_do_forno(c):
     # dentro
     cama(p, 3, F + 1, 11, "south", c.pano)
     bau(p, 2, F + 1, 12, "north")
-    jantar(p, e, 3, F + 1, 8, "potted_dandelion")
+    comer(p, e, 3, F + 1, 8, "potted_dandelion")
     p.por(5, F + 1, 12, "smoker[facing=north,lit=true]").por(6, F + 1, 6, "bookshelf").por(6, F + 2, 6, "potted_poppy")
     # quem mora aqui faz pão: o bolo do dia e as prateleiras cheias
     p.por(6, F + 1, 7, "barrel[facing=up]").por(6, F + 1, 8, "barrel[facing=up]").por(6, F + 2, 8, "cake").por(2, F + 1, 6, "decorated_pot")
@@ -694,7 +689,7 @@ def casas_geminadas(c):
         cama(p, x0 + 2, F + 1, 8, "south", k.pano)
         bau(p, x0 + 1, F + 1, 9, "north") if i == 0 else p.por(x0 + 1, F + 1, 9, "barrel[facing=up]")
         p.por(x0 + 5, F + 1, 9, "smoker[facing=north,lit=true]").por(x0 + 5, F + 1, 8, "crafting_table")
-        jantar(p, e, x0 + 4, F + 1, 5, k.flores[0])
+        comer(p, e, x0 + 4, F + 1, 5, k.flores[0])
         tapete(p, x0 + 2, 4, x0 + 5, 6, F + 1, k.pano, "white")
         prateleira(p, e, x0 + 1, F + 3, 6, "east", *(("bread", "bowl", "honey_bottle"), ("book", "clock", "book"), ("flower_pot", "apple", "bowl"))[i])
         pano_de_parede(p, x0 + 5, F + 3, 7, "west", k.pano)
@@ -789,7 +784,7 @@ def armazem(c):
     cama(p, 13, S + 1, 11, "south", c.pano)
     cama(p, 11, S + 1, 11, "south", "white")
     bau(p, 12, S + 1, 12, "north")
-    jantar(p, e, 5, S + 1, 5, "potted_fern")
+    comer(p, e, 5, S + 1, 5, "potted_fern")
     tapete(p, 9, 5, 13, 9, S + 1, c.pano, "white")
     p.por(14, S + 1, 7, "jukebox").por(14, S + 1, 6, "bookshelf").por(14, S + 1, 8, "bookshelf").por(14, S + 2, 6, "potted_fern").por(14, S + 2, 8, "potted_red_tulip")
     for x in (10, 11, 12):

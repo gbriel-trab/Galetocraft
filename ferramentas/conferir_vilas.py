@@ -262,7 +262,7 @@ class Conferidor:
                 self.erro(c, "conjunto que ninguém pede")
             usadas |= {ident(w["element"].get("location", "")) for w in (self.json("worldgen/template_pool", c) or {"elements": []})["elements"]}
         for i in self.todos("structure", ".nbt"):
-            if i not in usadas:
+            if i not in usadas and i.startswith("galetocraft:vila/"):            # planta solta e lugar de outro tipo não são de vila
                 self.erro(i, "peça que não está em conjunto nenhum")
 
     def tudo(self):

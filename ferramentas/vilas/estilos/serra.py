@@ -5,6 +5,7 @@ O chão sobe e desce, e isso é a graça dela: escadinha, muro de arrimo com mus
 bica, samambaia e ipê.
 """
 from ..kit import *
+from ..moveis_da_casa import comer
 from ..pecas import OPOSTO, Peca
 from ..tracado import RUA, fim_de_rua, placa, plantar
 
@@ -234,12 +235,6 @@ def piano(p, x, y, z, lado):
     p.por(x + dx * 2, y, z + dz * 2, "dark_oak_slab[type=bottom]")
 
 
-def comer(p, x, y, z, flor):
-    mesa(p, E, x, y, z, flor)
-    assento(p, x - 1, y, z, "east", E.madeira)
-    assento(p, x + 1, y, z, "west", E.madeira)
-
-
 # ------------------------------------------------------------------ o terreno
 def murada(p, pontos, y, semente=1, quinas=()):
     """O muro de pedra que segura a terra: desce até o fundo da peça e, em cima, leva uma mureta com musgo, samambaia e vaso. É ele que aparece para
@@ -377,7 +372,7 @@ def casa_do_arco(c):
     p.encher((5, S, 5), (5, S, 7), "air")
     for x in (4, 6):
         p.encher((x, S + 1, 5), (x, S + 1, 7), e.cerca)
-    comer(p, 8, F + 1, 6, a.flores[0])
+    comer(p, E, 8, F + 1, 6, a.flores[0])
     filtro(p, 10, F + 1, 4)
     tapete(p, 7, 5, 9, 7, F + 1, a.pano, "white")
     fogao_a_lenha(p, 10, F + 1, 11, "west", -1)
@@ -505,7 +500,7 @@ def sobrado(c):
     pano_de_parede(p, 2, F + 3, 8, "east", c.pano), pano_de_parede(p, 14, F + 3, 8, "west", "white", cores[1].pano)
     # o piano da sala
     piano(p, 3, F + 1, 11, "north")
-    comer(p, 13, F + 1, 8, c.flores[0])
+    comer(p, E, 13, F + 1, 8, c.flores[0])
     p.por(14, F + 1, 11, "barrel[facing=up]").por(14, F + 2, 11, "potted_fern")
     prateleira(p, e, 13, F + 3, 11, "north", "bread", "bowl", "honey_bottle")
     filtro(p, 14, F + 1, 5)
@@ -637,7 +632,7 @@ def casa_do_oleiro(c):
     luz(p, 9, P, 5), luz(p, 7, P, 8)
     # a sala com a cama
     cama(p, 9, P + 1, 10, "south", a.pano), cama(p, 10, P + 1, 10, "south", a.pano)
-    comer(p, 9, P + 1, 7, a.flores[0])
+    comer(p, E, 9, P + 1, 7, a.flores[0])
     tapete(p, 7, 6, 9, 8, P + 1, a.pano, "white")
     bau(p, 6, P + 1, 11, "north"), filtro(p, 10, P + 1, 5)
     p.por(7, P + 1, 11, "bookshelf").por(7, P + 2, 11, "candle[candles=3,lit=true]")

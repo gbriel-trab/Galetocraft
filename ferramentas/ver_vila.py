@@ -2,6 +2,7 @@
 
 Uso: python3 ferramentas/ver_vila.py <estilo> <planta> [cor] [saida.png] [dia|tarde|noite]
      python3 ferramentas/ver_vila.py <estilo> sitio|vila|cidade [semente] [saida.png] [dia|tarde|noite] [plano|ladeira|morro|rio]
+     python3 ferramentas/ver_vila.py formas [saida.png]                  (as formas prontas de vilas/formas.py)
 
 No fim pode vir o chão do lugar (sand, red_sand, grass_block…): o estilo que mora em mais de um chão se vê em cada um deles.
 """
@@ -9,7 +10,7 @@ import importlib
 import math
 import sys
 
-from vilas import desenho as D, montagem
+from vilas import desenho as D, formas, montagem
 from vilas.kit import CHAO, DO_LUGAR
 
 
@@ -65,7 +66,20 @@ def olhar_vila(obra, tamanho, semente, saida, hora="dia", terreno="plano", solo=
     D.folha(fotos, 2).save(saida)
 
 
+def olhar_formas(saida, larg=460, alto=340):
+    fotos = []
+    for p in formas.amostras().values():
+        X, Y, Z = p.tam
+        cena = D.Cena({k: v[:2] for k, v in p.b.items() if v[0] != "minecraft:air"}, chao=CHAO, folga=2)
+        k = min(larg / (X + Z) / .75, alto / ((X + Z) * .36 + (max(y for _, y, _ in p.b) - CHAO) * .9))
+        fotos.append(cena.pintar(D.aerea((X / 2, CHAO + (max(y for _, y, _ in p.b) - CHAO) * .42, Z / 2), 30, 28, k, larg, alto), larg, alto, "dia"))
+    D.folha(fotos, 4).save(saida)
+
+
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["formas"]:
+        olhar_formas(*sys.argv[2:3] or ["formas.png"])
+        sys.exit()
     estilo, planta, n, saida, hora, *resto = sys.argv[1:] + ["", "", "0", "vila.png", "dia"][len(sys.argv) - 1:]
     if planta in ("sitio", "vila", "cidade"):
         from gerar_vilas import obra

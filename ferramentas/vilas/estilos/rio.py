@@ -3,6 +3,7 @@
 As ruas são estivas: toras deitadas na lama, uma ao lado da outra. Na água elas viram trapiche.
 """
 from ..kit import *
+from ..moveis_da_casa import comer
 from ..pecas import Peca
 from ..tracado import RUA, placa, plantar
 
@@ -182,12 +183,6 @@ def franja(p, t, fora=()):
     for (x, z), (_, y, tipo, _) in t.c.items():
         if tipo in "be" and any((x + a, z + b) not in t.c for a, b in PASSO.values()) and (x, z) not in fora and p.ver(x, y - 1, z) is None and acaso(x, y, z, 91) < .8:
             p.por(x, y - 1, z, "hanging_roots")
-
-
-def comer(p, e, x, y, z, flor):
-    mesa(p, e, x, y, z, flor)
-    assento(p, x - 1, y, z, "east", e.madeira)
-    assento(p, x + 1, y, z, "west", e.madeira)
 
 
 def frente(p, e, x0, x1, z, portoes):
