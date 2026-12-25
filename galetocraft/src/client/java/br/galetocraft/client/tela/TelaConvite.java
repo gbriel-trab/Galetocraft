@@ -119,7 +119,10 @@ public class TelaConvite extends TelaBase {
 	public void removed() {
 		super.removed();
 		final Minecraft mc = Minecraft.getInstance();
-		if (!respondeu && mc.player != null)
+		if (!respondeu && mc.player != null) {
+			esperando = null;
+			ClientPlayNetworking.send(new Estreia.Depois());
 			mc.player.displayClientMessage(Textos.t("estreia.depois", br.galetocraft.client.GaletocraftClient.TECLA_LANCAR.getTranslatedKeyMessage()), true);
+		}
 	}
 }
