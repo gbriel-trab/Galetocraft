@@ -1166,7 +1166,7 @@ public final class VilaCena implements CenaNoJogo {
 		}
 		palco.comando("time set 3000");
 		palco.log(String.format(Locale.ROOT, "montar um quadro no largo: %.2f ms de dia com %d pessoas, %.2f ms de noite com %d", ms[0], vistos[0], ms[1], vistos[1]));
-		palco.conferir(ms[0] - ms[1] < 5, String.format(Locale.ROOT, "%s: a gente toda pesa pouco no quadro (%.2f ms)", l.tamanho, ms[0] - ms[1]));
+		palco.conferir(ms[0] - ms[1] < ms[0] / 3, String.format(Locale.ROOT, "%s: a gente toda pesa menos de um terço do quadro (%.2f ms de %.2f)", l.tamanho, ms[0] - ms[1], ms[0]));
 	}
 
 	static double tickDoMeio(Palco palco) {
