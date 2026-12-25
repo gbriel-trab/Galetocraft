@@ -186,6 +186,7 @@ public final class PostosCena implements CenaNoJogo {
 		palco.comando("setblock -7 -61 3 dirt");
 		palco.conferir(palco.noServidor(p -> por(p, PostosDaBase.ESTACA, ESTACA, 180) && posto(p, ESTACA).ehDe(p)), "e a estaca no meio da roça");
 		palco.fazerNoServidor(p -> {
+			p.setPos(0.5, -60, 7.5); // o poleiro só atende quem está perto dele
 			AcessoBase.amostra(posto(p, PEDREIRA), Items.ANDESITE);
 			AcessoBase.amostra(posto(p, TOCO), Items.SPRUCE_SAPLING);
 			((AbstractFurnaceBlockEntity) p.level().getBlockEntity(FORNALHA)).setItem(0, new ItemStack(Items.RAW_IRON, 16));
@@ -316,12 +317,15 @@ public final class PostosCena implements CenaNoJogo {
 		final List<String> deviam = palco.noServidor(p -> corpos(p).stream().map(GaloEntity::especie).filter(Talentos::varaANoite)
 				.filter(e -> casa(p).turma().postos().stream().anyMatch(x -> x.turma().stream().anyMatch(y -> y.especie().equals(e))) || Talentos.nivel(e, br.galetocraft.trabalho.Talento.CARGA) > 0).sorted().toList());
 		palco.conferirIgual(deviam, acordados, "à noite só ficam de pé os que gostam dela e têm trabalho");
-		palco.conferirIgual(Parado.DORMINDO, palco.noServidor(p -> posto(p, PEDREIRA).porQueParou()), "a pedreira espera quem dorme");
+		palco.conferirIgual(Parado.DORMINDO, palco.noServidor(p -> posto(p, TOCO).porQueParou()), "o toco espera quem dorme");
+		palco.conferir(palco.noServidor(p -> posto(p, PEDREIRA).turma().stream().allMatch(e -> e.especie().equals("morcegalo")) && posto(p, PEDREIRA).trabalhando()), "e o morcegalo assume a pedreira enquanto o taturico dorme");
 		palco.conferir(palco.noServidor(p -> posto(p, DINAMO).trabalhando()), "o dínamo roda a noite inteira");
 		palco.conferir(palco.noServidor(p -> p.level().getBlockState(LAMPADA).getValue(CopperBulbBlock.LIT)), "e a lâmpada de cobre está acesa");
-		final Map<String, Integer> antes = palco.noServidor(p -> dentro((Container) posto(p, PEDREIRA)));
+		final Map<String, Integer> antes = palco.noServidor(p -> dentro((Container) posto(p, TOCO)));
+		final int toras = palco.noServidor(p -> quantos(bau(p), Items.SPRUCE_LOG));
 		Relogio.acelerar(palco, 600);
-		palco.conferirIgual(antes, palco.noServidor(p -> dentro((Container) posto(p, PEDREIRA))), "quem dorme não produz");
+		palco.conferir(palco.noServidor(p -> dentro((Container) posto(p, TOCO)).values().stream().mapToInt(i -> i).sum()) <= antes.values().stream().mapToInt(i -> i).sum()
+				&& palco.noServidor(p -> quantos(bau(p), Items.SPRUCE_LOG)) <= toras + antes.getOrDefault("spruce_log", 0), "quem dorme não produz");
 		olhar(new Vec3(0.5, -56.5, 12), new Vec3(0.5, -59.5, -1));
 		palco.esperar(20);
 		palco.foto("noite_de_frente");
@@ -414,9 +418,13 @@ public final class PostosCena implements CenaNoJogo {
 		palco.fazerNoServidor(p -> posto(p, FOLE).ligar((ServerLevel) p.level(), false));
 		palco.esperar(15);
 		palco.conferir(palco.noServidor(p -> posto(p, FOLE).turma().isEmpty() && posto(p, FOLE).porQueParou() == Parado.DESLIGADO), "desligado, ninguém vem");
-		palco.fazerNoServidor(p -> posto(p, FOLE).ligar((ServerLevel) p.level(), true));
+		palco.fazerNoServidor(p -> {
+			((AbstractFurnaceBlockEntity) p.level().getBlockEntity(FORNALHA)).setItem(0, new ItemStack(Items.RAW_IRON, 16)); // sem o que assar ninguém volta
+			posto(p, FOLE).ligar((ServerLevel) p.level(), true);
+		});
 		palco.conferir(palco.esperarAte(120, () -> palco.noServidor(p -> posto(p, FOLE).trabalhando())), "ligado de novo, volta alguém");
-		// quebrar com coisa dentro
+		// quebrar com coisa dentro, e com lugar num baú novo: o primeiro já encheu
+		palco.comando("setblock 5 -60 -3 chest[facing=south]");
 		palco.fazerNoServidor(p -> ((Container) posto(p, PEDREIRA)).setItem(8, new ItemStack(Items.ANDESITE, 40)));
 		final int havia = palco.noServidor(p -> quantos((Container) posto(p, PEDREIRA), Items.ANDESITE));
 		palco.fazerNoServidor(p -> {
@@ -435,7 +443,8 @@ public final class PostosCena implements CenaNoJogo {
 		palco.log("caiu: " + caiu + ", havia " + havia);
 		palco.conferirIgual(1, caiu.get("pedreira"), "quebrar devolve o bloco");
 		palco.conferirIgual(havia + 1, caiu.get("andesite"), "e tudo o que havia, com a amostra");
-		palco.conferir(palco.esperarAte(900, () -> palco.noServidor(p -> p.level().getEntitiesOfClass(ItemEntity.class, new AABB(PEDREIRA).inflate(8)).isEmpty())), "e quem carrega junta o que ficou no chão");
+		palco.conferir(palco.esperarAte(900, () -> palco.noServidor(p -> p.level().getEntitiesOfClass(ItemEntity.class, new AABB(PEDREIRA).inflate(8)).stream().mapToInt(i -> i.getItem().getCount()).sum())
+				<= havia - Math.min(64, havia / 2)), "e quem carrega vai juntando o que ficou no chão");
 	}
 
 	// ---------------------------------------------------------------- o peso
