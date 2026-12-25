@@ -13,6 +13,7 @@ import java.util.UUID;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import br.galetocraft.rinha.GerenciadorRinhas;
@@ -226,12 +227,19 @@ final class Povo {
 			mundo.setBlock(banca.getBlockPos(), estado.setValue(BancaBlock.ABERTA, aberta), Block.UPDATE_ALL);
 	}
 
+	/** Quem chega de longe já encontra todo mundo na rua; quem não coube nela, ou ia surgir na frente dele, sai pela porta: um agora e os outros depois. */
 	private static void cuidarDaCasa(ServerLevel mundo, LugarMemoria casa, boolean chegou, int hora) {
-		for (int vaga = 0; vaga < casa.gente(); vaga++)
-			if (casa.pessoa(vaga) == null && Morador.saiDeCasa(mundo, casa, vaga, hora) && (chegou || mundo.getGameTime() >= casa.proxima)) {
-				Morador.chamar(mundo, casa, vaga, chegou, hora);
+		if (chegou)
+			faltam(mundo, casa, hora).forEach(vaga -> Morador.chamar(mundo, casa, vaga, true, hora));
+		if (mundo.getGameTime() >= casa.proxima)
+			faltam(mundo, casa, hora).findFirst().ifPresent(vaga -> {
+				Morador.chamar(mundo, casa, vaga, false, hora);
 				casa.proxima = mundo.getGameTime() + 100;
-			}
+			});
+	}
+
+	private static IntStream faltam(ServerLevel mundo, LugarMemoria casa, int hora) {
+		return IntStream.range(0, casa.gente()).filter(vaga -> casa.pessoa(vaga) == null && Morador.saiDeCasa(mundo, casa, vaga, hora));
 	}
 
 	/** As luzes não esperam ninguém chegar perto: de longe já se vê a vila acesa. */

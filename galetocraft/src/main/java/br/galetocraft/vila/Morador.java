@@ -44,7 +44,7 @@ final class Morador extends Rotina {
 
 	/**
 	 * Quem já está por perto a vê sair pela porta; quem chega de longe já a encontra na rua. Só que a rua pode ficar bem mais perto de
-	 * quem joga do que a casa dela: se ela fosse surgir na frente dele, fica para dali a pouco, e sai pela porta.
+	 * quem joga do que a casa dela: se ela fosse surgir na frente dele, fica em casa, e sai pela porta.
 	 */
 	static void chamar(ServerLevel mundo, LugarMemoria casa, int vaga, boolean chegou, int hora) {
 		final List<Povo.Porta> portas = Povo.portas(mundo, casa, vaga);
