@@ -247,7 +247,7 @@ public abstract class TelaBase extends Screen {
 	/** Igual, escolhendo quanto da altura da caixa o galeto ocupa. */
 	static void modelo(GuiGraphics g, String especie, int x1, int y1, int x2, int y2, int mouseX, int mouseY, float ocupacao) {
 		final LivingEntity e = MODELOS.computeIfAbsent(especie, TelaBase::criarModelo);
-		if (e == null)
+		if (e == null || !cabe(x1, y1, x2, y2))
 			return;
 		andarRelogio(e);
 		final float altura = Math.max(1.0f, e.getBbHeight());
@@ -301,8 +301,15 @@ public abstract class TelaBase extends Screen {
 		return estado;
 	}
 
+	/** Numa janela minúscula não sobra lugar para o retrato, e o Minecraft fecha o jogo com uma caixa pelo avesso. */
+	static boolean cabe(int x1, int y1, int x2, int y2) {
+		return x2 > x1 && y2 > y1;
+	}
+
 	/** {@code centro} (em blocos, a partir dos pés) fica no meio da caixa. */
 	private static void desenhar(GuiGraphics g, LivingEntityRenderState estado, float escala, Vector3f centro, float inclinacao, int x1, int y1, int x2, int y2) {
+		if (!cabe(x1, y1, x2, y2))
+			return;
 		final Quaternionf camera = new Quaternionf().rotateX(inclinacao * Mth.DEG_TO_RAD);
 		g.submitEntityRenderState(estado, escala, centro, new Quaternionf().rotateZ((float) Math.PI).mul(camera), camera, x1, y1, x2, y2);
 	}
