@@ -145,6 +145,8 @@ public final class ChefesCena implements CenaNoJogo {
 		palco.conferir(palco.noServidor(p -> !p.level().getEntity(id).shouldBeSaved()), "o corpo não é salvo no mundo");
 
 		// a mão, a tecla R, o tapa e a Pena
+		palco.comando("tp @p 0.5 -60 2.3 0 12");
+		palco.esperar(6);
 		palco.contexto.getInput().pressMouse(1);
 		palco.esperar(6);
 		palco.conferirIgual(1, TOCOU.get(), "tocar nele com a mão chama o chefe uma vez");
@@ -258,7 +260,7 @@ public final class ChefesCena implements CenaNoJogo {
 	/** Bate até a parte seguinte da luta: o Vigor dele fica um pouco acima do risco, e o próximo golpe o encosta. */
 	private void ateOProximoRisco(int limite) {
 		final int antes = riscos();
-		for (int i = 0; i < limite && riscos() == antes && LutaDeTeste.suaVez(palco); i++) {
+		for (int i = 0; i < limite && LutaDeTeste.suaVez(palco) && riscos() == antes; i++) {
 			palco.fazerNoServidor(p -> {
 				AcessoRinha.descansarSeus(p);
 				AcessoRinha.pertoDoRisco(p);
@@ -271,7 +273,7 @@ public final class ChefesCena implements CenaNoJogo {
 
 	private void vencer() {
 		LutaDeTeste.ateOFim(palco, true);
-		palco.esperarAte(100, () -> palco.tela().equals("nenhuma"));
+		palco.esperarAte(400, () -> palco.tela().equals("nenhuma") && !palco.noServidor(GerenciadorRinhas::emCena));
 	}
 
 	private void dono() {
@@ -356,7 +358,7 @@ public final class ChefesCena implements CenaNoJogo {
 				resta[0] = Math.max(0, resta[0] - galetos);
 			}
 		};
-		if (!abriu("o de todos", marcar(Desafio.Tipo.MUTIRAO, "Boi Teimoso", Chefes.deTodos("Boi Teimoso", 1.5f, poco, p -> embalos.incrementAndGet()), null, 3, "castoroco:50")))
+		if (!abriu("o de todos", marcar(Desafio.Tipo.MUTIRAO, "Mutirão de prova", Chefes.deTodos("Mutirão de prova", 1.5f, poco, p -> embalos.incrementAndGet()), null, 3, "castoroco:50")))
 			return;
 		LutaDeTeste.suaVez(palco);
 		palco.foto("poco_cheio");

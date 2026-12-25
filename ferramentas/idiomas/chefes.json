@@ -7,7 +7,7 @@
 
   "rinha.tela.riscos": ["Nenhum golpe passa de um risco da barra. Ali a luta muda.", "No move goes past a mark on the bar. There the fight changes."],
 
-  "chefe.dono.metade": ["Na metade ele chama ajuda", "Calls for help at half"],
+  "chefe.dono.metade": ["Na metade chama ajuda", "Calls for help at half"],
   "chefe.dono.espera": ["%s volta quando este cair", "%s returns when this one falls"],
 
   "chefe.lenda.carimbo.1": ["CANTO DO VENTO", "SONG OF WIND"],
