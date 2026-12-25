@@ -150,8 +150,9 @@ public final class CantoCena implements CenaNoJogo {
 		palco.esperar(120);
 		palco.conferir(palco.noServidor(p -> ((net.minecraft.server.level.ServerLevel) p.level()).getEntity(id) == null), "longe, o pedaço do mundo do Wukocó fecha");
 		palco.comando("tp @p 0.5 -60 0.5 0 0");
-		palco.esperar(80);
-		palco.conferir(palco.noServidor(p -> ((net.minecraft.server.level.ServerLevel) p.level()).getEntity(id) != null), "de volta, ele ainda está lá");
+		palco.conferir(palco.esperarComFolga(() -> palco.noServidor(p -> ((net.minecraft.server.level.ServerLevel) p.level()).getEntity(id) != null)), "de volta, ele ainda está lá");
+		palco.acordar(48); // é até onde os encontros procuram lugar
+		palco.esperar(40);
 		palco.conferir(palco.noCliente(mc -> Cantoria.ultima()) == primeira && penas(palco).isEmpty(), "e não canta de novo");
 		Relogio.semGaletos(palco);
 	}
