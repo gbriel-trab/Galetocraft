@@ -133,6 +133,8 @@ public class TelaMestre extends TelaBase {
 
 	/** De corpo inteiro e de pé no chão da prancha, olhando para o mouse. Sem a plaquinha do nome, que já está escrito em cima. */
 	private void retrato(GuiGraphics g, LivingEntity quem, int x1, int y1, int x2, int y2, int mx, int my) {
+		if (!cabe(x1, y1, x2, y2))
+			return;
 		final EntityRenderState e = minecraft.getEntityRenderDispatcher().getRenderer(quem).createRenderState(quem, 1);
 		e.lightCoords = 15728880;
 		e.shadowPieces.clear();
