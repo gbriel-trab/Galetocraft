@@ -5,6 +5,7 @@ import java.util.List;
 
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.itens.ItemDoTerreiro;
+import br.galetocraft.rival.Rivais;
 import br.galetocraft.texto.Textos;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -52,7 +53,7 @@ public final class QuireraItem extends ItemDoTerreiro {
 		if (chao == null)
 			return nao(jogador, "quirera.no_chao");
 		final List<GaloEntity> perto = mundo.getEntitiesOfClass(GaloEntity.class, AABB.ofSize(chao, 2 * BLOCOS, 2 * BLOCOS, 2 * BLOCOS),
-				g -> g.desafiavel() && g.capturavel() && g.distanceToSqr(chao) <= BLOCOS * BLOCOS);
+				g -> g.desafiavel() && g.capturavel() && (!g.papel().rival() || Rivais.ehRival(g, jogador)) && g.distanceToSqr(chao) <= BLOCOS * BLOCOS);
 		final GaloEntity quem = perto.stream().filter(QuireraGoal::comFome).sorted(Comparator.comparingDouble(g -> g.distanceToSqr(chao))).limit(OLHA)
 				.filter(g -> alcanca(g, chao)).findFirst().orElse(null);
 		if (quem == null)
