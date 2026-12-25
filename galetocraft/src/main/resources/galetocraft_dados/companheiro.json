@@ -9,11 +9,13 @@
 		"colheita": [2, 3, 4, 5],
 		"alforje": [9, 18, 27, 36]
 	},
-	"_perto": "Até quantos blocos vale o que ele faz sozinho: puxar o que caiu (carga), regar (rega), procurar veio (faro).",
+	"_perto": "Até quantos blocos vale o que ele faz sozinho: puxar o que caiu (carga), regar (rega), procurar veio (faro), clarear o escuro (fogo e energia, até 15).",
 	"perto": {
 		"carga": [5, 8, 11, 14],
 		"rega": [4, 8, 12, 16],
-		"faro": [6, 12, 18, 24]
+		"faro": [6, 12, 18, 24],
+		"fogo": [9, 11, 13, 14],
+		"energia": [12, 13, 14, 15]
 	},
 	"_ticks": "Quanto tempo leva cada um, em ticks (20 = 1 segundo), para um galeto de ritmo 1. O ritmo divide: ritmo 4 leva um quarto do tempo.",
 	"ticks": {

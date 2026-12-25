@@ -37,6 +37,7 @@ import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -77,7 +78,7 @@ public final class Companheiro {
 		final Map<Talento, Integer> feitos = new EnumMap<>(Talento.class);
 		final Cuidado.Sossego sossego = new Cuidado.Sossego();
 		int gestoEm, gravaEm, farejaEm, curou;
-		Andamento mandado = Andamento.A_TOA;
+		Andamento mandado = Andamento.NINGUEM;
 
 		Lida(UUID galeto, int agora) {
 			this.galeto = galeto;
@@ -115,17 +116,19 @@ public final class Companheiro {
 	}
 
 	/**
-	 * Servidor → a própria pessoa: o que o galeto dela está fazendo.
+	 * Servidor → a própria pessoa: quem está fora com ela e o que ele está fazendo.
 	 *
+	 * @param galeto  vazio = ninguém está fora
 	 * @param talento vazio = à toa
 	 * @param total   quantos são ao todo (0 = não se sabe)
 	 * @param aVista  false = ele espera escondido por um lugar em que possa ficar
 	 */
-	public record Andamento(Optional<Talento> talento, int feitos, int total, boolean aVista) implements CustomPacketPayload {
-		public static final Andamento A_TOA = new Andamento(Optional.empty(), 0, 0, true);
+	public record Andamento(Optional<UUID> galeto, Optional<Talento> talento, int feitos, int total, boolean aVista) implements CustomPacketPayload {
+		public static final Andamento NINGUEM = new Andamento(Optional.empty(), Optional.empty(), 0, 0, false);
 		public static final Type<Andamento> TIPO = new Type<>(GaletocraftMod.id("ajuda_andamento"));
-		static final StreamCodec<RegistryFriendlyByteBuf, Andamento> CODEC = StreamCodec.composite(ByteBufCodecs.optional(um(Talento.values())), Andamento::talento,
-				ByteBufCodecs.VAR_INT, Andamento::feitos, ByteBufCodecs.VAR_INT, Andamento::total, ByteBufCodecs.BOOL, Andamento::aVista, Andamento::new);
+		static final StreamCodec<RegistryFriendlyByteBuf, Andamento> CODEC = StreamCodec.composite(ByteBufCodecs.optional(UUIDUtil.STREAM_CODEC), Andamento::galeto,
+				ByteBufCodecs.optional(um(Talento.values())), Andamento::talento, ByteBufCodecs.VAR_INT, Andamento::feitos, ByteBufCodecs.VAR_INT, Andamento::total, ByteBufCodecs.BOOL, Andamento::aVista,
+				Andamento::new);
 
 		@Override
 		public Type<Andamento> type() {
@@ -487,14 +490,14 @@ public final class Companheiro {
 	private static void fechar(ServerPlayer quem, Lida l) {
 		largar(quem, l);
 		gravar(quem, l);
-		if (!l.mandado.equals(Andamento.A_TOA))
-			ServerPlayNetworking.send(quem, Andamento.A_TOA);
 	}
 
 	private static void sair(ServerPlayer quem) {
 		final Lida l = LIDAS.remove(quem.getUUID());
-		if (l != null)
-			fechar(quem, l);
+		if (l == null)
+			return;
+		fechar(quem, l);
+		ServerPlayNetworking.send(quem, Andamento.NINGUEM);
 	}
 
 	/** Os serviços vão para a memória do galeto de uma vez. Passou da conta de aprender: ele sobe um nível naquele trabalho, e a pessoa vê. */
@@ -517,7 +520,7 @@ public final class Companheiro {
 	private static void mostrar(ServerPlayer quem, Lida l) {
 		final Tarefa t = l.tarefa;
 		final boolean aVista = corpo(quem) != null || ColoEMontaria.noBraco(quem);
-		final Andamento a = t == null ? new Andamento(Optional.empty(), 0, 0, aVista) : new Andamento(Optional.of(l.talento), t.feitos(), t.total(), aVista);
+		final Andamento a = new Andamento(Optional.of(l.galeto), Optional.ofNullable(t == null ? null : l.talento), t == null ? 0 : t.feitos(), t == null ? 0 : t.total(), aVista);
 		if (a.equals(l.mandado))
 			return;
 		l.mandado = a;
