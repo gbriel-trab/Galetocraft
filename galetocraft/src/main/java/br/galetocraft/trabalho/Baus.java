@@ -20,13 +20,14 @@ import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity;
 import net.minecraft.world.level.chunk.LevelChunk;
+import org.jspecify.annotations.Nullable;
 
 /** Os baús em volta de um lugar: guardar neles e tirar deles, como quem arruma a casa (junta com o que já tem igual). */
 public final class Baus {
 	private Baus() {}
 
 	/** É lugar de guardar coisa (baú, barril, caixa) e não uma máquina? Baú de tesouro que ninguém abriu não conta. */
-	private static boolean serve(BlockEntity b) {
+	public static boolean serve(@Nullable BlockEntity b) {
 		return (b instanceof ChestBlockEntity || b instanceof BarrelBlockEntity || b instanceof ShulkerBoxBlockEntity)
 				&& !(b instanceof RandomizableContainer r && r.getLootTable() != null);
 	}
