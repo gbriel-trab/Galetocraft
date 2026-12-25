@@ -250,11 +250,8 @@ final class Povo {
 	private static void cuidarDaCasa(ServerLevel mundo, LugarMemoria casa, boolean chegou, int hora) {
 		if (chegou)
 			faltam(mundo, casa, hora).forEach(vaga -> Morador.chamar(mundo, casa, vaga, true, hora));
-		if (mundo.getGameTime() >= casa.proxima)
-			faltam(mundo, casa, hora).findFirst().ifPresent(vaga -> {
-				Morador.chamar(mundo, casa, vaga, false, hora);
-				casa.proxima = mundo.getGameTime() + 100;
-			});
+		if (mundo.getGameTime() >= casa.proxima && faltam(mundo, casa, hora).anyMatch(vaga -> Morador.chamar(mundo, casa, vaga, false, hora)))
+			casa.proxima = mundo.getGameTime() + 100;
 	}
 
 	private static IntStream faltam(ServerLevel mundo, LugarMemoria casa, int hora) {

@@ -44,19 +44,19 @@ final class Morador extends Rotina {
 
 	/**
 	 * Quem já está por perto a vê sair pela porta; quem chega de longe já a encontra na rua. Só que a rua pode ficar bem mais perto de
-	 * quem joga do que a casa dela: se ela fosse surgir na frente dele, fica em casa, e sai pela porta.
+	 * quem joga do que a casa dela: se ela fosse surgir na frente dele, fica em casa, e sai pela porta. Devolve se a vez foi dela.
 	 */
-	static void chamar(ServerLevel mundo, LugarMemoria casa, int vaga, boolean chegou, int hora) {
+	static boolean chamar(ServerLevel mundo, LugarMemoria casa, int vaga, boolean chegou, int hora) {
 		final List<Povo.Porta> portas = Povo.portas(mundo, casa, vaga);
 		final boolean roca = vaga > 0 && !ehTarde(hora) && mundo.getRandom().nextInt(4) == 0 && casa.lugares("quintal").findAny().isPresent() && casa.lugares("porta").findAny().isPresent();
 		final Povo.Porta p = portas.isEmpty() ? null : portas.get(roca ? 1 : 0);
 		final boolean temPorta = p != null && Povo.acordado(mundo, p.batente());
-		if (p != null && !temPorta && !chegou) // a porta dela está longe de quem joga: não aparece do nada no meio da praça
-			return;
+		if (p != null && !temPorta && !chegou) // a porta dela está longe de quem joga: não aparece do nada no meio da praça, e não segura as outras
+			return false;
 		final PovoEntity quem = !temPorta ? Povo.trazer(mundo, casa, vaga, Vec3.atBottomCenterOf(casa.getBlockPos().above()), 0)
 				: Povo.trazer(mundo, casa, vaga, chegou ? Vec3.atBottomCenterOf(p.fora()) : dentro(p), p.dentro().getOpposite().toYRot());
 		if (quem == null || !(quem.rotina instanceof Morador m))
-			return;
+			return true;
 		m.nosFundos = roca;
 		if (chegou || !temPorta) {
 			m.aparecer(mundo);
@@ -64,6 +64,7 @@ final class Morador extends Rotina {
 				quem.discard();
 		} else
 			m.sair(mundo, p, () -> m.ficar(20));
+		return true;
 	}
 
 	@Override

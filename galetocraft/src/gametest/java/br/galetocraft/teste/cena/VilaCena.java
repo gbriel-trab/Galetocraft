@@ -13,6 +13,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -909,8 +910,10 @@ public final class VilaCena implements CenaNoJogo {
 	private static void quebrar(Palco palco, Lugar l) {
 		palco.comando("time set 3000");
 		naPraca(palco, l);
-		Relogio.acelerar(palco, 400);
 		final AcessoVilas.Casa banca = casas(palco, l).stream().filter(c -> c.oficio() == Oficio.BODEGA).findFirst().orElseThrow();
+		// a cena anterior acabou de noite: quem vende ainda termina de ir para casa, e de lá volta ao balcão
+		for (int i = 0; i < 30 && !palco.noServidor(p -> p.level().getBlockState(banca.onde()).getValue(BancaBlock.ABERTA)); i++)
+			Relogio.acelerar(palco, 100);
 		final BlockState estado = palco.noServidor(p -> p.level().getBlockState(banca.onde()));
 		final List<String> pedidos = new ArrayList<>();
 		final BancaBlock.Atendimento deAntes = BancaBlock.atendimento;
@@ -977,8 +980,15 @@ public final class VilaCena implements CenaNoJogo {
 	public static void depoisDeAbrir(Palco palco) {
 		naPraca(palco, guardado);
 		Relogio.acelerar(palco, 200);
-		palco.conferirIgual(aGente, gente(palco), "abrindo o mundo de novo é a mesma gente");
-		palco.conferirIgual(aGente.size(), noMundo(palco), "e ninguém repetido");
+		// quem saiu da roça entra pelos fundos e só depois sai pela frente: a vila inteira é quem passa pela rua neste meio minuto
+		final Set<String> vistos = new TreeSet<>(gente(palco));
+		for (int i = 0; i < 12 && vistos.size() < aGente.size(); i++) {
+			palco.log("em casa agora: " + palco.noServidor(p -> AcessoVilas.faltam((ServerLevel) p.level())));
+			Relogio.acelerar(palco, 50);
+			vistos.addAll(gente(palco));
+		}
+		palco.conferirIgual(aGente, List.copyOf(vistos), "abrindo o mundo de novo é a mesma gente");
+		palco.conferirIgual(gente(palco).size(), noMundo(palco), "e ninguém repetido");
 		palco.conferirIgual(osGaletos, galetos(palco), "e os mesmos galetos da terra");
 		palco.conferirIgual(List.of(), malPostos(palco, guardado), "e ninguém mal posto");
 		palco.conferir(palco.noServidor(Vilas::achouAlguma), "o jogador continua sabendo que já achou a vila");
