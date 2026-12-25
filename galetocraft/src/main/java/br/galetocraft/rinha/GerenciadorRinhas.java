@@ -19,6 +19,7 @@ import br.galetocraft.estreia.Estreia;
 import br.galetocraft.mundo.PenaDourada;
 import br.galetocraft.rival.Rivais;
 import br.galetocraft.texto.Textos;
+import br.galetocraft.vila.passagem.TendaEntity;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -42,6 +43,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.vehicle.DismountHelper;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
@@ -467,11 +469,15 @@ public final class GerenciadorRinhas {
 	static double aparece(ServerPlayer jogador, Vec3 deOnde, Vec3 galeto, EntityDimensions corpo) {
 		final Vec3 olho = deOnde.add(0, jogador.getEyeHeight(), 0), ate = galeto.subtract(olho).multiply(1, 0, 1).normalize();
 		final Vec3 asa = new Vec3(-ate.z, 0, ate.x).scale(0.8 * corpo.width());
+		// a barraca da feira é entidade: tapa a luta como uma árvore, e o raio que procura blocos passa por ela
+		final List<AABB> barracas = jogador.level().getEntitiesOfClass(TendaEntity.class, new AABB(olho, galeto).inflate(2), TendaEntity::barraca).stream()
+				.map(t -> t.getBoundingBox().expandTowards(0, 1.2, 0)).toList();
 		int pontos = 0, vistos = 0;
 		for (double alto = 0.2; alto < 0.95 * corpo.height(); alto += 0.35)
 			for (double l = -1; l <= 1; l += 0.5) {
 				pontos++;
-				if (seVe(jogador, olho, galeto.add(asa.scale(l)).add(0, alto - 0.9, 0)))
+				final Vec3 ponto = galeto.add(asa.scale(l)).add(0, alto, 0);
+				if (seVe(jogador, olho, ponto.subtract(0, 0.9, 0)) && barracas.stream().noneMatch(b -> b.clip(olho, ponto).isPresent()))
 					vistos++;
 			}
 		return pontos == 0 ? 1 : (double) vistos / pontos;

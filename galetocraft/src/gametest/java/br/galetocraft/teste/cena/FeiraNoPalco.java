@@ -6,10 +6,12 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import br.galetocraft.mapa.Lugares;
+import br.galetocraft.rinha.AcessoRinha;
 import br.galetocraft.vila.Oficio;
 import br.galetocraft.vila.Vilas;
 import br.galetocraft.vila.passagem.Passagem;
@@ -19,9 +21,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BellBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -156,6 +160,43 @@ final class FeiraNoPalco {
 		palco.conferirIgual(0, gente(SINO).size(), "no mesmo dia ela não volta");
 		palco.comando("fill -9 -60 6 9 -58 17 minecraft:air");
 		palco.comando("fill 4 -61 13 8 -61 17 minecraft:grass_block");
+	}
+
+	/** Uma Rinha no meio das barracas: a cerca e o feno desviam delas, e nenhuma fica na frente da luta. */
+	void rinhaEntreBarracas() {
+		// três na volta da roda e uma bem na frente de onde o galeto lançado cairia
+		final double[][] onde = { { 2, 13.4 }, { 7.4, 8.5 }, { -3.4, 9.5 }, { 2.2, 5.6 } };
+		palco.fazerNoServidor(p -> {
+			for (int i = 0; i < onde.length; i++)
+				Passagem.testeVitrine((ServerLevel) p.level(), Oficio.DE_BANCA.get(i), 0, new Vec3(onde[i][0], -60, onde[i][1]), 180, true);
+		});
+		palco.esperar(5);
+		final UUID bicho = RinhaNoPalco.indomado(palco, "taturico:8", 0.5, 8.5);
+		palco.conferir(RinhaNoPalco.lancar(palco, bicho) && RinhaNoPalco.vez(palco), "a Rinha abre entre as barracas");
+		final double[] v = palco.noServidor(AcessoRinha::aparece);
+		palco.conferir(v[0] >= 0.9 && v[1] >= 0.9, "nenhuma barraca na frente dos dois galetos (aparecem " + v[0] + " e " + v[1] + ")");
+		final List<String> perto = new ArrayList<>();
+		final int pecas = palco.noCliente(mc -> {
+			final List<Vec3> vendas = new ArrayList<>();
+			final List<Display.BlockDisplay> arena = new ArrayList<>();
+			for (Entity e : mc.level.entitiesForRendering())
+				if (e instanceof TendaEntity || e instanceof ViajanteEntity)
+					vendas.add(e.position());
+				else if (e instanceof Display.BlockDisplay b && b.blockRenderState() != null && (b.blockRenderState().blockState().is(Blocks.HAY_BLOCK) || b.blockRenderState().blockState().is(Blocks.OAK_LOG)))
+					arena.add(b);
+			for (Display.BlockDisplay b : arena)
+				if (vendas.stream().anyMatch(o -> Math.hypot(o.x - b.getX(), o.z - b.getZ()) < 1.15))
+					perto.add(b.blockRenderState().blockState().getBlock() + " em " + b.position());
+			return arena.size();
+		});
+		palco.conferir(pecas > 25, "a arena continua inteira no resto da volta (" + pecas + " fardos e mourões)");
+		palco.conferirIgual(List.of(), perto, "e nenhum fardo ou mourão dentro de uma barraca");
+		palco.foto("rinha_entre_barracas");
+		final Vec3 aqui = palco.noServidor(Entity::position);
+		deCima(palco, "rinha_entre_barracas_de_cima", new Vec3(2, -51, 0), new Vec3(2, -60, 8.5));
+		palco.fazerNoServidor(p -> p.teleportTo(aqui.x, aqui.y, aqui.z));
+		palco.fazerNoServidor(br.galetocraft.rinha.GerenciadorRinhas::testeEnfraquecerAdversario);
+		palco.conferir(RinhaNoPalco.ateOFim(palco, 30) >= 0, "e a luta segue até o fim");
 	}
 
 	/** Um quintal murado, com a porteira fechada, e um sino no alto de uma torre: a feira acontece assim mesmo, e ninguém vê ninguém surgir. */

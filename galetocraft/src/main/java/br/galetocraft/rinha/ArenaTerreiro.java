@@ -6,6 +6,8 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
+import br.galetocraft.vila.passagem.TendaEntity;
+import br.galetocraft.vila.passagem.ViajanteEntity;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -13,6 +15,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -41,6 +44,10 @@ final class ArenaTerreiro {
 	/** Centro da roda, frente (da câmera para a roda), direita de quem olha, e o lado do jogador: a esquerda, a do galeto e do cartão dele. */
 	private final Vec3 centro, frente, direita, dele, camera;
 	private final double raioChao, raioCerca;
+	/** As barracas, a toalha do mascate e quem vende ali: são entidades, e o mapa de alturas não as conta. */
+	private final List<Vec3> vendas;
+	/** O que a arena deixa livre em volta de cada um. */
+	private static final double DA_VENDA = 1.2;
 	private final List<Vec3> assentosJogador = new ArrayList<>(), assentosMestre = new ArrayList<>();
 
 	/** Galeto do Bando mais alto do que isto não cabe no feno: assiste de pé no chão, numa vaga aberta entre os fardos. */
@@ -77,6 +84,8 @@ final class ArenaTerreiro {
 		this.dele = direita.scale(-1);
 		this.raioChao = Math.max(3.0, meu.distanceTo(adv) / 2 + 1.7);
 		this.raioCerca = raioChao + 1.1;
+		this.vendas = mundo.getEntitiesOfClass(Entity.class, AABB.ofSize(centro, 2 * raioCerca + 6, 6, 2 * raioCerca + 6),
+				e -> e instanceof TendaEntity || e instanceof ViajanteEntity).stream().map(Entity::position).toList();
 		montarChao();
 		montarCerca();
 	}
@@ -182,10 +191,10 @@ final class ArenaTerreiro {
 		return centro.add(frente.scale(r * Math.cos(a))).add(dele.scale(r * Math.sin(a)));
 	}
 
-	/** Altura do chão nesta coluna, ou NaN se for muito diferente da roda (barranco, árvore). */
+	/** Altura do chão nesta coluna, ou NaN se for muito diferente da roda (barranco, árvore) ou se alguém de passagem vende ali. */
 	private double chao(double x, double z) {
 		final int y = mundo.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, (int) Math.floor(x), (int) Math.floor(z));
-		return Math.abs(y - centro.y) > 2.2 ? Double.NaN : y;
+		return Math.abs(y - centro.y) > 2.2 || vendas.stream().anyMatch(v -> Math.hypot(v.x - x, v.z - z) < DA_VENDA) ? Double.NaN : y;
 	}
 
 	private void montarChao() {
