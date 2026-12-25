@@ -185,6 +185,17 @@ public final class PlantelCena implements CenaNoJogo {
 		clicarComShift("vaga", 1);
 		igual(List.of(c, f), "Shift + clique guarda do Bando");
 
+		clicar("vaga", 1);
+		clicarDuasVezes("placa", 0);
+		igual(List.of(c), "dois cliques na placa antes do desenho seguinte guardam uma vez só");
+		clicarComShift("ninho", ninho(f));
+		palco.esperar(8);
+		clicar("vaga", 1);
+		clicarDuasVezes("ninho", 20);
+		igual(List.of(c), "e num ninho vazio também");
+		clicarComShift("ninho", ninho(f));
+		igual(List.of(c, f), "e o Plantel segue funcionando");
+
 		clicar("vaga", 0);
 		palco.contexto.getInput().pressMouse(1);
 		clicar("ninho", ninho(e));
@@ -616,6 +627,20 @@ public final class PlantelCena implements CenaNoJogo {
 			final MouseButtonEvent clique = new MouseButtonEvent(o[0], o[1], new MouseButtonInfo(0, InputConstants.MOD_SHIFT));
 			mc.screen.mouseClicked(clique, false);
 			mc.screen.mouseReleased(clique);
+		});
+		palco.esperar(1);
+	}
+
+	/** Os dois chegam antes do desenho seguinte: o jogo engasgou, ou o botão do mouse está gasto. */
+	private void clicarDuasVezes(String parte, int i) {
+		mover(parte, i);
+		palco.fazerNoCliente(mc -> {
+			final int[] o = ((TelaPlantel) mc.screen).onde(parte, i);
+			final MouseButtonEvent clique = new MouseButtonEvent(o[0], o[1], new MouseButtonInfo(0, 0));
+			for (int k = 0; k < 2; k++) {
+				mc.screen.mouseClicked(clique, k == 1);
+				mc.screen.mouseReleased(clique);
+			}
 		});
 		palco.esperar(1);
 	}

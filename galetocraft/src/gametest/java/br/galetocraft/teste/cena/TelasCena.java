@@ -21,6 +21,7 @@ import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.captura.QuadrosDasAlas;
 import br.galetocraft.casa.Moradores;
+import br.galetocraft.client.mapa.Mapa;
 import br.galetocraft.client.tela.*;
 import br.galetocraft.comercio.Comercio;
 import br.galetocraft.dados.DadosGaletocraft;
@@ -101,6 +102,8 @@ public final class TelasCena implements CenaNoJogo {
 			costumes();
 		if (querem("orelhas"))
 			orelhas();
+		if (querem("janelinha"))
+			janelinha();
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
 		palco.comando("setblock -3 -60 2 air");
 		palco.comando("clear @p");
@@ -510,5 +513,25 @@ public final class TelasCena implements CenaNoJogo {
 			palco.esperar(3);
 			palco.lingua(antes);
 		}
+	}
+
+	/** Numa janela em que não cabem o retrato nem a faixa do mapa, a tela fica feia, mas o jogo continua aberto. */
+	private void janelinha() {
+		gente();
+		final int mestre = perto(MestreEntity.class, m -> m.slug().equals("mare"));
+		MapaCena.parado(palco, "taturico:12", 6.5, -6.5);
+		palco.conferir(palco.esperarAte(100, () -> palco.noCliente(mc -> !Mapa.radar().vistos().isEmpty())), "há um galeto para o mapa mostrar por perto");
+		palco.contexto.getInput().resizeWindow(120, 110);
+		for (Function<Minecraft, Screen> qual : List.<Function<Minecraft, Screen>>of(mc -> new TelaGaleto(null, meu(mc, 0)),
+				mc -> new TelaEspecie(null, DadosGaletocraft.get().especie("taturico")), mc -> new TelaMestre(new Mestres.Abrir(mestre, "mare", 2, 2)), mc -> new TelaMapa())) {
+			palco.fazerNoCliente(mc -> mc.setScreen(qual.apply(mc)));
+			palco.esperar(4);
+			final int[] janela = Ponteiro.tela(palco);
+			palco.conferir(palco.noCliente(mc -> mc.screen instanceof TelaBase), palco.tela() + " continua aberta numa janela de " + janela[0] + "x" + janela[1]);
+		}
+		palco.contexto.getInput().resizeWindow(854, 480);
+		palco.fazerNoCliente(mc -> mc.setScreen(null));
+		palco.esperar(3);
+		palco.semNinguem();
 	}
 }

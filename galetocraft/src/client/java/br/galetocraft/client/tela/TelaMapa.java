@@ -400,7 +400,7 @@ public class TelaMapa extends TelaBase {
 			g.drawString(font, Textos.t(aviso), inicio, y + 8, Terreiro.APAGADO, false);
 			return;
 		}
-		final int cabem = (X0 + largura - 6 - inicio) / 28, mostra = todas.size() > cabem ? cabem - 1 : todas.size();
+		final int cabem = (X0 + largura - 6 - inicio) / 28, mostra = todas.size() > cabem ? Math.max(0, cabem - 1) : todas.size();
 		if (mostra < todas.size())
 			g.drawString(font, "+" + (todas.size() - mostra), inicio + mostra * 28 + 4, y + 8, Terreiro.SUAVE, true);
 		final List<Grupo> especies = todas.stream().limit(mostra).sorted(Comparator.comparingDouble(e -> e.quem().longe())).toList();

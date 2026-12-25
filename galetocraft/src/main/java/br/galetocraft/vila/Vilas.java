@@ -51,6 +51,9 @@ public final class Vilas {
 			b -> b.persistent(GlobalPos.CODEC.listOf()).initializer(List::of).copyOnDeath()
 					.syncWith(GlobalPos.STREAM_CODEC.apply(ByteBufCodecs.list()), AttachmentSyncPredicate.targetOnly()));
 
+	/** Quantas delas a lembrança guarda. A lista vai inteira para o jogo de quem as viu, e um pacote grande demais derruba o servidor. */
+	static final int CABEM = 300, PRIMEIRAS = 100;
+
 	/** Servidor → cliente: este jogador acaba de achar esta vila. */
 	public record Achou(Component nome, String tamanho) implements CustomPacketPayload {
 		public static final Type<Achou> TIPO = new Type<>(GaletocraftMod.id("achou_vila"));
@@ -152,6 +155,15 @@ public final class Vilas {
 		return l;
 	}
 
+	/** A lista com mais esta vila. Cheia, esquece uma do meio: ficam as primeiras, que são as de perto de casa, e as mais novas. */
+	static List<GlobalPos> comMais(List<GlobalPos> vistas, GlobalPos onde) {
+		final List<GlobalPos> mais = new ArrayList<>(vistas);
+		mais.add(onde);
+		while (mais.size() > CABEM)
+			mais.remove(PRIMEIRAS);
+		return List.copyOf(mais);
+	}
+
 	private static void descobrir(ServerLevel mundo, ServerPlayer p) {
 		final Vila v = daqui(mundo, p.blockPosition());
 		if (v == null)
@@ -161,9 +173,7 @@ public final class Vilas {
 		final List<GlobalPos> vistas = p.getAttachedOrElse(VISTAS, List.of());
 		if (vistas.contains(onde))
 			return;
-		final List<GlobalPos> mais = new ArrayList<>(vistas);
-		mais.add(onde);
-		p.setAttached(VISTAS, List.copyOf(mais));
+		p.setAttached(VISTAS, comMais(vistas, onde));
 		ServerPlayNetworking.send(p, new Achou(v.nome(), v.tamanho()));
 		Recados.guardar(p, Recados.Assunto.VILA, Textos.t("vila.recado", v.nome()), v.praca());
 	}
