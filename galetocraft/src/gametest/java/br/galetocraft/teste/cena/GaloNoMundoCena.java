@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 import br.galetocraft.dados.Aprendizado;
 import br.galetocraft.mestre.Mestres;
@@ -13,6 +14,7 @@ import br.galetocraft.mundo.GaloDoTelhado;
 import br.galetocraft.mundo.GaloDoTelhadoMemoria;
 import br.galetocraft.texto.Textos;
 import com.mojang.blaze3d.platform.InputConstants;
+import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
@@ -29,6 +31,8 @@ import net.minecraft.world.phys.Vec3;
 public final class GaloNoMundoCena implements CenaNoJogo {
 	/** O jirau: tábuas no ar, com uma escada, uma laje, uma cerca e um muro. */
 	private int y;
+	/** O que a visita leu na conversa. */
+	private final List<String> conversa = new CopyOnWriteArrayList<>();
 
 	private BlockPos escada() {
 		return new BlockPos(0, y + 2, 0);
@@ -267,11 +271,15 @@ public final class GaloNoMundoCena implements CenaNoJogo {
 		final String antes = mestre(palco, e);
 		palco.comando(String.format("data merge block 0 %d 0 {dono:[I;7,7,7,7],nome_do_dono:\"Ana\"}", y + 2));
 		palco.esperar(100);
+		palco.fazerNoCliente(mc -> ClientReceiveMessageEvents.GAME.register((fala, naFaixa) -> {
+			if (!naFaixa)
+				conversa.add(fala.getString());
+		}));
 		palco.fazerNoServidor(p -> GaloDoTelhadoCena.tocar(p, e));
 		palco.esperar(3);
 		palco.conferirIgual(antes, mestre(palco, e), "sem o dono no jogo, continua no último");
 		palco.conferirIgual(palco.noCliente(mc -> Textos.s("galo_do_telhado.de", "Ana", Textos.s("galo_do_telhado." + "aponta", Textos.s("galo_do_telhado.lugar." + antes)))),
-				GaloDoTelhadoCena.aviso(palco), "e a visita lê de quem ele é");
+				String.join(" / ", conversa), "e a visita lê na conversa de quem ele é: na faixa a frase não cabe");
 		palco.foto("aviso_da_visita");
 	}
 
@@ -289,9 +297,10 @@ public final class GaloNoMundoCena implements CenaNoJogo {
 
 	private void ingles(Palco palco) {
 		final String era = palco.lingua("en_us");
+		conversa.clear();
 		palco.fazerNoServidor(p -> GaloDoTelhadoCena.tocar(p, escada()));
 		palco.esperar(3);
-		palco.conferir(GaloDoTelhadoCena.aviso(palco).startsWith("Ana's weathercock: It points to "), "em inglês: " + GaloDoTelhadoCena.aviso(palco));
+		palco.conferir(conversa.size() == 1 && conversa.getFirst().startsWith("Ana's weathercock: It points to "), "em inglês: " + conversa);
 		palco.foto("aviso_em_ingles");
 		palco.lingua(era);
 	}

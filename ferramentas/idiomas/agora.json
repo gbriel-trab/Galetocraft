@@ -34,7 +34,7 @@
   "agora.festa": ["Você fez de tudo no terreiro!", "You've done it all!"],
   "agora.festa.metas": ["Faltam %s metas na Caderneta", "%s goals left in your Notebook"],
   "agora.festa.metas.um": ["Falta só uma meta na Caderneta", "Just one goal left in your Notebook"],
-  "agora.festa.metas.como": ["As maiores você já fez! Aponte para um desenho apagado: ele conta como se faz.", "You've done the big ones! Point at a faded picture and it tells you how."],
+  "agora.festa.metas.como": ["As maiores você já fez! Aponte para um desenho apagado: ele diz como.", "You've done the big ones! Point at a faded picture and it tells you how."],
   "agora.festa.como": ["Agora é festa: sempre tem cartela nova, visita na calçada e a Noite dos sete.", "Time to party: there's always a new card, a visitor out front and the Night of the Seven."],
 
   "agora.meta.especies": ["Galetos", "Galetos"],

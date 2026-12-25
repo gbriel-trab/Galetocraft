@@ -72,5 +72,6 @@ Vale para todos os textos de `ferramentas/idiomas/`. O português manda; o ingl�
 - Frase curta e direta, como o português. Nada de linguagem de contrato ("the user's active galeto").
 - Números e porcentagens iguais aos do português, na mesma ordem.
 - `%` é escrito `%%` nestes arquivos; `%s` é uma lacuna e precisa existir nas duas línguas.
+- A dica de um item e o aviso em cima da barra de itens saem numa linha só: têm de caber em 427 pontos, a janela mais estreita (o `LinhaSoTest` mede). Frase comprida vai para a conversa, que quebra a linha.
 - Nome de golpe: até 26 letras, com imagem forte e som bom, cada um diferente dos outros. Não precisa ser ao pé da letra.
 - Galeto é *it*; galista e Mestre são *they*, a não ser que o português diga *Mestra* (*she*) ou *Mestre* com nome (*he*).
