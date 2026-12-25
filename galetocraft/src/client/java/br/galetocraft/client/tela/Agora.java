@@ -28,7 +28,6 @@ import br.galetocraft.mestre.Plumas;
 import br.galetocraft.meta.Caderneta.Meta;
 import br.galetocraft.meta.Proximo;
 import br.galetocraft.mundo.Rumo;
-import br.galetocraft.spawn.Encontros;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.trabalho.companheiro.Dupla;
 import br.galetocraft.vila.Vilas;
@@ -82,7 +81,7 @@ final class Agora {
 		for (Especie e : DadosGaletocraft.get().especies())
 			if (sabe.conhecimento(e.id()) != Conhecimento.CAPTURADA)
 				if (Regras.lendario(e.raridade()))
-					lenda = Encontros.temDono(eu); // a que já é de outra pessoa não volta: procurar seria à toa
+					lenda = false;
 				else
 					faltam++;
 		final Fita ultima = Fita.values()[Fita.values().length - 1];

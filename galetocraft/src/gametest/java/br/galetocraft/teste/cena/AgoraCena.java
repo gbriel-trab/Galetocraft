@@ -29,7 +29,6 @@ import br.galetocraft.mestre.Plumas;
 import br.galetocraft.meta.Caderneta;
 import br.galetocraft.meta.Caderneta.Meta;
 import br.galetocraft.meta.Proximo;
-import br.galetocraft.spawn.AcessoVisitas;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.trabalho.companheiro.Dupla;
 import com.mojang.blaze3d.platform.InputConstants;
@@ -84,7 +83,6 @@ public final class AgoraCena implements CenaNoJogo {
 			p.removeAttached(Dupla.PEDIDOS);
 			Escada.testePor(p, 0, 0);
 			AcessoVilas.achou(p, null);
-			AcessoVisitas.lendaLivre(p);
 		});
 		palco.comando("advancement revoke @p everything");
 		palco.esperar(3);
@@ -145,10 +143,6 @@ public final class AgoraCena implements CenaNoJogo {
 		passo(lingua, "12_escada", Proximo.ESCADA, null, -9);
 		palco.fazerNoServidor(p -> Escada.testePor(p, 30, 30));
 		passo(lingua, "13_lenda", Proximo.LENDA, null, -9);
-		palco.fazerNoServidor(AcessoVisitas::lendaDeOutro);
-		passo(lingua, "13_lenda_de_outro", Proximo.FESTA, null, -9);
-		palco.fazerNoServidor(AcessoVisitas::lendaLivre);
-		passo(lingua, "13_lenda_livre", Proximo.LENDA, null, -9);
 		sabe(true);
 		palco.fazerNoServidor(p -> List.of(Meta.values()).stream().filter(m -> m != Meta.REVANCHE).forEach(m -> Caderneta.marcar(p, m)));
 		palco.esperar(5);

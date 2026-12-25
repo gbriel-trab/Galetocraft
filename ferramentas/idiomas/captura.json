@@ -14,6 +14,8 @@
   "captura.chefe": ["Nenhuma Pena segura este aí: só na Rinha.", "No Feather can hold this one: only a Rinha can."],
   "captura.outra_pena": ["Outra Pena já está puxando este galeto.", "Another Feather is already pulling this one."],
   "captura.nao_venceu": ["Só quem venceu tem a última Pena.", "Only the winner gets the last Feather."],
+  "rinha.captura.lenda": ["Lenda só aceita a Pena depois de vencida.", "A Legend only takes the Feather once it's beaten."],
+  "captura.lenda.sem_pena": ["Você está sem Pena, e só com ela dá para capturar a Lenda. Lance de novo para lutar assim mesmo.", "You have no Feather, and a Legend can't be caught without one. Throw again to fight anyway."],
   "captura.lenda": ["Lenda não se pega assim. Vença na Rinha.", "You can't catch a Legend like this. Beat it in a Rinha."],
   "captura.forte": ["Forte demais para a Pena. Canse ele na Rinha.", "Too strong for the Feather. Tire it out in a Rinha."],
   "captura.forte.cansado": ["Nem cansado ele vem. Treine o Bando e volte.", "Too strong, even worn out. Train your Flock and come back."],

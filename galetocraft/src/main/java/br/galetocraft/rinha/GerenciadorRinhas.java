@@ -18,6 +18,7 @@ import br.galetocraft.estreia.Elenco;
 import br.galetocraft.estreia.Estreia;
 import br.galetocraft.mundo.PenaDourada;
 import br.galetocraft.rival.Rivais;
+import br.galetocraft.dados.Regras;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.vila.passagem.TendaEntity;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
@@ -287,9 +288,23 @@ public final class GerenciadorRinhas {
 			aviso(jogador, "rinha.aviso.mire");
 			return;
 		}
-		if (Rivais.barrarRinha(jogador, alvo) || Estreia.lancarContra(jogador, alvo) || br.galetocraft.chefe.ChefesNoMundo.lancarContra(jogador, alvo))
+		if (Rivais.barrarRinha(jogador, alvo) || Estreia.lancarContra(jogador, alvo) || br.galetocraft.chefe.ChefesNoMundo.lancarContra(jogador, alvo) || lendaSemPena(jogador, alvo))
 			return;
 		desafiar(jogador, alvo);
+	}
+
+	/** Quem já foi avisado de que está sem Pena diante de uma Lenda, e a hora do mundo até a qual isso vale. */
+	private static final Map<UUID, Long> SEM_PENA = new HashMap<>();
+	private static final int LEMBRA_DO_AVISO = 600;
+
+	/** Vencer uma Lenda sem ter Pena é ficar sem ela: o primeiro lançamento avisa, e o segundo vale. */
+	private static boolean lendaSemPena(ServerPlayer jogador, GaloEntity alvo) {
+		final long agora = jogador.level().getGameTime();
+		if (!Regras.lendario(alvo.dadosEspecie().raridade()) || CapturaPena.temPena(jogador) || SEM_PENA.getOrDefault(jogador.getUUID(), 0L) > agora)
+			return false;
+		SEM_PENA.put(jogador.getUUID(), agora + LEMBRA_DO_AVISO);
+		jogador.sendSystemMessage(Textos.t("captura.lenda.sem_pena").withStyle(ChatFormatting.GOLD));
+		return true;
 	}
 
 	/**

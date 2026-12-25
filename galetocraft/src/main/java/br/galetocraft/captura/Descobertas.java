@@ -148,7 +148,6 @@ public record Descobertas(Map<String, Registro> especies, Map<String, String> pi
 		for (Aprendizado.Item i : Aprendizado.get().sabe(especie.numero(), individuo.nivel(), individuo.golpesDeMestre()))
 			ids.add(i.id());
 		mudar(jogador, especie.id(), true, ids, ids);
-		br.galetocraft.spawn.Encontros.aoCapturar(jogador, especie.id());
 	}
 
 	/** Um Mestre Elemental mostrou que a espécie aprende este golpe em treino (para quando os Mestres existirem). */

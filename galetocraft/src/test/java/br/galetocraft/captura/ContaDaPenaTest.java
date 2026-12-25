@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 
 /** A conta da captura, com os números combinados. */
 class ContaDaPenaTest {
-	private static final String CAIPIRA = "Comum", RACUDO = "Raro", CAMPEAO = "Épico", ENCANTADO = "Mítico", LENDA = "Lendário Original";
+	private static final String CAIPIRA = "Comum", RACUDO = "Raro", CAMPEAO = "Épico", ENCANTADO = "Mítico";
 
 	/** No mato, do mesmo nível do Bando e sem nada a favor. */
 	private static int noMato(String raridade, int nivelDaPena) {
@@ -61,7 +61,6 @@ class ContaDaPenaTest {
 		assertTrue(ContaDaPena.chance(CAIPIRA, 45, 10, 1, 0, 0) < ContaDaPena.MINIMO);
 		assertTrue(ContaDaPena.chance(ENCANTADO, 30, 20, 1, 0, 0) < ContaDaPena.MINIMO);
 		assertEquals(40, ContaDaPena.chance(ENCANTADO, 30, 20, 1, 0, ContaDaPena.naRinha(10, 40, true)));
-		assertEquals(50, ContaDaPena.chance(LENDA, 50, 50, 1, 0, ContaDaPena.naRinha(1, 40, false)), "a Lenda, no meio da Rinha, é das mais difíceis, mas dá");
 	}
 
 	/** Vigor na metade +20, num quarto +40 (só o maior) e qualquer estado ruim +10. */

@@ -27,7 +27,7 @@
   "mato.inicial.f": ["Ela foi o seu primeiro galeto.", "It was your very first galeto."],
   "mato.longe.m": ["Aqui não é a casa dele. %s vive %s: leve-o até lá para soltar.", "This isn't its home. %s lives %s: take it there to let it go."],
   "mato.longe.f": ["Aqui não é a casa dela. %s vive %s: leve-a até lá para soltar.", "This isn't its home. %s lives %s: take it there to let it go."],
-  "mato.lenda": ["Lenda é única no mundo: fica com você.", "A Legend is one of a kind: it stays with you."],
+  "mato.lenda": ["Lenda não volta para o mato: fica com você.", "A Legend never goes back to the wild: it stays with you."],
   "mato.favorito": ["Tem a sua estrela. Tire a estrela no Plantel se quiser soltar.", "It has your star. Remove the star in the Coop to release it."],
   "mato.ultimo": ["É o último do Bando.", "It's the last one in the Flock."],
   "mato.conta": ["Reduto: %s de %s soltos por aqui", "Home ground: %s of %s released here"],

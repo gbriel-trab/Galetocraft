@@ -33,7 +33,7 @@ public enum Proximo {
 	GALETARIO,
 	/** O alto da escada do galinheiro. */
 	ESCADA,
-	/** O galeto que é único no mundo. */
+	/** O galeto que quase ninguém viu. */
 	LENDA,
 	/** Fez de tudo. */
 	FESTA;
@@ -52,7 +52,7 @@ public enum Proximo {
 	 * @param faltam  quantas espécies ele ainda não capturou, fora a Lenda
 	 * @param recorde o degrau mais alto dele na escada do galinheiro
 	 * @param ultimo  o degrau da última fita
-	 * @param lenda   a Lenda já tem dono, ele ou outra pessoa deste mundo
+	 * @param lenda   já capturou a Lenda
 	 */
 	public record Caminho(boolean escolheu, boolean venceu, boolean ajuda, int bando, boolean vila, boolean poleiro, int plumas, boolean noite, int faltam, int recorde,
 			int ultimo, boolean lenda) {}

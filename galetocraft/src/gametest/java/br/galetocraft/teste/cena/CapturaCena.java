@@ -28,7 +28,6 @@ import br.galetocraft.rinha.AcessoRinha;
 import br.galetocraft.rinha.EventosRinha;
 import br.galetocraft.rinha.Facanha;
 import br.galetocraft.rinha.GerenciadorRinhas;
-import br.galetocraft.spawn.AcessoVisitas;
 import br.galetocraft.teste.mixin.GuiAcesso;
 import br.galetocraft.texto.Textos;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -558,7 +557,6 @@ public final class CapturaCena implements CenaNoJogo {
 			mc.setScreen(null);
 		});
 		palco.esperar(3);
-		palco.fazerNoServidor(AcessoVisitas::lendaLivre);
 	}
 
 	// ---------------------------------------------------------------- dois jogadores no mesmo galeto
