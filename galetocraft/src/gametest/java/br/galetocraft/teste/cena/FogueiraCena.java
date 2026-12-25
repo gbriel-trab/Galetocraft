@@ -9,6 +9,8 @@ import br.galetocraft.mestre.MestreEntity;
 import br.galetocraft.mestre.Mestres;
 import br.galetocraft.mestre.Plumas;
 import br.galetocraft.mundo.Rumo;
+import br.galetocraft.vila.passagem.TendaEntity;
+import br.galetocraft.vila.passagem.ViajanteEntity;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -75,7 +77,8 @@ public final class FogueiraCena implements CenaNoJogo {
 		return palco.noServidor(p -> {
 			final List<String> l = new ArrayList<>();
 			for (Entity e : ((ServerLevel) p.level()).getAllEntities())
-				if (!(e instanceof Player || e instanceof br.galetocraft.entidade.GaloEntity))
+				// com os dias passando pode chegar um mascate: ele não é do Mestre
+				if (!(e instanceof Player || e instanceof br.galetocraft.entidade.GaloEntity || e instanceof ViajanteEntity || e instanceof TendaEntity))
 					l.add(e.getType().toShortString());
 			return l;
 		});

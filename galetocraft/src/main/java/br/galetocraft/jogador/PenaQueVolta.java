@@ -86,7 +86,12 @@ public final class PenaQueVolta {
 		}));
 		// saiu ou o mundo vai fechar: a Pena entra na mochila antes de o jogador ser salvo
 		ServerPlayerEvents.LEAVE.register(PenaQueVolta::encerrar);
-		ServerLifecycleEvents.SERVER_STOPPING.register((MinecraftServer s) -> List.copyOf(s.getPlayerList().getPlayers()).forEach(PenaQueVolta::encerrar));
+		ServerLifecycleEvents.SERVER_STOPPING.register(s -> quemEsta(s).forEach(PenaQueVolta::encerrar));
+	}
+
+	/** Os jogadores que estão no servidor. Um que nem chegou a abrir (porta ocupada, por exemplo) para sem ter a lista deles. */
+	public static List<ServerPlayer> quemEsta(MinecraftServer s) {
+		return s.getPlayerList() == null ? List.of() : List.copyOf(s.getPlayerList().getPlayers());
 	}
 
 	/** Tem uma Pena consigo: nas mãos, na mochila, no baú do Fim ou presa no cursor do inventário aberto. */

@@ -470,7 +470,13 @@ public final class VilaCena implements CenaNoJogo {
 	private static void sitio(Palco palco) {
 		final Lugar l = erguer(palco, "sitio", 3000, 0);
 		palco.conferir(!palco.noServidor(Vilas::achouAlguma), "sítio: ainda não achou nenhuma vila");
+		// com pedra 30 blocos acima da cabeça, é como passar numa caverna embaixo dela
+		final String pedra = "setblock " + BlockPos.containing(l.ponto(0, 33, 36)).toShortString().replace(",", "") + " ";
+		palco.comando(pedra + "stone");
 		olhar(palco, l.ponto(0, 3, 36), l.ponto(0, 2, 0));
+		palco.esperar(60);
+		palco.conferir(palco.noServidor(p -> Vilas.daqui((ServerLevel) p.level(), p.blockPosition()) != null && !Vilas.achouAlguma(p)), "sítio: passar numa caverna lá embaixo não é achar");
+		palco.comando(pedra + "air");
 		palco.fazerNoCliente(mc -> mc.options.hideGui = false);
 		final boolean avisou = palco.esperarAte(200, () -> palco.noCliente(mc -> AvisoDaVila.mostrando() != null));
 		palco.conferir(avisou, "sítio: a tábua com o nome aparece");
