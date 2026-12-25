@@ -94,6 +94,9 @@ public class GaletocraftMod implements ModInitializer {
 		br.galetocraft.casa.Saudade.registrar();
 		br.galetocraft.casa.ColoEMontaria.registrar();
 
+		// ---- trabalho: os postos da base ----
+		br.galetocraft.trabalho.base.Postos.registrar();
+
 		// ---- desafios: cadeira, Noite dos sete, escada e espantalho ----
 		br.galetocraft.mestre.Cadeiras.registrar();
 		br.galetocraft.mestre.NoiteDosSete.registrar();

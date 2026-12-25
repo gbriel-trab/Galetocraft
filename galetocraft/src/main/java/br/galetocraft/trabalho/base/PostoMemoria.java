@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Um posto da base: o bloco em que um galeto trabalha. Ele não sabe de galeto nenhum: a base escala quem vem ({@link #escalar}) e o
@@ -46,9 +47,10 @@ public abstract class PostoMemoria extends BlockEntity {
 				Codec.BOOL.optionalFieldOf("noite", false).forGetter(Escalado::noite)).apply(i, Escalado::new));
 	}
 
-	private UUID dono;
+	private @Nullable UUID dono;
 	private String nomeDoDono = "";
 	private List<Escalado> turma = List.of();
+	private boolean ligado = true;
 	/** O pedaço do próximo serviço que já está feito (de 0 a 1), ou os que ainda faltam acertar depois de uma ausência. */
 	private double andamento;
 	/** Até que tick do jogo a conta está certa (0 = nunca começou). */
@@ -68,8 +70,8 @@ public abstract class PostoMemoria extends BlockEntity {
 	/** Quantos ticks um galeto de ritmo 1 leva em cada serviço. */
 	protected abstract double ticksPorServico();
 
-	/** Há o que fazer agora? Posto cheio, sem água por perto ou sem material diz que não, e a base manda o galeto para outro. */
-	public abstract boolean temServico(ServerLevel mundo);
+	/** O que impede o serviço agora, pela parte do bloco (cheio, sem água, sem material); null = há o que fazer. */
+	protected abstract @Nullable Parado impede(ServerLevel mundo);
 
 	/** Faz até {@code quantos} serviços e diz quantos fez; menos que o pedido quer dizer que acabou o que fazer. */
 	protected abstract int servir(ServerLevel mundo, int quantos);
@@ -84,9 +86,36 @@ public abstract class PostoMemoria extends BlockEntity {
 		return Vec3.atCenterOf(worldPosition);
 	}
 
+	/** Vale a pena mandar alguém para cá agora? */
+	public final boolean temServico(ServerLevel mundo) {
+		return ligado && impede(mundo) == null;
+	}
+
+	/** Por que está parado, ou null se está andando. */
+	public final @Nullable Parado parado(ServerLevel mundo) {
+		if (!ligado)
+			return Parado.DESLIGADO;
+		final Parado p = impede(mundo);
+		return p != null ? p : turma.isEmpty() ? Parado.SEM_GENTE : null;
+	}
+
+	public final boolean ligado() {
+		return ligado;
+	}
+
+	/** Desligado, ninguém vem e a conta não corre. */
+	public final void ligar(ServerLevel mundo, boolean sim) {
+		if (sim == ligado)
+			return;
+		escalar(mundo, List.of());
+		ligado = sim;
+		setChanged();
+		mudou();
+	}
+
 	// ---------------------------------------------------------------- dono e turma
 
-	public UUID dono() {
+	public @Nullable UUID dono() {
 		return dono;
 	}
 
@@ -182,6 +211,7 @@ public abstract class PostoMemoria extends BlockEntity {
 		dono = entrada.read("dono", UUIDUtil.CODEC).orElse(null);
 		nomeDoDono = entrada.getStringOr("nome_do_dono", "");
 		turma = entrada.read("turma", Escalado.CODEC.listOf()).orElse(List.of());
+		ligado = entrada.getBooleanOr("ligado", true);
 		andamento = entrada.getDoubleOr("andamento", 0);
 		conta = entrada.getLongOr("conta", 0);
 	}
@@ -193,6 +223,7 @@ public abstract class PostoMemoria extends BlockEntity {
 		saida.putString("nome_do_dono", nomeDoDono);
 		if (!turma.isEmpty())
 			saida.store("turma", Escalado.CODEC.listOf(), turma);
+		saida.putBoolean("ligado", ligado);
 		saida.putDouble("andamento", andamento);
 		saida.putLong("conta", conta);
 	}

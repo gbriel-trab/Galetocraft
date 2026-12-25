@@ -18,5 +18,12 @@
   "trabalho.talento.pesca": ["Pesca", "Fishing"],
   "trabalho.talento.pesca.frase": ["Pesca sozinho.", "Fishes on its own."],
   "trabalho.talento.cuidado": ["Cuidado", "Care"],
-  "trabalho.talento.cuidado.frase": ["Cura quem está por perto.", "Heals whoever is nearby."]
+  "trabalho.talento.cuidado.frase": ["Cura quem está por perto.", "Heals whoever is nearby."],
+  "trabalho.parado.sem_gente": ["Nenhum morador livre sabe este trabalho.", "No free resident knows this job."],
+  "trabalho.parado.cheio": ["Cheio. Esvazie ou ponha um baú perto.", "Full. Empty it or put a chest nearby."],
+  "trabalho.parado.sem_agua": ["Precisa de água encostada.", "It needs water right next to it."],
+  "trabalho.parado.sem_material": ["Falta material nos baús.", "The chests are missing materials."],
+  "trabalho.parado.sem_pedido": ["Falta dizer o que fazer.", "Tell it what to do."],
+  "trabalho.parado.esperando": ["Nada a fazer por enquanto.", "Nothing to do for now."],
+  "trabalho.parado.desligado": ["Descansando.", "Taking a break."]
 }
