@@ -31,6 +31,7 @@ import br.galetocraft.rinha.EventosRinha;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.vila.Estrada;
+import br.galetocraft.vila.Povos;
 import br.galetocraft.vila.passagem.Passagem;
 import io.netty.buffer.ByteBuf;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
@@ -181,7 +182,7 @@ public final class Galistas {
 	static GalistaEntity trazer(ServerPlayer p) {
 		final RandomSource rnd = p.getRandom();
 		final DadosGalista d = DadosGalista.get();
-		return chegar(p, d.gente().get(rnd.nextInt(d.gente().size())), TimeGalista.sortear(EquipeTreinador.de(p).equipe(), d, rnd), null);
+		return chegar(p, d.quemVem(Povos.todos(), rnd), TimeGalista.sortear(EquipeTreinador.de(p).equipe(), d, rnd), null);
 	}
 
 	/**

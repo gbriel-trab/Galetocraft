@@ -9,6 +9,7 @@
 		"no_largo": "quantos moradores, no mínimo, ficam no meio do largo de dia, em cada tamanho (à tardinha, metade)",
 		"prosas": "quantas conversas de rua entre dois moradores existem (galetocraft.vila.prosa.<n>.a e .b)",
 		"mestre_longe": "nenhum Mestre acampa a menos disto de uma banca",
+		"de_fora": "de cada 10 pessoas, quantas vieram de outro lugar: na vila de um povo do mundo (galetocraft_dados/povos), nas vilas de sempre, e entre quem anda na estrada (mascate, regatão, feira e galista)",
 		"horas": "a que horas cada ofício abre e fecha; se galetocraft_dados/comercio.json diz a hora, vale a de lá",
 		"nomes": "quantos nomes de lugar cada estilo tem (galetocraft.vila.lugar.<estilo>.<n>) e quantos jeitos de escrever cada tamanho (galetocraft.vila.nome.<tamanho>.<n>)",
 		"galetos": "quem são os galetos da terra de cada estilo, os que moram no poleiro da vila"
@@ -25,6 +26,11 @@
 	},
 	"prosas": 12,
 	"mestre_longe": 48,
+	"de_fora": {
+		"vila_de_um_povo": 3,
+		"vila_de_sempre": 5,
+		"estrada": 5
+	},
 	"horas": {
 		"bodega": [1000, 14000],
 		"quitutes": [23500, 14000],

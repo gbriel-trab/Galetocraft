@@ -5,8 +5,10 @@ import java.lang.management.ThreadMXBean;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -95,7 +97,33 @@ public final class AcessoVilas {
 	private static List<Casa> casas(Stream<LugarMemoria> quais) {
 		return quais.sorted(Comparator.comparingLong(c -> c.getBlockPos().asLong())).map(c -> new Casa(c.getBlockPos(), c.frente(), c.oficio(),
 				c.getBlockState().getBlock() instanceof CapachoBlock, c.gente(),
-				IntStream.range(0, c.gente()).mapToObj(i -> c.pessoa(i) == null ? "" : c.nome(i).getString() + "/" + c.corpo(i)).toList(), c.lugares())).toList();
+				IntStream.range(0, c.gente()).mapToObj(i -> c.pessoa(i) == null ? "" : retrato(c.quem(i))).toList(), c.lugares())).toList();
+	}
+
+	/** Uma pessoa numa linha: "Dona Cida/morador_3" ou "Sarnai/estepe/estepe_1". */
+	public static String retrato(Pessoa p) {
+		return retrato(p.nome().getString(), p.oficio(), p.corpo(), p.cara());
+	}
+
+	public static String retrato(PovoEntity p) {
+		return retrato(p.getName().getString(), p.oficio(), p.corpo(), p.cara());
+	}
+
+	private static String retrato(String nome, Oficio oficio, int corpo, String cara) {
+		return nome + "/" + (cara.isEmpty() ? oficio.id() + "_" + corpo : cara);
+	}
+
+	/** Todos os que moram ou vendem nesta caixa, estejam em casa ou na rua. */
+	public static List<Pessoa> todos(ServerLevel mundo, BoundingBox caixa) {
+		return ChunkPos.rangeClosed(new ChunkPos(caixa.minX() >> 4, caixa.minZ() >> 4), new ChunkPos(caixa.maxX() >> 4, caixa.maxZ() >> 4))
+				.flatMap(p -> mundo.getChunk(p.x, p.z).getBlockEntities().values().stream()).filter(b -> b instanceof LugarMemoria && caixa.isInside(b.getBlockPos()))
+				.flatMap(b -> IntStream.range(0, ((LugarMemoria) b).gente()).mapToObj(((LugarMemoria) b)::quem)).toList();
+	}
+
+	/** A gente de um povo do mundo, um de cada corpo, nesta ocupação. Criança só mora. */
+	public static List<Pessoa> gente(PovoDoMundo povo, Oficio oficio) {
+		final Set<String> nomes = new HashSet<>();
+		return povo.gente().stream().filter(c -> oficio == Oficio.MORADOR || !c.crianca()).map(c -> povo.pessoa(oficio, c, 0, nomes)).toList();
 	}
 
 	/** Como se o jogador tivesse pisado numa vila com a praça aqui (null = nunca viu nenhuma). */
@@ -145,7 +173,7 @@ public final class AcessoVilas {
 	/** Quem devia estar na rua a esta hora e não está, com o que a casa diz: para o registro contar por que falta alguém. */
 	public static List<String> faltam(ServerLevel mundo) {
 		return Povo.casas(mundo).filter(c -> c.oficio() == null).flatMap(c -> IntStream.range(0, c.gente()).filter(i -> c.pessoa(i) == null && Morador.saiDeCasa(mundo, c, i, Povo.hora(mundo)))
-				.mapToObj(i -> c.nome(i).getString() + " (vaga " + i + " de " + c.getBlockPos().toShortString() + ", acordada " + c.acordada + ", pode sair em " + (c.proxima - mundo.getGameTime()) + ", mais perto a "
+				.mapToObj(i -> c.quem(i).nome().getString() + " (vaga " + i + " de " + c.getBlockPos().toShortString() + ", acordada " + c.acordada + ", pode sair em " + (c.proxima - mundo.getGameTime()) + ", mais perto a "
 						+ Math.round(mundo.players().stream().mapToDouble(p -> Math.sqrt(p.distanceToSqr(c.getBlockPos().getCenter()))).min().orElse(-1)) + ", " + sumiu(c.pessoas == null ? null : c.pessoas[i]) + ")")).toList();
 	}
 
@@ -198,12 +226,14 @@ public final class AcessoVilas {
 		return DadosDaVila.NO_MAXIMO;
 	}
 
+	/** Quanto a busca trabalha, da vez mais rápida à mais demorada: não é o tempo do relógio, que com a máquina cheia conta também a espera pela vez. */
 	public static long[] medir(ServerLevel mundo, BlockPos daqui, int raio, int vezes) {
+		final ThreadMXBean trabalho = ManagementFactory.getThreadMXBean();
 		final long[] t = new long[vezes];
 		for (int i = 0; i < vezes; i++) {
-			final long antes = System.nanoTime();
+			final long antes = trabalho.getCurrentThreadCpuTime();
 			Vilas.maisPerto(mundo, daqui, raio);
-			t[i] = System.nanoTime() - antes;
+			t[i] = trabalho.getCurrentThreadCpuTime() - antes;
 		}
 		Arrays.sort(t);
 		return t;

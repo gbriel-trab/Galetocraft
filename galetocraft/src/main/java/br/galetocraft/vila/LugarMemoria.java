@@ -1,13 +1,12 @@
 package br.galetocraft.vila;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.stream.Stream;
 
-import br.galetocraft.comercio.NomesDeGente;
 import br.galetocraft.registro.BlocoDoTerreiro;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -117,32 +116,26 @@ public final class LugarMemoria extends BlockEntity {
 		return s ^ s >>> 17;
 	}
 
-	int corpo(int vaga) {
-		return ehVizinho() ? Vizinhos.corpo(vila, fila + porta + vaga) : corpo(oficio() == null ? Oficio.MORADOR : oficio(), getBlockPos(), vaga);
+	/** Quem é a pessoa desta vaga: numa vila, sai da fila dela; num bloco posto à mão, do lugar dele. */
+	Pessoa quem(int vaga) {
+		if (vila() == null) {
+			final Oficio oficio = oficio() == null ? Oficio.MORADOR : oficio();
+			return Povos.sorteada(oficio, corpo(oficio, getBlockPos(), vaga), semente(vaga), new HashSet<>());
+		}
+		if (oficio() != null)
+			return vendedor(Vizinhos.de(vila), oficio(), getBlockPos());
+		if (fila == null)
+			fila = Vizinhos.fila((ServerLevel) level, getBlockPos());
+		return Vizinhos.de(vila).morador(fila + porta + vaga);
 	}
 
 	private static int corpo(Oficio oficio, BlockPos casa, int vaga) {
 		return (int) Math.floorMod(semente(casa, vaga) >>> 3, (long) oficio.corpos);
 	}
 
-	Component nome(int vaga) {
-		if (ehVizinho())
-			return Vizinhos.nome(vila, fila + porta + vaga);
-		return vila() == null ? NomesDeGente.de(oficio() == null ? Oficio.MORADOR : oficio(), corpo(vaga), semente(vaga)) : nome(vila, oficio(), getBlockPos());
-	}
-
-	/** Mora numa vila? Então o corpo e o nome saem da fila dela. Quem mora num capacho posto à mão sai do lugar do bloco. */
-	private boolean ehVizinho() {
-		if (oficio() != null || vila() == null)
-			return false;
-		if (fila == null)
-			fila = Vizinhos.fila((ServerLevel) level, getBlockPos());
-		return true;
-	}
-
-	/** O nome de quem vende numa banca de vila que pode nem estar carregada. */
-	static Component nome(Vila vila, Oficio oficio, BlockPos banca) {
-		return Vizinhos.nome(vila, oficio, corpo(oficio, banca, 0));
+	/** Quem vende numa banca de vila que pode nem estar carregada. */
+	static Pessoa vendedor(Vizinhos vila, Oficio oficio, BlockPos banca) {
+		return vila.vendedor(oficio, corpo(oficio, banca, 0));
 	}
 
 	/** Quem está fora de casa nesta vaga agora (null = ninguém). */
@@ -186,7 +179,7 @@ public final class LugarMemoria extends BlockEntity {
 		final Vila onde = vila();
 		final PovoEntity pessoa = pessoa(0);
 		if (oficio != null)
-			BancaBlock.atendimento.atender(jogador, oficio, corpo(0), nome(0), getBlockPos(), onde == null ? "" : onde.estilo(), onde == null ? null : onde.praca(),
+			BancaBlock.atendimento.atender(jogador, quem(0), getBlockPos(), onde == null ? "" : onde.estilo(), onde == null ? null : onde.praca(),
 					pessoa != null && getBlockState().getValue(BancaBlock.ABERTA) ? pessoa : null);
 	}
 

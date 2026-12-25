@@ -13,8 +13,8 @@ import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.util.Mth;
 
 /**
- * O corpo do galista: o de um jogador com chapéu, cabelo preso, saia, alforje e cabaça em volume. Cada aparência mostra as
- * peças dela. As posições na textura são as de CAIXAS em ferramentas/gerar_skins_galistas.py.
+ * O corpo de um galista de sempre: o de um jogador com chapéu, cabelo preso, saia, alforje e cabaça em volume. Cada aparência
+ * mostra as peças dela. As posições na textura são as de CAIXAS em ferramentas/gerar_skins_galistas.py.
  */
 public class GalistaModelo extends HumanoidModel<GalistaRenderer.Estado> {
 	/** A pose de beber: braço direito e cabeça (radianos). A cabaça da mão já nasce virada para a boca nesta pose. */
@@ -72,8 +72,19 @@ public class GalistaModelo extends HumanoidModel<GalistaRenderer.Estado> {
 		corpo.addOrReplaceChild("alforje", alforje, PartPose.ZERO);
 
 		corpo.addOrReplaceChild("cabaca_cinto", cabaca().texOffs(84, 72).addBox(-0.5f, -5.6f, -0.5f, 1, 1, 1), PartPose.offsetAndRotation(-2.6f, 12.6f, 3.7f, 0.12f, 0, -0.1f));
-		braco.addOrReplaceChild("cabaca_mao", cabaca(), PartPose.offsetAndRotation(-0.24f, 11.2f, -1.33f, -0.061f, -0.29f, 0.613f));
+		cabacaNaMao(braco);
 		return LayerDefinition.create(malha, 128, 128);
+	}
+
+	/** Só a cabaça da mão, para quem tem outro corpo: o lugar dela sai do ombro direito. */
+	static LayerDefinition criarCabaca() {
+		final MeshDefinition malha = new MeshDefinition();
+		cabacaNaMao(malha.getRoot());
+		return LayerDefinition.create(malha, 128, 128);
+	}
+
+	private static void cabacaNaMao(PartDefinition braco) {
+		braco.addOrReplaceChild("cabaca_mao", cabaca(), PartPose.offsetAndRotation(-0.24f, 11.2f, -1.33f, -0.061f, -0.29f, 0.613f));
 	}
 
 	private static CubeListBuilder cabaca() {
@@ -97,24 +108,29 @@ public class GalistaModelo extends HumanoidModel<GalistaRenderer.Estado> {
 			saiaBarra.zScale = 1 + 1.3f * passo;
 		}
 
-		// falando, ele abre a mão direita; bebendo, a cabaça vai à boca
+		gestos(this, e);
+		cabacaMao.visible = e.bebendo();
+		cabacaCinto.visible = !cabacaMao.visible;
+	}
+
+	/** Falando, ele abre a mão direita; bebendo, a cabaça vai à boca. */
+	static void gestos(HumanoidModel<?> corpo, GalistaRenderer.Estado e) {
+		final ModelPart braco = corpo.rightArm, cabeca = corpo.head;
 		final float gesto = suave(e.gesto) * (1 - e.gole);
 		if (gesto > 0) {
-			rightArm.xRot = Mth.lerp(gesto, rightArm.xRot, -0.95f + Mth.sin(e.ageInTicks * 0.32f) * 0.16f);
-			rightArm.yRot = Mth.lerp(gesto, rightArm.yRot, 0.25f + Mth.sin(e.ageInTicks * 0.21f) * 0.12f);
-			rightArm.zRot = Mth.lerp(gesto, rightArm.zRot, 0.12f);
+			braco.xRot = Mth.lerp(gesto, braco.xRot, -0.95f + Mth.sin(e.ageInTicks * 0.32f) * 0.16f);
+			braco.yRot = Mth.lerp(gesto, braco.yRot, 0.25f + Mth.sin(e.ageInTicks * 0.21f) * 0.12f);
+			braco.zRot = Mth.lerp(gesto, braco.zRot, 0.12f);
 		}
 		final float gole = suave(e.gole);
 		if (gole > 0) {
 			final float goela = gole * Mth.sin(e.ageInTicks * 0.7f) * 0.03f;
-			rightArm.xRot = Mth.lerp(gole, rightArm.xRot, BRACO_X) + goela;
-			rightArm.yRot = Mth.lerp(gole, rightArm.yRot, BRACO_Y);
-			rightArm.zRot = Mth.lerp(gole, rightArm.zRot, 0);
-			head.xRot = Mth.lerp(gole, head.xRot, CABECA_X) + goela;
-			head.yRot = Mth.lerp(gole, head.yRot, 0);
+			braco.xRot = Mth.lerp(gole, braco.xRot, BRACO_X) + goela;
+			braco.yRot = Mth.lerp(gole, braco.yRot, BRACO_Y);
+			braco.zRot = Mth.lerp(gole, braco.zRot, 0);
+			cabeca.xRot = Mth.lerp(gole, cabeca.xRot, CABECA_X) + goela;
+			cabeca.yRot = Mth.lerp(gole, cabeca.yRot, 0);
 		}
-		cabacaMao.visible = e.gole > 0.02f;
-		cabacaCinto.visible = !cabacaMao.visible;
 	}
 
 	private static float suave(float k) {

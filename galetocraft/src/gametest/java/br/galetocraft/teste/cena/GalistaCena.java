@@ -23,8 +23,13 @@ import br.galetocraft.galista.GalistaEntity;
 import br.galetocraft.galista.GalistaEntity.Momento;
 import br.galetocraft.galista.Galistas;
 import br.galetocraft.rinha.GerenciadorRinhas;
+import br.galetocraft.vila.AcessoVilas;
+import br.galetocraft.vila.Oficio;
+import br.galetocraft.vila.PovoDoMundo;
+import br.galetocraft.vila.Povos;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -34,7 +39,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Galista de passagem (ideia 21) no jogo de verdade: as quatro aparências, quando ele vem e quando não vem, a chegada a pé até
- * quem está parado e até quem viaja, o desafio, a recusa, a Rinha ganha (com a pista no Galetário), perdida e largada no meio, e o mundo limpo no fim de tudo.
+ * quem está parado e até quem viaja, o desafio, a recusa, a Rinha ganha (com a pista no Galetário), perdida e largada no meio, quem vem de um
+ * povo do mundo, e o mundo limpo no fim de tudo.
  * GALETO_GALISTA=aparencias,chegada... roda só algumas partes.
  */
 public final class GalistaCena implements CenaNoJogo {
@@ -59,6 +65,7 @@ public final class GalistaCena implements CenaNoJogo {
 		parte("saidas", this::saidasNoMeio);
 		parte("casa", this::casaFechada);
 		parte("cansou", this::semResposta);
+		parte("mundo", this::doMundo);
 	}
 
 	private void parte(String nome, Runnable acao) {
@@ -532,6 +539,49 @@ public final class GalistaCena implements CenaNoJogo {
 		palco.conferirIgual(Momento.ESPERANDO, momento(), "quase dois minutos: ainda espera");
 		palco.conferir(palco.esperarAte(80, () -> momento() == Momento.BEBENDO), "sem resposta, ele cansa de esperar: " + fala());
 		palco.conferir(palco.esperarAte(200, () -> momento() == Momento.PARTINDO), "e segue viagem");
+	}
+
+	// ---------------------------------------------------------------- quem vem de um povo do mundo
+
+	/** A roupa e o nome são da terra dele, e antes do desafio vem o cumprimento de lá. O resto é igual para todos: a conversa, o não e a cabaça. */
+	private void doMundo() {
+		final PovoDoMundo povo = Povos.todos().stream().findFirst().orElse(null);
+		palco.conferir(povo != null, "há um povo do mundo neste jogo");
+		if (povo == null)
+			return;
+		for (int corpo : new int[] { 0, 1 }) {
+			final var quem = AcessoVilas.gente(povo, Oficio.MORADOR).get(corpo);
+			final String nome = "mundo_" + corpo + "_";
+			palco.comando("tp @p 0.5 -60 0.5 0 0");
+			ele = palco.noServidor(p -> Galistas.testeChegar(p, new DadosGalista.Pessoa(quem.nome().getString(), Aparencia.VAQUEIRO, quem.cara()), time("morcegalo:11", "carangoco:11"), new Vec3(0.5, -60, 16.5)));
+			palco.conferir(ele != null && palco.esperarAte(900, () -> momento() == Momento.ESPERANDO), nome + "chega andando");
+			olhar();
+			palco.conferir(palco.esperarAte(40, () -> fala() != null), nome + "fala ao chegar");
+			palco.conferirIgual("povo." + povo.id() + ".oi.1", chaveDaFala(), nome + "primeiro o cumprimento da terra dele: " + fala());
+			palco.conferirIgual(quem.cara(), palco.noCliente(mc -> ((GalistaEntity) mc.level.getEntity(ele.getId())).cara()), nome + "o cliente o vê com a cara dele");
+			palco.esperar(12);
+			palco.foto(nome + "oi");
+			palco.conferir(palco.esperarAte(200, () -> chaveDaFala().startsWith("galista.desafio.")), nome + "depois o desafio: " + fala());
+			aoLado(2.4);
+			clicar();
+			palco.conferirIgual("TelaGalista", palco.tela(), nome + "clicar nele abre a conversa");
+			palco.foto(nome + "tela");
+			clicarNoBotao(1);
+			palco.conferir(palco.esperarAte(100, () -> nele(GalistaEntity::bebendo)), nome + "ouviu o não e toma água");
+			palco.esperar(20);
+			interfaceLigada(false);
+			palco.foto(nome + "bebendo_frente");
+			giroEmVolta(70, 2.4);
+			palco.esperar(3);
+			palco.foto(nome + "bebendo_lado");
+			interfaceLigada(true);
+			palco.semNinguem();
+		}
+	}
+
+	/** A chave do que ele está dizendo; vazia = calado. */
+	private String chaveDaFala() {
+		return nele(g -> g.fala() != null && g.fala().getContents() instanceof TranslatableContents t ? t.getKey().replace("galetocraft.", "") : "");
 	}
 
 	// ---------------------------------------------------------------- ajudas

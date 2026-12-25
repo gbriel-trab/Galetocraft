@@ -7,6 +7,8 @@ import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.IntStream;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
@@ -20,6 +22,7 @@ import net.minecraft.util.RandomSource;
 public final class NomesDeGente {
 	/** Como se chama cada corpo de cada ofício: "dona", "moca", "seu", "moco", "menina" ou "menino". */
 	private static final Map<Oficio, List<String>> CORPOS = new EnumMap<>(Oficio.class);
+	private static final List<String> DE_MULHER = List.of("dona", "moca", "menina");
 	private static final List<String> MULHERES, HOMENS;
 
 	static {
@@ -49,12 +52,35 @@ public final class NomesDeGente {
 	/** O nome que está neste lugar da lista, que dá a volta no fim: lugares seguidos dão nomes diferentes. */
 	public static Component daLista(Oficio oficio, int corpo, long lugar) {
 		final String jeito = CORPOS.get(oficio).get(corpo);
-		final List<String> nomes = List.of("dona", "moca", "menina").contains(jeito) ? MULHERES : HOMENS;
+		final List<String> nomes = DE_MULHER.contains(jeito) ? MULHERES : HOMENS;
 		final String nome = nomes.get((int) Math.floorMod(lugar, (long) nomes.size()));
 		return Component.literal(switch (jeito) {
 			case "dona" -> "Dona " + nome;
 			case "seu" -> "Seu " + nome;
 			default -> nome;
 		});
+	}
+
+	/**
+	 * O nome desta pessoa, sem repetir o de quem já está ali: onde mora a Dona Luzia não há outra Luzia.
+	 *
+	 * @param usados os nomes dos outros, sem "Dona" nem "Seu"; o dela entra
+	 */
+	public static Component novo(Oficio oficio, int corpo, long semente, Set<String> usados) {
+		for (int vez = 0;; vez++) {
+			final Component nome = de(oficio, corpo, semente + vez * 104729L);
+			if (usados.add(semTratamento(nome)) || vez >= 500)
+				return nome;
+		}
+	}
+
+	public static String semTratamento(Component nome) {
+		return nome.getString().replaceFirst("^(Dona|Seu) ", "");
+	}
+
+	/** O primeiro corpo de mulher, ou de homem, deste ofício. */
+	public static int corpo(Oficio oficio, boolean mulher) {
+		final List<String> l = CORPOS.get(oficio);
+		return IntStream.range(0, l.size()).filter(i -> DE_MULHER.contains(l.get(i)) == mulher).findFirst().orElse(0);
 	}
 }

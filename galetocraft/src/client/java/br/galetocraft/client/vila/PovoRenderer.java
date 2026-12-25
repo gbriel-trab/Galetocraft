@@ -12,7 +12,9 @@ import br.galetocraft.client.gente.CorpoDeGente;
 import br.galetocraft.client.gente.GenteRenderer;
 import br.galetocraft.client.gente.ModeloDeGente;
 import br.galetocraft.vila.Oficio;
+import br.galetocraft.vila.PovoDoMundo;
 import br.galetocraft.vila.PovoEntity;
+import br.galetocraft.vila.Povos;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -24,15 +26,21 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
-/** Desenha o povo das vilas, cada pessoa com o corpo e a roupa do ofício dela (ferramentas/gente_do_povo.py). */
+/**
+ * Desenha o povo das vilas. A gente de sempre tem o corpo e a roupa do ofício dela (ferramentas/gente_do_povo.py); a dos povos do mundo, a
+ * roupa da terra dela, trabalhe no que trabalhar (ferramentas/povos/).
+ */
 public class PovoRenderer extends GenteRenderer<PovoEntity, PovoRenderer.Estado, PovoRenderer.Modelo> {
 	/** A que altura fica o quadril de quem está sentado num assento de 0,45 bloco. */
 	private static final float QUADRIL_SENTADO = 0.56f;
+	private static final String PADRAO = "povo/bodega_0";
 
 	public static class Estado extends HumanoidRenderState {
-		/** Ofício e corpo: "bodega_0". */
-		public String quem = "bodega_0";
+		/** O desenho dela, em gente/ e em textures/entity/: "povo/bodega_0" ou "povos/estepe_3". */
+		public String quem = PADRAO;
+		public Oficio oficio = Oficio.MORADOR;
 		/** Até onde vai o chapéu ou o tabuleiro, de pé, em blocos. */
 		public float alto = 2;
 		boolean sentado;
@@ -103,22 +111,46 @@ public class PovoRenderer extends GenteRenderer<PovoEntity, PovoRenderer.Estado,
 	}
 
 	private static final Map<String, ModeloDeGente> CORPOS = new HashMap<>();
+	private final EntityRendererProvider.Context contexto;
+	/** Só os de quem já apareceu: com quinze povos são duzentos. */
 	private final Map<String, Modelo> corpos = new HashMap<>();
 
 	public static void registrarCorpos() {
 		for (Oficio o : Oficio.values())
-			for (int i = 0; i < o.corpos; i++) {
-				final String quem = o.id() + "_" + i;
-				if (PovoRenderer.class.getResource("/assets/galetocraft/gente/povo/" + quem + ".geo.json") != null)
-					CORPOS.put(quem, ModeloDeGente.registrar("povo", quem));
-				else
-					GaletocraftMod.LOGGER.error("Falta o corpo de {}", quem);
-			}
+			for (int i = 0; i < o.corpos; i++)
+				registrar(deSempre(o, i));
+		for (PovoDoMundo povo : Povos.todos())
+			povo.gente().forEach(c -> registrar(doMundo(c.cara())));
+	}
+
+	private static void registrar(String quem) {
+		if (PovoRenderer.class.getResource("/assets/galetocraft/gente/" + quem + ".geo.json") != null)
+			CORPOS.put(quem, ModeloDeGente.registrar(quem.substring(0, quem.indexOf('/')), quem.substring(quem.indexOf('/') + 1)));
+		else
+			GaletocraftMod.LOGGER.error("Falta o corpo de {}", quem);
+	}
+
+	private static String deSempre(Oficio oficio, int corpo) {
+		return "povo/" + oficio.id() + "_" + corpo;
+	}
+
+	/**
+	 * O desenho de alguém de um povo do mundo, em gente/ e em textures/entity/: "povos/estepe_3".
+	 *
+	 * @param cara {@link br.galetocraft.vila.Pessoa#cara}
+	 */
+	public static String doMundo(String cara) {
+		return "povos/" + cara.substring(cara.indexOf('/') + 1);
+	}
+
+	/** O corpo que tem este desenho; null = não existe. */
+	public static @Nullable ModeloDeGente modelo(String quem) {
+		return CORPOS.get(quem);
 	}
 
 	public PovoRenderer(EntityRendererProvider.Context contexto) {
-		super(contexto, new Modelo(contexto, CORPOS.get("bodega_0")), 0.5f);
-		CORPOS.forEach((quem, corpo) -> corpos.put(quem, new Modelo(contexto, corpo)));
+		super(contexto, new Modelo(contexto, CORPOS.get(PADRAO)), 0.5f);
+		this.contexto = contexto;
 	}
 
 	@Override
@@ -129,8 +161,9 @@ public class PovoRenderer extends GenteRenderer<PovoEntity, PovoRenderer.Estado,
 	@Override
 	public void extractRenderState(PovoEntity pessoa, Estado estado, float tick) {
 		super.extractRenderState(pessoa, estado, tick);
-		final String quem = pessoa.oficio().id() + "_" + pessoa.corpo();
-		estado.quem = corpos.containsKey(quem) ? quem : "bodega_0";
+		final String dela = deSempre(pessoa.oficio(), pessoa.corpo()), doPovo = doMundo(pessoa.cara());
+		estado.quem = CORPOS.containsKey(doPovo) ? doPovo : CORPOS.containsKey(dela) ? dela : PADRAO;
+		estado.oficio = pessoa.oficio();
 		estado.alto = Math.max(1.9f, corpo(estado).alto());
 		estado.sentado = pessoa.sentado();
 		estado.acenando = pessoa.acenando();
@@ -146,7 +179,7 @@ public class PovoRenderer extends GenteRenderer<PovoEntity, PovoRenderer.Estado,
 
 	@Override
 	protected Modelo corpo(Estado estado) {
-		return corpos.getOrDefault(estado.quem, model);
+		return corpos.computeIfAbsent(estado.quem, quem -> new Modelo(contexto, CORPOS.get(quem)));
 	}
 
 	@Override
@@ -178,6 +211,6 @@ public class PovoRenderer extends GenteRenderer<PovoEntity, PovoRenderer.Estado,
 
 	@Override
 	public Identifier getTextureLocation(Estado estado) {
-		return GaletocraftMod.id("textures/entity/povo/" + estado.quem + ".png");
+		return GaletocraftMod.id("textures/entity/" + estado.quem + ".png");
 	}
 }

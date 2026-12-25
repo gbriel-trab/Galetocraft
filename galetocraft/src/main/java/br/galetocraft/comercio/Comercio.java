@@ -27,7 +27,7 @@ import br.galetocraft.registro.ModSons;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.vila.BancaBlock;
-import br.galetocraft.vila.Oficio;
+import br.galetocraft.vila.Pessoa;
 import br.galetocraft.vila.PovoEntity;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -97,7 +97,7 @@ public final class Comercio {
 	/** Uma conversa aberta. */
 	private static final class Visita {
 		private final Quem quem;
-		private final String loja, estilo;
+		private final String loja;
 		private final boolean dePassagem;
 		private final ResourceKey<Level> mundo;
 		private final @Nullable PovoEntity pessoa;
@@ -106,9 +106,8 @@ public final class Comercio {
 		/** A última loja que o jogador viu. */
 		private @Nullable Loja vista;
 
-		private Visita(Quem quem, String estilo, @Nullable BlockPos vila, ResourceKey<Level> mundo, @Nullable PovoEntity pessoa) {
+		private Visita(Quem quem, @Nullable BlockPos vila, ResourceKey<Level> mundo, @Nullable PovoEntity pessoa) {
 			this.quem = quem;
-			this.estilo = estilo;
 			this.mundo = mundo;
 			this.pessoa = pessoa;
 			dePassagem = vila == null;
@@ -121,7 +120,8 @@ public final class Comercio {
 		Papo.registrar();
 		Caderno.registrar();
 		Falas.registrar();
-		DadosComercio.get();
+		Pratos.registrar();
+		DadosComercio.get(); // confere os nomes de tudo o que se vende: os pratos já têm de existir
 		PayloadTypeRegistry.playS2C().register(Loja.TIPO, Loja.CODEC);
 		PayloadTypeRegistry.playC2S().register(Pedir.TIPO, Pedir.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Pedir.TIPO, (p, ctx) -> pedir(ctx.player(), p));
@@ -139,13 +139,14 @@ public final class Comercio {
 	/** Alguém clicou numa pessoa da vila ou da estrada. */
 	public static void conversar(ServerPlayer p, PovoEntity pessoa) {
 		if (DadosComercio.get().banca(pessoa.oficio()) == null)
-			pessoa.dizer(Falas.naRua(p, caderno(p), pessoa.oficio(), pessoa.corpo(), pessoa.estilo()));
+			pessoa.dizer(Falas.naRua(p, caderno(p), quem(pessoa), pessoa.estilo()));
 		else
-			atender(p, pessoa.oficio(), pessoa.corpo(), nome(pessoa), pessoa.blockPosition(), pessoa.estilo(), pessoa.vila(), pessoa);
+			atender(p, quem(pessoa), pessoa.blockPosition(), pessoa.estilo(), pessoa.vila(), pessoa);
 	}
 
-	private static Component nome(PovoEntity pessoa) {
-		return pessoa.getCustomName() == null ? NomesDeGente.de(pessoa.oficio(), pessoa.corpo(), pessoa.getUUID().getLeastSignificantBits()) : pessoa.getCustomName();
+	private static Pessoa quem(PovoEntity pessoa) {
+		return new Pessoa(pessoa.oficio(), pessoa.corpo(), pessoa.cara(), pessoa.getCustomName() == null
+				? NomesDeGente.de(pessoa.oficio(), pessoa.corpo(), pessoa.getUUID().getLeastSignificantBits()) : pessoa.getCustomName());
 	}
 
 	/**
@@ -157,10 +158,10 @@ public final class Comercio {
 	 * @param vila   o meio da praça: com o ofício, é o nome da loja no caderno (null = de passagem, sempre aberta)
 	 * @param pessoa quem se despede no mundo quando a tela fecha, se estiver por ali
 	 */
-	public static void atender(ServerPlayer p, Oficio oficio, int corpo, Component nome, BlockPos onde, String estilo, @Nullable BlockPos vila, @Nullable PovoEntity pessoa) {
+	public static void atender(ServerPlayer p, Pessoa quem, BlockPos onde, String estilo, @Nullable BlockPos vila, @Nullable PovoEntity pessoa) {
 		if (!p.isAlive() || p.isSpectator() || GerenciadorRinhas.emRinha(p) || !p.blockPosition().closerThan(onde, ALCANCE))
 			return;
-		final Visita v = new Visita(new Quem(oficio, corpo, nome, onde), estilo, vila, p.level().dimension(), pessoa);
+		final Visita v = new Visita(Quem.de(quem, estilo, onde), vila, p.level().dimension(), pessoa);
 		final Caderno c = caderno(p);
 		final long longe = c.loja(v.loja).visitar(Dia.hoje(p.level()));
 		int graos = 0;
@@ -190,7 +191,7 @@ public final class Comercio {
 	}
 
 	private static Banca banca(Visita v) {
-		return DadosComercio.get().banca(v.quem.oficio());
+		return v.quem.banca();
 	}
 
 	/** O que há em volta para ela comentar. */
@@ -198,7 +199,7 @@ public final class Comercio {
 		final Loja l = montar(p, v, Momento.de(Fato.MUDOU), Component.empty());
 		final Component oferta = l.prateleira().stream().filter(x -> x.motivo() == Motivo.OFERTA).findFirst()
 				.map(x -> x.oque().pilha(p.registryAccess()).getHoverName()).orElse(null);
-		return new Falas.Cena(v.quem.oficio(), v.estilo, l.aberta(), banca(v).abre(), oferta, l.prateleira().stream().anyMatch(x -> x.motivo() == Motivo.XEPA),
+		return new Falas.Cena(v.quem.pessoa(), v.quem.estilo(), l.aberta(), banca(v).abre(), oferta, l.prateleira().stream().anyMatch(x -> x.motivo() == Motivo.XEPA),
 				!l.compra().isEmpty(), caderno(p).loja(v.loja).dias());
 	}
 
@@ -212,9 +213,9 @@ public final class Comercio {
 		conta.visitar(dia);
 		final boolean aberta = aberta(p, v);
 		final List<Vaga> prateleira = new ArrayList<>();
-		for (Prateleira.Vaga x : Prateleira.montar(b, v.estilo, Prateleira.semente(p.level().getSeed(), v.loja), dia)) {
+		for (Prateleira.Vaga x : Prateleira.montar(b, v.quem.estilo(), Prateleira.semente(p.level().getSeed(), v.loja), dia)) {
 			final Mercadoria m = x.oque();
-			final Prateleira.Preco preco = Prateleira.preco(d, m, v.estilo, conta.dias(), x.oferta(), aberta, hora);
+			final Prateleira.Preco preco = Prateleira.preco(d, m, v.quem.estilo(), conta.dias(), x.oferta(), aberta, hora);
 			final int porDia = d.porcoes(m.preco());
 			prateleira.add(new Vaga(m.oque(), m.preco(), preco.graos(), preco.motivo(), x.quer(), Math.max(0, porDia - conta.comprou(m.oque().id())), porDia, x.hoje()));
 		}

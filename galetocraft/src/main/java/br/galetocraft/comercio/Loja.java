@@ -3,9 +3,11 @@ package br.galetocraft.comercio;
 import java.util.List;
 
 import br.galetocraft.GaletocraftMod;
+import br.galetocraft.comercio.DadosComercio.Banca;
 import br.galetocraft.comercio.DadosComercio.Lote;
 import br.galetocraft.comercio.DadosComercio.Mercadoria;
 import br.galetocraft.vila.Oficio;
+import br.galetocraft.vila.Pessoa;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -28,10 +30,33 @@ public record Loja(Quem quem, Momento momento, Component fala, boolean aberta, i
 		List<Servico> servicos) implements CustomPacketPayload {
 	public static final Type<Loja> TIPO = new Type<>(GaletocraftMod.id("loja"));
 
-	/** Quem atende: o bastante para a tela desenhar a pessoa e a banca, mesmo que ela já tenha se recolhido. */
-	public record Quem(Oficio oficio, int corpo, Component nome, BlockPos onde) {
+	/**
+	 * Quem atende: o bastante para a tela desenhar a pessoa e a banca, mesmo que ela já tenha se recolhido.
+	 *
+	 * @param cara   {@link Pessoa#cara}
+	 * @param estilo o da vila; vazio = de passagem
+	 */
+	public record Quem(Oficio oficio, int corpo, String cara, Component nome, String estilo, BlockPos onde) {
 		static final StreamCodec<RegistryFriendlyByteBuf, Quem> CODEC = StreamCodec.composite(ByteBufCodecs.STRING_UTF8.map(Oficio::de, Oficio::id), Quem::oficio,
-				ByteBufCodecs.VAR_INT, Quem::corpo, ComponentSerialization.STREAM_CODEC, Quem::nome, BlockPos.STREAM_CODEC, Quem::onde, Quem::new);
+				ByteBufCodecs.VAR_INT, Quem::corpo, ByteBufCodecs.STRING_UTF8, Quem::cara, ComponentSerialization.STREAM_CODEC, Quem::nome, ByteBufCodecs.STRING_UTF8, Quem::estilo,
+				BlockPos.STREAM_CODEC, Quem::onde, Quem::new);
+
+		static Quem de(Pessoa p, String estilo, BlockPos onde) {
+			return new Quem(p.oficio(), p.corpo(), p.cara(), p.nome(), estilo, onde);
+		}
+
+		public Pessoa pessoa() {
+			return new Pessoa(oficio, corpo, cara, nome);
+		}
+
+		/** De que povo do mundo é a loja: o da vila ou, na estrada, o de quem vende. */
+		public String terra() {
+			return estilo.isEmpty() ? pessoa().povo() : estilo;
+		}
+
+		public Banca banca() {
+			return DadosComercio.get().banca(oficio, terra(), pessoa().povo());
+		}
 	}
 
 	/** Por que está mais barato. */

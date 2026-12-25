@@ -100,8 +100,13 @@ public final class Vilas {
 
 	/** A vila que nasceria (ou nasceu) com o meio da praça aqui. */
 	static Vila vila(ServerLevel mundo, Holder<Structure> qual, BlockPos praca) {
-		final String[] nome = qual.unwrapKey().orElseThrow().identifier().getPath().split("_", 2);
+		final String[] nome = tamanhoEEstilo(qual);
 		return new Vila(praca.immutable(), nome[1], nome[0], DadosDaVila.nome(nome[1], nome[0], praca, mundo.getSeed()));
+	}
+
+	/** O nome da construção já diz: "galetocraft:cidade_fazenda". */
+	static String[] tamanhoEEstilo(Holder<Structure> qual) {
+		return qual.unwrapKey().orElseThrow().identifier().getPath().split("_", 2);
 	}
 
 	/** A vila em que este lugar está (o terreno dela inteiro, em qualquer altura), ou null. O lugar tem de estar carregado. */
@@ -189,8 +194,9 @@ public final class Vilas {
 		for (ServerLevel mundo : p.level().getServer().getAllLevels())
 			for (Vila v : conhecidas(p, mundo)) {
 				saida.accept(new Lugares.Lugar("vila", mundo.dimension(), v.praca(), v.nome()));
+				final Vizinhos gente = Vizinhos.de(v);
 				LivroDeVilas.de(mundo).pagina(v.praca()).bancas().forEach((onde, oficio) -> saida.accept(new Lugares.Lugar("comerciante", mundo.dimension(), onde,
-						Textos.t("vila.banca", oficio.nome(), LugarMemoria.nome(v, oficio, onde)))));
+						Textos.t("vila.banca", oficio.nome(v.estilo()), LugarMemoria.vendedor(gente, oficio, onde).nome()))));
 			}
 	}
 }

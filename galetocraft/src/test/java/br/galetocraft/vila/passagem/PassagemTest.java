@@ -17,7 +17,6 @@ import com.google.gson.JsonParser;
 
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.casa.ColoFichas;
-import br.galetocraft.comercio.NomesDeGente;
 import br.galetocraft.vila.Oficio;
 import net.minecraft.core.BlockPos;
 import org.junit.jupiter.api.Test;
@@ -71,29 +70,6 @@ class PassagemTest {
 		assertEquals(new HashSet<>(Feira.OFICIOS), todos, "todos vêm um dia");
 		assertEquals(12, Feira.OFICIOS.size());
 		assertFalse(Feira.OFICIOS.contains(Oficio.MASCATE) || Feira.OFICIOS.contains(Oficio.REGATAO) || Feira.OFICIOS.contains(Oficio.MORADOR));
-	}
-
-	@Test
-	void naMesmaFeiraNinguemTemONomeDoOutro() {
-		int repetiriam = 0;
-		for (long s = 0; s < 400; s++) {
-			final Set<String> usados = new HashSet<>(), nomes = new HashSet<>(), soltos = new HashSet<>();
-			final List<Oficio> vem = Feira.quemVem(s, DadosDaPassagem.get().feira().feirantes());
-			for (int i = 0; i < vem.size(); i++) {
-				final Oficio o = vem.get(i);
-				final int corpo = (int) (s + i) % o.corpos;
-				nomes.add(semTratamento(Feira.nome(o, corpo, s + i, usados).getString()));
-				soltos.add(semTratamento(NomesDeGente.de(o, corpo, s + i).getString()));
-			}
-			assertEquals(vem.size(), nomes.size(), "feira " + s + ": " + nomes);
-			if (soltos.size() < vem.size())
-				repetiriam++;
-		}
-		assertTrue(repetiriam > 0, "sem o cuidado, algum nome se repetiria: é disto que a regra trata");
-	}
-
-	private static String semTratamento(String nome) {
-		return nome.substring(nome.indexOf(' ') + 1);
 	}
 
 	@Test

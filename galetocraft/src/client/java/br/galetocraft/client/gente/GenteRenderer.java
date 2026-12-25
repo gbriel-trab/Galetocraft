@@ -14,10 +14,10 @@ import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.Mob;
 
 /**
- * Desenha gente do mod quando cada pessoa tem o corpo dela ({@link ModeloDeGente}). Não é um {@link HumanoidMobRenderer}
- * porque aquele volta para um corpo só na hora de desenhar.
+ * Desenha gente do mod quando cada pessoa tem o corpo dela. Não é um {@link HumanoidMobRenderer} porque aquele volta para um corpo só
+ * na hora de desenhar.
  */
-public abstract class GenteRenderer<T extends Mob, E extends HumanoidRenderState, M extends CorpoDeGente<E>> extends MobRenderer<T, E, M> {
+public abstract class GenteRenderer<T extends Mob, E extends HumanoidRenderState, M extends HumanoidModel<E>> extends MobRenderer<T, E, M> {
 	protected GenteRenderer(EntityRendererProvider.Context contexto, M corpo, float sombra) {
 		super(contexto, corpo, sombra);
 		addLayer(new BrilhoDeGente<>(this, this::getTextureLocation));

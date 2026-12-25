@@ -9,8 +9,10 @@ import java.lang.reflect.Proxy;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.stream.Stream;
 
@@ -34,12 +36,12 @@ import org.junit.jupiter.api.extension.ExtendWith;
 
 /**
  * A vila nasce sem ninguém perguntar se cada bloco para em pé: o lampião sem gancho e o cacto encostado na cerca aparecem, e caem quando alguém
- * mexe do lado (o cacto, até quando ele mesmo cresce). Aqui a pergunta é feita antes, em toda peça de todos os estilos. No sertão o chão
- * do quintal é o de cada lugar ({@link ChaoDoLugar}), e tudo tem de parar em todos eles.
+ * mexe do lado (o cacto, até quando ele mesmo cresce). Aqui a pergunta é feita antes, em toda peça de todos os estilos. No sertão, e em quem
+ * mais for assim, o chão do quintal é o de cada lugar ({@link ChaoDoLugar}), e tudo tem de parar em todos eles.
  */
 @ExtendWith(MinecraftLigado.class)
 class FirmezaTest {
-	private static final Path PLANTAS = Path.of("build/resources/main/data/galetocraft/structure/vila");
+	private static final Path PLANTAS = Path.of("build/resources/main/data/galetocraft/structure/vila"), CONJUNTOS = Path.of("build/resources/main/data/galetocraft/worldgen/template_pool/vila");
 
 	@BeforeAll
 	static void ler() {
@@ -70,8 +72,21 @@ class FirmezaTest {
 		return e.getBlock() instanceof CakeBlock && embaixo.is(Blocks.SCAFFOLDING) || e.is(BlockTags.BUTTONS) || e.is(Blocks.TRIPWIRE_HOOK) || e.is(Blocks.DIRT_PATH);
 	}
 
+	/** Os estilos em que o chão do quintal é o do lugar: o mundo passa as peças deles pela troca de chão. */
+	private static Set<String> comChaoDoLugar() throws IOException {
+		final Set<String> r = new HashSet<>();
+		try (Stream<Path> l = Files.walk(CONJUNTOS)) {
+			for (Path f : l.filter(a -> a.toString().endsWith(".json")).toList())
+				if (Files.readString(f).contains("galetocraft:chao_do_lugar"))
+					r.add(CONJUNTOS.relativize(f).getName(0).toString());
+		}
+		return r;
+	}
+
 	@Test
 	void nadaCaiQuandoAlguemMexeDoLado() throws IOException {
+		final Set<String> doLugar = comChaoDoLugar();
+		assertTrue(doLugar.contains("sertao"), "o sertão é assim: " + doLugar);
 		final Map<String, Integer> soltos = new TreeMap<>();
 		int quantos = 0;
 		try (Stream<Path> l = Files.walk(PLANTAS)) {
@@ -83,7 +98,7 @@ class FirmezaTest {
 					final var q = ((CompoundTag) t).getListOrEmpty("pos");
 					b.put(new BlockPos(q.getIntOr(0, 0), q.getIntOr(1, 0), q.getIntOr(2, 0)), paleta.get(((CompoundTag) t).getIntOr("state", 0)));
 				}
-				for (Block chao : f.startsWith(PLANTAS.resolve("sertao")) ? List.of(Blocks.SAND, Blocks.RED_SAND, Blocks.TERRACOTTA, Blocks.GRASS_BLOCK) : List.of(Blocks.COARSE_DIRT)) {
+				for (Block chao : doLugar.contains(PLANTAS.relativize(f).getName(0).toString()) ? List.of(Blocks.SAND, Blocks.RED_SAND, Blocks.TERRACOTTA, Blocks.GRASS_BLOCK) : List.of(Blocks.COARSE_DIRT)) {
 					final LevelReader m = mundo(b, chao);
 					for (BlockPos q : b.keySet()) {
 						// embaixo da peça é o mundo: a camada de baixo de todas não tem o que perguntar
