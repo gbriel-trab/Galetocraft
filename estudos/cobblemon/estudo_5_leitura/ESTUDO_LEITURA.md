@@ -97,7 +97,7 @@ cabeça (fica crista + cabelo; aro e chifres viram pintura ou somem), asas presa
 do quadril com ponta recortada, cauda de chamas atrás (não do lado), pernas mais compridas e claras, cores em 3
 zonas (vermelho / creme / roxo-acento).
 
-**Esporocó.** Fica como está (`modelos/esporoco/oficial/`). É o molde.
+**Esporocó.** Fica como está (`modelos/esporoco/oficial/`, apagado em 25/12, com os modelos antigos). É o molde.
 
 ## 5. Por que errei antes
 

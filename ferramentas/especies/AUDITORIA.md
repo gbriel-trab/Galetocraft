@@ -57,7 +57,7 @@ Percorra a ficha região por região e compare com o modelo nas mesmas vistas:
 
 ## Rodada 2 de auditoria (depois da foto no jogo)
 O dono já viu esta versão no jogo e aprovou outra espécie refeita pelo mesmo processo, o **Esporocó**
-(`modelos/fotos_jogo/esporoco_jogo.png` e `modelos/referencias/003_esporoco_*.png`). Use-o como régua do nível de
+(`modelos/fotos_jogo/esporoco_jogo.png`, apagado em 25/12, com os modelos antigos, e `modelos/referencias/003_esporoco_*.png`). Use-o como régua do nível de
 fidelidade aceito. Sobre a espécie que você audita, o dono disse que "dá pra aperfeiçoar mais".
 
 Nesta rodada:
