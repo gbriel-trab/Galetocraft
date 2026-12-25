@@ -399,7 +399,11 @@ public final class Passagem {
 
 	/** Só para as fotos: alguém atrás do que vende, tudo armado; ou, sem armar, com a barraca nas costas. Fica parado até ser tirado do mundo. */
 	public static ViajanteEntity testeVitrine(ServerLevel mundo, Oficio quem, int corpo, Vec3 onde, float giro, boolean armada) {
-		final Parada x = new Parada(mundo, Dia.hoje(mundo), new Pessoa(quem, corpo, "", NomesDeGente.de(quem, corpo, corpo)), null);
+		return testeVitrine(mundo, new Pessoa(quem, corpo, "", NomesDeGente.de(quem, corpo, corpo)), onde, giro, armada);
+	}
+
+	public static ViajanteEntity testeVitrine(ServerLevel mundo, Pessoa quem, Vec3 onde, float giro, boolean armada) {
+		final Parada x = new Parada(mundo, Dia.hoje(mundo), quem, null);
 		final ViajanteEntity v = pessoa(x, armada ? onde.subtract(Vec3.directionFromRotation(0, giro)) : onde, giro);
 		v.setNoAi(true);
 		v.trouxa(!armada);

@@ -5,8 +5,10 @@ import java.lang.management.ThreadMXBean;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -99,8 +101,29 @@ public final class AcessoVilas {
 	}
 
 	/** Uma pessoa numa linha: "Dona Cida/morador_3" ou "Sarnai/estepe/estepe_1". */
-	private static String retrato(Pessoa p) {
-		return p.nome().getString() + "/" + (p.cara().isEmpty() ? p.oficio().id() + "_" + p.corpo() : p.cara());
+	public static String retrato(Pessoa p) {
+		return retrato(p.nome().getString(), p.oficio(), p.corpo(), p.cara());
+	}
+
+	public static String retrato(PovoEntity p) {
+		return retrato(p.getName().getString(), p.oficio(), p.corpo(), p.cara());
+	}
+
+	private static String retrato(String nome, Oficio oficio, int corpo, String cara) {
+		return nome + "/" + (cara.isEmpty() ? oficio.id() + "_" + corpo : cara);
+	}
+
+	/** Todos os que moram ou vendem nesta caixa, estejam em casa ou na rua. */
+	public static List<Pessoa> todos(ServerLevel mundo, BoundingBox caixa) {
+		return ChunkPos.rangeClosed(new ChunkPos(caixa.minX() >> 4, caixa.minZ() >> 4), new ChunkPos(caixa.maxX() >> 4, caixa.maxZ() >> 4))
+				.flatMap(p -> mundo.getChunk(p.x, p.z).getBlockEntities().values().stream()).filter(b -> b instanceof LugarMemoria && caixa.isInside(b.getBlockPos()))
+				.flatMap(b -> IntStream.range(0, ((LugarMemoria) b).gente()).mapToObj(((LugarMemoria) b)::quem)).toList();
+	}
+
+	/** A gente de um povo do mundo, um de cada corpo, nesta ocupação. Criança só mora. */
+	public static List<Pessoa> gente(PovoDoMundo povo, Oficio oficio) {
+		final Set<String> nomes = new HashSet<>();
+		return povo.gente().stream().filter(c -> oficio == Oficio.MORADOR || !c.crianca()).map(c -> povo.pessoa(oficio, c, 0, nomes)).toList();
 	}
 
 	/** Como se o jogador tivesse pisado numa vila com a praça aqui (null = nunca viu nenhuma). */
