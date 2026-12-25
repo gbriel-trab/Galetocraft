@@ -8,6 +8,7 @@ import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.client.AoSair;
 import br.galetocraft.client.banda.Bandinha;
 import br.galetocraft.client.mapa.Figuras;
+import br.galetocraft.client.obra.Encaixar;
 import br.galetocraft.client.trabalho.Ajuda;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.texto.Textos;
@@ -74,7 +75,7 @@ public final class AjudaNaTela {
 	}
 
 	/** Um pedaço de madeira escura, que deixa ver o mundo por trás. */
-	private static void placa(GuiGraphics g, int x, int y, int w, int h) {
+	static void placa(GuiGraphics g, int x, int y, int w, int h) {
 		g.fill(x, y, x + w, y + h, 0xC024140A);
 		g.fill(x + 1, y + 1, x + w - 1, y + h - 1, 0x905B3820);
 		g.fill(x + 1, y + 1, x + w - 1, y + 2, 0xA07A4E2C);
@@ -96,7 +97,7 @@ public final class AjudaNaTela {
 
 	private static void dica(GuiGraphics g, DeltaTracker tempo) {
 		final Minecraft mc = Minecraft.getInstance();
-		final Ajuda.Servico s = aparece(mc) && !Ajuda.TECLA.isUnbound() ? Ajuda.dica(mc.player) : null;
+		final Ajuda.Servico s = aparece(mc) && !Encaixar.encaixando() && !Ajuda.TECLA.isUnbound() ? Ajuda.dica(mc.player) : null;
 		if (s == null)
 			return;
 		final String nome = Ajuda.TECLA.getTranslatedKeyMessage().getString();
@@ -107,7 +108,8 @@ public final class AjudaNaTela {
 		cara(g, s.escolha().quem().especie(), x + w - 3 - CARA / 2, y + ALTURA / 2, -1);
 	}
 
-	private static void tecla(GuiGraphics g, Font font, String nome, int x, int y, int w) {
+	/** Uma tecla, com o nome dela. */
+	static void tecla(GuiGraphics g, Font font, String nome, int x, int y, int w) {
 		g.fill(x, y, x + w, y + 14, 0xFF24140A);
 		g.fill(x + 1, y + 1, x + w - 1, y + 11, 0xFFFFF0D8);
 		g.fill(x + 1, y + 11, x + w - 1, y + 13, 0xFFC9A877);

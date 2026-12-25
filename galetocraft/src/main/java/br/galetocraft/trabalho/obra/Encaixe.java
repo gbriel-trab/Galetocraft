@@ -6,6 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -29,6 +30,23 @@ public record Encaixe(Planta planta, BlockPos canto, Rotation giro) {
 			PLANTA.fieldOf("planta").forGetter(Encaixe::planta),
 			BlockPos.CODEC.fieldOf("canto").forGetter(Encaixe::canto),
 			Rotation.CODEC.optionalFieldOf("giro", Rotation.NONE).forGetter(Encaixe::giro)).apply(i, Encaixe::new));
+
+	/** A planta com o meio no chão para onde se aponta: mato, tronco e folha não são chão, e a água é. */
+	public static Encaixe em(LevelReader mundo, Planta planta, BlockPos alvo, Rotation giro) {
+		BlockPos p = alvo;
+		while (p.getY() > mundo.getMinY() && !Canteiro.firme(mundo, p) && mundo.getFluidState(p).isEmpty())
+			p = p.below();
+		final Encaixe e = new Encaixe(planta, p, giro);
+		return new Encaixe(planta, p.offset(-(e.emX() / 2), 0, -(e.emZ() / 2)), giro);
+	}
+
+	/** O giro que põe a frente da casa olhando para este lado. */
+	public static Rotation giroPara(Direction frente) {
+		for (Rotation r : Rotation.values())
+			if (r.rotate(Direction.NORTH) == frente)
+				return r;
+		return Rotation.NONE;
+	}
 
 	private boolean deLado() {
 		return giro == Rotation.CLOCKWISE_90 || giro == Rotation.COUNTERCLOCKWISE_90;

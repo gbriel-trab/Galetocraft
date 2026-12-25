@@ -19,7 +19,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * O que sai para fora do livro: as fitas do alto, que são as abas do {@link TelaGaletario} (e a dos sons), e as orelhas da
- * beira direita, que abrem as páginas que são telas à parte ({@link TelaDoLivro}).
+ * beira direita, que abrem as páginas que são telas à parte ({@link TelaDoLivro}). Na beira esquerda, a do Livro de Plantas.
  */
 final class Marcadores {
 	/** As orelhas, de cima para baixo. O desenho de cada uma é {@code galetario/orelha_<nome>} (16×16); o nome curto, {@code orelha.<nome>}; o da dica, {@code <nome>.titulo}. */
@@ -86,6 +86,25 @@ final class Marcadores {
 			if (o == Orelha.RECADOS && !ativa && mc.player != null && Recados.novos(mc.player) > 0)
 				TelaRecados.ponto(g, beira + ol - 5, oy - 2);
 		}
+		plantas(g, font, toque, lv, escritas, mx, my);
+	}
+
+	/** A orelha do Livro de Plantas, sozinha do outro lado: não é uma página deste livro, é outro livro. */
+	private static void plantas(GuiGraphics g, Font font, Areas toque, LivroAntigo.Paginas lv, boolean escrita, int mx, int my) {
+		final String curto = Textos.s("orelha.plantas");
+		final int y = lv.py() + 8, l = ORELHA_L + (escrita ? font.width(curto) + 6 : 0), ate = lv.x() + 1;
+		final boolean acesa = toque.por("orelha.plantas", ate - l, y, l, ORELHA_A, mx, my, () -> Minecraft.getInstance().setScreen(TelaPrancheta.livro()));
+		toque.folha();
+		final int x = ate - l + (acesa ? 0 : 2);
+		g.fill(x, y + 2, ate, y + ORELHA_A + 2, 0x60000000);
+		g.fill(x + 1, y, ate, y + ORELHA_A, 0xFF3A2410);
+		g.fill(x, y + 1, x + 1, y + ORELHA_A - 1, 0xFF3A2410);
+		g.fill(x + 1, y + 1, ate, y + ORELHA_A - 1, LivroAntigo.misturar(LivroAntigo.PERGAMINHO, LivroAntigo.SEPIA, acesa ? 0.12 : 0.3));
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite("orelha_plantas"), x + 2, y + 3, 16, 16);
+		if (escrita)
+			g.drawString(font, curto, x + 21, y + 7, LivroAntigo.TINTA, false);
+		else if (acesa)
+			Terreiro.dica(g, font, font.split(Textos.t("plantas.titulo"), 210), mx, my);
 	}
 
 	/** Uma folha que passa da capa, com a ponta redonda. */

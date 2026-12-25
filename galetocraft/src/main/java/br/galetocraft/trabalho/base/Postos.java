@@ -51,6 +51,11 @@ public final class Postos {
 			NO_CLIENTE.remove(p);
 	}
 
+	/** Quem joga saiu do mundo. */
+	public static void esquecerNoCliente() {
+		NO_CLIENTE.clear();
+	}
+
 	/** Os postos deste dono até {@code raio} blocos para os lados e {@code altura} para cima e para baixo, do mais perto para o mais longe. */
 	public static List<PostoMemoria> perto(ServerLevel mundo, BlockPos centro, int raio, int altura, UUID dono) {
 		return CARREGADOS.stream().filter(p -> !p.isRemoved() && p.getLevel() == mundo && dono.equals(p.dono())

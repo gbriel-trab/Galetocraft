@@ -134,6 +134,27 @@ class CanteiroTest {
 		}
 	}
 
+	/** O que se lê na tela: a casa pronta continua inteira depois de reabrir o mundo, e ao desfazer a conta desce até o fim. */
+	@Test
+	void aContaDeProntasSobrevive() {
+		final Encaixe casa = casas().getFirst();
+		final TerrenoDeMentira t = new TerrenoDeMentira();
+		t.encher(custo(casa.planta()));
+		Canteiro c = new Canteiro(casa, false);
+		ateOFim(c, t);
+		c = reabrir(c, t);
+		assertEquals(c.total(), c.prontas());
+		c.desfazer();
+		int antes = c.prontas();
+		assertTrue(antes > c.total() * 0.8 && antes <= c.total(), antes + " de " + c.total());
+		while (!c.desfeita(t)) {
+			c.servir(t, 1);
+			assertTrue(c.prontas() < antes || c.prontas() == 0, "desce: " + antes + " e " + c.prontas());
+			antes = c.prontas();
+		}
+		assertEquals(0, antes);
+	}
+
 	/** Sem material, ela faz o que dá, diz o que falta, e com exatamente isso ela acaba. */
 	@Test
 	void faltaMaterialEChega() {

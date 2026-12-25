@@ -153,6 +153,7 @@ public class GaletocraftClient implements ClientModInitializer {
 				tela.receber(pacote);
 		});
 		br.galetocraft.client.casa.BaseNoMundo.registrar();
+		br.galetocraft.client.obra.ObraNoCliente.registrar();
 
 		// ---- desafios: cadeira, Noite dos sete, escada e espantalho ----
 		br.galetocraft.client.tela.TelaEstandarte.ouvir();

@@ -158,9 +158,13 @@ final class Canteiro {
 		return foco;
 	}
 
-	/** Quantas peças já estão prontas, e quantas são. */
+	/** Quantas peças já estão prontas (ao desfazer, quantas ainda estão de pé), e quantas são. */
 	int prontas() {
-		return Math.min(prontas, total());
+		return Math.min(total(), switch (fase) {
+			case PRONTA -> total();
+			case DESFAZER -> nossos.cardinality();
+			default -> prontas;
+		});
 	}
 
 	int total() {
@@ -393,7 +397,6 @@ final class Canteiro {
 	}
 
 	private void terminar(Terreno t) {
-		prontas = pecas.size();
 		trocado(t);
 		passar(Fase.PRONTA);
 	}

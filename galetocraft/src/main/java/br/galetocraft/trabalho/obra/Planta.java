@@ -220,7 +220,7 @@ public final class Planta {
 	private static final Set<Block> TERRAS = Set.of(Blocks.DIRT, Blocks.GRASS_BLOCK, Blocks.DIRT_PATH);
 
 	/** O que está no mundo é o que a planta pede? */
-	static boolean igual(BlockState ali, BlockState pede) {
+	public static boolean igual(BlockState ali, BlockState pede) {
 		if (ali == pede)
 			return true;
 		if (!ali.is(pede.getBlock()))

@@ -28,6 +28,7 @@ import org.junit.jupiter.api.Test;
 
 import br.galetocraft.dados.Nomes;
 import br.galetocraft.texto.Textos.Lingua;
+import br.galetocraft.trabalho.obra.Plantas;
 
 /**
  * O que o Minecraft escreve numa linha só, sem quebrar: a dica de um item e o aviso em cima da barra. Passou da janela, a ponta some.
@@ -86,6 +87,26 @@ class LinhaSoTest {
 					longos.add(l + " " + curto + " mede " + largura(curto));
 			}
 		assertTrue(longos.isEmpty(), "" + longos);
+	}
+
+	/** Na Prancheta de Obra, o nome do povo cabe entre as duas setas, e o da casa, na largura da imagem dela. */
+	@Test
+	void osNomesDaObraCabemNaPrancheta() {
+		final int entreAsSetas = 137 - 2 * 14, daImagem = 200 - 8; // TelaPrancheta: a página do livro e a casa em 3D
+		final TreeSet<String> longos = new TreeSet<>();
+		for (Lingua l : Lingua.values()) {
+			for (String p : Plantas.povos())
+				cabe(longos, l, l.textos().get("galetocraft.povo." + p), entreAsSetas);
+			for (Plantas.Folha f : Plantas.todas())
+				cabe(longos, l, l.textos().get("galetocraft.planta." + f.id().replace('/', '.')), daImagem);
+		}
+		assertTrue(longos.isEmpty(), "" + longos);
+	}
+
+	private static void cabe(TreeSet<String> longos, Lingua l, String texto, int ate) {
+		final String s = Objects.requireNonNull(texto), grande = s.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + s.substring(1);
+		if (largura(grande) > ate)
+			longos.add(l + " " + grande + " mede " + largura(grande) + " e cabem " + ate);
 	}
 
 	private static int largura(String texto) {
