@@ -45,7 +45,7 @@
 		"galetocraft:galo_do_telhado": "metal 4, madeira 1", "galetocraft:poleiro": "madeira 10, pano 0.2",
 		"clay": "barro 4", "decorated_pot": "barro 4", "flower_pot": "barro 1", "gravel": "pedra 1",
 		"quartz_block": "pedra 2", "smooth_quartz": "pedra 2", "quartz_bricks": "pedra 2", "quartz_pillar": "pedra 2", "chiseled_quartz_block": "pedra 2",
-		"glowstone": "luz 4", "sea_lantern": "luz 4", "shroomlight": "luz 4", "redstone_lamp": "luz 4, metal 1", "end_rod": "luz 1", "sea_pickle": "luz 1",
+		"glowstone": "luz 4", "sea_lantern": "luz 4", "shroomlight": "luz 4", "redstone_lamp": "luz 4, metal 1", "end_rod": "luz 1", "cave_vines": "luz 0.5", "cave_vines_plant": "luz 0.5", "sea_pickle": "luz 1",
 		"hay_block": "pano 1", "cake": "pano 1", "melon": "pano 1", "pumpkin": "pano 1", "carved_pumpkin": "pano 1", "honeycomb_block": "pano 1",
 		"honey_block": "vidro 4", "slime_block": "vidro 4", "cobweb": "pano 1", "sponge": "pano 1",
 		"mud": "barro 1", "tripwire": "pano 1", "soul_sand": "", "soul_soil": "", "farmland": "", "dirt_path": "", "water": "", "snow": "", "snow_block": "", "lily_pad": "", "netherrack": "", "end_stone": "", "moss_block": "", "moss_carpet": "",
@@ -62,7 +62,7 @@
 		"*glass_pane": "vidro 0.5", "*glass": "vidro 1", "*ice": "vidro 1", "*amethyst*": "vidro 1", "*sand": "vidro 1",
 		"*copper_door": "metal 2", "*copper*": "metal 1", "*_bars": "metal 1", "*chain": "metal 1", "*anvil": "metal 31",
 		"potted_*": "barro 1", "*glazed_terracotta": "barro 1", "*terracotta": "barro 1", "*mud*": "barro 1", "brick*": "barro 1", "*concrete*": "pedra 1",
-		"*vine*": "", "*_roots": "", "*_grass": "", "*fern": "", "*_moss": "", "*bush*": "", "*dripleaf*": "", "cactus*": "", "sugar_cane": "pano 0.1", "*kelp*": "pano 0.1", "*mushroom*": "pano 0.2", "*petals*": "",
+		"*vine*": "", "*_roots": "", "*_grass": "", "*fern": "", "*_moss": "", "*bush*": "", "*dripleaf*": "", "cactus*": "", "sugar_cane": "pano 0.1", "bamboo": "pano 0.1", "*kelp*": "pano 0.1", "*mushroom*": "pano 0.2", "*petals*": "",
 		"#walls": "pedra 1", "#stairs": "pedra 1", "#slabs": "pedra 1"
 	},
 	"_troca": "O que nunca entra numa planta aprendida, e o que fica no lugar: tesouro, bloco que chama gente e coisa que o jogo não deixa fazer. Vazio é nada.",

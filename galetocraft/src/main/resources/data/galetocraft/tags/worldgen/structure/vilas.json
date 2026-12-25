@@ -18,8 +18,17 @@
 		"galetocraft:sitio_serra",
 		"galetocraft:vila_serra",
 		"galetocraft:cidade_serra",
+		"galetocraft:sitio_amanha",
+		"galetocraft:vila_amanha",
+		"galetocraft:cidade_amanha",
+		"galetocraft:sitio_edo",
+		"galetocraft:vila_edo",
+		"galetocraft:cidade_edo",
 		"galetocraft:sitio_estepe",
 		"galetocraft:vila_estepe",
-		"galetocraft:cidade_estepe"
+		"galetocraft:cidade_estepe",
+		"galetocraft:sitio_nilo",
+		"galetocraft:vila_nilo",
+		"galetocraft:cidade_nilo"
 	]
 }

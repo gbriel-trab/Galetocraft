@@ -33,8 +33,9 @@ public record PovoDoMundo(String id, List<String> galetos, List<String> daTerra,
 	 *
 	 * @param cara  "estepe/estepe_3": o povo e o nome do desenho (gente/povos/estepe_3.geo.json e textures/entity/povos/estepe_3.png)
 	 * @param idade "crianca", "moca", "moco", "adulta", "adulto", "velha" ou "velho"
+	 * @param nomes os nomes que só este desenho usa (os robôs do Amanhã). Vazio: os do povo
 	 */
-	public record Corpo(String cara, boolean mulher, String idade) {
+	public record Corpo(String cara, boolean mulher, String idade, List<String> nomes) {
 		public boolean crianca() {
 			return idade.equals("crianca");
 		}
@@ -46,7 +47,8 @@ public record PovoDoMundo(String id, List<String> galetos, List<String> daTerra,
 	/** Lê um povo. O que falta ou está escrito errado é erro, com o nome do que é. */
 	static PovoDoMundo ler(String id, JsonObject o) {
 		final List<Corpo> gente = o.getAsJsonArray("gente").asList().stream().map(JsonElement::getAsJsonObject)
-				.map(c -> new Corpo(id + "/" + c.get("corpo").getAsString(), c.get("mulher").getAsBoolean(), c.get("idade").getAsString())).toList();
+				.map(c -> new Corpo(id + "/" + c.get("corpo").getAsString(), c.get("mulher").getAsBoolean(), c.get("idade").getAsString(),
+						c.has("nomes") ? lista(c, "nomes") : List.of())).toList();
 		if (gente.stream().allMatch(Corpo::crianca))
 			throw new IllegalArgumentException("nenhum adulto para trabalhar");
 		final Map<String, String> tratamento = new HashMap<>();
@@ -80,7 +82,7 @@ public record PovoDoMundo(String id, List<String> galetos, List<String> daTerra,
 	 * @param usados os nomes de quem já está ali; o dela entra
 	 */
 	Pessoa pessoa(Oficio oficio, Corpo corpo, long ponto, Set<String> usados) {
-		final List<String> nomes = corpo.mulher() ? mulheres : homens;
+		final List<String> nomes = !corpo.nomes().isEmpty() ? corpo.nomes() : corpo.mulher() ? mulheres : homens;
 		int i = (int) Math.floorMod(ponto, (long) nomes.size());
 		for (int vez = 1; !usados.add(nomes.get(i)) && vez < nomes.size(); vez++)
 			i = (i + 1) % nomes.size();

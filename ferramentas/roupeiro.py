@@ -679,7 +679,7 @@ def cesto_nas_costas(k, cor="#B9874A", dentro=(), faixa_cor=None):
     for i, c in enumerate(dentro):
         k.caixa(o, (-3.4 + 2.4 * i, y + (7 if not k.menor else 4), d + 1.4 + i % 2), (2, 3, 2), "no_cesto%d" % i).pintar(c, "pano")
     for x in (-k.tronco[0] / 2 + 1, k.tronco[0] / 2 - 2):
-        k.caixa("body", (x, k.quadril + 1, -d), (1, k.tronco[1] - 1, 2 * d), "alca_c%g" % x, 0.72).pintar(tom(cor, -0.35), "couro")
+        k.caixa("body", (x, k.quadril + 1, -d), (1, k.tronco[1] - 1, k.tronco[2]), "alca_c%g" % x, 0.72).pintar(tom(cor, -0.35), "couro")
 
 
 def na_mao(k, lado=-1):

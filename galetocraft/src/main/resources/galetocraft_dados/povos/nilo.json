@@ -1,0 +1,38 @@
+{
+	"_leia": "O povo do Nilo antigo (uma vila de artesãos do Egito, uns 3.300 anos atrás): quem mora, como se chama, o que come e o que vende. Escrito à mão; o dono pode mudar. Os textos estão em ferramentas/idiomas/povo_nilo.json; as casas, em ferramentas/vilas/estilos/nilo.py; a roupa, em ferramentas/povos/nilo.py.",
+	"_campos": {
+		"galetos": "as espécies que moram no poleiro das vilas deste povo; os comuns primeiro",
+		"da_terra": "o que qualquer loja das vilas dele vende mais barato, por ser feito ali",
+		"areia": "true se a vila nasce na areia: o barranco embaixo das casas é de areia, e não de terra",
+		"peso": "de quantas em quantas vezes uma construção sorteada é deste povo (os seis primeiros povos têm 3, 2 e 1)",
+		"gente": "os corpos, na ordem do desenho. Idades: crianca, moca ou moco, adulta ou adulto, velha ou velho",
+		"mulheres": "só nomes de gente comum que ficaram escritos na época; nada de rei, de rainha nem de nome com deus dentro",
+		"prato": "a comida de gente que só se acha com este povo: fome em meias coxas, e um efeito pequeno por tantos segundos",
+		"bancas": "o que a loja daquele ofício tem sempre aqui, no lugar do que tem nas outras vilas; a quantidade e o preço são os de comercio.json (o prato custa 10 Grãos)"
+	},
+	"galetos": ["taturico", "axococo", "salambrasa", "libeloco", "cocorak"],
+	"da_terra": ["galetocraft:bolo_de_junca", "galetocraft:quirera", "galetocraft:caldo_de_cana", "galetocraft:lenco_no_pescoco", "minecraft:light_blue_glazed_terracotta", "minecraft:paper", "minecraft:packed_mud", "minecraft:mud_bricks", "minecraft:flower_pot", "minecraft:white_wool", "minecraft:light_blue_wool", "minecraft:honey_bottle", "minecraft:cooked_cod"],
+	"areia": true,
+	"peso": {"sitio": 12, "vila": 8, "cidade": 4},
+	"gente": [
+		{"corpo": "nilo_0", "mulher": true, "idade": "moca"},
+		{"corpo": "nilo_1", "mulher": false, "idade": "adulto"},
+		{"corpo": "nilo_2", "mulher": true, "idade": "adulta"},
+		{"corpo": "nilo_3", "mulher": false, "idade": "moco"},
+		{"corpo": "nilo_4", "mulher": true, "idade": "velha"},
+		{"corpo": "nilo_5", "mulher": false, "idade": "velho"},
+		{"corpo": "nilo_6", "mulher": true, "idade": "adulta"},
+		{"corpo": "nilo_7", "mulher": false, "idade": "adulto"},
+		{"corpo": "nilo_8", "mulher": true, "idade": "crianca"},
+		{"corpo": "nilo_9", "mulher": false, "idade": "crianca"}
+	],
+	"mulheres": ["Merit", "Iyneferti", "Naunakhte", "Khanub", "Henshene", "Nefret", "Henut", "Rennefer", "Ruiu", "Hatnefer", "Hunero", "Wabet", "Tawy", "Tjepu", "Nebet", "Itet", "Taperet", "Tjat", "Senetites", "Katebet", "Takabuti", "Asru", "Sennuwy", "Hetepet", "Maia", "Peseshet", "Senebtisi", "Henutwedjebu", "Nebetta", "Irtyersenu"],
+	"homens": ["Kha", "Sennedjem", "Nakht", "Ipuy", "Menna", "Baki", "Nebnefer", "Kaha", "Huy", "Hay", "Ankhu", "Senbi", "Kasa", "Penbuy", "Qen", "Irynefer", "Khawy", "Ineni", "Djar", "Nefer", "Ani", "Roy", "Tjay", "Neferrenpet", "Kheruef", "Benia", "Pairi", "Nebseny", "Kenna", "Nebi"],
+	"prato": {"id": "bolo_de_junca", "fome": 6, "sustento": 0.7, "efeito": "minecraft:absorption", "segundos": 60},
+	"bancas": {
+		"quitutes": ["galetocraft:bolo_de_junca", "minecraft:bread", "minecraft:honey_bottle", "galetocraft:broa_de_fuba", {"4 minecraft:cooked_cod": 20}],
+		"botequim": ["galetocraft:cha_de_boldo", "galetocraft:bolo_de_junca", "galetocraft:caldo_de_cana", "galetocraft:pena_sereno"],
+		"olaria": ["minecraft:flower_pot", "minecraft:decorated_pot", "minecraft:light_blue_glazed_terracotta", {"16 minecraft:mud_bricks": 20}, {"16 minecraft:packed_mud": 10}],
+		"cordel": ["galetocraft:matraca", "galetocraft:apito_de_taquara", "minecraft:paper", {"16 minecraft:light_blue_dye": 20}]
+	}
+}
