@@ -52,12 +52,12 @@ import org.junit.jupiter.api.Test;
  * Os arquivos de mundo das vilas, lidos pelo próprio jogo. Um JSON errado aqui impede qualquer mundo de abrir, e um bloco com o
  * nome errado vira ar sem avisar: por isso eles são conferidos antes de alguém abrir o jogo.
  */
-class ConferirVilasTest {
+public class ConferirVilasTest {
 	private static final Path MONTADOS = Path.of("build/resources/main");
 	private static final TagKey<Structure> VILAS = TagKey.create(Registries.STRUCTURE, Identifier.fromNamespaceAndPath("galetocraft", "vilas"));
 
 	/** As etiquetas de bloco do Minecraft e do mod, que no jogo chegam com o mundo. */
-	static void ligarEtiquetas() {
+	public static void ligarEtiquetas() {
 		try (CloseableResourceManager arquivos = arquivos()) {
 			TagLoader.loadTagsForExistingRegistries(arquivos, RegistryLayer.createRegistryAccess().getLayer(RegistryLayer.STATIC)).forEach(Registry.PendingTags::apply);
 		}

@@ -1,0 +1,57 @@
+{
+	"_leia": "O companheiro que ajuda (tecla Z). Escrito à mão; o dono pode mudar. Onde há quatro números, são os dos níveis 1, 2, 3 e 4 do talento.",
+	"_por_vez": "Quanto ele faz de cada vez. arvore: toras. veio: minérios. corredor: blocos de comprimento. obra: blocos. colheita: raio, em blocos. alforje: espaços.",
+	"por_vez": {
+		"arvore": [32, 64, 128, 256],
+		"veio": [8, 16, 32, 64],
+		"corredor": [8, 16, 32, 64],
+		"obra": [16, 32, 64, 128],
+		"colheita": [2, 3, 4, 5],
+		"alforje": [9, 18, 27, 36]
+	},
+	"_perto": "Até quantos blocos vale o que ele faz sozinho: puxar o que caiu (carga), regar (rega), procurar veio (faro).",
+	"perto": {
+		"carga": [5, 8, 11, 14],
+		"rega": [4, 8, 12, 16],
+		"faro": [6, 12, 18, 24]
+	},
+	"_ticks": "Quanto tempo leva cada um, em ticks (20 = 1 segundo), para um galeto de ritmo 1. O ritmo divide: ritmo 4 leva um quarto do tempo.",
+	"ticks": {
+		"tora": 8,
+		"minerio": 12,
+		"pedra": 8,
+		"colheita": 5,
+		"obra": 6,
+		"rega": 3,
+		"lava": 10,
+		"guardar": 5,
+		"peixe": 300,
+		"coracao": 80
+	},
+	"_andar": "Os passos dele. perto e longe: entre estas distâncias ele anda atrás da pessoa. pula: mais longe que isto, chega num pulo com penas. sem_caminho: ticks sem conseguir chegar antes de pular.",
+	"andar": {
+		"perto": 2,
+		"longe": 5,
+		"pula": 16,
+		"sem_caminho": 60,
+		"sem_caminho_no_servico": 40,
+		"deita": 300
+	},
+	"_alcance": "tecla: até onde a pessoa aponta um serviço. servico: mais longe que isto do serviço, ele para e volta. energia: até onde vai a pressa que ele dá.",
+	"alcance": {
+		"tecla": 12,
+		"servico": 32,
+		"energia": 8,
+		"vara": 8
+	},
+	"_faro": "De quanto em quanto tempo quem é de Mina fareja um veio, em ticks.",
+	"faro": 400,
+	"_rega_de_novo": "Quanto a roça espera para dar outro pulo com a rega dele, em ticks.",
+	"rega_de_novo": 1200,
+	"_energia_dura": "Quanto dura a pressa numa fornalha ou num posto, em ticks.",
+	"energia_dura": 600,
+	"_sossego": "Ticks sem apanhar antes de o Cuidado curar.",
+	"sossego": 100,
+	"_dica_ate": "Com ninguém fora, a dica da mira aparece até a pessoa ter pedido aquele trabalho tantas vezes.",
+	"dica_ate": 3
+}
