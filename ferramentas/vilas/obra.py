@@ -45,6 +45,9 @@ class Obra:
             fora = () if p.pronta else p.fechar().vaza()                         # um pedaço de peça já foi conferido inteiro
             if fora:
                 self.erros.append("a água de %s escorreria para fora em %s" % (nome, fora[:4]))
+            caem = p.sem_apoio()
+            if caem:
+                self.erros.append("%s: cai ou se solta quando alguém mexe do lado: %s" % (nome, caem[:4]))
             ruins = montagem.sem_assento(p)
             if ruins:
                 self.erros.append("%s: ninguém senta direito em %s" % (nome, ruins))
@@ -181,6 +184,7 @@ class Obra:
             de = [min(k[i] for k in b) for i in (0, 2)]
             r[nome] = q = Peca(max(k[0] for k in b) - de[0] + 1, max(k[1] for k in b) - CHAO + 1, max(k[2] for k in b) - de[1] + 1)
             q.b, q.pronta = {(x - de[0], y - CHAO, z - de[1]): v for (x, y, z), v in b.items()}, True
+            assert not q.sem_apoio(), "a planta %s tem coisa que cai: %s" % (nome, q.sem_apoio()[:4])
         return r
 
     # ---- arquivos

@@ -153,7 +153,7 @@ def arvore_de_prata(p, e, x, y, z):
     for lado, (dx, dz) in PASSO.items():
         p.por(x + dx, y, z + dz, "quartz_stairs[facing=%s,waterlogged=true]" % OPOSTO[lado]).por(x + dx, y + 3, z + dz, "quartz_pillar[axis=%s]" % ("x" if dx else "z"))
         p.por(x + 2 * dx, y + 3, z + 2 * dz, "quartz_stairs[facing=%s,half=top]" % OPOSTO[lado]).encher((x + 2 * dx, y + 1, z + 2 * dz), (x + 2 * dx, y + 2, z + 2 * dz), "light_blue_stained_glass_pane")
-        p.por(x + dx + dz, y + 3, z + dz - dx, e.luz + "[hanging=true]").por(x + dx + dz, y + 4, z + dz - dx, "pale_oak_leaves[persistent=true]")
+        p.por(x + dx + dz, y + 3, z + dz - dx, e.luz + "[hanging=true]").por(x + dx + dz, y + 4, z + dz - dx, "pale_oak_wood")   # folha não segura lampião: ali passa um galho
     p.por(x, y + 6, z, "quartz_pillar[axis=y]").por(x, y + 7, z, "chiseled_quartz_block")
     galo(p, x, y + 8, z)
 
@@ -599,9 +599,9 @@ def ger_na_carroca(c):
         for z in range(19):
             if p.ver(x, C, z) is None and acaso(x, 0, z, 8) < .35 and 4 < z < 18:
                 p.por(x, C, z, BATIDO)
+    ladrilho(p, 7, C, 2)
     em_volta(p, 9, .4)
     lampiao(p, e, 9, C + 1, 1), lampiao(p, e, 15, C + 1, 1)
-    ladrilho(p, 7, C, 2)
     p.marcar("ponto", 7, C + 1, 1).marcar("ponto", 11, y, 5)
     return p.fechar()
 
@@ -712,7 +712,7 @@ def cura_do_leite_quente(c):
     banca(p, "benzedeira", 3, y, 2)
     p.por(2, y, 2, "spruce_slab[type=top]").por(2, y + 1, 2, "potted_oxeye_daisy").por(4, y, 2, "spruce_slab[type=top]").por(4, y + 1, 2, "potted_fern")
     banco(p, 9, y, 2, "north", e.madeira), banco(p, 10, y, 2, "north", e.madeira)
-    p.por(6, C + 4, 2, e.luz + "[hanging=true]")
+    p.por(6, C + 3, 2, e.luz + "[hanging=true]")
     # dentro: cama, baú, as ervas e o caldeirão de leite
     cama(p, 3, y, 9, "south", "white")
     bau(p, 6, y, 12, "north")
@@ -765,6 +765,8 @@ def ger_pequeno(c):
     ger(p, c, 4, 4, 3.5, luzes=False)
     cama(p, 2, y, 4, "south", c.pano)
     p.por(6, y, 4, "crafting_table").por(6, y, 5, "barrel[facing=up]").por(4, y, 6, "decorated_pot").por(3, y, 6, c.pano + "_carpet").por(5, y, 6, "white_carpet").por(4, y, 3, "white_carpet")
+    for dx, dz in PASSO.values():                                               # a grade da coroa desce, para o lampião ter onde se pendurar
+        p.por(4 + dx, y + 4, 4 + dz, "acacia_trapdoor[half=bottom,open=false,facing=north]")
     p.por(5, y + 3, 4, "lantern[hanging=true]")
     return p
 
