@@ -40,8 +40,10 @@ abstract class Rotina {
 	static final double VISTA = 48;
 	/** De prosa ou na banca, as duas pessoas ficam a menos disto uma da outra. */
 	private static final double JUNTAS = 3.2;
-	/** Quanto dura uma fala com a mão, e quanto uma fala escrita: uma só começa quando o balão da outra já sumiu. */
-	private static final int GESTO = 50, FALA = 106;
+	/** Quanto dura uma fala com a mão. */
+	private static final int GESTO = 50;
+	/** Quanto dura uma fala escrita: uma só começa quando o balão da outra já sumiu. */
+	static final int FALA = 106;
 
 	final PovoEntity eu;
 	final LugarMemoria casa;
@@ -502,7 +504,7 @@ abstract class Rotina {
 			par.eu.dizer(DadosDaVila.prosa(resposta, 1));
 			resposta = -1;
 			proximaFala = agora + FALA;
-		} else if (perto != null && par instanceof Morador && sorte.nextInt(3) == 0 && Povo.podeOuvir(perto, 2 * FALA)) {
+		} else if (perto != null && par instanceof Morador && sorte.nextInt(3) == 0 && Povo.podeOuvir(perto.getUUID(), agora, 2 * FALA)) {
 			minhaVez = true;
 			resposta = sorte.nextInt(DadosDaVila.PROSAS);
 			eu.dizer(DadosDaVila.prosa(resposta, 0));
@@ -550,15 +552,17 @@ abstract class Rotina {
 		olhado = !parada() ? null : par != null && par.eu.closerThan(eu, 2 * JUNTAS) ? par.eu : p != null ? p : distracao(agora);
 		if (companhia() != null)
 			prosear(mundo, agora, p);
-		if (p != null && conversa == null && resposta < 0 && agora >= proximoOi && !voltando && Povo.podeOuvir(p, DadosDaVila.OI_POR_JOGADOR)) {
-			proximoOi = agora + DadosDaVila.OI_DE_NOVO + sorte.nextInt(DadosDaVila.OI_DE_NOVO / 2);
-			conversa = p;
-			conversaAte = agora + OI;
-			acenar(ACENO);
-			final String quando = oi(mundo, Povo.hora(mundo));
-			if (quando != null)
-				eu.dizer(DadosDaVila.oi(quando, sorte));
-		}
+		if (p == null || conversa != null || resposta >= 0 || agora < proximoOi || voltando)
+			return;
+		final String quando = oi(mundo, Povo.hora(mundo)); // nulo: só acena
+		if (!Povo.podeCumprimentar(p.getUUID(), agora, quando != null))
+			return;
+		proximoOi = agora + DadosDaVila.OI_DE_NOVO + sorte.nextInt(DadosDaVila.OI_DE_NOVO / 2);
+		conversa = p;
+		conversaAte = agora + OI;
+		acenar(ACENO);
+		if (quando != null)
+			eu.dizer(DadosDaVila.oi(quando, sorte));
 	}
 
 	/** Sozinha e parada, ela olha quem passa na frente dela, e às vezes para o nada. */
