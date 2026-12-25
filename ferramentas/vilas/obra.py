@@ -32,7 +32,7 @@ def moram(p):
 class Obra:
     def __init__(self, modulo):
         self.m, self.e = modulo, modulo.E
-        self.pecas, self.lotes, self.conjuntos, self.solo = {}, {}, {}, set()
+        self.pecas, self.lotes, self.conjuntos, self.solo, self.erros = {}, {}, {}, set(), []
         self.raiz = NS + "vila/%s/" % self.e.id
         self.do_lugar = self.e.chao == DO_LUGAR
 
@@ -41,10 +41,15 @@ class Obra:
         """solta: a peça sobe e desce com o morro (rua)."""
         if any(t in ("capacho", "banca", "ladrilho") for t, *_ in p.marcas):
             lida.marcar(p, de_dentro(self, p)).lembrar(self.e.id, **praca)
-        fora = () if p.pronta else p.fechar().vaza()                             # um pedaço de peça já foi conferido inteiro
-        assert not fora, "a água de %s escorreria para fora em %s" % (nome, fora[:4])
-        ruins = montagem.sem_assento(p)
-        assert not ruins, "%s: ninguém senta direito em %s" % (nome, ruins)
+        try:                                                                    # tudo o que está errado sai de uma vez só
+            fora = () if p.pronta else p.fechar().vaza()                         # um pedaço de peça já foi conferido inteiro
+            if fora:
+                self.erros.append("a água de %s escorreria para fora em %s" % (nome, fora[:4]))
+            ruins = montagem.sem_assento(p)
+            if ruins:
+                self.erros.append("%s: ninguém senta direito em %s" % (nome, ruins))
+        except AssertionError as e:
+            self.erros.append("%s: %s" % (nome, e))
         self.pecas[nome] = p
         if solta:
             self.solo.add(nome)

@@ -2,6 +2,7 @@
 
 Uso: python3 ferramentas/gerar_vilas.py                   (todos os estilos, em galetocraft/src/main/resources/data)
      python3 ferramentas/gerar_vilas.py estepe            (só este, e o que é de todos)
+     python3 ferramentas/gerar_vilas.py --provar estepe   (só diz tudo o que está errado, sem escrever nada)
 
 Os estilos são os arquivos de vilas/estilos. Um povo novo é um estilo e mais três arquivos: o roteiro está em vilas/POVO_NOVO.md. Cada
 tamanho é montado 60 vezes, e a vila que sair com encaixe vazio, banco sem caminho ou pouco serviço para os galetos é recusada. Para olhar
@@ -52,47 +53,49 @@ def povos():
 
 
 def provar(estilo):
-    """Um estilo inteiro, montado e conferido: (os arquivos, o que é calçada nele, o resumo, o que está errado)."""
+    """Um estilo inteiro, montado e conferido: (os arquivos, o que é calçada nele, o resumo, tudo o que está errado)."""
     o, resumo = obra(estilo), []
-
-    def erro(t, semente, o_que):
-        return {}, set(), resumo, "%s de %s, semente %d: %s" % (t, estilo, semente, o_que)
+    erros = dict.fromkeys(o.erros)                                              # em ordem e sem repetir: o mesmo erro aparece em toda vila que tem a peça
 
     for t in TAMANHOS:                                                          # toda vila tem de sair inteira
+        def erro(o_que):
+            erros.setdefault("%s de %s: %s" % (t, estilo, o_que))
+
         trabalhos = []
         for semente in range(60):
             postas, vazios = montagem.montar(o, t, semente)
             if vazios:
-                return erro(t, semente, "ficou encaixe vazio: %s" % vazios)
+                erro("na semente %d ficou encaixe vazio: %s" % (semente, vazios))
+                continue
             todos, perto = montagem.servicos(postas)
             trabalhos.append(todos)
             if len(perto) < 4 or len(todos) < SERVICOS[t]:
-                return erro(t, semente, "pouco serviço para os galetos: perto do poleiro só há %s; na vila, %s" % (sorted(perto), sorted(todos)))
+                erro("pouco serviço para os galetos: perto do poleiro só há %s; na vila, %s" % (sorted(perto), sorted(todos)))
             for terreno in ("plano", ("ladeira", "morro", "rio")[semente % 3]) if semente < 4 else ():
                 altura, fundo = montagem.TERRENO[terreno]
-                presos = montagem.presos(montagem.montar(o, t, semente, altura, mar=0 if fundo else montagem.estrada.SEM_MAR)[0], altura)
-                if presos:
-                    return erro(t, semente, "no terreno %s ninguém chega a pé a %s" % (terreno, presos))
+                for nome, tipo, _, onde in montagem.presos(montagem.montar(o, t, semente, altura, mar=0 if fundo else montagem.estrada.SEM_MAR)[0], altura):
+                    erro("no terreno %s ninguém chega a pé: %s em %s de %s" % (terreno, tipo, onde, nome))
         c = montagem.contar(postas)
         if not 2 <= c["galetos"] <= 6:
-            return erro(t, semente, "%d galetos da terra (o combinado é de 2 a 6)" % c["galetos"])
+            erro("%d galetos da terra (o combinado é de 2 a 6)" % c["galetos"])
         xs, zs = [p.caixa[i] for p in postas for i in (0, 3)], [p.caixa[i] for p in postas for i in (2, 5)]
         resumo.append("%-7s %-8s %3d peças, %2d portas, %2d bancas, %2d moradores, %d galetos, %d por %d blocos" % (t, estilo, c["peças"], c["casas"], c["banca"], c["gente"], c["galetos"], max(xs) - min(xs) + 1, max(zs) - min(zs) + 1))
-        resumo[-1] += ", de %d a %d serviços (%s)" % (min(map(len, trabalhos)), max(map(len, trabalhos)), " ".join(sorted(set.intersection(*trabalhos))))
-    return o.arquivos(), o.calcada(), resumo, None
+        resumo[-1] += ", de %d a %d serviços (%s)" % (min(map(len, trabalhos)), max(map(len, trabalhos)), " ".join(sorted(set.intersection(*trabalhos)))) if trabalhos else ""
+    return ({}, set(), resumo, list(erros)) if erros else (o.arquivos(), o.calcada(), resumo, [])
 
 
 def main(*quais):
-    quais, arquivos, calcada, erros = quais or ESTILOS, {}, set(), []
+    so_provar, quais = "--provar" in quais, tuple(q for q in quais if q != "--provar") or ESTILOS
+    arquivos, calcada, erros = {}, set(), []
     assert set(quais) <= set(ESTILOS), "estilo que não existe; há %s" % ", ".join(ESTILOS)
     with multiprocessing.Pool() as varios:                                      # cada estilo num processador
-        for feitos, dele, resumo, erro in varios.imap(provar, quais):
+        for feitos, dele, resumo, ruins in varios.imap(provar, quais):
             print("\n".join(resumo), flush=True)
             arquivos.update(feitos)
             calcada |= dele
-            erros += [erro] if erro else []
-    if erros:
-        sys.exit("\n".join(erros))
+            erros += ruins
+    if erros or so_provar:
+        sys.exit("\n".join([*erros, "%d erro(s); nada foi escrito" % len(erros)]) if erros else print("0 erro(s); nada foi escrito"))
     antes = NOSSOS / "data/galetocraft/tags/block/calcada.json"
     if set(quais) != set(ESTILOS) and antes.is_file():                          # o que os outros calçam continua como estava
         calcada |= set(json.loads(antes.read_text(encoding="utf-8"))["values"])

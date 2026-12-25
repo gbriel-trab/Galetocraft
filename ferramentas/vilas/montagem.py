@@ -331,9 +331,10 @@ def presos(postas, altura=lambda x, z: 0):
     for _, tipo, onde, _ in marcas:                                             # o quintal se alcança pela porta dos fundos
         if tipo == "porta":
             chega |= alcance(mundo, onde)
-    for p, tipo, (x, y, z), lado in marcas:
+    for p, tipo, (x, y, z), lado in marcas:                                     # devolve (peça, tipo, onde é no mundo, onde é na peça)
         d = PASSO.get(lado, (0, 0))
         onde = {"capacho": [(x, y, z)], "ponto": [(x, y, z)], "quintal": [(x, y, z)], "banca": [(x - d[0], y, z - d[1])], "banco": [(x + a, y, z + b) for a, b in PASSO.values()]}.get(tipo)
         if onde and p.rigida and chega.isdisjoint(onde):
-            ruins.append((p.nome, tipo, (x, y, z), lado))
+            dx, dz = girar(x - p.pos[0], z - p.pos[2], -p.giro % 4)
+            ruins.append((p.nome, tipo, (x, y, z), (dx, y - p.pos[1], dz)))
     return ruins
