@@ -1,6 +1,7 @@
 package br.galetocraft.client.tela;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.function.BooleanSupplier;
 import java.util.function.IntConsumer;
 import java.util.function.IntSupplier;
@@ -12,9 +13,13 @@ import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.client.Opcoes;
 import br.galetocraft.client.mapa.Filtro;
 import br.galetocraft.client.mapa.Mapinha;
+import br.galetocraft.client.trabalho.Ajuda;
 import br.galetocraft.entidade.Vozes;
+import br.galetocraft.jogador.Preferencias;
 import br.galetocraft.registro.ModSons;
 import br.galetocraft.texto.Textos;
+import br.galetocraft.trabalho.companheiro.Companheiro;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
@@ -27,16 +32,19 @@ import net.minecraft.util.FormattedCharSequence;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Opções do terreiro (fita "♪" do Galetário e o botão do mapa grande), só deste jogador, em duas partes: os sons, que tocam um
- * pedacinho quando o volume muda, e o mapinha, que aparece ao lado do jeito que vai ficar.
+ * Opções do terreiro (fita "♪" do Galetário e o botão do mapa grande), só deste jogador, em três partes: os sons, que tocam um
+ * pedacinho quando o volume muda, o mapinha, que aparece ao lado do jeito que vai ficar, e a ajuda do companheiro.
  */
 public class TelaSons extends TelaBase {
 	private static final int LARGURA = 316, TOPO = 32, LINHA = 24, BOTAO_A = 18, NOME = 106, ESCOLHAS = 190;
 	/** O mapinha maior, com a folga dele até a beira da tela: a tábua dá licença. */
 	private static final int MAPINHA = 106;
 
-	/** Uma escolha: o texto (ou, sem desenho, só ele), se está valendo e o que fazer ao tocar nela. */
-	private record Opcao(String texto, @Nullable Desenho desenho, BooleanSupplier vale, Runnable acao) {}
+	/** As partes, cada uma numa aba. */
+	public enum Parte { SONS, MAPA, AJUDA }
+
+	/** Uma escolha: o texto (ou, sem desenho, só ele), a frase que o mouse mostra (null = nenhuma, ou o próprio texto se há desenho), se está valendo e o que fazer ao tocar nela. */
+	private record Opcao(String texto, @Nullable Desenho desenho, @Nullable String dica, BooleanSupplier vale, Runnable acao) {}
 
 	private record Linha(String titulo, List<Opcao> opcoes) {}
 
@@ -55,20 +63,21 @@ public class TelaSons extends TelaBase {
 			escolha("mapa.op.girar", () -> Opcoes.mapinhaGira() ? 1 : 0, i -> Opcoes.mapinhaGira(i == 1), "mapa.op.norte", "mapa.op.comigo"),
 			ligado("mapa.op.coordenadas", Opcoes::mapinhaCoordenadas, Opcoes::mapinhaCoordenadas),
 			new Linha("mapa.op.mostra", Stream.of(Filtro.values()).map(TelaSons::filtro).toList()));
-	private boolean noMapa;
+	private final List<Linha> ajuda = List.of(new Linha("ajuda.op.companheiro", Stream.of("desligada", "so_pedindo", "ligada").map(this::ajuda).toList()),
+			new Linha("ajuda.op.dica", Stream.of(false, true).map(TelaSons::dicaDaMira).toList()));
+	private Parte parte;
 
 	/** O que está tocando de amostra. */
 	private SoundInstance amostra;
 
 	public TelaSons(Screen anterior) {
-		this(anterior, false);
+		this(anterior, Parte.SONS);
 	}
 
-	/** @param noMapa abre na parte do mapa em vez da de sons */
-	public TelaSons(Screen anterior, boolean noMapa) {
+	public TelaSons(Screen anterior, Parte parte) {
 		super(Textos.t("opcoes.titulo"));
 		this.anterior = anterior;
-		this.noMapa = noMapa;
+		this.parte = parte;
 	}
 
 	private interface Liga {
@@ -76,7 +85,7 @@ public class TelaSons extends TelaBase {
 	}
 
 	private static Linha escolha(String titulo, IntSupplier escolhido, IntConsumer escolher, String... nomes) {
-		return new Linha(titulo, IntStream.range(0, nomes.length).mapToObj(i -> new Opcao(nomes[i], null, () -> escolhido.getAsInt() == i, () -> escolher.accept(i))).toList());
+		return new Linha(titulo, IntStream.range(0, nomes.length).mapToObj(i -> new Opcao(nomes[i], null, null, () -> escolhido.getAsInt() == i, () -> escolher.accept(i))).toList());
 	}
 
 	private static Linha ligado(String titulo, BooleanSupplier vale, Liga liga) {
@@ -86,17 +95,34 @@ public class TelaSons extends TelaBase {
 	/** Uma telinha com o mapinha dourado no canto dele. */
 	private static Opcao canto(Opcoes.Canto c) {
 		final boolean direita = c != Opcoes.Canto.CIMA_ESQUERDA, baixo = c == Opcoes.Canto.BAIXO_DIREITA;
-		return new Opcao("mapa.op.canto." + c.name().toLowerCase(java.util.Locale.ROOT), (g, cx, cy, vale) -> {
+		return new Opcao("mapa.op.canto." + c.name().toLowerCase(Locale.ROOT), (g, cx, cy, vale) -> {
 			g.fill(cx - 10, cy - 6, cx + 10, cy + 6, 0xFF1A0E07);
 			g.fill(cx - 9, cy - 5, cx + 9, cy + 5, 0xFF7FA08A);
 			final int x = direita ? cx + 4 : cx - 8, y = baixo ? cy : cy - 4;
 			g.fill(x, y, x + 4, y + 4, vale ? Terreiro.DOURADO : 0xFFFFF0D8);
 			g.renderOutline(x - 1, y - 1, 6, 6, 0xFF54351C);
-		}, () -> Opcoes.mapinhaCanto() == c, () -> Opcoes.mapinhaCanto(c));
+		}, null, () -> Opcoes.mapinhaCanto() == c, () -> Opcoes.mapinhaCanto(c));
 	}
 
 	private static Opcao filtro(Filtro f) {
-		return new Opcao("mapa.filtro." + f.nome(), (g, cx, cy, vale) -> TelaMapa.desenhoDoFiltro(g, f, cx, cy, vale), f::ligado, f::mudar);
+		return new Opcao("mapa.filtro." + f.nome(), (g, cx, cy, vale) -> TelaMapa.desenhoDoFiltro(g, f, cx, cy, vale), null, f::ligado, f::mudar);
+	}
+
+	/** Ele não trabalha, trabalha só com a tecla ou também sem ninguém pedir. */
+	private Opcao ajuda(String qual) {
+		final boolean ajuda = !qual.equals("desligada"), sozinho = qual.equals("ligada");
+		return new Opcao("ajuda.op." + qual, null, "ajuda.op." + qual + ".dica", () -> minecraft.player != null && Preferencias.de(minecraft.player, Companheiro.AJUDA) == ajuda
+				&& (!ajuda || Preferencias.de(minecraft.player, Companheiro.SOZINHO) == sozinho), () -> {
+					ClientPlayNetworking.send(new Preferencias.Mudar(Companheiro.AJUDA, ajuda));
+					if (ajuda)
+						ClientPlayNetworking.send(new Preferencias.Mudar(Companheiro.SOZINHO, sozinho));
+				});
+	}
+
+	/** Uma mira, com ou sem a plaquinha ao lado. */
+	private static Opcao dicaDaMira(boolean sim) {
+		return new Opcao(sim ? "ajuda.op.com_dica" : "ajuda.op.sem_dica", (g, cx, cy, vale) -> AjudaNaTela.amostra(g, cx, cy, sim), null, () -> Opcoes.dicaDaMira() == sim,
+				() -> Opcoes.dicaDaMira(sim));
 	}
 
 	/** Muda o volume das vozes e canta na voz do primeiro do Bando (ou de um galeto qualquer, para quem ainda não tem). */
@@ -130,7 +156,11 @@ public class TelaSons extends TelaBase {
 	}
 
 	private List<Linha> linhas() {
-		return noMapa ? mapa : sons;
+		return switch (parte) {
+			case SONS -> sons;
+			case MAPA -> mapa;
+			case AJUDA -> ajuda;
+		};
 	}
 
 	private int altura() {
@@ -140,7 +170,7 @@ public class TelaSons extends TelaBase {
 	/** No meio da tela; na parte do mapa, chega para o lado se o mapinha precisar do lugar. */
 	private int x0() {
 		final int meio = (width - LARGURA) / 2;
-		return !noMapa ? meio : Opcoes.mapinhaCanto() == Opcoes.Canto.CIMA_ESQUERDA ? Math.max(meio, Math.min(MAPINHA, width - LARGURA - 3)) : Math.min(meio, Math.max(3, width - LARGURA - MAPINHA));
+		return parte != Parte.MAPA ? meio : Opcoes.mapinhaCanto() == Opcoes.Canto.CIMA_ESQUERDA ? Math.max(meio, Math.min(MAPINHA, width - LARGURA - 3)) : Math.min(meio, Math.max(3, width - LARGURA - MAPINHA));
 	}
 
 	private int y0() {
@@ -169,15 +199,15 @@ public class TelaSons extends TelaBase {
 	public void render(GuiGraphics g, int mx, int my, float tick) {
 		super.render(g, mx, my, tick);
 		toque.comecar();
-		if (noMapa) {
+		if (parte == Parte.MAPA) {
 			Mapinha.amostra(g);
 			g.nextStratum();
 		}
-		final int x = x0(), y = y0(), aba = (LARGURA - 24 - 4) / 2;
+		final int x = x0(), y = y0(), aba = (LARGURA - 24 - 2 * 4) / 3;
 		Terreiro.tabua(g, x, y, LARGURA, altura(), false);
 		Terreiro.faixaTitulo(g, font, x + LARGURA / 2, y - 9, title.getString(), Terreiro.PANO_VERDE);
-		aba(g, "opcoes.sons", x + 12, y + 10, aba, !noMapa, mx, my, () -> noMapa = false);
-		aba(g, "opcoes.mapa", x + 16 + aba, y + 10, aba, noMapa, mx, my, () -> noMapa = true);
+		for (Parte p : Parte.values())
+			aba(g, "opcoes." + p.name().toLowerCase(Locale.ROOT), x + 12 + p.ordinal() * (aba + 4), y + 10, aba, p == parte, mx, my, () -> parte = p);
 		for (int l = 0; l < linhas().size(); l++) {
 			final Linha linha = linhas().get(l);
 			final List<FormattedCharSequence> nome = font.split(Textos.t(linha.titulo()), NOME - 4);
@@ -203,10 +233,11 @@ public class TelaSons extends TelaBase {
 		else {
 			Terreiro.placa(g, x, y, w, BOTAO_A, sobre, vale || sobre);
 			o.desenho().desenhar(g, x + w / 2, y + BOTAO_A / 2, vale);
-			if (sobre) {
-				Terreiro.linha = new int[] { y, y + BOTAO_A }; // os desenhos são botões estreitos, lado a lado: a dica não cobre os vizinhos
-				Terreiro.dica(g, font, font.split(Textos.t(o.texto()), 190), toque.ponteiroX(mx), toque.ponteiroY(my));
-			}
+		}
+		final String dica = o.dica() != null ? o.dica() : o.desenho() != null ? o.texto() : null;
+		if (sobre && dica != null) {
+			Terreiro.linha = new int[] { y, y + BOTAO_A }; // os desenhos são botões estreitos, lado a lado: a dica não cobre os vizinhos
+			Terreiro.dica(g, font, font.split(Textos.t(dica, Ajuda.TECLA.getTranslatedKeyMessage()), 190), toque.ponteiroX(mx), toque.ponteiroY(my));
 		}
 		// um traço dourado embaixo do que está valendo (a cor sozinha não diz)
 		if (vale)

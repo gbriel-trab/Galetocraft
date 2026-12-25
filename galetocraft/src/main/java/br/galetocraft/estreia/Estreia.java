@@ -9,6 +9,7 @@ import java.util.UUID;
 import com.mojang.serialization.Codec;
 
 import br.galetocraft.GaletocraftMod;
+import br.galetocraft.captura.Apelidos;
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.entidade.GaloEntity;
@@ -18,6 +19,7 @@ import br.galetocraft.rinha.EventosRinha;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.spawn.Lugares;
 import br.galetocraft.texto.Textos;
+import br.galetocraft.trabalho.companheiro.Dupla;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
@@ -400,6 +402,9 @@ public final class Estreia {
 			irEmbora(p);
 		// e agora? O Galetário responde, hoje e sempre. Só depois da cena do fim: nela, o que há para fazer é lançar a última Pena
 		GerenciadorRinhas.dizer(p, Textos.t("agora.depois_da_estreia", Component.keybind("key.galetocraft.galetario")).withStyle(ChatFormatting.GRAY));
+		final Dupla.Convite ajuda = Dupla.Convite.de(p);
+		if (ajuda != null)
+			GerenciadorRinhas.dizer(p, Textos.t("agora.ajuda.estreia", ajuda.frase(), Apelidos.nome(ajuda.quem())).withStyle(ChatFormatting.GRAY));
 	}
 
 	// ---------------------------------------------------------------- vir e ir

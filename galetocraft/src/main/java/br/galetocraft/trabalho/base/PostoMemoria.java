@@ -172,6 +172,12 @@ public abstract class PostoMemoria extends BlockEntity {
 			acertar(mundo);
 	}
 
+	/** Conta como se estes ticks a mais já tivessem passado: é a pressa que um galeto de Energia dá. */
+	public final void adiantar(int ticks) {
+		if (conta > 0)
+			conta -= ticks;
+	}
+
 	private void acertar(ServerLevel mundo) {
 		final long agora = mundo.getGameTime(), passou = conta == 0 ? 0 : Math.max(0, agora - conta);
 		conta = agora;

@@ -217,6 +217,7 @@ public class TelaEspecie extends TelaBase {
 			g.drawString(font, m, x + 6, topo + 5, LivroAntigo.TINTA_AZUL, false);
 			g.drawString(font, f, x + 6, topo + 15, LivroAntigo.TINTA_ROSA, false);
 		}
+		Oficios.canto(g, font, toque, esp.id(), capturada, x + w - 5, topo + 5, mx, my, dica);
 	}
 
 	// ---------------------------------------------------------------- direita: os golpes

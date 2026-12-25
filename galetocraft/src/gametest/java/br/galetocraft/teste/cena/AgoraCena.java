@@ -31,6 +31,7 @@ import br.galetocraft.meta.Caderneta.Meta;
 import br.galetocraft.meta.Proximo;
 import br.galetocraft.spawn.AcessoVisitas;
 import br.galetocraft.texto.Textos;
+import br.galetocraft.trabalho.companheiro.Dupla;
 import com.mojang.blaze3d.platform.InputConstants;
 import br.galetocraft.vila.AcessoVilas;
 import net.minecraft.client.gui.screens.Screen;
@@ -80,6 +81,7 @@ public final class AgoraCena implements CenaNoJogo {
 			EquipeTreinador.gravar(p, EquipeTreinador.VAZIA);
 			p.removeAttached(Plumas.TIPO);
 			p.removeAttached(Descobertas.TIPO);
+			p.removeAttached(Dupla.PEDIDOS);
 			Escada.testePor(p, 0, 0);
 			AcessoVilas.achou(p, null);
 			AcessoVisitas.lendaLivre(p);
@@ -98,6 +100,9 @@ public final class AgoraCena implements CenaNoJogo {
 		passo(lingua, "1_rinha", Proximo.RINHA, null, -9);
 		marcar(Meta.RINHA);
 		palco.bando("taturico:12");
+		passo(lingua, "1_ajuda", Proximo.AJUDA, null, -9);
+		palco.fazerNoServidor(p -> p.setAttached(Dupla.PEDIDOS, Map.of("mina", 1))); // apertou a tecla uma vez: já sabe
+		palco.esperarAte(60, () -> palco.noCliente(mc -> Dupla.jaPediu(mc.player)));
 		passo(lingua, "2_bando", Proximo.BANDO, tocar ? TelaGaletario.class : null, 1);
 		palco.fazerNoServidor(p -> { // tem outro, mas no Plantel: em vez de capturar, é só trazer
 			final EquipeTreinador eq = EquipeTreinador.de(p);
