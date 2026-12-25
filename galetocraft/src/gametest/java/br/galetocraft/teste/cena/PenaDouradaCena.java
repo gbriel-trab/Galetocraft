@@ -379,6 +379,11 @@ public final class PenaDouradaCena implements CenaNoJogo {
 		return p.level().getBlockEntity(POLEIRO) instanceof PoleiroMemoria m ? Moradores.testeCorpos(m) : List.of();
 	}
 
+	/** O da pena dourada está bem acima do chão? Os saltinhos de quem se encara na disputa não contam. */
+	private static boolean noAr(ServerPlayer p) {
+		return moradores(p).stream().anyMatch(g -> g.individuo().penaDourada() && g.getY() > -59.4);
+	}
+
 	private void poleiro() {
 		palco.comando("time set 6000");
 		final List<UUID> ids = bandoCom(List.of(0), "taturico:12", "axococo:9", "vagalo:8");
@@ -393,13 +398,16 @@ public final class PenaDouradaCena implements CenaNoJogo {
 		boolean pulando = false;
 		int passeio = 0, noPulo = 0;
 		palco.fazerNoCliente(mc -> mc.options.hideGui = true);
+		for (int i = 0; i < 2400 && passeio == 0; i++) { // de dia: uma hora ele resolve andar
+			palco.esperar(1);
+			final int n = novas().size();
+			passeio += palco.noServidor(PenaDouradaCena::noAr) ? 0 : n;
+		}
 		palco.comando("time set 11350");
 		for (int i = 0; i < 700; i++) {
 			palco.esperar(1);
 			final int n = novas().size();
-			// bem acima do chão: os saltinhos de quem se encara na disputa não contam
-			final boolean noAr = palco.noServidor(p -> moradores(p).stream().anyMatch(g -> g.individuo().penaDourada() && g.getY() > -59.4));
-			if (noAr) {
+			if (palco.noServidor(PenaDouradaCena::noAr)) {
 				noPulo += n;
 				if (n > 0 && !pulando) {
 					pulando = true;
