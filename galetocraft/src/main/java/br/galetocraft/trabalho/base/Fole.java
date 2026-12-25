@@ -113,13 +113,13 @@ public final class Fole extends PostoDaBase {
 		int resta = ticks;
 		while (assa(mundo, f)) {
 			acender(mundo, f);
-			final int falta = Math.max(1, a.galetocraft$paraAssar() - a.galetocraft$assado());
+			final int falta = Math.max(1, a.galetocraft$paraAssar() - a.galetocraft$assando());
 			if (falta > resta) {
-				a.galetocraft$assado(a.galetocraft$assado() + resta);
+				a.galetocraft$assando(a.galetocraft$assando() + resta);
 				return;
 			}
 			resta -= falta;
-			a.galetocraft$assado(a.galetocraft$paraAssar() - 1);
+			a.galetocraft$assando(a.galetocraft$paraAssar() - 1);
 			AbstractFurnaceBlockEntity.serverTick(mundo, f.getBlockPos(), f.getBlockState(), f);
 		}
 	}

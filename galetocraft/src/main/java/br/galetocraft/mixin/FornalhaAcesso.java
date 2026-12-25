@@ -27,10 +27,10 @@ public interface FornalhaAcesso {
 	void galetocraft$fogoInteiro(int ticks);
 
 	@Accessor("cookingTimer")
-	int galetocraft$assado();
+	int galetocraft$assando();
 
 	@Accessor("cookingTimer")
-	void galetocraft$assado(int ticks);
+	void galetocraft$assando(int ticks);
 
 	@Accessor("cookingTotalTime")
 	int galetocraft$paraAssar();

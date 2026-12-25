@@ -2,6 +2,11 @@
   "values": [
     "galetocraft:poleiro",
     "galetocraft:escada_galinheiro",
-    "galetocraft:espantalho"
+    "galetocraft:espantalho",
+    "galetocraft:toco",
+    "galetocraft:estaca",
+    "galetocraft:bica",
+    "galetocraft:pesqueiro",
+    "galetocraft:cocho"
   ]
 }
