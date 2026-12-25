@@ -14,14 +14,11 @@ numa criança. Peça que é só de um povo fica no arquivo dele, como uma funç�
   Debaixo de chapéu o cabelo fica rente: volume fura o pano.
 - roupa, cabeca, leva: (peça, o que ela pede..., dict com o resto). Vai na ordem: o que vem depois fica por cima.
 
-Uso: python3 ferramentas/roupeiro.py              (grava a gente de todos os povos)
-     python3 ferramentas/roupeiro.py estepe       (só a dele)
-     python3 ferramentas/roupeiro.py --ver folha.png estepe [n]   (só a folha de conferência: frente, costas, andando e sentada)
+Quem grava e tira a folha de conferência é gerar_povos.py.
 """
 import importlib
 import json
 import random
-import sys
 from pathlib import Path
 
 from PIL import Image
@@ -32,10 +29,10 @@ from gente_roupas import COURO, MADEIRA, bolinhas, chita, cortar, listras, xadre
 
 DADOS = Path(__file__).resolve().parents[1] / "galetocraft/src/main/resources/galetocraft_dados/povos"
 
-PELE = dict(porcelana="#F1CDB4", rosada="#E7B596", areia="#E6BC94", clara="#D8A27C", dourada="#D9AE78", oliva="#BE9468", morena="#BC8258", cobre="#A9693F",
-    parda="#A8683F", canela="#8F5836", ambar="#8A5A34", negra="#704529", ebano="#4A2E20", retinta="#38231A")
-OLHO = dict(castanho="#3A2416", preto="#1E1512", mel="#8A5A22", verde="#4C7A4A", azul="#3E6E9E", cinza="#6A7680")
-CABELO = dict(preto="#1A1416", castanho="#4A2E1C", mel="#A8793A", loiro="#D8B25A", ruivo="#A8482A", cinza="#8E8A86", branco="#ECE6DA")
+PELE = dict(porcelana=R.PORCELANA, rosada=R.ROSADA, areia=R.AREIA, clara=R.CLARA, dourada=R.DOURADA, oliva=R.OLIVA, morena=R.MORENA, cobre=R.COBRE, parda=R.PARDA, canela=R.CANELA,
+    ambar=R.AMBAR, negra=R.NEGRA, ebano=R.EBANO, retinta=R.NOITE)
+OLHO = dict(castanho="#3A2416", preto=R.OLHO_PRETO, mel=R.OLHO_MEL, verde=R.OLHO_VERDE, azul=R.OLHO_AZUL, cinza=R.OLHO_CINZA)
+CABELO = dict(preto="#1A1416", castanho="#4A2E1C", mel=R.MEL, loiro=R.LOIRO, ruivo=R.ACOBREADO, cinza="#8E8A86", branco="#ECE6DA")
 MULHER = ("moca", "adulta", "velha")
 RUGAS = dict(adulta=0, adulto=0, velha=2, velho=2)
 
@@ -763,7 +760,8 @@ def vestir(nome, ficha):
     jeito, cor, *resto = f.pop("cabelo")
     cab = CABELO.get(cor, cor)
     mulher = idade in (*MULHER, "crianca")
-    rosto(k.c["cabeca"], k.pele, olho=OLHO[f.pop("olho", "castanho")], sobrancelha=tom(cab, -0.25) if cor not in ("branco", "loiro") else tom(cab, -0.35),
+    olho = f.pop("olho", "castanho")
+    rosto(k.c["cabeca"], k.pele, olho=OLHO[olho], cilio=None if olho == "preto" else OLHO["castanho"], sobrancelha=tom(cab, -0.25) if cor not in ("branco", "loiro") else tom(cab, -0.35),
         idade=RUGAS.get(idade, 0), moca=mulher, bochecha=f.pop("bochecha", mistura(k.pele, "#C8503A", 0.55)), boca=f.pop("boca", None))
     chapeu = f.pop("cabeca", None)
     nome_dele = chapeu and (chapeu[0] if isinstance(chapeu[0], str) else "outro")
@@ -834,16 +832,3 @@ def gravar(id_):
     for p in quem:
         p.salvar("povos")
     return len(quem)
-
-
-def todos():
-    return sorted(p.stem for p in (Path(__file__).resolve().parent / "povos").glob("*.py") if p.stem != "__init__")
-
-
-if __name__ == "__main__":
-    if "--ver" in sys.argv:
-        _, saida, id_, *n = sys.argv[sys.argv.index("--ver"):]
-        folha(gente(id_, int(n[0]) if n else None), saida, 14 if n else 7)
-    else:
-        for id_ in sys.argv[1:] or todos():
-            print("%-10s %d pessoas" % (id_, gravar(id_)))

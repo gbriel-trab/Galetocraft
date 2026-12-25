@@ -15,8 +15,8 @@ PRATA = "#7E766C"
 def vovo(b):
     """De boina e colete de lã, com a bengala que tem cabeça de galo."""
     c = b.corpo()
-    pele = CLARA
-    rosto(c["cabeca"], pele, sobrancelha=PRATA, idade=2, bochecha="#E07A6A")
+    pele = ROSADA
+    rosto(c["cabeca"], pele, olho=OLHO_CINZA, sobrancelha=PRATA, idade=2, bochecha="#E07A6A")
     raiz(c, BRANCO, 0, 4), barba(b, BRANCO, 1), boina(b, "#5E6E4A"), oculos(b, "#4A3A30")
     camisa(b, c, "#F0E8D6", pele, "linho", "longa", "#C8B890")
     for x in ("bd", "be"):
@@ -64,9 +64,9 @@ def professora(b):
 def carteiro(b):
     """De quepe e bolsa a tiracolo, com as cartas de todo mundo."""
     c = b.corpo()
-    pele = MORENA
-    rosto(c["cabeca"], pele, sobrancelha=RUIVO, bochecha="#D8583A")
-    curto(b, c, RUIVO)
+    pele = PORCELANA
+    rosto(c["cabeca"], pele, olho=OLHO_AZUL, sobrancelha=tom(LOIRO, -0.35), bochecha="#D8583A")
+    curto(b, c, LOIRO)
     verde = "#3E7A6A"
     q = b.caixa("hat", (-4, 30, -4), (8, 3, 8), "quepe", inflar=0.7).pintar(verde, "pano").linha(-1, "#F2C84A").linha(-2, tom(verde, -0.35))
     b.caixa("hat", (-5, 33, -5), (10, 1, 10), "quepe_topo", inflar=0.2).pintar(verde, "pano", k=0.08)
@@ -98,11 +98,11 @@ def carteiro(b):
 def jardineira(b):
     """De macacão, galocha amarela, chapéu florido e regador de cobre."""
     c = b.corpo(fino=True)
-    pele = CLARA
-    rosto(c["cabeca"], pele, sobrancelha=RUIVO, moca=True, bochecha="#E8705A")
+    pele = PORCELANA
+    rosto(c["cabeca"], pele, olho=OLHO_VERDE, cilio=CILIO, sobrancelha=ACOBREADO, moca=True, bochecha="#E8705A")
     for x, y in ((0, 5), (3, 5), (5, 6), (7, 5)):  # sarda
         c["cabeca"].ponto("frente", x, y, tom(pele, -0.18))
-    tranca(b, c, RUIVO, "#3E8E4A", 1, 15)
+    tranca(b, c, ACOBREADO, "#3E8E4A", 1, 15)
     chapeu_de_palha(b, "#E8C878", "#3E8E4A", aba=14, copa=3)
     r = random.Random(4)
     for i, (x, z) in enumerate(((-5.4, -5.6), (-2.6, -5.9), (0.4, -5.7), (3.4, -5.4), (4.4, -1.6), (4.6, 1.8), (-5.8, -2.2), (-6, 1.4))):
@@ -173,8 +173,8 @@ def menino(b):
 def rendeira(b):
     """De vestido de renda, com a almofada de bilro no colo."""
     c = b.corpo(fino=True)
-    pele = CANELA
-    rosto(c["cabeca"], pele, sobrancelha=GRISALHO, idade=1, moca=True, bochecha="#C8583A")
+    pele = AREIA
+    rosto(c["cabeca"], pele, olho=OLHO_PRETO, sobrancelha=GRISALHO, idade=1, moca=True, bochecha="#C8583A")
     coque(b, c, GRISALHO, alto=29)
     for i, (x, cor) in enumerate(((2.2, "#D8432E"), (3.4, "#F2B632"))):
         b.caixa("hat", (x, 29.4 - i, 3.4), (2, 2, 2), f"flor{i}").pintar(cor, "pena").ponto("tras", 0, 0, "#FFE48A")
@@ -283,14 +283,14 @@ def vaqueira(b):
 
 def menina(b):
     """De laço grande e avental, com a cestinha de ovos."""
-    pele = MORENA
-    c = crianca(b, pele, CASTANHO)
+    pele = ROSADA
+    c = crianca(b, pele, MEL, OLHO_VERDE)
     t = b.topo
-    raiz(c, CASTANHO, 1, 5)
-    q = b.caixa("hat", (-4, t + 4, -4), (8, 4, 8), "cabelo", inflar=0.45).pintar(CASTANHO, "cabelo")
+    raiz(c, MEL, 1, 5)
+    q = b.caixa("hat", (-4, t + 4, -4), (8, 4, 8), "cabelo", inflar=0.45).pintar(MEL, "cabelo")
     cortar(q, "frente", 1, 2, 6, 3), cortar(q, "baixo", 0, 0, 7, 7), cortar(q, "direita", 6, 3, 7, 3), cortar(q, "esquerda", 0, 3, 1, 3)
     o = b.osso("cabelao", "head", (0, t + 5, 4))
-    b.caixa(o, (-4, t - 3, 3), (8, 8, 2), "cabelao").pintar(CASTANHO, "cabelo").franja("tras", sorte=6, maximo=2)
+    b.caixa(o, (-4, t - 3, 3), (8, 8, 2), "cabelao").pintar(MEL, "cabelo").franja("tras", sorte=6, maximo=2)
     b.balanca(o, "x", 3, 0.06, passo=12, vento=6)
     verm = "#D8432E"
     for s in (-1, 1):
@@ -325,8 +325,8 @@ def menina(b):
 def lata_dagua(b):
     """Com a lata d'água na cabeça e a calça arregaçada."""
     c = b.corpo()
-    pele = CANELA
-    rosto(c["cabeca"], pele, sobrancelha=PRETO, bochecha="#B8503A")
+    pele = COBRE
+    rosto(c["cabeca"], pele, olho=OLHO_MEL, sobrancelha=PRETO, bochecha="#B8503A")
     curto(b, c, PRETO)
     b.caixa("hat", (-3, 32.4, -3), (6, 1, 6), "rodilha", inflar=0.4).pintar("#D8583A", "pano").linha(0, "#F2DDB0", passo=2)
     lata = "#A8B4BC"

@@ -2,8 +2,12 @@
 
 Nada de armadura, estandarte de crina, faixa azul de cerimônia nem caçador com águia: é gente de feltro, chá e rabeca.
 """
+import math
+
+import gerar_lojas as loja
 from gente import LADOS, rgb, tom
 from gente_roupas import chita
+from itens import Item
 from roupeiro import botas, faixa as cinta, na_mao, nas_costas, tunica
 
 OURO, LARANJA = "#F2C23A", "#E8862E"
@@ -106,3 +110,114 @@ GENTE = [
     dict(idade="crianca", pele="areia", olho="preto", cabelo=("coques", "preto", "#E8382E"), roupa=[(deel, "#E05A82", "#F6E4A8", "#3E8AC0")], leva=[(galo_de_encaixe,)]),
     dict(idade="crianca", pele="clara", olho="preto", cabelo=("curto", "preto"), roupa=[(deel, "#E8842E", "#2E5E8E", "#2E7A6A", dict(botao="#F6EBD0"))], cabeca=("gorro_de_orelhas", "#2E6A9A")),
 ]
+
+
+# ---------------------------------------------------------------- o prato
+
+def prato():
+    """Buuz: a trouxinha de massa cozida no vapor, franzida em cima e com a boca aberta."""
+    i, x, y, massa = Item("buuz"), 16, 20, "#F4E9D4"
+    i.bola(x, 26.4, 14.6, 4.2, "#B4703C", "madeira"), i.bola(x, 25.6, 12, 2.8, "#87502C", "madeira", borda=False, chato=.5)
+    i.bola(x, y, 11.4, 7.5, massa, "liso", contraste=.75), i.telha(x, y - 6.6, 13.5, 7, massa, "liso", boca=.62, contraste=.75, borda=False)
+    for a in (-1, -.62, -.22, .22, .62, 1):  # as pregas
+        i.cano([(x + a * 3.6, y - 10), (x + a * 6.4, y - 5.6), (x + a * 9.4, y - 1.2), (x + a * 9.8, y + 2.2 * (1.4 - abs(a)))], .55, "#BC9468", "liso", borda=False)
+    i.bola(x, y - 10.2, 4.4, 1.9, massa, "liso", contraste=.7), i.bola(x, y - 10.4, 2.6, .9, "#9A5A34", "liso", borda="#6E3E22")
+    for x0, f in ((12.8, -1), (19.4, 1)):  # o vapor
+        i.cano([(x0, 6.6), (x0 + f * 1.3, 4.6), (x0 - f * .6, 2.6), (x0 + f * .6, .8)], lambda s: .8 - .5 * s, "#F2F5EC", "liso", borda="#A9B3A0", k=.2)
+    return i
+
+
+# ---------------------------------------------------------------- a parede da loja (128 por 128; o meio fica livre para quem vende)
+
+TINTA, VERDE, AZUL, FELTRO, CREME, FAIXA = "#D8682E", "#2E7A5A", "#2E6EA8", "#E6D8BA", "#F6ECD4", "#A8382E"
+
+
+def voluta(t, x, y, cor, vira=False):
+    """O chifre enrolado para os dois lados, a estampa de feltro de lá."""
+    linhas = ["..aa...aa..", ".a..a.a..a.", ".a.aa.aa.a.", ".a...a...a.", "..aa.a.aa..", "....aaa...."]
+    t.desenho(x, y, linhas[::-1] if vira else linhas, {"a": cor})
+
+
+def parede():
+    """De dia, dentro do ger: os raios do teto, a faixa que os segura e a treliça; dos lados, as coisas da casa."""
+    L, tom = loja.L, loja.tom
+    t = loja.Tela(fundo=FELTRO)
+    loja.reboco(t, FELTRO, semente=5)
+    for k in range(-18, 19):  # os raios, que sobem para a coroa e têm a ponta pintada
+        x0, x1 = 64 + k * 8, 64 + k * 3
+        t.linha([(x0 + 2, 42), (x1 + 2, -8)], tom(FELTRO, -.3), 2), t.linha([(x0, 42), (x1, -8)], TINTA, 3), t.linha([(x0 - 1, 42), (x1 - 1, -8)], tom(TINTA, .28), 1)
+        t.linha([(x0, 42), (x0 - round((x0 - x1) * .14), 35)], VERDE, 3), t.ret(x0 - 1, 34, 3, 1, OURO)
+    t.sombra(0, 0, L, 42, lambda x, y: max(0, 90 - int(math.hypot(x - 64, (y - 6) * 1.6) * 1.9)), (255, 244, 206))
+    for sinal, k in ((1, -.12), (-1, .06)):  # as ripas cruzadas, com a sombra no feltro
+        for c in range(-L, 2 * L, 12):
+            for y in range(44, 104):
+                x = c + sinal * (y - 44)
+                t.ponto(x, y + 1, tom(FELTRO, -.34)), t.ponto(x + 1, y + 1, tom(FELTRO, -.34)), t.ponto(x, y, tom(TINTA, k)), t.ponto(x + 1, y, tom(TINTA, k - .16))
+    t.sombra(37, 47, 54, 55, 70, loja.rgb(FELTRO))  # mais clara atrás de quem vende
+    t.ret(0, 41, L, 6, FAIXA), t.ret(0, 41, L, 1, tom(FAIXA, .35)), t.ret(0, 46, L, 1, tom(FAIXA, -.5))
+    for x in range(0, L, 6):
+        t.desenho(x, 42, ["a.....", ".a...a", "..a.a.", "...a.."], {"a": OURO}), t.ponto(x + 3, 42, CREME)
+    t.ret(0, 102, L, 4, tom(TINTA, -.3)), t.ret(0, 102, L, 1, tom(TINTA, .2))
+    loja.chao(t, "#A8703E", 106)
+    # à esquerda: o feltro bordado, as colchas dobradas e o baú pintado
+    t.sombra(4, 51, 30, 26, 60), t.caixa(3, 49, 30, 24, AZUL), t.ret(5, 51, 26, 20, CREME), t.ret(6, 52, 24, 18, AZUL)
+    voluta(t, 12, 54, CREME), voluta(t, 12, 62, CREME, True), t.ret(17, 60, 1, 2, OURO)
+    for x in range(4, 32, 3):
+        t.ret(x, 73, 1, 2, CREME)
+    for i, (cor, w) in enumerate((("#C8382E", 30), ("#2E8A7A", 28), ("#E8A23A", 29))):
+        x = 3 + (30 - w) // 2
+        t.caixa(x, 79 + i * 4, w, 5, cor), t.ret(x + 2, 81 + i * 4, w - 5, 1, tom(cor, .25))
+    t.caixa(0, 91, 36, 24, TINTA), t.ret(3, 94, 30, 18, tom(TINTA, -.12))
+    for x, y in ((4, 95), (28, 95), (4, 107), (28, 107)):
+        t.desenho(x, y, ["aaa", "a.a", "aa."], {"a": OURO})
+    voluta(t, 12, 96, OURO), voluta(t, 12, 104, VERDE, True), t.ret(16, 102, 4, 4, OURO), t.ret(17, 103, 2, 2, "#6A3A1A")
+    # à direita: a rabeca, as tigelas, o tacho e a batedeira de leite
+    t.sombra(98, 52, 12, 34, 50), t.ret(102, 50, 2, 16, "#6A3A22"), t.ret(102, 50, 1, 16, "#9A5E36")
+    t.desenho(98, 47, ["..rr...", ".ooo...", "yoko...", ".oooo..", "..oo..."], {"r": "#D8382E", "o": "#E8B04A", "y": OURO, "k": "#1E1512"})
+    t.ret(99, 55, 8, 1, "#4A2A1A"), t.ret(99, 58, 8, 1, "#4A2A1A"), t.poli([(98, 66), (107, 66), (109, 80), (96, 80)], "#B0683A", "#5A2E1A")
+    t.ret(99, 68, 1, 10, tom("#B0683A", .3)), t.ret(102, 68, 1, 10, CREME), t.ret(104, 68, 1, 10, CREME), t.ret(100, 77, 6, 1, "#5A2E1A")
+    loja.tabuinha(t, 111, 62, 17, "#8A5230")
+    for x, cor, risco in ((112, "#F6F0E0", AZUL), (120, "#5A8AB8", CREME)):
+        t.poli([(x, 56), (x + 6, 56), (x + 5, 61), (x + 1, 61)], cor, tom(cor, -.5)), t.ret(x + 1, 58, 5, 1, risco)
+    t.caixa(114, 88, 13, 28, "#A8703A")
+    for y in (92, 100, 109):
+        t.ret(114, y, 13, 2, OURO), t.ret(114, y + 1, 13, 1, tom(OURO, -.35))
+    t.ret(119, 77, 3, 12, "#6A3A22"), t.ret(116, 76, 9, 2, "#8A5230"), t.ret(116, 90, 1, 24, tom("#A8703A", .3))
+    t.caixa(93, 98, 19, 18, "#C8502E"), t.ret(95, 101, 15, 12, tom("#C8502E", -.15)), voluta(t, 97, 104, OURO), loja.vaso(t, 96, 85, 13, 13, "#C87A3A", OURO)
+    t.ret(30, 121, 68, 7, FAIXA), t.ret(30, 121, 68, 1, OURO)
+    for x in range(32, 96, 8):
+        t.desenho(x, 123, ["a...a..", ".a.a.a.", "..a...a"], {"a": CREME})
+    return t
+
+
+def parede_de_noite():
+    """De noite, o mesmo ger visto de fora: a porta aberta e pintada, com a luz do fogão."""
+    tom = loja.tom
+
+    def feltro(t):
+        loja.reboco(t, "#EFE6D0", semente=9)
+        for y in (22, 104):  # as cordas que amarram o feltro
+            t.ret(0, y, t.w, 4, "#6E4428"), t.ret(0, y, t.w, 1, "#9A6A42")
+            for x in range(0, t.w, 4):
+                t.linha([(x, y + 3), (x + 2, y)], "#4A2A1A")
+        t.ret(0, 116, t.w, 12, "#6E8A4A"), t.ret(0, 116, t.w, 1, "#8AA85A")
+        for x in range(1, t.w, 3):
+            t.linha([(x, 116), (x + x % 2, 112 + x * 7 % 4)], "#6E8A4A")
+
+    def folha(t, x, y, w, h, lado):
+        t.caixa(x, y, w, h, TINTA), t.ret(x + 2, y + 3, w - 4, h - 6, VERDE), t.ret(x + 3, y + 4, w - 6, h - 8, TINTA)
+        for yy, vira in ((8, False), (32, False), (38, True), (63, True)):
+            voluta(t, x + 4, y + yy, OURO, vira)
+        t.ret(x + 5, y + 21, 9, 1, OURO), t.ret(x + 5, y + 54, 9, 1, OURO), t.ret(x + (w - 3 if lado < 0 else 1), y + h // 2 - 3, 2, 6, OURO)
+
+    def dentro(t, x, y, w, h):
+        for k in range(-3, 4):
+            t.linha([(x + w // 2 + k * 11, y + 20), (x + w // 2 + k * 5, y)], "#B8683A", 2)
+        t.ret(x, y + 20, w, 3, tom(FAIXA, .1))
+        for s in (1, -1):
+            for c in range(-w, 2 * w, 11):
+                for j in range(23, h):
+                    if 0 <= c + s * (j - 23) < w:
+                        t.ponto(x + c + s * (j - 23), y + j, "#C87A42", 200)
+
+    return loja.janela(TINTA, feltro, "#A84A22", semente=6, folha=folha, dentro=dentro)
