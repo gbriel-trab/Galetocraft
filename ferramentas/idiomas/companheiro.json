@@ -22,6 +22,7 @@
   "oficio.nivel": ["%s · nível %s", "%s · level %s"],
   "oficio.falta": ["Já fez %s de %s. Aí ele sobe um nível.", "%s of %s done. Then it gains a level."],
   "oficio.aprendeu": ["Ganhou um nível trabalhando.", "It gained a level by working."],
+  "especie.trabalho.oculto": ["Capture um para descobrir em que ele ajuda.", "Capture one to discover how it helps."],
   "oficio.noite": ["Trabalha de dia e de noite.", "Works day and night."],
   "oficio.subiu": ["%s aprendeu trabalhando!", "%s learned on the job!"],
 
@@ -47,5 +48,6 @@
   "agora.ajuda.carga": ["Aperte %s olhando para um baú", "Press %s looking at a chest"],
   "agora.ajuda.pesca": ["Aperte %s olhando para a água", "Press %s looking at water"],
   "agora.ajuda.cuidado": ["Aperte %s para chamar quem cura você", "Press %s to call the one who heals you"],
+  "agora.ajuda.estreia": ["%s: %s sai do Bando e ajuda você.", "%s: %s comes out of the Flock to help you."],
   "agora.ajuda.como": ["%s sai do Bando e ajuda você. Aperte de novo, sem mirar em nada, e ele volta.", "%s comes out of the Flock to help you. Press it again, aiming at nothing, and it goes back."]
 }

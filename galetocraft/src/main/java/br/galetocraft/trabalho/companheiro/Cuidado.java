@@ -42,7 +42,7 @@ final class Cuidado implements Ordem {
 
 		/** Mais um tick; está fora de perigo? */
 		boolean fora(ServerPlayer quem) {
-			if (quem.getHealth() < vida)
+			if (quem.getHealth() < vida || vida == 0 && quem.getLastDamageSource() != null) // chamado logo depois do golpe
 				perigo = Medidas.um("sossego");
 			vida = quem.getHealth();
 			return perigo-- <= 0;

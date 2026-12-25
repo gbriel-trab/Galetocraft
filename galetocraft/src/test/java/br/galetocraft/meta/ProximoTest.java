@@ -16,24 +16,25 @@ import org.junit.jupiter.api.Test;
 class ProximoTest {
 	/** O caminho de uma pessoa, que os testes vão mudando. */
 	private static final class Alguem {
-		boolean escolheu, venceu, vila, poleiro, noite, lenda;
+		boolean escolheu, venceu, ajuda = true, vila, poleiro, noite, lenda;
 		int bando, plumas, faltam = 23, recorde;
 
 		Proximo agora() {
-			return Proximo.de(new Caminho(escolheu, venceu, bando, vila, poleiro, plumas, noite, faltam, recorde, 30, lenda));
+			return Proximo.de(new Caminho(escolheu, venceu, ajuda, bando, vila, poleiro, plumas, noite, faltam, recorde, 30, lenda));
 		}
 	}
 
 	@Test
 	void doPrimeiroGaletoAteAFesta() {
 		final Alguem a = new Alguem();
+		a.ajuda = false;
 		final List<Proximo> passos = new ArrayList<>(List.of(a.agora()));
-		for (Runnable r : List.<Runnable>of(() -> a.escolheu = true, () -> a.venceu = true, () -> a.bando = 3, () -> a.vila = true, () -> a.poleiro = true, () -> a.bando = 5,
+		for (Runnable r : List.<Runnable>of(() -> a.escolheu = true, () -> a.venceu = true, () -> a.ajuda = true, () -> a.bando = 3, () -> a.vila = true, () -> a.poleiro = true, () -> a.bando = 5,
 				() -> a.plumas = 1, () -> a.plumas = 6, () -> a.plumas = 7, () -> a.noite = true, () -> a.faltam = 0, () -> a.recorde = 30, () -> a.lenda = true)) {
 			r.run();
 			passos.add(a.agora());
 		}
-		assertEquals(List.of(Proximo.INICIAL, Proximo.RINHA, Proximo.BANDO, Proximo.VILA, Proximo.POLEIRO, Proximo.BANDO, Proximo.MESTRE, Proximo.PLUMAS, Proximo.PLUMAS,
+		assertEquals(List.of(Proximo.INICIAL, Proximo.RINHA, Proximo.AJUDA, Proximo.BANDO, Proximo.VILA, Proximo.POLEIRO, Proximo.BANDO, Proximo.MESTRE, Proximo.PLUMAS, Proximo.PLUMAS,
 				Proximo.NOITE, Proximo.GALETARIO, Proximo.ESCADA, Proximo.LENDA, Proximo.FESTA), passos);
 	}
 
@@ -62,6 +63,20 @@ class ProximoTest {
 		assertEquals(Proximo.RINHA, a.agora());
 		a.bando = 3;
 		assertEquals(Proximo.VILA, a.agora());
+	}
+
+	/** Quem vem da versão de antes já tem o Bando cheio e plumas: a tecla nova aparece uma vez, e quem a usou não a vê mais. */
+	@Test
+	void aTeclaDaAjudaApareceParaQuemNuncaAUsou() {
+		final Alguem a = new Alguem();
+		a.ajuda = false;
+		assertEquals(Proximo.INICIAL, a.agora(), "sem galeto não há quem ajude");
+		a.escolheu = a.venceu = a.vila = a.poleiro = true;
+		a.bando = 5;
+		a.plumas = 6;
+		assertEquals(Proximo.AJUDA, a.agora());
+		a.ajuda = true;
+		assertEquals(Proximo.PLUMAS, a.agora());
 	}
 
 	@Test

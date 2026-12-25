@@ -265,6 +265,7 @@ public final class Companheiro {
 				return;
 			}
 			ColoEMontaria.porAoLado(quem, bando.stream().filter(g -> !Talentos.de(g).isEmpty()).findFirst().orElse(bando.getFirst()));
+			Dupla.chamou(quem);
 		} else if (l != null && l.tarefa != null) {
 			l.depois = null;
 			largar(quem, l);

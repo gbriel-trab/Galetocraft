@@ -19,12 +19,14 @@ import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.util.Util;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Plantel: o galinheiro inteiro em figuras (cartão 30). Em cima, o bando no poleiro e os três Bandos prontos; em baixo, um
@@ -92,6 +94,9 @@ public class TelaPlantel extends TelaBase {
 	private int certeza = -1;
 	/** Com o mouse nos Bandos prontos, a dica sai embaixo deles, sem tapar quem está em cada um. */
 	private boolean dicaEmbaixo;
+	/** De quem são os desenhos do que ele sabe fazer, e depois de que linha da dica entram; null = de ninguém. */
+	private @Nullable Guardado sabe;
+	private int sabeEm;
 	/** Por que o último pedido não valeu, e até quando mostrar. */
 	private String aviso;
 	private long avisoAte;
@@ -238,6 +243,7 @@ public class TelaPlantel extends TelaBase {
 		toque.comecar();
 		final int mx = toque.ponteiroX(mouseX), my = toque.ponteiroY(mouseY);
 		dicaEmbaixo = false;
+		sabe = null;
 		final EquipeTreinador eq = equipe();
 		arrumar(eq);
 		final boolean guardando = naMao != null && naMao.noBando();
@@ -277,8 +283,18 @@ public class TelaPlantel extends TelaBase {
 			figura(g, naMao.quem().especie(), mx - FIGURA / 2, my - FIGURA / 2 - (teclado ? 9 + (int) Math.round(1.5 * Math.sin(Util.getMillis() / 160.0)) : 2), FIGURA, INTEIRO);
 		} else if (dicaEmbaixo)
 			Terreiro.dicaEm(g, font, dica, Math.min(prontosX - 8, width - 20 - dica.stream().mapToInt(font::width).max().orElse(0)), prontoY(BandosProntos.QUANTOS) + 15);
-		else if (!dica.isEmpty() && voos.isEmpty() && solto == null)
+		else if (!dica.isEmpty() && voos.isEmpty() && solto == null && sabe != null) {
+			final List<ClientTooltipComponent> partes = new ArrayList<>(dica.stream().map(ClientTooltipComponent::create).toList());
+			partes.add(sabeEm, new Oficios.NaDica(sabe));
+			Terreiro.dicaComDesenho(g, font, partes, mx, my);
+		} else if (!dica.isEmpty() && voos.isEmpty() && solto == null)
 			Terreiro.dica(g, font, dica, mx, my);
+	}
+
+	private void quemE(Guardado quem, List<FormattedCharSequence> dica) {
+		dica.addAll(Galinheiro.dicaComPena(font, quem));
+		sabe = quem;
+		sabeEm = dica.size();
 	}
 
 	/** Põe cada um no seu lugar. Se a equipe mudou, quem trocou de lugar (ou ganhou estrela) voa do antigo para o novo. */
@@ -387,7 +403,7 @@ public class TelaPlantel extends TelaBase {
 			Galinheiro.pena(g, quem, l.x() + l.w() - Galinheiro.PENA, l.y() + (l.vaga() == 0 ? 11 : 0));
 		estrela(g, quem, "estrela." + nome, l.x() + 1, l.y(), sob, mx, my, dica);
 		if (sob && dica.isEmpty()) {
-			dica.addAll(Galinheiro.dicaComPena(font, quem));
+			quemE(quem, dica);
 			if (l.vaga() == 0)
 				dica.addAll(Galinheiro.frase(font, 0xFFC23D, Textos.t("plantel.primeiro")));
 			dica.addAll(Galinheiro.frase(font, Galinheiro.DICA_SUAVE, Textos.t("plantel.ficha")));
@@ -413,7 +429,7 @@ public class TelaPlantel extends TelaBase {
 			Galinheiro.pena(g, quem, l.x() + CELULA - Galinheiro.PENA - 1, l.y() + 1);
 		estrela(g, quem, "estrela.ninho" + k, l.x() + 1, l.y() + 1, sob, mx, my, dica);
 		if (sob && dica.isEmpty()) {
-			dica.addAll(Galinheiro.dicaComPena(font, quem));
+			quemE(quem, dica);
 			dica.addAll(Galinheiro.frase(font, Galinheiro.DICA_SUAVE, Textos.t("plantel.ficha")));
 		}
 	}
