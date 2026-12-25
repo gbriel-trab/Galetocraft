@@ -42,9 +42,9 @@ public final class PoleiroRegras {
 		}
 	}
 
-	/** Quantos galetos podem morar nos poleiros de quem tem tantas plumas. */
-	public static int vagas(int plumas) {
-		return Math.min(N.vagasNoMaximo(), N.vagas() + plumas);
+	/** Quantos galetos podem morar nos poleiros de quem já abriu tantas vagas (as plumas e os níveis da base). */
+	public static int vagas(int abertas) {
+		return Math.min(N.vagasNoMaximo(), N.vagas() + abertas);
 	}
 
 	public static int vagasNoMaximo() {

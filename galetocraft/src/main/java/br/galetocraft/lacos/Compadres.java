@@ -104,7 +104,7 @@ public final class Compadres {
 		final List<String> leva = new ArrayList<>(ind.golpesEscolhidos());
 		final Especie esp = DadosGaletocraft.get().especie(aluno.especie());
 		final String antigo = ind.golpeDeCompadre();
-		ind.aprenderComCompadre(golpe, professor.especie() + "|" + Apelidos.sexo(professor.individuo()) + "|" + professor.memoria().apelido());
+		ind.aprenderComCompadre(golpe, assina(professor));
 		final boolean esqueceu = !antigo.isEmpty() && Aprendizado.get().sabe(esp.numero(), ind).stream().noneMatch(i -> i.id().equals(antigo));
 		if (esqueceu && leva.contains(antigo))
 			leva.set(leva.indexOf(antigo), golpe);
@@ -112,6 +112,16 @@ public final class Compadres {
 			leva.add(golpe);
 		ind.escolherGolpes(leva);
 		return aluno.comIndividuo(ind);
+	}
+
+	/** Como quem ensinou fica anotado em quem aprendeu. */
+	private static String assina(Guardado professor) {
+		return professor.especie() + "|" + Apelidos.sexo(professor.individuo()) + "|" + professor.memoria().apelido();
+	}
+
+	/** Um destes dois ensinou um golpe ao outro? */
+	public static boolean saoCompadres(Guardado um, Guardado outro) {
+		return assina(um).equals(outro.individuo().quemEnsinou()) || assina(outro).equals(um.individuo().quemEnsinou());
 	}
 
 	/** Quem ensinou o golpe de compadre, como se lê: "Taturico, o Teimoso". "" se ninguém ensinou. */

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "P": "#minecraft:stone_crafting_materials",
+    "T": "#minecraft:logs",
+    "F": "minecraft:stone_pickaxe"
+  },
+  "pattern": [
+    "PPP",
+    "TFT",
+    "T T"
+  ],
+  "result": {
+    "id": "galetocraft:pedreira",
+    "count": 1
+  }
+}

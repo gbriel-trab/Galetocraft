@@ -79,6 +79,8 @@ public abstract class PostoMemoria extends BlockEntity {
 	/** O poleiro que escalou a turma, se foi um: sem ele não há mais turma. */
 	private @Nullable BlockPos base;
 	private int esperou;
+	/** Ainda está fazendo os serviços do tempo em que não havia ninguém por perto. */
+	private boolean devendo;
 	/** O que quem está por perto já sabe daqui: por que parou e quantos serviços saem por tick. No cliente, é o que o servidor contou. */
 	private @Nullable Parado visto;
 	private double velocidade;
@@ -99,7 +101,10 @@ public abstract class PostoMemoria extends BlockEntity {
 	/** O que impede o serviço agora, pela parte do bloco (cheio, sem água, sem material); null = há o que fazer. */
 	protected abstract @Nullable Parado impede(ServerLevel mundo);
 
-	/** Faz até {@code quantos} serviços e diz quantos fez; menos que o pedido quer dizer que acabou o que fazer. */
+	/**
+	 * Faz até {@code quantos} serviços e diz quantos fez; menos que o pedido quer dizer que acabou o que fazer. Só é chamado quando há
+	 * serviço ({@link #temServico}).
+	 */
 	protected abstract int servir(ServerLevel mundo, int quantos);
 
 	/** Quantos trabalham aqui ao mesmo tempo. */
@@ -189,6 +194,10 @@ public abstract class PostoMemoria extends BlockEntity {
 		setChanged();
 	}
 
+	protected final @Nullable BlockPos base() {
+		return base;
+	}
+
 	/** A turma ou o que há aqui mudou: quem tem desenho ou tela para atualizar faz aqui. */
 	protected void mudou() {
 		contado = false;
@@ -243,8 +252,10 @@ public abstract class PostoMemoria extends BlockEntity {
 			andamento = Math.min(andamento, 0.999);
 			return true;
 		}
-		if (ausencia)
+		if (ausencia) {
+			devendo = true;
 			voltou(mundo, passou);
+		}
 		final boolean dia = PoleiroRegras.hora(mundo) == PoleiroRegras.Hora.DIA;
 		final double[] ritmos = turma.stream().mapToDouble(e -> e.ritmo * (e.noite ? 1 : ausencia ? DE_DIA : dia ? 1 : 0)).toArray();
 		double soma = 0;
@@ -252,9 +263,11 @@ public abstract class PostoMemoria extends BlockEntity {
 			soma += r;
 		andamento += passou * soma / ticksPorServico();
 		final int quer = (int) Math.min(DE_UMA_VEZ, Math.floor(andamento));
-		if (quer < 1)
+		if (quer < 1) {
+			devendo = false;
 			return true;
-		final int fez = servir(mundo, quer);
+		}
+		final int fez = temServico(mundo) ? servir(mundo, quer) : 0;
 		andamento = fez < quer ? 0 : andamento - fez;
 		// o que sobrou de uma ausência pode ser feito já de noite: o serviço é de quem está aqui
 		for (Escalado e : turma)
@@ -265,6 +278,11 @@ public abstract class PostoMemoria extends BlockEntity {
 
 	/** Passou muito tempo sem ninguém por perto (chamado uma vez, antes de fazer os serviços que faltam). */
 	protected void voltou(ServerLevel mundo, long ticks) {}
+
+	/** Os serviços pedidos agora ainda são os da ausência? */
+	protected final boolean devendo() {
+		return devendo;
+	}
 
 	/** Quanto falta para o próximo serviço, de 0 a 1 (para as telas e os desenhos). */
 	public final double andamento() {
@@ -294,6 +312,11 @@ public abstract class PostoMemoria extends BlockEntity {
 	/** Por que está parado, como quem olha sabe (null = está andando). No servidor, pode estar meio segundo atrás de {@link #parado}. */
 	public final @Nullable Parado porQueParou() {
 		return visto;
+	}
+
+	/** Há alguém trabalhando aqui agora, como quem olha sabe. */
+	public final boolean trabalhando() {
+		return visto == null && !turma.isEmpty();
 	}
 
 	/** O pedaço do próximo serviço que já está feito neste instante, para o desenho da barrinha: anda sozinho no cliente. */

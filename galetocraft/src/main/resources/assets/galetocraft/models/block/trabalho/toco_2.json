@@ -1,0 +1,371 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "minecraft:block/oak_log",
+    "casca": "minecraft:block/oak_log",
+    "anel": "minecraft:block/oak_log_top",
+    "tabua": "minecraft:block/oak_planks",
+    "folha": "minecraft:block/oak_leaves",
+    "ferro": "minecraft:block/iron_block"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0,
+        1
+      ],
+      "to": [
+        15,
+        5,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#casca",
+          "uv": [
+            1,
+            11,
+            15,
+            16
+          ]
+        },
+        "south": {
+          "texture": "#casca",
+          "uv": [
+            1,
+            11,
+            15,
+            16
+          ]
+        },
+        "west": {
+          "texture": "#casca",
+          "uv": [
+            1,
+            11,
+            15,
+            16
+          ]
+        },
+        "east": {
+          "texture": "#casca",
+          "uv": [
+            1,
+            11,
+            15,
+            16
+          ]
+        },
+        "up": {
+          "texture": "#anel",
+          "uv": [
+            1,
+            1,
+            15,
+            15
+          ]
+        },
+        "down": {
+          "texture": "#anel",
+          "uv": [
+            1,
+            1,
+            15,
+            15
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        5,
+        7
+      ],
+      "to": [
+        9,
+        16,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#casca",
+          "uv": [
+            7,
+            0,
+            9,
+            11
+          ]
+        },
+        "south": {
+          "texture": "#casca",
+          "uv": [
+            7,
+            0,
+            9,
+            11
+          ]
+        },
+        "west": {
+          "texture": "#casca",
+          "uv": [
+            7,
+            0,
+            9,
+            11
+          ]
+        },
+        "east": {
+          "texture": "#casca",
+          "uv": [
+            7,
+            0,
+            9,
+            11
+          ]
+        },
+        "up": {
+          "texture": "#anel",
+          "uv": [
+            7,
+            7,
+            9,
+            9
+          ]
+        },
+        "down": {
+          "texture": "#anel",
+          "uv": [
+            7,
+            7,
+            9,
+            9
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        3.5,
+        13,
+        3.5
+      ],
+      "to": [
+        12.5,
+        21,
+        12.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#folha",
+          "uv": [
+            3.5,
+            0,
+            12.5,
+            8
+          ]
+        },
+        "south": {
+          "texture": "#folha",
+          "uv": [
+            3.5,
+            0,
+            12.5,
+            8
+          ]
+        },
+        "west": {
+          "texture": "#folha",
+          "uv": [
+            3.5,
+            0,
+            12.5,
+            8
+          ]
+        },
+        "east": {
+          "texture": "#folha",
+          "uv": [
+            3.5,
+            0,
+            12.5,
+            8
+          ]
+        },
+        "up": {
+          "texture": "#folha",
+          "uv": [
+            3.5,
+            3.5,
+            12.5,
+            12.5
+          ]
+        },
+        "down": {
+          "texture": "#folha",
+          "uv": [
+            3.5,
+            3.5,
+            12.5,
+            12.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        12,
+        5,
+        3
+      ],
+      "to": [
+        13,
+        11,
+        4
+      ],
+      "faces": {
+        "north": {
+          "texture": "#tabua",
+          "uv": [
+            12,
+            5,
+            13,
+            11
+          ]
+        },
+        "south": {
+          "texture": "#tabua",
+          "uv": [
+            12,
+            5,
+            13,
+            11
+          ]
+        },
+        "west": {
+          "texture": "#tabua",
+          "uv": [
+            3,
+            5,
+            4,
+            11
+          ]
+        },
+        "east": {
+          "texture": "#tabua",
+          "uv": [
+            3,
+            5,
+            4,
+            11
+          ]
+        },
+        "up": {
+          "texture": "#tabua",
+          "uv": [
+            12,
+            3,
+            13,
+            4
+          ]
+        },
+        "down": {
+          "texture": "#tabua",
+          "uv": [
+            12,
+            3,
+            13,
+            4
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          12.5,
+          5,
+          3.5
+        ],
+        "axis": "z",
+        "angle": 22.5
+      }
+    },
+    {
+      "from": [
+        10.5,
+        9,
+        3
+      ],
+      "to": [
+        14.5,
+        11,
+        4
+      ],
+      "faces": {
+        "north": {
+          "texture": "#ferro",
+          "uv": [
+            10.5,
+            5,
+            14.5,
+            7
+          ]
+        },
+        "south": {
+          "texture": "#ferro",
+          "uv": [
+            10.5,
+            5,
+            14.5,
+            7
+          ]
+        },
+        "west": {
+          "texture": "#ferro",
+          "uv": [
+            3,
+            5,
+            4,
+            7
+          ]
+        },
+        "east": {
+          "texture": "#ferro",
+          "uv": [
+            3,
+            5,
+            4,
+            7
+          ]
+        },
+        "up": {
+          "texture": "#ferro",
+          "uv": [
+            10.5,
+            3,
+            14.5,
+            4
+          ]
+        },
+        "down": {
+          "texture": "#ferro",
+          "uv": [
+            10.5,
+            3,
+            14.5,
+            4
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          12.5,
+          5,
+          3.5
+        ],
+        "axis": "z",
+        "angle": 22.5
+      }
+    }
+  ]
+}

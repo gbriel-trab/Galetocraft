@@ -8,6 +8,7 @@
 		"ConfiguredFeatureMixin",
 		"EndDragonFightMixin",
 		"EntityTypeMixin",
+		"FornalhaAcesso",
 		"JigsawPlacementPlacerMixin",
 		"NaturalSpawnerMixin",
 		"PaintingMixin",
