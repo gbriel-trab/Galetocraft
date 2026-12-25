@@ -197,6 +197,31 @@ final class FeiraNoPalco {
 		palco.fazerNoServidor(p -> p.teleportTo(aqui.x, aqui.y, aqui.z));
 		palco.fazerNoServidor(br.galetocraft.rinha.GerenciadorRinhas::testeEnfraquecerAdversario);
 		palco.conferir(RinhaNoPalco.ateOFim(palco, 30) >= 0, "e a luta segue até o fim");
+		barracaNaFrente();
+	}
+
+	/** Primeiro sem barraca nenhuma, para saber onde cada um para; depois com uma bem no caminho entre os olhos do jogador e o galeto dele. */
+	private void barracaNaFrente() {
+		palco.semNinguem();
+		palco.fazerNoServidor(Passagem::testeEsquecer);
+		palco.conferir(RinhaNoPalco.lancar(palco, RinhaNoPalco.indomado(palco, "taturico:8", 0.5, 8.5)) && RinhaNoPalco.vez(palco), "sem barraca, a Rinha abre");
+		final Vec3[] livre = palco.noServidor(p -> new Vec3[] { p.position(), AcessoRinha.emCampo(p)[0].position() });
+		palco.fazerNoServidor(br.galetocraft.rinha.GerenciadorRinhas::testeEnfraquecerAdversario);
+		RinhaNoPalco.ateOFim(palco, 30);
+		palco.semNinguem();
+		final Vec3 nomeio = livre[0].lerp(livre[1], 0.55);
+		palco.log("sem barraca, o jogador fica em " + livre[0] + " e o galeto dele em " + livre[1] + "; a barraca vai em " + nomeio);
+		palco.fazerNoServidor(p -> Passagem.testeVitrine((ServerLevel) p.level(), Oficio.DE_BANCA.getFirst(), 0, new Vec3(nomeio.x, -60, nomeio.z), 180, true));
+		palco.esperar(5);
+		palco.conferir(RinhaNoPalco.lancar(palco, RinhaNoPalco.indomado(palco, "taturico:8", 0.5, 8.5)) && RinhaNoPalco.vez(palco), "com a barraca no meio, também");
+		final double[] v = palco.noServidor(AcessoRinha::aparece);
+		final Vec3[] agora = palco.noServidor(p -> new Vec3[] { p.position(), AcessoRinha.emCampo(p)[0].position() });
+		palco.log("com ela, o jogador fica em " + agora[0] + " e o galeto dele em " + agora[1]);
+		palco.conferir(v[0] >= 0.9 && v[1] >= 0.9, "e a barraca não tapa nenhum dos dois (aparecem " + v[0] + " e " + v[1] + ")");
+		palco.esperar(40); // passa o cartaz da entrada
+		palco.foto("rinha_barraca_na_frente");
+		palco.fazerNoServidor(br.galetocraft.rinha.GerenciadorRinhas::testeEnfraquecerAdversario);
+		RinhaNoPalco.ateOFim(palco, 30);
 	}
 
 	/** Um quintal murado, com a porteira fechada, e um sino no alto de uma torre: a feira acontece assim mesmo, e ninguém vê ninguém surgir. */
