@@ -33,6 +33,11 @@ public final class Baus {
 
 	/** Os baús até {@code raio} blocos para os lados e {@code altura} para cima e para baixo, do mais perto para o mais longe. */
 	public static List<BlockPos> perto(ServerLevel mundo, BlockPos centro, int raio, int altura) {
+		return achar(mundo, centro, raio, altura, Baus::serve);
+	}
+
+	/** Onde estão os blocos com memória destes, já carregados, do mais perto para o mais longe. */
+	public static List<BlockPos> achar(ServerLevel mundo, BlockPos centro, int raio, int altura, Predicate<BlockEntity> quais) {
 		final List<BlockPos> achados = new ArrayList<>();
 		for (int cx = SectionPos.blockToSectionCoord(centro.getX() - raio); cx <= SectionPos.blockToSectionCoord(centro.getX() + raio); cx++)
 			for (int cz = SectionPos.blockToSectionCoord(centro.getZ() - raio); cz <= SectionPos.blockToSectionCoord(centro.getZ() + raio); cz++) {
@@ -42,7 +47,7 @@ public final class Baus {
 				for (BlockEntity b : pedaco.getBlockEntities().values()) {
 					final BlockPos p = b.getBlockPos();
 					if (Math.abs(p.getX() - centro.getX()) <= raio && Math.abs(p.getZ() - centro.getZ()) <= raio && Math.abs(p.getY() - centro.getY()) <= altura
-							&& !b.isRemoved() && serve(b))
+							&& !b.isRemoved() && quais.test(b))
 						achados.add(p);
 				}
 			}

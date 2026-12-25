@@ -13,6 +13,7 @@ import br.galetocraft.dados.Especie;
 import br.galetocraft.galo.Individuo;
 import br.galetocraft.mundo.Dia;
 import br.galetocraft.registro.ModBlocos;
+import br.galetocraft.trabalho.Talentos;
 import br.galetocraft.vila.DadosDaVila;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
@@ -121,10 +122,10 @@ public final class PoleiroMemoria extends BlockEntity {
 		setChanged();
 	}
 
-	/** O retrato ainda serve? O que se vê de um morador é a espécie, o nível e o apelido. */
+	/** O retrato ainda serve? O que se vê de um morador é a espécie, o nível, o apelido e o que ele sabe fazer. */
 	private static boolean igual(Guardado r, Guardado g) {
 		return r.id().equals(g.id()) && r.especie().equals(g.especie()) && r.individuo().nivel() == g.individuo().nivel()
-				&& r.memoria().apelido().equals(g.memoria().apelido());
+				&& r.memoria().apelido().equals(g.memoria().apelido()) && Talentos.de(r).equals(Talentos.de(g));
 	}
 
 	// ---------------------------------------------------------------- o balaio

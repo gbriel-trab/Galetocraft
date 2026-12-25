@@ -141,6 +141,7 @@ public abstract class PostoMemoria extends BlockEntity {
 	public final void ligar(ServerLevel mundo, boolean sim) {
 		if (sim == ligado)
 			return;
+		esperou = ESPERA;
 		escalar(mundo, List.of());
 		ligado = sim;
 		setChanged();
@@ -173,11 +174,10 @@ public abstract class PostoMemoria extends BlockEntity {
 		return turma;
 	}
 
-	/** A base mudou a turma: a conta de quem estava é acertada antes. */
+	/** A base mudou a turma: a conta de quem estava é acertada antes (e, se ainda não dá, a turma nova espera a próxima vez). */
 	public final void escalar(ServerLevel mundo, List<Escalado> quem) {
-		if (quem.equals(turma))
+		if (quem.equals(turma) || !acertar(mundo))
 			return;
-		acertar(mundo);
 		turma = List.copyOf(quem);
 		setChanged();
 		mudou();
@@ -233,16 +233,17 @@ public abstract class PostoMemoria extends BlockEntity {
 		return true;
 	}
 
-	private void acertar(ServerLevel mundo) {
+	/** Faz os serviços do tempo que passou. False se ainda espera o mundo em volta chegar. */
+	private boolean acertar(ServerLevel mundo) {
 		final long agora = mundo.getGameTime(), passou = conta == 0 ? 0 : Math.max(0, agora - conta);
 		final boolean ausencia = passou > AUSENCIA;
 		if (ausencia && esperou++ < ESPERA && !chegouTudo(mundo))
-			return;
+			return false;
 		esperou = 0;
 		conta = agora;
 		if (turma.isEmpty()) {
 			andamento = Math.min(andamento, 0.999);
-			return;
+			return true;
 		}
 		if (ausencia)
 			voltou(mundo, passou);
@@ -254,13 +255,14 @@ public abstract class PostoMemoria extends BlockEntity {
 		andamento += (passou + Math.clamp(pressaAte - (agora - passou), 0, passou)) * soma / ticksPorServico();
 		final int quer = (int) Math.min(DE_UMA_VEZ, Math.floor(andamento));
 		if (quer < 1)
-			return;
+			return true;
 		final int fez = servir(mundo, quer);
 		andamento = fez < quer ? 0 : andamento - fez;
 		// o que sobrou de uma ausência pode ser feito já de noite: o serviço é de quem está aqui
 		for (Escalado e : turma)
 			feitos.merge(e.galeto, fez * (soma > 0 ? ritmos[turma.indexOf(e)] / soma : 1.0 / turma.size()), Double::sum);
 		setChanged();
+		return true;
 	}
 
 	/** Passou muito tempo sem ninguém por perto (chamado uma vez, antes de fazer os serviços que faltam). */

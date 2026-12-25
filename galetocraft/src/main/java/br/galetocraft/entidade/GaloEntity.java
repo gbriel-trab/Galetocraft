@@ -57,6 +57,7 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Portal;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -926,6 +927,14 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	protected void pushEntities() {
 		if (!firme())
 			super.pushEntities();
+	}
+
+	/** Cópia de galeto não pisoteia a terra arada de ninguém quando pula (a montaria leva o peso de quem está em cima). */
+	@Override
+	protected void checkFallDamage(double queda, boolean noChao, BlockState chao, BlockPos onde) {
+		if (papel().copia() && papel() != Papel.MONTARIA)
+			resetFallDistance();
+		super.checkFallDamage(queda, noChao, chao, onde);
 	}
 
 	/** O morador só desce um degrau de cada vez: não pula em buraco e sempre sabe voltar. */
