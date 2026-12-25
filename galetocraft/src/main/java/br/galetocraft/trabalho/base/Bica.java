@@ -69,12 +69,12 @@ public final class Bica extends PostoDaBase {
 		return !temAgua(mundo) ? Parado.SEM_AGUA : visto.isEmpty() ? Parado.ESPERANDO : null;
 	}
 
-	/** A água vem de um lado, de baixo, de cima ou do próprio lugar da bica. */
+	/** A água vem de um lado, de baixo, de cima, do próprio lugar da bica ou da poça ao lado, que fica um degrau abaixo dela. */
 	private boolean temAgua(ServerLevel mundo) {
 		if (getBlockState().getValue(PostoBlock.WATERLOGGED))
 			return true;
 		for (Direction d : Direction.values())
-			if (mundo.getFluidState(worldPosition.relative(d)).is(FluidTags.WATER))
+			if (mundo.getFluidState(worldPosition.relative(d)).is(FluidTags.WATER) || d.getAxis().isHorizontal() && mundo.getFluidState(worldPosition.relative(d).below()).is(FluidTags.WATER))
 				return true;
 		return false;
 	}
