@@ -799,8 +799,8 @@ public class TelaRinha extends TelaBase {
 		final double visto = adversario ? hpAdvVisto : hpMeuVisto, rastro = adversario ? rastroAdv : rastroMeu;
 		final String hpTxt = adversario ? Math.round(100.0 * hp / hpMax) + "%" : hp + "/" + hpMax;
 		final int[] barra = trilho(g, tx, cy, tw, br.galetocraft.dados.Atributo.HP.sigla(lingua), hpTxt, visto / hpMax, Math.max(0, rastro) / hpMax, corHp(visto / hpMax));
-		if (adversario && estado.has("chefe"))
-			doChefe(g, estado.getAsJsonObject("chefe"), barra, cy, x, y + h, w, mx, my);
+		if (lado.has("chefe"))
+			doChefe(g, lado.getAsJsonObject("chefe"), barra, cy, x, y + h, w, mx, my);
 		dica(g, mx, my, tx, cy - 1, tw, 10, Textos.s("atributo.hp"), adversario ? Textos.s("rinha.tela.vigor.adversario") : Textos.s("rinha.tela.vigor.meu", hp, hpMax));
 		cy += 10;
 

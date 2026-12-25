@@ -287,7 +287,7 @@ public final class GerenciadorRinhas {
 			aviso(jogador, "rinha.aviso.mire");
 			return;
 		}
-		if (Rivais.barrarRinha(jogador, alvo) || Estreia.lancarContra(jogador, alvo))
+		if (Rivais.barrarRinha(jogador, alvo) || Estreia.lancarContra(jogador, alvo) || br.galetocraft.chefe.ChefesNoMundo.lancarContra(jogador, alvo))
 			return;
 		desafiar(jogador, alvo);
 	}

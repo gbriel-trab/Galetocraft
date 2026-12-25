@@ -13,6 +13,7 @@ import br.galetocraft.dados.Especie;
 import br.galetocraft.desafio.Fita;
 import br.galetocraft.mestre.Plumas;
 import br.galetocraft.rinha.Estandarte;
+import br.galetocraft.rinha.Trofeus;
 import br.galetocraft.texto.Textos;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.ChatFormatting;
@@ -21,17 +22,21 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import org.jspecify.annotations.Nullable;
 
 /**
  * O estandarte do terreiro no Galetário: à esquerda, ele como fica na arena da Rinha, com as plumas, a fita e o nome; à direita, o
- * pano, o desenho e o nome para escolher. A última fileira de desenhos é a das fitas da escada: apagado, o que ainda falta ganhar. Cada escolha vale na hora: o servidor confere e guarda ({@link Estandarte}).
+ * pano, o desenho e o nome para escolher. A última fileira de desenhos é a das fitas da escada: apagado, o que ainda falta ganhar. A seta ao
+ * lado do título vira para as folhas dos troféus ({@link Trofeus}). Cada escolha vale na hora: o servidor confere e guarda ({@link Estandarte}).
  */
 public class TelaEstandarte extends TelaDoLivro {
 	/** Quantas escolhas por linha, e o tamanho de cada uma. */
 	private static final int POR_LINHA = 6, PANO_L = 25, PANO_A = 14, DESENHO_L = 27, FIGURA = 24, SETA = 14, CAIXA_A = 16;
+	/** Quantos troféus cabem numa folha: as três fileiras dos desenhos. */
+	private static final int TROFEUS = 3 * POR_LINHA;
 	/** Pontos de tela por bloco da arena na prévia: o leque sai no dobro do tamanho em que foi desenhado. */
 	private static final int LEQUE = 160, NO_X = 80, NO_Y = 124, PANO_LARG = 44, PANO_COMP = 62;
 	/** Quantos ticks sem escrever até o nome ser guardado, e quanto esperar o servidor antes de voltar ao que está valendo. */
@@ -44,6 +49,8 @@ public class TelaEstandarte extends TelaDoLivro {
 	private int recorde;
 	/** Ticks até guardar o que está sendo escrito (0 = nada esperando) e ticks desde a última escolha mandada. */
 	private int guardarEm, desdeMandado = RESPOSTA;
+	/** 0 = os desenhos de sempre e os das fitas; daí em diante, os troféus. */
+	private int folha;
 	/** A caixa está mudando porque o nome mudou (e não o contrário). */
 	private boolean espelhando;
 
@@ -51,6 +58,8 @@ public class TelaEstandarte extends TelaDoLivro {
 		super(Textos.t("estandarte.titulo"), Marcadores.Orelha.ESTANDARTE);
 		if (minecraft().player != null)
 			seu = mandado = Estandarte.de(minecraft().player);
+		final int trofeu = Trofeus.TODOS.indexOf(seu.desenho());
+		folha = trofeu < 0 ? 0 : 1 + trofeu / TROFEUS;
 		if (ClientPlayNetworking.canSend(Estandarte.Abrir.TIPO))
 			ClientPlayNetworking.send(new Estandarte.Abrir());
 	}
@@ -194,10 +203,21 @@ public class TelaEstandarte extends TelaDoLivro {
 		y += 2 * (PANO_A + 3) + 2;
 
 		final int noTitulo = y;
-		g.drawString(font, Textos.s("estandarte.desenho"), x, y + 2, LivroAntigo.TINTA_VERMELHA, false);
+		final String desenhos = Textos.s("estandarte.desenho"), trofeus = Textos.s("estandarte.trofeus");
+		g.drawString(font, folha == 0 ? desenhos : trofeus, x, y + 2, LivroAntigo.TINTA_VERMELHA, false);
+		final int setas = x + Math.max(font.width(desenhos), font.width(trofeus)) + 4; // no mesmo lugar em todas as folhas
+		if (folha > 0)
+			seta(g, "folha", setas, y - 1, -1, mx, my, () -> folha--);
+		if (folha * TROFEUS < Trofeus.TODOS.size())
+			seta(g, "folha", folha == 0 ? setas : setas + SETA + 1, y - 1, 1, mx, my, () -> folha++);
 		y += SETA;
 		final List<String> galetos = galetos();
-		for (int i = 0; i < Estandarte.DESENHOS.size(); i++) {
+		for (int i = 0; folha > 0 && i < TROFEUS && (folha - 1) * TROFEUS + i < Trofeus.TODOS.size(); i++) {
+			final Component d = trofeu(g, Trofeus.TODOS.get((folha - 1) * TROFEUS + i), x + i % POR_LINHA * DESENHO_L, y + i / POR_LINHA * DESENHO_L, mx, my);
+			if (d != null)
+				dica = d;
+		}
+		for (int i = 0; folha == 0 && i < Estandarte.DESENHOS.size(); i++) {
 			final String desenho = Estandarte.DESENHOS.get(i);
 			final boolean galeto = desenho.equals(Estandarte.GALETO), este = desenho.equals(seu.desenho());
 			final String deQuem = galeto ? silhueta(galetos) : "";
@@ -212,13 +232,13 @@ public class TelaEstandarte extends TelaDoLivro {
 				dica = Textos.t(galeto ? "estandarte.galeto" : "estandarte.desenho." + desenho);
 		}
 		y += 2 * DESENHO_L;
-		for (int i = 0; i < Estandarte.PRENDAS.size(); i++) {
+		for (int i = 0; folha == 0 && i < Estandarte.PRENDAS.size(); i++) {
 			final Component d = prenda(g, Estandarte.PRENDAS.get(i), x + i * DESENHO_L, y, mx, my);
 			if (d != null)
 				dica = d;
 		}
 		y += DESENHO_L + 4;
-		if (seu.desenho().equals(Estandarte.GALETO) && galetos.size() > 1) { // na linha do título, para sobrar lugar embaixo
+		if (folha == 0 && seu.desenho().equals(Estandarte.GALETO) && galetos.size() > 1) { // na linha do título, para sobrar lugar embaixo
 			final Especie e = DadosGaletocraft.get().especie(seu.especie());
 			final String quem = e == null ? "" : e.nome();
 			final int meio = 66;
@@ -255,18 +275,30 @@ public class TelaEstandarte extends TelaDoLivro {
 	/** O desenho que vem com uma fita da escada. Quem ainda não chegou lá vê a sombra dele, a fita e, com o mouse, o degrau. */
 	private @Nullable Component prenda(GuiGraphics g, String desenho, int x, int y, int mx, int my) {
 		final Fita fita = Fita.daPrenda(desenho);
+		final boolean tem = Estandarte.liberada(desenho, recorde);
+		final Component dica = ganho(g, desenho, tem, Textos.t("estandarte.da_fita", fita.degrau()), x, y, mx, my);
+		if (!tem)
+			g.blitSprite(RenderPipelines.GUI_TEXTURED, GaletocraftMod.id("desafio/fitinha_" + fita.id()), x + DESENHO_L - 12, y + DESENHO_L - 10, 10, 8);
+		return dica;
+	}
+
+	/** O desenho que só tem quem venceu um chefe, ganhou um concurso... Quem ainda não tem vê a sombra dele e, com o mouse, como se ganha. */
+	private @Nullable Component trofeu(GuiGraphics g, String desenho, int x, int y, int mx, int my) {
+		return ganho(g, desenho, Trofeus.tem(minecraft.player, desenho), Textos.t("estandarte.como." + desenho), x, y, mx, my);
+	}
+
+	/** Um desenho que se ganha. Devolve a dica, se o mouse está em cima. */
+	private @Nullable Component ganho(GuiGraphics g, String desenho, boolean tem, MutableComponent como, int x, int y, int mx, int my) {
 		final int lado = DESENHO_L - 1;
-		final boolean tem = Estandarte.liberada(desenho, recorde), este = desenho.equals(seu.desenho());
+		final boolean este = desenho.equals(seu.desenho());
 		final boolean sobre = tem ? pano("desenho." + desenho, x, y, lado, lado, mx, my, () -> escolher(seu.comDesenho(desenho, ""))) : toque.ler("falta." + desenho, x, y, lado, lado, mx, my);
 		moldura(g, x, y, lado, lado, este, sobre && tem);
 		g.fill(x + 1, y + 1, x + lado - 1, y + lado - 1, este ? 0xFF6B4226 : sobre && tem ? 0xFF7A5232 : tem ? 0xFF8A6A48 : 0xFFB39A78);
 		figura(g, seu.comDesenho(desenho, ""), x + 1, y + 1, FIGURA, tem ? -1 : 0x66503820);
-		if (!tem)
-			g.blitSprite(RenderPipelines.GUI_TEXTURED, GaletocraftMod.id("desafio/fitinha_" + fita.id()), x + lado - 11, y + lado - 9, 10, 8);
 		if (!sobre)
 			return null;
 		final Component nome = Textos.t("estandarte.desenho." + desenho);
-		return tem ? nome : nome.copy().append(CommonComponents.NEW_LINE).append(Textos.t("estandarte.da_fita", fita.degrau()).withStyle(ChatFormatting.GRAY));
+		return tem ? nome : nome.copy().append(CommonComponents.NEW_LINE).append(como.withStyle(ChatFormatting.GRAY));
 	}
 
 	/** Uma escolha de pano ou de desenho: soa como pano estendido. Devolve se está acesa. */
@@ -389,6 +421,12 @@ public class TelaEstandarte extends TelaDoLivro {
 	public List<int[]> testeAreas() {
 		return toque.todas().entrySet().stream().filter(a -> List.of("pano", "desenho", "galeto", "nome").contains(a.getKey().split("\\.")[0])).map(Map.Entry::getValue)
 				.map(a -> new int[] { a[0] + a[2] / 2, a[1] + a[3] / 2 }).toList();
+	}
+
+	/** O meio da área clicável com este nome, ou null se ela não está na página. */
+	public int @Nullable [] testeArea(String nome) {
+		final int[] a = toque.todas().get(nome);
+		return a == null ? null : new int[] { a[0] + a[2] / 2, a[1] + a[3] / 2 };
 	}
 
 	public EditBox testeCaixa() {

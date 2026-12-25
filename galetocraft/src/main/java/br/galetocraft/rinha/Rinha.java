@@ -253,7 +253,7 @@ final class Rinha {
 			desafio.abertura.forEach(frase -> passo(frase, null));
 			if (desafio.ensina())
 				passo(t(desafio.ofensivo() ? "rinha.treino.abre.ataque" : "rinha.treino.abre.efeito", desafio.golpe.nome(lingua), desafio.aprendiz.nome()), null);
-			passo(t("rinha.manda", desafio.curto, adv.nomeCompleto(lingua)), () -> seExibir(entAdv));
+			passo(adv.nomeProprio != null ? t("chefe.entra", adv.nome()) : t("rinha.manda", desafio.curto, adv.nomeCompleto(lingua)), () -> seExibir(entAdv));
 		}
 		passo(chamada(meus.get(0)), () -> seExibir(this.entMeu));
 		if (chove)

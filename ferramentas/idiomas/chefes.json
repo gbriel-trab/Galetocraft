@@ -1,5 +1,6 @@
 {
   "chefe.parado": ["%s está parado nesta rodada.", "%s holds still this round."],
+  "chefe.entra": ["%s entra na roda!", "%s steps into the ring!"],
   "chefe.chama": ["%s se cansou e chama ajuda!", "%s is worn out and calls for help!"],
   "chefe.ajudante": ["%s entra no lugar dele!", "%s steps in!"],
   "chefe.volta": ["%s volta para a briga!", "%s is back in the fight!"],

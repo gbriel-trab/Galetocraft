@@ -34,7 +34,7 @@ import net.minecraft.world.entity.player.Player;
  * dele. Quem nunca escolheu tem o de sempre: pano verde, losango dourado, sem nome.
  *
  * @param cor     a lã do pano, pelo nome da tinta do Minecraft ("green")
- * @param desenho um de {@link #DESENHOS} ou, para quem ganhou a fita dele na escada, de {@link #PRENDAS}
+ * @param desenho um de {@link #DESENHOS}; para quem ganhou a fita dele na escada, de {@link #PRENDAS}; ou um troféu dele ({@link Trofeus})
  * @param especie de quem é a silhueta, se o desenho é {@link #GALETO}; senão, vazio
  * @param nome    "#serra" é um dos prontos (cada um lê na sua língua); outro texto foi escrito pelo jogador; vazio = sem nome
  */
@@ -115,7 +115,7 @@ public record Estandarte(String cor, String desenho, String especie, String nome
 	}
 
 	private boolean existe() {
-		return (DESENHOS.contains(desenho) || PRENDAS.contains(desenho)) && (!GALETO.equals(desenho) || DadosGaletocraft.get().especie(especie) != null);
+		return (DESENHOS.contains(desenho) || PRENDAS.contains(desenho) || Trofeus.TODOS.contains(desenho)) && (!GALETO.equals(desenho) || DadosGaletocraft.get().especie(especie) != null);
 	}
 
 	private static boolean podeEscrever(ServerPlayer jogador) {
@@ -125,7 +125,8 @@ public record Estandarte(String cor, String desenho, String especie, String nome
 	/** O pedido do jogador. O cliente pode mentir: o que não confere não muda nada, e ele volta a ver o que está valendo. */
 	static void escolher(ServerPlayer jogador, Estandarte pedido) {
 		final Descobertas sabe = Descobertas.de(jogador);
-		final Estandarte novo = conferir(pedido, de(jogador).nome, podeEscrever(jogador), Escada.de(jogador).recorde(), e -> sabe.conhecimento(e) == Descobertas.Conhecimento.CAPTURADA);
+		final Estandarte novo = conferir(pedido, de(jogador).nome, podeEscrever(jogador), Escada.de(jogador).recorde(),
+				e -> sabe.conhecimento(e) == Descobertas.Conhecimento.CAPTURADA, d -> Trofeus.tem(jogador, d));
 		if (novo != null)
 			jogador.setAttached(TIPO, novo);
 		else if (!pedido.nome.isEmpty() && !pronto(pedido.nome) && !podeEscrever(jogador))
@@ -142,9 +143,10 @@ public record Estandarte(String cor, String desenho, String especie, String nome
 	 *
 	 * @param nomeDeHoje o que já está guardado: escrito antes da regra dos nomes prontos, ele fica, e trocar só o pano ou o desenho vale
 	 * @param recorde    até que degrau da escada ele já chegou: é o que solta os desenhos das fitas
+	 * @param trofeu     ele já ganhou este troféu?
 	 */
-	static Estandarte conferir(Estandarte p, String nomeDeHoje, boolean podeEscrever, int recorde, Predicate<String> capturada) {
-		if (!CORES.contains(p.cor) || !DESENHOS.contains(p.desenho) && !liberada(p.desenho, recorde))
+	static Estandarte conferir(Estandarte p, String nomeDeHoje, boolean podeEscrever, int recorde, Predicate<String> capturada, Predicate<String> trofeu) {
+		if (!CORES.contains(p.cor) || !DESENHOS.contains(p.desenho) && !liberada(p.desenho, recorde) && !(Trofeus.TODOS.contains(p.desenho) && trofeu.test(p.desenho)))
 			return null;
 		final boolean galeto = GALETO.equals(p.desenho);
 		if (galeto && !capturada.test(p.especie))

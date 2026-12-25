@@ -2,6 +2,7 @@ package br.galetocraft.client;
 
 import br.galetocraft.captura.CapturaPena;
 import br.galetocraft.captura.Cisma;
+import br.galetocraft.chefe.ChefesNoMundo;
 import br.galetocraft.captura.Descobertas;
 import br.galetocraft.captura.Descobertas.Conhecimento;
 import br.galetocraft.dados.Especie;
@@ -35,7 +36,8 @@ public final class NivelNaMira {
 
 	/** Solto no mundo, sem estar de partida nem numa Rinha. */
 	private static boolean mostra(GaloEntity g) {
-		return g.isAlive() && g.selvagem() && g.papel() != Papel.DESPEDIDA && !g.emRinha() && !g.isDesmaiado() && !g.isLevantando() && g.nivelVisto() > 0;
+		return g.isAlive() && g.selvagem() && g.papel() != Papel.DESPEDIDA && !g.emRinha() && !g.isDesmaiado() && !g.isLevantando() && g.nivelVisto() > 0
+				&& ChefesNoMundo.visivel(g);
 	}
 
 	/** O galeto na mira do jogador agora, ou null. */
@@ -43,8 +45,11 @@ public final class NivelNaMira {
 		return alvo;
 	}
 
-	/** "Taturico · Nv. 12". A espécie que o jogador ainda não encontrou fica sem nome, como no Galetário. */
+	/** "Taturico · Nv. 12". A espécie que o jogador ainda não encontrou fica sem nome, como no Galetário; o chefe diz sempre o dele. */
 	public static Component rotulo(GaloEntity g) {
+		final Component chefe = ChefesNoMundo.nome(g);
+		if (chefe != null)
+			return comNivel(chefe, g);
 		final Minecraft mc = Minecraft.getInstance();
 		final Especie especie = g.dadosEspecie();
 		final boolean conhece = especie == null || mc.player != null && Descobertas.de(mc.player).conhecimento(especie.id()) != Conhecimento.DESCONHECIDA;

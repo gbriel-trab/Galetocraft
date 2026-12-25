@@ -21,7 +21,7 @@ class EstandarteTest {
 	private static final Estandarte BOM = new Estandarte("blue", "sol", "", "");
 
 	private static Estandarte conferir(Estandarte e) {
-		return Estandarte.conferir(e, "", true, 0, "pirococo"::equals);
+		return Estandarte.conferir(e, "", true, 0, "pirococo"::equals, t -> false);
 	}
 
 	@Test
@@ -58,10 +58,26 @@ class EstandarteTest {
 		for (String desenho : Estandarte.PRENDAS) {
 			assertFalse(Estandarte.DESENHOS.contains(desenho), desenho + " não é de todo mundo");
 			final int degrau = Fita.daPrenda(desenho).degrau();
-			assertNull(Estandarte.conferir(BOM.comDesenho(desenho, ""), "", true, degrau - 1, e -> true), desenho);
-			assertEquals(desenho, Estandarte.conferir(BOM.comDesenho(desenho, ""), "", true, degrau, e -> true).desenho());
+			assertNull(Estandarte.conferir(BOM.comDesenho(desenho, ""), "", true, degrau - 1, e -> true, t -> true), desenho);
+			assertEquals(desenho, Estandarte.conferir(BOM.comDesenho(desenho, ""), "", true, degrau, e -> true, t -> true).desenho());
 		}
 		assertFalse(Estandarte.liberada("bandeirinha", 400));
+	}
+
+	/** Troféu só vale para quem ganhou; os outros desenhos não se misturam com eles. Cada um tem nome e o jeito de ganhar nas duas línguas. */
+	@Test
+	void trofeuSoDeQuemGanhou() {
+		assertFalse(Trofeus.TODOS.isEmpty());
+		assertEquals(Trofeus.TODOS.size(), new HashSet<>(Trofeus.TODOS).size());
+		for (String t : Trofeus.TODOS) {
+			assertFalse(Estandarte.DESENHOS.contains(t) || Estandarte.PRENDAS.contains(t), t);
+			assertNull(Estandarte.conferir(BOM.comDesenho(t, ""), "", true, 400, e -> true, x -> !x.equals(t)), t);
+			assertEquals(t, Estandarte.conferir(BOM.comDesenho(t, ""), "", true, 0, e -> true, t::equals).desenho());
+			assertNotNull(getClass().getResource("/assets/galetocraft/textures/item/estandarte/" + t + ".png"), t);
+			for (Textos.Lingua l : Textos.Lingua.values())
+				for (String chave : new String[] { "estandarte.desenho." + t, "estandarte.como." + t })
+					assertFalse(Textos.em(l, chave).contains("estandarte."), chave);
+		}
 	}
 
 	@Test
@@ -70,18 +86,18 @@ class EstandarteTest {
 		assertEquals(Apelidos.TAMANHO, conferir(BOM.comNome("x".repeat(100))).nome().length());
 		assertEquals("", conferir(BOM.comNome("§§ ")).nome());
 		assertNull(conferir(BOM.comNome("#nao_existe")));
-		assertNull(Estandarte.conferir(BOM.comNome("Meu Terreiro"), "", false, 0, e -> true));
-		assertNotNull(Estandarte.conferir(BOM.comNome("#serra"), "", false, 0, e -> true));
-		assertNotNull(Estandarte.conferir(BOM, "", false, 0, e -> true), "sem nome vale sempre");
+		assertNull(Estandarte.conferir(BOM.comNome("Meu Terreiro"), "", false, 0, e -> true, t -> true));
+		assertNotNull(Estandarte.conferir(BOM.comNome("#serra"), "", false, 0, e -> true, t -> true));
+		assertNotNull(Estandarte.conferir(BOM, "", false, 0, e -> true, t -> true), "sem nome vale sempre");
 	}
 
 	/** A regra dos nomes prontos foi ligada depois de ele escrever o nome. */
 	@Test
 	void comARegraLigadaDepoisAindaTrocaPanoEDesenho() {
 		final Estandarte antigo = BOM.comNome("Meu Terreiro");
-		assertEquals(antigo.comCor("brown"), Estandarte.conferir(antigo.comCor("brown"), "Meu Terreiro", false, 0, e -> true));
-		assertEquals(antigo.comDesenho("lua", ""), Estandarte.conferir(antigo.comDesenho("lua", ""), "Meu Terreiro", false, 0, e -> true));
-		assertNull(Estandarte.conferir(antigo.comNome("Outro"), "Meu Terreiro", false, 0, e -> true), "outro nome escrito, não");
+		assertEquals(antigo.comCor("brown"), Estandarte.conferir(antigo.comCor("brown"), "Meu Terreiro", false, 0, e -> true, t -> true));
+		assertEquals(antigo.comDesenho("lua", ""), Estandarte.conferir(antigo.comDesenho("lua", ""), "Meu Terreiro", false, 0, e -> true, t -> true));
+		assertNull(Estandarte.conferir(antigo.comNome("Outro"), "Meu Terreiro", false, 0, e -> true, t -> true), "outro nome escrito, não");
 	}
 
 	@Test

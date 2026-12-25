@@ -23,8 +23,8 @@ import org.jspecify.annotations.Nullable;
  * desenho, na ordem em que foram postas. A pose de quem cria tem de estar no meio do mapa, com 1 unidade = 1 pixel.
  */
 public final class Figuras implements GuiElementRenderState {
-	/** A linha dos anéis e das setas, na ordem da folha. */
-	public enum Marca { RIVAL, VENCIDO, ENCANTADO, LENDA, DESTAQUE, ESCOLHIDO, EU, PONTA }
+	/** A linha dos anéis e das setas, na ordem da folha. O do chefe não coube nela: está na última casa de todas. */
+	public enum Marca { RIVAL, VENCIDO, ENCANTADO, LENDA, DESTAQUE, ESCOLHIDO, EU, PONTA, CHEFE }
 
 	/** Os sinais ao lado do medalhão, na ordem da folha: está mais acima, mais abaixo e, de 2 a 10, quantos são. */
 	public static final int ACIMA = 0, ABAIXO = 1, MUITOS = 10;
@@ -76,7 +76,8 @@ public final class Figuras implements GuiElementRenderState {
 
 	/** @param giro em radianos, no sentido do relógio */
 	public void marca(Marca m, float x, float y, float tamanho, float giro, int cor) {
-		por(m.ordinal(), MARCAS, x, y, tamanho, giro, cor);
+		final boolean coube = m != Marca.CHEFE;
+		por(coube ? m.ordinal() : COLUNAS - 1, coube ? MARCAS : LINHAS - 1, x, y, tamanho, giro, cor);
 	}
 
 	public void sinal(int qual, int x, int y, int cor) {
