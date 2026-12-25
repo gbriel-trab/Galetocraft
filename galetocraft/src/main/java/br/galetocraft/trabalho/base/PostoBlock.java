@@ -2,6 +2,7 @@ package br.galetocraft.trabalho.base;
 
 import java.util.Map;
 
+import br.galetocraft.casa.ColoEMontaria;
 import br.galetocraft.registro.BlocoDoTerreiro;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.minecraft.core.BlockPos;
@@ -156,7 +157,9 @@ public class PostoBlock extends BlocoDoTerreiro implements EntityBlock {
 			p.tomarPosse(jogador);
 		else if (tela instanceof Cocho c && c.dono() == null)
 			c.tomarPosse(jogador);
-		jogador.openMenu(tela);
+		// com um galeto no braço, o clique apresenta o posto a ele
+		if (!(ColoEMontaria.noBraco(jogador) && tela instanceof PostoMemoria posto && Turma.apresentar(jogador, posto, ColoEMontaria.quemEstaFora(jogador))))
+			jogador.openMenu(tela);
 		return InteractionResult.SUCCESS;
 	}
 

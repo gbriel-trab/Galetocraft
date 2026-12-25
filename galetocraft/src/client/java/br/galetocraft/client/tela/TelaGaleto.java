@@ -18,6 +18,8 @@ import br.galetocraft.itens.ItemDeRinha;
 import br.galetocraft.itens.Itens;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.texto.Textos.Lingua;
+import br.galetocraft.trabalho.Talento;
+import br.galetocraft.trabalho.base.Turma;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
@@ -219,6 +221,9 @@ public class TelaGaleto extends TelaBase {
 		final List<FormattedCharSequence> legenda = new ArrayList<>();
 		for (Component l : historia(memoria))
 			legenda.addAll(font.split(l, w));
+		final String trabalha = minecraft.player == null ? null : Turma.onde(minecraft.player, galeto.id());
+		if (trabalha != null)
+			legenda.addAll(font.split(Textos.t("historia.trabalha", Talento.de(trabalha) != null ? Talento.de(trabalha).nome() : Component.translatable("block.galetocraft." + trabalha)), w));
 		int yLegenda = yPassiva - 5 - legenda.size() * 10;
 		final int base = legenda.isEmpty() ? yPassiva - 5 : yLegenda - 3;
 		for (FormattedCharSequence l : legenda) {

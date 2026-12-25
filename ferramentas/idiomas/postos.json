@@ -87,5 +87,8 @@
   "base.faz.carga": ["Leva as coisas até os baús.", "Takes things to the chests."],
   "base.faz.cuidado": ["Cuida de quem está na base.", "Looks after everyone in the base."],
   "base.a_toa": ["Só passeando.", "Just wandering around."],
-  "base.sabe": ["%s %s", "%s %s"]
+  "base.sabe": ["%s %s", "%s %s"],
+  "posto.assumiu": ["%s assumiu este posto.", "%s has taken over this post."],
+  "posto.nao_sabe": ["%s não sabe este trabalho.", "%s doesn't know this job."],
+  "historia.trabalha": ["Trabalha na base: %s", "Works at the base: %s"]
 }

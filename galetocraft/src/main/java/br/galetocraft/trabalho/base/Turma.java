@@ -41,6 +41,8 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -326,6 +328,27 @@ public final class Turma {
 		casa.base(b.comFixo(galeto, posto == null ? null : posto.getBlockPos()));
 		refazer();
 		return true;
+	}
+
+	/**
+	 * O dono chegou a um posto dele com um galeto no braço: se ele sabe o trabalho, fica preso ali (e passa a morar no poleiro, se ainda
+	 * não morava). False = nada feito, com o motivo em cima da barra; ou ele já está preso ali, e o clique é para abrir o posto.
+	 */
+	static boolean apresentar(ServerPlayer jogador, PostoMemoria posto, UUID galeto) {
+		final ServerLevel mundo = (ServerLevel) jogador.level();
+		final Guardado g = EquipeTreinador.de(jogador).achar(galeto);
+		final PoleiroMemoria casa = Moradores.poleiros(mundo).filter(p -> p.ehDe(jogador) && p.turma().alcanca(posto.getBlockPos()))
+				.min(Comparator.comparingDouble(p -> p.getBlockPos().distSqr(posto.getBlockPos()))).orElse(null);
+		if (g == null || casa == null || !posto.ehDe(jogador) || posto.getBlockPos().equals(casa.base().fixos().get(galeto)))
+			return false;
+		final boolean sabe = Talentos.nivel(g, posto.talento()) > 0;
+		if (sabe && casa.retratos().stream().noneMatch(r -> r.id().equals(galeto)))
+			Moradores.mudar(jogador, casa, galeto, true);
+		final boolean foi = sabe && casa.turma().prender(galeto, posto);
+		jogador.displayClientMessage(Textos.t(foi ? "posto.assumiu" : sabe ? "poleiro.cheio" : "posto.nao_sabe", Apelidos.nome(g)), true);
+		if (foi)
+			mundo.playSound(null, posto.getBlockPos(), SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 0.8f, 1);
+		return foi;
 	}
 
 	// ---------------------------------------------------------------- o cocho
