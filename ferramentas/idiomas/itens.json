@@ -54,6 +54,8 @@
   "item.galetocraft.botina.dica": ["+20%% de Agilidade. Pula armadilha e nunca fica Preso.", "+20%% Agility. Skips traps and can never be Pinned."],
   "item.galetocraft.matraca": ["Matraca", "Rattle"],
   "item.galetocraft.matraca.dica": ["Começa a Rinha com mais 50 de Torcida.", "Starts the Rinha with 50 more Crowd."],
+  "item.galetocraft.laco_do_ninho": ["Laço do Ninho", "Nest Ribbon"],
+  "item.galetocraft.laco_do_ninho.dica": ["Só para Caipiras: +30%% de ataque e de defesa.", "Caipiras only: +30%% attack and defense."],
 
   "item.galetocraft.racao_de_treino": ["Ração de Treino", "Training Feed"],
   "item.galetocraft.racao_de_treino.dica": ["+10 de Têmpera no atributo que você escolher.", "+10 Grit in the stat you choose."],
@@ -98,6 +100,7 @@
   "agrado.tirar": ["Tirar", "Take"],
   "agrado.volta": ["%s volta para a mochila.", "Back to your bag: %s."],
   "agrado.ja_leva": ["Já está com ele.", "It already has this one."],
+  "agrado.so_caipira": ["Este é só para Caipiras.", "This one is only for Caipiras."],
   "agrado.nada": ["Não leva nada. Com uma marmita ou um adereço na mão, clique no ar e escolha alguém do Bando.", "Holds nothing. With a lunchbox or a trinket in hand, click in the air and choose someone from your Flock."],
   "agrado.clique": ["Clique para dar: %s", "Click to give: %s"]
 }

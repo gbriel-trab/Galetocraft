@@ -3,6 +3,7 @@ package br.galetocraft.rinha;
 import java.util.List;
 
 import br.galetocraft.dados.Atributo;
+import br.galetocraft.dados.Regras;
 import br.galetocraft.itens.ItemDeRinha;
 import br.galetocraft.itens.Numeros;
 import br.galetocraft.texto.Textos.Lingua;
@@ -15,12 +16,9 @@ import org.jspecify.annotations.Nullable;
 final class Agrados {
 	private Agrados() {}
 
-	/** Mato, galista, treino e revanche de Mestre. Na Noite, na escada e no espantalho é só galeto contra galeto. */
+	/** No mato vale sempre; numa Rinha marcada, depende de qual ({@link Desafio.Tipo#comAgrados}). */
 	static boolean valem(@Nullable Desafio d) {
-		return d == null || switch (d.tipo) {
-			case TREINO, GALISTA, REVANCHE -> true;
-			case NOITE, ESCADA, ESPANTALHO -> false;
-		};
+		return d == null || d.tipo.comAgrados();
 	}
 
 	/** Quantas vezes o que ele leva ainda age nesta Rinha: 0 = já fez a sua parte. Angu, Rapadura e Botina valem até o fim. */
@@ -113,9 +111,13 @@ final class Agrados {
 		return true;
 	}
 
-	/** % a mais de Agilidade (Botina). */
+	/** % a mais num atributo: Agilidade com a Botina, ataque e defesa com o Laço do Ninho. */
 	static int bonus(Combatente c, Atributo a) {
-		return a == Atributo.VELOCIDADE && c.agrado == ItemDeRinha.BOTINA ? Numeros.BOTINA_AGILIDADE : 0;
+		return switch (c.agrado) {
+			case BOTINA -> a == Atributo.VELOCIDADE ? Numeros.BOTINA_AGILIDADE : 0;
+			case LACO_DO_NINHO -> a != Atributo.VELOCIDADE && a != Atributo.HP && Regras.caipira(c.especie.raridade()) ? Numeros.LACO_FORCA : 0;
+			case null, default -> 0;
+		};
 	}
 
 	/** Quem calça Botina passa por cima de armadilha... */

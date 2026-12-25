@@ -148,7 +148,7 @@ final class Campo {
 			fim.add(clima);
 			clima = null;
 		}
-		if (santuario != null && --santuarioRodadas <= 0) {
+		if (santuario != null && santuarioRodadas < SEM_FIM && --santuarioRodadas <= 0) {
 			fim.add(santuario);
 			santuario = null;
 		}

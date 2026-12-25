@@ -119,6 +119,11 @@ public final class Regras {
 		return raridade.startsWith("Lendário") ? "Lendário" : raridade;
 	}
 
+	/** A raridade mais comum dos dados ("Comum") é a que o jogador lê como Caipira. */
+	public static boolean caipira(String raridade) {
+		return "Comum".equals(raridade);
+	}
+
 	public static boolean lendario(String raridade) {
 		return "Lendário".equals(raridadeCaptura(raridade));
 	}

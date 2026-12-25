@@ -120,13 +120,14 @@ public class TelaRecados extends TelaDoLivro {
 
 	private static void desenho(GuiGraphics g, Assunto a, int x, int y) {
 		switch (a) {
-			case MESTRE, CADEIRA, GALISTA, RIVAL, REDUTO, VILA -> Icones.desenho(g, GaletocraftMod.id("mapa/lugar_" + a.id()), x, y, 1, 255);
+			case MESTRE, CADEIRA, GALISTA, RIVAL, REDUTO, VILA, CHEFE -> Icones.desenho(g, GaletocraftMod.id("mapa/lugar_" + a.id()), x, y, 1, 255);
 			case PENA -> g.renderItem(new ItemStack(ModItens.PENA_CAPTURA), x - 8, y - 8);
 			case ALA -> TelaCaderneta.desenho(g, "gui/sprites/galetario/orelha_alas", x - 8, y - 8, -1);
 			case CARTELA -> TelaCaderneta.desenho(g, "gui/sprites/galetario/orelha_cartela", x - 8, y - 8, -1);
 			case AVISO -> TelaCaderneta.desenho(g, "gui/sprites/galetario/orelha_recados", x - 8, y - 8, -1);
 			case NOITE, PLUMA, MATO, ESCADA -> TelaCaderneta.desenho(g, "item/caderneta/" + a.id(), x - 8, y - 8, -1);
 			case NOME -> TelaCaderneta.desenho(g, "item/caderneta/apelido", x - 8, y - 8, -1);
+			case TROFEU -> TelaCaderneta.desenho(g, "gui/sprites/galetario/orelha_estandarte", x - 8, y - 8, -1);
 		}
 	}
 }

@@ -11,6 +11,7 @@
   "mira.cismado": ["%s · cismado", "%s · stubborn"],
 
   "captura.fora_de_alcance": ["Longe demais ou com algo no meio.", "Too far, or something is in the way."],
+  "captura.chefe": ["Nenhuma Pena segura este aí: só na Rinha.", "No Feather can hold this one: only a Rinha can."],
   "captura.outra_pena": ["Outra Pena já está puxando este galeto.", "Another Feather is already pulling this one."],
   "captura.nao_venceu": ["Só quem venceu tem a última Pena.", "Only the winner gets the last Feather."],
   "captura.lenda": ["Lenda não se pega assim. Vença na Rinha.", "You can't catch a Legend like this. Beat it in a Rinha."],

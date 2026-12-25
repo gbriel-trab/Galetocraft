@@ -139,7 +139,7 @@ class ComercioTest {
 			assertEquals(50, preco.get("galetocraft:" + marmita), marmita);
 		for (String deGente : List.of("tapioca", "pao_de_queijo", "cuscuz", "coxinha_de_jaca", "abara", "cocada", "prato_de_mentira"))
 			assertEquals(10, preco.get("galetocraft:" + deGente), deGente);
-		for (String adereco : List.of("guizo", "matraca", "lenco_no_pescoco", "chapeu_de_palha", "botina"))
+		for (String adereco : List.of("guizo", "matraca", "lenco_no_pescoco", "chapeu_de_palha", "botina", "laco_do_ninho"))
 			assertTrue(Set.of(50, 100).contains(preco.get("galetocraft:" + adereco)), adereco);
 		for (String pena : List.of("molhada", "vento", "chumbo", "pintada", "toca", "sereno"))
 			assertEquals(50, preco.get("galetocraft:pena_" + pena), pena);

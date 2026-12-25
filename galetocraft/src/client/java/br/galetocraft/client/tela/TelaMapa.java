@@ -447,7 +447,8 @@ public class TelaMapa extends TelaBase {
 	// ------------------------------------------------------------------ o cartão
 
 	private static Component nome(Visto v) {
-		return v.quem.hasCustomName() ? v.quem.getCustomName() : v.conhecido ? v.quem.getType().getDescription() : Textos.t("mira.desconhecida");
+		final Component chefe = br.galetocraft.chefe.ChefesNoMundo.nome(v.quem);
+		return chefe != null ? chefe : v.quem.hasCustomName() ? v.quem.getCustomName() : v.conhecido ? v.quem.getType().getDescription() : Textos.t("mira.desconhecida");
 	}
 
 	/** O que há para dizer de uma coisa do mapa, linha a linha: o nome em dourado e os fatos embaixo. */
@@ -461,7 +462,7 @@ public class TelaMapa extends TelaBase {
 			// de perto, o nível: o mesmo alcance da mira
 			final String nivel = v.quem.distanceTo(eu) <= GerenciadorRinhas.ALCANCE_ARREMESSO ? Textos.s("tela.nivel", v.quem.nivelVisto()) : "";
 			final String quem = v.quem.papel() == Papel.RIVAL ? Textos.s("mapa.rival")
-					: v.quem.papel() == Papel.RIVAL_VENCIDO ? Textos.s("mapa.rival.vencido") : v.marca == null ? "" : Textos.s(v.marca == Marca.LENDA ? "raridade.lendario" : "raridade.mitico");
+					: v.quem.papel() == Papel.RIVAL_VENCIDO ? Textos.s("mapa.rival.vencido") : v.marca == Marca.CHEFE ? Textos.s("mapa.chefe") : v.marca == null ? "" : Textos.s(v.marca == Marca.LENDA ? "raridade.lendario" : "raridade.mitico");
 			if (!nivel.isEmpty() || !quem.isEmpty())
 				l.addAll(font.split(Component.literal(fatos(nivel, quem)).withColor(BRANCO), largura));
 			if (!v.conhecido)

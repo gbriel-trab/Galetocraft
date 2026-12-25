@@ -8,6 +8,7 @@ import java.util.Map;
 
 import br.galetocraft.captura.Descobertas;
 import br.galetocraft.captura.Descobertas.Conhecimento;
+import br.galetocraft.chefe.ChefesNoMundo;
 import br.galetocraft.client.mapa.Figuras.Marca;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.dados.Regras;
@@ -60,9 +61,9 @@ public final class Radar {
 			return Math.clamp((int) ((forca + (aqui ? parte : -parte)) * 255 / SURGE), 0, 255);
 		}
 
-		/** Quem importa mais fica por cima e não perde a vaga: destaque, Lenda, rival, Encantado, espécie nova e os mais perto. */
+		/** Quem importa mais fica por cima e não perde a vaga: destaque, Lenda, chefe, rival, Encantado, espécie nova e os mais perto. */
 		private int peso() {
-			return destaque ? 0 : marca == Marca.LENDA ? 1 : marca == Marca.RIVAL ? 2 : marca == Marca.ENCANTADO ? 3 : marca == Marca.VENCIDO ? 4 : conhecido ? 6 : 5;
+			return destaque ? 0 : marca == Marca.LENDA || marca == Marca.CHEFE ? 1 : marca == Marca.RIVAL ? 2 : marca == Marca.ENCANTADO ? 3 : marca == Marca.VENCIDO ? 4 : conhecido ? 6 : 5;
 		}
 	}
 
@@ -127,12 +128,14 @@ public final class Radar {
 	/** Os do mato, à solta: a mesma regra do nível na mira (client/NivelNaMira). Cópia de galeto de alguém e rival dos outros não aparecem. */
 	private static boolean mostra(GaloEntity g, LocalPlayer eu) {
 		return g.isAlive() && g.selvagem() && g.papel() != Papel.DESPEDIDA && !g.emRinha() && !g.isDesmaiado() && !g.isLevantando() && g.nivelVisto() > 0
-				&& (!g.papel().rival() || Rivais.ehRival(g, eu));
+				&& (!g.papel().rival() || Rivais.ehRival(g, eu)) && ChefesNoMundo.visivel(g);
 	}
 
 	private static @Nullable Marca marca(GaloEntity g, Especie especie) {
 		if (g.papel().rival())
 			return g.papel() == Papel.RIVAL ? Marca.RIVAL : Marca.VENCIDO;
+		if (g.papel() == Papel.CHEFE)
+			return Marca.CHEFE;
 		return Regras.lendario(especie.raridade()) ? Marca.LENDA : "Mítico".equals(especie.raridade()) ? Marca.ENCANTADO : null;
 	}
 

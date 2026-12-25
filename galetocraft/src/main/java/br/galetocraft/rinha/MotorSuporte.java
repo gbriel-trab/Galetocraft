@@ -141,11 +141,11 @@ final class MotorSuporte {
 						return "uma_vez";
 					if (time.stream().allMatch(Combatente::vivo))
 						return "caido";
-					if (usuario.hp <= Math.ceil(usuario.hpMax * numero(e, "custo")))
+					if (usuario.hp <= Math.ceil(usuario.vigorDeUm() * numero(e, "custo")))
 						return "metade";
 				}
 				case "sacrificio" -> {
-					if (usuario.hp <= Math.ceil(usuario.hpMax * numero(e, "fracao")))
+					if (usuario.hp <= Math.ceil(usuario.vigorDeUm() * numero(e, "fracao")))
 						return "vigor";
 					if (time.stream().noneMatch(c -> c != usuario && c.vivo() && c.hp < c.hpMax))
 						return "ferido";
@@ -235,7 +235,7 @@ final class MotorSuporte {
 			case "em" -> emAliado(e, fonte, nome, usuario, alvo, ctx, esq);
 			// Brasa Compartilhada: paga com o próprio Vigor (o bloqueio garante que não cai)
 			case "sacrificio" -> {
-				final int perda = Math.min(usuario.hp - 1, (int) Math.ceil(usuario.hpMax * numero(e, "fracao")));
+				final int perda = usuario.podePagar((int) Math.ceil(usuario.vigorDeUm() * numero(e, "fracao")));
 				usuario.hp -= perda;
 				ctx.nota(new Nota(ctx.t("motor.dividiu_brasa", ctx.nome(usuario), perda), usuario, Visual.DEBUFF));
 			}
@@ -252,8 +252,8 @@ final class MotorSuporte {
 				for (Combatente c : ctx.time(usuario))
 					if (!c.vivo()) {
 						usuario.juramentoUsado = true;
-						usuario.hp -= Math.min(usuario.hp - 1, (int) Math.ceil(usuario.hpMax * numero(e, "custo")));
-						c.hp = Math.max(1, (int) Math.ceil(c.hpMax * numero(e, "fracao")));
+						usuario.hp -= usuario.podePagar((int) Math.ceil(usuario.vigorDeUm() * numero(e, "custo")));
+						c.hp = Math.max(1, (int) Math.ceil(c.vigorDeUm() * numero(e, "fracao")));
 						c.estado = null;
 						c.ocorrenciasVeneno = 0;
 						ctx.nota(new Nota(ctx.t("motor.voltou_a_vida", ctx.nome(usuario), ctx.nome(c)), usuario, Visual.CURA));
@@ -523,7 +523,7 @@ final class MotorSuporte {
 		if (!quem.vivo())
 			return;
 		final boolean cheio = quem.hp >= quem.hpMax;
-		final int c = quem.curar((int) Math.ceil(quem.hpMax * fracao - 1e-9));
+		final int c = quem.curar((int) Math.ceil(quem.vigorDeUm() * fracao - 1e-9));
 		final String nome = ctx.emCampo(quem) ? ctx.nome(quem) : ctx.t("motor.nome.reserva", ctx.nome(quem));
 		ctx.nota(new Nota(ctx.t(c > 0 ? "motor.recuperou_vigor" : cheio ? "motor.vigor_cheio" : "motor.sem_cura", nome, c), quem,
 				c > 0 ? Visual.CURA : Visual.FALHA));
@@ -796,7 +796,7 @@ final class MotorSuporte {
 		if (e.has("prende"))
 			prender(quem, inteiro(e, "prende"), ctx);
 		if (e.has("dano")) {
-			final int dano = Math.min(quem.hp, (int) Math.ceil(quem.hpMax * numero(e, "dano") - 1e-9));
+			final int dano = quem.aguenta((int) Math.ceil(quem.vigorDeUm() * numero(e, "dano") - 1e-9));
 			quem.hp -= dano;
 			ctx.nota(new Nota(ctx.t("motor.perdeu_vigor", ctx.nome(quem), dano), quem, Visual.ARMADILHA));
 		}

@@ -103,7 +103,7 @@ final class Especiais {
 		final boolean fisico = "fisico".equals(g.categoria());
 		// Brasa Regeneradora: outro golpe físico gasta a marca e cura
 		if (e(atk, "renacoco") && fisico && !"gc019o004".equals(g.id()) && def.marcas.remove(BRASA) != null) {
-			final int c = atk.curar((int) Math.ceil(atk.hpMax * 0.1 * fatorCura(atk) - 1e-9));
+			final int c = atk.curar((int) Math.ceil(atk.vigorDeUm() * 0.1 * fatorCura(atk) - 1e-9));
 			ctx.nota(new MotorSuporte.Nota(ctx.t("motor.recuperou_vigor_por", marca(ctx.lingua(), BRASA), ctx.nome(atk), c), atk,
 					MotorSuporte.Visual.CURA));
 		}
@@ -155,7 +155,7 @@ final class Especiais {
 
 	/** Escudo que absorve dano direto ({@code rodadas} 0 = até quebrar). Não soma: fica o maior. */
 	static void blindar(Combatente c, double fracao, int rodadas, String nome, MotorSuporte.Contexto ctx) {
-		final int novo = (int) Math.ceil(c.hpMax * fracao - 1e-9);
+		final int novo = (int) Math.ceil(c.vigorDeUm() * fracao - 1e-9);
 		if (novo < c.escudo || !c.vivo())
 			return;
 		c.escudo = novo;
@@ -254,14 +254,14 @@ final class Especiais {
 		if (!e(c, "renacoco") || !c.vivo() || c.hp >= c.hpMax || c.chamas == 0)
 			return 0;
 		c.chamas--;
-		return c.curar((int) Math.ceil(c.hpMax * REGENERACAO - 1e-9));
+		return c.curar((int) Math.ceil(c.vigorDeUm() * REGENERACAO - 1e-9));
 	}
 
 	/** Vigor que o Selo da Cabana tira no fim da rodada. */
 	static int perdaDoSelo(Combatente c) {
 		if (!c.vivo() || !c.marcas.containsKey(SELO))
 			return 0;
-		final int perda = Math.min(c.hp, (int) Math.ceil(c.hpMax * SELO_PERDA - 1e-9));
+		final int perda = c.aguenta((int) Math.ceil(c.vigorDeUm() * SELO_PERDA - 1e-9));
 		c.hp -= perda;
 		return perda;
 	}

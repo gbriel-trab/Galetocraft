@@ -3,6 +3,10 @@ package br.galetocraft.itens;
 import java.util.Locale;
 
 import br.galetocraft.GaletocraftMod;
+import br.galetocraft.captura.EquipeTreinador.Guardado;
+import br.galetocraft.dados.DadosGaletocraft;
+import br.galetocraft.dados.Especie;
+import br.galetocraft.dados.Regras;
 import br.galetocraft.texto.Textos.Lingua;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Item;
@@ -26,7 +30,9 @@ public enum ItemDeRinha {
 	CHAPEU_DE_PALHA(Uso.ADERECO),
 	LENCO_NO_PESCOCO(Uso.ADERECO),
 	BOTINA(Uso.ADERECO),
-	MATRACA(Uso.ADERECO);
+	MATRACA(Uso.ADERECO),
+	/** Só um Caipira leva. */
+	LACO_DO_NINHO(Uso.ADERECO);
 
 	public enum Uso { COMIDA, MARMITA, ADERECO }
 
@@ -41,6 +47,12 @@ public enum ItemDeRinha {
 	/** Vai com o galeto (marmita ou adereço)? */
 	public boolean agrado() {
 		return uso != Uso.COMIDA;
+	}
+
+	/** Este galeto pode levar? O Laço do Ninho é só dos Caipiras. */
+	public boolean serve(Guardado g) {
+		final Especie e = this == LACO_DO_NINHO ? DadosGaletocraft.get().especie(g.especie()) : null;
+		return this != LACO_DO_NINHO || e != null && Regras.caipira(e.raridade());
 	}
 
 	/** Dar esta comida é a vez dele na rodada? O Caldo de Cana é um gole só: bebe e ainda golpeia. */

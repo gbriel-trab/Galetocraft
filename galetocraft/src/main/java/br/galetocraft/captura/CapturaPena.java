@@ -172,6 +172,8 @@ public final class CapturaPena {
 
 	/** Usou uma Pena neste galeto: se dá para tentar, o feixe o prende e o resultado sai logo depois. Devolve se começou. */
 	public static boolean tentar(ServerPlayer jogador, ItemStack pilha, GaloEntity alvo) {
+		if (alvo.papel() == Papel.CHEFE && !alvo.emRinha())
+			return nao(jogador, "captura.chefe");
 		if (alvo.dadosEspecie() == null || !alvo.capturavel() || GerenciadorRinhas.emRinha(jogador) || Tentativas.ocupado(jogador, pilha))
 			return false;
 		if (jogador.distanceTo(alvo) > DadosGaletocraft.get().alcanceCaptura() + alvo.getBbWidth() / 2

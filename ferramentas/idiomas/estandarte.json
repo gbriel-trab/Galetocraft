@@ -27,6 +27,11 @@
   "estandarte.desenho.coroa": ["Coroa", "Crown"],
   "estandarte.da_fita": ["Chegue ao degrau %s da escada do galinheiro.", "Reach rung %s on the henhouse ladder."],
 
+  "estandarte.trofeus": ["Troféus", "Trophies"],
+  "trofeu.ganhou": ["Troféu novo para o seu estandarte: %s!", "New trophy for your banner: %s!"],
+  "estandarte.desenho.lenda": ["Serpente de penas", "Feathered serpent"],
+  "estandarte.como.lenda": ["Vença a Lenda numa Rinha.", "Beat the Legend in a Rinha."],
+
   "estandarte.nome.serra": ["Terreiro da Serra", "Hilltop Yard"],
   "estandarte.nome.mandacaru": ["Pé de Mandacaru", "Cactus Corner"],
   "estandarte.nome.sol": ["Terreiro do Sol", "Sunny Yard"],

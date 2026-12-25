@@ -92,7 +92,7 @@ public class TelaAgrado extends TelaBase {
 		final Guardado g = bando.get(lugar);
 		if (agrado == null)
 			aluno = g.id();
-		else if (g.leva() == agrado)
+		else if (g.leva() == agrado || !agrado.serve(g))
 			recusar(g.id());
 		else
 			pedir(g.id(), 0);
@@ -180,10 +180,12 @@ public class TelaAgrado extends TelaBase {
 		final Guardado sobre = quem == null ? bando(g, meio, y + 58, mx, my, tick) : null;
 		if (quem != null)
 			atributos(g, quem, x + 10, y + 58, mx, my, tick);
-		if (sobre == null || agrado == null || sobre.leva() == null || festa(sobre, tick))
+		if (sobre == null || agrado == null || agrado.serve(sobre) && sobre.leva() == null || festa(sobre, tick))
 			g.drawCenteredString(font, equipe().equipe().isEmpty() ? "" : Textos.s("agrado.rodape." + (quem != null ? "atributo" : tipo(agrado))), meio, pe, Terreiro.SUAVE);
 		else if (sobre.leva() == agrado)
 			g.drawCenteredString(font, Textos.s("agrado.ja_leva"), meio, pe, 0xFFFF9A7A);
+		else if (!agrado.serve(sobre))
+			g.drawCenteredString(font, Textos.s("agrado.so_caipira"), meio, pe, 0xFFFF9A7A);
 		else
 			g.drawCenteredString(font, Textos.s("agrado.volta", sobre.leva().nome(Lingua.daTela())), meio, pe, 0xFFB8F0A0);
 		toque.contorno(g);
@@ -246,7 +248,7 @@ public class TelaAgrado extends TelaBase {
 	/** Um do Bando: o corpo inteiro no nicho da cor do elemento, a medalha do que ele leva no canto, nome e nível. */
 	private void cartao(GuiGraphics g, Guardado q, int i, int x, int y, boolean aceso, int mx, int my, float tick) {
 		final Especie esp = DadosGaletocraft.get().especie(q.especie());
-		final boolean serve = agrado == null || q.leva() != agrado || festa(q, tick);
+		final boolean serve = agrado == null || q.leva() != agrado && agrado.serve(q) || festa(q, tick);
 		Terreiro.placa(g, x, y, CARTAO_L, CARTAO_A, aceso, serve);
 		nicho(g, esp, x + 3, y + 3, CARTAO_L - 6, NICHO);
 		final float t = recebeu != null && recebeu.equals(q.id()) ? agora + tick - chegou - VOO : -1;
