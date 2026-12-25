@@ -317,7 +317,9 @@ public final class Companheiro {
 		if (Maos.trabalhando() || !(pessoa instanceof ServerPlayer quem) || quem instanceof FakePlayer || !sozinho(quem))
 			return;
 		final Guardado g = ColoEMontaria.guardadoFora(quem);
-		final Talento t = Natureza.tora(s) ? Talento.LENHA : Natureza.minerio(s) ? Talento.MINA : Plantio.eraMadura(mundo, p, s) ? Talento.PLANTIO : null;
+		final Lida agora = LIDAS.get(quem.getUUID());
+		final Talento t = Natureza.tora(s) ? Talento.LENHA : Natureza.minerio(s) ? Talento.MINA
+				: Plantio.eraMadura(mundo, p, s) || agora != null && Plantio.acabouDePlantar(agora.tarefa, p) ? Talento.PLANTIO : null;
 		if (g == null || t == null || Talentos.nivel(g, t) == 0)
 			return;
 		final Lida l = lida(quem, g.id());

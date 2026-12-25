@@ -2,8 +2,10 @@ package br.galetocraft.trabalho.companheiro;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Predicate;
 
 import br.galetocraft.captura.EquipeTreinador.Guardado;
@@ -107,8 +109,14 @@ final class Plantio implements Ordem {
 		return lugares.isEmpty() ? null : new Colher(lugares, quebradas);
 	}
 
+	/** Ele acabou de plantar isto, no serviço de agora? Quem colhe junto com ele arranca a muda nova sem querer. */
+	static boolean acabouDePlantar(@Nullable Tarefa agora, BlockPos p) {
+		return agora instanceof Colher c && c.plantou.contains(p);
+	}
+
 	private static final class Colher extends Fila {
 		private final Map<BlockPos, BlockState> quebradas;
+		private final Set<BlockPos> plantou = new HashSet<>();
 
 		Colher(List<BlockPos> lugares, Map<BlockPos, BlockState> quebradas) {
 			super(lugares, Medidas.um("ticks.colheita"));
@@ -118,12 +126,12 @@ final class Plantio implements Ordem {
 		@Override
 		boolean fazer(ServerPlayer quem, ServerLevel mundo, BlockPos p) {
 			final BlockState quebrada = quebradas.get(p);
-			if (quebrada != null)
-				return replantar(quem, mundo, p, quebrada.getCloneItemStack(mundo, p, false));
-			final List<ItemStack> deu = Roca.colher(mundo, quem, p, quem.getMainHandItem(), Companheiro.corpo(quem));
-			if (deu == null)
+			final List<ItemStack> deu = quebrada != null ? null : Roca.colher(mundo, quem, p, quem.getMainHandItem(), Companheiro.corpo(quem));
+			if (deu != null)
+				Entrega.dar(quem, deu);
+			else if (quebrada == null || !replantar(quem, mundo, p, quebrada.getCloneItemStack(mundo, p, false)))
 				return false;
-			Entrega.dar(quem, deu);
+			plantou.add(p);
 			return true;
 		}
 	}
