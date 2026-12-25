@@ -15,7 +15,7 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.Feature;
 
-/** Enquanto o mundo nasce, árvore, bambu, cacto e poça de lava do Minecraft pulam o terreno das vilas ({@link Clareira}). */
+/** Enquanto o mundo nasce, árvore, bambu, cacto, poça de lava e estalagmite do Minecraft pulam o terreno das vilas ({@link Clareira}). */
 @Mixin(ConfiguredFeature.class)
 abstract class ConfiguredFeatureMixin {
 	@Shadow
