@@ -1,8 +1,8 @@
 # Estudo: o que agregar ao jogo depois da 0.4.0 (24/12/2026)
 
-Pedido do dono, em 24/12/2026: "Procure sugestões de coisas a agregar na gameplay do mod, bosses, objetivos, missões, etc." São vinte ideias e oito perguntas. **Nenhuma está programada:** só entra o que ele aprovar na página "Sugestões para o terreiro", que guarda cada resposta pelo código da ideia.
+Pedido do dono, em 24/12/2026: "Procure sugestões de coisas a agregar na gameplay do mod, bosses, objetivos, missões, etc." São vinte ideias e nove perguntas. **Nenhuma está programada:** só entra o que ele aprovar na página "Sugestões para o terreiro", que guarda cada resposta pelo código da ideia.
 
-As fontes foram lidas pelos trechos que a busca mostra, não pela página inteira. As contas de vitória saíram de um modelo simples, não do jogo rodando.
+As fontes foram lidas pelos trechos que a busca mostra, não pela página inteira. As contas de vitória das vinte ideias saíram de um modelo simples, não do jogo rodando; as das perguntas vieram do motor do jogo, com um jogador de mentira.
 
 ## As vinte, em uma tabela
 
@@ -453,7 +453,7 @@ Na cidade tem um torneio com os Bandos dos seus amigos, mesmo quando eles não e
 - Precisa das cidades, que já estão no jogo.
 - **Fontes:** [Nintendo Life, o torneio mundial de Black 2 e White 2](https://www.nintendolife.com/features/memory-pak-becoming-the-very-best-in-black-and-white-2s-pokemon-world-tournament); [PokéCommunity, casa de batalha favorita](https://www.pokecommunity.com/threads/favourite-battle-frontier-facility.302964/); [Palworld, fórum Steam: torneio contra cópias](https://steamcommunity.com/app/1623730/discussions/0/4414173606217603452/).
 
-## As oito perguntas
+## As nove perguntas
 
 ### De quem é a Lenda? (`lenda`)
 
@@ -492,7 +492,7 @@ Hoje todos usam a voz da galinha do Minecraft, em tons diferentes. Só quatro t�
 
 ### Derrubar na primeira rodada (`teto`)
 
-No nível 50, quase uma luta em cada cinco acaba antes de o outro jogar. Medi no jogo: 2 em cada 100 no nível 12, 9 no 25 e 18 no 50. Dá para limitar o golpe da primeira rodada a três quartos do Vigor. Quem vence continua o mesmo, e a luta dura um pouco mais.
+No nível 50, quase uma luta em cada cinco acaba na primeira rodada. Medi no motor do jogo: 2 em cada 100 no nível 12, 9 no 25 e 18 no 50. Dá para limitar o golpe da primeira rodada a três quartos do Vigor. Quem vence continua o mesmo, e a luta dura um pouco mais.
 
 - **O que eu faria:** Eu poria o limite. Mas o ritmo foi você quem escolheu, então só mexo se pedir.
 - **Respostas possíveis:** a) Pôr o limite; b) Deixa como está.
@@ -510,3 +510,10 @@ O Laço da Roça: ajuda quem é Caipira a ir até o fim do jogo. Um Caipira venc
 
 - **O que eu faria:** Vale a pena: muita gente se apega ao primeiro.
 - **Respostas possíveis:** a) Pode fazer; b) Não precisa.
+
+### O primeiro Mestre (`primeiro`)
+
+Quem chega com o Bando novinho vence só uma luta em cada três. O trio dele vem no nível do seu galeto mais forte. Medi com o motor do jogo: com um nível a menos, você venceria seis em cada dez. Perder não custa nada, e dá para tentar de novo.
+
+- **O que eu faria:** Um nível a menos, só até a primeira pluma. Depois ele volta ao normal.
+- **Respostas possíveis:** a) Um nível a menos até a primeira pluma; b) Deixa como está: é para treinar antes.
