@@ -85,15 +85,9 @@ public final class AcessoVisitas {
 		return Encontros.temEncontro(p);
 	}
 
-	/** Como se outra pessoa deste mundo tivesse capturado a Lenda. */
-	public static void lendaDeOutro(ServerPlayer p) {
-		Encontros.aoCapturar(p, "quetzalcoco");
-	}
-
-	/** Como se ninguém tivesse capturado a Lenda deste mundo: ela pode aparecer de novo nas cenas seguintes. */
-	public static void lendaLivre(ServerPlayer p) {
-		((ServerLevel) p.level()).getServer().overworld().removeAttached(Encontros.CAPTURADOS);
-		Encontros.contarDono(p);
+	/** Como se a Lenda que está no mundo já tivesse esperado os cinco minutos dela. */
+	public static void lendaEsperou(ServerPlayer p) {
+		Encontros.testeEsperou();
 	}
 
 	/** Chama um encontro raro para perto, como o comando /galetos encontro. Null se não achou lugar. */

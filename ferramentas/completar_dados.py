@@ -402,11 +402,11 @@ HABITATS = {
         "horario": "noite", "ceu_aberto": True, "perto_de_agua": 12, "distancia_minima_mesma_especie": 160,
         "encontro": {"chance_por_minuto": 0.15, "clima": "chuva", "na_agua": True}},
     "quetzalcoco": {
-        "descricao": "Lendário único no mundo: desce sobre selvas e montanhas na tempestade, para quem já tem galetos dos "
-                     "6 elementos.",
+        "descricao": "Aparição raríssima: desce sobre selvas e montanhas na tempestade, para quem já tem galetos dos "
+                     "6 elementos. Só aceita a Pena depois de vencido.",
         "biomas": ["#minecraft:is_jungle", "#minecraft:is_mountain"], "peso": 1, "chance": 1.0,
         "horario": "qualquer", "ceu_aberto": True, "perto_de_agua": 0, "distancia_minima_mesma_especie": 0,
-        "encontro": {"chance_por_minuto": 0.1, "clima": "tempestade", "unico": True, "exige_elementos": 6}},
+        "encontro": {"chance_por_minuto": 0.02, "clima": "tempestade", "unico": True, "exige_elementos": 6}},
 }
 
 # ================================================================ WUKOCÓ (#024): RASCUNHO, à espera da ficha do dono (FICHA_WUKOCO.md)

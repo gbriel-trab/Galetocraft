@@ -304,7 +304,7 @@ public final class ConsertosCena implements CenaNoJogo {
 		return mundo.getEntitiesOfClass(AbstractBoat.class, new net.minecraft.world.phys.AABB(-60, -70, -60, 60, 0, 60)).getFirst();
 	}
 
-	/** Da espécie única fica um só no mundo; se ele vira rival, a tempestade acaba e ele espera a revanche. */
+	/** Da espécie única fica um só de cada vez no mundo; quem perde para ele não ganha um rival, e ele fica uns minutos depois da tempestade. */
 	private void lendaUmaSo() {
 		palco.limpar();
 		palco.bando("taturico:5");
@@ -320,11 +320,11 @@ public final class ConsertosCena implements CenaNoJogo {
 		LutaDeTeste.acelerar(palco, true);
 		LutaDeTeste.ateOFim(palco, false);
 		palco.esperarAte(300, () -> palco.tela().equals("nenhuma") && !palco.noServidor(GerenciadorRinhas::emCena));
-		palco.conferirIgual(List.of(Papel.RIVAL), lendas(), "perdeu: ele virou rival");
+		palco.conferirIgual(List.of(Papel.MATO), lendas(), "perdeu: ele continua ali, e não vira rival");
 		palco.comando("weather clear");
 		palco.esperarAte(300, () -> !palco.noServidor(p -> p.level().isThundering()));
 		palco.esperar(210);
-		palco.conferirIgual(List.of(Papel.RIVAL), lendas(), "a tempestade passou e ele espera a revanche");
+		palco.conferirIgual(List.of(Papel.MATO), lendas(), "a tempestade passou e ele ainda espera um pouco");
 	}
 
 	/** O que cada Quetzalcocó à vista está fazendo. */

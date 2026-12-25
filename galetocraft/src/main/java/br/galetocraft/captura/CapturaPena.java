@@ -141,6 +141,8 @@ public final class CapturaPena {
 			return Previsao.nao("rinha.captura.acabaram");
 		if (luta != null ? luta.certa() : tonto ? GerenciadorRinhas.ultimaPenaCerta(alvo) : Rivais.entregue(alvo, jogador))
 			return new Previsao(ContaDaPena.CERTA, null, pena == PenaEspecial.CAFUNE);
+		if (luta != null && lenda)
+			return Previsao.nao("rinha.captura.lenda");
 		if (luta == null && !tonto) {
 			if (lenda)
 				return Previsao.nao("captura.lenda");

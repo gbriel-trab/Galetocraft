@@ -367,12 +367,14 @@ A soma nunca passa de 90. Com menos de 10, a Pena nem tenta, avisa e não gasta 
 
 ### De quantas em quantas horas vem a Lenda
 
-O Quetzalcocó aparece com 10% de chance por minuto enquanto troveja, para quem está em selva ou montanha e já tem galetos dos seis elementos. Contado com o relógio do clima do Minecraft: troveja 1,4% do tempo, são 1,6 temporais a cada 10 horas de jogo, de 5 minutos em média, e ele vem em 4 de cada 10.
+O Quetzalcocó aparece com 2% de chance por minuto enquanto troveja, para quem está em selva ou montanha e já tem galetos dos seis elementos. Contado com o relógio do clima do Minecraft: troveja 1,4% do tempo, são 1,6 temporais a cada 10 horas de jogo, de 5 minutos em média, e ele vem em 1 de cada 10. O dono pediu, em 25/12, "uma aparição extremamente rara", sem limite de quantas vezes no mesmo mundo.
 
 | Chance por minuto de temporal | Metade das vezes, em até | Média | 9 em cada 10 vezes, em até |
 |---|--:|--:|--:|
-| 0,2% (como era) | 387 h | 540 h | 1249 h |
-| **10% (como ficou)** | **11 h** | **16 h** | **34 h** |
+| 10% (até a 0.4.0) | 11 h | 15 h | 35 h |
+| 5% | 19 h | 27 h | 59 h |
+| **2% (como ficou)** | **42 h** | **61 h** | **142 h** |
+| 1% | 83 h | 121 h | 281 h |
 
-São horas de jogo no lugar certo: quem corre para a montanha quando o tempo fecha gasta menos, e quem está longe perde aquele temporal. A Pena não pega a Lenda no mato. Quem vence a Rinha contra ela tem 20 segundos para usar a Pena, que pega com certeza em qualquer nível. Depois que alguém a captura, ela não aparece mais naquele mundo.
+São horas de jogo no lugar certo: quem corre para a montanha quando o tempo fecha gasta menos, e quem está longe perde aquele temporal. O número está em `habitats.json`, em `chance_por_minuto`.
 <!-- fim: captura -->
