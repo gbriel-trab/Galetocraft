@@ -39,13 +39,15 @@ def obra(estilo):
 
 
 def povos():
-    """Os povos inteiros, com vila, gente, dados e textos: o índice que o jogo lê. Povo pela metade fica de fora."""
+    """Os povos inteiros, com vila, gente, dados, textos, prato e loja: o índice que o jogo lê. Povo pela metade fica de fora."""
     r, assets = [], NOSSOS / "assets/galetocraft"
     for i in ESTILOS:
         dados = DADOS / "povos" / (i + ".json")
-        if (AQUI / "povos" / (i + ".py")).is_file() and (AQUI / "idiomas" / ("povo_%s.json" % i)).is_file() and dados.is_file() and all(
-                (assets / "gente/povos" / (g["corpo"] + ".geo.json")).is_file() and (assets / "textures/entity/povos" / (g["corpo"] + ".png")).is_file() for g in json.loads(dados.read_text(encoding="utf-8"))["gente"]):
-            r.append(i)
+        if (AQUI / "povos" / (i + ".py")).is_file() and (AQUI / "idiomas" / ("povo_%s.json" % i)).is_file() and dados.is_file():
+            d = json.loads(dados.read_text(encoding="utf-8"))
+            desenhos = ["textures/gui/loja/povos/%s.png" % i, "textures/item/%s.png" % d["prato"]["id"]] + [x % g["corpo"] for g in d["gente"] for x in ("gente/povos/%s.geo.json", "textures/entity/povos/%s.png")]
+            if all((assets / a).is_file() for a in desenhos):
+                r.append(i)
     return r
 
 

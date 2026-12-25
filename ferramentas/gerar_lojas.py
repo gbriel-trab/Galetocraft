@@ -1160,8 +1160,9 @@ def loja(nome):
 
 
 def salvar(im, nome):
-    SAIDA.mkdir(parents=True, exist_ok=True)
-    im.save(SAIDA / f"{nome}.png", optimize=True)
+    a = SAIDA / f"{nome}.png"
+    a.parent.mkdir(parents=True, exist_ok=True)
+    im.save(a, optimize=True)
 
 
 if __name__ == "__main__":

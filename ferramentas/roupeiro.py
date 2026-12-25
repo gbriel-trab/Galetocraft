@@ -14,14 +14,11 @@ numa criança. Peça que é só de um povo fica no arquivo dele, como uma funç�
   Debaixo de chapéu o cabelo fica rente: volume fura o pano.
 - roupa, cabeca, leva: (peça, o que ela pede..., dict com o resto). Vai na ordem: o que vem depois fica por cima.
 
-Uso: python3 ferramentas/roupeiro.py              (grava a gente de todos os povos)
-     python3 ferramentas/roupeiro.py estepe       (só a dele)
-     python3 ferramentas/roupeiro.py --ver folha.png estepe [n]   (só a folha de conferência: frente, costas, andando e sentada)
+Quem grava e tira a folha de conferência é gerar_povos.py.
 """
 import importlib
 import json
 import random
-import sys
 from pathlib import Path
 
 from PIL import Image
@@ -834,16 +831,3 @@ def gravar(id_):
     for p in quem:
         p.salvar("povos")
     return len(quem)
-
-
-def todos():
-    return sorted(p.stem for p in (Path(__file__).resolve().parent / "povos").glob("*.py") if p.stem != "__init__")
-
-
-if __name__ == "__main__":
-    if "--ver" in sys.argv:
-        _, saida, id_, *n = sys.argv[sys.argv.index("--ver"):]
-        folha(gente(id_, int(n[0]) if n else None), saida, 14 if n else 7)
-    else:
-        for id_ in sys.argv[1:] or todos():
-            print("%-10s %d pessoas" % (id_, gravar(id_)))
