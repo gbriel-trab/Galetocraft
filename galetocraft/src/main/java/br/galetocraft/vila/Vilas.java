@@ -32,6 +32,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
@@ -53,6 +54,9 @@ public final class Vilas {
 
 	/** Quantas delas a lembrança guarda. A lista vai inteira para o jogo de quem as viu, e um pacote grande demais derruba o servidor. */
 	static final int CABEM = 300, PRIMEIRAS = 100;
+
+	/** Numa caverna a mais de tantos blocos do chão não se acha a vila que está lá em cima. */
+	private static final int FUNDO = 20;
 
 	/** Servidor → cliente: este jogador acaba de achar esta vila. */
 	public record Achou(Component nome, String tamanho) implements CustomPacketPayload {
@@ -165,6 +169,8 @@ public final class Vilas {
 	}
 
 	private static void descobrir(ServerLevel mundo, ServerPlayer p) {
+		if (p.getY() < mundo.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, p.getBlockX(), p.getBlockZ()) - FUNDO)
+			return;
 		final Vila v = daqui(mundo, p.blockPosition());
 		if (v == null)
 			return;

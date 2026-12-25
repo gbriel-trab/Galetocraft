@@ -165,8 +165,14 @@ public final class Encontros {
 			return;
 		ATIVO.remove(p.getUUID());
 		for (Regra r : REGRAS)
-			if (vale(r, p) && p.getRandom().nextDouble() < chance(r, p) && Visitas.abrirVaga(p) && gerar(p, r) != null)
+			if (vale(r, p) && p.getRandom().nextDouble() < chance(r, p) && chegar(p, r) != null)
 				return;
+	}
+
+	/** Primeiro o lugar, depois a vaga: nenhuma visita vai embora por quem não tem onde aparecer. */
+	static GaloEntity chegar(ServerPlayer p, Regra r) {
+		final BlockPos onde = lugar(p, r);
+		return onde != null && Visitas.abrirVaga(p) ? por(p, r, onde) : null;
 	}
 
 	/** Com Café Coado, os Encantados vêm em dobro também nos encontros. */
@@ -242,12 +248,24 @@ public final class Encontros {
 		return p.hasAttached(TEM_DONO);
 	}
 
-	/** Faz o encontro aparecer a 12–24 blocos do jogador, cantando se for de cantar. Devolve null se não achou lugar, ou se há uma vassoura por perto. */
+	/** Faz o encontro aparecer perto do jogador, haja vaga ou não. Devolve null se não achou lugar, ou se há uma vassoura por perto. */
 	static GaloEntity gerar(ServerPlayer p, Regra r) {
+		final BlockPos onde = lugar(p, r);
+		return onde == null ? null : por(p, r, onde);
+	}
+
+	/** Um lugar a 12–24 blocos do jogador, longe de vassouras, ou null. */
+	private static BlockPos lugar(ServerPlayer p, Regra r) {
 		final ServerLevel mundo = (ServerLevel) p.level();
 		final Terreno terreno = r.naAgua() ? Terreno.AGUA : mundo.dimensionType().hasCeiling() ? Terreno.NIVEL : Terreno.SUPERFICIE;
 		final BlockPos pos = Lugares.achar(p, new Lugares.Pedido(r.tipo(), 12, 24, terreno, r.habitat().ceuAberto(), 0));
-		final GaloEntity g = pos == null || VassouraBlock.espanta(mundo, pos) ? null : r.tipo().create(mundo, EntitySpawnReason.EVENT);
+		return pos == null || VassouraBlock.espanta(mundo, pos) ? null : pos;
+	}
+
+	/** Põe o encontro ali, cantando se for de cantar. */
+	private static GaloEntity por(ServerPlayer p, Regra r, BlockPos pos) {
+		final ServerLevel mundo = (ServerLevel) p.level();
+		final GaloEntity g = r.tipo().create(mundo, EntitySpawnReason.EVENT);
 		if (g == null)
 			return null;
 		g.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, p.getRandom().nextFloat() * 360f, 0);

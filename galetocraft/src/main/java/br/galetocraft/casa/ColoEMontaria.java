@@ -13,6 +13,7 @@ import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.entidade.Papel;
 import br.galetocraft.entidade.Vozes;
+import br.galetocraft.jogador.PenaQueVolta;
 import br.galetocraft.meta.Caderneta;
 import br.galetocraft.mundo.PenaDourada;
 import br.galetocraft.rinha.GerenciadorRinhas;
@@ -134,7 +135,7 @@ public final class ColoEMontaria {
 		});
 		ServerPlayerEvents.LEAVE.register(ColoEMontaria::sair);
 		// o servidor dedicado que para salva todo mundo e quase nunca avisa a saída de cada um
-		ServerLifecycleEvents.SERVER_STOPPING.register(s -> List.copyOf(s.getPlayerList().getPlayers()).forEach(ColoEMontaria::sair));
+		ServerLifecycleEvents.SERVER_STOPPING.register(s -> PenaQueVolta.quemEsta(s).forEach(ColoEMontaria::sair));
 		ServerTickEvents.END_SERVER_TICK.register(s -> {
 			if (!FORA.isEmpty())
 				new ArrayList<>(FORA.entrySet()).forEach(e -> {

@@ -107,8 +107,13 @@ public final class ArrastaPeCena implements CenaNoJogo {
 		return palco.noServidor(p -> (int) corpos(p).stream().filter(GaloEntity::guiado).count());
 	}
 
-	private boolean esperarDancar(int quantos, int limite) {
-		return palco.esperarAte(limite, () -> dancam() == quantos);
+	/** Quem tromba com outro no caminho desiste em 13 segundos e tenta de novo 10 depois: o limite conta uma segunda chamada. */
+	private boolean esperarDancar(int quantos) {
+		if (palco.esperarAte(300, () -> dancam() == quantos))
+			return true;
+		palco.log("demorou: " + palco.noServidor(p -> corpos(p).stream().map(g -> String.format(Locale.ROOT, "%s em %.1f %.1f%s", g.especie(), g.getX(), g.getZ(),
+				g.danca() == GaloEntity.SEM_DANCA ? g.guiado() ? " a caminho" : " à toa" : "")).toList()));
+		return palco.esperarAte(520, () -> dancam() == quantos);
 	}
 
 	/** Uma jukebox com um disco tocando. */
@@ -182,7 +187,7 @@ public final class ArrastaPeCena implements CenaNoJogo {
 		tocar(CAIXA);
 		olhar(new Vec3(-7, -55.5, -3), new Vec3(1, -59, 4.5));
 		final long comeco = palco.noServidor(p -> p.level().getGameTime());
-		final boolean todos = esperarDancar(6, 520);
+		final boolean todos = esperarDancar(6);
 		palco.conferir(todos, "com o disco tocando, os seis dançam (" + dancam() + ") em " + (palco.noServidor(p -> p.level().getGameTime()) - comeco) + " ticks");
 		palco.conferirIgual("", palco.noServidor(ArrastaPeCena::semPar), "três pares, frente a frente e espelhados");
 		palco.conferir(palco.noServidor(p -> {
@@ -238,7 +243,7 @@ public final class ArrastaPeCena implements CenaNoJogo {
 	/** Um sétimo chega e dança sozinho; um oitavo chega e faz par com ele na próxima volta. */
 	private void chegaDepois() {
 		morar(6, 7);
-		palco.conferir(esperarDancar(7, 560), "chegou o sétimo: dança sozinho (" + dancam() + ")");
+		palco.conferir(esperarDancar(7), "chegou o sétimo: dança sozinho (" + dancam() + ")");
 		palco.conferir(palco.noServidor(ArrastaPeCena::semPar).startsWith("vagalo sem par"), "ele é o que sobrou: " + palco.noServidor(ArrastaPeCena::semPar));
 		final Vec3 so = palco.noServidor(p -> corpos(p).stream().filter(g -> g.especie().equals("vagalo")).findFirst().orElseThrow().position());
 		final Vec3 fora = so.subtract(CAIXA.getBottomCenter()).multiply(1, 0, 1).normalize();
@@ -246,7 +251,7 @@ public final class ArrastaPeCena implements CenaNoJogo {
 		esperarFase(107);
 		palco.foto("sozinho");
 		morar(7, 8);
-		final boolean todos = esperarDancar(8, 560);
+		final boolean todos = esperarDancar(8);
 		palco.conferir(todos, "chegou o oitavo (" + dancam() + ")");
 		palco.conferirIgual("", palco.noServidor(ArrastaPeCena::semPar), "e faz par com quem estava sozinho");
 		olhar(CAIXA.getBottomCenter().add(0, 12, -3), CAIXA.getBottomCenter()); // só quem está na vista é animado
