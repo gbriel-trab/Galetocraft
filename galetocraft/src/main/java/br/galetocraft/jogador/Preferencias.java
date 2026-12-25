@@ -6,6 +6,7 @@ import java.util.Map;
 import com.mojang.serialization.Codec;
 
 import br.galetocraft.GaletocraftMod;
+import br.galetocraft.trabalho.companheiro.Companheiro;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -26,7 +27,7 @@ public final class Preferencias {
 	public static final String DIVIDIR_XP = "dividir_xp";
 
 	/** Valor de cada escolha em quem nunca mexeu. Só estas chaves existem. */
-	private static final Map<String, Boolean> PADRAO = Map.of(DIVIDIR_XP, true);
+	private static final Map<String, Boolean> PADRAO = Map.of(DIVIDIR_XP, true, Companheiro.AJUDA, true, Companheiro.SOZINHO, true);
 
 	public static final AttachmentType<Map<String, Boolean>> TIPO = AttachmentRegistry.create(GaletocraftMod.id("preferencias"),
 			b -> b.persistent(Codec.unboundedMap(Codec.STRING, Codec.BOOL)).initializer(Map::of).copyOnDeath()

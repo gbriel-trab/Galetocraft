@@ -10,6 +10,7 @@ import java.util.UUID;
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.captura.Apelidos;
 import br.galetocraft.captura.EquipeTreinador;
+import br.galetocraft.casa.ColoEMontaria;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.entidade.Papel;
 import br.galetocraft.entidade.Vozes;
@@ -144,6 +145,7 @@ public final class PenaQueVolta {
 		if (bando.isEmpty() || temPena(j))
 			return false;
 		v.guardado = bando.get(0);
+		ColoEMontaria.deixou(j, v.guardado.id()); // já estava fora com ele: vai buscar a Pena
 		final Vec3 onde = aoLado(j, BuiltInRegistries.ENTITY_TYPE.getValue(GaletocraftMod.id(v.guardado.especie())));
 		if (onde == null)
 			return false;

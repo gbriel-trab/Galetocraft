@@ -32,6 +32,12 @@ public final class Camada {
 		return s.hasBlockEntity() || !s.isCollisionShapeFullBlock(mundo, BlockPos.ZERO) ? null : s;
 	}
 
+	/** O bloco que se põe: igual ao clicado, virado para o mesmo lado, ou o que está na mão como ele vem. */
+	static @Nullable BlockState estado(BlockGetter mundo, BlockPos alvo, ItemStack item) {
+		final BlockState bloco = naMao(mundo, item), clicado = mundo.getBlockState(alvo);
+		return bloco != null && clicado.is(bloco.getBlock()) ? clicado : bloco;
+	}
+
 	/**
 	 * Os lugares a preencher, do mais perto para o mais longe (vazio = aqui não há camada nem fileira).
 	 *

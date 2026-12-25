@@ -3,11 +3,13 @@
 	"package": "br.galetocraft.mixin",
 	"compatibilityLevel": "JAVA_21",
 	"mixins": [
+		"AnzolAcesso",
 		"BeehiveBlockEntityMixin",
 		"BiomeMixin",
 		"ConfiguredFeatureMixin",
 		"EndDragonFightMixin",
 		"EntityTypeMixin",
+		"FornalhaAcesso",
 		"JigsawPlacementPlacerMixin",
 		"NaturalSpawnerMixin",
 		"PaintingMixin",
