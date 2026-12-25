@@ -142,7 +142,7 @@ public final class Moradores {
 		UseEntityCallback.EVENT.register((quem, mundo, mao, alvo, onde) -> alvo instanceof GaloEntity g && g.papel() == Papel.MORADOR && !quem.isSpectator()
 				? clicar(quem, g, mao) : InteractionResult.PASS);
 		// são cópias: nada as fere (o comando /kill ainda tira do mundo)
-		ServerLivingEntityEvents.ALLOW_DAMAGE.register((e, fonte, dano) -> !(e instanceof GaloEntity g) || g.papel() != Papel.MORADOR
+		ServerLivingEntityEvents.ALLOW_DAMAGE.register((e, fonte, dano) -> !(e instanceof GaloEntity g) || g.papel() != Papel.MORADOR && !g.ajudante()
 				|| fonte.is(DamageTypeTags.BYPASSES_INVULNERABILITY));
 	}
 

@@ -121,6 +121,9 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	public static final byte SEM_DANCA = 0, DANCA_ABRE = 1, DANCA_PAR = 2;
 	/** O que ele leva em cima da cabeça enquanto trabalha, sincronizado (vazio = nada). */
 	private static final EntityDataAccessor<ItemStack> CARGA = SynchedEntityData.defineId(GaloEntity.class, EntityDataSerializers.ITEM_STACK);
+	/** O companheiro que ajuda alguém, sincronizado: 0 = não é um; {@link #AJUDA} = anda ao lado da pessoa; {@link #COM_PRESSA} = e está correndo. */
+	private static final EntityDataAccessor<Byte> AO_LADO = SynchedEntityData.defineId(GaloEntity.class, EntityDataSerializers.BYTE);
+	private static final byte AJUDA = 1, COM_PRESSA = 2;
 	/** Uma volta da dança (6 s), igual em todas as espécies, e a passagem macia de um clipe para o outro, em ticks. */
 	public static final int COMPASSO = 120, PASSAGEM = 6;
 
@@ -166,6 +169,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		dados.define(NIVEL, 0);
 		dados.define(DANCA, SEM_DANCA);
 		dados.define(CARGA, ItemStack.EMPTY);
+		dados.define(AO_LADO, (byte) 0);
 	}
 
 	public static AttributeSupplier.Builder criarAtributos(double vida, double velocidade, double dano) {
@@ -218,6 +222,24 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 
 	public boolean guiado() {
 		return this.guiado;
+	}
+
+	/** Anda ao lado de alguém para ajudar (servidor): não empurra ninguém, não estraga a roça e deixa a ferramenta passar por ele. */
+	public void ajudar(boolean correndo) {
+		entityData.set(AO_LADO, correndo ? (byte) (AJUDA | COM_PRESSA) : AJUDA);
+	}
+
+	public boolean ajudante() {
+		return entityData.get(AO_LADO) != 0;
+	}
+
+	/** Cliente: a mão de quem joga aqui está livre para pegar o companheiro? Com uma ferramenta nela, a mira passa por ele. */
+	public static java.util.function.BooleanSupplier maoLivre = () -> true;
+
+	/** O companheiro nunca fica no caminho: nem da ferramenta de quem trabalha ao lado, nem de uma flecha. */
+	@Override
+	public boolean isPickable() {
+		return super.isPickable() && (!ajudante() || level().isClientSide() && maoLivre.getAsBoolean());
 	}
 
 	/** Entra na dança ou sai dela (servidor). Quem abre e o par têm clipes espelhados; os dois seguem o relógio do mundo. */
@@ -333,6 +355,8 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 			this.situacaoDesde = this.tickCount;
 		if (PAPEL.equals(dado))
 			refreshDimensions(); // a montaria conta com a altura de quem está em cima
+		if (AO_LADO.equals(dado))
+			this.blocksBuilding = !ajudante(); // dá para pôr um bloco onde ele está: ele é que sai
 	}
 
 	/** Dorme ou acorda agora (o objetivo de dormir faz isso sozinho à noite). */
@@ -913,14 +937,14 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		return teste.setAndContinue(corre ? lacos.correndo() : lacos.andando());
 	}
 
-	/** Quem assiste do feno, quem mora no poleiro e quem leva a carga do mascate: não empurra nem é empurrado. */
+	/** Quem assiste do feno, quem mora no poleiro, quem leva a carga do mascate e quem ajuda alguém: não empurra nem é empurrado. */
 	@Override
 	public boolean isPushable() {
 		return !firme() && !this.preso && super.isPushable();
 	}
 
 	private boolean firme() {
-		return papel() == Papel.PLATEIA || papel() == Papel.CARGUEIRO || morador();
+		return papel() == Papel.PLATEIA || papel() == Papel.CARGUEIRO || morador() || ajudante();
 	}
 
 	@Override
@@ -1256,7 +1280,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		this.paradoDesde = -1;
 		final double velocidade = passada * 5.0;
 		// quem foi solto pelo dono vai embora andando; quem perdeu a Rinha, correndo
-		final boolean corre = isAggressive() || isAssustado() || papel() == Papel.DESPEDIDA && !isShiftKeyDown();
+		final boolean corre = isAggressive() || isAssustado() || papel() == Papel.DESPEDIDA && !isShiftKeyDown() || (entityData.get(AO_LADO) & COM_PRESSA) != 0;
 		final double natural = corre ? ficha.correr() : ficha.andar();
 		if (natural > 0)
 			teste.setControllerSpeed((float) Math.clamp(velocidade / natural, 0.5, corre ? CORRER_MAX : ANDAR_MAX));

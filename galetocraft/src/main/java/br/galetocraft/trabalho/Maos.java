@@ -30,7 +30,37 @@ public final class Maos {
 	private static final List<ItemStack> PICARETAS = List.of(ItemStack.EMPTY, new ItemStack(Items.STONE_PICKAXE), new ItemStack(Items.IRON_PICKAXE),
 			new ItemStack(Items.DIAMOND_PICKAXE), new ItemStack(Items.NETHERITE_PICKAXE));
 
+	private static boolean trabalhando;
+
 	private Maos() {}
+
+	/** Quem está quebrando este bloco agora é um galeto, em nome da pessoa, e não ela? Quem ouve a quebra de blocos pergunta aqui. */
+	public static boolean trabalhando() {
+		return trabalhando;
+	}
+
+	/** Pergunta a quem guarda o lugar se este bloco pode ser quebrado. */
+	static boolean deixam(ServerLevel mundo, ServerPlayer quem, BlockPos p, BlockState estado, @Nullable BlockEntity memoria) {
+		trabalhando = true;
+		try {
+			if (PlayerBlockBreakEvents.BEFORE.invoker().beforeBlockBreak(mundo, quem, p, estado, memoria))
+				return true;
+			PlayerBlockBreakEvents.CANCELED.invoker().onBlockBreakCanceled(mundo, quem, p, estado, memoria);
+			return false;
+		} finally {
+			trabalhando = false;
+		}
+	}
+
+	/** Conta a quem ouve que este bloco foi quebrado. */
+	static void quebrou(ServerLevel mundo, ServerPlayer quem, BlockPos p, BlockState estado, @Nullable BlockEntity memoria) {
+		trabalhando = true;
+		try {
+			PlayerBlockBreakEvents.AFTER.invoker().afterBlockBreak(mundo, quem, p, estado, memoria);
+		} finally {
+			trabalhando = false;
+		}
+	}
 
 	/** Quem responde pelo que o galeto faz: o dono, se está neste mundo; senão, alguém de mentira com a identidade dele. */
 	public static ServerPlayer porQuem(ServerLevel mundo, UUID dono, String nome) {
@@ -62,19 +92,15 @@ public final class Maos {
 		if (intocavel(mundo, p, estado) || !pode(mundo, quem, p))
 			return null;
 		final BlockEntity memoria = mundo.getBlockEntity(p);
-		if (memoria instanceof Container)
+		if (memoria instanceof Container || !deixam(mundo, quem, p, estado, memoria))
 			return null;
-		if (!PlayerBlockBreakEvents.BEFORE.invoker().beforeBlockBreak(mundo, quem, p, estado, memoria)) {
-			PlayerBlockBreakEvents.CANCELED.invoker().onBlockBreakCanceled(mundo, quem, p, estado, memoria);
-			return null;
-		}
 		final boolean serve = !estado.requiresCorrectToolForDrops() || ferramenta.isCorrectToolForDrops(estado);
 		final List<ItemStack> caiu = serve ? Block.getDrops(estado, mundo, p, memoria, quem, ferramenta) : List.of();
 		if (!mundo.destroyBlock(p, false, galeto == null ? quem : galeto))
 			return null;
 		if (serve)
 			estado.spawnAfterBreak(mundo, p, ferramenta, true);
-		PlayerBlockBreakEvents.AFTER.invoker().afterBlockBreak(mundo, quem, p, estado, memoria);
+		quebrou(mundo, quem, p, estado, memoria);
 		return caiu;
 	}
 

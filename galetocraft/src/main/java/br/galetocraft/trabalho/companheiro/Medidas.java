@@ -58,7 +58,7 @@ public final class Medidas {
 		return a.asList().stream().mapToInt(JsonElement::getAsInt).toArray();
 	}
 
-	/** O número deste nível de talento: "arvore", "veio", "corredor", "obra", "colheita", "alforje", "carga", "rega" ou "faro". */
+	/** O número deste nível de talento: "arvore", "veio", "corredor", "obra", "colheita", "alforje", "carga", "rega", "faro", "fogo" ou "energia". */
 	public static int de(String qual, int nivel) {
 		return POR_NIVEL.get(qual)[Math.clamp(nivel, 1, Talentos.NIVEL_MAXIMO) - 1];
 	}
