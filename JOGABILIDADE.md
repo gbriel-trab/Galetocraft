@@ -444,7 +444,7 @@ No lugar das vilas de aldeão, o mundo novo tem três tamanhos de lugar com gent
 - **O largo nunca fica vazio de dia:** sempre há alguém nele, dois a dois, de prosa. Quem passa a menos de seis blocos às vezes ouve o que é (doze conversas, no balão).
 - **As bancas:** abrem e fecham na hora do ofício. Comida abre de madrugada e fecha às 20h; a maioria atende das 7h às 17h; o botequim começa às 18h. Fechada, a banca diz a que horas abre.
 - **O nome:** cada vila tem o seu, escrito na placa da entrada. Na primeira visita uma tábua desce no alto da tela, o achado fica nos Recados, e a vila passa a existir no mapa de quem a achou, com as bancas dela.
-- **A primeira vila:** quem já tem três galetos no Bando e nunca viu uma vila fica sabendo, uma vez só, para que lado fica a mais perto (até uns 1.600 blocos). Ela entra no mapa, e o bilhete "Agora" diz o rumo.
+- **A primeira vila:** quem já tem três galetos no Bando e nunca viu uma vila fica sabendo, uma vez só, para que lado fica a mais perto (até uns 1.600 blocos). Ela entra no mapa, e o bilhete "Agora" diz o rumo. Num mundo antigo em que você já andou muito para todo lado, o aviso pode não vir: as vilas só nascem em terra nova, então caminhe para fora do que já conhece.
 - **Os galetos da terra** moram no poleiro da beira do largo e passeiam por ele. São da vila: não vão embora com ninguém.
 - **Mestres** não acampam a menos de 48 blocos de uma banca.
 
