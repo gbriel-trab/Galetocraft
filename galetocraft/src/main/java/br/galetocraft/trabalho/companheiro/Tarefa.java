@@ -26,6 +26,11 @@ public interface Tarefa {
 	/** O lugar em que se está mexendo agora. */
 	Vec3 foco();
 
+	/** Para onde ele olha enquanto trabalha, quando não é o próprio {@link #foco}: o tijolo lá em cima da parede. */
+	default Vec3 olhar() {
+		return foco();
+	}
+
 	/** Quantos já fez (toras, minérios, blocos): é o que conta para ele aprender. */
 	int feitos();
 

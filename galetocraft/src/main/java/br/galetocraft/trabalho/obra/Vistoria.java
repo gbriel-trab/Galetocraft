@@ -69,7 +69,8 @@ public record Vistoria(Map<Nao, List<BlockPos>> problemas, int pedras) {
 			l.add(onde);
 	}
 
-	static Vistoria de(LevelReader mundo, BlockPos prancheta, Encaixe casa) {
+	/** Vistoria este lugar com o que os dois lados sabem. */
+	public static Vistoria de(LevelReader mundo, BlockPos prancheta, Encaixe casa) {
 		final Vistoria v = new Vistoria(new EnumMap<>(Nao.class), 0);
 		final Planta planta = casa.planta();
 		final double x = casa.meio().x - prancheta.getX() - 0.5, z = casa.meio().z - prancheta.getZ() - 0.5;

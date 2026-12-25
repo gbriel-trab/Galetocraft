@@ -256,6 +256,26 @@ public final class Companheiro {
 			Vozes.cantar(quem.level(), c, c.especie(), 0.35f);
 	}
 
+	/**
+	 * Outra parte do mod pede em nome da pessoa: quem está fora com ela e sabe este trabalho vai, se está à toa.
+	 *
+	 * @param chama ninguém que saiba está fora, mas há quem saiba no Bando? Ele sai para ajudar
+	 * @return alguém foi
+	 */
+	public static boolean mandar(ServerPlayer quem, Ordem ordem, BlockPos alvo, boolean chama) {
+		if (!podeAgora(quem) || !Preferencias.de(quem, AJUDA))
+			return false;
+		final Guardado fora = ColoEMontaria.guardadoFora(quem);
+		final Lida l = LIDAS.get(quem.getUUID());
+		if (l != null && l.tarefa != null || ColoEMontaria.montado(quem) && !chama)
+			return false;
+		final Ordens.Escolha e = Ordens.quemFaz(ordem, ordem.nivelPedido(quem, alvo, quem.getMainHandItem()), fora, EquipeTreinador.de(quem).equipe());
+		if (e.quem() == null || !chama && !e.quem().equals(fora))
+			return false;
+		servir(quem, e, alvo, Direction.UP);
+		return true;
+	}
+
 	private static void emNada(ServerPlayer quem, @Nullable Guardado fora) {
 		final Lida l = LIDAS.get(quem.getUUID());
 		if (fora == null) {
@@ -466,7 +486,7 @@ public final class Companheiro {
 			l.contados += novos;
 			l.somar(l.talento, novos);
 			if (c != null)
-				riscar(c, t.foco());
+				riscar(c, t.olhar());
 		}
 		if (c != null && agora >= l.gestoEm && (novos > 0 || t.total() == 0)) {
 			c.trabalhar(l.talento);
@@ -549,6 +569,12 @@ public final class Companheiro {
 	static @Nullable Vec3 foco(ServerPlayer quem) {
 		final Lida l = LIDAS.get(quem.getUUID());
 		return l == null || l.tarefa == null ? null : l.tarefa.foco();
+	}
+
+	/** Para onde ele olha enquanto faz o serviço de agora (null = à toa). */
+	static @Nullable Vec3 olhar(ServerPlayer quem) {
+		final Lida l = LIDAS.get(quem.getUUID());
+		return l == null || l.tarefa == null ? null : l.tarefa.olhar();
 	}
 
 	/** As plantas desta pessoa podem dar um pulo agora? Só de tempos em tempos; perguntar já gasta a vez. */

@@ -112,6 +112,11 @@ public abstract class PostoDaBase extends PostoMemoria implements ExtendedScreen
 		mudou();
 	}
 
+	/** Clicaram neste posto: abre a tela dele. */
+	protected void abrir(ServerPlayer jogador) {
+		jogador.openMenu(this);
+	}
+
 	/** Dá para usar isto como amostra do que se quer aqui? */
 	public boolean serveDeAmostra(ItemStack oque) {
 		return false;

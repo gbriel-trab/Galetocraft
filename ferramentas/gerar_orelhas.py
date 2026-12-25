@@ -1,5 +1,5 @@
 """As orelhas do Galetário: os desenhos das páginas que ficam na beira do livro (caderneta, recados, cartela, alas,
-estandarte e mapa).
+estandarte, mapa e, do outro lado, o livro de plantas).
 
 Saída: galetocraft/src/main/resources/assets/galetocraft/textures/gui/sprites/galetario/orelha_<nome>.png (16×16).
 Uso: python -I -X utf8 ferramentas/gerar_orelhas.py
@@ -115,6 +115,23 @@ ORELHAS = {
              "kkkk......kkkkkk",
              "................",
              "................"],
+    # o livro de plantas: um papel de obra desenrolado, com uma casa a lápis azul
+    "plantas": ["................",
+                ".kkkkkkkkkkkkkk.",
+                "kskccccccccccksk",
+                "kskcccccbccccksk",
+                "kskccccbbbcccksk",
+                "kskcccbbcbbccksk",
+                "kskccbbcccbbcksk",
+                "kskcbbcccccbbksk",
+                "kskccbcccccbcksk",
+                "kskccbcbbbcbcksk",
+                "kskccbcbcbcbcksk",
+                "kskccbcbcbcbcksk",
+                "kskccbbbbbbbcksk",
+                "kskccccccccccksk",
+                ".kkkkkkkkkkkkkk.",
+                "................"],
 }
 
 for nome, linhas in ORELHAS.items():

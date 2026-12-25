@@ -3,6 +3,7 @@ package br.galetocraft.trabalho;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 import net.minecraft.core.BlockPos;
@@ -116,6 +117,14 @@ public final class Baus {
 				c.setItem(i, resto.split(Math.min(c.getMaxStackSize(resto), resto.getMaxStackSize())));
 		if (resto.getCount() != antes)
 			c.setChanged();
+	}
+
+	/** Olha cada pilha de cada baú, sem mexer em nada. */
+	public static void olhar(ServerLevel mundo, List<BlockPos> baus, Consumer<ItemStack> quem) {
+		for (Container c : semRepetir(mundo, baus))
+			for (int i = 0; i < c.getContainerSize(); i++)
+				if (!c.getItem(i).isEmpty())
+					quem.accept(c.getItem(i));
 	}
 
 	/** Quantos destes há ao todo. */

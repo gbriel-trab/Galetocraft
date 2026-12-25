@@ -6,6 +6,7 @@ import br.galetocraft.client.tela.TelaCartela;
 import br.galetocraft.client.tela.TelaEstandarte;
 import br.galetocraft.client.tela.TelaGaletario;
 import br.galetocraft.client.tela.TelaMapa;
+import br.galetocraft.client.tela.TelaPrancheta;
 import br.galetocraft.client.tela.TelaRecados;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.gui.screens.Screen;
@@ -32,6 +33,13 @@ public final class OrelhasCena implements CenaNoJogo {
 			palco.contexto.getInput().pressKey(InputConstants.KEY_ESCAPE);
 			palco.esperar(2);
 			palco.conferir(palco.noCliente(mc -> mc.screen instanceof TelaEstandarte), "Esc no mapa volta para a página do livro");
+			clicar(palco, livro(palco)[0] - 8, livro(palco)[1] + 24 + 8 + 10);
+			palco.conferir(palco.noCliente(mc -> mc.screen instanceof TelaPrancheta), "a orelha do outro lado abre o Livro de Plantas");
+			palco.esperar(40);
+			palco.foto("plantas_" + janela[0]);
+			palco.contexto.getInput().pressKey(InputConstants.KEY_ESCAPE);
+			palco.esperar(2);
+			palco.conferir(palco.noCliente(mc -> mc.screen instanceof TelaEstandarte), "Esc no Livro de Plantas volta para a página do livro");
 			abre(palco, 2, TelaCartela.class);
 			// a fita das plumas é a última do alto
 			clicar(palco, livro(palco)[0] + 380 - 24, livro(palco)[1] + 10);

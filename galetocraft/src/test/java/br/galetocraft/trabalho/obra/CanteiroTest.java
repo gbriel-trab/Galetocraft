@@ -65,12 +65,12 @@ class CanteiroTest {
 	}
 
 	private static void ateOFim(Canteiro c, TerrenoDeMentira t) {
-		for (int i = 0; i < 20000 && c.fase() != Canteiro.Fase.PRONTA; i++) {
+		for (int i = 0; i < 20000 && c.fase() != Fase.PRONTA; i++) {
 			assertNull(c.impede(t), c.casa().planta().id() + " parou: faltam " + Arrays.toString(c.falta()));
 			c.servir(t, 5);
 			t.passar(false);
 		}
-		assertEquals(Canteiro.Fase.PRONTA, c.fase(), c.casa().planta().id());
+		assertEquals(Fase.PRONTA, c.fase(), c.casa().planta().id());
 	}
 
 	private static void igualAPlanta(Encaixe casa, TerrenoDeMentira t) {
@@ -119,7 +119,7 @@ class CanteiroTest {
 			t.encher(custo(casa.planta()));
 			final int[] antes = t.estoque();
 			Canteiro c = new Canteiro(casa, false);
-			for (int i = 0; i < 20000 && c.fase() != Canteiro.Fase.PRONTA; i++) {
+			for (int i = 0; i < 20000 && c.fase() != Fase.PRONTA; i++) {
 				c.servir(t, 1 + sorte.nextInt(5));
 				t.passar(false);
 				if (sorte.nextInt(12) == 0)
@@ -132,6 +132,27 @@ class CanteiroTest {
 				assertEquals(antes[m.ordinal()] - casa.planta().custo(m), t.tudo()[m.ordinal()], casa.planta().id() + ": " + m);
 			assertEquals(0, t.voando());
 		}
+	}
+
+	/** O que se lê na tela: a casa pronta continua inteira depois de reabrir o mundo, e ao desfazer a conta desce até o fim. */
+	@Test
+	void aContaDeProntasSobrevive() {
+		final Encaixe casa = casas().getFirst();
+		final TerrenoDeMentira t = new TerrenoDeMentira();
+		t.encher(custo(casa.planta()));
+		Canteiro c = new Canteiro(casa, false);
+		ateOFim(c, t);
+		c = reabrir(c, t);
+		assertEquals(c.total(), c.prontas());
+		c.desfazer();
+		int antes = c.prontas();
+		assertTrue(antes > c.total() * 0.8 && antes <= c.total(), antes + " de " + c.total());
+		while (!c.desfeita(t)) {
+			c.servir(t, 1);
+			assertTrue(c.prontas() < antes || c.prontas() == 0, "desce: " + antes + " e " + c.prontas());
+			antes = c.prontas();
+		}
+		assertEquals(0, antes);
 	}
 
 	/** Sem material, ela faz o que dá, diz o que falta, e com exatamente isso ela acaba. */
@@ -177,7 +198,7 @@ class CanteiroTest {
 			if (sorte.nextInt(3) == 0)
 				ateOFim(c, t);
 			else
-				for (int i = sorte.nextInt(400); i > 0 && c.fase() != Canteiro.Fase.PRONTA; i--)
+				for (int i = sorte.nextInt(400); i > 0 && c.fase() != Fase.PRONTA; i--)
 					c.servir(t, 3);
 			c.desfazer();
 			for (int i = 0; i < 20000 && !c.desfeita(t); i++) {
@@ -228,10 +249,10 @@ class CanteiroTest {
 			final int[] quebrado = new int[7];
 			final Map<BlockPos, BlockState> dela = new HashMap<>();
 			Canteiro c = new Canteiro(casa, false);
-			while (c.fase() == Canteiro.Fase.LIMPAR)
+			while (c.fase() == Fase.LIMPAR)
 				c.servir(t, 1);
 			final List<Planta.Passo> passos = casa.planta().passos();
-			for (int i = 0; i < 20000 && c.fase() != Canteiro.Fase.PRONTA; i++) {
+			for (int i = 0; i < 20000 && c.fase() != Fase.PRONTA; i++) {
 				c.servir(t, 1 + sorte.nextInt(4));
 				t.passar(false);
 				if (i < 400) {
@@ -270,7 +291,7 @@ class CanteiroTest {
 					c = reabrir(c, t);
 			}
 			final String nome = casa.planta().id();
-			assertEquals(Canteiro.Fase.PRONTA, c.fase(), nome);
+			assertEquals(Fase.PRONTA, c.fase(), nome);
 			dela.forEach((p, s) -> assertEquals(s, t.getBlockState(p), nome + ": mexeu no que era dela"));
 			final int[] sobrou = t.tudo(), dePe = new int[7];
 			for (Planta.Passo passo : passos) {

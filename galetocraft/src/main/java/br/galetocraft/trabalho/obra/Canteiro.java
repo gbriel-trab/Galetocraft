@@ -5,7 +5,6 @@ import java.util.Arrays;
 import java.util.BitSet;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
 
@@ -21,7 +20,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.ExtraCodecs;
-import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.LevelReader;
@@ -40,17 +38,6 @@ import org.jspecify.annotations.Nullable;
  * foram os galetos que puseram: só esses se desfazem.
  */
 final class Canteiro {
-	enum Fase implements StringRepresentable {
-		LIMPAR, LEVANTAR, PRONTA, DESFAZER;
-
-		static final Codec<Fase> CODEC = StringRepresentable.fromEnum(Fase::values);
-
-		@Override
-		public String getSerializedName() {
-			return name().toLowerCase(Locale.ROOT);
-		}
-	}
-
 	/** Uma coisa a pôr de uma vez: um passo da planta ou um bloco do alicerce ({@code chao}). */
 	record Peca(int indice, BlockPos[] onde, BlockState[] estado, @Nullable CompoundTag memoria, int[] custo, boolean chao) {
 		/** A terra do alicerce é de graça, e fica quando a casa sai. */
@@ -171,9 +158,13 @@ final class Canteiro {
 		return foco;
 	}
 
-	/** Quantas peças já estão prontas, e quantas são. */
+	/** Quantas peças já estão prontas (ao desfazer, quantas ainda estão de pé), e quantas são. */
 	int prontas() {
-		return Math.min(prontas, total());
+		return Math.min(total(), switch (fase) {
+			case PRONTA -> total();
+			case DESFAZER -> nossos.cardinality();
+			default -> prontas;
+		});
 	}
 
 	int total() {
@@ -197,6 +188,12 @@ final class Canteiro {
 
 	/** Olha a obra inteira outra vez: o que falta, o que alguém quebrou, e se já há material para o que ficou para trás. */
 	void conferir(Terreno t) {
+		if (fase == Fase.LIMPAR) { // antes da primeira parede falta a casa inteira, menos o que já há nos baús
+			final int[] ha = gratis ? MUITO : t.estoque();
+			falta = new int[NADA.length];
+			for (Material m : Material.values())
+				falta[m.ordinal()] = Math.max(0, planta.custo(m) - ha[m.ordinal()]);
+		}
 		if (fase != Fase.LEVANTAR)
 			return;
 		alicerce = faltaDeChao(t.mundo());
@@ -400,7 +397,6 @@ final class Canteiro {
 	}
 
 	private void terminar(Terreno t) {
-		prontas = pecas.size();
 		trocado(t);
 		passar(Fase.PRONTA);
 	}

@@ -46,6 +46,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.AABB;
 import org.jspecify.annotations.Nullable;
 
@@ -132,13 +133,20 @@ public final class Turma {
 		return Math.max(Math.abs(p.getX() - aqui.getX()), Math.abs(p.getZ() - aqui.getZ())) <= casa.base().raio() && Math.abs(p.getY() - aqui.getY()) <= ALTURA;
 	}
 
+	/** Algum pedaço desta caixa está dentro da base? */
+	public boolean alcanca(BoundingBox caixa) {
+		final BlockPos aqui = casa.getBlockPos();
+		final int raio = casa.base().raio();
+		return caixa.intersects(new BoundingBox(aqui.getX() - raio, aqui.getY() - ALTURA, aqui.getZ() - raio, aqui.getX() + raio, aqui.getY() + ALTURA, aqui.getZ() + raio));
+	}
+
 	/** Os postos desta base, do mais perto do poleiro para o mais longe. */
 	public List<PostoMemoria> postos() {
 		return postos;
 	}
 
 	/** Os baús da base agora. Os que ficam mais perto do poleiro de outra pessoa são dela. */
-	List<BlockPos> baus(ServerLevel mundo) {
+	public List<BlockPos> baus(ServerLevel mundo) {
 		final List<PoleiroMemoria> dosOutros = Moradores.poleiros(mundo).filter(o -> !o.daVila() && o.dono() != null && !o.dono().equals(casa.dono())).toList();
 		return Baus.perto(mundo, casa.getBlockPos(), casa.base().raio(), ALTURA).stream()
 				.filter(b -> dosOutros.stream().noneMatch(o -> o.getBlockPos().distSqr(b) < casa.getBlockPos().distSqr(b))).toList();

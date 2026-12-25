@@ -132,7 +132,12 @@ public abstract class PostoMemoria extends BlockEntity implements Ponto {
 		if (!ligado)
 			return Parado.DESLIGADO;
 		final Parado p = impede(mundo);
-		return p != null ? p : turma.isEmpty() ? Parado.SEM_GENTE : ritmo(mundo) <= 0 ? Parado.DORMINDO : null;
+		return p != null ? p : ajudado(mundo) ? null : turma.isEmpty() ? Parado.SEM_GENTE : ritmo(mundo) <= 0 ? Parado.DORMINDO : null;
+	}
+
+	/** Alguém de fora da turma está fazendo o serviço agora? */
+	protected boolean ajudado(ServerLevel mundo) {
+		return false;
 	}
 
 	/** O ritmo de todos os que estão acordados agora, somado. */
