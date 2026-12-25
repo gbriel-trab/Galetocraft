@@ -554,7 +554,7 @@ abstract class Rotina {
 			prosear(mundo, agora, p);
 		if (p == null || conversa != null || resposta >= 0 || agora < proximoOi || voltando)
 			return;
-		final String quando = oi(mundo, Povo.hora(mundo)); // nulo: só acena
+		final String quando = companhia() != null ? null : oi(mundo, Povo.hora(mundo)); // nulo: só acena, como quem vende e quem está de prosa
 		if (!Povo.podeCumprimentar(p.getUUID(), agora, quando != null))
 			return;
 		proximoOi = agora + DadosDaVila.OI_DE_NOVO + sorte.nextInt(DadosDaVila.OI_DE_NOVO / 2);

@@ -1027,16 +1027,31 @@ public final class VilaCena implements CenaNoJogo {
 		palco.conferirIgual(0L, palco.noServidor(p -> AcessoVilas.acordados((ServerLevel) p.level()).stream().filter(g -> AcessoVilas.casa(g).getX() >= x).count()), "tirados os capachos, ninguém deles fica para trás");
 	}
 
-	/** Parado no meio do largo mais cheio, numa manhã inteira: os bons-dias não podem abafar as conversas. */
+	/** O que se ouve numa cidade, parado no largo e indo de um em um: os bons-dias não podem abafar as conversas. */
 	private static void ouvido(Palco palco, Lugar l) {
 		naPraca(palco, l);
 		palco.comando("time set 3000");
 		Relogio.acelerar(palco, 400);
 		olhar(palco, l.ponto(0, 1.62, 6), l.ponto(0, 1.6, 0));
+		escutar(palco, "parado no largo", 0);
+		palco.comando("time set 3000");
+		escutar(palco, "de um em um", 10);
+	}
+
+	/** Dez minutos de ouvido aberto. De tantos em tantos segundos (0: nunca) ele vai até outra pessoa. */
+	private static void escutar(Palco palco, String como, int troca) {
 		final Map<String, Integer> ouvidas = new TreeMap<>();
 		final Map<UUID, Component> disse = new HashMap<>();
 		final List<Integer> pares = new ArrayList<>();
-		for (int i = 0; i < 300; i++) {
+		for (int i = 0; i < 600; i++) {
+			if (i == 300)
+				palco.comando("time set 3000");
+			if (troca > 0 && i % troca == 0) {
+				final int vez = i / troca;
+				final Vec3[] vista = palco.noServidor(p -> aoLado(p, vez));
+				if (vista != null)
+					olhar(palco, vista[0], vista[1]);
+			}
 			Relogio.acelerar(palco, 20);
 			palco.fazerNoServidor(p -> {
 				int perto = 0;
@@ -1050,10 +1065,25 @@ public final class VilaCena implements CenaNoJogo {
 				pares.add(perto / 2);
 			});
 		}
-		palco.log("ouvido em cinco minutos no largo: " + ouvidas + "; pares de prosa a até 6 blocos: " + pares.stream().mapToInt(n -> n).summaryStatistics());
-		palco.conferir(ouvidas.getOrDefault("prosa", 0) >= 6, "no largo da cidade dá para ouvir conversa");
-		palco.conferir(ouvidas.getOrDefault("oi", 0) >= 6, "e há quem dê bom-dia");
+		palco.log("ouvido em dez minutos, " + como + ": " + ouvidas + "; pares de prosa a até 6 blocos: " + pares.stream().mapToInt(n -> n).summaryStatistics());
+		palco.conferir(ouvidas.getOrDefault("prosa", 0) >= 8, como + " dá para ouvir conversa");
+		palco.conferir(ouvidas.getOrDefault("oi", 0) >= 8, como + " há quem dê bom-dia");
 	}
+
+	/** Três blocos à frente de alguém que está na rua, e para onde olhar. */
+	private static Vec3[] aoLado(ServerPlayer p, int vez) {
+		final List<PovoEntity> gente = AcessoVilas.acordados((ServerLevel) p.level()).stream().filter(e -> e.oficio() == Oficio.MORADOR).sorted(Comparator.comparing(PovoEntity::getUUID)).toList();
+		for (int i = 0; i < gente.size(); i++) {
+			final PovoEntity e = gente.get((vez * 7 + i) % gente.size());
+			for (int giro = 0; giro < 360; giro += 30) {
+				final Vec3 de = e.getEyePosition().add(new Vec3(3, 0, 0).yRot((float) Math.toRadians(giro)));
+				if (p.level().noBlockCollision(null, AABB.ofSize(de, 0.8, 1, 0.8)) && vistoInteiro(p, de, e))
+					return new Vec3[] { de, e.getEyePosition() };
+			}
+		}
+		return null;
+	}
+
 
 	/** Vinte jogadores de mentira, um em cada vila, todos acordados: o dia mais cheio de um servidor. */
 	private static void muitas(Palco palco) {
