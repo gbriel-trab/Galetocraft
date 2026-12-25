@@ -11,6 +11,7 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -21,11 +22,16 @@ import net.minecraft.world.level.block.entity.BlockEntity;
  */
 public final class PostoMenu extends AbstractContainerMenu {
 	/** O canto de cada parte da tela, em pontos: os nove espaços, a amostra e a bolsa. */
-	public static final int CAIXA_X = 107, CAIXA_Y = 30, AMOSTRA_X = 81, AMOSTRA_Y = 48, BOLSA_X = 8, BOLSA_Y = 103;
+	public static final int CAIXA_X = 107, CAIXA_Y = 30, AMOSTRA_X = 81, AMOSTRA_Y = 48, BOLSA_X = 8, BOLSA_Y = 111;
 	/** O botão de ligar e desligar o posto. */
 	public static final int LIGAR = 0;
 
 	static ExtendedScreenHandlerType<PostoMenu, Abertura> tipo;
+
+	/** Para o cliente dizer que tela abre com ele. */
+	public static MenuType<PostoMenu> tipo() {
+		return tipo;
+	}
 
 	/** O que a tela precisa saber para nascer igual à do servidor. */
 	public record Abertura(BlockPos onde, int espacos, boolean amostra) {

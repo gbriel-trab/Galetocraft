@@ -341,6 +341,11 @@ public abstract class PostoMemoria extends BlockEntity implements Ponto {
 		return a - Math.floor(a);
 	}
 
+	/** Quantos segundos faltam para o próximo serviço, arredondando para cima (0 = parado). */
+	public final int faltam() {
+		return velocidade <= 0 ? 0 : (int) Math.ceil((1 - barra(0)) / velocidade / 20);
+	}
+
 	@Override
 	public CompoundTag getUpdateTag(HolderLookup.Provider registros) {
 		final TagValueOutput saida = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registros);
