@@ -121,7 +121,7 @@ public class TelaGalista extends TelaBase {
 		e.xRot = -altura * 14;
 		final Quaternionf camera = new Quaternionf(), pose = new Quaternionf().rotateZ((float) Math.PI);
 		// o topo do chapéu fica a uns pixels da moldura, para qualquer altura de pessoa
-		final float meio = GalistaRenderer.altura(e.aparencia) * 2.226f - (RETRATO_A / 2f - 6) / ESCALA;
+		final float meio = e.alto - (RETRATO_A / 2f - 6) / ESCALA;
 		g.submitEntityRenderState(e, ESCALA, new Vector3f(0, meio, 0), pose, camera, x, y, x + RETRATO_L, y + RETRATO_A);
 	}
 }

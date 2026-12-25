@@ -17,6 +17,7 @@ import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.vila.Estrada;
 import br.galetocraft.vila.GenteEntity;
+import br.galetocraft.vila.Pessoa;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -56,6 +57,8 @@ public class GalistaEntity extends GenteEntity {
 	record Fala(Component frase, Component recado) {}
 
 	private static final EntityDataAccessor<Integer> APARENCIA = SynchedEntityData.defineId(GalistaEntity.class, EntityDataSerializers.INT);
+	/** {@link DadosGalista.Pessoa#cara} */
+	private static final EntityDataAccessor<String> CARA = SynchedEntityData.defineId(GalistaEntity.class, EntityDataSerializers.STRING);
 	private static final EntityDataAccessor<Boolean> BEBENDO = SynchedEntityData.defineId(GalistaEntity.class, EntityDataSerializers.BOOLEAN);
 	/** O balão em cima da cabeça. */
 	private static final EntityDataAccessor<Optional<Component>> FALA = SynchedEntityData.defineId(GalistaEntity.class, EntityDataSerializers.OPTIONAL_COMPONENT);
@@ -84,7 +87,7 @@ public class GalistaEntity extends GenteEntity {
 	/** Onde o jogador estava quando ele foi chamado, e o último lugar para onde ele fez caminho. */
 	private Vec3 chamado = Vec3.ZERO, destino = Vec3.ZERO;
 	private int ultimaRota;
-	private boolean cantou, gritou;
+	private boolean cantou, cumprimentou, gritou;
 	private int falaAte;
 	private final Deque<Fala> falas = new ArrayDeque<>();
 	private List<EquipeTreinador.Guardado> time = List.of();
@@ -115,6 +118,7 @@ public class GalistaEntity extends GenteEntity {
 	protected void defineSynchedData(SynchedEntityData.Builder b) {
 		super.defineSynchedData(b);
 		b.define(APARENCIA, 0);
+		b.define(CARA, "");
 		b.define(BEBENDO, false);
 		b.define(FALA, Optional.empty());
 	}
@@ -129,6 +133,7 @@ public class GalistaEntity extends GenteEntity {
 	/** Quem ele é e que galetos traz (os mesmos que vão lutar). O nome só aparece para quem olha para ele. */
 	public void definir(DadosGalista.Pessoa pessoa, List<EquipeTreinador.Guardado> galetos) {
 		entityData.set(APARENCIA, pessoa.aparencia().ordinal());
+		entityData.set(CARA, pessoa.cara());
 		setCustomName(Component.literal(pessoa.nome()));
 		this.time = List.copyOf(galetos);
 		this.passo = PASSO_MAX;
@@ -141,6 +146,11 @@ public class GalistaEntity extends GenteEntity {
 
 	public Aparencia aparencia() {
 		return Aparencia.de(entityData.get(APARENCIA));
+	}
+
+	/** {@link DadosGalista.Pessoa#cara} */
+	public String cara() {
+		return entityData.get(CARA);
 	}
 
 	public String nome() {
@@ -315,7 +325,7 @@ public class GalistaEntity extends GenteEntity {
 			getLookControl().setLookAt(p, 30, 30);
 		if (GerenciadorRinhas.emRinha(p) || GerenciadorRinhas.emCena(p))
 			desde = tickCount; // ele não grita nem se cansa enquanto o jogador está ocupado com outra Rinha
-		else if (!gritou && longe < OUVE && tickCount - desde > 8)
+		else if (!gritou && longe < OUVE && tickCount - desde > 8 && fala() == null)
 			gritar();
 		else if (tickCount - desde > DadosGalista.get().espera()) {
 			if (longe < OUVE)
@@ -324,8 +334,14 @@ public class GalistaEntity extends GenteEntity {
 		}
 	}
 
-	/** Grita o desafio, e o galeto de quem ele falou canta junto. */
+	/** Quem é de um povo do mundo primeiro cumprimenta como na terra dele. Depois grita o desafio, e o galeto de quem ele falou canta junto. */
 	private void gritar() {
+		final String oi = "povo." + Pessoa.povo(cara()) + ".oi.1"; // o primeiro da lista serve em qualquer lugar
+		if (!cumprimentou && Textos.tem(oi)) {
+			cumprimentou = true;
+			falar(Textos.t(oi));
+			return;
+		}
 		gritou = true;
 		desde = tickCount;
 		final int i = getRandom().nextInt(time.size());
