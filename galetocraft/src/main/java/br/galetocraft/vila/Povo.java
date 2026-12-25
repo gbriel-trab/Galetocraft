@@ -48,8 +48,8 @@ final class Povo {
 
 	private static final Set<PovoEntity> ACORDADOS = new HashSet<>();
 	private static final Set<LugarMemoria> CASAS = new HashSet<>();
-	/** Até quando cada jogador já tem uma fala para ouvir. */
-	private static final Map<UUID, Long> OUVINDO = new HashMap<>();
+	/** Até quando cada jogador já tem uma fala para ouvir, e até quando ninguém mais o cumprimenta. */
+	private static final Map<UUID, Long> OUVINDO = new HashMap<>(), CUMPRIMENTADO = new HashMap<>();
 	/** O último tick em que alguém procurou caminho: um por tick, para uma cidade inteira não pensar ao mesmo tempo. */
 	private static long caminho = -1;
 
@@ -60,9 +60,13 @@ final class Povo {
 			ACORDADOS.clear();
 			CASAS.clear();
 			OUVINDO.clear();
+			CUMPRIMENTADO.clear();
 			caminho = -1;
 		});
-		ServerPlayerEvents.LEAVE.register(p -> OUVINDO.remove(p.getUUID()));
+		ServerPlayerEvents.LEAVE.register(p -> {
+			OUVINDO.remove(p.getUUID());
+			CUMPRIMENTADO.remove(p.getUUID());
+		});
 	}
 
 	// ---------------------------------------------------------------- quem existe
@@ -95,12 +99,27 @@ final class Povo {
 	}
 
 	/** Este jogador pode ouvir uma fala deste tamanho agora? Se pode, já conta: uma rua inteira não fala em coro. */
-	static boolean podeOuvir(ServerPlayer p, int ticks) {
-		final long agora = p.level().getGameTime(), ate = OUVINDO.getOrDefault(p.getUUID(), 0L);
-		if (agora < ate && ate - agora < DIA)
+	static boolean podeOuvir(UUID jogador, long agora, int ticks) {
+		if (!passou(OUVINDO, jogador, agora))
 			return false;
-		OUVINDO.put(p.getUUID(), agora + ticks);
+		OUVINDO.put(jogador, agora + ticks);
 		return true;
+	}
+
+	/**
+	 * Alguém pode cumprimentar este jogador agora? Se pode, já conta. No largo cheio sempre há mais um para dar bom-dia: entre um e outro
+	 * sobra tempo de ouvir quem está de prosa, e quem só acena não cala ninguém.
+	 */
+	static boolean podeCumprimentar(UUID jogador, long agora, boolean falando) {
+		if (!passou(CUMPRIMENTADO, jogador, agora) || falando && !podeOuvir(jogador, agora, Rotina.FALA))
+			return false;
+		CUMPRIMENTADO.put(jogador, agora + DadosDaVila.OI_POR_JOGADOR);
+		return true;
+	}
+
+	private static boolean passou(Map<UUID, Long> marca, UUID jogador, long agora) {
+		final long ate = marca.getOrDefault(jogador, 0L);
+		return agora >= ate || ate - agora >= DIA; // um dia à frente é marca de outro mundo
 	}
 
 	/** Quantas pessoas, fora esta, estão no meio do largo ou (se não é só quem já chegou) a caminho dele. */

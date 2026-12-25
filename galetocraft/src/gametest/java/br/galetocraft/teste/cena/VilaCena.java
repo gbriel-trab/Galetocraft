@@ -1,5 +1,7 @@
 package br.galetocraft.teste.cena;
 
+import java.lang.management.ManagementFactory;
+import java.lang.management.ThreadMXBean;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -10,6 +12,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -37,6 +40,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -70,11 +74,14 @@ import org.lwjgl.opengl.GL11;
 
 /**
  * As vilas de pé num mundo plano: um sítio, uma vila e uma cidade inteiros, com a gente vivendo o dia. GALETO_VILA=sitio,cidade
- * escolhe quais (custo mede a geração; lotada, só a cidade com o mundo cheio de gente; muitas, vinte vilas com alguém em cada uma);
+ * escolhe quais (custo mede a geração; lotada, só a cidade com o mundo cheio de gente; muitas, vinte vilas com alguém em cada uma;
+ * ouvido, o que se ouve parado no largo da cidade);
  * GALETO_ESTILO troca o estilo (fazenda). As fotos são do alto, da rua e de dentro, de dia, à tardinha e de noite.
  */
 public final class VilaCena implements CenaNoJogo {
 	private static final String ESTILO = System.getenv().getOrDefault("GALETO_ESTILO", "fazenda");
+	/** O peso é contado no tempo do processador: o de parede cresce com o que mais a máquina estiver fazendo. */
+	private static final ThreadMXBean TRABALHO = ManagementFactory.getThreadMXBean();
 	/** Quantos moradores se veem, no mínimo, de qualquer beira do largo durante o dia. */
 	private static final Map<String, Integer> A_VISTA = Map.of("sitio", 1, "vila", 3, "cidade", 6);
 	/** RAIO: em pedaços do mundo, o que a maior das vilas alcança. */
@@ -116,6 +123,8 @@ public final class VilaCena implements CenaNoJogo {
 			naPraca(palco, l);
 			lotada(palco, l);
 		}
+		if (quais.contains("ouvido"))
+			ouvido(palco, erguer(palco, "cidade", 5000, 0));
 		if (quais.contains("custo"))
 			custoDeGerar(palco);
 		if (quais.contains("muitas"))
@@ -1018,6 +1027,34 @@ public final class VilaCena implements CenaNoJogo {
 		palco.conferirIgual(0L, palco.noServidor(p -> AcessoVilas.acordados((ServerLevel) p.level()).stream().filter(g -> AcessoVilas.casa(g).getX() >= x).count()), "tirados os capachos, ninguém deles fica para trás");
 	}
 
+	/** Parado no meio do largo mais cheio, numa manhã inteira: os bons-dias não podem abafar as conversas. */
+	private static void ouvido(Palco palco, Lugar l) {
+		naPraca(palco, l);
+		palco.comando("time set 3000");
+		Relogio.acelerar(palco, 400);
+		olhar(palco, l.ponto(0, 1.62, 6), l.ponto(0, 1.6, 0));
+		final Map<String, Integer> ouvidas = new TreeMap<>();
+		final Map<UUID, Component> disse = new HashMap<>();
+		final List<Integer> pares = new ArrayList<>();
+		for (int i = 0; i < 300; i++) {
+			Relogio.acelerar(palco, 20);
+			palco.fazerNoServidor(p -> {
+				int perto = 0;
+				for (PovoEntity e : p.level().getEntitiesOfClass(PovoEntity.class, p.getBoundingBox().inflate(9))) {
+					final Component fala = e.fala();
+					if (!fala.equals(disse.put(e.getUUID(), fala)) && fala.getContents() instanceof TranslatableContents t)
+						ouvidas.merge(t.getKey().split("\\.")[2], 1, Integer::sum);
+					if (AcessoVilas.companhia(e) != null && e.closerThan(p, 6))
+						perto++;
+				}
+				pares.add(perto / 2);
+			});
+		}
+		palco.log("ouvido em cinco minutos no largo: " + ouvidas + "; pares de prosa a até 6 blocos: " + pares.stream().mapToInt(n -> n).summaryStatistics());
+		palco.conferir(ouvidas.getOrDefault("prosa", 0) >= 6, "no largo da cidade dá para ouvir conversa");
+		palco.conferir(ouvidas.getOrDefault("oi", 0) >= 6, "e há quem dê bom-dia");
+	}
+
 	/** Vinte jogadores de mentira, um em cada vila, todos acordados: o dia mais cheio de um servidor. */
 	private static void muitas(Palco palco) {
 		final int quantas = 20, passo = 320, x0 = 20000;
@@ -1089,9 +1126,9 @@ public final class VilaCena implements CenaNoJogo {
 				final long[] t = new long[80];
 				for (int q = 0; q < t.length; q++) {
 					GL11.glFinish();
-					final long antes = System.nanoTime();
+					final long antes = TRABALHO.getCurrentThreadCpuTime();
 					mc.gameRenderer.render(mc.getDeltaTracker(), true);
-					t[q] = System.nanoTime() - antes;
+					t[q] = TRABALHO.getCurrentThreadCpuTime() - antes;
 				}
 				Arrays.sort(t);
 				return t[t.length / 2] / 1e6;
@@ -1108,9 +1145,9 @@ public final class VilaCena implements CenaNoJogo {
 			final int de = feito;
 			palco.fazerNoServidor(p -> {
 				for (int i = de; i < de + 40; i++) {
-					final long antes = System.nanoTime();
+					final long antes = TRABALHO.getCurrentThreadCpuTime();
 					p.level().getServer().tickServer(() -> true);
-					t[i] = System.nanoTime() - antes;
+					t[i] = TRABALHO.getCurrentThreadCpuTime() - antes;
 				}
 			});
 			palco.esperar(1);
