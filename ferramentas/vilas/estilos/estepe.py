@@ -492,7 +492,7 @@ def ger_da_musica(c):
         lampiao(p, e, x, y, z)
     p.por(0, y, 16, FENO).por(1, y, 17, FENO).por(0, y, 17, FENO).por(0, y + 1, 17, FENO).por(16, y, 17, "barrel[facing=up]").por(15, y, 17, "barrel[facing=up]").por(16, y + 1, 17, "barrel[facing=up]").por(16, y, 16, "water_cauldron[level=3]")
     em_volta(p, 7, .5)
-    p.marcar("ponto", 8, y, 0).marcar("ponto", 8, y, 5)
+    p.marcar("ponto", 8, y, 0).marcar("ponto", 13, y, 1)
     return p.fechar()
 
 
@@ -531,7 +531,7 @@ def patio_do_feltro(c):
     lampiao(p, e, 1, y, 0), lampiao(p, e, 17, y, 0)
     banco(p, 2, y, 7, "north", e.madeira), banco(p, 9, y, 8, "north", e.madeira)
     em_volta(p, 8, .4)
-    p.marcar("ponto", 9, y, 7).marcar("ponto", 4, y, 7).marcar("ponto", 14, y, 7)
+    p.marcar("ponto", 9, y, 7).marcar("ponto", 4, y, 7).marcar("ponto", 12, y, 7)
     return p.fechar()
 
 
@@ -540,7 +540,7 @@ def ger_na_carroca(c):
     """Uma casa inteira que viaja: o estrado sobre seis rodas, o ger da vila em cima e, na frente, os varais à espera de doze galetos."""
     e, C = E, CHAO
     p = Peca(21, 28, 19)
-    P, y, cx, cz = C + 5, C + 6, 12, 11                                         # o estrado e a altura dos pés em cima dele
+    P, y, cx, cz = C + 4, C + 5, 12, 11                                         # o estrado e a altura dos pés em cima dele
     escuro, tabua = "dark_oak_planks", mistura("spruce_planks*3|stripped_spruce_wood")
     # estrado: vigas embaixo, tábua em cima
     p.encher((4, P, 6), (20, P, 16), tabua).encher((10, P, 5), (14, P, 5), tabua)
@@ -549,21 +549,22 @@ def ger_na_carroca(c):
             p.por(x, P, z, "stripped_dark_oak_log[axis=x]")
     for x in (6, 12, 18):
         p.encher((x, C + 3, 5), (x, C + 3, 17), "stripped_dark_oak_log[axis=z]")
-        for z in (7, 11, 15):
-            p.encher((x, C + 4, z), (x, C + 4, z), escuro)
     for z in (8, 14):
-        p.encher((4, C + 4, z), (20, C + 4, z), "dark_oak_slab[type=top]")
+        for x in range(4, 21):
+            if x not in (6, 12, 18):
+                p.por(x, C + 3, z, "dark_oak_slab[type=top]")
     for x in (6, 12, 18):
         for z in (5, 17):
             if (x, z) != (12, 5):
                 roda_de_carroca(p, x, C + 3, z)
     p.por(12, C + 3, 5, "air")
     # escada larga da frente, com corrimão
-    escadaria(p, 12, C + 1, 0, "south", 3, 5, "spruce", "spruce_planks", "spruce_fence")
+    escadaria(p, 12, C + 1, 1, "south", 3, 4, "spruce", "spruce_planks", "spruce_fence")
     # varais e a canga, no chão do lado da frente da carroça
     for z in (8, 14):
-        for x, h in ((3, 4), (2, 3), (1, 2)):
+        for x, h in ((3, 3), (2, 2)):
             p.por(x, C + h, z, "spruce_stairs[facing=east]").por(x, C + h - 1, z, "spruce_stairs[facing=west,half=top]")
+        p.por(1, C + 1, z, "stripped_spruce_log[axis=x]")
     p.encher((0, C + 1, 7), (0, C + 1, 15), "stripped_dark_oak_log[axis=z]")
     for z in (9, 11, 13):
         p.por(0, C + 2, z, "spruce_fence")
@@ -591,7 +592,7 @@ def ger_na_carroca(c):
         p.por(x, C + 1, z, b)
     p.por(8, C + 2, 8, "barrel[facing=up]").por(15, C + 2, 13, FENO)
     for x in (9, 15):
-        p.por(x, C + 4, 6, "lantern[hanging=true]")
+        p.por(x, C + 3, 6, "lantern[hanging=true]")
     # terreiro em volta
     p.encher((10, C, 0), (14, C, 4), BATIDO)
     for x in range(21):
@@ -601,7 +602,7 @@ def ger_na_carroca(c):
     em_volta(p, 9, .4)
     lampiao(p, e, 9, C + 1, 1), lampiao(p, e, 15, C + 1, 1)
     ladrilho(p, 7, C, 2)
-    p.marcar("ponto", 7, C + 1, 1).marcar("ponto", cx, y, cz - 3)
+    p.marcar("ponto", 7, C + 1, 1).marcar("ponto", 11, y, 5)
     return p.fechar()
 
 

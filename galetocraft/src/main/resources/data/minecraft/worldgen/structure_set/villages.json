@@ -57,6 +57,14 @@
 		{
 			"structure": "galetocraft:vila_serra",
 			"weight": 2
+		},
+		{
+			"structure": "galetocraft:sitio_estepe",
+			"weight": 12
+		},
+		{
+			"structure": "galetocraft:vila_estepe",
+			"weight": 8
 		}
 	]
 }
