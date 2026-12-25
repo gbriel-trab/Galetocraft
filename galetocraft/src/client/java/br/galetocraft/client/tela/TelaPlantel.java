@@ -205,6 +205,8 @@ public class TelaPlantel extends TelaBase {
 	private void tocar(Lugar l, int mx, int my) {
 		if (naMao != null)
 			soltar(l, mx, my);
+		else if (l.quem() == null)
+			return; // outro clique antes do desenho seguinte: quem estava na mão já foi solto
 		else if (comShift)
 			pedir(l.noBando() ? "guardar" : "levar", l.quem().id(), null);
 		else
@@ -214,6 +216,8 @@ public class TelaPlantel extends TelaBase {
 	/** Solta quem está no mouse neste lugar (null = fora de tudo: ele volta para onde estava). */
 	private void soltar(Lugar onde, double mx, double my) {
 		final Lugar de = naMao;
+		if (de == null) // a placa, clicada duas vezes antes do desenho seguinte
+			return;
 		naMao = null;
 		final UUID quem = de.quem().id(), outro = onde == null || onde.quem() == null ? null : onde.quem().id();
 		if (onde == null || quem.equals(outro) || !de.noBando() && !onde.noBando())
