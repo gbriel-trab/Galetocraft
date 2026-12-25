@@ -372,11 +372,12 @@ class Boneco:
 
 # ---------------------------------------------------------------- rosto
 
-def rosto(c, pele, olho="#3A2416", sobrancelha="#2A1A12", boca=None, idade=0, bochecha=None, bravo=0, olhar=4, moca=False):
+def rosto(c, pele, olho="#3A2416", sobrancelha="#2A1A12", boca=None, idade=0, bochecha=None, bravo=0, olhar=4, moca=False, cilio=None):
     """Rosto de duas cores por olho (branco e íris), como nos galistas aprovados. {@code c}: a caixa da cabeça (8 de largura).
 
     {@code bravo}: 1 junta as sobrancelhas; -1 levanta. {@code idade}: 1 ou 2 marca as rugas. {@code olhar}: a altura dos olhos.
-    {@code moca}: boca pequena, cílio marcado e nada de sombra debaixo dos olhos.
+    {@code moca}: boca pequena, cílio marcado e nada de sombra debaixo dos olhos. {@code cilio}: a cor dele; sem ela, é a do olho,
+    que serve para os escuros (em olho claro o cílio ficaria azul ou verde, como pintura).
     """
     c.pintar(pele, "pele")
     f = lambda x, y, k: c.ponto("frente", x, y, k)
@@ -386,7 +387,7 @@ def rosto(c, pele, olho="#3A2416", sobrancelha="#2A1A12", boca=None, idade=0, bo
         f(fora, y, branco), f(dentro, y, olho)
         f(fora, y - 1, tom(sobrancelha, 0.05 if bravo < 1 else -0.05)), f(dentro, y - 1, mistura(sobrancelha, pele, 0.10 if bravo > 0 else 0.45))
         if moca:
-            f(fora, y - 1, tom(olho, -0.55)), f(dentro, y - 1, tom(olho, -0.45)), f(fora, y - 2, mistura(sobrancelha, pele, 0.35)), f(dentro, y - 2, mistura(sobrancelha, pele, 0.55))
+            f(fora, y - 1, tom(cilio or olho, -0.55)), f(dentro, y - 1, tom(cilio or olho, -0.45)), f(fora, y - 2, mistura(sobrancelha, pele, 0.35)), f(dentro, y - 2, mistura(sobrancelha, pele, 0.55))
         else:
             f(fora, y + 1, tom(pele, -0.10)), f(dentro, y + 1, tom(pele, -0.06))
         if bravo > 0:

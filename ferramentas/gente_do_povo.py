@@ -24,8 +24,8 @@ def bodega(v):
     b = Boneco(f"bodega_{v}")
     c = b.corpo()
     if v == 0:
-        pele, cab = PARDA, GRISALHO
-        rosto(c["cabeca"], pele, sobrancelha=cab, idade=1, bochecha="#C4583A")
+        pele, cab = ROSADA, GRISALHO
+        rosto(c["cabeca"], pele, olho=OLHO_AZUL, sobrancelha=cab, idade=1, bochecha="#C4583A")
         raiz(c, cab, 0, 4)
         c["cabeca"].pintar(tom(pele, 0.08), "pele", "cima")
         q = b.caixa("hat", (-4, 27, -4), (8, 3, 8), "coroa", inflar=0.4).pintar(cab, "cabelo")
@@ -97,18 +97,18 @@ def racao(v):
     b = Boneco(f"racao_{v}")
     c = b.corpo()
     if v == 0:
-        pele = MORENA
-        rosto(c["cabeca"], pele, sobrancelha=RUIVO, bochecha="#D86A4A")
-        curto(b, c, RUIVO)
-        q = b.caixa("head", (-4, 24, -4), (8, 2, 8), "barbinha", inflar=0.2).pintar(RUIVO, "cabelo")
+        pele = ROSADA
+        rosto(c["cabeca"], pele, olho=OLHO_VERDE, sobrancelha=ACOBREADO, bochecha="#D86A4A")
+        curto(b, c, ACOBREADO)
+        q = b.caixa("head", (-4, 24, -4), (8, 2, 8), "barbinha", inflar=0.2).pintar(ACOBREADO, "cabelo")
         cortar(q, "cima", 0, 0, 7, 7), cortar(q, "tras", 0, 0, 7, 1), cortar(q, "frente", 1, 0, 6, 0), cortar(q, "direita", 0, 0, 4, 1), cortar(q, "esquerda", 3, 0, 7, 1)
         camisa(b, c, "#E9DFC8", pele)
         xadrez(c["corpo"], "#C8503A")
         jeans = "#3E5E8C"
     else:
-        pele = CANELA
-        rosto(c["cabeca"], pele, sobrancelha=CAFE, moca=True, bochecha="#C4583A")
-        tranca(b, c, CAFE, "#F2B632", -1)
+        pele = AREIA
+        rosto(c["cabeca"], pele, olho=OLHO_PRETO, sobrancelha=PRETO, moca=True, bochecha="#C4583A")
+        tranca(b, c, PRETO, "#F2B632", -1)
         camisa(b, c, "#F2C84A", pele)
         bolinhas(c["corpo"], "#FFF3CE")
         jeans = "#2F6A62"
@@ -140,14 +140,14 @@ def ferraria(v):
     """Ferreiro: avental de couro chamuscado, óculos de forja na testa, luvas e o martelo na cinta."""
     b = Boneco(f"ferraria_{v}")
     c = b.corpo(tronco=(10, 12, 5) if v == 0 else (8, 12, 4), braco=(4, 12, 4))
-    pele = (NEGRA, PARDA)[v]
+    pele = (EBANO, PORCELANA)[v]
     if v == 0:
-        rosto(c["cabeca"], pele, sobrancelha=PRETO, bravo=1)
+        rosto(c["cabeca"], pele, olho=OLHO_PRETO, sobrancelha=PRETO, bravo=1)
         raiz(c, PRETO, 0, 2, 4)
         barba(b, PRETO, 2)
     else:
-        rosto(c["cabeca"], pele, sobrancelha=CASTANHO, moca=True, bochecha="#C4583A")
-        coque(b, c, CASTANHO, "#E8B23C")
+        rosto(c["cabeca"], pele, olho=OLHO_AZUL, cilio=CILIO, sobrancelha=tom(LOIRO, -0.35), moca=True, bochecha="#C4583A")
+        coque(b, c, LOIRO, "#E8B23C")
         c["cabeca"].ponto("frente", 6, 5, mistura(pele, "#1C1517", 0.6)), c["cabeca"].ponto("frente", 7, 6, mistura(pele, "#1C1517", 0.5))
     # óculos de forja
     q = b.caixa("hat", (-4, 29, -4), (8, 2, 8), "tira", inflar=0.5).pintar(COURO, "couro")
@@ -234,9 +234,9 @@ def armarinho(v):
     b = Boneco(f"armarinho_{v}")
     c = b.corpo(fino=True)
     if v == 0:
-        pele = CLARA
-        rosto(c["cabeca"], pele, sobrancelha=CASTANHO, idade=1, moca=True, bochecha="#E07A6A", boca="#B83A4A")
-        coque(b, c, CASTANHO, alto=29)
+        pele = PORCELANA
+        rosto(c["cabeca"], pele, olho=OLHO_VERDE, cilio=CILIO, sobrancelha=ACOBREADO, idade=1, moca=True, bochecha="#E07A6A", boca="#B83A4A")
+        coque(b, c, ACOBREADO, alto=29)
         for s, cor in ((-1, "#D8432E"), (1, "#2E8AB0")):  # agulhas de tricô no coque
             o = b.osso(f"agulha{s}", "hat", (0, 31, 5.5), (0, 0, 52 * s))
             b.caixa(o, (-0.5, 25, 5), (1, 13, 1), f"agulha{s}", inflar=-0.28).pintar("#E6E8EC", "metal")
@@ -311,9 +311,9 @@ def olaria(v):
     b = Boneco(f"olaria_{v}")
     c = b.corpo(fino=v == 0)
     barro = "#B5623A"
-    pele = (PARDA, MORENA)[v]
+    pele = (DOURADA, OLIVA)[v]
     if v == 0:
-        rosto(c["cabeca"], pele, sobrancelha=PRETO, moca=True, bochecha="#C4583A")
+        rosto(c["cabeca"], pele, olho=OLHO_PRETO, sobrancelha=PRETO, moca=True, bochecha="#C4583A")
         comprido(b, c, PRETO, 19)
         lenco_na_cabeca(b, "#E8D6B0", lambda q: listras(q, "#C8503A", passo=4), no="nenhum")
         b.caixa("hat", (-3, 32.4, -3), (6, 1, 6), "rodilha", inflar=0.3).pintar("#D8583A", "pano").linha(0, "#F2DDB0", passo=2)
@@ -322,7 +322,7 @@ def olaria(v):
         saia(b, c, "#4E6A8A", pele, estampa=lambda q: listras(q, "#6E8CB0", passo=3), barra="#E8D6B0")
         f = -4
     else:
-        rosto(c["cabeca"], pele, sobrancelha=CAFE, idade=1, bochecha="#D06A4A")
+        rosto(c["cabeca"], pele, olho=OLHO_MEL, sobrancelha=CAFE, idade=1, bochecha="#D06A4A")
         curto(b, c, CAFE), barba(b, CAFE)
         chapeu_de_palha(b, fita=barro, copa=3)
         camisa(b, c, "#7E9AA8", pele)
@@ -366,8 +366,8 @@ def barbearia(v):
     b = Boneco(f"barbearia_{v}")
     c = b.corpo(fino=v == 1)
     if v == 0:
-        pele = MORENA
-        rosto(c["cabeca"], pele, sobrancelha=PRETO, bochecha="#D86A4A")
+        pele = ROSADA
+        rosto(c["cabeca"], pele, olho=OLHO_MEL, sobrancelha=PRETO, bochecha="#D86A4A")
         curto(b, c, PRETO, 1)
         for lado in ("frente", "cima", "tras"):  # brilhantina
             for y in range(b.caixas["cabelo"].medida(lado)[1]):
@@ -466,9 +466,9 @@ def cordel(v):
             q.desenho(lado, 2, 4, [".aa.", "abba", "abba", ".aa."], {"a": "#E2C27A", "b": "#C8503A"})
         viola(b)
     else:
-        pele = CLARA
-        rosto(c["cabeca"], pele, sobrancelha=RUIVO, moca=True, bochecha="#E07A6A")
-        comprido(b, c, RUIVO, 18)
+        pele = PORCELANA
+        rosto(c["cabeca"], pele, olho=OLHO_VERDE, cilio=CILIO, sobrancelha=ACOBREADO, moca=True, bochecha="#E07A6A")
+        comprido(b, c, ACOBREADO, 18)
         r = random.Random(5)
         for x in (b.caixas["cabelao"], b.caixas["cabelo"]):  # cacheado
             for lado in LADOS:
@@ -476,7 +476,7 @@ def cordel(v):
                 for i in range(w):
                     for j in range(h):
                         if x.cor(lado, i, j)[3] and (i + j // 2) % 3 == 0:
-                            x.ponto(lado, i, j, tom(RUIVO, r.choice((0.28, 0.16, -0.3))))
+                            x.ponto(lado, i, j, tom(ACOBREADO, r.choice((0.28, 0.16, -0.3))))
         boina(b, "#2E6A5A"), oculos(b, "#2A2226", "#DCECF2")
         camisa(b, c, "#2A2A3E", pele, "pano", "dobrada", "#5A5A7A")
         saia(b, c, "#E0A030", pele, estampa=lambda q: chita(q, ("#C8303A", "#2E6EB0", "#F6F0E2"), semente=9), barra="#2A2A3E", cor_pe="#6E2E24")
@@ -525,8 +525,8 @@ def garimpo(v):
     b = Boneco(f"garimpo_{v}")
     c = b.corpo()
     if v == 0:
-        pele = MORENA
-        rosto(c["cabeca"], pele, sobrancelha=PRATA, idade=2, bochecha="#D8705A")
+        pele = ROSADA
+        rosto(c["cabeca"], pele, olho=OLHO_AZUL, sobrancelha=PRATA, idade=2, bochecha="#D8705A")
         curto(b, c, BRANCO), barba(b, BRANCO, 5), temporas(b)
         b.caixas["barba"].ponto("frente", 4, 1, "#FFD04A", True)  # o dente de ouro
         # chapéu surrado, de aba caída e remendo
@@ -542,9 +542,9 @@ def garimpo(v):
         cinto(b, "#4A3020")
         c["pe"].desenho("frente", 1, 4, ["ss", "ss"], {"s": "#8E7A4A"})
     else:
-        pele = PARDA
-        rosto(c["cabeca"], pele, sobrancelha=CAFE, moca=True, bochecha="#C4583A")
-        tranca(b, c, CAFE, "#E8B23C", 1, 15)
+        pele = DOURADA
+        rosto(c["cabeca"], pele, olho=OLHO_PRETO, sobrancelha=PRETO, moca=True, bochecha="#C4583A")
+        tranca(b, c, PRETO, "#E8B23C", 1, 15)
         lenco_na_cabeca(b, "#C8762A", lambda q: bolinhas(q, "#F6E0B0"), no="frente")
         # lupa de avaliar pedra num olho
         q = b.caixa("head", (0.7, 26.6, -5.4), (2, 2, 2), "lupa", inflar=0.25).pintar("#D8A83A", "metal").pintar("#8ED8E8", "liso", "frente")
@@ -716,8 +716,8 @@ def mascate(v):
     b = Boneco(f"mascate_{v}")
     c = b.corpo(fino=v == 1)
     if v == 0:
-        pele = MORENA
-        rosto(c["cabeca"], pele, sobrancelha=CAFE, bochecha="#D86A4A")
+        pele = OLIVA
+        rosto(c["cabeca"], pele, olho=OLHO_VERDE, sobrancelha=CAFE, bochecha="#D86A4A")
         curto(b, c, CAFE), bigode(b, CAFE, 2)
         # cartola gasta com pena e etiqueta de preço
         b.caixa("hat", (-6, 31, -6), (12, 1, 12), "aba").pintar("#3E5A4A", "pano").linha(0, "#2A3E34")
@@ -730,8 +730,8 @@ def mascate(v):
             q.ponto("frente", 2, y, "#F2D27A")
         calca(b, c, "#5A4A6E", cor_pe="#5E3420")
     else:
-        pele = NEGRA
-        rosto(c["cabeca"], pele, sobrancelha=PRETO, moca=True, bochecha="#B0483A")
+        pele = AMBAR
+        rosto(c["cabeca"], pele, olho=OLHO_MEL, cilio=CILIO, sobrancelha=PRETO, moca=True, bochecha="#B0483A")
         for lado in (-1, 1):
             tranca(b, c, PRETO, "#E0A030", lado, 15, -3.4, cabelo=lado < 0)
         q = b.caixa("hat", (-6, 31, -6), (12, 1, 12), "aba", giro=(-4, 0, 0), pivo=(0, 31, 0)).pintar("#B5522E", "pano").linha(0, "#7A2E1E")
@@ -898,8 +898,8 @@ def morador(v):
             b.balanca(o, "x", 3, 0.09, i, passo=14)
     elif v == 1:  # lavadeira, a trouxa na cabeça
         c = b.corpo(fino=True)
-        pele = PARDA
-        rosto(c["cabeca"], pele, sobrancelha=PRETO, moca=True, bochecha="#C8583A")
+        pele = AREIA
+        rosto(c["cabeca"], pele, olho=OLHO_PRETO, sobrancelha=PRETO, moca=True, bochecha="#C8583A")
         coque(b, c, PRETO, "#F2B632")
         b.caixa("hat", (-3, 32.4, -3), (6, 1, 6), "rodilha", inflar=0.3).pintar("#F2B632", "pano").linha(0, "#C8502A", passo=2)
         q = b.caixa("hat", (-6, 34, -5), (12, 6, 10), "trouxa").pintar("#F2EEE0", "linho")
@@ -945,8 +945,8 @@ def morador(v):
             b.caixa(osso, (x + 1, 2, 2.4), (2, 1, 2), f"espora{x}").pintar("#D8DCE4", "metal")
     elif v == 3:  # vovó, com o novelo no bolso
         c = b.corpo(fino=True)
-        pele = CLARA
-        rosto(c["cabeca"], pele, sobrancelha=PRATA, idade=2, moca=True, bochecha="#E88A7A")
+        pele = PORCELANA
+        rosto(c["cabeca"], pele, olho=OLHO_AZUL, cilio=CILIO, sobrancelha=PRATA, idade=2, moca=True, bochecha="#E88A7A")
         coque(b, c, "#D8D2C6", "#C8503A", alto=29), oculos(b, "#7A3A4A")
         camisa(b, c, "#8E6AA8", pele, "pano", "longa", "#F6EBD0")
         saia(b, c, "#8E6AA8", pele, estampa=lambda q: chita(q, ("#F6EBD0", "#F2B0C0", "#F2D27A"), folha="#8EC08A", semente=31), barra="#F6EBD0", cor_pe="#5E3A4A")
@@ -961,8 +961,8 @@ def morador(v):
         q.franja("frente", sorte=3, maximo=1), listras(q, "#F6EBD0", ("frente",), 3, True)
         b.balanca(o, "x", 1.2, 0.06, passo=-10)
     elif v == 4:  # criança da pipa
-        pele = CANELA
-        c = crianca(b, pele, PRETO)
+        pele = DOURADA
+        c = crianca(b, pele, PRETO, OLHO_PRETO)
         k = c["cabeca"]
         k.pintar(PRETO, "cabelo", "cima").pintar(PRETO, "cabelo", "tras", y1=6).pintar(PRETO, "cabelo", ("direita", "esquerda"), y1=3).pintar(PRETO, "cabelo", "frente", y1=0)
         t = b.topo
@@ -996,8 +996,8 @@ def morador(v):
             b.balanca(r, "z", 6, 0.08, i * 0.8, passo=8, vento=8)
     elif v == 5:  # lavrador, a enxada no ombro
         c = b.corpo()
-        pele = RETINTA
-        rosto(c["cabeca"], pele, sobrancelha=PRETO, bochecha="#9A4030")
+        pele = NOITE
+        rosto(c["cabeca"], pele, olho=OLHO_PRETO, sobrancelha=PRETO, bochecha="#9A4030")
         curto(b, c, PRETO)
         chapeu_de_palha(b, "#CDA456", "#5E7A3E", copa=3)
         q = b.caixas["aba"]
