@@ -33,7 +33,7 @@ final class Veio {
 		final Deque<BlockPos> fila = new ArrayDeque<>();
 		vistos.add(daqui);
 		fila.add(daqui);
-		if (eh(mundo, daqui, qual))
+		if (eh(mundo, daqui, qual) && !encostaEmLava(mundo, daqui))
 			achados.add(daqui);
 		while (!fila.isEmpty() && achados.size() < limite)
 			Arvore.emVolta(fila.poll(), p -> {

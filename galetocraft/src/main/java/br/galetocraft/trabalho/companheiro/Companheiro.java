@@ -3,6 +3,7 @@ package br.galetocraft.trabalho.companheiro;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -92,8 +93,8 @@ public final class Companheiro {
 		}
 	}
 
-	/** A pessoa quebrou isto aqui: um tronco, um minério ou uma planta madura. */
-	private record Gesto(BlockPos onde, BlockState oque, Talento talento) {}
+	/** A pessoa quebrou isto aqui: um tronco, um minério ou uma planta madura. Das plantas, ficam anotadas todas, para nenhuma cova ficar vazia. */
+	private record Gesto(BlockPos onde, BlockState oque, Talento talento, Map<BlockPos, BlockState> plantas) {}
 
 	private static final Map<UUID, Lida> LIDAS = new HashMap<>();
 	/** Quando as plantas de cada pessoa deram o último pulo, na hora do mundo. */
@@ -319,8 +320,15 @@ public final class Companheiro {
 		if (g == null || t == null || Talentos.nivel(g, t) == 0)
 			return;
 		final Lida l = lida(quem, g.id());
-		if (l.tarefa == null || l.tarefa.total() > 0) // quem pesca ou cuida da fornalha só larga se for chamado
-			l.depois = new Gesto(p.immutable(), s, t);
+		if (l.tarefa != null && l.tarefa.total() == 0)
+			return; // quem pesca ou cuida da fornalha só larga se for chamado
+		final Map<BlockPos, BlockState> plantas = new LinkedHashMap<>();
+		if (t == Talento.PLANTIO) {
+			if (l.depois != null)
+				plantas.putAll(l.depois.plantas);
+			plantas.put(p.immutable(), s);
+		}
+		l.depois = new Gesto(p.immutable(), s, t, plantas);
 	}
 
 	private static boolean sozinho(ServerPlayer quem) {
@@ -333,7 +341,7 @@ public final class Companheiro {
 		return switch (gesto.talento) {
 			case LENHA -> Lenha.sozinho(quem, g, gesto.onde, gesto.oque);
 			case MINA -> Mina.seguir(quem, g, gesto.onde, gesto.oque);
-			default -> Plantio.colher(quem, g, gesto.onde, gesto.oque);
+			default -> Plantio.colher(quem, g, gesto.onde, gesto.plantas);
 		};
 	}
 

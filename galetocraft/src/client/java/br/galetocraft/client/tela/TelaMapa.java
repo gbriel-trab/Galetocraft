@@ -335,7 +335,7 @@ public class TelaMapa extends TelaBase {
 		for (int i = 0; i < 4; i++) {
 			final String nome = List.of("mais", "menos", "centro", "opcoes").get(i);
 			final Runnable acao = List.<Runnable>of(() -> aproximar(1, cx(), cy()), () -> aproximar(-1, cx(), cy()), this::centrar,
-					() -> minecraft.setScreen(new TelaSons(this, true))).get(i);
+					() -> minecraft.setScreen(new TelaSons(this, TelaSons.Parte.MAPA))).get(i);
 			if (botao(g, "mapa." + nome, meio + i * 20, i != 2 || solto, mx, my, acao))
 				dica(g, "mapa." + nome, font.split(Textos.t("mapa.botao." + nome), 190), x1(), meio + i * 20 + 14, mx, my);
 			sprite(g, "botao_" + nome, x1() + 4 + COLUNA / 2 - (i < 2 ? 3 : 4), meio + i * 20 + (i < 2 ? 6 : 5), i < 2 ? 7 : 9, i < 2 ? 7 : 9);

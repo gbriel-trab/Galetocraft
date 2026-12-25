@@ -27,6 +27,10 @@ final class AjudaNoPalco {
 		palco.semNinguem();
 		palco.comando("clear @p");
 		palco.comando("effect clear @p");
+		palco.fazerNoCliente(mc -> {
+			mc.getToastManager().clear();
+			mc.gui.getChat().clearMessages(true);
+		});
 		em(palco, 0.5, 0.5, new Vec3(0.5, -58.4, 20));
 	}
 

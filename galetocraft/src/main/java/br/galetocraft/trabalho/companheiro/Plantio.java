@@ -3,6 +3,7 @@ package br.galetocraft.trabalho.companheiro;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Predicate;
 
 import br.galetocraft.captura.EquipeTreinador.Guardado;
@@ -91,32 +92,33 @@ final class Plantio implements Ordem {
 	@Override
 	public @Nullable Tarefa comecar(ServerPlayer quem, Guardado galeto, BlockPos alvo, Direction face, ItemStack naMao) {
 		final BlockPos p = naRoca(quem.level(), alvo);
-		return p == null ? null : colher(quem, galeto, p, null);
+		return p == null ? null : colher(quem, galeto, p, Map.of());
 	}
 
 	/**
-	 * @param quebrada a planta madura que a pessoa acabou de quebrar aqui, para ele plantar de novo no lugar (null = nenhuma)
+	 * @param quebradas as plantas maduras que a pessoa acabou de quebrar, para ele plantar de novo no lugar
 	 */
-	static @Nullable Tarefa colher(ServerPlayer quem, Guardado galeto, BlockPos meio, @Nullable BlockState quebrada) {
-		final List<BlockPos> maduras = emVolta(meio, Medidas.de("colheita", Talentos.nivel(galeto, Talento.PLANTIO)), p -> Roca.madura(quem.level(), p));
-		if (quebrada != null && Roca.ehSemente(quebrada.getCloneItemStack(quem.level(), meio, false)))
-			maduras.add(meio);
-		return maduras.isEmpty() ? null : new Colher(maduras, meio, quebrada);
+	static @Nullable Tarefa colher(ServerPlayer quem, Guardado galeto, BlockPos meio, Map<BlockPos, BlockState> quebradas) {
+		final List<BlockPos> lugares = emVolta(meio, Medidas.de("colheita", Talentos.nivel(galeto, Talento.PLANTIO)), p -> Roca.madura(quem.level(), p));
+		quebradas.forEach((p, s) -> {
+			if (Roca.ehSemente(s.getCloneItemStack(quem.level(), p, false)))
+				lugares.add(p);
+		});
+		return lugares.isEmpty() ? null : new Colher(lugares, quebradas);
 	}
 
 	private static final class Colher extends Fila {
-		private final BlockPos meio;
-		private final @Nullable BlockState quebrada;
+		private final Map<BlockPos, BlockState> quebradas;
 
-		Colher(List<BlockPos> maduras, BlockPos meio, @Nullable BlockState quebrada) {
-			super(maduras, Medidas.um("ticks.colheita"));
-			this.meio = meio;
-			this.quebrada = quebrada;
+		Colher(List<BlockPos> lugares, Map<BlockPos, BlockState> quebradas) {
+			super(lugares, Medidas.um("ticks.colheita"));
+			this.quebradas = quebradas;
 		}
 
 		@Override
 		boolean fazer(ServerPlayer quem, ServerLevel mundo, BlockPos p) {
-			if (quebrada != null && p.equals(meio))
+			final BlockState quebrada = quebradas.get(p);
+			if (quebrada != null)
 				return replantar(quem, mundo, p, quebrada.getCloneItemStack(mundo, p, false));
 			final List<ItemStack> deu = Roca.colher(mundo, quem, p, quem.getMainHandItem(), Companheiro.corpo(quem));
 			if (deu == null)

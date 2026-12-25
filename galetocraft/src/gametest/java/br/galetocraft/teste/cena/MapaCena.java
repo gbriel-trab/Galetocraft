@@ -685,7 +685,7 @@ public final class MapaCena implements CenaNoJogo {
 
 	private void opcoes() {
 		palco.comando("effect give @p speed 30 0");
-		palco.fazerNoCliente(mc -> mc.setScreen(new TelaSons(null, true)));
+		palco.fazerNoCliente(mc -> mc.setScreen(new TelaSons(null, TelaSons.Parte.MAPA)));
 		palco.esperar(12);
 		Ponteiro.mover(palco, 2, 2);
 		palco.foto("10_opcoes");
@@ -711,7 +711,7 @@ public final class MapaCena implements CenaNoJogo {
 			p.fazerNoCliente(mc -> mc.setScreen(new TelaSons(null)));
 			p.esperar(12);
 			p.foto("10_ingles_sons");
-			p.fazerNoCliente(mc -> mc.setScreen(new TelaSons(null, true)));
+			p.fazerNoCliente(mc -> mc.setScreen(new TelaSons(null, TelaSons.Parte.MAPA)));
 			p.esperar(12);
 			Ponteiro.mover(p, centro(1, 2));
 			p.foto("10_ingles_mapa");

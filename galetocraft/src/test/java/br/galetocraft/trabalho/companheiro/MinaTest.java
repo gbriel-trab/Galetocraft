@@ -45,6 +45,7 @@ class MinaTest {
 	void minerioEncostadoEmLavaFica() {
 		final MundoDeMentira m = montanha().encher(0, 10, 0, 3, 10, 0, Blocks.DIAMOND_ORE).por(2, 11, 0, Blocks.LAVA);
 		assertEquals(List.of(AQUI, AQUI.east(), AQUI.east(3)), veio(m, 64));
+		assertEquals(List.of(AQUI.east()), veio(m.por(0, 11, 0, Blocks.LAVA).por(3, 11, 0, Blocks.LAVA), 64), "nem o que a pessoa aponta");
 	}
 
 	@Test

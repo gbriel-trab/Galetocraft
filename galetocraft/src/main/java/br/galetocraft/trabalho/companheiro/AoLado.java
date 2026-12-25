@@ -41,6 +41,12 @@ public final class AoLado {
 	private static final float LARGO = 0.85f, ALTO = 1.85f;
 	/** A que distância do serviço ele fica, além da metade do corpo. */
 	private static final double BICO = 1.4;
+	/** Em volta da pessoa, em graus a partir das costas dela: para andar com ela, atrás e dos lados; para trabalhar, dos lados, onde ela o vê. */
+	private static final int[] COM_ELA = { 0, 35, -35, 70, -70, 105, -105 }, A_VISTA = { 140, -140, 120, -120, 95, -95, 70, -70, 0 };
+	/** Em volta do serviço, em graus a partir do lado da pessoa: primeiro dos lados; entre ela e o serviço, só se não há outro jeito. */
+	private static final int[] NO_SERVICO = { 45, -45, 75, -75, 105, -105, 140, -140, 180, 0 };
+	/** Mais perto dos olhos dela que isto, ele tapa o que ela olha. */
+	private static final double NA_CARA = 2.5;
 	/** Quanto tempo aponta para um minério escondido, e de quanto em quanto bate o pé. */
 	private static final int APONTA = 40, BATE = 12;
 
@@ -101,7 +107,7 @@ public final class AoLado {
 		postoDe = null;
 		final double meia = c.getBbWidth() / 2, longe = plano(c.position(), quem.position()), altura = Math.abs(c.getY() - quem.getY());
 		if (longe > PULA || altura > PULA || c.isInWall())
-			return pular(quem, c, g, lugar(quem, c, quem.position(), PERTO, true));
+			return pular(quem, c, g, comEla(quem, c));
 		if (!andando && (longe > LONGE + meia || altura > 3 && longe > PERTO + meia))
 			andar(c);
 		else if (andando && longe < PERTO + meia + 0.4 && altura <= 3)
@@ -111,7 +117,7 @@ public final class AoLado {
 			c.ajudar(v > ANDANDO);
 			if (agora % 5 == 0 || c.getNavigation().isDone())
 				ir(c, quem.position(), v);
-			return emperrado(c, agora, SEM_CAMINHO) ? pular(quem, c, g, lugar(quem, c, quem.position(), PERTO, true)) : c;
+			return emperrado(c, agora, SEM_CAMINHO) ? pular(quem, c, g, comEla(quem, c)) : c;
 		}
 		if (agora < daLugarAte)
 			return c;
@@ -125,14 +131,18 @@ public final class AoLado {
 		return c;
 	}
 
-	/** Vai até o serviço, para a um passo dele e olha. Sem caminho, chega num pulo; onde não há lugar para ele, fica onde está e olha de lá. */
+	/** Vai até o serviço, para a um passo dele e olha. Sem caminho, chega num pulo; onde não há lugar para ele, fica onde está e olha de lá. Virou para cá e deu com ele? Ele procura outro lugar. */
 	private GaloEntity irAoServico(ServerPlayer quem, GaloEntity c, Guardado g, Vec3 foco, int agora) {
 		c.setDormindo(false);
 		final double meia = c.getBbWidth() / 2;
+		if (agora % 10 == 0 && agora >= daLugarAte && naFrente(quem, c.getBoundingBox(), null)) {
+			postoDe = null;
+			daLugarAte = agora + CRESCE;
+		}
 		if (postoDe == null || plano(postoDe, foco) > 2.5 || Math.abs(postoDe.y - foco.y) > 3 && foco.y < c.getY() + 3) {
 			postoDe = foco;
-			posto = plano(c.position(), foco) < BICO + meia + 1 && Math.abs(foco.y - c.getY()) < 3 && !c.isInWall() ? new Lugar(c.position(), c.getScale())
-					: lugar(quem, c, new Vec3(foco.x, Math.min(foco.y, quem.getY() + 2), foco.z), BICO, false);
+			posto = plano(c.position(), foco) < BICO + meia + 1 && Math.abs(foco.y - c.getY()) < 3 && !c.isInWall() && !naFrente(quem, c.getBoundingBox(), foco) ? new Lugar(c.position(), c.getScale())
+					: noServico(quem, c, foco);
 			semCaminho = 0;
 			antes = c.position();
 		}
@@ -148,6 +158,24 @@ public final class AoLado {
 			ir(c, posto.onde, CORRENDO);
 		semCaminho++;
 		return semCaminho > SEM_CAMINHO_NO_SERVICO || c.position().distanceToSqr(posto.onde) > PULA * PULA ? pular(quem, c, g, posto) : c;
+	}
+
+	/** Um lugar para trabalhar: perto do serviço (o que está lá no alto se faz daqui de baixo) ou, onde não se pisa (a roça, a água), ao lado da pessoa. */
+	private static @Nullable Lugar noServico(ServerPlayer quem, GaloEntity c, Vec3 foco) {
+		final Lugar l = lugar(quem, c, new Vec3(foco.x, Math.min(foco.y, quem.getY() + 2), foco.z), BICO, quem.position().subtract(foco), NO_SERVICO, foco);
+		return l != null ? l : lugar(quem, c, quem.position(), PERTO, quem.getLookAngle().scale(-1), A_VISTA, foco);
+	}
+
+	private static @Nullable Lugar comEla(ServerPlayer quem, GaloEntity c) {
+		return lugar(quem, c, quem.position(), PERTO, quem.getLookAngle().scale(-1), COM_ELA, null);
+	}
+
+	/** Um corpo aqui taparia o que a pessoa olha, ou o serviço que ela pediu? De longe, tudo bem. */
+	private static boolean naFrente(ServerPlayer quem, AABB corpo, @Nullable Vec3 foco) {
+		final Vec3 olhos = quem.getEyePosition();
+		final AABB folga = corpo.inflate(0.3);
+		return corpo.getCenter().closerThan(olhos, NA_CARA + corpo.getXsize() / 2)
+				&& (folga.contains(olhos) || folga.clip(olhos, olhos.add(quem.getLookAngle().scale(5))).isPresent() || foco != null && folga.clip(olhos, foco).isPresent());
 	}
 
 	private void andar(GaloEntity c) {
@@ -238,9 +266,9 @@ public final class AoLado {
 		if (c == null)
 			return null;
 		final Vec3 foco = Companheiro.foco(quem);
-		Lugar l = foco == null ? null : lugar(quem, c, foco, BICO, false);
+		Lugar l = foco == null ? null : noServico(quem, c, foco);
 		if (l == null)
-			l = lugar(quem, c, quem.position(), PERTO, true);
+			l = comEla(quem, c);
 		return l == null ? null : porAqui(quem, c, l);
 	}
 
@@ -307,22 +335,23 @@ public final class AoLado {
 	/**
 	 * Um chão firme perto daqui em que ele caiba e que a pessoa veja: do tamanho dele, se dá; encolhido, se não há outro jeito.
 	 *
-	 * @param raio     a que distância do meio começa a procurar, sem contar metade do corpo
-	 * @param daPessoa o meio é a própria pessoa: primeiro atrás dela, e nunca bem na frente
+	 * @param raio  a que distância do meio começa a procurar, sem contar metade do corpo
+	 * @param rumo  para que lado do meio fica o grau 0
+	 * @param giros em que graus procura, do melhor para o pior
+	 * @param foco  o serviço, que ele não pode tapar (null = nenhum)
 	 */
-	private static @Nullable Lugar lugar(ServerPlayer quem, GaloEntity c, Vec3 meio, double raio, boolean daPessoa) {
+	private static @Nullable Lugar lugar(ServerPlayer quem, GaloEntity c, Vec3 meio, double raio, Vec3 rumo, int[] giros, @Nullable Vec3 foco) {
 		final EntityDimensions inteiro = c.getType().getDimensions();
 		final float aperto = Math.min(1, Math.min(LARGO / inteiro.width(), ALTO / inteiro.height()));
-		final Vec3 volta = daPessoa ? quem.getLookAngle().scale(-1) : quem.position().subtract(meio);
-		final double comeco = Math.atan2(volta.z, volta.x);
+		final double comeco = Math.atan2(rumo.z, rumo.x);
 		for (float escala : aperto < 1 ? new float[] { 1, aperto } : new float[] { 1 }) {
 			final EntityDimensions d = inteiro.scale(escala);
 			for (double longe : new double[] { raio, raio + 1.2, raio - 0.8, raio + 2.6 })
-				for (int giro : daPessoa ? new int[] { 0, 35, -35, 70, -70, 105, -105 } : new int[] { 0, 40, -40, 80, -80, 120, -120, 160, -160 }) {
+				for (int giro : giros) {
 					final double a = comeco + Math.toRadians(giro), r = longe + d.width() / 2;
 					for (int dy : new int[] { 0, 1, -1, 2, -2, -3, -4 }) {
 						final Vec3 onde = chao(quem.level(), meio.x + Math.cos(a) * r, meio.y + dy, meio.z + Math.sin(a) * r);
-						if (onde != null && cabe(quem, c, d, onde))
+						if (onde != null && cabe(quem, c, d, onde) && (foco == null || !naFrente(quem, d.makeBoundingBox(onde), foco)))
 							return new Lugar(onde, escala);
 					}
 				}

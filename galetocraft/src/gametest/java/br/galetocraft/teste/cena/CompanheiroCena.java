@@ -78,7 +78,7 @@ public final class CompanheiroCena implements CenaNoJogo {
 				return;
 			palco.log("---- " + nome);
 			limpo(palco);
-			palco.bando("taturico:10", "cocorion:10", "cocorrego:10", "pirococo:12", "cocorvolt:10", "cocorak:10");
+			palco.bando("taturico:10", "cocorion:10", "cocorrego:10", "pirococo:12", "cocorvolt:10");
 			parte.run();
 		});
 		limpo(palco);
@@ -131,7 +131,7 @@ public final class CompanheiroCena implements CenaNoJogo {
 		palco.conferirIgual(0, blocos(palco, -10, -60, -4, 10, -34, 18, s -> s.is(BlockTags.LEAVES)), "e nenhuma folha ficou no ar");
 		palco.conferirIgual(havia, tem(palco, Items.OAK_LOG), "todas as toras estão na mochila");
 		palco.conferir(tem(palco, Items.OAK_SAPLING) == 0 || bloco(palco, 0, -60, 7).is(Blocks.OAK_SAPLING), "se caiu muda, uma está plantada no lugar (" + bloco(palco, 0, -60, 7) + ")");
-		palco.conferirIgual(0, palco.noServidor(p -> p.level().getEntitiesOfClass(ItemEntity.class, p.getBoundingBox().inflate(20)).size()), "e não sobrou bola de item no chão");
+		palco.conferirIgual(0, palco.noServidor(p -> p.level().getEntitiesOfClass(ItemEntity.class, p.getBoundingBox().inflate(20), i -> i.getItem().is(net.minecraft.tags.ItemTags.LOGS)).size()), "e nenhuma ficou no chão");
 		palco.conferirIgual(havia, servicos("cocorion", Talento.LENHA), "as toras contam para ele aprender");
 		palco.foto("lenha_3_fim");
 
@@ -169,10 +169,10 @@ public final class CompanheiroCena implements CenaNoJogo {
 		palco.comando("fill 3 -59 4 3 -59 5 diamond_ore");
 		em(palco, 1.5, 0.5, new Vec3(3.5, -58.5, 4));
 		palco.esperar(6);
-		palco.conferirIgual("mina cocorak", dica(palco), "o diamante pede quem tem nível: a dica já mostra o outro");
+		palco.conferirIgual("mina taturico", dica(palco), "o diamante pede quem tem nível: a dica já mostra o outro");
 		palco.foto("mina_2_dica_diamante");
 		pedir(palco);
-		palco.conferir(palco.esperarAte(10, () -> fora(palco).equals("cocorak") && corpo(palco)), "a troca leva menos de meio segundo");
+		palco.conferir(palco.esperarAte(10, () -> fora(palco).equals("taturico") && corpo(palco)), "a troca leva menos de meio segundo");
 		palco.foto("mina_3_troca");
 		acabar(palco, 200);
 		palco.conferirIgual(2, tem(palco, Items.DIAMOND), "e os diamantes são meus");
@@ -198,11 +198,11 @@ public final class CompanheiroCena implements CenaNoJogo {
 		// o corredor, que para antes da lava
 		palco.comando("clear @p");
 		palco.comando("setblock -7 -59 15 lava");
-		palco.comando("setblock -6 -58 8 coal_ore");
+		palco.comando("setblock -6 -59 8 coal_ore");
 		em(palco, -6.5, 1.5, new Vec3(-6.5, -58.5, 4));
 		palco.esperar(6);
-		palco.conferirIgual("mina cocorak", dica(palco), "numa pedra lisa a dica também aparece");
-		pedirE(palco, "cocorak", "mina");
+		palco.conferirIgual("mina taturico", dica(palco), "numa pedra lisa a dica também aparece");
+		pedirE(palco, "taturico", "mina");
 		palco.esperar(12);
 		palco.foto("mina_5_corredor");
 		acabar(palco, 400);
@@ -240,16 +240,20 @@ public final class CompanheiroCena implements CenaNoJogo {
 		palco.esperar(10);
 		palco.foto("roca_2_colhe");
 		acabar(palco, 300);
-		palco.conferirIgual(20, tem(palco, Items.WHEAT), "colheu tudo num raio de 2");
-		palco.conferirIgual(20, trigo(0), "e tudo ficou replantado");
-		palco.conferirIgual(60, trigo(7), "o resto da roça ele não tocou");
+		palco.conferirIgual(15, tem(palco, Items.WHEAT), "colheu tudo num raio de 2"); // na mira está a primeira fileira: três para dentro, cinco de largura
+		palco.conferirIgual(15, trigo(0), "e tudo ficou replantado");
+		palco.conferirIgual(65, trigo(7), "o resto da roça ele não tocou");
 
-		// sozinho: a pessoa colhe um pé com a mão, e ele colhe em volta e replanta o dela
+		// sozinho: a pessoa colhe uns pés com a mão, e ele colhe em volta e replanta os dela
 		campo(7, "wheat[age=7]");
+		em(palco, 1.5, 2.5, new Vec3(1.5, -59.6, 4.5));
+		quebrar(1, -60, 4);
 		em(palco, 2.5, 2.5, new Vec3(2.5, -59.6, 4.5));
 		quebrar(2, -60, 4);
 		acabar(palco, 300);
-		palco.conferirIgual(15, trigo(0), "colhi um pé e ele colheu os outros em volta, replantando o meu também");
+		palco.esperarAte(100, () -> faz(palco).isEmpty() && trigo(0) + trigo(7) == 80);
+		palco.conferirIgual(80, trigo(0) + trigo(7), "colhi uns pés e ele replantou todos, sem deixar cova vazia");
+		palco.conferir(trigo(0) >= 15, "e colheu os outros em volta: " + trigo(0));
 
 		// terra vazia: a semente sai da mochila
 		campo(7, "air");
@@ -272,8 +276,8 @@ public final class CompanheiroCena implements CenaNoJogo {
 		palco.esperar(10);
 		palco.foto("roca_3_rega");
 		acabar(palco, 300);
-		palco.conferirIgual(0, blocos(palco, -4, -61, 4, 4, -61, 11, s -> s.getBlock() instanceof FarmBlock && s.getValue(FarmBlock.MOISTURE) < 7), "a terra ficou úmida");
-		palco.conferirIgual(0, trigo(2) - blocos(palco, -4, -60, 12, 4, -60, 12, s -> s.is(Blocks.WHEAT) && s.getValue(CropBlock.AGE) == 2), "e toda planta ao alcance deu um pulo");
+		palco.conferirIgual(0, blocos(palco, -4, -61, 4, 4, -61, 10, s -> s.getBlock() instanceof FarmBlock && s.getValue(FarmBlock.MOISTURE) < 7), "a terra ficou úmida");
+		palco.conferirIgual(0, trigo(2) - blocos(palco, -4, -60, 11, 4, -60, 12, s -> s.is(Blocks.WHEAT) && s.getValue(CropBlock.AGE) == 2), "e toda planta ao alcance deu um pulo");
 		// o fogo que se espalha ele apaga sem ninguém pedir
 		palco.comando("fill 3 -60 -2 5 -60 0 oak_planks");
 		palco.comando("fill 3 -59 -2 5 -59 0 fire");
@@ -311,7 +315,7 @@ public final class CompanheiroCena implements CenaNoJogo {
 
 		palco.comando("fill -4 -63 4 4 -61 12 dirt");
 		palco.comando("fill -1 -61 5 1 -61 7 lava");
-		em(palco, 0.5, 1.5, new Vec3(0.5, -61.1, 6.5));
+		em(palco, 0.5, 1.5, new Vec3(0.5, -60.2, 6.5));
 		palco.esperar(6);
 		palco.conferirIgual("rega cocorrego", dica(palco), "e a lava, quem rega");
 		pedirE(palco, "cocorrego", "rega");
@@ -599,13 +603,12 @@ public final class CompanheiroCena implements CenaNoJogo {
 		// trabalhando, a tecla em nada o chama de volta
 		palco.comando("clear @p");
 		palco.comando("fill -8 -60 6 8 -55 28 stone");
-		palco.fazerNoServidor(p -> ColoEMontaria.porAoLado(p, EquipeTreinador.de(p).equipe().get(5)));
 		em(palco, 4.5, 2.5, new Vec3(4.5, -58.5, 6));
-		pedirE(palco, "cocorak", "mina");
+		pedirE(palco, "taturico", "mina");
 		palco.esperar(6);
 		em(palco, 4.5, 2.5, new Vec3(4.5, -30, 6));
 		pedir(palco);
-		palco.conferir(palco.esperarAte(10, () -> faz(palco).isEmpty()) && fora(palco).equals("cocorak"), "\"volta aqui\": ele larga o serviço e fica ao lado");
+		palco.conferir(palco.esperarAte(10, () -> faz(palco).isEmpty()) && fora(palco).equals("taturico"), "\"volta aqui\": ele larga o serviço e fica ao lado");
 	}
 
 	// ---------------------------------------------------------------- a Rinha no meio

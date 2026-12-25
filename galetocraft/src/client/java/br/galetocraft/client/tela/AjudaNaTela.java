@@ -11,6 +11,7 @@ import br.galetocraft.client.mapa.Figuras;
 import br.galetocraft.client.trabalho.Ajuda;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.texto.Textos;
+import br.galetocraft.trabalho.Talento;
 import br.galetocraft.trabalho.companheiro.Companheiro.Andamento;
 import br.galetocraft.trabalho.companheiro.Companheiro.Assunto;
 import br.galetocraft.trabalho.companheiro.Companheiro.Aviso;
@@ -111,6 +112,19 @@ public final class AjudaNaTela {
 		g.fill(x + 1, y + 1, x + w - 1, y + 11, 0xFFFFF0D8);
 		g.fill(x + 1, y + 11, x + w - 1, y + 13, 0xFFC9A877);
 		g.drawString(font, nome, x + 3, y + 2, 0xFF3A2212, false);
+	}
+
+	/** A mira sozinha, ou com a tecla e um trabalho ao lado: para escolher nas opções do terreiro. */
+	static void amostra(GuiGraphics g, int cx, int cy, boolean comDica) {
+		final Font font = Minecraft.getInstance().font;
+		final String nome = Ajuda.TECLA.getTranslatedKeyMessage().getString();
+		final int tecla = font.width(nome) + 5, x = comDica ? cx - (tecla + DESENHO + 6) / 2 : cx;
+		g.fill(x - 4, cy, x + 5, cy + 1, 0xFFFFF0D8);
+		g.fill(x, cy - 4, x + 1, cy + 5, 0xFFFFF0D8);
+		if (!comDica)
+			return;
+		tecla(g, font, nome, x + 9, cy - 7, tecla);
+		Oficios.desenho(g, Talento.LENHA, x + 10 + tecla, cy - 8);
 	}
 
 	// ---------------------------------------------------------------- ao lado da barra de itens
