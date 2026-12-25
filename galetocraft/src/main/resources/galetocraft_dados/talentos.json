@@ -1,0 +1,38 @@
+{
+	"_leia": "O que cada galeto sabe fazer quando trabalha: andando com o dono, na base, na obra e nas vilas. Escrito à mão; o dono pode mudar. Nada aqui mexe na ficha de Rinha.",
+	"_campos": {
+		"talentos": "de 1 a 3 trabalhos por espécie, cada um de nível 1 a 4 (4 é só da Lenda ou de quem aprendeu trabalhando). Os trabalhos: obra, lenha, mina, plantio, rega, fogo, energia, carga, pesca, cuidado",
+		"varam_a_noite": "quem não dorme no trabalho: rende de dia e de noite",
+		"ritmo_por_nivel_do_galeto": "quanto cada nível do galeto (1 a 100) apressa o trabalho, em porcento",
+		"servicos_para_aprender": "depois de tantos serviços no mesmo trabalho, ele sobe um nível naquele talento, uma vez só"
+	},
+	"talentos": {
+		"pirococo": { "fogo": 3, "cuidado": 1 },
+		"cocorrego": { "rega": 3, "pesca": 2, "carga": 2 },
+		"esporoco": { "plantio": 3, "cuidado": 2 },
+		"cocorak": { "mina": 3, "carga": 2, "obra": 1 },
+		"cocorion": { "lenha": 3, "mina": 1, "carga": 1 },
+		"cocorvolt": { "energia": 3, "rega": 1 },
+		"taturico": { "mina": 2, "plantio": 1 },
+		"axococo": { "pesca": 2, "rega": 1, "cuidado": 1 },
+		"vagalo": { "energia": 2, "plantio": 1 },
+		"morcegalo": { "carga": 2, "mina": 1 },
+		"espinhoco": { "plantio": 2, "lenha": 1 },
+		"salambrasa": { "fogo": 2, "mina": 1 },
+		"quartzalo": { "mina": 2, "energia": 1 },
+		"carangoco": { "pesca": 2, "lenha": 1, "obra": 1 },
+		"faiscoco": { "fogo": 2, "energia": 2 },
+		"libeloco": { "rega": 2, "carga": 1 },
+		"castoroco": { "obra": 3, "lenha": 3, "carga": 1 },
+		"mariposoco": { "plantio": 2, "fogo": 1 },
+		"renacoco": { "fogo": 3, "cuidado": 3 },
+		"frankoco": { "carga": 3, "energia": 2, "obra": 2 },
+		"cabacoco": { "obra": 3, "carga": 2, "plantio": 1 },
+		"sirenoco": { "pesca": 3, "rega": 2, "cuidado": 2 },
+		"quetzalcoco": { "plantio": 4, "rega": 4, "carga": 4 },
+		"wukoco": { "obra": 3, "mina": 3, "lenha": 2 }
+	},
+	"varam_a_noite": ["axococo", "vagalo", "morcegalo", "mariposoco", "frankoco", "cabacoco"],
+	"ritmo_por_nivel_do_galeto": 1,
+	"servicos_para_aprender": 300
+}

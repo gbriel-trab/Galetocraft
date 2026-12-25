@@ -1,6 +1,8 @@
 package br.galetocraft.entidade;
 
+import java.util.Arrays;
 import java.util.EnumSet;
+import java.util.stream.Stream;
 
 import org.jspecify.annotations.Nullable;
 
@@ -15,6 +17,7 @@ import br.galetocraft.registro.ModSons;
 import br.galetocraft.rinha.ParticulasRinha;
 import br.galetocraft.spawn.Lugares;
 import br.galetocraft.spawn.NiveisDoMato;
+import br.galetocraft.trabalho.Talento;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -49,6 +52,7 @@ import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -114,6 +118,8 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	/** O arrasta-pé, sincronizado: {@link #SEM_DANCA}, {@link #DANCA_ABRE} (quem abre o passo) ou {@link #DANCA_PAR} (o espelho dele). */
 	private static final EntityDataAccessor<Byte> DANCA = SynchedEntityData.defineId(GaloEntity.class, EntityDataSerializers.BYTE);
 	public static final byte SEM_DANCA = 0, DANCA_ABRE = 1, DANCA_PAR = 2;
+	/** O que ele leva em cima da cabeça enquanto trabalha, sincronizado (vazio = nada). */
+	private static final EntityDataAccessor<ItemStack> CARGA = SynchedEntityData.defineId(GaloEntity.class, EntityDataSerializers.ITEM_STACK);
 	/** Uma volta da dança (6 s), igual em todas as espécies, e a passagem macia de um clipe para o outro, em ticks. */
 	public static final int COMPASSO = 120, PASSAGEM = 6;
 
@@ -158,6 +164,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 		dados.define(PAPEL, (byte) Papel.MATO.ordinal());
 		dados.define(NIVEL, 0);
 		dados.define(DANCA, SEM_DANCA);
+		dados.define(CARGA, ItemStack.EMPTY);
 	}
 
 	public static AttributeSupplier.Builder criarAtributos(double vida, double velocidade, double dano) {
@@ -616,14 +623,36 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	/** Clipes do controlador de ação (os que a espécie tiver) e do controlador aditivo. */
 	private static final String[] CLIPES_ACAO = {ACAO_DOR, ACAO_ATAQUE, ACAO_INVESTIDA, APRESENTACAO, CANTO, CURA, TEMPESTADE, BASTAO,
 			PROTECAO, "costura_tectonica", "veredito_da_porta_fechada"};
-	private static final String[] CLIPES_VIDA = {CANTAR, EXIBIR, LEVANTAR, DOR_SOMADA, ATAQUE_SOMADO, "ciscar", "sacudir", "olhar"};
+	private static final String[] CLIPES_VIDA = Stream.concat(Stream.of(CANTAR, EXIBIR, LEVANTAR, DOR_SOMADA, ATAQUE_SOMADO, "ciscar", "sacudir", "olhar"),
+			Arrays.stream(Talento.values()).map(GaloEntity::gesto)).toArray(String[]::new);
 
 	/** Toca um clipe agora, se a espécie tiver (servidor → quem está vendo). Devolve false se ela não tem. */
 	public boolean tocar(String clipe) {
 		if (level().isClientSide() || !clipes().tem(clipe))
 			return false;
-		triggerAnim(java.util.Arrays.asList(CLIPES_ACAO).contains(clipe) ? CONTROLADOR_ACAO : CONTROLADOR_VIDA, clipe);
+		triggerAnim(Arrays.asList(CLIPES_ACAO).contains(clipe) ? CONTROLADOR_ACAO : CONTROLADOR_VIDA, clipe);
 		return true;
+	}
+
+	/** O clipe do gesto de cada trabalho, em {@code <id>_vida.animation.json}: "trabalho_obra", "trabalho_mina"... */
+	private static String gesto(Talento t) {
+		return "trabalho_" + t.id();
+	}
+
+	/** Um golpe de trabalho, uma vez: martela, bica o tronco, cava, semeia… Quem não tem o gesto daquele trabalho cisca. */
+	public void trabalhar(Talento t) {
+		if (!tocar(gesto(t)))
+			tocar("ciscar");
+	}
+
+	/** Leva isto em cima da cabeça, à vista de todos (vazio = nada). É só o desenho: quem mandou é que guarda o item. */
+	public void levar(ItemStack oque) {
+		entityData.set(CARGA, oque.isEmpty() ? ItemStack.EMPTY : oque.copyWithCount(1));
+	}
+
+	/** O que ele leva em cima da cabeça (vazio = nada). */
+	public ItemStack levando() {
+		return entityData.get(CARGA);
 	}
 
 	/**
