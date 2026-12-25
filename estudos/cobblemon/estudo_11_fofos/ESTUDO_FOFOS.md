@@ -1,7 +1,7 @@
 # Estudo 11 — Como o Cobblemon faz criaturas REDONDAS e FOFAS (23/11/2026)
 
 **Por quê:** as 5 tentativas do Cocórak (v5 → v60) leram como caixa: larga, achatada, em fatias ou com pilares. O dono
-pediu o Cocórak do zero (`modelos/cocorak/PLANO_DO_ZERO.md`). Antes de modelar de novo, o estudo responde a uma
+pediu o Cocórak do zero (`modelos/cocorak/PLANO_DO_ZERO.md`, apagado em 25/12, com os modelos antigos). Antes de modelar de novo, o estudo responde a uma
 pergunta: como o Cobblemon deixa uma criatura redonda e fofa usando cubos?
 
 **Amostra:** 14 modelos do Cobblemon 1.6.1, todos redondos, fofos ou de juba:

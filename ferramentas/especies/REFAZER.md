@@ -1,7 +1,7 @@
 # Refazer uma espécie rejeitada pelo dono
 
 O dono viu a versão anterior no jogo (`modelos/fotos_jogo/<id>_jogo.png`) e disse que ela ficou **estranha**. Ele
-pediu para refazer **mais fiel à ficha**. O Cocórak e a Vagaló foram aceitos: veja `modelos/fotos_jogo/vagalo_jogo.png`
+pediu para refazer **mais fiel à ficha**. O Cocórak e a Vagaló foram aceitos: veja `modelos/fotos_jogo/vagalo_jogo.png` (apagado em 25/12, com os modelos antigos)
 e `cocorak_jogo.png`.
 
 Leia antes o `BRIEFING.md` (regras, esqueleto do arquivo, nomes dos ossos, orçamento). Este arquivo diz o que muda.
@@ -172,7 +172,7 @@ Pedido do dono sobre os míticos: "refina o Cocórvolt, a nuca dele por exemplo 
 tenta deixar ele mais suave, menos quadradão, e o mesmo vale para o Cocórion, ele tá saindo bem feio".
 
 Referência do nível aprovado: Esporocó, Morcegalo, Espinhocó e Pirococó (`modelos/fotos_jogo/*_jogo.png`;
-código em `ferramentas/especies/esporoco.py` e `ferramentas/pirococo7.py`).
+código em `ferramentas/especies/esporoco.py` (apagado em 25/12, com os modelos antigos) e `ferramentas/pirococo7.py`).
 
 ## O que deixa um modelo "quadradão" e feio
 - **Muitos cubinhos pequenos** de tamanhos e ângulos diferentes amontoados numa região (nuca, bochecha, crista,
