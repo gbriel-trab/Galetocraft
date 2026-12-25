@@ -14,7 +14,7 @@ import net.minecraft.world.level.block.VegetationBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** O que o mundo põe sozinho e o que é coisa de gente. Na dúvida, é coisa de gente, e o companheiro não mexe. */
-final class Natureza {
+public final class Natureza {
 	private static final Set<Block> DO_MATO = Set.of(Blocks.VINE, Blocks.COCOA, Blocks.BEE_NEST, Blocks.GLOW_LICHEN, Blocks.GRAVEL, Blocks.CLAY, Blocks.CACTUS, Blocks.SUGAR_CANE,
 			Blocks.PUMPKIN, Blocks.MELON, Blocks.MOSS_CARPET, Blocks.PALE_HANGING_MOSS, Blocks.CREAKING_HEART, Blocks.RESIN_CLUMP, Blocks.BIG_DRIPLEAF, Blocks.BIG_DRIPLEAF_STEM,
 			Blocks.SPORE_BLOSSOM, Blocks.MUDDY_MANGROVE_ROOTS, Blocks.RED_MUSHROOM_BLOCK, Blocks.BROWN_MUSHROOM_BLOCK, Blocks.SHROOMLIGHT, Blocks.WEEPING_VINES, Blocks.WEEPING_VINES_PLANT,
@@ -24,7 +24,7 @@ final class Natureza {
 	private Natureza() {}
 
 	/** Tora de árvore como nasce no mundo (inclui caule do Nether, pé de cogumelo gigante e raiz de mangue): nem descascada, nem de seis lados iguais. */
-	static boolean tora(BlockState s) {
+	public static boolean tora(BlockState s) {
 		if (s.is(Blocks.MUSHROOM_STEM) || s.is(Blocks.MANGROVE_ROOTS))
 			return true;
 		if (!s.is(BlockTags.LOGS))
@@ -39,7 +39,7 @@ final class Natureza {
 	}
 
 	/** Bloco que existe no mato sem ninguém ter posto. */
-	static boolean natural(BlockState s) {
+	public static boolean natural(BlockState s) {
 		return s.getBlock() instanceof LeavesBlock ? folha(s)
 				: s.canBeReplaced() || tora(s) || s.getBlock() instanceof VegetationBlock || s.getBlock() instanceof BambooStalkBlock || s.getBlock() instanceof MossyCarpetBlock
 						|| s.is(BlockTags.DIRT) || s.is(BlockTags.SAND) || s.is(BlockTags.BASE_STONE_OVERWORLD) || s.is(BlockTags.BASE_STONE_NETHER) || s.is(BlockTags.NYLIUM)
