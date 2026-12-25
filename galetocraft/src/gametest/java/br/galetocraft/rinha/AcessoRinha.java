@@ -96,6 +96,12 @@ public final class AcessoRinha {
 		contar(p);
 	}
 
+	/** Os dois em campo ficam com este estado, e a tela fica sabendo. */
+	public static void adoecer(ServerPlayer p, String estado) {
+		rinha(p).meu().estado = rinha(p).adv.estado = estado;
+		contar(p);
+	}
+
 	/** A Torcida do jogador com este tanto, e a tela fica sabendo. */
 	public static void torcida(ServerPlayer p, int valor) {
 		final Torcida t = rinha(p).torcida(true);

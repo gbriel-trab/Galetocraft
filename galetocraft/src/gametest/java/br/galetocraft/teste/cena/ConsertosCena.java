@@ -18,6 +18,7 @@ import br.galetocraft.client.tela.TelaRinha;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.entidade.Papel;
 import br.galetocraft.estreia.Estreia;
+import br.galetocraft.rinha.AcessoRinha;
 import br.galetocraft.rinha.Desafio;
 import br.galetocraft.rinha.EventosRinha;
 import br.galetocraft.rinha.GerenciadorRinhas;
@@ -48,6 +49,7 @@ public final class ConsertosCena implements CenaNoJogo {
 		this.palco = palco;
 		EventosRinha.TERMINOU.register(FINS::add);
 		golpesInteiros();
+		estadoNoCartao();
 		janelaApertada();
 		quemCaiuNaoEntra();
 		noMeioDoPulo();
@@ -98,6 +100,33 @@ public final class ConsertosCena implements CenaNoJogo {
 		LutaDeTeste.suaVez(palco);
 		palco.foto("1_torcida_dele");
 		acabar(EventosRinha.Fim.FUGA);
+	}
+
+	/** Cada estado negativo nos dois cartões: a etiqueta para antes do retrato, com um, dois ou três elementos na linha. */
+	private void estadoNoCartao() {
+		final int[] antes = palco.noCliente(mc -> new int[] { mc.getWindow().getScreenWidth(), mc.getWindow().getScreenHeight() });
+		for (String[] par : new String[][] { { "cocorrego:60", "frankoco:60" }, { "quetzalcoco:100", "wukoco:60" } }) {
+			palco.limpar();
+			palco.bando(par[0]);
+			palco.conferir(palco.noServidor(p -> GerenciadorRinhas.iniciar(p, new Desafio(Desafio.Tipo.GALISTA, "Espantalho de MariaBonitaDaRua", "MariaBonitaDaRua",
+					List.of(Palco.galeto(par[1], p.getRandom()))).em(p.position().add(0, 0, 5)), null)), "Rinha de " + par[0] + " com " + par[1]);
+			palco.esperarAte(60, () -> palco.tela().equals("TelaRinha"));
+			palco.fazerNoCliente(mc -> ((TelaRinha) mc.screen).fecharBoasVindas());
+			LutaDeTeste.suaVez(palco);
+			for (int[] t : new int[][] { { 854, 480 }, { 1920, 1080 } }) {
+				palco.contexto.getInput().resizeWindow(t[0], t[1]);
+				for (String estado : List.of("Queimadura", "Envenenamento", "Afogamento", "Tontura", "Paralisia")) {
+					palco.fazerNoServidor(p -> AcessoRinha.adoecer(p, estado));
+					palco.esperar(6);
+					palco.conferirIgual(estado, estado().getAsJsonObject("adv").get("estado").getAsString(), "a tela sabe que ele está com " + estado);
+					palco.foto("2_estado_" + par[0].split(":")[0] + "_" + estado + "_" + t[0]);
+				}
+			}
+			palco.fazerNoServidor(p -> AcessoRinha.adoecer(p, null));
+			acabar(EventosRinha.Fim.FUGA);
+		}
+		palco.contexto.getInput().resizeWindow(antes[0], antes[1]);
+		palco.esperar(3);
 	}
 
 	/** Notebook de 16:10 e monitor quadrado, em tela cheia: as telas largas cabem inteiras e, ao fechar, a interface volta ao tamanho dela. */

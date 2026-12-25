@@ -26,6 +26,7 @@ import com.google.gson.JsonParser;
 
 import org.junit.jupiter.api.Test;
 
+import br.galetocraft.dados.Nomes;
 import br.galetocraft.texto.Textos.Lingua;
 
 /**
@@ -70,6 +71,20 @@ class LinhaSoTest {
 					longos.add(l + " " + chave + ": " + texto);
 			}
 		assertTrue(avisos.size() > 40, "achou os avisos: " + avisos);
+		assertTrue(longos.isEmpty(), "" + longos);
+	}
+
+	/** No cartão da Rinha, a etiqueta do estado divide a linha com os elementos e não pode chegar ao retrato. */
+	@Test
+	void oEstadoCabeNoCartaoDaRinha() {
+		final int linha = 140 - 42 - 16 + 3, elemento = 14, beiras = 6; // TelaRinha: o cartão mais estreito, sem o retrato e as folgas
+		final TreeSet<String> longos = new TreeSet<>();
+		for (Lingua l : Lingua.values())
+			for (String e : List.of("Queimadura", "Envenenamento", "Afogamento", "Tontura", "Paralisia")) {
+				final String curto = Nomes.estadoCurto(l, e);
+				if (largura(curto) + beiras > linha - 2 * elemento)
+					longos.add(l + " " + curto + " mede " + largura(curto));
+			}
 		assertTrue(longos.isEmpty(), "" + longos);
 	}
 
