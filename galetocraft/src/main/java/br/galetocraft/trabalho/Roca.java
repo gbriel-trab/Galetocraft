@@ -3,7 +3,6 @@ package br.galetocraft.trabalho;
 import java.util.ArrayList;
 import java.util.List;
 
-import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceKey;
@@ -100,10 +99,8 @@ public final class Roca {
 			return daMoita(mundo, p, s, s.setValue(SweetBerryBushBlock.AGE, 1), BuiltInLootTables.HARVEST_SWEET_BERRY_BUSH, quem);
 		if (CaveVines.hasGlowBerries(s))
 			return daMoita(mundo, p, s, s.setValue(CaveVines.BERRIES, false), BuiltInLootTables.HARVEST_CAVE_VINE, quem);
-		if (!PlayerBlockBreakEvents.BEFORE.invoker().beforeBlockBreak(mundo, quem, p, s, null)) {
-			PlayerBlockBreakEvents.CANCELED.invoker().onBlockBreakCanceled(mundo, quem, p, s, null);
+		if (!Maos.deixam(mundo, quem, p, s, null))
 			return null;
-		}
 		final List<ItemStack> deu = new ArrayList<>(Block.getDrops(s, mundo, p, null, quem, ferramenta));
 		final BlockState muda = switch (b) {
 			case CropBlock c -> c.getStateForAge(0);
@@ -119,7 +116,7 @@ public final class Roca {
 		deu.removeIf(ItemStack::isEmpty);
 		mundo.levelEvent(null, LevelEvent.PARTICLES_DESTROY_BLOCK, p, Block.getId(s));
 		mundo.setBlock(p, muda, Block.UPDATE_ALL);
-		PlayerBlockBreakEvents.AFTER.invoker().afterBlockBreak(mundo, quem, p, s, null);
+		Maos.quebrou(mundo, quem, p, s, null);
 		return deu;
 	}
 
