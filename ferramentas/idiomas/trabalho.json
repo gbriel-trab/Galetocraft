@@ -1,0 +1,22 @@
+{
+  "trabalho.talento.obra": ["Obra", "Building"],
+  "trabalho.talento.obra.frase": ["Levanta casa, muro e ponte.", "Puts up houses, walls and bridges."],
+  "trabalho.talento.lenha": ["Lenha", "Wood"],
+  "trabalho.talento.lenha.frase": ["Derruba a árvore inteira.", "Fells the whole tree."],
+  "trabalho.talento.mina": ["Mina", "Mining"],
+  "trabalho.talento.mina.frase": ["Cava pedra e segue o veio.", "Digs stone and follows the vein."],
+  "trabalho.talento.plantio": ["Plantio", "Crops"],
+  "trabalho.talento.plantio.frase": ["Planta, colhe e planta de novo.", "Plants, harvests and plants again."],
+  "trabalho.talento.rega": ["Rega", "Watering"],
+  "trabalho.talento.rega.frase": ["Molha a terra: tudo cresce mais depressa.", "Waters the soil so everything grows faster."],
+  "trabalho.talento.fogo": ["Fogo", "Fire"],
+  "trabalho.talento.fogo.frase": ["Acende a fornalha sem gastar carvão.", "Keeps the furnace lit without coal."],
+  "trabalho.talento.energia": ["Energia", "Power"],
+  "trabalho.talento.energia.frase": ["Dá luz e apressa quem trabalha perto.", "Gives light and speeds up nearby work."],
+  "trabalho.talento.carga": ["Carga", "Hauling"],
+  "trabalho.talento.carga.frase": ["Junta o que caiu e leva ao baú.", "Picks things up and takes them to the chest."],
+  "trabalho.talento.pesca": ["Pesca", "Fishing"],
+  "trabalho.talento.pesca.frase": ["Pesca sozinho.", "Fishes on its own."],
+  "trabalho.talento.cuidado": ["Cuidado", "Care"],
+  "trabalho.talento.cuidado.frase": ["Cura quem está por perto.", "Heals whoever is nearby."]
+}
