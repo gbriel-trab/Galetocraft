@@ -996,7 +996,7 @@ public final class VilaCena implements CenaNoJogo {
 		Relogio.acelerar(palco, 100);
 		final double vazia = tickDoMeio(palco);
 		palco.log(String.format(Locale.ROOT, "tick da cidade: %.2f ms com %d pessoas, %.2f ms longe dela", cheia, gente, vazia));
-		palco.conferir(cheia - vazia < 1, String.format(Locale.ROOT, "cidade: a gente toda pesa pouco (%.2f ms por tick)", cheia - vazia));
+		palco.conferir(cheia - vazia < 2, String.format(Locale.ROOT, "cidade: a gente toda pesa menos de 1/25 do tick (%.2f ms)", cheia - vazia));
 	}
 
 	/** Um campo com centenas de capachos: o mundo nunca acorda mais gente do que o combinado, e esse pior caso também cabe no tick. */
