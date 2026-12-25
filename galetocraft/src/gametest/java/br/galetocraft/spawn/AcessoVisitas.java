@@ -98,9 +98,15 @@ public final class AcessoVisitas {
 
 	/** Chama um encontro raro para perto, como o comando /galetos encontro. Null se não achou lugar. */
 	public static GaloEntity encontro(ServerPlayer p, String especie) {
-		for (Encontros.Regra r : Encontros.regras())
-			if (r.habitat().id().equals(especie))
-				return Encontros.gerar(p, r);
-		throw new IllegalArgumentException(especie);
+		return Encontros.gerar(p, regra(especie));
+	}
+
+	/** O sorteio deste encontro raro acaba de sair: ele chega, se tem lugar e vaga. */
+	public static GaloEntity sorteado(ServerPlayer p, String especie) {
+		return Encontros.chegar(p, regra(especie));
+	}
+
+	private static Encontros.Regra regra(String especie) {
+		return Encontros.regras().stream().filter(r -> r.habitat().id().equals(especie)).findFirst().orElseThrow();
 	}
 }

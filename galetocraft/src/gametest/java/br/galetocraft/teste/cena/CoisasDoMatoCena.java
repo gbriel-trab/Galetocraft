@@ -14,6 +14,7 @@ import br.galetocraft.client.captura.MatoNaTela;
 import br.galetocraft.client.mundo.PenaDouradaParticle;
 import br.galetocraft.client.mundo.PenasDouradas;
 import br.galetocraft.entidade.GaloEntity;
+import br.galetocraft.entidade.Papel;
 import br.galetocraft.mestre.Plumas;
 import br.galetocraft.registro.ModItens;
 import br.galetocraft.spawn.AcessoVisitas;
@@ -199,13 +200,36 @@ public final class CoisasDoMatoCena implements CenaNoJogo {
 		olhar(0.5, 0.5, 0, 0);
 		palco.acordar(48);
 		palco.conferirIgual(0L, perto(onde), "com a vassoura, nenhuma visita chega a 32 blocos");
+		naoDespedeATroco(true);
 		palco.comando("setblock 0 -59 6 air");
 		palco.esperar(5);
 		palco.conferir(palco.noServidor(p -> p.level().getBlockState(onde).isAir()), "sem a parede ela cai");
 		palco.conferir(palco.noServidor(p -> p.level().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(onde).inflate(4)).stream()
 				.anyMatch(i -> i.getItem().is(VassouraBlock.BLOCO.asItem()))), "e volta a ser item");
 		palco.conferir(perto(onde) > 0, "sem ela, elas chegam");
+		naoDespedeATroco(false);
 		palco.comando("fill -3 -60 5 3 -57 6 air");
+	}
+
+	/** Com as visitas cheias, a mais antiga só dá a vaga a um encontro raro se ele tem onde aparecer: perto da vassoura não tem. */
+	private void naoDespedeATroco(boolean vassoura) {
+		palco.comando("gamerule galetocraft:visitas_por_jogador 1");
+		final UUID visita = RinhaNoPalco.indomado(palco, "vagalo:5", 0.5, 40.5);
+		palco.fazerNoServidor(p -> RinhaNoPalco.achar(p, visita).addTag(Visitas.MARCA));
+		// sem vassoura, alguns pontos do sorteio de lugar não servem: tenta de novo, como o jogo faria no minuto seguinte
+		final boolean veio = palco.noServidor(p -> {
+			for (int i = 0; i < 20; i++)
+				if (AcessoVisitas.sorteado(p, "renacoco") != null)
+					return true;
+			return false;
+		});
+		final boolean ficou = palco.noServidor(p -> RinhaNoPalco.achar(p, visita).papel() == Papel.MATO);
+		palco.conferirIgual(!vassoura, veio, "um encontro raro " + (vassoura ? "não chega perto da vassoura" : "chega sem ela"));
+		palco.conferirIgual(vassoura, ficou, vassoura ? "e a visita não perde a vaga à toa" : "e a visita mais antiga dá a vaga a ele");
+		palco.comando("gamerule galetocraft:visitas_por_jogador 10");
+		Relogio.semGaletos(palco);
+		// quem chega raro canta e solta penas douradas: a próxima parte só começa com o ar limpo
+		palco.conferir(palco.esperarAte(PenasDouradas.DURACAO + 80, () -> douradas() == 0), "o ar fica limpo");
 	}
 
 	/** De 40 visitas a quem está aqui, quantas chegaram a menos de 32 blocos deste lugar. */
