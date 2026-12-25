@@ -10,7 +10,7 @@ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 import net.fabricmc.fabric.api.client.gametest.v1.world.TestWorldSave;
 
-/** GALETO_REABRE=1: ergue uma vila, sai do mundo dentro dela e entra de novo duas vezes. Tem de ser a mesma gente, cada um no seu lugar. */
+/** GALETO_REABRE=2: ergue uma vila, sai do mundo dentro dela e entra de novo tantas vezes. Tem de ser a mesma gente, cada um no seu lugar. */
 @SuppressWarnings("UnstableApiUsage")
 public class VilaReabreTesteCliente implements FabricClientGameTest {
 	@Override
@@ -25,7 +25,8 @@ public class VilaReabreTesteCliente implements FabricClientGameTest {
 			falhas.addAll(PalcoDeTeste.rodar(contexto, mundo.getServer(), "Reabre", VilaCena::antesDeFechar));
 			salvo = mundo.getWorldSave();
 		}
-		for (int vez = 1; vez <= 2; vez++)
+		final String vezes = System.getenv("GALETO_REABRE");
+		for (int vez = vezes.matches("\\d+") ? Integer.parseInt(vezes) : 2; vez > 0; vez--)
 			try (TestSingleplayerContext mundo = salvo.open()) {
 				TesteLeve.esperarMundo(contexto, mundo);
 				falhas.addAll(PalcoDeTeste.comoAbriu(contexto, mundo.getServer(), "Reabre", VilaCena::depoisDeAbrir));

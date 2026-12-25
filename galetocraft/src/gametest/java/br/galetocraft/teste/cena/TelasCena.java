@@ -273,7 +273,7 @@ public final class TelasCena implements CenaNoJogo {
 
 	private static Espantalhos.Abrir espantalho(Minecraft mc, boolean dele) {
 		return new Espantalhos.Abrir(PERTO, false, dele ? mc.player.getGameProfile().name() : "Bia_do_Terreiro9", dele, true, dele, 40, trio(mc), !dele ? List.of()
-				: IntStream.range(0, Bilhete.CABEM).mapToObj(i -> new Bilhete(new UUID(1, i), i % 2 == 0 ? "MariaBonita" : "Zeca", 20 + i, i % 4, i % 3, i % 5)).toList());
+				: IntStream.range(0, Bilhete.CABEM).mapToObj(i -> new Bilhete(new UUID(1, i), i % 2 == 0 ? "MariaBonita" : "Zeca", 20 + i, i % 4, i % 4 == 0 ? 1 + i % 3 : i % 3, i % 5)).toList());
 	}
 
 	// ---------------------------------------------------------------- abrir e passear
