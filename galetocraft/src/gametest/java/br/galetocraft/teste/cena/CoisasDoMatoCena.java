@@ -228,8 +228,11 @@ public final class CoisasDoMatoCena implements CenaNoJogo {
 		palco.conferirIgual(vassoura, ficou, vassoura ? "e a visita não perde a vaga à toa" : "e a visita mais antiga dá a vaga a ele");
 		palco.comando("gamerule galetocraft:visitas_por_jogador 10");
 		Relogio.semGaletos(palco);
-		// quem chega raro canta e solta penas douradas: a próxima parte só começa com o ar limpo
-		palco.conferir(palco.esperarAte(PenasDouradas.DURACAO + 80, () -> douradas() == 0), "o ar fica limpo");
+		// quem chega raro canta, e as penas douradas do canto levam um instante para sair: a próxima parte só começa com o ar limpo
+		if (veio) {
+			palco.conferir(palco.esperarAte(60, () -> douradas() > 0), "o canto dele solta penas douradas");
+			palco.conferir(palco.esperarAte(PenasDouradas.DURACAO + 80, () -> douradas() == 0), "e elas param");
+		}
 	}
 
 	/** De 40 visitas a quem está aqui, quantas chegaram a menos de 32 blocos deste lugar. */
