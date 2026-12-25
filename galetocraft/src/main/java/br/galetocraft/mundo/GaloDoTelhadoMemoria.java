@@ -182,10 +182,14 @@ public final class GaloDoTelhadoMemoria extends BlockEntity {
 		mundo.sendBlockUpdated(getBlockPos(), getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
 	}
 
-	/** Uma linha em cima da barra: o lugar, nunca o nome do Mestre, que a página das plumas também esconde. */
+	/**
+	 * O lugar, nunca o nome do Mestre, que a página das plumas também esconde. O dono lê em cima da barra; a visita, na conversa:
+	 * com o nome do dono na frente, a frase não cabe numa linha só.
+	 */
 	private void dizer(ServerLevel mundo, ServerPlayer quem) {
+		final boolean dele = quem.getUUID().equals(dono);
 		final MutableComponent fala = fala(mundo);
-		quem.displayClientMessage(quem.getUUID().equals(dono) ? fala : Textos.t("galo_do_telhado.de", nomeDoDono, fala), true);
+		quem.displayClientMessage(dele ? fala : Textos.t("galo_do_telhado.de", nomeDoDono, fala), dele);
 	}
 
 	MutableComponent fala(ServerLevel mundo) {
