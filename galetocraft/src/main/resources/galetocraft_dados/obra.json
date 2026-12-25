@@ -4,15 +4,15 @@
 	"construtores": 3,
 	"_segundos_por_bloco": "Quanto um galeto de ritmo 1 leva em cada bloco. Um Castorocó novo põe 3 no mesmo tempo.",
 	"segundos_por_bloco": 1,
-	"_por_servico": "No tempo de um bloco, quantos blocos do mato ele tira e quantos do alicerce ele põe.",
-	"por_servico": { "limpar": 5, "alicerce": 3 },
+	"_por_servico": "No tempo de um bloco, quantos blocos do mato ele tira, quantos do alicerce ele põe e quantos ele desfaz.",
+	"por_servico": { "limpar": 5, "alicerce": 3, "desfazer": 3 },
 	"_longe": "Até quantos blocos da prancheta fica o meio da obra.",
 	"longe": 32,
 	"_fundo": "Até quantos blocos o alicerce desce para achar chão.",
 	"fundo": 6,
 	"_baus": "Até quantos blocos da prancheta os baús contam, e quantos para cima e para baixo.",
 	"baus": { "raio": 16, "altura": 8 },
-	"_vale": "Quanto vale cada coisa que está nos baús. Número com até uma casa depois da vírgula. Um # na frente é um grupo do Minecraft.",
+	"_vale": "Quanto vale cada coisa que está nos baús. Número com até uma casa depois da vírgula. Um # na frente é um grupo do Minecraft. O que está escrito antes é gasto antes.",
 	"vale": {
 		"madeira": { "#planks": 1, "#logs": 4, "#bamboo_blocks": 2, "stick": 0.5 },
 		"pedra": {
@@ -22,8 +22,13 @@
 		"barro": { "clay_ball": 1, "clay": 4, "brick": 1, "bricks": 1, "terracotta": 1, "mud": 1, "packed_mud": 1 },
 		"vidro": { "sand": 1, "red_sand": 1, "glass": 1 },
 		"pano": { "#wool": 1, "hay_block": 1, "wheat": 0.1, "string": 0.2, "feather": 0.2 },
-		"metal": { "iron_ingot": 1, "copper_ingot": 1, "iron_nugget": 0.1, "copper_nugget": 0.1 },
+		"metal": { "copper_ingot": 1, "iron_ingot": 1, "copper_nugget": 0.1, "iron_nugget": 0.1 },
 		"luz": { "torch": 1, "coal": 1, "charcoal": 1, "glowstone_dust": 1, "glow_berries": 0.5 }
+	},
+	"_troco": "Quando sobra um pedaço de material (a tora valia quatro e só três fizeram falta), ele volta como estas coisas, da maior para a menor.",
+	"troco": {
+		"madeira": { "oak_planks": 1, "stick": 0.5 }, "pedra": { "cobblestone": 1 }, "barro": { "clay_ball": 1 }, "vidro": { "sand": 1, "glass_pane": 0.5 },
+		"pano": { "white_wool": 1, "string": 0.2, "wheat": 0.1 }, "metal": { "copper_ingot": 1, "copper_nugget": 0.1 }, "luz": { "torch": 1, "glow_berries": 0.5 }
 	},
 	"_custa": "Quanto custa cada bloco de uma planta: primeiro o nome certo, depois a primeira família que servir, de cima para baixo (* é qualquer coisa). O que não está em lugar nenhum é adivinhado pelo som do bloco. Vazio é de graça.",
 	"custa": {

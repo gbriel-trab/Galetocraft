@@ -4,7 +4,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -40,15 +42,22 @@ import org.jspecify.annotations.Nullable;
 public final class Custos {
 	/** Um material inteiro, em décimos. */
 	public static final int UM = 10;
+	static final int NADA = Integer.MAX_VALUE;
 
-	public static final int CONSTRUTORES, LIMPAR, ALICERCE, LONGE, FUNDO, BAUS_RAIO, BAUS_ALTURA;
+	public static final int CONSTRUTORES, LIMPAR, ALICERCE, DESFAZER, LONGE, FUNDO, BAUS_RAIO, BAUS_ALTURA;
 	public static final double SEGUNDOS;
 
 	/** O que uma coisa dos baús vale na obra. */
 	public record Valor(Material material, int decimos) {}
 
-	private static final Map<Item, Valor> VALE = new HashMap<>();
-	private static final Map<TagKey<Item>, Valor> GRUPO_VALE = new LinkedHashMap<>();
+	/** No que volta um pedaço de material que sobrou. */
+	record Troco(Item oque, int decimos) {}
+
+	/** Na ordem em que se gasta: o que vale cada coisa, e que coisa é (um item ou um grupo do Minecraft). */
+	private static final List<Valor> VALORES = new ArrayList<>();
+	private static final Map<Item, Integer> VALE = new HashMap<>();
+	private static final Map<TagKey<Item>, Integer> GRUPO_VALE = new LinkedHashMap<>();
+	private static final Map<Material, List<Troco>> TROCO = new EnumMap<>(Material.class);
 	private static final Map<Identifier, int[]> CUSTA = new HashMap<>();
 	private static final Map<Predicate<BlockState>, int[]> FAMILIAS = new LinkedHashMap<>();
 	private static final Map<Identifier, Identifier> TROCA = new HashMap<>(), TROCA_NA_VILA = new HashMap<>();
@@ -56,6 +65,7 @@ public final class Custos {
 
 	/** O que já foi perguntado. Um grupo do Minecraft pode mudar quando o mundo abre: aí tudo é perguntado de novo. */
 	private static final Map<Block, int[]> SABIDOS = new ConcurrentHashMap<>();
+	private static final Map<Item, Integer> VEZES = new ConcurrentHashMap<>();
 
 	private static final Set<SoundType> DE_MADEIRA = Set.of(SoundType.WOOD, SoundType.BAMBOO_WOOD, SoundType.CHERRY_WOOD, SoundType.NETHER_WOOD, SoundType.HANGING_SIGN,
 			SoundType.BAMBOO_WOOD_HANGING_SIGN, SoundType.CHERRY_WOOD_HANGING_SIGN, SoundType.NETHER_WOOD_HANGING_SIGN, SoundType.LADDER, SoundType.SCAFFOLDING, SoundType.STEM, SoundType.SHELF);
@@ -78,17 +88,20 @@ public final class Custos {
 		SEGUNDOS = o.get("segundos_por_bloco").getAsDouble();
 		LIMPAR = o.getAsJsonObject("por_servico").get("limpar").getAsInt();
 		ALICERCE = o.getAsJsonObject("por_servico").get("alicerce").getAsInt();
+		DESFAZER = o.getAsJsonObject("por_servico").get("desfazer").getAsInt();
 		LONGE = o.get("longe").getAsInt();
 		FUNDO = o.get("fundo").getAsInt();
 		BAUS_RAIO = o.getAsJsonObject("baus").get("raio").getAsInt();
 		BAUS_ALTURA = o.getAsJsonObject("baus").get("altura").getAsInt();
 		o.getAsJsonObject("vale").entrySet().forEach(m -> m.getValue().getAsJsonObject().entrySet().forEach(e -> {
-			final Valor v = new Valor(material(m.getKey()), decimos(e.getValue().getAsString()));
 			if (e.getKey().startsWith("#"))
-				GRUPO_VALE.put(TagKey.create(Registries.ITEM, Identifier.parse(e.getKey().substring(1))), v);
+				GRUPO_VALE.put(TagKey.create(Registries.ITEM, Identifier.parse(e.getKey().substring(1))), VALORES.size());
 			else
-				VALE.put(item(e.getKey()), v);
+				VALE.put(item(e.getKey()), VALORES.size());
+			VALORES.add(new Valor(material(m.getKey()), decimos(e.getValue().getAsString())));
 		}));
+		o.getAsJsonObject("troco").entrySet().forEach(m -> TROCO.put(material(m.getKey()), m.getValue().getAsJsonObject().entrySet().stream()
+				.map(e -> new Troco(item(e.getKey()), decimos(e.getValue().getAsString()))).toList()));
 		o.getAsJsonObject("custa").entrySet().forEach(e -> CUSTA.put(bloco(e.getKey()), custo(e.getValue().getAsString())));
 		o.getAsJsonObject("familias").entrySet().forEach(e -> FAMILIAS.put(familia(e.getKey()), custo(e.getValue().getAsString())));
 		trocas(o.getAsJsonObject("troca"), TROCA);
@@ -98,7 +111,10 @@ public final class Custos {
 	private Custos() {}
 
 	static void registrar() {
-		CommonLifecycleEvents.TAGS_LOADED.register((registros, cliente) -> SABIDOS.clear());
+		CommonLifecycleEvents.TAGS_LOADED.register((registros, cliente) -> {
+			SABIDOS.clear();
+			VEZES.clear();
+		});
 	}
 
 	private static JsonObject ler() {
@@ -166,15 +182,23 @@ public final class Custos {
 
 	/** O que esta pilha vale por unidade, ou null se não é material de obra. Coisa com nome ou encanto é de alguém: não conta. */
 	public static @Nullable Valor valor(ItemStack pilha) {
+		final int vez = vez(pilha);
+		return vez == NADA ? null : VALORES.get(vez);
+	}
+
+	/** A vez desta pilha na fila do que se gasta: a de número menor vai antes. {@link #NADA} = não é material. */
+	static int vez(ItemStack pilha) {
 		if (pilha.isEmpty() || !pilha.getComponentsPatch().isEmpty())
-			return null;
-		final Valor v = VALE.get(pilha.getItem());
-		if (v != null)
-			return v;
-		for (var g : GRUPO_VALE.entrySet())
-			if (pilha.is(g.getKey()))
-				return g.getValue();
-		return null;
+			return NADA;
+		return VEZES.computeIfAbsent(pilha.getItem(), i -> {
+			final Integer dele = VALE.get(i);
+			return dele != null ? dele : GRUPO_VALE.entrySet().stream().filter(g -> pilha.is(g.getKey())).findFirst().map(Map.Entry::getValue).orElse(NADA);
+		});
+	}
+
+	/** As coisas em que volta uma sobra deste material, da que vale mais para a que vale menos. */
+	static List<Troco> troco(Material m) {
+		return TROCO.get(m);
 	}
 
 	// ---------------------------------------------------------------- quanto custa cada bloco

@@ -9,6 +9,7 @@ import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 
@@ -42,11 +43,13 @@ import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.SignBlock;
 import net.minecraft.world.level.block.StemBlock;
 import net.minecraft.world.level.block.TripWireHookBlock;
+import net.minecraft.world.level.block.WeatheringCopper;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.block.state.properties.Property;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -115,7 +118,13 @@ public final class Planta {
 		});
 		this.chao = new Chao[largura * fundo];
 		for (int i = 0; i < chao.length; i++)
-			chao[i] = lerChao(i);
+			if (estados[i] != null && estados[i].isAir())
+				estados[i] = emVolta(i);
+		final Maquete piso = new Maquete(largura, 2, fundo);
+		for (int i = 0; i < Math.min(2 * chao.length, estados.length); i++)
+			piso.por(i % largura, i / chao.length, i / largura % fundo, estados[i]);
+		for (int i = 0; i < chao.length; i++)
+			chao[i] = lerChao(piso, i);
 		this.passos = List.copyOf(emOrdem());
 		for (Passo p : passos)
 			for (int m = 0; m < custo.length; m++)
@@ -170,15 +179,26 @@ public final class Planta {
 		}
 	}
 
-	private Chao lerChao(int coluna) {
+	private Chao lerChao(Maquete piso, int coluna) {
 		if (estados[coluna] == null)
 			return Chao.NADA;
-		if (estados[coluna].isAir())
-			estados[coluna] = emVolta(coluna);
 		final BlockState s = estados[coluna], cima = altura > 1 ? estados[coluna + largura * fundo] : null;
 		if (s.is(BlockTags.DIRT) || s.is(BlockTags.SAND) || s.is(Blocks.DIRT_PATH) && cima != null && !cima.isAir())
-			return Chao.TERRA;
+			return cima != null && soFicaNesta(piso, coluna, cima) ? Chao.BLOCO : Chao.TERRA;
 		return inteiro(s) && cima != null && inteiro(cima) ? Chao.PEDRA : Chao.BLOCO;
+	}
+
+	/** O que está em cima pede a terra dele (a flor, o cacto na areia, a cana na beira da água), ou o chão que houver serve? */
+	private boolean soFicaNesta(Maquete piso, int coluna, BlockState cima) {
+		final int x = coluna % largura, z = coluna / largura;
+		final BlockPos onde = new BlockPos(x, 1, z);
+		boolean emQualquer = true;
+		for (Block outra : List.of(Blocks.GRASS_BLOCK, Blocks.SAND, Blocks.STONE)) {
+			piso.por(x, 0, z, outra.defaultBlockState());
+			emQualquer &= cima.canSurvive(piso, onde);
+		}
+		piso.por(x, 0, z, estados[coluna]);
+		return !emQualquer && cima.canSurvive(piso, onde);
 	}
 
 	/** O ladrilho em que a gente da vila se reúne não vem; no lugar dele fica o piso que há mais em volta. */
@@ -192,6 +212,24 @@ public final class Planta {
 					vistos.merge(s, 1, Integer::sum);
 			}
 		return vistos.entrySet().stream().max(Map.Entry.comparingByValue()).map(Map.Entry::getKey).orElse(Blocks.GRASS_BLOCK.defaultBlockState());
+	}
+
+	/** O que muda sozinho num bloco, ou com o uso: a cerca que encosta na outra, a porta aberta, a planta que cresceu. */
+	private static final Set<String> MUDA = Set.of("north", "south", "east", "west", "up", "down", "shape", "open", "powered", "lit", "occupied", "in_wall", "age", "stage", "moisture", "distance", "snowy",
+			"waterlogged", "honey_level", "tilt", "thickness", "leaves", "note", "instrument", "attached", "disarmed", "layers", "side_chain", "signal_fire", "enabled", "triggered", "berries", "bloom", "cheio");
+	private static final Set<Block> TERRAS = Set.of(Blocks.DIRT, Blocks.GRASS_BLOCK, Blocks.DIRT_PATH);
+
+	/** O que está no mundo é o que a planta pede? */
+	static boolean igual(BlockState ali, BlockState pede) {
+		if (ali == pede)
+			return true;
+		if (!ali.is(pede.getBlock()))
+			return TERRAS.contains(ali.getBlock()) && TERRAS.contains(pede.getBlock()) || pede.getBlock() instanceof WeatheringCopper && ali.getBlock() instanceof WeatheringCopper
+					&& WeatheringCopper.getFirst(ali.getBlock()) == WeatheringCopper.getFirst(pede.getBlock());
+		for (Property<?> p : pede.getProperties())
+			if (!MUDA.contains(p.getName()) && p != BlockStateProperties.CHEST_TYPE && !ali.getValue(p).equals(pede.getValue(p)))
+				return false;
+		return true;
 	}
 
 	private static boolean inteiro(BlockState s) {
@@ -392,6 +430,17 @@ public final class Planta {
 	/** Quanto custa a casa inteira, em décimos de cada material, sem o alicerce da ladeira. */
 	public int custo(Material m) {
 		return custo[m.ordinal()];
+	}
+
+	/** A mesma casa na mesma cor é a mesma planta, lida quantas vezes for. */
+	@Override
+	public boolean equals(Object outra) {
+		return outra instanceof Planta p && p.id.equals(id) && p.variante.equals(variante);
+	}
+
+	@Override
+	public int hashCode() {
+		return id.hashCode() * 31 + variante.hashCode();
 	}
 
 	/** Quantos blocos o próprio Minecraft diz que não param em pé (nenhum, numa planta certa). */
