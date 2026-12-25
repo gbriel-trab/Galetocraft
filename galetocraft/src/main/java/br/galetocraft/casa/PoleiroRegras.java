@@ -13,6 +13,8 @@ import java.util.UUID;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
+import net.minecraft.world.level.Level;
+
 /** As contas do poleiro: vagas, quem cabe numa vara, as horas do dia e quem ganha o lugar mais alto. */
 public final class PoleiroRegras {
 	private static final long DIA_INTEIRO = 24000;
@@ -57,6 +59,11 @@ public final class PoleiroRegras {
 	public static Hora hora(long tempo) {
 		final long t = Math.floorMod(tempo, DIA_INTEIRO);
 		return t < N.tarde() || t >= N.amanhecer() ? Hora.DIA : t < N.dormir() ? Hora.TARDE : Hora.NOITE;
+	}
+
+	/** Que horas são neste mundo. Onde não há dia nem noite, é sempre dia. */
+	public static Hora hora(Level mundo) {
+		return mundo.dimensionType().hasFixedTime() ? Hora.DIA : hora(mundo.getDayTime());
 	}
 
 	/** Ainda dá tempo de disputar com calma antes de dormir? Quem chega depois só se ajeita. */

@@ -263,11 +263,6 @@ final class PoleiroVida {
 		return mundo.getDayTime();
 	}
 
-	/** Onde não há dia nem noite, é sempre dia. */
-	private static Hora hora(ServerLevel mundo) {
-		return mundo.dimensionType().hasFixedTime() ? Hora.DIA : PoleiroRegras.hora(tempo(mundo));
-	}
-
 	private void cena(Cena nova, long agora) {
 		cena = nova;
 		desde = agora;
@@ -295,7 +290,7 @@ final class PoleiroVida {
 			return true;
 		});
 		// quem chega já de noite encontra todo mundo dormindo no lugar
-		final boolean jaDormem = chegouGente && hora(mundo) != Hora.DIA && !PoleiroRegras.daTempoDeDisputar(tempo(mundo));
+		final boolean jaDormem = chegouGente && PoleiroRegras.hora(mundo) != Hora.DIA && !PoleiroRegras.daTempoDeDisputar(tempo(mundo));
 		for (Guardado g : casa.retratos()) {
 			if (fora.contains(g.id()))
 				continue;
@@ -375,7 +370,7 @@ final class PoleiroVida {
 	// ---------------------------------------------------------------- a cena
 
 	private void dirigir(ServerLevel mundo, long agora) {
-		final Hora hora = hora(mundo);
+		final Hora hora = PoleiroRegras.hora(mundo);
 		final long t = agora - desde;
 		switch (cena) {
 			case SOLTOS -> {
@@ -498,7 +493,7 @@ final class PoleiroVida {
 	private void encarar(ServerLevel mundo, long t, long agora) {
 		final List<Morador> roda = naVara();
 		final int vez = 28, juntos = 14 + vez * roda.size(), fim = juntos + 40, acaba = fim + 34;
-		if (roda.size() < 2 || t >= acaba || hora(mundo) == Hora.DIA) {
+		if (roda.size() < 2 || t >= acaba || PoleiroRegras.hora(mundo) == Hora.DIA) {
 			roda.forEach(m -> m.corpo.setAggressive(false));
 			cena(Cena.SUBINDO, agora);
 			return;

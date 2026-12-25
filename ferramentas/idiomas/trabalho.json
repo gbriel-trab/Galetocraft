@@ -25,5 +25,6 @@
   "trabalho.parado.sem_material": ["Falta material nos baús.", "The chests are missing materials."],
   "trabalho.parado.sem_pedido": ["Falta dizer o que fazer.", "Tell it what to do."],
   "trabalho.parado.esperando": ["Nada a fazer por enquanto.", "Nothing to do for now."],
+  "trabalho.parado.dormindo": ["Dormindo. Volta de manhã.", "Asleep. Back in the morning."],
   "trabalho.parado.desligado": ["Descansando.", "Taking a break."]
 }
