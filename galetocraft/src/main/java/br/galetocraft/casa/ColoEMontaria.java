@@ -168,6 +168,12 @@ public final class ColoEMontaria {
 		return f == null ? null : f.galeto;
 	}
 
+	/** O galeto que está debaixo do braço deste jogador agora (null = nenhum). */
+	public static UUID noBraco(ServerPlayer jogador) {
+		final Fora f = FORA.get(jogador.getUUID());
+		return f == null || f.lugar != Lugar.BRACO ? null : f.galeto;
+	}
+
 	/** Está agora com um galeto debaixo do braço ou montado nele (passeando por perto não conta). */
 	public static boolean levando(ServerPlayer jogador) {
 		final Fora f = FORA.get(jogador.getUUID());

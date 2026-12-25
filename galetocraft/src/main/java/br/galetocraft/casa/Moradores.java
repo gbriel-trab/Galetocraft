@@ -177,16 +177,20 @@ public final class Moradores {
 		if (!jogador.isAlive() || GerenciadorRinhas.emRinha(jogador) || !jogador.blockPosition().closerThan(pedido.onde(), ALCANCE)
 				|| !(jogador.level().getBlockEntity(pedido.onde()) instanceof PoleiroMemoria poleiro) || !poleiro.ehDe(jogador))
 			return false;
+		return mudar(jogador, poleiro, pedido.galeto(), pedido.mora());
+	}
+
+	/** Traz este galeto dele para este poleiro dele, ou o devolve. False = não há vaga, ou nada mudou. */
+	public static boolean mudar(ServerPlayer jogador, PoleiroMemoria poleiro, UUID galeto, boolean mora) {
 		final Map<UUID, GlobalPos> casas = new TreeMap<>(conferir(jogador));
 		final GlobalPos aqui = poleiro.lugar();
-		if (pedido.mora()) {
+		if (mora) {
 			// quem já mora em outro poleiro só muda de casa: não gasta vaga nova
-			if (EquipeTreinador.de(jogador).achar(pedido.galeto()) == null || aqui.equals(casas.get(pedido.galeto()))
-					|| !casas.containsKey(pedido.galeto()) && casas.size() >= vagas(jogador))
+			if (EquipeTreinador.de(jogador).achar(galeto) == null || aqui.equals(casas.get(galeto)) || !casas.containsKey(galeto) && casas.size() >= vagas(jogador))
 				return false;
-			casas.put(pedido.galeto(), aqui);
+			casas.put(galeto, aqui);
 			Caderneta.marcar(jogador, Caderneta.Meta.POLEIRO);
-		} else if (!casas.remove(pedido.galeto(), aqui)) {
+		} else if (!casas.remove(galeto, aqui)) {
 			return false;
 		}
 		gravar(jogador, casas);
