@@ -233,7 +233,7 @@ public final class Companheiro {
 			return;
 		}
 		final Lida antes = LIDAS.get(quem.getUUID());
-		if (antes != null && antes.tarefa != null && antes.ordem == e.ordem() && antes.galeto.equals(e.quem().id())) {
+		if (antes != null && antes.tarefa != null && antes.ordem != null && antes.ordem.getClass() == e.ordem().getClass() && antes.galeto.equals(e.quem().id())) {
 			final Tarefa.DeNovo deNovo = antes.tarefa.deNovo(alvo);
 			if (deNovo == Tarefa.DeNovo.PARA)
 				largar(quem, antes);
