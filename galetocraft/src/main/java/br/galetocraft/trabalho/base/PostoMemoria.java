@@ -35,7 +35,7 @@ import org.jspecify.annotations.Nullable;
  * posto faz a conta do tempo. A conta não depende do corpo de ninguém: galeto sem caminho, dono longe ou pedaço de mundo fechado
  * não param o serviço, e o que passou de tempo é acertado quando alguém volta.
  */
-public abstract class PostoMemoria extends BlockEntity {
+public abstract class PostoMemoria extends BlockEntity implements Ponto {
 	/** De quanto em quanto tempo o posto acerta a conta, e quantos serviços faz de cada vez depois de uma ausência comprida. */
 	private static final int ACERTO = 10, DE_UMA_VEZ = 64;
 	/** Mais que isto sem ninguém por perto é ausência: quem dorme de noite trabalhou metade dela. */
@@ -43,6 +43,8 @@ public abstract class PostoMemoria extends BlockEntity {
 	private static final double DE_DIA = 0.5;
 	/** Quantos acertos esperar, depois de uma ausência, pelo que há em volta do posto ({@link #chegouTudo}). */
 	private static final int ESPERA = 20;
+	/** Mais ou menos de quantos em quantos ticks sai um golpe, o mínimo entre dois, e quanto antes do serviço o gesto começa. */
+	private static final double GOLPE = 40, GOLPE_RAPIDO = 24, ANTES = 10;
 
 	/**
 	 * Quem trabalha aqui.
@@ -93,6 +95,7 @@ public abstract class PostoMemoria extends BlockEntity {
 	// ---------------------------------------------------------------- o que cada posto diz de si
 
 	/** Que trabalho se faz aqui. */
+	@Override
 	public abstract Talento talento();
 
 	/** Quantos ticks um galeto de ritmo 1 leva em cada serviço. */
@@ -113,6 +116,7 @@ public abstract class PostoMemoria extends BlockEntity {
 	}
 
 	/** Para onde quem trabalha aqui olha e perto de onde fica: o próprio bloco, ou o pedaço da obra em que se está mexendo. */
+	@Override
 	public Vec3 foco() {
 		return Vec3.atCenterOf(worldPosition);
 	}
@@ -315,8 +319,20 @@ public abstract class PostoMemoria extends BlockEntity {
 	}
 
 	/** Há alguém trabalhando aqui agora, como quem olha sabe. */
+	@Override
 	public final boolean trabalhando() {
 		return visto == null && !turma.isEmpty();
+	}
+
+	/** Alguns golpes por serviço, e o último cai junto com ele. */
+	@Override
+	public final boolean golpe(long agora) {
+		if (velocidade <= 0)
+			return false;
+		if (1 / velocidade < GOLPE_RAPIDO)
+			return agora % (int) GOLPE_RAPIDO == 0;
+		final double porServico = Math.max(1, Math.round(1 / velocidade / GOLPE)), x = (andamento + (agora - conta + ANTES) * velocidade) * porServico;
+		return Math.floor(x) > Math.floor(x - velocidade * porServico);
 	}
 
 	/** O pedaço do próximo serviço que já está feito neste instante, para o desenho da barrinha: anda sozinho no cliente. */

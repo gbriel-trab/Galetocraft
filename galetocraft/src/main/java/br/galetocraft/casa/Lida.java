@@ -1,0 +1,672 @@
+package br.galetocraft.casa;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+import br.galetocraft.captura.EquipeTreinador.Guardado;
+import br.galetocraft.entidade.GaloEntity;
+import br.galetocraft.registro.BlocoDoTerreiro;
+import br.galetocraft.trabalho.Talento;
+import br.galetocraft.trabalho.base.Ponto;
+import br.galetocraft.trabalho.base.Turma.Viagem;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ItemParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.pathfinder.Path;
+import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * A lida: quem tem trabalho na base vai até o lugar dele, faz o gesto, descansa um pouco e volta; quem carrega anda do posto ao baú com
+ * a carga na cabeça; quem cuida visita os outros; de manhã todos comem juntos no cocho. É só o teatro: nada aqui muda o que a base
+ * rende (isso é da {@link br.galetocraft.trabalho.base.Turma}). Se há festa ou música, ela dá a vez. A vila usa o mesmo palco com os
+ * lugares dela ({@link #pontos}).
+ */
+public final class Lida implements Folia {
+	/** Quanto tem para chegar a pé antes de ir com penas, quanto trabalha e quanto descansa de cada vez, em ticks. */
+	private static final int CAMINHO = 200, TRABALHA = 800, DESCANSA = 300;
+	/** Quem carrega e não acha o que levar por este tempo volta a passear. E até quando o cocho servido ainda chama. */
+	private static final int SEM_NADA = 120, SERVIDO = 1200;
+	/** Uma visita em cada tantos descansos, e um espirro em cada tantos golpes na madeira. */
+	private static final int VISITA = 3, ESPIRRO = 60;
+	/** Se o que ele faz anda para mais longe que isto, ele vai atrás. */
+	private static final double LONGE = 2.2;
+	/** Em volta de um posto, primeiro os lados: assim o corpo não esconde o bloco. Em volta do resto, primeiro de frente. */
+	private static final int[] DE_LADO = { 90, -90, 60, -60, 120, -120, 30, -30, 150, -150, 0, 180 }, DE_FRENTE = { 0, 30, -30, 60, -60, 90, -90, 120, -120, 150, -150, 180 };
+	/** O que o morador evita quando passeia, e não pode evitar para chegar a um posto. */
+	private static final PathType[] ABRE = { PathType.WATER_BORDER, PathType.DANGER_FIRE, PathType.DOOR_OPEN, PathType.WALKABLE_DOOR };
+
+	/** Uma coisa a fazer num lugar: ele vai para perto, olha para lá e faz até acabar. */
+	private abstract static class Afazer {
+		/** Perto de onde se faz isto (null = onde ele já está). */
+		@Nullable Vec3 perto() {
+			return null;
+		}
+
+		/** Para onde se olha (null = para onde já olhava). */
+		@Nullable Vec3 foco() {
+			return perto();
+		}
+
+		/** Ainda é para fazer? */
+		boolean vale(Obreiro o) {
+			return true;
+		}
+
+		/** Um tick disto, já no lugar, {@code t} ticks depois de chegar. False = acabou. */
+		abstract boolean fazer(ServerLevel mundo, Obreiro o, int t);
+
+		/** Acabou, ou veio outra coisa no lugar. */
+		void largar(Obreiro o) {}
+	}
+
+	private static final class Obreiro {
+		final GaloEntity corpo;
+		final UUID id;
+		@Nullable Afazer afazer;
+		/** Onde ele fica para fazer isto, e quando saiu para lá ou chegou. */
+		@Nullable Vec3 lugar;
+		boolean chegou;
+		long desde;
+		/** Há quantos ticks trabalha sem descansar, e há quantos não acha o que levar. */
+		int suor, aToa;
+		/** A última carga que foi buscar. Ela está na cabeça dele enquanto não for guardada. */
+		@Nullable Viagem carga;
+		/** Quem o visita: os dois se olham. */
+		@Nullable GaloEntity visita;
+
+		Obreiro(GaloEntity corpo, UUID id) {
+			this.corpo = corpo;
+			this.id = id;
+			this.suor = corpo.getRandom().nextInt(TRABALHA / 2);
+		}
+	}
+
+	private final PoleiroMemoria casa;
+	private final List<Obreiro> gente = new ArrayList<>();
+	private Function<UUID, @Nullable Ponto> pontos;
+	/** O cocho de que comeram hoje, desde quando, e quem já foi até ele. */
+	private @Nullable BlockPos cocho;
+	private long servido;
+	private final List<UUID> comeram = new ArrayList<>();
+
+	Lida(PoleiroMemoria casa) {
+		this.casa = casa;
+		this.pontos = id -> casa.turma().postoDe(id);
+	}
+
+	/** De onde vem o lugar de trabalho de cada um (null = não tem). Num poleiro de jogador é a turma quem diz; a vila põe aqui os dela. */
+	public void pontos(Function<UUID, @Nullable Ponto> quais) {
+		this.pontos = quais;
+	}
+
+	/** Este morador tem trabalho agora? */
+	boolean temTrabalho(UUID galeto) {
+		return pontos.apply(galeto) != null || casa.turma().carrega(galeto) || casa.turma().cuida(galeto);
+	}
+
+	/** Este corpo está com ela? */
+	boolean tem(@Nullable GaloEntity corpo) {
+		return gente.stream().anyMatch(o -> o.corpo == corpo);
+	}
+
+	boolean temGente() {
+		return !gente.isEmpty();
+	}
+
+	/** Alguém ainda vai a caminho desta carga? O que está no chão espera por ele. */
+	public boolean aCaminho(Viagem v) {
+		return gente.stream().anyMatch(o -> o.afazer instanceof Buscar b && b.v == v);
+	}
+
+	/** O cocho foi servido: cada um passa por ele antes de voltar ao trabalho. */
+	void servir(BlockPos qual, long agora) {
+		cocho = qual;
+		servido = agora;
+		comeram.clear();
+	}
+
+	@Override
+	public String toString() {
+		return gente.stream().map(o -> o.corpo.especie() + "=" + (o.afazer == null ? "nada" : o.afazer.getClass().getSimpleName()) + (o.chegou ? "" : "..."))
+				.collect(Collectors.joining(" "));
+	}
+
+	// ---------------------------------------------------------------- a cada tick
+
+	@Override
+	public void tick(ServerLevel mundo, PoleiroVida terreiro, long agora) {
+		esquecer(terreiro);
+		if ((agora + casa.getBlockPos().hashCode()) % 10 == 0)
+			chamar(mundo, terreiro, agora);
+		for (Obreiro o : List.copyOf(gente))
+			viver(mundo, terreiro, o, agora);
+	}
+
+	@Override
+	public void interromper() {
+		esquecer(casa.vida);
+	}
+
+	/** Quem o poleiro tomou de volta, ou saiu do mundo, já não é dela. */
+	private void esquecer(PoleiroVida terreiro) {
+		gente.removeIf(o -> {
+			if (terreiro.emprestado(o.corpo))
+				return false;
+			limpar(o);
+			return true;
+		});
+	}
+
+	private static void limpar(Obreiro o) {
+		if (o.afazer != null)
+			o.afazer.largar(o);
+		o.corpo.abrir(null);
+		o.corpo.levar(ItemStack.EMPTY);
+		for (PathType t : ABRE)
+			o.corpo.setPathfindingMalus(t, -1);
+	}
+
+	private void devolver(PoleiroVida terreiro, Obreiro o) {
+		gente.remove(o);
+		limpar(o);
+		terreiro.devolver(o.corpo);
+	}
+
+	/** Chama quem está à toa e tem o que fazer. Com festa à espera ou música tocando, solta todos: o trabalho anda sem eles. */
+	private void chamar(ServerLevel mundo, PoleiroVida terreiro, long agora) {
+		if (terreiro.saudade().espera() || terreiro.danca().toca()) {
+			List.copyOf(gente).forEach(o -> devolver(terreiro, o));
+			return;
+		}
+		for (GaloEntity c : terreiro.livres()) {
+			final Guardado g = terreiro.quemE(c);
+			if (g == null || !c.onGround() || c.isPassenger())
+				continue;
+			final Obreiro o = new Obreiro(c, g.id());
+			final Afazer a = proximo(mundo, o, agora);
+			if (a == null || !terreiro.emprestar(c))
+				continue;
+			for (PathType t : ABRE)
+				c.setPathfindingMalus(t, 0);
+			gente.add(o);
+			passar(mundo, o, a, agora);
+		}
+	}
+
+	private void viver(ServerLevel mundo, PoleiroVida terreiro, Obreiro o, long agora) {
+		if (o.afazer == null || agora % 10 == 0 && !o.afazer.vale(o)) {
+			final Afazer a = proximo(mundo, o, agora);
+			passar(mundo, o, a, agora);
+			if (a == null) {
+				devolver(terreiro, o);
+				return;
+			}
+		}
+		if (!o.chegou) {
+			andar(mundo, o, agora);
+			return;
+		}
+		final GaloEntity c = o.corpo;
+		final Vec3 olha = o.visita != null && !o.visita.isRemoved() ? o.visita.getEyePosition() : o.afazer.foco();
+		if (olha != null && !c.isDormindo()) {
+			PoleiroVida.virar(c, PoleiroVida.giroPara(c.position(), olha));
+			c.getLookControl().setLookAt(olha);
+		}
+		if (o.lugar != null && agora % 10 == 0 && c.position().subtract(o.lugar).horizontalDistance() > 1) {
+			o.chegou = false; // água, pistão, vara de pescar: ele volta para o lugar
+			o.desde = agora;
+		} else if (!o.afazer.fazer(mundo, o, (int) (agora - o.desde))) {
+			o.afazer.largar(o);
+			o.afazer = null;
+		}
+	}
+
+	/** O que ele faz agora (null = nada: volta a passear). */
+	private @Nullable Afazer proximo(ServerLevel mundo, Obreiro o, long agora) {
+		if (o.carga != null && !o.corpo.levando().isEmpty())
+			return new Guardar(o.carga);
+		if (cocho != null && agora - servido < SERVIDO && !comeram.contains(o.id)) {
+			comeram.add(o.id);
+			return new Comer(cocho);
+		}
+		if (o.suor > TRABALHA) {
+			o.suor = 0;
+			return descanso(o);
+		}
+		final Ponto p = pontos.apply(o.id);
+		if (p != null)
+			return new NoPonto(p);
+		if (casa.turma().carrega(o.id)) {
+			final Viagem v = casa.turma().viagem(o.id);
+			if (v != null && v != o.carga) {
+				o.aToa = 0;
+				return new Buscar(v);
+			}
+			return gente.contains(o) && o.aToa < SEM_NADA ? new Espera(20) : null;
+		}
+		return casa.turma().cuida(o.id) ? cuidar(mundo, o) : null;
+	}
+
+	private void passar(ServerLevel mundo, Obreiro o, @Nullable Afazer a, long agora) {
+		if (o.afazer != null)
+			o.afazer.largar(o);
+		o.afazer = a;
+		ir(mundo, o, a == null ? null : a.perto(), agora);
+	}
+
+	// ---------------------------------------------------------------- andar
+
+	/** Vai para um lugar bom perto disto (null = fica onde está). */
+	private void ir(ServerLevel mundo, Obreiro o, @Nullable Vec3 perto, long agora) {
+		final GaloEntity c = o.corpo;
+		o.desde = agora;
+		c.getNavigation().stop();
+		final List<Vec3> servem = perto == null ? List.of() : lugares(mundo, perto, c.position(), c.getBbWidth(), c.getBbHeight(), c);
+		o.chegou = servem.isEmpty();
+		o.lugar = servem.isEmpty() ? null : servem.getFirst();
+		if (o.chegou || falta(o) < 1.4)
+			return;
+		c.getNavigation().setRequiredPathLength(falta(o) > 16 ? 48 : 0);
+		Path caminho = c.getNavigation().createPath(Set.of(pe(o.lugar)), 0);
+		if (caminho == null || !caminho.canReach()) { // o melhor lugar está atrás de uma cerca: serve outro em volta
+			final Map<BlockPos, Vec3> pes = new LinkedHashMap<>();
+			servem.forEach(p -> pes.putIfAbsent(pe(p), p));
+			caminho = c.getNavigation().createPath(pes.keySet(), 0);
+			if (caminho != null && caminho.canReach())
+				o.lugar = pes.get(caminho.getTarget());
+		}
+		c.getNavigation().moveTo(caminho, passo(o));
+	}
+
+	/** O bloco em que ele pisa com os pés neste ponto. Na terra arada, um pouco mais baixa, é o de cima. */
+	private static BlockPos pe(Vec3 p) {
+		return BlockPos.containing(p.x, p.y + 0.1, p.z);
+	}
+
+	private static double falta(Obreiro o) {
+		return o.lugar.subtract(o.corpo.position()).horizontalDistance();
+	}
+
+	/** Longe, aperta o passo até onde as pernas dão conta sem patinar. */
+	private static double passo(Obreiro o) {
+		return o.corpo.modPasseio() * (falta(o) > 5 ? 1.35 : 1);
+	}
+
+	private static void andar(ServerLevel mundo, Obreiro o, long agora) {
+		final GaloEntity c = o.corpo;
+		final double falta = falta(o), sobe = Math.abs(o.lugar.y - c.getY());
+		final long t = agora - o.desde;
+		if (falta < 0.3 && sobe < 1 || t > CAMINHO) {
+			c.getNavigation().stop();
+			if (falta >= 0.6 || sobe >= 1) // cerca, muro, porta fechada: não achou caminho
+				PoleiroVida.comPenas(mundo, c, o.lugar);
+			o.chegou = true;
+			o.desde = agora;
+		} else if (falta < 1.4) {
+			c.getNavigation().stop();
+			c.getMoveControl().setWantedPosition(o.lugar.x, o.lugar.y, o.lugar.z, c.modPasseio());
+		} else if (c.getNavigation().isDone() && t % 20 == 10) {
+			c.getNavigation().moveTo(c.getNavigation().createPath(Set.of(pe(o.lugar)), 0), passo(o));
+		}
+	}
+
+	/**
+	 * Os lugares em volta disto em que este corpo cabe, com a vista livre e longe dos outros, do melhor para o pior. Corpo grande que não
+	 * cabe encostado fica um pouco mais longe.
+	 *
+	 * @param vem de onde ele vem
+	 * @param quem o corpo que vai (null = ainda não nasceu)
+	 */
+	private List<Vec3> lugares(ServerLevel mundo, Vec3 perto, Vec3 vem, double largura, double altura, @Nullable GaloEntity quem) {
+		final BlockState bloco = mundo.getBlockState(BlockPos.containing(perto));
+		final Direction frente = bloco.hasProperty(BlockStateProperties.HORIZONTAL_FACING) ? bloco.getValue(BlockStateProperties.HORIZONTAL_FACING) : null;
+		final double rumo = frente != null ? Math.atan2(frente.getStepZ(), frente.getStepX()) : Math.atan2(vem.z - perto.z, vem.x - perto.x);
+		final List<Vec3> l = new ArrayList<>();
+		for (double r = 0.65 + largura / 2; r < 3.5 + largura / 2 && l.size() < 6; r += 0.45)
+			for (int graus : bloco.getBlock() instanceof BlocoDoTerreiro ? DE_LADO : DE_FRENTE) {
+				final double g = rumo + Math.toRadians(graus);
+				final Vec3 p = PoleiroVida.chao(mundo, perto.add(Math.cos(g) * r, 0, Math.sin(g) * r), largura, altura);
+				if (p != null && livre(p, largura, quem) && aVista(mundo, p, perto))
+					l.add(p);
+			}
+		return l;
+	}
+
+	/** Longe do lugar dos outros da lida. */
+	private boolean livre(Vec3 p, double largura, @Nullable GaloEntity quem) {
+		for (GaloEntity c : casa.vida.corpos()) {
+			if (c == quem)
+				continue;
+			final Vec3 dele = gente.stream().filter(o -> o.corpo == c && o.lugar != null).map(o -> o.lugar).findFirst().orElse(c.position());
+			if (dele.subtract(p).horizontalDistance() < (c.getBbWidth() + largura) * 0.6 && Math.abs(dele.y - p.y) < 2)
+				return false;
+		}
+		return true;
+	}
+
+	private static boolean aVista(ServerLevel mundo, Vec3 de, Vec3 ate) {
+		final Vec3 alvo = ate.add(0, 0.3, 0);
+		final BlockHitResult v = mundo.clip(new ClipContext(de.add(0, 0.7, 0), alvo, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, CollisionContext.empty()));
+		return v.getType() == HitResult.Type.MISS || v.getBlockPos().equals(BlockPos.containing(alvo));
+	}
+
+	/** Onde nasce quem já está trabalhando: a pessoa que chega encontra cada um no seu posto. Null = perto do poleiro, como sempre. */
+	@Nullable Vec3 nasce(ServerLevel mundo, UUID id, double largura, double altura) {
+		final Ponto p = pontos.apply(id);
+		final List<Vec3> l = p == null ? List.of() : lugares(mundo, p.perto(), p.perto(), largura, altura, null);
+		return l.isEmpty() ? null : l.getFirst();
+	}
+
+	// ---------------------------------------------------------------- o que se faz
+
+	private static void som(ServerLevel mundo, GaloEntity c, SoundEvent qual, float volume, float tom) {
+		mundo.playSound(null, c.getX(), c.getY(), c.getZ(), qual, SoundSource.NEUTRAL, volume, tom);
+	}
+
+	/** Trabalha no posto dele, até cansar. */
+	private final class NoPonto extends Afazer {
+		private final Ponto ponto;
+
+		NoPonto(Ponto ponto) {
+			this.ponto = ponto;
+		}
+
+		@Override
+		Vec3 perto() {
+			return ponto.perto();
+		}
+
+		@Override
+		Vec3 foco() {
+			return ponto.foco();
+		}
+
+		@Override
+		boolean vale(Obreiro o) {
+			return pontos.apply(o.id) == ponto;
+		}
+
+		@Override
+		boolean fazer(ServerLevel mundo, Obreiro o, int t) {
+			final GaloEntity c = o.corpo;
+			o.suor++;
+			if (t % 10 == 9 && t > 25 && ponto.perto().subtract(c.position()).horizontalDistance() > LONGE + c.getBbWidth() / 2) {
+				ir(mundo, o, ponto.perto(), mundo.getGameTime()); // quem cuida da roça anda por ela
+				return true;
+			}
+			if (!ponto.trabalhando()) {
+				if (t % 90 == 60)
+					c.tocar(c.getRandom().nextBoolean() ? "olhar" : "ciscar");
+			} else if (o.visita == null && t > 4 && ponto.golpe(mundo.getGameTime())) {
+				c.trabalhar(ponto.talento());
+				if ((ponto.talento() == Talento.LENHA || ponto.talento() == Talento.OBRA) && c.getRandom().nextInt(ESPIRRO) == 0)
+					espirrar(mundo, c);
+			}
+			return o.suor <= TRABALHA;
+		}
+	}
+
+	/** Serragem no bico: um espirro que o joga para trás. */
+	private static void espirrar(ServerLevel mundo, GaloEntity c) {
+		final Vec3 frente = c.getLookAngle().multiply(1, 0, 1).normalize();
+		c.tocar("sacudir");
+		c.setDeltaMovement(frente.scale(-0.12).add(0, 0.2, 0));
+		c.needsSync = true;
+		mundo.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(Items.OAK_PLANKS)), c.getX() + frente.x * 0.5, c.getY(0.7), c.getZ() + frente.z * 0.5,
+				10, 0.1, 0.1, 0.1, 0.08);
+		som(mundo, c, SoundEvents.PANDA_SNEEZE, 0.5f, 1.4f);
+	}
+
+	/** De descanso: cada um tem o seu jeito, e um pouco de bagunça não custa nada. */
+	private Afazer descanso(Obreiro o) {
+		final RandomSource sorte = o.corpo.getRandom();
+		final Ponto p = pontos.apply(o.id);
+		if (p != null && p.talento() == Talento.FOGO && sorte.nextInt(3) == 0)
+			return new Cochilo();
+		final List<Obreiro> perto = gente.stream().filter(v -> v != o && v.chegou && v.visita == null && v.afazer instanceof NoPonto && !v.corpo.isDormindo()
+				&& v.corpo.distanceToSqr(o.corpo) < 100).toList();
+		return perto.isEmpty() || sorte.nextInt(VISITA) > 0 ? new Espera(DESCANSA) : new Visita(perto.get(sorte.nextInt(perto.size())), sorte.nextInt(2) == 0);
+	}
+
+	/** Fica por ali: cisca, se sacode, olha em volta. */
+	private static final class Espera extends Afazer {
+		private static final String[] MANIAS = { "ciscar", "sacudir", "olhar" };
+		private final int dura;
+
+		Espera(int dura) {
+			this.dura = dura;
+		}
+
+		@Override
+		boolean fazer(ServerLevel mundo, Obreiro o, int t) {
+			o.aToa++;
+			if (t % 80 == 25)
+				o.corpo.tocar(MANIAS[o.corpo.getRandom().nextInt(MANIAS.length)]);
+			return t < dura;
+		}
+	}
+
+	/** O calorzinho do fole dá sono. */
+	private static final class Cochilo extends Afazer {
+		@Override
+		boolean fazer(ServerLevel mundo, Obreiro o, int t) {
+			if (t == 10)
+				o.corpo.setDormindo(true);
+			return t < DESCANSA;
+		}
+
+		@Override
+		void largar(Obreiro o) {
+			if (!o.corpo.isDormindo())
+				return;
+			o.corpo.setDormindo(false);
+			o.corpo.tocar("sacudir");
+		}
+	}
+
+	/** Vai até um colega. Às vezes só conversa; às vezes dá um golpe no serviço dele, e os dois se encaram. */
+	private static final class Visita extends Afazer {
+		private final Obreiro outro;
+		private final boolean folgado;
+
+		Visita(Obreiro outro, boolean folgado) {
+			this.outro = outro;
+			this.folgado = folgado;
+		}
+
+		@Override
+		Vec3 perto() {
+			return outro.corpo.position();
+		}
+
+		@Override
+		boolean vale(Obreiro o) {
+			return outro.chegou && outro.afazer instanceof NoPonto && !outro.corpo.isRemoved();
+		}
+
+		@Override
+		boolean fazer(ServerLevel mundo, Obreiro o, int t) {
+			final GaloEntity eu = o.corpo, ele = outro.corpo;
+			final boolean golpe = folgado && t >= 30 && t < 50 && outro.afazer instanceof NoPonto;
+			outro.visita = golpe ? null : eu;
+			if (t == 12)
+				eu.tocar(folgado ? "olhar" : GaloEntity.CANTAR);
+			else if (golpe && t == 34)
+				eu.trabalhar(((NoPonto) outro.afazer).ponto.talento());
+			else if (t == 54)
+				ele.tocar(folgado ? GaloEntity.EXIBIR : GaloEntity.CANTAR);
+			else if (folgado && t == 80) {
+				eu.tocar("sacudir");
+				PoleiroVida.penas(mundo, eu, 3);
+			}
+			return t < 110;
+		}
+
+		@Override
+		void largar(Obreiro o) {
+			outro.visita = null;
+		}
+	}
+
+	/** Pega a carga no posto, ou no chão, e põe em cima da cabeça. */
+	private static final class Buscar extends Afazer {
+		private final Viagem v;
+		private final Vec3 onde;
+
+		Buscar(Viagem v) {
+			this.v = v;
+			this.onde = v.solto() != null ? v.solto().position().add(0, 0.2, 0) : v.posto().getBlockPos().getCenter();
+		}
+
+		@Override
+		Vec3 perto() {
+			return onde;
+		}
+
+		@Override
+		boolean fazer(ServerLevel mundo, Obreiro o, int t) {
+			if (t == 1)
+				o.corpo.trabalhar(Talento.CARGA);
+			if (t == 11) {
+				o.carga = v;
+				o.corpo.levar(v.oque());
+				if (v.solto() != null)
+					o.corpo.take(v.solto(), v.oque().getCount());
+				som(mundo, o.corpo, SoundEvents.ITEM_PICKUP, 0.2f, 1.2f);
+			}
+			return t < 18;
+		}
+	}
+
+	/** Leva a carga até o baú: abre a tampa, guarda e fecha. */
+	private static final class Guardar extends Afazer {
+		private final Viagem v;
+
+		Guardar(Viagem v) {
+			this.v = v;
+		}
+
+		@Override
+		Vec3 perto() {
+			return v.bau().getCenter();
+		}
+
+		@Override
+		boolean fazer(ServerLevel mundo, Obreiro o, int t) {
+			if (t == 1)
+				o.corpo.abrir(v.bau());
+			if (t == 6)
+				o.corpo.trabalhar(Talento.CARGA);
+			if (t == 16)
+				o.corpo.levar(ItemStack.EMPTY);
+			return t < 24;
+		}
+
+		@Override
+		void largar(Obreiro o) {
+			o.corpo.levar(ItemStack.EMPTY);
+			o.corpo.abrir(null);
+		}
+	}
+
+	/** Quem cuida vai primeiro a quem está ferido na base, e depois a cada colega. */
+	private @Nullable Afazer cuidar(ServerLevel mundo, Obreiro o) {
+		if (o.afazer == null && o.chegou && o.lugar != null && !(o.aToa > 0)) {
+			o.aToa = 1;
+			return new Espera(100); // acabou uma visita: respira antes da outra
+		}
+		o.aToa = 0;
+		for (Player p : mundo.players())
+			if (p.isAlive() && !p.isSpectator() && p.getHealth() < p.getMaxHealth() && casa.turma().alcanca(p.blockPosition()))
+				return new Cuidar(p);
+		final List<GaloEntity> outros = casa.vida.corpos().stream().filter(c -> c != o.corpo && !c.isRemoved() && !c.isDormindo()).toList();
+		return outros.isEmpty() ? null : new Cuidar(outros.get(o.corpo.getRandom().nextInt(outros.size())));
+	}
+
+	private final class Cuidar extends Afazer {
+		private final LivingEntity quem;
+
+		Cuidar(LivingEntity quem) {
+			this.quem = quem;
+		}
+
+		@Override
+		Vec3 perto() {
+			return quem.position();
+		}
+
+		@Override
+		Vec3 foco() {
+			return quem.getEyePosition();
+		}
+
+		@Override
+		boolean vale(Obreiro o) {
+			return quem.isAlive() && casa.turma().cuida(o.id) && casa.turma().alcanca(quem.blockPosition());
+		}
+
+		@Override
+		boolean fazer(ServerLevel mundo, Obreiro o, int t) {
+			if (t % 10 == 9 && quem.distanceTo(o.corpo) > LONGE + 1) {
+				ir(mundo, o, perto(), mundo.getGameTime());
+				return true;
+			}
+			if (t % 40 == 5)
+				o.corpo.trabalhar(Talento.CUIDADO);
+			if (t % 40 == 15) {
+				mundo.sendParticles(ParticleTypes.HEART, quem.getX(), quem.getY(1), quem.getZ(), 2, 0.25, 0.15, 0.25, 0);
+				if (quem instanceof GaloEntity c)
+					c.tocar("sacudir");
+			}
+			return t < 80;
+		}
+	}
+
+	/** De manhã, todos em volta do cocho. */
+	private static final class Comer extends Afazer {
+		private final Vec3 onde;
+
+		Comer(BlockPos cocho) {
+			this.onde = cocho.getCenter();
+		}
+
+		@Override
+		Vec3 perto() {
+			return onde;
+		}
+
+		@Override
+		boolean fazer(ServerLevel mundo, Obreiro o, int t) {
+			if (t % 30 == 5) {
+				o.corpo.tocar("ciscar");
+				mundo.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, new ItemStack(Items.WHEAT_SEEDS)), onde.x, onde.y + 0.2, onde.z, 4, 0.25, 0.05, 0.25, 0.03);
+				som(mundo, o.corpo, SoundEvents.PARROT_EAT, 0.3f, 0.9f + o.corpo.getRandom().nextFloat() * 0.3f);
+			}
+			return t < 160;
+		}
+	}
+}

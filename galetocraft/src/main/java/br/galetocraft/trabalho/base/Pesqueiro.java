@@ -55,6 +55,12 @@ public final class Pesqueiro extends PostoComCaixa {
 		return agua.isEmpty() ? super.foco() : Vec3.atCenterOf(agua.get(Math.min(agua.size() - 1, 4)));
 	}
 
+	/** E fica ao lado do posto, não da água. */
+	@Override
+	public Vec3 perto() {
+		return worldPosition.getCenter();
+	}
+
 	@Override
 	protected int servir(ServerLevel mundo, int quantos) {
 		final List<ItemStack> deu = new ArrayList<>();

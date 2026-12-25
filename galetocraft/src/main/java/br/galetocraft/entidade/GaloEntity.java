@@ -2,6 +2,7 @@ package br.galetocraft.entidade;
 
 import java.util.Arrays;
 import java.util.EnumSet;
+import java.util.Objects;
 import java.util.stream.Stream;
 
 import org.jspecify.annotations.Nullable;
@@ -28,6 +29,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
+import net.minecraft.world.Container;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -35,6 +37,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.ContainerUser;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -57,6 +60,7 @@ import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Portal;
+import net.minecraft.world.level.block.entity.ContainerOpenersCounter;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.level.storage.ValueInput;
@@ -99,7 +103,7 @@ import software.bernie.geckolib.util.GeckoLibUtil;
  * </ol>
  * O olhar (cabeça e pescoço seguindo o alvo) é somado depois de tudo, no desenho (GaloRenderer).
  */
-public class GaloEntity extends PathfinderMob implements GeoEntity {
+public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUser {
 	private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
 	private Individuo individuo;
 	/** Está numa Rinha agora (parado, invulnerável, não pode ser capturado no mundo). */
@@ -678,6 +682,31 @@ public class GaloEntity extends PathfinderMob implements GeoEntity {
 	/** O que ele leva em cima da cabeça (vazio = nada). */
 	public ItemStack levando() {
 		return entityData.get(CARGA);
+	}
+
+	/** Servidor: o baú que ele tem aberto agora (null = nenhum). Se ele some, o baú fecha sozinho. */
+	private @Nullable BlockPos bau;
+
+	/** Abre a tampa deste baú (e fecha a do outro, se havia); null só fecha. Nada muda de lugar aqui. */
+	public void abrir(@Nullable BlockPos qual) {
+		if (Objects.equals(qual, this.bau))
+			return;
+		final BlockPos era = this.bau;
+		this.bau = qual;
+		if (era != null && level().getBlockEntity(era) instanceof Container c)
+			c.stopOpen(this);
+		if (qual != null && level().getBlockEntity(qual) instanceof Container c)
+			c.startOpen(this);
+	}
+
+	@Override
+	public boolean hasContainerOpen(ContainerOpenersCounter conta, BlockPos onde) {
+		return onde.equals(this.bau);
+	}
+
+	@Override
+	public double getContainerInteractionRange() {
+		return 4;
 	}
 
 	/**
