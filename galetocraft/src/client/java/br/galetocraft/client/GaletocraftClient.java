@@ -22,6 +22,7 @@ import net.minecraft.client.KeyMapping;
 import br.galetocraft.registro.ModEntidades;
 import net.fabricmc.api.ClientModInitializer;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraft.world.entity.EntityType;
 
@@ -144,6 +145,14 @@ public class GaletocraftClient implements ClientModInitializer {
 				ctx.client().setScreen(new br.galetocraft.client.tela.TelaGaleto(null, galeto));
 		});
 		br.galetocraft.client.casa.GaletoNoColo.registrar();
+
+		// ---- a base: postos ----
+		MenuScreens.register(br.galetocraft.trabalho.base.PostoMenu.tipo(), br.galetocraft.client.tela.TelaPosto::new);
+		ClientPlayNetworking.registerGlobalReceiver(br.galetocraft.trabalho.base.BaseNaTela.Estado.TIPO, (pacote, ctx) -> {
+			if (ctx.client().screen instanceof br.galetocraft.client.tela.TelaTurma tela)
+				tela.receber(pacote);
+		});
+		br.galetocraft.client.casa.BaseNoMundo.registrar();
 
 		// ---- desafios: cadeira, Noite dos sete, escada e espantalho ----
 		br.galetocraft.client.tela.TelaEstandarte.ouvir();

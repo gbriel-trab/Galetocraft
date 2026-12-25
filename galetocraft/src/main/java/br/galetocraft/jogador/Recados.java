@@ -40,7 +40,7 @@ public final class Recados {
 
 	/** De que o recado fala: é o desenho dele na página. */
 	public enum Assunto {
-		AVISO, MESTRE, CADEIRA, NOITE, PLUMA, GALISTA, RIVAL, REDUTO, MATO, PENA, ALA, CARTELA, ESCADA, NOME, VILA, TROFEU, CHEFE;
+		AVISO, MESTRE, CADEIRA, NOITE, PLUMA, GALISTA, RIVAL, REDUTO, MATO, PENA, ALA, CARTELA, ESCADA, NOME, VILA, TROFEU, CHEFE, BASE;
 
 		/** Um assunto que esta versão não conhece vira um aviso qualquer. */
 		private static final Codec<Assunto> CODEC = Codec.STRING.xmap(Assunto::de, Assunto::id);

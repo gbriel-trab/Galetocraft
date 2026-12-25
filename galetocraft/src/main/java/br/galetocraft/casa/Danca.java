@@ -120,7 +120,7 @@ final class Danca implements Folia {
 		if (agora % 5 == 0 && this.caixa != null && (daAVez || !tocando(mundo, this.caixa)))
 			this.caixa = null;
 		if ((agora + this.casa.getBlockPos().hashCode()) % 20 == 0) {
-			if (this.caixa == null && !daAVez && (!this.pares.isEmpty() || !terreiro.aToa().isEmpty()))
+			if (this.caixa == null && !daAVez && (!this.pares.isEmpty() || terreiro.ouve()))
 				this.caixa = procurar(mundo, this.casa.getBlockPos());
 			if (this.caixa != null)
 				convidar(mundo, terreiro, agora);
@@ -137,6 +137,11 @@ final class Danca implements Folia {
 			this.semLugar.clear();
 			this.vizinhos = List.of();
 		}
+	}
+
+	/** Há música tocando por perto? */
+	boolean toca() {
+		return this.caixa != null;
 	}
 
 	@Override

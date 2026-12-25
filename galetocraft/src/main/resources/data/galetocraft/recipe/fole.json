@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "T": "#minecraft:planks",
+    "I": "minecraft:iron_ingot",
+    "P": "#minecraft:stone_crafting_materials"
+  },
+  "pattern": [
+    "TT ",
+    "TTI",
+    "PPP"
+  ],
+  "result": {
+    "id": "galetocraft:fole",
+    "count": 1
+  }
+}

@@ -26,6 +26,8 @@ import br.galetocraft.mestre.Plumas;
 import br.galetocraft.meta.Caderneta;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.texto.Textos;
+import br.galetocraft.trabalho.base.BaseRegras;
+import br.galetocraft.trabalho.base.Turma;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -151,18 +153,23 @@ public final class Moradores {
 		return jogador.getAttachedOrElse(TIPO, Map.of());
 	}
 
-	/** Quantos galetos ele pode ter morando nos poleiros: cada Mestre vencido abre mais uma vaga. */
+	/** Quantos galetos ele pode ter morando nos poleiros: cada Mestre vencido e cada nível da base abrem mais uma vaga. */
 	public static int vagas(Player jogador) {
-		return PoleiroRegras.vagas(Plumas.quantas(jogador));
+		return PoleiroRegras.vagas(Plumas.quantas(jogador) + BaseRegras.vagas(Turma.nivel(jogador)));
 	}
 
 	private static void gravar(ServerPlayer jogador, Map<UUID, GlobalPos> casas) {
 		jogador.setAttached(TIPO, Map.copyOf(casas));
 	}
 
+	/** Os poleiros carregados neste mundo. */
+	public static Stream<PoleiroMemoria> poleiros(ServerLevel mundo) {
+		return POLEIROS.stream().filter(p -> !p.isRemoved() && p.getLevel() == mundo);
+	}
+
 	/** O terreiro de cada poleiro carregado neste mundo. */
 	static Stream<PoleiroVida> terreiros(ServerLevel mundo) {
-		return POLEIROS.stream().filter(p -> !p.isRemoved() && p.getLevel() == mundo).map(p -> p.vida);
+		return poleiros(mundo).map(p -> p.vida);
 	}
 
 	/** Atende o pedido, se ele vale: poleiro dele e ao alcance, galeto dele, vaga livre e fora de Rinha. */
@@ -281,8 +288,10 @@ public final class Moradores {
 		for (PoleiroMemoria poleiro : new ArrayList<>(POLEIROS))
 			if (poleiro.isRemoved()) {
 				poleiro.vida.recolher();
+				poleiro.turma().anotar((ServerLevel) poleiro.getLevel());
 				POLEIROS.remove(poleiro);
 			} else {
+				poleiro.turma().tick((ServerLevel) poleiro.getLevel());
 				poleiro.vida.tick((ServerLevel) poleiro.getLevel());
 			}
 	}
