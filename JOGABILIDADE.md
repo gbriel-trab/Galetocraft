@@ -741,6 +741,45 @@ Um trovão acordou um Frankocó, e ele esqueceu como se dorme. Por três noites 
 
 **Onde mora cada coisa:** números em `insone.json`; código em `chefe/Insone`, `InsoneRegras`, `Passada` (o andar de um corpo guiado), `NaSaida` (o chão na saída da vila) e `VaiEmbora`; rede em `casa/RedeBlock` e `casa/Cochilo` (modelo por `ferramentas/gerar_rede.py`); desenho em `ferramentas/estandartes/mutirao.py`; textos em `ferramentas/idiomas/mutirao_insone.json`.
 
+### O velho do Fim
+
+Na beira da ilha do meio do Fim há alguém sentado numa pedra, de costas para quem chega, olhando o escuro. O manto dele tem um retalho de cada povo do jogo. Não diz o nome, e o jogo não avisa que ele existe: depois da Noite dos sete, um galista de passagem e o quadro de pedidos de uma vila cochicham uma vez cada um, e só.
+
+1. **Quem ele recebe:** quem já venceu a Noite dos sete. Os outros ganham uma frase e as costas dele. Depois da primeira conversa ele entra no mapa.
+2. **A Rinha grande:** 5 contra 5, os dele no nível 100, sem comida nem adereço. O primeiro é da espécie que a pessoa escolheu no começo do jogo; depois vêm Frankocó, Castorocó, Salambrasa e Libelocó. A cada revanche há uma regra nova riscada na roda à frente dele. Com dez vitórias, o Bando dele passa a ser o da pessoa, igualzinho.
+3. **O pedido de hoje:** um por dia do jogo, o mesmo para todos, com prêmio próprio. Em nove dias saem os nove.
+4. **Olhar o céu:** sentando na pedra ao lado, acendem-se 24 constelações, uma por espécie, tiradas do contorno dos próprios modelos. A de quem a pessoa já teve brilha inteira e, olhada, conta uma história de duas linhas; a que falta é só um pontinho. Cada um vê o seu céu.
+5. **Um gosto de longe:** ele pede o prato de um povo que a pessoa já visitou. Prato entregue, retalho aceso (para quem o trouxe).
+
+| Pedido do dia | A regra | Prêmio |
+|---|---|---|
+| Só Caipira | 3 contra 3, só Caipiras | 2 Penas de Cafuné |
+| Um contra três | um galeto só contra três, que vêm bem mais fracos (55% do seu nível) | 1 Pena de Primeira |
+| Doze rodadas | 3 contra 2, vencer até a rodada 12 | 3 Penas Pé de Vento |
+| Mesa vazia | 3 contra 3, sem comida nem adereço | 3 pratos de um povo |
+| Os galetos dele | 3 contra 3, com os três que ele empresta, no nível 100 | 2 Penas Pintadas |
+| Uma família só | 3 contra 3, três galetos com um elemento em comum | 2 Penas do Sereno |
+| Porteira fechada | 3 contra 3, ninguém troca | 2 Penas de Chumbo |
+| Todos de pé | 3 contra 2, e nenhum dos seus pode cair | 2 Penas de Toca |
+| Quem sair, vai | 3 contra 3, com três do seu Bando que ele sorteou | 2 rapaduras e 2 angus reforçados |
+
+- **Prêmios da Rinha grande** (nunca Grão): na primeira vitória, o desenho *Céu de retalhos* para o estandarte; a cada três vitórias, escolher um entre três presentes (uma Pena especial, um prato do mundo ou uma marmita); com dez, a **Roda Riscada**, para o chão do terreiro.
+- **Manto inteiro:** com um prato de cada povo, o **Manto de Retalhos**, para a parede, e uma Pena Mestra. Povo que entrar depois ganha o retalho dele.
+- **XP:** a Rinha grande rende uma vez por dia; o pedido, na vez em que é cumprido. Com galeto emprestado, os da pessoa só assistem.
+- **Onde ele fica:** a uns 50 blocos do meio, do lado oposto à plataforma de chegada e por fora das torres, que tapariam as estrelas. O mundo guarda o lugar. Medido em doze mundos: em onze ele achou chão na primeira tentativa, e no outro na segunda.
+- **Quanto se vence a Rinha grande** (300 lutas do simulador, em cada 100):
+
+| Nível do time | Bando qualquer | Bando escolhido |
+|---|---|---|
+| 70 | 6 | 9 |
+| 80 | 16 | 27 |
+| 90 | 33 | 42 |
+| 100 | 54 | 64 |
+
+  Nos pedidos do dia, com um Bando qualquer, de 42 a 77 em cada 100 (o mais duro é a Mesa vazia).
+
+**Onde mora cada coisa:** números em `velho_do_fim.json` e estrelas em `constelacoes.json` (tiradas dos modelos por `ferramentas/constelacoes.py`); código em `chefe/VelhoDoFim`, `VelhoRegras` e `VelhoEntity`; o que o motor ganhou em `rinha/Desafio` (`comAte`, `emprestando`, `pedindo`, `comAgrados`); enfeites em `registro/EnfeitesDoVelho`; no cliente, `TelaVelho`, `VelhoRenderer` e `CeuDoVelho`; corpo, manto e retalhos por `ferramentas/gerar_velho.py`; desenho em `ferramentas/estandartes/fim.py`; textos em `ferramentas/idiomas/velho_copa.json`.
+
 ## O que falta
 
 - **Rinha:** todo golpe das 24 espécies funciona por inteiro. Faltam a Rinha entre jogadores e o peso na Rinha (nenhum golpe do jogo depende mais dele).

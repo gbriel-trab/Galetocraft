@@ -145,6 +145,10 @@ public final class VelhoDoFimCena implements CenaNoJogo {
 
 	/** Fica a tantos blocos da pedra dele (número negativo = atrás), a tantos para a esquerda, com o olho nele. */
 	private void ficar(double frente, double esquerda, double sobe) {
+		palco.fazerNoCliente(mc -> {
+			mc.gui.getChat().clearMessages(true);
+			mc.getToastManager().clear();
+		});
 		palco.fazerNoServidor(p -> {
 			final VelhoEntity v = VelhoDoFim.testeCorpo();
 			final Vec3 onde = v.aPartirDaPedra(frente, esquerda).add(0, sobe, 0);
@@ -294,6 +298,11 @@ public final class VelhoDoFimCena implements CenaNoJogo {
 		palco.conferirIgual(5, palco.noCliente(mc -> ((TelaRinha) mc.screen).estado().getAsJsonArray("equipe").size()), "e a pessoa também");
 		Ponteiro.telaGrande(palco, () -> palco.foto("2_rinha_no_fim"));
 		palco.conferir(!sentado(), "ele está de pé, atrás do galeto dele");
+		final double dasPedras = palco.noServidor(p -> {
+			final GerenciadorRinhas.EmCampo c = GerenciadorRinhas.emCampo(p);
+			return java.util.stream.Stream.of(c.meu(), c.dele()).mapToDouble(g -> g.position().distanceTo(VelhoDoFim.testeCorpo().aPartirDaPedra(1.4, 0.7))).min().orElse(0);
+		});
+		palco.conferir(dasPedras > 4.5, "a luta não é em cima das pedras (" + dasPedras + ")");
 		final double daRoda = palco.noServidor(p -> VelhoDoFim.testeCorpo().position().distanceTo(p.position()));
 		palco.conferir(daRoda < 24, "e perto da roda (" + daRoda + ")");
 		LutaDeTeste.acelerar(palco, true);
@@ -472,6 +481,7 @@ public final class VelhoDoFimCena implements CenaNoJogo {
 			p.connection.teleport(onde.x, onde.y, onde.z, p.getYRot(), p.getXRot());
 		});
 		palco.esperar(20);
+		palco.fazerNoCliente(mc -> mc.gui.getChat().clearMessages(true));
 		palco.conferir(palco.noServidor(p -> p.level().getBlockState(aqui).is(EnfeitesDoVelho.RODA) && p.level().getBlockState(aqui.offset(0, 1, 2)).is(EnfeitesDoVelho.MANTO)), "os dois enfeites ficam no lugar");
 		Ponteiro.telaGrande(palco, () -> palco.foto("4_enfeites"));
 		palco.fazerNoServidor(p -> {

@@ -87,7 +87,7 @@ def _retalhos(pinta, w, h, aceso):
                     c = ("#A07E52" if claro else LINHA) if aceso else tom(NOITE, .2)
                 elif not aceso:
                     cinza = sum(rgb(c)) // 3
-                    c = mistura(mistura(c, (cinza, cinza, cinza), .72), NOITE, .66)
+                    c = mistura(mistura(c, (cinza, cinza, cinza), .72), NOITE, .48)
                 pinta(povo, x0 + x, y0 + y, c, desenho and not ponto)
 
 
@@ -206,7 +206,9 @@ def gravar():
     escrever(RECURSOS / "blockstates/manto_pendurado.json", {"variants": {"facing=%s" % l: {"model": "galetocraft:block/%s/manto_pendurado" % pasta} | ({"y": y} if y else {})
                                                                           for l, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270))}})
     escrever(RECURSOS / "models/item/manto_pendurado.json", {"parent": "galetocraft:block/%s/manto_pendurado" % pasta, "display": {
-        "gui": {"rotation": [10, 200, 0], "translation": [0, -3.4, 0], "scale": [.52, .52, .52]}}})
+        "gui": {"rotation": [10, 200, 0], "translation": [0, -3.4, 0], "scale": [.52, .52, .52]},
+        "firstperson_righthand": {"rotation": [0, 30, 0], "translation": [0, 1, 0], "scale": [.24, .24, .24]}, "firstperson_lefthand": {"rotation": [0, 210, 0], "translation": [0, 1, 0], "scale": [.24, .24, .24]},
+        "thirdperson_righthand": {"rotation": [75, 45, 0], "translation": [0, 1, 0], "scale": [.25, .25, .25]}, "fixed": {"rotation": [0, 180, 0], "translation": [0, -4, 0], "scale": [.5, .5, .5]}}})
     sprites = RECURSOS / "textures/gui/sprites/velho"
     sprites.mkdir(parents=True, exist_ok=True)
     for povo in povos():

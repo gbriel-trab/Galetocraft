@@ -842,11 +842,10 @@ public class TelaRinha extends TelaBase {
 			dica(g, mx, my, tx, cy - 1, tw, 4, Textos.s("rinha.tela.xp"), Textos.s("rinha.tela.xp.dica"));
 		}
 
-		// bando: a figura de cada galeto pendurada ao lado do cartão
+		// bando: a figura de cada galeto pendurada ao lado do cartão; num bando de cinco, as duas últimas passam do pé dele
 		final int n = equipe.size();
 		for (int i = 0; i < n; i++) {
-			final int coluna = i / 3 * 16; // bando de cinco (o velho do Fim): os dois últimos numa segunda coluna
-			final int ix = adversario ? x - 16 - coluna : x + w + 3 + coluna, iy = y + 1 + i % 3 * 15;
+			final int ix = adversario ? x - 16 : x + w + 3, iy = y + 1 + i * 15;
 			g.blitSprite(RenderPipelines.GUI_TEXTURED, PLACA, ix - 1, iy - 1, 15, 15);
 			if (i >= equipe.size())
 				continue;

@@ -86,6 +86,8 @@ public final class VelhoDoFim {
 	/** A folga de cada canto em que se procura chão, e até onde dali se ajeita o lugar das duas pedras e da roda. */
 	static final int FOLGA = 8;
 	private static final int AJEITA = 5;
+	/** O meio do canto dele, contando as duas pedras e a roda riscada: quantos blocos à frente e à esquerda da pedra dele. */
+	private static final double[] MEIO = { 1.4, 0.7 };
 	/** Em quantas passadas (de 5 ticks) ele tem de estar de volta à pedra, andando. */
 	private static final int VOLTA = 40;
 	private static final List<String> NO_FIM = List.of("#minecraft:is_end");
@@ -522,11 +524,11 @@ public final class VelhoDoFim {
 		comecar(p, d, q.empresta() ? null : seus.stream().map(Guardado::id).toList());
 	}
 
-	/** Ele se levanta e a roda se abre ali ao lado. */
+	/** Ele se levanta e a arena se abre para o lado de quem veio: as pedras, a roda riscada e quem estiver olhando o céu ficam fora dela. */
 	private static void comecar(ServerPlayer p, Desafio d, @Nullable List<UUID> vao) {
 		final VelhoEntity v = corpo;
 		p.stopRiding();
-		final Vec3 roda = Roda.lugar(p, v.position(), true);
+		final Vec3 pe = p.position(), roda = Roda.lugar(p, pe.add(pe.subtract(v.aPartirDaPedra(MEIO[0], MEIO[1]))), true);
 		v.sentar(false);
 		luta = p.getUUID();
 		if (roda == null || !GerenciadorRinhas.iniciar(p, d.com(v).em(roda).comandadoPor(Comandante.MESTRE), vao)) {
