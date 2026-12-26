@@ -1,7 +1,6 @@
 package br.galetocraft.chefe;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -13,7 +12,6 @@ import java.util.UUID;
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.dados.DadosGaletocraft;
-import br.galetocraft.desafio.Rodas;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.galo.Individuo;
 import br.galetocraft.jogador.Recados;
@@ -24,7 +22,6 @@ import br.galetocraft.rinha.Desafio;
 import br.galetocraft.rinha.EventosRinha;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.texto.Textos;
-import br.galetocraft.vila.Estrada;
 import br.galetocraft.vila.PovoDoMundo;
 import br.galetocraft.vila.Povos;
 import br.galetocraft.vila.Vila;
@@ -37,7 +34,6 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -45,7 +41,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -67,10 +62,8 @@ public final class Mutirao extends DeTodos {
 	private static final long NUNCA = Long.MIN_VALUE;
 	/** Entre as vilas conhecidas mais perto de alguém, quantas entram no sorteio. */
 	private static final int VILAS = 3;
-	/** Quantos blocos para fora da porteira ele pode deitar, do melhor ao pior, e quantos para o lado da rua. */
-	private static final int[] DA_PORTEIRA = { 12, 17, 23, 30 }, DO_LADO = { 0, -6, 6 };
-	/** Em ticks: um bocejo de vez em quando; depois de vencido, quando ele se levanta, canta e vai embora. */
-	private static final int BOCEJA = 260, LEVANTA = 20, CANTA = 50, VAI = 130;
+	/** Em ticks: um bocejo de vez em quando. */
+	private static final int BOCEJA = 260;
 
 	/** Quem já tentou contra este teimoso, com que galetos e em que nível: é a XP que ele ganha se os outros vencerem. */
 	record Ajuda(String nome, int nivel, List<UUID> lutaram) {
@@ -120,26 +113,14 @@ public final class Mutirao extends DeTodos {
 	/** No mundo de cima. */
 	private static final AttachmentType<Livro> LIVRO = AttachmentRegistry.create(GaletocraftMod.id("mutirao"), b -> b.persistent(Livro.CODEC));
 
-	/** Um lugar onde ele pode deitar, quantas rodas são precisas em volta e de que porteira ele é (−1 = da beira do largo). */
-	private record Candidato(BlockPos onde, float giro, int rodas, int porteira) {}
-
-	/** A procura do lugar: um candidato por tick, só os que já têm terreno. Acaba na primeira porteira onde cabem duas pessoas ou mais. */
-	private static final class Procura {
-		final List<Candidato> faltam = new ArrayList<>();
-		@Nullable Candidato melhor;
-		int rodas;
-	}
-
 	// só com o mundo aberto
 	private MutiraoRegras.Barra barra = new MutiraoRegras.Barra();
 	private final Presenca corpo = new Presenca();
 	private final Set<UUID> viu = new HashSet<>();
-	private @Nullable Procura procura;
+	private @Nullable NaSaida procura;
 	private long cochilaAte;
-	/** O vencido (ou o que cansou), a caminho do mato, e há quantos ticks. */
-	private @Nullable GaloEntity saindo;
-	private int saindoFaz;
-	private boolean canta;
+	/** O vencido, ou o que cansou de ficar deitado. */
+	private final VaiEmbora saindo = new VaiEmbora();
 
 	private Mutirao() {}
 
@@ -151,6 +132,11 @@ public final class Mutirao extends DeTodos {
 		ServerLifecycleEvents.SERVER_STOPPED.register(s -> ELE.fechou());
 		Lugares.fonte((p, saida) -> livro(p.level()).vez()
 				.ifPresent(v -> saida.accept(new Lugares.Lugar("chefe", Level.OVERWORLD, ELE.noMapa(v), Textos.t("mutirao.lugar", ELE.nome(TIPO + ":" + v.especie()))))));
+	}
+
+	/** A praça da vila em que há um teimoso agora. */
+	static Optional<BlockPos> praca(ServerLevel mundo) {
+		return livro(mundo).vez().map(Vez::praca);
 	}
 
 	private static Livro livro(ServerLevel mundo) {
@@ -251,7 +237,7 @@ public final class Mutirao extends DeTodos {
 
 	private void tick(MinecraftServer s) {
 		final ServerLevel mundo = s.overworld();
-		sair(mundo);
+		saindo.tick();
 		if (procura != null)
 			procurar(mundo);
 		acertar(mundo, corpo.corpo());
@@ -276,12 +262,8 @@ public final class Mutirao extends DeTodos {
 
 	/** Um teimoso escolhe uma vila: uma das conhecidas mais perto de alguém que já tenha um time. */
 	private void chamar(ServerLevel mundo, Livro l, long hoje) {
-		final Map<BlockPos, Double> longe = new HashMap<>();
-		for (ServerPlayer p : mundo.players())
-			if (p.isAlive() && !p.isSpectator() && EquipeTreinador.de(p).equipe().size() >= GerenciadorRinhas.TAMANHO_EQUIPE_RINHA)
-				for (Vila v : Vilas.conhecidas(p, mundo))
-					longe.merge(v.praca(), Math.hypot(v.praca().getX() - p.getX(), v.praca().getZ() - p.getZ()), Math::min);
-		final List<BlockPos> perto = longe.entrySet().stream().filter(e -> e.getValue() <= N.longe()).sorted(Map.Entry.comparingByValue()).limit(VILAS).map(Map.Entry::getKey).toList();
+		final Optional<BlockPos> dele = Insone.praca(mundo); // onde já está o que não dorme, ninguém deita
+		final List<BlockPos> perto = pracasPertoDeAlguem(mundo, N.longe()).stream().filter(b -> !dele.equals(Optional.of(b))).limit(VILAS).toList();
 		if (perto.isEmpty())
 			return;
 		if (l.ultimo() == NUNCA) { // a primeira vez não vem de supetão
@@ -314,27 +296,7 @@ public final class Mutirao extends DeTodos {
 		final Livro l = livro(mundo);
 		gravar(mundo, new Livro(l.ultimo(), l.anterior(), Optional.empty()));
 		procura = null;
-		saindo = corpo.largar();
-		saindoFaz = 0;
-		canta = cantando;
-	}
-
-	private void sair(ServerLevel mundo) {
-		if (saindo == null)
-			return;
-		saindoFaz++;
-		if (saindo.isRemoved())
-			saindo = null;
-		else if (saindoFaz == LEVANTA) {
-			saindo.setDormindo(false);
-			saindo.setDeitado(false);
-		} else if (saindoFaz == CANTA && canta)
-			saindo.cantar();
-		else if (saindoFaz == VAI) {
-			saindo.irEmbora();
-			saindo.setShiftKeyDown(true); // sem pressa: ele perdeu a teima, não está com medo
-			saindo = null;
-		}
+		saindo.comecar(corpo.largar(), cantando);
 	}
 
 	// ---------------------------------------------------------------- onde ele deita
@@ -342,7 +304,7 @@ public final class Mutirao extends DeTodos {
 	private void olhar(ServerLevel mundo, Vez v) {
 		if (v.onde().isEmpty()) {
 			if (procura == null)
-				comecarProcura(mundo, v);
+				procura = NaSaida.comecar(mundo, v.praca(), this);
 			return;
 		}
 		final BlockPos onde = v.onde().get();
@@ -379,86 +341,28 @@ public final class Mutirao extends DeTodos {
 			}
 	}
 
-	/** Os lugares possíveis, a começar pela porteira mais perto de quem vem; no fim, a beira do largo, que sempre serve para uma pessoa. */
-	private void comecarProcura(ServerLevel mundo, Vez v) {
-		final List<Vilas.Entrada> entradas = new ArrayList<>(Vilas.entradas(mundo, v.praca()));
-		if (entradas.isEmpty() && !mundo.isPositionEntityTicking(v.praca()))
-			return;
-		entradas.sort(Comparator.comparingDouble(e -> mundo.players().stream().mapToDouble(p -> p.distanceToSqr(Vec3.atCenterOf(e.beira()))).min().orElse(0)));
-		procura = new Procura();
-		for (int rodas : new int[] { 2, 1 })
-			for (Vilas.Entrada e : entradas)
-				for (int longe : DA_PORTEIRA)
-					for (int lado : DO_LADO)
-						procura.faltam.add(new Candidato(e.beira().relative(e.fora(), longe).relative(e.fora().getClockWise(), lado), e.fora().getClockWise().toYRot(), rodas,
-								entradas.indexOf(e)));
-		for (Direction d : Direction.Plane.HORIZONTAL)
-			procura.faltam.add(new Candidato(v.praca().relative(d, 9), d.getClockWise().toYRot(), 1, -1));
-	}
-
-	/** Um pedaço da procura. Ela espera o terreno que falta e acaba no primeiro lugar com roda para todos, ou no melhor da porteira. */
 	private void procurar(ServerLevel mundo) {
 		final Vez v = livro(mundo).vez().orElse(null);
 		if (v == null || v.onde().isPresent()) {
 			procura = null;
 			return;
 		}
-		// uma roda só, e a beira do largo, só depois de olhar em volta de todas as porteiras
-		final boolean cede = procura.faltam.stream().noneMatch(k -> k.rodas() > 1);
-		final Candidato c = procura.faltam.stream().filter(k -> (cede || k.rodas() > 1) && chegou(mundo, k.onde())).findFirst().orElse(null);
-		if (c == null) {
-			if (procura.faltam.isEmpty() || cede && procura.melhor != null)
-				escolher(mundo, v);
+		if (!procura.passo(mundo))
 			return;
-		}
-		procura.faltam.remove(c);
-		final BlockPos onde = Estrada.chao(mundo, c.onde().getX(), c.onde().getZ());
-		final int rodas = cabe(mundo, v, onde) ? Rodas.emVolta(mundo, Vec3.atBottomCenterOf(onde), N.daRoda(), N.entreRodas(), N.pessoas()).size() : 0;
-		if (rodas >= c.rodas() && rodas > procura.rodas) {
-			procura.melhor = new Candidato(onde, c.giro(), rodas, c.porteira());
-			procura.rodas = rodas;
-		}
-		if (procura.rodas == N.pessoas() || procura.melhor != null && procura.faltam.stream().noneMatch(k -> k.rodas() == c.rodas() && k.porteira() == c.porteira()))
-			escolher(mundo, v);
-	}
-
-	private void escolher(ServerLevel mundo, Vez v) {
-		final Candidato c = procura.melhor;
+		final NaSaida.Lugar l = procura.achou();
 		procura = null;
-		if (c == null) {
+		if (l == null) {
 			GaletocraftMod.LOGGER.info("O teimoso não achou onde deitar perto de {}", v.praca());
 			acabou(mundo, false);
 			return;
 		}
-		gravar(mundo, v.em(c.onde(), c.giro()));
+		gravar(mundo, v.em(l.onde(), l.giro()));
 		mudouDeLugar();
-	}
-
-	/** O terreno em volta deste ponto já chegou? */
-	private static boolean chegou(ServerLevel mundo, BlockPos onde) {
-		final int longe = N.daRoda().getLast() + 8;
-		return mundo.hasChunksAt(onde.offset(-longe, 0, -longe), onde.offset(longe, 0, longe));
 	}
 
 	/** Onde ele está; enquanto não se sabe, a saída da vila onde se procura primeiro, ou a vila. */
 	private BlockPos noMapa(Vez v) {
-		return v.onde().orElseGet(() -> procura == null || procura.faltam.isEmpty() ? v.praca() : procura.faltam.getFirst().onde());
-	}
-
-	/** Ele cabe deitado aqui: chão firme, seco e plano, fora das casas e do quintal de alguém. */
-	private static boolean cabe(ServerLevel mundo, Vez v, BlockPos onde) {
-		for (int x = -1; x <= 1; x++)
-			for (int z = -1; z <= 1; z++) {
-				final BlockPos b = Estrada.chao(mundo, onde.getX() + x, onde.getZ() + z);
-				if (Math.abs(b.getY() - onde.getY()) > 1 || !Estrada.chaoFirme(mundo, b))
-					return false;
-			}
-		if (onde.distManhattan(v.praca().atY(onde.getY())) < 12)
-			return true; // no largo, a peça da vila é a própria praça
-		for (BoundingBox c : Vilas.pecas(mundo, v.praca()))
-			if (onde.getX() >= c.minX() - 1 && onde.getX() <= c.maxX() + 1 && onde.getZ() >= c.minZ() - 1 && onde.getZ() <= c.maxZ() + 1)
-				return false;
-		return true;
+		return v.onde().orElseGet(() -> procura == null ? v.praca() : procura.olhando());
 	}
 
 	// ---------------------------------------------------------------- a luta
@@ -568,7 +472,7 @@ public final class Mutirao extends DeTodos {
 		corpo.tirar();
 		viu.clear();
 		procura = null;
-		saindo = null;
+		saindo.esquecer();
 		cochilaAte = 0;
 		vencido = Optional.empty();
 	}

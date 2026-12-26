@@ -341,6 +341,18 @@ LUGARES = {
               "..rrryorR..",
               "...RroOR...",
               "....RRR...."],
+    # o galo que não dorme: o topete, os parafusos e os olhos bem abertos
+    "insone": ["....rrRr....",
+               "...rrrRRR...",
+               "..gllllllG..",
+               ".gllllllllG.",
+               ".gwwwggwwwG.",
+               "agwkwggwkwGa",
+               "AgwwwooowwGA",
+               ".gGggoOoggG.",
+               ".gGGgrrrgGG.",
+               "..GGGrrRGG..",
+               "...ddddddd.."],
     # quem ficou de revanche
     "rival": [".r..r..r..",
               ".rr.rr.rr.",

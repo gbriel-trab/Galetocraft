@@ -1,6 +1,7 @@
 package br.galetocraft.vila;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.function.Consumer;
@@ -213,9 +214,20 @@ public final class Vilas {
 		return BuscaDeVilas.maisPerto(mundo, daqui, raio);
 	}
 
+	/** A vila mais perto deste lugar que não é nenhuma destas; null se não há. Para não fazer muita conta de uma vez, pergunte só depois de {@link #saberEmVolta}. */
+	public static @Nullable Vila maisPerto(ServerLevel mundo, BlockPos daqui, int raio, Collection<BlockPos> menos) {
+		return BuscaDeVilas.maisPerto(mundo, daqui, raio, menos);
+	}
+
+	/** Faz um pedaço da conta das vilas em volta deste lugar, onde talvez não haja ninguém. Devolve se já se sabe tudo. */
+	public static boolean saberEmVolta(ServerLevel mundo, BlockPos daqui) {
+		BuscaDeVilas.adiantar(mundo, daqui);
+		return sabeEmVolta(mundo, daqui);
+	}
+
 	/** A vila mais perto desta, até {@code raio} blocos; null se não há outra, ou se ainda não se sabe. Não faz conta nenhuma. */
 	static @Nullable Vila vizinha(ServerLevel mundo, Vila desta, int raio) {
-		return sabeEmVolta(mundo, desta.praca()) ? BuscaDeVilas.maisPerto(mundo, desta.praca(), raio, desta.praca()) : null;
+		return sabeEmVolta(mundo, desta.praca()) ? BuscaDeVilas.maisPerto(mundo, desta.praca(), raio, List.of(desta.praca())) : null;
 	}
 
 	/** Dá para perguntar pela vila mais perto daqui sem fazer conta nenhuma? Quem joga parado num lugar logo tem a resposta. */
