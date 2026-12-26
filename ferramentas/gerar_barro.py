@@ -129,6 +129,12 @@ def gravar():
         # o cortador de pedra mostra todos; quem não gostou de um troca por outro
         escrever(DADOS / "recipe" / ("%s_%s.json" % (NOME, n)), {"type": "minecraft:stonecutting", "ingredient": [CRU, "galetocraft:" + NOME],
                                                                  "result": {"id": "galetocraft:" + NOME, "count": 1, "components": {"minecraft:block_state": {"desenho": n}}}})
+        receita = "galetocraft:%s_%s" % (NOME, n)
+        escrever(DADOS / "advancement/recipes" / ("%s_%s.json" % (NOME, n)), {                # quem pega o barro aprende a receita
+            "parent": "minecraft:recipes/root",
+            "criteria": {"tem_a_receita": {"trigger": "minecraft:recipe_unlocked", "conditions": {"recipe": receita}},
+                         "tem_barro": {"trigger": "minecraft:inventory_changed", "conditions": {"items": [{"items": [CRU, "galetocraft:" + NOME]}]}}},
+            "requirements": [["tem_a_receita", "tem_barro"]], "rewards": {"recipes": [receita]}})
     escrever(NOSSO / "blockstates" / (NOME + ".json"), {"variants": {"desenho=" + n: {"model": modelo(n)} for n in DESENHOS}})
     um = lambda n: {"type": "minecraft:model", "model": modelo(n)}
     escrever(NOSSO / "items" / (NOME + ".json"), {"model": {"type": "minecraft:select", "property": "minecraft:block_state", "block_state_property": "desenho",

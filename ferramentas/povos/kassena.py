@@ -200,6 +200,18 @@ def aro_de_correr(k, lado=-1):
     k.caixa(osso, (x - .5, y - 1, z - 3), (1, 1, 5), "varinha", -.25).pintar("#A87A46", "madeira")
 
 
+def carrinho_de_lata(k, cor="#D8482E", lado=1):
+    """O carrinho que a criança mesma faz: lata de óleo cortada, quatro tampinhas e um barbante."""
+    osso, x, z, y = na_mao(k, lado)
+    q = k.caixa(osso, (x - 1.5, y - 1.2, z - 5.6), (3, 2, 6), "carrinho", .05).pintar(cor, "metal").linha(-1, "#E8E4DC")
+    q = k.caixa(osso, (x - 1.5, y + .8, z - 3), (3, 2, 3), "cabine", -.1).pintar("#E8E4DC", "metal")
+    for l in ("frente", "direita", "esquerda"):
+        q.pintar("#8EC8E0", "liso", l, 0, 0, q.medida(l)[0] - 1, 0)
+    for zz in (-4.8, -1.4):
+        for xx in (-2.2, 1.2):
+            k.caixa(osso, (x + xx, y - 2.2, z + zz), (1, 2, 2), "roda%g%g" % (xx, zz), .05).pintar("#2A2628", "couro").ponto("direita", 0, 0, "#8A8690").ponto("esquerda", 1, 1, "#8A8690")
+
+
 def rolo_do_tear(k, desenho="ibbipbb", lado=1):
     """O rolo que saiu do tear: uma tira só, comprida como uma rua, com a ponta solta."""
     osso, x, z, y = na_mao(k, lado)
@@ -245,6 +257,7 @@ GENTE = [
     # o tecelão
     dict(idade="adulto", pele="canela", olho="castanho", cabelo=("raspado", "preto"), barba=("barba", "preto"), roupa=[("camisa", "#8EA0C8", "sem"), ("calca", "#E2D6BC", 4, dict(larga=True)), ("faixa", INDIGO, 2, 1), ("sandalias", "#6A4028")],
         leva=[(rolo_do_tear,)]),
+    dict(idade="crianca", pele="parda", olho="castanho", cabelo=("trancas", "preto", TERRA), roupa=[("tunica", "#E07A3A", OCRE, "v", 3, 1, "curta", dict(estampa=tiras("toobt"))), ("sandalias", "#4A3020")], leva=[(carrinho_de_lata,)]),
 ]
 
 APRENDIZ = [

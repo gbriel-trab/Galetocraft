@@ -251,7 +251,7 @@ class Morador extends Rotina {
 
 	// ---------------------------------------------------------------- a Rinha
 
-	/** O lugar vago mais perto dali que não atrapalha a luta. Já está num bom? Então torce. */
+	/** O lugar vago mais perto dali que não atrapalha a luta, de preferência do lado em que ela já está. Já está num bom? Então torce. */
 	private void assistir(ServerLevel mundo, LugarMemoria praca, Vec3 rinha) {
 		if (assistindo && eu.position().closerThan(rinha, ATE_A_RODA + 2)) {
 			if (sorte.nextInt(3) == 0)
@@ -264,20 +264,43 @@ class Morador extends Rotina {
 				.filter(x -> !Povo.ocupado(eu, x.onde()) && (x.tipo().equals("banco") || livre(mundo, x.onde()))).filter(x -> {
 					final double d = Vec3.atBottomCenterOf(x.onde()).distanceTo(rinha);
 					return d > DA_RODA && d < ATE_A_RODA;
-				}).min(Comparator.comparingDouble(x -> x.onde().distSqr(eu.blockPosition()))).orElseGet(() -> maisVazio(mundo, rinha, DA_RODA + 0.5, ATE_A_RODA - 5));
+				}).min(Comparator.<Marca.Lugar, Boolean>comparing(x -> cruza(eu.position(), Vec3.atBottomCenterOf(x.onde()), rinha)).thenComparingDouble(x -> x.onde().distSqr(eu.blockPosition())))
+				.orElseGet(() -> maisVazio(mundo, rinha, DA_RODA + 0.5, ATE_A_RODA - 5));
 		if (l == null) {
 			ficar(100);
 			return;
 		}
 		assistindo = true;
-		if (l.tipo().equals("banco"))
-			sentarEm(mundo, l, 200);
+		final Runnable chegar = l.tipo().equals("banco") ? () -> sentarEm(mundo, l, 200) : () -> ir(l.onde(), () -> {
+			parou(l.onde());
+			virar(giro(eu.position(), rinha));
+			ficar(40);
+		});
+		final Vec3 la = Vec3.atBottomCenterOf(l.onde());
+		final BlockPos volta = eu.position().closerThan(rinha, DA_RODA) || !cruza(eu.position(), la, rinha) ? null : porFora(mundo, la, rinha);
+		if (volta == null)
+			chegar.run();
 		else
-			ir(l.onde(), () -> {
-				parou(l.onde());
-				virar(giro(eu.position(), rinha));
-				ficar(40);
-			});
+			ir(volta, chegar);
+	}
+
+	/** Quem anda em linha reta daqui até lá passa pelo meio da luta? */
+	private static boolean cruza(Vec3 daqui, Vec3 la, Vec3 rinha) {
+		final Vec3 andar = la.subtract(daqui).multiply(1, 0, 1), ateEla = rinha.subtract(daqui).multiply(1, 0, 1);
+		final double quanto = andar.lengthSqr() < 1.0e-6 ? 0 : Mth.clamp(ateEla.dot(andar) / andar.lengthSqr(), 0, 1);
+		return ateEla.distanceTo(andar.scale(quanto)) < DA_RODA - 1;
+	}
+
+	/** A meio caminho de quem dá a volta na roda pelo lado mais curto; null = ali não há onde pisar. */
+	private @Nullable BlockPos porFora(ServerLevel mundo, Vec3 la, Vec3 rinha) {
+		final double daqui = Math.atan2(eu.getZ() - rinha.z, eu.getX() - rinha.x), dela = Math.atan2(la.z - rinha.z, la.x - rinha.x);
+		final double giro = Mth.wrapDegrees(Math.toDegrees(dela - daqui)), meio = daqui + Math.toRadians(giro / 2);
+		for (double longe = DA_RODA + 2; longe < ATE_A_RODA - 2; longe++) {
+			final BlockPos p = BlockPos.containing(rinha.x + Math.cos(meio) * longe, rinha.y, rinha.z + Math.sin(meio) * longe);
+			if (livre(mundo, p))
+				return p;
+		}
+		return null;
 	}
 
 	@Override

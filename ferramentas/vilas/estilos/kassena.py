@@ -298,7 +298,7 @@ def galo(p, x, y, z):
 BALCAO = dict(bodega="dentes", quitutes="cuias", racao="pegadas", ferraria="riscos", raizes="rede", armarinho="xadrez", olaria="losangos", barbearia="raios", cordel="asa", garimpo="preto_ponta", botequim="vermelho_ponta")
 MERCADORIAS = dict(
     bodega=dict(t1="hay_block[axis=x]", t3="", f1=("barrel[facing=up]", "=bamboo,bowl,bamboo"), f2=("composter[level=8]",), f3=("composter[level=4]",), l="bamboo_mosaic", r="barrel[facing=up]"),
-    quitutes=dict(t1="=galetocraft:to_com_quiabo,bread,galetocraft:to_com_quiabo", t3="decorated_pot", f1=("smoker[facing=north,lit=true]", "=bowl,,bowl"), f2=("barrel[facing=up]",), l="pumpkin", r="decorated_pot"),
+    quitutes=dict(t1="=galetocraft:to_com_quiabo,bread,galetocraft:to_com_quiabo", t3="flower_pot", f1=("smoker[facing=north,lit=true]", "=bowl,,bowl"), f2=("barrel[facing=up]",), l="pumpkin", r="decorated_pot"),
     racao=dict(t3="", l="composter[level=5]", r="hay_block[axis=y]"),
     ferraria=dict(c1="crafting_table", c3="fletching_table", f1=("acacia_door[facing=south,half=lower,hinge=left,open=false]", "acacia_door[facing=south,half=upper,hinge=left,open=false]"), f2=("smithing_table",),
         f3=("stripped_acacia_log[axis=x]", "stripped_acacia_log[axis=x]"), l="acacia_log[axis=z]", r="barrel[facing=up]"),
@@ -309,7 +309,7 @@ MERCADORIAS = dict(
         l="spruce_stairs[facing=west]", r="spruce_stairs[facing=east]"),
     cordel=dict(t1="=bamboo,stick,bamboo", t3="candle[candles=3,lit=false]", f1=("note_block", "=paper,bamboo,paper"), f3=("note_block", "decorated_pot"), l="note_block", pendura=()),
     garimpo=dict(t1="flower_pot", t3="", f1=("terracotta", "=red_dye,white_dye,black_dye"), f2=("red_terracotta",), f3=("white_terracotta", "=white_dye,red_dye,black_dye"), l="black_terracotta", r="water_cauldron[level=2]"),
-    botequim=dict(t1="=bowl,bowl,bowl", t3="decorated_pot", f1=("decorated_pot",), f3=("water_cauldron[level=3]",), l="spruce_stairs[facing=west]", r="spruce_stairs[facing=east]"))
+    botequim=dict(t1="=bowl,bowl,bowl", t3="potted_dead_bush", f1=("decorated_pot",), f3=("water_cauldron[level=3]",), l="spruce_stairs[facing=west]", r="spruce_stairs[facing=east]"))
 
 
 def palhoca(e, oficio):

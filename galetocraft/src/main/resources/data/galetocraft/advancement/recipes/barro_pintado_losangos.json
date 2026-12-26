@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "tem_a_receita": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": {
+        "recipe": "galetocraft:barro_pintado_losangos"
+      }
+    },
+    "tem_barro": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:packed_mud",
+              "galetocraft:barro_pintado"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "tem_a_receita",
+      "tem_barro"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "galetocraft:barro_pintado_losangos"
+    ]
+  }
+}
