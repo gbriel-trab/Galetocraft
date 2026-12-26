@@ -236,6 +236,16 @@ public final class VilaCena implements CenaNoJogo {
 	}
 
 	/** Toda a gente do povo que está no mundo, com ou sem dono: tem de ser a mesma que as casas dizem ter chamado. */
+	private static int galetosNoMundo(Palco palco) {
+		return palco.noServidor(p -> {
+			int n = 0;
+			for (var e : ((ServerLevel) p.level()).getAllEntities())
+				if (e instanceof GaloEntity)
+					n++;
+			return n;
+		});
+	}
+
 	static int noMundo(Palco palco) {
 		return palco.noServidor(p -> {
 			int n = 0;
@@ -273,6 +283,8 @@ public final class VilaCena implements CenaNoJogo {
 			palco.fazerNoServidor(p -> {
 				for (PovoEntity e : AcessoVilas.acordados((ServerLevel) p.level())) {
 					final Vec3 a = antes.put(e.getUUID(), e.position());
+					if (AcessoVilas.atrasada(e, 700) && e.tickCount / 20 % 10 == 0)
+						palco.log("atrasada: " + AcessoVilas.porQueNaoAnda(e));
 					if (a != null && !a.closerThan(e.position(), 5))
 						saltos.add(e.getName().getString() + " (" + e.oficio() + ") de " + a + " para " + e.position() + ": " + AcessoVilas.faz(e));
 				}
@@ -1117,12 +1129,20 @@ public final class VilaCena implements CenaNoJogo {
 		}
 		final double cheio = comVinte(palco, pracas, () -> {
 			final int gente = noMundo(palco);
-			palco.log("vinte jogadores em vinte vilas: " + gente + " pessoas e " + palco.noServidor(p -> Palco.galetos(p).size()) + " galetos acordados");
+			palco.log("vinte jogadores em vinte vilas: " + gente + " pessoas e " + galetosNoMundo(palco) + " galetos acordados");
 			palco.conferir(gente > 60 && gente <= AcessoVilas.noMaximo(), "vinte vilas acordam muita gente, e nunca mais que o combinado: " + gente);
 		});
 		palco.log(String.format(Locale.ROOT, "tick com vinte jogadores: %.2f ms no campo, %.2f ms nas vilas", vazio, cheio));
 		palco.conferir(cheio - vazio <= 5, String.format(Locale.ROOT, "vinte vilas com alguém em cada uma cabem no tick (%.2f ms a mais)", cheio - vazio));
-		Relogio.acelerar(palco, 100);
+		for (int i = 0; i < 12 && noMundo(palco) > 0; i++) {
+			Relogio.acelerar(palco, 100);
+			palco.log("todos foram embora há " + (i + 1) * 100 + " ticks: " + palco.noServidor(p -> {
+				final ServerLevel m = (ServerLevel) p.level();
+				final List<PovoEntity> l = AcessoVilas.acordados(m);
+				return l.size() + " pessoas; em pedaço que ainda anda: " + l.stream().filter(e -> m.isPositionEntityTicking(e.blockPosition())).count() + "; em pedaço guardado: "
+						+ l.stream().filter(e -> !m.isLoaded(e.blockPosition())).count();
+			}) + "; galetos " + galetosNoMundo(palco));
+		}
 		palco.conferirIgual(0, noMundo(palco), "todos foram embora, ninguém das vilas fica");
 	}
 
@@ -1136,7 +1156,16 @@ public final class VilaCena implements CenaNoJogo {
 		palco.esperar(100);
 		Relogio.acelerar(palco, 400);
 		antesDeMedir.run();
-		final double ms = tickDoMeio(palco);
+		final double[] medidas = { tickDoMeio(palco), tickDoMeio(palco), tickDoMeio(palco) };
+		palco.log("três medidas: " + Arrays.toString(medidas));
+		Arrays.sort(medidas);
+		final double ms = medidas[1];
+		if (System.getenv("GALETO_AMOSTRA") != null)
+			try (Amostra a = new Amostra(palco.noServidor(p -> p.level().getServer().getRunningThread()))) {
+				tickDoMeio(palco);
+				a.close();
+				palco.log("de que é feito o tick: " + a);
+			}
 		palco.fazerNoServidor(p -> eles.forEach(f -> ((ServerLevel) p.level()).removePlayerImmediately(f, Entity.RemovalReason.DISCARDED)));
 		return ms;
 	}

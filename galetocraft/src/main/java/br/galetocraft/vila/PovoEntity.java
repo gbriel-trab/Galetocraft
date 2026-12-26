@@ -2,6 +2,7 @@ package br.galetocraft.vila;
 
 import java.util.function.BiConsumer;
 
+import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.registro.ModEntidades;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.core.BlockPos;
@@ -226,10 +227,11 @@ public class PovoEntity extends GenteEntity {
 	/** Sentada ou passando por uma porta, quem a leva é a {@link Rotina}: um pulo que ficou pela metade não a carrega pelo ar. */
 	@Override
 	public void travel(Vec3 vontade) {
-		if (!isNoGravity())
+		if (isNoGravity()) {
+			if (!level().isClientSide())
+				getMoveControl().setWait();
+		} else if (!GaloEntity.quieto(this, vontade))
 			super.travel(vontade);
-		else if (!level().isClientSide())
-			getMoveControl().setWait();
 	}
 
 	/** Quem está no criativo também tira do mundo uma pessoa que não quer ali. */

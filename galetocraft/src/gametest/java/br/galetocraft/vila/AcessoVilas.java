@@ -229,6 +229,21 @@ public final class AcessoVilas {
 		return acordados(mundo).stream().map(PovoEntity::getCustomName).filter(Objects::nonNull).toList();
 	}
 
+	/** Quem vende e, tantos ticks depois de sair de casa, ainda não chegou à banca. */
+	public static boolean atrasada(PovoEntity p, int ticks) {
+		return p.rotina instanceof Vendedor v && !v.noBalcao() && p.tickCount > ticks;
+	}
+
+	/** Onde ela está, o que tem em volta e até onde vai o caminho dela, para achar o que a prende. */
+	public static String porQueNaoAnda(PovoEntity p) {
+		final ServerLevel m = (ServerLevel) p.level();
+		final BlockPos la = p.rotina.lugar(), aqui = p.blockPosition();
+		final var c = la == null ? null : p.getNavigation().createPath(la, 0);
+		return p.getName().getString() + " há " + p.tickCount + " ticks em " + p.position() + (p.onGround() ? " no chão" : " no ar") + ": " + p.rotina + "; pisa em " + m.getBlockState(aqui.below())
+				+ ", está em " + m.getBlockState(aqui) + ", cabeça em " + m.getBlockState(aqui.above()) + "; caminho até " + la + ": " + (c == null ? "nenhum" : c.canReach() + " " + c.getNodeCount() + " passos, acaba em "
+				+ c.getEndNode() + ", faltam " + c.getDistToTarget()) + "; perto: " + m.getEntities(p, p.getBoundingBox().inflate(1.2)).stream().map(e -> e.getName().getString() + " " + e.position()).toList();
+	}
+
 	/** O que esta pessoa está fazendo ("" se ninguém manda nela). */
 	public static String faz(PovoEntity p) {
 		return p.rotina == null ? "" : p.rotina.toString();
