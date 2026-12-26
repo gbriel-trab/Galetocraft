@@ -402,6 +402,20 @@
   "comercio.etiqueta.orange_glazed_terracotta": ["Azulejo Laranja", "Orange Tiles"],
   "comercio.etiqueta.red_glazed_terracotta": ["Azulejo Vermelho", "Red Tiles"],
   "comercio.etiqueta.green_glazed_terracotta": ["Azulejo Verde", "Green Tiles"],
-  "comercio.etiqueta.globe_banner_pattern": ["Figura de Globo", "Globe Banner Pattern"],
-  "comercio.etiqueta.flow_banner_pattern": ["Figura de Espiral", "Flow Banner Pattern"]
+  "comercio.etiqueta.globe_banner_pattern": ["Figura de Globo", "Globe Pattern"],
+  "comercio.etiqueta.flow_banner_pattern": ["Figura de Espiral", "Flow Pattern"],
+  "comercio.etiqueta.chainmail_helmet": ["Capacete de Malha", "Chainmail Helmet"],
+  "comercio.etiqueta.chainmail_chestplate": ["Peitoral de Malha", "Chainmail Chestplate"],
+  "comercio.etiqueta.chainmail_leggings": ["Calças de Malha", "Chainmail Leggings"],
+  "comercio.etiqueta.chainmail_boots": ["Botas de Malha", "Chainmail Boots"],
+  "comercio.etiqueta.experience_bottle": ["Frasco de Encanto", "Bottle o' Enchanting"],
+  "comercio.etiqueta.pitcher_pod": ["Vagem de Jarro", "Pitcher Pod"],
+  "comercio.etiqueta.galiformes": ["Quadro dos Galiformes", "Galliform Portrait"],
+  "comercio.etiqueta.hidromorfos": ["Quadro dos Hidromorfos", "Hydromorph Portrait"],
+  "comercio.etiqueta.colossais": ["Quadro dos Colossais", "Colossus Portrait"],
+  "comercio.etiqueta.fitomorfos": ["Quadro dos Fitomorfos", "Phytomorph Portrait"],
+  "comercio.etiqueta.arcanos": ["Quadro dos Arcanos", "Arcane Portrait"],
+  "comercio.etiqueta.couracados": ["Quadro dos Couraçados", "Armored Portrait"],
+  "comercio.etiqueta.zoomorfos": ["Quadro dos Zoomorfos", "Zoomorph Portrait"],
+  "comercio.etiqueta.aligeros": ["Quadro dos Alígeros", "Winged Portrait"]
 }
