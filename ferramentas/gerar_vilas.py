@@ -75,6 +75,9 @@ def provar(estilo):
                 altura, fundo = montagem.TERRENO[terreno]
                 for nome, tipo, _, onde in montagem.presos(montagem.montar(o, t, semente, altura, mar=0 if fundo else montagem.estrada.SEM_MAR)[0], altura):
                     erro("no terreno %s ninguém chega a pé: %s em %s de %s" % (terreno, tipo, onde, nome))
+        for semente in range(8):
+            for o_que, onde, cheio in montagem.quadro_ocupado(montagem.montar(o, t, semente, giro=0)[0], t):
+                erro("o lugar %s do largo é do quadro de pedidos (%s, em pedidos.json), e lá há %s" % (onde, o_que, cheio))
         c = montagem.contar(postas)
         if not 2 <= c["galetos"] <= 6:
             erro("%d galetos da terra (o combinado é de 2 a 6)" % c["galetos"])

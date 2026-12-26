@@ -376,6 +376,8 @@ def cubo(nome):
     curto = nome.split(":")[1]
     if curto.endswith("_leaves") or curto in ("carved_pumpkin", "jack_o_lantern", "melon", "pumpkin", "barrier") or curto.endswith("shulker_box"):
         return False
+    if curto in ("mushroom_stem", "red_mushroom_block", "brown_mushroom_block"):    # o desenho deles é feito de seis faces soltas
+        return True
     d = jogo.aparencia("blockstates", nome)
     if d is None or "variants" not in d:
         return False

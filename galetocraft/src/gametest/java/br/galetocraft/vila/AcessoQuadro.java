@@ -1,13 +1,16 @@
 package br.galetocraft.vila;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Stream;
 
+import br.galetocraft.texto.Textos;
 import br.galetocraft.vila.Anotados.Anotado;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.ProblemReporter;
@@ -82,9 +85,36 @@ public final class AcessoQuadro {
 		return Anotados.de(p).lista().stream().map(a -> a.bilhete().coisa().id() + (a.levando() ? "!" : "")).toList();
 	}
 
+	/** Quem pediu isto, se está a até vinte blocos desta pessoa, agradeceu? (null = não está por perto) */
+	public static @Nullable Boolean agradeceu(ServerPlayer p, BlockPos praca, String qual) {
+		final Coisinha c = coisas(p.level(), praca).stream().filter(x -> x.id().equals(qual)).findFirst().orElseThrow();
+		return c.pessoa() == null || !c.pessoa().closerThan(p, 20) ? null : c.pessoa().fala().equals(Coisa.valueOf(qual.toUpperCase(java.util.Locale.ROOT)).obrigado());
+	}
+
 	/** Já fez este hoje? */
 	public static boolean fez(ServerPlayer p, BlockPos praca, String qual) {
 		return Anotados.de(p).fez(GlobalPos.of(p.level().dimension(), praca), Coisa.valueOf(qual.toUpperCase(java.util.Locale.ROOT)));
+	}
+
+	/** Um quadro inteiro para abrir numa tela, sem vila nenhuma: estes papéis (o primeiro já feito por ela), e dois de outra vila que ela guardou, um deles já com a caixa. */
+	public static Quadro.Mostra deMentira(ServerPlayer p, BlockPos quadro, String... quais) {
+		final GlobalPos aqui = GlobalPos.of(p.level().dimension(), quadro.offset(3, 0, 3)), la = GlobalPos.of(p.level().dimension(), quadro.offset(900, 0, -400));
+		final List<Bilhete> hoje = Stream.of(quais).map(q -> papel(q, quadro)).toList();
+		final Anotados tem = new Anotados(List.of(new Anotado(la, vila("estepe.vila.0", "estepe.17"), quadro, papel("parede", quadro), 6, false),
+				new Anotado(la, vila("edo.cidade.2", "edo.17"), quadro, papel("encomenda", quadro), 6, true)), 7, 1, List.of(new Anotados.Feito(aqui, hoje.getFirst().coisa())));
+		p.setAttached(Anotados.TIPO, tem);
+		return new Quadro.Mostra(quadro, aqui, vila("amanha.cidade.0", "amanha.15"), 7, hoje, 2);
+	}
+
+	/** Um nome de vila, dos mais compridos. */
+	private static Component vila(String nome, String lugar) {
+		return Textos.t("vila.nome." + nome, Textos.t("vila.lugar." + lugar));
+	}
+
+	private static Bilhete papel(String qual, BlockPos perto) {
+		final Coisa coisa = Coisa.valueOf(qual.toUpperCase(java.util.Locale.ROOT));
+		return new Bilhete(coisa, Pedido.de(coisa).tipo() == Pedido.Tipo.TRABALHO ? 2 : 1, new Pessoa(Oficio.MORADOR, 1, "estepe/estepe_3", Component.literal("Ariuntuya")), perto, 0,
+				coisa == Coisa.ENCOMENDA ? Optional.of(new Bilhete.Destino(perto.offset(1200, 0, 800), vila("amanha.cidade.0", "amanha.13"))) : Optional.empty());
 	}
 
 	/** Como se nunca tivesse pegado nada. */
@@ -104,7 +134,7 @@ public final class AcessoQuadro {
 	public static void deAntes(ServerLevel mundo, BlockPos praca) {
 		final LugarMemoria largo = largo(mundo, praca);
 		final BlockPos q = largo.quadro();
-		if (q != null)
+		if (q != null && mundo.getBlockState(q).getBlock() instanceof QuadroBlock) // pode já ter sido quebrado
 			QuadroBlock.seis(q, mundo.getBlockState(q).getValue(QuadroBlock.FACING)).forEach(b -> mundo.removeBlock(b, false));
 		final CompoundTag t = largo.saveWithoutMetadata(mundo.registryAccess());
 		t.remove("quadro");

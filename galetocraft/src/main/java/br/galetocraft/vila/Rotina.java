@@ -103,12 +103,16 @@ abstract class Rotina {
 		this.compadre = Compadre.de(this);
 	}
 
-	/** Por onde a gente das vilas não anda: água, fogo, porta e alçapão. */
+	/**
+	 * Por onde a gente das vilas não anda: água, fogo, porta e alçapão (a folha encostada na parede não conta: {@link PassoDeGente}). Na beira
+	 * da água só passa se a volta for comprida: há casa em cima do rio, e horta com rego.
+	 */
 	static void pisarComoGente(PovoEntity eu) {
 		eu.getNavigation().setRequiredPathLength(56);
-		for (PathType t : new PathType[] { PathType.WATER, PathType.WATER_BORDER, PathType.DANGER_FIRE, PathType.DAMAGE_FIRE, PathType.LAVA, PathType.DOOR_WOOD_CLOSED,
-				PathType.DOOR_OPEN, PathType.FENCE, PathType.TRAPDOOR, PathType.DANGER_TRAPDOOR })
+		for (PathType t : new PathType[] { PathType.WATER, PathType.DANGER_FIRE, PathType.DAMAGE_FIRE, PathType.LAVA, PathType.DOOR_WOOD_CLOSED, PathType.DOOR_OPEN, PathType.FENCE,
+				PathType.TRAPDOOR, PathType.DANGER_TRAPDOOR })
 			eu.setPathfindingMalus(t, -1);
+		eu.setPathfindingMalus(PathType.WATER_BORDER, 2);
 	}
 
 	/** A pessoa está à toa e a pausa acabou: o que ela faz agora? */
@@ -626,10 +630,12 @@ abstract class Rotina {
 
 	// ---------------------------------------------------------------- olhar, acenar e falar
 
-	/** Clicaram nela: para, olha e escuta. */
+	/** Fala com esta pessoa: para, olha e escuta. Depois disso não faz sentido dizer oi tão cedo. */
 	void conversar(ServerPlayer p) {
+		final long agora = eu.level().getGameTime();
 		conversa = p;
-		conversaAte = eu.level().getGameTime() + 100;
+		conversaAte = agora + 100;
+		proximoOi = Math.max(proximoOi, agora + DadosDaVila.OI_DE_NOVO);
 	}
 
 	void acenar(int ticks) {

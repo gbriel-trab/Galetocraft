@@ -53,7 +53,8 @@ public final class QuadroMemoria extends BlockEntity {
 	private static final double DE = 10.5, ATE = 14;
 	/** Quem pediu fica a menos disto da coisa, e fala com quem chega a menos disto dele; depois, com a mesma pessoa, só passado este tempo. */
 	private static final double AO_LADO = 2.6, OUVE = 7;
-	private static final int DE_NOVO = 1800, FICA = 600;
+	/** Ticks: até contar outra vez a mesma coisa à mesma pessoa; quanto fica ao lado; e por quanto tempo a caixa que chegou não é de ontem. */
+	private static final int DE_NOVO = 1800, FICA = 600, CHEGOU_AGORA = 1200;
 
 	/**
 	 * Uma coisa no largo.
@@ -110,6 +111,12 @@ public final class QuadroMemoria extends BlockEntity {
 
 	static Stream<QuadroMemoria> abertos(ServerLevel mundo) {
 		return ABERTOS.stream().filter(q -> !q.isRemoved() && q.getLevel() == mundo);
+	}
+
+	/** O quadro do largo com este meio, mesmo que ainda não tenha acordado (null = longe, ou um largo sem quadro). */
+	static @Nullable QuadroMemoria doLargo(ServerLevel mundo, BlockPos praca) {
+		return mundo.isLoaded(praca) && mundo.getBlockEntity(praca.below()) instanceof LugarMemoria m && m.quadro() != null && mundo.isLoaded(m.quadro())
+				&& mundo.getBlockEntity(m.quadro()) instanceof QuadroMemoria q ? q : null;
 	}
 
 	static void esquecer() {
@@ -200,6 +207,8 @@ public final class QuadroMemoria extends BlockEntity {
 		for (Posto p : postos)
 			if (p.feito == 0 && guardados.stream().anyMatch(a -> a.bilhete().coisa() == p.coisa()))
 				novos.add(new Posto(p.bilhete, p.onde, p.frente, false, 0));
+			else if (chegouAqui(p) && mundo.getGameTime() - p.feito < CHEGOU_AGORA)
+				novos.add(p);
 			else
 				tirar(mundo, p);
 		for (Pedido.Carta c : quais.apply(fora)) {

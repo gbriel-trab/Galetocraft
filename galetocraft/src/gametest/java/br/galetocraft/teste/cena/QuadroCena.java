@@ -100,8 +100,10 @@ public final class QuadroCena implements CenaNoJogo {
 		Relogio.acelerar(palco, 45); // uma vez por segundo o quadro arruma o largo
 	}
 
-	/** Pega ou larga o papel do jeito que a tela manda. */
+	/** Pega (ao lado da coisa) ou larga o papel do jeito que a tela manda. */
 	private void mexer(String qual, boolean pega) {
+		if (pega)
+			diante(coisa(qual), 2.6);
 		final var m = palco.noServidor(p -> AcessoQuadro.mexe(p.level(), l.praca(), qual, pega));
 		palco.fazerNoCliente(mc -> ClientPlayNetworking.send(m));
 		palco.esperar(3);
@@ -286,7 +288,16 @@ public final class QuadroCena implements CenaNoJogo {
 	private void umPedido(String qual, String quem, int graos, int nivel, boolean foto) {
 		recomecar();
 		pedir(nivel, qual);
-		mexer(qual, true);
+		if (foto) { // sem o papel, a coisa o mostra, e dali mesmo se pega
+			diante(coisa(qual), 2.8);
+			usar();
+			palco.esperar(20);
+			palco.conferirIgual("TelaQuadro", palco.tela(), qual + ": clicar na coisa mostra o papel dela, mesmo longe do quadro");
+			Ponteiro.clicar(palco, papel(0));
+			palco.esperar(3);
+			palco.fazerNoCliente(mc -> mc.setScreen(null));
+		} else
+			mexer(qual, true);
 		palco.conferirIgual(List.of(qual), anotados(), qual + ": anotado");
 		final int antes = papo();
 		final Coisinha c = coisa(qual);
@@ -304,6 +315,9 @@ public final class QuadroCena implements CenaNoJogo {
 		palco.conferirIgual(antes + graos, papo(), qual + ": os Grãos entram no Papo");
 		palco.conferir(fez(qual) && anotados().isEmpty(), qual + ": sai da lista dela e fica carimbado");
 		palco.conferir(coisa(qual).noMundo(), qual + ": a coisa aparece feita");
+		final Boolean agradeceu = palco.noServidor(p -> java.util.Optional.ofNullable(AcessoQuadro.agradeceu(p, l.praca(), qual))).orElse(null);
+		palco.log(qual + ": " + (agradeceu == null ? "quem pediu não está por perto" : "quem pediu está por perto"));
+		palco.conferir(agradeceu == null || agradeceu, qual + ": se está por perto, quem pediu agradece");
 		if (foto) {
 			palco.esperar(10);
 			deFora("quadro_feito_" + qual);
@@ -320,7 +334,7 @@ public final class QuadroCena implements CenaNoJogo {
 
 	/** De fora, com a pessoa, o galeto e a coisa à vista. */
 	private void deFora(String nome) {
-		Olhar.deFora(palco, 130, 24, 5);
+		Olhar.deFora(palco, 62, 18, 4.5);
 		palco.foto(nome);
 		Olhar.deDentro(palco);
 	}

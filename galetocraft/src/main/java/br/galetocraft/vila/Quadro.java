@@ -55,7 +55,7 @@ import org.jspecify.annotations.Nullable;
  * que acontece quando se clica no quadro, na coisa ou em quem pediu; os três do dia e as coisas do largo são de {@link QuadroMemoria}.
  */
 public final class Quadro {
-	/** De longe não se mexe no quadro. */
+	/** De longe do quadro e das coisas dele não se pega papel. */
 	private static final double ALCANCE = 10;
 	/** No colo: até onde da coisa vale, e até onde ele ainda espera a pessoa voltar. */
 	private static final double PERTINHO = 3.5, SAIU = 8;
@@ -155,8 +155,8 @@ public final class Quadro {
 			}
 			return;
 		}
-		if (!p.isAlive() || p.isSpectator() || !p.blockPosition().closerThan(m.quadro(), ALCANCE) || !(p.level().getBlockEntity(m.quadro()) instanceof QuadroMemoria q)
-				|| !m.praca().equals(q.praca()))
+		final QuadroMemoria q = QuadroMemoria.abertos(p.level()).filter(x -> x.getBlockPos().equals(m.quadro()) && m.praca().equals(x.praca())).findFirst().orElse(null);
+		if (q == null || !p.isAlive() || p.isSpectator() || !p.blockPosition().closerThan(m.quadro(), ALCANCE) && q.postos().stream().noneMatch(x -> p.position().closerThan(x.meio(), ALCANCE)))
 			return;
 		final LugarMemoria largo = q.largo();
 		final Bilhete b = q.deHoje().stream().filter(x -> x.coisa() == m.coisa()).findFirst().orElse(null);
@@ -290,7 +290,9 @@ public final class Quadro {
 				continue;
 			if (c != null)
 				c.levar(ItemStack.EMPTY);
-			QuadroMemoria.abertos(p.level()).filter(q -> q.praca() != null && q.praca().pos().equals(la.praca())).findFirst().ifPresent(q -> q.receber(p.level(), a.bilhete()));
+			final QuadroMemoria dela = QuadroMemoria.doLargo(p.level(), la.praca());
+			if (dela != null)
+				dela.receber(p.level(), a.bilhete());
 			pagar(p, a, p.position());
 			agradecer(p.level(), Povo.acordados(p.level()).stream().filter(e -> e.oficio() == Oficio.MORADOR && e.closerThan(p, 20))
 					.min(Comparator.comparingDouble(e -> e.distanceToSqr(p))).orElse(null), p, Coisa.ENCOMENDA);

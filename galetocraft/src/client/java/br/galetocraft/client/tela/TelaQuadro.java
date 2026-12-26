@@ -37,6 +37,7 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * O quadro de pedidos de uma vila. Em cada papel, o desenho do que falta fazer, o rosto de quem pediu, o que é preciso, o prêmio e quem
@@ -58,6 +59,8 @@ public class TelaQuadro extends TelaBase {
 	private List<Guardado> bando;
 	private List<Component> dica;
 	private int tick;
+	/** De onde ela a abriu: do quadro ou de uma coisa do outro lado do largo. */
+	private @Nullable Vec3 daqui;
 
 	public TelaQuadro(Quadro.Mostra mostra) {
 		super(mostra.vila());
@@ -86,7 +89,13 @@ public class TelaQuadro extends TelaBase {
 	@Override
 	public void tick() {
 		tick++;
-		if (minecraft.player == null || !minecraft.player.isAlive() || !minecraft.player.position().closerThan(Vec3.atCenterOf(mostra.quadro()), LONGE))
+		if (minecraft.player == null || !minecraft.player.isAlive()) {
+			onClose();
+			return;
+		}
+		if (daqui == null)
+			daqui = minecraft.player.position();
+		if (!minecraft.player.position().closerThan(daqui, LONGE))
 			onClose();
 	}
 

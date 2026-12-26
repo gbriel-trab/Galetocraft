@@ -10,10 +10,12 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.level.pathfinder.PathFinder;
 import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.pathfinder.PathfindingContext;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
 import org.jspecify.annotations.Nullable;
 
@@ -33,6 +35,12 @@ final class PassoDeGente extends WalkNodeEvaluator {
 			protected PathFinder createPathFinder(int nos) {
 				nodeEvaluator = new PassoDeGente();
 				return new PathFinder(nodeEvaluator, nos);
+			}
+
+			/** Na beira da água ela vai pelo meio do bloco, sem cortar a quina. */
+			@Override
+			public boolean canCutCorner(PathType tipo) {
+				return tipo != PathType.WATER_BORDER && super.canCutCorner(tipo);
 			}
 		};
 	}
@@ -55,6 +63,23 @@ final class PassoDeGente extends WalkNodeEvaluator {
 			return null;
 		n.costMalus = Math.max(n.costMalus, CUSTO);
 		return n;
+	}
+
+	/** Folha de janela aberta e encostada na parede não fecha o caminho: quem anda pelo meio do bloco nem toca nela. */
+	@Override
+	public PathType getPathType(PathfindingContext c, int x, int y, int z) {
+		final PathType tipo = super.getPathType(c, x, y, z);
+		if (tipo == PathType.TRAPDOOR && encostada(c, new BlockPos(x, y, z)))
+			return c.getPathTypeFromState(x, y - 1, z) == PathType.BLOCKED ? checkNeighbourBlocks(c, x, y, z, PathType.WALKABLE) : PathType.OPEN;
+		return tipo == PathType.DANGER_TRAPDOOR && encostada(c, new BlockPos(x, y - 1, z)) ? PathType.OPEN : tipo;
+	}
+
+	private static boolean encostada(PathfindingContext c, BlockPos onde) {
+		final BlockState b = c.getBlockState(onde);
+		if (!(b.getBlock() instanceof TrapDoorBlock) || !b.getValue(TrapDoorBlock.OPEN))
+			return false;
+		final BlockPos parede = onde.relative(b.getValue(TrapDoorBlock.FACING).getOpposite());
+		return c.getPathTypeFromState(parede.getX(), parede.getY(), parede.getZ()) == PathType.BLOCKED;
 	}
 
 	/** O balcão inteiro: a banca e o que está encostado nela na mesma altura. Ninguém pisa ali, nem vindo de um banquinho que dê no tampo. */

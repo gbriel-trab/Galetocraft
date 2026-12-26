@@ -4,12 +4,14 @@ O sorteio não é o do Java: a mesma semente dá outra vila no jogo. As regras d
 uma função altura(x, z), a primeira altura livre; o jogo ainda ajeita o morro em volta das peças, e isso aqui não aparece.
 """
 import heapq
-import math
 import itertools
+import json
+import math
 import random
 from collections import Counter
 
 from . import estrada
+from .jogo import NOSSOS
 from .pecas import GIRO, OPOSTO, PASSO, _girar, estado, girar
 
 VAZIO = "minecraft:empty"
@@ -296,9 +298,35 @@ def _balcao(mundo, x, y, z):
     return any(mundo.get(p, ("",))[0] == "galetocraft:banca" for p in ((x, y, z), (x + 1, y, z), (x - 1, y, z), (x, y, z + 1), (x, y, z - 1)))
 
 
-def alcance(mundo, de):
-    """Onde alguém a pé chega saindo daqui: {(x, y, z)} dos pés. Sobe um bloco se ele é chão, desce até três, precisa de dois de altura, não abre porta nem sobe em balcão."""
-    cabe = lambda x, y, z: _livre(mundo.get((x, y, z))) and _livre(mundo.get((x, y + 1, z))) and _pisa(mundo.get((x, y - 1, z))) and not _balcao(mundo, x, y - 1, z)
+_FOGO = {"minecraft:" + n for n in "fire soul_fire lava magma_block lava_cauldron".split()}
+_EM_VOLTA = [(dx, dy, dz) for dx in (-1, 0, 1) for dy in (-1, 0, 1) for dz in (-1, 0, 1) if dx or dz]
+
+
+def _solta(mundo, x, y, z):
+    """Há aqui uma folha de alçapão que não está aberta e encostada numa parede (PassoDeGente.encostada)?"""
+    b = mundo.get((x, y, z))
+    if b is None or not b[0].endswith("_trapdoor"):
+        return False
+    dx, dz = PASSO[b[1].get("facing", "north")]
+    atras = mundo.get((x - dx, y, z - dz))
+    return b[1].get("open") != "true" or _livre(atras) or atras[0].endswith(("_trapdoor", "_door", "water"))
+
+
+def _evita(mundo, x, y, z):
+    """Por onde a gente das vilas não anda, mesmo cabendo (Rotina.pisarComoGente): folha de alçapão no caminho e a beira do fogo. A da água só custa mais."""
+    if _solta(mundo, x, y, z) or _solta(mundo, x, y + 1, z):
+        return True
+    for dx, dy, dz in _EM_VOLTA:
+        b = mundo.get((x + dx, y + dy, z + dz))
+        if b and (b[0] in _FOGO or b[0].endswith("campfire") and b[1].get("lit", "true") == "true"):
+            return True
+    return False
+
+
+def alcance(mundo, de, gente=True):
+    """Onde alguém a pé chega saindo daqui: {(x, y, z)} dos pés. Sobe um bloco se ele é chão, desce até três, precisa de dois de altura, não abre porta nem sobe em balcão.
+    gente: com os cuidados de quem mora na vila (_evita); os galetos chegam perto do fogo quando o serviço é lá."""
+    cabe = lambda x, y, z: _livre(mundo.get((x, y, z))) and _livre(mundo.get((x, y + 1, z))) and _pisa(mundo.get((x, y - 1, z))) and not _balcao(mundo, x, y - 1, z) and not (gente and _evita(mundo, x, y, z))
     visto, fila = {de}, [de]
     while fila:
         x, y, z = fila.pop()
@@ -319,6 +347,23 @@ def lugares(postas):
         for tipo, x, y, z, lado in p.planta.marcas:
             dx, dz = girar(x, z, p.giro)
             yield p, tipo, (dx + p.pos[0], y + p.pos[1], dz + p.pos[2]), lado and _vira(lado, p.giro)
+
+
+def quadro_ocupado(postas, tamanho):
+    """Os lugares do quadro de pedidos e das coisas dele (galetocraft_dados/pedidos.json) que este largo já ocupa: [(o que é, (x, z), o que há lá)]. As peças têm de estar sem giro."""
+    mundo, c = blocos(postas, morro=False), postas[0].caixa
+    mx, y, mz = (c[0] + c[3]) // 2, c[1] + 1, (c[2] + c[5]) // 2
+    marcas, ruins = {onde: tipo for _, tipo, onde, _ in lugares(postas) if tipo != "luz"}, []
+    dados = json.loads((NOSSOS / "galetocraft_dados/pedidos.json").read_text(encoding="utf-8"))
+    for o_que, alto in (("quadro", 3), ("cantos", 2)):
+        for x, z, frente in dados[o_que][tamanho]:
+            dx, dz = PASSO[_vira(frente, 1)]
+            for i in (-1, 0, 1) if o_que == "quadro" else (0,):
+                q = mx + x + i * dx, y, mz + z + i * dz
+                cheio = [mundo[q[0], y + k, q[2]][0] for k in range(alto) if mundo.get((q[0], y + k, q[2]), ("minecraft:air",))[0] not in ("minecraft:air", "minecraft:structure_void")]
+                if cheio or q in marcas or not _pisa(mundo.get((q[0], y - 1, q[2]))):
+                    ruins.append((o_que, (x, z), cheio or marcas.get(q) or "sem chão"))
+    return ruins
 
 
 def presos(postas, altura=lambda x, z: 0):
