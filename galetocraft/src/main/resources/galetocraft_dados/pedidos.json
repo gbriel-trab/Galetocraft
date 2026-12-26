@@ -26,7 +26,7 @@
 		{"id": "assadeira", "tipo": "trabalho", "gesto": "fogo", "vezes": 5},
 		{"id": "banquinho", "tipo": "trabalho", "gesto": "cuidado", "vezes": 5},
 		{"id": "ponte", "tipo": "peso", "quilos": [10, 999], "gesto": "carga", "vezes": 5},
-		{"id": "pipa", "tipo": "peso", "quilos": [0, 5], "gesto": "carga", "vezes": 4},
+		{"id": "pipa", "tipo": "peso", "quilos": [0, 4.9], "gesto": "carga", "vezes": 4},
 		{"id": "balanca", "tipo": "peso", "quilos": [5.5, 6.5], "gesto": "carga", "vezes": 4},
 		{"id": "banco", "tipo": "colo", "gesto": "cuidado", "vezes": 6},
 		{"id": "berco", "tipo": "colo", "gesto": "cuidado", "vezes": 6},
@@ -41,7 +41,7 @@
 		"cidade": [[0, -11, "south"], [-1, -11, "south"], [1, 11, "north"]]
 	},
 	"cantos": {
-		"sitio": [[-10, -3, "east"], [10, -3, "west"], [-4, -10, "south"], [-10, 4, "east"], [10, 4, "west"], [5, 10, "north"], [-1, 13, "north"], [-6, 9, "north"], [11, -9, "west"]],
+		"sitio": [[-10, -3, "east"], [10, -3, "west"], [-4, -10, "south"], [-10, 4, "east"], [10, 4, "west"], [5, 10, "north"], [-6, 9, "north"]],
 		"vila": [[10, 3, "west"], [-10, 3, "east"], [-3, 10, "north"], [-10, -4, "east"], [4, 10, "north"], [10, -4, "west"], [5, -10, "south"], [-11, -11, "south"], [-11, 11, "north"]],
 		"cidade": [[-3, 10, "north"], [10, -3, "west"], [-10, -3, "east"], [7, 8, "north"], [-10, 4, "east"], [7, -9, "south"], [13, 3, "west"], [3, 14, "north"], [-13, -9, "east"]]
 	}

@@ -103,6 +103,26 @@ class LinhaSoTest {
 		assertTrue(longos.isEmpty(), "" + longos);
 	}
 
+	/** No quadro de pedidos: o título e o prêmio no papel, o texto no botão, a explicação embaixo; e os avisos, na linha em cima da barra. */
+	@Test
+	void osPedidosCabemNosPapeis() {
+		final TreeSet<String> longos = new TreeSet<>();
+		for (Lingua l : Lingua.values()) {
+			for (String c : l.textos().keySet())
+				if (c.matches("galetocraft\\.pedido\\.[a-z]+") && l.textos().containsKey(c + ".fala"))
+					cabe(longos, l, l.textos().get(c), 112 - 8);
+			for (String c : new String[] { "pegar", "largar", "chega", "cheio", "feito" })
+				cabe(longos, l, l.textos().get("galetocraft.pedido." + c), 100 - 6);
+			for (String c : new String[] { "falta", "blocos" })
+				cabe(longos, l, l.textos().get("galetocraft.pedido." + c).replace("%s", "1500"), 74);
+			for (String c : new String[] { "como", "vazio" })
+				cabe(longos, l, l.textos().get("galetocraft.pedido." + c), 372 - 24);
+			for (String c : new String[] { "ninguem", "no_colo", "pago", "leve" })
+				cabe(longos, l, l.textos().get("galetocraft.pedido." + c).replaceFirst("%s", "Vila do Vento Largo").replaceFirst("%s", "a nordeste").replaceFirst("%s", "1500"), JANELA);
+		}
+		assertTrue(longos.isEmpty(), "" + longos);
+	}
+
 	private static void cabe(TreeSet<String> longos, Lingua l, String texto, int ate) {
 		final String s = Objects.requireNonNull(texto), grande = s.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + s.substring(1);
 		if (largura(grande) > ate)

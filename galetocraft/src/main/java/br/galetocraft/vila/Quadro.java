@@ -161,8 +161,12 @@ public final class Quadro {
 		final LugarMemoria largo = q.largo();
 		final Bilhete b = q.deHoje().stream().filter(x -> x.coisa() == m.coisa()).findFirst().orElse(null);
 		final Anotados meus = Anotados.de(p).em(q.dia());
-		if (largo == null || largo.vila() == null || b == null || !meus.cabe() || meus.achar(q.praca(), b.coisa()) != null || meus.fez(q.praca(), b.coisa()))
+		if (largo == null || largo.vila() == null || !meus.cabe() || meus.achar(q.praca(), m.coisa()) != null || meus.fez(q.praca(), m.coisa()))
 			return;
+		if (b == null) { // o dia virou com a tela aberta: já são outros papéis
+			abrir(p, q, null);
+			return;
+		}
 		p.setAttached(Anotados.TIPO, meus.com(new Anotado(q.praca(), largo.vila().nome(), q.getBlockPos(), b, q.dia(), false)));
 		p.level().playSound(null, p.blockPosition(), SoundEvents.BOOK_PAGE_TURN, SoundSource.PLAYERS, 0.8f, 1);
 		final PovoEntity quem = QuadroMemoria.quemPediu(p.level(), b);
@@ -216,7 +220,7 @@ public final class Quadro {
 		if (pedido.tipo() == Tipo.COLO) {
 			if (!ColoEMontaria.noBraco(p))
 				ColoEMontaria.porNoBraco(p, vai);
-			COLOS.putIfAbsent(p.getUUID(), new NoColo(posto.onde()));
+			COLOS.compute(p.getUUID(), (id, antes) -> antes != null && antes.onde.equals(posto.onde()) ? antes : new NoColo(posto.onde()));
 			avisar(p, Textos.t("pedido.no_colo"), ChatFormatting.GOLD);
 			return;
 		}

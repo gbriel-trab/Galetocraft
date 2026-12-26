@@ -692,6 +692,43 @@ def ver(saida, nomes):
     folha.save(saida)
 
 
+CANTO = ["........................",
+         "......kkk.kk............",
+         ".....krrkrrk......kkkkk.",
+         "....krrrrrrrk.....kRRRk.",
+         "....krrrrrrrrk....kRkkk.",
+         "...kkrrwwwwrkk....kRk...",
+         "..kwwwwwwwwwwk..kkkRk...",
+         "..kwwwwwwwwwwkk.kRRRk...",
+         ".kwwwwwwkkkwwook.kkk....",
+         ".kwwwwwwwwwwwoook.......",
+         ".kwwwwwwwwwwwokk...kkkkk",
+         ".kwwwwwwwwwwwk.....kRRRk",
+         ".kwwwwwwwwwwwokk...kRkkk",
+         ".kwwwwwwwwwwOOok...kRk..",
+         ".kswwwwwwwwkrkk..kkkRk..",
+         ".kswwwwwwwwkrrk..kRRRk..",
+         ".kswwwwwwwwwkrk...kkk...",
+         ".kssswwwwwwwwkk.........",
+         "..ksssswwwwwwk..........",
+         "..kksssssswwwk..........",
+         "...kkssssssskk..........",
+         ".....kkkkkkk............",
+         "........................",
+         "........................"]
+
+
+def canto():
+    """O selo de quem precisa de um canto: um galo de bico aberto e duas notas, no traço dos desenhos da cartela."""
+    cores = {"k": "24140A", "r": "D23A2E", "R": "C9402A", "w": "FFF3DA", "s": "E3C9A0", "o": "FFB02E", "O": "D9821C"}
+    im = Image.new("RGBA", (24, 24))
+    for y, linha in enumerate(CANTO):
+        for x, c in enumerate(linha):
+            if c != ".":
+                im.putpixel((x, y), (*bytes.fromhex(cores[c]), 255))
+    return im
+
+
 def gravar():
     lados = {"north": 0, "east": 90, "south": 180, "west": 270}
     partes = []
@@ -710,6 +747,11 @@ def gravar():
     estados = RECURSOS / "blockstates"
     (estados / "coisa_da_vila.json").write_text(json.dumps({"variants": dict(partes)}, indent=1) + "\n", encoding="utf-8")
     fazer_cabendo("quadro", 0).salvar_bloco("pedidos")
+    for bloco, modelo in (("coisa_da_vila", "forno"), ("quadro_de_pedidos", "quadro")):      # na mão, os dois blocos
+        (RECURSOS / f"items/{bloco}.json").write_text(json.dumps({"model": {"type": "minecraft:model", "model": f"galetocraft:block/pedidos/{modelo}"}}) + "\n", encoding="utf-8")
+    sprites = RECURSOS / "textures/gui/sprites/pedido"
+    sprites.mkdir(parents=True, exist_ok=True)
+    canto().save(sprites / "canto.png")
     (RECURSOS / "models/block/pedidos/vazio.json").write_text(json.dumps({"textures": {"particle": "minecraft:block/spruce_planks"}}) + "\n", encoding="utf-8")
     v = {}
     for lado, y in lados.items():

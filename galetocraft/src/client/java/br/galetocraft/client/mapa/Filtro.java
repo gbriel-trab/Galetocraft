@@ -14,8 +14,8 @@ public enum Filtro {
 	VILAS("vila", "comerciante"),
 	/** O que é da pessoa: poleiros e redutos. */
 	CASA("poleiro", "reduto"),
-	/** As marcas que ela pôs e onde caiu. */
-	MARCAS("nota", "queda");
+	/** As marcas que ela pôs, onde caiu e os pedidos que pegou. */
+	MARCAS("nota", "queda", "pedido");
 
 	private final List<String> tipos;
 
