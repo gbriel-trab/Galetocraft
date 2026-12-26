@@ -351,6 +351,7 @@ public final class VidaNaVilaCena implements CenaNoJogo {
 		final List<Integer> acesos = new ArrayList<>();
 		final Set<String> acendem = new TreeSet<>();
 		boolean foto = false;
+		int naFoto = -1; // enquanto a foto espera, eles continuam: o que acendeu nesse tempo não é um salto
 		while (hora(palco) < 12650) {
 			Relogio.acelerar(palco, 20);
 			acesos.add(palco.noServidor(p -> AcessoVilas.lampioes((ServerLevel) p.level(), l.praca())[0]));
@@ -363,6 +364,7 @@ public final class VidaNaVilaCena implements CenaNoJogo {
 				if (foto)
 					VilaCena.foto(palco, l.ponto(-12, 8, 13), l.ponto(1, 0, -1), nome.replace(' ', '_') + "_lampioes_pela_metade");
 				palco.comando("gamerule advance_time true");
+				naFoto = acesos.size();
 			}
 		}
 		palco.comando("gamerule advance_time false");
@@ -370,7 +372,7 @@ public final class VidaNaVilaCena implements CenaNoJogo {
 		palco.log(nome + ": lampiões acesos a cada segundo " + acesos.stream().map(String::valueOf).collect(Collectors.joining(" ")) + "; acendem " + acendem);
 		int maior = 0;
 		for (int i = 1; i < acesos.size(); i++)
-			maior = Math.max(maior, acesos.get(i) - acesos.get(i - 1));
+			maior = Math.max(maior, i == naFoto ? 0 : acesos.get(i) - acesos.get(i - 1));
 		palco.conferirIgual(12, todos, nome + ": o largo tem doze lampiões");
 		palco.conferirIgual(todos, acesos.getLast(), nome + ": às seis e meia estão todos acesos");
 		palco.conferir(!acendem.isEmpty(), nome + ": há galeto acendendo " + acendem);
