@@ -59,6 +59,12 @@ public final class AcessoCorrida {
 				int ruim = 0;
 				for (int i = 0; i < n && ruim < menos; i++) {
 					final double a = i * Mth.TWO_PI / n, b = (i + 1) * Mth.TWO_PI / n;
+					final int gx = Mth.floor(perto.getX() + dx + raio * Math.cos(a)), gz = Mth.floor(perto.getZ() + dz + raio * Math.sin(a));
+					final int daPorteira = mundo.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, gx, gz);
+					for (Direction d : Direction.Plane.HORIZONTAL) // na beira de um penhasco quem passa do ponto cai
+						for (int passos = 4; passos <= 8; passos += 4)
+							if (Math.abs(mundo.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, gx + passos * d.getStepX(), gz + passos * d.getStepZ()) - daPorteira) > passos / 2 + 1)
+								ruim += 8;
 					int antes = Integer.MIN_VALUE;
 					for (double t = 0; t <= 1; t += 1 / raio) {
 						final int x = Mth.floor(perto.getX() + dx + raio * Mth.lerp(t, Math.cos(a), Math.cos(b))), z = Mth.floor(perto.getZ() + dz + raio * Mth.lerp(t, Math.sin(a), Math.sin(b)));
