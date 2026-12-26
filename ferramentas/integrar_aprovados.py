@@ -19,6 +19,8 @@ Uso (na raiz do repositório):
                        aditivos; quem flutua (Libelocó e Wukocó) não cisca. O 'levantar' começa na pose em que o 'desmaio'
                        termina e acaba na pose neutra
      dancar, dancar_par   o arrasta-pé, em laço, para quem abre e para o par (ferramentas/animacao/danca.py)
+     deitado           a pose de dormir com os olhos abertos: quem deitou porque quis
+     bocejar           aditivo, uma vez
      trabalho_<talento>   os dez gestos do trabalho, aditivos, com o golpe na metade (ferramentas/animacao/trabalho.py)
 3. Escreve galetocraft_dados/animacoes.json: a duração de cada clipe, a velocidade de chão natural do andar e do correr
    (o GaloEntity acelera ou freia o passo por ela, para o pé não patinar), o anel em que as estrelas do fim da Rinha giram
@@ -170,6 +172,14 @@ def sono(rig, anims, idle, gerado, olho):
             canais[canal] = keyframes(pts, canal)
         if canais: a.ossos[osso] = canais
     olhos(a, olho, {0: 1}, aditiva=False)
+    return a
+
+def acordado(dorme, olho):
+    """A pose de dormir, de barriga no chão, com os olhos abertos: ele deitou porque quis. Pisca devagar, uma vez por volta."""
+    a = Animacao("deitado", dorme.duracao)
+    a.ossos = {o: c for o, c in dorme.ossos.items() if o != "palpebras"}
+    meio = 0.55 * a.duracao
+    olhos(a, olho, {0: 0, meio: 1, meio + 0.3: 0, a.duracao: 0}, aditiva=False)
     return a
 
 def sono_em_pe(repouso, olho):
@@ -483,7 +493,8 @@ def integrar(m, altura):
         saida.append(a)
     danca, espaco = dancar(rig, anims, altura)
     saida += danca
-    for a, fechados in trabalhar(id_, rig, anims, altura):
+    saida.append(acordado(next(a for a in saida if a.nome == "dormir"), olho))
+    for a, fechados in trabalhar(id_, rig, anims, altura) + trabalhar(id_, rig, anims, altura, ["bocejar"]):
         if fechados: olhos(a, olho, {0: 0, **{t: f for de, ate in fechados for t, f in ((de, 1), (ate, 0))}, a.duracao: 0}, aditiva=True)
         saida.append(a)
     estilo.salvar(ASSETS / f"geckolib/animations/entity/{id_}_vida.animation.json", id_, saida)

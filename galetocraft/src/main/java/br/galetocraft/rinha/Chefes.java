@@ -1,6 +1,7 @@
 package br.galetocraft.rinha;
 
 import java.util.function.Consumer;
+import java.util.function.IntSupplier;
 
 import br.galetocraft.dados.Especie;
 import br.galetocraft.dados.Regras;
@@ -28,14 +29,26 @@ public final class Chefes {
 		return new Simples(null, vigor, 1);
 	}
 
-	/** Um galeto que várias pessoas enfrentam ao mesmo tempo, cada uma na sua Rinha. {@code aoEmbalar}: avisa os amigos do Embalo. */
-	public static Chefe deTodos(String nome, float tamanho, Chefe.Poco poco, Consumer<ServerPlayer> aoEmbalar) {
+	/**
+	 * Um galeto que várias pessoas enfrentam ao mesmo tempo, cada uma na sua Rinha.
+	 *
+	 * @param teimosia  quanto por cento os golpes dele machucam a mais
+	 * @param aoEmbalar avisa os amigos de que um galeto desta pessoa entrou em Embalo
+	 * @param juntos    quantas pessoas batem nesta barra agora
+	 */
+	public static Chefe deTodos(String nome, float tamanho, int teimosia, Chefe.Poco poco, Consumer<ServerPlayer> aoEmbalar, IntSupplier juntos) {
 		final Chefe c = new Simples(nome, 1, tamanho) {
 			@Override
 			void aoEmbalar(Rinha r) {
 				aoEmbalar.accept(r.jogador);
 			}
+
+			@Override
+			Aviso aviso(Rinha r) {
+				return new Aviso(juntos.getAsInt() > 1 ? r.t("chefe.todos.juntos", juntos.getAsInt()) : r.t("chefe.todos.so"), false);
+			}
 		};
+		c.teimosia = teimosia;
 		c.poco = poco;
 		return c;
 	}

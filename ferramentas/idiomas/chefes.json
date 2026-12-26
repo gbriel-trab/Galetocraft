@@ -10,6 +10,10 @@
   "chefe.dono.metade": ["Na metade chama ajuda", "Calls for help at half"],
   "chefe.dono.espera": ["%s volta quando este cair", "%s returns when this one falls"],
 
+  "chefe.todos.so": ["Uma barra só para todos", "One bar for everyone"],
+  "chefe.todos.juntos": ["%s juntos na mesma barra", "%s fighting the same bar"],
+  "chefe.todos.motivo": ["Embalo de %s", "%s's Embalo"],
+
   "chefe.lenda.carimbo.1": ["CANTO DO VENTO", "SONG OF WIND"],
   "chefe.lenda.carimbo.2": ["CANTO DA RAIZ", "SONG OF ROOTS"],
   "chefe.lenda.carimbo.3": ["CANTO DO NEXO", "SONG OF THE NEXUS"],

@@ -49,7 +49,7 @@ public final class NivelNaMira {
 	public static Component rotulo(GaloEntity g) {
 		final Component chefe = ChefesNoMundo.nome(g);
 		if (chefe != null)
-			return comNivel(chefe, g);
+			return ChefesNoMundo.comNivel(g) ? comNivel(chefe, g) : chefe.copy().withColor(COR_NOME);
 		final Minecraft mc = Minecraft.getInstance();
 		final Especie especie = g.dadosEspecie();
 		final boolean conhece = especie == null || mc.player != null && Descobertas.de(mc.player).conhecimento(especie.id()) != Conhecimento.DESCONHECIDA;

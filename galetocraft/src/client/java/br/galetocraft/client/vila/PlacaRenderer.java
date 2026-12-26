@@ -20,14 +20,18 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-/** As letras da placa da entrada: o nome da vila nos dois lados da tábua. A tábua é o próprio bloco. */
+/** As letras da placa da entrada, nos dois lados da tábua: o nome da vila e, embaixo, miúdo e um de cada vez, o de quem já a ajudou. A tábua é o próprio bloco. */
 public final class PlacaRenderer implements BlockEntityRenderer<PlacaMemoria, PlacaRenderer.Estado> {
 	/** O espaço das letras, em blocos: a tábua tem 46 por 14 pixels, com moldura. */
 	private static final float LARGURA = 2.42f, ALTURA = 0.58f, MEIO = 7f / 16, FACE = 1.05f / 16;
 	private static final int TINTA = 0xFFFFF1D6, SOMBRA_TINTA = 0xFFE8B84A;
+	/** O nome de quem ajudou: o tamanho dele perto do da vila, e quantos ticks fica até dar a vez ao seguinte. */
+	private static final float MIUDO = 0.6f;
+	private static final int VEZ = 60;
 
 	public static final class Estado extends BlockEntityRenderState {
 		List<FormattedCharSequence> linhas = List.of();
+		@Nullable FormattedCharSequence ajudou;
 		float giro, escala;
 	}
 
@@ -54,11 +58,21 @@ public final class PlacaRenderer implements BlockEntityRenderer<PlacaMemoria, Pl
 			s.linhas = List.of();
 			return;
 		}
+		final List<String> ajudaram = placa.ajudaram();
+		s.ajudou = ajudaram.isEmpty() || placa.getLevel() == null ? null
+				: Component.literal("★ " + ajudaram.get((int) (placa.getLevel().getGameTime() / VEZ % ajudaram.size()))).getVisualOrderText();
 		final String nome = placa.nome().getString();
 		final int corte = metade(nome);
 		final List<String> l = corte < 0 ? List.of(Textos.s("vila.placa"), nome) : List.of(nome.substring(0, corte), nome.substring(corte + 1));
 		s.linhas = l.stream().map(t -> Component.literal(t).getVisualOrderText()).toList();
-		s.escala = Math.min(LARGURA / l.stream().mapToInt(letra::width).max().orElse(1), ALTURA / (l.size() * 10 - 2));
+		s.escala = Math.min(LARGURA / l.stream().mapToInt(letra::width).max().orElse(1), ALTURA / alto(l.size(), s.ajudou != null));
+		if (s.ajudou != null)
+			s.escala = Math.min(s.escala, LARGURA / (letra.width(s.ajudou) * MIUDO));
+	}
+
+	/** A altura de tudo o que está escrito, em pontos de letra. */
+	private static float alto(int linhas, boolean comNome) {
+		return linhas * 10 - 2 + (comNome ? 2 + 8 * MIUDO : 0);
 	}
 
 	/** Nome comprido vai em duas linhas: o espaço mais perto do meio, ou −1 se ele cabe numa só. */
@@ -82,9 +96,15 @@ public final class PlacaRenderer implements BlockEntityRenderer<PlacaMemoria, Pl
 			pose.mulPose(Axis.YP.rotationDegrees(e.giro + lado * 180));
 			pose.translate(0, 0, FACE + 0.002f);
 			pose.scale(e.escala, -e.escala, e.escala);
+			final float alto = -alto(e.linhas.size(), e.ajudou != null) / 2;
 			for (int i = 0; i < e.linhas.size(); i++)
-				fila.submitText(pose, -letra.width(e.linhas.get(i)) / 2f, i * 10 - (e.linhas.size() * 10 - 2) / 2f, e.linhas.get(i), false, Font.DisplayMode.POLYGON_OFFSET, e.lightCoords,
+				fila.submitText(pose, -letra.width(e.linhas.get(i)) / 2f, i * 10 + alto, e.linhas.get(i), false, Font.DisplayMode.POLYGON_OFFSET, e.lightCoords,
 						i == 0 && e.linhas.size() > 1 ? SOMBRA_TINTA : TINTA, 0, 0);
+			if (e.ajudou != null) {
+				pose.translate(0, e.linhas.size() * 10 + alto, 0);
+				pose.scale(MIUDO, MIUDO, 1);
+				fila.submitText(pose, -letra.width(e.ajudou) / 2f, 0, e.ajudou, false, Font.DisplayMode.POLYGON_OFFSET, e.lightCoords, SOMBRA_TINTA, 0, 0);
+			}
 			pose.popPose();
 		}
 	}

@@ -9,6 +9,7 @@ import java.util.TreeMap;
 import java.util.stream.IntStream;
 
 import br.galetocraft.chefe.DonosRegras;
+import br.galetocraft.chefe.MutiraoRegras;
 import br.galetocraft.dados.Aprendizado;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
@@ -85,15 +86,8 @@ final class SimuladorRinha {
 		int espera = 0;
 		final boolean comCura = CURA.get();
 		while (r.venceu == null && r.turno() < limite) {
-			if (r.trocaObrigatoria()) {
-				r.acao(new RedeRinha.Acao("troca", reserva(r), 0, 0, 0));
+			if (trocaOuCome(r))
 				continue;
-			}
-			final ItemDeRinha come = r.despensa.isEmpty() ? null : comeAgora(r);
-			if (come != null) {
-				r.acao(new RedeRinha.Acao("item", come.ordinal(), 0, 0, -1));
-				continue;
-			}
 			final Combatente m = r.meu();
 			Golpe g = melhor(r, m, r.adv);
 			if (comCura && m.hp <= m.hpMax * 0.35)
@@ -119,6 +113,18 @@ final class SimuladorRinha {
 		}
 		medida[0] += r.turno();
 		return Boolean.TRUE.equals(r.venceu);
+	}
+
+	/** Antes do golpe: põe outro no lugar de quem caiu, ou come. Devolve se fez uma das duas coisas. */
+	private static boolean trocaOuCome(Rinha r) {
+		if (r.trocaObrigatoria()) {
+			r.acao(new RedeRinha.Acao("troca", reserva(r), 0, 0, 0));
+			return true;
+		}
+		final ItemDeRinha come = r.despensa.isEmpty() ? null : comeAgora(r);
+		if (come != null)
+			r.acao(new RedeRinha.Acao("item", come.ordinal(), 0, 0, -1));
+		return come != null;
 	}
 
 	/**
@@ -362,6 +368,88 @@ final class SimuladorRinha {
 			}
 			System.out.printf(Locale.ROOT, "%-11s | %5.1f %5.1f | %5.1f %5.1f | %5.1f | %4.1f%n", dono, v[0], v[1], v[2], v[3], chega[0], rodadas[0]);
 		}
+	}
+
+	/**
+	 * O Mutirão: de 1 a 4 pessoas ao mesmo tempo contra o mesmo teimoso, cada uma com o seu bando, a cada rodada uma jogada de cada uma. O
+	 * Embalo de uma dá +20 de Torcida às outras, e quem ficou sem galeto grita uma vez do feno para uma delas.
+	 *
+	 * @param vigor quantos galetos de Vigor cada pessoa põe na barra (0 = o de cada teimoso, em mutirao.json)
+	 * @param atraso rodadas entre a chegada de uma pessoa e a da seguinte (0 = chegam juntas)
+	 */
+	static void medirMutirao(int n, double vigor, int atraso, List<String> so) {
+		System.out.printf(Locale.ROOT, "todos no nível %d, uma pessoa a cada %d rodadas%n", NIVEL, atraso);
+		System.out.println("teimoso     | 1 pessoa: comum escolhido comendo | 2 | 3 | 4 | rodadas de cada um (comum, 1 a 4)");
+		final double[][] media = new double[4][3];
+		final List<String> todos = MutiraoRegras.N.teimosos().keySet().stream().filter(e -> so.isEmpty() || so.contains(e)).toList();
+		for (String teimoso : todos) {
+			final StringBuilder linha = new StringBuilder(String.format(Locale.ROOT, "%-11s", teimoso)), fim = new StringBuilder(" |");
+			for (int gente = 1; gente <= 4; gente++) {
+				final int g = gente;
+				linha.append(" |");
+				for (int modo = 0; modo < 3; modo++) {
+					final int como = modo;
+					final int[][] l = IntStream.range(0, n).parallel().mapToObj(k -> mutirao(vigor > 0 ? new MutiraoRegras.Teimoso(teimoso, vigor) : MutiraoRegras.N.teimoso(teimoso), g, atraso, como > 0, como == 2, RandomSource.create(55_001L * k + 3))).toArray(int[][]::new);
+					final double v = java.util.Arrays.stream(l).mapToInt(x -> x[0]).sum() * 100.0 / n;
+					media[g - 1][modo] += v / todos.size();
+					linha.append(String.format(Locale.ROOT, " %5.1f", v));
+					if (modo == 0)
+						fim.append(String.format(Locale.ROOT, " %4.1f", java.util.Arrays.stream(l).mapToInt(x -> x[1]).sum() / (double) (n * g)));
+				}
+			}
+			System.out.println(linha.append(fim));
+		}
+		final StringBuilder m = new StringBuilder("média      ");
+		for (double[] x : media)
+			m.append(String.format(Locale.ROOT, " | %5.1f %5.1f %5.1f", x[0], x[1], x[2]));
+		System.out.println(m);
+	}
+
+	/** {venceram, a soma das rodadas de cada um}. */
+	private static int[] mutirao(MutiraoRegras.Teimoso teimoso, int gente, int atraso, boolean escolhe, boolean come, RandomSource rnd) {
+		final MutiraoRegras.Barra barra = new MutiraoRegras.Barra();
+		final List<Rinha> juntas = new ArrayList<>();
+		final java.util.Set<Rinha> gritou = new java.util.HashSet<>();
+		for (int rodada = 0; rodada < 400; rodada++) {
+			if (juntas.size() < gente && rodada == juntas.size() * atraso || atraso == 0 && rodada == 0)
+				do {
+					barra.entra(MutiraoRegras.N.vigor(teimoso, NIVEL));
+					final Combatente ele = galeto(DadosGaletocraft.get().especie(teimoso.especie()), NIVEL, rnd, null);
+					final List<Combatente> meus = new ArrayList<>(bandoContra(List.of(ele), escolhe, rnd).stream().map(e -> galeto(e, NIVEL, rnd, null)).toList());
+					final Chefe chefe = new Chefe(1) {
+						@Override
+						void aoEmbalar(Rinha r) {
+							juntas.stream().filter(o -> o != r && o.venceu == null).forEach(o -> torcer(o, MutiraoRegras.N.torcida()));
+						}
+					};
+					chefe.poco = barra;
+					chefe.teimosia = Integer.getInteger("teimosia", MutiraoRegras.N.teimosia());
+					final Rinha r = new Rinha(meus, new ArrayList<>(List.of(ele)), rnd, 0, true, Textos.Lingua.PT, null, chefe);
+					r.comandante = new Comandante(0.3, 0, 0);
+					if (come)
+						for (ItemDeRinha c : List.of(ItemDeRinha.BROA_DE_FUBA, ItemDeRinha.CALDO_DE_CANA, ItemDeRinha.CHA_DE_BOLDO))
+							r.despensa.put(c, 1);
+					juntas.add(r);
+				} while (atraso == 0 && juntas.size() < gente);
+			for (Rinha r : juntas) {
+				final int antes = r.turno();
+				while (r.venceu == null && r.turno() == antes)
+					if (!trocaOuCome(r))
+						r.acao(new RedeRinha.Acao("golpe", r.meu().golpes.indexOf(melhor(r, r.meu(), r.adv)), 1, reserva(r), -1));
+				if (Boolean.TRUE.equals(r.venceu))
+					return new int[] { 1, juntas.stream().mapToInt(Rinha::turno).sum() };
+				if (r.venceu != null && gritou.add(r))
+					juntas.stream().filter(o -> o.venceu == null).findFirst().ifPresent(o -> torcer(o, Torcida.GRITO));
+			}
+			if (juntas.stream().allMatch(r -> r.venceu != null))
+				break; // caíram todos os que estavam lá: ele cochila, e quem chegar depois já o encontra descansado
+		}
+		return new int[] { 0, juntas.stream().mapToInt(Rinha::turno).sum() };
+	}
+
+	private static void torcer(Rinha r, int pontos) {
+		r.empurrar(pontos, "de fora");
+		r.animarPeloGrito();
 	}
 
 	private static int no(double parte) {
@@ -780,6 +868,8 @@ final class SimuladorRinha {
 			case "compadres" -> medirCompadres(n);
 			case "laco" -> medirLaco(n);
 			case "ruina" -> medirRuina(n, Double.parseDouble(System.getProperty("moram", "0.8")), Double.parseDouble(System.getProperty("manda", "0.9")), Double.parseDouble(System.getProperty("vigor", "3")), List.of(a).subList(Math.min(2, a.length), a.length));
+			case "mutirao" -> medirMutirao(n, Double.parseDouble(System.getProperty("vigor", "0")), Integer.getInteger("atraso", 0),
+					List.of(a).subList(Math.min(2, a.length), a.length));
 			case "chefes" -> medirChefes(n, List.of(a).subList(Math.min(2, a.length), a.length));
 			case "itens" -> medirItens(n, List.of(a).subList(Math.min(2, a.length), a.length));
 			default -> throw new IllegalArgumentException(a[0]);

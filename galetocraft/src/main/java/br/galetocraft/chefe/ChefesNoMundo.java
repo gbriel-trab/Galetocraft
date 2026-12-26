@@ -65,6 +65,12 @@ public final class ChefesNoMundo {
 		return c == null ? g.papel() != Papel.CHEFE : c.visivel(g.chefe());
 	}
 
+	/** Quem mira este chefe lê também o nível dele? */
+	public static boolean comNivel(GaloEntity g) {
+		final ChefeNoMundo c = de(g);
+		return c == null || c.comNivel(g.chefe());
+	}
+
 	public static boolean canta(GaloEntity g) {
 		final ChefeNoMundo c = de(g);
 		return c != null && c.canta(g.chefe());

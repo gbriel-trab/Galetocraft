@@ -141,6 +141,7 @@ public class GaletocraftClient implements ClientModInitializer {
 				ctx.client().setScreen(new br.galetocraft.client.tela.TelaCasa(pacote));
 		});
 		br.galetocraft.client.tela.TelaRuina.registrar();
+		br.galetocraft.client.tela.TelaDeTodos.registrar();
 		br.galetocraft.registro.EnfeitesDoDia.todos().forEach(b -> BlockRenderLayerMap.putBlock(b, ChunkSectionLayer.CUTOUT));
 
 		// ---- Bando: bandos prontos e a Pena que renasce ----

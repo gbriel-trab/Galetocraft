@@ -24,6 +24,7 @@ NOMES = ("obra", "lenha", "mina", "plantio", "rega", "fogo", "energia", "carga",
 RITMO = {"pirococo": 16, "cocorrego": 22, "esporoco": 18, "cocorak": 24, "cocorion": 16, "cocorvolt": 16, "taturico": 20, "axococo": 18,
          "vagalo": 16, "morcegalo": 16, "espinhoco": 18, "salambrasa": 18, "quartzalo": 22, "carangoco": 20, "faiscoco": 16, "libeloco": 16,
          "castoroco": 18, "mariposoco": 18, "renacoco": 20, "frankoco": 24, "cabacoco": 24, "sirenoco": 20, "quetzalcoco": 22, "wukoco": 18}
+DEVAGAR = {"bocejar": 44}                                                             # o que não é golpe leva o tempo que precisa
 SEM_PRESSA = {"plantio", "rega", "fogo", "energia", "carga", "pesca", "cuidado"}      # pedem um pouco mais de tempo que uma martelada
 
 # ------------------------------------------------------------------ curvas
@@ -190,6 +191,11 @@ class Trabalho(Danca):
                         frente=[(0, 0), (.14, .3), (.37, .1), (.5, 1.4, "in"), (.7, 0), (1, 0)], cabeca_rola=[(0, 0), (.14, 14), (.36, 14), (.44, 0), (1, 0)],
                         bico=[(0, 0), (.4, 0), (.47, 30, "in"), (.52, 5, "in"), (.8, 5), (.88, 0), (1, 0)], cauda_lado=[(0, 0), (.16, 0), (.21, 14), (.27, -14), (.33, 12), (.38, 0), (1, 0)],
                         treme=("cabeca_lado", 15, [(0, 0), (.62, 0), (.68, 1), (.8, .8), (.88, 0), (1, 0)]), asa=[(0, 0), (.37, 0), (.5, -30, "in"), (.68, -44), (.88, -8), (1, 0)])
+        if nome == "bocejar":                  # a cabeça vai para trás, o bico abre inteiro, treme no fim, e ele estala o bico
+            return dict(alvo=0.85, dobra=[(0, 0), (.1, .1), (.38, -.62), (.62, -.7), (.76, .3), (1, 0)], agacha=[(0, 0), (.38, -.12), (.62, -.15), (.76, .4), (1, 0)],
+                        papo=[(0, 0), (.36, 1.1), (.6, 1.2), (.78, -.2), (1, 0)], bico=[(0, 0), (.16, 5), (.4, 40), (.63, 42), (.7, 0, "in"), (.78, 0), (.83, 9), (.88, 0), (1, 0)],
+                        asa=[(0, 0), (.36, -16), (.58, -44), (.76, -6), (1, 0)], crista=[(0, 0), (.4, -10), (.62, -14), (.78, 0), (1, 0)],
+                        cabeca_rola=[(0, 0), (.4, 5), (.62, 9), (.78, 0), (1, 0)], treme=("cabeca", 1.4, [(0, 0), (.46, 0), (.54, 1), (.62, 1), (.66, 0), (1, 0)]), olhos=[(.26, .82)])
         # cuidado: abre as asas, aninha e balança de um lado para o outro
         return dict(alvo=0.62, dobra=[(0, 0), (.24, -.3), (.5, .7), (.8, .6), (1, 0)], agacha=[(0, 0), (.24, 0), (.5, .9), (.8, .8), (1, 0)], frente=[(0, 0), (.24, -.3), (.5, .5), (.8, .4), (1, 0)],
                     rola=[(0, 0), (.4, 0), (.52, 6), (.68, -6), (.84, 4), (1, 0)], cabeca_rola=[(0, 0), (.38, 0), (.52, 12), (.68, -10), (.84, 6), (1, 0)],
@@ -242,7 +248,7 @@ class Trabalho(Danca):
     # -------------------------------------------------------------- o clipe
     def clipe(self, nome):
         g = self.do_jeito_dele(nome, self.gesto(nome)); r = self.r
-        ticks = min(24, RITMO.get(self.id, 18) + (4 if nome in SEM_PRESSA else 0)); T = ticks / 20; n = round(T * FPS); dt = T / n
+        ticks = DEVAGAR.get(nome) or min(24, RITMO.get(self.id, 18) + (4 if nome in SEM_PRESSA else 0)); T = ticks / 20; n = round(T * FPS); dt = T / n
         us = [k / n for k in range(n + 1)]
         def faixa(chave, padrao=0.0): return [curva(g[chave], u) if chave in g else padrao for u in us]
         agachada = self.afunda if not self.voa else 0.10 * self.alt
@@ -299,7 +305,7 @@ class Trabalho(Danca):
             if arma: self._empunha(poe, arma, giro_do_bastao, antes, k, u)
             self._pes(poe, soma, g, k, u)
         self._acima_do_chao(linhas, n, arma)
-        a = Animacao("trabalho_" + nome, _n(T), laco=False)
+        a = Animacao(nome if nome in DEVAGAR else "trabalho_" + nome, _n(T), laco=False)
         firmes = {o for c in self.pernas.values() for o in c} | set(self.patas.values())
         for osso in r.ossos:
             canais = {}

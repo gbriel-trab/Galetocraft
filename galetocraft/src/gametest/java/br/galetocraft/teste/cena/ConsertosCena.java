@@ -314,6 +314,7 @@ public final class ConsertosCena implements CenaNoJogo {
 			palco.comando("summon galetocraft:quetzalcoco " + (x + 0.5) + " -60 4 {Rotation:[180f,0f],NoAI:1b,Tags:[\"galetocraft_encontro_unico\"]}");
 		palco.esperar(110);
 		palco.conferirIgual(1, lendas().size(), "de dois Quetzalcocós fica um só");
+		palco.comando("give @p galetocraft:pena_captura"); // sem Pena, o primeiro lançamento contra ele só avisa
 		palco.comando("tp @p 0.5 -60 -4 facing entity @e[type=galetocraft:quetzalcoco,limit=1]");
 		palco.esperar(4);
 		palco.conferir(LutaDeTeste.lancar(palco), "Rinha contra ele");

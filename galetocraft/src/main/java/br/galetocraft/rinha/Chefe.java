@@ -22,6 +22,8 @@ public abstract class Chefe {
 	final double[] riscos;
 	/** Quantas vezes maior ele é desenhado. */
 	float tamanho = 1;
+	/** Quanto por cento os golpes dele machucam a mais. */
+	int teimosia;
 	/** O nome dele, já na língua do jogador (null = o da espécie). */
 	@Nullable String nome;
 	/** O Vigor que ele divide com outras Rinhas (null = é só desta). */

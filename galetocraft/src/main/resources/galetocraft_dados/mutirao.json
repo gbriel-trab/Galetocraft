@@ -1,0 +1,38 @@
+{
+	"_leia": "O Mutirão: um galeto teimoso deita na saída de uma vila e só sai vencido, por uma pessoa ou por várias ao mesmo tempo. Escrito à mão; o dono pode mudar. Mudou Vigor, teimosia ou nível? Meça de novo: ferramentas/simular_rinha.sh mutirao 300",
+	"_campos": {
+		"a_cada_dias": "de quantos em quantos dias pode vir um",
+		"fica_dias": "quantos dias ele fica deitado, se ninguém o vence",
+		"longe": "até que distância de alguém pode estar a vila, em blocos",
+		"tamanho": "o tamanho dele, a contar do tamanho da espécie",
+		"teimosia": "quanto por cento os golpes dele machucam a mais",
+		"nivel_cheio": "a partir deste nível do time a barra é a inteira",
+		"do_novato": "que parte da barra vale para um time no nível 1; dali ao nível cheio ela sobe aos poucos",
+		"torcida": "quanto de Torcida os amigos ganham quando um galeto de alguém entra em Embalo",
+		"pessoas": "quantas lutam ao mesmo tempo",
+		"entre_rodas": "a menor distância entre o meio de duas rodas, em blocos",
+		"da_roda": "a que distâncias dele se procura chão para uma roda, em blocos",
+		"cochilo": "quantos segundos ele cochila depois de vencer todos os que tentaram; quem tentou volta amanhã, e os outros já podem tentar",
+		"vigor": "quantos galetos de Vigor cada pessoa põe na barra que é de todos"
+	},
+	"a_cada_dias": 5,
+	"fica_dias": 3,
+	"longe": 1600,
+	"tamanho": 1.5,
+	"teimosia": 50,
+	"nivel_cheio": 25,
+	"do_novato": 0.7,
+	"torcida": 20,
+	"pessoas": 4,
+	"entre_rodas": 14,
+	"da_roda": [11, 14, 18],
+	"cochilo": 30,
+	"teimosos": [
+		{"especie": "mariposoco", "vigor": 4},
+		{"especie": "carangoco", "vigor": 5.5},
+		{"especie": "castoroco", "vigor": 5},
+		{"especie": "quartzalo", "vigor": 4.5},
+		{"especie": "libeloco", "vigor": 5},
+		{"especie": "faiscoco", "vigor": 5.5}
+	]
+}

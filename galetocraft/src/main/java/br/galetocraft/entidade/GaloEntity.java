@@ -109,9 +109,9 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 	/** Está numa Rinha agora (parado, invulnerável, não pode ser capturado no mundo). */
 	private boolean emRinha;
 
-	/** Pose do momento, sincronizada: {@link #NORMAL}, {@link #DORMINDO}, {@link #VOANDO}, {@link #DESMAIADO}, {@link #LEVANTANDO} ou {@link #ASSUSTADO}. */
+	/** Pose do momento, sincronizada: {@link #NORMAL}, {@link #DORMINDO}, {@link #VOANDO}, {@link #DESMAIADO}, {@link #LEVANTANDO}, {@link #ASSUSTADO} ou {@link #DEITADO}. */
 	private static final EntityDataAccessor<Byte> SITUACAO = SynchedEntityData.defineId(GaloEntity.class, EntityDataSerializers.BYTE);
-	private static final byte NORMAL = 0, DORMINDO = 1, VOANDO = 2, DESMAIADO = 3, LEVANTANDO = 4, ASSUSTADO = 5;
+	private static final byte NORMAL = 0, DORMINDO = 1, VOANDO = 2, DESMAIADO = 3, LEVANTANDO = 4, ASSUSTADO = 5, DEITADO = 6;
 	/** Tick em que a situação de agora começou (nos dois lados). */
 	private int situacaoDesde;
 
@@ -386,6 +386,11 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		return entityData.get(SITUACAO) == LEVANTANDO;
 	}
 
+	/** Deitado de barriga no chão, de olho aberto: descansa, mas não dorme. */
+	public boolean isDeitado() {
+		return entityData.get(SITUACAO) == DEITADO;
+	}
+
 	/** Um jogador acabou de bater nele: está correndo para longe ({@link #assustar}). */
 	public boolean isAssustado() {
 		return entityData.get(SITUACAO) == ASSUSTADO;
@@ -420,6 +425,17 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 	public void setDormindo(boolean dormindo) {
 		if (dormindo || isDormindo())
 			situacao(dormindo ? DORMINDO : NORMAL);
+	}
+
+	/** Deita ou se levanta: quem faz isso é só quem manda no corpo dele (o teimoso da estrada, a rede). */
+	public void setDeitado(boolean deitado) {
+		if (deitado || isDeitado())
+			situacao(deitado ? DEITADO : NORMAL);
+	}
+
+	/** Abre o bico num bocejo comprido, em pé ou deitado. */
+	public void bocejar() {
+		tocar(BOCEJAR);
 	}
 
 	/** Entra ou sai da Rinha: fica parado e invulnerável enquanto durar. */
@@ -712,12 +728,12 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 			BASTAO = "bastao", PROTECAO = "protecao";
 	/** Complementos aditivos, que toda espécie tem. */
 	public static final String CANTAR = "cantar", EXIBIR = "exibir", DESMAIO = "desmaio", LEVANTAR = "levantar", DOR_SOMADA = "dor_somado",
-			ATAQUE_SOMADO = "ataque_somado";
+			ATAQUE_SOMADO = "ataque_somado", BOCEJAR = "bocejar";
 	private static final String[] MANIAS = {"ciscar", "sacudir", "olhar"};
 	/** Clipes do controlador de ação (os que a espécie tiver) e do controlador aditivo. */
 	private static final String[] CLIPES_ACAO = {ACAO_DOR, ACAO_ATAQUE, ACAO_INVESTIDA, APRESENTACAO, CANTO, CURA, TEMPESTADE, BASTAO,
 			PROTECAO, "costura_tectonica", "veredito_da_porta_fechada"};
-	private static final String[] CLIPES_VIDA = Stream.concat(Stream.of(CANTAR, EXIBIR, LEVANTAR, DOR_SOMADA, ATAQUE_SOMADO, "ciscar", "sacudir", "olhar"),
+	private static final String[] CLIPES_VIDA = Stream.concat(Stream.of(CANTAR, EXIBIR, LEVANTAR, DOR_SOMADA, ATAQUE_SOMADO, BOCEJAR, "ciscar", "sacudir", "olhar"),
 			Arrays.stream(Talento.values()).map(GaloEntity::gesto)).toArray(String[]::new);
 
 	/** Toca um clipe agora, se a espécie tiver (servidor → quem está vendo). Devolve false se ela não tem. */
@@ -1159,7 +1175,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 
 	/** Acordado, parado no chão, sem susto e fora da Rinha (o rival de crista baixa não está à toa: está quieto). */
 	private boolean aToa() {
-		return !this.preso && !emRinha() && feitoCasa() == FeitoCasa.NAO && danca() == SEM_DANCA && papel() != Papel.RIVAL_VENCIDO && !isDormindo() && !isDesmaiado() && !isLevantando() && !isAssustado() && getNavigation().isDone() && paradoNoLugar();
+		return !this.preso && !emRinha() && feitoCasa() == FeitoCasa.NAO && danca() == SEM_DANCA && papel() != Papel.RIVAL_VENCIDO && !isDormindo() && !isDeitado() && !isDesmaiado() && !isLevantando() && !isAssustado() && getNavigation().isDone() && paradoNoLugar();
 	}
 
 	@Override
@@ -1331,14 +1347,14 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 	// ---- GeckoLib ----
 	/** Os laços da espécie, montados uma vez (o que ela não tem cai no mais parecido). */
 	private record Lacos(RawAnimation parado, RawAnimation solo, RawAnimation andando, RawAnimation correndo, RawAnimation briga,
-			RawAnimation dormindo, RawAnimation voando, RawAnimation dancaAbre, RawAnimation dancaPar) {}
+			RawAnimation dormindo, RawAnimation deitado, RawAnimation voando, RawAnimation dancaAbre, RawAnimation dancaPar) {}
 
 	@Override
 	public void registerControllers(AnimatableManager.ControllerRegistrar controladores) {
 		final Animacoes.Ficha ficha = clipes();
 		final Lacos lacos = new Lacos(laco("idle"), ficha.tem("solo") ? laco("solo") : null, laco("walk"), laco(ficha.tem("corrida") ? "corrida" : "walk"),
 				laco("briga"), laco(ficha.tem("dormir") ? "dormir" : ficha.tem("repouso") ? "repouso" : "idle"),
-				laco(ficha.tem("voo") ? "voo" : "idle"), laco("dancar"), laco("dancar_par"));
+				laco("deitado"), laco(ficha.tem("voo") ? "voo" : "idle"), laco("dancar"), laco("dancar_par"));
 
 		// 6 ticks de transição entre as poses (o Cobblemon usa 5 a 10)
 		controladores.add(new AnimationController<GaloEntity>("movimento", PASSAGEM, teste -> movimento(teste, ficha, lacos)));
@@ -1399,6 +1415,8 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 			return teste.setAndContinue(lacos.briga());
 		if (isDormindo())
 			return teste.setAndContinue(lacos.dormindo());
+		if (isDeitado())
+			return teste.setAndContinue(lacos.deitado());
 		if (isVoando())
 			return teste.setAndContinue(lacos.voando());
 		if (montaria() && isVehicle())
@@ -1514,14 +1532,14 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		this.proximaMania = agora + 160 + getRandom().nextInt(440);
 	}
 
-	/** Pisca a cada 2 a 8 s; uma em cada seis vezes, piscada dupla. Quem está caído ou se levantando abre e fecha os olhos no próprio clipe. */
+	/** Pisca a cada 2 a 8 s; uma em cada seis vezes, piscada dupla. Quem está caído, deitado ou se levantando abre e fecha os olhos no próprio clipe. */
 	private PlayState piscar(AnimationTest<GaloEntity> teste) {
 		final double agora = teste.renderState().getAnimatableAge();
 
 		if (teste.controller().isPlayingTriggeredAnimation() && !teste.controller().hasAnimationFinished())
 			return PlayState.CONTINUE;
 
-		if (this.proximoPiscar < 0 || this.proximoPiscar > agora + 200 || isDormindo() || feitoCasa() != FeitoCasa.NAO || isDeadOrDying() || isDesmaiado() || isLevantando()) {
+		if (this.proximoPiscar < 0 || this.proximoPiscar > agora + 200 || isDormindo() || isDeitado() || feitoCasa() != FeitoCasa.NAO || isDeadOrDying() || isDesmaiado() || isLevantando()) {
 			this.proximoPiscar = agora + 40 + getRandom().nextInt(120);
 			return PlayState.STOP;
 		}

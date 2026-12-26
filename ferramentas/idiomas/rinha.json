@@ -96,6 +96,7 @@
   "rinha.nota.quebra": ["quebra", "break"],
   "rinha.nota.furia": ["Fúria", "Fury"],
   "rinha.nota.vigor_baixo": ["Vigor baixo", "low Vigor"],
+  "rinha.nota.teimosia": ["Teimosia", "Stubbornness"],
   "rinha.nota.embalo": ["Embalo", "Embalo"],
   "rinha.nota.bonus": ["bônus", "bonus"],
   "rinha.nota.redutor": ["redutor", "debuff"],
