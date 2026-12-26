@@ -35,7 +35,9 @@
     "trabalho_pesca": 20,
     "trabalho_cuidado": 20,
     "bocejar": 44,
-    "esvoacar": 6
+    "esvoacar": 6,
+    "nota": 24,
+    "desafina": 40
    },
    "andar": 0.436,
    "correr": 0.955,
@@ -90,7 +92,9 @@
     "trabalho_pesca": 24,
     "trabalho_cuidado": 24,
     "bocejar": 44,
-    "esvoacar": 7
+    "esvoacar": 7,
+    "nota": 24,
+    "desafina": 40
    },
    "andar": 0.824,
    "correr": 1.294,
@@ -146,7 +150,9 @@
     "trabalho_pesca": 22,
     "trabalho_cuidado": 22,
     "bocejar": 44,
-    "esvoacar": 6
+    "esvoacar": 6,
+    "nota": 24,
+    "desafina": 40
    },
    "andar": 0.36,
    "correr": 0.767,
@@ -201,7 +207,9 @@
     "trabalho_pesca": 24,
     "trabalho_cuidado": 24,
     "bocejar": 44,
-    "esvoacar": 8
+    "esvoacar": 8,
+    "nota": 24,
+    "desafina": 40
    },
    "andar": 0.912,
    "correr": 1.921,
@@ -256,7 +264,9 @@
     "trabalho_pesca": 20,
     "trabalho_cuidado": 20,
     "bocejar": 44,
-    "esvoacar": 6
+    "esvoacar": 6,
+    "nota": 24,
+    "desafina": 40
    },
    "andar": 0.604,
    "correr": 1.495,
@@ -311,7 +321,9 @@
     "trabalho_pesca": 20,
     "trabalho_cuidado": 20,
     "bocejar": 44,
-    "esvoacar": 6
+    "esvoacar": 6,
+    "nota": 24,
+    "desafina": 40
    },
    "andar": 0.936,
    "correr": 1.913,
@@ -366,7 +378,9 @@
     "trabalho_pesca": 24,
     "trabalho_cuidado": 24,
     "bocejar": 44,
-    "esvoacar": 6
+    "esvoacar": 6,
+    "nota": 24,
+    "desafina": 40
    },
    "andar": 0.335,
    "correr": 0.751,
@@ -421,7 +435,9 @@
     "trabalho_pesca": 22,
     "trabalho_cuidado": 22,
     "bocejar": 44,
-    "esvoacar": 6
+    "esvoacar": 6,
+    "nota": 24,
+    "desafina": 40
    },
    "andar": 0.274,
    "correr": 0.614,
@@ -476,7 +492,9 @@
     "trabalho_pesca": 20,
     "trabalho_cuidado": 20,
     "bocejar": 44,
-    "esvoacar": 6
+    "esvoacar": 6,
+    "nota": 24,
+    "desafina": 40
    },
    "andar": 0.308,
    "correr": 0.689,
@@ -531,7 +549,9 @@
     "trabalho_pesca": 20,
     "trabalho_cuidado": 20,
     "bocejar": 44,
-    "esvoacar": 6
+    "esvoacar": 6,
+    "nota": 24,
+    "desafina": 40
    },
    "andar": 0.289,
    "correr": 0.648,
@@ -586,7 +606,9 @@
     "trabalho_pesca": 22,
     "trabalho_cuidado": 22,
     "bocejar": 44,
-    "esvoacar": 6
+    "esvoacar": 6,
+    "nota": 24,
+    "desafina": 40
    },
    "andar": 0.284,
    "correr": 0.635,
@@ -641,7 +663,9 @@
     "trabalho_pesca": 22,
     "trabalho_cuidado": 22,
     "bocejar": 44,
-    "esvoacar": 6
+    "esvoacar": 6,
+    "nota": 24,
+    "desafina": 40
    },
    "andar": 0.189,
    "correr": 0.423,
@@ -696,7 +720,9 @@
     "trabalho_pesca": 24,
     "trabalho_cuidado": 24,
     "bocejar": 44,
-    "esvoacar": 6
+    "esvoacar": 6,
+    "nota": 24,
+    "desafina": 40
    },
    "andar": 0.483,
    "correr": 1.081,
@@ -751,7 +777,9 @@
     "trabalho_pesca": 24,
     "trabalho_cuidado": 24,
     "bocejar": 44,
-    "esvoacar": 6
+    "esvoacar": 6,
+    "nota": 24,
+    "desafina": 40
    },
    "andar": 0.381,
    "correr": 0.854,
@@ -806,7 +834,9 @@
     "trabalho_pesca": 20,
     "trabalho_cuidado": 20,
     "bocejar": 44,
-    "esvoacar": 6
+    "esvoacar": 6,
+    "nota": 24,
+    "desafina": 40
    },
    "andar": 0.318,
    "correr": 0.712,
@@ -860,7 +890,9 @@
     "trabalho_pesca": 20,
     "trabalho_cuidado": 20,
     "bocejar": 44,
-    "esvoacar": 6
+    "esvoacar": 6,
+    "nota": 24,
+    "desafina": 40
    },
    "estrelas": [
     0.343,
@@ -913,7 +945,9 @@
     "trabalho_pesca": 22,
     "trabalho_cuidado": 22,
     "bocejar": 44,
-    "esvoacar": 6
+    "esvoacar": 6,
+    "nota": 24,
+    "desafina": 40
    },
    "andar": 0.344,
    "correr": 0.769,
@@ -968,7 +1002,9 @@
     "trabalho_pesca": 22,
     "trabalho_cuidado": 22,
     "bocejar": 44,
-    "esvoacar": 6
+    "esvoacar": 6,
+    "nota": 24,
+    "desafina": 40
    },
    "andar": 0.43,
    "correr": 0.962,
@@ -1025,7 +1061,9 @@
     "trabalho_pesca": 24,
     "trabalho_cuidado": 24,
     "bocejar": 44,
-    "esvoacar": 6
+    "esvoacar": 6,
+    "nota": 24,
+    "desafina": 40
    },
    "andar": 0.544,
    "correr": 1.139,
@@ -1081,7 +1119,9 @@
     "trabalho_pesca": 24,
     "trabalho_cuidado": 24,
     "bocejar": 44,
-    "esvoacar": 6
+    "esvoacar": 6,
+    "nota": 24,
+    "desafina": 40
    },
    "andar": 0.677,
    "correr": 1.515,
@@ -1138,7 +1178,9 @@
     "trabalho_pesca": 24,
     "trabalho_cuidado": 24,
     "bocejar": 44,
-    "esvoacar": 6
+    "esvoacar": 6,
+    "nota": 24,
+    "desafina": 40
    },
    "andar": 0.653,
    "correr": 1.461,
@@ -1195,7 +1237,9 @@
     "trabalho_carga": 24,
     "trabalho_pesca": 24,
     "trabalho_cuidado": 24,
-    "bocejar": 44
+    "bocejar": 44,
+    "nota": 24,
+    "desafina": 40
    },
    "andar": 0.437,
    "correr": 0.915,
@@ -1252,7 +1296,9 @@
     "trabalho_carga": 24,
     "trabalho_pesca": 24,
     "trabalho_cuidado": 24,
-    "bocejar": 44
+    "bocejar": 44,
+    "nota": 24,
+    "desafina": 40
    },
    "andar": 0.509,
    "correr": 1.035,
@@ -1310,7 +1356,9 @@
     "trabalho_carga": 22,
     "trabalho_pesca": 22,
     "trabalho_cuidado": 22,
-    "bocejar": 44
+    "bocejar": 44,
+    "nota": 24,
+    "desafina": 40
    },
    "andar": 0.403,
    "correr": 0.845,

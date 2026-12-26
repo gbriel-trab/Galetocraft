@@ -26,6 +26,60 @@
       }
     ]
   },
+  "voz.nota.grave": {
+    "subtitle": "subtitles.galetocraft.voz.nota",
+    "sounds": [
+      "galetocraft:concurso/nota_grave"
+    ]
+  },
+  "voz.nota": {
+    "subtitle": "subtitles.galetocraft.voz.nota",
+    "sounds": [
+      "galetocraft:concurso/nota_media"
+    ]
+  },
+  "voz.nota.aguda": {
+    "subtitle": "subtitles.galetocraft.voz.nota",
+    "sounds": [
+      "galetocraft:concurso/nota_aguda"
+    ]
+  },
+  "voz.nota.fina": {
+    "subtitle": "subtitles.galetocraft.voz.nota",
+    "sounds": [
+      "galetocraft:concurso/nota_fina"
+    ]
+  },
+  "voz.desafina.grave": {
+    "subtitle": "subtitles.galetocraft.voz.desafina",
+    "sounds": [
+      "galetocraft:concurso/desafina_grave"
+    ]
+  },
+  "voz.desafina": {
+    "subtitle": "subtitles.galetocraft.voz.desafina",
+    "sounds": [
+      "galetocraft:concurso/desafina_media"
+    ]
+  },
+  "voz.desafina.aguda": {
+    "subtitle": "subtitles.galetocraft.voz.desafina",
+    "sounds": [
+      "galetocraft:concurso/desafina_aguda"
+    ]
+  },
+  "voz.desafina.fina": {
+    "subtitle": "subtitles.galetocraft.voz.desafina",
+    "sounds": [
+      "galetocraft:concurso/desafina_fina"
+    ]
+  },
+  "palmas": {
+    "subtitle": "subtitles.galetocraft.palmas",
+    "sounds": [
+      "galetocraft:concurso/palmas"
+    ]
+  },
   "berrante": {
     "subtitle": "subtitles.galetocraft.berrante",
     "sounds": [

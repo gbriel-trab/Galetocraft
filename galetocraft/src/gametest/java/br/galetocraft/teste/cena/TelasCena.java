@@ -41,6 +41,8 @@ import br.galetocraft.desafio.Escada;
 import br.galetocraft.desafio.Espantalhos;
 import br.galetocraft.desafio.Ficha;
 import br.galetocraft.estreia.Estreia;
+import br.galetocraft.evento.Canto;
+import br.galetocraft.evento.CantoRegras;
 import br.galetocraft.evento.Trio;
 import br.galetocraft.galista.Aparencia;
 import br.galetocraft.galista.GalistaEntity;
@@ -326,6 +328,7 @@ public final class TelasCena implements CenaNoJogo {
 		tela("quadro_trabalho", TelaQuadro.class, () -> palco.fazerNoServidor(p -> ServerPlayNetworking.send(p, AcessoQuadro.deMentira(p, PERTO, "sino", "toras", "berco"))));
 		tela("quadro_revoada", TelaQuadro.class, () -> palco.fazerNoServidor(p -> ServerPlayNetworking.send(p,
 				AcessoQuadro.deMentira(p, PERTO, Textos.t("quadro.aviso.revoada.amanha", DadosGaletocraft.get().especie("mariposoco").nome()), "sino", "forno", "encomenda"))));
+		tela("quadro_canto", TelaQuadro.class, () -> palco.fazerNoServidor(p -> ServerPlayNetworking.send(p, AcessoQuadro.deMentira(p, PERTO, Textos.t("quadro.aviso.canto.hoje"), "sino", "forno", "encomenda"))));
 		palco.fazerNoServidor(AcessoQuadro::zerar);
 		final PovoDoMundo povo = Povos.todos().getFirst();
 		final int aprendiz = palco.noServidor(p -> LojasCena.chamar(p, AcessoAprendiz.pessoa(povo), povo.id(), p.blockPosition()).getId());
@@ -344,7 +347,35 @@ public final class TelasCena implements CenaNoJogo {
 		deTodos("mutirao:castoroco", 1.5f, 1);
 		deTodos("insone:frankoco", 1, 0.64f);
 		copa();
+		canto();
 		velho();
+	}
+
+	/** O concurso de canto: a inscrição e a faixa em cada fase, com os nomes mais compridos que cabem num galeto e numa pessoa. */
+	private void canto() {
+		final String nome = "MariaBonitaDaRua";
+		final Function<List<List<Integer>>, List<Canto.Cantor>> quatro = p -> List.of(new Canto.Cantor("quetzalcoco", nome, nome, p.get(0)), new Canto.Cantor("frankoco", "Frankocó", "Sarangerel", p.get(1)),
+				new Canto.Cantor("taturico", "Taturico", "Abiba", p.get(2)), new Canto.Cantor("sirenoco", "Sirenocó", "Natsu", p.get(3)));
+		final List<List<Integer>> nada = List.of(List.of(), List.of(), List.of(), List.of()), meio = List.of(List.of(80), List.of(80, 40), List.of(0, 40), List.of(40, 0)),
+				fim = List.of(List.of(80, 40, 30), List.of(80, 40, 0), List.of(0, 40, 50), List.of(40, 0, 70)), empate = List.of(List.of(80, 40, 30), List.of(80, 40, 30), List.of(0, 40, 50), List.of(40, 0, 70));
+		final CantoRegras.Pedido comprido = CantoRegras.Pedido.COMPRIDO, forte = CantoRegras.Pedido.FORTE, engracado = CantoRegras.Pedido.ENGRACADO;
+		tela("canto", mc -> TelaCanto.teste(new Canto.Abrir(mc.player.blockPosition(), quatro.apply(nada).subList(1, 4)), null));
+		canto("canto_chegam", new Canto.Estado(Canto.Fase.CHEGAM, 0, comprido, -1, 0, quatro.apply(nada), List.of()), "");
+		canto("canto_pedido", new Canto.Estado(Canto.Fase.PEDIDO, 0, comprido, -1, 0, quatro.apply(nada), List.of()), "");
+		canto("canto_rival", new Canto.Estado(Canto.Fase.SOBE, 1, forte, 1, 0, quatro.apply(meio), List.of()), "");
+		canto("canto_vez", new Canto.Estado(Canto.Fase.ESPERA, 1, comprido, 0, 3, quatro.apply(meio), List.of()), "");
+		canto("canto_caiu", new Canto.Estado(Canto.Fase.DESAFINA, 1, engracado, 2, 3, quatro.apply(meio), List.of()), "");
+		canto("canto_palmas", new Canto.Estado(Canto.Fase.PALMAS, 1, comprido, 1, 5, quatro.apply(meio), List.of()), "");
+		canto("canto_fim", new Canto.Estado(Canto.Fase.FIM, 2, forte, 0, 0, quatro.apply(fim), List.of(0)), "");
+		canto("canto_empate", new Canto.Estado(Canto.Fase.FIM, 2, forte, 0, 0, quatro.apply(empate), List.of(0, 1)), "");
+		canto("canto_sair", new Canto.Estado(Canto.Fase.ESPERA, 1, engracado, 0, 2, quatro.apply(meio), List.of()), "esc");
+	}
+
+	private void canto(String nome, Canto.Estado e, String tecla) {
+		tela(nome, () -> TelaCanto.teste(null, e), t -> {
+			if (!tecla.isEmpty())
+				tecla(InputConstants.KEY_ESCAPE);
+		});
 	}
 
 	/** A conversa com o velho do Fim: a primeira, a do meio, a de quem já fez tudo, as três folhas de quem vai num pedido e a dos presentes. */

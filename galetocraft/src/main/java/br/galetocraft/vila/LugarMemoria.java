@@ -5,12 +5,16 @@ import java.util.List;
 import java.util.stream.Stream;
 
 import br.galetocraft.desafio.CopaBlock;
+import br.galetocraft.evento.Canto;
+import br.galetocraft.evento.PalcoBlock;
+import br.galetocraft.evento.PalcoMemoria;
 import br.galetocraft.registro.BlocoDoTerreiro;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -33,6 +37,8 @@ public final class LugarMemoria extends BlockEntity {
 	private @Nullable BlockPos quadro;
 	/** E, se é o de uma cidade, onde pôs a chave da Copa dos Espantalhos. */
 	private @Nullable BlockPos copa;
+	/** Onde pôs o caixote do concurso de canto. */
+	private @Nullable BlockPos palco;
 
 	// ---- só enquanto o mundo está aberto
 	/** Quem saiu desta casa e está no mundo, cada um na sua vaga (null = está em casa). */
@@ -50,8 +56,32 @@ public final class LugarMemoria extends BlockEntity {
 	int relogio = -1;
 	/** Se este é o ladrilho da praça: até quando um galeto está acendendo ou apagando os lampiões, um por um ({@link Lampioes}). */
 	long aMao;
-	/** Se este é o ladrilho da praça e há Rinha nela: o meio da arena. */
+	/** Se este é o ladrilho da praça e há Rinha nela, ou um concurso de canto: o meio da roda. */
 	@Nullable Vec3 rinha;
+	/** E, se é um concurso, o que a gente precisa saber para assistir. */
+	@Nullable Show show;
+
+	/**
+	 * Um concurso de canto no largo.
+	 *
+	 * @param meio  onde está o caixote
+	 * @param juiz  onde fica quem julga: dali até o caixote ninguém para nem passa, para não tapar a vista
+	 * @param canta em cima do caixote agora (null = ninguém)
+	 */
+	public record Show(Vec3 meio, Vec3 juiz, @Nullable Entity canta) {
+		private static final double LARGO = 2.6;
+
+		/** O lado de quem julga, visto do caixote, em radianos. */
+		double frente() {
+			return Math.atan2(juiz.z - meio.z, juiz.x - meio.x);
+		}
+
+		/** Quem está aqui está na frente de quem julga, ou colado nele? */
+		boolean tapa(double x, double z) {
+			final double lx = meio.x - juiz.x, lz = meio.z - juiz.z, quanto = Math.clamp(((x - juiz.x) * lx + (z - juiz.z) * lz) / (lx * lx + lz * lz), 0, 1);
+			return Math.hypot(x - juiz.x - lx * quanto, z - juiz.z - lz * quanto) < LARGO;
+		}
+	}
 
 	public LugarMemoria(BlockPos onde, BlockState estado) {
 		super(TIPO, onde, estado);
@@ -111,6 +141,26 @@ public final class LugarMemoria extends BlockEntity {
 				continue;
 			CopaBlock.por(mundo, meio, la.frente());
 			copa = meio;
+			setChanged();
+			return;
+		}
+	}
+
+	/** O largo de toda vila tem um caixote em que se canta. Já está ali? Então ele fica sabendo se hoje é dia. */
+	void porOPalco(ServerLevel mundo) {
+		if (!ehAPraca() || vila() == null)
+			return;
+		if (palco != null) {
+			if (mundo.isLoaded(palco) && mundo.getBlockEntity(palco) instanceof PalcoMemoria m)
+				m.hoje(Canto.aberto(mundo));
+			return;
+		}
+		for (Pedido.Canto c : Pedido.doPalco(tamanho)) {
+			final QuadroMemoria.Lugar la = QuadroMemoria.noMundo(this, c);
+			if (!QuadroMemoria.livre(mundo, la.onde()) || !QuadroMemoria.livre(mundo, la.onde().relative(la.frente())))
+				continue;
+			PalcoBlock.por(mundo, la.onde(), la.frente(), estilo, getBlockPos());
+			palco = la.onde();
 			setChanged();
 			return;
 		}
@@ -261,6 +311,7 @@ public final class LugarMemoria extends BlockEntity {
 		marcas = entrada.read("marcas", Marca.CODEC.listOf()).orElse(List.of());
 		quadro = entrada.read("quadro", BlockPos.CODEC).orElse(null);
 		copa = entrada.read("copa", BlockPos.CODEC).orElse(null);
+		palco = entrada.read("palco", BlockPos.CODEC).orElse(null);
 		lugares = null;
 	}
 
@@ -281,5 +332,7 @@ public final class LugarMemoria extends BlockEntity {
 			saida.store("quadro", BlockPos.CODEC, quadro);
 		if (copa != null)
 			saida.store("copa", BlockPos.CODEC, copa);
+		if (palco != null)
+			saida.store("palco", BlockPos.CODEC, palco);
 	}
 }

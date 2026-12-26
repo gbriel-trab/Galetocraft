@@ -738,12 +738,12 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 			BASTAO = "bastao", PROTECAO = "protecao";
 	/** Complementos aditivos, que toda espécie tem. */
 	public static final String CANTAR = "cantar", EXIBIR = "exibir", DESMAIO = "desmaio", LEVANTAR = "levantar", DOR_SOMADA = "dor_somado",
-			ATAQUE_SOMADO = "ataque_somado", BOCEJAR = "bocejar";
+			ATAQUE_SOMADO = "ataque_somado", BOCEJAR = "bocejar", NOTA = "nota", DESAFINA = "desafina";
 	private static final String[] MANIAS = {"ciscar", "sacudir", "olhar"};
 	/** Clipes do controlador de ação (os que a espécie tiver) e do controlador aditivo. */
 	private static final String[] CLIPES_ACAO = {ACAO_DOR, ACAO_ATAQUE, ACAO_INVESTIDA, APRESENTACAO, CANTO, CURA, TEMPESTADE, BASTAO,
 			PROTECAO, "costura_tectonica", "veredito_da_porta_fechada"};
-	private static final String[] CLIPES_VIDA = Stream.concat(Stream.of(CANTAR, EXIBIR, LEVANTAR, DOR_SOMADA, ATAQUE_SOMADO, BOCEJAR, "ciscar", "sacudir", "olhar"),
+	private static final String[] CLIPES_VIDA = Stream.concat(Stream.of(CANTAR, EXIBIR, LEVANTAR, DOR_SOMADA, ATAQUE_SOMADO, BOCEJAR, NOTA, DESAFINA, "ciscar", "sacudir", "olhar"),
 			Arrays.stream(Talento.values()).map(GaloEntity::gesto)).toArray(String[]::new);
 
 	/** Toca um clipe agora, se a espécie tiver (servidor → quem está vendo). Devolve false se ela não tem. */

@@ -92,5 +92,8 @@
   "subtitles.galetocraft.voz.canto": ["Galeto canta", "Galeto crows"],
   "subtitles.galetocraft.voz.dor": ["Galeto reclama", "Galeto squawks"],
   "subtitles.galetocraft.voz.queda": ["Galeto cai", "Galeto goes down"],
+  "subtitles.galetocraft.voz.nota": ["Galeto segura a nota", "Galeto holds a note"],
+  "subtitles.galetocraft.voz.desafina": ["Galeto desafina", "Galeto goes off-key"],
+  "subtitles.galetocraft.palmas": ["O largo bate palmas", "The square claps"],
   "subtitles.galetocraft.berrante": ["Berrante toca ao longe", "Horn sounds in the distance"]
 }

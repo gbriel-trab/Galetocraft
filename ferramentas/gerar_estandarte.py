@@ -28,7 +28,7 @@ import gerar_retratos
 RAIZ = Path(__file__).resolve().parents[1] / "galetocraft/src/main/resources/assets/galetocraft"
 DADOS = Path(__file__).resolve().parents[1] / "galetocraft/src/main/resources/galetocraft_dados/trofeus.json"
 # os arquivos de troféus na ordem da página; os que não estão aqui vêm depois, pelo nome
-ORDEM_DOS_TROFEUS = ["donos", "lenda", "casa", "ruinas", "mutirao", "fim", "copa", "trio", "povos"]
+ORDEM_DOS_TROFEUS = ["donos", "lenda", "casa", "ruinas", "mutirao", "fim", "copa", "trio", "canto", "povos"]
 LADO, K = 32, 8  # o desenho nasce K vezes maior e é reduzido sem meio-tom
 CREME, OURO, TINTA = (255, 241, 207), (255, 200, 66), (52, 29, 12)
 

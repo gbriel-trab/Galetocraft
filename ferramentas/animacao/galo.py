@@ -24,7 +24,7 @@ import estilo
 from estilo import Animacao, onda, soma, neg, mul, espelhar
 
 # Ações tocadas no controlador ADITIVO 'acao' (somam por cima do que o 'movimento' estiver fazendo)
-ADITIVAS = {"cry", "physical", "special", "status", "recoil", "faint", "levantar", "quirk_ciscar", "quirk_sacudir", "quirk_olhar"}
+ADITIVAS = {"cry", "physical", "special", "status", "recoil", "faint", "levantar", "quirk_ciscar", "quirk_sacudir", "quirk_olhar", "nota", "desafina"}
 
 # A pose em que o 'faint' termina e de onde o 'levantar' parte: os dois usam estes números, para não haver salto.
 CAIDO = {"corpo": (10, 0, 84), "dobra": -32, "pescoco": (34, 0, -12), "cabeca": (20, 0, -22), "bico": 14, "asas": (0, 0, -28), "cauda": (16, 0, 12)}
@@ -500,6 +500,39 @@ class Gerador:
         self._rot(a, "cauda", {0: (0, 0, 0), 0.4: (-10, 0, 0), 1.35: (-8, 0, 0), 1.75: (2, 0, 0), 2.0: (0, 0, 0)})
         return a
 
+    def nota(self):
+        """Um fôlego do concurso de canto: estufa, estica o pescoço, segura a nota tremendo e baixa um pouco para o próximo. 1,2 s."""
+        a = self.nova("nota", 1.2, laco=False); h = self.r.altura
+        treme = lambda g, v: f"{g}+math.sin(q.anim_time*{v})*2.5"
+        self._asas(a, {0: (0, 0, 0), 0.1: (0, 0, -34), 0.22: (0, 0, -12), 0.9: (0, 0, "-16+math.sin(q.anim_time*1440)*3"), 1.2: (0, 0, 0)})
+        self._rot(a, "corpo", {0: (0, 0, 0), 0.18: (-8, 0, 0), 0.95: (-9, 0, 0), 1.2: (0, 0, 0)})
+        c = self.o("corpo")
+        if self.tem(c): a.esc_chaves(c, {0: (1, 1, 1), 0.16: (1.06, 1.05, 1.08), 0.95: (1.0, 1.02, 1.01), 1.2: (1, 1, 1)})
+        self._rot(a, "pescoco", {0: (0, 0, 0), 0.18: (-13, 0, 0), 0.95: (-12, 0, 0), 1.2: (0, 0, 0)})
+        pe = self.o("pescoco")
+        if self.tem(pe): a.pos_chaves(pe, {0: (0, 0, 0), 0.18: (0, 0.035 * h, -0.01 * h), 0.95: (0, 0.03 * h, -0.01 * h), 1.2: (0, 0, 0)})
+        self._rot(a, "cabeca", {0: (0, 0, 0), 0.18: (-22, 0, 0), 0.3: (treme(-22, 1800), 0, "math.sin(q.anim_time*900)*2"), 0.95: (treme(-20, 1800), 0, "math.sin(q.anim_time*900)*2"), 1.2: (0, 0, 0)})
+        self._bico(a, {0: 0, 0.06: 0, 0.18: 40, 0.3: "38+math.sin(q.anim_time*1800)*5", 0.95: "34+math.sin(q.anim_time*1800)*5", 1.12: 4, 1.2: 0})
+        self._rot(a, "crista", {0: (0, 0, 0), 0.2: (-8, 0, 0), 0.4: (5, 0, 4), 0.7: (-3, 0, -4), 1.2: (0, 0, 0)})
+        self._rot(a, "cauda", {0: (0, 0, 0), 0.2: (-10, 0, 0), 0.95: (-8, 0, 0), 1.2: (0, 0, 0)})
+        return a
+
+    def desafina(self):
+        """A nota quebra no meio: ele engasga, tosse duas vezes, encolhe e olha para os lados para ver se alguém ouviu. 2,0 s."""
+        a = self.nova("desafina", 2.0, laco=False); h = self.r.altura
+        self._asas(a, {0: (0, 0, 0), 0.1: (0, 0, -34), 0.25: (0, 0, -60), 0.38: (0, 0, 8), 0.5: (0, 0, -18), 0.6: (0, 0, 6), 0.72: (0, 0, -14), 0.85: (0, 0, 4), 1.7: (0, 0, 4), 2.0: (0, 0, 0)})
+        self._rot(a, "corpo", {0: (0, 0, 0), 0.14: (-8, 0, 0), 0.3: (10, 0, 6), 0.42: (3, 0, -4), 0.52: (9, 0, 0), 0.62: (3, 0, 0), 0.74: (9, 0, 0), 0.95: (4, 0, 0), 1.7: (4, 0, 0), 2.0: (0, 0, 0)})
+        c = self.o("corpo")
+        if self.tem(c): a.esc_chaves(c, {0: (1, 1, 1), 0.14: (1.05, 1.05, 1.07), 0.32: (0.95, 0.96, 0.95), 0.95: (0.97, 0.96, 0.97), 1.7: (0.97, 0.97, 0.97), 2.0: (1, 1, 1)})
+        self._rot(a, "pescoco", {0: (0, 0, 0), 0.14: (-13, 0, 0), 0.26: (16, 0, 10), 0.4: (-4, 0, -6), 0.52: (15, 0, 0), 0.62: (2, 0, 0), 0.74: (14, 0, 0), 0.95: (8, 0, 0), 1.7: (8, 0, 0), 2.0: (0, 0, 0)})
+        pe = self.o("pescoco")
+        if self.tem(pe): a.pos_chaves(pe, {0: (0, 0, 0), 0.14: (0, 0.035 * h, -0.01 * h), 0.32: (0, -0.02 * h, 0), 1.7: (0, -0.02 * h, 0), 2.0: (0, 0, 0)})
+        self._rot(a, "cabeca", {0: (0, 0, 0), 0.14: (-22, 0, 0), 0.26: (12, 0, 22), 0.4: (-10, 0, -14), 0.52: (12, 0, 0), 0.62: (-4, 0, 0), 0.74: (12, 0, 0), 0.95: (6, 0, 0), 1.1: (6, 26, 6), 1.32: (6, 26, 6), 1.46: (6, -26, -6), 1.7: (6, -26, -6), 2.0: (0, 0, 0)})
+        self._bico(a, {0: 0, 0.12: 38, 0.26: 44, 0.36: 4, 0.46: 26, 0.56: 0, 0.68: 24, 0.8: 0, 2.0: 0})
+        self._rot(a, "crista", {0: (0, 0, 0), 0.26: (14, 0, 8), 0.5: (18, 0, -6), 0.95: (16, 0, 0), 1.7: (16, 0, 0), 2.0: (0, 0, 0)})
+        self._rot(a, "cauda", {0: (0, 0, 0), 0.26: (12, 0, 0), 0.95: (16, 0, 0), 1.7: (16, 0, 0), 2.0: (0, 0, 0)})
+        return a
+
     def physical(self):
         """Golpe físico. 'bicada': recua (antecipação) -> lança corpo e pescoço (2 ticks) -> estalo do bico ->
         sobra -> volta amortecida. 'esporao': salta e chuta com as duas patas (galo de briga)."""
@@ -821,7 +854,8 @@ class Gerador:
     def todas(self):
         self.anims = []
         for f in (self.idle, self.walk, self.run, self.battle_idle, self.sleep, self.blink, self.cry, self.physical,
-                  self.special, self.status, self.recoil, self.faint, self.levantar, self.quirk_ciscar, self.quirk_sacudir, self.quirk_olhar):
+                  self.special, self.status, self.recoil, self.faint, self.levantar, self.quirk_ciscar, self.quirk_sacudir, self.quirk_olhar,
+                  self.nota, self.desafina):
             f()
         if self.p.voador:
             for f in (self.air_idle, self.air_fly, self.air_glide): f()

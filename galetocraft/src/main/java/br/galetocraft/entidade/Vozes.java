@@ -7,6 +7,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 
@@ -34,6 +35,9 @@ public final class Vozes {
 	static final double ALCANCE = 16;
 	/** Volume de quem chega cantando: passa de 1, então se ouve a 40 blocos (e de perto não fica mais alto). */
 	static final float AO_LONGE = 2.5f;
+
+	/** As alturas em que existem a nota e a desafinada do concurso de canto, da mais grossa à mais fina: as mesmas de ferramentas/sons/concurso.py. */
+	private static final double[] ALTURAS = { 0.64, 1, 1.5, 2.25 };
 
 	private Vozes() {}
 
@@ -78,6 +82,34 @@ public final class Vozes {
 	static float volume(double distancia, double altura) {
 		final double v = distancia / (ALCANCE * (1 - altura));
 		return (float) (v > 1 ? v : altura / (1 - distancia / ALCANCE));
+	}
+
+	/** Ele segura uma nota comprida, tantas vezes mais aguda que a voz dele. */
+	public static void nota(GaloEntity galeto, double sobe) {
+		naAltura(galeto, ModSons.NOTAS, tom(galeto.especie()) * sobe);
+	}
+
+	/** A nota racha no meio. */
+	public static void desafinar(GaloEntity galeto) {
+		naAltura(galeto, ModSons.DESAFINADAS, tom(galeto.especie()));
+	}
+
+	/** Mudar o tom de um som muda também a duração dele: por isso cada um existe em várias alturas, e toca o mais perto da que se quer. */
+	private static void naAltura(GaloEntity galeto, SoundEvent[] sons, double altura) {
+		galeto.level().playSound(null, galeto.getX(), galeto.getEyeY(), galeto.getZ(), sons[maisPerto(altura)], SoundSource.NEUTRAL, 1.4f, (float) tomDoSom(altura));
+	}
+
+	private static int maisPerto(double altura) {
+		int melhor = 0;
+		for (int i = 1; i < ALTURAS.length; i++)
+			if (Math.abs(Math.log(altura / ALTURAS[i])) < Math.abs(Math.log(altura / ALTURAS[melhor])))
+				melhor = i;
+		return melhor;
+	}
+
+	/** Em que tom o som mais perto desta altura toca: 1 é como ele foi feito. */
+	static double tomDoSom(double altura) {
+		return altura / ALTURAS[maisPerto(altura)];
 	}
 
 	/** Um canto na voz desta espécie, vindo de alguém. Volume acima de 1 não fica mais alto, só vai mais longe (16 blocos × volume). */

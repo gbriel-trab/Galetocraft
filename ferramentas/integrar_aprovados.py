@@ -22,6 +22,7 @@ Uso (na raiz do repositório):
      deitado           a pose de dormir com os olhos abertos: quem deitou porque quis
      bocejar           aditivo, uma vez
      esvoacar          o voo curto de quem não tem 'voo': passa por cima de um rio ou de um barranco batendo asa, em laço
+     nota, desafina    aditivos: um fôlego do concurso de canto, e quando a nota quebra no meio
      trabalho_<talento>   os dez gestos do trabalho, aditivos, com o golpe na metade (ferramentas/animacao/trabalho.py)
 3. Escreve galetocraft_dados/animacoes.json: a duração de cada clipe, a velocidade de chão natural do andar e do correr
    (o GaloEntity acelera ou freia o passo por ela, para o pé não patinar), o anel em que as estrelas do fim da Rinha giram
@@ -505,6 +506,9 @@ def integrar(m, altura):
         a = por_cima("esvoacar", rig, anims["idle"], gera.esvoacar(), 60)
         olhos(a, olho, {0: 0}, aditiva=False)
         saida.append(a)
+    olhos(gerador["nota"], olho, {0: 0, 0.2: 1, 1.0: 0, 1.2: 0}, aditiva=True)
+    olhos(gerador["desafina"], olho, {0: 0, 0.12: 1, 0.26: 0, 0.42: 1, 0.6: 0, 2.0: 0}, aditiva=True)
+    saida += [gerador["nota"], gerador["desafina"]]
     estilo.salvar(ASSETS / f"geckolib/animations/entity/{id_}_vida.animation.json", id_, saida)
     if not (ASSETS / f"textures/item/{id_}_spawn_egg.png").exists():
         item_ovo(id_, ASSETS / f"textures/entity/{id_}.png")

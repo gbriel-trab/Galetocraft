@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
+import br.galetocraft.evento.CantoRegras;
 
 /** Cada galo, sua voz: todas diferentes, e as da mesma ala sem chance de confundir. */
 class VozesTest {
@@ -64,6 +65,16 @@ class VozesTest {
 		for (String grande : List.of("quetzalcoco", "frankoco", "cocorak", "cabacoco"))
 			for (String pequeno : List.of("vagalo", "libeloco", "morcegalo", "axococo"))
 				assertTrue(Vozes.tom(pequeno) > 2 * Vozes.tom(grande), grande + " e " + pequeno);
+	}
+
+	/** No concurso de canto, a nota é tão comprida quanto o clipe em toda espécie e em todo fôlego: o tom do som nunca se afasta muito de 1. */
+	@Test
+	void aNotaDuraQuaseOMesmoEmTodaVoz() {
+		for (Especie e : ESPECIES)
+			for (int n = 1; n <= CantoRegras.N.folegos(); n++) {
+				final double tom = Vozes.tomDoSom(Vozes.tom(e.id()) * CantoRegras.N.sobe(n));
+				assertTrue(tom > 0.79 && tom < 1.28, e.id() + ", fôlego " + n + ": tom " + tom);
+			}
 	}
 
 	@Test

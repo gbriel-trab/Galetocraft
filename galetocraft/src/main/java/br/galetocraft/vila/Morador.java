@@ -11,6 +11,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -23,6 +24,8 @@ class Morador extends Rotina {
 	private static final double PERTO = 52;
 	/** Quem assiste a uma Rinha fica fora da roda e da arquibancada, mas não longe. */
 	private static final double DA_RODA = 9.6, ATE_A_RODA = 20;
+	/** Quem ouve um concurso de canto fica a esta distância do caixote, e a mais que isto (em radianos) do lado de quem julga. */
+	private static final double DO_PALCO = 5.6, FORA_DA_FRENTE = 1.25;
 	private static final int TARDINHA = 11200, MADRUGADA = 22000;
 
 	/** Quantos tamanhos de roda se tentam para o pega-pega, de meio em meio bloco. */
@@ -254,6 +257,10 @@ class Morador extends Rotina {
 
 	/** O lugar vago mais perto dali que não atrapalha a luta, de preferência do lado em que ela já está. Já está num bom? Então torce. */
 	private void assistir(ServerLevel mundo, LugarMemoria praca, Vec3 rinha) {
+		if (praca.show != null && !(assistindo && eu.position().closerThan(rinha, DO_PALCO + 3))) {
+			irAoShow(mundo, rinha, praca.show.frente());
+			return;
+		}
 		if (assistindo && eu.position().closerThan(rinha, ATE_A_RODA + 2)) {
 			if (sorte.nextInt(3) == 0)
 				acenar(30);
@@ -282,6 +289,43 @@ class Morador extends Rotina {
 			});
 	}
 
+	/** Num concurso de canto a roda é apertada: todo mundo em volta do caixote, menos na frente de quem julga. */
+	private void irAoShow(ServerLevel mundo, Vec3 meio, double frente) {
+		BlockPos melhor = null;
+		double menor = Double.MAX_VALUE;
+		for (int i = 0; i < 40; i++) {
+			final double giro = frente + FORA_DA_FRENTE + sorte.nextDouble() * 2 * (Math.PI - FORA_DA_FRENTE), longe = DO_PALCO + sorte.nextInt(3) * 1.4;
+			final BlockPos p = BlockPos.containing(meio.add(Math.cos(giro) * longe, 0.1, Math.sin(giro) * longe));
+			final double anda = Vec3.atBottomCenterOf(p).distanceTo(eu.position()) + (longe - DO_PALCO) * 4;
+			if (anda < menor && Povo.folga(eu, p) > 1.3 && livre(mundo, p)) {
+				menor = anda;
+				melhor = p;
+			}
+		}
+		if (melhor == null) {
+			ficar(100);
+			return;
+		}
+		assistindo = true;
+		final BlockPos la = melhor;
+		ir(la, () -> {
+			parou(la);
+			virar(giro(eu.position(), meio));
+			ficar(40);
+		});
+	}
+
+	/** Já está na roda de um concurso de canto. */
+	boolean ouvindo() {
+		final LugarMemoria praca = casa.praca();
+		return assistindo && praca != null && praca.show != null && parada();
+	}
+
+	@Override
+	@Nullable Entity noPalco() {
+		return ouvindo() ? casa.praca().show.canta() : null;
+	}
+
 	/** Quem anda em linha reta daqui até lá passa pelo meio da luta? */
 	private static boolean cruza(Vec3 daqui, Vec3 la, Vec3 rinha) {
 		final Vec3 andar = la.subtract(daqui).multiply(1, 0, 1), ateEla = rinha.subtract(daqui).multiply(1, 0, 1);
@@ -305,6 +349,6 @@ class Morador extends Rotina {
 
 	@Override
 	String oi(ServerLevel mundo, int hora) {
-		return assistindo ? "rinha" : Povo.chove(mundo, eu.blockPosition()) ? "chuva" : hora < 6000 || hora > 22000 ? "dia" : hora < Povo.SEIS_DA_TARDE ? "tarde" : "noite";
+		return ouvindo() ? null : assistindo ? "rinha" : Povo.chove(mundo, eu.blockPosition()) ? "chuva" : hora < 6000 || hora > 22000 ? "dia" : hora < Povo.SEIS_DA_TARDE ? "tarde" : "noite";
 	}
 }

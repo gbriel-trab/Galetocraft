@@ -12,6 +12,7 @@ import br.galetocraft.client.Balao;
 import br.galetocraft.client.gente.CorpoDeGente;
 import br.galetocraft.client.gente.GenteRenderer;
 import br.galetocraft.client.gente.ModeloDeGente;
+import br.galetocraft.client.tela.TelaCanto;
 import br.galetocraft.desafio.Chave;
 import br.galetocraft.evento.CenaDoTrio;
 import br.galetocraft.vila.Aprendizes;
@@ -22,6 +23,7 @@ import br.galetocraft.vila.Povos;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.renderer.state.CameraRenderState;
@@ -191,6 +193,11 @@ public class PovoRenderer extends GenteRenderer<PovoEntity, PovoRenderer.Estado,
 	@Override
 	public Estado createRenderState() {
 		return new Estado();
+	}
+
+	@Override
+	public boolean shouldRender(PovoEntity pessoa, Frustum vista, double x, double y, double z) {
+		return !TelaCanto.some(pessoa) && super.shouldRender(pessoa, vista, x, y, z);
 	}
 
 	/** Quem leva uma lanterna aparece no escuro. */

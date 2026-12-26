@@ -19,6 +19,8 @@ public final class Calendario {
 	public enum Evento {
 		/** Três trapalhões levam o que há no celeiro de uma vila. */
 		TRIO(0),
+		/** O largo de toda vila vira palco. */
+		CANTO(1),
 		/** Doze galetos de uma espécie cruzam o mundo. */
 		REVOADA(3);
 
@@ -89,6 +91,14 @@ public final class Calendario {
 			l.add(i);
 		java.util.Collections.shuffle(l, new Random(semente * 31 + volta * 1_000_003L + nome.hashCode()));
 		return l;
+	}
+
+	/** Quantos dias faltam para a próxima vez deste evento, a partir deste dia (0 = é nele). */
+	public static int faltam(long dia, long semente, Evento e) {
+		int n = 0;
+		while (de(dia + n, semente) != e)
+			n++;
+		return n;
 	}
 
 	// ---------------------------------------------------------------- neste mundo
