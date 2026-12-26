@@ -207,7 +207,7 @@ def gravar():
                                                                           for l, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270))}})
     escrever(RECURSOS / "models/item/manto_pendurado.json", {"parent": "galetocraft:block/%s/manto_pendurado" % pasta, "display": {
         "gui": {"rotation": [10, 200, 0], "translation": [0, -3.4, 0], "scale": [.52, .52, .52]},
-        "firstperson_righthand": {"rotation": [0, 30, 0], "translation": [0, 1, 0], "scale": [.24, .24, .24]}, "firstperson_lefthand": {"rotation": [0, 210, 0], "translation": [0, 1, 0], "scale": [.24, .24, .24]},
+        "firstperson_righthand": {"rotation": [0, 160, 0], "translation": [0, 3.5, 0], "scale": [.24, .24, .24]},       # de cara para quem segura
         "thirdperson_righthand": {"rotation": [75, 45, 0], "translation": [0, 1, 0], "scale": [.25, .25, .25]}, "fixed": {"rotation": [0, 180, 0], "translation": [0, -4, 0], "scale": [.5, .5, .5]}}})
     sprites = RECURSOS / "textures/gui/sprites/velho"
     sprites.mkdir(parents=True, exist_ok=True)
