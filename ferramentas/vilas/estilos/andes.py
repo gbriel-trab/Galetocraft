@@ -788,7 +788,7 @@ def casa_da_erveira(c):
     t = Telhado(E, ICHU, ICHU)
     t.duas_aguas(0, 12, 3, 13, y + 3, "bteeEe", "eEeE")
     t.oitao(p, (1, 11), range(6, 13), y + 4, ADOBE), t.oitao(p, range(1, 12), (6,), y + 4, ADOBE)
-    t.por(p, [(x, z) for x in range(1, 12) for z in (6, 12)])
+    t.por(p, [(x, z) for x in range(1, 12) for z in (6, 12)] + [(x, 4) for x in (2, 4, 8, 10)])  # as raízes só penduram em bloco cheio
     p.encher((1, C, 1), (11, C, 5), E.ladrilho)
     for x in (1, 5, 11):
         p.por(x, y, 3, TALHADA).encher((x, y + 1, 3), (x, y + 2, 3), PAU + "[axis=y]")
@@ -799,8 +799,8 @@ def casa_da_erveira(c):
     # a banca, no alpendre
     banca(p, "benzedeira", 3, y, 4)
     p.por(2, y, 4, TALHADA).por(2, y + 1, 4, "potted_fern").por(4, y, 4, TALHADA).por(4, y + 1, 4, "potted_oxeye_daisy")
-    for x, f in ((2, "hanging_roots"), (4, "hanging_roots"), (8, "hanging_roots"), (10, "hanging_roots")):
-        p.por(x, y + 2, 4, f) if p.ver(x, y + 3, 4) else None
+    for x in (2, 4, 8, 10):
+        p.por(x, y + 2, 4, "hanging_roots")
     banco(p, 9, y, 4, "north", "spruce"), banco(p, 10, y, 4, "north", "spruce")
     # as ervas, atrás e dos lados
     roca(p, 1, 14, 4, 14, C, ("potatoes[age=5]", "wheat[age=4]")), p.por(6, y, 14, "composter[level=6]").por(7, y, 14, "barrel[facing=up]"), jarros(p, y, (12, 8), (12, 9))
