@@ -25,7 +25,8 @@
 		{"corpo": "kassena_7", "mulher": false, "idade": "adulto"},
 		{"corpo": "kassena_8", "mulher": true, "idade": "crianca"},
 		{"corpo": "kassena_9", "mulher": false, "idade": "crianca"},
-		{"corpo": "kassena_10", "mulher": false, "idade": "adulto"}
+		{"corpo": "kassena_10", "mulher": false, "idade": "adulto"},
+		{"corpo": "kassena_11", "mulher": true, "idade": "crianca"}
 	],
 	"mulheres": ["Kadoa", "Kachana", "Kayè", "Poko", "Hado", "Tani", "Talata", "Lariba", "Lamisi", "Azumi", "Asibi", "Lahari", "Zalissa", "Rasmata", "Alima", "Bibata", "Fati", "Salamata", "Zenabo", "Safi", "Maimouna", "Abiba", "Rokia", "Sanata", "Assétou", "Nafissatou", "Ramata", "Kadi", "Fanta", "Djeneba"],
 	"homens": ["Agao", "Anao", "Raogo", "Arzuma", "Larba", "Sibiri", "Lamoussa", "Adongo", "Bukari", "Seydou", "Hamidou", "Lassané", "Ousmane", "Rasmané", "Abdou", "Ali", "Dramane", "Oumarou", "Moumouni", "Tasséré", "Madi", "Kassoum", "Sidiki", "Siaka", "Lamine", "Bila", "Tiga", "Nobila", "Kouka", "Pousga"],
