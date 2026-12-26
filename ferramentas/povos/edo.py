@@ -6,7 +6,7 @@ santuário, a maquiagem branca e o brasão de família. O olho é igual ao de to
 import gerar_lojas as loja
 from gente import FACES, LADOS, tom
 from itens import Item
-from roupeiro import camisa, colete, em_volta, faixa as cinta, na_mao, nas_costas, saiote, tunica
+from roupeiro import camisa, chapeu_conico, chapeu_grande, colete, em_volta, faixa as cinta, na_mao, nas_costas, saiote, tunica
 
 INDIGO, ANIL, CHA, FERRUGEM, CAL, PALHA, MUSGO = "#2E4A86", "#4E7CB4", "#8E6E4C", "#B4503A", "#F2EEE2", "#D2B06A", "#6E8A4E"
 
@@ -109,6 +109,17 @@ def lenco_torcido(k, cor=CAL):
                 elif 0 < x < w - 1 and 0 < y < h - 1:
                     q.ponto(lado, x, y, None)
     k.caixa("hat", (1, 28.4, -5.6), (3, 2, 1), "torcido_no", .1).pintar(tom(cor, -.06), "pano")
+
+
+def chapeu_de_viagem(k, cor=PALHA, fita=FERRUGEM, folga=2):
+    """O chapéu cônico de quem anda na estrada, de um viajante bem maior: a aba passa do ombro."""
+    o = chapeu_grande(k, folga)
+    alto = 0.8 * (folga - 1)                                                    # torto, o cone precisa de folga em cima para a cabeça não furar
+    chapeu_conico(k, cor, None, [(l, y + alto) for l, y in ((22, 27), (18, 28), (14, 29), (10, 30), (6, 31))[2 - folga:]], o)
+    k.caixas["cone1"].linha(0, fita, passo=2)
+
+
+CRISTA = [".a.aa.", "aaaaa.", ".aaaaa", "aaaa..", ".aaa..", "..a..."]                 # um galeto de crista em pé, carimbado nas costas
 
 
 def sandalias_de_palha(k, meia=None):
@@ -223,6 +234,13 @@ GENTE = [
         leva=[("ferramenta", dict(tipo="enxada"))]),
     dict(idade="crianca", pele="areia", olho="castanho", cabelo=("liso", "preto"), roupa=[(quimono, "#D8687A", "#F2EEE2", folhinha("#F2B8C2"), 3, "#F2C84E", 2), (sandalias_de_palha,)], leva=[(bola_de_linha,)]),
     dict(idade="crianca", pele="morena", olho="preto", cabelo=("curto", "preto"), roupa=[(quimono, "#4E8A7A", CAL, escama("#7AB4A2"), 4, FERRUGEM, 2, "dobrada"), (sandalias_de_palha,)], leva=[("balde", "#B98A4E", "#F2803A")]),
+]
+
+APRENDIZ = [
+    dict(idade="moca", pele="morena", olho="castanho", cabelo=("rabo", "preto", FERRUGEM), roupa=[(quimono, "#8E7E66", "#5E5240", listra("#A0907A", 4), 1, "#6E5A44", 2, "dobrada"), (sandalias_de_palha,)], grande=(chapeu_de_viagem,),
+        festa=[(quimono, "#3E7A9E", CAL, folhinha("#8EC0DA"), 1, "#E8B84A", 4, "larga", PETALAS), (sandalias_de_palha, CAL)], cabeca=("chapeu_conico", "#DCC084", "#E8B84A", ((14, 28), (11, 29), (9, 30), (5, 31))), pena=("#4E9AD8", "#F2C84A", 1, 32, 4)),
+    dict(idade="moco", pele="clara", olho="preto", cabelo=("curto", "preto"), roupa=[(casaco_curto, "#7A6E5A", "#5A5040", "#5E5648", "#D8CCB0"), ("faixa", "#4A3A30", 2, 0), (sandalias_de_palha,)], grande=(chapeu_de_viagem, "#C4A05E", INDIGO),
+        festa=[(casaco_curto, "#2E6E5E", "#F2C84A", INDIGO, CAL, CRISTA), ("faixa", "#E08A3E", 2), (sandalias_de_palha, "#27406E")], cabeca=("chapeu_conico", "#DCC084", "#27406E", ((14, 28), (11, 29), (9, 30), (5, 31))), pena=("#E8622E", "#F2C84A", -1, 32, 4)),
 ]
 
 

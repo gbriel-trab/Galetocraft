@@ -7,7 +7,7 @@ import math
 import gerar_lojas as loja
 from gente import FACES, LADOS, tom
 from itens import Item
-from roupeiro import faixa as cinta, na_mao, saiote, sandalias, tunica
+from roupeiro import chapeu_grande, cortar, faixa as cinta, na_mao, saiote, sandalias, tunica
 
 LINHO, CRU, AZUL, TIJOLO, OCRE, VERDE = "#F4EEDC", "#E2D4B4", "#2E8AC0", "#B8442E", "#E0A238", "#3E9A84"
 
@@ -71,6 +71,35 @@ def jarro_na_cabeca(k, cor="#B8623A", risco=AZUL):
     k.caixa("hat", (-1.5, 40, -1.5), (3, 2, 3), "jarro_gola", 0.1).pintar(tom(cor, 0.12), "liso").pintar("#2A1A14", "liso", "cima")
 
 
+def cesto_de_ponta_cabeca(k, cor="#C89A4E", risco=TIJOLO, folga=2):
+    """O cesto da colheita virado na cabeça: faz sombra, e as alças viram orelhas."""
+    o = chapeu_grande(k, folga)
+    for i, (l, y, h) in enumerate(((9 + 2 * folga, 28.6, 2), (7 + 2 * folga, 30.6, 2 + folga), (5 + 2 * folga, 32.6 + folga, 1))):
+        q = k.caixa(o, (-l / 2, y, -l / 2), (l, h, l), "cesto%d" % i, 0.05).pintar(cor, "palha", k=0.05 * i)
+        for lado in LADOS:                                                      # o trançado
+            for x in range(q.medida(lado)[0]):
+                for yy in range(h):
+                    if (x // 2 + yy) % 2:
+                        q.ponto(lado, x, yy, tom(cor, -0.24))
+        if i == 1:
+            q.linha(1, risco, passo=2)
+        else:
+            q.linha(0, tom(cor, 0.2))
+        q.pintar(tom(cor, -0.4), "palha", "baixo")
+    for s in (-1, 1):
+        x = (9 + 2 * folga) / 2 * s
+        k.caixa(o, (x - 0.5 + 0.5 * s, 29, -1.5), (1, 3, 3), "alca%d" % s, 0.05).pintar(tom(cor, -0.15), "palha")
+        for lado in ("direita", "esquerda"):
+            k.caixas["alca%d" % s].ponto(lado, 1, 1, None)
+
+
+def chapeu_de_junco(k, cor="#D8B45A", fita=AZUL):
+    """O mesmo trançado, agora feito para a cabeça dela: raso, de aba curta e com a fita da vila."""
+    q = k.caixa("hat", (-5.5, 30, -5.5), (11, 1, 11), "junco_aba", 0.1).pintar(cor, "palha").linha(0, tom(cor, -0.2), passo=2)
+    q.pintar(tom(cor, -0.35), "palha", "baixo")
+    q = k.caixa("hat", (-4, 31, -4), (8, 2, 8), "junco_copa", 0.35).pintar(cor, "palha", k=0.06).linha(-1, fita).linha(0, tom(cor, -0.2), passo=2)
+
+
 def papiro(k, lado=1):
     """O rolo de papiro na mão, amarrado com um fio."""
     osso, x, z, y = na_mao(k, lado)
@@ -124,6 +153,13 @@ GENTE = [
         leva=[("ferramenta", dict(ferro="#C8783E"))]),
     dict(idade="crianca", pele="retinta", olho="preto", cabelo=("coques", "preto", OCRE), roupa=[(vestido, LINHO, AZUL, (AZUL, OCRE), False, 2, "sem", TIJOLO), ("sandalias", "#B98A4A")], leva=[(galeto_de_barro,)]),
     dict(idade="crianca", pele="morena", olho="castanho", cabelo=("cacheado", "castanho"), roupa=[(saiote_de_linho, LINHO, LINHO, VERDE, VERDE, 3), ("pulseiras", OCRE), ("sandalias", "#8E5E34")]),
+]
+
+APRENDIZ = [
+    dict(idade="moca", pele="ebano", olho="castanho", cabelo=("trancas", "preto", "#E0A238"), roupa=[(vestido, "#D8C8A4", "#A88A5E"), ("sandalias",)], grande=(cesto_de_ponta_cabeca,),
+        festa=[(vestido, "#F4EEDC", VERDE, (OCRE, VERDE, TIJOLO), True, 2, "sem", OCRE), ("sandalias",), ("pulseiras",)], cabeca=(chapeu_de_junco,), pena=("#3E9AD8", "#F2C84A", 1, 31, 5)),
+    dict(idade="moco", pele="cobre", olho="preto", cabelo=("curto", "preto"), roupa=[(saiote_de_linho, "#C8B48A", "#D8C8A4", None, "#8E6A42", 4), ("sandalias",)], grande=(cesto_de_ponta_cabeca, "#B98A4E", AZUL),
+        festa=[(saiote_de_linho, LINHO, "#3E9A84", OCRE, TIJOLO, 4, True), (colar_largo, OCRE, AZUL, LINHO), ("sandalias",), ("pulseiras",)], cabeca=(chapeu_de_junco, "#E0C27A", TIJOLO), pena=("#E8622E", "#F2C84A", -1, 31, 5)),
 ]
 
 
