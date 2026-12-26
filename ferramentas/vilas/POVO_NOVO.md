@@ -1,11 +1,11 @@
 # Um povo novo
 
-Um povo é um punhado de arquivos só dele. Nenhum arquivo comum precisa ser mexido. `<id>` só tem letras de a a z.
+Um povo é um punhado de arquivos só dele. Dos arquivos comuns, só um muda: o desenho dele no estandarte, em `ferramentas/estandartes/povos.py`. `<id>` só tem letras de a a z.
 
 | Arquivo | O que tem |
 |---|---|
 | `ferramentas/vilas/estilos/<id>.py` | a arquitetura: casas, praça, marco, árvores, barracas, plantas de obra |
-| `ferramentas/povos/<id>.py` | a gente (um corpo por linha), o prato, a parede da loja |
+| `ferramentas/povos/<id>.py` | a gente (um corpo por linha), os dois aprendizes, o prato, a parede da loja |
 | `galetocraft_dados/povos/<id>.json` | o que o jogo lê: galetos da terra, quem mora, nomes, prato, o que cada banca tem |
 | `ferramentas/idiomas/povo_<id>.json` | todos os textos, em português e inglês |
 
@@ -19,9 +19,10 @@ Os modelos prontos são `estepe`, `nilo`, `edo` e `amanha`. A pesquisa de cada p
    - `python3 ver_vila.py <id> sitio|vila|cidade [semente] saida.png [dia|tarde|noite] [plano|ladeira|morro|rio]`.
 3. `python3 gerar_vilas.py --provar <id>` diz tudo o que está errado sem escrever nada. Com zero erros, `python3 gerar_vilas.py <id>` grava as peças e o índice `povos.json`.
 4. Escrever a gente, o prato e a parede: `python3 gerar_povos.py --ver folha.png <id>` mostra, `python3 gerar_povos.py <id>` grava.
-5. Escrever o `.json` e os textos, e rodar `python3 idiomas.py`.
-6. Testes: `ConferirVilasTest`, `PovosTest`, `GaletosDaVilaTest`, `PlantasTest`, `LinhaSoTest`, `TextosDasTelasTest`.
-7. No jogo: cena Vila com `GALETO_ESTILO=<id>` nos três tamanhos e cena Povos com `GALETO_POVO=<id>`.
+5. Desenhar o `povo_<id>` em `estandartes/povos.py` (é o prêmio de quem vence cinco vezes o aprendiz de lá) e rodar `python3 gerar_estandarte.py`.
+6. Escrever o `.json` e os textos, e rodar `python3 idiomas.py`.
+7. Testes: `ConferirVilasTest`, `PovosTest`, `GaletosDaVilaTest`, `AprendizesTest`, `PlantasTest`, `LinhaSoTest`, `TextosDasTelasTest`.
+8. No jogo: cena Vila com `GALETO_ESTILO=<id>` nos três tamanhos, cena Povos com `GALETO_POVO=<id>` e cena Aprendiz com `GALETO_ESTILO=<id>`.
 
 ## O estilo
 
@@ -50,6 +51,8 @@ O que mais dá errado:
 
 Dez corpos ou mais: pelo menos quatro mulheres, quatro homens e duas crianças. **Todos os tons de pele em toda vila**, e o mesmo desenho de olho para todo mundo. As peças de roupa que servem a vários povos estão em `roupeiro.py`; as que são só de um, no arquivo dele.
 
+**Os aprendizes** (`APRENDIZ`, uma moça e um moço): são os jovens que querem ser Galistas. O roupeiro veste cada um três vezes, de `roupa` com o chapéu `grande` emprestado, depois com o lenço vermelho, e por fim com a roupa de `festa`, o chapéu da `cabeca` e a `pena`. O chapéu grande não pode tapar os olhos de quem olha de frente.
+
 São 30 nomes de mulher e 30 de homem (até 16 letras), de gente comum: nada de divindade, profeta, rei ou personagem.
 
 ## Os dados
@@ -61,7 +64,7 @@ São 30 nomes de mulher e 30 de homem (até 16 letras), de gente comum: nada de 
 
 ## Os textos
 
-`povo.<id>`; `povo.<id>.oi.1–8` (o cumprimento na língua dele, em letra latina, com o sentido dentro da frase); `povo.<id>.prosa.1–6.a` e `.b`; `vila.nome.<id>.{sitio,vila,cidade}.0–2`; `vila.lugar.<id>.0–17`; `comercio.fala.terra.<id>.1–7`; `oficio.<oficio>.<id>` para os que mudam de nome; `planta.<id>.<casa>`; o prato e a dica dele. O jogo conta quantos há de cada família.
+`povo.<id>`; `povo.<id>.oi.1–8` (o cumprimento na língua dele, em letra latina, com o sentido dentro da frase); `povo.<id>.prosa.1–6.a` e `.b`; `vila.nome.<id>.{sitio,vila,cidade}.0–2`; `vila.lugar.<id>.0–17`; `comercio.fala.terra.<id>.1–7`; `oficio.<oficio>.<id>` para os que mudam de nome; `planta.<id>.<casa>`; o prato e a dica dele; `estandarte.desenho.povo_<id>` e `estandarte.como.povo_<id>` (em `idiomas/estandarte.json`). O jogo conta quantos há de cada família.
 
 ## Com respeito
 

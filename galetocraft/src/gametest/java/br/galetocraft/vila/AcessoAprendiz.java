@@ -1,6 +1,7 @@
 package br.galetocraft.vila;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 
 import br.galetocraft.captura.EquipeTreinador.Guardado;
@@ -23,6 +24,11 @@ public final class AcessoAprendiz {
 	private static Vila vila(ServerPlayer p, BlockPos praca) {
 		final BlockEntity b = p.level().getBlockEntity(praca.below());
 		return ((LugarMemoria) b).vila();
+	}
+
+	/** O aprendiz que uma vila deste povo podia ter. */
+	public static Pessoa pessoa(PovoDoMundo povo) {
+		return Aprendizes.pessoa(povo, 3, new HashSet<>());
 	}
 
 	/** Ele, se está na rua. */
