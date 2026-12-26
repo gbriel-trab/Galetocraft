@@ -14,12 +14,15 @@ import java.util.stream.Collectors;
 
 import com.google.common.collect.Sets;
 import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
 import br.galetocraft.texto.Textos;
+import br.galetocraft.trabalho.Talento;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import org.jspecify.annotations.Nullable;
@@ -40,6 +43,29 @@ public final class DadosDaVila {
 	private static final Map<Oficio, Horario> HORAS = new EnumMap<>(Oficio.class);
 	private static final Map<String, Integer> NOMES = new HashMap<>(), OIS = new HashMap<>(), NO_LARGO = new HashMap<>(), DE_FORA = new HashMap<>();
 	private static final Map<String, List<String>> GALETOS = new HashMap<>();
+	private static final Map<String, Integer> GALETOS_NO_LARGO = new HashMap<>(), GALETOS_NOS_FUNDOS = new HashMap<>();
+	/** De cada tantos galetos de uma vila, um não é Caipira. */
+	static final int RAROS;
+	/** De cada tantos moradores, um tem um galeto que anda com ele. */
+	static final int COMPADRES;
+	private static final Map<Oficio, Parceria> PARCEIROS = new EnumMap<>(Oficio.class);
+
+	/**
+	 * O galeto que ajuda na banca de um ofício.
+	 *
+	 * @param galetos  um destes
+	 * @param trabalho o que ele faz ao lado do balcão
+	 * @param leva     o que tem em cima da cabeça enquanto a banca está aberta (vazio = nada)
+	 */
+	record Parceria(List<String> galetos, Talento trabalho, List<Identifier> leva) {}
+
+	static final List<String> APELIDOS;
+	/** Quanto tempo um galeto fica no mesmo serviço (em ticks), e até que distância do poleiro dele. */
+	static final int SERVICO_MIN, SERVICO_MAX;
+	public static final double SERVICO_ATE;
+	/** Quando os galetos começam a acender os lampiões do largo e quando acende o que faltar; e o mesmo para apagar, de manhã. */
+	static final Horario ACENDEM, APAGAM;
+	static final List<Identifier> CARGAS;
 
 	static {
 		final JsonObject o = ler("vilas");
@@ -61,6 +87,22 @@ public final class DadosDaVila {
 			e.getValue().getAsJsonArray().forEach(g -> l.add(g.getAsString()));
 			GALETOS.put(e.getKey(), List.copyOf(l));
 		});
+		o.getAsJsonObject("galetos_no_largo").entrySet().forEach(e -> GALETOS_NO_LARGO.put(e.getKey(), e.getValue().getAsInt()));
+		o.getAsJsonObject("galetos_nos_fundos").entrySet().forEach(e -> GALETOS_NOS_FUNDOS.put(e.getKey(), e.getValue().getAsInt()));
+		RAROS = o.get("raros").getAsInt();
+		COMPADRES = o.get("compadres").getAsInt();
+		o.getAsJsonObject("parceiros").entrySet().forEach(e -> {
+			final JsonObject p = e.getValue().getAsJsonObject();
+			PARCEIROS.put(Oficio.de(e.getKey()), new Parceria(textos(p.getAsJsonArray("galetos")), Talento.de(p.get("trabalho").getAsString()),
+					p.has("leva") ? textos(p.getAsJsonArray("leva")).stream().map(Identifier::parse).toList() : List.of()));
+		});
+		APELIDOS = textos(o.getAsJsonArray("apelidos"));
+		SERVICO_MIN = o.getAsJsonArray("servico").get(0).getAsInt() * 20;
+		SERVICO_MAX = o.getAsJsonArray("servico").get(1).getAsInt() * 20;
+		SERVICO_ATE = o.get("servico_ate").getAsDouble();
+		ACENDEM = horario(o.getAsJsonArray("lampioes"));
+		APAGAM = horario(o.getAsJsonArray("lampioes_apagam"));
+		CARGAS = textos(o.getAsJsonArray("cargas")).stream().map(Identifier::parse).toList();
 		final JsonObject horas = o.getAsJsonObject("horas"), comercio = ler("comercio");
 		for (Oficio oficio : Oficio.values()) {
 			final JsonArray h = horas.getAsJsonArray(horas.has(oficio.id()) ? oficio.id() : "outros");
@@ -71,6 +113,19 @@ public final class DadosDaVila {
 	}
 
 	private DadosDaVila() {}
+
+	private static List<String> textos(JsonArray l) {
+		return l.asList().stream().map(JsonElement::getAsString).toList();
+	}
+
+	/** Quem ajuda na banca deste ofício (null = ninguém: ela trabalha sozinha). */
+	static @Nullable Parceria parceria(Oficio oficio) {
+		return PARCEIROS.get(oficio);
+	}
+
+	private static Horario horario(JsonArray h) {
+		return new Horario(h.get(0).getAsInt(), h.get(1).getAsInt());
+	}
 
 	private static @Nullable JsonObject ler(String nome) {
 		try (InputStream in = DadosDaVila.class.getResourceAsStream("/galetocraft_dados/" + nome + ".json")) {
@@ -108,6 +163,15 @@ public final class DadosDaVila {
 	}
 
 	/**
+	 * Quantos galetos moram num poleiro de vila.
+	 *
+	 * @param desenhados o que o gerador escreveu nele: há terreiro com dois poleiros pequenos, que dividem a conta
+	 */
+	public static int galetos(String tamanho, boolean noLargo, int desenhados) {
+		return Math.max(desenhados, noLargo ? GALETOS_NO_LARGO.getOrDefault(tamanho, 0) : Mth.positiveCeilDiv(GALETOS_NOS_FUNDOS.getOrDefault(tamanho, 0) * Math.min(2, desenhados), 2));
+	}
+
+	/**
 	 * Um dos cumprimentos de rua desta ocasião ("dia", "tarde", "noite", "chuva" ou "rinha"). Quem é de um povo do mundo cumprimenta na língua
 	 * dele, a qualquer hora; a chuva e a Rinha são assunto de todos.
 	 */
@@ -115,6 +179,11 @@ public final class DadosDaVila {
 		final String dele = "povo." + povo + ".oi.";
 		final int quantos = Set.of("dia", "tarde", "noite").contains(quando) ? Textos.quantos(dele + "%d", 1) : 0;
 		return Textos.t(quantos > 0 ? dele + (1 + sorte.nextInt(quantos)) : "vila.oi." + quando + "." + sorte.nextInt(OIS.get(quando)));
+	}
+
+	/** Uma prosa sobre um galeto dali: o nome dele entra na primeira fala. */
+	static String prosaDeGaleto(RandomSource sorte) {
+		return "vila.prosa.galeto." + (1 + sorte.nextInt(Textos.quantos("vila.prosa.galeto.%d.a", 1)));
 	}
 
 	/** Uma prosa de rua entre dois moradores: o que um diz termina em ".a", e o que o outro responde, em ".b". Na vila de um povo do mundo, quase sempre é da vida dali. */

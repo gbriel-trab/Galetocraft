@@ -3,6 +3,7 @@ package br.galetocraft.vila;
 import java.util.Comparator;
 import java.util.List;
 import java.util.function.Predicate;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import net.minecraft.core.BlockPos;
@@ -27,6 +28,8 @@ final class Morador extends Rotina {
 	/** Está na roça: dali só se sai pela porta dos fundos. voltas: quantas vezes já mexeu nela. */
 	private boolean nosFundos;
 	private int voltas;
+	/** Quando a criança pode brincar outra vez. */
+	private long brinca;
 
 	Morador(PovoEntity eu, LugarMemoria casa, int vaga) {
 		super(eu, casa, vaga);
@@ -96,6 +99,8 @@ final class Morador extends Rotina {
 		final boolean tarde = ehTarde(hora);
 		if (praca != null && faltaGenteNoLargo(praca.vila(), tarde) && irAoLargo(mundo, praca.vila().praca()))
 			return;
+		if (!tarde && praca != null && sorte.nextInt(3) > 0 && brincar(mundo, praca.vila().praca()))
+			return;
 		final float dado = sorte.nextFloat();
 		if (tarde ? dado < 0.7f && irSentar(mundo, 24, 700)
 				: dado < 0.25f ? irSentar(mundo, PERTO, 400) : dado < 0.5f ? irProsear(mundo, o -> o.closerThan(eu, 30)) : dado < 0.7f && verUmaBanca(mundo))
@@ -150,6 +155,26 @@ final class Morador extends Rotina {
 			}
 		}
 		return melhor == null ? null : new Marca.Lugar("ponto", melhor, null);
+	}
+
+	/** Pega-pega no largo: o galeto da criança corre na frente dela, numa roda onde não há ninguém parado. */
+	boolean brincar(ServerLevel mundo, BlockPos praca) {
+		final long agora = mundo.getGameTime();
+		if (!crianca() || compadre == null || compadre.corpo() == null || agora < brinca || !praca.closerThan(casa.getBlockPos(), PERTO))
+			return false;
+		final Vec3 meio = Vec3.atBottomCenterOf(praca);
+		final double raio = 3.5 + sorte.nextInt(8) * 0.5;
+		if (Povo.outras(eu).anyMatch(o -> Math.abs(o.position().distanceTo(meio) - raio) < 1) || IntStream.range(0, 16).anyMatch(i -> !livre(mundo, naRoda(meio, raio, i / 16.0))))
+			return false;
+		brinca = agora + 1200 + sorte.nextInt(1200);
+		final Vec3 daqui = eu.position().subtract(meio);
+		final double onde = Math.atan2(daqui.z, daqui.x) / (2 * Math.PI);
+		ir(naRoda(meio, raio, onde), () -> correrNaRoda(praca, raio, 260 + sorte.nextInt(200)));
+		return true;
+	}
+
+	private static BlockPos naRoda(Vec3 meio, double raio, double volta) {
+		return BlockPos.containing(meio.add(Math.cos(volta * 2 * Math.PI) * raio, 0.1, Math.sin(volta * 2 * Math.PI) * raio));
 	}
 
 	/** Vai até alguém que está parado e sozinho, se há lugar do lado. */

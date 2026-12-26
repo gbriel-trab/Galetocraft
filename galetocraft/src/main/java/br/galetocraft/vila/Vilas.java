@@ -82,6 +82,8 @@ public final class Vilas {
 		PlacaBlock.registrar();
 		PayloadTypeRegistry.playS2C().register(Achou.TIPO, Achou.CODEC);
 		Povo.registrar();
+		Compadre.registrar();
+		Coro.registrar();
 		Calcamento.registrar();
 		ChaoDoLugar.registrar();
 		BuscaDeVilas.registrar();

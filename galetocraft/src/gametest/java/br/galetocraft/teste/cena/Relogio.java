@@ -1,14 +1,17 @@
 package br.galetocraft.teste.cena;
 
 import java.util.List;
+import java.util.function.Consumer;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.commands.FillBiomeCommand;
 import net.minecraft.world.level.biome.Biome;
+import org.jspecify.annotations.Nullable;
 
 /** Faz o tempo do mundo correr depressa nas cenas compridas e troca o bioma em volta. */
 final class Relogio {
@@ -19,17 +22,27 @@ final class Relogio {
 
 	/** O servidor vive estes ticks de verdade, um por um, mas o jogador só desenha um quadro a cada {@value #PASSO}. */
 	static void acelerar(Palco palco, int ticks) {
+		acelerar(palco, ticks, null);
+	}
+
+	/** O mesmo, olhando o mundo depois de cada tick. */
+	static void acelerar(Palco palco, int ticks, @Nullable Consumer<MinecraftServer> olhando) {
 		for (int feito = 0; feito < ticks;) {
 			final int agora = Math.min(PASSO, ticks - feito);
 			feito += 1 + palco.servidor.<Integer, RuntimeException>computeOnServer(s -> {
 				// a ferramenta de teste cai se o servidor passar 10 segundos sem falar com o cliente: pára antes, com a máquina cheia
 				final long ate = System.nanoTime() + 3_000_000_000L;
 				int i = 0;
-				for (; i < agora - 1 && System.nanoTime() < ate; i++)
+				for (; i < agora - 1 && System.nanoTime() < ate; i++) {
 					s.tickServer(() -> true);
+					if (olhando != null)
+						olhando.accept(s);
+				}
 				return i;
 			});
 			palco.esperar(1);
+			if (olhando != null)
+				palco.servidor.<RuntimeException>runOnServer(olhando::accept);
 		}
 	}
 

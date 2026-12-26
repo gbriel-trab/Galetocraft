@@ -7,14 +7,24 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.TreeMap;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import java.util.stream.LongStream;
 import java.util.stream.Stream;
 
+import br.galetocraft.captura.EquipeTreinador.Guardado;
+import br.galetocraft.casa.Moradores;
+import br.galetocraft.casa.PoleiroMemoria;
+import br.galetocraft.entidade.GaloEntity;
+import br.galetocraft.trabalho.base.Ponto;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -25,6 +35,7 @@ import net.minecraft.world.level.levelgen.structure.BoundingBox;
 import net.minecraft.world.level.levelgen.structure.PoolElementStructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructurePiece;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /** Abre às cenas de teste (que ficam em outro pacote) o que as vilas guardam para si. */
@@ -34,6 +45,82 @@ public final class AcessoVilas {
 		public BlockPos posto() {
 			return oficio == null ? onde : onde.relative(frente.getOpposite());
 		}
+	}
+
+	/**
+	 * Um galeto que mora na vila, como está agora.
+	 *
+	 * @param faz    o serviço dele ("" = nenhum; "lampiao" = é a vez dele nas luzes do largo)
+	 * @param coisa  onde fica aquilo em que ele trabalha
+	 * @param chegou está no lugar, trabalhando
+	 * @param leva   o que tem na cabeça ("" = nada)
+	 */
+	public record DoPoleiro(GaloEntity corpo, boolean doLargo, String faz, @Nullable Vec3 coisa, boolean chegou, String leva) {}
+
+	/** Os galetos dos poleiros que estão nesta caixa. */
+	public static List<DoPoleiro> galetos(ServerLevel mundo, BoundingBox caixa) {
+		return poleiros(mundo, caixa).flatMap(p -> p.corpos().stream().map(c -> {
+			final Guardado g = p.quemE(c);
+			final Ponto ponto = g == null ? null : p.lidaDaVila().ponto(g.id());
+			return new DoPoleiro(c, p.doLargo(), ponto == null ? "" : ponto instanceof Lampioes.Lampiao ? "lampiao" : ponto.talento().id(), ponto == null ? null : ponto.foco(),
+					ponto != null && p.lida().quemEsta(ponto).contains(c), c.levando().isEmpty() ? "" : BuiltInRegistries.ITEM.getKey(c.levando().getItem()).getPath());
+		})).toList();
+	}
+
+	/** Uma pessoa da vila e o galeto que mora com ela, os dois na rua. */
+	public record Par(PovoEntity pessoa, GaloEntity galeto, boolean deBanca, boolean noBalcao, boolean crianca, boolean naPorta, boolean brincando) {}
+
+	public static List<Par> pares(ServerLevel mundo) {
+		return acordados(mundo).stream().filter(p -> p.rotina != null && p.rotina.compadre != null && p.rotina.compadre.corpo() != null).map(p -> {
+			final Compadre c = p.rotina.compadre;
+			return new Par(p, c.corpo(), c.deBanca(), p.rotina instanceof Vendedor v && v.noBalcao(), p.rotina.crianca(), c.naPorta(), c.brincando());
+		}).toList();
+	}
+
+	/** Quantas pessoas acordadas têm um galeto, com ele à vista ou não. */
+	public static long comGaleto(ServerLevel mundo) {
+		return acordados(mundo).stream().filter(p -> p.rotina != null && p.rotina.compadre != null).count();
+	}
+
+	/** Começa já um pega-pega, se há lugar no largo e ela está à toa: sentada ou andando, ela ainda não decide o que fazer. */
+	public static boolean brincar(PovoEntity crianca) {
+		return crianca.rotina instanceof Morador m && m.sozinha() && !crianca.sentado() && crianca.vila() != null && m.brincar((ServerLevel) crianca.level(), crianca.vila());
+	}
+
+	/** Vai para casa agora, como se o dia dela tivesse acabado. */
+	public static void paraCasa(PovoEntity p) {
+		p.rotina.voltarParaCasa((ServerLevel) p.level());
+	}
+
+	/** Alguém venceu uma Rinha aqui. */
+	public static void festejar(ServerLevel mundo, Vec3 onde) {
+		Coro.festejar(mundo, onde);
+	}
+
+	/** Este galeto da vila acabou de começar um golpe? */
+	public static boolean bateu(ServerLevel mundo, GaloEntity quem) {
+		return Moradores.poleiros(mundo).filter(PoleiroMemoria::daVila).anyMatch(p -> p.quemE(quem) instanceof Guardado g && p.lidaDaVila().ponto(g.id()) instanceof Ponto onde
+				&& LongStream.rangeClosed(mundo.getGameTime() - 3, mundo.getGameTime()).anyMatch(onde::golpe));
+	}
+
+	/** Quantos lugares de trabalho os poleiros desta caixa conhecem, por trabalho. */
+	public static Map<String, Long> servicos(ServerLevel mundo, BoundingBox caixa) {
+		return poleiros(mundo, caixa).flatMap(p -> p.lidaDaVila().pontos().stream()).collect(Collectors.groupingBy(p -> p.talento().id(), TreeMap::new, Collectors.counting()));
+	}
+
+	private static Stream<PoleiroMemoria> poleiros(ServerLevel mundo, BoundingBox caixa) {
+		return Moradores.poleiros(mundo).filter(p -> p.daVila() && caixa.isInside(p.getBlockPos()));
+	}
+
+	/** Quantos lampiões do largo estão acesos, de quantos. */
+	public static int[] lampioes(ServerLevel mundo, BlockPos praca) {
+		final int[] n = new int[2];
+		Povo.casas(mundo).filter(c -> c.ehAPraca() && c.getBlockPos().closerThan(praca, 3)).flatMap(c -> c.lugares("luz")).forEach(l -> {
+			n[1]++;
+			if (mundo.getBlockState(l.onde()).getValue(BlockStateProperties.LIT))
+				n[0]++;
+		});
+		return n;
 	}
 
 	/** Uma rua no mundo: o primeiro bloco livre em cima dela em cada passo, contado da praça. */

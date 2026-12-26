@@ -15,6 +15,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.PathfinderMob;
@@ -200,6 +201,14 @@ public class PovoEntity extends GenteEntity {
 			entityData.set(FALA, Component.empty());
 		if (rotina != null)
 			rotina.tick(mundo);
+	}
+
+	/** De qualquer jeito que ela suma (entrou em casa, a casa acabou, ninguém mais por perto), o galeto dela vai junto. */
+	@Override
+	public void onRemoval(Entity.RemovalReason motivo) {
+		super.onRemoval(motivo);
+		if (rotina != null && rotina.compadre != null)
+			rotina.compadre.sumir(false);
 	}
 
 	@Override

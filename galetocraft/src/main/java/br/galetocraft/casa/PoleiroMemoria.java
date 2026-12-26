@@ -1,16 +1,14 @@
 package br.galetocraft.casa;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.regex.Pattern;
 
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.casa.Balaio.Presente;
-import br.galetocraft.dados.DadosGaletocraft;
-import br.galetocraft.dados.Especie;
-import br.galetocraft.galo.Individuo;
+import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.mundo.Dia;
 import br.galetocraft.mundo.PenaDourada;
 import br.galetocraft.registro.ModBlocos;
@@ -18,6 +16,10 @@ import br.galetocraft.trabalho.Talentos;
 import br.galetocraft.trabalho.base.Base;
 import br.galetocraft.trabalho.base.Turma;
 import br.galetocraft.vila.DadosDaVila;
+import br.galetocraft.vila.GaletosDaVila;
+import br.galetocraft.vila.LidaDaVila;
+import br.galetocraft.vila.Vila;
+import br.galetocraft.vila.Vilas;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.HolderLookup;
@@ -30,8 +32,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.ProblemReporter;
-import net.minecraft.util.RandomSource;
-import net.minecraft.util.Util;
 import net.minecraft.world.Containers;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Block;
@@ -42,6 +42,7 @@ import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * O que o poleiro (a metade de baixo) lembra: de quem ele é, o que há no balaio e o retrato de quem mora ali, para os moradores
@@ -57,6 +58,11 @@ public final class PoleiroMemoria extends BlockEntity {
 	/** Quantos galetos da terra moram aqui, se o poleiro é de uma vila (0 = é de um jogador). E de que estilo é a vila. */
 	private int daVila;
 	private String estilo = "";
+	private static final Pattern NO_LARGO = Pattern.compile("/praca(/|$)");
+	/** A vila em volta, e se este é o poleiro do largo dela: só enquanto o mundo está aberto. */
+	private @Nullable Vila vila;
+	private boolean olhouAVila, doLargo, completa;
+	private final LidaDaVila lidaDaVila = new LidaDaVila(this);
 	/** O que a base em volta já conquistou, e quem trabalha em quê ({@link Turma}). */
 	private Base base = Base.NOVA;
 	private final Turma turma = new Turma(this);
@@ -93,18 +99,59 @@ public final class PoleiroMemoria extends BlockEntity {
 		return daVila > 0;
 	}
 
-	/** Os galetos da vila são sempre os mesmos: saem do lugar do poleiro. */
-	private void povoar() {
-		final RandomSource sorte = RandomSource.create(Mth.getSeed(worldPosition));
-		final List<String> especies = new ArrayList<>(DadosDaVila.galetos(estilo));
-		Util.shuffle(especies, sorte);
-		final List<Guardado> l = new ArrayList<>();
-		for (int i = 0; i < daVila; i++) {
-			final Especie e = DadosGaletocraft.get().especie(especies.get(i % especies.size()));
-			l.add(new Guardado(new UUID(sorte.nextLong(), sorte.nextLong()), e.id(), Individuo.novo(e, sorte, sorte.nextIntBetweenInclusive(5, 16))));
-		}
-		retratos = List.copyOf(l);
+	/** Traz para a casa quem ainda falta: uma vila nova começa vazia, e a de um mundo antigo tinha menos galetos do que as de hoje. */
+	private void povoar(ServerLevel mundo) {
+		if (completa)
+			return;
+		completa = true;
+		final Vila vila = vila();
+		final List<Guardado> todos = GaletosDaVila.completar(retratos, GaletosDaVila.semente(worldPosition), daVila,
+				vila == null ? Math.max(daVila, retratos.size()) : Math.max(retratos.size(), DadosDaVila.galetos(vila.tamanho(), doLargo(), daVila)), DadosDaVila.galetos(estilo), doLargo());
+		if (todos.equals(retratos))
+			return;
+		retratos = todos;
 		setChanged();
+	}
+
+	/** A vila deste poleiro (null = é de um jogador, ou alguém o pôs fora de uma vila). */
+	public @Nullable Vila vila() {
+		olharAVila();
+		return vila;
+	}
+
+	/** É o poleiro do largo, e não o dos fundos? */
+	public boolean doLargo() {
+		olharAVila();
+		return doLargo;
+	}
+
+	private void olharAVila() {
+		if (olhouAVila || !daVila() || !(level instanceof ServerLevel mundo))
+			return;
+		olhouAVila = true;
+		vila = Vilas.daqui(mundo, worldPosition);
+		final Vilas.Peca peca = vila == null ? null : Vilas.peca(mundo, worldPosition);
+		doLargo = peca != null && NO_LARGO.matcher(peca.caminho()).find();
+	}
+
+	/** O trabalho de quem mora no poleiro de uma vila. */
+	public LidaDaVila lidaDaVila() {
+		return lidaDaVila;
+	}
+
+	/** Os corpos de quem mora aqui e está no mundo agora. */
+	public List<GaloEntity> corpos() {
+		return vida.corpos();
+	}
+
+	/** De quem é este corpo (null = não mora aqui). */
+	public @Nullable Guardado quemE(GaloEntity corpo) {
+		return vida.quemE(corpo);
+	}
+
+	/** Até onde quem mora aqui vai trabalhar. */
+	double alcance() {
+		return daVila() ? DadosDaVila.SERVICO_ATE : turma.postos().isEmpty() ? 0 : base.raio();
 	}
 
 	public Base base() {
@@ -173,6 +220,7 @@ public final class PoleiroMemoria extends BlockEntity {
 	public void tomarPosse(UUID quem, String nome) {
 		if (daVila()) { // levaram o poleiro da vila para casa
 			daVila = 0;
+			vila = null;
 			retratos = List.of();
 		}
 		dono = quem;
@@ -213,8 +261,7 @@ public final class PoleiroMemoria extends BlockEntity {
 		if (!mundo.isLoaded(worldPosition))
 			return;
 		if (daVila()) {
-			if (retratos.isEmpty())
-				povoar();
+			povoar(mundo);
 			return; // o que eles acham é da vila
 		}
 		final Balaio.Conta nova = balaio.em(Dia.hoje(mundo), retratos, mundo.getRandom());
@@ -270,6 +317,7 @@ public final class PoleiroMemoria extends BlockEntity {
 		balaio = entrada.read("balaio", Balaio.Conta.CODEC).orElse(Balaio.Conta.VAZIA);
 		daVila = Mth.clamp(entrada.getIntOr("da_vila", 0), 0, 6);
 		estilo = entrada.getStringOr("estilo", "");
+		completa = olhouAVila = false;
 		base = entrada.read("base", Base.CODEC).orElse(Base.NOVA);
 	}
 

@@ -1,5 +1,6 @@
 package br.galetocraft.vila;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -7,6 +8,7 @@ import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.texto.Textos;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -29,11 +31,13 @@ abstract class Rotina {
 	private enum Passo {
 		PARADO, ANDANDO,
 		/** Indo sem caminho, de um ponto a outro bem perto: sentando, levantando ou passando por uma porta. */
-		PUXANDO, SENTADO
+		PUXANDO, SENTADO,
+		/** De pega-pega com o galeto dela, numa roda. */
+		CORRENDO
 	}
 
-	/** Blocos por segundo: gente passeando. */
-	private static final double DEVAGAR = 2.1;
+	/** Blocos por segundo: gente passeando, e criança correndo. */
+	private static final double DEVAGAR = 2.1, CORRENDO = 3.3;
 	/** Desiste de um caminho que não acaba, e de uma casa que não se alcança. */
 	private static final int CAMINHO = 1200, CASA = 1800;
 	private static final int ACENO = 40, OI = 70;
@@ -82,6 +86,11 @@ abstract class Rotina {
 	/** Está sendo posta no lugar em vez de andar até ele: quem chega de longe já encontra a rua com gente. */
 	private boolean aparecendo;
 
+	/** O galeto que mora com ela (null = ela não tem). */
+	final @Nullable Compadre compadre;
+	private Vec3 roda = Vec3.ZERO, antes = Vec3.ZERO;
+	private double raio;
+
 	Rotina(PovoEntity eu, LugarMemoria casa, int vaga) {
 		this.eu = eu;
 		this.casa = casa;
@@ -92,6 +101,7 @@ abstract class Rotina {
 		for (PathType t : new PathType[] { PathType.WATER, PathType.WATER_BORDER, PathType.DANGER_FIRE, PathType.DAMAGE_FIRE, PathType.LAVA, PathType.DOOR_WOOD_CLOSED,
 				PathType.DOOR_OPEN, PathType.FENCE, PathType.TRAPDOOR, PathType.DANGER_TRAPDOOR })
 			eu.setPathfindingMalus(t, -1);
+		this.compadre = Compadre.de(this);
 	}
 
 	/** A pessoa está à toa e a pausa acabou: o que ela faz agora? */
@@ -114,6 +124,15 @@ abstract class Rotina {
 
 	boolean voltando() {
 		return voltando;
+	}
+
+	/** Fora de casa, e não no meio de uma porta. */
+	boolean naRua() {
+		return passo != Passo.PUXANDO;
+	}
+
+	boolean crianca() {
+		return Povos.crianca(eu.cara());
 	}
 
 	/** Parada e sem companhia: dá para ir falar com ela. */
@@ -153,9 +172,13 @@ abstract class Rotina {
 			}
 			case ANDANDO -> andar(mundo, agora);
 			case PUXANDO -> deslizar(mundo, agora);
+			case CORRENDO -> correr(agora);
 		}
-		if (!eu.isRemoved())
-			olhar(mundo, agora);
+		if (eu.isRemoved())
+			return;
+		olhar(mundo, agora);
+		if (compadre != null)
+			compadre.tick(mundo);
 	}
 
 	/** Põe esta pessoa onde ela estaria a esta hora. */
@@ -267,7 +290,40 @@ abstract class Rotina {
 	}
 
 	private double modificador() {
-		return Math.sqrt(DEVAGAR / GaloEntity.K_VELOCIDADE) / eu.getAttributeValue(Attributes.MOVEMENT_SPEED);
+		return Math.sqrt((passo == Passo.CORRENDO ? CORRENDO : DEVAGAR) / GaloEntity.K_VELOCIDADE) / eu.getAttributeValue(Attributes.MOVEMENT_SPEED);
+	}
+
+	/** De pega-pega em volta deste ponto, por este tempo: ela já está na roda, e o galeto dela corre na frente. */
+	void correrNaRoda(BlockPos meio, double raio, int ticks) {
+		passo = Passo.CORRENDO;
+		roda = meio(meio);
+		this.raio = raio;
+		antes = eu.position().add(9, 0, 0);
+		desde = eu.level().getGameTime();
+		ate = desde + ticks;
+		lugar = null;
+	}
+
+	private void correr(long agora) {
+		final boolean presa = (agora - desde) % 20 == 0 && eu.position().closerThan(antes, 0.8); // alguém pôs um bloco no meio da roda
+		if ((agora - desde) % 20 == 0)
+			antes = eu.position();
+		if (agora < ate && !presa) {
+			final double aqui = Math.atan2(eu.getZ() - roda.z, eu.getX() - roda.x);
+			final Vec3 la = naRoda(aqui + 1.3 / raio);
+			eu.getMoveControl().setWantedPosition(la.x, la.y, la.z, modificador());
+			compadre.correrPara(naRoda(aqui + 3.6 / raio));
+			return;
+		}
+		eu.getMoveControl().setWait();
+		compadre.cansou();
+		parou(eu.blockPosition());
+		ficar(100);
+		acenar(60);
+	}
+
+	private Vec3 naRoda(double angulo) {
+		return roda.add(Math.cos(angulo) * raio, 0, Math.sin(angulo) * raio);
 	}
 
 	// ---------------------------------------------------------------- onde não há caminho: assento e porta
@@ -432,10 +488,17 @@ abstract class Rotina {
 		porta = p;
 		destino = lugar = p.batente();
 		folha(mundo, p, true);
-		puxar(dentro(p), p.dentro().toYRot(), 16, () -> {
-			folha(mundo, p, false);
-			eu.discard();
-		});
+		puxar(dentro(p), p.dentro().toYRot(), 16, () -> esperarNaPorta(mundo, p));
+	}
+
+	/** Com a porta aberta e um passo mais para dentro, até o galeto dela entrar também. */
+	private void esperarNaPorta(ServerLevel mundo, Povo.Porta p) {
+		if (compadre != null && compadre.entrando(mundo, p)) {
+			puxar(fundo(mundo, p), p.dentro().toYRot(), 8, () -> esperarNaPorta(mundo, p));
+			return;
+		}
+		folha(mundo, p, false);
+		eu.discard();
 	}
 
 	/** Começa o dia do lado de dentro da porta e sai por ela. */
@@ -443,10 +506,22 @@ abstract class Rotina {
 		porta = p;
 		destino = lugar = p.fora();
 		folha(mundo, p, true);
-		puxar(meio(p.fora()), p.dentro().getOpposite().toYRot(), 16, () -> {
+		final float giro = p.dentro().getOpposite().toYRot();
+		final Runnable sair = () -> puxar(meio(p.fora()), giro, 16, () -> {
 			folha(mundo, p, false);
 			depois.run();
 		});
+		if (compadre != null && compadre.sair(mundo, p)) { // ele sai na frente
+			eu.setPos(fundo(mundo, p));
+			puxar(dentro(p), giro, Compadre.NA_PORTA, sair);
+		} else
+			sair.run();
+	}
+
+	/** Um passo para dentro de casa, se o móvel deixa: dali ela espera o galeto dela passar pela porta. */
+	private static Vec3 fundo(ServerLevel mundo, Povo.Porta p) {
+		final BlockPos perto = p.batente().relative(p.dentro()), longe = perto.relative(p.dentro());
+		return livre(mundo, perto) ? meio(livre(mundo, longe) ? longe : perto) : dentro(p);
 	}
 
 	/** O ponto do lado de dentro de uma porta de onde alguém sai. */
@@ -460,8 +535,10 @@ abstract class Rotina {
 			d.setOpen(null, mundo, b, p.batente(), aberta);
 	}
 
-	/** Ela some no meio de uma porta (todos foram embora): a porta não fica aberta. */
+	/** Ela some no meio de uma porta (todos foram embora): a porta não fica aberta, e o galeto dela vai junto. */
 	void fechar() {
+		if (compadre != null)
+			compadre.sumir(false);
 		if (porta != null && passo == Passo.PUXANDO && eu.level() instanceof ServerLevel mundo && mundo.isLoaded(porta.batente()))
 			folha(mundo, porta, false);
 	}
@@ -508,13 +585,23 @@ abstract class Rotina {
 			proximaFala = agora + FALA;
 		} else if (perto != null && par instanceof Morador && sorte.nextInt(3) == 0 && Povo.podeOuvir(perto.getUUID(), agora, 2 * FALA)) {
 			minhaVez = true;
-			prosa = DadosDaVila.prosa(eu.estilo(), sorte);
-			eu.dizer(Textos.t(prosa + ".a"));
+			final Component galeto = sorte.nextInt(3) == 0 ? deQuemSeFala(mundo) : null;
+			prosa = galeto != null ? DadosDaVila.prosaDeGaleto(sorte) : DadosDaVila.prosa(eu.estilo(), sorte);
+			eu.dizer(galeto != null ? Textos.t(prosa + ".a", galeto) : Textos.t(prosa + ".a"));
 			proximaFala = agora + FALA;
 		} else
 			proximaFala = agora + GESTO + sorte.nextInt(GESTO);
 		eu.gesticular(minhaVez);
 		par.eu.gesticular(!minhaVez);
+	}
+
+	/** Um galeto que as duas conhecem: "o Teimoso", que mora no poleiro da vila ou com uma delas. */
+	private @Nullable Component deQuemSeFala(ServerLevel mundo) {
+		final List<Component> l = new ArrayList<>(GaletosDaVila.nomes(mundo, casa.vila()));
+		for (Rotina r : List.of(this, par))
+			if (r.compadre != null)
+				l.add(r.compadre.comArtigo());
+		return l.isEmpty() ? null : l.get(sorte.nextInt(l.size()));
 	}
 
 	// ---------------------------------------------------------------- olhar, acenar e falar

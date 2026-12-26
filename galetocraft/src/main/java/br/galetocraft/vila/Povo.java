@@ -261,8 +261,9 @@ final class Povo {
 	/** As luzes não esperam ninguém chegar perto: de longe já se vê a vila acesa. */
 	private static void luzes(ServerLevel mundo, LugarMemoria casa, int hora) {
 		final boolean noite = casa.ehAPraca() ? hora >= SEIS_DA_TARDE - 300 && hora < 23300 : janelaAcesa(casa, hora);
+		final boolean aMao = casa.ehAPraca() && mundo.getGameTime() < casa.aMao; // os galetos estão nisso
 		for (Marca.Lugar l : casa.lugares())
-			if (l.tipo().equals("luz"))
+			if (l.tipo().equals("luz") && !aMao)
 				acender(mundo, l.onde(), noite);
 			else if (l.tipo().equals("fogo")) // o fogão acende com o dia e apaga depois do jantar
 				acender(mundo, l.onde(), hora > 23300 - casa.semente(2) % 600 || hora < 14500);

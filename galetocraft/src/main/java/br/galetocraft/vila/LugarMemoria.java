@@ -43,6 +43,8 @@ public final class LugarMemoria extends BlockEntity {
 	long proxima;
 	/** A última hora do dia em que olhou o relógio (para o sino), −1 = ainda não olhou. */
 	int relogio = -1;
+	/** Se este é o ladrilho da praça: até quando um galeto está acendendo ou apagando os lampiões, um por um ({@link Lampioes}). */
+	long aMao;
 	/** Se este é o ladrilho da praça e há Rinha nela: o meio da arena. */
 	@Nullable Vec3 rinha;
 
