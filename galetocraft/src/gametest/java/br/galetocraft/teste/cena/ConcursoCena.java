@@ -183,17 +183,21 @@ public final class ConcursoCena implements CenaNoJogo, Reabre {
 		palco.esperar(6);
 	}
 
+	private String aviso() {
+		final Component a = palco.noCliente(mc -> ((GuiAcesso) mc.gui).galetocraft$aviso());
+		return a == null ? "" : a.getString();
+	}
+
 	private void recusa(String chave, Object... args) {
 		clicar();
-		final Component a = palco.noCliente(mc -> ((GuiAcesso) mc.gui).galetocraft$aviso());
-		palco.conferirIgual(palco.noCliente(mc -> Textos.s(chave, args)), a == null ? "" : a.getString(), "o caixote responde " + chave);
+		palco.conferirIgual(palco.noCliente(mc -> Textos.s(chave, args)), aviso(), "o caixote responde " + chave);
 		palco.conferirIgual("nenhuma", palco.tela(), "e não abre nada");
 	}
 
 	private boolean abrir() {
 		clicar();
 		final boolean abriu = palco.esperarAte(40, () -> tem("cantar"));
-		palco.conferir(abriu, "um clique no caixote abre a inscrição: " + palco.tela());
+		palco.conferir(abriu, "um clique no caixote abre a inscrição: " + palco.tela() + " " + aviso());
 		return abriu;
 	}
 
@@ -604,6 +608,7 @@ public final class ConcursoCena implements CenaNoJogo, Reabre {
 		}
 		palco.conferir(ate(200, c -> c.testeFase() == Fase.FIM), "acabou");
 		botao("voltar");
+		palco.conferir(palco.esperarAte(40, () -> fase() == Fase.FORA), "e o largo volta a ser da vila");
 		ficou = palco.noServidor(p -> AcessoCanto.tabua(p.level(), praca).campeao());
 		palco.conferir(!ficou.vazio(), "a tábua tem nome: " + ficou);
 		palco.fazerNoServidor(p -> Canto.testeEsquecer(p.level()));
@@ -620,7 +625,7 @@ public final class ConcursoCena implements CenaNoJogo, Reabre {
 		palco.esperar(40);
 		palco.conferirIgual(ficou, palco.noServidor(p -> AcessoCanto.tabua(p.level(), praca) == null ? null : AcessoCanto.tabua(p.level(), praca).campeao()), "a tábua é a mesma");
 		largoVazio("ao reabrir");
-		palco.conferirIgual(0, palco.noServidor(p -> (int) p.level().getEntitiesOfClass(PovoEntity.class, largo(6), e -> e.position().closerThan(meio(), 4.6) && e.getNavigation().isDone()).size()), "nem os donos");
+		palco.conferirIgual(0, palco.noServidor(p -> (int) p.level().getEntitiesOfClass(PovoEntity.class, largo(6), AcessoCanto::deFora).size()), "nem os donos");
 		palco.conferirIgual("nenhuma", palco.tela(), "nenhuma tela");
 		if (abrir()) // fechar o jogo não gasta a vez
 			palco.fazerNoCliente(mc -> mc.setScreen(null));
