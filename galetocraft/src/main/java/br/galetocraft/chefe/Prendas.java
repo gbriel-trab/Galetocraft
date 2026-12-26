@@ -30,8 +30,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * O que ganha quem ajudou a vencer um galeto que é de todos. Quem não está no jogo na hora não perde nada: a prenda espera por ele no mundo
- * e é entregue quando ele volta.
+ * O que ganha quem ajudou a vencer um galeto que é de todos, ou uma vila. Quem não está no jogo na hora não perde nada: a prenda espera por
+ * ele no mundo e é entregue quando ele volta.
  */
 public final class Prendas {
 	/** @param lutaram os galetos dele que entraram em campo */
@@ -42,7 +42,7 @@ public final class Prendas {
 
 	/**
 	 * @param frase  o texto do aviso: "mutirao.premio", com a vila e a lista do que veio
-	 * @param trofeu o desenho para o estandarte
+	 * @param trofeu o desenho para o estandarte; vazio = nenhum
 	 * @param itens  do mod: "buuz", "rede"
 	 * @param luta   a XP que a Rinha não deu, porque ele já não estava em campo quando o outro caiu
 	 */
@@ -100,7 +100,8 @@ public final class Prendas {
 			p.getInventory().placeItemBackInInventory(item);
 		}
 		Recados.avisar(p, Recados.Assunto.CHEFE, Textos.t(q.frase(), q.vila(), nomes), ChatFormatting.GREEN, false, null);
-		Trofeus.ganhar(p, q.trofeu());
+		if (!q.trofeu().isEmpty())
+			Trofeus.ganhar(p, q.trofeu());
 		q.luta().ifPresent(l -> XpBando.ajudou(p, DadosGaletocraft.get().especie(l.especie()), l.nivel(), l.lutaram()));
 	}
 

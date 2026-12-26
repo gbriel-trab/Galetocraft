@@ -61,6 +61,9 @@ public abstract class Chefe {
 
 	// ------------------------------------------------------------------ o que cada chefe escreve
 
+	/** O campo está pronto, e ninguém entrou nele ainda. */
+	void aoArmar(Rinha r) {}
+
 	/** Os dois já entraram em campo, e a primeira rodada vai começar. */
 	void aoComecar(Rinha r) {}
 
@@ -118,6 +121,11 @@ public abstract class Chefe {
 	/** Ele age nesta rodada? */
 	boolean age() {
 		return parado == 0;
+	}
+
+	/** Quem está em campo do lado de lá passa esta rodada sem agir? */
+	boolean quieto(Rinha r) {
+		return r.adv == quem && !age();
 	}
 
 	/** Fim da rodada: se o Vigor dele parou num risco, a luta muda. */

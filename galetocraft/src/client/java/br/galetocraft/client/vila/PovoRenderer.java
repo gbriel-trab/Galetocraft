@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.client.Balao;
@@ -12,6 +13,7 @@ import br.galetocraft.client.gente.CorpoDeGente;
 import br.galetocraft.client.gente.GenteRenderer;
 import br.galetocraft.client.gente.ModeloDeGente;
 import br.galetocraft.desafio.Chave;
+import br.galetocraft.evento.CenaDoTrio;
 import br.galetocraft.vila.Aprendizes;
 import br.galetocraft.vila.Oficio;
 import br.galetocraft.vila.PovoDoMundo;
@@ -57,6 +59,8 @@ public class PovoRenderer extends GenteRenderer<PovoEntity, PovoRenderer.Estado,
 		public @Nullable BlockState lanterna;
 		/** De touca de dormir: o chapéu e o cabelo de cima não aparecem. */
 		public boolean touca;
+		/** Quanto do tombo já foi: 0 = em pé, 1 = de cara no chão. */
+		float tombo;
 		public List<FormattedCharSequence> fala;
 		/** O que ela leva às costas fica de fora: está sentada, montada ou já arrumou tudo. */
 		public boolean semCarga;
@@ -71,6 +75,7 @@ public class PovoRenderer extends GenteRenderer<PovoEntity, PovoRenderer.Estado,
 		/** De pé, parado e calado: o retrato das telas. */
 		public void paraRetrato() {
 			sentado = acenando = trabalhando = conversando = false;
+			tombo = 0;
 			lanterna = null;
 			fala = null;
 		}
@@ -119,6 +124,13 @@ public class PovoRenderer extends GenteRenderer<PovoEntity, PovoRenderer.Estado,
 			}
 			if (e.acenando)
 				acenar(rightArm, e.ageInTicks, e.yRot);
+			if (e.tombo > 0) { // os braços vão na frente, e as pernas ainda correm
+				rightArm.xRot = Mth.lerp(e.tombo, rightArm.xRot, -2.7f);
+				leftArm.xRot = Mth.lerp(e.tombo, leftArm.xRot, -2.5f);
+				rightLeg.xRot = Mth.sin(e.ageInTicks * 0.8f) * 0.35f * e.tombo;
+				leftLeg.xRot = -rightLeg.xRot;
+				head.xRot = Mth.lerp(e.tombo, head.xRot, -0.5f);
+			}
 		}
 	}
 
@@ -136,6 +148,8 @@ public class PovoRenderer extends GenteRenderer<PovoEntity, PovoRenderer.Estado,
 			Aprendizes.caras(povo).forEach(cara -> registrar(doMundo(cara)));
 		}
 		registrar(doMundo(Chave.ESPANTALHO));
+		for (String cara : CenaDoTrio.CARAS)
+			registrar(doMundo(cara));
 	}
 
 	protected static void registrar(String quem) {
@@ -198,6 +212,8 @@ public class PovoRenderer extends GenteRenderer<PovoEntity, PovoRenderer.Estado,
 		estado.trabalhando = pessoa.trabalhando();
 		estado.conversando = pessoa.gesticulando();
 		estado.lanterna = LanternaNaMao.de(pessoa);
+		estado.semCarga = pessoa.semCarga();
+		estado.tombo = pessoa.tombo(tick);
 		final Component fala = Minecraft.getInstance().screen == null ? pessoa.fala() : Component.empty();
 		estado.fala = fala.getString().isEmpty() ? null : getFont().split(fala, Balao.LARGURA);
 		estado.nome = pessoa.getCustomName();
@@ -237,6 +253,10 @@ public class PovoRenderer extends GenteRenderer<PovoEntity, PovoRenderer.Estado,
 	protected void setupRotations(Estado estado, PoseStack pose, float giro, float escala) {
 		super.setupRotations(estado, pose, giro, escala);
 		pose.translate(0, -desce(estado), 0);
+		if (estado.tombo > 0) { // tomba em volta dos pés, e a barriga fica em cima do chão, não dentro dele
+			pose.translate(0, 0.16f * estado.tombo, 0);
+			pose.mulPose(Axis.XP.rotationDegrees(-86 * Mth.square(estado.tombo)));
+		}
 	}
 
 	/** Quanto o corpo de quem está sentado desce para a coxa encostar no assento. A criança tem a perna curta: ela sobe. */

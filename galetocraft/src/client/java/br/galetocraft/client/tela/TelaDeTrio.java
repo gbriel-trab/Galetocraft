@@ -29,7 +29,7 @@ import org.jspecify.annotations.Nullable;
  */
 public abstract class TelaDeTrio extends TelaBase {
 	static final int LARGURA = 380, ALTURA = 216, CARTA_A = 80, VAGA = 33;
-	private static final int CARTA_L = 94, CELULA = 28, COLUNAS = 8, LINHAS = 3, FIGURA = 24;
+	private static final int CARTA_L = 94, CELULA = 28, COLUNAS = 8, FIGURA = 24;
 
 	private final List<UUID> time = new ArrayList<>();
 	private int fila;
@@ -68,7 +68,21 @@ public abstract class TelaDeTrio extends TelaBase {
 	}
 
 	final int y0() {
-		return (height - ALTURA) / 2 + 6;
+		return (height - altura()) / 2 + 6;
+	}
+
+	int altura() {
+		return ALTURA;
+	}
+
+	/** Um espaço a mais entre as cartas e o time, para quem tem o que escrever ali. */
+	int faixa() {
+		return 0;
+	}
+
+	/** Quantas fileiras de galetos a grade mostra de uma vez. */
+	int linhas() {
+		return 3;
 	}
 
 	private int cartaX(int i) {
@@ -76,7 +90,7 @@ public abstract class TelaDeTrio extends TelaBase {
 	}
 
 	private int baixo() {
-		return y0() + 14 + CARTA_A + 8;
+		return y0() + 14 + CARTA_A + 8 + faixa();
 	}
 
 	final int vagaX(int i) {
@@ -88,7 +102,7 @@ public abstract class TelaDeTrio extends TelaBase {
 	}
 
 	final int botaoY() {
-		return vagaY() + VAGA + 24;
+		return gradeY() + linhas() * CELULA - 27;
 	}
 
 	private int gradeX() {
@@ -186,11 +200,11 @@ public abstract class TelaDeTrio extends TelaBase {
 	private @Nullable Guardado grade(GuiGraphics g, int mx, int my) {
 		final List<Guardado> todos = equipe().todos();
 		Guardado aceso = null;
-		fila = rolagem.medir((todos.size() + COLUNAS - 1) / COLUNAS, LINHAS);
+		fila = rolagem.medir((todos.size() + COLUNAS - 1) / COLUNAS, linhas());
 		final int gx = gradeX(), gy = gradeY(), bando = equipe().equipe().size();
-		g.renderOutline(gx - 1, gy - 1, COLUNAS * CELULA + 2, LINHAS * CELULA + 2, 0xFF1A0E08);
+		g.renderOutline(gx - 1, gy - 1, COLUNAS * CELULA + 2, linhas() * CELULA + 2, 0xFF1A0E08);
 		toque.lista(rolagem);
-		for (int i = 0; i < COLUNAS * LINHAS; i++) {
+		for (int i = 0; i < COLUNAS * linhas(); i++) {
 			final int k = fila * COLUNAS + i, cx = gx + i % COLUNAS * CELULA, cy = gy + i / COLUNAS * CELULA;
 			final Guardado q = k < todos.size() ? todos.get(k) : null;
 			final int vez = q == null ? -1 : time.indexOf(q.id());
@@ -210,7 +224,7 @@ public abstract class TelaDeTrio extends TelaBase {
 		}
 		toque.lista(null);
 		if (rolagem.ate() > 0)
-			rolagem.espiga(g, toque, gx + COLUNAS * CELULA + 3, gy, LINHAS * CELULA);
+			rolagem.espiga(g, toque, gx + COLUNAS * CELULA + 3, gy, linhas() * CELULA);
 		return aceso;
 	}
 

@@ -171,6 +171,11 @@ def graos():
         for x, c in enumerate(l):
             t.p(x, y, "milho", int(c))
     gravar(t.imagem(), ATIVOS / "textures/misc/milho.png")
+    # e o de qualquer cor, para o saco furado do Trio: o jogo pinta com a do que a vila guarda
+    im = t.imagem().convert("RGBA")
+    claro = max(sum(p[:3]) for p in im.getdata())
+    im.putdata([(c, c, c, p[3]) for p in im.getdata() for c in (round(255 * (0.25 + 0.75 * sum(p[:3]) / claro)),)])
+    gravar(im, ATIVOS / "textures/misc/grao.png")
 
 
 def cafe():

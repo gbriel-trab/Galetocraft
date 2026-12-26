@@ -328,6 +328,8 @@ final class Rinha {
 				c.campo = campo;
 				c.folegoAoEntrar = Mote.folego(mote);
 			}
+		if (chefe != null)
+			chefe.aoArmar(this);
 	}
 
 	/** Ensaio: quem escolhe o golpe do adversário (null = a IA do jogo). */
@@ -579,7 +581,7 @@ final class Rinha {
 			passoFinal();
 			return;
 		}
-		final boolean quieto = chefe != null && adv == chefe.quem && !chefe.age();
+		final boolean quieto = chefe != null && chefe.quieto(this);
 		final int trocaAdv = escolhaAdv != null || quieto ? -1 : trocaDoMestre();
 		final Golpe golpeAdv = quieto ? null : escolhaAdv != null ? escolhaAdv.apply(this) : escolherGolpeIA();
 		// Mira anatômica: guarda e mira de cada lado (as do selvagem são escolhidas aqui, em segredo)
@@ -948,6 +950,18 @@ final class Rinha {
 				trocarAdv(i, t("chefe.chama", adv.nome()), t("chefe.ajudante", advs.get(i).nome()));
 				return true;
 			}
+		return false;
+	}
+
+	/** O galeto em campo sai, e entra o seguinte da roda, queiram ou não. Devolve false se não há outro de pé. */
+	boolean rodizio(String saiu, java.util.function.Function<Combatente, String> entrou) {
+		for (int passo = 1; passo < advs.size(); passo++) {
+			final int i = (ativoAdv + passo) % advs.size();
+			if (advs.get(i).vivo()) {
+				trocarAdv(i, saiu, entrou.apply(advs.get(i)));
+				return true;
+			}
+		}
 		return false;
 	}
 
@@ -2409,10 +2423,15 @@ final class Rinha {
 		if (Agrados.comer(c, ctx) && !ensaio())
 			EquipeTreinador.gravar(jogador, EquipeTreinador.de(jogador).mudar(c.guardado.id(), g -> g.comAgrado(null)));
 		final int chama = Agrados.matraca(c, meus, torcidaMinha.valor(), ctx);
-		if (chama > 0) {
-			torcidaEmprestada = chama;
-			animar(true, chama, ItemDeRinha.MATRACA.nome(lingua));
-		}
+		if (chama > 0)
+			animarEmprestado(chama, ItemDeRinha.MATRACA.nome(lingua));
+	}
+
+	/** A Torcida do jogador sobe por uma coisa que só vale nesta Rinha: quem corre dela não a leva para casa. */
+	void animarEmprestado(int pontos, String motivo) {
+		final int antes = torcidaMinha.valor();
+		animar(true, pontos, motivo);
+		torcidaEmprestada += torcidaMinha.valor() - antes;
 	}
 
 	/** O item agindo no mundo: migalhas dele em volta do galeto e o som que ele faz. */

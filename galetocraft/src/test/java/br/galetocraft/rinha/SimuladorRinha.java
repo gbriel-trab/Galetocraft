@@ -718,6 +718,36 @@ final class SimuladorRinha {
 		}
 	}
 
+	/** O Trio do Papo Furado, um plano de cada vez e sem plano nenhum: a graça é perder com estilo, então quem luta ganha quase sempre. */
+	static void medirTrio(int n, List<String> so) {
+		System.out.println("o Trio, no " + NIVEL + "     | bando comum | escolhido | rodadas (comum)");
+		for (int k = -1; k < Plano.values().length; k++) {
+			final Plano plano = k < 0 ? null : Plano.values()[k];
+			if (!so.isEmpty() && !so.contains(plano == null ? "sem" : plano.id()))
+				continue;
+			final double[] da = new double[3];
+			for (int modo = 0; modo < 2; modo++) {
+				final boolean escolhe = modo == 1;
+				final int[][] l = IntStream.range(0, n).parallel().mapToObj(i -> {
+					final RandomSource rnd = RandomSource.create(88_001L * i + 13);
+					final List<Especie> eles = br.galetocraft.evento.TrioRegras.N.galetos().stream().map(DadosGaletocraft.get()::especie).toList();
+					final List<Especie> meus = plano == Plano.FANTASIA ? plantel(3, rnd) : bandoContra(eles.stream().map(e -> galeto(e, NIVEL, rnd, null)).toList(), escolhe, 3, 3, rnd);
+					final List<Combatente> deles = combatentes(br.galetocraft.evento.TrioRegras.N.time(plano, meus, NIVEL, rnd));
+					final Rinha r = new Rinha(new ArrayList<>(meus.stream().map(e -> galeto(e, NIVEL, rnd, null)).toList()), deles, rnd, 0, true, Textos.Lingua.PT, plano == null ? null : plano.mote(),
+							plano == null ? null : plano.chefe());
+					r.comandante = br.galetocraft.evento.TrioRegras.N.comandante();
+					final int[] medida = new int[1];
+					return new int[] { lutar(r, null, medida, true, 300) ? 1 : 0, medida[0] };
+				}).toArray(int[][]::new);
+				for (int[] x : l) {
+					da[modo] += 100.0 * x[0] / n;
+					da[2] += modo == 0 ? (double) x[1] / n : 0;
+				}
+			}
+			System.out.printf(Locale.ROOT, "%-18s | %5.1f       | %5.1f     | %4.1f%n", plano == null ? "sem plano" : plano.id(), da[0], da[1], da[2]);
+		}
+	}
+
 	/** Um Plantel como o de quem joga: a cada três galetos, um mais raro que Caipira. */
 	private static List<Especie> plantel(int quantos, RandomSource rnd) {
 		final List<Especie> caipiras = especies().stream().filter(e -> "Comum".equals(e.raridade())).toList();
@@ -1114,6 +1144,7 @@ final class SimuladorRinha {
 					List.of(a).subList(Math.min(2, a.length), a.length));
 			case "insone" -> medirInsone(n);
 			case "copa" -> medirCopa(n);
+			case "trio" -> medirTrio(n, List.of(a).subList(Math.min(2, a.length), a.length));
 			case "velho" -> medirVelho(n, List.of(a).subList(Math.min(2, a.length), a.length));
 			case "chefes" -> medirChefes(n, List.of(a).subList(Math.min(2, a.length), a.length));
 			case "itens" -> medirItens(n, List.of(a).subList(Math.min(2, a.length), a.length));

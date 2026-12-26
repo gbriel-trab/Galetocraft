@@ -55,12 +55,14 @@ public final class Desafio {
 		/** O aprendiz de galista de uma vila. */
 		APRENDIZ,
 		/** A casa que não estava ali ontem. */
-		CASA;
+		CASA,
+		/** O Trio do Papo Furado, com o plano infalível do dia ({@link Plano}). */
+		TRIO;
 
 		/** Vale comer, e levar marmita e adereço? Onde se prova só o galeto contra o galeto, não. */
 		public boolean comAgrados() {
 			return switch (this) {
-				case TREINO, GALISTA, REVANCHE, DONO, MUTIRAO, INSONE, RUINA, APRENDIZ, CASA -> true;
+				case TREINO, GALISTA, REVANCHE, DONO, MUTIRAO, INSONE, RUINA, APRENDIZ, CASA, TRIO -> true;
 				case NOITE, ESCADA, ESPANTALHO, FIM, COPA -> false;
 			};
 		}

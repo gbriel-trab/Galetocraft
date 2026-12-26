@@ -27,6 +27,8 @@ public final class Vespera {
 		final Calendario.Evento amanha = Calendario.amanha(mundo);
 		if (amanha == Calendario.Evento.REVOADA)
 			l.add(new Noticia("revoada.amanha", Revoada.daVez(mundo, 1).nome()));
+		if (amanha == Calendario.Evento.TRIO)
+			l.add(new Noticia("trio.amanha"));
 		if (LuaCheia.hoje(mundo))
 			l.add(new Noticia("lua.hoje"));
 		if (LuaCheia.amanha(mundo))

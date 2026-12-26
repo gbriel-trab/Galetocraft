@@ -316,7 +316,7 @@ class AgradosTest {
 	void ondeOsAgradosValem() {
 		assertTrue(Agrados.valem(null), "no mato e contra o rival");
 		assertEquals(List.of(Desafio.Tipo.TREINO, Desafio.Tipo.GALISTA, Desafio.Tipo.REVANCHE, Desafio.Tipo.DONO, Desafio.Tipo.MUTIRAO, Desafio.Tipo.INSONE,
-				Desafio.Tipo.RUINA, Desafio.Tipo.APRENDIZ, Desafio.Tipo.CASA),
+				Desafio.Tipo.RUINA, Desafio.Tipo.APRENDIZ, Desafio.Tipo.CASA, Desafio.Tipo.TRIO),
 				Arrays.stream(Desafio.Tipo.values()).filter(t -> Agrados.valem(new Desafio(t, "Zeca", "Zeca", List.of(guardado(null))))).toList(),
 				"escada, espantalho, Noite, Copa e o velho do Fim são só galeto contra galeto");
 	}

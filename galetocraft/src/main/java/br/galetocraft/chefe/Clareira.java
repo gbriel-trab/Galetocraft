@@ -18,8 +18,8 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import org.jspecify.annotations.Nullable;
 
-/** Onde um chefe fica em pé: o chão mais plano, seco e aberto de um canto do mundo, com lugar para a arena em volta. */
-final class Clareira {
+/** Onde alguém que chama para a Rinha fica em pé: o chão mais plano, seco e aberto de um canto do mundo, com lugar para a arena em volta. */
+public final class Clareira {
 	/** Até onde do meio do canto ele pode ficar, de quantos em quantos blocos se olha, e o raio do chão que tem de ser bom. */
 	static final int LONGE = 28, PASSO = 2, RAIO = 5;
 	/** Quem gosta de boca de caverna fica até aqui dela, e não mais perto que o outro: a arena precisa de céu. */
@@ -105,17 +105,17 @@ final class Clareira {
 		return chegou(mundo, centro, LONGE);
 	}
 
-	static boolean chegou(ServerLevel mundo, BlockPos centro, int longe) {
+	public static boolean chegou(ServerLevel mundo, BlockPos centro, int longe) {
 		final int r = longe + RAIO;
 		return mundo.hasChunksAt(centro.getX() - r, centro.getZ() - r, centro.getX() + r, centro.getZ() + r);
 	}
 
-	/** O melhor ponto deste canto do mundo, já carregado: num destes biomas e fora das vilas. */
+	/** O melhor ponto deste canto do mundo, já carregado: num destes biomas (nenhum = em qualquer um) e fora das vilas. */
 	static @Nullable BlockPos escolher(ServerLevel mundo, BlockPos centro, List<String> biomas, boolean querBoca) {
 		return escolher(mundo, centro, LONGE, biomas, querBoca);
 	}
 
-	static @Nullable BlockPos escolher(ServerLevel mundo, BlockPos centro, int longe, List<String> biomas, boolean querBoca) {
+	public static @Nullable BlockPos escolher(ServerLevel mundo, BlockPos centro, int longe, List<String> biomas, boolean querBoca) {
 		final BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
 		final Map<ChunkPos, Boolean> deVila = new HashMap<>();
 		return melhor(new Terreno() {
@@ -128,7 +128,7 @@ final class Clareira {
 			public boolean bom(int x, int z) {
 				p.set(x, chao(x, z) - 1, z);
 				final BlockState b = mundo.getBlockState(p);
-				return b.getFluidState().isEmpty() && !b.is(BlockTags.LOGS) && !b.is(BlockTags.ICE) && Mestres.combina(mundo.getBiome(p), biomas)
+				return b.getFluidState().isEmpty() && !b.is(BlockTags.LOGS) && !b.is(BlockTags.ICE) && (biomas.isEmpty() || Mestres.combina(mundo.getBiome(p), biomas))
 						&& !deVila.computeIfAbsent(new ChunkPos(p), c -> Vilas.passaPor(mundo, c));
 			}
 

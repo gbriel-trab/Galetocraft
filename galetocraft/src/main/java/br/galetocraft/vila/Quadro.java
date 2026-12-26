@@ -201,6 +201,11 @@ public final class Quadro {
 		return true;
 	}
 
+	/** Esta pessoa espera, hoje, por alguma coisa que pediu no quadro? */
+	static boolean pediu(ServerLevel mundo, PovoEntity quem) {
+		return QuadroMemoria.abertos(mundo).flatMap(q -> q.postos().stream()).anyMatch(x -> x.deHoje() && x.feito() == 0 && QuadroMemoria.quemPediu(mundo, x.bilhete()) == quem);
+	}
+
 	/** Clicaram em alguém: se é quem pediu alguma coisa e está ao lado dela, vale como clicar na coisa. */
 	static boolean clicou(ServerPlayer p, PovoEntity quem) {
 		for (QuadroMemoria q : QuadroMemoria.abertos(p.level()).toList())
