@@ -8,6 +8,7 @@
 		"gente": "os corpos, na ordem do desenho. Idades: crianca, moca ou moco, adulta ou adulto, velha ou velho. nomes (se houver): os nomes que só aquele corpo usa, como os dos robôs",
 		"mulheres": "nomes de gente de todos os continentes; nada de rei, de profeta nem de nome com deus dentro",
 		"prato": "a comida de gente que só se acha com este povo: fome em meias coxas, e um efeito pequeno por tantos segundos",
+		"lanterna": "o bloco que a gente dele leva aceso na mão nas noites de lua cheia, pequeno",
 		"bancas": "o que a loja daquele ofício tem sempre aqui, no lugar do que tem nas outras vilas; a quantidade e o preço são os de comercio.json (o prato custa 10 Grãos)"
 	},
 	"galetos": ["quartzalo", "vagalo", "libeloco", "espinhoco", "frankoco"],
@@ -31,6 +32,7 @@
 	"mulheres": ["Aiko", "Amara", "Anouk", "Beatriz", "Elif", "Farida", "Leilani", "Linh", "Nadia", "Priya", "Ximena", "Zofia", "Camila", "Chiara", "Delfina", "Hana", "Ilse", "Kaia", "Leila", "Mei", "Mira", "Nia", "Olga", "Rania", "Samira", "Talia", "Valentina", "Yasmin", "Yuna", "Zuri"],
 	"homens": ["Akira", "Andrei", "Ayo", "Caio", "Cem", "Diego", "Farid", "Jin", "Kofi", "Lars", "Samir", "Viktor", "Bruno", "Emil", "Enzo", "Felix", "Gael", "Hugo", "Ivan", "Kai", "Kenji", "Luca", "Nilo", "Otto", "Pavel", "Sami", "Tariq", "Rui", "Tomás", "Zaki"],
 	"prato": {"id": "sorvete_de_nevoa", "fome": 6, "sustento": 0.7, "efeito": "minecraft:invisibility", "segundos": 60},
+	"lanterna": "minecraft:sea_lantern",
 	"bancas": {
 		"bodega": ["galetocraft:cafe_coado", "minecraft:torch", {"4 minecraft:copper_lantern": 20}],
 		"quitutes": ["galetocraft:sorvete_de_nevoa", "minecraft:bread", "galetocraft:cuscuz", "minecraft:honey_bottle", "galetocraft:angu_reforcado"],

@@ -44,7 +44,7 @@ public class PovoEntity extends GenteEntity {
 	private static final EntityDataAccessor<Component> FALA = SynchedEntityData.defineId(PovoEntity.class, EntityDataSerializers.COMPONENT);
 	/** O meio da praça da vila do aprendiz: com ele, o computador de cada um sabe que roupa mostrar. Vazio em todos os outros. */
 	private static final EntityDataAccessor<Optional<BlockPos>> PRACA = SynchedEntityData.defineId(PovoEntity.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
-	private static final int SENTADO = 1, ACENANDO = 2, TRABALHANDO = 4, GESTICULANDO = 8;
+	private static final int SENTADO = 1, ACENANDO = 2, TRABALHANDO = 4, GESTICULANDO = 8, LANTERNA = 16;
 	private static final int TICKS_FALA = 100;
 
 	/** A gente do povo: em cima de um tapete ainda passa por baixo de uma viga a dois blocos do chão. */
@@ -195,6 +195,15 @@ public class PovoEntity extends GenteEntity {
 
 	public boolean gesticulando() {
 		return estado(GESTICULANDO);
+	}
+
+	/** Leva uma lanterna acesa na mão que estiver livre: a do povo dela ({@link PovoDoMundo#lanterna}). */
+	public void deLanterna(boolean sim) {
+		estado(LANTERNA, sim);
+	}
+
+	public boolean deLanterna() {
+		return estado(LANTERNA);
 	}
 
 	/** Diz algo num balão por cima da cabeça, por cinco segundos. */

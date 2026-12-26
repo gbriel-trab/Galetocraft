@@ -595,6 +595,23 @@ def lugar(im):
     return contornar(im, rgba("24140A"), rgba("FFF0D8"))
 
 
+def caipiras():
+    """As espécies que atravessam o mundo na revoada (src/main/java/.../evento/Revoada.java): as comuns."""
+    dados = json.loads((RECURSOS / "galetocraft_dados/especies.json").read_text(encoding="utf-8"))["especies"]
+    return [e["id"] for e in dados if e["raridade"] == "Comum"]
+
+
+def fileira(id_, quantos=4, passo=8, n=14):
+    """A revoada: quatro iguais, um atrás do outro, numa fila torta. Quem vai na frente (à direita) fica por cima."""
+    fig, _ = figura(id_, n, 12, FOLGA)
+    um = Image.fromarray(np.clip(np.round(fig), 0, 255).astype(np.uint8), "RGBA")
+    im = Image.new("RGBA", (n + passo * (quantos - 1), n + 2))
+    for i in range(quantos):
+        im.alpha_composite(um, (i * passo, (1, 0, 2, 0)[i % 4]))
+    im = im.crop(im.getbbox())
+    return contornar(im, rgba("FFF0D8"))
+
+
 def peneira(lado):
     """O aro de madeira da peneira, com a palha trançada por dentro e oito amarrilhos."""
     c = (lado - 1) / 2
@@ -707,6 +724,7 @@ def sprites():
     prontos |= {f"lugar_{n}": lugar(letras(d)) for n, d in LUGARES.items()}
     # o reduto já tem o seu desenho na lista de redutos
     prontos["lugar_reduto"] = contornar(Image.open(GUI / "sprites/lacos/reduto.png").convert("RGBA"), rgba("FFF0D8"))
+    prontos |= {f"lugar_revoada_{e}": fileira(e) for e in caipiras()}
     prontos |= {f"nota_{i}": lugar(letras(d)) for i, d in enumerate(NOTAS)}
     prontos |= {f"botao_{n}": letras(d) for n, d in BOTOES.items()}
     prontos["rosa"] = rosa()

@@ -21,6 +21,7 @@ Uso (na raiz do repositório):
      dancar, dancar_par   o arrasta-pé, em laço, para quem abre e para o par (ferramentas/animacao/danca.py)
      deitado           a pose de dormir com os olhos abertos: quem deitou porque quis
      bocejar           aditivo, uma vez
+     esvoacar          o voo curto de quem não tem 'voo': passa por cima de um rio ou de um barranco batendo asa, em laço
      trabalho_<talento>   os dez gestos do trabalho, aditivos, com o golpe na metade (ferramentas/animacao/trabalho.py)
 3. Escreve galetocraft_dados/animacoes.json: a duração de cada clipe, a velocidade de chão natural do andar e do correr
    (o GaloEntity acelera ou freia o passo por ela, para o pé não patinar), o anel em que as estrelas do fim da Rinha giram
@@ -154,11 +155,15 @@ def aditiva(nome, anim, rig, bases):
     return a
 
 def sono(rig, anims, idle, gerado, olho):
-    """Pose média do idle aprovado + o sono do gerador (os dois em offsets da pose de montagem)."""
-    base = anims[idle]
-    g = bedrock.Animacao("sleep", gerado.json("x")[1])
-    T = g.duracao; ts = instantes(T, 10)
-    a = Animacao("dormir", _n(T))
+    a = por_cima("dormir", rig, anims[idle], gerado, 10)
+    olhos(a, olho, {0: 1}, aditiva=False)
+    return a
+
+def por_cima(nome, rig, base, gerado, fps):
+    """Pose média do idle aprovado + um laço do gerador (os dois em offsets da pose de montagem)."""
+    g = bedrock.Animacao(nome, gerado.json("x")[1])
+    T = g.duracao; ts = instantes(T, fps)
+    a = Animacao(nome, _n(T))
     for osso in dict.fromkeys(list(base.ossos) + list(g.ossos)):
         if not rig.tem(osso) or osso == rig.palpebra_unica: continue
         canais = {}
@@ -171,7 +176,6 @@ def sono(rig, anims, idle, gerado, olho):
                 pts.append((t, tuple(m[k] * v[k] if canal == "scale" else m[k] + v[k] for k in range(3))))
             canais[canal] = keyframes(pts, canal)
         if canais: a.ossos[osso] = canais
-    olhos(a, olho, {0: 1}, aditiva=False)
     return a
 
 def acordado(dorme, olho):
@@ -496,6 +500,10 @@ def integrar(m, altura):
     saida.append(acordado(next(a for a in saida if a.nome == "dormir"), olho))
     for a, fechados in trabalhar(id_, rig, anims, altura) + trabalhar(id_, rig, anims, altura, ["bocejar"]):
         if fechados: olhos(a, olho, {0: 0, **{t: f for de, ate in fechados for t, f in ((de, 1), (ate, 0))}, a.duracao: 0}, aditiva=True)
+        saida.append(a)
+    if "voo" not in anims:
+        a = por_cima("esvoacar", rig, anims["idle"], gera.esvoacar(), 60)
+        olhos(a, olho, {0: 0}, aditiva=False)
         saida.append(a)
     estilo.salvar(ASSETS / f"geckolib/animations/entity/{id_}_vida.animation.json", id_, saida)
     if not (ASSETS / f"textures/item/{id_}_spawn_egg.png").exists():

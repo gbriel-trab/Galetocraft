@@ -16,6 +16,7 @@ import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.entidade.Papel;
+import br.galetocraft.mundo.LuaCheia;
 import br.galetocraft.registro.ModRegras;
 import br.galetocraft.spawn.HabitatGaletos.Morador;
 import br.galetocraft.spawn.Lugares.Terreno;
@@ -141,7 +142,7 @@ public final class Visitas {
 			return;
 		for (ServerPlayer p : mundo.players()) {
 			final Espera e = espera(p, agora);
-			e.cantores = CANTORES;
+			e.cantores = CANTORES * LuaCheia.vezes(mundo);
 			e.virada = agora;
 			e.proximoCantor = agora + (noite ? 40 : 0);
 		}
@@ -356,7 +357,7 @@ public final class Visitas {
 		final double[] frequencias = new double[casa.size()];
 		final boolean[] encantado = new boolean[casa.size()];
 		for (int m = 0; m < frequencias.length; m++) {
-			frequencias[m] = casa.get(m).habitat().frequencia();
+			frequencias[m] = casa.get(m).habitat().frequencia() * LuaCheia.vezes(mundo, casa.get(m).habitat().id());
 			encantado[m] = encantado(casa.get(m).habitat().id());
 		}
 		final int i = sortear(ContaDaPena.comMaisEncantados(frequencias, encantado, SORTEIO_CHEIO, encantados), dado);

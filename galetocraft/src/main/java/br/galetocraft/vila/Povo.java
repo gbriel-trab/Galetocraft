@@ -16,6 +16,7 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
+import br.galetocraft.mundo.LuaCheia;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -262,7 +263,7 @@ final class Povo {
 
 	/** As luzes não esperam ninguém chegar perto: de longe já se vê a vila acesa. */
 	private static void luzes(ServerLevel mundo, LugarMemoria casa, int hora) {
-		final boolean noite = casa.ehAPraca() ? hora >= SEIS_DA_TARDE - 300 && hora < 23300 : janelaAcesa(casa, hora);
+		final boolean noite = casa.ehAPraca() ? hora >= SEIS_DA_TARDE - 300 && hora < 23300 : janelaAcesa(mundo, casa, hora);
 		final boolean aMao = casa.ehAPraca() && mundo.getGameTime() < casa.aMao; // os galetos estão nisso
 		for (Marca.Lugar l : casa.lugares())
 			if (l.tipo().equals("luz") && !aMao)
@@ -272,9 +273,9 @@ final class Povo {
 	}
 
 	/** As janelas acendem às 18h e apagam uma a uma; de manhã cedo, quem levanta acende de novo. A praça fica acesa a noite toda. */
-	private static boolean janelaAcesa(LugarMemoria casa, int hora) {
+	private static boolean janelaAcesa(ServerLevel mundo, LugarMemoria casa, int hora) {
 		final int sorte = Math.floorMod((int) (casa.semente(1) >>> 5), 3000);
-		return hora >= SEIS_DA_TARDE - 200 + sorte / 10 && hora < 15000 + sorte || hora > 22400 + sorte / 4;
+		return hora >= SEIS_DA_TARDE - 200 + sorte / 10 && hora < 15000 + sorte + LuaCheia.serao(mundo) || hora > 22400 + sorte / 4;
 	}
 
 	private static void acender(ServerLevel mundo, BlockPos onde, boolean sim) {

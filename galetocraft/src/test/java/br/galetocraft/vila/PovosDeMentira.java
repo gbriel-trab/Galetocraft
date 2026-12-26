@@ -37,6 +37,7 @@ public final class PovosDeMentira {
 				],
 				"tratamento": {"velha": "%%s-san", "velho": "%%s-san"},
 				"prato": {"id": "prato_de_mentira", "fome": 6, "sustento": 0.7, "efeito": "minecraft:resistance", "segundos": 60},
+				"lanterna": "minecraft:lantern",
 				"bancas": {
 					"quitutes": ["galetocraft:prato_de_mentira", "galetocraft:cha_de_boldo", "minecraft:bread", "minecraft:milk_bucket", "galetocraft:pena_cafune"],
 					"botequim": ["galetocraft:cha_de_boldo", "galetocraft:prato_de_mentira", "galetocraft:caldo_de_cana", "galetocraft:pena_sereno"],

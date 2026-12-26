@@ -45,6 +45,9 @@ import org.jspecify.annotations.Nullable;
  */
 public class TelaQuadro extends TelaBase {
 	private static final int LARGURA = 372, ALTURA = 196, PAPEL_L = 112, PAPEL_A = 122, PASSO = 118, GUARDADO_A = 38, BOTAO_A = 16;
+	/** O nome da vila no papel de outro dia: letra miúda, até três linhas, sem quebrar palavra no meio. */
+	private static final float MIUDO = 0.75f;
+	private static final int NOME_L = 75, NOME_LINHAS = 3;
 	/** A caixa do desenho, dentro do papel, e o canto do rosto e do selo. */
 	private static final int FIGURA_L = 70, FIGURA_A = 60, LADO = 82, ROSTO = 24;
 	private static final double LONGE = 10;
@@ -52,7 +55,7 @@ public class TelaQuadro extends TelaBase {
 	private static final Identifier PAPEL = GaletocraftMod.id("cartela/papel"), TACHINHA = GaletocraftMod.id("cartela/tachinha"), CARIMBO = GaletocraftMod.id("cartela/carimbo_verde"),
 			GRAO = GaletocraftMod.id("loja/grao"), VILA = GaletocraftMod.id("mapa/lugar_vila");
 
-	private final boolean rabisco;
+	private final Component rabisco;
 	private final Map<String, CoisaNaTela.Medida> medidas = new HashMap<>();
 	private final Map<Pessoa, PovoEntity> pessoas = new HashMap<>();
 	private Quadro.Mostra mostra;
@@ -133,7 +136,7 @@ public class TelaQuadro extends TelaBase {
 			guardado(g, outros.get(i), x + 12 + i * PASSO, y + ALTURA - 9 - GUARDADO_A, mx, my);
 		if (outros.isEmpty())
 			g.drawCenteredString(font, Textos.t("pedido.como"), x + LARGURA / 2, y + ALTURA - 9 - GUARDADO_A / 2 - 4, Terreiro.SUAVE);
-		if (rabisco)
+		if (!rabisco.getString().isEmpty())
 			rabisco(g, x + 10, y + ALTURA - 6);
 		toque.contorno(g);
 		if (dica != null)
@@ -142,7 +145,7 @@ public class TelaQuadro extends TelaBase {
 
 	/** Alguém passou e escreveu num pedaço de papel, preso embaixo do quadro. */
 	private void rabisco(GuiGraphics g, int x, int y) {
-		final Component frase = Textos.t("velho.cochicho.quadro").withStyle(ChatFormatting.ITALIC);
+		final Component frase = rabisco.copy().withStyle(ChatFormatting.ITALIC);
 		final int l = font.width(frase) + 14;
 		g.fill(x + 2, y + 3, x + l + 2, y + 19, 0x50000000);
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, PAPEL, x, y, l, 17);
@@ -308,11 +311,12 @@ public class TelaQuadro extends TelaBase {
 		g.renderOutline(x, y, PAPEL_L, GUARDADO_A, sobre ? OURO : COR_BORDA_FRACA);
 		CoisaNaTela.desenhar(g, medida(b.coisa(), false), 0, x + 3, y + 3, x + 37, y + GUARDADO_A - 3);
 		final Component onde = a.levando() ? b.destino().map(Bilhete.Destino::nome).orElse(a.vila()) : a.vila();
-		int linha = y + 4;
-		for (var s : font.split(onde, 56).stream().limit(2).toList()) {
-			g.drawString(font, s, x + 40, linha, Terreiro.TEXTO, true);
-			linha += 9;
-		}
+		g.pose().pushMatrix();
+		g.pose().translate(x + 40, y + 4).scale(MIUDO, MIUDO);
+		final var linhas = font.split(onde, NOME_L);
+		for (int i = 0; i < Math.min(NOME_LINHAS, linhas.size()); i++)
+			g.drawString(font, linhas.get(i), 0, 9 * i, Terreiro.TEXTO, true);
+		g.pose().popMatrix();
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, GRAO, x + 40, y + GUARDADO_A - 12, 7, 8);
 		g.drawString(font, "" + b.paga(), x + 49, y + GUARDADO_A - 12, Terreiro.DOURADO, true);
 		botao(g, "largar_" + b.coisa().id(), x + PAPEL_L - 14, y + 2, 12, 12, "×", true, mx, my, () -> mexer(a.praca(), b.coisa(), false));

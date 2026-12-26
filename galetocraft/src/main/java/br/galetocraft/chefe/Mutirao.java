@@ -16,6 +16,7 @@ import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.galo.Individuo;
 import br.galetocraft.jogador.Recados;
 import br.galetocraft.mapa.Lugares;
+import br.galetocraft.mundo.Calendario;
 import br.galetocraft.mundo.Dia;
 import br.galetocraft.rinha.Chefe;
 import br.galetocraft.rinha.Desafio;
@@ -247,7 +248,7 @@ public final class Mutirao extends DeTodos {
 		final long hoje = Dia.hoje(mundo);
 		if (l.vez().isEmpty()) {
 			final long hora = Math.floorMod(mundo.getDayTime(), 24000L);
-			if (s.getTickCount() % 100 == 0 && hora >= DE_MANHA && hora < ATE && (l.ultimo() == NUNCA || hoje - l.ultimo() >= N.cadaDias()))
+			if (s.getTickCount() % 100 == 0 && hora >= DE_MANHA && hora < ATE && Calendario.livre(mundo) && (l.ultimo() == NUNCA || hoje - l.ultimo() >= N.cadaDias()))
 				chamar(mundo, l, hoje);
 			return;
 		}

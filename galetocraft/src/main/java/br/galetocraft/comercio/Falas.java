@@ -12,6 +12,7 @@ import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.casa.ColoEMontaria;
 import br.galetocraft.dados.DadosGaletocraft;
+import br.galetocraft.evento.Vespera;
 import br.galetocraft.mestre.MestreEntity;
 import br.galetocraft.mestre.Mestres;
 import br.galetocraft.mestre.Plumas;
@@ -122,6 +123,10 @@ final class Falas {
 		final Component oi = oi(c, cena.quem(), sorte);
 		if (oi != null)
 			return oi;
+		if (cena.oficio() == Oficio.BARBEARIA || cena.oficio() == Oficio.BOTEQUIM) // ali se sabe de tudo
+			for (Vespera.Noticia n : Vespera.agora(p.level()))
+				if (c.falas.add("evento." + n.chave()))
+					return uma(FALA + "evento." + n.chave() + ".", sorte, n.args());
 		final Assunto novidade = NOVIDADES.remove(p.getUUID());
 		if (novidade != null && c.falas.add(novidade.chave))
 			return uma(FALA + novidade.chave + ".", sorte, novidade.args);

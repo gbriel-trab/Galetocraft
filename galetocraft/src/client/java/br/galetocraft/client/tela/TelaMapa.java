@@ -478,7 +478,7 @@ public class TelaMapa extends TelaBase {
 
 	/** Desenha o cartão ao lado da coisa, sem sair do papel. Com {@code botoes}, é o que a pessoa abriu. Devolve {x, y, w, h}. */
 	private int[] desenharCartao(GuiGraphics g, LocalPlayer eu, Escolha e, Ponto p, int mx, int my, boolean botoes) {
-		final int figura = e.chao() != null ? 0 : e.galeto() != null ? FIGURA + 8 : 22;
+		final int figura = e.chao() != null ? 0 : e.galeto() != null ? FIGURA + 8 : Math.max(22, Icones.largura(e.marco().desenho()) + 7);
 		final List<FormattedCharSequence> l = linhas(eu, e, CARTAO - 12 - figura);
 		final List<Botao> lista = botoes ? botoes(e) : List.of();
 		final int w = botoes ? CARTAO : Math.min(CARTAO, 12 + figura + l.stream().mapToInt(font::width).max().orElse(0));
@@ -492,7 +492,7 @@ public class TelaMapa extends TelaBase {
 		if (e.galeto() != null)
 			figura(g, x + 6 + figura / 2 - 2, y + 5 + texto / 2, FIGURA, e.galeto(), 1, -1);
 		else if (e.marco() != null)
-			g.blitSprite(RenderPipelines.GUI_TEXTURED, e.marco().desenho(), x + 7, y + 5 + (texto - 15) / 2, 15, 15);
+			Icones.desenho(g, e.marco().desenho(), x + 4 + figura / 2, y + 5 + texto / 2, 1, 255);
 		for (int i = 0; i < l.size(); i++)
 			g.drawString(font, l.get(i), x + 6 + figura, y + 6 + (texto - l.size() * 10) / 2 + i * 10, -1, true);
 		for (int i = 0; i < lista.size(); i++) {

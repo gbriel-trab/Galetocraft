@@ -377,6 +377,11 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		return entityData.get(SITUACAO) == VOANDO;
 	}
 
+	/** Bate asa e deixa de pesar, ou pousa: quem o leva pelo ar é quem chamou ({@link br.galetocraft.chefe.VooCurto}). */
+	public void voar(boolean voa) {
+		situacao(voa ? VOANDO : NORMAL);
+	}
+
 	public boolean isDesmaiado() {
 		return entityData.get(SITUACAO) == DESMAIADO;
 	}
@@ -573,7 +578,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 
 	/** Só existe enquanto quem o criou cuida dele: não é salvo, não embarca e não muda de dimensão (viraria um segundo galeto). */
 	private boolean temporario() {
-		return papel().copia() || papel() == Papel.ESTREIA || papel() == Papel.CHEFE;
+		return papel().copia() || papel() == Papel.ESTREIA || papel() == Papel.CHEFE || papel() == Papel.VIAJANTE;
 	}
 
 	@Override
@@ -604,7 +609,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		if (individuo == null && dadosEspecie() != null)
 			individuo = Individuo.novo(dadosEspecie(), getRandom(), NiveisDoMato.sortear(dadosEspecie(), getRandom()));
 		if (nasceAgora && individuo != null)
-			individuo.sortearPenaDourada(getRandom(), br.galetocraft.mundo.PenaDourada.N.umEm());
+			individuo.sortearPenaDourada(getRandom(), mundo instanceof ServerLevel m ? br.galetocraft.mundo.LuaCheia.penaDourada(m) : br.galetocraft.mundo.PenaDourada.N.umEm());
 		return super.finalizeSpawn(mundo, dificuldade, motivo, dados);
 	}
 
@@ -683,6 +688,11 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 	public double ticksPorBloco() {
 		final double s = modPasseio() * getAttributeValue(Attributes.MOVEMENT_SPEED);
 		return 20 / (K_VELOCIDADE * s * s);
+	}
+
+	/** O mais depressa que as pernas de uma espécie acompanham o chão, correndo, em blocos por segundo; 0 = ela vai pelo ar. */
+	public static double pernas(String especie) {
+		return Animacoes.de(especie).correr() * CORRER_MAX;
 	}
 
 	/** O modificador que o faz andar a esta velocidade, em blocos por segundo. */
@@ -1105,10 +1115,10 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 			super.pushEntities();
 	}
 
-	/** Cópia de galeto não pisoteia a terra arada de ninguém quando pula (a montaria leva o peso de quem está em cima). */
+	/** Cópia de galeto não pisoteia a terra arada de ninguém quando pula (a montaria leva o peso de quem está em cima), nem quem só está de passagem, nem um chefe. */
 	@Override
 	protected void checkFallDamage(double queda, boolean noChao, BlockState chao, BlockPos onde) {
-		if (papel().copia() && papel() != Papel.MONTARIA)
+		if (papel().copia() && papel() != Papel.MONTARIA || papel() == Papel.VIAJANTE || papel() == Papel.CHEFE)
 			resetFallDistance();
 		super.checkFallDamage(queda, noChao, chao, onde);
 	}
@@ -1354,7 +1364,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		final Animacoes.Ficha ficha = clipes();
 		final Lacos lacos = new Lacos(laco("idle"), ficha.tem("solo") ? laco("solo") : null, laco("walk"), laco(ficha.tem("corrida") ? "corrida" : "walk"),
 				laco("briga"), laco(ficha.tem("dormir") ? "dormir" : ficha.tem("repouso") ? "repouso" : "idle"),
-				laco("deitado"), laco(ficha.tem("voo") ? "voo" : "idle"), laco("dancar"), laco("dancar_par"));
+				laco("deitado"), laco(ficha.tem("voo") ? "voo" : "esvoacar"), laco("dancar"), laco("dancar_par"));
 
 		// 6 ticks de transição entre as poses (o Cobblemon usa 5 a 10)
 		controladores.add(new AnimationController<GaloEntity>("movimento", PASSAGEM, teste -> movimento(teste, ficha, lacos)));

@@ -8,6 +8,7 @@
 		"gente": "os corpos, na ordem do desenho. Idades: crianca, moca ou moco, adulta ou adulto, velha ou velho",
 		"mulheres": "só nomes de gente comum que ficaram escritos na época; nada de rei, de rainha nem de nome com deus dentro",
 		"prato": "a comida de gente que só se acha com este povo: fome em meias coxas, e um efeito pequeno por tantos segundos",
+		"lanterna": "o bloco que a gente dele leva aceso na mão nas noites de lua cheia, pequeno",
 		"bancas": "o que a loja daquele ofício tem sempre aqui, no lugar do que tem nas outras vilas; a quantidade e o preço são os de comercio.json (o prato custa 10 Grãos)"
 	},
 	"galetos": ["taturico", "axococo", "salambrasa", "libeloco", "cocorak"],
@@ -29,6 +30,7 @@
 	"mulheres": ["Merit", "Iyneferti", "Naunakhte", "Khanub", "Henshene", "Nefret", "Henut", "Rennefer", "Ruiu", "Hatnefer", "Hunero", "Wabet", "Tawy", "Tjepu", "Nebet", "Itet", "Taperet", "Tjat", "Senetites", "Katebet", "Takabuti", "Asru", "Sennuwy", "Hetepet", "Maia", "Peseshet", "Senebtisi", "Henutwedjebu", "Nebetta", "Irtyersenu"],
 	"homens": ["Kha", "Sennedjem", "Nakht", "Ipuy", "Menna", "Baki", "Nebnefer", "Kaha", "Huy", "Hay", "Ankhu", "Senbi", "Kasa", "Penbuy", "Qen", "Irynefer", "Khawy", "Ineni", "Djar", "Nefer", "Ani", "Roy", "Tjay", "Neferrenpet", "Kheruef", "Benia", "Pairi", "Nebseny", "Kenna", "Nebi"],
 	"prato": {"id": "bolo_de_junca", "fome": 6, "sustento": 0.7, "efeito": "minecraft:absorption", "segundos": 60},
+	"lanterna": "minecraft:torch",
 	"bancas": {
 		"quitutes": ["galetocraft:bolo_de_junca", "minecraft:bread", "minecraft:honey_bottle", "galetocraft:broa_de_fuba", {"4 minecraft:cooked_cod": 20}],
 		"botequim": ["galetocraft:cha_de_boldo", "galetocraft:bolo_de_junca", "galetocraft:caldo_de_cana", "galetocraft:pena_sereno"],

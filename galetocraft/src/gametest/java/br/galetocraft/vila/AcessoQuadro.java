@@ -108,12 +108,17 @@ public final class AcessoQuadro {
 
 	/** Um quadro inteiro para abrir numa tela, sem vila nenhuma: estes papéis (o primeiro já feito por ela), e dois de outra vila que ela guardou, um deles já com a caixa. */
 	public static Quadro.Mostra deMentira(ServerPlayer p, BlockPos quadro, String... quais) {
+		return deMentira(p, quadro, Textos.t("velho.cochicho.quadro"), quais);
+	}
+
+	/** @param aviso o papel preso embaixo do quadro */
+	public static Quadro.Mostra deMentira(ServerPlayer p, BlockPos quadro, Component aviso, String... quais) {
 		final GlobalPos aqui = GlobalPos.of(p.level().dimension(), quadro.offset(3, 0, 3)), la = GlobalPos.of(p.level().dimension(), quadro.offset(900, 0, -400));
 		final List<Bilhete> hoje = Stream.of(quais).map(q -> papel(q, quadro)).toList();
 		final Anotados tem = new Anotados(List.of(new Anotado(la, vila("estepe.vila.0", "estepe.17"), quadro, papel("parede", quadro), 6, false),
 				new Anotado(la, vila("edo.cidade.2", "edo.17"), quadro, papel("encomenda", quadro), 6, true)), 7, 1, List.of(new Anotados.Feito(aqui, hoje.getFirst().coisa())));
 		p.setAttached(Anotados.TIPO, tem);
-		return new Quadro.Mostra(quadro, aqui, vila("amanha.cidade.0", "amanha.15"), 7, hoje, 2, true);
+		return new Quadro.Mostra(quadro, aqui, vila("amanha.cidade.0", "amanha.15"), 7, hoje, 2, aviso);
 	}
 
 	/** Um nome de vila, dos mais compridos. */

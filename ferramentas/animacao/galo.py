@@ -785,6 +785,24 @@ class Gerador:
         self.cadeias(a, D, 1, 5.0, passo_fase=35, base_fase=200)
         return a
 
+    def esvoacar(self):
+        """O voo curto de quem não é de voar: batidas ligeiras e largas, o corpo quase em pé e as pernas remando no ar."""
+        D = round(0.3 * (0.8 + 0.5 * self.p.peso), 2); a = self.nova("esvoacar", D); U = self.U
+        for lado, n in self.r.asas.items(): a.rot_chaves(n, {t: espelhar(v, lado) for t, v in self._batida(D, -112, -14).items()})
+        for lado, n in self.r.asas2.items(): a.rot(n, *espelhar((0, onda(10, D, 1, 60, base=-6), onda(18, D, 1, 70)), lado))
+        for lado, n in self.r.asas3.items(): a.rot(n, *espelhar((0, onda(7, D, 1, 100, base=-4), onda(14, D, 1, 110)), lado))
+        for n in self.r.asas_inseto:
+            if "_brilho" not in n: a.rot(n, *espelhar((0, onda(10, D, 1, 0), onda(24, D, 1, 20)), self.r.lado(n)))
+        c = self.o("corpo")
+        a.pos(c, 0, onda(1.2 * U, D, 1, 160), 0)
+        a.rot(c, onda(2, D, 1, 150, base=14), 0, 0)
+        for lado, n in self.r.pernas.items(): a.rot(n, onda(16, D, 1, 90 + 90 * lado, base=30), 0, 0); a.pos(n, 0, onda(1.2 * U, D, 1, 160), 0)
+        a.rot(self.o("pescoco"), onda(2, D, 1, 190, base=6), 0, 0)
+        a.rot(self.o("cabeca"), onda(-2, D, 1, 190, base=-14), 0, 0)
+        if self.tem(self.o("cauda")): a.rot(self.o("cauda"), onda(5, D, 1, 210, base=-10), 0, 0)
+        self.cadeias(a, D, 1, 4.0, passo_fase=35, base_fase=200)
+        return a
+
     def air_glide(self):
         """Planando: asas abertas paradas, só balanço lento e o vento nas penas."""
         D = 4.0; a = self.nova("air_glide", D); U = self.U

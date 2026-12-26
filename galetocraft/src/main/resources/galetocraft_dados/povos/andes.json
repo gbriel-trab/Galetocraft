@@ -8,6 +8,7 @@
 		"gente": "os corpos, na ordem do desenho. Idades: crianca, moca ou moco, adulta ou adulto, velha ou velho",
 		"mulheres": "nomes de gente comum da região: uns são quéchuas (Killari é luar, Illari é amanhecer, Wayra é vento), outros são espanhóis, como em toda a serra. Nada de nome de deus, de rei nem de personagem de lenda",
 		"prato": "a comida de gente que só se acha com este povo: fome em meias coxas, e um efeito pequeno por tantos segundos",
+		"lanterna": "o bloco que a gente dele leva aceso na mão nas noites de lua cheia, pequeno",
 		"bancas": "o que a loja daquele ofício tem sempre aqui, no lugar do que tem nas outras vilas; a quantidade e o preço são os de comercio.json (o prato custa 10 Grãos)"
 	},
 	"galetos": ["castoroco", "quartzalo", "libeloco", "espinhoco", "cocorion"],
@@ -31,6 +32,7 @@
 	"mulheres": ["Killari", "Sami", "Illari", "Asiri", "Urpi", "Suyana", "Sisa", "Wayta", "T'ika", "Alejandrina", "Justina", "Nilda", "Hilda", "Cipriana", "Victoria", "Gregoria", "Benita", "Lucía", "Marcelina", "Saturnina", "Julia", "Fortunata", "Eulalia", "Rufina", "Aurelia", "Paulina", "Nieves", "Yolanda", "Flora", "Juana"],
 	"homens": ["Wayra", "Waman", "Wayna", "Rumi", "Samin", "Antay", "Victoriano", "Eleuterio", "Timoteo", "Mariano", "Benito", "Santos", "Fortunato", "Nazario", "Aquilino", "Leonidas", "Gregorio", "Cirilo", "Wilber", "Hipólito", "Mario", "Pascual", "Teodoro", "Julián", "Anselmo", "Damián", "Felipe", "Hilario", "Lucio", "Víctor"],
 	"prato": {"id": "batata_de_tres_cores", "fome": 6, "sustento": 0.7, "efeito": "minecraft:jump_boost", "segundos": 60},
+	"lanterna": "minecraft:lantern",
 	"bancas": {
 		"bodega": ["minecraft:lead", "minecraft:string", "minecraft:bundle", {"8 minecraft:ladder": 10}, "minecraft:torch"],
 		"quitutes": ["galetocraft:batata_de_tres_cores", "galetocraft:angu_reforcado", "galetocraft:rapadura", "minecraft:bread", "galetocraft:pena_cafune"],

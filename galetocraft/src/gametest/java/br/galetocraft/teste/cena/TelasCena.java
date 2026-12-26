@@ -320,6 +320,8 @@ public final class TelasCena implements CenaNoJogo {
 		tela("loja", TelaLoja.class, () -> palco.fazerNoServidor(p -> Comercio.conversar(p, LojasCena.chamar(p, Oficio.values()[0], 0, "fazenda", null))));
 		tela("quadro", TelaQuadro.class, () -> palco.fazerNoServidor(p -> ServerPlayNetworking.send(p, AcessoQuadro.deMentira(p, PERTO, "forno", "balanca", "encomenda"))));
 		tela("quadro_trabalho", TelaQuadro.class, () -> palco.fazerNoServidor(p -> ServerPlayNetworking.send(p, AcessoQuadro.deMentira(p, PERTO, "sino", "toras", "berco"))));
+		tela("quadro_revoada", TelaQuadro.class, () -> palco.fazerNoServidor(p -> ServerPlayNetworking.send(p,
+				AcessoQuadro.deMentira(p, PERTO, Textos.t("quadro.aviso.revoada.amanha", DadosGaletocraft.get().especie("mariposoco").nome()), "sino", "forno", "encomenda"))));
 		palco.fazerNoServidor(AcessoQuadro::zerar);
 		final PovoDoMundo povo = Povos.todos().getFirst();
 		final int aprendiz = palco.noServidor(p -> LojasCena.chamar(p, AcessoAprendiz.pessoa(povo), povo.id(), p.blockPosition()).getId());

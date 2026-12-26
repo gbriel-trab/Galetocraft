@@ -818,6 +818,37 @@ No largo de toda cidade há um espantalho segurando uma lousa. Um clique nele ab
 
 **Onde mora cada coisa:** números em `copa.json` e o lugar no largo em `pedidos.json` (campo `copa`); código em `desafio/` (`Copa`, `Chave`, `CopaRegras`, `CopaBlock`, `TacaBlock`), a luta por conta em `rinha/Disputa` e quem vem das vilas em `vila/Competidores`; no cliente, `TelaCopa` (que divide a folha do time com a `TelaNoite`, em `TelaDeTrio`), `CopaRenderer` e `TacaRenderer`; espantalho, taça e os rostos da chave por `ferramentas/gerar_copa.py` (povo novo pede para rodá-lo de novo); desenho em `ferramentas/estandartes/copa.py`; textos em `ferramentas/idiomas/velho_copa.json`.
 
+## Eventos (26/12, versão 0.5.0)
+
+O mundo tem um calendário que dá a volta em cinco dias e começa no quarto dia do mundo. Cada evento tem o seu dia nessa volta, e dois dias são sempre livres: é neles que o Mutirão e o galo que não dorme chegam. Nunca duas coisas no mesmo dia. Ninguém é cobrado por não ir: o que não deu hoje volta outro dia.
+
+**Quem conta da véspera:** a barbearia, a casa de chá ou café (o botequim) e um papelzinho preso no quadro do largo. No dia, sai uma linha na conversa, uma vez só. A regra do mundo `galetocraft:eventos` desliga tudo isso.
+
+### A lua cheia
+
+De oito em oito noites, a mesma do céu do Minecraft.
+
+- **Os três da noite saem em dobro:** Vagaló, Cabacocó e Sirenocó.
+- **Pena dourada:** 1 em cada 50 nascidos nessa noite, em vez de 1 em 100.
+- **O mato canta:** quem dorme acorda para cantar para a lua.
+- **As vilas não se recolhem cedo:** a gente fica na rua até quase meia-noite, com lanterna na mão, e as janelas demoram a apagar. Cada povo tem a sua: cobre na Estepe, tocha no Nilo, papel no Japão antigo, luz do mar no Amanhã, cabaça acesa nos Kassena, ferro nos Andes.
+
+### A revoada
+
+Doze Caipiras da mesma espécie atravessam o mundo a pé, em fila torta, do nascer ao pôr do sol. As onze espécies se revezam.
+
+1. **Por onde passam:** a uns 50 a 120 blocos de alguém que esteja no jogo, pelo caminho com menos água entre doze. O aviso diz o rumo e a distância, e a fileira anda no mapa.
+2. **Como andam:** o primeiro puxa, os outros vêm pelo rastro dele. Param para ciscar, bebem quando há água, e ao meio-dia cantam os doze, um depois do outro. **Ninguém fica para trás:** se um é preso por uma Pena, leva um susto ou entra numa Rinha, os outros esperam (na Rinha, fazem roda e assistem).
+3. **Cada pessoa captura até três.** No quarto a Pena nem tenta, e o jogo diz por quê. Lutar pode à vontade; o vencido vai para o seu mato e a fila se fecha.
+4. **Ninguém se assusta** com quem anda no meio deles, e um em cada 25 nasce de pena dourada.
+5. **Perdeu?** Cinco dias depois passa outra, de outra espécie.
+
+- **Passo:** de 1 a 2 blocos por segundo, conforme as pernas da espécie. Contando as paradas, a viagem anda uns 60% disso.
+- **Sem ninguém por perto** os doze não têm corpo: o mundo só faz a conta de onde estariam. Quem chega encontra os mesmos doze, na mesma ordem, também depois de fechar e abrir o mundo.
+- **Rio, lago ou barranco no caminho:** passam batendo asa, um atrás do outro, num voo baixo que escolhe antes por onde não há galho nem pedra. Se a água vai mais longe que uns 70 blocos, eles somem em fumaça e a viagem continua do outro lado.
+
+**Onde mora cada coisa:** o calendário em `mundo/Calendario`; a lua em `mundo/LuaCheia` e a pena dourada em `pena_dourada.json`; a revoada em `evento/Revoada` e `evento/RevoadaRegras`, com os números em `revoada.json`; o que a vila conta em `evento/Vespera`; a lanterna de cada povo no campo `lanterna` do json dele, desenhada por `client/vila/LanternaNaMao`; as fileiras do mapa por `ferramentas/gerar_icones_mapa.py`; textos em `ferramentas/idiomas/eventos.json`.
+
 ## O que falta
 
 - **Rinha:** todo golpe das 24 espécies funciona por inteiro. Faltam a Rinha entre jogadores e o peso na Rinha (nenhum golpe do jogo depende mais dele).

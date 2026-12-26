@@ -29,6 +29,11 @@ public class CorpoDeGente<E extends HumanoidRenderState> extends HumanoidModel<E
 		return modelo.alto();
 	}
 
+	/** {@link ModeloDeGente#livre} */
+	public ModeloDeGente.@Nullable Mao livre() {
+		return modelo.livre();
+	}
+
 	/** O osso com esse nome, ou null se esta pessoa não tem. */
 	public @Nullable ModelPart osso(String nome) {
 		return modelo.osso(root(), nome);

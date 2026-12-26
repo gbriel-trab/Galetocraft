@@ -15,6 +15,7 @@ import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.galo.Individuo;
 import br.galetocraft.jogador.Recados;
 import br.galetocraft.mapa.Lugares;
+import br.galetocraft.mundo.Calendario;
 import br.galetocraft.mundo.Dia;
 import br.galetocraft.rinha.Chefe;
 import br.galetocraft.rinha.Desafio;
@@ -358,7 +359,7 @@ public final class Insone extends DeTodos {
 		final long hoje = Dia.hoje(m);
 		if (l.vez().isEmpty()) {
 			final long hora = Math.floorMod(m.getDayTime(), 24000L);
-			if (s.getTickCount() % 100 == 0 && hora >= ANOITECE && hora < ATE && (l.ultimo() == NUNCA || hoje - l.ultimo() >= N.cadaDias()))
+			if (s.getTickCount() % 100 == 0 && hora >= ANOITECE && hora < ATE && Calendario.livre(m) && (l.ultimo() == NUNCA || hoje - l.ultimo() >= N.cadaDias()))
 				chamar(m, l, hoje);
 			return;
 		}
@@ -501,7 +502,7 @@ public final class Insone extends DeTodos {
 	private void mover(ServerLevel m, Vez v, GaloEntity g) {
 		final long agora = m.getGameTime();
 		final Viagem e = v.viagem().orElse(null);
-		final boolean parado = e == null || agora < paradoAte || !naRoda().isEmpty() || !v.comSono() && espera(m, g);
+		final boolean parado = e == null || !passada.voando() && (agora < paradoAte || !naRoda().isEmpty() || !v.comSono() && espera(m, g));
 		if (parado) {
 			if (g.guiado()) { // acaba de parar: o lugar dele, por agora, é aqui
 				g.getNavigation().stop();
@@ -513,7 +514,7 @@ public final class Insone extends DeTodos {
 			g.guiar(true);
 			final Vec3 alvo = Vec3.atBottomCenterOf(e.ate());
 			final double falta = Passada.noPlano(g.position(), alvo);
-			if (falta < 1.6) {
+			if (falta < 1.6 && !passada.voando()) {
 				chegou(m, v, g.blockPosition());
 				return;
 			}

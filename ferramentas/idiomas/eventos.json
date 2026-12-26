@@ -1,0 +1,25 @@
+{
+  "gamerule.galetocraft.eventos": ["Eventos do mundo", "World events"],
+  "gamerule.galetocraft.eventos.description": ["Lua cheia, revoada e outros dias especiais. Desligada, todo dia é um dia comum.", "Full moon, Great Flock and other special days. When off, every day is an ordinary day."],
+
+  "lua.cheia": ["Lua cheia hoje: os galetos da noite vão sair em dobro.", "Full moon tonight: twice as many night galetos will come out."],
+
+  "revoada.hoje": ["Revoada de %1$s! Doze deles passam hoje %2$s daqui, a uns %3$s blocos.", "A Great Flock of %1$s! Twelve of them pass by today, about %3$s blocks to the %2$s."],
+  "revoada.lugar": ["Revoada de %s", "Great Flock of %s"],
+  "captura.revoada": ["Você já tem três desta revoada. Deixe os outros seguirem viagem.", "You already have three from this Great Flock. Let the others travel on."],
+
+  "quadro.aviso.revoada.hoje": ["Revoada na estrada hoje: %s. São doze, até o pôr do sol.", "Great Flock today: %s. Twelve on the road until sunset."],
+  "quadro.aviso.revoada.amanha": ["Revoada amanhã: %s. São doze, do nascer ao pôr do sol.", "Great Flock tomorrow: %s. Twelve, sunrise to sunset."],
+  "quadro.aviso.lua.hoje": ["Lua cheia hoje: os galetos da noite saem em dobro.", "Full moon tonight: twice as many night galetos."],
+  "quadro.aviso.lua.amanha": ["Lua cheia amanhã: os galetos da noite saem em dobro.", "Full moon tomorrow: twice as many night galetos."],
+
+  "comercio.fala.evento.revoada.amanha.1": ["Já soube? Amanhã tem revoada de %s. São doze, na estrada desde o nascer do sol.", "Have you heard? There's a Great Flock of %s tomorrow. Twelve of them, on the road from sunrise."],
+  "comercio.fala.evento.revoada.amanha.2": ["Quem viaja me contou: amanhã passa uma revoada de %s. Olhe o mapa bem cedo.", "A traveler told me: a Great Flock of %s goes by tomorrow. Check your map early."],
+  "comercio.fala.evento.revoada.amanha.3": ["Guarde umas Penas para amanhã. Vem aí uma revoada de %s, e cada pessoa leva até três.", "Save some Feathers for tomorrow. A Great Flock of %s is coming, and each person can take up to three."],
+  "comercio.fala.evento.revoada.hoje.1": ["A revoada de %s já está na estrada! Olhe o mapa antes do pôr do sol.", "The Great Flock of %s is already on the road! Check your map before sunset."],
+  "comercio.fala.evento.revoada.hoje.2": ["Dizem que hoje doze %s andam em fila torta, esperando o último. Ainda dá para alcançar.", "They say twelve %s are walking in a crooked line today, waiting for the last one. You can still catch up."],
+  "comercio.fala.evento.lua.hoje.1": ["Hoje a lua vem cheia. Ninguém dorme cedo numa noite dessas!", "The moon is full tonight. Nobody goes to bed early on a night like this!"],
+  "comercio.fala.evento.lua.hoje.2": ["Lua cheia hoje: os galetos da noite saem em dobro, e pena dourada aparece mais.", "Full moon tonight: twice as many night galetos, and golden feathers turn up more often."],
+  "comercio.fala.evento.lua.amanha.1": ["Amanhã a lua vem cheia. Guarde umas Penas para a noite.", "The moon will be full tomorrow. Save some Feathers for the night."],
+  "comercio.fala.evento.lua.amanha.2": ["Falta um dia para a lua cheia. É quando os galetos da noite mais cantam.", "One more day until the full moon. That's when the night galetos sing the most."]
+}
