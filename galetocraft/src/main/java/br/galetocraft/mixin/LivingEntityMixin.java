@@ -22,7 +22,10 @@ abstract class LivingEntityMixin extends Entity {
 	@Inject(method = "setPosToBed", at = @At("TAIL"))
 	private void galetocraft$naRede(BlockPos onde, CallbackInfo info) {
 		final Vec3 p = Cochilo.deitado(level(), onde);
-		if (p != null)
-			setPos(p);
+		if (p == null)
+			return;
+		setPos(p);
+		if (getInterpolation() != null) // na tela dos outros, o passo que faltava até aqui o levaria para além da rede
+			getInterpolation().cancel();
 	}
 }

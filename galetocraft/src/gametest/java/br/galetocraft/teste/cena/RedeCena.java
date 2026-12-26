@@ -225,8 +225,8 @@ public final class RedeCena implements CenaNoJogo {
 	/** Quantas cópias deste galeto há por perto (o que não é de ninguém não conta). */
 	private int copias() {
 		final List<String> perto = palco.noServidor(p -> p.level().getEntitiesOfClass(GaloEntity.class, new AABB(MEIO).inflate(12), g -> true).stream()
-				.map(g -> g.papel() + ":" + onde(g)).toList());
-		if (perto.size() > 1 || !perto.isEmpty() && !perto.getFirst().startsWith("COMPANHIA"))
+				.map(g -> g.papel() + ":" + onde(g) + (g == Cochilo.testeJunto(p) ? " (na rede)" : "") + " há " + g.tickCount + " ticks").toList());
+		if (!perto.isEmpty())
 			palco.log("por perto: " + perto);
 		return (int) perto.stream().filter(g -> !g.startsWith("MATO")).count();
 	}
