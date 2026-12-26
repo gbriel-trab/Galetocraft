@@ -875,7 +875,29 @@ O celeiro da vila amanheceu vazio. Foi o Trio do Papo Furado: três trapalhões,
 - **O que é da pessoa ninguém toca.** Eles só mexem no celeiro da vila.
 - **O dia acabou?** O rastro some. Quem já tinha lutado e não voltou recebe o prato de manhã, onde estiver.
 
-**Onde mora cada coisa:** o calendário em `mundo/Calendario`; a lua em `mundo/LuaCheia` e a pena dourada em `pena_dourada.json`; a revoada em `evento/Revoada` e `evento/RevoadaRegras`, com os números em `revoada.json`; o Trio em `evento/Trio`, `evento/CenaDoTrio`, `evento/Esconderijo` e `rinha/Plano`, com o que cada vila guarda em `trio.json`, os corpos e o saco em `ferramentas/gerar_trio.py` e os desenhos dos planos em `ferramentas/gerar_planos.py`; o que a vila conta em `evento/Vespera`; a lanterna de cada povo no campo `lanterna` do json dele, desenhada por `client/vila/LanternaNaMao`; as fileiras do mapa por `ferramentas/gerar_icones_mapa.py`; textos em `ferramentas/idiomas/eventos.json`.
+### Segura a nota!
+
+O largo de toda vila vira palco. Não é Rinha: o galeto sobe num caixote e canta. Quanto mais ele segura a nota, mais ponto faz, e mais perto fica de desafinar.
+
+1. **Onde se inscreve:** no Caixote do Canto, que fica num canto do largo com o pano do povo dali. No dia do concurso sobem notas dele, até o fim da tarde (17h). Uma vez por dia em cada vila.
+2. **Quem canta:** três da vila, cada um com o seu galeto e o dono ao lado, e o de quem se inscreveu por último, sabendo quanto precisa fazer. São três rodadas, e o povo vem em volta ouvir.
+3. **O pedido:** antes de cada rodada alguém do povo grita o que quer:
+
+| Pedido | O que muda |
+|---|---|
+| Comprido | do terceiro fôlego em diante, cada um vale 20 |
+| Forte | o primeiro fôlego vale 30 |
+| Engraçado | desafinar vale 40 |
+
+4. **Segurar ou parar:** cada fôlego vale 10, até cinco. A chance de desafinar é 0, 10, 20, 30 e 40%, e quem desafina zera a rodada. A tela não mostra o número: mostra uma corda, que afina e balança mais a cada fôlego. Quem responde antes de o fôlego acabar emenda um no outro.
+5. **Quem ganha:** quem somar mais. No empate ganham todos os da frente. O nome do galeto fica na tábua do caixote até o próximo concurso, e a primeira vitória dá o troféu *Nota comprida*.
+
+- **Nível não conta:** um Caipira de nível 5 pode ganhar da Lenda.
+- **Quanto se ganha**, em cada 100 concursos: 29 segurando sempre três fôlegos, 45 ouvindo o que o povo pede, 57 ouvindo e olhando o placar.
+- **Pressa?** Na vez dos outros há um botão que resolve de uma vez os que faltam naquela rodada, com a mesma sorte.
+- **Sair pela tela gasta a vez** naquela vila; o que o mundo atrapalhou (cair do servidor, ser levado para longe) não gasta.
+
+**Onde mora cada coisa:** o calendário em `mundo/Calendario`; a lua em `mundo/LuaCheia` e a pena dourada em `pena_dourada.json`; a revoada em `evento/Revoada` e `evento/RevoadaRegras`, com os números em `revoada.json`; o Trio em `evento/Trio`, `evento/CenaDoTrio`, `evento/Esconderijo` e `rinha/Plano`, com o que cada vila guarda em `trio.json`, os corpos e o saco em `ferramentas/gerar_trio.py` e os desenhos dos planos em `ferramentas/gerar_planos.py`; o concurso em `evento/Canto` (quando e quem) e `evento/Concurso` (o largo), com os números em `canto.json`, o caixote de cada povo em `ferramentas/gerar_palco.py`, o lugar dele em `pedidos.json` (campo `palco`), os sons em `ferramentas/sons/concurso.py` e o povo que vem ouvir em `vila/Ouvintes`; o que a vila conta em `evento/Vespera`; a lanterna de cada povo no campo `lanterna` do json dele, desenhada por `client/vila/LanternaNaMao`; as fileiras do mapa por `ferramentas/gerar_icones_mapa.py`; textos em `ferramentas/idiomas/eventos.json`.
 
 ## O que falta
 

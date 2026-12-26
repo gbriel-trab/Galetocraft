@@ -73,7 +73,7 @@ public record Pedido(Coisa coisa, Tipo tipo, @Nullable Elemento elemento, Talent
 	private static final int FALTANDO;
 	private static final Map<Coisa, Pedido> TODOS = new EnumMap<>(Coisa.class);
 	private static final Map<Tipo, Integer> PAGA = new EnumMap<>(Tipo.class), SORTE = new EnumMap<>(Tipo.class);
-	private static final Map<String, List<Canto>> CANTOS = new HashMap<>(), QUADROS = new HashMap<>(), COPAS = new HashMap<>();
+	private static final Map<String, List<Canto>> CANTOS = new HashMap<>(), QUADROS = new HashMap<>(), COPAS = new HashMap<>(), PALCOS = new HashMap<>();
 
 	static {
 		final JsonObject o;
@@ -93,6 +93,7 @@ public record Pedido(Coisa coisa, Tipo tipo, @Nullable Elemento elemento, Talent
 		cantos(o.getAsJsonObject("cantos"), CANTOS);
 		cantos(o.getAsJsonObject("quadro"), QUADROS);
 		cantos(o.getAsJsonObject("copa"), COPAS);
+		cantos(o.getAsJsonObject("palco"), PALCOS);
 		for (JsonElement x : o.getAsJsonArray("pedidos")) {
 			final JsonObject p = x.getAsJsonObject();
 			final Coisa coisa = Coisa.valueOf(p.get("id").getAsString().toUpperCase(Locale.ROOT));
@@ -122,6 +123,11 @@ public record Pedido(Coisa coisa, Tipo tipo, @Nullable Elemento elemento, Talent
 	/** Onde uma coisa pode ficar no largo de uma vila deste tamanho, e onde o quadro pode ficar, o melhor primeiro. */
 	static List<Canto> cantos(String tamanho, boolean doQuadro) {
 		return (doQuadro ? QUADROS : CANTOS).getOrDefault(tamanho, List.of());
+	}
+
+	/** Onde o caixote do concurso de canto pode ficar, o melhor lugar primeiro. */
+	static List<Canto> doPalco(String tamanho) {
+		return PALCOS.getOrDefault(tamanho, List.of());
 	}
 
 	/** Onde a chave da Copa pode ficar, o melhor lugar primeiro. Só as cidades têm uma. */

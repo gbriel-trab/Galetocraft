@@ -7,8 +7,9 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 
 /**
- * Sons do mod. Nenhum é gravado: cada um aponta para um som do próprio Minecraft em sounds.json. Existem com nome próprio
- * para o jogador poder baixar ou calar cada grupo (client/Opcoes): "voz.*", "canto_raro.*" e "banda.*".
+ * Sons do mod. Quase todos apontam para um som do próprio Minecraft em sounds.json; os do concurso de canto são do mod, feitos por
+ * conta em ferramentas/sons. Existem com nome próprio para o jogador poder baixar ou calar cada grupo (client/Opcoes): "voz.*",
+ * "canto_raro.*" e "banda.*".
  */
 public final class ModSons {
 	/** Cacarejo de um galeto: tocar no tom da espécie ({@link br.galetocraft.entidade.Vozes#tom}). */
@@ -17,6 +18,12 @@ public final class ModSons {
 	public static final SoundEvent VOZ_DOR = registrar("voz.dor");
 	/** Caiu. */
 	public static final SoundEvent VOZ_QUEDA = registrar("voz.queda");
+
+	/** A nota comprida do concurso de canto e a que quebra no meio, da mais grossa à mais fina: {@link br.galetocraft.entidade.Vozes#nota}. */
+	public static final SoundEvent[] NOTAS = { registrar("voz.nota.grave"), registrar("voz.nota"), registrar("voz.nota.aguda"), registrar("voz.nota.fina") },
+			DESAFINADAS = { registrar("voz.desafina.grave"), registrar("voz.desafina"), registrar("voz.desafina.aguda"), registrar("voz.desafina.fina") };
+	/** O largo inteiro bate palmas. */
+	public static final SoundEvent PALMAS = registrar("palmas");
 
 	/** O berrante do Mestre que acabou de chegar (chifre de cabra). */
 	public static final SoundEvent BERRANTE = registrar("berrante");

@@ -62,6 +62,7 @@ São 30 nomes de mulher e 30 de homem (até 16 letras), de gente comum: nada de 
 - `prato`: fome 6, um efeito de 10 a 60 segundos que nenhum outro prato tem.
 - `lanterna`: o que a gente dali leva na mão nas noites de lua cheia: um bloco que acende (luz 9 ou mais) e que nenhum outro povo leva. Tocha vai em pé, segura pelo cabo; o resto pende da mão.
 - O celeiro do povo fica em `galetocraft_dados/trio.json` (a `cor` do grão, que tem de se ver no chão dos biomas dele) e no texto `trio.grao.<id>` de `eventos.json` ("a cevada", "the barley").
+- O caixote do concurso de canto, com o pano do povo, é uma função em `ferramentas/gerar_palco.py` com o nome dele (`CantoTest` cobra).
 - `bancas`: de três a seis coisas por ofício. Tudo precisa de preço em `comercio.json`, ou da forma `{"8 minecraft:bamboo": 10}`. Quem compra e vende nunca pode dar lucro sem trabalho: a venda custa pelo menos o dobro do que alguém paga.
 
 ## Os textos

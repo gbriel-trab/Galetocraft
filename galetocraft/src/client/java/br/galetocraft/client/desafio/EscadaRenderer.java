@@ -69,7 +69,7 @@ public final class EscadaRenderer implements BlockEntityRenderer<EscadaMemoria, 
 	}
 
 	/** Vira o desenho, medido para o norte, para onde o bloco olha. */
-	static void girar(BlockEntityRenderState e, PoseStack pose) {
+	public static void girar(BlockEntityRenderState e, PoseStack pose) {
 		pose.translate(0.5, 0, 0.5);
 		pose.mulPose(Axis.YP.rotationDegrees(180 - e.blockState.getValue(BlocoDoTerreiro.FACING).toYRot()));
 		pose.translate(-0.5, 0, -0.5);

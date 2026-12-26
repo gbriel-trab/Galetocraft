@@ -25,7 +25,7 @@ import org.jspecify.annotations.Nullable;
  * Anda como gente: só sobe em degrau e em meia laje, ou se o chão continua lá em cima (rua de ladeira, barranco). Balcão, caixote,
  * canteiro, beira de poço e móvel baixo (o cortador de pedra, que dá no tampo do balcão) ela contorna; em cima de sebe e de caldeirão não
  * anda nem vindo de um barranco da mesma altura. O gerador das vilas confere os caminhos com esta mesma regra
- * (ferramentas/vilas/montagem.py). Com uma Rinha no largo, ela dá a volta por fora da roda.
+ * (ferramentas/vilas/montagem.py). Com uma Rinha no largo, ela dá a volta por fora da roda; num concurso de canto, por trás de quem julga.
  */
 final class PassoDeGente extends WalkNodeEvaluator {
 	private static final TagKey<Block> CHAO = TagKey.create(Registries.BLOCK, GaletocraftMod.id("chao_de_rua"));
@@ -33,15 +33,19 @@ final class PassoDeGente extends WalkNodeEvaluator {
 	private static final float CUSTO = 3;
 	/** Até aqui do meio da luta é a roda. Cada passo dentro dela custa tanto que a volta por fora sai sempre mais barata. */
 	private static final double RODA = 9;
-	private static final float CUSTO_DA_RODA = 10;
+	private static final float CUSTO_DA_RODA = 10, CUSTO_DA_FRENTE = 60;
 
 	/** O meio da luta que acontece no largo dela, ou null. */
 	private @Nullable Vec3 luta;
+	/** E o concurso de canto, ou null. */
+	private LugarMemoria.@Nullable Show show;
 
 	@Override
 	public void prepare(PathNavigationRegion regiao, Mob quem) {
 		super.prepare(regiao, quem);
-		luta = quem instanceof PovoEntity p && p.rotina != null ? p.rotina.luta() : null;
+		final Rotina r = quem instanceof PovoEntity p ? p.rotina : null;
+		luta = r == null ? null : r.luta();
+		show = r == null ? null : r.show();
 	}
 
 	static GroundPathNavigation navegacao(Mob quem, Level mundo) {
@@ -71,7 +75,7 @@ final class PassoDeGente extends WalkNodeEvaluator {
 		if (balcao(chao, b) || b.is(BlockTags.LEAVES) || b.is(BlockTags.CAULDRONS))
 			return null;
 		if (luta != null && Math.hypot(n.x + 0.5 - luta.x, n.z + 0.5 - luta.z) < RODA)
-			n.costMalus = Math.max(n.costMalus, CUSTO_DA_RODA);
+			n.costMalus = Math.max(n.costMalus, show != null && show.tapa(n.x + 0.5, n.z + 0.5) ? CUSTO_DA_FRENTE : CUSTO_DA_RODA);
 		if (n.y - daqui <= passo)
 			return n;
 		if (getFloorLevel(new BlockPos(n.x, n.y, n.z)) - daqui <= passo)

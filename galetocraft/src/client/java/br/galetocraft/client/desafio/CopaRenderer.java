@@ -25,7 +25,7 @@ import org.jspecify.annotations.Nullable;
 /** A plaqueta da chave da Copa: o nome dela ou, depois da primeira, quem ganhou por último ali e o galeto do último golpe. */
 public final class CopaRenderer implements BlockEntityRenderer<CopaMemoria, CopaRenderer.Estado> {
 	/** De mais longe a letra vira um borrão. */
-	static final double PERTO = 24;
+	public static final double PERTO = 24;
 	private static final int TINTA = 0xFF3A2216;
 	private static final float LARGURA = 1.4f, RETRATO = 0.34f;
 	/** O meio da frente da plaqueta, a partir do bloco do meio, com ele olhando para o norte. */
@@ -88,7 +88,7 @@ public final class CopaRenderer implements BlockEntityRenderer<CopaMemoria, Copa
 	}
 
 	/** Uma linha com o meio neste ponto, encolhida só se for comprida demais. */
-	static void linha(Font font, BlockEntityRenderState e, PoseStack pose, SubmitNodeCollector fila, Component texto, float x, float y, float maior, float largura) {
+	public static void linha(Font font, BlockEntityRenderState e, PoseStack pose, SubmitNodeCollector fila, Component texto, float x, float y, float maior, float largura) {
 		final FormattedCharSequence l = texto.getVisualOrderText();
 		final float letra = Math.min(maior, largura / font.width(l));
 		pose.pushPose();

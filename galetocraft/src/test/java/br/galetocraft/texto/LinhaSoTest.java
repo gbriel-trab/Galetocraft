@@ -207,6 +207,39 @@ class LinhaSoTest {
 		assertTrue(longos.isEmpty(), "" + longos);
 	}
 
+	/** O concurso de canto: a regra e a pergunta em duas linhas, e na faixa do pé da janela cada coisa no seu lugar (TelaCanto). */
+	@Test
+	void oConcursoCabeNaFaixa() {
+		final int pedido = 86, meio = 178;
+		final TreeSet<String> longos = new TreeSet<>();
+		for (Lingua l : Lingua.values()) {
+			final java.util.function.Function<String, String> t = k -> l.textos().get("galetocraft.canto." + k);
+			if (linhas(t.apply("tela.regra"), 292) > 2 || linhas(t.apply("tela.sair"), 196) > 2)
+				longos.add(l + ": a regra ou a pergunta");
+			cabe(longos, l, t.apply("tela.quem") + "   " + t.apply("tela.nivel"), 292);
+			for (String p : new String[] { "comprido", "forte", "engracado" }) {
+				cabe(longos, l, t.apply("pedido." + p), pedido);
+				if (linhas(t.apply("pedido." + p + ".regra"), meio) > 2)
+					longos.add(l + ": a regra do " + p);
+				for (int i = 1; i <= 2; i++) // o balão de quem pede
+					if (linhas(t.apply("pede." + p + "." + i), 160) > 2)
+						longos.add(l + ": " + t.apply("pede." + p + "." + i));
+			}
+			cabe(longos, l, t.apply("tela.rodada").replace("%1$s", "3").replace("%2$s", "3"), pedido);
+			cabe(longos, l, t.apply("tela.pede"), meio);
+			cabe(longos, l, t.apply("tela.desafinou") + " +40", meio);
+			cabe(longos, l, t.apply("tela.ganhou").replace("%s", NOME), meio);
+			cabe(longos, l, t.apply("tela.segurar"), 80 - 10);
+			cabe(longos, l, t.apply("tela.adiantar"), 80 - 10);
+			cabe(longos, l, t.apply("tela.parar").replace("%s", "80"), 92 - 10);
+			cabe(longos, l, t.apply("tela.cantar"), 88 - 10);
+			cabe(longos, l, t.apply("tela.voltar"), 88 - 10);
+			cabe(longos, l, t.apply("tela.sair.sim"), 92 - 10);
+			cabe(longos, l, t.apply("tela.sair.nao"), 92 - 10);
+		}
+		assertTrue(longos.isEmpty(), "" + longos);
+	}
+
 	/** O velho do Fim: as duas linhas de cada constelação cabem na faixa delas, e os textos da conversa, nos cartões e nos botões (TelaVelho). */
 	@Test
 	void aConversaDoVelhoCabeNosCartoes() {

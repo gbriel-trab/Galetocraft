@@ -24,11 +24,15 @@ public final class Vespera {
 		final List<Noticia> l = new ArrayList<>();
 		if (Calendario.hoje(mundo) == Calendario.Evento.REVOADA && Math.floorMod(mundo.getDayTime(), 24000L) < RevoadaRegras.ANOITECE)
 			l.add(new Noticia("revoada.hoje", Revoada.daVez(mundo, 0).nome()));
+		if (Canto.aberto(mundo))
+			l.add(new Noticia("canto.hoje"));
 		final Calendario.Evento amanha = Calendario.amanha(mundo);
 		if (amanha == Calendario.Evento.REVOADA)
 			l.add(new Noticia("revoada.amanha", Revoada.daVez(mundo, 1).nome()));
 		if (amanha == Calendario.Evento.TRIO)
 			l.add(new Noticia("trio.amanha"));
+		if (amanha == Calendario.Evento.CANTO)
+			l.add(new Noticia("canto.amanha"));
 		if (LuaCheia.hoje(mundo))
 			l.add(new Noticia("lua.hoje"));
 		if (LuaCheia.amanha(mundo))

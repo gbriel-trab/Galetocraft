@@ -285,6 +285,13 @@
 				}
 			},
 			{
+				"when": "canto",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/canto"
+				}
+			},
+			{
 				"when": "povo_estepe",
 				"model": {
 					"type": "minecraft:model",

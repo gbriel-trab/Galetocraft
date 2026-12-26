@@ -16,6 +16,7 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
+import br.galetocraft.evento.Canto;
 import br.galetocraft.mundo.LuaCheia;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
@@ -233,6 +234,7 @@ final class Povo {
 			cuidarDaCasa(mundo, casa, chegou, hora);
 		casa.porOQuadro(mundo);
 		casa.porACopa(mundo);
+		casa.porOPalco(mundo);
 		tocarSino(mundo, casa, hora);
 		casa.relogio = hora;
 	}
@@ -305,6 +307,14 @@ final class Povo {
 			return;
 		final Vec3 meio = Vec3.atCenterOf(praca.getBlockPos());
 		praca.rinha = null;
+		final boolean novo = praca.show == null;
+		praca.show = Canto.show(mundo, praca.getBlockPos());
+		if (praca.show != null) {
+			if (novo) // quem estava parado bem ali sai já
+				acordados(mundo).stream().filter(p -> p.rotina != null && praca.show.tapa(p.getX(), p.getZ())).forEach(p -> p.rotina.largar());
+			praca.rinha = Vec3.atBottomCenterOf(praca.getBlockPos().above());
+			return;
+		}
 		for (ServerPlayer p : mundo.players()) {
 			final GerenciadorRinhas.EmCampo r = GerenciadorRinhas.emCampo(p);
 			if (r != null && r.meu().position().add(r.dele().position()).scale(0.5).closerThan(meio, RINHA_NA_PRACA))

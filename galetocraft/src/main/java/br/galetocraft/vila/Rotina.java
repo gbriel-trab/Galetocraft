@@ -137,6 +137,17 @@ abstract class Rotina {
 		return praca == null ? null : praca.rinha;
 	}
 
+	/** O concurso de canto que acontece agora no largo dela, ou null. */
+	LugarMemoria.@Nullable Show show() {
+		final LugarMemoria praca = casa.praca();
+		return praca == null ? null : praca.show;
+	}
+
+	/** Quem canta agora no concurso a que ela assiste, ou null. */
+	@Nullable Entity noPalco() {
+		return null;
+	}
+
 	/** O ponto ou o assento em que ela está, ou para onde vai. */
 	@Nullable BlockPos lugar() {
 		return lugar;
@@ -705,7 +716,7 @@ abstract class Rotina {
 			separar();
 		if ((agora + eu.getId()) % 5 == 0)
 			reparar(mundo, agora);
-		final Entity quem = conversa != null ? conversa : olhado;
+		final Entity noPalco = noPalco(), quem = noPalco != null ? noPalco : conversa != null ? conversa : olhado;
 		if (quem != null && !quem.isRemoved())
 			eu.getLookControl().setLookAt(quem, 30, 30);
 	}

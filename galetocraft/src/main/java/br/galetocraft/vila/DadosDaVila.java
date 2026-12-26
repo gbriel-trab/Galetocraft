@@ -147,7 +147,7 @@ public final class DadosDaVila {
 	}
 
 	/** Os estilos que têm nomes de lugar e galetos da terra escritos: os seis de sempre e os dos povos do mundo. */
-	static Set<String> estilos() {
+	public static Set<String> estilos() {
 		return Sets.union(Sets.intersection(NOMES.keySet(), GALETOS.keySet()), Povos.todos().stream().map(PovoDoMundo::id).collect(Collectors.toSet()));
 	}
 

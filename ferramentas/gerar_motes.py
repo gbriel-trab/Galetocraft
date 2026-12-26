@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""Ícones dos motes da cadeira na calçada (16x16), em pixel art escrita à mão aqui embaixo: uma letra por pixel.
+"""Ícones dos motes da cadeira na calçada e do que o povo pede no concurso de canto (16x16), em pixel art escrita à mão aqui embaixo: uma letra
+por pixel.
 
 Uso: python3 ferramentas/gerar_motes.py [previa.png]
-Saída: textures/gui/sprites/mote/<mote>.png. O mote do elemento usa o ícone do próprio elemento.
+Saída: textures/gui/sprites/mote/<mote>.png e textures/gui/sprites/canto/<pedido>.png. O mote do elemento usa o ícone do próprio elemento.
 """
 import sys
 from pathlib import Path
 
 from PIL import Image
 
-SAIDA = Path(__file__).resolve().parent.parent / "galetocraft/src/main/resources/assets/galetocraft/textures/gui/sprites/mote"
+SAIDA = Path(__file__).resolve().parent.parent / "galetocraft/src/main/resources/assets/galetocraft/textures/gui/sprites"
 
 CORES = {
     ".": None,
@@ -314,6 +315,63 @@ kkkkkkkkkkkkkkkk
 ................""",
 }
 
+CANTO = {
+    # a nota e o tamanho dela
+    "comprido": """
+................
+......kkk.......
+......krkkk.....
+......krrrrkk...
+......kRkkrrrk..
+......kRk.kkRk..
+......kRk...k...
+..kkkkkRk.......
+.krlrrrRk.......
+.kRrrrRk........
+..kkkkk.........
+..kk........kk..
+.kyykkkkkkkkyyk.
+kyyyyyyyyyyyyyyk
+.kookkkkkkkkook.
+..kk........kk..""",
+    # o cone de quem fala para o largo inteiro
+    "forte": """
+................
+..........kk....
+........kkrk..y.
+......kkrrrk.y..
+.kkkkkrrrrrk....
+kwwkrrrrlllk....
+kwwkrrrrrrrk.yyy
+kWwkrrrrrrrk....
+kWWkRRRRrrrk....
+.kkkkkRRRRRk....
+..kmk.kkRRRk.y..
+..kmk...kkRk..y.
+..kMk.....kk....
+..kkk...........
+................
+................""",
+    # quem chora de rir
+    "engracado": """
+................
+.....kkkkkk.....
+...kkYYYYyykk...
+..kYYYyyyyyyyk..
+.kYYkkyyyykkyok.
+.kYkyykyykyykok.
+kayyyyyyyyyyyyak
+kakkkkkkkkkkkkak
+kykwwwwwwwwwwkok
+.kykRRRRRRRRkok.
+.kyykRRrrRRkook.
+..kyykkkkkkook..
+...kkyoooookk...
+.....kkkkkk.....
+................
+................""",
+}
+
 
 def desenhar(texto):
     linhas = texto.strip("\n").split("\n")
@@ -326,13 +384,13 @@ def desenhar(texto):
     return im
 
 
-SAIDA.mkdir(parents=True, exist_ok=True)
-feitos = {nome: desenhar(t) for nome, t in MOTES.items()}
-for nome, im in feitos.items():
-    im.save(SAIDA / f"{nome}.png")
+feitos = [(pasta, nome, desenhar(t)) for pasta, todos in (("mote", MOTES), ("canto", CANTO)) for nome, t in todos.items()]
+for pasta, nome, im in feitos:
+    (SAIDA / pasta).mkdir(parents=True, exist_ok=True)
+    im.save(SAIDA / pasta / f"{nome}.png")
 if len(sys.argv) > 1:
     folha = Image.new("RGBA", (len(feitos) * 136, 168), "#E9D6AE")
-    for i, im in enumerate(feitos.values()):
+    for i, (_, _, im) in enumerate(feitos):
         folha.alpha_composite(im.resize((128, 128), Image.NEAREST), (i * 136 + 4, 4))
         folha.alpha_composite(im, (i * 136 + 60, 144))
     folha.save(sys.argv[1])
