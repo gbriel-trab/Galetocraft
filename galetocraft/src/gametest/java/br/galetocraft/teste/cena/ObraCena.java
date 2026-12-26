@@ -704,6 +704,9 @@ public final class ObraCena implements CenaNoJogo {
 	private void galeria() {
 		final List<String> todas = Plantas.todas().stream().filter(f -> f.deQuem() != null).map(Plantas.Folha::id).toList();
 		voar();
+		final int via = palco.noCliente(mc -> mc.options.renderDistance().get());
+		palco.fazerNoCliente(mc -> mc.options.renderDistance().set(10));
+		palco.esperar(100);
 		for (int i = 0; i < todas.size(); i += 4) {
 			limparAlto();
 			final List<Planta> quatro = todas.subList(i, i + 4).stream().map(id -> Plantas.ler(id, "")).toList();
@@ -718,16 +721,19 @@ public final class ObraCena implements CenaNoJogo {
 					x -= 2;
 				}
 			});
-			final double longe = largo * 0.62 + 2;
-			olhar(v(0, -60 + alto * 0.75, -longe), v(0, -60 + alto * 0.42, 6));
-			palco.esperar(30);
+			final double longe = Math.max(largo * 0.42, alto * 0.95);
+			olhar(v(0, -60 + alto * 0.62, -longe), v(0, -60 + alto * 0.5, 6));
+			palco.esperar(40);
 			palco.fazerNoCliente(mc -> {
 				mc.getToastManager().clear();
 				mc.gui.getChat().clearMessages(true);
 			});
 			final int n = i / 4 + 1;
+			palco.fazerNoCliente(mc -> mc.options.hideGui = true);
 			Ponteiro.telaGrande(palco, () -> palco.foto("galeria_" + n));
+			palco.fazerNoCliente(mc -> mc.options.hideGui = false);
 		}
+		palco.fazerNoCliente(mc -> mc.options.renderDistance().set(via));
 		limparAlto();
 	}
 

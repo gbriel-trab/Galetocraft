@@ -67,7 +67,7 @@ public final class VelhoDoFimCena implements CenaNoJogo {
 			palco.comando("tp @p " + vila.praca().getX() + " " + (vila.praca().getY() + 1) + " " + vila.praca().getZ());
 			palco.chegar();
 			final BlockPos praca = vila.praca();
-			palco.conferir(palco.esperarAte(200, () -> palco.noServidor(p -> Vilas.conhecida(p.level(), praca) != null)), "conheci uma vila da Estepe");
+			palco.conferir(palco.esperarAte(200, () -> palco.noServidor(p -> Vilas.conhecidas(p, p.level()).stream().anyMatch(v -> v.praca().equals(praca)))), "conheci uma vila da Estepe");
 			palco.limpar();
 		}
 		arrumar("cocorak:100", "cocorrego:100", "esporoco:100", "pirococo:100", "cocorion:100");
@@ -569,7 +569,7 @@ public final class VelhoDoFimCena implements CenaNoJogo {
 		palco.fazerNoServidor(p -> {
 			p.getInventory().clearContent();
 			br.galetocraft.trabalho.obra.Livro.testeEsquecer(p);
-			VelhoDoFim.testeLivro(p, new Livro(2 * N.escolha() - 1, List.of(), false, 0, -1, -1, 0, true)); // com esta, dois presentes esperando
+			VelhoDoFim.testeLivro(p, new Livro(N.escolha() - 1, List.of(), false, 0, -1, -1, 0, true));
 		});
 		if (!abrir())
 			return;
@@ -588,18 +588,22 @@ public final class VelhoDoFimCena implements CenaNoJogo {
 		botao("levar2");
 		palco.conferir(palco.esperarAte(40, () -> livro().escolhidos() == 1), "escolhida a estátua");
 		palco.conferir(palco.noServidor(p -> br.galetocraft.trabalho.obra.Livro.tem(p, Plantas.estatua(bando.getFirst()))), "a planta dela está no Livro de Plantas");
-		palco.conferir(palco.esperarAte(20, () -> palco.noCliente(mc -> mc.screen instanceof TelaVelho t && t.testeFolha().equals("PRESENTE"))), "com outro presente esperando, a folha continua aberta");
-		palco.conferirIgual(bando.get(1), conversa().estatua(), "agora com a estátua do segundo");
+		palco.conferir(palco.esperarAte(20, () -> palco.noCliente(mc -> mc.screen instanceof TelaVelho t && t.testeFolha().equals("CONVERSA"))), "e a tela volta para a conversa");
+
+		palco.fazerNoServidor(p -> VelhoDoFim.testeLivro(p, new Livro(2 * N.escolha(), List.of(), false, 1, -1, -1, 0, true)));
+		palco.fazerNoCliente(mc -> mc.setScreen(null));
+		clicar();
+		palco.conferir(palco.esperarAte(60, () -> tem("levar2")), "com outro presente esperando, a conversa abre na escolha");
+		palco.conferirIgual(bando.get(1), conversa().estatua(), "agora com a estátua do segundo do Bando");
 		palco.esperar(40);
 		Ponteiro.telaGrande(palco, () -> palco.foto("6_outra_estatua"));
 
 		palco.fazerNoServidor(p -> bando.forEach(e -> br.galetocraft.trabalho.obra.Livro.ganharEstatua(p, e)));
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
-		if (!abrir())
-			return;
+		clicar();
+		palco.conferir(palco.esperarAte(60, () -> tem("levar1") && conversa().estatua().isEmpty()), "a escolha se abre de novo, sem estátua");
 		final List<ItemStack> l = conversa().presentes();
 		palco.conferirIgual(3, l.size(), "quem já tem a estátua do Bando inteiro escolhe entre três coisas: " + l);
-		palco.conferirIgual("", conversa().estatua(), "e nenhuma estátua");
 		botao("levar1");
 		palco.conferir(palco.esperarAte(40, () -> livro().escolhidos() == 2), "escolhido");
 		palco.conferirIgual(l.get(1).getCount(), palco.noServidor(p -> p.getInventory().countItem(l.get(1).getItem())), "o presente está na mochila");

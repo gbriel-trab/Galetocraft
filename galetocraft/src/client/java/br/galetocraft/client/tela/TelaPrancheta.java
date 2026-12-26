@@ -253,13 +253,13 @@ public final class TelaPrancheta extends TelaBase {
 		int x = x0 + 6;
 		for (boolean estatuas : new boolean[] { false, true }) {
 			final String nome = Textos.s(estatuas ? "povo." + Plantas.ESTATUA : "plantas.casas");
-			final int w = font.width(nome) + 9, y = y0 - (pagina.estatuas() == estatuas ? 11 : 9);
-			final boolean sobre = toque.por(estatuas ? "aba_estatuas" : "aba_casas", x, y, w, y0 - y, mx, my, () -> {
+			final int w = font.width(nome) + 9, y = y0 - 11;
+			final boolean acesa = toque.por(estatuas ? "aba_estatuas" : "aba_casas", x, y, w, y0 - y, mx, my, () -> {
 				if (pagina.estatuas() != estatuas)
 					abrir(paginas(estatuas).getFirst());
-			});
-			Terreiro.placa(g, x, y, w, 18, sobre || pagina.estatuas() == estatuas, true);
-			g.drawCenteredString(font, nome, x + w / 2, y + 3, sobre || pagina.estatuas() == estatuas ? Terreiro.TEXTO_SOBRE : Terreiro.TEXTO);
+			}) || pagina.estatuas() == estatuas;
+			Terreiro.placa(g, x, y, w, 18, acesa, true);
+			g.drawCenteredString(font, nome, x + w / 2, y + 2, acesa ? Terreiro.TEXTO_SOBRE : Terreiro.TEXTO);
 			x += w + 1;
 		}
 	}
@@ -331,7 +331,7 @@ public final class TelaPrancheta extends TelaBase {
 		final int x = x0 + BEIRA + ESQUERDA + BEIRA, y = y0 + ALTO, w = x0 + LARGURA - BEIRA - x, pe = y0 + altura - 10;
 		final Plantas.Folha f = Plantas.folha(planta);
 		final int h = pe - BOTOES - 4 - MATERIAIS - 4 - y;
-		vista(g, planta, variante, x, y, w, h, mx, my);
+		vista(g, planta, variante, x, y, w, h, f.deQuem() == null ? 1 : 27, mx, my); // a estátua é alta: fica abaixo das duas linhas
 		g.drawString(font, font.plainSubstrByWidth(f.nome().getString(), w - 10), x + 5, y + 5, Terreiro.DOURADO, true);
 		final Planta casa = Plantas.ler(planta, variante);
 		if (casa == null)
@@ -366,8 +366,8 @@ public final class TelaPrancheta extends TelaBase {
 		}
 	}
 
-	/** Uma casa em 3D que gira devagar; arrastando, a pessoa a vira como quiser. */
-	private void vista(GuiGraphics g, String id, String cor, int x, int y, int w, int h, int mx, int my) {
+	/** Uma casa em 3D que gira devagar, {@code topo} abaixo do alto da caixa; arrastando, a pessoa a vira como quiser. */
+	private void vista(GuiGraphics g, String id, String cor, int x, int y, int w, int h, int topo, int mx, int my) {
 		g.fillGradient(x, y, x + w, y + h, CEU, 0xFF9AA88C);
 		g.renderOutline(x, y, w, h, FUNDO);
 		final long agora = Util.getMillis();
@@ -377,10 +377,10 @@ public final class TelaPrancheta extends TelaBase {
 			giro += (float) ((agora - antes) * GRAUS_POR_MILI);
 		antes = agora;
 		final Plantas.Qual quer = new Plantas.Qual(id, cor);
-		if (CasaNaTela.desenhar(g, id, cor, giro, inclina, x + 1, y + 1, x + w - 1, y + h - 1))
+		if (CasaNaTela.desenhar(g, id, cor, giro, inclina, x + 1, y + topo, x + w - 1, y + h - 1))
 			naTela = quer;
 		else if (naTela != null)
-			CasaNaTela.desenhar(g, naTela.id(), naTela.variante(), giro, inclina, x + 1, y + 1, x + w - 1, y + h - 1);
+			CasaNaTela.desenhar(g, naTela.id(), naTela.variante(), giro, inclina, x + 1, y + topo, x + w - 1, y + h - 1);
 		toque.puxavel("girar", x, y, w, h, (px, py) -> {
 			if (puxada != null) {
 				giro += (float) (px - puxada[0]) * 1.5f;
@@ -425,7 +425,7 @@ public final class TelaPrancheta extends TelaBase {
 	private void obra(GuiGraphics g, Prancheta p, Prancheta.Vista v, int mx, int my) {
 		final int x = x0 + BEIRA, dx = x + ESQUERDA + BEIRA, y = y0 + ALTO, w = x0 + LARGURA - BEIRA - dx, pe = y0 + altura - 10;
 		final Planta casa = v.casa().planta();
-		vista(g, casa.id(), casa.variante(), dx, y, w, pe - BOTOES - 5 - y, mx, my);
+		vista(g, casa.id(), casa.variante(), dx, y, w, pe - BOTOES - 5 - y, 1, mx, my);
 
 		int fy = y;
 		for (FormattedCharSequence f : font.split(Plantas.nome(casa.id()), ESQUERDA)) {
