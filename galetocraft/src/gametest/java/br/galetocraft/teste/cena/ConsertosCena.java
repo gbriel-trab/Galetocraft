@@ -371,12 +371,10 @@ public final class ConsertosCena implements CenaNoJogo {
 		palco.limpar();
 		final UUID meu = palco.bando("taturico:50").getFirst();
 		palco.conferir(LutaDeTeste.contraIndomado(palco, "vagalo:5"), "mais uma Rinha");
-		LutaDeTeste.suaVez(palco);
-		palco.fazerNoServidor(GerenciadorRinhas::testeEnfraquecerAdversario);
 		final long antes = xp(meu);
 		FINS.clear();
-		LutaDeTeste.jogar(palco, true);
-		palco.conferir(palco.esperarAte(400, () -> xp(meu) > antes), "ele venceu e a XP entrou");
+		palco.conferir(LutaDeTeste.ateDecidir(palco), "ele venceu"); // (o primeiro golpe pode ser esquivado)
+		palco.conferir(palco.esperarAte(400, () -> xp(meu) > antes), "e a XP entrou");
 		palco.conferir(FINS.isEmpty(), "a tela ainda está contando");
 		palco.fazerNoServidor(p -> ServerPlayerEvents.LEAVE.invoker().onLeave(p));
 		palco.esperar(3);

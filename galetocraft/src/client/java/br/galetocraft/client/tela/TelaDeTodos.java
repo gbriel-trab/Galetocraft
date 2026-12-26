@@ -44,7 +44,7 @@ public class TelaDeTodos extends TelaBase {
 	private final List<UUID> vao = new ArrayList<>();
 	private boolean comecou;
 
-	private TelaDeTodos(DeTodos.Abrir a, DeTodos chefe, String quem) {
+	public TelaDeTodos(DeTodos.Abrir a, DeTodos chefe, String quem) {
 		super(chefe.nome(quem));
 		this.a = a;
 		this.chefe = chefe;
