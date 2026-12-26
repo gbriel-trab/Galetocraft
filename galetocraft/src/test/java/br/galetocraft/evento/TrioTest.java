@@ -1,6 +1,7 @@
 package br.galetocraft.evento;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -29,6 +30,7 @@ import br.galetocraft.vila.Povos;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 
@@ -89,11 +91,11 @@ class TrioTest {
 			final RandomSource rnd = RandomSource.create(semente);
 			final double giro = Math.toRadians(-52 + rnd.nextInt(105)), longe = 58 + rnd.nextInt(31);
 			final BlockPos fim = beira.offset((int) Math.round(Math.sin(giro) * longe), 0, (int) Math.round(Math.cos(giro) * longe));
-			final List<Vec3> l = Trilha.tracar(beira, Direction.SOUTH, fim, rnd, (x, z) -> 0);
+			final List<Vec3> l = Trilha.tracar(beira, Direction.SOUTH, fim, rnd, (x, z) -> 64);
 			assertTrue(l.getFirst().distanceTo(Vec3.atBottomCenterOf(beira)) < 0.01);
 			assertTrue(l.getLast().distanceTo(Vec3.atBottomCenterOf(fim)) < 0.01);
 			for (int i = 1; i < l.size(); i++)
-				assertTrue(l.get(i).distanceTo(l.get(i - 1)) < Trilha.PASSO * 1.8, "semente " + semente + ": um buraco de " + l.get(i).distanceTo(l.get(i - 1)) + " blocos no rastro");
+				assertTrue(l.get(i).distanceTo(l.get(i - 1)) < Trilha.CASA * 2.2, "semente " + semente + ": um buraco de " + l.get(i).distanceTo(l.get(i - 1)) + " blocos no rastro");
 			assertTrue(l.get(2).z > beira.getZ() + 2, "ele começa para fora da vila");
 			assertTrue(l.size() <= 128, "cabe no pacote");
 			final double anda = Trilha.comprimento(l);
@@ -101,16 +103,27 @@ class TrioTest {
 		}
 	}
 
+	/** Um rio com uma ponte só, um morro em degraus de um lado e um paredão do outro, e uma mata de troncos: ele acha por onde ir a pé. */
 	@Test
-	void entreOsDesenhosEleEscolheOQueCruzaMenosAgua() {
-		final BlockPos beira = BlockPos.ZERO, fim = new BlockPos(0, 0, 80);
-		double comLago = 0, semOlhar = 0;
-		for (long semente = 0; semente < 60; semente++) {
-			final java.util.function.ToDoubleBiFunction<Double, Double> lago = (x, z) -> Math.hypot(x - 5, z - 40) < 7 ? 1 : 0;
-			comLago += Trilha.custo(Trilha.tracar(beira, Direction.SOUTH, fim, RandomSource.create(semente), lago), lago);
-			semOlhar += Trilha.custo(Trilha.tracar(beira, Direction.SOUTH, fim, RandomSource.create(semente), (x, z) -> 0), lago);
+	void oRastroSempreDaParaSeguirAPe() {
+		final BlockPos beira = BlockPos.ZERO.atY(64), fim = new BlockPos(0, 64, 84);
+		final Trilha.Terreno t = (x, z) -> {
+			if (z >= 30 && z <= 36 && Math.abs(x - 14) > 2 || Math.floorMod(x * 7 + z * 13, 23) == 0 && z < 28 && z > 6)
+				return Trilha.Terreno.NAO;
+			return 64 + (z > 44 && z < 70 ? x < -6 ? Math.min(12, Math.min(z - 44, 70 - z)) : 14 : 0);
+		};
+		for (long semente = 0; semente < 80; semente++) {
+			final List<Vec3> l = Trilha.tracar(beira, Direction.SOUTH, fim, RandomSource.create(semente), t);
+			assertTrue(l != null, "semente " + semente + ": não achou");
+			for (int i = 1; i < l.size(); i++) {
+				final Vec3 a = l.get(i - 1), b = l.get(i);
+				final int de = t.chao(Mth.floor(a.x), Mth.floor(a.z)), ate = t.chao(Mth.floor(b.x), Mth.floor(b.z));
+				assertTrue(ate != Trilha.Terreno.NAO, "semente " + semente + ": na água ou dentro de tronco");
+				assertTrue(ate - de <= 2 && de - ate <= 6, "semente " + semente + ": um paredão de " + (ate - de) + " em " + b);
+			}
+			assertTrue(l.stream().anyMatch(p -> p.z > 29 && p.z < 37 && Math.abs(p.x - 14.5) < 4), "semente " + semente + ": pela ponte");
 		}
-		assertTrue(comLago < semOlhar * 0.4, comLago / 60 + " contra " + semOlhar / 60);
+		assertNull(Trilha.tracar(beira, Direction.SOUTH, fim, RandomSource.create(1), (x, z) -> z > 40 ? 80 : 64), "um paredão de ponta a ponta não se sobe");
 	}
 
 	@Test

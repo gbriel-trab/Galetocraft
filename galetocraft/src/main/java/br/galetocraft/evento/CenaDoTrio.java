@@ -235,7 +235,9 @@ public final class CenaDoTrio {
 	boolean tick(ServerLevel mundo) {
 		final Trio.Caso c = Trio.caso(mundo, praca);
 		final long faz = mundo.getGameTime() - desde;
-		if (c == null || fase.ordinal() <= Fase.PRONTOS.ordinal() && (c.foram() || Trio.topou(mundo, c, SOMEM).isEmpty() || !mundo.isPositionEntityTicking(meio))) {
+		final boolean sozinhos = fase.ordinal() <= Fase.PRONTOS.ordinal() ? c == null || c.foram() || Trio.topou(mundo, c, SOMEM).isEmpty()
+				: fase != Fase.LUTAM && mundo.getNearestPlayer(meio.getX(), meio.getY(), meio.getZ(), SOMEM, false) == null;
+		if (c == null || sozinhos || fase != Fase.LUTAM && !mundo.isPositionEntityTicking(meio)) { // sem ninguém olhando, não há despedida nem fuga
 			sumir(mundo);
 			return false;
 		}
