@@ -797,11 +797,19 @@ public final class VilaCena implements CenaNoJogo {
 		foto(palco, olho, alvo, nome);
 	}
 
+	/** Quantos galetos moram nos poleiros de cada tamanho de vila, no largo e nos fundos. */
+	private static final Map<String, Integer> MORAM = Map.of("sitio", 5, "vila", 8, "cidade", 14);
+
+	/** Os galetos dos poleiros da vila; os que andam com alguém vão e vêm com quem mora com eles. */
+	private static List<String> moradores(Palco palco, Lugar l) {
+		return palco.noServidor(p -> AcessoVilas.galetos((ServerLevel) p.level(), l.caixa).stream().map(g -> g.corpo().especie()).sorted().toList());
+	}
+
 	private static void galetosDaTerra(Palco palco, Lugar l) {
 		Relogio.acelerar(palco, 60);
-		final List<GaloEntity> g = palco.noServidor(p -> Palco.galetos(p).stream().filter(x -> l.caixa.isInside(x.blockPosition())).toList());
-		palco.log("galetos da terra: " + g.stream().map(x -> x.especie() + " " + x.papel() + " " + x.blockPosition().toShortString()).toList());
-		palco.conferir(g.size() >= 2 && g.size() <= 6, l.tamanho + ": tem galetos da terra (" + g.size() + ")");
+		final List<String> g = moradores(palco, l);
+		palco.log("galetos da terra: " + g);
+		palco.conferirIgual(MORAM.get(l.tamanho), g.size(), l.tamanho + ": moram aqui os galetos que cabem numa vila deste tamanho");
 	}
 
 	/** Do começo da tarde à manhã seguinte: as bancas fecham na hora, todos entram em casa, as janelas acendem e apagam. */
@@ -965,10 +973,6 @@ public final class VilaCena implements CenaNoJogo {
 	private static Lugar guardado;
 	private static List<String> aGente, osGaletos;
 
-	private static List<String> galetos(Palco palco) {
-		return palco.noServidor(p -> Palco.galetos(p).stream().filter(g -> guardado.caixa.isInside(g.blockPosition())).map(g -> g.especie() + " " + g.papel()).sorted().toList());
-	}
-
 	public static void antesDeFechar(Palco palco) {
 		palco.bando("taturico:20");
 		Relogio.comandos(palco, "gamemode creative @p", "gamerule advance_time false", "time set 3000", "weather clear");
@@ -976,7 +980,7 @@ public final class VilaCena implements CenaNoJogo {
 		naPraca(palco, guardado);
 		Relogio.acelerar(palco, 200);
 		aGente = gente(palco);
-		osGaletos = galetos(palco);
+		osGaletos = moradores(palco, guardado);
 		palco.log(aGente.size() + " pessoas e galetos " + osGaletos);
 		palco.conferir(aGente.size() > 12, "a vila tem gente antes de fechar o mundo");
 		bancasDeAcordo(palco, guardado, 3000);
@@ -994,7 +998,7 @@ public final class VilaCena implements CenaNoJogo {
 		}
 		palco.conferirIgual(aGente, List.copyOf(vistos), "abrindo o mundo de novo é a mesma gente");
 		palco.conferirIgual(gente(palco).size(), noMundo(palco), "e ninguém repetido");
-		palco.conferirIgual(osGaletos, galetos(palco), "e os mesmos galetos da terra");
+		palco.conferirIgual(osGaletos, moradores(palco, guardado), "e os mesmos galetos da terra");
 		palco.conferirIgual(List.of(), malPostos(palco, guardado), "e ninguém mal posto");
 		palco.conferir(palco.noServidor(Vilas::achouAlguma), "o jogador continua sabendo que já achou a vila");
 		bancasDeAcordo(palco, guardado, 3000);
