@@ -231,7 +231,12 @@ abstract class Rotina {
 		ate = 0;
 	}
 
+	/** Vai até este lugar. Quem está sentado levanta antes: de dentro do assento não sai caminho nenhum. */
 	void ir(BlockPos onde, Runnable aoChegar) {
+		if (passo == Passo.SENTADO) {
+			levantar(() -> ir(onde, aoChegar));
+			return;
+		}
 		separar();
 		this.destino = this.lugar = onde;
 		if (aparecendo) {
