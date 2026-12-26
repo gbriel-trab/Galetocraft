@@ -141,7 +141,7 @@ class GaloDoTelhadoTest {
 	/** Os Donos do Pedaço: nenhum perto do começo do mundo, e nenhum colado no outro, mesmo gostando do mesmo lugar. */
 	@Test
 	void osDonosFicamLongeDaquiEUmDoOutro() {
-		final BuscaDeLugares<Character> b = new BuscaDeLugares<>(500, -200, 300, 10_000, 250, Map.of("a", Set.of('f'), "b", Set.of('f'), "c", Set.of('f', 'd'), "d", Set.of('d')),
+		final BuscaDeLugares<Character> b = new BuscaDeLugares<>(500, -200, 300, 10_000, 250, 0, Map.of("a", Set.of('f'), "b", Set.of('f'), "c", Set.of('f', 'd'), "d", Set.of('d')),
 				(x, z) -> x > 2000 ? 'd' : 'f');
 		final Map<String, BlockPos> r = procurar(b);
 		assertEquals(Set.of("a", "b", "c", "d"), r.keySet());
@@ -149,6 +149,28 @@ class GaloDoTelhadoTest {
 			assertTrue(Math.hypot(e.getValue().getX() - 500, e.getValue().getZ() + 200) >= 299, "" + e);
 			for (Map.Entry<String, BlockPos> o : r.entrySet())
 				assertTrue(o == e || o.getKey().equals(e.getKey()) || Math.hypot(e.getValue().getX() - o.getValue().getX(), e.getValue().getZ() - o.getValue().getZ()) >= 250, e + " e " + o);
+		}
+	}
+
+	/** Uma nesga de deserto à beira da floresta não serve a quem precisa de chão em volta: vale o deserto grande, mais longe. */
+	@Test
+	void quemPrecisaDeChaoNaoMoraNumaNesga() {
+		final BuscaDeLugares.Mapa<Character> mapa = (x, z) -> x > 100 && x < 120 || x > 900 ? 'd' : 'f';
+		assertTrue(procurar(new BuscaDeLugares<>(0, 0, 0, 3000, 0, 0, Map.of("a", Set.of('d')), mapa)).get("a").getX() < 120);
+		assertTrue(procurar(new BuscaDeLugares<>(0, 0, 0, 3000, 0, 24, Map.of("a", Set.of('d')), mapa)).get("a").getX() > 900);
+	}
+
+	/** Nos biomas do Minecraft: em cada mundo há lugar para os seis Donos, e o chão em volta é do bioma deles. */
+	@Test
+	void osSeisDonosTemChaoNoMundoDeVerdade() {
+		final br.galetocraft.chefe.DonosRegras n = br.galetocraft.chefe.DonosRegras.N;
+		final Map<String, List<String>> lugares = new java.util.HashMap<>();
+		n.donos().values().forEach(d -> lugares.put(d.especie(), d.biomas()));
+		for (long semente : new long[] { 1, 2026, -77 }) {
+			final MundoDeVerdade m = new MundoDeVerdade(semente);
+			final Map<String, BlockPos> r = m.procurar(m.comeco(), n.longeDoComeco(), n.raio(), n.longeUmDoOutro(), n.folga(), lugares);
+			assertEquals(lugares.keySet(), r.keySet(), "semente " + semente);
+			r.forEach((id, onde) -> assertTrue(m.parte(onde, 33, lugares.get(id)) >= 0.65, "semente " + semente + ", " + id + " em " + onde));
 		}
 	}
 

@@ -3,6 +3,7 @@
 	"_campos": {
 		"longe_do_comeco": "a que distância do começo do mundo pode morar o mais perto, em blocos",
 		"longe_um_do_outro": "o menor espaço entre dois Donos, em blocos",
+		"folga": "até onde o bioma deles tem de continuar em volta do lugar, em blocos: ninguém manda numa nesga de chão",
 		"raio": "até onde o lugar deles é procurado, em blocos",
 		"milissegundos_por_tick": "quanto a procura pode gastar do servidor em cada tick; ela só acontece uma vez em cada mundo",
 		"conhece_a": "a que distância do lugar o jogador fica sabendo do Dono, e ele entra no mapa",
@@ -17,6 +18,7 @@
 	},
 	"longe_do_comeco": 300,
 	"longe_um_do_outro": 250,
+	"folga": 24,
 	"raio": 10000,
 	"milissegundos_por_tick": 1,
 	"conhece_a": 200,

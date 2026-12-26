@@ -20,7 +20,10 @@ public final class BuscaDeLugares<B> {
 		B em(int x, int z);
 	}
 
-	private final int x, z, raio, separados;
+	/** Dos oito pontos em volta de um lugar com folga, quantos podem ser de outro bioma. */
+	private static final int NA_BEIRA = 1;
+
+	private final int x, z, raio, separados, folga;
 	private final Map<String, Set<B>> faltam;
 	private final Mapa<B> mapa;
 	private final Map<String, BlockPos> achados = new LinkedHashMap<>();
@@ -29,18 +32,20 @@ public final class BuscaDeLugares<B> {
 
 	/** @param lugares os biomas de cada um; quem vem com a lista vazia não existe neste mundo e nem é procurado */
 	BuscaDeLugares(int x, int z, int raio, Map<String, Set<B>> lugares, Mapa<B> mapa) {
-		this(x, z, 0, raio, 0, lugares, mapa);
+		this(x, z, 0, raio, 0, 0, lugares, mapa);
 	}
 
 	/**
 	 * @param desde     a que distância dali fica o primeiro anel
 	 * @param separados o menor espaço entre os lugares de dois deles
+	 * @param folga     até onde o bioma tem de continuar em volta do lugar: quem mora ali precisa de chão, e não de uma nesga à beira do mar
 	 */
-	BuscaDeLugares(int x, int z, int desde, int raio, int separados, Map<String, Set<B>> lugares, Mapa<B> mapa) {
+	BuscaDeLugares(int x, int z, int desde, int raio, int separados, int folga, Map<String, Set<B>> lugares, Mapa<B> mapa) {
 		this.x = x;
 		this.z = z;
 		this.raio = raio;
 		this.separados = separados;
+		this.folga = folga;
 		this.mapa = mapa;
 		if (desde > 0) {
 			anel = desde;
@@ -81,10 +86,20 @@ public final class BuscaDeLugares<B> {
 		}
 		final B bioma = mapa.em(px, pz);
 		return faltam.entrySet().removeIf(e -> {
-			final boolean achou = e.getValue().contains(bioma) && achados.values().stream().noneMatch(p -> Math.hypot(p.getX() - px, p.getZ() - pz) < separados);
+			final boolean achou = e.getValue().contains(bioma) && achados.values().stream().noneMatch(p -> Math.hypot(p.getX() - px, p.getZ() - pz) < separados)
+					&& cabe(e.getValue(), px, pz);
 			if (achou)
 				achados.put(e.getKey(), new BlockPos(px, 0, pz));
 			return achou;
 		});
+	}
+
+	/** Em volta deste ponto continua sendo um dos biomas dele? */
+	private boolean cabe(Set<B> quais, int px, int pz) {
+		int fora = 0;
+		for (int i = 0; folga > 0 && i < 8 && fora <= NA_BEIRA; i++)
+			if (!quais.contains(mapa.em(px + (int) Math.round(Math.cos(i * Math.PI / 4) * folga), pz + (int) Math.round(Math.sin(i * Math.PI / 4) * folga))))
+				fora++;
+		return fora <= NA_BEIRA;
 	}
 }

@@ -74,7 +74,7 @@ public final class GaloDoTelhado {
 			if (mestre != null)
 				lugares.put(m, mestre.biomas());
 		}
-		return busca(mundo, daqui, 0, GaloDoTelhadoRegras.N.raio(), 0, lugares);
+		return busca(mundo, daqui, 0, GaloDoTelhadoRegras.N.raio(), 0, 0, lugares);
 	}
 
 	/**
@@ -82,16 +82,17 @@ public final class GaloDoTelhado {
 	 *
 	 * @param desde     a que distância dali ela começa
 	 * @param separados o menor espaço entre dois lugares achados
+	 * @param folga     até onde o bioma tem de continuar em volta de um lugar achado
 	 * @param lugares   os biomas ("bioma" ou "#grupo") de cada um
 	 */
-	public static BuscaDeLugares<Holder<Biome>> busca(ServerLevel mundo, BlockPos daqui, int desde, int raio, int separados, Map<String, List<String>> lugares) {
+	public static BuscaDeLugares<Holder<Biome>> busca(ServerLevel mundo, BlockPos daqui, int desde, int raio, int separados, int folga, Map<String, List<String>> lugares) {
 		final BiomeSource biomas = biomas(mundo);
 		final Map<String, Set<Holder<Biome>>> quais = new HashMap<>();
 		lugares.forEach((quem, l) -> quais.put(quem, biomas.possibleBiomes().stream().filter(b -> Mestres.combina(b, l)).collect(Collectors.toSet())));
 		// no alto do céu a resposta é a da superfície: os biomas de caverna só ganham debaixo da terra
 		final int y = QuartPos.fromBlock(mundo.getMaxY());
 		final Climate.Sampler clima = mundo.getChunkSource().randomState().sampler();
-		return new BuscaDeLugares<>(daqui.getX(), daqui.getZ(), desde, raio, separados, quais,
+		return new BuscaDeLugares<>(daqui.getX(), daqui.getZ(), desde, raio, separados, folga, quais,
 				(x, z) -> biomas.getNoiseBiome(QuartPos.fromBlock(x), y, QuartPos.fromBlock(z), clima));
 	}
 

@@ -23,7 +23,7 @@ import org.jspecify.annotations.Nullable;
  *
  * @param donos pela espécie, do nível mais baixo ao mais alto
  */
-public record DonosRegras(int longeDoComeco, int longeUmDoOutro, int raio, double milissegundosPorTick, int conheceA, int aPartirDoNivel, float tamanho, Map<String, Dono> donos) {
+public record DonosRegras(int longeDoComeco, int longeUmDoOutro, int folga, int raio, double milissegundosPorTick, int conheceA, int aPartirDoNivel, float tamanho, Map<String, Dono> donos) {
 	public static final DonosRegras N = ler();
 
 	/**
@@ -60,7 +60,7 @@ public record DonosRegras(int longeDoComeco, int longeUmDoOutro, int raio, doubl
 						textos(d, "biomas"), textos(d, "golpes"), d.get("ajudante").getAsString(), textos(d, "golpes_do_ajudante"));
 				donos.put(dono.especie(), dono);
 			}
-			return new DonosRegras(o.get("longe_do_comeco").getAsInt(), o.get("longe_um_do_outro").getAsInt(), o.get("raio").getAsInt(), o.get("milissegundos_por_tick").getAsDouble(),
+			return new DonosRegras(o.get("longe_do_comeco").getAsInt(), o.get("longe_um_do_outro").getAsInt(), o.get("folga").getAsInt(), o.get("raio").getAsInt(), o.get("milissegundos_por_tick").getAsDouble(),
 					o.get("conhece_a").getAsInt(), o.get("a_partir_do_nivel").getAsInt(), o.get("tamanho").getAsFloat(), Collections.unmodifiableMap(donos));
 		} catch (Exception e) {
 			throw new IllegalStateException("Erro lendo donos.json", e);

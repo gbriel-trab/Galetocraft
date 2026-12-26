@@ -555,6 +555,8 @@ Os seis jeitos de construir da seção "Vilas e cidades" continuam no jogo, mas 
 | Estepe | os pastores nômades da Mongólia | planície, prado alto, planície nevada e morro de cascalho | tendas redondas de feltro com porta pintada, e uma tenda inteira em cima de uma carroça | Buuz: Resistência |
 | Nilo | o Egito antigo, uns 3.300 anos atrás | deserto | casas caiadas de terraço, silos redondos e a picota que tira água do canal | Bolo de Junça: Absorção |
 | Japão Antigo | o tempo de Edo, uns 250 anos atrás | bosque de cerejeira, floresta e floresta de flores | madeira escura, telha cinza, casa de banho e a torre de vigia do sino | Soba: Velocidade |
+| Kassena | o povo Kassena de hoje, no sul de Burkina Faso e no norte de Gana | savana e savana de vento | casas redondas e quadradas de barro com as paredes pintadas à mão em preto, branco e vermelho, terraços e celeiros de chapéu de palha | Tô com Quiabo: Vida Extra |
+| Andes | os povos quéchuas de hoje, na serra de Cusco, no Peru | picos de pedra, morros de vento e prado alto | pedra encaixada sem massa, adobe, telhado íngreme de palha e uma ponte trançada de corda | Batata de Três Cores: Supersalto |
 | Vila do Amanhã | o futuro | ilha de cogumelos e, mais rara, planície e campo de girassóis | casa impressa em terra, prédio-bosque, estufa, bonde e uma árvore que recolhe sol; nenhuma porta tem degrau | Sorvete de Névoa: Invisibilidade |
 
 - **Gente:** cada povo tem de dez a doze pessoas desenhadas, de várias idades e tons de pele, e sessenta nomes. Os bons-dias, as conversas, o nome das vilas e o das lojas são daquele povo. Em toda vila há também quem veio de outro lugar.
@@ -611,6 +613,36 @@ Em toda vila há alguém jovem, sempre de um povo do mundo, que quer ser Galista
 - **Desenhos:** `ferramentas/gerar_pedidos.py` (as coisas e o quadro), `ferramentas/vilas/estilos/<povo>.py` (casas), `ferramentas/povos/<povo>.py` (gente, aprendizes, prato e parede da loja) e `ferramentas/estandartes/povos.py` (o desenho do estandarte).
 - **Código:** `vila/GaletosDaVila` (quem mora), `LidaDaVila` (quem faz o quê), `Compadre` (o galeto de uma pessoa), `Lampioes`, `Coro`; `QuadroMemoria` (os papéis e as coisas de uma vila), `Quadro` (o que cada pessoa pegou e fez) e `client/tela/TelaQuadro`; `Aprendizes` (quem é, a história com cada pessoa, o time e os prêmios), `Aprendiz` (o dia dele no largo), `Rivalidade` (o que fica guardado) e `client/tela/TelaAprendiz`.
 - **Cenas:** VidaNaVila (`GALETO_GALETOS=sitio,vila,cidade`), Quadro (`GALETO_QUADRO=papeis,banco,fazer,colo,levar,amanha,antiga,todas` e `GALETO_TAMANHO=sitio|vila|cidade`), Aprendiz (`GALETO_APRENDIZ=largo,sem_galeto,vitoria,derrota,roupas,quinto,revanche,saidas,estrada`) e Povos (`GALETO_POVO=<povo>`). `GALETO_ESTILO=<povo>` vale para as três primeiras e para Vila.
+
+## Chefes (26/12, versão 0.5.0)
+
+As fichas aprovadas estão em `estudos/ideias_dezembro/ESTUDO.md`. Vale para todos: a regra do chefe cabe numa frase, está escrita antes de a luta começar e continua escrita na Rinha; quem perde não perde nada; nenhum chefe persegue pessoa nem quebra bloco; e a Rinha não paga nem cobra Grão.
+
+### Os seis Donos do Pedaço
+
+Caipira também manda. Seis galetos da espécie mais comum possível, um para cada elemento, têm cada um o seu canto no mundo, o dobro ou o triplo do Vigor e uma regra própria, igual para os dois lados. O nome de cada um é o do bicho em que a espécie se inspira, numa língua do mundo.
+
+| Dono | Espécie e nível | O nome | Onde fica | A regra |
+|---|---|---|---|---|
+| Kimulimuli | Vagalo, 50, só à noite | vaga-lume, em suaíli | florestas de flores e de bétula | as duas Torcidas começam em 50 |
+| Siili | Espinhocó, 60 | ouriço, em finlandês | floresta escura, taiga e bétulas antigas | ninguém troca |
+| Quirquincho | Taturico, 70 | tatu, palavra que veio do quéchua | savanas e terras áridas | quem tem menos Agilidade age primeiro |
+| Paniki | Morcegalo, 80 | morcego, em tagalo | morros de vento, perto de boca de caverna | o mesmo golpe não sai duas vezes seguidas |
+| Semender | Salambrasa, 90 | salamandra, em turco | terras áridas e deserto | todos entram com 50 de fôlego |
+| Ajolote | Axococó, 100 | axolote, no espanhol do México (do náuatle) | pântano e manguezal | chuva até o fim |
+
+1. Quem chega a 200 blocos do canto de um Dono lê na conversa quem manda ali, e o lugar entra no mapa.
+2. Clicar nele, ou lançar um galeto contra ele, abre a placa: a regra, o Vigor dele em pedaços, o amigo que ele chama e o prêmio. Você escolhe quem luta. Ele aparece 1,5 vez maior do que a espécie.
+3. Na metade do Vigor ele chama um amigo de outra espécie, que briga no lugar dele até cair. Aí ele volta com o que tinha.
+
+- **Prêmio:** um desenho do estandarte com a cara dele. Quem vence os seis ganha um sétimo.
+- **Revanche:** quantas quiser; uma por dia dá XP e Têmpera. Quem já o venceu ganha um aceno quando passa.
+- **Uma luta de cada vez:** se alguém está lutando com ele, os outros leem com quem.
+- **O galo do telhado aponta os Donos** depois que os sete Mestres já têm pluma, a partir de um galeto de nível 40 no Bando.
+- **Onde moram:** a procura acontece uma vez em cada mundo, a mais de 300 blocos do começo e a mais de 250 um do outro, sempre num pedaço grande do bioma dele e fora das vilas. Medido em doze mundos: o mais perto fica a uns 330 blocos na metade deles, e o mais longe (o Semender) a uns 2.500.
+- **Quanto se vence** (300 lutas do simulador, no mesmo nível, sem comida): de 49 a 66 em cada 100 com um Bando qualquer, de 87 a 99 com o elemento certo.
+
+**Onde mora cada coisa:** números em `donos.json`; código em `chefe/Donos`, `DonosRegras` e `Clareira` (que escolhe o chão); tela em `client/tela/TelaDono`; desenhos em `ferramentas/estandartes/donos.py`; textos em `ferramentas/idiomas/donos.json`.
 
 ## O que falta
 

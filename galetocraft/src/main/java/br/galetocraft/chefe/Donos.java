@@ -71,8 +71,8 @@ public final class Donos implements ChefeNoMundo {
 	private static final double ALCANCE = 12, REPARA = 14, FOI_EMBORA = 40;
 	/** Pontos olhados entre uma consulta e outra ao relógio, e quantos ticks até tentar de novo um canto sem chão que sirva. */
 	private static final int LOTE = 8, OUTRA_VEZ = 600;
-	/** Sem chão que sirva no meio do canto, ele olha em volta, a esta distância. */
-	private static final int AO_LADO = 40;
+	/** Sem chão que sirva no meio do canto, ele olha em volta, primeiro a esta distância, depois mais longe. */
+	private static final int[] AO_LADO = { 40, 72 };
 
 	/** O canto de um Dono neste mundo: o que a procura achou e, depois que alguém chegou lá, onde ele fica em pé. */
 	record Canto(BlockPos centro, Optional<BlockPos> ponto) {
@@ -186,7 +186,7 @@ public final class Donos implements ChefeNoMundo {
 		final Cantos c = cantos(mundo);
 		final Map<String, List<String>> faltam = new LinkedHashMap<>();
 		N.donos().values().stream().filter(d -> !c.procurados().contains(d.especie())).forEach(d -> faltam.put(d.especie(), d.biomas()));
-		busca = faltam.isEmpty() ? null : GaloDoTelhado.busca(mundo, mundo.getRespawnData().pos(), N.longeDoComeco(), N.raio(), N.longeUmDoOutro(), faltam);
+		busca = faltam.isEmpty() ? null : GaloDoTelhado.busca(mundo, mundo.getRespawnData().pos(), N.longeDoComeco(), N.raio(), N.longeUmDoOutro(), N.folga(), faltam);
 	}
 
 	/** Um pedaço da procura, em cada tick; no fim ela vai para o mundo e não se repete. */
@@ -214,8 +214,9 @@ public final class Donos implements ChefeNoMundo {
 			return null;
 		TENTAR.put(d.especie(), agora + OUTRA_VEZ);
 		BlockPos novo = Clareira.escolher(mundo, c.centro(), d.biomas(), d.boca());
-		for (int i = 0; i < 8 && novo == null; i++) {
-			final BlockPos lado = c.centro().offset((int) (Math.cos(i * Math.PI / 4) * AO_LADO), 0, (int) (Math.sin(i * Math.PI / 4) * AO_LADO));
+		for (int i = 0; i < 8 * AO_LADO.length && novo == null; i++) {
+			final int longe = AO_LADO[i / 8];
+			final BlockPos lado = c.centro().offset((int) (Math.cos(i * Math.PI / 4) * longe), 0, (int) (Math.sin(i * Math.PI / 4) * longe));
 			if (Clareira.chegou(mundo, lado))
 				novo = Clareira.escolher(mundo, lado, d.biomas(), d.boca());
 		}
