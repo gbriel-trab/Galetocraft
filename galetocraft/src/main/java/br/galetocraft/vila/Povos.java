@@ -43,6 +43,12 @@ public final class Povos {
 		return POR_ID.get(id);
 	}
 
+	/** É criança quem tem este rosto ({@link Pessoa#cara})? */
+	static boolean crianca(String cara) {
+		final PovoDoMundo povo = de(Pessoa.povo(cara));
+		return povo != null && povo.gente().stream().anyMatch(c -> c.crianca() && c.cara().equals(cara));
+	}
+
 	/** As vilas deste estilo nascem na areia? O barranco embaixo das casas delas é de areia, e não de terra. */
 	static boolean naAreia(String estilo) {
 		return estilo.equals("praia") || de(estilo) != null && de(estilo).areia();

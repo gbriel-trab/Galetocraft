@@ -1,0 +1,235 @@
+package br.galetocraft.vila;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.UUID;
+import java.util.stream.Stream;
+
+import br.galetocraft.MinecraftLigado;
+import br.galetocraft.captura.EquipeTreinador.Guardado;
+import br.galetocraft.dados.DadosGaletocraft;
+import br.galetocraft.dados.Especie;
+import br.galetocraft.dados.Regras;
+import br.galetocraft.galo.Individuo;
+import br.galetocraft.texto.Textos;
+import br.galetocraft.texto.Textos.Lingua;
+import br.galetocraft.trabalho.Talentos;
+import br.galetocraft.vila.Anotados.Anotado;
+import br.galetocraft.vila.Pedido.Carta;
+import br.galetocraft.vila.Pedido.Tipo;
+import com.mojang.serialization.JsonOps;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.Level;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+
+/** O quadro de pedidos: o que ele pode pedir em cada vila, quanto paga e o que fica anotado. */
+@ExtendWith(MinecraftLigado.class)
+class PedidosTest {
+	private static final List<String> TAMANHOS = List.of("sitio", "vila", "cidade");
+	/** Do meio do largo até a beira dele. */
+	private static final Map<String, int[]> METADE = Map.of("sitio", new int[] { 13, 13 }, "vila", new int[] { 19, 19 }, "cidade", new int[] { 28, 24 });
+	/** Por onde as ruas e as casas entram no largo, contado do meio dele: igual em todo povo. */
+	private static final Map<String, List<int[]>> PASSAGENS = Map.of("sitio", List.of(new int[] { 0, -13 }, new int[] { -13, -7 }, new int[] { 13, -7 }, new int[] { -13, 7 }, new int[] { 13, 7 }, new int[] { 0, 13 }),
+			"vila", List.of(new int[] { -13, -19 }, new int[] { -2, -19 }, new int[] { 11, -19 }, new int[] { -19, 0 }, new int[] { 19, 0 }, new int[] { -13, 19 }, new int[] { -2, 19 }, new int[] { 11, 19 }),
+			"cidade", List.of(new int[] { -22, -24 }, new int[] { -9, -24 }, new int[] { 10, -24 }, new int[] { 24, -24 }, new int[] { -28, 0 }, new int[] { 28, 0 }, new int[] { -22, 24 }, new int[] { 24, 24 }));
+	private static final GlobalPos AQUI = GlobalPos.of(Level.OVERWORLD, new BlockPos(10, 64, -30)), ALI = GlobalPos.of(Level.OVERWORLD, new BlockPos(900, 70, 40));
+
+	private static List<String> moram(String estilo, String tamanho, long semente) {
+		final int desenhados = tamanho.equals("sitio") ? 2 : 3;
+		return Stream.concat(GaletosDaVila.completar(List.of(), semente, desenhados, DadosDaVila.galetos(tamanho, true, desenhados), DadosDaVila.galetos(estilo), true).stream(),
+				GaletosDaVila.completar(List.of(), semente * 31 + 5, 2, DadosDaVila.galetos(tamanho, false, 2), DadosDaVila.galetos(estilo), false).stream()).map(Guardado::especie).toList();
+	}
+
+	@Test
+	void cadaCoisaTemPedidoTextosEDesenho() {
+		final Path recursos = Path.of("src/main/resources/assets/galetocraft");
+		assertEquals(EnumSet.allOf(Coisa.class), EnumSet.copyOf(Pedido.todos().stream().map(Pedido::coisa).toList()));
+		for (Coisa c : Coisa.values()) {
+			for (Lingua l : Lingua.values())
+				for (String fim : List.of("", ".fala", ".obrigado"))
+					assertTrue(l.textos().containsKey("galetocraft.pedido." + c.id() + fim), l + " " + c.id() + fim);
+			for (String fim : List.of("", "_feito")) {
+				assertTrue(Files.exists(recursos.resolve("models/block/pedidos/" + c.id() + fim + ".json")), c.id() + fim);
+				assertTrue(Files.exists(recursos.resolve("items/pedidos/" + c.id() + fim + ".json")), c.id() + fim);
+			}
+		}
+		for (Pedido p : Pedido.todos()) {
+			assertEquals(p.tipo() == Tipo.ELEMENTO, p.elemento() != null, p.coisa().id());
+			assertEquals(p.tipo() == Tipo.PESO, p.ate() > 0, p.coisa().id());
+			assertTrue(p.vezes() >= 1 && p.vezes() <= 8, p.coisa().id());
+		}
+		assertTrue(Pedido.todos().size() >= 18, "a ficha aprovada pede pelo menos 18");
+	}
+
+	/** Vinte, trinta ou cinquenta Grãos, e no máximo 150 por dia. */
+	@Test
+	void osPremiosSaoOsAprovados() {
+		for (Pedido p : Pedido.todos())
+			for (int nivel = 1; nivel <= 2; nivel++)
+				assertTrue(Set.of(20, 30, 50).contains(p.paga(nivel)), p.coisa().id() + " paga " + p.paga(nivel));
+		assertEquals(3, Pedido.POR_DIA);
+		assertEquals(3, Pedido.GUARDA);
+		assertTrue(Pedido.PEGA_POR_DIA * Pedido.todos().stream().mapToInt(p -> p.paga(2)).max().orElseThrow() <= 150);
+	}
+
+	/** Quem serve para um pedido sempre o termina: pelo elemento, pelo peso ou pelo canto, ninguém precisa saber o trabalho. */
+	@Test
+	void quemServeTermina() {
+		for (Pedido p : Pedido.todos())
+			for (Especie e : DadosGaletocraft.get().especies())
+				for (int nivel = 1; nivel <= 2; nivel++)
+					if (p.serve(e.id(), nivel))
+						assertTrue(FazPedido.passo(p, Talentos.nivel(e.id(), p.gesto())) > 0, e.id() + " nunca termina " + p.coisa().id());
+	}
+
+	/** Em toda vila do mundo há três tipos de pedido para o dia, mesmo sem outra vila por perto. */
+	@Test
+	void todaVilaTemTresTiposPorDia() {
+		for (String estilo : DadosDaVila.estilos())
+			for (String tamanho : TAMANHOS)
+				for (long semente = 0; semente < 20; semente++) {
+					final List<Carta> cartas = Pedido.cartas(DadosDaVila.galetos(estilo), moram(estilo, tamanho, semente), Set.of(), false);
+					assertTrue(cartas.stream().map(c -> c.pedido().tipo()).distinct().count() >= 3, estilo + ": " + cartas);
+					assertTrue(cartas.stream().map(c -> c.pedido().coisa()).distinct().count() >= 10, estilo + " repete demais: " + cartas);
+				}
+	}
+
+	/** Os três são de tipos diferentes, e cada um é coisa que um galeto comum dali resolve. */
+	@Test
+	void soPedeOQueViveAliPerto() {
+		final Map<Tipo, Integer> quantos = new EnumMap<>(Tipo.class);
+		final Map<Coisa, Integer> coisas = new EnumMap<>(Coisa.class);
+		for (String estilo : DadosDaVila.estilos()) {
+			final RandomSource sorte = RandomSource.create(estilo.hashCode());
+			final List<Especie> comuns = DadosDaVila.galetos(estilo).stream().map(DadosGaletocraft.get()::especie).filter(e -> Regras.caipira(e.raridade())).toList();
+			for (int dia = 0; dia < 300; dia++) {
+				final List<Carta> tres = Pedido.sortear(Pedido.cartas(DadosDaVila.galetos(estilo), moram(estilo, "vila", dia % 9), Set.of(), true), sorte);
+				assertEquals(Pedido.POR_DIA, tres.size(), estilo);
+				assertEquals(Pedido.POR_DIA, tres.stream().map(c -> c.pedido().tipo()).distinct().count(), estilo + ": " + tres);
+				for (Carta c : tres) {
+					assertTrue(comuns.stream().anyMatch(e -> c.pedido().serve(e.id(), c.nivel())), estilo + " pede o que ninguém dali sabe: " + c);
+					quantos.merge(c.pedido().tipo(), 1, Integer::sum);
+					coisas.merge(c.pedido().coisa(), 1, Integer::sum);
+				}
+			}
+		}
+		assertEquals(EnumSet.allOf(Tipo.class), quantos.keySet());
+		assertEquals(EnumSet.allOf(Coisa.class), coisas.keySet(), "algum pedido nunca aparece em lugar nenhum");
+		final double todos = quantos.values().stream().mapToInt(Integer::intValue).sum();
+		quantos.forEach((t, n) -> assertTrue(n / todos > 0.05 && n / todos < 0.32, t + " aparece demais ou de menos: " + quantos));
+	}
+
+	/** O de ontem que alguém ainda guarda não volta hoje. */
+	@Test
+	void oQueEstaDeForaNaoEntra() {
+		final Set<Coisa> fora = EnumSet.of(Coisa.FORNO, Coisa.PONTE, Coisa.SINO);
+		assertTrue(Pedido.cartas(DadosDaVila.galetos("fazenda"), List.of(), fora, true).stream().noneMatch(c -> fora.contains(c.pedido().coisa())));
+		assertTrue(Pedido.cartas(DadosDaVila.galetos("fazenda"), List.of(), fora, false).stream().noneMatch(c -> c.pedido().tipo() == Tipo.ENCOMENDA), "sem vizinha não há encomenda");
+	}
+
+	private static Guardado galeto(String especie) {
+		final Especie e = DadosGaletocraft.get().especie(especie);
+		return new Guardado(new UUID(especie.hashCode(), 7), especie, Individuo.novo(e, RandomSource.create(5), 10));
+	}
+
+	@Test
+	void quemServeParaCadaUm() {
+		final Guardado vagalo = galeto("vagalo"), castoroco = galeto("castoroco"), salambrasa = galeto("salambrasa"), frankoco = galeto("frankoco");
+		final List<Guardado> bando = List.of(vagalo, castoroco, salambrasa, frankoco);
+		assertEquals(salambrasa, Pedido.de(Coisa.FORNO).quemVai(bando, null, 1), "o forno quer Fogo");
+		assertEquals(castoroco, Pedido.de(Coisa.PAREDE).quemVai(bando, null, 1), "a parede quer quem sabe de obra");
+		assertEquals(frankoco, Pedido.de(Coisa.PAREDE).quemVai(bando, frankoco, 2), "quem já está fora e serve vai na frente");
+		assertEquals(castoroco, Pedido.de(Coisa.PONTE).quemVai(bando, null, 1), "a ponte quer dez quilos ou mais");
+		assertEquals(vagalo, Pedido.de(Coisa.PIPA).quemVai(bando, null, 1), "a pipa quer alguém leve");
+		assertNull(Pedido.de(Coisa.CISTERNA).quemVai(bando, null, 1), "ninguém ali é de Água");
+		assertEquals(vagalo, Pedido.de(Coisa.BANCO).quemVai(bando, frankoco, 1), "um grande não cabe no braço");
+		assertEquals(frankoco, Pedido.de(Coisa.SINO).quemVai(bando, frankoco, 1), "todo galeto canta");
+	}
+
+	private static Bilhete bilhete(Coisa c) {
+		return new Bilhete(c, 1, new Pessoa(Oficio.MORADOR, 2, "estepe/estepe_3", Component.literal("Tuya")), new BlockPos(3, 64, 9), 1,
+				c == Coisa.ENCOMENDA ? Optional.of(new Bilhete.Destino(ALI.pos(), Component.literal("Vila Nova"))) : Optional.empty());
+	}
+
+	private static Anotado anotado(GlobalPos praca, Coisa c, long dia) {
+		return new Anotado(praca, Component.literal("Largo"), new BlockPos(1, 64, 2), bilhete(c), dia, false);
+	}
+
+	@Test
+	void aContaDoDia() {
+		Anotados a = Anotados.NADA.em(8);
+		assertTrue(a.cabe());
+		final Anotado forno = anotado(AQUI, Coisa.FORNO, 8), sino = anotado(AQUI, Coisa.SINO, 8), flores = anotado(ALI, Coisa.FLORES, 8);
+		a = a.com(forno).com(sino).com(flores);
+		assertTrue(!a.cabe() && a.pegos() == 3);
+		assertEquals(sino, a.achar(AQUI, Coisa.SINO));
+		assertNull(a.achar(ALI, Coisa.SINO), "o mesmo pedido em outra vila é outro");
+		final Anotados largou = a.sem(sino, false);
+		assertTrue(largou.cabe() && largou.pegos() == 2, "o que ela larga no mesmo dia não conta");
+		final Anotados fez = a.sem(forno, true);
+		assertTrue(fez.fez(AQUI, Coisa.FORNO) && !fez.fez(ALI, Coisa.FORNO) && !fez.cabe(), "o que ela fez conta até o dia virar");
+		final Anotados amanha = fez.em(9);
+		assertTrue(amanha.cabe() && amanha.pegos() == 0 && amanha.lista().size() == 2 && !amanha.fez(AQUI, Coisa.FORNO), "sem prazo: o que ela guardou continua com ela");
+		assertEquals(0, amanha.sem(amanha.lista().getFirst(), false).pegos(), "largar um de ontem não devolve vez de hoje");
+	}
+
+	@Test
+	void salvaELe() {
+		final Anotado caixa = anotado(AQUI, Coisa.ENCOMENDA, 4);
+		final Anotados a = Anotados.NADA.em(4).com(anotado(ALI, Coisa.MUDA, 4)).com(caixa).sem(anotado(ALI, Coisa.PIPA, 4), true).trocar(caixa, caixa.comACaixa(true));
+		assertTrue(a.achar(AQUI, Coisa.ENCOMENDA).levando());
+		assertEquals(a, Anotados.CODEC.parse(JsonOps.INSTANCE, Anotados.CODEC.encodeStart(JsonOps.INSTANCE, a).getOrThrow()).getOrThrow());
+	}
+
+	/** O quadro e as coisas ficam no largo, fora da roda da Rinha, sem encostar um no outro. */
+	@Test
+	void osLugaresCabemNoLargo() {
+		for (String tamanho : TAMANHOS) {
+			final int[] metade = METADE.get(tamanho);
+			final List<Pedido.Canto> cantos = Pedido.cantos(tamanho, false), todos = new ArrayList<>(Pedido.cantos(tamanho, true));
+			assertTrue(todos.size() >= 2, tamanho + ": o quadro precisa de um segundo lugar para a vila antiga em que alguém construiu");
+			assertTrue(cantos.size() >= Pedido.POR_DIA + Pedido.GUARDA, tamanho + ": os do dia e os guardados");
+			todos.addAll(cantos);
+			for (Pedido.Canto c : todos) {
+				assertTrue(Math.abs(c.x()) < metade[0] && Math.abs(c.z()) < metade[1], tamanho + ": fora do largo, ou na beira dele " + c);
+				assertTrue(PASSAGENS.get(tamanho).stream().noneMatch(p -> Math.abs(p[0] - c.x()) <= 2 && Math.abs(p[1] - c.z()) <= 2), tamanho + ": na boca de uma rua " + c);
+				assertTrue(Math.hypot(c.x(), c.z()) > 9.5, tamanho + ": dentro da roda " + c);
+				assertTrue(c.frente().getAxis() != Direction.Axis.Y, tamanho + ": " + c);
+			}
+			for (Pedido.Canto a : cantos)
+				for (Pedido.Canto b : cantos)
+					assertTrue(a == b || Math.max(Math.abs(a.x() - b.x()), Math.abs(a.z() - b.z())) >= 2, tamanho + ": " + a + " em cima de " + b);
+		}
+	}
+
+	/** Quando o largo gira, a coisa gira junto e continua de frente para o mesmo lado dele. */
+	@Test
+	void oQuadroTemTresPartesDeCadaLado() {
+		for (Direction d : Direction.Plane.HORIZONTAL) {
+			final List<BlockPos> seis = QuadroBlock.seis(BlockPos.ZERO, d);
+			assertEquals(6, seis.stream().distinct().count());
+			assertTrue(seis.stream().allMatch(p -> p.getY() == 0 || p.getY() == 1));
+			assertTrue(seis.stream().allMatch(p -> d.getAxis() == Direction.Axis.X ? p.getX() == 0 && Math.abs(p.getZ()) <= 1 : p.getZ() == 0 && Math.abs(p.getX()) <= 1), d + ": " + seis);
+		}
+		assertNotNull(Textos.t("pedido.quadro"));
+		assertEquals(3, new TreeMap<>(METADE).size());
+	}
+}

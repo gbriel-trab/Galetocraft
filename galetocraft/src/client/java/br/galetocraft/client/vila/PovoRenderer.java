@@ -43,6 +43,8 @@ public class PovoRenderer extends GenteRenderer<PovoEntity, PovoRenderer.Estado,
 		public Oficio oficio = Oficio.MORADOR;
 		/** Até onde vai o chapéu ou o tabuleiro, de pé, em blocos. */
 		public float alto = 2;
+		/** O meio do rosto, de pé, em blocos. */
+		public float rosto = 1.75f;
 		boolean sentado;
 		/** Os gestos. A tela da loja escolhe o dela: fala com a mão, sem balão. */
 		public boolean acenando, trabalhando, conversando;
@@ -165,6 +167,7 @@ public class PovoRenderer extends GenteRenderer<PovoEntity, PovoRenderer.Estado,
 		estado.quem = CORPOS.containsKey(doPovo) ? doPovo : CORPOS.containsKey(dela) ? dela : PADRAO;
 		estado.oficio = pessoa.oficio();
 		estado.alto = Math.max(1.9f, corpo(estado).alto());
+		estado.rosto = 1.75f - corpo(estado).head.getInitialPose().y() / 16;
 		estado.sentado = pessoa.sentado();
 		estado.acenando = pessoa.acenando();
 		estado.trabalhando = pessoa.trabalhando();

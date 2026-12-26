@@ -10,7 +10,7 @@
 		"prato": "a comida de gente que só se acha com este povo: fome em meias coxas, e um efeito pequeno por tantos segundos",
 		"bancas": "o que a loja daquele ofício tem sempre aqui, no lugar do que tem nas outras vilas; a quantidade e o preço são os de comercio.json (o prato custa 10 Grãos)"
 	},
-	"galetos": ["quartzalo", "vagalo", "libeloco", "faiscoco", "frankoco"],
+	"galetos": ["quartzalo", "vagalo", "libeloco", "espinhoco", "frankoco"],
 	"da_terra": ["galetocraft:sorvete_de_nevoa", "galetocraft:cafe_coado", "galetocraft:guizo", "galetocraft:racao_de_treino", "galetocraft:lenco_no_pescoco", "minecraft:copper_bulb", "minecraft:copper_lantern", "minecraft:daylight_detector", "minecraft:mud_bricks", "minecraft:packed_mud", "minecraft:cut_copper", "minecraft:glow_berries", "minecraft:honey_bottle", "minecraft:bone_meal", "minecraft:torchflower_seeds", "minecraft:rail"],
 	"areia": false,
 	"peso": {"sitio": 4, "vila": 3, "cidade": 2},

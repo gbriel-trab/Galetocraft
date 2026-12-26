@@ -70,13 +70,13 @@ public final class Turma {
 	private static final double FESTA = 48;
 
 	/** O nível da melhor base de cada jogador: cada um abre mais uma vaga no poleiro. */
-	private static final AttachmentType<Integer> NIVEL = AttachmentRegistry.create(GaletocraftMod.id("nivel_da_base"),
+	static final AttachmentType<Integer> NIVEL = AttachmentRegistry.create(GaletocraftMod.id("nivel_da_base"),
 			b -> b.persistent(Codec.INT).copyOnDeath().syncWith(ByteBufCodecs.VAR_INT, AttachmentSyncPredicate.targetOnly()));
 	/** Em que trabalha agora cada galeto deste jogador ("pedreira", "carga"), para a ficha dele. */
 	private static final AttachmentType<Map<UUID, String>> ONDE = AttachmentRegistry.create(GaletocraftMod.id("trabalha_em"),
 			b -> b.syncWith(ByteBufCodecs.fromCodec(Codec.unboundedMap(UUIDUtil.STRING_CODEC, Codec.STRING)), AttachmentSyncPredicate.targetOnly()));
 	/** No mundo principal: a base de quem quebrou o poleiro, à espera do próximo que ele puser. */
-	private static final AttachmentType<Map<UUID, Base>> GUARDADAS = AttachmentRegistry.create(GaletocraftMod.id("bases_guardadas"),
+	static final AttachmentType<Map<UUID, Base>> GUARDADAS = AttachmentRegistry.create(GaletocraftMod.id("bases_guardadas"),
 			b -> b.persistent(Codec.unboundedMap(UUIDUtil.STRING_CODEC, Base.CODEC)));
 
 	/** Uma carga a caminho: de um posto ou do chão até um baú. As coisas só mudam de lugar na chegada. */

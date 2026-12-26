@@ -55,7 +55,7 @@ def marcar(p, em_volta=None):
     if not donos:
         return p
     b = {**{k: v[:2] for k, v in p.b.items()}, **(em_volta or {})}
-    chega = set().union(*(montagem.alcance(b, d) for d in donos))
+    chega = set().union(*(montagem.alcance(b, d, gente=False) for d in donos))
     ocupado = {m[1:4] for m in p.marcas} | {(x, y + 1, z) for t, x, y, z, _ in p.marcas if t == "ladrilho"}
     livre = {q for q in chega if q not in ocupado and not p.na_roda(q[0], q[2])}
     # nunca no caminho de quem sai da porta

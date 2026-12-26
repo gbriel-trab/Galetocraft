@@ -36,7 +36,7 @@ public class ViajanteEntity extends PovoEntity {
 	private static final EntityDimensions NA_CANOA = EntityDimensions.fixed(2.2f, 1.7f).withEyeHeight(1.35f);
 
 	public static final EntityType<ViajanteEntity> TIPO = ModEntidades.registrar("viajante",
-			EntityType.Builder.<ViajanteEntity>of(ViajanteEntity::new, MobCategory.MISC).sized(0.6f, 1.95f).ridingOffset(-0.6f).fireImmune().noSave().noLootTable().clientTrackingRange(6));
+			EntityType.Builder.<ViajanteEntity>of(ViajanteEntity::new, MobCategory.MISC).sized(PovoEntity.LARGO, PovoEntity.ALTO).ridingOffset(-0.6f).fireImmune().noSave().noLootTable().clientTrackingRange(6));
 
 	/** O dia dela; null = só um retrato, ou acabou de surgir. */
 	@Nullable Viagem viagem;

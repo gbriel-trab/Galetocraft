@@ -35,7 +35,7 @@ def tora(m, origem, tam, nome, giro=None, pivo=None, inflar=0.0):
             for j in range(b):
                 borda = min(i, j, a - 1 - i, b - 1 - j)
                 q.ponto(lado, i, j, tom(CASCA, 0.08) if borda == 0 else tom(CLARA, -0.18 if borda % 2 == 0 else 0.06))
-    for lado in set(FACES) - set(pontas):
+    for lado in [f for f in FACES if f not in pontas]:                       # sempre na mesma ordem: o sorteio do veio sai igual toda vez
         a, b = q.medida(lado)
         for _ in range(a * b // 9):
             q.ponto(lado, q.r.randrange(a), q.r.randrange(b), tom(CASCA, q.r.choice((-0.35, -0.25, 0.16))))

@@ -12,7 +12,18 @@
 		"de_fora": "de cada 10 pessoas, quantas vieram de outro lugar: na vila de um povo do mundo (galetocraft_dados/povos), nas vilas de sempre, e entre quem anda na estrada (mascate, regatão, feira e galista)",
 		"horas": "a que horas cada ofício abre e fecha; se galetocraft_dados/comercio.json diz a hora, vale a de lá",
 		"nomes": "quantos nomes de lugar cada estilo tem (galetocraft.vila.lugar.<estilo>.<n>) e quantos jeitos de escrever cada tamanho (galetocraft.vila.nome.<tamanho>.<n>)",
-		"galetos": "quem são os galetos da terra de cada estilo, os que moram no poleiro da vila"
+		"galetos": "quem são os galetos da terra de cada estilo, os que moram no poleiro da vila",
+		"galetos_no_largo": "quantos galetos moram no poleiro do largo, em cada tamanho",
+		"galetos_nos_fundos": "e quantos no outro terreiro da vila",
+		"raros": "de cada tantos galetos, um não é Caipira (nunca é uma Lenda)",
+		"compadres": "de cada tantos moradores, um tem um galeto que anda na rua com ele (das crianças, metade)",
+		"parceiros": "os galetos que ajudam na banca de um ofício: quais, o trabalho que fazem ali (precisam saber fazê-lo) e o que levam na cabeça",
+		"apelidos": "os apelidos prontos (galetocraft.apelido.<nome>.m e .f) que um galeto de vila pode ter",
+		"servico": "por quantos segundos um galeto fica no mesmo serviço antes de trocar, no mínimo e no máximo",
+		"servico_ate": "e até que distância do poleiro dele fica o serviço",
+		"lampioes": "a que horas os galetos começam a acender os lampiões do largo, e a que horas acende tudo o que faltar",
+		"lampioes_apagam": "de manhã, a mesma coisa para apagar",
+		"cargas": "o que eles levam na cabeça de uma banca para a outra"
 	},
 	"aparecem_a": 64,
 	"somem_a": 80,
@@ -68,5 +79,32 @@
 		"colonia": ["castoroco", "espinhoco", "esporoco"],
 		"sertao": ["taturico", "faiscoco", "salambrasa"],
 		"serra": ["morcegalo", "mariposoco"]
-	}
+	},
+	"galetos_no_largo": {
+		"sitio": 3,
+		"vila": 5,
+		"cidade": 9
+	},
+	"galetos_nos_fundos": {
+		"sitio": 2,
+		"vila": 3,
+		"cidade": 5
+	},
+	"raros": 4,
+	"compadres": 4,
+	"parceiros": {
+		"quitutes": { "galetos": ["salambrasa", "mariposoco"], "trabalho": "fogo" },
+		"ferraria": { "galetos": ["salambrasa", "faiscoco"], "trabalho": "fogo" },
+		"olaria": { "galetos": ["taturico", "quartzalo"], "trabalho": "mina" },
+		"garimpo": { "galetos": ["quartzalo", "morcegalo"], "trabalho": "mina" },
+		"racao": { "galetos": ["espinhoco", "taturico"], "trabalho": "plantio" },
+		"raizes": { "galetos": ["axococo"], "trabalho": "cuidado" },
+		"armarinho": { "galetos": ["libeloco", "castoroco", "morcegalo"], "trabalho": "carga", "leva": ["minecraft:red_wool", "minecraft:yellow_wool", "minecraft:light_blue_wool", "minecraft:pink_wool", "minecraft:lime_wool"] }
+	},
+	"apelidos": ["atrevido", "engomadinho", "garganta", "marrento", "metido", "pe_de_raio", "quebra_galho", "queridinho", "rapa_tudo", "sabonete", "teimoso", "topetudo"],
+	"servico": [60, 120],
+	"servico_ate": 40,
+	"lampioes": [11600, 12600],
+	"lampioes_apagam": [23300, 900],
+	"cargas": ["minecraft:barrel", "minecraft:hay_block", "minecraft:pumpkin", "minecraft:melon", "minecraft:clay", "minecraft:chest"]
 }

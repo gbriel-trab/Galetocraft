@@ -113,7 +113,7 @@ O dono aprovou 28 ideias da primeira lista do estudo de comentários de jogadore
 - **Números:** os arquivos `.json` da tabela ficam em `galetocraft/src/main/resources/galetocraft_dados/` e podem ser mudados à mão. Os outros dessa pasta (golpes, espécies, captura e mais alguns) são refeitos por programa: o que você mudar neles se perde quando ele rodar de novo.
 - **Textos:** ficam em `ferramentas/idiomas/`, português e inglês na mesma linha.
 - **Uma vez por dia:** galista, prêmio da cadeira, espantalho, balaio do poleiro, reduto e Noite dos sete perguntam o dia a `mundo/Dia`, que conta dias de jogo. Com o relógio do mundo parado, o dia continua virando.
-- **Um lugar de cada vez:** cada Mestre está no acampamento, na cadeira ou na roda dos sete, nunca em dois lugares perto um do outro. Enquanto ele está fora, o acampamento fica aceso e vazio. Cada galeto também está em um lugar só: quem sai no braço, de montaria ou para a Rinha some do terreiro enquanto você está por ali (até 64 blocos) e volta depois. Em servidor, com os jogadores longe um do outro, o mesmo Mestre pode sentar na casa dos dois na mesma noite.
+- **Um lugar de cada vez:** cada Mestre está no acampamento, na cadeira ou na roda dos sete, nunca em dois lugares perto um do outro. Enquanto ele está fora, o acampamento fica aceso e vazio. Cada galeto também está em um lugar só: quem sai no braço, de montaria, para ajudar (tecla Z) ou para a Rinha some do terreiro enquanto você está por ali (até 64 blocos) e volta depois. Em servidor, com os jogadores longe um do outro, o mesmo Mestre pode sentar na casa dos dois na mesma noite.
 - **Teste no Minecraft:** `GALETO_MODULO=<cena> gradlew runClientGameTest` (várias cenas: separe com vírgula; em inglês, some `GALETO_LINGUA=en_us`). `GALETO_ANTIGO=1` abre um mundo salvo pela versão 0.1.0 e confere que nada do jogador se perde.
 
 | Ideia | Código | Números e textos | Cena |
@@ -437,7 +437,7 @@ No lugar das vilas de aldeão, o mundo novo tem três tamanhos de lugar com gent
 | Vila | 6 casas, 6 bancas e a casa da benzedeira, com o marco do lugar na beira da praça | quase tão comum |
 | Cidade | umas 22 casas, 11 bancas e a benzedeira, praça calçada com a sua fonte, o marco do lugar e uma pracinha | rara |
 
-- **Onde:** cada lugar do mundo tem o seu jeito de construir. São seis: a **fazenda**, nos campos e bosques, com paiol de roda d'água; a **praia**, na areia, de casa listrada, varanda de palha, passarela de tábua e farol; a **beira do rio**, na selva, no pântano e no mangue, de casa pintada em cima de estacas, rua de toras deitadas e porto com um vapor de roda; a **colônia**, na taiga e na neve, de casa de madeira cruzada com renda branca no beiral, moinho de vento, parreiral, araucárias e salão de baile; o **sertão**, no deserto, na savana e nas terras vermelhas, de fachada colorida com o alto recortado em desenho branco, cisterna no quintal, mandacaru em flor, um galinheiro com cara de galo e a caixa-d'água pintada, que se vê de longe; e a **serra do casario**, no prado alto, no bosque de cerejeira e no morro de vento, de sobrado branco com cada janela de uma cor, rua de pé de moleque, ipê-rosa, entrada por um aqueduto e torre do sino, que toca de manhã, ao meio-dia e às 18h.
+- **Onde:** cada lugar do mundo tem o seu jeito de construir. Os povos do mundo, que desde a 0.5.0 são a maioria, estão na seção "Povos do mundo, galetos nas vilas e quadro de pedidos". Os seis primeiros continuam por aí: a **fazenda**, nos campos e bosques, com paiol de roda d'água; a **praia**, na areia, de casa listrada, varanda de palha, passarela de tábua e farol; a **beira do rio**, na selva, no pântano e no mangue, de casa pintada em cima de estacas, rua de toras deitadas e porto com um vapor de roda; a **colônia**, na taiga e na neve, de casa de madeira cruzada com renda branca no beiral, moinho de vento, parreiral, araucárias e salão de baile; o **sertão**, no deserto, na savana e nas terras vermelhas, de fachada colorida com o alto recortado em desenho branco, cisterna no quintal, mandacaru em flor, um galinheiro com cara de galo e a caixa-d'água pintada, que se vê de longe; e a **serra do casario**, no prado alto, no bosque de cerejeira e no morro de vento, de sobrado branco com cada janela de uma cor, rua de pé de moleque, ipê-rosa, entrada por um aqueduto e torre do sino, que toca de manhã, ao meio-dia e às 18h.
 - **No morro:** o chão se ajeita para receber a vila, e cada casa fica no seu degrau, com alicerce. Onde a encosta foge de baixo de uma casa, a terra do lugar sobe até o quintal e desce em volta como um ombro de morro; onde o morro é mais alto, ele é cortado até a altura dos telhados. A rua sobe com o terreno, em degraus, corta o barranco e passa por cima da grota numa ponte: dá para ir a pé a toda porta e a toda banca. Onde a vila nasce não nasce árvore, bambu, cacto nem poça de lava do Minecraft, e a pedra das casas não vira carvão nem cascalho. No pé de uma montanha oca, a estalagmite da caverna também fica fora da rua, do quintal e das casas.
 - **Na neve:** o povo varre. A rua, a praça e a roda ficam limpas até na nevasca; o quintal, a cerca viva e as árvores ficam brancos.
 - **O largo:** toda praça tem no meio nove blocos livres, com um ladrilho de galo no centro, para uma Rinha. Quem está passeando vem ver.
@@ -447,7 +447,7 @@ No lugar das vilas de aldeão, o mundo novo tem três tamanhos de lugar com gent
 - **As bancas:** abrem e fecham na hora do ofício. Comida abre de madrugada e fecha às 20h; a maioria atende das 7h às 17h; o botequim começa às 18h. Fechada, a banca diz a que horas abre.
 - **O nome:** cada vila tem o seu, escrito na placa da entrada. Na primeira visita uma tábua desce no alto da tela, o achado fica nos Recados, e a vila passa a existir no mapa de quem a achou, com as bancas dela.
 - **A primeira vila:** quem já tem três galetos no Bando e nunca viu uma vila fica sabendo, uma vez só, para que lado fica a mais perto (até uns 1.600 blocos). Ela entra no mapa, e o bilhete "Agora" diz o rumo. Num mundo antigo em que você já andou muito para todo lado, o aviso pode não vir: as vilas só nascem em terra nova, então caminhe para fora do que já conhece.
-- **Os galetos da terra** moram no poleiro da beira do largo e passeiam por ele. São da vila: não vão embora com ninguém.
+- **Os galetos da terra** moram no poleiro da beira do largo, trabalham e passeiam com a gente dali. São da vila: não vão embora com ninguém.
 - **Mestres** não acampam a menos de 48 blocos de uma banca.
 
 Onde mora cada coisa:
@@ -458,7 +458,7 @@ Onde mora cada coisa:
 - **Nomes e falas:** `idiomas/vilas.json`; nomes de gente em `gente.json`; as prosas de cada vizinho em `idiomas/comercio.json` (`comercio.fala.gente.morador.` e o número do corpo).
 - **Os corpos:** `ferramentas/gente_do_povo.py` desenha quem vende e seis vizinhos, e `ferramentas/gente_dos_vizinhos.py` os outros doze (`python3 gente_do_povo.py morador --ver PASTA` só mostra; sem `--ver`, grava). Vizinho novo entra no fim da lista, com o tratamento em `gente.json`, três prosas e o número em `Oficio`.
 - **Código:** `vila/`. `Povo` diz quem está na rua, `Rotina` (com `Vendedor` e `Morador`) o que cada um faz, `Vilas` em qual vila se está e quais o jogador já achou, `BuscaDeVilas` acha a mais perto sem criar terreno. Na hora de o mundo nascer, `Nivel` e `Calcamento` escrevem a rua no morro (a mesma conta de `ferramentas/vilas/estrada.py`, que desenha e confere), `Clareira` não deixa o mato nem os veios do Minecraft nascerem dentro da vila, `Alicerce` leva a terra até embaixo das casas, `ChaoDoLugar` põe no quintal o chão que já estava ali (é do sertão, que mora em areia, capim e barro) e `Varrida` cuida da neve.
-- **Cenas:** Vila (`GALETO_VILA=sitio,vila,cidade,lotada,custo,muitas` escolhe quais; `lotada` enche o mundo de gente até o máximo, `custo` compara o trabalho de gerar com o da vila do Minecraft, vinte vezes cada, e `muitas` põe vinte jogadores em vinte vilas), VilaNoMundo com `GALETO_MUNDO=inteiro`, o único mundo de teste que nasce com construções (`GALETO_VILA=ladeira,agua,mata,cidade` escolhe quais; `caminhos` visita muitas vilas e conta a quantas portas e bancas se chega a pé) e, com `GALETO_REABRE=1`, o mundo fechado e aberto de novo com a mesma gente. `GALETO_ESTILO=praia` faz tudo com as vilas daquele estilo, e aí `GALETO_VILA` também aceita o nome de um bioma (`GALETO_ESTILO=sertao GALETO_VILA=desert,badlands`).
+- **Cenas:** Vila (`GALETO_VILA=sitio,vila,cidade,lotada,peso,custo,muitas,manhas` escolhe quais; `peso` mede só quanto a cidade cheia custa ao servidor, `manhas` passa três manhãs seguidas e conta quem não chega à banca, `lotada` enche o mundo de gente até o máximo, `custo` compara o trabalho de gerar com o da vila do Minecraft, vinte vezes cada, e `muitas` põe vinte jogadores em vinte vilas), VilaNoMundo com `GALETO_MUNDO=inteiro`, o único mundo de teste que nasce com construções (`GALETO_VILA=ladeira,agua,mata,cidade` escolhe quais; `caminhos` visita muitas vilas e conta a quantas portas e bancas se chega a pé) e, com `GALETO_REABRE=1`, o mundo fechado e aberto de novo com a mesma gente. `GALETO_ESTILO=praia` faz tudo com as vilas daquele estilo, e aí `GALETO_VILA` também aceita o nome de um bioma (`GALETO_ESTILO=sertao GALETO_VILA=desert,badlands`).
 
 A carne de boi e a de carneiro só vinham do baú do açougueiro das vilas antigas: em terra nova elas não têm mais de onde vir. A bodega e as bancas vendem comida no lugar delas.
 
@@ -541,6 +541,63 @@ Até três constroem ao mesmo tempo, a obra fica a até 32 blocos da prancheta, 
 - **Código:** `trabalho/` (talentos e mãos), `trabalho/companheiro/` (cada ordem é um arquivo), `trabalho/base/` (cada posto é um arquivo), `trabalho/obra/` (`Canteiro` é a conta da obra, `Vistoria` diz se a casa cabe) e, no jogo de quem vê, `client/trabalho/` e `client/obra/`.
 - **Plantas do começo:** desenhadas em `ferramentas/gerar_plantas.py`. As das vilas são lidas das próprias peças: vila nova já traz as plantas dela.
 - **Cenas:** Companheiro (`GALETO_PARTE=lenha,mina,roca...`), Postos (`GALETO_POSTOS=dia,noite,longe...`) e Obra (`GALETO_OBRA=telas,encaixe,levantar,falta,volta,morro,ajuda,aprender,custo`).
+
+## Povos do mundo, galetos nas vilas e quadro de pedidos (26/12, versão 0.5.0)
+
+Pedido do dono: "use diferentes culturas e pessoas ao redor do mundo" e "quero algo vivo, que o jogador veja que os galetos coexistem com os seres humanos no nosso mundo".
+
+### Os povos
+
+Os seis jeitos de construir da seção "Vilas e cidades" continuam no jogo, mas num mundo novo aparecem bem menos do que os povos daqui: cada povo do mundo tem quatro vezes o peso de um deles (a Vila do Amanhã é rara de propósito).
+
+| Povo | De onde vem | Onde fica | O que se vê | Prato (1 minuto) |
+|---|---|---|---|---|
+| Estepe | os pastores nômades da Mongólia | planície, prado alto, planície nevada e morro de cascalho | tendas redondas de feltro com porta pintada, e uma tenda inteira em cima de uma carroça | Buuz: Resistência |
+| Nilo | o Egito antigo, uns 3.300 anos atrás | deserto | casas caiadas de terraço, silos redondos e a picota que tira água do canal | Bolo de Junça: Absorção |
+| Japão Antigo | o tempo de Edo, uns 250 anos atrás | bosque de cerejeira, floresta e floresta de flores | madeira escura, telha cinza, casa de banho e a torre de vigia do sino | Soba: Velocidade |
+| Vila do Amanhã | o futuro | ilha de cogumelos e, mais rara, planície e campo de girassóis | casa impressa em terra, prédio-bosque, estufa, bonde e uma árvore que recolhe sol; nenhuma porta tem degrau | Sorvete de Névoa: Invisibilidade |
+
+- **Gente:** cada povo tem de dez a doze pessoas desenhadas, de várias idades e tons de pele, e sessenta nomes. Os bons-dias, as conversas, o nome das vilas e o das lojas são daquele povo. Em toda vila há também quem veio de outro lugar.
+- **Lojas:** as bancas vendem coisas daquela terra e o prato dela, que não existe em nenhuma outra.
+- **Plantas de casa:** cada povo tem duas casas próprias para a base, além das que se aprende olhando (seção "Galetos que trabalham").
+- **De onde saiu cada desenho:** a pesquisa, com os endereços, está em `estudos/povos_do_mundo/`. Povo novo segue o roteiro de `ferramentas/vilas/POVO_NOVO.md`: nada escrito nas placas, nenhum símbolo religioso, nenhuma roupa sagrada, comida sem ave nem ovo.
+
+### Os galetos que moram nas vilas
+
+- **Quem são:** quase sempre Caipiras daquela terra; um em cada quatro é mais raro, e Lenda não mora em vila. São cinco num sítio, oito numa vila e quatorze numa cidade, sempre os mesmos, cada um com o seu apelido. Têm dono: não se deixam capturar.
+- **O que fazem:** cada elemento ajuda no que é seu. Fogo e Elétrico acendem os lampiões do largo no fim da tarde e cuidam do forno; Água rega; Planta e Terra cuidam da horta; outros racham lenha, carregam caixas de uma banca para a outra, pescam ou ajudam na obra. Cada um fica um ou dois minutos num serviço e troca. De vez em quando alguém tira folga e passeia.
+- **Com as pessoas:** uma em cada quatro tem um galeto que anda atrás dela, deita ao lado do banco quando ela senta e entra em casa com ela. Criança brinca de pega-pega com o seu. Nas bancas de comida, ferro, barro, pedra, ração, raízes e pano, quem vende tem um ajudante ao lado do balcão. Duas pessoas conversando às vezes falam do galeto, pelo apelido.
+- **O canto:** de manhã eles saem do poleiro e cantam; quando alguém vence uma Rinha no largo, os que estão por perto cantam também.
+
+### O quadro de pedidos
+
+Todo largo tem um quadro com três papéis novos por dia. Quem mora ali pede uma ajuda, e a coisa que precisa de conserto fica no largo, com a pessoa ao lado dela.
+
+1. Pegue o papel no quadro, ou clicando na própria coisa. Ele diz de que galeto se precisa, quanto paga e quem do seu Bando serve.
+2. Clique na coisa: o galeto que serve sai do Bando, faz e volta. Quem está triste e o bebê que não dorme se consolam com um galeto no seu braço; a encomenda se leva a pé até a outra vila, com a caixa na cabeça do galeto.
+3. O prêmio cai no Papo, a coisa fica pronta até o fim do dia, e quem pediu agradece.
+
+| Pedido | O que serve | Grãos |
+|---|---|---|
+| Forno, cisterna, muda, buraco, varal, lampião | um galeto do elemento | 20 |
+| Lenha, carroça, parede, pedra, peixe, canteiro, flores, bolinhos, joelho ralado | um galeto que saiba o trabalho (nível 2: paga 50) | 30 |
+| Ponte, pipa, balança | um galeto do peso certo | 30 |
+| Dia triste, bebê que não dorme | um galeto pequeno, no braço | 20 |
+| Sino, palco, canto novo | qualquer galeto que cante | 20 |
+| Encomenda para a vila vizinha | uma caminhada | 50 |
+
+- Cada pessoa pega até três papéis por dia, somando todas as vilas, e guarda até três. Não há prazo nem multa: dá para largar.
+- Os três do dia são de tipos diferentes e nunca pedem o que não vive por perto. Nenhum pede Rinha.
+- Sem ninguém que sirva no Bando, o papel diz o que falta. O que você pegou aparece no mapa.
+- Para outra pessoa que pegou o mesmo papel, a coisa volta a precisar de ajuda um minuto depois.
+
+### Onde mora cada coisa
+
+- **Números:** `vilas.json` (quantos galetos, horas dos lampiões, quem ajuda em que banca), `pedidos.json` (os 24 pedidos, quanto pagam e onde ficam no largo) e `povos/<povo>.json` (gente, nomes, bancas, prato e galetos). O peso de cada povo no mundo também mora neste último.
+- **Textos:** `ferramentas/idiomas/pedidos.json` e `ferramentas/idiomas/povo_<povo>.json`.
+- **Desenhos:** `ferramentas/gerar_pedidos.py` (as coisas e o quadro), `ferramentas/vilas/estilos/<povo>.py` (casas) e `ferramentas/povos/<povo>.py` (gente, prato e parede da loja).
+- **Código:** `vila/GaletosDaVila` (quem mora), `LidaDaVila` (quem faz o quê), `Compadre` (o galeto de uma pessoa), `Lampioes`, `Coro`; `QuadroMemoria` (os papéis e as coisas de uma vila), `Quadro` (o que cada pessoa pegou e fez) e `client/tela/TelaQuadro`.
+- **Cenas:** VidaNaVila (`GALETO_GALETOS=sitio,vila,cidade`), Quadro (`GALETO_QUADRO=papeis,fazer,colo,levar,amanha,antiga,todas` e `GALETO_TAMANHO=sitio|vila|cidade`) e Povos (`GALETO_POVO=<povo>`). `GALETO_ESTILO=<povo>` vale para as duas primeiras e para Vila.
 
 ## O que falta
 

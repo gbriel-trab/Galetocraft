@@ -264,7 +264,7 @@ public final class Moradores {
 					continue;
 				galeto.getLookControl().setLookAt(jogador, 30, 30);
 				if (p.daVila())
-					jogador.displayClientMessage(Textos.t("vila.galeto", Apelidos.nome(g)), true);
+					jogador.displayClientMessage(Textos.t("vila.galeto", Apelidos.nome(g), p.lidaDaVila().faz(g, galeto)), true);
 				else if (p.ehDe(jogador) && EquipeTreinador.de(jogador).achar(g.id()) != null)
 					ServerPlayNetworking.send(jogador, new Ficha(g.id()));
 				else
@@ -295,7 +295,10 @@ public final class Moradores {
 				poleiro.turma().anotar((ServerLevel) poleiro.getLevel());
 				POLEIROS.remove(poleiro);
 			} else {
-				poleiro.turma().tick((ServerLevel) poleiro.getLevel());
+				if (poleiro.daVila())
+					poleiro.lidaDaVila().tick((ServerLevel) poleiro.getLevel());
+				else
+					poleiro.turma().tick((ServerLevel) poleiro.getLevel());
 				poleiro.vida.tick((ServerLevel) poleiro.getLevel());
 			}
 	}

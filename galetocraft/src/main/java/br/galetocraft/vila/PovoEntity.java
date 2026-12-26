@@ -2,6 +2,7 @@ package br.galetocraft.vila;
 
 import java.util.function.BiConsumer;
 
+import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.registro.ModEntidades;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.core.BlockPos;
@@ -15,6 +16,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.PathfinderMob;
@@ -42,8 +44,10 @@ public class PovoEntity extends GenteEntity {
 	private static final int SENTADO = 1, ACENANDO = 2, TRABALHANDO = 4, GESTICULANDO = 8;
 	private static final int TICKS_FALA = 100;
 
+	/** A gente do povo: em cima de um tapete ainda passa por baixo de uma viga a dois blocos do chão. */
+	public static final float LARGO = 0.6f, ALTO = 1.9f;
 	public static final EntityType<PovoEntity> TIPO = ModEntidades.registrar("povo",
-			EntityType.Builder.<PovoEntity>of(PovoEntity::new, MobCategory.MISC).sized(0.6f, 1.95f).fireImmune().noSave().noLootTable().clientTrackingRange(6));
+			EntityType.Builder.<PovoEntity>of(PovoEntity::new, MobCategory.MISC).sized(LARGO, ALTO).fireImmune().noSave().noLootTable().clientTrackingRange(6));
 
 	/** O que acontece quando alguém clica numa pessoa: quem cuida é o comércio. */
 	public static BiConsumer<ServerPlayer, PovoEntity> aoClicar = (jogador, pessoa) -> {};
@@ -202,12 +206,21 @@ public class PovoEntity extends GenteEntity {
 			rotina.tick(mundo);
 	}
 
+	/** De qualquer jeito que ela suma (entrou em casa, a casa acabou, ninguém mais por perto), o galeto dela vai junto. */
+	@Override
+	public void onRemoval(Entity.RemovalReason motivo) {
+		super.onRemoval(motivo);
+		if (rotina != null && rotina.compadre != null)
+			rotina.compadre.sumir(false);
+	}
+
 	@Override
 	protected InteractionResult mobInteract(Player jogador, InteractionHand mao) {
 		if (mao == InteractionHand.MAIN_HAND && jogador instanceof ServerPlayer s) {
 			if (rotina != null)
 				rotina.conversar(s);
-			aoClicar.accept(s, this);
+			if (rotina == null || !Quadro.clicou(s, this))
+				aoClicar.accept(s, this);
 		}
 		return InteractionResult.SUCCESS;
 	}
@@ -215,10 +228,11 @@ public class PovoEntity extends GenteEntity {
 	/** Sentada ou passando por uma porta, quem a leva é a {@link Rotina}: um pulo que ficou pela metade não a carrega pelo ar. */
 	@Override
 	public void travel(Vec3 vontade) {
-		if (!isNoGravity())
+		if (isNoGravity()) {
+			if (!level().isClientSide())
+				getMoveControl().setWait();
+		} else if (!GaloEntity.quieto(this, vontade))
 			super.travel(vontade);
-		else if (!level().isClientSide())
-			getMoveControl().setWait();
 	}
 
 	/** Quem está no criativo também tira do mundo uma pessoa que não quer ali. */

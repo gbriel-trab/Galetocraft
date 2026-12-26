@@ -1,5 +1,7 @@
 package br.galetocraft.trabalho.companheiro;
 
+import br.galetocraft.entidade.GaloEntity;
+import br.galetocraft.trabalho.Talento;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
@@ -33,6 +35,16 @@ public interface Tarefa {
 
 	/** Quantos já fez (toras, minérios, blocos): é o que conta para ele aprender. */
 	int feitos();
+
+	/** O que ele faz com o corpo toda vez que mais um fica pronto. */
+	default void gesto(GaloEntity corpo, Talento talento) {
+		corpo.trabalhar(talento);
+	}
+
+	/** O que ele já fez conta para ele aprender o trabalho? */
+	default boolean ensina() {
+		return true;
+	}
 
 	/** Quantos são ao todo, para a barrinha (0 = não dá para saber). */
 	default int total() {

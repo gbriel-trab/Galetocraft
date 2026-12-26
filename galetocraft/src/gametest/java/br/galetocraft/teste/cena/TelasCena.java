@@ -24,6 +24,7 @@ import br.galetocraft.casa.Moradores;
 import br.galetocraft.client.mapa.Mapa;
 import br.galetocraft.client.tela.*;
 import br.galetocraft.client.tela.TelaPrancheta;
+import br.galetocraft.client.tela.TelaQuadro;
 import br.galetocraft.comercio.Comercio;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
@@ -58,6 +59,7 @@ import br.galetocraft.trabalho.obra.Encaixe;
 import br.galetocraft.trabalho.obra.Livro;
 import br.galetocraft.trabalho.obra.ObraNaTela;
 import br.galetocraft.trabalho.obra.Plantas;
+import br.galetocraft.vila.AcessoQuadro;
 import br.galetocraft.vila.Oficio;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.client.Minecraft;
@@ -299,6 +301,9 @@ public final class TelasCena implements CenaNoJogo {
 		}));
 		mandar(new Troca.Estado(Troca.Fase.ACABOU, 0, "", Optional.empty(), Optional.empty(), false));
 		tela("loja", TelaLoja.class, () -> palco.fazerNoServidor(p -> Comercio.conversar(p, LojasCena.chamar(p, Oficio.values()[0], 0, "fazenda", null))));
+		tela("quadro", TelaQuadro.class, () -> palco.fazerNoServidor(p -> ServerPlayNetworking.send(p, AcessoQuadro.deMentira(p, PERTO, "forno", "balanca", "encomenda"))));
+		tela("quadro_trabalho", TelaQuadro.class, () -> palco.fazerNoServidor(p -> ServerPlayNetworking.send(p, AcessoQuadro.deMentira(p, PERTO, "sino", "toras", "berco"))));
+		palco.fazerNoServidor(AcessoQuadro::zerar);
 	}
 
 	private void mandar(CustomPacketPayload pacote) {

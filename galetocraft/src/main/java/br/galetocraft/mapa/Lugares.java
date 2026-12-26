@@ -28,7 +28,7 @@ import net.minecraft.world.level.Level;
 public final class Lugares {
 	/**
 	 * @param tipo o desenho do lugar no mapa: "mestre", "cadeira", "galista", "rival", "reduto", "poleiro", "vila",
-	 *             "comerciante", "mascate", "queda" (onde o jogador caiu)
+	 *             "comerciante", "mascate", "pedido" (o que alguém de uma vila espera do jogador), "queda" (onde o jogador caiu)
 	 * @param nome o que aparece com o mouse em cima
 	 */
 	public record Lugar(String tipo, ResourceKey<Level> mundo, BlockPos onde, Component nome) {

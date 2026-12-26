@@ -530,7 +530,7 @@ def casa_da_farinha(c):
     pano_de_parede(p, 2, F + 3, 11, "north", c.pano)
     tapete(p, 3, 6, 5, 9, F + 1, c.pano, "white" if c.pano != "white" else "red")
     viga(p, e, 2, 6, F + 5, 8, 4)
-    p.marcar("ponto", 4, C + 1, 0).marcar("quintal", 10, C + 1, 7)
+    p.marcar("ponto", 4, C + 1, 0).marcar("quintal", 10, C + 1, 5)
     return p.fechar()
 
 

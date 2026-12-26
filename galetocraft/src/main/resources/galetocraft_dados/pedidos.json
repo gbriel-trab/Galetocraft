@@ -1,0 +1,48 @@
+{
+	"_leia": "O quadro de pedidos do largo de cada vila. Quem mora ali pede uma ajuda, um galeto faz, e a pessoa ganha Grãos. Os três do dia são de tipos diferentes e nunca pedem o que não vive por perto: um galeto comum da terra sempre dá conta.",
+	"_campos": "por_dia: quantos papéis novos cada quadro tem por dia · pega_por_dia e guarda: quantos uma pessoa pega num dia (somando todas as vilas) e quantos pode ter ao mesmo tempo · paga: Grãos de cada tipo · caprichado: Grãos do trabalho que pede galeto de nível 2 · sorte: de cada tipo, quantas vezes ele entra no sorteio · faltando: quantas vezes mais entra o que nenhum galeto dali sabe fazer · volta: segundos que uma coisa feita fica assim quando outra pessoa por perto ainda tem de fazê-la · quilos: peso mínimo e máximo do galeto · gesto: o trabalho que ele faz ali (no tipo trabalho, é o que ele tem de saber) · vezes: quantas vezes ele repete o gesto · cantos e quadro: [x, z, para onde olha], contados do meio do largo como se o ladrilho grande olhasse para o norte; vale o primeiro que estiver livre",
+	"por_dia": 3,
+	"pega_por_dia": 3,
+	"guarda": 3,
+	"paga": {"elemento": 20, "trabalho": 30, "peso": 30, "colo": 20, "canto": 20, "encomenda": 50},
+	"caprichado": 50,
+	"sorte": {"elemento": 4, "trabalho": 5, "peso": 2, "colo": 2, "canto": 2, "encomenda": 2},
+	"faltando": 3,
+	"volta": 60,
+	"pedidos": [
+		{"id": "forno", "tipo": "elemento", "elemento": "Fogo", "gesto": "fogo", "vezes": 5},
+		{"id": "cisterna", "tipo": "elemento", "elemento": "Água", "gesto": "rega", "vezes": 5},
+		{"id": "muda", "tipo": "elemento", "elemento": "Planta", "gesto": "plantio", "vezes": 5},
+		{"id": "buraco", "tipo": "elemento", "elemento": "Terra", "gesto": "obra", "vezes": 5},
+		{"id": "varal", "tipo": "elemento", "elemento": "Ar", "gesto": "cuidado", "vezes": 5},
+		{"id": "luminaria", "tipo": "elemento", "elemento": "Elétrico", "gesto": "energia", "vezes": 5},
+		{"id": "toras", "tipo": "trabalho", "gesto": "lenha", "vezes": 5},
+		{"id": "carroca", "tipo": "trabalho", "gesto": "carga", "vezes": 5},
+		{"id": "parede", "tipo": "trabalho", "gesto": "obra", "vezes": 5},
+		{"id": "pedregulho", "tipo": "trabalho", "gesto": "mina", "vezes": 5},
+		{"id": "peixe", "tipo": "trabalho", "gesto": "pesca", "vezes": 5},
+		{"id": "canteiro", "tipo": "trabalho", "gesto": "plantio", "vezes": 5},
+		{"id": "flores", "tipo": "trabalho", "gesto": "rega", "vezes": 5},
+		{"id": "assadeira", "tipo": "trabalho", "gesto": "fogo", "vezes": 5},
+		{"id": "banquinho", "tipo": "trabalho", "gesto": "cuidado", "vezes": 5},
+		{"id": "ponte", "tipo": "peso", "quilos": [10, 999], "gesto": "carga", "vezes": 5},
+		{"id": "pipa", "tipo": "peso", "quilos": [0, 4.9], "gesto": "carga", "vezes": 4},
+		{"id": "balanca", "tipo": "peso", "quilos": [5.5, 6.5], "gesto": "carga", "vezes": 4},
+		{"id": "banco", "tipo": "colo", "gesto": "cuidado", "vezes": 6},
+		{"id": "berco", "tipo": "colo", "gesto": "cuidado", "vezes": 6},
+		{"id": "encomenda", "tipo": "encomenda", "gesto": "carga", "vezes": 1},
+		{"id": "sino", "tipo": "canto", "gesto": "cuidado", "vezes": 3},
+		{"id": "palquinho", "tipo": "canto", "gesto": "cuidado", "vezes": 3},
+		{"id": "estante", "tipo": "canto", "gesto": "cuidado", "vezes": 3}
+	],
+	"quadro": {
+		"sitio": [[5, -10, "south"], [-5, -10, "south"], [-9, -7, "south"], [9, -7, "south"]],
+		"vila": [[-2, -11, "south"], [2, 11, "north"], [2, -11, "south"], [-2, 11, "north"]],
+		"cidade": [[0, -11, "south"], [-1, -11, "south"], [1, 11, "north"]]
+	},
+	"cantos": {
+		"sitio": [[-10, -3, "east"], [10, -3, "west"], [-4, -10, "south"], [-10, 4, "east"], [10, 4, "west"], [5, 10, "north"], [-6, 9, "north"]],
+		"vila": [[10, 3, "west"], [-10, 3, "east"], [-3, 10, "north"], [-10, -4, "east"], [4, 10, "north"], [10, -4, "west"], [5, -10, "south"], [-11, -11, "south"], [-11, 11, "north"]],
+		"cidade": [[-3, 10, "north"], [10, -3, "west"], [-10, -3, "east"], [7, 8, "north"], [-10, 4, "east"], [7, -9, "south"], [13, 3, "west"], [3, 14, "north"], [-13, -9, "east"]]
+	}
+}

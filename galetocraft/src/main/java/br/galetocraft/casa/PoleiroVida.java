@@ -70,6 +70,11 @@ public final class PoleiroVida {
 	/** Uns pegam no sono antes dos outros, dentro deste tempo. */
 	private static final int COCHILO = 160;
 	private static final int PULO = 15, CAMINHO = 320, FUGA = 50;
+	/** Mais longe do poleiro do que isto, volta-se correndo, a tantos blocos por segundo; e quanto o prazo passa da conta do passo de cada um. */
+	private static final double LONGE_DE_CASA = 10, CORRENDO = 2.6, FOLGA = 1.6;
+	/** Um caminho a pé acaba no bloco vizinho do lugar: daqui em diante vai-se em linha reta. E a maior volta que se dá para chegar. */
+	private static final double CHEGOU = 2.4;
+	private static final int VOLTA = 48;
 	/** Raio da arena de uma Rinha com a arquibancada, e a distância em que a Rinha interessa a quem mora aqui. */
 	private static final double ARENA = 9, RINHA_PERTO = 34;
 	/** Do poleiro ao meio da roda da disputa. */
@@ -120,7 +125,7 @@ public final class PoleiroVida {
 		Passo passo = Passo.SOLTO;
 		Vec3 alvo = Vec3.ZERO, saida = Vec3.ZERO;
 		float giro;
-		long desde;
+		long desde, prazo;
 		/** Vara em que está ou para onde pula (−1 = chão). */
 		int vara = -1;
 		/** Quando fecha os olhos (0 = não vai dormir agora). */
@@ -350,7 +355,7 @@ public final class PoleiroVida {
 		for (Morador m : moradores.values()) {
 			if (m.corpo == null)
 				continue;
-			m.varaANoite = Talentos.varaANoite(m.corpo.especie()) && lida.temTrabalho(m.id);
+			m.varaANoite = lida.ficaDePe(m.id, m.corpo.especie());
 			if (chegando || cena == Cena.SOLTOS || cena == Cena.DESCENDO || !arenas.isEmpty())
 				continue;
 			if (m.varaANoite && (m.passo == Passo.INDO || m.passo == Passo.ESPERANDO)) {
@@ -392,7 +397,7 @@ public final class PoleiroVida {
 			c.cantar();
 		}
 		// chegou com os outros já deitados (ou disputando): procura um canto para passar a noite
-		m.varaANoite = Talentos.varaANoite(g.especie()) && lida.temTrabalho(g.id());
+		m.varaANoite = lida.ficaDePe(g.id(), g.especie());
 		if (cena != Cena.SOLTOS && cena != Cena.DESCENDO && !m.varaANoite)
 			encostar(mundo, m);
 	}
@@ -665,7 +670,9 @@ public final class PoleiroVida {
 		acordar(m);
 		m.corpo.setNoGravity(false);
 		m.corpo.setAggressive(false);
+		m.corpo.correr(false);
 		m.corpo.guiar(false);
+		Lida.passagens(m.corpo, false);
 	}
 
 	private static void ir(Morador m, Vec3 alvo, float giro, long agora) {
@@ -673,8 +680,11 @@ public final class PoleiroVida {
 		m.alvo = alvo;
 		m.giro = giro;
 		m.desde = agora;
+		final double falta = alvo.subtract(m.corpo.position()).horizontalDistance(), andando = Math.min(falta, LONGE_DE_CASA);
+		m.prazo = CAMINHO + (long) (FOLGA * (Math.max(0, andando - 6) * m.corpo.ticksPorBloco() + (falta - andando) * 20 / CORRENDO));
 		m.corpo.guiar(true);
 		m.corpo.getNavigation().stop();
+		Lida.passagens(m.corpo, true); // o serviço pode ter acabado na beira do poço ou dentro de uma casa
 	}
 
 	private static void pular(ServerLevel mundo, Morador m, Vec3 para, int vara, long agora) {
@@ -703,17 +713,24 @@ public final class PoleiroVida {
 			}
 			case INDO -> {
 				final double falta = m.alvo.subtract(c.position()).horizontalDistance();
-				if (falta < 0.25 || t > CAMINHO) {
+				final boolean corre = falta > LONGE_DE_CASA; // quem trabalha longe volta correndo, para não chegar no meio da noite
+				c.correr(corre);
+				final double passo = corre ? c.modPara(CORRENDO) : c.modPasseio();
+				if (falta < 0.25 || t > m.prazo) {
 					c.getNavigation().stop();
+					c.correr(false);
 					if (falta >= 0.6) // cerca, muro, degrau: não achou caminho
 						comPenas(mundo, c, m.alvo);
+					Lida.passagens(c, false);
 					m.passo = Passo.ESPERANDO;
-				} else if (falta < 1.6) {
+				} else if (falta < 1.6 || falta < CHEGOU && c.getNavigation().isDone()) {
 					c.getNavigation().stop();
-					c.getMoveControl().setWantedPosition(m.alvo.x, m.alvo.y, m.alvo.z, c.modPasseio());
+					c.getMoveControl().setWantedPosition(m.alvo.x, m.alvo.y, m.alvo.z, passo);
 				} else if (c.getNavigation().isDone() && t % 10 == 0) {
-					c.getNavigation().moveTo(m.alvo.x, m.alvo.y, m.alvo.z, c.modPasseio());
-				}
+					c.getNavigation().setRequiredPathLength(VOLTA);
+					c.getNavigation().moveTo(m.alvo.x, m.alvo.y, m.alvo.z, passo);
+				} else
+					c.getNavigation().setSpeedModifier(passo);
 			}
 			case ESPERANDO -> {
 				virar(c, m.giro);
@@ -785,7 +802,7 @@ public final class PoleiroVida {
 		final GaloEntity c = m.corpo;
 		final Vec3 d = c.position().subtract(centro());
 		// quem volta de um posto longe vem andando: a base alcança mais que o passeio
-		final int ate = casa.turma().postos().isEmpty() ? PoleiroRegras.N.raio() : Math.max(PoleiroRegras.N.raio(), casa.base().raio());
+		final double ate = Math.max(PoleiroRegras.N.raio(), casa.alcance());
 		if (!c.isInWater() && !c.isInLava() && Math.abs(d.y) < 5 && d.horizontalDistance() < ate + 5 && !c.isInWall() && !presoNumBuraco(c, d.y))
 			return;
 		final Vec3 onde = lugarNoChao(mundo, centro(), 1.2 + c.getBbWidth() / 2, 6, c.getBbWidth(), c.getBbHeight(), mundo.getRandom().nextInt(360), m);
@@ -916,7 +933,7 @@ public final class PoleiroVida {
 				// 0, +30, −30, +60, −60...
 				final double g = Math.toRadians(grau + 90 + (i % 2 == 0 ? -15 * i : 15 * (i + 1)));
 				final Vec3 p = chao(mundo, emVolta.add(Math.cos(g) * r, 0, Math.sin(g) * r), largura, altura);
-				if (p != null && !naArena(p) && vizinhos.stream().noneMatch(v -> v.tomado(p, largura, para, folga)) && aVista(mundo, p))
+				if (p != null && !naArena(p) && !emCimaDeCoisa(mundo, p) && vizinhos.stream().noneMatch(v -> v.tomado(p, largura, para, folga)) && aVista(mundo, p))
 					return p;
 			}
 		return null;
@@ -924,6 +941,12 @@ public final class PoleiroVida {
 
 	private @Nullable Vec3 lugarNoChao(ServerLevel mundo, Vec3 emVolta, double de, double ate, double largura, double altura, int grau, Morador para) {
 		return lugarNoChao(mundo, emVolta, de, ate, largura, altura, grau, 12, para, Folga.DE_PE);
+	}
+
+	/** Em cima de um banco, de uma cerca ou de um muro: cabe, mas não é chão. */
+	private static boolean emCimaDeCoisa(ServerLevel mundo, Vec3 p) {
+		final BlockPos b = BlockPos.containing(p.x, p.y + 0.01, p.z);
+		return p.y - b.getY() < 0.01 && !Block.isFaceFull(mundo.getBlockState(b.below()).getCollisionShape(mundo, b.below()), Direction.UP);
 	}
 
 	/** Perto demais de outro morador, do lugar para onde ele vai ou das varas. */

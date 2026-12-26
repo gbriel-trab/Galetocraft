@@ -396,6 +396,18 @@ LUGARES = {
               "rrwrrrrwrRR",
               "rrrrwrrrrRR",
               ".RRRRRRRRR."],
+    # o papel do quadro de pedidos, com a tachinha
+    "pedido": ["....rr.....",
+               "...rqrR....",
+               ".wwwrRwwwc.",
+               ".wwwwwwwwc.",
+               ".wwwfwwwwc.",
+               ".wwfFfwwwc.",
+               ".wwfyFwwwc.",
+               ".wwwwwwwwc.",
+               ".wmmmmmwwc.",
+               ".wwwwwwwsc.",
+               ".ccccccss.."],
 }
 
 NOTAS = [

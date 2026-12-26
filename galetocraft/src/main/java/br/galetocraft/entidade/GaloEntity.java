@@ -127,7 +127,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 	public static final byte SEM_DANCA = 0, DANCA_ABRE = 1, DANCA_PAR = 2;
 	/** O que ele leva em cima da cabeça enquanto trabalha, sincronizado (vazio = nada). */
 	private static final EntityDataAccessor<ItemStack> CARGA = SynchedEntityData.defineId(GaloEntity.class, EntityDataSerializers.ITEM_STACK);
-	/** O companheiro que ajuda alguém, sincronizado: 0 = não é um; {@link #AJUDA} = anda ao lado da pessoa; {@link #COM_PRESSA} = e está correndo. */
+	/** Como ele anda quando tem o que fazer, sincronizado: {@link #AJUDA} = é o companheiro de alguém e anda ao lado da pessoa; {@link #COM_PRESSA} = está correndo. */
 	private static final EntityDataAccessor<Byte> AO_LADO = SynchedEntityData.defineId(GaloEntity.class, EntityDataSerializers.BYTE);
 	private static final byte AJUDA = 1, COM_PRESSA = 2;
 	/** Uma volta da dança (6 s), igual em todas as espécies, e a passagem macia de um clipe para o outro, em ticks. */
@@ -220,6 +220,22 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		return papel() == Papel.MORADOR;
 	}
 
+	/**
+	 * Parado no chão e sem ir a lugar nenhum? Então só de vez em quando se confere se ele ainda tem chão: cair sem sair do lugar, a cada
+	 * tick, era metade do que uma vila cheia pesava. Quem é empurrado, anda ou pula deixa de estar quieto na mesma hora.
+	 */
+	public static boolean quieto(LivingEntity quem, Vec3 vontade) {
+		final Vec3 v = quem.getDeltaMovement();
+		return !quem.level().isClientSide() && quem.onGround() && !quem.isInLiquid() && vontade.lengthSqr() < 1e-7 && v.horizontalDistanceSqr() < 1e-6 && v.y <= 0
+				&& (quem.tickCount + quem.getId()) % 8 != 0;
+	}
+
+	@Override
+	public void travel(Vec3 vontade) {
+		if (!morador() || !quieto(this, vontade))
+			super.travel(vontade);
+	}
+
 	/** Servidor: o poleiro está mandando nele agora, e os objetivos dele esperam. */
 	private boolean guiado;
 
@@ -237,7 +253,13 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 	}
 
 	public boolean ajudante() {
-		return entityData.get(AO_LADO) != 0;
+		return (entityData.get(AO_LADO) & AJUDA) != 0;
+	}
+
+	/** Vai correndo aonde tem de ir, em vez de andar (servidor). */
+	public void correr(boolean sim) {
+		final byte a = entityData.get(AO_LADO);
+		entityData.set(AO_LADO, (byte) (sim ? a | COM_PRESSA : a & ~COM_PRESSA));
 	}
 
 	/** Cliente: a mão de quem joga aqui está livre para pegar o companheiro? Com uma ferramenta nela, a mira passa por ele. */
@@ -624,6 +646,17 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		if (natural <= 0 || atributo <= 0)
 			return MOD_PASSEIO;
 		return Math.clamp(Math.sqrt(natural * ANDAR_MAX * 0.9 / K_VELOCIDADE) / atributo, 0.4, MOD_PASSEIO);
+	}
+
+	/** Quantos ticks ele leva para andar um bloco no passeio dele: a perna curta anda bem mais devagar que a comprida. */
+	public double ticksPorBloco() {
+		final double s = modPasseio() * getAttributeValue(Attributes.MOVEMENT_SPEED);
+		return 20 / (K_VELOCIDADE * s * s);
+	}
+
+	/** O modificador que o faz andar a esta velocidade, em blocos por segundo. */
+	public double modPara(double blocosPorSegundo) {
+		return Math.sqrt(blocosPorSegundo / K_VELOCIDADE) / getAttributeValue(Attributes.MOVEMENT_SPEED);
 	}
 
 	// ---- sons: os da galinha, no tom da espécie ----

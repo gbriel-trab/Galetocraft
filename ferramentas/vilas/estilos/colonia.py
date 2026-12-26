@@ -430,7 +430,7 @@ def casa_do_lambrequim(c):
     araucaria(p, 9, C + 1, 15, 10, 4)
     lenha(p, 6, 13, 9, 13, C + 1, 1, "spruce_log", "z")
     p.por(2, C + 1, 15, "campfire[lit=true,signal_fire=false,facing=north]")
-    banco(p, 4, C + 1, 15, "west", e.madeira), banco(p, 2, C + 1, 16, "north", e.madeira)
+    banco(p, 4, C + 1, 15, "west", e.madeira), banco(p, 4, C + 1, 16, "west", e.madeira)
     p.por(1, C + 1, 14, "barrel[facing=up]").por(11, C + 1, 13, "composter[level=7]")
     # dentro
     cama(p, 3, F + 1, 10, "south", c.pano), cama(p, 6, F + 1, 10, "south", "white")
@@ -488,8 +488,8 @@ def chale(c):
     hortensia(p, 1, 1, 4, 2, C + 1, 11), hortensia(p, 8, 1, 11, 2, C + 1, 12)
     fundos(p, e, 0, 12, 1, 16)
     lenha(p, 1, 14, 3, 14, C + 1, 2, "spruce_log", "z")
-    p.por(9, C + 1, 15, "campfire[lit=true,signal_fire=false,facing=north]").por(5, C + 1, 15, "decorated_pot")
-    banco(p, 8, C + 1, 15, "east", e.madeira), banco(p, 10, C + 1, 15, "west", e.madeira)
+    p.por(10, C + 1, 15, "campfire[lit=true,signal_fire=false,facing=north]").por(5, C + 1, 15, "decorated_pot")
+    banco(p, 8, C + 1, 14, "east", e.madeira), banco(p, 8, C + 1, 15, "east", e.madeira)
     # dentro
     comer(p, e, 4, C + 1, 7, "potted_red_tulip")
     fogao(p, 9, C + 1, 11), p.por(9, C + 1, 9, "crafting_table").por(9, C + 1, 6, "bookshelf").por(9, C + 2, 6, "potted_fern").por(9, C + 1, 5, "bookshelf")

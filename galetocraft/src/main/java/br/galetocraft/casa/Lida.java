@@ -1,20 +1,24 @@
 package br.galetocraft.casa;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.registro.BlocoDoTerreiro;
 import br.galetocraft.trabalho.Talento;
+import br.galetocraft.trabalho.Talentos;
 import br.galetocraft.trabalho.base.Ponto;
 import br.galetocraft.trabalho.base.Turma.Viagem;
+import br.galetocraft.vila.BancaBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ItemParticleOption;
@@ -46,14 +50,20 @@ import org.jspecify.annotations.Nullable;
  * lugares dela ({@link #pontos}).
  */
 public final class Lida implements Folia {
-	/** Quanto tem para chegar a pé antes de ir com penas, quanto trabalha e quanto descansa de cada vez, em ticks. */
-	private static final int CAMINHO = 200, TRABALHA = 800, DESCANSA = 300;
+	/** Quanto tem para chegar a pé antes de ir com penas (e mais o que o passo dele leva), quanto trabalha e quanto descansa de cada vez, em ticks. */
+	private static final int CAMINHO = 120, TRABALHA = 800, DESCANSA = 300;
+	/** O prazo de chegar é a conta do passo de cada um vezes isto: há degraus, cantos e gente no caminho. */
+	private static final double FOLGA = 1.6;
+	/** No balcão se chega pela frente, como freguês: nunca mais de lado do que isto. */
+	private static final int DE_FREGUES = 60;
 	/** Quem carrega e não acha o que levar por este tempo volta a passear. E até quando o cocho servido ainda chama. */
 	private static final int SEM_NADA = 120, SERVIDO = 1200;
 	/** Uma visita em cada tantos descansos, e um espirro em cada tantos golpes na madeira. */
 	private static final int VISITA = 3, ESPIRRO = 60;
 	/** Se o que ele faz anda para mais longe que isto, ele vai atrás. */
 	private static final double LONGE = 2.2;
+	/** Blocos por segundo de quem tem pressa. */
+	private static final double CORRENDO = 2.6;
 	/** Em volta de um posto, primeiro os lados: assim o corpo não esconde o bloco. Em volta do resto, primeiro de frente. */
 	private static final int[] DE_LADO = { 90, -90, 60, -60, 120, -120, 30, -30, 150, -150, 0, 180 }, DE_FRENTE = { 0, 30, -30, 60, -60, 90, -90, 120, -120, 150, -150, 180 };
 	/** O que o morador evita quando passeia, e não pode evitar para chegar a um posto. */
@@ -63,6 +73,11 @@ public final class Lida implements Folia {
 	private abstract static class Afazer {
 		/** Perto de onde se faz isto (null = onde ele já está). */
 		@Nullable Vec3 perto() {
+			return null;
+		}
+
+		/** O lugar exato de ficar, se há um. Quem não cabe nele fica em volta. */
+		@Nullable Vec3 exato() {
 			return null;
 		}
 
@@ -81,20 +96,34 @@ public final class Lida implements Folia {
 
 		/** Acabou, ou veio outra coisa no lugar. */
 		void largar(Obreiro o) {}
+
+		/** Vai para lá correndo? */
+		boolean pressa() {
+			return false;
+		}
+
+		/** Não há caminho a pé até lá, ou não há lugar: é melhor largar isto do que ir de um pulo? */
+		boolean desiste(Obreiro o) {
+			return false;
+		}
 	}
 
 	private static final class Obreiro {
 		final GaloEntity corpo;
 		final UUID id;
 		@Nullable Afazer afazer;
-		/** Onde ele fica para fazer isto, e quando saiu para lá ou chegou. */
+		/** Onde ele fica para fazer isto, quando saiu para lá ou chegou, e quanto tem para chegar. */
 		@Nullable Vec3 lugar;
 		boolean chegou;
-		long desde;
+		long desde, prazo;
+		/** Onde estava há um segundo: quem não saiu do lugar está atrás de alguma coisa. */
+		Vec3 antes = Vec3.ZERO;
 		/** Há quantos ticks trabalha sem descansar, e há quantos não acha o que levar. */
 		int suor, aToa;
 		/** A última carga que foi buscar. Ela está na cabeça dele enquanto não for guardada. */
 		@Nullable Viagem carga;
+		/** O que leva do lugar em que trabalha para outro. */
+		Ponto.@Nullable Carreto carreto;
 		/** Quem o visita: os dois se olham. */
 		@Nullable GaloEntity visita;
 
@@ -108,6 +137,8 @@ public final class Lida implements Folia {
 	private final PoleiroMemoria casa;
 	private final List<Obreiro> gente = new ArrayList<>();
 	private Function<UUID, @Nullable Ponto> pontos;
+	/** Quem hoje tem serviço ao anoitecer, mesmo sem gostar da noite. */
+	private Predicate<UUID> atarde = id -> false;
 	/** O cocho de que comeram hoje, desde quando, e quem já foi até ele. */
 	private @Nullable BlockPos cocho;
 	private long servido;
@@ -118,9 +149,19 @@ public final class Lida implements Folia {
 		this.pontos = id -> casa.turma().postoDe(id);
 	}
 
-	/** De onde vem o lugar de trabalho de cada um (null = não tem). Num poleiro de jogador é a turma quem diz; a vila põe aqui os dela. */
-	public void pontos(Function<UUID, @Nullable Ponto> quais) {
+	/**
+	 * De onde vem o lugar de trabalho de cada um (null = não tem). Num poleiro de jogador é a turma quem diz; a vila põe aqui os dela.
+	 *
+	 * @param atarde quem continua de pé ao anoitecer, até acabar o que tem para fazer
+	 */
+	public void pontos(Function<UUID, @Nullable Ponto> quais, Predicate<UUID> atarde) {
 		this.pontos = quais;
+		this.atarde = atarde;
+	}
+
+	/** Este morador passa a noite, ou o começo dela, trabalhando? */
+	boolean ficaDePe(UUID galeto, String especie) {
+		return atarde.test(galeto) || Talentos.varaANoite(especie) && temTrabalho(galeto);
 	}
 
 	/** Este morador tem trabalho agora? */
@@ -191,8 +232,14 @@ public final class Lida implements Folia {
 			o.afazer.largar(o);
 		o.corpo.abrir(null);
 		o.corpo.levar(ItemStack.EMPTY);
+		o.corpo.correr(false);
+		passagens(o.corpo, false);
+	}
+
+	/** Quem vai a um lugar certo passa por porta aberta, beira de água e perto do fogo; quem passeia fica longe deles. */
+	static void passagens(GaloEntity c, boolean abertas) {
 		for (PathType t : ABRE)
-			o.corpo.setPathfindingMalus(t, -1);
+			c.setPathfindingMalus(t, abertas ? 0 : -1);
 	}
 
 	private void devolver(PoleiroVida terreiro, Obreiro o) {
@@ -215,8 +262,7 @@ public final class Lida implements Folia {
 			final Afazer a = proximo(mundo, o, agora);
 			if (a == null || !terreiro.emprestar(c))
 				continue;
-			for (PathType t : ABRE)
-				c.setPathfindingMalus(t, 0);
+			passagens(c, true);
 			gente.add(o);
 			passar(mundo, o, a, agora);
 		}
@@ -230,6 +276,8 @@ public final class Lida implements Folia {
 				devolver(terreiro, o);
 				return;
 			}
+			if (o.afazer == null) // não se chega lá: daqui a pouco há outra coisa a fazer
+				return;
 		}
 		if (!o.chegou) {
 			andar(mundo, o, agora);
@@ -252,17 +300,21 @@ public final class Lida implements Folia {
 
 	/** O que ele faz agora (null = nada: volta a passear). */
 	private @Nullable Afazer proximo(ServerLevel mundo, Obreiro o, long agora) {
+		final Ponto.Carreto leva = o.carreto;
+		o.carreto = null;
+		if (leva != null && !o.corpo.levando().isEmpty())
+			return new Levar(leva);
 		if (o.carga != null && !o.corpo.levando().isEmpty())
 			return new Guardar(o.carga);
 		if (cocho != null && agora - servido < SERVIDO && !comeram.contains(o.id)) {
 			comeram.add(o.id);
 			return new Comer(cocho);
 		}
-		if (o.suor > TRABALHA) {
+		final Ponto p = pontos.apply(o.id);
+		if (o.suor > TRABALHA && (p == null || !p.pressa())) {
 			o.suor = 0;
 			return descanso(o);
 		}
-		final Ponto p = pontos.apply(o.id);
 		if (p != null)
 			return new NoPonto(p);
 		if (casa.turma().carrega(o.id)) {
@@ -280,20 +332,25 @@ public final class Lida implements Folia {
 		if (o.afazer != null)
 			o.afazer.largar(o);
 		o.afazer = a;
-		ir(mundo, o, a == null ? null : a.perto(), agora);
+		if (a == null)
+			ir(mundo, o, null, null, agora);
+		else
+			ir(mundo, o, a.exato(), a.perto(), agora);
 	}
 
 	// ---------------------------------------------------------------- andar
 
-	/** Vai para um lugar bom perto disto (null = fica onde está). */
-	private void ir(ServerLevel mundo, Obreiro o, @Nullable Vec3 perto, long agora) {
+	/** Vai para o lugar exato, se há um e ele cabe lá; senão, para um lugar bom perto disto (null = fica onde está). */
+	private void ir(ServerLevel mundo, Obreiro o, @Nullable Vec3 exato, @Nullable Vec3 perto, long agora) {
 		final GaloEntity c = o.corpo;
 		o.desde = agora;
+		o.antes = c.position();
 		c.getNavigation().stop();
-		final List<Vec3> servem = perto == null ? List.of() : lugares(mundo, perto, c.position(), c.getBbWidth(), c.getBbHeight(), c);
+		final List<Vec3> servem = perto == null ? List.of() : lugares(mundo, exato, perto, c.position(), c.getBbWidth(), c.getBbHeight(), c);
 		o.chegou = servem.isEmpty();
 		o.lugar = servem.isEmpty() ? null : servem.getFirst();
-		if (o.chegou || falta(o) < 1.4)
+		o.prazo = o.chegou ? CAMINHO : prazo(o, falta(o));
+		if (servem.isEmpty() && perto != null && desistiu(o) || o.chegou || falta(o) < 1.4)
 			return;
 		c.getNavigation().setRequiredPathLength(falta(o) > 16 ? 48 : 0);
 		Path caminho = c.getNavigation().createPath(Set.of(pe(o.lugar)), 0);
@@ -303,8 +360,40 @@ public final class Lida implements Folia {
 			caminho = c.getNavigation().createPath(pes.keySet(), 0);
 			if (caminho != null && caminho.canReach())
 				o.lugar = pes.get(caminho.getTarget());
+			else {
+				final Vec3 fim = caminho == null ? null : ondeAcaba(mundo, o, caminho, perto);
+				if (fim != null)
+					o.lugar = fim;
+				else if (desistiu(o))
+					return;
+			}
 		}
+		if (caminho != null) // a volta que ele dá pode ser bem maior que a distância
+			o.prazo = Math.max(o.prazo, prazo(o, caminho.getNodeCount() * 1.2));
 		c.getNavigation().moveTo(caminho, passo(o));
+	}
+
+	private static long prazo(Obreiro o, double blocos) {
+		return CAMINHO + (long) (blocos * FOLGA * o.corpo.ticksPorBloco());
+	}
+
+	/** Não há caminho a pé até lugar nenhum em volta disto, mas onde o caminho acaba já dá para alcançar: serve ali mesmo (null = não dá). */
+	private @Nullable Vec3 ondeAcaba(ServerLevel mundo, Obreiro o, Path caminho, @Nullable Vec3 perto) {
+		if (perto == null || caminho.getEndNode() == null)
+			return null;
+		final GaloEntity c = o.corpo;
+		final Vec3 fim = PoleiroVida.chao(mundo, Vec3.atBottomCenterOf(caminho.getEndNode().asBlockPos()), c.getBbWidth(), c.getBbHeight());
+		return fim != null && Math.abs(fim.y - perto.y) < 1.5 && fim.subtract(perto).horizontalDistance() < LONGE + c.getBbWidth() / 2 && livre(fim, c.getBbWidth(), c)
+				&& aVista(mundo, fim, perto) ? fim : null;
+	}
+
+	/** Não dá para chegar aonde se faz isto: há coisa que é melhor largar do que ir de um pulo. */
+	private static boolean desistiu(Obreiro o) {
+		if (o.afazer == null || !o.afazer.desiste(o))
+			return false;
+		o.afazer.largar(o);
+		o.afazer = null;
+		return true;
 	}
 
 	/** O bloco em que ele pisa com os pés neste ponto. Na terra arada, um pouco mais baixa, é o de cima. */
@@ -316,48 +405,63 @@ public final class Lida implements Folia {
 		return o.lugar.subtract(o.corpo.position()).horizontalDistance();
 	}
 
-	/** Longe, aperta o passo até onde as pernas dão conta sem patinar. */
+	/** Longe, aperta o passo até onde as pernas dão conta sem patinar; com pressa, corre. */
 	private static double passo(Obreiro o) {
-		return o.corpo.modPasseio() * (falta(o) > 5 ? 1.35 : 1);
+		final boolean corre = o.afazer != null && o.afazer.pressa() && falta(o) > 1;
+		o.corpo.correr(corre);
+		return corre ? o.corpo.modPara(CORRENDO) : o.corpo.modPasseio() * (falta(o) > 5 ? 1.35 : 1);
 	}
 
 	private static void andar(ServerLevel mundo, Obreiro o, long agora) {
 		final GaloEntity c = o.corpo;
 		final double falta = falta(o), sobe = Math.abs(o.lugar.y - c.getY());
 		final long t = agora - o.desde;
-		if (falta < 0.3 && sobe < 1 || t > CAMINHO) {
+		final boolean preso = t % 20 == 10 && c.position().closerThan(o.antes, 0.15);
+		if (t % 20 == 10)
+			o.antes = c.position();
+		if (falta < 0.3 && sobe < 1 || t > o.prazo) {
 			c.getNavigation().stop();
+			c.correr(false);
 			if (falta >= 0.6 || sobe >= 1) // cerca, muro, porta fechada: não achou caminho
 				PoleiroVida.comPenas(mundo, c, o.lugar);
 			o.chegou = true;
 			o.desde = agora;
-		} else if (falta < 1.4) {
-			c.getNavigation().stop();
-			c.getMoveControl().setWantedPosition(o.lugar.x, o.lugar.y, o.lugar.z, c.modPasseio());
-		} else if (c.getNavigation().isDone() && t % 20 == 10) {
+		} else if (!c.getNavigation().isDone())
+			passo(o); // o caminho dá a volta no que há no meio: vai por ele até o fim
+		else if (t % 20 == 10 && (falta >= 1.4 || preso)) // um canto no caminho: procura outro
 			c.getNavigation().moveTo(c.getNavigation().createPath(Set.of(pe(o.lugar)), 0), passo(o));
-		}
+		else if (falta < 1.4)
+			c.getMoveControl().setWantedPosition(o.lugar.x, o.lugar.y, o.lugar.z, passo(o));
 	}
 
 	/**
 	 * Os lugares em volta disto em que este corpo cabe, com a vista livre e longe dos outros, do melhor para o pior. Corpo grande que não
 	 * cabe encostado fica um pouco mais longe.
 	 *
+	 * @param exato o lugar certo, que vem antes de todos (null = não há)
 	 * @param vem de onde ele vem
 	 * @param quem o corpo que vai (null = ainda não nasceu)
 	 */
-	private List<Vec3> lugares(ServerLevel mundo, Vec3 perto, Vec3 vem, double largura, double altura, @Nullable GaloEntity quem) {
+	private List<Vec3> lugares(ServerLevel mundo, @Nullable Vec3 exato, Vec3 perto, Vec3 vem, double largura, double altura, @Nullable GaloEntity quem) {
 		final BlockState bloco = mundo.getBlockState(BlockPos.containing(perto));
 		final Direction frente = bloco.hasProperty(BlockStateProperties.HORIZONTAL_FACING) ? bloco.getValue(BlockStateProperties.HORIZONTAL_FACING) : null;
 		final double rumo = frente != null ? Math.atan2(frente.getStepZ(), frente.getStepX()) : Math.atan2(vem.z - perto.z, vem.x - perto.x);
 		final List<Vec3> l = new ArrayList<>();
+		final Vec3 certo = exato == null ? null : PoleiroVida.chao(mundo, exato, largura, altura);
+		if (certo != null && livre(certo, largura, quem))
+			l.add(certo);
+		final boolean balcao = bloco.getBlock() instanceof BancaBlock;
 		for (double r = 0.65 + largura / 2; r < 3.5 + largura / 2 && l.size() < 6; r += 0.45)
-			for (int graus : bloco.getBlock() instanceof BlocoDoTerreiro ? DE_LADO : DE_FRENTE) {
+			for (int graus : balcao ? DE_FRENTE : bloco.getBlock() instanceof BlocoDoTerreiro ? DE_LADO : DE_FRENTE) {
+				if (balcao && Math.abs(graus) > DE_FREGUES)
+					continue;
 				final double g = rumo + Math.toRadians(graus);
 				final Vec3 p = PoleiroVida.chao(mundo, perto.add(Math.cos(g) * r, 0, Math.sin(g) * r), largura, altura);
 				if (p != null && livre(p, largura, quem) && aVista(mundo, p, perto))
 					l.add(p);
 			}
+		// primeiro os do mesmo chão: em cima de um balcão ou de um fardo de feno só se chega de um pulo
+		l.sort(Comparator.comparing(p -> p != certo && Math.abs(p.y - Math.floor(perto.y + 0.1)) > 0.6));
 		return l;
 	}
 
@@ -382,7 +486,7 @@ public final class Lida implements Folia {
 	/** Onde nasce quem já está trabalhando: a pessoa que chega encontra cada um no seu posto. Null = perto do poleiro, como sempre. */
 	@Nullable Vec3 nasce(ServerLevel mundo, UUID id, double largura, double altura) {
 		final Ponto p = pontos.apply(id);
-		final List<Vec3> l = p == null ? List.of() : lugares(mundo, p.perto(), p.perto(), largura, altura, null);
+		final List<Vec3> l = p == null ? List.of() : lugares(mundo, p.lugar(), p.perto(), p.perto(), largura, altura, null);
 		return l.isEmpty() ? null : l.getFirst();
 	}
 
@@ -394,7 +498,10 @@ public final class Lida implements Folia {
 
 	/** Trabalha no posto dele, até cansar. */
 	private final class NoPonto extends Afazer {
+		/** Quantos ticks depois do gesto começar o golpe pega. */
+		private static final int PEGA = 10;
 		private final Ponto ponto;
+		private long pega = -1;
 
 		NoPonto(Ponto ponto) {
 			this.ponto = ponto;
@@ -406,8 +513,23 @@ public final class Lida implements Folia {
 		}
 
 		@Override
+		@Nullable Vec3 exato() {
+			return ponto.lugar();
+		}
+
+		@Override
 		Vec3 foco() {
 			return ponto.foco();
+		}
+
+		@Override
+		boolean pressa() {
+			return ponto.pressa();
+		}
+
+		@Override
+		boolean desiste(Obreiro o) {
+			return ponto.semCaminho(o.id);
 		}
 
 		@Override
@@ -420,18 +542,28 @@ public final class Lida implements Folia {
 			final GaloEntity c = o.corpo;
 			o.suor++;
 			if (t % 10 == 9 && t > 25 && ponto.perto().subtract(c.position()).horizontalDistance() > LONGE + c.getBbWidth() / 2) {
-				ir(mundo, o, ponto.perto(), mundo.getGameTime()); // quem cuida da roça anda por ela
+				ir(mundo, o, ponto.lugar(), ponto.perto(), mundo.getGameTime()); // quem cuida da roça anda por ela
 				return true;
+			}
+			final long agora = mundo.getGameTime();
+			if (agora == pega) {
+				o.carreto = ponto.feito(mundo, c);
+				if (o.carreto != null) {
+					c.levar(o.carreto.oque());
+					som(mundo, c, SoundEvents.ITEM_PICKUP, 0.2f, 1.2f);
+					return false;
+				}
 			}
 			if (!ponto.trabalhando()) {
 				if (t % 90 == 60)
 					c.tocar(c.getRandom().nextBoolean() ? "olhar" : "ciscar");
-			} else if (o.visita == null && t > 4 && ponto.golpe(mundo.getGameTime())) {
+			} else if (o.visita == null && t > 4 && ponto.golpe(agora)) {
 				c.trabalhar(ponto.talento());
+				pega = agora + PEGA;
 				if ((ponto.talento() == Talento.LENHA || ponto.talento() == Talento.OBRA) && c.getRandom().nextInt(ESPIRRO) == 0)
 					espirrar(mundo, c);
 			}
-			return o.suor <= TRABALHA;
+			return o.suor <= TRABALHA || ponto.pressa(); // no meio do que tem hora, ninguém descansa
 		}
 	}
 
@@ -537,6 +669,41 @@ public final class Lida implements Folia {
 		}
 	}
 
+	/** Leva na cabeça uma coisa de um lugar para outro e a põe no chão. */
+	private static final class Levar extends Afazer {
+		private final Ponto.Carreto carreto;
+
+		Levar(Ponto.Carreto carreto) {
+			this.carreto = carreto;
+		}
+
+		@Override
+		Vec3 perto() {
+			return carreto.ate();
+		}
+
+		@Override
+		boolean fazer(ServerLevel mundo, Obreiro o, int t) {
+			if (t == 1)
+				o.corpo.trabalhar(Talento.CARGA);
+			if (t == 8) {
+				o.corpo.levar(ItemStack.EMPTY);
+				carreto.chegou().accept(mundo, o.corpo);
+			}
+			return t < 18;
+		}
+
+		@Override
+		boolean desiste(Obreiro o) {
+			return true; // não dá para chegar lá: deixa aqui mesmo
+		}
+
+		@Override
+		void largar(Obreiro o) {
+			o.corpo.levar(ItemStack.EMPTY);
+		}
+	}
+
 	/** Pega a carga no posto, ou no chão, e põe em cima da cabeça. */
 	private static final class Buscar extends Afazer {
 		private final Viagem v;
@@ -637,7 +804,7 @@ public final class Lida implements Folia {
 		@Override
 		boolean fazer(ServerLevel mundo, Obreiro o, int t) {
 			if (t % 10 == 9 && quem.distanceTo(o.corpo) > LONGE + 1) {
-				ir(mundo, o, perto(), mundo.getGameTime());
+				ir(mundo, o, null, perto(), mundo.getGameTime());
 				return true;
 			}
 			if (t % 40 == 5)
