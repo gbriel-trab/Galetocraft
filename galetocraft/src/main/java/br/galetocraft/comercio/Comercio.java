@@ -121,7 +121,6 @@ public final class Comercio {
 		Caderno.registrar();
 		Falas.registrar();
 		Pratos.registrar();
-		DadosComercio.get(); // confere os nomes de tudo o que se vende: os pratos já têm de existir
 		PayloadTypeRegistry.playS2C().register(Loja.TIPO, Loja.CODEC);
 		PayloadTypeRegistry.playC2S().register(Pedir.TIPO, Pedir.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(Pedir.TIPO, (p, ctx) -> pedir(ctx.player(), p));

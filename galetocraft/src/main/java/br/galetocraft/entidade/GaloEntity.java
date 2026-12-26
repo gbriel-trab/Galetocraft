@@ -997,7 +997,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		setRot(jogador.getYRot(), jogador.getXRot() * 0.5f);
 		this.yRotO = this.yBodyRot = this.yHeadRot = getYRot();
 		if (isLocalInstanceAuthoritative())
-			Montaria.conduzir(this, jogador.isJumping());
+			Montaria.conduzir(this, jogador);
 	}
 
 	@Override

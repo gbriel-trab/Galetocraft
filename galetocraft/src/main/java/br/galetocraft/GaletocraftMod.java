@@ -97,6 +97,7 @@ public class GaletocraftMod implements ModInitializer {
 		br.galetocraft.casa.ColoEMontaria.registrar();
 		br.galetocraft.casa.RedeBlock.registrar();
 		br.galetocraft.balanca.Balanca.registrar();
+		br.galetocraft.corrida.Corrida.registrar();
 
 		// ---- trabalho: os postos da base ----
 		br.galetocraft.trabalho.base.Postos.registrar();
@@ -138,7 +139,8 @@ public class GaletocraftMod implements ModInitializer {
 		br.galetocraft.vila.Vilas.registrar();
 		br.galetocraft.mapa.Lugares.registrar();
 
-		// depois de todos os blocos: a aba do modo criativo
+		// depois de todos os blocos e itens: o que as lojas vendem e a aba do modo criativo
+		br.galetocraft.comercio.DadosComercio.get();
 		ModBlocos.registrar();
 		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS_AND_UTILITIES)
 				.register(entradas -> entradas.accept(ModItens.PENA_CAPTURA));

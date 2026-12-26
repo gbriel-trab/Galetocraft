@@ -1,6 +1,7 @@
 package br.galetocraft.teste.cena;
 
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Deque;
 import java.util.LinkedHashSet;
@@ -25,6 +26,7 @@ import br.galetocraft.captura.Descobertas;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.captura.QuadrosDasAlas;
+import br.galetocraft.casa.ColoFichas;
 import br.galetocraft.casa.Moradores;
 import br.galetocraft.chefe.AcessoVelho;
 import br.galetocraft.chefe.DeTodos;
@@ -40,6 +42,9 @@ import br.galetocraft.client.tela.TelaVelho;
 import br.galetocraft.comercio.Comercio;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
+import br.galetocraft.corrida.Corrida;
+import br.galetocraft.corrida.Pista;
+import br.galetocraft.corrida.Porteira;
 import br.galetocraft.desafio.Bilhete;
 import br.galetocraft.desafio.Copa;
 import br.galetocraft.desafio.Escada;
@@ -95,6 +100,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Rotation;
@@ -354,6 +360,7 @@ public final class TelasCena implements CenaNoJogo {
 		copa();
 		canto();
 		balanca();
+		corrida();
 		velho();
 	}
 
@@ -376,6 +383,29 @@ public final class TelasCena implements CenaNoJogo {
 		tela("balanca_livro", () -> TelaBalanca.teste(abrir, g, new Balanca.Pesou(g.id(), 2249, false, false, minha), true));
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
 		palco.fazerNoServidor(p -> p.level().removeBlock(onde, false));
+	}
+
+	/** O quadro da pista com doze porteiras e cinco marcas de nome comprido: pronto, longe da largada, com cada coisa que pode faltar, e depois de uma volta. */
+	private void corrida() {
+		final String nome = "MariaBonitaDaRua";
+		final List<Porteira> doze = palco.noServidor(p -> {
+			final List<Porteira> l = new ArrayList<>();
+			for (int i = 0; i < 12; i++)
+				l.add(new Porteira(i + 1, p.blockPosition().offset((int) Math.round(-90 + 90 * Math.cos(i * Math.PI / 6)), 0, (int) Math.round((i % 2 == 0 ? 90 : 55) * Math.sin(i * Math.PI / 6))), i, DyeColor.byId(i)));
+			return l;
+		}), sem = doze.stream().filter(q -> q.numero() != 7).toList(), longe = doze.stream().map(q -> new Porteira(q.numero(), q.onde().offset(120, 0, 0), q.giro(), q.cor())).toList();
+		final Guardado g = palco.noServidor(p -> EquipeTreinador.de(p).equipe().stream().filter(x -> ColoFichas.sela(x.especie()) != null).findFirst().orElseThrow());
+		final UUID eu = palco.noServidor(p -> p.getUUID());
+		final List<Corrida.Placar> placares = List.of(new Corrida.Placar(g.especie(), List.of(new Corrida.Marca(new UUID(1, 1), nome, nome, 59999), new Corrida.Marca(eu, nome, nome, 60123), new Corrida.Marca(new UUID(1, 2), "Sarangerel", "Faísca", 61000),
+				new Corrida.Marca(new UUID(1, 3), nome, nome, 62000), new Corrida.Marca(new UUID(1, 4), "Tupaq", nome, 63000))));
+		final Component titulo = Textos.t("corrida.pista_de", nome);
+		tela("corrida", () -> new TelaPista(new Corrida.Abrir(eu, titulo, true, 1, doze, Pista.Estado.PRONTA, 0, 0, 0, placares, Optional.empty())));
+		tela("corrida_nova", () -> new TelaPista(new Corrida.Abrir(eu, titulo, true, 1, doze, Pista.Estado.PRONTA, 0, 0, 0, List.of(), Optional.empty())));
+		tela("corrida_longe", () -> new TelaPista(new Corrida.Abrir(eu, titulo, false, 5, longe, Pista.Estado.PRONTA, 0, 0, 0, placares, Optional.empty())));
+		tela("corrida_faltam", () -> new TelaPista(new Corrida.Abrir(eu, titulo, true, 2, doze.subList(0, 2), Pista.Estado.POUCAS, 2, 0, 0, List.of(), Optional.empty())));
+		tela("corrida_buraco", () -> new TelaPista(new Corrida.Abrir(eu, titulo, true, 8, sem, Pista.Estado.BURACO, 7, 0, 0, placares, Optional.empty())));
+		tela("corrida_trecho", () -> new TelaPista(new Corrida.Abrir(eu, titulo, true, 12, doze, Pista.Estado.LONGE, 12, 1, 128, placares, Optional.empty())));
+		tela("corrida_deu", () -> new TelaPista(new Corrida.Abrir(eu, titulo, true, 1, doze, Pista.Estado.PRONTA, 0, 0, 0, placares, Optional.of(new Corrida.Acabou(g.id(), 60456, 60123, 60123, 0)))));
 	}
 
 	/** O concurso de canto: a inscrição e a faixa em cada fase, com os nomes mais compridos que cabem num galeto e numa pessoa. */

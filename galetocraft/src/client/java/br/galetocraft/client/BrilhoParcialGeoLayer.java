@@ -35,6 +35,8 @@ public class BrilhoParcialGeoLayer<T extends GeoAnimatable, O, R extends GeoRend
 	public static final String SUFIXO = "_brilho";
 	/** A casa que anda de luzes apagadas: em vez de brilhar, a janela e os lampiões ficam escuros. O modelo é o mesmo. */
 	public static final DataTicket<Boolean> APAGADO = DataTicket.create("galetocraft_apagado", Boolean.class);
+	/** Uma sombra não brilha. */
+	public static final DataTicket<Boolean> SEM_BRILHO = DataTicket.create("galetocraft_sem_brilho", Boolean.class);
 	/** A cor que tira a luz do vidro amarelo. */
 	private static final int SEM_LUZ = 0xFF2A33E0;
 
@@ -44,7 +46,7 @@ public class BrilhoParcialGeoLayer<T extends GeoAnimatable, O, R extends GeoRend
 
 	@Override
 	public void submitRenderTask(RenderPassInfo<R> info, SubmitNodeCollector tarefas) {
-		if (!info.willRender() || !temMascara(getTextureResource(info.renderState())))
+		if (!info.willRender() || info.renderState().getOrDefaultGeckolibData(SEM_BRILHO, false) || !temMascara(getTextureResource(info.renderState())))
 			return;
 
 		if (!temOssosDeBrilho(info.model())) {      // modelo exportado sem otimizar: brilho no modelo inteiro (como antes)

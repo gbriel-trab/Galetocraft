@@ -114,6 +114,7 @@ public final class LojasCena implements CenaNoJogo {
 
 	/** As prateleiras de todo povo do mundo, sem foto: basta uma loja aberta para medir os nomes de todas. */
 	private static void nomesDeTodos(Palco palco, String jeito) {
+		palco.conferirIgual(java.util.Set.of(), br.galetocraft.comercio.DadosComercio.testeFaltam(), "tudo o que as lojas vendem existe no jogo");
 		palco.fazerNoServidor(p -> Comercio.conversar(p, chamar(p, deSempre(Oficio.BODEGA, 0), "fazenda", new BlockPos(9000, 64, 0))));
 		if (!palco.esperarAte(100, () -> palco.tela().equals("TelaLoja"))) {
 			palco.conferir(false, "a loja abre para medir os nomes");

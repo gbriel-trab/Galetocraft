@@ -15,6 +15,7 @@
 		"NaturalSpawnerMixin",
 		"PaintingMixin",
 		"PersistentEntitySectionManagerMixin",
+		"ServerGamePacketListenerImplMixin",
 		"ServerPlayerGameModeMixin",
 		"SinglePoolElementAcesso",
 		"StructureMixin",

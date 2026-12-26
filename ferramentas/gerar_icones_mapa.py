@@ -283,6 +283,18 @@ CORES = {"k": "24140A", "r": "D23A2E", "R": "96241C", "q": "F0745A", "o": "FFC23
          "d": "55565F", "f": "EE5A2A", "F": "FF9A2E", "p": "C46A3E", "e": "8A5A2C"}
 
 LUGARES = {
+    # a largada de uma pista: o arco quadriculado, com a medalha do número
+    "corrida": ["y.wkwkwkw.y",
+                "n.kwkwkwk.n",
+                "nNNNNNNNNNn",
+                "rrrr.o.rrrr",
+                "mrr.oco.rrm",
+                "r..ockco..r",
+                "m...oco...m",
+                "r....o....r",
+                "m.........m",
+                "r.........r",
+                "m.........m"],
     # a fogueira do Mestre
     "mestre": ["....f......",
                "....ff..f..",

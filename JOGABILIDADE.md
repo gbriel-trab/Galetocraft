@@ -916,6 +916,22 @@ Peso não dá força, não muda preço e não aparece na hora da captura. A fich
 
 **Onde mora cada coisa:** a conta em `galo/Peso`; o livro em `balanca/Recordes` (dado do mundo `galetocraft_balanca`); o bloco e a pesagem em `balanca/`; os lugares do largo em `pedidos.json` (`balanca`); a arte em `ferramentas/gerar_balanca.py`; a tela em `TelaBalanca`. Prova no jogo: cena `Balanca` (`GALETO_BALANCA=largo,pesa,recorde,livro,troca,dois,grandes,casa,antiga`).
 
+### A corrida da porteira
+
+Monte no galeto e vença a própria sombra. Espalhe porteiras numeradas pelo terreno e pronto: é uma pista.
+
+1. **Montar a pista:** gravetos e lã fazem duas porteiras (quatro gravetos e uma lã), e o armarinho vende quatro por 20 Grãos. São de 4 a 12, com até 64 blocos de uma à seguinte e pelo menos 8 entre duas quaisquer. Cada uma pega sozinha o próximo número; a 1, de faixa quadriculada, é a largada e a chegada. O aviso em cima da barra diz o que falta. Corante muda o pano. Tirou uma do meio? A próxima que você puser entra no lugar dela, ou o quadro oferece "Fechar a fila". Num barranco os mastros descem até o chão.
+2. **Correr:** clique na porteira 1, escolha um dos grandes do Bando (os doze que levam gente) e a sombra que vai do seu lado. Três, dois, um, já: passe por todas na ordem, por baixo do arco. A seta aponta a próxima, que acende os lampiões e um facho de luz, e o relógio conta os centésimos.
+3. **Sem sorte:** o que decide é a curva e o pulo. O tempo é contado pelos passos do galeto, e não pelo relógio da rede: conexão lenta não rouba nem dá tempo a ninguém. Uma volta de 300 blocos leva de 26 a 46 segundos em linha reta, conforme a Agilidade da espécie (de 6,5 a 11,5 blocos por segundo). Nível não conta.
+4. **A sombra:** é a volta de verdade de quem a fez, azulada e transparente, com o nome por cima. Ela some quando encosta em você, para não tapar a vista. Dá para correr sem ela.
+5. **As melhores:** a pista guarda a melhor volta de 5 pessoas, separadas por espécie: o Cabacocó não apanha do Cocórion. Dá para correr contra quem nem está jogando. Mudou uma porteira de lugar? As marcas são daquele desenho: voltam se ela voltar, e somem quando alguém completa a primeira volta no desenho novo.
+6. **Jogando só:** se você está em primeiro na sua pista, de manhã alguém das vilas corre nela também, uns 3% mais depressa, até três pessoas por espécie. Um recado conta quem foi.
+7. **Prêmio:** duas fitas para o estandarte: baixar a própria melhor volta e vencer a sombra de outra pessoa. Ninguém aposta nada.
+
+A volta acaba no meio se você desce, se alguém mexe na pista, ou se fica longe demais (ou um minuto inteiro) sem passar por uma porteira.
+
+**Onde mora cada coisa:** as contas em `corrida/` (`Porteira`, `Pista`, `Cronometro`, `Rastro`); o livro em `corrida/Pistas` (dado do mundo `galetocraft_pistas`); a volta em `corrida/Corrida`; a sombra e o relógio em `client/corrida/` e `PlacaDaCorrida`; o quadro em `TelaPista`; a arte em `ferramentas/gerar_porteira.py`. Prova no jogo: cena `Corrida` (`GALETO_CORRIDA=monta,corre,outra,vizinho,para,quem,torta,grandes`; com `GALETO_MUNDO=normal`, no terreno de verdade).
+
 ## O que falta
 
 - **Rinha:** todo golpe das 24 espécies funciona por inteiro. Faltam a Rinha entre jogadores e o peso na Rinha (nenhum golpe do jogo depende mais dele).

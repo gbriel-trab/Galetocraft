@@ -2,9 +2,12 @@ package br.galetocraft.client.tela;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -56,6 +59,7 @@ final class Areas {
 	}
 
 	private final List<Area> areas = new ArrayList<>();
+	private final Set<String> soltas = new HashSet<>();
 	/** O nome de quem o teclado escolheu; null enquanto a pessoa usa o mouse. */
 	private @Nullable String escolhida;
 	/** O meio da escolhida, como estava no desenho anterior. Sem escolhida (a lista acabou de rolar), ela vai ser quem estiver ali. */
@@ -73,6 +77,7 @@ final class Areas {
 		else if (escolhida != null)
 			mouse();
 		areas.clear();
+		soltas.clear();
 		lista = null;
 		Terreiro.ondeADica = Terreiro.linha = null;
 	}
@@ -105,6 +110,12 @@ final class Areas {
 	/** Uma coisa que só se lê: não faz nada nem barulho, mas o teclado para nela e a dica dela aparece. */
 	boolean ler(String nome, int x, int y, int w, int h, int mx, int my) {
 		return por(new Area(nome, x, y, w, h, () -> {}, null, null, null, null, lista, null), mx, my);
+	}
+
+	/** Igual a {@link #ler}, para o que está espalhado e não em linhas, como os pontos de um mapa: dali a seta do teclado vai ao mais perto. */
+	boolean solta(String nome, int x, int y, int w, int h, int mx, int my) {
+		soltas.add(nome);
+		return ler(nome, x, y, w, h, mx, my);
 	}
 
 	private boolean por(Area a, int mx, int my) {
@@ -267,8 +278,11 @@ final class Areas {
 	}
 
 	/** A mais perto naquela direção; andar de lado custa mais do que ir reto. Null se não há nenhuma. */
-	private static @Nullable Area vizinha(List<Area> anda, Area de, int dx, int dy) {
-		return anda.stream().filter(a -> a != de && reto(de, a, dx, dy) > 0).min(Comparator.comparingInt(a -> reto(de, a, dx, dy) + 3 * lado(de, a, dx))).orElse(null);
+	private @Nullable Area vizinha(List<Area> anda, Area de, int dx, int dy) {
+		final List<Area> la = anda.stream().filter(a -> a != de && reto(de, a, dx, dy) > 0).toList();
+		final Optional<Area> perto = !soltas.contains(de.nome) ? Optional.empty()
+				: la.stream().filter(a -> lado(de, a, dx) <= reto(de, a, dx, dy)).min(Comparator.comparingDouble(a -> Math.hypot(reto(de, a, dx, dy), lado(de, a, dx))));
+		return perto.or(() -> la.stream().min(Comparator.comparingInt(a -> reto(de, a, dx, dy) + 3 * lado(de, a, dx)))).orElse(null);
 	}
 
 	private static int reto(Area de, Area a, int dx, int dy) {

@@ -39,7 +39,7 @@
 		"racao": ["galetocraft:quirera", "galetocraft:racao_de_treino", "minecraft:bone_meal", "minecraft:beetroot_seeds", {"2 minecraft:flowering_azalea": 10}],
 		"ferraria": ["galetocraft:guizo", "galetocraft:pena_chumbo", {"4 minecraft:copper_bulb": 20}, {"2 minecraft:daylight_detector": 20}, "minecraft:shears"],
 		"raizes": ["galetocraft:cha_de_boldo", "galetocraft:pimenta_malagueta", "minecraft:honey_bottle", "minecraft:glow_berries"],
-		"armarinho": ["galetocraft:lenco_no_pescoco", "galetocraft:botina", "galetocraft:pena_pintada", "galetocraft:laco_do_ninho", "minecraft:bundle"],
+		"armarinho": ["galetocraft:lenco_no_pescoco", "galetocraft:botina", "galetocraft:pena_pintada", "galetocraft:laco_do_ninho", "minecraft:bundle", "galetocraft:porteira_de_corrida"],
 		"olaria": ["minecraft:flower_pot", "minecraft:decorated_pot", {"16 minecraft:mud_bricks": 20}, {"16 minecraft:packed_mud": 10}, {"16 minecraft:cut_copper": 50}],
 		"cordel": ["galetocraft:matraca", "galetocraft:apito_de_taquara", "minecraft:paper", "minecraft:torchflower_seeds", "minecraft:pitcher_pod"],
 		"garimpo": ["galetocraft:pena_toca", "minecraft:compass", {"16 minecraft:redstone": 20}, {"2 minecraft:lightning_rod": 20}, "minecraft:rail"],

@@ -5,6 +5,7 @@ import java.util.List;
 
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.client.captura.FeixeDaPena;
+import br.galetocraft.client.corrida.Sombra;
 import br.galetocraft.client.tela.MostraOMundo;
 import br.galetocraft.client.trabalho.CargaNaCabeca;
 import br.galetocraft.entidade.GaloEntity;
@@ -22,11 +23,13 @@ import net.minecraft.client.renderer.state.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
+import org.jspecify.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoAnimatable;
 import software.bernie.geckolib.cache.model.BakedGeoModel;
 import software.bernie.geckolib.cache.model.GeoBone;
@@ -77,6 +80,9 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 	private static final DataTicket<FeixeDaPena.Preso> PRESO = DataTicket.create("galetocraft_preso", FeixeDaPena.Preso.class);
 	/** A montaria de alguém: o desenho devolve a ela o quanto o passo balança o assento. */
 	private static final DataTicket<GaloEntity> MONTARIA = DataTicket.create("galetocraft_montaria", GaloEntity.class);
+	/** Este é a sombra de uma corrida, e não um galeto: azulada, transparente e sem sombra no chão. */
+	private static final DataTicket<Boolean> SOMBRA = DataTicket.create("galetocraft_sombra", Boolean.class);
+	private static final int AZUL = 0xA6C8FF;
 	private static final float GRAU = (float) (Math.PI / 180);
 	private static final float OLHAR_CABECA = 0.65f, OLHAR_PESCOCO = 0.35f;
 	private static final float OLHAR_LADO = 60, OLHAR_CIMA = 40, OLHAR_BAIXO = 50;
@@ -138,7 +144,17 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 	 */
 	@Override
 	public RenderType getRenderType(LivingEntityRenderState estado, Identifier textura) {
-		return RenderTypes.entityCutout(textura);
+		return estado.getOrDefaultGeckolibData(SOMBRA, false) ? RenderTypes.itemEntityTranslucentCull(textura) : RenderTypes.entityCutout(textura);
+	}
+
+	@Override
+	public int getRenderColor(T animavel, @Nullable Void nada, float parcial) {
+		return animavel instanceof Sombra s ? ARGB.color(Math.round(255 * s.vista(parcial)), AZUL) : super.getRenderColor(animavel, nada, parcial);
+	}
+
+	@Override
+	protected float getShadowRadius(LivingEntityRenderState estado) {
+		return estado.getOrDefaultGeckolibData(SOMBRA, false) ? 0 : super.getShadowRadius(estado);
 	}
 
 	@Override
@@ -227,6 +243,8 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 		estado.addGeckolibData(ATENTO, animavel instanceof GaloEntity galo ? galo.atento(estado.getAnimatableAge()) : 0f);
 		estado.addGeckolibData(CRISTA_BAIXA, animavel instanceof GaloEntity galo ? galo.cristaBaixa(partialTick) : 0f);
 		estado.addGeckolibData(MONTARIA, animavel instanceof GaloEntity galo && galo.montaria() ? galo : null);
+		estado.addGeckolibData(SOMBRA, animavel instanceof Sombra);
+		estado.addGeckolibData(BrilhoParcialGeoLayer.SEM_BRILHO, animavel instanceof Sombra);
 		final FeixeDaPena.Preso preso = animavel instanceof GaloEntity galo ? FeixeDaPena.preso(galo, partialTick) : null;
 		estado.addGeckolibData(PRESO, preso);
 		if (preso != null) {
@@ -240,6 +258,8 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 	/** Quem a Pena pegou some daqui na hora: o que se vê é o que o feixe puxa. E some quem tapa o que uma tela está mostrando. */
 	@Override
 	public boolean shouldRender(T animavel, Frustum vista, double x, double y, double z) {
+		if (animavel instanceof Sombra s && s.vista(1) < 0.04f)
+			return false;
 		final FeixeDaPena.Preso preso = animavel instanceof GaloEntity galo ? FeixeDaPena.preso(galo, 1) : null;
 		return (preso == null || !preso.some()) && !MostraOMundo.some(animavel) && super.shouldRender(animavel, vista, x, y, z);
 	}
@@ -247,6 +267,8 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 	/** Quem está na mira mostra nome e nível, mesmo sem etiqueta; com a interface escondida (F1), nada. */
 	@Override
 	public boolean shouldShowName(T animavel, double distanciaAoQuadrado) {
+		if (animavel instanceof Sombra s)
+			return Minecraft.renderNames() && s.vista(1) > 0.15f;
 		if (animavel != NivelNaMira.alvo())
 			return super.shouldShowName(animavel, distanciaAoQuadrado);
 		final Minecraft mc = Minecraft.getInstance();
@@ -268,12 +290,12 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 	 */
 	@Override
 	protected void submitNameTag(LivingEntityRenderState estado, PoseStack pose, SubmitNodeCollector fila, CameraRenderState camera) {
-		final boolean rival = estado.getOrDefaultGeckolibData(RIVAL, false);
-		if (estado.nameTag == null || estado.nameTagAttachment == null || !rival && !estado.getOrDefaultGeckolibData(NA_MIRA, false)) {
+		final boolean rival = estado.getOrDefaultGeckolibData(RIVAL, false), sombra = estado.getOrDefaultGeckolibData(SOMBRA, false);
+		if (estado.nameTag == null || estado.nameTagAttachment == null || !rival && !sombra && !estado.getOrDefaultGeckolibData(NA_MIRA, false)) {
 			super.submitNameTag(estado, pose, fila, camera);
 			return;
 		}
-		letreiro(pose, fila, camera, estado.nameTagAttachment.add(0, 0.1, 0), estado.nameTag, 0xFFFFFF, rival);
+		letreiro(pose, fila, camera, estado.nameTagAttachment.add(0, 0.1, 0), estado.nameTag, sombra ? AZUL : 0xFFFFFF, rival || sombra);
 	}
 
 	/** Letras no mundo do mesmo tamanho das da tela, a qualquer distância, com contorno escuro e acesas também à noite. */

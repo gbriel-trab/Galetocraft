@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.NavigableMap;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -137,10 +138,18 @@ public record DadosComercio(int boasVindas, int punhado, int compraPorDia, int h
 		}
 	}
 
+	/** O que as listas pedem e o jogo não tem. */
+	private static final Set<String> FALTAM = new TreeSet<>();
 	private static final DadosComercio D = ler();
 
+	/** Na primeira vez lê tudo: os itens e os blocos do mod já têm de existir, ou ficam fora da prateleira. */
 	public static DadosComercio get() {
 		return D;
+	}
+
+	/** Só para as provas. */
+	public static Set<String> testeFaltam() {
+		return FALTAM;
 	}
 
 	/** O que este ofício vende e compra; null para quem só mora ali. */
@@ -305,6 +314,7 @@ public record DadosComercio(int boasVindas, int punhado, int compraPorDia, int h
 		if (!l.existe()) {
 			if (!l.id().startsWith(GaletocraftMod.MOD_ID + ":"))
 				throw new IllegalArgumentException("não existe \"" + l.id() + "\"");
+			FALTAM.add(l.id());
 			GaletocraftMod.LOGGER.warn("comercio.json: {} ainda não existe e fica fora da prateleira", l.id());
 		}
 		return l;

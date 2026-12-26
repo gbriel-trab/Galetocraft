@@ -292,6 +292,20 @@
 				}
 			},
 			{
+				"when": "corrida",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/corrida"
+				}
+			},
+			{
+				"when": "corrida_outro",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/corrida_outro"
+				}
+			},
+			{
 				"when": "povo_estepe",
 				"model": {
 					"type": "minecraft:model",

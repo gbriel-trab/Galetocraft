@@ -351,6 +351,27 @@ public final class ColoEMontaria {
 		Vozes.cantar(corpo);
 	}
 
+	/**
+	 * Outra parte do mod põe a pessoa montada neste galeto do Bando, neste ponto e olhando para cá: na largada de uma corrida.
+	 *
+	 * @return false = ele não é dos grandes, ou não cabe ali
+	 */
+	public static boolean montarEm(ServerPlayer jogador, EquipeTreinador.Guardado g, Vec3 onde, float giro) {
+		if (ColoFichas.sela(g.especie()) == null || !cabe(jogador.level(), Montaria.tamanho(g.especie(), tamanho(g.especie())), onde))
+			return false;
+		recolher(jogador);
+		jogador.connection.teleport(onde.x, onde.y, onde.z, giro, 0);
+		final GaloEntity corpo = porCorpo(jogador, g, Papel.MONTARIA, onde, giro);
+		if (corpo == null)
+			return false;
+		porNaFrente(jogador, g.id());
+		final Fora f = new Fora(g, Lugar.MONTARIA);
+		f.corpo = corpo;
+		f.sobeEm = jogador.level().getServer().getTickCount() + 2;
+		FORA.put(jogador.getUUID(), f);
+		return true;
+	}
+
 	private static EntityDimensions tamanho(String especie) {
 		return BuiltInRegistries.ENTITY_TYPE.getValue(GaletocraftMod.id(especie)).getDimensions();
 	}
