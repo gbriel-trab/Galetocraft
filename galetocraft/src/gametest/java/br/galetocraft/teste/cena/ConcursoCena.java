@@ -458,7 +458,10 @@ public final class ConcursoCena implements CenaNoJogo, Reabre {
 		palco.conferir(ate(400, c -> c.testeFase() == Fase.PEDIDO), "terceira rodada");
 		peloTeclado("adiantar");
 		palco.conferir(ate(200, c -> vezDe(c, 0, Fase.ESPERA)), "a última nota");
+		palco.esperarAte(20, () -> tem("segurar")); // o relógio do servidor corre na frente da tela
+		palco.esperar(2);
 		palco.conferirIgual("segurar", palco.noCliente(mc -> ((TelaCanto) mc.screen).testeTeclado()), "quem joga pelo teclado já encontra o botão escolhido");
+		palco.conferir(tem("parar"), "e os dois botões valem");
 		botao("parar");
 		palco.conferir(ate(100, c -> c.testeFase() == Fase.FIM), "acabou");
 		final List<Integer> somas = cena(c -> c.testePlacar().stream().map(Canto.Cantor::total).toList(), List.of());

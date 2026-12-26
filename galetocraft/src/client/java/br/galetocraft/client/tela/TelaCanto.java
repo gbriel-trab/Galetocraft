@@ -2,6 +2,7 @@ package br.galetocraft.client.tela;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -41,6 +42,9 @@ public final class TelaCanto extends TelaBase {
 	private static final double LONGE = 7;
 	/** Até aqui de quem julga ninguém da vila aparece durante o concurso, em blocos. */
 	private static final double COLADO = 3.5;
+	/** Quem vem clicando em "Adiantar" não decide sem querer: na minha vez, os botões só valem depois destes ticks. */
+	private static final int CALMA = 12;
+	private static final Set<String> BOTOES = Set.of("adiantar", "segurar", "parar", "voltar");
 	private static final int CORDA = 0xFFE0BE7A, SOMBRA = 0xFF8A6230, PERIGO = 0xFFD9482E, FALHA = 0xFFFF8A6A;
 	/** A grossura da corda até cada nó. */
 	private static final int[] GROSSURA = { 5, 4, 3, 2, 1 };
@@ -173,18 +177,20 @@ public final class TelaCanto extends TelaBase {
 	@Override
 	public void render(GuiGraphics g, int mouseX, int mouseY, float tick) {
 		super.render(g, mouseX, mouseY, tick);
-		teclado |= toque.escolhida() != null;
+		teclado |= !toque.escolhida().isEmpty();
+		if (saindo) // a faixa fica por baixo: o que ela põe se esquece logo em seguida, e só a pergunta se toca
+			faixa(g, agora, -1, -1, idade + tick, new ArrayList<>());
 		toque.comecar();
 		final int mx = toque.ponteiroX(mouseX), my = toque.ponteiroY(mouseY);
 		final List<FormattedCharSequence> dica = new ArrayList<>();
 		if (agora == null)
 			inscricao(g, mx, my, tick, dica);
-		else {
-			// com a pergunta aberta, só ela se toca
-			faixa(g, agora, saindo ? -1 : mx, saindo ? -1 : my, idade + tick, dica);
-			if (saindo)
-				pergunta(g, mx, my);
-		}
+		else if (saindo)
+			pergunta(g, mx, my);
+		else
+			faixa(g, agora, mx, my, idade + tick, dica);
+		if (BOTOES.contains(toque.escolhida()) && toque.meio(toque.escolhida()) == null)
+			toque.mouse(); // o botão sumiu por ora: em vez de a escolha pular para o vizinho, ela espera ele voltar
 		toque.contorno(g);
 		if (!dica.isEmpty())
 			Terreiro.dica(g, font, dica, mx, my);
@@ -365,14 +371,21 @@ public final class TelaCanto extends TelaBase {
 		if (e.canta() == 0) {
 			if (e.fase() != Fase.CANTA && e.fase() != Fase.ESPERA)
 				return;
-			final boolean livre = mandei == null, mais = e.folegos() < N.folegos();
+			final boolean livre = mandei == null && (e.folegos() > 1 || e.fase() == Fase.ESPERA || idade >= CALMA), mais = e.folegos() < N.folegos();
 			final String parar = Textos.s("canto.tela.parar", N.valor(e.pedido(), e.folegos()));
 			botao(g, "segurar", meio - 88, y, 80, BOTAO_A, Textos.s("canto.tela.segurar"), livre && mais, mx, my, () -> decidir(Decisao.SEGURA));
 			botao(g, "parar", meio - 4, y, 92, BOTAO_A, parar, livre && mais, mx, my, () -> decidir(Decisao.PARA));
-			if (teclado && toque.escolhida() == null)
-				toque.escolher("segurar"); // quem joga pelo teclado não procura o botão de novo a cada fôlego
-		} else if (e.fase() != Fase.CHEGAM && e.fase() != Fase.DESAFINA && e.fase() != Fase.PALMAS)
+			reencontrar("segurar");
+		} else if (e.fase() != Fase.CHEGAM && e.fase() != Fase.DESAFINA && e.fase() != Fase.PALMAS) {
 			botao(g, "adiantar", meio - 40, y, 80, BOTAO_A, Textos.s("canto.tela.adiantar"), mandei == null, mx, my, () -> decidir(Decisao.ADIANTA));
+			reencontrar("adiantar");
+		}
+	}
+
+	/** Quem joga pelo teclado não procura o botão de novo a cada fôlego. */
+	private void reencontrar(String botao) {
+		if (teclado && !saindo && toque.escolhida().isEmpty())
+			toque.escolher(botao);
 	}
 
 	/** Os quatro e a soma de cada um; o de quem julga é o primeiro. */
@@ -408,7 +421,6 @@ public final class TelaCanto extends TelaBase {
 
 	private void pergunta(GuiGraphics g, int mx, int my) {
 		final int l = 220, a = 66, x = (width - l) / 2, y = (height - FAIXA_A - a) / 2;
-		toque.comecar();
 		Terreiro.tabua(g, x, y, l, a, true);
 		linhas(g, Textos.t("canto.tela.sair"), x + l / 2, y + 12, l - 24, Terreiro.TEXTO);
 		botao(g, "ficar", x + 14, y + a - 28, 92, BOTAO_A, Textos.s("canto.tela.sair.nao"), true, mx, my, () -> saindo = false);
