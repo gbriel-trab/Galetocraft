@@ -81,7 +81,7 @@ public final class Rodas {
 			final double giro = paraEle + (i % 2 == 0 ? -1 : 1) * ((i + 1) / 2) * Mth.TWO_PI / RUMOS;
 			final Vec3 rumo = new Vec3(Math.cos(giro), 0, Math.sin(giro)), pe = meio.subtract(Roda.meio(Vec3.ZERO, rumo));
 			final BlockPos chao = Estrada.chao(mundo, Mth.floor(pe.x), Mth.floor(pe.z));
-			if (!mundo.isPositionEntityTicking(chao) || !Estrada.chaoFirme(mundo, chao))
+			if (!mundo.hasChunkAt(chao) || !Estrada.chaoFirme(mundo, chao))
 				continue;
 			final Canto c = new Canto(new Vec3(pe.x, chao.getY(), pe.z), rumo);
 			final int tropecos = Roda.tropecos(mundo, c.pe(), rumo, false);

@@ -39,6 +39,8 @@ class AnimacoesTest {
 		final JsonObject ossos = clipe.getAsJsonObject("bones");
 		if (!ossos.has(peca) || !ossos.getAsJsonObject(peca).has(canal))
 			return canal.equals("scale") ? new double[] { 1, 1, 1 } : new double[3];
+		if (ossos.getAsJsonObject(peca).get(canal) instanceof JsonArray parada)
+			return new double[] { parada.get(0).getAsDouble(), parada.get(1).getAsDouble(), parada.get(2).getAsDouble() };
 		final JsonObject chaves = ossos.getAsJsonObject(peca).getAsJsonObject(canal);
 		final Comparator<String> tempo = Comparator.comparingDouble(Double::parseDouble);
 		final JsonElement chave = chaves.get((noFim ? chaves.keySet().stream().max(tempo) : chaves.keySet().stream().min(tempo)).orElseThrow());

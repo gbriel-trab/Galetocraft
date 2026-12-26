@@ -68,7 +68,6 @@ public final class Mutirao extends DeTodos {
 	/** Entre as vilas conhecidas mais perto de alguém, quantas entram no sorteio. */
 	private static final int VILAS = 3;
 	/** Quantos blocos para fora da porteira ele pode deitar, do melhor ao pior, e quantos para o lado da rua. */
-	private static final int EXIGE = 400;
 	private static final int[] DA_PORTEIRA = { 12, 17, 23, 30 }, DO_LADO = { 0, -6, 6 };
 	/** Em ticks: um bocejo de vez em quando; depois de vencido, quando ele se levanta, canta e vai embora. */
 	private static final int BOCEJA = 260, LEVANTA = 20, CANTA = 50, VAI = 130;
@@ -109,10 +108,6 @@ public final class Mutirao extends DeTodos {
 			return new Vez(especie, praca, onde, giro, chegou, dia, List.copyOf(t), Map.copyOf(a));
 		}
 
-		/** Onde ele está, ou a praça da vila enquanto não se sabe. */
-		BlockPos aqui() {
-			return onde.orElse(praca);
-		}
 	}
 
 	/** @param ultimo o dia em que chegou o último ({@link #NUNCA} = ainda não veio nenhum), e {@code anterior} a espécie dele */
@@ -131,8 +126,6 @@ public final class Mutirao extends DeTodos {
 	/** A procura do lugar: um candidato por tick, só os que já têm terreno. */
 	private static final class Procura {
 		final List<Candidato> faltam = new ArrayList<>();
-		/** Até quando só valem os lugares com duas rodas ou mais. */
-		long exigente;
 		@Nullable Candidato melhor;
 		int rodas;
 	}
@@ -157,7 +150,7 @@ public final class Mutirao extends DeTodos {
 		ServerTickEvents.END_SERVER_TICK.register(ELE::tick);
 		ServerLifecycleEvents.SERVER_STOPPED.register(s -> ELE.fechou());
 		Lugares.fonte((p, saida) -> livro(p.level()).vez()
-				.ifPresent(v -> saida.accept(new Lugares.Lugar("chefe", Level.OVERWORLD, v.aqui(), Textos.t("mutirao.lugar", ELE.nome(TIPO + ":" + v.especie()))))));
+				.ifPresent(v -> saida.accept(new Lugares.Lugar("chefe", Level.OVERWORLD, ELE.noMapa(v), Textos.t("mutirao.lugar", ELE.nome(TIPO + ":" + v.especie()))))));
 	}
 
 	private static Livro livro(ServerLevel mundo) {
@@ -393,7 +386,6 @@ public final class Mutirao extends DeTodos {
 			return;
 		entradas.sort(Comparator.comparingDouble(e -> mundo.players().stream().mapToDouble(p -> p.distanceToSqr(Vec3.atCenterOf(e.beira()))).min().orElse(0)));
 		procura = new Procura();
-		procura.exigente = mundo.getGameTime() + EXIGE;
 		for (int rodas : new int[] { 2, 1 })
 			for (Vilas.Entrada e : entradas)
 				for (int longe : DA_PORTEIRA)
@@ -410,7 +402,8 @@ public final class Mutirao extends DeTodos {
 			procura = null;
 			return;
 		}
-		final boolean cede = mundo.getGameTime() > procura.exigente || procura.faltam.stream().noneMatch(k -> k.rodas() > 1);
+		// uma roda só, e a beira do largo, só depois de olhar em volta de todas as porteiras
+		final boolean cede = procura.faltam.stream().noneMatch(k -> k.rodas() > 1);
 		final Candidato c = procura.faltam.stream().filter(k -> (cede || k.rodas() > 1) && chegou(mundo, k.onde())).findFirst().orElse(null);
 		if (c == null) {
 			if (procura.faltam.isEmpty() || cede && procura.melhor != null)
@@ -442,14 +435,15 @@ public final class Mutirao extends DeTodos {
 		mudouDeLugar();
 	}
 
-	/** O terreno em volta deste ponto já existe e anda? */
+	/** O terreno em volta deste ponto já chegou? */
 	private static boolean chegou(ServerLevel mundo, BlockPos onde) {
 		final int longe = N.daRoda().getLast() + 8;
-		for (int x = -longe; x <= longe; x += longe)
-			for (int z = -longe; z <= longe; z += longe)
-				if (!mundo.isPositionEntityTicking(onde.offset(x, 0, z)))
-					return false;
-		return true;
+		return mundo.hasChunksAt(onde.offset(-longe, 0, -longe), onde.offset(longe, 0, longe));
+	}
+
+	/** Onde ele está; enquanto não se sabe, a saída da vila onde se procura primeiro, ou a vila. */
+	private BlockPos noMapa(Vez v) {
+		return v.onde().orElseGet(() -> procura == null || procura.faltam.isEmpty() ? v.praca() : procura.faltam.getFirst().onde());
 	}
 
 	/** Ele cabe deitado aqui: chão firme, seco e plano, fora das casas e do quintal de alguém. */
@@ -473,6 +467,11 @@ public final class Mutirao extends DeTodos {
 	@Override
 	protected Chefe.Poco barra() {
 		return barra;
+	}
+
+	@Override
+	protected boolean guarda() {
+		return false; // caíram todos: ele descansa e começa inteiro
 	}
 
 	@Override

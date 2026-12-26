@@ -23,18 +23,18 @@ class MutiraoTest {
 	private static final MutiraoRegras N = MutiraoRegras.N;
 
 	@Test
-	void umTeimosoPorElementoTodosCaipiras() {
+	void seisTeimososComOsSeisElementos() {
 		final Set<Elemento> elementos = new HashSet<>();
 		assertEquals(6, N.teimosos().size());
 		N.teimosos().forEach((id, t) -> {
 			final var e = DadosGaletocraft.get().especie(id);
 			assertNotNull(e, id);
 			assertTrue(!Regras.lendario(e.raridade()) && !e.raridade().equals("Mítico"), id + ": um galeto que se vê todo dia");
-			elementos.add(e.elementos().getFirst());
+			elementos.addAll(e.elementos());
 			assertTrue(Trofeus.TODOS.contains(t.trofeu()), t.trofeu());
 			assertTrue(t.vigor() >= 3 && t.vigor() <= 7, id);
 		});
-		assertTrue(elementos.size() >= 5, "elementos diferentes: " + elementos);
+		assertEquals(Set.of(Elemento.FOGO, Elemento.AGUA, Elemento.PLANTA, Elemento.TERRA, Elemento.AR, Elemento.ELETRICO), elementos);
 	}
 
 	@Test

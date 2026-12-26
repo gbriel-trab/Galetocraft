@@ -190,6 +190,9 @@ public abstract class DeTodos implements ChefeNoMundo {
 	/** A barra que é de todos, agora. */
 	protected abstract Chefe.Poco barra();
 
+	/** O que se tira dele fica tirado quando não há mais ninguém lutando? */
+	protected abstract boolean guarda();
+
 	/** Esta pessoa vai entrar: quantos galetos de Vigor ela põe na barra (0 = a barra não muda com ela). */
 	protected abstract double traz(ServerPlayer p, int nivel);
 
@@ -219,6 +222,11 @@ public abstract class DeTodos implements ChefeNoMundo {
 	@Override
 	public final boolean comNivel(String quem) {
 		return false;
+	}
+
+	@Override
+	public final boolean noMapa(String quem) {
+		return false; // ele já é um lugar do mapa, com a coroa
 	}
 
 	// ---------------------------------------------------------------- a placa
@@ -252,7 +260,8 @@ public abstract class DeTodos implements ChefeNoMundo {
 
 	private Agora agora() {
 		final Chefe.Poco b = barra();
-		return new Agora((float) b.resta(), (float) b.inteiro(), dentro.values().stream().map(d -> new Rosto(d.quem, d.nome)).toList());
+		final boolean cheia = dentro.isEmpty() && !guarda();
+		return new Agora(cheia ? 1 : (float) b.resta(), cheia ? 1 : (float) b.inteiro(), dentro.values().stream().map(d -> new Rosto(d.quem, d.nome)).toList());
 	}
 
 	/** As rodas em volta dele. Enquanto alguém luta, são sempre as mesmas. */
@@ -283,9 +292,9 @@ public abstract class DeTodos implements ChefeNoMundo {
 		dentro.put(d.quem, d);
 		final Vec3 de = p.position();
 		pular(p, canto.pe());
-		final String nome = Textos.em(p, textos() + ".nome", DadosGaletocraft.get().especie(g.especie()).nome());
+		final String curto = DadosGaletocraft.get().especie(g.especie()).nome(), nome = Textos.em(p, textos() + ".nome", curto);
 		final EquipeTreinador.Guardado ele = new EquipeTreinador.Guardado(UUID.randomUUID(), g.especie(), Individuo.novo(DadosGaletocraft.get().especie(g.especie()), p.getRandom(), nivel));
-		final Desafio luta = new Desafio(tipo(), nome, nome, List.of(ele))
+		final Desafio luta = new Desafio(tipo(), nome, curto, List.of(ele))
 				.falando(Textos.em(p, textos() + ".abertura", nome))
 				.nofim(Textos.em(p, textos() + ".fim.perdeu", nome), Textos.em(p, textos() + ".fim.deixou", nome))
 				.aoVencer(Textos.em(p, textos() + ".fim.venceu", nome))
@@ -387,6 +396,11 @@ public abstract class DeTodos implements ChefeNoMundo {
 	/** Esta pessoa entra com estes galetos, sem passar pela placa. */
 	public final void testeEntrar(ServerPlayer p, GaloEntity g, List<UUID> vao) {
 		entrar(p, g, vao);
+	}
+
+	/** Só falta isto, em galetos, para ele cair. */
+	public final void testeSoFalta(double galetos) {
+		barra().tirar(barra().resta() - galetos);
 	}
 
 	/** Quanto resta da barra e de que tamanho ela é, em galetos. */

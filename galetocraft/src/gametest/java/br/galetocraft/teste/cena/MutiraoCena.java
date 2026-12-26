@@ -107,6 +107,10 @@ public final class MutiraoCena implements CenaNoJogo {
 	/** Ele chega à vila e deita; a pessoa vai até perto dele. */
 	private boolean chegar(String especie) {
 		palco.fazerNoServidor(p -> Mutirao.testeChegar(p.level(), especie, vila.praca()));
+		// quem vai pela conversa e pelo mapa sai pela porteira mais perto
+		final BlockPos saida = palco.noServidor(p -> Vilas.entradas(p.level(), vila.praca()).getFirst()).beira();
+		palco.comando("tp @p " + saida.getX() + " " + (saida.getY() + 1) + " " + saida.getZ());
+		palco.chegar();
 		final boolean achou = palco.esperarAte(700, () -> onde() != null);
 		palco.conferir(achou, nome(especie) + " acha onde deitar");
 		if (!achou)
@@ -287,6 +291,9 @@ public final class MutiraoCena implements CenaNoJogo {
 		if (!entrar())
 			return;
 		final String placaAntes = naPlaca();
+		LutaDeTeste.suaVez(palco);
+		palco.fazerNoServidor(p -> Mutirao.testeEle().testeSoFalta(0.01));
+		LutaDeTeste.jogar(palco, true);
 		LutaDeTeste.ateOFim(palco, true);
 		palco.esperarAte(600, () -> palco.tela().equals("nenhuma") && !palco.noServidor(GerenciadorRinhas::emCena));
 		palco.esperar(20);
