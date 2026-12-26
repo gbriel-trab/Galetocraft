@@ -31,6 +31,7 @@ import br.galetocraft.rinha.EventosRinha;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.vila.Estrada;
+import br.galetocraft.vila.PovoEntity;
 import br.galetocraft.vila.Povos;
 import br.galetocraft.vila.passagem.Passagem;
 import io.netty.buffer.ByteBuf;
@@ -71,7 +72,7 @@ public final class Galistas {
 	static final int DESAFIOS = 8, RECUSAS = 3, CANSOU = 2, ABERTURAS = 3, PERDEU = 3, GANHOU = 3;
 
 	public static final EntityType<GalistaEntity> TIPO = ModEntidades.registrar("galista", EntityType.Builder
-			.<GalistaEntity>of(GalistaEntity::new, MobCategory.MISC).sized(0.6f, 1.95f).fireImmune().noSave().noSummon().noLootTable().clientTrackingRange(10));
+			.<GalistaEntity>of(GalistaEntity::new, MobCategory.MISC).sized(PovoEntity.LARGO, PovoEntity.ALTO).fireImmune().noSave().noSummon().noLootTable().clientTrackingRange(10));
 
 	/** O último dia do jogo em que veio um galista para este jogador. */
 	private static final AttachmentType<Long> DIA = AttachmentRegistry.create(GaletocraftMod.id("galista_dia"),

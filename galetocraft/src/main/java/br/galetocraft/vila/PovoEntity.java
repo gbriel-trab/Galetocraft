@@ -43,8 +43,10 @@ public class PovoEntity extends GenteEntity {
 	private static final int SENTADO = 1, ACENANDO = 2, TRABALHANDO = 4, GESTICULANDO = 8;
 	private static final int TICKS_FALA = 100;
 
+	/** A gente do povo: em cima de um tapete ainda passa por baixo de uma viga a dois blocos do chão. */
+	public static final float LARGO = 0.6f, ALTO = 1.9f;
 	public static final EntityType<PovoEntity> TIPO = ModEntidades.registrar("povo",
-			EntityType.Builder.<PovoEntity>of(PovoEntity::new, MobCategory.MISC).sized(0.6f, 1.95f).fireImmune().noSave().noLootTable().clientTrackingRange(6));
+			EntityType.Builder.<PovoEntity>of(PovoEntity::new, MobCategory.MISC).sized(LARGO, ALTO).fireImmune().noSave().noLootTable().clientTrackingRange(6));
 
 	/** O que acontece quando alguém clica numa pessoa: quem cuida é o comércio. */
 	public static BiConsumer<ServerPlayer, PovoEntity> aoClicar = (jogador, pessoa) -> {};

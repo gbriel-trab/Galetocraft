@@ -72,6 +72,9 @@ public final class PoleiroVida {
 	private static final int PULO = 15, CAMINHO = 320, FUGA = 50;
 	/** Mais longe do poleiro do que isto, volta-se correndo, a tantos blocos por segundo; e quanto o prazo passa da conta do passo de cada um. */
 	private static final double LONGE_DE_CASA = 10, CORRENDO = 2.6, FOLGA = 1.6;
+	/** Um caminho a pé acaba no bloco vizinho do lugar: daqui em diante vai-se em linha reta. E a maior volta que se dá para chegar. */
+	private static final double CHEGOU = 2.4;
+	private static final int VOLTA = 48;
 	/** Raio da arena de uma Rinha com a arquibancada, e a distância em que a Rinha interessa a quem mora aqui. */
 	private static final double ARENA = 9, RINHA_PERTO = 34;
 	/** Do poleiro ao meio da roda da disputa. */
@@ -669,6 +672,7 @@ public final class PoleiroVida {
 		m.corpo.setAggressive(false);
 		m.corpo.correr(false);
 		m.corpo.guiar(false);
+		Lida.passagens(m.corpo, false);
 	}
 
 	private static void ir(Morador m, Vec3 alvo, float giro, long agora) {
@@ -680,6 +684,7 @@ public final class PoleiroVida {
 		m.prazo = CAMINHO + (long) (FOLGA * (Math.max(0, andando - 6) * m.corpo.ticksPorBloco() + (falta - andando) * 20 / CORRENDO));
 		m.corpo.guiar(true);
 		m.corpo.getNavigation().stop();
+		Lida.passagens(m.corpo, true); // o serviço pode ter acabado na beira do poço ou dentro de uma casa
 	}
 
 	private static void pular(ServerLevel mundo, Morador m, Vec3 para, int vara, long agora) {
@@ -716,12 +721,13 @@ public final class PoleiroVida {
 					c.correr(false);
 					if (falta >= 0.6) // cerca, muro, degrau: não achou caminho
 						comPenas(mundo, c, m.alvo);
+					Lida.passagens(c, false);
 					m.passo = Passo.ESPERANDO;
-				} else if (falta < 1.6) {
+				} else if (falta < 1.6 || falta < CHEGOU && c.getNavigation().isDone()) {
 					c.getNavigation().stop();
 					c.getMoveControl().setWantedPosition(m.alvo.x, m.alvo.y, m.alvo.z, passo);
 				} else if (c.getNavigation().isDone() && t % 10 == 0) {
-					c.getNavigation().setRequiredPathLength(falta > 16 ? 48 : 0);
+					c.getNavigation().setRequiredPathLength(VOLTA);
 					c.getNavigation().moveTo(m.alvo.x, m.alvo.y, m.alvo.z, passo);
 				} else
 					c.getNavigation().setSpeedModifier(passo);
@@ -927,7 +933,7 @@ public final class PoleiroVida {
 				// 0, +30, −30, +60, −60...
 				final double g = Math.toRadians(grau + 90 + (i % 2 == 0 ? -15 * i : 15 * (i + 1)));
 				final Vec3 p = chao(mundo, emVolta.add(Math.cos(g) * r, 0, Math.sin(g) * r), largura, altura);
-				if (p != null && !naArena(p) && vizinhos.stream().noneMatch(v -> v.tomado(p, largura, para, folga)) && aVista(mundo, p))
+				if (p != null && !naArena(p) && !emCimaDeCoisa(mundo, p) && vizinhos.stream().noneMatch(v -> v.tomado(p, largura, para, folga)) && aVista(mundo, p))
 					return p;
 			}
 		return null;
@@ -935,6 +941,12 @@ public final class PoleiroVida {
 
 	private @Nullable Vec3 lugarNoChao(ServerLevel mundo, Vec3 emVolta, double de, double ate, double largura, double altura, int grau, Morador para) {
 		return lugarNoChao(mundo, emVolta, de, ate, largura, altura, grau, 12, para, Folga.DE_PE);
+	}
+
+	/** Em cima de um banco, de uma cerca ou de um muro: cabe, mas não é chão. */
+	private static boolean emCimaDeCoisa(ServerLevel mundo, Vec3 p) {
+		final BlockPos b = BlockPos.containing(p.x, p.y + 0.01, p.z);
+		return p.y - b.getY() < 0.01 && !Block.isFaceFull(mundo.getBlockState(b.below()).getCollisionShape(mundo, b.below()), Direction.UP);
 	}
 
 	/** Perto demais de outro morador, do lugar para onde ele vai ou das varas. */

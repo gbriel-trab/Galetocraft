@@ -233,8 +233,13 @@ public final class Lida implements Folia {
 		o.corpo.abrir(null);
 		o.corpo.levar(ItemStack.EMPTY);
 		o.corpo.correr(false);
+		passagens(o.corpo, false);
+	}
+
+	/** Quem vai a um lugar certo passa por porta aberta, beira de água e perto do fogo; quem passeia fica longe deles. */
+	static void passagens(GaloEntity c, boolean abertas) {
 		for (PathType t : ABRE)
-			o.corpo.setPathfindingMalus(t, -1);
+			c.setPathfindingMalus(t, abertas ? 0 : -1);
 	}
 
 	private void devolver(PoleiroVida terreiro, Obreiro o) {
@@ -257,8 +262,7 @@ public final class Lida implements Folia {
 			final Afazer a = proximo(mundo, o, agora);
 			if (a == null || !terreiro.emprestar(c))
 				continue;
-			for (PathType t : ABRE)
-				c.setPathfindingMalus(t, 0);
+			passagens(c, true);
 			gente.add(o);
 			passar(mundo, o, a, agora);
 		}
