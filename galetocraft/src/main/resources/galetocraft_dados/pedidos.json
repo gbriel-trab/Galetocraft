@@ -1,6 +1,6 @@
 {
 	"_leia": "O quadro de pedidos do largo de cada vila. Quem mora ali pede uma ajuda, um galeto faz, e a pessoa ganha Grãos. Os três do dia são de tipos diferentes e nunca pedem o que não vive por perto: um galeto comum da terra sempre dá conta.",
-	"_campos": "por_dia: quantos papéis novos cada quadro tem por dia · pega_por_dia e guarda: quantos uma pessoa pega num dia (somando todas as vilas) e quantos pode ter ao mesmo tempo · paga: Grãos de cada tipo · caprichado: Grãos do trabalho que pede galeto de nível 2 · sorte: de cada tipo, quantas vezes ele entra no sorteio · faltando: quantas vezes mais entra o que nenhum galeto dali sabe fazer · volta: segundos que uma coisa feita fica assim quando outra pessoa por perto ainda tem de fazê-la · quilos: peso mínimo e máximo do galeto · gesto: o trabalho que ele faz ali (no tipo trabalho, é o que ele tem de saber) · vezes: quantas vezes ele repete o gesto · cantos e quadro: [x, z, para onde olha], contados do meio do largo como se o ladrilho grande olhasse para o norte; vale o primeiro que estiver livre",
+	"_campos": "por_dia: quantos papéis novos cada quadro tem por dia · pega_por_dia e guarda: quantos uma pessoa pega num dia (somando todas as vilas) e quantos pode ter ao mesmo tempo · paga: Grãos de cada tipo · caprichado: Grãos do trabalho que pede galeto de nível 2 · sorte: de cada tipo, quantas vezes ele entra no sorteio · faltando: quantas vezes mais entra o que nenhum galeto dali sabe fazer · volta: segundos que uma coisa feita fica assim quando outra pessoa por perto ainda tem de fazê-la · quilos: peso mínimo e máximo do galeto · gesto: o trabalho que ele faz ali (no tipo trabalho, é o que ele tem de saber) · vezes: quantas vezes ele repete o gesto · cantos, quadro e copa (a chave da Copa dos Espantalhos, só nas cidades): [x, z, para onde olha], contados do meio do largo como se o ladrilho grande olhasse para o norte; vale o primeiro que estiver livre",
 	"por_dia": 3,
 	"pega_por_dia": 3,
 	"guarda": 3,
@@ -39,6 +39,9 @@
 		"sitio": [[5, -10, "south"], [-5, -10, "south"], [-9, -7, "south"], [9, -7, "south"]],
 		"vila": [[-2, -11, "south"], [2, 11, "north"], [2, -11, "south"], [-2, 11, "north"]],
 		"cidade": [[0, -11, "south"], [-1, -11, "south"], [1, 11, "north"]]
+	},
+	"copa": {
+		"cidade": [[-6, -11, "south"], [6, -11, "south"], [-6, 11, "north"]]
 	},
 	"cantos": {
 		"sitio": [[-10, -3, "east"], [10, -3, "west"], [-4, -10, "south"], [-10, 4, "east"], [10, 4, "west"], [5, 10, "north"], [-6, 9, "north"]],

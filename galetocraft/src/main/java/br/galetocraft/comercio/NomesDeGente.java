@@ -78,6 +78,10 @@ public final class NomesDeGente {
 		return nome.getString().replaceFirst("^(Dona|Seu) ", "");
 	}
 
+	public static boolean crianca(Oficio oficio, int corpo) {
+		return CORPOS.get(oficio).get(corpo).startsWith("menin");
+	}
+
 	/** O primeiro corpo de mulher, ou de homem, deste ofício. */
 	public static int corpo(Oficio oficio, boolean mulher) {
 		final List<String> l = CORPOS.get(oficio);

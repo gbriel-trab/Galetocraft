@@ -31,12 +31,17 @@ public final class Roda {
 
 	/** O jogador pode começar uma Rinha neste bloco agora? Se não pode, ele lê o porquê e volta null; se pode, volta para onde a roda abre. */
 	static Vec3 abrir(ServerPlayer jogador, BlockPos bloco) {
+		return abrir(jogador, Vec3.atBottomCenterOf(bloco), false);
+	}
+
+	/** O mesmo, com a roda para o lado deste ponto. */
+	static Vec3 abrir(ServerPlayer jogador, Vec3 para, boolean comPessoa) {
 		for (ServerPlayer outro : jogador.level().players())
 			if (outro != jogador && GerenciadorRinhas.emRinha(outro) && outro.distanceToSqr(jogador) < OUTRA_RINHA * OUTRA_RINHA) {
 				avisar(jogador, Textos.t("desafio.outra_rinha", outro.getName()));
 				return null;
 			}
-		final Vec3 lugar = lugar(jogador, Vec3.atBottomCenterOf(bloco), false);
+		final Vec3 lugar = lugar(jogador, para, comPessoa);
 		if (lugar == null)
 			avisar(jogador, Textos.t("desafio.sem_espaco"));
 		return lugar;

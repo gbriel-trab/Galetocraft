@@ -231,6 +231,7 @@ final class Povo {
 		else
 			cuidarDaCasa(mundo, casa, chegou, hora);
 		casa.porOQuadro(mundo);
+		casa.porACopa(mundo);
 		tocarSino(mundo, casa, hora);
 		casa.relogio = hora;
 	}

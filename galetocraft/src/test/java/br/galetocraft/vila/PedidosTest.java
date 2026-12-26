@@ -219,6 +219,25 @@ class PedidosTest {
 					assertTrue(a == b || Math.max(Math.abs(a.x() - b.x()), Math.abs(a.z() - b.z())) >= 2, tamanho + ": " + a + " em cima de " + b);
 		}
 	}
+	/** A chave da Copa ocupa três colunas: nenhuma na roda, na boca de uma rua ou em cima do quadro e das coisas dele. */
+	@Test
+	void aCopaCabeSoNoLargoDaCidade() {
+		assertEquals(List.of(), Pedido.daCopa("sitio"));
+		assertEquals(List.of(), Pedido.daCopa("vila"));
+		final List<Pedido.Canto> copas = Pedido.daCopa("cidade"), outros = new ArrayList<>(Pedido.cantos("cidade", false));
+		assertTrue(copas.size() >= 2, "um segundo lugar, para a cidade antiga em que alguém construiu");
+		for (Pedido.Canto q : Pedido.cantos("cidade", true))
+			for (int i = -1; i <= 1; i++)
+				outros.add(new Pedido.Canto(q.x() + i * q.frente().getClockWise().getStepX(), q.z() + i * q.frente().getClockWise().getStepZ(), q.frente()));
+		for (Pedido.Canto c : copas)
+			for (int i = -1; i <= 1; i++) {
+				final int x = c.x() + i * c.frente().getClockWise().getStepX(), z = c.z() + i * c.frente().getClockWise().getStepZ();
+				assertTrue(Math.hypot(x, z) > 9.5, "dentro da roda " + c);
+				assertTrue(PASSAGENS.get("cidade").stream().noneMatch(p -> Math.abs(p[0] - x) <= 2 && Math.abs(p[1] - z) <= 2), "na boca de uma rua " + c);
+				assertTrue(outros.stream().noneMatch(o -> Math.max(Math.abs(o.x() - x), Math.abs(o.z() - z)) < 2), "colada em outra coisa do largo " + c);
+			}
+	}
+
 
 	/** Quando o largo gira, a coisa gira junto e continua de frente para o mesmo lado dele. */
 	@Test

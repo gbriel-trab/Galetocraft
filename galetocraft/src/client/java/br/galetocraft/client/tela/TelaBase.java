@@ -13,7 +13,10 @@ import br.galetocraft.GaletocraftMod;
 import br.galetocraft.client.GaletocraftClient;
 import br.galetocraft.client.GaloRenderer;
 import br.galetocraft.client.mapa.Mapa;
+import br.galetocraft.client.vila.PovoRenderer;
 import br.galetocraft.entidade.GaloEntity;
+import br.galetocraft.vila.Aprendizes;
+import br.galetocraft.vila.PovoEntity;
 
 import com.mojang.blaze3d.platform.Window;
 
@@ -30,11 +33,13 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
@@ -387,5 +392,51 @@ public abstract class TelaBase extends Screen implements TelaDaCasa {
 	static void figura(GuiGraphics g, String especie, int x, int y, int lado, int cor) {
 		g.blit(RenderPipelines.GUI_TEXTURED, figuraId(especie),
 				x, y, 0, 0, lado, lado, ICONE_TEXTURA, ICONE_TEXTURA, ICONE_TEXTURA, ICONE_TEXTURA, cor);
+	}
+
+	/** Alguém das vilas, do chapéu à cintura, olhando para o mouse. */
+	final void gente(GuiGraphics g, @Nullable PovoEntity quem, int x, int y, int l, int a, float escala, int mx, int my, float tick) {
+		if (quem == null || !(minecraft.getEntityRenderDispatcher().getRenderer(quem).createRenderState(quem, tick) instanceof PovoRenderer.Estado e))
+			return;
+		final float lado = (float) Math.atan((x + l / 2f - mx) / 60f), altura = (float) Math.atan((y + 40 - my) / 60f);
+		e.paraRetrato();
+		e.lightCoords = 15728880;
+		e.shadowPieces.clear();
+		e.outlineColor = 0;
+		e.nameTag = null;
+		e.bodyRot = 180 + lado * 12 - 14;
+		e.yRot = Mth.clamp(lado * 24 + 8, -40, 40);
+		e.xRot = -altura * 14 - (Aprendizes.ehAprendiz(e.quem) && e.quem.endsWith("_0") ? 18 : 0); // o chapéu emprestado tapa os olhos de quem não levanta a cabeça
+		// o topo do chapéu fica a uns pixels da moldura, para qualquer altura de pessoa
+		final float meio = e.alto - (a / 2f - 6) / escala;
+		g.submitEntityRenderState(e, escala, new Vector3f(0, meio, 0), new Quaternionf().rotateZ((float) Math.PI), new Quaternionf(), x, y, x + l, y + a);
+	}
+
+	static final int PRESENTE_L = 110, PRESENTE_A = 136;
+
+	/**
+	 * Um presente entre alguns: a coisa grande, quantas são, o nome e o botão de levar. Devolve se o ponteiro está nele.
+	 *
+	 * @param coisa vazia = quem chama desenha a figura
+	 */
+	final boolean presente(GuiGraphics g, int i, ItemStack coisa, Component nome, int x, int y, int mx, int my, Runnable levar) {
+		final boolean sobre = toque.ler("coisa" + i, x, y, PRESENTE_L, PRESENTE_A - 26, mx, my);
+		g.fill(x, y, x + PRESENTE_L, y + PRESENTE_A, sobre ? 0x80563721 : 0x66140A04);
+		g.renderOutline(x, y, PRESENTE_L, PRESENTE_A, sobre ? Terreiro.DOURADO : COR_BORDA_FRACA);
+		if (!coisa.isEmpty()) {
+			g.pose().pushMatrix();
+			g.pose().translate(x + PRESENTE_L / 2f - 28, y + 10 + (sobre ? Mth.sin(System.currentTimeMillis() % 6283 / 200f) : 0));
+			g.pose().scale(3.5f, 3.5f);
+			g.renderItem(coisa, 0, 0);
+			g.pose().popMatrix();
+			g.drawString(font, "× " + coisa.getCount(), x + PRESENTE_L - 8 - font.width("× " + coisa.getCount()), y + 62, Terreiro.DOURADO, true);
+		}
+		int ly = y + 78;
+		for (FormattedCharSequence l : font.split(nome, PRESENTE_L - 10).stream().limit(2).toList()) {
+			g.drawString(font, l, x + (PRESENTE_L - font.width(l)) / 2, ly, Terreiro.TEXTO, true);
+			ly += 10;
+		}
+		botao(g, "levar" + i, x + 6, y + PRESENTE_A - 24, PRESENTE_L - 12, 18, Textos.s("velho.tela.levar"), true, mx, my, levar);
+		return sobre;
 	}
 }

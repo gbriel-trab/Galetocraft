@@ -16,6 +16,7 @@ import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.dados.Golpe;
 import br.galetocraft.dados.Regras;
+import br.galetocraft.desafio.CopaRegras;
 import br.galetocraft.galo.Individuo;
 import br.galetocraft.itens.ItemDeRinha;
 import br.galetocraft.texto.Textos;
@@ -660,6 +661,75 @@ final class SimuladorRinha {
 		return new int[] { cumpriu ? 1 : 0, venceu ? 1 : 0, medida[0] };
 	}
 
+	/**
+	 * A Copa dos Espantalhos: três lutas seguidas, cada uma com o seu mote, contra gente das vilas. "Comum" leva os mesmos três o tempo todo;
+	 * "escolhido" olha quem vem e escolhe entre dez.
+	 */
+	static void medirCopa(int n) {
+		final CopaRegras c = CopaRegras.N;
+		final List<String> estilos = List.of("estepe", "nilo", "edo", "amanha", "kassena", "andes", "fazenda", "serra");
+		System.out.println("a Copa, no " + NIVEL + "  | taça  | quartas | semi  | final | rodadas por luta | uma luta por conta (ms)");
+		for (int modo = 0; modo < 2; modo++) {
+			final boolean escolhe = modo == 1;
+			final double[][] l = IntStream.range(0, n).parallel().mapToObj(i -> {
+				final java.util.Random sorte = new java.util.Random(77_003L * i + 5);
+				final RandomSource rnd = RandomSource.create(sorte.nextLong());
+				final List<List<br.galetocraft.captura.EquipeTreinador.Guardado>> eles = br.galetocraft.vila.Competidores.chamar(estilos.get(i % estilos.size()), 7, sorte).stream()
+						.map(x -> br.galetocraft.desafio.CopaRegras.time(x.galetos(), sorte)).toList();
+				final List<Integer> ordem = new ArrayList<>(IntStream.range(0, 7).boxed().toList());
+				java.util.Collections.shuffle(ordem, sorte);
+				final List<Mote> motes = c.sortearMotes(sorte);
+				final List<Especie> tenho = plantel(PLANTEL, rnd), comuns = List.of(tenho.get(0), tenho.get(1), tenho.get(2));
+				final double[] x = new double[9]; // venceu cada fase, lutou cada fase, rodadas, tempo e quantas por conta
+				int[] vivos = ordem.stream().mapToInt(o -> o).toArray(); // o 0 é o primeiro contra quem se luta; os outros se enfrentam dois a dois
+				for (int fase = 0; fase < 3; fase++) {
+					final int f = fase;
+					final List<Combatente> deles = combatentes(CopaRegras.noNivel(eles.get(vivos[0]), NIVEL));
+					final List<Especie> vao = new ArrayList<>(escolhe ? tenho : comuns);
+					if (escolhe)
+						vao.sort(Comparator.comparingDouble(e -> -vantagem(e, deles)));
+					final Rinha r = new Rinha(new ArrayList<>(vao.stream().limit(3).map(e -> galeto(e, NIVEL, rnd, null)).toList()), deles, rnd, 0, true, Textos.Lingua.PT, motes.get(fase), null);
+					r.comandante = c.fases().get(fase);
+					final int[] medida = new int[1];
+					x[3 + fase]++;
+					final boolean venceu = lutar(r, null, medida, true, 300);
+					x[6] += medida[0];
+					if (!venceu)
+						break;
+					x[fase]++;
+					final int[] antes = vivos;
+					vivos = IntStream.range(0, (antes.length - 1) / 2).map(k -> {
+						final int a = antes[1 + 2 * k], b = antes[2 + 2 * k];
+						final long t = System.nanoTime();
+						final boolean ganhou = Disputa.vence(CopaRegras.noNivel(eles.get(a), NIVEL), CopaRegras.noNivel(eles.get(b), NIVEL), motes.get(f), rnd);
+						x[7] += (System.nanoTime() - t) / 1e6;
+						x[8]++;
+						return ganhou ? a : b;
+					}).toArray();
+				}
+				return x;
+			}).toArray(double[][]::new);
+			final double[] s = new double[9];
+			for (double[] x : l)
+				for (int k = 0; k < 9; k++)
+					s[k] += x[k];
+			System.out.printf(Locale.ROOT, "bando %-10s | %5.1f | %5.1f   | %5.1f | %5.1f | %4.1f             | %4.1f%n", escolhe ? "escolhido" : "comum", 100 * s[2] / n, 100 * s[0] / s[3], 100 * s[1] / s[4],
+					100 * s[2] / s[5], s[6] / (s[3] + s[4] + s[5]), s[7] / s[8]);
+		}
+	}
+
+	/** Um Plantel como o de quem joga: a cada três galetos, um mais raro que Caipira. */
+	private static List<Especie> plantel(int quantos, RandomSource rnd) {
+		final List<Especie> caipiras = especies().stream().filter(e -> "Comum".equals(e.raridade())).toList();
+		final List<Especie> raros = especies().stream().filter(e -> !"Comum".equals(e.raridade()) && !Regras.lendario(e.raridade())).toList();
+		final List<Especie> tenho = new ArrayList<>();
+		for (int q = 0; q < quantos; q++) {
+			final List<Especie> de = q % 3 == 0 ? raros : caipiras;
+			tenho.add(de.get(rnd.nextInt(de.size())));
+		}
+		return tenho;
+	}
+
 	private static List<Combatente> combatentes(List<br.galetocraft.captura.EquipeTreinador.Guardado> l) {
 		return new ArrayList<>(l.stream().map(g -> new Combatente(DadosGaletocraft.get().especie(g.especie()), g.individuo(), null)).toList());
 	}
@@ -671,13 +741,7 @@ final class SimuladorRinha {
 
 	/** O mesmo com {@code quantos} galetos, escolhidos contra os {@code olha} primeiros. */
 	private static List<Especie> bandoContra(List<Combatente> deles, boolean escolhido, int quantos, int olha, RandomSource rnd) {
-		final List<Especie> caipiras = especies().stream().filter(e -> "Comum".equals(e.raridade())).toList();
-		final List<Especie> raros = especies().stream().filter(e -> !"Comum".equals(e.raridade()) && !Regras.lendario(e.raridade())).toList();
-		final List<Especie> tenho = new ArrayList<>();
-		for (int q = 0; q < (escolhido ? PLANTEL : quantos); q++) {
-			final List<Especie> de = q % 3 == 0 ? raros : caipiras;
-			tenho.add(de.get(rnd.nextInt(de.size())));
-		}
+		final List<Especie> tenho = plantel(escolhido ? PLANTEL : quantos, rnd);
 		if (escolhido)
 			tenho.sort(Comparator.comparingDouble(e -> -vantagem(e, deles.subList(0, Math.min(olha, deles.size())))));
 		return tenho.subList(0, quantos);
@@ -1049,6 +1113,7 @@ final class SimuladorRinha {
 			case "mutirao" -> medirMutirao(n, Double.parseDouble(System.getProperty("vigor", "0")), Integer.getInteger("atraso", 0),
 					List.of(a).subList(Math.min(2, a.length), a.length));
 			case "insone" -> medirInsone(n);
+			case "copa" -> medirCopa(n);
 			case "velho" -> medirVelho(n, List.of(a).subList(Math.min(2, a.length), a.length));
 			case "chefes" -> medirChefes(n, List.of(a).subList(Math.min(2, a.length), a.length));
 			case "itens" -> medirItens(n, List.of(a).subList(Math.min(2, a.length), a.length));

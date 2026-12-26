@@ -2840,7 +2840,7 @@ final class Rinha {
 		for (Combatente c : meus)
 			if (c.guardado != null)
 				vigor.put(c.guardado.id(), c.hp);
-		return new EventosRinha.Sobra(vigor, java.util.Set.copyOf(comidas));
+		return new EventosRinha.Sobra(vigor, java.util.Set.copyOf(comidas), meu().guardado == null ? null : meu().guardado.id());
 	}
 
 	/** Anota a Rinha na memória de quem lutou e avisa o resto do jogo ({@link EventosRinha#TERMINOU}). */

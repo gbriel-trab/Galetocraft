@@ -1,0 +1,25 @@
+{
+	"_leia": "A Copa dos Espantalhos, no largo de toda cidade: oito Bandos, três fases, um mote em cada uma. Escrito à mão; o dono pode mudar. Mudou uma fase? Meça de novo: ferramentas/simular_rinha.sh copa 300",
+	"_campos": {
+		"semana": "cada prêmio, e a XP de cada fase, sai uma vez a cada tantos dias do jogo; tentar, pode sempre",
+		"guarda": "de quantas pessoas o mundo lembra o Bando, para lutar por elas quando não estão ali",
+		"motes": "os que podem sair: três diferentes por Copa. Os que dizem quem pode entrar (caipira, elemento) e a dupla ficam de fora",
+		"fases": "como jogam os outros nas quartas, na semifinal e na final. suporte: chance de lembrar de um golpe de suporte; trocas: quantas vezes tiram um galeto em desvantagem; esperteza: chance de dar o golpe de mais dano",
+		"premios": "semifinal e vice: o que se leva. escolha: uma destas coisas. sem_estatua: no lugar da estátua, para quem já tem a de todos do time. prato = pratos do povo de quem estava do outro lado; adereco e marmita = um tipo sorteado"
+	},
+	"semana": 7,
+	"guarda": 32,
+	"motes": ["sem_troca", "sem_suporte", "torcida", "chuva", "sem_repetir", "meio_folego", "devagar"],
+	"fases": [
+		{"suporte": 0.3, "trocas": 1, "esperteza": 0.4},
+		{"suporte": 0.3, "trocas": 2, "esperteza": 0.7},
+		{"suporte": 0.3, "trocas": 3, "esperteza": 1}
+	],
+	"premios": {
+		"semifinal": {"prato": 2},
+		"vice": {"prato": 3},
+		"escolha_do_vice": {"pena_cafune": 2, "pena_vento": 2},
+		"escolha_do_campeao": {"pena_primeira": 1, "prato": 4, "adereco": 1},
+		"sem_estatua": {"marmita": 3}
+	}
+}

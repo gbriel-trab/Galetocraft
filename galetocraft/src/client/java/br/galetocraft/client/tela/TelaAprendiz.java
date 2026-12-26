@@ -3,7 +3,6 @@ package br.galetocraft.client.tela;
 import java.util.List;
 
 import br.galetocraft.GaletocraftMod;
-import br.galetocraft.client.vila.PovoRenderer;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.galista.Galistas;
 import br.galetocraft.texto.Textos;
@@ -16,9 +15,6 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.util.Mth;
-import org.joml.Quaternionf;
-import org.joml.Vector3f;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -89,7 +85,7 @@ public class TelaAprendiz extends TelaBase {
 		final int mx = toque.ponteiroX(mouseX), my = toque.ponteiroY(mouseY), x = x0(), y = y0(), fundo = y + altura() - 10;
 		Terreiro.tabua(g, x, y, LARGURA, altura(), false);
 		Terreiro.plumagem(g, x + 12, y + 16, RETRATO_L, RETRATO_A, 0xFF2B5633);
-		retrato(g, x + 12, y + 16, mx, my, tick);
+		gente(g, pessoa(a.entidade()), x + 12, y + 16, RETRATO_L, RETRATO_A, ESCALA, mx, my, tick);
 		g.renderOutline(x + 11, y + 15, RETRATO_L + 2, RETRATO_A + 2, COR_BORDA_FRACA);
 		plumas(g, x + 12 + (RETRATO_L - (Aprendizes.ENCONTROS - 1) * PLUMA_PASSO - PLUMA_L) / 2, y + 16 + RETRATO_A + 6);
 		Terreiro.faixaTitulo(g, font, x + LARGURA / 2, y - 7, title.getString(), Terreiro.PANO_VERMELHO);
@@ -133,24 +129,5 @@ public class TelaAprendiz extends TelaBase {
 	private void plumas(GuiGraphics g, int x, int y) {
 		for (int i = 0; i < Aprendizes.ENCONTROS; i++)
 			g.blitSprite(RenderPipelines.GUI_TEXTURED, i < a.vitorias() ? PLUMA : SEM_PLUMA, x + i * PLUMA_PASSO, y, PLUMA_L, PLUMA_A, i < a.encontros() ? 0xFFFFFFFF : 0x50FFFFFF);
-	}
-
-	/** Ele, do chapéu à cintura, olhando para o mouse. */
-	private void retrato(GuiGraphics g, int x, int y, int mx, int my, float tick) {
-		final PovoEntity quem = pessoa(a.entidade());
-		if (quem == null || !(minecraft.getEntityRenderDispatcher().getRenderer(quem).createRenderState(quem, tick) instanceof PovoRenderer.Estado e))
-			return;
-		final float lado = (float) Math.atan((x + RETRATO_L / 2f - mx) / 60f), altura = (float) Math.atan((y + 40 - my) / 60f);
-		e.paraRetrato();
-		e.lightCoords = 15728880;
-		e.shadowPieces.clear();
-		e.outlineColor = 0;
-		e.nameTag = null;
-		e.bodyRot = 180 + lado * 12 - 14;
-		e.yRot = Mth.clamp(lado * 24 + 8, -40, 40);
-		e.xRot = -altura * 14 - (e.quem.endsWith("_0") ? 18 : 0); // o chapéu emprestado tapa os olhos de quem não levanta a cabeça
-		// o topo do chapéu fica a uns pixels da moldura, para qualquer altura de pessoa
-		final float meio = e.alto - (RETRATO_A / 2f - 6) / ESCALA;
-		g.submitEntityRenderState(e, ESCALA, new Vector3f(0, meio, 0), new Quaternionf().rotateZ((float) Math.PI), new Quaternionf(), x, y, x + RETRATO_L, y + RETRATO_A);
 	}
 }
