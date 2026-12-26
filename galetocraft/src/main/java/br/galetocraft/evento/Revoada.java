@@ -71,7 +71,7 @@ public final class Revoada {
 	/** Em ticks: sem andar por tanto tempo, vai em fumaça; e quanto dura o canto do meio-dia, do primeiro ao último. */
 	private static final int EMPACOU = 70, UM_DEPOIS_DO_OUTRO = 5, ANTES_DE_CANTAR = 60;
 	/** Em ticks: parado na beira da água por tanto tempo, ele já não vai achar passagem; quanto bebem; e quanto falta para poderem beber de novo. */
-	private static final int NA_BEIRA = 30, BEBEM = 150, SEM_SEDE = 500;
+	private static final int NA_BEIRA = 30, BEBEM = 220, SEM_SEDE = 500;
 	/** Até que hora depois do meio-dia eles ainda cantam, se só então alguém chegou perto. */
 	private static final int CANTA_ATE = 800;
 

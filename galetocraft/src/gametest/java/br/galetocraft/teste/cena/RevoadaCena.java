@@ -315,8 +315,8 @@ public final class RevoadaCena implements CenaNoJogo, Reabre {
 		for (int i = 0; i < 70 && onde().stream().anyMatch(v -> v.x < 13); i++) {
 			palco.esperar(20);
 			if (parados() && !bebeu && onde().getFirst().x > 2) {
-				palco.esperar(70);
-				final long bebem = onde().stream().filter(v -> Math.abs(v.x - 5.5) < 0.6 || Math.abs(v.x - 13.5) < 0.6).count();
+				palco.esperarAte(170, () -> naBeira() >= 3); // os de trás ainda vêm chegando
+				final long bebem = naBeira();
 				palco.conferir(bebem >= 2 && bebem <= 5, bebem + " bebem na beira do rio: x=" + onde().stream().map(v -> String.format(Locale.ROOT, "%.1f", v.x)).toList());
 				foto("no_rio", 7, 3);
 				bebeu = true;
@@ -330,6 +330,11 @@ public final class RevoadaCena implements CenaNoJogo, Reabre {
 		palco.esperar(100);
 		foto("depois_do_rio", 11, 5);
 		palco.comando("fill 6 -61 -14 12 -61 32 minecraft:grass_block");
+	}
+
+	/** Quantos estão no chão colado no rio, de um lado ou do outro. */
+	private long naBeira() {
+		return onde().stream().filter(v -> Math.abs(v.x - 5.5) < 0.6 || Math.abs(v.x - 13.5) < 0.6).count();
 	}
 
 	/** Um deles fica para trás: os outros esperam. */
