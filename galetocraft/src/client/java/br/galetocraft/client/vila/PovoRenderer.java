@@ -11,6 +11,7 @@ import br.galetocraft.client.Balao;
 import br.galetocraft.client.gente.CorpoDeGente;
 import br.galetocraft.client.gente.GenteRenderer;
 import br.galetocraft.client.gente.ModeloDeGente;
+import br.galetocraft.desafio.Chave;
 import br.galetocraft.vila.Aprendizes;
 import br.galetocraft.vila.Oficio;
 import br.galetocraft.vila.PovoDoMundo;
@@ -127,6 +128,7 @@ public class PovoRenderer extends GenteRenderer<PovoEntity, PovoRenderer.Estado,
 			povo.gente().forEach(c -> registrar(doMundo(c.cara())));
 			Aprendizes.caras(povo).forEach(cara -> registrar(doMundo(cara)));
 		}
+		registrar(doMundo(Chave.ESPANTALHO));
 	}
 
 	protected static void registrar(String quem) {

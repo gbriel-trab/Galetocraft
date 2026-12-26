@@ -40,6 +40,9 @@
 		"vila": [[-2, -11, "south"], [2, 11, "north"], [2, -11, "south"], [-2, 11, "north"]],
 		"cidade": [[0, -11, "south"], [-1, -11, "south"], [1, 11, "north"]]
 	},
+	"copa": {
+		"cidade": [[-6, -11, "south"], [6, -11, "south"], [-6, 11, "north"]]
+	},
 	"cantos": {
 		"sitio": [[-10, -3, "east"], [10, -3, "west"], [-4, -10, "south"], [-10, 4, "east"], [10, 4, "west"], [5, 10, "north"], [-6, 9, "north"]],
 		"vila": [[10, 3, "west"], [-10, 3, "east"], [-3, 10, "north"], [-10, -4, "east"], [4, 10, "north"], [10, -4, "west"], [5, -10, "south"], [-11, -11, "south"], [-11, 11, "north"]],

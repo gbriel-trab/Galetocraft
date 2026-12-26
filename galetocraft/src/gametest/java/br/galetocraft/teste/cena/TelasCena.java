@@ -34,6 +34,7 @@ import br.galetocraft.comercio.Comercio;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.desafio.Bilhete;
+import br.galetocraft.desafio.Copa;
 import br.galetocraft.desafio.Escada;
 import br.galetocraft.desafio.Espantalhos;
 import br.galetocraft.desafio.Ficha;
@@ -332,6 +333,7 @@ public final class TelasCena implements CenaNoJogo {
 		ruinas();
 		deTodos("mutirao:castoroco", 1.5f, 1);
 		deTodos("insone:frankoco", 1, 0.64f);
+		copa();
 		velho();
 	}
 
@@ -366,6 +368,32 @@ public final class TelasCena implements CenaNoJogo {
 		palco.fazerNoServidor(p -> VelhoDoFim.testeLivro(p, livro));
 		palco.esperar(3);
 		tela(nome, () -> new TelaVelho(a), t -> {
+			if (!botao.isEmpty())
+				tocar(botao);
+		});
+	}
+
+	/** A chave da Copa: nova, no meio (com o Bando de dois amigos), a folha do time, a de quem caiu e a de quem ganhou, com o prêmio a escolher. */
+	private void copa() {
+		palco.fazerNoServidor(p -> {
+			for (String nome : List.of("MariaBonitaDaRua", "Zé"))
+				Copa.testeLembrar(p, java.util.UUID.nameUUIDFromBytes(nome.getBytes(java.nio.charset.StandardCharsets.UTF_8)), nome, EquipeTreinador.de(p).equipe().subList(0, 3));
+		});
+		final int f = br.galetocraft.desafio.Chave.FALTA;
+		copa("copa", List.of(f, f, f, f, f, f, f), 0, 0, "", "");
+		copa("copa_meio", List.of(0, 2, 5, 7, f, f, f), Copa.SEMIFINAL, 0, "", "");
+		copa("copa_time", List.of(0, 2, 5, 7, 0, 5, f), Copa.SEMIFINAL, 12, "", "time");
+		copa("copa_caiu", List.of(0, 2, 5, 7, 2, 5, 2), Copa.SEMIFINAL, 1, "", "");
+		copa("copa_ganha", List.of(0, 2, 5, 7, 0, 5, 0), Copa.SEMIFINAL | Copa.VICE | Copa.CAMPEAO, 13, "", "");
+		copa("copa_premio", List.of(0, 2, 5, 7, 0, 5, 0), Copa.SEMIFINAL | Copa.CAMPEAO, 2, "escolha_do_campeao", "");
+		copa("copa_vice", List.of(0, 2, 5, 7, 0, 5, 5), Copa.SEMIFINAL | Copa.VICE, 2, "escolha_do_vice", "");
+		palco.fazerNoServidor(Copa::testeEsquecer);
+	}
+
+	/** Esta chave; {@code botao}: o que se clica antes de olhar. */
+	private void copa(String nome, List<Integer> venceu, int levou, int titulos, String premio, String botao) {
+		final Copa.Abrir a = palco.noServidor(p -> Copa.testeMostra(p, p.blockPosition(), venceu, levou, titulos, premio));
+		tela(nome, () -> new TelaCopa(a), t -> {
 			if (!botao.isEmpty())
 				tocar(botao);
 		});

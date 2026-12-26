@@ -103,11 +103,12 @@ public class GaletocraftMod implements ModInitializer {
 		br.galetocraft.trabalho.companheiro.Companheiro.registrar();
 		br.galetocraft.trabalho.obra.Prancheta.registrar();
 
-		// ---- desafios: cadeira, Noite dos sete, escada e espantalho ----
+		// ---- desafios: cadeira, Noite dos sete, escada, espantalho e Copa ----
 		br.galetocraft.mestre.Cadeiras.registrar();
 		br.galetocraft.mestre.NoiteDosSete.registrar();
 		br.galetocraft.desafio.Escada.registrar();
 		br.galetocraft.desafio.Espantalhos.registrar();
+		br.galetocraft.desafio.Copa.registrar();
 
 		// ---- festa: estreia, bandinha e arquibancada ----
 		br.galetocraft.estreia.Estreia.registrar();

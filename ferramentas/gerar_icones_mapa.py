@@ -365,6 +365,18 @@ LUGARES = {
               "yycGGGrrryk",
               "ycyGlGrwrrk",
               "yycGGGrrryk"],
+    # a Copa dos Espantalhos que ficou no meio
+    "copa": ["..yooooOO..",
+             "yoyooooOOoO",
+             "y.yooooOO.O",
+             "yoyooooOOoO",
+             "...ooooO...",
+             "....ooO....",
+             ".....O.....",
+             ".....O.....",
+             "....ooO....",
+             "...rrrrR...",
+             "..mmmmmmM.."],
     # quem ficou de revanche
     "rival": [".r..r..r..",
               ".rr.rr.rr.",

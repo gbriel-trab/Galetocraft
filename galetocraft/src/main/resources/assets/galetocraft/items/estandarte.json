@@ -271,6 +271,13 @@
 				}
 			},
 			{
+				"when": "copa",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/copa"
+				}
+			},
+			{
 				"when": "povo_estepe",
 				"model": {
 					"type": "minecraft:model",

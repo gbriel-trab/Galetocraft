@@ -169,6 +169,24 @@ class LinhaSoTest {
 		assertTrue(longos.isEmpty(), "" + longos);
 	}
 
+	/** Na folha da chave e na do time, cada coisa tem uma linha só. */
+	@Test
+	void aCopaCabeNaChave() {
+		final TreeSet<String> longos = new TreeSet<>();
+		for (Lingua l : Lingua.values()) {
+			for (String c : new String[] { "time", "nova" })
+				cabe(longos, l, l.textos().get("galetocraft.copa.tela." + c), 82 - 6);
+			for (String c : new String[] { "tela.copia", "fase.quartas", "fase.semifinal", "fase.final", "fase.taca" })
+				cabe(longos, l, l.textos().get("galetocraft.copa." + c), 112);
+			cabe(longos, l, l.textos().get("galetocraft.copa.tela.titulos").formatted(999), 112);
+			cabe(longos, l, l.textos().get("galetocraft.copa.tela.nivel").formatted(100), 3 * 33 + 4 - 20);
+			cabe(longos, l, l.textos().get("galetocraft.copa.tela.premios"), 104 - 6);
+			for (var p : br.galetocraft.vila.Povos.todos())
+				cabe(longos, l, l.textos().get("galetocraft.povo." + p.id()), 112);
+		}
+		assertTrue(longos.isEmpty(), "" + longos);
+	}
+
 	/** Em quantas linhas desta largura o jogo quebra este texto. */
 	private static int linhas(String texto, int ate) {
 		int n = 1, x = 0;

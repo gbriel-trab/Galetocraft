@@ -4,6 +4,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.stream.Stream;
 
+import br.galetocraft.desafio.CopaBlock;
 import br.galetocraft.registro.BlocoDoTerreiro;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -30,6 +31,8 @@ public final class LugarMemoria extends BlockEntity {
 	private List<Marca> marcas = List.of();
 	/** Se este é o ladrilho da praça: onde ele pôs o quadro de pedidos (null = ainda não pôs). Quebrado, ele não volta. */
 	private @Nullable BlockPos quadro;
+	/** E, se é o de uma cidade, onde pôs a chave da Copa dos Espantalhos. */
+	private @Nullable BlockPos copa;
 
 	// ---- só enquanto o mundo está aberto
 	/** Quem saiu desta casa e está no mundo, cada um na sua vaga (null = está em casa). */
@@ -94,6 +97,23 @@ public final class LugarMemoria extends BlockEntity {
 		quadro = Quadro.nascer(mundo, this);
 		if (quadro != null)
 			setChanged();
+	}
+
+	/** E o largo de uma cidade, a chave da Copa dos Espantalhos. */
+	void porACopa(ServerLevel mundo) {
+		if (copa != null || !ehAPraca() || vila() == null)
+			return;
+		for (Pedido.Canto c : Pedido.daCopa(tamanho)) {
+			final QuadroMemoria.Lugar la = QuadroMemoria.noMundo(this, c);
+			final BlockPos meio = la.onde().above();
+			if (!CopaBlock.nove(meio, la.frente()).stream().limit(3).allMatch(p -> QuadroMemoria.livre(mundo, p) && mundo.getBlockState(p.above(2)).isAir()
+					&& QuadroMemoria.livre(mundo, p.relative(la.frente()))))
+				continue;
+			CopaBlock.por(mundo, meio, la.frente());
+			copa = meio;
+			setChanged();
+			return;
+		}
 	}
 
 	/** Os lugares que a gente daqui conhece, já no mundo. */
@@ -240,6 +260,7 @@ public final class LugarMemoria extends BlockEntity {
 		porta = entrada.getIntOr("porta", 0);
 		marcas = entrada.read("marcas", Marca.CODEC.listOf()).orElse(List.of());
 		quadro = entrada.read("quadro", BlockPos.CODEC).orElse(null);
+		copa = entrada.read("copa", BlockPos.CODEC).orElse(null);
 		lugares = null;
 	}
 
@@ -258,5 +279,7 @@ public final class LugarMemoria extends BlockEntity {
 			saida.store("marcas", Marca.CODEC.listOf(), marcas);
 		if (quadro != null)
 			saida.store("quadro", BlockPos.CODEC, quadro);
+		if (copa != null)
+			saida.store("copa", BlockPos.CODEC, copa);
 	}
 }

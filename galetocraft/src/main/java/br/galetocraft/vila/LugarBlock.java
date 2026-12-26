@@ -21,7 +21,8 @@ public abstract class LugarBlock extends BlocoDoTerreiro implements EntityBlock 
 		super(propriedades);
 	}
 
-	static Properties daVila(Properties p) {
+	/** Também para os blocos de outras partes do jogo que só as vilas têm. */
+	public static Properties daVila(Properties p) {
 		return p.strength(50, 1200).noLootTable();
 	}
 

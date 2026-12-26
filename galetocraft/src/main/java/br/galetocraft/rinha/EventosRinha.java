@@ -12,6 +12,7 @@ import br.galetocraft.itens.ItemDeRinha;
 import net.fabricmc.fabric.api.event.Event;
 import net.fabricmc.fabric.api.event.EventFactory;
 import net.minecraft.server.level.ServerPlayer;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Avisos do jogo para as outras partes do mod (metas, plumas, rival, apelidos...), sem que a Rinha precise conhecer
@@ -45,9 +46,17 @@ public final class EventosRinha {
 		MAIS_FORTE
 	}
 
-	/** O Vigor com que cada galeto do jogador saiu de campo e o que eles comeram ({@link Desafio#continuando}). */
-	public record Sobra(Map<UUID, Integer> vigor, Set<ItemDeRinha> comidas) {
+	/**
+	 * O Vigor com que cada galeto do jogador saiu de campo e o que eles comeram ({@link Desafio#continuando}).
+	 *
+	 * @param emCampo quem estava em campo no fim: numa vitória, quem deu o último golpe
+	 */
+	public record Sobra(Map<UUID, Integer> vigor, Set<ItemDeRinha> comidas, @Nullable UUID emCampo) {
 		public static final Sobra NADA = new Sobra(Map.of(), Set.of());
+
+		public Sobra(Map<UUID, Integer> vigor, Set<ItemDeRinha> comidas) {
+			this(vigor, comidas, null);
+		}
 	}
 
 	/**

@@ -350,15 +350,15 @@ def lugares(postas):
 
 
 def quadro_ocupado(postas, tamanho):
-    """Os lugares do quadro de pedidos e das coisas dele (galetocraft_dados/pedidos.json) que este largo já ocupa: [(o que é, (x, z), o que há lá)]. As peças têm de estar sem giro."""
+    """Os lugares do quadro de pedidos, das coisas dele e da chave da Copa (galetocraft_dados/pedidos.json) que este largo já ocupa: [(o que é, (x, z), o que há lá)]. As peças têm de estar sem giro."""
     mundo, c = blocos(postas, morro=False), postas[0].caixa
     mx, y, mz = (c[0] + c[3]) // 2, c[1] + 1, (c[2] + c[5]) // 2
     marcas, ruins = {onde: tipo for _, tipo, onde, _ in lugares(postas) if tipo != "luz"}, []
     dados = json.loads((NOSSOS / "galetocraft_dados/pedidos.json").read_text(encoding="utf-8"))
-    for o_que, alto in (("quadro", 3), ("cantos", 2)):
-        for x, z, frente in dados[o_que][tamanho]:
+    for o_que, dos_lados, alto in (("quadro", 1, 3), ("cantos", 0, 2), ("copa", 1, 4)):
+        for x, z, frente in dados.get(o_que, {}).get(tamanho, []):                # só as cidades têm a Copa
             dx, dz = PASSO[_vira(frente, 1)]
-            for i in (-1, 0, 1) if o_que == "quadro" else (0,):
+            for i in range(-dos_lados, dos_lados + 1):
                 q = mx + x + i * dx, y, mz + z + i * dz
                 cheio = [mundo[q[0], y + k, q[2]][0] for k in range(alto) if mundo.get((q[0], y + k, q[2]), ("minecraft:air",))[0] not in ("minecraft:air", "minecraft:structure_void")]
                 if cheio or q in marcas or not _pisa(mundo.get((q[0], y - 1, q[2]))):

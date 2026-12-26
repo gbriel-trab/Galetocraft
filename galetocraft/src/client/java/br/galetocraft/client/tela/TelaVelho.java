@@ -39,7 +39,6 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -489,30 +488,14 @@ public class TelaVelho extends TelaBase {
 	// ---- um presente entre três ----
 
 	private void presentes(GuiGraphics g, int x, int y, int mx, int my, List<Component> dica) {
-		final int n = a.presentes().size() + (a.estatua().isEmpty() ? 0 : 1), largo = 110, alto = 136, vao = (LARGURA - 2 * MARGEM - n * largo) / Math.max(1, n - 1);
+		final int n = a.presentes().size() + (a.estatua().isEmpty() ? 0 : 1), vao = (LARGURA - 2 * MARGEM - n * PRESENTE_L) / Math.max(1, n - 1);
 		for (int i = 0; i < n; i++) {
 			final ItemStack s = i < a.presentes().size() ? a.presentes().get(i) : ItemStack.EMPTY;
 			final Component nome = s.isEmpty() ? Plantas.nome(Plantas.estatua(a.estatua())) : s.getHoverName();
-			final int px = x + i * (largo + vao), qual = i;
-			final boolean sobre = toque.ler("coisa" + i, px, y, largo, alto - 26, mx, my);
-			g.fill(px, y, px + largo, y + alto, sobre ? 0x80563721 : 0x66140A04);
-			g.renderOutline(px, y, largo, alto, sobre ? Terreiro.DOURADO : COR_BORDA_FRACA);
-			if (s.isEmpty()) {
-				Miniatura.desenhar(g, Plantas.estatua(a.estatua()), "", px + (largo - 72) / 2, y + 4, 72, -1);
-			} else {
-				g.pose().pushMatrix();
-				g.pose().translate(px + largo / 2f - 28, y + 10 + (sobre ? Mth.sin(System.currentTimeMillis() % 6283 / 200f) : 0));
-				g.pose().scale(3.5f, 3.5f);
-				g.renderItem(s, 0, 0);
-				g.pose().popMatrix();
-				g.drawString(font, "× " + s.getCount(), px + largo - 8 - font.width("× " + s.getCount()), y + 62, Terreiro.DOURADO, true);
-			}
-			int ly = y + 78;
-			for (FormattedCharSequence l : font.split(nome, largo - 10).stream().limit(2).toList()) {
-				g.drawString(font, l, px + (largo - font.width(l)) / 2, ly, Terreiro.TEXTO, true);
-				ly += 10;
-			}
-			botao(g, "levar" + i, px + 6, y + alto - 24, largo - 12, 18, Textos.s("velho.tela.levar"), true, mx, my, () -> fazer(Acao.PRESENTE, qual, false));
+			final int px = x + i * (PRESENTE_L + vao), qual = i;
+			final boolean sobre = presente(g, i, s, nome, px, y, mx, my, () -> fazer(Acao.PRESENTE, qual, false));
+			if (s.isEmpty())
+				Miniatura.desenhar(g, Plantas.estatua(a.estatua()), "", px + (PRESENTE_L - 72) / 2, y + 4, 72, -1);
 			if (sobre)
 				dica.addAll(s.isEmpty() ? List.of(nome, Textos.t("velho.tela.estatua").withStyle(ChatFormatting.GRAY)) : getTooltipFromItem(minecraft, s));
 		}
