@@ -241,7 +241,7 @@ public class TelaEstandarte extends TelaDoLivro {
 		if (folha == 0 && seu.desenho().equals(Estandarte.GALETO) && galetos.size() > 1) { // na linha do título, para sobrar lugar embaixo
 			final Especie e = DadosGaletocraft.get().especie(seu.especie());
 			final String quem = e == null ? "" : e.nome();
-			final int meio = 64;
+			final int meio = 62; // cabe o nome mais comprido, e sobra um vão até a seta das folhas
 			seta(g, "galeto", x + w - 1 - 2 * SETA - meio, noTitulo - 1, -1, mx, my, () -> virarGaleto(-1));
 			seta(g, "galeto", x + w - 1 - SETA, noTitulo - 1, 1, mx, my, () -> virarGaleto(1));
 			g.drawString(font, quem, x + w - 1 - SETA - meio + (meio - font.width(quem)) / 2, noTitulo + 2, LivroAntigo.TINTA, false);
