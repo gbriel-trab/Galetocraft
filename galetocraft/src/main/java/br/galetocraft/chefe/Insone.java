@@ -15,6 +15,7 @@ import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.galo.Individuo;
 import br.galetocraft.jogador.Recados;
 import br.galetocraft.mapa.Lugares;
+import br.galetocraft.mundo.Calendario;
 import br.galetocraft.mundo.Dia;
 import br.galetocraft.rinha.Chefe;
 import br.galetocraft.rinha.Desafio;
@@ -358,7 +359,7 @@ public final class Insone extends DeTodos {
 		final long hoje = Dia.hoje(m);
 		if (l.vez().isEmpty()) {
 			final long hora = Math.floorMod(m.getDayTime(), 24000L);
-			if (s.getTickCount() % 100 == 0 && hora >= ANOITECE && hora < ATE && (l.ultimo() == NUNCA || hoje - l.ultimo() >= N.cadaDias()))
+			if (s.getTickCount() % 100 == 0 && hora >= ANOITECE && hora < ATE && Calendario.livre(m) && (l.ultimo() == NUNCA || hoje - l.ultimo() >= N.cadaDias()))
 				chamar(m, l, hoje);
 			return;
 		}

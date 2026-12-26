@@ -6,6 +6,7 @@ import java.util.function.Predicate;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
+import br.galetocraft.mundo.LuaCheia;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -38,10 +39,10 @@ class Morador extends Rotina {
 		super(eu, casa, vaga);
 	}
 
-	/** Esta pessoa está na rua a esta hora? Cada uma tem a sua hora de levantar e de se recolher, e ninguém passeia na chuva. */
+	/** Esta pessoa está na rua a esta hora? Cada uma tem a sua hora de levantar e de se recolher (na lua cheia, mais tarde), e ninguém passeia na chuva. */
 	static boolean saiDeCasa(ServerLevel mundo, LugarMemoria casa, int vaga, int hora) {
 		final int sorte = (int) Math.floorMod(casa.semente(vaga) >>> 9, 3000L);
-		return (hora > 22900 + sorte / 3 || hora < 12800 + sorte) && !Povo.chove(mundo, casa.getBlockPos());
+		return (hora > 22900 + sorte / 3 || hora < 12800 + sorte + LuaCheia.serao(mundo)) && !Povo.chove(mundo, casa.getBlockPos());
 	}
 
 	static boolean ehTarde(int hora) {
@@ -294,6 +295,12 @@ class Morador extends Rotina {
 		if (praca != null && praca.rinha != null && !assistindo && !voltando() && !nosFundos && praca.rinha.closerThan(eu.position(), PERTO))
 			largar(); // começou uma Rinha: quem está na rua vem ver na hora
 		return !saiDeCasa(mundo, casa, vaga, hora);
+	}
+
+	/** Na noite de lua cheia, duas de cada três pessoas saem de lanterna. */
+	@Override
+	boolean deLanterna(ServerLevel mundo) {
+		return Math.floorMod(casa.semente(vaga) >>> 17, 3L) > 0 && LuaCheia.agora(mundo);
 	}
 
 	@Override

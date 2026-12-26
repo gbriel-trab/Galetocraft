@@ -72,6 +72,7 @@ public class GaletocraftMod implements ModInitializer {
 		// Cada parte do jogo registra o que é dela (blocos, criaturas, pacotes, avisos). A ordem não importa.
 		// ---- mundo: visitas, cantos e vozes ----
 		br.galetocraft.mundo.Dia.registrar();
+		br.galetocraft.mundo.LuaCheia.registrar();
 		PenaDourada.registrar();
 		CantoRaro.registrar();
 		br.galetocraft.mundo.GaloDoTelhado.registrar();
@@ -126,6 +127,7 @@ public class GaletocraftMod implements ModInitializer {
 		br.galetocraft.chefe.Ruinas.registrar();
 		br.galetocraft.chefe.Mutirao.registrar();
 		br.galetocraft.chefe.Insone.registrar();
+		br.galetocraft.evento.Revoada.registrar();
 		br.galetocraft.chefe.VelhoDoFim.registrar();
 
 		// ---- gente: comércio, vilas e os lugares do mapa ----

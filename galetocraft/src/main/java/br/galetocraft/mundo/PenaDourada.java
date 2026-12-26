@@ -27,8 +27,12 @@ public final class PenaDourada {
 	/** Aparece mesmo com as partículas do jogo no mínimo: ela é o único aviso de onde veio o canto. */
 	public static final SimpleParticleType TIPO = FabricParticleTypes.simple(true);
 
-	/** Os números do galeto de pena dourada (galetocraft_dados/pena_dourada.json): cada passo é o menor e o maior. */
-	public record Numeros(int umEm, double[] passo, double[] passoDoJogador, int naRinha) {}
+	/**
+	 * Os números do galeto de pena dourada (galetocraft_dados/pena_dourada.json): cada passo é o menor e o maior.
+	 *
+	 * @param luaCheia de quantos em quantos nasce um na noite de lua cheia; @param revoada e entre os que cruzam o mundo juntos
+	 */
+	public record Numeros(int umEm, int luaCheia, int revoada, double[] passo, double[] passoDoJogador, int naRinha) {}
 
 	public static final Numeros N = ler();
 
@@ -40,7 +44,7 @@ public final class PenaDourada {
 	private static Numeros ler() {
 		try (InputStream in = PenaDourada.class.getResourceAsStream("/galetocraft_dados/pena_dourada.json")) {
 			final JsonObject o = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
-			return new Numeros(o.get("um_em").getAsInt(), passo(o, "passo"), passo(o, "passo_do_jogador"), o.get("penas_na_rinha").getAsInt());
+			return new Numeros(o.get("um_em").getAsInt(), o.get("um_em_na_lua_cheia").getAsInt(), o.get("um_em_na_revoada").getAsInt(), passo(o, "passo"), passo(o, "passo_do_jogador"), o.get("penas_na_rinha").getAsInt());
 		} catch (Exception e) {
 			throw new IllegalStateException("Erro lendo pena_dourada.json", e);
 		}

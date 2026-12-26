@@ -32,7 +32,9 @@ public enum Papel {
 	/** Cópia de um galeto grande que leva o mascate e a carga dele ({@code vila.passagem.Mascate}). */
 	CARGUEIRO(false, false),
 	/** Chefe com lugar no mundo: o Dono de um pedaço, a casa que anda... Quem ele é diz o que acontece ({@code chefe.ChefeNoMundo}). Não é salvo. */
-	CHEFE(true, false);
+	CHEFE(true, false),
+	/** Um dos doze da revoada, que cruzam o mundo juntos: vale como um do mato, mas quem o leva é a fila ({@code evento.Revoada}). Não é salvo. */
+	VIAJANTE(true, true);
 
 	private final boolean desafiavel, capturavel;
 

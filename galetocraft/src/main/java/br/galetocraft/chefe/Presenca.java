@@ -50,7 +50,7 @@ public final class Presenca {
 	}
 
 	/** A quantos blocos, no plano, está a pessoa viva mais perto dali. */
-	static double maisPerto(ServerLevel mundo, Vec3 onde) {
+	public static double maisPerto(ServerLevel mundo, Vec3 onde) {
 		double perto = Double.MAX_VALUE;
 		for (Player p : mundo.players())
 			if (p.isAlive() && !p.isSpectator())

@@ -16,6 +16,7 @@ import br.galetocraft.chefe.VelhoDoFim;
 import br.galetocraft.comercio.Comercio;
 import br.galetocraft.comercio.Papo;
 import br.galetocraft.entidade.GaloEntity;
+import br.galetocraft.evento.Vespera;
 import br.galetocraft.jogador.PenaQueVolta;
 import br.galetocraft.mapa.Lugares;
 import br.galetocraft.mundo.Dia;
@@ -63,12 +64,12 @@ public final class Quadro {
 	/** A caixa está entregue quando a pessoa chega a tantos blocos do meio do largo. */
 	private static final double ENTREGA = 12;
 
-	/** Servidor → a própria pessoa: abre a tela. {@code foco}: o papel que ela veio ver ({@link #SEM_FOCO} = nenhum). {@code rabisco}: alguém escreveu no canto sobre o velho do Fim. */
-	public record Mostra(BlockPos quadro, GlobalPos praca, Component vila, long dia, List<Bilhete> hoje, int foco, boolean rabisco) implements CustomPacketPayload {
+	/** Servidor → a própria pessoa: abre a tela. {@code foco}: o papel que ela veio ver ({@link #SEM_FOCO} = nenhum). {@code rabisco}: o que alguém escreveu embaixo dele (vazio = nada). */
+	public record Mostra(BlockPos quadro, GlobalPos praca, Component vila, long dia, List<Bilhete> hoje, int foco, Component rabisco) implements CustomPacketPayload {
 		public static final Type<Mostra> TIPO = new Type<>(GaletocraftMod.id("quadro"));
 		static final StreamCodec<RegistryFriendlyByteBuf, Mostra> CODEC = StreamCodec.composite(BlockPos.STREAM_CODEC, Mostra::quadro, GlobalPos.STREAM_CODEC, Mostra::praca,
 				ComponentSerialization.STREAM_CODEC, Mostra::vila, ByteBufCodecs.VAR_LONG, Mostra::dia, Bilhete.NA_REDE.apply(ByteBufCodecs.list()), Mostra::hoje, ByteBufCodecs.VAR_INT,
-				Mostra::foco, ByteBufCodecs.BOOL, Mostra::rabisco, Mostra::new);
+				Mostra::foco, ComponentSerialization.STREAM_CODEC, Mostra::rabisco, Mostra::new);
 
 		@Override
 		public Type<Mostra> type() {
@@ -143,7 +144,16 @@ public final class Quadro {
 			return;
 		final List<Bilhete> hoje = q.deHoje();
 		final int qual = IntStream.range(0, hoje.size()).filter(i -> hoje.get(i).coisa() == foco).findFirst().orElse(SEM_FOCO);
-		ServerPlayNetworking.send(p, new Mostra(q.getBlockPos(), q.praca(), largo.vila().nome(), q.dia(), hoje, qual, VelhoDoFim.cochicho(p, VelhoDoFim.QUADRO) != null));
+		ServerPlayNetworking.send(p, new Mostra(q.getBlockPos(), q.praca(), largo.vila().nome(), q.dia(), hoje, qual, rabisco(p)));
+	}
+
+	/** O que alguém escreveu embaixo do quadro: o evento de hoje ou de amanhã; num dia comum, talvez alguém tenha visto o velho do Fim. */
+	private static Component rabisco(ServerPlayer p) {
+		final Component evento = Vespera.noQuadro(p.level());
+		if (!evento.getString().isEmpty())
+			return evento;
+		final Component velho = VelhoDoFim.cochicho(p, VelhoDoFim.QUADRO);
+		return velho == null ? Component.empty() : velho;
 	}
 
 	private static void mexer(ServerPlayer p, Mexe m) {

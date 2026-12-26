@@ -27,10 +27,13 @@ import br.galetocraft.texto.Textos;
 import br.galetocraft.texto.Textos.Lingua;
 import br.galetocraft.vila.PovoDoMundo.Corpo;
 import br.galetocraft.vila.PovoDoMundo.Prato;
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.food.FoodConstants;
+import net.minecraft.world.level.block.state.BlockState;
 import org.junit.jupiter.api.Test;
 
 /** O que todo povo do mundo tem de ter para entrar no jogo. Povo novo no índice é conferido sozinho: aqui não há lista nenhuma. */
@@ -64,6 +67,17 @@ class PovosTest {
 		for (PovoDoMundo p : Povos.todos()) {
 			assertEquals(null, donos.put(p.prato().id(), p.id()), p.id() + ": o prato " + p.prato().id() + " já é de outro povo");
 			assertEquals(null, donos.put(p.prato().efeito().toString(), p.id()), p.id() + ": o efeito " + p.prato().efeito() + " já é do prato de outro povo");
+		}
+	}
+
+	/** Na noite de lua cheia cada povo leva a sua lanterna na mão: um bloco que existe, que acende, e que não é o de outro povo. */
+	@Test
+	void cadaPovoTemASuaLanterna() throws CommandSyntaxException {
+		final Map<String, String> donos = new HashMap<>();
+		for (PovoDoMundo p : Povos.todos()) {
+			final BlockState b = BlockStateParser.parseForBlock(BuiltInRegistries.BLOCK, p.lanterna(), false).blockState();
+			assertTrue(b.getLightEmission() >= 9, p.id() + ": " + p.lanterna() + " acende " + b.getLightEmission());
+			assertEquals(null, donos.put(BuiltInRegistries.BLOCK.getKey(b.getBlock()).toString(), p.id()), p.id() + ": " + p.lanterna() + " já é de outro povo");
 		}
 	}
 

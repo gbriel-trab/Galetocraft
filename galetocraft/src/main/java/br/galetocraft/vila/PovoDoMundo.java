@@ -24,10 +24,11 @@ import net.minecraft.resources.Identifier;
  * @param gente      os corpos, na ordem do desenho
  * @param tratamento idade → como se chama com respeito alguém dela ("%s-san"). Quase nenhum povo tem
  * @param prato      a comida que só se acha com ele
+ * @param lanterna   o bloco que a gente dele leva aceso na mão nas noites de lua cheia
  * @param bancas     o que a banca de cada ofício tem sempre nas vilas dele, no lugar do que tem nas outras
  */
 public record PovoDoMundo(String id, List<String> galetos, List<String> daTerra, boolean areia, List<Corpo> gente, List<String> mulheres, List<String> homens,
-		Map<String, String> tratamento, Prato prato, Map<Oficio, List<JsonElement>> bancas) {
+		Map<String, String> tratamento, Prato prato, String lanterna, Map<Oficio, List<JsonElement>> bancas) {
 	/**
 	 * Um desenho de gente.
 	 *
@@ -65,7 +66,7 @@ public record PovoDoMundo(String id, List<String> galetos, List<String> daTerra,
 			});
 		return new PovoDoMundo(id, lista(o, "galetos"), lista(o, "da_terra"), o.get("areia").getAsBoolean(), gente, lista(o, "mulheres"), lista(o, "homens"),
 				Map.copyOf(tratamento), new Prato(p.get("id").getAsString(), p.get("fome").getAsInt(), p.get("sustento").getAsFloat(),
-						Identifier.parse(p.get("efeito").getAsString()), p.get("segundos").getAsInt()), bancas);
+						Identifier.parse(p.get("efeito").getAsString()), p.get("segundos").getAsInt()), o.get("lanterna").getAsString(), bancas);
 	}
 
 	private static List<String> lista(JsonObject o, String campo) {

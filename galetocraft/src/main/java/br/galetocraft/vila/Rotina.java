@@ -202,9 +202,16 @@ abstract class Rotina {
 		}
 		if (eu.isRemoved())
 			return;
+		if ((agora + eu.getId()) % 20 == 0)
+			eu.deLanterna(deLanterna(mundo));
 		olhar(mundo, agora);
 		if (compadre != null)
 			compadre.tick(mundo);
+	}
+
+	/** Sai com uma lanterna na mão esta noite? */
+	boolean deLanterna(ServerLevel mundo) {
+		return false;
 	}
 
 	/** Põe esta pessoa onde ela estaria a esta hora. */

@@ -28,6 +28,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -51,6 +52,8 @@ public class PovoRenderer extends GenteRenderer<PovoEntity, PovoRenderer.Estado,
 		boolean sentado;
 		/** Os gestos. A tela da loja escolhe o dela: fala com a mão, sem balão. */
 		public boolean acenando, trabalhando, conversando;
+		/** O que ela leva aceso na mão livre; null = nada ({@link LanternaNaMao}). */
+		public @Nullable BlockState lanterna;
 		/** De touca de dormir: o chapéu e o cabelo de cima não aparecem. */
 		public boolean touca;
 		public List<FormattedCharSequence> fala;
@@ -67,6 +70,7 @@ public class PovoRenderer extends GenteRenderer<PovoEntity, PovoRenderer.Estado,
 		/** De pé, parado e calado: o retrato das telas. */
 		public void paraRetrato() {
 			sentado = acenando = trabalhando = conversando = false;
+			lanterna = null;
 			fala = null;
 		}
 	}
@@ -105,6 +109,8 @@ public class PovoRenderer extends GenteRenderer<PovoEntity, PovoRenderer.Estado,
 				leftArm.xRot = -0.9f - Mth.sin(e.ageInTicks * 0.17f) * 0.12f;
 				leftArm.yRot = 0.24f;
 			}
+			if (e.lanterna != null && livre() != null)
+				LanternaNaMao.segurar(getArm(livre().lado()), e);
 			hat.visible = !e.touca;
 			if (e.fala != null || e.conversando) { // conversa com a mão
 				rightArm.xRot = -1.05f + Mth.sin(e.ageInTicks * 0.32f) * 0.28f;
@@ -164,6 +170,7 @@ public class PovoRenderer extends GenteRenderer<PovoEntity, PovoRenderer.Estado,
 	public PovoRenderer(EntityRendererProvider.Context contexto) {
 		super(contexto, new Modelo(contexto, CORPOS.get(PADRAO)), 0.5f);
 		this.contexto = contexto;
+		addLayer(new LanternaNaMao(this));
 	}
 
 	@Override
@@ -182,6 +189,7 @@ public class PovoRenderer extends GenteRenderer<PovoEntity, PovoRenderer.Estado,
 		estado.acenando = pessoa.acenando();
 		estado.trabalhando = pessoa.trabalhando();
 		estado.conversando = pessoa.gesticulando();
+		estado.lanterna = LanternaNaMao.de(pessoa);
 		final Component fala = Minecraft.getInstance().screen == null ? pessoa.fala() : Component.empty();
 		estado.fala = fala.getString().isEmpty() ? null : getFont().split(fala, Balao.LARGURA);
 		estado.nome = pessoa.getCustomName();

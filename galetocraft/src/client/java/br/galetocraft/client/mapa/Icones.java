@@ -144,9 +144,18 @@ public final class Icones {
 		figuras.galeto(v.especie.numero(), v.conhecido, p.x(), p.y(), cor);
 	}
 
+	private static SpriteContents sprite(Identifier qual) {
+		return Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.GUI).getSprite(qual).contents();
+	}
+
+	/** A largura de um sprite do mapa, em pixels: quase todos têm 15, e a fileira da revoada é comprida. */
+	public static int largura(Identifier qual) {
+		return sprite(qual).width();
+	}
+
 	/** Um sprite do mapa no tamanho dele, com o meio neste ponto. */
 	public static void desenho(GuiGraphics g, Identifier qual, int x, int y, int escala, int forca) {
-		final SpriteContents c = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.GUI).getSprite(qual).contents();
+		final SpriteContents c = sprite(qual);
 		final int l = c.width() * escala, a = c.height() * escala;
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, qual, x - l / 2, y - a / 2, l, a, ARGB.white(forca));
 	}

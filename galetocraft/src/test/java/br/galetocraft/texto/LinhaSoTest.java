@@ -126,6 +126,17 @@ class LinhaSoTest {
 		assertTrue(longos.isEmpty(), "" + longos);
 	}
 
+	/** O papel preso embaixo do quadro do largo não passa da beira dele, qualquer que seja o galeto da vez. */
+	@Test
+	void oAvisoDoQuadroCabeNaTabua() {
+		final TreeSet<String> longos = new TreeSet<>();
+		for (Lingua l : Lingua.values())
+			for (String c : l.textos().keySet())
+				if (c.startsWith("galetocraft.quadro.aviso.") || c.equals("galetocraft.velho.cochicho.quadro"))
+					cabe(longos, l, l.textos().get(c).replace("%s", "Mariposocó"), 372 - 20 - 14);
+		assertTrue(longos.isEmpty(), "" + longos);
+	}
+
 	/** Na placa de um Dono do Pedaço, na linha em cima da barra e na fala do galo do telhado. */
 	@Test
 	void osDonosCabemNaPlaca() {

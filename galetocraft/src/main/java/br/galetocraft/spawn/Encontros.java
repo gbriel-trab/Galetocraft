@@ -23,6 +23,7 @@ import br.galetocraft.dados.Especie;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.jogador.Recados;
 import br.galetocraft.mundo.CantoRaro;
+import br.galetocraft.mundo.LuaCheia;
 import br.galetocraft.mundo.Rumo;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.spawn.Lugares.Terreno;
@@ -171,9 +172,9 @@ public final class Encontros {
 		return onde != null && Visitas.abrirVaga(p) ? por(p, r, onde) : null;
 	}
 
-	/** Com Café Coado, os Encantados vêm em dobro também nos encontros. */
+	/** Com Café Coado, os Encantados vêm em dobro também nos encontros; na lua cheia, os da noite. */
 	static double chance(Regra r, ServerPlayer p) {
-		return r.chance() * (Visitas.encantado(r.habitat().id()) ? CafeCoado.vezes(p) : 1);
+		return r.chance() * (Visitas.encantado(r.habitat().id()) ? CafeCoado.vezes(p) : 1) * LuaCheia.vezes((ServerLevel) p.level(), r.habitat().id());
 	}
 
 	/** O último encontro ainda está por aí. O que virou rival ou ganhou etiqueta de nome já é outra história: não segura os próximos. */

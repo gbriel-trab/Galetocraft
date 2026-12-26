@@ -11,6 +11,7 @@ import br.galetocraft.dados.Especie;
 import br.galetocraft.dados.Regras;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.entidade.Papel;
+import br.galetocraft.evento.Revoada;
 import br.galetocraft.galo.Individuo;
 import br.galetocraft.jogador.PenaDoJogador;
 import br.galetocraft.jogador.Recados;
@@ -137,6 +138,8 @@ public final class CapturaPena {
 	static Previsao prever(ServerPlayer jogador, GaloEntity alvo, @Nullable PenaEspecial pena, @Nullable Luta luta) {
 		final Especie esp = alvo.dadosEspecie();
 		final boolean lenda = Regras.lendario(esp.raridade()), tonto = luta == null && alvo.papel() == Papel.TONTO;
+		if (Revoada.jaTemOsDela(jogador, alvo))
+			return Previsao.nao("captura.revoada");
 		if (luta != null && luta.tentativas() >= ContaDaPena.TENTATIVAS)
 			return Previsao.nao("rinha.captura.acabaram");
 		if (luta != null ? luta.certa() : tonto ? GerenciadorRinhas.ultimaPenaCerta(alvo) : Rivais.entregue(alvo, jogador))
@@ -210,6 +213,7 @@ public final class CapturaPena {
 	/** O rubi parou de pulsar e ele veio: vai para o Bando ou para o Plantel. */
 	static void pegar(ServerPlayer jogador, GaloEntity alvo, @Nullable PenaEspecial pena, boolean naRinha) {
 		final EquipeTreinador.Guardado novo = guardar(jogador, alvo.dadosEspecie(), alvo.individuo(), pena, naRinha);
+		Revoada.capturou(jogador, alvo);
 		alvo.discard();
 		jogador.displayClientMessage(chegou(jogador, novo).withStyle(ChatFormatting.GOLD), true);
 	}
@@ -222,6 +226,7 @@ public final class CapturaPena {
 	/** A última Pena que era certa, na hora em que o jogador sai do mundo: ele vem sem festa, e um recado conta na volta. */
 	public static void pegarAoSair(ServerPlayer jogador, GaloEntity alvo) {
 		final EquipeTreinador.Guardado novo = guardar(jogador, alvo.dadosEspecie(), alvo.individuo(), true);
+		Revoada.capturou(jogador, alvo);
 		alvo.discard();
 		Recados.guardar(jogador, Recados.Assunto.PENA, Textos.t(EquipeTreinador.de(jogador).foiParaEquipe(novo) ? "captura.ao_sair.bando" : "captura.ao_sair.plantel",
 				alvo.dadosEspecie().nome()), null);
@@ -325,6 +330,7 @@ public final class CapturaPena {
 		final PenaEspecial pena = especial(lance.indice());
 		if (lance.gasta() && !gastar(jogador, pena, ItemStack.EMPTY))
 			return null;
+		Revoada.capturou(jogador, dele);
 		return guardar(jogador, dele.dadosEspecie(), dele.individuo(), pena, true);
 	}
 

@@ -18,6 +18,10 @@ public final class ModRegras {
 	public static final GameRule<Boolean> MAPA_MOSTRA_GALETOS = GameRuleBuilder.forBoolean(true)
 			.category(GameRuleCategory.PLAYER).buildAndRegister(GaletocraftMod.id("mapa_mostra_galetos"));
 
+	/** Os eventos do mundo: a revoada, a lua cheia, o Trio... Um servidor pode desligar (leva 5). */
+	public static final GameRule<Boolean> EVENTOS = GameRuleBuilder.forBoolean(true)
+			.category(GameRuleCategory.PLAYER).buildAndRegister(GaletocraftMod.id("eventos"));
+
 	private ModRegras() {}
 
 	public static void registrar() {}

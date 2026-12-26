@@ -2,11 +2,15 @@
 	"_leia": "Galeto de pena dourada: um em cada tantos galetos do mato solta penas douradas ao andar. Escrito à mão; o dono pode mudar. A força dele é igual à dos outros.",
 	"_campos": {
 		"um_em": "de quantos galetos do mato um nasce com a marca (100 = um em cada 100); a dica nas telas mostra este número",
+		"um_em_na_lua_cheia": "o mesmo, até o sol nascer, nas noites de lua cheia",
+		"um_em_na_revoada": "o mesmo, entre os galetos que cruzam o mundo juntos",
 		"passo": "quantos blocos ele anda entre uma pena e outra: o menor e o maior",
 		"passo_do_jogador": "o mesmo para quem vai no braço do jogador ou é montado: uma pena de vez em quando",
 		"penas_na_rinha": "quantas penas caem quando ele entra em campo na Rinha"
 	},
 	"um_em": 100,
+	"um_em_na_lua_cheia": 50,
+	"um_em_na_revoada": 25,
 	"passo": [1.2, 1.5],
 	"passo_do_jogador": [3.5, 5.5],
 	"penas_na_rinha": 12

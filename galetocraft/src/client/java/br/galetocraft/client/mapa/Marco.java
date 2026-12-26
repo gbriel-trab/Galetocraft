@@ -19,6 +19,8 @@ import org.jspecify.annotations.Nullable;
  */
 public record Marco(String tipo, Identifier desenho, ResourceKey<Level> mundo, BlockPos onde, Component nome, @Nullable Nota nota) {
 	static final int NAO_ESPERA = 4;
+	/** Com a espécie depois: cada uma tem a sua fileira de figurinhas. */
+	static final String REVOADA = "revoada";
 
 	static Marco de(Lugar l) {
 		return new Marco(l.tipo(), desenho("lugar_" + l.tipo()), l.mundo(), l.onde(), l.nome(), null);
@@ -54,9 +56,13 @@ public record Marco(String tipo, Identifier desenho, ResourceKey<Level> mundo, B
 		return tipo.equals("comerciante");
 	}
 
-	/** Quem vem pela estrada, gente ou o galo que não dorme: o lugar dele muda a cada vez que o servidor conta. */
+	boolean revoada() {
+		return tipo.startsWith(REVOADA);
+	}
+
+	/** Quem vem pela estrada, gente, o galo que não dorme ou a revoada: o lugar dele muda a cada vez que o servidor conta. */
 	private boolean anda() {
-		return tipo.equals("galista") || tipo.equals("mascate") || tipo.equals("insone");
+		return tipo.equals("galista") || tipo.equals("mascate") || tipo.equals("insone") || revoada();
 	}
 
 	/** É o mesmo lugar, mesmo que o nome ou o desenho tenham mudado? Quem anda é o mesmo pelo nome, onde quer que esteja. */

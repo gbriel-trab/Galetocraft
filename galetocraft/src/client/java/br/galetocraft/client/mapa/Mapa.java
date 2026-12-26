@@ -11,6 +11,7 @@ import br.galetocraft.client.GaletocraftClient;
 import br.galetocraft.client.Opcoes;
 import br.galetocraft.client.tela.TelaMapa;
 import br.galetocraft.client.tela.TelaNota;
+import br.galetocraft.entidade.Papel;
 import br.galetocraft.mapa.DadosMapa;
 import br.galetocraft.mapa.Lugares.Lugar;
 import br.galetocraft.mapa.MapaRede;
@@ -111,14 +112,16 @@ public final class Mapa {
 			caderno.salvar();
 		RADAR.tique(m, eu, conhecidos.galetos() && Filtro.GALETOS.ligado(), conhecidos.galetos() ? Rumo.galeto() : -1);
 		marcos = Stream.concat(conhecidos.lugares().stream().map(Marco::de), Notas.de(eu).stream().map(Marco::de))
-				.filter(a -> a.mundo() == m.dimension() && (Rumo.ehEste(a) || Filtro.de(a.tipo()).ligado() && !rivalAVista(a))).toList();
+				.filter(a -> a.mundo() == m.dimension() && (Rumo.ehEste(a) || Filtro.de(a.tipo()).ligado() && !aVista(a))).toList();
 		Rumo.tique(mc, eu, marcos, RADAR);
 		Mapinha.tique();
 		escurecer(m, eu);
 	}
 
-	/** O próprio rival já aparece ali, com o anel vermelho: o lugar dele não precisa aparecer também. */
-	private static boolean rivalAVista(Marco a) {
+	/** O próprio rival já aparece ali, com o anel vermelho, ou cada um da revoada com o seu medalhão: o lugar deles não precisa aparecer também. */
+	private static boolean aVista(Marco a) {
+		if (a.revoada())
+			return RADAR.vistos().stream().anyMatch(v -> v.quem.papel() == Papel.VIAJANTE);
 		return a.tipo().equals("rival") && RADAR.vistos().stream().anyMatch(v -> v.marca == Figuras.Marca.RIVAL && a.onde().closerToCenterThan(v.onde(1), ESPERA));
 	}
 
