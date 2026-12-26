@@ -437,7 +437,7 @@ No lugar das vilas de aldeão, o mundo novo tem três tamanhos de lugar com gent
 | Vila | 6 casas, 6 bancas e a casa da benzedeira, com o marco do lugar na beira da praça | quase tão comum |
 | Cidade | umas 22 casas, 11 bancas e a benzedeira, praça calçada com a sua fonte, o marco do lugar e uma pracinha | rara |
 
-- **Onde:** cada lugar do mundo tem o seu jeito de construir. Os povos do mundo, que desde a 0.5.0 são a maioria, estão na seção "Povos do mundo, galetos nas vilas e quadro de pedidos". Os seis primeiros continuam por aí: a **fazenda**, nos campos e bosques, com paiol de roda d'água; a **praia**, na areia, de casa listrada, varanda de palha, passarela de tábua e farol; a **beira do rio**, na selva, no pântano e no mangue, de casa pintada em cima de estacas, rua de toras deitadas e porto com um vapor de roda; a **colônia**, na taiga e na neve, de casa de madeira cruzada com renda branca no beiral, moinho de vento, parreiral, araucárias e salão de baile; o **sertão**, no deserto, na savana e nas terras vermelhas, de fachada colorida com o alto recortado em desenho branco, cisterna no quintal, mandacaru em flor, um galinheiro com cara de galo e a caixa-d'água pintada, que se vê de longe; e a **serra do casario**, no prado alto, no bosque de cerejeira e no morro de vento, de sobrado branco com cada janela de uma cor, rua de pé de moleque, ipê-rosa, entrada por um aqueduto e torre do sino, que toca de manhã, ao meio-dia e às 18h.
+- **Onde:** cada lugar do mundo tem o seu jeito de construir. Os povos do mundo, que desde a 0.5.0 são a maioria, estão na seção "Povos do mundo, galetos nas vilas, quadro de pedidos e aprendizes". Os seis primeiros continuam por aí: a **fazenda**, nos campos e bosques, com paiol de roda d'água; a **praia**, na areia, de casa listrada, varanda de palha, passarela de tábua e farol; a **beira do rio**, na selva, no pântano e no mangue, de casa pintada em cima de estacas, rua de toras deitadas e porto com um vapor de roda; a **colônia**, na taiga e na neve, de casa de madeira cruzada com renda branca no beiral, moinho de vento, parreiral, araucárias e salão de baile; o **sertão**, no deserto, na savana e nas terras vermelhas, de fachada colorida com o alto recortado em desenho branco, cisterna no quintal, mandacaru em flor, um galinheiro com cara de galo e a caixa-d'água pintada, que se vê de longe; e a **serra do casario**, no prado alto, no bosque de cerejeira e no morro de vento, de sobrado branco com cada janela de uma cor, rua de pé de moleque, ipê-rosa, entrada por um aqueduto e torre do sino, que toca de manhã, ao meio-dia e às 18h.
 - **No morro:** o chão se ajeita para receber a vila, e cada casa fica no seu degrau, com alicerce. Onde a encosta foge de baixo de uma casa, a terra do lugar sobe até o quintal e desce em volta como um ombro de morro; onde o morro é mais alto, ele é cortado até a altura dos telhados. A rua sobe com o terreno, em degraus, corta o barranco e passa por cima da grota numa ponte: dá para ir a pé a toda porta e a toda banca. Onde a vila nasce não nasce árvore, bambu, cacto nem poça de lava do Minecraft, e a pedra das casas não vira carvão nem cascalho. No pé de uma montanha oca, a estalagmite da caverna também fica fora da rua, do quintal e das casas.
 - **Na neve:** o povo varre. A rua, a praça e a roda ficam limpas até na nevasca; o quintal, a cerca viva e as árvores ficam brancos.
 - **O largo:** toda praça tem no meio nove blocos livres, com um ladrilho de galo no centro, para uma Rinha. Quem está passeando vem ver.
@@ -542,7 +542,7 @@ Até três constroem ao mesmo tempo, a obra fica a até 32 blocos da prancheta, 
 - **Plantas do começo:** desenhadas em `ferramentas/gerar_plantas.py`. As das vilas são lidas das próprias peças: vila nova já traz as plantas dela.
 - **Cenas:** Companheiro (`GALETO_PARTE=lenha,mina,roca...`), Postos (`GALETO_POSTOS=dia,noite,longe...`) e Obra (`GALETO_OBRA=telas,encaixe,levantar,falta,volta,morro,ajuda,aprender,custo`).
 
-## Povos do mundo, galetos nas vilas e quadro de pedidos (26/12, versão 0.5.0)
+## Povos do mundo, galetos nas vilas, quadro de pedidos e aprendizes (26/12, versão 0.5.0)
 
 Pedido do dono: "use diferentes culturas e pessoas ao redor do mundo" e "quero algo vivo, que o jogador veja que os galetos coexistem com os seres humanos no nosso mundo".
 
@@ -591,13 +591,26 @@ Todo largo tem um quadro com três papéis novos por dia. Quem mora ali pede uma
 - Sem ninguém que sirva no Bando, o papel diz o que falta. O que você pegou aparece no mapa.
 - Para outra pessoa que pegou o mesmo papel, a coisa volta a precisar de ajuda um minuto depois.
 
+### O aprendiz de cada vila
+
+Pedido do dono: "Quero esse tipo de rivais podendo aparecer sempre em todas as vilas!!"
+
+Em toda vila há alguém jovem, sempre de um povo do mundo, que quer ser Galista. Fica no largo treinando com o galeto dele e chama quem passa a até 9 blocos, uma vez por visita. Não anda atrás de ninguém; um clique também abre a conversa.
+
+- **Os cinco encontros:** o primeiro é na hora; entre um e outro ele treina dois dias. O time vai de 1 a 3 galetos (1, 2, 2, 3 e 3), nunca mais do que você tem no Bando, no nível dele. No primeiro luta o galeto que anda com ele; do segundo em diante vem na frente um da espécie que você mais usa nas Rinhas.
+- **A roupa conta a história:** chapéu emprestado, enorme, nos dois primeiros; chapéu quase servindo e lenço vermelho no terceiro e no quarto; roupa de festa da terra dele no quinto. Cada pessoa vê o aprendiz como ele está na história dela.
+- **Perder também conta:** quem perde ouve uma dica verdadeira, tirada das contas da Rinha: um galeto do seu Bando que ficou de fora e daria trabalho, ou o elemento que faltou.
+- **Prêmios:** a primeira vitória dá duas Penas do Cafuné; a terceira, uma Rapadura e um Angu Reforçado; a quinta, um desenho do estandarte que é só daquele povo (se você já tem, uma Pena de Primeira). Grão, nunca.
+- **Depois do quinto** ele vira Galista: pede revanche uma vez por dia e às vezes é ele quem aparece na estrada, no lugar do galista de passagem. Quem ainda não tem as cinco vitórias completa nas revanches.
+- Rinha interrompida (alguém saiu do jogo) não conta. Fugir conta como encontro, sem vitória.
+
 ### Onde mora cada coisa
 
-- **Números:** `vilas.json` (quantos galetos, horas dos lampiões, quem ajuda em que banca), `pedidos.json` (os 24 pedidos, quanto pagam e onde ficam no largo) e `povos/<povo>.json` (gente, nomes, bancas, prato e galetos). O peso de cada povo no mundo também mora neste último.
-- **Textos:** `ferramentas/idiomas/pedidos.json` e `ferramentas/idiomas/povo_<povo>.json`.
-- **Desenhos:** `ferramentas/gerar_pedidos.py` (as coisas e o quadro), `ferramentas/vilas/estilos/<povo>.py` (casas) e `ferramentas/povos/<povo>.py` (gente, prato e parede da loja).
-- **Código:** `vila/GaletosDaVila` (quem mora), `LidaDaVila` (quem faz o quê), `Compadre` (o galeto de uma pessoa), `Lampioes`, `Coro`; `QuadroMemoria` (os papéis e as coisas de uma vila), `Quadro` (o que cada pessoa pegou e fez) e `client/tela/TelaQuadro`.
-- **Cenas:** VidaNaVila (`GALETO_GALETOS=sitio,vila,cidade`), Quadro (`GALETO_QUADRO=papeis,fazer,colo,levar,amanha,antiga,todas` e `GALETO_TAMANHO=sitio|vila|cidade`) e Povos (`GALETO_POVO=<povo>`). `GALETO_ESTILO=<povo>` vale para as duas primeiras e para Vila.
+- **Números:** `vilas.json` (quantos galetos, horas dos lampiões, quem ajuda em que banca), `pedidos.json` (os 24 pedidos, quanto pagam e onde ficam no largo), `aprendiz.json` (encontros, dias de treino, tamanho do time e prêmios) e `povos/<povo>.json` (gente, nomes, bancas, prato e galetos). O peso de cada povo no mundo também mora neste último.
+- **Textos:** `ferramentas/idiomas/pedidos.json`, `aprendiz.json` e `povo_<povo>.json`, na mesma pasta.
+- **Desenhos:** `ferramentas/gerar_pedidos.py` (as coisas e o quadro), `ferramentas/vilas/estilos/<povo>.py` (casas), `ferramentas/povos/<povo>.py` (gente, aprendizes, prato e parede da loja) e `ferramentas/estandartes/povos.py` (o desenho do estandarte).
+- **Código:** `vila/GaletosDaVila` (quem mora), `LidaDaVila` (quem faz o quê), `Compadre` (o galeto de uma pessoa), `Lampioes`, `Coro`; `QuadroMemoria` (os papéis e as coisas de uma vila), `Quadro` (o que cada pessoa pegou e fez) e `client/tela/TelaQuadro`; `Aprendizes` (quem é, a história com cada pessoa, o time e os prêmios), `Aprendiz` (o dia dele no largo), `Rivalidade` (o que fica guardado) e `client/tela/TelaAprendiz`.
+- **Cenas:** VidaNaVila (`GALETO_GALETOS=sitio,vila,cidade`), Quadro (`GALETO_QUADRO=papeis,banco,fazer,colo,levar,amanha,antiga,todas` e `GALETO_TAMANHO=sitio|vila|cidade`), Aprendiz (`GALETO_APRENDIZ=largo,sem_galeto,vitoria,derrota,roupas,quinto,revanche,saidas,estrada`) e Povos (`GALETO_POVO=<povo>`). `GALETO_ESTILO=<povo>` vale para as três primeiras e para Vila.
 
 ## O que falta
 

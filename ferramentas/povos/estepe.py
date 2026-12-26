@@ -8,7 +8,7 @@ import gerar_lojas as loja
 from gente import LADOS, rgb, tom
 from gente_roupas import chita
 from itens import Item
-from roupeiro import botas, faixa as cinta, na_mao, nas_costas, tunica
+from roupeiro import botas, chapeu_grande, cortar, faixa as cinta, la, na_mao, nas_costas, tunica
 
 OURO, LARANJA = "#F2C23A", "#E8862E"
 VOLUTA = (["a..a"], {"a": OURO})
@@ -69,6 +69,19 @@ def galo_de_encaixe(k, lado=1):
     k.caixa(osso, (x - 0.5, y, z - 0.6), (1, 3, 2), "galo_rabo").pintar("#3E8AA8", "madeira")
 
 
+def gorro_do_avo(k, cor="#6E4E3A", pelo="#EFE6D2", folga=2):
+    """O gorro de orelhas de gente muito maior: a aba de pelo cai na testa e as orelhas batem no ombro."""
+    o, w = chapeu_grande(k, folga), 8 + 2 * folga
+    q = k.caixa(o, (-w / 2, 29.4, -w / 2), (w, 3 + folga, w), "gorrao", 0.2).pintar(cor, "linho").linha(0, tom(cor, 0.2), passo=2)
+    cortar(q, "baixo", 0, 0, w - 1, w - 1)
+    la(k.caixa(o, (-w / 2, 29.8 - 0.8 * folga, -w / 2 - 1.4), (w, 2 + folga, 2), "testeira", 0.2), pelo)
+    la(k.caixa(o, (-w / 2, 26, w / 2 - 0.6), (w, 6, 2), "nuca", 0.2), pelo)
+    for s in (-1, 1):
+        orelha = k.osso("orelhao%d" % s, o, (w / 2 * s, 30, 0), (0, 0, 4 * s))
+        la(k.caixa(orelha, (w / 2 * s - 1, 25 - 2 * folga, -3), (2, 5 + 2 * folga, 6), "orelhao%d" % s, 0.1), pelo)
+        k.balanca(orelha, "z", 3, 0.06, s, passo=10, vento=5)
+
+
 def deel(k, cor, barra=OURO, faixa=LARANJA, ate=3, bordado=True, bota="#5E3A26", botao=OURO, seda=False):
     """O casaco comprido da estepe, com a faixa e a bota. seda: o tecido de festa, de bolinhas da mesma cor."""
     tunica(k, cor, barra, "lado", ate, botao=botao, borda=(["aaaa", "abab"], {"a": barra, "b": tom(cor, -0.1)}) if bordado else None)
@@ -109,6 +122,13 @@ GENTE = [
         cabeca=("gorro", "#A83A2E", (OURO,)), leva=[("ferramenta", dict(ferro="#8A5A32"))]),
     dict(idade="crianca", pele="areia", olho="preto", cabelo=("coques", "preto", "#E8382E"), roupa=[(deel, "#E05A82", "#F6E4A8", "#3E8AC0")], leva=[(galo_de_encaixe,)]),
     dict(idade="crianca", pele="clara", olho="preto", cabelo=("curto", "preto"), roupa=[(deel, "#E8842E", "#2E5E8E", "#2E7A6A", dict(botao="#F6EBD0"))], cabeca=("gorro_de_orelhas", "#2E6A9A")),
+]
+
+APRENDIZ = [
+    dict(idade="moca", pele="dourada", olho="castanho", cabelo=("tranca", "preto", "#F2C23A"), roupa=[(deel, "#8A7A62", "#5E4E3E", "#7E5636", dict(bordado=False))], grande=(gorro_do_avo, "#6E4E3A"),
+        festa=[(deel, "#1F7F8E", OURO, LARANJA, dict(seda=True)), ("brincos",)], cabeca=(chapeu_de_festa, "#2E5EA8", "#2A2430", OURO), pena=("#F2C23A", "#E8622E", 1, 31, 5)),
+    dict(idade="moco", pele="parda", olho="preto", cabelo=("curto", "preto"), roupa=[(deel, "#5E6E52", "#3E4A36", "#8A6A3E", dict(bordado=False))], grande=(gorro_do_avo, "#4E5A6E", "#D8C8A8"),
+        festa=[(deel, "#6A3A8E", "#F2D98A", OURO, dict(seda=True)), ("punhos", "#EFE6D2", dict(pelo=True))], cabeca=("gorro_de_orelhas", "#3A7A5E", dict(desce=False, riscas=(OURO,))), pena=("#E8622E", "#F2C23A", -1, 31, 5)),
 ]
 
 

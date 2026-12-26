@@ -9,7 +9,7 @@ import math
 import gerar_lojas as loja
 from gente import FACES, LADOS, tom
 from itens import Item
-from roupeiro import calca, camisa, colete, em_volta, na_mao, nas_costas, saiote
+from roupeiro import calca, camisa, chapeu_grande, colete, cortar, em_volta, na_mao, nas_costas, saiote
 
 COBRE, VERDETE, CAL, BAMBU, ROSA, SOL, FOLHA, TERRA, NOITE, LUZ = "#C4704E", "#4FA08A", "#F1F0E8", "#D4BA62", "#D97C8E", "#EDB63C", "#6E9E3A", "#96705A", "#1E2F3A", "#A8F0CC"
 
@@ -133,6 +133,27 @@ def colete_de_sol(k, cor=VERDETE):
         for h in range(8):
             q.ponto("tras", x, h, "#5C7CB4" if x % 3 == 2 or h % 3 == 2 else ("#23345E" if (x + h) % 2 else "#2B3E6E"))
     q.ponto("tras", 5, 7, LUZ, True)
+
+
+def capacete_de_broto(k, cor=CAL, faixa_=VERDETE, folga=2):
+    """O capacete de quem voa de cata-vento, com um broto plantado no alto. O rosto fica de fora; com folga 0 é do tamanho certo."""
+    o, w = chapeu_grande(k, folga) if folga else "hat", 8 + 2 * folga
+    q = k.caixa(o, (-w / 2, 28.8, -w / 2), (w, 3 + (folga > 1), w), "casco", 0.35).pintar(cor, "metal").linha(-1, faixa_).linha(-2, tom(faixa_, 0.3), passo=3)
+    cortar(q, "baixo", 0, 0, w - 1, w - 1)
+    y = 32 + (folga > 1)
+    k.caixa(o, (-w / 2 + 1, y, -w / 2 + 1), (w - 2, 1 + (folga > 1), w - 2), "casco_alto", 0.35).pintar(cor, "metal", k=0.06)
+    k.caixa(o, (-w / 2, 28.9, -w / 2 - 2), (w, 1, 2), "aba_do_casco", 0.15).pintar(faixa_, "metal")
+    for s in (-1, 1):                                                           # a luzinha de cada lado
+        q = k.caixa(o, (w / 2 * s - 0.5, 29.6, -1), (1, 2, 2), "farol%d" % s, 0.35).pintar(faixa_, "metal")
+        for x in range(2):
+            q.ponto("direita" if s < 0 else "esquerda", x, 0, LUZ, True)
+    y += 1 + (folga > 1)
+    k.caixa(o, (-1.5, y, -1.5), (3, 1, 3), "terrinha", 0.1).pintar(TERRA, "pena")
+    b = k.osso("broto", o, (0, y + 1, 0))
+    k.caixa(b, (-0.5, y + 1, -0.5), (1, 3, 1), "talo").pintar(FOLHA, "liso")
+    for s in (-1, 1):
+        k.caixa(b, (0.4 if s > 0 else -3.4, y + 3 + (s > 0), -1), (3, 1, 2), "folha%d" % s, 0.05, (0, 0, -22 * s)).pintar(tom(FOLHA, 0.12 + 0.08 * s), "pena")
+    k.balanca(b, "z", 4, 0.07, passo=14, vento=9)
 
 
 def oculos_redondos(k, cor="#3A3034"):
@@ -369,6 +390,13 @@ GENTE = [
     dict(idade="crianca", pele="areia", olho="preto", cabelo=("liso", "preto"), roupa=[(camiseta, "#4E9A8A", None, (["a..a", ".bb.", ".bb.", "a..a"], {"a": "#F6E08A", "b": "#F2A23A"})), ("calca", TERRA, 4, "linho"), (tenis, CAL)], leva=[(robozinho,), (aparelho, ROSA, -1)]),
     dict(idade="adulto", pele="areia", cabelo=("raspado", "preto"), roupa=[(robo_de_cobre,)]),
     dict(idade="adulta", largo=1, pele="areia", cabelo=("raspado", "preto"), roupa=[(robo_redondo,)], leva=[("balde", VERDETE, "#8ED0F2")]),
+]
+
+APRENDIZ = [
+    dict(idade="moca", pele="negra", olho="mel", cabelo=("cacheado", "castanho"), roupa=[(camiseta, "#C8B48A", "praia"), ("calca", "#6E6A7A", 4, "linho"), (tenis, "#8E8A84")], grande=(capacete_de_broto, "#E4E0D4", COBRE),
+        festa=[(macacao, "#3E8AA8", "mercado", SOL), (colete_de_sol, ROSA), (tenis, SOL)], cabeca=(capacete_de_broto, SOL, ROSA, dict(folga=0)), pena=("#4FC0B0", "#F2E6A0", 1, 30, 5)),
+    dict(idade="moco", pele="rosada", olho="verde", cabelo=("cacheado", "ruivo"), roupa=[(camiseta, "#8EA49A", "campo"), ("calca", "#5E5A52", 1, "linho"), (tenis, "#A89A84")], grande=(capacete_de_broto, "#D8D4CC", VERDETE),
+        festa=[(jardineira, "#7A4E9A", CAL, "altura"), (colete_de_sol, SOL), (tenis, CAL)], cabeca=(capacete_de_broto, VERDETE, SOL, dict(folga=0)), pena=("#E8622E", "#F2C84A", -1, 30, 5)),
 ]
 
 

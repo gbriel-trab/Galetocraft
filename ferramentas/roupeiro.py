@@ -151,13 +151,13 @@ def _peca(f):
 # ---------------------------------------------------------------- na cabeça
 
 @_peca
-def chapeu_conico(k, cor=R.PALHA, fita=None, voltas=((16, 28), (12, 29), (8, 30), (4, 31))):
+def chapeu_conico(k, cor=R.PALHA, fita=None, voltas=((16, 28), (12, 29), (8, 30), (4, 31)), osso="hat"):
     """O cone de palha: degraus de aba, cada um menor."""
     for i, (l, y) in enumerate(voltas):
-        q = k.caixa("hat", (-l / 2, y + 1.4, -l / 2), (l, 1, l), "cone%d" % i, 0.05).pintar(tom(cor, 0.04 * i), "palha").linha(0, tom(cor, -0.2), passo=2)
+        q = k.caixa(osso, (-l / 2, y + 1.4, -l / 2), (l, 1, l), "cone%d" % i, 0.05).pintar(tom(cor, 0.04 * i), "palha").linha(0, tom(cor, -0.2), passo=2)
         if not i:
             q.pintar(tom(cor, -0.35), "palha", "baixo")
-    k.caixa("hat", (-1, 33.4, -1), (2, 1, 2), "cone_ponta").pintar(tom(cor, 0.12), "palha")
+    k.caixa(osso, (-1, voltas[-1][1] + 2.4, -1), (2, 1, 2), "cone_ponta").pintar(tom(cor, 0.12), "palha")
     if fita:
         for s in (-1, 1):
             k.caixa("head", (4 * s - 0.5, 23, -1), (1, 7, 1), "fita%d" % s, -0.15).pintar(fita, "pano")
@@ -273,6 +273,35 @@ def faixa_na_testa(k, cor, desenho=None):
     cortar(q, "cima", 0, 0, 7, 7), cortar(q, "baixo", 0, 0, 7, 7)
     if desenho:
         em_volta(q, desenho, y=0)
+
+
+# ---------------------------------------------------------------- quem quer ser Galista
+
+def chapeu_grande(k, folga):
+    """O osso de um chapéu emprestado: com folga 2 fica torto e escorrega para o olho; com 1 já quase serve. Balança quando a pessoa anda."""
+    o = k.osso("grande", "hat", (0, 29, 0), (7, 0, -9) if folga > 1 else (2, 0, -2))
+    k.balanca(o, "z", 1.5 * folga, 0.05, passo=5 * folga, vento=2 * folga)
+    return o
+
+
+def lenco_de_galista(k, cor="#C8322E"):
+    """O lenço no pescoço que todo Galista usa, em qualquer povo: a volta, o nó na frente e as duas pontas soltas."""
+    w, _, d = k.tronco
+    q = k.volta("lenco_volta", k.tronco[1] - 2, 2, 0.75).pintar(cor, "pano").linha(-1, tom(cor, -0.25), passo=2)
+    cortar(q, "baixo", 0, 0, w - 1, d - 1), cortar(q, "cima", 1, 1, w - 2, d - 2)
+    k.caixa("body", (-1, k.topo - 3, -d / 2 - 1.7), (2, 2, 1), "lenco_no", 0.15).pintar(tom(cor, 0.12), "pano")
+    for s in (-1, 1):
+        o = k.osso("lenco_ponta%d" % s, "body", (0, k.topo - 2.4, -d / 2 - 1), (0, 0, 24 * s))
+        k.caixa(o, (-1, k.topo - 7, -d / 2 - 1.5), (2, 4, 1), "lenco_ponta%d" % s, -0.05).pintar(cor, "pano", k=0.05 * s).franja("frente", sorte=s + 2, maximo=1)
+        k.balanca(o, "x", 2, 0.06, s, passo=8, vento=6)
+
+
+def pena_no_chapeu(k, cor="#F2C23A", ponta="#E8862E", lado=1, y=31, fora=4.6):
+    """Uma pena de galeto espetada do lado do chapéu que enfim serve."""
+    o = k.osso("pena", "hat", (fora * lado, y, 0), (-12, 32 * lado, -20 * lado))
+    q = k.caixa(o, (fora * lado - 1.5, y - 1, 0), (3, 9, 0), "pena")
+    q.desenho("frente", 0, 0, [".b.", "bbd", "abd", "aad", "aac", "aac", "aac", ".h.", ".h."], {"a": cor, "b": ponta, "c": tom(cor, -0.18), "d": tom(ponta, -0.18), "h": "#F2E6CC"})
+    k.balanca(o, "z", 2, 0.07, passo=7, vento=8)
 
 
 # ---------------------------------------------------------------- pano, pelo e barra
@@ -807,6 +836,22 @@ def gente(id_, qual=None):
     return [vestir("%s_%d" % (id_, i), f) for i, f in enumerate(povo(id_).GENTE) if qual is None or i == qual]
 
 
+def aprendizes(id_):
+    """Os dois jovens do povo que querem ser Galistas, cada um nas três roupas do caminho (<id>_aprendiz<0|1>_<0|1|2>).
+
+    Começam com a roupa de todo dia e um chapéu emprestado, grande demais; depois ganham o lenço e o chapéu já quase serve; no fim
+    têm a roupa de festa do povo ({@code festa}), um chapéu que serve ({@code cabeca}) e a pena do galeto ({@code pena}).
+    """
+    l = []
+    for i, f in enumerate(povo(id_).APRENDIZ):
+        f = dict(f)
+        grande, festa, cabeca, pena = (f.pop(x) for x in ("grande", "festa", "cabeca", "pena"))
+        for etapa, mais in enumerate((dict(cabeca=(*grande, dict(folga=2))), dict(cabeca=(*grande, dict(folga=1)), leva=[(lenco_de_galista,)]),
+                dict(roupa=festa, cabeca=cabeca, leva=[(lenco_de_galista,), (pena_no_chapeu, *pena)]))):
+            l.append(vestir("%s_aprendiz%d_%d" % (id_, i, etapa), dict(f, **mais)))
+    return l
+
+
 def folha(quem, saida, escala=7):
     """Cada pessoa numa coluna: de frente, de três quartos, de costas, andando e sentada."""
     vistas = [[p.vista(0, 0, escala, BRACO), p.vista(32, -12, escala, BRACO), p.vista(180, 0, escala, BRACO), p.vista(52, -8, escala, ANDANDO), p.vista(40, -8, escala, SENTADA)] for p in quem]
@@ -829,6 +874,6 @@ def gravar(id_):
         assert d["idade"] == p.idade and d["mulher"] in ((True, False) if p.menor else (p.idade in MULHER,)), "%s: a idade do desenho não é a do arquivo de dados" % p.nome
     for velho in [*(RECURSOS / "gente/povos").glob(id_ + "_*"), *(RECURSOS / "textures/entity/povos").glob(id_ + "_*")]:
         velho.unlink()
-    for p in quem:
+    for p in quem + aprendizes(id_):
         p.salvar("povos")
     return len(quem)

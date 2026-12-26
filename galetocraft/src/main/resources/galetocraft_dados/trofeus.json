@@ -1,6 +1,10 @@
 {
 	"_leia": "Escrito por ferramentas/gerar_estandarte.py: não mexa à mão.",
 	"trofeus": [
-		"lenda"
+		"lenda",
+		"povo_estepe",
+		"povo_nilo",
+		"povo_edo",
+		"povo_amanha"
 	]
 }

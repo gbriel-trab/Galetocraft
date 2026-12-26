@@ -15,6 +15,7 @@ import br.galetocraft.entidade.Papel;
 import br.galetocraft.entidade.Vozes;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.texto.Textos;
+import br.galetocraft.vila.Aprendizes;
 import br.galetocraft.vila.Estrada;
 import br.galetocraft.vila.GenteEntity;
 import br.galetocraft.vila.Pessoa;
@@ -198,7 +199,7 @@ public class GalistaEntity extends GenteEntity {
 	}
 
 	/** Como a fala dele aparece no chat. */
-	static Component noChat(String nome, Component frase) {
+	public static Component noChat(String nome, Component frase) {
 		return Textos.t("galista.fala", Component.literal(nome).withStyle(net.minecraft.ChatFormatting.GOLD), frase);
 	}
 
@@ -334,9 +335,9 @@ public class GalistaEntity extends GenteEntity {
 		}
 	}
 
-	/** Quem é de um povo do mundo primeiro cumprimenta como na terra dele. Depois grita o desafio, e o galeto de quem ele falou canta junto. */
+	/** O aprendiz de uma vila primeiro se lembra do jogador, e quem é de um povo do mundo cumprimenta como na terra dele. Depois grita o desafio, e o galeto de quem ele falou canta junto. */
 	private void gritar() {
-		final String oi = "povo." + Pessoa.povo(cara()) + ".oi.1"; // o primeiro da lista serve em qualquer lugar
+		final String oi = Aprendizes.ehAprendiz(cara()) ? "aprendiz.estrada" : "povo." + Pessoa.povo(cara()) + ".oi.1"; // o primeiro da lista serve em qualquer lugar
 		if (!cumprimentou && Textos.tem(oi)) {
 			cumprimentou = true;
 			falar(Textos.t(oi));

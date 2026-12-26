@@ -54,13 +54,18 @@ import br.galetocraft.registro.ModEntidades;
 import br.galetocraft.registro.ModItens;
 import br.galetocraft.rinha.Facanha;
 import br.galetocraft.rinha.Mote;
+import br.galetocraft.texto.Textos;
 import br.galetocraft.trabalho.base.PostosDaBase;
 import br.galetocraft.trabalho.obra.Encaixe;
 import br.galetocraft.trabalho.obra.Livro;
 import br.galetocraft.trabalho.obra.ObraNaTela;
 import br.galetocraft.trabalho.obra.Plantas;
+import br.galetocraft.vila.AcessoAprendiz;
 import br.galetocraft.vila.AcessoQuadro;
+import br.galetocraft.vila.Aprendizes;
 import br.galetocraft.vila.Oficio;
+import br.galetocraft.vila.PovoDoMundo;
+import br.galetocraft.vila.Povos;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.EditBox;
@@ -304,6 +309,17 @@ public final class TelasCena implements CenaNoJogo {
 		tela("quadro", TelaQuadro.class, () -> palco.fazerNoServidor(p -> ServerPlayNetworking.send(p, AcessoQuadro.deMentira(p, PERTO, "forno", "balanca", "encomenda"))));
 		tela("quadro_trabalho", TelaQuadro.class, () -> palco.fazerNoServidor(p -> ServerPlayNetworking.send(p, AcessoQuadro.deMentira(p, PERTO, "sino", "toras", "berco"))));
 		palco.fazerNoServidor(AcessoQuadro::zerar);
+		final PovoDoMundo povo = Povos.todos().getFirst();
+		final int aprendiz = palco.noServidor(p -> LojasCena.chamar(p, AcessoAprendiz.pessoa(povo), povo.id(), p.blockPosition()).getId());
+		palco.esperar(5);
+		tela("aprendiz", () -> new TelaAprendiz(new Aprendizes.Abrir(aprendiz, Textos.t("aprendiz.fala.1"), deles("vagalo"), 0, 0, 0)));
+		tela("aprendiz_4", () -> new TelaAprendiz(new Aprendizes.Abrir(aprendiz, Textos.t("aprendiz.fala.2", "Quetzalcocó"), deles("quetzalcoco", "morcegalo", "salambrasa"), 3, 2, 0)));
+		tela("aprendiz_treinando", () -> new TelaAprendiz(new Aprendizes.Abrir(aprendiz, Textos.t("aprendiz.volte.dias", 2), List.of(), 2, 1, 2)));
+		palco.fazerNoServidor(p -> p.level().getEntity(aprendiz).discard());
+	}
+
+	private static List<Galistas.Galeto> deles(String... especies) {
+		return Arrays.stream(especies).map(e -> new Galistas.Galeto(e, 50)).toList();
 	}
 
 	private void mandar(CustomPacketPayload pacote) {

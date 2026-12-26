@@ -69,7 +69,7 @@ public record DadosComercio(int boasVindas, int punhado, int compraPorDia, int h
 		static final StreamCodec<ByteBuf, Lote> CODEC = StreamCodec.composite(ByteBufCodecs.STRING_UTF8, Lote::id, ByteBufCodecs.VAR_INT, Lote::quantos, Lote::new);
 
 		/** "16 torch", "8 #small_flowers", "1 galetocraft:guizo" ou "1 quadro:galiformes". */
-		static Lote ler(String texto) {
+		public static Lote ler(String texto) {
 			final String[] p = texto.trim().split(" ");
 			final int quantos = Integer.parseInt(p[0]);
 			if (p.length != 2 || quantos < 1)
