@@ -1,0 +1,22 @@
+{
+  "parent": "galetocraft:block/enfeite/vitral_de_cogumelos",
+  "display": {
+    "gui": {
+      "rotation": [
+        22,
+        212,
+        0
+      ],
+      "translation": [
+        0,
+        -3.6,
+        0
+      ],
+      "scale": [
+        0.46,
+        0.46,
+        0.46
+      ]
+    }
+  }
+}

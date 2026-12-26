@@ -1,0 +1,37 @@
+{
+  "variants": {
+    "facing=north,half=lower,aceso=false": {
+      "model": "galetocraft:block/enfeite/vitral_de_cogumelos"
+    },
+    "facing=north,half=lower,aceso=true": {
+      "model": "galetocraft:block/enfeite/vitral_de_cogumelos_aceso"
+    },
+    "facing=east,half=lower,aceso=false": {
+      "model": "galetocraft:block/enfeite/vitral_de_cogumelos",
+      "y": 90
+    },
+    "facing=east,half=lower,aceso=true": {
+      "model": "galetocraft:block/enfeite/vitral_de_cogumelos_aceso",
+      "y": 90
+    },
+    "facing=south,half=lower,aceso=false": {
+      "model": "galetocraft:block/enfeite/vitral_de_cogumelos",
+      "y": 180
+    },
+    "facing=south,half=lower,aceso=true": {
+      "model": "galetocraft:block/enfeite/vitral_de_cogumelos_aceso",
+      "y": 180
+    },
+    "facing=west,half=lower,aceso=false": {
+      "model": "galetocraft:block/enfeite/vitral_de_cogumelos",
+      "y": 270
+    },
+    "facing=west,half=lower,aceso=true": {
+      "model": "galetocraft:block/enfeite/vitral_de_cogumelos_aceso",
+      "y": 270
+    },
+    "half=upper": {
+      "model": "galetocraft:block/enfeite/vazio"
+    }
+  }
+}

@@ -140,6 +140,8 @@ public class GaletocraftClient implements ClientModInitializer {
 			if (ctx.client().screen == null)
 				ctx.client().setScreen(new br.galetocraft.client.tela.TelaCasa(pacote));
 		});
+		br.galetocraft.client.tela.TelaRuina.registrar();
+		br.galetocraft.registro.EnfeitesDoDia.todos().forEach(b -> BlockRenderLayerMap.putBlock(b, ChunkSectionLayer.CUTOUT));
 
 		// ---- Bando: bandos prontos e a Pena que renasce ----
 		ClientPlayNetworking.registerGlobalReceiver(SincroniaEquipe.Pacote.TIPO, (pacote, ctx) -> SincroniaEquipe.receber(ctx.player(), pacote));

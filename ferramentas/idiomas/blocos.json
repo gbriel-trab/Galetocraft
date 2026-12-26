@@ -23,5 +23,17 @@
   "block.galetocraft.boneco_cascalho": ["Boneco de barro do Mestre Cascalho", "Clay figure of Master Gravel"],
   "block.galetocraft.boneco_ventania": ["Boneca de barro da Mestra Ventania", "Clay figure of Master Gale"],
   "block.galetocraft.boneco_faisca": ["Boneco de barro do Mestre Faísca", "Clay figure of Master Spark"],
-  "block.galetocraft.boneco_terreiro": ["Boneco de barro do Mestre Terreiro", "Clay figure of Master Yard"]
+  "block.galetocraft.boneco_terreiro": ["Boneco de barro do Mestre Terreiro", "Clay figure of Master Yard"],
+  "block.galetocraft.relogio_de_sol": ["Relógio de Sol", "Sundial"],
+  "block.galetocraft.relogio_de_sol.dica": ["A sombra gira com a hora do dia.", "Its shadow turns with the time of day."],
+  "block.galetocraft.relogio_de_sol.como": ["Clique para ler a hora. Prêmio do templo do deserto.", "Click it to read the time. Won at the desert temple."],
+  "block.galetocraft.vitral_de_cogumelos": ["Vitral de Cogumelos", "Mushroom Stained Glass"],
+  "block.galetocraft.vitral_de_cogumelos.dica": ["Acende sozinho quando anoitece.", "It lights up by itself at nightfall."],
+  "block.galetocraft.vitral_de_cogumelos.como": ["Ocupa dois blocos de altura. Prêmio do casarão da mata.", "Two blocks tall. Won at the woodland mansion."],
+  "block.galetocraft.sino_de_bordo": ["Sino de Bordo", "Ship's Bell"],
+  "block.galetocraft.sino_de_bordo.dica": ["Toca sozinho ao amanhecer e ao anoitecer.", "It rings by itself at dawn and at dusk."],
+  "block.galetocraft.sino_de_bordo.como": ["Clique para tocar. Prêmio do navio encalhado.", "Click it to ring it. Won at the stranded ship."],
+  "block.galetocraft.biruta": ["Biruta", "Windsock"],
+  "block.galetocraft.biruta.dica": ["Murcha com tempo bom, se estica na chuva e endoida na trovoada.", "Limp in fair weather, stretched in rain, wild in a storm."],
+  "block.galetocraft.biruta.como": ["Clique para saber do tempo. Prêmio da torre de vigia.", "Click it for the forecast. Won at the watchtower."]
 }

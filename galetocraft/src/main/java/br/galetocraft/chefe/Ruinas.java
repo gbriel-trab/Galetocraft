@@ -189,8 +189,10 @@ public final class Ruinas implements ChefeNoMundo {
 	 * @param atendem quem pode sair agora: dois moradores, ou só o dono
 	 * @param vao     quem está na visita (vazio = ainda se escolhe), e com quanto Vigor
 	 * @param semXp   este passo já deu XP hoje
+	 * @param sozinha a porta se abre de novo depois de uma luta, sem ninguém ter batido
 	 */
-	public record Abrir(long lugar, String ruina, BlockPos terreiro, int passo, List<String> atendem, List<UUID> vao, List<Integer> vigor, List<String> comeu, boolean venceu, boolean semXp)
+	public record Abrir(long lugar, String ruina, BlockPos terreiro, int passo, List<String> atendem, List<UUID> vao, List<Integer> vigor, List<String> comeu, boolean venceu, boolean semXp,
+			boolean sozinha)
 			implements CustomPacketPayload {
 		public static final Type<Abrir> TIPO = new Type<>(GaletocraftMod.id("ruina_abrir"));
 		private static final StreamCodec<io.netty.buffer.ByteBuf, List<String>> TEXTOS = ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list(8));
@@ -205,8 +207,9 @@ public final class Ruinas implements ChefeNoMundo {
 			TEXTOS.encode(b, a.comeu());
 			b.writeBoolean(a.venceu());
 			b.writeBoolean(a.semXp());
+			b.writeBoolean(a.sozinha());
 		}, b -> new Abrir(b.readLong(), b.readUtf(), b.readBlockPos(), b.readVarInt(), TEXTOS.decode(b), b.readList(x -> x.readUUID()), b.readList(net.minecraft.network.FriendlyByteBuf::readVarInt),
-				TEXTOS.decode(b), b.readBoolean(), b.readBoolean()));
+				TEXTOS.decode(b), b.readBoolean(), b.readBoolean(), b.readBoolean()));
 
 		@Override
 		public Type<Abrir> type() {
@@ -471,7 +474,7 @@ public final class Ruinas implements ChefeNoMundo {
 		final String[] partes = quem.split(":");
 		final Lugar l = partes.length == 3 ? lugar(p.level(), Long.parseLong(partes[1])) : null;
 		if (l != null)
-			abrir(p, l);
+			abrir(p, l, false);
 	}
 
 	/** Dá para falar com eles daqui e agora? */
@@ -488,7 +491,7 @@ public final class Ruinas implements ChefeNoMundo {
 				.orElse(new Visita(l.chave(), hoje, 0, List.of(), Map.of(), List.of()));
 	}
 
-	private static void abrir(ServerPlayer p, Lugar l) {
+	private static void abrir(ServerPlayer p, Lugar l, boolean sozinha) {
 		if (!pode(p, l))
 			return;
 		if (EquipeTreinador.de(p).equipe().isEmpty()) {
@@ -499,7 +502,7 @@ public final class Ruinas implements ChefeNoMundo {
 		final Visita v = visita(p, l);
 		final List<UUID> vao = v.vao().stream().filter(id -> EquipeTreinador.de(p).achar(id) != null).toList();
 		ServerPlayNetworking.send(p, new Abrir(l.chave(), l.ruina(), l.terreiro().get(), v.passo(), N.atendem(r, v.passo(), N.moradores(p.level().getSeed(), l.chave(), v.dia())), vao,
-				vao.stream().map(id -> v.vigor().getOrDefault(id, Integer.MAX_VALUE)).toList(), v.comeu(), livro(p).venceu().contains(l.ruina()), v.passo() < livro(p).pagos(l.chave(), v.dia())));
+				vao.stream().map(id -> v.vigor().getOrDefault(id, Integer.MAX_VALUE)).toList(), v.comeu(), livro(p).venceu().contains(l.ruina()), v.passo() < livro(p).pagos(l.chave(), v.dia()), sozinha));
 	}
 
 	private static void parar(ServerPlayer p, long chave) {
@@ -615,7 +618,7 @@ public final class Ruinas implements ChefeNoMundo {
 			return false;
 		final Lugar l = lugar(mundo, chave);
 		if (pode(p, l))
-			abrir(p, l);
+			abrir(p, l, true);
 		return true;
 	}
 
