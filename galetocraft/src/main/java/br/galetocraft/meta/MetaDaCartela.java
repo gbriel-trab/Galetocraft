@@ -16,6 +16,7 @@ import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Elemento;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.dados.Golpe;
+import br.galetocraft.galo.Peso;
 import br.galetocraft.rinha.Desafio;
 import br.galetocraft.rinha.EventosRinha.Fato;
 import br.galetocraft.rinha.EventosRinha.Fim;
@@ -198,8 +199,9 @@ public enum MetaDaCartela {
 		}
 	}
 
+	/** Em quilos, o dele ou o natural da espécie, o que for menor: nenhum dos dois números que a pessoa vê desmente "mais pesado que o seu". */
 	private static double peso(Guardado g) {
-		return DadosGaletocraft.get().especie(g.especie()).pesoKg();
+		return Math.min(DadosGaletocraft.get().especie(g.especie()).pesoKg(), Peso.de(g.especie(), g.individuo()) / 10.0);
 	}
 
 	/**

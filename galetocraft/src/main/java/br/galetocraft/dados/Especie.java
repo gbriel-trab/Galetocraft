@@ -2,8 +2,8 @@ package br.galetocraft.dados;
 
 import java.util.EnumMap;
 import java.util.List;
-import java.util.Locale;
 
+import br.galetocraft.galo.Peso;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.texto.Textos.Lingua;
 
@@ -40,8 +40,7 @@ public record Especie(int numero, String id, String nome, String raridade, List<
 
 	/** "5,8 kg" (em inglês, "5.8 kg"). */
 	public String peso(Lingua l) {
-		final String kg = String.format(Locale.ROOT, "%.1f kg", pesoKg);
-		return l == Lingua.PT ? kg.replace('.', ',') : kg;
+		return Peso.escrito(l, (int) Math.round(pesoKg * 10));
 	}
 
 	/** As alas da Galeria, na língua de quem lê ("Hidromorfos / Colossais"); vazio para quem não tem. */

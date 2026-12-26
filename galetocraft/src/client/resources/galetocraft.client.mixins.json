@@ -5,6 +5,7 @@
 	"client": [
 		"AdvancementWidgetMixin",
 		"AvatarRendererMixin",
+		"CameraMixin",
 		"ClientAdvancementsAcesso",
 		"ItemInHandLayerMixin",
 		"ItemInHandRendererMixin",

@@ -235,6 +235,7 @@ final class Povo {
 		casa.porOQuadro(mundo);
 		casa.porACopa(mundo);
 		casa.porOPalco(mundo);
+		casa.porABalanca(mundo);
 		tocarSino(mundo, casa, hora);
 		casa.relogio = hora;
 	}

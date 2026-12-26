@@ -7,12 +7,14 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.stream.IntStream;
 
+import br.galetocraft.balanca.Recordes;
 import br.galetocraft.captura.Apelidos;
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.casa.ColoEMontaria;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.evento.Vespera;
+import br.galetocraft.galo.Peso;
 import br.galetocraft.mestre.MestreEntity;
 import br.galetocraft.mestre.Mestres;
 import br.galetocraft.mestre.Plumas;
@@ -244,6 +246,11 @@ final class Falas {
 			l.add(new Assunto("oferta", cena.oferta()));
 		if (!mundo.getEntitiesOfClass(MestreEntity.class, p.getBoundingBox().inflate(FUMACA), m -> m.campo() != null && !m.convidado()).isEmpty())
 			l.add(new Assunto("fumaca"));
+		final Recordes.Novidade n = Recordes.novidade(mundo, UMA_SEMANA);
+		if (n != null) {
+			final Object[] oque = { n.marca().galeto(), n.marca().dono(), Peso.texto(n.marca().peso()), nomeDaEspecie(n.especie()) };
+			l.add(n.maior() ? new Assunto("balanca.maior", oque) : new Assunto("balanca.menor", oque));
+		}
 		return l;
 	}
 }

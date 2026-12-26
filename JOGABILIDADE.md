@@ -591,7 +591,7 @@ Todo largo tem um quadro com três papéis novos por dia. Quem mora ali pede uma
 |---|---|---|
 | Forno, cisterna, muda, buraco, varal, lampião | um galeto do elemento | 20 |
 | Lenha, carroça, parede, pedra, peixe, canteiro, flores, bolinhos, joelho ralado | um galeto que saiba o trabalho (nível 2: paga 50) | 30 |
-| Ponte, pipa, balança | um galeto do peso certo | 30 |
+| Ponte, pipa, balança da feira | um galeto do peso certo (o peso dele, não o da espécie): 9 kg ou mais, menos de 6 kg, uns 6 kg | 30 |
 | Dia triste, bebê que não dorme | um galeto pequeno, no braço | 20 |
 | Sino, palco, canto novo | qualquer galeto que cante | 20 |
 | Encomenda para a vila vizinha | uma caminhada | 50 |
@@ -898,6 +898,23 @@ O largo de toda vila vira palco. Não é Rinha: o galeto sobe num caixote e cant
 - **Sair pela tela gasta a vez** naquela vila; o que o mundo atrapalhou (cair do servidor, ser levado para longe) não gasta.
 
 **Onde mora cada coisa:** o calendário em `mundo/Calendario`; a lua em `mundo/LuaCheia` e a pena dourada em `pena_dourada.json`; a revoada em `evento/Revoada` e `evento/RevoadaRegras`, com os números em `revoada.json`; o Trio em `evento/Trio`, `evento/CenaDoTrio`, `evento/Esconderijo` e `rinha/Plano`, com o que cada vila guarda em `trio.json`, os corpos e o saco em `ferramentas/gerar_trio.py` e os desenhos dos planos em `ferramentas/gerar_planos.py`; o concurso em `evento/Canto` (quando e quem) e `evento/Concurso` (o largo), com os números em `canto.json`, o caixote de cada povo em `ferramentas/gerar_palco.py`, o lugar dele em `pedidos.json` (campo `palco`), os sons em `ferramentas/sons/concurso.py` e o povo que vem ouvir em `vila/Ouvintes`; o que a vila conta em `evento/Vespera`; a lanterna de cada povo no campo `lanterna` do json dele, desenhada por `client/vila/LanternaNaMao`; as fileiras do mapa por `ferramentas/gerar_icones_mapa.py`; textos em `ferramentas/idiomas/eventos.json`.
+
+## Coleção e curiosidade (26/12, versão 0.5.0)
+
+### A balança do largo
+
+"O seu Taturico pesa 9,4 quilos? Vai para o quadro!" Dois Taturicos nunca pesam igual, e no largo de toda vila há uma balança para tirar a dúvida.
+
+1. **O peso é de cada um:** vai até 25% para mais ou para menos do peso da espécie. O Taturico (7,5 kg) vai de 5,6 a 9,4. Quase todos ficam perto do meio; os muito leves e os muito pesados são raros (uns 2 em cada 100 de cada lado).
+2. **De onde ele sai:** do Sangue com que o galeto nasceu. Por isso nunca muda, treinar não engorda, e vale até para quem já estava no Plantel antes de existir balança.
+3. **Como se pesa:** clique na balança e escolha um do Bando. Ele pula no estrado, o tampo afunda, o ponteiro gira (uma volta a cada 10 kg, com um estalo por quilo) e pára no peso dele. A régua da tela mostra onde ele ficou entre o mais leve e o mais pesado que um da espécie pode ser.
+4. **O livro do mundo:** guarda o mais pesado e o mais levinho de cada espécie, com o nome de quem trouxe: 48 recordes. Ele já começa com marcas de gente das vilas, fáceis de bater (de 8 a 20 em cada 100 galetos já batem uma delas); só a Lenda começa em branco. Empate não tira o nome de ninguém. Na página dos recordes, os seus ficam em dourado, e a espécie que você ainda não viu aparece só como sombra.
+5. **Conversa de largo:** bateu um recorde, toca o sino, o galeto canta, o quadrinho da balança mostra quem foi e quem está por perto comenta. Durante uma semana do jogo, quem atende nas lojas também. Não há prêmio nem aviso para quem está longe.
+6. **Em casa:** bússola, lingote de cobre e placa de pressão pesada fazem uma balança igual, ligada ao mesmo livro. Ela ocupa dois blocos: o estrado e a coluna ao lado.
+
+Peso não dá força, não muda preço e não aparece na hora da captura. A ficha do galeto mostra o peso dele; a página da espécie, o natural. Os pedidos do quadro que falam de peso olham o peso daquele galeto. O tamanho na tela não muda.
+
+**Onde mora cada coisa:** a conta em `galo/Peso`; o livro em `balanca/Recordes` (dado do mundo `galetocraft_balanca`); o bloco e a pesagem em `balanca/`; os lugares do largo em `pedidos.json` (`balanca`); a arte em `ferramentas/gerar_balanca.py`; a tela em `TelaBalanca`. Prova no jogo: cena `Balanca` (`GALETO_BALANCA=largo,pesa,recorde,livro,troca,dois,grandes,casa,antiga`).
 
 ## O que falta
 

@@ -4,6 +4,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.stream.Stream;
 
+import br.galetocraft.balanca.BalancaBlock;
+import br.galetocraft.balanca.BalancaMemoria;
 import br.galetocraft.desafio.CopaBlock;
 import br.galetocraft.evento.Canto;
 import br.galetocraft.evento.PalcoBlock;
@@ -39,6 +41,8 @@ public final class LugarMemoria extends BlockEntity {
 	private @Nullable BlockPos copa;
 	/** Onde pôs o caixote do concurso de canto. */
 	private @Nullable BlockPos palco;
+	/** E a balança: o lugar do estrado. */
+	private @Nullable BlockPos balanca;
 
 	// ---- só enquanto o mundo está aberto
 	/** Quem saiu desta casa e está no mundo, cada um na sua vaga (null = está em casa). */
@@ -161,6 +165,24 @@ public final class LugarMemoria extends BlockEntity {
 				continue;
 			PalcoBlock.por(mundo, la.onde(), la.frente(), estilo, getBlockPos());
 			palco = la.onde();
+			setChanged();
+			return;
+		}
+	}
+
+	/** E uma balança, com o estrado virado para o largo e lugar dos dois lados: a coluna de um, e do outro o galeto que chega. */
+	void porABalanca(ServerLevel mundo) {
+		if (!ehAPraca() || balanca != null || vila() == null)
+			return;
+		for (Pedido.Canto c : Pedido.daBalanca(tamanho)) {
+			final QuadroMemoria.Lugar la = QuadroMemoria.noMundo(this, c);
+			final BlockPos coluna = BalancaBlock.coluna(la.onde(), la.frente()), chega = la.onde().relative(la.frente().getClockWise());
+			if (!Stream.of(la.onde(), coluna, chega, la.onde().relative(la.frente())).allMatch(p -> QuadroMemoria.livre(mundo, p)))
+				continue;
+			BalancaBlock.por(mundo, la.onde(), la.frente());
+			if (mundo.getBlockEntity(la.onde()) instanceof BalancaMemoria m)
+				m.nasceu(getBlockPos());
+			balanca = la.onde();
 			setChanged();
 			return;
 		}
@@ -312,6 +334,7 @@ public final class LugarMemoria extends BlockEntity {
 		quadro = entrada.read("quadro", BlockPos.CODEC).orElse(null);
 		copa = entrada.read("copa", BlockPos.CODEC).orElse(null);
 		palco = entrada.read("palco", BlockPos.CODEC).orElse(null);
+		balanca = entrada.read("balanca", BlockPos.CODEC).orElse(null);
 		lugares = null;
 	}
 
@@ -334,5 +357,7 @@ public final class LugarMemoria extends BlockEntity {
 			saida.store("copa", BlockPos.CODEC, copa);
 		if (palco != null)
 			saida.store("palco", BlockPos.CODEC, palco);
+		if (balanca != null)
+			saida.store("balanca", BlockPos.CODEC, balanca);
 	}
 }

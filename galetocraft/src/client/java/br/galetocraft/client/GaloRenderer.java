@@ -5,7 +5,7 @@ import java.util.List;
 
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.client.captura.FeixeDaPena;
-import br.galetocraft.client.tela.TelaCanto;
+import br.galetocraft.client.tela.MostraOMundo;
 import br.galetocraft.client.trabalho.CargaNaCabeca;
 import br.galetocraft.entidade.GaloEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -237,11 +237,11 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 		}
 	}
 
-	/** Quem a Pena pegou some daqui na hora: o que se vê é o que o feixe puxa. Num concurso de canto, some quem tapa a vista de quem julga. */
+	/** Quem a Pena pegou some daqui na hora: o que se vê é o que o feixe puxa. E some quem tapa o que uma tela está mostrando. */
 	@Override
 	public boolean shouldRender(T animavel, Frustum vista, double x, double y, double z) {
 		final FeixeDaPena.Preso preso = animavel instanceof GaloEntity galo ? FeixeDaPena.preso(galo, 1) : null;
-		return (preso == null || !preso.some()) && !TelaCanto.some(animavel) && super.shouldRender(animavel, vista, x, y, z);
+		return (preso == null || !preso.some()) && !MostraOMundo.some(animavel) && super.shouldRender(animavel, vista, x, y, z);
 	}
 
 	/** Quem está na mira mostra nome e nível, mesmo sem etiqueta; com a interface escondida (F1), nada. */

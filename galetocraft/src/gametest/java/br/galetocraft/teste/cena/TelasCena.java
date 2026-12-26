@@ -16,6 +16,11 @@ import java.util.function.Supplier;
 import java.util.stream.IntStream;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import br.galetocraft.balanca.AcessoRecordes;
+import br.galetocraft.balanca.Balanca;
+import br.galetocraft.balanca.BalancaBlock;
+import br.galetocraft.balanca.BalancaMemoria;
+import br.galetocraft.balanca.Recordes;
 import br.galetocraft.captura.Descobertas;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.captura.EquipeTreinador;
@@ -348,7 +353,29 @@ public final class TelasCena implements CenaNoJogo {
 		deTodos("insone:frankoco", 1, 0.64f);
 		copa();
 		canto();
+		balanca();
 		velho();
+	}
+
+	/** A balança: o convite, o ponteiro ainda andando, as respostas do livro com os números mais compridos, e o livro. */
+	private void balanca() {
+		final BlockPos onde = palco.noServidor(p -> p.blockPosition().north(3));
+		palco.fazerNoServidor(p -> BalancaBlock.por(p.level(), onde, Direction.SOUTH));
+		palco.esperarAte(20, () -> palco.noCliente(mc -> mc.level.getBlockEntity(onde) instanceof BalancaMemoria));
+		final Balanca.Abrir abrir = new Balanca.Abrir(onde, palco.noServidor(p -> AcessoRecordes.todas(p.level())));
+		final Guardado g = palco.noServidor(p -> EquipeTreinador.de(p).equipe().getFirst());
+		final Recordes.Marca meu = new Recordes.Marca(2249, "MariaBonitaDaRua", "MariaBonitaDaRua", Optional.of(palco.noServidor(p -> p.getUUID())), Optional.of(g.id())),
+				outro = new Recordes.Marca(1351, "Quetzalcocó", "Sarangerel", Optional.empty(), Optional.empty());
+		final Recordes.Linha antes = abrir.livro().stream().filter(l -> l.especie().equals(g.especie())).findFirst().orElseThrow(), minha = new Recordes.Linha(g.especie(), Optional.of(meu), Optional.of(outro));
+		final int comum = antes.maior().orElseThrow().peso() - 6;
+		tela("balanca", () -> TelaBalanca.teste(abrir, null, null, false));
+		tela("balanca_anda", () -> TelaBalanca.teste(abrir, g, null, false));
+		tela("balanca_falta", () -> TelaBalanca.teste(abrir, g, new Balanca.Pesou(g.id(), comum, false, false, antes), false));
+		tela("balanca_bateu", () -> TelaBalanca.teste(abrir, g, new Balanca.Pesou(g.id(), 2249, true, false, minha), false));
+		tela("balanca_ainda", () -> TelaBalanca.teste(abrir, g, new Balanca.Pesou(g.id(), 2249, false, false, minha), false));
+		tela("balanca_livro", () -> TelaBalanca.teste(abrir, g, new Balanca.Pesou(g.id(), 2249, false, false, minha), true));
+		palco.fazerNoCliente(mc -> mc.setScreen(null));
+		palco.fazerNoServidor(p -> p.level().removeBlock(onde, false));
 	}
 
 	/** O concurso de canto: a inscrição e a faixa em cada fase, com os nomes mais compridos que cabem num galeto e numa pessoa. */

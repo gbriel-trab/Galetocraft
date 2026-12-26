@@ -1,6 +1,6 @@
 {
 	"_leia": "O quadro de pedidos do largo de cada vila. Quem mora ali pede uma ajuda, um galeto faz, e a pessoa ganha Grãos. Os três do dia são de tipos diferentes e nunca pedem o que não vive por perto: um galeto comum da terra sempre dá conta.",
-	"_campos": "por_dia: quantos papéis novos cada quadro tem por dia · pega_por_dia e guarda: quantos uma pessoa pega num dia (somando todas as vilas) e quantos pode ter ao mesmo tempo · paga: Grãos de cada tipo · caprichado: Grãos do trabalho que pede galeto de nível 2 · sorte: de cada tipo, quantas vezes ele entra no sorteio · faltando: quantas vezes mais entra o que nenhum galeto dali sabe fazer · volta: segundos que uma coisa feita fica assim quando outra pessoa por perto ainda tem de fazê-la · quilos: peso mínimo e máximo do galeto · gesto: o trabalho que ele faz ali (no tipo trabalho, é o que ele tem de saber) · vezes: quantas vezes ele repete o gesto · cantos, quadro, copa (a chave da Copa dos Espantalhos, só nas cidades) e palco (o caixote do concurso de canto; a frente dele também tem de estar livre): [x, z, para onde olha], contados do meio do largo como se o ladrilho grande olhasse para o norte; vale o primeiro que estiver livre",
+	"_campos": "por_dia: quantos papéis novos cada quadro tem por dia · pega_por_dia e guarda: quantos uma pessoa pega num dia (somando todas as vilas) e quantos pode ter ao mesmo tempo · paga: Grãos de cada tipo · caprichado: Grãos do trabalho que pede galeto de nível 2 · sorte: de cada tipo, quantas vezes ele entra no sorteio · faltando: quantas vezes mais entra o que nenhum galeto dali sabe fazer · volta: segundos que uma coisa feita fica assim quando outra pessoa por perto ainda tem de fazê-la · quilos: peso mínimo e máximo do galeto · gesto: o trabalho que ele faz ali (no tipo trabalho, é o que ele tem de saber) · vezes: quantas vezes ele repete o gesto · cantos, quadro, copa (a chave da Copa dos Espantalhos, só nas cidades), palco (o caixote do concurso de canto; a frente dele também tem de estar livre) e balanca (o estrado dela; a frente e os dois lados também: num fica a coluna, e pelo outro chega o galeto): [x, z, para onde olha], contados do meio do largo como se o ladrilho grande olhasse para o norte; vale o primeiro que estiver livre",
 	"por_dia": 3,
 	"pega_por_dia": 3,
 	"guarda": 3,
@@ -25,9 +25,9 @@
 		{"id": "flores", "tipo": "trabalho", "gesto": "rega", "vezes": 5},
 		{"id": "assadeira", "tipo": "trabalho", "gesto": "fogo", "vezes": 5},
 		{"id": "banquinho", "tipo": "trabalho", "gesto": "cuidado", "vezes": 5},
-		{"id": "ponte", "tipo": "peso", "quilos": [10, 999], "gesto": "carga", "vezes": 5},
-		{"id": "pipa", "tipo": "peso", "quilos": [0, 4.9], "gesto": "carga", "vezes": 4},
-		{"id": "balanca", "tipo": "peso", "quilos": [5.5, 6.5], "gesto": "carga", "vezes": 4},
+		{"id": "ponte", "tipo": "peso", "quilos": [9, 999], "gesto": "carga", "vezes": 5},
+		{"id": "pipa", "tipo": "peso", "quilos": [0, 5.9], "gesto": "carga", "vezes": 4},
+		{"id": "balanca", "tipo": "peso", "quilos": [5, 7], "gesto": "carga", "vezes": 4},
 		{"id": "banco", "tipo": "colo", "gesto": "cuidado", "vezes": 6},
 		{"id": "berco", "tipo": "colo", "gesto": "cuidado", "vezes": 6},
 		{"id": "encomenda", "tipo": "encomenda", "gesto": "carga", "vezes": 1},
@@ -47,6 +47,11 @@
 		"sitio": [[-6, 9, "north"], [5, 10, "north"], [-10, 4, "east"]],
 		"vila": [[4, 10, "north"], [-3, 10, "north"], [10, 3, "west"]],
 		"cidade": [[7, 8, "north"], [-3, 10, "north"], [-10, 4, "east"]]
+	},
+	"balanca": {
+		"sitio": [[8, 9, "west"], [-4, -12, "south"], [4, -12, "south"]],
+		"vila": [[9, 6, "west"], [-9, 6, "east"], [9, -7, "south"]],
+		"cidade": [[12, -6, "west"], [-12, 7, "east"], [9, 4, "west"]]
 	},
 	"cantos": {
 		"sitio": [[-10, -3, "east"], [10, -3, "west"], [-4, -10, "south"], [-10, 4, "east"], [10, 4, "west"], [5, 10, "north"]],

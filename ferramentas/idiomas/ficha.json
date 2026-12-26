@@ -1,6 +1,6 @@
 {
   "ficha.desconhecida": ["Espécie desconhecida: %s", "Unknown species: %s"],
-  "ficha.peso.dica": ["Peso natural e ala da Galeria. Quem captura a turma toda de uma ala ganha o quadro dela.", "Natural weight and Gallery wing. Capture a wing's whole crew to earn its portrait."],
+  "ficha.peso.dica": ["O peso dele e a ala da Galeria. %s costuma pesar %s: de %s a %s. Quem captura a turma toda de uma ala ganha o quadro dela.", "Its own weight and its Gallery wing. A %s usually weighs %s, from %s to %s. Capture a wing's whole crew to earn its portrait."],
   "ficha.nivel": ["Nível %s", "Level %s"],
   "ficha.xp_maxima": ["XP máxima", "Max XP"],
   "ficha.sangue": ["Sangue (%s)", "Bloodline (%s)"],
