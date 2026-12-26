@@ -517,6 +517,13 @@ public final class Trio {
 		});
 	}
 
+	/** Só para o teste automático: como está a procura do esconderijo desta vila, e o que falta aos cantos que não servem. */
+	public static String testeProcura(ServerLevel mundo, BlockPos praca) {
+		final Procura q = PROCURAS.get(praca);
+		final Esconderijo de_novo = Esconderijo.comecar(mundo, praca, Dia.hoje(mundo));
+		return (q == null ? "não procura" : q.trilha != null ? "falta quem cuide do celeiro" : "procurando") + "; cantos: " + (de_novo == null ? "sem porteira" : de_novo.testeConta(mundo));
+	}
+
 	public static List<Caso> testeCasos(ServerLevel mundo) {
 		return casos(mundo);
 	}

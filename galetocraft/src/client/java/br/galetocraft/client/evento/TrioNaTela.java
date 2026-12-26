@@ -40,9 +40,9 @@ public final class TrioNaTela {
 	private static final double VISTA = 56;
 	private static final int OLHA = 6;
 	/** Quantos grãos tem cada montinho, até onde se espalham e o tamanho de um deles, em blocos. */
-	private static final int GRAOS = 13;
+	private static final int GRAOS = 14;
 	private static final double ESPALHA = 0.46;
-	private static final float TAMANHO = 1.55f / 16;
+	private static final float TAMANHO = 1.4f / 16;
 
 	/** Um punhado que caiu: por onde a linha passa e onde cada grão parou. */
 	private static final class Monte {
@@ -144,20 +144,20 @@ public final class TrioNaTela {
 		});
 	}
 
-	/** Um grão deitado: uma caixinha virada para qualquer lado. A textura tem um por coluna de 4 pixels: em cima o topo, embaixo o lado. */
+	/** Um grão deitado: uma caixinha virada para qualquer lado. A textura tem um por coluna de 4 pixels: em cima o topo, embaixo o lado. Vista do avesso, a face sai escura. */
 	private static void grao(PoseStack.Pose pose, VertexConsumer v, Vec3 onde, int i, int luz) {
 		final float t = TAMANHO * (0.8f + 0.4f * Mth.frac(i * 0.37f)), volta = i * 1.7f, c = Mth.cos(volta) * t * 0.7f, s = Mth.sin(volta) * t * 0.7f, alto = t * 0.6f, u = i % 4 / 4f;
 		final float[][] q = { { -c + s, -s - c }, { c + s, s - c }, { c - s, s + c }, { -c - s, -s + c } };
 		final float x = (float) onde.x, y = (float) onde.y, z = (float) onde.z;
-		for (int k = 0; k < 4; k++)
+		for (int k = 3; k >= 0; k--)
 			ponta(pose, v, x + q[k][0], y + alto, z + q[k][1], u + (k == 1 || k == 2 ? 0.25f : 0), k < 2 ? 0 : 0.5f, luz, 0, 1, 0);
 		for (int lado = 0; lado < 4; lado++) {
 			final float[] a = q[lado], b = q[(lado + 1) % 4];
 			final float nx = (a[0] + b[0]) / t, nz = (a[1] + b[1]) / t;
-			ponta(pose, v, x + a[0], y, z + a[1], u, 1, luz, nx, 0, nz);
-			ponta(pose, v, x + b[0], y, z + b[1], u + 0.25f, 1, luz, nx, 0, nz);
-			ponta(pose, v, x + b[0], y + alto, z + b[1], u + 0.25f, 0.5f, luz, nx, 0, nz);
 			ponta(pose, v, x + a[0], y + alto, z + a[1], u, 0.5f, luz, nx, 0, nz);
+			ponta(pose, v, x + b[0], y + alto, z + b[1], u + 0.25f, 0.5f, luz, nx, 0, nz);
+			ponta(pose, v, x + b[0], y, z + b[1], u + 0.25f, 1, luz, nx, 0, nz);
+			ponta(pose, v, x + a[0], y, z + a[1], u, 1, luz, nx, 0, nz);
 		}
 	}
 

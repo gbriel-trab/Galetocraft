@@ -107,10 +107,10 @@ public final class CenaDoTrio {
 		return fase.ordinal() >= Fase.LUTAM.ordinal();
 	}
 
-	/** O lugar de cada um: Ndidi na frente, os outros dois um passo atrás, um de cada lado; o galeto, atrás do dono. */
+	/** O lugar de cada um: Ndidi na frente, os outros dois um passo atrás, um de cada lado; o galeto, atrás do dono, e o dela, tão alto, no vão entre ela e Otto. */
 	private Vec3 lugar(int quem, boolean galeto) {
 		final Vec3 lado = new Vec3(-rumo.z, 0, rumo.x);
-		final double paraLado = quem == NDIDI ? 0 : (quem == OTTO ? 1 : -1) * (galeto ? 2.9 : 2), paraTras = quem == NDIDI ? galeto ? 2.1 : -0.7 : galeto ? 1.4 : 0.3;
+		final double paraLado = quem == NDIDI ? galeto ? 1.05 : 0 : (quem == OTTO ? 1 : -1) * (galeto ? 2.9 : 2), paraTras = quem == NDIDI ? galeto ? 2.3 : -0.7 : galeto ? 1.4 : 0.3;
 		return Vec3.atBottomCenterOf(meio).add(lado.scale(paraLado)).subtract(rumo.scale(paraTras));
 	}
 

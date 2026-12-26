@@ -49,6 +49,10 @@ Vale para todos os textos de `ferramentas/idiomas/`. O português manda; o ingl�
 | Mutirão | All Hands |
 | Empacado (o galeto teimoso); Teimosia | Stubborn; Stubbornness |
 | sem Sono (o galo que não dorme) | Sleepless |
+| Copa dos Espantalhos; Taça da Copa | Scarecrow Cup; Cup Trophy |
+| Revoada; galetos da noite; lua cheia | Great Flock; night galetos; full moon |
+| Trio do Papo Furado; o Trio | The Hot Air Trio; the Trio |
+| celeiro; saco furado; plano infalível | barn; torn sack; foolproof plan |
 | rede | hammock |
 | super eficaz; não é muito eficaz | super effective; not very effective |
 | nome de guerra; rival | battle name; rival |

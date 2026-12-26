@@ -31,6 +31,7 @@ import br.galetocraft.rinha.Plano;
 import br.galetocraft.rinha.Trofeus;
 import br.galetocraft.teste.mixin.ChatAcesso;
 import br.galetocraft.texto.Textos;
+import br.galetocraft.vila.AcessoVilas;
 import br.galetocraft.vila.Celeiro;
 import br.galetocraft.vila.PovoEntity;
 import br.galetocraft.vila.Vila;
@@ -190,7 +191,12 @@ public final class TrioCena implements CenaNoJogo, Reabre {
 	}
 
 	private void foto(String nome) {
-		Ponteiro.telaGrande(palco, () -> palco.foto(nome));
+		Ponteiro.telaGrande(palco, () -> {
+			if (!palco.tela().equals("nenhuma")) // o ponteiro parado no meio da tela abre a dica do que está embaixo
+				palco.contexto.getInput().setCursorPos(2, 2);
+			palco.esperar(3);
+			palco.foto(nome);
+		});
 	}
 
 	/** Aqui em pé, com o olho ali. */
@@ -719,7 +725,8 @@ public final class TrioCena implements CenaNoJogo, Reabre {
 				Relogio.acelerar(palco, 100);
 			final Caso c = caso();
 			if (c == null) {
-				palco.log(v.tamanho() + " de " + v.estilo() + " em " + praca.toShortString() + ": sem trilha");
+				palco.log(v.tamanho() + " de " + v.estilo() + " em " + praca.toShortString() + ": sem trilha; " + palco.noServidor(p -> Trio.testeProcura(p.level(), praca)
+						+ "; daqui " + Vilas.daqui(p.level(), p.blockPosition()) + "; hora " + p.level().getDayTime() + "; na rua " + AcessoVilas.acordados(p.level()).size()));
 				continue;
 			}
 			achou++;

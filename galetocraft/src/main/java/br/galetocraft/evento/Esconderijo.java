@@ -3,7 +3,10 @@ package br.galetocraft.evento;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
+import java.util.TreeMap;
+import java.util.function.Consumer;
 
 import br.galetocraft.chefe.Clareira;
 import br.galetocraft.vila.Estrada;
@@ -60,14 +63,34 @@ final class Esconderijo {
 		if (c == null)
 			return null;
 		faltam.remove(c);
+		return ate(mundo, c, s -> {});
+	}
+
+	/** A trilha até este canto; null, e o motivo, se ele não serve. */
+	private @Nullable List<BlockPos> ate(ServerLevel mundo, Canto c, Consumer<String> porque) {
 		final BlockPos fim = Clareira.escolher(mundo, c.meio(), CLAREIRA, List.of(), false);
-		if (fim == null)
+		if (fim == null) {
+			porque.accept("sem clareira");
 			return null;
+		}
 		final List<Vec3> l = Trilha.tracar(c.porteira().beira(), c.porteira().fora(), fim, rnd, (x, z) -> ruim(mundo, x, z));
-		final double anda = Trilha.comprimento(l);
-		if (anda < TrioRegras.N.trilha()[0] || anda > TrioRegras.N.trilha()[1] || Trilha.custo(l, (x, z) -> ruim(mundo, x, z)) > RUIM)
+		final double anda = Trilha.comprimento(l), custa = Trilha.custo(l, (x, z) -> ruim(mundo, x, z));
+		if (anda < TrioRegras.N.trilha()[0] || anda > TrioRegras.N.trilha()[1] || custa > RUIM) {
+			porque.accept(custa > RUIM ? "caminho ruim" : anda < TrioRegras.N.trilha()[0] ? "perto demais" : "longe demais");
 			return null;
+		}
 		return l.stream().map(p -> Estrada.chao(mundo, Mth.floor(p.x), Mth.floor(p.z))).toList();
+	}
+
+	/** Para as provas: quantos cantos desta procura servem, e o que falta aos outros. */
+	Map<String, Integer> testeConta(ServerLevel mundo) {
+		final Map<String, Integer> conta = new TreeMap<>();
+		for (Canto c : faltam)
+			if (!Clareira.chegou(mundo, c.meio(), CLAREIRA))
+				conta.merge("sem terreno", 1, Integer::sum);
+			else if (ate(mundo, c, s -> conta.merge(s, 1, Integer::sum)) != null)
+				conta.merge("serve", 1, Integer::sum);
+		return conta;
 	}
 
 	/** Água, barranco e terreno de vila não deixam rastro. Onde ainda não há terreno, não se sabe. */
