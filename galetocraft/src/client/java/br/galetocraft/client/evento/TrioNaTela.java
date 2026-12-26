@@ -40,9 +40,9 @@ public final class TrioNaTela {
 	private static final double VISTA = 56;
 	private static final int OLHA = 6;
 	/** Quantos grãos tem cada montinho, até onde se espalham e o tamanho de um deles, em blocos. */
-	private static final int GRAOS = 9;
-	private static final double ESPALHA = 0.44;
-	private static final float TAMANHO = 1.9f / 16;
+	private static final int GRAOS = 13;
+	private static final double ESPALHA = 0.46;
+	private static final float TAMANHO = 1.55f / 16;
 
 	/** Um punhado que caiu: por onde a linha passa e onde cada grão parou. */
 	private static final class Monte {
@@ -166,6 +166,12 @@ public final class TrioNaTela {
 	}
 
 	// ---------------------------------------------------------------- para as provas
+
+	/** Quantos montinhos a até tantos blocos de quem joga ainda não acharam o chão. */
+	public static int testeNoAr(double raio) {
+		final Vec3 daqui = Minecraft.getInstance().player.position();
+		return (int) MONTES.stream().filter(m -> m.onde.closerThan(daqui, raio) && m.graos.isEmpty()).count();
+	}
 
 	/** Quantos montinhos há, e quantos já acharam o chão. */
 	public static int[] testeMontes() {

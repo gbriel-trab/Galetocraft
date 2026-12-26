@@ -47,7 +47,7 @@ public final class TelaTrio extends TelaDeTrio {
 
 	@Override
 	int altura() {
-		return ALTURA - 4;
+		return ALTURA - 7;
 	}
 
 	@Override

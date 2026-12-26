@@ -7,7 +7,7 @@
 		"grao": "de quanto em quanto cai um punhado, em blocos",
 		"chama_a": "a quantos blocos quem cuida do celeiro chama quem passa",
 		"repara_a": "a quantos blocos o Trio repara em quem chega",
-		"celeiros": "o que cada vila guarda: a cor do grão e, nas de sempre, o prato com que ela agradece (os povos dão o prato deles)",
+		"celeiros": "o que cada vila guarda: a cor do grão (que tem de se ver no chão de lá: areia, capim, neve) e, nas de sempre, o prato com que ela agradece (os povos dão o prato deles)",
 		"pratos": "quantos pratos a vila dá a quem traz o saco de volta, e a quem tentou"
 	},
 	"galetos": ["libeloco", "espinhoco", "frankoco"],
@@ -18,16 +18,16 @@
 	"repara_a": 9,
 	"celeiros": {
 		"estepe": {"cor": "#D8B45C"},
-		"nilo": {"cor": "#E3B04B"},
+		"nilo": {"cor": "#D9622F"},
 		"edo": {"cor": "#F2EAD3"},
-		"kassena": {"cor": "#D9C46A"},
-		"andes": {"cor": "#8E5A9E"},
-		"amanha": {"cor": "#7FC24E"},
+		"kassena": {"cor": "#B5452F"},
+		"andes": {"cor": "#E0A060"},
+		"amanha": {"cor": "#EFCB92"},
 		"fazenda": {"cor": "#F5C93A", "prato": "broa_de_fuba"},
-		"praia": {"cor": "#C98A4E", "prato": "cocada"},
-		"rio": {"cor": "#8A4B2C", "prato": "tapioca"},
-		"colonia": {"cor": "#B98F4E", "prato": "pao_de_queijo"},
-		"sertao": {"cor": "#8C3B2E", "prato": "cuscuz"},
+		"praia": {"cor": "#A8602F", "prato": "cocada"},
+		"rio": {"cor": "#B5653A", "prato": "tapioca"},
+		"colonia": {"cor": "#D0A65A", "prato": "pao_de_queijo"},
+		"sertao": {"cor": "#4A3038", "prato": "cuscuz"},
 		"serra": {"cor": "#7A4226", "prato": "abara"}
 	},
 	"pratos": [3, 1]

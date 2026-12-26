@@ -101,8 +101,9 @@ public abstract class TelaDeTrio extends TelaBase {
 		return baixo() + 12;
 	}
 
+	/** O botão de lutar, embaixo do time: com a grade inteira sobra uma linha entre os dois. */
 	final int botaoY() {
-		return gradeY() + linhas() * CELULA - 27;
+		return vagaY() + VAGA + (linhas() < 3 ? 4 : 24);
 	}
 
 	private int gradeX() {

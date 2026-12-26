@@ -64,8 +64,8 @@ import org.jspecify.annotations.Nullable;
 public final class Trio {
 	/** Até que hora do dia uma vila ainda pode dar pela falta do saco, em ticks. */
 	private static final int DE_MANHA = 300, ATE = 11000;
-	/** De quanto em quanto tempo quem cuida do celeiro chama a mesma pessoa de novo, em ticks. */
-	private static final int DE_NOVO = 500;
+	/** De quanto em quanto tempo quem cuida do celeiro chama a mesma pessoa de novo, e quanto se espera por ela no largo, em ticks. */
+	private static final int DE_NOVO = 500, DEMORA = 400;
 	/** A que distância se conversa, quem está junto na hora da vitória, e de que distância do largo se entrega o saco se não há ninguém na rua. */
 	private static final double ALCANCE = 12, JUNTO = 48, NO_LARGO = 14, ENTREGA = 7;
 	private static final int CHAMADOS = 3;
@@ -97,7 +97,7 @@ public final class Trio {
 				Codec.BOOL.optionalFieldOf("foram", false).forGetter(Caso::foram),
 				Codec.unboundedMap(UUIDUtil.STRING_CODEC, Vez.CODEC).optionalFieldOf("gente", Map.of()).forGetter(Caso::gente)).apply(i, Caso::new));
 
-		BlockPos esconderijo() {
+		public BlockPos esconderijo() {
 			return trilha.getLast();
 		}
 
@@ -134,7 +134,7 @@ public final class Trio {
 	// só com o mundo aberto; a chave é o meio da praça
 	private static final Map<BlockPos, Procura> PROCURAS = new HashMap<>();
 	private static final Map<BlockPos, CenaDoTrio> CENAS = new HashMap<>();
-	private static final Map<UUID, Long> CHAMOU = new HashMap<>();
+	private static final Map<UUID, Long> CHAMOU = new HashMap<>(), ESPERA = new HashMap<>();
 
 	// ---------------------------------------------------------------- na rede
 
@@ -216,6 +216,7 @@ public final class Trio {
 		PROCURAS.clear();
 		CENAS.clear();
 		CHAMOU.clear();
+		ESPERA.clear();
 	}
 
 	// ---------------------------------------------------------------- os casos de hoje
@@ -258,7 +259,7 @@ public final class Trio {
 	/** O dia acabou: quem já tinha lutado recebe o agradecimento mesmo sem ter voltado, e o rastro some. */
 	private static void virou(ServerLevel mundo) {
 		final long hoje = Dia.hoje(mundo);
-		final List<Caso> velhos = casos(mundo).stream().filter(c -> c.dia() != hoje && !(CENAS.get(c.praca()) instanceof CenaDoTrio cena && cena.lutando())).toList();
+		final List<Caso> velhos = casos(mundo).stream().filter(c -> c.dia() != hoje && !(CENAS.get(c.praca()) instanceof CenaDoTrio cena && cena.ocupados())).toList();
 		if (velhos.isEmpty())
 			return;
 		mundo.setAttached(CASOS, casos(mundo).stream().filter(c -> !velhos.contains(c)).toList());
@@ -341,12 +342,14 @@ public final class Trio {
 			CHAMOU.put(p.getUUID(), agora + DE_NOVO);
 		if (c.gente().containsValue(Vez.VENCEU) || c.gente().containsValue(Vez.PERDEU)) {
 			final PovoEntity ela = Celeiro.naRua(mundo, c.guarda());
-			final boolean espera = Celeiro.noLargo(mundo, c.praca(), c.guarda());
+			Celeiro.noLargo(mundo, c.praca(), c.guarda());
 			for (ServerPlayer p : mundo.players())
 				if (c.vez(p) instanceof Vez v && v.voltando() && !GerenciadorRinhas.emRinha(p) && !GerenciadorRinhas.emCena(p))
 					if (ela != null && p.closerThan(ela, ENTREGA) && ela.hasLineOfSight(p))
 						entregar(mundo, p, ela);
-					else if (!espera && p.position().closerThan(Vec3.atBottomCenterOf(c.praca()), NO_LARGO))
+					else if (!p.position().closerThan(Vec3.atBottomCenterOf(c.praca()), NO_LARGO))
+						ESPERA.remove(p.getUUID());
+					else if (ela == null || agora > ESPERA.computeIfAbsent(p.getUUID(), k -> agora) + DEMORA) // já foi dormir, ou não acha o caminho
 						entregar(mundo, p, null);
 		}
 		if (!c.foram() && !CENAS.containsKey(c.praca()) && !topou(mundo, c, CenaDoTrio.APARECEM).isEmpty() && mundo.isPositionEntityTicking(c.esconderijo()))
@@ -524,6 +527,22 @@ public final class Trio {
 		gravar(mundo, new Caso(c.dia(), c.praca(), c.estilo(), c.guarda(), plano, c.trilha(), c.foram(), c.gente()));
 		if (CENAS.remove(praca) instanceof CenaDoTrio cena)
 			cena.sumir(mundo);
+	}
+
+	/** Só para o teste automático: o que esta pessoa fez hoje (null = nada ainda). */
+	public static void testeVez(ServerPlayer p, BlockPos praca, @Nullable Vez vez) {
+		final Caso c = caso(p.level(), praca);
+		final Map<UUID, Vez> g = new HashMap<>(c.gente());
+		g.remove(p.getUUID());
+		if (vez != null)
+			g.put(p.getUUID(), vez);
+		gravar(p.level(), new Caso(c.dia(), c.praca(), c.estilo(), c.guarda(), c.plano(), c.trilha(), false, Map.copyOf(g)));
+	}
+
+	/** Só para o teste automático: ela topa, esteja onde estiver. */
+	public static void testeTopa(ServerPlayer p, BlockPos praca) {
+		testeVez(p, praca, Vez.FOI);
+		mostrarRastro(p);
 	}
 
 	public static @Nullable CenaDoTrio testeCena(BlockPos praca) {

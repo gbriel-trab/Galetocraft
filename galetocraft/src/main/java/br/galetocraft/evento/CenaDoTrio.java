@@ -102,8 +102,9 @@ public final class CenaDoTrio {
 		return fase == Fase.PRONTOS && chefe() != null && chefe().isAlive();
 	}
 
-	boolean lutando() {
-		return fase == Fase.LUTAM;
+	/** Com alguém: na luta, na despedida ou na fuga. A virada do dia espera isso acabar. */
+	boolean ocupados() {
+		return fase.ordinal() >= Fase.LUTAM.ordinal();
 	}
 
 	/** O lugar de cada um: Ndidi na frente, os outros dois um passo atrás, um de cada lado; o galeto, atrás do dono. */
