@@ -33,10 +33,10 @@ import net.minecraft.world.phys.Vec3;
 /**
  * O quadro de pedidos de uma vila, do papel aos Grãos: os três do dia e as coisas deles no largo, quem pediu ao lado, a tela, pegar e
  * largar, o galeto que faz, o carinho no braço, a caixa que vai para outra vila, o dia seguinte, a vila de antes desta versão e um bloco
- * posto em cima do lugar. GALETO_QUADRO escolhe as partes (papeis,fazer,colo,levar,amanha,antiga,todas) e GALETO_ESTILO, o povo.
+ * posto em cima do lugar. GALETO_QUADRO escolhe as partes (papeis,banco,fazer,colo,levar,amanha,antiga,todas) e GALETO_ESTILO, o povo.
  */
 public final class QuadroCena implements CenaNoJogo {
-	private static final List<String> SO = List.of(System.getenv().getOrDefault("GALETO_QUADRO", "papeis,fazer,colo,levar,amanha,antiga,todas").split(","));
+	private static final List<String> SO = List.of(System.getenv().getOrDefault("GALETO_QUADRO", "papeis,banco,fazer,colo,levar,amanha,antiga,todas").split(","));
 	private static final String ESTILO = System.getenv().getOrDefault("GALETO_ESTILO", "edo"), TAMANHO = System.getenv().getOrDefault("GALETO_TAMANHO", "vila");
 	/** Cinco Caipiras que, juntos, dão conta de tudo o que um quadro pode pedir. */
 	private static final String[] BANDO = { "salambrasa:20", "castoroco:20", "axococo:20", "libeloco:20", "vagalo:20" };
@@ -60,6 +60,7 @@ public final class QuadroCena implements CenaNoJogo {
 		Relogio.acelerar(palco, 100);
 		final Map<String, Runnable> partes = new LinkedHashMap<>();
 		partes.put("papeis", this::papeis);
+		partes.put("banco", this::banco);
 		partes.put("fazer", this::fazer);
 		partes.put("colo", this::colo);
 		partes.put("levar", this::levar);
@@ -158,6 +159,21 @@ public final class QuadroCena implements CenaNoJogo {
 
 	private void foto(Vec3 olho, Vec3 alvo, String nome) {
 		VilaCena.foto(palco, olho, alvo, nome);
+	}
+
+	// ---------------------------------------------------------------- quem pediu estava sentado
+
+	private void banco() {
+		pedir(1, "forno");
+		diante(coisa("forno"), 8);
+		palco.conferir(palco.esperarAte(600, () -> coisa("forno").pessoa() != null), "quem pediu está na rua");
+		final PovoEntity quem = coisa("forno").pessoa();
+		if (quem == null)
+			return;
+		palco.conferir(palco.noServidor(p -> AcessoVilas.sentar(quem, 12000)), "há um banco para ela");
+		palco.conferir(palco.noServidor(p -> AcessoVilas.sentada(quem)), "ela está sentada: " + palco.noServidor(p -> quem.position() + " " + AcessoVilas.faz(quem)));
+		Relogio.acelerar(palco, 900);
+		palco.conferir(coisa("forno").pessoaAoLado(), "ela se levanta e vai para o lado do que pediu: " + palco.noServidor(p -> quem.position() + " " + AcessoVilas.faz(quem)));
 	}
 
 	// ---------------------------------------------------------------- os três do dia, a tela, pegar e largar

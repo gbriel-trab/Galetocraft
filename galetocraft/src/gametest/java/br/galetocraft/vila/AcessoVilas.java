@@ -282,6 +282,18 @@ public final class AcessoVilas {
 		return p.rotina != null && p.rotina.parada() && p.sentado();
 	}
 
+	/** Senta esta pessoa já, por este tempo, no banco vago mais perto dela. Devolve se havia um. */
+	public static boolean sentar(PovoEntity p, int ticks) {
+		final Marca.Lugar banco = p.rotina.bancos((ServerLevel) p.level()).stream().filter(b -> !Povo.ocupado(p, b.onde()))
+				.min(Comparator.comparingDouble(b -> b.onde().distSqr(p.blockPosition()))).orElse(null);
+		if (banco == null)
+			return false;
+		p.rotina.separar();
+		p.setPos(Rotina.assento(banco));
+		p.rotina.sentar(banco, ticks);
+		return true;
+	}
+
 	public static boolean naPorta(PovoEntity p) {
 		return faz(p).contains("PUXANDO");
 	}
