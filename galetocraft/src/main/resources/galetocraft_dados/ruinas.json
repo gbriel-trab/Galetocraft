@@ -1,0 +1,30 @@
+{
+	"_leia": "Ô de casa!: galetos morando em quatro construções do próprio Minecraft. Escrito à mão; o dono pode mudar. Mudou nível ou Vigor? Meça de novo: ferramentas/simular_rinha.sh ruina 300",
+	"_campos": {
+		"lutas": "quantas são seguidas: a última é com o dono da ruína",
+		"dias": "de quantos em quantos dias os moradores mudam",
+		"moradores": "o nível deles, em partes do nível médio de quem vai",
+		"conhece_a": "a quantos blocos da construção a pessoa fica sabendo dela",
+		"passeiam": "quantos moradores ficam à vista no terreiro, além do dono",
+		"da_parede": "a menor distância entre a construção e o meio do terreiro, em blocos",
+		"aneis": "a que distâncias da construção se procura chão para o terreiro, em blocos",
+		"construcao": "a construção do Minecraft",
+		"dono": "quem manda ali: nunca muda",
+		"nivel": "o nível do dono, em partes do nível médio de quem vai",
+		"vigor": "quantas vezes o Vigor de um galeto do nível dele",
+		"premio": "o enfeite da primeira vitória contra o dono"
+	},
+	"lutas": 5,
+	"dias": 5,
+	"moradores": 0.7,
+	"conhece_a": 72,
+	"passeiam": 3,
+	"da_parede": 7,
+	"aneis": [11, 18, 26, 36, 48],
+	"ruinas": [
+		{"id": "templo", "construcao": "minecraft:desert_pyramid", "dono": "cocorak", "nivel": 0.86, "vigor": 3, "premio": "relogio_de_sol"},
+		{"id": "mansao", "construcao": "minecraft:mansion", "dono": "esporoco", "nivel": 0.72, "vigor": 3, "premio": "vitral_de_cogumelos"},
+		{"id": "navio", "construcao": "minecraft:shipwreck_beached", "dono": "cocorrego", "nivel": 0.8, "vigor": 3, "premio": "sino_de_bordo"},
+		{"id": "torre", "construcao": "minecraft:pillager_outpost", "dono": "cocorion", "nivel": 0.74, "vigor": 3, "premio": "biruta"}
+	]
+}
