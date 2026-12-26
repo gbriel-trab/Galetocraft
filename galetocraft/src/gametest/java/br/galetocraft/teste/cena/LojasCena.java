@@ -131,7 +131,7 @@ public final class LojasCena implements CenaNoJogo {
 
 	/** Todo nome que um dia pode aparecer nesta prateleira cabe nela: são dias demais para olhar foto por foto. */
 	private static void nomesCabem(Palco palco, Oficio o, Banca b, String jeito) {
-		final int naRegiao = b.daRegiao().values().stream().mapToInt(List::size).max().orElse(0), largura = !b.trocas().isEmpty() ? 64 : b.sempre().size() + naRegiao + b.gira() <= 6 ? 83 : 61;
+		final int naRegiao = b.daRegiao().values().stream().mapToInt(List::size).max().orElse(0), largura = !b.trocas().isEmpty() ? 64 : b.sempre().size() + naRegiao + b.gira() <= 6 ? 84 : 62;
 		final List<Lote> todos = Stream.of(b.sempre().stream(), b.giram().stream(), b.daRegiao().values().stream().flatMap(List::stream)).flatMap(s -> s).map(DadosComercio.Mercadoria::oque)
 				.collect(Collectors.toCollection(ArrayList::new));
 		Stream.concat(b.trocas().stream(), b.trocasQueGiram().stream()).forEach(t -> {

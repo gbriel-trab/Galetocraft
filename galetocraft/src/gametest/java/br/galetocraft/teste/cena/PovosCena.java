@@ -310,14 +310,14 @@ public final class PovosCena implements CenaNoJogo {
 
 	// ---------------------------------------------------------------- a estrada
 
-	/** O mascate e quem vende na feira, com a roupa deles, a carga nas costas e a barraca; e o que um mascate do povo traz para trocar. */
+	/** Quem vai para a feira com a barraca enrolada nas costas, e ela armada; e o que um mascate do povo traz para trocar. */
 	private void estrada() {
 		palco.fazerNoCliente(mc -> mc.options.hideGui = true);
 		palco.comando("time set 3000");
 		palco.fazerNoServidor(p -> p.setNoGravity(true));
 		for (boolean armada : new boolean[] { false, true }) {
 			palco.fazerNoServidor(p -> {
-				final List<Oficio> quais = armada ? List.of(Oficio.QUITUTES, Oficio.CORDEL, Oficio.FERRARIA) : List.of(Oficio.MASCATE, Oficio.REGATAO, Oficio.QUITUTES, Oficio.FERRARIA);
+				final List<Oficio> quais = armada ? List.of(Oficio.QUITUTES, Oficio.CORDEL, Oficio.FERRARIA) : List.of(Oficio.BODEGA, Oficio.ARMARINHO, Oficio.QUITUTES, Oficio.FERRARIA);
 				for (int i = 0; i < quais.size(); i++)
 					Passagem.testeVitrine((ServerLevel) p.level(), LojasCena.dali(povo, quais.get(i), i), new Vec3((quais.size() - 1) * 1.7 - i * 3.4, -60, 7.5), 180, armada);
 			});
