@@ -539,7 +539,7 @@ Até três constroem ao mesmo tempo, a obra fica a até 32 blocos da prancheta, 
 A segunda orelha do Livro de Plantas, "Estátuas", guarda uma planta para cada galeto, na ordem do Galetário. A turma ergue a estátua como ergue uma casa.
 
 - **Como se ganha:** o velho do Fim dá uma a cada três vitórias (a do primeiro do Bando que ainda não tem a dele, então quem escolhe é a pessoa, pondo o galeto na frente), e a Copa dos Espantalhos dá a do galeto campeão. As que faltam aparecem em sombra.
-- **Como são:** pintadas, de blocos coloridos inteiros (concreto, terracota, tábua, vidro), tiradas dos próprios modelos aprovados por `ferramentas/gerar_estatuas.py`, que só lê os modelos. Têm de 15 a 26 blocos de altura com o pedestal, que leva a cor do elemento e quatro lanternas.
+- **Como são:** pintadas, de blocos coloridos inteiros (concreto, terracota, tábua, vidro), tiradas dos próprios modelos aprovados por `ferramentas/gerar_estatuas.py`, que só lê os modelos. Têm de 15 a 25 blocos de altura com o pedestal, que leva a cor do elemento e quatro lanternas.
 - **Quanto custam:** de 451 (Libelocó) a 1.386 (Quetzalcocó) de material, quase tudo pedra e barro. A maior casa de vila pede 3.399.
 
 ### Onde mora cada coisa
