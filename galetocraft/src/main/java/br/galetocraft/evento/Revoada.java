@@ -68,6 +68,8 @@ public final class Revoada {
 	private static final double PERDIDO = 3, PASSO = 1.4, RODA = 9.5;
 	/** Em ticks: sem andar por tanto tempo, vai em fumaça; e quanto dura o canto do meio-dia, do primeiro ao último. */
 	private static final int EMPACOU = 70, UM_DEPOIS_DO_OUTRO = 5, ANTES_DE_CANTAR = 60;
+	/** Em ticks: parado na beira da água por tanto tempo, ele já não vai achar passagem; quanto bebem; e quanto falta para poderem beber de novo. */
+	private static final int NA_BEIRA = 30, BEBEM = 150, SEM_SEDE = 500;
 	/** Até que hora depois do meio-dia eles ainda cantam, se só então alguém chegou perto. */
 	private static final int CANTA_ATE = 800;
 
@@ -148,8 +150,11 @@ public final class Revoada {
 	/** Já é de noite: cada um vai embora quando puder (o que está numa Rinha, depois dela). */
 	private static final List<GaloEntity> SAINDO = new ArrayList<>();
 	private static boolean parados, esperando;
-	/** Até quando dura o canto do meio-dia, e a volta da vez de cada um. */
+	/** Até quando dura o canto do meio-dia, e desde quando. */
 	private static long cantamAte, cantamDesde;
+	/** Até quando bebem na beira de um rio que corta a estrada; e se já é hora de atravessá-lo. */
+	private static long bebemAte;
+	private static boolean atravessam;
 
 	private Revoada() {}
 
@@ -175,8 +180,8 @@ public final class Revoada {
 		CORPOS.clear();
 		RASTRO.esquecer();
 		PASSADA.recomecar();
-		parados = esperando = false;
-		cantamAte = cantamDesde = 0;
+		parados = esperando = atravessam = false;
+		cantamAte = cantamDesde = bebemAte = 0;
 	}
 
 	/** A viagem de agora; null = não há nenhuma na estrada. */
@@ -432,7 +437,11 @@ public final class Revoada {
 		if (segundo && (esperando || agora < cantamAte))
 			v = gravar(mundo, v.em(v.rota().espera(20)));
 		final double vantagem = primeiro.g.position().subtract(v.rota().aqui(agora)).multiply(1, 0, 1).dot(v.rota().rumo());
-		final boolean para = esperando || agora < cantamAte || (parados ? vantagem > 0 : vantagem >= RevoadaRegras.N.ciscaACada());
+		if (agora % 10 == 0 && !parados && !primeiro.ocupado && agora > bebemAte + SEM_SEDE && PASSADA.parado(agora) > NA_BEIRA && !margem(mundo, primeiro.g.blockPosition()).isEmpty()) {
+			bebemAte = agora + BEBEM; // um rio no caminho: bebem, e depois atravessam
+			atravessam = true;
+		}
+		final boolean para = esperando || agora < cantamAte || agora < bebemAte || (parados ? vantagem > 0 : vantagem >= RevoadaRegras.N.ciscaACada());
 		if (para != parados) {
 			parados = para;
 			PASSADA.recomecar();
@@ -475,7 +484,9 @@ public final class Revoada {
 		final Vec3 alvo = Vec3.atBottomCenterOf(v.rota().ate());
 		if (RevoadaRegras.noPlano(c.g.position(), alvo) < 2)
 			return true;
-		if (!PASSADA.andar(mundo, c.g, alvo, pressa(v.especie()))) {
+		final boolean salta = atravessam;
+		atravessam = false;
+		if (!(salta ? PASSADA.saltar(mundo, c.g, alvo) : PASSADA.andar(mundo, c.g, alvo, pressa(v.especie())))) {
 			final Vec3 adiante = c.g.position().add(v.rota().rumo().scale(Math.min(RevoadaRegras.noPlano(c.g.position(), alvo), Passada.PULO)));
 			CORPOS.forEach(x -> Passada.fumaca(mundo, x.g));
 			tirar(mundo, v);

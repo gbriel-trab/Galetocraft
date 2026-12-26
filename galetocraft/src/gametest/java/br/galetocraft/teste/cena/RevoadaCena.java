@@ -105,6 +105,12 @@ public final class RevoadaCena implements CenaNoJogo {
 		return palco.noServidor(p -> Revoada.testeEsperando());
 	}
 
+	/** Como está cada um, para o registro. */
+	private void diz() {
+		palco.log(palco.noServidor(p -> String.format(Locale.ROOT, "a conta em x=%.1f, esperando=%s; ", Revoada.testeViagem(p.level()).rota().aqui(p.level().getGameTime()).x, Revoada.testeEsperando())
+				+ java.util.stream.IntStream.range(0, Revoada.testeCorpos().size()).mapToObj(Revoada::testeDiz).collect(java.util.stream.Collectors.joining(" | "))));
+	}
+
 	private String recados() {
 		return palco.noCliente(mc -> String.join(" | ", Recados.de(mc.player).stream().map(r -> r.texto().getString()).toList()));
 	}
@@ -266,8 +272,8 @@ public final class RevoadaCena implements CenaNoJogo {
 		int naAgua = 0;
 		for (int i = 0; i < 70 && onde().stream().anyMatch(v -> v.x < 13); i++) {
 			palco.esperar(20);
-			if (parados() && !bebeu && onde().getFirst().x > 0) {
-				palco.esperar(60);
+			if (parados() && !bebeu && onde().getFirst().x > 2) {
+				palco.esperar(70);
 				final long bebem = onde().stream().filter(v -> Math.abs(v.x - 5.5) < 0.6 || Math.abs(v.x - 13.5) < 0.6).count();
 				palco.conferir(bebem >= 2 && bebem <= 5, bebem + " bebem na beira do rio: x=" + onde().stream().map(v -> String.format(Locale.ROOT, "%.1f", v.x)).toList());
 				foto("no_rio", 7, 3);
@@ -364,7 +370,12 @@ public final class RevoadaCena implements CenaNoJogo {
 		palco.fazerNoServidor(p -> Revoada.testeCorpos().getFirst().discard());
 		palco.conferir(palco.esperarAte(60, () -> quantos() == 8), "sem o primeiro, são oito");
 		final double x = onde().getFirst().x;
-		palco.conferir(palco.esperarAte(700, () -> onde().getFirst().x > x + 5), "e o segundo puxa a fila");
+		diz();
+		for (int i = 0; i < 7 && onde().getFirst().x <= x + 5; i++) {
+			palco.esperar(100);
+			diz();
+		}
+		palco.conferir(onde().getFirst().x > x + 5, "e o segundo puxa a fila");
 	}
 
 	/** Meio-dia: param e cantam, um depois do outro. */

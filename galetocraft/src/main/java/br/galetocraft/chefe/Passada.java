@@ -50,6 +50,16 @@ public final class Passada {
 		return true;
 	}
 
+	/** Há quantos ticks ele não avança. */
+	public long parado(long agora) {
+		return andouEm < 0 ? 0 : agora - andouEm;
+	}
+
+	/** Passa já para o próximo lugar firme, sem esperar que ele empaque. Devolve false quando não há nenhum adiante. */
+	public boolean saltar(ServerLevel mundo, GaloEntity g, Vec3 alvo) {
+		return pular(mundo, g, alvo);
+	}
+
 	private static void tracar(ServerLevel mundo, GaloEntity g, Vec3 alvo, double pressa) {
 		final double falta = noPlano(g.position(), alvo), longe = Math.min(TRECHO, falta);
 		final Vec3 rumo = alvo.subtract(g.position()).multiply(1, 0, 1).normalize();
