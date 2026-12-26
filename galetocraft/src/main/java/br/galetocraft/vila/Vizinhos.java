@@ -51,6 +51,8 @@ final class Vizinhos {
 	private final long semente;
 	private final boolean deUmPovo;
 	private final int fase, naPraca;
+	/** De que povo do mundo é o aprendiz daqui; null = o jogo não tem povo nenhum. */
+	private final @Nullable PovoDoMundo terra;
 	/** De onde sai quem é dali, e quem veio de fora. */
 	private final List<Carta> dali, deFora;
 	/** Quantas vezes cada corpo já saiu, pelo peso. */
@@ -72,6 +74,7 @@ final class Vizinhos {
 		fase = sorte.nextInt(10);
 		final List<PovoDoMundo> daqui = povos.stream().filter(p -> p.id().equals(vila.estilo())).toList();
 		deUmPovo = !daqui.isEmpty();
+		terra = deUmPovo ? daqui.getFirst() : Aprendizes.povo(povos, semente);
 		dali = deUmPovo ? baralho(daqui, false, sorte.nextInt(1000)) : DE_SEMPRE;
 		deFora = baralho(povos.stream().filter(p -> !daqui.contains(p)).toList(), deUmPovo, sorte.nextInt(1000));
 		for (Oficio o : Oficio.DE_BANCA)
@@ -160,6 +163,11 @@ final class Vizinhos {
 		return -DA_PRACA;
 	}
 
+	/** O aprendiz daqui (sem povo nenhum no jogo, um morador qualquer). */
+	Pessoa aprendiz() {
+		return morador(-DA_PRACA);
+	}
+
 	Pessoa morador(int fila) {
 		final int lugar = Math.max(0, fila + DA_PRACA);
 		while (moradores.size() <= lugar)
@@ -178,7 +186,9 @@ final class Vizinhos {
 				c = outra;
 		}
 		usos.merge(c.nome(), fila < naPraca - DA_PRACA || fila >= 0 ? TEM_DONO : 0, Integer::sum);
-		return c.povo() == null ? new Pessoa(Oficio.MORADOR, c.deSempre(), "", NomesDeGente.novo(Oficio.MORADOR, c.deSempre(), semente + fila * 7919L, nomes))
+		final Pessoa p = c.povo() == null ? new Pessoa(Oficio.MORADOR, c.deSempre(), "", NomesDeGente.novo(Oficio.MORADOR, c.deSempre(), semente + fila * 7919L, nomes))
 				: c.povo().pessoa(Oficio.MORADOR, c.corpo(), semente + (Oficio.DE_BANCA.size() + DA_PRACA + fila) * 7L, nomes);
+		// o primeiro da praça é o aprendiz. Quem estaria no lugar dele entrou na conta assim mesmo: as outras portas têm a gente que sempre tiveram
+		return fila == -DA_PRACA && terra != null ? Aprendizes.pessoa(terra, semente, nomes) : p;
 	}
 }

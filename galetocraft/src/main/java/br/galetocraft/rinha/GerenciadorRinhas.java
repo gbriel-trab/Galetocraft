@@ -695,6 +695,11 @@ public final class GerenciadorRinhas {
 			r.advs.forEach(c -> c.hp = Math.min(c.hp, 1));
 	}
 
+	/** Teste automático: as espécies da equipe adversária, na ordem dela. */
+	public static List<String> testeAdversarios(ServerPlayer p) {
+		return RINHAS.get(p.getUUID()) instanceof Rinha r ? r.advs.stream().map(c -> c.especie.id()).toList() : List.of();
+	}
+
 	/** Só para o teste automático: o mesmo com os seus (para conferir a derrota). */
 	public static void testeEnfraquecerSeus(ServerPlayer p) {
 		final Rinha r = RINHAS.get(p.getUUID());

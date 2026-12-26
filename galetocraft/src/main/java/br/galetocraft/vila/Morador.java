@@ -17,7 +17,7 @@ import org.jspecify.annotations.Nullable;
  * Quem mora: de dia está na rua, de prosa no largo, vendo as bancas, sentada ou passeando devagar; às vezes cuida da roça dos
  * fundos. À tardinha senta na calçada; com chuva ou de noite entra. Se tem Rinha na praça, vai para a beira da roda.
  */
-final class Morador extends Rotina {
+class Morador extends Rotina {
 	/** Só passeia até aqui de casa. */
 	private static final double PERTO = 52;
 	/** Quem assiste a uma Rinha fica fora da roda e da arquibancada, mas não longe. */
@@ -44,7 +44,7 @@ final class Morador extends Rotina {
 		return (hora > 22900 + sorte / 3 || hora < 12800 + sorte) && !Povo.chove(mundo, casa.getBlockPos());
 	}
 
-	private static boolean ehTarde(int hora) {
+	static boolean ehTarde(int hora) {
 		return hora >= TARDINHA && hora < MADRUGADA;
 	}
 
@@ -79,7 +79,7 @@ final class Morador extends Rotina {
 		return nosFundos && l.size() > 1 ? l.subList(1, l.size()) : l;
 	}
 
-	private void chegouEm(Marca.Lugar l, int ticks) {
+	void chegouEm(Marca.Lugar l, int ticks) {
 		parou(l.onde());
 		ficar(ticks);
 		eu.trabalhar(l.tipo().equals("quintal"));
@@ -145,7 +145,7 @@ final class Morador extends Rotina {
 	}
 
 	/** De alguns lugares sorteados num anel em volta deste ponto, o que tem mais espaço em volta. */
-	private Marca.@Nullable Lugar maisVazio(ServerLevel mundo, Vec3 meio, double de, double ate) {
+	Marca.@Nullable Lugar maisVazio(ServerLevel mundo, Vec3 meio, double de, double ate) {
 		BlockPos melhor = null;
 		double folga = 1.9;
 		for (int i = 0; i < 12; i++) {

@@ -164,7 +164,7 @@ final class Povo {
 	}
 
 	private static boolean darLugar(ServerLevel mundo, LugarMemoria casa) {
-		final PovoEntity quem = quemSai(acordados(mundo).stream().filter(p -> p.rotina instanceof Morador).toList(), p -> daVila(p.rotina.casa), daVila(casa),
+		final PovoEntity quem = quemSai(acordados(mundo).stream().filter(p -> p.rotina instanceof Morador && !(p.rotina instanceof Aprendiz)).toList(), p -> daVila(p.rotina.casa), daVila(casa),
 				casa.oficio() != null, p -> Estrada.avistado(mundo, p.getEyePosition(), DadosDaVila.SOMEM));
 		if (quem == null)
 			return false;
@@ -184,7 +184,7 @@ final class Povo {
 		p.definir(casa.quem(vaga));
 		if (casa.vila() != null)
 			p.morar(casa.vila().estilo(), casa.vila().praca());
-		p.rotina = oficio == null ? new Morador(p, casa, vaga) : new Vendedor(p, casa, vaga);
+		p.rotina = oficio != null ? new Vendedor(p, casa, vaga) : Aprendizes.ehAprendiz(p.cara()) ? new Aprendiz(p, casa, vaga) : new Morador(p, casa, vaga);
 		p.snapTo(onde.x, onde.y, onde.z, giro, 0);
 		p.setYBodyRot(giro);
 		p.setYHeadRot(giro);

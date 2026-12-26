@@ -1,0 +1,78 @@
+"""As fitas dos aprendizes: quem vence cinco vezes o aprendiz de uma vila ganha um desenho da terra dele. Povo novo põe o dele aqui."""
+import math
+
+from gerar_estandarte import Carimbo
+
+
+def arco(x, y, rx, ry, de, ate, n=24):
+    """Pontos de um arco, em graus: 0 = direita, 90 = cima."""
+    return [(x + rx * math.cos(math.radians(de + (ate - de) * k / n)), y - ry * math.sin(math.radians(de + (ate - de) * k / n))) for k in range(n + 1)]
+
+
+def estepe():
+    """A tenda redonda, com o anel do alto, as cintas e a porta."""
+    c = Carimbo()
+    c.forma([(3, 16.4), (29, 16.4), (28, 28), (4, 28)])                          # a parede de feltro
+    c.forma([(1.6, 16.8)] + arco(16, 17, 14.4, 10.6, 168, 12) + [(30.4, 16.8)])  # o telhado
+    c.forma([(12.4, 5), (19.6, 5), (20.6, 8.4), (11.4, 8.4)])                    # o anel do alto
+    c.risco([(10.6, 8.8), (21.4, 8.8)], 1.1, 0)
+    c.risco([(1, 17), (31, 17)], 1.1, 0)
+    for de, ate in (((13, 9.4), (6.4, 16.6)), ((19, 9.4), (25.6, 16.6))):        # as cordas
+        c.risco([de, ate], 1, 0)
+    for a in ((4, 21.6), (4, 25)):                                               # as cintas
+        c.risco([a, (28, a[1])], .9, 0)
+    c.forma([(11, 18), (21, 18), (21, 28), (11, 28)], 0)
+    c.forma([(12.2, 19.2), (19.8, 19.2), (19.8, 28), (12.2, 28)])                # a porta de duas folhas
+    c.risco([(16, 19.4), (16, 28)], .9, 0)
+    c.bola(14.4, 23.8, .7, cor=0)
+    c.bola(17.6, 23.8, .7, cor=0)
+    return c
+
+
+def nilo():
+    """O barco de junco com a vela aberta, em cima da água."""
+    c = Carimbo()
+    c.forma([(1, 10.6), (4.6, 9.4)] + arco(16, 13.4, 11, 8.6, 188, 352) + [(27.4, 9.4), (31, 10.6)] + arco(16, 13.4, 14, 13.6, 350, 190))  # o casco, de pontas levantadas
+    for x in (9.6, 22.4):                                                        # as amarras dos juncos
+        c.risco([(x, 18), (x + (x - 16) * .16, 27)], .9, 0)
+    c.risco([(16, 2), (16, 24)], 1.4)
+    c.forma([(8.4, 3.6), (23.6, 3.6), (22, 16.4), (10, 16.4)])                   # a vela
+    c.risco([(8, 6.2), (24, 6.2)], .9, 0)
+    c.risco([(9, 9.8), (23, 9.8)], .9, 0)
+    c.risco([(9.4, 13.4), (22.6, 13.4)], .9, 0)
+    c.risco([(2 + k, 29.4 + .8 * math.sin(k * 1.15)) for k in range(29)], 1.3)   # a água
+    return c
+
+
+def edo():
+    """O leque aberto, com o papel em dobras, a barra de cima e as varetas."""
+    c = Carimbo()
+    x, y = 16, 24
+    def raio(graus, de, ate, largura, cor=255):
+        a = math.radians(graus)
+        c.risco([(x + de * math.cos(a), y - de * math.sin(a)), (x + ate * math.cos(a), y - ate * math.sin(a))], largura, cor)
+    c.forma(arco(x, y, 15.2, 17, 168, 12) + arco(x, y, 7.6, 8.4, 12, 168))       # o papel
+    for graus in (42, 66, 90, 114, 138):                                         # as dobras
+        raio(graus, 8.6, 14.6, .9, 0)
+    for graus in (14, 52, 90, 128, 166):                                         # as varetas
+        raio(graus, 0, 8.6, 1.4)
+    c.bola(x, y + .6, 2.4)
+    c.bola(x, y + .6, .8, cor=0)
+    return c
+
+
+def amanha():
+    """O broto na cúpula de vidro."""
+    c = Carimbo()
+    c.risco([(2.6, 25)] + arco(16, 14.4, 13.4, 13, 180, 0) + [(29.4, 25)], 1.4)  # o vidro
+    c.forma([(1, 25.4), (31, 25.4), (29.4, 30.4), (2.6, 30.4)])                  # o pé
+    c.risco([(5, 28), (27, 28)], .9, 0)
+    c.risco([(16, 25), (16, 13.6)], 1.8)                                         # o talo
+    c.forma([(16, 18.6), (13, 18.4), (9.4, 16), (7.6, 11.6), (12, 12.2), (15, 14.8)])       # a folha de cá, e a de lá
+    c.forma([(16, 14.6), (16.8, 10.6), (19.6, 7.6), (24.4, 7), (23, 11.6), (19.8, 14.2)])
+    c.risco([(13.6, 16.4), (10.6, 13.8)], .8, 0)
+    c.risco([(18.6, 12), (21.6, 9.2)], .8, 0)
+    return c
+
+
+TROFEUS = {"povo_estepe": estepe, "povo_nilo": nilo, "povo_edo": edo, "povo_amanha": amanha}

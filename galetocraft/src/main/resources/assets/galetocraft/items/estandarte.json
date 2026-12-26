@@ -131,6 +131,34 @@
 				}
 			},
 			{
+				"when": "povo_estepe",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/povo_estepe"
+				}
+			},
+			{
+				"when": "povo_nilo",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/povo_nilo"
+				}
+			},
+			{
+				"when": "povo_edo",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/povo_edo"
+				}
+			},
+			{
+				"when": "povo_amanha",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/povo_amanha"
+				}
+			},
+			{
 				"when": "galeto_axococo",
 				"model": {
 					"type": "minecraft:model",

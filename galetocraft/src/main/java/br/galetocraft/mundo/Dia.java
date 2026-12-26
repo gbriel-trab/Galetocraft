@@ -6,6 +6,7 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import br.galetocraft.GaletocraftMod;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.server.level.ServerLevel;
 
 /**
@@ -34,8 +35,13 @@ public final class Dia {
 
 	private Dia() {}
 
-	/** Só carregar a classe já registra a {@link #CONTA}: sem isto antes de o mundo abrir, o Fabric joga fora a conta salva. */
-	public static void registrar() {}
+	/** Antes de o mundo abrir, ou o Fabric joga fora a {@link #CONTA} salva. A conta anda mesmo se ninguém perguntar: há quem espere dois dias. */
+	public static void registrar() {
+		ServerTickEvents.END_SERVER_TICK.register(s -> {
+			if (s.getTickCount() % 100 == 0)
+				hoje(s.overworld());
+		});
+	}
 
 	/** O número de hoje. Só serve para comparar com outro que ele deu: igual = ainda é o mesmo dia. */
 	public static long hoje(ServerLevel mundo) {

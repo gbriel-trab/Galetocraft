@@ -30,6 +30,7 @@ import br.galetocraft.rinha.Desafio;
 import br.galetocraft.rinha.EventosRinha;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.texto.Textos;
+import br.galetocraft.vila.Aprendizes;
 import br.galetocraft.vila.Estrada;
 import br.galetocraft.vila.PovoEntity;
 import br.galetocraft.vila.Povos;
@@ -108,7 +109,7 @@ public final class Galistas {
 
 	/** Um galeto dele, como aparece na conversa. */
 	public record Galeto(String especie, int nivel) {
-		static final StreamCodec<ByteBuf, Galeto> CODEC = StreamCodec.composite(ByteBufCodecs.STRING_UTF8, Galeto::especie, ByteBufCodecs.VAR_INT,
+		public static final StreamCodec<ByteBuf, Galeto> CODEC = StreamCodec.composite(ByteBufCodecs.STRING_UTF8, Galeto::especie, ByteBufCodecs.VAR_INT,
 				Galeto::nivel, Galeto::new);
 	}
 
@@ -183,7 +184,8 @@ public final class Galistas {
 	static GalistaEntity trazer(ServerPlayer p) {
 		final RandomSource rnd = p.getRandom();
 		final DadosGalista d = DadosGalista.get();
-		return chegar(p, d.quemVem(Povos.todos(), rnd), TimeGalista.sortear(EquipeTreinador.de(p).equipe(), d, rnd), null);
+		final DadosGalista.Pessoa conhecido = Aprendizes.naEstrada(p, rnd);
+		return chegar(p, conhecido != null ? conhecido : d.quemVem(Povos.todos(), rnd), TimeGalista.sortear(EquipeTreinador.de(p).equipe(), d, rnd), null);
 	}
 
 	/**

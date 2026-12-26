@@ -124,6 +124,11 @@ abstract class Rotina {
 	/** Os cumprimentos desta hora ("dia", "tarde", "noite", "chuva", "rinha"), ou null se ela só acena. */
 	abstract @Nullable String oi(ServerLevel mundo, int hora);
 
+	/** Está com outra coisa, que não é o dia dela (uma Rinha)? A rotina espera. Perguntado a cada tick. */
+	boolean ocupada(ServerLevel mundo, long agora) {
+		return false;
+	}
+
 	/** O ponto ou o assento em que ela está, ou para onde vai. */
 	@Nullable BlockPos lugar() {
 		return lugar;
@@ -174,6 +179,8 @@ abstract class Rotina {
 			eu.discard();
 			return;
 		}
+		if (ocupada(mundo, agora))
+			return;
 		if (!voltando && passo != Passo.PUXANDO && (agora + eu.getId()) % 20 == 0 && acabouODia(mundo, Povo.hora(mundo)))
 			voltarParaCasa(mundo);
 		switch (passo) {
@@ -564,6 +571,17 @@ abstract class Rotina {
 			d.setOpen(null, mundo, b, p.batente(), aberta);
 	}
 
+	/** Larga o que fazia, sentada ou no meio de uma porta, e fica de pé onde estiver: outra parte do jogo vai cuidar dela. */
+	void soltar() {
+		fechar();
+		separar();
+		eu.sentar(false);
+		eu.setNoGravity(false);
+		eu.getNavigation().stop();
+		parou(eu.blockPosition());
+		ficar(0);
+	}
+
 	/** Ela some no meio de uma porta (todos foram embora): a porta não fica aberta, e o galeto dela vai junto. */
 	void fechar() {
 		if (compadre != null)
@@ -667,7 +685,7 @@ abstract class Rotina {
 	}
 
 	/** Quem está por perto: a companhia dela, ou alguém que passa e ainda não ganhou um bom-dia. */
-	private void reparar(ServerLevel mundo, long agora) {
+	void reparar(ServerLevel mundo, long agora) {
 		final ServerPlayer p = perto(mundo);
 		olhado = !parada() ? null : par != null && par.eu.closerThan(eu, 2 * JUNTAS) ? par.eu : p != null ? p : distracao(agora);
 		if (companhia() != null)

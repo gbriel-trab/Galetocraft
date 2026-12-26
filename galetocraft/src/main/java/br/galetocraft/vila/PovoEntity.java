@@ -1,5 +1,6 @@
 package br.galetocraft.vila;
 
+import java.util.Optional;
 import java.util.function.BiConsumer;
 
 import br.galetocraft.entidade.GaloEntity;
@@ -41,6 +42,8 @@ public class PovoEntity extends GenteEntity {
 	private static final EntityDataAccessor<Byte> ESTADO = SynchedEntityData.defineId(PovoEntity.class, EntityDataSerializers.BYTE);
 	/** O que ela está dizendo (vazio = calada). Vai pronto, na língua de cada um: é um Component. */
 	private static final EntityDataAccessor<Component> FALA = SynchedEntityData.defineId(PovoEntity.class, EntityDataSerializers.COMPONENT);
+	/** O meio da praça da vila do aprendiz: com ele, o computador de cada um sabe que roupa mostrar. Vazio em todos os outros. */
+	private static final EntityDataAccessor<Optional<BlockPos>> PRACA = SynchedEntityData.defineId(PovoEntity.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
 	private static final int SENTADO = 1, ACENANDO = 2, TRABALHANDO = 4, GESTICULANDO = 8;
 	private static final int TICKS_FALA = 100;
 
@@ -83,6 +86,7 @@ public class PovoEntity extends GenteEntity {
 		b.define(CARA, "");
 		b.define(ESTADO, (byte) 0);
 		b.define(FALA, Component.empty());
+		b.define(PRACA, Optional.empty());
 	}
 
 	// ---------------------------------------------------------------- quem é
@@ -123,6 +127,13 @@ public class PovoEntity extends GenteEntity {
 	public void morar(String estilo, BlockPos vila) {
 		this.estilo = estilo;
 		this.vila = vila.immutable();
+		if (Aprendizes.ehAprendiz(cara()))
+			entityData.set(PRACA, Optional.of(this.vila));
+	}
+
+	/** {@link #PRACA} */
+	public Optional<BlockPos> pracaDoAprendiz() {
+		return entityData.get(PRACA);
 	}
 
 	/** O estilo da vila dela; vazio = de passagem. Só no servidor. */
@@ -219,7 +230,11 @@ public class PovoEntity extends GenteEntity {
 		if (mao == InteractionHand.MAIN_HAND && jogador instanceof ServerPlayer s) {
 			if (rotina != null)
 				rotina.conversar(s);
-			if (rotina == null || !Quadro.clicou(s, this))
+			if (rotina != null && Quadro.clicou(s, this))
+				return InteractionResult.SUCCESS;
+			if (rotina instanceof Aprendiz a)
+				Aprendizes.clicar(s, a);
+			else
 				aoClicar.accept(s, this);
 		}
 		return InteractionResult.SUCCESS;

@@ -1,10 +1,12 @@
 package br.galetocraft.client.vila;
 
 import br.galetocraft.client.tela.AvisoDaVila;
+import br.galetocraft.client.tela.TelaAprendiz;
 import br.galetocraft.client.tela.TelaQuadro;
 import br.galetocraft.client.vila.passagem.Peca;
 import br.galetocraft.client.vila.passagem.TendaRenderer;
 import br.galetocraft.client.vila.passagem.ViajanteRenderer;
+import br.galetocraft.vila.Aprendizes;
 import br.galetocraft.vila.PlacaBlock;
 import br.galetocraft.vila.PovoEntity;
 import br.galetocraft.vila.Quadro;
@@ -32,5 +34,6 @@ public final class VilasCliente {
 		AvisoDaVila.registrar();
 		CoisaNaTela.registrar();
 		ClientPlayNetworking.registerGlobalReceiver(Quadro.Mostra.TIPO, (m, ctx) -> TelaQuadro.receber(m));
+		ClientPlayNetworking.registerGlobalReceiver(Aprendizes.Abrir.TIPO, (a, ctx) -> ctx.client().setScreen(new TelaAprendiz(a)));
 	}
 }

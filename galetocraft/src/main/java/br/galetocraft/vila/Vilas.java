@@ -86,6 +86,7 @@ public final class Vilas {
 		PayloadTypeRegistry.playS2C().register(Achou.TIPO, Achou.CODEC);
 		Povo.registrar();
 		Compadre.registrar();
+		Aprendizes.registrar();
 		Coro.registrar();
 		Calcamento.registrar();
 		ChaoDoLugar.registrar();

@@ -11,6 +11,7 @@ import br.galetocraft.client.Balao;
 import br.galetocraft.client.gente.CorpoDeGente;
 import br.galetocraft.client.gente.GenteRenderer;
 import br.galetocraft.client.gente.ModeloDeGente;
+import br.galetocraft.vila.Aprendizes;
 import br.galetocraft.vila.Oficio;
 import br.galetocraft.vila.PovoDoMundo;
 import br.galetocraft.vila.PovoEntity;
@@ -21,6 +22,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
@@ -121,8 +123,10 @@ public class PovoRenderer extends GenteRenderer<PovoEntity, PovoRenderer.Estado,
 		for (Oficio o : Oficio.values())
 			for (int i = 0; i < o.corpos; i++)
 				registrar(deSempre(o, i));
-		for (PovoDoMundo povo : Povos.todos())
+		for (PovoDoMundo povo : Povos.todos()) {
 			povo.gente().forEach(c -> registrar(doMundo(c.cara())));
+			Aprendizes.caras(povo).forEach(cara -> registrar(doMundo(cara)));
+		}
 	}
 
 	private static void registrar(String quem) {
@@ -130,6 +134,11 @@ public class PovoRenderer extends GenteRenderer<PovoEntity, PovoRenderer.Estado,
 			CORPOS.put(quem, ModeloDeGente.registrar(quem.substring(0, quem.indexOf('/')), quem.substring(quem.indexOf('/') + 1)));
 		else
 			GaletocraftMod.LOGGER.error("Falta o corpo de {}", quem);
+	}
+
+	/** O aprendiz de uma vila se veste conforme o tanto que já treinou com quem está olhando. */
+	private static String cara(PovoEntity pessoa) {
+		return pessoa.pracaDoAprendiz().map(praca -> Aprendizes.vestidoPara(Minecraft.getInstance().player, pessoa.cara(), GlobalPos.of(pessoa.level().dimension(), praca))).orElse(pessoa.cara());
 	}
 
 	private static String deSempre(Oficio oficio, int corpo) {
@@ -163,7 +172,7 @@ public class PovoRenderer extends GenteRenderer<PovoEntity, PovoRenderer.Estado,
 	@Override
 	public void extractRenderState(PovoEntity pessoa, Estado estado, float tick) {
 		super.extractRenderState(pessoa, estado, tick);
-		final String dela = deSempre(pessoa.oficio(), pessoa.corpo()), doPovo = doMundo(pessoa.cara());
+		final String dela = deSempre(pessoa.oficio(), pessoa.corpo()), doPovo = doMundo(cara(pessoa));
 		estado.quem = CORPOS.containsKey(doPovo) ? doPovo : CORPOS.containsKey(dela) ? dela : PADRAO;
 		estado.oficio = pessoa.oficio();
 		estado.alto = Math.max(1.9f, corpo(estado).alto());

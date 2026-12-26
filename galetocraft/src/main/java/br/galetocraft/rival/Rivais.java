@@ -190,6 +190,12 @@ public final class Rivais {
 		return x != null && x.dono().equals(jogador.getUUID());
 	}
 
+	/** Há um rival de topete à espera deste jogador, em algum lugar? */
+	public static boolean espera(ServerPlayer jogador) {
+		final Espera e = esperas(jogador.level().getServer()).get(jogador.getUUID());
+		return e != null && !e.prazo().passou(jogador.level().getServer().overworld());
+	}
+
 	private static boolean ehDono(AttachmentTarget galeto, ServerPlayer jogador) {
 		final Rixa x = galeto.getAttached(RIXA);
 		return x != null && x.dono().equals(jogador.getUUID());

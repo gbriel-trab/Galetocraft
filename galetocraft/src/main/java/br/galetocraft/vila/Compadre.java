@@ -3,11 +3,14 @@ package br.galetocraft.vila;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import java.util.WeakHashMap;
 import java.util.stream.IntStream;
 import java.util.stream.StreamSupport;
 
 import br.galetocraft.captura.Apelidos;
+import br.galetocraft.captura.EquipeTreinador;
+import br.galetocraft.captura.Memoria;
 import br.galetocraft.casa.ColoFichas;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
@@ -96,14 +99,14 @@ public final class Compadre {
 		});
 	}
 
-	/** O galeto desta pessoa, ou null se ela não tem: um em cada tantos moradores (as crianças, metade) e quem vende o que pede ajuda. */
+	/** O galeto desta pessoa, ou null se ela não tem: um em cada tantos moradores (as crianças, metade), o aprendiz e quem vende o que pede ajuda. */
 	static @Nullable Compadre de(Rotina dela) {
 		final LugarMemoria casa = dela.casa;
 		if (casa.vila() == null)
 			return null;
 		final RandomSource sorte = RandomSource.create(HashCommon.murmurHash3(casa.semente(dela.vaga) ^ 0xC04BAD5EL));
 		final DadosDaVila.Parceria banca = casa.oficio() == null ? null : DadosDaVila.parceria(casa.oficio());
-		if (casa.oficio() != null ? banca == null : sorte.nextInt(dela.crianca() ? 2 : DadosDaVila.COMPADRES) > 0)
+		if (casa.oficio() != null ? banca == null : sorte.nextInt(dela.crianca() ? 2 : DadosDaVila.COMPADRES) > 0 && !(dela instanceof Aprendiz))
 			return null;
 		final List<String> quais = banca != null ? banca.galetos() : deRua(DadosDaVila.galetos(casa.vila().estilo()));
 		final Especie e = DadosGaletocraft.get().especie(quais.get(sorte.nextInt(quais.size())));
@@ -124,6 +127,13 @@ public final class Compadre {
 
 	@Nullable GaloEntity corpo() {
 		return corpo == null || corpo.isRemoved() ? null : corpo;
+	}
+
+	/** Este mesmo galeto, neste nível, para lutar por quem mora com ele. */
+	EquipeTreinador.Guardado paraARinha(int nivel) {
+		final Individuo quem = individuo.copia();
+		quem.definirNivel(nivel);
+		return new EquipeTreinador.Guardado(UUID.randomUUID(), especie, quem, Memoria.NOVA.comApelido(apelido));
 	}
 
 	boolean deBanca() {
