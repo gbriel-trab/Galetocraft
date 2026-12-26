@@ -10,6 +10,9 @@ import java.util.Objects;
 import java.util.Random;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.IntBinaryOperator;
+import java.util.function.Predicate;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import br.galetocraft.GaletocraftMod;
@@ -81,7 +84,8 @@ public final class VelhoDoFim {
 	/** Para que lados da ilha ele pode ficar, em graus: sempre entre duas das torres, que ficam de 36 em 36. O primeiro é o de quem o vê de costas ao chegar. */
 	private static final int[] LADOS = { 162, 198, 126, 234, 90, 270, 54, 306 };
 	/** A folga de cada canto em que se procura chão, e até onde dali se ajeita o lugar das duas pedras e da roda. */
-	private static final int FOLGA = 8, AJEITA = 5;
+	static final int FOLGA = 8;
+	private static final int AJEITA = 5;
 	/** Em quantas passadas (de 5 ticks) ele tem de estar de volta à pedra, andando. */
 	private static final int VOLTA = 40;
 	private static final List<String> NO_FIM = List.of("#minecraft:is_end");
@@ -294,39 +298,38 @@ public final class VelhoDoFim {
 		final BlockPos antes = principal.getAttached(LUGAR);
 		if (antes != null && (!fim.isPositionEntityTicking(antes) || Clareira.serve(fim, antes)))
 			return antes;
-		for (int longe : N.longe())
-			for (int lado : LADOS) {
-				final double a = Math.toRadians(lado);
-				final BlockPos canto = BlockPos.containing(Math.cos(a) * longe, 64, Math.sin(a) * longe);
-				if (!Clareira.chegou(fim, canto, FOLGA))
-					return null; // sempre o mesmo lugar, venha a pessoa de onde vier
-				final BlockPos achou = Clareira.escolher(fim, canto, FOLGA, NO_FIM, false);
-				if (achou == null)
-					continue;
-				final BlockPos onde = ajeitar(fim, achou);
-				if (onde == null)
-					continue;
-				principal.setAttached(LUGAR, onde);
-				return onde;
-			}
+		for (BlockPos canto : cantos()) {
+			if (!Clareira.chegou(fim, canto, FOLGA))
+				return null; // sempre o mesmo lugar, venha a pessoa de onde vier
+			final BlockPos achou = Clareira.escolher(fim, canto, FOLGA, NO_FIM, false), onde = achou == null ? null : ajeitar((x, z) -> chao(fim, x, z), b -> Clareira.serve(fim, b), achou);
+			if (onde == null)
+				continue;
+			principal.setAttached(LUGAR, onde);
+			return onde;
+		}
 		return null;
 	}
 
+	/** Os cantos da ilha em que ele pode ficar, do melhor para o pior. */
+	static List<BlockPos> cantos() {
+		return N.longe().stream().flatMap(longe -> IntStream.of(LADOS).mapToObj(lado -> BlockPos.containing(Math.cos(Math.toRadians(lado)) * longe, 64, Math.sin(Math.toRadians(lado)) * longe))).toList();
+	}
+
 	/** Perto daqui, onde as duas pedras e a roda riscada ficam no mesmo chão; null = em lugar nenhum. */
-	private static @Nullable BlockPos ajeitar(ServerLevel fim, BlockPos meio) {
+	static @Nullable BlockPos ajeitar(IntBinaryOperator chao, Predicate<BlockPos> serve, BlockPos meio) {
 		final List<BlockPos> perto = new ArrayList<>();
 		for (int x = -AJEITA; x <= AJEITA; x++)
 			for (int z = -AJEITA; z <= AJEITA; z++)
-				perto.add(new BlockPos(meio.getX() + x, chao(fim, meio.getX() + x, meio.getZ() + z), meio.getZ() + z));
-		return perto.stream().sorted(Comparator.comparingDouble(b -> b.distSqr(meio))).filter(b -> Clareira.serve(fim, b) && plano(fim, b)).findFirst().orElse(null);
+				perto.add(new BlockPos(meio.getX() + x, chao.applyAsInt(meio.getX() + x, meio.getZ() + z), meio.getZ() + z));
+		return perto.stream().sorted(Comparator.comparingDouble(b -> b.distSqr(meio))).filter(b -> serve.test(b) && plano(chao, b)).findFirst().orElse(null);
 	}
 
-	private static boolean plano(ServerLevel fim, BlockPos b) {
+	private static boolean plano(IntBinaryOperator chao, BlockPos b) {
 		final double a = Math.toRadians(frente(b));
 		for (double f = -1; f <= 4; f++)
 			for (double e = -1.5; e <= 2.5; e++) {
 				final double x = b.getX() + 0.5 - Math.sin(a) * f + Math.cos(a) * e, z = b.getZ() + 0.5 + Math.cos(a) * f + Math.sin(a) * e;
-				if (chao(fim, (int) Math.floor(x), (int) Math.floor(z)) != b.getY())
+				if (chao.applyAsInt((int) Math.floor(x), (int) Math.floor(z)) != b.getY())
 					return false;
 			}
 		return true;

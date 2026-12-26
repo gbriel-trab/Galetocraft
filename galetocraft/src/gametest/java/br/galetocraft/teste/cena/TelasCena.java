@@ -17,16 +17,19 @@ import java.util.stream.IntStream;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import br.galetocraft.captura.Descobertas;
-import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
+import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.captura.QuadrosDasAlas;
 import br.galetocraft.casa.Moradores;
+import br.galetocraft.chefe.AcessoVelho;
 import br.galetocraft.chefe.DeTodos;
 import br.galetocraft.chefe.Ruinas;
+import br.galetocraft.chefe.VelhoDoFim;
 import br.galetocraft.client.mapa.Mapa;
 import br.galetocraft.client.tela.*;
 import br.galetocraft.client.tela.TelaPrancheta;
 import br.galetocraft.client.tela.TelaQuadro;
+import br.galetocraft.client.tela.TelaVelho;
 import br.galetocraft.comercio.Comercio;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
@@ -40,9 +43,9 @@ import br.galetocraft.galista.GalistaEntity;
 import br.galetocraft.galista.Galistas;
 import br.galetocraft.itens.ItemDeRinha;
 import br.galetocraft.jogador.Recados;
-import br.galetocraft.lacos.LugaresDoMato;
 import br.galetocraft.lacos.LugaresDoMato.Reduto;
 import br.galetocraft.lacos.LugaresDoMato.Solto;
+import br.galetocraft.lacos.LugaresDoMato;
 import br.galetocraft.lacos.Redutos;
 import br.galetocraft.lacos.Troca;
 import br.galetocraft.mapa.Notas;
@@ -323,6 +326,43 @@ public final class TelasCena implements CenaNoJogo {
 		ruinas();
 		deTodos("mutirao:castoroco", 1.5f, 1);
 		deTodos("insone:frankoco", 1, 0.64f);
+		velho();
+	}
+
+	/** A conversa com o velho do Fim: a primeira, a do meio, a de quem já fez tudo, as três folhas de quem vai num pedido e a dos presentes. */
+	private void velho() {
+		final int corpo = palco.noServidor(p -> AcessoVelho.sentado((net.minecraft.server.level.ServerLevel) p.level(), p.blockPosition().north(3), 180).getId());
+		palco.esperar(5);
+		final List<String> bando = List.of("cocorak", "frankoco", "castoroco", "salambrasa", "libeloco"), povos = Povos.todos().stream().map(PovoDoMundo::id).toList(), tres = List.of("taturico", "vagalo", "espinhoco");
+		final List<java.util.UUID> meus = palco.noServidor(p -> EquipeTreinador.de(p).equipe().stream().limit(3).map(Guardado::id).toList());
+		velho("velho_primeira", new VelhoDoFim.Livro(0, List.of(), false, 0, -1, -1, 0, true), new VelhoDoFim.Abrir(corpo, "", bando, false, "caipiras", false, tres, List.of(), List.of(), "", List.of(), VelhoDoFim.Vez.CLICOU), "");
+		velho("velho", new VelhoDoFim.Livro(4, povos.subList(0, 3), false, 1, 3, 3, 3, true), new VelhoDoFim.Abrir(corpo, "sem_troca", bando, true, "sorteio", true, tres, List.of(), meus, povos.get(4), List.of(), VelhoDoFim.Vez.CLICOU), "");
+		velho("velho_tudo", new VelhoDoFim.Livro(23, povos, true, 7, 3, 3, 3, true), new VelhoDoFim.Abrir(corpo, "sem_repetir", List.of("quetzalcoco", "wukoco", "sirenoco", "cabacoco", "renacoco"), true, "mesmo_elemento", true, List.of("carangoco", "cocorvolt", "morcegalo"), List.of(), List.of(), "",
+				List.of(), VelhoDoFim.Vez.CLICOU), "");
+		velho("velho_quem", new VelhoDoFim.Livro(4, List.of(), false, 1, 3, -1, 3, true), new VelhoDoFim.Abrir(corpo, "chuva", bando, false, "mesmo_elemento", false, tres, List.of(), List.of(), "", List.of(), VelhoDoFim.Vez.CLICOU), "aceitar");
+		velho("velho_emprestados", new VelhoDoFim.Livro(4, List.of(), false, 1, 3, -1, 3, true), new VelhoDoFim.Abrir(corpo, "chuva", bando, false, "emprestados", false, tres, List.of("quartzalo", "mariposoco", "carangoco"), List.of(), "", List.of(),
+				VelhoDoFim.Vez.CLICOU), "aceitar");
+		velho("velho_sorteio", new VelhoDoFim.Livro(4, List.of(), false, 1, 3, -1, 3, true), new VelhoDoFim.Abrir(corpo, "chuva", bando, false, "sorteio", false, tres, List.of(), meus, "", List.of(), VelhoDoFim.Vez.CLICOU), "aceitar");
+		final List<net.minecraft.world.item.ItemStack> presentes = java.util.stream.Stream.of("pena_primeira:2", "batata_de_tres_cores:4", "angu_reforcado:3").map(x -> new net.minecraft.world.item.ItemStack(
+				net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(br.galetocraft.GaletocraftMod.id(x.split(":")[0])), Integer.parseInt(x.split(":")[1]))).toList();
+		velho("velho_presente", new VelhoDoFim.Livro(6, povos.subList(0, 5), false, 1, 3, -1, 3, true), new VelhoDoFim.Abrir(corpo, "devagar", bando, true, "doze", false, tres.subList(0, 2), List.of(), List.of(), povos.get(5), presentes,
+				VelhoDoFim.Vez.VOLTOU), "");
+		velho("velho_presente_depois", new VelhoDoFim.Livro(6, povos.subList(0, 5), false, 1, 3, -1, 3, true), new VelhoDoFim.Abrir(corpo, "devagar", bando, true, "em_pe", false, tres.subList(0, 2), List.of(), List.of(), povos.get(5), presentes,
+				VelhoDoFim.Vez.VOLTOU), "depois");
+		palco.fazerNoServidor(p -> {
+			VelhoDoFim.testeLivro(p, VelhoDoFim.Livro.NOVO);
+			p.level().getEntity(corpo).discard();
+		});
+	}
+
+	/** Esta conversa, com este livro; {@code botao}: o que se clica antes de olhar. */
+	private void velho(String nome, VelhoDoFim.Livro livro, VelhoDoFim.Abrir a, String botao) {
+		palco.fazerNoServidor(p -> VelhoDoFim.testeLivro(p, livro));
+		palco.esperar(3);
+		tela(nome, () -> new TelaVelho(a), t -> {
+			if (!botao.isEmpty())
+				tocar(botao);
+		});
 	}
 
 	/** A placa de um Dono: a de quem nunca o venceu e a da revanche do mesmo dia, com o prêmio já ganho. */

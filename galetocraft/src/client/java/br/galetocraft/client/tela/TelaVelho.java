@@ -215,7 +215,7 @@ public class TelaVelho extends TelaBase {
 		g.renderOutline(x, y, DELE_L, alto, COR_BORDA_FRACA);
 		if (!a.presentes().isEmpty()) {
 			botao(g, "presentes", x + 5, y + alto - BOTAO_A - 5, DELE_L - 10, BOTAO_A, Textos.s("velho.tela.tem_presente"), true, mx, my, () -> folha = Folha.PRESENTE);
-			g.drawCenteredString(font, Textos.s("velho.tela.presente"), x + DELE_L / 2, y + 12, Terreiro.DOURADO);
+			g.drawCenteredString(font, Textos.s("velho.tela.um_presente"), x + DELE_L / 2, y + 12, Terreiro.DOURADO);
 			return;
 		}
 		final int vitorias = livro().vitorias();
