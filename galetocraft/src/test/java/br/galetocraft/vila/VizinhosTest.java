@@ -81,11 +81,12 @@ class VizinhosTest {
 		assertEquals(devia, soma / 300, 0.03, "e quem cozinha é sempre dali");
 	}
 
-	/** Nas vilas de sempre, metade. */
+	/** Nas vilas de sempre, metade (o aprendiz é um a mais, sempre do mundo). */
 	@Test
 	void nasVilasDeSempreMetadeVeioDoMundo() {
 		for (int v = 0; v < 300; v++) {
 			final List<Pessoa> l = todos(new Vizinhos(vila(v, "fazenda", "cidade"), QUINZE), v);
+			assertTrue(l.removeIf(p -> Aprendizes.ehAprendiz(p.cara())), "vila " + v + " sem aprendiz");
 			final long doMundo = l.stream().filter(p -> !p.cara().isEmpty()).count();
 			assertEquals(l.size() * DadosDaVila.deFora("vila_de_sempre") / 10.0, doMundo, 3, "vila " + v + ", de " + l.size() + "; os 18 moradores de sempre acabam antes, e no lugar vem mais alguém do mundo");
 			assertTrue(l.stream().map(Pessoa::povo).distinct().count() > 10, "de muitos lugares");

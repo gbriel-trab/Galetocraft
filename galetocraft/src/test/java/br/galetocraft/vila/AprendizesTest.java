@@ -100,7 +100,7 @@ class AprendizesTest {
 		int mocas = 0, vilas = 0;
 		for (String estilo : DadosDaVila.estilos())
 			for (int v = 0; v < 120; v++) {
-				final Vila vila = vila(v, estilo, TAMANHOS.get(v % 3));
+				final Vila vila = vila(vilas, estilo, TAMANHOS.get(v % 3));
 				final Vizinhos gente = Vizinhos.de(vila);
 				final Pessoa quem = gente.aprendiz();
 				assertTrue(Aprendizes.ehAprendiz(quem.cara()), estilo + " " + v + ": " + quem);
@@ -257,7 +257,7 @@ class AprendizesTest {
 			final List<Guardado> lutaram = eu.subList(0, Math.min(eu.size(), 1 + sorte.nextInt(3)));
 			final List<Especie> dele = todas.subList(8, 9 + sorte.nextInt(3)).stream().map(DadosGaletocraft.get()::especie).toList();
 			final Component dica = Aprendizes.dica(eu, lutaram, dele);
-			assertNotNull(dica, "sempre há um elemento com vantagem: " + dele);
+			assertNotNull(dica, "sempre há o que dizer contra " + dele.stream().map(Especie::id).toList());
 			final var texto = (TranslatableContents) dica.getContents();
 			final String contra = (String) texto.getArgs()[1];
 			final Especie alvo = dele.stream().filter(e -> e.nome().equals(contra)).findFirst().orElseThrow();

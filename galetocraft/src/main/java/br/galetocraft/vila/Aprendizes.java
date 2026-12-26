@@ -14,6 +14,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
+import java.util.stream.Stream;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -420,18 +421,10 @@ public final class Aprendizes {
 				}
 		if (quem != null)
 			return Textos.t("aprendiz.dica.mande", Apelidos.nome(quem), contra.nome());
-		Elemento melhor = null;
-		double mais = 0;
-		for (Elemento x : Elemento.values()) {
-			final double soma = dele.stream().mapToDouble(e -> Math.log(forca(x, e))).sum();
-			if (x != Elemento.NEXO && soma > mais + 1e-6) {
-				melhor = x;
-				mais = soma;
-			}
-		}
-		if (melhor == null)
+		final Elemento qual = Stream.of(Elemento.values()).filter(x -> x != Elemento.NEXO && dele.stream().anyMatch(e -> forca(x, e) > 1))
+				.max(Comparator.comparingDouble(x -> dele.stream().mapToDouble(e -> Math.log(forca(x, e))).sum())).orElse(null);
+		if (qual == null)
 			return null;
-		final Elemento qual = melhor;
 		return Textos.t("aprendiz.dica.elemento", Textos.t("elemento." + qual.name().toLowerCase(Locale.ROOT)),
 				dele.stream().max(Comparator.comparingDouble(e -> forca(qual, e))).orElseThrow().nome());
 	}
