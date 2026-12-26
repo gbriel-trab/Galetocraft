@@ -126,6 +126,31 @@ class LinhaSoTest {
 		assertTrue(longos.isEmpty(), "" + longos);
 	}
 
+	/** O nome da vila no papel do pedido de outro dia, em letra miúda: até três linhas, e nenhuma palavra partida no meio. */
+	@Test
+	void oNomeDaVilaCabeNoPapelDeOutroDia() {
+		final TreeSet<String> longos = new TreeSet<>();
+		final int[] vistos = { 0 };
+		for (Lingua l : Lingua.values())
+			l.textos().forEach((molde, nome) -> {
+				final Matcher m = Pattern.compile("galetocraft\\.vila\\.nome\\.(?:([a-z]+)\\.)?(sitio|vila|cidade)\\.\\d+").matcher(molde);
+				if (!m.matches())
+					return;
+				l.textos().forEach((c, lugar) -> {
+					if (!c.matches("galetocraft\\.vila\\.lugar\\." + (m.group(1) == null ? "[a-z]+" : m.group(1)) + "\\.\\d+"))
+						return;
+					final String inteiro = nome.replace("%s", lugar);
+					vistos[0]++;
+					for (String palavra : inteiro.split(" "))
+						cabe(longos, l, palavra, 75);
+					if (linhas(inteiro, 75) > 3)
+						longos.add(l + " em " + linhas(inteiro, 75) + " linhas: " + inteiro);
+				});
+			});
+		assertTrue(longos.isEmpty(), longos.size() + ": " + longos);
+		assertTrue(vistos[0] > 1000, "só " + vistos[0] + " nomes conferidos");
+	}
+
 	/** O papel preso embaixo do quadro do largo não passa da beira dele, qualquer que seja o galeto da vez. */
 	@Test
 	void oAvisoDoQuadroCabeNaTabua() {
