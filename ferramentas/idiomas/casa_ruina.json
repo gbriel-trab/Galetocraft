@@ -1,0 +1,23 @@
+{
+  "casa.nome": ["A casa que não estava ali ontem", "The house that wasn't there yesterday"],
+  "casa.levanta": ["A casa abriu os olhos!", "The house opened its eyes!"],
+  "casa.abertura.1": ["Isto não é uma cabana: é um Cabacocó!", "This is no cabin: it is a Cabacocó!"],
+  "casa.abertura.2": ["Janela acesa, porta aberta: bata! Janela apagada, porta fechada: espere, que quem bate leva uma portada.", "Window lit, door open: strike! Window dark, door shut: wait, or the door hits back."],
+  "casa.fim.venceu": ["A casa acende todas as luzes: gostou de você!", "The house turns on all its lights: it likes you!"],
+  "casa.fim.perdeu": ["A casa senta de novo e acende a janela. Até o amanhecer, dá para bater outra vez.", "The house sits back down and lights its window. You can knock again until dawn."],
+  "casa.fim.deixou": ["A casa senta de novo e fica olhando você ir embora.", "The house sits back down and watches you walk away."],
+  "casa.espera": ["Ela espera a resposta de outra pessoa.", "It is waiting for someone else's answer."],
+  "casa.espera.quem": ["Ela espera a resposta de %s.", "It is waiting for %s's answer."],
+  "casa.quer_saber": ["Ela quer saber para onde vai. Toque nela!", "It wants to know where to go. Tap it!"],
+  "casa.foi_morar": ["O Cabacocó foi morar na beira de %s. Toda noite a janela dele fica acesa.", "The Cabacocó moved to the edge of %s. Its window is lit every night."],
+  "casa.vila.nome": ["O Cabacocó da vila", "The village Cabacocó"],
+  "casa.vila.noite": ["A janela do Cabacocó pisca para você: boa noite!", "The Cabacocó's window winks at you: good evening!"],
+  "casa.vila.dia": ["A janela do Cabacocó pisca para você: bom dia!", "The Cabacocó's window winks at you: good morning!"],
+  "casa.tela.titulo": ["Para onde ela vai?", "Where will it go?"],
+  "casa.tela.vem": ["Vem comigo", "Come with me"],
+  "casa.tela.vem.dica": ["O Cabacocó de nível %s vai para o seu Bando, sem gastar a Pena.", "The level %s Cabacocó joins your Flock, and your Feather is not used."],
+  "casa.tela.vem.sem_pena": ["Você está sem Pena. Durma: de manhã vem outra. Ela espera a sua resposta.", "You have no Feather. Sleep and a new one comes. It will wait for your answer."],
+  "casa.tela.vila": ["Vai morar na vila", "Live in the village"],
+  "casa.tela.vila.dica": ["Ela se muda para a beira de %s e acende a janela toda noite.", "It moves to the edge of %s and lights its window every night."],
+  "casa.tela.vila.nenhuma": ["Você ainda não conhece uma vila sem casa assim. Ache uma: ela espera a sua resposta.", "You don't know a village without a house like this yet. Find one: it will wait for your answer."]
+}

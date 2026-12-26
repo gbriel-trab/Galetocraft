@@ -389,6 +389,14 @@ final class Rinha {
 		});
 	}
 
+	/** A casa que anda senta e apaga a janela, ou acende e fica de pé. Só o desenho: a regra é do {@link Chefes.Casa}. */
+	void casaSenta(boolean senta) {
+		if (entAdv == null || entAdv.isDesmaiado())
+			return;
+		entAdv.sentarFeitoCasa(senta ? GaloEntity.FeitoCasa.APAGADA : GaloEntity.FeitoCasa.NAO);
+		som(entAdv, senta ? SoundEvents.WOODEN_DOOR_CLOSE : SoundEvents.WOODEN_DOOR_OPEN, 0.7f);
+	}
+
 	/** Um clima ou santuário que o chefe chama e que fica até outro entrar no lugar. */
 	void chamarCampo(String id) {
 		if (campo.barrado(id))

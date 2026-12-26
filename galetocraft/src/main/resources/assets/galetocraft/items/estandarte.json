@@ -180,6 +180,13 @@
 				}
 			},
 			{
+				"when": "casa",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/casa"
+				}
+			},
+			{
 				"when": "povo_estepe",
 				"model": {
 					"type": "minecraft:model",
