@@ -358,9 +358,8 @@ public final class CasaDaMata implements ChefeNoMundo {
 		final List<EquipeTreinador.Guardado> vao = quemVai(p);
 		final Vec3 lugar = Roda.lugar(p, g.position(), false);
 		c.ela.definirNivel(CasaRegras.nivel(vao));
-		final String nome = Textos.em(p, "casa.nome");
 		c.luta = p.getUUID();
-		if (lugar != null && !vao.isEmpty() && GerenciadorRinhas.iniciar(p, new Desafio(Desafio.Tipo.CASA, nome, nome,
+		if (lugar != null && !vao.isEmpty() && GerenciadorRinhas.iniciar(p, new Desafio(Desafio.Tipo.CASA, Textos.em(p, "casa.nome"), Textos.em(p, "casa.curto"),
 				List.of(new EquipeTreinador.Guardado(UUID.randomUUID(), CasaRegras.ESPECIE, c.ela.copia())))
 						.falando(Textos.em(p, "casa.abertura.1"), Textos.em(p, "casa.abertura.2"))
 						.nofim(Textos.em(p, "casa.fim.perdeu"), Textos.em(p, "casa.fim.deixou"))

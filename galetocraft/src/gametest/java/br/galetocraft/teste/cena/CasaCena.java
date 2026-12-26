@@ -148,10 +148,11 @@ public final class CasaCena implements CenaNoJogo {
 		final GaloEntity c = ela();
 		final Vec3 antes = c.position();
 		final Vec3 meio = Vec3.atBottomCenterOf(onde);
-		Vitrines.olhar(palco, meio.add(0, 1, 0), 24, 200, 1.5);
+		final double frente = 180 + palco.noServidor(p -> CasaDaMata.testeCorpo().getYRot());
+		Vitrines.olhar(palco, meio.add(0, 1, 0), 24, frente + 20, 1.5);
 		palco.esperar(120);
 		palco.foto("mata_de_longe");
-		Vitrines.olhar(palco, meio.add(0, 1.2, 0), 5.5, 205, 0.8);
+		Vitrines.olhar(palco, meio.add(0, 1.2, 0), 5.5, frente + 25, 0.8);
 		palco.esperar(60);
 		palco.foto("mata_de_perto");
 		palco.conferir(ela() != null && ela().position().distanceTo(antes) < 0.05, "ela não se mexe");
@@ -312,15 +313,16 @@ public final class CasaCena implements CenaNoJogo {
 
 	/** Quem não responde: ela espera, some com o dia e volta noutra noite. */
 	private void depois() {
+		palco.comando("clear @p");
 		por(12);
-		TelaCasa t = vencer();
+		final TelaCasa t = vencer();
 		if (t == null)
 			return;
 		palco.conferirIgual(false, palco.noServidor(CapturaPena::temPena), "sem Pena no bolso");
-		Ponteiro.mover(palco, palco.noCliente(mc -> tela().testeToque("vem")));
+		Ponteiro.mover(palco, palco.noCliente(mc -> t.testeToque("vem")));
 		palco.esperar(5);
 		palco.foto("escolha_sem_pena");
-		Ponteiro.clicar(palco, palco.noCliente(mc -> tela().testeToque("vem")));
+		Ponteiro.clicar(palco, palco.noCliente(mc -> t.testeToque("vem")));
 		palco.esperar(3);
 		palco.conferirIgual("TelaCasa", palco.tela(), "sem Pena, ela não vem");
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
@@ -356,8 +358,7 @@ public final class CasaCena implements CenaNoJogo {
 		mirar(4);
 		palco.contexto.getInput().pressKey(GaletocraftClient.TECLA_LANCAR);
 		palco.conferir(palco.esperarAte(40, () -> palco.tela().equals("TelaCasa")), "e ela pergunta outra vez");
-		t = tela();
-		if (t == null)
+		if (tela() == null)
 			return;
 		// só com o teclado: a primeira parada do Tab é o primeiro quadro
 		palco.contexto.getInput().pressKey(org.lwjgl.glfw.GLFW.GLFW_KEY_TAB);
@@ -448,9 +449,10 @@ public final class CasaCena implements CenaNoJogo {
 		palco.chegar();
 		palco.bando("cocorion:45", "pirococo:45", "salambrasa:45");
 		por(12);
-		if (vencer() == null)
+		final TelaCasa outra = vencer();
+		if (outra == null)
 			return;
-		Ponteiro.clicar(palco, palco.noCliente(mc -> tela().testeToque("vila")));
+		Ponteiro.clicar(palco, palco.noCliente(mc -> outra.testeToque("vila")));
 		palco.esperar(3);
 		palco.conferirIgual("TelaCasa", palco.tela(), "a vila que já tem uma não recebe outra");
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
@@ -509,10 +511,11 @@ public final class CasaCena implements CenaNoJogo {
 		if (ela() == null)
 			return;
 		final Vec3 meio = Vec3.atBottomCenterOf(c);
-		Vitrines.olhar(palco, meio.add(0, 1.2, 0), 14, 170, 2);
+		final double frente = 180 + palco.noServidor(p -> CasaDaMata.testeCorpo().getYRot());
+		Vitrines.olhar(palco, meio.add(0, 1.2, 0), 14, frente + 15, 2);
 		palco.esperar(100);
 		palco.foto("mata_de_verdade_" + qual + "_longe");
-		Vitrines.olhar(palco, meio.add(0, 1.2, 0), 6, 170, 1);
+		Vitrines.olhar(palco, meio.add(0, 1.2, 0), 6, frente + 20, 1);
 		palco.esperar(40);
 		palco.foto("mata_de_verdade_" + qual);
 		palco.comando("gamemode survival @p");

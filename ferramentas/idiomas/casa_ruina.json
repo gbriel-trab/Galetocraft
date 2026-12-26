@@ -1,5 +1,6 @@
 {
   "casa.nome": ["A casa que não estava ali ontem", "The house that wasn't there yesterday"],
+  "casa.curto": ["A casa", "The house"],
   "casa.levanta": ["A casa abriu os olhos!", "The house opened its eyes!"],
   "casa.abertura.1": ["Isto não é uma cabana: é um Cabacocó!", "This is no cabin: it is a Cabacocó!"],
   "casa.abertura.2": ["Janela acesa, porta aberta: bata! Janela apagada, porta fechada: espere, que quem bate leva uma portada.", "Window lit, door open: strike! Window dark, door shut: wait, or the door hits back."],
