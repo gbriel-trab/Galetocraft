@@ -174,7 +174,7 @@ def fuso(k, cor=ROSA, lado=1):
 def charango(k):
     """O charango: pequeno, de dez cordas, segurado alto no peito."""
     d = k.tronco[2] / 2
-    o = k.osso("charango", "body", (0, k.quadril + 6, -d), (0, 0, 24))
+    o = k.osso("charango", "body", (-1, k.quadril + 5, -d), (0, 0, 58))
     y = k.quadril + 3
     q = k.caixa(o, (-4, y, -d - 2.4), (5, 6, 2), "caixa", .05).pintar("#C07A3A", "madeira").pintar("#8E4E22", "madeira", "volta")
     q.pintar("#C98A46", "madeira", "frente").desenho("frente", 0, 1, ["x...x", ".ppp.", ".ppp.", "x...x"], {"p": "#2A1610", "x": "#7A4420"})
@@ -435,8 +435,9 @@ def parede():
         t.oval(x, y, x + 9, y + 9, c, tm(c, -.5)), t.linha([(x + 2, y + 3), (x + 7, y + 6)], tm(c, -.25), 1), t.linha([(x + 2, y + 6), (x + 6, y + 2)], tm(c, .25), 1)
     # o tapete
     t.ret(30, 121, 68, 7, VERMELHO)
-    for x in range(30, 98, 6):
-        t.ret(x, 121, 1, 7, LARANJA), t.ret(x + 3, 123, 1, 3, AMARELO), t.ret(x + 2, 124, 3, 1, AMARELO)
+    t.ret(30, 122, 68, 1, LARANJA)
+    for x in range(68):                                                             # o ziguezague
+        t.ret(30 + x, 124 + abs(x % 6 - 3), 1, 1, AMARELO), t.ret(30 + x, 125 + abs(x % 6 - 3), 1, 1, tm(VERMELHO, -.35))
     return t
 
 

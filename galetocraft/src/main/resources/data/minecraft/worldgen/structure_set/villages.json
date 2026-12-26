@@ -67,6 +67,14 @@
 			"weight": 3
 		},
 		{
+			"structure": "galetocraft:sitio_andes",
+			"weight": 12
+		},
+		{
+			"structure": "galetocraft:vila_andes",
+			"weight": 8
+		},
+		{
 			"structure": "galetocraft:sitio_edo",
 			"weight": 12
 		},

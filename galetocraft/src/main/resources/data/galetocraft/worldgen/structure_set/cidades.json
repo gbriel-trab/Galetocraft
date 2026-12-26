@@ -35,6 +35,10 @@
 			"weight": 2
 		},
 		{
+			"structure": "galetocraft:cidade_andes",
+			"weight": 4
+		},
+		{
 			"structure": "galetocraft:cidade_edo",
 			"weight": 4
 		},

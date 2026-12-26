@@ -558,7 +558,7 @@ def encosta_dos_celeiros(c):
     ladrilho(p, 8, C, 3, 2)
     lampiao(p, E, 5, y, 1), lampiao(p, E, 11, y, 1), cantuta(p, 0, 1), cantuta(p, 16, 1)
     capim(p, 7)
-    p.marcar("ponto", 8, y, 1).marcar("ponto", 8, y, 5).marcar("ponto", 8, y + 2, 12)
+    p.marcar("ponto", 8, y, 1).marcar("ponto", 8, y, 5).marcar("ponto", 8, y + 2, 11)
     return p.fechar()
 
 
@@ -879,9 +879,11 @@ def celeiro_de_pedra(c):
     for a, b in disco(2.5):
         p.encher((4 + a, 0, 5 + b), (4 + a, C, 5 + b), E.base)
     qollqa(p, c, 4, 5, y, 2.5, 4)
-    p.encher((3, C, 1), (5, C, 2), E.pedra).por(1, y, 1, "barrel[facing=up]").por(7, y, 1, "composter[level=6]").por(7, y, 2, "decorated_pot").por(1, y, 2, "hay_block[axis=x]")
-    for x, z in ((1, 1), (7, 1), (7, 2), (1, 2)):
-        p.por(x, C, z, E.pedra)
+    p.encher((1, C, 1), (7, C, 2), E.pedra).encher((3, C, 0), (5, C, 0), E.pedra)
+    p.por(1, y, 1, "barrel[facing=up]").por(7, y, 1, "composter[level=6]").por(7, y, 2, "decorated_pot").por(1, y, 2, "hay_block[axis=x]")
+    for x in (0, 8):                                                            # o muro de pedra seca que segura o terreiro
+        muro(p, [(x, z) for z in range(1, 6)], alto=1)
+        p.por(x, y + 1, 1, E.luz + "[hanging=false]")
     return p
 
 
