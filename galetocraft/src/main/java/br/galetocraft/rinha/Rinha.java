@@ -772,9 +772,19 @@ final class Rinha {
 				c.ganharEnergia(c == meu() ? folegoDaRodada(c) : Regras.ENERGIA_REGEN);
 		adv.ganharEnergia(folegoDaRodada(adv));
 		turno++;
+		avisarPrazo();
 		if (chefe != null)
 			chefe.virarRodada(this);
 		passoFinal();
+	}
+
+	/** Um pedido com prazo ({@link Desafio.Pedido}): avisa nas três últimas rodadas, na última e quando ele acaba. */
+	private void avisarPrazo() {
+		if (desafio == null || desafio.pedido == null || desafio.pedido.rodadas() == 0)
+			return;
+		final int faltam = desafio.pedido.rodadas() - turno + 1; // com esta
+		if (faltam == 3 || faltam == 1 || faltam == 0)
+			passo(t("pedido.prazo." + faltam, desafio.pedido.rodadas()), null);
 	}
 
 	/** Fôlego que o galeto em campo ganha (ou perde) na virada da rodada; o Santuário dos Raios dá mais aos Elétricos. */
@@ -823,6 +833,8 @@ final class Rinha {
 		final Combatente caido = meu();
 		carimbo(t("rinha.carimbo.nocaute"), 0xFF4A3A);
 		passo(t("rinha.caiu", caido.nome()), () -> cair(ent(true)), DESMAIO);
+		if (desafio != null && desafio.pedido != null && desafio.pedido.emPe() && meus.stream().filter(c -> !c.vivo()).count() == 1)
+			passo(t("pedido.caiu"), null);
 		if (meus.stream().anyMatch(Combatente::vivo)) {
 			trocaObrigatoria = true;
 			animar(true, Torcida.AZARAO, t("rinha.torcida.azarao")); // a torcida abraça o azarão
@@ -3046,6 +3058,13 @@ final class Rinha {
 				mo.addProperty("elemento", desafio.elementoDoMote == null ? "" : desafio.elementoDoMote.name());
 				mo.addProperty("nome", mote.nome(lingua, desafio.elementoDoMote));
 				mo.addProperty("regra", mote.regra(lingua, desafio.elementoDoMote));
+				de.add("mote", mo);
+			} else if (desafio.pedido != null) {
+				final JsonObject mo = new JsonObject();
+				mo.addProperty("id", desafio.pedido.id());
+				mo.addProperty("elemento", "");
+				mo.addProperty("nome", desafio.pedido.nome());
+				mo.addProperty("regra", desafio.pedido.regra());
 				de.add("mote", mo);
 			}
 			o.add("desafio", de);

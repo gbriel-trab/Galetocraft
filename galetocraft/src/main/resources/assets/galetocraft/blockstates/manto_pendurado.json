@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "galetocraft:block/enfeite/manto_pendurado"
+    },
+    "facing=east": {
+      "model": "galetocraft:block/enfeite/manto_pendurado",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "galetocraft:block/enfeite/manto_pendurado",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "galetocraft:block/enfeite/manto_pendurado",
+      "y": 270
+    }
+  }
+}

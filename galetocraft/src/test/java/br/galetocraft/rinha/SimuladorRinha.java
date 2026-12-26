@@ -570,18 +570,117 @@ final class SimuladorRinha {
 		return new int[] { 1, 1, medida[0] };
 	}
 
-	/** Dois Caipiras e um mais raro ou, se {@code escolhido}, os três melhores contra estes, de um Plantel com a mesma mistura. */
+	/**
+	 * O velho do Fim: a Rinha grande, de cinco contra cinco, em cada nível e sob cada mote, e o pedido de cada dia. No pedido, o time é o
+	 * que a regra deixa levar, e só conta a vitória que cumpre o pedido.
+	 *
+	 * @param so "rinha", "motes" ou o nome de um pedido (vazio = tudo)
+	 */
+	static void medirVelho(int n, List<String> so) {
+		final br.galetocraft.chefe.VelhoRegras v = br.galetocraft.chefe.VelhoRegras.N;
+		final List<String> comecos = List.of("pirococo", "cocorrego", "esporoco", "cocorak", "cocorion", "cocorvolt");
+		System.out.println("a Rinha grande          | bando comum | escolhido | rodadas (comum)");
+		for (int nivel : new int[] { 70, 80, 90, 100 })
+			for (int k = -1; k < v.motes().size(); k++) {
+				final Mote mote = k < 0 ? null : v.motes().get(k);
+				if (!so.isEmpty() && !(k < 0 ? so.contains("rinha") : so.contains("motes") && nivel >= 90))
+					continue;
+				final double[] da = new double[3];
+				for (int modo = 0; modo < 2; modo++) {
+					final boolean escolhe = modo == 1;
+					final int[][] l = IntStream.range(0, n).parallel().mapToObj(i -> {
+						final RandomSource rnd = RandomSource.create(51_007L * i + 3);
+						final List<Combatente> deles = combatentes(v.time(comecos.get(i % 6), rnd));
+						final List<Combatente> meus = new ArrayList<>(bandoContra(deles, escolhe, v.cabem(), v.cabem(), rnd).stream().map(e -> galeto(e, nivel, rnd, null)).toList());
+						final Rinha r = new Rinha(meus, deles, rnd, 0, true, Textos.Lingua.PT, mote, null);
+						r.comandante = Comandante.MESTRE;
+						final int[] medida = new int[1];
+						return new int[] { lutar(r, null, medida, true, 300) ? 1 : 0, medida[0] };
+					}).toArray(int[][]::new);
+					for (int[] x : l) {
+						da[modo] += 100.0 * x[0] / n;
+						da[2] += modo == 0 ? (double) x[1] / n : 0;
+					}
+				}
+				System.out.printf(Locale.ROOT, "no %3d, %-15s | %5.1f       | %5.1f     | %4.1f%n", nivel, mote == null ? "sem mote" : mote.id(), da[0], da[1], da[2]);
+			}
+		System.out.println("o pedido do dia, no " + NIVEL + "  | bando comum | escolhido | venceu sem cumprir (comum) | rodadas (comum)");
+		for (br.galetocraft.chefe.VelhoRegras.Pedido p : v.pedidos().values()) {
+			if (!so.isEmpty() && !so.contains(p.id()) && !so.contains("pedidos"))
+				continue;
+			final double[] da = new double[4];
+			for (int modo = 0; modo < 2; modo++) {
+				final boolean escolhe = modo == 1;
+				final int[][] l = IntStream.range(0, n).parallel().mapToObj(i -> pedido(v, p, i, escolhe)).toArray(int[][]::new);
+				for (int[] x : l) {
+					da[modo] += 100.0 * x[0] / n;
+					if (modo == 0) {
+						da[2] += 100.0 * (x[1] - x[0]) / n;
+						da[3] += (double) x[2] / n;
+					}
+				}
+			}
+			System.out.printf(Locale.ROOT, "%-24s| %5.1f       | %5.1f     | %5.1f                      | %4.1f%n", p.id(), da[0], da[1], da[2], da[3]);
+		}
+	}
+
+	/** {cumpriu, venceu, rodadas} de um pedido num dia qualquer. */
+	private static int[] pedido(br.galetocraft.chefe.VelhoRegras v, br.galetocraft.chefe.VelhoRegras.Pedido p, int dia, boolean escolhe) {
+		final RandomSource rnd = RandomSource.create(61_001L * dia + 11);
+		final br.galetocraft.chefe.VelhoRegras.Dia g = v.galetos(p, 99, dia);
+		final int dele = v.nivel(p, NIVEL);
+		final List<Combatente> deles = combatentes(g.dele().stream().map(e -> br.galetocraft.chefe.VelhoRegras.galeto(e, dele, rnd)).toList());
+		List<Combatente> meus;
+		if (p.empresta())
+			meus = combatentes(g.empresta().stream().map(e -> br.galetocraft.chefe.VelhoRegras.galeto(e, dele, rnd)).toList());
+		else {
+			// o Plantel de quem luta: a regra do dia corta quem não pode, e o sorteio tira a escolha
+			List<Especie> tenho = new ArrayList<>();
+			final List<Especie> caipiras = especies().stream().filter(e -> "Comum".equals(e.raridade())).toList();
+			final List<Especie> raros = especies().stream().filter(e -> !"Comum".equals(e.raridade()) && !Regras.lendario(e.raridade())).toList();
+			for (int q = 0; q < PLANTEL; q++) {
+				final List<Especie> de = q % 3 == 0 && p.mote() != Mote.CAIPIRA ? raros : caipiras;
+				tenho.add(de.get(rnd.nextInt(de.size())));
+			}
+			if (p.mesmo()) {
+				final java.util.Map<br.galetocraft.dados.Elemento, List<Especie>> por = new java.util.HashMap<>();
+				tenho.forEach(e -> e.elementos().forEach(x -> por.computeIfAbsent(x, k -> new ArrayList<>()).add(e)));
+				final Comparator<List<Especie>> melhor = Comparator.comparingInt((List<Especie> l) -> Math.min(p.seus(), l.size()));
+				tenho = por.values().stream().max(escolhe ? melhor.thenComparingDouble(l -> l.stream().mapToDouble(e -> vantagem(e, deles)).average().orElse(0)) : melhor).orElseThrow();
+			}
+			if (escolhe && !p.sorteia())
+				tenho.sort(Comparator.comparingDouble(e -> -vantagem(e, deles)));
+			meus = new ArrayList<>(tenho.stream().limit(p.seus()).map(e -> galeto(e, NIVEL, rnd, null)).toList());
+		}
+		final Rinha r = new Rinha(meus, deles, rnd, 0, true, Textos.Lingua.PT, p.mote(), null);
+		r.comandante = Comandante.MESTRE;
+		final int[] medida = new int[1];
+		final boolean venceu = lutar(r, null, medida, true, 300);
+		final boolean cumpriu = venceu && (p.rodadas() == 0 || medida[0] <= p.rodadas()) && (!p.emPe() || meus.stream().allMatch(Combatente::vivo));
+		return new int[] { cumpriu ? 1 : 0, venceu ? 1 : 0, medida[0] };
+	}
+
+	private static List<Combatente> combatentes(List<br.galetocraft.captura.EquipeTreinador.Guardado> l) {
+		return new ArrayList<>(l.stream().map(g -> new Combatente(DadosGaletocraft.get().especie(g.especie()), g.individuo(), null)).toList());
+	}
+
+	/** Dois Caipiras e um mais raro ou, se {@code escolhido}, os três melhores contra o primeiro destes, de um Plantel com a mesma mistura. */
 	private static List<Especie> bandoContra(List<Combatente> deles, boolean escolhido, RandomSource rnd) {
+		return bandoContra(deles, escolhido, 3, 1, rnd);
+	}
+
+	/** O mesmo com {@code quantos} galetos, escolhidos contra os {@code olha} primeiros. */
+	private static List<Especie> bandoContra(List<Combatente> deles, boolean escolhido, int quantos, int olha, RandomSource rnd) {
 		final List<Especie> caipiras = especies().stream().filter(e -> "Comum".equals(e.raridade())).toList();
 		final List<Especie> raros = especies().stream().filter(e -> !"Comum".equals(e.raridade()) && !Regras.lendario(e.raridade())).toList();
 		final List<Especie> tenho = new ArrayList<>();
-		for (int q = 0; q < (escolhido ? PLANTEL : 3); q++) {
+		for (int q = 0; q < (escolhido ? PLANTEL : quantos); q++) {
 			final List<Especie> de = q % 3 == 0 ? raros : caipiras;
 			tenho.add(de.get(rnd.nextInt(de.size())));
 		}
 		if (escolhido)
-			tenho.sort(Comparator.comparingDouble(e -> -vantagem(e, deles.subList(0, 1))));
-		return tenho.subList(0, 3);
+			tenho.sort(Comparator.comparingDouble(e -> -vantagem(e, deles.subList(0, Math.min(olha, deles.size())))));
+		return tenho.subList(0, quantos);
 	}
 
 	/** Quantos galetos tem para escolher quem se preparou. */
@@ -950,6 +1049,7 @@ final class SimuladorRinha {
 			case "mutirao" -> medirMutirao(n, Double.parseDouble(System.getProperty("vigor", "0")), Integer.getInteger("atraso", 0),
 					List.of(a).subList(Math.min(2, a.length), a.length));
 			case "insone" -> medirInsone(n);
+			case "velho" -> medirVelho(n, List.of(a).subList(Math.min(2, a.length), a.length));
 			case "chefes" -> medirChefes(n, List.of(a).subList(Math.min(2, a.length), a.length));
 			case "itens" -> medirItens(n, List.of(a).subList(Math.min(2, a.length), a.length));
 			default -> throw new IllegalArgumentException(a[0]);

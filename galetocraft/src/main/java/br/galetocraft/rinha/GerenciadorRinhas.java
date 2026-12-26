@@ -604,6 +604,15 @@ public final class GerenciadorRinhas {
 		return l;
 	}
 
+	/** Os que o adversário empresta: não são de ninguém, e nada fica anotado neles. */
+	private static List<Combatente> emprestados(Desafio desafio) {
+		final List<Combatente> l = new ArrayList<>();
+		for (EquipeTreinador.Guardado g : desafio.emprestados)
+			if (DadosGaletocraft.get().especie(g.especie()) instanceof Especie e && l.size() < desafio.cabem)
+				l.add(new Combatente(e, noNivel(g.individuo(), desafio.nivelFixo), null));
+		return l;
+	}
+
 	private static br.galetocraft.galo.Individuo noNivel(br.galetocraft.galo.Individuo ind, int nivelFixo) {
 		if (nivelFixo <= 0)
 			return ind;
@@ -636,16 +645,16 @@ public final class GerenciadorRinhas {
 				if (vao.stream().noneMatch(v -> v.id().equals(g.id())))
 					vao.add(g);
 		vao.removeIf(g -> desafio.vigor.getOrDefault(g.id(), 1) <= 0); // já caiu numa luta de antes
-		final List<Combatente> meus = combatentes(vao, desafio.nivelFixo, desafio.cabem);
+		final List<Combatente> meus = desafio.emprestados.isEmpty() ? combatentes(vao, desafio.nivelFixo, desafio.cabem) : emprestados(desafio);
 		if (meus.isEmpty())
 			return false;
-		meus.forEach(c -> c.hp = Math.min(c.hpMax, desafio.vigor.getOrDefault(c.guardado.id(), c.hpMax)));
+		meus.forEach(c -> c.hp = c.guardado == null ? c.hpMax : Math.min(c.hpMax, desafio.vigor.getOrDefault(c.guardado.id(), c.hpMax)));
 		desafio.aprendiz = meus.get(0);
 		final Vec3 posMestre = desafio.lugar;
 		final List<Combatente> advs = new ArrayList<>();
 		for (EquipeTreinador.Guardado g : desafio.galetos) {
 			final Especie e = DadosGaletocraft.get().especie(g.especie());
-			if (e != null && advs.size() < desafio.cabem)
+			if (e != null && advs.size() < desafio.cabemDele)
 				advs.add(new Combatente(e, noNivel(g.individuo(), desafio.nivelFixo), null, desafio.golpe).comApelido(g.memoria().apelido()));
 		}
 		if (advs.isEmpty())
