@@ -92,9 +92,9 @@ public class TelaDono extends TelaBase {
 		Terreiro.faixaTitulo(g, font, x + LARGURA / 2, y - 7, title.getString(), Terreiro.PANO_VERMELHO);
 		premio(g, lado, y + 18 + RETRATO_A + 6, mx, my, dica);
 
-		g.drawString(font, Textos.t("dono.quer_dizer." + dono.especie()), coluna, y + 18, Terreiro.SUAVE, true);
+		g.drawString(font, Textos.t("dono.quer_dizer." + dono.especie()), coluna, y + 17, Terreiro.SUAVE, true);
 		vigor(g, coluna, y + 31, mx, my, dica);
-		regra(g, coluna, y + 69);
+		regra(g, coluna, y + 70);
 
 		final String quem = Textos.s("cadeira.tela.quem");
 		final int vagas = baixo - BOTAO_A - 5 - VAGA;
@@ -117,8 +117,8 @@ public class TelaDono extends TelaBase {
 
 	/** Quanto Vigor ele tem: um pedaço de barra por galeto. O amigo dele está onde a barra se parte em duas. */
 	private void vigor(GuiGraphics g, int x, int y, int mx, int my, List<String> dica) {
-		final int pedacos = (int) Math.round(dono.vigor()), meio = x + COLUNA / 2, by = y + 10;
-		g.drawString(font, Textos.t("dono.tela.vigor", pedacos), x, y - 1, Terreiro.TEXTO, true);
+		final int pedacos = (int) Math.round(dono.vigor()), meio = x + COLUNA / 2, by = y + 12;
+		g.drawString(font, Textos.t("dono.tela.vigor", pedacos), x, y - 2, Terreiro.TEXTO, true);
 		g.fill(x - 1, by, x + COLUNA + 1, by + BARRA_A + 2, 0xFF1D0F08);
 		for (int i = 0; i < pedacos; i++) {
 			final int de = x + i * COLUNA / pedacos, ate = x + (i + 1) * COLUNA / pedacos - (i + 1 < pedacos ? 1 : 0);

@@ -387,6 +387,7 @@ public final class Donos implements ChefeNoMundo {
 		final Map<String, Long> dias = new TreeMap<>(p.getAttachedOrElse(VENCEU, Map.of()));
 		dias.put(d.especie(), Dia.hoje(p.level()));
 		p.setAttached(VENCEU, Map.copyOf(dias));
+		VIU.computeIfAbsent(d.especie(), k -> new HashSet<>()).remove(p.getUUID()); // quando ele voltar, já acena
 		Trofeus.ganhar(p, d.trofeu());
 		if (N.donos().keySet().stream().allMatch(id -> venceu(p, id)))
 			Trofeus.ganhar(p, TODOS);

@@ -93,6 +93,15 @@ public final class DonosCena implements CenaNoJogo {
 		return palco.noCliente(mc -> ((GuiAcesso) mc.gui).galetocraft$aviso() == null ? "" : ((GuiAcesso) mc.gui).galetocraft$aviso().getString());
 	}
 
+	private boolean acenou(String especie) {
+		return naBarra().equals(Textos.s("dono.acena", nome(especie)));
+	}
+
+	/** Apaga o que está escrito em cima da barra. */
+	private void calar() {
+		palco.fazerNoCliente(mc -> mc.gui.setOverlayMessage(net.minecraft.network.chat.Component.empty(), false));
+	}
+
 	private String ultimoRecado() {
 		return palco.noCliente(mc -> Recados.de(mc.player).isEmpty() ? "" : Recados.de(mc.player).getFirst().texto().getString());
 	}
@@ -242,16 +251,20 @@ public final class DonosCena implements CenaNoJogo {
 		palco.conferir(xp() > antes, "e a vitória vale XP: " + antes + " e " + xp());
 		palco.foto("venceu");
 
-		// ele volta e acena
-		palco.comando("tp @p 0.5 -60 -40.5 0 0");
-		palco.chegar();
+		// ele volta e acena, na hora e em cada visita
+		palco.comando("tp @p 0.5 -60 6.5 0 4");
 		palco.conferir(aparece("taturico"), "ele volta para o lugar dele");
-		palco.comando("tp @p 0.5 -60 4.5 0 4");
-		palco.conferir(palco.esperarAte(100, () -> naBarra().equals(Textos.s("dono.acena", nome("taturico")))), "e acena para quem o venceu: " + naBarra());
+		palco.conferir(palco.esperarAte(100, () -> acenou("taturico")), "e acena para quem acabou de vencer: " + naBarra());
 		palco.esperar(6);
 		palco.foto("acena");
-		palco.esperar(120);
-		palco.conferir(!naBarra().equals(Textos.s("dono.acena", nome("taturico"))), "uma vez por visita");
+		calar();
+		palco.esperar(100);
+		palco.conferir(!acenou("taturico"), "uma vez só");
+		palco.comando("tp @p 0.5 -60 -40.5 0 0");
+		palco.chegar();
+		palco.esperar(45);
+		palco.comando("tp @p 0.5 -60 4.5 0 4");
+		palco.conferir(palco.esperarAte(100, () -> acenou("taturico")), "e de novo na visita seguinte: " + naBarra());
 
 		// a revanche do mesmo dia é só pela diversão
 		palco.fazerNoServidor(p -> EquipeTreinador.de(p).equipe().forEach(g -> g.individuo().definirNivel(70)));

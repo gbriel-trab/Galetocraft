@@ -1,6 +1,6 @@
 {
   "block.galetocraft.galo_do_telhado": ["Galo do telhado", "Weathercock"],
-  "block.galetocraft.galo_do_telhado.dica": ["Aponta onde acampa um Mestre que falta vencer e, depois dos sete, um Dono do Pedaço.", "Points to a Master you haven't beaten and, after all seven, to a Turf Boss."],
+  "block.galetocraft.galo_do_telhado.dica": ["Aponta onde acampa um Mestre que falta vencer e, depois, um Dono do Pedaço.", "Points to a Master you haven't beaten and, after all seven, to a Turf Boss."],
   "block.galetocraft.galo_do_telhado.como": ["Clique para ler o rumo.", "Click it to read the bearing."],
   "subtitles.galetocraft.galo_do_telhado": ["Galo do telhado range", "Weathercock creaks"],
   "galo_do_telhado.aponta": ["Aponta para %s", "It points to %s"],
