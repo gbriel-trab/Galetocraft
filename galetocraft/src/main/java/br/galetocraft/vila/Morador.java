@@ -24,6 +24,9 @@ final class Morador extends Rotina {
 	private static final double DA_RODA = 9.6, ATE_A_RODA = 20;
 	private static final int TARDINHA = 11200, MADRUGADA = 22000;
 
+	/** Quantos tamanhos de roda se tentam para o pega-pega, de meio em meio bloco. */
+	private static final int RODAS = 8;
+
 	private boolean assistindo;
 	/** Está na roça: dali só se sai pela porta dos fundos. voltas: quantas vezes já mexeu nela. */
 	private boolean nosFundos;
@@ -163,14 +166,20 @@ final class Morador extends Rotina {
 		if (!crianca() || compadre == null || compadre.corpo() == null || agora < brinca || !praca.closerThan(casa.getBlockPos(), PERTO))
 			return false;
 		final Vec3 meio = Vec3.atBottomCenterOf(praca);
-		final double raio = 3.5 + sorte.nextInt(8) * 0.5;
-		if (Povo.outras(eu).anyMatch(o -> Math.abs(o.position().distanceTo(meio) - raio) < 1) || IntStream.range(0, 16).anyMatch(i -> !livre(mundo, naRoda(meio, raio, i / 16.0))))
+		final int comeco = sorte.nextInt(RODAS);
+		final double raio = IntStream.range(0, RODAS).mapToDouble(i -> 3.5 + (comeco + i) % RODAS * 0.5).filter(r -> rodaLivre(mundo, meio, r)).findFirst().orElse(0);
+		if (raio == 0)
 			return false;
 		brinca = agora + 1200 + sorte.nextInt(1200);
 		final Vec3 daqui = eu.position().subtract(meio);
 		final double onde = Math.atan2(daqui.z, daqui.x) / (2 * Math.PI);
 		ir(naRoda(meio, raio, onde), () -> correrNaRoda(praca, raio, 260 + sorte.nextInt(200)));
 		return true;
+	}
+
+	/** Ninguém parado nesta roda, e nada no caminho. */
+	private boolean rodaLivre(ServerLevel mundo, Vec3 meio, double raio) {
+		return Povo.outras(eu).noneMatch(o -> Math.abs(o.position().distanceTo(meio) - raio) < 1) && IntStream.range(0, 16).allMatch(i -> livre(mundo, naRoda(meio, raio, i / 16.0)));
 	}
 
 	private static BlockPos naRoda(Vec3 meio, double raio, double volta) {

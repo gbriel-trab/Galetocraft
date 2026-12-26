@@ -104,6 +104,7 @@ public final class VidaNaVilaCena implements CenaNoJogo {
 		final List<String> pulos = new ArrayList<>(), presos = new ArrayList<>(), juntos = new ArrayList<>(), apagados = new ArrayList<>();
 		final int[] ticks = { 0 };
 		for (int vez = 0; vez < 24; vez++) {
+			antes.clear(); // entre uma olhada e outra o tempo também anda
 			Relogio.acelerar(palco, 120, s -> {
 				final ServerLevel m = s.overworld();
 				ticks[0]++;
@@ -160,6 +161,7 @@ public final class VidaNaVilaCena implements CenaNoJogo {
 		final List<String> pulos = new ArrayList<>(), longe = new ArrayList<>();
 		final Set<String> quem = new TreeSet<>(), fotos = new HashSet<>();
 		for (int vez = 0; vez < 10; vez++) {
+			antes.clear();
 			Relogio.acelerar(palco, 120, s -> {
 				ticks[0]++;
 				for (Par x : AcessoVilas.pares(s.overworld())) {
@@ -213,7 +215,7 @@ public final class VidaNaVilaCena implements CenaNoJogo {
 		// a roda precisa de um canto vazio do largo, e a criança pode estar no meio de uma conversa: espera a primeira que puder
 		Par quem = null;
 		for (int i = 0; i < 80 && quem == null; i++) {
-			quem = agora(palco).stream().filter(p -> p.crianca() && !p.naPorta() && palco.noServidor(q -> AcessoVilas.brincar(p.pessoa()))).findFirst().orElse(null);
+			quem = agora(palco).stream().filter(p -> p.crianca() && !p.naPorta() && (p.brincando() || palco.noServidor(q -> AcessoVilas.brincar(p.pessoa())))).findFirst().orElse(null);
 			if (quem == null)
 				Relogio.acelerar(palco, 40);
 		}
@@ -223,6 +225,7 @@ public final class VidaNaVilaCena implements CenaNoJogo {
 		}
 		final Par x = quem;
 		if (x == null) {
+			palco.log(nome + ": crianças " + agora(palco).stream().filter(Par::crianca).map(p -> retrato(p) + " " + palco.noServidor(q -> AcessoVilas.faz(p.pessoa()))).toList());
 			palco.conferir(false, nome + ": em 3200 ticks nenhuma criança pôde brincar");
 			return;
 		}
