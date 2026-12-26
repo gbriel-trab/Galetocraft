@@ -1,6 +1,7 @@
 package br.galetocraft.vila;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -61,11 +62,11 @@ final class BuscaDeVilas {
 	}
 
 	static @Nullable Vila maisPerto(ServerLevel mundo, BlockPos daqui, int raio) {
-		return maisPerto(mundo, daqui, raio, null);
+		return maisPerto(mundo, daqui, raio, List.of());
 	}
 
-	/** {@code menos}: o meio do largo de uma que não conta. */
-	static @Nullable Vila maisPerto(ServerLevel mundo, BlockPos daqui, int raio, @Nullable BlockPos menos) {
+	/** {@code menos}: o meio do largo das que não contam. */
+	static @Nullable Vila maisPerto(ServerLevel mundo, BlockPos daqui, int raio, Collection<BlockPos> menos) {
 		Vila melhor = null;
 		double menor = (double) raio * raio;
 		for (Holder<StructureSet> conjunto : conjuntos(mundo)) {
@@ -77,7 +78,7 @@ final class BuscaDeVilas {
 					for (int z = -anel; z <= anel; z += Math.abs(x) == anel || anel == 0 ? 1 : 2 * anel) {
 						final Vila v = quadrado(mundo, conjunto, lugar, cx + x, cz + z);
 						final double d = v == null ? Double.MAX_VALUE : distancia(v.praca(), daqui);
-						if (d < menor && !v.praca().equals(menos)) {
+						if (d < menor && !menos.contains(v.praca())) {
 							menor = d;
 							melhor = v;
 						}
@@ -92,7 +93,8 @@ final class BuscaDeVilas {
 		return dx * dx + dz * dz;
 	}
 
-	private static void adiantar(ServerLevel mundo, BlockPos daqui) {
+	/** Resolve mais um quadrado em volta deste lugar, se falta algum. */
+	static void adiantar(ServerLevel mundo, BlockPos daqui) {
 		falta(mundo, daqui, true);
 	}
 

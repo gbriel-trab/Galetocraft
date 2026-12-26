@@ -2,6 +2,7 @@ package br.galetocraft.chefe;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -21,10 +22,13 @@ import br.galetocraft.rinha.Desafio;
 import br.galetocraft.rinha.EventosRinha;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.texto.Textos;
+import br.galetocraft.vila.Vila;
+import br.galetocraft.vila.Vilas;
 import io.netty.buffer.ByteBuf;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -149,7 +153,7 @@ public abstract class DeTodos implements ChefeNoMundo {
 		public void tirar(double galetos) {
 			tirou += galetos;
 			barra.tirar(galetos);
-			tirou(galetos);
+			tirou(this, galetos);
 		}
 	}
 
@@ -157,6 +161,7 @@ public abstract class DeTodos implements ChefeNoMundo {
 	private final ServerBossEvent faixa = new ServerBossEvent(Component.empty(), BossEvent.BossBarColor.YELLOW, BossEvent.BossBarOverlay.PROGRESS);
 	private List<Rodas.Canto> rodas = List.of();
 	private long rodasDesde = Long.MIN_VALUE;
+	private Vec3 rodasEm = Vec3.ZERO;
 
 	// ---------------------------------------------------------------- o que cada um deles diz
 
@@ -196,8 +201,8 @@ public abstract class DeTodos implements ChefeNoMundo {
 	/** Esta pessoa vai entrar: quantos galetos de Vigor ela põe na barra (0 = a barra não muda com ela). */
 	protected abstract double traz(ServerPlayer p, int nivel);
 
-	/** Alguém acaba de tirar isto da barra. */
-	protected void tirou(double galetos) {}
+	/** Esta pessoa acaba de tirar isto da barra. */
+	protected void tirou(Dentro d, double galetos) {}
 
 	/** Por que esta pessoa não pode entrar, sem contar o lugar nas rodas. */
 	protected abstract Impede impede(ServerPlayer p);
@@ -264,11 +269,12 @@ public abstract class DeTodos implements ChefeNoMundo {
 		return new Agora(cheia ? 1 : (float) b.resta(), cheia ? 1 : (float) b.inteiro(), dentro.values().stream().map(d -> new Rosto(d.quem, d.nome)).toList());
 	}
 
-	/** As rodas em volta dele. Enquanto alguém luta, são sempre as mesmas. */
+	/** As rodas em volta dele, que mudam se ele anda. Enquanto alguém luta, são sempre as mesmas. */
 	private List<Rodas.Canto> rodas(ServerLevel mundo, Vec3 ele) {
-		if (dentro.isEmpty() && (rodasDesde == Long.MIN_VALUE || mundo.getGameTime() - rodasDesde > RODAS_VALEM)) {
+		if (dentro.isEmpty() && (rodasDesde == Long.MIN_VALUE || mundo.getGameTime() - rodasDesde > RODAS_VALEM || ele.distanceToSqr(rodasEm) > 1)) {
 			rodas = Rodas.emVolta(mundo, ele, daRoda(), entreRodas(), pessoas());
 			rodasDesde = mundo.getGameTime();
+			rodasEm = ele;
 		}
 		return rodas;
 	}
@@ -344,6 +350,16 @@ public abstract class DeTodos implements ChefeNoMundo {
 
 	protected final List<UUID> naRoda() {
 		return List.copyOf(dentro.keySet());
+	}
+
+	/** As praças conhecidas mais perto de alguém que já tenha um time, da mais perto para a mais longe. */
+	protected static List<BlockPos> pracasPertoDeAlguem(ServerLevel mundo, int longe) {
+		final Map<BlockPos, Double> todas = new HashMap<>();
+		for (ServerPlayer p : mundo.players())
+			if (p.isAlive() && !p.isSpectator() && EquipeTreinador.de(p).equipe().size() >= GerenciadorRinhas.TAMANHO_EQUIPE_RINHA)
+				for (Vila v : Vilas.conhecidas(p, mundo))
+					todas.merge(v.praca(), Math.hypot(v.praca().getX() - p.getX(), v.praca().getZ() - p.getZ()), Math::min);
+		return todas.entrySet().stream().filter(e -> e.getValue() <= longe).sorted(Map.Entry.comparingByValue()).map(Map.Entry::getKey).toList();
 	}
 
 	// ---------------------------------------------------------------- quem assiste

@@ -9,6 +9,7 @@ import java.util.TreeMap;
 import java.util.stream.IntStream;
 
 import br.galetocraft.chefe.DonosRegras;
+import br.galetocraft.chefe.InsoneRegras;
 import br.galetocraft.chefe.MutiraoRegras;
 import br.galetocraft.dados.Aprendizado;
 import br.galetocraft.dados.DadosGaletocraft;
@@ -447,6 +448,84 @@ final class SimuladorRinha {
 		return new int[] { 0, juntas.stream().mapToInt(Rinha::turno).sum() };
 	}
 
+	/**
+	 * O galo que não dorme: quanto uma pessoa cansa dele em cada Rinha, quantas ela precisa e como fica quando várias vêm, uma Rinha de cada vez.
+	 * O que se tira não volta, e quem perde pode lutar de novo.
+	 */
+	static void medirInsone(int n) {
+		final int teima = Integer.getInteger("teimosia", InsoneRegras.N.teimosia());
+		System.out.printf(Locale.ROOT, "nível %d, Vigor %.0f (%.0f por pessoa a partir da terceira), teimosia %d%n", NIVEL, InsoneRegras.N.vigor(), InsoneRegras.N.porPessoa(), teima);
+		for (int gente = 1; gente <= 4; gente++)
+			for (int modo = 0; modo < 3; modo++) {
+				final int g = gente, como = modo;
+				final double[][] l = IntStream.range(0, n).parallel().mapToObj(k -> insone(g, teima, como > 0, como == 2, RandomSource.create(9000 + k))).toArray(double[][]::new);
+				System.out.printf(Locale.ROOT, "%d pessoa(s) %-9s | Rinhas de cada uma %4.1f (de %.0f a %.0f) | rodadas em cada Rinha %4.1f (a maior %.0f) | por Rinha: barra cheia %.2f, no fim %.2f galetos%n", g,
+						como == 0 ? "comum" : como == 1 ? "escolhido" : "comendo", media(l, 0) / g, menor(l, 0) / g, maior(l, 0) / g, media(l, 1) / media(l, 0), maior(l, 2), media(l, 3), media(l, 4));
+			}
+	}
+
+	private static double media(double[][] l, int i) {
+		return java.util.Arrays.stream(l).mapToDouble(x -> x[i]).average().orElse(0);
+	}
+
+	private static double menor(double[][] l, int i) {
+		return java.util.Arrays.stream(l).mapToDouble(x -> x[i]).min().orElse(0);
+	}
+
+	private static double maior(double[][] l, int i) {
+		return java.util.Arrays.stream(l).mapToDouble(x -> x[i]).max().orElse(0);
+	}
+
+	/** {Rinhas de todos, rodadas de todos, a Rinha mais longa, quanto saiu na primeira, quanto saiu na penúltima}. */
+	private static double[] insone(int gente, int teimosia, boolean escolhe, boolean come, RandomSource rnd) {
+		final double[] tirado = { 0 };
+		final java.util.Set<Integer> lutaram = new java.util.HashSet<>();
+		final Chefe.Poco barra = new Chefe.Poco() {
+			@Override
+			public double resta() {
+				return Math.max(0, inteiro() - tirado[0]);
+			}
+
+			@Override
+			public double inteiro() {
+				return InsoneRegras.N.inteiro(lutaram.size());
+			}
+
+			@Override
+			public void tirar(double galetos) {
+				tirado[0] = Math.max(0, tirado[0] + galetos);
+			}
+		};
+		double rodadas = 0, longa = 0, primeira = 0, ultima = 0;
+		int rinhas = 0;
+		while ((barra.resta() > 1e-6 || rinhas < gente) && rinhas < 200) {
+			lutaram.add(rinhas % gente);
+			final double antes = barra.resta();
+			final Combatente ele = galeto(DadosGaletocraft.get().especie(InsoneRegras.N.especie()), NIVEL, rnd, null);
+			final List<Combatente> meus = new ArrayList<>(bandoContra(List.of(ele), escolhe, rnd).stream().map(e -> galeto(e, NIVEL, rnd, null)).toList());
+			final Chefe chefe = new Chefe(1) {};
+			chefe.poco = barra;
+			chefe.teimosia = teimosia;
+			final Rinha r = new Rinha(meus, new ArrayList<>(List.of(ele)), rnd, 0, true, Textos.Lingua.PT, null, chefe);
+			r.comandante = new Comandante(0.3, 0, 0);
+			if (come)
+				for (ItemDeRinha c : List.of(ItemDeRinha.BROA_DE_FUBA, ItemDeRinha.CALDO_DE_CANA, ItemDeRinha.CHA_DE_BOLDO))
+					r.despensa.put(c, 1);
+			while (r.venceu == null && r.turno() < 400)
+				if (!trocaOuCome(r))
+					r.acao(new RedeRinha.Acao("golpe", r.meu().golpes.indexOf(melhor(r, r.meu(), r.adv)), 1, reserva(r), -1));
+			rinhas++;
+			rodadas += r.turno();
+			longa = Math.max(longa, r.turno());
+			final double saiu = antes - barra.resta();
+			if (rinhas == 1)
+				primeira = saiu;
+			if (barra.resta() > 1e-6)
+				ultima = saiu;
+		}
+		return new double[] { rinhas, rodadas, longa, primeira, ultima };
+	}
+
 	private static void torcer(Rinha r, int pontos) {
 		r.empurrar(pontos, "de fora");
 		r.animarPeloGrito();
@@ -870,6 +949,7 @@ final class SimuladorRinha {
 			case "ruina" -> medirRuina(n, Double.parseDouble(System.getProperty("moram", "0.8")), Double.parseDouble(System.getProperty("manda", "0.9")), Double.parseDouble(System.getProperty("vigor", "3")), List.of(a).subList(Math.min(2, a.length), a.length));
 			case "mutirao" -> medirMutirao(n, Double.parseDouble(System.getProperty("vigor", "0")), Integer.getInteger("atraso", 0),
 					List.of(a).subList(Math.min(2, a.length), a.length));
+			case "insone" -> medirInsone(n);
 			case "chefes" -> medirChefes(n, List.of(a).subList(Math.min(2, a.length), a.length));
 			case "itens" -> medirItens(n, List.of(a).subList(Math.min(2, a.length), a.length));
 			default -> throw new IllegalArgumentException(a[0]);

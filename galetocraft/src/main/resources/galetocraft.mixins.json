@@ -11,6 +11,7 @@
 		"EntityTypeMixin",
 		"FornalhaAcesso",
 		"JigsawPlacementPlacerMixin",
+		"LivingEntityMixin",
 		"NaturalSpawnerMixin",
 		"PaintingMixin",
 		"PersistentEntitySectionManagerMixin",

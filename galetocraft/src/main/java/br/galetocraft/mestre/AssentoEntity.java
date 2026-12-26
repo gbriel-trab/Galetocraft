@@ -19,8 +19,11 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
-/** O lugar invisível que segura o jogador sentado numa cadeira. Só existe enquanto alguém está nela e nunca é salvo. */
+/** O lugar invisível que segura o jogador sentado numa cadeira ou numa rede. Só existe enquanto alguém está nela e nunca é salvo. */
 public class AssentoEntity extends Entity {
+	/** Bloco em que alguém se senta: sem ele, quem estava sentado se levanta. */
+	public interface DeSentar {}
+
 	/** Até onde a cabeça de quem está sentado vira para o lado, em graus. */
 	private static final float VIRA = 100;
 
@@ -34,29 +37,31 @@ public class AssentoEntity extends Entity {
 
 	/** Senta o jogador nesta cadeira. Devolve false se já tem alguém nela. */
 	static boolean sentar(ServerLevel mundo, BlockPos cadeira, BlockState estado, Player jogador) {
-		if (em(mundo, cadeira) != null)
-			return false;
+		return em(mundo, cadeira) == null && sentar(mundo, CadeiraBlock.assento(cadeira, estado), estado.getValue(CadeiraBlock.FACING).toYRot(), jogador);
+	}
+
+	/** Senta o jogador neste ponto, que fica dentro de um bloco {@link DeSentar}, olhando para {@code giro}. */
+	public static boolean sentar(ServerLevel mundo, Vec3 p, float giro, Player jogador) {
 		final AssentoEntity a = new AssentoEntity(TIPO, mundo);
-		final Vec3 p = CadeiraBlock.assento(cadeira, estado);
-		final float giro = estado.getValue(CadeiraBlock.FACING).toYRot();
 		a.snapTo(p.x, p.y, p.z, giro, 0);
 		mundo.addFreshEntity(a);
-		jogador.setYRot(giro);
-		if (jogador.startRiding(a))
+		if (jogador.startRiding(a)) {
+			jogador.forceSetRotation(giro, false, 0, false); // avisa também a tela da pessoa, que vinha olhando para o assento
 			return true;
+		}
 		a.discard();
 		return false;
 	}
 
 	/** Quem está sentado nesta cadeira (null = ninguém). */
-	static Entity em(Level mundo, BlockPos cadeira) {
+	public static Entity em(Level mundo, BlockPos cadeira) {
 		return mundo.getEntitiesOfClass(AssentoEntity.class, new net.minecraft.world.phys.AABB(cadeira), Entity::isVehicle).stream()
 				.map(Entity::getFirstPassenger).findFirst().orElse(null);
 	}
 
 	@Override
 	public void tick() {
-		if (!level().isClientSide() && (!isVehicle() || !(level().getBlockState(blockPosition()).getBlock() instanceof CadeiraBlock)))
+		if (!level().isClientSide() && (!isVehicle() || !(level().getBlockState(blockPosition()).getBlock() instanceof DeSentar)))
 			discard();
 	}
 

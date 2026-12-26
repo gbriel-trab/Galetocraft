@@ -48,6 +48,8 @@ Vale para todos os textos de `ferramentas/idiomas/`. O português manda; o ingl�
 | Dono do Pedaço | Turf Boss |
 | Mutirão | All Hands |
 | Empacado (o galeto teimoso); Teimosia | Stubborn; Stubbornness |
+| sem Sono (o galo que não dorme) | Sleepless |
+| rede | hammock |
 | super eficaz; não é muito eficaz | super effective; not very effective |
 | nome de guerra; rival | battle name; rival |
 | pluma; estandarte | plume; banner |
