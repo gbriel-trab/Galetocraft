@@ -116,13 +116,14 @@ public final class Chefes {
 
 		@Override
 		void aoComecar(Rinha r) {
-			r.narrar(r.t("chefe.casa.levanta"), null);
+			r.narrar(r.t("chefe.casa.levanta"), () -> r.casaSenta(false));
 		}
 
 		@Override
 		void aoVirarRodada(Rinha r) {
 			fechada = !fechada;
-			r.narrar(r.t(fechada ? "chefe.casa.fechou" : "chefe.casa.abriu"), null);
+			final boolean senta = fechada;
+			r.narrar(r.t(fechada ? "chefe.casa.fechou" : "chefe.casa.abriu"), () -> r.casaSenta(senta));
 		}
 
 		@Override

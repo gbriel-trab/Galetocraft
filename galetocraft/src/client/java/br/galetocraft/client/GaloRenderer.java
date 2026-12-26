@@ -219,7 +219,8 @@ public class GaloRenderer<T extends LivingEntity & GeoAnimatable> extends GeoEnt
 
 	@Override
 	public void addRenderData(T animavel, Void nada, LivingEntityRenderState estado, float partialTick) {
-		estado.addGeckolibData(DORMINDO, animavel instanceof GaloEntity galo && (galo.isDormindo() || galo.isDesmaiado() || galo.isLevantando()));
+		estado.addGeckolibData(DORMINDO, animavel instanceof GaloEntity galo && (galo.isDormindo() || galo.isDesmaiado() || galo.isLevantando() || galo.feitoCasa() != GaloEntity.FeitoCasa.NAO));
+		estado.addGeckolibData(BrilhoParcialGeoLayer.APAGADO, animavel instanceof GaloEntity galo && galo.feitoCasa() == GaloEntity.FeitoCasa.APAGADA);
 		estado.addGeckolibData(RIVAL, animavel instanceof GaloEntity galo && galo.papel().rival());
 		estado.addGeckolibData(NA_MIRA, animavel == NivelNaMira.alvo());
 		estado.addGeckolibData(ATENTO, animavel instanceof GaloEntity galo ? galo.atento(estado.getAnimatableAge()) : 0f);

@@ -198,7 +198,7 @@ public final class CapturaPena {
 	}
 
 	/** Tem com ele alguma Pena, de Captura ou especial? */
-	public static boolean temPena(ServerPlayer jogador) {
+	public static boolean temPena(net.minecraft.world.entity.player.Player jogador) {
 		return jogador.getInventory().contains(p -> p.is(ModItens.PENA_CAPTURA) || PenaEspecial.de(p) != null);
 	}
 
@@ -212,6 +212,11 @@ public final class CapturaPena {
 		final EquipeTreinador.Guardado novo = guardar(jogador, alvo.dadosEspecie(), alvo.individuo(), pena, naRinha);
 		alvo.discard();
 		jogador.displayClientMessage(chegou(jogador, novo).withStyle(ChatFormatting.GOLD), true);
+	}
+
+	/** Ele quis vir (a casa que anda, vencida): vai para o Bando ou para o Plantel, e nenhuma Pena se gasta. O corpo fica com quem chamou. */
+	public static void quisVir(ServerPlayer jogador, GaloEntity quem) {
+		jogador.displayClientMessage(chegou(jogador, guardar(jogador, quem.dadosEspecie(), quem.individuo(), false)).withStyle(ChatFormatting.GOLD), true);
 	}
 
 	/** A última Pena que era certa, na hora em que o jogador sai do mundo: ele vem sem festa, e um recado conta na volta. */

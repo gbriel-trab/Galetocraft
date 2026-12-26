@@ -134,6 +134,12 @@ public final class Vilas {
 		return !mundo.structureManager().startsForStructure(pedaco, e -> registro.wrapAsHolder(e).is(ETIQUETA)).isEmpty();
 	}
 
+	/** O chão que a vila desta praça ocupa, peça por peça (casas, ruas, a praça); vazio se ela não está carregada. */
+	public static List<BoundingBox> pecas(ServerLevel mundo, BlockPos praca) {
+		final StructureStart s = mundo.hasChunkAt(praca) ? comeco(mundo, praca) : null;
+		return s == null ? List.of() : s.getPieces().stream().map(StructurePiece::getBoundingBox).toList();
+	}
+
 	/** O começo da vila deste lugar: é ele que lembra as peças, na ordem em que o mundo as pôs. */
 	static @Nullable StructureStart comeco(ServerLevel mundo, BlockPos onde) {
 		final Registry<Structure> registro = mundo.registryAccess().lookupOrThrow(Registries.STRUCTURE);

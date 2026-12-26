@@ -48,7 +48,11 @@ final class Clareira {
 
 	/** O melhor ponto em volta deste, ou null se ali não há chão que sirva. */
 	static @Nullable BlockPos melhor(Terreno t, int cx, int cz, boolean querBoca) {
-		final int lado = 2 * (LONGE + RAIO) + 1, x0 = cx - LONGE - RAIO, z0 = cz - LONGE - RAIO;
+		return melhor(t, cx, cz, LONGE, querBoca);
+	}
+
+	static @Nullable BlockPos melhor(Terreno t, int cx, int cz, int longe, boolean querBoca) {
+		final int lado = 2 * (longe + RAIO) + 1, x0 = cx - longe - RAIO, z0 = cz - longe - RAIO;
 		final int[][] chao = new int[lado][lado];
 		final double[][] pesa = new double[lado][lado];
 		final List<int[]> bocas = new ArrayList<>();
@@ -66,7 +70,7 @@ final class Clareira {
 				final double n = nota(chao, pesa, i, k);
 				if (n > LIMITE)
 					continue;
-				double tudo = n + Math.hypot(i - LONGE - RAIO, k - LONGE - RAIO) / 10;
+				double tudo = n + Math.hypot(i - longe - RAIO, k - longe - RAIO) / 10;
 				if (!bocas.isEmpty()) {
 					double perto = Double.MAX_VALUE;
 					for (int[] b : bocas)
@@ -98,12 +102,20 @@ final class Clareira {
 
 	/** O terreno em volta deste ponto já chegou inteiro? */
 	static boolean chegou(ServerLevel mundo, BlockPos centro) {
-		final int r = LONGE + RAIO;
+		return chegou(mundo, centro, LONGE);
+	}
+
+	static boolean chegou(ServerLevel mundo, BlockPos centro, int longe) {
+		final int r = longe + RAIO;
 		return mundo.hasChunksAt(centro.getX() - r, centro.getZ() - r, centro.getX() + r, centro.getZ() + r);
 	}
 
 	/** O melhor ponto deste canto do mundo, já carregado: num destes biomas e fora das vilas. */
 	static @Nullable BlockPos escolher(ServerLevel mundo, BlockPos centro, List<String> biomas, boolean querBoca) {
+		return escolher(mundo, centro, LONGE, biomas, querBoca);
+	}
+
+	static @Nullable BlockPos escolher(ServerLevel mundo, BlockPos centro, int longe, List<String> biomas, boolean querBoca) {
 		final BlockPos.MutableBlockPos p = new BlockPos.MutableBlockPos();
 		final Map<ChunkPos, Boolean> deVila = new HashMap<>();
 		return melhor(new Terreno() {
@@ -140,7 +152,7 @@ final class Clareira {
 				}
 				return false;
 			}
-		}, centro.getX(), centro.getZ(), querBoca);
+		}, centro.getX(), centro.getZ(), longe, querBoca);
 	}
 
 	/** Dá para ficar em pé aqui: chão firme e seco, e nada no corpo. */

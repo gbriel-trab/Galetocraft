@@ -119,6 +119,7 @@ public class GaletocraftMod implements ModInitializer {
 
 		// ---- chefes: os Donos do Pedaço ----
 		br.galetocraft.chefe.Donos.registrar();
+		br.galetocraft.chefe.CasaDaMata.registrar();
 
 		// ---- gente: comércio, vilas e os lugares do mapa ----
 		br.galetocraft.comercio.Comercio.registrar();

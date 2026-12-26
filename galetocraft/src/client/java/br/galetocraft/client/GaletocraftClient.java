@@ -135,6 +135,11 @@ public class GaletocraftClient implements ClientModInitializer {
 			if (ctx.client().screen == null && br.galetocraft.chefe.DonosRegras.N.dono(pacote.quem()) != null)
 				ctx.client().setScreen(new br.galetocraft.client.tela.TelaDono(pacote));
 		});
+		// e a casa que não estava ali ontem, vencida: ela quer saber para onde vai
+		ClientPlayNetworking.registerGlobalReceiver(br.galetocraft.chefe.CasaDaMata.Abrir.TIPO, (pacote, ctx) -> {
+			if (ctx.client().screen == null)
+				ctx.client().setScreen(new br.galetocraft.client.tela.TelaCasa(pacote));
+		});
 
 		// ---- Bando: bandos prontos e a Pena que renasce ----
 		ClientPlayNetworking.registerGlobalReceiver(SincroniaEquipe.Pacote.TIPO, (pacote, ctx) -> SincroniaEquipe.receber(ctx.player(), pacote));

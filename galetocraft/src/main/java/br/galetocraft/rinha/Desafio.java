@@ -53,12 +53,14 @@ public final class Desafio {
 		/** Uma luta da Copa dos espantalhos. */
 		COPA,
 		/** O aprendiz de galista de uma vila. */
-		APRENDIZ;
+		APRENDIZ,
+		/** A casa que não estava ali ontem. */
+		CASA;
 
 		/** Vale comer, e levar marmita e adereço? Onde se prova só o galeto contra o galeto, não. */
 		public boolean comAgrados() {
 			return switch (this) {
-				case TREINO, GALISTA, REVANCHE, DONO, MUTIRAO, INSONE, RUINA, APRENDIZ -> true;
+				case TREINO, GALISTA, REVANCHE, DONO, MUTIRAO, INSONE, RUINA, APRENDIZ, CASA -> true;
 				case NOITE, ESCADA, ESPANTALHO, FIM, COPA -> false;
 			};
 		}
