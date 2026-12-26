@@ -29,12 +29,14 @@ import org.jspecify.annotations.Nullable;
 final class Esconderijo {
 	/** A quantos blocos da porteira, em linha reta, e a quantos graus para cada lado dela. */
 	private static final int[] LONGE = { 88, 72, 58 }, LADO = { 0, 28, -28, 52, -52 };
-	/** Até onde de cada ponto se procura a clareira. */
-	private static final int CLAREIRA = 14;
+	/** Uma vila no meio de morro ou de água pode não ter nada nesses cantos: a segunda volta olha entre eles, e mais para os lados. */
+	private static final int[] DEPOIS = { 14, -14, 40, -40, 66, -66, 80, -80 };
+	/** Até onde de cada ponto se procura a clareira, na primeira volta e na segunda. */
+	private static final int CLAREIRA = 14, MAIS = 20;
 	/** Quantas vezes mais custa andar no terreno da vila: eles saíram de lá depressa. */
 	private static final double DA_VILA = 2.5;
 
-	private record Canto(Vilas.Entrada porteira, BlockPos meio) {}
+	private record Canto(Vilas.Entrada porteira, BlockPos meio, int clareira) {}
 
 	private final List<Canto> faltam = new ArrayList<>();
 	private final RandomSource rnd;
@@ -50,22 +52,28 @@ final class Esconderijo {
 			return null;
 		final long semente = mundo.getSeed() ^ praca.asLong() * 31 ^ dia * 7919;
 		final Esconderijo e = new Esconderijo(RandomSource.create(semente));
+		e.volta(porteiras, LADO, CLAREIRA, semente);
+		e.volta(porteiras, DEPOIS, MAIS, semente);
+		return e;
+	}
+
+	/** Os cantos a estes graus das porteiras, os mais longe primeiro. */
+	private void volta(List<Vilas.Entrada> porteiras, int[] lados, int clareira, long semente) {
 		for (int longe : LONGE) {
 			final List<Canto> estes = new ArrayList<>();
 			for (Vilas.Entrada p : porteiras)
-				for (int lado : LADO) {
+				for (int lado : lados) {
 					final double giro = Math.toRadians(p.fora().toYRot() + lado);
-					estes.add(new Canto(p, p.beira().offset(Mth.floor(-Math.sin(giro) * longe), 0, Mth.floor(Math.cos(giro) * longe))));
+					estes.add(new Canto(p, p.beira().offset(Mth.floor(-Math.sin(giro) * longe), 0, Mth.floor(Math.cos(giro) * longe)), clareira));
 				}
 			Collections.shuffle(estes, new Random(semente + longe));
-			e.faltam.addAll(estes);
+			faltam.addAll(estes);
 		}
-		return e;
 	}
 
 	/** O próximo canto cujo terreno já chegou: a trilha até ele, da porteira ao esconderijo. Null se não serve, ou se não há nenhum. */
 	@Nullable List<BlockPos> passo(ServerLevel mundo) {
-		final Canto c = faltam.stream().filter(k -> Clareira.chegou(mundo, k.meio(), CLAREIRA)).findFirst().orElse(null);
+		final Canto c = faltam.stream().filter(k -> Clareira.chegou(mundo, k.meio(), k.clareira())).findFirst().orElse(null);
 		if (c == null)
 			return null;
 		faltam.remove(c);
@@ -74,7 +82,7 @@ final class Esconderijo {
 
 	/** A trilha até este canto; null, e o motivo, se ele não serve. */
 	private @Nullable List<BlockPos> ate(ServerLevel mundo, Canto c, Consumer<String> porque) {
-		final BlockPos fim = Clareira.escolher(mundo, c.meio(), CLAREIRA, List.of(), false);
+		final BlockPos fim = Clareira.escolher(mundo, c.meio(), c.clareira(), List.of(), false);
 		if (fim == null) {
 			porque.accept("sem clareira");
 			return null;
@@ -92,7 +100,7 @@ final class Esconderijo {
 	Map<String, Integer> testeConta(ServerLevel mundo) {
 		final Map<String, Integer> conta = new TreeMap<>();
 		for (Canto c : faltam)
-			if (!Clareira.chegou(mundo, c.meio(), CLAREIRA))
+			if (!Clareira.chegou(mundo, c.meio(), c.clareira()))
 				conta.merge("sem terreno", 1, Integer::sum);
 			else if (ate(mundo, c, s -> conta.merge(s, 1, Integer::sum)) != null)
 				conta.merge("serve", 1, Integer::sum);
