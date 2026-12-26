@@ -8,7 +8,9 @@ import java.util.Locale;
 import java.util.UUID;
 
 import br.galetocraft.captura.EquipeTreinador;
+import br.galetocraft.comercio.Comercio;
 import br.galetocraft.client.mapa.Mapa;
+import br.galetocraft.client.tela.TelaLoja;
 import br.galetocraft.client.tela.TelaMapa;
 import br.galetocraft.client.tela.TelaRinha;
 import br.galetocraft.dados.DadosGaletocraft;
@@ -18,21 +20,25 @@ import br.galetocraft.entidade.Papel;
 import br.galetocraft.evento.Revoada;
 import br.galetocraft.evento.Revoada.Viagem;
 import br.galetocraft.evento.Vespera;
+import br.galetocraft.galo.Individuo;
 import br.galetocraft.jogador.Recados;
 import br.galetocraft.mundo.Calendario;
 import br.galetocraft.mundo.Dia;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.teste.Ouvido;
 import br.galetocraft.texto.Textos;
+import br.galetocraft.vila.Oficio;
+import com.mojang.serialization.JsonOps;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
 
 /**
  * A revoada, no jogo de verdade: a véspera, o aviso, os doze em fila torta, a parada para ciscar e beber, o rio no meio do caminho, quem se
  * atrasa, a Rinha com um deles, o canto do meio-dia, as três capturas de cada pessoa, a conta que anda sozinha quando ninguém vê, o mapa e o
- * pôr do sol. GALETO_REVOADA=vem,fila,rio,espera,rinha,captura,canta,longe,mapa,fim roda só algumas partes; GALETO_ESPECIE troca o galeto.
+ * pôr do sol. GALETO_REVOADA=vem,fila,rio,espera,rinha,captura,canta,longe,mapa,fim roda só algumas partes; GALETO_ESPECIE troca o galeto;
+ * GALETO_REABRE=Revoada fecha o mundo no meio da viagem.
  */
-public final class RevoadaCena implements CenaNoJogo {
+public final class RevoadaCena implements CenaNoJogo, Reabre {
 	private static final List<String> SO = Arrays.asList(System.getenv().getOrDefault("GALETO_REVOADA", "").split(","));
 	private static final String ESPECIE = System.getenv().getOrDefault("GALETO_ESPECIE", "taturico");
 	private static final int CHAO = -60, ESTRADA = 9;
@@ -169,6 +175,8 @@ public final class RevoadaCena implements CenaNoJogo {
 		palco.conferir(palco.noServidor(p -> Vespera.agora(p.level()).stream().anyMatch(n -> n.chave().equals("revoada.amanha"))), "mas a vila já sabe");
 		final String especie = palco.noServidor(p -> Revoada.daVez(p.level(), 1).id()), frase = palco.noServidor(p -> Vespera.noQuadro(p.level()).getString());
 		palco.conferir(frase.contains(DadosGaletocraft.get().especie(especie).nome()), "o quadro diz quem vem: " + frase);
+		conta(Oficio.BARBEARIA, "amanhã", especie);
+		conta(Oficio.BOTEQUIM, "amanhã", especie);
 		umDia();
 		palco.conferir(palco.esperarAte(60, () -> viagem() != null), "ao amanhecer eles partem");
 		final Viagem v = viagem();
@@ -189,8 +197,42 @@ public final class RevoadaCena implements CenaNoJogo {
 		palco.esperar(80);
 		palco.conferirIgual(avisos, palco.noCliente(mc -> Recados.de(mc.player).size()), "o aviso vem uma vez só");
 		palco.conferir(palco.noServidor(p -> Vespera.agora(p.level()).stream().anyMatch(n -> n.chave().equals("revoada.hoje"))), "a vila conta que é hoje");
+		conta(Oficio.BARBEARIA, "", especie);
 		palco.comando("gamerule minecraft:spawn_mobs false");
 		palco.semNinguem();
+	}
+
+	/** Quem atende ali conta da revoada, com o nome de quem vem, a quem fica de prosa. */
+	private void conta(Oficio onde, String quando, String especie) {
+		final String nome = DadosGaletocraft.get().especie(especie).nome();
+		palco.fazerNoServidor(p -> {
+			p.level().setDayTime(Math.floorDiv(p.level().getDayTime(), 24_000L) * 24_000L + 4000);
+			Comercio.testeEsquecer(p);
+			Comercio.conversar(p, LojasCena.chamar(p, onde, 0, "fazenda", new BlockPos(4000, CHAO, 0)));
+		});
+		if (!palco.esperarAte(100, () -> palco.tela().equals("TelaLoja"))) {
+			palco.conferir(false, "a loja abre: " + onde);
+			return;
+		}
+		String fala = fala();
+		for (int i = 0; i < 4 && !fala.contains(nome); i++) {
+			palco.esperarAte(20, () -> palco.noCliente(mc -> mc.screen instanceof TelaLoja t && t.testeToque("conversar") != null));
+			final String antes = fala;
+			Ponteiro.clicar(palco, palco.noCliente(mc -> ((TelaLoja) mc.screen).testeToque("conversar")));
+			palco.esperarAte(40, () -> !fala().equals(antes));
+			fala = fala();
+		}
+		palco.conferir(fala.contains(nome) && fala.toLowerCase(Locale.ROOT).contains(quando), onde.id() + " conta: " + fala);
+		palco.fazerNoCliente(mc -> ((TelaLoja) mc.screen).testeParada());
+		palco.esperar(4);
+		palco.foto("conta_" + onde.id() + (quando.isEmpty() ? "_hoje" : "_vespera"));
+		palco.fazerNoCliente(mc -> mc.setScreen(null));
+		palco.semNinguem();
+		palco.esperar(5);
+	}
+
+	private String fala() {
+		return palco.noCliente(mc -> mc.screen instanceof TelaLoja t ? t.testeLoja().fala().getString() : "");
 	}
 
 	// ---------------------------------------------------------------- a fila
@@ -370,12 +412,11 @@ public final class RevoadaCena implements CenaNoJogo {
 		palco.fazerNoServidor(p -> Revoada.testeCorpos().getFirst().discard());
 		palco.conferir(palco.esperarAte(60, () -> quantos() == 8), "sem o primeiro, são oito");
 		final double x = onde().getFirst().x;
-		diz();
-		for (int i = 0; i < 7 && onde().getFirst().x <= x + 5; i++) {
-			palco.esperar(100);
+		if (!palco.esperarAte(700, () -> onde().getFirst().x > x + 5))
 			diz();
-		}
 		palco.conferir(onde().getFirst().x > x + 5, "e o segundo puxa a fila");
+		final double maior = vao(onde());
+		palco.conferir(maior < 6, "e a fila se fechou no lugar dos que saíram: o maior vão tem " + String.format(Locale.ROOT, "%.1f", maior) + " blocos");
 	}
 
 	/** Meio-dia: param e cantam, um depois do outro. */
@@ -479,5 +520,57 @@ public final class RevoadaCena implements CenaNoJogo {
 		palco.foto(nome);
 		palco.contexto.getInput().resizeWindow(854, 480);
 		palco.comando("gamemode survival @p");
+	}
+
+	// ---------------------------------------------------------------- o mundo fecha no meio da viagem
+
+	private static String quemEram = "";
+	private static double andaram;
+	private static int recadosAntes;
+
+	/** Quem é cada um dos que restam, na ordem da fila. */
+	private String quemSao() {
+		return palco.noServidor(p -> String.join("\n", Revoada.testeViagem(p.level()).restam().stream().map(m -> m.vaga() + " " + Individuo.CODEC.encodeStart(JsonOps.INSTANCE, m.quem()).getOrThrow()).toList()));
+	}
+
+	@Override
+	public void antesDeFechar(Palco palco) {
+		this.palco = palco;
+		palco.comando("gamerule minecraft:advance_time false");
+		palco.comando("time set 1000");
+		palco.bando("cocorak:60");
+		palco.comando("give @p galetocraft:pena_captura 4");
+		palco.comando("item replace entity @p weapon.mainhand with galetocraft:pena_captura");
+		comecar(-24, 300, 1);
+		palco.esperar(60);
+		final UUID um = palco.noServidor(p -> Revoada.testeCorpos().get(4).getUUID());
+		RinhaNoPalco.mirar(palco, um, 4);
+		palco.conferir(PenaNoPalco.usar(palco, um, true) && palco.esperarAte(200, () -> quantos() == 11), "capturo um dos doze");
+		palco.esperar(100);
+		quemEram = quemSao();
+		andaram = onde().getFirst().x;
+		recadosAntes = palco.noCliente(mc -> Recados.de(mc.player).size());
+		palco.log("fecho o mundo com o primeiro em x=" + andaram + " e " + recadosAntes + " recados");
+	}
+
+	@Override
+	public void depoisDeAbrir(Palco palco) {
+		this.palco = palco;
+		palco.conferir(palco.esperarAte(200, () -> quantos() > 0), "abrindo o mundo de novo, eles ainda estão na estrada");
+		palco.conferirIgual(quemEram, quemSao(), "os mesmos onze, na mesma ordem");
+		palco.conferirIgual(11, palco.noServidor(p -> {
+			int n = 0;
+			for (var e : p.level().getAllEntities())
+				if (e instanceof GaloEntity g && g.papel() == Papel.VIAJANTE)
+					n++;
+			return n;
+		}), "e nenhum repetido");
+		final double x = onde().getFirst().x;
+		palco.conferir(x > andaram - 8 && x < andaram + 25, "seguem de onde estavam: x=" + andaram + " e agora x=" + x);
+		palco.conferirIgual(1, palco.noServidor(p -> Revoada.testeQuantos(p)), "e a conta de quantos já peguei também");
+		palco.esperar(60);
+		palco.conferirIgual(recadosAntes, palco.noCliente(mc -> Recados.de(mc.player).size()), "o aviso não vem de novo");
+		palco.conferir(palco.esperarAte(300, () -> onde().getFirst().x > x + 4), "e andam");
+		palco.fazerNoServidor(p -> Revoada.testeEsquecer(p.level()));
 	}
 }

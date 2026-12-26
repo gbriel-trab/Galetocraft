@@ -66,6 +66,8 @@ public final class Revoada {
 	private static final String MARCA = "galetocraft_revoada";
 	/** Em blocos: a quanto do rastro alguém está perdido; até onde vai o próximo passo; e o raio da roda de quem assiste a uma Rinha. */
 	private static final double PERDIDO = 3, PASSO = 1.4, RODA = 9.5;
+	/** Em blocos: com a fila parada, quem está mais longe do seu lugar do que o primeiro ainda anda, até chegar a menos do que o segundo. */
+	private static final double ATRASADO = 2, NO_LUGAR = 0.6;
 	/** Em ticks: sem andar por tanto tempo, vai em fumaça; e quanto dura o canto do meio-dia, do primeiro ao último. */
 	private static final int EMPACOU = 70, UM_DEPOIS_DO_OUTRO = 5, ANTES_DE_CANTAR = 60;
 	/** Em ticks: parado na beira da água por tanto tempo, ele já não vai achar passagem; quanto bebem; e quanto falta para poderem beber de novo. */
@@ -74,7 +76,7 @@ public final class Revoada {
 	private static final int CANTA_ATE = 800;
 
 	/** Um dos doze: o lugar dele na fila e quem ele é. */
-	record Membro(int vaga, Individuo quem) {
+	public record Membro(int vaga, Individuo quem) {
 		static final Codec<Membro> CODEC = RecordCodecBuilder.create(i -> i.group(Codec.INT.fieldOf("vaga").forGetter(Membro::vaga),
 				Individuo.CODEC.fieldOf("quem").forGetter(Membro::quem)).apply(i, Membro::new));
 	}
@@ -133,6 +135,8 @@ public final class Revoada {
 		long gestoEm;
 		/** Está noutra coisa: na Rinha, preso por uma Pena, comendo quirera, fugindo de um susto. */
 		boolean ocupado;
+		/** A fila parou, e ele ainda anda até o lugar dele. */
+		boolean chegando;
 
 		Corpo(int vaga, GaloEntity g, double lado, double andado, long agora) {
 			this.vaga = vaga;
@@ -445,13 +449,18 @@ public final class Revoada {
 		if (para != parados) {
 			parados = para;
 			PASSADA.recomecar();
-			CORPOS.forEach(c -> c.canto = c.olha = null);
+			for (Corpo c : CORPOS) {
+				c.canto = c.olha = null;
+				c.chegando = false;
+			}
 			if (parados)
 				espalhar(mundo);
 		}
 		if (parados) {
+			final boolean ficam = agora < cantamAte || CORPOS.stream().anyMatch(c -> c.g.emRinha());
 			for (int i = 0; i < CORPOS.size(); i++)
-				descansar(mundo, CORPOS.get(i), i, agora);
+				if (ficam || i == 0 || !chegar(mundo, v, CORPOS.get(i), agora))
+					descansar(mundo, CORPOS.get(i), i, agora);
 			return;
 		}
 		if (!primeiro.ocupado && !puxar(mundo, v, primeiro))
@@ -525,6 +534,29 @@ public final class Revoada {
 		g.getMoveControl().setWantedPosition(alvo.x, alvo.y, alvo.z, g.modPara(pressa(v.especie()) * Math.clamp(0.8 + falta * 0.3, 0.8, 1.7)));
 	}
 
+	/** A fila parou, ou perdeu alguém no meio: quem está longe do seu lugar ainda vem. Devolve false se este já está nele. */
+	private static boolean chegar(ServerLevel mundo, Viagem v, Corpo c, long agora) {
+		if (c.ocupado || c.olha != null)
+			return false;
+		if (vezDe(c) - c.andado > (c.chegando ? NO_LUGAR : ATRASADO)) {
+			if (!c.chegando) {
+				c.chegando = true;
+				c.canto = null;
+				c.avancou = c.andado;
+				c.avancouEm = agora;
+				c.g.getNavigation().stop();
+			}
+			seguir(mundo, v, c, agora);
+			return true;
+		}
+		if (c.chegando) {
+			c.chegando = false;
+			c.g.correr(false);
+			c.canto = aoLado(mundo, c.g.position());
+		}
+		return false;
+	}
+
 	private static void pular(ServerLevel mundo, Corpo c, Vec3 onde, double andado, long agora) {
 		Passada.fumaca(mundo, c.g);
 		c.g.getNavigation().stop();
@@ -559,13 +591,17 @@ public final class Revoada {
 				final BlockPos b = margem.get(bebem++);
 				c.canto = Vec3.atBottomCenterOf(b);
 				c.olha = agua(mundo, b);
-			} else {
-				final double t = RevoadaRegras.N.torta()[1];
-				c.canto = c.g.position().add((rnd.nextDouble() * 2 - 1) * t, 0, (rnd.nextDouble() * 2 - 1) * t);
-			}
+			} else
+				c.canto = aoLado(mundo, c.g.position());
 			if (c.canto.distanceTo(c.g.position()) > 2)
 				c.g.getNavigation().moveTo(c.canto.x, c.canto.y, c.canto.z, c.g.modPara(luta != null ? 2 : 1));
 		}
+	}
+
+	/** Um ponto ali do lado, para ninguém ciscar em fila. */
+	private static Vec3 aoLado(ServerLevel mundo, Vec3 daqui) {
+		final double t = RevoadaRegras.N.torta()[1];
+		return daqui.add((mundo.getRandom().nextDouble() * 2 - 1) * t, 0, (mundo.getRandom().nextDouble() * 2 - 1) * t);
 	}
 
 	/** Chão firme colado na água, a poucos blocos dali, um ponto longe do outro. */
