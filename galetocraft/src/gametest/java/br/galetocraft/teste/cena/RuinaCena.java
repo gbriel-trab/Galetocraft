@@ -347,7 +347,7 @@ public final class RuinaCena implements CenaNoJogo {
 		palco.conferir(palco.noServidor(p -> Ruinas.testeVisita(p).isEmpty()), "a visita terminou");
 		palco.esperar(30);
 		palco.conferirIgual("nenhuma", palco.tela(), "e nenhuma porta se abre sozinha");
-		palco.conferir(palco.noCliente(mc -> Recados.de(mc.player).stream().anyMatch(x -> x.texto().getString().contains(Textos.s("block.galetocraft.relogio_de_sol")))), "o recado diz o que veio");
+		palco.conferir(palco.noCliente(mc -> Recados.de(mc.player).stream().anyMatch(x -> x.texto().getString().contains(new ItemStack(EnfeitesDoDia.RELOGIO_DE_SOL).getHoverName().getString()))), "o recado diz o que veio");
 		palco.conferir(palco.esperarAte(100, () -> corpos().size() == 4), "os moradores voltam ao terreiro");
 		palco.conferirIgual(v.terreiro(), ver().terreiro(), "no mesmo lugar");
 	}
@@ -549,7 +549,7 @@ public final class RuinaCena implements CenaNoJogo {
 		// a tarde e o anoitecer
 		palco.comando("time set 9000");
 		palco.conferir(palco.esperarAte(60, () -> de(relogio, "hora").equals("10")), "às três a sombra andou: " + de(relogio, "hora"));
-		Vitrines.olhar(palco, Vec3.atBottomCenterOf(relogio), 2.6, 0, 1.6);
+		Vitrines.olhar(palco, Vec3.atBottomCenterOf(relogio).add(0, 0.8, 0), 1.6, 0, 1.3);
 		palco.esperar(8);
 		palco.foto("enfeites_relogio_15h");
 		palco.comando("time set 12600");
@@ -572,7 +572,7 @@ public final class RuinaCena implements CenaNoJogo {
 		palco.conferir(palco.esperarAte(60, () -> !de(sino, "balanca").equals("0")), "ao amanhecer ele toca de novo");
 		palco.comando("time set noon");
 		palco.comando("weather rain 6000");
-		palco.conferir(palco.esperarAte(200, () -> de(biruta, "vento").equals("2")), "na chuva a biruta se estica: " + de(biruta, "vento"));
+		palco.conferir(palco.esperarAte(200, () -> de(biruta, "vento").equals("1")), "na chuva a biruta se estica: " + de(biruta, "vento"));
 		palco.conferir(palco.esperarAte(100, () -> de(relogio, "hora").equals("0")), "e a sombra some");
 		Vitrines.olhar(palco, meio.add(0, 0.9, 0), 6, 0, 1.6);
 		palco.esperar(10);
@@ -580,7 +580,7 @@ public final class RuinaCena implements CenaNoJogo {
 		tocar(biruta, 1.2);
 		palco.conferir(naBarra().contains("5 min") || naBarra().contains("4 min"), "diz quando passa: " + naBarra());
 		palco.comando("weather thunder 6000");
-		palco.conferir(palco.esperarAte(200, () -> de(biruta, "vento").equals("3")), "na trovoada ela endoida: " + de(biruta, "vento"));
+		palco.conferir(palco.esperarAte(200, () -> de(biruta, "vento").equals("3")) && palco.esperarAte(30, () -> de(biruta, "vento").equals("2")), "na trovoada ela endoida, de um lado para o outro");
 		Vitrines.olhar(palco, Vec3.atBottomCenterOf(biruta).add(0, 1, 0), 4, 20, 0.8);
 		palco.esperar(10);
 		palco.foto("enfeites_trovoada");
@@ -598,11 +598,12 @@ public final class RuinaCena implements CenaNoJogo {
 		palco.conferirIgual(4, EnfeitesDoDia.todos().size(), "são quatro enfeites");
 	}
 
-	/** Clica no bloco com a mão, a três blocos dele. */
+	/** Clica no bloco com a mão, a dois passos dele, com os pés no chão. */
 	private void tocar(BlockPos b, double alto) {
-		Vitrines.olhar(palco, Vec3.atBottomCenterOf(b).add(0, alto, 0), 2.4, 0, 1.0);
 		palco.comando("gamemode survival @p");
-		palco.esperarAte(20, () -> palco.noCliente(mc -> mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult h && (h.getBlockPos().equals(b) || h.getBlockPos().equals(b.above()))));
+		palco.comando(String.format(Locale.ROOT, "tp @p %.2f %d %.2f facing %.2f %.2f %.2f", b.getX() + 0.5, b.getY(), b.getZ() - 1.7, b.getX() + 0.5, b.getY() + alto, b.getZ() + 0.5));
+		palco.conferir(palco.esperarAte(20, () -> palco.noCliente(mc -> mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult h && (h.getBlockPos().equals(b) || h.getBlockPos().equals(b.above())))),
+				"a mira está nele");
 		calar();
 		palco.contexto.getInput().pressMouse(1);
 		palco.esperar(5);
