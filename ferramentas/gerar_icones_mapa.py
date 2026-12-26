@@ -353,6 +353,18 @@ LUGARES = {
                ".gGGgrrrgGG.",
                "..GGGrrRGG..",
                "...ddddddd.."],
+    # o velho do Fim, de costas: o cabelo branco e o manto de retalhos
+    "velho": ["....www....",
+              "...wwwca...",
+              "...wwcca...",
+              "...wccca...",
+              "..kkkkkkk..",
+              ".fffcccBBk.",
+              ".ffrccbBBk.",
+              ".kkkkkkkkk.",
+              "yycGGGrrryk",
+              "ycyGlGrwrrk",
+              "yycGGGrrryk"],
     # quem ficou de revanche
     "rival": [".r..r..r..",
               ".rr.rr.rr.",

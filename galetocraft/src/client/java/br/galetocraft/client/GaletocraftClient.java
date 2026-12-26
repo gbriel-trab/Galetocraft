@@ -143,6 +143,12 @@ public class GaletocraftClient implements ClientModInitializer {
 		br.galetocraft.client.tela.TelaRuina.registrar();
 		br.galetocraft.client.tela.TelaDeTodos.registrar();
 		br.galetocraft.registro.EnfeitesDoDia.todos().forEach(b -> BlockRenderLayerMap.putBlock(b, ChunkSectionLayer.CUTOUT));
+		// o velho do Fim, o céu dele e o que ele dá
+		br.galetocraft.client.chefe.VelhoRenderer.registrarCorpo();
+		EntityRenderers.<br.galetocraft.vila.PovoEntity>register(br.galetocraft.chefe.VelhoEntity.TIPO, br.galetocraft.client.chefe.VelhoRenderer::new);
+		br.galetocraft.client.chefe.CeuDoVelho.registrar();
+		br.galetocraft.client.tela.TelaVelho.registrar();
+		BlockRenderLayerMap.putBlocks(ChunkSectionLayer.CUTOUT, br.galetocraft.registro.EnfeitesDoVelho.RODA, br.galetocraft.registro.EnfeitesDoVelho.MANTO);
 
 		// ---- Bando: bandos prontos e a Pena que renasce ----
 		ClientPlayNetworking.registerGlobalReceiver(SincroniaEquipe.Pacote.TIPO, (pacote, ctx) -> SincroniaEquipe.receber(ctx.player(), pacote));

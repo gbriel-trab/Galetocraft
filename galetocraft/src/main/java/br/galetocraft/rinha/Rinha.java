@@ -598,7 +598,7 @@ final class Rinha {
 			case "fugir" -> {
 				passo(t(desafio == null ? "rinha.fugiu" : desafio.ensina() ? "rinha.deixou_treino" : "rinha.deixou"), null);
 				finalizar(desafio == null ? t("rinha.fim.fugiu") : desafio.fraseDeixou != null ? desafio.fraseDeixou
-						: t("rinha.fim.deixou", desafio.nome), EventosRinha.Fim.FUGA);
+						: t("rinha.fim.deixou", Textos.noMeio(desafio.nome)), EventosRinha.Fim.FUGA);
 				return;
 			}
 			case "captura" -> {
@@ -1518,7 +1518,7 @@ final class Rinha {
 	}
 
 	private String nomeLado(Combatente c, boolean meuLado) {
-		return meuLado || c.nomeProprio != null ? c.nome() : desafio != null ? t("motor.nome.de", c.nome(), desafio.curto) : t("motor.nome.indomado", c.nome());
+		return meuLado || c.nomeProprio != null ? c.nome() : desafio != null ? t("motor.nome.de", c.nome(), Textos.de(lingua, desafio.curto)) : t("motor.nome.indomado", c.nome());
 	}
 
 	/** Treino: o aprendiz está em campo e o Mestre ainda não demonstrou o golpe. */
@@ -1735,7 +1735,7 @@ final class Rinha {
 			pl.comemorar(ganho);
 		}, 0);
 		if (encheu)
-			passo(meuLado ? t("rinha.torcida.festa.sua") : desafio != null ? t("rinha.torcida.festa.dele", desafio.curto) : t("rinha.torcida.festa.adversaria"), () -> {
+			passo(meuLado ? t("rinha.torcida.festa.sua") : desafio != null ? t("rinha.torcida.festa.dele", Textos.de(lingua, desafio.curto)) : t("rinha.torcida.festa.adversaria"), () -> {
 						pl.festa(true);
 						som(ent(meuLado), SoundEvents.PLAYER_LEVELUP, 1.4f);
 					});
@@ -2626,7 +2626,7 @@ final class Rinha {
 		// ele cai e fica: o resto do fim é a CenaFinal, com o jogador já solto
 		carimbo(t("rinha.carimbo.vitoria"), 0xFFD54A);
 		passo(desafio == null ? t("rinha.venceu.no_mato", adv.nome()) : desafio.fraseVenceu != null ? desafio.fraseVenceu
-				: t(desafio.ensina() ? "rinha.venceu.treino" : "rinha.venceu", desafio.nome), () -> cair(ent(false)), DESMAIO);
+				: t(desafio.ensina() ? "rinha.venceu.treino" : "rinha.venceu", Textos.noMeio(desafio.nome)), () -> cair(ent(false)), DESMAIO);
 		final StringBuilder resumo = new StringBuilder(t("rinha.vitoria"));
 		xpDaRinha = desafio == null || desafio.daXp ? xpDaVitoria() : 0;
 		if (desafio == null || desafio.daXp)

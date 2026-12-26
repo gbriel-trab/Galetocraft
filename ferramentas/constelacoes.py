@@ -3,8 +3,8 @@
 Cada uma sai de uma vista do modelo ({@code VISTA}: quanto ele está virado); o contorno é simplificado até sobrar o número de estrelas pedido.
 O olho é a estrela mais forte. Atrás dos fios vai a figura do galeto, feita de luz fraca, como nos mapas do céu antigos.
 
-Grava galetocraft_dados/constelacoes.json, com as estrelas numa folha de -1 a 1 (x para a direita, y para cima), e textures/ceu/<id>.png, a
-figura nessa mesma folha.
+Grava galetocraft_dados/constelacoes.json, com as estrelas numa folha de -1 a 1 (x para a direita, y para cima), textures/ceu/<id>.png, a
+figura nessa mesma folha, e textures/ceu/estrela.png.
 
 Uso: python3 ferramentas/constelacoes.py [--ver FOLHA.png]
 """
@@ -157,6 +157,15 @@ def fazer(especie):
     return {"estrelas": pontos, "olho": ((o - meio) / k * (1, -1)).round(3).tolist()}, folha(especie, yaw, meio, k)
 
 
+def estrela(lado=16):
+    """Uma estrela: um ponto de luz redondo. A coluna do meio dela, esticada, é o fio que liga duas."""
+    y, x = (np.mgrid[0:lado, 0:lado] + .5) / lado * 2 - 1
+    r = np.hypot(x, y)
+    im = np.full((lado, lado, 4), 255, np.uint8)
+    im[..., 3] = (np.clip(1 - r, 0, 1) ** 1.6 * 255 + np.clip(1 - r / .42, 0, 1) * 160).clip(0, 255).astype(np.uint8)
+    return Image.fromarray(im)
+
+
 def ver(tudo, saida):
     lado, col = 230, 8
     im = Image.new("RGB", (lado * col, (lado + 14) * -(-len(tudo) // col)), (16, 12, 28))
@@ -189,4 +198,5 @@ if __name__ == "__main__":
         for e, (_, luz) in tudo.items():
             luz.save(pasta / f"{e}.png", optimize=True)
         (RAIZ / "galetocraft_dados/constelacoes.json").write_text('{\n  "_leia": "Feito por ferramentas/constelacoes.py: as estrelas de cada galeto no céu do Fim, de -1 a 1.",\n  "especies": {\n%s\n  }\n}\n' % corpo, encoding="utf-8")
+        estrela().save(pasta / "estrela.png", optimize=True)
         print("ok", len(tudo))

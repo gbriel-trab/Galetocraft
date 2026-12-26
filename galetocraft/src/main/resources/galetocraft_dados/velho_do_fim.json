@@ -8,7 +8,10 @@
 		"espelho": "depois de tantas vitórias, o Bando dele é uma cópia do seu",
 		"escolha": "a cada tantas vitórias você escolhe um presente entre três",
 		"riscada": "com tantas vitórias ele dá a roda riscada",
-		"lugar": "a quantos blocos do meio da ilha ele se senta: de, até",
+		"lugar": "a quantos blocos do meio da ilha ele se senta. Perto da beira o céu é livre; as outras distâncias valem se ali não houver chão bom",
+		"penas": "os presentes de escolher, uma pena de cada vez, em volta: o item e quantas",
+		"comida": "o outro presente de escolher: tantas porções do prato de um povo do mundo",
+		"marmitas": "e o terceiro: tantas marmitas de Rinha, todas iguais",
 		"desafios": "o pedido de cada dia. seus e dele: quantos galetos de cada lado; nivel: o dos galetos dele, em partes do nível médio dos seus; rodadas: em quantas é preciso vencer; em_pe: ninguém seu pode cair; sem_agrado: não vale comida nem adereço; empresta: os galetos são dele, e o nível é o da Rinha grande; sorteia: ele escolhe os seus; mesmo_elemento: todos os seus do mesmo elemento; premio: o que a vitória dá, uma vez por dia"
 	},
 	"nivel": 100,
@@ -18,7 +21,10 @@
 	"espelho": 10,
 	"escolha": 3,
 	"riscada": 10,
-	"lugar": [14, 30],
+	"lugar": [50, 40, 28],
+	"penas": {"pena_mestra": 1, "pena_primeira": 2, "pena_cafune": 3, "pena_teimosa": 3},
+	"comida": 4,
+	"marmitas": 3,
 	"desafios": [
 		{"id": "caipiras", "mote": "caipira", "seus": 3, "dele": 3, "nivel": 1, "premio": {"pena_cafune": 2}},
 		{"id": "sozinho", "seus": 1, "dele": 3, "nivel": 0.55, "premio": {"pena_primeira": 1}},

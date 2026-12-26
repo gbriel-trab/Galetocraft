@@ -1,5 +1,7 @@
 package br.galetocraft.mestre;
 
+import java.util.function.BooleanSupplier;
+
 import br.galetocraft.registro.ModEntidades;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -18,6 +20,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /** O lugar invisível que segura o jogador sentado numa cadeira ou numa rede. Só existe enquanto alguém está nela e nunca é salvo. */
 public class AssentoEntity extends Entity {
@@ -29,6 +32,9 @@ public class AssentoEntity extends Entity {
 
 	public static final EntityType<AssentoEntity> TIPO = ModEntidades.registrar("assento",
 			EntityType.Builder.<AssentoEntity>of(AssentoEntity::new, MobCategory.MISC).sized(0.1f, 0.01f).noSummon().fireImmune().clientTrackingRange(8));
+
+	/** {@link #sentar(ServerLevel, Vec3, float, Player, BooleanSupplier)} */
+	private @Nullable BooleanSupplier enquanto;
 
 	public AssentoEntity(EntityType<? extends AssentoEntity> tipo, Level mundo) {
 		super(tipo, mundo);
@@ -42,7 +48,17 @@ public class AssentoEntity extends Entity {
 
 	/** Senta o jogador neste ponto, que fica dentro de um bloco {@link DeSentar}, olhando para {@code giro}. */
 	public static boolean sentar(ServerLevel mundo, Vec3 p, float giro, Player jogador) {
+		return sentar(mundo, p, giro, jogador, null);
+	}
+
+	/**
+	 * O mesmo, onde não há bloco de sentar: a pessoa fica enquanto isto for verdade.
+	 *
+	 * @param enquanto null = enquanto o bloco estiver ali
+	 */
+	public static boolean sentar(ServerLevel mundo, Vec3 p, float giro, Player jogador, @Nullable BooleanSupplier enquanto) {
 		final AssentoEntity a = new AssentoEntity(TIPO, mundo);
+		a.enquanto = enquanto;
 		a.snapTo(p.x, p.y, p.z, giro, 0);
 		mundo.addFreshEntity(a);
 		if (jogador.startRiding(a)) {
@@ -61,7 +77,7 @@ public class AssentoEntity extends Entity {
 
 	@Override
 	public void tick() {
-		if (!level().isClientSide() && (!isVehicle() || !(level().getBlockState(blockPosition()).getBlock() instanceof DeSentar)))
+		if (!level().isClientSide() && (!isVehicle() || !(enquanto != null ? enquanto.getAsBoolean() : level().getBlockState(blockPosition()).getBlock() instanceof DeSentar)))
 			discard();
 	}
 

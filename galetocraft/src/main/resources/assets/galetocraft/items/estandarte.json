@@ -264,6 +264,13 @@
 				}
 			},
 			{
+				"when": "fim",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/fim"
+				}
+			},
+			{
 				"when": "povo_estepe",
 				"model": {
 					"type": "minecraft:model",

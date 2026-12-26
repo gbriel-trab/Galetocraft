@@ -36,9 +36,12 @@ import org.jspecify.annotations.Nullable;
  * @param espelho com tantas vitórias o Bando dele passa a ser uma cópia do da pessoa
  * @param escolha a cada tantas vitórias ela escolhe um presente entre três
  * @param riscada com tantas vitórias ele dá a roda riscada
+ * @param longe   a quantos blocos do meio da ilha ele se senta: as distâncias, da melhor para a pior
+ * @param penas   os presentes de escolher: as penas, uma de cada vez, em volta
  * @param pedidos o desafio de cada dia, pelo nome
  */
-public record VelhoRegras(int nivel, int cabem, List<String> bando, List<Mote> motes, int espelho, int escolha, int riscada, int de, int ate, Map<String, Pedido> pedidos) {
+public record VelhoRegras(int nivel, int cabem, List<String> bando, List<Mote> motes, int espelho, int escolha, int riscada, List<Integer> longe,
+		Map<String, Integer> penas, int comida, int marmitas, Map<String, Pedido> pedidos) {
 	public static final VelhoRegras N = ler();
 
 	/**
@@ -82,18 +85,24 @@ public record VelhoRegras(int nivel, int cabem, List<String> bando, List<Mote> m
 			final Map<String, Pedido> l = new LinkedHashMap<>();
 			for (JsonElement x : o.getAsJsonArray("desafios")) {
 				final JsonObject p = x.getAsJsonObject();
-				final Map<String, Integer> premio = new LinkedHashMap<>();
-				p.getAsJsonObject("premio").entrySet().forEach(e -> premio.put(e.getKey(), e.getValue().getAsInt()));
 				l.put(p.get("id").getAsString(), new Pedido(p.get("id").getAsString(), p.has("mote") ? mote(p.get("mote")) : null, p.get("seus").getAsInt(), p.get("dele").getAsInt(),
 						p.get("nivel").getAsDouble(), p.has("rodadas") ? p.get("rodadas").getAsInt() : 0, sim(p, "em_pe"), sim(p, "sem_agrado"), sim(p, "empresta"), sim(p, "sorteia"),
-						sim(p, "mesmo_elemento"), Collections.unmodifiableMap(premio)));
+						sim(p, "mesmo_elemento"), contas(p.getAsJsonObject("premio"))));
 			}
 			return new VelhoRegras(o.get("nivel").getAsInt(), o.get("cabem").getAsInt(), o.getAsJsonArray("bando").asList().stream().map(JsonElement::getAsString).toList(),
 					o.getAsJsonArray("motes").asList().stream().map(VelhoRegras::mote).toList(), o.get("espelho").getAsInt(), o.get("escolha").getAsInt(), o.get("riscada").getAsInt(),
-					o.getAsJsonArray("lugar").get(0).getAsInt(), o.getAsJsonArray("lugar").get(1).getAsInt(), Collections.unmodifiableMap(l));
+					o.getAsJsonArray("lugar").asList().stream().map(JsonElement::getAsInt).toList(), contas(o.getAsJsonObject("penas")), o.get("comida").getAsInt(), o.get("marmitas").getAsInt(),
+					Collections.unmodifiableMap(l));
 		} catch (Exception e) {
 			throw new IllegalStateException("Erro lendo velho_do_fim.json", e);
 		}
+	}
+
+	/** Coisas e quantas, na ordem do arquivo. */
+	private static Map<String, Integer> contas(JsonObject o) {
+		final Map<String, Integer> m = new LinkedHashMap<>();
+		o.entrySet().forEach(e -> m.put(e.getKey(), e.getValue().getAsInt()));
+		return Collections.unmodifiableMap(m);
 	}
 
 	private static Mote mote(JsonElement e) {

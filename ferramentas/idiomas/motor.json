@@ -1,6 +1,6 @@
 {
   "motor.nome.indomado": ["%s indomado", "the wild %s"],
-  "motor.nome.de": ["%1$s de %2$s", "%2$s's %1$s"],
+  "motor.nome.de": ["%1$s %2$s", "%2$s's %1$s"],
   "motor.nome.reserva": ["%s (reserva)", "%s (bench)"],
 
   "motor.precisa.ensolarado": ["precisa do Ensolarado", "it needs Sunny weather"],

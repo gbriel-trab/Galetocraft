@@ -129,7 +129,7 @@ public class PovoRenderer extends GenteRenderer<PovoEntity, PovoRenderer.Estado,
 		}
 	}
 
-	private static void registrar(String quem) {
+	protected static void registrar(String quem) {
 		if (PovoRenderer.class.getResource("/assets/galetocraft/gente/" + quem + ".geo.json") != null)
 			CORPOS.put(quem, ModeloDeGente.registrar(quem.substring(0, quem.indexOf('/')), quem.substring(quem.indexOf('/') + 1)));
 		else
@@ -172,8 +172,7 @@ public class PovoRenderer extends GenteRenderer<PovoEntity, PovoRenderer.Estado,
 	@Override
 	public void extractRenderState(PovoEntity pessoa, Estado estado, float tick) {
 		super.extractRenderState(pessoa, estado, tick);
-		final String dela = deSempre(pessoa.oficio(), pessoa.corpo()), doPovo = doMundo(cara(pessoa));
-		estado.quem = CORPOS.containsKey(doPovo) ? doPovo : CORPOS.containsKey(dela) ? dela : PADRAO;
+		estado.quem = quem(pessoa);
 		estado.oficio = pessoa.oficio();
 		estado.alto = Math.max(1.9f, corpo(estado).alto());
 		estado.rosto = 1.75f - corpo(estado).head.getInitialPose().y() / 16;
@@ -187,6 +186,12 @@ public class PovoRenderer extends GenteRenderer<PovoEntity, PovoRenderer.Estado,
 		estado.longe = Math.sqrt(estado.distanceToCameraSq);
 		if (estado.fala != null)
 			estado.nameTag = null; // o nome já está no balão
+	}
+
+	/** O desenho desta pessoa ({@link Estado#quem}). */
+	protected String quem(PovoEntity pessoa) {
+		final String dela = deSempre(pessoa.oficio(), pessoa.corpo()), doPovo = doMundo(cara(pessoa));
+		return CORPOS.containsKey(doPovo) ? doPovo : CORPOS.containsKey(dela) ? dela : PADRAO;
 	}
 
 	@Override

@@ -207,10 +207,25 @@ def gravar():
                                                                           for l, y in (("north", 0), ("east", 90), ("south", 180), ("west", 270))}})
     escrever(RECURSOS / "models/item/manto_pendurado.json", {"parent": "galetocraft:block/%s/manto_pendurado" % pasta, "display": {
         "gui": {"rotation": [10, 200, 0], "translation": [0, -3.4, 0], "scale": [.52, .52, .52]}}})
+    sprites = RECURSOS / "textures/gui/sprites/velho"
+    sprites.mkdir(parents=True, exist_ok=True)
+    for povo in povos():
+        retalho_na_tela(povo).save(sprites / ("retalho_%s.png" % povo), optimize=True)
     for nome in ("roda_riscada", "manto_pendurado"):
         escrever(RECURSOS / "items" / (nome + ".json"), {"model": {"type": "minecraft:model", "model": "galetocraft:item/" + nome}})
         escrever(dados / "loot_table/blocks" / (nome + ".json"), {"type": "minecraft:block", "pools": [
             {"rolls": 1, "entries": [{"type": "minecraft:item", "name": "galetocraft:" + nome}], "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
+
+
+def retalho_na_tela(povo):
+    """O retalho deste povo na tela da conversa: 12 x 9, com a costura em volta."""
+    im, claro = Image.new("RGBA", (12, 9)), sum(rgb(RETALHO[povo][0])) > 480
+    for y in range(9):
+        for x in range(12):
+            beira = x in (0, 11) or y in (0, 8)
+            c = pano(povo, x, y, 12, 9)[0]
+            im.putpixel((x, y), (*rgb(("#A07E52" if claro else LINHA) if beira and (x + y) % 2 == 0 else tom(c, -.25) if beira else c), 255))
+    return im
 
 
 def ver(saida):
