@@ -232,7 +232,7 @@ public final class AcessoVilas {
 
 	/** Quem vende e, tantos ticks depois de sair de casa, ainda não chegou à banca. */
 	public static boolean atrasada(PovoEntity p, int ticks) {
-		return p.rotina instanceof Vendedor v && !v.noBalcao() && p.tickCount > ticks;
+		return p.rotina instanceof Vendedor v && !v.noBalcao() && !v.voltando() && p.tickCount > ticks;
 	}
 
 	/** Uma pessoa só para experimentar caminhos: ela evita o mesmo que a gente das vilas evita. */
