@@ -322,6 +322,7 @@ public final class TelasCena implements CenaNoJogo {
 		casa();
 		ruinas();
 		deTodos("mutirao:castoroco", 1.5f, 1);
+		deTodos("insone:frankoco", 1, 0.64f);
 	}
 
 	/** A placa de um Dono: a de quem nunca o venceu e a da revanche do mesmo dia, com o prêmio já ganho. */

@@ -64,9 +64,6 @@ public final class RedeBlock extends Block implements AssentoEntity.DeSentar {
 	public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 	public static final EnumProperty<Parte> PARTE = EnumProperty.create("parte", Parte.class);
 
-	public static final RedeBlock REDE = ModBlocos.registrar("rede", RedeBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_RED).strength(0.5f)
-			.sound(SoundType.WOOL).noOcclusion().forceSolidOn().ignitedByLava().pushReaction(PushReaction.DESTROY), ModBlocos.comDica("rede"));
-
 	/** Viradas para o norte (cabeceira em z = 0): o fundo do pano, as duas beiras levantadas e, nas pontas, a corda. */
 	private static final Map<Parte, Map<Direction, VoxelShape>> FORMAS = new EnumMap<>(Map.of(
 			Parte.MEIO, Shapes.rotateHorizontal(Shapes.or(box(2, 7.5, 0, 14, 9, 16), box(0, 8.5, 0, 2, 13, 16), box(14, 8.5, 0, 16, 13, 16))),
@@ -75,6 +72,10 @@ public final class RedeBlock extends Block implements AssentoEntity.DeSentar {
 	private static final Map<Parte, Map<Direction, VoxelShape>> CHAO = new EnumMap<>(Map.of(
 			Parte.MEIO, Shapes.rotateHorizontal(box(1, 7, 0, 15, 8.5, 16)),
 			Parte.PE, Shapes.rotateHorizontal(box(2, 7.5, 0, 14, 10, 11)), Parte.CABECA, Shapes.rotateHorizontal(box(2, 7.5, 5, 14, 10, 16))));
+
+	// depois das formas: o jogo as pergunta assim que o bloco nasce
+	public static final RedeBlock REDE = ModBlocos.registrar("rede", RedeBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_RED).strength(0.5f)
+			.sound(SoundType.WOOL).noOcclusion().forceSolidOn().ignitedByLava().pushReaction(PushReaction.DESTROY), ModBlocos.comDica("rede"));
 
 	private static VoxelShape ponta(boolean cabeceira) {
 		final double[][] caixas = { { 1, 8, 0, 15, 13.5, 6 }, { 4, 9.5, 6, 12, 14, 11 }, { 6.5, 12, 11, 9.5, 15.5, 16 } };

@@ -67,11 +67,11 @@ public final class Insone extends DeTodos {
 	private static final int ANOITECE = 12000, ATE = 13500, AMANHECE = 23300;
 	/** A primeira vez neste mundo: quantos dias depois de alguém conhecer uma vila e ter um time. */
 	private static final int PRIMEIRA = 5;
-	private static final long NUNCA = Long.MIN_VALUE;
+	static final long NUNCA = Long.MIN_VALUE;
 	/** Entre as vilas conhecidas mais perto de alguém, quantas entram no sorteio. */
 	private static final int VILAS = 3;
 	/** Em blocos por segundo, e em quantos ticks ele quer estar na outra vila. */
-	private static final double DEVAGAR = 1.2, DEPRESSA = 2.8, COM_SONO = 1.8;
+	static final double DEVAGAR = 1.2, DEPRESSA = 2.8, COM_SONO = 1.8;
 	private static final int UM_DIA_DE_ESTRADA = 11000;
 	/** A que distância ele repara em alguém, esquece de quem esperou, e ainda vai para o largo dormir. */
 	private static final double ESQUECE = 32, PERTO_DO_LARGO = 200;
@@ -108,6 +108,11 @@ public final class Insone extends DeTodos {
 		/** A começar agora, a esta velocidade em blocos por segundo. */
 		static Viagem nova(BlockPos de, BlockPos ate, long agora, double pressa) {
 			return new Viagem(de, ate, agora, agora + Math.round(longe(de, ate) / pressa * 20));
+		}
+
+		/** Quantos blocos por segundo ele anda para vencer esta distância antes de anoitecer. */
+		static double pressa(double longe) {
+			return Math.clamp(longe / UM_DIA_DE_ESTRADA * 20, DEVAGAR, DEPRESSA);
 		}
 
 		Vec3 aqui(long agora) {
@@ -420,10 +425,9 @@ public final class Insone extends DeTodos {
 
 	private void partir(ServerLevel m, Vez v, Vila outra) {
 		final BlockPos aqui = corpo.corpo() == null ? v.onde() : corpo.corpo().blockPosition();
-		final double pressa = Math.clamp(Viagem.longe(aqui, outra.praca()) / UM_DIA_DE_ESTRADA * 20, DEVAGAR, DEPRESSA);
 		procura = null;
 		passada.recomecar();
-		gravar(v.para(Parada.de(outra)).indo(Viagem.nova(aqui, outra.praca(), m.getGameTime(), pressa)));
+		gravar(v.para(Parada.de(outra)).indo(Viagem.nova(aqui, outra.praca(), m.getGameTime(), Viagem.pressa(Viagem.longe(aqui, outra.praca())))));
 	}
 
 	/** Passou a última noite e ele não dormiu: acha um canto quieto e se ajeita sozinho. Nada quebra. */
