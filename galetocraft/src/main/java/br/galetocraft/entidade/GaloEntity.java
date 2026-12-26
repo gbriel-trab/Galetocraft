@@ -377,6 +377,11 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		return entityData.get(SITUACAO) == VOANDO;
 	}
 
+	/** Bate asa e deixa de pesar, ou pousa: quem o leva pelo ar é quem chamou ({@link br.galetocraft.chefe.VooCurto}). */
+	public void voar(boolean voa) {
+		situacao(voa ? VOANDO : NORMAL);
+	}
+
 	public boolean isDesmaiado() {
 		return entityData.get(SITUACAO) == DESMAIADO;
 	}
@@ -1110,10 +1115,10 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 			super.pushEntities();
 	}
 
-	/** Cópia de galeto não pisoteia a terra arada de ninguém quando pula (a montaria leva o peso de quem está em cima), nem quem só está de passagem. */
+	/** Cópia de galeto não pisoteia a terra arada de ninguém quando pula (a montaria leva o peso de quem está em cima), nem quem só está de passagem, nem um chefe. */
 	@Override
 	protected void checkFallDamage(double queda, boolean noChao, BlockState chao, BlockPos onde) {
-		if (papel().copia() && papel() != Papel.MONTARIA || papel() == Papel.VIAJANTE)
+		if (papel().copia() && papel() != Papel.MONTARIA || papel() == Papel.VIAJANTE || papel() == Papel.CHEFE)
 			resetFallDistance();
 		super.checkFallDamage(queda, noChao, chao, onde);
 	}
@@ -1359,7 +1364,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		final Animacoes.Ficha ficha = clipes();
 		final Lacos lacos = new Lacos(laco("idle"), ficha.tem("solo") ? laco("solo") : null, laco("walk"), laco(ficha.tem("corrida") ? "corrida" : "walk"),
 				laco("briga"), laco(ficha.tem("dormir") ? "dormir" : ficha.tem("repouso") ? "repouso" : "idle"),
-				laco("deitado"), laco(ficha.tem("voo") ? "voo" : "idle"), laco("dancar"), laco("dancar_par"));
+				laco("deitado"), laco(ficha.tem("voo") ? "voo" : "esvoacar"), laco("dancar"), laco("dancar_par"));
 
 		// 6 ticks de transição entre as poses (o Cobblemon usa 5 a 10)
 		controladores.add(new AnimationController<GaloEntity>("movimento", PASSAGEM, teste -> movimento(teste, ficha, lacos)));

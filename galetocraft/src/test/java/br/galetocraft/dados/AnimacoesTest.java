@@ -137,6 +137,26 @@ class AnimacoesTest {
 
 	/** Os dez gestos do trabalho, nas 24: curtos, começam e acabam na pose neutra (somam por cima de qualquer pose) e batem na metade. */
 	@Test
+	void asVinteEQuatroBatemAsaNumVooCurto() throws IOException {
+		int novos = 0;
+		for (Especie e : DadosGaletocraft.get().especies()) {
+			final boolean aprovado = Animacoes.de(e.id()).tem("voo"); // três já vieram com o voo delas
+			assertEquals(!aprovado, Animacoes.de(e.id()).tem("esvoacar"), e.id() + ": um dos dois, nunca os dois");
+			if (aprovado)
+				continue;
+			novos++;
+			final JsonObject clipe = clipes(e.id()).getAsJsonObject("animation." + e.id() + ".esvoacar"), ossos = clipe.getAsJsonObject("bones");
+			assertTrue(clipe.get("loop").getAsBoolean() && ossos.size() >= 5, e.id());
+			assertTrue(Animacoes.de(e.id()).ticks("esvoacar") <= 14, e.id() + ": bate depressa");
+			for (String peca : ossos.keySet())
+				for (String canal : List.of("rotation", "position", "scale"))
+					if (ossos.getAsJsonObject(peca).has(canal) && !ossos.getAsJsonObject(peca).get(canal).isJsonArray())
+						assertArrayEquals(pose(clipe, peca, canal, false), pose(clipe, peca, canal, true), 0.05, e.id() + " " + peca + " " + canal + ": o laço fecha sem salto");
+		}
+		assertEquals(21, novos);
+	}
+
+	@Test
 	void asVinteEQuatroTemOsDezGestosDoTrabalho() throws IOException {
 		for (Especie e : DadosGaletocraft.get().especies()) {
 			final JsonObject clipes = clipes(e.id());

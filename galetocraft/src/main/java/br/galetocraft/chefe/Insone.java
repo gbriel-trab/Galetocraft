@@ -502,7 +502,7 @@ public final class Insone extends DeTodos {
 	private void mover(ServerLevel m, Vez v, GaloEntity g) {
 		final long agora = m.getGameTime();
 		final Viagem e = v.viagem().orElse(null);
-		final boolean parado = e == null || agora < paradoAte || !naRoda().isEmpty() || !v.comSono() && espera(m, g);
+		final boolean parado = e == null || !passada.voando() && (agora < paradoAte || !naRoda().isEmpty() || !v.comSono() && espera(m, g));
 		if (parado) {
 			if (g.guiado()) { // acaba de parar: o lugar dele, por agora, é aqui
 				g.getNavigation().stop();
@@ -514,7 +514,7 @@ public final class Insone extends DeTodos {
 			g.guiar(true);
 			final Vec3 alvo = Vec3.atBottomCenterOf(e.ate());
 			final double falta = Passada.noPlano(g.position(), alvo);
-			if (falta < 1.6) {
+			if (falta < 1.6 && !passada.voando()) {
 				chegou(m, v, g.blockPosition());
 				return;
 			}

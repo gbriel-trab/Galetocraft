@@ -58,6 +58,8 @@ public final class RevoadaCena implements CenaNoJogo, Reabre {
 		parte("longe", this::longe);
 		parte("mapa", this::mapa);
 		parte("fim", this::fim);
+		if (SO.contains("mundo"))
+			mundo();
 		palco.fazerNoServidor(p -> Revoada.testeEsquecer(p.level()));
 		palco.comando("gamerule minecraft:advance_time true");
 		palco.limpar();
@@ -310,7 +312,7 @@ public final class RevoadaCena implements CenaNoJogo, Reabre {
 		palco.comando("fill 6 -61 -14 12 -61 32 minecraft:water");
 		palco.comando("gamemode creative @p");
 		comecar(-30, 140, 1);
-		boolean bebeu = false;
+		boolean bebeu = false, voou = false;
 		int naAgua = 0;
 		for (int i = 0; i < 70 && onde().stream().anyMatch(v -> v.x < 13); i++) {
 			palco.esperar(20);
@@ -322,7 +324,12 @@ public final class RevoadaCena implements CenaNoJogo, Reabre {
 				bebeu = true;
 			}
 			naAgua = Math.max(naAgua, (int) corpos().stream().filter(GaloEntity::isInWater).count());
+			if (!voou && noAr() >= 2) {
+				foto("voam", 8, 3);
+				voou = true;
+			}
 		}
+		palco.conferir(voou, "passam por cima dele batendo asa");
 		palco.conferir(bebeu, "pararam para beber");
 		palco.log("no rio: maior número dentro da água ao mesmo tempo " + naAgua + "; agora em x=" + onde().stream().map(v -> Math.round(v.x)).toList());
 		palco.conferirIgual(12, quantos(), "ninguém se perdeu no rio");
@@ -330,6 +337,10 @@ public final class RevoadaCena implements CenaNoJogo, Reabre {
 		palco.esperar(100);
 		foto("depois_do_rio", 11, 5);
 		palco.comando("fill 6 -61 -14 12 -61 32 minecraft:grass_block");
+	}
+
+	private long noAr() {
+		return corpos().stream().filter(GaloEntity::isVoando).count();
 	}
 
 	/** Quantos estão no chão colado no rio, de um lado ou do outro. */
@@ -514,6 +525,164 @@ public final class RevoadaCena implements CenaNoJogo, Reabre {
 		palco.comando("time set 1000");
 		palco.esperar(60);
 		palco.conferir(quantos() == 0, "não passam duas vezes no mesmo dia");
+	}
+
+	// ---------------------------------------------------------------- em chão de verdade
+
+	/** Quantos segundos a pessoa vai atrás deles em cada lugar. */
+	private static final int SEGUNDOS = 75;
+
+	/** GALETO_MUNDO=normal: a viagem de sempre, com morro, árvore e rio no caminho. A pessoa a alcança no meio e vai atrás. */
+	private void mundo() {
+		final int vista = palco.noCliente(mc -> mc.options.renderDistance().get());
+		palco.fazerNoCliente(mc -> mc.options.renderDistance().set(8));
+		palco.comando("gamemode creative @p");
+		int i = 0;
+		for (String onde : System.getenv().getOrDefault("GALETO_BIOMAS", "flower_forest,windswept_hills,taiga,savanna").split(","))
+			noMundo(onde, new String[] { "taturico", "mariposoco", "axococo", "castoroco" }[i++ % 4]);
+		palco.fazerNoServidor(p -> Revoada.testeEsquecer(p.level()));
+		palco.fazerNoCliente(mc -> mc.options.renderDistance().set(vista));
+	}
+
+	private void noMundo(String bioma, String especie) {
+		palco.log("---- no mundo: " + bioma + ", " + especie);
+		palco.comando("time set 1000");
+		palco.comando("weather clear");
+		final BlockPos la = palco.noServidor(p -> {
+			final var achou = p.level().findClosestBiome3d(b -> b.is(net.minecraft.resources.Identifier.withDefaultNamespace(bioma)), new BlockPos(0, 80, 0), 6400, 32, 64);
+			return achou == null ? null : achou.getFirst();
+		});
+		if (la == null) {
+			palco.log("não há " + bioma + " por perto");
+			return;
+		}
+		palco.comando("tp @p " + la.getX() + " 200 " + la.getZ());
+		palco.fazerNoServidor(p -> Revoada.testeComecarPerto(p, especie));
+		final Viagem v = viagem();
+		palco.log(String.format(Locale.ROOT, "%s em %s; a estrada passa a %.0f blocos dali", bioma, la.toShortString(), Vec3.atCenterOf(v.rota().maisPerto(Vec3.atCenterOf(la))).distanceTo(Vec3.atCenterOf(la))));
+		seguir();
+		palco.acordar(48);
+		if (!palco.esperarAte(300, () -> quantos() > 0)) {
+			palco.conferir(false, bioma + ": eles aparecem");
+			return;
+		}
+		palco.esperar(60);
+		int parou = 0, saltos = 0, voos = 0, sumiram = 0;
+		double vaoMaior = 0, andou = 0;
+		List<Vec3> antes = onde();
+		List<Boolean> voavam = corpos().stream().map(GaloEntity::isVoando).toList();
+		boolean fotoNoAr = false;
+		for (int s = 0; s < SEGUNDOS; s++) {
+			if (s % 3 == 0)
+				seguir();
+			palco.esperar(20);
+			final List<Vec3> l = onde();
+			if (l.isEmpty()) {
+				sumiram++;
+				palco.log(s + "s: somem todos, e a conta os leva adiante; o chão de 4 em 4 blocos: " + adiante(antes.getFirst()));
+				if (!palco.esperarAte(900, () -> {
+					seguir();
+					return quantos() > 0;
+				})) {
+					palco.conferir(false, bioma + ": sumiram e não voltaram");
+					return;
+				}
+				antes = onde();
+				voavam = corpos().stream().map(GaloEntity::isVoando).toList();
+				continue;
+			}
+			if (l.size() != antes.size()) {
+				palco.conferir(false, bioma + ": eram " + antes.size() + " e agora são " + l.size());
+				return;
+			}
+			final List<Boolean> voam = corpos().stream().map(GaloEntity::isVoando).toList();
+			for (int k = 0; k < l.size(); k++) {
+				final int qual = k;
+				final double passo = l.get(k).subtract(antes.get(k)).horizontalDistance();
+				if (voam.get(k) && !voavam.get(k))
+					voos++;
+				if (passo > 4 && !voam.get(k) && !voavam.get(k)) {
+					saltos++;
+					palco.log(String.format(Locale.ROOT, "%ds: pulou %.1f; %s", s, passo, palco.noServidor(p -> Revoada.testeDiz(qual))));
+				}
+			}
+			andou += l.getFirst().subtract(antes.getFirst()).horizontalDistance();
+			vaoMaior = Math.max(vaoMaior, vao(l));
+			if (parados())
+				parou++;
+			antes = l;
+			voavam = voam;
+			if (s == 20 || s == 50)
+				deUmBomLugar("mundo_" + bioma + "_" + s);
+			if (!fotoNoAr && noAr() >= 2) {
+				deUmBomLugar("mundo_" + bioma + "_no_ar");
+				fotoNoAr = true;
+			}
+		}
+		final double conta = palco.noServidor(p -> Revoada.testeOnde(p.level()).subtract(Revoada.testeCorpos().getFirst().position()).horizontalDistance());
+		palco.log(String.format(Locale.ROOT, "%s: em %d s o primeiro andou %.0f blocos, %d s parados, %d voos, %d sumiços em fumaça, maior vão %.1f, a %.0f blocos da conta", bioma, SEGUNDOS, andou, parou, voos, saltos, vaoMaior, conta));
+		palco.conferirIgual(12, quantos(), bioma + ": continuam doze");
+		palco.conferir(andou > 20, bioma + ": andaram " + Math.round(andou) + " blocos");
+		palco.conferir(saltos <= 2, bioma + ": quase nunca somem em fumaça (" + saltos + ")");
+		palco.conferir(conta < 40, bioma + ": não se perdem da conta (" + Math.round(conta) + ")");
+		palco.conferir(sumiram <= 1, bioma + ": passam pelo que há no caminho sem sumir de vista (" + sumiram + ")");
+	}
+
+	/** O que há na estrada, daqui para a frente: a altura e o bloco de cima. */
+	private String adiante(Vec3 daqui) {
+		return palco.noServidor(p -> {
+			final var rota = Revoada.testeViagem(p.level()).rota();
+			final Vec3 rumo = Vec3.atLowerCornerOf(rota.ate().subtract(rota.de())).multiply(1, 0, 1).normalize();
+			final StringBuilder b = new StringBuilder();
+			for (int i = 0; i <= 72; i += 4) {
+				final BlockPos c = br.galetocraft.vila.Estrada.chao(p.level(), (int) Math.floor(daqui.x + rumo.x * i), (int) Math.floor(daqui.z + rumo.z * i));
+				b.append(i).append(':').append(c.getY()).append(p.level().isPositionEntityTicking(c) ? "" : "*").append(' ')
+						.append(p.level().getBlockState(c.below()).getBlock().getDescriptionId().replace("block.minecraft.", "")).append("  ");
+			}
+			return b.toString();
+		});
+	}
+
+	/** Vai para perto da fila, no ar. */
+	private void seguir() {
+		palco.fazerNoServidor(p -> {
+			final Vec3 l = Revoada.testeCorpos().isEmpty() ? Revoada.testeOnde(p.level()) : Revoada.testeCorpos().get(5).position();
+			final int chao = p.level().getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, (int) l.x + 8, (int) l.z - 8);
+			p.getAbilities().flying = true;
+			p.onUpdateAbilities();
+			p.connection.teleport(l.x + 8, Math.max(chao, l.y) + 8, l.z - 8, 45, 40);
+		});
+	}
+
+	/** Uma foto de onde se vê a fila sem nada na frente. */
+	private void deUmBomLugar(String nome) {
+		final List<Vec3> l = onde();
+		final Vec3 meio = l.stream().reduce(Vec3.ZERO, Vec3::add).scale(1.0 / l.size());
+		final Vec3 olho = palco.noServidor(p -> {
+			Vec3 melhor = meio.add(0, 14, -8);
+			int viu = -1;
+			for (double alto : new double[] { 4, 6, 9 })
+				for (int volta = 0; volta < 12; volta++) {
+					final double a = Math.PI * volta / 6;
+					final Vec3 o = meio.add(Math.cos(a) * 12, alto, Math.sin(a) * 12);
+					if (!p.level().getBlockState(BlockPos.containing(o)).isAir())
+						continue;
+					final int n = (int) l.stream().filter(q -> p.level().clip(new net.minecraft.world.level.ClipContext(o, q.add(0, 0.6, 0), net.minecraft.world.level.ClipContext.Block.VISUAL,
+							net.minecraft.world.level.ClipContext.Fluid.NONE, p)).getType() == net.minecraft.world.phys.HitResult.Type.MISS).count();
+					if (n > viu) {
+						viu = n;
+						melhor = o;
+					}
+				}
+			return melhor;
+		});
+		palco.contexto.getInput().resizeWindow(1600, 900);
+		VilaCena.olhar(palco, olho, meio.add(0, 0.4, 0));
+		palco.fazerNoCliente(mc -> mc.options.hideGui = true);
+		palco.esperar(14);
+		palco.foto(nome);
+		palco.fazerNoCliente(mc -> mc.options.hideGui = false);
+		palco.contexto.getInput().resizeWindow(854, 480);
 	}
 
 	private void foto2(String nome, List<GaloEntity> l) {

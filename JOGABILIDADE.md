@@ -845,7 +845,7 @@ Doze Caipiras da mesma espécie atravessam o mundo a pé, em fila torta, do nasc
 
 - **Passo:** de 1 a 2 blocos por segundo, conforme as pernas da espécie. Contando as paradas, a viagem anda uns 60% disso.
 - **Sem ninguém por perto** os doze não têm corpo: o mundo só faz a conta de onde estariam. Quem chega encontra os mesmos doze, na mesma ordem, também depois de fechar e abrir o mundo.
-- **Se o caminho acaba** (mar aberto, penhasco), eles seguem em fumaça até onde houver chão.
+- **Rio, lago ou barranco no caminho:** passam batendo asa, um atrás do outro, num voo baixo que escolhe antes por onde não há galho nem pedra. Se a água vai mais longe que uns 70 blocos, eles somem em fumaça e a viagem continua do outro lado.
 
 **Onde mora cada coisa:** o calendário em `mundo/Calendario`; a lua em `mundo/LuaCheia` e a pena dourada em `pena_dourada.json`; a revoada em `evento/Revoada` e `evento/RevoadaRegras`, com os números em `revoada.json`; o que a vila conta em `evento/Vespera`; a lanterna de cada povo no campo `lanterna` do json dele, desenhada por `client/vila/LanternaNaMao`; as fileiras do mapa por `ferramentas/gerar_icones_mapa.py`; textos em `ferramentas/idiomas/eventos.json`.
 

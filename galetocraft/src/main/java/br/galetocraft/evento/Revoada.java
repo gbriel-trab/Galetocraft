@@ -4,6 +4,7 @@ import br.galetocraft.GaletocraftMod;
 import br.galetocraft.captura.QuireraGoal;
 import br.galetocraft.chefe.Passada;
 import br.galetocraft.chefe.Presenca;
+import br.galetocraft.chefe.VooCurto;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.dados.Regras;
@@ -46,6 +47,7 @@ import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.biome.Climate;
@@ -72,6 +74,8 @@ public final class Revoada {
 	private static final int EMPACOU = 70, UM_DEPOIS_DO_OUTRO = 5, ANTES_DE_CANTAR = 60;
 	/** Em ticks: parado na beira da água por tanto tempo, ele já não vai achar passagem; quanto bebem; e quanto falta para poderem beber de novo. */
 	private static final int NA_BEIRA = 30, BEBEM = 220, SEM_SEDE = 500;
+	/** Sobem um degrau sem pular: numa ladeira a fila não se desfaz. */
+	private static final double SOBE = 1.1;
 	/** Até que hora depois do meio-dia eles ainda cantam, se só então alguém chegou perto. */
 	private static final int CANTA_ATE = 800;
 
@@ -137,6 +141,8 @@ public final class Revoada {
 		boolean ocupado;
 		/** A fila parou, e ele ainda anda até o lugar dele. */
 		boolean chegando;
+		/** Está no ar, por cima do que atrapalhava (quem puxa voa com a {@link Passada}). */
+		@Nullable VooCurto voo;
 
 		Corpo(int vaga, GaloEntity g, double lado, double andado, long agora) {
 			this.vaga = vaga;
@@ -317,7 +323,9 @@ public final class Revoada {
 
 	/** O sol se pôs: cada um para o seu mato. */
 	private static void partir() {
+		PASSADA.recomecar();
 		for (Corpo c : CORPOS) {
+			pousar(c);
 			c.g.guiar(false);
 			c.g.correr(false);
 			SAINDO.add(c.g);
@@ -413,6 +421,7 @@ public final class Revoada {
 			if (g == null)
 				continue;
 			g.addTag(MARCA);
+			g.getAttribute(Attributes.STEP_HEIGHT).setBaseValue(SOBE);
 			g.guiar(true);
 			CORPOS.add(new Corpo(m.vaga(), g, CORPOS.isEmpty() ? 0 : lado, andado, agora));
 		}
@@ -430,22 +439,27 @@ public final class Revoada {
 	/** Em cada tick, com os corpos no mundo. */
 	private static void andar(ServerLevel mundo, Viagem v, boolean segundo) {
 		final long agora = mundo.getGameTime();
-		for (Corpo c : CORPOS)
+		for (Corpo c : CORPOS) {
 			atender(c, agora);
+			if (c.voo != null && !c.voo.voar(mundo)) {
+				c.voo = null;
+				c.avancouEm = agora;
+			}
+		}
 		final Corpo primeiro = CORPOS.getFirst();
 		final boolean ocupados = CORPOS.stream().anyMatch(c -> c.ocupado);
 		final double atraso = CORPOS.stream().filter(c -> !c.ocupado).mapToDouble(c -> vezDe(c) - c.andado).max().orElse(0);
 		esperando = ocupados || atraso > RevoadaRegras.N.espera()[esperando ? 1 : 0];
-		if (!v.cantou() && hora(mundo) >= RevoadaRegras.N.canta() && hora(mundo) < RevoadaRegras.N.canta() + CANTA_ATE && !ocupados)
+		if (!v.cantou() && hora(mundo) >= RevoadaRegras.N.canta() && hora(mundo) < RevoadaRegras.N.canta() + CANTA_ATE && !ocupados && !PASSADA.voando() && CORPOS.stream().allMatch(c -> c.voo == null))
 			v = cantarJuntos(mundo, v, agora);
 		if (segundo && (esperando || agora < cantamAte))
 			v = gravar(mundo, v.em(v.rota().espera(20)));
 		final double vantagem = primeiro.g.position().subtract(v.rota().aqui(agora)).multiply(1, 0, 1).dot(v.rota().rumo());
-		if (agora % 10 == 0 && !parados && !primeiro.ocupado && agora > bebemAte + SEM_SEDE && PASSADA.parado(agora) > NA_BEIRA && !margem(mundo, primeiro.g.blockPosition()).isEmpty()) {
+		if (agora % 10 == 0 && !parados && !primeiro.ocupado && !PASSADA.voando() && agora > bebemAte + SEM_SEDE && PASSADA.parado(agora) > NA_BEIRA && !margem(mundo, primeiro.g.blockPosition()).isEmpty()) {
 			bebemAte = agora + BEBEM; // um rio no caminho: bebem, e depois atravessam
 			atravessam = true;
 		}
-		final boolean para = esperando || agora < cantamAte || agora < bebemAte || (parados ? vantagem > 0 : vantagem >= RevoadaRegras.N.ciscaACada());
+		final boolean para = !PASSADA.voando() && (esperando || agora < cantamAte || agora < bebemAte || (parados ? vantagem > 0 : vantagem >= RevoadaRegras.N.ciscaACada()));
 		if (para != parados) {
 			parados = para;
 			PASSADA.recomecar();
@@ -477,9 +491,19 @@ public final class Revoada {
 		if (ocupado == c.ocupado)
 			return;
 		c.ocupado = ocupado;
+		pousar(c);
+		if (c == CORPOS.getFirst())
+			PASSADA.recomecar();
 		c.g.guiar(!ocupado);
 		c.g.correr(false);
 		c.avancouEm = agora;
+	}
+
+	/** Não voa mais: se ainda está no ar, cai. */
+	private static void pousar(Corpo c) {
+		if (c.voo != null)
+			c.voo.largar();
+		c.voo = null;
 	}
 
 	/** Onde, no rastro, este já devia estar: cada um a um passo do da frente. */
@@ -489,9 +513,11 @@ public final class Revoada {
 
 	/** Quem vai na frente segue a estrada. Devolve false se não há chão firme adiante: somem todos, e a conta os leva até onde houver. */
 	private static boolean puxar(ServerLevel mundo, Viagem v, Corpo c) {
+		if (c.voo != null) // ainda não era ele quem puxava quando saiu do chão
+			return true;
 		c.g.correr(true);
 		final Vec3 alvo = Vec3.atBottomCenterOf(v.rota().ate());
-		if (RevoadaRegras.noPlano(c.g.position(), alvo) < 2)
+		if (RevoadaRegras.noPlano(c.g.position(), alvo) < 2 && !PASSADA.voando())
 			return true;
 		final boolean salta = atravessam;
 		atravessam = false;
@@ -502,7 +528,7 @@ public final class Revoada {
 			gravar(mundo, hoje(mundo).em(v.rota().daqui(BlockPos.containing(adiante), mundo.getGameTime())));
 			return false;
 		}
-		if (c.g.onGround())
+		if (c.g.onGround() && !PASSADA.voando())
 			RASTRO.anotar(c.g.position());
 		c.andado = RASTRO.andado();
 		return true;
@@ -511,6 +537,8 @@ public final class Revoada {
 	/** Os outros vão pelo rastro dele, um pouco para cada lado; quem fica para trás aperta o passo. */
 	private static void seguir(ServerLevel mundo, Viagem v, Corpo c, long agora) {
 		final GaloEntity g = c.g;
+		if (c.voo != null)
+			return;
 		while (c.andado < RASTRO.andado() && RevoadaRegras.noPlano(g.position(), RASTRO.em(c.andado + 0.25)) < RevoadaRegras.noPlano(g.position(), RASTRO.em(c.andado)))
 			c.andado += 0.25;
 		final double falta = vezDe(c) - c.andado;
@@ -520,9 +548,11 @@ public final class Revoada {
 		}
 		final Vec3 pulo = RASTRO.pulo(c.andado, c.andado + PASSO);
 		if (pulo != null && falta > 0.6 && RevoadaRegras.noPlano(g.position(), pulo) > PERDIDO)
-			pular(mundo, c, pulo, c.andado + 0.25, agora);
+			passar(mundo, c, pulo, c.andado + 0.25, agora);
 		else if (agora - c.avancouEm > EMPACOU || RevoadaRegras.noPlano(g.position(), RASTRO.em(c.andado)) > PERDIDO * 3)
-			pular(mundo, c, RASTRO.em(c.andado + Math.min(falta, 2)), c.andado + Math.min(falta, 2), agora);
+			passar(mundo, c, RASTRO.em(c.andado + Math.min(falta, 2)), c.andado + Math.min(falta, 2), agora);
+		if (c.voo != null)
+			return;
 		if (falta < 0.3) {
 			g.getNavigation().stop();
 			return;
@@ -536,6 +566,8 @@ public final class Revoada {
 
 	/** A fila parou, ou perdeu alguém no meio: quem está longe do seu lugar ainda vem. Devolve false se este já está nele. */
 	private static boolean chegar(ServerLevel mundo, Viagem v, Corpo c, long agora) {
+		if (c.voo != null)
+			return true;
 		if (c.ocupado || c.olha != null)
 			return false;
 		if (vezDe(c) - c.andado > (c.chegando ? NO_LUGAR : ATRASADO)) {
@@ -557,11 +589,15 @@ public final class Revoada {
 		return false;
 	}
 
-	private static void pular(ServerLevel mundo, Corpo c, Vec3 onde, double andado, long agora) {
-		Passada.fumaca(mundo, c.g);
-		c.g.getNavigation().stop();
-		c.g.teleportTo(onde.x, onde.y, onde.z);
-		Passada.fumaca(mundo, c.g);
+	/** Até este ponto do rastro pelo ar, batendo asa; se há um galho ou um paredão no caminho, em fumaça. */
+	private static void passar(ServerLevel mundo, Corpo c, Vec3 onde, double andado, long agora) {
+		c.voo = VooCurto.levantar(mundo, c.g, onde);
+		if (c.voo == null) {
+			Passada.fumaca(mundo, c.g);
+			c.g.getNavigation().stop();
+			c.g.teleportTo(onde.x, onde.y, onde.z);
+			Passada.fumaca(mundo, c.g);
+		}
 		c.andado = c.avancou = Math.max(andado, c.andado);
 		c.avancouEm = agora;
 	}
@@ -576,7 +612,7 @@ public final class Revoada {
 		int bebem = 0;
 		for (int i = 0; i < CORPOS.size(); i++) {
 			final Corpo c = CORPOS.get(i);
-			if (c.ocupado)
+			if (c.ocupado || c.voo != null)
 				continue;
 			c.g.correr(false);
 			c.g.getNavigation().stop(); // senão quem puxa ainda iria até o fim do trecho que já traçou
@@ -627,7 +663,7 @@ public final class Revoada {
 
 	private static void descansar(ServerLevel mundo, Corpo c, int i, long agora) {
 		final GaloEntity g = c.g;
-		if (c.ocupado)
+		if (c.ocupado || c.voo != null)
 			return;
 		if (agora < cantamAte) {
 			g.getNavigation().stop();
@@ -674,6 +710,16 @@ public final class Revoada {
 		comecar(mundo, DadosGaletocraft.get().especie(especie), new Rota(de, ate, agora, agora + dura));
 	}
 
+	/** A viagem que passa perto desta pessoa, como a de manhã, já chegando ao ponto da estrada mais perto dela. */
+	public static void testeComecarPerto(ServerPlayer p, String especie) {
+		final ServerLevel mundo = p.level();
+		testeEsquecer(mundo);
+		comecar(mundo, DadosGaletocraft.get().especie(especie), p.position());
+		final Viagem v = mundo.getAttached(VIAGEM);
+		final double parte = RevoadaRegras.noPlano(Vec3.atBottomCenterOf(v.rota().de()), Vec3.atBottomCenterOf(v.rota().maisPerto(p.position()))) / v.rota().comprimento();
+		gravar(mundo, v.em(v.rota().espera(-(long) (parte * (v.rota().chega() - v.rota().sai())))));
+	}
+
 	/** Os corpos no mundo, na ordem da fila. */
 	public static List<GaloEntity> testeCorpos() {
 		return CORPOS.stream().map(c -> c.g).toList();
@@ -683,7 +729,7 @@ public final class Revoada {
 	public static String testeDiz(int i) {
 		final Corpo c = CORPOS.get(i);
 		return String.format(java.util.Locale.ROOT, "%d em %.1f %.1f %.1f, andou %.1f de %.1f, no rastro %.1f blocos, parado há %d%s%s", i, c.g.getX(), c.g.getY(), c.g.getZ(), c.andado, vezDe(c),
-				RevoadaRegras.noPlano(c.g.position(), RASTRO.em(c.andado)), c.g.level().getGameTime() - c.avancouEm, c.ocupado ? ", ocupado" : "", parados ? ", todos parados" : "");
+				RevoadaRegras.noPlano(c.g.position(), RASTRO.em(c.andado)), c.g.level().getGameTime() - c.avancouEm, (c.ocupado ? ", ocupado" : "") + (c.g.isVoando() ? ", no ar" : ""), parados ? ", todos parados" : "");
 	}
 
 	public static @Nullable Viagem testeViagem(ServerLevel mundo) {
