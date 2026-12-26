@@ -456,7 +456,7 @@ def casa_em_oito(c):
     terreno(p, 0, 0, 12, 17)
     celeiro(p, c, 10, 14, 1.5, 3)
     banco(p, 11, y, 4, "west", "mud_brick"), banco(p, 11, y, 5, "west", "mud_brick"), jarros(p, y, (11, 7), (11, 8), (12, 8)), cabacas(p, y, (1, 11), (0, 11), (0, 10))
-    lampiao(p, E, 10, y, 1), p.por(1, y, 1, "bush")
+    lampiao(p, E, 10, y, 1), p.por(1, C, 1, "coarse_dirt").por(1, y, 1, "bush")
     secos(p, 3)
     p.marcar("ponto", 5, y, 0).marcar("ponto", 9, y, 11)
     return p.fechar()

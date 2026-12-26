@@ -159,6 +159,13 @@
 				}
 			},
 			{
+				"when": "povo_kassena",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/povo_kassena"
+				}
+			},
+			{
 				"when": "galeto_axococo",
 				"model": {
 					"type": "minecraft:model",
