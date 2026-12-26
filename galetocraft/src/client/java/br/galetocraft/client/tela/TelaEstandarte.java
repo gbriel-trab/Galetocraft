@@ -205,7 +205,7 @@ public class TelaEstandarte extends TelaDoLivro {
 		final int noTitulo = y;
 		final String desenhos = Textos.s("estandarte.desenho"), trofeus = Textos.s("estandarte.trofeus");
 		g.drawString(font, folha == 0 ? desenhos : trofeus, x, y + 2, LivroAntigo.TINTA_VERMELHA, false);
-		final int setas = x + Math.max(font.width(desenhos), font.width(trofeus)) + 4; // no mesmo lugar em todas as folhas
+		final int setas = x + 2 * DESENHO_L + 1; // em cima da terceira coluna: no mesmo lugar em todas as folhas, e a tecla para cima chega nela
 		if (folha > 0)
 			seta(g, "folha", setas, y - 1, -1, mx, my, () -> folha--);
 		if (folha * TROFEUS < Trofeus.TODOS.size())
@@ -241,7 +241,7 @@ public class TelaEstandarte extends TelaDoLivro {
 		if (folha == 0 && seu.desenho().equals(Estandarte.GALETO) && galetos.size() > 1) { // na linha do título, para sobrar lugar embaixo
 			final Especie e = DadosGaletocraft.get().especie(seu.especie());
 			final String quem = e == null ? "" : e.nome();
-			final int meio = 66;
+			final int meio = 64;
 			seta(g, "galeto", x + w - 1 - 2 * SETA - meio, noTitulo - 1, -1, mx, my, () -> virarGaleto(-1));
 			seta(g, "galeto", x + w - 1 - SETA, noTitulo - 1, 1, mx, my, () -> virarGaleto(1));
 			g.drawString(font, quem, x + w - 1 - SETA - meio + (meio - font.width(quem)) / 2, noTitulo + 2, LivroAntigo.TINTA, false);
