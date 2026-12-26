@@ -1,0 +1,79 @@
+{
+ "variants": {
+  "alto=false,facing=north,parte=0": {
+   "model": "galetocraft:block/pedidos/vazio"
+  },
+  "alto=true,facing=north,parte=0": {
+   "model": "galetocraft:block/pedidos/vazio"
+  },
+  "alto=false,facing=north,parte=1": {
+   "model": "galetocraft:block/pedidos/quadro"
+  },
+  "alto=true,facing=north,parte=1": {
+   "model": "galetocraft:block/pedidos/vazio"
+  },
+  "alto=false,facing=north,parte=2": {
+   "model": "galetocraft:block/pedidos/vazio"
+  },
+  "alto=true,facing=north,parte=2": {
+   "model": "galetocraft:block/pedidos/vazio"
+  },
+  "alto=false,facing=east,parte=0": {
+   "model": "galetocraft:block/pedidos/vazio"
+  },
+  "alto=true,facing=east,parte=0": {
+   "model": "galetocraft:block/pedidos/vazio"
+  },
+  "alto=false,facing=east,parte=1": {
+   "model": "galetocraft:block/pedidos/quadro",
+   "y": 90
+  },
+  "alto=true,facing=east,parte=1": {
+   "model": "galetocraft:block/pedidos/vazio"
+  },
+  "alto=false,facing=east,parte=2": {
+   "model": "galetocraft:block/pedidos/vazio"
+  },
+  "alto=true,facing=east,parte=2": {
+   "model": "galetocraft:block/pedidos/vazio"
+  },
+  "alto=false,facing=south,parte=0": {
+   "model": "galetocraft:block/pedidos/vazio"
+  },
+  "alto=true,facing=south,parte=0": {
+   "model": "galetocraft:block/pedidos/vazio"
+  },
+  "alto=false,facing=south,parte=1": {
+   "model": "galetocraft:block/pedidos/quadro",
+   "y": 180
+  },
+  "alto=true,facing=south,parte=1": {
+   "model": "galetocraft:block/pedidos/vazio"
+  },
+  "alto=false,facing=south,parte=2": {
+   "model": "galetocraft:block/pedidos/vazio"
+  },
+  "alto=true,facing=south,parte=2": {
+   "model": "galetocraft:block/pedidos/vazio"
+  },
+  "alto=false,facing=west,parte=0": {
+   "model": "galetocraft:block/pedidos/vazio"
+  },
+  "alto=true,facing=west,parte=0": {
+   "model": "galetocraft:block/pedidos/vazio"
+  },
+  "alto=false,facing=west,parte=1": {
+   "model": "galetocraft:block/pedidos/quadro",
+   "y": 270
+  },
+  "alto=true,facing=west,parte=1": {
+   "model": "galetocraft:block/pedidos/vazio"
+  },
+  "alto=false,facing=west,parte=2": {
+   "model": "galetocraft:block/pedidos/vazio"
+  },
+  "alto=true,facing=west,parte=2": {
+   "model": "galetocraft:block/pedidos/vazio"
+  }
+ }
+}
