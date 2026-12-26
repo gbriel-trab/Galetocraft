@@ -20,6 +20,7 @@ import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.entidade.Papel;
 import br.galetocraft.mestre.Plumas;
 import br.galetocraft.meta.Caderneta;
+import br.galetocraft.trabalho.base.AcessoBase;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.entity.FakePlayer;
 import net.minecraft.core.BlockPos;
@@ -46,6 +47,7 @@ public final class PoleiroCena implements CenaNoJogo {
 		palco.fazerNoServidor(p -> {
 			p.setAttached(Plumas.TIPO, List.of());
 			p.setAttached(Moradores.TIPO, Map.of());
+			AcessoBase.semBase(p);
 			EquipeTreinador eq = new EquipeTreinador(List.of(), List.of(), true, true);
 			for (String g : new String[] { "taturico:14", "faiscoco:22", "cocorak:31", "quartzalo:9", "axococo:17", "vagalo:12", "esporoco:26", "castoroco:8",
 					"libeloco:19", "frankoco:40", "pirococo:33", "morcegalo:5", "salambrasa:11" })
