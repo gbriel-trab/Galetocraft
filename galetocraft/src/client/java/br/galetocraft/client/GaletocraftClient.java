@@ -149,6 +149,7 @@ public class GaletocraftClient implements ClientModInitializer {
 
 		// ---- casa: poleiro, colo e montaria ----
 		BlockRenderLayerMap.putBlock(PoleiroBlock.POLEIRO, ChunkSectionLayer.CUTOUT);
+		BlockRenderLayerMap.putBlock(br.galetocraft.casa.RedeBlock.REDE, ChunkSectionLayer.CUTOUT);
 		ClientPlayNetworking.registerGlobalReceiver(br.galetocraft.casa.Moradores.Abrir.TIPO, (pacote, ctx) -> {
 			if (ctx.client().screen == null)
 				ctx.client().setScreen(new br.galetocraft.client.tela.TelaPoleiro(pacote));

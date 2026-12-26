@@ -94,6 +94,7 @@ public class GaletocraftMod implements ModInitializer {
 		PoleiroBlock.registrar();
 		br.galetocraft.casa.Saudade.registrar();
 		br.galetocraft.casa.ColoEMontaria.registrar();
+		br.galetocraft.casa.RedeBlock.registrar();
 
 		// ---- trabalho: os postos da base ----
 		br.galetocraft.trabalho.base.Postos.registrar();

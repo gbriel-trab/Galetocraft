@@ -304,7 +304,7 @@ public final class Mutirao extends DeTodos {
 	private void olhar(ServerLevel mundo, Vez v) {
 		if (v.onde().isEmpty()) {
 			if (procura == null)
-				procura = NaSaida.comecar(mundo, v.praca(), this);
+				procura = NaSaida.comecar(mundo, v.praca(), this, null);
 			return;
 		}
 		final BlockPos onde = v.onde().get();

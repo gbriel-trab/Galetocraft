@@ -38,7 +38,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  *
  * <p>Quem senta olha para a frente do bloco. O encosto passa um pouco da altura do bloco (até 1,33, na crista da cadeira do Mestre Terreiro).
  */
-public final class CadeiraBlock extends BlocoDoTerreiro implements EntityBlock {
+public final class CadeiraBlock extends BlocoDoTerreiro implements EntityBlock, AssentoEntity.DeSentar {
 	/**
 	 * O meio do assento, na altura em que o corpo encosta (virada para o norte). O assento tem 0,75 de largura e 0,65 de fundo.
 	 * Na pose de montaria do jogador e dos Mestres a coxa fica 0,59 acima dos pés: quem senta entra com os pés 0,59 abaixo daqui.

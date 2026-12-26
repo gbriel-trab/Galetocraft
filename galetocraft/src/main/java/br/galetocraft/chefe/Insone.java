@@ -74,7 +74,7 @@ public final class Insone extends DeTodos {
 	private static final double DEVAGAR = 1.2, DEPRESSA = 2.8, COM_SONO = 1.8;
 	private static final int UM_DIA_DE_ESTRADA = 11000;
 	/** A que distância ele repara em alguém, esquece de quem esperou, e ainda vai para o largo dormir. */
-	private static final double REPARA = 24, ESQUECE = 32, PERTO_DO_LARGO = 200;
+	private static final double ESQUECE = 32, PERTO_DO_LARGO = 200;
 	/** Em ticks: o bocejo de quem enfim ficou com sono, e o tempo entre um e outro a caminho da cama. */
 	private static final int BOCEJO = 50, BOCEJA = 160;
 	/** Quantos dias ele leva dormindo, a contar daquele em que deitou. */
@@ -460,10 +460,11 @@ public final class Insone extends DeTodos {
 		final long agora = m.getGameTime();
 		if (corpo.corpo() == null && v.viagem().isPresent() && agora >= v.viagem().get().chega()) {
 			chegou(m, v, v.viagem().get().ate());
+			olhar(m, vez().orElse(v)); // quem já está ali o vê na mesma hora
 			return;
 		}
 		if (!v.comSono() && v.lugar().isEmpty() && procura == null)
-			procura = NaSaida.comecar(m, v.parada().praca(), this);
+			procura = NaSaida.comecar(m, v.parada().praca(), this, v.viagem().isPresent() ? aqui(v, agora) : null);
 		if (v.viagem().isEmpty() && !v.comSono() && v.lugar().isEmpty() && corpo.corpo() == null)
 			return; // ainda não se sabe em que chão ele está
 		final Vec3 aqui = aqui(v, agora);

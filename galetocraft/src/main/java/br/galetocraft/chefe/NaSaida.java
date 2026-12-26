@@ -39,12 +39,17 @@ final class NaSaida {
 		this.quem = quem;
 	}
 
-	/** Uma procura nova; null se a vila ainda não está carregada. */
-	static @Nullable NaSaida comecar(ServerLevel mundo, BlockPos praca, DeTodos quem) {
+	/**
+	 * Uma procura nova; null se a vila ainda não está carregada.
+	 *
+	 * @param daqui de onde ele vem andando: fica na porteira mais perto dali, sem atravessar a vila (null = na mais perto de alguém)
+	 */
+	static @Nullable NaSaida comecar(ServerLevel mundo, BlockPos praca, DeTodos quem, @Nullable Vec3 daqui) {
 		final List<Vilas.Entrada> entradas = new ArrayList<>(Vilas.entradas(mundo, praca));
 		if (entradas.isEmpty() && !mundo.isPositionEntityTicking(praca))
 			return null;
-		entradas.sort(Comparator.comparingDouble(e -> mundo.players().stream().mapToDouble(p -> p.distanceToSqr(Vec3.atCenterOf(e.beira()))).min().orElse(0)));
+		final List<Vec3> dePerto = daqui != null ? List.of(daqui) : mundo.players().stream().map(p -> p.position()).toList();
+		entradas.sort(Comparator.comparingDouble(e -> dePerto.stream().mapToDouble(p -> p.distanceToSqr(Vec3.atCenterOf(e.beira()))).min().orElse(0)));
 		final NaSaida n = new NaSaida(praca, quem);
 		for (int rodas : new int[] { 2, 1 })
 			for (Vilas.Entrada e : entradas)

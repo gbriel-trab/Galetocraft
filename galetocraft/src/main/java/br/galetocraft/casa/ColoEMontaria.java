@@ -446,7 +446,7 @@ public final class ColoEMontaria {
 			return true;
 		}
 		if (f.esperando)
-			return GerenciadorRinhas.emCena(jogador) || voltar(jogador, f);
+			return GerenciadorRinhas.emCena(jogador) || Cochilo.deitou(jogador) || voltar(jogador, f);
 		if (f.lugar == Lugar.BRACO) {
 			if (Colo.de(jogador) == null)
 				jogador.setAttached(Colo.TIPO, new Colo(f.galeto, f.especie));
@@ -551,6 +551,13 @@ public final class ColoEMontaria {
 		if (p.quem().level() instanceof ServerLevel mundo)
 			mundo.sendParticles(ParticleTypes.POOF, onde.x, onde.y + 0.1, onde.z, 8, 0.25, 0.05, 0.25, 0.02);
 		return false;
+	}
+
+	/** Ele foi se deitar na rede com o jogador ({@link Cochilo}): sai do braço ou do chão e, quando os dois se levantarem, volta como estava. */
+	static void foiSeDeitar(ServerPlayer jogador) {
+		final Fora f = FORA.get(jogador.getUUID());
+		if (f != null && !f.esperando)
+			esconder(jogador, f, false);
 	}
 
 	private static void esconder(ServerPlayer jogador, Fora f, boolean comNuvem) {

@@ -1,4 +1,4 @@
-"""Os troféus do Mutirão: uma roda de corda, que ninguém puxa sozinho, com o bicho ou a coisa de cada teimoso dentro."""
+"""Os troféus de quem ajuda uma vila: a roda de corda do Mutirão, com o bicho ou a coisa de cada teimoso dentro, e a rede do galo que não dormia."""
 import math
 
 from gerar_estandarte import Carimbo
@@ -91,4 +91,22 @@ def faiscoco():
     return c
 
 
-TROFEUS = {f"mutirao_{f.__name__}": f for f in (mariposoco, carangoco, castoroco, quartzalo, libeloco, faiscoco)}
+def insone():
+    """Enfim, sono: o galo de olho fechado e touca de dormir, com o raio que o acordou bordado nela."""
+    c = Carimbo()
+    c.forma([(10.6, 22), (22.4, 19), (27, 32), (8, 32)])                                        # o pescoço
+    for x in (13, 17.6, 22):
+        c.risco([(x, 28.6), (x + .6, 32)], 1.3, 0)
+    c.bola(15.8, 19.4, 7.4, 7)
+    c.forma([(10, 16.4), (5.4, 17.6), (1.6, 23), (6, 22), (10, 23.6)])                          # o bico
+    c.bola(8.4, 26.4, 3.6, 4.2, 0), c.bola(8.4, 26.6, 2.4, 3)                                   # a barbela
+    c.risco([(11.6, 20), (13.6, 21.6), (17, 19.8)], 1.5, 0)                                     # o olho fechado
+    c.forma([(7, 13), (10, 5), (17, .4), (24, 2.4), (30, 9), (31, 17), (26.6, 15), (24.4, 15.6)], 0)
+    c.forma([(8.8, 11.4), (11.8, 5.2), (17, 1.4), (23.4, 3.4), (28.4, 9.4), (29.6, 16.4), (25.6, 12.6), (22.6, 11.4)])
+    c.bola(28.4, 19.6, 3.8, cor=0), c.bola(28.4, 19.6, 2.8)                                     # a touca e o pompom
+    c.risco([(6.4, 14.6), (15.6, 12), (24.6, 14.6)], 6, 0), c.risco([(7.4, 14.6), (15.6, 12.4), (23.6, 14.6)], 3)
+    c.forma([(18.4, 2), (14.8, 6), (17, 6), (15.8, 9), (20.4, 5), (18.2, 5)], 0)                # o raio
+    return c
+
+
+TROFEUS = {f"mutirao_{f.__name__}": f for f in (mariposoco, carangoco, castoroco, quartzalo, libeloco, faiscoco)} | {"insone": insone}

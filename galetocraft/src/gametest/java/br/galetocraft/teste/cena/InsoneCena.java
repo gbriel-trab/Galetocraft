@@ -244,8 +244,15 @@ public final class InsoneCena implements CenaNoJogo {
 				.min(java.util.Comparator.comparingDouble(b -> longe(b, dali))).orElse(outra.praca());
 		palco.comando("tp @p " + (porteira.getX() + 12) + " " + (porteira.getY() + 6) + " " + porteira.getZ());
 		palco.chegar();
-		for (int i = 0; i < 60 && !oQueFaz().equals("fica"); i++)
+		palco.log("espero por ele na porteira de " + porteira.toShortString() + "; as da vila: "
+				+ palco.noServidor(p -> Vilas.entradas(p.level(), outra.praca())).stream().map(e -> e.beira().toShortString()).toList());
+		final StringBuilder caminho = new StringBuilder();
+		for (int i = 0; i < 60 && !oQueFaz().equals("fica"); i++) {
 			Relogio.acelerar(palco, 60);
+			final BlockPos a = aqui();
+			caminho.append(String.format(Locale.ROOT, " %d,%d%s", a.getX(), a.getZ(), corpo() == null ? "" : "*"));
+		}
+		palco.log("o caminho dele (* = com corpo):" + caminho);
 		palco.conferirIgual("fica", oQueFaz(), "chegou à outra vila");
 		final BlockPos la = aqui();
 		palco.log(String.format(Locale.ROOT, "chegou em %s, a %.0f blocos do largo dela; o lugar que achou é %s", la.toShortString(), longe(la, outra.praca()), palco.noServidor(p -> Insone.testeLugar())));
@@ -253,7 +260,7 @@ public final class InsoneCena implements CenaNoJogo {
 		palco.conferir(palco.noServidor(p -> Vilas.peca(p.level(), la) == null), "fora das casas");
 		palco.conferir(recados().contains(Textos.s("insone.outra", nome(), deVerdade(outra).nome())), "e todos ficam sabendo: " + recados());
 		palco.conferirIgual(List.of(vila.praca(), outra.praca()), palco.noServidor(p -> Insone.testeParadas()), "duas vilas, na ordem");
-		palco.conferir(corpo() != null, "com corpo, porque estou vendo");
+		palco.conferir(palco.esperarAte(25, () -> corpo() != null), "com corpo, porque estou vendo: " + Math.round(longe(la, porteira)) + " blocos da porteira em que espero");
 		palco.contexto.getInput().resizeWindow(1600, 900);
 		deLado(8, 3);
 		palco.foto("na_outra_vila");

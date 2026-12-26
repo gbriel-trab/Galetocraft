@@ -257,6 +257,13 @@
 				}
 			},
 			{
+				"when": "insone",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/insone"
+				}
+			},
+			{
 				"when": "povo_estepe",
 				"model": {
 					"type": "minecraft:model",
