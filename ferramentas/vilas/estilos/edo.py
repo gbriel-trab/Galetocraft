@@ -667,6 +667,7 @@ def banho_da_rua(c):
     p.encher((2, y + 1, 14), (10, y + 2, 14), "light_blue_terracotta").encher((5, y + 1, 14), (7, y + 1, 14), "white_terracotta").por(6, y + 2, 14, "white_terracotta")      # a onda e a espuma pintadas na parede do fundo
     luz(p, 4, y + 4, 9), luz(p, 8, y + 4, 9), p.encher((5, y + 4, 9), (7, y + 4, 9), ESTEIO + "[axis=x]").encher((2, y + 4, 9), (3, y + 4, 9), ESTEIO + "[axis=x]").encher((9, y + 4, 9), (10, y + 4, 9), ESTEIO + "[axis=x]")
     luz(p, 6, y + 4, 6), cobrir(p, E, 1, 4, 11, 14, y + 4)
+    p.encher((1, y + 2, 10), (1, y + 2, 12), PAPEL).encher((11, y + 2, 8), (11, y + 2, 10), PAPEL).por(6, y + 3, 9, "lantern[hanging=true]")      # o vapor sai pelas janelas do alto, e a lanterna fica acesa de dia
     chamine(p, E, 11, 12, 0, y + 8, "bricks"), lenha(p, 12, 9, 12, 11, y, 2, "spruce_log", "z")
     p.encher((7, C, 0), (9, C, 0), E.pedra), lampiao(p, E, 12, y, 0), p.por(0, y, 2, "azalea")
     musgar(p, 14, .5)
