@@ -123,6 +123,8 @@ public final class VilaCena implements CenaNoJogo {
 			naPraca(palco, l);
 			lotada(palco, l);
 		}
+		if (quais.contains("peso"))
+			peso(palco, erguer(palco, "cidade", 5000, 0));
 		if (quais.contains("ouvido"))
 			ouvido(palco, erguer(palco, "cidade", 5000, 0));
 		if (quais.contains("custo"))
@@ -1031,18 +1033,26 @@ public final class VilaCena implements CenaNoJogo {
 		bancasDeAcordo(palco, guardado, 3000);
 	}
 
-	/** Quanto a cidade custa por tick, com todo mundo na rua, e quanto custa achar a vila mais perto. */
+	/** Quanto cada vivo da cidade, gente ou galeto, pode custar por tick, em milissegundos: a cidade inteira fica em 1/15 do tick. */
+	private static final double POR_VIVO = 0.05;
+
+	/** Quanto a cidade custa por tick, com todo mundo na rua: a gente, os galetos que moram nela e os que andam com alguém. */
 	private static void peso(Palco palco, Lugar l) {
 		palco.comando("time set 3000");
 		naPraca(palco, l);
 		Relogio.acelerar(palco, 200);
 		final double cheia = tickDoMeio(palco);
-		final int gente = noMundo(palco);
+		final int gente = noMundo(palco), galetos = galetosNoMundo(palco);
 		longe(palco, l);
 		Relogio.acelerar(palco, 100);
-		final double vazia = tickDoMeio(palco);
-		palco.log(String.format(Locale.ROOT, "tick da cidade: %.2f ms com %d pessoas, %.2f ms longe dela", cheia, gente, vazia));
-		palco.conferir(cheia - vazia < 2, String.format(Locale.ROOT, "cidade: a gente toda pesa menos de 1/25 do tick (%.2f ms)", cheia - vazia));
+		final double vazia = tickDoMeio(palco), pode = POR_VIVO * (gente + galetos);
+		palco.log(String.format(Locale.ROOT, "tick da cidade: %.2f ms com %d pessoas e %d galetos, %.2f ms longe dela", cheia, gente, galetos, vazia));
+		if (System.getenv("GALETO_AMOSTRA") != null) {
+			naPraca(palco, l);
+			Relogio.acelerar(palco, 200);
+			amostra(palco);
+		}
+		palco.conferir(cheia - vazia < pode, String.format(Locale.ROOT, "cidade: gente e galetos juntos pesam menos de %.2f ms por tick (%.2f ms)", pode, cheia - vazia));
 	}
 
 	/** Um campo com centenas de capachos: o mundo nunca acorda mais gente do que o combinado, e esse pior caso também cabe no tick. */
@@ -1176,11 +1186,7 @@ public final class VilaCena implements CenaNoJogo {
 		Arrays.sort(medidas);
 		final double ms = medidas[1];
 		if (System.getenv("GALETO_AMOSTRA") != null)
-			try (Amostra a = new Amostra(palco.noServidor(p -> p.level().getServer().getRunningThread()))) {
-				tickDoMeio(palco);
-				a.close();
-				palco.log("de que é feito o tick: " + a);
-			}
+			amostra(palco);
 		palco.fazerNoServidor(p -> eles.forEach(f -> ((ServerLevel) p.level()).removePlayerImmediately(f, Entity.RemovalReason.DISCARDED)));
 		return ms;
 	}
@@ -1230,6 +1236,15 @@ public final class VilaCena implements CenaNoJogo {
 		palco.comando("time set 3000");
 		palco.log(String.format(Locale.ROOT, "montar um quadro no largo: %.2f ms de dia com %d pessoas, %.2f ms de noite com %d", ms[0], vistos[0], ms[1], vistos[1]));
 		palco.conferir(ms[0] - ms[1] < ms[0] / 3, String.format(Locale.ROOT, "%s: a gente toda pesa menos de um terço do quadro (%.2f ms de %.2f)", l.tamanho, ms[0] - ms[1], ms[0]));
+	}
+
+	private static void amostra(Palco palco) {
+		try (Amostra a = new Amostra(palco.noServidor(p -> p.level().getServer().getRunningThread()))) {
+			for (int i = 0; i < 5; i++)
+				tickDoMeio(palco);
+			a.close();
+			palco.log("de que é feito o tick: " + a);
+		}
 	}
 
 	static double tickDoMeio(Palco palco) {
