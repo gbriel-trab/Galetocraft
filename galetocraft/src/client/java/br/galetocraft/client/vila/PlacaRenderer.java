@@ -27,6 +27,7 @@ public final class PlacaRenderer implements BlockEntityRenderer<PlacaMemoria, Pl
 	private static final int TINTA = 0xFFFFF1D6, SOMBRA_TINTA = 0xFFE8B84A;
 	/** O nome de quem ajudou: o tamanho dele perto do da vila, e quantos ticks fica até dar a vez ao seguinte. */
 	private static final float MIUDO = 0.6f;
+	private static final int TINTA_MIUDA = 0xFF5A2A12;
 	private static final int VEZ = 60;
 
 	public static final class Estado extends BlockEntityRenderState {
@@ -103,7 +104,7 @@ public final class PlacaRenderer implements BlockEntityRenderer<PlacaMemoria, Pl
 			if (e.ajudou != null) {
 				pose.translate(0, e.linhas.size() * 10 + alto, 0);
 				pose.scale(MIUDO, MIUDO, 1);
-				fila.submitText(pose, -letra.width(e.ajudou) / 2f, 0, e.ajudou, false, Font.DisplayMode.POLYGON_OFFSET, e.lightCoords, SOMBRA_TINTA, 0, 0);
+				fila.submitText(pose, -letra.width(e.ajudou) / 2f, 0, e.ajudou, false, Font.DisplayMode.POLYGON_OFFSET, e.lightCoords, TINTA_MIUDA, 0, 0);
 			}
 			pose.popPose();
 		}

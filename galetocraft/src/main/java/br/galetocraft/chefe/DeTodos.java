@@ -298,7 +298,7 @@ public abstract class DeTodos implements ChefeNoMundo {
 				.falando(Textos.em(p, textos() + ".abertura", nome))
 				.nofim(Textos.em(p, textos() + ".fim.perdeu", nome), Textos.em(p, textos() + ".fim.deixou", nome))
 				.aoVencer(Textos.em(p, textos() + ".fim.venceu", nome))
-				.comChefe(Chefes.deTodos(nome, tamanho(), teimosia(), d, this::embalou, dentro::size))
+				.comChefe(Chefes.deTodos(curto, tamanho(), teimosia(), d, this::embalou, dentro::size))
 				.comandadoPor(new Comandante(0.3, 0, 0))
 				.em(canto.lugar())
 				.aoTerminar(f -> saiu(f, d));

@@ -409,13 +409,23 @@ public final class MutiraoCena implements CenaNoJogo {
 			palco.chegar();
 			final boolean viu = palco.esperarAte(900, () -> palco.noServidor(p -> p.level().isPositionEntityTicking(v.praca()) && Vilas.conhecida(p.level(), v.praca()) != null));
 			final long desde = System.nanoTime();
+			int andou = 0;
 			palco.fazerNoServidor(p -> Mutirao.testeChegar(p.level(), List.copyOf(br.galetocraft.chefe.MutiraoRegras.N.teimosos().keySet()).get(rodas.size() % 6), v.praca()));
-			final boolean achou = palco.esperarAte(1000, () -> onde() != null || palco.noServidor(p -> Mutirao.testeQuem(p.level())).isEmpty()) && onde() != null;
+			boolean achou = false;
+			for (int i = 0; i < 6 && !achou && !palco.noServidor(p -> Mutirao.testeQuem(p.level())).isEmpty(); i++) {
+				achou = palco.esperarAte(i == 0 ? 120 : 240, () -> onde() != null || palco.noServidor(p -> Mutirao.testeQuem(p.level())).isEmpty()) && onde() != null;
+				final BlockPos la = palco.noServidor(p -> Mutirao.testeNoMapa(p.level()));
+				if (!achou && la != null) { // como quem segue a coroa do mapa
+					andou++;
+					Relogio.comandos(palco, "tp @p " + la.getX() + " " + (v.praca().getY() + 50) + " " + la.getZ());
+				}
+			}
 			final BlockPos o = onde();
 			final int cabem = achou ? palco.noServidor(p -> Mutirao.testeEle().testeRodas(p.level(), Vec3.atBottomCenterOf(o)).size()) : 0;
 			rodas.add(cabem);
-			palco.log(String.format(Locale.ROOT, "%s de %s em %s%s: %s, %d rodas, a %.0f blocos do largo, em %.1f s", v.tamanho(), v.estilo(), v.praca().toShortString(), viu ? "" : " (não carregou)",
-					achou ? "deitou em " + o.toShortString() : "não achou lugar", cabem, achou ? Math.hypot(o.getX() - v.praca().getX(), o.getZ() - v.praca().getZ()) : 0, (System.nanoTime() - desde) / 1e9));
+			palco.log(String.format(Locale.ROOT, "%s de %s em %s%s: %s, %d rodas, a %.0f blocos do largo, em %.1f s, seguindo o mapa %d vezes", v.tamanho(), v.estilo(), v.praca().toShortString(),
+					viu ? "" : " (não carregou)", achou ? "deitou em " + o.toShortString() : "não achou lugar", cabem,
+					achou ? Math.hypot(o.getX() - v.praca().getX(), o.getZ() - v.praca().getZ()) : 0, (System.nanoTime() - desde) / 1e9, andou));
 			if (achou && n < 5) {
 				palco.esperarAte(100, () -> corpo() != null);
 				final Vec3 meio = Vec3.atBottomCenterOf(o), fora = meio.subtract(Vec3.atBottomCenterOf(v.praca())).multiply(1, 0, 1).normalize();

@@ -120,10 +120,10 @@ public final class Mutirao extends DeTodos {
 	/** No mundo de cima. */
 	private static final AttachmentType<Livro> LIVRO = AttachmentRegistry.create(GaletocraftMod.id("mutirao"), b -> b.persistent(Livro.CODEC));
 
-	/** Um lugar onde ele pode deitar, e quantas rodas são precisas em volta. */
-	private record Candidato(BlockPos onde, float giro, int rodas) {}
+	/** Um lugar onde ele pode deitar, quantas rodas são precisas em volta e de que porteira ele é (−1 = da beira do largo). */
+	private record Candidato(BlockPos onde, float giro, int rodas, int porteira) {}
 
-	/** A procura do lugar: um candidato por tick, só os que já têm terreno. */
+	/** A procura do lugar: um candidato por tick, só os que já têm terreno. Acaba na primeira porteira onde cabem duas pessoas ou mais. */
 	private static final class Procura {
 		final List<Candidato> faltam = new ArrayList<>();
 		@Nullable Candidato melhor;
@@ -390,12 +390,13 @@ public final class Mutirao extends DeTodos {
 			for (Vilas.Entrada e : entradas)
 				for (int longe : DA_PORTEIRA)
 					for (int lado : DO_LADO)
-						procura.faltam.add(new Candidato(e.beira().relative(e.fora(), longe).relative(e.fora().getClockWise(), lado), e.fora().getClockWise().toYRot(), rodas));
+						procura.faltam.add(new Candidato(e.beira().relative(e.fora(), longe).relative(e.fora().getClockWise(), lado), e.fora().getClockWise().toYRot(), rodas,
+								entradas.indexOf(e)));
 		for (Direction d : Direction.Plane.HORIZONTAL)
-			procura.faltam.add(new Candidato(v.praca().relative(d, 9), d.getClockWise().toYRot(), 1));
+			procura.faltam.add(new Candidato(v.praca().relative(d, 9), d.getClockWise().toYRot(), 1, -1));
 	}
 
-	/** Um pedaço da procura. Ela espera o terreno que falta e acaba no primeiro lugar com roda para todos, ou no melhor de todos. */
+	/** Um pedaço da procura. Ela espera o terreno que falta e acaba no primeiro lugar com roda para todos, ou no melhor da porteira. */
 	private void procurar(ServerLevel mundo) {
 		final Vez v = livro(mundo).vez().orElse(null);
 		if (v == null || v.onde().isPresent()) {
@@ -412,14 +413,12 @@ public final class Mutirao extends DeTodos {
 		}
 		procura.faltam.remove(c);
 		final BlockPos onde = Estrada.chao(mundo, c.onde().getX(), c.onde().getZ());
-		if (!cabe(mundo, v, onde))
-			return;
-		final int rodas = Rodas.emVolta(mundo, Vec3.atBottomCenterOf(onde), N.daRoda(), N.entreRodas(), N.pessoas()).size();
+		final int rodas = cabe(mundo, v, onde) ? Rodas.emVolta(mundo, Vec3.atBottomCenterOf(onde), N.daRoda(), N.entreRodas(), N.pessoas()).size() : 0;
 		if (rodas >= c.rodas() && rodas > procura.rodas) {
-			procura.melhor = new Candidato(onde, c.giro(), rodas);
+			procura.melhor = new Candidato(onde, c.giro(), rodas, c.porteira());
 			procura.rodas = rodas;
 		}
-		if (procura.rodas == N.pessoas() || procura.melhor != null && (c.rodas() == 1 || procura.faltam.stream().noneMatch(k -> k.rodas() > 1)))
+		if (procura.rodas == N.pessoas() || procura.melhor != null && procura.faltam.stream().noneMatch(k -> k.rodas() == c.rodas() && k.porteira() == c.porteira()))
 			escolher(mundo, v);
 	}
 
@@ -520,11 +519,8 @@ public final class Mutirao extends DeTodos {
 				vencido.ifPresent(e -> br.galetocraft.rinha.XpBando.ajudou(p, DadosGaletocraft.get().especie(e), r.nivelAdv(), r.lutaram().stream().map(EquipeTreinador.Guardado::id).toList()));
 			return;
 		}
-		if (!ultima)
-			return;
-		cochilaAte = mundo.getGameTime() + N.cochilo() * 20L;
-		if (r.fim() == EventosRinha.Fim.DERROTA)
-			GerenciadorRinhas.dizer(p, Textos.t("mutirao.cochila", nome(TIPO + ":" + v.especie())).withStyle(ChatFormatting.GRAY));
+		if (ultima)
+			cochilaAte = mundo.getGameTime() + N.cochilo() * 20L;
 	}
 
 	/** A espécie do último vencido, para quem caiu no mesmo instante. */
@@ -594,6 +590,11 @@ public final class Mutirao extends DeTodos {
 	/** Onde ele deitou (null = ainda não deitou, ou não há nenhum). */
 	public static @Nullable BlockPos testeOnde(ServerLevel mundo) {
 		return livro(mundo).vez().flatMap(Vez::onde).orElse(null);
+	}
+
+	/** Onde o mapa o mostra. */
+	public static @Nullable BlockPos testeNoMapa(ServerLevel mundo) {
+		return livro(mundo).vez().map(ELE::noMapa).orElse(null);
 	}
 
 	/** A espécie do que está no mundo ("" = nenhum). */
