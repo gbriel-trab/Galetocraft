@@ -15,6 +15,7 @@ import br.galetocraft.chefe.VelhoDoFim.Livro;
 import br.galetocraft.chefe.VelhoEntity;
 import br.galetocraft.chefe.VelhoRegras;
 import br.galetocraft.client.chefe.CeuDoVelho;
+import br.galetocraft.client.tela.TelaRinha;
 import br.galetocraft.client.tela.TelaVelho;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.jogador.Recados;
@@ -189,9 +190,21 @@ public final class VelhoDoFimCena implements CenaNoJogo {
 		return palco.noServidor(p -> p.getInventory().countItem(i));
 	}
 
-	/** A cena do fim passa, ele volta para a pedra, e a roda some. */
+	/** Chega a vez da pessoa, com a tela limpa: sem o cartão de boas-vindas da primeira Rinha. */
+	private boolean suaVez() {
+		palco.esperarAte(400, () -> palco.tela().equals("TelaRinha"));
+		palco.fazerNoCliente(mc -> {
+			if (mc.screen instanceof TelaRinha t)
+				t.fecharBoasVindas();
+		});
+		return LutaDeTeste.suaVez(palco);
+	}
+
+	/** A cena do fim passa, ele volta para a pedra, e a roda some. Uma façanha pode trazer a escolha de um nome de guerra: ela fica para depois. */
 	private void depoisDaLuta(String qual) {
 		palco.conferir(palco.esperarAte(900, () -> palco.noServidor(p -> !GerenciadorRinhas.emRinha(p) && !GerenciadorRinhas.emCena(p))), qual + ": a Rinha acabou");
+		if (palco.esperarAte(30, () -> palco.tela().equals("TelaNome")))
+			palco.contexto.getInput().pressKey(org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE);
 		palco.conferir(palco.esperarAte(400, this::sentado), qual + ": ele voltou à pedra e se sentou");
 		final double longe = palco.noServidor(p -> VelhoDoFim.testeCorpo().position().distanceTo(VelhoDoFim.testeCorpo().casa()));
 		palco.conferir(longe < 0.1, qual + ": bem no lugar dele (" + longe + ")");
@@ -276,9 +289,9 @@ public final class VelhoDoFimCena implements CenaNoJogo {
 			return;
 		botao("rinha");
 		palco.conferir(palco.esperarAte(400, () -> palco.tela().equals("TelaRinha")), "a Rinha começa no Fim");
-		LutaDeTeste.suaVez(palco);
+		suaVez();
 		palco.conferirIgual(5, palco.noServidor(GerenciadorRinhas::testeAdversarios).size(), "ele traz cinco");
-		palco.conferirIgual(5, palco.noCliente(mc -> ((br.galetocraft.client.tela.TelaRinha) mc.screen).estado().getAsJsonArray("equipe").size()), "e a pessoa também");
+		palco.conferirIgual(5, palco.noCliente(mc -> ((TelaRinha) mc.screen).estado().getAsJsonArray("equipe").size()), "e a pessoa também");
 		Ponteiro.telaGrande(palco, () -> palco.foto("2_rinha_no_fim"));
 		palco.conferir(!sentado(), "ele está de pé, atrás do galeto dele");
 		final double daRoda = palco.noServidor(p -> VelhoDoFim.testeCorpo().position().distanceTo(p.position()));
@@ -299,8 +312,8 @@ public final class VelhoDoFimCena implements CenaNoJogo {
 		Ponteiro.telaGrande(palco, () -> palco.foto("2_conversa_da_revanche"));
 		final List<Long> xp = xp();
 		botao("rinha");
-		palco.conferir(LutaDeTeste.suaVez(palco), "a revanche começa");
-		palco.conferirIgual(N.motes().getFirst().id(), palco.noCliente(mc -> ((br.galetocraft.client.tela.TelaRinha) mc.screen).estado().getAsJsonObject("desafio").getAsJsonObject("mote").get("id").getAsString()), "com o mote na plaquinha");
+		palco.conferir(suaVez(), "a revanche começa");
+		palco.conferirIgual(N.motes().getFirst().id(), palco.noCliente(mc -> ((TelaRinha) mc.screen).estado().getAsJsonObject("desafio").getAsJsonObject("mote").get("id").getAsString()), "com o mote na plaquinha");
 		palco.foto("2_com_mote");
 		palco.fazerNoServidor(p -> GerenciadorRinhas.testeAcabar(p, EventosRinha.Fim.FUGA));
 		depoisDaLuta("quem deixa a Rinha");
@@ -311,7 +324,7 @@ public final class VelhoDoFimCena implements CenaNoJogo {
 		if (!abrir())
 			return;
 		botao("rinha");
-		LutaDeTeste.suaVez(palco);
+		suaVez();
 		palco.fazerNoServidor(p -> GerenciadorRinhas.testeAcabar(p, EventosRinha.Fim.VITORIA));
 		depoisDaLuta("a décima");
 		palco.conferirIgual(1, quantos("roda_riscada"), "dez vitórias: a roda riscada");
@@ -320,7 +333,7 @@ public final class VelhoDoFimCena implements CenaNoJogo {
 			return;
 		palco.conferirIgual(List.of("wukoco", "vagalo", "sirenoco"), conversa().bando(), "agora o Bando dele é o da pessoa, igualzinho");
 		botao("rinha");
-		LutaDeTeste.suaVez(palco);
+		suaVez();
 		palco.conferirIgual(List.of("wukoco", "vagalo", "sirenoco"), palco.noServidor(GerenciadorRinhas::testeAdversarios), "e é ele que luta");
 		palco.fazerNoServidor(p -> GerenciadorRinhas.testeAcabar(p, EventosRinha.Fim.DERROTA));
 		depoisDaLuta("a derrota");
@@ -365,9 +378,9 @@ public final class VelhoDoFimCena implements CenaNoJogo {
 		palco.foto("3_quem_" + q.id());
 		final List<Long> xp = xp();
 		botao("lutar");
-		palco.conferir(LutaDeTeste.suaVez(palco), q.id() + ": a Rinha começa");
+		palco.conferir(suaVez(), q.id() + ": a Rinha começa");
 		palco.conferirIgual(a.dele(), palco.noServidor(GerenciadorRinhas::testeAdversarios), q.id() + ": quem ele manda é quem estava à vista");
-		final com.google.gson.JsonObject estado = palco.noCliente(mc -> ((br.galetocraft.client.tela.TelaRinha) mc.screen).estado());
+		final com.google.gson.JsonObject estado = palco.noCliente(mc -> ((TelaRinha) mc.screen).estado());
 		final List<String> lutam = new ArrayList<>();
 		estado.getAsJsonArray("equipe").forEach(e -> lutam.add(e.getAsJsonObject().get("especie").getAsString()));
 		if (q.empresta())
@@ -393,7 +406,7 @@ public final class VelhoDoFimCena implements CenaNoJogo {
 		palco.conferir(conversa().cumprido(), "o pedido já foi cumprido hoje");
 		botao("aceitar");
 		botao("lutar");
-		LutaDeTeste.suaVez(palco);
+		suaVez();
 		palco.fazerNoServidor(p -> GerenciadorRinhas.testeAcabar(p, EventosRinha.Fim.VITORIA));
 		depoisDaLuta("de novo");
 		q.premio().forEach((id, n) -> palco.conferirIgual(n, quantos(id), "o prêmio é um por dia"));
@@ -544,7 +557,7 @@ public final class VelhoDoFimCena implements CenaNoJogo {
 		if (!abrir())
 			return;
 		botao("rinha");
-		LutaDeTeste.suaVez(palco);
+		suaVez();
 		palco.fazerNoServidor(p -> GerenciadorRinhas.testeAcabar(p, EventosRinha.Fim.VITORIA));
 		palco.conferir(palco.esperarAte(1200, () -> palco.tela().equals("TelaVelho")), "na terceira vitória, a conversa volta sozinha");
 		if (!palco.tela().equals("TelaVelho"))

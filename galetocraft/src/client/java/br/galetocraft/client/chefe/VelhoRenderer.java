@@ -40,6 +40,8 @@ public final class VelhoRenderer extends PovoRenderer {
 	private static final Identifier RODA = GaletocraftMod.id("textures/entity/chefe/roda_riscada.png");
 	/** Quanto o meio da roda fica à frente da pedra dele, em blocos. Ela tem três por três. */
 	private static final float A_FRENTE = 2.6f;
+	/** O Fim é escuro demais para se ver um pano: sobre ele e as pedras cai ao menos esta luz. */
+	private static final int LUZ = 10;
 
 	private static final class Velho extends Estado {
 		private List<String> acesos = List.of();
@@ -94,6 +96,11 @@ public final class VelhoRenderer extends PovoRenderer {
 	}
 
 	@Override
+	protected int getBlockLightLevel(PovoEntity pessoa, BlockPos onde) {
+		return Math.max(LUZ, super.getBlockLightLevel(pessoa, onde));
+	}
+
+	@Override
 	public Estado createRenderState() {
 		return new Velho();
 	}
@@ -112,7 +119,8 @@ public final class VelhoRenderer extends PovoRenderer {
 		e.mote = mote == null ? null : GaletocraftMod.id("textures/gui/sprites/mote/" + mote.id() + ".png");
 		e.pedra = casa.subtract(e.x, e.y, e.z);
 		e.frente = v.frente();
-		e.luz = LevelRenderer.getLightColor(v.level(), BlockPos.containing(casa.x, casa.y + 0.5, casa.z));
+		final int luz = LevelRenderer.getLightColor(v.level(), BlockPos.containing(casa.x, casa.y + 0.5, casa.z));
+		e.luz = LightTexture.pack(Math.max(LUZ, LightTexture.block(luz)), LightTexture.sky(luz));
 		for (int i = 0; i < 9; i++) {
 			final BlockPos b = BlockPos.containing(v.aPartirDaPedra(A_FRENTE + i / 3 - 1, i % 3 - 1).subtract(0, 0.5, 0));
 			e.chao[i] = v.level().getBlockState(b).isFaceSturdy(v.level(), b, Direction.UP);
