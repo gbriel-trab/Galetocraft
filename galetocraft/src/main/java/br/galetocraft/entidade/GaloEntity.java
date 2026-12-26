@@ -220,6 +220,22 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		return papel() == Papel.MORADOR;
 	}
 
+	/**
+	 * Parado no chão e sem ir a lugar nenhum? Então só de vez em quando se confere se ele ainda tem chão: cair sem sair do lugar, a cada
+	 * tick, era metade do que uma vila cheia pesava. Quem é empurrado, anda ou pula deixa de estar quieto na mesma hora.
+	 */
+	public static boolean quieto(LivingEntity quem, Vec3 vontade) {
+		final Vec3 v = quem.getDeltaMovement();
+		return !quem.level().isClientSide() && quem.onGround() && !quem.isInLiquid() && vontade.lengthSqr() < 1e-7 && v.horizontalDistanceSqr() < 1e-6 && v.y <= 0
+				&& (quem.tickCount + quem.getId()) % 8 != 0;
+	}
+
+	@Override
+	public void travel(Vec3 vontade) {
+		if (!morador() || !quieto(this, vontade))
+			super.travel(vontade);
+	}
+
 	/** Servidor: o poleiro está mandando nele agora, e os objetivos dele esperam. */
 	private boolean guiado;
 

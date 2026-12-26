@@ -28,6 +28,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -227,6 +228,39 @@ public final class AcessoVilas {
 
 	public static List<Component> nomes(ServerLevel mundo) {
 		return acordados(mundo).stream().map(PovoEntity::getCustomName).filter(Objects::nonNull).toList();
+	}
+
+	/** Quem vende e, tantos ticks depois de sair de casa, ainda não chegou à banca. */
+	public static boolean atrasada(PovoEntity p, int ticks) {
+		return p.rotina instanceof Vendedor v && !v.noBalcao() && p.tickCount > ticks;
+	}
+
+	/** Uma pessoa só para experimentar caminhos: ela evita o mesmo que a gente das vilas evita. */
+	public static PovoEntity deProva(ServerLevel mundo) {
+		final PovoEntity e = PovoEntity.TIPO.create(mundo, EntitySpawnReason.COMMAND);
+		Rotina.pisarComoGente(e);
+		mundo.addFreshEntity(e);
+		return e;
+	}
+
+	/** Quem vende, ainda não chegou à banca e desistiu do caminho por ora. */
+	public static boolean desistiu(PovoEntity p) {
+		return atrasada(p, 40) && p.onGround() && p.rotina.parada();
+	}
+
+	/** Onde ela está, o que tem em volta e até onde vai o caminho dela, para achar o que a prende. */
+	public static String porQueNaoAnda(PovoEntity p) {
+		final ServerLevel m = (ServerLevel) p.level();
+		final LugarMemoria casa = p.rotina.casa;
+		final BlockPos la = p.rotina instanceof Vendedor v && !v.noBalcao() ? BancaBlock.posto(casa.getBlockPos(), casa.getBlockState()) : p.rotina.lugar(), aqui = p.blockPosition();
+		final var c = la == null ? null : p.getNavigation().createPath(la, 0);
+		p.getNavigation().setMaxVisitedNodesMultiplier(6);
+		final var folgado = la == null ? null : p.getNavigation().createPath(la, 0);
+		p.getNavigation().resetMaxVisitedNodesMultiplier();
+		return p.getName().getString() + " há " + p.tickCount + " ticks em " + p.position() + (p.onGround() ? " no chão" : " no ar") + ": " + p.rotina + "; pisa em " + m.getBlockState(aqui.below())
+				+ ", está em " + m.getBlockState(aqui) + ", cabeça em " + m.getBlockState(aqui.above()) + "; caminho até " + la + ": " + (c == null ? "nenhum" : c.canReach() + " " + c.getNodeCount() + " passos, acaba em "
+				+ c.getEndNode() + ", faltam " + c.getDistToTarget()) + (folgado == null ? "" : "; procurando seis vezes mais: " + folgado.canReach() + " " + folgado.getNodeCount() + " passos, faltam " + folgado.getDistToTarget())
+				+ "; perto: " + m.getEntities(p, p.getBoundingBox().inflate(1.2)).stream().map(e -> e.getName().getString() + " " + e.position()).toList();
 	}
 
 	/** O que esta pessoa está fazendo ("" se ninguém manda nela). */
