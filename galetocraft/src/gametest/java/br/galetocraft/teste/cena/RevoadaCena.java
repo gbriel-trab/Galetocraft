@@ -3,8 +3,11 @@ package br.galetocraft.teste.cena;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import br.galetocraft.captura.EquipeTreinador;
@@ -29,6 +32,7 @@ import br.galetocraft.teste.Ouvido;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.vila.Oficio;
 import com.mojang.serialization.JsonOps;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
 
@@ -42,7 +46,40 @@ public final class RevoadaCena implements CenaNoJogo, Reabre {
 	private static final List<String> SO = Arrays.asList(System.getenv().getOrDefault("GALETO_REVOADA", "").split(","));
 	private static final String ESPECIE = System.getenv().getOrDefault("GALETO_ESPECIE", "taturico");
 	private static final int CHAO = -60, ESTRADA = 9;
+	/** Mais do que isto num tick só, ninguém anda nem voa: sumiu em fumaça e apareceu adiante. */
+	private static final double NUM_TICK = 1.5;
+	/** Onde cada um estava no tick anterior, enquanto se conta; e a conta de voos e de sumiços. */
+	private static final Map<GaloEntity, Vec3> ESTAVA = new IdentityHashMap<>();
+	private static final Set<GaloEntity> VOAVA = Collections.newSetFromMap(new IdentityHashMap<>());
+	private static boolean contando;
+	private static int voos, fumacas;
 	private Palco palco;
+
+	static {
+		ServerTickEvents.END_SERVER_TICK.register(s -> {
+			if (!contando)
+				return;
+			for (GaloEntity g : Revoada.testeCorpos()) {
+				final Vec3 antes = ESTAVA.put(g, g.position());
+				if (antes != null && antes.distanceTo(g.position()) > NUM_TICK)
+					fumacas++;
+				if (!g.isVoando())
+					VOAVA.remove(g);
+				else if (VOAVA.add(g))
+					voos++;
+			}
+		});
+	}
+
+	private void contar(boolean sim) {
+		palco.fazerNoServidor(p -> {
+			contando = sim;
+			ESTAVA.clear();
+			VOAVA.clear();
+			if (sim)
+				voos = fumacas = 0;
+		});
+	}
 
 	@Override
 	public void rodar(Palco palco) {
@@ -567,11 +604,11 @@ public final class RevoadaCena implements CenaNoJogo, Reabre {
 			return;
 		}
 		palco.esperar(60);
-		int parou = 0, saltos = 0, voos = 0, sumiram = 0;
+		int parou = 0, sumiram = 0;
 		double vaoMaior = 0, andou = 0;
 		List<Vec3> antes = onde();
-		List<Boolean> voavam = corpos().stream().map(GaloEntity::isVoando).toList();
 		boolean fotoNoAr = false;
+		contar(true);
 		for (int s = 0; s < SEGUNDOS; s++) {
 			if (s % 3 == 0)
 				seguir();
@@ -588,30 +625,17 @@ public final class RevoadaCena implements CenaNoJogo, Reabre {
 					return;
 				}
 				antes = onde();
-				voavam = corpos().stream().map(GaloEntity::isVoando).toList();
 				continue;
 			}
 			if (l.size() != antes.size()) {
 				palco.conferir(false, bioma + ": eram " + antes.size() + " e agora são " + l.size());
 				return;
 			}
-			final List<Boolean> voam = corpos().stream().map(GaloEntity::isVoando).toList();
-			for (int k = 0; k < l.size(); k++) {
-				final int qual = k;
-				final double passo = l.get(k).subtract(antes.get(k)).horizontalDistance();
-				if (voam.get(k) && !voavam.get(k))
-					voos++;
-				if (passo > 4 && !voam.get(k) && !voavam.get(k)) {
-					saltos++;
-					palco.log(String.format(Locale.ROOT, "%ds: pulou %.1f; %s", s, passo, palco.noServidor(p -> Revoada.testeDiz(qual))));
-				}
-			}
 			andou += l.getFirst().subtract(antes.getFirst()).horizontalDistance();
 			vaoMaior = Math.max(vaoMaior, vao(l));
 			if (parados())
 				parou++;
 			antes = l;
-			voavam = voam;
 			if (s == 20 || s == 50)
 				deUmBomLugar("mundo_" + bioma + "_" + s);
 			if (!fotoNoAr && noAr() >= 2) {
@@ -619,11 +643,12 @@ public final class RevoadaCena implements CenaNoJogo, Reabre {
 				fotoNoAr = true;
 			}
 		}
+		contar(false);
 		final double conta = palco.noServidor(p -> Revoada.testeOnde(p.level()).subtract(Revoada.testeCorpos().getFirst().position()).horizontalDistance());
-		palco.log(String.format(Locale.ROOT, "%s: em %d s o primeiro andou %.0f blocos, %d s parados, %d voos, %d sumiços em fumaça, maior vão %.1f, a %.0f blocos da conta", bioma, SEGUNDOS, andou, parou, voos, saltos, vaoMaior, conta));
+		palco.log(String.format(Locale.ROOT, "%s: em %d s o primeiro andou %.0f blocos, %d s parados, %d voos, %d sumiços em fumaça, maior vão %.1f, a %.0f blocos da conta", bioma, SEGUNDOS, andou, parou, voos, fumacas, vaoMaior, conta));
 		palco.conferirIgual(12, quantos(), bioma + ": continuam doze");
 		palco.conferir(andou > 20, bioma + ": andaram " + Math.round(andou) + " blocos");
-		palco.conferir(saltos <= 2, bioma + ": quase nunca somem em fumaça (" + saltos + ")");
+		palco.conferir(fumacas <= 2, bioma + ": quase nunca somem em fumaça (" + fumacas + ")");
 		palco.conferir(conta < 40, bioma + ": não se perdem da conta (" + Math.round(conta) + ")");
 		palco.conferir(sumiram <= 1, bioma + ": passam pelo que há no caminho sem sumir de vista (" + sumiram + ")");
 	}
