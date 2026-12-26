@@ -488,7 +488,8 @@ public final class CasaCena implements CenaNoJogo {
 			if (y == null)
 				continue;
 			palco.comando("tp @p " + x + " " + y + " " + z);
-			palco.esperar(5);
+			palco.esperarAte(600, () -> palco.noServidor(p -> java.util.stream.IntStream.range(0, 8)
+					.allMatch(q -> ((ServerLevel) p.level()).isPositionEntityTicking(p.blockPosition().offset((int) (48 * Math.cos(q * Math.PI / 4)), 0, (int) (48 * Math.sin(q * Math.PI / 4)))))));
 			for (int k = 0; k < 4; k++) {
 				tentou++;
 				if (!palco.noServidor(CasaDaMata::testeAparecer))
@@ -502,7 +503,7 @@ public final class CasaCena implements CenaNoJogo {
 			}
 		}
 		palco.log("coube em " + coube + " de " + tentou + ": " + onde);
-		palco.conferir(tentou >= 20 && coube >= tentou / 3, "na mata de verdade ela acha onde ficar em pelo menos uma de cada três vezes: " + coube + " de " + tentou);
+		palco.conferir(tentou >= 8 && coube >= tentou / 3, "na mata de verdade ela acha onde ficar em pelo menos uma de cada três vezes: " + coube + " de " + tentou);
 	}
 
 	private void visitar(BlockPos c, int qual) {

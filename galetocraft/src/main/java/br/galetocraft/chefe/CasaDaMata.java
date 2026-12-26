@@ -209,7 +209,7 @@ public final class CasaDaMata implements ChefeNoMundo {
 			if (!Clareira.chegou(mundo, centro, folga))
 				continue;
 			final BlockPos ali = Clareira.escolher(mundo, centro, folga, h.vencida().isPresent() ? QUALQUER : N.biomas(), false);
-			if (ali != null && Math.abs(ali.getY() - p.getY()) <= 24 && !Estrada.avistado(mundo, Vec3.atBottomCenterOf(ali).add(0, 1.6, 0), 96))
+			if (ali != null && mundo.isPositionEntityTicking(ali) && Math.abs(ali.getY() - p.getY()) <= 24 && !Estrada.avistado(mundo, Vec3.atBottomCenterOf(ali).add(0, 1.6, 0), 96))
 				onde = ali;
 		}
 		if (onde == null)
