@@ -4,6 +4,7 @@ import java.util.Optional;
 import java.util.function.BiConsumer;
 
 import br.galetocraft.entidade.GaloEntity;
+import br.galetocraft.evento.Trio;
 import br.galetocraft.registro.ModEntidades;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.core.BlockPos;
@@ -44,8 +45,10 @@ public class PovoEntity extends GenteEntity {
 	private static final EntityDataAccessor<Component> FALA = SynchedEntityData.defineId(PovoEntity.class, EntityDataSerializers.COMPONENT);
 	/** O meio da praça da vila do aprendiz: com ele, o computador de cada um sabe que roupa mostrar. Vazio em todos os outros. */
 	private static final EntityDataAccessor<Optional<BlockPos>> PRACA = SynchedEntityData.defineId(PovoEntity.class, EntityDataSerializers.OPTIONAL_BLOCK_POS);
-	private static final int SENTADO = 1, ACENANDO = 2, TRABALHANDO = 4, GESTICULANDO = 8, LANTERNA = 16;
+	private static final int SENTADO = 1, ACENANDO = 2, TRABALHANDO = 4, GESTICULANDO = 8, LANTERNA = 16, CAIDO = 32, SEM_CARGA = 64;
 	private static final int TICKS_FALA = 100;
+	/** Quanto do tombo passa num tick, no computador de cada um. */
+	private static final float TOMBA = 0.22f;
 
 	/** A gente do povo: em cima de um tapete ainda passa por baixo de uma viga a dois blocos do chão. */
 	public static final float LARGO = 0.6f, ALTO = 1.9f;
@@ -56,6 +59,8 @@ public class PovoEntity extends GenteEntity {
 	public static BiConsumer<ServerPlayer, PovoEntity> aoClicar = (jogador, pessoa) -> {};
 
 	private int falando;
+	/** Só no computador de cada um: 0 = em pé, 1 = de cara no chão, neste tick e no de antes. */
+	private float tombo, tomboAntes;
 	private String estilo = "";
 	private @Nullable BlockPos vila;
 	/** O dia dela na vila; null = quem cuida dela é outra parte do jogo. */
@@ -206,6 +211,40 @@ public class PovoEntity extends GenteEntity {
 		return estado(LANTERNA);
 	}
 
+	/** Tropeça e fica de cara no chão; falso = levanta. */
+	public void cair(boolean sim) {
+		if (sim)
+			getNavigation().stop();
+		estado(CAIDO, sim);
+	}
+
+	public boolean caido() {
+		return estado(CAIDO);
+	}
+
+	/** Quanto do tombo já foi: 0 = em pé, 1 = de cara no chão. */
+	public float tombo(float parcial) {
+		return Mth.lerp(parcial, tomboAntes, tombo);
+	}
+
+	/** Larga o que levava às costas; falso = pega de volta. */
+	public void largarCarga(boolean sim) {
+		estado(SEM_CARGA, sim);
+	}
+
+	public boolean semCarga() {
+		return estado(SEM_CARGA);
+	}
+
+	@Override
+	public void tick() {
+		super.tick();
+		if (level().isClientSide()) {
+			tomboAntes = tombo;
+			tombo = Mth.approach(tombo, caido() ? 1 : 0, TOMBA);
+		}
+	}
+
 	/** Diz algo num balão por cima da cabeça, por cinco segundos. */
 	public void dizer(Component o) {
 		entityData.set(FALA, o);
@@ -239,6 +278,8 @@ public class PovoEntity extends GenteEntity {
 		if (mao == InteractionHand.MAIN_HAND && jogador instanceof ServerPlayer s) {
 			if (rotina != null)
 				rotina.conversar(s);
+			if (Trio.clicou(s, this))
+				return InteractionResult.SUCCESS;
 			if (rotina != null && Quadro.clicou(s, this))
 				return InteractionResult.SUCCESS;
 			if (rotina instanceof Aprendiz a)

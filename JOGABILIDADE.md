@@ -847,7 +847,35 @@ Doze Caipiras da mesma espécie atravessam o mundo a pé, em fila torta, do nasc
 - **Sem ninguém por perto** os doze não têm corpo: o mundo só faz a conta de onde estariam. Quem chega encontra os mesmos doze, na mesma ordem, também depois de fechar e abrir o mundo.
 - **Rio, lago ou barranco no caminho:** passam batendo asa, um atrás do outro, num voo baixo que escolhe antes por onde não há galho nem pedra. Se a água vai mais longe que uns 70 blocos, eles somem em fumaça e a viagem continua do outro lado.
 
-**Onde mora cada coisa:** o calendário em `mundo/Calendario`; a lua em `mundo/LuaCheia` e a pena dourada em `pena_dourada.json`; a revoada em `evento/Revoada` e `evento/RevoadaRegras`, com os números em `revoada.json`; o que a vila conta em `evento/Vespera`; a lanterna de cada povo no campo `lanterna` do json dele, desenhada por `client/vila/LanternaNaMao`; as fileiras do mapa por `ferramentas/gerar_icones_mapa.py`; textos em `ferramentas/idiomas/eventos.json`.
+### Sumiu o milho!
+
+O celeiro da vila amanheceu vazio. Foi o Trio do Papo Furado: três trapalhões, um plano ruim e um saco com um furo no fundo.
+
+**Quem são:** Shirin (alta, brava, de casacão verde-azulado, com um Espinhocó), Otto (o que carrega o saco, com um Libelocó) e Ndidi (a chefe, com o mapa e um Frankocó). Cada um vem de um canto do mundo.
+
+1. **O pedido:** no dia deles, em toda vila que alguém visita, quem cuida do celeiro fica no largo chamando quem passa. "Hoje não" também é resposta, e encerra o assunto até a próxima vez.
+2. **A trilha:** quem topa vê o grão que caiu do saco, da porteira da vila até o esconderijo, de 60 a 120 blocos. Não é item, não é bloco e não aparece no mapa: a graça é seguir com os olhos. O que cada vila guarda muda com o povo: batata nos Andes, lentilha no Nilo, arroz no Japão antigo, sorgo nos Kassena, cevada na Estepe, grão-de-bico no Amanhã.
+3. **O plano infalível:** os três contam o plano, um por vez, e a tela mostra o desenho dele e a única regra que ele muda. São oito, em rodízio, sem repetir em seguida:
+
+| Plano | O que muda na Rinha |
+|---|---|
+| da Moita | o primeiro galeto deles finge que é moita e passa a primeira rodada parado |
+| da Rede | os galetos deles entram com metade do Fôlego |
+| do Rodízio | a cada rodada eles trocam de galeto, queiram ou não |
+| do Sabão | dos dois lados, quem tem menos Agilidade age primeiro |
+| da Chuva | chove do começo ao fim, e nenhum clima entra no lugar |
+| da Claque | a sua Torcida já começa cheia |
+| da Cantiga | de três em três rodadas o galeto deles cochila |
+| da Fantasia | os três deles vêm da mesma espécie dos seus |
+
+4. **A Rinha:** três contra três, todos no nível de quem luta, com quem a pessoa escolher do Bando ou do Plantel. Vencer varia com o plano: de 50 a 89 lutas em cada 100 com um bando comum, do nível 10 ao 80. O do Sabão é o mais difícil, porque é o que quase dá certo.
+5. **Venceu:** eles juram que o próximo é infalível e fogem tropeçando. O saco volta à vila com a pessoa, e quem cuida do celeiro agradece com três pratos da terra. Na primeira vez, o troféu do saco furado. **Perdeu:** o saco furou, e eles também ficam sem nada; quem volta para contar ganha um prato.
+
+- **Mais de uma pessoa:** quem topou e está por perto na hora da vitória vence junto. Se alguém perde e outra pessoa ainda não lutou, eles esperam por ela.
+- **O que é da pessoa ninguém toca.** Eles só mexem no celeiro da vila.
+- **O dia acabou?** O rastro some. Quem já tinha lutado e não voltou recebe o prato de manhã, onde estiver.
+
+**Onde mora cada coisa:** o calendário em `mundo/Calendario`; a lua em `mundo/LuaCheia` e a pena dourada em `pena_dourada.json`; a revoada em `evento/Revoada` e `evento/RevoadaRegras`, com os números em `revoada.json`; o Trio em `evento/Trio`, `evento/CenaDoTrio`, `evento/Esconderijo` e `rinha/Plano`, com o que cada vila guarda em `trio.json`, os corpos e o saco em `ferramentas/gerar_trio.py` e os desenhos dos planos em `ferramentas/gerar_planos.py`; o que a vila conta em `evento/Vespera`; a lanterna de cada povo no campo `lanterna` do json dele, desenhada por `client/vila/LanternaNaMao`; as fileiras do mapa por `ferramentas/gerar_icones_mapa.py`; textos em `ferramentas/idiomas/eventos.json`.
 
 ## O que falta
 

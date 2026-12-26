@@ -182,6 +182,31 @@ class LinhaSoTest {
 		assertTrue(longos.isEmpty(), "" + longos);
 	}
 
+	/** O Trio do Papo Furado: a conversa do celeiro no balão dela, a regra do plano em duas linhas, o aviso na plaquinha da Rinha e cada fala em três linhas. */
+	@Test
+	void oTrioCabeNasTelas() {
+		final TreeSet<String> longos = new TreeSet<>();
+		for (Lingua l : Lingua.values()) {
+			final String pedido = l.textos().get("galetocraft.trio.pedido"), nivel = " · " + l.textos().get("galetocraft.galista.tela.nivel").replace("%s", "100");
+			for (String c : l.textos().keySet()) {
+				if (!c.startsWith("galetocraft.trio."))
+					continue;
+				final String k = c.substring("galetocraft.trio.".length()), t = l.textos().get(c);
+				if (k.contains(".aviso"))
+					cabe(longos, l, t, 140 - 14);
+				else if (k.matches("plano\\.[a-z]+"))
+					cabe(longos, l, t + nivel, 380 - 80);
+				else if (k.matches("plano\\.[a-z]+\\.regra") && linhas(t, 380 - 32) > 2 || k.matches(".*\\.[123]|voltou|tentou|onde|disfarca|hoje_nao") && linhas(t.replace("%s", "o grão-de-bico"), 160) > 3
+						|| k.startsWith("grao.") && linhas(pedido.replace("%s", t), 148 - 14) > 6)
+					longos.add(l + " " + t);
+			}
+			for (String b : new String[] { "vou", "nao" })
+				cabe(longos, l, l.textos().get("galetocraft.trio." + b), 76 - 10);
+			cabe(longos, l, l.textos().get("galetocraft.trio.tela.lutar"), 3 * 33 + 4 - 10);
+		}
+		assertTrue(longos.isEmpty(), "" + longos);
+	}
+
 	/** O velho do Fim: as duas linhas de cada constelação cabem na faixa delas, e os textos da conversa, nos cartões e nos botões (TelaVelho). */
 	@Test
 	void aConversaDoVelhoCabeNosCartoes() {

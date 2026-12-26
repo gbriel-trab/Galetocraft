@@ -43,13 +43,16 @@ class Pessoa(Boneco):
     O que se põe na cabeça é desenhado para a altura de um adulto e desce sozinho até a cabeça de uma criança.
     """
 
-    def __init__(self, nome, idade="adulto", largo=0):
+    def __init__(self, nome, idade="adulto", largo=0, medidas=None):
+        """medidas: {"tronco", "braco", "perna"}, para quem não tem o corpo de todo mundo."""
         super().__init__(nome)
         self.idade, self.menor, self.desce = idade, idade == "crianca", 0
         self.fino = idade in MULHER
         self.tronco = (6, 8, 4) if self.menor else (8 + 2 * largo, 12, 4 + 2 * largo)
         self.braco = (3, 8, 3) if self.menor else (3 if self.fino else 4, 12, 4)
         self.perna = (3, 7, 3) if self.menor else (4 + largo, 12, 4 + largo)
+        for parte, tam in (medidas or {}).items():
+            setattr(self, parte, tam)
         self.c = self.corpo(tronco=self.tronco, braco=self.braco, perna=self.perna)
         self.quadril = self.perna[1]
         self.desce = self.topo - 24
@@ -782,7 +785,7 @@ def vestir(nome, ficha):
     """Uma linha da tabela vira uma pessoa."""
     f = dict(ficha)
     idade = f.pop("idade", "adulto")
-    k = Pessoa(nome, idade, f.pop("largo", 0))
+    k = Pessoa(nome, idade, f.pop("largo", 0), f.pop("medidas", None))
     k.pele = PELE[f.pop("pele")]
     for c in k.c.values():
         c.pintar(k.pele, "pele")
@@ -791,7 +794,7 @@ def vestir(nome, ficha):
     mulher = idade in (*MULHER, "crianca")
     olho = f.pop("olho", "castanho")
     rosto(k.c["cabeca"], k.pele, olho=OLHO[olho], cilio=None if olho == "preto" else OLHO["castanho"], sobrancelha=tom(cab, -0.25) if cor not in ("branco", "loiro") else tom(cab, -0.35),
-        idade=RUGAS.get(idade, 0), moca=mulher, bochecha=f.pop("bochecha", mistura(k.pele, "#C8503A", 0.55)), boca=f.pop("boca", None))
+        idade=RUGAS.get(idade, 0), moca=mulher, bochecha=f.pop("bochecha", mistura(k.pele, "#C8503A", 0.55)), boca=f.pop("boca", None), bravo=f.pop("bravo", 0))
     chapeu = f.pop("cabeca", None)
     nome_dele = chapeu and (chapeu[0] if isinstance(chapeu[0], str) else "outro")
     if nome_dele == "lenco" and not (isinstance(chapeu[-1], dict) and chapeu[-1].get("no", "queixo") != "queixo"):
@@ -810,8 +813,9 @@ def vestir(nome, ficha):
             R.barba(k, cb, *barba[2:])
             if "cabelo" in k.caixas and cor == "branco":
                 R.temporas(k)
-    if f.pop("oculos", None):
-        R.oculos(k, "#3A3034")
+    oculos = f.pop("oculos", None)
+    if oculos:
+        R.oculos(k, "#3A3034" if oculos is True else oculos)
     for onde in (f.pop("roupa", ()), (chapeu,) if chapeu else (), f.pop("leva", ())):
         for peca, *resto in onde:
             mais = resto.pop() if resto and isinstance(resto[-1], dict) else {}

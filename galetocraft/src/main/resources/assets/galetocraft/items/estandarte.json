@@ -278,6 +278,13 @@
 				}
 			},
 			{
+				"when": "trio",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/trio"
+				}
+			},
+			{
 				"when": "povo_estepe",
 				"model": {
 					"type": "minecraft:model",

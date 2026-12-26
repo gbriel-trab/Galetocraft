@@ -27,8 +27,10 @@ import br.galetocraft.chefe.Ruinas;
 import br.galetocraft.chefe.VelhoDoFim;
 import br.galetocraft.client.mapa.Mapa;
 import br.galetocraft.client.tela.*;
+import br.galetocraft.client.tela.TelaCeleiro;
 import br.galetocraft.client.tela.TelaPrancheta;
 import br.galetocraft.client.tela.TelaQuadro;
+import br.galetocraft.client.tela.TelaTrio;
 import br.galetocraft.client.tela.TelaVelho;
 import br.galetocraft.comercio.Comercio;
 import br.galetocraft.dados.DadosGaletocraft;
@@ -39,6 +41,7 @@ import br.galetocraft.desafio.Escada;
 import br.galetocraft.desafio.Espantalhos;
 import br.galetocraft.desafio.Ficha;
 import br.galetocraft.estreia.Estreia;
+import br.galetocraft.evento.Trio;
 import br.galetocraft.galista.Aparencia;
 import br.galetocraft.galista.GalistaEntity;
 import br.galetocraft.galista.Galistas;
@@ -60,6 +63,7 @@ import br.galetocraft.registro.ModEntidades;
 import br.galetocraft.registro.ModItens;
 import br.galetocraft.rinha.Facanha;
 import br.galetocraft.rinha.Mote;
+import br.galetocraft.rinha.Plano;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.trabalho.base.PostosDaBase;
 import br.galetocraft.trabalho.obra.Encaixe;
@@ -329,7 +333,11 @@ public final class TelasCena implements CenaNoJogo {
 		tela("aprendiz", () -> new TelaAprendiz(new Aprendizes.Abrir(aprendiz, Textos.t("aprendiz.fala.1"), deles("vagalo"), 0, 0, 0)));
 		tela("aprendiz_4", () -> new TelaAprendiz(new Aprendizes.Abrir(aprendiz, Textos.t("aprendiz.fala.2", "Quetzalcocó"), deles("quetzalcoco", "morcegalo", "salambrasa"), 3, 2, 0)));
 		tela("aprendiz_treinando", () -> new TelaAprendiz(new Aprendizes.Abrir(aprendiz, Textos.t("aprendiz.volte.dias", 2), List.of(), 2, 1, 2)));
+		for (String estilo : List.of("amanha", "fazenda")) // o que tem o nome mais comprido, e o de sempre
+			tela("celeiro_" + estilo, () -> new TelaCeleiro(new Trio.Pedido(aprendiz, BlockPos.ZERO, estilo)));
 		palco.fazerNoServidor(p -> p.level().getEntity(aprendiz).discard());
+		for (Plano plano : Plano.values())
+			tela("trio_" + plano.id(), () -> new TelaTrio(new Trio.Contar(BlockPos.ZERO, plano.id())));
 		donos();
 		casa();
 		ruinas();
