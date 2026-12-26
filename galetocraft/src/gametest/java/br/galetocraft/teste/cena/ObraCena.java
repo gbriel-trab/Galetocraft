@@ -722,6 +722,7 @@ public final class ObraCena implements CenaNoJogo {
 				}
 			});
 			final double longe = Math.max(largo * 0.42, alto * 0.95);
+			voar(); // quem encosta no chão voando deixa de voar
 			olhar(v(0, -60 + alto * 0.62, -longe), v(0, -60 + alto * 0.5, 6));
 			palco.esperar(40);
 			palco.fazerNoCliente(mc -> {
