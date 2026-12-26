@@ -5,11 +5,13 @@ import java.util.List;
 import java.util.UUID;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.Vec3;
 
 /** Abre às cenas o livro das pistas. */
 public final class AcessoCorrida {
@@ -35,6 +37,17 @@ public final class AcessoCorrida {
 				postas.add(onde);
 		}
 		return postas;
+	}
+
+	/** Um lugar plano ao lado desta porteira, de onde se clica nela: num morro, o bloco vizinho pode estar no alto ou no buraco. */
+	public static Vec3 aoLado(ServerLevel mundo, BlockPos porteira) {
+		for (int longe = 0; longe < 3; longe++)
+			for (Direction d : Direction.Plane.HORIZONTAL) {
+				final BlockPos q = porteira.relative(d, 1).relative(d.getClockWise());
+				if (Math.abs(mundo.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, q.getX(), q.getZ()) - porteira.getY()) <= longe)
+					return new Vec3(q.getX() + 0.5, mundo.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, q.getX(), q.getZ()) + 0.1, q.getZ() + 0.5);
+			}
+		return Vec3.atBottomCenterOf(porteira.above());
 	}
 
 	/** Perto daqui, o meio da roda em que se corre melhor: sem paredão, água nem tronco no caminho de uma porteira à outra, como quem escolhe onde montar a pista. */

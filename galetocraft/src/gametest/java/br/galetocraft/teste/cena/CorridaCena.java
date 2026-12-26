@@ -228,6 +228,9 @@ public final class CorridaCena implements CenaNoJogo, Reabre {
 		return palco.noCliente(mc -> CorridaNaTela.testeSombra());
 	}
 
+	/** Quantos graus para o lado da próxima porteira o piloto olha: não é zero enquanto ele contorna um barranco. */
+	private float desvio;
+
 	/** Olha para a próxima porteira. */
 	private void mirar() {
 		palco.fazerNoCliente(mc -> {
@@ -235,7 +238,7 @@ public final class CorridaCena implements CenaNoJogo, Reabre {
 			if (q == null)
 				return;
 			final Vec3 la = Vec3.atBottomCenterOf(q).subtract(mc.player.position());
-			mc.player.setYRot(mc.player.getYRot() + Mth.wrapDegrees((float) (Mth.atan2(la.z, la.x) * Mth.RAD_TO_DEG) - 90 - mc.player.getYRot()));
+			mc.player.setYRot(mc.player.getYRot() + Mth.wrapDegrees((float) (Mth.atan2(la.z, la.x) * Mth.RAD_TO_DEG) - 90 + desvio - mc.player.getYRot()));
 			mc.player.setXRot(6);
 		});
 	}
@@ -796,7 +799,8 @@ public final class CorridaCena implements CenaNoJogo, Reabre {
 		for (int i = 0; i < 6; i += 2)
 			retrato(Vec3.atBottomCenterOf(q.get(i)).add(5, 2.8, 7), Vec3.atBottomCenterOf(q.get(i)).add(0, 2.4, 0), "corrida_mundo_" + bioma + "_" + (i + 1));
 		palco.comando("gamemode survival @p");
-		ficar(meio.add(1.5, 0.1, 1.5), meio.add(0, 0.05, 0));
+		ficar(palco.noServidor(p -> AcessoCorrida.aoLado(p.level(), q.getFirst())), meio.add(0, 0.05, 0));
+		palco.log("a mira está em " + palco.noCliente(mc -> mc.hitResult instanceof BlockHitResult b ? mc.level.getBlockState(b.getBlockPos()) + " " + b.getBlockPos() : "nada"));
 		palco.contexto.getInput().pressKey((Options o) -> o.keyUse);
 		palco.conferir(palco.esperarAte(20, () -> tem("correr")), "o quadro abre: " + palco.tela());
 		if (!tem("correr"))
@@ -805,25 +809,23 @@ public final class CorridaCena implements CenaNoJogo, Reabre {
 		janela(1600, 900);
 		if (!largar(q.getFirst()))
 			return;
-		final boolean[] pula = new boolean[1];
-		correr(1800, t -> { // um tronco ou um degrau de dois na frente: pula e desvia, como uma pessoa
-			final boolean bateu = palco.noCliente(mc -> mc.player.getRootVehicle().horizontalCollision);
-			if (bateu != pula[0]) {
-				pula[0] = bateu;
-				if (bateu) {
-					palco.contexto.getInput().holdKey((Options o) -> o.keyJump);
-					palco.contexto.getInput().holdKey((Options o) -> o.keyLeft);
-				} else {
-					palco.esperar(6);
-					palco.contexto.getInput().releaseKey((Options o) -> o.keyJump);
-					palco.contexto.getInput().releaseKey((Options o) -> o.keyLeft);
-				}
+		final int[] preso = new int[3]; // há quanto tempo bate, até quando contorna, quantas vezes já contornou
+		palco.contexto.getInput().holdKey((Options o) -> o.keyJump);
+		correr(1800, t -> { // vai aos pulos; num tronco ou num paredão, contorna por um lado e, na vez seguinte, pelo outro, cada vez mais longe
+			preso[0] = palco.noCliente(mc -> mc.player.getRootVehicle().horizontalCollision) ? preso[0] + 1 : 0;
+			if (desvio != 0 && t >= preso[1])
+				desvio = 0;
+			else if (desvio == 0 && preso[0] > 12) {
+				preso[2]++;
+				preso[1] = t + 12 + 8 * preso[2];
+				desvio = preso[2] % 2 == 0 ? 80 : -80;
 			}
 			if (t % 50 == 25)
 				palco.foto("corrida_mundo_" + bioma + "_volta_" + t);
 		});
+		desvio = 0;
 		palco.contexto.getInput().releaseKey((Options o) -> o.keyJump);
-		palco.contexto.getInput().releaseKey((Options o) -> o.keyLeft);
+		palco.log("contornou " + preso[2] + " vezes");
 		palco.log("acabou em " + fase() + ", " + aviso());
 		palco.conferirIgual(Fase.FIM, fase(), bioma + ": dá para completar a volta no terreno de verdade");
 		if (fase() == Fase.FIM)
