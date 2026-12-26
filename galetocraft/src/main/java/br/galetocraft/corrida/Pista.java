@@ -1,5 +1,6 @@
 package br.galetocraft.corrida;
 
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -27,6 +28,9 @@ public final class Pista {
 	public static final int MINIMO = 4, MAXIMO = 12, MELHORES = 5;
 	/** O máximo de uma porteira à seguinte e o mínimo entre duas quaisquer, em blocos. */
 	public static final int LONGE = 64, PERTO = 8;
+	/** Quantos vizinhos cabem na lista de uma espécie, em quanto do tempo do dono eles fazem a volta, e o melhor que alguém consegue: quase em linha reta. */
+	static final int VIZINHOS = 3;
+	static final double MAIS_DEPRESSA = 0.97, SEM_ERRO = 1.02;
 
 	/** Como a pista está. Em BURACO falta a porteira {@code a}; em LONGE a {@code a} e a {@code b} estão a {@code blocos} uma da outra. */
 	public enum Estado { PRONTA, POUCAS, BURACO, LONGE }
@@ -193,6 +197,32 @@ public final class Pista {
 
 	@Nullable Volta marca(String especie, UUID quem) {
 		return marcas(especie).stream().filter(v -> v.quem().equals(quem)).findFirst().orElse(null);
+	}
+
+	/** Quem mora por perto e já correu aqui: a marca dele se reconhece pelo nome. */
+	private static UUID deVizinho(String nome) {
+		return UUID.nameUUIDFromBytes(("vizinho:" + nome).getBytes(StandardCharsets.UTF_8));
+	}
+
+	/**
+	 * Alguém das vilas corre nesta pista quando o dono dela está em primeiro com esta espécie: o mesmo caminho, um pouco mais depressa, para
+	 * haver a quem vencer mesmo jogando só. O primeiro que vem corre sempre, até mais devagar; os outros, só se ainda dá para baixar o tempo.
+	 *
+	 * @param velocidade de quantos blocos por segundo a espécie é capaz
+	 * @return a volta dele, para {@link #correu}; null = hoje ninguém vem
+	 */
+	@Nullable Volta vizinho(String especie, double velocidade, String nome, String galeto) {
+		final List<Volta> l = marcas(especie);
+		if (dono == null || l.isEmpty() || !de(l.getFirst().quem()))
+			return null;
+		final Volta dela = l.getFirst();
+		final long vieram = l.stream().filter(v -> v.quem().equals(deVizinho(v.nome()))).count();
+		final int minimo = (int) Math.ceil(comprimento(porteiras()) / velocidade * 20 * SEM_ERRO) * Volta.DO_PASSO;
+		final int tempo = Math.max(minimo, (int) (dela.tempo() * MAIS_DEPRESSA) / Volta.DO_PASSO * Volta.DO_PASSO);
+		if (vieram >= VIZINHOS || vieram > 0 && tempo >= dela.tempo() || l.stream().anyMatch(v -> v.nome().equals(nome)))
+			return null;
+		final double k = tempo / (double) dela.tempo();
+		return new Volta(deVizinho(nome), nome, galeto, tempo, dela.passagens().stream().map(t -> (int) Math.round(t * k)).toList(), desenho(), new Rastro(dela.rastro()).noRitmo(k));
 	}
 
 	/**

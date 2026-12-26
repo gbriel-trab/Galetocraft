@@ -35,6 +35,6 @@
 		"quitutes": ["galetocraft:buuz", "galetocraft:cha_de_boldo", "minecraft:bread", "minecraft:milk_bucket", "galetocraft:pena_cafune"],
 		"botequim": ["galetocraft:cha_de_boldo", "galetocraft:buuz", "galetocraft:caldo_de_cana", "galetocraft:pena_sereno"],
 		"racao": ["galetocraft:quirera", "galetocraft:racao_de_treino", "minecraft:hay_block", "galetocraft:broa_de_fuba", "galetocraft:angu_reforcado", "galetocraft:rapadura"],
-		"armarinho": ["galetocraft:botina", "galetocraft:lenco_no_pescoco", "galetocraft:pena_vento", "galetocraft:pena_pintada"]
+		"armarinho": ["galetocraft:botina", "galetocraft:lenco_no_pescoco", "galetocraft:pena_vento", "galetocraft:pena_pintada", "galetocraft:porteira_de_corrida"]
 	}
 }

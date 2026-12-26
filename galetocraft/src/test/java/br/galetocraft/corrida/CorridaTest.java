@@ -348,6 +348,68 @@ class CorridaTest {
 		assertTrue(p.marcas("pirococo").isEmpty() && p.marcas("cabacoco").isEmpty(), "as de antes sumiram de vez");
 	}
 
+	/** Quem joga só também tem a sombra de outra pessoa para vencer: ela vem de manhã, e corre pelo mesmo caminho. */
+	@Test
+	void umVizinhoCorreNaPista() {
+		final Pista p = quadrada();
+		assertNull(p.vizinho("pirococo", 8, "Abiba", "Pirococó"), "sem marca do dono ninguém vem");
+		p.correu("pirococo", volta(BIA, 2500, p.desenho()));
+		assertNull(p.vizinho("pirococo", 8, "Abiba", "Pirococó"), "nem se só outra pessoa correu");
+		// a volta do dono: 160 blocos a 8 por segundo são vinte segundos; ele fez vinte e quatro
+		final Pista q = quadrada();
+		final Rastro.Caneta c = new Rastro.Caneta(Vec3.ZERO, 0);
+		for (int i = 1; i <= 480; i++)
+			c.passo(noCaminho(q.porteiras(), i / 3.0).subtract(q.porteiras().getFirst().meio()), i);
+		q.correu("pirococo", new Volta(ANA, "Ana", "Brasa", 2400, List.of(600, 1200, 1800, 2400), q.desenho(), c.fechar()));
+		final Volta um = q.vizinho("pirococo", 8, "Abiba", "Pirococó");
+		assertEquals(2325, um.tempo(), "três por cento mais depressa, em passos inteiros");
+		assertEquals(List.of(581, 1163, 1744, 2325), um.passagens());
+		final Rastro dela = new Rastro(q.marca("pirococo", ANA).rastro()), dele = new Rastro(um.rastro());
+		assertTrue(Math.abs(dele.fim() - 465) <= 4, "o rastro acaba com a volta: " + dele.fim());
+		for (int i = 4; i < 460; i += 7)
+			assertEquals(0, dele.longe(i).distanceTo(dela.longe(i / 0.96875)), 0.25, "o mesmo caminho, no passo " + i);
+		assertEquals(1, q.correu("pirococo", um), "e ele passa na frente");
+		assertNull(q.vizinho("pirococo", 8, "Kofi", "Pirococó"), "enquanto há quem vencer, não vem mais ninguém");
+		// o dono vence, e vem outro; no terceiro acabou a graça
+		q.correu("pirococo", volta(ANA, 2200, q.desenho()));
+		assertNull(q.vizinho("pirococo", 8, "Abiba", "Pirococó"), "o mesmo não vem duas vezes");
+		assertEquals(2130, q.vizinho("pirococo", 8, "Kofi", "Pirococó").tempo());
+		q.correu("pirococo", q.vizinho("pirococo", 8, "Kofi", "Pirococó"));
+		q.correu("pirococo", volta(ANA, 2040, q.desenho()));
+		assertNull(q.vizinho("pirococo", 8, "Noor", "Pirococó"), "quase em linha reta não dá para baixar mais");
+		assertEquals(3, q.marcas("pirococo").size());
+		// o primeiro vem até quando não dá para ser mais rápido: mais devagar, mas há de quem ganhar
+		q.correu("cabacoco", volta(ANA, 2050, q.desenho()));
+		assertEquals(2500, q.vizinho("cabacoco", 6.53, "Noor", "Cabacocó").tempo(), 5);
+		// com três na lista, chega
+		final Pista r = quadrada();
+		int t = 9000;
+		for (String nome : List.of("Abiba", "Kofi", "Noor")) {
+			r.correu("pirococo", volta(ANA, t, r.desenho()));
+			r.correu("pirococo", r.vizinho("pirococo", 8, nome, "Pirococó"));
+			t -= 1000;
+		}
+		r.correu("pirococo", volta(ANA, t, r.desenho()));
+		assertNull(r.vizinho("pirococo", 8, "Tupaq", "Pirococó"));
+		// a pista de uma vila não é de ninguém
+		final Pista vila = new Pista(new UUID(5, 5), Level.OVERWORLD, null, "", BlockPos.ZERO);
+		quadrada().porteiras().forEach(vila::por);
+		vila.correu("pirococo", volta(ANA, 2400, vila.desenho()));
+		assertNull(vila.vizinho("pirococo", 8, "Abiba", "Pirococó"));
+	}
+
+	@Test
+	void osVizinhosVemUmaVezPorDia() {
+		final Pistas livro = new Pistas();
+		assertFalse(livro.outroDia(7), "no dia em que o livro começa ninguém vem");
+		assertFalse(livro.outroDia(7));
+		assertTrue(livro.outroDia(8));
+		assertFalse(livro.outroDia(8));
+		final Pistas lido = Pistas.CODEC.parse(NbtOps.INSTANCE, Pistas.CODEC.encodeStart(NbtOps.INSTANCE, livro).getOrThrow()).getOrThrow();
+		assertFalse(lido.outroDia(8), "fechar e abrir o mundo não é outro dia");
+		assertTrue(lido.outroDia(9));
+	}
+
 	// ---------------------------------------------------------------- gravar e mandar
 
 	@Test

@@ -309,7 +309,7 @@ public final class TelaPista extends TelaBase {
 		g.pose().rotate((float) Math.atan2(y2 - y1, x2 - x1));
 		final boolean cabe = longe > 26;
 		for (int i = 0; i < longe; i += 6)
-			if (!cabe || Math.abs(i + 2 - longe / 2) > 6)
+			if (!cabe || Math.abs(i + 2 - longe / 2) > 5)
 				g.fill(i, -1, Math.min(i + 4, longe), 1, cor);
 		if (cabe)
 			for (int i = 0; i < 8; i++)

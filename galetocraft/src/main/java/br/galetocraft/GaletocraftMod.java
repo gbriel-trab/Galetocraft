@@ -139,7 +139,8 @@ public class GaletocraftMod implements ModInitializer {
 		br.galetocraft.vila.Vilas.registrar();
 		br.galetocraft.mapa.Lugares.registrar();
 
-		// depois de todos os blocos: a aba do modo criativo
+		// depois de todos os blocos e itens: o que as lojas vendem e a aba do modo criativo
+		br.galetocraft.comercio.DadosComercio.get();
 		ModBlocos.registrar();
 		ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS_AND_UTILITIES)
 				.register(entradas -> entradas.accept(ModItens.PENA_CAPTURA));

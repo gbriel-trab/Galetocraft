@@ -27,6 +27,7 @@
   "corrida.parou.demorou": ["Tempo demais sem passar por uma porteira: a volta acabou.", "Too long without going through a gate: the lap is over."],
   "corrida.parou.longe": ["Longe demais da próxima porteira: a volta acabou.", "Too far from the next gate: the lap is over."],
   "corrida.parou.queimou": ["Queimou a largada! Tente de novo.", "False start! Try again."],
+  "corrida.vizinho": ["%s correu na sua pista com um %s: %s. Vença a sombra dessa volta!", "%s raced your track with a %s: %s. Beat the shadow of that lap!"],
 
   "corrida.ja": ["JÁ!", "GO!"],
   "corrida.sombra.sua": ["Sua melhor volta: %s", "Your best lap: %s"],

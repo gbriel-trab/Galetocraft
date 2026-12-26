@@ -94,6 +94,14 @@ public final class Rastro {
 		return Mth.rotLerp((float) (p - i), grau(i), grau(i + 1));
 	}
 
+	/** O mesmo caminho em outro ritmo: com 0,97 ele leva três por cento menos tempo. */
+	byte[] noRitmo(double k) {
+		final Caneta c = new Caneta(longe(0), giro(0));
+		for (int i = 1; i <= Math.round(fim() * k); i++)
+			c.passo(longe(i / k), giro(i / k));
+		return c.fechar();
+	}
+
 	private float grau(int i) {
 		return pontos[Mth.clamp(i, 0, quantos() - 1) * BYTES + BYTES - 1] * 360f / 256;
 	}

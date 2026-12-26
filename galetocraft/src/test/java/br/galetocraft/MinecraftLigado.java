@@ -9,6 +9,7 @@ import org.junit.jupiter.api.extension.BeforeAllCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
 
 import br.galetocraft.comercio.Pratos;
+import br.galetocraft.corrida.PorteiraBlock;
 import br.galetocraft.registro.ModEntidades;
 import br.galetocraft.registro.ModItens;
 import br.galetocraft.vila.BarroPintado;
@@ -59,6 +60,7 @@ public final class MinecraftLigado implements BeforeAllCallback {
 		ChaoDoLugar.registrar();
 		BarroPintado.registrar();
 		inteiro(BarroPintado.BARRO);
+		PorteiraBlock.registrar();
 		for (var l : listas)
 			fechada(l, true);
 	}

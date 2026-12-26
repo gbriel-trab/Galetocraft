@@ -13,11 +13,17 @@ import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.casa.ColoEMontaria;
 import br.galetocraft.casa.ColoFichas;
+import br.galetocraft.dados.DadosGaletocraft;
+import br.galetocraft.jogador.Recados;
 import br.galetocraft.mapa.Lugares;
+import br.galetocraft.mundo.Dia;
+import br.galetocraft.registro.ModBlocos;
 import br.galetocraft.registro.ModSons;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.rinha.Trofeus;
 import br.galetocraft.texto.Textos;
+import br.galetocraft.vila.PovoDoMundo;
+import br.galetocraft.vila.Povos;
 import br.galetocraft.vila.Vila;
 import br.galetocraft.vila.Vilas;
 import io.netty.buffer.ByteBuf;
@@ -44,6 +50,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.phys.Vec3;
@@ -233,6 +240,7 @@ public final class Corrida {
 
 	public static void registrar() {
 		PorteiraBlock.registrar();
+		PorteiraMemoria.TIPO = ModBlocos.memoria("porteira_de_corrida", PorteiraMemoria::new, PorteiraBlock.PORTEIRA);
 		PayloadTypeRegistry.playS2C().register(Abrir.TIPO, Abrir.CODEC);
 		PayloadTypeRegistry.playS2C().register(Largada.TIPO, Largada.CODEC);
 		PayloadTypeRegistry.playS2C().register(Passou.TIPO, Passou.CODEC);
@@ -401,7 +409,35 @@ public final class Corrida {
 		CORRENDO.put(p.getUUID(), new Volteio(pista, g, c.sombra().map(quem -> pista.marca(g.especie(), quem)).orElse(null), p.level().getServer().getTickCount()));
 	}
 
+	/** De manhã, na pista de quem está no jogo e em primeiro nela, alguém das vilas também corre: um por pista e por dia. */
+	private static void vizinhos(MinecraftServer s) {
+		final Pistas livro = Pistas.de(s);
+		if (livro.todas().isEmpty() || !livro.outroDia(Dia.hoje(s.overworld())))
+			return;
+		final RandomSource rnd = s.overworld().getRandom();
+		final List<PovoDoMundo> povos = List.copyOf(Povos.todos());
+		for (Pista pista : livro.todas()) {
+			final ServerPlayer dono = pista.dono == null ? null : s.getPlayerList().getPlayer(pista.dono);
+			if (dono == null || !pista.conferir().pronta())
+				continue;
+			for (String e : pista.especies()) {
+				final PovoDoMundo povo = povos.get(rnd.nextInt(povos.size()));
+				final List<String> nomes = rnd.nextBoolean() ? povo.mulheres() : povo.homens();
+				final String galeto = DadosGaletocraft.get().especie(e).nome();
+				final Volta v = pista.vizinho(e, ColoFichas.velocidade(e), nomes.get(rnd.nextInt(nomes.size())), galeto);
+				if (v == null)
+					continue;
+				pista.correu(e, v);
+				Recados.avisar(dono, Recados.Assunto.AVISO, Textos.t("corrida.vizinho", v.nome(), galeto, Volta.texto(v.tempo())), ChatFormatting.GOLD, false,
+						pista.mundo.equals(dono.level().dimension()) ? pista.porteiras().getFirst().onde() : null);
+				break;
+			}
+		}
+	}
+
 	private static void tick(MinecraftServer s) {
+		if (s.getTickCount() % 40 == 0)
+			vizinhos(s);
 		if (CORRENDO.isEmpty())
 			return;
 		final int agora = s.getTickCount();

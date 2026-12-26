@@ -95,7 +95,8 @@ public final class PorteiraRenderer implements BlockEntityRenderer<PorteiraMemor
 		s.acesa = e.getBlockPos().equals(CorridaNaTela.proxima());
 		if (mundo == null)
 			return;
-		s.lightCoords = LevelRenderer.getLightColor(mundo, e.getBlockPos().above(2));
+		final int luz = LevelRenderer.getLightColor(mundo, e.getBlockPos().above(2));
+		s.lightCoords = s.acesa ? LightTexture.pack(Math.max(13, LightTexture.block(luz)), LightTexture.sky(luz)) : luz; // a da vez aparece de noite, com os lampiões
 		for (int i = 0; i < 2; i++)
 			s.desce[i] = desce(mundo, e.getBlockPos(), Vec3.atBottomCenterOf(e.getBlockPos()).add(Vec3.directionFromRotation(0, s.giro - 90).scale((i == 0 ? -1 : 1) * MASTRO / 16.0)));
 	}

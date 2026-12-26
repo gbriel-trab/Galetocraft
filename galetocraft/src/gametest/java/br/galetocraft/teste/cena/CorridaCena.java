@@ -50,7 +50,7 @@ import org.lwjgl.glfw.GLFW;
 /**
  * A corrida da porteira, no jogo de verdade: montar a pista à mão, correr com as teclas, a sombra do lado, a chegada, a sombra de outra
  * pessoa, as voltas que param no meio, quem pode correr, o chão torto e a pista de outra pessoa.
- * GALETO_CORRIDA=monta,corre,outra,para,quem,torta,grandes roda só algumas partes; com GALETO_MUNDO=normal, corre no terreno de verdade
+ * GALETO_CORRIDA=monta,corre,outra,vizinho,para,quem,torta,grandes roda só algumas partes; com GALETO_MUNDO=normal, corre no terreno de verdade
  * (GALETO_BIOMAS=plains,savanna).
  */
 public final class CorridaCena implements CenaNoJogo, Reabre {
@@ -73,6 +73,7 @@ public final class CorridaCena implements CenaNoJogo, Reabre {
 			parte("monta", this::monta);
 			parte("corre", this::corre);
 			parte("outra", this::outra);
+			parte("vizinho", this::vizinho);
 			parte("para", this::para);
 			parte("quem", this::quem);
 			parte("torta", this::torta);
@@ -534,6 +535,52 @@ public final class CorridaCena implements CenaNoJogo, Reabre {
 		palco.conferir(palco.noServidor(p -> Trofeus.tem(p, "corrida_outro")), "e ganha a fita de vencer outra pessoa");
 		foto("corrida_quadro_venceu");
 		palco.contexto.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+	}
+
+	/** Jogando só: na manhã seguinte alguém das vilas correu na pista, e a sombra dele dá a outra fita. */
+	private void vizinho() {
+		palco.bando("pirococo:20");
+		palco.comando("give @p galetocraft:pena_captura");
+		palco.fazerNoServidor(p -> Trofeus.testePor(p, List.of()));
+		final List<BlockPos> q = roda(4, 14);
+		palco.comando("time add 24000");
+		palco.esperar(60);
+		palco.conferir(palco.noServidor(p -> Corrida.testePista(p.level(), q.getFirst()).porteiras().size() == 4 && AcessoCorrida.marcas(Corrida.testePista(p.level(), q.getFirst()), "pirococo").isEmpty()),
+				"numa pista sem marca ninguém corre");
+		if (!abrir(q.getFirst()) || !largar(q.getFirst()))
+			return;
+		palco.contexto.getInput().releaseKey((Options o) -> o.keyUp);
+		palco.esperar(25);
+		correr(900, t -> {});
+		final int minha = resultado().tempo();
+		palco.contexto.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		palco.esperar(90);
+		palco.conferirIgual(1, palco.noServidor(p -> AcessoCorrida.marcas(Corrida.testePista(p.level(), q.getFirst()), "pirococo").size()), "no mesmo dia ninguém vem");
+		palco.comando("time add 24000");
+		palco.conferir(palco.esperarAte(80, () -> palco.noServidor(p -> AcessoCorrida.marcas(Corrida.testePista(p.level(), q.getFirst()), "pirococo").size() == 2)), "na manhã seguinte há duas voltas na lista");
+		final Volta dele = palco.noServidor(p -> AcessoCorrida.marcas(Corrida.testePista(p.level(), q.getFirst()), "pirococo").getFirst());
+		palco.conferir(dele.tempo() < minha && dele.tempo() > minha * 0.96, dele.nome() + " fez " + dele.tempo() + ", contra " + minha);
+		final String recado = palco.noCliente(mc -> br.galetocraft.jogador.Recados.de(mc.player).getFirst().texto().getString());
+		palco.conferirIgual(texto("corrida.vizinho", dele.nome(), "Pirococó", Volta.texto(dele.tempo())), recado, "e um recado conta");
+		palco.esperar(10);
+		janela(1600, 900);
+		palco.foto("corrida_vizinho_recado");
+		janela(854, 480);
+		if (!abrir(q.getFirst()))
+			return;
+		botao("volta0");
+		palco.conferirIgual(dele.quem(), quadro(TelaPista::testeSombra, null), "a sombra dele se escolhe na lista");
+		foto("corrida_quadro_vizinho");
+		if (!largar(q.getFirst()))
+			return;
+		palco.conferir(sombra() != null, "ela corre do lado");
+		correr(900, t -> {});
+		final Corrida.Acabou d = resultado();
+		palco.conferir(d.venceuASombra() && palco.noServidor(p -> Trofeus.tem(p, "corrida_outro")), "e vencê-la dá a fita: " + d);
+		palco.contexto.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		palco.comando("time add 24000");
+		palco.esperarAte(80, () -> palco.noServidor(p -> AcessoCorrida.marcas(Corrida.testePista(p.level(), q.getFirst()), "pirococo").size() > 2));
+		palco.log("no outro dia a lista é " + palco.noServidor(p -> AcessoCorrida.marcas(Corrida.testePista(p.level(), q.getFirst()), "pirococo").stream().map(v -> v.nome() + " " + v.tempo()).toList()));
 	}
 
 	private void parou(String motivo, String oQue) {

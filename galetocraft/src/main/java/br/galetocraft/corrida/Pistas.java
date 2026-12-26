@@ -20,16 +20,29 @@ import org.jspecify.annotations.Nullable;
 
 /** Todas as pistas do mundo, com as marcas. É daqui que cada porteira sabe o número dela: o bloco não guarda nada. */
 public final class Pistas extends SavedData {
-	static final Codec<Pistas> CODEC = RecordCodecBuilder.create(i -> i.group(Pista.CODEC.listOf().optionalFieldOf("pistas", List.of()).forGetter(p -> new ArrayList<>(p.todas.values())))
-			.apply(i, Pistas::new));
+	static final Codec<Pistas> CODEC = RecordCodecBuilder.create(i -> i.group(Pista.CODEC.listOf().optionalFieldOf("pistas", List.of()).forGetter(p -> new ArrayList<>(p.todas.values())),
+			Codec.LONG.optionalFieldOf("dia", 0L).forGetter(p -> p.dia)).apply(i, Pistas::new));
 	private static final SavedDataType<Pistas> TIPO = new SavedDataType<>("galetocraft_pistas", Pistas::new, CODEC, null);
 
 	private final Map<UUID, Pista> todas = new LinkedHashMap<>();
+	/** O último dia em que os vizinhos já passaram; 0 = nunca. */
+	private long dia;
 
 	Pistas() {}
 
-	private Pistas(List<Pista> lidas) {
+	private Pistas(List<Pista> lidas, long dia) {
 		lidas.forEach(p -> todas.put(p.id, p));
+		this.dia = dia;
+	}
+
+	/** Amanheceu desde a última vez que alguém perguntou? */
+	boolean outroDia(long hoje) {
+		if (hoje == dia)
+			return false;
+		final boolean primeira = dia == 0;
+		dia = hoje;
+		setDirty();
+		return !primeira;
 	}
 
 	static Pistas de(MinecraftServer s) {

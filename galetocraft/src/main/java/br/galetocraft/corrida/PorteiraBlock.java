@@ -66,10 +66,10 @@ public final class PorteiraBlock extends Block implements EntityBlock, SimpleWat
 		registerDefaultState(defaultBlockState().setValue(GIRO, 0).setValue(WATERLOGGED, false));
 	}
 
-	static void registrar() {
+	/** Também nas provas, sem o jogo: há loja que a vende. */
+	public static void registrar() {
 		PORTEIRA = ModBlocos.registrar("porteira_de_corrida", PorteiraBlock::new,
 				Properties.of().strength(1, 3).noOcclusion().pushReaction(PushReaction.BLOCK).mapColor(MapColor.WOOD).sound(SoundType.WOOD), ModBlocos.comDica("porteira_de_corrida"));
-		PorteiraMemoria.TIPO = ModBlocos.memoria("porteira_de_corrida", PorteiraMemoria::new, PORTEIRA);
 	}
 
 	/** Olha para quem a pôs. Longe demais da anterior, colada em outra ou com a pista cheia, ela não entra (e a pessoa fica sabendo por quê). */
