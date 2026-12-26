@@ -691,6 +691,38 @@ O templo do deserto, o casarão da mata, o navio encalhado e a torre de vigia do
 
 **Onde mora cada coisa:** números em `ruinas.json`; código em `chefe/Ruinas` e `RuinasRegras`; enfeites em `registro/EnfeitesDoDia` e `ContasDoDia` (modelos por `ferramentas/gerar_enfeites.py`); tela em `client/tela/TelaRuina` (quadros pintados por `ferramentas/gerar_ruinas.py`); desenhos em `ferramentas/estandartes/ruinas.py`; textos em `ferramentas/idiomas/casa_ruina.json`.
 
+### Mutirão: o Empacado
+
+De tempos em tempos um galeto teimoso deita na saída de uma vila e não sai mais. O sino toca, uma linha na conversa chama todos, e de 1 a 4 pessoas tentam ao mesmo tempo, cada uma na sua roda, com o seu Bando e no nível do seu time.
+
+| Teimoso | Elemento | Vigor que cada pessoa põe na barra |
+|---|---|---|
+| Mariposocó | Fogo e Planta | 4 galetos |
+| Quartzaló | Terra e Elétrico | 4,5 |
+| Castorocó | Planta e Terra | 5 |
+| Libelocó | Água e Ar | 5 |
+| Carangocó | Água e Terra | 5,5 |
+| Faíscocó | Fogo e Elétrico | 5,5 |
+
+1. **Quando vem:** de cinco em cinco dias, no máximo, a uma das três vilas conhecidas mais perto de alguém que tenha três galetos no Bando (o primeiro vem dois dias depois). Fica três dias. Se ninguém o vence, levanta e vai embora andando.
+2. **Onde deita:** fora da porteira, no primeiro lugar em que caibam duas rodas ou mais. No mapa, uma coroa mostra a saída certa.
+3. **Uma barra só para todos.** Cada pessoa que entra deixa a barra maior; quem foge leva embora a parte que trouxe. Quem derruba, derruba para todos, na mesma hora.
+4. **Um ajuda o outro:** quando o galeto de alguém entra em Embalo, os outros ganham 20 de Torcida. Quem já caiu, ou nem lutou, pode sentar no feno e gritar.
+5. **Uma tentativa por dia** para cada pessoa. Caíram todos? Ele cochila meio minuto, a barra volta cheia, e quem ainda não tentou pode ir.
+
+- **A teima dele:** os golpes machucam 50% a mais. Num time abaixo do nível 25 a barra é menor (0,7 no nível 1, subindo aos poucos).
+- **Prêmio inteiro para todos os que tentaram**, até para quem caiu antes ou já saiu do jogo (chega quando a pessoa volta): XP de vitória, um prato da terra, o desenho daquele teimoso para o estandarte e o nome na placa da entrada da vila, que mostra os últimos doze.
+- **Quanto se vence** (simulador, time comum, sem comida, em cada 100):
+
+| Nível do time | 1 pessoa | 2 | 3 | 4 |
+|---|---|---|---|---|
+| 10 | 59 | 70 | 79 | 85 |
+| 50 | 66 | 81 | 88 | 93 |
+
+  Com o elemento certo, sozinho, são 97. Medido em oito vilas de um mundo de verdade: ele achou onde deitar em todas, com duas a quatro rodas em volta.
+
+**Onde mora cada coisa:** números em `mutirao.json`; código em `chefe/Mutirao`, `MutiraoRegras`, `DeTodos` (a barra e as rodas, que servem a qualquer chefe de todos), `Prendas` (o prêmio que espera por quem saiu) e `desafio/Rodas`; tela em `client/tela/TelaDeTodos`; desenhos em `ferramentas/estandartes/mutirao.py`; textos em `ferramentas/idiomas/mutirao_insone.json`.
+
 ## O que falta
 
 - **Rinha:** todo golpe das 24 espécies funciona por inteiro. Faltam a Rinha entre jogadores e o peso na Rinha (nenhum golpe do jogo depende mais dele).

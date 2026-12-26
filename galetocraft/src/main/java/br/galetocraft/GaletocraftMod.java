@@ -122,6 +122,7 @@ public class GaletocraftMod implements ModInitializer {
 		br.galetocraft.chefe.CasaDaMata.registrar();
 		br.galetocraft.registro.EnfeitesDoDia.registrar();
 		br.galetocraft.chefe.Ruinas.registrar();
+		br.galetocraft.chefe.Mutirao.registrar();
 
 		// ---- gente: comércio, vilas e os lugares do mapa ----
 		br.galetocraft.comercio.Comercio.registrar();

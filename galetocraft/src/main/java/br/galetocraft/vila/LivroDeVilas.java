@@ -1,5 +1,6 @@
 package br.galetocraft.vila;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -18,8 +19,11 @@ import org.jspecify.annotations.Nullable;
  * faltar, refaz-se sozinho na próxima visita.
  */
 final class LivroDeVilas extends SavedData {
-	/** Uma vila: a praça, o estilo, o tamanho e o ofício de cada banca, pelo lugar dela. */
-	record Pagina(BlockPos praca, String estilo, String tamanho, Map<BlockPos, Oficio> bancas) {
+	/** Quantos nomes cabem na placa: os mais novos ficam. */
+	static final int NOMES = 12;
+
+	/** Uma vila: a praça, o estilo, o tamanho, o ofício de cada banca, pelo lugar dela, e quem já a ajudou, do mais novo ao mais velho. */
+	record Pagina(BlockPos praca, String estilo, String tamanho, Map<BlockPos, Oficio> bancas, List<String> nomes) {
 		private record Banca(BlockPos onde, String oficio) {
 			static final Codec<Banca> CODEC = RecordCodecBuilder.create(i -> i.group(BlockPos.CODEC.fieldOf("onde").forGetter(Banca::onde),
 					Codec.STRING.fieldOf("oficio").forGetter(Banca::oficio)).apply(i, Banca::new));
@@ -27,11 +31,11 @@ final class LivroDeVilas extends SavedData {
 
 		static final Codec<Pagina> CODEC = RecordCodecBuilder.create(i -> i.group(BlockPos.CODEC.fieldOf("praca").forGetter(Pagina::praca),
 				Codec.STRING.fieldOf("estilo").forGetter(Pagina::estilo), Codec.STRING.fieldOf("tamanho").forGetter(Pagina::tamanho),
-				Banca.CODEC.listOf().optionalFieldOf("bancas", List.of()).forGetter(p -> p.bancas.entrySet().stream().map(e -> new Banca(e.getKey(), e.getValue().id())).toList()))
-				.apply(i, (praca, estilo, tamanho, bancas) -> {
+				Banca.CODEC.listOf().optionalFieldOf("bancas", List.of()).forGetter(p -> p.bancas.entrySet().stream().map(e -> new Banca(e.getKey(), e.getValue().id())).toList()),
+				Codec.STRING.listOf().optionalFieldOf("nomes", List.of()).forGetter(Pagina::nomes)).apply(i, (praca, estilo, tamanho, bancas, nomes) -> {
 					final Map<BlockPos, Oficio> m = new HashMap<>();
 					bancas.forEach(b -> m.put(b.onde(), Oficio.de(b.oficio())));
-					return new Pagina(praca, estilo, tamanho, m);
+					return new Pagina(praca, estilo, tamanho, m, new ArrayList<>(nomes));
 				}));
 	}
 
@@ -58,13 +62,22 @@ final class LivroDeVilas extends SavedData {
 	Pagina abrir(Vila v) {
 		return paginas.computeIfAbsent(v.praca(), k -> {
 			setDirty();
-			return new Pagina(v.praca(), v.estilo(), v.tamanho(), new HashMap<>());
+			return new Pagina(v.praca(), v.estilo(), v.tamanho(), new HashMap<>(), new ArrayList<>());
 		});
 	}
 
 	void anotar(Vila v, BlockPos banca, Oficio oficio) {
 		if (abrir(v).bancas().put(banca.immutable(), oficio) != oficio)
 			setDirty();
+	}
+
+	void agradecer(Vila v, String quem) {
+		final List<String> nomes = abrir(v).nomes();
+		nomes.remove(quem);
+		nomes.addFirst(quem);
+		while (nomes.size() > NOMES)
+			nomes.removeLast();
+		setDirty();
 	}
 
 	void tirar(BlockPos praca, BlockPos banca) {

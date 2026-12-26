@@ -218,8 +218,8 @@ class ChefesTest {
 	@Test
 	void duasRinhasTiramDoMesmoVigor() {
 		final Pote pote = new Pote(4);
-		final Cena a = new Cena(FORTES, "frankoco", Chefes.deTodos("Teimoso", 1.5f, pote, p -> {}));
-		final Cena b = new Cena("cocorrego+sirenoco", "frankoco", Chefes.deTodos("Teimoso", 1.5f, pote, p -> {}));
+		final Cena a = new Cena(FORTES, "frankoco", Chefes.deTodos("Teimoso", 1.5f, 0, pote, p -> {}, () -> 1));
+		final Cena b = new Cena("cocorrego+sirenoco", "frankoco", Chefes.deTodos("Teimoso", 1.5f, 0, pote, p -> {}, () -> 1));
 		assertEquals(4 * Cena.galeto("frankoco").hpMax, a.ele().hpMax);
 		assertFalse(b.rinha.chefe.mudouLaFora());
 		a.rinha.acao(golpe(a.eu()));
@@ -241,7 +241,7 @@ class ChefesTest {
 	@Test
 	void chegaMaisGenteEOVigorCresce() {
 		final Pote pote = new Pote(2);
-		final Cena a = new Cena(FORTES, "frankoco", Chefes.deTodos("Teimoso", 1.5f, pote, p -> {}));
+		final Cena a = new Cena(FORTES, "frankoco", Chefes.deTodos("Teimoso", 1.5f, 0, pote, p -> {}, () -> 1));
 		a.rinha.acao(golpe(a.eu()));
 		final double falta = 2 - pote.resta;
 		pote.inteiro += 2;

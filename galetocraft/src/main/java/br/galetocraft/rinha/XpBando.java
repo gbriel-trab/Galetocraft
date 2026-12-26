@@ -152,6 +152,23 @@ public final class XpBando {
 		avisos.gravar(jogador);
 	}
 
+	/**
+	 * Quem ajudou a vencer um galeto que é de todos e não estava em campo quando ele caiu: a mesma XP de quem estava.
+	 *
+	 * @param lutaram os galetos que entraram em campo; o resto do Bando assistiu
+	 */
+	public static void ajudou(ServerPlayer jogador, Especie especie, int nivel, Collection<UUID> lutaram) {
+		final EquipeTreinador equipe = EquipeTreinador.de(jogador);
+		final List<EquipeTreinador.Guardado> foram = equipe.todos().stream().filter(g -> lutaram.contains(g.id())).toList();
+		final PartilhaXp p = PartilhaXp.get();
+		final long inteira = vitoria(especie, nivel, maiorNivel(foram.isEmpty() ? equipe.equipe() : foram));
+		final long lutou = PartilhaXp.parte(inteira, p.lutou()), assistiu = PartilhaXp.parte(inteira, p.assistiu());
+		final Avisos avisos = new Avisos();
+		avisos.repartir(Textos.t("xp.lutou", lutou), foram.stream().filter(g -> sobe(g.individuo())).toList(), lutou);
+		avisos.repartir(Textos.t("xp.assistiu", assistiu), assistiram(jogador, lutaram), assistiu);
+		avisos.gravar(jogador);
+	}
+
 	/** Três em linha na cartela do terreiro: o Bando inteiro leva a XP de uma vitória, sem dividir. */
 	public static void cartela(ServerPlayer jogador) {
 		final List<EquipeTreinador.Guardado> bando = EquipeTreinador.de(jogador).equipe();

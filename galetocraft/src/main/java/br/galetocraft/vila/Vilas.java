@@ -1,6 +1,7 @@
 package br.galetocraft.vila;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -16,6 +17,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
@@ -165,6 +167,47 @@ public final class Vilas {
 		return null;
 	}
 
+	/**
+	 * Uma porteira.
+	 *
+	 * @param beira o último bloco de rua, do lado de fora, na altura em que se pisa
+	 * @param fora  para onde se sai da vila
+	 */
+	public record Entrada(BlockPos beira, Direction fora) {}
+
+	/** Por onde se entra na vila desta praça, da porteira mais perto dela à mais longe; vazio se ela não está carregada. */
+	public static List<Entrada> entradas(ServerLevel mundo, BlockPos praca) {
+		final StructureStart s = mundo.hasChunkAt(praca) ? comeco(mundo, praca) : null;
+		if (s == null)
+			return List.of();
+		final List<Entrada> l = new ArrayList<>();
+		for (StructurePiece p : s.getPieces())
+			if (p instanceof PoolElementStructurePiece nossa && Nivel.ehLote(nossa) && Nivel.planta(nossa).endsWith("porteira")) {
+				final BoundingBox c = nossa.getBoundingBox();
+				final Direction fora = nossa.getRotation().rotate(Direction.NORTH);
+				final BlockPos meio = new BlockPos((c.minX() + c.maxX()) / 2, Nivel.chao(nossa) + 1, (c.minZ() + c.maxZ()) / 2);
+				l.add(new Entrada(meio.relative(fora, (fora.getAxis() == Direction.Axis.X ? c.getXSpan() : c.getZSpan()) / 2), fora));
+			}
+		l.sort(Comparator.comparingDouble(e -> e.beira().distSqr(praca)));
+		return l;
+	}
+
+	/** O sino da praça toca, se ela está carregada. */
+	public static void tocarSino(ServerLevel mundo, BlockPos praca) {
+		Povo.casas(mundo).filter(c -> c.ehAPraca() && c.vila() != null && c.vila().praca().equals(praca)).forEach(c -> Povo.tocarSino(mundo, c));
+	}
+
+	/** Esta pessoa ajudou esta vila: o nome dela vai para a placa da entrada. */
+	public static void agradecer(ServerLevel mundo, Vila vila, String quem) {
+		LivroDeVilas.de(mundo).agradecer(vila, quem);
+	}
+
+	/** A vila desta praça, com o nome dela; null se ninguém a viu ainda. */
+	public static @Nullable Vila conhecida(ServerLevel mundo, BlockPos praca) {
+		final LivroDeVilas.Pagina p = LivroDeVilas.de(mundo).pagina(praca);
+		return p == null ? null : new Vila(p.praca(), p.estilo(), p.tamanho(), DadosDaVila.nome(p.estilo(), p.tamanho(), p.praca(), mundo.getSeed()));
+	}
+
 	/** A vila mais perto deste lugar, até {@code raio} blocos, sem gerar terreno; null se não há nenhuma. */
 	public static @Nullable Vila maisPerto(ServerLevel mundo, BlockPos daqui, int raio) {
 		return BuscaDeVilas.maisPerto(mundo, daqui, raio);
@@ -197,9 +240,9 @@ public final class Vilas {
 	public static List<Vila> conhecidas(ServerPlayer p, ServerLevel mundo) {
 		final List<Vila> l = new ArrayList<>();
 		for (GlobalPos g : p.getAttachedOrElse(VISTAS, List.of())) {
-			final LivroDeVilas.Pagina pagina = g.dimension() == mundo.dimension() ? LivroDeVilas.de(mundo).pagina(g.pos()) : null;
-			if (pagina != null)
-				l.add(new Vila(pagina.praca(), pagina.estilo(), pagina.tamanho(), DadosDaVila.nome(pagina.estilo(), pagina.tamanho(), pagina.praca(), mundo.getSeed())));
+			final Vila v = g.dimension() == mundo.dimension() ? conhecida(mundo, g.pos()) : null;
+			if (v != null)
+				l.add(v);
 		}
 		return l;
 	}

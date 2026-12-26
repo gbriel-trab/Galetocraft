@@ -215,6 +215,48 @@
 				}
 			},
 			{
+				"when": "mutirao_mariposoco",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/mutirao_mariposoco"
+				}
+			},
+			{
+				"when": "mutirao_carangoco",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/mutirao_carangoco"
+				}
+			},
+			{
+				"when": "mutirao_castoroco",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/mutirao_castoroco"
+				}
+			},
+			{
+				"when": "mutirao_quartzalo",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/mutirao_quartzalo"
+				}
+			},
+			{
+				"when": "mutirao_libeloco",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/mutirao_libeloco"
+				}
+			},
+			{
+				"when": "mutirao_faiscoco",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/mutirao_faiscoco"
+				}
+			},
+			{
 				"when": "povo_estepe",
 				"model": {
 					"type": "minecraft:model",

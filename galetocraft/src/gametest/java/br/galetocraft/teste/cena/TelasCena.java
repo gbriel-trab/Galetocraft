@@ -21,6 +21,7 @@ import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.captura.QuadrosDasAlas;
 import br.galetocraft.casa.Moradores;
+import br.galetocraft.chefe.DeTodos;
 import br.galetocraft.chefe.Ruinas;
 import br.galetocraft.client.mapa.Mapa;
 import br.galetocraft.client.tela.*;
@@ -320,6 +321,7 @@ public final class TelasCena implements CenaNoJogo {
 		donos();
 		casa();
 		ruinas();
+		deTodos("mutirao:castoroco", 1.5f, 1);
 	}
 
 	/** A placa de um Dono: a de quem nunca o venceu e a da revanche do mesmo dia, com o prêmio já ganho. */
@@ -345,6 +347,28 @@ public final class TelasCena implements CenaNoJogo {
 		tela("ruina_meio", () -> new TelaRuina(new Ruinas.Abrir(1, "navio", onde, 2, List.of("libeloco", "castoroco"), vao, List.of(9999, 12, 0), List.of("broa_de_fuba"), false, true, true)));
 		tela("ruina_dono", () -> new TelaRuina(new Ruinas.Abrir(1, "mansao", onde, 4, List.of("esporoco"), vao, List.of(40, 0, 25), List.of("broa_de_fuba", "cha_de_boldo"), false, false, true)));
 		tela("ruina_de_novo", () -> new TelaRuina(new Ruinas.Abrir(1, "torre", onde, 0, List.of("morcegalo", "faiscoco"), List.of(), List.of(), List.of(), true, true, false)));
+	}
+
+	/** A placa de um galeto que é de todos: sem ninguém na roda, com gente, cheia e a de quem já não pode entrar. */
+	private void deTodos(String quem, float tamanho, float resta) {
+		final String tipo = quem.substring(0, quem.indexOf(':')), especie = quem.substring(quem.indexOf(':') + 1);
+		final int corpo = palco.noServidor(p -> br.galetocraft.chefe.ChefesNoMundo.nascer((net.minecraft.server.level.ServerLevel) p.level(), quem, especie,
+				Palco.galeto(especie + ":50", p.getRandom()).individuo(), p.position().add(0, 0, 4), 180, tamanho, 0).getId());
+		palco.esperar(5);
+		final List<DeTodos.Rosto> gente = java.util.stream.IntStream.range(0, 4).mapToObj(i -> new DeTodos.Rosto(new java.util.UUID(3, i), List.of("Wanjiru", "Maximiliana_1234", "Zé", "TemujinDaEstepe9").get(i))).toList();
+		final net.minecraft.network.chat.Component vila = net.minecraft.network.chat.Component.literal("Vila Pedra Encaixada");
+		deTodos(tipo, corpo, quem, vila, DeTodos.Impede.NADA, 3, new DeTodos.Agora(resta, 1, List.of()));
+		deTodos(tipo + "_junto", corpo, quem, vila, DeTodos.Impede.NADA, 1, new DeTodos.Agora(resta * 0.6f, 1, gente.subList(0, 2)));
+		deTodos(tipo + "_cheio", corpo, quem, vila, DeTodos.Impede.CHEIO, 2, new DeTodos.Agora(resta * 0.3f, 1, gente));
+		deTodos(tipo + "_sem_lugar", corpo, quem, vila, DeTodos.Impede.SEM_LUGAR, 2, new DeTodos.Agora(resta, 1, List.of()));
+		if (tipo.equals("mutirao"))
+			deTodos(tipo + "_ja_foi", corpo, quem, vila, DeTodos.Impede.JA_FOI, 2, new DeTodos.Agora(resta, 1, List.of()));
+		palco.fazerNoServidor(p -> p.level().getEntity(corpo).discard());
+	}
+
+	private void deTodos(String nome, int corpo, String quem, net.minecraft.network.chat.Component vila, DeTodos.Impede impede, int falta, DeTodos.Agora agora) {
+		tela(nome, mc -> new br.galetocraft.client.tela.TelaDeTodos(new DeTodos.Abrir(corpo, vila, impede, falta, 4, agora),
+				(DeTodos) br.galetocraft.chefe.ChefesNoMundo.de((br.galetocraft.entidade.GaloEntity) mc.level.getEntity(corpo)), quem));
 	}
 
 	/** Para onde vai a casa vencida: com uma vila à espera dela e sem nenhuma. */

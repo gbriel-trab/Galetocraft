@@ -5,6 +5,7 @@ import br.galetocraft.texto.Textos;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -59,7 +60,7 @@ public final class Roda {
 		for (int passo = 0; passo <= 24; passo++) {
 			final double giro = Math.toRadians((passo % 2 == 0 ? -1 : 1) * ((passo + 1) / 2) * 15);
 			final Vec3 rumo = new Vec3(Math.cos(reto + giro), 0, Math.sin(reto + giro));
-			final int tropecos = tropecos(jogador, pe, rumo, comPessoa);
+			final int tropecos = tropecos(jogador.level(), pe, rumo, comPessoa);
 			if (tropecos < 0)
 				continue;
 			final double n = tropecos + Math.abs(giro) * 0.8;
@@ -71,38 +72,49 @@ public final class Roda {
 		return melhor;
 	}
 
-	/** Quantas colunas da roda não são chão seco na altura do pé do jogador (um galeto na ladeira ou na água vale por muitas); −1 se alguém não teria onde pisar. */
-	private static int tropecos(ServerPlayer jogador, Vec3 pe, Vec3 rumo, boolean comPessoa) {
+	/** O meio da roda de quem está com o pé aqui, virado para este rumo (no plano e de tamanho 1). */
+	public static Vec3 meio(Vec3 pe, Vec3 rumo) {
+		return pe.add(rumo.scale(FRENTE)).add(new Vec3(-rumo.z, 0, rumo.x).scale(LADO));
+	}
+
+	/**
+	 * Quantas colunas da roda não são chão seco na altura do pé de quem luta (um galeto na ladeira ou na água vale por muitas); −1 se alguém
+	 * não teria onde pisar.
+	 *
+	 * @param pe    onde a pessoa fica; a altura é a do chão dela
+	 * @param rumo  para onde ela olha, no plano e de tamanho 1
+	 */
+	public static int tropecos(ServerLevel mundo, Vec3 pe, Vec3 rumo, boolean comPessoa) {
 		final Vec3 lado = new Vec3(-rumo.z, 0, rumo.x);
 		int n = 0;
-		if (comPessoa && Math.abs(degrau(jogador, pe.add(rumo.scale(PESSOA[0])).add(lado.scale(PESSOA[1])))) > MAXIMO)
+		if (comPessoa && Math.abs(degrau(mundo, pe.y, pe.add(rumo.scale(PESSOA[0])).add(lado.scale(PESSOA[1])))) > MAXIMO)
 			return -1;
 		for (double[] g : GALETOS) {
-			if (molhado(jogador, pe.add(rumo.scale(g[0])).add(lado.scale(g[1]))))
+			if (molhado(mundo, pe.add(rumo.scale(g[0])).add(lado.scale(g[1]))))
 				n += 30;
 			for (double t = 0.25; t <= 1; t += 0.25) { // o galeto e o caminho dos olhos até ele
-				final double d = Math.abs(degrau(jogador, pe.add(rumo.scale(g[0] * t)).add(lado.scale(g[1] * t))));
+				final double d = Math.abs(degrau(mundo, pe.y, pe.add(rumo.scale(g[0] * t)).add(lado.scale(g[1] * t))));
 				if (d > MAXIMO)
 					return -1;
 				if (d > BOM)
 					n += 30;
 			}
 		}
-		final Vec3 meio = pe.add(rumo.scale(FRENTE)).add(lado.scale(LADO));
+		final Vec3 meio = meio(pe, rumo);
 		for (double x = -RAIO; x <= RAIO; x++)
 			for (double z = -RAIO; z <= RAIO; z++)
-				if (x * x + z * z <= RAIO * RAIO && (Math.abs(degrau(jogador, meio.add(x, 0, z))) > 0.6 || molhado(jogador, meio.add(x, 0, z))))
+				if (x * x + z * z <= RAIO * RAIO && (Math.abs(degrau(mundo, pe.y, meio.add(x, 0, z))) > 0.6 || molhado(mundo, meio.add(x, 0, z))))
 					n++;
 		return n;
 	}
 
-	/** Quanto o chão deste ponto está acima do pé do jogador. */
-	private static double degrau(ServerPlayer jogador, Vec3 p) {
-		return jogador.level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(p.x), Mth.floor(p.z)) - jogador.getY();
+	/** Quanto o chão deste ponto está acima do pé de quem luta. */
+	private static double degrau(ServerLevel mundo, double pe, Vec3 p) {
+		return mundo.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(p.x), Mth.floor(p.z)) - pe;
 	}
 
 	/** O alto deste ponto é água? A roda prefere o chão seco, mas a aceita quando é o que há. */
-	private static boolean molhado(ServerPlayer jogador, Vec3 p) {
-		return !jogador.level().getFluidState(jogador.level().getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(p)).below()).isEmpty();
+	private static boolean molhado(ServerLevel mundo, Vec3 p) {
+		return !mundo.getFluidState(mundo.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, BlockPos.containing(p)).below()).isEmpty();
 	}
 }

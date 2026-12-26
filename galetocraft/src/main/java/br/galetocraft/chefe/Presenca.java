@@ -36,6 +36,13 @@ public final class Presenca {
 		return corpo == null || corpo.isRemoved() ? null : corpo;
 	}
 
+	/** O corpo segue a vida dele (vai embora andando), e daqui em diante ninguém mais manda nele. */
+	public @Nullable GaloEntity largar() {
+		final GaloEntity g = corpo();
+		corpo = null;
+		return g;
+	}
+
 	public void tirar() {
 		if (corpo != null)
 			corpo.discard();

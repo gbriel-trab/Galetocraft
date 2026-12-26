@@ -39,6 +39,8 @@ class AnimacoesTest {
 		final JsonObject ossos = clipe.getAsJsonObject("bones");
 		if (!ossos.has(peca) || !ossos.getAsJsonObject(peca).has(canal))
 			return canal.equals("scale") ? new double[] { 1, 1, 1 } : new double[3];
+		if (ossos.getAsJsonObject(peca).get(canal) instanceof JsonArray parada)
+			return new double[] { parada.get(0).getAsDouble(), parada.get(1).getAsDouble(), parada.get(2).getAsDouble() };
 		final JsonObject chaves = ossos.getAsJsonObject(peca).getAsJsonObject(canal);
 		final Comparator<String> tempo = Comparator.comparingDouble(Double::parseDouble);
 		final JsonElement chave = chaves.get((noFim ? chaves.keySet().stream().max(tempo) : chaves.keySet().stream().min(tempo)).orElseThrow());
@@ -161,6 +163,32 @@ class AnimacoesTest {
 				if (t == Talento.MINA || t == Talento.PESCA)
 					assertEquals(ticks / 40.0, maisBaixo(ossos.getAsJsonObject("corpo").getAsJsonObject("rotation")), 0.051, onde + ": a bicada cai na metade");
 			}
+		}
+	}
+
+	/** O teimoso do Mutirão: deitado como quem dorme, de olho aberto, e um bocejo por cima de qualquer pose. */
+	@Test
+	void asVinteEQuatroDeitamDeOlhoAbertoEBocejam() throws IOException {
+		for (Especie e : DadosGaletocraft.get().especies()) {
+			final JsonObject clipes = clipes(e.id()), deitado = clipes.getAsJsonObject("animation." + e.id() + ".deitado"), dormir = clipes.getAsJsonObject("animation." + e.id() + ".dormir"),
+					bocejar = clipes.getAsJsonObject("animation." + e.id() + ".bocejar");
+			assertNotNull(deitado, e.id());
+			assertNotNull(bocejar, e.id());
+			assertTrue(deitado.get("loop").getAsBoolean(), e.id());
+			final JsonObject ossos = deitado.getAsJsonObject("bones"), dormindo = dormir.getAsJsonObject("bones");
+			assertEquals(dormindo.get("corpo"), ossos.get("corpo"), e.id() + ": o corpo fica como o de quem dorme");
+			assertTrue(!ossos.equals(dormindo), e.id() + ": mas os olhos não");
+			for (String peca : ossos.keySet())
+				for (String canal : List.of("rotation", "position", "scale"))
+					assertArrayEquals(pose(deitado, peca, canal, false), pose(deitado, peca, canal, true), 0.05, e.id() + " " + peca + " " + canal + ": a volta fecha sem salto");
+			assertTrue(!bocejar.has("loop") || !bocejar.get("loop").getAsBoolean(), e.id());
+			for (String peca : bocejar.getAsJsonObject("bones").keySet())
+				for (String canal : List.of("rotation", "position", "scale")) {
+					final double[] a = pose(bocejar, peca, canal, false);
+					assertArrayEquals(a, pose(bocejar, peca, canal, true), 0.15, e.id() + " " + peca + " " + canal + ": o bocejo acaba onde começou");
+					if (canal.equals("position"))
+						assertArrayEquals(new double[3], a, 0.05, e.id() + " " + peca);
+				}
 		}
 	}
 

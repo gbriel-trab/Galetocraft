@@ -46,6 +46,8 @@ Vale para todos os textos de `ferramentas/idiomas/`. O português manda; o ingl�
 | Fogo, Água, Planta, Terra, Ar, Elétrico, Nexo, Neutro | Fire, Water, Plant, Earth, Air, Electric, Nexus, Neutral |
 | Caipira / Raçudo / Campeão / Encantado / Lenda | Free-Range / Scrappy / Champion / Enchanted / Legend |
 | Dono do Pedaço | Turf Boss |
+| Mutirão | All Hands |
+| Empacado (o galeto teimoso); Teimosia | Stubborn; Stubbornness |
 | super eficaz; não é muito eficaz | super effective; not very effective |
 | nome de guerra; rival | battle name; rival |
 | pluma; estandarte | plume; banner |

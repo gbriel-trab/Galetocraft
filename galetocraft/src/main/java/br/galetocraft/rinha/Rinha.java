@@ -506,7 +506,7 @@ final class Rinha {
 		gritos.add(new Empurrao(pontos, motivo));
 	}
 
-	private void animarPeloGrito() {
+	void animarPeloGrito() {
 		final Empurrao e = gritos.poll();
 		animar(true, e.pontos(), e.motivo());
 		// só a barra subiu: a tela não chega a sair da vez do jogador, nem fecha o menu que ele abriu
@@ -2002,6 +2002,8 @@ final class Rinha {
 				dano *= Passivas.bonus(t("rinha.nota.embalo"), (int) Math.round(Torcida.EMBALO_DANO * 100), notas);
 			if ("Queimadura".equals(atk.estado))
 				dano *= Passivas.bonus(Nomes.estado(lingua, atk.estado), -(int) Math.round(Regras.QUEIMADURA_DANO * 100), notas);
+			if (chefe != null && atk == chefe.quem && chefe.teimosia != 0)
+				dano *= Passivas.bonus(t("rinha.nota.teimosia"), chefe.teimosia, notas);
 			if (danoCausado != 0)
 				dano *= Passivas.bonus(t(danoCausado > 0 ? "rinha.nota.bonus" : "rinha.nota.redutor"), danoCausado, notas);
 			if (danoRecebido != 0)

@@ -39,6 +39,11 @@ public interface ChefeNoMundo {
 		return true;
 	}
 
+	/** Quem o mira lê também o nível dele? Quem luta no nível de cada um não tem um. */
+	default boolean comNivel(String quem) {
+		return true;
+	}
+
 	/** Dorme na hora em que os da espécie dele dormem? */
 	default boolean dorme(String quem) {
 		return false;

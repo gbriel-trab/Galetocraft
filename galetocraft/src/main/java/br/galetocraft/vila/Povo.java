@@ -287,10 +287,15 @@ final class Povo {
 	private static void tocarSino(ServerLevel mundo, LugarMemoria praca, int hora) {
 		for (int h : SINO)
 			if (praca.relogio >= 0 && praca.relogio < h && hora >= h && hora < h + 100)
-				praca.lugares("sino").forEach(l -> {
-					if (mundo.isLoaded(l.onde()) && mundo.getBlockState(l.onde()).getBlock() instanceof BellBlock sino)
-						sino.attemptToRing(mundo, l.onde(), null);
-				});
+				tocarSino(mundo, praca);
+	}
+
+	/** Uma badalada. */
+	static void tocarSino(ServerLevel mundo, LugarMemoria praca) {
+		praca.lugares("sino").forEach(l -> {
+			if (mundo.isLoaded(l.onde()) && mundo.getBlockState(l.onde()).getBlock() instanceof BellBlock sino)
+				sino.attemptToRing(mundo, l.onde(), null);
+		});
 	}
 
 	private static void olharRinha(ServerLevel mundo, LugarMemoria praca) {

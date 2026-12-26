@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Function;
 
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.captura.CapturaPena;
@@ -192,6 +193,12 @@ public final class GerenciadorRinhas {
 		if (p != null)
 			linhas.forEach(l -> p.displayClientMessage(l, false));
 		return true;
+	}
+
+	/** A Torcida desta pessoa sobe por causa de um amigo que luta ao lado. Fora de uma Rinha, nada acontece. */
+	public static void torcerPor(UUID quem, int pontos, Function<ServerPlayer, String> motivo) {
+		if (RINHAS.get(quem) instanceof Rinha r && r.venceu == null)
+			r.empurrar(pontos, motivo.apply(r.jogador));
 	}
 
 	/** A cena do fim de uma Rinha contra esta pessoa ainda toca? Até ela acabar, o galeto que lutou por ela está na arena. */

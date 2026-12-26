@@ -298,6 +298,7 @@ public final class ChefesCena implements CenaNoJogo {
 	private void lenda() {
 		palco.bando("cocorak:80", "cocorrego:80", "esporoco:80");
 		palco.comando("weather thunder");
+		palco.fazerNoServidor(p -> p.getInventory().setItem(0, new ItemStack(ModItens.PENA_CAPTURA))); // sem Pena, o primeiro lançamento só avisa
 		if (!abriu("a Lenda", LutaDeTeste.contraIndomado(palco, "quetzalcoco:80")))
 			return;
 		palco.esperar(12);
@@ -358,7 +359,7 @@ public final class ChefesCena implements CenaNoJogo {
 				resta[0] = Math.max(0, resta[0] - galetos);
 			}
 		};
-		if (!abriu("o de todos", marcar(Desafio.Tipo.MUTIRAO, "Mutirão de prova", Chefes.deTodos("Mutirão de prova", 1.5f, poco, p -> embalos.incrementAndGet()), null, 3, "castoroco:50")))
+		if (!abriu("o de todos", marcar(Desafio.Tipo.MUTIRAO, "Mutirão de prova", Chefes.deTodos("Mutirão de prova", 1.5f, 0, poco, p -> embalos.incrementAndGet(), () -> 1), null, 3, "castoroco:50")))
 			return;
 		LutaDeTeste.suaVez(palco);
 		palco.foto("poco_cheio");
