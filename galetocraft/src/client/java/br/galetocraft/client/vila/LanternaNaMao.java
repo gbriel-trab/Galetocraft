@@ -19,10 +19,10 @@ import net.minecraft.commands.arguments.blocks.BlockStateParser;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.level.EmptyBlockGetter;
+import net.minecraft.world.level.block.BaseTorchBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
@@ -35,6 +35,10 @@ final class LanternaNaMao extends RenderLayer<PovoRenderer.Estado, PovoRenderer.
 	private static final float INTEIRO = 0.34f, PEQUENO = 0.62f;
 	/** Quanto o braço que a leva se levanta. */
 	private static final float BRACO = -0.82f;
+	/** Quanto do cabo de uma tocha, em blocos, fica abaixo da mão que a segura. */
+	private static final double CABO = 0.2;
+	/** O tanto que ela clareia quem a leva. */
+	static final int LUZ = 11;
 
 	LanternaNaMao(RenderLayerParent<PovoRenderer.Estado, PovoRenderer.Modelo> pai) {
 		super(pai);
@@ -76,7 +80,7 @@ final class LanternaNaMao extends RenderLayer<PovoRenderer.Estado, PovoRenderer.
 		pose.mulPose(Axis.XP.rotation(-getParentModel().getArm(mao.lado()).xRot)); // fica em pé, por mais que o braço se levante
 		// o bloco se desenha de pé e a partir do canto dele; o corpo, de ponta-cabeça
 		pose.scale(tamanho, -tamanho, -tamanho);
-		pose.translate(-0.5, e.lanterna.is(BlockTags.CANDLES) ? 0 : -alto, -0.5); // a vela vai na palma; o resto pende da mão
+		pose.translate(-0.5, e.lanterna.getBlock() instanceof BaseTorchBlock ? -CABO : -alto, -0.5); // a tocha vai segura pelo cabo; o resto pende da mão
 		fila.submitBlock(pose, e.lanterna, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, e.outlineColor);
 		pose.popPose();
 	}

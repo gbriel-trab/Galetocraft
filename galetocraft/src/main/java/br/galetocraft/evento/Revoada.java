@@ -323,6 +323,7 @@ public final class Revoada {
 		if (g.emRinha() || g.preso())
 			return false;
 		g.irEmbora();
+		g.setShiftKeyDown(true); // sem pressa: ninguém os espantou
 		return true;
 	}
 

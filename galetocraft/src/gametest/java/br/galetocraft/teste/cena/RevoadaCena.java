@@ -124,7 +124,7 @@ public final class RevoadaCena implements CenaNoJogo {
 	/** Uma foto grande da fila: de lado e um pouco de cima. */
 	private void foto(String nome, double longe, double alto) {
 		palco.contexto.getInput().resizeWindow(1600, 900);
-		palco.comando("gamemode spectator @p");
+		palco.comando("gamemode creative @p");
 		final List<Vec3> l = onde();
 		final Vec3 meio = l.stream().reduce(Vec3.ZERO, Vec3::add).scale(1.0 / l.size());
 		VilaCena.olhar(palco, meio.add(3, alto, -longe), meio.add(0, 0.4, 0));
@@ -149,6 +149,7 @@ public final class RevoadaCena implements CenaNoJogo {
 	// ---------------------------------------------------------------- a véspera e o dia
 
 	private void vem() {
+		palco.comando("gamerule minecraft:spawn_mobs true"); // o mundo das provas nasce sem criaturas, e assim nenhuma revoada passa
 		int dias = 0;
 		for (; dias < 14 && !palco.noServidor(p -> Calendario.amanha(p.level()) == Calendario.Evento.REVOADA); dias++) {
 			umDia();
@@ -182,6 +183,8 @@ public final class RevoadaCena implements CenaNoJogo {
 		palco.esperar(80);
 		palco.conferirIgual(avisos, palco.noCliente(mc -> Recados.de(mc.player).size()), "o aviso vem uma vez só");
 		palco.conferir(palco.noServidor(p -> Vespera.agora(p.level()).stream().anyMatch(n -> n.chave().equals("revoada.hoje"))), "a vila conta que é hoje");
+		palco.comando("gamerule minecraft:spawn_mobs false");
+		palco.semNinguem();
 	}
 
 	// ---------------------------------------------------------------- a fila
@@ -253,18 +256,21 @@ public final class RevoadaCena implements CenaNoJogo {
 	private void rio() {
 		palco.comando("fill 6 -61 -14 12 -61 32 minecraft:water");
 		palco.comando("gamemode creative @p");
-		comecar(-20, 140, 1);
+		comecar(-30, 140, 1);
 		boolean bebeu = false;
 		int naAgua = 0;
 		for (int i = 0; i < 70 && onde().stream().anyMatch(v -> v.x < 13); i++) {
 			palco.esperar(20);
-			if (parados() && !bebeu && onde().getFirst().x > -1) {
+			if (parados() && !bebeu && onde().getFirst().x > 0) {
 				palco.esperar(60);
-				foto("no_rio", 10, 5);
+				final long bebem = onde().stream().filter(v -> Math.abs(v.x - 5.5) < 0.6 || Math.abs(v.x - 13.5) < 0.6).count();
+				palco.conferir(bebem >= 2 && bebem <= 5, bebem + " bebem na beira do rio: x=" + onde().stream().map(v -> String.format(Locale.ROOT, "%.1f", v.x)).toList());
+				foto("no_rio", 7, 3);
 				bebeu = true;
 			}
 			naAgua = Math.max(naAgua, (int) corpos().stream().filter(GaloEntity::isInWater).count());
 		}
+		palco.conferir(bebeu, "pararam para beber");
 		palco.log("no rio: maior número dentro da água ao mesmo tempo " + naAgua + "; agora em x=" + onde().stream().map(v -> Math.round(v.x)).toList());
 		palco.conferirIgual(12, quantos(), "ninguém se perdeu no rio");
 		palco.conferir(onde().stream().allMatch(v -> v.x >= 12.5), "e todos passaram para o outro lado");
@@ -444,7 +450,7 @@ public final class RevoadaCena implements CenaNoJogo {
 	private void foto2(String nome, List<GaloEntity> l) {
 		palco.contexto.getInput().resizeWindow(1600, 900);
 		final Vec3 meio = palco.noServidor(p -> l.get(l.size() / 2).position());
-		palco.comando("gamemode spectator @p");
+		palco.comando("gamemode creative @p");
 		VilaCena.olhar(palco, meio.add(2, 5, -13), meio);
 		palco.esperar(8);
 		palco.foto(nome);

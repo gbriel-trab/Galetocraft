@@ -23,6 +23,7 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -176,6 +177,13 @@ public class PovoRenderer extends GenteRenderer<PovoEntity, PovoRenderer.Estado,
 	@Override
 	public Estado createRenderState() {
 		return new Estado();
+	}
+
+	/** Quem leva uma lanterna aparece no escuro. */
+	@Override
+	protected int getBlockLightLevel(PovoEntity pessoa, BlockPos onde) {
+		final int luz = super.getBlockLightLevel(pessoa, onde);
+		return pessoa.deLanterna() ? Math.max(LanternaNaMao.LUZ, luz) : luz;
 	}
 
 	@Override
