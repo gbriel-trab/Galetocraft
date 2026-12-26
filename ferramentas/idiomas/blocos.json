@@ -34,7 +34,7 @@
   "block.galetocraft.sino_de_bordo.dica": ["Toca sozinho ao amanhecer e ao anoitecer.", "It rings by itself at dawn and at dusk."],
   "block.galetocraft.sino_de_bordo.como": ["Clique para tocar. Prêmio do navio encalhado.", "Click it to ring it. Won at the stranded ship."],
   "block.galetocraft.rede": ["Rede", "Hammock"],
-  "block.galetocraft.rede.dica": ["De noite, dorme-se nela sem mudar o lugar de renascer. Um galeto pequeno deita junto.", "Sleep in it at night: it won't move your respawn point. A small galeto joins you."],
+  "block.galetocraft.rede.dica": ["Dorme-se de noite, sem mudar onde você renasce. Um galeto pequeno deita junto.", "Sleep in it at night: it won't move your respawn point. A small galeto joins you."],
   "block.galetocraft.rede.como": ["Clique num poste: pede 3 blocos livres até o outro.", "Click a post: it needs 3 free blocks up to the next one."],
   "rede.sem_lugar": ["A rede precisa de dois postes, troncos ou paredes com 3 blocos livres entre eles.", "The hammock needs two posts, trunks or walls with 3 free blocks between them."],
   "rede.ocupada": ["Já tem gente nesta rede.", "Someone is already in this hammock."],
