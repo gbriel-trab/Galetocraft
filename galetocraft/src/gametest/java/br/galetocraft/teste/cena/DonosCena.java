@@ -159,6 +159,7 @@ public final class DonosCena implements CenaNoJogo {
 			palco.esperarAte(20, () -> palco.tela().equals("TelaDono"));
 		}
 		palco.conferirIgual("TelaDono", palco.tela(), "lançar contra ele abre a placa");
+		palco.esperarAte(20, () -> palco.noCliente(mc -> mc.screen instanceof TelaDono t && t.testeToque("agora_nao") != null)); // já desenhada
 		return palco.noCliente(mc -> mc.screen instanceof TelaDono t ? t : null);
 	}
 
