@@ -332,7 +332,7 @@ public final class CasaCena implements CenaNoJogo {
 		palco.comando("time set noon");
 		palco.esperar(60);
 		palco.conferirIgual(1, casas().size(), "de dia, com a pessoa ao lado, ela continua ali");
-		mirar(4);
+		mirar(3);
 		palco.contexto.getInput().pressMouse(1);
 		palco.conferir(palco.esperarAte(40, () -> palco.tela().equals("TelaCasa")), "tocar nela pergunta de novo");
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
@@ -480,8 +480,8 @@ public final class CasaCena implements CenaNoJogo {
 		palco.log("a mata: " + perto.toShortString());
 		int coube = 0, tentou = 0;
 		final List<String> onde = new ArrayList<>();
-		for (int i = 0; i < 12; i++) {
-			final int x = perto.getX() + (i % 4 - 1) * 56, z = perto.getZ() + (i / 4 - 1) * 56;
+		for (int i = 0; i < 30 && tentou < 24; i++) {
+			final int x = perto.getX() + (i % 6 - 2) * 48, z = perto.getZ() + (i / 6 - 2) * 48;
 			palco.comando("tp @p " + x + " 140 " + z);
 			palco.chegar();
 			final Integer y = palco.noServidor(p -> Mestres.combina(p.level().getBiome(new BlockPos(x, 80, z)), N.biomas()) ? p.level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) : null);
@@ -489,7 +489,7 @@ public final class CasaCena implements CenaNoJogo {
 				continue;
 			palco.comando("tp @p " + x + " " + y + " " + z);
 			palco.esperar(5);
-			for (int k = 0; k < 5; k++) {
+			for (int k = 0; k < 4; k++) {
 				tentou++;
 				if (!palco.noServidor(CasaDaMata::testeAparecer))
 					continue;
@@ -502,7 +502,7 @@ public final class CasaCena implements CenaNoJogo {
 			}
 		}
 		palco.log("coube em " + coube + " de " + tentou + ": " + onde);
-		palco.conferir(tentou >= 20 && coube >= tentou / 5, "na mata de verdade ela acha onde ficar em pelo menos uma de cada cinco vezes: " + coube + " de " + tentou);
+		palco.conferir(tentou >= 20 && coube >= tentou / 3, "na mata de verdade ela acha onde ficar em pelo menos uma de cada três vezes: " + coube + " de " + tentou);
 	}
 
 	private void visitar(BlockPos c, int qual) {

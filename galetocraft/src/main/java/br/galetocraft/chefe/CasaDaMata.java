@@ -72,6 +72,8 @@ public final class CasaDaMata implements ChefeNoMundo {
 	private static final double ESPERA = 24;
 	/** Da batida na porta até ela se levantar, e até a luta; quanto dura a alegria de quem vai junto; e de quanto em quanto ela lembra que espera (ticks). */
 	private static final int LEVANTA = 22, LUTA = 56, FESTA = 44, LEMBRA = 160;
+	/** Em quantos lados da pessoa ela procura uma clareira de cada vez. */
+	private static final int LADOS = 6;
 	/** Quem volta a uma pessoa não escolhe a mata: qualquer chão serve. */
 	private static final List<String> QUALQUER = List.of("#minecraft:is_overworld");
 
@@ -200,10 +202,17 @@ public final class CasaDaMata implements ChefeNoMundo {
 		final Vec3 olha = p.getViewVector(1);
 		final int meio = (N.perto() + N.longe()) / 2, folga = (N.longe() - N.perto()) / 2;
 		// ao lado ou atrás de quem passa: ela "já estava ali"
-		final double rumo = Math.atan2(olha.z, olha.x) + (p.getRandom().nextBoolean() ? 1 : -1) * Math.toRadians(70 + p.getRandom().nextDouble() * 110);
-		final BlockPos centro = BlockPos.containing(p.getX() + Math.cos(rumo) * meio, p.getY(), p.getZ() + Math.sin(rumo) * meio);
-		final BlockPos onde = Clareira.chegou(mundo, centro, folga) ? Clareira.escolher(mundo, centro, folga, h.vencida().isPresent() ? QUALQUER : N.biomas(), false) : null;
-		if (onde == null || Math.abs(onde.getY() - p.getY()) > 24 || Estrada.avistado(mundo, Vec3.atBottomCenterOf(onde).add(0, 1.6, 0), 96))
+		BlockPos onde = null;
+		for (int lado = 0; lado < LADOS && onde == null; lado++) { // na mata fechada quase todo canto é tronco: olha vários
+			final double rumo = Math.atan2(olha.z, olha.x) + (p.getRandom().nextBoolean() ? 1 : -1) * Math.toRadians(70 + p.getRandom().nextDouble() * 110);
+			final BlockPos centro = BlockPos.containing(p.getX() + Math.cos(rumo) * meio, p.getY(), p.getZ() + Math.sin(rumo) * meio);
+			if (!Clareira.chegou(mundo, centro, folga))
+				continue;
+			final BlockPos ali = Clareira.escolher(mundo, centro, folga, h.vencida().isPresent() ? QUALQUER : N.biomas(), false);
+			if (ali != null && Math.abs(ali.getY() - p.getY()) <= 24 && !Estrada.avistado(mundo, Vec3.atBottomCenterOf(ali).add(0, 1.6, 0), 96))
+				onde = ali;
+		}
+		if (onde == null)
 			return false;
 		// a que esperava a resposta desta pessoa noutro canto vem para cá
 		List.copyOf(CABANAS).stream().filter(c -> p.getUUID().equals(c.responde)).forEach(c -> sumir(mundo, c));
