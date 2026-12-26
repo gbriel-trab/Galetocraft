@@ -54,7 +54,7 @@ public final class Concurso {
 	private static final CantoRegras.Tempos T = N.tempos();
 	/** A quantos blocos do caixote fica quem julga, quanto olha para baixo (em graus) e até onde pode ser levado sem o concurso acabar. */
 	private static final int LONGE = 5, SAIU = 12;
-	private static final float OLHA = 13;
+	private static final float OLHA = 9;
 	/** Em volta do caixote: a quantos graus do lado de quem julga e a que distância cada galeto espera a vez, o de quem se inscreveu primeiro... */
 	private static final double[][] ESPERAM = { { 88, 3.2 }, { -88, 3.2 }, { 138, 3 }, { -138, 3 } };
 	/** ...e, na mesma ordem, os donos dos três da vila, cada um ao lado do seu, sem ninguém tapar ninguém de quem julga. */

@@ -17,9 +17,9 @@ public final class Ouvintes {
 
 	private Ouvintes() {}
 
-	/** O largo está vazio: nem Rinha, nem outro concurso. */
+	/** Não há Rinha no largo. O concurso que acabou agora mesmo ainda fica anotado ali por até um segundo, e não conta. */
 	public static boolean livre(ServerLevel mundo, BlockPos ladrilho) {
-		return mundo.getBlockEntity(ladrilho) instanceof LugarMemoria l && l.rinha == null;
+		return mundo.getBlockEntity(ladrilho) instanceof LugarMemoria l && (l.rinha == null || l.show != null);
 	}
 
 	/** Quem já chegou e parou para ouvir. */

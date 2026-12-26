@@ -26,6 +26,11 @@ public final class AcessoCanto {
 		return onde != null && mundo.getBlockEntity(onde) instanceof PalcoMemoria m ? m : null;
 	}
 
+	/** Não mora em lugar nenhum: só veio trazer um galeto para cantar. */
+	public static boolean deFora(PovoEntity e) {
+		return e.rotina == null;
+	}
+
 	/** Este largo volta a ser o de uma versão de antes do concurso: sem o caixote e sem saber dele. */
 	public static void deAntes(ServerLevel mundo, BlockPos praca) {
 		final CompoundTag t = guardado(mundo, praca);
