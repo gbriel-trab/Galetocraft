@@ -1,5 +1,6 @@
 package br.galetocraft.trabalho.companheiro;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -8,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.BiPredicate;
 
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.captura.Descobertas;
@@ -97,6 +99,8 @@ public final class Companheiro {
 	private record Gesto(BlockPos onde, BlockState oque, Talento talento, Map<BlockPos, BlockState> plantas) {}
 
 	private static final Map<UUID, Lida> LIDAS = new HashMap<>();
+	/** O que outras partes do mod fazem com a tecla, antes das ordens: cada uma diz se este alvo era com ela. */
+	private static final List<BiPredicate<ServerPlayer, BlockPos>> OUTROS = new ArrayList<>();
 	/** Quando as plantas de cada pessoa deram o último pulo, na hora do mundo. */
 	private static final Map<UUID, Long> REGOU = new HashMap<>();
 
@@ -216,7 +220,7 @@ public final class Companheiro {
 		}
 		final Guardado fora = ColoEMontaria.guardadoFora(quem);
 		if (p.alvo().isPresent() && Preferencias.de(quem, AJUDA)) {
-			if (!alcanca(quem, p.alvo().get()))
+			if (!alcanca(quem, p.alvo().get()) || OUTROS.stream().anyMatch(o -> o.test(quem, p.alvo().get())))
 				return;
 			final Ordens.Escolha e = Ordens.escolher(quem, p.alvo().get(), p.face(), quem.getMainHandItem(), fora, EquipeTreinador.de(quem).equipe());
 			if (e != null) {
@@ -276,6 +280,33 @@ public final class Companheiro {
 		return true;
 	}
 
+	/** A tecla neste alvo é com outra parte do mod: ela responde se cuidou dele. */
+	public static void outroServico(BiPredicate<ServerPlayer, BlockPos> qual) {
+		OUTROS.add(qual);
+	}
+
+	/** Outra parte do mod já escolheu quem vai e o que ele faz. O que ele estava fazendo antes para. */
+	public static void fazer(ServerPlayer quem, Guardado galeto, Talento gesto, Tarefa nova) {
+		if (!podeAgora(quem))
+			return;
+		final Lida antes = LIDAS.get(quem.getUUID());
+		if (antes != null)
+			largar(quem, antes);
+		ColoEMontaria.porAoLado(quem, galeto);
+		final Lida l = lida(quem, galeto.id());
+		l.depois = null;
+		comecar(l, gesto, nova, null);
+		final GaloEntity c = corpo(quem);
+		if (c != null)
+			Vozes.cantar(quem.level(), c, c.especie(), 0.35f);
+	}
+
+	/** O serviço em que o galeto desta pessoa está agora (null = à toa). */
+	public static @Nullable Tarefa fazendo(ServerPlayer quem) {
+		final Lida l = LIDAS.get(quem.getUUID());
+		return l == null ? null : l.tarefa;
+	}
+
 	private static void emNada(ServerPlayer quem, @Nullable Guardado fora) {
 		final Lida l = LIDAS.get(quem.getUUID());
 		if (fora == null) {
@@ -294,7 +325,7 @@ public final class Companheiro {
 	}
 
 	/** Ninguém do Bando dá conta: mostra de que trabalho se trata e um galeto que ela conhece e que sabe. */
-	private static void quemSabe(ServerPlayer quem, Talento t, int nivel) {
+	public static void quemSabe(ServerPlayer quem, Talento t, int nivel) {
 		final EquipeTreinador eq = EquipeTreinador.de(quem);
 		final Guardado dela = Talentos.melhor(eq.reservas().stream().filter(g -> Talentos.nivel(g, t) >= nivel).toList(), t);
 		final boolean alguemSabe = eq.equipe().stream().anyMatch(g -> Talentos.nivel(g, t) > 0);
@@ -484,12 +515,13 @@ public final class Companheiro {
 		final GaloEntity c = corpo(quem);
 		if (novos > 0) {
 			l.contados += novos;
-			l.somar(l.talento, novos);
+			if (t.ensina())
+				l.somar(l.talento, novos);
 			if (c != null)
 				riscar(c, t.olhar());
 		}
 		if (c != null && agora >= l.gestoEm && (novos > 0 || t.total() == 0)) {
-			c.trabalhar(l.talento);
+			t.gesto(c, l.talento);
 			l.gestoEm = agora + (novos > 0 ? GESTO : 4 * GESTO);
 		}
 		if (segue)
@@ -511,7 +543,8 @@ public final class Companheiro {
 		final Tarefa t = l.tarefa;
 		if (t == null)
 			return;
-		l.somar(l.talento, t.feitos() - l.contados);
+		if (t.ensina())
+			l.somar(l.talento, t.feitos() - l.contados);
 		l.tarefa = null;
 		l.ordem = null;
 		t.encerrar(quem);

@@ -61,6 +61,11 @@ final class BuscaDeVilas {
 	}
 
 	static @Nullable Vila maisPerto(ServerLevel mundo, BlockPos daqui, int raio) {
+		return maisPerto(mundo, daqui, raio, null);
+	}
+
+	/** {@code menos}: o meio do largo de uma que não conta. */
+	static @Nullable Vila maisPerto(ServerLevel mundo, BlockPos daqui, int raio, @Nullable BlockPos menos) {
 		Vila melhor = null;
 		double menor = (double) raio * raio;
 		for (Holder<StructureSet> conjunto : conjuntos(mundo)) {
@@ -72,7 +77,7 @@ final class BuscaDeVilas {
 					for (int z = -anel; z <= anel; z += Math.abs(x) == anel || anel == 0 ? 1 : 2 * anel) {
 						final Vila v = quadrado(mundo, conjunto, lugar, cx + x, cz + z);
 						final double d = v == null ? Double.MAX_VALUE : distancia(v.praca(), daqui);
-						if (d < menor) {
+						if (d < menor && !v.praca().equals(menos)) {
 							menor = d;
 							melhor = v;
 						}

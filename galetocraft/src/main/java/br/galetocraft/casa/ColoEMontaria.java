@@ -305,6 +305,11 @@ public final class ColoEMontaria {
 			EquipeTreinador.gravar(jogador, depois);
 	}
 
+	/** Outra parte do mod põe este galeto do Bando no braço (só os pequenos). */
+	public static void porNoBraco(ServerPlayer jogador, EquipeTreinador.Guardado g) {
+		pegar(jogador, g.id());
+	}
+
 	private static void pegar(ServerPlayer jogador, UUID id) {
 		final EquipeTreinador.Guardado g = doBando(EquipeTreinador.de(jogador), id);
 		if (g == null || ColoFichas.braco(g.especie()) == null)

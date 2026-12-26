@@ -28,6 +28,8 @@ public final class LugarMemoria extends BlockEntity {
 	private String estilo = "", tamanho = "";
 	private int gente = -1, porta;
 	private List<Marca> marcas = List.of();
+	/** Se este é o ladrilho da praça: onde ele pôs o quadro de pedidos (null = ainda não pôs). Quebrado, ele não volta. */
+	private @Nullable BlockPos quadro;
 
 	// ---- só enquanto o mundo está aberto
 	/** Quem saiu desta casa e está no mundo, cada um na sua vaga (null = está em casa). */
@@ -74,6 +76,24 @@ public final class LugarMemoria extends BlockEntity {
 
 	String estilo() {
 		return estilo;
+	}
+
+	/** "sitio", "vila" ou "cidade"; vazio num bloco posto à mão. */
+	String tamanho() {
+		return tamanho;
+	}
+
+	@Nullable BlockPos quadro() {
+		return quadro;
+	}
+
+	/** O largo de uma vila tem um quadro de pedidos: na primeira vez que alguém chega perto, o ladrilho do meio o põe. */
+	void porOQuadro(ServerLevel mundo) {
+		if (quadro != null || tamanho.isEmpty() || !ehAPraca() || vila() == null)
+			return;
+		quadro = Quadro.nascer(mundo, this);
+		if (quadro != null)
+			setChanged();
 	}
 
 	/** Os lugares que a gente daqui conhece, já no mundo. */
@@ -219,6 +239,7 @@ public final class LugarMemoria extends BlockEntity {
 		gente = Math.min(8, entrada.getIntOr("gente", -1));
 		porta = entrada.getIntOr("porta", 0);
 		marcas = entrada.read("marcas", Marca.CODEC.listOf()).orElse(List.of());
+		quadro = entrada.read("quadro", BlockPos.CODEC).orElse(null);
 		lugares = null;
 	}
 
@@ -235,5 +256,7 @@ public final class LugarMemoria extends BlockEntity {
 			saida.putInt("porta", porta);
 		if (!marcas.isEmpty())
 			saida.store("marcas", Marca.CODEC.listOf(), marcas);
+		if (quadro != null)
+			saida.store("quadro", BlockPos.CODEC, quadro);
 	}
 }

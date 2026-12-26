@@ -218,7 +218,8 @@ public class PovoEntity extends GenteEntity {
 		if (mao == InteractionHand.MAIN_HAND && jogador instanceof ServerPlayer s) {
 			if (rotina != null)
 				rotina.conversar(s);
-			aoClicar.accept(s, this);
+			if (rotina == null || !Quadro.clicou(s, this))
+				aoClicar.accept(s, this);
 		}
 		return InteractionResult.SUCCESS;
 	}

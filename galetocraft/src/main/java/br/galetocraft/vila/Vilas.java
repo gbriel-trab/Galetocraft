@@ -80,6 +80,9 @@ public final class Vilas {
 		Passagem.registrar();
 		LugarBlock.registrar();
 		PlacaBlock.registrar();
+		QuadroBlock.registrar();
+		CoisaBlock.registrar();
+		Quadro.registrar();
 		PayloadTypeRegistry.playS2C().register(Achou.TIPO, Achou.CODEC);
 		Povo.registrar();
 		Compadre.registrar();
@@ -97,7 +100,7 @@ public final class Vilas {
 
 	/** Os blocos que só as vilas têm. */
 	public static Block[] blocos() {
-		return new Block[] { BancaBlock.BANCA, CapachoBlock.CAPACHO, LadrilhoBlock.LADRILHO, PlacaBlock.PLACA };
+		return new Block[] { BancaBlock.BANCA, CapachoBlock.CAPACHO, LadrilhoBlock.LADRILHO, PlacaBlock.PLACA, QuadroBlock.QUADRO, CoisaBlock.COISA };
 	}
 
 	// ---------------------------------------------------------------- onde
@@ -151,6 +154,11 @@ public final class Vilas {
 	/** A vila mais perto deste lugar, até {@code raio} blocos, sem gerar terreno; null se não há nenhuma. */
 	public static @Nullable Vila maisPerto(ServerLevel mundo, BlockPos daqui, int raio) {
 		return BuscaDeVilas.maisPerto(mundo, daqui, raio);
+	}
+
+	/** A vila mais perto desta, até {@code raio} blocos; null se não há outra, ou se ainda não se sabe. Não faz conta nenhuma. */
+	static @Nullable Vila vizinha(ServerLevel mundo, Vila desta, int raio) {
+		return sabeEmVolta(mundo, desta.praca()) ? BuscaDeVilas.maisPerto(mundo, desta.praca(), raio, desta.praca()) : null;
 	}
 
 	/** Dá para perguntar pela vila mais perto daqui sem fazer conta nenhuma? Quem joga parado num lugar logo tem a resposta. */
