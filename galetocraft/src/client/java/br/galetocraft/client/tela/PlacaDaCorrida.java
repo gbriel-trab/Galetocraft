@@ -32,7 +32,7 @@ public final class PlacaDaCorrida {
 	public static void desenhar(GuiGraphics g, DeltaTracker tempo) {
 		final Minecraft mc = Minecraft.getInstance();
 		final Fase fase = CorridaNaTela.fase();
-		if (fase == Fase.NADA || fase == Fase.ESPERA || mc.options.hideGui || mc.player == null)
+		if (fase == Fase.NADA || fase == Fase.ESPERA || mc.options.hideGui || mc.player == null || mc.screen instanceof TelaPista)
 			return;
 		final float parcial = tempo.getGameTimeDeltaPartialTick(false), agora = CorridaNaTela.relogio() + parcial;
 		final int meio = g.guiWidth() / 2;
@@ -113,6 +113,8 @@ public final class PlacaDaCorrida {
 		g.blit(RenderPipelines.GUI_TEXTURED, SETA, -SETA_L / 2, -SETA_L / 2, 0, 0, SETA_L, SETA_L, SETA_L, SETA_L, cor);
 		g.pose().popMatrix();
 		final String longe = String.valueOf(Math.round(la.horizontalDistance()));
-		g.drawString(mc.font, longe, meio - mc.font.width(longe) / 2, y + SETA_L / 2 + 3, cor, true);
+		final int l = mc.font.width(longe), x = meio - l / 2, ny = y + SETA_L / 2 + 4;
+		g.fill(x - 3, ny - 2, x + l + 2, ny + 9, 0xB02B1B13);
+		g.drawString(mc.font, longe, x, ny, cor, true);
 	}
 }

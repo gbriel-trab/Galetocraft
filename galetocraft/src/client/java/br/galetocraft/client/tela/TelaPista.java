@@ -281,7 +281,15 @@ public final class TelaPista extends TelaBase {
 		}
 		if (minecraft.player != null) {
 			final Vec3 eu = minecraft.player.position();
-			final double ex = cx + k * (eu.x - 0.5 - mex), ey = cy + k * (eu.z - 0.5 - mez);
+			double ex = cx + k * (eu.x - 0.5 - mex), ey = cy + k * (eu.z - 0.5 - mez);
+			for (Porteira q : p) { // em cima de uma porteira, encosta do lado dela: o número continua à vista
+				final double qx = cx + k * (q.onde().getX() - mex), qy = cy + k * (q.onde().getZ() - mez), dx = ex - qx, dy = ey - qy, d = Math.hypot(dx, dy);
+				if (d < PLACA) {
+					final double paraOnde = d < 0.5 ? Math.atan2(cy - qy, cx - qx) : Math.atan2(dy, dx);
+					ex = qx + PLACA * Math.cos(paraOnde);
+					ey = qy + PLACA * Math.sin(paraOnde);
+				}
+			}
 			if (ex > x + 8 && ex < x + MAPA_L - 8 && ey > y + 8 && ey < y + livre - 8) {
 				g.pose().pushMatrix();
 				g.pose().translate((float) ex, (float) ey);
@@ -299,11 +307,13 @@ public final class TelaPista extends TelaBase {
 		g.pose().pushMatrix();
 		g.pose().translate((float) x1, (float) y1);
 		g.pose().rotate((float) Math.atan2(y2 - y1, x2 - x1));
+		final boolean cabe = longe > 26;
 		for (int i = 0; i < longe; i += 6)
-			g.fill(i, -1, Math.min(i + 4, longe), 1, cor);
-		if (longe > 26)
-			for (int i = 0; i < 5; i++)
-				g.fill(longe / 2 + i - 2, i - 5, longe / 2 + i - 1, 5 - i, cor);
+			if (!cabe || Math.abs(i + 2 - longe / 2) > 6)
+				g.fill(i, -1, Math.min(i + 4, longe), 1, cor);
+		if (cabe)
+			for (int i = 0; i < 8; i++)
+				g.fill(longe / 2 + i - 4, i / 2 - 4, longe / 2 + i - 3, 4 - i / 2, cor);
 		g.pose().popMatrix();
 	}
 

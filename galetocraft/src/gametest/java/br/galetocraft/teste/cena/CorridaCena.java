@@ -1,9 +1,11 @@
 package br.galetocraft.teste.cena;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.function.IntConsumer;
@@ -442,19 +444,16 @@ public final class CorridaCena implements CenaNoJogo, Reabre {
 		palco.conferir(sombra() != null, "a sombra corre do lado");
 		palco.conferirIgual(1, palco.noServidor(p -> Palco.galetos(p).size()), "mas só na tela: no mundo há um galeto só");
 		final double[] maior = new double[1];
-		final List<String> difs = new ArrayList<>();
+		final Map<Integer, Integer> difs = new TreeMap<>(); // porteira -> quanto na frente
 		correr(900, t -> {
 			if (sombra() != null)
 				maior[0] = Math.max(maior[0], palco.noCliente(mc -> CorridaNaTela.testeSombra().position().distanceTo(mc.player.getRootVehicle().position())));
 			final Integer x = palco.noCliente(mc -> CorridaNaTela.diferenca());
-			if (x != null && (difs.isEmpty() || !difs.getLast().equals("" + x))) {
-				difs.add("" + x);
-				if (difs.size() == 2)
-					palco.foto("corrida_ganhando");
-			}
+			if (x != null && difs.put(palco.noCliente(mc -> CorridaNaTela.feitas()), x) == null && difs.size() == 2)
+				palco.foto("corrida_ganhando");
 		});
 		palco.log("a diferença em cada porteira: " + difs + "; a sombra ficou a até " + maior[0] + " blocos");
-		palco.conferir(difs.size() >= 5 && difs.stream().allMatch(x -> Integer.parseInt(x) < 0), "em cada porteira o relógio diz quanto ela está na frente");
+		palco.conferir(difs.size() >= 5 && difs.values().stream().allMatch(x -> x < 0), "em cada porteira o relógio diz quanto ela está na frente");
 		palco.conferir(maior[0] > 4 && maior[0] < 40, "e a sombra faz a volta dela");
 		final Corrida.Acabou d2 = resultado();
 		palco.conferir(d2.antes() == d1.tempo() && d2.sombra() == d1.tempo() && d2.tempo() < d1.tempo() && d2.venceuASombra() && d2.lugar() == 1, "bateu a própria: " + d2);
@@ -588,7 +587,7 @@ public final class CorridaCena implements CenaNoJogo, Reabre {
 		inglesTambem("corrida_quadro_longe");
 		palco.fazerNoCliente(mc -> {
 			final TelaPista t = (TelaPista) mc.screen;
-			ClientPlayNetworking.send(new Corrida.Correr(t.testeAbrir().pista(), t.testeQuem().id(), java.util.Optional.empty()));
+			ClientPlayNetworking.send(new Corrida.Correr(t.testeAbrir().pista(), t.testeQuem().id(), Optional.empty()));
 		});
 		palco.esperar(6);
 		palco.conferirIgual("", noServidorEsta(), "e o servidor também não aceita");
