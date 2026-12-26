@@ -34,6 +34,11 @@ public final class ModBlocos {
 
 	private ModBlocos() {}
 
+	/** Um bloco de muitos desenhos: na aba do modo criativo aparece um item de cada. */
+	public interface ComDesenhos {
+		List<ItemStack> desenhos();
+	}
+
 	/** Registra um bloco e o item dele com o mesmo nome. */
 	public static <T extends Block> T registrar(String nome, Function<BlockBehaviour.Properties, T> fabrica, BlockBehaviour.Properties propriedades) {
 		return registrar(nome, fabrica, propriedades, new Item.Properties());
@@ -75,7 +80,11 @@ public final class ModBlocos {
 		Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, GaletocraftMod.id("galetocraft"), FabricItemGroup.builder()
 				.title(Textos.t("aba")).icon(() -> new ItemStack(ModItens.PENA_CAPTURA)).displayItems((parametros, saida) -> {
 					ModItens.todos().forEach(saida::accept);
-					TODOS.forEach(saida::accept);
+					for (Block b : TODOS)
+						if (b instanceof ComDesenhos varios)
+							varios.desenhos().forEach(saida::accept);
+						else
+							saida.accept(b);
 					ModItens.OVOS_GALOS.forEach(saida::accept);
 				}).build());
 	}

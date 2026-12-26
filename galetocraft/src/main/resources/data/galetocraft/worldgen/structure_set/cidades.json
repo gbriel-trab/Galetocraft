@@ -43,6 +43,10 @@
 			"weight": 4
 		},
 		{
+			"structure": "galetocraft:cidade_kassena",
+			"weight": 1
+		},
+		{
 			"structure": "galetocraft:cidade_nilo",
 			"weight": 4
 		}

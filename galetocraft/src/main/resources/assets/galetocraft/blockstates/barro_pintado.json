@@ -1,0 +1,79 @@
+{
+  "variants": {
+    "desenho=dentes": {
+      "model": "galetocraft:block/barro/dentes"
+    },
+    "desenho=losangos": {
+      "model": "galetocraft:block/barro/losangos"
+    },
+    "desenho=raios": {
+      "model": "galetocraft:block/barro/raios"
+    },
+    "desenho=xadrez": {
+      "model": "galetocraft:block/barro/xadrez"
+    },
+    "desenho=rede": {
+      "model": "galetocraft:block/barro/rede"
+    },
+    "desenho=cuias": {
+      "model": "galetocraft:block/barro/cuias"
+    },
+    "desenho=asa": {
+      "model": "galetocraft:block/barro/asa"
+    },
+    "desenho=pegadas": {
+      "model": "galetocraft:block/barro/pegadas"
+    },
+    "desenho=riscos": {
+      "model": "galetocraft:block/barro/riscos"
+    },
+    "desenho=branco": {
+      "model": "galetocraft:block/barro/branco"
+    },
+    "desenho=preto": {
+      "model": "galetocraft:block/barro/preto"
+    },
+    "desenho=vermelho": {
+      "model": "galetocraft:block/barro/vermelho"
+    },
+    "desenho=rascunho": {
+      "model": "galetocraft:block/barro/rascunho"
+    },
+    "desenho=preto_baixo_e": {
+      "model": "galetocraft:block/barro/preto_baixo_e"
+    },
+    "desenho=preto_baixo_d": {
+      "model": "galetocraft:block/barro/preto_baixo_d"
+    },
+    "desenho=preto_cima_e": {
+      "model": "galetocraft:block/barro/preto_cima_e"
+    },
+    "desenho=preto_cima_d": {
+      "model": "galetocraft:block/barro/preto_cima_d"
+    },
+    "desenho=preto_ponta": {
+      "model": "galetocraft:block/barro/preto_ponta"
+    },
+    "desenho=preto_bico": {
+      "model": "galetocraft:block/barro/preto_bico"
+    },
+    "desenho=vermelho_baixo_e": {
+      "model": "galetocraft:block/barro/vermelho_baixo_e"
+    },
+    "desenho=vermelho_baixo_d": {
+      "model": "galetocraft:block/barro/vermelho_baixo_d"
+    },
+    "desenho=vermelho_cima_e": {
+      "model": "galetocraft:block/barro/vermelho_cima_e"
+    },
+    "desenho=vermelho_cima_d": {
+      "model": "galetocraft:block/barro/vermelho_cima_d"
+    },
+    "desenho=vermelho_ponta": {
+      "model": "galetocraft:block/barro/vermelho_ponta"
+    },
+    "desenho=vermelho_bico": {
+      "model": "galetocraft:block/barro/vermelho_bico"
+    }
+  }
+}

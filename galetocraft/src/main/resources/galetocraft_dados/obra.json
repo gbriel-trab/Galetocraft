@@ -42,7 +42,7 @@
 		"cauldron": "metal 7", "water_cauldron": "metal 7", "hopper": "metal 5, madeira 8", "bell": "metal 5",
 		"copper_block": "metal 9", "waxed_copper_block": "metal 9", "lightning_rod": "metal 3",
 		"iron_door": "metal 2", "iron_trapdoor": "metal 4", "heavy_weighted_pressure_plate": "metal 2", "tripwire_hook": "metal 1",
-		"galetocraft:galo_do_telhado": "metal 4, madeira 1", "galetocraft:poleiro": "madeira 10, pano 0.2",
+		"galetocraft:barro_pintado": "barro 1", "galetocraft:galo_do_telhado": "metal 4, madeira 1", "galetocraft:poleiro": "madeira 10, pano 0.2",
 		"clay": "barro 4", "decorated_pot": "barro 4", "flower_pot": "barro 1", "gravel": "pedra 1",
 		"quartz_block": "pedra 2", "smooth_quartz": "pedra 2", "quartz_bricks": "pedra 2", "quartz_pillar": "pedra 2", "chiseled_quartz_block": "pedra 2",
 		"glowstone": "luz 4", "sea_lantern": "luz 4", "shroomlight": "luz 4", "redstone_lamp": "luz 4, metal 1", "end_rod": "luz 1", "cave_vines": "luz 0.5", "cave_vines_plant": "luz 0.5", "sea_pickle": "luz 1",

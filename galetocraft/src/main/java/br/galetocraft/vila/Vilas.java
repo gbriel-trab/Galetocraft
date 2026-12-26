@@ -80,6 +80,7 @@ public final class Vilas {
 		Passagem.registrar();
 		LugarBlock.registrar();
 		PlacaBlock.registrar();
+		BarroPintado.registrar();
 		QuadroBlock.registrar();
 		CoisaBlock.registrar();
 		Quadro.registrar();
