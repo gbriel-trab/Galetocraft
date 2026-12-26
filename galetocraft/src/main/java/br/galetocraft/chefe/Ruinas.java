@@ -81,7 +81,7 @@ public final class Ruinas implements ChefeNoMundo {
 	private static final double ALCANCE = 16, REPARA = 13;
 	/** Quantos cantos se olham por segundo atrás de um terreiro, a folga em volta de cada um, e quantos ticks até procurar tudo de novo. */
 	private static final int CANTOS = 40, FOLGA = 3, OUTRA_VEZ = 1200, PASSO = 6;
-	/** O maior desnível entre o terreiro e o pé da construção. */
+	/** O maior desnível entre o terreiro e o pé da parede mais perto dele. */
 	private static final int DEGRAU = 14;
 	private static final List<String> QUALQUER = List.of("#minecraft:is_overworld");
 
@@ -354,14 +354,18 @@ public final class Ruinas implements ChefeNoMundo {
 			if (!Clareira.chegou(mundo, canto, FOLGA))
 				continue;
 			final BlockPos onde = Clareira.escolher(mundo, canto, FOLGA, QUALQUER, false);
-			if (onde == null || l.longe(onde.getX() + 0.5, onde.getZ() + 0.5) < N.daParede() || Math.abs(onde.getY() - Mth.clamp(onde.getY(), l.caixa().minY(), l.caixa().maxY())) > DEGRAU
-					|| !Clareira.serve(mundo, onde))
+			if (onde == null || l.longe(onde.getX() + 0.5, onde.getZ() + 0.5) < N.daParede() || Math.abs(onde.getY() - peDaParede(mundo, l.caixa(), onde)) > DEGRAU || !Clareira.serve(mundo, onde))
 				continue;
 			q.canto = 0;
 			trocar(mundo, new Lugar(l.chave(), l.ruina(), l.caixa(), l.porta(), Optional.of(onde)));
 			return onde;
 		}
 		return null;
+	}
+
+	/** O chão ao pé da parede mais perto deste ponto. A altura da caixa não serve: o Minecraft faz o navio no ar e só depois o assenta. */
+	private static int peDaParede(ServerLevel mundo, BoundingBox c, BlockPos onde) {
+		return mundo.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.clamp(onde.getX(), c.minX() - 1, c.maxX() + 1), Mth.clamp(onde.getZ(), c.minZ() - 1, c.maxZ() + 1));
 	}
 
 	private static void trocar(ServerLevel mundo, Lugar novo) {
@@ -467,6 +471,12 @@ public final class Ruinas implements ChefeNoMundo {
 	public Component nome(String quem) {
 		final String[] p = quem.split(":");
 		return Textos.t(p.length == 3 && p[2].equals("0") ? "ruina.quem.dono" : "ruina.quem.morador");
+	}
+
+	/** A ruína já tem a marca dela. */
+	@Override
+	public boolean noMapa(String quem) {
+		return false;
 	}
 
 	@Override
@@ -631,13 +641,13 @@ public final class Ruinas implements ChefeNoMundo {
 		return chave;
 	}
 
-	/** Uma ruína como a prova a vê: qual é, onde é a porta e o terreiro, a que distância da parede ele fica e os corpos, o dono primeiro. */
-	public record Vista(long chave, String ruina, BlockPos porta, Optional<BlockPos> terreiro, double daParede, List<GaloEntity> corpos) {}
+	/** Uma ruína como a prova a vê: qual é, o meio dela, a porta e o terreiro, a que distância da parede ele fica e os corpos, o dono primeiro. */
+	public record Vista(long chave, String ruina, BlockPos meio, BlockPos porta, Optional<BlockPos> terreiro, double daParede, List<GaloEntity> corpos) {}
 
 	public static List<Vista> testeVer(ServerLevel mundo) {
 		return lugares(mundo).stream().map(l -> {
 			final Quintal q = QUINTAIS.get(l.chave());
-			return new Vista(l.chave(), l.ruina(), l.porta(), l.terreiro(), l.terreiro().map(t -> l.longe(t.getX() + 0.5, t.getZ() + 0.5)).orElse(-1.0),
+			return new Vista(l.chave(), l.ruina(), l.caixa().getCenter(), l.porta(), l.terreiro(), l.terreiro().map(t -> l.longe(t.getX() + 0.5, t.getZ() + 0.5)).orElse(-1.0),
 					q == null ? List.of() : Stream.of(q.corpos).map(Presenca::corpo).filter(java.util.Objects::nonNull).toList());
 		}).toList();
 	}

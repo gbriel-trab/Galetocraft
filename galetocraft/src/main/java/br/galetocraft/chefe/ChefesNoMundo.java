@@ -53,7 +53,13 @@ public final class ChefesNoMundo {
 		return c != null;
 	}
 
-	/** O mapa e a mira podem mostrar este galeto? Só um chefe diz que não. */
+	/** O mapa pode mostrar este galeto? Só um chefe diz que não. */
+	public static boolean noMapa(GaloEntity g) {
+		final ChefeNoMundo c = de(g);
+		return c == null ? g.papel() != Papel.CHEFE : c.noMapa(g.chefe());
+	}
+
+	/** A mira pode dizer quem é este galeto? */
 	public static boolean visivel(GaloEntity g) {
 		final ChefeNoMundo c = de(g);
 		return c == null ? g.papel() != Papel.CHEFE : c.visivel(g.chefe());

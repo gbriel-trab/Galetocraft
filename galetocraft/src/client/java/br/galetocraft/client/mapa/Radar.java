@@ -128,7 +128,7 @@ public final class Radar {
 	/** Os do mato, à solta: a mesma regra do nível na mira (client/NivelNaMira). Cópia de galeto de alguém e rival dos outros não aparecem. */
 	private static boolean mostra(GaloEntity g, LocalPlayer eu) {
 		return g.isAlive() && g.selvagem() && g.papel() != Papel.DESPEDIDA && !g.emRinha() && !g.isDesmaiado() && !g.isLevantando() && g.nivelVisto() > 0
-				&& (!g.papel().rival() || Rivais.ehRival(g, eu)) && ChefesNoMundo.visivel(g);
+				&& (!g.papel().rival() || Rivais.ehRival(g, eu)) && ChefesNoMundo.noMapa(g);
 	}
 
 	private static @Nullable Marca marca(GaloEntity g, Especie especie) {

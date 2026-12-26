@@ -673,9 +673,9 @@ public final class RuinaCena implements CenaNoJogo {
 		palco.conferir(palco.noServidor(p -> p.level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, onde.getX(), onde.getZ()) == onde.getY()), "a céu aberto");
 		if (jaVistas < 2) {
 			final Vec3 meio = Vec3.atBottomCenterOf(onde);
-			final GaloEntity dono = terreiroDe(v.chave()).corpos().getFirst();
-			final double casa = palco.noServidor(p -> (double) dono.getYRot());
-			Vitrines.olhar(palco, meio.add(0, 2, 0), 15, 180 + casa, 5);
+			// de fora para dentro: o terreiro na frente e a construção atrás
+			final double lado = Math.toDegrees(Math.atan2(v.meio().getX() - onde.getX(), v.meio().getZ() - onde.getZ()));
+			Vitrines.olhar(palco, meio.add(0, 2.5, 0), 13, lado, 7);
 			palco.esperar(80);
 			palco.foto(r.id() + "_" + (jaVistas + 1));
 		}
