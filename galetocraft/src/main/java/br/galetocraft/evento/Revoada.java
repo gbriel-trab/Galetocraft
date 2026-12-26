@@ -536,6 +536,7 @@ public final class Revoada {
 			if (c.ocupado)
 				continue;
 			c.g.correr(false);
+			c.g.getNavigation().stop(); // senão quem puxa ainda iria até o fim do trecho que já traçou
 			c.gestoEm = mundo.getGameTime() + 10 + rnd.nextInt(60);
 			if (luta != null) {
 				final Vec3 meio = luta.g.position(), de = c.g.position().subtract(meio).multiply(1, 0, 1);
