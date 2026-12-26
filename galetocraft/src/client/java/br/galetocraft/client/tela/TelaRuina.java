@@ -159,13 +159,11 @@ public class TelaRuina extends TelaBase {
 		premio(g, x0 + QUADRO_L, vagas - 1, mx, my, dica);
 
 		final int baixo = y + ALTURA - 10 - BOTAO_A;
-		botao(g, "lutar", x0, baixo, BOTAO_L, BOTAO_A, Textos.s("ruina.tela.lutar"), !vao.isEmpty(), mx, my, this::lutar);
-		if (toque.ler("lutar_dica", x0, baixo, BOTAO_L, BOTAO_A, mx, my)) {
-			if (vao.isEmpty())
-				dica.add(Textos.s("cadeira.tela.escolha"));
-			else if (a.semXp())
-				dica.add(Textos.s("ruina.tela.sem_xp"));
-		}
+		final boolean sobreLutar = botao(g, "lutar", x0, baixo, BOTAO_L, BOTAO_A, Textos.s("ruina.tela.lutar"), !vao.isEmpty(), mx, my, this::lutar);
+		if (vao.isEmpty() && toque.ler("lutar", x0, baixo, BOTAO_L, BOTAO_A, mx, my))
+			dica.add(Textos.s("cadeira.tela.escolha"));
+		else if (sobreLutar && a.semXp())
+			dica.add(Textos.s("ruina.tela.sem_xp"));
 		final int meio = comecou() ? 92 : 0;
 		if (comecou() && botao(g, "parar", x0 + BOTAO_L + 4, baixo, meio, BOTAO_A, Textos.s("ruina.tela.parar"), true, mx, my, this::parar))
 			dica.add(Textos.s("ruina.tela.parar.dica"));
@@ -213,7 +211,7 @@ public class TelaRuina extends TelaBase {
 		if (sobre) {
 			dica.add(e.nome());
 			dica.add(String.join(" · ", e.elementos().stream().map(el -> el.nome(Textos.Lingua.daTela())).toList()));
-			dica.add(Textos.s(doDono() ? "ruina.tela.dono" : "ruina.tela.atende", (int) Math.round(ruina.vigor())));
+			dica.add(doDono() ? Textos.s("ruina.tela.dono", (int) Math.round(ruina.vigor())) : Textos.s("ruina.tela.atende"));
 		}
 	}
 
