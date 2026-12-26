@@ -110,6 +110,7 @@ public final class CasaCena implements CenaNoJogo {
 
 	/** Põe uma casa a tantos blocos ao sul, virada para quem está no meio do mundo. */
 	private void por(int z) {
+		palco.esperarAte(200, () -> palco.noServidor(p -> p.level().isDarkOutside())); // o relógio pulou para a meia-noite: o céu escurece daí a pouco
 		palco.fazerNoServidor(p -> CasaDaMata.testePor(p, new BlockPos(0, -60, z), 180));
 		palco.conferir(palco.esperarAte(60, () -> ela() != null), "a casa está ali");
 		palco.esperar(10);
