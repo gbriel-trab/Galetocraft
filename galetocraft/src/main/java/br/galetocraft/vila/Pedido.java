@@ -19,6 +19,7 @@ import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Elemento;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.dados.Regras;
+import br.galetocraft.galo.Peso;
 import br.galetocraft.trabalho.Talento;
 import br.galetocraft.trabalho.Talentos;
 import com.google.gson.JsonArray;
@@ -71,9 +72,11 @@ public record Pedido(Coisa coisa, Tipo tipo, @Nullable Elemento elemento, Talent
 	static final int CAPRICHADO, VOLTA;
 	/** Quantas vezes mais entra no sorteio o que nenhum galeto que mora ali sabe fazer. */
 	private static final int FALTANDO;
+	/** Uma espécie serve para um pedido de peso se de cada galeto dela este tanto cabe no que se pede. */
+	private static final double QUASE_TODOS = 0.75;
 	private static final Map<Coisa, Pedido> TODOS = new EnumMap<>(Coisa.class);
 	private static final Map<Tipo, Integer> PAGA = new EnumMap<>(Tipo.class), SORTE = new EnumMap<>(Tipo.class);
-	private static final Map<String, List<Canto>> CANTOS = new HashMap<>(), QUADROS = new HashMap<>(), COPAS = new HashMap<>(), PALCOS = new HashMap<>();
+	private static final Map<String, List<Canto>> CANTOS = new HashMap<>(), QUADROS = new HashMap<>(), COPAS = new HashMap<>(), PALCOS = new HashMap<>(), BALANCAS = new HashMap<>();
 
 	static {
 		final JsonObject o;
@@ -94,6 +97,7 @@ public record Pedido(Coisa coisa, Tipo tipo, @Nullable Elemento elemento, Talent
 		cantos(o.getAsJsonObject("quadro"), QUADROS);
 		cantos(o.getAsJsonObject("copa"), COPAS);
 		cantos(o.getAsJsonObject("palco"), PALCOS);
+		cantos(o.getAsJsonObject("balanca"), BALANCAS);
 		for (JsonElement x : o.getAsJsonArray("pedidos")) {
 			final JsonObject p = x.getAsJsonObject();
 			final Coisa coisa = Coisa.valueOf(p.get("id").getAsString().toUpperCase(Locale.ROOT));
@@ -130,6 +134,11 @@ public record Pedido(Coisa coisa, Tipo tipo, @Nullable Elemento elemento, Talent
 		return PALCOS.getOrDefault(tamanho, List.of());
 	}
 
+	/** Onde a balança pode ficar: o lugar do estrado, com a coluna ao lado; o melhor primeiro. */
+	static List<Canto> daBalanca(String tamanho) {
+		return BALANCAS.getOrDefault(tamanho, List.of());
+	}
+
 	/** Onde a chave da Copa pode ficar, o melhor lugar primeiro. Só as cidades têm uma. */
 	static List<Canto> daCopa(String tamanho) {
 		return COPAS.getOrDefault(tamanho, List.of());
@@ -137,20 +146,24 @@ public record Pedido(Coisa coisa, Tipo tipo, @Nullable Elemento elemento, Talent
 
 	// ---------------------------------------------------------------- quem serve
 
-	/** Um galeto desta espécie dá conta? Aqui só conta o que a espécie sabe sem aprender. */
+	/** Um galeto desta espécie dá conta? Aqui só conta o que a espécie sabe sem aprender; quando é de peso, quase todos os dela têm de caber no que se pede. */
 	public boolean serve(String especie, int nivel) {
 		final Especie e = DadosGaletocraft.get().especie(especie);
 		return e != null && switch (tipo) {
 			case ELEMENTO -> e.elementos().contains(elemento);
 			case TRABALHO -> Talentos.nivel(especie, gesto) >= nivel;
-			case PESO -> e.pesoKg() >= de && e.pesoKg() <= ate;
+			case PESO -> Peso.quantos(e, de, ate) >= QUASE_TODOS;
 			case COLO -> ColoFichas.braco(especie) != null;
 			case CANTO, ENCOMENDA -> true;
 		};
 	}
 
 	public boolean serve(Guardado g, int nivel) {
-		return tipo == Tipo.TRABALHO ? Talentos.nivel(g, gesto) >= nivel : serve(g.especie(), nivel);
+		return switch (tipo) {
+			case TRABALHO -> Talentos.nivel(g, gesto) >= nivel;
+			case PESO -> Peso.cabe(g, de, ate);
+			default -> serve(g.especie(), nivel);
+		};
 	}
 
 	/** Quem vai: o que já está fora com a pessoa, se serve; senão, o primeiro do Bando que serve. Null = ninguém. */

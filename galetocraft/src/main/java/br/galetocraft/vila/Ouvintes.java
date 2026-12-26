@@ -1,5 +1,6 @@
 package br.galetocraft.vila;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -41,6 +42,16 @@ public final class Ouvintes {
 	/** A roda inteira aplaude, cada um no seu tempo. */
 	public static void aplaudir(ServerLevel mundo, Vec3 meio, int ticks) {
 		daRoda(mundo, meio).forEach(p -> p.rotina.acenar(ticks + mundo.getRandom().nextInt(16)));
+	}
+
+	/** Aconteceu uma coisa que vale um comentário: quem está na rua, ali perto, acena, e o mais próximo diz isto. Devolve se havia alguém. */
+	public static boolean reparar(ServerLevel mundo, Vec3 onde, Component fala) {
+		final List<PovoEntity> l = Povo.acordados(mundo).stream().filter(p -> p.rotina != null && p.position().closerThan(onde, RODA)).sorted(Comparator.comparingDouble(p -> p.position().distanceToSqr(onde))).toList();
+		if (l.isEmpty())
+			return false;
+		l.forEach(p -> p.rotina.acenar(50 + mundo.getRandom().nextInt(16)));
+		l.getFirst().dizer(fala);
+		return true;
 	}
 
 	/** Alguém ganhou: os galetos da vila cantam um depois do outro, e quem está na rua acena. */

@@ -1,0 +1,42 @@
+{
+  "block.galetocraft.balanca": ["Balança de galeto", "Galeto scale"],
+  "block.galetocraft.balanca.dica": ["Diz quanto cada galeto pesa e guarda os recordes do mundo.", "Tells what each galeto weighs and keeps the world's records."],
+  "block.galetocraft.balanca.como": ["Ponha no chão, clique e escolha quem sobe.", "Set it on the ground, click it and pick who hops on."],
+
+  "peso.kg": ["%s,%s kg", "%s.%s kg"],
+  "peso.numero": ["%s,%s", "%s.%s"],
+
+  "balanca.nome": ["Balança", "Scale"],
+  "balanca.placa": ["%s, de %s: %s", "%s, brought by %s: %s"],
+
+  "balanca.tela.quem": ["Cada um tem o seu peso. Será que o seu é o mais pesado do mundo? Ou o mais levinho?", "Each one has its own weight. Could yours be the world's heaviest? Or the lightest?"],
+  "balanca.tela.espere": ["Já tem galeto em cima. Espere a sua vez.", "There's a galeto on it. Wait your turn."],
+  "balanca.tela.livro": ["Recordes", "Records"],
+  "balanca.tela.sair": ["Sair", "Leave"],
+  "balanca.tela.primeiro": ["O primeiro do livro!", "First in the book!"],
+  "balanca.tela.maior": ["Mais pesado do mundo!", "World's heaviest!"],
+  "balanca.tela.menor": ["Mais levinho do mundo!", "World's lightest!"],
+  "balanca.tela.ainda": ["O recorde ainda é dele!", "Still holds the record!"],
+  "balanca.tela.empate": ["Igualzinho ao recorde!", "Tied with the record!"],
+  "balanca.tela.falta_maior": ["▲ faltaram %s", "▲ %s short"],
+  "balanca.tela.falta_menor": ["▼ sobraram %s", "▼ %s too much"],
+
+  "balanca.livro.titulo": ["Recordes da balança", "Scale records"],
+  "balanca.livro.voltar": ["Voltar", "Back"],
+  "balanca.livro.oculto": ["Você ainda não viu este galeto.", "You haven't met this galeto yet."],
+  "balanca.livro.natural": ["Costuma pesar %s", "Usually weighs %s"],
+  "balanca.livro.de": ["%s %s: %s, de %s", "%s %s: %s (%s)"],
+  "balanca.livro.vazio": ["Ninguém trouxe um até agora.", "Nobody has brought one yet."],
+
+  "balanca.povo.maior.1": ["Olha só, %s pesa %s! Nunca vi outro assim.", "Look at that, %s weighs %s! Never seen one like it."],
+  "balanca.povo.maior.2": ["%s deu %s! Esse almoça e janta.", "%s hit %s! That one never skips a meal."],
+  "balanca.povo.maior.3": ["Segura o estrado! %s chegou a %s!", "Hold that platform! %s got to %s!"],
+  "balanca.povo.menor.1": ["%s pesa só %s! Cabe no bolso.", "%s weighs only %s! Fits in a pocket."],
+  "balanca.povo.menor.2": ["%s deu %s. Um vento mais forte leva embora!", "%s came to %s. One good gust and it's gone!"],
+  "balanca.povo.menor.3": ["O ponteiro quase não mexeu: %s, %s!", "The needle barely moved: %s, %s!"],
+
+  "comercio.fala.balanca.maior.1": ["Já soube? %s, de %s, pesou %s. É o maior peso de %s do mundo!", "Heard the news? %s, brought by %s, weighed %s. The heaviest %s in the world!"],
+  "comercio.fala.balanca.maior.2": ["Só se fala nisso: a balança quase quebrou com %s, de %s. Deu %s! Ninguém tinha visto %s assim.", "It's the talk of the town: %s, brought by %s, nearly broke the scale. %s! There was never a %s like it."],
+  "comercio.fala.balanca.menor.1": ["Já soube? %s, de %s, pesou só %s. É o menor peso de %s do mundo!", "Heard the news? %s, brought by %s, weighed only %s. The lightest %s in the world!"],
+  "comercio.fala.balanca.menor.2": ["Trouxeram %s para a balança. Quem? %s! Deu %s, e nunca se viu %s assim.", "They brought %s to the scale. Who? %s! It came to %s, and no %s was ever lighter."]
+}

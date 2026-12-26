@@ -39,6 +39,8 @@ public final class LugarMemoria extends BlockEntity {
 	private @Nullable BlockPos copa;
 	/** Onde pôs o caixote do concurso de canto. */
 	private @Nullable BlockPos palco;
+	/** E a balança: o lugar do estrado. */
+	private @Nullable BlockPos balanca;
 
 	// ---- só enquanto o mundo está aberto
 	/** Quem saiu desta casa e está no mundo, cada um na sua vaga (null = está em casa). */
@@ -312,6 +314,7 @@ public final class LugarMemoria extends BlockEntity {
 		quadro = entrada.read("quadro", BlockPos.CODEC).orElse(null);
 		copa = entrada.read("copa", BlockPos.CODEC).orElse(null);
 		palco = entrada.read("palco", BlockPos.CODEC).orElse(null);
+		balanca = entrada.read("balanca", BlockPos.CODEC).orElse(null);
 		lugares = null;
 	}
 
@@ -334,5 +337,7 @@ public final class LugarMemoria extends BlockEntity {
 			saida.store("copa", BlockPos.CODEC, copa);
 		if (palco != null)
 			saida.store("palco", BlockPos.CODEC, palco);
+		if (balanca != null)
+			saida.store("balanca", BlockPos.CODEC, balanca);
 	}
 }
