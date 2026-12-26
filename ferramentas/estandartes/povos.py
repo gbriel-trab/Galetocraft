@@ -75,4 +75,22 @@ def amanha():
     return c
 
 
-TROFEUS = {"povo_estepe": estepe, "povo_nilo": nilo, "povo_edo": edo, "povo_amanha": amanha}
+def kassena():
+    """O celeiro de barro pintado: chapéu de palha, losangos na parede e pedras embaixo, para o rato não subir."""
+    c = Carimbo()
+    c.forma([(16, .6), (18, 3), (24, 8), (30.4, 13), (1.6, 13), (8, 8), (14, 3)])   # o chapéu de palha
+    for x, fim in ((12.6, 7.6), (16, 9.4), (19.4, 24.4)):
+        c.risco([(16 + (x - 16) * .5, 5), (fim if x != 16 else 16, 12)], 1.1, 0)
+    c.forma([(6.4, 14.4), (25.6, 14.4), (27.4, 27), (4.6, 27)])                     # o corpo, mais largo embaixo
+    for x in (9.6, 16, 22.4):                                                       # os losangos
+        c.forma([(x, 15.6), (x + 2.9, 18.9), (x, 22.2), (x - 2.9, 18.9)], 0)
+        c.forma([(x, 17.6), (x + 1.2, 18.9), (x, 20.2), (x - 1.2, 18.9)])
+    c.risco([(5, 23.6), (27, 23.6)], .8, 0)
+    for x in (7.4, 11.7, 16, 20.3, 24.6):                                           # os dentes
+        c.forma([(x - 1.5, 27.2), (x, 24.8), (x + 1.5, 27.2)], 0)
+    for x in (8.2, 16, 23.8):                                                       # as pedras
+        c.bola(x, 29.6, 2.5, 1.7)
+    return c
+
+
+TROFEUS = {"povo_estepe": estepe, "povo_nilo": nilo, "povo_edo": edo, "povo_amanha": amanha, "povo_kassena": kassena}

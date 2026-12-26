@@ -3,6 +3,7 @@ package br.galetocraft;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.junit.jupiter.api.extension.BeforeAllCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
@@ -10,6 +11,7 @@ import org.junit.jupiter.api.extension.ExtensionContext;
 import br.galetocraft.comercio.Pratos;
 import br.galetocraft.registro.ModEntidades;
 import br.galetocraft.registro.ModItens;
+import br.galetocraft.vila.BarroPintado;
 import br.galetocraft.vila.Calcamento;
 import br.galetocraft.vila.ChaoDoLugar;
 import br.galetocraft.vila.PovosDeMentira;
@@ -19,6 +21,9 @@ import net.minecraft.core.MappedRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.Bootstrap;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
 
 /**
  * Liga os registros do Minecraft (blocos, itens, partículas) antes do primeiro teste. Vale para todos, sem anotação nenhuma
@@ -43,7 +48,7 @@ public final class MinecraftLigado implements BeforeAllCallback {
 	 */
 	private static void registrarOsNossos() throws ReflectiveOperationException {
 		final var listas = List.of(BuiltInRegistries.ENTITY_TYPE, BuiltInRegistries.ITEM, BuiltInRegistries.DATA_COMPONENT_TYPE, BuiltInRegistries.MOB_EFFECT,
-				BuiltInRegistries.STRUCTURE_PROCESSOR);
+				BuiltInRegistries.STRUCTURE_PROCESSOR, BuiltInRegistries.BLOCK);
 		for (var l : listas)
 			fechada(l, false);
 		ModEntidades.GALOS.size();
@@ -52,8 +57,20 @@ public final class MinecraftLigado implements BeforeAllCallback {
 		PovosDeMentira.registrarPrato();
 		Calcamento.registrar();
 		ChaoDoLugar.registrar();
+		BarroPintado.registrar();
+		inteiro(BarroPintado.BARRO);
 		for (var l : listas)
 			fechada(l, true);
+	}
+
+	/** De bloco, só o que é parede: nele se encosta escada, porta e prateleira, e sem ele a casa pintada pareceria oca. */
+	private static void inteiro(Block bloco) {
+		bloco.getStateDefinition().getPossibleStates().forEach(e -> {
+			Block.BLOCK_STATE_REGISTRY.add(e);
+			e.initCache();
+		});
+		final Item item = BuiltInRegistries.ITEM.getValue(BuiltInRegistries.BLOCK.getKey(bloco));
+		((BlockItem) item).registerBlocks(Item.BY_BLOCK, item);
 	}
 
 	private static void fechada(Registry<?> lista, boolean sim) throws ReflectiveOperationException {
@@ -61,8 +78,8 @@ public final class MinecraftLigado implements BeforeAllCallback {
 		final var esperando = MappedRegistry.class.getDeclaredField("unregisteredIntrusiveHolders");
 		fechada.setAccessible(true);
 		esperando.setAccessible(true);
-		// só as listas de entidades e de itens guardam quem ainda espera o registro
-		if (lista == BuiltInRegistries.ENTITY_TYPE || lista == BuiltInRegistries.ITEM)
+		// só as listas de entidades, de itens e de blocos guardam quem ainda espera o registro
+		if (lista == BuiltInRegistries.ENTITY_TYPE || lista == BuiltInRegistries.ITEM || lista == BuiltInRegistries.BLOCK)
 			esperando.set(lista, sim ? null : new IdentityHashMap<>());
 		fechada.setBoolean(lista, sim);
 		if (sim)
@@ -73,10 +90,15 @@ public final class MinecraftLigado implements BeforeAllCallback {
 	private static void prender(Registry<?> lista) throws ReflectiveOperationException {
 		final var porValor = MappedRegistry.class.getDeclaredField("byValue");
 		final var prende = Holder.Reference.class.getDeclaredMethod("bindValue", Object.class);
+		final var etiquetas = Holder.Reference.class.getDeclaredField("tags");
 		porValor.setAccessible(true);
 		prende.setAccessible(true);
-		for (var e : ((Map<?, ?>) porValor.get(lista)).entrySet())
+		etiquetas.setAccessible(true);
+		for (var e : ((Map<?, ?>) porValor.get(lista)).entrySet()) {
 			if (!((Holder<?>) e.getValue()).isBound())
 				prende.invoke(e.getValue(), e.getKey());
+			if (etiquetas.get(e.getValue()) == null)
+				etiquetas.set(e.getValue(), Set.of());
+		}
 	}
 }

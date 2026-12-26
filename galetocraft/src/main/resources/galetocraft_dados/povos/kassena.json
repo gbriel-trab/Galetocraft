@@ -1,0 +1,45 @@
+{
+	"_leia": "Os Kassena, da savana entre Burkina Faso e Gana, hoje: as casas de barro que as mulheres pintam em mutirão. Quem mora, como se chama, o que come e o que vende. Escrito à mão; o dono pode mudar. Os textos estão em ferramentas/idiomas/povo_kassena.json; as casas, em ferramentas/vilas/estilos/kassena.py; a roupa, em ferramentas/povos/kassena.py; os desenhos da parede, em ferramentas/gerar_barro.py.",
+	"_campos": {
+		"galetos": "as espécies que moram no poleiro das vilas deste povo; os comuns primeiro",
+		"da_terra": "o que qualquer loja das vilas dele vende mais barato, por ser feito ali",
+		"areia": "true se a vila nasce na areia: o barranco embaixo das casas é de areia, e não de terra",
+		"peso": "de quantas em quantas vezes uma construção sorteada é deste povo (os seis primeiros povos têm 3, 2 e 1)",
+		"gente": "os corpos, na ordem do desenho. Idades: crianca, moca ou moco, adulta ou adulto, velha ou velho",
+		"mulheres": "nomes de gente comum da região: Kadoa, Kachana e Kayè são kassena; os outros são de povos vizinhos, dali mesmo. Nada de nome de caçador de escravo nem com o nome do Criador dentro",
+		"prato": "a comida de gente que só se acha com este povo: fome em meias coxas, e um efeito pequeno por tantos segundos",
+		"bancas": "o que a loja daquele ofício tem sempre aqui, no lugar do que tem nas outras vilas; a quantidade e o preço são os de comercio.json (o prato custa 10 Grãos)"
+	},
+	"galetos": ["espinhoco", "taturico", "castoroco", "libeloco", "faiscoco"],
+	"da_terra": ["galetocraft:to_com_quiabo", "galetocraft:quirera", "galetocraft:abara", "galetocraft:chapeu_de_palha", "galetocraft:lenco_no_pescoco", "galetocraft:barro_pintado", "minecraft:packed_mud", "minecraft:mud_bricks", "minecraft:terracotta", "minecraft:flower_pot", "minecraft:decorated_pot", "minecraft:white_wool", "minecraft:blue_wool", "minecraft:string", "minecraft:honeycomb", "minecraft:pumpkin_seeds"],
+	"areia": false,
+	"peso": {"sitio": 12, "vila": 8, "cidade": 4},
+	"gente": [
+		{"corpo": "kassena_0", "mulher": true, "idade": "adulta"},
+		{"corpo": "kassena_1", "mulher": false, "idade": "adulto"},
+		{"corpo": "kassena_2", "mulher": true, "idade": "moca"},
+		{"corpo": "kassena_3", "mulher": false, "idade": "moco"},
+		{"corpo": "kassena_4", "mulher": true, "idade": "velha"},
+		{"corpo": "kassena_5", "mulher": false, "idade": "velho"},
+		{"corpo": "kassena_6", "mulher": true, "idade": "adulta"},
+		{"corpo": "kassena_7", "mulher": false, "idade": "adulto"},
+		{"corpo": "kassena_8", "mulher": true, "idade": "crianca"},
+		{"corpo": "kassena_9", "mulher": false, "idade": "crianca"},
+		{"corpo": "kassena_10", "mulher": false, "idade": "adulto"},
+		{"corpo": "kassena_11", "mulher": true, "idade": "crianca"}
+	],
+	"mulheres": ["Kadoa", "Kachana", "Kayè", "Poko", "Hado", "Tani", "Talata", "Lariba", "Lamisi", "Azumi", "Asibi", "Lahari", "Zalissa", "Rasmata", "Alima", "Bibata", "Fati", "Salamata", "Zenabo", "Safi", "Maimouna", "Abiba", "Rokia", "Sanata", "Assétou", "Nafissatou", "Ramata", "Kadi", "Fanta", "Djeneba"],
+	"homens": ["Agao", "Anao", "Raogo", "Arzuma", "Larba", "Sibiri", "Lamoussa", "Adongo", "Bukari", "Seydou", "Hamidou", "Lassané", "Ousmane", "Rasmané", "Abdou", "Ali", "Dramane", "Oumarou", "Moumouni", "Tasséré", "Madi", "Kassoum", "Sidiki", "Siaka", "Lamine", "Bila", "Tiga", "Nobila", "Kouka", "Pousga"],
+	"prato": {"id": "to_com_quiabo", "fome": 6, "sustento": 0.7, "efeito": "minecraft:health_boost", "segundos": 60},
+	"bancas": {
+		"bodega": ["minecraft:bundle", "galetocraft:chapeu_de_palha", "minecraft:lead", "minecraft:torch", {"8 minecraft:bamboo": 10}],
+		"quitutes": ["galetocraft:to_com_quiabo", "galetocraft:abara", "galetocraft:angu_reforcado", "minecraft:bread", "galetocraft:pena_cafune"],
+		"racao": ["galetocraft:quirera", "galetocraft:racao_de_treino", "minecraft:hay_block", "minecraft:pumpkin_seeds", "galetocraft:broa_de_fuba"],
+		"raizes": ["galetocraft:cha_de_boldo", "galetocraft:pimenta_malagueta", "minecraft:honey_bottle", "minecraft:honeycomb"],
+		"armarinho": ["galetocraft:lenco_no_pescoco", "galetocraft:chapeu_de_palha", "galetocraft:pena_pintada", "galetocraft:laco_do_ninho", "minecraft:white_wool", {"8 minecraft:blue_wool": 20}],
+		"olaria": ["minecraft:flower_pot", "minecraft:decorated_pot", {"8 galetocraft:barro_pintado": 10}, {"16 minecraft:mud_bricks": 20}, {"16 minecraft:packed_mud": 10}],
+		"garimpo": ["galetocraft:pena_toca", {"8 galetocraft:barro_pintado": 10}, {"16 minecraft:red_dye": 20}, {"16 minecraft:white_dye": 20}, "minecraft:black_dye"],
+		"cordel": ["galetocraft:matraca", "galetocraft:apito_de_taquara", "minecraft:paper", {"2 minecraft:note_block": 20}],
+		"botequim": ["galetocraft:caldo_de_cana", "galetocraft:to_com_quiabo", "galetocraft:cha_de_boldo", "galetocraft:pena_sereno"]
+	}
+}

@@ -30,7 +30,7 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * A loja de cada ofício em foto: de dia, em português na janela grande e em inglês na pequena, e de noite, pela janela.
- * GALETO_LOJA=bodega,cordel só essas; GALETO_LOJA_FOTOS=dia,ingles,noite só esses jeitos. Com GALETO_POVO=estepe são as lojas das vilas
+ * GALETO_LOJA=bodega,cordel só essas; GALETO_LOJA_FOTOS=dia,ingles,noite,nomes só esses jeitos. Com GALETO_POVO=estepe são as lojas das vilas
  * desse povo, com alguém dali atendendo.
  */
 public final class LojasCena implements CenaNoJogo {
@@ -60,7 +60,11 @@ public final class LojasCena implements CenaNoJogo {
 		Ponteiro.emIngles(palco, x -> {
 			if (querem("ingles"))
 				todas(palco, "en", false);
+			if (querem("nomes"))
+				nomesDeTodos(palco, "en");
 		});
+		if (querem("nomes"))
+			nomesDeTodos(palco, "pt");
 		if (querem("noite"))
 			todas(palco, "noite", true);
 		palco.limpar();
@@ -108,9 +112,26 @@ public final class LojasCena implements CenaNoJogo {
 		}
 	}
 
+	/** As prateleiras de todo povo do mundo, sem foto: basta uma loja aberta para medir os nomes de todas. */
+	private static void nomesDeTodos(Palco palco, String jeito) {
+		palco.fazerNoServidor(p -> Comercio.conversar(p, chamar(p, deSempre(Oficio.BODEGA, 0), "fazenda", new BlockPos(9000, 64, 0))));
+		if (!palco.esperarAte(100, () -> palco.tela().equals("TelaLoja"))) {
+			palco.conferir(false, "a loja abre para medir os nomes");
+			return;
+		}
+		for (PovoDoMundo povo : Povos.todos())
+			for (Oficio o : Oficio.values()) {
+				final Banca b = o == Oficio.MORADOR ? null : DadosComercio.get().banca(o, povo.id(), povo.id());
+				if (b != null)
+					nomesCabem(palco, o, b, jeito + " " + povo.id());
+			}
+		palco.fazerNoCliente(mc -> mc.setScreen(null));
+		palco.semNinguem();
+	}
+
 	/** Todo nome que um dia pode aparecer nesta prateleira cabe nela: são dias demais para olhar foto por foto. */
 	private static void nomesCabem(Palco palco, Oficio o, Banca b, String jeito) {
-		final int naRegiao = b.daRegiao().values().stream().mapToInt(List::size).max().orElse(0), largura = !b.trocas().isEmpty() ? 64 : b.sempre().size() + naRegiao + b.gira() <= 6 ? 82 : 60;
+		final int naRegiao = b.daRegiao().values().stream().mapToInt(List::size).max().orElse(0), largura = !b.trocas().isEmpty() ? 64 : b.sempre().size() + naRegiao + b.gira() <= 6 ? 84 : 62;
 		final List<Lote> todos = Stream.of(b.sempre().stream(), b.giram().stream(), b.daRegiao().values().stream().flatMap(List::stream)).flatMap(s -> s).map(DadosComercio.Mercadoria::oque)
 				.collect(Collectors.toCollection(ArrayList::new));
 		Stream.concat(b.trocas().stream(), b.trocasQueGiram().stream()).forEach(t -> {

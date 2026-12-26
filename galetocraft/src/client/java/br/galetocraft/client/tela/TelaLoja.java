@@ -683,7 +683,7 @@ public final class TelaLoja extends TelaBase {
 			linhas(g, nome(v.quer()), cx - w / 4, y + 35, w / 2, 2, !tem ? Terreiro.APAGADO : Mochila.quantos(minecraft.player, v.quer()) >= v.quer().quantos() ? PODE : Terreiro.SUAVE, true);
 			linhas(g, nome(v.oque()), cx + w / 4, y + 35, w / 2, 2, cor, true);
 		} else
-			linhas(g, nome(v.oque()), cx, y + 35, w - 4, 2, cor, true);
+			linhas(g, nome(v.oque()), cx, y + 35, w - 2, 2, cor, true); // a última letra traz o espaço dela: entre dois nomes ainda ficam três pontos
 		if (acesa)
 			dica = dicaDaVaga(v, oque);
 	}

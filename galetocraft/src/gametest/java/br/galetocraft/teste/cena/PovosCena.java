@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
@@ -112,7 +113,8 @@ public final class PovosCena implements CenaNoJogo {
 		palco.conferirIgual(List.of(), naRua.values().stream().filter(r -> !retratos.contains(r)).toList(), estilo + ": quem está na rua é quem mora ou vende ali");
 		palco.conferir(palco.esperarAte(100, () -> palco.noServidor(p -> daRua(AcessoVilas.acordados((ServerLevel) p.level()).stream())).equals(palco.noCliente(mc -> daRua(
 				StreamSupport.stream(mc.level.entitiesForRendering().spliterator(), false).filter(PovoEntity.class::isInstance).map(PovoEntity.class::cast))))), estilo + ": o cliente vê cada um com a cara e o nome dele");
-		palco.conferirIgual(List.of(), palco.noCliente(mc -> todos.stream().map(Pessoa::cara).filter(c -> !c.isEmpty() && PovoRenderer.modelo(PovoRenderer.doMundo(c)) == null).toList()), estilo + ": todo corpo tem desenho");
+		palco.conferirIgual(List.of(), palco.noCliente(mc -> todos.stream().map(Pessoa::cara).filter(c -> !c.isEmpty())
+				.flatMap(c -> c.contains("_aprendiz") ? IntStream.range(0, 3).mapToObj(roupa -> c + "_" + roupa) : Stream.of(c)).filter(c -> PovoRenderer.modelo(PovoRenderer.doMundo(c)) == null).toList()), estilo + ": todo corpo tem desenho");
 
 		final Vila v = palco.noServidor(p -> Vilas.maisPerto((ServerLevel) p.level(), l.praca(), 200));
 		final String nomeDaVila = palco.noServidor(p -> DadosDaVila.nome(estilo, "vila", l.praca(), p.level().getServer().overworld().getSeed()).getString());
@@ -157,13 +159,14 @@ public final class PovosCena implements CenaNoJogo {
 
 	private final Set<String> jaVistos = new java.util.HashSet<>();
 
-	/** Quem passa perto de alguém ouve um bom-dia na língua dessa pessoa. */
+	/** Quem passa perto de alguém ouve um bom-dia na língua dessa pessoa; quem pôs um papel no quadro fala é do pedido. */
 	private void cumprimento(Lugar l, String estilo) {
 		palco.comando("gamemode survival @p");
 		String ouviu = "";
+		final Set<Integer> pediram = new java.util.HashSet<>();
 		for (int vez = 0; vez < 20 && ouviu.isEmpty(); vez++) {
 			final Integer quem = palco.noServidor(p -> AcessoVilas.acordados((ServerLevel) p.level()).stream()
-					.filter(e -> !e.cara().isEmpty() && e.oficio() == Oficio.MORADOR && AcessoVilas.parada(e) && AcessoVilas.companhia(e) == null && l.caixa().isInside(e.blockPosition())).map(e -> {
+					.filter(e -> !e.cara().isEmpty() && !pediram.contains(e.getId()) && e.oficio() == Oficio.MORADOR && AcessoVilas.parada(e) && AcessoVilas.companhia(e) == null && l.caixa().isInside(e.blockPosition())).map(e -> {
 						final Vec3 aqui = e.position().add(Vec3.directionFromRotation(0, e.yBodyRot).scale(3));
 						p.teleportTo(aqui.x, e.getY(), aqui.z);
 						return e.getId();
@@ -172,7 +175,10 @@ public final class PovosCena implements CenaNoJogo {
 				palco.esperar(5);
 				ouviu = palco.noServidor(p -> p.level().getEntity(quem) instanceof PovoEntity e && !e.fala().getString().isEmpty() ? e.povo() + "|" + chave(e.fala()) + "|" + e.fala().getString() : "");
 			}
-			if (ouviu.isEmpty())
+			if (ouviu.contains("|pedido.")) {
+				pediram.add(quem);
+				ouviu = "";
+			} else if (ouviu.isEmpty())
 				Relogio.acelerar(palco, 160);
 		}
 		final String[] o = ouviu.split("\\|");
@@ -304,14 +310,14 @@ public final class PovosCena implements CenaNoJogo {
 
 	// ---------------------------------------------------------------- a estrada
 
-	/** O mascate e quem vende na feira, com a roupa deles, a carga nas costas e a barraca; e o que um mascate do povo traz para trocar. */
+	/** Quem vai para a feira com a barraca enrolada nas costas, e ela armada; e o que um mascate do povo traz para trocar. */
 	private void estrada() {
 		palco.fazerNoCliente(mc -> mc.options.hideGui = true);
 		palco.comando("time set 3000");
 		palco.fazerNoServidor(p -> p.setNoGravity(true));
 		for (boolean armada : new boolean[] { false, true }) {
 			palco.fazerNoServidor(p -> {
-				final List<Oficio> quais = armada ? List.of(Oficio.QUITUTES, Oficio.CORDEL, Oficio.FERRARIA) : List.of(Oficio.MASCATE, Oficio.REGATAO, Oficio.QUITUTES, Oficio.FERRARIA);
+				final List<Oficio> quais = armada ? List.of(Oficio.QUITUTES, Oficio.CORDEL, Oficio.FERRARIA) : List.of(Oficio.BODEGA, Oficio.ARMARINHO, Oficio.QUITUTES, Oficio.FERRARIA);
 				for (int i = 0; i < quais.size(); i++)
 					Passagem.testeVitrine((ServerLevel) p.level(), LojasCena.dali(povo, quais.get(i), i), new Vec3((quais.size() - 1) * 1.7 - i * 3.4, -60, 7.5), 180, armada);
 			});
