@@ -11,8 +11,10 @@ import br.galetocraft.casa.RedeBlock;
 import br.galetocraft.casa.RedeBlock.Parte;
 import br.galetocraft.vila.Oficio;
 import br.galetocraft.entidade.GaloEntity;
+import br.galetocraft.jogador.PenaQueVolta;
 import br.galetocraft.mestre.AssentoEntity;
 import br.galetocraft.teste.mixin.GuiAcesso;
+import br.galetocraft.registro.ModItens;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.captura.EquipeTreinador;
 import net.minecraft.client.CameraType;
@@ -325,6 +327,12 @@ public final class RedeCena implements CenaNoJogo {
 		palco.conferir(palco.noServidor(p -> p.level().isBrightOutside()), "amanheceu");
 		palco.conferir(palco.noServidor(p -> p.position().distanceTo(Vec3.atBottomCenterOf(MEIO)) < 2.5 && Math.abs(p.getY() - Y) < 0.1), "acordo em pé ao lado: " + palco.noServidor(p -> p.position()));
 		palco.conferirIgual(0, copias(), "e o galeto já se levantou");
+		// a pessoa dormiu sem Pena: de manhã o primeiro do Bando traz outra, como na cama
+		palco.conferir(palco.esperarAte(200, () -> palco.noServidor(PenaQueVolta::temPena) || !palco.noServidor(p -> p.level()
+				.getEntitiesOfClass(ItemEntity.class, new AABB(MEIO).inflate(6), i -> i.getItem().is(ModItens.PENA_CAPTURA))).isEmpty()),
+				"quem dormiu na rede sem a Pena recebe a visita que traz outra");
+		palco.comando("give @p galetocraft:pena_captura");
+		palco.conferir(palco.esperarAte(200, () -> copias() == 0), "e a visita vai embora");
 		palco.comando("gamerule minecraft:advance_time false");
 		// a rede cai com a pessoa dormindo
 		palco.comando("time set midnight");
