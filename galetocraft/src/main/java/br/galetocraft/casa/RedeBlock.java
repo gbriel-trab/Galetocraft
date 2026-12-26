@@ -19,6 +19,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -41,6 +42,7 @@ import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.EntityCollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.Nullable;
@@ -72,10 +74,12 @@ public final class RedeBlock extends Block implements AssentoEntity.DeSentar {
 	private static final Map<Parte, Map<Direction, VoxelShape>> CHAO = new EnumMap<>(Map.of(
 			Parte.MEIO, Shapes.rotateHorizontal(box(1, 7, 0, 15, 8.5, 16)),
 			Parte.PE, Shapes.rotateHorizontal(box(2, 7.5, 0, 14, 10, 11)), Parte.CABECA, Shapes.rotateHorizontal(box(2, 7.5, 5, 14, 10, 16))));
+	/** O que segura quem dorme: o corpo fica esticado, acima da barriga do pano. */
+	private static final VoxelShape DE_QUEM_DORME = box(0, 7, 0, 16, 16 * Cochilo.DEITA.y, 16);
 
 	// depois das formas: o jogo as pergunta assim que o bloco nasce
 	public static final RedeBlock REDE = ModBlocos.registrar("rede", RedeBlock::new, BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_RED).strength(0.5f)
-			.sound(SoundType.WOOL).noOcclusion().forceSolidOn().ignitedByLava().pushReaction(PushReaction.DESTROY), ModBlocos.comDica("rede"));
+			.sound(SoundType.WOOL).noOcclusion().forceSolidOn().ignitedByLava().pushReaction(PushReaction.DESTROY), ModBlocos.comDica("rede"), Enrolada::new);
 
 	private static VoxelShape ponta(boolean cabeceira) {
 		final double[][] caixas = { { 1, 8, 0, 15, 13.5, 6 }, { 4, 9.5, 6, 12, 14, 11 }, { 6.5, 12, 11, 9.5, 15.5, 16 } };
@@ -110,30 +114,63 @@ public final class RedeBlock extends Block implements AssentoEntity.DeSentar {
 		return estado.is(BlockTags.FENCES) || estado.is(BlockTags.WALLS) || estado.is(BlockTags.LOGS) || estado.isFaceSturdy(mundo, onde, lado);
 	}
 
-	/**
-	 * Vale clicar num dos apoios ou no chão entre eles: onde houver exatamente três lugares livres em fila, ela se estica. Primeiro na
-	 * direção que atravessa o olhar. A cabeceira fica do lado para onde a pessoa olha.
-	 */
+	/** Onde ela se estica: o lugar do meio e o lado da cabeceira. */
+	private record Vao(BlockPos meio, Direction cabeceira) {}
+
+	/** O item acha o vão sozinho: vale clicar no chão entre os apoios ou em qualquer lado de um deles. */
+	private static final class Enrolada extends BlockItem {
+		private Enrolada(Block bloco, Properties propriedades) {
+			super(bloco, propriedades);
+		}
+
+		@Override
+		public @Nullable BlockPlaceContext updatePlacementContext(BlockPlaceContext onde) {
+			final Vao v = vao(onde);
+			if (v != null)
+				return BlockPlaceContext.at(onde, v.meio(), onde.getClickedFace());
+			if (onde.getPlayer() instanceof ServerPlayer p)
+				p.displayClientMessage(Textos.t("rede.sem_lugar").withStyle(ChatFormatting.GRAY), true);
+			return null;
+		}
+	}
+
+	/** Primeiro a fila que passa pelo lugar clicado, de preferência a que atravessa o olhar; depois as que saem do apoio clicado. */
+	private static @Nullable Vao vao(BlockPlaceContext onde) {
+		final Direction olhar = onde.getHorizontalDirection();
+		final BlockPos aqui = onde.getClickedPos(), clicado = aqui.relative(onde.getClickedFace().getOpposite());
+		Vao v = fila(onde, aqui, olhar.getClockWise());
+		if (v == null)
+			v = fila(onde, aqui, olhar);
+		for (Direction d : new Direction[] { olhar.getClockWise(), olhar.getCounterClockWise(), olhar, olhar.getOpposite() })
+			if (v == null && !onde.replacingClickedOnBlock())
+				v = fila(onde, clicado.relative(d), d);
+		return v;
+	}
+
+	/** Exatamente três lugares livres em fila, com um apoio de cada lado. A cabeceira fica do lado para onde a pessoa olha. */
+	private static @Nullable Vao fila(BlockPlaceContext onde, BlockPos aqui, Direction rumo) {
+		int atras = 0, adiante = 0;
+		while (atras < 3 && livre(onde, aqui.relative(rumo, -atras - 1)))
+			atras++;
+		while (adiante < 3 && livre(onde, aqui.relative(rumo, adiante + 1)))
+			adiante++;
+		if (!livre(onde, aqui) || atras + adiante != 2)
+			return null;
+		final Level mundo = onde.getLevel();
+		final BlockPos a = aqui.relative(rumo, -atras - 1), b = aqui.relative(rumo, adiante + 1);
+		if (!apoio(mundo, a, mundo.getBlockState(a), rumo) || !apoio(mundo, b, mundo.getBlockState(b), rumo.getOpposite()))
+			return null;
+		final boolean avesso = Vec3.directionFromRotation(0, onde.getRotation()).dot(rumo.getUnitVec3()) < 0;
+		return new Vao(aqui.relative(rumo, adiante - 1), avesso ? rumo.getOpposite() : rumo);
+	}
+
 	@Override
 	public @Nullable BlockState getStateForPlacement(BlockPlaceContext onde) {
-		final Direction olhar = onde.getHorizontalDirection();
-		final BlockPos aqui = onde.getClickedPos();
-		for (Direction rumo : new Direction[] { olhar.getClockWise(), olhar }) {
-			int atras = 0, adiante = 0;
-			while (atras < 3 && livre(onde, aqui.relative(rumo, -atras - 1)))
-				atras++;
-			while (adiante < 3 && livre(onde, aqui.relative(rumo, adiante + 1)))
-				adiante++;
-			if (atras + adiante != 2)
-				continue;
-			final BlockPos a = aqui.relative(rumo, -atras - 1), b = aqui.relative(rumo, adiante + 1);
-			if (!apoio(onde.getLevel(), a, onde.getLevel().getBlockState(a), rumo) || !apoio(onde.getLevel(), b, onde.getLevel().getBlockState(b), rumo.getOpposite()))
-				continue;
-			final boolean avesso = onde.getPlayer() != null && rumo != olhar && Vec3.directionFromRotation(0, onde.getPlayer().getYRot()).dot(Vec3.atLowerCornerOf(rumo.getUnitVec3i())) < 0;
-			return defaultBlockState().setValue(FACING, avesso ? rumo.getOpposite() : rumo).setValue(PARTE, Parte.values()[avesso ? adiante : atras]);
+		for (Direction d : new Direction[] { onde.getHorizontalDirection().getClockWise(), onde.getHorizontalDirection() }) {
+			final Vao v = fila(onde, onde.getClickedPos(), d);
+			if (v != null && v.meio().equals(onde.getClickedPos()))
+				return defaultBlockState().setValue(FACING, v.cabeceira());
 		}
-		if (onde.getPlayer() instanceof ServerPlayer p)
-			p.displayClientMessage(Textos.t("rede.sem_lugar").withStyle(ChatFormatting.GRAY), true);
 		return null;
 	}
 
@@ -214,7 +251,8 @@ public final class RedeBlock extends Block implements AssentoEntity.DeSentar {
 
 	@Override
 	protected VoxelShape getCollisionShape(BlockState estado, BlockGetter mundo, BlockPos onde, CollisionContext quem) {
-		return CHAO.get(estado.getValue(PARTE)).get(estado.getValue(FACING));
+		return quem instanceof EntityCollisionContext c && c.getEntity() instanceof LivingEntity v && v.isSleeping() ? DE_QUEM_DORME
+				: CHAO.get(estado.getValue(PARTE)).get(estado.getValue(FACING));
 	}
 
 	@Override

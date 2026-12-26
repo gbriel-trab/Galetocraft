@@ -723,6 +723,24 @@ De tempos em tempos um galeto teimoso deita na saída de uma vila e não sai mai
 
 **Onde mora cada coisa:** números em `mutirao.json`; código em `chefe/Mutirao`, `MutiraoRegras`, `DeTodos` (a barra e as rodas, que servem a qualquer chefe de todos), `Prendas` (o prêmio que espera por quem saiu) e `desafio/Rodas`; tela em `client/tela/TelaDeTodos`; desenhos em `ferramentas/estandartes/mutirao.py`; textos em `ferramentas/idiomas/mutirao_insone.json`.
 
+### O galo que não dorme
+
+Um trovão acordou um Frankocó, e ele esqueceu como se dorme. Por três noites anda de vila em vila, cantando fora de hora. Cansar o coitado é fazer um favor ao mundo inteiro.
+
+1. **Quando vem:** de dez em dez dias, ao anoitecer (a primeira vez, cinco dias depois), a uma das três vilas conhecidas mais perto de alguém. Todos ouvem o trovão.
+2. **Por onde anda:** passa a noite na saída da vila e, quando amanhece, vai a pé para a mais perto em que ainda não esteve, até 1.500 blocos. No mapa, a figurinha dele anda junto. Se alguém chega perto, ele para e espera; não foge de ninguém.
+3. **O cansaço é um só para o mundo todo:** o Vigor de 10 galetos ou, com mais de duas pessoas que já o cansaram, 5 por pessoa. **O que se tira não volta**, nem de uma noite para a outra, nem se a luta foi perdida ou largada no meio. Pode-se tentar quantas vezes quiser, até quatro ao mesmo tempo.
+4. **Quando o cansaço acaba**, ele boceja, vai devagar até o largo da vila, deita e dorme um dia inteiro. Depois canta na hora certa e vai embora.
+5. **Prêmio para todos os que o cansaram**, nem que seja um pouco: uma **rede** para o terreiro, o desenho da touca de dormir para o estandarte, um prato da terra e o nome na placa da vila. Quem não estava no jogo recebe quando voltar.
+6. **Ninguém ajudou?** Na terceira noite ele acha um canto quieto e dorme sozinho. Nada quebra, mas não há prêmio.
+
+- **A teima dele:** os golpes machucam 50% a mais, no nível do time de quem luta.
+- **Quantas Rinhas uma pessoa sozinha precisa** (simulador, 40 vezes cada): 4 com um time comum (de 2 a 6) e cerca de 3 com o elemento certo. Em quatro pessoas, 2 de cada uma.
+
+**A rede** pede exatamente 3 blocos livres entre dois apoios: postes de cerca, muros, troncos ou paredes. Clique num deles, ou no chão entre os dois. Tirou um apoio, ela cai inteira. De noite dorme-se nela sem mudar o lugar de renascer; de dia, senta-se de lado. Um galeto pequeno deita junto (o que estiver no braço ou ao lado, ou o primeiro pequeno do Bando) e volta para onde estava quando a pessoa se levanta. Não tem receita: é prêmio.
+
+**Onde mora cada coisa:** números em `insone.json`; código em `chefe/Insone`, `InsoneRegras`, `Passada` (o andar de um corpo guiado), `NaSaida` (o chão na saída da vila) e `VaiEmbora`; rede em `casa/RedeBlock` e `casa/Cochilo` (modelo por `ferramentas/gerar_rede.py`); desenho em `ferramentas/estandartes/mutirao.py`; textos em `ferramentas/idiomas/mutirao_insone.json`.
+
 ## O que falta
 
 - **Rinha:** todo golpe das 24 espécies funciona por inteiro. Faltam a Rinha entre jogadores e o peso na Rinha (nenhum golpe do jogo depende mais dele).

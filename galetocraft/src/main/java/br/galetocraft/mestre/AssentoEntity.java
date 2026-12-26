@@ -45,9 +45,10 @@ public class AssentoEntity extends Entity {
 		final AssentoEntity a = new AssentoEntity(TIPO, mundo);
 		a.snapTo(p.x, p.y, p.z, giro, 0);
 		mundo.addFreshEntity(a);
-		jogador.setYRot(giro);
-		if (jogador.startRiding(a))
+		if (jogador.startRiding(a)) {
+			jogador.forceSetRotation(giro, false, 0, false); // avisa também a tela da pessoa, que vinha olhando para o assento
 			return true;
+		}
 		a.discard();
 		return false;
 	}

@@ -3,6 +3,7 @@ package br.galetocraft.registro;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.BiFunction;
 import java.util.function.Function;
 
 import br.galetocraft.GaletocraftMod;
@@ -47,9 +48,15 @@ public final class ModBlocos {
 	/** Registra um bloco e o item dele, com as propriedades do item. */
 	public static <T extends Block> T registrar(String nome, Function<BlockBehaviour.Properties, T> fabrica, BlockBehaviour.Properties propriedades,
 			Item.Properties doItem) {
+		return registrar(nome, fabrica, propriedades, doItem, BlockItem::new);
+	}
+
+	/** O mesmo, com um item próprio: o que escolhe sozinho em que lugar o bloco vai. */
+	public static <T extends Block> T registrar(String nome, Function<BlockBehaviour.Properties, T> fabrica, BlockBehaviour.Properties propriedades,
+			Item.Properties doItem, BiFunction<Block, Item.Properties, BlockItem> item) {
 		final T bloco = Registry.register(BuiltInRegistries.BLOCK, GaletocraftMod.id(nome),
 				fabrica.apply(propriedades.setId(ResourceKey.create(Registries.BLOCK, GaletocraftMod.id(nome)))));
-		Registry.register(BuiltInRegistries.ITEM, GaletocraftMod.id(nome), new BlockItem(bloco,
+		Registry.register(BuiltInRegistries.ITEM, GaletocraftMod.id(nome), item.apply(bloco,
 				doItem.useBlockDescriptionPrefix().setId(ResourceKey.create(Registries.ITEM, GaletocraftMod.id(nome)))));
 		TODOS.add(bloco);
 		return bloco;

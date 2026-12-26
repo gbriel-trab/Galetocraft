@@ -130,8 +130,8 @@ def item():
             "elements": elementos, "display": {
                 "gui": {"rotation": [38, 128, 0], "scale": [1.12] * 3}, "ground": {"translation": [0, 2, 0], "scale": [.6] * 3},
                 "fixed": {"rotation": [0, 90, 0], "scale": [1] * 3}, "thirdperson_righthand": {"rotation": [70, 45, 0], "translation": [0, 2.5, 1], "scale": [.6] * 3},
-                "firstperson_righthand": {"rotation": [10, 60, 0], "translation": [0, 3, 0], "scale": [.7] * 3},
-                "firstperson_lefthand": {"rotation": [10, 60, 0], "translation": [0, 3, 0], "scale": [.7] * 3}}}
+                "firstperson_righthand": {"rotation": [8, 55, 0], "translation": [0, 4, 0], "scale": [.42] * 3},
+                "firstperson_lefthand": {"rotation": [8, 55, 0], "translation": [0, 4, 0], "scale": [.42] * 3}}}
 
 
 # ---------------------------------------------------------------- os arquivos do jogo

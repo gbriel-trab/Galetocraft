@@ -41,7 +41,8 @@ public final class Cochilo {
 	 * Medidas com a cabeceira ao norte, a partir do canto do bloco do meio: onde a pessoa se deita (o corpo vai dali 1,52 para o pé), onde se
 	 * senta e onde fica o galeto em cada caso.
 	 */
-	private static final Vec3 DEITA = new Vec3(0.5, 0.8, -0.08), SENTA = new Vec3(0.5, 0.62, 0.2), NO_COLO = new Vec3(0.5, 0.94, 0.86), AO_LADO = new Vec3(0.5, 0.55, 1.2);
+	static final Vec3 DEITA = new Vec3(0.5, 0.8, -0.08);
+	private static final Vec3 SENTA = new Vec3(0.5, 0.62, 0.2), NO_COLO = new Vec3(0.5, 0.94, 0.86), AO_LADO = new Vec3(0.5, 0.55, 1.2);
 
 	/** @param doBando veio do Bando só para isso (se estava no braço ou ao lado, quem o devolve é {@link ColoEMontaria}) */
 	private record Junto(BlockPos meio, UUID galeto, GaloEntity corpo, boolean doBando) {}

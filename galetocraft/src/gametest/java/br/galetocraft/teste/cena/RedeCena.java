@@ -87,6 +87,7 @@ public final class RedeCena implements CenaNoJogo {
 			p.lookAt(EntityAnchorArgument.Anchor.EYES, alvo);
 			p.connection.teleport(pes.x, pes.y, pes.z, p.getYRot(), p.getXRot());
 		});
+		palco.esperar(4); // até a tela responder ao salto, o servidor não atende clique
 		final boolean nele = palco.esperarAte(30, () -> palco.noCliente(mc -> mc.hitResult instanceof BlockHitResult b && b.getBlockPos().equals(bloco)));
 		palco.contexto.getInput().pressKey((Options o) -> o.keyUse);
 		palco.esperar(6);
@@ -165,6 +166,15 @@ public final class RedeCena implements CenaNoJogo {
 		palco.conferirIgual(List.of("nada", "nada", "nada"), fila(), "sem um dos postes ela cai inteira");
 		palco.conferirIgual(1, noChao(), "e larga uma rede só");
 		palco.comando("kill @e[type=item]");
+		// pela frente do poste, que é onde se clica sem pensar: ela acha o vão, para um lado e para o outro
+		palco.comando("give @p galetocraft:rede 2");
+		postes(Blocks.SPRUCE_FENCE, LESTE);
+		for (BlockPos poste : List.of(OESTE, LESTE)) {
+			palco.conferir(clicar(new Vec3(8.5, Y, 3.4), Vec3.atBottomCenterOf(poste).add(0, 0.5, 0.12), poste), "a mira está na frente do poste");
+			palco.conferir(!fila().contains("nada"), "clicando na frente do poste ela também se estica: " + fila());
+			palco.comando("setblock 8 -60 0 air");
+		}
+		palco.comando("kill @e[type=item]");
 		// pelo chão, no meio do vão, e quebrada pela ponta
 		postes(Blocks.SPRUCE_FENCE, LESTE);
 		clicar(new Vec3(8.5, Y, 2.4), new Vec3(8.5, Y, 0.5), MEIO.below());
@@ -212,8 +222,13 @@ public final class RedeCena implements CenaNoJogo {
 		palco.esperar(6);
 	}
 
-	private int copias(UUID galeto) {
-		return palco.noServidor(p -> p.level().getEntitiesOfClass(GaloEntity.class, new AABB(MEIO).inflate(12), g -> true).size());
+	/** Quantas cópias deste galeto há por perto (o que não é de ninguém não conta). */
+	private int copias() {
+		final List<String> perto = palco.noServidor(p -> p.level().getEntitiesOfClass(GaloEntity.class, new AABB(MEIO).inflate(12), g -> true).stream()
+				.map(g -> g.papel() + ":" + onde(g)).toList());
+		if (perto.size() > 1 || !perto.isEmpty() && !perto.getFirst().startsWith("COMPANHIA"))
+			palco.log("por perto: " + perto);
+		return (int) perto.stream().filter(g -> !g.startsWith("MATO")).count();
 	}
 
 	private void dia() {
@@ -230,7 +245,7 @@ public final class RedeCena implements CenaNoJogo {
 		palco.conferir(palco.noServidor(p -> Cochilo.testeJunto(p).isDormindo()), "ele dorme");
 		palco.conferir(palco.noServidor(p -> Colo.de(p) == null), "o braço fica livre");
 		palco.esperar(30);
-		palco.conferirIgual(1, copias(meus.get(0)), "um corpo só: " + palco.noServidor(p -> onde(Cochilo.testeJunto(p))));
+		palco.conferirIgual(1, copias(), "um corpo só: " + palco.noServidor(p -> onde(Cochilo.testeJunto(p))));
 		palco.contexto.getInput().resizeWindow(1600, 900);
 		palco.fazerNoCliente(mc -> mc.options.hideGui = true);
 		Olhar.deFora(palco, 160, 12, 3.2);
@@ -243,7 +258,7 @@ public final class RedeCena implements CenaNoJogo {
 		palco.contexto.getInput().resizeWindow(854, 480);
 		levantar();
 		palco.conferir(palco.esperarAte(30, () -> palco.noServidor(ColoEMontaria::noBraco)), "quando me levanto ele volta para o braço");
-		palco.conferirIgual(0, copias(meus.get(0)), "e não sobra corpo nenhum");
+		palco.conferirIgual(0, copias(), "e não sobra corpo nenhum");
 		palco.conferir(palco.noServidor(p -> p.onGround() && p.position().distanceTo(Vec3.atBottomCenterOf(MEIO)) < 2.5), "fico em pé ao lado da rede");
 
 		// quem anda ao lado volta a andar ao lado
@@ -252,7 +267,7 @@ public final class RedeCena implements CenaNoJogo {
 		clicar(new Vec3(8.5, Y, -1.4), new Vec3(8.5, Y + 0.5, 0.4), MEIO);
 		palco.conferirIgual(Direction.NORTH, palco.noServidor(p -> Direction.fromYRot(p.getYRot())), "pelo outro lado, as pernas ficam para lá");
 		palco.conferirIgual("vagalo", palco.noServidor(p -> Cochilo.testeJunto(p) == null ? "" : Cochilo.testeJunto(p).especie()), "quem andava ao lado também se deita");
-		palco.conferirIgual(1, copias(meus.get(2)), "um corpo só");
+		palco.conferirIgual(1, copias(), "um corpo só");
 		levantar();
 		palco.conferir(palco.esperarAte(40, () -> palco.noServidor(p -> ColoEMontaria.aoLado(p) != null && ColoEMontaria.corpo(p) != null)), "e volta a andar ao lado");
 		palco.fazerNoServidor(ColoEMontaria::recolher);
@@ -269,7 +284,7 @@ public final class RedeCena implements CenaNoJogo {
 		palco.fazerNoServidor(p -> p.stopSleepInBed(true, true));
 		palco.comando("time set noon");
 		palco.esperar(10);
-		palco.conferirIgual(0, copias(meus.get(0)), "levantou, o galeto volta para o Bando");
+		palco.conferirIgual(0, copias(), "levantou, o galeto volta para o Bando");
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
 
 		// só grandes no Bando: a rede é só da pessoa
@@ -296,7 +311,9 @@ public final class RedeCena implements CenaNoJogo {
 		palco.conferir(clicar(new Vec3(9.6, Y, 2.2), new Vec3(9.3, Y + 0.6, 0.6), LESTE.west()), "a mira está na ponta da rede");
 		palco.conferir(palco.noServidor(p -> p.isSleeping() && p.getSleepingPos().orElse(BlockPos.ZERO).equals(MEIO)), "de noite, quem clica se deita");
 		palco.conferirIgual("vagalo", palco.noServidor(p -> Cochilo.testeJunto(p) == null ? "" : Cochilo.testeJunto(p).especie()), "com o galeto no colo");
-		palco.log("a pessoa em " + palco.noServidor(p -> p.position()) + ", ele em " + palco.noServidor(p -> onde(Cochilo.testeJunto(p))));
+		palco.esperar(10);
+		palco.log("a pessoa em " + palco.noServidor(p -> p.position()) + ", na tela em " + palco.noCliente(mc -> mc.player.position()) + ", ele em "
+				+ palco.noServidor(p -> onde(Cochilo.testeJunto(p))));
 		final Vec3 la = palco.noCliente(mc -> mc.player.position()), ca = palco.noServidor(p -> p.position());
 		palco.conferir(la.distanceTo(ca) < 0.05, "no mesmo lugar no servidor e na tela");
 		palco.contexto.getInput().resizeWindow(1600, 900);
@@ -307,7 +324,7 @@ public final class RedeCena implements CenaNoJogo {
 		palco.esperar(5);
 		palco.conferir(palco.noServidor(p -> p.level().isBrightOutside()), "amanheceu");
 		palco.conferir(palco.noServidor(p -> p.position().distanceTo(Vec3.atBottomCenterOf(MEIO)) < 2.5 && Math.abs(p.getY() - Y) < 0.1), "acordo em pé ao lado: " + palco.noServidor(p -> p.position()));
-		palco.conferirIgual(0, copias(null), "e o galeto já se levantou");
+		palco.conferirIgual(0, copias(), "e o galeto já se levantou");
 		palco.comando("gamerule minecraft:advance_time false");
 		// a rede cai com a pessoa dormindo
 		palco.comando("time set midnight");
@@ -317,7 +334,7 @@ public final class RedeCena implements CenaNoJogo {
 		palco.comando("setblock 6 -60 0 air");
 		palco.conferir(palco.esperarAte(10, () -> palco.noServidor(p -> !p.isSleeping())), "a rede caiu: acordo");
 		palco.esperar(3);
-		palco.conferirIgual(0, copias(null), "e o galeto volta para o Bando");
+		palco.conferirIgual(0, copias(), "e o galeto volta para o Bando");
 		palco.comando("time set noon");
 	}
 
@@ -342,6 +359,10 @@ public final class RedeCena implements CenaNoJogo {
 			m.setBlock(new BlockPos(12, Y, 2), Blocks.LANTERN.defaultBlockState(), 2);
 			for (int[] f : new int[][] { { 4, 2 }, { 11, -2 }, { 7, -3 } })
 				m.setBlock(new BlockPos(f[0], Y, f[1]), Blocks.FERN.defaultBlockState(), 2);
+		});
+		palco.esperar(10); // a tela precisa conhecer a rede antes de alguém se deitar nela
+		palco.fazerNoServidor(p -> {
+			final ServerLevel m = p.level();
 			final var gente = Vitrines.gente(m, Oficio.values()[0], 4, Vec3.atBottomCenterOf(MEIO), 0);
 			gente.startSleeping(MEIO);
 			final GaloEntity c = Vitrines.galeto(m, "castoroco", Vec3.atLowerCornerOf(MEIO).add(0.86, 0.94, 0.5), 90, 1);
