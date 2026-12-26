@@ -291,8 +291,8 @@ class Morador extends Rotina {
 	@Override
 	boolean acabouODia(ServerLevel mundo, int hora) {
 		final LugarMemoria praca = casa.praca();
-		if (praca != null && praca.rinha != null && !assistindo && !voltando()) // começou uma Rinha: quem está à toa olha na hora
-			largar();
+		if (praca != null && praca.rinha != null && !assistindo && !voltando() && !nosFundos && praca.rinha.closerThan(eu.position(), PERTO))
+			largar(); // começou uma Rinha: quem está na rua vem ver na hora
 		return !saiDeCasa(mundo, casa, vaga, hora);
 	}
 
