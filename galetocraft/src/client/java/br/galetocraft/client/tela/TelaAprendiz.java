@@ -148,7 +148,7 @@ public class TelaAprendiz extends TelaBase {
 		e.nameTag = null;
 		e.bodyRot = 180 + lado * 12 - 14;
 		e.yRot = Mth.clamp(lado * 24 + 8, -40, 40);
-		e.xRot = -altura * 14;
+		e.xRot = -altura * 14 - (e.quem.endsWith("_0") ? 18 : 0); // o chapéu emprestado tapa os olhos de quem não levanta a cabeça
 		// o topo do chapéu fica a uns pixels da moldura, para qualquer altura de pessoa
 		final float meio = e.alto - (RETRATO_A / 2f - 6) / ESCALA;
 		g.submitEntityRenderState(e, ESCALA, new Vector3f(0, meio, 0), new Quaternionf().rotateZ((float) Math.PI), new Quaternionf(), x, y, x + RETRATO_L, y + RETRATO_A);

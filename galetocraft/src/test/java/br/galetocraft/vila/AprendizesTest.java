@@ -53,6 +53,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 class AprendizesTest {
 	private static final Path DESENHOS = Path.of("src/main/resources/assets/galetocraft");
 	private static final List<String> TAMANHOS = List.of("sitio", "vila", "cidade");
+	/** Quantos passeiam na praça, e quantos moram nas casas, de cada tamanho. */
+	private static final int[] NA_PRACA = { 1, 3, 5 }, NAS_CASAS = { 6, 12, 37 };
 
 	private static Vila vila(int v, String estilo, String tamanho) {
 		return new Vila(new BlockPos(v * 1601 - 200_000, 60 + v % 60, v * -977), estilo, tamanho, Component.empty());
@@ -108,9 +110,9 @@ class AprendizesTest {
 				if (Povos.de(estilo) != null)
 					assertEquals(estilo, quem.povo(), "na vila de um povo ele é dali");
 				final Set<String> nomes = new HashSet<>();
-				for (int i = -8; i < 12; i++) {
-					final Pessoa p = gente.morador(i);
-					assertEquals(i == -8, Aprendizes.ehAprendiz(p.cara()), "só um por vila");
+				for (int i = 0; i < NA_PRACA[v % 3] + NAS_CASAS[v % 3]; i++) {
+					final Pessoa p = gente.morador(i < NA_PRACA[v % 3] ? i - 8 : i - NA_PRACA[v % 3]);
+					assertEquals(i == 0, Aprendizes.ehAprendiz(p.cara()), "só um por vila");
 					assertTrue(nomes.add(NomesDeGente.semTratamento(p.nome())), estilo + " " + v + ": dois " + p.nome().getString());
 				}
 				povos.add(quem.povo());

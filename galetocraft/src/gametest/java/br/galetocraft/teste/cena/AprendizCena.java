@@ -202,7 +202,7 @@ public final class AprendizCena implements CenaNoJogo {
 		palco.conferirIgual(20, palco.noServidor(p -> GerenciadorRinhas.emCampo(p).dele().individuo().nivel()), "no nível do jogador");
 		palco.conferir(nele(AcessoAprendiz::lutando), "ele está na Rinha");
 		palco.conferir(nele(e -> AcessoAprendiz.galeto(e) == null), "e o galeto dele não aparece em dois lugares");
-		palco.esperar(40);
+		esperarVez();
 		palco.foto("rinha");
 		final Vec3 plantado = nele(e -> e.position());
 		Relogio.acelerar(palco, 400);
@@ -282,7 +282,7 @@ public final class AprendizCena implements CenaNoJogo {
 		conversar();
 		aceitar();
 		palco.conferirIgual(3, adversarios().size(), "no quinto encontro são três");
-		palco.esperar(30);
+		esperarVez();
 		palco.foto("quinta_rinha");
 		lutar(true);
 		palco.conferir(palco.esperarAte(400, () -> chave().startsWith("aprendiz.perdeu")), "perdeu a quinta: " + fala());
