@@ -240,6 +240,29 @@ class LinhaSoTest {
 		assertTrue(longos.isEmpty(), "" + longos);
 	}
 
+	/** A balança: na faixa, o convite em quatro linhas e cada resposta numa só; nos botões, no título e em cima do mostrador, o que for (TelaBalanca). */
+	@Test
+	void aBalancaCabeNaFaixa() {
+		final int meio = 123, botao = 72 - 10;
+		final TreeSet<String> longos = new TreeSet<>();
+		for (Lingua l : Lingua.values()) {
+			final java.util.function.Function<String, String> t = k -> l.textos().get("galetocraft.balanca." + k);
+			if (linhas(t.apply("tela.quem"), meio) > 5 || linhas(t.apply("tela.espere"), meio) > 3)
+				longos.add(l + ": o convite ou a espera");
+			for (String r : new String[] { "primeiro", "maior", "menor", "ainda", "empate", "falta_maior", "falta_menor" })
+				cabe(longos, l, t.apply("tela." + r).replace("%s", "88,8 kg"), meio);
+			cabe(longos, l, t.apply("tela.livro"), botao);
+			cabe(longos, l, t.apply("tela.sair"), botao);
+			cabe(longos, l, t.apply("livro.voltar"), 80 - 10);
+			cabe(longos, l, t.apply("livro.natural").replace("%s", "180,0 kg"), 190);
+			for (String quem : new String[] { "maior", "menor" })
+				for (int i = 1; i <= 3; i++) // o balão de quem viu
+					if (linhas(t.apply("povo." + quem + "." + i).replaceFirst("%s", "Quetzalcocó").replace("%s", "180,0 kg"), 160) > 3)
+						longos.add(l + ": " + t.apply("povo." + quem + "." + i));
+		}
+		assertTrue(longos.isEmpty(), "" + longos);
+	}
+
 	/** O velho do Fim: as duas linhas de cada constelação cabem na faixa delas, e os textos da conversa, nos cartões e nos botões (TelaVelho). */
 	@Test
 	void aConversaDoVelhoCabeNosCartoes() {

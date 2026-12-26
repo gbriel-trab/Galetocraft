@@ -54,6 +54,7 @@ Vale para todos os textos de `ferramentas/idiomas/`. O português manda; o ingl�
 | Trio do Papo Furado; o Trio | The Hot Air Trio; the Trio |
 | celeiro; saco furado; plano infalível | barn; torn sack; foolproof plan |
 | concurso de canto; Caixote do Canto | singing contest; Singing Crate |
+| balança; estrado; recorde | scale; platform; record |
 | fôlego (o da nota); desafinar | breath; go off-key |
 | rede | hammock |
 | super eficaz; não é muito eficaz | super effective; not very effective |

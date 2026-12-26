@@ -1,6 +1,7 @@
 package br.galetocraft.galo;
 
 import br.galetocraft.captura.EquipeTreinador.Guardado;
+import br.galetocraft.dados.Atributo;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.texto.Textos;

@@ -83,10 +83,10 @@ public final class BalancaRenderer implements BlockEntityRenderer<BalancaMemoria
 		s.quadrinho = e.quadrinho();
 		s.marca = e.marca(agora);
 		s.afunda = e.afunda(agora);
-		s.emCima = e.peso() > 0;
 		s.parou = e.parou(agora);
 		s.perto = camera.closerThan(e.getBlockPos().getCenter(), CopaRenderer.PERTO);
 		final Minecraft mc = Minecraft.getInstance();
+		s.emCima = e.peso() > 0 && !mc.options.hideGui; // quem está com a tela dela aberta lê o peso na faixa
 		s.naMira = false;
 		if (mc.screen == null && !mc.options.hideGui && mc.hitResult instanceof BlockHitResult b) {
 			final BlockState mirado = mc.level.getBlockState(b.getBlockPos());
@@ -130,7 +130,7 @@ public final class BalancaRenderer implements BlockEntityRenderer<BalancaMemoria
 			CopaRenderer.linha(font, e, pose, fila, Component.literal("kg"), 0, 0, 0.026f, LARGURA);
 			return;
 		}
-		final float meio = RETRATO / 2, x = -LARGURA / 2, largo = LARGURA - RETRATO - 0.03f, cx = LARGURA / 2 - largo / 2;
+		final float meio = RETRATO / 2, x = -LARGURA / 2, largo = LARGURA - RETRATO - 0.05f, cx = LARGURA / 2 - largo / 2 - 0.03f;
 		fila.submitCustomGeometry(pose, RenderTypes.text(TelaBase.figuraId(e.quadrinho.especie())), (p, v) -> {
 			v.addVertex(p, x, -meio, 0).setColor(-1).setUv(0, 0).setLight(e.lightCoords);
 			v.addVertex(p, x, meio, 0).setColor(-1).setUv(0, 1).setLight(e.lightCoords);

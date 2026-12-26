@@ -14,6 +14,7 @@ import br.galetocraft.dados.Golpe;
 import br.galetocraft.dados.Nomes;
 import br.galetocraft.dados.Regras;
 import br.galetocraft.galo.Individuo;
+import br.galetocraft.galo.Peso;
 import br.galetocraft.itens.ItemDeRinha;
 import br.galetocraft.itens.Itens;
 import br.galetocraft.texto.Textos;
@@ -196,14 +197,14 @@ public class TelaGaleto extends TelaBase {
 			ex += font.width(e.nome(lingua)) + 8;
 		}
 
-		// rodapé da página: passiva, peso e ala
-		final String peso = esp.peso(lingua);
+		// rodapé da página: passiva, quanto ele pesa e a ala
+		final String peso = Peso.escrito(lingua, Peso.de(esp, ind));
 		final String alas = esp.alas(lingua);
 		final int yRodape = y + h - 10;
 		g.drawString(font, peso, x, yRodape, TINTA_SUAVE, false);
 		g.drawString(font, alas, x + w - font.width(alas), yRodape, TINTA_SUAVE, false);
 		if (toque.ler("peso", x, yRodape - 1, w, 10, mx, my))
-			dica.addAll(font.split(Textos.t("ficha.peso.dica"), 200));
+			dica.addAll(font.split(Textos.t("ficha.peso.dica", esp.nome(), esp.peso(lingua), Peso.texto(Peso.menor(esp)), Peso.texto(Peso.maior(esp))), 200));
 
 		final List<FormattedCharSequence> passiva = font.split(Component.literal("◆ " + (esp.passiva() == null ? "-" : esp.passiva(lingua))), w);
 		final int yPassiva = yRodape - 6 - passiva.size() * 10;

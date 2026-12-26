@@ -1,6 +1,7 @@
 package br.galetocraft.client.tela;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -8,6 +9,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import br.galetocraft.balanca.Balanca;
+import br.galetocraft.balanca.BalancaBlock;
 import br.galetocraft.balanca.BalancaMemoria;
 import br.galetocraft.balanca.Recordes.Linha;
 import br.galetocraft.balanca.Recordes.Marca;
@@ -16,16 +18,21 @@ import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
+import br.galetocraft.entidade.GaloEntity;
+import br.galetocraft.entidade.Papel;
 import br.galetocraft.galo.Peso;
 import br.galetocraft.registro.BlocoDoTerreiro;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.texto.Textos.Lingua;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
@@ -33,13 +40,21 @@ import org.jspecify.annotations.Nullable;
  * A balança: uma faixa no pé da janela, para o estrado e o mostrador ficarem à vista. À esquerda o Bando, no meio o peso com a régua do mais
  * leve ao mais pesado que um da espécie pode ser, e um botão para o livro do mundo: um quadrinho por espécie, com as duas marcas dela.
  */
-public final class TelaBalanca extends TelaBase {
+public final class TelaBalanca extends TelaBase implements MostraOMundo {
 	private static final int FAIXA_L = 392, FAIXA_A = 78, VAGA = 28, BOTAO_L = 72, BOTAO_A = 18, REGUA = 112;
 	private static final int LIVRO_L = 392, LIVRO_A = 212, COLUNAS = 6, CELULA_L = 61, CELULA_A = 42;
 	/** Uma espécie que a pessoa ainda não viu: só a sombra. */
 	private static final int SOMBRA = 0xFF1A0E08;
 	/** Em quantos ticks o olhar chega na balança. */
 	private static final int OLHA = 12;
+	/** O alto do galinho do mostrador e a altura para onde se olha, em blocos: o meio da janela fica baixo porque a faixa tapa o pé dela. */
+	private static final double MOSTRADOR = 2.4, MIRA = 0.72;
+	/** O máximo que a câmera se afasta, em blocos. */
+	private static final double RECUO = 5;
+	/** Perto assim da câmera, em blocos, qualquer um tapa a cena. */
+	private static final double COLADO = 2;
+	/** Metade da largura da cena, da beira do estrado à da coluna, em blocos. */
+	private static final double CENA = 1.6;
 
 	private final Balanca.Abrir abrir;
 	private final Map<String, Linha> livro = new HashMap<>();
@@ -48,7 +63,9 @@ public final class TelaBalanca extends TelaBase {
 	private @Nullable Guardado quem;
 	private Balanca.@Nullable Pesou deu;
 	private int idade, desde;
-	private boolean lendo, hudAntes, guardouHud;
+	private boolean lendo;
+	private double recuo, recuoAntes;
+	private final VistaLivre vista = new VistaLivre(Minecraft.getInstance().options);
 
 	private TelaBalanca(Balanca.Abrir abrir) {
 		super(Textos.t("balanca.nome"));
@@ -96,18 +113,12 @@ public final class TelaBalanca extends TelaBase {
 	@Override
 	protected void init() {
 		super.init();
-		if (guardouHud)
-			return;
-		hudAntes = minecraft.options.hideGui;
-		minecraft.options.hideGui = true;
-		guardouHud = true;
+		vista.abrir();
 	}
 
 	@Override
 	public void removed() {
-		if (guardouHud)
-			minecraft.options.hideGui = hudAntes;
-		guardouHud = false;
+		vista.fechar();
 		super.removed();
 	}
 
@@ -140,15 +151,50 @@ public final class TelaBalanca extends TelaBase {
 			onClose();
 			return;
 		}
+		recuoAntes = recuo;
+		recuo += (Mth.clamp(longe() - eu.getEyePosition().distanceTo(meio()), 0, RECUO) - recuo) * 0.25;
 		if (idade > OLHA)
 			return;
 		// o olhar vai sozinho para o meio dela, um pouco para o lado da coluna: a faixa não tapa o estrado, nem o alto da janela o mostrador
-		final var lado = balanca().getBlockState().getValue(BlocoDoTerreiro.FACING).getCounterClockWise();
-		final Vec3 la = Vec3.atBottomCenterOf(abrir.onde()).relative(lado, 0.4).add(0, 0.72, 0).subtract(eu.getEyePosition());
+		final Vec3 la = meio().subtract(eu.getEyePosition());
 		final float giro = (float) (Mth.atan2(la.z, la.x) * Mth.RAD_TO_DEG) - 90, desce = (float) -(Mth.atan2(la.y, la.horizontalDistance()) * Mth.RAD_TO_DEG);
 		final float resta = 1f / (OLHA + 1 - idade);
 		eu.setYRot(eu.getYRot() + Mth.wrapDegrees(giro - eu.getYRot()) * resta);
 		eu.setXRot(Mth.lerp(resta, eu.getXRot(), desce));
+	}
+
+	/** Para onde se olha: entre o estrado e a coluna. */
+	private Vec3 meio() {
+		return Vec3.atBottomCenterOf(abrir.onde()).relative(balanca().getBlockState().getValue(BlocoDoTerreiro.FACING).getCounterClockWise(), 0.4).add(0, MIRA, 0);
+	}
+
+	/** Quem está na balança, ou chegando nela. */
+	private @Nullable GaloEntity corpo() {
+		final Vec3 estrado = Vec3.atBottomCenterOf(abrir.onde());
+		final List<GaloEntity> eles = minecraft.level.getEntitiesOfClass(GaloEntity.class, new AABB(abrir.onde()).inflate(2, 1, 2), g -> g.papel() == Papel.PLATEIA);
+		return eles.stream().min(Comparator.comparingDouble(g -> g.distanceToSqr(estrado))).orElse(null);
+	}
+
+	/** De que distância o mostrador e o galeto cabem inteiros acima da faixa, com o campo de visão que a pessoa usa. */
+	private double longe() {
+		final GaloEntity ele = corpo();
+		final double alto = Math.max(MOSTRADOR, ele == null ? 0 : BalancaBlock.TAMPO + ele.getBbHeight()), grosso = ele == null ? 0 : ele.getBbWidth() / 2;
+		return (alto + 0.2 - MIRA) / Math.tan(Math.toRadians(minecraft.options.fov().get()) / 2) + grosso + 0.2;
+	}
+
+	@Override
+	public float recuo(float tick) {
+		return (float) Mth.lerp(tick, recuoAntes, recuo);
+	}
+
+	/** Quem está colado na câmera, ou na frente do estrado e do mostrador. Quem se pesa nunca some. */
+	@Override
+	public boolean tapa(Entity quem) {
+		if (balanca() == null || quem instanceof GaloEntity g && g.papel() == Papel.PLATEIA)
+			return false;
+		final Vec3 olho = minecraft.gameRenderer.getMainCamera().position(), la = meio().subtract(olho).multiply(1, 0, 1), ele = quem.position().subtract(olho).multiply(1, 0, 1);
+		final double longe = la.length(), adiante = ele.dot(la) / longe, meia = quem.getBbWidth() / 2, fora = Math.sqrt(Math.max(0, ele.lengthSqr() - adiante * adiante)) - meia;
+		return ele.length() - meia < COLADO || adiante > 0 && adiante - meia < longe - 0.6 && fora < CENA * adiante / longe;
 	}
 
 	private List<Guardado> bando() {

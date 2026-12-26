@@ -140,7 +140,7 @@ public final class Balanca {
 		return EM_CIMA.get(GlobalPos.of(mundo.dimension(), onde));
 	}
 
-	public static Recordes testeLivro(ServerLevel mundo) {
-		return Recordes.de(mundo);
+	public static void testePesar(ServerPlayer p, BlockPos onde, UUID qual) {
+		pesar(p, onde, qual);
 	}
 }

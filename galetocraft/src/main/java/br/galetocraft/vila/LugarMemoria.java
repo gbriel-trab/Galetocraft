@@ -4,6 +4,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.stream.Stream;
 
+import br.galetocraft.balanca.BalancaBlock;
+import br.galetocraft.balanca.BalancaMemoria;
 import br.galetocraft.desafio.CopaBlock;
 import br.galetocraft.evento.Canto;
 import br.galetocraft.evento.PalcoBlock;
@@ -163,6 +165,24 @@ public final class LugarMemoria extends BlockEntity {
 				continue;
 			PalcoBlock.por(mundo, la.onde(), la.frente(), estilo, getBlockPos());
 			palco = la.onde();
+			setChanged();
+			return;
+		}
+	}
+
+	/** E uma balança, com o estrado virado para o largo e lugar dos dois lados: a coluna de um, e do outro o galeto que chega. */
+	void porABalanca(ServerLevel mundo) {
+		if (!ehAPraca() || balanca != null || vila() == null)
+			return;
+		for (Pedido.Canto c : Pedido.daBalanca(tamanho)) {
+			final QuadroMemoria.Lugar la = QuadroMemoria.noMundo(this, c);
+			final BlockPos coluna = BalancaBlock.coluna(la.onde(), la.frente()), chega = la.onde().relative(la.frente().getClockWise());
+			if (!Stream.of(la.onde(), coluna, chega, la.onde().relative(la.frente())).allMatch(p -> QuadroMemoria.livre(mundo, p)))
+				continue;
+			BalancaBlock.por(mundo, la.onde(), la.frente());
+			if (mundo.getBlockEntity(la.onde()) instanceof BalancaMemoria m)
+				m.nasceu(getBlockPos());
+			balanca = la.onde();
 			setChanged();
 			return;
 		}

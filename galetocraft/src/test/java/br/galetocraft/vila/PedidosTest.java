@@ -24,6 +24,7 @@ import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.dados.Regras;
 import br.galetocraft.galo.Individuo;
+import br.galetocraft.galo.Peso;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.texto.Textos.Lingua;
 import br.galetocraft.trabalho.Talentos;
@@ -157,11 +158,55 @@ class PedidosTest {
 		assertEquals(salambrasa, Pedido.de(Coisa.FORNO).quemVai(bando, null, 1), "o forno quer Fogo");
 		assertEquals(castoroco, Pedido.de(Coisa.PAREDE).quemVai(bando, null, 1), "a parede quer quem sabe de obra");
 		assertEquals(frankoco, Pedido.de(Coisa.PAREDE).quemVai(bando, frankoco, 2), "quem já está fora e serve vai na frente");
-		assertEquals(castoroco, Pedido.de(Coisa.PONTE).quemVai(bando, null, 1), "a ponte quer dez quilos ou mais");
+		assertEquals(castoroco, Pedido.de(Coisa.PONTE).quemVai(bando, null, 1), "a ponte quer nove quilos ou mais");
 		assertEquals(vagalo, Pedido.de(Coisa.PIPA).quemVai(bando, null, 1), "a pipa quer alguém leve");
 		assertNull(Pedido.de(Coisa.CISTERNA).quemVai(bando, null, 1), "ninguém ali é de Água");
 		assertEquals(vagalo, Pedido.de(Coisa.BANCO).quemVai(bando, frankoco, 1), "um grande não cabe no braço");
 		assertEquals(frankoco, Pedido.de(Coisa.SINO).quemVai(bando, frankoco, 1), "todo galeto canta");
+	}
+
+	/** No largo cada coisa tem o seu lugar: a balança, com a coluna de um lado e quem chega do outro, não encosta em nada que já fica ali. */
+	@Test
+	void aBalancaTemLugarSoDela() {
+		for (String tamanho : TAMANHOS) {
+			final List<Pedido.Canto> dela = Pedido.daBalanca(tamanho), outros = new ArrayList<>(Pedido.doPalco(tamanho));
+			assertTrue(dela.size() >= 3, tamanho + ": três lugares, para o caso de um deles estar ocupado");
+			outros.addAll(Pedido.cantos(tamanho, false));
+			Stream.of(Pedido.cantos(tamanho, true), Pedido.daCopa(tamanho)).flatMap(List::stream).forEach(o -> { // estes dois têm três de largura
+				for (int i = -1; i <= 1; i++)
+					outros.add(new Pedido.Canto(o.x() + i * o.frente().getClockWise().getStepX(), o.z() + i * o.frente().getClockWise().getStepZ(), o.frente()));
+			});
+			for (Pedido.Canto c : dela) {
+				final Direction lado = c.frente().getClockWise();
+				assertTrue(Math.hypot(c.x(), c.z()) > 9.5, "fora da roda da Rinha: " + c);
+				for (int i = -1; i <= 1; i++) {
+					final int x = c.x() + i * lado.getStepX(), z = c.z() + i * lado.getStepZ();
+					assertTrue(Math.abs(x) <= METADE.get(tamanho)[0] && Math.abs(z) <= METADE.get(tamanho)[1], "fora do largo: " + c);
+					assertTrue(PASSAGENS.get(tamanho).stream().noneMatch(p -> Math.abs(p[0] - x) <= 2 && Math.abs(p[1] - z) <= 2), tamanho + ": na boca de uma rua " + c);
+					assertTrue(outros.stream().noneMatch(o -> Math.max(Math.abs(o.x() - x), Math.abs(o.z() - z)) < 2), tamanho + ": " + c + " encosta em outra coisa do largo");
+				}
+			}
+		}
+	}
+
+	/** Pedido de peso olha o peso daquele galeto; e, quando a espécie "serve", quase todos os dela servem mesmo. */
+	@Test
+	void oPesoEDeCadaUm() {
+		final RandomSource sorte = RandomSource.create(9);
+		for (Pedido p : Pedido.todos().stream().filter(x -> x.tipo() == Tipo.PESO).toList())
+			for (Especie e : DadosGaletocraft.get().especies()) {
+				int cabem = 0;
+				for (int i = 0; i < 1000; i++) {
+					final Guardado g = new Guardado(new UUID(i, 3), e.id(), Individuo.novo(e, sorte, 10));
+					final double kg = Peso.de(e, g.individuo()) / 10.0;
+					assertEquals(kg >= p.de() - 1e-9 && kg <= p.ate() + 1e-9, p.serve(g, 1), e.id() + " de " + kg + " kg em " + p.coisa().id());
+					cabem += p.serve(g, 1) ? 1 : 0;
+				}
+				if (p.serve(e.id(), 1))
+					assertTrue(cabem > 700, p.coisa().id() + " conta com " + e.id() + ", mas só " + cabem + " de cada mil servem");
+				else
+					assertTrue(cabem < 800, p.coisa().id() + " não conta com " + e.id() + ", e " + cabem + " de cada mil servem");
+			}
 	}
 
 	private static Bilhete bilhete(Coisa c) {

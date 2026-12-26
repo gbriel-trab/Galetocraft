@@ -42,8 +42,8 @@ public final class BalancaMemoria extends BlockEntity {
 	private int peso, antes;
 	private long desde;
 	private @Nullable UUID quem;
-	/** Só no cliente: o último quilo que o ponteiro passou. */
-	private int quilo;
+	/** Só no cliente: o último quilo que o ponteiro passou, e quantos estalos já deu. */
+	private int quilo, estalos;
 
 	public BalancaMemoria(BlockPos onde, BlockState estado) {
 		super(TIPO, onde, estado);
@@ -108,8 +108,10 @@ public final class BalancaMemoria extends BlockEntity {
 	void estalar() {
 		final long agora = level.getGameTime();
 		final int novo = (int) Math.floor(marca(agora) / 10);
-		if (novo != quilo && peso > 0 && !parou(agora))
+		if (novo != quilo && peso > 0 && !parou(agora)) {
+			estalos++;
 			level.playLocalSound(worldPosition, SoundEvents.NOTE_BLOCK_HAT.value(), SoundSource.BLOCKS, 0.3f, 1.1f + 0.7f * (float) afunda(agora), false);
+		}
 		quilo = novo;
 	}
 
@@ -125,7 +127,12 @@ public final class BalancaMemoria extends BlockEntity {
 
 	/** De 0 a 1, com o balanço de uma balança de mola: passa do ponto, volta e vai parando. */
 	static double anda(double t) {
-		return t <= 0 ? 0 : t >= 1 ? 1 : 1 - Math.exp(-6 * t) * Math.cos(9 * t);
+		return t <= 0 ? 0 : t >= 1 ? 1 : 1 - (1 - t) * Math.exp(-5 * t) * Math.cos(9 * t);
+	}
+
+	/** Só para as provas: a máquina de teste não tem placa de som. */
+	public int testeEstalos() {
+		return estalos;
 	}
 
 	private void mudou() {

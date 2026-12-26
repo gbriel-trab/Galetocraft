@@ -1,6 +1,5 @@
 package br.galetocraft.balanca;
 
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -81,7 +80,7 @@ public final class Recordes extends SavedData {
 		}
 	}
 
-	private static final Codec<Recordes> CODEC = RecordCodecBuilder.create(i -> i.group(Linha.CODEC.listOf().optionalFieldOf("linhas", List.of()).forGetter(r -> List.copyOf(r.linhas.values())),
+	static final Codec<Recordes> CODEC = RecordCodecBuilder.create(i -> i.group(Linha.CODEC.listOf().optionalFieldOf("linhas", List.of()).forGetter(r -> List.copyOf(r.linhas.values())),
 			Novidade.CODEC.optionalFieldOf("novidade").forGetter(r -> Optional.ofNullable(r.novidade))).apply(i, Recordes::new));
 	private static final SavedDataType<Recordes> TIPO = new SavedDataType<>("galetocraft_balanca", Recordes::new, CODEC, null);
 
@@ -89,7 +88,7 @@ public final class Recordes extends SavedData {
 	private final Map<String, Linha> linhas = new HashMap<>();
 	private @Nullable Novidade novidade;
 
-	private Recordes() {}
+	Recordes() {}
 
 	private Recordes(List<Linha> lidas, Optional<Novidade> novidade) {
 		lidas.forEach(l -> linhas.put(l.especie(), l));
@@ -151,16 +150,6 @@ public final class Recordes extends SavedData {
 	public static @Nullable Novidade novidade(ServerLevel mundo, int dias) {
 		final Novidade n = de(mundo).novidade;
 		return n != null && Dia.hoje(mundo) - n.dia() <= dias ? n : null;
-	}
-
-	static List<Marca> dasPessoas(List<Linha> linhas) {
-		final List<Marca> l = new ArrayList<>();
-		linhas.forEach(x -> {
-			x.maior().ifPresent(l::add);
-			x.menor().ifPresent(l::add);
-		});
-		l.removeIf(m -> m.quem().isEmpty());
-		return l;
 	}
 
 	void esquecer() {

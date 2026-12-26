@@ -32,7 +32,7 @@ import org.jspecify.annotations.Nullable;
  * povo pediu, a corda em que a nota se equilibra e o placar. A chance de desafinar não aparece em número: a corda afina e balança mais a cada
  * fôlego.
  */
-public final class TelaCanto extends TelaBase {
+public final class TelaCanto extends TelaBase implements MostraOMundo {
 	private static final CantoRegras N = CantoRegras.N;
 	/** A inscrição. */
 	private static final int LARGURA = 320, ALTURA = 198, CARTA_L = 94, CARTA_A = 58, VAGA = 36;
@@ -56,7 +56,8 @@ public final class TelaCanto extends TelaBase {
 	private @Nullable UUID quem;
 	/** O que quem julga já respondeu a este fôlego. */
 	private @Nullable Decisao mandei;
-	private boolean saindo, teclado, guardouHud, hudAntes;
+	private boolean saindo, teclado;
+	private final VistaLivre vista = new VistaLivre(Minecraft.getInstance().options);
 
 	private TelaCanto(Canto.@Nullable Abrir abrir, Canto.@Nullable Estado agora) {
 		super(Textos.t("canto.nome"));
@@ -83,9 +84,9 @@ public final class TelaCanto extends TelaBase {
 	}
 
 	/** Quem passa colado em quem julga taparia o palco inteiro: durante o concurso, não aparece. Os que cantam ficam mais longe que isso. */
-	public static boolean some(Entity quem) {
-		final Minecraft mc = Minecraft.getInstance();
-		return mc.screen instanceof TelaCanto t && t.agora != null && mc.player != null && quem.distanceToSqr(mc.player) < COLADO * COLADO;
+	@Override
+	public boolean tapa(Entity quem) {
+		return agora != null && minecraft.player != null && quem.distanceToSqr(minecraft.player) < COLADO * COLADO;
 	}
 
 	private void mudou(Canto.Estado e) {
@@ -117,18 +118,13 @@ public final class TelaCanto extends TelaBase {
 
 	/** Durante o concurso, a barra do jogo, a mira e a conversa saem da frente. */
 	private void esconderOJogo() {
-		if (agora == null || guardouHud)
-			return;
-		hudAntes = minecraft.options.hideGui;
-		minecraft.options.hideGui = true;
-		guardouHud = true;
+		if (agora != null)
+			vista.abrir();
 	}
 
 	@Override
 	public void removed() {
-		if (guardouHud)
-			minecraft.options.hideGui = hudAntes;
-		guardouHud = false;
+		vista.fechar();
 		super.removed();
 	}
 
