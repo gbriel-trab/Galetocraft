@@ -125,14 +125,14 @@ def carregar_animacao(caminho, nome):
 
 
 # ---------------- montagem das faces ----------------
-def faces_do_modelo(geo, anim=None, ocultos=(), sem_planos=False):
+def cubos_do_modelo(geo, anim=None, ocultos=(), sem_planos=False):
+    """Cada cubo como (osso, (A, b), canto menor, canto maior, {face: retângulo da textura}); o ponto p do cubo fica em A·p + b."""
     g = geo["minecraft:geometry"][0]
     anim = anim or {}
     ossos = {b["name"]: b for b in g["bones"]}
     filhos = {}
     for b in g["bones"]:
         filhos.setdefault(b.get("parent"), []).append(b["name"])
-    faces = []
 
     def andar(nome, M):
         b = ossos[nome]
@@ -161,17 +161,17 @@ def faces_do_modelo(geo, anim=None, ocultos=(), sem_planos=False):
                         for k, f in uv.items()}
             else:
                 rets = uv_caixa(uv[0], uv[1], s, c.get("mirror", b.get("mirror", False)))
-            for face, ret in rets.items():
-                if abs(ret[2] - ret[0]) < 1e-6 or abs(ret[3] - ret[1]) < 1e-6:
-                    continue
-                pts = [Mc[0] @ np.array(canto(face, de, ate, u, v), float) + Mc[1] for u, v in ((0, 0), (1, 0), (0, 1))]
-                faces.append((pts, ret, Mc[0] @ np.array(NORMAL[face], float)))
+            yield nome, Mc, de, ate, {f: r for f, r in rets.items() if abs(r[2] - r[0]) >= 1e-6 and abs(r[3] - r[1]) >= 1e-6}
         for f in filhos.get(nome, []):
-            andar(f, Mn)
+            yield from andar(f, Mn)
 
     for raiz in filhos.get(None, []):
-        andar(raiz, (np.eye(3), np.zeros(3)))
-    return faces
+        yield from andar(raiz, (np.eye(3), np.zeros(3)))
+
+
+def faces_do_modelo(geo, anim=None, ocultos=(), sem_planos=False):
+    return [([M[0] @ np.array(canto(face, de, ate, u, v), float) + M[1] for u, v in ((0, 0), (1, 0), (0, 1))], ret, M[0] @ np.array(NORMAL[face], float))
+            for _, M, de, ate, rets in cubos_do_modelo(geo, anim, ocultos, sem_planos) for face, ret in rets.items()]
 
 
 def tom_minecraft(n):

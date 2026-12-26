@@ -10,6 +10,7 @@ import java.util.UUID;
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.captura.Descobertas;
 import br.galetocraft.captura.EquipeTreinador;
+import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.chefe.VelhoDoFim;
 import br.galetocraft.chefe.VelhoDoFim.Livro;
 import br.galetocraft.chefe.VelhoEntity;
@@ -27,6 +28,7 @@ import br.galetocraft.rinha.EventosRinha;
 import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.rinha.Trofeus;
 import br.galetocraft.texto.Textos;
+import br.galetocraft.trabalho.obra.Plantas;
 import br.galetocraft.vila.PovoDoMundo;
 import br.galetocraft.vila.Povos;
 import br.galetocraft.vila.Vilas;
@@ -484,6 +486,10 @@ public final class VelhoDoFimCena implements CenaNoJogo {
 		palco.fazerNoCliente(mc -> mc.gui.getChat().clearMessages(true));
 		palco.conferir(palco.noServidor(p -> p.level().getBlockState(aqui).is(EnfeitesDoVelho.RODA) && p.level().getBlockState(aqui.offset(0, 1, 2)).is(EnfeitesDoVelho.MANTO)), "os dois enfeites ficam no lugar");
 		Ponteiro.telaGrande(palco, () -> palco.foto("4_enfeites"));
+		palco.fazerNoServidor(p -> p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(EnfeitesDoVelho.MANTO)));
+		palco.esperar(20);
+		Ponteiro.telaGrande(palco, () -> palco.foto("4_manto_na_mao"));
+		palco.fazerNoServidor(p -> p.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY));
 		palco.fazerNoServidor(p -> {
 			for (BlockPos b : BlockPos.betweenClosed(aqui.offset(-3, -1, -5), aqui.offset(3, 3, 3)))
 				p.level().setBlockAndUpdate(b, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
@@ -562,22 +568,40 @@ public final class VelhoDoFimCena implements CenaNoJogo {
 	private void presente() {
 		palco.fazerNoServidor(p -> {
 			p.getInventory().clearContent();
-			VelhoDoFim.testeLivro(p, new Livro(N.escolha() - 1, List.of(), false, 0, -1, -1, 0, true));
+			br.galetocraft.trabalho.obra.Livro.testeEsquecer(p);
+			VelhoDoFim.testeLivro(p, new Livro(2 * N.escolha() - 1, List.of(), false, 0, -1, -1, 0, true)); // com esta, dois presentes esperando
 		});
 		if (!abrir())
 			return;
 		botao("rinha");
 		suaVez();
 		palco.fazerNoServidor(p -> GerenciadorRinhas.testeAcabar(p, EventosRinha.Fim.VITORIA));
-		palco.conferir(palco.esperarAte(1200, () -> palco.tela().equals("TelaVelho")), "na terceira vitória, a conversa volta sozinha");
+		palco.conferir(palco.esperarAte(1200, () -> palco.tela().equals("TelaVelho")), "na vitória que rende presente, a conversa volta sozinha");
 		if (!palco.tela().equals("TelaVelho"))
 			return;
 		palco.conferirIgual("PRESENTE", palco.noCliente(mc -> ((TelaVelho) mc.screen).testeFolha()), "já na folha dos presentes");
-		final List<ItemStack> l = conversa().presentes();
-		palco.conferirIgual(3, l.size(), "três para escolher: " + l);
+		final List<String> bando = palco.noServidor(p -> EquipeTreinador.de(p).equipe().stream().map(Guardado::especie).toList());
+		palco.conferirIgual(2, conversa().presentes().size(), "duas coisas para escolher: " + conversa().presentes());
+		palco.conferirIgual(bando.getFirst(), conversa().estatua(), "e a estátua do primeiro do Bando");
+		palco.esperar(40); // a figura da estátua se monta fora da linha do jogo
 		Ponteiro.telaGrande(palco, () -> palco.foto("6_presentes"));
+		botao("levar2");
+		palco.conferir(palco.esperarAte(40, () -> livro().escolhidos() == 1), "escolhida a estátua");
+		palco.conferir(palco.noServidor(p -> br.galetocraft.trabalho.obra.Livro.tem(p, Plantas.estatua(bando.getFirst()))), "a planta dela está no Livro de Plantas");
+		palco.conferir(palco.esperarAte(20, () -> palco.noCliente(mc -> mc.screen instanceof TelaVelho t && t.testeFolha().equals("PRESENTE"))), "com outro presente esperando, a folha continua aberta");
+		palco.conferirIgual(bando.get(1), conversa().estatua(), "agora com a estátua do segundo");
+		palco.esperar(40);
+		Ponteiro.telaGrande(palco, () -> palco.foto("6_outra_estatua"));
+
+		palco.fazerNoServidor(p -> bando.forEach(e -> br.galetocraft.trabalho.obra.Livro.ganharEstatua(p, e)));
+		palco.fazerNoCliente(mc -> mc.setScreen(null));
+		if (!abrir())
+			return;
+		final List<ItemStack> l = conversa().presentes();
+		palco.conferirIgual(3, l.size(), "quem já tem a estátua do Bando inteiro escolhe entre três coisas: " + l);
+		palco.conferirIgual("", conversa().estatua(), "e nenhuma estátua");
 		botao("levar1");
-		palco.conferir(palco.esperarAte(40, () -> livro().escolhidos() == 1), "escolhido");
+		palco.conferir(palco.esperarAte(40, () -> livro().escolhidos() == 2), "escolhido");
 		palco.conferirIgual(l.get(1).getCount(), palco.noServidor(p -> p.getInventory().countItem(l.get(1).getItem())), "o presente está na mochila");
 		palco.conferir(palco.esperarAte(20, () -> palco.noCliente(mc -> mc.screen instanceof TelaVelho t && t.testeFolha().equals("CONVERSA"))), "e a tela volta para a conversa");
 		palco.conferirIgual(0, palco.noServidor(p -> p.getInventory().countItem(l.get(0).getItem()) + p.getInventory().countItem(l.get(2).getItem())), "só um dos três");

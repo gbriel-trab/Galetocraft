@@ -3,6 +3,7 @@ package br.galetocraft.trabalho.obra;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.stream.Stream;
 
 import com.mojang.serialization.Codec;
 
@@ -21,8 +22,8 @@ import net.minecraft.world.entity.player.Player;
 import org.jspecify.annotations.Nullable;
 
 /**
- * O Livro de Plantas de cada pessoa: as casas que ela mediu pelas vilas do mundo, cada uma na cor em que a viu primeiro. As do começo
- * todo mundo conhece. Quem está no modo criativo levanta qualquer uma.
+ * O Livro de Plantas de cada pessoa: as casas que ela mediu pelas vilas do mundo, cada uma na cor em que a viu primeiro, e as estátuas de
+ * galeto que ganhou. As do começo todo mundo conhece. Quem está no modo criativo levanta qualquer uma.
  */
 public final class Livro {
 	private static final Codec<Map<String, String>> CODEC = Codec.unboundedMap(Codec.STRING, Codec.STRING);
@@ -71,14 +72,23 @@ public final class Livro {
 		return dela != null && todas.contains(dela) ? dela : todas.getFirst();
 	}
 
-	/** Quantas deste povo ela já tem (null = de todos). As do começo não contam: ninguém as procura. */
+	/** Quantas deste povo ela já tem (null = de todos). As do começo não contam: ninguém as procura. As estátuas se contam à parte. */
 	public static int quantas(Player quem, @Nullable String povo) {
-		return (int) Plantas.todas().stream().filter(f -> !f.doComeco() && (povo == null || f.povo().equals(povo)) && tem(quem, f.id())).count();
+		return (int) deste(povo).filter(f -> tem(quem, f.id())).count();
 	}
 
 	/** Quantas há para achar deste povo (null = de todos). */
 	public static int todas(@Nullable String povo) {
-		return (int) Plantas.todas().stream().filter(f -> !f.doComeco() && (povo == null || f.povo().equals(povo))).count();
+		return (int) deste(povo).count();
+	}
+
+	private static Stream<Plantas.Folha> deste(@Nullable String povo) {
+		return Plantas.todas().stream().filter(f -> !f.doComeco() && (povo == null ? f.deQuem() == null : f.povo().equals(povo)));
+	}
+
+	/** Ela ganhou a estátua desta espécie. False = já tinha. */
+	public static boolean ganharEstatua(ServerPlayer quem, String especie) {
+		return aprender(quem, new Plantas.Qual(Plantas.estatua(especie), ""));
 	}
 
 	/** Põe esta planta no livro. False = já estava, ou ela não existe. */

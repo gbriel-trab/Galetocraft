@@ -6,6 +6,8 @@
   "block.galetocraft.prancheta.como": ["Deixe madeira e pedra num baú por perto.", "Keep wood and stone in a chest nearby."],
 
   "povo.base": ["Para a base", "For your base"],
+  "povo.estatua": ["Estátuas", "Statues"],
+  "planta.estatua": ["Estátua do %s", "%s Statue"],
   "povo.fazenda": ["da Fazenda", "from the Farmlands"],
   "povo.praia": ["da Praia", "from the Beach"],
   "povo.rio": ["do Rio", "from the River"],
@@ -136,6 +138,8 @@
   "plantas.titulo": ["Livro de Plantas", "Book of Plans"],
   "plantas.precisa": ["Ponha uma Prancheta de Obra, e os galetos constroem.", "Place a Building Board, and your galetos will build."],
   "plantas.nova": ["Planta nova!", "New plan!"],
+  "plantas.casas": ["Casas", "Houses"],
+  "plantas.estatua.como": ["O velho do Fim e a Copa dos Espantalhos dão estátuas.", "The old man of the End and the Scarecrow Cup give out statues."],
   "orelha.plantas": ["Plantas", "Plans"],
 
   "obra.pronta": ["%s: obra pronta!", "%s: all built!"],

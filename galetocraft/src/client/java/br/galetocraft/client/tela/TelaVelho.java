@@ -20,16 +20,19 @@ import br.galetocraft.chefe.VelhoDoFim.Vez;
 import br.galetocraft.chefe.VelhoEntity;
 import br.galetocraft.chefe.VelhoRegras;
 import br.galetocraft.client.AoSair;
+import br.galetocraft.client.obra.Miniatura;
 import br.galetocraft.client.vila.PovoRenderer;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Elemento;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.rinha.Mote;
 import br.galetocraft.texto.Textos;
+import br.galetocraft.trabalho.obra.Plantas;
 import br.galetocraft.vila.PovoDoMundo;
 import br.galetocraft.vila.Povos;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -486,27 +489,32 @@ public class TelaVelho extends TelaBase {
 	// ---- um presente entre três ----
 
 	private void presentes(GuiGraphics g, int x, int y, int mx, int my, List<Component> dica) {
-		final int n = a.presentes().size(), largo = 110, alto = 136, vao = (LARGURA - 2 * MARGEM - n * largo) / Math.max(1, n - 1);
+		final int n = a.presentes().size() + (a.estatua().isEmpty() ? 0 : 1), largo = 110, alto = 136, vao = (LARGURA - 2 * MARGEM - n * largo) / Math.max(1, n - 1);
 		for (int i = 0; i < n; i++) {
-			final ItemStack s = a.presentes().get(i);
+			final ItemStack s = i < a.presentes().size() ? a.presentes().get(i) : ItemStack.EMPTY;
+			final Component nome = s.isEmpty() ? Plantas.nome(Plantas.estatua(a.estatua())) : s.getHoverName();
 			final int px = x + i * (largo + vao), qual = i;
 			final boolean sobre = toque.ler("coisa" + i, px, y, largo, alto - 26, mx, my);
 			g.fill(px, y, px + largo, y + alto, sobre ? 0x80563721 : 0x66140A04);
 			g.renderOutline(px, y, largo, alto, sobre ? Terreiro.DOURADO : COR_BORDA_FRACA);
-			g.pose().pushMatrix();
-			g.pose().translate(px + largo / 2f - 28, y + 10 + (sobre ? Mth.sin(System.currentTimeMillis() % 6283 / 200f) : 0));
-			g.pose().scale(3.5f, 3.5f);
-			g.renderItem(s, 0, 0);
-			g.pose().popMatrix();
-			g.drawString(font, "× " + s.getCount(), px + largo - 8 - font.width("× " + s.getCount()), y + 62, Terreiro.DOURADO, true);
+			if (s.isEmpty()) {
+				Miniatura.desenhar(g, Plantas.estatua(a.estatua()), "", px + (largo - 72) / 2, y + 4, 72, -1);
+			} else {
+				g.pose().pushMatrix();
+				g.pose().translate(px + largo / 2f - 28, y + 10 + (sobre ? Mth.sin(System.currentTimeMillis() % 6283 / 200f) : 0));
+				g.pose().scale(3.5f, 3.5f);
+				g.renderItem(s, 0, 0);
+				g.pose().popMatrix();
+				g.drawString(font, "× " + s.getCount(), px + largo - 8 - font.width("× " + s.getCount()), y + 62, Terreiro.DOURADO, true);
+			}
 			int ly = y + 78;
-			for (FormattedCharSequence l : font.split(s.getHoverName(), largo - 10).stream().limit(2).toList()) {
+			for (FormattedCharSequence l : font.split(nome, largo - 10).stream().limit(2).toList()) {
 				g.drawString(font, l, px + (largo - font.width(l)) / 2, ly, Terreiro.TEXTO, true);
 				ly += 10;
 			}
 			botao(g, "levar" + i, px + 6, y + alto - 24, largo - 12, 18, Textos.s("velho.tela.levar"), true, mx, my, () -> fazer(Acao.PRESENTE, qual, false));
 			if (sobre)
-				dica.addAll(getTooltipFromItem(minecraft, s));
+				dica.addAll(s.isEmpty() ? List.of(nome, Textos.t("velho.tela.estatua").withStyle(ChatFormatting.GRAY)) : getTooltipFromItem(minecraft, s));
 		}
 		botao(g, "depois", x + (LARGURA - 2 * MARGEM - 120) / 2, y + 2 * CARTAO_A + VAO - 18, 120, 18, Textos.s("velho.tela.depois"), true, mx, my, () -> folha = Folha.CONVERSA);
 	}
