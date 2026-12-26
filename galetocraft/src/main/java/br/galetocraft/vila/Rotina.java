@@ -60,8 +60,10 @@ abstract class Rotina {
 	/** destino: a célula para onde anda. lugar: o que é dela agora, o ponto em que vai ficar ou o assento, e ninguém mais escolhe. */
 	private @Nullable BlockPos destino, lugar;
 	private @Nullable Runnable aoChegar;
-	/** Caminhos seguidos que não a tiraram do lugar, e de onde saiu o último. */
-	private int falhas, ajeita;
+	/** Caminhos seguidos que não a tiraram do lugar, e de onde saiu o último. noAr: há quantos ticks seguidos ela está sem chão. */
+	private int falhas, ajeita, noAr;
+	/** A tantos blocos do destino ela já chegou, e o resto faz sem caminho (0 = tem de chegar a ele). */
+	private int folga;
 	private @Nullable Vec3 saida;
 	private boolean voltando;
 	private long voltandoDesde;
@@ -97,11 +99,16 @@ abstract class Rotina {
 		this.vaga = vaga;
 		this.sorte = eu.getRandom();
 		this.proximoOi = eu.level().getGameTime() + 60 + sorte.nextInt(200);
+		pisarComoGente(eu);
+		this.compadre = Compadre.de(this);
+	}
+
+	/** Por onde a gente das vilas não anda: água, fogo, porta e alçapão. */
+	static void pisarComoGente(PovoEntity eu) {
 		eu.getNavigation().setRequiredPathLength(56);
 		for (PathType t : new PathType[] { PathType.WATER, PathType.WATER_BORDER, PathType.DANGER_FIRE, PathType.DAMAGE_FIRE, PathType.LAVA, PathType.DOOR_WOOD_CLOSED,
 				PathType.DOOR_OPEN, PathType.FENCE, PathType.TRAPDOOR, PathType.DANGER_TRAPDOOR })
 			eu.setPathfindingMalus(t, -1);
-		this.compadre = Compadre.de(this);
 	}
 
 	/** A pessoa está à toa e a pausa acabou: o que ela faz agora? */
@@ -231,12 +238,17 @@ abstract class Rotina {
 			return;
 		}
 		this.aoChegar = aoChegar;
-		this.falhas = 0;
-		this.ajeita = 0;
+		this.falhas = this.ajeita = this.noAr = this.folga = 0;
 		this.saida = null;
 		this.passo = Passo.ANDANDO;
 		this.desde = eu.level().getGameTime();
 		eu.getNavigation().stop();
+	}
+
+	/** Vai até o lado deste lugar, ou até ele, se der: atrás de um balcão pode haver a folha de uma janela na altura do rosto, e ali não passa caminho. */
+	void irAoLado(BlockPos onde, Runnable aoChegar) {
+		ir(onde, aoChegar);
+		folga = 1;
 	}
 
 	private static Vec3 meio(BlockPos p) {
@@ -256,13 +268,15 @@ abstract class Rotina {
 				eu.getMoveControl().setWantedPosition(destino.getX() + 0.5, eu.getY(), destino.getZ() + 0.5, modificador());
 				return;
 			}
-			passo = Passo.PARADO;
-			ate = agora;
-			aoChegar.run();
+			chegou(agora);
 			return;
 		}
-		final boolean noChao = eu.onGround() || eu.isInWater() || agora - desde > 40; // quem acabou de passar pela porta ainda está pousando, e no ar não há caminho
-		if (noChao && eu.getNavigation().isDone() && Povo.podeProcurarCaminho(mundo)) {
+		noAr = eu.onGround() || eu.isInWater() ? 0 : noAr + 1; // no ar não há caminho: quem passa pela porta ou pula um degrau espera pousar
+		if ((noAr == 0 || noAr > 40) && eu.getNavigation().isDone() && Povo.podeProcurarCaminho(mundo)) {
+			if (eu.blockPosition().distManhattan(destino) <= folga) {
+				chegou(agora);
+				return;
+			}
 			falhas = saida != null && eu.position().closerThan(saida, 1.5) ? falhas + 1 : 0;
 			saida = eu.position();
 			final Path caminho = falhas < 4 && agora - desde < CAMINHO ? eu.getNavigation().createPath(destino, 0) : null;
@@ -271,9 +285,15 @@ abstract class Rotina {
 		}
 	}
 
+	private void chegou(long agora) {
+		passo = Passo.PARADO;
+		ate = agora;
+		aoChegar.run();
+	}
+
 	/** Chega lá, ou bem mais perto de lá: o Minecraft só procura até 56 passos, e quem está longe de casa volta por partes. */
 	private boolean serve(Path caminho) {
-		return caminho.canReach() || caminho.getDistToTarget() < eu.blockPosition().distManhattan(destino) - 8;
+		return caminho.canReach() || caminho.getDistToTarget() <= folga || caminho.getDistToTarget() < eu.blockPosition().distManhattan(destino) - 8;
 	}
 
 	/** Não há caminho: tenta outra coisa. */

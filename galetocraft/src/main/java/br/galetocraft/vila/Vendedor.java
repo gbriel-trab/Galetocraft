@@ -42,7 +42,7 @@ final class Vendedor extends Rotina {
 	}
 
 	private void irAoBalcao() {
-		ir(posto(), () -> encostar(posto(), frente(), this::assumir));
+		irAoLado(posto(), () -> encostar(posto(), frente(), this::assumir));
 	}
 
 	private void assumir() {

@@ -51,7 +51,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
@@ -130,6 +129,8 @@ public final class VilaCena implements CenaNoJogo {
 			custoDeGerar(palco);
 		if (quais.contains("muitas"))
 			muitas(palco);
+		if (quais.contains("manhas"))
+			manhas(palco);
 		palco.comando("forceload remove all");
 		palco.limpar();
 	}
@@ -283,7 +284,7 @@ public final class VilaCena implements CenaNoJogo {
 			palco.fazerNoServidor(p -> {
 				for (PovoEntity e : AcessoVilas.acordados((ServerLevel) p.level())) {
 					final Vec3 a = antes.put(e.getUUID(), e.position());
-					if (AcessoVilas.atrasada(e, 700) && e.tickCount / 20 % 10 == 0)
+					if (AcessoVilas.desistiu(e) || AcessoVilas.atrasada(e, 700) && e.tickCount / 20 % 10 == 0)
 						palco.log("atrasada: " + AcessoVilas.porQueNaoAnda(e));
 					if (a != null && !a.closerThan(e.position(), 5))
 						saltos.add(e.getName().getString() + " (" + e.oficio() + ") de " + a + " para " + e.position() + ": " + AcessoVilas.faz(e));
@@ -415,13 +416,14 @@ public final class VilaCena implements CenaNoJogo {
 	static void tudoSeAlcanca(Palco palco, Lugar l) {
 		final List<String> longe = palco.noServidor(p -> {
 			final ServerLevel m = (ServerLevel) p.level();
-			final PovoEntity e = PovoEntity.TIPO.create(m, EntitySpawnReason.COMMAND);
-			e.getNavigation().setRequiredPathLength(56);
-			m.addFreshEntity(e);
-			final List<BlockPos> chegou = new ArrayList<>(List.of(l.praca)), faltam = new ArrayList<>();
+			final PovoEntity e = AcessoVilas.deProva(m);
+			final List<BlockPos> chegou = new ArrayList<>(List.of(l.praca)), faltam = new ArrayList<>(), postos = new ArrayList<>();
 			for (AcessoVilas.Casa c : AcessoVilas.casas(m))
-				if (l.caixa.isInside(c.onde()) && (c.oficio() != null || c.porta()))
+				if (l.caixa.isInside(c.onde()) && (c.oficio() != null || c.porta())) {
 					faltam.add(c.posto());
+					if (c.oficio() != null)
+						postos.add(c.posto());
+				}
 			for (boolean andou = true; andou && !faltam.isEmpty();) {
 				andou = false;
 				for (BlockPos f : List.copyOf(faltam))
@@ -429,7 +431,7 @@ public final class VilaCena implements CenaNoJogo {
 						e.snapTo(Vec3.atBottomCenterOf(de));
 						e.setOnGround(true);
 						final var caminho = e.getNavigation().createPath(f, 0);
-						if (caminho != null && caminho.canReach()) {
+						if (caminho != null && (caminho.canReach() || postos.contains(f) && caminho.getDistToTarget() <= 1)) { // ao posto basta chegar ao lado
 							faltam.remove(f);
 							chegou.add(f);
 							andou = true;
@@ -807,6 +809,19 @@ public final class VilaCena implements CenaNoJogo {
 			return melhor == null ? porta.add(frente.scale(9)).add(0, 6, 0) : melhor;
 		});
 		foto(palco, olho, alvo, nome);
+	}
+
+	/** Só as manhãs de uma vila, três seguidas: quem sai de casa chega andando aonde vai. */
+	private static void manhas(Palco palco) {
+		final Lugar l = erguer(palco, "vila", 4000, 0);
+		palco.comando("gamerule advance_time true");
+		for (int dia = 1; dia <= 3; dia++) {
+			palco.comando("time set 21000");
+			naPraca(palco, l);
+			palco.conferirIgual(List.of(), semSaltos(palco, 5600), "manhã " + dia + ": todo mundo sai de casa e chega andando");
+			palco.conferirIgual(List.of(), emperrados(palco), "manhã " + dia + ": ninguém emperrado");
+		}
+		palco.comando("gamerule advance_time false");
 	}
 
 	/** Quantos galetos moram nos poleiros de cada tamanho de vila, no largo e nos fundos. */
