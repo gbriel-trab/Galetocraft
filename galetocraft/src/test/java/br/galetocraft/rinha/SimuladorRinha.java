@@ -335,6 +335,74 @@ final class SimuladorRinha {
 		});
 	}
 
+	/**
+	 * Uma ruína inteira: quatro moradores, um em cada luta, e o dono, com o Vigor que sobrou da luta de antes e duas comidas no máximo. Antes
+	 * de cada uma há dois moradores para escolher: o bando comum pega qualquer um, o escolhido pega o melhor para ele.
+	 *
+	 * @param moram o nível dos moradores, em partes do nível do bando
+	 * @param manda o do dono
+	 * @param vigor o do dono, em galetos
+	 */
+	static void medirRuina(int n, double moram, double manda, double vigor, List<String> so) {
+		System.out.printf(Locale.ROOT, "bando no %d: moradores no %d, dono no %d com Vigor %.1f%n", NIVEL, no(moram), no(manda), vigor);
+		System.out.println("dono        | bando comum sem comer, comendo | escolhido sem comer, comendo | chegam ao dono (comum sem comer) | rodadas");
+		final List<Especie> gente = especies().stream().filter(e -> List.of("Comum", "Raro").contains(e.raridade())).toList();
+		for (String dono : List.of("cocorak", "esporoco", "cocorrego", "cocorion")) {
+			if (!so.isEmpty() && !so.contains(dono))
+				continue;
+			final double[] v = new double[4], chega = new double[4], rodadas = new double[4];
+			for (int modo = 0; modo < 4; modo++) {
+				final boolean escolhe = modo >= 2, come = modo % 2 == 1;
+				final int[][] visitas = IntStream.range(0, n).parallel().mapToObj(k -> visita(dono, gente, moram, manda, vigor, escolhe, come, RandomSource.create(91_003L * k + 7))).toArray(int[][]::new);
+				for (int[] l : visitas) {
+					v[modo] += 100.0 * l[0] / n;
+					chega[modo] += 100.0 * l[1] / n;
+					rodadas[modo] += (double) l[2] / n;
+				}
+			}
+			System.out.printf(Locale.ROOT, "%-11s | %5.1f %5.1f | %5.1f %5.1f | %5.1f | %4.1f%n", dono, v[0], v[1], v[2], v[3], chega[0], rodadas[0]);
+		}
+	}
+
+	private static int no(double parte) {
+		return Math.max(1, (int) Math.round(NIVEL * parte));
+	}
+
+	/** {venceu, chegou ao dono, rodadas}. */
+	private static int[] visita(String dono, List<Especie> gente, double moram, double manda, double vigor, boolean escolhe, boolean come, RandomSource rnd) {
+		final Combatente ele = galeto(DadosGaletocraft.get().especie(dono), no(manda), rnd, null);
+		final List<Combatente> eu = bandoContra(List.of(ele), escolhe, rnd).stream().map(e -> galeto(e, NIVEL, rnd, null)).toList();
+		final int[] vigores = eu.stream().mapToInt(c -> c.hpMax).toArray(), medida = new int[1];
+		final List<Especie> hoje = new ArrayList<>(gente);
+		java.util.Collections.shuffle(hoje, new java.util.Random(rnd.nextLong()));
+		final java.util.Set<ItemDeRinha> comeu = java.util.EnumSet.noneOf(ItemDeRinha.class);
+		for (int luta = 0; luta < 5; luta++) {
+			final List<Integer> quem = IntStream.range(0, 3).filter(i -> vigores[i] > 0).boxed().toList();
+			final List<Combatente> meus = new ArrayList<>(quem.stream().map(i -> {
+				final Combatente c = new Combatente(eu.get(i).especie, eu.get(i).individuo, null);
+				c.hp = Math.min(c.hpMax, vigores[i]);
+				return c;
+			}).toList());
+			final Combatente um = galeto(hoje.get(2 * luta), no(moram), rnd, null), outro = galeto(hoje.get(2 * luta + 1), no(moram), rnd, null);
+			final Combatente contra = luta == 4 ? ele : escolhe && meus.stream().mapToDouble(m -> vantagem(m.especie, List.of(outro)) - vantagem(m.especie, List.of(um))).sum() > 0 ? outro : um;
+			final Rinha r = new Rinha(meus, new ArrayList<>(List.of(contra)), rnd, 0, false, Textos.Lingua.PT, null, luta == 4 ? Chefes.daRuina(vigor) : null);
+			if (come)
+				for (ItemDeRinha c : List.of(ItemDeRinha.BROA_DE_FUBA, ItemDeRinha.CALDO_DE_CANA, ItemDeRinha.CHA_DE_BOLDO))
+					if (comeu.size() < 2 && !comeu.contains(c))
+						r.despensa.put(c, 1);
+			final boolean venceu = lutar(r, null, medida, true, 300);
+			if (come)
+				for (ItemDeRinha c : List.of(ItemDeRinha.BROA_DE_FUBA, ItemDeRinha.CALDO_DE_CANA, ItemDeRinha.CHA_DE_BOLDO))
+					if (r.despensa.getOrDefault(c, 1) == 0)
+						comeu.add(c);
+			for (int i = 0; i < quem.size(); i++)
+				vigores[quem.get(i)] = meus.get(i).hp;
+			if (!venceu)
+				return new int[] { 0, luta == 4 ? 1 : 0, medida[0] };
+		}
+		return new int[] { 1, 1, medida[0] };
+	}
+
 	/** Dois Caipiras e um mais raro ou, se {@code escolhido}, os três melhores contra estes, de um Plantel com a mesma mistura. */
 	private static List<Especie> bandoContra(List<Combatente> deles, boolean escolhido, RandomSource rnd) {
 		final List<Especie> caipiras = especies().stream().filter(e -> "Comum".equals(e.raridade())).toList();
@@ -711,6 +779,7 @@ final class SimuladorRinha {
 			case "facanhas" -> medirFacanhas(n);
 			case "compadres" -> medirCompadres(n);
 			case "laco" -> medirLaco(n);
+			case "ruina" -> medirRuina(n, Double.parseDouble(System.getProperty("moram", "0.8")), Double.parseDouble(System.getProperty("manda", "0.9")), Double.parseDouble(System.getProperty("vigor", "3")), List.of(a).subList(Math.min(2, a.length), a.length));
 			case "chefes" -> medirChefes(n, List.of(a).subList(Math.min(2, a.length), a.length));
 			case "itens" -> medirItens(n, List.of(a).subList(Math.min(2, a.length), a.length));
 			default -> throw new IllegalArgumentException(a[0]);

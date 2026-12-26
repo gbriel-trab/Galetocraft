@@ -317,6 +317,7 @@ public final class TelasCena implements CenaNoJogo {
 		tela("aprendiz_treinando", () -> new TelaAprendiz(new Aprendizes.Abrir(aprendiz, Textos.t("aprendiz.volte.dias", 2), List.of(), 2, 1, 2)));
 		palco.fazerNoServidor(p -> p.level().getEntity(aprendiz).discard());
 		donos();
+		casa();
 	}
 
 	/** A placa de um Dono: a de quem nunca o venceu e a da revanche do mesmo dia, com o prêmio já ganho. */
@@ -332,6 +333,17 @@ public final class TelasCena implements CenaNoJogo {
 			palco.fazerNoServidor(p -> p.level().getEntity(corpo).discard());
 		}
 		palco.fazerNoServidor(p -> br.galetocraft.rinha.Trofeus.testePor(p, List.of()));
+	}
+
+	/** Para onde vai a casa vencida: com uma vila à espera dela e sem nenhuma. */
+	private void casa() {
+		final int corpo = palco.noServidor(p -> br.galetocraft.chefe.ChefesNoMundo.nascer((net.minecraft.server.level.ServerLevel) p.level(), "casa", "cabacoco",
+				Palco.galeto("cabacoco:50", p.getRandom()).individuo(), p.position().add(0, 0, 4), 180, 1, 0).getId());
+		palco.esperar(5);
+		for (boolean vila : new boolean[] { true, false })
+			tela("casa" + (vila ? "" : "_sem_vila"), () -> new br.galetocraft.client.tela.TelaCasa(new br.galetocraft.chefe.CasaDaMata.Abrir(corpo, 50,
+					vila ? java.util.Optional.of(net.minecraft.network.chat.Component.literal("Encosta Voo do Libelocó")) : java.util.Optional.empty())));
+		palco.fazerNoServidor(p -> p.level().getEntity(corpo).discard());
 	}
 
 	private static List<Galistas.Galeto> deles(String... especies) {

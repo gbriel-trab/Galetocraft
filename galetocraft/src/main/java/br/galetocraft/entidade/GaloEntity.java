@@ -120,6 +120,8 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 
 	/** Quem é este chefe ("dono:vagalo"); vazio em quem não é um. */
 	private static final EntityDataAccessor<String> CHEFE = SynchedEntityData.defineId(GaloEntity.class, EntityDataSerializers.STRING);
+	/** A casa que anda, sentada feito casa: {@link FeitoCasa}. */
+	private static final EntityDataAccessor<Byte> CASA = SynchedEntityData.defineId(GaloEntity.class, EntityDataSerializers.BYTE);
 	/** O nível dele, para o cliente mostrar a quem mira nele (0 = ainda não chegou). Acompanha o indivíduo a cada tick. */
 	private static final EntityDataAccessor<Integer> NIVEL = SynchedEntityData.defineId(GaloEntity.class, EntityDataSerializers.INT);
 	/** O arrasta-pé, sincronizado: {@link #SEM_DANCA}, {@link #DANCA_ABRE} (quem abre o passo) ou {@link #DANCA_PAR} (o espelho dele). */
@@ -173,6 +175,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		dados.define(SITUACAO, NORMAL);
 		dados.define(PAPEL, (byte) Papel.MATO.ordinal());
 		dados.define(CHEFE, "");
+		dados.define(CASA, (byte) 0);
 		dados.define(NIVEL, 0);
 		dados.define(DANCA, SEM_DANCA);
 		dados.define(CARGA, ItemStack.EMPTY);
@@ -357,6 +360,17 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 
 	public boolean isDormindo() {
 		return entityData.get(SITUACAO) == DORMINDO;
+	}
+
+	/** O Cabacocó que se faz de cabana: de pé, ou sentado feito casa, com a luz da janela e dos lampiões acesa ou apagada. */
+	public enum FeitoCasa { NAO, ACESA, APAGADA }
+
+	public FeitoCasa feitoCasa() {
+		return FeitoCasa.values()[entityData.get(CASA)];
+	}
+
+	public void sentarFeitoCasa(FeitoCasa como) {
+		entityData.set(CASA, (byte) como.ordinal());
 	}
 
 	public boolean isVoando() {
@@ -615,6 +629,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		this.goalSelector.addGoal(0, new AdeusGoal(this));
 		this.goalSelector.addGoal(0, new br.galetocraft.rival.CristaBaixaGoal(this));
 		this.goalSelector.addGoal(0, new br.galetocraft.casa.PoleiroGoal(this));
+		this.goalSelector.addGoal(0, new FazerDeCasaGoal(this));
 		this.goalSelector.addGoal(1, new FugirGoal(this));
 		this.goalSelector.addGoal(1, new br.galetocraft.captura.QuireraGoal(this));
 		this.goalSelector.addGoal(2, new DormirGoal(this));
@@ -662,7 +677,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 	// ---- sons: os da galinha, no tom da espécie ----
 	@Override
 	protected SoundEvent getAmbientSound() {
-		return isDormindo() || papel() == Papel.RIVAL_VENCIDO ? null : ModSons.VOZ;
+		return isDormindo() || feitoCasa() != FeitoCasa.NAO || papel() == Papel.RIVAL_VENCIDO ? null : ModSons.VOZ;
 	}
 
 	@Override
@@ -806,6 +821,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		if (caiu) {
 			stopTriggeredAnim(CONTROLADOR_ACAO, null);
 			situacao(DESMAIADO);
+			sentarFeitoCasa(FeitoCasa.NAO);
 			tocar(DESMAIO);
 		} else if (isDesmaiado()) {
 			situacao(NORMAL);
@@ -849,9 +865,11 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 	@Override
 	public void tick() {
 		super.tick();
-		if (level().isClientSide())
+		if (level().isClientSide()) {
 			efeitosDaQueda();
-		else {
+			if (feitoCasa() == FeitoCasa.ACESA && getRandom().nextInt(14) == 0)
+				fumegar();
+		} else {
 			entityData.set(NIVEL, individuo().nivel());
 			if (isLevantando() && ticksNaSituacao() >= clipes().ticks(LEVANTAR) || isAssustado() && this.tickCount - this.sustoDesde >= TICKS_SUSTO)
 				situacao(NORMAL);
@@ -883,6 +901,14 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		final Vec3 rumo = this.rastro.andou(position(), isVehicle(), getRandom());
 		if (rumo != null && !emRinha() && !isPassenger())
 			br.galetocraft.mundo.PenaDourada.cair(mundo, position().subtract(rumo.scale(getBbWidth() * 0.5)).add(0, getBbHeight() * 0.45, 0));
+	}
+
+	/** Cliente: a fumaça da chaminé da casa que anda, que se vê de longe. A chaminé fica atrás, à direita dela. */
+	private void fumegar() {
+		final Vec3 frente = Vec3.directionFromRotation(0, this.yBodyRot);
+		final double s = getScale() * 0.4;
+		level().addAlwaysVisibleParticle(net.minecraft.core.particles.ParticleTypes.CAMPFIRE_COSY_SMOKE, true, getX() - (frente.x + frente.z) * s,
+				getY() + getBbHeight() * 0.95, getZ() + (frente.x - frente.z) * s, 0, 0.06, 0);
 	}
 
 	/** Cliente: as estrelas em volta da cabeça de quem caiu e as penas que voam de quem se sacode. */
@@ -1133,7 +1159,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 
 	/** Acordado, parado no chão, sem susto e fora da Rinha (o rival de crista baixa não está à toa: está quieto). */
 	private boolean aToa() {
-		return !this.preso && !emRinha() && danca() == SEM_DANCA && papel() != Papel.RIVAL_VENCIDO && !isDormindo() && !isDesmaiado() && !isLevantando() && !isAssustado() && getNavigation().isDone() && paradoNoLugar();
+		return !this.preso && !emRinha() && feitoCasa() == FeitoCasa.NAO && danca() == SEM_DANCA && papel() != Papel.RIVAL_VENCIDO && !isDormindo() && !isDesmaiado() && !isLevantando() && !isAssustado() && getNavigation().isDone() && paradoNoLugar();
 	}
 
 	@Override
@@ -1367,6 +1393,8 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		teste.controller().setTransitionTicks(PASSAGEM);
 		if (isDeadOrDying() || isDesmaiado() || isLevantando())
 			return teste.setAndContinue(lacos.solo() != null ? lacos.solo() : lacos.parado());
+		if (feitoCasa() != FeitoCasa.NAO)
+			return teste.setAndContinue(lacos.dormindo());
 		if (emRinha())
 			return teste.setAndContinue(lacos.briga());
 		if (isDormindo())
@@ -1493,7 +1521,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		if (teste.controller().isPlayingTriggeredAnimation() && !teste.controller().hasAnimationFinished())
 			return PlayState.CONTINUE;
 
-		if (this.proximoPiscar < 0 || this.proximoPiscar > agora + 200 || isDormindo() || isDeadOrDying() || isDesmaiado() || isLevantando()) {
+		if (this.proximoPiscar < 0 || this.proximoPiscar > agora + 200 || isDormindo() || feitoCasa() != FeitoCasa.NAO || isDeadOrDying() || isDesmaiado() || isLevantando()) {
 			this.proximoPiscar = agora + 40 + getRandom().nextInt(120);
 			return PlayState.STOP;
 		}
@@ -1539,6 +1567,29 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		@Override
 		public void stop() {
 			this.galo.getNavigation().stop();
+		}
+	}
+
+	/** Sentado feito casa ({@link FeitoCasa}), ele não anda, não olha e nem se mexe. */
+	static class FazerDeCasaGoal extends Goal {
+		private final GaloEntity galo;
+
+		FazerDeCasaGoal(GaloEntity galo) {
+			this.galo = galo;
+			setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK, Goal.Flag.JUMP));
+		}
+
+		@Override
+		public boolean canUse() {
+			return this.galo.feitoCasa() != FeitoCasa.NAO;
+		}
+
+		@Override
+		public void start() {
+			this.galo.getNavigation().stop();
+			this.galo.setYHeadRot(this.galo.getYRot());
+			this.galo.setYBodyRot(this.galo.getYRot());
+			this.galo.setXRot(0);
 		}
 	}
 

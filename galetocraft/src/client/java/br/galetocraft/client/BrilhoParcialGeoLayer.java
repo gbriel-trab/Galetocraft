@@ -7,10 +7,13 @@ import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
 import software.bernie.geckolib.animatable.GeoAnimatable;
 import software.bernie.geckolib.cache.model.BakedGeoModel;
 import software.bernie.geckolib.cache.model.GeoBone;
+import software.bernie.geckolib.constant.dataticket.DataTicket;
 import software.bernie.geckolib.renderer.base.GeoRenderState;
 import software.bernie.geckolib.renderer.base.GeoRenderer;
 import software.bernie.geckolib.renderer.base.RenderPassInfo;
@@ -30,6 +33,10 @@ import software.bernie.geckolib.util.RenderUtil;
  */
 public class BrilhoParcialGeoLayer<T extends GeoAnimatable, O, R extends GeoRenderState> extends AutoGlowingGeoLayer<T, O, R> {
 	public static final String SUFIXO = "_brilho";
+	/** A casa que anda de luzes apagadas: em vez de brilhar, a janela e os lampiões ficam escuros. O modelo é o mesmo. */
+	public static final DataTicket<Boolean> APAGADO = DataTicket.create("galetocraft_apagado", Boolean.class);
+	/** A cor que tira a luz do vidro amarelo. */
+	private static final int SEM_LUZ = 0xFF2A33E0;
 
 	public BrilhoParcialGeoLayer(GeoRenderer<T, O, R> renderer) {
 		super(renderer);
@@ -45,14 +52,15 @@ public class BrilhoParcialGeoLayer<T extends GeoAnimatable, O, R extends GeoRend
 			return;
 		}
 
-		final RenderType tipo = getRenderType(info.renderState());
+		final boolean apagado = info.renderState().getOrDefaultGeckolibData(APAGADO, false);
+		final RenderType tipo = apagado ? RenderTypes.entityCutoutNoCull(this.renderer.getTextureLocation(info.renderState())) : getRenderType(info.renderState());
 
 		if (tipo == null)
 			return;
 
-		final int luz = getBrightness(info.renderState());
+		final int luz = apagado ? info.packedLight() : getBrightness(info.renderState());
 		final int overlay = info.packedOverlay();
-		final int cor = info.renderColor();
+		final int cor = apagado ? ARGB.multiply(info.renderColor(), SEM_LUZ) : info.renderColor();
 
 		tarefas.order(1).submitCustomGeometry(info.poseStack(), tipo, (pose, vertices) -> {
 			final PoseStack pilha = info.poseStack();

@@ -644,6 +644,21 @@ Caipira também manda. Seis galetos da espécie mais comum possível, um para ca
 
 **Onde mora cada coisa:** números em `donos.json`; código em `chefe/Donos`, `DonosRegras` e `Clareira` (que escolhe o chão); tela em `client/tela/TelaDono`; desenhos em `ferramentas/estandartes/donos.py`; textos em `ferramentas/idiomas/donos.json`.
 
+### A casa que não estava ali ontem
+
+Floresta escura (ou jardim pálido), de noite. Um rangido de porta, uma fumaça de chaminé e uma janela acesa num canto que estava vazio: é uma cabana, e ela é um Cabacocó sentado.
+
+1. **Quando ela vem:** a cada três noites, no máximo, para quem anda de noite na mata com três galetos ou mais no Bando. Aparece de 30 a 50 blocos, ao lado ou atrás de quem passa, nunca na frente dos olhos. Não está no mapa, e a mira não conta quem é: a surpresa é dela. Ao amanhecer, some em fumaça.
+2. **Toc, toc, toc:** clicar nela, ou lançar um galeto, é bater na porta. Ela abre os olhos, fica de pé e a Rinha começa, no nível médio dos três primeiros do Bando e com o Vigor de dois galetos.
+3. **A regra é a janela.** Acesa, porta aberta: pode bater. Apagada, porta fechada: os golpes quase não passam, e ela não ataca. É a hora de respirar, comer ou se curar.
+4. **Vencida, ela escolhe com você:** *Vem comigo* (entra no Bando ou no Plantel, no máximo no nível 50, sem gastar a Pena, mas é preciso ter uma) ou *Vai morar na vila* (senta na beira da vila conhecida mais perto que ainda não tem casa assim, com a janela acesa toda noite e um bom-dia para quem passa). Sem pressa: ela lembra que está esperando, e, se você for embora sem responder, volta noutra noite, em qualquer lugar.
+
+- **Prêmio:** o desenho *Casa que anda* para o estandarte, na primeira vitória.
+- **Quanto se vence** (300 lutas do simulador, no mesmo nível, sem comida): 71 em cada 100 com um Bando qualquer que lê a janela, 55 com o que bate na porta fechada, 91 a 96 com o elemento certo.
+- **Onde ela cabe:** medido na mata de um mundo de verdade, ela acha uma clareira em 1 de cada 3 tentativas; numa noite inteira na mata são umas quinze.
+
+**Onde mora cada coisa:** números em `casa.json`; código em `chefe/CasaDaMata`, `CasaRegras` e `CasasNasVilas`; tela em `client/tela/TelaCasa` (fundos pintados por `ferramentas/gerar_casa.py`); desenho em `ferramentas/estandartes/casa.py`; textos em `ferramentas/idiomas/casa_ruina.json`.
+
 ## O que falta
 
 - **Rinha:** todo golpe das 24 espécies funciona por inteiro. Faltam a Rinha entre jogadores e o peso na Rinha (nenhum golpe do jogo depende mais dele).
