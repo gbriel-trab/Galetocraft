@@ -265,7 +265,7 @@ CHAO_DE_RUA = ("#minecraft:dirt", "minecraft:dirt_path", "#minecraft:sand", "min
 CHAO = {b.split(":")[1] for b in CHAO_DE_RUA if b[0] != "#"} | set("dirt grass_block podzol coarse_dirt mycelium rooted_dirt moss_block pale_moss_block mud muddy_mangrove_roots sand red_sand suspicious_sand"
                                                                      " stone granite diorite andesite tuff deepslate stone_bricks mossy_stone_bricks cracked_stone_bricks chiseled_stone_bricks"
                                                                      " terracotta orange_terracotta yellow_terracotta light_gray_terracotta".split())
-_NAO_PISA = ("_fence", "_fence_gate", "_wall", "water", "lava", "campfire", "cactus", "_door", "_trapdoor", "_pane", "_bars", "dripleaf", "lily_pad", "azalea")
+_NAO_PISA = ("_fence", "_fence_gate", "_wall", "water", "lava", "campfire", "cactus", "_door", "_trapdoor", "_pane", "_bars", "dripleaf", "lily_pad", "azalea", "_leaves", "cauldron")
 
 
 def _livre(b):

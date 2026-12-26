@@ -271,17 +271,14 @@ class Morador extends Rotina {
 			return;
 		}
 		assistindo = true;
-		final Runnable chegar = l.tipo().equals("banco") ? () -> sentarEm(mundo, l, 200) : () -> ir(l.onde(), () -> {
-			parou(l.onde());
-			virar(giro(eu.position(), rinha));
-			ficar(40);
-		});
-		final Vec3 la = Vec3.atBottomCenterOf(l.onde());
-		final BlockPos volta = eu.position().closerThan(rinha, DA_RODA) || !cruza(eu.position(), la, rinha) ? null : porFora(mundo, la, rinha);
-		if (volta == null)
-			chegar.run();
+		if (l.tipo().equals("banco"))
+			sentarEm(mundo, l, 200);
 		else
-			ir(volta, chegar);
+			ir(l.onde(), () -> {
+				parou(l.onde());
+				virar(giro(eu.position(), rinha));
+				ficar(40);
+			});
 	}
 
 	/** Quem anda em linha reta daqui até lá passa pelo meio da luta? */
@@ -289,18 +286,6 @@ class Morador extends Rotina {
 		final Vec3 andar = la.subtract(daqui).multiply(1, 0, 1), ateEla = rinha.subtract(daqui).multiply(1, 0, 1);
 		final double quanto = andar.lengthSqr() < 1.0e-6 ? 0 : Mth.clamp(ateEla.dot(andar) / andar.lengthSqr(), 0, 1);
 		return ateEla.distanceTo(andar.scale(quanto)) < DA_RODA - 1;
-	}
-
-	/** A meio caminho de quem dá a volta na roda pelo lado mais curto; null = ali não há onde pisar. */
-	private @Nullable BlockPos porFora(ServerLevel mundo, Vec3 la, Vec3 rinha) {
-		final double daqui = Math.atan2(eu.getZ() - rinha.z, eu.getX() - rinha.x), dela = Math.atan2(la.z - rinha.z, la.x - rinha.x);
-		final double giro = Mth.wrapDegrees(Math.toDegrees(dela - daqui)), meio = daqui + Math.toRadians(giro / 2);
-		for (double longe = DA_RODA + 2; longe < ATE_A_RODA - 2; longe++) {
-			final BlockPos p = BlockPos.containing(rinha.x + Math.cos(meio) * longe, rinha.y, rinha.z + Math.sin(meio) * longe);
-			if (livre(mundo, p))
-				return p;
-		}
-		return null;
 	}
 
 	@Override

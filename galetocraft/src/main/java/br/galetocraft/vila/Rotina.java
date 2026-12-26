@@ -129,6 +129,12 @@ abstract class Rotina {
 		return false;
 	}
 
+	/** O meio da Rinha que acontece agora no largo dela, ou null. */
+	@Nullable Vec3 luta() {
+		final LugarMemoria praca = casa.praca();
+		return praca == null ? null : praca.rinha;
+	}
+
 	/** O ponto ou o assento em que ela está, ou para onde vai. */
 	@Nullable BlockPos lugar() {
 		return lugar;

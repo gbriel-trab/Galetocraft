@@ -9,6 +9,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.PathNavigationRegion;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -17,17 +18,31 @@ import net.minecraft.world.level.pathfinder.PathFinder;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.pathfinder.PathfindingContext;
 import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
  * Anda como gente: só sobe em degrau e em meia laje, ou se o chão continua lá em cima (rua de ladeira, barranco). Balcão, caixote,
- * canteiro, beira de poço e móvel baixo (o cortador de pedra, que dá no tampo do balcão) ela contorna. O gerador das vilas confere os
- * caminhos com esta mesma regra (ferramentas/vilas/montagem.py).
+ * canteiro, beira de poço e móvel baixo (o cortador de pedra, que dá no tampo do balcão) ela contorna; em cima de sebe e de caldeirão não
+ * anda nem vindo de um barranco da mesma altura. O gerador das vilas confere os caminhos com esta mesma regra
+ * (ferramentas/vilas/montagem.py). Com uma Rinha no largo, ela dá a volta por fora da roda.
  */
 final class PassoDeGente extends WalkNodeEvaluator {
 	private static final TagKey<Block> CHAO = TagKey.create(Registries.BLOCK, GaletocraftMod.id("chao_de_rua"));
 	/** Subir custa mais que dar a volta: ninguém passa por cima de um banco que se contorna em dois passos. */
 	private static final float CUSTO = 3;
+	/** Até aqui do meio da luta é a roda. Cada passo dentro dela custa tanto que a volta por fora sai sempre mais barata. */
+	private static final double RODA = 9;
+	private static final float CUSTO_DA_RODA = 10;
+
+	/** O meio da luta que acontece no largo dela, ou null. */
+	private @Nullable Vec3 luta;
+
+	@Override
+	public void prepare(PathNavigationRegion regiao, Mob quem) {
+		super.prepare(regiao, quem);
+		luta = quem instanceof PovoEntity p && p.rotina != null ? p.rotina.luta() : null;
+	}
 
 	static GroundPathNavigation navegacao(Mob quem, Level mundo) {
 		return new GroundPathNavigation(quem, mundo) {
@@ -53,8 +68,10 @@ final class PassoDeGente extends WalkNodeEvaluator {
 			return n;
 		final BlockPos chao = new BlockPos(n.x, n.y - 1, n.z);
 		final BlockState b = currentContext.getBlockState(chao);
-		if (balcao(chao, b))
+		if (balcao(chao, b) || b.is(BlockTags.LEAVES) || b.is(BlockTags.CAULDRONS))
 			return null;
+		if (luta != null && Math.hypot(n.x + 0.5 - luta.x, n.z + 0.5 - luta.z) < RODA)
+			n.costMalus = Math.max(n.costMalus, CUSTO_DA_RODA);
 		if (n.y - daqui <= passo)
 			return n;
 		if (getFloorLevel(new BlockPos(n.x, n.y, n.z)) - daqui <= passo)
