@@ -781,14 +781,18 @@ public final class CorridaCena implements CenaNoJogo, Reabre {
 		palco.comando("gamemode creative @p");
 		palco.comando("tp @p " + la.getX() + " 160 " + la.getZ());
 		palco.acordar(48);
+		palco.carregar(la.getX() - 96, la.getZ() - 96, la.getX() + 96, la.getZ() + 96);
 		palco.bando("pirococo:30");
-		final List<BlockPos> q = palco.noServidor(p -> AcessoCorrida.roda(p, la.getX(), la.getZ(), 6, 30));
+		final BlockPos onde = palco.noServidor(p -> AcessoCorrida.melhorLugar(p.level(), la, 6, 30, 64));
+		palco.comando("tp @p " + onde.getX() + " 160 " + onde.getZ());
+		palco.acordar(48);
+		final List<BlockPos> q = palco.noServidor(p -> AcessoCorrida.roda(p, onde.getX(), onde.getZ(), 6, 30));
 		palco.conferirIgual(6, q.size(), "seis porteiras no terreno: " + q);
 		if (q.size() < 6)
 			return;
 		final Vec3 meio = Vec3.atBottomCenterOf(q.getFirst());
 		palco.esperar(60);
-		retrato(new Vec3(la.getX() + 0.5, meio.y + 22, la.getZ() - 44), new Vec3(la.getX() + 0.5, meio.y, la.getZ()), "corrida_mundo_" + bioma);
+		retrato(new Vec3(onde.getX() + 0.5, meio.y + 22, onde.getZ() - 44), new Vec3(onde.getX() + 0.5, meio.y, onde.getZ()), "corrida_mundo_" + bioma);
 		for (int i = 0; i < 6; i += 2)
 			retrato(Vec3.atBottomCenterOf(q.get(i)).add(5, 2.8, 7), Vec3.atBottomCenterOf(q.get(i)).add(0, 2.4, 0), "corrida_mundo_" + bioma + "_" + (i + 1));
 		palco.comando("gamemode survival @p");

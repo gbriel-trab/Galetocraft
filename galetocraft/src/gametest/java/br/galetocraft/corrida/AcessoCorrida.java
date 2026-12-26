@@ -37,6 +37,36 @@ public final class AcessoCorrida {
 		return postas;
 	}
 
+	/** Perto daqui, o meio da roda em que se corre melhor: sem paredão, água nem tronco no caminho de uma porteira à outra, como quem escolhe onde montar a pista. */
+	public static BlockPos melhorLugar(ServerLevel mundo, BlockPos perto, int n, double raio, int longe) {
+		BlockPos melhor = perto;
+		int menos = Integer.MAX_VALUE;
+		for (int dx = -longe; dx <= longe; dx += 8)
+			for (int dz = -longe; dz <= longe; dz += 8) {
+				int ruim = 0;
+				for (int i = 0; i < n && ruim < menos; i++) {
+					final double a = i * Mth.TWO_PI / n, b = (i + 1) * Mth.TWO_PI / n;
+					int antes = Integer.MIN_VALUE;
+					for (double t = 0; t <= 1; t += 1 / raio) {
+						final int x = Mth.floor(perto.getX() + dx + raio * Mth.lerp(t, Math.cos(a), Math.cos(b))), z = Mth.floor(perto.getZ() + dz + raio * Mth.lerp(t, Math.sin(a), Math.sin(b)));
+						final int y = mundo.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+						if (antes != Integer.MIN_VALUE && Math.abs(y - antes) > 1)
+							ruim += 2;
+						if (!mundo.getFluidState(new BlockPos(x, y - 1, z)).isEmpty())
+							ruim += 2;
+						if (mundo.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) - y > 0) // debaixo de uma copa a vista é pior
+							ruim++;
+						antes = y;
+					}
+				}
+				if (ruim < menos) {
+					menos = ruim;
+					melhor = new BlockPos(perto.getX() + dx, 0, perto.getZ() + dz);
+				}
+			}
+		return melhor;
+	}
+
 	public static Pista.Conferida conferir(Pista pista) {
 		return pista.conferir();
 	}

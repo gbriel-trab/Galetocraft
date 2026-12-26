@@ -55,6 +55,8 @@ Vale para todos os textos de `ferramentas/idiomas/`. O português manda; o ingl�
 | celeiro; saco furado; plano infalível | barn; torn sack; foolproof plan |
 | concurso de canto; Caixote do Canto | singing contest; Singing Crate |
 | balança; estrado; recorde | scale; platform; record |
+| porteira de corrida; pista; volta | race gate; track; lap |
+| largada; sombra; marca (tempo) | start; shadow; mark |
 | fôlego (o da nota); desafinar | breath; go off-key |
 | rede | hammock |
 | super eficaz; não é muito eficaz | super effective; not very effective |

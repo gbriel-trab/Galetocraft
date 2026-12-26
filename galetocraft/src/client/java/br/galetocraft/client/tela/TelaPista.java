@@ -1,7 +1,9 @@
 package br.galetocraft.client.tela;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -129,7 +131,7 @@ public final class TelaPista extends TelaBase {
 		final int mx = toque.ponteiroX(mouseX), my = toque.ponteiroY(mouseY), x = (width - LARGURA) / 2, y = (height - ALTURA) / 2 + 5;
 		final List<FormattedCharSequence> dica = new ArrayList<>();
 		Terreiro.tabua(g, x, y, LARGURA, ALTURA, false);
-		mapa(g, x + MARGEM, y + 14, mx, my, dica);
+		final Map<Porteira, int[]> placas = mapa(g, x + MARGEM, y + 14);
 		embaixo(g, x + MARGEM, y + 14 + MAPA_A + 5);
 		Terreiro.faixaTitulo(g, font, x + LARGURA / 2, y - 8, title.getString(), Terreiro.PANO_VERMELHO);
 		final int cx = x + 2 * MARGEM + MAPA_L;
@@ -141,6 +143,12 @@ public final class TelaPista extends TelaBase {
 				dica.addAll(font.split(Textos.t("corrida.tela.fila.dica"), 190));
 		} else
 			botao(g, "correr", cx, by, COLUNA, BOTAO_A, Textos.s(a.deu().isPresent() ? "corrida.tela.de_novo" : "corrida.tela.correr"), podeCorrer(), mx, my, this::correr);
+		// quem anda pelo teclado passa primeiro por quem corre, e só depois pelas porteiras do desenho
+		placas.forEach((q, r) -> {
+			final Porteira outra = a.porteiras().get((a.porteiras().indexOf(q) + 1) % a.porteiras().size());
+			if (toque.solta("porteira" + q.numero(), r[0], r[1], r[2], r[3], mx, my) && outra != q)
+				dica.addAll(font.split(Textos.t("corrida.tela.trecho", q.numero(), outra.numero(), Pista.comprimento(q, outra)), 190));
+		});
 		toque.contorno(g);
 		if (!dica.isEmpty())
 			Terreiro.dica(g, font, dica, mx, my);
@@ -236,7 +244,8 @@ public final class TelaPista extends TelaBase {
 
 	// ---------------------------------------------------------------- o desenho da pista
 
-	private void mapa(GuiGraphics g, int x, int y, int mx, int my, List<FormattedCharSequence> dica) {
+	/** Devolve onde ficou a placa de cada porteira: x, y, largura e altura. */
+	private Map<Porteira, int[]> mapa(GuiGraphics g, int x, int y) {
 		g.fill(x - 2, y - 2, x + MAPA_L + 2, y + MAPA_A + 2, 0xFF1D0F08);
 		g.fill(x, y, x + MAPA_L, y + MAPA_A, LivroAntigo.PERGAMINHO);
 		LivroAntigo.prancha(g, x + 2, y + 2, MAPA_L - 4, MAPA_A - 4, LivroAntigo.SEPIA);
@@ -263,8 +272,9 @@ public final class TelaPista extends TelaBase {
 			trecho(g, cx + k * (q.onde().getX() - mex), cy + k * (q.onde().getZ() - mez), cx + k * (r.onde().getX() - mex), cy + k * (r.onde().getZ() - mez),
 					longe ? LivroAntigo.TINTA_VERMELHA : LivroAntigo.TINTA_SUAVE);
 		}
+		final Map<Porteira, int[]> placas = new LinkedHashMap<>();
 		for (int i = n - 1; i >= 0; i--) {
-			final Porteira q = p.get(i), r = p.get((i + 1) % n);
+			final Porteira q = p.get(i);
 			final String num = String.valueOf(q.numero());
 			final int l = Math.max(PLACA, font.width(num) + 5), qx = (int) Math.round(cx + k * (q.onde().getX() - mex)) - l / 2, qy = (int) Math.round(cy + k * (q.onde().getZ() - mez)) - PLACA / 2;
 			final int cor = 0xFF000000 | q.cor().getTextureDiffuseColor();
@@ -276,8 +286,7 @@ public final class TelaPista extends TelaBase {
 			g.fill(qx, qy, qx + l, qy + PLACA, cor);
 			g.renderOutline(qx - 1, qy - 1, l + 2, PLACA + 2, q.numero() == a.qual() ? 0xFFFFC23D : LivroAntigo.TINTA);
 			g.drawString(font, num, qx + (l - font.width(num) + 1) / 2, qy + 2, clara ? LivroAntigo.TINTA : 0xFFFFF8E6, !clara);
-			if (toque.ler("porteira" + q.numero(), qx - 1, qy - 1, l + 2, PLACA + 2, mx, my) && n > 1)
-				dica.addAll(font.split(Textos.t("corrida.tela.trecho", q.numero(), r.numero(), Pista.comprimento(q, r)), 190));
+			placas.put(q, new int[] { qx - 1, qy - 1, l + 2, PLACA + 2 });
 		}
 		if (minecraft.player != null) {
 			final Vec3 eu = minecraft.player.position();
@@ -299,6 +308,7 @@ public final class TelaPista extends TelaBase {
 			}
 		}
 		a.deu().ifPresent(d -> deu(g, d, x, y + MAPA_A - FITA_A));
+		return placas;
 	}
 
 	/** De uma porteira à outra, em riscos, com uma ponta de seta no meio do caminho. */
