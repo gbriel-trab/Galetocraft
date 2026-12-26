@@ -1,6 +1,9 @@
 {
 	"_leia": "Os povos do mundo que o jogo conhece. Quem escreve este arquivo é ferramentas/gerar_vilas.py: não mexa nele à mão.",
 	"povos": [
-		"estepe"
+		"amanha",
+		"edo",
+		"estepe",
+		"nilo"
 	]
 }

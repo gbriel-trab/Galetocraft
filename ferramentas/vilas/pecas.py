@@ -67,6 +67,9 @@ _SO_NA_TERRA = {"short_grass", "tall_grass", "fern", "large_fern", "bush", "popp
 _E_TERRA = ("grass_block", "dirt", "podzol", "mycelium", "moss_block", "farmland", "mud", "muddy_mangrove_roots", "clay")
 
 
+_OUVE_SINAL = ("_door", "trapdoor", "_gate", "copper_bulb", "bell", "note_block", "redstone_lamp", "rail", "hopper", "piston", "dispenser", "dropper")
+
+
 class Pincel:
     """Quem põe blocos. O mesmo desenho serve direto na Peca ou num canto dela, virado e espelhado, com {@link em}."""
 
@@ -180,6 +183,8 @@ class Peca(Pincel):
 
     def marcar(self, tipo, x, y, z, lado=None):
         self.marcas.append((tipo, x, y, z, lado))
+        if tipo in ("ponto", "quintal") and self.b.get((x, y, z), ("",))[0].endswith("azalea"):      # a moita que nasceu bem onde alguém para
+            self.por(x, y, z, "short_grass")
         return self
 
     def tirar(self, x, y, z):
@@ -244,7 +249,19 @@ class Peca(Pincel):
         if not self.pronta:
             _firmar(self.b)
             _ligar(self.b)
+            self._contar_moradores()
         return self
+
+    def _contar_moradores(self):
+        """Em casa de várias portas, cada uma começa a contar onde a de antes acabou: senão a mesma pessoa mora em duas."""
+        portas = sorted((m.get("porta", 0), x, z, y) for (x, y, z), (nome, _, m) in self.b.items()
+                        if nome in ("galetocraft:capacho", "galetocraft:ladrilho") and m and m.get("gente", 0) > 0)
+        n = 0
+        for porta, x, z, y in portas:
+            m = self.b[x, y, z][2]
+            if porta < n:
+                m["porta"] = porta = n
+            n = porta + m["gente"]
 
     def vaza(self):
         """Onde a água parada desta peça escaparia: na beira dela, onde o morro pode estar mais baixo, ou para um lugar vazio de dentro. Água que já corre (a queda da roda d'água) foi posta assim."""
@@ -273,6 +290,20 @@ class Peca(Pincel):
                 chao = self.b.get((x, y - 1, z))
                 if chao is not None and not chao[0].endswith(_E_TERRA):
                     r.append((curto, x, y, z))
+            elif curto.endswith("_bed") or curto.endswith("_door") and props.get("half") == "lower":      # meia cama e meia porta somem
+                d = ((0, 1, 0) if curto.endswith("_door") else (lambda a, b: (a, 0, b))(*PASSO[props["facing"] if props["part"] == "foot" else OPOSTO[props["facing"]]]))
+                if self.b.get((x + d[0], y + d[1], z + d[2]), ("",))[0] != nome:
+                    r.append(("meia " + curto, x, y, z))
+            elif curto == "sugar_cane":
+                chao = self.b.get((x, y - 1, z))
+                if chao is not None and chao[0] != nome and not any(self.b.get((x + a, y - 1, z + b), ("",))[0] == "minecraft:water" for a, b in PASSO.values()):
+                    r.append(("sugar_cane sem agua", x, y, z))
+            elif curto == "farmland" and (x, y + 1, z) in self.b and cubo(self.b[x, y + 1, z][0]):
+                r.append(("farmland tampada", x, y, z))
+            elif curto == "ladder" and not cubo(self.b.get(tuple(a + b for a, b in zip((x, y, z), (lambda d: (d[0], 0, d[1]))(PASSO[OPOSTO[props["facing"]]]))), ("minecraft:air",))[0]):
+                r.append(("escada de mão sem parede", x, y, z))
+            elif curto == "daylight_detector" and any(self.b.get((x + a, y + h, z + b), ("",))[0].endswith(_OUVE_SINAL) for a, h, b in ((0, 1, 0), (0, -1, 0), *((i, 0, k) for i, k in PASSO.values()))):
+                r.append(("painel de sol ligando o que está encostado nele", x, y, z))
         return sorted(r)
 
     def podar(self, chao):

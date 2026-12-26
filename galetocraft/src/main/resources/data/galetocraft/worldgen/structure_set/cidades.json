@@ -31,7 +31,19 @@
 			"weight": 1
 		},
 		{
+			"structure": "galetocraft:cidade_amanha",
+			"weight": 2
+		},
+		{
+			"structure": "galetocraft:cidade_edo",
+			"weight": 4
+		},
+		{
 			"structure": "galetocraft:cidade_estepe",
+			"weight": 4
+		},
+		{
+			"structure": "galetocraft:cidade_nilo",
 			"weight": 4
 		}
 	]

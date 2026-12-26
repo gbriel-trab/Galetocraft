@@ -1,0 +1,39 @@
+{
+	"_leia": "O povo do Japão antigo (a época de Edo, de 1603 a 1868): bairro de ofícios e roça. Escrito à mão; o dono pode mudar. A pesquisa e as fontes estão na documentação dos povos.",
+	"_campos": {
+		"galetos": "as espécies que moram no poleiro das vilas deste povo; os comuns primeiro",
+		"da_terra": "o que qualquer loja das vilas dele vende mais barato, por ser feito ali",
+		"areia": "true se a vila nasce na areia: o barranco embaixo das casas é de areia, e não de terra",
+		"peso": "de quantas em quantas vezes uma construção sorteada é deste povo (os seis primeiros povos têm 3, 2 e 1)",
+		"gente": "os corpos, na ordem do desenho. Idades: crianca, moca ou moco, adulta ou adulto, velha ou velho",
+		"mulheres": "só nomes de gente comum que ficaram escritos na época; nada de rei, de rainha nem de nome com deus dentro",
+		"prato": "a comida de gente que só se acha com este povo: fome em meias coxas, e um efeito pequeno por tantos segundos",
+		"bancas": "o que a loja daquele ofício tem sempre aqui, no lugar do que tem nas outras vilas; a quantidade e o preço são os de comercio.json (o prato custa 10 Grãos)"
+	},
+	"galetos": ["castoroco", "mariposoco", "vagalo", "axococo", "cocorrego"],
+	"da_terra": ["galetocraft:soba", "galetocraft:cha_de_boldo", "galetocraft:lenco_no_pescoco", "galetocraft:chapeu_de_palha", "galetocraft:quirera", "minecraft:blue_wool", "minecraft:light_blue_wool", "minecraft:white_wool", "minecraft:string", "minecraft:paper", "minecraft:book", "minecraft:flower_pot", "minecraft:decorated_pot", "minecraft:bamboo", "minecraft:lantern", "minecraft:potato"],
+	"areia": false,
+	"peso": {"sitio": 12, "vila": 8, "cidade": 4},
+	"gente": [
+		{"corpo": "edo_0", "mulher": true, "idade": "moca"},
+		{"corpo": "edo_1", "mulher": false, "idade": "adulto"},
+		{"corpo": "edo_2", "mulher": true, "idade": "adulta"},
+		{"corpo": "edo_3", "mulher": false, "idade": "moco"},
+		{"corpo": "edo_4", "mulher": true, "idade": "velha"},
+		{"corpo": "edo_5", "mulher": false, "idade": "velho"},
+		{"corpo": "edo_6", "mulher": true, "idade": "adulta"},
+		{"corpo": "edo_7", "mulher": false, "idade": "adulto"},
+		{"corpo": "edo_8", "mulher": true, "idade": "crianca"},
+		{"corpo": "edo_9", "mulher": false, "idade": "crianca"}
+	],
+	"mulheres": ["Haru", "Natsu", "Kiku", "Ume", "Fumi", "Tsuru", "Some", "Chiyo", "Tama", "Ito", "Kinu", "Mitsu", "Kame", "Shizu", "Matsu", "Kiyo", "Toyo", "Yasu", "Hisa", "Masa", "Shige", "Riyo", "Hatsu", "Fusa", "Kuni", "Nobu", "Tsune", "Suzu", "Koto", "Yuki"],
+	"homens": ["Heisuke", "Kichibei", "Tarobei", "Sakichi", "Matsukichi", "Tokubei", "Kinji", "Kyūsaku", "Genzō", "Jinpachi", "Shinpachi", "Yohei", "Genbei", "Rokubei", "Seibei", "Ihei", "Kihei", "Zenbei", "Jinsuke", "Kinsuke", "Yosuke", "Tasuke", "Shōsuke", "Kihachi", "Yohachi", "Tomekichi", "Kumakichi", "Shinkichi", "Eikichi", "Matsuzō"],
+	"prato": {"id": "soba", "fome": 6, "sustento": 0.7, "efeito": "minecraft:speed", "segundos": 60},
+	"bancas": {
+		"quitutes": ["galetocraft:soba", "galetocraft:cha_de_boldo", {"4 minecraft:cooked_cod": 20}, "galetocraft:tapioca", "minecraft:potato"],
+		"botequim": ["galetocraft:cha_de_boldo", "galetocraft:soba", "galetocraft:cafe_coado", "galetocraft:pena_sereno"],
+		"armarinho": ["galetocraft:lenco_no_pescoco", "galetocraft:chapeu_de_palha", "galetocraft:botina", "galetocraft:pena_vento", {"8 minecraft:blue_wool": 20}, "minecraft:light_blue_wool"],
+		"cordel": ["galetocraft:matraca", "minecraft:paper", "minecraft:writable_book", {"4 minecraft:book": 20}],
+		"raizes": ["galetocraft:cha_de_boldo", "galetocraft:pena_cafune", {"8 minecraft:bamboo": 10}, {"4 minecraft:pink_petals": 10}]
+	}
+}

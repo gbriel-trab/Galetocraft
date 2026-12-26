@@ -59,11 +59,35 @@
 			"weight": 2
 		},
 		{
+			"structure": "galetocraft:sitio_amanha",
+			"weight": 4
+		},
+		{
+			"structure": "galetocraft:vila_amanha",
+			"weight": 3
+		},
+		{
+			"structure": "galetocraft:sitio_edo",
+			"weight": 12
+		},
+		{
+			"structure": "galetocraft:vila_edo",
+			"weight": 8
+		},
+		{
 			"structure": "galetocraft:sitio_estepe",
 			"weight": 12
 		},
 		{
 			"structure": "galetocraft:vila_estepe",
+			"weight": 8
+		},
+		{
+			"structure": "galetocraft:sitio_nilo",
+			"weight": 12
+		},
+		{
+			"structure": "galetocraft:vila_nilo",
 			"weight": 8
 		}
 	]

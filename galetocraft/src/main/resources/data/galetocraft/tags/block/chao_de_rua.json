@@ -36,6 +36,13 @@
 		"minecraft:tuff_bricks",
 		"minecraft:polished_tuff",
 		"minecraft:pink_concrete",
-		"minecraft:yellow_concrete"
+		"minecraft:yellow_concrete",
+		"minecraft:birch_planks",
+		"minecraft:calcite",
+		"minecraft:pink_terracotta",
+		"minecraft:stripped_cherry_wood",
+		"minecraft:waxed_cut_copper",
+		"minecraft:waxed_oxidized_cut_copper",
+		"minecraft:yellow_terracotta"
 	]
 }

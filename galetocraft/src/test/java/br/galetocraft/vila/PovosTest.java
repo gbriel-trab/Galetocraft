@@ -88,6 +88,22 @@ class PovosTest {
 		errado("não existe a banca \"padaria\"", o -> o.getAsJsonObject("bancas").add("padaria", o.getAsJsonArray("homens")));
 	}
 
+	/** Um corpo com nomes só dele (um robô) nunca pega o nome de uma pessoa, e ninguém mais usa os dele. */
+	@Test
+	void corpoComNomeProprio() {
+		final JsonObject o = PovosDeMentira.dados("mentira");
+		o.getAsJsonArray("gente").get(1).getAsJsonObject().add("nomes", JsonParser.parseString("[\"Lata\", \"Mola\"]"));
+		final PovoDoMundo povo = PovoDoMundo.ler("mentira", o);
+		final Set<String> usados = new HashSet<>();
+		final List<String> dele = new ArrayList<>(), dosOutros = new ArrayList<>();
+		for (int vez = 0; vez < 2; vez++)
+			for (Corpo c : povo.gente())
+				(c == povo.gente().get(1) ? dele : dosOutros).add(povo.pessoa(Oficio.MORADOR, c, vez * 31L, usados).nome().getString());
+		assertEquals(Set.of("Lata", "Mola"), new HashSet<>(dele), "dois robôs na mesma vila têm nomes diferentes");
+		assertTrue(dosOutros.stream().noneMatch(n -> n.contains("Lata") || n.contains("Mola")), dosOutros.toString());
+		assertEquals(dosOutros.size(), new HashSet<>(dosOutros).size(), "ninguém repetido: " + dosOutros);
+	}
+
 	private static void errado(String erro, Consumer<JsonObject> estragar) {
 		final JsonObject o = PovosDeMentira.dados("mentira");
 		estragar.accept(o);
@@ -160,6 +176,10 @@ class PovosTest {
 		todos.addAll(povo.homens());
 		if (povo.mulheres().size() < 30 || povo.homens().size() < 30 || todos.size() < povo.mulheres().size() + povo.homens().size())
 			falta.accept("são pelo menos 30 nomes de mulher e 30 de homem, sem repetir");
+		for (Corpo c : povo.gente())
+			for (String n : c.nomes())
+				if (!todos.add(n))
+					falta.accept("o nome \"" + n + "\" é só de " + c.cara() + ", e mais alguém usa");
 		todos.stream().filter(n -> n.isBlank() || n.length() > 16 || !n.equals(n.strip())).forEach(n -> falta.accept("o nome \"" + n + "\" não cabe na placa"));
 	}
 
