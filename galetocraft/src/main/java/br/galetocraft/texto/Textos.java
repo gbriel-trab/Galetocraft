@@ -32,6 +32,7 @@ import net.minecraft.server.level.ServerPlayer;
 public final class Textos {
 	private static final String PREFIXO = "galetocraft.";
 	private static final Map<String, Integer> QUANTOS = new ConcurrentHashMap<>();
+	private static final java.util.regex.Pattern ARTIGO = java.util.regex.Pattern.compile("(?:O|A|Os|As|The) ");
 
 	private Textos() {}
 
@@ -137,6 +138,17 @@ public final class Textos {
 	/** Começo de frase: em inglês, "the wild Taturico" vira "The wild Taturico". */
 	public static String maiuscula(String frase) {
 		return frase.isEmpty() ? frase : Character.toUpperCase(frase.charAt(0)) + frase.substring(1);
+	}
+
+	/** O nome de alguém no meio da frase: o artigo dele fica minúsculo ("o velho", "the old man"). */
+	public static String noMeio(String nome) {
+		return ARTIGO.matcher(nome).lookingAt() ? Character.toLowerCase(nome.charAt(0)) + nome.substring(1) : nome;
+	}
+
+	/** O nome de alguém com o "de" na frente: "de Zeca", "do velho". Em inglês é a frase que diz de quem é ("Zeca's"), e volta só o nome. */
+	public static String de(Lingua lingua, String nome) {
+		final String meio = noMeio(nome);
+		return lingua != Lingua.PT ? meio : meio.equals(nome) ? "de " + nome : "d" + meio;
 	}
 
 	/** Texto pronto na língua do jogador (servidor). */

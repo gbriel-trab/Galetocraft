@@ -207,8 +207,12 @@ class NarracaoEmInglesTest {
 
 	@Test
 	void osNomesDoAdversario() {
-		assertEquals("Taturico de Braseiro", Textos.em(Lingua.PT, DO_MESTRE, "Taturico", "Braseiro"));
-		assertEquals("Braseiro's Taturico", Textos.em(Lingua.EN, DO_MESTRE, "Taturico", "Braseiro"));
+		assertEquals("Taturico de Braseiro", Textos.em(Lingua.PT, DO_MESTRE, "Taturico", Textos.de(Lingua.PT, "Braseiro")));
+		assertEquals("Braseiro's Taturico", Textos.em(Lingua.EN, DO_MESTRE, "Taturico", Textos.de(Lingua.EN, "Braseiro")));
+		// quem é chamado com artigo: "do velho", e não "de O velho"
+		assertEquals("Taturico do velho", Textos.em(Lingua.PT, DO_MESTRE, "Taturico", Textos.de(Lingua.PT, "O velho")));
+		assertEquals("Taturico da casa", Textos.em(Lingua.PT, DO_MESTRE, "Taturico", Textos.de(Lingua.PT, "A casa")));
+		assertEquals("the old man's Taturico", Textos.em(Lingua.EN, DO_MESTRE, "Taturico", Textos.de(Lingua.EN, "The old man")));
 		// "the wild Taturico" no meio da frase, "The wild Taturico" no começo
 		final String nome = Textos.em(Lingua.EN, "motor.nome.indomado", "Taturico");
 		assertEquals("The wild Taturico dodged!", new MotorSuporte.Nota(Textos.em(Lingua.EN, "motor.esquivou", nome), null, MotorSuporte.Visual.FALHA).texto());

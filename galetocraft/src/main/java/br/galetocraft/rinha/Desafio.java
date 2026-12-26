@@ -82,8 +82,23 @@ public final class Desafio {
 	/** A regra da noite, igual para os dois lados (null = a Rinha de sempre), e o elemento dela, se ela pede um. */
 	Mote mote;
 	Elemento elementoDoMote;
-	/** Quantos galetos cada lado leva, no máximo. */
-	int cabem = GerenciadorRinhas.TAMANHO_EQUIPE_RINHA;
+	/** Quantos galetos a pessoa e o adversário levam, no máximo. */
+	int cabem = GerenciadorRinhas.TAMANHO_EQUIPE_RINHA, cabemDele = cabem;
+	/** Vale comer, e levar marmita e adereço? */
+	boolean agrados;
+	/** Galetos que o adversário empresta: a pessoa luta com eles, e os dela assistem (vazio = luta com os dela). */
+	List<EquipeTreinador.Guardado> emprestados = List.of();
+	/** O que ele pede além da vitória (null = nada). */
+	Pedido pedido;
+	/**
+	 * Um pedido além da vitória. Aparece na plaquinha do mote, e a Rinha avisa quando o prazo aperta ou quando um dos seus cai. Quem marcou a
+	 * luta confere no fim se foi cumprido.
+	 *
+	 * @param rodadas em quantas é preciso vencer (0 = tanto faz)
+	 * @param emPe    nenhum galeto da pessoa pode cair
+	 */
+	public record Pedido(String id, String nome, String regra, int rodadas, boolean emPe) {}
+
 	/** O primeiro galeto dele luta como chefe (null = não). */
 	Chefe chefe;
 	/** O Vigor com que cada galeto do jogador entra (quem não está aqui entra inteiro) e o que ele já comeu nas lutas de antes. */
@@ -113,6 +128,7 @@ public final class Desafio {
 		this.curto = curto;
 		this.galetos = List.copyOf(galetos);
 		this.golpe = golpe;
+		this.agrados = tipo.comAgrados();
 	}
 
 	/** Treino com um Mestre: ele demonstra {@code golpe}, e o primeiro galeto escolhido é o aprendiz. */
@@ -170,7 +186,31 @@ public final class Desafio {
 
 	/** Até tantos galetos de cada lado (sem isto, 3). */
 	public Desafio comAte(int galetos) {
-		this.cabem = galetos;
+		return comAte(galetos, galetos);
+	}
+
+	/** Até tantos da pessoa contra até tantos dele. */
+	public Desafio comAte(int seus, int dele) {
+		this.cabem = seus;
+		this.cabemDele = dele;
+		return this;
+	}
+
+	/** Nesta luta vale (ou não) comer e levar marmita e adereço, seja qual for o tipo dela. */
+	public Desafio comAgrados(boolean valem) {
+		this.agrados = valem;
+		return this;
+	}
+
+	/** A pessoa luta com estes, que são do adversário. Os dela ficam no feno e não ganham nada. */
+	public Desafio emprestando(List<EquipeTreinador.Guardado> galetos) {
+		this.emprestados = List.copyOf(galetos);
+		return semXp().semTempera();
+	}
+
+	/** Além de vencer, é preciso cumprir isto. */
+	public Desafio pedindo(Pedido pedido) {
+		this.pedido = pedido;
 		return this;
 	}
 

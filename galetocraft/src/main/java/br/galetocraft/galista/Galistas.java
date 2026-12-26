@@ -13,6 +13,7 @@ import com.mojang.serialization.Codec;
 
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.captura.EquipeTreinador;
+import br.galetocraft.chefe.VelhoDoFim;
 import br.galetocraft.desafio.Roda;
 import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.galista.GalistaEntity.Fala;
@@ -291,7 +292,13 @@ public final class Galistas {
 			return;
 		}
 		switch (r.fim()) {
-			case VITORIA -> g.conversar(frase("galista.perdeu.", PERDEU, p), segredo);
+			case VITORIA -> {
+				final Component boato = VelhoDoFim.cochicho(p, VelhoDoFim.GALISTA);
+				if (boato == null)
+					g.conversar(frase("galista.perdeu.", PERDEU, p), segredo);
+				else
+					g.conversar(frase("galista.perdeu.", PERDEU, p), segredo, new Fala(boato, null));
+			}
 			case DERROTA -> g.conversar(frase("galista.ganhou.", GANHOU, p));
 			case FUGA -> g.conversar(new Fala(Textos.t("galista.deixou"), null));
 			default -> g.partir();

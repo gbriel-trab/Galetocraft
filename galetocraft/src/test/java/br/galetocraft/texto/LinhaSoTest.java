@@ -144,6 +144,43 @@ class LinhaSoTest {
 		assertTrue(longos.isEmpty(), "" + longos);
 	}
 
+	/** O velho do Fim: as duas linhas de cada constelação cabem na faixa delas, e os textos da conversa, nos cartões e nos botões (TelaVelho). */
+	@Test
+	void aConversaDoVelhoCabeNosCartoes() {
+		final int cartao = 118 - 12, botao = 118 - 10 - 6, aoLado = 118 - 32, fala = 100 - 10, regra = 348 - 24;
+		final TreeSet<String> longos = new TreeSet<>();
+		for (Lingua l : Lingua.values()) {
+			l.textos().keySet().stream().filter(c -> c.startsWith("galetocraft.velho.ceu.")).forEach(c -> cabe(longos, l, l.textos().get(c), 380));
+			for (String c : new String[] { "rinha", "pedido", "ceu", "prato" })
+				cabe(longos, l, l.textos().get("galetocraft.velho.tela." + c), cartao);
+			for (String c : new String[] { "lutar", "aceitar", "de_novo", "sentar", "entregar", "levar" })
+				cabe(longos, l, l.textos().get("galetocraft.velho.tela." + c), botao);
+			cabe(longos, l, l.textos().get("galetocraft.velho.tela.tem_presente"), fala - 6);
+			cabe(longos, l, l.textos().get("galetocraft.velho.tela.um_presente"), fala);
+			for (String c : l.textos().keySet()) {
+				final int linhas = c.matches("galetocraft\\.velho\\.fala\\..+") ? linhas(l.textos().get(c), fala) : c.matches("galetocraft\\.velho\\.pedido\\.[a-z_]+\\.regra") ? linhas(l.textos().get(c), regra)
+						: c.matches("galetocraft\\.velho\\.pedido\\.(?!quase)[a-z_]+") ? linhas(l.textos().get(c), aoLado) : 0;
+				if (linhas > (c.contains(".fala.") ? 5 : 2))
+					longos.add(l + " " + c + " pede " + linhas + " linhas");
+			}
+		}
+		assertTrue(longos.isEmpty(), "" + longos);
+	}
+
+	/** Em quantas linhas desta largura o jogo quebra este texto. */
+	private static int linhas(String texto, int ate) {
+		int n = 1, x = 0;
+		for (String palavra : texto.split(" ")) {
+			final int w = largura(palavra);
+			if (x > 0 && x + 4 + w > ate) {
+				n++;
+				x = w;
+			} else
+				x += (x > 0 ? 4 : 0) + w;
+		}
+		return n;
+	}
+
 	private static void cabe(TreeSet<String> longos, Lingua l, String texto, int ate) {
 		final String s = Objects.requireNonNull(texto), grande = s.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + s.substring(1);
 		if (largura(grande) > ate)

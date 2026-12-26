@@ -598,7 +598,7 @@ final class Rinha {
 			case "fugir" -> {
 				passo(t(desafio == null ? "rinha.fugiu" : desafio.ensina() ? "rinha.deixou_treino" : "rinha.deixou"), null);
 				finalizar(desafio == null ? t("rinha.fim.fugiu") : desafio.fraseDeixou != null ? desafio.fraseDeixou
-						: t("rinha.fim.deixou", desafio.nome), EventosRinha.Fim.FUGA);
+						: t("rinha.fim.deixou", Textos.noMeio(desafio.nome)), EventosRinha.Fim.FUGA);
 				return;
 			}
 			case "captura" -> {
@@ -772,9 +772,19 @@ final class Rinha {
 				c.ganharEnergia(c == meu() ? folegoDaRodada(c) : Regras.ENERGIA_REGEN);
 		adv.ganharEnergia(folegoDaRodada(adv));
 		turno++;
+		avisarPrazo();
 		if (chefe != null)
 			chefe.virarRodada(this);
 		passoFinal();
+	}
+
+	/** Um pedido com prazo ({@link Desafio.Pedido}): avisa nas três últimas rodadas, na última e quando ele acaba. */
+	private void avisarPrazo() {
+		if (desafio == null || desafio.pedido == null || desafio.pedido.rodadas() == 0)
+			return;
+		final int faltam = desafio.pedido.rodadas() - turno + 1; // com esta
+		if (faltam == 3 || faltam == 1 || faltam == 0)
+			passo(t("pedido.prazo." + faltam, desafio.pedido.rodadas()), null);
 	}
 
 	/** Fôlego que o galeto em campo ganha (ou perde) na virada da rodada; o Santuário dos Raios dá mais aos Elétricos. */
@@ -823,6 +833,8 @@ final class Rinha {
 		final Combatente caido = meu();
 		carimbo(t("rinha.carimbo.nocaute"), 0xFF4A3A);
 		passo(t("rinha.caiu", caido.nome()), () -> cair(ent(true)), DESMAIO);
+		if (desafio != null && desafio.pedido != null && desafio.pedido.emPe() && meus.stream().filter(c -> !c.vivo()).count() == 1)
+			passo(t("pedido.caiu"), null);
 		if (meus.stream().anyMatch(Combatente::vivo)) {
 			trocaObrigatoria = true;
 			animar(true, Torcida.AZARAO, t("rinha.torcida.azarao")); // a torcida abraça o azarão
@@ -1506,7 +1518,7 @@ final class Rinha {
 	}
 
 	private String nomeLado(Combatente c, boolean meuLado) {
-		return meuLado || c.nomeProprio != null ? c.nome() : desafio != null ? t("motor.nome.de", c.nome(), desafio.curto) : t("motor.nome.indomado", c.nome());
+		return meuLado || c.nomeProprio != null ? c.nome() : desafio != null ? t("motor.nome.de", c.nome(), Textos.de(lingua, desafio.curto)) : t("motor.nome.indomado", c.nome());
 	}
 
 	/** Treino: o aprendiz está em campo e o Mestre ainda não demonstrou o golpe. */
@@ -1723,7 +1735,7 @@ final class Rinha {
 			pl.comemorar(ganho);
 		}, 0);
 		if (encheu)
-			passo(meuLado ? t("rinha.torcida.festa.sua") : desafio != null ? t("rinha.torcida.festa.dele", desafio.curto) : t("rinha.torcida.festa.adversaria"), () -> {
+			passo(meuLado ? t("rinha.torcida.festa.sua") : desafio != null ? t("rinha.torcida.festa.dele", Textos.de(lingua, desafio.curto)) : t("rinha.torcida.festa.adversaria"), () -> {
 						pl.festa(true);
 						som(ent(meuLado), SoundEvents.PLAYER_LEVELUP, 1.4f);
 					});
@@ -2614,7 +2626,7 @@ final class Rinha {
 		// ele cai e fica: o resto do fim é a CenaFinal, com o jogador já solto
 		carimbo(t("rinha.carimbo.vitoria"), 0xFFD54A);
 		passo(desafio == null ? t("rinha.venceu.no_mato", adv.nome()) : desafio.fraseVenceu != null ? desafio.fraseVenceu
-				: t(desafio.ensina() ? "rinha.venceu.treino" : "rinha.venceu", desafio.nome), () -> cair(ent(false)), DESMAIO);
+				: t(desafio.ensina() ? "rinha.venceu.treino" : "rinha.venceu", Textos.noMeio(desafio.nome)), () -> cair(ent(false)), DESMAIO);
 		final StringBuilder resumo = new StringBuilder(t("rinha.vitoria"));
 		xpDaRinha = desafio == null || desafio.daXp ? xpDaVitoria() : 0;
 		if (desafio == null || desafio.daXp)
@@ -3046,6 +3058,13 @@ final class Rinha {
 				mo.addProperty("elemento", desafio.elementoDoMote == null ? "" : desafio.elementoDoMote.name());
 				mo.addProperty("nome", mote.nome(lingua, desafio.elementoDoMote));
 				mo.addProperty("regra", mote.regra(lingua, desafio.elementoDoMote));
+				de.add("mote", mo);
+			} else if (desafio.pedido != null) {
+				final JsonObject mo = new JsonObject();
+				mo.addProperty("id", desafio.pedido.id());
+				mo.addProperty("elemento", "");
+				mo.addProperty("nome", desafio.pedido.nome());
+				mo.addProperty("regra", desafio.pedido.regra());
 				de.add("mote", mo);
 			}
 			o.add("desafio", de);

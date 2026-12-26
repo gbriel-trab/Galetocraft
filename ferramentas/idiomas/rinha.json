@@ -72,7 +72,7 @@
   "rinha.pena.ganhou": ["Você ganhou uma Pena de Ritmo!", "You got a Rhythm Feather!"],
   "rinha.nao_voltou": ["%1$s não voltou: %2$s.", "%1$s couldn't come back: %2$s."],
   "rinha.torcida.festa.sua": ["Sua torcida está em festa: EMBALO pronto!", "Your crowd is going wild: EMBALO ready!"],
-  "rinha.torcida.festa.dele": ["A torcida de %s está em festa!", "%s's crowd is going wild!"],
+  "rinha.torcida.festa.dele": ["A torcida %s está em festa!", "%s's crowd is going wild!"],
   "rinha.torcida.festa.adversaria": ["A torcida adversária está em festa!", "The foe's crowd is going wild!"],
   "rinha.torcida.esfriou": ["esfriou", "cooled off"],
   "rinha.torcida.esfriou.sua": ["Sua torcida esfriou.", "Your crowd cooled off."],

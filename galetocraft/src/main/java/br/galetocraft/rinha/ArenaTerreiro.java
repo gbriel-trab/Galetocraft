@@ -14,6 +14,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -208,13 +209,19 @@ final class ArenaTerreiro {
 				final double y = chao(x, z);
 				if (Double.isNaN(y))
 					continue;
-				// terra batida no meio, barro na borda
-				final String bloco = d > raioChao - 0.9 ? "packed_mud" : (dx * 7 + dz * 3) % 5 == 0 ? "rooted_dirt" : "coarse_dirt";
+				// terra batida no meio, barro na borda; no Fim, a pedra de lá
+				final boolean borda = d > raioChao - 0.9, outro = (dx * 7 + dz * 3) % 5 == 0;
+				final String bloco = noFim() ? borda ? "purpur_block" : outro ? "end_stone" : "end_stone_bricks" : borda ? "packed_mud" : outro ? "rooted_dirt" : "coarse_dirt";
 				bloco(bloco, "", cx + dx, y + 0.002, cz + dz, 1, 0.04, 1, 0, 0, false);
 			}
 	}
 
+	private boolean noFim() {
+		return mundo.dimension() == Level.END;
+	}
+
 	private void montarCerca() {
+		final String mourao = noFim() ? "purpur_pillar" : "oak_log", travessa = noFim() ? "stripped_birch_log" : "stripped_oak_log";
 		final List<Vec3> postes = new ArrayList<>();
 		for (double g = -110; g <= 110.1; g += 15)
 			postes.add(anel(raioCerca, g));
@@ -226,14 +233,14 @@ final class ArenaTerreiro {
 				continue;
 			}
 			final Vec3 base = new Vec3(p.x, y, p.z);
-			bloco("oak_log", "", base.x, base.y, base.z, 0.2, 1.15, 0.2, 0, 0, true);
+			bloco(mourao, "", base.x, base.y, base.z, 0.2, 1.15, 0.2, 0, 0, true);
 			if (antes != null) {
 				// duas travessas entre este mourão e o anterior
 				final Vec3 meio = antes.lerp(base, 0.5);
 				final double len = Math.hypot(base.x - antes.x, base.z - antes.z);
 				final double yaw = Math.atan2(-(base.z - antes.z), base.x - antes.x);
 				for (double h : new double[] { 0.45, 0.9 })
-					bloco("stripped_oak_log", "", meio.x, meio.y + h, meio.z, len, 0.1, 0.08, yaw, 0, true);
+					bloco(travessa, "", meio.x, meio.y + h, meio.z, len, 0.1, 0.08, yaw, 0, true);
 			}
 			antes = base;
 		}

@@ -16,9 +16,9 @@ import org.jspecify.annotations.Nullable;
 final class Agrados {
 	private Agrados() {}
 
-	/** No mato vale sempre; numa Rinha marcada, depende de qual ({@link Desafio.Tipo#comAgrados}). */
+	/** No mato vale sempre; numa Rinha marcada, depende de qual ({@link Desafio.Tipo#comAgrados}) e de quem a marcou. */
 	static boolean valem(@Nullable Desafio d) {
-		return d == null || d.tipo.comAgrados();
+		return d == null || d.agrados;
 	}
 
 	/** Quantas vezes o que ele leva ainda age nesta Rinha: 0 = já fez a sua parte. Angu, Rapadura e Botina valem até o fim. */

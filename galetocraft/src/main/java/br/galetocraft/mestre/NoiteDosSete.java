@@ -299,6 +299,11 @@ public final class NoiteDosSete {
 		return Presentes.de(p).noites();
 	}
 
+	/** Este jogador já venceu a Noite dos sete? É o que abre a conversa com o velho do Fim. */
+	public static boolean venceu(ServerPlayer p) {
+		return Presentes.de(p).noites() > 0;
+	}
+
 	/** Só para o teste automático: a noite deste jogador acaba agora. */
 	public static void testeDesfazer(ServerPlayer p) {
 		desfazer(p.getUUID());

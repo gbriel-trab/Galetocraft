@@ -52,6 +52,7 @@ public class TelaQuadro extends TelaBase {
 	private static final Identifier PAPEL = GaletocraftMod.id("cartela/papel"), TACHINHA = GaletocraftMod.id("cartela/tachinha"), CARIMBO = GaletocraftMod.id("cartela/carimbo_verde"),
 			GRAO = GaletocraftMod.id("loja/grao"), VILA = GaletocraftMod.id("mapa/lugar_vila");
 
+	private final boolean rabisco;
 	private final Map<String, CoisaNaTela.Medida> medidas = new HashMap<>();
 	private final Map<Pessoa, PovoEntity> pessoas = new HashMap<>();
 	private Quadro.Mostra mostra;
@@ -65,6 +66,7 @@ public class TelaQuadro extends TelaBase {
 	public TelaQuadro(Quadro.Mostra mostra) {
 		super(mostra.vila());
 		this.mostra = mostra;
+		rabisco = mostra.rabisco();
 	}
 
 	/** O servidor mandou os papéis: abre a tela, ou troca os que já estavam nela. */
@@ -131,9 +133,20 @@ public class TelaQuadro extends TelaBase {
 			guardado(g, outros.get(i), x + 12 + i * PASSO, y + ALTURA - 9 - GUARDADO_A, mx, my);
 		if (outros.isEmpty())
 			g.drawCenteredString(font, Textos.t("pedido.como"), x + LARGURA / 2, y + ALTURA - 9 - GUARDADO_A / 2 - 4, Terreiro.SUAVE);
+		if (rabisco)
+			rabisco(g, x + 10, y + ALTURA - 6);
 		toque.contorno(g);
 		if (dica != null)
 			Terreiro.dica(g, font, dica.stream().flatMap(c -> font.split(c, 190).stream()).toList(), mx, my);
+	}
+
+	/** Alguém passou e escreveu num pedaço de papel, preso embaixo do quadro. */
+	private void rabisco(GuiGraphics g, int x, int y) {
+		final Component frase = Textos.t("velho.cochicho.quadro").withStyle(ChatFormatting.ITALIC);
+		final int l = font.width(frase) + 14;
+		g.fill(x + 2, y + 3, x + l + 2, y + 19, 0x50000000);
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, PAPEL, x, y, l, 17);
+		g.drawString(font, frase, x + 7, y + 5, TINTA_FRACA, false);
 	}
 
 	// ---------------------------------------------------------------- um papel
