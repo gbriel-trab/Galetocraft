@@ -1,0 +1,37 @@
+{
+  "dono.titulo": ["Dono do Pedaço", "Turf Boss"],
+  "dono.lugar": ["%1$s, nível %2$s", "%1$s, level %2$s"],
+  "dono.conheceu": ["Quem manda por aqui é %1$s, um Dono do Pedaço de nível %2$s. Ele já está no seu mapa.", "%1$s, a level %2$s Turf Boss, rules around here. You can find it on your map now."],
+  "dono.conheceu.noite": ["Quem manda por aqui é %1$s, um Dono do Pedaço de nível %2$s, mas só à noite. Ele já está no seu mapa.", "%1$s, a level %2$s Turf Boss, rules around here, but only at night. You can find it on your map now."],
+  "dono.dormiu": ["%s foi dormir. À noite ele volta.", "%s went to sleep. It will be back at night."],
+  "dono.espere": ["Ele está numa Rinha. Espere a sua vez.", "It is in a Rinha. Wait for your turn."],
+  "dono.espere.quem": ["%1$s está numa Rinha com %2$s. Espere a sua vez.", "%1$s is in a Rinha with %2$s. Wait for your turn."],
+  "dono.acena": ["%s acena para você!", "%s waves at you!"],
+
+  "dono.abertura": ["%s bate o pé e canta: este pedaço é dele!", "%s stomps and crows: this turf is taken!"],
+  "dono.fim.venceu": ["%s abaixa a crista: hoje o pedaço é seu!", "%s lowers its comb: today the turf is yours!"],
+  "dono.fim.perdeu": ["%s continua Dono do Pedaço. Treine e volte!", "%s is still the Turf Boss. Train and come back!"],
+  "dono.fim.deixou": ["%s fica olhando você ir embora.", "%s watches you walk away."],
+
+  "dono.quer_dizer.vagalo": ["“Vaga-lume” em suaíli", "“Firefly” in Swahili"],
+  "dono.quer_dizer.espinhoco": ["“Ouriço” em finlandês", "“Hedgehog” in Finnish"],
+  "dono.quer_dizer.taturico": ["“Tatu” nos Andes, do quéchua", "“Armadillo” in the Andes, from Quechua"],
+  "dono.quer_dizer.morcegalo": ["“Morcego” em tagalo, das Filipinas", "“Bat” in Tagalog, the Philippines"],
+  "dono.quer_dizer.salambrasa": ["“Salamandra” em turco", "“Salamander” in Turkish"],
+  "dono.quer_dizer.axococo": ["“Axolote” no México", "“Axolotl” in Mexico"],
+
+  "dono.tela.quem": ["%1$s, nível %2$s", "%1$s, level %2$s"],
+  "dono.tela.vigor": ["Vigor de %s galetos", "Vigor of %s galetos"],
+  "dono.tela.ajuda": ["Na metade do Vigor, ele chama um amigo.", "At half Vigor, it calls a friend."],
+  "dono.tela.ajuda.so_ele": ["Na metade do Vigor, ele chama um amigo. Só ele pode, e só uma vez.", "At half Vigor, it calls a friend. Only it can, and only once."],
+  "dono.tela.premio": ["Vença e ganhe este desenho para o seu estandarte.", "Win and earn this design for your banner."],
+  "dono.tela.premio.tem": ["Este desenho já é seu: ele agora acena quando você chega.", "This design is already yours: now it waves when you arrive."],
+  "dono.tela.vale": ["Vale XP e Têmpera", "Gives XP and Grit"],
+  "dono.tela.hoje": ["Hoje você já o venceu: só pela diversão", "Already beaten today: just for fun"],
+  "dono.tela.diversao": ["Só pela diversão", "Just for fun"],
+  "dono.tela.lutar": ["Vamos!", "Let's go!"],
+
+  "galo_do_telhado.lugar.dono": ["o canto de um Dono do Pedaço, nível %s", "the corner of a level %s Turf Boss"],
+  "galo_do_telhado.donos": ["As plumas já têm cor. Com um galeto de nível %s, ele aponta um Dono do Pedaço.", "All plumes have color. With a level %s galeto, it points to a Turf Boss."],
+  "galo_do_telhado.tudo": ["Sete plumas com cor e seis Donos que acenam: ele só gira com o vento.", "Seven colored plumes and six friendly Bosses: it just turns with the wind."]
+}

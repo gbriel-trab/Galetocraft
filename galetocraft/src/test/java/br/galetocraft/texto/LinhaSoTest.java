@@ -26,6 +26,7 @@ import com.google.gson.JsonParser;
 
 import org.junit.jupiter.api.Test;
 
+import br.galetocraft.chefe.DonosRegras;
 import br.galetocraft.dados.Nomes;
 import br.galetocraft.texto.Textos.Lingua;
 import br.galetocraft.trabalho.obra.Plantas;
@@ -119,6 +120,26 @@ class LinhaSoTest {
 				cabe(longos, l, l.textos().get("galetocraft.pedido." + c), 372 - 24);
 			for (String c : new String[] { "ninguem", "no_colo", "pago", "leve" })
 				cabe(longos, l, l.textos().get("galetocraft.pedido." + c).replaceFirst("%s", "Vila do Vento Largo").replaceFirst("%s", "a nordeste").replaceFirst("%s", "1500"), JANELA);
+		}
+		assertTrue(longos.isEmpty(), "" + longos);
+	}
+
+	/** Na placa de um Dono do Pedaço, na linha em cima da barra e na fala do galo do telhado. */
+	@Test
+	void osDonosCabemNaPlaca() {
+		final TreeSet<String> longos = new TreeSet<>();
+		final String comprido = "Quirquincho", pessoa = "W".repeat(16);
+		for (Lingua l : Lingua.values()) {
+			for (DonosRegras.Dono d : DonosRegras.N.donos().values()) {
+				cabe(longos, l, l.textos().get("galetocraft.dono.quer_dizer." + d.especie()), 196);
+				cabe(longos, l, l.textos().get("galetocraft.mote." + d.mote().id() + ".nome"), 196 - 51);
+			}
+			cabe(longos, l, l.textos().get("galetocraft.dono.tela.diversao"), 92 + 12);
+			for (String c : new String[] { "dormiu", "espere", "espere.quem", "acena" })
+				cabe(longos, l, l.textos().get("galetocraft.dono." + c).replace("%1$s", comprido).replace("%2$s", pessoa).replace("%s", comprido), JANELA);
+			for (String c : new String[] { "donos", "tudo", "completo" })
+				cabe(longos, l, l.textos().get("galetocraft.galo_do_telhado." + c).replace("%s", "40"), JANELA);
+			cabe(longos, l, l.textos().get("galetocraft.galo_do_telhado.aponta").replace("%s", l.textos().get("galetocraft.galo_do_telhado.lugar.dono").replace("%s", "100")), JANELA);
 		}
 		assertTrue(longos.isEmpty(), "" + longos);
 	}

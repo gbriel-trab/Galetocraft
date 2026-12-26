@@ -316,6 +316,22 @@ public final class TelasCena implements CenaNoJogo {
 		tela("aprendiz_4", () -> new TelaAprendiz(new Aprendizes.Abrir(aprendiz, Textos.t("aprendiz.fala.2", "Quetzalcocó"), deles("quetzalcoco", "morcegalo", "salambrasa"), 3, 2, 0)));
 		tela("aprendiz_treinando", () -> new TelaAprendiz(new Aprendizes.Abrir(aprendiz, Textos.t("aprendiz.volte.dias", 2), List.of(), 2, 1, 2)));
 		palco.fazerNoServidor(p -> p.level().getEntity(aprendiz).discard());
+		donos();
+	}
+
+	/** A placa de um Dono: a de quem nunca o venceu e a da revanche do mesmo dia, com o prêmio já ganho. */
+	private void donos() {
+		for (String especie : List.of("vagalo", "axococo")) {
+			final boolean hoje = especie.equals("axococo");
+			if (hoje)
+				palco.fazerNoServidor(p -> br.galetocraft.rinha.Trofeus.testePor(p, List.of("dono_axococo")));
+			final int corpo = palco.noServidor(p -> br.galetocraft.chefe.ChefesNoMundo.nascer((net.minecraft.server.level.ServerLevel) p.level(), "dono:" + especie, especie,
+					Palco.galeto(especie + ":50", p.getRandom()).individuo(), p.position().add(0, 0, 3), 180, 1.5f, 0).getId());
+			palco.esperar(5);
+			tela("dono" + (hoje ? "_de_novo" : ""), () -> new br.galetocraft.client.tela.TelaDono(new br.galetocraft.chefe.Donos.Abrir(corpo, "dono:" + especie, hoje)));
+			palco.fazerNoServidor(p -> p.level().getEntity(corpo).discard());
+		}
+		palco.fazerNoServidor(p -> br.galetocraft.rinha.Trofeus.testePor(p, List.of()));
 	}
 
 	private static List<Galistas.Galeto> deles(String... especies) {

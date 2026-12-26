@@ -251,7 +251,7 @@ O motor da luta é sempre o mesmo. Muda quem vem, como ele joga e o que a vitór
 | Porteira fechada | ninguém troca; só entra outro quando um cai |
 | Só no bico | só golpe de ataque e Concentração |
 | Torcida quente | as duas Torcidas começam em 50 |
-| Noite de chuva | Chuva até o fim; nenhum outro clima pega. O Mestre que teria o Cocórrego leva a Sirenocó: dois Cocórregos na chuva se curam sem parar e a luta não acaba |
+| Chuva sem fim | Chuva até o fim; nenhum outro clima pega. O Mestre que teria o Cocórrego leva a Sirenocó: dois Cocórregos na chuva se curam sem parar e a luta não acaba |
 | Sem repetir | o mesmo golpe não sai duas vezes seguidas |
 | Meio fôlego | todo galeto entra em campo com 50 de fôlego |
 | Devagar na frente | quem tem menos Agilidade age primeiro |

@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.stream.IntStream;
 
+import br.galetocraft.chefe.DonosRegras;
 import br.galetocraft.dados.Aprendizado;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
@@ -286,7 +287,11 @@ final class SimuladorRinha {
 	}
 
 	/** Um chefe para medir: quem ele é, em que nível, com que ajudante, sob que mote, e em que níveis o jogador chega. */
-	private record Medido(String nome, String especie, int nivel, String ajudante, Mote mote, java.util.function.Supplier<Chefe> chefe, int... meus) {}
+	private record Medido(String nome, int nivel, java.util.function.Function<RandomSource, List<Combatente>> deles, Mote mote, java.util.function.Supplier<Chefe> chefe, int... meus) {}
+
+	private static java.util.function.Function<RandomSource, List<Combatente>> soEle(String especie, int nivel) {
+		return rnd -> List.of(galeto(DadosGaletocraft.get().especie(especie), nivel, rnd, null));
+	}
 
 	/**
 	 * Os chefes contra três do jogador: um bando comum (dois Caipiras e um mais raro) e os três melhores de {@code PLANTEL} para
@@ -294,15 +299,12 @@ final class SimuladorRinha {
 	 */
 	static void medirChefes(int n, List<String> so) {
 		final List<Medido> todos = new ArrayList<>(List.of(
-				new Medido("lenda", "quetzalcoco", 80, null, null, Chefes.Lenda::new, 60, 70, 80, 90, 100),
-				new Medido("dono vagalo", "vagalo", 50, "faiscoco", Mote.TORCIDA, () -> Chefes.dono("Dono", 4), 40, 50, 60),
-				new Medido("dono espinhoco", "espinhoco", 60, "esporoco", Mote.SEM_TROCA, () -> Chefes.dono("Dono", 3), 50, 60, 70),
-				new Medido("dono taturico", "taturico", 70, "cocorak", Mote.DEVAGAR, () -> Chefes.dono("Dono", 3), 60, 70, 80),
-				new Medido("dono morcegalo", "morcegalo", 80, "cocorion", Mote.SEM_REPETIR, () -> Chefes.dono("Dono", 3), 70, 80, 90),
-				new Medido("dono salambrasa", "salambrasa", 90, "pirococo", Mote.MEIO_FOLEGO, () -> Chefes.dono("Dono", 3), 80, 90, 100),
-				new Medido("dono axococo", "axococo", 100, "carangoco", Mote.CHUVA, () -> Chefes.dono("Dono", 1.5), 90, 100),
-				new Medido("casa", "cabacoco", NIVEL, null, null, Chefes::casa, NIVEL),
-				new Medido("casa sem ler", "cabacoco", NIVEL, null, null, Chefes::casa, NIVEL)));
+				new Medido("lenda", 80, soEle("quetzalcoco", 80), null, Chefes.Lenda::new, 60, 70, 80, 90, 100),
+				new Medido("casa", NIVEL, soEle("cabacoco", NIVEL), null, Chefes::casa, NIVEL),
+				new Medido("casa sem ler", NIVEL, soEle("cabacoco", NIVEL), null, Chefes::casa, NIVEL)));
+		for (DonosRegras.Dono d : DonosRegras.N.donos().values())
+			todos.add(new Medido("dono " + d.especie(), d.nivel(), rnd -> d.time(rnd).stream().map(g -> new Combatente(DadosGaletocraft.get().especie(g.especie()), g.individuo(), null)).toList(),
+					d.mote(), () -> Chefes.dono(d.nome(), d.vigor()), IntStream.of(d.nivel() - 10, d.nivel(), d.nivel() + 10).filter(x -> x <= 100).toArray()));
 		System.out.println("chefe              nível dele e do bando | bando comum | escolhido | e com comida | rodadas");
 		todos.stream().filter(m -> so.isEmpty() || so.stream().anyMatch(m.nome()::startsWith)).forEach(m -> {
 			for (int nivel : m.meus()) {
@@ -312,9 +314,7 @@ final class SimuladorRinha {
 					final int[][] lutas = IntStream.range(0, n).parallel().mapToObj(k -> {
 						LE_A_JANELA.set(!m.nome().endsWith("sem ler"));
 						final RandomSource rnd = RandomSource.create(77_003L * k + 5);
-						final List<Combatente> deles = new ArrayList<>(List.of(galeto(DadosGaletocraft.get().especie(m.especie()), m.nivel(), rnd, null)));
-						if (m.ajudante() != null)
-							deles.add(galeto(DadosGaletocraft.get().especie(m.ajudante()), m.nivel(), rnd, null));
+						final List<Combatente> deles = new ArrayList<>(m.deles().apply(rnd));
 						final List<Combatente> meus = new ArrayList<>(bandoContra(deles, como > 0, rnd).stream().map(e -> galeto(e, nivel, rnd, null)).toList());
 						final Rinha r = new Rinha(meus, deles, rnd, 0, m.mote() != null, Textos.Lingua.PT, m.mote(), m.chefe().get());
 						if (m.mote() != null)
