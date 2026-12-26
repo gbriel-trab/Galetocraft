@@ -18,6 +18,7 @@ import java.util.TreeSet;
 import java.util.function.BiConsumer;
 import java.util.stream.Stream;
 
+import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.vila.ConferirVilasTest;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -87,6 +88,35 @@ class PlantasTest {
 				new HashSet<>(Plantas.todas().stream().limit(8).map(Plantas.Folha::id).toList()));
 		assertTrue(Plantas.todas().stream().limit(8).allMatch(Plantas.Folha::doComeco));
 		assertEquals("base", Plantas.povos().get(0));
+	}
+
+	/** Cada galeto tem a sua estátua, no fim do livro e na ordem do Galetário: um corpo só, encostado no pedestal. */
+	@Test
+	void cadaGaletoTemUmaEstatua() {
+		final List<String> todos = new ArrayList<>();
+		DadosGaletocraft.get().especies().forEach(e -> todos.add(e.id()));
+		assertEquals(todos, Plantas.todas().stream().map(Plantas.Folha::deQuem).filter(java.util.Objects::nonNull).toList());
+		assertEquals(Plantas.ESTATUA, Plantas.povos().getLast());
+		assertEquals(todos.size(), Livro.todas(Plantas.ESTATUA));
+		assertEquals(Plantas.todas().stream().filter(f -> !f.doComeco()).count() - todos.size(), Livro.todas(null), "a conta das casas não leva as estátuas");
+		for (String e : todos) {
+			final Planta p = Plantas.ler(Plantas.estatua(e), "");
+			final Set<BlockPos> corpo = new HashSet<>();
+			for (int i = p.largura() * p.fundo(); i < p.lugares(); i++) // da laje do pedestal para cima
+				if (p.estado(i) != null && !p.estado(i).isAir())
+					corpo.add(p.onde(i));
+			assertTrue(p.altura() >= 14 && p.altura() <= 30, e + " tem " + p.altura() + " de altura");
+			assertTrue(corpo.size() >= 400 && corpo.size() <= 1400, e + " tem " + corpo.size() + " blocos");
+			final java.util.ArrayDeque<BlockPos> fila = new java.util.ArrayDeque<>(corpo.stream().filter(b -> b.getY() == 1).toList());
+			final Set<BlockPos> ligados = new HashSet<>(fila);
+			while (!fila.isEmpty()) {
+				final BlockPos b = fila.poll();
+				for (BlockPos v : BlockPos.betweenClosed(b.offset(-1, -1, -1), b.offset(1, 1, 1))) // pela beira ou pela quina também é encostar
+					if (corpo.contains(v) && ligados.add(v.immutable()))
+						fila.add(v.immutable());
+			}
+			assertEquals(corpo.size(), ligados.size(), e + " tem blocos soltos no ar");
+		}
 	}
 
 	@Test

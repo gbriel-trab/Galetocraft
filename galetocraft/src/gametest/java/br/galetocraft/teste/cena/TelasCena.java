@@ -260,6 +260,12 @@ public final class TelasCena implements CenaNoJogo {
 	/** O Livro de Plantas, a prancheta sem obra e a prancheta com uma casa pela metade. */
 	private void daPrancheta() {
 		tela("plantas", () -> TelaPrancheta.livro());
+		palco.fazerNoServidor(p -> List.of("cocorak", "cabacoco", "quetzalcoco").forEach(e -> Livro.ganharEstatua(p, e)));
+		palco.esperar(3);
+		tela("estatuas", mc -> {
+			TelaPrancheta.testeEscolher(Plantas.estatua("cocorak"), "");
+			return TelaPrancheta.livro();
+		});
 		palco.comando("tp @p 0.5 -60 0.5 0 0");
 		palco.fazerNoServidor(p -> {
 			final ItemStack item = new ItemStack(PostosDaBase.PRANCHETA);
@@ -335,19 +341,19 @@ public final class TelasCena implements CenaNoJogo {
 		palco.esperar(5);
 		final List<String> bando = List.of("cocorak", "frankoco", "castoroco", "salambrasa", "libeloco"), povos = Povos.todos().stream().map(PovoDoMundo::id).toList(), tres = List.of("taturico", "vagalo", "espinhoco");
 		final List<java.util.UUID> meus = palco.noServidor(p -> EquipeTreinador.de(p).equipe().stream().limit(3).map(Guardado::id).toList());
-		velho("velho_primeira", new VelhoDoFim.Livro(0, List.of(), false, 0, -1, -1, 0, true), new VelhoDoFim.Abrir(corpo, "", bando, false, "caipiras", false, tres, List.of(), List.of(), "", List.of(), VelhoDoFim.Vez.CLICOU), "");
-		velho("velho", new VelhoDoFim.Livro(4, povos.subList(0, 3), false, 1, 3, 3, 3, true), new VelhoDoFim.Abrir(corpo, "sem_troca", bando, true, "sorteio", true, tres, List.of(), meus, povos.get(4), List.of(), VelhoDoFim.Vez.CLICOU), "");
+		velho("velho_primeira", new VelhoDoFim.Livro(0, List.of(), false, 0, -1, -1, 0, true), new VelhoDoFim.Abrir(corpo, "", bando, false, "caipiras", false, tres, List.of(), List.of(), "", List.of(), "", VelhoDoFim.Vez.CLICOU), "");
+		velho("velho", new VelhoDoFim.Livro(4, povos.subList(0, 3), false, 1, 3, 3, 3, true), new VelhoDoFim.Abrir(corpo, "sem_troca", bando, true, "sorteio", true, tres, List.of(), meus, povos.get(4), List.of(), "", VelhoDoFim.Vez.CLICOU), "");
 		velho("velho_tudo", new VelhoDoFim.Livro(23, povos, true, 7, 3, 3, 3, true), new VelhoDoFim.Abrir(corpo, "sem_repetir", List.of("quetzalcoco", "wukoco", "sirenoco", "cabacoco", "renacoco"), true, "mesmo_elemento", true, List.of("carangoco", "cocorvolt", "morcegalo"), List.of(), List.of(), "",
-				List.of(), VelhoDoFim.Vez.CLICOU), "");
-		velho("velho_quem", new VelhoDoFim.Livro(4, List.of(), false, 1, 3, -1, 3, true), new VelhoDoFim.Abrir(corpo, "chuva", bando, false, "mesmo_elemento", false, tres, List.of(), List.of(), "", List.of(), VelhoDoFim.Vez.CLICOU), "aceitar");
-		velho("velho_emprestados", new VelhoDoFim.Livro(4, List.of(), false, 1, 3, -1, 3, true), new VelhoDoFim.Abrir(corpo, "chuva", bando, false, "emprestados", false, tres, List.of("quartzalo", "mariposoco", "carangoco"), List.of(), "", List.of(),
+				List.of(), "", VelhoDoFim.Vez.CLICOU), "");
+		velho("velho_quem", new VelhoDoFim.Livro(4, List.of(), false, 1, 3, -1, 3, true), new VelhoDoFim.Abrir(corpo, "chuva", bando, false, "mesmo_elemento", false, tres, List.of(), List.of(), "", List.of(), "", VelhoDoFim.Vez.CLICOU), "aceitar");
+		velho("velho_emprestados", new VelhoDoFim.Livro(4, List.of(), false, 1, 3, -1, 3, true), new VelhoDoFim.Abrir(corpo, "chuva", bando, false, "emprestados", false, tres, List.of("quartzalo", "mariposoco", "carangoco"), List.of(), "", List.of(), "",
 				VelhoDoFim.Vez.CLICOU), "aceitar");
-		velho("velho_sorteio", new VelhoDoFim.Livro(4, List.of(), false, 1, 3, -1, 3, true), new VelhoDoFim.Abrir(corpo, "chuva", bando, false, "sorteio", false, tres, List.of(), meus, "", List.of(), VelhoDoFim.Vez.CLICOU), "aceitar");
+		velho("velho_sorteio", new VelhoDoFim.Livro(4, List.of(), false, 1, 3, -1, 3, true), new VelhoDoFim.Abrir(corpo, "chuva", bando, false, "sorteio", false, tres, List.of(), meus, "", List.of(), "", VelhoDoFim.Vez.CLICOU), "aceitar");
 		final List<net.minecraft.world.item.ItemStack> presentes = java.util.stream.Stream.of("pena_primeira:2", "batata_de_tres_cores:4", "angu_reforcado:3").map(x -> new net.minecraft.world.item.ItemStack(
 				net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(br.galetocraft.GaletocraftMod.id(x.split(":")[0])), Integer.parseInt(x.split(":")[1]))).toList();
-		velho("velho_presente", new VelhoDoFim.Livro(6, povos.subList(0, 5), false, 1, 3, -1, 3, true), new VelhoDoFim.Abrir(corpo, "devagar", bando, true, "doze", false, tres.subList(0, 2), List.of(), List.of(), povos.get(5), presentes,
+		velho("velho_presente", new VelhoDoFim.Livro(6, povos.subList(0, 5), false, 1, 3, -1, 3, true), new VelhoDoFim.Abrir(corpo, "devagar", bando, true, "doze", false, tres.subList(0, 2), List.of(), List.of(), povos.get(5), presentes.subList(0, 2), "cocorak",
 				VelhoDoFim.Vez.VOLTOU), "");
-		velho("velho_presente_depois", new VelhoDoFim.Livro(6, povos.subList(0, 5), false, 1, 3, -1, 3, true), new VelhoDoFim.Abrir(corpo, "devagar", bando, true, "em_pe", false, tres.subList(0, 2), List.of(), List.of(), povos.get(5), presentes,
+		velho("velho_presente_depois", new VelhoDoFim.Livro(6, povos.subList(0, 5), false, 1, 3, -1, 3, true), new VelhoDoFim.Abrir(corpo, "devagar", bando, true, "em_pe", false, tres.subList(0, 2), List.of(), List.of(), povos.get(5), presentes, "",
 				VelhoDoFim.Vez.VOLTOU), "depois");
 		palco.fazerNoServidor(p -> {
 			VelhoDoFim.testeLivro(p, VelhoDoFim.Livro.NOVO);

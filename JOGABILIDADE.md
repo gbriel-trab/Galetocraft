@@ -534,13 +534,21 @@ Cada poleiro com moradores é o meio de uma base. Quem mora nele assume sozinho 
 
 Até três constroem ao mesmo tempo, a obra fica a até 32 blocos da prancheta, e ninguém constrói na base de outra pessoa.
 
+### As estátuas dos 24 galetos
+
+A segunda orelha do Livro de Plantas, "Estátuas", guarda uma planta para cada galeto, na ordem do Galetário. A turma ergue a estátua como ergue uma casa.
+
+- **Como se ganha:** o velho do Fim dá uma a cada três vitórias (a do primeiro do Bando que ainda não tem a dele, então quem escolhe é a pessoa, pondo o galeto na frente), e a Copa dos Espantalhos dá a do galeto campeão. As que faltam aparecem em sombra.
+- **Como são:** pintadas, de blocos coloridos inteiros (concreto, terracota, tábua, vidro), tiradas dos próprios modelos aprovados por `ferramentas/gerar_estatuas.py`, que só lê os modelos. Têm de 15 a 25 blocos de altura com o pedestal, que leva a cor do elemento e quatro lanternas.
+- **Quanto custam:** de 451 (Libelocó) a 1.386 (Quetzalcocó) de material, quase tudo pedra e barro. A maior casa de vila pede 3.399.
+
 ### Onde mora cada coisa
 
 - **Números:** `talentos.json`, `companheiro.json`, `base.json` e `obra.json`, todos escritos à mão e explicados neles mesmos.
 - **Textos:** `ferramentas/idiomas/` em `trabalho.json`, `companheiro.json`, `postos.json` e `obra.json` (os nomes das casas de vila moram aqui também).
 - **Código:** `trabalho/` (talentos e mãos), `trabalho/companheiro/` (cada ordem é um arquivo), `trabalho/base/` (cada posto é um arquivo), `trabalho/obra/` (`Canteiro` é a conta da obra, `Vistoria` diz se a casa cabe) e, no jogo de quem vê, `client/trabalho/` e `client/obra/`.
 - **Plantas do começo:** desenhadas em `ferramentas/gerar_plantas.py`. As das vilas são lidas das próprias peças: vila nova já traz as plantas dela.
-- **Cenas:** Companheiro (`GALETO_PARTE=lenha,mina,roca...`), Postos (`GALETO_POSTOS=dia,noite,longe...`) e Obra (`GALETO_OBRA=telas,encaixe,levantar,falta,volta,morro,ajuda,aprender,custo`).
+- **Cenas:** Companheiro (`GALETO_PARTE=lenha,mina,roca...`), Postos (`GALETO_POSTOS=dia,noite,longe...`) e Obra (`GALETO_OBRA=telas,encaixe,levantar,falta,volta,morro,ajuda,aprender,custo,estatua,galeria`).
 
 ## Povos do mundo, galetos nas vilas, quadro de pedidos e aprendizes (26/12, versão 0.5.0)
 
@@ -763,7 +771,7 @@ Na beira da ilha do meio do Fim há alguém sentado numa pedra, de costas para q
 | Todos de pé | 3 contra 2, e nenhum dos seus pode cair | 2 Penas de Toca |
 | Quem sair, vai | 3 contra 3, com três do seu Bando que ele sorteou | 2 rapaduras e 2 angus reforçados |
 
-- **Prêmios da Rinha grande** (nunca Grão): na primeira vitória, o desenho *Céu de retalhos* para o estandarte; a cada três vitórias, escolher um entre três presentes (uma Pena especial, um prato do mundo ou uma marmita); com dez, a **Roda Riscada**, para o chão do terreiro.
+- **Prêmios da Rinha grande** (nunca Grão): na primeira vitória, o desenho *Céu de retalhos* para o estandarte; a cada três vitórias, escolher um entre três presentes (uma Pena especial, um prato do mundo ou a planta da estátua de um galeto seu; quem já tem as do Bando inteiro escolhe uma marmita no lugar dela); com dez, a **Roda Riscada**, para o chão do terreiro.
 - **Manto inteiro:** com um prato de cada povo, o **Manto de Retalhos**, para a parede, e uma Pena Mestra. Povo que entrar depois ganha o retalho dele.
 - **XP:** a Rinha grande rende uma vez por dia; o pedido, na vez em que é cumprido. Com galeto emprestado, os da pessoa só assistem.
 - **Onde ele fica:** a uns 50 blocos do meio, do lado oposto à plataforma de chegada e por fora das torres, que tapariam as estrelas. O mundo guarda o lugar. Medido em doze mundos: em onze ele achou chão na primeira tentativa, e no outro na segunda.

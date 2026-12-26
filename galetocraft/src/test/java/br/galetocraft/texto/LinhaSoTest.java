@@ -27,6 +27,7 @@ import com.google.gson.JsonParser;
 import org.junit.jupiter.api.Test;
 
 import br.galetocraft.chefe.DonosRegras;
+import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Nomes;
 import br.galetocraft.texto.Textos.Lingua;
 import br.galetocraft.trabalho.obra.Plantas;
@@ -99,7 +100,8 @@ class LinhaSoTest {
 			for (String p : Plantas.povos())
 				cabe(longos, l, l.textos().get("galetocraft.povo." + p), entreAsSetas);
 			for (Plantas.Folha f : Plantas.todas())
-				cabe(longos, l, l.textos().get("galetocraft.planta." + f.id().replace('/', '.')), daImagem);
+				cabe(longos, l, f.deQuem() == null ? l.textos().get("galetocraft.planta." + f.id().replace('/', '.'))
+						: l.textos().get("galetocraft.planta.estatua").formatted(DadosGaletocraft.get().especie(f.deQuem()).nome()), daImagem);
 		}
 		assertTrue(longos.isEmpty(), "" + longos);
 	}

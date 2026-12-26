@@ -38,6 +38,7 @@
 
   "velho.premio.pedido": ["Pedido cumprido! Você ganhou %s.", "Request done! You got %s."],
   "velho.premio.escolhido": ["O velho deu a você %s.", "The old man gave you %s."],
+  "velho.premio.estatua": ["O velho deu a você a planta da %s.", "The old man gave you the plan for the %s."],
   "velho.premio.riscada": ["Dez vitórias! O velho riscou uma roda para você levar: %s.", "Ten wins! The old man drew a ring for you to take home: %s."],
   "velho.premio.manto": ["O manto está inteiro. Ele costurou outro igual para você: %s.", "The cloak is whole. He sewed another just like it for you: %s."],
   "velho.prato.sem": ["Falta trazer: %s", "You still need to bring: %s"],
@@ -82,6 +83,7 @@
   "velho.tela.um_presente": ["Um presente!", "A gift for you!"],
   "velho.tela.tem_presente": ["Escolher", "Choose"],
   "velho.tela.levar": ["Levar este", "Take this one"],
+  "velho.tela.estatua": ["Uma planta do seu livro: os galetos a levantam.", "A plan for your book: your galetos build it."],
   "velho.tela.depois": ["Escolher depois", "Choose later"],
   "velho.tela.emprestou": ["Ele empresta estes:", "He lends you these:"],
   "velho.tela.sorteou": ["Ele sorteou estes:", "He drew these:"],

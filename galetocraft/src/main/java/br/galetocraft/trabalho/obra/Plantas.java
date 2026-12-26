@@ -21,6 +21,7 @@ import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 
 import br.galetocraft.GaletocraftMod;
+import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.texto.Textos;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.nbt.NbtAccounter;
@@ -30,11 +31,14 @@ import org.jspecify.annotations.Nullable;
 
 /**
  * Todas as plantas do jogo, lidas do que já está no .jar, iguais no servidor e no cliente: cada casa, casa grande e marco de cada estilo
- * de vila, e as de {@code structure/planta} (as do começo e as que um povo desenhou para a base de quem joga). Estilo novo entra sozinho.
+ * de vila, e as de {@code structure/planta} (as do começo, as que um povo desenhou para a base de quem joga e as estátuas dos galetos). Estilo
+ * novo entra sozinho.
  */
 public final class Plantas {
 	/** O "povo" das plantas do começo, que todo mundo conhece. */
 	public static final String BASE = "base";
+	/** O das estátuas: uma por espécie, que se ganham e não se acham pelas vilas. */
+	public static final String ESTATUA = "estatua";
 	/** Camadas de alicerce embaixo do chão numa peça de vila (CHAO em ferramentas/vilas/kit.py). */
 	private static final int ALICERCE = 3;
 
@@ -54,6 +58,11 @@ public final class Plantas {
 		/** Todo mundo já nasce sabendo esta. */
 		public boolean doComeco() {
 			return povo().equals(BASE);
+		}
+
+		/** De que espécie é esta estátua, ou null se é uma casa. */
+		public @Nullable String deQuem() {
+			return povo().equals(ESTATUA) ? id.substring(ESTATUA.length() + 1) : null;
 		}
 
 		public Component nome() {
@@ -83,11 +92,21 @@ public final class Plantas {
 					throw new IllegalStateException("Erro procurando as plantas", e);
 				}
 		final Map<String, List<String>> variantes = new LinkedHashMap<>();
-		ARQUIVOS.keySet().stream().sorted(Comparator.comparing((Qual q) -> !q.id.startsWith(BASE + "/"))).forEach(q -> variantes.computeIfAbsent(q.id, i -> new ArrayList<>()).add(q.variante));
+		ARQUIVOS.keySet().stream().sorted(Comparator.comparingInt(Plantas::vez)).forEach(q -> variantes.computeIfAbsent(q.id, i -> new ArrayList<>()).add(q.variante));
 		variantes.forEach((id, v) -> TODAS.put(id, new Folha(id, List.copyOf(v))));
 	}
 
 	private Plantas() {}
+
+	/** As do começo abrem o livro, e as estátuas o fecham, na ordem do Galetário; entre elas, os povos. */
+	private static int vez(Qual q) {
+		return q.id.startsWith(BASE + "/") ? -1 : q.id.startsWith(ESTATUA + "/") ? DadosGaletocraft.get().especie(q.id.substring(ESTATUA.length() + 1)).numero() : 0;
+	}
+
+	/** A planta da estátua desta espécie. */
+	public static String estatua(String especie) {
+		return ESTATUA + "/" + especie;
+	}
 
 	/** A pasta das estruturas, dentro do .jar ou onde o jogo de quem programa as deixa. */
 	private static Path raiz() {
@@ -146,10 +165,11 @@ public final class Plantas {
 	}
 
 	public static Component nome(String id) {
-		return Textos.t("planta." + id.replace('/', '.'));
+		final Folha f = TODAS.get(id);
+		return f != null && f.deQuem() != null ? Textos.t("planta.estatua", DadosGaletocraft.get().especie(f.deQuem()).nome()) : Textos.t("planta." + id.replace('/', '.'));
 	}
 
-	/** De que povo é: "da Praia", "da Estepe"; as do começo são "Para a base". */
+	/** De que povo é: "da Praia", "da Estepe"; as do começo são "Para a base", e as que ninguém acha por aí, "Estátuas". */
 	public static Component povo(String povo) {
 		return Textos.t("povo." + povo);
 	}

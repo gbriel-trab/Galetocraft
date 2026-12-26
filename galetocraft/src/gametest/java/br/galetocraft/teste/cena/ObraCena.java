@@ -47,7 +47,8 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * A Prancheta de Obra, do jeito que se joga: abrir, escolher uma casa, encaixar no terreno, ver a turma levantar bloco por bloco, faltar
- * material e entregar, ir embora e voltar, um morro, desfazer, e o companheiro que constrói sem base. GALETO_OBRA=telas,encaixe… só essas partes.
+ * material e entregar, ir embora e voltar, um morro, desfazer, o companheiro que constrói sem base e as estátuas. GALETO_OBRA=telas,encaixe… só
+ * essas partes; GALETO_ESTATUAS=wukoco,vagalo… levanta outras.
  */
 public final class ObraCena implements CenaNoJogo {
 	private static final BlockPos CASA = new BlockPos(0, -60, 0), PRANCHETA = new BlockPos(5, -60, 3), BAU = new BlockPos(3, -60, 3);
@@ -76,6 +77,8 @@ public final class ObraCena implements CenaNoJogo {
 		parte("ajuda", this::ajuda);
 		parte("aprender", this::aprender);
 		parte("custo", this::custo);
+		parte("estatua", this::estatua);
+		parte("galeria", this::galeria);
 		arrumar();
 		palco.comando("setblock 0 -60 0 air");
 		palco.comando("setblock 5 -60 3 air");
@@ -648,6 +651,92 @@ public final class ObraCena implements CenaNoJogo {
 	}
 
 	// ---------------------------------------------------------------- o custo
+
+	// ---------------------------------------------------------------- as estátuas
+
+	/** Ganhar a planta de uma estátua, vê-la no livro e mandar a turma levantar: três, das mais diferentes. */
+	private void estatua() {
+		boolean primeira = true;
+		for (String quem : System.getenv().getOrDefault("GALETO_ESTATUAS", "libeloco,castoroco,quetzalcoco").split(",")) {
+			if (!primeira)
+				arrumar();
+			final String id = Plantas.estatua(quem);
+			final Planta p1 = Plantas.ler(id, "");
+			encher(AcessoObra.pagam(p1, 1.05, QUAIS));
+			palco.comando("gamemode survival @p");
+			palco.conferir(palco.noServidor(p -> !Livro.pode(p, id) && Livro.ganharEstatua(p, quem) && !Livro.ganharEstatua(p, quem)), "a estátua de " + quem + " se ganha uma vez só");
+			palco.esperar(30);
+			if (primeira)
+				Ponteiro.telaGrande(palco, () -> palco.foto("estatua_ganha"));
+			palco.conferirIgual(List.of(1, 24), palco.noCliente(mc -> List.of(Livro.quantas(mc.player, Plantas.ESTATUA), Livro.todas(Plantas.ESTATUA))), "uma de vinte e quatro");
+			final Encaixe casa = comecar(id, "", v(5.5, -58.4, 5.5), v(5.5, -60, -9 - p1.fundo() / 2.0));
+			if (casa == null)
+				continue;
+			final int metade = p1.passos().size() / 2;
+			palco.conferir(palco.esperarAte(300, () -> palco.noServidor(p -> prancheta(p).turma().size() == 2)), "a turma vai para a obra: " + como());
+			for (int i = 0; i < 200 && vista().prontas() < metade; i++)
+				Relogio.acelerar(palco, 20);
+			voar();
+			final BoundingBox c = casa.caixa();
+			olhar(casa.meio().add(c.getXSpan() * 0.7 + 4, 4, c.getZSpan() * 0.6 + 7), casa.meio().add(0, p1.altura() * 0.3, 0));
+			palco.esperarAte(200, () -> palco.noCliente(mc -> ObraNoCliente.testeNoAr()) >= 2);
+			palco.esperar(3);
+			Ponteiro.telaGrande(palco, () -> palco.foto("estatua_subindo_" + quem));
+			palco.comando("gamemode survival @p");
+			palco.conferir(ate(Fase.PRONTA, 16_000) >= 0, "a estátua fica pronta: " + como());
+			palco.esperar(10);
+			palco.conferirIgual("", palco.noServidor(p -> AcessoObra.errados(p.level(), casa)), "todo bloco está como a planta pede");
+			Ponteiro.telaGrande(palco, () -> foto("estatua_" + quem, casa));
+			primeira = false;
+			limparAlto();
+		}
+	}
+
+	/** O alto do terreno, que a arrumação de sempre não alcança. */
+	private void limparAlto() {
+		for (int x = -48; x < 48; x += 32)
+			for (int z = -32; z < 64; z += 32)
+				for (int y = -60; y < -28; y += 16)
+					palco.comando("fill " + x + " " + y + " " + z + " " + (x + 31) + " " + (y + 15) + " " + (z + 31) + " air");
+	}
+
+	/** As vinte e quatro no jogo, de quatro em quatro, para ver cada uma como ela fica. */
+	private void galeria() {
+		final List<String> todas = Plantas.todas().stream().filter(f -> f.deQuem() != null).map(Plantas.Folha::id).toList();
+		voar();
+		final int via = palco.noCliente(mc -> mc.options.renderDistance().get());
+		palco.fazerNoCliente(mc -> mc.options.renderDistance().set(10));
+		palco.esperar(100);
+		for (int i = 0; i < todas.size(); i += 4) {
+			limparAlto();
+			final List<Planta> quatro = todas.subList(i, i + 4).stream().map(id -> Plantas.ler(id, "")).toList();
+			final int largo = quatro.stream().mapToInt(Planta::largura).sum() + 3 * 2, alto = quatro.stream().mapToInt(Planta::altura).max().orElseThrow();
+			palco.fazerNoServidor(p -> {
+				int x = largo / 2; // de frente para elas, a primeira fica à esquerda
+				for (Planta q : quatro) {
+					x -= q.largura();
+					for (int k = q.largura() * q.fundo(); k < q.lugares(); k++)
+						if (q.estado(k) != null && !q.estado(k).isAir())
+							p.level().setBlock(new BlockPos(x, -61, 0).offset(q.onde(k)), q.estado(k), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+					x -= 2;
+				}
+			});
+			final double longe = Math.max(largo * 0.42, alto * 0.95);
+			voar(); // quem encosta no chão voando deixa de voar
+			olhar(v(0, -60 + alto * 0.62, -longe), v(0, -60 + alto * 0.5, 6));
+			palco.esperar(40);
+			palco.fazerNoCliente(mc -> {
+				mc.getToastManager().clear();
+				mc.gui.getChat().clearMessages(true);
+			});
+			final int n = i / 4 + 1;
+			palco.fazerNoCliente(mc -> mc.options.hideGui = true);
+			Ponteiro.telaGrande(palco, () -> palco.foto("galeria_" + n));
+			palco.fazerNoCliente(mc -> mc.options.hideGui = false);
+		}
+		palco.fazerNoCliente(mc -> mc.options.renderDistance().set(via));
+		limparAlto();
+	}
 
 	private void custo() {
 		final String grande = "colonia/casario", cor = Plantas.folha(grande).variantes().getFirst();

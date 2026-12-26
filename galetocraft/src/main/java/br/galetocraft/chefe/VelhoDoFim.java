@@ -37,6 +37,7 @@ import br.galetocraft.rinha.GerenciadorRinhas;
 import br.galetocraft.rinha.Mote;
 import br.galetocraft.rinha.Trofeus;
 import br.galetocraft.texto.Textos;
+import br.galetocraft.trabalho.obra.Plantas;
 import br.galetocraft.vila.PovoDoMundo;
 import br.galetocraft.vila.Povos;
 import br.galetocraft.vila.Vilas;
@@ -171,10 +172,11 @@ public final class VelhoDoFim {
 	 * @param dele      quem ele manda no pedido, e quem ele empresta (vazio = ninguém)
 	 * @param sorteou   quem ele escolheu do Bando da pessoa (vazio = ela escolhe)
 	 * @param quer      o povo de que ele quer um prato; vazio = de nenhum que a pessoa conheça
-	 * @param presentes os três de escolher; vazio = nenhum esperando
+	 * @param presentes os de escolher; vazio = nenhum esperando
+	 * @param estatua   a espécie da estátua que também se pode escolher; vazio = nenhuma
 	 */
 	public record Abrir(int entidade, String riscado, List<String> bando, boolean rendeu, String pedido, boolean cumprido, List<String> dele, List<String> empresta, List<UUID> sorteou, String quer,
-			List<ItemStack> presentes, Vez vez) implements CustomPacketPayload {
+			List<ItemStack> presentes, String estatua, Vez vez) implements CustomPacketPayload {
 		public static final Type<Abrir> TIPO = new Type<>(GaletocraftMod.id("velho_abrir"));
 		private static final StreamCodec<io.netty.buffer.ByteBuf, List<String>> TEXTOS = ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list(8));
 		private static final StreamCodec<io.netty.buffer.ByteBuf, List<UUID>> QUEM = UUIDUtil.STREAM_CODEC.apply(ByteBufCodecs.list(8));
@@ -191,9 +193,10 @@ public final class VelhoDoFim {
 			QUEM.encode(b, a.sorteou());
 			b.writeUtf(a.quer());
 			COISAS.encode(b, a.presentes());
+			b.writeUtf(a.estatua());
 			b.writeEnum(a.vez());
 		}, b -> new Abrir(b.readVarInt(), b.readUtf(), TEXTOS.decode(b), b.readBoolean(), b.readUtf(), b.readBoolean(), TEXTOS.decode(b), TEXTOS.decode(b), QUEM.decode(b), b.readUtf(),
-				COISAS.decode(b), b.readEnum(Vez.class)));
+				COISAS.decode(b), b.readUtf(), b.readEnum(Vez.class)));
 
 		@Override
 		public Type<Abrir> type() {
@@ -201,7 +204,7 @@ public final class VelhoDoFim {
 		}
 	}
 
-	/** Cliente → servidor. {@code qual}: qual dos três presentes; {@code vao}: quem vai no pedido, na ordem. */
+	/** Cliente → servidor. {@code qual}: qual dos três presentes (o último é a estátua, quando há uma); {@code vao}: quem vai no pedido, na ordem. */
 	public record Fazer(int entidade, Acao acao, int qual, List<UUID> vao) implements CustomPacketPayload {
 		public static final Type<Fazer> TIPO = new Type<>(GaletocraftMod.id("velho_fazer"));
 		public static final StreamCodec<RegistryFriendlyByteBuf, Fazer> CODEC = StreamCodec.of((b, f) -> {
@@ -415,7 +418,7 @@ public final class VelhoDoFim {
 		final VelhoRegras.Dia dia = N.galetos(q, semente(p), hoje);
 		final String quer = quer(p, b, hoje);
 		ServerPlayNetworking.send(p, new Abrir(corpo.getId(), m == null ? "" : m.id(), bando(p, b).stream().map(Guardado::especie).toList(), b.diaRinha() == hoje, q.id(), b.diaPedido() == hoje,
-				dia.dele(), dia.empresta(), q.sorteia() ? sorteou(p, q, hoje).stream().map(Guardado::id).toList() : List.of(), quer == null ? "" : quer, presentes(p, b), vez));
+				dia.dele(), dia.empresta(), q.sorteia() ? sorteou(p, q, hoje).stream().map(Guardado::id).toList() : List.of(), quer == null ? "" : quer, presentes(p, b), estatua(p), vez));
 	}
 
 	/** O povo de que ele quer um prato: um que a pessoa já visitou e cujo retalho ainda está apagado. O mesmo o dia todo. */
@@ -448,7 +451,12 @@ public final class VelhoDoFim {
 		return l.subList(0, Math.min(q.seus(), l.size()));
 	}
 
-	/** Os três de escolher, se há algum esperando: sempre os mesmos até ela escolher. */
+	/** De quem é a estátua que ele dá: do primeiro do Bando que ainda não tem a dele. Vazio = todos têm. */
+	private static String estatua(ServerPlayer p) {
+		return EquipeTreinador.de(p).equipe().stream().map(Guardado::especie).filter(e -> !br.galetocraft.trabalho.obra.Livro.tem(p, Plantas.estatua(e))).findFirst().orElse("");
+	}
+
+	/** Os de escolher, se há algum esperando: sempre os mesmos até ela escolher. Sem estátua a dar, o terceiro é uma marmita. */
 	private static List<ItemStack> presentes(ServerPlayer p, Livro b) {
 		if (b.vitorias() / N.escolha() <= b.escolhidos())
 			return List.of();
@@ -458,6 +466,8 @@ public final class VelhoDoFim {
 		final List<ItemStack> l = new ArrayList<>(List.of(item(pena.getKey(), pena.getValue())));
 		if (!Povos.todos().isEmpty())
 			l.add(item(Povos.todos().get(r.nextInt(Povos.todos().size())).prato().id(), N.comida()));
+		if (!estatua(p).isEmpty())
+			return l;
 		final List<ItemDeRinha> marmitas = Stream.of(ItemDeRinha.values()).filter(i -> i.uso == ItemDeRinha.Uso.MARMITA).toList();
 		l.add(new ItemStack(marmitas.get(r.nextInt(marmitas.size())).item(), N.marmitas()));
 		return l;
@@ -658,10 +668,16 @@ public final class VelhoDoFim {
 	private static void presente(ServerPlayer p, int qual) {
 		final Livro b = livro(p);
 		final List<ItemStack> l = presentes(p, b);
-		if (qual < 0 || qual >= l.size())
+		final String estatua = l.isEmpty() ? "" : estatua(p);
+		if (qual < 0 || qual >= l.size() + (estatua.isEmpty() ? 0 : 1))
 			return;
 		p.setAttached(LIVRO, b.escolheu());
-		dar(p, "velho.premio.escolhido", l.get(qual));
+		if (qual < l.size()) {
+			dar(p, "velho.premio.escolhido", l.get(qual));
+		} else {
+			br.galetocraft.trabalho.obra.Livro.ganharEstatua(p, estatua);
+			Recados.avisar(p, Recados.Assunto.CHEFE, Textos.t("velho.premio.estatua", Plantas.nome(Plantas.estatua(estatua))), ChatFormatting.GOLD, false, null);
+		}
 		abrir(p, Vez.MUDOU);
 	}
 
