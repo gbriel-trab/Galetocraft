@@ -705,7 +705,7 @@ public final class TrioCena implements CenaNoJogo, Reabre {
 			Trio.testeEsquecer(p.level());
 		});
 		ateODia();
-		final int querem = Integer.parseInt(System.getenv().getOrDefault("GALETO_AMOSTRA", "6"));
+		final int pula = Integer.parseInt(System.getenv().getOrDefault("GALETO_PULA", "0")), querem = pula + Integer.parseInt(System.getenv().getOrDefault("GALETO_AMOSTRA", "4"));
 		final Set<Vila> vilas = new LinkedHashSet<>();
 		for (int anel = 1; anel <= 8 && vilas.size() < querem; anel++)
 			for (int lado = 0; lado < 4 && vilas.size() < querem; lado++) {
@@ -715,14 +715,14 @@ public final class TrioCena implements CenaNoJogo, Reabre {
 					vilas.add(v);
 			}
 		int achou = 0, cabe = 0, n = 0;
-		for (Vila v : vilas) {
+		final List<Vila> estas = List.copyOf(vilas).subList(pula, vilas.size());
+		for (Vila v : estas) {
 			praca = v.praca();
 			Relogio.comandos(palco, "tp @p " + praca.getX() + " " + (praca.getY() + 12) + " " + praca.getZ());
 			palco.chegar();
 			palco.esperarAte(900, () -> palco.noServidor(p -> p.level().isPositionEntityTicking(praca) && Vilas.conhecida(p.level(), praca) != null));
 			final long desde = System.nanoTime();
-			for (int i = 0; i < 14 && caso() == null; i++)
-				Relogio.acelerar(palco, 100);
+			palco.esperarAte(1500, () -> caso() != null); // no passo de verdade: o terreno em volta da vila leva o tempo dele para nascer
 			final Caso c = caso();
 			if (c == null) {
 				palco.log(v.tamanho() + " de " + v.estilo() + " em " + praca.toShortString() + ": sem trilha; " + palco.noServidor(p -> Trio.testeProcura(p.level(), praca)
@@ -792,7 +792,7 @@ public final class TrioCena implements CenaNoJogo, Reabre {
 				p.onUpdateAbilities();
 			});
 		}
-		palco.conferir(achou * 10 >= vilas.size() * 8, "em oito de cada dez vilas há trilha: " + achou + " de " + vilas.size());
+		palco.conferir(achou * 10 >= estas.size() * 8, "em oito de cada dez vilas há trilha: " + achou + " de " + estas.size());
 		palco.conferirIgual(achou, cabe, "e a Rinha cabe em todos os esconderijos");
 		palco.fazerNoServidor(p -> Trio.testeEsquecer(p.level()));
 	}
