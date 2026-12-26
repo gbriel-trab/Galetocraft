@@ -26,6 +26,7 @@ import br.galetocraft.dados.Regras;
 import br.galetocraft.galo.Individuo;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.texto.Textos.Lingua;
+import br.galetocraft.trabalho.Talentos;
 import br.galetocraft.vila.Anotados.Anotado;
 import br.galetocraft.vila.Pedido.Carta;
 import br.galetocraft.vila.Pedido.Tipo;
@@ -87,6 +88,16 @@ class PedidosTest {
 		assertEquals(3, Pedido.POR_DIA);
 		assertEquals(3, Pedido.GUARDA);
 		assertTrue(Pedido.PEGA_POR_DIA * Pedido.todos().stream().mapToInt(p -> p.paga(2)).max().orElseThrow() <= 150);
+	}
+
+	/** Quem serve para um pedido sempre o termina: pelo elemento, pelo peso ou pelo canto, ninguém precisa saber o trabalho. */
+	@Test
+	void quemServeTermina() {
+		for (Pedido p : Pedido.todos())
+			for (Especie e : DadosGaletocraft.get().especies())
+				for (int nivel = 1; nivel <= 2; nivel++)
+					if (p.serve(e.id(), nivel))
+						assertTrue(FazPedido.passo(p, Talentos.nivel(e.id(), p.gesto())) > 0, e.id() + " nunca termina " + p.coisa().id());
 	}
 
 	/** Em toda vila do mundo há três tipos de pedido para o dia, mesmo sem outra vila por perto. */

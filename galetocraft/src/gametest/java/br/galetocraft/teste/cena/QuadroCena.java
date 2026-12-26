@@ -26,6 +26,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -43,6 +45,8 @@ public final class QuadroCena implements CenaNoJogo {
 
 	private Palco palco;
 	private Lugar l;
+	/** Em que o último clique bateu: um galeto ou alguém que passe na frente também o recebe. */
+	private String mirava = "";
 
 	@Override
 	public void rodar(Palco palco) {
@@ -62,6 +66,10 @@ public final class QuadroCena implements CenaNoJogo {
 		partes.put("amanha", this::amanha);
 		partes.put("antiga", this::antiga);
 		partes.put("todas", this::todas);
+		partes.put("cliques", () -> { // o mesmo serviço várias vezes: ninguém no caminho pode engolir o clique
+			for (int i = 0; i < 5; i++)
+				umPedido("forno", "salambrasa", 20, 1, true);
+		});
 		partes.forEach((nome, parte) -> {
 			if (!SO.contains(nome))
 				return;
@@ -110,8 +118,16 @@ public final class QuadroCena implements CenaNoJogo {
 	}
 
 	private void usar() {
+		mirava = palco.noCliente(mc -> mc.hitResult instanceof EntityHitResult e ? e.getEntity().getName().getString() + " " + e.getEntity().getType().toShortString()
+				: mc.hitResult instanceof BlockHitResult b ? mc.level.getBlockState(b.getBlockPos()).getBlock().getName().getString() + " em " + b.getBlockPos().toShortString() : "nada");
 		palco.contexto.getInput().pressKey((Options o) -> o.keyUse);
 		palco.esperar(4);
+	}
+
+	/** Clica na coisa, assim que ninguém está na frente dela: o galeto que acabou o serviço ainda está ali, e o clique o pegaria no colo. */
+	private void usar(Coisinha c) {
+		palco.conferir(palco.esperarAte(120, () -> palco.noCliente(mc -> mc.hitResult instanceof BlockHitResult b && b.getBlockPos().equals(c.onde()))), c.id() + ": dá para clicar nela");
+		usar();
 	}
 
 	/** No chão, a esta distância da frente da coisa, olhando para ela. */
@@ -270,7 +286,7 @@ public final class QuadroCena implements CenaNoJogo {
 		pedir(1, "forno");
 		mexer("forno", true);
 		diante(coisa("forno"), 2.6);
-		usar();
+		usar(coisa("forno"));
 		palco.conferirIgual("TelaQuadro", palco.tela(), "sem ninguém de Fogo, clicar na coisa mostra o papel");
 		palco.esperar(10);
 		palco.foto("quadro_falta_alguem");
@@ -279,7 +295,7 @@ public final class QuadroCena implements CenaNoJogo {
 		// quem não pegou o papel só o vê
 		recomecar();
 		diante(coisa("forno"), 2.6);
-		usar();
+		usar(coisa("forno"));
 		palco.conferirIgual("TelaQuadro", palco.tela(), "quem não pegou o papel vê o papel");
 		palco.conferirIgual(List.of(), anotados(), "e não pega nada sem querer");
 	}
@@ -290,7 +306,7 @@ public final class QuadroCena implements CenaNoJogo {
 		pedir(nivel, qual);
 		if (foto) { // sem o papel, a coisa o mostra, e dali mesmo se pega
 			diante(coisa(qual), 2.8);
-			usar();
+			usar(coisa(qual));
 			palco.esperar(20);
 			palco.conferirIgual("TelaQuadro", palco.tela(), qual + ": clicar na coisa mostra o papel dela, mesmo longe do quadro");
 			Ponteiro.clicar(palco, papel(0));
@@ -302,7 +318,7 @@ public final class QuadroCena implements CenaNoJogo {
 		final int antes = papo();
 		final Coisinha c = coisa(qual);
 		diante(c, 2.8);
-		usar();
+		usar(c);
 		palco.conferirIgual("nenhuma", palco.tela(), qual + ": clicar na coisa não abre tela nenhuma");
 		final boolean saiu = palco.esperarAte(100, () -> palco.noServidor(p -> ColoEMontaria.corpo(p) != null));
 		final String foi = palco.noServidor(p -> ColoEMontaria.corpo(p) == null ? "" : ColoEMontaria.corpo(p).especie());
@@ -323,8 +339,8 @@ public final class QuadroCena implements CenaNoJogo {
 			deFora("quadro_feito_" + qual);
 		}
 		diante(coisa(qual), 2.8);
-		usar();
-		palco.conferirIgual("TelaQuadro", palco.tela(), qual + ": clicar na coisa feita mostra o papel carimbado");
+		usar(coisa(qual));
+		palco.conferirIgual("TelaQuadro", palco.tela(), qual + ": clicar na coisa feita mostra o papel carimbado (mirava " + mirava + ")");
 		if (foto) {
 			palco.esperar(10);
 			palco.foto("quadro_carimbo_" + qual);
@@ -348,7 +364,7 @@ public final class QuadroCena implements CenaNoJogo {
 			mexer(qual, true);
 			final int antes = papo();
 			diante(coisa(qual), 2.4);
-			usar();
+			usar(coisa(qual));
 			palco.conferir(palco.esperarAte(60, () -> palco.noServidor(p -> ColoEMontaria.noBraco(p))), qual + ": um pequeno vai para o braço");
 			palco.esperar(50);
 			deFora("quadro_colo_" + qual);
@@ -361,7 +377,7 @@ public final class QuadroCena implements CenaNoJogo {
 		pedir(1, "banco");
 		mexer("banco", true);
 		diante(coisa("banco"), 2.4);
-		usar();
+		usar(coisa("banco"));
 		palco.esperar(40);
 		diante(Vec3.atBottomCenterOf(l.praca()).add(0, 1.62, 0), Vec3.atBottomCenterOf(l.praca()).add(3, 1.62, 0));
 		palco.esperar(160);
@@ -433,7 +449,7 @@ public final class QuadroCena implements CenaNoJogo {
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
 		final int antes = papo();
 		diante(coisa("forno"), 2.8);
-		usar();
+		usar(coisa("forno"));
 		palco.conferir(palco.esperarAte(800, () -> anotados().isEmpty()), "e dá para fazê-lo no dia seguinte");
 		palco.conferirIgual(antes + 20, papo(), "com o mesmo prêmio");
 		// longe dela, o que é só dela sai do largo; de volta, volta
@@ -504,13 +520,18 @@ public final class QuadroCena implements CenaNoJogo {
 			final int antes = papo();
 			diante(coisa(qual), 2.6);
 			palco.fazerNoServidor(QuadroCena::vazio);
-			usar();
+			usar(coisa(qual));
 			for (int i = 0; i < 20 && !coisa(qual).feita(); i++)
 				Relogio.acelerar(palco, 40);
 			final boolean certo = coisa(qual).feita() && papo() == antes + p.paga(1);
 			palco.log(qual + ": " + (certo ? "certo" : "NÃO") + ", foi " + palco.noServidor(q -> ColoEMontaria.corpo(q) == null ? ColoEMontaria.noBraco(q) ? "alguém no braço" : "ninguém" : ColoEMontaria.corpo(q).especie()));
-			if (!certo)
+			if (!certo) {
 				falham.add(qual);
+				final Coisinha c = coisa(qual);
+				palco.log("  " + c + (c.feita() ? " feita" : " por fazer") + ", Papo " + antes + " -> " + papo() + ", mirava " + mirava + ", anotados " + anotados());
+				palco.log("  " + palco.noServidor(q -> AcessoQuadro.andamento(q)));
+				palco.foto("quadro_nao_" + qual);
+			}
 		}
 		palco.conferirIgual(List.of(), falham, "os 23 pedidos que se fazem no largo ficam prontos e pagam");
 	}

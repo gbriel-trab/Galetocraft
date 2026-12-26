@@ -40,9 +40,8 @@ final class FazPedido implements Tarefa {
 			espera++;
 			return true;
 		}
-		final boolean canta = pedido.tipo() == Pedido.Tipo.CANTO;
-		relogio += canta ? 1 : Math.min(ritmo, 1.6);
-		if (relogio < (canta ? DE_UM_CANTO : PASSO))
+		relogio += passo(pedido, ritmo);
+		if (relogio < (pedido.tipo() == Pedido.Tipo.CANTO ? DE_UM_CANTO : PASSO))
 			return true;
 		relogio = 0;
 		feitos++;
@@ -51,6 +50,11 @@ final class FazPedido implements Tarefa {
 			return true;
 		pronto.accept(quem);
 		return false;
+	}
+
+	/** Quanto o serviço anda num tick. Só o trabalho que se pediu depende do talento: pelo elemento, pelo peso ou pelo canto, quem foi escolhido dá conta. */
+	static double passo(Pedido pedido, double ritmo) {
+		return pedido.tipo() == Pedido.Tipo.TRABALHO ? Math.min(ritmo, 1.6) : 1;
 	}
 
 	@Override

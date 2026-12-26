@@ -4,7 +4,10 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
 
+import br.galetocraft.casa.ColoEMontaria;
+import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.texto.Textos;
+import br.galetocraft.trabalho.companheiro.Companheiro;
 import br.galetocraft.vila.Anotados.Anotado;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -89,6 +92,13 @@ public final class AcessoQuadro {
 	public static @Nullable Boolean agradeceu(ServerPlayer p, BlockPos praca, String qual) {
 		final Coisinha c = coisas(p.level(), praca).stream().filter(x -> x.id().equals(qual)).findFirst().orElseThrow();
 		return c.pessoa() == null || !c.pessoa().closerThan(p, 20) ? null : c.pessoa().fala().equals(Coisa.valueOf(qual.toUpperCase(java.util.Locale.ROOT)).obrigado());
+	}
+
+	/** Em que pé está o serviço do galeto desta pessoa: "forno 2 de 5, a 1,2 blocos dele". */
+	public static String andamento(ServerPlayer p) {
+		final GaloEntity c = ColoEMontaria.corpo(p);
+		final String onde = c == null ? "sem corpo" : c.especie() + " em " + c.position() + (c.getNavigation().isDone() ? ", parado" : ", andando");
+		return Companheiro.fazendo(p) instanceof FazPedido f ? f.feitos() + " de " + f.total() + " em " + f.onde.toShortString() + "; " + onde + ", a " + (c == null ? "?" : c.position().distanceTo(f.foco())) : "à toa; " + onde;
 	}
 
 	/** Já fez este hoje? */
