@@ -210,8 +210,13 @@ public final class RevoadaCena implements CenaNoJogo {
 				palco.conferir(false, "eram " + antes.size() + " e agora são " + l.size());
 				return;
 			}
-			for (int k = 0; k < l.size(); k++)
-				salto = Math.max(salto, l.get(k).subtract(antes.get(k)).horizontalDistance());
+			for (int k = 0; k < l.size(); k++) {
+				final double s = l.get(k).subtract(antes.get(k)).horizontalDistance();
+				final int qual = k;
+				if (s > 3.4 || k > 0 && l.get(k).subtract(l.get(k - 1)).horizontalDistance() > 4)
+					palco.log(String.format(Locale.ROOT, "%ds: andou %.1f; %s", i, s, palco.noServidor(p -> Revoada.testeDiz(qual))));
+				salto = Math.max(salto, s);
+			}
 			final boolean p = parados();
 			if (p)
 				parou++;
@@ -366,11 +371,16 @@ public final class RevoadaCena implements CenaNoJogo {
 	private void canta() {
 		comecar(-20, 160, 1);
 		palco.esperar(60);
+		final Vec3 sexto = onde().get(6);
+		palco.comando("gamemode creative @p");
+		VilaCena.olhar(palco, sexto.add(1, 2.6, -8), sexto.add(0, 0.5, 0)); // perto o bastante para ouvir os doze
 		Ouvido.SONS.clear();
 		palco.comando("time set 6000");
 		palco.conferir(palco.esperarAte(60, this::parados), "ao meio-dia eles param");
-		palco.esperar(78);
-		foto("canto_do_meio_dia", 8, 3);
+		palco.contexto.getInput().resizeWindow(1600, 900);
+		palco.esperar(84);
+		palco.foto("canto_do_meio_dia");
+		palco.contexto.getInput().resizeWindow(854, 480);
 		palco.esperar(60);
 		final List<Long> quando = Ouvido.SONS.stream().filter(s -> s.nome().equals("voz.canto")).map(Ouvido.Som::quando).toList();
 		palco.conferir(quando.size() >= 11, "e cantam: ouvi " + quando.size());
@@ -404,7 +414,9 @@ public final class RevoadaCena implements CenaNoJogo {
 	private void mapa() {
 		MapaCena.conhece(palco, ESPECIE);
 		comecar(-24, 300, 1);
-		palco.comando("tp @p 60.5 -60 180.5");
+		palco.comando("tp @p 0.5 -60 250.5"); // de longe eles não têm corpo; e mais perto, ainda não
+		palco.esperarAte(100, () -> quantos() == 0);
+		palco.comando("tp @p 0.5 -60 100.5");
 		palco.chegar();
 		palco.conferir(palco.esperarAte(200, () -> palco.noCliente(mc -> Mapa.marcos().stream().anyMatch(m -> m.tipo().equals(Revoada.tipoNoMapa(ESPECIE))))), "a fileira de figurinhas aparece no mapa de quem está longe");
 		palco.contexto.getInput().resizeWindow(1600, 900);

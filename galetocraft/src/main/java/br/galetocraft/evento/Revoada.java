@@ -631,6 +631,13 @@ public final class Revoada {
 		return CORPOS.stream().map(c -> c.g).toList();
 	}
 
+	/** Onde este da fila está e onde devia estar, para entender um salto. */
+	public static String testeDiz(int i) {
+		final Corpo c = CORPOS.get(i);
+		return String.format(java.util.Locale.ROOT, "%d em %.1f %.1f %.1f, andou %.1f de %.1f, no rastro %.1f blocos, parado há %d%s%s", i, c.g.getX(), c.g.getY(), c.g.getZ(), c.andado, vezDe(c),
+				RevoadaRegras.noPlano(c.g.position(), RASTRO.em(c.andado)), c.g.level().getGameTime() - c.avancouEm, c.ocupado ? ", ocupado" : "", parados ? ", todos parados" : "");
+	}
+
 	public static @Nullable Viagem testeViagem(ServerLevel mundo) {
 		return mundo.getAttached(VIAGEM);
 	}
