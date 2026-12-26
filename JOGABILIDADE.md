@@ -659,6 +659,38 @@ Floresta escura (ou jardim pálido), de noite. Um rangido de porta, uma fumaça 
 
 **Onde mora cada coisa:** números em `casa.json`; código em `chefe/CasaDaMata`, `CasaRegras` e `CasasNasVilas`; tela em `client/tela/TelaCasa` (fundos pintados por `ferramentas/gerar_casa.py`); desenho em `ferramentas/estandartes/casa.py`; textos em `ferramentas/idiomas/casa_ruina.json`.
 
+### Ô de casa! (galetos morando nas ruínas)
+
+O templo do deserto, o casarão da mata, o navio encalhado e a torre de vigia do Minecraft têm galeto morando. Nada é construído nem quebrado: o jogo só anota onde a construção está e escolhe, do lado de fora, um chão bom para lutar.
+
+1. **Achar:** ao chegar a uns 70 blocos, um recado diz quem mora ali e a ruína entra no mapa. No terreiro ficam o dono e três moradores.
+2. **Bater:** tocar em qualquer um deles, ou lançar um galeto, abre a porta. Antes de cada luta saem dois moradores e a pessoa escolhe com quem lutar.
+3. **Cinco lutas seguidas, com três galetos.** O Vigor não volta entre uma e outra, e só cabem duas comidas na visita inteira. A quinta é o dono, com o Vigor de três galetos.
+4. **Parar é livre:** o que já ganhou (XP) é seu. *Agora não* guarda a visita até o fim do dia; *Parar por aqui* encerra. Perdeu, nada se perde: é só bater de novo.
+5. **Nunca é igual:** os moradores mudam a cada cinco dias. O dono, nunca.
+
+| Ruína | Dono | Nível do dono | Prêmio da primeira vitória |
+|---|---|---|---|
+| Templo do deserto | Cocórak | 0,86 da média do time | Relógio de Sol: a sombra gira com a hora |
+| Casarão da mata | Esporocó | 0,72 | Vitral de Cogumelos: acende sozinho de noite |
+| Navio encalhado | Cocórrego | 0,80 | Sino de Bordo: toca ao amanhecer e ao anoitecer |
+| Torre de vigia | Cocórion | 0,74 | Biruta: murcha com sol, se estica na chuva, endoida na trovoada, e diz quanto falta para o tempo virar |
+
+- **Os moradores** são os doze Caipiras e Raçudos, no nível 0,7 da média do time.
+- **Também na primeira vitória:** o desenho daquela ruína para o estandarte. Depois, vencer o dono dá um prato de algum povo do mundo, uma vez por dia em cada ruína.
+- **XP:** cada uma das cinco lutas paga uma vez por dia em cada ruína.
+- **Quanto se vence a visita inteira** (300 visitas do simulador em cada ruína; média das quatro, em 100):
+
+| Nível do time | Time comum, sem comer | Time comum, com as duas comidas | Time escolhido, sem comer | Time escolhido, com as duas comidas |
+|---|---|---|---|---|
+| 20 | 51 | 63 | 89 | 94 |
+| 50 | 60 | 71 | 91 | 95 |
+| 80 | 45 | 60 | 85 | 90 |
+
+  Quase todo mundo chega ao dono (de 96 a 99 em 100): quem decide é a última luta. A mais dura é a torre (54 em 100 no nível 50, sem comer) e a mais mansa é o templo (66).
+
+**Onde mora cada coisa:** números em `ruinas.json`; código em `chefe/Ruinas` e `RuinasRegras`; enfeites em `registro/EnfeitesDoDia` e `ContasDoDia` (modelos por `ferramentas/gerar_enfeites.py`); tela em `client/tela/TelaRuina` (quadros pintados por `ferramentas/gerar_ruinas.py`); desenhos em `ferramentas/estandartes/ruinas.py`; textos em `ferramentas/idiomas/casa_ruina.json`.
+
 ## O que falta
 
 - **Rinha:** todo golpe das 24 espécies funciona por inteiro. Faltam a Rinha entre jogadores e o peso na Rinha (nenhum golpe do jogo depende mais dele).

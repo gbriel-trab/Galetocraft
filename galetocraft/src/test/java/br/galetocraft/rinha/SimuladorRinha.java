@@ -385,7 +385,7 @@ final class SimuladorRinha {
 			}).toList());
 			final Combatente um = galeto(hoje.get(2 * luta), no(moram), rnd, null), outro = galeto(hoje.get(2 * luta + 1), no(moram), rnd, null);
 			final Combatente contra = luta == 4 ? ele : escolhe && meus.stream().mapToDouble(m -> vantagem(m.especie, List.of(outro)) - vantagem(m.especie, List.of(um))).sum() > 0 ? outro : um;
-			final Rinha r = new Rinha(meus, new ArrayList<>(List.of(contra)), rnd, 0, false, Textos.Lingua.PT, null, luta == 4 ? Chefes.daRuina(vigor) : null);
+			final Rinha r = new Rinha(meus, new ArrayList<>(List.of(contra)), rnd, 0, true, Textos.Lingua.PT, null, luta == 4 ? Chefes.daRuina(vigor) : null);
 			if (come)
 				for (ItemDeRinha c : List.of(ItemDeRinha.BROA_DE_FUBA, ItemDeRinha.CALDO_DE_CANA, ItemDeRinha.CHA_DE_BOLDO))
 					if (comeu.size() < 2 && !comeu.contains(c))

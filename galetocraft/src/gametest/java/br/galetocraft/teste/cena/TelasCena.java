@@ -21,6 +21,7 @@ import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.captura.QuadrosDasAlas;
 import br.galetocraft.casa.Moradores;
+import br.galetocraft.chefe.Ruinas;
 import br.galetocraft.client.mapa.Mapa;
 import br.galetocraft.client.tela.*;
 import br.galetocraft.client.tela.TelaPrancheta;
@@ -318,6 +319,7 @@ public final class TelasCena implements CenaNoJogo {
 		palco.fazerNoServidor(p -> p.level().getEntity(aprendiz).discard());
 		donos();
 		casa();
+		ruinas();
 	}
 
 	/** A placa de um Dono: a de quem nunca o venceu e a da revanche do mesmo dia, com o prêmio já ganho. */
@@ -333,6 +335,16 @@ public final class TelasCena implements CenaNoJogo {
 			palco.fazerNoServidor(p -> p.level().getEntity(corpo).discard());
 		}
 		palco.fazerNoServidor(p -> br.galetocraft.rinha.Trofeus.testePor(p, List.of()));
+	}
+
+	/** A porta das quatro ruínas: a primeira luta, uma no meio da visita, a do dono e a de quem já ganhou o enfeite. */
+	private void ruinas() {
+		final BlockPos onde = palco.noServidor(p -> p.blockPosition());
+		final List<java.util.UUID> vao = palco.noServidor(p -> EquipeTreinador.de(p).equipe().stream().limit(3).map(Guardado::id).toList());
+		tela("ruina", () -> new TelaRuina(new Ruinas.Abrir(1, "templo", onde, 0, List.of("quartzalo", "carangoco"), List.of(), List.of(), List.of(), false, false, false)));
+		tela("ruina_meio", () -> new TelaRuina(new Ruinas.Abrir(1, "navio", onde, 2, List.of("libeloco", "castoroco"), vao, List.of(9999, 12, 0), List.of("broa_de_fuba"), false, true, true)));
+		tela("ruina_dono", () -> new TelaRuina(new Ruinas.Abrir(1, "mansao", onde, 4, List.of("esporoco"), vao, List.of(40, 0, 25), List.of("broa_de_fuba", "cha_de_boldo"), false, false, true)));
+		tela("ruina_de_novo", () -> new TelaRuina(new Ruinas.Abrir(1, "torre", onde, 0, List.of("morcegalo", "faiscoco"), List.of(), List.of(), List.of(), true, true, false)));
 	}
 
 	/** Para onde vai a casa vencida: com uma vila à espera dela e sem nenhuma. */

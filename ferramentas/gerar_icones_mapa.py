@@ -317,6 +317,17 @@ LUGARES = {
                 "tyyytttttttT",
                 ".TttttttTTT.",
                 "...TTTTT...."],
+    # a ruína: um portal de pedra com um pedaço caído e a luz de quem mora lá dentro
+    "ruina": ["..aaaaa..a.",
+              ".aAAAAAa.Aa",
+              "aAAdddAAaAA",
+              "aAdkkkdAAdA",
+              "aAkkykkAAA.",
+              "aAkyyykAAd.",
+              "aAkywykAA..",
+              "aAkyyykAAa.",
+              "aAkyyykAAAa",
+              "nnnnnnnnnnn"],
     # quem manda ali: a coroa e a cara de poucos amigos
     "chefe": ["o....o....o",
               "oo..oyo..oo",

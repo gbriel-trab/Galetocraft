@@ -24,9 +24,14 @@ public interface ChefeNoMundo {
 		lancar(jogador, corpo, quem);
 	}
 
-	/** Aparece no mapa e diz o nome a quem o mira? Quem vive escondido, não. */
+	/** Diz o nome a quem o mira? Quem vive escondido, não. */
 	default boolean visivel(String quem) {
 		return true;
+	}
+
+	/** O corpo dele aparece no mapa? Quem mora num lugar que já tem marca própria, não: um desenho taparia o outro. */
+	default boolean noMapa(String quem) {
+		return visivel(quem);
 	}
 
 	/** Canta de manhã com os outros? */
