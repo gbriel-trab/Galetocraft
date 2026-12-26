@@ -422,9 +422,12 @@ public final class RuinaCena implements CenaNoJogo {
 
 	// ---------------------------------------------------------------- os dias
 
+	/** Um dia de cada vez: o jogo conta as manhãs que viu, e não o relógio. */
 	private void passarDias(int quantos) {
-		palco.fazerNoServidor(p -> p.level().getServer().overworld().setDayTime(p.level().getServer().overworld().getDayTime() + 24_000L * quantos));
-		palco.esperar(25);
+		for (int i = 0; i < quantos; i++) {
+			palco.fazerNoServidor(p -> p.level().getServer().overworld().setDayTime(p.level().getServer().overworld().getDayTime() + 24_000L));
+			palco.esperar(25);
+		}
 	}
 
 	private void dia() {
@@ -601,7 +604,11 @@ public final class RuinaCena implements CenaNoJogo {
 	/** Clica no bloco com a mão, a dois passos dele, com os pés no chão. */
 	private void tocar(BlockPos b, double alto) {
 		palco.comando("gamemode survival @p");
-		palco.comando(String.format(Locale.ROOT, "tp @p %.2f %d %.2f facing %.2f %.2f %.2f", b.getX() + 0.5, b.getY(), b.getZ() - 1.7, b.getX() + 0.5, b.getY() + alto, b.getZ() + 0.5));
+		palco.fazerNoServidor(p -> {
+			p.teleportTo(b.getX() + 0.5, b.getY(), b.getZ() - 1.4);
+			p.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES, Vec3.atBottomCenterOf(b).add(0, alto, 0));
+			p.connection.teleport(p.getX(), p.getY(), p.getZ(), p.getYRot(), p.getXRot());
+		});
 		palco.conferir(palco.esperarAte(20, () -> palco.noCliente(mc -> mc.hitResult instanceof net.minecraft.world.phys.BlockHitResult h && (h.getBlockPos().equals(b) || h.getBlockPos().equals(b.above())))),
 				"a mira está nele");
 		calar();
