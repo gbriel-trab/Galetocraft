@@ -788,6 +788,36 @@ Na beira da ilha do meio do Fim há alguém sentado numa pedra, de costas para q
 
 **Onde mora cada coisa:** números em `velho_do_fim.json` e estrelas em `constelacoes.json` (tiradas dos modelos por `ferramentas/constelacoes.py`); código em `chefe/VelhoDoFim`, `VelhoRegras` e `VelhoEntity`; o que o motor ganhou em `rinha/Desafio` (`comAte`, `emprestando`, `pedindo`, `comAgrados`); enfeites em `registro/EnfeitesDoVelho`; no cliente, `TelaVelho`, `VelhoRenderer` e `CeuDoVelho`; corpo, manto e retalhos por `ferramentas/gerar_velho.py`; desenho em `ferramentas/estandartes/fim.py`; textos em `ferramentas/idiomas/velho_copa.json`.
 
+### A Copa dos Espantalhos
+
+No largo de toda cidade há um espantalho segurando uma lousa. Um clique nele abre a chave: oito Bandos, três lutas seguidas (quartas, semifinal e final), sem inscrição nem aposta, quantas vezes a pessoa quiser.
+
+1. **Quem compete:** cópias dos Bandos de quem joga neste mundo, estejam as pessoas no jogo ou não (até seis), e, no que faltar, gente dos povos, com os galetos da terra de cada um. Pelo menos um é sempre da própria cidade. No lugar de um amigo fica um espantalho com o nome dele. O mundo lembra os três primeiros do Bando de cada um, dos 32 que jogaram por último.
+2. **O que se sabe antes:** quem são os oito, os três galetos de cada um e a regra (o mote) de cada fase. Os golpes ficam em segredo.
+3. **Entre uma luta e outra:** a pessoa vê quem vem e escolhe outros três, do Bando ou do Plantel, na ordem em que entram. O Bando volta inteiro, os do outro lado vêm no nível do trio, e não vale comida nem adereço.
+4. **As outras lutas** se resolvem sozinhas, com o mesmo motor, no nível de quem joga. Quem cai vê a Copa chegar até o fim e começa outra quando quiser. Só não conta a luta que o próprio mundo atrapalhou.
+
+| Até onde foi | O que leva (cada prêmio sai uma vez por semana do jogo) |
+|---|---|
+| Semifinal | 2 pratos do povo de quem ela venceu |
+| Vice | 3 pratos e, à escolha, 2 Penas de Cafuné ou 2 Penas Pé de Vento |
+| Campeã | a **Taça da Copa**, o desenho *Taça de palha* do estandarte, a planta da estátua do galeto do último golpe e, à escolha, 1 Pena de Primeira, 4 pratos ou 1 adereço |
+
+- **A taça** tem na chapa o nome de quem ganhou e o do galeto do último golpe, e na alça uma fita da cor do elemento dele. Quebrada, volta para a mochila com tudo escrito. O nome do último campeão fica também na plaqueta do espantalho daquela cidade, para todos.
+- **A estátua:** se a do galeto do último golpe já está no Livro de Plantas, vem a de outro do time; se estão todas, 3 marmitas no lugar.
+- **XP e Têmpera:** cada fase rende na primeira vitória da semana. Grão, nunca.
+- **No mapa:** a cidade fica marcada enquanto há uma Copa no meio ou um prêmio esperando.
+- **Como jogam os outros:** quanto mais perto da taça, melhor eles escolhem golpes e trocam de galeto (`fases`, em `copa.json`).
+- **Chance de levar a taça**, em cada 100 Copas (simulador, de 200 a 400 por nível). O combinado era 25 e 50:
+
+| Nível do time | Os mesmos três nas três lutas | Três escolhidos a cada luta |
+|---|---|---|
+| 10 | 26 | 64 |
+| 50 | 26 | 54 |
+| 80 | 23 | 53 |
+
+**Onde mora cada coisa:** números em `copa.json` e o lugar no largo em `pedidos.json` (campo `copa`); código em `desafio/` (`Copa`, `Chave`, `CopaRegras`, `CopaBlock`, `TacaBlock`), a luta por conta em `rinha/Disputa` e quem vem das vilas em `vila/Competidores`; no cliente, `TelaCopa` (que divide a folha do time com a `TelaNoite`, em `TelaDeTrio`), `CopaRenderer` e `TacaRenderer`; espantalho, taça e os rostos da chave por `ferramentas/gerar_copa.py` (povo novo pede para rodá-lo de novo); desenho em `ferramentas/estandartes/copa.py`; textos em `ferramentas/idiomas/velho_copa.json`.
+
 ## O que falta
 
 - **Rinha:** todo golpe das 24 espécies funciona por inteiro. Faltam a Rinha entre jogadores e o peso na Rinha (nenhum golpe do jogo depende mais dele).

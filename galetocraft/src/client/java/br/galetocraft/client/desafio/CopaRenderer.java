@@ -69,7 +69,7 @@ public final class CopaRenderer implements BlockEntityRenderer<CopaMemoria, Copa
 		pose.translate(PLAQUETA.x, PLAQUETA.y, PLAQUETA.z);
 		pose.scale(-1, -1, 1);
 		if (e.campeao.vazio())
-			linha(font, e, pose, fila, Textos.t("copa.nome"), 0, 0, 0.0135f, LARGURA);
+			linha(font, e, pose, fila, Textos.t("copa.nome"), 0, 0, 0.0135f, LARGURA - 0.25f); // longe da palha das pontas
 		else {
 			final float meio = RETRATO / 2, x = -LARGURA / 2, largo = LARGURA - RETRATO - 0.05f;
 			fila.submitCustomGeometry(pose, RenderTypes.text(TelaBase.figuraId(e.campeao.especie())), (p, v) -> {
