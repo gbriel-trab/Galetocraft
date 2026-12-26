@@ -128,6 +128,12 @@ public final class Vilas {
 				new BlockPos((praca.minX() + praca.maxX()) / 2, praca.minY() + 1, (praca.minZ() + praca.maxZ()) / 2));
 	}
 
+	/** Alguma vila passa por este pedaço do mundo, já carregado? */
+	public static boolean passaPor(ServerLevel mundo, ChunkPos pedaco) {
+		final Registry<Structure> registro = mundo.registryAccess().lookupOrThrow(Registries.STRUCTURE);
+		return !mundo.structureManager().startsForStructure(pedaco, e -> registro.wrapAsHolder(e).is(ETIQUETA)).isEmpty();
+	}
+
 	/** O começo da vila deste lugar: é ele que lembra as peças, na ordem em que o mundo as pôs. */
 	static @Nullable StructureStart comeco(ServerLevel mundo, BlockPos onde) {
 		final Registry<Structure> registro = mundo.registryAccess().lookupOrThrow(Registries.STRUCTURE);

@@ -1,6 +1,13 @@
 {
 	"_leia": "Escrito por ferramentas/gerar_estandarte.py: não mexa à mão.",
 	"trofeus": [
+		"dono_vagalo",
+		"dono_espinhoco",
+		"dono_taturico",
+		"dono_morcegalo",
+		"dono_salambrasa",
+		"dono_axococo",
+		"donos",
 		"lenda",
 		"povo_estepe",
 		"povo_nilo",

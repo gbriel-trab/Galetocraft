@@ -4,6 +4,7 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -53,7 +54,7 @@ public final class GaloDoTelhado {
 	}
 
 	/** Os Mestres acampam no mundo de cima; num mundo de um bioma só, todo lado é igual. */
-	static boolean oVentoAjuda(ServerLevel mundo) {
+	public static boolean oVentoAjuda(ServerLevel mundo) {
 		return mundo.dimension() == Level.OVERWORLD && biomas(mundo).possibleBiomes().size() > 1;
 	}
 
@@ -67,17 +68,31 @@ public final class GaloDoTelhado {
 	}
 
 	static BuscaDeLugares<Holder<Biome>> busca(ServerLevel mundo, BlockPos daqui, Set<String> mestres) {
-		final BiomeSource biomas = biomas(mundo);
-		final Map<String, Set<Holder<Biome>>> lugares = new HashMap<>();
+		final Map<String, List<String>> lugares = new HashMap<>();
 		for (String m : mestres) {
 			final Aprendizado.Mestre mestre = Aprendizado.get().mestre(m);
 			if (mestre != null)
-				lugares.put(m, biomas.possibleBiomes().stream().filter(b -> Mestres.combina(b, mestre.biomas())).collect(Collectors.toSet()));
+				lugares.put(m, mestre.biomas());
 		}
+		return busca(mundo, daqui, 0, GaloDoTelhadoRegras.N.raio(), 0, 0, lugares);
+	}
+
+	/**
+	 * Uma procura por biomas neste mundo.
+	 *
+	 * @param desde     a que distância dali ela começa
+	 * @param separados o menor espaço entre dois lugares achados
+	 * @param folga     até onde o bioma tem de continuar em volta de um lugar achado
+	 * @param lugares   os biomas ("bioma" ou "#grupo") de cada um
+	 */
+	public static BuscaDeLugares<Holder<Biome>> busca(ServerLevel mundo, BlockPos daqui, int desde, int raio, int separados, int folga, Map<String, List<String>> lugares) {
+		final BiomeSource biomas = biomas(mundo);
+		final Map<String, Set<Holder<Biome>>> quais = new HashMap<>();
+		lugares.forEach((quem, l) -> quais.put(quem, biomas.possibleBiomes().stream().filter(b -> Mestres.combina(b, l)).collect(Collectors.toSet())));
 		// no alto do céu a resposta é a da superfície: os biomas de caverna só ganham debaixo da terra
 		final int y = QuartPos.fromBlock(mundo.getMaxY());
 		final Climate.Sampler clima = mundo.getChunkSource().randomState().sampler();
-		return new BuscaDeLugares<>(daqui.getX(), daqui.getZ(), GaloDoTelhadoRegras.N.raio(), lugares,
+		return new BuscaDeLugares<>(daqui.getX(), daqui.getZ(), desde, raio, separados, folga, quais,
 				(x, z) -> biomas.getNoiseBiome(QuartPos.fromBlock(x), y, QuartPos.fromBlock(z), clima));
 	}
 

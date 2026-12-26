@@ -130,6 +130,12 @@ public class GaletocraftClient implements ClientModInitializer {
 				ctx.client().setScreen(new br.galetocraft.client.tela.TelaGalista(pacote.entidade(), pacote.galetos()));
 		});
 
+		// ---- chefes: a placa de um Dono do Pedaço ----
+		ClientPlayNetworking.registerGlobalReceiver(br.galetocraft.chefe.Donos.Abrir.TIPO, (pacote, ctx) -> {
+			if (ctx.client().screen == null && br.galetocraft.chefe.DonosRegras.N.dono(pacote.quem()) != null)
+				ctx.client().setScreen(new br.galetocraft.client.tela.TelaDono(pacote));
+		});
+
 		// ---- Bando: bandos prontos e a Pena que renasce ----
 		ClientPlayNetworking.registerGlobalReceiver(SincroniaEquipe.Pacote.TIPO, (pacote, ctx) -> SincroniaEquipe.receber(ctx.player(), pacote));
 
