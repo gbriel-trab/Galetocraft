@@ -166,6 +166,13 @@
 				}
 			},
 			{
+				"when": "povo_andes",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/povo_andes"
+				}
+			},
+			{
 				"when": "galeto_axococo",
 				"model": {
 					"type": "minecraft:model",

@@ -93,4 +93,22 @@ def kassena():
     return c
 
 
-TROFEUS = {"povo_estepe": estepe, "povo_nilo": nilo, "povo_edo": edo, "povo_amanha": amanha, "povo_kassena": kassena}
+def andes():
+    """A ponte de corda: duas torres de pedra e, entre elas, o tabuleiro que faz barriga, o corrimão e os laços."""
+    c = Carimbo()
+    for s in (-1, 1):
+        x = lambda v: 16 + s * v
+        c.forma([(x(16), 31.6), (x(15), 8), (x(9.4), 8), (x(8.4), 31.6)])              # a torre, mais larga no pé
+        c.forma([(x(16), 8.4), (x(12.2), .6), (x(8.4), 8.4)])                          # a palha
+        c.risco([(x(15), 9.6), (x(9), 9.6)], .9, 0)
+        c.forma([(x(13), 12.4), (x(11.2), 12.4), (x(10.6), 18.6), (x(13.6), 18.6)], 0) # o portal em trapézio
+        c.risco([(x(15), 23), (x(9), 23)], .8, 0), c.risco([(x(12), 23), (x(12), 27.4)], .8, 0), c.risco([(x(15), 27.4), (x(9), 27.4)], .8, 0)
+    barriga = lambda y, funda: [(7.4 + 17.2 * t / 16, y + funda * (1 - (t / 8 - 1) ** 2)) for t in range(17)]
+    c.risco(barriga(18.6, 7), 2.4)
+    c.risco(barriga(9.8, 7), 1.3)
+    for t in (5, 11):
+        c.risco([barriga(9.8, 7)[t], barriga(18.6, 7)[t]], 1.1)
+    return c
+
+
+TROFEUS = {"povo_estepe": estepe, "povo_nilo": nilo, "povo_edo": edo, "povo_amanha": amanha, "povo_kassena": kassena, "povo_andes": andes}

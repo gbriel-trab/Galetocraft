@@ -172,8 +172,12 @@ public final class QuadroCena implements CenaNoJogo {
 			return;
 		palco.conferir(palco.noServidor(p -> AcessoVilas.sentar(quem, 12000)), "há um banco para ela");
 		palco.conferir(palco.noServidor(p -> AcessoVilas.sentada(quem)), "ela está sentada: " + palco.noServidor(p -> quem.position() + " " + AcessoVilas.faz(quem)));
-		Relogio.acelerar(palco, 900);
-		palco.conferir(coisa("forno").pessoaAoLado(), "ela se levanta e vai para o lado do que pediu: " + palco.noServidor(p -> quem.position() + " " + AcessoVilas.faz(quem)));
+		boolean foi = false;
+		for (int i = 0; i < 20 && !foi; i++) { // ela fica só um tempo ao lado, e depois volta ao dia dela
+			Relogio.acelerar(palco, 60);
+			foi = coisa("forno").pessoaAoLado();
+		}
+		palco.conferir(foi, "ela se levanta e vai para o lado do que pediu: " + palco.noServidor(p -> quem.position() + " " + AcessoVilas.faz(quem)));
 	}
 
 	// ---------------------------------------------------------------- os três do dia, a tela, pegar e largar

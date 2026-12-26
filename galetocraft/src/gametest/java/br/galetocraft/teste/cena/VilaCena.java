@@ -565,7 +565,9 @@ public final class VilaCena implements CenaNoJogo {
 		final List<String> moradores = gente(palco).stream().filter(g -> g.contains(" MORADOR/")).toList(), nomes = moradores.stream().map(g -> g.replaceAll(" MORADOR/.*|^(Dona|Seu) ", "")).toList();
 		palco.conferirIgual(nomes.size(), Set.copyOf(nomes).size(), l.tamanho + ": não há dois moradores com o mesmo nome");
 		final Map<String, Long> corpos = moradores.stream().collect(Collectors.groupingBy(g -> g.replaceAll(".*/", ""), Collectors.counting()));
-		palco.conferir(corpos.values().stream().mapToLong(x -> x).max().orElse(0) <= (moradores.size() + Oficio.MORADOR.corpos - 1) / Oficio.MORADOR.corpos + (moradores.size() > Oficio.MORADOR.corpos ? 1 : 0),
+		// a conta é de todos os que moram ali, também de quem agora não está na rua
+		final int moram = casas.stream().filter(c -> c.oficio() == null).mapToInt(AcessoVilas.Casa::gente).sum();
+		palco.conferir(corpos.values().stream().mapToLong(x -> x).max().orElse(0) <= (moram + Oficio.MORADOR.corpos - 1) / Oficio.MORADOR.corpos + (moram > Oficio.MORADOR.corpos ? 1 : 0),
 				l.tamanho + ": ninguém é igual a ninguém enquanto há corpos (" + corpos + ")");
 		int prosas = vida(palco, l, "ao chegar");
 		tudoSeAlcanca(palco, l);
@@ -891,18 +893,18 @@ public final class VilaCena implements CenaNoJogo {
 		final UUID alvo = RinhaNoPalco.indomado(palco, "taturico:19", l.praca.getX() + 0.5, l.praca.getZ() + 2.5);
 		palco.conferir(RinhaNoPalco.lancar(palco, alvo), "vila: a Rinha abre no largo");
 		final Vec3 meio = Vec3.atBottomCenterOf(l.praca);
-		final Set<String> noMeio = new java.util.TreeSet<>();
+		final Map<String, String> noMeio = new TreeMap<>(); // quem, e o que fazia quando entrou na roda
 		final int[] tick = {0};
 		Relogio.acelerar(palco, 700, s -> { // quem estava no meio tem dez segundos para sair; depois disso ninguém corta caminho pela luta
 			if (++tick[0] > 200)
-				AcessoVilas.acordados(s.overworld()).stream().filter(e -> e.position().closerThan(meio, 7.5)).forEach(e -> noMeio.add(e.getName().getString()));
+				AcessoVilas.acordados(s.overworld()).stream().filter(e -> e.position().closerThan(meio, 7.5)).forEach(e -> noMeio.putIfAbsent(e.getName().getString(), tick[0] + " " + AcessoVilas.faz(e) + " em " + e.blockPosition().toShortString()));
 		});
 		final List<String> perto = palco.noServidor(p -> AcessoVilas.acordados((ServerLevel) p.level()).stream().filter(e -> e.oficio() == Oficio.MORADOR)
 				.map(e -> String.format(Locale.ROOT, "%.1f %s", e.position().distanceTo(meio), AcessoVilas.faz(e))).toList());
 		palco.log("em volta da Rinha: " + perto);
 		palco.conferir(perto.stream().filter(t -> Double.parseDouble(t.split(" ")[0]) < 24).count() >= 3, "vila: quem passeia vem ver a Rinha");
 		palco.conferir(perto.stream().noneMatch(t -> Double.parseDouble(t.split(" ")[0]) < 8), "vila: ninguém no lugar da arena");
-		palco.conferirIgual(Set.of(), noMeio, "vila: ninguém atravessa a luta");
+		palco.conferirIgual(Map.of(), noMeio, "vila: ninguém atravessa a luta");
 		palco.conferirIgual(List.of(), umNoOutro(palco), "vila: a plateia não senta um no colo do outro");
 		palco.conferirIgual(List.of(), emperrados(palco), "vila: ninguém fica emperrado no caminho da Rinha");
 		palco.foto("vila_rinha");

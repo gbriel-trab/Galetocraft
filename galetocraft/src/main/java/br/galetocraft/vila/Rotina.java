@@ -65,6 +65,8 @@ abstract class Rotina {
 	/** A tantos blocos do destino ela já chegou, e o resto faz sem caminho (0 = tem de chegar a ele). */
 	private int folga;
 	private @Nullable Vec3 saida;
+	/** O caminho que ela segue já dá a volta na luta que há no largo. */
+	private boolean porFora;
 	private boolean voltando;
 	private long voltandoDesde;
 	private List<Povo.Porta> portas = List.of();
@@ -127,6 +129,12 @@ abstract class Rotina {
 	/** Está com outra coisa, que não é o dia dela (uma Rinha)? A rotina espera. Perguntado a cada tick. */
 	boolean ocupada(ServerLevel mundo, long agora) {
 		return false;
+	}
+
+	/** O meio da Rinha que acontece agora no largo dela, ou null. */
+	@Nullable Vec3 luta() {
+		final LugarMemoria praca = casa.praca();
+		return praca == null ? null : praca.rinha;
 	}
 
 	/** O ponto ou o assento em que ela está, ou para onde vai. */
@@ -233,9 +241,14 @@ abstract class Rotina {
 		destino = lugar = onde;
 	}
 
-	/** Acaba a pausa: ela decide de novo já. */
+	/** Acaba a pausa ou o passeio: ela decide de novo já. */
 	void largar() {
 		ate = 0;
+		if (passo == Passo.ANDANDO && !voltando) {
+			eu.getNavigation().stop();
+			separar();
+			passo = Passo.PARADO;
+		}
 	}
 
 	/** Vai até este lugar. Quem está sentado levanta antes: de dentro do assento não sai caminho nenhum. */
@@ -287,6 +300,12 @@ abstract class Rotina {
 			chegou(agora);
 			return;
 		}
+		final boolean luta = luta() != null;
+		if (luta && !porFora) { // começou agora: o caminho de antes pode passar pelo meio da roda
+			eu.getNavigation().stop();
+			saida = null;
+		}
+		porFora = luta;
 		noAr = eu.onGround() || eu.isInWater() ? 0 : noAr + 1; // no ar não há caminho: quem passa pela porta ou pula um degrau espera pousar
 		if ((noAr == 0 || noAr > 40) && eu.getNavigation().isDone() && Povo.podeProcurarCaminho(mundo)) {
 			if (eu.blockPosition().distManhattan(destino) <= folga) {

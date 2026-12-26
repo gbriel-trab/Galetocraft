@@ -1,0 +1,45 @@
+{
+	"_leia": "Os quéchuas da serra de Cusco, nos Andes do Peru, hoje: pedra encaixada, terraço de batata, tear e a ponte de corda que se refaz todo ano. Quem mora, como se chama, o que come e o que vende. Escrito à mão; o dono pode mudar. Os textos estão em ferramentas/idiomas/povo_andes.json",
+	"_campos": {
+		"galetos": "as espécies que moram no poleiro das vilas deste povo; os comuns primeiro",
+		"da_terra": "o que qualquer loja das vilas dele vende mais barato, por ser feito ali",
+		"areia": "true se a vila nasce na areia: o barranco embaixo das casas é de areia, e não de terra",
+		"peso": "de quantas em quantas vezes uma construção sorteada é deste povo (os seis primeiros povos têm 3, 2 e 1)",
+		"gente": "os corpos, na ordem do desenho. Idades: crianca, moca ou moco, adulta ou adulto, velha ou velho",
+		"mulheres": "nomes de gente comum da região: uns são quéchuas (Killari é luar, Illari é amanhecer, Wayra é vento), outros são espanhóis, como em toda a serra. Nada de nome de deus, de rei nem de personagem de lenda",
+		"prato": "a comida de gente que só se acha com este povo: fome em meias coxas, e um efeito pequeno por tantos segundos",
+		"bancas": "o que a loja daquele ofício tem sempre aqui, no lugar do que tem nas outras vilas; a quantidade e o preço são os de comercio.json (o prato custa 10 Grãos)"
+	},
+	"galetos": ["castoroco", "quartzalo", "libeloco", "espinhoco", "cocorion"],
+	"da_terra": ["galetocraft:batata_de_tres_cores", "galetocraft:quirera", "galetocraft:cha_de_boldo", "galetocraft:lenco_no_pescoco", "minecraft:potato", "minecraft:lead", "minecraft:string", "minecraft:red_wool", "minecraft:magenta_wool", "minecraft:orange_wool", "minecraft:polished_andesite", "minecraft:stone_bricks", "minecraft:terracotta"],
+	"areia": false,
+	"peso": {"sitio": 12, "vila": 8, "cidade": 4},
+	"gente": [
+		{"corpo": "andes_0", "mulher": true, "idade": "adulta"},
+		{"corpo": "andes_1", "mulher": false, "idade": "adulto"},
+		{"corpo": "andes_2", "mulher": true, "idade": "moca"},
+		{"corpo": "andes_3", "mulher": false, "idade": "moco"},
+		{"corpo": "andes_4", "mulher": true, "idade": "velha"},
+		{"corpo": "andes_5", "mulher": false, "idade": "velho"},
+		{"corpo": "andes_6", "mulher": true, "idade": "adulta"},
+		{"corpo": "andes_7", "mulher": false, "idade": "adulto"},
+		{"corpo": "andes_8", "mulher": true, "idade": "crianca"},
+		{"corpo": "andes_9", "mulher": false, "idade": "crianca"},
+		{"corpo": "andes_10", "mulher": true, "idade": "moca"},
+		{"corpo": "andes_11", "mulher": true, "idade": "crianca"}
+	],
+	"mulheres": ["Killari", "Sami", "Illari", "Asiri", "Urpi", "Suyana", "Sisa", "Wayta", "T'ika", "Alejandrina", "Justina", "Nilda", "Hilda", "Cipriana", "Victoria", "Gregoria", "Benita", "Lucía", "Marcelina", "Saturnina", "Julia", "Fortunata", "Eulalia", "Rufina", "Aurelia", "Paulina", "Nieves", "Yolanda", "Flora", "Juana"],
+	"homens": ["Wayra", "Waman", "Wayna", "Rumi", "Samin", "Antay", "Victoriano", "Eleuterio", "Timoteo", "Mariano", "Benito", "Santos", "Fortunato", "Nazario", "Aquilino", "Leonidas", "Gregorio", "Cirilo", "Wilber", "Hipólito", "Mario", "Pascual", "Teodoro", "Julián", "Anselmo", "Damián", "Felipe", "Hilario", "Lucio", "Víctor"],
+	"prato": {"id": "batata_de_tres_cores", "fome": 6, "sustento": 0.7, "efeito": "minecraft:jump_boost", "segundos": 60},
+	"bancas": {
+		"bodega": ["minecraft:lead", "minecraft:string", "minecraft:bundle", {"8 minecraft:ladder": 10}, "minecraft:torch"],
+		"quitutes": ["galetocraft:batata_de_tres_cores", "galetocraft:angu_reforcado", "galetocraft:rapadura", "minecraft:bread", "galetocraft:pena_cafune"],
+		"racao": ["galetocraft:quirera", "galetocraft:racao_de_treino", "minecraft:potato", "minecraft:beetroot_seeds", "minecraft:hay_block"],
+		"raizes": ["galetocraft:cha_de_boldo", "galetocraft:pimenta_malagueta", "minecraft:honey_bottle", {"4 minecraft:allium": 10}],
+		"armarinho": ["galetocraft:lenco_no_pescoco", "galetocraft:pena_pintada", "galetocraft:laco_do_ninho", "minecraft:red_wool", {"4 minecraft:magenta_wool": 20}, {"4 minecraft:orange_wool": 20}],
+		"olaria": ["minecraft:flower_pot", "minecraft:decorated_pot", "minecraft:terracotta", {"16 minecraft:mud_bricks": 20}],
+		"garimpo": ["galetocraft:pena_toca", {"16 minecraft:polished_andesite": 20}, {"16 minecraft:stone_bricks": 20}, "minecraft:spyglass"],
+		"cordel": ["galetocraft:matraca", "galetocraft:apito_de_taquara", "minecraft:paper", {"2 minecraft:note_block": 20}],
+		"botequim": ["galetocraft:cafe_coado", "galetocraft:cha_de_boldo", "galetocraft:batata_de_tres_cores", "galetocraft:pena_sereno"]
+	}
+}
