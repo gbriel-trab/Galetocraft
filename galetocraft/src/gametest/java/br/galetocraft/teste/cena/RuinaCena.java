@@ -7,8 +7,10 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Function;
 
 import br.galetocraft.captura.EquipeTreinador;
+import br.galetocraft.chefe.ChefesNoMundo;
 import br.galetocraft.chefe.Ruinas;
 import br.galetocraft.chefe.Ruinas.Vista;
 import br.galetocraft.chefe.RuinasRegras;
@@ -119,6 +121,15 @@ public final class RuinaCena implements CenaNoJogo {
 		return v == null ? List.of() : v.corpos();
 	}
 
+	private <T> T dosCorpos(Function<List<GaloEntity>, T> f) {
+		final List<GaloEntity> l = corpos();
+		return palco.noServidor(p -> f.apply(l));
+	}
+
+	private List<String> especies() {
+		return dosCorpos(l -> l.stream().map(GaloEntity::especie).toList());
+	}
+
 	private int quantos(String item) {
 		return palco.noServidor(p -> p.getInventory().countItem(BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("galetocraft", item))));
 	}
@@ -148,6 +159,11 @@ public final class RuinaCena implements CenaNoJogo {
 	private TelaRuina tela() {
 		palco.esperarAte(20, () -> palco.noCliente(mc -> mc.screen instanceof TelaRuina t && t.testeToque("lutar") != null));
 		return palco.noCliente(mc -> mc.screen instanceof TelaRuina t ? t : null);
+	}
+
+	private <T> T daTela(Function<TelaRuina, T> f) {
+		final TelaRuina t = tela();
+		return palco.noCliente(mc -> f.apply(t));
 	}
 
 	private void clicar(TelaRuina t, String onde) {
@@ -226,12 +242,11 @@ public final class RuinaCena implements CenaNoJogo {
 		final String recado = Textos.s("ruina.conheceu", Textos.s("ruina.nome.templo"));
 		palco.conferir(palco.esperarAte(40, () -> palco.noCliente(mc -> !Recados.de(mc.player).isEmpty() && Recados.de(mc.player).getFirst().texto().getString().equals(recado))), "com um recado");
 		palco.conferir(palco.esperarAte(200, () -> corpos().size() == 4), "são quatro corpos");
-		final List<String> quem = palco.noServidor(p -> corpos().stream().map(GaloEntity::especie).toList());
+		final List<String> quem = especies();
 		palco.conferirIgual("cocorak", quem.getFirst(), "o primeiro é o dono");
 		palco.conferirIgual(palco.noServidor(p -> N.moradores(p.level().getSeed(), v.chave(), br.galetocraft.mundo.Dia.hoje((ServerLevel) p.level())).subList(0, 3)), quem.subList(1, 4), "e os outros são os moradores de hoje");
-		palco.conferirIgual(List.of("Dono da ruína", "Morador da ruína"), palco.noServidor(p -> List.of(br.galetocraft.chefe.ChefesNoMundo.nome(corpos().get(0)).getString(),
-				br.galetocraft.chefe.ChefesNoMundo.nome(corpos().get(1)).getString())).stream().map(x -> x).toList(), "a mira diz quem é quem");
-		palco.conferir(palco.noServidor(p -> corpos().stream().allMatch(g -> v.terreiro().get().closerThan(g.blockPosition(), 9))), "todos no terreiro");
+		palco.conferirIgual(List.of("Dono da ruína", "Morador da ruína"), dosCorpos(l -> List.of(ChefesNoMundo.nome(l.get(0)).getString(), ChefesNoMundo.nome(l.get(1)).getString())), "a mira diz quem é quem");
+		palco.conferir(dosCorpos(l -> l.stream().allMatch(g -> v.terreiro().get().closerThan(g.blockPosition(), 9))), "todos no terreiro");
 		calar();
 		final Vec3 meio = Vec3.atBottomCenterOf(v.terreiro().get());
 		palco.comando(String.format(Locale.ROOT, "tp @p %.1f -60 %.1f 0 0", meio.x, meio.z - 9));
@@ -262,25 +277,25 @@ public final class RuinaCena implements CenaNoJogo {
 			return;
 		palco.esperar(10);
 		palco.foto("porta");
-		palco.conferirIgual(List.of(0, 3), palco.noCliente(mc -> List.of(tela().testePasso(), tela().testeVao().size())), "primeira luta, com os três primeiros do Bando");
+		palco.conferirIgual(List.of(0, 3), daTela(x -> List.of(x.testePasso(), x.testeVao().size())), "primeira luta, com os três primeiros do Bando");
 		// troca o terceiro pelo quarto com o mouse e escolhe o segundo morador
 		clicar(t, "galeto2");
 		clicar(t, "galeto3");
-		final List<UUID> vao = palco.noCliente(mc -> tela().testeVao());
+		final List<UUID> vao = daTela(x -> x.testeVao());
 		palco.conferirIgual(palco.noServidor(p -> List.of(0, 1, 3).stream().map(i -> EquipeTreinador.de(p).equipe().get(i).id()).toList()), vao, "a pessoa escolhe quem vai");
 		clicar(t, "galeto3");
 		clicar(t, "galeto2");
 		clicar(t, "mora1");
-		final String escolhido = palco.noCliente(mc -> tela().testeAtende());
+		final String escolhido = daTela(x -> x.testeAtende());
 		palco.foto("porta_escolhida");
 		for (int passo = 0; passo < N.lutas(); passo++) {
 			final boolean dono = N.doDono(passo);
 			final int luta = passo;
 			if (passo > 0)
-				palco.conferirIgual(passo, palco.noCliente(mc -> tela().testePasso()), "luta " + (passo + 1) + " de 5");
+				palco.conferirIgual(passo, daTela(x -> x.testePasso()), "luta " + (passo + 1) + " de 5");
 			if (passo == 2 || dono)
 				palco.foto(dono ? "porta_do_dono" : "porta_no_meio");
-			final String espera = passo == 0 ? escolhido : palco.noCliente(mc -> tela().testeAtende());
+			final String espera = passo == 0 ? escolhido : daTela(x -> x.testeAtende());
 			final Map<UUID, Integer> antes = palco.noServidor(p -> Ruinas.testeVisita(p).map(Ruinas.Visita::vigor).orElse(Map.of()));
 			if (!lutar(t))
 				return;
@@ -357,8 +372,8 @@ public final class RuinaCena implements CenaNoJogo {
 		t = bater(0, false);
 		if (t == null)
 			return;
-		palco.conferirIgual(1, palco.noCliente(mc -> tela().testePasso()), "e volta de onde estava");
-		Ponteiro.mover(palco, palco.noCliente(mc -> tela().testeToque("parar")));
+		palco.conferirIgual(1, daTela(x -> x.testePasso()), "e volta de onde estava");
+		Ponteiro.mover(palco, daTela(x -> x.testeToque("parar")));
 		palco.esperar(4);
 		palco.foto("parar");
 		clicar(t, "parar");
@@ -368,13 +383,13 @@ public final class RuinaCena implements CenaNoJogo {
 		t = bater(0, false);
 		if (t == null)
 			return;
-		palco.conferirIgual(0, palco.noCliente(mc -> tela().testePasso()), "a próxima começa do começo");
+		palco.conferirIgual(0, daTela(x -> x.testePasso()), "a próxima começa do começo");
 		// tudo no teclado: a primeira parada do Tab, e o Enter no botão
-		for (int i = 0; i < 20 && !palco.noCliente(mc -> "lutar".equals(tela().testeTeclado())); i++) {
+		for (int i = 0; i < 20 && !daTela(x -> "lutar".equals(x.testeTeclado())); i++) {
 			palco.contexto.getInput().pressKey(org.lwjgl.glfw.GLFW.GLFW_KEY_TAB);
 			palco.esperar(1);
 		}
-		palco.conferirIgual("lutar", palco.noCliente(mc -> tela().testeTeclado()), "o Tab chega ao botão");
+		palco.conferirIgual("lutar", daTela(x -> x.testeTeclado()), "o Tab chega ao botão");
 		palco.contexto.getInput().pressKey(org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER);
 		palco.conferir(palco.esperarAte(140, () -> palco.tela().equals("TelaRinha")), "e o Enter bate palma");
 		palco.fazerNoCliente(mc -> {
@@ -417,7 +432,7 @@ public final class RuinaCena implements CenaNoJogo {
 		for (int i = 0; i < 5 && palco.noServidor(p -> Math.floorMod(br.galetocraft.mundo.Dia.hoje((ServerLevel) p.level()), N.dias())) != 0; i++)
 			passarDias(1);
 		por("torre");
-		final List<String> hoje = palco.noServidor(p -> corpos().stream().map(GaloEntity::especie).toList());
+		final List<String> hoje = especies();
 		TelaRuina t = bater(0, false);
 		if (t == null || !lutar(t))
 			return;
@@ -430,13 +445,13 @@ public final class RuinaCena implements CenaNoJogo {
 		t = bater(0, false);
 		if (t == null)
 			return;
-		palco.conferirIgual(0, palco.noCliente(mc -> tela().testePasso()), "no dia seguinte a visita começa de novo");
+		palco.conferirIgual(0, daTela(x -> x.testePasso()), "no dia seguinte a visita começa de novo");
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
-		palco.conferirIgual(hoje, palco.noServidor(p -> corpos().stream().map(GaloEntity::especie).toList()), "os moradores são os mesmos");
+		palco.conferirIgual(hoje, especies(), "os moradores são os mesmos");
 		passarDias(N.dias() - 1);
-		palco.conferir(palco.esperarAte(100, () -> corpos().size() == 4 && !palco.noServidor(p -> corpos().stream().map(GaloEntity::especie).toList()).equals(hoje)), "cinco dias depois são outros: " + hoje + " → "
-				+ palco.noServidor(p -> corpos().stream().map(GaloEntity::especie).toList()));
-		palco.conferirIgual("cocorion", palco.noServidor(p -> corpos().getFirst().especie()), "menos o dono");
+		palco.conferir(palco.esperarAte(100, () -> corpos().size() == 4 && !especies().equals(hoje)), "cinco dias depois são outros: " + hoje + " → "
+				+ especies());
+		palco.conferirIgual("cocorion", especies().getFirst(), "menos o dono");
 	}
 
 	// ---------------------------------------------------------------- o prêmio das outras vezes
@@ -466,7 +481,7 @@ public final class RuinaCena implements CenaNoJogo {
 		TelaRuina t = bater(0, false);
 		if (t == null)
 			return;
-		Ponteiro.mover(palco, palco.noCliente(mc -> tela().testeToque("lutar")));
+		Ponteiro.mover(palco, daTela(x -> x.testeToque("lutar")));
 		palco.esperar(4);
 		palco.foto("sem_xp");
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
@@ -657,7 +672,8 @@ public final class RuinaCena implements CenaNoJogo {
 		palco.conferir(palco.noServidor(p -> p.level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, onde.getX(), onde.getZ()) == onde.getY()), "a céu aberto");
 		if (jaVistas < 2) {
 			final Vec3 meio = Vec3.atBottomCenterOf(onde);
-			final double casa = palco.noServidor(p -> (double) terreiroDe(v.chave()).corpos().getFirst().getYRot());
+			final GaloEntity dono = terreiroDe(v.chave()).corpos().getFirst();
+			final double casa = palco.noServidor(p -> (double) dono.getYRot());
 			Vitrines.olhar(palco, meio.add(0, 2, 0), 15, 180 + casa, 5);
 			palco.esperar(80);
 			palco.foto(r.id() + "_" + (jaVistas + 1));
