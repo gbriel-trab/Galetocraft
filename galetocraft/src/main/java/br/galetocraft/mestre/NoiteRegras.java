@@ -61,9 +61,13 @@ public record NoiteRegras(int nivel, int lutas, int chegamDe, int chegamAte, int
 
 	/** Um galeto de Mestre: no nível da noite e com os golpes certos. */
 	public EquipeTreinador.Guardado galeto(String especie, RandomSource rnd) {
+		return galeto(especie, nivel, golpes.getOrDefault(especie, List.of()), rnd);
+	}
+
+	/** Um galeto deste nível com estes golpes, também os que só um Mestre ensina. */
+	public static EquipeTreinador.Guardado galeto(String especie, int nivel, List<String> leva, RandomSource rnd) {
 		final Especie e = DadosGaletocraft.get().especie(especie);
 		final Individuo i = Individuo.novo(e, rnd, nivel);
-		final List<String> leva = golpes.getOrDefault(especie, List.of());
 		Aprendizado.get().porMestre(e.numero()).stream().map(Aprendizado.Item::id).filter(leva::contains).forEach(i::aprenderComMestre);
 		i.escolherGolpes(leva);
 		return new EquipeTreinador.Guardado(UUID.randomUUID(), e.id(), i);

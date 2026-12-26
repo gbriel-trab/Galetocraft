@@ -129,7 +129,8 @@ public final class HabitatGaletos {
 				new AABB(pos).inflate(h.distanciaMinima(), 32, h.distanciaMinima()), g -> g.getType() == tipo && g.selvagem()).isEmpty();
 	}
 
-	static boolean horarioCerto(String horario, Level mundo) {
+	/** @param horario "dia", "noite" ou "qualquer" */
+	public static boolean horarioCerto(String horario, Level mundo) {
 		return switch (horario) {
 			case "dia" -> mundo.isBrightOutside();
 			case "noite" -> mundo.isDarkOutside();

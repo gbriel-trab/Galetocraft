@@ -124,6 +124,55 @@
 				}
 			},
 			{
+				"when": "dono_vagalo",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/dono_vagalo"
+				}
+			},
+			{
+				"when": "dono_espinhoco",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/dono_espinhoco"
+				}
+			},
+			{
+				"when": "dono_taturico",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/dono_taturico"
+				}
+			},
+			{
+				"when": "dono_morcegalo",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/dono_morcegalo"
+				}
+			},
+			{
+				"when": "dono_salambrasa",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/dono_salambrasa"
+				}
+			},
+			{
+				"when": "dono_axococo",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/dono_axococo"
+				}
+			},
+			{
+				"when": "donos",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/donos"
+				}
+			},
+			{
 				"when": "lenda",
 				"model": {
 					"type": "minecraft:model",

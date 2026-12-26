@@ -138,6 +138,20 @@ class GaloDoTelhadoTest {
 		assertTrue(olhou[0] > 20_000 && olhou[0] < 60_000, "pontos: " + olhou[0]);
 	}
 
+	/** Os Donos do Pedaço: nenhum perto do começo do mundo, e nenhum colado no outro, mesmo gostando do mesmo lugar. */
+	@Test
+	void osDonosFicamLongeDaquiEUmDoOutro() {
+		final BuscaDeLugares<Character> b = new BuscaDeLugares<>(500, -200, 300, 10_000, 250, Map.of("a", Set.of('f'), "b", Set.of('f'), "c", Set.of('f', 'd'), "d", Set.of('d')),
+				(x, z) -> x > 2000 ? 'd' : 'f');
+		final Map<String, BlockPos> r = procurar(b);
+		assertEquals(Set.of("a", "b", "c", "d"), r.keySet());
+		for (Map.Entry<String, BlockPos> e : r.entrySet()) {
+			assertTrue(Math.hypot(e.getValue().getX() - 500, e.getValue().getZ() + 200) >= 299, "" + e);
+			for (Map.Entry<String, BlockPos> o : r.entrySet())
+				assertTrue(o == e || o.getKey().equals(e.getKey()) || Math.hypot(e.getValue().getX() - o.getValue().getX(), e.getValue().getZ() - o.getValue().getZ()) >= 250, e + " e " + o);
+		}
+	}
+
 	// ---------------------------------------------------------------- o apoio
 
 	private static Apoio em(BlockState b) {

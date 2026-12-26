@@ -6,6 +6,8 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
+import br.galetocraft.chefe.Donos;
+import br.galetocraft.chefe.DonosRegras;
 import br.galetocraft.mestre.Plumas;
 import br.galetocraft.texto.Textos;
 import com.mojang.serialization.Codec;
@@ -30,17 +32,19 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import org.jspecify.annotations.Nullable;
 
-/** O que um galo do telhado lembra: quem o pôs, para que Mestre aponta e os lugares que já achou. */
+/** O que um galo do telhado lembra: quem o pôs, para que Mestre (ou, vencidos os sete, para que Dono do Pedaço) aponta e os lugares que já achou. */
 public final class GaloDoTelhadoMemoria extends BlockEntity {
 	private static final Codec<Map<String, BlockPos>> LUGARES = Codec.unboundedMap(Codec.STRING, BlockPos.CODEC);
 	/** De quanto em quanto tempo ele confere se o Mestre para quem aponta já foi vencido. */
 	private static final int OLHADA = 40;
+	/** Começo do nome de um Dono do Pedaço em {@link #mestre} e {@link #lugares}. */
+	private static final String DONO = Donos.TIPO + ":";
 	/** Pontos olhados entre uma consulta e outra ao relógio. */
 	static final int LOTE = 8;
 
 	private @Nullable UUID dono;
 	private String nomeDoDono = "";
-	/** O Mestre para cujo lugar ele aponta ("" = só gira com o vento). */
+	/** O Mestre, ou o Dono, para cujo lugar ele aponta ("" = só gira com o vento). */
 	private String mestre = "";
 	private boolean venceuTodos;
 	private final Map<String, BlockPos> lugares = new HashMap<>();
@@ -110,6 +114,11 @@ public final class GaloDoTelhadoMemoria extends BlockEntity {
 		if (d != null)
 			venceuTodos = faltam.isEmpty();
 		Optional<String> escolha = Optional.of(d == null ? mestre : "");
+		final Donos.Proximo chefe = faltam.isEmpty() ? chefe(mundo, d) : null;
+		if (chefe != null) {
+			escolha = Optional.of(DONO + chefe.dono().especie());
+			lugares.put(escolha.get(), chefe.onde());
+		}
 		if (d != null && !faltam.isEmpty() && GaloDoTelhado.oVentoAjuda(mundo)) {
 			escolha = depoisDe.isEmpty() ? GaloDoTelhadoRegras.maisPerto(faltam, getBlockPos(), lugares, procurou)
 					: GaloDoTelhadoRegras.proximo(faltam, depoisDe, lugares, procurou);
@@ -130,6 +139,11 @@ public final class GaloDoTelhadoMemoria extends BlockEntity {
 		if (pediu != null && pediu.level() == mundo)
 			dizer(mundo, pediu);
 		return true;
+	}
+
+	/** O próximo Dono do Pedaço de quem já venceu os sete Mestres e tem um galeto à altura, ou null. */
+	private static Donos.@Nullable Proximo chefe(ServerLevel mundo, @Nullable ServerPlayer d) {
+		return d != null && mundo == mundo.getServer().overworld() && Donos.pareo(d) ? Donos.proximo(d).orElse(null) : null;
 	}
 
 	private void apontar() {
@@ -166,14 +180,16 @@ public final class GaloDoTelhadoMemoria extends BlockEntity {
 		if (d == null)
 			return;
 		nomeDoDono = d.getGameProfile().name();
-		if (depoisDe == null && (mestre.isEmpty() ? podeEscolher(mundo, d) : Plumas.venceu(d, mestre)))
+		if (depoisDe == null && (mestre.isEmpty() ? podeEscolher(mundo, d) : mestre.startsWith(DONO) ? Donos.venceu(d, mestre.substring(DONO.length())) : Plumas.venceu(d, mestre)))
 			escolher(mundo, null, "");
 	}
 
-	/** Está à toa, mas há o que escolher: o mundo fechou, ou o dono saiu, no meio da procura. */
+	/** Está à toa, mas há o que escolher: o mundo fechou, ou o dono saiu, no meio da procura; ou o Bando dele já é páreo para um Dono. */
 	private boolean podeEscolher(ServerLevel mundo, ServerPlayer d) {
 		final Set<String> faltam = GaloDoTelhado.faltam(d);
-		return !faltam.isEmpty() && GaloDoTelhado.oVentoAjuda(mundo) && (!procurou || faltam.stream().anyMatch(lugares::containsKey));
+		if (faltam.isEmpty())
+			return chefe(mundo, d) != null;
+		return GaloDoTelhado.oVentoAjuda(mundo) && (!procurou || faltam.stream().anyMatch(lugares::containsKey));
 	}
 
 	private void mudou(ServerLevel mundo) {
@@ -193,18 +209,27 @@ public final class GaloDoTelhadoMemoria extends BlockEntity {
 	}
 
 	MutableComponent fala(ServerLevel mundo) {
-		if (venceuTodos)
-			return Textos.t("galo_do_telhado.completo");
+		if (venceuTodos && mestre.isEmpty())
+			return depoisDosSete(mundo);
 		if (!GaloDoTelhado.oVentoAjuda(mundo))
 			return Textos.t("galo_do_telhado.nao_ajuda");
 		if (depoisDe != null)
 			return Textos.t("galo_do_telhado.procurando");
 		if (mestre.isEmpty())
 			return Textos.t("galo_do_telhado.nada");
-		return Textos.t(rumo == null ? "galo_do_telhado.aqui" : "galo_do_telhado.aponta", Textos.t("galo_do_telhado.lugar." + mestre));
+		return Textos.t(rumo == null ? "galo_do_telhado.aqui" : "galo_do_telhado.aponta",
+				mestre.startsWith(DONO) ? Textos.t("galo_do_telhado.lugar.dono", DonosRegras.N.dono(mestre).nivel()) : Textos.t("galo_do_telhado.lugar." + mestre));
 	}
 
-	/** O Mestre para cujo lugar ele aponta, ou "". */
+	/** Os sete já têm cor, e ele não aponta para ninguém: faltam Donos, e o Bando ainda é fraco; ou não falta mais nada. */
+	private MutableComponent depoisDosSete(ServerLevel mundo) {
+		final ServerPlayer d = noJogo(mundo);
+		if (d != null && Donos.proximo(d).isPresent() && !Donos.pareo(d))
+			return Textos.t("galo_do_telhado.donos", DonosRegras.N.aPartirDoNivel());
+		return Textos.t(d != null && DonosRegras.N.donos().keySet().stream().allMatch(id -> Donos.venceu(d, id)) ? "galo_do_telhado.tudo" : "galo_do_telhado.completo");
+	}
+
+	/** O Mestre, ou o Dono ("dono:vagalo"), para cujo lugar ele aponta, ou "". */
 	public String mestre() {
 		return mestre;
 	}
