@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -175,26 +176,33 @@ public final class QuadroMemoria extends BlockEntity {
 		return perto(mundo).stream().flatMap(p -> Anotados.de(p).lista().stream()).filter(a -> a.praca().equals(praca()) && !a.levando()).toList();
 	}
 
-	/** Os papéis de ontem saem e entram os de hoje. Sem ninguém em casa ainda, espera: alguém tem de pedir. */
 	private void virarODia(ServerLevel mundo, LugarMemoria largo, long hoje) {
 		final RandomSource sorte = RandomSource.create(Mth.getSeed(praca) ^ hoje * 341873128712L);
+		final Vila vila = largo.vila(), vizinha = Vilas.vizinha(mundo, vila, VIZINHA);
+		final List<String> moram = Moradores.poleiros(mundo).filter(p -> p.daVila() && p.vila() != null && p.vila().praca().equals(vila.praca())).flatMap(p -> p.retratos().stream())
+				.map(EquipeTreinador.Guardado::especie).distinct().toList();
+		pregar(mundo, largo, hoje, vizinha, sorte, fora -> Pedido.sortear(Pedido.cartas(DadosDaVila.galetos(vila.estilo()), moram, fora, vizinha != null), sorte));
+	}
+
+	/**
+	 * Os papéis de ontem saem e entram os de hoje. Sem ninguém em casa ainda, espera: alguém tem de pedir.
+	 *
+	 * @param quais escolhe os novos, sabendo que coisas não podem entrar
+	 */
+	private void pregar(ServerLevel mundo, LugarMemoria largo, long hoje, @Nullable Vila vizinha, RandomSource sorte, Function<Set<Coisa>, List<Pedido.Carta>> quais) {
 		final List<Quem> gente = quemPede(mundo, largo, sorte);
 		if (gente.isEmpty())
 			return;
-		final Vila vila = largo.vila();
 		final List<Anotado> guardados = anotados(mundo);
 		final Set<Coisa> fora = postos.stream().map(Posto::coisa).collect(Collectors.toCollection(HashSet::new));
 		guardados.forEach(a -> fora.add(a.bilhete().coisa()));
-		final Vila vizinha = Vilas.vizinha(mundo, vila, VIZINHA);
-		final List<String> moram = Moradores.poleiros(mundo).filter(p -> p.daVila() && p.vila() != null && p.vila().praca().equals(vila.praca())).flatMap(p -> p.retratos().stream())
-				.map(EquipeTreinador.Guardado::especie).distinct().toList();
 		final List<Posto> novos = new ArrayList<>();
 		for (Posto p : postos)
 			if (p.feito == 0 && guardados.stream().anyMatch(a -> a.bilhete().coisa() == p.coisa()))
 				novos.add(new Posto(p.bilhete, p.onde, p.frente, false, 0));
 			else
 				tirar(mundo, p);
-		for (Pedido.Carta c : Pedido.sortear(Pedido.cartas(DadosDaVila.galetos(vila.estilo()), moram, fora, vizinha != null), sorte)) {
+		for (Pedido.Carta c : quais.apply(fora)) {
 			final Quem quem = quemPede(gente, c.pedido().coisa());
 			final Lugar la = lugar(mundo, largo, novos, sorte);
 			if (la == null)
@@ -206,6 +214,11 @@ public final class QuadroMemoria extends BlockEntity {
 		dia = hoje;
 		ouviu.clear();
 		setChanged();
+	}
+
+	/** Para as provas: os papéis de hoje passam a ser estes. */
+	void testePregar(ServerLevel mundo, List<Coisa> quais, int nivel, @Nullable Vila vizinha) {
+		pregar(mundo, largo(), Dia.hoje(mundo), vizinha, mundo.getRandom(), fora -> quais.stream().map(c -> new Pedido.Carta(Pedido.de(c), nivel)).toList());
 	}
 
 	// ---------------------------------------------------------------- quem pede
