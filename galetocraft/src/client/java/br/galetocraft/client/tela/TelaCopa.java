@@ -47,7 +47,7 @@ public final class TelaCopa extends TelaDeTrio {
 	private static final int MARGEM = 12, LARGO = LARGURA - 2 * MARGEM, CARA = 30, VAO = 18, MEIO = 71, FICHA_Y = 148, FICHA_A = 44, RETRATO_L = 62;
 	/** O meio de cada rosto, de cima para baixo, em cada fase: quatro, dois e um de cada lado. */
 	private static final int[][] ALTOS = { { 15, 47, 95, 127 }, { 31, 111 }, { MEIO } };
-	private static final int PASSOU = 0xFFFFC23D, CAIU = 0xFF6E625A, FUNDO = 0xFF3A2519, MEU = 0xFF2F6B3A, VISTO = 0xFF9CE07A;
+	private static final int PASSOU = 0xFFFFC23D, CAIU = 0x52FFFFFF, FUNDO = 0xFF3A2519, MEU = 0xFF2F6B3A, VISTO = 0xFF9CE07A;
 	/** Longe disso a chave se fecha. */
 	private static final double LONGE = 7.5;
 	private static final Identifier CHAPEU = GaletocraftMod.id("textures/item/chapeu_de_palha.png");
@@ -234,7 +234,8 @@ public final class TelaCopa extends TelaDeTrio {
 			return false;
 		}
 		final boolean sobre = nome != null && toque.ler(nome, x, y, CARA, CARA, mx, my);
-		g.fill(x, y, x + CARA, y + CARA, sobre ? COR_CARTAO_SOBRE : vaga == 0 ? MEU : FUNDO);
+		// quem caiu fica desbotado na madeira; escurecido, ele pareceria alguém de pele escura
+		g.fill(x, y, x + CARA, y + CARA, sobre ? COR_CARTAO_SOBRE : caiu ? (vaga == 0 ? 0x502F6B3A : 0) : vaga == 0 ? MEU : FUNDO);
 		cara(g, a.vagas().get(vaga), vaga, x, y, caiu ? CAIU : 0xFFFFFFFF);
 		g.renderOutline(x, y, CARA, CARA, sobre || vaga == 0 && !caiu ? COR_BORDA : COR_BORDA_FRACA);
 		return sobre;

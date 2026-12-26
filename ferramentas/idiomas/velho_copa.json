@@ -190,5 +190,5 @@
   "copa.tela.nivel": ["Eles: nível %s", "Rivals: Lv. %s"],
   "copa.tela.nivel.dica": ["O outro lado luta no nível do seu time.", "The other side fights at your team's level."],
   "copa.tela.premio": ["Escolha um prêmio", "Pick a prize"],
-  "copa.tela.escolha": ["Leve um dos dois.", "Take one of the two."]
+  "copa.tela.escolha": ["Leve só um deles.", "Take just one of them."]
 }

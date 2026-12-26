@@ -174,6 +174,14 @@ public final class CopaCena implements CenaNoJogo {
 		return palco.noServidor(Copa::testeChave);
 	}
 
+	/** Fecha a chave e, se a Torcida tiver gritado um nome de guerra na final, a tela dele, que espera a vez. */
+	private void fechar() {
+		palco.fazerNoCliente(mc -> mc.setScreen(null));
+		if (palco.esperarAte(40, () -> palco.tela().equals("TelaNome")))
+			palco.contexto.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+		palco.esperar(3);
+	}
+
 	private void foto(String nome) {
 		Ponteiro.telaGrande(palco, () -> palco.foto(nome));
 	}
@@ -470,7 +478,7 @@ public final class CopaCena implements CenaNoJogo {
 		palco.conferir(palco.esperarAte(40, () -> tem("nova")), "escolhido, a chave volta");
 		palco.conferirIgual(CopaRegras.N.premios().get("escolha_do_campeao").get("pena_primeira"), quantos("pena_primeira"), "com o que ela escolheu");
 		foto("5_campea");
-		palco.fazerNoCliente(mc -> mc.setScreen(null));
+		fechar();
 		Ponteiro.telaGrande(palco, () -> VilaCena.foto(palco, daFrente(2.2, 0, 1.6), daFrente(0, 0, 0.9), "5_nome_no_espantalho"));
 		palco.comando("gamemode survival @p");
 		// outra na mesma semana: vale a honra
@@ -486,7 +494,7 @@ public final class CopaCena implements CenaNoJogo {
 		palco.conferirIgual(1, quantos("taca_da_copa"), "e a taça é uma só");
 		// a semana vira
 		for (int faltam = copa().faltam(); faltam > 0; faltam--) {
-			palco.fazerNoCliente(mc -> mc.setScreen(null));
+			fechar();
 			passarUmDia();
 		}
 		palco.comando("time set 3000");

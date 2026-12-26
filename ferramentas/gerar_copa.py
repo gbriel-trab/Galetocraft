@@ -305,6 +305,7 @@ def boneco():
 # ---------------------------------------------------------------- os rostos
 
 LADO_DO_ROSTO, ABAIXO_DO_QUEIXO = 32, 1.6
+LUZ = 0.78  # a tela é de madeira escura: todo retrato recebe a mesma luz, para os traços de cada um aparecerem
 
 
 def rosto_na_tela(k, escala=2.7):
@@ -327,6 +328,7 @@ def rosto_na_tela(k, escala=2.7):
     preto, branco = (np.asarray(render_geo.desenhar(faces, tex, 18, -6, s, f, 0)).astype(np.float32) for f in ((0, 0, 0), (255, 255, 255)))
     alfa = 1 - (branco - preto).mean(axis=2) / 255
     cor = np.where(alfa[..., None] > 0.02, preto / np.maximum(alfa[..., None], 0.02), 0)
+    cor = 255 * (cor.clip(0, 255) / 255) ** LUZ
     im = Image.fromarray(np.dstack([cor.clip(0, 255), np.where(alfa > 0.5, 255, 0)]).astype(np.uint8), "RGBA")
     t = Image.new("RGBA", (LADO_DO_ROSTO, LADO_DO_ROSTO))
     t.paste(im, (round(LADO_DO_ROSTO / 2 - (-queixo[0] - x0) * s), round(LADO_DO_ROSTO - alto * s)))
