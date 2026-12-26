@@ -263,6 +263,39 @@ class LinhaSoTest {
 		assertTrue(longos.isEmpty(), "" + longos);
 	}
 
+	/** A corrida da porteira: os avisos de quem monta a pista e de quem corre, em cima da barra, e o que vai no quadro dela (TelaPista). */
+	@Test
+	void aCorridaCabeNoQuadro() {
+		final int mapa = 156, coluna = 180, botao = coluna - 10;
+		final TreeSet<String> longos = new TreeSet<>();
+		for (Lingua l : Lingua.values()) {
+			final java.util.function.Function<String, String> t = k -> Objects.requireNonNull(l.textos().get("galetocraft.corrida." + k), k);
+			for (String c : l.textos().keySet())
+				if (c.matches("galetocraft\\.corrida\\.(posta\\..+|parou\\..+|colada|cheia|longe)"))
+					cabe(longos, l, l.textos().get(c).replace("%s", "128"), JANELA);
+			cabe(longos, l, t.apply("sem_espaco").replace("%s", "Um apelido de vinte!"), JANELA);
+			cabe(longos, l, t.apply("pista_de").replace("%s", NOME), 300);
+			cabe(longos, l, t.apply("tela.porteiras").replaceFirst("%s", "12").replace("%s", "768"), mapa);
+			for (String c : new String[] { "falta", "faltam", "buraco" })
+				cabe(longos, l, t.apply("tela." + c).replace("%s", "12"), 2 * mapa);
+			if (linhas(t.apply("tela.longe").replaceFirst("%s", "12").replaceFirst("%s", "1").replaceFirst("%s", "768").replace("%s", "64"), mapa) > 3)
+				longos.add(l + ": tela.longe");
+			for (int i = 0; i < 8; i++)
+				if (linhas(t.apply("tela.largada").replaceFirst("%s", "770").replace("%s", l.textos().get("galetocraft.comercio.rumo." + i)), mapa) > 2)
+					longos.add(l + ": tela.largada, rumo " + i);
+			for (String c : new String[] { "recorde", "melhorou", "primeira", "venceu", "quase" })
+				cabe(longos, l, t.apply("tela." + c).replace("%s", "10:59,99"), mapa);
+			for (String c : new String[] { "fila", "correr", "de_novo", "sem_sombra" })
+				cabe(longos, l, t.apply("tela." + c), botao);
+			for (br.galetocraft.dados.Especie e : DadosGaletocraft.get().especies())
+				cabe(longos, l, t.apply("tela.melhores").replace("%s", e.nome()), coluna - 1);
+			for (String c : new String[] { "ninguem", "sem_grande" })
+				if (linhas(t.apply("tela." + c), coluna - 8) > 5)
+					longos.add(l + ": tela." + c);
+		}
+		assertTrue(longos.isEmpty(), "" + longos);
+	}
+
 	/** O velho do Fim: as duas linhas de cada constelação cabem na faixa delas, e os textos da conversa, nos cartões e nos botões (TelaVelho). */
 	@Test
 	void aConversaDoVelhoCabeNosCartoes() {

@@ -1,5 +1,7 @@
 package br.galetocraft.casa;
 
+import java.util.function.BooleanSupplier;
+
 import br.galetocraft.entidade.GaloEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.FluidTags;
@@ -40,8 +42,17 @@ public final class Montaria {
 		return s == null ? Vec3.ZERO : new Vec3(0, s.alto(), -s.atras()).yRot(-giro * Mth.DEG_TO_RAD);
 	}
 
+	/** Só no cliente: a corrida ainda não começou, e a montaria da pessoa espera parada. */
+	public static BooleanSupplier segura = () -> false;
+
+	private static boolean segura(Player jogador) {
+		return jogador.isLocalPlayer() && segura.getAsBoolean();
+	}
+
 	/** Para onde as teclas mandam: a frente inteira, os lados e a ré mais devagar. */
 	public static Vec3 rumo(Player jogador) {
+		if (segura(jogador))
+			return Vec3.ZERO;
 		final float frente = jogador.zza;
 		return new Vec3(jogador.xxa * DE_LADO, 0, frente < 0 ? frente * DE_RE : frente);
 	}
@@ -51,7 +62,8 @@ public final class Montaria {
 	}
 
 	/** Só no computador de quem monta (é ele que manda na montaria, como num cavalo): pular e boiar. */
-	public static void conduzir(GaloEntity galeto, boolean querPular) {
+	public static void conduzir(GaloEntity galeto, Player jogador) {
+		final boolean querPular = jogador.isJumping() && !segura(jogador);
 		final double agua = galeto.getFluidHeight(FluidTags.WATER);
 		final ColoFichas.Sela s = ColoFichas.sela(galeto.especie());
 		if (agua > 0.4 && s != null) {
@@ -61,6 +73,7 @@ public final class Montaria {
 		} else if (querPular && galeto.onGround())
 			galeto.jumpFromGround();
 	}
+
 	/** Encostou na margem: sobe nela sozinho, se é de um bloco e há lugar em cima. */
 	private static void sairDaAgua(GaloEntity galeto, double agua) {
 		if (!galeto.horizontalCollision)
@@ -72,7 +85,6 @@ public final class Montaria {
 			galeto.setDeltaMovement(v.x, Math.max(v.y, 1.25 * Math.sqrt(0.16 * sobe)), v.z);
 		}
 	}
-
 
 	/** A queda que sobra para quem monta. */
 	public static double queda(double altura) {

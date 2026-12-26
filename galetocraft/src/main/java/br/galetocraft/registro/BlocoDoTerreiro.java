@@ -69,7 +69,7 @@ public abstract class BlocoDoTerreiro extends Block implements SimpleWaterlogged
 	}
 
 	/** Chão que aguenta: face de cima inteira, ou o caminho e a terra arada (que viram terra debaixo do bloco). */
-	private static boolean chaoFirme(LevelReader mundo, BlockPos chao) {
+	public static boolean chaoFirme(LevelReader mundo, BlockPos chao) {
 		final BlockState estado = mundo.getBlockState(chao);
 		return estado.isFaceSturdy(mundo, chao, Direction.UP) || estado.is(Blocks.DIRT_PATH) || estado.is(Blocks.FARMLAND);
 	}
