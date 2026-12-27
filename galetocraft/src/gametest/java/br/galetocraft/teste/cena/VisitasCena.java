@@ -161,8 +161,8 @@ public final class VisitasCena implements CenaNoJogo {
 		palco.comando("gamerule galetocraft:visitas_por_jogador 10");
 		Relogio.acelerar(palco, 2200);
 		palco.log("planície: " + lista() + "; menor intervalo " + menorIntervalo() + " ticks; " + (CHEGADAS.size() - aindaAqui().size()) + " já foram");
-		palco.conferirIgual(3, maior, "na planície chegam três, e param aí");
-		palco.conferir(todos(Chegou::dePassagem) && todos(c -> raridade(c.galo()).equals("Comum")), "são Caipiras de passagem");
+		palco.conferirIgual(3, maiorDePassagem, "na planície passam três, e param aí");
+		palco.conferir(todos(c -> raridade(c.galo()).equals("Comum") && (c.dePassagem() || c.galo().especie().equals("garnaparte"))), "são Caipiras de passagem, e o Garnaparte, que mora ali");
 		palco.conferir(todos(c -> c.longe() >= 23.5 && c.longe() <= 49), "chegam a 24–48 blocos");
 		palco.conferir(todos(c -> !c.visto()), "chegam fora do campo de visão");
 		palco.conferir(todos(c -> !c.cantando()), "de dia, explorando, ninguém canta");
@@ -280,7 +280,8 @@ public final class VisitasCena implements CenaNoJogo {
 
 	private static void dormir(Palco palco) {
 		Relogio.semGaletos(palco);
-		Relogio.comandos(palco, "gamerule galetocraft:visitas_por_jogador 10", "time set 14000",
+		// a segunda noite do mundo: a primeira é de lua cheia, com o dobro de cantores, e os de sobra chegariam junto com os do amanhecer
+		Relogio.comandos(palco, "gamerule galetocraft:visitas_por_jogador 10", "time set 38000",
 				"setblock 2 -60 1 minecraft:red_bed[part=foot,facing=south]", "setblock 2 -60 2 minecraft:red_bed[part=head,facing=south]");
 		// os três da noite vêm antes de ele deitar: quem faltasse chegaria de manhã, junto com os do amanhecer
 		recomecar();
@@ -476,8 +477,9 @@ public final class VisitasCena implements CenaNoJogo {
 				palco.conferir(!quem.containsKey("ninguém"), "em " + bioma + " (" + hora + ") sempre há quem venha");
 			}
 		}
-		Relogio.bioma(palco, "plains", 32);
+		Relogio.bioma(palco, "meadow", 32); // na planície mora o Garnaparte, e ninguém é sorteado só de passagem
 		final Map<String, Integer> passam = palco.noServidor(p -> AcessoVisitas.quemPassaria((ServerLevel) p.level(), pos, 4000));
+		Relogio.bioma(palco, "plains", 32);
 		palco.log("de passagem à noite: " + passam);
 		palco.conferir(passam.containsKey("vagalo") && !passam.containsKey("morcegalo") && !passam.containsKey("axococo"), "de passagem à noite vem o Vagalo, nunca quem é só de caverna ou de água");
 		palco.comando("time set noon");

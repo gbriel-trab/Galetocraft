@@ -264,30 +264,24 @@ public final class RivalCena implements CenaNoJogo {
 		palco.conferirIgual(Papel.RIVAL, papel(mais), "morto o rival, a rixa acabou");
 	}
 
-	/** Lenda no mato a Pena não pega; de crista baixa, vem com certeza, até com a Pena 1. Ela fica cravada no 80, e no teto do mato o rival não sobe. */
+	/** A Lenda que vence não vira rival de ninguém: continua do mato, no 80, e a Pena não a pega. Como ela vem depois de vencida, quem prova é a {@link LendaCena}. */
 	private void lenda() {
 		palco.limpar();
 		palco.esperar(30);
 		palco.bando("cocorrego:60");
 		final UUID id = RinhaNoPalco.indomado(palco, "quetzalcoco:80", 0.5, 7.5);
 		acabou(id, EventosRinha.Fim.DERROTA);
+		palco.conferirIgual(Papel.MATO, papel(id), "a Lenda não guarda rixa de quem perdeu dela");
 		palco.conferirIgual(80, nivel(id), "a Lenda que venceu fica cravada no 80");
 		RinhaNoPalco.mirar(palco, id, 7);
 		palco.esperar(20);
-		palco.foto("6_lenda_rival");
+		palco.foto("6_lenda_que_venceu");
 		palco.fazerNoServidor(p -> {
 			p.setAttached(PenaDoJogador.TIPO, 10_000_000L);
 			p.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItens.PENA_CAPTURA));
 		});
-		palco.conferir(!PenaNoPalco.usar(palco, id, true) && papel(id) == Papel.RIVAL, "no mato, nem a Pena 5 tenta a Lenda");
+		palco.conferir(!PenaNoPalco.usar(palco, id, true) && palco.noServidor(p -> g(p, id) != null), "no mato, nem a Pena 5 tenta a Lenda");
 		palco.fazerNoServidor(p -> p.setAttached(PenaDoJogador.TIPO, 0L));
-		acabou(id, EventosRinha.Fim.VITORIA);
-		RinhaNoPalco.mirar(palco, id, 6);
-		palco.esperar(30);
-		palco.foto("6_lenda_vencida");
-		palco.conferir(PenaNoPalco.usar(palco, id, false), "de crista baixa, a Pena 1 já tenta");
-		palco.conferir(palco.noServidor(p -> g(p, id) == null && EquipeTreinador.de(p).equipe().stream().anyMatch(x -> x.especie().equals("quetzalcoco"))),
-				"e a Lenda vem na primeira, mesmo sem sorte");
 	}
 
 	/** Três dias à espera e um dia de crista baixa, com o lugar carregado e descarregado. */

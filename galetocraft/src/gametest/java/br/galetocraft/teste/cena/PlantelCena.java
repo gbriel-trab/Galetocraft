@@ -539,12 +539,16 @@ public final class PlantelCena implements CenaNoJogo {
 		final java.lang.management.ThreadMXBean trabalho = java.lang.management.ManagementFactory.getThreadMXBean();
 		return palco.noCliente(mc -> {
 			double melhor = Double.MAX_VALUE;
+			final GuiRenderState estado = new GuiRenderState();
 			for (int volta = 0; volta < 10; volta++) {
 				final long antes = trabalho.getCurrentThreadCpuTime();
-				for (int i = 0; i < 40; i++)
-					mc.screen.render(new GuiGraphics(mc, new GuiRenderState(), 200, 180), 200, 180, 0);
+				for (int i = 0; i < 40; i++) {
+					estado.reset(); // cada desenho é um quadro, também para as Pinceladas
+					mc.screen.render(new GuiGraphics(mc, estado, 200, 180), 200, 180, 0);
+				}
 				melhor = Math.min(melhor, (trabalho.getCurrentThreadCpuTime() - antes) / 40 / 1e6);
 			}
+			estado.reset();
 			return melhor;
 		});
 	}
