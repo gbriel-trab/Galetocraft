@@ -142,6 +142,7 @@ class Estilo:
     guia: str = "stone_brick*8|mossy_stone_brick*2"                              # laje em volta dos canteiros da cidade
     bulbo: str = "waxed_copper_bulb"                                             # as doze luzes no chão da roda
     leito: object = None                                                         # a rua: (p, e, comprido, oeste, leste, semente, calcada)
+    alto_da_rua: int = 5                                                         # mais que isso, só para quem estende coisa de um lado ao outro
     parado: object = None                                                        # o que descansa no largo do sítio, no lugar do carro de boi: (p, e, x, y, z)
     fonte: object = None                                                         # o que há no jardim da cidade, no lugar do chafariz: (p, e, x, y, z)
     poste: object = None                                                         # o lampião de dois braços da praça: (p, e, x, y, z, eixo)

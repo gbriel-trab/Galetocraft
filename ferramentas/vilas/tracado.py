@@ -379,7 +379,7 @@ def rua(e, comprido, oeste=None, leste=None, segue=None, semente=0, calcada=Fals
 
     oeste e leste: o conjunto que preenche o lote daquele lado, no meio do trecho. segue: o que vem depois.
     """
-    p = Peca(9, 5, comprido)
+    p = Peca(9, e.alto_da_rua, comprido)
     meio = comprido // 2
     (e.leito or leito)(p, e, comprido, oeste, leste, semente, calcada)
     p.fechar()
