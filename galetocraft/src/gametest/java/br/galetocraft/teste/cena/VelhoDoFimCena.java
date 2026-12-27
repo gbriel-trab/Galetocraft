@@ -88,7 +88,9 @@ public final class VelhoDoFimCena implements CenaNoJogo {
 		});
 		palco.comando("execute in minecraft:overworld run tp @p 8.5 -60 8.5 0 0"); // longe do portal que a cena pôs em 0 -60 0: em cima dele, voltaria ao Fim
 		palco.esperarAte(200, () -> palco.noServidor(p -> p.level().dimension() == Level.OVERWORLD));
+		palco.chegar(); // antes disso o lugar ainda não carregou, e o bloco não sai
 		palco.comando("setblock 0 -60 0 minecraft:air");
+		palco.conferir(palco.noServidor(p -> p.level().getBlockState(new BlockPos(0, -60, 0)).isAir()), "de volta, sem o portal da prova no chão");
 		palco.comando("gamerule minecraft:advance_time true");
 		palco.limpar();
 	}
