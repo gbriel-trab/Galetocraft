@@ -12,7 +12,7 @@ Depois é só avisar: a ficha preenchida vira dado do jogo em `ferramentas/compl
 
 | Campo | Hoje | O seu |
 |---|---|---|
-| Raridade | Encantado | |
+| Raridade | Encantado | **Lenda** (decidido em 27/12/2026) |
 | Elementos (1 ou 2) | Ar e Terra | |
 | Peso | 24 kg | |
 | Ala da Galeria | nenhuma | |
