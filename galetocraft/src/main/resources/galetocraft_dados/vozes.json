@@ -1,4 +1,4 @@
 {
-	"_leia": "As vozes novas dos galetos (entidade/Vozes), uma por espécie, feitas por conta em ferramentas/sons/voz.py. Em \"valem\" vão os ids das que o dono já ouviu e aprovou; quem não está na lista canta com o cacarejo de sempre, no seu tom. As 24 primeiras foram aprovadas em 27/12/2026.",
-	"valem": ["pirococo", "cocorrego", "esporoco", "cocorak", "cocorion", "cocorvolt", "taturico", "axococo", "vagalo", "morcegalo", "espinhoco", "salambrasa", "quartzalo", "carangoco", "faiscoco", "libeloco", "castoroco", "mariposoco", "renacoco", "frankoco", "cabacoco", "sirenoco", "quetzalcoco", "wukoco"]
+	"_leia": "As vozes novas dos galetos (entidade/Vozes), uma por espécie, feitas por conta em ferramentas/sons/voz.py. Em \"valem\" vão os ids das que o dono já ouviu e aprovou; quem não está na lista canta com o cacarejo de sempre, no seu tom. As 29 foram aprovadas em 27/12/2026.",
+	"valem": ["pirococo", "cocorrego", "esporoco", "cocorak", "cocorion", "cocorvolt", "taturico", "axococo", "vagalo", "morcegalo", "espinhoco", "salambrasa", "quartzalo", "carangoco", "faiscoco", "libeloco", "castoroco", "mariposoco", "renacoco", "frankoco", "cabacoco", "sirenoco", "quetzalcoco", "wukoco", "garnaparte", "karakanto", "alvorante", "esporacus", "kintsugema"]
 }

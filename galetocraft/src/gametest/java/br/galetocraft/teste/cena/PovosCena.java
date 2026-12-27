@@ -180,7 +180,7 @@ public final class PovosCena implements CenaNoJogo {
 				ouviu = palco.noServidor(p -> AcessoVilas.acordados((ServerLevel) p.level()).stream().filter(e -> !e.cara().isEmpty() && !e.fala().getString().isEmpty() && e.closerThan(p, 12)
 						&& (chave(e.fala()).contains(".oi.") || e.getId() == quem)).map(e -> e.povo() + "|" + chave(e.fala()) + "|" + e.fala().getString()).findFirst().orElse(""));
 			}
-			if (ouviu.contains("|pedido.")) {
+			if (ouviu.contains("|pedido.") || ouviu.contains("|aprendiz.")) {
 				pediram.add(quem);
 				ouviu = "";
 			} else if (ouviu.isEmpty())

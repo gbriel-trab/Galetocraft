@@ -30,6 +30,8 @@ class Morador extends Rotina {
 
 	/** Quantos tamanhos de roda se tentam para o pega-pega, de meio em meio bloco. */
 	private static final int RODAS = 8;
+	/** O pega-pega começa com a criança já perto do largo: de longe, cansava no caminho e não brincava. */
+	private static final double ATE_A_BRINCADEIRA = 20;
 
 	private boolean assistindo;
 	/** Está na roça: dali só se sai pela porta dos fundos. voltas: quantas vezes já mexeu nela. */
@@ -190,7 +192,7 @@ class Morador extends Rotina {
 	/** Pega-pega no largo: o galeto da criança corre na frente dela, numa roda onde não há ninguém parado. */
 	boolean brincar(ServerLevel mundo, BlockPos praca) {
 		final long agora = mundo.getGameTime();
-		if (!crianca() || compadre == null || compadre.corpo() == null || agora < brinca || !praca.closerThan(casa.getBlockPos(), PERTO))
+		if (!crianca() || compadre == null || compadre.corpo() == null || agora < brinca || !praca.closerThan(eu.blockPosition(), ATE_A_BRINCADEIRA) || !praca.closerThan(casa.getBlockPos(), PERTO))
 			return false;
 		final Vec3 meio = Vec3.atBottomCenterOf(praca);
 		final int comeco = sorte.nextInt(RODAS);
