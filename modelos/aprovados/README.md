@@ -6,9 +6,9 @@
 
 A seleção contém uma versão por espécie para uso no Claude. As referências de modelagem e pintura são Renacocó V7.1, Sirenocó V7.1 e Wukocó V7.3. A aprovação visual é independente do teste no Minecraft.
 
-## Quatro modelos adicionais aprovados
+## Cinco modelos adicionais aprovados
 
-Esporacus V7.3, Alvorante V7.2, Garnaparte V7.2 e Karakanto V7.2 têm 51 animações ao todo. As versões anteriores ficam no histórico do Git. A numeração destas espécies continua em aberto.
+Kintsugema V7.3, Esporacus V7.3, Alvorante V7.2, Garnaparte V7.2 e Karakanto V7.2 têm 64 animações ao todo. As versões anteriores ficam no histórico do Git. A numeração destas espécies continua em aberto.
 
 | Modelo e instruções | Tipo e raridade | Clipes | Modelos 3D | Pacotes |
 |---|---|---:|---|---|
@@ -16,8 +16,9 @@ Esporacus V7.3, Alvorante V7.2, Garnaparte V7.2 e Karakanto V7.2 têm 51 animaç
 | [Garnaparte](Garnaparte_V7_2.md) | Terra · Comum | 12 | [BBMODEL](Garnaparte_V7_2.bbmodel) · [GLB](Garnaparte_V7_2.glb) | [Claude](Galetocraft_Garnaparte_V7_2_Opus.zip) · [Minecraft](Galetocraft_Garnaparte_V7_2_MC1.21.11.zip) |
 | [Karakanto](Karakanto_V7_2.md) | Planta e Terra · Épico | 13 | [BBMODEL](Karakanto_V7_2.bbmodel) · [GLB](Karakanto_V7_2.glb) | [Claude](Galetocraft_Karakanto_V7_2_Opus.zip) · [Minecraft](Galetocraft_Karakanto_V7_2_MC1.21.11.zip) |
 | [Esporacus](Esporacus_V7_3.md) | Fogo e Planta · Raro | 13 | [BBMODEL](Esporacus_V7_3.bbmodel) · [GLB](Esporacus_V7_3.glb) | [Claude](Galetocraft_Esporacus_V7_3_Opus.zip) · [Minecraft](Galetocraft_Esporacus_V7_3_MC1.21.11.zip) |
+| [Kintsugema](Kintsugema_V7_3.md) | Terra e Água · Raro | 13 | [BBMODEL](Kintsugema_V7_3.bbmodel) · [GLB](Kintsugema_V7_3.glb) | [Claude](Galetocraft_Kintsugema_V7_3_Opus.zip) · [Minecraft](Galetocraft_Kintsugema_V7_3_MC1.21.11.zip) |
 
-Extraia cada pacote completo em uma pasta própria e execute o seu `validar.py`. Os manifestos individuais cobrem estes quatro modelos. O manifesto e o verificador da seleção #001–024 continuam cobrindo apenas o lote numerado.
+Extraia cada pacote completo em uma pasta própria e execute o seu `validar.py`. Os manifestos individuais cobrem estes cinco modelos. O manifesto e o verificador da seleção #001–024 continuam cobrindo apenas o lote numerado.
 
 ## #006 · Cocórvolt V7.1
 
