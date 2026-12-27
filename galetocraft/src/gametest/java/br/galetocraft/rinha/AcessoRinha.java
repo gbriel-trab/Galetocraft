@@ -6,6 +6,8 @@ import java.util.UUID;
 
 import br.galetocraft.captura.CapturaPena;
 import br.galetocraft.entidade.GaloEntity;
+import br.galetocraft.dados.Aprendizado;
+import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Golpe;
 import br.galetocraft.dados.Suportes;
 
@@ -165,12 +167,52 @@ public final class AcessoRinha {
 		contar(p);
 	}
 
-	/** O que a passiva deixou em quem está em campo, para a prova comparar com o que apareceu na tela. */
-	public static String passiva(ServerPlayer p, boolean meu) {
+	/** O adversário em campo com este Vigor em pontos. */
+	public static void vigorDele(ServerPlayer p, int pontos) {
+		rinha(p).adv.hp = pontos;
+		contar(p);
+	}
+
+	/** Quem o jogador tem em campo só tem este golpe para usar. */
+	public static void soCom(ServerPlayer p, String golpe) {
+		try {
+			final var campo = Combatente.class.getDeclaredField("golpes");
+			campo.setAccessible(true);
+			campo.set(rinha(p).meu(), List.of(golpe(golpe)));
+		} catch (ReflectiveOperationException e) {
+			throw new AssertionError(e);
+		}
+		contar(p);
+	}
+
+	/** Um golpe pelo id: original, aprendido no nível ou com um Mestre, de qualquer espécie. */
+	private static Golpe golpe(String id) {
+		final DadosGaletocraft d = DadosGaletocraft.get();
+		for (int n = 1; n <= d.totalEspecies(); n++) {
+			for (Golpe g : d.golpes(n))
+				if (g.original() && id.equals(g.id()))
+					return g;
+			final var aprende = java.util.stream.Stream.concat(Aprendizado.get().porNivel(n).stream(), Aprendizado.get().porMestre(n).stream()).filter(i -> i.id().equals(id)).findFirst();
+			if (aprende.isPresent())
+				return Aprendizado.golpe(n, aprende.get());
+		}
+		throw new AssertionError("nenhuma espécie tem o golpe " + id);
+	}
+
+	/** Daqui em diante o adversário só usa este golpe, que nem precisa ser dele. */
+	public static void eleUsa(ServerPlayer p, String golpe) {
+		final Golpe g = golpe(golpe);
+		rinha(p).escolhaAdv = r -> g;
+	}
+
+	/** Quem está em campo de um lado, em números: o que a passiva deixou nele. */
+	public record Lado(String id, int vigor, int inteiro, int folego, String estado, boolean renasceu, int danoFisico, int danoMagico, int recebeFisico, int escudo, int luzes, int bastao, int chamas, int reserva,
+			boolean crescendo, java.util.Set<String> marcas) {}
+
+	public static Lado lado(ServerPlayer p, boolean meu) {
 		final Combatente c = meu ? rinha(p).meu() : rinha(p).adv;
-		return c.id() + " vigor " + c.hp + "/" + c.hpMax + " fôlego " + c.energia + (c.renasceu ? " renasceu" : "") + " dano físico " + c.danoCausado(true) + " mágico " + c.danoCausado(false)
-				+ " recebe físico " + c.danoRecebido(true, false) + " mágico " + c.danoRecebido(false, false) + " estado " + c.estado + " escudo " + c.escudo + " luzes " + c.luzes + " bastão " + c.bastao
-				+ " chamas " + c.chamas + " marcas " + c.marcas.keySet();
+		return new Lado(c.id(), c.hp, c.hpMax, c.energia, c.estado, c.renasceu, c.danoCausado(true), c.danoCausado(false), c.danoRecebido(true, false), c.escudo, c.luzes, c.bastao, c.chamas, c.reservaCura,
+				c.crescendo, java.util.Set.copyOf(c.marcas.keySet()));
 	}
 
 	/** Qual do time do jogador está na arena (0 = o primeiro). */
