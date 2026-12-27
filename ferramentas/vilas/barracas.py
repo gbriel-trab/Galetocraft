@@ -25,13 +25,13 @@ MERCADORIAS = {
     "olaria": dict(c1="terracotta", c3="terracotta", t1="flower_pot", t3="decorated_pot", f1=("decorated_pot", ""), f2=("brown_glazed_terracotta", "flower_pot"), f3=("orange_terracotta", "decorated_pot"),
                    l="decorated_pot", r="mud_bricks"),
     "barbearia": dict(c1="smooth_quartz_slab[type=top]", c3="smooth_quartz_slab[type=top]", t1="potted_blue_orchid", t3="candle[candles=2,lit=false]", f1=("smooth_quartz", "light_gray_stained_glass_pane"),
-                      f2=("barrel[facing=up]",), f3=("smooth_quartz", "light_gray_stained_glass_pane"), l="mangrove_stairs[facing=west]", r="mangrove_stairs[facing=east]", poste=("red_wool", "white_wool", "blue_wool")),
+                      f2=("barrel[facing=up]",), f3=("smooth_quartz", "light_gray_stained_glass_pane"), l="mangrove_stairs[facing=south]", r="mangrove_stairs[facing=south]", poste=("red_wool", "white_wool", "blue_wool")),
     "cordel": dict(c1="bookshelf", c3="bookshelf", t1="", t3="potted_red_tulip", f1=("bookshelf", "bookshelf"), f2=("lectern[facing=north]",), f3=("bookshelf", "bookshelf"),
                    l="note_block", r="barrel[facing=up]", pendura=("birch_hanging_sign[rotation=8]", "cherry_hanging_sign[rotation=8]")),
     "garimpo": dict(c1="stonecutter[facing=north]", c3="smooth_stone", t1="", t3="amethyst_cluster[facing=up]", f1=("raw_copper_block", "calcite"), f2=("gravel",), f3=("amethyst_block", "small_amethyst_bud[facing=up]"),
                     l="raw_copper_block", r="water_cauldron[level=1]"),
     "botequim": dict(c1="spruce_planks", c3="spruce_planks", t1="candle[candles=4,lit=true]", t3="potted_poppy", f1=("barrel[facing=north]", "barrel[facing=north]"), f2=("smoker[facing=north,lit=true]",),
-                     f3=("barrel[facing=north]", "barrel[facing=north]"), l="spruce_stairs[facing=west]", r="spruce_stairs[facing=east]"),
+                     f3=("barrel[facing=north]", "barrel[facing=north]"), l="spruce_stairs[facing=south]", r="spruce_stairs[facing=south]"),
 }
 OFICIOS = tuple(MERCADORIAS)
 

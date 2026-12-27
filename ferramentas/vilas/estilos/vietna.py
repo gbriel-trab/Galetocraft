@@ -265,7 +265,7 @@ MERCADORIAS = dict(
     barbearia=dict(c1="bamboo_slab[type=top]", c3="bamboo_slab[type=top]", poste=(), t1="potted_pink_tulip", t3="=shears,,pink_petals", f1=("bamboo_planks", "light_gray_stained_glass_pane"), f2=("water_cauldron[level=3]",), f3=("bamboo_planks", "potted_flowering_azalea_bush"), l="bamboo_mosaic", r="bamboo_mosaic"),
     cordel=dict(c1="bookshelf", c3="bookshelf", t1="=paper,painting,paper", t3="potted_red_tulip", f1=("bookshelf", "=painting,,painting"), f2=("lectern[facing=north]",), f3=("bookshelf", "=ink_sac,paper,orange_dye"), l="barrel[facing=up]", r="barrel[facing=up]"),
     garimpo=dict(c1="smooth_sandstone", c3="stonecutter[facing=north]", t1="=nautilus_shell,prismarine_crystals,", t3="", f1=("barrel[facing=up]", "=glow_ink_sac,,prismarine_shard"), f2=("sand",), f3=("barrel[facing=up]", "=nautilus_shell,,prismarine_crystals"), l="barrel[facing=up]", r="barrel[facing=up]"),
-    botequim=dict(c1="dark_oak_planks", c3="dark_oak_planks", t1="=cocoa_beans,bowl,cocoa_beans", t3="potted_fern", f1=("barrel[facing=north]", "=cocoa_beans,milk_bucket,cocoa_beans"), f2=("smoker[facing=north,lit=true]",), f3=("barrel[facing=north]", "=bowl,bowl,bowl"), l="dark_oak_stairs[facing=west]", r="dark_oak_stairs[facing=east]"))   # os banquinhos da calçada
+    botequim=dict(c1="dark_oak_planks", c3="dark_oak_planks", t1="=cocoa_beans,bowl,cocoa_beans", t3="potted_fern", f1=("barrel[facing=north]", "=cocoa_beans,milk_bucket,cocoa_beans"), f2=("smoker[facing=north,lit=true]",), f3=("barrel[facing=north]", "=bowl,bowl,bowl"), l="dark_oak_stairs[facing=south]", r="dark_oak_stairs[facing=south]"))   # os banquinhos da calçada
 
 
 def banca_do_mercado(e, oficio):

@@ -109,16 +109,16 @@ FEIRA = dict(bodega=("brown", ("stripe_center",)), quitutes=("blue", ("stripe_bo
     botequim=("red", ("stripe_top", "curly_border")))
 MERCADORIAS = dict(
     bodega=dict(c1="barrel[facing=up]", c3="composter[level=6]", t1="=potato,potato,potato", t3="", f1=("barrel[facing=north]", "=string,torch,string"), f2=("barrel[facing=up]",), f3=("barrel[facing=north]", "potted_fern")),
-    quitutes=dict(c1="spruce_planks", c3="spruce_planks", t1="=bowl,galetocraft:soba,bowl", t3="", f1=("smoker[facing=north,lit=true]", "=bowl,bowl,bowl"), f3=("water_cauldron[level=3]",), l="barrel[facing=up]", r="spruce_stairs[facing=east]"),
+    quitutes=dict(c1="spruce_planks", c3="spruce_planks", t1="=bowl,galetocraft:soba,bowl", t3="", f1=("smoker[facing=north,lit=true]", "=bowl,bowl,bowl"), f3=("water_cauldron[level=3]",), l="barrel[facing=up]", r="spruce_stairs[facing=south]"),
     ferraria=dict(f1=("smithing_table", "=iron_hoe,shears,iron_hoe"), f2=("barrel[facing=up]",), f3=("anvil[facing=north]",), l="stripped_spruce_log[axis=z]", r="barrel[facing=up]"),
     raizes=dict(t1="potted_azalea_bush", t3="potted_fern", f1=("barrel[facing=north]", "=glow_berries,brown_mushroom,glow_berries"), f3=("barrel[facing=north]", "potted_bamboo"), l="azalea", r="fern", pendura=()),
     armarinho=dict(c1="blue_wool", c3="white_wool", t1="white_carpet", t3="blue_carpet", f1=("blue_wool", "light_blue_wool"), f3=("cyan_wool", "white_wool"), l="blue_wool", r="barrel[facing=up]"),
     olaria=dict(c1="spruce_planks", c3="spruce_planks", t1="=bowl,flower_pot,bowl", t3="flower_pot", f1=("decorated_pot",), f3=("decorated_pot",), l="decorated_pot", r="terracotta"),
-    barbearia=dict(c1="spruce_slab[type=top]", c3="spruce_slab[type=top]", poste=(), f1=("spruce_planks", "=shears,,shears"), f3=("water_cauldron[level=3]",), l="spruce_stairs[facing=west]", r="spruce_stairs[facing=east]"),
+    barbearia=dict(c1="spruce_slab[type=top]", c3="spruce_slab[type=top]", poste=(), f1=("spruce_planks", "=shears,,shears"), f3=("water_cauldron[level=3]",), l="spruce_stairs[facing=south]", r="spruce_stairs[facing=south]"),
     cordel=dict(c1="chiseled_bookshelf[facing=north,slot_0_occupied=true,slot_1_occupied=true,slot_4_occupied=true]", c3="spruce_planks", t1="=book,paper,book", t3="=paper,book,paper", f1=("bookshelf", "=book,book,book"), f3=("bookshelf", "=paper,book,paper"),
         l="barrel[facing=up]", r="bookshelf", pendura=()),
     garimpo=dict(c3="spruce_planks", t3="amethyst_cluster[facing=up]", f1=("spruce_planks", "=amethyst_shard,quartz,amethyst_shard"), f3=("barrel[facing=north]", "potted_blue_orchid"), l="barrel[facing=up]", r="decorated_pot"),
-    botequim=dict(c1="spruce_planks", c3="spruce_planks", t1="=bowl,bowl,bowl", t3="potted_pink_tulip", f1=("smoker[facing=north,lit=false]", "flower_pot"), f3=("barrel[facing=north]", "=bowl,bowl,bowl"), l="spruce_stairs[facing=west]", r="spruce_stairs[facing=east]"))
+    botequim=dict(c1="spruce_planks", c3="spruce_planks", t1="=bowl,bowl,bowl", t3="potted_pink_tulip", f1=("smoker[facing=north,lit=false]", "flower_pot"), f3=("barrel[facing=north]", "=bowl,bowl,bowl"), l="spruce_stairs[facing=south]", r="spruce_stairs[facing=south]"))
 
 
 _LAJE = mistura("polished_andesite*4|andesite*2|stone")
