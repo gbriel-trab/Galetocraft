@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -11,10 +12,12 @@ import java.util.Set;
 import br.galetocraft.casa.ColoEMontaria;
 import br.galetocraft.comercio.Papo;
 import br.galetocraft.entidade.GaloEntity;
+import br.galetocraft.galo.Peso;
 import br.galetocraft.teste.cena.VilaCena.Lugar;
 import br.galetocraft.vila.AcessoQuadro;
 import br.galetocraft.vila.AcessoQuadro.Coisinha;
 import br.galetocraft.vila.AcessoVilas;
+import br.galetocraft.vila.Coisa;
 import br.galetocraft.vila.Pedido;
 import br.galetocraft.vila.PovoEntity;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -297,7 +300,7 @@ public final class QuadroCena implements CenaNoJogo {
 		umPedido("forno", "salambrasa", 20, 1, true);
 		umPedido("parede", "castoroco", 50, 2, true);
 		umPedido("ponte", "castoroco", 30, 1, false);
-		umPedido("pipa", "libeloco", 30, 1, false);
+		umPedido("pipa", null, 30, 1, false); // vai o primeiro que for leve: o peso é de cada um, então a espécie varia
 		umPedido("cisterna", "axococo", 20, 1, true);
 		umPedido("sino", null, 20, 1, false);
 		// sem ninguém que sirva, a tela diz quem falta
@@ -343,6 +346,11 @@ public final class QuadroCena implements CenaNoJogo {
 		final boolean saiu = palco.esperarAte(100, () -> palco.noServidor(p -> ColoEMontaria.corpo(p) != null));
 		final String foi = palco.noServidor(p -> ColoEMontaria.corpo(p) == null ? "" : ColoEMontaria.corpo(p).especie());
 		palco.conferir(saiu && (quem == null || quem.equals(foi)), qual + ": vai quem serve (" + foi + ")");
+		final Pedido papel = Pedido.de(Coisa.valueOf(qual.toUpperCase(Locale.ROOT)));
+		if (papel.tipo() == Pedido.Tipo.PESO) {
+			final int peso = palco.noServidor(p -> ColoEMontaria.corpo(p) == null ? 0 : Peso.de(foi, ColoEMontaria.corpo(p).individuo()));
+			palco.conferir(peso >= papel.de() * 10 && peso <= papel.ate() * 10 && peso > 0, qual + ": e quem foi tem o peso pedido (" + peso / 10.0 + " kg)");
+		}
 		palco.esperar(90);
 		if (foto)
 			deFora("quadro_faz_" + qual);
