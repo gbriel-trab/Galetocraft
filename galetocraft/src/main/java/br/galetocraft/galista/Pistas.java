@@ -64,6 +64,8 @@ public final class Pistas {
 	private static final Map<String, Morada> MORADAS = ler();
 	/** Da mais fácil de achar para a mais difícil: Caipira, Raçudo, Campeão, Encantado, Lenda. */
 	private static final List<String> RARIDADES = List.of("Comum", "Raro", "Épico", "Mítico", "Lendário Original");
+	/** A mesma ordem e, na mesma raridade, a do Galetário. */
+	public static final Comparator<Especie> DO_MAIS_FACIL = Comparator.comparingInt((Especie e) -> RARIDADES.indexOf(e.raridade())).thenComparingInt(Especie::numero);
 	private static final Set<String> NETHER = Set.of("nether_wastes", "soul_sand_valley", "basalt_deltas", "crimson_forest", "warped_forest");
 
 	private Pistas() {}
@@ -116,6 +118,11 @@ public final class Pistas {
 		final MutableComponent t = Textos.t(e.probabilidadeMacho() > 0 ? "pista.mora.o" : "pista.mora.a", e.nome(), lugares(m.biomas()))
 				.append(" ").append(Textos.t("pista.quando." + m.horario() + "." + m.clima()));
 		return m.exigeElementos() > 0 ? t.append(" ").append(Textos.t("pista.elementos", m.exigeElementos())) : t;
+	}
+
+	/** Os biomas da espécie, como estão em habitats.json; vazio se ela não tem casa. */
+	public static List<String> biomas(String especie) {
+		return MORADAS.containsKey(especie) ? MORADAS.get(especie).biomas() : List.of();
 	}
 
 	/** Onde a espécie mora, com a preposição: "na savana e nas terras áridas". */

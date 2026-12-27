@@ -46,6 +46,8 @@ public final class Opcoes {
 	private boolean cantoRaro = true;
 	/** Ao lado da mira aparece o serviço que a tecla da ajuda pede ali. */
 	private boolean dicaDaMira = true;
+	/** Na primeira página do Galetário, o compadre aponta uma coisa para fazer. */
+	private boolean compadre = true;
 
 	/** O mapinha aparece no canto da tela? Quem já joga com outro mod de mapa começa com ele desligado, para não ter dois. */
 	private boolean mapinha = MAPAS.stream().noneMatch(FabricLoader.getInstance()::isModLoaded);
@@ -132,6 +134,15 @@ public final class Opcoes {
 
 	public static void dicaDaMira(boolean liga) {
 		de().dicaDaMira = liga;
+		salvar();
+	}
+
+	public static boolean compadre() {
+		return de().compadre;
+	}
+
+	public static void compadre(boolean aparece) {
+		de().compadre = aparece;
 		salvar();
 	}
 

@@ -248,6 +248,11 @@ public final class Vilas {
 		return !p.getAttachedOrElse(VISTAS, List.of()).isEmpty();
 	}
 
+	/** E esta, com o meio do largo aqui? O cliente dele também sabe. */
+	public static boolean achou(Player p, GlobalPos praca) {
+		return p.getAttachedOrElse(VISTAS, List.of()).contains(praca);
+	}
+
 	/** As vilas deste mundo em que o jogador já pisou, na ordem em que as achou. */
 	public static List<Vila> conhecidas(ServerPlayer p, ServerLevel mundo) {
 		final List<Vila> l = new ArrayList<>();

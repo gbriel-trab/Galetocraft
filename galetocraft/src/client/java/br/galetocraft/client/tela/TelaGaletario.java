@@ -9,10 +9,12 @@ import com.mojang.blaze3d.platform.InputConstants;
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.captura.EscolhaInicial;
+import br.galetocraft.client.Opcoes;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Elemento;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.mestre.Plumas;
+import br.galetocraft.meta.Proximo;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.texto.Textos.Lingua;
 import net.minecraft.ChatFormatting;
@@ -59,6 +61,12 @@ public class TelaGaletario extends TelaBase {
 	public TelaGaletario(int aba) {
 		super(Textos.t("especie.livro"));
 		this.aba = aba;
+		Agora.olharDeNovo();
+	}
+
+	public static void registrar() {
+		Achados.registrar();
+		Compadre.registrar();
 	}
 
 	private EquipeTreinador equipe() {
@@ -97,7 +105,10 @@ public class TelaGaletario extends TelaBase {
 
 		if (aba == 0) {
 			comecoEsquerda(g, pe + 6, py + 4, meio - pe - 14, ph - 22, mx, my);
-			comecoDireita(g, meio + 8, py + 8, pd - meio - 16, ph - 22, mx, my);
+			if (minecraft.player != null && Opcoes.compadre())
+				Compadre.desenhar(this, g, font, toque, minecraft.player, meio + 8, py + 5, pd - meio - 16, ph - 18, mx, my);
+			else
+				comecoDireita(g, meio + 8, py + 8, pd - meio - 16, ph - 22, mx, my);
 		} else if (aba == 1)
 			especies(g, pe, meio, pd, py, ph, mx, my);
 		else if (aba == 3)
@@ -292,10 +303,13 @@ public class TelaGaletario extends TelaBase {
 		}
 	}
 
-	/** Página 2: o bilhete do próximo passo, a legenda das setas e a lição (com selo de cera). */
+	/** Página 2, com o compadre escondido: a legenda das setas e a lição (com selo de cera). Um toque no alto o traz de volta. */
 	private void comecoDireita(GuiGraphics g, int x, int y, int w, int h, int mx, int my) {
 		List<FormattedCharSequence> dica = null;
-		int ly = minecraft.player == null ? y : Agora.curto(g, font, toque, Agora.passo(minecraft.player), x, y - 2, w, mx, my) + 7;
+		final boolean volta = toque.por("compadre.mostrar", x, y - 2, w, 12, mx, my, () -> Opcoes.compadre(true));
+		g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite("seta"), x + (volta ? 1 : 0), y, 7, 7, volta ? TINTA_VERMELHA : SEPIA);
+		g.drawString(font, Textos.s("agora.compadre.sem_nome"), x + 11, y, volta ? TINTA_VERMELHA : TINTA_SUAVE, false);
+		int ly = y + 18;
 		g.drawString(font, Textos.s("galetario.vantagens"), x, ly, TINTA_VERMELHA, false);
 		ly += 11;
 		for (FormattedCharSequence l : font.split(Textos.t("galetario.siga"), w)) {
@@ -463,6 +477,11 @@ public class TelaGaletario extends TelaBase {
 	/** Para o teste automático: o meio do botão "Chamar os sete". */
 	public int[] testeBotaoDosSete() {
 		return plumas().botao();
+	}
+
+	/** Para o teste automático: o que o compadre está apontando. */
+	public Proximo testeCompadre() {
+		return Compadre.qual(Agora.caminho(minecraft.player));
 	}
 
 	public static int testePlumaTocada() {

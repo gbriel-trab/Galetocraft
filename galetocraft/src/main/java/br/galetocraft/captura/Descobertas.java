@@ -84,6 +84,11 @@ public record Descobertas(Map<String, Registro> especies, Map<String, String> pi
 		return r == null ? Conhecimento.DESCONHECIDA : r.capturada() ? Conhecimento.CAPTURADA : Conhecimento.ENCONTRADA;
 	}
 
+	/** Ela já o encontrou, ou alguém lhe contou onde ele mora. */
+	public boolean ouviuFalar(String especie) {
+		return especies.containsKey(especie) || pistas.containsKey(especie);
+	}
+
 	public boolean conheceGolpe(String especie, String golpe) {
 		final Registro r = especies.get(especie);
 		return r != null && r.golpes().contains(golpe);

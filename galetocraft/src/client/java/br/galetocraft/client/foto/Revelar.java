@@ -1,6 +1,7 @@
 package br.galetocraft.client.foto;
 
 import java.util.Arrays;
+import java.util.Optional;
 import java.util.Random;
 
 import br.galetocraft.foto.Cena;
@@ -21,9 +22,15 @@ public final class Revelar {
 	private static final int NO_AR = 86, CEU = 5;
 	/** O que sempre sobra de cada lado de quem posa, e de que largura para cima alguém é largo demais para ficar ao lado de outro. */
 	private static final int LADO = 3, LARGO = 105;
+	private static final int VULTO = 0x1E140C;
 
 	/** Uma imagem na memória, em 0xAARRGGBB. */
-	public record Imagem(int larg, int alt, int[] cor) {}
+	public record Imagem(int larg, int alt, int[] cor) {
+		/** A mesma, só com o contorno: de quem ainda não se sabe a cara. */
+		Imagem vulto() {
+			return new Imagem(larg, alt, Arrays.stream(cor).map(c -> c & 0xFF000000 | VULTO).toArray());
+		}
+	}
 
 	/** Onde está uma figura na folha dela, e onde são o meio e o pé, contados do canto da figura. */
 	public record Corte(int x, int y, int larg, int alt, int meio, int pe) {}
@@ -94,6 +101,32 @@ public final class Revelar {
 		return s;
 	}
 
+	/** Uma terra com quem estiver nela: os {@code alt} pontos de baixo da foto. */
+	public static int[] quadrinho(Quadrinho q, int alt, Acervo acervo) {
+		final Revelar r = new Revelar(new Foto("", Pose.PARADO, q.fundo(), q.hora(), Foto.Clima.LIMPO, false, "", "", 0, Optional.empty(), ""), acervo);
+		r.terra();
+		for (Quadrinho.Quem x : q.quem())
+			r.por(x);
+		if (r.escuro())
+			r.espalhar(5, 1.6f);
+		r.beirada(0.14f);
+		return Arrays.copyOfRange(r.p, (ALT - alt) * LARG, ALT * LARG);
+	}
+
+	private void por(Quadrinho.Quem q) {
+		final Corte c = acervo.corte(q.grupo(), q.figura());
+		if (c == null)
+			return;
+		// quem quase cabe fica do tamanho em que foi pintado: diminuir um tiquinho só borraria
+		final float cabe = Math.min(q.larg() / (float) c.larg, q.alt() / (float) c.alt), escala = cabe > 0.9f ? 1 : cabe;
+		final boolean gente = Quadrinho.gente(q);
+		final Imagem folha = acervo.imagem(gente ? q.grupo() : "galeto/" + q.grupo());
+		sombra(q.x(), q.pe(), c.larg * 0.40f * escala, 5 * escala, 0.52f);
+		// o que conta é o meio da figura, e não onde ela pisa
+		final int x = q.x() + Math.round(((q.virado() ? c.larg - c.meio : c.meio) - c.larg / 2f) * escala);
+		figura(q.vulto() ? folha.vulto() : folha, gente || q.vulto() ? null : acervo.imagem("galeto/" + q.grupo() + "_luz"), c, x, q.pe(), escala, q.virado(), 0);
+	}
+
 	/** O mesmo desenho em outro tamanho, menor: cada ponto é a média dos que cabem nele. */
 	public static int[] menor(int[] foto, int larg, int alt) {
 		final int[] s = new int[larg * alt];
@@ -106,7 +139,7 @@ public final class Revelar {
 	private int[] revelar() {
 		terra();
 		final Cena cena = foto.cena().orElse(null);
-		final boolean escuro = foto.hora() == Foto.Hora.NOITE || foto.fundo().equals(Fundos.GRUTA) || foto.fundo().equals("fim");
+		final boolean escuro = escuro();
 		if (cena == Cena.LUZ)
 			clarear(0.55f);
 		if (cena == Cena.SERENATA)
@@ -150,6 +183,10 @@ public final class Revelar {
 			cobrir("frente/neve");
 		beirada(0.14f);
 		return p;
+	}
+
+	private boolean escuro() {
+		return foto.hora() == Foto.Hora.NOITE || foto.fundo().equals(Fundos.GRUTA) || foto.fundo().equals("fim");
 	}
 
 	// ---- o fundo ----
@@ -230,7 +267,7 @@ public final class Revelar {
 		final boolean noChao = !pose.equals("voando") && !pose.equals("cara") && !(pose.equals("dormindo") && foto.cena().orElse(null) == Cena.SONO);
 		if (noChao) // quem dança já saiu do lugar em que o passo começou, e a sombra vai junto
 			sombra(pose.equals("dancando") ? x - antes + c.larg / 2 : x, y, c.larg * 0.40f * escala, 5 * escala, 0.52f);
-		figura(acervo.imagem("galeto/" + especie), acervo.imagem("galeto/" + especie + "_luz"), c, x, y, escala, virado);
+		figura(acervo.imagem("galeto/" + especie), acervo.imagem("galeto/" + especie + "_luz"), c, x, y, escala, virado, 0.24f * (1 - escala));
 		if (escala < 1)
 			return;
 		final int alto = y - c.pe, lado = virado ? -1 : 1, direita = x + lado * (c.larg - c.meio);
@@ -268,7 +305,7 @@ public final class Revelar {
 		if (c == null)
 			return;
 		sombra(x, y, c.larg * 0.42f, 5, 0.52f);
-		figura(acervo.imagem("gente"), null, c, x, y, 1, false);
+		figura(acervo.imagem("gente"), null, c, x, y, 1, false, 0);
 	}
 
 	/** Uma coisinha solta, com o meio neste ponto; ela não muda com a luz. */
@@ -284,7 +321,8 @@ public final class Revelar {
 			}
 	}
 
-	private void figura(Imagem folha, @Nullable Imagem acesa, Corte c, int x, int y, float escala, boolean virado) {
+	/** @param nevoa quem está longe some um pouco na claridade do fundo */
+	private void figura(Imagem folha, @Nullable Imagem acesa, Corte c, int x, int y, float escala, boolean virado, float nevoa) {
 		final int larg = Math.round(c.larg * escala), alt = Math.round(c.alt * escala), x0 = x - Math.round((virado ? c.larg - c.meio : c.meio) * escala), y0 = y - Math.round(c.pe * escala);
 		for (int dy = Math.max(0, -y0); dy < alt && y0 + dy < ALT; dy++)
 			for (int dx = Math.max(0, -x0); dx < larg && x0 + dx < LARG; dx++) {
@@ -294,8 +332,8 @@ public final class Revelar {
 					continue;
 				final int i = (y0 + dy) * LARG + x0 + dx;
 				int sai = cor(r(cor) * luz.r, g(cor) * luz.g, b(cor) * luz.b);
-				if (escala < 1) // quem está longe some um pouco na claridade do fundo
-					sai = mistura(sai, p[i], 0.24f * (1 - escala));
+				if (nevoa > 0)
+					sai = mistura(sai, p[i], nevoa);
 				final int fogo = acesa == null ? 0 : ponto(acesa, c, fx, dy, escala);
 				if (fogo >>> 24 > 24) {
 					final float k = (fogo >>> 24) / 255f;

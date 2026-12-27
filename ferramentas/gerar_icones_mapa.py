@@ -307,6 +307,18 @@ LUGARES = {
             "cwrwwwrwwcs",
             "sccwwcwwcs.",
             ".s.ccscc..."],
+    # a pena dourada: aonde o compadre mandou ir
+    "caminho": [".......ooo.",
+                ".....ooyyoo",
+                "....ooyyooO",
+                "...ooyyoooO",
+                "..OoyyooooO",
+                "..ooyoooOO.",
+                ".OoyyoooO..",
+                ".ooyoOOO...",
+                ".oyOO......",
+                ".MO........",
+                "M.........."],
     # a fogueira do Mestre
     "mestre": ["....f......",
                "....ff..f..",

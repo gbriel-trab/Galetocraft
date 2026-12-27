@@ -21,7 +21,7 @@
 		"beira_mar": ["beach", "stony_shore", "#minecraft:is_ocean", "#minecraft:is_beach"],
 		"montanha": ["stony_peaks", "windswept_hills", "windswept_gravelly_hills", "#minecraft:is_mountain", "#minecraft:is_hill"],
 		"gruta": ["dripstone_caves", "lush_caves", "deep_dark"],
-		"brasa": ["#minecraft:is_nether"],
+		"brasa": ["nether_wastes", "soul_sand_valley", "basalt_deltas", "crimson_forest", "warped_forest", "#minecraft:is_nether"],
 		"fim": ["#minecraft:is_end"],
 		"mata": ["forest", "birch_forest", "old_growth_birch_forest", "dark_forest", "pale_garden", "windswept_forest", "taiga", "old_growth_pine_taiga", "old_growth_spruce_taiga", "#minecraft:is_forest", "#minecraft:is_taiga"],
 		"campo": ["plains", "sunflower_plains", "mushroom_fields"]

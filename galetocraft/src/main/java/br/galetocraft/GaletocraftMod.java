@@ -68,6 +68,7 @@ public class GaletocraftMod implements ModInitializer {
 		// só galetos: nenhum bicho do próprio Minecraft
 		SemBichos.registrar();
 		Caderneta.registrar();
+		br.galetocraft.meta.Caminhos.registrar();
 
 		// Cada parte do jogo registra o que é dela (blocos, criaturas, pacotes, avisos). A ordem não importa.
 		// ---- mundo: visitas, cantos e vozes ----

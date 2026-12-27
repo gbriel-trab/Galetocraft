@@ -111,7 +111,7 @@ public final class Mapa {
 		if (++tiques % SALVAR == 0)
 			caderno.salvar();
 		RADAR.tique(m, eu, conhecidos.galetos() && Filtro.GALETOS.ligado(), conhecidos.galetos() ? Rumo.galeto() : -1);
-		marcos = Stream.concat(conhecidos.lugares().stream().map(Marco::de), Notas.de(eu).stream().map(Marco::de))
+		marcos = Stream.of(conhecidos.lugares().stream().map(Marco::de), Notas.de(eu).stream().map(Marco::de), Rumo.indicado()).flatMap(s -> s)
 				.filter(a -> a.mundo() == m.dimension() && (Rumo.ehEste(a) || Filtro.de(a.tipo()).ligado() && !aVista(a))).toList();
 		Rumo.tique(mc, eu, marcos, RADAR);
 		Mapinha.tique();
