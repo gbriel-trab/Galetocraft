@@ -280,7 +280,8 @@ public final class VisitasCena implements CenaNoJogo {
 
 	private static void dormir(Palco palco) {
 		Relogio.semGaletos(palco);
-		Relogio.comandos(palco, "gamerule galetocraft:visitas_por_jogador 10", "time set 14000",
+		// a segunda noite do mundo: a primeira é de lua cheia, com o dobro de cantores, e os de sobra chegariam junto com os do amanhecer
+		Relogio.comandos(palco, "gamerule galetocraft:visitas_por_jogador 10", "time set 38000",
 				"setblock 2 -60 1 minecraft:red_bed[part=foot,facing=south]", "setblock 2 -60 2 minecraft:red_bed[part=head,facing=south]");
 		// os três da noite vêm antes de ele deitar: quem faltasse chegaria de manhã, junto com os do amanhecer
 		recomecar();

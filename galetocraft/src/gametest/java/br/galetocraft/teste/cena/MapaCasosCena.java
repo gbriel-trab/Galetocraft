@@ -152,6 +152,7 @@ public final class MapaCasosCena implements CenaNoJogo {
 		palco.esperar(3);
 		palco.conferirIgual(14, palco.noCliente(mc -> AcessoMapa.falta(mc.player)), "seguindo um deles, faltam 14 blocos");
 		final int numero = palco.noServidor(p -> RinhaNoPalco.achar(p, a).getId());
+		palco.comando("spawnpoint @p 0 -60 0"); // sem isto ele renasce num ponto sorteado, às vezes ao lado do que segue: aí chegou, e não segue mais
 		palco.comando("kill @p");
 		palco.conferir(palco.esperarAte(100, () -> palco.noCliente(mc -> mc.screen instanceof DeathScreen)), "ele caiu");
 		palco.fazerNoCliente(mc -> mc.player.respawn());
@@ -356,6 +357,8 @@ public final class MapaCasosCena implements CenaNoJogo {
 	private void linhasDoF3() {
 		ir(0.5, 0.5);
 		palco.comando("tp @p 0.5 -60 0.5 180 90"); // olhando para o chão: atrás das linhas nada se mexe
+		palco.comando("weather clear"); // nem a chuva da cena de antes
+		palco.esperar(100);
 		palco.fazerNoCliente(mc -> Opcoes.mapinha(false));
 		palco.esperar(10);
 		final BufferedImage limpa = foto("5_sem_linhas");
