@@ -11,7 +11,9 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.UUID;
@@ -933,13 +935,16 @@ public final class VilaCena implements CenaNoJogo {
 		Relogio.acelerar(palco, 400);
 		final UUID alvo = RinhaNoPalco.indomado(palco, "taturico:19", l.praca.getX() + 0.5, l.praca.getZ() + 2.5);
 		palco.conferir(RinhaNoPalco.lancar(palco, alvo), "vila: a Rinha abre no largo");
-		final Vec3 meio = Vec3.atBottomCenterOf(l.praca);
+		// o indomado anda até o lançamento: a arena fica entre os dois, e não no centro do largo
+		final Vec3 largo = Vec3.atBottomCenterOf(l.praca);
+		final Function<ServerLevel, Vec3> daLuta = m -> Objects.requireNonNullElse(AcessoVilas.luta(m, l.praca.below()), largo);
 		final Map<String, String> noMeio = new TreeMap<>(); // quem, e o que fazia quando entrou na roda
 		final Set<String> saindo = new HashSet<>();
 		final int[] tick = {0};
 		// quem estava no meio tem dez segundos para sair, e quem já está saindo, mais cinco; depois disso ninguém corta caminho pela luta
 		Relogio.acelerar(palco, 700, s -> {
 			tick[0]++;
+			final Vec3 meio = daLuta.apply(s.overworld());
 			for (PovoEntity e : AcessoVilas.acordados(s.overworld())) {
 				final String nome = e.getName().getString();
 				if (!e.position().closerThan(meio, 8))
@@ -952,6 +957,8 @@ public final class VilaCena implements CenaNoJogo {
 				}
 			}
 		});
+		palco.conferir(palco.noServidor(p -> AcessoVilas.luta(p.level(), l.praca.below())) != null, "vila: o largo sabe onde é a luta");
+		final Vec3 meio = palco.noServidor(p -> daLuta.apply(p.level()));
 		final List<String> perto = palco.noServidor(p -> AcessoVilas.acordados((ServerLevel) p.level()).stream().filter(e -> e.oficio() == Oficio.MORADOR)
 				.map(e -> String.format(Locale.ROOT, "%.1f %s", e.position().distanceTo(meio), AcessoVilas.faz(e))).toList());
 		palco.log("em volta da Rinha: " + perto);

@@ -411,4 +411,9 @@ public final class AcessoVilas {
 		Arrays.sort(t);
 		return t;
 	}
+
+	/** O meio da Rinha que acontece agora no largo desta vila (o bloco da memória dele), ou null. */
+	public static net.minecraft.world.phys.@org.jspecify.annotations.Nullable Vec3 luta(ServerLevel mundo, net.minecraft.core.BlockPos memoria) {
+		return mundo.getBlockEntity(memoria) instanceof LugarMemoria l ? l.rinha : null;
+	}
 }
