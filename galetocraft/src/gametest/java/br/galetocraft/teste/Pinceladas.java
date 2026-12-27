@@ -13,8 +13,8 @@ import net.minecraft.client.Minecraft;
  * Aqui conta-se, em qualquer cena, o quadro mais caro de cada tela (e o do jogo sem tela aberta).
  */
 public final class Pinceladas {
-	/** Daqui para cima a tela pesa até num computador bom: a conferência de um quadro passa de uns milissegundos. */
-	public static final long PINCELADAS = 2500, CONFERENCIAS = 1_500_000;
+	/** A tela mais cheia do jogo (o álbum) fica em 850 e 260 mil. Daqui para cima alguém está pintando ponto a ponto. */
+	public static final long PINCELADAS = 1200, CONFERENCIAS = 400_000;
 
 	private static final class Conta {
 		long quadros, pinceladas, conferencias, soma, pior;

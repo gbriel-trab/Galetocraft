@@ -152,7 +152,7 @@ public class TelaMapa extends TelaBase {
 	@Override
 	protected void init() {
 		zoom = guardado != null ? guardado : Zoom.perto((double) (y1() - Y0) * escala() / COMECO);
-		while (!cabe(zoom))
+		while (!cabe(zoom) && !zoom.passo(1).equals(zoom))
 			zoom = zoom.passo(1);
 		if (!solto)
 			centrar();

@@ -97,6 +97,8 @@ public record Cartela(List<String> metas, int feitas, int fechadas) {
 
 	// ---------------------------------------------------------------- a próxima
 
+	static final int EMBARALHA = 5000;
+
 	/**
 	 * Uma cartela nova, só com metas que este jogador consegue cumprir. Seis são fáceis, sempre há a de um elemento e pelo menos
 	 * três linhas são só de fáceis. Das que saem sozinhas numa vitória comum vêm poucas, cada uma na sua linha: com muitas, uma
@@ -110,9 +112,11 @@ public record Cartela(List<String> metas, int feitas, int fechadas) {
 		juntar(nove, cabem.stream().filter(m -> m.tipo == Tipo.DE_PASSAGEM).toList(), CartelaRegras.N.faceis());
 		juntar(nove, cabem.stream().filter(MetaDaCartela::elemento).toList(), Math.min(CASAS, nove.size() + 1));
 		juntar(nove, cabem.stream().filter(m -> !m.tipo.facil()).toList(), CASAS);
+		// boa sempre aparece nas primeiras tentativas; o limite é só para o servidor nunca ficar embaralhando para sempre
+		int vezes = 0;
 		do
 			Collections.shuffle(nove, rnd);
-		while (!boa(nove));
+		while (!boa(nove) && ++vezes < EMBARALHA);
 		return new Cartela(nove.stream().map(MetaDaCartela::id).toList(), 0, fechadas);
 	}
 
