@@ -142,7 +142,7 @@ public final class TelasCena implements CenaNoJogo {
 	private static final List<String> SO = List.of(System.getenv().getOrDefault("GALETO_TELAS", "").split(","));
 	private static final int[] SETAS = { InputConstants.KEY_DOWN, InputConstants.KEY_UP, InputConstants.KEY_LEFT, InputConstants.KEY_RIGHT };
 	private static final BlockPos POLEIRO = new BlockPos(-3, -60, 2), PERTO = new BlockPos(1, -60, 1), PRANCHETA = new BlockPos(2, -60, 2);
-	private static final Map<String, BlockPos> POSTOS = new TreeMap<>(Map.of("pedreira", new BlockPos(3, -60, 5), "toco", new BlockPos(3, -60, 1), "fole", new BlockPos(-6, -60, 5),
+	private static final Map<String, BlockPos> POSTOS = new TreeMap<>(Map.of("pedreira", new BlockPos(6, -60, 2), "toco", new BlockPos(3, -60, 1), "fole", new BlockPos(-6, -60, 5),
 			"dinamo", new BlockPos(-3, -60, 6), "estaca", new BlockPos(0, -60, 6), "cocho", new BlockPos(-6, -60, 1)));
 	private Palco palco;
 	private String lingua;

@@ -37,7 +37,7 @@
 		"bodega": ["minecraft:string", "minecraft:lead", "minecraft:torch", "minecraft:bucket", "minecraft:candle"],
 		"quitutes": ["galetocraft:chocolate_da_mata", "galetocraft:broa_de_fuba", "minecraft:honey_bottle", {"16 minecraft:melon_slice": 10}, "galetocraft:pena_cafune"],
 		"racao": ["galetocraft:quirera", "galetocraft:racao_de_treino", "minecraft:hay_block", "minecraft:pumpkin_seeds", "minecraft:melon_seeds", "minecraft:bone_meal"],
-		"ferraria": ["galetocraft:guizo", "galetocraft:pena_chumbo", "minecraft:bell", "minecraft:shears", {"4 minecraft:exposed_copper_lantern": 20}],
+		"ferraria": ["galetocraft:guizo", "galetocraft:pena_chumbo", "minecraft:bell", "minecraft:shears", {"4 minecraft:copper_lantern": 20}],
 		"raizes": ["galetocraft:cha_de_boldo", "galetocraft:pimenta_malagueta", "minecraft:honey_bottle", "minecraft:honeycomb", {"4 minecraft:allium": 10}],
 		"armarinho": ["galetocraft:lenco_no_pescoco", "galetocraft:chapeu_de_palha", "galetocraft:pena_pintada", "galetocraft:laco_do_ninho", "minecraft:white_wool", {"16 minecraft:red_dye": 20}],
 		"olaria": ["minecraft:decorated_pot", "minecraft:flower_pot", "minecraft:terracotta", {"16 minecraft:mud_bricks": 20}, {"16 minecraft:packed_mud": 10}],

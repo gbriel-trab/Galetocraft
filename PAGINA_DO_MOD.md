@@ -10,13 +10,17 @@ Pronto para colar quando o mod for publicado (Modrinth, CurseForge ou outro site
 
 ## Galetocraft
 
-Vinte e nove galos-monstro para capturar, treinar e levar para a Rinha, com jeito de terreiro nordestino.
+Vinte e nove galos-monstro para capturar, treinar e levar para a Rinha, num mundo de vilas de muitos povos onde os galetos vivem e trabalham junto com a gente.
 
 - **29 galetos**, cada um com modelo, voz, golpes e lugar onde vive. Alguns só aparecem de noite, outros só com chuva.
 - **Rinha por turnos**, três contra três: fôlego, elementos, clima, troca na hora certa e uma Torcida que empurra quem luta bem.
-- **Sete Mestres** que acampam perto de você. Cada um ensina golpes, e quem vence os sete pode chamar todos para uma noite só.
+- **Sete Mestres** que acampam perto de você. Cada um ensina golpes e sabe um pedaço da história da manhã em que o galo não cantou. Quem vence os sete pode chamar todos para uma noite só.
+- **Outros desafios:** os Donos do Pedaço, uma casa que não estava ali ontem, um galo empacado que pede dois Bandos, o galo que não dorme, o velho do Fim, a Copa dos Espantalhos e Lendas muito raras. Quando uma delas aparece, o chat avisa.
+- **Coisas para fazer sem Rinha:** corrida da porteira, balança do largo, concurso de canto, ladrões de milho, mapa rasgado, fotógrafo da praça e noites de lua cheia.
 - **Uma Pena para cada hora.** A captura não é só sorte: canse o galeto na Rinha, escolha a pena certa (de noite, na chuva, na toca) e, se ele escapar três vezes, espere a cisma passar ou ofereça uma quirera.
-- **Vilas e cidades de gente nossa**, do sertão à praia, cada região com as suas casas. Cada pessoa tem ofício, horário e prosa. Bodega, quitutes, ferraria, armarinho, cordel, botequim: cada balcão vende o que é dele, e o milho dourado (o Grão) é o dinheiro.
+- **Vilas e cidades de muitos povos:** a estepe da Mongólia, o Nilo antigo, o Japão de Edo, os Kassena de Burkina Faso e Gana, os Andes, os fiordes, Samoa, o Vietnã, a Pérsia, os maias do Yucatán, uma vila do futuro e seis regiões do Brasil. Cada uma tem as suas casas, a sua gente, o seu prato e as suas lojas, e o milho dourado (o Grão) é o dinheiro.
+- **Os galetos moram com as pessoas.** Acendem os lampiões, regam a horta, ajudam no balcão, brincam com as crianças e cantam de manhã. No largo há um quadro de pedidos e, em toda vila, um aprendiz que quer ser seu rival.
+- **Galetos que trabalham:** eles cortam lenha, mineram, plantam, regam, pescam, carregam e cuidam uns dos outros. Uma tecla chama ajuda para o que você está olhando. Em volta do poleiro nasce uma base com postos de trabalho, e o Castorocó e a turma dele levantam casas inteiras, bloco por bloco, inclusive as que você aprendeu olhando uma vila.
 - **Comida e adereço para a luta:** broa que devolve Vigor, caldo de cana que enche o Fôlego, guizo, lenço, botina e chapéu de palha.
 - **Gente que passa:** o mascate com as panelas, o regatão de canoa e a feira que se junta em volta de um sino.
 - **O terreiro é seu:** um poleiro onde os galetos moram, deixam um presente por dia e dançam quando toca um disco; escada de desafios; espantalho que guarda a luta de um amigo; galo de ferro que aponta para onde costuma acampar um Mestre que falta; e um estandarte com o pano, o desenho e o nome que você escolher.
@@ -43,13 +47,17 @@ Vinte e nove galos-monstro para capturar, treinar e levar para a Rinha, com jeit
 
 ## Galetocraft
 
-Twenty-nine monster roosters to capture, train and take to the Rinha, straight from a backyard in Brazil's Northeast.
+Twenty-nine monster roosters to capture, train and take to the Rinha, in a world of villages from many cultures where galetos live and work alongside people.
 
 - **29 galetos**, each with its own model, voice, moves and home. Some come out only at night, others only in the rain.
 - **Turn-based Rinha**, three on three: breath, elements, weather, well-timed switches, and a Crowd that backs whoever puts on a good show.
-- **Seven Masters** who set up camp near you. Each one teaches moves, and once you beat all seven you can invite them over for one big night.
+- **Seven Masters** who set up camp near you. Each one teaches moves and knows a piece of the story of the morning the rooster didn't crow. Once you beat all seven, you can invite them over for one big night.
+- **More challenges:** the Turf Bosses, a house that wasn't there yesterday, a stubborn giant that takes two Flocks, the rooster that never sleeps, the old man of the End, the Scarecrow Cup and very rare Legends. When one shows up, the chat tells you.
+- **Things to do without a battle:** a gate race, the scale on the square, a singing contest, corn thieves, a torn map, the town photographer and full-moon nights.
 - **A feather for every hour.** Catching isn't just luck: tire the galeto out in a Rinha, pick the right feather (at night, in the rain, down in a burrow), and if it slips away three times, wait for it to calm down or offer some cracked corn.
-- **Villages and towns with people of our own**, from the dry backlands to the beach, each region with its own houses. Everyone has a trade, opening hours and something to say. Grocer, snack stand, smithy, haberdashery, chapbooks, coffee bar: every counter sells its own things, and golden corn kernels are the money.
+- **Villages and towns from many cultures:** the Mongolian steppe, the ancient Nile, Edo-period Japan, the Kassena of Burkina Faso and Ghana, the Andes, the fjords, Samoa, Vietnam, Persia, the Maya of Yucatán, a town from the future and six regions of Brazil. Each has its own houses, people, dish and shops, and golden corn kernels are the money.
+- **Galetos live with the villagers.** They light the lamps, water the gardens, help behind the counter, play with the children and crow in the morning. Every square has a notice board with favors to do, and every village has an apprentice who wants to be your rival.
+- **Galetos that work:** they chop wood, mine, farm, water, fish, haul and look after each other. One key calls for help with whatever you're looking at. A base with work posts grows around your perch, and Castorocó and its crew raise whole houses block by block, including the ones you learned by looking at a village.
 - **Food and gear for the battle:** cornmeal bread that restores Vigor, sugarcane juice that refills Breath, a jingle bell, a neckerchief, little boots and a straw hat.
 - **People passing through:** the peddler loaded with pots, the river trader by canoe, and the market that gathers around a bell.
 - **The yard is yours:** a perch where your galetos live, leave you a gift every day and dance when a record plays; a ladder of challenges; a scarecrow that keeps a friend's battle waiting; an iron rooster that points to where a Master you haven't beaten tends to camp; and a banner with the cloth, design and name you choose.

@@ -115,11 +115,14 @@ class AlicerceTest {
 						.mapToInt(b -> b.getListOrEmpty("pos").getIntOr(1, 0)).min();
 				if (pes.isEmpty())
 					continue;
-				assertEquals(pes.getAsInt() - 1, Nivel.camadaDoChao(planta), planta);
-				if (planta.contains("/banca/"))
+				final int chao = Nivel.camadaDoChao(planta);
+				if (planta.contains("/banca/")) {
+					assertEquals(pes.getAsInt() - 1, chao, planta);
 					bancas++;
-				else
+				} else {
+					assertTrue(chao < pes.getAsInt(), planta + ": pisa-se em " + chao + ", e a porta está em " + pes.getAsInt()); // há casa em cima de um degrau
 					casas++;
+				}
 			}
 		}
 		assertTrue(bancas > 100 && casas > 300, bancas + " bancas e " + casas + " casas conferidas");
