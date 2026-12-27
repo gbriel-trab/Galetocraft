@@ -189,8 +189,9 @@ def bambuzal_de(p, lugares, semente=1, baixo=5, alto=9):
         n = baixo + int(acaso(x, 0, z, semente) * (alto - baixo + 1))
         for h in range(n):
             y = CHAO + 1 + h
-            if p.dentro(x, y, z) and p.ver(x, y, z) is None:
-                p.por(x, y, z, "bamboo[age=1,leaves=%s,stage=1]" % ("large" if h >= n - 2 else "small" if h >= n - 4 else "none"))
+            if not p.dentro(x, y, z) or p.ver(x, y, z) is not None:
+                break  # debaixo de um beiral ela para: acima dele ficaria no ar
+            p.por(x, y, z, "bamboo[age=1,leaves=%s,stage=1]" % ("large" if h >= n - 2 else "small" if h >= n - 4 else "none"))
     return p
 
 

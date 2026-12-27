@@ -1,4 +1,4 @@
 {
-	"_leia": "A manhã em que o galo não cantou (mestre/Historia): uma folha de cada Mestre e o fim, na Noite dos sete. Os versos moram em ferramentas/idiomas/historia.json. Com \"vale\" em false, nada dela aparece no jogo: os versos esperam a aprovação do dono.",
-	"vale": false
+	"_leia": "A manhã em que o galo não cantou (mestre/Historia): uma folha de cada Mestre e o fim, na Noite dos sete. Os versos moram em ferramentas/idiomas/historia.json. O dono aprovou os versos em 27/12/2026. Com \"vale\" em false, nada dela aparece no jogo.",
+	"vale": true
 }

@@ -313,8 +313,8 @@ def pedra_na_bacia(p, e, x, y, z):
     for (a, b), alto in morros.items():
         for h in range(alto):
             p.por(x + a, y + h, z + b, sortear("stone*3|andesite*2|mossy_cobblestone*2|tuff", acaso(a, h, b, 3)))
-    p.por(x, y + 4, z, "pointed_dripstone[thickness=tip,vertical_direction=up]").por(x + 1, y + 3, z, "moss_carpet").por(x - 1, y + 2, z, "azalea").por(x, y + 2, z + 1, "moss_carpet")
-    p.por(x + 1, y + 2, z + 1, "pointed_dripstone[thickness=tip,vertical_direction=up]").por(x, y + 1, z - 1, "moss_carpet").por(x - 2, y + 1, z + 1, "flowering_azalea").por(x + 2, y + 1, z, "moss_carpet").por(x + 1, y + 1, z - 1, "moss_carpet")
+    p.por(x, y + 4, z, "pointed_dripstone[thickness=tip,vertical_direction=up]").por(x + 1, y + 3, z, "moss_carpet").por(x - 1, y + 1, z, "moss_block").por(x - 1, y + 2, z, "azalea").por(x, y + 2, z + 1, "moss_carpet")
+    p.por(x + 1, y + 2, z + 1, "pointed_dripstone[thickness=tip,vertical_direction=up]").por(x, y + 1, z - 1, "moss_carpet").por(x - 2, y, z + 1, "moss_block").por(x - 2, y + 1, z + 1, "flowering_azalea").por(x + 2, y + 1, z, "moss_carpet").por(x + 1, y + 1, z - 1, "moss_carpet")
     p.por(x - 1, y + 1, z - 1, "lily_pad").por(x - 1, y + 1, z + 2, "lily_pad")
 
 
@@ -438,7 +438,7 @@ def casa_tubo(c):
     for x in (2, 10):
         for z in range(12, 16):
             p.encher((x, y, z), (x, y + 3, z), AMARELO).por(x, y + 4, z, CAPA.laje("bottom"))
-    p.por(3, y, 12, "decorated_pot").por(3, y, 13, "water_cauldron[level=3]").por(9, y, 14, "mossy_cobblestone").por(9, y + 1, 14, "azalea").por(9, y, 13, "stone_brick_slab[type=bottom]").por(9, y, 12, c.flores[1]), banco(p, 3, y, 14, "east", ESCURA)
+    p.por(3, y, 12, "decorated_pot").por(3, y, 13, "water_cauldron[level=3]").por(9, y, 14, "moss_block").por(9, y + 1, 14, "azalea").por(9, y, 13, "stone_brick_slab[type=bottom]").por(9, y, 12, c.flores[1]), banco(p, 3, y, 14, "east", ESCURA)
     # a cozinha, de telhado que cai para o pátio
     p.paredes((2, y, 16), (10, y + 3, 20), AMARELO).encher((3, y, 17), (9, y + 5, 19), "air")
     p.encher((5, y, 16), (7, y + 2, 16), "air").encher((5, y + 3, 16), (7, y + 3, 16), COLUNA + "[axis=x]")
@@ -568,7 +568,7 @@ def casa_de_estacas(c):
     # o quintal: a bica de bambu que traz a água do morro
     calcar(p, 5, 0, 7, 1), p.encher((12, y, 6), (12, y + 1, 6), "bamboo_fence").encher((12, y, 10), (12, y + 2, 10), "bamboo_fence")
     p.encher((12, y + 2, 5), (12, y + 2, 8), BAMBU_SECO + "[axis=z]").encher((12, y + 3, 9), (12, y + 3, 12), BAMBU_SECO + "[axis=z]").por(12, y, 4, "water_cauldron[level=3]").por(12, y, 3, "decorated_pot")
-    bananeira(p, 1, y, 2, 3, k), bambuzal_de(p, [(0, 15), (1, 16), (0, 16), (2, 16), (11, 16), (12, 15)], k + 1, 8, 13), lampiao(p, E, 9, y, 1), p.por(3, y, 1, "composter[level=5]")
+    bananeira(p, 1, y, 2, 3, k), bambuzal_de(p, [(0, 16), (1, 16), (2, 16), (11, 16), (12, 16)], k + 1, 8, 13), lampiao(p, E, 9, y, 1), p.por(3, y, 1, "composter[level=5]")
     mata(p, 7)
     p.marcar("ponto", 6, y, 0).marcar("ponto", 4, C + 4, 6).marcar("ponto", 6, y, 9)
     return p.fechar()

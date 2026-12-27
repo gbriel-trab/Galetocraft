@@ -25,7 +25,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 
 /**
- * A voz de cada galeto (entidade/Vozes): o Minecraft abre os 144 arquivos, nada muda enquanto a voz não foi aprovada, e com ela
+ * A voz de cada galeto (entidade/Vozes): o Minecraft abre todos os arquivos (seis por espécie), nada muda enquanto a voz não foi aprovada, e com ela
  * aprovada cada momento toca o som dele. A máquina de teste não tem placa de som: confere-se o que o servidor mandou tocar.
  * <p>
  * {@code GALETO_VOZES=arquivos,antes,cada,toa,rinha,tela} escolhe as partes.
@@ -105,7 +105,7 @@ public final class VozesCena implements CenaNoJogo {
 			l.add(0, "" + abertos);
 			return l;
 		});
-		palco.conferirIgual("144", erros.removeFirst(), "o jogo abre os 144 sons");
+		palco.conferirIgual("" + TODAS.size() * 6, erros.removeFirst(), "o jogo abre os seis sons de cada espécie");
 		palco.conferir(erros.isEmpty(), "todos certos " + erros);
 	}
 
@@ -164,7 +164,7 @@ public final class VozesCena implements CenaNoJogo {
 				erros.add(e.id() + " " + ouviu());
 			palco.fazerNoServidor(p -> g.discard());
 		}
-		palco.conferir(erros.isEmpty(), "as 24 cantam, comemoram e caem na voz delas " + erros);
+		palco.conferir(erros.isEmpty(), "todas cantam, comemoram e caem na voz delas " + erros);
 	}
 
 	/** À toa: umas vezes só chama, outras canta de corpo inteiro, e o som é o do que ele faz. */

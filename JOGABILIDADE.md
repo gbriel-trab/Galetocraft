@@ -50,7 +50,7 @@ Garnaparte, Karakanto, Alvorante, Esporacus e Kintsugema entraram a pedido do do
 
 - **Passivas e golpes exclusivos:** ver as listas do [COMBATE.md](COMBATE.md). O código está em `rinha/Novatos.java` e as provas em `NovatosTest`.
 - **Movimentos próprios na Rinha** (`rinha/ClipesRinha.java`): o banquinho do Garnaparte (Canto Imperial), o ferrão e o teatro do Karakanto, a estocada e o voo do Alvorante, a espora e o espeto do Esporacus, a guarda e a maré do Kintsugema. Eles também têm um passo de esquiva e um de vitória.
-- **Voz:** ainda usam o cacarejo de sempre, cada um no seu tom (`entidade/Vozes`). Voz própria só depois de o dono ouvir.
+- **Voz:** a de cada um está pronta e desligada (`galetocraft_dados/vozes.json`). Até o dono ouvir, eles usam o cacarejo de sempre, cada um no seu tom.
 - **Alas:** Garnaparte é Galiforme; Karakanto, Arcano e Zoomorfo; Alvorante, Arcano e Galiforme; Esporacus, Galiforme e Fitomorfo; Kintsugema, Arcano e Couraçado. Os quadros dessas alas foram repintados com eles.
 
 **Cocórvolt V7.1.** O modelo antigo saiu e entrou o novo, com o Julgamento dos Raios animado. No pacote, as peças vieram numa escala e os movimentos em outra (12,5 e 20 pontos por metro): sem acerto, asa e chapéu se soltavam do corpo. A cópia do jogo põe as peças na escala do modelo mostrado ao dono (`ESCALA_DAS_PECAS`, em `ferramentas/integrar_aprovados.py`); o arquivo aprovado continua como veio.
@@ -82,7 +82,7 @@ As duas versões do mod foram juntadas: a que tinha telas, Rinha, Mestres e capt
 
 **A Lenda** (pedido do dono, 25/12: *"Quero deixar os lendários como uma aparição extremamente rara, realmente a captura apenas com a batalha é algo muito bom, e dificultar a batalha com ele"* e *"Não numere ele, apenas deixe muito raro de aparecer, e quando aparecer deixe uma mensagem no chat"*). Não é mais uma só por mundo: vem em uma de cada dez tempestades, perto de quem está em selva ou montanha, uma de cada vez. Quando ela desce, todos leem na conversa, e quem está no mesmo mundo lê também para que lado ela está. Ela espera 5 minutos, mesmo se a tempestade acabar antes. Só aceita a Pena depois de vencida, e aí é captura certa. Quem lança um galeto contra ela sem Pena no inventário é avisado uma vez e pode lutar assim mesmo. Perder não a transforma em rival: ela continua ali, e dá para tentar de novo enquanto não vai embora. Na Rinha, ela tem três vezes o Vigor de uma Lenda e muda de canto a cada barra que cai.
 
-**Vozes** (23/12, ideia 10): todas as espécies usam a mesma gravação, cada uma no seu tom (`entidade/Vozes`), grossa nos grandes e fina nos pequenos. O volume das vozes, da bandinha e o botão do canto raro ficam nas **Opções do terreiro** (a fita ♪ do Galetário), e cada jogador mexe no seu. Com muitos galetos juntos, cada um canta menos vezes: dez fazem tanto barulho quanto um.
+**Vozes** (23/12, ideia 10; aprovadas uma a uma em 27/12): cada uma das 24 primeiras espécies tem voz própria, feita do zero por conta (`ferramentas/sons/voz.py`, com uma receita por espécie em `receitas.py`), sem nenhum som gravado de ninguém. São seis sons por espécie: dois chamados à toa, o cocoricó, a dor, a queda e a alegria. As cinco que chegaram em 27/12 também já têm a sua, mas desligada: até o dono ouvir, usam o cacarejo do jogo, cada uma no seu tom. Quem já vale está em `galetocraft_dados/vozes.json`. O volume das vozes, da bandinha e o botão do canto raro ficam nas **Opções do terreiro** (a fita ♪ do Galetário), e cada jogador mexe no seu. Com muitos galetos juntos, cada um canta menos vezes: dez fazem tanto barulho quanto um.
 
 **Aprovado pelo dono em 22/12:** o tamanho de #019 a #024.
 
@@ -1008,6 +1008,16 @@ Não há nota, nem estrela, nem prêmio. A espécie que você ainda não encontr
 A foto não é uma cópia da tela. O jogo guarda a espécie, a pose, o lugar, a hora e o tempo que fazia, e desenha de novo com o modelo aprovado, sobre um fundo pintado: a terra de cada povo dentro das vilas e 14 paisagens fora delas. Por isso um álbum cheio ocupa menos de 16 KB.
 
 **Onde mora cada coisa:** o que vale para cada cena em `foto/Olhar`; o álbum em `foto/Album` (dado do jogador `album`); o estúdio em `foto/Estudio` e `foto/Sessao`; quem fotografa em `vila/Fotografo`; os lugares do largo em `pedidos.json` (`estudio`); os biomas de cada fundo e o alcance da máquina em `galetocraft_dados/foto.json`. A revelação está em `client/foto/Revelar`, e a câmera do estúdio em `client/foto/Enquadramento`. Telas: `TelaRetratista`, `TelaAlbum` e o visor em `client/foto/Visor`. Arte: `ferramentas/gerar_fotografo.py`, `gerar_fundos.py` e `gerar_fotos.py`. Prova no jogo: cena `Fotografo` (`GALETO_FOTO=largo,estudio,grandes,dois,antiga,mato,cenas,album`).
+
+## A história (aprovada em 27/12, versão 0.5.0)
+
+**A manhã em que o galo não cantou** é uma história em oito folhas, nas duas línguas.
+
+1. **Cada Mestre sabe um pedaço.** Quem o vence ouve a folha dele ali mesmo, uma vez só. Dá para pular, e ela espera se você estiver escolhendo um nome de guerra.
+2. **O fim se ouve na Noite dos sete.** O primeiro galeto do seu Bando canta, a roda se cala, e lá do alto alguém responde.
+3. **As folhas ficam no Galetário**, na página da pluma de cada Mestre, para reler quando quiser. Quem já tinha vencido um Mestre antes da 0.5.0 encontra a folha dele lá.
+
+Nada no jogo depende dela, e ela não dá prêmio. **Onde mora:** `mestre/Historia`, `mestre/Resposta` e `client/tela/TelaFolha`; os versos em `ferramentas/idiomas/historia.json`; as gravuras saem de `ferramentas/gerar_historia.py`; a chave que liga e desliga tudo é `galetocraft_dados/historia.json`. Prova no jogo: módulo `Historia`.
 
 ## O que falta
 
