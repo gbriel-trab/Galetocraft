@@ -162,4 +162,22 @@ def persia():
     return c
 
 
-TROFEUS = {"povo_estepe": estepe, "povo_nilo": nilo, "povo_edo": edo, "povo_amanha": amanha, "povo_kassena": kassena, "povo_andes": andes, "povo_fiorde": fiorde, "povo_samoa": samoa, "povo_vietna": vietna, "povo_persia": persia}
+def maia():
+    """A abelha sem ferrão vista de cima: olhos grandes dos lados da cabeça, quatro asas finas abertas e a barriga redonda, listrada e sem ponta."""
+    c = Carimbo()
+    for s in (-1, 1):
+        x = lambda v: 16 + s * v
+        c.forma([(x(3), 11.4), (x(7), 8), (x(11.6), 6), (x(14), 6.4), (x(14.6), 8.6), (x(12.6), 11.4), (x(8), 13.8), (x(3), 14.4)])      # as asas de cima
+        c.forma([(x(3), 16), (x(8), 16.6), (x(11.4), 18.4), (x(11.6), 20.6), (x(9.4), 21.6), (x(6), 20.2), (x(3), 17.6)])                 # as de baixo
+        c.risco([(x(2), 4), (x(3.4), 2), (x(5.4), 1.8)], .9)                                            # a antena
+    c.bola(16, 7, 5.2, 3.3), c.bola(16, 13, 3.8, 4), c.bola(16, 23.4, 5.2, 7)
+    for s in (-1, 1):
+        c.ponto(16 + s * 3 - (1 if s < 0 else 1), 6, 2, 2)                                                                    # os olhos
+        c.risco([(16 + s * 5.4, 12.4), (16 + s * 11.6, 8.6)], .7, 0)
+    c.risco([(13.4, 16.8), (18.6, 16.8)], .9, 0)                      # a cintura
+    for y, l in ((20.6, 5), (24, 5.4), (27.2, 4.2)):                                                          # as listras
+        c.risco([(16 - l, y), (16 + l, y)], 1.2, 0)
+    return c
+
+
+TROFEUS = {"povo_estepe": estepe, "povo_nilo": nilo, "povo_edo": edo, "povo_amanha": amanha, "povo_kassena": kassena, "povo_andes": andes, "povo_fiorde": fiorde, "povo_samoa": samoa, "povo_vietna": vietna, "povo_persia": persia, "povo_maia": maia}

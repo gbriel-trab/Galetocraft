@@ -365,6 +365,29 @@ def persia(m):
     beira(p, roma), franja(m, [claro, roma], 4)
 
 
+def maia(m):
+    """Uma mesa de pedra caiada com faixa vermelha e o pano branco bordado de flor."""
+    cal, faixa, branco, verde = "#E4DFD0", "#A8342C", "#F7F3E8", "#3F8E46"
+    flores = ("#C8322E", "#2F62B0", "#E46A93", "#EDB52E", "#7C4AA0", "#E8792E")
+
+    def bloco(q):
+        q.pintar(cal, "pedra")
+        for lado in LADOS:
+            for x in range(14):
+                q.ponto(lado, x, 1, faixa), q.ponto(lado, x, 6, faixa)
+                for y in (2, 3, 4, 5):                                             # a treliça de pedra
+                    q.ponto(lado, x, y, tom(cal, -0.24) if (x + y) % 4 == 0 or (x - y) % 4 == 0 else tom(cal, 0.06))
+    base(m, bloco)
+    p = pano(m).pintar(branco, "linho")
+    for i, (x0, y0) in enumerate(((2, 2), (6, 2), (11, 2), (2, 6), (11, 6), (2, 11), (6, 11), (11, 11))):
+        cor = flores[i % 6]
+        for x in range(3):
+            for y in range(3):
+                p.ponto("cima", x0 + x, y0 + y, tom(cor, 0.5) if x == y == 1 else tom(cor, -0.14) if (x + y) % 2 == 0 else cor)
+        p.ponto("cima", x0 + 3, y0 + 1, verde) if x0 < 11 else p.ponto("cima", x0 - 1, y0 + 1, verde)
+    beira(p, "#C8322E"), franja(m, [branco, "#2F62B0"], 4)
+
+
 def fazenda(m):
     """Caixote de feira e pano de chita."""
     fundo = "#E2B33C"

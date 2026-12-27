@@ -588,6 +588,7 @@ Os seis jeitos de construir da seção "Vilas e cidades" continuam no jogo, mas 
 | Samoa | as ilhas de Samoa, hoje | praia | fale redondo e fale comprido, casas de palha sem parede em cima de pedra preta, em volta de um gramado; forno de pedra, taro, campo de kilikiti e uma canoa dupla de vela em bico | Peixe na Folha: Respiração Aquática |
 | Vietnã | o Vietnã, hoje | selva, pântano e manguezal | casa-tubo com loja na rua e pátio no meio, casa de três vãos, casa de estacas da serra e casa de folha do delta, embaixo de lanternas de seda; arrozal em degraus, lago de lótus com teatro de bonecos na água e uma roda d'água de bambu | Phở: Visão Noturna |
 | Pérsia | o planalto do Irã | deserto e terras áridas | casa de pátio com torrinha de vento, casa vermelha de barro com balcão de madeira, casa da chuva e tenda preta dos pastores, ligadas por uma rua de arcos; torre de vento de 34 blocos em cima de um tanque, torre dos pombos, romãs e açafrão | Sangak: Queda Lenta |
+| Yucatán | os maias de hoje | selva e clareira da selva | casa oval de vara e barro com telhado alto de palma, casa de pedra caiada com pátio e paiol de milho, ligadas pela estrada branca; arco com duas casinhas em cima, poço de água azul, milpa, cacau e abelha sem ferrão | Chocolate da Mata: Força |
 | Vila do Amanhã | o futuro | ilha de cogumelos e, mais rara, planície e campo de girassóis | casa impressa em terra, prédio-bosque, estufa, bonde e uma árvore que recolhe sol; nenhuma porta tem degrau | Sorvete de Névoa: Invisibilidade |
 
 - **Gente:** cada povo tem de dez a doze pessoas desenhadas, de várias idades e tons de pele, e sessenta nomes. Os bons-dias, as conversas, o nome das vilas e o das lojas são daquele povo. Em toda vila há também quem veio de outro lugar.
@@ -854,7 +855,7 @@ De oito em oito noites, a mesma do céu do Minecraft.
 - **Os três da noite saem em dobro:** Vagaló, Cabacocó e Sirenocó.
 - **Pena dourada:** 1 em cada 50 nascidos nessa noite, em vez de 1 em 100.
 - **O mato canta:** quem dorme acorda para cantar para a lua.
-- **As vilas não se recolhem cedo:** a gente fica na rua até quase meia-noite, com lanterna na mão, e as janelas demoram a apagar. Cada povo tem a sua: cobre na Estepe, tocha no Nilo, papel no Japão antigo, luz do mar no Amanhã, cabaça acesa nos Kassena, ferro nos Andes, lume azul no Fiorde, concha acesa em Samoa, lanterna verde no Vietnã, lanterna de cobre azulado na Pérsia.
+- **As vilas não se recolhem cedo:** a gente fica na rua até quase meia-noite, com lanterna na mão, e as janelas demoram a apagar. Cada povo tem a sua: cobre na Estepe, tocha no Nilo, papel no Japão antigo, luz do mar no Amanhã, cabaça acesa nos Kassena, ferro nos Andes, lume azul no Fiorde, concha acesa em Samoa, lanterna verde no Vietnã, lanterna de cobre azulado na Pérsia, lanterna de cobre gasto no Yucatán.
 
 ### A revoada
 
@@ -877,7 +878,7 @@ O celeiro da vila amanheceu vazio. Foi o Trio do Papo Furado: três trapalhões,
 **Quem são:** Shirin (alta, brava, de casacão verde-azulado, com um Espinhocó), Otto (o que carrega o saco, com um Libelocó) e Ndidi (a chefe, com o mapa e um Frankocó). Cada um vem de um canto do mundo.
 
 1. **O pedido:** no dia deles, em toda vila que alguém visita, quem cuida do celeiro fica no largo chamando quem passa. "Hoje não" também é resposta, e encerra o assunto até a próxima vez.
-2. **A trilha:** quem topa vê o grão que caiu do saco, da porteira da vila até o esconderijo, de 60 a 120 blocos. Não é item, não é bloco e não aparece no mapa: a graça é seguir com os olhos. O que cada vila guarda muda com o povo: batata nos Andes, lentilha no Nilo, arroz no Japão antigo, sorgo nos Kassena, cevada na Estepe, ervilha no Fiorde, taro em Samoa, semente de lótus no Vietnã, semente de romã na Pérsia, grão-de-bico no Amanhã.
+2. **A trilha:** quem topa vê o grão que caiu do saco, da porteira da vila até o esconderijo, de 60 a 120 blocos. Não é item, não é bloco e não aparece no mapa: a graça é seguir com os olhos. O que cada vila guarda muda com o povo: batata nos Andes, lentilha no Nilo, arroz no Japão antigo, sorgo nos Kassena, cevada na Estepe, ervilha no Fiorde, taro em Samoa, semente de lótus no Vietnã, semente de romã na Pérsia, milho roxo no Yucatán, grão-de-bico no Amanhã.
 3. **O plano infalível:** os três contam o plano, um por vez, e a tela mostra o desenho dele e a única regra que ele muda. São oito, em rodízio, sem repetir em seguida:
 
 | Plano | O que muda na Rinha |

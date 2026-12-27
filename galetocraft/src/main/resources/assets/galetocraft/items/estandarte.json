@@ -432,6 +432,13 @@
 				}
 			},
 			{
+				"when": "povo_maia",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/povo_maia"
+				}
+			},
+			{
 				"when": "galeto_alvorante",
 				"model": {
 					"type": "minecraft:model",

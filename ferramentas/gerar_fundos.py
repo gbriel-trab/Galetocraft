@@ -346,6 +346,17 @@ def persia(l):
 
 
 @lugar
+def maia(l):
+    l.terra("#86ab48", "#a3bd58", altura=lambda x, z: 0.14 * nuvem(x * 0.45, z * 0.45, 4, 9) + 0.4 * suave(18, 40, z), verde=("#578f3e", 0.5), zs=(-4, 70), xs=(-40, 40))
+    l.casa("maia", "arco_das_duas_casas", 5.8, 15.5, -14, alto=9.2)
+    l.casa("maia", "casa_e_cozinha", -5.8, 9.4, 14, alto=4.9)
+    l.serras = [(3.0, 1.3, 0.2, "#4c8a4e", "#86b478", 13)]
+    l.matos(34, ("#a8c25a", "#5f9440"))
+    l.matos(18, ("#94ac58", "#5c8048"), FLORZINHA, flor="#f0862e", miolo="#f8e070", larg=(0.45, 0.7))
+    l.olhar()
+
+
+@lugar
 def fazenda(l):
     l.terra("#c08a55", "#cf9f68", verde=("#8aa24a", 0.44), zs=(-4, 34), xs=(-22, 22))
     l.casa("fazenda", "paiol", 5.0, 12, -12, alto=6.8)
