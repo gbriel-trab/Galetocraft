@@ -83,7 +83,7 @@ A lista de todos os golpes para escolher está no [COMBATE.md](COMBATE.md).
 | Campo | Hoje | O seu |
 |---|---|---|
 | Lugares | montanhas e selva de bambu | |
-| Horário | dia | |
-| Clima | céu limpo | |
-| Chance de aparecer | 3% por minuto perto de cada jogador | |
-| Frase do Galetário | Rei da nuvem dourada: cruza picos e bambuzais em dias de céu limpo. Encontro raro. | |
+| Horário | dia | dia, quando o céu abre depois da tempestade |
+| Clima | céu limpo | logo que uma tempestade termina |
+| Chance de aparecer | 3% por minuto perto de cada jogador | uma em cada dez tempestades que terminam de dia. Nível 80, aviso no chat, espera 5 minutos e só aceita a Pena depois de vencido, como toda Lenda. Só para quem tem um galeto de nível 50 ou mais (**sugestão, falta o dono confirmar**) |
+| Frase do Galetário | Rei da nuvem dourada: cruza picos e bambuzais em dias de céu limpo. Encontro raro. | Rei da nuvem dourada: quando a tempestade vai embora, ele desce para ver se sobrou alguém à altura. |
