@@ -546,7 +546,7 @@ def hidromorfos(larg, alt):
 def fitomorfos(larg, alt):
     """Onde a caatinga encosta na mata: mandacaru de um lado, árvore e samambaia do outro."""
     c = Cena()
-    quem = ((-1.55, 0.9, 1.0), (2.0, 0.2, 0.7), (2.0, -0.7, 0.55), (-0.3, -1.1, 0.8), (0.98, -1.5, 0.8))
+    quem = ((-1.95, 0.9, 1.0), (2.35, 0.2, 0.7), (2.35, -0.7, 0.55), (-1.05, -1.1, 0.8), (1.35, -1.5, 0.8), (0.4, -0.2, 0.8))
 
     def altura(x, z):
         return 0.28 * nuvem(x * 0.7 + 3, z * 0.7, 14, 2) + 0.12 * suave(1.5, 4, z) * 3
@@ -558,10 +558,11 @@ def fitomorfos(larg, alt):
         return mistura(np.broadcast_to(terra, (*x.shape, 3)), relva, np.floor(t * 4) / 4) * (0.85 + 0.3 * nuvem(x * 4, z * 4, 9, 2))[..., None]
     chao(c, (-5.5, 5.5), (-3.2, 7), altura, tinta)
     y0 = lambda x, z: float(altura(*pilha(x, z)))
-    c.galeto("cabacoco", -1.45, y0(-1.5, 0.9), 0.9, giro=12, clipe="cantar", t=0.3)
-    c.galeto("esporoco", 2.0, y0(2.0, 0.2) + 0.06, 0.2, giro=-4, clipe="cantar", t=0.3, tamanho=1.2)
-    c.galeto("castoroco", -0.3, y0(-0.35, -0.7), -1.1, giro=8, clipe="cantar", t=0.3)
-    c.galeto("espinhoco", 0.98, y0(0.98, -1.5), -1.5, giro=-10, clipe="cantar", t=0.3, tamanho=0.96)
+    c.galeto("cabacoco", -1.95, y0(-1.95, 0.9), 0.9, giro=12, clipe="cantar", t=0.3)
+    c.galeto("esporoco", 2.35, y0(2.35, 0.2) + 0.06, 0.2, giro=-4, clipe="cantar", t=0.3, tamanho=1.2)
+    c.galeto("castoroco", -1.0, y0(-1.0, -0.8), -1.1, giro=8, clipe="cantar", t=0.3)
+    c.galeto("espinhoco", 1.4, y0(1.4, -1.5), -1.5, giro=-12, clipe="cantar", t=0.3, tamanho=0.96)
+    c.galeto("esporacus", 0.4, y0(0.4, -0.1), 0.0, giro=-14, clipe="exibir", t=0.3)
     mandacaru(c, -3.35, 0.1, 2.0, 3.0, ((1.0, 90, 0.35, 1.3), (1.45, -90, 0.3, 1.1)), 3, flor="#e8455a")
     mandacaru(c, -4.3, 0.1, 3.6, 3.7, ((1.5, 90, 0.3, 1.5), (1.9, -80, 0.3, 1.0)), 9, flor="#f7e9d0")
     tronco(c, ((3.1, 0, 2.6), (3.0, 1.3, 2.5), (2.8, 2.4, 2.4), (2.3, 3.4, 2.5)), 0.62, 0.34, "#6b4a30", 2)
@@ -579,7 +580,7 @@ def fitomorfos(larg, alt):
     planta(c, -2.75, y0(-2.75, -0.5), -0.6, agv, 0.95, 10)
     planta(c, -2.35, y0(-2.35, -1.8), -1.9, agv, 0.6, 40)
     pedra(c, -3.4, 0.2, 0.7, (0.5, 0.35, 0.4), "#9a8468", 8, lado=0.12)
-    cam = Camera((0.1, 1.75, -8.2), (0.1, 1.42, 0), 27.5, larg, alt)
+    cam = Camera((0.1, 1.75, -8.2), (0.1, 1.42, 0), 31, larg, alt)
     ceu = Ceu([(-2, "#f4e6b0"), (6, "#e9e8b8"), (12, "#b7dcb4"), (22, "#6fb8a4")], nuvens=((9, 5, 0.12, 0.48, "#fffbe8", "#c9d8a8", 41),),
               serras=((3.4, 1.6, 0.10, "#7fa884", "#a3bf8c", 9), (2.2, 1.2, 0.16, "#5d8a5c", "#7ea364", 3)))
     luz = dict(sol=(-0.5, 0.62, -0.75), cor_sol=(1.02, 0.92, 0.66), ceu=(0.50, 0.58, 0.50), chao=(0.36, 0.34, 0.22), centro=(0, 1.2, 1.5), raio=7,
@@ -633,9 +634,12 @@ def galiformes(larg, alt):
         base = mistura(np.broadcast_to(cor("#c98a50"), (*x.shape, 3)), cor("#e3b376"), suave(0.35, 0.65, n))
         return mistura(base, cor("#8fa045"), suave(2.4, 3.4, z + n * 2 - 1) * 0.9) * (0.88 + 0.24 * nuvem(x * 5, z * 5, 9, 2))[..., None]
     chao(c, (-6, 6), (-3.4, 8), altura, tinta)
-    c.galeto("cocorvolt", -0.1, 0.06, 0.8, giro=-8, clipe="cantar", t=0.3, tamanho=0.98)
-    c.galeto("cocorion", -1.75, 0.06, -0.2, giro=18, clipe="briga", t=0.3, tamanho=1.08)
-    c.galeto("faiscoco", 1.55, 0.06, -0.5, giro=-22, clipe="cantar", t=0.3, tamanho=1.2)
+    c.galeto("cocorvolt", 0.3, 0.06, 1.3, giro=-6, clipe="cantar", t=0.3, tamanho=0.98)
+    c.galeto("cocorion", -2.8, 0.06, 0.0, giro=20, clipe="briga", t=0.3, tamanho=1.08)
+    c.galeto("alvorante", -1.45, 0.06, 0.7, giro=12, clipe="cantar", t=0.3)
+    c.galeto("faiscoco", 2.95, 0.06, 0.0, giro=-24, clipe="cantar", t=0.3, tamanho=1.15)
+    c.galeto("garnaparte", -0.1, 0.06, -1.3, giro=6, clipe="exibir", t=0.3, tamanho=1.05)
+    c.galeto("esporacus", 1.7, 0.06, -0.3, giro=-14, clipe="exibir", t=0.3)
     # a cerca de varas
     r = np.random.default_rng(4)
     for x in np.arange(-5.2, 5.4, 0.29):
@@ -658,21 +662,21 @@ def galiformes(larg, alt):
     copa(c, -3.5, 2.5, 4.7, (1.9, 0.85, 1.2), "#6a9a3c", 6, pontos="#d9d15a")
     # milho no chão, um pote de barro
     for _ in range(46):
-        x, z = r.normal(0.1, 0.9), r.normal(-1.7, 0.32)
+        x, z = r.normal(0.1, 1.2), r.normal(-1.95, 0.25)
         c.caixa((x, float(altura(*pilha(x, z))) + 0.03, z), (0.075, 0.06, 0.065), cor(("#f6c945", "#eab02e", "#ffdc72")[r.integers(3)]), (0, r.uniform(0, 90), 0))
     for y, l in ((0.09, 0.34), (0.22, 0.5), (0.36, 0.56), (0.5, 0.46), (0.6, 0.3), (0.67, 0.38)):
-        c.caixa((2.75, y, 0.9), (l, 0.15, l), cor("#b5643a"), graos=12, sorte=r)
+        c.caixa((3.75, y, 1.1), (l, 0.15, l), cor("#b5643a"), graos=12, sorte=r)
     verde = mato(CAPIM, {"a": "#b9bf4f", "b": "#7f9440"})
     canteiro(c, r, 34, (-4.4, 4.4), (1.4, 4), altura, (verde,), (0.35, 0.6))
     canteiro(c, r, 10, (-3, -2), (-2.4, 0.6), altura, (verde,), (0.3, 0.45))
-    cam = Camera((0, 1.62, -8.4), (0, 1.42, 0), 27, larg, alt)
+    cam = Camera((0, 1.62, -8.4), (0, 1.42, 0), 32.5, larg, alt)
     ceu = Ceu([(-2, "#ffb35c"), (4, "#ffc873"), (8, "#ffe1a0"), (13, "#cfe0b8"), (22, "#6bb6ae")],
               disco=(-1.5, 7.2, 2.5, "#fff3c4", "#ffae4a", 4, False),
               nuvens=((8, 3, 0.11, 0.46, "#fff2d0", "#f29a5c", 19), (14, 4, 0.12, 0.50, "#fffbe8", "#e9c08c", 33)),
               serras=((3.2, 1.4, 0.11, "#c98a5e", "#dba56e", 8), (2.2, 1.0, 0.16, "#8f8a4c", "#a9a55a", 13)))
     luz = dict(sol=(0.62, 0.62, -0.62), cor_sol=(1.02, 0.82, 0.55), ceu=(0.50, 0.50, 0.48), chao=(0.44, 0.34, 0.24), centro=(0, 1.2, 1.5), raio=7,
                contra=((-0.4, 0.5, 0.7), (0.55, 0.36, 0.14)), nevoa=(cor("#ffd58c"), 11, 20, 0.35),
-               lampioes=((1.45, 0.75, -1.3, (0.9, 0.5, 0.15), 0.5),))
+               lampioes=((2.4, 0.75, -0.9, (0.9, 0.5, 0.15), 0.5),))
     im, g, P = iluminar(c, cam, luz, ceu(cam.raios()))
     return im, g, {}
 
@@ -689,11 +693,12 @@ def couracados(larg, alt):
         base = mistura(np.broadcast_to(cor("#a98f74"), (*x.shape, 3)), cor("#d3b793"), suave(0.35, 0.65, n))
         return mistura(base, cor("#c9743c"), suave(0.60, 0.66, nuvem(x * 1.6 + 9, z * 1.6, 16, 3)) * 0.5) * (0.86 + 0.28 * nuvem(x * 5, z * 5, 9, 2))[..., None]
     chao(c, (-7.5, 7.5), (-3.2, 8), altura, tinta)
-    c.galeto("quartzalo", -1.18, 0.5, 1.15, giro=14, clipe="cantar", t=0.3, tamanho=1.12)
-    c.galeto("carangoco", 1.25, 0.5, 1.15, giro=-12, clipe="exibir", t=0.3, tamanho=1.12)
+    c.galeto("quartzalo", -1.5, 0.5, 1.15, giro=14, clipe="cantar", t=0.3, tamanho=1.12)
+    c.galeto("carangoco", 1.6, 0.5, 1.15, giro=-12, clipe="exibir", t=0.3, tamanho=1.12)
     c.galeto("taturico", -2.4, 0.08, -0.5, giro=20, clipe="exibir", t=0.3, tamanho=1.05)
     c.galeto("espinhoco", 2.45, 0.08, -0.5, giro=-22, clipe="cantar", t=0.3, tamanho=1.05)
     c.galeto("salambrasa", 0.05, 0.08, -0.7, giro=-4, clipe="exibir", t=0.3, tamanho=1.12)
+    c.galeto("kintsugema", 0.05, 0.5, 1.7, giro=6, clipe="exibir", t=0.3, tamanho=1.08)
     pedra(c, -4.7, 1.2, 4.4, (1.7, 1.6, 1.5), "#c09a80", 3, lado=0.15, rugas=0.05)
     pedra(c, 4.5, 1.05, 4.6, (1.75, 1.35, 1.5), "#b8937a", 9, lado=0.15, rugas=0.05)
     pedra(c, 3.8, 2.75, 4.7, (0.95, 0.62, 0.9), "#caa58a", 12, lado=0.14, rugas=0.05)
@@ -778,7 +783,7 @@ rr.rrrrrr..r.r....
 def arcanos(larg, alt):
     """Debaixo da lua cheia, entre pedras antigas pintadas: quem mexe com mistério acende a noite."""
     c = Cena()
-    quem = ((-1.75, 1.0, 1.1), (0.75, 1.1, 0.8), (-0.45, -0.6, 0.7), (1.75, -0.7, 0.8))
+    quem = ((-2.6, 1.0, 1.1), (-0.65, 1.7, 0.8), (1.0, 1.4, 0.8), (-1.5, -0.8, 0.7), (2.7, 0.0, 0.8), (0.1, -1.0, 0.8), (1.6, -0.9, 0.8))
 
     def altura(x, z):
         return 0.16 * nuvem(x * 0.8, z * 0.8, 4, 2) + 0.3 * suave(2, 5, z)
@@ -788,10 +793,13 @@ def arcanos(larg, alt):
         base = mistura(np.broadcast_to(cor("#6f6a58"), (*x.shape, 3)), cor("#9a8f74"), suave(0.35, 0.65, n))
         return mistura(base, cor("#5f7a48"), suave(0.50, 0.60, nuvem(x * 1.1 + 9, z * 1.1, 16, 3))) * (0.86 + 0.28 * nuvem(x * 5, z * 5, 9, 2))[..., None]
     chao(c, (-6, 6), (-3.4, 7), altura, tinta)
-    c.galeto("cabacoco", -1.6, 0.1, 0.9, giro=12, clipe="cantar", t=0.3)
-    c.galeto("renacoco", 0.72, 0.1, 0.9, giro=-10, clipe="exibir", t=0.3)
-    c.galeto("pirococo", 1.95, 0.1, -0.6, giro=-16, clipe="exibir", t=0.3, tamanho=1.02)
-    c.galeto("quartzalo", -0.35, 0.08, -0.9, giro=8, clipe="cantar", t=0.3, tamanho=1.0)
+    c.galeto("cabacoco", -2.6, 0.1, 0.9, giro=14, clipe="cantar", t=0.3)
+    c.galeto("alvorante", -0.65, 0.1, 1.7, giro=8, clipe="exibir", t=0.3)
+    c.galeto("renacoco", 1.0, 0.1, 1.4, giro=-10, clipe="exibir", t=0.3)
+    c.galeto("pirococo", 2.75, 0.1, 0.0, giro=-16, clipe="exibir", t=0.3, tamanho=1.02)
+    c.galeto("quartzalo", -1.5, 0.08, -0.9, giro=12, clipe="cantar", t=0.3, tamanho=1.0)
+    c.galeto("kintsugema", 0.0, 0.08, -1.0, giro=4, clipe="exibir", t=0.3)
+    c.galeto("karakanto", 1.55, 0.08, -0.9, giro=-24, clipe="cantar", t=0.3)
     desenho = mato(RUPESTRE, {"r": "#c9553a"})
     r = np.random.default_rng(8)
     for x, z, l, h, g, risco in ((-3.75, 2.6, 1.3, 3.3, 12, True), (3.55, 2.6, 1.35, 3.6, -10, True), (1.9, 4.6, 0.9, 2.3, -4, True), (-1.9, 5.0, 0.9, 2.0, 6, False), (-0.2, 5.4, 0.8, 1.6, 2, False)):
@@ -808,7 +816,7 @@ def arcanos(larg, alt):
     verde, flor = mato(CAPIM, {"a": "#7fa05a", "b": "#4c7348"}), mato(FLORZINHA, {"a": "#7fa05a", "b": "#4c7348", "f": "#f7ead0", "m": "#f3c14b"})
     canteiro(c, r, 46, (-4.4, 4.4), (-2.2, 3.4), altura, (verde, verde, flor), (0.3, 0.5), quem)
     mandacaru(c, 4.15, 0.2, 4.0, 2.7, ((1.0, 90, 0.3, 1.0), (1.3, -90, 0.3, 0.9)), 3, flor="#f7e9d0", verde="#4f7350")
-    cam = Camera((0, 1.5, -8.6), (0, 1.95, 0), 33, larg, alt)
+    cam = Camera((0, 1.6, -8.9), (0, 1.75, 0), 36, larg, alt)
     ceu = Ceu([(-2, "#3f5a54"), (4, "#33504f"), (10, "#23403f"), (20, "#182c33"), (30, "#0e1822")],
               disco=(-0.4, 14.2, 4.6, "#fff0c2", "#c9b67a", 5, True), estrelas=0.34,
               nuvens=((5.4, 1.7, 0.12, 0.50, "#8fa48a", "#3b5753", 9), (20.5, 2.2, 0.10, 0.48, "#7f9484", "#2c4547", 22)),
@@ -851,15 +859,16 @@ def zoomorfos(larg, alt):
     c.galeto("morcegalo", 0.95, 3.52, 1.8, giro=8, clipe="cantar", t=0.3, tamanho=0.98, tomba=(0, 180))
     c.galeto("mariposoco", -2.05, 1.95, 1.3, giro=16, clipe="exibir", t=0.3, tamanho=0.92, tomba=(0, -5))
     c.galeto("libeloco", 2.55, 1.75, 1.0, giro=-24, clipe="exibir", t=0.3, tamanho=1.0, tomba=(0, 6))
-    c.galeto("castoroco", -0.55, 0.66, 1.5, giro=6, clipe="cantar", t=0.3, tamanho=1.08)
-    c.galeto("carangoco", 1.45, 0.66, 1.4, giro=-12, clipe="exibir", t=0.3, tamanho=0.98)
+    c.galeto("castoroco", -0.95, 0.66, 1.4, giro=8, clipe="cantar", t=0.3, tamanho=1.08)
+    c.galeto("karakanto", 0.42, 0.66, 2.0, giro=-26, clipe="cantar", t=0.3, tamanho=1.05)
+    c.galeto("carangoco", 1.75, 0.66, 1.3, giro=-12, clipe="exibir", t=0.3, tamanho=0.98)
     c.galeto("taturico", -2.15, 0.26, -0.35, giro=20, clipe="exibir", t=0.3, tamanho=0.98)
     c.galeto("salambrasa", 2.2, 0.26, -0.4, giro=-20, clipe="exibir", t=0.3, tamanho=1.05)
     c.galeto("axococo", 0.1, 0.18, -1.0, giro=-6, clipe="cantar", t=0.3, tamanho=1.02)
     r = np.random.default_rng(6)
     verde, flor = mato(CAPIM, {"a": "#a9c24c", "b": "#628f35"}), mato(FLORZINHA, {"a": "#9cb84a", "b": "#628f35", "f": "#f7ead0", "m": "#e8a03a"})
     canteiro(c, r, 60, (-4.6, 4.6), (-1.6, 4), altura, (verde, verde, flor, mato(SAMAMBAIA, {"a": "#9ccc52", "b": "#558f3a"})), (0.32, 0.58),
-             ((-0.55, 1.5, 1), (1.45, 1.4, 1), (-2.15, -0.35, 1.1), (2.2, -0.4, 1.1), (0.1, -1, 0.75)))
+             ((-0.95, 1.4, 1), (0.42, 2.0, 0.8), (1.75, 1.3, 1), (-2.15, -0.35, 1.1), (2.2, -0.4, 1.1), (0.1, -1, 0.75)))
     mandacaru(c, 4.2, 0.6, 3.6, 2.6, ((0.9, 90, 0.3, 1.0), (1.2, -90, 0.3, 0.9)), 3, flor="#e8455a")
     pedra(c, 3.7, 0.2, 0.9, (0.6, 0.42, 0.5), "#a08a6c", 8, lado=0.12, musgo="#7f9a45")
     pedra(c, -3.6, 0.0, -1.4, (0.45, 0.3, 0.4), "#a08a6c", 5, lado=0.12, musgo="#7f9a45")

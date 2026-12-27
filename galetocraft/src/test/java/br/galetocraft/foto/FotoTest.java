@@ -241,7 +241,7 @@ class FotoTest {
 			figura("enfeites", e, "enfeites");
 	}
 
-	/** Os 24 em todas as poses, mais a cara de perto; e em toda foto o galeto aparece por cima da terra. */
+	/** Todos em todas as poses, mais a cara de perto; e em toda foto o galeto aparece por cima da terra. */
 	@Test
 	void todaFotoSeRevela() {
 		final List<String> terras = Stream.concat(DadosDaVila.estilos().stream().sorted(), Fundos.doMato().stream()).toList();
