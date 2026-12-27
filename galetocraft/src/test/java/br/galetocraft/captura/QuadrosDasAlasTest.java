@@ -27,15 +27,15 @@ import br.galetocraft.texto.Textos.Lingua;
 
 /** Os quadros das alas: quem é de cada turma, quando ela se completa e se cada quadro tem a pintura dele. */
 class QuadrosDasAlasTest {
-	/** O cartão que o dono aprovou, ala por ala. */
+	/** O cartão que o dono aprovou, ala por ala, mais os cinco de 27/12. */
 	private static final Map<String, Set<String>> TURMAS = Map.of(
-			"arcanos", Set.of("pirococo", "quartzalo", "renacoco", "cabacoco"),
+			"arcanos", Set.of("pirococo", "quartzalo", "renacoco", "cabacoco", "karakanto", "alvorante", "kintsugema"),
 			"hidromorfos", Set.of("cocorrego", "axococo", "sirenoco"),
 			"colossais", Set.of("cocorrego", "cocorak", "frankoco"),
-			"fitomorfos", Set.of("esporoco", "espinhoco", "castoroco", "cabacoco"),
-			"galiformes", Set.of("cocorion", "cocorvolt", "faiscoco"),
-			"couracados", Set.of("taturico", "espinhoco", "salambrasa", "quartzalo", "carangoco"),
-			"zoomorfos", Set.of("taturico", "axococo", "vagalo", "morcegalo", "salambrasa", "carangoco", "libeloco", "castoroco", "mariposoco"),
+			"fitomorfos", Set.of("esporoco", "espinhoco", "castoroco", "cabacoco", "esporacus"),
+			"galiformes", Set.of("cocorion", "cocorvolt", "faiscoco", "garnaparte", "alvorante", "esporacus"),
+			"couracados", Set.of("taturico", "espinhoco", "salambrasa", "quartzalo", "carangoco", "kintsugema"),
+			"zoomorfos", Set.of("taturico", "axococo", "vagalo", "morcegalo", "salambrasa", "carangoco", "libeloco", "castoroco", "mariposoco", "karakanto"),
 			"aligeros", Set.of("vagalo", "morcegalo", "libeloco", "mariposoco", "sirenoco"));
 
 	private static Descobertas capturados(String... ids) {
@@ -58,7 +58,7 @@ class QuadrosDasAlasTest {
 			final Set<String> ids = new HashSet<>();
 			for (Especie e : a.turma())
 				assertTrue(ids.add(e.id()), a.slug() + " tem " + e.id() + " duas vezes");
-			assertTrue(ids.size() >= 3 && ids.size() <= 9, a.slug() + ": " + ids.size());
+			assertTrue(ids.size() >= 3 && ids.size() <= 10, a.slug() + ": " + ids.size());
 			veio.put(a.slug(), ids);
 		}
 		assertEquals(TURMAS, veio);

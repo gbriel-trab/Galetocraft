@@ -74,7 +74,7 @@ class TimeGalistaTest {
 				vistos.add(g.especie());
 				assertTrue(Set.of("Comum", "Raro").contains(especie(g).raridade()), g.especie());
 			}
-		assertEquals(12, vistos.size(), "todo Caipira e Raçudo tem a sua vez: " + vistos);
+		assertEquals(15, vistos.size(), "todo Caipira e Raçudo tem a sua vez: " + vistos);
 
 		int comCampeao = 0, primeiro = 0;
 		for (int i = 0; i < 2000; i++) {

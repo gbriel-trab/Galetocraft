@@ -132,7 +132,7 @@ import net.minecraft.world.phys.Vec3;
  * mouse: o Tab para em tudo o que se toca ou se lê, as quatro setas chegam aos mesmos lugares, e nada sai da janela, nem a dica.
  * Depois, os costumes que valem em todas: a seta na beira de uma lista, a caixa de escrever, o Shift, o Plantel sem mouse.
  * <p>
- * GALETO_TELAS=mestre,troca… abre só estas (e "costumes", a segunda parte).
+ * GALETO_TELAS=mestre,troca… abre só estas (e "costumes", a segunda parte); GALETO_LINGUA=pt (ou en) fica só nesta língua.
  */
 public final class TelasCena implements CenaNoJogo {
 	private static final List<String> SO = List.of(System.getenv().getOrDefault("GALETO_TELAS", "").split(","));
@@ -148,7 +148,7 @@ public final class TelasCena implements CenaNoJogo {
 		palco.chegar();
 		palco.acordar(16);
 		encher();
-		for (String l : List.of("pt", "en")) {
+		for (String l : List.of(System.getenv().getOrDefault("GALETO_LINGUA", "pt,en").split(","))) {
 			lingua = l;
 			final String antes = palco.lingua(l.equals("pt") ? "pt_br" : "en_us");
 			gente();
@@ -276,12 +276,19 @@ public final class TelasCena implements CenaNoJogo {
 		tela("nota", () -> new TelaNota(null, new Notas.Nota(Level.OVERWORLD, new BlockPos(10, -60, 10), "Pântano", 2), true));
 	}
 
+	/** As folhas do álbum, na ordem. */
+	private static final List<String> FOLHAS = List.of("retratos", "retratos2", "cenas", "rolo");
+
 	private void doLivro() {
 		tela("livro_comeco", () -> new TelaGaletario(0));
 		palco.fazerNoCliente(mc -> Opcoes.compadre(false));
 		tela("livro_sem_compadre", () -> new TelaGaletario(0));
 		palco.fazerNoCliente(mc -> Opcoes.compadre(true));
-		tela("livro_especies", () -> new TelaGaletario(1));
+		for (int i = 0; i < palco.noCliente(mc -> TelaGaletario.testeFolha()[1]); i++) {
+			final int folha = i;
+			tela("livro_especies" + (i == 0 ? "" : i + 1), () -> new TelaGaletario(1), t -> TelaGaletario.testeFolha(folha));
+		}
+		palco.fazerNoCliente(mc -> TelaGaletario.testeFolha(0));
 		tela("livro_golpes", () -> new TelaGaletario(2), t -> ((TelaGaletario) t).selecionarGolpe("G067"));
 		tela("livro_plumas", () -> new TelaGaletario(3));
 		plumas(Plumas.MESTRES.size());
@@ -295,6 +302,13 @@ public final class TelasCena implements CenaNoJogo {
 		tela("recados", TelaRecados::new);
 		tela("cartela", TelaCartela::new);
 		tela("alas", TelaAlas::new);
+		final int maior = palco.noCliente(mc -> {
+			final var alas = br.galetocraft.captura.QuadrosDasAlas.alas();
+			return alas.indexOf(alas.stream().max(java.util.Comparator.comparingInt(a -> a.turma().size())).orElseThrow());
+		});
+		palco.fazerNoCliente(mc -> TelaAlas.testeEscolher(maior));
+		tela("alas_cheia", TelaAlas::new);
+		palco.fazerNoCliente(mc -> TelaAlas.testeEscolher(0));
 		tela("estandarte", TelaEstandarte::new);
 	}
 
@@ -429,10 +443,8 @@ public final class TelasCena implements CenaNoJogo {
 			AcessoAlbum.por(p, List.of(velha));
 		});
 		palco.esperar(4);
-		for (int folha = 0; folha < 3; folha++) {
-			final int qual = folha;
-			tela("album_novo_" + folha, () -> TelaAlbum.teste(qual, null, false));
-		}
+		for (String folha : FOLHAS)
+			tela("album_novo_" + folha, () -> TelaAlbum.teste(folha, null, false));
 		palco.fazerNoServidor(p -> {
 			final List<Foto> cheio = new ArrayList<>();
 			for (Especie e : DadosGaletocraft.get().especies())
@@ -442,11 +454,9 @@ public final class TelasCena implements CenaNoJogo {
 			AcessoAlbum.por(p, cheio);
 		});
 		palco.esperar(4);
-		for (int folha = 0; folha < 3; folha++) {
-			final int qual = folha;
-			tela("album_cheio_" + folha, () -> TelaAlbum.teste(qual, null, false));
-		}
-		tela("album_foto", mc -> TelaAlbum.teste(2, Album.de(mc.player).rolo().getFirst(), true));
+		for (String folha : FOLHAS)
+			tela("album_cheio_" + folha, () -> TelaAlbum.teste(folha, null, false));
+		tela("album_foto", mc -> TelaAlbum.teste("rolo", Album.de(mc.player).rolo().getFirst(), true));
 		palco.fazerNoServidor(Estudio::testeEsquecer);
 		palco.esperar(3);
 	}
@@ -497,6 +507,7 @@ public final class TelasCena implements CenaNoJogo {
 		tela("balanca_bateu", () -> TelaBalanca.teste(abrir, g, new Balanca.Pesou(g.id(), 2249, true, false, minha), false));
 		tela("balanca_ainda", () -> TelaBalanca.teste(abrir, g, new Balanca.Pesou(g.id(), 2249, false, false, minha), false));
 		tela("balanca_livro", () -> TelaBalanca.teste(abrir, g, new Balanca.Pesou(g.id(), 2249, false, false, minha), true));
+		tela("balanca_livro2", () -> TelaBalanca.teste(abrir, g, new Balanca.Pesou(g.id(), 2249, false, false, minha), true).testeFolha(1));
 		palco.fazerNoCliente(mc -> mc.setScreen(null));
 		palco.fazerNoServidor(p -> p.level().removeBlock(onde, false));
 	}

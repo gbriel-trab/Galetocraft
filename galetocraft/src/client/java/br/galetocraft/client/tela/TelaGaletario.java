@@ -33,10 +33,10 @@ import net.minecraft.util.FormattedCharSequence;
  * <li><b>Começo</b> (páginas 1–2, introdução): a roda dos elementos (setas = ×2, modelo do dono) e, na página da
  * direita, a legenda e a lição da Rinha: com vantagem de elemento um golpe forte decide a luta, então em
  * desvantagem se troca de galeto (decisão do dono, 21/11). Abre sozinha depois da escolha do inicial.</li>
- * <li><b>Espécies</b> (páginas 3–4): as 24 pranchas numeradas. Só o que já foi capturado mostra o ícone e o
+ * <li><b>Espécies</b> (da página 3 em diante): as pranchas numeradas, 24 em cada folha. Só o que já foi capturado mostra o ícone e o
  * nome (status só depois de obter o galeto, pedido do dono); o resto é silhueta em sépia.</li>
- * <li><b>Galolpeteca</b> (páginas 5–6): os golpes.</li>
- * <li><b>Plumas</b> (páginas 7–8): o estandarte com as sete plumas dos Mestres e o lugar onde cada um acampa.</li>
+ * <li><b>Galolpeteca</b>: os golpes.</li>
+ * <li><b>Plumas</b>: o estandarte com as sete plumas dos Mestres e o lugar onde cada um acampa.</li>
  * </ul>
  * Pouco texto: o detalhe aparece ao passar o mouse.
  */
@@ -51,6 +51,9 @@ public class TelaGaletario extends TelaBase {
 	/** Aba lembrada enquanto o jogo está aberto: 0 = Começo, 1 = Espécies, 2 = Galolpeteca, 3 = Plumas. */
 	private static int abaLembrada = 0;
 	private int aba;
+	/** Pranchas em cada página (3 colunas × 4 linhas), e a folha das espécies em que o livro ficou aberto. */
+	private static final int COLUNAS = 3, LINHAS = 4, POR_FOLHA = 2 * COLUNAS * LINHAS, SETA = 12;
+	private static int folhaLembrada;
 	private final Lingua lingua = Lingua.daTela();
 
 	public TelaGaletario() {
@@ -115,7 +118,7 @@ public class TelaGaletario extends TelaBase {
 			plumas().desenhar(g, vencidos(), pe, meio, pd, py, ph, mx, my);
 		else
 			galolpeteca().desenhar(g, descobertas(), pe, meio, pd, py, ph, mx, my);
-		final int pag = aba * 2 + 1;
+		final int pag = 1 + 2 * (aba == 0 ? 0 : aba == 1 ? 1 + folha() : aba - 1 + folhas());
 		LivroAntigo.numeroPagina(g, font, (pe + meio) / 2, py + ph - 11, String.valueOf(pag));
 		LivroAntigo.numeroPagina(g, font, (meio + pd) / 2, py + ph - 11, String.valueOf(pag + 1));
 
@@ -362,21 +365,34 @@ public class TelaGaletario extends TelaBase {
 		LivroAntigo.ornamento(g, x, y, w);
 	}
 
-	// ---------------------------------------------------------------- Espécies (páginas 3 e 4)
+	// ---------------------------------------------------------------- Espécies (da página 3 em diante)
 
-	/** 12 pranchas em cada página (3 colunas × 4 linhas). */
+	/** Quantas folhas (de duas páginas) as espécies ocupam. */
+	private static int folhas() {
+		return Math.max(1, -Math.floorDiv(-DadosGaletocraft.get().totalEspecies(), POR_FOLHA));
+	}
+
+	private static int folha() {
+		return Math.clamp(folhaLembrada, 0, folhas() - 1);
+	}
+
+	private static void virar(int para) {
+		folhaLembrada = Math.clamp(folha() + para, 0, folhas() - 1);
+	}
+
+	/** 12 pranchas em cada página. */
 	private void especies(GuiGraphics g, int pe, int meio, int pd, int py, int ph, int mx, int my) {
 		final DadosGaletocraft d = DadosGaletocraft.get();
-		final int total = d.totalEspecies();
+		final int folha = folha(), total = Math.min(d.totalEspecies(), (folha + 1) * POR_FOLHA);
 		final br.galetocraft.captura.Descobertas desc = descobertas();
-		final int colunas = 3, linhas = 4, porPagina = colunas * linhas, esp = 3;
+		final int colunas = COLUNAS, linhas = LINHAS, porPagina = colunas * linhas, esp = 3;
 		List<FormattedCharSequence> dica = null;
-		for (int n = 1; n <= total; n++) {
+		for (int n = folha * POR_FOLHA + 1; n <= total; n++) {
 			final Especie e = d.especie(n);
 			if (e == null)
 				continue;
 			final int i = (n - 1) % porPagina;
-			final boolean direita = n > porPagina;
+			final boolean direita = (n - 1) % POR_FOLHA >= porPagina;
 			final int x0 = direita ? meio + 5 : pe + 4, x1 = direita ? pd - 4 : meio - 5;
 			final int y0 = py + 5, y1 = py + ph - 14;
 			final int cw = (x1 - x0 - (colunas - 1) * esp) / colunas, ch = (y1 - y0 - (linhas - 1) * esp) / linhas;
@@ -429,6 +445,10 @@ public class TelaGaletario extends TelaBase {
 				dica.addAll(DicaPista.linhas(font, desc, e));
 			}
 		}
+		if (folha > 0)
+			LivroAntigo.seta(g, toque, "antes", pe + 8, py + ph - 13, SETA, -1, mx, my, () -> virar(-1));
+		if (folha < folhas() - 1)
+			LivroAntigo.seta(g, toque, "depois", pd - 8 - SETA, py + ph - 13, SETA, 1, mx, my, () -> virar(1));
 		if (dica != null)
 			Terreiro.dica(g, font, dica, mx, my);
 	}
@@ -505,17 +525,33 @@ public class TelaGaletario extends TelaBase {
 
 	@Override
 	public boolean mouseScrolled(double mx, double my, double sx, double sy) {
-		if (aba != 2)
+		if (aba != 1 && aba != 2)
 			return super.mouseScrolled(mx, my, sx, sy);
-		Galolpeteca.virar(-(int) Math.signum(sy));
+		folhear(-(int) Math.signum(sy));
 		return true;
 	}
 
 	@Override
 	public boolean keyPressed(KeyEvent evento) {
-		if (aba != 2 || evento.key() != InputConstants.KEY_PAGEUP && evento.key() != InputConstants.KEY_PAGEDOWN)
+		if (aba != 1 && aba != 2 || evento.key() != InputConstants.KEY_PAGEUP && evento.key() != InputConstants.KEY_PAGEDOWN)
 			return super.keyPressed(evento);
-		Galolpeteca.virar(evento.key() == InputConstants.KEY_PAGEDOWN ? 1 : -1);
+		folhear(evento.key() == InputConstants.KEY_PAGEDOWN ? 1 : -1);
 		return true;
+	}
+
+	private void folhear(int para) {
+		if (aba == 1)
+			virar(para);
+		else
+			Galolpeteca.virar(para);
+	}
+
+	/** Para o teste automático: a folha das espécies que está aberta, e quantas há. */
+	public static int[] testeFolha() {
+		return new int[] { folha(), folhas() };
+	}
+
+	public static void testeFolha(int qual) {
+		folhaLembrada = qual;
 	}
 }

@@ -240,6 +240,9 @@ public final class InsoneCena implements CenaNoJogo {
 		Relogio.acelerar(palco, 400);
 		palco.conferir(falta - longe(aqui(), outra.praca()) > 15, "e continua a andar: faltavam " + falta + ", faltam " + Math.round(longe(aqui(), outra.praca())));
 		// quem o espera na outra vila o vê chegar
+		palco.comando("tp @p " + outra.praca().getX() + " " + (outra.praca().getY() + 20) + " " + outra.praca().getZ());
+		palco.chegar();
+		palco.conferir(palco.esperarAte(200, () -> palco.noServidor(p -> !Vilas.entradas(p.level(), outra.praca()).isEmpty())), "as porteiras da outra vila já se conhecem");
 		final BlockPos porteira = palco.noServidor(p -> Vilas.entradas(p.level(), outra.praca())).stream().map(Vilas.Entrada::beira)
 				.min(java.util.Comparator.comparingDouble(b -> longe(b, dali))).orElse(outra.praca());
 		palco.comando("tp @p " + (porteira.getX() + 12) + " " + (porteira.getY() + 6) + " " + porteira.getZ());

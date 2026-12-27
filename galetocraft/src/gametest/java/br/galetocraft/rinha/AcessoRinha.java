@@ -6,6 +6,8 @@ import java.util.UUID;
 
 import br.galetocraft.captura.CapturaPena;
 import br.galetocraft.entidade.GaloEntity;
+import br.galetocraft.dados.Aprendizado;
+import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Golpe;
 import br.galetocraft.dados.Suportes;
 
@@ -142,6 +144,77 @@ public final class AcessoRinha {
 	/** Um pedido que não vale nada: a Rinha só responde como está. */
 	private static void contar(ServerPlayer p) {
 		rinha(p).acao(new RedeRinha.Acao("item", -1, 0, 0, -1));
+	}
+
+	/** Daqui em diante o adversário só faz isto: o ataque mais forte que puder pagar, ou a Concentração. */
+	public static void obrigar(ServerPlayer p, boolean atacar) {
+		rinha(p).escolhaAdv = r -> r.adv.golpes.stream().filter(g -> r.adv.podeUsar(g) && Rinha.ofensivo(g) == atacar)
+				.max(java.util.Comparator.comparingInt(g -> atacar ? g.poder() : Combatente.concentracao(g) ? 1 : 0)).orElseGet(r.adv.golpes::getLast);
+	}
+
+	/** O adversário em campo com este tanto de Vigor (%), este Fôlego e este estado, e a tela fica sabendo. */
+	public static void deixarDele(ServerPlayer p, int vigor, int folego, String estado) {
+		final Combatente c = rinha(p).adv;
+		c.hp = Math.max(1, c.hpMax * vigor / 100);
+		c.energia = folego;
+		c.estado = estado;
+		contar(p);
+	}
+
+	/** Este do time (0 = o primeiro), em campo ou na reserva, com este Vigor em pontos. */
+	public static void vigorDe(ServerPlayer p, int qual, int pontos) {
+		rinha(p).meus.get(qual).hp = pontos;
+		contar(p);
+	}
+
+	/** O adversário em campo com este Vigor em pontos. */
+	public static void vigorDele(ServerPlayer p, int pontos) {
+		rinha(p).adv.hp = pontos;
+		contar(p);
+	}
+
+	/** Quem o jogador tem em campo só tem este golpe para usar. */
+	public static void soCom(ServerPlayer p, String golpe) {
+		try {
+			final var campo = Combatente.class.getDeclaredField("golpes");
+			campo.setAccessible(true);
+			campo.set(rinha(p).meu(), List.of(golpe(golpe)));
+		} catch (ReflectiveOperationException e) {
+			throw new AssertionError(e);
+		}
+		contar(p);
+	}
+
+	/** Um golpe pelo id: original, aprendido no nível ou com um Mestre, de qualquer espécie. */
+	/** O golpe por este id, seja de quem for. */
+	public static Golpe golpe(String id) {
+		final DadosGaletocraft d = DadosGaletocraft.get();
+		for (int n = 1; n <= d.totalEspecies(); n++) {
+			for (Golpe g : d.golpes(n))
+				if (g.original() && id.equals(g.id()))
+					return g;
+			final var aprende = java.util.stream.Stream.concat(Aprendizado.get().porNivel(n).stream(), Aprendizado.get().porMestre(n).stream()).filter(i -> i.id().equals(id)).findFirst();
+			if (aprende.isPresent())
+				return Aprendizado.golpe(n, aprende.get());
+		}
+		throw new AssertionError("nenhuma espécie tem o golpe " + id);
+	}
+
+	/** Daqui em diante o adversário só usa este golpe, que nem precisa ser dele. */
+	public static void eleUsa(ServerPlayer p, String golpe) {
+		final Golpe g = golpe(golpe);
+		rinha(p).escolhaAdv = r -> g;
+	}
+
+	/** Quem está em campo de um lado, em números: o que a passiva deixou nele. */
+	public record Lado(String id, int vigor, int inteiro, int folego, String estado, boolean renasceu, int danoFisico, int danoMagico, int recebeFisico, int escudo, int luzes, int bastao, int chamas, int reserva,
+			boolean crescendo, java.util.Set<String> marcas, int fios, boolean teia, int elos, int emendas, String hora) {}
+
+	public static Lado lado(ServerPlayer p, boolean meu) {
+		final Combatente c = meu ? rinha(p).meu() : rinha(p).adv;
+		return new Lado(c.id(), c.hp, c.hpMax, c.energia, c.estado, c.renasceu, c.danoCausado(true), c.danoCausado(false), c.danoRecebido(true, false), c.escudo, c.luzes, c.bastao, c.chamas, c.reservaCura,
+				c.crescendo, java.util.Set.copyOf(c.marcas.keySet()), c.fios, c.protecoes.stream().anyMatch(x -> x.fonte.equals("fios_invisiveis")), c.elos, c.emendas,
+				c.hora == null ? "" : c.hora.name());
 	}
 
 	/** Qual do time do jogador está na arena (0 = o primeiro). */

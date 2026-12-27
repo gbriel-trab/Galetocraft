@@ -320,7 +320,7 @@ public final class BalancaCena implements CenaNoJogo, Reabre {
 		vazia("depois dos recordes");
 	}
 
-	/** O livro do mundo: 24 espécies, o que é meu em dourado, a sombra das que ainda não vi, e o caminho de volta. */
+	/** O livro do mundo: todas as espécies, o que é meu em dourado, a sombra das que ainda não vi, e o caminho de volta. */
 	private void livro() {
 		bando(dePeso("taturico", x -> x >= 91), dePeso("vagalo", x -> x <= 25));
 		MapaCena.conhece(palco, "taturico", "vagalo", "castoroco", "frankoco", "quetzalcoco", "libeloco", "axococo", "cocorak");
@@ -341,6 +341,11 @@ public final class BalancaCena implements CenaNoJogo, Reabre {
 				palco.foto("balanca_livro_dica");
 			});
 		Ponteiro.emIngles(palco, x -> foto("balanca_livro_en"));
+		palco.conferir(!tem("antes") && tem("depois") && !tem("quadro_kintsugema"), "as espécies que não couberam ficam na folha seguinte");
+		botao("depois");
+		palco.esperar(3);
+		palco.conferir(tem("antes") && !tem("depois") && tem("quadro_garnaparte") && tem("quadro_kintsugema") && !tem("quadro_taturico"), "a seta vira a folha");
+		foto("balanca_livro2");
 		palco.contexto.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
 		palco.esperar(3);
 		palco.conferir(tem("livro"), "Esc no livro volta para a balança");

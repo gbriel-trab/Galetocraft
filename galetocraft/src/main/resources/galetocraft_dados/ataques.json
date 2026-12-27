@@ -1273,6 +1273,100 @@
     }
    ]
   },
+  "gc025o003": {
+   "nome": "Bico de Baioneta",
+   "texto": "No próximo golpe físico recebido, 25% menos dano e metade do dano volta para quem bateu.",
+   "apos_dano": [
+    {
+     "tipo": "protecao",
+     "gatilho": "fisico",
+     "devolve": 0.5,
+     "fisico": 25
+    }
+   ]
+  },
+  "gc025o005": {
+   "nome": "Avante, Meu Bando!",
+   "texto": "+10% de dano por aliado de pé na reserva (até +50%).",
+   "por_aliado": {
+    "quais": "de_pe",
+    "pct": 10,
+    "teto": 50
+   }
+  },
+  "gc026o003": {
+   "nome": "Ferrão de Laca",
+   "texto": "Prende 2 Fios Invisíveis de uma vez.",
+   "fios": 2
+  },
+  "gc026o005": {
+   "nome": "Ato Final",
+   "texto": "+50% de dano em quem repetiu o último golpe.",
+   "dano_extra": [
+    {
+     "se": {
+      "alvo_repetiu": true
+     },
+     "pct": 50
+    }
+   ]
+  },
+  "gc027o003": {
+   "nome": "Estocada da Alvorada",
+   "texto": "+50% de dano na Alvorada.",
+   "dano_extra": [
+    {
+     "se": {
+      "usuario_hora": "alvorada"
+     },
+     "pct": 50
+    }
+   ]
+  },
+  "gc027o005": {
+   "nome": "Noite ao Meio-Dia",
+   "texto": "+50% de dano no Eclipse.",
+   "dano_extra": [
+    {
+     "se": {
+      "usuario_hora": "eclipse"
+     },
+     "pct": 50
+    }
+   ]
+  },
+  "gc028o003": {
+   "nome": "Espora de Bronze",
+   "texto": "Tira os redutores do usuário e o solta, se estiver Preso.",
+   "apos_dano": [
+    {
+     "tipo": "limpa_redutores",
+     "silencioso": true
+    }
+   ]
+  },
+  "gc028o005": {
+   "nome": "Espeto da Fuga",
+   "texto": "+25% de dano por aliado caído (até +100%).",
+   "por_aliado": {
+    "quais": "caidos",
+    "pct": 25,
+    "teto": 100
+   }
+  },
+  "gc029o003": {
+   "nome": "Caco de Porcelana",
+   "texto": "Usa a Defesa Mágica no lugar do Ataque.",
+   "usa_defesa_magica": 1.0
+  },
+  "gc029o005": {
+   "nome": "Maré de Ouro",
+   "texto": "Gasta as Emendas de Ouro: +25% de dano por emenda (até +100%).",
+   "gasta_emendas": {
+    "pct": 25,
+    "teto": 100
+   }
+  },
   "impacto_blindado": {
    "nome": "Impacto Blindado",
    "texto": "Usa a Defesa Física no lugar do Ataque.",

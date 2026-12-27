@@ -1,12 +1,13 @@
-"""Coloca no mod os 24 Cocorídeos aprovados (modelos/aprovados), sem mudar nenhum arquivo aprovado.
+"""Coloca no mod os 29 Cocorídeos aprovados (modelos/aprovados), sem mudar nenhum arquivo aprovado.
 
 Uso (na raiz do repositório):
-  python ferramentas/integrar_aprovados.py                 # copia os 96 recursos e gera os complementos das 24
+  python ferramentas/integrar_aprovados.py                 # copia os 116 recursos e gera os complementos das 29
   python ferramentas/integrar_aprovados.py <id> [<id>...]  # só estas espécies
   python ferramentas/integrar_aprovados.py --conferir      # não grava: confere se o mod tem os arquivos aprovados (SHA-256)
 
-1. Copia <id>.geo.json, <id>.animation.json, <id>.png e <id>_glowmask.png BYTE A BYTE. Modelo, textura e animações
-   aprovados nunca são reescritos aqui. (As versões antigas desta ferramenta engrossavam os planos e mexiam na gola do
+1. Copia <id>.geo.json, <id>.animation.json, <id>.png e <id>_glowmask.png BYTE A BYTE: das 24 numeradas, conferidos pelo
+   manifesto da coleção; das que vieram depois (NOVOS), tirados do zip de cada uma, conferido pela ficha dela. Modelo,
+   textura e animações aprovados nunca são reescritos aqui (menos a escala das peças do Cocórvolt V7.1: ESCALA_DAS_PECAS). (As versões antigas desta ferramenta engrossavam os planos e mexiam na gola do
    Cocórak para tirar os riscos; os riscos agora são resolvidos no desenho: ver GaloRenderer.getRenderType.)
 2. Gera <id>_vida.animation.json: só o que a coleção aprovada não traz, em arquivo SEPARADO. O GaloRenderer procura
    cada animação primeiro no arquivo aprovado e só depois neste (getAnimationResourceFallbacks).
@@ -29,7 +30,7 @@ Uso (na raiz do repositório):
    em volta da cabeça de quem caiu, as cores das penas que ele solta quando se sacode e o espaço que ele pede para dançar.
 4. Ovo gerador e nomes das espécies que ainda não tinham.
 """
-import hashlib, json, math, shutil, sys
+import hashlib, json, math, sys, zipfile
 from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
@@ -54,6 +55,10 @@ PADRAO = {"rotation": (0.0, 0.0, 0.0), "position": (0.0, 0.0, 0.0), "scale": (1.
 DO_GERADOR = {"cry": "cantar", "status": "exibir", "faint": "desmaio", "levantar": "levantar", "quirk_ciscar": "ciscar",
               "quirk_sacudir": "sacudir", "quirk_olhar": "olhar"}
 FLUTUA = {"libeloco", "wukoco"}   # não alcançam o chão para ciscar
+# Aprovados depois da coleção numerada, na ordem em que chegaram: o manifesto dela só cobre #001 a #024, e cada um traz a sua
+# ficha (.md) e o seu zip. O número é o do Galetário de hoje: o dono ainda pode trocar.
+NOVOS = [(25, "garnaparte", "Garnaparte", "V7_2"), (26, "karakanto", "Karakanto", "V7_2"), (27, "alvorante", "Alvorante", "V7_2"),
+         (28, "esporacus", "Esporacus", "V7_3"), (29, "kintsugema", "Kintsugema", "V7_3")]
 
 # ---------------------------------------------------------------- leitura
 def valor(anim, osso, canal, t):
@@ -442,20 +447,49 @@ def penas(geo, textura, rig):
     return ["#%02X%02X%02X" % c for c in fica]
 
 # ---------------------------------------------------------------- tudo
-def sha(caminho): return hashlib.sha256(Path(caminho).read_bytes()).hexdigest()
+def sha(dado): return hashlib.sha256(dado).hexdigest()
 
 def modelos():
-    return json.loads((APROVADOS / "manifesto.json").read_text(encoding="utf-8"))["modelos"]
+    numerados = json.loads((APROVADOS / "manifesto.json").read_text(encoding="utf-8"))["modelos"]
+    return numerados + [{"numero": f"#{n:03d}", "id": id_, "nome": nome, "ficha": f"{nome}_{v}.md", "zip": f"Galetocraft_{nome}_{v}_MC1.21.11.zip"}
+                        for n, id_, nome, v in NOVOS]
+
+# O pacote do Cocórvolt V7.1 saiu com as peças a 12,5 unidades por metro e as dobradiças e os movimentos a 20: a asa, a cabeça e
+# as plaquinhas giravam longe do corpo e se soltavam dele. No GLB aprovado está tudo a 20. Aqui só as peças crescem até lá (a
+# altura no jogo continua a da caixa); textura, máscara e animações seguem idênticas às aprovadas.
+ESCALA_DAS_PECAS = {"cocorvolt": 20 / 12.5}
+
+def acertar_escala(dado, k):
+    geo = json.loads(dado)
+    for osso in geo["minecraft:geometry"][0]["bones"]:
+        for cubo in osso.get("cubes", []):
+            for campo in ("origin", "size", "pivot"):
+                if campo in cubo: cubo[campo] = [round(v * k, 5) for v in cubo[campo]]
+            if "inflate" in cubo: cubo["inflate"] = round(cubo["inflate"] * k, 5)
+    return json.dumps(geo, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
 
 def arquivos(m):
-    """(origem aprovada, destino no mod, sha256 do manifesto) dos 4 recursos da espécie."""
-    for r in m["recursos"].values():
-        yield APROVADOS / r["arquivo"], RAIZ / "galetocraft" / r["destino_sugerido"], r["sha256"]
+    """(o que vai para o mod, destino, sha256) dos 4 recursos da espécie, depois de conferidos com os aprovados."""
+    if "recursos" in m:
+        for tipo, r in m["recursos"].items():
+            dado = (APROVADOS / r["arquivo"]).read_bytes()
+            if sha(dado) != r["sha256"]: raise SystemExit(f"{r['arquivo']}: não confere com o manifesto")
+            if tipo == "geometria" and m["id"] in ESCALA_DAS_PECAS: dado = acertar_escala(dado, ESCALA_DAS_PECAS[m["id"]])
+            yield dado, RAIZ / "galetocraft" / r["destino_sugerido"], sha(dado)
+        return
+    pacote = APROVADOS / m["zip"]
+    if sha(pacote.read_bytes()) not in (APROVADOS / m["ficha"]).read_text(encoding="utf-8"):
+        raise SystemExit(f"{pacote.name}: não confere com a ficha {m['ficha']}")
+    with zipfile.ZipFile(pacote) as z:
+        for nome in (f"geckolib/models/entity/{m['id']}.geo.json", f"geckolib/animations/entity/{m['id']}.animation.json",
+                     f"textures/entity/{m['id']}.png", f"textures/entity/{m['id']}_glowmask.png"):
+            dado = z.read(f"assets/galetocraft/{nome}")
+            yield dado, ASSETS / nome, sha(dado)
 
 def conferir():
-    erros = [str(d.relative_to(RAIZ)) for m in modelos() for _, d, s in arquivos(m) if not d.exists() or sha(d) != s]
+    erros = [str(d.relative_to(RAIZ)) for m in modelos() for _, d, s in arquivos(m) if not d.exists() or sha(d.read_bytes()) != s]
     total = sum(1 for m in modelos() for _ in arquivos(m))
-    print(f"{total - len(erros)} de {total} recursos do mod idênticos aos aprovados")
+    print(f"{total - len(erros)} de {total} recursos do mod conferem com os aprovados")
     for e in erros: print("  DIFERENTE:", e)
     return not erros
 
@@ -467,10 +501,9 @@ def alturas():
 
 def integrar(m, altura):
     id_ = m["id"]
-    for origem, destino, s in arquivos(m):
-        if sha(origem) != s: raise SystemExit(f"{origem}: não confere com o manifesto")
+    for dado, destino, _ in arquivos(m):
         destino.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(origem, destino)
+        destino.write_bytes(dado)
     geo = ASSETS / f"geckolib/models/entity/{id_}.geo.json"
     rig = Rig(geo)
     anims = bedrock.carregar_animacoes(ASSETS / f"geckolib/animations/entity/{id_}.animation.json")
@@ -502,7 +535,8 @@ def integrar(m, altura):
     for a, fechados in trabalhar(id_, rig, anims, altura) + trabalhar(id_, rig, anims, altura, ["bocejar"]):
         if fechados: olhos(a, olho, {0: 0, **{t: f for de, ate in fechados for t, f in ((de, 1), (ate, 0))}, a.duracao: 0}, aditiva=True)
         saida.append(a)
-    if "voo" not in anims:
+    # o voo aprovado do Alvorante sobe e pousa (não é um laço): para ficar no ar ele esvoaça como os outros
+    if "voo" not in anims or not anims["voo"].loop:
         a = por_cima("esvoacar", rig, anims["idle"], gera.esvoacar(), 60)
         olhos(a, olho, {0: 0}, aditiva=False)
         saida.append(a)

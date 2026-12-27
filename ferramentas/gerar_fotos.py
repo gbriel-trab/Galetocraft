@@ -1,4 +1,4 @@
-"""As figuras das fotos: os 24 galetos em várias poses, tirados dos modelos e dos movimentos aprovados, e a gente que aparece com eles.
+"""As figuras das fotos: todos os galetos em várias poses, tirados dos modelos e dos movimentos aprovados, e a gente que aparece com eles.
 
 O jogo junta uma figura destas com um fundo (ferramentas/gerar_fundos.py) e desenha a foto de novo sempre que alguém abre o álbum.
 

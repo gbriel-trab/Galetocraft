@@ -66,6 +66,8 @@ public final class Trio {
 	private static final int DE_MANHA = 300, ATE = 11000;
 	/** De quanto em quanto tempo quem cuida do celeiro chama a mesma pessoa de novo, e quanto se espera por ela no largo, em ticks. */
 	private static final int DE_NOVO = 500, DEMORA = 400;
+	/** Quem chega ao largo de repente chega antes da gente dele: este tanto de espera por ela, que ainda pode estar abrindo a porta. */
+	private static final int ACORDA = 100;
 	/** A que distância se conversa, quem está junto na hora da vitória, e de que distância do largo se entrega o saco se não há ninguém na rua. */
 	private static final double ALCANCE = 12, JUNTO = 48, NO_LARGO = 14, ENTREGA = 7;
 	private static final int CHAMADOS = 3;
@@ -349,7 +351,7 @@ public final class Trio {
 						entregar(mundo, p, ela);
 					else if (!p.position().closerThan(Vec3.atBottomCenterOf(c.praca()), NO_LARGO))
 						ESPERA.remove(p.getUUID());
-					else if (ela == null || agora > ESPERA.computeIfAbsent(p.getUUID(), k -> agora) + DEMORA) // já foi dormir, ou não acha o caminho
+					else if (agora > ESPERA.computeIfAbsent(p.getUUID(), k -> agora) + (ela == null ? ACORDA : DEMORA)) // já foi dormir, ou não acha o caminho
 						entregar(mundo, p, null);
 		}
 		if (!c.foram() && !CENAS.containsKey(c.praca()) && !topou(mundo, c, CenaDoTrio.APARECEM).isEmpty() && mundo.isPositionEntityTicking(c.esconderijo()))

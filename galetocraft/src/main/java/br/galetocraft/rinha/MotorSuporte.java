@@ -286,9 +286,22 @@ final class MotorSuporte {
 			case "limpa_redutores" -> {
 				final boolean tirou = usuario.mods.removeIf(m -> m.reducao() && !m.bonus()) | usuario.preso > 0;
 				usuario.preso = 0;
+				if (!tirou && marca(e, "silencioso"))
+					return;
 				ctx.nota(new Nota(ctx.t(tirou ? "motor.livrou_redutores" : "motor.sem_redutores", ctx.nome(usuario)), usuario,
 						tirou ? Visual.CURA : Visual.FALHA));
 			}
+			// Sol Parado (Alvorante): a hora em que ele está dura mais
+			case "para_a_hora" -> {
+				if (usuario.hora == null) {
+					ctx.nota(new Nota(ctx.t("motor.sem_hora", ctx.nome(usuario)), usuario, Visual.FALHA));
+					return;
+				}
+				usuario.horaParada = inteiro(e, "rodadas");
+				ctx.nota(new Nota(ctx.t("motor.hora_parada", usuario.hora.nome(ctx.lingua()), usuario.horaParada), usuario, Visual.BUFF));
+			}
+			// Guarda de Porcelana (Kintsugema): a próxima emenda vale por duas
+			case "emenda_dupla" -> usuario.emendaDupla = "kintsugema".equals(usuario.id());
 			case "torcida" -> {
 				if (!"alvo".equals(texto(e, "de", "usuario")))
 					ctx.torcida(usuario, inteiro(e, "quanto"), nome);
@@ -431,6 +444,13 @@ final class MotorSuporte {
 				return;
 			}
 			m.travaGolpe = quem.ultimoGolpe;
+		}
+		if (marca(e, "so_repete")) {
+			if (quem.ultimoGolpe == null) {
+				ctx.nota(new Nota(ctx.t("motor.nenhum_golpe", ctx.nome(quem)), quem, Visual.FALHA));
+				return;
+			}
+			m.soRepete = quem.ultimoGolpe;
 		}
 		darMod(quem, m, ctx);
 	}
@@ -596,6 +616,10 @@ final class MotorSuporte {
 				case "usuario_tipo_recebido" -> usuario.atingidoDesdeAcao && v.getAsString().equals(usuario.ultimoTipoRecebido);
 				case "usuario_carga" -> usuario.cargaTermo == v.getAsBoolean();
 				case "usuario_partitura" -> usuario.partitura.equals(v.getAsString());
+				case "alvo_repetiu" -> alvo.seguidos > 0 == v.getAsBoolean();
+				case "usuario_hora" -> usuario.hora != null && usuario.hora.name().equalsIgnoreCase(v.getAsString());
+				case "usuario_emendas" -> usuario.emendas >= v.getAsInt();
+				case "usuario_livre" -> Novatos.livre(usuario) == v.getAsBoolean();
 				case "usuario_renasceu" -> usuario.renasceu;
 				case "usuario_estreia" -> usuario.acoesEmCampo == 0;
 				case "usuario_ultimo_elemento" -> v.getAsString().equals(usuario.ultimoElemento);
@@ -670,6 +694,11 @@ final class MotorSuporte {
 	static void prender(Combatente alvo, int rodadas, Contexto ctx) {
 		if (alvo.preso >= rodadas || Agrados.naoPrende(alvo, ctx))
 			return;
+		if (Novatos.livre(alvo)) {
+			alvo.passivaAgiu = true;
+			ctx.nota(new Nota(ctx.t("motor.passiva.nada_prende", ctx.nome(alvo)), alvo, Visual.PROTECAO));
+			return;
+		}
 		alvo.preso = rodadas;
 		alvo.presoNovo = true;
 		ctx.nota(new Nota(ctx.t(rodadas == 1 ? "motor.preso.rodada" : "motor.preso.rodadas", ctx.nome(alvo), rodadas), alvo, Visual.DEBUFF));

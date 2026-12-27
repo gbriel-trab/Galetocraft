@@ -425,6 +425,13 @@
 				}
 			},
 			{
+				"when": "galeto_alvorante",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/galeto_alvorante"
+				}
+			},
+			{
 				"when": "galeto_axococo",
 				"model": {
 					"type": "minecraft:model",
@@ -488,6 +495,13 @@
 				}
 			},
 			{
+				"when": "galeto_esporacus",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/galeto_esporacus"
+				}
+			},
+			{
 				"when": "galeto_esporoco",
 				"model": {
 					"type": "minecraft:model",
@@ -506,6 +520,27 @@
 				"model": {
 					"type": "minecraft:model",
 					"model": "galetocraft:item/estandarte/galeto_frankoco"
+				}
+			},
+			{
+				"when": "galeto_garnaparte",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/galeto_garnaparte"
+				}
+			},
+			{
+				"when": "galeto_karakanto",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/galeto_karakanto"
+				}
+			},
+			{
+				"when": "galeto_kintsugema",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/galeto_kintsugema"
 				}
 			},
 			{

@@ -23,7 +23,7 @@ class PassivasTest {
 
 	@Test
 	void todaPassivaTemTexto() {
-		for (int n = 1; n <= 24; n++)
+		for (int n = 1; n <= DadosGaletocraft.get().totalEspecies(); n++)
 			assertFalse(DadosGaletocraft.get().especie(n).passivaDescricao().isBlank(), "#" + n);
 	}
 

@@ -25,13 +25,35 @@ import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.trabalho.Talento;
 import org.junit.jupiter.api.Test;
 
-/** Os clipes que o fim da Rinha emenda um no outro (ideia 14), nas 24 espécies. */
+/** Os clipes que o ateliê faz para toda espécie: o fim da Rinha (ideia 14), a dança, o voo curto, os gestos do trabalho e o sono. */
 class AnimacoesTest {
-	private static JsonObject clipes(String especie) throws IOException {
-		try (InputStream in = AnimacoesTest.class.getResourceAsStream("/assets/galetocraft/geckolib/animations/entity/" + especie + "_vida.animation.json")) {
-			assertNotNull(in, especie);
-			return JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject().getAsJsonObject("animations");
+	/** Quem entrou, ou ganhou modelo novo, em 27/12. */
+	private static final Set<String> DE_27_12 = Set.of("cocorvolt", "garnaparte", "karakanto", "alvorante", "esporacus", "kintsugema");
+
+	private static JsonObject ler(String recurso) throws IOException {
+		try (InputStream in = AnimacoesTest.class.getResourceAsStream("/assets/galetocraft/geckolib/" + recurso)) {
+			assertNotNull(in, recurso);
+			return JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
 		}
+	}
+
+	/** Os complementos do ateliê; os clipes aprovados da entrega ficam no outro arquivo. */
+	private static JsonObject clipes(String especie) throws IOException {
+		return ler("animations/entity/" + especie + "_vida.animation.json").getAsJsonObject("animations");
+	}
+
+	private static JsonObject aprovados(String especie) throws IOException {
+		return ler("animations/entity/" + especie + ".animation.json").getAsJsonObject("animations");
+	}
+
+	/** A altura do modelo, na mesma medida das posições dos clipes. */
+	private static double altura(String especie) throws IOException {
+		double alto = 0;
+		for (JsonElement osso : ler("models/entity/" + especie + ".geo.json").getAsJsonArray("minecraft:geometry").get(0).getAsJsonObject().getAsJsonArray("bones"))
+			if (osso.getAsJsonObject().has("cubes"))
+				for (JsonElement c : osso.getAsJsonObject().getAsJsonArray("cubes"))
+					alto = Math.max(alto, c.getAsJsonObject().getAsJsonArray("origin").get(1).getAsDouble() + c.getAsJsonObject().getAsJsonArray("size").get(1).getAsDouble());
+		return alto;
 	}
 
 	/** A pose de uma peça num canal, na primeira ou na última chave do clipe; sem o canal, a peça está parada no lugar. */
@@ -50,7 +72,7 @@ class AnimacoesTest {
 
 	@Test
 	void quemCaiuLevantaSemSaltoETerminaDePe() throws IOException {
-		assertEquals(24, DadosGaletocraft.get().totalEspecies());
+		assertEquals(29, DadosGaletocraft.get().totalEspecies());
 		for (Especie e : DadosGaletocraft.get().especies()) {
 			final JsonObject clipes = clipes(e.id()), desmaio = clipes.getAsJsonObject("animation." + e.id() + ".desmaio"),
 					levantar = clipes.getAsJsonObject("animation." + e.id() + ".levantar");
@@ -87,9 +109,16 @@ class AnimacoesTest {
 	 */
 	@Test
 	void aDancaNaoMexeuNosClipesQueJaExistiam() throws Exception {
+		final Set<String> antigas = new TreeSet<>();
+		DadosGaletocraft.get().especies().forEach(e -> antigas.add(e.id()));
+		antigas.removeAll(DE_27_12);
+		assertEquals(23, antigas.size());
+		assertEquals("ecd72076949f25c7b5c8d492fd0ce09dc67caee6a8c20b2619f73781c8a9ed31", soma(antigas));
+		assertEquals("42c6d0b29962cbb5a126662a9d1ace23b4467b1f00df1baff6be9013ee3be530", soma(new TreeSet<>(DE_27_12)));
+	}
+
+	private static String soma(Set<String> ids) throws Exception {
 		final MessageDigest soma = MessageDigest.getInstance("SHA-256");
-		final Set<String> ids = new TreeSet<>();
-		DadosGaletocraft.get().especies().forEach(e -> ids.add(e.id()));
 		for (String id : ids)
 			try (InputStream in = AnimacoesTest.class.getResourceAsStream("/assets/galetocraft/geckolib/animations/entity/" + id + "_vida.animation.json")) {
 				final String tudo = new String(in.readAllBytes(), StandardCharsets.UTF_8).replaceAll("\\s", "");
@@ -97,7 +126,7 @@ class AnimacoesTest {
 				assertTrue(danca > 0, id + ": a dança vem depois dos outros clipes");
 				soma.update(tudo.substring(0, danca).replaceAll("[},]+$", "").getBytes(StandardCharsets.UTF_8));
 			}
-		assertEquals("b8e0b8221b0daba4d013636a554f24ec05d1e797f315d72605b20053a936ad4a", HexFormat.of().formatHex(soma.digest()));
+		return HexFormat.of().formatHex(soma.digest());
 	}
 
 	/** O arrasta-pé: o mesmo compasso nas 24, fecha o laço, roda uma volta inteira cada um na sua vez, e o par é o espelho. */
@@ -126,7 +155,8 @@ class AnimacoesTest {
 				double longe = 0;
 				for (JsonElement c : ossos.getAsJsonObject(e.id()).getAsJsonObject("position").asMap().values())
 					longe = Math.max(longe, sinal * c.getAsJsonArray().get(0).getAsDouble());
-				assertTrue(longe > 5, e.id() + " " + nome + ": anda de lado (" + longe + ")");
+				// o passo é do tamanho da perna: num galeto miúdo (Garnaparte), um quinto da altura dele já conta
+				assertTrue(longe > Math.min(5, 0.2 * altura(e.id())), e.id() + " " + nome + ": anda de lado (" + longe + ")");
 				// ninguém dança parado: as pernas, se tem, pisam
 				if (!e.id().equals("libeloco"))
 					assertTrue(ossos.keySet().stream().filter(o -> o.startsWith("pe_") && ossos.getAsJsonObject(o).has("rotation")).count() == 2, e.id() + ": os dois pés");
@@ -140,8 +170,12 @@ class AnimacoesTest {
 	void asVinteEQuatroBatemAsaNumVooCurto() throws IOException {
 		int novos = 0;
 		for (Especie e : DadosGaletocraft.get().especies()) {
-			final boolean aprovado = Animacoes.de(e.id()).tem("voo"); // três já vieram com o voo delas
-			assertEquals(!aprovado, Animacoes.de(e.id()).tem("esvoacar"), e.id() + ": um dos dois, nunca os dois");
+			// três já vieram com o voo delas em laço; o do Alvorante sobe e pousa, e por isso ele também esvoaça
+			final JsonObject voo = aprovados(e.id()).getAsJsonObject("animation." + e.id() + ".voo");
+			assertEquals(voo != null, Animacoes.de(e.id()).tem("voo"), e.id());
+			final boolean aprovado = voo != null && voo.has("loop") && voo.get("loop").getAsBoolean();
+			assertEquals(aprovado, Animacoes.de(e.id()).voa(), e.id());
+			assertEquals(!aprovado, Animacoes.de(e.id()).tem("esvoacar"), e.id() + ": voa em laço ou esvoaça, nunca nenhum dos dois");
 			if (aprovado)
 				continue;
 			novos++;
@@ -153,7 +187,7 @@ class AnimacoesTest {
 					if (ossos.getAsJsonObject(peca).has(canal) && !ossos.getAsJsonObject(peca).get(canal).isJsonArray())
 						assertArrayEquals(pose(clipe, peca, canal, false), pose(clipe, peca, canal, true), 0.05, e.id() + " " + peca + " " + canal + ": o laço fecha sem salto");
 		}
-		assertEquals(21, novos);
+		assertEquals(26, novos);
 	}
 
 	@Test

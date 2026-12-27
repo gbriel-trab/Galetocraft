@@ -1,6 +1,6 @@
-"""Os ovos geradores das 24 espécies: cada ovo já tem a cara, a crista e a pele do galeto que sai dele.
+"""Os ovos geradores, um por espécie: cada ovo já tem a cara, a crista e a pele do galeto que sai dele.
 
-    python3 ferramentas/gerar_ovos.py                 grava as 24 texturas (os modelos não mudam)
+    python3 ferramentas/gerar_ovos.py                 grava as texturas (os modelos não mudam)
     python3 ferramentas/gerar_ovos.py --ver SAIDA.png só desenha a folha de conferência
 """
 import math
@@ -74,7 +74,7 @@ def topete(i, cor, fios, raio=1.7):
 
 
 
-# ---------------------------------------------------------------- as 24 espécies
+# ---------------------------------------------------------------- as espécies
 
 def cocorak(i):
     crista(i)
@@ -338,8 +338,71 @@ def wukoco(i):
         i.bola(x, y, r, r * 0.8, "#F6E8B0")
 
 
+def garnaparte(i):
+    for x, y, r in ((8.4, 9.6, 4.6), (23.6, 9.6, 4.6), (16, 6.4, 5.6)):  # a crista de três gomos, larga como um chapéu
+        i.bola(x, y, r, r, VERMELHO)
+    i.casca("#2E8A86")
+    i.estampa("#1E3E5A", lambda x, y: y > 18 and (x < 9 or x > 22))
+    i.estampa("#F2C65A", lambda x, y: 12 <= y <= 25 and abs(x - 15.5) < 7.6 - max(0, y - 19) * 1.2 and not (y > 21 and x % 3 == 0))
+    i.estampa("#6E3A1E", lambda x, y: 0 <= y - (20 + (x - 15) * 0.6) < 2 and x > 17)
+    i.cara("#C23A2A", papada=VERMELHO)
+    i.placa(((21, 25.6), (28.6, 24), (29.2, 27), (21.6, 28.6)), "#8E5A2E", "madeira")  # o banquinho
+
+
+def karakanto(i):
+    i.cano(((24, 21), (30, 14.6), (29, 6), (22, 2.4)), 2.1, "#6A3220")  # a cauda de escorpião
+    for x, y in ((28.6, 17), (30, 11.6), (27.6, 5.4)):
+        i.bola(x, y, 1.1, 1.1, OURO)
+    i.placa(((23, 0.4), (14.6, 2.4), (22, 5.2)), "#E0282E")
+    topete(i, "#C2222E", (((19, 8), (13, 5), (7, 8.4)), ((17, 7), (10, 7.4), (5.6, 12.4)), ((18, 7), (15, 3.6), (10, 3.6))), 2.4)
+    i.casca("#B0222C")
+    i.estampa("#4A2418", lambda x, y: y > 26)
+    i.estampa("#F0D2A0", lambda x, y: ((x - 15.5) / 5) ** 2 + ((y - 23) / 4.4) ** 2 <= 1)
+    i.cara(OURO, pele="#F0D2A0", papada=VERMELHO)
+    i.desenho(14, 22, [".rr.", "rvvr", "rrrr", ".rr."], {"r": "#C2182A", "v": "#FF7A7A"})
+
+
+def alvorante(i):
+    topete(i, "#C21E48", (((18, 8), (21, 4), (27, 3)), ((19, 8), (24, 6), (28.6, 8))), 2.2)
+    i.cano(((16, 7), (11, 2.4), (5, 4.4), (4.6, 9.4), (8, 10.4)), lambda s: 2.3 - 1.2 * s, "#F6EEDE")  # o caracol
+    i.casca("#F6EFE6")
+    i.estampa("#C6A8D2", lambda x, y: y > 24 or y > 22 and (x < 9 or x > 22)), i.estampa("#7E4E96", lambda x, y: y > 26 + x % 2)
+    i.estampa("#9AA2C6", lambda x, y: 21 <= y - abs(x - 15.5) * -0.12 < 23.4), i.estampa("#4A4E7E", lambda x, y: 23.4 <= y - abs(x - 15.5) * -0.12 < 24.2)
+    i.cara("#4AC8F2", bico="#E6A8A0", papada=VERMELHO, brilha=True)
+    i.desenho(14, 21, [".rr.", "rvrr", ".rr."], {"r": "#D01E34", "v": "#FF8A8A"})
+
+
+def esporacus(i):
+    i.cano(((24, 16), (30, 4)), 1.2, "#7A4A28"), i.cano(((29, 6), (30.4, 3)), 1.5, "#C88A4A")  # o espeto
+    topete(i, "#E0402A", (((12, 8), (7, 6), (4, 7.4)), ((15, 7), (11, 2.6), (6, 2.4)), ((18, 7), (17, 2.4), (13, 0.8)), ((20, 8), (22.4, 4), (20, 1.4))), 2.2)
+    i.casca("#A24A2A")
+    i.estampa("#F0D6AC", lambda x, y: ((x - 15.5) / 6) ** 2 + ((y - 23.4) / 4.8) ** 2 <= 1)
+    i.estampa("#3E8E3A", lambda x, y: abs(abs(x - 15.5) - abs(y - 24) * 1.1) < 1 and y > 19)
+    i.estampa("#D89A42", lambda x, y: x < 9 and y > 15 and y % 3 != 0)  # as três lâminas da asa
+    i.cara("#F2D24A", pele="#E8B06A", papada=VERMELHO)
+    i.estampa("#7A4620", lambda x, y: y == 11 and 9 < x < 22)
+    i.bola(22, 28, 2.0, 1.7, "#8E96A6", "metal"), i.bola(26, 29.2, 1.7, 1.4, "#A8B0BE", "metal")  # o grilhão
+
+
+def kintsugema(i):
+    topete(i, "#2A4EC0", (((14, 8), (11, 4), (6, 3.4)), ((16, 7), (15, 2), (11, 0.8))), 2.2)
+    topete(i, "#F4F2EC", (((18, 7), (19, 2.6), (16, 0.6)), ((20, 8), (24, 4), (23, 1.2))), 2.2)
+    i.casca("#F4F3EE")
+    onda = lambda x: 23.4 + 1.5 * math.sin(x * 1.1)
+    i.estampa("#2A4EC0", lambda x, y: y > onda(x)), i.estampa("#8AB0F2", lambda x, y: 2.2 <= y - onda(x) < 3.2)
+    for t in (((7, 12), (9, 14), (8, 17), (11, 20)), ((24, 13), (22, 16), (24, 19), (21, 22), (22, 26)), ((11, 20), (9, 24), (12, 27))):  # as emendas de ouro
+        for (x0, y0), (x1, y1) in zip(t, t[1:]):
+            for k in range(13):
+                p = (round(x0 + (x1 - x0) * k / 12), round(y0 + (y1 - y0) * k / 12))
+                if p in i.pele:
+                    i.ponto(*p, "#F2B92E")
+    i.cara("#2E3A66", bico=OURO)
+    i.bola(16, 23.4, 2.6, 2.6, OURO, "gema")  # a gema
+
+
 ESPECIES = (cocorak, cocorion, cocorrego, esporoco, pirococo, axococo, cabacoco, carangoco, castoroco, cocorvolt, espinhoco, faiscoco, frankoco, libeloco, mariposoco, morcegalo,
-            quartzalo, quetzalcoco, renacoco, salambrasa, sirenoco, taturico, vagalo, wukoco)
+            quartzalo, quetzalcoco, renacoco, salambrasa, sirenoco, taturico, vagalo, wukoco,
+            garnaparte, karakanto, alvorante, esporacus, kintsugema)
 
 
 def fazer(f):

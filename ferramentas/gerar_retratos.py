@@ -5,7 +5,7 @@ tem usa este retrato: o modelo do jogo parado, virado para a direita como nas ar
 oficial chegar, ela toma o lugar sozinha e este gerador apaga o retrato que sobrou.
 
 Saída: galetocraft/src/main/resources/assets/galetocraft/textures/gui/retrato/<id>.png (128×128) + .mcmeta (suaviza ao reduzir).
-Uso: python3 ferramentas/gerar_retratos.py
+Uso: python3 ferramentas/gerar_retratos.py [id…]
 """
 import json
 import sys
@@ -70,6 +70,8 @@ if __name__ == "__main__":
     SAIDA.mkdir(parents=True, exist_ok=True)
     for modelo in sorted((RECURSOS / "geckolib/models/entity").glob("*.geo.json")):
         id_ = modelo.name.removesuffix(".geo.json")
+        if sys.argv[1:] and id_ not in sys.argv[1:]:
+            continue
         arquivo = SAIDA / f"{id_}.png"
         if (ICONES / f"{id_}.png").exists():
             arquivo.unlink(missing_ok=True)

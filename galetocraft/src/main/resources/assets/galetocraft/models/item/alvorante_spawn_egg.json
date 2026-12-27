@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "galetocraft:item/alvorante_spawn_egg"
+  }
+}

@@ -64,15 +64,16 @@ public final class Vozes {
 
 	private static final Map<String, Float> TONS = Map.ofEntries(
 			// gigantes: vêm do fundo do peito
-			Map.entry("quetzalcoco", 0.52f), Map.entry("frankoco", 0.56f), Map.entry("cocorak", 0.63f), Map.entry("cabacoco", 0.68f),
-			Map.entry("cocorrego", 0.73f), Map.entry("wukoco", 0.77f),
+			Map.entry("quetzalcoco", 0.52f), Map.entry("frankoco", 0.56f), Map.entry("karakanto", 0.60f), Map.entry("cocorak", 0.63f),
+			Map.entry("cabacoco", 0.68f), Map.entry("cocorrego", 0.73f), Map.entry("alvorante", 0.75f), Map.entry("wukoco", 0.77f),
 			// pesados e mandões
 			Map.entry("carangoco", 0.81f), Map.entry("cocorvolt", 0.85f), Map.entry("castoroco", 0.89f), Map.entry("renacoco", 0.93f),
 			// de terreiro
-			Map.entry("taturico", 0.98f), Map.entry("pirococo", 1.03f), Map.entry("salambrasa", 1.08f), Map.entry("esporoco", 1.13f),
+			Map.entry("taturico", 0.98f), Map.entry("esporacus", 1.005f), Map.entry("pirococo", 1.03f), Map.entry("salambrasa", 1.08f), Map.entry("esporoco", 1.13f),
 			Map.entry("mariposoco", 1.19f), Map.entry("cocorion", 1.22f), Map.entry("espinhoco", 1.25f), Map.entry("sirenoco", 1.31f),
 			// miúdos e espevitados
-			Map.entry("quartzalo", 1.38f), Map.entry("axococo", 1.45f), Map.entry("faiscoco", 1.51f), Map.entry("libeloco", 1.59f),
+			Map.entry("garnaparte", 1.345f), Map.entry("quartzalo", 1.38f), Map.entry("axococo", 1.45f), Map.entry("faiscoco", 1.51f),
+			Map.entry("kintsugema", 1.55f), Map.entry("libeloco", 1.59f),
 			Map.entry("vagalo", 1.74f), Map.entry("morcegalo", 1.90f));
 
 	/** Até onde se ouve um canto à toa, em blocos. */

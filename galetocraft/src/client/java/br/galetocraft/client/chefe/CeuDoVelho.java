@@ -38,7 +38,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
 /**
- * O céu do Fim para quem se senta na pedra ao lado do velho: vinte e quatro constelações, uma por espécie. A de quem a pessoa já teve brilha
+ * O céu do Fim para quem se senta na pedra ao lado do velho: uma constelação por espécie. A de quem a pessoa já teve brilha
  * inteira, e a que ela olha conta a história dela; a que falta é só um pontinho. Não passa pelo servidor: cada um vê o seu céu.
  */
 public final class CeuDoVelho {

@@ -35,10 +35,32 @@ class DescobertasTest {
 
 		final ByteBuf fio = Unpooled.buffer();
 		fio.writeBoolean(true);
-		ByteBufCodecs.fromCodec(Descobertas.CODEC).encode(fio, tudo);
+		Descobertas.REDE.encode(fio, tudo);
 		System.out.println("[Descobertas] o Galetário inteiro: " + fio.readableBytes() + " bytes");
-		assertTrue(fio.array().length <= CABE, "quem completasse o Galetário não entraria mais no mundo: " + fio.readableBytes() + " bytes");
+		assertTrue(fio.array().length <= CABE / 4, "o Galetário ainda vai crescer: " + fio.readableBytes() + " bytes");
 		fio.readBoolean();
-		assertEquals(tudo, ByteBufCodecs.fromCodec(Descobertas.CODEC).decode(fio));
+		assertEquals(tudo, Descobertas.REDE.decode(fio));
+		assertEquals(0, fio.readableBytes());
+	}
+
+	/** Golpe que saiu da grade, espécie que não existe mais e ordem trocada: nada se perde no caminho nem no arquivo do mundo. */
+	@Test
+	void oQueNaoEstaNaGradeTambemChega() {
+		final List<String> nivel = Aprendizado.get().porNivel(9).stream().map(Aprendizado.Item::id).toList();
+		final Descobertas d = new Descobertas(Map.of("vagalo", new Descobertas.Registro(true, List.of(nivel.get(3), "golpe_antigo", nivel.get(0)), List.of(nivel.get(0))),
+				"sumiu", new Descobertas.Registro(false, List.of("x", "y"), List.of()), "taturico", new Descobertas.Registro(false, List.of(), List.of())), Map.of("wukoco", "Zé"));
+		final ByteBuf fio = Unpooled.buffer();
+		Descobertas.REDE.encode(fio, d);
+		final Descobertas volta = Descobertas.REDE.decode(fio);
+		assertEquals(0, fio.readableBytes());
+		assertEquals(d.pistas(), volta.pistas());
+		assertEquals(d.especies().keySet(), volta.especies().keySet());
+		d.especies().forEach((id, r) -> {
+			assertEquals(r.capturada(), volta.especies().get(id).capturada());
+			assertEquals(new java.util.HashSet<>(r.golpes()), new java.util.HashSet<>(volta.especies().get(id).golpes()), id);
+			assertEquals(r.niveis(), volta.especies().get(id).niveis(), id);
+		});
+		final var json = Descobertas.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, d).getOrThrow();
+		assertEquals(d, Descobertas.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, json).getOrThrow());
 	}
 }

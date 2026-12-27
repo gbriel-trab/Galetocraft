@@ -22,7 +22,7 @@ O banco de design continua com os nomes técnicos. No jogo, o jogador vê estes 
 
 | Fase | O que entra | Situação |
 |---|---|---|
-| 1. Base de dados | 24 espécies, matriz elemental com tipagem dupla e Nexo, curva de nível 1–100, XP T(N), 720 golpes e fórmulas de dano e captura. Cada galo nasce com nível, sexo e Sangue, que ficam salvos no mundo. | **Feita e testada no jogo (21/11).** Testes de unidade com `gradlew test`. |
+| 1. Base de dados | 29 espécies, matriz elemental com tipagem dupla e Nexo, curva de nível 1–100, XP T(N), as fichas de golpe de cada espécie e fórmulas de dano e captura. Cada galo nasce com nível, sexo e Sangue, que ficam salvos no mundo. | **Feita e testada no jogo (21/11).** Testes de unidade com `gradlew test`. |
 | 2. Surgimento natural | Cada espécie aparece no habitat que combina com o que ela é, sem tabela de elemento por bioma (pedido do dono em 21/11). O habitat leva em conta horário, céu aberto, água por perto, raridade e distância de outro igual. Os dados estão em `galetocraft_dados/habitats.json` (proposta, ajustável). **Desde 23/12 eles chegam de visita** (ver "Visitas", abaixo), não pela lista de animais do bioma. | **Feita e testada no jogo (21/11; visitas em 23/12).** Testes automáticos: `GALETO_MODULO=Visitas gradlew runClientGameTest` e `GALETO_JOGABILIDADE=1 gradlew runClientGameTest`. |
 | 3. Pena de Captura | Clique direito com a pena, de perto ou mirando de até 12 blocos, sem arremesso e com linha de visão livre. O feixe do rubi prende o galeto por 1,5 segundo e então sai o resultado: três tentativas por galeto, e no terceiro erro ele cisma. A pena sobe do nível 1 ao 5 com as espécies capturadas. No sucesso o galeto vai para o Bando (5 vagas) ou para o Plantel (sem limite). `/galetos` mostra o bando. Há mais 11 penas especiais. Tudo em "Captura e penas", abaixo. | **Refeita em 24/12 (versão 0.4.0).** |
 | 4a. Bando e Plantel | Tecla **G** abre o Bando no terreiro: tábua, faixa de pano e um cartão de pergaminho por galeto (modelo 3D, elementos, nível, XP e a placa **Golpes**). Clicar abre a ficha do galeto (livro antigo). A placa **Plantel** organiza quem anda no bando e quem fica guardado: trocar, levar, guardar e pôr na frente (quem entra primeiro na Rinha), conferido no servidor. | **Feita e testada no jogo (21/11).** |
@@ -34,7 +34,26 @@ O banco de design continua com os nomes técnicos. No jogo, o jogador vê estes 
 
 ## Só galetos aprovados no jogo
 
-Por pedido do dono (21/11), só entram no jogo as espécies com modelo oficial aprovado e commitado. Desde 22/12 são as **24**, da coleção oficial `modelos/aprovados`. Para acrescentar uma, registre-a em `ModEntidades.java` e dê um habitat a ela em `habitats.json`. Sem habitat ela fica no jogo, mas não surge sozinha no mundo, e o log avisa ("está no jogo sem habitat").
+Por pedido do dono (21/11), só entram no jogo as espécies com modelo oficial aprovado e commitado. Desde 22/12 são as **24** da coleção oficial `modelos/aprovados`; em 27/12 chegaram mais **5** (ver "Os cinco galetos de 27/12"). Para acrescentar uma, registre-a em `ModEntidades.java` e dê um habitat a ela em `habitats.json`. Sem habitat ela fica no jogo, mas não surge sozinha no mundo, e o log avisa ("está no jogo sem habitat").
+
+## Os cinco galetos de 27/12
+
+Garnaparte, Karakanto, Alvorante, Esporacus e Kintsugema entraram a pedido do dono, com o modelo, a textura e as animações dos pacotes dele, sem mudança. **Tudo o mais nesta tabela é proposta**, para o dono mudar quando quiser: número, raridade, peso, atributos, golpes, onde vive e no que trabalha.
+
+| Nº | Galeto | Elemento | Raridade | Peso | Ataque / Magia / Defesa / Def. Mágica / Vigor / Agilidade | Onde vive | Trabalha em | Colo ou montaria |
+|---|---|---|---|---|---|---|---|---|
+| 025 | Garnaparte | Terra | Caipira | 4,0 kg | 80 / 20 / 55 / 50 / 75 / 90 | planícies (também as nevadas) | obra 2, cuidado 1 | vai no braço |
+| 026 | Karakanto | Planta e Terra | Campeão | 9,2 kg | 125 / 35 / 100 / 85 / 100 / 60 | selva de bambu, bosque de cerejeiras | lenha 3, obra 2, plantio 1 (vara a noite) | leva uma pessoa |
+| 027 | Alvorante | Ar | Encantado | 9,0 kg | 115 / 115 / 70 / 75 / 85 / 90 | planícies de girassóis e prados, de dia e com céu limpo | carga 3, plantio 2 | leva uma pessoa |
+| 028 | Esporacus | Fogo e Planta | Raçudo | 6,9 kg | 110 / 30 / 65 / 55 / 80 / 90 | floresta varrida pelo vento, selva esparsa | fogo 2, lenha 2 | vai no braço |
+| 029 | Kintsugema | Terra e Água | Raçudo | 13,5 kg | 50 / 70 / 95 / 90 / 95 / 30 | cavernas verdejantes, rios | rega 2, mina 2 | vai no braço |
+
+- **Passivas e golpes exclusivos:** ver as listas do [COMBATE.md](COMBATE.md). O código está em `rinha/Novatos.java` e as provas em `NovatosTest`.
+- **Movimentos próprios na Rinha** (`rinha/ClipesRinha.java`): o banquinho do Garnaparte (Canto Imperial), o ferrão e o teatro do Karakanto, a estocada e o voo do Alvorante, a espora e o espeto do Esporacus, a guarda e a maré do Kintsugema. Eles também têm um passo de esquiva e um de vitória.
+- **Voz:** ainda usam o cacarejo de sempre, cada um no seu tom (`entidade/Vozes`). Voz própria só depois de o dono ouvir.
+- **Alas:** Garnaparte é Galiforme; Karakanto, Arcano e Zoomorfo; Alvorante, Arcano e Galiforme; Esporacus, Galiforme e Fitomorfo; Kintsugema, Arcano e Couraçado. Os quadros dessas alas foram repintados com eles.
+
+**Cocórvolt V7.1.** O modelo antigo saiu e entrou o novo, com o Julgamento dos Raios animado. No pacote, as peças vieram numa escala e os movimentos em outra (12,5 e 20 pontos por metro): sem acerto, asa e chapéu se soltavam do corpo. A cópia do jogo põe as peças na escala do modelo mostrado ao dono (`ESCALA_DAS_PECAS`, em `ferramentas/integrar_aprovados.py`); o arquivo aprovado continua como veio.
 
 ## As 24 espécies no jogo (22/12)
 
@@ -63,7 +82,7 @@ As duas versões do mod foram juntadas: a que tinha telas, Rinha, Mestres e capt
 
 **A Lenda** (pedido do dono, 25/12: *"Quero deixar os lendários como uma aparição extremamente rara, realmente a captura apenas com a batalha é algo muito bom, e dificultar a batalha com ele"* e *"Não numere ele, apenas deixe muito raro de aparecer, e quando aparecer deixe uma mensagem no chat"*). Não é mais uma só por mundo: vem em uma de cada dez tempestades, perto de quem está em selva ou montanha, uma de cada vez. Quando ela desce, todos leem na conversa, e quem está no mesmo mundo lê também para que lado ela está. Ela espera 5 minutos, mesmo se a tempestade acabar antes. Só aceita a Pena depois de vencida, e aí é captura certa. Quem lança um galeto contra ela sem Pena no inventário é avisado uma vez e pode lutar assim mesmo. Perder não a transforma em rival: ela continua ali, e dá para tentar de novo enquanto não vai embora. Na Rinha, ela tem três vezes o Vigor de uma Lenda e muda de canto a cada barra que cai.
 
-**Vozes** (23/12, ideia 10): as 24 espécies usam a mesma gravação, cada uma no seu tom (`entidade/Vozes`), grossa nos grandes e fina nos pequenos. O volume das vozes, da bandinha e o botão do canto raro ficam nas **Opções do terreiro** (a fita ♪ do Galetário), e cada jogador mexe no seu. Com muitos galetos juntos, cada um canta menos vezes: dez fazem tanto barulho quanto um.
+**Vozes** (23/12, ideia 10): todas as espécies usam a mesma gravação, cada uma no seu tom (`entidade/Vozes`), grossa nos grandes e fina nos pequenos. O volume das vozes, da bandinha e o botão do canto raro ficam nas **Opções do terreiro** (a fita ♪ do Galetário), e cada jogador mexe no seu. Com muitos galetos juntos, cada um canta menos vezes: dez fazem tanto barulho quanto um.
 
 **Aprovado pelo dono em 22/12:** o tamanho de #019 a #024.
 
@@ -88,7 +107,7 @@ As duas versões do mod foram juntadas: a que tinha telas, Rinha, Mestres e capt
 
 ## Revisão do combate (22/12, pedido do dono: "elimine redundâncias e torne cada um mais único", "números fáceis")
 
-O guia completo, com regras, passivas e os 278 golpes, está em [COMBATE.md](COMBATE.md). Os números e os efeitos dos golpes nas seções mais antigas deste arquivo ficaram como histórico: **quando houver diferença, vale o COMBATE.md.**
+O guia completo, com regras, passivas e os 293 golpes, está em [COMBATE.md](COMBATE.md). Os números e os efeitos dos golpes nas seções mais antigas deste arquivo ficaram como histórico: **quando houver diferença, vale o COMBATE.md.**
 
 - **Números:** porcentagens só 10, 25, 50 ou 100 (5% no que se repete), fôlego e poder de 10 em 10, climas sempre com 5 rodadas.
 - **Golpes:** um gancho por golpe e nenhum golpe igual a outro.
@@ -346,7 +365,7 @@ Pedido do dono: "conserte e/ou adapte sistemas que já temos e que podem melhora
 - **O galista não vai embora de mãos vazias.** Com o Galetário completo não há mais segredo para contar: ele deixa quatro punhados de quirera.
 - **O Galetário diz o que fazer agora.** O bilhete "Agora", na orelha nova da Caderneta, mostra sempre o próximo passo (no começo do livro quem fala é o compadre, ver "E agora, compadre?"): escolher o parceiro, vencer a primeira Rinha (ou juntar três no Bando só capturando), pedir a primeira ajuda com a tecla Z, juntar três no Bando, montar o poleiro, achar uma vila, encher o Bando, vencer os Mestres, chamar os sete, vencer os Donos do Pedaço, completar o Galetário, subir a escada e, por último, a Lenda. Depois dela, ele diz quantas metas ainda faltam na Caderneta, e só com as vinte é festa. Ele conta como se faz, e um toque abre a tela que ajuda (com uma fogueira de Mestre acesa, o mapa já aberto nela; com galeto esperando no Plantel, o próprio Plantel). Achar a vila e montar o poleiro são convites: quem segue sem eles não fica preso. Na mesma página ficam as cinco metas grandes (galetos, plumas, quadros, cartelas e escada), com quanto falta para a próxima prenda, e as vinte linhas da Caderneta, que antes só apareciam na tela Progressos.
 - **Os avisos grandes ficam guardados.** Mestre acampado, visita na cadeira, reduto que cresceu, Pena que voltou, rival à espera, segredo de galista, fita, quadro, nome de guerra, a Lenda que desceu ou foi embora: os vinte últimos estão na orelha dos Recados, com o dia, e o que fala de um lugar abre o mapa nele. O ponto vermelho na orelha é recado novo.
-- **O diário do Mestre mostra o Mestre.** O retrato é de pé e de frente, sem o acampamento na frente dele, com o time dos dois lados. O do Terreiro luta com qualquer um, então aparecem os 24.
+- **O diário do Mestre mostra o Mestre.** O retrato é de pé e de frente, sem o acampamento na frente dele, com o time dos dois lados. O do Terreiro luta com qualquer um, então aparecem todos.
 - **Nada cortado no meio.** No espantalho só aparecem bilhetes inteiros. Texto que não cabe termina em reticências, e a dica diz tudo. Nome de guerra comprido quebra em outro lugar do cartão. A dica nunca passa da beira da janela, e a de uma linha ou de um botão aparece em cima ou embaixo dele, sem tapar o que está escrito.
 - **Os avisos dizem para onde ir.** O berrante conta para que lado o Mestre acampou; a sétima pluma explica como chamar os sete; o primeiro carimbo diz onde fica a cartela; e o fim da primeira Rinha manda abrir o Galetário para ver o próximo passo.
 - **Os blocos do terreiro se explicam.** Poleiro, escada, espantalho, cadeiras e galo do telhado dizem na dica do item para que servem e como se usam. A página da espécie diz que Mestre ensina cada golpe, a das plumas conta do galo do telhado, e a meta dos compadres diz onde fica a fita.
@@ -534,7 +553,7 @@ Cada poleiro com moradores é o meio de uma base. Quem mora nele assume sozinho 
 
 Até três constroem ao mesmo tempo, a obra fica a até 32 blocos da prancheta, e ninguém constrói na base de outra pessoa.
 
-### As estátuas dos 24 galetos
+### As estátuas dos galetos
 
 A segunda orelha do Livro de Plantas, "Estátuas", guarda uma planta para cada galeto, na ordem do Galetário. A turma ergue a estátua como ergue uma casa.
 
@@ -759,7 +778,7 @@ Na beira da ilha do meio do Fim há alguém sentado numa pedra, de costas para q
 1. **Quem ele recebe:** quem já venceu a Noite dos sete. Os outros ganham uma frase e as costas dele. Depois da primeira conversa ele entra no mapa.
 2. **A Rinha grande:** 5 contra 5, os dele no nível 100, sem comida nem adereço. O primeiro é da espécie que a pessoa escolheu no começo do jogo; depois vêm Frankocó, Castorocó, Salambrasa e Libelocó. A cada revanche há uma regra nova riscada na roda à frente dele. Com dez vitórias, o Bando dele passa a ser o da pessoa, igualzinho.
 3. **O pedido de hoje:** um por dia do jogo, o mesmo para todos, com prêmio próprio. Em nove dias saem os nove.
-4. **Olhar o céu:** sentando na pedra ao lado, acendem-se 24 constelações, uma por espécie, tiradas do contorno dos próprios modelos. A de quem a pessoa já teve brilha inteira e, olhada, conta uma história de duas linhas; a que falta é só um pontinho. Cada um vê o seu céu.
+4. **Olhar o céu:** sentando na pedra ao lado, acendem-se 29 constelações, uma por espécie, tiradas do contorno dos próprios modelos. A de quem a pessoa já teve brilha inteira e, olhada, conta uma história de duas linhas; a que falta é só um pontinho. Cada um vê o seu céu.
 5. **Um gosto de longe:** ele pede o prato de um povo que a pessoa já visitou. Prato entregue, retalho aceso (para quem o trouxe).
 
 | Pedido do dia | A regra | Prêmio |
@@ -980,9 +999,9 @@ Olha o passarinho! Em toda vila e cidade há um estúdio no largo: um pano pinta
 
 1. **No estúdio:** clique no pano, na máquina ou em quem fotografa. Chame um do Bando para o tapete e escolha uma de dez poses: olhando em volta, cantando, se exibindo, dançando, pronto para a Rinha, voando, ciscando, bocejando, deitado ou dormindo. É de graça, quantas vezes quiser. Quem fotografa trabalha de manhã até as seis da tarde, e espera quem ainda estiver posando.
 2. **A máquina emprestada:** um botão do estúdio dá uma máquina para levar. Clique para olhar pela janelinha, aproxime com a roda do mouse (até 4 vezes) e bata. Ela enxerga até 40 blocos e não assusta: dá para fotografar um indomado sem lutar. Perdeu a máquina? É só pedir outra.
-3. **O álbum:** a orelha da câmera, na beira esquerda do Galetário, abre o álbum: 24 retratos, um por espécie, e 12 cenas para descobrir. A primeira foto de cada lugar se cola sozinha. As 8 últimas ficam no rolo, e qualquer uma delas pode tomar o lugar da que está colada.
+3. **O álbum:** a orelha da câmera, na beira esquerda do Galetário, abre o álbum: 29 retratos, um por espécie, e 12 cenas para descobrir. A primeira foto de cada lugar se cola sozinha. As 8 últimas ficam no rolo, e qualquer uma delas pode tomar o lugar da que está colada.
 4. **As cenas:** um galeto dormindo no poleiro, dois dançando, o Vagaló aceso no escuro, um trabalhando, o primeiro canto do dia, a fila da Revoada, um galeto ao lado de gente da vila, um banho, um voo, um chefe de perto, um canto na lua cheia e penas na neve. Quando o momento está na janelinha, ela diz o nome da cena.
-5. **As molduras:** cada página cheia dá uma: palha, barro pintado, mosaico e latão. A escolhida vale para o álbum inteiro.
+5. **As molduras:** cada página cheia dá uma: palha, barro pintado, mosaico, latão, e laca e ouro (a dos galetos do nº 25 em diante). A escolhida vale para o álbum inteiro.
 
 Não há nota, nem estrela, nem prêmio. A espécie que você ainda não encontrou sai na foto como "???": fotografar não conta como encontro.
 
@@ -992,12 +1011,12 @@ A foto não é uma cópia da tela. O jogo guarda a espécie, a pose, o lugar, a 
 
 ## O que falta
 
-- **Rinha:** todo golpe das 24 espécies funciona por inteiro. Faltam a Rinha entre jogadores e o peso na Rinha (nenhum golpe do jogo depende mais dele).
+- **Rinha:** todo golpe das 29 espécies funciona por inteiro. Faltam a Rinha entre jogadores e o peso na Rinha (nenhum golpe do jogo depende mais dele).
 - **Galetário:** falta a aba Linhagem (a das fotos chegou com o fotógrafo da praça, em 27/12).
 - **Servidores:** modo Simples/Completo e configuração de servidor.
 - **Mestres:** faltam as estruturas (Altar de Cinzas etc.) deles. O visual foi refeito um por um na 0.4.0, a pedido do dono, e espera a aprovação dele. A frequência se muda em `acampamento.json`.
 - **Fase 6:** reprodução e ninhos, Herança de Bico e Rinha entre jogadores.
-- **Espécies:** as 24 estão no jogo; ver acima o que ainda é provisório nas #019 a #024.
+- **Espécies:** as 29 estão no jogo; ver acima o que ainda é provisório nas #019 a #024 e nas cinco de 27/12.
 - **Aprovadas que esperam os ninhos:** Puxou a quem? (o filhote herda um atributo que você escolhe) e Padrinho de pintinho (ele nasce sabendo um golpe do padrinho). Os cartões estão em `estudos/feedback_jogadores/ESTUDO.md`.
 
 ## Escolhas provisórias da Fase 1 (o banco não fecha estes pontos)
@@ -1008,7 +1027,7 @@ A foto não é uma cópia da tela. O jogo guarda a espécie, a pose, o lugar, a 
 - **Vigor:** substituído pelo equilíbrio de 21/11 (ver abaixo).
 - **Nível dos indomados:** sorteado, sem olhar o jogador (ver "Indomados", abaixo).
 - **Vida no mundo** (corações do Minecraft): continua com os valores provisórios de antes. O Vigor da ficha é o da Rinha.
-- **Aprendizado por nível:** as 24 espécies já têm. De #001 a #012 vem do banco; de #013 a #018 e #023, da proposta aprovada; de #019 a #022 e #024 ainda é proposta provisória (ver "As 24 espécies no jogo").
+- **Aprendizado por nível:** as 29 espécies já têm. De #001 a #012 vem do banco; de #013 a #018 e #023, da proposta aprovada; de #019 a #022 e #024 ainda é proposta provisória (ver "As 24 espécies no jogo"), assim como a de #025 a #029 (ver "Os cinco galetos de 27/12").
 
 ## Escolhas provisórias das Fases 2 e 3
 
@@ -1103,7 +1122,7 @@ A imagem oficial está em `modelos/referencias_jogo/interface_rinha_dono.png`. O
 - **IA do indomado:** cura quando está mal e usa Concentração quando falta fôlego.
 - ~~Ainda em desenvolvimento: Revide das Marés, Chuva e Santuário.~~ Feitos em 29/11 (ver "Golpes de suporte, climas e santuários").
 
-**Textos:** desde 22/12, os textos de golpes e passivas das 24 espécies nascem de `ferramentas/revisao_golpes.py` (ver "Onde se mexe" no COMBATE.md). O arquivo antigo, `ferramentas/textos_rinha.json`, não muda mais o que o jogo mostra.
+**Textos:** desde 22/12, os textos de golpes e passivas de todas as espécies nascem de `ferramentas/revisao_golpes.py` (ver "Onde se mexe" no COMBATE.md). O arquivo antigo, `ferramentas/textos_rinha.json`, não muda mais o que o jogo mostra.
 
 ### Torcida do Terreiro (03/12, no lugar da Mira)
 

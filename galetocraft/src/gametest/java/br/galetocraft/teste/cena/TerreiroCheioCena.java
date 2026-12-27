@@ -79,7 +79,7 @@ public final class TerreiroCheioCena implements CenaNoJogo {
 			}
 		});
 		palco.esperar(30);
-		palco.conferirIgual(24, palco.noServidor(p -> Palco.galetos(p).size()), "os 24 galetos juntos");
+		palco.conferirIgual(DadosGaletocraft.get().totalEspecies(), palco.noServidor(p -> Palco.galetos(p).size()), "um galeto de cada, todos juntos");
 		palco.foto("24_galetos");
 		final Peso p = medir("24 galetos");
 		palco.conferir(p.tick - vazio.tick < FOLGA_DO_TICK, "24 galetos soltos cabem no tick do servidor");

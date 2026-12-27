@@ -410,6 +410,7 @@ final class EnsaiosNarrados {
 		aplicar("veneno", t, "{'tipo':'veneno_avanca','estagios':1}");
 		aplicar("rouba", t, "{'tipo':'mod','alvo':'alvo','dano':50,'ataques':2}", "{'tipo':'rouba_bonus'}", "{'tipo':'arranca_defesas'}",
 				"{'tipo':'mod','alvo':'alvo','recebido':-25,'recebidos':2}", "{'tipo':'arranca_defesas'}");
+		aplicar("quem não tem hora", t, "{'tipo':'para_a_hora','rodadas':3}");
 		aplicar("trava", t, "{'tipo':'mod','alvo':'alvo','trava_golpe':true,'rodadas':2}");
 		t.deles.get(0).ultimoGolpe = "G085";
 		aplicar("trava de novo", t, "{'tipo':'mod','alvo':'alvo','trava_golpe':true,'rodadas':2}");

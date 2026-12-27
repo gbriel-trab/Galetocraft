@@ -422,6 +422,11 @@ public final class ComercioCena implements CenaNoJogo {
 		return palco.noServidor(p -> Lugares.de(p).stream().filter(l -> l.tipo().equals(tipo)).map(Lugares.Lugar::nome).toList());
 	}
 
+	/** Quantos recados sobre vila ele tem guardados (os outros assuntos têm o dia deles). */
+	private static int recadosDeVila(Palco palco) {
+		return palco.noServidor(p -> (int) Recados.de(p).stream().filter(r -> r.assunto() == Recados.Assunto.VILA).count());
+	}
+
 	/** Quem tem um trio e nunca viu uma vila fica sabendo da mais perto, uma vez só. */
 	private void primeira() {
 		final var antes = Noticias.guia;
@@ -439,24 +444,24 @@ public final class ComercioCena implements CenaNoJogo {
 			palco.bando("taturico:12", "axococo:11", "pirococo:10");
 			palco.conferir(palco.esperarAte(230, () -> !lugares("vila").isEmpty()), "com o trio formado ele ouve falar da vila mais perto");
 			palco.conferirIgual(List.of(perto.nome()), lugares("vila"), "ela está no mapa");
-			final List<Recados.Recado> l = palco.noServidor(Recados::de);
+			final List<Recados.Recado> l = palco.noServidor(p -> Recados.de(p).stream().filter(r -> r.assunto() == Recados.Assunto.VILA).toList());
 			palco.conferirIgual(1, l.size(), "e nos recados");
 			palco.conferir(l.getFirst().assunto() == Recados.Assunto.VILA && l.getFirst().texto().getString().contains("Curral da Lua") && l.getFirst().onde().isPresent(), "com o nome e o lugar: " + l.getFirst().texto().getString());
 			palco.esperar(230);
-			palco.conferirIgual(1, palco.noServidor(p -> Recados.de(p).size()), "uma vez só");
+			palco.conferirIgual(1, recadosDeVila(palco), "uma vez só");
 			palco.comando("tp @p -700 -60 700"); // passou por perto sem entrar, e foi embora
 			palco.chegar();
 			palco.conferirIgual(List.of(), lugares("vila"), "quem chega perto não precisa mais da notícia");
 			palco.comando("tp @p 0 -60 0");
 			palco.chegar();
 			palco.esperar(230);
-			palco.conferirIgual(1, palco.noServidor(p -> Recados.de(p).size()), "quem passou por ela não ouve tudo de novo");
+			palco.conferirIgual(1, recadosDeVila(palco), "quem passou por ela não ouve tudo de novo");
 			palco.fazerNoServidor(p -> {
 				Comercio.testeEsquecer(p);
 				AcessoVilas.achou(p, perto.praca());
 			});
 			palco.esperar(230);
-			palco.conferirIgual(1, palco.noServidor(p -> Recados.de(p).size()), "quem já viu uma vila não ouve nada");
+			palco.conferirIgual(1, recadosDeVila(palco), "quem já viu uma vila não ouve nada");
 		} finally {
 			Noticias.guia = antes;
 			palco.fazerNoServidor(p -> {

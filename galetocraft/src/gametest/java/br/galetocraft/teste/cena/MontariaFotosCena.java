@@ -7,13 +7,16 @@ import br.galetocraft.casa.ColoFichas;
 import br.galetocraft.registro.ModEntidades;
 import net.minecraft.client.Options;
 
-/** Os doze grandes com o jogador nas costas: parados e andando, de lado, de frente, e pelos olhos do jogador. */
+/** Os grandes com o jogador nas costas: parados e andando, de lado, de frente, e pelos olhos do jogador. GALETO_ESPECIE=x,y: só esses. */
 public final class MontariaFotosCena implements CenaNoJogo {
 	@Override
 	public void rodar(Palco palco) {
 		final List<String> grandes = ModEntidades.GALOS.stream().map(ModEntidades::id).filter(e -> ColoFichas.sela(e) != null).toList();
-		palco.conferirIgual(12, grandes.size(), "doze viram montaria");
+		palco.conferirIgual(14, grandes.size(), "quantos viram montaria");
+		final List<String> so = List.of(System.getenv().getOrDefault("GALETO_ESPECIE", "").split(","));
 		for (String e : grandes) {
+			if (!so.getFirst().isEmpty() && !so.contains(e))
+				continue;
 			palco.comando("tp @p 0.5 -60 0.5 0 5");
 			palco.bando(e + ":20");
 			palco.fazerNoServidor(p -> ColoEMontaria.pedir(p, null));

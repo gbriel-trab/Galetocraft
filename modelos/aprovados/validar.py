@@ -71,7 +71,7 @@ def main():
         print(f"OK  {desc}  {n} clipes")
         total += n
     exige(erros == 0, f"Falha em {erros} modelos")
-    exige(total == d["total_clipes"] == 182, "Total de clipes divergente")
+    exige(total == d["total_clipes"] == 188, "Total de clipes divergente")
     print(f"OK  24 espécies | 24 BBMODEL | 24 GLB | 96 recursos | {total} clipes | 144 SHA-256")
 if __name__ == "__main__":
     try:

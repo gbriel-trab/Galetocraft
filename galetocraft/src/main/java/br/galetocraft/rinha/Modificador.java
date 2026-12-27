@@ -87,8 +87,8 @@ final class Modificador {
 	Combatente drenoPara;
 	/** Não recupera Vigor de jeito nenhum (Selo Antissutura). */
 	boolean semCura;
-	/** Não pode usar este golpe (Silêncio do Selo) / só pode usar ataques (Cocoricó Desafiador). */
-	String travaGolpe;
+	/** Não pode usar este golpe (Silêncio do Selo) / só pode usar este (Teatro de Fios) / só pode usar ataques (Cocoricó Desafiador). */
+	String travaGolpe, soRepete;
 	boolean soAtaca;
 	/** Dano guardado que cai quando a contagem de rodadas acaba (Pena de Eco). */
 	int danoAtrasado;
@@ -114,7 +114,7 @@ final class Modificador {
 	/** Tem alguma parte que atrapalha o afetado. */
 	boolean reducao() {
 		return pct.values().stream().anyMatch(v -> v < 0) || dano < 0 || recebido > 0 || drenoRodada > 0 || custo > 0
-				|| semFolego || semCura || travaGolpe != null || soAtaca || ageDepois || danoAtrasado > 0 || precisao < 0 || semGuarda;
+				|| semFolego || semCura || travaGolpe != null || soRepete != null || soAtaca || ageDepois || danoAtrasado > 0 || precisao < 0 || semGuarda;
 	}
 
 	/** Tem alguma parte que ajuda o afetado. */
@@ -195,6 +195,8 @@ final class Modificador {
 			l.add(Textos.em(lingua, "motor.parte.sem_cura"));
 		if (travaGolpe != null)
 			l.add(Textos.em(lingua, "motor.parte.nao_repete"));
+		if (soRepete != null)
+			l.add(Textos.em(lingua, "motor.parte.so_repete"));
 		if (soAtaca)
 			l.add(Textos.em(lingua, "motor.parte.so_ataca"));
 		if (danoAtrasado > 0)
