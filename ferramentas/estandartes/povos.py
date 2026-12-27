@@ -122,4 +122,16 @@ def fiorde():
     return c
 
 
-TROFEUS = {"povo_estepe": estepe, "povo_nilo": nilo, "povo_edo": edo, "povo_amanha": amanha, "povo_kassena": kassena, "povo_andes": andes, "povo_fiorde": fiorde}
+def samoa():
+    """A vela em bico da canoa dupla: duas varas que nascem juntas, a beira solta cavada e os dois cascos embaixo."""
+    c = Carimbo()
+    c.forma([(7, 22.6), (8.6, 14), (12.4, 6.6), (19.4, .4), (20.6, 6), (23.6, 10), (30.6, 12.6), (24.4, 17), (15.6, 21)])        # a esteira
+    for x, y in ((18.4, 6.4), (24, 12.6)):                                          # as costuras das tiras
+        c.risco([(9.6, 20.6), (x, y)], 1, 0)
+    c.forma([(.6, 23.4), (4.6, 24.4), (27.4, 24.4), (31.4, 23.4), (28, 27.4), (4, 27.4)])   # um casco e, adiante, a beira do outro
+    c.risco([(3.4, 29.2), (28.6, 29.2)], 1.3)
+    c.risco([(8, 31.4), (24, 31.4)], 1)
+    return c
+
+
+TROFEUS = {"povo_estepe": estepe, "povo_nilo": nilo, "povo_edo": edo, "povo_amanha": amanha, "povo_kassena": kassena, "povo_andes": andes, "povo_fiorde": fiorde, "povo_samoa": samoa}

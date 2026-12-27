@@ -1,0 +1,48 @@
+{
+	"_leia": "Samoa, hoje: casa sem parede em volta de um gramado, taro, forno de pedra, siapo e canoa. Quem mora, como se chama, o que come e o que vende. Escrito à mão; o dono pode mudar. Os textos estão em ferramentas/idiomas/povo_samoa.json",
+	"_campos": {
+		"galetos": "as espécies que moram no poleiro das vilas deste povo; os comuns primeiro",
+		"da_terra": "o que qualquer loja das vilas dele vende mais barato, por ser feito ali",
+		"areia": "true se a vila nasce na areia: o barranco embaixo das casas é de areia, e não de terra",
+		"peso": "de quantas em quantas vezes uma construção sorteada é deste povo (os seis primeiros povos têm 3, 2 e 1)",
+		"gente": "os corpos, na ordem do desenho. Idades: crianca, moca ou moco, adulta ou adulto, velha ou velho",
+		"mulheres": "nomes comuns em Samoa: uns são palavras da língua (Fetu é estrela, Masina é lua, Teuila é a flor vermelha do gengibre), outros são nomes da Bíblia no jeito samoano (Ioane, Malia, Tavita). De fora: os das lendas",
+		"prato": "a comida de gente que só se acha com este povo: fome em meias coxas, e um efeito pequeno por tantos segundos",
+		"lanterna": "o bloco que a gente dele leva aceso na mão nas noites de lua cheia, pequeno",
+		"bancas": "o que a loja daquele ofício tem sempre aqui, no lugar do que tem nas outras vilas; a quantidade e o preço são os de comercio.json (o prato custa 10 Grãos)"
+	},
+	"galetos": ["carangoco", "castoroco", "axococo", "mariposoco", "sirenoco"],
+	"da_terra": ["galetocraft:peixe_na_folha", "galetocraft:quirera", "galetocraft:cha_de_boldo", "galetocraft:lenco_no_pescoco", "galetocraft:chapeu_de_palha", "galetocraft:pena_molhada", "minecraft:string", "minecraft:lead", "minecraft:jungle_boat", "minecraft:cocoa_beans", "minecraft:big_dripleaf", "minecraft:bamboo", "minecraft:bamboo_mosaic", "minecraft:bowl", "minecraft:nautilus_shell"],
+	"areia": true,
+	"peso": {"sitio": 12, "vila": 8, "cidade": 4},
+	"gente": [
+		{"corpo": "samoa_0", "mulher": true, "idade": "adulta"},
+		{"corpo": "samoa_1", "mulher": false, "idade": "adulto"},
+		{"corpo": "samoa_2", "mulher": true, "idade": "moca"},
+		{"corpo": "samoa_3", "mulher": false, "idade": "moco"},
+		{"corpo": "samoa_4", "mulher": true, "idade": "velha"},
+		{"corpo": "samoa_5", "mulher": false, "idade": "velho"},
+		{"corpo": "samoa_6", "mulher": true, "idade": "adulta"},
+		{"corpo": "samoa_7", "mulher": false, "idade": "adulto"},
+		{"corpo": "samoa_8", "mulher": true, "idade": "crianca"},
+		{"corpo": "samoa_9", "mulher": true, "idade": "crianca"},
+		{"corpo": "samoa_10", "mulher": false, "idade": "crianca"},
+		{"corpo": "samoa_11", "mulher": true, "idade": "moca"}
+	],
+	"mulheres": ["Fetu", "Malia", "Lupe", "Sefina", "Alofa", "Masina", "Teuila", "Penina", "Filemu", "Elena", "Emele", "Eseta", "Fiafia", "Ianeta", "Lagi", "Lina", "Lita", "Litia", "Losa", "Luisa", "Makerita", "Mareta", "Miriama", "Naomi", "Pua", "Selina", "Sose", "Talia", "Telesia", "Tiresa"],
+	"homens": ["Ioane", "Tavita", "Pita", "Iosefa", "Siaosi", "Viliamu", "Falaniko", "Aleki", "Paulo", "Petelo", "Timoteo", "Toma", "Uili", "Mikaele", "Filipo", "Feleti", "Etuale", "Atonio", "Alapati", "Apelu", "Sefo", "Semi", "Simi", "Ropati", "Afa", "Kalolo", "Lui", "Mareko", "Malo", "Peniamina"],
+	"prato": {"id": "peixe_na_folha", "fome": 6, "sustento": 0.7, "efeito": "minecraft:water_breathing", "segundos": 60},
+	"lanterna": "minecraft:pearlescent_froglight",
+	"bancas": {
+		"bodega": ["minecraft:string", "minecraft:lead", "minecraft:torch", {"1 minecraft:jungle_boat": 20}, {"1 minecraft:fishing_rod": 20}, "galetocraft:pena_molhada"],
+		"quitutes": ["galetocraft:peixe_na_folha", "galetocraft:angu_reforcado", "minecraft:bread", {"4 minecraft:baked_potato": 20}, "galetocraft:pena_cafune"],
+		"racao": ["galetocraft:quirera", "galetocraft:racao_de_treino", {"8 minecraft:cocoa_beans": 10}, "minecraft:melon_seeds", "minecraft:pumpkin_seeds", "minecraft:bone_meal"],
+		"ferraria": ["galetocraft:guizo", "galetocraft:pena_chumbo", "minecraft:shears", "minecraft:iron_pickaxe", "minecraft:lantern", {"8 minecraft:ladder": 10}],
+		"raizes": ["galetocraft:cha_de_boldo", "galetocraft:pimenta_malagueta", "minecraft:honey_bottle", "minecraft:big_dripleaf", {"2 minecraft:flowering_azalea": 10}, "minecraft:moss_block"],
+		"armarinho": ["galetocraft:lenco_no_pescoco", "galetocraft:chapeu_de_palha", "galetocraft:pena_pintada", "galetocraft:laco_do_ninho", {"16 minecraft:brown_dye": 20}, {"8 minecraft:bamboo": 10}],
+		"olaria": [{"8 minecraft:bowl": 10}, {"2 minecraft:note_block": 20}, "minecraft:flower_pot", {"16 minecraft:bamboo_mosaic": 20}],
+		"garimpo": ["galetocraft:pena_toca", {"1 minecraft:nautilus_shell": 50}, {"4 minecraft:sea_pickle": 20}, "minecraft:glow_ink_sac", "minecraft:sponge"],
+		"cordel": ["galetocraft:matraca", "galetocraft:apito_de_taquara", "minecraft:paper", "minecraft:compass", "minecraft:spyglass"],
+		"botequim": ["galetocraft:cha_de_boldo", {"8 minecraft:cocoa_beans": 10}, "galetocraft:peixe_na_folha", "minecraft:milk_bucket", "minecraft:bread", "galetocraft:pena_sereno"]
+	}
+}
