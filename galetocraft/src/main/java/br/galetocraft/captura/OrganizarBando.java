@@ -61,6 +61,6 @@ public final class OrganizarBando {
 			return;
 		EquipeTreinador.gravar(jogador, depois);
 		if (!"favorito".equals(p.acao()))
-			Vozes.cantar(jogador.level(), jogador, depois.equipe().get(0).especie(), 0.6f);
+			Vozes.tocar(Vozes.Som.CHAMADO, jogador.level(), jogador, depois.equipe().get(0).especie(), 0.6f);
 	}
 }

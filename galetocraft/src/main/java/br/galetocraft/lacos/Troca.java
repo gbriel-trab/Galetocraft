@@ -279,7 +279,7 @@ public final class Troca {
 		meu.oferta = nova;
 		novaOferta(c);
 		if (g != null && nova != null)
-			Vozes.cantar(p.level(), p, g.especie(), 0.5f);
+			Vozes.tocar(Vozes.Som.CHAMADO, p.level(), p, g.especie(), 0.5f);
 		if (mudou && c.doOutro(p).oferta != null)
 			avisar(c.doOutro(p).quem, Textos.t("troca.mudou", p.getName()));
 	}

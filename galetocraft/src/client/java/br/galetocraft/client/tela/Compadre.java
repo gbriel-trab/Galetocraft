@@ -14,7 +14,6 @@ import br.galetocraft.client.mapa.Rumo;
 import br.galetocraft.entidade.Vozes;
 import br.galetocraft.meta.Proximo;
 import br.galetocraft.meta.Vontade;
-import br.galetocraft.registro.ModSons;
 import br.galetocraft.texto.Textos;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -168,7 +167,7 @@ final class Compadre {
 		if (quem != null) {
 			toque.por("compadre", x + 2, chao - 62, 74, 68, mx, my, () -> {
 				pulou = Util.getMillis();
-				Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(ModSons.VOZ, Vozes.tom(quem.especie()), 0.5f));
+				Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(Vozes.som(quem.especie(), Vozes.Som.CHAMADO), Vozes.tom(quem.especie(), Vozes.Som.CHAMADO), 0.5f));
 			});
 			toque.som(null);
 			final int pulo = Math.round(9 * onda(pulou, PULO)), bicada = Math.round(4 * onda(bicou, BICADA)), meio = x + 38;

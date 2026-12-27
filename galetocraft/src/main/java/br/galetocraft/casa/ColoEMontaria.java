@@ -320,7 +320,7 @@ public final class ColoEMontaria {
 		f.cantaEm = jogador.level().getServer().getTickCount() + CANTO_MIN;
 		FORA.put(jogador.getUUID(), f);
 		jogador.setAttached(Colo.TIPO, new Colo(f.galeto, f.especie));
-		Vozes.cantar(jogador.level(), jogador, f.especie, 0.5f);
+		Vozes.tocar(Vozes.Som.CHAMADO, jogador.level(), jogador, f.especie, 0.5f);
 		avisar(jogador, "colo.no_braco");
 		Caderneta.marcar(jogador, Caderneta.Meta.COLO);
 	}
@@ -348,7 +348,7 @@ public final class ColoEMontaria {
 		f.corpo = corpo;
 		f.sobeEm = jogador.level().getServer().getTickCount() + SOBE;
 		FORA.put(jogador.getUUID(), f);
-		Vozes.cantar(corpo);
+		Vozes.tocar(Vozes.Som.CHAMADO, jogador.level(), corpo, corpo.especie(), 1);
 	}
 
 	/**

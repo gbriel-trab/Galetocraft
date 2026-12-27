@@ -1,14 +1,17 @@
 package br.galetocraft.registro;
 
 import br.galetocraft.GaletocraftMod;
+import br.galetocraft.dados.DadosGaletocraft;
+import br.galetocraft.dados.Especie;
+import br.galetocraft.entidade.Vozes;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 
 /**
- * Sons do mod. Quase todos apontam para um som do próprio Minecraft em sounds.json; os do concurso de canto são do mod, feitos por
- * conta em ferramentas/sons. Existem com nome próprio para o jogador poder baixar ou calar cada grupo (client/Opcoes): "voz.*",
+ * Sons do mod. Quase todos apontam para um som do próprio Minecraft em sounds.json; os do concurso de canto e as vozes de cada espécie são
+ * do mod, feitos por conta em ferramentas/sons. Existem com nome próprio para o jogador poder baixar ou calar cada grupo (client/Opcoes): "voz.*",
  * "canto_raro.*" e "banda.*".
  */
 public final class ModSons {
@@ -44,5 +47,14 @@ public final class ModSons {
 		return Registry.register(BuiltInRegistries.SOUND_EVENT, id, SoundEvent.createVariableRangeEvent(id));
 	}
 
-	public static void registrar() {}
+	/** Um som que já está registrado, pelo nome (as vozes: {@link Vozes#nome}). */
+	public static SoundEvent voz(String nome) {
+		return BuiltInRegistries.SOUND_EVENT.getValue(GaletocraftMod.id(nome));
+	}
+
+	public static void registrar() {
+		for (Especie e : DadosGaletocraft.get().especies())
+			for (Vozes.Som som : Vozes.Som.values())
+				registrar("voz." + e.id() + "." + som.id());
+	}
 }

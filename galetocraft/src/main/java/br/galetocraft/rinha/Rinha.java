@@ -29,7 +29,6 @@ import br.galetocraft.itens.ItemDeRinha;
 import br.galetocraft.itens.Numeros;
 import br.galetocraft.jogador.PenaDoJogador;
 import br.galetocraft.meta.Caderneta;
-import br.galetocraft.registro.ModSons;
 import br.galetocraft.rival.Rivais;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.registro.ModItens;
@@ -1624,7 +1623,8 @@ final class Rinha {
 				investir(atkMeu ? entMeu : entAdv, atkMeu ? entAdv : entMeu);
 			else if (ent(atkMeu) != null)
 				ent(atkMeu).tocar(GaloEntity.EXIBIR);
-			Vozes.cantar(ent(atkMeu));
+			if (ent(atkMeu) != null)
+				Vozes.tocar(Vozes.Som.CHAMADO, mundo, ent(atkMeu), ent(atkMeu).especie(), 1);
 			if (quartoGolpe)
 				Caderneta.marcar(jogador, Caderneta.Meta.INEDITO);
 		}, clipe != null ? clipe.impacto() : ofensivo ? ANUNCIO_ATAQUE : ANUNCIO_EFEITO);
@@ -3014,8 +3014,10 @@ final class Rinha {
 
 	/** Cai desmaiado e fica no chão até sair de cena. */
 	private void cair(GaloEntity e) {
-		if (e != null && e.isAlive())
+		if (e != null && e.isAlive()) {
 			e.desmaiar(true);
+			Vozes.cair(e);
+		}
 		particulas(e, ParticleTypes.POOF, 8);
 	}
 
@@ -3054,7 +3056,7 @@ final class Rinha {
 			mundo.sendParticles(new DustParticleOptions(elemento.cor, 1.4f), c.x, c.y, c.z, 22, alvo.getBbWidth() / 2,
 					alvo.getBbHeight() / 3, alvo.getBbWidth() / 2, 0);
 		mundo.playSound(null, alvo.blockPosition(), SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.NEUTRAL, 0.8f, 1.1f);
-		mundo.playSound(null, alvo.blockPosition(), ModSons.VOZ_DOR, SoundSource.NEUTRAL, 1.0f, Vozes.tom(alvo.especie()));
+		mundo.playSound(null, alvo.blockPosition(), Vozes.som(alvo.especie(), Vozes.Som.DOR), SoundSource.NEUTRAL, 1.0f, Vozes.tom(alvo.especie(), Vozes.Som.DOR));
 	}
 
 	// ------------------------------------------------------------------ estado para a tela

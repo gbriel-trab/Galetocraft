@@ -132,7 +132,8 @@ class CantoTest {
 				final String nome = s.isJsonObject() ? s.getAsJsonObject().get("name").getAsString() : s.getAsString();
 				if (!nome.startsWith("galetocraft:"))
 					continue;
-				nossos++;
+				if (nome.startsWith("galetocraft:concurso/"))
+					nossos++;
 				assertNotNull(CantoTest.class.getResource("/assets/galetocraft/sounds/" + nome.substring(12) + ".ogg"), e.getKey());
 			}
 		assertEquals(9, nossos, "quatro alturas de nota, quatro de desafinada e as palmas");

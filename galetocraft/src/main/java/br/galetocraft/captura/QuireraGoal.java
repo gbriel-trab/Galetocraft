@@ -7,6 +7,7 @@ import com.mojang.serialization.Codec;
 
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.entidade.GaloEntity;
+import br.galetocraft.entidade.Vozes;
 import br.galetocraft.mundo.Dia;
 import br.galetocraft.registro.ModItens;
 import br.galetocraft.texto.Textos;
@@ -129,6 +130,7 @@ public final class QuireraGoal extends Goal {
 		this.galo.setAttached(COMEU, Dia.hoje(mundo));
 		Cisma.esquecer(this.galo);
 		this.galo.tocar(GaloEntity.CANTAR);
+		Vozes.festejar(this.galo);
 		mundo.sendParticles(ParticleTypes.HEART, this.galo.getX(), this.galo.getBoundingBox().maxY + 0.2, this.galo.getZ(), 4, 0.25, 0.15, 0.25, 0);
 		if (mundo.getPlayerByUUID(r.quem()) instanceof ServerPlayer p)
 			p.displayClientMessage(Textos.t("quirera.comeu", this.galo.dadosEspecie().nome(), ContaDaPena.TENTATIVAS).withStyle(ChatFormatting.GREEN), true);

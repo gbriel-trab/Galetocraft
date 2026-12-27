@@ -231,7 +231,7 @@ public final class Prancheta extends PostoDaBase implements Caixa {
 		}
 		for (GaloEntity g : construtores(mundo)) {
 			g.tocar(GaloEntity.EXIBIR);
-			Vozes.cantar(mundo, g, g.especie(), 0.5f);
+			Vozes.tocar(Vozes.Som.ALEGRIA, mundo, g, g.especie(), 0.5f);
 			PoleiroVida.penas(mundo, g, 6);
 		}
 		final ServerPlayer dono = dono() == null ? null : mundo.getServer().getPlayerList().getPlayer(dono());

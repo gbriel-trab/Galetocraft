@@ -13,7 +13,6 @@ import br.galetocraft.entidade.Papel;
 import br.galetocraft.entidade.Vozes;
 import br.galetocraft.galo.Individuo;
 import br.galetocraft.mundo.PenaDourada;
-import br.galetocraft.registro.ModSons;
 import br.galetocraft.texto.Textos;
 import br.galetocraft.vila.Estrada;
 import net.minecraft.ChatFormatting;
@@ -130,7 +129,7 @@ final class Resposta {
 		lenda.voar(true);
 		mundo.addFreshEntity(lenda);
 		// a voz chega antes dela
-		mundo.playSound(null, quem.getX(), quem.getY() + ALTO, quem.getZ(), ModSons.VOZ, SoundSource.NEUTRAL, DO_ALTO, Vozes.tom(LENDA));
+		mundo.playSound(null, quem.getX(), quem.getY() + ALTO, quem.getZ(), Vozes.som(LENDA, Vozes.Som.CANTO), SoundSource.NEUTRAL, DO_ALTO, Vozes.tom(LENDA, Vozes.Som.CANTO));
 		quem.displayClientMessage(Textos.t("historia.resposta").withStyle(ChatFormatting.GOLD), true);
 	}
 

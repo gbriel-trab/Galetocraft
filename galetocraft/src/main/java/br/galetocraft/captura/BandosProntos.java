@@ -79,6 +79,6 @@ public final class BandosProntos {
 		if (depois == null)
 			return;
 		EquipeTreinador.gravar(jogador, depois);
-		Vozes.cantar(jogador.level(), jogador, depois.equipe().get(0).especie(), 0.6f);
+		Vozes.tocar(Vozes.Som.CHAMADO, jogador.level(), jogador, depois.equipe().get(0).especie(), 0.6f);
 	}
 }

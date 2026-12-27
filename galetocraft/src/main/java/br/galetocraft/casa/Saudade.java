@@ -309,7 +309,7 @@ public final class Saudade implements Folia {
 	/** O canto de sempre, mais baixo quanto mais gente canta. */
 	private void cantar(ServerLevel mundo, GaloEntity c) {
 		c.tocar(c.clipes().tem(GaloEntity.CANTO) ? GaloEntity.CANTO : GaloEntity.CANTAR);
-		Vozes.cantar(mundo, c, c.especie(), (float) Math.max(0.45, 1 / Math.sqrt(festa.size())));
+		Vozes.tocar(Vozes.Som.ALEGRIA, mundo, c, c.especie(), (float) Math.max(0.45, 1 / Math.sqrt(festa.size())));
 	}
 
 	// ---------------------------------------------------------------- quem se mexe
