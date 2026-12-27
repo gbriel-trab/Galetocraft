@@ -144,6 +144,35 @@ public final class AcessoRinha {
 		rinha(p).acao(new RedeRinha.Acao("item", -1, 0, 0, -1));
 	}
 
+	/** Daqui em diante o adversário só faz isto: o ataque mais forte que puder pagar, ou a Concentração. */
+	public static void obrigar(ServerPlayer p, boolean atacar) {
+		rinha(p).escolhaAdv = r -> r.adv.golpes.stream().filter(g -> r.adv.podeUsar(g) && Rinha.ofensivo(g) == atacar)
+				.max(java.util.Comparator.comparingInt(g -> atacar ? g.poder() : Combatente.concentracao(g) ? 1 : 0)).orElseGet(r.adv.golpes::getLast);
+	}
+
+	/** O adversário em campo com este tanto de Vigor (%), este Fôlego e este estado, e a tela fica sabendo. */
+	public static void deixarDele(ServerPlayer p, int vigor, int folego, String estado) {
+		final Combatente c = rinha(p).adv;
+		c.hp = Math.max(1, c.hpMax * vigor / 100);
+		c.energia = folego;
+		c.estado = estado;
+		contar(p);
+	}
+
+	/** Este do time (0 = o primeiro), em campo ou na reserva, com este Vigor em pontos. */
+	public static void vigorDe(ServerPlayer p, int qual, int pontos) {
+		rinha(p).meus.get(qual).hp = pontos;
+		contar(p);
+	}
+
+	/** O que a passiva deixou em quem está em campo, para a prova comparar com o que apareceu na tela. */
+	public static String passiva(ServerPlayer p, boolean meu) {
+		final Combatente c = meu ? rinha(p).meu() : rinha(p).adv;
+		return c.id() + " vigor " + c.hp + "/" + c.hpMax + " fôlego " + c.energia + (c.renasceu ? " renasceu" : "") + " dano físico " + c.danoCausado(true) + " mágico " + c.danoCausado(false)
+				+ " recebe físico " + c.danoRecebido(true, false) + " mágico " + c.danoRecebido(false, false) + " estado " + c.estado + " escudo " + c.escudo + " luzes " + c.luzes + " bastão " + c.bastao
+				+ " chamas " + c.chamas + " marcas " + c.marcas.keySet();
+	}
+
 	/** Qual do time do jogador está na arena (0 = o primeiro). */
 	public static int ativo(ServerPlayer p) {
 		final Rinha r = rinha(p);
