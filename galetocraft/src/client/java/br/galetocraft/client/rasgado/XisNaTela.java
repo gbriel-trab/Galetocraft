@@ -22,16 +22,18 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-/** O X do mapa rasgado, no chão de verdade: seis riscos de unha e uma pena fincada no meio. Só quem tem o papel o vê. */
+/** O X do mapa rasgado, no chão de verdade: dois riscos de unha e uma pena fincada no meio. Só quem tem o papel o vê. */
 public final class XisNaTela {
 	private static final Identifier RISCOS = GaletocraftMod.id("textures/misc/rasgado_xis.png"), PENA = GaletocraftMod.id("textures/misc/rasgado_pena.png");
 	/** Meio lado dos riscos, em blocos: num chão liso eles passam um pouco do bloco. */
-	private static final float LARGO = 0.72f, ESTREITO = 0.48f;
+	private static final float LARGO = 0.95f, ESTREITO = 0.48f;
+	/** Até esta distância o X acompanha quem chega, sempre de frente (de lado, um X no chão parece uma cruz); daí em diante fica como está. */
+	private static final double DE_LONGE = 7;
 	private static final float PENA_L = 0.32f, PENA_A = 1.02f;
 
 	/** Em cima de que bloco, a que altura e de que tamanho se desenha agora. */
 	private static @Nullable BlockPos onde;
-	private static float alto, meio;
+	private static float alto, meio, giro;
 
 	private XisNaTela() {}
 
@@ -40,12 +42,12 @@ public final class XisNaTela {
 			if (mc.level == null || mc.player == null)
 				onde = null;
 			else if (!mc.isPaused())
-				olhar(mc.level, Rasgado.cova(mc.player));
+				olhar(mc.level, Rasgado.cova(mc.player), mc.player.position());
 		});
 		WorldRenderEvents.BEFORE_ENTITIES.register(XisNaTela::desenhar);
 	}
 
-	private static void olhar(ClientLevel mundo, @Nullable BlockPos cova) {
+	private static void olhar(ClientLevel mundo, @Nullable BlockPos cova, Vec3 quem) {
 		if (cova == null) {
 			onde = null;
 			return;
@@ -61,6 +63,11 @@ public final class XisNaTela {
 				}
 			meio = liso ? LARGO : ESTREITO;
 		}
+		final Vec3 daqui = quem.subtract(Vec3.atCenterOf(cova));
+		if (meio == ESTREITO) // girado, ele passaria da beira do bloco
+			giro = 0;
+		else if (!cova.equals(onde) || daqui.horizontalDistance() > DE_LONGE)
+			giro = (float) Math.atan2(daqui.x, daqui.z);
 		onde = cova;
 		// um brilho de vez em quando, para quem está a trinta passos dele
 		if (mundo.random.nextInt(14) == 0)
@@ -82,10 +89,11 @@ public final class XisNaTela {
 		final int luz = LevelRenderer.getLightColor(mundo, b.above());
 		final float x = (float) p.x, y = (float) p.y, z = (float) p.z, l = meio;
 		ctx.commandQueue().submitCustomGeometry(ctx.matrices(), RenderTypes.entityCutoutNoCull(RISCOS), (pose, v) -> {
-			ponta(pose, v, x - l, y, z - l, 0, 0, luz);
-			ponta(pose, v, x - l, y, z + l, 0, 1, luz);
-			ponta(pose, v, x + l, y, z + l, 1, 1, luz);
-			ponta(pose, v, x + l, y, z - l, 1, 0, luz);
+			final float c = l * Mth.cos(giro), s = l * Mth.sin(giro);
+			ponta(pose, v, x - c - s, y, z + s - c, 0, 0, luz);
+			ponta(pose, v, x - c + s, y, z + s + c, 0, 1, luz);
+			ponta(pose, v, x + c + s, y, z - s + c, 1, 1, luz);
+			ponta(pose, v, x + c - s, y, z - s - c, 1, 0, luz);
 		});
 		final float vento = 0.05f * Mth.sin((mundo.getGameTime() % 24000 + mc.getDeltaTracker().getGameTimeDeltaPartialTick(false)) * 0.09f);
 		ctx.commandQueue().submitCustomGeometry(ctx.matrices(), RenderTypes.entityCutoutNoCull(PENA), (pose, v) -> {

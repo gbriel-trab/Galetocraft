@@ -464,7 +464,8 @@ public final class MapaRasgadoCena implements CenaNoJogo, Reabre {
 		ficar(new Vec3(xis.getX() + 5.5, CHAO, xis.getZ() + 0.5), Vec3.atCenterOf(xis));
 		palco.conferir(palco.esperarAte(60, () -> xis.equals(palco.noServidor(Rasgado::cova)) && xis.equals(palco.noCliente(mc -> XisNaTela.testeOnde()))), "de perto, com um pedaço só, os riscos estão lá: "
 				+ palco.noServidor(Rasgado::cova) + " (esperado " + xis + ")");
-		retrato(new Vec3(xis.getX() + 3.2, CHAO + 2.1, xis.getZ() + 3), Vec3.atCenterOf(xis).add(0, 0.8, 0), "rasgado_10_xis");
+		retrato(new Vec3(xis.getX() + 5.5, CHAO + 1.6, xis.getZ() + 1.5), Vec3.atCenterOf(xis).add(0, 0.8, 0), "rasgado_10_xis");
+		retrato(new Vec3(xis.getX() + 2.6, CHAO + 1.6, xis.getZ() + 3), Vec3.atCenterOf(xis).add(0, 0.8, 0), "rasgado_10_xis_perto");
 		palco.comando("give @p iron_shovel");
 		ficar(new Vec3(xis.getX() + 0.5, CHAO, xis.getZ() + 2.6), Vec3.atCenterOf(xis).add(0, 0.5, 0));
 		palco.contexto.getInput().holdMouseFor(0, 14);
@@ -493,7 +494,7 @@ public final class MapaRasgadoCena implements CenaNoJogo, Reabre {
 			Rasgado.testePor(p, r, AcessoRasgado.encaixada(canto));
 			Rasgado.desenterrar(p, xis);
 		});
-		palco.esperar(4);
+		ficar(new Vec3(xis.getX() + 0.5, CHAO, xis.getZ() + 2.6), Vec3.atCenterOf(xis).add(0, 0.3, 0));
 		usar();
 		palco.conferir(palco.esperarAte(40, () -> palco.tela().equals("TelaAchado")) && !tem("estandarte") && tenho("galetocraft:marionete") == 2, "repetido: só o enfeite e o bilhete");
 		foto("rasgado_14_repetido");

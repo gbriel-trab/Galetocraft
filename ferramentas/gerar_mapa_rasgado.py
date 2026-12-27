@@ -246,26 +246,36 @@ def pedaco():
 # ---------------------------------------------------------------- o X no chão: seis riscos de unha, e a pena fincada no meio
 
 def riscos():
-    """48 pontos de lado para um bloco e meio."""
-    r = random.Random(7)
-    im = Image.new("RGBA", (48, 48))
-    px = im.load()
-    for lado in (1, -1):
-        for faixa in (-4.6, 0, 4.6):                                        # três unhas de cada vez, cada uma um pouco torta
-            comp = 22 - abs(faixa) * 0.7 + r.uniform(-1.5, 0.5)
-            for k in range(-240, 241):
-                q = k / 240
-                a, b = q * comp, faixa * (1 + 0.12 * q) + 0.8 * math.sin(q * 2.2 + faixa)
-                x, y = 24 + (a - b) * 0.7071, 24 + (a + b) * 0.7071 * lado
-                grosso = 0.95 * max(0, 1 - abs(q) ** 3) + 0.2               # finda em ponta
-                for i in range(int(x) - 2, int(x) + 3):
-                    for j in range(int(y) - 2, int(y) + 3):
-                        if 0 <= i < 48 and 0 <= j < 48:
-                            d = math.hypot(i + 0.5 - x, j + 0.5 - y)
-                            if d < grosso:
-                                px[i, j] = rgba("2E1C10")
-                            elif d < grosso + 0.8 and px[i, j][3] == 0 and r.random() < 0.05:
-                                px[i, j] = rgba(r.choice(("7A5636", "9A7450", "66462C")))
+    """Um X cavado com as unhas: dois riscos que acabam em pé de galo. 48 pontos de lado para quase dois blocos; de longe, ainda é um X."""
+    r, n = random.Random(7), 48
+    longe = [[99.0] * n for _ in range(n)]                                   # a que distância da beira de um risco (dentro = negativo)
+
+    def risco(de, ate, grosso, fino, curva):
+        dx, dy = ate[0] - de[0], ate[1] - de[1]
+        comp = math.hypot(dx, dy)
+        for k in range(121):
+            q = k / 120
+            f, g = curva * math.sin(math.pi * q), grosso + (fino - grosso) * q
+            x, y = de[0] + dx * q - dy / comp * f, de[1] + dy * q + dx / comp * f
+            for j in range(max(0, int(y) - 5), min(n, int(y) + 6)):
+                for i in range(max(0, int(x) - 5), min(n, int(x) + 6)):
+                    longe[j][i] = min(longe[j][i], math.hypot(i + 0.5 - x, j + 0.5 - y) - g)
+
+    for ux, uy in ((1, 1), (-1, -1), (1, -1), (-1, 1)):
+        ux, uy = ux * 0.7071, uy * 0.7071
+        junta = 24 + ux * 11.7, 24 + uy * 11.7
+        risco((24, 24), junta, 1.9, 1.8, r.uniform(-0.6, 0.6))
+        for unha in (-1, 0, 1):
+            c, lado = 22.5 * (0.93 if unha else 1), unha * 3.7
+            risco(junta, (24 + ux * c - uy * lado, 24 + uy * c + ux * lado), 1.5, 0.25, unha * 0.5)
+    im = Image.new("RGBA", (n, n))
+    for j in range(n):
+        for i in range(n):
+            d = longe[j][i]
+            if d < 0:
+                im.putpixel((i, j), rgba("24150C" if d < -0.9 else "3A2415"))
+            elif d < 1 and r.random() < 0.55 or d < 2.4 and r.random() < 0.05:  # a terra que saiu, em volta
+                im.putpixel((i, j), rgba(r.choice(("8A6440", "9A7450", "7A5636"))))
     return im
 
 
