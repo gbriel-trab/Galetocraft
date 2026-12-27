@@ -235,7 +235,7 @@ public final class GaloNoMundoCena implements CenaNoJogo {
 		palco.conferir(palco.esperarAte(60, () -> mestre(palco, e).isEmpty()), "venceu os sete: larga o rumo");
 		palco.fazerNoServidor(p -> GaloDoTelhadoCena.tocar(p, e));
 		palco.esperar(2);
-		palco.conferirIgual(palco.noCliente(mc -> Textos.s("galo_do_telhado.completo")), GaloDoTelhadoCena.aviso(palco), "e diz por quê");
+		palco.conferirIgual(palco.noCliente(mc -> Textos.s("galo_do_telhado.donos", br.galetocraft.chefe.DonosRegras.N.aPartirDoNivel())), GaloDoTelhadoCena.aviso(palco), "e diz por quê: faltam os Donos, e o Bando ainda é fraco");
 		palco.esperar(200);
 		final float a = GaloDoTelhadoCena.bico(palco, e);
 		palco.esperar(60);
