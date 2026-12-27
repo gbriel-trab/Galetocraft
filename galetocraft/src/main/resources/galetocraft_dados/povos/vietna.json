@@ -1,0 +1,48 @@
+{
+	"_leia": "O Vietnã, hoje: a casa-tubo do porto antigo, a casa de três vãos do norte, a de estacas da serra e a de folha do delta; arrozal, lanterna de seda e café de filtro. Quem mora, como se chama, o que come e o que vende. Escrito à mão; o dono pode mudar. Os textos estão em ferramentas/idiomas/povo_vietna.json",
+	"_campos": {
+		"galetos": "as espécies que moram no poleiro das vilas deste povo; os comuns primeiro",
+		"da_terra": "o que qualquer loja das vilas dele vende mais barato, por ser feito ali",
+		"areia": "true se a vila nasce na areia: o barranco embaixo das casas é de areia, e não de terra",
+		"peso": "de quantas em quantas vezes uma construção sorteada é deste povo (os seis primeiros povos têm 3, 2 e 1)",
+		"gente": "os corpos, na ordem do desenho. Idades: crianca, moca ou moco, adulta ou adulto, velha ou velho",
+		"mulheres": "nomes comuns no Vietnã, e quase todos são palavras da língua (Lan é orquídea, Mai é a flor do ano-novo, Sơn é montanha, Hải é mar). De fora: os de rei e os de lenda",
+		"prato": "a comida de gente que só se acha com este povo: fome em meias coxas, e um efeito pequeno por tantos segundos",
+		"lanterna": "o bloco que a gente dele leva aceso na mão nas noites de lua cheia, pequeno",
+		"bancas": "o que a loja daquele ofício tem sempre aqui, no lugar do que tem nas outras vilas; a quantidade e o preço são os de comercio.json (o prato custa 10 Grãos)"
+	},
+	"galetos": ["libeloco", "carangoco", "castoroco", "axococo", "esporoco"],
+	"da_terra": ["galetocraft:pho", "galetocraft:quirera", "galetocraft:cafe_coado", "galetocraft:caldo_de_cana", "galetocraft:chapeu_de_palha", "galetocraft:lenco_no_pescoco", "galetocraft:pena_molhada", "minecraft:string", "minecraft:bamboo_raft", "minecraft:lily_pad", "minecraft:bamboo", "minecraft:bamboo_mosaic", "minecraft:scaffolding", "minecraft:lantern", "minecraft:candle", "minecraft:paper"],
+	"areia": false,
+	"peso": {"sitio": 12, "vila": 8, "cidade": 4},
+	"gente": [
+		{"corpo": "vietna_0", "mulher": true, "idade": "adulta"},
+		{"corpo": "vietna_1", "mulher": false, "idade": "adulto"},
+		{"corpo": "vietna_2", "mulher": true, "idade": "moca"},
+		{"corpo": "vietna_3", "mulher": false, "idade": "moco"},
+		{"corpo": "vietna_4", "mulher": true, "idade": "velha"},
+		{"corpo": "vietna_5", "mulher": false, "idade": "velho"},
+		{"corpo": "vietna_6", "mulher": true, "idade": "adulta"},
+		{"corpo": "vietna_7", "mulher": false, "idade": "adulto"},
+		{"corpo": "vietna_8", "mulher": true, "idade": "crianca"},
+		{"corpo": "vietna_9", "mulher": false, "idade": "crianca"},
+		{"corpo": "vietna_10", "mulher": true, "idade": "crianca"},
+		{"corpo": "vietna_11", "mulher": true, "idade": "moca"}
+	],
+	"mulheres": ["Lan", "Mai", "Hoa", "Châu", "Cúc", "Đào", "Diệp", "Hạnh", "Hiền", "Hồng", "Huệ", "Hương", "Liên", "Loan", "Ngân", "Ngọc", "Nhung", "Oanh", "Phương", "Quỳnh", "Sen", "Thảo", "Thu", "Thúy", "Trâm", "Trang", "Tuyết", "Uyên", "Vân", "Yến"],
+	"homens": ["Minh", "Sơn", "Hải", "An", "Bảo", "Bình", "Cường", "Đông", "Đức", "Giang", "Hiếu", "Hòa", "Khánh", "Khoa", "Kiên", "Lâm", "Long", "Nam", "Nghĩa", "Phong", "Quân", "Quang", "Tâm", "Thành", "Thắng", "Tiến", "Trung", "Tuấn", "Tùng", "Vinh"],
+	"prato": {"id": "pho", "fome": 6, "sustento": 0.7, "efeito": "minecraft:night_vision", "segundos": 60},
+	"lanterna": "minecraft:verdant_froglight",
+	"bancas": {
+		"bodega": ["minecraft:string", "minecraft:lead", "minecraft:torch", "minecraft:candle", {"1 minecraft:bamboo_raft": 20}, "galetocraft:pena_molhada"],
+		"quitutes": ["galetocraft:pho", "galetocraft:angu_reforcado", "galetocraft:caldo_de_cana", {"4 minecraft:cooked_cod": 20}, "galetocraft:pena_cafune"],
+		"racao": ["galetocraft:quirera", "galetocraft:racao_de_treino", "minecraft:hay_block", "minecraft:wheat_seeds", "minecraft:melon_seeds", "minecraft:bone_meal"],
+		"ferraria": ["galetocraft:guizo", "galetocraft:pena_chumbo", "minecraft:shears", "minecraft:iron_pickaxe", {"16 minecraft:scaffolding": 20}, {"8 minecraft:ladder": 10}],
+		"raizes": ["galetocraft:cha_de_boldo", "galetocraft:pimenta_malagueta", "minecraft:honey_bottle", "minecraft:lily_pad", "minecraft:big_dripleaf", "minecraft:pitcher_pod"],
+		"armarinho": ["galetocraft:lenco_no_pescoco", "galetocraft:chapeu_de_palha", "galetocraft:pena_pintada", "galetocraft:laco_do_ninho", "minecraft:lantern", {"8 minecraft:bamboo": 10}],
+		"olaria": ["minecraft:flower_pot", "minecraft:decorated_pot", "minecraft:blue_glazed_terracotta", {"8 minecraft:bowl": 10}, {"16 minecraft:bamboo_mosaic": 20}],
+		"garimpo": ["galetocraft:pena_toca", {"1 minecraft:nautilus_shell": 50}, "minecraft:glow_ink_sac", "minecraft:compass", "minecraft:clock"],
+		"cordel": ["galetocraft:matraca", "galetocraft:apito_de_taquara", "minecraft:paper", {"4 minecraft:book": 20}],
+		"botequim": ["galetocraft:cafe_coado", "galetocraft:cha_de_boldo", "galetocraft:caldo_de_cana", "galetocraft:pho", "minecraft:milk_bucket", "galetocraft:pena_sereno"]
+	}
+}

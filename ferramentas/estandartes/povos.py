@@ -134,4 +134,18 @@ def samoa():
     return c
 
 
-TROFEUS = {"povo_estepe": estepe, "povo_nilo": nilo, "povo_edo": edo, "povo_amanha": amanha, "povo_kassena": kassena, "povo_andes": andes, "povo_fiorde": fiorde, "povo_samoa": samoa}
+def vietna():
+    """A lanterna de seda: o bojo de gomos entre dois aros, a argola em cima e a borla embaixo."""
+    c = Carimbo()
+    c.risco([(16, .2), (16, 3.4)], 1.4)                                             # o fio
+    c.forma([(11.6, 3), (20.4, 3), (20.4, 5.2), (11.6, 5.2)])                       # o aro de cima
+    c.forma([(12, 6.2), (20, 6.2), (25.4, 9), (28.2, 13), (28.2, 15.6), (25.4, 19.4), (20, 22), (12, 22), (6.6, 19.4), (3.8, 15.6), (3.8, 13), (6.6, 9)])
+    for k in (-1, 1):                                                               # as varetas
+        c.risco([(16 + 2 * k, 6), (16 + 4.4 * k, 10), (16 + 4.8 * k, 14.2), (16 + 4.4 * k, 18), (16 + 2 * k, 22.2)], 1, 0)
+    c.forma([(11.6, 23), (20.4, 23), (20.4, 25), (11.6, 25)])                       # o aro de baixo
+    for x, y in ((13.2, 29.6), (16, 31.8), (18.8, 29.6)):
+        c.risco([(x, 25), (x, y)], 1.3)
+    return c
+
+
+TROFEUS = {"povo_estepe": estepe, "povo_nilo": nilo, "povo_edo": edo, "povo_amanha": amanha, "povo_kassena": kassena, "povo_andes": andes, "povo_fiorde": fiorde, "povo_samoa": samoa, "povo_vietna": vietna}

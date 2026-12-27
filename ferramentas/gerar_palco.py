@@ -312,6 +312,30 @@ def samoa(m):
     beira(p, cafe), franja(m, [creme, barro], 4)
 
 
+def vietna(m):
+    """Um cesto de bambu trançado de boca para baixo e o pano xadrez do delta."""
+    bambu, escuro, preto, branco = "#C9A35A", "#7A5628", "#2A2C36", "#F0EADC"
+
+    def cesto(q):
+        q.pintar(bambu, "madeira")
+        for lado in LADOS:
+            for x in range(14):
+                for y in range(1, 7):                                              # a trama: uma tira por cima, outra por baixo
+                    alto = (x // 2 + y // 2) % 2
+                    q.ponto(lado, x, y, tom(bambu, (0.14 if alto else -0.16) + (0.05 if (x if alto else y) % 2 else 0)))
+                q.ponto(lado, x, 0, tom(escuro, 0.1 if x % 3 else -0.2)), q.ponto(lado, x, 7, tom(escuro, 0 if x % 3 else -0.25))
+    base(m, cesto)
+    p = pano(m).pintar(branco, "linho")
+    for x in range(16):
+        for y in range(16):
+            a, b = x % 4 < 2, y % 4 < 2                                            # duas listras que se cruzam: preto no preto, cinza no meio
+            if a and b:
+                p.ponto("cima", x, y, preto)
+            elif a or b:
+                p.ponto("cima", x, y, tom("#8C8A8C", 0.06 if (x + y) % 2 else -0.08))
+    beira(p, preto), franja(m, [branco, preto], 4)
+
+
 def fazenda(m):
     """Caixote de feira e pano de chita."""
     fundo = "#E2B33C"

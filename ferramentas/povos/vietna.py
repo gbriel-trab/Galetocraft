@@ -119,16 +119,16 @@ def chapeu_de_folha(k, cor=PALHA, fita=None, voltas=None, folga=0):
 
 def capacete(k, cor=JADE, faixa=CREME):
     """O capacete da motoneta: metade da cidade anda de moto, e de capacete."""
-    q = k.caixa("hat", (-4, 27, -4), (8, 5, 8), "capacete", .75).pintar(cor, "liso").linha(-1, tom(cor, -.3))
+    q = k.caixa("hat", (-4, 29, -4), (8, 4, 8), "capacete", .75).pintar(cor, "liso").linha(-1, tom(cor, -.3))
     cortar(q, "baixo", 0, 0, 7, 7)
     q.coluna("frente", 3, faixa), q.coluna("frente", 4, faixa), q.coluna("tras", 3, faixa), q.coluna("tras", 4, faixa)
     for v in range(8):
         q.ponto("cima", 3, v, faixa), q.ponto("cima", 4, v, faixa)
     for u, v in ((0, 0), (7, 0), (0, 7), (7, 7)):
         q.ponto("cima", u, v, tom(cor, -.25))
-    k.caixa("hat", (-4, 27.4, -6.4), (8, 1, 2), "capacete_aba", .1).pintar(tom(cor, -.35), "liso")
+    k.caixa("hat", (-4, 28.8, -6), (8, 1, 2), "capacete_aba", .1).pintar(tom(cor, -.35), "liso")
     for s in (-1, 1):
-        k.caixa("head", (4 * s - .5, 23.4, -.6), (1, 4, 1), "capacete_fita%d" % s, -.12).pintar("#2A2A30", "couro")
+        k.caixa("head", (4 * s - .5, 23.4, -.6), (1, 5, 1), "capacete_fita%d" % s, -.12).pintar("#2A2A30", "couro")
 
 
 # ---------------------------------------------------------------- o que se leva
@@ -268,7 +268,7 @@ def libelula(k, lado=1):
     osso, x, z, y = na_mao(k, lado)
     o = k.osso("libelula", osso, (x, y + 1, z - 2.4))
     k.caixa(o, (x - .5, y + .6, z - 3), (1, 1, 6), "libelula_corpo", -.1).pintar(JADE, "liso").linha(0, tom(JADE, .2), passo=2)
-    k.caixa(o, (x - .7, y + .5, z - 3.8), (1.4, 1, 1), "libelula_cabeca", .05).pintar("#D9402F", "liso") if False else k.caixa(o, (x - .5, y + .5, z - 3.9), (1, 1, 1), "libelula_cabeca", .2).pintar("#D9402F", "liso")
+    k.caixa(o, (x - .5, y + .5, z - 3.9), (1, 1, 1), "libelula_cabeca", .2).pintar("#D9402F", "liso")
     for i, (dz, c) in enumerate(((-2.4, OURO), (-.8, "#F2D06A"))):
         q = k.caixa(o, (x - 4.5, y + 1.3, z + dz), (9, 1, 1), "libelula_asa%d" % i, -.22).pintar(c, "liso")
         for f in ("cima", "frente", "tras", "baixo"):
@@ -335,29 +335,29 @@ GENTE = [
     # o plantador de arroz
     dict(idade="adulto", largo=1, pele="morena", olho="preto", cabelo=("curto", "preto"), roupa=[(blusa_de_bolso, "#7A5A40", PRETO, "dobrada", 3)], cabeca=(chapeu_de_folha, PALHA, "#7A5A40"), leva=[(vara_de_cestos,)]),
     # a barqueira
-    dict(idade="moca", pele="oliva", olho="castanho", cabelo=("tranca", "preto", ROSA), roupa=[(blusa_de_bolso, LILAS, PRETO), (xadrez_no_pescoco,)], cabeca=(chapeu_de_folha, "#E8D4A0", LILAS), leva=[(remo,)]),
+    dict(idade="moca", pele="oliva", olho="castanho", cabelo=("tranca", "preto", ROSA), roupa=[(blusa_de_bolso, LILAS, PRETO), (xadrez_no_pescoco,), ("sandalias", "#5A3A2A")], cabeca=(chapeu_de_folha, "#E8D4A0", LILAS), leva=[(remo,)]),
     # o moço do café
     dict(idade="moco", pele="dourada", olho="castanho", cabelo=("topete", "preto"), roupa=[("camisa", BRANCO, "dobrada", "#D8D2C2", ANIL), ("calca", ANIL, 0), ("avental", TERRA, OURO, 6, True)], leva=[(cafe_de_filtro,)]),
     # a lanterneira
-    dict(idade="velha", pele="areia", olho="castanho", cabelo=("coque", "cinza"), oculos="#C89A4A", roupa=[(blusa_de_bolso, VINHO, PRETO)], leva=[(lanterna, "azul", 1, "alho"), ("ferramenta", MADEIRA, "#C8A85A", "pincel")]),
+    dict(idade="velha", pele="areia", olho="castanho", cabelo=("coque", "cinza"), oculos="#C89A4A", roupa=[(blusa_de_bolso, VINHO, PRETO), ("sandalias", "#3A2C28")], leva=[(lanterna, "azul", 1, "alho"), ("ferramenta", MADEIRA, "#C8A85A", "pincel")]),
     # o gravador
-    dict(idade="velho", pele="canela", olho="preto", cabelo=("curto", "branco"), barba=("cavanhaque", "branco"), roupa=[(blusa_de_bolso, "#8E8272", "#5A5048")], leva=[(gravura,), (matriz,)]),
+    dict(idade="velho", pele="canela", olho="preto", cabelo=("curto", "branco"), barba=("cavanhaque", "branco"), roupa=[(blusa_de_bolso, "#8E8272", "#5A5048"), ("sandalias", "#3A2C28")], leva=[(gravura,), (matriz,)]),
     # a trançadora de bambu
-    dict(idade="adulta", pele="parda", olho="preto", cabelo=("rabo", "preto", AMARELO), roupa=[(blusa_de_bolso, "#3E7A6A", PRETO, "dobrada")], leva=[(peneira,)]),
+    dict(idade="adulta", pele="parda", olho="preto", cabelo=("rabo", "preto", AMARELO), roupa=[(blusa_de_bolso, "#3E7A6A", PRETO, "dobrada"), ("sandalias", "#6E4A2E")], leva=[(peneira,)]),
     # o modelador de massa de arroz
     dict(idade="adulto", pele="porcelana", olho="castanho", cabelo=("liso", "preto"), barba=("bigode", "preto"), roupa=[("camisa", AMARELO, "curta", "#C8902E", "#C8902E"), ("calca", "#5A5A66", 0), ("avental", BRANCO, TELHA, 6)], leva=[(bichinho_de_massa,)]),
     # as crianças: a da carpa acesa, a da libélula e a da pipa de flauta
     dict(idade="crianca", pele="clara", olho="castanho", cabelo=("coques", "preto", OURO), roupa=[(tunica_de_festa, ROSA, BRANCO)], leva=[(lanterna, "vermelha", 1, "carpa")]),
-    dict(idade="crianca", pele="morena", olho="preto", cabelo=("curto", "preto"), roupa=[("camisa", BRANCO, "curta", ANIL, ANIL), ("calca", ANIL, 4)], leva=[(libelula,)]),
-    dict(idade="crianca", pele="cobre", olho="castanho", cabelo=("rabo", "preto", TELHA), roupa=[("camisa", "#E8823A", "curta", BRANCO, BRANCO), ("calca", "#4A5A3E", 3)], leva=[(pipa,)]),
+    dict(idade="crianca", pele="morena", olho="preto", cabelo=("curto", "preto"), roupa=[("camisa", BRANCO, "curta", ANIL, ANIL), ("calca", ANIL, 4), ("sandalias", "#D9402F")], leva=[(libelula,)]),
+    dict(idade="crianca", pele="cobre", olho="castanho", cabelo=("rabo", "preto", TELHA), roupa=[("camisa", "#E8823A", "curta", BRANCO, BRANCO), ("calca", "#4A5A3E", 3), ("sandalias", "#4A86C4")], leva=[(pipa,)]),
     # a moça da entrega, de capacete
     dict(idade="moca", pele="canela", olho="castanho", cabelo=("rabo", "preto", BRANCO), roupa=[("camisa", TELHA, "longa", CREME, CREME), ("calca", "#3E5A86", 0)], cabeca=(capacete, JADE, CREME), leva=[(marmitas,)]),
 ]
 
 APRENDIZ = [
-    dict(idade="moca", pele="dourada", olho="castanho", cabelo=("tranca", "preto", JADE), roupa=[(blusa_de_bolso, "#8E8468", "#4A443C")], grande=(chapeu_de_folha, "#CDB478", None, None),
+    dict(idade="moca", pele="dourada", olho="castanho", cabelo=("tranca", "preto", JADE), roupa=[(blusa_de_bolso, "#8E8468", "#4A443C"), ("sandalias", "#5A3A2A")], lenco="#F0B83A", grande=(chapeu_de_folha, "#CDB478", None, None),
         festa=[(tunica_de_festa, "#D9542E", BRANCO, "#F8DC8A", "#8E2E1E")], cabeca=(chapeu_de_folha, "#EBD8A4", "#D9542E", CONE_MENOR), pena=("#2F9A84", "#F2C84A", 1, 32, 4)),
-    dict(idade="moco", pele="morena", olho="preto", cabelo=("curto", "preto"), roupa=[(blusa_de_bolso, "#5E6A5E", "#3E3A38", "dobrada", 2)], grande=(chapeu_de_folha, "#C6AA6C", None, None),
+    dict(idade="moco", pele="morena", olho="preto", cabelo=("curto", "preto"), roupa=[(blusa_de_bolso, "#5E6A5E", "#3E3A38", "dobrada", 2), ("sandalias", "#5A3A2A")], lenco="#F0B83A", grande=(chapeu_de_folha, "#C6AA6C", None, None),
         festa=[(tunica_de_festa, ANIL, BRANCO, "#F2C84A", "#1C3E66")], cabeca=(chapeu_de_folha, "#EBD8A4", ANIL, CONE_MENOR), pena=("#D8433A", "#F2C84A", -1, 32, 4)),
 ]
 
@@ -451,7 +451,7 @@ def parede():
     t.ret(36, 22, 56, 82, "#4A2A1E"), rio_do_porto(t, 40, 88, 26, 104)
     for x in (36, 88):
         t.ret(x, 22, 4, 82, "#5E3826"), t.ret(x, 22, 1, 82, "#8E5A3A")
-    t.ret(34, 19, 60, 5, "#5E3826"), t.ret(34, 19, 60, 1, "#8E5A3A"), t.ret(34, 23, 60, 1, "#33200F" if False else "#3A2016")
+    t.ret(34, 19, 60, 5, "#5E3826"), t.ret(34, 19, 60, 1, "#8E5A3A"), t.ret(34, 23, 60, 1, "#3A2016")
     for x in range(40, 88, 6):                                                       # a grade de cima
         t.ret(x, 24, 1, 6, "#5E3826")
     t.ret(40, 30, 48, 2, "#5E3826")

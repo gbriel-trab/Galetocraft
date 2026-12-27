@@ -317,6 +317,18 @@ def samoa(l):
 
 
 @lugar
+def vietna(l):
+    l.terra("#8fae4c", "#a9bf5a", altura=lambda x, z: 0.1 * nuvem(x * 0.5, z * 0.5, 4, 2) - 1.2 * suave(12.5, 16, z), verde=("#5f9440", 0.5), zs=(-4, 20), xs=(-22, 22))
+    l.agua(-0.42, zs=(12, 70), funda="#2f7a72", clara="#a9d8c0")
+    l.casa("vietna", "roda_dagua", 5.6, 13.5, -14, alto=8.4)
+    l.casa("vietna", "casa_tubo", -5.6, 9.0, 14, alto=5.4)
+    l.serras = [(8.4, 5.2, 0.2, "#5f9480", "#93bfae", 9), (4.2, 3.0, 0.3, "#3f7f5c", "#76ac80", 21)]
+    l.matos(38, ("#b4c85a", "#6f9a44"))
+    l.matos(16, ("#94ac58", "#5c8048"), FLORZINHA, flor="#f08ab0", miolo="#f8e070", larg=(0.45, 0.7))
+    l.olhar()
+
+
+@lugar
 def fazenda(l):
     l.terra("#c08a55", "#cf9f68", verde=("#8aa24a", 0.44), zs=(-4, 34), xs=(-22, 22))
     l.casa("fazenda", "paiol", 5.0, 12, -12, alto=6.8)
