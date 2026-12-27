@@ -33,7 +33,7 @@ class Morador extends Rotina {
 
 	private boolean assistindo;
 	/** Está na roça: dali só se sai pela porta dos fundos. voltas: quantas vezes já mexeu nela. */
-	private boolean nosFundos;
+	boolean nosFundos;
 	private int voltas;
 	/** Quando a criança pode brincar outra vez. */
 	private long brinca;
@@ -58,7 +58,7 @@ class Morador extends Rotina {
 	 */
 	static boolean chamar(ServerLevel mundo, LugarMemoria casa, int vaga, boolean chegou, int hora) {
 		final List<Povo.Porta> portas = Povo.portas(mundo, casa, vaga);
-		final boolean roca = vaga > 0 && !ehTarde(hora) && mundo.getRandom().nextInt(4) == 0 && casa.lugares("quintal").findAny().isPresent() && casa.lugares("porta").findAny().isPresent();
+		final boolean roca = vaga > 0 && !ehTarde(hora) && mundo.getRandom().nextInt(4) == 0 && casa.lugares("porta").findAny().isPresent() && rocaVaga(mundo, casa, null) != null;
 		final Povo.Porta p = portas.isEmpty() ? null : portas.get(roca ? 1 : 0);
 		final boolean temPorta = p != null && Povo.acordado(mundo, p.batente());
 		if (p != null && !temPorta && !chegou) // a porta dela está longe de quem joga: não aparece do nada no meio da praça, e não segura as outras
@@ -121,11 +121,16 @@ class Morador extends Rotina {
 
 	/** Uma volta ou duas na roça, e para dentro: daqui a pouco ela sai outra vez, pela frente. */
 	private void cuidarDaRoca(ServerLevel mundo) {
-		final Marca.Lugar roca = casa.lugares("quintal").findFirst().orElse(null);
+		final Marca.Lugar roca = rocaVaga(mundo, casa, eu);
 		if (roca == null || voltas++ > 0 && sorte.nextBoolean())
 			voltarParaCasa(mundo);
 		else
 			ir(roca.onde(), () -> chegouEm(roca, 300 + sorte.nextInt(600)));
+	}
+
+	/** O canto da roça desta casa em que não há mais ninguém, nem a caminho: ali só cabe uma pessoa. */
+	private static Marca.@Nullable Lugar rocaVaga(ServerLevel mundo, LugarMemoria casa, @Nullable PovoEntity eu) {
+		return casa.lugares("quintal").filter(l -> Povo.acordados(mundo).stream().noneMatch(p -> p != eu && l.onde().equals(p.rotina.lugar()))).findFirst().orElse(null);
 	}
 
 	// ---------------------------------------------------------------- na rua, com os outros

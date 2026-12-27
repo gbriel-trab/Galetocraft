@@ -581,6 +581,7 @@ public final class VilaCena implements CenaNoJogo {
 			final List<String> falta = palco.noServidor(p -> AcessoVilas.faltam((ServerLevel) p.level()));
 			if (!falta.isEmpty())
 				palco.log("faltam: " + falta);
+			palco.esperarAte(200, () -> gente(palco).size() >= quem.size()); // quem ia surgir na frente de quem chega sai pela porta, logo depois
 			palco.conferirIgual(quem, gente(palco), l.tamanho + ": volta a mesma gente (" + vez + ")");
 		}
 		// dois minutos de vida
@@ -602,6 +603,12 @@ public final class VilaCena implements CenaNoJogo {
 				andaram++;
 		palco.log(andaram + " de " + depois.size() + " em outro lugar depois de dois minutos");
 		palco.conferir(andaram >= casas.stream().filter(c -> c.oficio() == null).mapToInt(AcessoVilas.Casa::gente).sum() / 3, l.tamanho + ": quem mora aqui passeia");
+		final BlockPos roca = palco.noServidor(p -> AcessoVilas.doisNaRoca((ServerLevel) p.level()));
+		if (roca != null) {
+			palco.esperar(60);
+			final List<String> nela = palco.noServidor(p -> AcessoVilas.em((ServerLevel) p.level(), roca));
+			palco.conferir(nela.size() == 1, l.tamanho + ": na roça de uma casa só cabe uma pessoa de cada vez (" + nela + " em " + roca.toShortString() + ")");
+		}
 	}
 
 	/** O largo está vivo: de qualquer beira dele se vê gente, e os galetos da terra andam por ali. Devolve quantas conversas há na rua. */

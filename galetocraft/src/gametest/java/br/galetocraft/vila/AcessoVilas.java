@@ -314,6 +314,26 @@ public final class AcessoVilas {
 		return p == null ? "não foi chamada" : "sumiu em " + p.position() + " por " + p.getRemovalReason() + ", " + faz(p);
 	}
 
+	/** Manda duas pessoas da mesma casa cuidar da roça agora mesmo, como quando calha de as duas saírem pelos fundos. Devolve o canto da roça, ou null se não há casa assim. */
+	public static @Nullable BlockPos doisNaRoca(ServerLevel mundo) {
+		for (LugarMemoria c : Povo.casas(mundo).filter(c -> c.oficio() == null && c.lugares("porta").findAny().isPresent() && c.lugares("quintal").count() == 1).toList()) {
+			final List<Morador> m = IntStream.range(0, c.gente()).mapToObj(c::pessoa).filter(Objects::nonNull).filter(p -> p.rotina.getClass() == Morador.class && !p.rotina.voltando()).map(p -> (Morador) p.rotina).toList();
+			if (m.size() < 2)
+				continue;
+			m.stream().limit(2).forEach(x -> {
+				x.nosFundos = true;
+				x.largar();
+			});
+			return c.lugares("quintal").findFirst().orElseThrow().onde();
+		}
+		return null;
+	}
+
+	/** Quem está neste lugar, ou a caminho dele. */
+	public static List<String> em(ServerLevel mundo, BlockPos onde) {
+		return Povo.acordados(mundo).stream().filter(p -> p.rotina != null && onde.equals(p.rotina.lugar())).map(p -> p.getName().getString()).toList();
+	}
+
 	/** De onde é esta pessoa. */
 	public static BlockPos casa(PovoEntity p) {
 		return p.rotina.casa.getBlockPos();
