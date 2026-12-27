@@ -40,10 +40,14 @@ Para abrir o jogo de teste já com o mod: `gradlew runClient`.
 | Comportamento no mundo (passeio, sono, voo, sons, desmaio) | `src/main/java/br/galetocraft/entidade/GaloEntity.java` |
 | Registro das espécies (tamanho, vida, velocidade) e dos ovos | `src/main/java/br/galetocraft/registro/` |
 | Rinha (regras, passivas, clipe de cada golpe, chuva do céu, estandarte) | `src/main/java/br/galetocraft/rinha/` |
-| Visitas, encontros raros, níveis do mato e canto da manhã | `src/main/java/br/galetocraft/spawn/` |
+| Visitas, encontros raros, a Lenda, níveis do mato e canto da manhã | `src/main/java/br/galetocraft/spawn/` |
 | Mestres, fogueira, cadeira na calçada e Noite dos sete | `src/main/java/br/galetocraft/mestre/` |
 | Poleiro, balaio da manhã, arrasta-pé, saudade, galeto no braço e montaria | `src/main/java/br/galetocraft/casa/` |
-| Vilas, sítios e cidades: casas, moradores, rotina do dia, placas e bancas | `src/main/java/br/galetocraft/vila/`; as construções saem de `../ferramentas/gerar_vilas.py` |
+| Vilas, sítios e cidades: casas, moradores, rotina do dia, galetos que moram lá, quadro de pedidos | `src/main/java/br/galetocraft/vila/`; as construções saem de `../ferramentas/gerar_vilas.py` e os onze povos do mundo ficam em `galetocraft_dados/povos/` |
+| Galetos na base: talentos, companheiro, postos e Prancheta de Obra | `src/main/java/br/galetocraft/trabalho/`; quem sabe o quê fica em `galetocraft_dados/talentos.json` |
+| Chefes: Donos do Pedaço, casa que anda, ruínas, Mutirão, galo sem sono e velho do Fim | `src/main/java/br/galetocraft/chefe/` |
+| Revoada, Trio do Papo Furado e concurso de canto | `src/main/java/br/galetocraft/evento/` |
+| Fotógrafo, corrida montada, balança e mapa rasgado | `src/main/java/br/galetocraft/{foto,corrida,balanca,rasgado}/` |
 | Lojas, Grãos, falas, notícias e histórias | `src/main/java/br/galetocraft/comercio/`; os preços ficam em `galetocraft_dados/comercio.json` |
 | Mapa, mapinha, marcas e lugares | `src/main/java/br/galetocraft/mapa/` e `src/client/java/br/galetocraft/client/mapa/` |
 | Comida, marmita e adereço da Rinha | `src/main/java/br/galetocraft/itens/`; os números ficam em `galetocraft_dados/itens.json` |
@@ -51,7 +55,7 @@ Para abrir o jogo de teste já com o mod: `gradlew runClient`.
 | Cartela do terreiro, caderneta e o bilhete "Agora" | `src/main/java/br/galetocraft/meta/` |
 | Bando, Plantel, captura, penas especiais e quadros das alas | `src/main/java/br/galetocraft/captura/`; as chances ficam em `galetocraft_dados/penas.json` |
 | Galo do telhado, canto raro e pena dourada | `src/main/java/br/galetocraft/mundo/` |
-| Escada do galinheiro e espantalho desafiante | `src/main/java/br/galetocraft/desafio/` |
+| Escada do galinheiro, espantalho desafiante e Copa dos Espantalhos | `src/main/java/br/galetocraft/desafio/` |
 | Compadres, de volta ao mato e troca entre amigos | `src/main/java/br/galetocraft/lacos/` |
 | Rival, galista de passagem, bandinha e estreia | `src/main/java/br/galetocraft/{rival,galista,banda,estreia}/` |
 | Desenho, tamanho, olhar e brilho | `src/client/java/br/galetocraft/client/GaloRenderer.java` |
