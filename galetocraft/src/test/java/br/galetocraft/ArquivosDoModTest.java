@@ -19,6 +19,15 @@ import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import com.google.gson.Strictness;
 import com.google.gson.stream.JsonReader;
+
+import br.galetocraft.dados.DadosGaletocraft;
+import br.galetocraft.dados.Especie;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
 import org.junit.jupiter.api.Test;
 
 /** Os arquivos como vão para o .jar, depois da montagem: o Minecraft perdoa um JSON torto, mas os outros programas não. */
@@ -77,6 +86,26 @@ class ArquivosDoModTest {
 			}
 		}
 		assertEquals(receitas, entregues);
+	}
+
+	/** Espécie, bicho, item e bloco sem nome aparecem no jogo como "entity.galetocraft.fulano". */
+	@Test
+	void tudoTemNomeNasDuasLinguas() throws IOException {
+		for (String lingua : List.of("pt_br", "en_us")) {
+			final JsonObject textos = abrir(MONTADOS.resolve("assets/galetocraft/lang/" + lingua + ".json"));
+			for (Especie e : DadosGaletocraft.get().especies())
+				assertEquals(e.nome(), textos.has("entity.galetocraft." + e.id()) ? textos.get("entity.galetocraft." + e.id()).getAsString() : "sem nome", lingua + ": " + e.id());
+			final List<String> semNome = new ArrayList<>();
+			for (Registry<?> lista : List.of(BuiltInRegistries.ENTITY_TYPE, BuiltInRegistries.ITEM, BuiltInRegistries.BLOCK))
+				for (Identifier id : lista.keySet())
+					if (id.getNamespace().equals("galetocraft")) {
+						final Object coisa = lista.getValue(id);
+						final String chave = coisa instanceof EntityType<?> t ? t.getDescriptionId() : coisa instanceof Item i ? i.getDescriptionId() : ((Block) coisa).getDescriptionId();
+						if (chave.contains("galetocraft") && !chave.endsWith("_de_mentira") && !textos.has(chave)) // o prato de mentira é só dos testes
+							semNome.add(chave);
+					}
+			assertEquals(List.of(), semNome, lingua);
+		}
 	}
 
 	private static JsonObject abrir(Path a) throws IOException {

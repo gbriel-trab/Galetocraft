@@ -96,7 +96,7 @@ public final class Calendario {
 	/** Quantos dias faltam para a próxima vez deste evento, a partir deste dia (0 = é nele). */
 	public static int faltam(long dia, long semente, Evento e) {
 		int n = 0;
-		while (de(dia + n, semente) != e)
+		while (n < COMECA + CICLO && de(dia + n, semente) != e) // em uma volta inteira passam todos
 			n++;
 		return n;
 	}

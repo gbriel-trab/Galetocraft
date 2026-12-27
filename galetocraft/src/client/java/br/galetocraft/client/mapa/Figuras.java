@@ -18,7 +18,7 @@ import org.joml.Matrix3x2f;
 import org.jspecify.annotations.Nullable;
 
 /**
- * As figurinhas do mapa: os 24 galetos em medalhão, os vultos de quem nunca foi encontrado, os anéis e as setas. Saem todas da
+ * As figurinhas do mapa: os galetos em medalhão, os vultos de quem nunca foi encontrado, os anéis e as setas. Saem todas da
  * mesma folha (ferramentas/gerar_icones_mapa.py), no tamanho exato em pixels da tela, e quantas forem custam uma chamada de
  * desenho, na ordem em que foram postas. A pose de quem cria tem de estar no meio do mapa, com 1 unidade = 1 pixel.
  */
@@ -30,7 +30,9 @@ public final class Figuras implements GuiElementRenderState {
 	public static final int ACIMA = 0, ABAIXO = 1, MUITOS = 10;
 	/** O diâmetro do medalhão, em pixels, de cada folha que existe. */
 	private static final int[] FOLHAS = { 14, 18, 28, 36, 42, 54, 56, 72, 84 };
-	private static final int COLUNAS = 8, LINHAS = 9, VULTOS = 3, MARCAS = 6, SINAIS = 7;
+	/** VULTOS é também quantas linhas de galetos cabem na folha: espécie que passar de CABEM pede mais uma, aqui e em quem a desenha. */
+	private static final int COLUNAS = 8, VULTOS = 5, MARCAS = 2 * VULTOS, SINAIS = MARCAS + 1, LINHAS = SINAIS + 2;
+	static final int CABEM = COLUNAS * VULTOS;
 
 	private final Matrix3x2f pose;
 	private final @Nullable ScreenRectangle corte;

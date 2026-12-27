@@ -23,7 +23,7 @@ public final class ModEntidades {
 	private static final Map<EntityType<GaloEntity>, AttributeSupplier.Builder> ATRIBUTOS = new LinkedHashMap<>();
 	private static final List<EntityType<GaloEntity>> LISTA = new ArrayList<>();
 
-	// ---- As 24 espécies aprovadas (modelos/aprovados), na ordem do Galetário.
+	// ---- As espécies aprovadas (modelos/aprovados), na ordem do Galetário.
 	// galo(id, largura e altura da caixa em blocos, imune a fogo, vida, velocidade, dano)
 	// O modelo é desenhado com a ALTURA da caixa (GaloRenderer mede e escala), então a altura daqui é o tamanho no jogo.
 	// ferramentas/integrar_aprovados.py e ferramentas/animacao/gerar.py leem estas linhas (altura e velocidade).

@@ -10,9 +10,9 @@ Pronto para colar quando o mod for publicado (Modrinth, CurseForge ou outro site
 
 ## Galetocraft
 
-Vinte e quatro galos-monstro para capturar, treinar e levar para a Rinha, com jeito de terreiro nordestino.
+Vinte e nove galos-monstro para capturar, treinar e levar para a Rinha, com jeito de terreiro nordestino.
 
-- **24 galetos**, cada um com modelo, voz, golpes e lugar onde vive. Alguns só aparecem de noite, outros só com chuva.
+- **29 galetos**, cada um com modelo, voz, golpes e lugar onde vive. Alguns só aparecem de noite, outros só com chuva.
 - **Rinha por turnos**, três contra três: fôlego, elementos, clima, troca na hora certa e uma Torcida que empurra quem luta bem.
 - **Sete Mestres** que acampam perto de você. Cada um ensina golpes, e quem vence os sete pode chamar todos para uma noite só.
 - **Uma Pena para cada hora.** A captura não é só sorte: canse o galeto na Rinha, escolha a pena certa (de noite, na chuva, na toca) e, se ele escapar três vezes, espere a cisma passar ou ofereça uma quirera.
@@ -43,9 +43,9 @@ Vinte e quatro galos-monstro para capturar, treinar e levar para a Rinha, com je
 
 ## Galetocraft
 
-Twenty-four monster roosters to capture, train and take to the Rinha, straight from a backyard in Brazil's Northeast.
+Twenty-nine monster roosters to capture, train and take to the Rinha, straight from a backyard in Brazil's Northeast.
 
-- **24 galetos**, each with its own model, voice, moves and home. Some come out only at night, others only in the rain.
+- **29 galetos**, each with its own model, voice, moves and home. Some come out only at night, others only in the rain.
 - **Turn-based Rinha**, three on three: breath, elements, weather, well-timed switches, and a Crowd that backs whoever puts on a good show.
 - **Seven Masters** who set up camp near you. Each one teaches moves, and once you beat all seven you can invite them over for one big night.
 - **A feather for every hour.** Catching isn't just luck: tire the galeto out in a Rinha, pick the right feather (at night, in the rain, down in a burrow), and if it slips away three times, wait for it to calm down or offer some cracked corn.
