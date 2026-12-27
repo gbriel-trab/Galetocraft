@@ -176,7 +176,8 @@ class CalcamentoTest {
 			final Direction.Axis eixo = b.getValue(ChainBlock.AXIS);
 			return !m.agora(onde.relative(eixo, 1)).isAir() && !m.agora(onde.relative(eixo, -1)).isAir();
 		}
-		return b.getBlock() instanceof LanternBlock && b.getValue(LanternBlock.HANGING) && !m.agora(onde.above()).isAir();
+		final BlockState acima = m.agora(onde.above());
+		return acima.getBlock() instanceof ChainBlock || b.getBlock() instanceof LanternBlock && b.getValue(LanternBlock.HANGING) && !acima.isAir();
 	}
 
 	/** Poste, flor, corrimão e muro têm sempre alguma coisa embaixo, e nenhum fica dentro da água. */

@@ -55,6 +55,10 @@
 			"weight": 4
 		},
 		{
+			"structure": "galetocraft:cidade_maia",
+			"weight": 4
+		},
+		{
 			"structure": "galetocraft:cidade_nilo",
 			"weight": 4
 		},
