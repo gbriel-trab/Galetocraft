@@ -277,6 +277,8 @@ public final class VidaNaVilaCena implements CenaNoJogo {
 				if (Math.IEEEremainder(dele - rumo, 2 * Math.PI) > 0)
 					n[1]++;
 			}));
+			if (n[0] == 0 && vez % 5 == 4)
+				palco.log(nome + ": ainda a caminho: " + palco.noServidor(p -> x.pessoa().position() + ", " + AcessoVilas.faz(x.pessoa()) + "; " + AcessoVilas.porQueNaoAnda(x.pessoa())));
 			if (!foto && n[0] > 90)
 				foto = dupla(palco, x, nome.replace(' ', '_') + "_par_pega_pega");
 		}
