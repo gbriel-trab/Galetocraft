@@ -7,10 +7,12 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -30,6 +32,7 @@ public final class DadosGaletocraft {
 	private final Map<String, String> descricaoEstados = new HashMap<>();
 	private final Map<Elemento, EnumMap<Elemento, Double>> matriz = new EnumMap<>(Elemento.class);
 	private final EnumMap<Elemento, Double> eficaciaQuetzalcoco = new EnumMap<>(Elemento.class);
+	private final Set<Elemento> emJogo = EnumSet.noneOf(Elemento.class);
 	/** índice = nível (1..100) */
 	private final int[] fatorNumerador = new int[101];
 	private final int[] fatorDenominador = new int[101];
@@ -83,6 +86,19 @@ public final class DadosGaletocraft {
 		if (linha == null)
 			return 1.0;
 		return linha.getOrDefault(defesa, 1.0);
+	}
+
+	/**
+	 * Os elementos que algum galeto tem. Um elemento que só existe na matriz (Gelo e Escuridão, até chegar o primeiro galeto)
+	 * não é ameaça para ninguém: Mestre, escada e dica de quem perdeu contam só com estes.
+	 */
+	public Set<Elemento> emJogo() {
+		return Collections.unmodifiableSet(emJogo);
+	}
+
+	/** Dos {@link Elemento#OITO}, os que algum galeto tem: os filtros das telas, que nunca mostram um elemento vazio. */
+	public List<Elemento> elementosDosGaletos() {
+		return Elemento.OITO.stream().filter(emJogo::contains).toList();
 	}
 
 	/** Eficácia final recebida pelo #023 (3 elementos), fixada pela norma do Nexo; null para outros elementos. */
@@ -176,6 +192,7 @@ public final class DadosGaletocraft {
 					peso == null || peso.isJsonNull() ? 0 : peso.getAsDouble(), texto(o, "passiva"),
 					texto(o, "ala_principal"), texto(o, "ala_secundaria"), o.get("probabilidade_macho").getAsDouble(),
 					Nomes.texto(texto(o, "passiva_descricao")), habito(o.get("habito")));
+			emJogo.addAll(elementos);
 			porId.put(esp.id(), esp);
 			porNumero.put(esp.numero(), esp);
 		}

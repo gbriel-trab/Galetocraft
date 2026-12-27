@@ -78,6 +78,8 @@ public class TelaGaleto extends TelaBase {
 			case TERRA -> "terra";
 			case AR -> "ar";
 			case ELETRICO -> "eletrico";
+			case GELO -> "gelo";
+			case ESCURIDAO -> "escuridao";
 			default -> null;
 		};
 	}

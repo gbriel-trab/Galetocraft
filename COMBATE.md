@@ -39,6 +39,44 @@ Este é o documento em vigor sobre a Rinha: regras, números, golpes e passivas.
 
 **Armadilhas:** ficam no terreiro do adversário e pegam quem atacar ou entrar. Cada disparo gasta 1 carga. Funcionam também contra indomado, que nunca troca.
 
+## Quem vence quem
+
+São oito elementos desde 27/12/2026, quando entraram **Gelo** e **Escuridão**. Cada um vence 3, perde para 3 e empata com 1. Entre os seis de antes nada mudou.
+
+| Elemento | Vence (×2) | Perde para (metade) | Empata |
+|---|---|---|---|
+| Fogo | Planta, Ar, **Gelo** | Água, Terra, **Escuridão** | Elétrico |
+| Água | Fogo, Terra, **Escuridão** | Planta, Elétrico, **Gelo** | Ar |
+| Planta | Água, Elétrico, **Escuridão** | Fogo, Ar, **Gelo** | Terra |
+| Terra | Fogo, Elétrico, **Gelo** | Água, Ar, **Escuridão** | Planta |
+| Ar | Planta, Terra, **Escuridão** | Fogo, Elétrico, **Gelo** | Água |
+| Elétrico | Água, Ar, **Gelo** | Planta, Terra, **Escuridão** | Fogo |
+| **Gelo** | Água, Planta, Ar | Fogo, Terra, Elétrico | Escuridão |
+| **Escuridão** | Fogo, Terra, Elétrico | Água, Planta, Ar | Gelo |
+
+**Para guardar:** o Gelo congela o que vive e corre (rio, folha e asa) e quebra com calor e pancada (fogo, pedra e raio). A Escuridão é o espelho dele: engole as luzes (chama e raio) e manda debaixo da terra, mas perde para o céu aberto (o vento que leva as nuvens, a água que espelha a lua, o broto que fura o escuro).
+
+- **Na roda do Galetário**, quem empata fica de frente um para o outro. É a roda de antes, com o Gelo no alto e a Escuridão embaixo.
+- **Nexo** (só do Quetzalcocó): vence Fogo, Ar e Gelo; perde para Elétrico e Escuridão. No Quetzalcocó inteiro, Gelo tira o dobro e Escuridão tira a metade.
+- **Ainda não há galeto nem golpe de Gelo ou de Escuridão.** Até o primeiro chegar, eles só aparecem na roda: Mestres, escada, dicas e filtros contam só os elementos que algum galeto tem, e passam a contar os novos sozinhos.
+
+**Por que esta combinação.** Para cada um dos seis ganhar uma vantagem e uma desvantagem, o que o Gelo vence tem de vencer a Escuridão. Com o Fogo derretendo o Gelo, sobram 10 combinações. Medida: o mesmo galeto veste um elemento de cada vez e enfrenta o elenco de hoje (nível 50, 1 contra 1).
+
+| Quem vence o Gelo, com o Fogo | Gelo | Escuridão | Diferença |
+|---|---|---|---|
+| **Terra e Elétrico (a escolhida)** | 40,8% | 40,1% | 0,7 |
+| Planta e Ar (planta vencendo gelo não faz sentido) | 42,3% | 41,9% | 0,4 |
+| Água e Terra | 36,2% | 39,8% | 3,6 |
+| Água e Ar | 47,4% | 40,2% | 7,2 |
+| Água e Planta | 45,8% | 37,6% | 8,2 |
+| Planta e Terra | 37,3% | 47,7% | 10,4 |
+| Terra e Ar | 34,2% | 45,6% | 11,4 |
+| Ar e Elétrico | 47,8% | 36,4% | 11,4 |
+| Planta e Elétrico | 48,5% | 36,0% | 12,5 |
+| Água e Elétrico | 51,2% | 31,9% | 19,3 |
+
+Na mesma medida, com mais lutas: Fogo 40,7%, Água 44,7%, Planta 43,8%, Terra 44,5%, Ar 51,7%, Elétrico 40,4%, Gelo 40,6% e Escuridão 40,3%. Refaz com `ferramentas/simular_rinha.sh elementos 10`. A matriz fica em `ferramentas/completar_dados.py` (`com_gelo_e_escuridao`), e o teste `ElementosTest` reprova se algum elemento deixar de ter 3 e 3.
+
 ## Estados (um de cada vez)
 
 | Estado | O que faz |
@@ -326,6 +364,22 @@ Feita com `ferramentas/simular_rinha.sh`, que usa o motor do jogo: 1 contra 1 en
 **O que isso mostra:** a força de cada espécie continua vindo dos atributos dela. O **Renacocó** caiu de 94% para 89% no nível 12 (a passiva virou 3 chamas por Rinha, e o segundo golpe pago só vem no nível 13). O que sobrava era a ficha: 180 de Vigor e soma 570, contra 550 dos outros Encantados. Em 23/12 o dono aprovou baixar o Vigor para 160 (soma 550). Com isso ele vence 82% no nível 12, 54% no 25 e 71% no 50; a tabela acima é de antes dessa mudança.
 
 ## O que ainda falta ou pede decisão
+
+**Gelo e Escuridão (27/12): falta decidir quem os carrega.** Medido com o elemento a mais e os golpes que combinam trocados para Escuridão, contra as outras 28 espécies:
+
+| Galeto | Como ficaria | Nível 25 | Nível 50 |
+|---|---|---|---|
+| Vagaló (o vaga-lume que acende no escuro) | Elétrico e Escuridão, 2 golpes trocados | 24% → 33% | 23% → 28% |
+| Morcegalo (galo-morcego das cavernas) | Ar e Escuridão, 4 golpes de som trocados | 42% → 52% | 48% → 60% |
+| Morcegalo | Ar e Escuridão, nenhum golpe trocado | 42% → 35% | 48% → 48% |
+| Alvorante (o Galo do Eclipse) | Ar e Escuridão, só a Noite ao Meio-Dia | 64% → 64% | 60% → 75% |
+| Cabacocó (a cabana que ronda a floresta à noite) | Planta e Escuridão, 3 golpes originais | 55% → 49% | 60% → 46% |
+| Cabacocó | Terra e Escuridão, 3 golpes originais | 55% → 43% | 60% → 41% |
+
+- **Escuridão:** o Vagaló é quem mais ganha com isso sem passar da conta: é o mais fraco do jogo. O Morcegalo é o mais natural, mas já é o Caipira mais forte: com um golpe de dano trocado chega a 60%, acima da faixa dos Caipiras, e pediria ajuste. O Alvorante também.
+- **Gelo:** nenhum galeto de hoje combina. Pede espécie nova.
+- **Também a decidir:** a mania e os golpes de cada um, o clima ou santuário, e se cada um ganha Mestre.
+- **Ao chegar o primeiro galeto, completar o que é feito por elemento:** os presentes do balaio (`balaio.json`; sem eles, o galeto só de Gelo ou só de Escuridão não deixa nada), as metas da Cartela (`MetaDaCartela`), o mote do Mestre Terreiro (`Motes.elemento`) e o espaço dos filtros no Plantel. A Lenda continua pedindo os seis de antes.
 
 **Pedido pelo dono em 24/12:** refazer os itens. A comida da Rinha, a marmita e o adereço estão na seção deles, acima; os efeitos e os números são proposta, medida com o motor, e esperam o olhar dele.
 

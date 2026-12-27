@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import br.galetocraft.captura.Descobertas;
 import br.galetocraft.dados.Aprendizado;
@@ -30,9 +31,9 @@ import net.minecraft.util.FormattedCharSequence;
 final class Galolpeteca {
 	private static final int TINTA = LivroAntigo.TINTA, TINTA_SUAVE = LivroAntigo.TINTA_SUAVE, VERMELHA = LivroAntigo.TINTA_VERMELHA,
 			SEPIA = LivroAntigo.SEPIA, SEPIA_CLARA = LivroAntigo.SEPIA_CLARA, PERGAMINHO = LivroAntigo.PERGAMINHO;
-	/** Filtros: todos, os 6 elementos e o Neutro (junto com os golpes sem elemento). */
-	private static final Elemento[] FILTROS = { null, Elemento.FOGO, Elemento.AGUA, Elemento.PLANTA, Elemento.TERRA, Elemento.AR,
-			Elemento.ELETRICO, Elemento.NEUTRO };
+	/** Filtros: todos, os elementos que algum galeto tem e o Neutro (junto com os golpes sem elemento). */
+	private static final Elemento[] FILTROS = Stream.of(Stream.of((Elemento) null), DadosGaletocraft.get().elementosDosGaletos().stream(), Stream.of(Elemento.NEUTRO))
+			.flatMap(s -> s).toArray(Elemento[]::new);
 	private static final int LINHA = 11;
 
 	/** Estado lembrado enquanto o jogo está aberto. */
@@ -120,9 +121,9 @@ final class Galolpeteca {
 		g.drawString(font, cont, x + w - font.width(cont), y, TINTA_SUAVE, false);
 
 		// filtros por elemento
-		final int fy = y + 12, fl = 15;
+		final int fy = y + 12, fl = 15, passo = Math.min(fl + 2, (w - fl) / (FILTROS.length - 1));
 		for (int k = 0; k < FILTROS.length; k++) {
-			final int fx = x + k * (fl + 2), kk = k;
+			final int fx = x + k * passo, kk = k;
 			final boolean ativo = k == filtro, s = toque.por("filtro" + k, fx, fy, fl, fl, mx, my, () -> {
 				filtro = kk;
 				pagina = 0;

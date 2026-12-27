@@ -11,6 +11,8 @@
   "Terra",
   "Ar",
   "Elétrico",
+  "Gelo",
+  "Escuridão",
   "Nexo"
  ],
  "matriz": {
@@ -21,7 +23,9 @@
    "Terra": 0.5,
    "Ar": 2.0,
    "Elétrico": 1.0,
-   "Nexo": 0.5
+   "Nexo": 0.5,
+   "Escuridão": 0.5,
+   "Gelo": 2.0
   },
   "Água": {
    "Fogo": 2.0,
@@ -30,7 +34,9 @@
    "Terra": 2.0,
    "Ar": 1.0,
    "Elétrico": 0.5,
-   "Nexo": 1.0
+   "Nexo": 1.0,
+   "Gelo": 0.5,
+   "Escuridão": 2.0
   },
   "Planta": {
    "Fogo": 0.5,
@@ -39,7 +45,9 @@
    "Terra": 1.0,
    "Ar": 0.5,
    "Elétrico": 2.0,
-   "Nexo": 1.0
+   "Nexo": 1.0,
+   "Gelo": 0.5,
+   "Escuridão": 2.0
   },
   "Terra": {
    "Fogo": 2.0,
@@ -48,7 +56,9 @@
    "Terra": 1.0,
    "Ar": 0.5,
    "Elétrico": 2.0,
-   "Nexo": 1.0
+   "Nexo": 1.0,
+   "Escuridão": 0.5,
+   "Gelo": 2.0
   },
   "Ar": {
    "Fogo": 0.5,
@@ -57,7 +67,9 @@
    "Terra": 2.0,
    "Ar": 1.0,
    "Elétrico": 0.5,
-   "Nexo": 0.5
+   "Nexo": 0.5,
+   "Gelo": 0.5,
+   "Escuridão": 2.0
   },
   "Elétrico": {
    "Fogo": 1.0,
@@ -66,7 +78,9 @@
    "Terra": 0.5,
    "Ar": 2.0,
    "Elétrico": 1.0,
-   "Nexo": 2.0
+   "Nexo": 2.0,
+   "Escuridão": 0.5,
+   "Gelo": 2.0
   },
   "Nexo": {
    "Nexo": 1.0,
@@ -75,7 +89,31 @@
    "Planta": 1.0,
    "Terra": 1.0,
    "Ar": 2.0,
-   "Elétrico": 0.5
+   "Elétrico": 0.5,
+   "Gelo": 2.0,
+   "Escuridão": 0.5
+  },
+  "Gelo": {
+   "Água": 2.0,
+   "Planta": 2.0,
+   "Ar": 2.0,
+   "Fogo": 0.5,
+   "Terra": 0.5,
+   "Elétrico": 0.5,
+   "Nexo": 0.5,
+   "Gelo": 1.0,
+   "Escuridão": 1.0
+  },
+  "Escuridão": {
+   "Água": 0.5,
+   "Planta": 0.5,
+   "Ar": 0.5,
+   "Fogo": 2.0,
+   "Terra": 2.0,
+   "Elétrico": 2.0,
+   "Nexo": 2.0,
+   "Gelo": 1.0,
+   "Escuridão": 1.0
   }
  },
  "eficacia_final_quetzalcoco": {
@@ -85,6 +123,8 @@
   "Nexo": 2,
   "Planta": 0.5,
   "Terra": 0.5,
-  "Água": 0.5
+  "Água": 0.5,
+  "Gelo": 2.0,
+  "Escuridão": 0.5
  }
 }

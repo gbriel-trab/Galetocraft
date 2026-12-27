@@ -4,7 +4,7 @@ Uso:  python -I -X utf8 ferramentas/exportar_dados_jogo.py [caminho/do/Galetocra
 
 Gera JSON em galetocraft/src/main/resources/galetocraft_dados/ (lidos pelo mod ao iniciar):
   especies.json   23 espécies: número, id, nome, raridade, elementos, atributos no nível 50, peso, passiva, alas, sexo
-  elementos.json  matriz 6x6 + relações do Nexo + eficácia final recebida pelo #023
+  elementos.json  matriz 6x6 + relações do Nexo + eficácia final recebida pelo #023 (Gelo e Escuridão: completar_dados.py)
   progressao.json fator de atributo por nível (1..100, frações exatas) e XP total por nível (T(N))
   golpes.json     30 vínculos por espécie (5 originais + 25 aprendíveis): poder, energia, elemento, categoria, efeito
   captura.json    XP que guarda cada nível da Pena de Captura (v1258) e o alcance dela; as regras da captura estão em penas.json, à mão
@@ -36,7 +36,7 @@ ATRIBUTOS = {  # nome no banco -> chave no mod
 }
 
 
-ELEMENTOS_VALIDOS = {"Fogo", "Água", "Planta", "Terra", "Ar", "Elétrico", "Nexo", "Neutro"}
+ELEMENTOS_VALIDOS = {"Fogo", "Água", "Planta", "Terra", "Ar", "Elétrico", "Gelo", "Escuridão", "Nexo", "Neutro"}
 
 
 def id_especie(nome: str) -> str:

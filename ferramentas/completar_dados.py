@@ -461,6 +461,39 @@ def golpe(especie, posicao, base, regras, status):
             "status": status}
 
 
+# Gelo e Escuridão (27/12/2026, pedido do dono): não estão no banco, entram aqui. São o espelho um do outro: quem o Gelo vence,
+# vence a Escuridão, e o contrário. Assim cada um dos seis de antes ganha uma vantagem e uma desvantagem, e todos ficam com
+# 3 e 3. A escolha e as contas estão no COMBATE.md, em "Quem vence quem".
+GELO_VENCE = ("Água", "Planta", "Ar")
+ESCURIDAO_VENCE = ("Fogo", "Terra", "Elétrico")
+
+
+def com_gelo_e_escuridao(elementos):
+    """A matriz com os dois elementos novos. Pode rodar de novo à vontade."""
+    matriz = elementos["matriz"]
+
+    def vence(forte, fraco):
+        matriz.setdefault(forte, {})[fraco] = 2.0
+        matriz.setdefault(fraco, {})[forte] = 0.5
+
+    for e in GELO_VENCE:
+        vence("Gelo", e)
+        vence(e, "Escuridão")
+    for e in ESCURIDAO_VENCE:
+        vence("Escuridão", e)
+        vence(e, "Gelo")
+    vence("Nexo", "Gelo")
+    vence("Escuridão", "Nexo")
+    for a, b in (("Gelo", "Gelo"), ("Gelo", "Escuridão"), ("Escuridão", "Gelo"), ("Escuridão", "Escuridão")):
+        matriz[a][b] = 1.0
+    antes = [e for e in elementos["ordem"] if e not in ("Gelo", "Escuridão", "Nexo")]
+    elementos["ordem"] = antes + ["Gelo", "Escuridão", "Nexo"]
+    # o #023 é Ar, Planta e Nexo: a eficácia final é o produto dos três, como nas outras
+    for e in ("Gelo", "Escuridão"):
+        elementos["eficacia_final_quetzalcoco"][e] = matriz[e]["Ar"] * matriz[e]["Planta"] * matriz[e]["Nexo"]
+    return elementos
+
+
 def main():
     especies = ler("especies.json")
     lista = [e for e in especies["especies"] if e["numero"] != 24]
@@ -476,7 +509,7 @@ def main():
     elementos = ler("elementos.json")
     if "eficacia_final_quetzacoco" in elementos:
         elementos = {("eficacia_final_quetzalcoco" if k == "eficacia_final_quetzacoco" else k): v for k, v in elementos.items()}
-        gravar("elementos.json", elementos)
+    gravar("elementos.json", com_gelo_e_escuridao(elementos))
 
     ataques, suportes = ler("ataques.json"), ler("suportes.json")
     golpes, aprendizado = ler("golpes.json"), ler("aprendizado.json")

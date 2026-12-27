@@ -14,7 +14,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
-import java.util.stream.Stream;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -421,7 +420,7 @@ public final class Aprendizes {
 				}
 		if (quem != null)
 			return Textos.t("aprendiz.dica.mande", Apelidos.nome(quem), contra.nome());
-		final Elemento qual = Stream.of(Elemento.values()).filter(x -> x != Elemento.NEXO && dele.stream().anyMatch(e -> forca(x, e) > 1))
+		final Elemento qual = DadosGaletocraft.get().emJogo().stream().filter(x -> x != Elemento.NEXO && dele.stream().anyMatch(e -> forca(x, e) > 1))
 				.max(Comparator.comparingDouble(x -> dele.stream().mapToDouble(e -> Math.log(forca(x, e))).sum())).orElse(null);
 		if (qual == null)
 			return null;

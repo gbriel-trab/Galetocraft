@@ -229,7 +229,7 @@ public final class Mestres {
 			for (Especie e : todas) {
 				if (!List.of("Comum", "Raro").contains(e.raridade()) || e.elementos().contains(meu))
 					continue;
-				for (Elemento ameaca : Elemento.values())
+				for (Elemento ameaca : d.emJogo())
 					if (d.multiplicador(ameaca, meu) > 1 && e.elementos().stream().anyMatch(x -> d.multiplicador(x, ameaca) > 1)) {
 						coringas.add(e);
 						break;

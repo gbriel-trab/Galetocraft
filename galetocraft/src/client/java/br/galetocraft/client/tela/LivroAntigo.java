@@ -135,6 +135,8 @@ final class LivroAntigo {
 			case TERRA -> "terra";
 			case AR -> "ar";
 			case ELETRICO -> "eletrico";
+			case GELO -> "gelo";
+			case ESCURIDAO -> "escuridao";
 			default -> null;
 		};
 	}
