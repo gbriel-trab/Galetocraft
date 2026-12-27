@@ -54,11 +54,14 @@ final class Compadre {
 	private Compadre() {}
 
 	static void registrar() {
-		AoSair.registrar(() -> {
-			vontade = null;
-			escolhido = null;
-			apontava = null;
-		});
+		AoSair.registrar(Compadre::esquecer);
+	}
+
+	/** Volta a apontar o próximo passo do jogo. */
+	static void esquecer() {
+		vontade = null;
+		escolhido = null;
+		apontava = null;
 	}
 
 	// ---------------------------------------------------------------- qual ideia

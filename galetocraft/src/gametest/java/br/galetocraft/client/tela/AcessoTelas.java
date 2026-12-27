@@ -1,15 +1,20 @@
 package br.galetocraft.client.tela;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.IntStream;
 
 import br.galetocraft.GaletocraftMod;
 import br.galetocraft.client.GaloRenderer;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
+import br.galetocraft.meta.Caminhos.Pergunta;
+import br.galetocraft.meta.Caminhos.Que;
+import br.galetocraft.meta.Caminhos.Resposta;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -34,6 +39,24 @@ public final class AcessoTelas {
 	/** O mapa grande aberto com este lugar no meio, como o bilhete "Agora" abre. */
 	public static Screen mapa(BlockPos onde) {
 		return new TelaMapa(onde);
+	}
+
+	/** O compadre volta a apontar o próximo passo do jogo, e nada do que o servidor achou vale mais. */
+	public static void compadreEsquece() {
+		Compadre.esquecer();
+		Achados.testeEsquecer();
+	}
+
+	/** Como se o servidor tivesse achado isto a tantos blocos daqui; {@code nome} só vale para as vilas. */
+	public static void compadreSabe(Que que, String especie, String terra, String quem, String nome, int dx, int dz) {
+		final LocalPlayer eu = Minecraft.getInstance().player;
+		Achados.testeResponder(eu, new Resposta(new Pergunta(que, especie), Optional.of(eu.blockPosition().offset(dx, 0, dz)), terra, quem, Component.literal(nome)));
+	}
+
+	/** O que o servidor respondeu ("" = ainda procura, "não há" = não há), como a página o vê. */
+	public static String compadreAchou(Que que, String especie) {
+		final Resposta r = Achados.sobre(Minecraft.getInstance().player, que, especie, x -> false);
+		return r == null ? "" : r.onde().isEmpty() ? "não há" : r.quem() + "|" + r.terra() + "|" + r.nome().getString() + "|" + r.onde().get().toShortString();
 	}
 
 	/** O balão da lição na tela, {esquerda, cabeça, direita, pés}, ou null. */

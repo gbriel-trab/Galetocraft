@@ -51,4 +51,13 @@ final class Achados {
 		}
 		return serve;
 	}
+
+	/** Para o teste automático: como se o servidor tivesse respondido isto aqui, agora. */
+	static void testeResponder(LocalPlayer eu, Resposta r) {
+		ACHADOS.put(r.pergunta(), new Achado(eu.level().dimension(), eu.blockPosition(), eu.level().getGameTime(), r));
+	}
+
+	static void testeEsquecer() {
+		ACHADOS.clear();
+	}
 }
