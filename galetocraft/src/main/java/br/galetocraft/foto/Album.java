@@ -48,7 +48,7 @@ public record Album(Map<String, Foto> retratos, Map<Cena, Foto> cenas, List<Foto
 		}
 	}
 
-	private static final Codec<Album> CODEC = RecordCodecBuilder.create(i -> i.group(Codec.unboundedMap(Codec.STRING, Foto.CODEC).optionalFieldOf("retratos", Map.of()).forGetter(Album::retratos),
+	static final Codec<Album> CODEC = RecordCodecBuilder.create(i -> i.group(Codec.unboundedMap(Codec.STRING, Foto.CODEC).optionalFieldOf("retratos", Map.of()).forGetter(Album::retratos),
 			Codec.unboundedMap(Cena.CODEC, Foto.CODEC).optionalFieldOf("cenas", Map.of()).forGetter(Album::cenas), Foto.CODEC.listOf().optionalFieldOf("rolo", List.of()).forGetter(Album::rolo),
 			Moldura.CODEC.optionalFieldOf("moldura", Moldura.PAPEL).forGetter(Album::moldura)).apply(i, Album::new));
 	static final StreamCodec<ByteBuf, Album> REDE = StreamCodec.composite(ByteBufCodecs.map(HashMap::new, ByteBufCodecs.STRING_UTF8, Foto.REDE), Album::retratos,

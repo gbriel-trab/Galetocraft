@@ -40,7 +40,7 @@ import org.jspecify.annotations.Nullable;
  * naquela pose) e os botões. Batida a foto, ela aparece grande, ao lado da que já estava no álbum, se havia uma.
  */
 public final class TelaRetratista extends TelaBase implements MostraOMundo {
-	private static final int FAIXA_L = 404, FAIXA_A = 78, VAGA = 28, CELULA = 27, POR_LINHA = 5, BOTAO_L = 78, BOTAO_A = 18;
+	private static final int FAIXA_L = 412, FAIXA_A = 78, VAGA = 28, CELULA = 27, POR_LINHA = 5, BOTAO_L = 84, BOTAO_A = 18;
 	/** Em quantos ticks a câmera chega na frente do pano, quanto dura o clarão, e quanto se espera a foto antes de deixar tentar de novo. */
 	private static final int CHEGA = 14, CLARAO = 8, ESPERA = 40;
 	/** O campo de visão desta tela, em graus. */

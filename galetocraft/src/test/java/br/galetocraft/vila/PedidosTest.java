@@ -23,6 +23,7 @@ import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.dados.Regras;
+import br.galetocraft.foto.PanoBlock;
 import br.galetocraft.galo.Individuo;
 import br.galetocraft.galo.Peso;
 import br.galetocraft.texto.Textos;
@@ -184,6 +185,31 @@ class PedidosTest {
 					assertTrue(Math.abs(x) <= METADE.get(tamanho)[0] && Math.abs(z) <= METADE.get(tamanho)[1], "fora do largo: " + c);
 					assertTrue(PASSAGENS.get(tamanho).stream().noneMatch(p -> Math.abs(p[0] - x) <= 2 && Math.abs(p[1] - z) <= 2), tamanho + ": na boca de uma rua " + c);
 					assertTrue(outros.stream().noneMatch(o -> Math.max(Math.abs(o.x() - x), Math.abs(o.z() - z)) < 2), tamanho + ": " + c + " encosta em outra coisa do largo");
+				}
+			}
+		}
+	}
+
+	/** O estúdio do fotógrafo é a maior coisa do largo: nem o pano, nem a máquina, nem quem trabalha nela encosta no que já fica ali. Nos sítios ele não cabe. */
+	@Test
+	void oEstudioTemLugarSoDele() {
+		assertEquals(List.of(), Pedido.doEstudio("sitio"));
+		for (String tamanho : List.of("vila", "cidade")) {
+			assertTrue(Pedido.doEstudio(tamanho).size() >= 3, tamanho + ": três lugares, para o caso de um deles estar ocupado");
+			final List<BlockPos> outros = new ArrayList<>();
+			Stream.of(Pedido.cantos(tamanho, false), Pedido.doPalco(tamanho), Pedido.daBalanca(tamanho)).flatMap(List::stream).forEach(o -> outros.add(new BlockPos(o.x(), 0, o.z())));
+			Stream.of(Pedido.doPalco(tamanho), Pedido.daBalanca(tamanho)).flatMap(List::stream).forEach(o -> outros.add(new BlockPos(o.x(), 0, o.z()).relative(o.frente())));
+			Stream.of(Pedido.cantos(tamanho, true), Pedido.daCopa(tamanho), Pedido.daBalanca(tamanho)).flatMap(List::stream).forEach(o -> { // estes têm três de largura
+				for (int i = -1; i <= 1; i++)
+					outros.add(new BlockPos(o.x(), 0, o.z()).relative(o.frente().getClockWise(), i));
+			});
+			for (Pedido.Canto c : Pedido.doEstudio(tamanho)) {
+				final BlockPos tapete = new BlockPos(c.x(), 0, c.z());
+				for (BlockPos p : Stream.concat(PanoBlock.chao(tapete, c.frente()), PanoBlock.postos(PanoBlock.maquina(tapete, c.frente()), c.frente())).toList()) {
+					assertTrue(Math.hypot(p.getX(), p.getZ()) > 9.5, "fora da roda da Rinha: " + c + " " + p);
+					assertTrue(Math.abs(p.getX()) <= METADE.get(tamanho)[0] && Math.abs(p.getZ()) <= METADE.get(tamanho)[1], "fora do largo: " + c);
+					assertTrue(PASSAGENS.get(tamanho).stream().noneMatch(q -> Math.abs(q[0] - p.getX()) <= 2 && Math.abs(q[1] - p.getZ()) <= 2), tamanho + ": na boca de uma rua " + c);
+					assertTrue(outros.stream().noneMatch(p::equals), tamanho + ": " + c + " pega o lugar de outra coisa do largo em " + p);
 				}
 			}
 		}

@@ -296,6 +296,53 @@ class LinhaSoTest {
 		assertTrue(longos.isEmpty(), "" + longos);
 	}
 
+	/** O fotógrafo: a faixa do estúdio, o visor da máquina emprestada, o papel que desliza com a foto e o álbum. */
+	@Test
+	void asFotosCabemNasTelas() {
+		final String maior = "Quetzalcocó";
+		final int bando = 147, botao = 84 - 8, dica = 190, miudo = (int) (JANELA / 0.75f), pagina = 183, legenda = 157, noAlbum = 110 - 10;
+		final TreeSet<String> longos = new TreeSet<>();
+		for (Lingua l : Lingua.values()) {
+			final java.util.function.Function<String, String> t = k -> Objects.requireNonNull(l.textos().get("galetocraft." + k), k);
+			for (String c : new String[] { "bater", "maquina", "sair", "outra", "trocar", "deixar" })
+				cabe(longos, l, t.apply("foto.tela." + c), botao);
+			if (linhas(t.apply("foto.tela.espere"), bando) > 3 || linhas(t.apply("foto.tela.quem"), bando) > 2 || linhas(t.apply("desafio.sem_bando"), bando) > 2 || linhas(t.apply("foto.tela.passarinho"), bando) > 2)
+				longos.add(l + ": embaixo do Bando");
+			for (String c : new String[] { "maquina.dica", "maquina.ja", "nao_sabe" })
+				if (linhas(t.apply("foto.tela." + c), dica) > 4)
+					longos.add(l + ": tela." + c);
+			for (String c : new String[] { "antigo", "este" })
+				cabe(longos, l, t.apply("foto.tela." + c), 140);
+			if (linhas(t.apply("foto.tela.troca").replace("%s", maior), 278) + linhas(t.apply("foto.aviso.moldura").replace("%s", t.apply("album.moldura.palha")), 278) > 4)
+				longos.add(l + ": tela.troca");
+			for (br.galetocraft.foto.Pose p : br.galetocraft.foto.Pose.values())
+				cabe(longos, l, t.apply("foto.pose." + p.id()), bando);
+			cabe(longos, l, t.apply("foto.fechado"), JANELA);
+			cabe(longos, l, t.apply("foto.visor.ajuda").replaceFirst("%s", l == Lingua.PT ? "Botão direito" : "Right Button").replace("%s", l == Lingua.PT ? "Shift esquerdo" : "Left Shift"), miudo);
+			for (String c : new String[] { "ninguem", "longe" })
+				cabe(longos, l, t.apply("foto.visor." + c), JANELA);
+			for (br.galetocraft.foto.Cena c : br.galetocraft.foto.Cena.values()) {
+				cabe(longos, l, t.apply("foto.visor.falta").replace("%s", maior + " · " + t.apply("foto.cena." + c.id())), JANELA);
+				cabe(longos, l, t.apply("foto.cena." + c.id()), legenda);
+				if (linhas(t.apply("foto.cena." + c.id() + ".dica"), dica) > 3)
+					longos.add(l + ": dica de " + c.id());
+			}
+			for (br.galetocraft.foto.Album.Moldura m : br.galetocraft.foto.Album.Moldura.values()) // o papel que desliza não pode chegar perto da mira
+				cabe(longos, l, t.apply("foto.aviso.moldura").replace("%s", t.apply("album.moldura." + m.id())), 160);
+			for (String c : new String[] { "retratos", "cenas", "rolo", "molduras" })
+				cabe(longos, l, t.apply("album." + c), pagina - 2 * 24);
+			for (String c : new String[] { "colar.retrato", "colar.cena", "voltar" })
+				cabe(longos, l, t.apply("album." + c), noAlbum);
+			cabe(longos, l, t.apply("album.colada"), legenda);
+			for (br.galetocraft.foto.Foto.Hora h : br.galetocraft.foto.Foto.Hora.values())
+				cabe(longos, l, t.apply("foto.quando." + h.getSerializedName()).replace("%s", "1234"), legenda);
+			for (String c : new String[] { "falta", "oculta", "moldura.como.retratos", "moldura.como.cenas" })
+				if (linhas(t.apply("album." + c).replace("%s", "12"), dica) > 4)
+					longos.add(l + ": album." + c);
+		}
+		assertTrue(longos.isEmpty(), "" + longos);
+	}
+
 	/** O mapa rasgado: na mesa, a coluna em letra miúda, a fala e os botões; no baú, o nome do enfeite e o bilhete; no mapa, a fala do alto. */
 	@Test
 	void oMapaRasgadoCabeNaMesa() {

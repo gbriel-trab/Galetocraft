@@ -1915,6 +1915,7 @@
   "galetocraft.foto.tela.trocar": "Trocar",
   "galetocraft.foto.visor.ajuda": "%s: foto   Roda do mouse: aproximar   %s: guardar",
   "galetocraft.foto.visor.cena": "%s · %s",
+  "galetocraft.foto.visor.falta": "Falta no álbum: %s",
   "galetocraft.foto.visor.longe": "Chegue mais perto ou aproxime",
   "galetocraft.foto.visor.ninguem": "Nenhum galeto na janela",
   "galetocraft.foto.visor.zoom": "%s,%s×",

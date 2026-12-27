@@ -350,20 +350,33 @@ def lugares(postas):
 
 
 def quadro_ocupado(postas, tamanho):
-    """Os lugares do quadro de pedidos, das coisas dele, da chave da Copa, do caixote do canto e da balança (galetocraft_dados/pedidos.json) que este largo já ocupa: [(o que é, (x, z), o que há lá)]. As peças têm de estar sem giro."""
+    """Os lugares do quadro de pedidos, das coisas dele, da chave da Copa, do caixote do canto, da balança e do estúdio do fotógrafo (galetocraft_dados/pedidos.json) que este largo já ocupa: [(o que é, (x, z), o que há ali)]."""
     mundo, c = blocos(postas, morro=False), postas[0].caixa
     mx, y, mz = (c[0] + c[3]) // 2, c[1] + 1, (c[2] + c[5]) // 2
     marcas, ruins = {onde: tipo for _, tipo, onde, _ in lugares(postas) if tipo != "luz"}, []
     dados = json.loads((NOSSOS / "galetocraft_dados/pedidos.json").read_text(encoding="utf-8"))
+
+    def no_caminho(x, z, alto):
+        q = mx + x, y, mz + z
+        cheio = [mundo[q[0], y + k, q[2]][0] for k in range(alto) if mundo.get((q[0], y + k, q[2]), ("minecraft:air",))[0] not in ("minecraft:air", "minecraft:structure_void")]
+        return cheio or marcas.get(q) or (None if _pisa(mundo.get((q[0], y - 1, q[2]))) else "sem chão")
+
     for o_que, dos_lados, alto in (("quadro", 1, 3), ("cantos", 0, 2), ("copa", 1, 4), ("palco", 0, 3), ("balanca", 1, 3)):
         for x, z, frente in dados.get(o_que, {}).get(tamanho, []):                # só as cidades têm a Copa
             dx, dz = PASSO[_vira(frente, 1)]
             na_frente = [PASSO[frente]] if o_que in ("palco", "balanca") else []
             for a, b in [(i * dx, i * dz) for i in range(-dos_lados, dos_lados + 1)] + na_frente:
-                q = mx + x + a, y, mz + z + b
-                cheio = [mundo[q[0], y + k, q[2]][0] for k in range(alto) if mundo.get((q[0], y + k, q[2]), ("minecraft:air",))[0] not in ("minecraft:air", "minecraft:structure_void")]
-                if cheio or q in marcas or not _pisa(mundo.get((q[0], y - 1, q[2]))):
-                    ruins.append((o_que, (x, z), cheio or marcas.get(q) or "sem chão"))
+                ha = no_caminho(x + a, z + b, alto)
+                if ha:
+                    ruins.append((o_que, (x, z), ha))
+    for x, z, frente in dados.get("estudio", {}).get(tamanho, []):                # o pano, o tapete, dois passos, a máquina e quem está atrás dela
+        (dx, dz), (fx, fz) = PASSO[_vira(frente, 1)], PASSO[frente]
+        ali = lambda i, k, alto=2: no_caminho(x + i * dx + k * fx, z + i * dz + k * fz, alto)
+        for i, k, alto in [(i, k, 3 if k <= 0 else 2) for k in range(-1, 3) for i in (-1, 0, 1)] + [(0, 3, 2), (0, 4, 2)]:
+            if ali(i, k, alto):
+                ruins.append(("estudio", (x, z), ali(i, k, alto)))
+        if ali(-1, 3) and ali(1, 3):                                               # quem fotografa fica de um lado ou do outro da máquina
+            ruins.append(("estudio", (x, z), ali(1, 3)))
     return ruins
 
 

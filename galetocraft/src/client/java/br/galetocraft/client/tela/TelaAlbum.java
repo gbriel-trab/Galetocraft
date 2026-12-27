@@ -2,6 +2,7 @@ package br.galetocraft.client.tela;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 
 import br.galetocraft.captura.Descobertas;
@@ -292,7 +293,7 @@ public final class TelaAlbum extends TelaDoLivro {
 	// ---------------------------------------------------------------- para as provas
 
 	public String testeFolha() {
-		return aberta != null ? "FOTO" : folha.name();
+		return aberta != null ? "foto" : folha.name().toLowerCase(Locale.ROOT);
 	}
 
 	/** Só para a prova das telas: já nesta folha, com esta foto do rolo aberta ou nenhuma. */

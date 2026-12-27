@@ -170,7 +170,7 @@ public final class Visor {
 				g.fill(c[0], c[1], c[0] + n, c[1] + 1, PANO);
 		}
 		letreiro(g, mc, cx, y1 + 7);
-		final Component ajuda = Textos.t("foto.visor.ajuda");
+		final Component ajuda = Textos.t("foto.visor.ajuda", mc.options.keyUse.getTranslatedKeyMessage(), mc.options.keyShift.getTranslatedKeyMessage());
 		g.pose().pushMatrix();
 		g.pose().translate(cx, y0 - 9);
 		g.pose().scale(0.75f, 0.75f);
@@ -186,15 +186,14 @@ public final class Visor {
 	private static void letreiro(GuiGraphics g, Minecraft mc, int cx, int y) {
 		final Entity quem = lente.quem() < 0 ? null : mc.level.getEntity(lente.quem());
 		final Optional<Cena> cena = lente.cena();
-		final Component texto = !(quem instanceof GaloEntity galeto) ? Textos.t("foto.visor.ninguem")
+		final boolean novo = quem != null && !lente.longe() && lente.falta();
+		Component texto = !(quem instanceof GaloEntity galeto) ? Textos.t("foto.visor.ninguem")
 				: lente.longe() ? Textos.t("foto.visor.longe")
 				: cena.isPresent() ? Textos.t("foto.visor.cena", DadosGaletocraft.get().especie(galeto.especie()).nome(), Textos.t("foto.cena." + cena.get().id()))
 				: Component.literal(DadosGaletocraft.get().especie(galeto.especie()).nome());
-		final boolean novo = quem != null && !lente.longe() && lente.falta();
-		final String antes = novo ? "★ " : "";
-		final int larg = mc.font.width(antes) + mc.font.width(texto), x = cx - larg / 2;
-		g.drawString(mc.font, antes, x, y, OURO, true);
-		g.drawString(mc.font, texto, x + mc.font.width(antes), y, novo ? OURO : quem == null || lente.longe() ? CINZA : CREME, true);
+		if (novo)
+			texto = Textos.t("foto.visor.falta", texto);
+		g.drawString(mc.font, texto, cx - mc.font.width(texto) / 2, y, novo ? OURO : quem == null || lente.longe() ? CINZA : CREME, true);
 	}
 
 	/** Quatro cantinhos em volta de quem sairia. */

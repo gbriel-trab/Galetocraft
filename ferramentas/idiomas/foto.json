@@ -35,6 +35,7 @@
 	"foto.visor.ninguem": ["Nenhum galeto na janela", "No galeto in the frame"],
 	"foto.visor.longe": ["Chegue mais perto ou aproxime", "Get closer or zoom in"],
 	"foto.visor.cena": ["%s · %s", "%s · %s"],
+	"foto.visor.falta": ["Falta no álbum: %s", "Not in your album yet: %s"],
 	"foto.pose.parado": ["Parado", "Standing"],
 	"foto.pose.olhando": ["Olhando em volta", "Looking around"],
 	"foto.pose.cantando": ["Cantando", "Singing"],
@@ -96,6 +97,6 @@
 	"album.moldura.como.cenas": ["Encha a página %s de cenas: %s de %s", "Fill scene page %s: %s of %s"],
 	"album.colar.retrato": ["Usar como retrato", "Use as portrait"],
 	"album.colar.cena": ["Usar na cena", "Use for the scene"],
-	"album.colada": ["Esta já está no álbum.", "This one is already in the album."],
+	"album.colada": ["Esta já está no álbum.", "Already in the album."],
 	"album.voltar": ["Voltar", "Back"]
 }
