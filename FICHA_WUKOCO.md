@@ -65,14 +65,16 @@ Régua do jogo: porcentagens só 10, 25, 50 ou 100; poder e fôlego de 10 em 10.
 | 9 | Chute de Cascalho | |
 | 13 | Pluma de Corte | |
 | 21 | Marreta de Barro | |
-| 25 | Assobio dos Quatro Ventos | |
+| 25 | Assobio dos Quatro Ventos | **Cocoricó Desafiador** |
 | 29 | Tambor da Areia | |
 | 33 | Bicada Turbilhão | |
 | 41 | Corrente de Evasão | |
 | 44 | Cabeçada de Basalto | |
-| 47 | Muralha Escavada | |
+| 47 | Muralha Escavada | **Passo do Peregrino** |
 
-**Com os Mestres (15):** Rasgo de Altitude, Queda do Falcão, Redemoinho de Penas, Passo de Vendaval, Dança do Zênite, Pisão Sísmico, Lança de Obsidiana, Trono de Cascalho, Pisada de Lastro, Patada Rasteira, Giro de Esporas, Passo Firme, Choque de Ombros, Espora Incandescente, Espora de Cobre.
+**Com os Mestres (15), hoje:** Rasgo de Altitude, Queda do Falcão, Redemoinho de Penas, Passo de Vendaval, Dança do Zênite, Pisão Sísmico, Lança de Obsidiana, Trono de Cascalho, Pisada de Lastro, Patada Rasteira, Giro de Esporas, Passo Firme, Choque de Ombros, Espora Incandescente, Espora de Cobre.
+
+**Com os Mestres (15), a sua:** Rasgo de Altitude, Queda do Falcão, Redemoinho de Penas, Passo de Vendaval, Dança do Zênite, Pisão Sísmico, Lança de Obsidiana, Trono de Cascalho, Patada Rasteira, Passo Firme, Choque de Ombros, Espora Incandescente, Espora de Cobre, Assobio dos Quatro Ventos, Muralha Escavada.
 
 A lista de todos os golpes para escolher está no [COMBATE.md](COMBATE.md).
 
