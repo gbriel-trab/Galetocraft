@@ -49,6 +49,8 @@ final class Combatente {
 	int ocorrenciasVeneno;
 	/** Chama Reencarnada (Pirococó): renasce uma vez por Rinha. */
 	boolean renasceu;
+	/** A passiva dele acabou de agir: o próximo passo da linha do tempo mostra o nome dela, na fita debaixo do cartão dele. */
+	boolean passivaAgiu;
 
 	// ---- marmita e adereço (Agrados) ----
 	/** O que ele leva para esta Rinha (null = nada, ou aqui não vale). */
@@ -388,7 +390,7 @@ final class Combatente {
 		presoNovo = false;
 		Especiais.sairDeCampo(this);
 		Passivas.sairDeCampo(this);
-		bonusDanca = false;
+		bonusDanca = passivaAgiu = false;
 		embalado = false;
 		atingidoDesdeAcao = curadoDesdeAcao = curadoNestaAcao = false;
 		// troca: mantém metade da pressão e perde a ruptura e o golpe final

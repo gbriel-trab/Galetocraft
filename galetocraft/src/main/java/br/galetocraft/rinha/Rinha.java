@@ -118,8 +118,8 @@ final class Rinha {
 	private Golpe ultimoGolpeAdv;
 	private final RandomSource rnd;
 
-	/** Linha do tempo: estado da tela + efeito no mundo, em ordem. */
-	private record Passo(JsonObject estado, Runnable efeito, int espera) {}
+	/** Linha do tempo: estado da tela + efeito no mundo, em ordem. {@code minimo}: o que a Rinha acelerada não atropela, em ticks. */
+	private record Passo(JsonObject estado, Runnable efeito, int espera, int minimo) {}
 
 	private final Deque<Passo> fila = new ArrayDeque<>();
 	private int esperaAtual;
@@ -169,6 +169,9 @@ final class Rinha {
 	/** Carimbo de impacto para a tela ("SUPER EFICAZ!", "NOCAUTE!"...), com id para aparecer uma vez. */
 	private JsonObject impacto;
 	private int impactoId, ultimoNumero;
+	/** A última passiva de cada lado que agiu ({@link Combatente#passivaAgiu}), com id para a fita dela descer uma vez. */
+	private JsonObject passivaMinha, passivaDele;
+	private int passivaId;
 	/** A torcida no mundo: galinhas em volta da rinha (a do adversário só em Rinha marcada). */
 	final Plateia plateiaMinha, plateiaAdv;
 	/** O que cada galeto meu fez, para a Torcida gritar um nome no fim ({@link Facanha}). */
@@ -431,6 +434,11 @@ final class Rinha {
 
 	/** Passo com espera própria (ticks até o próximo passo). */
 	private void passo(String frase, Runnable efeito, int espera) {
+		passo(frase, efeito, espera, RITMO_ACELERADO);
+	}
+
+	/** Um momento que ninguém pode perder: nem a Rinha acelerada passa por ele em menos de {@code minimo} ticks. */
+	private void passo(String frase, Runnable efeito, int espera, int minimo) {
 		final String mensagem = frase == null ? null : Textos.maiuscula(frase);
 		feitos.olhar(meus);
 		if (ensaio()) {
@@ -443,19 +451,37 @@ final class Rinha {
 			while (log.size() > MAX_LOG)
 				log.removeFirst();
 		}
-		fila.addLast(new Passo(estado(true), efeito, espera));
+		olharPassivas();
+		fila.addLast(new Passo(estado(true), efeito, espera, minimo));
+	}
+
+	/** Alguma passiva agiu desde o último passo? O nome dela vai para a tela, do lado de quem a tem. */
+	private void olharPassivas() {
+		for (Combatente c : List.of(meu(), adv)) {
+			if (!c.passivaAgiu)
+				continue;
+			c.passivaAgiu = false;
+			final JsonObject o = new JsonObject();
+			o.addProperty("id", ++passivaId);
+			o.addProperty("nome", c.especie.passiva(lingua));
+			if (c == adv)
+				passivaDele = o;
+			else
+				passivaMinha = o;
+		}
 	}
 
 	/** Último passo do turno: a tela volta a aceitar escolhas. */
 	private void passoFinal() {
 		if (ensaio())
 			return;
-		fila.addLast(new Passo(estado(false), null, 0));
+		fila.addLast(new Passo(estado(false), null, 0, 0));
 	}
 
 	/** Chamado a cada tick do servidor. */
 	void tick() {
 		animarInvestida();
+		animarChamas();
 		arena.tick();
 		plateiaMinha.tick();
 		if (plateiaAdv != null)
@@ -479,7 +505,7 @@ final class Rinha {
 			plateiaMinha.arquibancada.ver(p.estado());
 		if (!encerrada && p.estado() != null && jogador.connection != null)
 			ServerPlayNetworking.send(jogador, new RedeRinha.Estado(p.estado().toString()));
-		esperaAtual = acelerado || sempreAcelerado ? Math.min(p.espera(), RITMO_ACELERADO) : p.espera();
+		esperaAtual = acelerado || sempreAcelerado ? Math.min(p.espera(), p.minimo()) : p.espera();
 		if (fila.isEmpty())
 			acelerado = false; // o clique vale até o fim da rodada
 	}
@@ -878,6 +904,7 @@ final class Rinha {
 				if (outro.vivo() && "esporoco".equals(outro.id())) {
 					final int cura = outro.curar((int) Math.ceil(outro.vigorDeUm() * 0.1 - 1e-9));
 					if (cura > 0) {
+						outro.passivaAgiu = true;
 						evento(!meuLado, cura, "cura");
 						passo(t("motor.recuperou_vigor_por", outro.especie.passiva(lingua), nomeLado(outro, !meuLado), cura),
 								() -> particulas(ent(!meuLado), ParticleTypes.HAPPY_VILLAGER, 12));
@@ -1175,6 +1202,8 @@ final class Rinha {
 			return;
 		if (!c.chegouAgora) {
 			final int perdaSelo = Especiais.perdaDoSelo(c);
+			if (perdaSelo > 0 && "cabacoco".equals((meuLado ? adv : meu()).id()))
+				(meuLado ? adv : meu()).passivaAgiu = true;
 			if (perdaSelo > 0)
 				perdaDeRodada(c, meuLado, perdaSelo, t("rinha.perdeu_por", t("motor.marca.selo_da_cabana"), nomeLado(c, meuLado), perdaSelo), 0x4B2E6B);
 			final int renovo = c.vivo() ? Especiais.regeneracao(c) : 0;
@@ -1183,6 +1212,7 @@ final class Rinha {
 			// Maré de Refluxo (Cocórrego): 5% do Vigor por rodada na Chuva
 			if ("cocorrego".equals(c.id()) && c.vivo() && campo.ativo("chuva") && c.hp < c.hpMax) {
 				final int cura = c.curar((int) Math.ceil(c.vigorDeUm() * 0.05 - 1e-9));
+				c.passivaAgiu |= cura > 0;
 				if (cura > 0)
 					curaDeRodada(meuLado, cura, t("rinha.recupera_na_chuva", c.especie.passiva(lingua), nomeLado(c, meuLado), cura));
 			}
@@ -1589,6 +1619,8 @@ final class Rinha {
 				br.galetocraft.captura.Descobertas.verGolpe(jogador, adv.especie, g.id());
 		}
 		final boolean ofensivo = ofensivo(g);
+		if (!ofensivo)
+			Passivas.pagouSuporte(atk, g);
 		atk.lembrarGolpe(g);
 		// Torcida: o valor vale nesta ação (Cabeçada de Basalto); o Embalo sai se o jogador pediu (o Mestre usa já)
 		final Torcida tor = torcida(atkMeu);
@@ -1807,6 +1839,7 @@ final class Rinha {
 			feitos.esquivou(def);
 		if ("cocorion".equals(def.id()))
 			def.bonusDanca = true;
+		def.passivaAgiu |= def.bonusDanca;
 		MotorSuporte.aoEsquivar(def, ctx);
 		animar(meus.contains(def), Torcida.ESQUIVA, t("rinha.torcida.esquiva"));
 	}
@@ -1951,6 +1984,7 @@ final class Rinha {
 
 		// Fúria do Deserto (Cocórak): 10% do Vigor vira +25% de dano físico; na Tempestade de Areia, de graça
 		final boolean furia = fisico && "cocorak".equals(atk.id());
+		atk.passivaAgiu |= furia;
 		if (furia && !campo.ativo("tempestade_areia")) {
 			final int perda = atk.podePagar((int) Math.ceil(atk.vigorDeUm() * Regras.FURIA_SACRIFICIO - 1e-9));
 			if (perda > 0) {
@@ -2401,18 +2435,66 @@ final class Rinha {
 		if (c.vivo() || c.renasceu || !"pirococo".equals(c.id()))
 			return;
 		c.renasceu = true;
+		// primeiro ele cai de verdade, com a barra no zero: só quem viu a queda entende que ele voltou
+		passo(t("rinha.cinzas", nomeLado(c, meuLado)), () -> {
+			cair(ent(meuLado));
+			particulas(ent(meuLado), ParticleTypes.LARGE_SMOKE, 12);
+		}, CINZAS, CINZAS_MINIMO);
 		c.hp = Math.max(1, (int) Math.ceil(c.vigorDeUm() * 0.10 - 1e-9));
 		c.estado = null;
+		c.passivaAgiu = true;
 		evento(meuLado, c.hp, "cura");
-		passo(t("rinha.renasceu", c.especie.passiva(lingua), Textos.maiuscula(nomeLado(c, meuLado))), () -> {
-			particulas(ent(meuLado), ParticleTypes.FLAME, 40);
-			particulas(ent(meuLado), ParticleTypes.LAVA, 8);
-			som(ent(meuLado), SoundEvents.BLAZE_SHOOT, 1.0f);
-		});
+		carimbo(t("rinha.carimbo.renasceu"), 0xFF7A1A);
+		passo(t("rinha.renasceu", c.especie.passiva(lingua), Textos.maiuscula(nomeLado(c, meuLado))), () -> renascer(ent(meuLado)), RENASCER, RENASCER_MINIMO);
 		final Modificador m = new Modificador("chama_reencarnada", c.especie.passiva(lingua));
 		m.dano = 25;
 		m.ataques = 3;
 		MotorSuporte.darMod(c, m, ctx);
+	}
+
+	/** O Pirococó caído nas cinzas, o fogo que o levanta e quanto disso a Rinha acelerada ainda deixa ver, em ticks. */
+	private static final int CINZAS = 32, CINZAS_MINIMO = 24, RENASCER = 50, RENASCER_MINIMO = 36, CHAMAS = 34;
+	/** Quem está renascendo agora, e há quantos ticks. */
+	private GaloEntity emChamas;
+	private int tickChamas;
+
+	/** Levanta das cinzas: o fogo sobe em roda, ele fica de pé e se sacode ({@link GaloEntity#levantar}). */
+	private void renascer(GaloEntity e) {
+		if (e == null || !e.isAlive())
+			return;
+		e.levantar();
+		emChamas = e;
+		tickChamas = 0;
+		som(e, SoundEvents.BLAZE_SHOOT, 0.8f);
+		som(e, SoundEvents.FIRECHARGE_USE, 0.7f);
+		particulas(e, ParticleTypes.LAVA, 14);
+		if (e == entMeu)
+			plateiaMinha.comemorar(Torcida.NOCAUTE);
+	}
+
+	/** Duas voltas de fogo que sobem dos pés à crista e, no alto, se abrem. */
+	private void animarChamas() {
+		if (emChamas == null)
+			return;
+		final GaloEntity e = emChamas;
+		if (!e.isAlive() || ++tickChamas > CHAMAS) {
+			emChamas = null;
+			return;
+		}
+		final double raio = 0.35 + e.getBbWidth() * 0.6, altura = e.getBbHeight() * 1.05, f = (double) tickChamas / CHAMAS;
+		for (int braco = 0; braco < 3; braco++) {
+			final double a = f * Math.PI * 4 + braco * Math.PI * 2 / 3;
+			mundo.sendParticles(ParticleTypes.FLAME, e.getX() + Math.cos(a) * raio, e.getY() + 0.1 + altura * f, e.getZ() + Math.sin(a) * raio, 2, 0.04, 0.06, 0.04, 0.008);
+		}
+		if (tickChamas % 6 == 0)
+			mundo.sendParticles(ParticleTypes.SMALL_FLAME, e.getX(), e.getY() + 0.1, e.getZ(), 10, raio, 0.05, raio, 0.01);
+		if (tickChamas < CHAMAS)
+			return;
+		for (int i = 0; i < 24; i++) {
+			final double a = Math.PI * 2 * i / 24;
+			mundo.sendParticles(ParticleTypes.FLAME, e.getX(), e.getY() + altura * 0.75, e.getZ(), 0, Math.cos(a), 0.12, Math.sin(a), 0.16);
+		}
+		som(e, SoundEvents.FIREWORK_ROCKET_BLAST, 0.8f);
 	}
 
 	// ------------------------------------------------------------------ comida, marmita e adereço
@@ -2782,7 +2864,7 @@ final class Rinha {
 			return;
 		}
 		decidido = fim;
-		fila.addLast(new Passo(null, () -> encerrar(mensagem, fim), 0));
+		fila.addLast(new Passo(null, () -> encerrar(mensagem, fim), 0, 0));
 	}
 
 	/** Como a Rinha acabou, se o último galeto já caiu e só faltam as mensagens (null = ainda não acabou). */
@@ -3111,6 +3193,10 @@ final class Rinha {
 		o.add("torcidaEventos", eventosTorcida.deepCopy());
 		if (impacto != null)
 			o.add("impacto", impacto.deepCopy());
+		if (passivaMinha != null)
+			o.add("passivaMinha", passivaMinha);
+		if (passivaDele != null)
+			o.add("passivaDele", passivaDele);
 		if (ultimoEvento != null)
 			o.add("evento", ultimoEvento.deepCopy());
 

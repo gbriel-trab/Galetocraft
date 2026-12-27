@@ -128,6 +128,12 @@ public class TelaRinha extends TelaBase {
 	private String carimboTexto;
 	private int carimboCor, ultimoCarimbo;
 	private long carimboInicio;
+	/** A fita da passiva que acabou de agir, de cada lado (0 = o seu, 1 = o adversário): o nome, a última vista, desde quando e até quando. */
+	private final String[] fitaNome = new String[2];
+	private final int[] fitaVista = new int[2];
+	private final long[] fitaDesde = new long[2], fitaAte = new long[2];
+	/** Quanto a fita fica na tela, quanto leva para descer e a altura dela. */
+	private static final int FITA_MS = 1900, FITA_DESCE_MS = 170, FITA_A = 14;
 
 	/** Ganho da Torcida subindo da barra ("+20 golpe inédito"). */
 	private record FlutTorcida(String texto, int cor, long inicio) {}
@@ -186,6 +192,8 @@ public class TelaRinha extends TelaBase {
 				carimboInicio = System.currentTimeMillis();
 			}
 		}
+		passivaAgiu(novo, "passivaMinha", 0);
+		passivaAgiu(novo, "passivaDele", 1);
 		// Torcida: cada ganho sobe flutuando da barra ("+20 golpe inédito"); ao encher, a barra faz festa
 		if (novo.has("torcidaEventos")) {
 			long quando = System.currentTimeMillis();
@@ -220,6 +228,29 @@ public class TelaRinha extends TelaBase {
 			mensagemAtual = ultima;
 			inicioMensagem = System.currentTimeMillis();
 		}
+	}
+
+	/** Chegou a notícia de que a passiva deste lado agiu: a fita desce ou, se ainda está à vista, fica mais um pouco. */
+	private void passivaAgiu(JsonObject novo, String campo, int lado) {
+		if (!novo.has(campo))
+			return;
+		final JsonObject p = novo.getAsJsonObject(campo);
+		final int id = p.get("id").getAsInt();
+		if (id <= fitaVista[lado])
+			return;
+		fitaVista[lado] = id;
+		final long agora = System.currentTimeMillis();
+		final String nome = p.get("nome").getAsString();
+		if (agora >= fitaAte[lado] || !nome.equals(fitaNome[lado]))
+			fitaDesde[lado] = agora;
+		fitaNome[lado] = nome;
+		fitaAte[lado] = agora + FITA_MS;
+	}
+
+	/** O nome que está na fita deste lado agora, ou null (também usado pelo teste automático). */
+	public String fitaDaPassiva(boolean adversario) {
+		final int l = adversario ? 1 : 0;
+		return System.currentTimeMillis() < fitaAte[l] ? fitaNome[l] : null;
 	}
 
 	public JsonObject estado() {
@@ -692,6 +723,7 @@ public class TelaRinha extends TelaBase {
 				: nomeNoCartao(lado, Textos.s(adversario ? "detalhes.adversario" : "detalhes.meu"), pano);
 		final int tl = font.width(titulo) + 10;
 		final int tX = adversario ? x + w - tl - 8 : x + 8 + medalha;
+		fitaDaPassiva(g, adversario, x, y + h + (lado.has("chefe") && lado.getAsJsonObject("chefe").has("aviso") ? 18 : 0), w);
 		tabua(g, x, y, w, h, adversario);
 		flamula(g, tX, y - 7, tl, 12, adversario ? 0xFF9E2A22 : 0xFF2F6B3A, titulo);
 
@@ -861,6 +893,21 @@ public class TelaRinha extends TelaBase {
 				dica(g, mx, my, ix, iy, 13, 13, Textos.s("rinha.tela.nome_nivel", m.get("nome").getAsString(), m.get("nivel").getAsInt()),
 						Textos.s("atributo.hp") + " " + m.get("hp").getAsInt() + " / " + m.get("hpMax").getAsInt() + RinhaItens.leva(m));
 		}
+	}
+
+	/** A passiva agiu: a fita com o nome dela desce de trás do cartão de quem a tem, espera e volta. */
+	private void fitaDaPassiva(GuiGraphics g, boolean adversario, int x, int pe, int w) {
+		final String nome = fitaDaPassiva(adversario);
+		if (nome == null)
+			return;
+		final int l = adversario ? 1 : 0;
+		final long agora = System.currentTimeMillis();
+		final double fora = Math.min(1, Math.min(agora - fitaDesde[l], fitaAte[l] - agora) / (double) FITA_DESCE_MS);
+		final String txt = LivroAntigo.caber(font, "◆ " + nome, w - 24);
+		final int fw = font.width(txt) + 10, fx = adversario ? x + w - fw - 8 : x + 8;
+		g.enableScissor(fx, pe, fx + fw, pe + FITA_A);
+		flamula(g, fx, pe - FITA_A + (int) Math.round(FITA_A * fora), fw, FITA_A, 0xFF8A5A14, txt);
+		g.disableScissor();
 	}
 
 	/** Flâmula de pano com o texto em letra inteira. */
