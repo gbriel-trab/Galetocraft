@@ -193,7 +193,7 @@ public final class TelaFolha extends TelaBase {
 		g.fill(x, y, x + SETA_L, y + SETA_A, sobre ? 0xFFFFF2CE : LivroAntigo.PERGAMINHO);
 		g.renderOutline(x, y, SETA_L, SETA_A, LivroAntigo.SEPIA);
 		g.pose().pushMatrix();
-		g.pose().translate(x + SETA_L / 2f, y + SETA_A / 2f).scale(lado * 1.5f, 1.5f).translate(-3.5f, -3.5f);
+		g.pose().translate(x + SETA_L / 2f, y + SETA_A / 2f).rotate(lado < 0 ? Mth.PI : 0).scale(1.5f).translate(-3.5f, -3.5f); // de costas (escala negativa) ela não se vê
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, LivroAntigo.sprite("seta"), 0, 0, 7, 7, sobre ? LivroAntigo.TINTA_VERMELHA : LivroAntigo.TINTA_SUAVE);
 		g.pose().popMatrix();
 	}
