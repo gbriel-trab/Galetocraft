@@ -87,8 +87,12 @@ public final class ModEntidades {
 	public static final EntityType<GaloEntity> ESPORACUS = galo("esporacus", 0.85f, 1.82f, true, 42, 0.29, 7);
 	/** #029 Kintsugema, o Vaso que Não se Rendeu. */
 	public static final EntityType<GaloEntity> KINTSUGEMA = galo("kintsugema", 1.0f, 1.75f, false, 48, 0.23, 5);
+	/** #030 Cisnevão, o Guardião da Aurora: o inicial de Gelo. */
+	public static final EntityType<GaloEntity> CISNEVAO = galo("cisnevao", 0.95f, 2.42f, false, 50, 0.25, 6);
+	/** #031 Corvéu, o Senhor dos Corvos: o inicial de Escuridão. */
+	public static final EntityType<GaloEntity> CORVEU = galo("corveu", 0.95f, 2.57f, false, 42, 0.29, 8);
 
-	/** Todas as espécies, na ordem do Galetário (#001 a #029). */
+	/** Todas as espécies, na ordem do Galetário (#001 a #031). */
 	public static final List<EntityType<GaloEntity>> GALOS = Collections.unmodifiableList(LISTA);
 
 	/** Mestre Elemental (NPC de treino; o mesmo tipo para os 7, que mudam pelo id salvo). */

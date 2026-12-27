@@ -57,6 +57,19 @@ final class ClipesRinha {
 				case "gc029o005" -> new Clipe("mare", 25);
 				default -> null;
 			};
+			// o diamante do peito carrega e o cisne de gelo sai dele; no voo ele sobe e pousa
+			case "cisnevao" -> switch (g.id()) {
+				case "gc030o003" -> new Clipe("voo", 38);
+				case "gc030o005" -> new Clipe("aurora", 64);
+				default -> null;
+			};
+			// os três corvos que avisam, o voo e os nove em volta do eclipse
+			case "corveu" -> switch (g.id()) {
+				case "gc031o003" -> new Clipe("pressagio", 34);
+				case "gc031o004" -> new Clipe("voo", 38);
+				case "gc031o005" -> new Clipe("revoada", 62);
+				default -> null;
+			};
 			default -> null;
 		};
 	}

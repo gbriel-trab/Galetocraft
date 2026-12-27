@@ -8,12 +8,12 @@
   "espera_entrada": "o mesmo, para quem saiu no meio e voltou"
  },
  "desafiante": {
-  "pirococo": "vagalo",
+  "pirococo": "espinhoco",
   "cocorrego": "libeloco",
   "esporoco": "taturico",
   "cocorak": "quartzalo",
   "cocorion": "morcegalo",
-  "cocorvolt": "morcegalo"
+  "cocorvolt": "axococo", "cisnevao": "libeloco", "corveu": "vagalo"
  },
  "vigor": 0.85,
  "cansado": 0.5,

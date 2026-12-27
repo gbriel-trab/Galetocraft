@@ -18,7 +18,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.FormattedCharSequence;
 
 /**
- * Escolha do galeto inicial: os 6 iniciais em cartões com o modelo 3D, elemento e o papel na Rinha. Os que ainda
+ * Escolha do galeto inicial: os iniciais em cartões com o modelo 3D, elemento e o papel na Rinha. Os que ainda
  * não estão no jogo (modelo em aprovação) aparecem como silhueta "Em breve". Clique para escolher, confirme
  * em "Este é o meu!". No terreiro: tábua, faixa de pano e cartões de pergaminho; letra inteira e
  * pouco texto (detalhe ao passar o mouse).
@@ -71,18 +71,18 @@ public class TelaInicial extends TelaBase {
 		super.render(g, mouseX, mouseY, tick);
 		toque.comecar();
 		final int mx = toque.ponteiroX(mouseX), my = toque.ponteiroY(mouseY);
-		final int w = Math.min(width - 20, 340), h = Math.min(height - 20, 236);
+		final int w = Math.min(width - 20, 420), h = Math.min(height - 20, 236);
 		final int x = (width - w) / 2, y = (height - h) / 2 + 4;
 		Terreiro.tabua(g, x, y, w, h, false);
 		Terreiro.faixaTitulo(g, font, x + w / 2, y - 7, Textos.s("inicial.titulo"), Terreiro.PANO_VERMELHO);
 
-		// 6 cartões de pergaminho (3 × 2)
-		final int esp = 6, cw = (w - 24 - 2 * esp) / 3, ch = (h - 14 - 30 - esp) / 2;
+		// os cartões de pergaminho, em duas fileiras
+		final int esp = 6, colunas = Math.ceilDiv(iniciais.size(), 2), cw = (w - 24 - (colunas - 1) * esp) / colunas, ch = (h - 14 - 30 - esp) / 2;
 		Especie sob = null;
 		for (int i = 0; i < iniciais.size(); i++) {
 			final Especie e = iniciais.get(i);
 			final boolean pronto = EscolhaInicial.disponivel(e);
-			final int k = i, cx = x + 12 + (i % 3) * (cw + esp), cy0 = y + 14 + (i / 3) * (ch + esp);
+			final int k = i, cx = x + 12 + (i % colunas) * (cw + esp), cy0 = y + 14 + (i / colunas) * (ch + esp);
 			final boolean s = pronto ? toque.por(e.id(), cx, cy0 - 2, cw, ch + 2, mx, my, () -> escolhido = k) : toque.ler(e.id(), cx, cy0, cw, ch, mx, my);
 			final boolean sel = i == escolhido;
 			if (s)

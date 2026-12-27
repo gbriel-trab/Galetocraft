@@ -80,7 +80,7 @@ public final class TrioDaEscada {
 	/** Este galeto vence um elemento que vence alguém do trio? É o que torna perigoso insistir na mesma vantagem. */
 	static boolean cobre(Especie coringa, List<Especie> trio) {
 		final DadosGaletocraft d = DadosGaletocraft.get();
-		for (Elemento ameaca : Elemento.values())
+		for (Elemento ameaca : d.emJogo())
 			if (trio.stream().anyMatch(e -> e.elementos().stream().mapToDouble(x -> d.multiplicador(ameaca, x)).reduce(1, (a, b) -> a * b) > 1)
 					&& coringa.elementos().stream().anyMatch(x -> d.multiplicador(x, ameaca) > 1))
 				return true;

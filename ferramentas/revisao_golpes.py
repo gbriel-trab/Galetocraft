@@ -6,7 +6,8 @@ NOMES = {"gc015o003": "Fio de Ionização", "gc015o004": "Manto de Cinza Viva"}
 
 # ================================================================ ATAQUES
 # Cada elemento tem a sua mania: Fogo queima e se arrisca; Água mexe no fôlego e usa a defesa; Planta suga e envenena;
-# Terra derruba, prende e quebra; Ar corre, esquiva e repete; Elétrico carrega e emenda; Neutro joga para a torcida.
+# Terra derruba, prende e quebra; Ar corre, esquiva e repete; Elétrico carrega e emenda; Neutro joga para a torcida;
+# Escuridão some de vista, espera a hora e dá o bote.
 # E cada elemento tem um básico sem fôlego que castiga o próprio estado (G001, G015, G029, G043, G071).
 
 # ---------------------------------------------------------------- Neutro
@@ -61,7 +62,6 @@ A("gc028o005", 70, por_aliado(25, 100, "caidos"), extra=10)
 
 # ---------------------------------------------------------------- Ar
 A("G057", 0, acertos(2))
-A("rasante_ressonante", 30, ataques(50))
 A("G058", 30, certeiro())
 A("gc016o003", 30, primeiro_no("ventania"))
 A("gc019a003", 40, enfraquece(25, 2))
@@ -74,7 +74,6 @@ A("danca_dos_vendavais", 60, ataques(25, 2), agilidade(25, 2), extra=20)
 A("G061", 60, mais(50, "ferido"))
 A("julgamento_dos_ceus", 80, mais(25, "bem_mais_agil"), extra=30)
 A("gc027o003", 40, mais(50, "alvorada"))
-A("gc027o005", 80, mais(50, "eclipse"), extra=10)
 A("G062", 0, mais(50, "ventania"))
 A("colapso_sonoro", 40, chance("tontura", 50))
 A("G063", 20, tira_folego(10))
@@ -162,11 +161,28 @@ A("N016", 40, mais(100, "usou_suporte", preco=20))
 A("G050", 40, mais(50, "mais_lento"))
 A("O01305", 50, invoca("areia"))
 A("G051", 50, chance("tontura", 25))
-A("gc021o005", 70, mais(50, "selo", gasta="marca"), extra=10)
 A("G052", 70, nao_repete())
 A("gc025o005", 70, por_aliado(10, 50, "de_pe"), extra=10)
 A("gc026o005", 70, mais(50, "repetiu"), extra=10)
 A("gc029o003", 30, usa_defesa_magica())
+
+# ---------------------------------------------------------------- Escuridão
+A("bote_no_breu", 30, mais(50, "com_estado"))
+A("rasante_ressonante", 30, ataques(50))
+A("luz_apagada", 50, esquiva(50, 1, preco=20))
+A("vulto_na_janela", 30, enfraquece(25))
+A("vela_soprada", 40, mais(50, "ferido"))
+A("troco_no_escuro", 40, mais(50, "apanhou"))
+A("gc021o005", 70, mais(50, "selo", gasta="marca"), extra=10)
+A("gc027o005", 80, mais(50, "eclipse"), extra=10)
+# do Corvéu: PROVISÓRIOS, à espera da ficha dele (completar_dados.py, CISNEVÃO E CORVÉU)
+A("gc031o004", 40, primeiro())
+A("gc031o005", 80, mais(50, "ferido"), extra=10)
+
+# ---------------------------------------------------------------- Gelo
+# do Cisnevão: PROVISÓRIOS, à espera da ficha dele. São os dois únicos do jogo; a mania do Gelo ainda vai ser escolhida.
+A("gc030o003", 20, primeiro())
+A("gc030o005", 80, certeiro(), extra=10)
 
 # ---------------------------------------------------------------- Planta
 A("espinho_venenoso", 30, chance("veneno", 100))
@@ -289,7 +305,6 @@ S("gc019a017", 40, bruto("Tira o estado negativo do usuário ou de um aliado da 
                           "efeitos": [{"tipo": "limpa_estado", "estado": "*"}, mod("usuario", atributos={"VELOCIDADE": 25}, rodadas=2)]}))
 S("gc019a022", 40, proximo_aliado("ganha +25% de esquiva e de Agilidade por 3 rodadas",
                                   mod={"esquiva": 25, "atributos": {"VELOCIDADE": 25}, "rodadas": 3}))
-S("ruido_branco", 30, enfraquece(50))
 S("gc027o004", 30, para_a_hora(3))
 
 # ---------------------------------------------------------------- Elétrico
@@ -346,9 +361,13 @@ S("gc020a013", 30, bruto("O próximo golpe físico recebido causa 25% menos dano
 S("gc020a019", 30, limite(25, 2))
 S("gc020a021", 40, armadilha("fica Tonto", estado="Tontura"))
 S("gc020a024", 30, sem_cura(3), expoe(25))
-S("gc021o004", 40, prende(3), bruto("Enquanto isso, perde 5% do Vigor por rodada.", mod("alvo", dreno_rodada=0.05, sem_dono=True, rodadas=3)))
 S("gc025o004", 40, provoca(2), enfraquece(50, 2))
 S("gc029o004", 40, protege(50), bruto("Ele vale por 2 Emendas de Ouro.", {"tipo": "emenda_dupla"}), prioridade=True)
+
+# ---------------------------------------------------------------- Escuridão
+S("ruido_branco", 30, enfraquece(50))
+S("gc031o003", 30, expoe(50))   # do Corvéu: PROVISÓRIO
+S("gc021o004", 40, prende(3), bruto("Enquanto isso, perde 5% do Vigor por rodada.", mod("alvo", dreno_rodada=0.05, sem_dono=True, rodadas=3)))
 
 # ---------------------------------------------------------------- Planta
 S("G040", 40, armadilha("fica Envenenado", estado="Envenenamento"))
@@ -405,13 +424,16 @@ PASSIVAS = {
     28: (None, "Entra preso a 3 elos. Cada golpe que dá ou leva parte 1. Sem elos, está livre: causa +25% de dano e nada o deixa Preso, até "
                "sair de campo."),
     29: (None, "Cada golpe que aguenta vira uma Emenda de Ouro: recebe 10% menos dano por emenda (até 50%), até sair de campo."),
+    # os iniciais de Gelo e de Escuridão ainda não têm: o dono vai escolher
+    30: ("Passiva a escolher", "Este galeto ainda não tem passiva: ela vai ser escolhida."),
+    31: ("Passiva a escolher", "Este galeto ainda não tem passiva: ela vai ser escolhida."),
 }
 
 # ================================================================ HÁBITOS: como cada espécie briga quando é indomada (ou de um Mestre)
 # (texto que o jogador lê, regras em ordem). Vale a primeira regra cuja condição acontece e que dá para cumprir; sem nenhuma,
 # o galeto ataca ao acaso. Condições: as mesmas dos golpes (MotorSuporte.condicao). "golpes": ids em ordem de preferência.
 # "usa": mais_forte, mais_caro (junta fôlego até poder), mais_barato, outro_elemento ou repete.
-# O #024 Wukocó não tem hábito de propósito: a ficha dele é do dono (FICHA_WUKOCO.md).
+# O #024 Wukocó, o #030 Cisnevão e o #031 Corvéu não têm hábito de propósito: a ficha deles é do dono (FICHA_WUKOCO.md).
 FERIDO = {"usuario_vigor_menor": 0.5}
 HABITOS = {
     1: ("Abre chamando o Ensolarado. No sol, usa sempre o golpe mais forte.",

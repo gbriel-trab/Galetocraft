@@ -59,13 +59,13 @@ class RecordesTest {
 				donos.add(maior.dono());
 				donos.add(menor.dono());
 				int maiores = 0, menores = 0;
-				for (int i = 0; i < 600; i++) {
+				for (int i = 0; i < 3000; i++) {
 					final int peso = Peso.de(e, Individuo.novo(e, sorte, 10));
 					maiores += peso > maior.peso() ? 1 : 0;
 					menores += peso < menor.peso() ? 1 : 0;
 				}
-				assertTrue(maiores > 600 * 0.03 && maiores < 600 * 0.27, e.id() + ": " + maiores + " de 600 já batem " + maior);
-				assertTrue(menores > 600 * 0.03 && menores < 600 * 0.27, e.id() + ": " + menores + " de 600 já batem " + menor);
+				assertTrue(maiores > 3000 * 0.03 && maiores < 3000 * 0.27, e.id() + ": " + maiores + " de 3000 já batem " + maior);
+				assertTrue(menores > 3000 * 0.03 && menores < 3000 * 0.27, e.id() + ": " + menores + " de 3000 já batem " + menor);
 			}
 		assertTrue(donos.size() > 60, "gente de muitos lugares: " + donos);
 		assertEquals(new Recordes().todas(SEMENTE), new Recordes().todas(SEMENTE), "o mesmo mundo tem sempre as mesmas marcas");

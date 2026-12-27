@@ -29,6 +29,7 @@
   "cartela.meta.terra": ["Vença um galeto de Terra.", "Beat an Earth galeto."],
   "cartela.meta.ar": ["Vença um galeto de Ar.", "Beat an Air galeto."],
   "cartela.meta.eletrico": ["Vença um galeto Elétrico.", "Beat an Electric galeto."],
+  "cartela.meta.escuridao": ["Vença um galeto de Escuridão.", "Beat a Darkness galeto."],
   "cartela.meta.sem_trocar": ["Vença com um galeto só, sem trocar.", "Win with just one galeto, no switching."],
   "cartela.meta.rapida": ["Vença em até %s rodadas.", "Win in %s rounds or fewer."],
   "cartela.meta.folgado": ["Vença e termine com mais de %s%% do Vigor.", "Win and finish with more than %s%% of your Vigor."],

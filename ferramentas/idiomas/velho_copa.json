@@ -154,6 +154,10 @@
   "velho.ceu.esporacus.2": ["Perguntaram quem tinha sido. Todos levantaram a asa.", "They asked who had done it. Every wing went up."],
   "velho.ceu.kintsugema.1": ["Caiu da prateleira mais alta e contou os cacos.", "It fell from the highest shelf and counted the pieces."],
   "velho.ceu.kintsugema.2": ["Colou com ouro. Hoje mostra primeiro as rachaduras.", "It mended itself with gold. Now it shows the cracks first."],
+  "velho.ceu.cisnevao.1": ["Ficou de guarda na noite mais comprida do ano.", "It stood guard through the longest night of the year."],
+  "velho.ceu.cisnevao.2": ["Quando a aurora chegou, ele ainda estava de pé.", "When the aurora came, it was still standing."],
+  "velho.ceu.corveu.1": ["Os corvos contam a ele tudo o que veem.", "The crows tell it everything they see."],
+  "velho.ceu.corveu.2": ["Foi assim que soube do eclipse antes do Sol.", "That's how it knew of the eclipse before the Sun did."],
 
   "copa.nome": ["Copa dos Espantalhos", "Scarecrow Cup"],
   "copa.placa": ["Quem ganhou: %1$s, com %2$s", "Last winner: %1$s, with %2$s"],

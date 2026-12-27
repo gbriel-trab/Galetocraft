@@ -29,6 +29,8 @@ import org.junit.jupiter.api.Test;
 class AnimacoesTest {
 	/** Quem entrou, ou ganhou modelo novo, em 27/12. */
 	private static final Set<String> DE_27_12 = Set.of("cocorvolt", "garnaparte", "karakanto", "alvorante", "esporacus", "kintsugema");
+	/** Os iniciais de Gelo e de Escuridão, da noite do mesmo dia. */
+	private static final Set<String> DA_NOITE = Set.of("cisnevao", "corveu");
 
 	private static JsonObject ler(String recurso) throws IOException {
 		try (InputStream in = AnimacoesTest.class.getResourceAsStream("/assets/galetocraft/geckolib/" + recurso)) {
@@ -72,7 +74,7 @@ class AnimacoesTest {
 
 	@Test
 	void quemCaiuLevantaSemSaltoETerminaDePe() throws IOException {
-		assertEquals(29, DadosGaletocraft.get().totalEspecies());
+		assertEquals(31, DadosGaletocraft.get().totalEspecies());
 		for (Especie e : DadosGaletocraft.get().especies()) {
 			final JsonObject clipes = clipes(e.id()), desmaio = clipes.getAsJsonObject("animation." + e.id() + ".desmaio"),
 					levantar = clipes.getAsJsonObject("animation." + e.id() + ".levantar");
@@ -112,9 +114,11 @@ class AnimacoesTest {
 		final Set<String> antigas = new TreeSet<>();
 		DadosGaletocraft.get().especies().forEach(e -> antigas.add(e.id()));
 		antigas.removeAll(DE_27_12);
+		antigas.removeAll(DA_NOITE);
 		assertEquals(23, antigas.size());
 		assertEquals("ecd72076949f25c7b5c8d492fd0ce09dc67caee6a8c20b2619f73781c8a9ed31", soma(antigas));
 		assertEquals("42c6d0b29962cbb5a126662a9d1ace23b4467b1f00df1baff6be9013ee3be530", soma(new TreeSet<>(DE_27_12)));
+		assertEquals("47ee13502bf72fd56eec65c75d54db5eda1963d78288f5596933992032880e06", soma(new TreeSet<>(DA_NOITE)));
 	}
 
 	private static String soma(Set<String> ids) throws Exception {
@@ -187,7 +191,7 @@ class AnimacoesTest {
 					if (ossos.getAsJsonObject(peca).has(canal) && !ossos.getAsJsonObject(peca).get(canal).isJsonArray())
 						assertArrayEquals(pose(clipe, peca, canal, false), pose(clipe, peca, canal, true), 0.05, e.id() + " " + peca + " " + canal + ": o laço fecha sem salto");
 		}
-		assertEquals(26, novos);
+		assertEquals(28, novos);
 	}
 
 	@Test

@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.stream.Stream;
 
 import br.galetocraft.captura.Apelidos;
 import br.galetocraft.captura.BandosProntos;
@@ -13,6 +14,7 @@ import br.galetocraft.captura.EquipeTreinador;
 import br.galetocraft.captura.EquipeTreinador.Guardado;
 import br.galetocraft.captura.FiltroPlantel;
 import br.galetocraft.captura.OrganizarBando;
+import br.galetocraft.dados.DadosGaletocraft;
 import br.galetocraft.dados.Elemento;
 import br.galetocraft.texto.Textos;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -42,8 +44,8 @@ public class TelaPlantel extends TelaBase {
 	private static final int FIXO = 113;
 	private static final int PRONTO_L = 120, PRONTO_A = 18, POLEIRO_L = VAGA * EquipeTreinador.VAGAS_EQUIPE;
 	private static final int BUSCA_L = 100, LINHA_A = 18;
-	/** Do primeiro (todos) ao último, como aparecem ao lado da busca. */
-	private static final Elemento[] FILTROS = { null, Elemento.FOGO, Elemento.AGUA, Elemento.PLANTA, Elemento.TERRA, Elemento.AR, Elemento.ELETRICO };
+	/** Do primeiro (todos) ao último, como aparecem ao lado da busca: só os elementos que algum galeto tem. */
+	private static final Elemento[] FILTROS = Stream.concat(Stream.of((Elemento) null), DadosGaletocraft.get().elementosDosGaletos().stream()).toArray(Elemento[]::new);
 	/** Quem muda de lugar leva este tempo para chegar, em milésimos. */
 	private static final int VOO = 240;
 	private static final int INTEIRO = 0xFFFFFFFF, FANTASMA = 0x46FFFFFF, SEM_LUZ = 0xFF5A4C40;

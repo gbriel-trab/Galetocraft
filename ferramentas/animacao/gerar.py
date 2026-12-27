@@ -48,6 +48,8 @@ PERFIS = {
     "alvorante": dict(peso=0.45, energia=0.6, levanta="impulso"),     # esgrimista, elegante
     "esporacus": dict(peso=0.5, energia=0.8, fisico="esporao", levanta="salto"),    # gladiador
     "kintsugema": dict(peso=0.75, energia=0.3, levanta="balanco"),    # vaso de porcelana: pesado e cuidadoso
+    "cisnevao": dict(peso=0.65, energia=0.4, levanta="impulso"),      # guardião de armadura: calmo e imponente
+    "corveu": dict(peso=0.5, energia=0.65, fisico="esporao", levanta="salto"),      # senhor dos corvos: manto pesado, bote rápido
 }
 
 def velocidade(id_, padrao=0.26):

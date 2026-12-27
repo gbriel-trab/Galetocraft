@@ -21,6 +21,8 @@
   "elemento.terra": ["Terra", "Earth"],
   "elemento.ar": ["Ar", "Air"],
   "elemento.eletrico": ["Elétrico", "Electric"],
+  "elemento.gelo": ["Gelo", "Ice"],
+  "elemento.escuridao": ["Escuridão", "Darkness"],
   "elemento.nexo": ["Nexo", "Nexus"],
   "elemento.neutro": ["Neutro", "Neutral"],
   "raridade.comum": ["Caipira", "Free-Range"],

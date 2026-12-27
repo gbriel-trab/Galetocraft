@@ -1697,6 +1697,133 @@
     1.03,
     1.27
    ]
+  },
+  "cisnevao": {
+   "clipes": {
+    "idle": 100,
+    "walk": 20,
+    "corrida": 13,
+    "briga": 48,
+    "ataque": 24,
+    "ataque_investida": 36,
+    "esquiva": 24,
+    "dor": 18,
+    "apresentacao": 68,
+    "repouso": 108,
+    "vitoria": 68,
+    "aurora": 112,
+    "voo": 76,
+    "dormir": 108,
+    "piscar": 3,
+    "dor_somado": 18,
+    "ataque_somado": 24,
+    "cantar": 40,
+    "exibir": 32,
+    "desmaio": 40,
+    "levantar": 64,
+    "ciscar": 48,
+    "sacudir": 26,
+    "olhar": 60,
+    "dancar": 120,
+    "dancar_par": 120,
+    "deitado": 108,
+    "trabalho_obra": 22,
+    "trabalho_lenha": 22,
+    "trabalho_mina": 22,
+    "trabalho_plantio": 24,
+    "trabalho_rega": 24,
+    "trabalho_fogo": 24,
+    "trabalho_energia": 24,
+    "trabalho_carga": 24,
+    "trabalho_pesca": 24,
+    "trabalho_cuidado": 24,
+    "bocejar": 44,
+    "esvoacar": 7,
+    "nota": 24,
+    "desafina": 40
+   },
+   "andar": 0.701,
+   "correr": 1.503,
+   "estrelas": [
+    1.034,
+    0.796,
+    0.572,
+    0.35
+   ],
+   "penas": [
+    "#E4E1F5",
+    "#8AA2CE",
+    "#5F699B"
+   ],
+   "danca": [
+    0.82,
+    1.49,
+    2.09
+   ]
+  },
+  "corveu": {
+   "clipes": {
+    "idle": 100,
+    "walk": 20,
+    "corrida": 13,
+    "briga": 48,
+    "ataque": 24,
+    "ataque_investida": 36,
+    "esquiva": 24,
+    "dor": 18,
+    "apresentacao": 68,
+    "repouso": 108,
+    "vitoria": 68,
+    "pressagio": 80,
+    "revoada": 116,
+    "voo": 76,
+    "dormir": 108,
+    "piscar": 3,
+    "dor_somado": 18,
+    "ataque_somado": 24,
+    "cantar": 40,
+    "exibir": 32,
+    "desmaio": 40,
+    "levantar": 64,
+    "ciscar": 48,
+    "sacudir": 26,
+    "olhar": 60,
+    "dancar": 120,
+    "dancar_par": 120,
+    "deitado": 108,
+    "trabalho_obra": 20,
+    "trabalho_lenha": 20,
+    "trabalho_mina": 20,
+    "trabalho_plantio": 24,
+    "trabalho_rega": 24,
+    "trabalho_fogo": 24,
+    "trabalho_energia": 24,
+    "trabalho_carga": 24,
+    "trabalho_pesca": 24,
+    "trabalho_cuidado": 24,
+    "bocejar": 44,
+    "esvoacar": 6,
+    "nota": 24,
+    "desafina": 40
+   },
+   "andar": 0.703,
+   "correr": 1.507,
+   "estrelas": [
+    0.983,
+    0.818,
+    0.573,
+    0.35
+   ],
+   "penas": [
+    "#100C1F",
+    "#8C0E35",
+    "#40355F"
+   ],
+   "danca": [
+    0.83,
+    1.64,
+    2.31
+   ]
   }
  }
 }

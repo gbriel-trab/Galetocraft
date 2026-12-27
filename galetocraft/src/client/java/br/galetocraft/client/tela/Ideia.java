@@ -176,17 +176,13 @@ record Ideia(Agora.Passo passo, Quadrinho quadro, @Nullable Coisa coisa, @Nullab
 				coisa = Ideia::quemSera;
 		}
 
-		/** Os seis de quem se escolhe o primeiro, juntos como numa foto de turma. */
+		/** Os oito de quem se escolhe o primeiro, juntos como numa foto de turma. */
 		void iniciais() {
 			fundo = "campo";
 			hora = Foto.Hora.DIA;
-			final List<Especie> seis = new ArrayList<>();
-			DadosGaletocraft.get().especies().forEach(e -> {
-				if (seis.size() < 6 && EscolhaInicial.disponivel(e))
-					seis.add(e);
-			});
-			for (int i = 0; i < seis.size(); i++) // os três de trás primeiro
-				quem.add(Quadrinho.galeto(seis.get(i).id(), Pose.OLHANDO, 28 + 52 * (i % 3), i < 3 ? 85 : 117, 54, i < 3 ? 40 : 46, i % 3 == 2, false));
+			final List<Especie> todos = EscolhaInicial.iniciais().stream().filter(EscolhaInicial::disponivel).toList();
+			for (int i = 0; i < todos.size(); i++) // os quatro de trás primeiro
+				quem.add(Quadrinho.galeto(todos.get(i).id(), Pose.OLHANDO, 22 + 39 * (i % 4), i < 4 ? 85 : 117, 46, i < 4 ? 38 : 43, i % 4 > 1, false));
 			abre = passo.abre();
 		}
 

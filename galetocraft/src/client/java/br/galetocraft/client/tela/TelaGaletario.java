@@ -44,9 +44,6 @@ public class TelaGaletario extends TelaBase {
 	private static final int PERGAMINHO = LivroAntigo.PERGAMINHO, TINTA = LivroAntigo.TINTA, TINTA_SUAVE = LivroAntigo.TINTA_SUAVE,
 			TINTA_VERMELHA = LivroAntigo.TINTA_VERMELHA, TINTA_VERDE = LivroAntigo.TINTA_VERDE, SEPIA = LivroAntigo.SEPIA,
 			SEPIA_CLARA = LivroAntigo.SEPIA_CLARA, CREME = 0xFFFFF4E0, DOURADO = 0xFFFFC23D, VERDE = 0xFF7BCB45;
-	/** Os 6 elementos da matriz (o Nexo é exclusivo do #023 e não entra na introdução). */
-	private static final Elemento[] ELEMENTOS = { Elemento.FOGO, Elemento.AGUA, Elemento.PLANTA, Elemento.TERRA, Elemento.AR,
-			Elemento.ELETRICO };
 
 	/** Aba lembrada enquanto o jogo está aberto: 0 = Começo, 1 = Espécies, 2 = Galolpeteca, 3 = Plumas. */
 	private static int abaLembrada = 0;
@@ -141,7 +138,7 @@ public class TelaGaletario extends TelaBase {
 	/** Elementos que este ataca com ×2 (forte) ou que atacam este com ×2 (medo). */
 	private static List<Elemento> vence(Elemento e) {
 		final List<Elemento> l = new ArrayList<>();
-		for (Elemento o : ELEMENTOS)
+		for (Elemento o : Elemento.OITO)
 			if (DadosGaletocraft.get().multiplicador(e, o) >= 2)
 				l.add(o);
 		return l;
@@ -149,7 +146,7 @@ public class TelaGaletario extends TelaBase {
 
 	private static List<Elemento> teme(Elemento e) {
 		final List<Elemento> l = new ArrayList<>();
-		for (Elemento o : ELEMENTOS)
+		for (Elemento o : Elemento.OITO)
 			if (DadosGaletocraft.get().multiplicador(o, e) >= 2)
 				l.add(o);
 		return l;
@@ -162,22 +159,12 @@ public class TelaGaletario extends TelaBase {
 		return sb.toString();
 	}
 
-	/** Ordem dos elementos ao redor da roda, começando no topo e seguindo no sentido horário. */
-	private static final Elemento[] RODA = { Elemento.FOGO, Elemento.AR, Elemento.PLANTA, Elemento.ELETRICO, Elemento.AGUA,
-			Elemento.TERRA };
-	/** Raio dos círculos de elemento (sprites de 36 px). */
-	private static final int R_ELEM = 18;
-
-	private static String spriteElemento(Elemento e) {
-		return switch (e) {
-			case FOGO -> "fogo";
-			case AGUA -> "agua";
-			case PLANTA -> "planta";
-			case TERRA -> "terra";
-			case AR -> "ar";
-			default -> "eletrico";
-		};
-	}
+	/**
+	 * Ordem dos elementos ao redor da roda, começando no topo e seguindo no sentido horário. Quem empata fica de frente um para o
+	 * outro: por isso nenhuma seta passa pelo meio. É a roda de seis de antes, com o Gelo no alto e a Escuridão embaixo.
+	 */
+	private static final Elemento[] RODA = { Elemento.GELO, Elemento.FOGO, Elemento.AR, Elemento.PLANTA, Elemento.ESCURIDAO, Elemento.ELETRICO,
+			Elemento.AGUA, Elemento.TERRA };
 
 	/** Cor do elemento escurecida como tinta, para ler bem no pergaminho. */
 	private static int tintaDe(Elemento e) {
@@ -204,42 +191,14 @@ public class TelaGaletario extends TelaBase {
 		return (float) Math.sqrt((x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y2));
 	}
 
-	/**
-	 * Seta de {@code de} para {@code para}: reta entre vizinhos e no triângulo Fogo–Planta–Água; curva por fora
-	 * (contornando o elemento pulado) no triângulo Ar–Elétrico–Terra, como no esquema do dono.
-	 */
-	private void seta(GuiGraphics g, float[][] pos, int de, int para, float cx, float cy, float bojo, int cor, int esp) {
-		final float x0 = pos[de][0], y0 = pos[de][1], x2 = pos[para][0], y2 = pos[para][1];
-		float qx = (x0 + x2) / 2, qy = (y0 + y2) / 2;
-		final int dif = (para - de + 6) % 6;
-		if ((dif == 2 || dif == 4) && de % 2 == 1) {
-			final int meio = dif == 2 ? (de + 1) % 6 : (de + 5) % 6;
-			final float ux = pos[meio][0] - cx, uy = pos[meio][1] - cy, n = (float) Math.sqrt(ux * ux + uy * uy);
-			final float px = cx + ux / n * bojo, py = cy + uy / n * bojo;
-			qx = 2 * px - (x0 + x2) / 2;
-			qy = 2 * py - (y0 + y2) / 2;
-		}
-		final int passos = 28;
-		float ax = Float.NaN, ay = 0, ultX = 0, ultY = 0, penX = 0, penY = 0;
-		for (int i = 0; i <= passos; i++) {
-			final float t = i / (float) passos, a = (1 - t) * (1 - t), b = 2 * (1 - t) * t, c = t * t;
-			final float x = a * x0 + b * qx + c * x2, y = a * y0 + b * qy + c * y2;
-			if (dist(x, y, x0, y0) <= R_ELEM + 2 || dist(x, y, x2, y2) <= R_ELEM + 3)
-				continue;
-			if (!Float.isNaN(ax))
-				traco(g, ax, ay, x, y, cor, esp);
-			penX = ultX;
-			penY = ultY;
-			ultX = x;
-			ultY = y;
-			ax = x;
-			ay = y;
-		}
-		if (Float.isNaN(ax))
-			return;
+	/** Seta reta de um círculo a outro (de raio {@code r}). */
+	private static void seta(GuiGraphics g, float[] de, float[] para, int r, int cor, int esp) {
+		final float len = dist(de[0], de[1], para[0], para[1]), ux = (para[0] - de[0]) / len, uy = (para[1] - de[1]) / len;
+		final float px = para[0] - ux * (r + 4), py = para[1] - uy * (r + 4);
+		traco(g, de[0] + ux * (r + 1), de[1] + uy * (r + 1), px - ux * 3, py - uy * 3, cor, esp);
 		g.pose().pushMatrix();
-		g.pose().translate(ultX, ultY);
-		g.pose().rotate((float) Math.atan2(ultY - penY, ultX - penX));
+		g.pose().translate(px, py);
+		g.pose().rotate((float) Math.atan2(uy, ux));
 		g.pose().translate(-4.5f, -3.5f);
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite("seta"), 0, 0, 7, 7, cor);
 		g.pose().popMatrix();
@@ -247,31 +206,28 @@ public class TelaGaletario extends TelaBase {
 
 	/** Página 1: a roda dos elementos desenhada a tinta no pergaminho. */
 	private void comecoEsquerda(GuiGraphics g, int x, int y, int w, int h, int mx, int my) {
-		final float R = Math.max(40, Math.min((h - 8) / 2.5f, (w - 10) / 2.2f));
-		final float bojo = R + R_ELEM + 5;
-		final float altura = bojo + R + R_ELEM;
-		final float cx = x + w / 2f, cy = y + (h - altura) / 2f + bojo;
-		final float[][] pos = new float[6][2];
-		for (int i = 0; i < 6; i++) {
-			final double ang = Math.toRadians(-90 + 60 * i);
+		// os círculos encolhem com a página, para sobrar seta entre um e outro
+		final int n = RODA.length, r = Math.min(18, Math.round(Math.min(w, h) * 0.108f));
+		final float R = Math.min(w, h) / 2f - r, cx = x + w / 2f, cy = y + h / 2f;
+		final float[][] pos = new float[n][2];
+		for (int i = 0; i < n; i++) {
+			final double ang = Math.toRadians(-90 + 360.0 / n * i);
 			pos[i][0] = cx + (float) (R * Math.cos(ang));
 			pos[i][1] = cy + (float) (R * Math.sin(ang));
 		}
 		int sob = -1;
-		for (int i = 0; i < 6; i++)
-			if (toque.ler("elemento" + i, Math.round(pos[i][0]) - R_ELEM, Math.round(pos[i][1]) - R_ELEM, 2 * R_ELEM, 2 * R_ELEM + 1, mx, my))
+		for (int i = 0; i < n; i++)
+			if (toque.ler("elemento" + i, Math.round(pos[i][0]) - r, Math.round(pos[i][1]) - r, 2 * r, 2 * r + 1, mx, my))
 				sob = i;
 
-		// setas a tinta; com o mouse num elemento, só as dele ficam fortes
-		for (int i = 0; i < 6; i++)
+		// setas a tinta, as da volta mais fortes que as do meio; com o mouse num elemento, só as dele
+		for (int i = 0; i < n; i++)
 			for (Elemento alvo : vence(RODA[i])) {
-				int j = 0;
-				while (RODA[j] != alvo)
-					j++;
+				final int j = List.of(RODA).indexOf(alvo), passo = Math.floorMod(j - i, n);
 				final boolean dele = sob == i || sob == j;
 				final int base = tintaDe(RODA[i]);
-				final int cor = sob < 0 ? misturar(PERGAMINHO, base, 0.85) : dele ? base : misturar(PERGAMINHO, base, 0.2);
-				seta(g, pos, i, j, cx, cy, bojo, cor, dele && sob >= 0 ? 2 : 1);
+				final int cor = sob < 0 ? misturar(PERGAMINHO, base, passo == 1 || passo == n - 1 ? 0.85 : 0.5) : dele ? base : misturar(PERGAMINHO, base, 0.15);
+				seta(g, pos[i], pos[j], r, cor, dele && sob >= 0 ? 2 : 1);
 			}
 
 		// centro: o galo num medalhão de pergaminho
@@ -281,20 +237,20 @@ public class TelaGaletario extends TelaBase {
 		g.blitSprite(RenderPipelines.GUI_TEXTURED, Identifier.fromNamespaceAndPath(GaletocraftMod.MOD_ID, "rinha/galo"), mcx + 8, mcy + 8, 20, 20);
 
 		// círculos dos elementos
-		for (int i = 0; i < 6; i++) {
+		for (int i = 0; i < n; i++) {
 			final Elemento e = RODA[i];
-			final int px = Math.round(pos[i][0]) - 18, py = Math.round(pos[i][1]) - 18;
+			final int px = Math.round(pos[i][0]) - r, py = Math.round(pos[i][1]) - r, icone = 4 * r / 3;
 			final int cor = 0xFF000000 | e.cor;
 			final boolean apagado = sob >= 0 && sob != i && !vence(RODA[sob]).contains(e) && !teme(RODA[sob]).contains(e);
 			final int disco = misturar(TINTA, cor, 0.5);
-			g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite("disco"), px, py, 36, 36, apagado ? misturar(PERGAMINHO, disco, 0.35) : disco);
-			g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite("anel"), px, py, 36, 36,
+			g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite("disco"), px, py, 2 * r, 2 * r, apagado ? misturar(PERGAMINHO, disco, 0.35) : disco);
+			g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite("anel"), px, py, 2 * r, 2 * r,
 					sob == i ? 0xFFD49A1E : apagado ? misturar(PERGAMINHO, tintaDe(e), 0.35) : tintaDe(e));
-			g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite(spriteElemento(e)), px + 6, py + 3, 24, 24, apagado ? 0x80FFFFFF : 0xFFFFFFFF);
+			g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite(LivroAntigo.spriteElemento(e)), px + r / 3, py + r / 6, icone, icone, apagado ? 0x80FFFFFF : 0xFFFFFFFF);
 			// nome em faixa escura logo abaixo do ícone, em letra inteira
-			final int nw = font.width(e.nome(lingua)) + 6, nx = px + 18 - nw / 2;
-			g.fill(nx, py + 26, nx + nw, py + 37, apagado ? 0xC0806040 : 0xF0241408);
-			g.drawString(font, e.nome(lingua), nx + 3, py + 28, apagado ? 0xFFE8D8B8 : CREME, false);
+			final int nw = font.width(e.nome(lingua)) + 6, nx = px + r - nw / 2, ny = py + 2 * r - 10;
+			g.fill(nx, ny, nx + nw, ny + 11, apagado ? 0xC0806040 : 0xF0241408);
+			g.drawString(font, e.nome(lingua), nx + 3, ny + 2, apagado ? 0xFFE8D8B8 : CREME, false);
 		}
 		if (sob >= 0) {
 			final Elemento e = RODA[sob];

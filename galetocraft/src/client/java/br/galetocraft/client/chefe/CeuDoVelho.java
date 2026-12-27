@@ -44,14 +44,14 @@ import org.jspecify.annotations.Nullable;
 public final class CeuDoVelho {
 	private static final Identifier ESTRELA = GaletocraftMod.id("textures/ceu/estrela.png");
 	/** As fileiras: quantas constelações, a que altura e de quantos em quantos graus. A última espécie da conta fica no alto de tudo. */
-	private static final int[][] FILEIRAS = { { 10, 18, 20 }, { 8, 40, 24 }, { 5, 62, 40 } };
-	private static final int NO_ALTO = 80;
+	private static final int[][] FILEIRAS = { { 11, 16, 18 }, { 9, 33, 22 }, { 6, 50, 30 }, { 4, 66, 46 } };
+	private static final int NO_ALTO = 84;
 	/** Meia largura de cada desenho, em graus. */
-	private static final double LARGO = 8.2, LARGO_NO_ALTO = 12;
+	private static final double LARGO = 7.2, LARGO_NO_ALTO = 12;
 	/** A que distância dos olhos ele é pintado, e a parte da distância de visão que a névoa ainda não pega. */
 	private static final double LONGE = 40, SEM_NEVOA = 0.8;
 	/** Uma se acende depois da outra, em tantos ticks; quanto demora para a escolhida clarear; e a que distância da mira ela ainda vale, em graus. */
-	private static final int UMA_A_UMA = 3, ACENDE = 24, CLAREIA = 9, MIRA = 11;
+	private static final int UMA_A_UMA = 3, ACENDE = 24, CLAREIA = 9, MIRA = 9;
 	/** Quanto o assento pode estar longe da pedra dele e ainda ser ela. */
 	private static final double NA_PEDRA = 1;
 
@@ -70,7 +70,7 @@ public final class CeuDoVelho {
 
 	private static @Nullable List<Desenho> desenhos;
 	/** O quanto cada uma está clara, de 0 a {@link #CLAREIA}, neste tick e no anterior. */
-	private static final int[] CLARO = new int[32], ANTES = new int[32];
+	private static final int[] CLARO = new int[64], ANTES = new int[64];
 	private static int idade, escolhida = -1;
 	private static float frente;
 
@@ -86,6 +86,11 @@ public final class CeuDoVelho {
 	/** A espécie cuja história está na tela; null = nenhuma. */
 	public static @Nullable String testeEscolhida() {
 		return escolhida < 0 ? null : desenhos().get(escolhida).especie().id();
+	}
+
+	/** Quantas cabem: todas as fileiras e a do alto. */
+	public static int testeCabem() {
+		return Math.min(CLARO.length, 1 + java.util.Arrays.stream(FILEIRAS).mapToInt(f -> f[0]).sum());
 	}
 
 	/** Quantas constelações há no céu agora: 0 = a pessoa não está na pedra. */

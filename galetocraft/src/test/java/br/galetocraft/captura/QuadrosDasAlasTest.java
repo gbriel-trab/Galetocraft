@@ -29,12 +29,12 @@ import br.galetocraft.texto.Textos.Lingua;
 class QuadrosDasAlasTest {
 	/** O cartão que o dono aprovou, ala por ala, mais os cinco de 27/12. */
 	private static final Map<String, Set<String>> TURMAS = Map.of(
-			"arcanos", Set.of("pirococo", "quartzalo", "renacoco", "cabacoco", "karakanto", "alvorante", "kintsugema"),
+			"arcanos", Set.of("pirococo", "quartzalo", "renacoco", "cabacoco", "karakanto", "alvorante", "kintsugema", "corveu"),
 			"hidromorfos", Set.of("cocorrego", "axococo", "sirenoco"),
 			"colossais", Set.of("cocorrego", "cocorak", "frankoco"),
 			"fitomorfos", Set.of("esporoco", "espinhoco", "castoroco", "cabacoco", "esporacus"),
 			"galiformes", Set.of("cocorion", "cocorvolt", "faiscoco", "garnaparte", "alvorante", "esporacus"),
-			"couracados", Set.of("taturico", "espinhoco", "salambrasa", "quartzalo", "carangoco", "kintsugema"),
+			"couracados", Set.of("taturico", "espinhoco", "salambrasa", "quartzalo", "carangoco", "kintsugema", "cisnevao"),
 			"zoomorfos", Set.of("taturico", "axococo", "vagalo", "morcegalo", "salambrasa", "carangoco", "libeloco", "castoroco", "mariposoco", "karakanto"),
 			"aligeros", Set.of("vagalo", "morcegalo", "libeloco", "mariposoco", "sirenoco"));
 

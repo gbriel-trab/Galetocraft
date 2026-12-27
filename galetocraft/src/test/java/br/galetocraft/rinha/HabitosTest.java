@@ -30,10 +30,10 @@ class HabitosTest {
 	}
 
 	@Test
-	void todaEspecieTemHabitoMenosOWukoco() {
+	void todaEspecieTemHabitoMenosQuemEsperaAFicha() {
 		for (int n = 1; n <= DadosGaletocraft.get().totalEspecies(); n++) {
 			final Especie e = DadosGaletocraft.get().especie(n);
-			if (n == 24) { // a ficha dele é do dono do jogo
+			if (n == 24 || n >= 30) { // a ficha do Wukocó e as dos iniciais de Gelo e de Escuridão são do dono do jogo
 				assertNull(e.habito());
 				continue;
 			}

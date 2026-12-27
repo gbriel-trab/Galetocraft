@@ -303,7 +303,8 @@
    "nome": "Vagaló",
    "raridade": "Comum",
    "elementos": [
-    "Elétrico"
+    "Elétrico",
+    "Escuridão"
    ],
    "atributos_nivel_50": {
     "ataque_fisico": 25,
@@ -340,7 +341,8 @@
    "nome": "Morcegalo",
    "raridade": "Comum",
    "elementos": [
-    "Ar"
+    "Ar",
+    "Escuridão"
    ],
    "atributos_nivel_50": {
     "ataque_fisico": 50,
@@ -750,7 +752,7 @@
    "raridade": "Épico",
    "elementos": [
     "Planta",
-    "Terra"
+    "Escuridão"
    ],
    "atributos_nivel_50": {
     "ataque_fisico": 25,
@@ -999,7 +1001,8 @@
    "nome": "Alvorante",
    "raridade": "Mítico",
    "elementos": [
-    "Ar"
+    "Ar",
+    "Escuridão"
    ],
    "atributos_nivel_50": {
     "ataque_fisico": 115,
@@ -1108,6 +1111,52 @@
      }
     ]
    }
+  },
+  {
+   "numero": 30,
+   "id": "cisnevao",
+   "nome": "Cisnevão",
+   "raridade": "Mítico",
+   "elementos": [
+    "Gelo"
+   ],
+   "atributos_nivel_50": {
+    "ataque_fisico": 45,
+    "ataque_magico": 110,
+    "defesa_fisica": 120,
+    "defesa_magica": 110,
+    "hp": 105,
+    "velocidade": 60
+   },
+   "peso_kg": 7.4,
+   "passiva": "Passiva a escolher",
+   "passiva_descricao": "Este galeto ainda não tem passiva: ela vai ser escolhida.",
+   "ala_principal": "Couraçados",
+   "ala_secundaria": null,
+   "probabilidade_macho": 0.5
+  },
+  {
+   "numero": 31,
+   "id": "corveu",
+   "nome": "Corvéu",
+   "raridade": "Mítico",
+   "elementos": [
+    "Escuridão"
+   ],
+   "atributos_nivel_50": {
+    "ataque_fisico": 130,
+    "ataque_magico": 80,
+    "defesa_fisica": 65,
+    "defesa_magica": 75,
+    "hp": 90,
+    "velocidade": 110
+   },
+   "peso_kg": 5.4,
+   "passiva": "Passiva a escolher",
+   "passiva_descricao": "Este galeto ainda não tem passiva: ela vai ser escolhida.",
+   "ala_principal": "Arcanos",
+   "ala_secundaria": null,
+   "probabilidade_macho": 0.5
   }
  ]
 }

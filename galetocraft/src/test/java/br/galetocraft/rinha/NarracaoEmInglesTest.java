@@ -77,7 +77,7 @@ class NarracaoEmInglesTest {
 			});
 		for (Lingua l : Lingua.values()) {
 			final List<Linha> linhas = new ArrayList<>();
-			new EnsaiosNarrados(l, (ensaio, texto) -> linhas.add(new Linha(ensaio, texto))).tudo(72); // cada espécie nos níveis 10, 30 e 50
+			new EnsaiosNarrados(l, (ensaio, texto) -> linhas.add(new Linha(ensaio, texto))).tudo(3 * DadosGaletocraft.get().totalEspecies()); // cada espécie nos níveis 10, 30 e 50
 			NARRADO.put(l, linhas);
 		}
 	}

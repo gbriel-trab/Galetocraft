@@ -1,6 +1,7 @@
 package br.galetocraft.entidade;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -118,7 +119,7 @@ class VozesTest {
 		}
 	}
 
-	/** Toda espécie tem os cinco sons, com legenda e arquivo; à toa são dois, para não repetir sempre o mesmo. */
+	/** Toda espécie que já tem voz tem os cinco sons, com legenda e arquivo; à toa são dois, para não repetir sempre o mesmo. */
 	@Test
 	void todaEspecieTemAVozInteira() throws Exception {
 		final JsonObject sons;
@@ -127,7 +128,11 @@ class VozesTest {
 		}
 		long total = 0;
 		int arquivos = 0;
-		for (Especie e : ESPECIES)
+		for (Especie e : ESPECIES) {
+			if (Set.of("cisnevao", "corveu").contains(e.id())) { // a voz deles ainda vai ser feita e ouvida: até lá, o cacarejo
+				assertFalse(Vozes.nova(e.id()), e.id());
+				continue;
+			}
 			for (Vozes.Som som : Vozes.Som.values()) {
 				final JsonObject s = sons.getAsJsonObject("voz." + e.id() + "." + som.id());
 				assertTrue(Textos.Lingua.PT.textos().containsKey(s.get("subtitle").getAsString()), "legenda de " + som + ", " + e.id());
@@ -158,7 +163,8 @@ class VozesTest {
 					assertTrue(dura >= cabe[0] && dura <= cabe[1], a + ": " + dura + " s");
 				}
 			}
-		assertEquals(ESPECIES.size() * 6, arquivos);
+		}
+		assertEquals((ESPECIES.size() - 2) * 6, arquivos);
 		assertTrue(total < 2_500_000, "as vozes pesam " + total + " bytes");
 	}
 

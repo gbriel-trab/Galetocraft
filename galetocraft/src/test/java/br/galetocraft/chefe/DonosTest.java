@@ -38,14 +38,14 @@ class DonosTest {
 		return DadosGaletocraft.get().especie(id);
 	}
 
+	/** O elemento do pedaço é o primeiro do Dono: o Vagaló e o Morcegalo têm também Escuridão. */
 	@Test
 	void umCaipiraDeCadaElementoDeDezEmDezNiveis() {
 		final Set<Elemento> elementos = EnumSet.noneOf(Elemento.class);
 		int nivel = 50;
 		for (Dono d : N.donos().values()) {
 			assertTrue(Regras.caipira(especie(d.especie()).raridade()), d.especie());
-			assertEquals(1, especie(d.especie()).elementos().size(), d.especie());
-			elementos.addAll(especie(d.especie()).elementos());
+			assertTrue(elementos.add(especie(d.especie()).elementos().getFirst()), d.especie() + " repete o elemento de outro Dono");
 			assertEquals(nivel, d.nivel(), d.especie());
 			nivel += 10;
 		}

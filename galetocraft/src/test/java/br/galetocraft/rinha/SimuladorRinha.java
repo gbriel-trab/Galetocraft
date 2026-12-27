@@ -13,6 +13,7 @@ import br.galetocraft.chefe.InsoneRegras;
 import br.galetocraft.chefe.MutiraoRegras;
 import br.galetocraft.dados.Aprendizado;
 import br.galetocraft.dados.DadosGaletocraft;
+import br.galetocraft.dados.Elemento;
 import br.galetocraft.dados.Especie;
 import br.galetocraft.dados.Golpe;
 import br.galetocraft.dados.Regras;
@@ -28,6 +29,7 @@ import net.minecraft.util.RandomSource;
  * espécies e quanto cada golpe vale. Não é teste: roda pelo terminal com ferramentas/simular_rinha.sh.
  * <ul>
  * <li>{@code especies [n]}: 1 contra 1 entre todas, com o kit automático; vitórias, rodadas e lutas de um golpe só;</li>
+ * <li>{@code elementos [n]}: quanto vale cada elemento: todas as espécies, uma vez com cada um dos oito, contra o elenco de hoje;</li>
  * <li>{@code indomado [n]}: o jogador contra cada indomado com a IA do jogo (hábitos): vitórias do jogador e rodadas;</li>
  * <li>{@code mestre [n]}: um bando sorteado contra o trio de cada Mestre, com e sem a troca por desvantagem;</li>
  * <li>{@code golpes [n]}: quanto muda a chance de vitória se a primeira ação for o golpe (1 contra 1);</li>
@@ -206,6 +208,42 @@ final class SimuladorRinha {
 					rodadas[i] / (n * es.size()), 100 * relampago[i] / (n * es.size()),
 					ord.subList(0, 3).stream().map(j -> es.get(j).nome() + " " + Math.round(v[ii][j])).toList(),
 					ord.subList(ord.size() - 3, ord.size()).stream().map(j -> es.get(j).nome() + " " + Math.round(v[ii][j])).toList());
+		}
+	}
+
+	/** Esta espécie como se fosse só deste elemento, ela e os golpes dela. */
+	private static Combatente comElemento(Especie e, Elemento el, RandomSource rnd) {
+		final Especie outra = new Especie(e.numero(), e.id(), e.nome(), e.raridade(), List.of(el), e.atributosNivel50(), e.pesoKg(), e.passiva(), e.alaPrincipal(),
+				e.alaSecundaria(), e.probabilidadeMacho(), e.passivaDescricao(), e.habito());
+		final Combatente c = galeto(outra, NIVEL, rnd, null);
+		c.golpes.replaceAll(g -> g.elemento() == null || g.elemento() == Elemento.NEUTRO ? g : new Golpe(g.especie(), g.grupo(), g.posicao(), g.id(), g.nome(), el, g.categoria(),
+				g.poder(), g.energia(), g.efeito(), g.descricao(), g.estado(), g.chanceEstado(), g.efeitoNucleo()));
+		return c;
+	}
+
+	/**
+	 * Quanto vale cada elemento contra o elenco de hoje: o mesmo galeto, com os mesmos golpes, veste um elemento de cada vez. O que
+	 * muda de uma linha para a outra é só a matriz (e o clima, que os golpes dele não ajudam mais).
+	 */
+	static void medirElementos(int n) {
+		final List<Especie> es = especies();
+		System.out.println("elemento   | vitórias | rodadas");
+		for (Elemento el : Elemento.OITO) {
+			final int[][] r = IntStream.range(0, es.size()).parallel().mapToObj(i -> {
+				final int[] v = new int[2];
+				for (int j = 0; j < es.size(); j++) {
+					final RandomSource rnd = RandomSource.create(1000L * i + j);
+					for (int k = 0; i != j && k < n; k++) {
+						final int[] med = new int[1];
+						v[0] += lutar(new Rinha(List.of(comElemento(es.get(i), el, rnd)), List.of(galeto(es.get(j), NIVEL, rnd, null)), rnd, 0, false), null, med) ? 1 : 0;
+						v[1] += med[0];
+					}
+				}
+				return v;
+			}).toArray(int[][]::new);
+			final double lutas = n * es.size() * (es.size() - 1.0);
+			System.out.printf(Locale.ROOT, "%-10s | %5.1f | %4.2f%n", el.nome, 100 * java.util.Arrays.stream(r).mapToInt(v -> v[0]).sum() / lutas,
+					java.util.Arrays.stream(r).mapToInt(v -> v[1]).sum() / lutas);
 		}
 	}
 
@@ -1130,6 +1168,7 @@ final class SimuladorRinha {
 		final int n = a.length > 1 ? Integer.parseInt(a[1]) : 100;
 		switch (a.length > 0 ? a[0] : "especies") {
 			case "especies" -> medirEspecies(n);
+			case "elementos" -> medirElementos(n);
 			case "indomado" -> medirIndomado(n);
 			case "mestre" -> medirMestres(n);
 			case "noite" -> medirNoite(n);

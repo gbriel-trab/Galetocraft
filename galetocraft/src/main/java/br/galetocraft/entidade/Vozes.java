@@ -65,9 +65,9 @@ public final class Vozes {
 	private static final Map<String, Float> TONS = Map.ofEntries(
 			// gigantes: vêm do fundo do peito
 			Map.entry("quetzalcoco", 0.52f), Map.entry("frankoco", 0.56f), Map.entry("karakanto", 0.60f), Map.entry("cocorak", 0.63f),
-			Map.entry("cabacoco", 0.68f), Map.entry("cocorrego", 0.73f), Map.entry("alvorante", 0.75f), Map.entry("wukoco", 0.77f),
+			Map.entry("cabacoco", 0.68f), Map.entry("cisnevao", 0.70f), Map.entry("cocorrego", 0.73f), Map.entry("alvorante", 0.75f), Map.entry("wukoco", 0.77f),
 			// pesados e mandões
-			Map.entry("carangoco", 0.81f), Map.entry("cocorvolt", 0.85f), Map.entry("castoroco", 0.89f), Map.entry("renacoco", 0.93f),
+			Map.entry("carangoco", 0.81f), Map.entry("corveu", 0.83f), Map.entry("cocorvolt", 0.85f), Map.entry("castoroco", 0.89f), Map.entry("renacoco", 0.93f),
 			// de terreiro
 			Map.entry("taturico", 0.98f), Map.entry("esporacus", 1.005f), Map.entry("pirococo", 1.03f), Map.entry("salambrasa", 1.08f), Map.entry("esporoco", 1.13f),
 			Map.entry("mariposoco", 1.19f), Map.entry("cocorion", 1.22f), Map.entry("espinhoco", 1.25f), Map.entry("sirenoco", 1.31f),

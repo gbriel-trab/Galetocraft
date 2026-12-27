@@ -218,7 +218,7 @@ public final class PassivasCena implements CenaNoJogo {
 
 	private static final List<List<String>> GOLPES = List.of(List.of("cocorvolt", "julgamento_dos_raios"), List.of("garnaparte", "gc025o003", "gc025o004", "gc025o005"),
 			List.of("karakanto", "gc026o003", "gc026o004", "gc026o005"), List.of("alvorante", "gc027o003", "gc027o004", "gc027o005"), List.of("esporacus", "gc028o003", "gc028o004", "gc028o005"),
-			List.of("kintsugema", "gc029o003", "gc029o004", "gc029o005"));
+			List.of("kintsugema", "gc029o003", "gc029o004", "gc029o005"), List.of("cisnevao", "gc030o003", "gc030o005"), List.of("corveu", "gc031o003", "gc031o004", "gc031o005"));
 
 	/** Os golpes que só eles têm, no ritmo normal e um por um: a Rinha conta o golpe, e (com GALETO_FOTO) o movimento inteiro fica em fotos. */
 	private static void golpes(Palco palco) {

@@ -1,7 +1,7 @@
 package br.galetocraft.captura;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 import br.galetocraft.GaletocraftMod;
@@ -23,13 +23,14 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 
 /**
- * Escolha do galeto inicial (pedido do dono, 21/11/2026): na primeira entrada o jogador escolhe um dos 6 iniciais
- * (#001–#006) e ele começa no nível 1. Só aparecem para escolha os que já estão no jogo (modelo aprovado);
+ * Escolha do galeto inicial (pedido do dono, 21/11/2026): na primeira entrada o jogador escolhe um dos 8 iniciais,
+ * um de cada elemento, e ele começa no nível 1. Só aparecem para escolha os que já estão no jogo (modelo aprovado);
  * os outros ficam como "em breve" na tela.
  */
 public final class EscolhaInicial {
-	/** Números dos iniciais no Galetário. */
-	public static final int PRIMEIRO = 1, ULTIMO = 6, NIVEL_INICIAL = 1;
+	public static final int NIVEL_INICIAL = 1;
+	/** Os números deles no Galetário, na ordem da tela: os seis primeiros e os de Gelo e Escuridão, que chegaram depois. */
+	private static final List<Integer> NUMEROS = List.of(1, 2, 3, 4, 5, 6, 30, 31);
 
 	private EscolhaInicial() {}
 
@@ -58,13 +59,7 @@ public final class EscolhaInicial {
 
 	/** Os iniciais na ordem do Galetário. */
 	public static List<Especie> iniciais() {
-		final List<Especie> l = new ArrayList<>();
-		for (int n = PRIMEIRO; n <= ULTIMO; n++) {
-			final Especie e = DadosGaletocraft.get().especie(n);
-			if (e != null)
-				l.add(e);
-		}
-		return l;
+		return NUMEROS.stream().map(DadosGaletocraft.get()::especie).filter(Objects::nonNull).toList();
 	}
 
 	/** O inicial já está no jogo (tem tipo de entidade registrado = modelo aprovado)? */
@@ -95,7 +90,7 @@ public final class EscolhaInicial {
 		if (eq.escolheuInicial())
 			return;
 		final Especie esp = DadosGaletocraft.get().especie(id);
-		if (esp == null || esp.numero() < PRIMEIRO || esp.numero() > ULTIMO || !disponivel(esp))
+		if (esp == null || !NUMEROS.contains(esp.numero()) || !disponivel(esp))
 			return;
 		final Individuo ind = Individuo.novo(esp, jogador.getRandom(), NIVEL_INICIAL);
 		final EquipeTreinador depois = eq.comInicial(new EquipeTreinador.Guardado(UUID.randomUUID(), esp.id(), ind, Memoria.deHoje(jogador)));

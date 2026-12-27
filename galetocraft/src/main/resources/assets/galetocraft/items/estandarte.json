@@ -474,6 +474,13 @@
 				}
 			},
 			{
+				"when": "galeto_cisnevao",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/galeto_cisnevao"
+				}
+			},
+			{
 				"when": "galeto_cocorak",
 				"model": {
 					"type": "minecraft:model",
@@ -499,6 +506,13 @@
 				"model": {
 					"type": "minecraft:model",
 					"model": "galetocraft:item/estandarte/galeto_cocorvolt"
+				}
+			},
+			{
+				"when": "galeto_corveu",
+				"model": {
+					"type": "minecraft:model",
+					"model": "galetocraft:item/estandarte/galeto_corveu"
 				}
 			},
 			{

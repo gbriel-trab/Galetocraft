@@ -27,7 +27,7 @@ class ColoFichasTest {
 			sela += ColoFichas.sela(e) != null ? 1 : 0;
 		}
 		assertEquals(15, braco);
-		assertEquals(14, sela);
+		assertEquals(16, sela);
 	}
 
 	@Test
