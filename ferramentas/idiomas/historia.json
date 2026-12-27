@@ -1,5 +1,10 @@
 {
 	"historia.titulo": ["A manhã em que o galo não cantou", "The Morning the Rooster Did Not Crow"],
+	"historia.toque.continua": ["Toque para continuar", "Click to go on"],
+	"historia.toque.fecha": ["Toque para fechar", "Click to close"],
+	"historia.reler": ["A folha da história que este Mestre sabe. Toque para ler.", "The page of the story this Master knows. Click to read it."],
+	"historia.reler.final": ["O fim da história. Toque para ler de novo.", "The end of the story. Click to read it again."],
+	"historia.resposta": ["Lá do alto, alguém respondeu.", "From high above, someone answered."],
 	"historia.braseiro.1": ["O oleiro acendeu o forno,", "The potter lit his kiln that night"],
 	"historia.braseiro.2": ["e a noite ficou vermelha;", "and all the dark turned red."],
 	"historia.braseiro.3": ["o galo achou que era o sol", "The rooster took it for the sun"],

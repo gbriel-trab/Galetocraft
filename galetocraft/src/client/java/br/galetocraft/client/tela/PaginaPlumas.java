@@ -9,6 +9,7 @@ import br.galetocraft.GaletocraftMod;
 import br.galetocraft.dados.Aprendizado;
 import br.galetocraft.dados.Elemento;
 import br.galetocraft.mestre.Acampamento;
+import br.galetocraft.mestre.Historia;
 import br.galetocraft.mestre.NoiteDosSete;
 import br.galetocraft.mestre.Plumas;
 import br.galetocraft.texto.Textos;
@@ -26,11 +27,14 @@ import net.minecraft.util.FormattedCharSequence;
 
 /**
  * As páginas das plumas no Galetário (ideia 19). À esquerda, o estandarte do jogador com as sete plumas; à direita, a
- * gravura do lugar onde acampa o Mestre da pluma tocada. Enquanto falta vencê-lo a página não diz quem ele é: só o lugar.
+ * gravura do lugar onde acampa o Mestre da pluma tocada. Enquanto falta vencê-lo a página não diz quem ele é: só o lugar. A folha
+ * que ele contou da história fica presa no canto da gravura.
  */
 final class PaginaPlumas {
 	/** Medidas dos desenhos de ferramentas/gerar_plumas.py (o leque nasce no nó) e ferramentas/gerar_lugares.py. */
 	private static final int LARG = 168, ALT = 172, LEQUE = 92, NO_X = 84, NO_Y = 91, LUGAR_L = 156, LUGAR_A = 100;
+	/** A folha da história, em miniatura. */
+	private static final int FOLHA_L = 52, FOLHA_A = 33;
 	/** A pluma tocada, lembrada enquanto o jogo está aberto (-1 = nenhuma: a página conta o que elas são). */
 	private static int tocada = -1;
 
@@ -127,6 +131,7 @@ final class PaginaPlumas {
 	private void chamado(GuiGraphics g, int x, int y, int w, int mx, int my, List<FormattedCharSequence> dica) {
 		final NoiteDosSete.Situacao s = situacao();
 		imagem(g, "lugar_sete", x + (w - LUGAR_L) / 2, y, LUGAR_L, LUGAR_A);
+		folha(g, Historia.FIM, x + (w + LUGAR_L) / 2, y + LUGAR_A, mx, my, dica);
 		bx = x + (w - BOTAO_L) / 2;
 		by = y + LUGAR_A + 4;
 		final boolean pode = s == NoiteDosSete.Situacao.LIVRE, sobre = pode && toque.por("sete", bx, by, BOTAO_L, BOTAO_A, mx, my, () -> {
@@ -184,8 +189,27 @@ final class PaginaPlumas {
 		final int ix = x + (w - LUGAR_L) / 2, iy = y + 42;
 		imagem(g, "lugar_" + slug, ix, iy, LUGAR_L, LUGAR_A);
 		linhas(g, Component.literal(d.pe()), x, iy + LUGAR_A + 5, w, LivroAntigo.TINTA_SUAVE);
-		if (toque.ler("lugar", ix, iy, LUGAR_L, LUGAR_A, mx, my))
+		final boolean noLugar = toque.ler("lugar", ix, iy, LUGAR_L, LUGAR_A, mx, my);
+		if (!folha(g, slug, ix + LUGAR_L, iy + LUGAR_A, mx, my, dica) && noLugar)
 			dica.addAll(font.split(Textos.t("plumas.lugares", String.join(", ", biomas(m.biomas()))), 200));
+	}
+
+	/** A folha da história no canto da gravura, se a pessoa já a tem: um toque a abre. Devolve se está acesa. */
+	private boolean folha(GuiGraphics g, String qual, int direita, int embaixo, int mx, int my, List<FormattedCharSequence> dica) {
+		final var jogador = Minecraft.getInstance().player;
+		if (jogador == null || !Historia.sabe(jogador, qual))
+			return false;
+		final int x = direita - FOLHA_L, y = embaixo - FOLHA_A - 5;
+		final boolean sobre = toque.por("folha", x - 3, y - 3, FOLHA_L + 6, FOLHA_A + 6, mx, my,
+				() -> Minecraft.getInstance().setScreen(TelaFolha.reler(qual, Minecraft.getInstance().screen)));
+		toque.folha();
+		g.fill(x - 1, y - 1, x + FOLHA_L + 5, y + FOLHA_A + 5, 0x60000000);
+		g.fill(x - 3, y - 3, x + FOLHA_L + 3, y + FOLHA_A + 3, sobre ? 0xFFFFF6DC : 0xFFF7EACB);
+		g.renderOutline(x - 3, y - 3, FOLHA_L + 6, FOLHA_A + 6, sobre ? LivroAntigo.TINTA_VERMELHA : LivroAntigo.SEPIA);
+		g.blit(RenderPipelines.GUI_TEXTURED, GaletocraftMod.id("textures/gui/historia/" + qual + "_livro.png"), x, y, 0, 0, FOLHA_L, FOLHA_A, LUGAR_L, LUGAR_A, LUGAR_L, LUGAR_A);
+		if (sobre)
+			dica.addAll(font.split(Textos.t(Historia.FIM.equals(qual) ? "historia.reler.final" : "historia.reler"), 200));
+		return sobre;
 	}
 
 	private int linhas(GuiGraphics g, Component texto, int x, int y, int w, int cor) {

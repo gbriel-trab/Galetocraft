@@ -11,6 +11,7 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 
 import br.galetocraft.GaletocraftMod;
+import br.galetocraft.entidade.GaloEntity;
 import br.galetocraft.jogador.Recados;
 import br.galetocraft.mundo.Dia;
 import br.galetocraft.registro.ModSons;
@@ -40,6 +41,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import org.jspecify.annotations.Nullable;
 
 /**
  * A Noite dos sete Mestres (ideia 23): quem já venceu os sete os chama ao seu terreiro pela página das plumas. De dia fica
@@ -277,6 +279,13 @@ public final class NoiteDosSete {
 	/** Só para o teste automático: as três lutas vencidas, direto para a festa. */
 	public static void testeVencerAsTres(ServerPlayer p) {
 		emCurso(p).testeVencerAsTres();
+	}
+
+	/** Só para o teste automático: o galeto que canta e a Lenda que responde, no fim da história (null = fora da cena). */
+	public static GaloEntity @Nullable [] testeResposta(ServerPlayer p) {
+		final NoiteEmCurso n = emCurso(p);
+		final Resposta r = n == null ? null : n.testeResposta();
+		return r == null ? null : r.testeCorpos();
 	}
 
 	/** Só para o teste automático: quem trouxe cada presente, pelo nome do item. */

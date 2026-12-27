@@ -382,7 +382,25 @@ public final class TelasCena implements CenaNoJogo {
 		corrida();
 		rasgado();
 		fotografo();
+		historia();
 		velho();
+	}
+
+	/** A história: uma folha contada pelo Mestre, com os versos chegando, e as oito como se leem de novo; e, no Galetário, a miniatura delas. */
+	private void historia() {
+		br.galetocraft.mestre.Historia.testeVale(true);
+		palco.fazerNoServidor(p -> {
+			p.setAttached(br.galetocraft.mestre.Plumas.TIPO, List.copyOf(br.galetocraft.mestre.Plumas.MESTRES));
+			br.galetocraft.mestre.Historia.testePor(p, br.galetocraft.mestre.Historia.FOLHAS);
+		});
+		palco.esperar(4);
+		tela("historia_contada", () -> br.galetocraft.client.tela.TelaFolha.testeContada("ventania"));
+		for (String f : br.galetocraft.mestre.Historia.FOLHAS)
+			tela("historia_" + f, () -> br.galetocraft.client.tela.TelaFolha.testeReler(f));
+		tela("historia_no_livro", () -> AcessoTelas.pluma(3));
+		tela("historia_no_convite", () -> AcessoTelas.pluma(-1));
+		palco.fazerNoCliente(mc -> mc.setScreen(null));
+		br.galetocraft.mestre.Historia.testeVale(null);
 	}
 
 	/** O estúdio: o convite, as poses, a foto que já entra no álbum e a que pergunta; e o álbum: as três folhas, vazias e cheias, e uma foto aberta. */
