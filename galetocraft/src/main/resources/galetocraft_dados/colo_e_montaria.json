@@ -13,7 +13,10 @@
   "faiscoco": {"altura": 0.70, "lado": 0.44, "cima": -0.67, "frente": 0.05},
   "libeloco": {"altura": 0.68, "lado": 0.44, "cima": -0.67, "frente": 0.05},
   "castoroco": {"altura": 0.64, "lado": 0.46, "cima": -0.65, "frente": 0.05},
-  "mariposoco": {"altura": 0.70, "lado": 0.44, "cima": -0.67, "frente": 0.05}
+  "mariposoco": {"altura": 0.70, "lado": 0.44, "cima": -0.67, "frente": 0.05},
+  "garnaparte": {"altura": 0.62, "lado": 0.44, "cima": -0.65, "frente": 0.05},
+  "esporacus": {"altura": 0.70, "lado": 0.44, "cima": -0.67, "frente": 0.05},
+  "kintsugema": {"altura": 0.66, "lado": 0.46, "cima": -0.67, "frente": 0.05}
  },
  "_montaria": "alto e atras = onde o jogador senta, a partir do chão e do meio do galeto (frente negativa em atras); pernas = quanto as pernas do jogador se abrem, em graus; passo = até quantas vezes o clipe do andar acelera; osso = quem balança o assento (corpo, se faltar); some = partes que o próprio jogador deixa de ver em primeira pessoa, porque tapariam a mira.",
  "_velocidade": "blocos por segundo, da Agilidade mais baixa à mais alta entre os grandes. Correr a pé dá 5,6; um cavalo bom, 12.",

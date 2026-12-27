@@ -37,6 +37,14 @@ public final class Animacoes {
 			return clipes.containsKey(clipe);
 		}
 
+		/**
+		 * Passeia pelo ar por conta própria: o "voo" dela é um laço. O do Alvorante é uma cena (sobe, paira e pousa), então ele
+		 * também tem o "esvoacar" de todo mundo e fica no chão.
+		 */
+		public boolean voa() {
+			return tem("voo") && !tem("esvoacar");
+		}
+
 		/** Duração em ticks (0 se a espécie não tem o clipe). */
 		public int ticks(String clipe) {
 			return clipes.getOrDefault(clipe, 0);

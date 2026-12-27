@@ -88,7 +88,7 @@ final class Combatente {
 	/** Entrou no lugar de um caído nesta rodada: o fim da rodada ainda não mexe com ele. */
 	boolean chegouAgora;
 
-	// ---- passivas (Rinha, Passivas e Especiais) ----
+	// ---- passivas (Rinha, Passivas, Especiais e Novatos) ----
 	/** Dançarino dos Ventos (Cocórion): esquivou, o próximo ataque causa +50%. */
 	boolean bonusDanca;
 	/** Sirenocó: notas da melodia aberta (D, R, M), melodias já feitas, Crescendo e Grande Finale prontos (1 = pronto, 2 = usado). */
@@ -108,6 +108,15 @@ final class Combatente {
 	int reservaCura, luzes;
 	/** Castorocó: categoria do último golpe que levou. */
 	String ultimoTipoRecebido;
+	/** Karakanto: fios presos neste galeto (o terceiro fecha a teia). Esporacus: elos que já partiu (o terceiro o deixa livre). */
+	int fios, elos;
+	/** Alvorante: a hora dele (null = quem não tem hora), se ela começou nesta rodada e por quantas ainda fica parada (Sol Parado). */
+	Novatos.@Nullable Hora hora;
+	boolean horaNova;
+	int horaParada;
+	/** Kintsugema: emendas de ouro (0 a 5) e se a próxima vale por duas (Guarda de Porcelana). */
+	int emendas;
+	boolean emendaDupla;
 	/** Torcida: este golpe está embalado (+50%, age primeiro, sem esquiva). */
 	boolean embalado;
 	/** Valor da torcida do lado deste galeto na ação atual (−1 = o lado não tem torcida, como o indomado). */
@@ -390,6 +399,7 @@ final class Combatente {
 		presoNovo = false;
 		Especiais.sairDeCampo(this);
 		Passivas.sairDeCampo(this);
+		Novatos.sairDeCampo(this);
 		bonusDanca = passivaAgiu = false;
 		embalado = false;
 		atingidoDesdeAcao = curadoDesdeAcao = curadoNestaAcao = false;
@@ -480,6 +490,7 @@ final class Combatente {
 			l.add(p.texto(lingua));
 		Especiais.efeitosAtivos(lingua, this, l);
 		Passivas.efeitosAtivos(lingua, this, l);
+		Novatos.efeitosAtivos(lingua, this, l);
 		if (bonusLeitura)
 			l.add(Textos.em(lingua, "motor.ativo.leitura"));
 		return l;

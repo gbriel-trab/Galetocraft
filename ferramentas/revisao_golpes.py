@@ -1,4 +1,4 @@
-# Os 278 golpes, as 24 passivas, os estados e os campos da revisão de 22/12/2026.
+# Os golpes, as passivas, os hábitos, os estados e os campos da revisão de 22/12/2026 (e os dos galetos que chegaram depois).
 # Lido por revisao_combate.py (que explica a régua dos números, a regra de ouro do poder e cada pedaço usado aqui).
 # A(id, fôlego, pedaços...) = ataque, com o poder calculado; S(id, fôlego, pedaços...) = suporte.
 
@@ -57,6 +57,7 @@ A("penas_de_brasa", 60, acertos(3), chance_por_acerto("chamusca", 25), extra=20)
 A("gc018o005", 50, mais(50, "veneno"))
 A("G010", 50, gasta_tudo())
 A("ave_fenix", 80, mais(50, "renasceu"), extra=30)
+A("gc028o005", 70, por_aliado(25, 100, "caidos"), extra=10)
 
 # ---------------------------------------------------------------- Ar
 A("G057", 0, acertos(2))
@@ -72,6 +73,8 @@ A("G060", 50, esquiva(50, 1, preco=20))
 A("danca_dos_vendavais", 60, ataques(25, 2), agilidade(25, 2), extra=20)
 A("G061", 60, mais(50, "ferido"))
 A("julgamento_dos_ceus", 80, mais(25, "bem_mais_agil"), extra=30)
+A("gc027o003", 40, mais(50, "alvorada"))
+A("gc027o005", 80, mais(50, "eclipse"), extra=10)
 A("G062", 0, mais(50, "ventania"))
 A("colapso_sonoro", 40, chance("tontura", 50))
 A("G063", 20, tira_folego(10))
@@ -127,6 +130,7 @@ A("diluvio_branquial", 50, E("Na Chuva, acerta 2 vezes (a 2ª com metade do dano
 A("gc016o005", 50, mais(50, "algum_clima"))
 A("G023", 50, prende(2))
 A("G024", 70, mais(25, "chuva", preco=0))
+A("gc029o005", 70, gasta_emendas(25, 100), extra=10)
 
 # ---------------------------------------------------------------- Terra
 A("O01303", 30, acertos(2))
@@ -135,6 +139,7 @@ A("O01405", 50, acertos_ate(5, 50))
 A("G044", 30, atrasa(50, 2, preco=20))
 A("gc017o003", 30, dreno(50))
 A("gc020o003", 30, mais(50, "apanhou"))
+A("gc025o003", 30, devolve(50, "fisico", 25))
 A("N013", 30, por_ultimo())
 A("prisao_das_areias", 40, prende(2), extra=10)
 A("N015", 40, ignora_defesa(50))
@@ -159,6 +164,9 @@ A("O01305", 50, invoca("areia"))
 A("G051", 50, chance("tontura", 25))
 A("gc021o005", 70, mais(50, "selo", gasta="marca"), extra=10)
 A("G052", 70, nao_repete())
+A("gc025o005", 70, por_aliado(10, 50, "de_pe"), extra=10)
+A("gc026o005", 70, mais(50, "repetiu"), extra=10)
+A("gc029o003", 30, usa_defesa_magica())
 
 # ---------------------------------------------------------------- Planta
 A("espinho_venenoso", 30, chance("veneno", 100))
@@ -178,6 +186,8 @@ A("gc021o003", 30, chance("veneno", 50), E("Se já estiver Envenenado, o veneno 
 A("esporos_venenosos", 40, chance("veneno", 100), extra=10)
 A("G036", 40, expoe(25, 2))
 A("gc017o005", 50, mais(50, "lerdo"))
+A("gc026o003", 30, fios(2))
+A("gc028o003", 30, solta())
 A("G037", 50, mais(50, "raizes"))
 A("gc023o004", 60, invoca("raizes"), extra=10)
 A("G038", 70, acertos(3))
@@ -263,6 +273,7 @@ S("gc019a024", 30, espelho())
 S("gc019o003", 50, bruto("Tira o estado negativo do bando inteiro.", {"tipo": "cura_estado_bando"}), cura(25, "aliado"))
 S("gc019o005", 70, bruto("Uma vez por Rinha: um aliado caído volta para a reserva com 50% do Vigor. Custa 50% do Vigor do Renacocó.",
                          {"tipo": "ressuscita", "fracao": 0.5, "custo": 0.5}))
+S("gc028o004", 40, torcida(25), proximo_aliado("causam +50% de dano no primeiro ataque", cargas=2, mod={"dano": 50, "ataques": 1}))
 
 # ---------------------------------------------------------------- Ar
 S("G068", 30, esquiva(25, 3), ao_esquivar(20))
@@ -279,6 +290,7 @@ S("gc019a017", 40, bruto("Tira o estado negativo do usuário ou de um aliado da 
 S("gc019a022", 40, proximo_aliado("ganha +25% de esquiva e de Agilidade por 3 rodadas",
                                   mod={"esquiva": 25, "atributos": {"VELOCIDADE": 25}, "rodadas": 3}))
 S("ruido_branco", 30, enfraquece(50))
+S("gc027o004", 30, para_a_hora(3))
 
 # ---------------------------------------------------------------- Elétrico
 S("G082", 0, folego(20), ataques(25))
@@ -335,6 +347,8 @@ S("gc020a019", 30, limite(25, 2))
 S("gc020a021", 40, armadilha("fica Tonto", estado="Tontura"))
 S("gc020a024", 30, sem_cura(3), expoe(25))
 S("gc021o004", 40, prende(3), bruto("Enquanto isso, perde 5% do Vigor por rodada.", mod("alvo", dreno_rodada=0.05, sem_dono=True, rodadas=3)))
+S("gc025o004", 40, provoca(2), enfraquece(50, 2))
+S("gc029o004", 40, protege(50), bruto("Ele vale por 2 Emendas de Ouro.", {"tipo": "emenda_dupla"}), prioridade=True)
 
 # ---------------------------------------------------------------- Planta
 S("G040", 40, armadilha("fica Envenenado", estado="Envenenamento"))
@@ -348,6 +362,7 @@ S("G133", 40, expoe(25, 3, "magico"))
 S("G138", 40, suga(10, 3))
 S("armadilha_de_cipos", 40, armadilha("fica Preso por 2 rodadas e perde 25% de Agilidade", prende=2, mod={"atributos": {"VELOCIDADE": -25}, "rodadas": 2}))
 S("gc017o004", 40, proximo_aliado("recuperam 25% do Vigor", cargas=2, cura=0.25))
+S("gc026o004", 50, so_repete(2))
 
 # ================================================================ PASSIVAS (nome novo ou None, texto)
 PASSIVAS = {
@@ -382,6 +397,14 @@ PASSIVAS = {
     23: (None, "Ao entrar em campo pela primeira vez, chama uma Ventania sem fim. Na Ventania, golpes mágicos causam +10% de dano e os de "
                "Planta não enfraquecem."),
     24: (None, "Cada golpe físico que acerta faz o bastão crescer: +10% de dano físico (até +50%), até sair de campo."),
+    25: (None, "Causa +25% de dano em espécies mais pesadas que a dele, e +50% nas que pesam o dobro ou mais."),
+    26: (None, "Cada golpe que acerta prende 1 fio no adversário. No 3º fio, o próximo golpe dele causa 50% menos dano, e metade desse dano "
+               "volta."),
+    27: (None, "Entra em campo na Alvorada: causa +25% de dano. Na rodada seguinte vem o Eclipse: recebe 25% menos dano. As duas horas se "
+               "revezam, uma por rodada."),
+    28: (None, "Entra preso a 3 elos. Cada golpe que dá ou leva parte 1. Sem elos, está livre: causa +25% de dano e nada o deixa Preso, até "
+               "sair de campo."),
+    29: (None, "Cada golpe que aguenta vira uma Emenda de Ouro: recebe 10% menos dano por emenda (até 50%), até sair de campo."),
 }
 
 # ================================================================ HÁBITOS: como cada espécie briga quando é indomada (ou de um Mestre)
@@ -436,6 +459,15 @@ HABITOS = {
           {"se": {"usuario_partitura": "DR"}, "golpes": ["G067", "G025", "concentracao"]}]),
     23: ("Na Ventania, prepara o Cataclismo Celeste. Troque o clima para enfraquecê-lo.",
          [{"se": {"clima": "ventania"}, "golpes": ["gc023o003"]}]),
+    25: ("Abre com o Canto Imperial e depois só quer saber do golpe mais forte.",
+         [{"se": {"usuario_estreia": True}, "golpes": ["gc025o004"]}, {"usa": "mais_forte"}]),
+    26: ("Quando você repete um golpe, responde com o mais forte que tem. Varie os golpes.",
+         [{"se": {"alvo_repetiu": True}, "usa": "mais_forte"}]),
+    27: ("Na Alvorada, ataca com a Estocada (físico). No Eclipse, com a Noite ao Meio-Dia (mágico).",
+         [{"se": {"usuario_hora": "alvorada"}, "golpes": ["gc027o003"]}, {"se": {"usuario_hora": "eclipse"}, "golpes": ["gc027o005"]}]),
+    28: ("Só revida de verdade: depois de apanhar, usa o golpe mais forte.", [{"se": {"usuario_atingido": True}, "usa": "mais_forte"}]),
+    29: ("Junta 3 Emendas de Ouro e devolve tudo na Maré de Ouro. Termine antes ou se proteja do golpe mágico.",
+         [{"se": {"usuario_emendas": 3}, "golpes": ["gc029o005"]}]),
 }
 
 # ================================================================ ESTADOS E CAMPOS

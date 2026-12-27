@@ -535,7 +535,8 @@ def integrar(m, altura):
     for a, fechados in trabalhar(id_, rig, anims, altura) + trabalhar(id_, rig, anims, altura, ["bocejar"]):
         if fechados: olhos(a, olho, {0: 0, **{t: f for de, ate in fechados for t, f in ((de, 1), (ate, 0))}, a.duracao: 0}, aditiva=True)
         saida.append(a)
-    if "voo" not in anims:
+    # o voo aprovado do Alvorante sobe e pousa (não é um laço): para ficar no ar ele esvoaça como os outros
+    if "voo" not in anims or not anims["voo"].loop:
         a = por_cima("esvoacar", rig, anims["idle"], gera.esvoacar(), 60)
         olhos(a, olho, {0: 0}, aditiva=False)
         saida.append(a)

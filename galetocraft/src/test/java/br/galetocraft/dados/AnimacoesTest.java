@@ -140,8 +140,10 @@ class AnimacoesTest {
 	void asVinteEQuatroBatemAsaNumVooCurto() throws IOException {
 		int novos = 0;
 		for (Especie e : DadosGaletocraft.get().especies()) {
-			final boolean aprovado = Animacoes.de(e.id()).tem("voo"); // três já vieram com o voo delas
-			assertEquals(!aprovado, Animacoes.de(e.id()).tem("esvoacar"), e.id() + ": um dos dois, nunca os dois");
+			// três já vieram com o voo delas em laço; o do Alvorante sobe e pousa, e por isso ele também esvoaça
+			final boolean aprovado = Animacoes.de(e.id()).tem("voo") && clipes(e.id()).getAsJsonObject("animation." + e.id() + ".voo").has("loop");
+			assertEquals(aprovado, Animacoes.de(e.id()).voa(), e.id());
+			assertEquals(!aprovado, Animacoes.de(e.id()).tem("esvoacar"), e.id() + ": voa em laço ou esvoaça, nunca nenhum dos dois");
 			if (aprovado)
 				continue;
 			novos++;

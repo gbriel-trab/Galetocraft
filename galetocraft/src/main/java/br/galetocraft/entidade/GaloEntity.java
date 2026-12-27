@@ -84,7 +84,7 @@ import software.bernie.geckolib.util.GeckoLibUtil;
  * textura e as animações "animation.&lt;id&gt;.&lt;clipe&gt;".
  * <p>
  * Comportamento: manso; passeia, olha os jogadores, dorme à noite e, se um jogador bate nele, foge sem se machucar
- * ({@link FugirGoal}). As espécies com o clipe "voo" também dão voos curtos.
+ * ({@link FugirGoal}). As espécies que voam ({@link Animacoes.Ficha#voa}) também dão voos curtos.
  * <p>
  * Cada galo é um {@link Individuo} (nível, sexo, Sangue) da espécie do banco vigente ({@link DadosGaletocraft}).
  * Os dados dele (status, Sangue, golpes) só aparecem para o treinador depois de capturado, na tela da Equipe.
@@ -662,7 +662,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		this.goalSelector.addGoal(2, new DormirGoal(this));
 		this.goalSelector.addGoal(3, new ChegarGoal(this));
 		this.goalSelector.addGoal(3, new br.galetocraft.captura.CismaGoal(this));
-		if (clipes().tem("voo"))
+		if (clipes().voa())
 			this.goalSelector.addGoal(3, new VoarGoal(this));
 		// quem tem um lugar para guardar (o rival) volta quando sai dele; os outros não têm e este objetivo não faz nada
 		this.goalSelector.addGoal(4, new net.minecraft.world.entity.ai.goal.MoveTowardsRestrictionGoal(this, modPasseio()));
@@ -1386,7 +1386,7 @@ public class GaloEntity extends PathfinderMob implements GeoEntity, ContainerUse
 		final Animacoes.Ficha ficha = clipes();
 		final Lacos lacos = new Lacos(laco("idle"), ficha.tem("solo") ? laco("solo") : null, laco("walk"), laco(ficha.tem("corrida") ? "corrida" : "walk"),
 				laco("briga"), laco(ficha.tem("dormir") ? "dormir" : ficha.tem("repouso") ? "repouso" : "idle"),
-				laco("deitado"), laco(ficha.tem("voo") ? "voo" : "esvoacar"), laco("dancar"), laco("dancar_par"));
+				laco("deitado"), laco(ficha.voa() ? "voo" : "esvoacar"), laco("dancar"), laco("dancar_par"));
 
 		// 6 ticks de transição entre as poses (o Cobblemon usa 5 a 10)
 		controladores.add(new AnimationController<GaloEntity>("movimento", PASSAGEM, teste -> movimento(teste, ficha, lacos)));

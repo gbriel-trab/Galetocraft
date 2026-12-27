@@ -264,7 +264,9 @@ final class Rinha {
 		Especiais.aoEntrar(adv, ctx);
 		Especiais.aoEntrar(meu(), ctx);
 		Passivas.aoEntrar(adv, false, ctx);
+		Novatos.aoEntrar(adv, false, ctx);
 		Passivas.aoEntrar(meu(), false, ctx);
+		Novatos.aoEntrar(meu(), false, ctx);
 		if (chefe != null)
 			chefe.aoComecar(this);
 		passoFinal();
@@ -314,7 +316,9 @@ final class Rinha {
 		Especiais.aoEntrar(adv, ctx);
 		Especiais.aoEntrar(meu(), ctx);
 		Passivas.aoEntrar(adv, false, ctx);
+		Novatos.aoEntrar(adv, false, ctx);
 		Passivas.aoEntrar(meu(), false, ctx);
+		Novatos.aoEntrar(meu(), false, ctx);
 		if (chefe != null)
 			chefe.aoComecar(this);
 	}
@@ -785,6 +789,7 @@ final class Rinha {
 				c.presoNovo = false;
 			else if (c.preso > 0 && --c.preso == 0)
 				passo(t("rinha.se_soltou", nomeLado(c, c == meu())), null);
+			Novatos.virarRodada(c, ctx);
 			c.chegouAgora = false;
 		}
 		// Pena de Ritmo: vale nas duas próximas oportunidades da equipe
@@ -850,6 +855,7 @@ final class Rinha {
 		dispararArmadilhas(armadilhasLadoAdv, entra, true);
 		Especiais.aoEntrar(entra, ctx);
 		Passivas.aoEntrar(entra, true, ctx);
+		Novatos.aoEntrar(entra, true, ctx);
 		return true;
 	}
 
@@ -957,6 +963,7 @@ final class Rinha {
 		Passivas.sinalizar(luzes, entra, ctx);
 		Especiais.aoEntrar(entra, ctx);
 		Passivas.aoEntrar(entra, true, ctx);
+		Novatos.aoEntrar(entra, true, ctx);
 	}
 
 	private void trocarMestre(int i) {
@@ -1008,6 +1015,7 @@ final class Rinha {
 		Passivas.sinalizar(luzes, entra, ctx);
 		Especiais.aoEntrar(entra, ctx);
 		Passivas.aoEntrar(entra, true, ctx);
+		Novatos.aoEntrar(entra, true, ctx);
 	}
 
 	/** Alguém entrou num lado com armadilhas ({@code obrigatoria}: no lugar de um caído; o Espinheiro não pega). */
@@ -1062,7 +1070,7 @@ final class Rinha {
 
 	// ------------------------------------------------------------------ golpes de suporte e campo
 
-	private List<Combatente> time(Combatente c) {
+	List<Combatente> time(Combatente c) {
 		return meus.contains(c) ? meus : advs;
 	}
 
@@ -1086,6 +1094,8 @@ final class Rinha {
 		for (Modificador m : usuario.mods) {
 			if (g.id().equals(m.travaGolpe))
 				return t("rinha.motivo.nao_repete_por", m.nome);
+			if (m.soRepete != null && !g.id().equals(m.soRepete))
+				return t("rinha.motivo.so_repete", m.nome);
 			if (m.soAtaca && !ofensivo(g))
 				return t("rinha.motivo.so_ataca", m.nome);
 		}
@@ -1881,6 +1891,15 @@ final class Rinha {
 		return p;
 	}
 
+	/** O atributo que dá a força: o Ataque do tipo do golpe, ou uma das defesas (o golpe de corpo e o Caco de Porcelana). */
+	static Atributo atributoDoGolpe(@Nullable JsonObject regras, boolean fisico) {
+		if (regras != null && regras.has("usa_defesa"))
+			return Atributo.DEFESA_FISICA;
+		if (regras != null && regras.has("usa_defesa_magica"))
+			return Atributo.DEFESA_MAGICA;
+		return fisico ? Atributo.ATAQUE_FISICO : Atributo.ATAQUE_MAGICO;
+	}
+
 	private void atacar(Combatente atk, Combatente def, Golpe g, boolean usarPena, boolean atkMeu, int mira) {
 		if (chefe != null && def == chefe.quem && chefe.barra(this, atk)) {
 			passo(null, this::voltarInvestida, 0);
@@ -1893,11 +1912,9 @@ final class Rinha {
 		final String alvo = nomeLado(def, !atkMeu);
 		// os efeitos que contam ataques (de quem bate) e golpes recebidos (de quem leva): valem na ação inteira e só estes gastam
 		final List<Modificador> contamAtaque = atk.contamAtaque(fisico), contamRecebido = def.contamRecebido(fisico);
-		// golpe de corpo: usa a Defesa Física no lugar do Ataque
-		final int ataque = atk.atrEfetivo(regras != null && regras.has("usa_defesa") ? Atributo.DEFESA_FISICA
-				: fisico ? Atributo.ATAQUE_FISICO : Atributo.ATAQUE_MAGICO);
+		final int ataque = atk.atrEfetivo(atributoDoGolpe(regras, fisico));
 		// tudo o que depende de condição é decidido no começo da ação
-		final int pctExtra = MotorSuporte.danoExtra(g, atk, def, campo);
+		final int pctExtra = MotorSuporte.danoExtra(g, atk, def, campo) + Novatos.extra(g, atk, time(atk));
 		final JsonObject gasta = regras != null && regras.has("gasta")
 				&& MotorSuporte.condicao(regras.getAsJsonObject("gasta").getAsJsonObject("se"), atk, def, campo) ? regras.getAsJsonObject("gasta") : null;
 		// Asa Desparafusadora: o Vigor é o preço do golpe, acerte ou não
@@ -2051,7 +2068,8 @@ final class Rinha {
 			}
 			if (quebrou)
 				dano *= Passivas.bonus(t("rinha.nota.quebra"), (int) numero(regras, "quebra_dano", 0), notas);
-			dano *= Passivas.fatorDano(lingua, g, atk, def, h, notas) * Especiais.fatorDano(lingua, g, atk, campo, notas);
+			dano *= Passivas.fatorDano(lingua, g, atk, def, h, notas) * Especiais.fatorDano(lingua, g, atk, campo, notas)
+					* Novatos.fatorDano(lingua, atk, def, notas);
 			if (h == 0)
 				dano *= Especiais.fatorPrimeiroAcerto(lingua, g, atk, def, notas);
 			if (furia)
@@ -2249,6 +2267,7 @@ final class Rinha {
 		if (gasta != null)
 			gastarCondicao(gasta.get("o_que").getAsString(), def, atk);
 		Especiais.aposAcertar(g, atk, def, ctx);
+		Novatos.aposAcertar(g, atk, def, ctx);
 		// o que o golpe deixa depois do dano, antes da tentativa de estado
 		MotorSuporte.aposDano(g, atk, def, ctx);
 		if (regras != null && regras.has("eco") && def.vivo() && total > 0) {
@@ -2299,8 +2318,10 @@ final class Rinha {
 				Passivas.aposAtacar(g, atk, def, acertosComDano, ctx);
 			tentarEstado(g, def, !atkMeu, marca(regras, "estado_por_acerto") ? acertosComDano : 1);
 			Especiais.aoSobreviver(def, ctx);
-			if (acertosComDano > 0)
+			if (acertosComDano > 0) {
 				Passivas.aposReceber(g, atk, def, total, ctx);
+				Novatos.aposReceber(def, ctx);
+			}
 		} else {
 			chamaReencarnada(def, !atkMeu);
 			if (!def.vivo())

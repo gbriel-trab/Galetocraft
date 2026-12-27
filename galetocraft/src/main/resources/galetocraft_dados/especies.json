@@ -918,6 +918,196 @@
    "ala_principal": null,
    "ala_secundaria": null,
    "probabilidade_macho": 0.5
+  },
+  {
+   "numero": 25,
+   "id": "garnaparte",
+   "nome": "Garnaparte",
+   "raridade": "Comum",
+   "elementos": [
+    "Terra"
+   ],
+   "atributos_nivel_50": {
+    "ataque_fisico": 80,
+    "ataque_magico": 20,
+    "defesa_fisica": 55,
+    "defesa_magica": 50,
+    "hp": 75,
+    "velocidade": 90
+   },
+   "peso_kg": 4.0,
+   "passiva": "Complexo de Imperador",
+   "passiva_descricao": "Causa +25% de dano em espécies mais pesadas que a dele, e +50% nas que pesam o dobro ou mais.",
+   "ala_principal": "Galiformes",
+   "ala_secundaria": null,
+   "probabilidade_macho": 1.0,
+   "habito": {
+    "texto": "Abre com o Canto Imperial e depois só quer saber do golpe mais forte.",
+    "regras": [
+     {
+      "se": {
+       "usuario_estreia": true
+      },
+      "golpes": [
+       "gc025o004"
+      ]
+     },
+     {
+      "usa": "mais_forte"
+     }
+    ]
+   }
+  },
+  {
+   "numero": 26,
+   "id": "karakanto",
+   "nome": "Karakanto",
+   "raridade": "Épico",
+   "elementos": [
+    "Planta",
+    "Terra"
+   ],
+   "atributos_nivel_50": {
+    "ataque_fisico": 125,
+    "ataque_magico": 35,
+    "defesa_fisica": 100,
+    "defesa_magica": 85,
+    "hp": 100,
+    "velocidade": 60
+   },
+   "peso_kg": 9.2,
+   "passiva": "Fios Invisíveis",
+   "passiva_descricao": "Cada golpe que acerta prende 1 fio no adversário. No 3º fio, o próximo golpe dele causa 50% menos dano, e metade desse dano volta.",
+   "ala_principal": "Arcanos",
+   "ala_secundaria": "Zoomorfos",
+   "probabilidade_macho": 0.5,
+   "habito": {
+    "texto": "Quando você repete um golpe, responde com o mais forte que tem. Varie os golpes.",
+    "regras": [
+     {
+      "se": {
+       "alvo_repetiu": true
+      },
+      "usa": "mais_forte"
+     }
+    ]
+   }
+  },
+  {
+   "numero": 27,
+   "id": "alvorante",
+   "nome": "Alvorante",
+   "raridade": "Mítico",
+   "elementos": [
+    "Ar"
+   ],
+   "atributos_nivel_50": {
+    "ataque_fisico": 115,
+    "ataque_magico": 115,
+    "defesa_fisica": 70,
+    "defesa_magica": 75,
+    "hp": 85,
+    "velocidade": 90
+   },
+   "peso_kg": 9.0,
+   "passiva": "Alvorada e Eclipse",
+   "passiva_descricao": "Entra em campo na Alvorada: causa +25% de dano. Na rodada seguinte vem o Eclipse: recebe 25% menos dano. As duas horas se revezam, uma por rodada.",
+   "ala_principal": "Galiformes",
+   "ala_secundaria": "Arcanos",
+   "probabilidade_macho": 1.0,
+   "habito": {
+    "texto": "Na Alvorada, ataca com a Estocada (físico). No Eclipse, com a Noite ao Meio-Dia (mágico).",
+    "regras": [
+     {
+      "se": {
+       "usuario_hora": "alvorada"
+      },
+      "golpes": [
+       "gc027o003"
+      ]
+     },
+     {
+      "se": {
+       "usuario_hora": "eclipse"
+      },
+      "golpes": [
+       "gc027o005"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "numero": 28,
+   "id": "esporacus",
+   "nome": "Esporacus",
+   "raridade": "Raro",
+   "elementos": [
+    "Fogo",
+    "Planta"
+   ],
+   "atributos_nivel_50": {
+    "ataque_fisico": 110,
+    "ataque_magico": 30,
+    "defesa_fisica": 65,
+    "defesa_magica": 55,
+    "hp": 80,
+    "velocidade": 90
+   },
+   "peso_kg": 6.9,
+   "passiva": "Quebra-Correntes",
+   "passiva_descricao": "Entra preso a 3 elos. Cada golpe que dá ou leva parte 1. Sem elos, está livre: causa +25% de dano e nada o deixa Preso, até sair de campo.",
+   "ala_principal": "Galiformes",
+   "ala_secundaria": "Fitomorfos",
+   "probabilidade_macho": 1.0,
+   "habito": {
+    "texto": "Só revida de verdade: depois de apanhar, usa o golpe mais forte.",
+    "regras": [
+     {
+      "se": {
+       "usuario_atingido": true
+      },
+      "usa": "mais_forte"
+     }
+    ]
+   }
+  },
+  {
+   "numero": 29,
+   "id": "kintsugema",
+   "nome": "Kintsugema",
+   "raridade": "Raro",
+   "elementos": [
+    "Terra",
+    "Água"
+   ],
+   "atributos_nivel_50": {
+    "ataque_fisico": 50,
+    "ataque_magico": 70,
+    "defesa_fisica": 95,
+    "defesa_magica": 90,
+    "hp": 95,
+    "velocidade": 30
+   },
+   "peso_kg": 13.5,
+   "passiva": "Emendas de Ouro",
+   "passiva_descricao": "Cada golpe que aguenta vira uma Emenda de Ouro: recebe 10% menos dano por emenda (até 50%), até sair de campo.",
+   "ala_principal": "Couraçados",
+   "ala_secundaria": "Arcanos",
+   "probabilidade_macho": 0.5,
+   "habito": {
+    "texto": "Junta 3 Emendas de Ouro e devolve tudo na Maré de Ouro. Termine antes ou se proteja do golpe mágico.",
+    "regras": [
+     {
+      "se": {
+       "usuario_emendas": 3
+      },
+      "golpes": [
+       "gc029o005"
+      ]
+     }
+    ]
+   }
   }
  ]
 }

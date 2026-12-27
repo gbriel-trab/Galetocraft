@@ -34,6 +34,7 @@
   "rinha.acabou": ["%s acabou.", "%s wore off."],
   "rinha.motivo.nao_repete_por": ["%s não deixa repetir este golpe", "%s won't let it repeat this move"],
   "rinha.motivo.so_ataca": ["%s só deixa atacar", "%s only lets it attack"],
+  "rinha.motivo.so_repete": ["%s só deixa repetir o último golpe", "%s only lets it repeat its last move"],
   "rinha.motivo.nao_repete": ["não pode ser usado duas vezes seguidas", "it can't be used twice in a row"],
   "rinha.motivo.sem_efeito": ["o efeito deste golpe ainda não foi definido no banco", "this move's effect hasn't been defined yet"],
   "rinha.motivo.preso.rodada": ["está Preso por mais 1 rodada", "it's Pinned for 1 more round"],

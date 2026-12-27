@@ -353,6 +353,76 @@
     "chance_por_minuto": 0.03,
     "clima": "limpo"
    }
+  },
+  "garnaparte": {
+   "descricao": "O Imperador do Poleiro: campos abertos, verdes ou de neve, à frente de um exército que só ele vê.",
+   "biomas": [
+    "minecraft:plains",
+    "minecraft:snowy_plains"
+   ],
+   "peso": 10,
+   "chance": 1.0,
+   "horario": "qualquer",
+   "ceu_aberto": false,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 48
+  },
+  "karakanto": {
+   "descricao": "Boneco de laca de um teatro sem dono: bambuzais e bosques de cerejeira.",
+   "biomas": [
+    "minecraft:bamboo_jungle",
+    "minecraft:cherry_grove"
+   ],
+   "peso": 4,
+   "chance": 0.35,
+   "horario": "qualquer",
+   "ceu_aberto": false,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 96
+  },
+  "alvorante": {
+   "descricao": "O Galo do Eclipse: campos de girassóis e prados altos, em dia de céu limpo. Encontro raro.",
+   "biomas": [
+    "minecraft:sunflower_plains",
+    "minecraft:meadow"
+   ],
+   "peso": 1,
+   "chance": 1.0,
+   "horario": "dia",
+   "ceu_aberto": true,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 160,
+   "encontro": {
+    "chance_por_minuto": 0.06,
+    "clima": "limpo"
+   }
+  },
+  "esporacus": {
+   "descricao": "O Rebelde da Rinha: matas de ladeira e selvas ralas, longe de qualquer arena.",
+   "biomas": [
+    "minecraft:windswept_forest",
+    "minecraft:sparse_jungle"
+   ],
+   "peso": 5,
+   "chance": 0.8,
+   "horario": "qualquer",
+   "ceu_aberto": false,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 48
+  },
+  "kintsugema": {
+   "descricao": "O vaso que se colou com ouro: grutas floridas e barrancos de rio, onde o barro é fino.",
+   "biomas": [
+    "minecraft:lush_caves",
+    "minecraft:river"
+   ],
+   "peso": 5,
+   "chance": 0.8,
+   "horario": "qualquer",
+   "ceu_aberto": false,
+   "perto_de_agua": 0,
+   "distancia_minima_mesma_especie": 48,
+   "caverna": true
   }
  }
 }
