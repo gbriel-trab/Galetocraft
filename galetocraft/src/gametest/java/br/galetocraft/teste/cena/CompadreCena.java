@@ -285,7 +285,7 @@ public final class CompadreCena implements CenaNoJogo {
 		tocar("caminho");
 		palco.conferirIgual("nenhuma", palco.tela(), "o livro se fecha");
 		final String lado = palco.noCliente(mc -> Textos.s("comercio.rumo.4"));
-		palco.conferir(aviso().startsWith("???: " + lado + ", a uns 3") || aviso().startsWith("???: " + lado + ", a uns 4"), "o aviso diz quem e para onde, sem contar o segredo: " + aviso());
+		palco.conferir(aviso().matches("\\?{3}: .*\\b[34]0 .*") && aviso().contains(lado), "o aviso diz quem e para onde, sem contar o segredo: " + aviso());
 		palco.conferir(palco.noCliente(mc -> Mapa.radar().vistos().stream().anyMatch(Rumo::ehEste)), "e o mapa segue o galeto");
 		palco.esperar(35);
 		palco.foto("30_penas");
