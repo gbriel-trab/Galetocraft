@@ -44,7 +44,7 @@ Soma das outras espécies: Caipira cerca de 370, Raçudo 430, Campeão 500 a 510
 
 Hoje: nenhum, ataca ao acaso. As outras 23 espécies já têm o delas. Exemplos: "Teimoso: repete o mesmo golpe até você trocar de galeto" (Carangocó), "Só quer o golpe mais caro: junta fôlego parado até poder usar" (Cocórak).
 
-- **O seu:**
+- **O seu:** **Exibido.** Enquanto o bastão está pequeno, bate com golpes baratos. Quando o bastão chega ao tamanho máximo, perde uma rodada se gabando e depois solta sempre o golpe mais forte.
 
 ## 5. Golpes só dele
 
