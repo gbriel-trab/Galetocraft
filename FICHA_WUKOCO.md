@@ -24,13 +24,13 @@ Alas: Alígeros, Arcanos, Colossais, Couraçados, Fitomorfos, Galiformes, Hidrom
 
 | Atributo | Hoje | O seu |
 |---|---|---|
-| Vigor | 105 | |
-| Ataque Físico | 135 | |
-| Ataque Mágico | 45 | |
-| Defesa Física | 85 | |
-| Defesa Mágica | 70 | |
-| Agilidade | 110 | |
-| **Soma** | **550** | |
+| Vigor | 105 | **130** |
+| Ataque Físico | 135 | **175** |
+| Ataque Mágico | 45 | **45** |
+| Defesa Física | 85 | **110** |
+| Defesa Mágica | 70 | **95** |
+| Agilidade | 110 | **145** |
+| **Soma** | **550** | **700** |
 
 Soma das outras espécies: Caipira cerca de 370, Raçudo 430, Campeão 500 a 510, Encantado 550 (Renacocó 570), Lenda 700.
 
